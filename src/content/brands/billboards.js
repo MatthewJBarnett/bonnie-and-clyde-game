@@ -29,7 +29,7 @@ lard_lord|lard_have|dallas>kilgore_field|FINE FAT FOR FINE PEOPLE|Lord Lardingto
 pancake_up|pancake_pa|joplin>red_crown|HE FLIPPED IT TOO HIGH|Pa Tuttleby's Pancake Mix|Pa looking straight up, pan ready, nothing else in the picture|[from=1933-06] STILL WAITING FOR IT [from=1934-03] IT CAME DOWN! (the pancake has landed on his hat)
 brek_hear|brekko|dallas>stringtown_dance|THE LOUDEST BREAKFAST IN AMERICA|Brek-O Health Flakes|A breakfast table where everybody has a hand to an ear|-
 percolator_eyes|percolator_pete|joplin>commerce_mine|PETE HAS NOT SLEPT SINCE 1919|Percolator Pete's Coffee|Two eyes, lit from behind at night, twelve feet apart|-
-contrition_bank|nice_and_clean|dallas>love_field|WASHES OFF ALMOST ANY CRIME|Contrition Soap|Two hands washing. Someone has leased the board directly facing the First Republic Bank's|-
+contrition_bank|nice_and_clean|dallas>love_field|WASHES OFF ALMOST ANY CRIME|Contrition Soap|Two hands washing. Someone has leased the board directly facing the Merchants & Optimists Bank's|-
 blizzard_white|wash_powder|boise_city>kansas_racetrack|WASHES WHITE. PLEASE DRY INDOORS.|Blizzard Washing Powder|A white sheet on a line, one small dark cloud in the corner|[from=1933-05] (the cloud has been painted larger by a hand unknown) [from=1933-11] CLOSE ENOUGH TO WHITE
 bonny_scrape|sharpish|joplin>commerce_mine|ONLY THREE CUTS PER SHAVE|Bonny Blade Razors|A chin with three small cuts|[from=1933-04-20] (someone has pencilled a cigar on the chin) [from=1934-04] RAZORS (the name and the joke are painted out)
 overalls_steer|overalls|cattle_ranch>red_river_bridge|TOUGHER THAN THE MAN INSIDE|Bulldogger Overalls|An empty pair of overalls throwing a steer|-

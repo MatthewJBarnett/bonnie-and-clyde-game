@@ -76,7 +76,7 @@ blood_boise|blood:boise_city|140|FARMS ON ONE LINE TO RING EACH OTHER AT NINE|A 
 blood_west|blood:west_dallas|140|COFFINS ON CREDIT AT EAGLE FORD|The scrapyard has given the nails. The pastor asks for planks of any length.
 blood_kilgore|blood:kilgore|140|NIGHT SHIFT ASKS FOR LIGHTS|Drillers will not cross the yard in the dark. Forty lamps have been ordered from Dallas, and a priest.
 blood_roads|blood:roads|140|TRUCKERS TRAVEL IN PAIRS|Two diners have taken the stools away from the window. The coffee is brought to the back.
-care_dallas|care:dallas|170|DALLAS LEARNS TO WRITE A CHEQUE|Shops on Elm Street no longer keep more than an hour's takings. First Republic sends its cash away at noon, by a different door each day.
+care_dallas|care:dallas|170|DALLAS LEARNS TO WRITE A CHEQUE|Shops on Elm Street no longer keep more than an hour's takings. The Merchants Bank sends its cash away at noon, by a different door each day.
 care_joplin|care:joplin|170|MINE TO PAY BY CHEQUE|The union says a cheque cannot be eaten. The company says neither can it be carried off by four men with shotguns.
 care_gibsland|care:gibsland|170|STORE TILLS TO HOLD TEN DOLLARS|The rest goes to Shreveport with the egg man, who has been sworn in.
 care_boise|care:boise_city|170|TRADE GOES BACK TO EGGS|There is so little coin left in the county that the barber has taken a goat.

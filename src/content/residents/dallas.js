@@ -187,7 +187,7 @@ q There is a loose board under the third chair. The third chair is out of order.
 > roy_teller Captain Teller tips a dime and leaves a dollar's worth of talk.
 > sol_adler Sol cheats at chess. He takes a move back and thinks I am looking out of the window. I am looking at the window. It has his reflection in it.
 > pearl_washington Pearl Washington and I nearly married in 1899. Bessie knows. Bessie brings it up.
-! robbery dallas_bank trust:40 | Fella from First Republic fell half asleep in my chair. The armoured car comes Mondays, and Mondays the vault stands open an hour while they count.
+! robbery dallas_bank trust:40 | Fella from the Merchants Bank fell half asleep in my chair. The armoured car comes Mondays, and Mondays the vault stands open an hour while they count.
 ! lore search:dallas_barber | Under the third chair: a list of names and train times in three different hands. For eleven years Moses has been getting people out of town ahead of a mob or a warrant. Twenty-nine names. None crossed out.
 ? money 12 | The bank wants twelve dollars by Friday or the pole comes down. I will not ask Sol. He would give it to me, and then he would win at chess. | That pole turns another month. You have a chair here as long as it does.
 
@@ -273,7 +273,7 @@ q You see that ring in the case? Eleven years, not for sale. The tag says forty 
 harlan_whitlock|Harlan Whitlock|banker|61|m|dallas_mansion|dallas_bank|greedy proud lawful|wealth=1
 @ Tall, silver, morning coat, a walking stick with a gold knob, looks at people as if they were collateral.
 ~ .8 .8 Boardroom baritone, never uses a contraction in anger.
-# President of First Republic. Holds the paper on most of Boise City through Silas Crane and has never been there. Has not told his wife about the Annex, or the examiner, or the ticket north.
+# President of the Merchants Bank. Holds the paper on most of Boise City through Silas Crane and has never been there. Has not told his wife about the Annex, or the examiner, or the ticket north.
 * 0-7 home sleep; 7-8 home eat; 8-9 home read; 9-12 work write; 12-14 dallas_hotel eat; 14-16 work write; 16-18 dallas_court talk; 18-20 home eat; 20-24 home drink; 9-12 dallas_court talk sat; 10-12 home read sun; 9-11 dallas_tailor shop wed
 & constance_whitlock wife, by arrangement 15; roy_teller bought him 25; silas_crane squeezes him 20; amory_sloane owns his mortgage 45; alma_reed could not tell you her surname 5; opal_reeves telephones her editor -50; anton_lindqvist tailor 15; royce_caldwell finances the gin 30; auguste_lemoine correspondent bank 25; jack_rusk refused him a loan -20; frank_hamer dines with 35
 g My time is worth more than your trousers.

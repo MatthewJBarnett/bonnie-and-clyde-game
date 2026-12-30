@@ -79,9 +79,9 @@ back('haskew_jar','savings','mixed',2,'house:haskew:short|owing',70,'The Bank of
 back('vance_apples','savings','grim',3,'house:vance:short|owing|gone',120,'Third Window',['dallas_court','dallas_bank','dallas_cafe'],{hours:[9,17]},
  [ped('ted','man_town','Theodore Vance'),prop('box','crate',n('ted',1,0))],[
  go('ted','A man in a very good collar is selling apples off a crate, sorted by size'),
- say('ted: Five cents. I can change a twenty, if you like. I could change it in four ways without looking.','ted: First Republic, third window, fourteen years. A gentleman put a gun through the bars and I gave him the drawer. It is in the rules. You give them the drawer.','ted: Afterwards they asked why I had been so quick. I said, I am quick. That was the wrong answer.'),
+ say('ted: Five cents. I can change a twenty, if you like. I could change it in four ways without looking.','ted: The Merchants Bank, third window, fourteen years. A gentleman put a gun through the bars and I gave him the drawer. It is in the rules. You give them the drawer.','ted: Afterwards they asked why I had been so quick. I said, I am quick. That was the wrong answer.'),
  ...fork('He counts your nickel, faces it, and lays it with the others, all heads up.',
-  ['letter','Write to the bank that he never opened his mouth',{sympathy:3,flags:MEND},[actAt(n('ted',1,.5),'Write it on the crate','Write a letter to First Republic, and sign it so they will believe it',5),say('ted: But this says... you were... Is this your name?','ted: It is a very clear hand.','ted: I ought to call somebody. I find I am folding it up instead. Take an apple. Take a large one.')]],
+  ['letter','Write to the bank that he never opened his mouth',{sympathy:3,flags:MEND},[actAt(n('ted',1,.5),'Write it on the crate','Write a letter to the Merchants Bank, and sign it so they will believe it',5),say('ted: But this says... you were... Is this your name?','ted: It is a very clear hand.','ted: I ought to call somebody. I find I am folding it up instead. Take an apple. Take a large one.')]],
   ['buy','Buy the whole crate',{money:-3,sympathy:2,items:{apple:3},flags:MEND},[say('ted: Sixty-one apples, three dollars and five cents. You gave me three. No, let it stand! Let one thing not balance.')]],
   ['go','Take the apple and go',{items:{apple:1}},[say('ted: Next, please.','ted: Force of habit.')]])],
  'Theodore Vance gave up the drawer, as the rules say. He was asked why he had been so quick.');
@@ -482,7 +482,7 @@ back('heavy_piano','care','mixed',3,'care:any',60,'It Does Not Play',['dallas_ba
   ['help','Help them lift it, and wish the church joy of it',{sympathy:4,fame:1},[act('piano','Lift','Take the heavy end',6),say('one: You are most kind. We were told to trust nobody.','two: He looked straight at it, sir.','one: Hush. He is musical.')]],
   ['play','Ask them to play something',{sympathy:2},[say('one: It is not in tune.','two: I can play "Abide with Me", sir.','one: You cannot, Lyle. It is FULL.')]],
   ['open','Lift the lid, and help yourself',{money:280,heat:2.5,sympathy:-1,flags:WORSE},[act('piano','Open it','Open the organ',5),say('two: That is what comes of hiding it, Mr. Osgood. In the vault they would have had to work.')]])],
- 'The First Republic sent its cash to Dallas in a church organ, twice a week, and never once in tune.');
+ 'The Merchants Bank sent its cash to Dallas in a church organ, twice a week, and never once in tune.');
 back('safe_sleeper','care','mixed',2,'care:any',30,'Night Clerk of the Safe',['kilgore_bank','grapevine_bank','dallas_pawn','joplin_jeweler','boise_bank'],{hours:[20,24]},
  [ped('c','man_town','Eugene Tarrant'),prop('lamp','lantern',n('c',1,0))],[
  go('c','A man in a nightshirt is standing in the road with a pillow, looking at a lighted window'),

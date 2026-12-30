@@ -13117,7 +13117,7 @@
      ],
      [
       "ted",
-      "First Republic, third window, fourteen years. A gentleman put a gun through the bars and I gave him the drawer. It is in the rules. You give them the drawer."
+      "The Merchants Bank, third window, fourteen years. A gentleman put a gun through the bars and I gave him the drawer. It is in the rules. You give them the drawer."
      ],
      [
       "ted",
@@ -13179,7 +13179,7 @@
      "dz": 0.5
     },
     "prompt": "Write it on the crate",
-    "objective": "Write a letter to First Republic, and sign it so they will believe it",
+    "objective": "Write a letter to the Merchants Bank, and sign it so they will believe it",
     "hold": 5
    },
    {

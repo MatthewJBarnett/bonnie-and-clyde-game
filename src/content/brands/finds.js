@@ -2,7 +2,7 @@
 // The id says where a mark goes: find_<drain|roof|cellar|mine|wc|room|vault|barn>_...; two that share a name and end in _a and _b hang together, b under or after a. In a running joke "react_..." `at` is the kind of place: every bank, shop or stop gets its own count.
 import {marks,running} from './_kit.js';
 export default [...marks(`
-find_drain_bank|chalk|a sewer man|dallas_bank|-|YOU ARE UNDER THE BANK. DIG UP|below the First Republic
+find_drain_bank|chalk|a sewer man|dallas_bank|-|YOU ARE UNDER THE BANK. DIG UP|below the Merchants Bank
 find_drain_low_a|paint|City Engineer|dallas|-|LOW ROOF AHEAD|-
 find_drain_low_b|chalk|a taller man|dallas|-|OUCH|twenty feet on, at the height of a forehead
 find_drain_river|paint|City Engineer|dallas|-|TO THE RIVER|with an arrow

@@ -15,7 +15,7 @@ def twine(): return bpy.data.materials.get('twine') or mat('twine', '#8d6f45', '
 def canvas(img): return mat('canvas', '#b7a27c', '#9c8762', rough=.92, var=9, contrast=(.35, .7), weave=.9, image=img, multiply=True, bump=.1, dust=.12, dirt=1., ao=.02, spots='#5b4326', spot_amt=.35, wear='#cdbd9b', wear_metal=0., wear_rough=.95, wear_amt=.3, edge=2.5)
 def bag_art():
     i = art.Image.new('RGB', (1400, 1200), (255, 255, 255)); d = art.ImageDraw.Draw(i); k = (38, 32, 30)
-    art.fit(d, (150, 300, 1250, 470), 'FIRST REPUBLIC', art.CAL, k, img=i); art.fit(d, (420, 520, 980, 680), 'BANK', art.CAL, k, img=i); art.fit(d, (260, 740, 1140, 850), 'DALLAS, TEXAS', art.CAL, k, img=i); art.fit(d, (560, 920, 840, 990), 'No. 14', art.CAL, k, img=i)
+    art.fit(d, (150, 300, 1250, 470), 'MERCHANTS', art.CAL, k, img=i); art.fit(d, (420, 520, 980, 680), 'BANK', art.CAL, k, img=i); art.fit(d, (260, 740, 1140, 850), 'DALLAS, TEXAS', art.CAL, k, img=i); art.fit(d, (560, 920, 840, 990), 'No. 14', art.CAL, k, img=i)
     return art.save(art.age(i, 12, .1, (255, 255, 255), .75), 'bagart')
 def sack(R, neck, zneck, top, mat, open_=False, n=192, m=120, seed=1, folds=13, mouth=None):
     """Cloth tube whose girth stays the same: where it is gathered it pleats."""
@@ -59,7 +59,7 @@ def bundle_parts(M, img, strap, seed=1, n=34, node='', th=.32):
     ST = bpy.data.materials.get('strap') or mat('strap', '#b9a27a', '#a98f64', rough=.8, var=50, bump=.1, dust=.05, dirt=.4, image=strap, multiply=True); H = n * th * 1.04; z1 = H - .45; b = sweep([(0, f, z) for f, z in cr([(-33.4, .6), (-33.9, H / 2), (-33.2, z1), (-20, H - .5), (20, H - .5), (33.2, z1), (33.9, H / 2), (33.4, .6), (20, -.2), (-20, -.2)], 4, True)], 1, ST, flat=(15, .16), closed=True, node=node); out.append((b, lambda c: (np.clip((c[:, 1] + 33) / 66, .01, .99), np.clip((c[:, 0] + 15) / 30, .01, .99))))
     for o, q in out:                # remember the flat coordinates, then move the bundle to its place
         me = o.data; n_ = len(me.vertices); c = np.empty(n_ * 3); me.vertices.foreach_get('co', c); c = c.reshape(-1, 3) * 1000; c[:, 1] *= -1; at = me.attributes.new('flat', 'FLOAT2', 'POINT'); at.data.foreach_set('vector', np.stack(q(c), 1).astype('f').ravel()); PROJ[o.name] = 'flat'; o.data.transform(M)
-def strap_art(t='$2,000'): return art.label('strap', 700, 300, [(t, art.SERB, .2, .62, .6, (30, 60, 110)), ('FIRST REPUBLIC BANK', art.SAN, .72, .86, .8, (30, 60, 110))], bg=(255, 255, 255), border=False, stain=.1, wear=.4)
+def strap_art(t='$2,000'): return art.label('strap', 700, 300, [(t, art.SERB, .2, .62, .6, (30, 60, 110)), ('MERCHANTS & OPTIMISTS BANK', art.SAN, .72, .86, .8, (30, 60, 110))], bg=(255, 255, 255), border=False, stain=.1, wear=.4)
 def place(x, f, z, a=0, tilt=0, roll=0): return Matrix.Translation((x / 1000, -f / 1000, z / 1000)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(tilt, 4, 'X') @ Matrix.Rotation(roll, 4, 'Y')
 def cash_bundle():
     start((0, 0, 0)); bundle_parts(place(0, 0, .3), art.bill(), strap_art()); finish('cash_bundle', 2048, {}, {}, tags=['loot', 'cash'], notes='One strapped bundle of twenties, 156 x 66 mm.', zoom=[((30, 20, 6), 45, (-.5, -1, .7))], **V2)

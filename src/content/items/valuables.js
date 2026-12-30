@@ -36,7 +36,7 @@ liberty_bonds|Liberty bonds|100.00|62.00|.05|6|-|hot shape=paper|From the last w
 stock_certificates|Stock certificates|.10|.05|.3|2|-|shape=paper|Forty shares of something with an eagle on it. Bessie lines her peach boxes with them.
 registered_mail|Registered mail|60.00|28.00|.9|4|-|hot shape=envelope|Money orders and somebody's inheritance. A federal matter.
 fur_coat|Fur coat|110.00|45.00|2.7|1|outfit=bonnie_coat gift=30|hot shape=cloth|Muskrat, dyed to look like mink and doing its best.
-mink_stole|Mink stole|165.00|68.00|1.1|1|gift=34|hot shape=cloth|Three of them, biting one another's tails, much like First Republic's board.
+mink_stole|Mink stole|165.00|68.00|1.1|1|gift=34|hot shape=cloth|Three of them, biting one another's tails, much like the board of the Merchants Bank.
 typewriter|Typewriter|35.00|14.00|8.2|1|gift=22 write=2|hot shape=machine|A portable, in a case. It goes ding. Four people in three states have asked you for that ding.
 adding_machine|Adding machine|46.00|16.00|11|1|gift=14|hot shape=machine|Pull the handle and it tells you the truth. Banks keep it in the back.
 cash_register|Brass cash register|55.00|18.00|38|1|-|hot shape=machine|You took the whole thing. That is one way of doing it.

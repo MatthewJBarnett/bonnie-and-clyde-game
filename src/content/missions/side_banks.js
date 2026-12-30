@@ -1083,10 +1083,10 @@ const joplin={ id:'bk_joplin', title:'Sundries', kind:'side', theme:'bank', give
 const DAL='dallas_bank';
 const dallas={ id:'bk_dallas', title:'The Morning the Banks Opened', kind:'side', theme:'bank', giver:giver('Moses Tate','man_town','dallas_barber','moses_tate'),
  requires:{missions:['bk_gibsland','bk_boise','bk_kilgore','bk_joplin'],flags:{},heatMax:1,afterDay:372}, date:'March 1933',
- blurb:'For a week every bank in America has been shut. On Monday they open, and for one hour the vault of the First Republic will stand wide while the new money is counted in. Two floors, six guards, a time lock, and three hundred people on the sidewalk.',
+ blurb:'For a week every bank in America has been shut. On Monday they open, and for one hour the vault of the Merchants Bank will stand wide while the new money is counted in. Two floors, six guards, a time lock, and three hundred people on the sidewalk.',
  setup:{hour:16,weather:'cloudy',weapons:{revolver:36,shotgun:12}},
  stages:[
-  talk(`moses: I've had a man from First Republic asleep in this chair every Saturday for nine years. This week he talked with his eyes shut.
+  talk(`moses: I've had a man from the Merchants Bank asleep in this chair every Saturday for nine years. This week he talked with his eyes shut.
    moses: The holiday's over Monday. The armored car brings new bills from the Federal Reserve at eight. The time lock lets go at eight. From eight to nine the vault stands open while they count.
    bonnie: That's the front of it. What's the back of it?
       > any
@@ -1094,7 +1094,7 @@ const dallas={ id:'bk_dallas', title:'The Morning the Banks Opened', kind:'side'
    clyde: What do you get, Mr. Tate?
       > any
    moses: I had forty dollars in that bank the last time it closed. So did my church. I'd like to be at the window Monday, and see which way the money goes.`,{with:'moses',objective:'Sit down in Moses Tate\'s chair',spawn:[who('moses','Moses Tate','man_town',I('dallas_barber',0,-2),'moses_tate')]}),
-  go(F(DAL,0,16),'Look at the First Republic from across the street',{onFoot:true,checkpoint:true,music:'town',say:`bonnie: Two on the door. Two inside. One on the stairs. One on the roof, and he isn't sneezing.
+  go(F(DAL,0,16),'Look at the Merchants Bank from across the street',{onFoot:true,checkpoint:true,music:'town',say:`bonnie: Two on the door. Two inside. One on the stairs. One on the roof, and he isn't sneezing.
       > any
       > dillinger: Two on the door. Two inside. One on the stairs. One on the roof, and he isn't sneezing. I like it.
     clyde: That's not a bank. That's a fort with a clock on it.
@@ -1275,7 +1275,7 @@ const dallas={ id:'bk_dallas', title:'The Morning the Banks Opened', kind:'side'
      moses: You did what you came for. I got to see which way it went.`,{with:'moses',objective:'Hear how it ended',onDone:{flags:{bk_dallas_done:true}}})])],
  rewards:{money:0,sympathy:0,fame:15,items:{},unlock:{flags:{bk_dallas_done:true,bk_all_done:true}},places:{dallas_bank:{guarded:true}}},
  medals:[{id:'db_none',text:'Nobody dies for it',test:'noKills'},{id:'db_clean',text:'Not a scratch on you',test:'noDamage'},{id:'db_shot',text:'Three shots in five find their mark',test:'accuracy>60'}],
- news:{headline:'FIRST REPUBLIC ROBBED IN FIRST HOUR',body:'The bank had been open for five minutes. Mr. H. Whitlock states that no depositor will lose a cent, and that he has nothing to say about a box. Captain R. Teller was unavailable.'},
+ news:{headline:'MERCHANTS BANK ROBBED IN FIRST HOUR',body:'The bank had been open for five minutes. Mr. H. Whitlock states that no depositor will lose a cent, and that he has nothing to say about a box. Captain R. Teller was unavailable.'},
  epilogue:'The Bankers\' Association met on Tuesday and raised the reward. Mr. Whitlock moved the motion himself. He had proposed less.' };
 
 export default withCrew([grapevine,gibsland,boise,kilgore,joplin,dallas],{

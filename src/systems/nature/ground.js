@@ -5,6 +5,7 @@ const HALF=3840,CELL=3.75,N=2048;
 export const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 export const h2=(i,j,s=0)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265263)+Math.imul(s,1274126177)|0;h=Math.imul(h^h>>>13,1274126177);h=Math.imul(h^h>>>15,1103515245);return((h^h>>>16)>>>0)/4294967296};
+const KEYS=['pine','louisiana','west','dust','kansas','iowa','missouri','oklahoma','prairie','ozark','ouachita'];
 export function createGround(ctx){
  const W=ctx.sys.world,cov=W._w?.cover||null,real=!!W.vegetationAt,M={};
  const cidx=(x,z)=>clamp(Math.round((z+HALF)/CELL),0,N-1)*N+clamp(Math.round((x+HALF)/CELL),0,N-1);
@@ -17,7 +18,7 @@ export function createGround(ctx){
   roadExact:(x,z)=>{const r=W.nearestRoad?.(x,z);return r?r.dist-(r.width||6)/2:99},
   rail:(x,z)=>W.railDistance?.(x,z)??99,water:(x,z)=>W.waterDistance?.(x,z)??99,wet:(x,z)=>W.waterAt?.(x,z)!=null,
   town:(x,z)=>W.townAt?.(x,z)||null,lot:(x,z)=>W.lotAt?.(x,z)||null,field:real?(x,z)=>W.fieldAt(x,z):()=>null,
-  masks:(x,z,o=M)=>masks(x,z,o),
+  masks:(x,z,o=M)=>{(W.masksAt||masks)(x,z,o);for(const k of KEYS)if(!(o[k]>0))o[k]=0;return o},
   slope:(x,z)=>{const e=2;return Math.hypot(W.heightAt(x+e,z)-W.heightAt(x-e,z),W.heightAt(x,z+e)-W.heightAt(x,z-e))/(2*e)},
   // solid objects may stand here. pad = clear radius around the thing
   free(x,z,pad=.6){if(Math.abs(x)>3600||Math.abs(z)>3600)return false;if(!real)return Math.abs(z-1200)>8;const rd=W.roadDistance(x,z);if(rd<pad+7&&G.roadExact(x,z)<pad+.5)return false;if(G.wet(x,z))return false;if(G.rail(x,z)<pad+3.4)return false;return!W.lotAt(x,z)},

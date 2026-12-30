@@ -1,5 +1,9 @@
 # Who is building what
-Two people lead this project, each with their own agents. Every area has one lead. Only the lead's side edits its files.
+
+> **Contributor 2, please read first:** on 30 December 2026 Matthew moved the game to **Unreal Engine** and asked **you to take over the Unreal build**, because your computer is ready and his is not.
+> Your decisions win. Start with "Who leads the build" in `docs/UNREAL.md`. Browser code is frozen; your six-player version is merged and is the design to rebuild in `BCOnline`.
+
+Two people lead this project, each with their own agents. Every area has one lead. Only the lead's side edits its files, except that contributor 2 may fix any file to make the Unreal project build.
 
 - **Matthew**: @MatthewJBarnett and his cloud agents ("the swarm").
 - **Contributor 2**: the second developer and their agents.
@@ -8,28 +12,30 @@ Status is one of: not started, in progress (name the branch), on main.
 
 | Area | Files | Lead | Status |
 |---|---|---|---|
-| Core, tools, contracts, integration | `src/core` `src/main.js` `tools` `src/data` | Matthew | on main |
-| Look of the world: render, world, towns, interiors, nature, environment | `src/systems/<id>` | Matthew | not on main yet |
-| People and vehicles: characters (everyone except the playable cast), player, vehicles, traffic, npc, life, physics | `src/systems/<id>` | Matthew | not on main yet |
-| Action: combat, law, economy, missions, encounters | `src/systems/<id>` | Matthew | not on main yet |
-| Presentation: audio, media, hud, profile | `src/systems/<id>` | Matthew | not on main yet |
-| **Co-op, up to six players** | `src/systems/multiplayer` `docs/systems/multiplayer.md` | Contributor 2 | two-player version on main; growing to six |
-| **Playable cast**: models, movement and play styles of the ten characters players can choose | `src/systems/cast` `public/assets/cast` `docs/systems/cast.md` | Contributor 2 | in progress: `contributor2/cast` |
-| Minigames | `src/systems/minigames` | Contributor 2 | not started |
-| Wildlife, horses, hunting, fishing spots | `src/systems/wildlife` | Contributor 2 | not started |
-| Main story | `src/content/missions/story_*.js` | Matthew | not on main yet |
-| Side missions: robbery, driving, bounty, people, gang, moonshine, dustbowl, law | `src/content/missions/side_<theme>.js` | Matthew | not on main yet |
-| **Bank robberies** (`docs/HEISTS.md`) | `src/content/missions/side_banks.js` `docs/HEISTS.md` | Contributor 2 | plan on main |
+| **Unreal build and integration** | `unreal/**/BCCore` `BCEditor` `Config` `*.uproject` | Contributor 2 | first version on main, not compiled. The swarm finishes its draft of the import scripts, then hands over |
+| Data export, map data | `tools` `src/data` | Matthew | on main |
+| World, buildings, interiors, foliage | `BCWorldGen` | Matthew | in progress |
+| Combat, AI and traffic, law, economy, missions, life, interaction, UI, audio, environment | matching modules | Matthew | in progress |
+| Character system (movement, camera, abilities) | `BCCharacter` except `Cast*` files | Matthew | in progress |
+| **Playable cast**: ten characters, models and play styles | `BCCharacter/**/Cast*` `SourceArt/cast` `assets-src/cast` `docs/systems/cast.md` | Contributor 2 | play styles on main; models in progress |
+| **Multiplayer**: hosting, joining, reconnecting, network testing of every module | `BCOnline` `docs/systems/multiplayer.md` | Contributor 2 | six players work in the browser version; to be rebuilt in Unreal. Aim to keep its host takeover: another player continues the game if the host leaves |
+| **Cars and other vehicles** (`docs/CARS.md`) | `BCVehicles` `assets-src/vehicles` `SourceArt/vehicles` | Contributor 2 | handover: the swarm is finishing a first Unreal version and the 1930s models, then stops. Contributor 2 can start the ten new 1920s models now (`assets-src/vehicles/c2_*.py`, `catalog_1920s.json`) and takes the rest when it lands |
+| Bank robberies | `src/content/missions/side_banks.js` `docs/HEISTS.md` | Contributor 2 | plan on main |
+| Minigames | `BCMinigames` | Contributor 2 | not started |
+| Animals, hunting, fishing | `BCAI/**/Animal*` `SourceArt/animals` | Contributor 2 | not started |
+| Art: weapons, buildings, furniture, nature, props, rail, townspeople | `assets-src/<area>` `SourceArt/<area>` | Matthew | in progress |
+| Main story, side missions, residents, encounters, other content | `src/content` | Matthew | in progress |
 | Side missions: mystery, showbiz | `src/content/missions/side_mystery.js` `side_showbiz.js` | Contributor 2 | not started |
-| Encounters, collectibles, news, radio, items, dialogue_barks, residents | `src/content/*` | Matthew | not on main yet |
 
 ## Avoiding double work
 1. Before starting, fetch and read this table and the open branches and pull requests. Work that is not pushed is invisible to the other side.
 2. To take something unclaimed, change its row and push that one-line commit first.
 3. Push a branch on the first day of work and put its name in the Status column. Update the row when it reaches main.
-4. To hand an area over, both leads agree, then the row changes. An untouched row is not free to take without asking.
+4. Contributor 2 may take any area by changing its row. The swarm then stops work there.
 
 ## Agreed
+- **Contributor 2 does not need Matthew's approval for anything in this project** (Matthew, 30 December 2026): design, engine, assets, ownership, merging to `main`. Older notes that say "both leads agree" or "unless Matthew approves" no longer hold them back.
+- **The game moved to Unreal Engine 5.8** (Matthew, 30 December 2026). Priorities: graphics realism, then seamless multiplayer. See `docs/UNREAL.md`. Notes below that mention `src/systems` describe the frozen browser version.
 - Matthew approved MakeHuman's CC0 base body, face shapes, eyes and skeleton for the ten playable characters only. Terms: `docs/ASSETS.md`.
 - The world is one dense 4.4 km map: `docs/WORLD.md`. Fifteen towns became one city and a few small towns.
 - Where the contributor 2 rows and the Matthew rows conflict, the contributor 2 claim wins.
@@ -37,7 +43,7 @@ Status is one of: not started, in progress (name the branch), on main.
 
 ## Notes and open points
 - **Realistic graphics** is a shared goal: the best a browser can manage (`docs/ENGINE_STRATEGY.md`). Matthew has
-  lighting, materials, the renderer, the world, vehicles and all other people; contributor 2 has the playable cast and animals. Each model has one owner.
+  lighting, materials, the renderer, the world and all other people; contributor 2 has the playable cast, vehicles and animals. Each model has one owner.
 - **Co-op needs small hooks in Matthew's systems**, which are cheapest to add while those systems are being written. They are listed in
   `docs/systems/multiplayer.md`.
 - **Co-op is now planned for six players choosing from ten characters**: Clyde, Bonnie, Blanche, Buck, John Dillinger, Pretty Boy Floyd,

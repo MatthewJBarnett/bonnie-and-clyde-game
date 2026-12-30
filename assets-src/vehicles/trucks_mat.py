@@ -1,18 +1,29 @@
 """Procedural surface styles for the truck family. Every style gives colour, roughness, metalness and height in object space,
 so the same graph can be previewed directly or baked into the vehicle atlas."""
-import bpy, os
+import bpy, os, kit
 from kit import principled
-DUST = (.40, .29, .185)
+DUST = (.31, .225, .145)   # pale road dust
+MUD = (.105, .066, .040)
 OUT = {}      # material name -> sockets used when baking
 SPEC = {}
 PAINT = [(.05, .06, .05)]
 
 def spec(name, **k): SPEC[name] = k; return name
-B = dict(col=(.5, .5, .5), rough=.6, metal=0., var=.12, vs=5., edge=None, ea=.6, dust=.5, hz=.9, bump=0., bs=60., rust=0., grain=None, kind=None)
+B = dict(col=(.5, .5, .5), rough=.6, metal=0., var=.12, vs=5., edge=None, ea=.6, dust=.5, hz=.9, bump=0., bs=60., rust=0., grain=None, kind=None, chip=0., fade=.0, hue=None)
 for n, k in {
- 'paint': dict(kind='paint', col=(.80, .80, .80), rough=.30, var=.05, edge=(.32, .27, .24), ea=.7, dust=.55),
- 'paint_in': dict(kind='paint', col=(.62, .62, .62), rough=.55, var=.08, edge=(.32, .27, .24), dust=.6),
- 'enamel': dict(col=(.012, .012, .013), rough=.26, var=.2, edge=(.16, .13, .11), ea=.6, dust=.62),
+ 'paint': dict(kind='paint', rough=.24, var=.06, edge=(.17, .10, .065), ea=.8, dust=.62, chip=.8, fade=.35, rust=.02),
+ 'paint2': dict(kind='paint', col=(.35, .31, .22), rough=.27, var=.06, edge=(.17, .10, .065), ea=.8, dust=.62, chip=.8, fade=.3, rust=.02),
+ 'stripe': dict(col=(.42, .30, .10), rough=.30, var=.1, dust=.5, chip=.6),
+ 'paint_in': dict(kind='paint', rough=.5, var=.1, edge=(.17, .10, .065), dust=.5, chip=.5),
+ 'reflector': dict(col=(.80, .79, .76), rough=.08, metal=1., var=.03, dust=.06),
+ 'rubber_t': dict(col=(.024, .0235, .023), rough=.80, var=.25, dust=.72, hz=1.4, bump=.10, bs=150),
+ 'rubber_w': dict(col=(.52, .49, .42), rough=.75, var=.12, dust=.6, hz=1.2, bump=.05),
+ 'straw': dict(col=(.44, .32, .125), rough=.9, var=.3, dust=.1, hue=.5),
+ 'gold': dict(col=(.62, .40, .10), rough=.35, metal=.7, var=.15, dust=.3, chip=.5),
+ 'oilpaint': dict(col=(.02, .019, .018), rough=.32, var=.3, dust=.5, hz=1.),
+ 'castal': dict(col=(.38, .375, .36), rough=.48, metal=.85, var=.25, dust=.35, bump=.2, bs=300),
+ 'finned': dict(col=(.05, .05, .05), rough=.6, metal=.3, var=.3, dust=.4, rust=.15, bump=.15, bs=200),
+ 'enamel': dict(col=(.0085, .0085, .009), rough=.20, var=.2, edge=(.14, .085, .055), ea=.7, dust=.66, chip=.8, fade=.15, rust=.02),
  'chassis': dict(col=(.02, .019, .018), rough=.72, var=.3, edge=(.12, .08, .05), dust=.85, hz=1.3, rust=.35, bump=.15),
  'iron': dict(col=(.045, .042, .04), rough=.62, metal=.35, var=.3, edge=(.22, .19, .17), dust=.45, rust=.3, bump=.25, bs=90),
  'steel': dict(col=(.42, .41, .40), rough=.42, metal=.9, var=.2, dust=.35, rust=.18),
@@ -75,53 +86,74 @@ def style(name):
     if m: return m
     k = {**B, **SPEC[name]}; m = bpy.data.materials.new('st_' + name)
     if not m.node_tree: m.use_nodes = True
-    g = G(m); b = principled(m); g.co = g.n('ShaderNodeTexCoord').outputs['Object']
+    g = G(m); b = principled(m); g.co = co0 = g.n('ShaderNodeTexCoord').outputs['Object']
     sx = g.n('ShaderNodeSeparateXYZ'); g.put(sx.inputs[0], g.co); X, Y, Z = sx.outputs
-    geo = g.n('ShaderNodeNewGeometry'); sn = g.n('ShaderNodeSeparateXYZ'); g.put(sn.inputs[0], geo.outputs['Normal']); up = sn.outputs[2]
-    c, r, me, h = k['col'], k['rough'], k['metal'], None
-    big = g.noise(k['vs']); fine = g.noise(38., 4)
-    kind = k['kind']
-    if kind == 'wood':
-        st = {'x': (1.2, 22, 22), 'y': (22, 1.2, 22), 'z': (22, 22, 1.2)}[k['grain']]; gr = g.noise(2.2, 7, stretch=st); f2 = g.noise(7., 3, stretch=st)
-        c = g.mix(g.ramp(gr, .3, .68), tuple(q * .42 for q in c), tuple(min(1, q * 1.45) for q in c)); c = g.mix(g.math('MULTIPLY', g.ramp(f2, .60, .72), .55), c, tuple(q * .22 for q in k['col'])); h = g.math('SUBTRACT', gr, g.math('MULTIPLY', g.ramp(f2, .60, .72), .5))
-        r = g.math('ADD', r, g.math('MULTIPLY', g.math('SUBTRACT', gr, .5), .15), True)
-    elif kind == 'core':
-        w = g.math('MULTIPLY', g.math('SINE', g.math('MULTIPLY', X, 560.)), 1.); q = g.math('SINE', g.math('MULTIPLY', Z, 700.)); cell = g.ramp(g.math('MAXIMUM', w, q), -.1, .7)
-        c = g.mix(cell, (.004, .004, .004), k['col']); h = cell
-    elif kind == 'tread':
-        hx, hy, hz, w, n = k['hub']; dy = g.math('SUBTRACT', Y, hy); dz = g.math('SUBTRACT', Z, hz); an = g.math('ARCTAN2', dy, dz); ax = g.math('ABSOLUTE', g.math('SUBTRACT', X, hx))
-        ph = g.math('ADD', g.math('MULTIPLY', an, float(n)), g.math('MULTIPLY', ax, 34. / w * .6)); bl = g.ramp(g.math('SINE', ph), -.25, .1); rib = g.ramp(g.math('SINE', g.math('MULTIPLY', ax, 6.283 * 2.6 / w)), -.85, -.5)
-        rad = g.math('SQRT', g.math('ADD', g.math('MULTIPLY', dy, dy), g.math('MULTIPLY', dz, dz))); on = g.ramp(rad, k['r'] - .030, k['r'] - .012); h = g.math('MULTIPLY', g.math('MULTIPLY', bl, rib), on); c = g.mix(g.math('MULTIPLY', on, g.math('SUBTRACT', 1., h)), c, (.012, .011, .010))
-    elif kind == 'pleat': h = g.math('POWER', g.math('ABSOLUTE', g.math('SINE', g.math('MULTIPLY', X, 3.1416 / .075))), .45); c = g.mix(g.math('MULTIPLY', g.ramp(h, .55, 0), .6), c, tuple(q * .3 for q in k['col']))
-    elif kind == 'canvas': h = g.math('MULTIPLY', g.noise(3.2, 4), 3.); c = g.mix(g.ramp(g.noise(1.7, 6), .5, .72), c, tuple(q * .62 for q in k['col']))
-    c = g.mix(1., c, g.mix(big, (1 - k['var'] * 1.6,) * 3, (1 + k['var'] * 1.6,) * 3), 'MULTIPLY'); r = g.math('ADD', r, g.math('MULTIPLY', g.math('SUBTRACT', fine, .5), .22), True)
+    geo = g.n('ShaderNodeNewGeometry'); sn = g.n('ShaderNodeSeparateXYZ'); g.put(sn.inputs[0], geo.outputs['Normal']); up = sn.outputs[2]; isl = geo.outputs['Random Per Island']
+    kind = k['kind']; c, r, me, h = (PAINT[0] if kind == 'paint' and 'col' not in SPEC[name] else k['col']), k['rough'], k['metal'], None; base = c; M_ = g.math
+    dirt_wood = None
+    if kind == 'wood': # every plank gets its own piece of timber
+        cb = g.n('ShaderNodeCombineXYZ'); [g.put(cb.inputs[i], M_('MULTIPLY', isl, q)) for i, q in enumerate((37., 53., 71.))]; ad = g.n('ShaderNodeVectorMath', operation='ADD'); g.put(ad.inputs[0], co0); g.put(ad.inputs[1], cb.outputs[0]); g.co = ad.outputs[0]
+        ax = 'xyz'.index(k['grain']); st = lambda a, l: tuple(l if i == ax else a for i in range(3))
+        warp = g.noise(1., 3, stretch=st(5., .7)); rg = g.n('ShaderNodeTexNoise'); mp = g.n('ShaderNodeMapping'); g.put(mp.inputs[0], g.co); mp.inputs['Scale'].default_value = st(11., .45); g.put(rg.inputs['Vector'], mp.outputs[0]); rg.inputs['Scale'].default_value = 1.; rg.inputs['Detail'].default_value = 1.
+        ring = M_('FRACT', M_('MULTIPLY', M_('ADD', rg.outputs[0], M_('MULTIPLY', warp, .25)), 9.)); ring = M_('MULTIPLY', g.ramp(ring, 0., .75), g.ramp(ring, 1., .86)); fib = g.noise(1., 5, stretch=st(260., 5.)); fib2 = g.noise(1., 4, stretch=st(90., 1.6)); crack = g.ramp(g.noise(1., 3, stretch=st(48., .8)), .665, .70)
+        c = g.mix(ring, tuple(q * .55 for q in base), tuple(min(1, q * 1.18) for q in base)); c = g.mix(g.ramp(fib2, .3, .75), g.mix(1., c, (.68, .66, .64), 'MULTIPLY'), c); c = g.mix(M_('MULTIPLY', g.ramp(fib, .5, .75), .45), c, tuple(q * .35 for q in base)); tone = M_('ADD', .62, M_('MULTIPLY', isl, .72)); cc = g.n('ShaderNodeCombineColor'); [g.put(cc.inputs[i], tone) for i in range(3)]; c = g.mix(1., c, cc.outputs[0], 'MULTIPLY')
+        if k['rough'] > .7: gray = g.ramp(g.noise(2.3, 6), .35, .75); c = g.mix(M_('MULTIPLY', gray, .6), c, g.mix(fib2, (.12, .108, .09), (.33, .30, .255)))
+        c = g.mix(crack, c, (.012, .009, .006)); h = M_('SUBTRACT', M_('ADD', M_('MULTIPLY', fib, .6), M_('MULTIPLY', fib2, .7)), M_('MULTIPLY', crack, 1.6)); r = M_('ADD', r, M_('MULTIPLY', M_('SUBTRACT', fib2, .5), .2), True)
+    elif kind == 'tread': pass
+    elif kind == 'pleat': h = M_('MULTIPLY', M_('POWER', M_('ABSOLUTE', M_('SINE', M_('MULTIPLY', X, 3.1416 / .075))), .45), 1.); c = g.mix(M_('MULTIPLY', g.ramp(h, .55, 0), .6), c, tuple(q * .3 for q in base)); ck = g.n('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); g.put(ck.inputs['Vector'], g.co); ck.inputs['Scale'].default_value = 85.; cr = M_('MULTIPLY', g.ramp(ck.outputs[0], .05, .0), g.ramp(g.noise(6., 4), .5, .65)); c = g.mix(M_('MULTIPLY', cr, .7), c, tuple(q * 2.6 for q in base)); h = M_('SUBTRACT', h, M_('MULTIPLY', cr, .08))
+    elif kind == 'canvas':
+        w1 = M_('SINE', M_('MULTIPLY', M_('ADD', Y, Z), 2400.)); w2 = M_('SINE', M_('MULTIPLY', M_('SUBTRACT', M_('ADD', X, Y), Z), 2400.)); h = M_('ADD', M_('MULTIPLY', g.noise(3.2, 5), 3.), M_('MULTIPLY', M_('MAXIMUM', w1, w2), .04)); c = g.mix(g.ramp(g.noise(1.7, 8), .48, .74), c, tuple(q * .55 for q in base)); c = g.mix(M_('MULTIPLY', g.ramp(g.noise(1., 5, stretch=(9., 9., .8)), .56, .72), .5), c, tuple(q * .42 for q in base))
+    if k['hue']: tone = M_('ADD', 1 - k['hue'], M_('MULTIPLY', isl, 2 * k['hue'])); cc = g.n('ShaderNodeCombineColor'); [g.put(cc.inputs[i], tone) for i in range(3)]; c = g.mix(1., c, cc.outputs[0], 'MULTIPLY')
+    g.co = co0; big = g.noise(k['vs'], 7); fine = g.noise(70., 5)
+    c = g.mix(1., c, g.mix(big, (1 - k['var'] * 1.6,) * 3, (1 + k['var'] * 1.6,) * 3), 'MULTIPLY'); r = M_('ADD', r, M_('MULTIPLY', M_('SUBTRACT', fine, .5), .20 if r > .3 else .10), True)
+    if k['fade']: f = M_('MULTIPLY', M_('MULTIPLY', g.ramp(up, .2, .95), g.ramp(g.noise(2.2, 6), .25, .7)), k['fade']); lum = sum(base) / 3; c = g.mix(f, c, tuple(q * .45 + lum * .55 + .05 for q in base)); r = g.fmix(f, r, .62)
+    wear = 0.
     if k['rust']:
-        rm = g.math('MULTIPLY', g.ramp(g.noise(6.5, 8), .62 - k['rust'] * .22, .74 - k['rust'] * .15), min(1, k['rust'] * 2.4)); c = g.mix(rm, c, (.15, .062, .028)); r = g.fmix(rm, r, .88); me = g.fmix(rm, me, .1)
+        n1 = g.noise(6.5, 9); lo = .64 - k['rust'] * .22; rm = M_('MULTIPLY', g.ramp(n1, lo, lo + .11), min(1, k['rust'] * 2.4 + .25)); rc = g.mix(g.noise(45., 5), (.075, .028, .014), (.24, .10, .038)); c = g.mix(rm, c, rc); r = g.fmix(rm, r, .88); me = g.fmix(rm, me, .1); wear = rm
     if k['edge']:
-        bv = g.n('ShaderNodeBevel', samples=6); bv.inputs[0].default_value = .012; dt = g.n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); g.put(dt.inputs[0], bv.outputs[0]); g.put(dt.inputs[1], geo.outputs['Normal'])
-        e = g.math('MULTIPLY', g.ramp(g.math('SUBTRACT', 1., dt.outputs['Value']), .015, .09), g.ramp(g.noise(11., 6), .47, .60)); e = g.math('MULTIPLY', e, k['ea']); c = g.mix(e, c, k['edge']); r = g.fmix(e, r, .7)
-        ch = g.math('MULTIPLY', g.ramp(g.noise(27., 3), .715, .74), k['ea']); c = g.mix(ch, c, k['edge']); r = g.fmix(ch, r, .75)
-    # road dust: thick low down, on ledges, and in streaks
-    dn = g.noise(3.1, 6); st = g.noise(5., 5, stretch=(6, 6, .5)); low = g.ramp(Z, k['hz'], .15)
-    d = g.math('ADD', g.math('MULTIPLY', low, g.ramp(dn, .22, .68)), g.math('MULTIPLY', g.ramp(up, .35, .95), g.math('MULTIPLY', g.ramp(dn, .40, .75), .45))); d = g.math('ADD', d, g.math('MULTIPLY', g.math('MULTIPLY', g.ramp(st, .52, .75), low), .3)); d = g.math('MULTIPLY', d, k['dust'], True)
-    if kind == 'paint': c = g.mix(g.math('MULTIPLY', d, .8), c, (1., .87, .68))
-    else: c = g.mix(d, c, DUST)
-    r = g.fmix(d, r, .93); me = g.fmix(d, me, 0.)
-    if k['bump']:
-        hh = g.noise(k['bs'], 3); h = g.math('ADD', g.math('MULTIPLY', h, 1.), g.math('MULTIPLY', hh, .35)) if h is not None else hh
+        bv = g.n('ShaderNodeBevel', samples=6); bv.inputs[0].default_value = .007; dt = g.n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); g.put(dt.inputs[0], bv.outputs[0]); g.put(dt.inputs[1], geo.outputs['Normal'])
+        e = M_('MULTIPLY', g.ramp(M_('SUBTRACT', 1., dt.outputs['Value']), .012, .08), g.ramp(g.noise(13., 8), .50, .58)); e = M_('MULTIPLY', e, k['ea']); c = g.mix(e, c, k['edge']); r = g.fmix(e, r, .7); wear = M_('MAXIMUM', wear, e)
+    if k['chip']: # stone chips with a primer ring, denser low down; hairline scratches along the body
+        dens = M_('ADD', M_('MULTIPLY', g.ramp(Z, 1.1, .4), .035), M_('MULTIPLY', M_('SUBTRACT', g.noise(2.4, 3), .5), .16)); n1 = M_('ADD', g.noise(62., 3), dens); pr = M_('MULTIPLY', g.ramp(n1, .735, .745), k['chip']); ru = M_('MULTIPLY', g.ramp(n1, .765, .775), k['chip']); c = g.mix(pr, c, (.13, .075, .05)); c = g.mix(ru, c, (.065, .026, .014)); r = g.fmix(pr, r, .8); wear = M_('MAXIMUM', wear, pr)
+        sc = M_('MULTIPLY', g.ramp(g.noise(1., 2, stretch=(120., 2.2, 160.)), .755, .77), .55 * k['chip']); c = g.mix(sc, c, tuple(min(1, q * 1.5 + .06) for q in base)); r = g.fmix(sc, r, .55)
+    # dirt: film everywhere, dust low down and on ledges, washed streaks, mud spatter near the wheels
+    dn = g.noise(3.1, 9); d2 = g.noise(16., 7); st = g.noise(1., 6, stretch=(34., 34., 1.5)); low = g.ramp(Z, k['hz'], .12); side = g.ramp(M_('ABSOLUTE', up), .6, .2)
+    d = M_('ADD', M_('MULTIPLY', g.ramp(d2, .30, .75), .16), M_('MULTIPLY', low, g.ramp(M_('ADD', M_('MULTIPLY', dn, .65), M_('MULTIPLY', d2, .35)), .30, .66))); d = M_('ADD', d, M_('MULTIPLY', g.ramp(up, .45, .97), M_('MULTIPLY', g.ramp(M_('ADD', M_('MULTIPLY', dn, .6), M_('MULTIPLY', d2, .4)), .38, .68), .52))); d = M_('ADD', d, M_('MULTIPLY', M_('MULTIPLY', g.ramp(st, .52, .74), side), M_('ADD', .10, M_('MULTIPLY', low, .35)))); d = M_('MULTIPLY', d, k['dust'], True)
+    c = g.mix(M_('MULTIPLY', d, .92), c, g.mix(d2, tuple(q * .72 for q in DUST), tuple(q * 1.15 for q in DUST))); r = g.fmix(M_('POWER', d, .6), r, .93); me = g.fmix(d, me, 0.)
+    sp = M_('ADD', g.noise(105., 2), M_('MULTIPLY', M_('SUBTRACT', g.noise(9., 4), .5), .35)); sp = M_('MULTIPLY', M_('MULTIPLY', g.ramp(sp, .715, .735), g.ramp(Z, .95 if k['dust'] < 1 else 1.2, .3)), min(1., k['dust'] * 1.3)); c = g.mix(sp, c, g.mix(d2, MUD, tuple(q * .7 for q in DUST))); r = g.fmix(sp, r, .95); me = g.fmix(sp, me, 0.); d = M_('MAXIMUM', d, sp)
+    if k['bump']: hh = g.noise(k['bs'], 4); h = M_('ADD', h, M_('MULTIPLY', hh, .35)) if h is not None else hh
     if h is not None:
-        bp = g.n('ShaderNodeBump'); bp.inputs['Strength'].default_value = {'tread': 1., 'core': .8, 'pleat': .8}.get(kind, min(1, k['bump'] * 2.2)); bp.inputs['Distance'].default_value = {'tread': .012, 'core': .004, 'pleat': .012, 'canvas': .012, 'wood': .004}.get(kind, .003); g.put(bp.inputs['Height'], h); g.put(b.inputs['Normal'], bp.outputs[0])
-    show = g.mix(1., c, PAINT[0], 'MULTIPLY') if kind == 'paint' else c
-    g.put(b.inputs['Base Color'], show); g.put(b.inputs['Roughness'], r); g.put(b.inputs['Metallic'], me)
+        bp = g.n('ShaderNodeBump'); bp.inputs['Strength'].default_value = {'pleat': .8, 'wood': .9}.get(kind, min(1, k['bump'] * 2.2)); bp.inputs['Distance'].default_value = {'pleat': .012, 'canvas': .012, 'wood': .0022}.get(kind, .003); g.put(bp.inputs['Height'], h); g.put(b.inputs['Normal'], bp.outputs[0])
+    g.put(b.inputs['Base Color'], c); g.put(b.inputs['Roughness'], r); g.put(b.inputs['Metallic'], me)
     cm = g.n('ShaderNodeCombineColor'); g.put(cm.inputs[1], r); g.put(cm.inputs[2], me); cm.inputs[0].default_value = 1
-    OUT[m.name] = (c, cm.outputs[0], b.outputs[0]); m.use_backface_culling = True; return m
+    mk = g.n('ShaderNodeCombineColor'); g.put(mk.inputs[1], d); g.put(mk.inputs[2], wear); g.put(mk.inputs[0], M_('MULTIPLY', M_('SUBTRACT', 1., M_('MAXIMUM', d, wear)), 1. if kind == 'paint' and name != 'paint2' else 0.))
+    OUT[m.name] = (c, cm.outputs[0], b.outputs[0], mk.outputs[0]); m.use_backface_culling = True; return m
 
 def bake_mode(mode):
-    """mode: 'color' | 'orm' | None (normal shading)."""
-    for n, (c, o, sh) in OUT.items():
+    """mode: 'color' | 'orm' | 'mask' | None (normal shading)."""
+    for n, (c, o, sh, mk) in OUT.items():
         t = bpy.data.materials[n].node_tree; out = next(x for x in t.nodes if x.type == 'OUTPUT_MATERIAL'); em = next((x for x in t.nodes if x.type == 'EMISSION'), None) or t.nodes.new('ShaderNodeEmission')
         if mode is None: t.links.new(sh, out.inputs[0])
-        else: t.links.new(c if mode == 'color' else o, em.inputs[0]); t.links.new(em.outputs[0], out.inputs[0])
+        else: t.links.new({'color': c, 'orm': o, 'mask': mk}[mode], em.inputs[0]); t.links.new(em.outputs[0], out.inputs[0])
+
+def glass_dirt():
+    """Shared window film: clear in the wiped middle, dusty and streaked at the edges."""
+    f = os.path.join(kit.ROOT, '.tmp', 'bake', 'trucks', 'glass_dirt.png'); os.makedirs(os.path.dirname(f), exist_ok=True)
+    if not os.path.exists(f):
+        import numpy as np
+        from PIL import Image
+        g = np.random.default_rng(5); S = 1024
+        def nz(a, b): return np.asarray(Image.fromarray((g.random((a, b)) * 255).astype('uint8')).resize((S, S), Image.BICUBIC)).astype(float) / 255
+        n = sum(nz(4 * 2 ** i, 4 * 2 ** i) * .5 ** i for i in range(8)) / 2; st = nz(8, 340) * .6 + nz(24, 700) * .4; v, u = np.mgrid[0:S, 0:S] / S; e = np.minimum(np.minimum(u, 1 - u), np.minimum(v, (1 - v))) ; ed = np.clip(1 - e / .16, 0, 1) ** 1.8; low = np.clip(v * 1.5 - .7, 0, 1); dr = nz(420, 420) > .985
+        a = .10 + .10 * n + ed * (.25 + .55 * n) + low * .22 * n + .10 * np.clip(st - .55, 0, 1) * 3 + dr * .22; Image.fromarray(np.dstack([np.stack([170 + 0 * a, 152 + 0 * a, 124 + 0 * a], -1), np.clip(a, 0, .85) * 255]).astype('uint8')).save(f)
+    return bpy.data.images.load(f, check_existing=True)
+
+def load_picture(name):
+    """Lettering may be painted after the part that wears it, so a blank stands in until finish() reloads it."""
+    from PIL import Image
+    f = os.path.join(kit.ROOT, '.tmp', 'bake', 'trucks', name.replace(':', '_') + '.png'); os.makedirs(os.path.dirname(f), exist_ok=True)
+    if not os.path.exists(f): Image.new('RGBA', (8, 8)).save(f)
+    return bpy.data.images.load(f)
 
 def flat(name):
     """Materials that stay as they are in the game (not part of the atlas)."""
@@ -131,12 +163,14 @@ def flat(name):
     if not m.node_tree: m.use_nodes = True
     b = principled(m); i = b.inputs
     def s(c, r, me=0): i['Base Color'].default_value = (*c, 1); i['Roughness'].default_value = r; i['Metallic'].default_value = me
-    if name == 'glass': s((.10, .125, .12), .06); i['Alpha'].default_value = .30; m.use_backface_culling = False; m.surface_render_method = 'BLENDED'
-    elif name == 'light_head': s((.78, .77, .70), .12, .25); i['Emission Color'].default_value = (1, .86, .6, 1); i['Emission Strength'].default_value = 0; m.use_backface_culling = True
-    elif name == 'light_tail': s((.42, .012, .008), .18); m.use_backface_culling = True
+    if name == 'glass':
+        s((.3, .27, .22), .08); g = G(m); t = g.n('ShaderNodeTexImage'); t.image = glass_dirt(); g.put(i['Alpha'], t.outputs[1]); g.put(i['Base Color'], t.outputs[0]); m.use_backface_culling = False; m.surface_render_method = 'BLENDED'
+    elif name == 'light_lens': s((.72, .74, .72), .05); i['Alpha'].default_value = .22; m.use_backface_culling = False; m.surface_render_method = 'BLENDED'
+    elif name == 'light_head': s((.85, .84, .80), .15); i['Emission Color'].default_value = (1, .86, .6, 1); i['Emission Strength'].default_value = 0; m.use_backface_culling = True
+    elif name == 'light_tail': s((.36, .010, .006), .14); m.use_backface_culling = True
     elif name == 'siren_light': s((.55, .02, .012), .15); m.use_backface_culling = True
     else:
-        g = G(m); im = bpy.data.images.load(os.path.join(os.path.dirname(__file__), '..', '..', '.tmp', 'bake', 'trucks', name.replace(':', '_') + '.png')); im.name = name.replace(':', '_'); t = g.n('ShaderNodeTexImage'); t.image = im; g.put(i['Base Color'], t.outputs[0]); s2 = .55; i['Roughness'].default_value = s2
+        g = G(m); im = load_picture(name); im.name = name.replace(':', '_'); t = g.n('ShaderNodeTexImage'); t.image = im; g.put(i['Base Color'], t.outputs[0]); s2 = .55; i['Roughness'].default_value = s2
         if name.startswith('decal'): x = g.math('GREATER_THAN', t.outputs[1], .45); g.put(i['Alpha'], x)
         m.use_backface_culling = True
     return m

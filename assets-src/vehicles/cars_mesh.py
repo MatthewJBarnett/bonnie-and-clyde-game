@@ -1,5 +1,5 @@
-"""Mesh builder for the cars. Pure numpy: smooth analytic normals, metric UVs into named atlas patches, left side mirrored to the right.
-Axes are Blender's: X = the car's left, Y = rearward, Z = up."""
+"""Geometry builder for the cars. Numpy only: analytic normals, metric UV islands packed later, left side mirrored to the right.
+Axes: X = the car's left, Y = rearward, Z = up, metres."""
 import numpy as np, math
 from mathutils import Vector
 from mathutils.geometry import delaunay_2d_cdt
@@ -74,164 +74,184 @@ def aim(d, up=(0, 0, 1)):
     """Matrix whose Z axis points along d."""
     z = unit(d); x = np.cross(up, z); x = unit(x) if np.linalg.norm(x) > 1e-5 else A([1., 0, 0]); return np.stack([x, np.cross(z, x), z], 1)
 
+
 RIGHT = [('_fl', '_fr'), ('_rl', '_rr'), ('_l', '_r')]
 def other(n):
     for a, b in RIGHT:
         if n.endswith(a): return n[:-len(a)] + b
-        if a + '_' in n: return n.replace(a + '_', b + '_')
     return n
+def smooth(P, ax, closed):
+    if closed: Y = np.moveaxis(P, ax, 0); Z = Y[:-1]; d = np.roll(Z, -1, 0) - np.roll(Z, 1, 0); return np.moveaxis(np.concatenate([d, d[:1]]), 0, ax)
+    return np.gradient(P, axis=ax)
+def noise1(x, seed=0):
+    """Cheap smooth noise in -1..1 for hand-made unevenness."""
+    r = np.random.default_rng(seed).uniform(0, 6.28, 5); return sum(np.sin(A(x) * f + p) * w for f, p, w in zip((1, 2.3, 4.1, 7.7, 13.1), r, (.4, .25, .17, .1, .08)))
 
 class Chunk:
-    __slots__ = ('P', 'N', 'UV', 'T', 'rect', 'mat', 'size', 'col')
+    __slots__ = ('P', 'N', 'UV', 'T', 'st', 'dens', 'key', 'node')
 
-class MB:
-    """q: 2 full model, 1 middle distance, 0 far."""
-    def __init__(s, q): s.q = q; s.nodes = {}; s.node = 'body'; s.sym = False; s.pivot = {}; s.parent = {}; s.rng = np.random.default_rng(7)
-    def n(s, hi, mid, lo): return (lo, mid, hi)[s.q]
+class Build:
+    """Collects surfaces by node. sym: everything is mirrored to the right. dens: texture density multiplier. key: islands with the same key share texture."""
+    def __init__(s): s.chunks = []; s.node = 'body'; s.sym = False; s.pivot = {'body': np.zeros(3)}; s.parent = {}; s.dens = 1.; s.key = None; s.xf = None; s.empties = {}; s.n = 0
     def at(s, node, pivot=None, parent=None):
-        s.node = node
-        if pivot is not None: s.pivot[node] = A(pivot, float)
-        if parent: s.parent[node] = parent
-        if s.sym and other(node) != node:
-            o = other(node)
-            if pivot is not None: s.pivot[o] = A(pivot, float) * A([-1, 1, 1])
-            if parent: s.parent[o] = other(parent)
+        s.node = node; pairs = [(node, 1)] + ([(other(node), -1)] if s.sym and other(node) != node else [])
+        for n, sg in pairs:
+            if pivot is not None: s.pivot[n] = A(pivot, float) * A([sg, 1, 1])
+            else: s.pivot.setdefault(n, np.zeros(3))
+            if parent: s.parent[n] = parent if sg > 0 else other(parent)
         return s
-    def add(s, P, N, UV, T, rect, mat=None):
-        """UV in metres; rect 'chrome' style names are swatches when listed in SWATCH, otherwise unique patches."""
+    def add(s, P, N, UV, T, st, key=None):
         P, N, UV, T = A(P, float).reshape(-1, 3), unit(A(N, float).reshape(-1, 3)), A(UV, float).reshape(-1, 2), A(T, int).reshape(-1, 3)
         if not len(T): return
-        e = np.linalg.norm(np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]), axis=1); T = T[e > 1e-9]
+        if s.xf is not None: M, o = s.xf; P = P @ M.T + o; N = N @ M.T
+        g = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); ok = np.linalg.norm(g, axis=1) > 1e-10; T, g = T[ok], g[ok]
         if not len(T): return
-        # winding must agree with the normals
-        g = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); bad = np.sum(g * (N[T[:, 0]] + N[T[:, 1]] + N[T[:, 2]]), 1) < 0; T = T.copy(); T[bad] = T[bad][:, ::-1]
+        bad = np.sum(g * (N[T[:, 0]] + N[T[:, 1]] + N[T[:, 2]]), 1) < 0; T = T.copy(); T[bad] = T[bad][:, ::-1]; s.n += 1
+        area = np.linalg.norm(g, axis=1).sum() / 2; key = key or s.key
         for m in ((1, -1) if s.sym else (1,)):
-            c = Chunk(); c.rect = rect; c.mat = mat; c.UV = UV; c.col = None
-            c.P = P * A([m, 1, 1]); c.N = N * A([m, 1, 1]); c.T = T if m > 0 else T[:, ::-1]
-            s.nodes.setdefault(s.node if m > 0 else other(s.node), []).append(c)
-    def grid(s, P, rect, mat=None, out=None, inward=False, closed=(False, False), N=None, uv=None):
-        """P: (nu, nv, 3). out: a point the surface faces away from (inward=True: faces it)."""
+            c = Chunk(); c.st = st; c.UV = UV; c.dens = s.dens; c.key = key or (f'i{s.n}' if area < .05 or not s.sym else f'i{s.n}_{m}')
+            c.P = P * A([m, 1, 1]); c.N = N * A([m, 1, 1]); c.T = T if m > 0 else T[:, ::-1]; c.node = s.node if m > 0 else other(s.node); s.chunks.append(c)
+    def dup(s, i0, M=None, o=(0, 0, 0), node=None, about=(0, 0, 0)):
+        """Copies the chunks added since index i0, turned by M about a point and moved by o. They share texture."""
+        M = np.eye(3) if M is None else A(M); ab = A(about, float)
+        for c in s.chunks[i0:len(s.chunks)]:
+            d = Chunk(); d.st, d.UV, d.dens, d.key, d.T = c.st, c.UV, c.dens, c.key, c.T; d.P = (c.P - ab) @ M.T + ab + A(o, float); d.N = c.N @ M.T; d.node = node or c.node; s.chunks.append(d)
+    def grid(s, P, st, out=None, inward=False, closed=(False, False), N=None, uv=None, thick=0, back=None, key=None):
+        """P: (nu, nv, 3). out: a point the surface faces away from (inward: faces it). thick: gives sheet metal a second skin and rims."""
         P = A(P, float); nu, nv = P.shape[:2]
         if N is None:
-            def dif(X, ax, cl):
-                if cl: Y = np.moveaxis(X, ax, 0); Z = Y[:-1]; d = np.roll(Z, -1, 0) - np.roll(Z, 1, 0); return np.moveaxis(np.concatenate([d, d[:1]]), 0, ax)
-                return np.gradient(X, axis=ax)
-            du, dv = dif(P, 0, closed[0]), dif(P, 1, closed[1]); N = np.cross(du, dv); l = np.linalg.norm(N, axis=2)
-            bad = l < 1e-10
+            N = np.cross(smooth(P, 0, closed[0]), smooth(P, 1, closed[1])); bad = np.linalg.norm(N, axis=2) < 1e-11
             if bad.any():
                 for ax in (0, 1):
                     for sh in (1, -1):
-                        R = np.roll(N, sh, ax); ok = bad & (np.linalg.norm(R, axis=2) > 1e-10); N[ok] = R[ok]; bad = np.linalg.norm(N, axis=2) < 1e-10
+                        R = np.roll(N, sh, ax); ok = bad & (np.linalg.norm(R, axis=2) > 1e-11); N[ok] = R[ok]; bad = np.linalg.norm(N, axis=2) < 1e-11
             N = unit(N)
             if out is not None and np.sum(N * (P - A(out, float))) * (-1 if inward else 1) < 0: N = -N
         if uv is None:
             lu = np.linalg.norm(np.diff(P, axis=0), axis=2).max(1); lv = np.linalg.norm(np.diff(P, axis=1), axis=2).max(0)
-            U, V = np.meshgrid(np.concatenate([[0], np.cumsum(lu)]), np.concatenate([[0], np.cumsum(lv)]), indexing='ij'); uv = np.stack([U, V], 2)
-        i = np.arange(nu * nv).reshape(nu, nv); a, b, c, d = i[:-1, :-1].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(), i[:-1, 1:].ravel()
-        s.add(P, N, uv, np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)]), rect, mat)
-    def surf(s, fn, us, vs, rect, mat=None, **k): U, V = np.meshgrid(us, vs, indexing='ij'); s.grid(fn(U, V), rect, mat, **k)
-    def panel(s, fn, outer, holes, step, rect, mat=None, out=(0, 0, .7), inward=False, flange=0, flange_rect=None, edge=None, back=0.):
-        """Sheet cut from the surface fn(u, v): outline and holes in (u, v) metres, folded edges of depth `flange`."""
-        edge = edge or step; loops = [dense(A(outer, float), edge)] + [dense(A(h, float), edge) for h in holes]; lo, hi = loops[0].min(0), loops[0].max(0)
-        st = step if np.ndim(step) else (step, step); nx, ny = [max(2, int(round((hi[k] - lo[k]) / st[k])) + 1) for k in (0, 1)]
-        g = np.stack(np.meshgrid(np.linspace(lo[0], hi[0], nx), np.linspace(lo[1], hi[1], ny), indexing='ij'), 2).reshape(-1, 2)
-        ok = inside(g, loops[0]) & (dist_edges(g, loops[0]) > min(st) * .35)
-        for h in loops[1:]: ok &= ~inside(g, h) & (dist_edges(g, h) > min(st) * .35)
+            uv = np.stack(np.meshgrid(np.concatenate([[0], np.cumsum(lu)]), np.concatenate([[0], np.cumsum(lv)]), indexing='ij'), 2)
+        i = np.arange(nu * nv).reshape(nu, nv); a, b, c, d = i[:-1, :-1].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(), i[:-1, 1:].ravel(); T = np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)])
+        s.add(P, N, uv, T, st, key)
+        if thick:
+            Q = P - N * thick; s.add(Q, -N, uv, T, back or st, key and key + 'b')
+            for ax, cl in ((0, closed[0]), (1, closed[1])):
+                if cl: continue
+                for e in (0, -1):
+                    p, q = np.take(P, e, ax), np.take(Q, e, ax); r = np.take(P, 1 if e == 0 else -2, ax); w = unit(p - r); m = (p + q) / 2 + w * thick * .35; G = np.stack([p, m, q], 1); n = np.take(N, e, ax); s.grid(G, st, N=np.stack([unit(n + w), w, unit(w - n)], 1), key=key and key + f'e{ax}{e}')
+    def surf(s, fn, us, vs, st, **k): U, V = np.meshgrid(us, vs, indexing='ij'); s.grid(fn(U, V), st, **k)
+    def eval(s, fn, v, out=(0, 0, .7), inward=False):
+        v = A(v, float); e = 1.5e-3; u, w = v[:, 0], v[:, 1]; P = fn(u, w); N = unit(np.cross(fn(u + e, w) - fn(u - e, w), fn(u, w + e) - fn(u, w - e)))
+        d = np.sum(N * (P - A(out, float)), 1); return P, N * (1 if d.sum() >= 0 else -1) * (-1 if inward else 1)
+    def panel(s, fn, outer, holes, step, st, out=(0, 0, .7), inward=False, flange=0, fst=None, edge=None, back=0., thick=0, tst=None, r=.0025, height=None, key=None):
+        """Sheet cut from the surface fn(u, v) with rolled edges and folded flanges. height(u, v) presses beads and dishes into it."""
+        edge = edge or step; loops = [dense(A(outer, float), edge)] + [dense(A(h, float), edge) for h in holes]; lo, hi = loops[0].min(0), loops[0].max(0); st2 = step if np.ndim(step) else (step, step)
+        nx, ny = [max(2, int(round((hi[k] - lo[k]) / st2[k])) + 1) for k in (0, 1)]; g = np.stack(np.meshgrid(np.linspace(lo[0], hi[0], nx), np.linspace(lo[1], hi[1], ny), indexing='ij'), 2).reshape(-1, 2)
+        ok = inside(g, loops[0]) & (dist_edges(g, loops[0]) > min(st2) * .4)
+        for h in loops[1:]: ok &= ~inside(g, h) & (dist_edges(g, h) > min(st2) * .4)
         pts = np.vstack(loops + [g[ok]]); ed = []; k = 0
         for l in loops: m = len(l); ed += [(k + i, k + (i + 1) % m) for i in range(m)]; k += m
-        v, _, f, *_ = delaunay_2d_cdt([Vector(p) for p in pts], ed, [], 0, 1e-6); v = A([tuple(p) for p in v]); f = A([tuple(t) for t in f])
-        c = v[f].mean(1); ok = inside(c, loops[0])
+        v, _, f, *_ = delaunay_2d_cdt([Vector(p) for p in pts], ed, [], 0, 1e-6); v = A([tuple(p) for p in v]); f = A([tuple(t) for t in f]); c = v[f].mean(1); ok = inside(c, loops[0])
         for h in loops[1:]: ok &= ~inside(c, h)
-        f = f[ok]; P, N = s.eval(fn, v, out, inward)
+        f = f[ok]; base = fn
+        if height is not None:
+            def fn(u, w): u, w = np.broadcast_arrays(A(u, float), A(w, float)); sh = u.shape; q = np.stack([u.ravel(), w.ravel()], 1); P, N = s.eval(base, q, out, inward); return (P + N * height(q[:, 0], q[:, 1])[:, None]).reshape(sh + (3,))
+        P, N = s.eval(fn, v, out, inward)
         if back: P = P - N * back
-        s.add(P, N, v, f, rect, mat)
-        if flange:
+        s.add(P, N, v, f, st, key)
+        if thick: s.add(P - N * thick, -N, v, f, tst or st, key and key + 't')
+        d = flange or thick
+        if d:
             for li, l in enumerate(loops):
-                P, N = s.eval(fn, l, out, inward); m = len(l); T = np.roll(P, -1, 0) - np.roll(P, 1, 0); W = unit(np.cross(T, N)) * (1 if (area2(l) > 0) else -1)
-                t0, _ = s.eval(fn, l + unit(l - l.mean(0)) * .002, out, inward)
+                P, N = s.eval(fn, l, out, inward); m = len(l); T = np.roll(P, -1, 0) - np.roll(P, 1, 0); W = unit(np.cross(T, N)); t0, _ = s.eval(fn, l + unit(offset(l, .002) - l) * .002, out, inward)
                 if np.sum(W * (t0 - P)) * (1 if li == 0 else -1) < 0: W = -W
-                L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.vstack([P, P[:1]]), axis=0), axis=1))]); i = np.arange(m + 1) % m
-                Q = np.stack([P[i], P[i] - N[i] * flange], 1) - N[i][:, None] * back; s.grid(Q, flange_rect or 'paint', mat if not flange_rect else None, N=np.stack([W[i], W[i]], 1), uv=np.stack([np.stack([L, L * 0], 1), np.stack([L, L * 0 + flange], 1)], 1))
-    def eval(s, fn, v, out=(0, 0, .7), inward=False):
-        e = 2e-3; u, w = v[:, 0], v[:, 1]; P = fn(u, w); N = unit(np.cross(fn(u + e, w) - fn(u - e, w), fn(u, w + e) - fn(u, w - e)))
-        d = np.sum(N * (P - A(out, float)), 1); N = N * (1 if d.sum() >= 0 else -1) * (-1 if inward else 1); return P, N
-    def bead(s, fn, path, prof, rect, mat=None, out=(0, 0, .7), closed=False, bi=None):
+                P = P - N * back; L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.vstack([P, P[:1]]), axis=0), axis=1))]); i = np.arange(m + 1) % m; rr = min(r, d * .4); n_, w_, p_ = N[i], W[i], P[i]
+                Q = np.stack([p_, p_ + w_ * rr * .7 - n_ * rr * .3, p_ + w_ * rr - n_ * rr, p_ + w_ * rr - n_ * d], 1); s.grid(Q, fst or st, N=np.stack([n_, unit(n_ + w_), w_, w_], 1), uv=np.stack([np.stack([L, L * 0 + a], 1) for a in (0, rr, rr * 1.6, d)], 1), key=key and key + f'f{li}')
+    def bead(s, fn, path, prof, st, out=(0, 0, .7), closed=False, bi=None, inward=False, key=None):
         """Moulding along a (u, v) path on a surface. prof: (across, height) points."""
         path = A(path, float)
         if closed: path = np.vstack([path, path[:1]])
-        P, N = s.eval(fn, path, out); T = np.gradient(P, axis=0)
+        P, N = s.eval(fn, path, out, inward); T = np.gradient(P, axis=0)
         if closed: T[0] = T[-1] = P[1] - P[-2]
-        B = unit(np.cross(N, unit(T))) if bi is None else np.tile(A(bi, float), (len(P), 1)); pr = A(prof, float)
-        G = P[:, None] + B[:, None] * pr[None, :, :1] + N[:, None] * pr[None, :, 1:]; c = P + N * (pr[:, 1].min() - .01); H = G - c[:, None]
-        t = np.gradient(pr, axis=0); nn = np.stack([-t[:, 1], t[:, 0]], 1); nn = nn / np.maximum(np.linalg.norm(nn, axis=1), 1e-9)[:, None]
+        B = unit(np.cross(N, unit(T))) if bi is None else np.tile(A(bi, float), (len(P), 1)); pr = A(prof, float); G = P[:, None] + B[:, None] * pr[None, :, :1] + N[:, None] * pr[None, :, 1:]
+        t = np.gradient(pr, axis=0); nn = unit(np.stack([-t[:, 1], t[:, 0]], 1))
         if np.sum(nn[:, 1]) < 0: nn = -nn
-        NN = B[:, None] * nn[None, :, :1] + N[:, None] * nn[None, :, 1:]; s.grid(G, rect, mat, N=NN)
-    def sweep(s, path, prof, rect, mat=None, up=(0, 0, 1), closed=False, caps=False, scale=None):
-        """Closed cross-section (side, up) carried along a 3D path."""
+        s.grid(G, st, N=B[:, None] * nn[None, :, :1] + N[:, None] * nn[None, :, 1:], key=key)
+    def sweep(s, path, prof, st, up=(0, 0, 1), closed=False, caps=False, scale=None, key=None, open=False):
+        """Cross-section (side, up) carried along a 3D path. Sharp corners of the section stay sharp when points are doubled."""
         p = A(path, float); T = np.gradient(p, axis=0)
         if closed: T[0] = T[-1] = p[1] - p[-2]
-        T = unit(T); up = np.broadcast_to(A(up, float), p.shape); S = unit(np.cross(T, up)); U = np.cross(S, T); pr = A(prof, float); pr = np.vstack([pr, pr[:1]]); sc = np.ones(len(p)) if scale is None else A(scale, float)
-        off = S[:, None] * pr[None, :, :1] + U[:, None] * pr[None, :, 1:]; G = p[:, None] + off * sc[:, None, None]
-        t = np.roll(pr[:-1], -1, 0) - np.roll(pr[:-1], 1, 0); nn = np.stack([t[:, 1], -t[:, 0]], 1); nn = np.vstack([nn, nn[:1]])
-        if np.sum(nn * (pr - pr[:-1].mean(0))) < 0: nn = -nn
-        s.grid(G, rect, mat, N=unit(S[:, None] * nn[None, :, :1] + U[:, None] * nn[None, :, 1:]))
+        T = unit(T); up = np.broadcast_to(A(up, float), p.shape); S = unit(np.cross(T, up)); U = np.cross(S, T); pr = A(prof, float); pr = pr if open else np.vstack([pr, pr[:1]]); sc = np.ones(len(p)) if scale is None else A(scale, float)
+        G = p[:, None] + (S[:, None] * pr[None, :, :1] + U[:, None] * pr[None, :, 1:]) * sc[:, None, None]
+        if open: t = np.gradient(pr, axis=0)
+        else: q = pr[:-1]; f = np.roll(q, -1, 0) - q; b = q - np.roll(q, 1, 0); lf = np.linalg.norm(f, axis=1); lb = np.linalg.norm(b, axis=1); f = np.where((lf < 1e-7)[:, None], b, f); b = np.where((lb < 1e-7)[:, None], f, b); t = np.where((lf < 1e-7)[:, None], b, np.where((lb < 1e-7)[:, None], f, unit(f) + unit(b))); t = np.vstack([t, t[:1]])
+        nn = np.stack([t[:, 1], -t[:, 0]], 1); nn = unit(nn)
+        if (np.sum(nn * (pr - pr.mean(0))) < 0) != (open == 'in'): nn = -nn
+        s.grid(G, st, N=unit(S[:, None] * nn[None, :, :1] + U[:, None] * nn[None, :, 1:]), key=key)
         if caps:
-            for e, sg in ((0, -1), (-1, 1)): m = len(pr) - 1; s.add(G[e, :m], np.tile(T[e] * sg, (m, 1)), pr[:m], [(0, i, i + 1) for i in range(1, m - 1)], rect, mat)
-    def tube(s, path, r, rect, mat=None, k=6, closed=False, caps=False, scale=None):
-        k = max(3, k if s.q == 2 else k - 2 if s.q else 3); a = np.arange(k) / k * 2 * math.pi + .3; p = A(path, float); d = np.ptp(p, axis=0); up = np.eye(3)[int(np.argmin(d))]
-        s.sweep(p, np.stack([np.cos(a), np.sin(a)], 1) * r, rect, mat, up=up, closed=closed, caps=caps, scale=scale)
-    def lathe(s, prof, c, M, rect, mat=None, k=24, uvn=None, arc=None):
-        """prof: (radius, height) with None to break the smoothing; turned about M's Z axis at c."""
-        runs = [[]]
+            for e, sg in ((0, -1), (-1, 1)): m = len(pr) - 1; s.add(np.vstack([p[e], G[e, :m]]), np.tile(T[e] * sg, (m + 1, 1)), np.vstack([[0, 0], pr[:m]]), [(0, i + 1, (i + 1) % m + 1) for i in range(m)], st, key and key + 'c')
+    def channel(s, path, w, h, st, up=(0, 0, 1), t=.004, caps=True, z=0., scale=None):
+        """Pressed steel channel or box with rounded corners."""
+        q = rpoly([(-w / 2, z - h / 2, .006), (w / 2, z - h / 2, .006), (w / 2, z + h / 2, .006), (-w / 2, z + h / 2, .006)], 3); s.sweep(path, q, st, up=up, caps=caps, scale=scale)
+    def tube(s, path, r, st, k=12, closed=False, caps=True, scale=None, key=None, n=None):
+        p = spline(path, n, closed) if n else A(path, float); a = np.arange(k) / k * 2 * math.pi; d = np.ptp(p, axis=0); up = np.eye(3)[int(np.argmin(d))]
+        s.sweep(p, np.stack([np.cos(a), np.sin(a)], 1) * r, st, up=up, closed=closed, caps=caps and not closed, scale=scale, key=key)
+    def lathe(s, prof, c, M, st, k=48, arc=None, key=None):
+        """prof: (radius, height) with None where the shading breaks; turned about M's Z axis at c."""
+        runs = [[]]; M = np.eye(3) if M is None else A(M)
         for p in prof:
             if p is None: runs.append(runs[-1][-1:])
             else: runs[-1].append(p)
         a = np.linspace(0, 2 * math.pi, k + 1) if arc is None else np.linspace(arc[0], arc[1], k + 1)
-        for r in runs:
+        for ri, r in enumerate(runs):
             r = A(r, float)
             if len(r) < 2: continue
-            G = np.stack([r[None, :, 0] * np.cos(a)[:, None], r[None, :, 0] * np.sin(a)[:, None], np.tile(r[:, 1], (k + 1, 1))], 2); t = np.gradient(r, axis=0); nn = unit(np.stack([t[:, 1], -t[:, 0]], 1))
+            G = np.stack([r[None, :, 0] * np.cos(a)[:, None], r[None, :, 0] * np.sin(a)[:, None], np.tile(r[:, 1], (k + 1, 1))], 2); d = np.diff(r, axis=0); d = unit(d); t = np.vstack([d[:1], d[1:] + d[:-1], d[-1:]]); nn = unit(np.stack([t[:, 1], -t[:, 0]], 1))
             N = np.stack([nn[None, :, 0] * np.cos(a)[:, None], nn[None, :, 0] * np.sin(a)[:, None], np.tile(nn[:, 1], (k + 1, 1))], 2); uv = None
-            if np.ptp(r[:, 1]) < .35 * np.ptp(r[:, 0]) : uv = G[:, :, :2] + r[:, 0].max()  # discs are mapped flat
-            s.grid(G @ A(M).T + A(c, float), rect, mat, N=N @ A(M).T, uv=uv)
-    def box(s, c, size, rect, mat=None, b=.006, M=None, taper=None):
-        """Box with softened edges."""
-        h = A(size, float) / 2; b = min(b, h.min() * .6); M = np.eye(3) if M is None else A(M); V, N, UV, T = [], [], [], []
+            if np.ptp(r[:, 1]) < .5 * np.ptp(r[:, 0]): uv = G[:, :, :2] * 1.
+            s.grid(G @ M.T + A(c, float), st, N=N @ M.T, uv=uv, key=key and f'{key}_{ri}')
+    def bolt(s, c, d=(0, 0, 1), r=.007, h=.006, st='iron', stud=False, washer=True):
+        """Hexagon head with washer."""
+        M = aim(A(d, float), (0, 0, 1) if abs(d[2]) < .9 else (0, 1, 0)); old = s.key; s.key = f'bolt_{st}'
+        if washer: s.lathe([(r * 1.7, 0), (r * 1.7, r * .25), None, (r * 1.7, r * .25), (0, r * .25)], c, M, st, k=14)
+        a = np.arange(7) * math.pi / 3; q = np.stack([np.cos(a), np.sin(a)], 1) * r * 1.12
+        for i in range(6): n = A([math.cos(a[i] + math.pi / 6), math.sin(a[i] + math.pi / 6), 0]); V = A([(*q[i], 0), (*q[i + 1], 0), (*q[i + 1], h), (*q[i], h)]); s.add(V @ M.T + A(c), np.tile(n, (4, 1)) @ M.T, [(0, 0), (r, 0), (r, h), (0, h)], [(0, 1, 2), (0, 2, 3)], st)
+        s.lathe([(r * 1.1, h * .92), (r * .8, h * 1.1), (0, h * 1.12)], c, M, st, k=12)
+        if stud: s.lathe([(r * .55, h), (r * .55, h * 2), None, (r * .55, h * 2), (0, h * 2.1)], c, M, st, k=8)
+        s.key = old
+    def box(s, c, size, st, b=.004, M=None, taper=None, key=None):
+        """Box with rounded edges and corners."""
+        h = A(size, float) / 2; b = min(b, h.min() * .95); M = np.eye(3) if M is None else A(M)
         for ax in range(3):
             i, j = (ax + 1) % 3, (ax + 2) % 3
+            def line(hh): e = hh - b; return np.array([-e - b, -e - .4142 * b, -e, e, e + .4142 * b, e + b])
+            u, w = line(h[i]), line(h[j]); U, W = np.meshgrid(u, w, indexing='ij')
             for sg in (1, -1):
-                k = len(V)
-                for a, d in ((-1, -1), (1, -1), (1, 1), (-1, 1)): v = np.zeros(3); v[ax] = sg * h[ax]; v[i] = a * (h[i] - b); v[j] = d * (h[j] - b); n = np.zeros(3); n[ax] = sg; V.append(v); N.append(n); UV.append((v[i] + h[i], v[j] + h[j]))
-                T += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
-        V, N = A(V), A(N)
-        if s.q == 2 and b > 1e-4:
-            for ax in range(3):
-                i, j = (ax + 1) % 3, (ax + 2) % 3
-                for a in (0, 1):
-                    for d in (0, 1):
-                        find = lambda F, sg, o, so: [q for q in range(F * 8 + (0 if sg > 0 else 4), F * 8 + (4 if sg > 0 else 8)) if V[q][o] * so > 0]
-                        p = find(i, 1 if a else -1, j, 1 if d else -1); r = find(j, 1 if d else -1, i, 1 if a else -1); p.sort(key=lambda q: V[q][ax]); r.sort(key=lambda q: V[q][ax]); T += [(p[0], p[1], r[1]), (p[0], r[1], r[0])]
-            for a in range(8): sg = [1 if a >> k & 1 else -1 for k in range(3)]; T.append([next(q for q in range(F * 8 + (0 if sg[F] > 0 else 4), F * 8 + (4 if sg[F] > 0 else 8)) if all(V[q][o] * sg[o] > 0 for o in range(3))) for F in range(3)])
-        if taper: V[:, 0] *= 1 + (taper[0] - 1) * (V[:, 2] / h[2] + 1) / 2; V[:, 1] *= 1 + (taper[1] - 1) * (V[:, 2] / h[2] + 1) / 2
-        s.add(V @ M.T + A(c, float), N @ M.T, UV, T, rect, mat)
-    def rbox(s, c, size, r, rect, mat=None, k=4, M=None, puff=0., bend=None):
-        """Cushion: fully rounded box, sides bulged by puff."""
-        k = k if s.q == 2 else 2; h = A(size, float) / 2; M = np.eye(3) if M is None else A(M); r = min(r, h.min() * .98); t = np.tan(np.linspace(-1, 1, k + 1) * math.pi / 4)
+                B = np.zeros(U.shape + (3,)); B[..., i] = U; B[..., j] = W; B[..., ax] = sg * h[ax]; I = np.clip(B, -(h - b), h - b); n = unit(B - I); P = I + n * b
+                if taper: P = P.copy(); f = (P[..., 2] / h[2] + 1) / 2; P[..., 0] *= 1 + (taper[0] - 1) * f; P[..., 1] *= 1 + (taper[1] - 1) * f
+                s.grid(P @ M.T + A(c, float), st, N=n @ M.T, uv=np.stack([U + h[i], W + h[j]], 2), key=key and key + f'{ax}')
+    def cushion(s, c, size, r, st, M=None, puff=.012, pleats=None, pd=.008, lines=(), res=.012, sag=.0, seed=1, top=2, bend=None, welt=None):
+        """Upholstery: rounded, padded box. pleats: number of channels across x on the face `top` and the front; lines: seams at x."""
+        h = A(size, float) / 2; r = min(r, h.min() * .98); M = np.eye(3) if M is None else A(M)
+        def line(hh, rs): e = hh - r; m = max(3, int(2 * e / rs)); t = np.tan(np.linspace(0, math.pi / 4, 6)) * r; return np.concatenate([-e - t[::-1], np.linspace(-e, e, m)[1:-1], e + t])
         for ax in range(3):
+            i, j = (ax + 1) % 3, (ax + 2) % 3; u, w = line(h[i], res), line(h[j], res); U, W = np.meshgrid(u, w, indexing='ij')
             for sg in (1, -1):
-                U, W = np.meshgrid(t, t, indexing='ij'); D = np.zeros((k + 1, k + 1, 3)); D[..., ax] = sg; D[..., (ax + 1) % 3] = U; D[..., (ax + 2) % 3] = W
-                n = unit(D); inner = D * (h - r); 
-                P = inner + n * r; bul = np.ones(P.shape[:2])
+                B = np.zeros(U.shape + (3,)); B[..., i] = U; B[..., j] = W; B[..., ax] = sg * h[ax]; I = np.clip(B, -(h - r), h - r); n = unit(B - I); P = I + n * r; q = np.abs(P) / h; f = np.ones(U.shape); d = 0
                 for o in range(3):
-                    if o != ax: bul = bul * (1 - np.clip(np.abs(P[..., o]) / h[o], 0, 1) ** 2)
-                P[..., ax] += sg * bul * puff
+                    if o != ax: f = f * (1 - np.clip(q[..., o], 0, 1) ** 2.5)
+                d = f * puff + f * sag * noise1(P[..., 0] * 9 + P[..., 1] * 5 + P[..., 2] * 7, seed) - f * abs(sag) * .5
+                if pleats and (ax != 0):
+                    ph = (P[..., 0] / (2 * h[0] * .93) + .5) * pleats; e = np.abs(ph - np.round(ph)) * (2 * h[0] * .93) / pleats; on = (np.round(ph) >= 0) & (np.round(ph) <= pleats); edge = np.clip((1 - q[..., 3 - ax if ax else 1]) / .10, 0, 1) if ax == top else np.clip((h[top] * .55 + P[..., top] * np.sign(1)) / .03, 0, 1)
+                    d = d - np.where(on, np.exp(-(e / .0055) ** 2) * pd + np.exp(-(e / .02) ** 2) * pd * .5, 0) * edge
+                P = P + n * np.expand_dims(d, 2) if np.ndim(d) else P
                 if bend: P = bend(P)
-                uv = np.stack([P[..., (ax + 1) % 3], P[..., (ax + 2) % 3]], 2) if ax != 1 else np.stack([P[..., 0], P[..., 2]], 2)
-                s.grid(P @ M.T + A(c, float), rect, mat, N=n @ M.T, uv=uv - uv.min((0, 1)))
-    def disc(s, c, r, M, rect, mat=None, k=16, dome=0.):
-        s.lathe([(r, 0), (r * .6, dome * .7), (0, dome)] if dome and s.q == 2 else [(r, 0), (0, dome)], c, M, rect, mat, k=k)
-    def quad(s, P, rect, mat=None, out=None, size=None):
+                s.grid(P @ M.T + A(c, float), st, out=A(c, float), uv=np.stack([U, W], 2))
+        if welt: # piping round the top face
+            a, b = [o for o in range(3) if o != top]; q = rpoly([(-h[a], -h[b], r * 1.2), (h[a], -h[b], r * 1.2), (h[a], h[b], r * 1.2), (-h[a], h[b], r * 1.2)], 5); q = dense(q, .03); V = np.zeros((len(q), 3)); V[:, a] = q[:, 0] * .985; V[:, b] = q[:, 1] * .985; V[:, top] = h[top] - r * .42
+            if bend: V = bend(V)
+            V = V @ M.T + A(c, float); s.tube(np.vstack([V, V[:1]]), .005, welt, k=6, closed=True)
+    def quad(s, P, st, out=None, size=None, key=None):
         P = A(P, float); n = np.cross(P[1] - P[0], P[3] - P[0])
         if out is not None and n @ A(out, float) < 0: n = -n
-        w, h = size or (np.linalg.norm(P[1] - P[0]), np.linalg.norm(P[3] - P[0])); s.add(P, np.tile(n, (4, 1)), [(0, 0), (w, 0), (w, h), (0, h)], [(0, 1, 2), (0, 2, 3)], rect, mat)
-    def tris(s): return sum(len(c.T) for k, v in s.nodes.items() for c in v)
+        w, h = size or (np.linalg.norm(P[1] - P[0]), np.linalg.norm(P[3] - P[0])); s.add(P, np.tile(n, (4, 1)), [(0, 0), (w, 0), (w, h), (0, h)], [(0, 1, 2), (0, 2, 3)], st, key)
+    def tris(s): return sum(len(c.T) for c in s.chunks)

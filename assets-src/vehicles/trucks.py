@@ -6,11 +6,11 @@ from trucks_lib import *
 
 def duals(r=.42, w=.155, rim=.27, dish=.02, off=.095, st='wheel', nh=6, nt=30):
     def f(h):
-        x, y, z = h; tyre((x + off, y, z), r, w, rim, n=28, nt=nt); PARTS[-1].dup(M.Translation((-2 * off, 0, 0))); wheel_disc((x + off, y, z), r, w, rim, -.045, st, nh, 'iron', cap=.075, lugs=8, back=False)
+        x, y, z = h; k = len(PARTS); tyre((x + off, y, z), r, w, rim); [q.mirx(x) for q in PARTS[k:]]; wheel_disc((x + off, y, z), r, w, rim, -.045, st, nh, 'iron', cap=.075, lugs=8, back=False)
         lathe([(0, -off - w * .5), (rim * .95, -off - w * .5), (rim * .95, -off + w * .2), (.10, -off + w * .2), (.10, off - .02), (0, off - .02)], h, 'x', 20, 'iron')
     return f
 def single(r=.42, w=.15, rim=.27, dish=.035, st='wheel', nh=6, nt=30, cap=.055):
-    def f(h): tyre(h, r, w, rim, nt=nt); wheel_disc(h, r, w, rim, dish, st, nh, cap=cap)
+    def f(h): tyre(h, r, w, rim); wheel_disc(h, r, w, rim, dish, st, nh, cap=cap)
     return f
 
 def truck(rad=None, hd=None, wheels=True, colors=None, fender_st='enamel', y1=2.75, lampst='nickel', cabrear=.24, doors=True, W=.70, cabtop=1.92, ry=1.73, louv=18, tr=.76, front=None, rear=None, axle=.36, ex=True, xo=.93, tank=True, bump='enamel', roofst=None, engine=True, tf=.74, body=None):
@@ -86,10 +86,11 @@ def truck_flatbed():
     for i, (x, y, r, zz) in enumerate(((.5, 1.70, .2, 0), (.42, 2.12, -.3, 0), (.50, 1.90, .5, .17))): sack(x, y, z + .10 + zz, r)
     lathe([(0, 0), (.15, 0), (.155, .02), (.155, .33), (.145, .37), (.085, .43), (.08, .50), (.10, .52), (.10, .54), (.075, .555), (0, .565)], (-.62, 2.32, z + .02), 'z', 16, 'galv'); rod([(-.775, 2.32, z + .36), (-.80, 2.32, z + .33), (-.80, 2.32, z + .25), (-.775, 2.32, z + .22)], .010, 'galv', 5).dup(M.Translation((-.62, 2.32, 0)) @ M.Rotation(pi, 4, 'Z') @ M.Translation((.62, -2.32, 0)))
     taillamp(.62, 2.72, .72, both=True); box(.62, 2.70, .76, .03, .03, .10, 'chassis', .003).mir(); plate(.36, 2.735, .72); plate_image('F 48-162')
-    picture('decal:farm', 512, 256, lambda d, F, w, h, K: (text(d, F, 'J. W. TULLOS', 256, 70, 58, (226, 208, 160, 255), 'serif', shadow=((40, 14, 8, 255), 3), arc=10), text(d, F, 'FEED  &  HAULING', 256, 140, 34, (226, 208, 160, 255)), text(d, F, 'Rural Route 2', 256, 194, 32, (226, 208, 160, 255), 'serif', False, True)), wear=.30)
+    picture('decal:farm', 512, 256, lambda d, F, w, h, K: (text(d, F, 'J. W. TULLOS', 256, 74, 66, (222, 200, 146, 255), 'slab', K=K, shadow=((30, 12, 8, 255), 4), arc=10, sq=.88), text(d, F, 'FEED  &  HAULING', 256, 142, 38, (222, 200, 146, 255), 'narrow', K=K, sp=2), text(d, F, 'Rural Route 2', 256, 200, 36, (222, 200, 146, 255), 'slabi', K=K)), wear=.30)
     for s, n in ((1, 'door_fl'), (-1, 'door_fr')):
         with at(node=n): b.panel(-.56, -.05, .93, 1.185, 'decal:farm', side=s)
-    return dict(paint=(.055, .085, .06), tags=['truck', 'farm'], note='Stake bed with hay, feed sacks and a milk can. trunk = rear gate, hinged at the deck.', views=VIEWS)
+    return dict(tags=['truck', 'farm'], note='Stake bed with hay, feed sacks and a milk can. trunk = rear gate, hinged at the deck.', views=VIEWS)
+truck_flatbed.paint = (.055, .085, .06)
 def sack(x, y, z, r, L=.66, W=.40, H=.19, st='burlap'):
     rows = []
     for i in range(9):
@@ -97,14 +98,12 @@ def sack(x, y, z, r, L=.66, W=.40, H=.19, st='burlap'):
     return grid(rows, st, wrap=True, cap=True).xf(M.Translation((x, y, z)) @ M.Rotation(r, 4, 'Z'))
 
 if __name__ == '__main__':
-    import trucks2
+    import trucks2, traceback
     from trucks2 import ALL
-    ALL = {'truck_flatbed': truck_flatbed, **ALL}; a = sys.argv[1:]; fin = 'final' in a; names = [n for n in a if n in ALL] or list(ALL)
+    ALL = {'truck_flatbed': truck_flatbed, **ALL}; a = sys.argv[1:]; fin = 'final' in a; names = [n for n in a if n in ALL] or list(ALL); geo = 'geo' in a
     for n in names:
-        reset((.1, .1, .1)); import inspect
-        d = ALL[n](); TM.PAINT[0] = d['paint']
-        for m in bpy.data.materials:
-            if m.name.startswith('st_paint'):
-                for q in m.node_tree.nodes:
-                    if q.type == 'MIX' and tuple(round(v, 4) for v in q.inputs[7].default_value[:3]) == (.1, .1, .1): q.inputs[7].default_value = (*d['paint'], 1)
-        finish(n, d['paint'], fin, d.get('views'), d.get('size', 2048), d.get('note', ''), d.get('tags', ()), zoom=d.get('zoom', ()))
+        try:
+            fn = ALL[n]; reset(fn.paint); d = fn(); print('=====', n)
+            if geo: print('tris', sum(len(arrays(p)[1]) * (1 + len(p.dups)) for p in PARTS)); continue
+            finish(n, fn.paint, fin, d.get('views'), d.get('size', 4096), d.get('note', ''), d.get('tags', ()), zoom=d.get('zoom', ()))
+        except Exception: traceback.print_exc(limit=-4)

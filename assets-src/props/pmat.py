@@ -60,16 +60,18 @@ def _wood(g, c, p, k):
     ring = g.noise(c, (.7, 9, 9), 2); y = g.sep(c)
     band = g.m('SINE', g.add(g.mul(y[1], 170.), g.mul(ring, 26.), g.mul(y[2], 60.))); band = g.step2(band, .5, 1.); band = g.sat(g.mul(g.add(band, 0.), .5))
     g1 = g.noise(c, (2.2, 34, 34), 5, .6); g2 = g.noise(c, (7, 210, 210), 3, .6)
-    f = g.sat(g.add(g.mul(g1, .75), g.mul(g2, .45), g.mul(band, .28), -.28))
+    g3 = g.noise(c, (3.5, 95, 95), 4, .7); f = g.sat(g.add(g.mul(g1, .55), g.mul(g3, .55), g.mul(g2, .3), g.mul(band, .22), -.32)); f = g.step(f, .22, .74)
     col = g.mix(f, tuple(x * .38 for x in base), tuple(min(1, x * 1.45) for x in base))
     gg = g.mix(f, tuple(x * .42 for x in GREY), tuple(x * 1.55 for x in GREY))
     gm = g.sat(g.add(g.mul(g.step(g.noise(c, (.9, 5, 5), 3), .3, .7), .7), grey * 1.5 - .6))
     col = g.mix(g.mul(gm, 1. if grey > 0 else 0.), col, gg)
     kn = g.voro(c, (1.7, 5.5, 5.5)); knot = g.inv(g.step(kn, .06, .17)); col = g.mix(g.mul(knot, .75), col, (.035, .02, .012))
-    cr = g.m('ABSOLUTE', g.m('SUBTRACT', g.noise(c, (.8, 24, 24), 2, .4), .5)); crack = g.mul(g.inv(g.step(cr, .004, .02)), g.step(g.noise(c, (1.3, 7, 7), 1), .47, .6))
+    st = g.mul(g.step(g.noise(c, (.7, 16, 16), 5, .65), .52, .72), .62); col = g.mix(st, col, tuple(x * .22 for x in base))
+    pore = g.mul(g.step(g.noise(c, (9, 420, 420), 2, .5), .58, .72), .5); col = g.mix(pore, col, tuple(x * .18 for x in base)); so = g.step(g.noise(k['wp'], 4.5, 6, .65), .48, .74); col = g.mix(g.mul(so, .5 * p.get('soil', 1.)), col, (.045, .032, .021))
+    col = g.mix(g.mul(k['edge'], .3), col, tuple(min(1, x * 1.5) for x in base)); cr = g.m('ABSOLUTE', g.m('SUBTRACT', g.noise(c, (.8, 24, 24), 2, .4), .5)); crack = g.mul(g.inv(g.step(cr, .004, .02)), g.step(g.noise(c, (1.3, 7, 7), 1), .47, .6))
     col = g.mix(g.mul(crack, .9 * p.get('crack', 1.)), col, (.018, .012, .008))
     col = g.hsv(col, g.step2(k['rnd'], .72, 1.25), .95)
-    h = g.add(g.mul(f, .5), g.mul(crack, -1.2 * p.get('crack', 1.)), g.mul(knot, .15)); rough = g.step2(f, .93, .74)
+    h = g.add(g.mul(f, .6), g.mul(pore, -.3), g.mul(crack, -1.2 * p.get('crack', 1.)), g.mul(knot, .15)); rough = g.step2(f, .93, .74)
     if p.get('soot'): s = g.sat(g.mul(g.step(g.noise(c, 9., 4), .3, .6), p['soot'])); col = g.mix(s, col, (.012, .011, .01))
     if p.get('paint'):
         wear = p.get('wear', .4); q = g.add(g.mul(g.noise(c, (3, 26, 26), 5, .65), .62), g.mul(g.noise(c, 7., 4), .38), g.mul(k['edge'], -.30), g.mul(crack, -.3))
@@ -135,7 +137,7 @@ def _plain(g, c, p, k):
 KIND = dict(wood=_wood, paint=_paint, metal=_metal, cloth=_cloth, stone=_stone, plain=_plain)
 
 def make(kind, p):
-    m = bpy.data.materials.new(kind)
+    m = bpy.data.materials.new(kind); m['kind'] = kind
     if not m.node_tree: m.use_nodes = True
     nt = m.node_tree; nt.nodes.clear(); g = G(nt); c = g.attr('tc'); wp = g.attr('op'); k = dict(wp=wp, rnd=g.attr('rnd', 'Fac'))
     geo = g.n('ShaderNodeNewGeometry'); bev = g.n('ShaderNodeBevel', samples=6); bev.inputs['Radius'].default_value = p.get('bevel', .005)

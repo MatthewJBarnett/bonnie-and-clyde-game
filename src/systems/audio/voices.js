@@ -1,7 +1,7 @@
 import {meta} from './catalog.js';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;const SOS=343;
 export const listener={x:0,y:0,z:0,rx:1,rz:0,fx:0,fz:-1,vx:0,vy:0,vz:0,fresh:true};
-export function updateListener(cam,dt){const l=listener,e=cam.matrixWorld.elements,x=e[12],y=e[13],z=e[14];if(!l.fresh&&dt>0){const k=1/dt,vx=(x-l.x)*k,vy=(y-l.y)*k,vz=(z-l.z)*k;if(vx*vx+vy*vy+vz*vz<12000){l.vx+=(vx-l.vx)*.2;l.vy+=(vy-l.vy)*.2;l.vz+=(vz-l.vz)*.2}else l.vx=l.vy=l.vz=0}l.fresh=false;l.x=x;l.y=y;l.z=z;l.rx=e[0];l.rz=e[2];const n=Math.hypot(l.rx,l.rz)||1;l.rx/=n;l.rz/=n;l.fx=-e[8];l.fz=-e[10]}
+export function updateListener(cam,dt){cam.updateMatrixWorld();const l=listener,e=cam.matrixWorld.elements,x=e[12],y=e[13],z=e[14];if(!l.fresh&&dt>0){const k=1/dt,vx=(x-l.x)*k,vy=(y-l.y)*k,vz=(z-l.z)*k;if(vx*vx+vy*vy+vz*vz<12000){l.vx+=(vx-l.vx)*.2;l.vy+=(vy-l.vy)*.2;l.vz+=(vz-l.vz)*.2}else l.vx=l.vy=l.vz=0}l.fresh=false;l.x=x;l.y=y;l.z=z;l.rx=e[0];l.rz=e[2];const n=Math.hypot(l.rx,l.rz)||1;l.rx/=n;l.rz/=n;l.fx=-e[8];l.fz=-e[10]}
 export const distTo=p=>Math.hypot(p.x-listener.x,p.y-listener.y,p.z-listener.z);
 export const atten=(d,r,m)=>{if(d>=m)return 0;const g=d<=r?1:r/(r+1.15*(d-r)),f=(d-m*.6)/(m*.4);return f>0?g*(1-f)*(1-f):g};
 // The gain/filter/pan strip shared by one-shots, loops and engines

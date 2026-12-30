@@ -38,9 +38,9 @@ export function createHeat(S){
   if(!obs.length||!S.suspects.size)return;const list=[...S.suspects.values()],n=Math.min(obs.length,6),step=dt*Math.max(1,obs.length/n);
   for(let i=0;i<n;i++){const o=obs[scanI++%obs.length];if(!o.alive||o.removed)continue;for(const s of list){const e=s.e;if(!e.alive)continue;const mem=o.data.lawSees||=({});if(!see(o,s,now)){mem[s.id]=0;continue}
     const d=d2(o.pos,e.pos),k=S.match(e),hot=now-s.seenT<5&&S.heat>=1;let known=hot;
-    if(!known&&!S.disabled){const mild=S.heat>=1?1:Math.min(1,(f().regions[S.jurisdiction]?.heat||0)*.22+clamp((ctx.state.fame-35)/160,0,.35));const armed=S.now-S.lastShot<4;
+    if(!known&&!S.disabled){const mild=S.heat>=1||o.data.hunter?1:Math.min(1,(f().regions[S.jurisdiction]?.heat||0)*.22+clamp((ctx.state.fame-35)/160,0,.35));const armed=S.now-S.lastShot<4;
      s.recog=Math.min(1.2,s.recog+step*k*mild*(armed?3:1)*clamp(1.9-d/42,.12,1.9)*(.45+.16*S.heat)*(S.heat>=1&&d<14?1.7:1));if(s.recog>=1)known=true}
-    if(known){mem[s.id]=now;if(S.heat<1&&!S.disabled){S.crime('suspicion',{pos:e.pos.clone(),severity:1.6,witnesses:[o],by:e,recognised:true});S.bark(o,pick(['That\'s them from the papers!','I know that face. Hold it!']))}
+    if(known){mem[s.id]=now;if(S.heat<1&&!S.disabled&&o.data.hunter)S.hunter.tripped(o,e);if(S.heat<1&&!S.disabled){S.crime('suspicion',{pos:e.pos.clone(),severity:1.6,witnesses:[o],by:e,recognised:true});S.bark(o,pick(['That\'s them from the papers!','I know that face. Hold it!']))}
      spot(s,o,now)}else mem[s.id]=0}}
   for(const s of list)if(now-s.seenT>1&&s.recog>0)s.recog=Math.max(0,s.recog-dt*.06)}
  function spot(s,o,now){if(S.heat<1)return;const e=s.e;if(now-s.seenT>6)s.firstT=now;if(!s.seen&&S.search){S.search=null;ctx.bus.emit('law:spotted',{id:e.id,pos:e.pos.clone(),by:o?.id});if(now-announced>5){announced=now;if(o)S.bark(o,pick(['There they go!','I see \'em!','Over yonder!']))}}
@@ -54,7 +54,7 @@ export function createHeat(S){
   if(n>0)remember(n);S.emitHeat(prev);if(n<=0&&prev>0){finishChase(o);ctx.bus.emit('heat:cleared',{evaded:!!o.evaded,peak:S.peak});S.peak=0}S.peak=Math.max(S.peak,n);S.netDirty=true;return n};
  const remember=n=>{const r=f().regions[S.jurisdiction]||={heat:0,day:0};r.heat=Math.max(r.heat,n);r.day=S.day()};
  S.day=()=>{const e=ctx.sys.environment;return(e?.day??ctx.state.time.day)+((e?.hour??ctx.state.time.hour)||0)/24};
- function finishChase(o){S.search=null;S.lethal=false;S.surrendered.clear();for(const s of S.suspects.values()){s.seen=false;s.recog=0;s.seenT=-1e9}if(o.evaded){S.stats.escapes++;f().record.escapes++;S.say(null,'You lost them.');ctx.sys.profile?.stat?.('escapes',1);ctx.state.fame=Math.min(100,(ctx.state.fame||0)+Math.floor(S.peak*.5))}S.director.standDown()}
+ function finishChase(o){S.search=null;S.lethal=false;S.surrendered.clear();S.tally={};for(const s of S.suspects.values()){s.seen=false;s.recog=0;s.seenT=-1e9}if(o.evaded){S.stats.escapes++;f().record.escapes++;S.say(null,'You lost them.');ctx.sys.profile?.stat?.('escapes',1);ctx.state.fame=Math.min(100,(ctx.state.fame||0)+Math.floor(S.peak*.5))}S.director.standDown()}
  S.clearHeat=(o={})=>{S.cases?.clear();if(S.heat>0)S.setHeat(0,o);else S.director?.standDown();if(!o.evaded){f().desc=null;for(const k in f().regions)f().regions[k].heat*=.5}};
  S.setHeatAtLeast=(n,o)=>{if(S.heat<n)S.setHeat(n,o)};
  // ---- search

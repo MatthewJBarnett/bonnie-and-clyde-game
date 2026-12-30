@@ -4,7 +4,7 @@ import math
 # everything is in head space: origin on the axis of the head at eye height
 BASE = dict(cran=(1, 1, 1), brow=0., socket=0., eye=.0315, eyeh=1., nose=(1, 1, 1), nosedrop=0., bump=0., jaw=1., jawd=0., chin=0., chinw=1., cheek=0., bone=0., lip=1., mouth=1., neck=1., fat=0., age=0., fem=0., fore=0.)
 def head_sdf(H):
-    fe, ag, fat, nw, nl, np_ = H['fem'], H['age'], H['fat'], *H['nose']; ex = H['eye']; cw, chh, cd = H['cran']; bw = H['brow'] - .004 * fe; jw = H['jaw'] * (1 - .07 * fe); jd = H['jawd']; ck = H['cheek']; mw = H['mouth']; lp = H['lip']; ch = H['chin'] - .003 * fe; bn = H['bone']; nd = H['nosedrop']; bp = H['bump']; ne = H['neck'] * (1 - .17 * fe)
+    fe, ag, fat, nw, nl, np_ = H['fem'], H['age'], H['fat'], *H['nose']; ex = H['eye']; cw, chh, cd = H['cran']; bw = H['brow'] - .0055 * fe; jw = H['jaw'] * (.965 - .085 * fe); jd = H['jawd']; ck = H['cheek'] + .0022 * fe; mw = H['mouth']; lp = H['lip']; ch = H['chin'] - .003 * fe; bn = H['bone'] - .0025 * fe; nd = H['nosedrop']; bp = H['bump']; ne = H['neck'] * (1 - .17 * fe)
     def sdf(p):
         q = p.copy(); q[:, 0] = np.abs(q[:, 0]); d = ell(q, (0, .028, -.006), (.0755 * cw, .089 * chh, .0985 * cd))
         d = smin(d, ell(q, (0, .034 + .004 * fe, .030), (.063 * cw, .058, .0655 + H['fore'])), .02)
@@ -23,22 +23,22 @@ def head_sdf(H):
         d = smin(d, cap(q, (.009, .0135, .0855 + bw), (.044, .0165, .0665 + bw), .0085, .0070), .013)
         d = smax(d, -ell(q, (ex + .0005, -.0015, .1005 - H['socket']), (.0175, .0125, .0175)), .012)
         # nose
-        n = cap(q, (0, .003, .0855 + bw * .5), (0, -.022, .0985 + bp + (np_ - 1) * .010), .0065 * nw ** .5, .0075 * nw ** .6)
-        n = smin(n, cap(q, (0, -.022, .0985 + bp + (np_ - 1) * .010), (0, -.0395 * nl - nd, .1105 + (np_ - 1) * .022), .0072 * nw ** .6, .0088 * nw ** .5), .006)
+        n = cap(q, (0, .003, .0855 + bw * .5), (0, -.022, .0985 + bp + (np_ - 1) * .010), .0072 * nw ** .5, .0084 * nw ** .6)
+        n = smin(n, cap(q, (0, -.022, .0985 + bp + (np_ - 1) * .010), (0, -.0395 * nl - nd, .1105 + (np_ - 1) * .022), .0082 * nw ** .6, .0092 * nw ** .5), .006)
         n = smin(n, ball(q, (0, -.0412 * nl - nd, .1120 + (np_ - 1) * .024), .0094 * nw ** .5), .005)
         n = smin(n, ell(q, (.0118 * nw, -.0440 * nl - nd * .5, .0970), (.0063 * nw, .0072, .0105)), .0045)
         n = smin(n, cap(q, (0, -.0465 * nl - nd, .1105), (0, -.0510 * nl, .0965), .0042, .0050), .004)
         n = smax(n, -ell(q, (.0062 * nw, -.0520 * nl - nd * .6, .1050), (.0032 * nw, .0042, .0062)), .0025)
-        d = smin(d, ell(q, (0, -.028, .082), (.0125 * nw, .028, .0135)), .012)
+        d = smin(d, ell(q, (0, -.028, .082), (.0135 * nw, .028, .0142)), .014)
         d = smin(d, n, .0062)
         # mouth
         d = smin(d, ell(q, (0, -.070, .0700), (.0290 * mw, .0225, .0285)), .013)
         d = smax(d, -cap(q, (0, -.0545, .1085), (0, -.0640, .1080), .0036, .0040), .005)
         lw = .0245 * mw
-        up = np.minimum(cap(q, (0, -.0690, .0962), (.0085, -.0677, .0950), .0040 * lp, .0043 * lp), cap(q, (.0085, -.0677, .0950), (lw, -.0725, .0815), .0043 * lp, .0014)); d = smin(d, up, .0035)
-        lo = np.minimum(cap(q, (0, -.0795, .0945), (.0100, -.0788, .0920), .0053 * lp, .0049 * lp), cap(q, (.0100, -.0788, .0920), (lw, -.0738, .0810), .0049 * lp, .0013)); d2 = smin(d, lo, .0038)
+        up = np.minimum(cap(q, (0, -.0690, .0962), (.0085, -.0677, .0950), .0040 * lp, .0043 * lp), cap(q, (.0085, -.0677, .0950), (lw, -.0727, .0815), .0043 * lp, .0022)); d = smin(d, up, .0035)
+        lo = np.minimum(cap(q, (0, -.0795, .0945), (.0100, -.0788, .0920), .0053 * lp, .0049 * lp), cap(q, (.0100, -.0788, .0920), (lw, -.0738, .0810), .0049 * lp, .0022)); d2 = smin(d, lo, .0038)
         d = d2
-        d = smax(d, -cap(q, (0, -.0737, .1010), (lw * 1.03, -.0733, .0865), .0010, .0012), .0022) # line between the lips
+        d = smax(d, -cap(q, (0, -.0737, .1010), (lw * 1.0, -.0735, .0870), .0010, .0012), .0022) # line between the lips
         d = smax(d, -ell(q, (0, -.0925 - jd * .4, .1035), (.022, .0035, .0085)), .008)
         if ag > .05: # folds beside the mouth, bags, sunken cheeks
             d = smax(d, -cap(q, (.0165, -.0450, .0965), (.0290 * mw, -.0770, .0855), .0022 * ag, .0022 * ag), .0075); d = smax(d, -cap(q, (.0145, -.0115, .0920), (.0380, -.0185, .0840), .0016 * ag, .0010), .005)
@@ -54,7 +54,7 @@ ROWS = [('neck0', (-.225, .02), (-.225, .06, -.04), (-.225, -.10), (-.225, -.040
  ('mouthlo', (-.0744, .1), (-.047, .07, 0), (-.039, -.09), (-.0744, 0), 1), ('mouthlo2', (-.0739, .1), (-.0462, .07, 0), (-.0385, -.09), (-.0739, 0), 1), ('mouthup2', (-.0732, .1), (-.0452, .07, 0), (-.0375, -.09), (-.0732, 0), 1), ('mouthup', (-.0727, .1), (-.0445, .07, 0), (-.037, -.09), (-.0727, 0), 3),
  ('uplip', (-.0632, .1), (-.0385, .07, 0), (-.031, -.09), (-.0632, 0), 3), ('subnasale', (-.0530, .1), (-.032, .07, 0), (-.025, -.1), (-.0530, 0), 4), ('nosetip', (-.0405, .11), (-.025, .07, 0), (-.018, -.1), (-.0405, 0), 5), ('midnose', (-.0220, .11), (-.0150, .07, 0), (-.009, -.1), (-.0220, 0), 6),
  ('lidlo', (-.0035, .1), (-.0035, .07, 0), (.002, -.1), (-.0035, 0), 1), ('lidlo2', (-.0012, .1), (-.0012, .07, 0), (.004, -.1), (-.0012, 0), 1), ('lidup2', (.0012, .1), (.0012, .07, 0), (.006, -.1), (.0012, 0), 1), ('lidup', (.0035, .1), (.0035, .07, 0), (.008, -.1), (.0035, 0), 3),
- ('crease', (.0100, .1), (.0100, .07, 0), (.013, -.1), (.0100, 0), 4), ('brow', (.0230, .1), (.0220, .07, 0), (.022, -.1), (.0230, 0), 5), ('hairline', (.0600, .1), (.0550, .07, 0), (.050, -.1), (.0450, 0), 8), ('crown', (.2, .001), (.2, .001, 0), (.2, -.001), (.03, -.006), 0)]
+ ('crease', (.0100, .1), (.0100, .07, 0), (.013, -.1), (.0100, 0), 4), ('brow', (.0230, .1), (.0220, .07, 0), (.022, -.1), (.0230, 0), 5), ('hairline', (.0600, .1), (.0550, .07, 0), (.050, -.1), (.0450, 0), 2), ('top1', (.112, .098), (.104, .074, 0), (.104, -.102), (.038, -.003), 3), ('top2', (.150, .050), (.150, .038, 0), (.150, -.056), (.032, -.006), 3), ('crown', (.2, .001), (.2, .001, 0), (.2, -.001), (.03, -.006), 0)]
 KEY = {}; _i = 0
 for _r in ROWS: KEY[_r[0]] = _i; _i += _r[5]
 NV = _i; NU = 64
@@ -71,7 +71,7 @@ def head_f(H, wr=1.):
         T = loop(th, (k[:, 0], k[:, 1]), (k[:, 2], k[:, 3], k[:, 4]), (k[:, 5], k[:, 6]), np.full(n, 2.)); O = np.stack([np.zeros(n), k[:, 7], k[:, 8]], 1)
         face = (r >= KEY['labio']) & (r <= KEY['hairline'])
         # rows bend to follow the lids
-        x = .0893 * np.sin(np.abs(th)); t = (x - (ex - .0150)) / .0292; ins = (t > 0) & (t < 1); tc = np.clip(t, 0, 1); shp = (4 * tc * (1 - tc)) ** .62; upc = .0048 * oh * shp * (1 + .22 * (.45 - tc)); loc = -.0050 * shp * (.92 + .25 * tc) * (.5 + .5 * oh)
+        x = .0893 * np.sin(np.abs(th)); t = (x - (ex - .0150)) / .0292; ins = (t > 0) & (t < 1); tc = np.clip(t, 0, 1); shp = (4 * tc * (1 - tc)) ** .62; upc = .0056 * oh * shp * (1 + .22 * (.45 - tc)); loc = -.0053 * shp * (.92 + .25 * tc) * (.5 + .5 * oh)
         yc = tilt * (tc - .5) * 2; near = np.exp(-(np.maximum(np.maximum(-t, t - 1), 0) / .32) ** 2) * (np.abs(th) < 1.2)
         rows = [KEY[q] for q in ('midnose', 'lidlo', 'lidlo2', 'lidup2', 'lidup', 'crease', 'brow')]
         dy = [0, 0, 0, 0, 0, 0, 0]; tgt = {1: yc + loc - .0004, 2: yc + loc + .0004, 3: yc + upc - .0004, 4: yc + upc + .0004, 5: yc + .0040 + upc * .85 + .0012 * shp}
@@ -129,9 +129,9 @@ def head_bump(H, seed=0, old=0.):
 def ear_patch(S, H=None):
     """Left ear on a polar grid. u = angle, v = 0 at the rim .. 1 at the centre."""
     def f(u, v, B=None):
-        a = u * 2 * math.pi; r = 1 - v; ca = np.cos(a); sa = np.sin(a); hy = np.where(sa > 0, .031, .031); wz = np.where(ca > 0, .013, .020 - .004 * np.maximum(0, -sa)); Y = sa * hy * r; Z = ca * wz * r; back = ss(.55, -.35, ca)
+        a = u * 2 * math.pi; r = 1 - v; ca = np.cos(a); sa = np.sin(a); hy = np.where(sa > 0, .031, .031); wz = np.where(ca > 0, .013, .020 - .004 * np.maximum(0, -sa)); Y = sa * hy * r * .9; Z = ca * wz * r * .92; back = ss(.55, -.35, ca)
         helix = .0062 * gauss(r - .86, .13) * (.25 + .75 * np.maximum(back, ss(0, .7, sa))) * ss(-.95, -.55, sa); anti = .0055 * gauss(r - .52, .13) * back * ss(-.9, -.3, sa); concha = -.0085 * gauss(r, .38); lobe = .0035 * gauss(np.hypot(Y + .024, Z), .010); tragus = .0045 * gauss(np.hypot(Y + .006, Z - .010), .0045)
-        h = helix + anti + concha + lobe + tragus + np.where(r > .97, -.004, 0); flare = .32; x = .0705 + h + (-Z + .013) * math.sin(flare) - .003 * ca; z = -.004 + Z * math.cos(flare) - Y * .22; y = -.018 + Y * .97 + Z * .12
+        h = helix + anti + concha + lobe + tragus + np.where(r > .97, -.004, 0); flare = .24; x = .0692 + h + (-Z + .013) * math.sin(flare) - .003 * ca; z = -.004 + Z * math.cos(flare) - Y * .22; y = -.013 + Y * .97 + Z * .12
         return np.stack([x, y, z], 1)
     return f
 def ear_paint(u, v, P, cav): return .47 + .02 * noise(u * 40, v * 30, 3), .34 + .12 * v, 0 * u, .38 + 0 * u
@@ -146,7 +146,7 @@ FACES_M = { # shape keys, all differences from the base man
  'wide': dict(jaw=1.13, cran=(1.05, .98, 1), chinw=1.35, bone=.002), 'long': dict(jawd=.010, cran=(.96, 1.04, 1.02), jaw=.95, nose=(.95, 1.06, 1.05)), 'nose': dict(nose=(1.12, 1.10, 1.35), bump=.0035, nosedrop=.002), 'broad': dict(nose=(1.42, .97, .82), lip=1.38, mouth=1.10, bone=.002),
  'heavy': dict(fat=1.0, jaw=1.08, neck=1.14), 'gaunt': dict(cheek=-.009, bone=.004, socket=.005, fat=-.45, neck=.92), 'brow': dict(brow=.005, socket=.004, eyeh=.82, chinw=1.2), 'chin': dict(chin=.006, jawd=.003, chinw=1.15), 'weak': dict(chin=-.007, jaw=.95, lip=1.1), 'aged': dict(age=1.0, socket=.003, nosedrop=.0025, eyeh=.80, cheek=-.004), 'soft': dict(brow=-.003, eyeh=1.18, lip=1.18, jaw=.95)}
 FACES_F = {'wide': dict(jaw=1.10, cran=(1.05, .98, 1), bone=.002), 'long': dict(jawd=.008, cran=(.96, 1.03, 1.02), jaw=.94), 'nose': dict(nose=(1.05, 1.08, 1.30), bump=.0025), 'broad': dict(nose=(1.36, .97, .84), lip=1.32, mouth=1.08), 'heavy': dict(fat=.95, neck=1.12), 'gaunt': dict(cheek=-.007, bone=.004, fat=-.4, neck=.93), 'chin': dict(chin=.005, chinw=1.1), 'aged': dict(age=.9, socket=.003, eyeh=.82, cheek=-.004), 'soft': dict(eyeh=1.16, lip=1.2, nose=(.92, .95, .92), jaw=.96)}
-def params(fem=0., **k): H = dict(BASE); H.update(fem=fem); (H.update(eyeh=1.10, lip=1.10, mouth=.93, nose=(.86, .95, .90), chinw=.82) if fem else None); H.update(k); return H
+def params(fem=0., **k): H = dict(BASE); H.update(fem=fem); (H.update(eyeh=1.14, lip=1.12, mouth=.94, nose=(.80, .93, .86), chinw=.74, jawd=-.003) if fem else None); H.update(k); return H
 def morph_params(H, d):
     o = dict(H)
     for k, v in d.items():

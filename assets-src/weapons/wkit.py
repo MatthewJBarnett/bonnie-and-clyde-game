@@ -3,16 +3,16 @@ Parts are built with procedural materials, unwrapped into one atlas, baked (colo
 import bpy, bmesh, math, os, json, numpy as np
 from mathutils import Vector, Matrix
 import kit
-PI = math.pi; PARTS = []; PROJ = {}; SOCK = {}; OFF = [0, 0, 0]
-CAT = os.path.join(kit.ROOT, 'public', 'assets', 'weapons', 'catalog.json'); TMP = os.path.join(kit.ROOT, '.tmp', 'weapons'); os.makedirs(TMP, exist_ok=True)
+PI = math.pi; PARTS = []; PROJ = {}; SOCK = {}; OFF = [0, 0, 0]; ZONES = []; COL = []
+CAT = os.path.join(kit.ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'weapons', 'catalog.json'); os.makedirs(os.path.dirname(CAT), exist_ok=True); TMP = os.path.join(kit.ROOT, '.tmp', 'weapons'); os.makedirs(TMP, exist_ok=True)
 
 def start(off=(0, 0, 0)):
     """off: point (x,f,z) in authoring space that becomes the model origin (the grip)."""
-    kit.reset(); PARTS.clear(); PROJ.clear(); SOCK.clear(); OFF[:] = off
+    kit.reset(); PARTS.clear(); PROJ.clear(); SOCK.clear(); ZONES.clear(); COL.clear(); OFF[:] = off
 def P(x, f, z): return ((x - OFF[0]) / 1000, -(f - OFF[1]) / 1000, (z - OFF[2]) / 1000)
 
 # ---------------------------------------------------------------- shapes
-def add(verts, faces, mat, node='', bevel=0, seg=2, sharp=42, small=False, uvw=1, proj=None, solid=True, keep=True, thick=0):
+def add(verts, faces, mat, node='', bevel=0, seg=3, sharp=42, small=False, uvw=1, proj=None, solid=True, keep=True, thick=0):
     """verts in mm (x,f,z). bevel in mm."""
     me = bpy.data.meshes.new('p'); me.from_pydata([P(*v) for v in verts], [], faces); me.update()
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
@@ -42,7 +42,7 @@ def box(c, s, mat, rot=0, **k):
     """rot turns the box in the f-z plane (radians)."""
     ca, sa = math.cos(rot), math.sin(rot); h = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
     return plate([(c[1] + a * s[1] / 2 * ca - b * s[2] / 2 * sa, c[2] + a * s[1] / 2 * sa + b * s[2] / 2 * ca) for a, b in h], s[0], mat, x=c[0], **k)
-def lathe(prof, mat, o=(0, 0, 0), axis='f', n=24, closed=False, phase=0, arc=2 * PI, **k):
+def lathe(prof, mat, o=(0, 0, 0), axis='f', n=64, closed=False, phase=0, arc=2 * PI, **k):
     """prof: [(t, r)]. Turned around the axis through o. closed: the profile is a loop (tube)."""
     v = []; m = len(prof)
     for t, r in prof:
@@ -54,13 +54,14 @@ def lathe(prof, mat, o=(0, 0, 0), axis='f', n=24, closed=False, phase=0, arc=2 *
         for j in (0, m - 1):
             if prof[j][1] > 1e-6: fs.append([j * n + i for i in range(n)])
     return add(v, [f for f in fs], mat, **k)
-def cyl(a, b, r, mat, o=(0, 0, 0), axis='f', ch=.4, n=16, **k):
+def cyl(a, b, r, mat, o=(0, 0, 0), axis='f', ch=.4, n=40, **k):
     """Solid cylinder from a to b along the axis with chamfered ends."""
     return lathe([(a, r - ch), (a + ch, r), (b - ch, r), (b, r - ch)], mat, o, axis, n, **k)
-def tube(a, b, r, ri, mat, o=(0, 0, 0), axis='f', ch=.5, n=20, **k):
+def tube(a, b, r, ri, mat, o=(0, 0, 0), axis='f', ch=.5, n=48, **k):
     return lathe([(a, ri), (a, r - ch), (a + ch, r), (b - ch, r), (b, r - ch), (b, ri)], mat, o, axis, n, closed=True, **k)
-def loft(secs, mat, n=20, sq=2.4, cap=True, **k):
+def loft(secs, mat, n=40, sq=2.4, cap=True, fine=0, **k):
     """secs: (f, z, half_width, half_height[, tilt radians[, exponent[, x]]]). Section normals follow the tilt: 0 = perpendicular to f."""
+    if fine: secs = cr([(tuple(s) + (0, sq, 0)[len(s) - 4:]) for s in secs], fine)
     v = []
     for s in secs:
         f, z, w, h = s[:4]; t = s[4] if len(s) > 4 else 0; e = s[5] if len(s) > 5 else sq; x = s[6] if len(s) > 6 else 0
@@ -70,7 +71,7 @@ def loft(secs, mat, n=20, sq=2.4, cap=True, **k):
     m = len(secs); fs = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(m - 1) for i in range(n)]
     if cap: fs += [list(range(n)), list(range((m - 1) * n, m * n))]
     return add(v, fs, mat, **k)
-def sweep(path, r, mat, n=8, flat=None, closed=False, taper=None, cap=True, **k):
+def sweep(path, r, mat, n=14, flat=None, closed=False, taper=None, cap=True, **k):
     """Tube along 3D points (x,f,z). flat=(half width, half thickness) gives a strap whose width lies along x."""
     p = [Vector(q) for q in path]; m = len(p); v = []; prev = None
     for j in range(m):
@@ -92,9 +93,10 @@ def grid(fn, nu, nv, mat, **k):
     v = [fn(i / nu, j / nv) for j in range(nv + 1) for i in range(nu + 1)]; w = nu + 1
     k.setdefault('solid', False); return add(v, [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(nv) for i in range(nu)], mat, **k)
 def screw(x, f, z, r, mat, side=1, node='', ang=.5):
+    ang += (f * 1.7 + z * .9) % 2
     """Slotted domed screw head on a side face (side 1 = +x)."""
-    o = lathe([(0, r), (side * .5, r), (side * .9, r * .7)], mat, (x, f, z), 'x', 10, node=node, small=True)
-    ca, sa = math.cos(ang), math.sin(ang); s = [(-r, -.22 * r), (r, -.22 * r), (r, .22 * r), (-r, .22 * r)]
+    o = lathe([(-side, r), (side * .25, r), (side * .5, r * .93), (side * .75, r * .72), (side * .9, r * .4), (side * .95, 0)], mat, (x, f, z), 'x', 32, node=node, small=True, sharp=50)
+    ca, sa = math.cos(ang), math.sin(ang); s = [(-r * 1.1, -.11 * r), (r * 1.1, -.11 * r), (r, .11 * r), (-r, .11 * r)]
     return cut(o, plate([(f + a * ca - b * sa, z + a * sa + b * ca) for a, b in s], 1, mat, x=x + side * 1, keep=False))
 def cr(pts, k=4, closed=False):
     """Catmull-Rom through points of any dimension."""
@@ -106,6 +108,97 @@ def cr(pts, k=4, closed=False):
             t = s / k; out.append(tuple(.5 * (2 * B + (C - A) * t + (2 * A - 5 * B + 4 * C - D) * t * t + (3 * B - A - 3 * C + D) * t ** 3) for A, B, C, D in zip(a, b, c, d)))
     if not closed: out.append(tuple(pts[-1]))
     return out
+def fuse(parts, vox=.35, smooth=3, tris=40000, node='', **k):
+    """Welds overlapping parts into one casting with small natural fillets. vox in mm."""
+    m = parts[0].data.materials[0]; js = []
+    for o in parts:
+        if o['bevel']: b = o.modifiers.new('v', 'BEVEL'); b.width = o['bevel'] / 1000; b.segments = max(3, o['seg']); b.limit_method = 'ANGLE'; b.angle_limit = math.radians(33); kit.apply_modifiers(o)
+        PARTS.remove(o.name)
+    o = join(parts, 'fused'); r = o.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = vox / 1000; r.use_smooth_shade = True
+    if smooth: q = o.modifiers.new('q', 'SMOOTH'); q.factor = .5; q.iterations = smooth
+    kit.apply_modifiers(o); n = kit.tris([o])
+    if n > tris: d = o.modifiers.new('d', 'DECIMATE'); d.ratio = tris / n; kit.apply_modifiers(o)
+    o.data.materials.clear(); o.data.materials.append(m)
+    for a, b in dict(node=node, bevel=0, seg=2, sharp=k.get('sharp', 50), small=False, uvw=k.get('uvw', 1), thick=0).items(): o[a] = b
+    PARTS.append(o.name); return o
+def inside(p, poly):
+    c = False; n = len(poly)
+    for i in range(n):
+        a, b = poly[i], poly[i - 1]
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]: c = not c
+    return c
+def bvh(objs):
+    from mathutils.bvhtree import BVHTree
+    vs = []; fs = []
+    for o in objs: k = len(vs); vs += [o.matrix_world @ v.co for v in o.data.vertices]; fs += [[k + i for i in f.vertices] for f in o.data.polygons]
+    return BVHTree.FromPolygons(vs, fs)
+def hit(tree, x, f, z, d):
+    """Ray in mm from (x,f,z) along d (x,f,z). Returns (point, normal) in mm or None."""
+    v = Vector((d[0], -d[1], d[2])).normalized(); h = tree.ray_cast(Vector(P(x, f, z)), v)
+    if h[0] is None: return None
+    n = h[1] if h[1].dot(v) < 0 else -h[1]; q = h[0] * 1000; return Vector((q.x + OFF[0], -q.y + OFF[1], q.z + OFF[2])), Vector((n.x, -n.y, n.z))
+def checker(target, region, side, mat, pitch=1.35, h=.42, ang=.52, node='', sink=.12, seed=1, skip=()):
+    """Real cut checkering: one connected sheet of pyramids laid on the side of a part. region: polygon (f,z)."""
+    t = bvh([target]); rng = np.random.default_rng(seed); q = pitch / 2; ca, sa = math.cos(ang), math.sin(ang); C = [sum(p[i] for p in region) / len(region) for i in (0, 1)]; R = max(math.hypot(p[0] - C[0], p[1] - C[1]) for p in region); N = int(R / q / min(ca, sa) / 1.2) + 2
+    idx = {}; v = []
+    for i in range(-N, N + 1):
+        for j in range(-N, N + 1):
+            f = C[0] + (i + j) * q * sa; z = C[1] + (i - j) * q * ca
+            if abs(f - C[0]) > R or abs(z - C[1]) > R or not inside((f, z), region) or any(abs(f - a) / p + abs(z - b) / q2 < 1 for a, b, p, q2 in skip): continue
+            r = hit(t, side * 300, f, z, (-side, 0, 0))
+            if not r: continue
+            u = (h * (1 - .35 * rng.random() ** 2) if i % 2 and j % 2 else 0) - sink; idx[i, j] = len(v); v.append(tuple(r[0] + r[1] * u))
+    fs = [(idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]) for (i, j) in idx if (i + 1, j) in idx and (i, j + 1) in idx and (i + 1, j + 1) in idx]
+    # split each quad towards its peak
+    f3 = []
+    for a, b, c, d in fs: f3 += [(a, b, c), (a, c, d)]
+    o = add(v, f3, mat, node=node, solid=False, sharp=25)
+    if o.data.polygons[0].normal.x * side < 0: o.data.flip_normals()
+    o['uvp'] = 'x'; return o
+def checker_cap(x, f, z, r, mat, node, pitch=1., h=.3):
+    """Checkered round button facing forward."""
+    v = []; idx = {}; q = pitch / 2; N = int(r / q) + 1
+    for i in range(-N, N + 1):
+        for j in range(-N, N + 1):
+            if math.hypot(i * q, j * q) <= r: idx[i, j] = len(v); v.append((x + i * q, f - .1 + (h if i % 2 and j % 2 else 0), z + j * q))
+    o = add(v, [(idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]) for (i, j) in idx if (i + 1, j) in idx and (i, j + 1) in idx and (i + 1, j + 1) in idx], mat, node=node, solid=False, sharp=25)
+    if len(o.data.polygons) and o.data.polygons[0].normal.y > 0: o.data.flip_normals()
+    o['uvp'] = 'f'; return o
+def cartridge(f, x, z, r, L, br, total, kind, node, tilt=0, case=None, neck=0, axis=1, primer=True):
+    """One round, base at f pointing forward. r case radius, L case length, br bullet radius, total bullet length showing. neck: bottleneck radius."""
+    case = case or brass(); o = (x, 0, z); a = [(0, 0), (.0, r * .45), (.25, r * .47), (.25, r * .5), (0, r * .52), (0, r - .4), (.4, r), (1.2, r), (1.5, r * .87), (2.4, r * .88), (3, r * .985)]
+    if neck: a += [(L * .77, r * .955), (L * .86, neck), (L, neck), (L, neck - .3)]
+    else: a += [(L - .6, r * .97), (L, r * .93)]
+    c = lathe(a, case, o, n=48, node=node, small=True); m = bpy.data.materials.get('lead') or mat('lead', (.2, .2, .205), (.13, .13, .135), rough=.5, metal=1., scratch=.4, dust=.05)
+    if kind == 'jacket' or kind == 'round': m = bpy.data.materials.get('jacket') or mat('jacket', (.5, .3, .2), (.42, .24, .15), rough=.3, metal=1., scratch=.4, dust=.04)
+    P_ = {'round': [(0, 1), (.35, .97), (.6, .84), (.8, .62), (.94, .34), (1, 0)], 'jacket': [(0, 1), (.3, .97), (.55, .82), (.78, .52), (.95, .18), (1, 0)], 'lead': [(0, 1), (.35, .96), (.62, .8), (.85, .5), (.97, .2), (1, 0)]}[kind]
+    b = lathe(cr([(L - 1 + (total + 1) * t, br * q) for t, q in P_], 5), m, o, n=48, node=node, small=True)
+    for q in (c, b):
+        for w in q.data.vertices: w.co.y -= f / 1000
+        if tilt: rotmm(q, (x, f, z), 'x', -tilt)
+    return c, b
+def stamp(text, at, size, mat, targets, d=(-1, 0, 0), up=(0, 0, 1), node='', lift=.03, font='/usr/share/fonts/truetype/freefont/FreeSansBold.ttf', space=1.05, spin=0):
+    """Roll-marked lettering laid onto the surface. at: centre (x,f,z), d: view direction onto the surface (mm axes)."""
+    cu = bpy.data.curves.new('t', 'FONT'); cu.body = text; cu.size = size; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.resolution_u = 2; cu.space_character = space
+    if os.path.exists(font): cu.font = bpy.data.fonts.load(font, check_existing=True)
+    o = bpy.data.objects.new('t', cu); bpy.context.collection.objects.link(o); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o); bpy.data.objects.remove(o)
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm, faces=bm.faces); bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if e.calc_length() > size * .25], cuts=2); bm.to_mesh(me); bm.free()
+    D = Vector((d[0], -d[1], d[2])).normalized(); U = Vector((up[0], -up[1], up[2])); U = (U - D * U.dot(D)).normalized(); X = D.cross(U); t = bvh(targets if isinstance(targets, list) else [targets]); c = Vector(P(*at)); M = Matrix.Rotation(spin, 3, D); v = []
+    for w in me.vertices:
+        p = c + (M @ (X * w.co.x + U * w.co.y)) / 1000 - D * .02; h = t.ray_cast(p, D)
+        if h[0] is None or (h[0] - p).length > .06: q = c + (M @ (X * w.co.x + U * w.co.y)) / 1000
+        else: n = h[1] if h[1].dot(D) < 0 else -h[1]; q = h[0] + n * lift / 1000
+        v.append((q.x * 1000 + OFF[0], -q.y * 1000 + OFF[1], q.z * 1000 + OFF[2]))
+    o = add(v, [tuple(f.vertices) for f in me.polygons], mat, node=node, solid=False)
+    if len(o.data.polygons) and sum((f.normal.dot(D) for f in o.data.polygons)) > 0: o.data.flip_normals()
+    o['uvp'] = 'x' if abs(d[0]) > .7 else 'f' if abs(d[1]) > .7 else 'z'; return o
+def seam(pts, targets, d, mat, r=.16, node=''):
+    """Hairline joint between two fitted parts, laid along points on a surface."""
+    t = bvh(targets if isinstance(targets, list) else [targets]); out = []
+    for p in pts:
+        h = hit(t, *[p[i] - d[i] * 40 for i in range(3)], d)
+        if h: out.append(tuple(h[0]))
+    return sweep(out, r, mat, n=5, node=node, small=True) if len(out) > 1 else None
 def arc(cx, cy, r, a0, a1, n=8): return [(cx + r * math.cos(a0 + (a1 - a0) * i / n), cy + r * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
 def transform(o, M):
     """M acts in metres in Blender space."""
@@ -149,7 +242,7 @@ class G:
 def lin(h):
     c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]; return tuple(x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c)
 def mat(name, c1, c2=None, rough=.5, metal=0., rvar=.12, var=30, stretch=(1, 1, 1), contrast=(.35, .65), wear=None, wear_amt=.5, wear_rough=.35, wear_metal=1., edge=.8,
-        dirt=.7, dust=.12, scratch=0., spots=None, spot_amt=.0, bump=.0, bump_scale=900, bump_stretch=(1, 1, 1), image=None, height=None, himp=.6, wood=0., ao=.006, checker=None, multiply=False, off=0., weave=0):
+        dirt=.7, dust=.12, scratch=0., spots=None, spot_amt=.0, bump=.0, bump_scale=900, bump_stretch=(1, 1, 1), image=None, height=None, himp=.6, wood=0., ao=.006, checker=None, multiply=False, off=0., weave=0, smudge=.0):
     """Layered procedural surface: two-tone base, scratches, worn edges, spots (rust or stains), grime in corners, dust on top."""
     if name in SOCK: return bpy.data.materials[name]
     g = G(name); c1 = lin(c1) if isinstance(c1, str) else c1; c2 = lin(c2) if isinstance(c2, str) else (c2 or c1)
@@ -164,10 +257,13 @@ def mat(name, c1, c2=None, rough=.5, metal=0., rvar=.12, var=30, stretch=(1, 1, 
     if scratch:
         sc = g.math('MAXIMUM', g.step(g.noise(1500, (1, .03, .25), 2, .5, 2), .69, .74), g.step(g.noise(1300, (.2, 1, .035), 2, .5, 8), .70, .75)); sc = g.math('MULTIPLY', g.math('MULTIPLY', sc, scratch), g.step(g.noise(25, (1, 1, 1), 3, .5, 6), .45, .65))
         col = g.mix(sc, col, lin(wear) if wear else tuple(min(1, x * 1.8 + .02) for x in c2)); R = g.math('ADD', R, g.math('MULTIPLY', sc, .12)); hs.append((sc, -.05))
-    A = g.n('AmbientOcclusion', {'Distance': ao}, samples=4).outputs['AO']
+    g.ao = ao; g.edge = edge; uvm = g.n('UVMap', uv_map='atlas').outputs[0]; g.mk = g.n('TexImage', {'Vector': uvm}); spm = g.n('SeparateColor', {0: g.mk.outputs[0]}); A = spm.outputs[0]; g.wide = spm.outputs[2]
+    if smudge:   # finger grease and handling: broad soft patches of different gloss
+        sm = g.step(g.noise(38, (1, 1, 1), 5, .6, 21, 1.5), .42, .62); R = g.math('ADD', R, g.math('MULTIPLY', sm, smudge)); R = g.math('ADD', R, g.math('MULTIPLY', g.step(g.noise(650, (1, 1, 1), 3, .6, 23), .5, .7), smudge * .35))
     if wear:
-        bv = g.n('Bevel', {'Radius': edge / 1000}, samples=4).outputs[0]; nm = g.n('NewGeometry').outputs['Normal']; dot = g.n('VectorMath', {0: bv, 1: nm}, operation='DOT_PRODUCT').outputs['Value']
-        e = g.math('MULTIPLY', g.math('SUBTRACT', 1, dot), 5.); e = g.math('MULTIPLY', e, g.step(A, .55, .9)); e = g.math('ADD', e, g.math('MULTIPLY', g.math('SUBTRACT', g.noise(160, (1, 1, 1), 6, .7, 4), .62), 1.6))
+        e = spm.outputs[1]; e = g.math('MULTIPLY', e, g.step(A, .55, .9)); e = g.math('ADD', e, g.math('MULTIPLY', g.math('SUBTRACT', g.noise(160, (1, 1, 1), 6, .7, 4), .62), 1.6))
+        for zx, zf, zz, zr, za in ZONES:   # places that hands, holsters and tables polish
+            ds = g.n('VectorMath', {0: g.n('NewGeometry').outputs['Position'], 1: P(zx, zf, zz)}, operation='DISTANCE').outputs['Value']; near = g.math('SUBTRACT', 1, g.step(ds, zr * .0004, zr * .001)); e = g.math('ADD', e, g.math('MULTIPLY', near, g.math('MULTIPLY', g.noise(75, (1, 1, 1), 8, .7, 31), za * 1.15)))
         w = g.math('MULTIPLY', g.step(e, .12, .62), wear_amt * 1.4, clamp=True); col = g.mix(w, col, lin(wear)); R = g.lerp(w, R, wear_rough); M = g.lerp(w, M, wear_metal) if metal != wear_metal else M
     if spots:
         sp = g.math('MULTIPLY', g.step(g.noise(90, (1, 1, 1), 8, .72, 11), .66 - .22 * spot_amt, .74 - .1 * spot_amt), g.step(g.noise(18, (1, 1, 1), 2, .5, 12), .4, .6)); col = g.mix(sp, col, lin(spots)); R = g.lerp(sp, R, .85); M = g.lerp(sp, M, 0.); hs.append((sp, .12))
@@ -199,8 +295,8 @@ def clear(name, color, alpha=.3, rough=.06, metal=0.):
     m.surface_render_method = 'BLENDED'; m.use_backface_culling = True; return m
 
 # ---- the family palette
-def blued(**k): return mat('blued', (.045, .05, .066), (.075, .08, .1), rough=.3, metal=1., wear='#b9b4a8', wear_amt=.5, scratch=.55, dust=.06, dirt=.5, spots='#5a3a22', spot_amt=.1, **k)
-def park(**k): return mat('park', (.05, .052, .05), (.085, .088, .082), rough=.55, metal=1., wear='#a9a59a', wear_amt=.45, scratch=.4, dust=.1, bump=.05, spots='#5a3a22', spot_amt=.15, **k)
+def blued(**k): return mat('blued', (.045, .05, .066), (.075, .08, .1), rough=.3, metal=1., wear='#b9b4a8', wear_amt=.5, scratch=.22, dust=.06, dirt=.6, spots='#5a3a22', spot_amt=.1, smudge=.16, bump=.012, bump_scale=2600, bump_stretch=(1, .04, 1), **k)
+def park(**k): return mat('park', (.05, .052, .05), (.085, .088, .082), rough=.55, metal=1., wear='#a9a59a', wear_amt=.45, scratch=.2, dust=.1, bump=.05, spots='#5a3a22', spot_amt=.15, **k)
 def bright(**k): return mat('bright', (.42, .41, .39), (.3, .29, .275), rough=.3, metal=1., scratch=.4, dust=.03, dirt=.7, spots='#5d4025', spot_amt=.1, **k)
 def nickel(**k): return mat('nickel', (.62, .6, .56), (.48, .46, .42), rough=.18, metal=1., scratch=.4, dust=.05, dirt=.75, **k)
 def iron(**k): return mat('iron', (.06, .055, .05), (.12, .1, .085), rough=.6, metal=1., wear='#8d8579', wear_amt=.5, spots='#6b3d20', spot_amt=.7, scratch=.4, dust=.15, bump=.25, **k)
@@ -210,6 +306,8 @@ def checkwood(**k): return mat('checkwood', '#4e2d19', '#6c4223', rough=.48, var
 def black(**k): return mat('black', (.012, .012, .012), (.02, .019, .018), rough=.35, dust=.12, scratch=.3, wear='#4a4640', wear_metal=0., wear_amt=.3, **k)
 def dark(**k): return mat('dark', (.004, .004, .004), rough=.9, dust=0, rvar=0, **k)
 def leather(**k): return mat('leather', '#4d2c17', '#6d4224', rough=.55, var=60, bump=.5, bump_scale=700, wear='#94683d', wear_metal=0., wear_rough=.7, wear_amt=.4, scratch=.3, edge=1.5, **k)
+
+def kitstamp(): return mat('stamp', (.02, .02, .022), (.035, .033, .03), rough=.6, metal=1., dust=.25, dirt=.2)
 
 # ---------------------------------------------------------------- cook, bake, export
 def cook():
@@ -235,15 +333,27 @@ def cook():
         me.uv_layers.active = me.uv_layers['atlas']; me.uv_layers['atlas'].active_render = True; objs.append(o)
     return objs
 def unwrap(objs, margin):
-    kit.select(objs); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=0, area_weight=.3, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
+    kit.select(sorted(objs, key=lambda o: 'uvp' in o)); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=0, area_weight=.3, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
     for o in objs:
         me = o.data; uv = me.uv_layers['atlas'].uv; a = np.empty(len(me.loops) * 2, 'f'); uv.foreach_get('vector', a); a = a.reshape(-1, 2); A = U = 0.
         for p in me.polygons:
             A += p.area; q = a[p.loop_start:p.loop_start + p.loop_total]; U += abs(np.dot(q[:, 0], np.roll(q[:, 1], -1)) - np.dot(q[:, 1], np.roll(q[:, 0], -1))) / 2
         if U > 0: a *= math.sqrt(A / U) * o['uvw']; uv.foreach_set('vector', a.ravel())
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='FRACTION', margin=margin, shape_method='CONCAVE'); bpy.ops.object.mode_set(mode='OBJECT')
+    for o in objs:
+        if 'uvp' not in o: continue
+        me = o.data; n = len(me.vertices); c = np.empty(n * 3, 'f'); me.vertices.foreach_get('co', c); c = c.reshape(-1, 3); li = np.empty(len(me.loops), int); me.loops.foreach_get('vertex_index', li); ix = {'x': (1, 2), 'f': (0, 2), 'z': (0, 1)}[o['uvp']]
+        me.uv_layers['atlas'].uv.foreach_set('vector', (c[:, ix][li] * o['uvw']).astype('f').ravel())
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='FRACTION', margin=margin, shape_method='CONCAVE' if len(objs) < 150 else 'CONVEX'); bpy.ops.object.mode_set(mode='OBJECT')
 def bake(objs, name, size, samples):
     s = bpy.context.scene; s.cycles.use_denoising = False; mats = {m.name: m for o in objs for m in o.data.materials}; out = {}
+    mimg = bpy.data.images.new('mask', size // 2, size // 2, alpha=False, float_buffer=True); mimg.colorspace_settings.name = 'Non-Color'; mimg.generated_color = (1, 0, 1, 1); tmp = []
+    for m in mats.values():
+        g = SOCK[m.name][0]; t = g.t; i = t.nodes.new('ShaderNodeTexImage'); i.image = mimg; t.nodes.active = i; outn = next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL')
+        bv = g.n('Bevel', {'Radius': g.edge / 1000}, samples=6).outputs[0]; nm = g.n('NewGeometry').outputs['Normal']; ed = g.math('MULTIPLY', g.math('SUBTRACT', 1, g.n('VectorMath', {0: bv, 1: nm}, operation='DOT_PRODUCT').outputs['Value']), 5.)
+        em = g.n('Emission', {0: g.n('CombineColor', {0: g.n('AmbientOcclusion', {'Distance': g.ao}, samples=6).outputs['AO'], 1: ed, 2: g.n('AmbientOcclusion', {'Distance': .03}, samples=6).outputs['AO']}).outputs[0]}); t.links.new(em.outputs[0], outn.inputs['Surface']); tmp.append((t, i))
+    s.cycles.samples = 6; kit.select(objs); bpy.ops.object.bake(type='EMIT', margin=8, use_clear=False)
+    for t, i in tmp: t.nodes.remove(i)
+    for m in mats.values(): SOCK[m.name][0].mk.image = mimg
     for ch in ('color', 'orm', 'normal'):
         img = bpy.data.images.new(f'{name}_{ch}', size, size, alpha=False)
         if ch != 'color': img.colorspace_settings.name = 'Non-Color'
@@ -253,14 +363,14 @@ def bake(objs, name, size, samples):
             if ch != 'normal':
                 em = t.nodes.new('ShaderNodeEmission')
                 if ch == 'color': src = col
-                else: A = g.n('AmbientOcclusion', {'Distance': .03}, samples=4).outputs['AO']; src = g.n('CombineColor', {0: A, 1: R, 2: M}).outputs[0]
+                else: A = g.wide; src = g.n('CombineColor', {0: A, 1: R, 2: M}).outputs[0]
                 if hasattr(src, 'node'): t.links.new(src, em.inputs[0])
                 else: em.inputs[0].default_value = (*src[:3], 1)
                 t.links.new(em.outputs[0], outn.inputs['Surface'])
             else: t.links.new(g.b.outputs[0], outn.inputs['Surface'])
-        s.cycles.samples = samples if ch != 'normal' else 4; kit.select(objs); bpy.ops.object.bake(type='EMIT' if ch != 'normal' else 'NORMAL', margin=6, use_clear=True)
+        s.cycles.samples = samples if ch != 'normal' else 2; kit.select(objs); bpy.ops.object.bake(type='EMIT' if ch != 'normal' else 'NORMAL', margin=6, use_clear=True)
         for t, i in tmp: t.nodes.remove(i)
-        img.filepath_raw = os.path.join(TMP, f'{name}_{ch}.png'); img.file_format = 'PNG'; img.save(); img.pack(); out[ch] = img
+        img.filepath_raw = os.path.join(TMP, f'{name}_{ch}.' + ('png' if ch == 'normal' else 'jpg')); img.file_format = 'PNG' if ch == 'normal' else 'JPEG'; img.save(quality=94 if ch != 'normal' else 100); img.pack(); out[ch] = img
     return out
 def baked_material(name, im):
     m = bpy.data.materials.new(name); t = m.node_tree; b = kit.principled(m); T = {}
@@ -274,9 +384,9 @@ def join(objs, name):
     kit.select(objs)
     if len(objs) > 1: bpy.ops.object.join()
     o = bpy.context.view_layer.objects.active; o.name = name; o.data.name = name; return o
-def finish(name, size=1024, pivots=None, empties=None, views=((-1.5, -.45, .5), (1.2, -1.2, .7)), tags=(), notes='', samples=5, margin=.004, lods=(.3, .08), matname=None, zoom=None, px=(900, 600)):
+def finish(name, size=4096, pivots=None, empties=None, views=((-1.5, -.45, .5), (1.2, -1.2, .7)), tags=(), notes='', samples=2, margin=.0025, lods=(), matname=None, zoom=None, px=(900, 600)):
     """pivots {node:(x,f,z)} and empties {name:(x,f,z)} in authoring mm. A part with node '' joins the root mesh."""
-    pivots = pivots or {}; objs = cook(); solid = [o for o in objs if o.data.materials[0].name in SOCK]; unwrap(solid, margin); im = bake(solid, name, size, samples); bm = baked_material(matname or name, im)
+    size = int(os.environ.get('SIZE', size)); import time; t0 = time.time(); pivots = pivots or {}; objs = cook(); solid = [o for o in objs if o.data.materials[0].name in SOCK]; unwrap(solid, margin); print('UNWRAP', time.time() - t0); im = bake(solid, name, size, samples); print('BAKED', time.time() - t0); bm = baked_material(matname or name, im)
     for o in solid: o.data.materials.clear(); o.data.materials.append(bm)
     for o in objs:
         o.data.uv_layers.remove(o.data.uv_layers['src'])
@@ -296,25 +406,52 @@ def finish(name, size=1024, pivots=None, empties=None, views=((-1.5, -.45, .5), 
         o = join(os_, nd); pv = Vector(P(*pivots.get(nd, OFF))); o.data.transform(Matrix.Translation(-pv)); o.location = pv; o.parent = root; nodes.append(o)
     for nd, p in (empties or {}).items(): e = bpy.data.objects.new(nd, None); e.empty_display_size = .01; e.location = P(*p); e.parent = root; bpy.context.collection.objects.link(e); nodes.append(e)
     for o in nodes + L:
-        for k in ('node', 'bevel', 'seg', 'sharp', 'small', 'uvw', 'thick'):
+        for k in ('node', 'bevel', 'seg', 'sharp', 'small', 'uvw', 'thick', 'uvp'):
             if k in o: del o[k]
-    bpy.context.view_layer.update(); ms = [o for o in nodes if o.type == 'MESH']; n = kit.tris(ms); kit.export('weapons/' + name, nodes + L)
+    bpy.context.view_layer.update(); ms = [o for o in nodes if o.type == 'MESH']; n = kit.tris(ms); ux = []
+    if COL: hs = [[(c[0] + a * z[0] / 2, c[1] + b * z[1] / 2, c[2] + d * z[2] / 2) for a in (-1, 1) for b in (-1, 1) for d in (-1, 1)] for c, z in COL]
+    else: hs = [[(v.co.x * 1000 + OFF[0], -v.co.y * 1000 + OFF[1], v.co.z * 1000 + OFF[2]) for v in root.data.vertices]]
+    for i, h in enumerate(hs):
+        b = bmesh.new(); [b.verts.new(P(*q)) for q in h]; bmesh.ops.convex_hull(b, input=b.verts); [b.verts.remove(v) for v in list(b.verts) if not v.link_faces]; me = bpy.data.meshes.new('ux'); b.to_mesh(me); b.free(); u = bpy.data.objects.new(f'UCX_{name}_{i + 1:02d}', me); bpy.context.collection.objects.link(u)
+        if len(me.polygons) > 60: d = u.modifiers.new('d', 'DECIMATE'); d.ratio = 60 / len(me.polygons); kit.apply_modifiers(u)
+        u.name = f'UCX_{name}_{i + 1:02d}'; u.parent = root; ux.append(u)
+    kit.export('weapons/' + name, nodes + ux)
+    for u in ux: bpy.data.objects.remove(u)
     pts = [o.matrix_world @ v.co for o in ms for v in o.data.vertices]; sz = [max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3)]
     cat = json.load(open(CAT)) if os.path.exists(CAT) else []; cat = [c for c in cat if c['name'] != name]
-    cat.append(dict(name=name, file=f'weapons/{name}.glb', size=[round(sz[0], 3), round(sz[2], 3), round(sz[1], 3)], tris=n, tags=list(tags), notes=(notes + ' Nodes: ' + ', '.join(o.name for o in nodes[1:]) + '.') if len(nodes) > 1 else notes)); json.dump(sorted(cat, key=lambda c: c['name']), open(CAT, 'w'), indent=1)
+    cat.append(dict(name=name, file=f'weapons/{name}.glb', size=[round(sz[0], 3), round(sz[2], 3), round(sz[1], 3)], tris=n, tags=list(tags), nodes=[o.name for o in nodes[1:] if o.type == 'MESH'], sockets=sorted(empties or {}), textures=size, notes=notes)); json.dump(sorted(cat, key=lambda c: c['name']), open(CAT, 'w'), indent=1)
     for o in L: o.hide_render = True
     print('TRIS', name, n, [kit.tris([o]) for o in L], 'size', sz)
     bpy.context.scene.cycles.use_denoising = True
     if os.environ.get('NOVIEW'): return
-    kit.preview('wp_' + name, ms, px, views)
+    studio('wp_' + name, ms, px, views)
     if zoom: closeup(name, zoom)
     if os.environ.get('LODVIEW'):
         for o in ms: o.hide_render = True
         for i, o in enumerate(L): o.hide_render = False; kit.preview(f'wp_{name}_LOD{i + 1}', [o], (600, 400), views[:1]); o.hide_render = True
+def studio(name, objs, size=(1100, 620), views=((-1, -1, .5),), samples=40, floor=(.16, .13, .1)):
+    """Product-photo light: large soft boxes over a dark table, so metal has something to reflect."""
+    s = bpy.context.scene; s.cycles.samples = samples; s.render.resolution_x, s.render.resolution_y = size; s.cycles.use_denoising = True; made = []
+    pts = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]; lo = Vector([min(p[i] for p in pts) for i in range(3)]); hi = Vector([max(p[i] for p in pts) for i in range(3)]); mid = (lo + hi) / 2; r = (hi - lo).length / 2
+    ap = [(o.matrix_world @ Vector(c)).z for o in s.objects if o.type == 'MESH' and not o.hide_render for c in o.bound_box]
+    def put(n, d): o = bpy.data.objects.new(n, d); s.collection.objects.link(o); made.append(o); return o
+    if not s.world.node_tree: s.world.use_nodes = True
+    nt = s.world.node_tree; bg = next((n for n in nt.nodes if n.type == 'BACKGROUND'), None) or nt.nodes.new('ShaderNodeBackground'); on = next((n for n in nt.nodes if n.type == 'OUTPUT_WORLD'), None) or nt.nodes.new('ShaderNodeOutputWorld'); nt.links.new(bg.outputs[0], on.inputs[0]); bg.inputs[0].default_value = (.5, .56, .66, 1); bg.inputs[1].default_value = .35
+    def soft(v, sz, e, c, asp=1.):
+        l = bpy.data.lights.new('a', 'AREA'); l.shape = 'RECTANGLE'; l.size = sz * r; l.size_y = sz * r * asp; l.energy = e * r * r * 40; l.color = c; o = put('a', l); d = Vector(v).normalized(); o.location = mid + d * r * 4; o.rotation_euler = (d).to_track_quat('Z', 'Y').to_euler()
+    v0 = Vector(views[0]); sd = 1 if v0.x > 0 else -1
+    for i, v in enumerate(views):
+        for o in made: bpy.data.objects.remove(o)
+        made.clear(); d = Vector(v).normalized(); side = d.cross(Vector((0, 0, 1))).normalized()
+        soft(d * .25 + Vector((0, 0, 1)) + side * .3, 3.2, 1.5, (1, .96, .9), .7); soft(d * .4 - side * 1.1 + Vector((0, 0, .5)), 1.6, 1., (1, .93, .84), 2.); soft(-d * 1. + side * .8 + Vector((0, 0, .7)), 1.4, 1.3, (.8, .89, 1), 2.4)
+        fl = kit.mesh('floor_', [(-50, -50, min(ap)), (50, -50, min(ap)), (50, 50, min(ap)), (-50, 50, min(ap))], [(0, 1, 2, 3)], kit.material('table_', floor, .75)); made.append(fl)
+        cam = bpy.data.cameras.new('cam'); cam.lens = 85; cam.clip_start = .001; c = put('cam', cam); s.camera = c; c.location = mid + d * r * 5.2; c.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
+        s.render.filepath = os.path.join(kit.ROOT, 'shots', 'blender', f'{name}_{i}.png'); bpy.ops.render.render(write_still=True); print('PREVIEW', s.render.filepath)
+    for o in made: bpy.data.objects.remove(o)
 def closeup(name, zoom):
     """zoom: [(centre mm (x,f,z), radius mm, view dir)]"""
     for i, (c, r, v) in enumerate(zoom):
         b = bpy.data.meshes.new('q'); p = Vector(P(*c)); h = r / 1000 / 1.7; b.from_pydata([tuple(p + Vector((a, d, e)) * h) for a in (-1, 1) for d in (-1, 1) for e in (-1, 1)], [], []); o = bpy.data.objects.new('q', b); bpy.context.collection.objects.link(o); bpy.context.view_layer.update()
-        o.data.materials.clear(); kit.preview(f'wp_{name}_z{i}', [o], (900, 600), (v,)); bpy.data.objects.remove(o)
+        o.data.materials.clear(); studio(f'wp_{name}_z{i}', [o], (1000, 667), (v,)); bpy.data.objects.remove(o)
 def run(table, argv):
     for n in (argv or list(table)): table[n]()

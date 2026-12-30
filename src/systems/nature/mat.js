@@ -105,7 +105,7 @@ vec2 cardUv(){float c=floor(aR.x+.5);return vec2((mod(c,4.)+.004+uv.x*.992)/4.,(
  transformed=aP.xyz+l;if(vFd.x<=0.||vFd.y<=0.||aP.w<.01)transformed=vec3(0.,-1e5,0.);vG=vec4(mix(aQ.yzw,vec3(.012,.011,.01),burn*.92),hh);}`)
    ;
   s.fragmentShader=noFlip(s.fragmentShader).replace('#include <common>','#include <common>\nvarying vec4 vG;'+FRAGP).replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+FADE)
-   .replace('#include <map_fragment>',(map?alphaFix:'')+`diffuseColor.rgb*=vG.rgb;${o.ao!==undefined?`diffuseColor.rgb*=mix(${o.ao.toFixed(2)},1.,smoothstep(0.,.7,vG.w));`:''}`).replace('#include <aomap_fragment>',TRANS('1.'))};
+   .replace('#include <map_fragment>',(map?alphaFix:'')+`diffuseColor.rgb*=vG.rgb;${o.ao!==undefined?`diffuseColor.rgb*=mix(${o.ao.toFixed(2)},1.,smoothstep(0.,.7,vG.w));`:''}`).replace('#include <aomap_fragment>',TRANS(map&&!o.crop?'.45':'.8'))};
  m.customProgramCacheKey=()=>'nat:cover'+Object.keys(d).join()+(d.UPN||'')+(o.ao??'')+(map?1:0);return m}
 // ---- trample map: 128 m around the camera, wrapping. r bends and recovers, g stays flat, b is burnt
 export class Trample{constructor(){this.N=256;this.d=new Uint8Array(256*256*4);const t=this.t=new THREE.DataTexture(this.d,256,256);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;U.uTrample.value=t;this.cx=1e9;this.cz=1e9;this.dirty=false;this.acc=0;this.onScroll=null}

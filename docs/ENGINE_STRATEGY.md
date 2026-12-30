@@ -3,6 +3,8 @@
 GTA 6 rests on a native engine, console-specific code, scanned assets, motion capture and thousands of people.
 A browser game cannot equal that. The strategy is to spend effort where players notice it most, and keep a route to a native engine open.
 
+> **Decision, 30 December 2026: we go with Track 2 now.** The game is built in Unreal Engine 5.8, see `docs/UNREAL.md`. Track 1 is kept for the record.
+
 ## Track 1: the browser game (now)
 1. **Light first.** Physically based sky, sun, shadows, ambient occlusion, haze, exposure and film grade. Lighting does more for realism than polygon count.
 2. **Materials second.** Albedo, normal and roughness on everything, variation that hides tiling, wetness and dust that respond to weather.

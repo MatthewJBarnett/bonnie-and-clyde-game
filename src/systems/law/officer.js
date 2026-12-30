@@ -55,6 +55,7 @@ export function createOfficers(S){
   if(q.st==='calm'){q.aim=0;q.crouch=0;q.look=null;q.calmT-=dt;if(!q.goal){q.wT-=dt;if(q.wT<0){q.wT=rand(2,5);go(q,e.pos.x+rand(-9,9),e.pos.z+rand(-9,9),false)}}if(q.calmT<=0){q.st='idle';e.data.behavior='scripted'}return}
   if(q.st==='surrender'){q.goal=null;q.aim=0;return}
   if(q.st==='retreat'){q.aim=0;const s=S.targetFor(e.pos);if(!q.goal&&s){const a=headingTo(s.e.pos,e.pos)+rand(-.5,.5);go(q,e.pos.x+Math.sin(a)*30,e.pos.z+Math.cos(a)*30,true)}q.look=null;return}
+  if(q.st==='lurk'){q.goal=null;q.crouch=1;q.aim=0;return}
   if(q.st==='board')return;// the unit steers him back to the car
   const s=S.heat>=1&&!S.disabled||S.ambushHot?S.targetFor(e.pos,true):null;
   if(!s){// off duty or lost them

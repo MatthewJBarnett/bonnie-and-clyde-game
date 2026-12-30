@@ -12,7 +12,7 @@ const lin=new Map(),rgb=h=>{let c=lin.get(h);if(!c){cc.set(h);lin.set(h,c=[cc.r,
 export const mul=(h,k)=>{const f=s=>Math.max(0,Math.min(255,Math.round((h>>s&255)*k)));return f(16)<<16|f(8)<<8|f(0)};
 class Part{constructor(){this.p=[];this.n=[];this.c=[];this.u=[];this.i=[]}}
 export class Kit{
- constructor(o={}){this.dry=!!o.dry;this.r=o.rng;this.parts=new Map();this.m=new M4();this.yaw=0;this.stack=[];this.cols=[];this.lights=[];this.spots=[];this.covers=[];this.nodes=[];this.uses=[];this.anchors={registers:[],safes:[],doors:[]};this.jit=.05;this.root=o.root||this;this.tris=0}
+ constructor(o={}){this.dry=!!o.dry;this.r=o.rng;let vs=(o.vseed||77)>>>0;this.j=o.j||(()=>{vs=(vs*1664525+1013904223)>>>0;return vs/4294967296});this.models=[];this.links=[];this.stashes=[];this.overs=[];this.panes=[];this.parts=new Map();this.m=new M4();this.yaw=0;this.stack=[];this.cols=[];this.lights=[];this.spots=[];this.covers=[];this.nodes=[];this.uses=[];this.anchors={registers:[],safes:[],doors:[]};this.jit=.05;this.root=o.root||this;this.tris=0}
  // ---- transforms
  push(x=0,y=0,z=0,h=0){this.stack.push([this.m.clone(),this.yaw]);this.m.multiply(new M4().makeRotationY(h).setPosition(x,y,z));this.yaw+=h;return this}
  tilt(rx,ry=0,rz=0){this.m.multiply(new M4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz)));return this}
@@ -21,7 +21,7 @@ export class Kit{
  W(x,y,z){return new V3(x,y,z).applyMatrix4(this.m)}
  // ---- geometry
  part(k){let p=this.parts.get(k);if(!p)this.parts.set(k,p=new Part());return p}
- tint(col,j=this.jit){const c=rgb(col),q=1+(this.r()-.5)*2*j;return[c[0]*q,c[1]*q,c[2]*q]}
+ tint(col,j=this.jit){const c=rgb(col),q=1+(this.j()-.5)*2*j;return[c[0]*q,c[1]*q,c[2]*q]}
  vert(P,x,y,z,nx,ny,nz,c,s,u=0,w=0){v.set(x,y,z).applyMatrix4(this.m);n.set(nx,ny,nz).transformDirection(this.m);P.p.push(v.x,v.y,v.z);P.n.push(n.x,n.y,n.z);P.c.push(c[0]*s,c[1]*s,c[2]*s);P.u.push(u,w);return P.p.length/3-1}
  // four corners counter-clockwise seen from outside; s = shade per corner
  quad(k,col,a,b,c,d,s,uv){if(this.dry)return;const P=this.part(k),t=Array.isArray(col)?col:this.tint(col);const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=d[0]-a[0],wy=d[1]-a[1],wz=d[2]-a[2];let nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;const m=Math.hypot(nx,ny,nz)||1;nx/=m;ny/=m;nz/=m;s||=[1,1,1,1];uv||=[0,0,1,1];
@@ -64,22 +64,8 @@ export class Kit{
  cover(x,z,h=0,o={}){const p=this.W(x,0,z);this.covers.push({x:p.x,y:p.y,z:p.z,h:this.yaw+h,height:o.height||1})}
  anchor(name,x,z,h=0,y=0,o={}){const p=this.W(x,y,z);const a={x:p.x,y:p.y,z:p.z,h:this.yaw+h,...o};if(Array.isArray(this.anchors[name]))this.anchors[name].push(a);else this.anchors[name]??=a;return a}
  // something the player can use: {id,prompt,x,y,z,radius,hold,act}
- use(id,prompt,x,y,z,act,o={}){const p=this.W(x,y,z);this.uses.push({id,prompt,x:p.x,y:p.y,z:p.z,act,radius:o.radius||1.5,...o})}
+ use(id,prompt,x,y,z,act,o={}){const p=this.W(x,y,z);const u={id,prompt,x:p.x,y:p.y,z:p.z,h:this.yaw,act,radius:o.radius||1.5,...o};this.root.uses.push(u);return u}
  // moving part with its own origin. kind+opts tell anim.js what to do with it. fn draws into a child kit.
- node(kind,x,y,z,h,fn,o={}){const p=this.W(x,y,z),k=new Kit({dry:this.dry,rng:this.r,root:this.root});k.jit=this.jit;fn(k);const nd={kind,x:p.x,y:p.y,z:p.z,h:this.yaw+h,kit:k,id:o.id||kind+this.nodes.length,...o};this.nodes.push(nd);return nd}
+ node(kind,x,y,z,h,fn,o={}){const p=this.W(x,y,z),k=new Kit({dry:this.dry,rng:this.r,j:this.j,root:this.root});k.jit=this.jit;fn(k);const nd={kind,x:p.x,y:p.y,z:p.z,h:this.yaw+h,kit:k,id:o.id||kind+this.nodes.length,...o};this.nodes.push(nd);return nd}
 }
-// ---- output
-const COL_ATTR={vertexColors:true};
-let lamp,artM,glassM,flame;
-export function material(ctx,k){const R=ctx.sys.render?.materials;
- if(k==='em')return lamp||=Object.assign(new THREE.MeshBasicMaterial({vertexColors:true}),{name:'interior_lamp'});
- if(k==='fl')return flame||=Object.assign(new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending}),{name:'interior_flame'});
- if(k==='art')return artM||=Object.assign(new THREE.MeshStandardMaterial({map:art.texture(),roughness:.7,alphaTest:.4}),{name:'interior_art'});
- if(k==='gl')return glassM||=Object.assign(new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.2,roughness:.06,metalness:0,depthWrite:false,side:THREE.DoubleSide}),{name:'interior_glass'});
- const m=MAT[k];if(!m)throw new Error('interiors: material '+k);if(R)return R.variant(m[0],{...COL_ATTR,...m[1]});
- return FB[k]||=new THREE.MeshStandardMaterial({vertexColors:true,roughness:k==='ch'||k==='gd'?.3:.8,metalness:k==='ch'||k==='gd'||k==='mt'?.8:0})}
-const FB={};
-export function meshes(ctx,kit,o={}){const g=new THREE.Group();for(const[k,P]of kit.parts){if(!P.i.length)continue;const b=new THREE.BufferGeometry(),N=P.p.length/3;b.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P.p),3));const q=new Int8Array(N*4);for(let i=0;i<N;i++){q[i*4]=P.n[i*3]*127;q[i*4+1]=P.n[i*3+1]*127;q[i*4+2]=P.n[i*3+2]*127}b.setAttribute('normal',new THREE.BufferAttribute(q,4,true));
-  if(k!=='art'){const K=k==='em'?5:1;b.setAttribute('color',new THREE.BufferAttribute(new Float32Array(K===1?P.c:P.c.map(c=>c*K)),3))}b.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(P.u),2));b.setIndex(N>65535?new THREE.BufferAttribute(new Uint32Array(P.i),1):new THREE.BufferAttribute(new Uint16Array(P.i),1));b.computeBoundingSphere();
-  const m=new THREE.Mesh(b,material(ctx,k));m.name='int:'+k;m.receiveShadow=k!=='em'&&k!=='fl';m.castShadow=!!o.shadow&&!['em','gl','fl','art'].includes(k);if(k==='gl')m.renderOrder=3;if(k==='fl')m.renderOrder=4;if(!o.shadow)m.userData.noTop=true;g.add(m)}
- return g}
+// ---- output: see bake.js

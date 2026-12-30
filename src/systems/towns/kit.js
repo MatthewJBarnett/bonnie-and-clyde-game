@@ -15,7 +15,7 @@ export const f3=(k,side,x0,z0,x1,z1)=>side==='f'?{o:[x0,z1],u:[1,0],n:[0,1],L:x1
 export const P=(f,u,v,n=0)=>[f.o[0]+f.u[0]*u+f.n[0]*n,v,f.o[1]+f.u[1]*u+f.n[1]*n];
 export class Kit{
  constructor(signs){this.signs=signs;this.nul=new Null();this.first=false;this.cols=[];this.reset(null,null,null,null)}
- reset(d,s,g,l){this.escapes=[];this.d=d||this.nul;this.s=s||this.nul;this.g=g||this.nul;this.l=l||this.nul;this.a=new Both(this.d,this.s);this.wins=[];this.lamps=[];this.wires=[];this.props=[];this.ranges=[];this.bid=0;this.bk=null;this.anims=[];this.detail=!!d}
+ reset(d,s,g,l){this.escapes=[];this.inst=[];this.d=d||this.nul;this.s=s||this.nul;this.g=g||this.nul;this.l=l||this.nul;this.a=new Both(this.d,this.s);this.wins=[];this.lamps=[];this.wires=[];this.props=[];this.ranges=[];this.bid=0;this.bk=null;this.anims=[];this.detail=!!d}
  at(x,y,z,h){this.x=x;this.y=y;this.z=z;this.h=h;for(const w of[this.d,this.s,this.g,this.l])w.xf(x,y,z,h);this.c=Math.cos(h);this.sn=Math.sin(h);return this}
  lift(dy){return this.at(this.x,this.y+dy,this.z,this.h)}
  push(x,y,z,h=0){(this.st||=[]).push([this.x,this.y,this.z,this.h]);const p=this.W(x,y,z);return this.at(p.x,p.y,p.z,this.h+h)}
@@ -23,6 +23,9 @@ export class Kit{
  // steps from a raised floor (y=0) down to the ground at -h
  stoop(x,z,w,h,tint=0xaaa294,layer='concrete'){const n=Math.max(1,Math.ceil(h/.19));for(let i=1;i<n;i++){const y=-h*i/n;this.a.box(x-w/2,-h-.4,z,x+w/2,y,z+.3*i,layer,tint,'flrt');this.col(x-w/2,-h-.4,z+.3*(i-1),x+w/2,y,z+.3*i,'concrete','step')}}
  W(x,y,z){return{x:this.x+x*this.c+z*this.sn,y:this.y+y,z:this.z-x*this.sn+z*this.c}}
+ // Place one of our Blender models instead of the geometry fn() would write; fn still adds colliders, lamps and the far model.
+ model(names,x,y,z,h,fn){const n=this.models?.pick(names);if(!n)return fn();const d=this.d,a=this.a;this.d=this.nul;this.a=new Both(this.nul,this.s);try{fn()}finally{this.d=d;this.a=a}if(this.detail){const p=this.W(x,y,z);this.inst.push({n,x:p.x,y:p.y,z:p.z,h:this.h+h,key:this.bk?this.site.id+':'+this.bk.id:null})}}
+ // furniture and clutter with no hand-built twin of its own: fn is the fallback look, box the collider
  // breakable group: colliders and vertices made inside fn vanish together. frag: debris material
  brk(speed,frag,kind,fn){const id=this.bid++,o=this.bk,v0=this.d.n,l0=this.l.n,p=this.bk={id,speed,frag,kind};fn();this.bk=o;if(this.detail)this.ranges[id]=[v0,this.d.n,l0,this.l.n];return p}
  wireLine(x0,y0,z0,x1,y1,z1,sag=0){if(!this.detail)return;const a=this.W(x0,y0,z0),b=this.W(x1,y1,z1);this.wire(a,b,sag)}
@@ -73,7 +76,7 @@ export class Kit{
   else{this.plainGrid(f,v0,fh,nf,st,r,n)}}
  plainGrid(f,v0,fh,nf,st,r,n){const h=nf*fh,sh=(r.sill??fh*.25)-fh*.25;const wf=(r.pair?r.w*2+.14:r.w)/(f.L/n);if(Math.abs(sh)<.05)this.grid(f,0,f.L,v0,v0+h,n,nf,wf,r.h/fh,st.layer,st.tint);else{this.grid(f,0,f.L,v0+Math.max(0,sh),v0+h,n,nf-(Math.max(0,sh)/fh),wf,r.h/fh,st.layer,st.tint);if(sh>0)this.q(this.s,f,0,f.L,v0,v0+sh,0,st.layer,st.tint)}}
  mass(x0,z0,x1,z1,v0,v1,st,sides='fblr'){for(const s of sides){const f=f3(this,s,x0,z0,x1,z1);if(this.detail)this.wall(f,v0,v1,st);else this.plain(f,v0,v1,st.layer,st.tint)}}
- foundation(x0,z0,x1,z1,layer='concrete',tint=0x9a9284,dep=1.6){this.a.box(x0,-dep,z0,x1,0,z1,layer,tint,'fblr')}
+ foundation(x0,z0,x1,z1,layer='concrete',tint=0x9a9284,dep=1.6){dep=Math.max(dep,(this.dep||0)+.4);this.a.box(x0,-dep,z0,x1,0,z1,layer,tint,'fblr')}
  flatRoof(x0,z0,x1,z1,y,par,st,o={}){const a=this.a,t=.22,cap=o.cap??mul(st.trim??0xc9bfa6,.95);a.box(x0+t,y-.02,z0+t,x1-t,y,z1-t,'tar',o.roof??0x8a8278,'t');if(par>.05){const w=st.tint,L=st.layer;for(const[A,B,C,D,fs]of[[x0,z1-t,x1,z1,'b'],[x0,z0,x1,z0+t,'f'],[x0,z0+t,x0+t,z1-t,'r'],[x1-t,z0+t,x1,z1-t,'l']])a.box(A,y,B,C,y+par,D,L,mul(w,.8),fs);
    const e=.05;for(const[A,B,C,D]of[[x0-e,z1-t-e,x1+e,z1+e],[x0-e,z0-e,x1+e,z0+t+e],[x0-e,z0+t+e,x0+t+e,z1-t-e],[x1-t-e,z0+t+e,x1+e,z1-t-e]])a.box(A,y+par,B,C,y+par+.1,D,'stone',cap,'fblrtd')}
   if(par>.3){this.col(x0,y,z1-t,x1,y+par,z1);this.col(x0,y,z0,x1,y+par,z0+t);this.col(x0,y,z0,x0+t,y+par,z1);this.col(x1-t,y,z0,x1,y+par,z1)}}
@@ -122,26 +125,31 @@ export class Kit{
   d.quad(P(f,a,0,-dp),P(f,ia,0,-al),P(f,ia,ch,-al),P(f,a,ch,-dp),t,[LID.shop,r()*255|0,9,ch*10],[0,0,1,1]);d.quad(P(f,ib,0,-al),P(f,b,0,-dp),P(f,b,ch,-dp),P(f,ib,ch,-al),t,[LID.shop,r()*255|0,9,ch*10],[0,0,1,1]);
   this.pane(d,f,ia,ib,0,2.25,-al,'door',t);this.pane(d,f,ia,ib,2.25,ch,-al,'sash2',t);d.poly([P(f,a,.01,-dp),P(f,b,.01,-dp),P(f,ib,.01,-al),P(f,ia,.01,-al)],0xc9c2b0,'tilew');d.poly([P(f,a,ch,-dp),P(f,ia,ch,-al),P(f,ib,ch,-al),P(f,b,ch,-dp)],0x8a8272,'plankh');d.quad(P(f,u0,ch,-dp),P(f,u1,ch,-dp),P(f,u1,ch,0),P(f,u0,ch,0),mul(t,.6),[LID.trim,0,0,0],[0,0,w,.1]);
   for(const x of[u0,u1-.18])this.fbox(f,x,x+.18,0,ch,-dp,.04,'trim',mul(t,1.05));this.spill(f,u0+.3,u1-.3,3.2)}
- // fire escape on a wall face
- fireEscape(f,u,v0,fh,n,tint=0x2a2623){const d=this.d,w=2.8,o=1.1;for(let j=0;j<n;j++){const y=v0+j*fh;d.box(...bx(P(f,u-w/2,y,.02),P(f,u+w/2,y+.06,o)),'metal',tint,'fblrtd');for(const h of[.5,1])for(const[a,b]of[[[u-w/2,o],[u+w/2,o]],[[u-w/2,.02],[u-w/2,o]],[[u+w/2,.02],[u+w/2,o]]])d.beam(P(f,a[0],y+h,a[1]),P(f,b[0],y+h,b[1]),.035,'metal',tint);for(let i=0;i<=6;i++){const x=u-w/2+w*i/6;d.beam(P(f,x,y,o),P(f,x,y+1,o),.028,'metal',tint)}
-   if(j<n-1){const s=j&1?-1:1;for(const e of[.25,.75])d.beam(P(f,u-s*w*.42,y,e),P(f,u+s*w*.42,y+fh,e),.05,'metal',tint);for(let i=1;i<9;i++){const t=i/9;d.beam(P(f,u-s*w*.42+s*w*.84*t,y+fh*t,.25),P(f,u-s*w*.42+s*w*.84*t,y+fh*t,.75),.05,'metal',tint)}}}
-  for(const e of[-.22,.22])d.beam(P(f,u+w*.38+e,.9,o-.1),P(f,u+w*.38+e,v0+fh*0+1,o-.1),.04,'metal',tint);for(let y=1.1;y<v0+.9;y+=.32)d.beam(P(f,u+w*.38-.22,y,o-.1),P(f,u+w*.38+.22,y,o-.1),.03,'metal',tint)}
+ // Fire escape you can really climb: a stair from the alley to the first landing, zig-zag flights, and a last flight over the parapet.
+ // u = middle, v0 = first landing height, fh = storey, n = landings, top = height to arrive at (parapet top)
+ fireEscape(f,u,v0,fh,n,tint=0x2a2623,top=null){const d=this.d,w=5.6,o=1.5,s0=u-w/2,s1=u+w/2,T=tint;const flight=(ya,yb,dir,na,nb)=>{const L=3.5,ua=u-dir*L/2,N=Math.max(4,Math.ceil((yb-ya)/.34)),r=(yb-ya)/N,st=L/N;
+   for(const e of[na,nb])d.beam(P(f,ua,ya,e),P(f,ua+dir*L,yb,e),.07,'metal',T);d.beam(P(f,ua,ya+.95,nb),P(f,ua+dir*L,yb+.95,nb),.035,'metal',T);
+   for(let i=0;i<N;i++){const a=ua+dir*st*i,b=ua+dir*st*(i+1),y=ya+r*(i+1);d.box(...bx(P(f,a,y-.04,na),P(f,b,y,nb)),'metal',T,'fblrtd');this.fcol(f,Math.min(a,b),Math.max(a,b),y-.12,y,na,nb,'metal','step')}};
+  const deck=(y,a,b)=>{d.box(...bx(P(f,a,y-.06,.02),P(f,b,y,o)),'metal',T,'fblrtd');this.s.box(...bx(P(f,a,y-.06,.02),P(f,b,y,o)),'metal',T,'fblrtd');this.fcol(f,a,b,y-.12,y,.0,o,'metal','floor');for(const h of[.5,1]){d.beam(P(f,a,y+h,o),P(f,b,y+h,o),.035,'metal',T)}for(let x=a;x<=b+.01;x+=.7)d.beam(P(f,x,y,o),P(f,x,y+1,o),.028,'metal',T);this.fcol(f,a,b,y,y+1,o-.04,o+.04,'metal','rail',{noBullets:true})};
+  // every landing is two end decks joined by a strip against the wall, leaving a well for the stair on the outer side
+  for(let j=0;j<n;j++){const y=v0+j*fh;deck(y,s0,s1);for(const e of[s0,s1])d.beam(P(f,e,y,.05),P(f,e,y-.9,.05),.04,'metal',T),d.beam(P(f,e,y-.05,o-.05),P(f,e,y-.9,.05),.045,'metal',T)}
+  return{flight,s0,s1,o}}
  drain(f,u,v1,tint=0x4a463e){this.d.beam(P(f,u,.05,.08),P(f,u,v1,.08),.1,'metal',tint,5)}
  meter(f,u){this.fbox(f,u,u+.3,1.3,1.75,.0,.12,'metal',0x5a5e5a);this.d.beam(P(f,u+.15,1.75,.05),P(f,u+.15,4.2,.05),.04,'metal',0x4a4a44)}
  // small props --------------------------------------------------------
- barrel(x,z,tint=0x8a6a48,y=0,metal){return this.brk(5,'wood','barrel',()=>this._barrel(x,z,tint,y,metal))}
+ barrel(x,z,tint=0x8a6a48,y=0,metal){return this.brk(5,'wood','barrel',()=>this.model(metal?['props/oil_drum']:['props/barrel'],x,y,z,x*7,()=>this._barrel(x,z,tint,y,metal)))}
  _barrel(x,z,tint=0x8a6a48,y=0,metal){this.d.cyl(x,y,z,.27,.31,.45,10,metal?'metal':'board',tint,'');this.d.cyl(x,y+.45,z,.31,.27,.45,10,metal?'metal':'board',tint,'t');for(const h of[.18,.7])this.d.cyl(x,y+h,z,.305,.305,.05,10,'rust',0xffffff,'');this.colcyl(x,y,z,.3,.9,metal?'metal':'wood','prop')}
- crate(x,z,s=.6,y=0,tint=0xa8906a){return this.brk(4,'wood','crate',()=>this._crate(x,z,s,y,tint))}
+ crate(x,z,s=.6,y=0,tint=0xa8906a){return this.brk(4,'wood','crate',()=>this.model(['props/crate'],x,y,z,s*20,()=>this._crate(x,z,s,y,tint)))}
  _crate(x,z,s=.6,y=0,tint=0xa8906a){this.d.box(x-s/2,y,z-s/2,x+s/2,y+s*.8,z+s/2,'plankh',tint);this.col(x-s/2,y,z-s/2,x+s/2,y+s*.8,z+s/2,'wood','prop')}
  sacks(x,z,w=1.2,h=.9,d=.7,y=0){return this.brk(5,'cloth','sacks',()=>this._sacks(x,z,w,h,d,y))}
  _sacks(x,z,w=1.2,h=.9,d=.7,y=0){this.d.box(x-w/2,y,z-d/2,x+w/2,y+h,z+d/2,'sacks',0xcbbb96);this.col(x-w/2,y,z-d/2,x+w/2,y+h,z+d/2,'wood','prop')}
- bench(x,z,hd=0,tint=0x6a5238){return this.brk(4,'wood','bench',()=>this._bench(x,z,hd,tint))}
+ bench(x,z,hd=0,tint=0x6a5238){return this.brk(4,'wood','bench',()=>this.model(['props/bench'],x,0,z,hd?1.5708:0,()=>this._bench(x,z,hd,tint)))}
  _bench(x,z,hd=0,tint=0x6a5238){const d=this.d,w=.8,Q=(a,b,c,e,g,h)=>{const F=hd?'z':'x';if(F==='x')d.box(x+a,b,z+c,x+e,g,z+h,'plankh',tint,'fblrtd');else d.box(x+c,b,z-e,x+h,g,z-a,'plankh',tint,'fblrtd')};Q(-w,.42,-.2,w,.47,.2);Q(-w,.6,-.24,w,.9,-.2);Q(-w+.1,0,-.2,-w+.16,.6,.18);Q(w-.16,0,-.2,w-.1,.6,.18);this.col(x-(hd?.22:w),0,z-(hd?w:.22),x+(hd?.22:w),.47,z+(hd?w:.22),'wood','prop')}
- hydrant(x,z){return this.brk(7,'metal','hydrant',()=>this._hydrant(x,z))}
+ hydrant(x,z){return this.brk(7,'metal','hydrant',()=>this.model(['props/fire_hydrant','props/hydrant'],x,0,z,0,()=>this._hydrant(x,z)))}
  _hydrant(x,z){const d=this.d,t=0xa8261c;d.cyl(x,0,z,.13,.12,.5,8,'metal',t,'');d.ball(x,.52,z,.14,'metal',t,null,8,4);d.beam([x-.22,.36,z],[x+.22,.36,z],.11,'metal',t,6);this.colcyl(x,0,z,.16,.65,'metal','prop')}
- mailbox(x,z){return this.brk(5,'metal','mailbox',()=>this._mailbox(x,z))}
+ mailbox(x,z){return this.brk(5,'metal','mailbox',()=>this.model(['props/mailbox'],x,0,z,0,()=>this._mailbox(x,z)))}
  _mailbox(x,z){this.d.box(x-.24,.2,z-.2,x+.24,1.05,z+.2,'metal',0x3a5230);this.d.cyl(x,1.05,z,.24,.05,.14,8,'metal',0x3a5230);for(const a of[-.2,.2])this.d.beam([x+a,0,z],[x+a,.2,z],.05,'metal',0x2a3a24);this.col(x-.24,0,z-.2,x+.24,1.15,z+.2,'metal','prop')}
- trash(x,z){return this.brk(2.5,'metal','trash',()=>this._trash(x,z))}
+ trash(x,z){return this.brk(2.5,'metal','trash',()=>this.model(['props/trash_can'],x,0,z,x*5,()=>this._trash(x,z)))}
  _trash(x,z){this.d.cyl(x,0,z,.24,.28,.75,9,'corr',0xb0b0a8,'');this.d.cyl(x,.75,z,.3,.08,.12,9,'metal',0x8a8a82);this.colcyl(x,0,z,.28,.85,'metal','prop')}
  fence(x0,z0,x1,z1,kind='picket',tint=0xe8e2d2,y=0){return this.brk(3.5,'wood','fence',()=>this._fence(x0,z0,x1,z1,kind,tint,y))}
  _fence(x0,z0,x1,z1,kind='picket',tint=0xe8e2d2,y=0){const d=this.d,L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/2.2)),dx=(x1-x0)/L,dz=(z1-z0)/L;for(let i=0;i<=n;i++){const t=i/n;this.post(x0+(x1-x0)*t,z0+(z1-z0)*t,y-.5,y+(kind==='board'?1.7:1.05),.1,tint,'board')}
@@ -150,11 +158,11 @@ export class Kit{
   if(this.first){const p=this.W((x0+x1)/2,y+.5,(z0+z1)/2);this.cols.push({type:'box',pos:p,half:{x:L/2,y:kind==='board'?.85:.55,z:.05},heading:this.h+Math.atan2(-dz,dx),surface:'wood',tag:'fence',noBullets:kind!=='board',brk:this.bk})}}
  laundry(x0,z0,x1,z1,y=2){const d=this.d,r=this.r;for(const[x,z]of[[x0,z0],[x1,z1]]){this.post(x,z,-.4,y+.1,.1,0x7a6a56,'board');}d.beam([x0,y,z0],[x1,y,z1],.015,'canvas',0xd8d0b8,3);const L=Math.hypot(x1-x0,z1-z0);let t=.4;while(t<L-1){const w=r.range(.4,1.3),h=r.range(.5,1.2),a=t/L,b=Math.min(L-.2,t+w)/L,c=r.pick([0xf2ecdc,0xe8e0cc,0x8aa0b8,0xb8564a,0xd8c48a,0x5a6a8a,0xf4f0e4]);const A=[x0+(x1-x0)*a,y,z0+(z1-z0)*a],B=[x0+(x1-x0)*b,y,z0+(z1-z0)*b],lo=q=>[q[0],y-h,q[2]];
    for(const s of[0,1]){const[p,q]=s?[B,A]:[A,B];const vs=d.quad(lo(p),lo(q),q,p,c,[LID.canvas,0,0,0],[t*.3,0,t*.3+w/2,h/2],[0,0,0,206])}t+=w+r.range(.08,.5)}}
- pump(x,z,tint=0xb3261d,glow=true){return this.brk(6,'metal','pump',()=>this._pump(x,z,tint,glow))}
+ pump(x,z,tint=0xb3261d,glow=true){return this.brk(6,'metal','pump',()=>this.model(['props/fuel_pump'],x,0,z,0,()=>this._pump(x,z,tint,glow)))}
  _pump(x,z,tint=0xb3261d,glow=true){const d=this.d,v0=d.n,i0=d.ni,g0=this.l.n;d.box(x-.32,0,z-.26,x+.32,.14,z+.26,'concrete',0xb0a898);d.cyl(x,.14,z,.24,.2,.16,10,'metal',0x222222,'');d.cyl(x,.3,z,.2,.18,1.25,10,'metal',tint,'');d.cyl(x,1.55,z,.23,.23,.07,10,'metal',0x2a2a28);d.cyl(x,1.62,z,.17,.17,.62,10,'tilew',0xc9a14a,'',[60,0,0,0]);for(let i=0;i<4;i++){const a=i*1.5708+.78;d.beam([x+Math.cos(a)*.19,1.62,z+Math.sin(a)*.19],[x+Math.cos(a)*.19,2.24,z+Math.sin(a)*.19],.025,'metal',0xb8b8b0)}d.cyl(x,2.24,z,.23,.14,.12,10,'metal',tint);d.ball(x,2.56,z,.2,'plaster',0xfff2d2,[190,0,0,0],10,7);for(const s of[-1,1]){const r=this.signs.get({w:.34,h:.34,style:'shield',text:'STAR',sub:'GAS',den:260});d.sign([x-.15*s,2.41,z+.17*s],[x+.15*s,2.41,z+.17*s],[x+.15*s,2.71,z+.17*s],[x-.15*s,2.71,z+.17*s],r,[160,0,0,0]);d.sign([x-.1*s,.95,z+.2*s],[x+.1*s,.95,z+.2*s],[x+.1*s,1.2,z+.2*s],[x-.1*s,1.2,z+.2*s],this.signs.get({w:.2,h:.25,style:'plate',text:'18¢|GAL.|TAX PAID',den:400}))}
   d.beam([x+.2,1.35,z],[x+.33,.9,z+.05],.045,'rubber' in LID?'rubber':'tar',0x222222,5);d.beam([x+.33,.9,z+.05],[x+.27,.35,z+.03],.045,'tar',0x222222,5);d.beam([x+.27,.35,z+.03],[x+.21,1.1,z+.1],.045,'tar',0x222222,5);this.s.box(x-.2,0,z-.2,x+.2,2.7,z+.2,'metal',tint);if(glow)this.pool(x,z,2.4,0xffd8a0,110);
   const w=this.W(x,0,z);this.props.push({type:'pump',x:w.x,y:w.y,z:w.z,h:this.h,id:this.bk.id});this.colcyl(x,0,z,.3,1.2,'metal','pump')}
- lamp(x,z,kind=0,s=1){return this.brk(9,'metal','lamp',()=>this._lamp(x,z,kind,s))}
+ lamp(x,z,kind=0,s=1){return this.brk(9,'metal','lamp',()=>this.model(kind===1?['props/street_lamp_double']:['props/street_lamp'],x,0,z,0,()=>this._lamp(x,z,kind,s)))}
  _lamp(x,z,kind=0,s=1){const d=this.d,c=0x2c3a32,v0=d.n;const H=kind===2?4.6:3.9;d.cyl(x,0,z,.22,.15,.5,8,'metal',c,'');d.cyl(x,.5,z,.085,.06,H-.5,8,'metal',c,'');if(kind===1){for(const a of[-.55,.55]){d.beam([x,H-.35,z],[x+a,H-.15,z],.05,'metal',c);d.cyl(x+a,H-.15,z,.09,.12,.12,8,'metal',c);d.ball(x+a,H+.18,z,.23,'plaster',0xffe6b8,[255,2,0,0],10,7)}}
   d.cyl(x,H,z,.09,.15,.14,8,'metal',c);d.ball(x,H+.4,z,kind===1?.28:.27,'plaster',0xffe6b8,[255,2,0,0],10,8,1.15);d.cyl(x,H+.68,z,.1,.02,.14,8,'metal',c);const v1=d.n,g0=this.l.n;this.pool(x,z,7,0xffc27a,150);this.s.box(x-.06,0,z-.06,x+.06,H+.2,z+.06,'metal',c,'fblr');this.s.ball(x,H+.4,z,.27,'plaster',0xffe6b8,[255,0,0,0],5,3);const p=this.W(x,H+.4,z);this.lamps.push({x:p.x,y:p.y,z:p.z,c:0xffc27a,i:1,r:16,street:true,id:this.bk.id});this.colcyl(x,0,z,.14,H,'metal','lamp')}
  // telegraph pole; returns world wire attachment points

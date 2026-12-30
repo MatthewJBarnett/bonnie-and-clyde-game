@@ -50,7 +50,7 @@ export function base(seed,x,z,T,out){const reg=regionAt(x,z).id,ri=RID.indexOf(r
 export function sample(seed,fronts,x,z,T,out,skipBase){const b=skipBase||base(seed,x,z,T,out);let best=null,bi=0;
  for(const f of fronts){const i=intensity(f,x,z,T);if(i<=0){const p=power(f,T);if(p<=0)continue}
   const p=power(f,T);locate(f,x,z,T,_o);const side=1-smooth(f.W-100,f.W+900,Math.abs(_o.lat)),d=_o.d;
-  if(d<f.D+500){if(f.kind==='duststorm'){const calm=smooth(-900,-250,d)*side*p*(1-i);out.wind=lerp(out.wind,.6,calm);const far=smooth(-2600,-300,d)*side*p*(1-i);out.r=lerp(out.r,.72,far*.6);out.g=lerp(out.g,.55,far*.6);out.b=lerp(out.b,.36,far*.6);out.turb+=far*3}
+  if(d<f.D+500){if(f.kind==='duststorm'){const calm=smooth(-900,-250,d)*side*p*(1-i);out.wind=lerp(out.wind,.6,calm);const far=smooth(-2600,-300,d)*side*p*(1-i);out.r=lerp(out.r,.72,far*.35);out.g=lerp(out.g,.55,far*.35);out.b=lerp(out.b,.36,far*.35);out.turb+=far*1.2}
    else{const lead=smooth(-3200,-900,d)*(1-smooth(f.D,f.D+500,d))*side*p;out.cover=Math.max(out.cover,lerp(out.cover,.97,lead));out.storm=Math.max(out.storm,(f.kind==='storm'?.5:.15)*lead);out.heat*=1-lead;out.wind+=(f.kind==='storm'?5:1.5)*lead*(1-i)}}
   if(i>0){const t=out.temp;mix(out,PRESET[f.kind],i);out.temp=t+PRESET[f.kind].temp*i;if(i>bi){bi=i;best=f}}}
  let name=bi>.4?best.kind:b.fog>.5?'fog':b.heat>.5?'heat':out.cover>.66?'cloudy':'clear';return{name,front:best,strength:bi,region:b.region}}

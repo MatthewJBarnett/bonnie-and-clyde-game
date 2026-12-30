@@ -17,6 +17,79 @@ SIZES = {'street_lamp': (0.5, 0.5, 5.0), 'telegraph_pole': (0.4, 0.4, 9.0), 'hyd
 STYLE = dict(dallas=(26, 0), west_dallas=(0, 34), joplin=(28, 38), gibsland=(46, 36), boise_city=(44, 38), kilgore=(40, 34), grapevine=(50, 36), stringtown=(0, 36))
 POLE_HEIGHT = 8.1
 
+# What stands against the front of a house, by its use: first by the door, then outwards. The showcase town first; add towns here once its pictures have been judged.
+DRESSED = {'grapevine'}
+FRONT = {
+    'general': ['bench_wood', 'barrel', 'barrel', 'milk_can', 'milk_can', 'sacks_pile', 'crate', 'chair_ladder'], 'grocery': ['crate', 'crate', 'barrel', 'milk_can', 'milk_can', 'bench_wood'], 'feed': ['sacks_pile', 'sacks_pile', 'barrel', 'crate', 'chair_ladder', 'milk_can'],
+    'hardware': ['barrel', 'oil_drum', 'crate', 'bucket', 'bucket', 'washbasin', 'crate'], 'parts': ['tire_stack', 'tire_stack', 'oil_drum', 'crate', 'bucket', 'chair_ladder'], 'cafe': ['chair_ladder', 'milk_can', 'milk_can', 'crate'],
+    'drugs': ['bench_wood', 'crate'], 'barber': ['chair_ladder', 'chair_kitchen', 'spittoon'], 'office': ['bench_wood'], 'bank': ['bench_wood'], 'dry': ['crate', 'crate', 'trunk'], 'laundry': ['bucket', 'bucket', 'barrel', 'crate'], 'shoes': ['crate_broken'],
+    'home': ['rocking_chair', 'bucket', 'milk_can'],
+}
+# Across the front, away from it, height; metres.
+SMALL = {'barrel': (0.62, 0.62, 0.9), 'milk_can': (0.35, 0.35, 0.65), 'sacks_pile': (1.2, 0.8, 0.7), 'crate': (0.9, 0.7, 0.65), 'crate_broken': (0.9, 0.7, 0.4), 'chair_ladder': (0.5, 0.5, 1.0), 'chair_kitchen': (0.5, 0.5, 1.0), 'oil_drum': (0.6, 0.6, 0.9), 'bucket': (0.32, 0.32, 0.35),
+         'washbasin': (0.7, 0.5, 0.9), 'tire_stack': (0.75, 0.75, 0.9), 'spittoon': (0.3, 0.3, 0.25), 'trunk': (0.95, 0.55, 0.6), 'rocking_chair': (0.7, 0.9, 1.1), 'bench_wood': (1.7, 0.55, 0.9), 'barrel_broken': (0.7, 0.7, 0.6), 'log_firewood': (0.5, 0.3, 0.25)}
+BACK = ['barrel_broken', 'crate_broken', 'oil_drum', 'crate', 'milk_can', 'log_firewood', 'log_firewood', 'log_firewood', 'tire_stack', 'bucket']
+# No wall in such a town meets the ground in a clean line. Plants have no body.
+WEEDS = ['weed_pigweed', 'weed_dock', 'grass_dust', 'grass_johnson', 'weed_ragweed', 'grass_bluestem_a', 'weed_dead_stalks', 'straw_scatter']
+FLOWERS = ['hollyhock', 'hollyhock', 'sunflower_garden', 'rose_bush']
+
+
+def use_of(b):
+    use = str(b.spec.get('use') or '')
+    return {'mercantile': 'general', 'shop': 'general'}.get(use, use)
+
+
+def lived_in(data, clear_doors):
+    """Goods, chairs and buckets along the fronts, junk at the back, weeds along the walls."""
+    out = []
+    for b in data['buildings']:
+        if b.lot['town'] not in DRESSED or b.plan is None:
+            continue
+        rnd = lots_.seeded('lived', b.id)
+        hd, hw = b.plan.d / 2, b.plan.w / 2
+        porch = b.spec.get('porch') or 0
+        doors = [d for d in b.plan.doors if 'out' in (d['a'], d['b'])]
+
+        def put(name, x, y, z, turn):
+            wx, wy = b.world(x, y)
+            out.append(dict(n=name, x=wx, y=wy, z=z, yaw=(b.yaw + turn) % 360, town=b.lot['town']))
+
+        def free(side, u, half):
+            return all(d['side'] != side or abs((d['y'] if side in 'fb' else d['x']) - u) > half + d['w'] / 2 + 0.45 for d in doors)
+        main = '.' not in b.id
+        # On the porch if there is one, else on the pavement, close to the wall: people need the rest of it.
+        floor_ = b.z + b.plinth if porch else b.z + 0.02
+        taken = []
+        for name in FRONT.get(use_of(b), ()) if main and not b.spec.get('boarded') else (['crate_broken'] if main else ()):
+            w, d, _ = SMALL[name]
+            for _ in range(12):
+                u = rnd.uniform(-hw + w / 2 + 0.15, hw - w / 2 - 0.15)
+                if free('f', u, w / 2) and all(abs(u - v) > (w + o) / 2 + 0.08 for v, o in taken) and clear_doors(*b.world(hd + 0.4, u), 0.3):
+                    taken.append((u, w))
+                    lazy = name.startswith(('chair', 'rocking'))
+                    put(name, hd + d / 2 + 0.07 + rnd.uniform(0, 0.08), u, floor_, rnd.uniform(-25, 25) if lazy else 0 if name == 'bench_wood' else rnd.uniform(-9, 9) + (90 * rnd.randrange(4) if name in ('crate', 'barrel', 'milk_can', 'oil_drum') else 0))
+                    break
+        if main:
+            used = []
+            for name in rnd.sample(BACK, rnd.randint(2, 5)):
+                w, d, _ = SMALL[name]
+                u = rnd.uniform(-hw + 0.5, hw - 0.5)
+                if free('b', u, w / 2) and all(abs(u - v) > (w + o) / 2 for v, o in used):
+                    used.append((u, w))
+                    put(name, -hd - d / 2 - 0.12, u, b.z, rnd.uniform(0, 360) if name != 'log_firewood' else 90 + rnd.uniform(-8, 8))
+        # Weeds: thick at the back and the sides, thin in front, none where people walk in and out.
+        home = use_of(b) == 'home'
+        for side, long, across, chance in (('b', b.plan.w, hd, 0.75), ('l', b.plan.d, hw, 0.62), ('r', b.plan.d, hw, 0.62), ('f', b.plan.w, hd + porch, 0.4 if home else 0.1)):
+            u = -long / 2 + rnd.uniform(0.2, 0.8)
+            while u < long / 2:
+                if rnd.random() < chance and free(side, u, 0.6):
+                    name = rnd.choice(FLOWERS) if home and side in 'flr' and rnd.random() < 0.3 else rnd.choice(WEEDS)
+                    off = across + rnd.uniform(0.12, 0.4)
+                    x, y = {'f': (off, u), 'b': (-off, u), 'l': (u, -off), 'r': (u, off)}[side]
+                    put(name, x, y, b.z - 0.03, rnd.uniform(0, 360))
+                u += rnd.uniform(0.55, 1.7)
+    return out
+
 
 def edges():
     net = lots_.read('World/network.json')
@@ -117,4 +190,11 @@ def dress(data):
                 size = SIZES[name]
                 off = kerb + size[1] / 2 - 0.1
                 put(name, x + nx * off, y + ny * off, z + up, math.degrees(math.atan2(ny, nx)), e['id'])
+    def by_door(x, y, size):
+        di, dj = int(x // 10), int(y // 10)
+        return not any(math.hypot(x - p[0], y - p[1]) < 0.75 + size for i in (-1, 0, 1) for j in (-1, 0, 1) for p in doors.get((di + i, dj + j), ()))
+    # Street furniture that is there already goes first.
+    for p in lived_in(data, by_door):
+        if not any(math.hypot(p['x'] - q['x'], p['y'] - q['y']) < 0.75 for q in props[:]):
+            props.append(p)
     return props, wires

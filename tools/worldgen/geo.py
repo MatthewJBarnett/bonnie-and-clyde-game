@@ -3,7 +3,7 @@ import json, os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 DATA = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'Content', 'Data')
-OUT = os.path.join(DATA, 'World')
+OUT = os.path.abspath(os.environ.get('BC_WORLD_OUT') or os.path.join(DATA, 'World'))     # BC_WORLD_OUT: write somewhere else, to compare
 N, HALF = 5041, 2520                      # 1 m samples, 40 landscape components of 126 quads
 PLAY = 2200                               # playfield half size
 LOC = {l['id']: l for l in json.load(open(os.path.join(DATA, 'locations.json')))}

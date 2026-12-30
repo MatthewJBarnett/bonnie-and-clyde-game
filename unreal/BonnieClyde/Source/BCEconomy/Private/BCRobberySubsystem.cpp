@@ -8,6 +8,8 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCWalletComponent.h"
+#include "Dom/JsonObject.h"
+#include "Dom/JsonValue.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -668,6 +670,158 @@ void UBCRobberySubsystem::Prepare(FName Place, int64 MinimumCents, bool bInDrawe
 	bDirty = true;
 }
 
+void UBCRobberySubsystem::WriteTo(FJsonObject& Root) const
+{
+	const double Time = Now();
+	TArray<TSharedPtr<FJsonValue>> List;
+	for (const TSharedPtr<FBCRobbery>& Running : Active)
+	{
+		const FBCRobbery& R = *Running;
+		if (R.Id < 0)
+		{
+			continue;
+		}
+		const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
+		Entry->SetStringField(TEXT("id"), R.Place.ToString());
+		Entry->SetNumberField(TEXT("mode"), static_cast<double>(R.Mode));
+		Entry->SetNumberField(TEXT("job"), R.Job);
+		Entry->SetNumberField(TEXT("taken"), static_cast<double>(R.Taken));
+		Entry->SetNumberField(TEXT("drawers"), R.Drawers);
+		Entry->SetNumberField(TEXT("drawersLeft"), R.DrawersLeft);
+		Entry->SetNumberField(TEXT("drawer"), R.DrawerCents);
+		Entry->SetNumberField(TEXT("loads"), R.Loads);
+		Entry->SetNumberField(TEXT("loadsLeft"), R.LoadsLeft);
+		Entry->SetNumberField(TEXT("load"), R.LoadCents);
+		Entry->SetNumberField(TEXT("hard"), R.Hardness);
+		// A burning fuse and a lock in somebody's hands are not saved: the safe is shut again.
+		Entry->SetBoolField(TEXT("open"), R.Safe == EBCSafeState::Open);
+		Entry->SetNumberField(TEXT("safeIn"), R.Safe == EBCSafeState::TimeLocked ? FMath::Max(1.0, R.SafeAt - Time) : 0.0);
+		Entry->SetNumberField(TEXT("alarm"), static_cast<double>(R.Alarm));
+		Entry->SetBoolField(TEXT("known"), R.bAlarmKnown);
+		Entry->SetBoolField(TEXT("reported"), R.bReported);
+		Entry->SetNumberField(TEXT("reportIn"), R.ReportAt > 0.0 ? FMath::Max(1.0, R.ReportAt - Time) : 0.0);
+		Entry->SetNumberField(TEXT("lawIn"), R.LawAt > 0.0 ? FMath::Max(1.0, R.LawAt - Time) : 0.0);
+		Entry->SetBoolField(TEXT("posse"), R.bPosseCame);
+		Entry->SetBoolField(TEXT("books"), R.bBooks);
+		Entry->SetBoolField(TEXT("burnt"), R.bBooksBurnt);
+		Entry->SetNumberField(TEXT("dead"), R.Dead);
+		Entry->SetNumberField(TEXT("trust"), R.Trust);
+		TArray<TSharedPtr<FJsonValue>> Crew;
+		for (const FBCHeistMember& Member : R.Crew)
+		{
+			const TSharedRef<FJsonObject> Who = MakeShared<FJsonObject>();
+			Who->SetStringField(TEXT("who"), Member.CastId.ToString());
+			Who->SetNumberField(TEXT("role"), static_cast<double>(Member.Role));
+			Who->SetNumberField(TEXT("share"), Member.Share);
+			Crew.Add(MakeShared<FJsonValueObject>(Who));
+		}
+		Entry->SetArrayField(TEXT("crew"), Crew);
+		List.Add(MakeShared<FJsonValueObject>(Entry));
+	}
+	Root.SetArrayField(TEXT("running"), List);
+}
+
+void UBCRobberySubsystem::ReadFrom(const FJsonObject& Root)
+{
+	Active.Reset();
+	bDirty = true;
+	const UBCInteractionServiceBase* Things = GetThings();
+	const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+	if (Things && Root.TryGetArrayField(TEXT("running"), List))
+	{
+		const double Time = Now();
+		for (const TSharedPtr<FJsonValue>& Value : *List)
+		{
+			const TSharedPtr<FJsonObject>* Found = nullptr;
+			FString Id;
+			if (!Value.IsValid() || !Value->TryGetObject(Found) || !(*Found)->TryGetStringField(TEXT("id"), Id))
+			{
+				continue;
+			}
+			const FJsonObject& Entry = **Found;
+			const FBCPlace* Place = Things->FindPlace(FName(*Id));
+			const FBCTakeProfile* Profile = Place ? BCEconomyTables::FindProfile(this, *Place) : nullptr;
+			if (!Profile)
+			{
+				continue;
+			}
+			const auto Number = [&Entry](const TCHAR* Key, double Low, double High)
+			{
+				double Read = 0.0;
+				Entry.TryGetNumberField(Key, Read);
+				return FMath::Clamp(Read, Low, High);
+			};
+			const auto Whole = [&Number](const TCHAR* Key, double High)
+			{
+				return FMath::RoundToInt32(Number(Key, 0.0, High));
+			};
+			const auto Flag = [&Entry](const TCHAR* Key)
+			{
+				bool bRead = false;
+				Entry.TryGetBoolField(Key, bRead);
+				return bRead;
+			};
+			const TSharedRef<FBCRobbery> New = MakeShared<FBCRobbery>();
+			FBCRobbery& R = *New;
+			R.Id = ++LastId;
+			R.PlaceIndex = Place->Index;
+			R.Place = Place->Id;
+			R.Profile = Profile;
+			R.Mode = static_cast<EBCRobberyMode>(Whole(TEXT("mode"), 2.0));
+			R.Job = Whole(TEXT("job"), 1.e9);
+			R.Taken = static_cast<int64>(Number(TEXT("taken"), 0.0, 1.e12));
+			R.Drawers = Whole(TEXT("drawers"), 9.0);
+			R.DrawersLeft = FMath::Min(R.Drawers, Whole(TEXT("drawersLeft"), 9.0));
+			R.DrawerCents = Whole(TEXT("drawer"), 1.e9);
+			R.Loads = Whole(TEXT("loads"), 200.0);
+			R.LoadsLeft = FMath::Min(R.Loads, Whole(TEXT("loadsLeft"), 200.0));
+			R.LoadCents = Whole(TEXT("load"), 1.e9);
+			R.Hardness = FMath::Max(1, Whole(TEXT("hard"), 5.0));
+			R.SafePoint = FindSafePoint(*Place, *Profile, R.SafeLocation);
+			const double SafeIn = Number(TEXT("safeIn"), 0.0, 1.e6);
+			R.Safe = R.Loads == 0 ? EBCSafeState::None : (R.LoadsLeft == 0 ? EBCSafeState::Empty : Flag(TEXT("open")) ? EBCSafeState::Open : (SafeIn > 0.0 ? EBCSafeState::TimeLocked : EBCSafeState::Locked));
+			R.SafeAt = SafeIn > 0.0 ? Time + SafeIn : 0.0;
+			R.Alarm = static_cast<EBCAlarm>(Whole(TEXT("alarm"), static_cast<double>(EBCAlarm::Owners)));
+			R.bAlarmKnown = Flag(TEXT("known"));
+			R.bReported = Flag(TEXT("reported"));
+			const double ReportIn = Number(TEXT("reportIn"), 0.0, 1.e6);
+			const double LawIn = Number(TEXT("lawIn"), 0.0, 1.e6);
+			R.ReportAt = ReportIn > 0.0 ? Time + ReportIn : 0.0;
+			R.LawAt = LawIn > 0.0 ? Time + LawIn : 0.0;
+			R.bPosseCame = Flag(TEXT("posse"));
+			R.bBooks = Flag(TEXT("books"));
+			R.bBooksBurnt = Flag(TEXT("burnt"));
+			R.Dead = Whole(TEXT("dead"), 100.0);
+			R.Trust = static_cast<float>(Number(TEXT("trust"), 0.0, 1000.0));
+			R.Started = Time;
+			R.HeldUntil = Time + 60.0;
+			const TArray<TSharedPtr<FJsonValue>>* Crew = nullptr;
+			if (Entry.TryGetArrayField(TEXT("crew"), Crew))
+			{
+				for (const TSharedPtr<FJsonValue>& Who : *Crew)
+				{
+					const TSharedPtr<FJsonObject>* Person = nullptr;
+					FString CastId;
+					if (!Who.IsValid() || !Who->TryGetObject(Person) || !(*Person)->TryGetStringField(TEXT("who"), CastId) || CastId.IsEmpty())
+					{
+						continue;
+					}
+					double Role = 0.0;
+					double Share = 0.0;
+					(*Person)->TryGetNumberField(TEXT("role"), Role);
+					(*Person)->TryGetNumberField(TEXT("share"), Share);
+					FBCHeistMember& Member = R.Crew.AddDefaulted_GetRef();
+					Member.CastId = FName(*CastId);
+					Member.Role = static_cast<EBCHeistRole>(FMath::Clamp(FMath::RoundToInt32(Role), 0, static_cast<int32>(EBCHeistRole::Fixer)));
+					Member.Share = static_cast<uint8>(FMath::Clamp(Share, 0.0, 100.0));
+				}
+			}
+			Active.Add(New);
+		}
+	}
+	Publish();
+}
+
 void UBCRobberySubsystem::Reset(FName Place)
 {
 	UBCInteractionServiceBase* Things = GetThings();
@@ -1071,6 +1225,14 @@ void UBCRobberySubsystem::TickRobbery(FBCRobbery& Robbery, float DeltaTime)
 			bAnybodyLeft = true;
 			Nearest = FMath::Min(Nearest, FVector::Dist2D(Pawn->GetActorLocation(), Place->GetDoorLocation()));
 		}
+	}
+	if (Inside > 0)
+	{
+		Robbery.HeldUntil = 0.0;
+	}
+	else if (Time < Robbery.HeldUntil)
+	{
+		return; // loaded a moment ago, and the crew is not standing here yet
 	}
 	Robbery.Outside = Inside > 0 ? 0.f : Robbery.Outside + DeltaTime;
 	if (!bAnybodyLeft)

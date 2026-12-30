@@ -72,7 +72,9 @@ mission(C,'st_26_the_door','That Door','16 January 1934','st_25_inner_tube',{
    clyde: Anything! Say your prayers!
    henry_methvin: I only know the one for supper!`}),
   talk(`clyde: Come on. Up. Mind the wire.
-   henry_methvin: You came back. Sir. You came BACK.
+   henry_methvin: You came back. Sir. You came BACK. I never even said who I was.
+   clyde: No.
+   henry_methvin: My mama'll want to know. She'll want to know just how it was, every word. She always does.
    clyde: I can't carry five.
    Mace Kittredge: Nobody said five! It was to be Raymond and nobody!
    henry_methvin: I can ride in the trunk, Mr. Barrow. I don't mind it. I've been in worse.`),
@@ -192,7 +194,8 @@ mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
   talk(`bonnie: "She smokes Camels. He smokes Bull Durham. Lettuce for a rabbit. Bean cans, always the same brand. They leave facing the road." Clyde. He's writing a poem about us.
    clyde: How'd he know about the rabbit?
    henry_methvin: What's it say on the back?
-   bonnie: "They always go home."`),
+   bonnie: "They always go home."
+   clyde: Then we'll see where he goes. But stay a long way back. If he ever learns what it looks like when we're being clever, we'll never fool him again.`),
   st('follow',{key:'gray_ford',path:way('cattle_ranch','red_river_bridge',[.2,.4,.6,.8,.95]),min:40,max:170,objective:'That is his car on the ridge road. Now you follow him for once',inVehicle:true,music:'tension',onFail:{flags:{st_hamer_knew:true}},spawn:[carOn('gray_ford','ford_v8_sedan','cattle_ranch','red_river_bridge',.12,{color:0x6d7072,driver:'hamer_d'}),ped('hamer_d','hamer',on('cattle_ranch','red_river_bridge',.1),{name:'Frank Hamer',faction:'civilian',behavior:'drive',essential:true})]}),
   st('sneak',{at:R('red_river_bridge',-14,3),detectors:['hamer_w'],objective:'He has stopped to look at the wreck of your Ford. Get to his car',spawn:[ped('hamer_w','hamer',F('red_river_bridge',4,18),{name:'Frank Hamer',faction:'civilian',behavior:'idle',essential:true}),thing('file','road_map',R('red_river_bridge',-14,2),'A map with a circle drawn on it')],checkpoint:true}),
   st('collect',{keys:['file'],objective:'Look at what is on the seat'}),

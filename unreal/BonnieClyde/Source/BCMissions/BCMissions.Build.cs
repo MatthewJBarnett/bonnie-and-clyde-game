@@ -6,7 +6,7 @@ public class BCMissions : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "GameplayTags", "NetCore", "DeveloperSettings", "BCCore" });
-		PrivateDependencyModuleNames.AddRange(new[] { "Json", "InputCore", "EnhancedInput", "CinematicCamera", "PhysicsCore" });
+		PrivateDependencyModuleNames.AddRange(new[] { "ApplicationCore", "Json", "InputCore", "Slate", "SlateCore", "EnhancedInput", "CinematicCamera", "PhysicsCore" });
 		SetupIrisSupport(Target);
 	}
 }

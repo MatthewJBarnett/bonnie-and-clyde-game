@@ -32,6 +32,7 @@
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "Interfaces/BCWorldGenInterface.h"
 #include "Misc/App.h"
 #include "Misc/DateTime.h"
 #include "Misc/FileHelper.h"
@@ -166,9 +167,16 @@ namespace BCLook
 
 	double GroundAt(UWorld* World, double X, double Y, const AActor* Ignore)
 	{
+		if (const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World))
+		{
+			if (Map->IsReady())
+			{
+				return Map->GetGroundHeight(X, Y);
+			}
+		}
 		FCollisionQueryParams Query(SCENE_QUERY_STAT(BCLookGround), false, Ignore);
 		double From = 60000.0;
-		// Roofs, wires and trees are in the way: go on below whatever is steep or far above the lowest hit.
+		// Roofs and trees are in the way: the lowest thing that is hit counts.
 		double Lowest = 0.0;
 		bool bFound = false;
 		for (int32 Try = 0; Try < 8; ++Try)

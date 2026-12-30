@@ -492,8 +492,7 @@ mama: Come up here and walk beside me like a person. Your friends may come too. 
      spawn:[ped('post','deputy','Officer on watch',near('joplin_hideout',4,2),'guard',{weapon:'shotgun',faction:'police'}),ped('gawker','man_town','Sightseer',near('joplin_hideout',14,2),'wander',{count:2,spread:10})],
      say:[['blanche','They\'re selling the bullets. That man is selling bullets out of my kitchen wall at a dime apiece.']] },
    { type:'sneak', at:near('joplin_hideout',-19,-3), detectors:['post'], checkpoint:true, objective:'Slip round to the back step without being seen' },
-   { type:'interact', at:near('joplin_hideout',-20,-4), prompt:'Pick up the little red collar', hold:2, objective:'Look around the back step',
-     say:[['blanche','It\'s not broken. Somebody unbuckled it. You don\'t unbuckle a dead dog.']] },
+   { type:'collect', keys:['red_collar'], objective:'Look around the back step', spawn:[{key:'red_collar',type:'pickup',item:'bandana',label:'A little red collar',at:near('joplin_hideout',-20,-4),quest:true}], say:[['blanche','It\'s not broken. Somebody unbuckled it. You don\'t unbuckle a dead dog.']] },
   { type:'interact', key:'gawker_0', prompt:'"How much for the tablecloth?"', hold:1, optional:true, timeLimit:60, objective:"One of the sightseers is selling Blanche's good tablecloth", onDone:{flags:{gang_tablecloth:true},money:-1}, onFail:{flags:{gang_no_tablecloth:true}},
     say:L(`gawker_0: One dollar, lady. Off the bandits' own table. See that? Genuine forty-five.
 blanche: That's a cigarette. That's my husband, and a pair of eights. Give it here.`) },

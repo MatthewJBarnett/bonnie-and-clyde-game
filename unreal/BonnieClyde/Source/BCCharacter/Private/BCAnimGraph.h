@@ -7,6 +7,7 @@
 #include "BCCharacterMovement.h"
 #include "BCMotionMatching.h"
 #include "BCPlayStyle.h"
+#include "BCWeaponGrip.h"
 #include "BoneContainer.h"
 #include "Interfaces/BCCharacterInterface.h"
 
@@ -22,7 +23,22 @@ enum class EBCPoseMode : uint8
 	Cover,
 	Traverse,
 	Seat,
-	Down
+	Down,
+	/** On the way into a seat or out of it, by a clip. */
+	Board
+};
+
+/** Getting into a car or out of it. The clip runs in the space of the door point and is bent so that the hips meet the real seat. */
+struct FBCBoardFrame
+{
+	FName Clip;
+	bool bLeaving = false;
+	bool bLeftSide = true;
+	float Time = 0.f;
+	/** Door point, turned like the mesh, to component space. */
+	FTransform ToComponent = FTransform::Identity;
+	/** Hip point of the seat in the space of the door point. */
+	FVector Seat = FVector::ZeroVector;
 };
 
 /** Copied from the game thread to the animation thread once a frame. All vectors are in component space, centimetres. */
@@ -49,7 +65,9 @@ struct FBCAnimFrame
 	bool bLowCover = false;
 	bool bMoving = false;
 	bool bUseMatching = false;
+	/** Within 40 m of the camera: everything. Within 120 m: gait, leaning and turning on the spot. Beyond: only the movement. */
 	bool bNear = false;
+	bool bMid = false;
 	bool bSwimDeep = false;
 	bool bDead = false;
 	int32 CoverSide = 1;
@@ -71,12 +89,38 @@ struct FBCAnimFrame
 	FVector FootNormal[2] = { FVector::UpVector, FVector::UpVector };
 	bool bFootTraced = false;
 
-	/** Something to hold: fore grip or steering wheel. */
+	/** Something to hold: the rim of the steering wheel or a handle. The point the fist closes round. */
 	bool bHandTarget[2] = { false, false };
 	FVector HandTarget[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	/** The gun relative to the right hand bone; its X is the barrel. */
-	bool bWeapon = false;
-	FQuat WeaponInHand = FQuat::Identity;
+	bool bOnWheel = false;
+	/** Knob of the gear lever and how much the right hand is there, 0 to 1. */
+	FVector GearKnob = FVector::ZeroVector;
+	float GearWeight = 0.f;
+
+	/** How the hands of this body are built, and how what they hold lies in them. */
+	FBCHandShape Hands;
+	const FBCGrip* Grip = nullptr;
+	/** The gun in the space of hand_r; its X is the barrel. */
+	FTransform GunInHand = FTransform::Identity;
+	/** Where the left hand holds a long gun, in the space of the gun. It moves with the pump. */
+	FVector ForeGrip = FVector::ZeroVector;
+	/** An action clip plays: arms and hands belong to it. */
+	bool bClipHands = false;
+
+	FBCBoardFrame Board;
+	/** Hip point of the seat in component space, for people in seats. */
+	FVector SeatPoint = FVector::ZeroVector;
+
+	/** Seconds on the same spot with empty hands, and the clip that this person then plays. */
+	float StillTime = 0.f;
+	FName PersonalIdle;
+	/** Degrees the body turned since the last frame, and per second, smoothed. */
+	float YawDelta = 0.f;
+	float TurnRate = 0.f;
+	/** 0 rested, 1 out of breath. */
+	float Exertion = 0.f;
+	/** 0 to 10, different for everybody: nobody stands, breathes and swings like his neighbour. */
+	float Seed = 0.f;
 
 	float Recoil = 0.f;
 	/** Degrees the upper body is thrown: forward and to the right. */
@@ -105,10 +149,23 @@ namespace BCBone
 struct FBCBones
 {
 	FCompactPoseBoneIndex Index[BCBone::Count];
-	/** Finger bones of each hand, parents first. The first and last finger give the axis they bend about. */
-	TArray<FCompactPoseBoneIndex> Fingers[2];
-	FCompactPoseBoneIndex FirstFinger[2];
-	FCompactPoseBoneIndex LastFinger[2];
+	struct FFinger
+	{
+		FCompactPoseBoneIndex Bone = FCompactPoseBoneIndex(INDEX_NONE);
+		/** 0 thumb, 1 index to 4 little. */
+		int32 Finger = 0;
+		/** 0 at the palm. */
+		int32 Joint = 0;
+		FQuat Rest = FQuat::Identity;
+		/** In the space of the bone; a positive turn closes the hand. */
+		FVector Hinge = FVector::ForwardVector;
+	};
+	/** Parents first. */
+	TArray<FFinger> Fingers[2];
+	/** Resting turn of the hands against the forearms, to share a twist between them. */
+	FQuat HandRest[2] = { FQuat::Identity, FQuat::Identity };
+	/** Of the resting body, component space. */
+	FVector HipsRest = FVector(0.0, 0.0, 94.1);
 
 	FBCBones();
 	void Cache(const FBoneContainer& Container);
@@ -134,6 +191,11 @@ struct FBCPoseEdit
 	void SetRotation(int32 Bone, const FQuat& Rotation);
 	/** Brings End to Target by turning Upper and Lower. The end bone keeps its component space rotation. */
 	void Reach(int32 Upper, int32 Lower, int32 End, const FVector& Target, const FVector& Pole, float Alpha);
+	/** The same for an arm: the shoulder goes along when the hand reaches far or high. */
+	void ReachArm(int32 Side, const FVector& Target, const FVector& Pole, float Alpha);
+	/** Turns the hand and lets the forearm take half of the twist, as the two bones in it do. */
+	void TurnHand(int32 Side, const FQuat& Rotation, float Alpha);
+	void Curl(int32 Side, const FBCFingers& Fingers, float Alpha);
 };
 
 /** A pose described by where hips, feet and hands are. Used wherever there is no clip. */
@@ -149,6 +211,8 @@ struct FBCBodyShape
 	float SpinePitch = 0.f;
 	/** Degrees, chest against hips. */
 	float SpineTwist = 0.f;
+	/** Degrees, to the right. */
+	float SpineSide = 0.f;
 
 	static FBCBodyShape Mix(const FBCBodyShape& A, const FBCBodyShape& B, float Alpha);
 };
@@ -171,6 +235,8 @@ private:
 	{
 		const FBCClip* Clip = nullptr;
 		const UAnimSequenceBase* Animation = nullptr;
+		/** Remembered while it fades out in another mode. */
+		EBCPoseMode Mode = EBCPoseMode::Ground;
 		float Time = 0.f;
 		float Weight = 0.f;
 		float Goal = 0.f;
@@ -178,8 +244,12 @@ private:
 
 	void Choose();
 	void Want(FName Clip, float Weight);
+	/** Ground covered in two steps, cm. */
+	float CycleLength() const;
 	FBCBodyShape Shape(const FBCPoseEdit& Reference) const;
 	void EvaluateClips(FPoseContext& Output);
+	/** Clips are made for the average man: brings the hips to the height, the seat or the door of this person. */
+	void PlaceHips(FCompactPose& Pose, const FPlaying& Entry) const;
 	void EvaluateShape(FPoseContext& Output);
 
 	TArray<FPlaying> Playing;
@@ -238,24 +308,47 @@ struct FBCBodyNode : public FAnimNode_Base
 	virtual void Evaluate_AnyThread(FPoseContext& Output) override;
 
 private:
-	void Character(FBCPoseEdit& Edit, const FVector (&Feet)[2]);
+	/** Lengths of the bones and height of the hips of this person instead of those of the clips. */
+	void OwnLengths(FCompactPose& Pose) const;
+	void UpdateTurn(float DeltaTime);
+	/** The feet stay where they stand while the body turns above them, then step after it. */
+	void Turning(FBCPoseEdit& Edit, FVector (&FootAt)[2], FQuat (&FootTurn)[2]);
+	void Character(FBCPoseEdit& Edit, const FVector (&FootAt)[2]);
+	void Riding(FBCPoseEdit& Edit);
 	void Upper(FBCPoseEdit& Edit);
 	void Hands(FBCPoseEdit& Edit);
-	void Feet(FBCPoseEdit& Edit, FVector (&Feet)[2], const FTransform& ComponentToWorld);
-	void Fingers(FBCPoseEdit& Edit);
+	void HoldGun(FBCPoseEdit& Edit);
+	void HoldTargets(FBCPoseEdit& Edit);
+	void Feet(FBCPoseEdit& Edit, FVector (&FootAt)[2], const FQuat (&FootTurn)[2], const FTransform& ComponentToWorld);
 	void GetUp(FCompactPose& Pose);
 
 	float AimWeight = 0.f;
 	float HoldWeight = 0.f;
+	/** 1 while an action clip has the arms. */
+	float ClipWeight = 0.f;
+	float FistWeight = 0.f;
 	float FootWeight = 0.f;
 	float HipDrop = 0.f;
 	float Gaze = 0.f;
+	float Breath = 0.f;
+	float BreathClock = 0.f;
 	FVector GazeNow = FVector::ForwardVector;
 	float AnkleHeight = 8.f;
 	bool bLifted[2] = { false, false };
 	bool bPlanted[2] = { false, false };
 	FVector PlantedAt[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	float PlantWeight[2] = { 0.f, 0.f };
+	/** How far each foot is held back or ahead of the clip now. */
+	FVector PlantShift[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	float TargetWeight[2] = { 0.f, 0.f };
+	FVector TargetAt[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	bool bWheelTarget = false;
+	/** Turning on the spot: degrees each foot is behind the body, and the step that is under way. */
+	float FootYaw[2] = { 0.f, 0.f };
+	float FootLift[2] = { 0.f, 0.f };
+	int32 StepSide = -1;
+	float StepTime = 0.f;
+	float StepFrom = 0.f;
+	float SinceTurn = 0.f;
 };
 
 /** The whole graph, built in code so that it does not depend on an editor asset. */

@@ -798,6 +798,9 @@ def ordinary(lot, enter):
     if (lot.get('kind') == 'vacant' or rnd.random() < 0.025) and not enter:
         return dict(parts=[], yard=[('billboard', d / 2 - 1.2, 0, 0), ('trash_can', 0, -2, 0), ('crate', -2, 1, 0)] if w >= 8 else [('crate', 0, 0, 0)])
     bw, bd = fit(w, 60), fit(d - 3.0, 23.75)
+    if bd < 8.75 and d >= 10.3:
+        # Shallow ground at a street corner: a small shop with a narrow yard instead of a gap in the row.
+        bd = 8.75
     if bw < 5 or bd < 8.75:
         return dict(parts=[], yard=[('trash_can', 0, 0, 0)])
     lo, hi = style['floors']
@@ -850,7 +853,7 @@ def bungalow_lot(lot, rnd, dist, enter):
     w, d = lot['w'], lot['d']
     tint = rnd.choice(HOUSE_TINTS.get(dist, HOUSE_TINTS['residential']))
     wear = {'west_dallas': 0.8, 'boise_city': 0.8, 'gibsland': 0.5, 'joplin': 0.4}.get(dist, 0.25) + rnd.uniform(-0.15, 0.2)
-    rooms_w, rooms_d = w - 2.4, d - 6.5
+    rooms_w, rooms_d = w - 2.4, d - (6.5 if d >= 11.5 else 5.0)
     base = dict(tint=tint, wear=min(1, wear), enter=enter, name='House')
     if lot.get('kind') == 'house_abandoned' or (dist == 'boise_city' and not lot.get('kind') and rnd.random() < 0.35):
         base.update(lamps='off', boarded=True, hours=(0, 0), wear=1.0)

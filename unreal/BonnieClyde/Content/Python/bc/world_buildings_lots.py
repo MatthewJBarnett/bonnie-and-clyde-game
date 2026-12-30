@@ -222,6 +222,12 @@ def _strip(ax, ay, bx, by, half):
     return [(ax + nx, ay + ny), (bx + nx, by + ny), (bx - nx, by - ny), (ax - nx, ay - ny)]
 
 
+# The generator only knows shops and smithies, which gave Grapevine six tyre dealers on one street. A cotton town of 900 people has one of each. Kinds as in KINDS of
+# world_buildings_design.py.
+KIND_OF = dict(grapevine_main_street_004='drugstore', grapevine_main_street_005='barber', grapevine_main_street_006='blacksmith', grapevine_main_street_007='cafe', grapevine_main_street_009='office', grapevine_main_street_010='feed_store',
+               grapevine_main_street_011='drygoods', grapevine_main_street_014='hardware', grapevine_main_street_015='shop_closed', grapevine_dooley_street_001='blacksmith', grapevine_dooley_street_003='laundry')
+
+
 def from_generator():
     """Content/Data/World/lots.json and network.json, written by tools/worldgen (docs/unreal/worldgen.md)."""
     data, net = read('World/lots.json'), read('World/network.json')
@@ -230,7 +236,7 @@ def from_generator():
     lots = []
     for l in data['lots']:
         zone = {'mansion': 'mansion', 'civic': 'commercial'}.get(l['zone'], l['zone'])
-        lots.append(dict(id=l['id'], loc=l.get('location'), town=None if l['town'] == 'country' else l['town'], district=l.get('district') or l['town'], zone=zone, kind=l.get('kind'), x=l['pos'][0] / 100.0, y=l['pos'][1] / 100.0, z=l['pos'][2] / 100.0, yaw=l['yaw'] % 360,
+        lots.append(dict(id=l['id'], loc=l.get('location'), town=None if l['town'] == 'country' else l['town'], district=l.get('district') or l['town'], zone=zone, kind=KIND_OF.get(l['id'], l.get('kind')), x=l['pos'][0] / 100.0, y=l['pos'][1] / 100.0, z=l['pos'][2] / 100.0, yaw=l['yaw'] % 360,
                          w=l['w'] / 100.0, d=l['d'] / 100.0, edge=l.get('edge'), floors=l.get('floors'), drop=l.get('drop', 0) / 100.0, corner=bool(l.get('corner'))))
     streets = []
     for e in net['edges']:

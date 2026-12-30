@@ -1947,8 +1947,7 @@ export default withCrew([alibi,costs,prints,penny,dime,everybody,picture,stories
   'Ink all ten fingers':'Ink all ten fingers and sign it. "He never touched it. I did."'}},
  sm_law_dime:{cast:['bonnie']},
  sm_law_everybody:{cast:['clyde'],limp:true},
- sm_law_picture:{cast:['clyde','bonnie'],limp:true,text:{
-  'Bonnie has seen a second':'There is a second camera behind the livery stable. Go and see what it is pointed at'}},
+ sm_law_picture:{cast:['clyde','bonnie'],limp:true},
  sm_law_stories:{cast:['clyde','bonnie'],limp:true},
  sm_law_badge:{limp:true,text:{
   'Seventy cents for the biscuits':'Seventy cents for the biscuits was entered in the parish accounts. It is not known how the bandit responsible enjoyed the experience.',

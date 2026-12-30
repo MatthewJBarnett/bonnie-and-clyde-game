@@ -14,10 +14,12 @@ import os
 import re
 
 try:
+    from . import world_buildings_compile as compile_
     from . import world_buildings_furnish as furnish_
     from . import world_buildings_lots as lots_
     from . import world_buildings_plan as plan_
 except ImportError:
+    import world_buildings_compile as compile_
     import world_buildings_furnish as furnish_
     import world_buildings_lots as lots_
     import world_buildings_plan as plan_
@@ -1525,8 +1527,12 @@ def outdoors(props, wires, cat, seed):
     o = Loose(seed, cat)
     lamps = []
     for p in props:
-        size = compile_.YARD.get(p['n']) or town_.SIZES.get(p['n']) or (0.6, 0.6, 1.0)
-        thing(o, p['n'], p['x'], p['y'], p['z'], p['yaw'], (*size, 1), 'yard', 'glow' if 'lamp' in p['n'] or 'neon' in p['n'] else None, small=p['n'] in ('laundry_line', 'string_lights', 'mailbox', 'campfire'))
+        size = compile_.YARD.get(p['n']) or town_.SIZES.get(p['n']) or town_.SMALL.get(p['n']) or (0.6, 0.6, 1.0)
+        plant = p['n'] in town_.WEEDS or p['n'] in town_.FLOWERS
+        if plant and p['n'] not in cat.rows:
+            # A box is no weed.
+            continue
+        thing(o, p['n'], p['x'], p['y'], p['z'], p['yaw'], (*size, 1), 'yard', 'glow' if 'lamp' in p['n'] or 'neon' in p['n'] else None, small=plant or p['n'] in ('laundry_line', 'string_lights', 'mailbox', 'campfire', 'bucket', 'spittoon', 'log_firewood'))
         a = math.radians(p['yaw'])
         if p['n'] == 'street_lamp':
             name = o.rows[-1]['m'].partition(':')[2]
@@ -1576,10 +1582,23 @@ def assemble(b, cat):
     else:
         for f in b.plan.floors:
             o.box('concrete', -b.plan.d / 2 + 0.3, -b.plan.w / 2 + 0.3, f.z - 0.2, b.plan.d / 2 - 0.3, b.plan.w / 2 - 0.3, f.z)
+    aprons(o)
     roof(o, tint, swap, thick)
     front(o, tint, swap)
     bodies(o)
     return o.rows, door_rows(o, tint)
+
+
+def aprons(o):
+    """Paved strips along the walls where the landscape is cut open for the stairs to a cellar: the cut goes by whole metres, the wall does not."""
+    b = o.b
+    hd, hw, wide = b.plan.d / 2, b.plan.w / 2, 1.5
+    stone = 'fieldstone' if o.wall in ('clap', 'shack', 'sod', 'field') else 'concrete'
+    # Just above the ground, below the pavement (17 cm) and below every floor.
+    top = 0.03 - b.plinth
+    for side, (lo, hi) in sorted(compile_.cellar_cuts(b)[1].items()):
+        x0, y0, x1, y1 = {'f': (hd, lo, hd + wide, hi), 'b': (-hd - wide, lo, -hd, hi), 'l': (lo, -hw - wide, hi, -hw), 'r': (lo, hw, hi, hw + wide)}[side]
+        o.box(stone, x0, y0, top - 0.3, x1, y1, top)
 
 
 # Metres. Higher than this nobody reaches a cornice or a sign from the street.

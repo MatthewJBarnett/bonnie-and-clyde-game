@@ -3,7 +3,7 @@
     .venv/bin/python tools/worldgen/gen.py [--fast] [--shots DIR]
 --fast reuses the eroded ground from the last run (kept in .tmp/worldgen). --shots draws preview maps."""
 import os, pickle, resource, sys, time
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); TMP = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '.tmp', 'worldgen')); os.makedirs(TMP, exist_ok=True); os.environ.setdefault('NUMBA_CACHE_DIR', os.path.join(TMP, 'numba')); sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); TMP = os.path.abspath(os.environ.get('BC_WORLD_TMP') or os.path.join(os.path.dirname(__file__), '..', '..', '.tmp', 'worldgen')); os.makedirs(TMP, exist_ok=True); os.environ.setdefault('NUMBA_CACHE_DIR', os.path.join(TMP, 'numba')); sys.dont_write_bytecode = True
 import numpy as np
 import geo, terrain, network, towns, cover, under, export, scatter, check
 

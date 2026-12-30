@@ -17,8 +17,12 @@ mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{
     bonnie: He's never once asked what we look like, honey. ...So let him have what we drive.`,{near:'cole_house',fov:28,to:[0,0,-.2]})],
    {music:'tension',spawn:[parked('tan_ford','ford_v8_sedan','cole_house',8,{color:0xb9a98a})],place:[act('clyde',F('cole_house',1,3),'bonnie'),act('bonnie',F('cole_house',-1,3),'clyde')]}),
   go(R('gibsland_store',-60),'There is one man who has to be asked, and he has to be asked in person. Drive to Gibsland with the lamps out',{inVehicle:true,checkpoint:true}),
-  st('sneak',{at:B('gibsland_store',4,6),radius:4,onFoot:true,limp:true,detectors:['night_a','night_b','night_c'],timeLimit:150,music:'tension',checkpoint:true,objective:'Mr. Purvis lives behind the feed store, over his work. Three strangers are playing cards on the hotel porch, and none of them is looking at his cards',failIf:[{detected:true}],onFail:{flags:LOST},
+  st('sneak',{at:B('gibsland_store',4,6),radius:4,onFoot:true,limp:true,detectors:['night_a','night_b','night_c'],timeLimit:150,music:'tension',checkpoint:true,objective:'Mr. Purvis lives behind the feed store, over his work. Three strangers are playing cards on the hotel porch, and none of them is looking at his cards',failIf:[{detected:true}],onFail:{flags:{st_lamp_up:true}},
    spawn:[ped('night_a','man_town',F('gibsland_store',-14,9),{name:'Stranger with a hand of cards',behavior:'guard',essential:true}),ped('night_b','man_town',F('gibsland_store',13,8),{name:'Stranger, stretching his legs',behavior:'wander',essential:true}),ped('night_c','man_town',B('gibsland_store',-9,10),{name:'Stranger with a new fishing pole',behavior:'wander',essential:true}),ped('purvis_n','banker',B('gibsland_store',5,7),{name:'Dell Purvis, undertaker',behavior:'idle',essential:true})]}),
+  ...branch([['st_lamp_up',[talk(`night_a: Who's there? ...Something went round the back of the feed store.
+   night_c: Cat.
+   night_a: With a stick?
+   clyde: (Whispers.) Into the wagon shed. Under the hearse. NOW.`),go(B('gibsland_store',5,9),'Mr. Purvis keeps his hearse in the wagon shed, and his shutters do not quite meet. You have as long as it takes a man to finish a hand of cards',{onFoot:true,radius:3,timeLimit:30,checkpoint:true,music:'tension',onFail:{flags:LOST}})]]]),
   jump('ask','st_way_out'),jump('too_late'),
   label('ask'),talk(`purvis_n: Miss Parker. I... You said not to rush.
    bonnie: I've come to ask you to keep a lid down.
@@ -40,7 +44,7 @@ mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{
    hamer: Then we'll have been bitten.
    bank_1: They say she's only little.
    hamer: ...Keep your voice down.`}),
-  st('race',{checkpoints:[on('gibsland_cafe','ambush_site',.74),on('gibsland_cafe','ambush_site',.8),on('gibsland_cafe','ambush_site',.86)],laps:1,rivals:[],onFoot:true,timeLimit:75,checkpoint:true,music:'tension',objective:'Walk the grade, in the ditch, in your socks. Where does it bend? Where would a car go, if nobody was telling it? Be back out of there before the moon is',onFail:{flags:LOST},say:`clyde: It's straight as a pew from the big pine. Then there's the truck. Then it drops, and there's the bayou.
+  st('race',{checkpoints:[on('gibsland_cafe','ambush_site',.74),on('gibsland_cafe','ambush_site',.8),on('gibsland_cafe','ambush_site',.86)],laps:1,rivals:[],onFoot:true,timeLimit:75,checkpoint:true,music:'tension',objective:'Walk the grade, in the ditch, in your socks. Where does it bend? Where would a car go, if nobody was telling it? Be back out of there before the moon is',say:`clyde: It's straight as a pew from the big pine. Then there's the truck. Then it drops, and there's the bayou.
    bonnie: How deep?
    clyde: Nobody ever got a mule back out of it.`}),
   jump('count','st_way_out'),jump('too_late'),
@@ -95,9 +99,11 @@ mission(C,'st_35_sixteen_seconds','Sixteen Seconds','23 May 1934','st_34_the_whe
   talk(`clyde: Coats. Hats. Something to hold them up.
    bonnie: What do you use for a Clyde?
    clyde: Not much of anything. A sack of chaff and a bad temper.`,{music:'tension',spawn:[parked('tan_ford','ford_v8_sedan','cole_house',8,{color:0xb9a98a})]}),
-  st('collect',{keys:['sf_chaff','sf_broom','sf_coat','sf_dress','sf_gas','sf_rope'],timeLimit:140,checkpoint:true,objective:'Two people to be made, out of what a farm has lying about, before the fog lifts off the yard and anybody on the road can see you doing it',onFail:{flags:LOST},spawn:[q('sf_chaff','horse_oats',B('cole_house',-10,12),'Two sacks of chaff'),q('sf_broom','rope',B('cole_house',8,8),'The broom, for a backbone'),q('sf_coat','suit',I('cole_house',-3,1),'His good coat'),q('sf_dress','dress_red',I('cole_house',3,2),'Her good dress'),q('sf_gas','jerrycan',R('cole_house',22,8),'Ten gallons, and a rag'),q('sf_rope','twine',B('cole_house',0,20),'The clothes-line')]}),
-  jump('made','st_way_out'),jump('lost'),
-  label('made'),talk(`bonnie: Her hat's crooked.
+  st('collect',{keys:['sf_chaff','sf_broom','sf_coat','sf_dress','sf_gas','sf_rope'],timeLimit:140,checkpoint:true,objective:'Two people to be made, out of what a farm has lying about, before the fog lifts off the yard and anybody on the road can see you doing it',onFail:{flags:{st_straw_late:true}},spawn:[q('sf_chaff','horse_oats',B('cole_house',-10,12),'Two sacks of chaff'),q('sf_broom','rope',B('cole_house',8,8),'The broom, for a backbone'),q('sf_coat','suit',I('cole_house',-3,1),'His good coat'),q('sf_dress','dress_red',I('cole_house',3,2),'Her good dress'),q('sf_gas','jerrycan',R('cole_house',22,8),'Ten gallons, and a rag'),q('sf_rope','twine',B('cole_house',0,20),'The clothes-line')]}),
+  ...branch([['st_straw_late',talk(`clyde: There's a wagon gone by. He looked right at us. He waved.
+   bonnie: What did you do?
+   clyde: I waved HIS hand.`)]]),
+  talk(`bonnie: Her hat's crooked.
    clyde: Leave it. It's always crooked.
    bonnie: ...They look so young.`),
   go('gibsland_cafe','Put a blanket over them. Go and have breakfast, so that somebody can say you did',{inVehicle:true,checkpoint:true,weather:'clear',spawn:[who('rosa','Rosa Canfield','waitress',I('gibsland_cafe',0,-2),'rosa_canfield',{behavior:'work'}),ped('counter_man','man_town',I('gibsland_cafe',-3,2),{name:'Man with a new fishing pole',behavior:'sit',essential:true})]}),
@@ -118,15 +124,17 @@ mission(C,'st_35_sixteen_seconds','Sixteen Seconds','23 May 1934','st_34_the_whe
    bonnie: Then somebody's got to be where they can see him.
    clyde: You can't run, Bonnie.
    bonnie: I'm not going to run. I'm going to lie down in some leaves and whistle. I've got one good leg, and I can whistle on either.`),
-  st('sneak',{at:R('ambush_site',-26,17),radius:4,onFoot:true,limp:true,detectors:['hamer','bank_0','bank_1','bank_2','bank_3','bank_4'],timeLimit:210,checkpoint:true,music:'tension',objective:'Go round behind six men who have not slept for two nights, on one leg, over dry pine needles, to where you can see Ivy\'s boots. When a truck passes on the road, move. When it is quiet, be a log',failIf:[{detected:true}],onFail:{flags:LOST},spawn:[who('ivy','Ivy Methvin','farmer',R('ambush_site',-4,4),'ivy_methvin',{behavior:'scripted'}),parked('ivy_truck','truck_flatbed','ambush_site',0,{locked:true}),HAMER(R('ambush_site',4,14),{behavior:'guard'}),ped('bank','deputy',R('ambush_site',8,14),{name:'Man in the pines',count:5,spread:14,behavior:'guard',faction:'civilian',essential:true})],say:`bank_2: What was that?
+  st('sneak',{at:R('ambush_site',-26,17),radius:4,onFoot:true,limp:true,detectors:['hamer','bank_0','bank_1','bank_2','bank_3','bank_4'],timeLimit:210,checkpoint:true,music:'tension',objective:'Go round behind six men who have not slept for two nights, on one leg, over dry pine needles, to where you can see Ivy\'s boots. When a truck passes on the road, move. When it is quiet, be a log',failIf:[{detected:true}],onFail:{flags:{st_hill_heard:true}},spawn:[who('ivy','Ivy Methvin','farmer',R('ambush_site',-4,4),'ivy_methvin',{behavior:'scripted'}),parked('ivy_truck','truck_flatbed','ambush_site',0,{locked:true}),HAMER(R('ambush_site',4,14),{behavior:'guard'}),ped('bank','deputy',R('ambush_site',8,14),{name:'Man in the pines',count:5,spread:14,behavior:'guard',faction:'civilian',essential:true})],say:`bank_2: What was that?
    hamer: Armadillo.
    bank_2: Sounded like it had a limp.
    hamer: ...`}),
+  ...branch([['st_hill_heard',[talk(`bank_3: There! By the stump!
+   hamer: Go and look.
+   bank_3: ...In the dark? There's snakes.
+   hamer: Then wait until it's light, and look.`,{music:'tension'}),go(R('ambush_site',-22,20),'You have until it is light, which is now. Behind the stump, on your elbows, to the next one',{onFoot:true,radius:3,timeLimit:26,checkpoint:true,onFail:{flags:LOST}})]]]),
   jump('placed','st_way_out'),jump('lost'),
   label('placed'),
-  st('photograph',{key:'log_truck',timeLimit:45,objective:'Something is coming up the road from the other side. It is not anybody. It is a man with a load of pulpwood and his boy beside him',onFail:{flags:LOST},spawn:[carOn('log_truck','truck_flatbed','ambush_site','gibsland_cafe',.12,{driver:'log_man',flip:true}),ped('log_man','worker',on('ambush_site','gibsland_cafe',.11),{name:'Log hauler',behavior:'drive',essential:true})]}),
-  jump('see','st_way_out'),jump('lost'),
-  label('see'),
+  st('photograph',{key:'log_truck',timeLimit:45,objective:'Something is coming up the road from the other side. It is not anybody. It is a man with a load of pulpwood and his boy beside him',onFail:{flags:{st_never_saw_logs:true}},spawn:[carOn('log_truck','truck_flatbed','ambush_site','gibsland_cafe',.12,{driver:'log_man',flip:true}),ped('log_man','worker',on('ambush_site','gibsland_cafe',.11),{name:'Log hauler',behavior:'drive',essential:true})]}),
   pick('One whistle, and Clyde lets her go. Ivy has seen the logs too, and has stood up. The six rifles have come up together, and are waiting to see what it is.',[
    ['now','Whistle now, while they are all looking the wrong way','too_soon',{...LOST}],
    ['pass','Wait until the boy has gone by. Wait until Ivy is down on his knees again','clear',{}],
@@ -137,9 +145,7 @@ mission(C,'st_35_sixteen_seconds','Sixteen Seconds','23 May 1934','st_34_the_whe
    hamer: Hold still. Somebody's on the hill.`,{music:'sorrow'}),jump('lost'),
   label('clear'),
   swap('clyde',{checkpoint:true}),
-  st('interact',{at:on('gibsland_cafe','ambush_site',.66),prompt:'Tie the wheel. Pull out the hand throttle. Light the rag',hold:4,timeLimit:16,music:null,objective:'One whistle. It is a very bad bobwhite. Three things to do, in the right order, and she is already rolling',onFail:{flags:LOST},say:`clyde: Go on, then, lady. Straight as you can.`}),
-  jump('rolling','st_way_out'),jump('lost'),
-  label('rolling'),
+  st('interact',{at:on('gibsland_cafe','ambush_site',.66),prompt:'Tie the wheel. Pull out the hand throttle. Light the rag',hold:4,timeLimit:16,music:null,objective:'One whistle. It is a very bad bobwhite. Three things to do, in the right order, and she is already rolling',failMessage:'She has gone by herself, with the wheel untied.',say:`clyde: Go on, then, lady. Straight as you can.`}),
   go(on('gibsland_cafe','ambush_site',.7),'Off the running board, into the ditch, and flat, before the big pine',{onFoot:true,radius:7,timeLimit:12,failMessage:'He could not let go of the wheel.'}),
   cut('',[
    shot('ambush_site',[-18,2.2,24],'@ivy',4,`ivy: (He looks up. He sees two hats behind the glass. He goes down under his truck with his arms over his head, and he is crying.)`,{fov:34}),

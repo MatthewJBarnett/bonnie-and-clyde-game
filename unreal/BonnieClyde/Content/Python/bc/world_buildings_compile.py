@@ -343,6 +343,43 @@ def world(progress=None):
     return dict(buildings=flat, props=props, lots=lots, source=source['source'], streets=source['streets'], errors=errors)
 
 
+GRID_EDGE = 2520  # metres from the middle of the map to the first sample of the landscape
+
+
+def cellar_cuts(b):
+    """Where the landscape must be open under a building, and how far those openings reach out from its walls.
+
+    The ground runs through under every house. A flight of stairs into the cellar has to pass it, and under a high plinth it would hang below the
+    cellar's ceiling. Returns (squares, aprons): one-metre squares of the landscape by their lower corner (ix, iy), and {side: (from, to)} in metres
+    along the walls that need a paved strip outside, because squares cannot follow a wall. Sides f b l r as in the plan."""
+    if not b.plan or not b.enter:
+        return [], {}
+    low = [r for r in b.plan.rooms if r.level < 0 and r.kind != 'solid']
+    if not low:
+        return [], {}
+    ids = {r.id for r in low}
+    must = [l['rect'] for l in b.plan.links if l['low'] in ids]
+    if b.plinth > 0.25:
+        must += [r.rect for r in low]
+    hd, hw = b.d / 2, b.w / 2
+    cells, aprons = [], {}
+    for x0, y0, x1, y1 in must:
+        corners = [b.world(x, y) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+        for ix in range(int(math.floor(min(p[0] for p in corners))), int(math.ceil(max(p[0] for p in corners)))):
+            for iy in range(int(math.floor(min(p[1] for p in corners))), int(math.ceil(max(p[1] for p in corners)))):
+                square = [(ix, iy), (ix + 1, iy), (ix + 1, iy + 1), (ix, iy + 1)]
+                if not lots_.overlap(square, corners, 0.02):
+                    continue
+                cells.append((ix + GRID_EDGE, iy + GRID_EDGE))
+                for px, py in square:
+                    u, v = rot(px - b.x, py - b.y, -b.yaw)
+                    for side, out, along in (('f', u - hd, v), ('b', -hd - u, v), ('l', -hw - v, u), ('r', v - hw, u)):
+                        if out > 0.02:
+                            lo, hi = aprons.get(side, (along, along))
+                            aprons[side] = (min(lo, along), max(hi, along))
+    return sorted(set(cells)), {k: (round(v[0] - 1.0, 2), round(v[1] + 1.0, 2)) for k, v in aprons.items()}
+
+
 def yard_markers(props):
     out = []
     for p in props:
@@ -376,6 +413,10 @@ def export(data):
                 row[key] = True
         row['panes'] = len(b.plan.windows)
         row['doors'] = [dict(i=i, l=d['level'], k=d['kind'], x=cm(d['x']), y=cm(d['y']), z=cm(d['z']), ax=d['axis'], w=cm(d['w']), h=cm(d['h']), a=d['a'], b=d['b'], **({'lock': True} if d.get('locked') else {}), **({'main': True} if d.get('main') else {})) for i, d in enumerate(b.plan.doors)]
+        cut = cellar_cuts(b)[0]
+        if cut:
+            # Squares of the landscape that bc/world.py opens: ix, iy, ix, iy...
+            row['cut'] = [v for c in cut for v in c]
         if b.enter:
             row['rooms'] = [dict(id=r.id, k=r.kind, n=r.label, l=r.level, x0=cm(r.x0), y0=cm(r.y0), x1=cm(r.x1), y1=cm(r.y1), z=cm(r.z), h=cm(r.h)) for r in b.plan.rooms if r.kind != 'solid']
             row['marks'] = [dict(id=m['id'], t=m['t'], room=m['room'], x=cm(m['x']), y=cm(m['y']), z=cm(m['z']), r=m['r'], **{k: m[k] for k in ('role', 'item', 'high', 'outside') if k in m}) for m in b.markers]

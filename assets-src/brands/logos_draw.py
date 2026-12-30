@@ -6,7 +6,7 @@ Pictures are short texts, 100 x 100, y down. One command per ';' or line: letter
  y1 n x y r0 r1 w [from to]  rays           t1 style h x y WORDS   words, centred  *name x y size [turn] [f] [ab>cd]  another picture; f flips; 01>10 swaps inks"""
 import math, os, json, subprocess, time
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 import logos_type as T
 A = np.array; HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); GAME = ROOT + '/unreal/BonnieClyde'; OUT = GAME + '/SourceArt/brands'
 def data(name='brands'):
@@ -40,7 +40,7 @@ class Board:
         P = [fn(p) for g in ln.g for p in g[0]]
         if not P: return
         C = np.concatenate(P); x0, y0 = np.floor(C.min(0) * s.ss).astype(int) - 2 - grow; x1, y1 = np.ceil(C.max(0) * s.ss).astype(int) + 3 + grow; m = Image.new('L', (max(1, x1 - x0), max(1, y1 - y0))); T.paint(m, ln, lambda p: fn(p) * s.ss - [x0, y0])
-        if grow: m = m.filter(ImageFilter.MaxFilter(grow | 1))
+        if grow: m0, r = m, grow / 2; [m := ImageChops.lighter(m, ImageChops.offset(m0, round(q * r * math.cos(t)), round(q * r * math.sin(t)))) for q in (1, .55) for t in np.linspace(0, 2 * math.pi, 16, endpoint=False)]
         s.im.paste(ink, (int(x0), int(y0)), m)
     def line(s, txt, style, x, y, w, h, ink=1, align=0, shade=None, off=None, squeeze=(.72, 1.3), outline=None, warp=None, track=0., curve=None, stretch=True, **kw):
         """A line fitted into the box x y w h (capital height h). warp(u): (lift, height factor) along the line. curve: rise at the middle."""
@@ -126,7 +126,9 @@ def _noise(n, beta, lo, hi, seed, sx=1., sy=1.):
 _N = {}
 def noise(kind, h, w, seed=0):
     if not _N: _N.update(lo=_noise(2048, 1.7, 1, 40, 1), mid=_noise(2048, 1.2, 8, 300, 2), fine=_noise(2048, .5, 60, 1000, 3), flake=_noise(2048, 1.1, 10, 800, 4), run=_noise(2048, 1.3, 3, 700, 5, 1, 14), grain=_noise(2048, 1.0, 6, 900, 6, 18, 1))
-    a = _N[kind]; q = np.random.default_rng(seed + len(kind) * 101); a = np.roll(a, tuple(q.integers(0, 2048, 2)), (0, 1)); return np.tile(a, (h // 2048 + 1, w // 2048 + 1))[:h, :w]
+    a = _N[kind]; q = np.random.default_rng(seed + len(kind) * 101); y, x = q.integers(0, 2048, 2)
+    if h <= 2048 and w <= 2048: y, x = y % (2049 - h), x % (2049 - w); return a[y:y + h, x:x + w]
+    return np.tile(a, (h // 2048 + 1, w // 2048 + 1))[:h, :w]
 def sm(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def mix(a, b, t): return a + (A(b, 'f4') - a) * (t[..., None] if np.ndim(t) == 2 else t)
 def fade(rgb, seed, amt=.5, under='#8a7a66', dust='#b9a680'):

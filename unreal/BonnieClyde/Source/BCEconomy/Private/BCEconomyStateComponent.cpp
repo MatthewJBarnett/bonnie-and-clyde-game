@@ -226,29 +226,7 @@ FString UBCEconomyStateComponent::WriteSave() const
 	const UBCEconomySubsystem* Economy = GetWorld()->GetSubsystem<UBCEconomySubsystem>();
 	const TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
 	TArray<TSharedPtr<FJsonValue>> List;
-	// A job that is running is not saved. It is written down as done, or the vault would be full again after loading.
-	TArray<FBCPlaceNote> Written = Notes;
-	const ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();
-	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
-	for (const FBCRobberyView& View : Robberies)
-	{
-		const FBCPlace* Place = Things ? Things->FindPlace(View.Place) : nullptr;
-		const FBCTakeProfile* Profile = Place ? BCEconomyTables::FindProfile(this, *Place) : nullptr;
-		if (View.Taken <= 0 || !Profile || !Game)
-		{
-			continue;
-		}
-		FBCPlaceNote* Note = Written.FindByPredicate([&View](const FBCPlaceNote& One) { return One.Place == View.Place; });
-		if (!Note)
-		{
-			Note = &Written.AddDefaulted_GetRef();
-			Note->Place = View.Place;
-		}
-		Note->LastRobbed = static_cast<float>(Game->GetTotalHours());
-		Note->ClosedUntil = Note->LastRobbed + Profile->CooldownDays * 24.f;
-		Note->Level = static_cast<uint8>(FMath::Min(3, Note->Level + 1));
-	}
-	for (const FBCPlaceNote& Note : Written)
+	for (const FBCPlaceNote& Note : Notes)
 	{
 		const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
 		Entry->SetStringField(TEXT("id"), Note.Place.ToString());
@@ -278,6 +256,10 @@ FString UBCEconomyStateComponent::WriteSave() const
 	}
 	const UBCRobberySubsystem* Robbery = GetWorld()->GetSubsystem<UBCRobberySubsystem>();
 	Root->SetBoolField(TEXT("bribed"), Robbery && Robbery->IsBribed());
+	if (Robbery)
+	{
+		Robbery->WriteTo(*Root);
+	}
 	if (Economy)
 	{
 		Economy->WriteTo(*Root);
@@ -351,6 +333,11 @@ void UBCEconomyStateComponent::ReadSave(const FString& Text, int32 Version)
 	if (Robbery && Root->TryGetBoolField(TEXT("bribed"), bPaid) && bPaid)
 	{
 		Robbery->SetBribed();
+	}
+	if (Robbery)
+	{
+		// After the drawers and jobs, which it builds on.
+		Robbery->ReadFrom(*Root);
 	}
 	MarkNotes();
 	MarkSafehouses();

@@ -8,6 +8,7 @@
 #include "Components/ActorComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/HUD.h"
@@ -66,7 +67,13 @@ void ABCGameState::PostInitializeComponents()
 	}
 	if (BCTestMap::Is(World))
 	{
-		Services.RemoveAll([this](const TSoftClassPtr<UActorComponent>& Service) { return ServicesOffOnTestMap.Contains(Service); });
+		// A test map without lights of its own carries the environment's rig, tagged BCWeather (bc/sandbox.py, weather=True), and gets clock and weather.
+		bool bWeather = false;
+		for (TActorIterator<AActor> It(World); It && !bWeather; ++It)
+		{
+			bWeather = It->ActorHasTag(TEXT("BCWeather"));
+		}
+		Services.RemoveAll([this, bWeather](const TSoftClassPtr<UActorComponent>& Service) { return ServicesOffOnTestMap.Contains(Service) && !(bWeather && Service.ToString().Contains(TEXT("BCEnvironment"))); });
 		UE_LOG(LogBC, Log, TEXT("Test map: %d services left out. BC.TestMap.Everything 1 brings them back."), ServicesOffOnTestMap.Num());
 	}
 	for (const TSoftClassPtr<UActorComponent>& Service : Services)

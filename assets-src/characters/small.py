@@ -11,9 +11,20 @@ def once(f):
     """remembers the answer for the same arguments"""
     def g(*a, **kw):
         k = (f.__name__, *a, *sorted(kw.items()))
-        if k not in _c: _c[k] = f(*a, **kw)
+        if k not in _c: _c[k] = _kept(f, k, a, kw) if f.__module__ in ('garments', 'shoes', 'hats') and f.__name__[0] != '_' else f(*a, **kw)
         return _c[k]
     return g
+def _kept(f, k, a, kw):
+    """a garment that was cut and hung before is read from .tmp/people/cut, as long as no source of clothes has changed"""
+    import hashlib, pickle
+    src = b''.join(open(os.path.join(H_, n), 'rb').read() for n in ('cloth.py', 'garments.py', 'shoes.py', 'hats.py', 'geom.c', 'rig.py')); p = os.path.join(TMP, 'cut', f.__name__ + '_' + hashlib.md5(repr(k).encode() + src).hexdigest()[:16] + '.pkl')
+    if os.path.exists(p):
+        try: return sys.modules['cloth'].Bag(pickle.load(open(p, 'rb')))
+        except Exception: pass
+    r = f(*a, **kw)
+    if isinstance(r, dict) and 'uvn' in r:
+        os.makedirs(os.path.dirname(p), exist_ok=True); t = f'{p}.{os.getpid()}'; pickle.dump({n: v for n, v in r.items() if n not in ('tree', 'T', 'N')}, open(t, 'wb')); os.replace(t, p)
+    return r
 def vnormals(P, F):
     F = np.asarray(F); n = np.cross(P[F[:, 2]] - P[F[:, 0]], P[F[:, 3]] - P[F[:, 1]]); N = np.zeros_like(P)
     for i in range(4): np.add.at(N, F[:, i], n)

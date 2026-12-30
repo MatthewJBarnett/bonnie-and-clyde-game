@@ -31,6 +31,21 @@ namespace
 		return FMath::Lerp(Goal, Value, FMath::Exp(-Rate * DeltaTime));
 	}
 
+	/** Height of the hips of the average man for whom all clips are made (assets-src/cast/base.py, 1.75 m). */
+	constexpr double ClipHips = 94.1;
+	/** The seat of enter_car and exit_car as seen from the door point, in the space of the mesh: x to the person's left, y ahead. */
+	const FVector ClipSeat(12.0, 121.0, 82.0);
+
+	const int32 Arm[2][4] =
+	{
+		{ BCBone::ShoulderL, BCBone::UpperArmL, BCBone::LowerArmL, BCBone::HandL },
+		{ BCBone::ShoulderR, BCBone::UpperArmR, BCBone::LowerArmR, BCBone::HandR }
+	};
+
+	/** Hands that rest on a steering wheel, a fore-end, or hang. */
+	const FBCFingers RimFingers{ { 38.f, 52.f, 54.f, 54.f, 52.f } };
+	const FBCFingers ForeFingers{ { 24.f, 40.f, 44.f, 46.f, 46.f } };
+
 	/** Where a foot is in one walk cycle: x along the stride -0.5 to 0.5, y lift 0 to 1, z pitch -1 to 1. */
 	FVector Step(float Phase, float Stance)
 	{
@@ -54,8 +69,6 @@ FBCBones::FBCBones()
 		FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE),
 		FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE),
 		FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE) }
-	, FirstFinger{ FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE) }
-	, LastFinger{ FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE) }
 {
 }
 
@@ -67,28 +80,63 @@ void FBCBones::Cache(const FBoneContainer& Container)
 		Index[Bone] = MeshIndex == INDEX_NONE ? FCompactPoseBoneIndex(INDEX_NONE) : Container.MakeCompactPoseIndex(FMeshPoseBoneIndex(MeshIndex));
 	}
 	const FReferenceSkeleton& Skeleton = Container.GetReferenceSkeleton();
+	const auto Rest = [&Container](FCompactPoseBoneIndex Bone)
+	{
+		FTransform Out = FTransform::Identity;
+		for (; Bone.GetInt() != INDEX_NONE; Bone = Container.GetParentBoneIndex(Bone))
+		{
+			Out = Out * Container.GetRefPoseTransform(Bone);
+		}
+		return Out;
+	};
+	if (Has(BCBone::Hips))
+	{
+		HipsRest = Rest(Index[BCBone::Hips]).GetLocation();
+	}
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		Fingers[Side].Reset();
-		FirstFinger[Side] = LastFinger[Side] = FCompactPoseBoneIndex(INDEX_NONE);
+		const FCompactPoseBoneIndex Hand = Index[Side == 0 ? BCBone::HandL : BCBone::HandR];
+		if (Hand.GetInt() == INDEX_NONE)
+		{
+			continue;
+		}
+		HandRest[Side] = Container.GetRefPoseTransform(Hand).GetRotation();
+		const FTransform HandAt = Rest(Hand);
+		FCompactPoseBoneIndex Knuckle[3] = { FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE) };
 		const TCHAR* Suffix = Side == 0 ? TEXT("_l") : TEXT("_r");
 		for (int32 Compact = 0; Compact < Container.GetCompactPoseNumBones(); ++Compact)
 		{
 			const FCompactPoseBoneIndex CompactIndex(Compact);
-			const FString Name = Skeleton.GetBoneName(Container.MakeMeshPoseIndex(CompactIndex).GetInt()).ToString();
-			if (!Name.StartsWith(TEXT("finger")) || !Name.EndsWith(Suffix))
+			const FString Name = Skeleton.GetBoneName(Container.MakeMeshPoseIndex(CompactIndex).GetInt()).ToString().ToLower();
+			const bool bThumb = Name.StartsWith(TEXT("thumb"));
+			if ((!bThumb && !Name.StartsWith(TEXT("finger"))) || !Name.EndsWith(Suffix))
 			{
 				continue;
 			}
-			Fingers[Side].Add(CompactIndex);
-			if (Container.GetParentBoneIndex(CompactIndex) == Index[Side == 0 ? BCBone::HandL : BCBone::HandR])
+			// thumb1_l thumb2_l thumb3_l; finger1_l finger1_2_l finger1_3_l
+			const int32 Number = FCString::Atoi(*Name.Mid(bThumb ? 5 : 6, 1));
+			FFinger& Item = Fingers[Side].AddDefaulted_GetRef();
+			Item.Bone = CompactIndex;
+			Item.Finger = bThumb ? 0 : FMath::Clamp(Number, 1, 4);
+			Item.Joint = bThumb ? FMath::Clamp(Number - 1, 0, 2) : Name.Len() > 9 ? FMath::Clamp(FCString::Atoi(*Name.Mid(8, 1)) - 1, 0, 2) : 0;
+			Item.Rest = Container.GetRefPoseTransform(CompactIndex).GetRotation();
+			if (!bThumb && Item.Joint == 0 && Item.Finger != 3)
 			{
-				if (FirstFinger[Side].GetInt() == INDEX_NONE)
-				{
-					FirstFinger[Side] = CompactIndex;
-				}
-				LastFinger[Side] = CompactIndex;
+				Knuckle[Item.Finger == 1 ? 0 : Item.Finger == 2 ? 1 : 2] = CompactIndex;
 			}
+		}
+		if (Knuckle[0].GetInt() == INDEX_NONE || Knuckle[1].GetInt() == INDEX_NONE || Knuckle[2].GetInt() == INDEX_NONE)
+		{
+			Fingers[Side].Reset();
+			continue;
+		}
+		const FQuat HandFrame = HandAt.GetRotation() * FBCHandShape::FrameOf(Side == 1, HandAt, Rest(Knuckle[1]).GetLocation(), Rest(Knuckle[0]).GetLocation(), Rest(Knuckle[2]).GetLocation());
+		for (FFinger& Item : Fingers[Side])
+		{
+			// Fingers close towards the palm. The thumb lies across, so it closes towards the fingers; mirrored for the other hand.
+			const FVector Axis = Item.Finger > 0 ? FVector(-1.0, 0.0, 0.0) : FVector(0.63, Side == 1 ? -0.70 : 0.70, Side == 1 ? 0.33 : -0.33).GetSafeNormal();
+			Item.Hinge = Rest(Item.Bone).GetRotation().Inverse().RotateVector(HandFrame.RotateVector(Axis)).GetSafeNormal();
 		}
 	}
 }
@@ -177,6 +225,71 @@ void FBCPoseEdit::Reach(int32 Upper, int32 Lower, int32 End, const FVector& Targ
 	SetRotation(End, EndRotation);
 }
 
+void FBCPoseEdit::ReachArm(int32 Side, const FVector& Target, const FVector& Pole, float Alpha)
+{
+	const int32* Chain = Arm[Side];
+	if (Alpha <= 0.001f || !Bones.Has(Chain[1]) || !Bones.Has(Chain[2]) || !Bones.Has(Chain[3]))
+	{
+		return;
+	}
+	if (Bones.Has(Chain[0]))
+	{
+		const FVector Collar = At(Chain[0]);
+		const FVector Joint = At(Chain[1]);
+		const double Length = FMath::Max(1.0, FVector::Dist(Joint, At(Chain[2])) + FVector::Dist(At(Chain[2]), At(Chain[3])));
+		const float Far = FMath::Clamp(static_cast<float>(FVector::Dist(Joint, Target) / Length - 0.8) / 0.3f, 0.f, 1.f);
+		const float High = FMath::Clamp(static_cast<float>((Target.Z - Joint.Z) / Length), 0.f, 1.f);
+		const FVector Axis = FVector::CrossProduct(Joint - Collar, Target - Collar);
+		const float Give = FMath::Max(9.f * Far, 14.f * High) * FMath::Clamp(Alpha, 0.f, 1.f);
+		if (Give > 0.2f && !Axis.IsNearlyZero(0.01))
+		{
+			Turn(Chain[0], Around(Axis, Give));
+		}
+	}
+	Reach(Chain[1], Chain[2], Chain[3], Target, Pole, Alpha);
+}
+
+void FBCPoseEdit::TurnHand(int32 Side, const FQuat& Rotation, float Alpha)
+{
+	const int32 Lower = Arm[Side][2];
+	const int32 Hand = Arm[Side][3];
+	if (Alpha <= 0.001f || !Bones.Has(Lower) || !Bones.Has(Hand))
+	{
+		return;
+	}
+	const FQuat Goal = FQuat::Slerp(Get(Hand).GetRotation(), Rotation, FMath::Clamp(Alpha, 0.f, 1.f)).GetNormalized();
+	const FTransform Forearm = Get(Lower);
+	const FVector Along = Pose[Bones.Index[Hand]].GetTranslation().GetSafeNormal();
+	if (!Along.IsNearlyZero())
+	{
+		// What the wrist does beyond its resting place, about the length of the forearm
+		const FQuat Beyond = Forearm.GetRotation().Inverse() * Goal * Bones.HandRest[Side].Inverse();
+		FQuat Swing;
+		FQuat Twist;
+		Beyond.ToSwingTwist(Along, Swing, Twist);
+		FTransform Turned = Forearm;
+		Turned.SetRotation((Forearm.GetRotation() * FQuat::Slerp(FQuat::Identity, Twist, 0.5f)).GetNormalized());
+		Set(Bones.Index[Lower], Turned);
+	}
+	SetRotation(Hand, Goal);
+}
+
+void FBCPoseEdit::Curl(int32 Side, const FBCFingers& Fingers, float Alpha)
+{
+	if (Alpha <= 0.001f)
+	{
+		return;
+	}
+	static const float OfJoint[3] = { 1.f, 1.15f, 0.7f };
+	for (const FBCBones::FFinger& Item : Bones.Fingers[Side])
+	{
+		const float Degrees = Fingers.Bend[Item.Finger] * (Item.Finger == 0 && Item.Joint > 0 ? 1.4f : OfJoint[Item.Joint]);
+		const FQuat Goal = Item.Rest * FQuat(Item.Hinge, FMath::DegreesToRadians(Degrees));
+		FTransform& Bone = Pose[Item.Bone];
+		Bone.SetRotation(FQuat::Slerp(Bone.GetRotation(), Goal, FMath::Clamp(Alpha, 0.f, 1.f)).GetNormalized());
+	}
+}
+
 FBCBodyShape FBCBodyShape::Mix(const FBCBodyShape& A, const FBCBodyShape& B, float Alpha)
 {
 	FBCBodyShape Out;
@@ -190,6 +303,7 @@ FBCBodyShape FBCBodyShape::Mix(const FBCBodyShape& A, const FBCBodyShape& B, flo
 	}
 	Out.SpinePitch = FMath::Lerp(A.SpinePitch, B.SpinePitch, Alpha);
 	Out.SpineTwist = FMath::Lerp(A.SpineTwist, B.SpineTwist, Alpha);
+	Out.SpineSide = FMath::Lerp(A.SpineSide, B.SpineSide, Alpha);
 	return Out;
 }
 
@@ -226,6 +340,7 @@ void FBCLocomotionNode::Want(FName Name, float Weight)
 		if (Entry.Clip == Clip)
 		{
 			Entry.Goal += Weight;
+			Entry.Mode = Frame->Mode;
 			return;
 		}
 	}
@@ -233,6 +348,7 @@ void FBCLocomotionNode::Want(FName Name, float Weight)
 	Entry.Clip = Clip;
 	Entry.Animation = Clip->Animation;
 	Entry.Goal = Weight;
+	Entry.Mode = Frame->Mode;
 }
 
 void FBCLocomotionNode::Choose()
@@ -255,7 +371,8 @@ void FBCLocomotionNode::Choose()
 		{
 			const bool bLong = Frame->Stance == EBCHoldStance::LongGun;
 			const TCHAR* Aim = bLong ? TEXT("aim_rifle") : TEXT("aim_pistol");
-			Want(Frame->bCrouched && Has(TEXT("crouch_idle")) ? TEXT("crouch_idle") : Frame->bAiming && Has(Aim) ? Aim : TEXT("idle"), 1.f);
+			const bool bOwnWay = Frame->StillTime > 3.f && Frame->AnimSet->Find(Frame->PersonalIdle) != nullptr;
+			Want(Frame->bCrouched && Has(TEXT("crouch_idle")) ? FName(TEXT("crouch_idle")) : Frame->bAiming && Has(Aim) ? FName(Aim) : bOwnWay ? Frame->PersonalIdle : FName(TEXT("idle")), 1.f);
 			break;
 		}
 		// Direction first: forward, back, left, right; then the two gaits whose speeds lie around ours.
@@ -334,7 +451,13 @@ void FBCLocomotionNode::Choose()
 		}
 		break;
 	case EBCPoseMode::Down: Want(Frame->Speed > 10.f && Has(TEXT("crawl")) ? TEXT("crawl") : TEXT("down"), 1.f); break;
+	case EBCPoseMode::Board: Want(Frame->Board.Clip, 1.f); break;
 	}
+}
+
+float FBCLocomotionNode::CycleLength() const
+{
+	return Frame->bCrouched ? 100.f : FMath::GetMappedRangeValueClamped(FVector2f(80.f, 620.f), FVector2f(105.f, 360.f), Frame->Speed);
 }
 
 void FBCLocomotionNode::Update_AnyThread(const FAnimationUpdateContext& Context)
@@ -343,7 +466,7 @@ void FBCLocomotionNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 	Clock += DeltaTime;
 
 	// Stride grows with speed: 1.35 m for a walk of 1.5 m/s, 3.6 m for a sprint of 6 m/s, two steps each.
-	const float Stride = Frame->bCrouched ? 100.f : FMath::GetMappedRangeValueClamped(FVector2f(80.f, 620.f), FVector2f(105.f, 360.f), Frame->Speed);
+	const float Stride = CycleLength();
 	const float Pace = Frame->Mode == EBCPoseMode::Swim ? FMath::Max(0.45f, Frame->Speed / 210.f)
 		: Frame->Mode == EBCPoseMode::Ladder ? static_cast<float>(Frame->LocalVelocity.Z) / 62.f
 		: Frame->Mode == EBCPoseMode::Down ? Frame->Speed / 70.f
@@ -366,10 +489,12 @@ void FBCLocomotionNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 	Choose();
 	float Total = 0.f;
 	float Cadence = 0.f;
+	// Into the seat in 0.15 s; from one way of standing to another without hurry.
+	const float BlendRate = Frame->Mode == EBCPoseMode::Seat ? 6.7f : Frame->Mode == EBCPoseMode::Ground && Frame->StillTime > 2.5f ? 2.f : 5.f;
 	for (int32 Index = Playing.Num() - 1; Index >= 0; --Index)
 	{
 		FPlaying& Entry = Playing[Index];
-		Entry.Weight = FMath::FInterpConstantTo(Entry.Weight, FMath::Min(1.f, Entry.Goal), DeltaTime, 5.f);
+		Entry.Weight = FMath::FInterpConstantTo(Entry.Weight, FMath::Min(1.f, Entry.Goal), DeltaTime, BlendRate);
 		if (Entry.Weight <= 0.f && Entry.Goal <= 0.f)
 		{
 			Playing.RemoveAtSwap(Index);
@@ -388,7 +513,11 @@ void FBCLocomotionNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 	for (FPlaying& Entry : Playing)
 	{
 		const float Length = FMath::Max(0.1f, Entry.Animation->GetPlayLength());
-		if (Frame->Mode == EBCPoseMode::Traverse && Entry.Goal > 0.f)
+		if (Entry.Mode == EBCPoseMode::Board)
+		{
+			Entry.Time = FMath::Clamp(Frame->Board.Time, 0.f, Length * 0.999f);
+		}
+		else if (Frame->Mode == EBCPoseMode::Traverse && Entry.Goal > 0.f)
 		{
 			Entry.Time = Frame->TraverseAlpha * Length * 0.999f;
 		}
@@ -415,6 +544,39 @@ void FBCLocomotionNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 	}
 }
 
+void FBCLocomotionNode::PlaceHips(FCompactPose& Pose, const FPlaying& Entry) const
+{
+	if (!Bones->Has(BCBone::Hips))
+	{
+		return;
+	}
+	FBCPoseEdit Edit(Pose, *Bones);
+	FTransform Now = Edit.Get(BCBone::Hips);
+	const FVector Raw = Now.GetLocation();
+	const double Size = Bones->HipsRest.Z / ClipHips;
+	if (Entry.Mode == EBCPoseMode::Board)
+	{
+		const FBCBoardFrame& Board = Frame->Board;
+		// Getting in runs away from the origin to the seat, getting out from the seat behind it to the origin. The nose of the car is on the
+		// left of somebody who faces the left door.
+		const double Ahead = Board.bLeaving ? -1.0 : 1.0;
+		const FVector Made(ClipSeat.X * (Board.bLeftSide ? -1.0 : 1.0) * Ahead, ClipSeat.Y * Ahead, ClipSeat.Z);
+		const double Share = FMath::SmoothStep(0.0, 1.0, FMath::Clamp(Raw.Y * Ahead / ClipSeat.Y, 0.0, 1.0));
+		Now.SetLocation(FMath::Lerp(Raw * Size, Raw + Board.Seat - Made, Share));
+		Now = Now * Board.ToComponent;
+	}
+	else if (Entry.Mode == EBCPoseMode::Seat)
+	{
+		// Made with the hips where they are when standing; here they belong on the seat.
+		Now.SetLocation(Frame->SeatPoint + (Raw - FVector(0.0, 0.0, ClipHips)) * Size);
+	}
+	else
+	{
+		Now.SetLocation(Raw * Size);
+	}
+	Edit.Set(Bones->Index[BCBone::Hips], Now);
+}
+
 void FBCLocomotionNode::EvaluateClips(FPoseContext& Output)
 {
 	float Sum = 0.f;
@@ -429,6 +591,7 @@ void FBCLocomotionNode::EvaluateClips(FPoseContext& Output)
 		{
 			FAnimationPoseData Data(Output);
 			Entry.Animation->GetAnimationPose(Data, Extract);
+			PlaceHips(Output.Pose, Entry);
 			Sum = Entry.Weight;
 			continue;
 		}
@@ -436,6 +599,7 @@ void FBCLocomotionNode::EvaluateClips(FPoseContext& Output)
 		Next.ResetToRefPose();
 		FAnimationPoseData NextData(Next);
 		Entry.Animation->GetAnimationPose(NextData, Extract);
+		PlaceHips(Next.Pose, Entry);
 
 		FPoseContext Before(Output);
 		Before.Pose.CopyBonesFrom(Output.Pose);
@@ -457,7 +621,9 @@ FBCBodyShape FBCLocomotionNode::Shape(const FBCPoseEdit& Reference) const
 	const float SideSign[2] = { -1.f, 1.f };
 	const float Leg = FMath::Max(40.f, static_cast<float>(Reference.At(UpperLegL).Z - FootRef[0].Z));
 	const float ShoulderZ = static_cast<float>(Reference.At(UpperArmL).Z);
-	const float Breath = FMath::Sin(Clock * 1.6f);
+	const float Breath = FMath::Sin(Clock * 1.6f + Frame->Seed);
+	// -1 to 1: who is left-handed, whose feet stand wider, on which leg the weight is now
+	const float Odd = FMath::Sin(Frame->Seed * 7.3f);
 
 	FBCBodyShape S;
 	S.Hips = HipsRef;
@@ -470,20 +636,28 @@ FBCBodyShape FBCLocomotionNode::Shape(const FBCPoseEdit& Reference) const
 	switch (Frame->Mode)
 	{
 	case EBCPoseMode::Ground:
+	case EBCPoseMode::Board:
 	case EBCPoseMode::Cover:
 	{
 		const float Run = FMath::GetMappedRangeValueClamped(FVector2f(180.f, 560.f), FVector2f(0.f, 1.f), Frame->Speed);
 		const float Move = FMath::Clamp(Frame->Speed / 90.f, 0.f, 1.f);
 		const bool bLow = Frame->bCrouched || (Frame->Mode == EBCPoseMode::Cover && Frame->bLowCover);
-		const float Stance = FMath::Lerp(0.62f, 0.36f, Run);
-		const float Stride = (bLow ? 60.f : FMath::Lerp(62.f, 105.f, Run)) * Move;
+		// A foot on the ground must travel back exactly as far as the body goes ahead meanwhile, or it slides.
+		const float Stance = FMath::Lerp(0.62f, 0.26f, FMath::Pow(Run, 0.6f));
+		const float Stride = Stance * CycleLength() * Move;
+		const float Rest = 1.f - Move;
+		const float Shift = FMath::PerlinNoise1D(Clock * 0.13f + Frame->Seed * 3.f) * 1.6f * Rest * (bLow ? 0.3f : 1.f);
+		const float Weight = FMath::Clamp(Shift, -1.f, 1.f);
 		const float Lift = FMath::Lerp(11.f, 34.f, Run) * Move;
 		const FVector Way = Frame->Speed > 5.f ? (F * Frame->LocalVelocity.X + R * Frame->LocalVelocity.Y).GetSafeNormal() : F;
 		const float Bob = FMath::Cos(Phase * 4.f * UE_PI) * FMath::Lerp(1.6f, 4.5f, Run) * Move;
 
 		S.Hips.Z -= (bLow ? Leg * 0.36f : FMath::Lerp(1.5f, 7.f, Run)) + Bob - Breath * 0.25f;
 		S.Hips += R * (FMath::Sin(Phase * 2.f * UE_PI) * -1.8f * Move);
-		S.HipsTurn = Around(UpAxis, FMath::Cos(Phase * 2.f * UE_PI) * 5.f * Move);
+		// Standing: the weight wanders from one leg to the other, the hip on that side rises, the shoulders balance.
+		S.Hips += R * (Weight * 4.2f) - UpAxis * (FMath::Abs(Weight) * 1.f) + F * (0.6f * FMath::PerlinNoise1D(Clock * 0.21f + Frame->Seed) * Rest);
+		S.HipsTurn = Around(UpAxis, FMath::Cos(Phase * 2.f * UE_PI) * 5.f * Move + Odd * 3.f * Rest) * Around(F, Weight * 3.2f);
+		S.SpineSide = -Weight * 3.5f;
 		S.SpinePitch = FMath::Lerp(1.f, 13.f, Run) + (bLow ? 24.f : 0.f) + Breath * 0.6f;
 		S.SpineTwist = -FMath::Cos(Phase * 2.f * UE_PI) * FMath::Lerp(6.f, 11.f, Run) * Move;
 		for (int32 Side = 0; Side < 2; ++Side)
@@ -491,11 +665,13 @@ FBCBodyShape FBCLocomotionNode::Shape(const FBCPoseEdit& Reference) const
 			const FVector P = Step(Phase + (Side == 0 ? 0.f : 0.5f), Stance);
 			S.Foot[Side] += Way * (P.X * Stride) + UpAxis * (P.Y * Lift) - R * (SideSign[Side] * 3.f * Move);
 			S.FootPitch[Side] = static_cast<float>(P.Z) * FMath::Lerp(18.f, 38.f, Run) * Move;
+			S.Foot[Side] += (F * ((Side == 0 ? 2.5f : -2.5f) * Odd) + R * (SideSign[Side] * (1.2f + Odd))) * Rest;
 			if (bLow && Frame->Speed < 10.f)
 			{
 				S.Foot[Side] += F * (Side == 0 ? 22.f : -14.f);
 			}
-			const float Swing = FMath::Cos(Phase * 2.f * UE_PI) * (Side == 0 ? -1.f : 1.f) * Move;
+			// The arms come a moment after the legs, and one always swings wider.
+			const float Swing = FMath::Cos(Phase * 2.f * UE_PI - 0.25f) * (Side == 0 ? -1.f : 1.f) * Move * (1.f + 0.14f * Odd * SideSign[Side]);
 			const FVector Shoulder = HipsRef + R * (SideSign[Side] * 21.f) + UpAxis * (ShoulderZ - static_cast<float>(HipsRef.Z));
 			S.Hand[Side] = Shoulder + UpAxis * (S.Hips.Z - HipsRef.Z)
 				+ F * (FMath::Lerp(6.f, 20.f, Run) + Swing * FMath::Lerp(20.f, 32.f, Run) + S.SpinePitch * 0.7f)
@@ -563,8 +739,7 @@ FBCBodyShape FBCLocomotionNode::Shape(const FBCPoseEdit& Reference) const
 	case EBCPoseMode::Seat:
 	{
 		const bool bAstride = Frame->SeatPose == EBCSeatPose::Horse || Frame->SeatPose == EBCSeatPose::Motorcycle;
-		const float Lean = static_cast<float>(FMath::Clamp(Frame->Acceleration.Y, -900.0, 900.0)) * 0.008f;
-		S.HipsTurn = Around(F, Lean * 0.4f) * Around(R, bAstride ? 0.f : -12.f);
+		S.HipsTurn = Around(R, bAstride ? 0.f : -12.f);
 		S.SpinePitch = (Frame->SeatPose == EBCSeatPose::Motorcycle ? 22.f : bAstride ? 4.f : -2.f) + (Frame->bDead ? 38.f : 0.f) + Breath * 0.6f;
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
@@ -617,10 +792,17 @@ void FBCLocomotionNode::EvaluateShape(FPoseContext& Output)
 	Edit.Turn(Hips, S.HipsTurn);
 	const FVector BodyRight = S.HipsTurn.RotateVector(R);
 	const FVector BodyUp = S.HipsTurn.RotateVector(UpAxis);
-	Edit.Turn(Spine, Around(BodyRight, S.SpinePitch * 0.45f) * Around(BodyUp, S.SpineTwist * 0.4f));
-	Edit.Turn(Chest, Around(BodyRight, S.SpinePitch * 0.55f) * Around(BodyUp, S.SpineTwist * 0.6f));
+	const FQuat Side = Around(F, -S.SpineSide * 0.5f);
+	Edit.Turn(Spine, Side * Around(BodyRight, S.SpinePitch * 0.45f) * Around(BodyUp, S.SpineTwist * 0.4f));
+	Edit.Turn(Chest, Side * Around(BodyRight, S.SpinePitch * 0.55f) * Around(BodyUp, S.SpineTwist * 0.6f));
 	Edit.Turn(Neck, Around(BodyRight, -S.SpinePitch * 0.5f));
 	Edit.Turn(Head, Around(BodyRight, -S.SpinePitch * 0.35f));
+
+	FBCFingers Loose;
+	Loose.Bend[1] += 6.f * FMath::Sin(Frame->Seed * 5.f);
+	Loose.Bend[4] += 8.f * FMath::Sin(Frame->Seed * 3.f);
+	Edit.Curl(0, Loose, 1.f);
+	Edit.Curl(1, Loose, 1.f);
 
 	Edit.Reach(UpperLegL, LowerLegL, FootL, S.Foot[0], F, 1.f);
 	Edit.Reach(UpperLegR, LowerLegR, FootR, S.Foot[1], F, 1.f);
@@ -628,29 +810,29 @@ void FBCLocomotionNode::EvaluateShape(FPoseContext& Output)
 	Edit.SetRotation(FootR, Around(R, -S.FootPitch[1]) * FootTurn[1]);
 
 	// Elbows point back and a little out. The hand follows the forearm, so its own rotation goes with it.
-	const int32 Arms[2][3] = { { UpperArmL, LowerArmL, HandL }, { UpperArmR, LowerArmR, HandR } };
-	for (int32 Side = 0; Side < 2; ++Side)
+	for (int32 Hand = 0; Hand < 2; ++Hand)
 	{
-		if (!Bones->Has(Arms[Side][1]) || !Bones->Has(Arms[Side][2]))
+		const int32* Chain = Arm[Hand];
+		if (!Bones->Has(Chain[2]) || !Bones->Has(Chain[3]))
 		{
 			continue;
 		}
-		// The models are made with raised arms. Collarbones sink when the arms hang: about 11 degrees, and 3 when the hand is at shoulder height.
-		const int32 Collar = Side == 0 ? ShoulderL : ShoulderR;
-		if (Bones->Has(Collar))
+		// The models are made with raised arms. Collarbones sink when the arms hang: about 11 degrees, 3 when the hand is at shoulder height,
+		// and they rise with a hand that goes higher.
+		if (Bones->Has(Chain[0]))
 		{
-			const FVector Joint = Edit.At(Arms[Side][0]);
-			const double Reach = FMath::Max(1.0, FVector::Dist(Joint, Edit.At(Arms[Side][1])) + FVector::Dist(Edit.At(Arms[Side][1]), Edit.At(Arms[Side][2])));
-			const float Hang = FMath::Clamp(static_cast<float>((Joint.Z - S.Hand[Side].Z) / Reach), 0.f, 1.f);
-			const FVector Down = FVector::CrossProduct(Joint - Edit.At(Collar), -UpAxis);
+			const FVector Joint = Edit.At(Chain[1]);
+			const double Length = FMath::Max(1.0, FVector::Dist(Joint, Edit.At(Chain[2])) + FVector::Dist(Edit.At(Chain[2]), Edit.At(Chain[3])));
+			const float Hang = FMath::Clamp(static_cast<float>((Joint.Z - S.Hand[Hand].Z) / Length), -1.f, 1.f);
+			const FVector Down = FVector::CrossProduct(Joint - Edit.At(Chain[0]), -UpAxis);
 			if (!Down.IsNearlyZero(0.01))
 			{
-				Edit.Turn(Bones->Index[Collar], Around(Down, FMath::Lerp(3.f, 11.f, Hang)));
+				Edit.Turn(Chain[0], Around(Down, Hang >= 0.f ? FMath::Lerp(3.f, 11.f, Hang) : FMath::Lerp(3.f, -12.f, -Hang)));
 			}
 		}
-		const FTransform HandLocal = Output.Pose[Bones->Index[Arms[Side][2]]];
-		Edit.Reach(Arms[Side][0], Arms[Side][1], Arms[Side][2], S.Hand[Side], -F + R * (Side == 0 ? -0.35f : 0.35f) - UpAxis * 0.4f, 1.f);
-		Output.Pose[Bones->Index[Arms[Side][2]]] = HandLocal;
+		const FTransform HandLocal = Output.Pose[Bones->Index[Chain[3]]];
+		Edit.Reach(Chain[1], Chain[2], Chain[3], S.Hand[Hand], -F + R * (Hand == 0 ? -0.35f : 0.35f) - UpAxis * 0.4f, 1.f);
+		Output.Pose[Bones->Index[Chain[3]]] = HandLocal;
 	}
 }
 
@@ -684,6 +866,14 @@ void FBCLocomotionNode::Evaluate_AnyThread(FPoseContext& Output)
 				Output.Pose[Bone].BlendWith(Computed.Pose[Bone], ShapeWeight);
 			}
 		}
+	}
+	// Back to the measure of the clips: action clips and matched poses come in it, and FBCBodyNode turns all of it into this person's own.
+	if (Bones->Has(BCBone::Hips))
+	{
+		FBCPoseEdit Edit(Output.Pose, *Bones);
+		FTransform Now = Edit.Get(BCBone::Hips);
+		Now.SetLocation(Now.GetLocation() * (ClipHips / FMath::Max(1.0, Bones->HipsRest.Z)));
+		Edit.Set(Bones->Index[BCBone::Hips], Now);
 	}
 
 	if (Matcher && MatchWeight > 0.001f)

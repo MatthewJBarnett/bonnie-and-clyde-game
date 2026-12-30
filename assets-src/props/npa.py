@@ -163,7 +163,7 @@ def tidy(spec): return (spec[0], {k: v for k, v in spec[1].items() if k in ('col
 def surface(spec):
     spec = tidy(spec); key = f'{spec[0]}_{seedof(spec) & 0xffff:04x}'
     if key in DEFS: return key
-    p = dict(spec[1]); p['seed'] = seedof(spec) % 9973; fs = [os.path.join(TEX, f'T_{key}_{x}.jpg') for x in ('BC', 'ORM', 'N')]; jf = os.path.join(TMP, 'tex', key + '.json'); ver = 'p3'
+    p = dict(spec[1]); p['seed'] = seedof(spec) % 9973; fs = [os.path.join(TEX, f'T_{key}_{x}.jpg') for x in ('BC', 'ORM', 'N')]; jf = os.path.join(TMP, 'tex', key + '.json'); ver = 'p4'
     if os.path.exists(jf) and all(map(os.path.exists, fs)) and json.load(open(jf))['v'] == ver: d = json.load(open(jf))
     else:
         c, r, m, h, S, _k = ptex.KIND[spec[0]](p, 1024); st = 1.; avg = writemaps(fs, c, r, m, h, S / 1024, S / 1024); d = dict(v=ver, S=S, avg=avg); os.makedirs(os.path.dirname(jf), exist_ok=True); json.dump(d, open(jf, 'w'))
@@ -246,6 +246,7 @@ def finish(a, tags, notes, col, views, chunks, floor):
     pts = np.concatenate([np.array(n['v']) for n in nodes.values()]); size = np.ptp(pts, axis=0); dg = float(np.linalg.norm(size))
     if chunks:
         for k, n in nodes.items(): q = np.array(n['v']); c = (q.min(0) + q.max(0)) / 2; c[2] = q[:, 2].min() if a.names else c[2]; n['v'] = [tuple(x) for x in q - c]; n['o'] = tuple(c)
+    if '--texonly' in sys.argv: print('textures', a.name, flush=True); return
     # gentle deformation: boards warp, sheet metal dents
     class B: pass
     b = B(); b.nodes = nodes; b.name = a.name; b.empties = a.empties; r = random.Random(a.seed); ds = [(np.array(pts[r.randrange(len(pts))]), r.uniform(.03, .09), r.uniform(.001, .0045) * a.dent) for _ in range(int(min(50, 5 + dg * 9)))]; am = min(.0022, .0016 * dg + .0004)
@@ -260,7 +261,7 @@ def finish(a, tags, notes, col, views, chunks, floor):
     else: b.cols = [(c, z) for z, c in col] if col is not None else [((info['lo'] + info['hi']) / 2, info['hi'] - info['lo'])]
     if '--noexport' not in sys.argv: export.save(b, a, prims, O, info, tags, notes, chunks)
     if any(x.startswith('--look') for x in sys.argv):
-        mid = V((info['lo'] + info['hi']) / 2); rad = np.linalg.norm(info['hi'] - info['lo']) / 2; vs = [(tuple(mid + V(v).normalized() * rad * 3.6), tuple(mid), 55) if not hasattr(v[0], '__len__') else v for v in (views or ((-.9, -1.5, .55),))]; export.LK.look(a.name, prims, O, list(enumerate(vs)), info['lo'][2] if chunks or not floor else 0.)
+        mid = V((info['lo'] + info['hi']) / 2); rad = np.linalg.norm(info['hi'] - info['lo']) / 2; vs = [(tuple(mid + V(v).normalized() * rad * 4.1), tuple(mid), 55) if not hasattr(v[0], '__len__') else v for v in (views or ((-.9, -1.5, .55),))]; export.LK.look(a.name, prims, O, list(enumerate(vs)), info['lo'][2] if chunks or not floor else 0.)
     print('done', a.name, f'{time.time() - t0:.0f}s', flush=True)
 def planar(x0, z0, x1, z1, back=False, axis='x', only=None):
     def f(co, n):

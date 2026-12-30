@@ -220,6 +220,9 @@ protected:
 	UFUNCTION() void OnRep_Music();
 
 private:
+	/** The automatic test looks at where the task is. */
+	friend class FBCSliceBot;
+
 	// ---- BCMissionRunServer.cpp: course of the run
 	void ServerTick(float DeltaSeconds);
 	void SetPhase(EBCRunPhase NewPhase);

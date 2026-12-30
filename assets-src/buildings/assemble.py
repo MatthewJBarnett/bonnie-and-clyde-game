@@ -242,7 +242,17 @@ def courthouse():
 def farm_house(): return gable_house('farm_house', 3, 4, tint=dict(siding='e6e1d2', trim='d9d0b8', door_paint='3d4a3a'), roof='cedar')
 def shotgun_house(): return gable_house('shotgun_house', 2, 4, front=('w', 'd'), tint=dict(siding='8a9aa3', trim='e4dcc8', door_paint='7a2a20'), roof='rust', chimney='chimney_pipe', seed=2)
 def shack_house(): a = gable_house('shack_house', 2, 3, wall='shack', front=('w', 'd'), roof='roll', chimney='chimney_pipe', corner='shack_corner', win='win_w4_broken', tint=dict(siding='8d8577', trim='a59a84'), seed=3); return a
-ALL = [dallas_hardware, dallas_drugs, dallas_palace, dallas_dry_goods, dallas_bank, dallas_hotel, joplin_saloon, joplin_drugs, joplin_white, joplin_bank, joplin_hideout, tourist_court, church, depot, courthouse, farm_house, shotgun_house, shack_house]
+def street(name, B):
+    a = Asm(name); x = 0
+    for f, dz in B: b = f(); a.add(b, x + b.W / 2, b.D / 2, dz); x += b.W
+    a.W = x; return a
+def street_dallas():
+    """One side of a Dallas block."""
+    return street('street_dallas', [(dallas_dry_goods, 0), (dallas_hardware, 0), (dallas_drugs, 0), (dallas_palace, 0), (dallas_hotel, 0)])
+def street_joplin():
+    """Joplin main street, stepping up the hill."""
+    return street('street_joplin', [(joplin_white, 0), (joplin_drugs, .5), (joplin_saloon, 1.0), (joplin_bank, 1.6)])
+ALL = [street_dallas, street_joplin, dallas_hardware, dallas_drugs, dallas_palace, dallas_dry_goods, dallas_bank, dallas_hotel, joplin_saloon, joplin_drugs, joplin_white, joplin_bank, joplin_hideout, tourist_court, church, depot, courthouse, farm_house, shotgun_house, shack_house]
 def scene(which, night=False):
     from bscene import Scene
     S = Scene(night=night); T = lambda a, x=0, y=0, z=0, rot=0: [S.put(get(r['piece']), r['x'], r['y'], r['z'], r['rot'], r['swap'], r['tint']) for r in Asm('t').add(a, x, y, z, rot).rows]

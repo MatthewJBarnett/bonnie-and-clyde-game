@@ -279,7 +279,7 @@ calvin: It's got my name on it, Mr. Rusk. Every Friday.`)},
   label('barred'),
   {type:'eliminate',keys:['mineguard_0','mineguard_1'],checkpoint:true,music:'shootout',objective:'Mr. Odom has seen you, and barred himself in the pay shack. Put down his guards',
     spawn:[ped('mineguard','guard','Company guard',F('commerce_mine',14,6),{count:2,spread:7,behavior:'hostile',weapon:'shotgun',faction:'guard'})],say:L(`mineguard_0: That's the car! That's the one that's been behind him since the bank!`)},
-  {type:'interact',at:F('commerce_mine',22,6),prompt:'Kick the shack door in',hold:3,objective:'Get into the pay shack'},
+  {type:'destroy',keys:['shack_door'],objective:'Get into the pay shack. The door is company work, and will not take much',spawn:[{key:'shack_door',type:'prop',prop:'crate',at:F('commerce_mine',22,6)}]},
   label('odom'),
   {type:'hold_up',key:'stroud',checkpoint:true,objective:'Ask Mr. Odom where the dollars go',failIf:[{dead:'stroud'}],spawn:[ped('stroud','banker','Virgil Odom',F('commerce_mine',22,4),{essential:true})],say:[
      ['bonnie','Morning, Mr. Odom. We\'re from the deductions department.',{any:true,dillinger:'Morning, Mr. Odom. Deductions department.',st_clair:'Good morning, Mr. Odom. I\'m from the deductions department.'}],['stroud','I only carry it! Superintendent Kell has a cage down the Number Four drift. The old workings. It goes out the quarry side at night. I keep a list, every dollar, I keep a list!'],
@@ -712,7 +712,7 @@ wire_dep: My mother's got her burying money in that bank. You'll excuse me. You'
    {type:'hold_up',key:'nix',objective:'Ask the quartermaster where his rifles are',failIf:[{dead:'nix'}],say:[
      ['nix','Oh, no. You\'re early. You were supposed to trip the wire on your way out.'],['clyde','Say that again.',{any:true,dillinger:'Hold on, Corporal. Say that again, slower.',kelly:'A famous one? ...How famous?'}],
      ['nix','Captain Teller\'s been selling them. A year now. The inspector comes tomorrow and there\'s sixty rifles gone, so there had to be a burglary. A famous one. He\'s outside. He\'s got nine men and a photographer.']]},
-   {type:'interact',at:In('dallas_armory',5,-3),prompt:'Take the stores ledger',hold:1.5,objective:'Take the quartermaster\'s ledger',checkpoint:true,say:[['bonnie','Sign here, Corporal. "Received, one lesson."',{any:true,st_clair:'Sign here, Corporal. "Received, one lesson." And date it.'}],['nix','I\'ve a wife at her mother\'s in Waco. I might go there now.'],['clyde','I\'d run.',{any:true,floyd:'I\'d run, son.'}]]},
+   {type:'collect',keys:['q_ledger'],objective:'Take the quartermaster\'s ledger. The Corporal would like you to sign for it',checkpoint:true,spawn:[pick('q_ledger','notebook',In('dallas_armory',5,-3),'The stores ledger')],say:[['bonnie','Sign here, Corporal. "Received, one lesson."',{any:true,st_clair:'Sign here, Corporal. "Received, one lesson." And date it.'}],['nix','I\'ve a wife at her mother\'s in Waco. I might go there now.'],['clyde','I\'d run.',{any:true,floyd:'I\'d run, son.'}]]},
   {type:'choice',prompt:'You know where the wire is now. Outside: a captain, nine men and a photographer, waiting for somebody famous.',checkpoint:true,options:[
     {id:'coats',text:'Put on guardsmen\'s greatcoats, and walk out past the camera',goto:'coats',effects:{flags:{rob_inv_portrait:true}}},
     {id:'drain',text:'Go back down the drain. It has been raining for three hours',goto:'drain'},

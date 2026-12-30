@@ -473,8 +473,10 @@ def stand_ins(plan, spawn, slots):
             continue
         blocks = [(0, 0, -20, b['d'], b['w'], 38)]
         for m in b.get('marks', ()):
-            if m['t'] == 'counter' and not m.get('outside'):
-                blocks.append((m['x'] + 60, m['y'], 50, 40, 160, 100))
+            if m['t'] == 'counter':
+                # The marker is where the customer stands, facing the counter.
+                c, d = round(math.cos(math.radians(m['r']))), round(math.sin(math.radians(m['r'])))
+                blocks.append((m['x'] + 60 * c, m['y'] + 60 * d, 50, 40 if c else 160, 160 if c else 40, 100))
         part = boxes(spawn, 'StandIn_' + b['id'], (b['x'], b['y'], b['z']), blocks, slots.get(unreal.Name('Walk')))
         part.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=b['yaw']), False)
         warn(f"{b['loc']}: only a floor and a counter")

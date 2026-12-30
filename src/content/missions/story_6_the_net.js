@@ -55,9 +55,14 @@ st('enter',{vehicle:'mud_ford',objective:'The cable has pulled her free. Put the
   pick('Second fork. A church, or a covered bridge. "Pretty church," says the chief, to nobody. He has not said a pleasant thing all day.',[
    ['church','He is sending us to the church. Take the bridge','fork_done',{st_read_boyle_twice:true}],
    ['bridge','He really does like the church. Take the church','fork_two_wrong',{st_church_supper:true}]],{timeLimit:16}),
-  label('fork_two_wrong'),st('sneak',{at:on('commerce_mine','drive_diner',.8),inVehicle:true,radius:14,detectors:['ladies_0','ladies_1','posse_cook'],heat:0,objective:'It is a church, and forty men with rifles are having breakfast on its lawn. Drive by as if you had come about the organ',failIf:[{dead:'boyle'}],onFail:{heat:2},spawn:[ped('ladies','woman_town',on('commerce_mine','drive_diner',.68),{name:'Lady of the church, with eggs',count:2,spread:7,behavior:'work',faction:'civilian',essential:true}),ped('posse_cook','farmer',on('commerce_mine','drive_diner',.7),{name:'Man with a rifle and a plate',behavior:'guard',faction:'civilian',essential:true})],say:`ladies_0: Have you eaten?
-   bonnie: Yes, thank you, ma'am!
-   boyle: ...I'd have liked an egg.`}),
+  label('fork_two_wrong'),use('@ladies_0','Take four plates, and say thank you','It is a church, and forty men with rifles are having breakfast on its lawn. A lady has stepped into the road with a tray. She will not have it said that anybody went by hungry',{hold:2,heat:0,inVehicle:false,failIf:[{dead:'boyle'}],spawn:[ped('ladies','woman_town',on('commerce_mine','drive_diner',.68),{name:'Lady of the church, with eggs',count:2,spread:7,behavior:'work',faction:'civilian',essential:true}),ped('posse_cook','farmer',on('commerce_mine','drive_diner',.7),{name:'Man with a rifle and a plate',behavior:'guard',faction:'civilian',essential:true})],say:`ladies_0: Have you eaten?
+   bonnie: No ma'am. It's very kind of you.
+   ladies_0: And the gentleman in the back? He looks poorly.
+   boyle: I'm... I'm his uncle.
+   posse_cook: You folks see a black Ford?
+   clyde: Which way was it going?
+   posse_cook: I wish I knew.
+   boyle: (When they are round the bend.) ...That was a good egg.`}),
   label('fork_done'),
   ...branch([['st_read_boyle_twice',talk(`boyle: How'd you know?
    bonnie: I waited tables. You've got a face like a menu, Chief.`,{heat:0})]]),
@@ -87,7 +92,12 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
  blurb:'A new car the colour of sand, a poem with no last line, and an evening in a field with everyone who ever loved them.',
  setup:{hour:16,weather:'clear',heat:0,character:'clyde',teleport:'dallas_mansion'},
  stages:[
-  st('sneak',{at:R('dallas_mansion',18,4),detectors:['gardener'],objective:'There is a tan Ford V8 in the drive on Swiss Avenue. Get to it without the gardener noticing',spawn:[parked('tan_ford','ford_v8_sedan','dallas_mansion',18,{color:0xb9a98a,locked:true}),ped('gardener','worker',F('dallas_mansion',-8,8),{name:'Gardener',behavior:'work',essential:true})],say:`bonnie: That one. That's a car for going to see your mother in.`}),
+  talk(`gardener: Help you?
+   bonnie: Are those your roses? I had to stop. I made him stop.
+   gardener: They're HER roses. I just do all the work. ...Which one do you like?
+   bonnie: That one. That's nobody's idea of a rose. It's only trying.
+   gardener: (Cutting it.) That's what I say. She wants it out. Here. ...Is your husband admiring the car?
+   bonnie: He's never seen one so clean.`,{with:'gardener',objective:'There is a tan Ford V8 in the drive on Swiss Avenue, and a gardener ten feet from it. One of you talks to the gardener',music:'romance',spawn:[parked('tan_ford','ford_v8_sedan','dallas_mansion',18,{color:0xb9a98a,locked:true}),ped('gardener','worker',F('dallas_mansion',-8,8),{name:'Gardener',behavior:'work',essential:true})]}),
   st('minigame',{game:'hotwire',opts:{difficulty:2},objective:'Start her'}),
   st('enter',{vehicle:'tan_ford',objective:'Take the wheel'}),
   go('west_dallas_scrap','Change the plates at the scrapyard',{inVehicle:true,checkpoint:true,say:`clyde: Twenty-three hundred miles on her. She's a baby.
@@ -98,7 +108,9 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
    clyde: What'd he ask you?
    tully: One thing. He asked had I ever seen you walk anywhere.
    clyde: What'd you tell him?
-   tully: I said I never had. He thanked me for it.`}),
+   tully: I said I never had. He thanked me for it.
+   clyde: Well. Here's one he hasn't got written down.
+   bonnie: Hello, Ford. You're a secret.`}),
   ...branch([['st_trail_west',talk(`tully: Had dust in his cuffs. Kansas dust, or Cimarron. He'd been a long way to look at nothing.
    bonnie: I wrote him a verse.
    tully: He had it folded in his hatband.`)],['st_trail_north',talk(`tully: He asked me did I know anything about a goat.
@@ -110,10 +122,11 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
    clyde: ...He say that?
    tully: In the paper.`)]]),
   st('photograph',{at:R('west_dallas_church',0,4),objective:'Look over the district from the church. Count the parked cars with men in them'}),
+  talk(`tully: (He has walked over, wiping his hands.) If it's your mothers you're looking at, they'll be out by the laundry van, five o'clock. Nell fixed it. All seven of those fellas send her their shirts.`),
   talk(`clyde: Four on Emma's street. Three on ours. None on the river road.
    bonnie: That's kind of them. Leaving us one.
    clyde: That's what I don't like about it.`),
-  pick('The river road is empty. Somebody has been careful to leave it empty. And the mothers are still behind their curtains, with a car on each end of the street.',[
+  pick('The river road is empty. Somebody has been careful to leave it empty. The mothers may get out by the laundry van, or they may not.',[
    ['river','Take the river road. If he wanted you here, he would have you','river',{st_took_river:true}],
    ['long','Go the long way, by the cement works and the rows','rows',{st_took_long:true}],
    ['decoy','They know every car but this one. Drive it past Emma\'s gate, and lead them all away','decoy',{st_took_decoy:true}]]),
@@ -236,7 +249,7 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
   st('buy',{item:'coffee',count:2,at:'gibsland_cafe',objective:'Two coffees',say:`rosa: You're the lady from the Cole place. With the husband who tips.`}),
   talk(`odessa: Sit down, child. That's it. My grandson cuts timber for the sheriff's cousin. He says there's four strangers at the hotel in Arcadia who fish all day and don't own a pole.
    bonnie: Why are you telling me?
-   odessa: You carried my basket. I don't know your name, and I don't mean to learn it. I'm only an old woman talking about fishing.`,{with:'odessa',objective:'The old woman on the bench has patted the seat beside her'}),
+   odessa: You carried my basket. I don't know your name, and I don't mean to learn it. I'm only an old woman talking about fishing. But don't you carry that home by yourself, now. A thing like that wants two.`,{with:'odessa',objective:'The old woman on the bench has patted the seat beside her'}),
   pick('Four strangers with no poles. Clyde is over the road, buying screws. For a shelf.',[
    ['tell','Tell him everything','told',{st_warned_clyde:true}],
    ['shelf','He is choosing the screws one by one. Tell him another day','shelf',{st_kept_quiet:true}]]),

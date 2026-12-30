@@ -65,4 +65,6 @@ def export(name, sp, c, B, objs):
         'notes': sp['notes'] + ' Doors, hood_l/hood_r (children of hood), fenders, boards, lamps, bumpers, spare, engine and glass are separate nodes with their origin at the hinge or mount. Repaint: lerp(BaseColor, BaseColor / default_paint * new_paint, mask.r); mask.g is dust, mask.b is wear. Normal maps in the glb use the glTF convention.'}); json.dump(sorted(d, key=lambda e: e['name']), open(cat, 'w'), indent=1); return f
 if __name__ == '__main__':
     a = sys.argv[1:]; mode = a[1] if len(a) > 1 else 'draft'; sh = a[2].split(',') if len(a) > 2 else ['fq', 'rq']
-    for n in (CARS if a[0] == 'all' else a[0].split(',')): main(n, mode, sh)
+    for n in (CARS if a[0] == 'all' else a[0].split(',')):
+        try: main(n, mode, sh)
+        except Exception: import traceback; print('FAILED', n, traceback.format_exc(), flush=True)

@@ -10,6 +10,7 @@
 #include "BCRobberySubsystem.generated.h"
 
 class ABCPlayerState;
+class FJsonObject;
 class UBCEconomyStateComponent;
 class UBCEconomySubsystem;
 class UBCWalletComponent;
@@ -103,6 +104,8 @@ struct FBCRobbery
 	TArray<FBCHeistMember> Crew;
 	TWeakObjectPtr<APawn> Leader;
 	double Started = 0.0;
+	/** After loading: until then nobody has left the place, however empty it is. */
+	double HeldUntil = 0.0;
 	/** Seconds since anybody of the crew was inside. */
 	float Outside = 0.f;
 	float Noise = 0.f;
@@ -148,6 +151,12 @@ public:
 	/** The fixer paid the captain. */
 	void SetBribed();
 	bool IsBribed() const { return bBribed; }
+
+	// ---- Save
+	/** Robberies that are going on now. */
+	void WriteTo(FJsonObject& Root) const;
+	/** Goes on with them: the people in the building are found again, and the crew has a minute to be there. */
+	void ReadFrom(const FJsonObject& Root);
 
 private:
 	UBCEconomySubsystem* GetEconomy() const;

@@ -1,0 +1,2404 @@
+{
+ "about": "Slot name in the GLB -> material. Colours are sRGB hex unless named linear. See KIT.md, \"Master material\".",
+ "groups": {
+  "brick": [
+   "brick_red",
+   "brick_brown",
+   "brick_buff",
+   "brick_white"
+  ],
+  "paint": [
+   "trim",
+   "siding",
+   "door_paint",
+   "metal_trim",
+   "plaster",
+   "stucco",
+   "tin_ceiling",
+   "canvas",
+   "curtain"
+  ],
+  "shingle": [
+   "asphalt",
+   "asphalt_green"
+  ]
+ },
+ "palettes": {
+  "siding": [
+   "e6e1d2",
+   "d9d2bf",
+   "e2d3a8",
+   "a9b39a",
+   "7f9078",
+   "8a9aa3",
+   "cdb06a",
+   "8c3a2a",
+   "7a2a20",
+   "9a9184"
+  ],
+  "trim": [
+   "e4dcc8",
+   "d9d0b8",
+   "4a5a46",
+   "5a3a2c",
+   "cfc6ae",
+   "3e4a52"
+  ],
+  "door_paint": [
+   "3d4a3a",
+   "5a2f22",
+   "2f3b45",
+   "6b4a2e",
+   "7a2a20",
+   "4a4038"
+  ],
+  "metal_trim": [
+   "b9ae94",
+   "8d8a7c",
+   "6f7a68",
+   "5b4636",
+   "a9a08a"
+  ],
+  "canvas": [
+   "5b6b4a",
+   "7a3a2c",
+   "3f5566",
+   "8a6a3a",
+   "6a6a5a"
+  ],
+  "stucco": [
+   "dccdaa",
+   "d8c4a0",
+   "c9b393",
+   "e0d8c4",
+   "c79f7c"
+  ],
+  "plaster": [
+   "d8ceb4",
+   "c9b98f",
+   "a8b09a",
+   "b99a80",
+   "b9c0ae"
+  ],
+  "tin_ceiling": [
+   "e0d9c6",
+   "c9bfa0",
+   "b8b49c"
+  ]
+ },
+ "slots": {
+  "brick_red": {
+   "avg_color_linear": [
+    0.1857,
+    0.0612,
+    0.0347
+   ],
+   "metres_per_tile": 0.8,
+   "base_color": "textures/T_brick_BC.jpg",
+   "normal": "textures/T_brick_N.jpg",
+   "orm": "textures/T_brick_ORM.jpg",
+   "palette": [
+    "a0644e",
+    "945947",
+    "a46c54",
+    "8a5243",
+    "aa755d",
+    "985c49",
+    "7d4a3f",
+    "a2634c",
+    "9c614d",
+    "905745"
+   ],
+   "group": "brick",
+   "id_variation": 0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.1,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 8,
+    "Palettes": [
+     [
+      0.3515,
+      0.1274,
+      0.0762
+     ],
+     [
+      0.2961,
+      0.0999,
+      0.063
+     ],
+     [
+      0.3712,
+      0.15,
+      0.0887
+     ],
+     [
+      0.2542,
+      0.0844,
+      0.0561
+     ],
+     [
+      0.402,
+      0.1779,
+      0.1095
+     ],
+     [
+      0.314,
+      0.107,
+      0.0666
+     ],
+     [
+      0.2051,
+      0.0685,
+      0.0497
+     ],
+     [
+      0.3613,
+      0.1248,
+      0.0723
+     ]
+    ],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "brick_brown": {
+   "avg_color_linear": [
+    0.1329,
+    0.0626,
+    0.0371
+   ],
+   "metres_per_tile": 0.8,
+   "base_color": "textures/T_brick_BC.jpg",
+   "normal": "textures/T_brick_N.jpg",
+   "orm": "textures/T_brick_ORM.jpg",
+   "palette": [
+    "8a6652",
+    "785345",
+    "946f59",
+    "6a4c42",
+    "9d7c61",
+    "815b4a",
+    "5e473e",
+    "8c634f"
+   ],
+   "group": "brick",
+   "id_variation": 0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.1,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 8,
+    "Palettes": [
+     [
+      0.2542,
+      0.1329,
+      0.0844
+     ],
+     [
+      0.1878,
+      0.0865,
+      0.0595
+     ],
+     [
+      0.2961,
+      0.159,
+      0.0999
+     ],
+     [
+      0.1441,
+      0.0723,
+      0.0545
+     ],
+     [
+      0.3372,
+      0.2016,
+      0.1195
+     ],
+     [
+      0.2195,
+      0.1046,
+      0.0685
+     ],
+     [
+      0.1119,
+      0.063,
+      0.0482
+     ],
+     [
+      0.2623,
+      0.1248,
+      0.0782
+     ]
+    ],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "brick_buff": {
+   "avg_color_linear": [
+    0.3254,
+    0.2197,
+    0.1155
+   ],
+   "metres_per_tile": 0.8,
+   "base_color": "textures/T_brick_BC.jpg",
+   "normal": "textures/T_brick_N.jpg",
+   "orm": "textures/T_brick_ORM.jpg",
+   "palette": [
+    "cdb48c",
+    "bfa47c",
+    "d6c29c",
+    "b2956c",
+    "c8ad86",
+    "dac9a6",
+    "a38760",
+    "c3aa82"
+   ],
+   "group": "brick",
+   "id_variation": 0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.1,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 8,
+    "Palettes": [
+     [
+      0.6105,
+      0.4564,
+      0.2623
+     ],
+     [
+      0.521,
+      0.3712,
+      0.2016
+     ],
+     [
+      0.6724,
+      0.5395,
+      0.3325
+     ],
+     [
+      0.4452,
+      0.3005,
+      0.15
+     ],
+     [
+      0.5776,
+      0.4179,
+      0.2384
+     ],
+     [
+      0.7011,
+      0.5841,
+      0.3813
+     ],
+     [
+      0.3663,
+      0.2423,
+      0.117
+     ],
+     [
+      0.5457,
+      0.402,
+      0.2232
+     ]
+    ],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "brick_white": {
+   "avg_color_linear": [
+    0.468,
+    0.4198,
+    0.3289
+   ],
+   "metres_per_tile": 0.8,
+   "base_color": "textures/T_paintmetal_BC.png",
+   "normal": "textures/T_paintmetal_N.jpg",
+   "orm": "textures/T_paintmetal_ORM.jpg",
+   "tint": "ded8c9",
+   "group": "brick",
+   "chip": "8a5140",
+   "id_variation": 0.05,
+   "roughness": 1.5,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     0.7305,
+     0.6867,
+     0.5841
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.025,
+    "RoughnessScale": 1.5,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.0823,
+     0.0513
+    ]
+   }
+  },
+  "mortar": {
+   "avg_color_linear": [
+    0.2362,
+    0.1763,
+    0.1065
+   ],
+   "metres_per_tile": 0.8,
+   "base_color": "textures/T_mortar_BC.jpg",
+   "normal": "textures/T_mortar_N.jpg",
+   "orm": "textures/T_mortar_ORM.jpg",
+   "tint_all": "d2c4ae",
+   "id_variation": 0.0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     0.6445,
+     0.552,
+     0.4233
+    ],
+    "Vary": 0.0,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "stone": {
+   "avg_color_linear": [
+    0.3648,
+    0.2915,
+    0.1753
+   ],
+   "metres_per_tile": 1.6,
+   "base_color": "textures/T_limestone_BC.jpg",
+   "normal": "textures/T_limestone_N.jpg",
+   "orm": "textures/T_limestone_ORM.jpg",
+   "tint_all": "eadfca",
+   "id_variation": 0.16,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     0.8228,
+     0.7379,
+     0.5906
+    ],
+    "Vary": 0.08,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "stone_dark": {
+   "avg_color_linear": [
+    0.0909,
+    0.0569,
+    0.0263
+   ],
+   "metres_per_tile": 1.6,
+   "base_color": "textures/T_limestone_BC.jpg",
+   "normal": "textures/T_limestone_N.jpg",
+   "orm": "textures/T_limestone_ORM.jpg",
+   "tint_all": "7d6a54",
+   "id_variation": 0.1,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     0.2051,
+     0.1441,
+     0.0887
+    ],
+    "Vary": 0.05,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "fieldstone": {
+   "avg_color_linear": [
+    0.2456,
+    0.1864,
+    0.1141
+   ],
+   "metres_per_tile": 1.2,
+   "base_color": "textures/T_fieldstone_BC.jpg",
+   "normal": "textures/T_fieldstone_N.jpg",
+   "orm": "textures/T_fieldstone_ORM.jpg",
+   "palette": [
+    "d9d1c2",
+    "bdb8ad",
+    "e0d0b2",
+    "c6ad8e",
+    "b0aba3",
+    "d8ccb6",
+    "cdbfa6",
+    "b9a48c"
+   ],
+   "id_variation": 0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.1,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 8,
+    "Palettes": [
+     [
+      0.6939,
+      0.6376,
+      0.5395
+     ],
+     [
+      0.5089,
+      0.4793,
+      0.4179
+     ],
+     [
+      0.7454,
+      0.6308,
+      0.4452
+     ],
+     [
+      0.5647,
+      0.4179,
+      0.2705
+     ],
+     [
+      0.4342,
+      0.4072,
+      0.3663
+     ],
+     [
+      0.6867,
+      0.6038,
+      0.4678
+     ],
+     [
+      0.6105,
+      0.521,
+      0.3813
+     ],
+     [
+      0.4851,
+      0.3712,
+      0.2623
+     ]
+    ],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "terracotta": {
+   "avg_color_linear": [
+    0.6241,
+    0.5491,
+    0.3949
+   ],
+   "metres_per_tile": 1.2,
+   "base_color": "textures/T_terracotta_BC.jpg",
+   "normal": "textures/T_terracotta_N.jpg",
+   "orm": "textures/T_terracotta_ORM.jpg",
+   "id_variation": 0.08,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.04,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "concrete": {
+   "avg_color_linear": [
+    0.307,
+    0.2838,
+    0.2365
+   ],
+   "metres_per_tile": 2.0,
+   "base_color": "textures/T_concrete_BC.jpg",
+   "normal": "textures/T_concrete_N.jpg",
+   "orm": "textures/T_concrete_ORM.jpg",
+   "id_variation": 0.1,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.05,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "trim": {
+   "avg_color_linear": [
+    0.5821,
+    0.5161,
+    0.3803
+   ],
+   "metres_per_tile": 1.2,
+   "base_color": "textures/T_paintwood_new_BC.png",
+   "normal": "textures/T_paintwood_new_N.jpg",
+   "orm": "textures/T_paintwood_new_ORM.jpg",
+   "tint": "e4dcc8",
+   "group": "paint",
+   "id_variation": 0.05,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     0.7758,
+     0.7157,
+     0.5776
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.025,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "siding": {
+   "avg_color_linear": [
+    0.5404,
+    0.4904,
+    0.3762
+   ],
+   "metres_per_tile": 1.2,
+   "base_color": "textures/T_paintwood_BC.png",
+   "normal": "textures/T_paintwood_N.jpg",
+   "orm": "textures/T_paintwood_ORM.jpg",
+   "tint": "e6e1d2",
+   "group": "paint",
+   "id_variation": 0.08,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     0.7913,
+     0.7529,
+     0.6445
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.04,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "door_paint": {
+   "avg_color_linear": [
+    0.035,
+    0.0494,
+    0.0279
+   ],
+   "metres_per_tile": 1.2,
+   "base_color": "textures/T_paintwood_new_BC.png",
+   "normal": "textures/T_paintwood_new_N.jpg",
+   "orm": "textures/T_paintwood_new_ORM.jpg",
+   "tint": "3d4a3a",
+   "group": "paint",
+   "id_variation": 0.05,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     0.0467,
+     0.0685,
+     0.0423
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.025,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "rawwood": {
+   "avg_color_linear": [
+    0.1971,
+    0.1586,
+    0.119
+   ],
+   "metres_per_tile": 1.6,
+   "base_color": "textures/T_rawwood_BC.jpg",
+   "normal": "textures/T_rawwood_N.jpg",
+   "orm": "textures/T_rawwood_ORM.jpg",
+   "id_variation": 0.42,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.21,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "darkwood": {
+   "avg_color_linear": [
+    0.0386,
+    0.0113,
+    0.0031
+   ],
+   "metres_per_tile": 1.6,
+   "base_color": "textures/T_oakfloor_BC.jpg",
+   "normal": "textures/T_oakfloor_N.jpg",
+   "orm": "textures/T_oakfloor_ORM.jpg",
+   "tint_all": "8a6a55",
+   "id_variation": 0.15,
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     0.2542,
+     0.1441,
+     0.0908
+    ],
+    "Vary": 0.075,
+    "RoughnessScale": 0.8,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "oakfloor": {
+   "avg_color_linear": [
+    0.1518,
+    0.0783,
+    0.0337
+   ],
+   "metres_per_tile": 1.6,
+   "base_color": "textures/T_oakfloor_BC.jpg",
+   "normal": "textures/T_oakfloor_N.jpg",
+   "orm": "textures/T_oakfloor_ORM.jpg",
+   "id_variation": 0.4,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.2,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "metal_trim": {
+   "avg_color_linear": [
+    0.3108,
+    0.2588,
+    0.1667
+   ],
+   "metres_per_tile": 1.2,
+   "base_color": "textures/T_paintmetal_BC.png",
+   "normal": "textures/T_paintmetal_N.jpg",
+   "orm": "textures/T_paintmetal_ORM.jpg",
+   "tint": "b9ae94",
+   "group": "paint",
+   "id_variation": 0.04,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     0.4851,
+     0.4233,
+     0.2961
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.02,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "iron": {
+   "avg_color_linear": [
+    0.0108,
+    0.0108,
+    0.0077
+   ],
+   "metres_per_tile": 1.2,
+   "base_color": "textures/T_paintmetal_BC.png",
+   "normal": "textures/T_paintmetal_N.jpg",
+   "orm": "textures/T_paintmetal_ORM.jpg",
+   "tint": "23241f",
+   "id_variation": 0.05,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     0.0168,
+     0.0176,
+     0.0137
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.025,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "galv": {
+   "avg_color_linear": [
+    0.2325,
+    0.2355,
+    0.2273
+   ],
+   "metres_per_tile": 1.5,
+   "base_color": "textures/T_galv_BC.jpg",
+   "normal": "textures/T_galv_N.jpg",
+   "orm": "textures/T_galv_ORM.jpg",
+   "id_variation": 0.12,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.06,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "rusttin": {
+   "avg_color_linear": [
+    0.1218,
+    0.0622,
+    0.0387
+   ],
+   "metres_per_tile": 1.5,
+   "base_color": "textures/T_rusttin_BC.jpg",
+   "normal": "textures/T_rusttin_N.jpg",
+   "orm": "textures/T_rusttin_ORM.jpg",
+   "id_variation": 0.2,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.1,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "copper": {
+   "avg_color_linear": [
+    0.1399,
+    0.2429,
+    0.1884
+   ],
+   "metres_per_tile": 1.5,
+   "base_color": "textures/T_copper_BC.jpg",
+   "normal": "textures/T_copper_N.jpg",
+   "orm": "textures/T_copper_ORM.jpg",
+   "id_variation": 0.08,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.04,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "brass": {
+   "avg_color_linear": [
+    0.3325,
+    0.2307,
+    0.0844
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.4,
+   "metallic": 1.0,
+   "kind": "opaque",
+   "M_BC_Kit": null
+  },
+  "bronze": {
+   "avg_color_linear": [
+    0.0953,
+    0.0548,
+    0.0247
+   ],
+   "metres_per_tile": 1.5,
+   "base_color": "textures/T_bronze_BC.jpg",
+   "normal": "textures/T_bronze_N.jpg",
+   "orm": "textures/T_bronze_ORM.jpg",
+   "id_variation": 0.05,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.025,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "tar": {
+   "avg_color_linear": [
+    0.0465,
+    0.0411,
+    0.034
+   ],
+   "metres_per_tile": 2.5,
+   "base_color": "textures/T_tar_BC.jpg",
+   "normal": "textures/T_tar_N.jpg",
+   "orm": "textures/T_tar_ORM.jpg",
+   "id_variation": 0.0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.0,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "asphalt": {
+   "avg_color_linear": [
+    0.0475,
+    0.0198,
+    0.0131
+   ],
+   "metres_per_tile": 1.0,
+   "base_color": "textures/T_asphalt_BC.png",
+   "normal": "textures/T_asphalt_N.jpg",
+   "orm": "textures/T_asphalt_ORM.jpg",
+   "palette": [
+    "7d5146",
+    "6e4a42",
+    "8a5e50",
+    "664740",
+    "7a5a4e"
+   ],
+   "group": "shingle",
+   "id_variation": 0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.1,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 5,
+    "Palettes": [
+     [
+      0.2051,
+      0.0823,
+      0.0612
+     ],
+     [
+      0.1559,
+      0.0685,
+      0.0545
+     ],
+     [
+      0.2542,
+      0.1119,
+      0.0802
+     ],
+     [
+      0.1329,
+      0.063,
+      0.0513
+     ],
+     [
+      0.1946,
+      0.1022,
+      0.0762
+     ]
+    ],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "asphalt_green": {
+   "avg_color_linear": [
+    0.0272,
+    0.0328,
+    0.0196
+   ],
+   "metres_per_tile": 1.0,
+   "base_color": "textures/T_asphalt_BC.png",
+   "normal": "textures/T_asphalt_N.jpg",
+   "orm": "textures/T_asphalt_ORM.jpg",
+   "palette": [
+    "5f6d5c",
+    "55614f",
+    "6c7a66",
+    "4e594b"
+   ],
+   "group": "shingle",
+   "id_variation": 0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.1,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 4,
+    "Palettes": [
+     [
+      0.1144,
+      0.1529,
+      0.107
+     ],
+     [
+      0.0908,
+      0.1195,
+      0.0782
+     ],
+     [
+      0.15,
+      0.1946,
+      0.1329
+     ],
+     [
+      0.0762,
+      0.0999,
+      0.0704
+     ]
+    ],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "cedar": {
+   "avg_color_linear": [
+    0.1617,
+    0.1254,
+    0.094
+   ],
+   "metres_per_tile": 1.2,
+   "base_color": "textures/T_cedar_BC.jpg",
+   "normal": "textures/T_cedar_N.jpg",
+   "orm": "textures/T_cedar_ORM.jpg",
+   "id_variation": 0.45,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.225,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "claytile": {
+   "avg_color_linear": [
+    0.3392,
+    0.1026,
+    0.0398
+   ],
+   "metres_per_tile": 1.2,
+   "base_color": "textures/T_claytile_BC.jpg",
+   "normal": "textures/T_claytile_N.jpg",
+   "orm": "textures/T_claytile_ORM.jpg",
+   "id_variation": 0.35,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.175,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "plaster": {
+   "avg_color_linear": [
+    0.4759,
+    0.3982,
+    0.2481
+   ],
+   "metres_per_tile": 2.5,
+   "base_color": "textures/T_plaster_BC.png",
+   "normal": "textures/T_plaster_N.jpg",
+   "orm": "textures/T_plaster_ORM.jpg",
+   "tint": "d8ceb4",
+   "group": "paint",
+   "id_variation": 0.0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     0.6867,
+     0.6172,
+     0.4564
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.0,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "stucco": {
+   "avg_color_linear": [
+    0.4634,
+    0.3602,
+    0.1947
+   ],
+   "metres_per_tile": 2.5,
+   "base_color": "textures/T_stucco_BC.png",
+   "normal": "textures/T_stucco_N.jpg",
+   "orm": "textures/T_stucco_ORM.jpg",
+   "tint": "dccdaa",
+   "group": "paint",
+   "id_variation": 0.0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     0.7157,
+     0.6105,
+     0.402
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.0,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "tin_ceiling": {
+   "avg_color_linear": [
+    0.4776,
+    0.4242,
+    0.318
+   ],
+   "metres_per_tile": 1.2,
+   "base_color": "textures/T_paintmetal_BC.png",
+   "normal": "textures/T_paintmetal_N.jpg",
+   "orm": "textures/T_paintmetal_ORM.jpg",
+   "tint": "e0d9c6",
+   "group": "paint",
+   "id_variation": 0.0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     0.7454,
+     0.6939,
+     0.5647
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.0,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "wallpaper": {
+   "avg_color_linear": [
+    0.5196,
+    0.4252,
+    0.2555
+   ],
+   "metres_per_tile": 1.25,
+   "base_color": "textures/T_wallpaper_BC.jpg",
+   "normal": "textures/T_wallpaper_N.jpg",
+   "orm": "textures/T_wallpaper_ORM.jpg",
+   "id_variation": 0.0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.0,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "marble": {
+   "avg_color_linear": [
+    0.6004,
+    0.5762,
+    0.5138
+   ],
+   "metres_per_tile": 2.5,
+   "base_color": "textures/T_marble_BC.jpg",
+   "normal": "textures/T_marble_N.jpg",
+   "orm": "textures/T_marble_ORM.jpg",
+   "id_variation": 0.06,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.03,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "hextile": {
+   "avg_color_linear": [
+    0.4765,
+    0.4342,
+    0.3514
+   ],
+   "metres_per_tile": 1.25,
+   "base_color": "textures/T_hextile_BC.jpg",
+   "normal": "textures/T_hextile_N.jpg",
+   "orm": "textures/T_hextile_ORM.jpg",
+   "id_variation": 0.0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.0,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "lino": {
+   "avg_color_linear": [
+    0.2413,
+    0.1667,
+    0.0908
+   ],
+   "metres_per_tile": 1.25,
+   "base_color": "textures/T_lino_BC.jpg",
+   "normal": "textures/T_lino_N.jpg",
+   "orm": "textures/T_lino_ORM.jpg",
+   "id_variation": 0.0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.0,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "canvas": {
+   "avg_color_linear": [
+    0.0621,
+    0.0816,
+    0.0325
+   ],
+   "metres_per_tile": 0.8,
+   "base_color": "textures/T_canvas_BC.png",
+   "normal": "textures/T_canvas_N.jpg",
+   "orm": "textures/T_canvas_ORM.jpg",
+   "tint": "5b6b4a",
+   "group": "paint",
+   "id_variation": 0.0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "cloth",
+   "M_BC_Kit": {
+    "Tint": [
+     0.1046,
+     0.147,
+     0.0685
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.0,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "canvas_b": {
+   "avg_color_linear": [
+    0.4421,
+    0.3734,
+    0.2413
+   ],
+   "metres_per_tile": 0.8,
+   "base_color": "textures/T_canvas_BC.png",
+   "normal": "textures/T_canvas_N.jpg",
+   "orm": "textures/T_canvas_ORM.jpg",
+   "tint": "e0d6bd",
+   "id_variation": 0.0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "cloth",
+   "M_BC_Kit": {
+    "Tint": [
+     0.7454,
+     0.6724,
+     0.5089
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.0,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "curtain": {
+   "avg_color_linear": [
+    0.3543,
+    0.2749,
+    0.1419
+   ],
+   "metres_per_tile": 0.6,
+   "base_color": "textures/T_curtain_BC.png",
+   "normal": "textures/T_curtain_N.jpg",
+   "orm": "textures/T_curtain_ORM.jpg",
+   "tint": "cbbd9c",
+   "group": "paint",
+   "id_variation": 0.1,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "cloth",
+   "M_BC_Kit": {
+    "Tint": [
+     0.5972,
+     0.5089,
+     0.3325
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.05,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "shade": {
+   "avg_color_linear": [
+    0.2354,
+    0.1484,
+    0.0488
+   ],
+   "metres_per_tile": 0.6,
+   "base_color": "textures/T_curtain_BC.png",
+   "normal": "textures/T_curtain_N.jpg",
+   "orm": "textures/T_curtain_ORM.jpg",
+   "tint": "a98f5f",
+   "id_variation": 0.1,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "emissive",
+   "night_emission": 0.8,
+   "emission_color": "base color",
+   "M_BC_Kit": {
+    "Tint": [
+     0.3968,
+     0.2747,
+     0.1144
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.05,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "window_lit": {
+   "avg_color_linear": [
+    0.4787,
+    0.312,
+    0.1119
+   ],
+   "metres_per_tile": 0.6,
+   "base_color": "textures/T_curtain_BC.png",
+   "normal": "textures/T_curtain_N.jpg",
+   "orm": "textures/T_curtain_ORM.jpg",
+   "tint": "e8c88c",
+   "id_variation": 0.1,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "emissive",
+   "night_emission": 4.0,
+   "emission_color": "base color",
+   "M_BC_Kit": {
+    "Tint": [
+     0.807,
+     0.5776,
+     0.2623
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.05,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "glass": {
+   "avg_color_linear": [
+    0.7379,
+    0.7913,
+    0.7454
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.03,
+   "metallic": 0.0,
+   "kind": "glass",
+   "M_BC_Kit": null
+  },
+  "glass_prism": {
+   "avg_color_linear": [
+    0.624,
+    0.7454,
+    0.6724
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.12,
+   "metallic": 0.0,
+   "kind": "glass",
+   "M_BC_Kit": null
+  },
+  "mirror_black": {
+   "avg_color_linear": [
+    0.003,
+    0.003,
+    0.003
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.08,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": null
+  },
+  "glass_amber": {
+   "avg_color_linear": [
+    0.6867,
+    0.3613,
+    0.0685
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.2,
+   "metallic": 0.0,
+   "kind": "glass",
+   "M_BC_Kit": null
+  },
+  "porcelain": {
+   "avg_color_linear": [
+    0.807,
+    0.7758,
+    0.7011
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.15,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": null
+  },
+  "rubber": {
+   "avg_color_linear": [
+    0.008,
+    0.0075,
+    0.0048
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.7,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": null
+  },
+  "rope": {
+   "avg_color_linear": [
+    0.1946,
+    0.1301,
+    0.0648
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.95,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": null
+  },
+  "dark": {
+   "avg_color_linear": [
+    0.007,
+    0.006,
+    0.0048
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.95,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": null
+  },
+  "bulb": {
+   "avg_color_linear": [
+    1.0,
+    0.7682,
+    0.4342
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.25,
+   "metallic": 0.0,
+   "kind": "emissive",
+   "night_emission": 12.0,
+   "emission_color": "ffb765",
+   "M_BC_Kit": null
+  },
+  "neon_red": {
+   "avg_color_linear": [
+    1.0,
+    0.1441,
+    0.0685
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.2,
+   "metallic": 0.0,
+   "kind": "emissive",
+   "night_emission": 18.0,
+   "emission_color": "ff2a12",
+   "M_BC_Kit": null
+  },
+  "neon_blue": {
+   "avg_color_linear": [
+    0.2705,
+    0.5583,
+    1.0
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.2,
+   "metallic": 0.0,
+   "kind": "emissive",
+   "night_emission": 18.0,
+   "emission_color": "2f7dff",
+   "M_BC_Kit": null
+  },
+  "neon_green": {
+   "avg_color_linear": [
+    0.3231,
+    1.0,
+    0.4621
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.2,
+   "metallic": 0.0,
+   "kind": "emissive",
+   "night_emission": 16.0,
+   "emission_color": "25ff66",
+   "M_BC_Kit": null
+  },
+  "neon_gold": {
+   "avg_color_linear": [
+    1.0,
+    0.6308,
+    0.2542
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.2,
+   "metallic": 0.0,
+   "kind": "emissive",
+   "night_emission": 18.0,
+   "emission_color": "ff9b28",
+   "M_BC_Kit": null
+  },
+  "gilt": {
+   "avg_color_linear": [
+    0.5841,
+    0.3613,
+    0.0685
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.35,
+   "metallic": 1.0,
+   "kind": "opaque",
+   "M_BC_Kit": null
+  },
+  "signs": {
+   "avg_color_linear": [
+    0.2447,
+    0.1893,
+    0.1311
+   ],
+   "metres_per_tile": 1.0,
+   "base_color": "textures/T_signs_BC.jpg",
+   "id_variation": 0.0,
+   "roughness": 0.55,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.0,
+    "RoughnessScale": 0.55,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "signs2": {
+   "avg_color_linear": [
+    0.2469,
+    0.1884,
+    0.1278
+   ],
+   "metres_per_tile": 1.0,
+   "base_color": "textures/T_signs2_BC.jpg",
+   "id_variation": 0.0,
+   "roughness": 0.55,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.0,
+    "RoughnessScale": 0.55,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "wallpaint": {
+   "avg_color_linear": [
+    0.4684,
+    0.4174,
+    0.3133
+   ],
+   "metres_per_tile": 1.0,
+   "base_color": "textures/T_wallpaint_BC.png",
+   "id_variation": 0.0,
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "kind": "decal",
+   "M_BC_Kit": null
+  },
+  "wallpaint2": {
+   "avg_color_linear": [
+    0.4583,
+    0.4081,
+    0.3052
+   ],
+   "metres_per_tile": 1.0,
+   "base_color": "textures/T_wallpaint2_BC.png",
+   "id_variation": 0.0,
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "kind": "decal",
+   "M_BC_Kit": null
+  },
+  "decals": {
+   "avg_color_linear": [
+    0.1756,
+    0.1396,
+    0.0972
+   ],
+   "metres_per_tile": 1.0,
+   "base_color": "textures/T_decals_BC.png",
+   "id_variation": 0.0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "decal",
+   "M_BC_Kit": null
+  },
+  "stained": {
+   "avg_color_linear": [
+    0.2861,
+    0.2395,
+    0.13
+   ],
+   "metres_per_tile": 1.0,
+   "base_color": "textures/T_stained_BC.jpg",
+   "id_variation": 0.0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "emissive",
+   "night_emission": 1.5,
+   "emission_color": "base color",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.0,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "sod": {
+   "avg_color_linear": [
+    0.0655,
+    0.0363,
+    0.0143
+   ],
+   "metres_per_tile": 0.8,
+   "base_color": "textures/T_mortar_BC.jpg",
+   "normal": "textures/T_mortar_N.jpg",
+   "orm": "textures/T_mortar_ORM.jpg",
+   "palette": [
+    "7d6448",
+    "6d563d",
+    "87704f",
+    "5f4c37"
+   ],
+   "id_variation": 0,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     1,
+     1,
+     1
+    ],
+    "Vary": 0.1,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 4,
+    "Palettes": [
+     [
+      0.2051,
+      0.1274,
+      0.0648
+     ],
+     [
+      0.1529,
+      0.0931,
+      0.0467
+     ],
+     [
+      0.2423,
+      0.162,
+      0.0782
+     ],
+     [
+      0.1144,
+      0.0723,
+      0.0382
+     ]
+    ],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "sodgrass": {
+   "avg_color_linear": [
+    0.3231,
+    0.2542,
+    0.0908
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": null
+  },
+  "sign_red": {
+   "avg_color_linear": [
+    0.3916,
+    0.0232,
+    0.0144
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.3,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": null
+  },
+  "sign_blue": {
+   "avg_color_linear": [
+    0.0137,
+    0.0497,
+    0.2384
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.3,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": null
+  },
+  "marble_black": {
+   "avg_color_linear": [
+    0.0145,
+    0.0145,
+    0.014
+   ],
+   "metres_per_tile": 2.0,
+   "base_color": "textures/T_marble_BC.jpg",
+   "normal": "textures/T_marble_N.jpg",
+   "orm": "textures/T_marble_ORM.jpg",
+   "tint_all": "2b2c2e",
+   "id_variation": 0.1,
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     0.0242,
+     0.0252,
+     0.0273
+    ],
+    "Vary": 0.05,
+    "RoughnessScale": 0.8,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "milk": {
+   "avg_color_linear": [
+    0.8388,
+    0.7913,
+    0.6724
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.35,
+   "metallic": 0.0,
+   "kind": "emissive",
+   "night_emission": 5.0,
+   "emission_color": "ffdfa8",
+   "M_BC_Kit": null
+  },
+  "letter_black": {
+   "avg_color_linear": [
+    0.0075,
+    0.0065,
+    0.0048
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": null
+  },
+  "letter_red": {
+   "avg_color_linear": [
+    0.2705,
+    0.0168,
+    0.0091
+   ],
+   "metres_per_tile": 1.0,
+   "id_variation": 0.1,
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": null
+  },
+  "soot_brick": {
+   "avg_color_linear": [
+    0.0248,
+    0.0151,
+    0.0112
+   ],
+   "metres_per_tile": 0.8,
+   "base_color": "textures/T_brick_BC.jpg",
+   "normal": "textures/T_brick_N.jpg",
+   "orm": "textures/T_brick_ORM.jpg",
+   "tint_all": "3a2f2a",
+   "id_variation": 0.1,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     0.0423,
+     0.0284,
+     0.0232
+    ],
+    "Vary": 0.05,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  },
+  "log_burnt": {
+   "avg_color_linear": [
+    0.0135,
+    0.0081,
+    0.0047
+   ],
+   "metres_per_tile": 1.6,
+   "base_color": "textures/T_rawwood_BC.jpg",
+   "normal": "textures/T_rawwood_N.jpg",
+   "orm": "textures/T_rawwood_ORM.jpg",
+   "tint_all": "4a4038",
+   "id_variation": 0.2,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "kind": "opaque",
+   "M_BC_Kit": {
+    "Tint": [
+     1,
+     1,
+     1
+    ],
+    "TintAll": [
+     0.0685,
+     0.0513,
+     0.0395
+    ],
+    "Vary": 0.1,
+    "RoughnessScale": 1.0,
+    "PaletteCount": 0,
+    "Palettes": [],
+    "Chip": [
+     0.2542,
+     0.2232,
+     0.1683
+    ]
+   }
+  }
+ }
+}

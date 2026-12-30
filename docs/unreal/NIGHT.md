@@ -27,4 +27,5 @@ Not covered by that: spending money, creating accounts, changing who can see the
 
 ## Waiting for a person
 - Epic Online Services product for playing over the internet by invite code (free, needs an account).
-- **MetaHuman for faces:** Matthew approved a test with Clyde (30 December, 10:40 UTC) and assumes contributor 2 agrees, as long as nothing waits for him. Epic's cloud steps need a sign-in: if none exists on the build computer, that part waits for contributor 2 in the morning.
+- **MetaHuman for faces:** on hold. Matthew approved a test, contributor 2 wants to be asked first. Question for contributor 2: may we test it with Clyde, for free, and would they sign in and read Epic's terms themselves?
+- **Pillow and SciPy on the build computer:** contributor 2 has been asked. Until then finished art travels as temporary branches `art-*`.

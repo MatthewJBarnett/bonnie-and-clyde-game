@@ -272,7 +272,7 @@ Your round seven report is the best news of the night: faces, wounds, and a bank
 6. **The first robbery:** `BC.Slice` once, `Scripts/test_slice.sh`, the yes and NO lines.
 7. **Pictures for the look:** `look.run()`, contact sheet.
 8. The opening of the story: `BC.Slice st_01_hot_chocolate`, `Scripts/test_slice.sh Opening`.
-9. MetaHuman `probe` and `presets`, only if everything else is waiting.
+9. (MetaHuman: nothing, on hold until contributor 2 answers.)
 
 - [ ] 30 Dec 2026 11:20 UTC, from the swarm: **the real map can be built, Grapevine first.** With the next build (round eight, note follows): `Scripts/world.sh` makes `BC_Grapevine`, about one square kilometre, by our guess in 5 to 15 minutes; it continues where it stopped, and missing art becomes boxes. Guide: `docs/unreal/build-the-world.md`. For real houses first render jobs 4 to 7, then `Scripts/world.sh art`. **The first picture of a real street is what everybody is waiting for, boxes or not.**
 - 30 Dec 2026, from cloud: all ten were built here with the new faces and `check.py` loads them all, so `cast.py all final` from the newest `main` is safe. **11:50 UTC: a clearly better version of all ten is on `main` (shoulders, sleeves, faces). If you have not built them yet, take this one; `anim.py build` as well, the arms hang straighter.** Expect roughly 400,000 to 540,000 triangles each at full detail (faces got finer). New group picture: `docs/unreal/shots/art/cast_lineup.jpg`.

@@ -604,7 +604,9 @@ void ABCEnvironmentRig::DrawSunAndSky(const FScene& Scene)
 	}
 
 	// ---- air: more haze means more forward scattering around the sun and redder sunsets
-	const double Mie = 0.0035 + FMath::Max(0.0, Air[EBCAir::Haze] - 0.0001) * 28.0 + 0.02 * Scene.Weather.Plains + 0.05 * Dust;
+	// Per kilometre at the ground. Haze is extinction per metre, and about half of what dims a far hill hangs in the lowest 1200 m that this layer describes. The engine's
+	// own 0.004 is the air of a high mountain: the sky then gives 8,500 lux at noon where the table of the almanac says 14,000, and it is navy instead of pale.
+	const double Mie = FMath::Min(0.16, 450.0 * Air[EBCAir::Haze] + 0.02 * Scene.Weather.Plains + 0.05 * Dust);
 	if (FMath::Abs(Mie - LastMie) > 0.02 * Mie)
 	{
 		LastMie = Mie;
@@ -705,18 +707,23 @@ void ABCEnvironmentRig::DrawPicture(const FScene& Scene)
 	Settings.AutoExposureMinBrightness = FMath::Lerp(4.2f, static_cast<float>(FMath::Clamp(OutdoorEV + 1.2, -4.0 - Tuning->NightHelp, 1.0)), Night);
 	Settings.bOverride_AutoExposureMaxBrightness = true;
 	// Lamps at night reach EV 7, a lit shop window 8.
-	Settings.AutoExposureMaxBrightness = static_cast<float>(FMath::Max(OutdoorEV + 0.4, 7.5));
+	// By day the limit is what a light meter held in the sun says: the engine puts 0.18 * 2^EV on middle grey, a grey card in the sun shows 0.18 * Lux / pi, so EV = log2(Lux / pi),
+	// a third below OutdoorEV. The histogram looks at the bright half of the picture, so in the open it always rests on this limit. With a low sun one looks into the light: there
+	// the old limit stays, or the sky would burn out.
+	const double HighSun = Smooth(11.0, 14.5, OutdoorEV);
+	Settings.AutoExposureMaxBrightness = static_cast<float>(FMath::Max(OutdoorEV + FMath::Lerp(0.4, -0.33, HighSun), 7.5));
 	Settings.bOverride_AutoExposureLowPercent = true;
-	Settings.AutoExposureLowPercent = 55.f;
+	// At night most of the picture is black. Measured there, every lamp is eight stops too bright and burns out; the eye goes by the lit places.
+	Settings.AutoExposureLowPercent = FMath::Lerp(55.f, 78.f, Night);
 	Settings.bOverride_AutoExposureHighPercent = true;
-	Settings.AutoExposureHighPercent = 92.f;
+	Settings.AutoExposureHighPercent = FMath::Lerp(92.f, 98.5f, Night);
 	Settings.bOverride_AutoExposureSpeedUp = true;
 	Settings.AutoExposureSpeedUp = 3.f;
 	Settings.bOverride_AutoExposureSpeedDown = true;
 	Settings.AutoExposureSpeedDown = 1.1f;
 	Settings.bOverride_AutoExposureBias = true;
 	// Dusk, storms and night are printed down.
-	Settings.AutoExposureBias = static_cast<float>(-0.25 - 0.75 * Smooth(9.0, 2.0, OutdoorEV) - 0.5 * Smooth(0.0, 0.8, Air[EBCAir::Storm] * Air[EBCAir::Rain])) + ExposureOffset;
+	Settings.AutoExposureBias = static_cast<float>(-0.25 * (1.0 - HighSun) - 0.45 * Smooth(9.0, 2.0, OutdoorEV) - 0.5 * Smooth(0.0, 0.8, Air[EBCAir::Storm] * Air[EBCAir::Rain])) + ExposureOffset;
 
 	// ---- lens and film: an uncoated 1930s lens and a fine-grained modern print, kept below what one would notice
 	const float Look = bNewsreel ? 1.f : FMath::Clamp(Tuning->FilmLook, 0.f, 1.f);
@@ -878,6 +885,12 @@ void ABCEnvironmentRig::DrawFronts(const FScene& Scene)
 		{
 			Wet[1] = &Front;
 		}
+	}
+	// Seven kilometres are for thunderheads. Fair clouds end 1.7 km above their base, and a lower ceiling keeps every sample of a ray where clouds are.
+	const float Ceiling = Wet[0] ? 7.f : 1.8f;
+	if (!FMath::IsNearlyEqual(Clouds->LayerHeight, Ceiling))
+	{
+		Clouds->SetLayerHeight(Ceiling);
 	}
 	static const FName PlaceNames[2] = {TEXT("CloudFrontA"), TEXT("CloudFrontB")};
 	static const FName SizeNames[2] = {TEXT("CloudFrontASize"), TEXT("CloudFrontBSize")};

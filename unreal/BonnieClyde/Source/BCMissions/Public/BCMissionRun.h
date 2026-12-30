@@ -106,6 +106,11 @@ struct FBCMissionCheckpoint
 	float Heat = 0.f;
 	bool bLimp = false;
 	bool bDisarmed = false;
+	/** What was put aside for as long as they are disarmed. */
+	TMap<FName, TArray<FBCLoadoutEntry>> TakenWeapons;
+	TMap<FName, FName> TakenEquipped;
+	/** Who the story followed. */
+	FName Star;
 	/** "<place>/<kind of door>" to what the mission wants of it. */
 	TMap<FName, FName> Doors;
 	/** The robbery of this mission is behind them: trying again must not fill the drawers. */
@@ -215,6 +220,8 @@ public:
 	bool DebugIsStageOpen() const { return Phase == EBCRunPhase::Playing && StageIndex >= 0; }
 	void SetTesting(bool bInTesting) { bTesting = bInTesting; }
 	int32 CountMissing() const;
+	/** Tests on a part of the map: nobody is teleported to where the ground is missing. */
+	void SetPaper(bool bInPaper) { bPaper = bInPaper; }
 
 protected:
 	UFUNCTION() void OnRep_Phase();
@@ -226,6 +233,8 @@ protected:
 private:
 	/** The automatic test looks at where the task is. */
 	friend class FBCSliceBot;
+	/** Plays the whole story: BCStoryTest.h. */
+	friend class FBCStoryPlayer;
 
 	// ---- BCMissionRunServer.cpp: course of the run
 	void ServerTick(float DeltaSeconds);
@@ -279,6 +288,10 @@ private:
 	void TeleportMembers(const FBCPlaceDef& Place);
 	/** Alone: become this person. Together: whoever plays them is in the light. */
 	void SwitchTo(FName Character);
+	/** The change of bodies is refused at the wheel, while the ground loads and while somebody is down. Tries until it works, for a few seconds. */
+	void TrySwitch();
+	/** The person a task is about does not exist, or is the only player: nobody could ever do it. */
+	bool IsNobodyThere(FName Key, float DeltaSeconds);
 	void GiveWeapons(const TMap<FName, int32>& Weapons);
 	void SetDisarmed(bool bOn);
 	/** Everything that was taken, or only what belongs to this character. */
@@ -428,6 +441,12 @@ private:
 	bool bClosing = false;
 	bool bOwnsWorld = false;
 	bool bTesting = false;
+	bool bPaper = false;
+	FName WantedStar;
+	double WantedUntil = 0.0;
+	double NextSwitch = 0.0;
+	TWeakObjectPtr<AActor> SwitchCar;
+	float NobodyFor = 0.f;
 	bool bBegun = false;
 	float Seconds = 0.f;
 	float AllDownFor = 0.f;

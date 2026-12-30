@@ -324,6 +324,7 @@ namespace BCPerfPasses
 		Run.World = World;
 		Run.Camera = Camera;
 		Assign(TEXT("t.MaxFPS"), TEXT("0"));
+		Assign(TEXT("bc.FrameKeeper"), TEXT("0"));
 		Assign(TEXT("r.VSync"), TEXT("0"));
 		Assign(TEXT("r.GPUCsvStatsEnabled"), TEXT("1"));
 		Assign(TEXT("r.ProfileGPU.ShowUI"), TEXT("0"));

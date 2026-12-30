@@ -715,7 +715,7 @@ void UBCCombatComponent::NearMisses(const FBCWeaponDef& Weapon, const FVector& F
 		return;
 	}
 	static const FName SuppressionMod(TEXT("suppression"));
-	const float Amount = 0.16f * CastMod(SuppressionMod) * (Weapon.Ammo == EBCAmmo::Cal3006 ? 1.35f : 1.f) * (Weapon.Pellets > 1 ? 1.6f : 1.f);
+	const float Amount = 0.16f * CastMod(SuppressionMod) * (Weapon.IsRifleRound() ? 1.35f : 1.f) * (Weapon.Pellets > 1 ? 1.6f : 1.f);
 	for (const TWeakObjectPtr<UBCCombatComponent>& Weak : World->GetPeople())
 	{
 		UBCCombatComponent* Person = Weak.Get();

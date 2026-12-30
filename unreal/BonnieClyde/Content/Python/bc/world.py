@@ -2,6 +2,7 @@
 
     Scripts/world.sh grapevine     a square kilometre round Grapevine with everything on it, in minutes: /Game/Generated/World/BC_Grapevine
     Scripts/world.sh land          the whole ground, roads, rail, bridges, tunnels, fences, water, plants: /Game/Generated/World/BC_World
+    Scripts/world.sh city          West Dallas, Dallas and Grapevine on it: from here on it is the map of the game
     Scripts/world.sh town joplin   the buildings of one town on it
     Scripts/world.sh all           all towns, then sky and whatever else has a populate(ctx)
 In the editor's Python console the same: from bc import world; world.start('grapevine')
@@ -33,7 +34,7 @@ SURFACES = '/Game/Generated/Surfaces'
 DATA = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()), 'Data', 'World')
 WORK = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'BCImport')
 VERSION = 2                                     # raise it when a change in C++ must rebuild the map
-LOADING_RANGE = 80000                           # cm of map kept loaded round every player
+LOADING_RANGE = 60000                           # cm of map kept loaded round every player
 
 EAL = unreal.EditorAssetLibrary
 MEL = unreal.MaterialEditingLibrary
@@ -65,8 +66,9 @@ SURFACE = dict(
     Concrete=dict(use='concrete_board concrete_sidewalk', phys='Stone', Grime=.6, Streaks=.7), CastIron=dict(use='cast_iron_black', phys='Metal'), LampGlobe=dict(use='enamel_white', phys='Glass'), DarkPipe=dict(use='corrugated_rust rust_plate', tint=(.4, .36, .32), phys='Metal'), DrainBrick=dict(use='brick_sooty brick_red', phys='Brick', Grime=.9, Streaks=.8),
     RustySteel=dict(use='rust_plate corrugated_rust', phys='Metal'),
 )
-# Light lost in a metre of water, and light scattered back: silt from the red beds, clay, clean gravel streams, tannin.
-WATER = dict(red=dict(absorb=(1.6, 4.2, 7.5), scatter=(.52, .2, .1)), brown=dict(absorb=(2.4, 3.2, 5.6), scatter=(.2, .15, .075)), green=dict(absorb=(1.1, .42, .5), scatter=(.018, .05, .036)), bayou=dict(absorb=(2.6, 4.4, 8.), scatter=(.016, .013, .006)))
+# Light swallowed in a metre of water, and light scattered back, by colour. What one sees of deep water is about scatter / (scatter + absorb): the first
+# numbers were a tenth of what silt does, and the rivers came out black. Now red-brown from the red beds, clay, clean gravel streams, tannin.
+WATER = dict(red=dict(absorb=(.9, 2.2, 4.4), scatter=(8., 5.2, 3.)), brown=dict(absorb=(.8, 1.2, 2.3), scatter=(4.2, 3.2, 1.9)), green=dict(absorb=(.9, .32, .42), scatter=(.22, .34, .26)), bayou=dict(absorb=(1.6, 2.4, 4.6), scatter=(.7, .5, .2)))
 
 
 def log(text):
@@ -219,6 +221,13 @@ def water_materials():
             out[color] = mat.instance(f'{FOLDER}/Materials/MI_Water_{color}', parent, vectors=vectors)
         except Exception as e:
             warn(f'{color} water keeps the look of the plugin: {e}')
+    # For the first judgement by eye: the plugin's own numbers beside ours tell whether they are meant per centimetre, as assumed here.
+    for name in filter(None, (absorb, scatter)):
+        try:
+            v = MEL.get_material_instance_vector_parameter_value(parent, name) if isinstance(parent, unreal.MaterialInstanceConstant) else MEL.get_material_default_vector_parameter_value(parent, name)
+            report(f'water, the plugin\'s own {name}: {v.r:.5f} {v.g:.5f} {v.b:.5f}')
+        except Exception as e:
+            log(f'{name}: {e}')
     if not absorb or not scatter:
         warn('water colours were not set: the plugin material has only ' + ', '.join(names))
     return out
@@ -282,7 +291,7 @@ class Journal:
 
     def __init__(self):
         self.path = os.path.join(WORK, 'world.json')
-        self.data = dict(done={}, ways={}, crashed={}, running=None)
+        self.data = dict(done={}, ways={}, crashed={}, tried=[], running=None)
         if os.path.exists(self.path):
             try:
                 with open(self.path, encoding='utf-8') as f:
@@ -305,6 +314,9 @@ class Journal:
 
     def running(self, key):
         self.data['running'] = key
+        # What a step leaves behind when it fails or crashes may have been saved: its next run has to load it before it clears.
+        if key and key not in self.data['tried']:
+            self.data['tried'].append(key)
         self.save()
 
     def crashes(self, key):
@@ -325,6 +337,7 @@ class Journal:
     def forget(self, level):
         self.data['done'].pop(level, None)
         self.data['ways'].pop(level, None)
+        self.data['tried'] = [k for k in self.data['tried'] if not k.startswith(level.rsplit('/', 1)[1] + ': ')]
         self.save()
 
 
@@ -427,7 +440,7 @@ def ground_is_right():
 
 def water_sheets():
     from bc import stage
-    for color, look in dict(red=(.16, .07, .04, .12), brown=(.09, .07, .04, .12), green=(.04, .07, .05, .1), bayou=(.03, .03, .02, .08)).items():
+    for color, look in dict(red=(.2, .1, .055, .12), brown=(.13, .1, .06, .12), green=(.05, .08, .06, .1), bayou=(.045, .04, .025, .08)).items():
         stage.plain(f'{FOLDER}/Materials/MI_World_Water_{color}', look)
     return unreal.BCWorldBuilder.build_water_sheets()
 
@@ -498,9 +511,48 @@ def land(region):
         steps[-3:-3] = [Step('tunnels', digest('structures.json'), ('tunnels', lib.build_tunnels))]
         steps += [
             Step('partition', str(LOADING_RANGE), ('range', lambda: lib.configure_partition(LOADING_RANGE))),
-            Step('distant towns', '1', ('models', distant_models), ('grid', lambda: True), ('none', lambda: True)),
+            # Towns beyond the loaded map cost time and memory and can wait. FAR_TOWNS=1 prepares distant models (then: Scripts/world.sh far).
+            Step('distant towns', '1', *([('models', distant_models), ('grid', lambda: True)] if os.environ.get('FAR_TOWNS') else []), ('none', lambda: True)),
         ]
+        # The sky belongs to the land, so that the map can be played from the first stage on.
+        steps += [s for s in others(None) if s.name == 'populate environment']
     return steps
+
+
+def signs_step(chunk, mark):
+    def run():
+        from bc import brands
+        count = brands.populate(None, chunk=chunk)
+        return ', '.join(f'{v} {k}' for k, v in count.items())
+    return Step('signs ' + chunk, mark, (chunk, run))
+
+
+def signs_mark():
+    path = os.path.join(os.path.dirname(DATA), 'brand_placements.json')
+    if not os.path.exists(path):
+        return None
+    with open(path, 'rb') as f:
+        return text_digest(hashlib.sha1(f.read()).hexdigest(), scripts_digest('brands'), art_mark('brands'))
+
+
+READY = os.path.join(os.path.dirname(DATA), 'world_ready.txt')
+
+
+def tell_ready(journal):
+    """Content/Data/world_ready.txt: the game hosts on BC_World and the package script cooks it only when this file is there. It lists what stands."""
+    from bc import world_buildings
+    done = journal.data['done'].get(MAP, {})
+    stands = [c for c in world_buildings.chunks() if done.get('town ' + c)]
+    needed = ['town ' + c for c in world_buildings.FIRST] + ['landscape', 'roads', 'bridges', 'managers', 'populate environment']
+    lacking = [n for n in needed if not done.get(n)]
+    if lacking:
+        if os.path.exists(READY):
+            os.remove(READY)
+        report('BC_World is not the map of the game yet, it lacks: ' + ', '.join(lacking))
+        return
+    with open(READY, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(stands) + '\n')
+    report('BC_World can be played: ' + ', '.join(stands))
 
 
 def town_step(chunk, mark):
@@ -516,12 +568,12 @@ def towns_mark():
     return text_digest(digest('lots.json', 'network.json', 'height.bcz'), scripts_digest('world_buildings'), art_mark('buildings', 'furniture', 'props', 'rail', 'nature'))
 
 
-def others(region):
+def others(region, but=()):
     """One step for every module that has something to put on the map: sky, vehicles."""
     here, steps = os.path.dirname(os.path.abspath(__file__)), []
     for file in sorted(os.listdir(here)):
         name = file[:-3]
-        if not file.endswith('.py') or name.startswith(('_', 'world')):
+        if not file.endswith('.py') or name.startswith(('_', 'world')) or name in but:
             continue
         with open(os.path.join(here, file), encoding='utf-8') as f:
             if not any(line.startswith('def populate(') for line in f):
@@ -539,6 +591,7 @@ NEEDS = dict(
     grapevine='5 (surfaces), 6 (building kit), 7 (furniture), 4 (trees). Without them: plain colours, boxes, no trees',
     land='5 (surfaces), 4 (trees). Without them: plain colours, no plants. Bridges, rail and roads need none',
     town='6 (building kit), 7 (furniture), 5 (surfaces). Without them: boxes',
+    city='6 (building kit), 7 (furniture), 5 (surfaces). Without them: boxes',
     all='4, 5, 6, 7, and 3 (rail, derricks, windmills). Import new ones and run the stage again: only what they change is made again',
 )
 
@@ -565,33 +618,41 @@ def plan_stage(stage, town=None):
         if stage == 'land':
             return out
         chunks, mark = world_buildings.chunks(), towns_mark()
+        wanted = [c for c in chunks if c in world_buildings.FIRST] if stage == 'city' else chunks
         if stage == 'town':
-            wanted = town or 'joplin'
-            if wanted not in chunks:
-                raise RuntimeError(f'no town {wanted}; there are ' + ', '.join(chunks))
-            return out + [town_step(wanted, mark)]
-        return out + [town_step(c, mark) for c in chunks] + others(None)
+            wanted = [c for c in chunks if c == (town or 'joplin') or c.startswith((town or 'joplin') + '_')]
+            if not wanted:
+                raise RuntimeError(f'no town {town}; there are ' + ', '.join(chunks))
+        signs = signs_mark()
+        for c in wanted:
+            out += [town_step(c, mark)] + ([signs_step(c, signs)] if signs else [])
+        # Anything else that has something for the map; sky and signs are there already.
+        return out + (others(None, ('environment', 'brands')) if stage == 'all' else [])
     return MAP, None, True, steps
 
 
 # ---------------------------------------------------------------- the map
 def open_map(path, partitioned):
-    """The level itself, with every part of it loaded: a step has to find what it made last time. True when it is new."""
+    """The level itself, True when it is new. Only what is always there is loaded: see load_everything."""
     levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     if EAL.does_asset_exist(path):
         if not levels.load_level(path):
             raise RuntimeError('could not open ' + path)
-        if partitioned:
-            found = unreal.WorldPartitionBlueprintLibrary.get_actor_descs()
-            # Some versions return (True, list).
-            found = next((q for q in found if isinstance(q, (list, unreal.Array))), []) if isinstance(found, tuple) else found
-            guids = [d.get_editor_property('guid') for d in (found or [])]
-            if guids:
-                unreal.WorldPartitionBlueprintLibrary.load_actors(guids)
         return False
     if not levels.new_level(path, partitioned):
         raise RuntimeError('could not make ' + path)
     return True
+
+
+def load_everything():
+    """Roads and houses that an earlier run has saved. A step that is repeated has to find what it made; nobody else needs them, and they take minutes and gigabytes."""
+    found = unreal.WorldPartitionBlueprintLibrary.get_actor_descs()
+    # Some versions return (True, list).
+    found = next((q for q in found if isinstance(q, (list, unreal.Array))), []) if isinstance(found, tuple) else found
+    guids = [d.get_editor_property('guid') for d in (found or [])]
+    if guids:
+        unreal.WorldPartitionBlueprintLibrary.load_actors(guids)
+    log(f'{len(guids)} parts of the map loaded')
 
 
 def save():
@@ -605,6 +666,15 @@ def picture(name, region):
     try:
         x, y = ((region[0] + region[2]) / 2, (region[1] + region[3]) / 2) if region else (-68800, 13800)
         away = 32000 if region else 90000
+        if not region:
+            # Only what the picture shows, if this run did not load or make it.
+            box = unreal.Box(unreal.Vector(x - 60000, y - 60000, -50000), unreal.Vector(x + 60000, y + 60000, 100000))
+            found = unreal.WorldPartitionBlueprintLibrary.get_intersecting_actor_descs(box)
+            found = next((q for q in found if isinstance(q, (list, unreal.Array))), []) if isinstance(found, tuple) else found
+            unreal.WorldPartitionBlueprintLibrary.load_actors([d.get_editor_property('guid') for d in (found or [])])
+    except Exception as e:
+        warn(f'the map round the picture was not loaded: {e}')
+    try:
         view = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
         view.set_level_viewport_camera_info(unreal.Vector(x - away, y - away * .6, 9000 + away * .55), unreal.Rotator(roll=0, pitch=-27, yaw=31))
         sun = actors.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0, 90000), unreal.Rotator(roll=0, pitch=-38, yaw=-60), True)
@@ -649,19 +719,26 @@ def work(stage, town=None, only=None, ticking=False):
         yield 5
     build_materials()
     yield 5
-    if open_map(level, partitioned):
+    loaded = open_map(level, partitioned)
+    if loaded:
         journal.forget(level)
     yield 20
     steps = list_steps()
+    keep = bool(os.environ.get('KEEP_DONE'))
     for number, step in enumerate(steps, 1):
         again = bool(only) and step.name in only
         # GROUND and WATER may ask for another way than the one that was used.
-        if journal.done(level, step.name) == step.wanted and not again and journal.way(level, step.name) in [w for w, _ in step.ways]:
+        if (journal.done(level, step.name) == step.wanted or keep and journal.done(level, step.name)) and not again and journal.way(level, step.name) in [w for w, _ in step.ways]:
             if step.name == 'distant towns':
                 set_far(journal.way(level, step.name))
             continue
         before, listener, used = time.time(), Listener(), None
         result = None
+        tried = any(f'{level.rsplit("/", 1)[1]}: {step.name} by {way}' in journal.data['tried'] for way, _ in step.ways)
+        if partitioned and not loaded and (tried or journal.done(level, step.name)):
+            load_everything()
+            loaded = True
+            yield 20
         for way, run in step.ways:
             key = f'{level.rsplit("/", 1)[1]}: {step.name} by {way}'
             # Once is an accident only when there is no other way.
@@ -709,6 +786,8 @@ def work(stage, town=None, only=None, ticking=False):
             report('first error: ' + first, True)
         unreal.SystemLibrary.collect_garbage()
         yield 10
+    if partitioned:
+        tell_ready(journal)
     if ticking:
         yield from picture(stage if stage != 'town' else f'town_{town or "joplin"}', region)
     report(f'==== {stage}: {"done" if not failed else "done without " + ", ".join(failed)}, {(time.time() - started) / 60:.1f} minutes')

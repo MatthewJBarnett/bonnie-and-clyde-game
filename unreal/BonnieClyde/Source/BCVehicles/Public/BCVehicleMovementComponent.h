@@ -51,6 +51,10 @@ private:
 	float PowerNow = -1.f;
 	float StyleGrip = 1.f;
 	float Wet = 0.f;
+	/** Part of the weight on the front axle. */
+	float FrontShare = 0.5f;
+	/** The most grip this car can use sideways without tipping over. */
+	float TipGrip = 10.f;
 	uint8 FlatMask = 0;
 	uint8 SurfaceUnder = 0;
 	float Skid = 0.f;

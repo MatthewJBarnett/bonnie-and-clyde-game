@@ -9,6 +9,7 @@ Everything goes to /Game/Generated/Environment:
 import importlib
 import os
 import unreal
+from bc import emptying
 from bc import environment_shaders as shaders
 
 DIR = '/Game/Generated/Environment'
@@ -91,11 +92,11 @@ class Graph:
     def __init__(self, target):
         self.target = target
         self.function = isinstance(target, unreal.MaterialFunction)
-        self.count = 0
+        self.count, self.errors = 0, []
         if self.function:
-            MEL.delete_all_material_expressions_in_function(target)
+            emptying.function(target)
         else:
-            MEL.delete_all_material_expressions(target)
+            emptying.material(target)
 
     def node(self, name, **values):
         cls = getattr(unreal, 'MaterialExpression' + name)
@@ -188,7 +189,9 @@ class Graph:
             MEL.update_material_function(self.target, None)
         else:
             MEL.layout_material_expressions(self.target)
-            MEL.recompile_material(self.target)
+            self.errors = [str(e) for e in MEL.recompile_material(self.target) or ()]
+            for error in self.errors:
+                unreal.log_warning('environment: ' + self.target.get_name() + ' does not compile: ' + error)
         EAL.save_loaded_asset(self.target)
         return self.target
 
@@ -255,33 +258,74 @@ def sky(moon, milky):
     g.finish()
 
 
-def stars():
+def stars(moon, milky):
     g = material('M_Stars', blend=unreal.BlendMode.BLEND_MASKED, model=UNLIT, two_sided=True, is_sky=True, opacity_mask_clip_value=.5)
     star = g.code('STAR', {'CamVec': g.node('CameraVectorWS'), 'Corner': g.uv(0), 'A': g.uv(1), 'B': g.uv(2), 'PixelAngle': g.scalar('PixelAngle', .0007), 'Haze': g.scalar('Haze', .1), 'Seconds': g.shared('Seconds')})
+    # The card of a star covers the dome, so it has to carry the same glow of the night, or every star stands in a dark ring.
+    behind = g.code('MOON_AND_STARLIGHT', {'CamVec': g.node('CameraVectorWS'), 'Moon': g.shared('Moon'), 'Sun': g.shared('Sun'), 'Sky': g.shared('Sky'), 'MoonTex': g.texture(moon, False), 'MilkyTex': g.texture(milky, False)})
+    glow = g.node('Add')
+    g.link(g.node('SkyAtmosphereViewLuminance'), glow, 'A')
+    g.link(behind, glow, 'B')
     total = g.node('Add')
     g.link(g.mask(star, 'rgb'), total, 'A')
-    g.link(g.node('SkyAtmosphereViewLuminance'), total, 'B')
+    g.link(glow, total, 'B')
     g.out(total, MP.MP_EMISSIVE_COLOR)
     g.out(g.mask(star, 'a'), MP.MP_OPACITY_MASK)
     g.finish()
 
 
 def clouds(noise):
-    g = material('M_Clouds', domain=unreal.MaterialDomain.MD_VOLUME, blend=unreal.BlendMode.BLEND_ADDITIVE)
+    """Four ways to say the same. First the old pins with rich light, the form that has been seen in the engine; the others are for the day it refuses that one.
+    The first that compiles stays, and every error line is in the log."""
+    first = []
+    for rich in (True, False):
+        for layered in (False, True):
+            way = ('a Substrate volume' if layered else 'the old pins') + (', light from several bounces' if rich else ', simple light')
+            try:
+                errors = cloud_material(noise, layered, rich)
+            except Exception as error:
+                errors = [str(error)]
+            if not errors:
+                unreal.log('environment: M_Clouds compiles as ' + way)
+                return
+            first.append(way + ': ' + ' / '.join(errors[:3]))
+            unreal.log_warning('environment: M_Clouds fails as ' + first[-1])
+    raise RuntimeError('M_Clouds does not compile in any form. ' + ' | '.join(first))
+
+
+def cloud_material(noise, layered, rich):
+    g = material('M_Clouds', domain=unreal.MaterialDomain.MD_VOLUME, blend=unreal.BlendMode.BLEND_ADDITIVE, used_with_volumetric_cloud=True)
     cloud = g.code('CLOUD', {'Pcm': g.position(), 'Cover': g.shared('CloudCover'), 'Storm': g.shared('Storm'), 'Base': g.shared('CloudBase'), 'Drift': g.shared('CloudDrift'), 'FA': g.shared('CloudFrontA'), 'FAS': g.shared('CloudFrontASize'),
                              'FB': g.shared('CloudFrontB'), 'FBS': g.shared('CloudFrontBSize'), 'Flash': g.shared('Flash'), 'Noise': g.texture(noise)})
-    g.out(g.node('Constant3Vector', constant=unreal.LinearColor(.985, .985, .985, 1)), MP.MP_BASE_COLOR)
-    # In a volume this pin is the extinction.
-    g.out(g.mask(cloud, 'r'), MP.MP_SUBSURFACE_COLOR)
-    tint = g.node('Multiply')
-    g.link(g.mask(cloud, 'b'), tint, 'A')
-    g.link(g.node('Constant3Vector', constant=unreal.LinearColor(.78, .86, 1, 1)), tint, 'B')
-    g.out(tint, MP.MP_EMISSIVE_COLOR)
-    g.out(g.mask(cloud, 'a'), MP.MP_AMBIENT_OCCLUSION)
-    # Silver linings forward, a weak lobe back; two extra bounces inside; light from the ground; the thin edges found with little work.
-    more = g.node('VolumetricAdvancedMaterialOutput', const_phase_g=.75, const_phase_g2=-.18, const_phase_blend=.32, multi_scattering_approximation_octave_count=2, const_multi_scattering_contribution=.55, const_multi_scattering_occlusion=.38, const_multi_scattering_eccentricity=.45, ground_contribution=True, ray_march_volume_shadow=True)
-    g.link(g.mask(cloud, 'g'), more, 'Conservative Density')
+    # Each number as a colour of its own: these pins want three channels.
+    three = {}
+    for channel in 'rba':
+        three[channel] = g.node('Multiply')
+        g.link(g.mask(cloud, channel), three[channel], 'A')
+        g.link(g.node('Constant3Vector', constant=unreal.LinearColor(*((.78, .86, 1) if channel == 'b' else (1, 1, 1)), 1)), three[channel], 'B')
+    white = g.node('Constant3Vector', constant=unreal.LinearColor(.985, .985, .985, 1))
+    if layered:
+        volume = g.node('SubstrateVolumetricFogCloudBSDF')
+        names = [str(n) for n in MEL.get_material_expression_input_names(volume)]
+        plain = lambda text: ''.join(c for c in text.lower() if c.isalnum())
+        for wanted, source in (('albedo', white), ('extinction', three['r']), ('emissive', three['b']), ('ambientocclusion', g.mask(cloud, 'a'))):
+            pin = next((n for n in names if plain(n).startswith(wanted)), None)
+            if pin is None:
+                raise RuntimeError(f'the volume node has no pin {wanted}; it has {names}')
+            g.link(source, volume, pin)
+        g.out(volume, MP.MP_FRONT_MATERIAL)
+    else:
+        g.out(white, MP.MP_BASE_COLOR)
+        # In a volume this pin is the extinction.
+        g.out(three['r'], MP.MP_SUBSURFACE_COLOR)
+        g.out(three['b'], MP.MP_EMISSIVE_COLOR)
+        g.out(g.mask(cloud, 'a'), MP.MP_AMBIENT_OCCLUSION)
+    if rich:
+        # Silver linings forward, a weak lobe back; two extra bounces inside; light from the ground; the thin edges found with little work.
+        more = g.node('VolumetricAdvancedMaterialOutput', const_phase_g=.75, const_phase_g2=-.18, const_phase_blend=.32, multi_scattering_approximation_octave_count=2, const_multi_scattering_contribution=.55, const_multi_scattering_occlusion=.38, const_multi_scattering_eccentricity=.45, ground_contribution=True, ray_march_volume_shadow=True)
+        g.link(g.mask(cloud, 'g'), more, 'Conservative Density')
     g.finish()
+    return g.errors
 
 
 def front(noise):
@@ -389,7 +433,7 @@ def build():
     noise = cloud_noise()
     moon, milky = texture('T_Moon', True, color), texture('T_MilkyWay', True, color)
     failed = []
-    for step in (lambda: surface(noise, roofs), lambda: sky(moon, milky), stars, lambda: clouds(noise), lambda: front(noise), lambda: drops(roofs), bolt, heat_haze):
+    for step in (lambda: surface(noise, roofs), lambda: sky(moon, milky), lambda: stars(moon, milky), lambda: clouds(noise), lambda: front(noise), lambda: drops(roofs), bolt, heat_haze):
         try:
             step()
         except Exception as error:  # one broken node must not cost the whole sky

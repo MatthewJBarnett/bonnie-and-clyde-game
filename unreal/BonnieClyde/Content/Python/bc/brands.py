@@ -102,7 +102,7 @@ class Cell:
             return 0
         inside = layer == 'inside'
         part = self.maker.builder.spawn(unreal.BCBuildingPart, unreal.Transform(location=unreal.Vector(*self.base)), 'Brands_%s_%d_%d' % (layer, i, j), 'brands', inside)
-        part.set_editor_property('tags', [unreal.Name(TAG)])
+        part.set_editor_property('tags', [unreal.Name(t) for t in (TAG, *(['BCChunk:' + self.maker.chunk] if self.maker.chunk else []))])
         part.set_editor_property('layer', unreal.BCBuildingLayer.INTERIOR if inside else unreal.BCBuildingLayer.YARD)
         part.set_editor_property('habit', unreal.BCLampHabit.BAR)
         for (_, _, group, tag, shadow, cull, collision, floats), (mesh, materials, transforms, data) in sorted(self.groups.items(), key=lambda q: q[0]):
@@ -122,7 +122,8 @@ class Cell:
 
 
 class Maker:
-    def __init__(self, wanted):
+    def __init__(self, wanted, chunk=None):
+        self.chunk = chunk
         pieces = world_buildings.world_buildings_pieces
         self.assets = world_buildings.Assets(world_buildings.imported(pieces.Catalog()))
         self.builder = world_buildings.Builder(self.assets)
@@ -264,25 +265,25 @@ class Maker:
         return count
 
 
-def clear():
+def clear(chunk=None):
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-    old = [a for a in actors.get_all_level_actors() if a.actor_has_tag(TAG)]
+    old = [a for a in actors.get_all_level_actors() if a.actor_has_tag(TAG) and (not chunk or a.actor_has_tag('BCChunk:' + chunk))]
     if old:
         actors.destroy_actors(old)
     return len(old)
 
 
-def populate(ctx=None, town=None):
-    """ctx.region limits it to a part of the world (bc/world.py), town to one town."""
+def populate(ctx=None, town=None, chunk=None):
+    """ctx.region limits it to a part of the world (bc/world.py), town to one town, chunk to one part of the map as world_buildings.chunk_of names it."""
     global _data
     _data = None
     region = getattr(ctx, 'region', None)
 
     def wanted(r):
-        if town and r['t'] != town:
+        if town and r['t'] != town or chunk and world_buildings.chunk_of(r['t'], r['x'] / 100.0, r['y'] / 100.0) != chunk:
             return False
         return not region or (region[0] <= r['x'] <= region[2] and region[1] <= r['y'] <= region[3])
-    log('removed %d old actors' % clear())
-    count = Maker(wanted).run()
+    log('removed %d old actors' % clear(chunk))
+    count = Maker(wanted, chunk).run()
     log(', '.join('%d %s' % (v, k) for k, v in count.items()))
     return count

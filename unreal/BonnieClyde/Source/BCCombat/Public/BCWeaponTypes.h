@@ -24,6 +24,7 @@ enum class EBCAmmo : uint8
 	Cal45,
 	Shell12,
 	Cal3006,
+	Cal3030,
 	Count UMETA(Hidden)
 };
 
@@ -155,6 +156,7 @@ struct FBCWeaponDef
 	/** 0 none, 1 pistol, 2 rifle, 3 shotgun. */
 	int32 Casing = 1;
 
+	bool IsRifleRound() const { return Ammo == EBCAmmo::Cal3006 || Ammo == EBCAmmo::Cal3030; }
 	bool IsGun() const { return Kind == EBCWeaponKind::Gun; }
 	bool IsMelee() const { return Kind == EBCWeaponKind::Melee; }
 	bool IsThrown() const { return Kind == EBCWeaponKind::Thrown; }

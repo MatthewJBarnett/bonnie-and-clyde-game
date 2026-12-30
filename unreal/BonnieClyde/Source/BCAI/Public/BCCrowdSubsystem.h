@@ -121,7 +121,8 @@ private:
 	void EnsureVisuals();
 	void RemoveInstance(int32 Person);
 	/** Instanced meshes for the clothes of this resident. */
-	int32 FindBatch(const FBCResident& Resident);
+	/** INDEX_NONE when it does not exist yet and may not be made now. */
+	int32 FindBatch(const FBCResident& Resident, bool bMake);
 	int32 PickLook(uint32 Seed, int32 Town, bool bFemale) const;
 	bool IsServer() const;
 

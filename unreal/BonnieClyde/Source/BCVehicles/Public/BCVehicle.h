@@ -69,6 +69,7 @@ public:
 	virtual FTransform GetSeatTransform(int32 Seat) const override;
 	virtual FTransform GetDoorTransform(int32 Seat) const override;
 	virtual bool GetFireArc(int32 Seat, float& OutYaw, float& OutHalfAngle) const override;
+	virtual bool HasHighSeat() const override;
 	virtual FTransform GetWheelGrip(bool bLeft) const override;
 	virtual FTransform GetTransformAt(double WorldSeconds) const override;
 	virtual bool TryEnter(APawn* Pawn, int32 Seat) override;
@@ -98,6 +99,7 @@ public:
 	// ---- IBCAIVehicle
 	virtual void SetAIControls(float Throttle, float Brake, float Steering, bool bHandbrake) override;
 	virtual int32 FindFreeSeat(bool bDriver) const override;
+	virtual FBox GetFootprint() const override { return GetSpec().Chassis; }
 	virtual void SetAppearance(FName Model, int32 PaintSeed) override;
 	virtual void SetSeatOccupant(int32 Seat, APawn* Pawn) override;
 

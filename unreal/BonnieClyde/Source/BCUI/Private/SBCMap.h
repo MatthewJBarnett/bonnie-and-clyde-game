@@ -40,6 +40,8 @@ private:
 	FVector2f ToMap(const FVector2f& Local, const FVector2f& Size) const;
 	void ZoomBy(float Factor, const FVector2f& Around, const FVector2f& Size);
 	void SetWaypointAt(const FVector2f& Local, const FVector2f& Size);
+	/** The page never leaves the printed sheet. With a gamepad its middle is the pointer, which has to reach the edges. */
+	void StayOnSheet(const FVector2f& Size, bool bPointerInMiddle);
 
 	TWeakObjectPtr<UBCUISubsystem> Owner;
 	bool bSmall = false;

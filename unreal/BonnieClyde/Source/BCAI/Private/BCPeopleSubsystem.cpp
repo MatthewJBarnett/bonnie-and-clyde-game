@@ -12,11 +12,13 @@
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Materials/MaterialInterface.h"
+#include "Misc/PackageName.h"
 #include "TimerManager.h"
 
 bool UBCPeopleSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -63,6 +65,15 @@ void UBCPeopleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		Want(Car.Wheel.ToSoftObjectPath());
 	}
 	Want(Asset->Nothing.ToSoftObjectPath());
+	// The trees by which people think; without them the same rules run in code.
+	for (const TCHAR* Tree : { TEXT("ST_Civilian"), TEXT("ST_Clerk"), TEXT("ST_Guard"), TEXT("ST_Police"), TEXT("ST_Gunman"), TEXT("ST_Companion") })
+	{
+		const FString Package = UBCAISettings::Get().StateTreeFolder / Tree;
+		if (FPackageName::DoesPackageExist(Package))
+		{
+			Want(FSoftObjectPath(Package + TEXT(".") + Tree));
+		}
+	}
 	Want(UBCAISettings::Get().StandInMesh.ToSoftObjectPath());
 	Want(UBCAISettings::Get().StandInCar.ToSoftObjectPath());
 	if (Paths.Num() > 0)
@@ -132,17 +143,18 @@ UBCPopulationAsset* UBCPeopleSubsystem::GetPopulation() const
 			}
 		};
 		Car(TEXT("ford_model_t"), 0.72f, 1500.f, FVector(165, 85, 95), FVector(3, 6, 7), {0x0d0d0e, 0x111110});
-		Car(TEXT("ford_model_a"), 0.95f, 2200.f, FVector(191, 88, 92), FVector(6, 5, 4), {0x33402f, 0x1c2338, 0x4b3b2b, 0x141414, 0x5d5a4c});
+		Car(TEXT("ford_model_a"), 0.95f, 2200.f, FVector(191, 88, 92), FVector(7, 6, 5.5), {0x33402f, 0x1c2338, 0x4b3b2b, 0x141414, 0x5d5a4c});
 		Car(TEXT("chevrolet_confederate"), 0.98f, 2300.f, FVector(197, 88, 87), FVector(4, 2, 1), {0x6e5a3f, 0x2b3f56, 0x3f2520, 0x55604a});
 		Car(TEXT("plymouth"), 1.0f, 2400.f, FVector(208, 89, 83), FVector(3, 1.5, 1), {0x5a1c22, 0x274034, 0x23304d, 0x6c6858});
 		Car(TEXT("ford_v8_sedan"), 1.08f, 2600.f, FVector(204, 90, 86), FVector(2, 1, 0.6), {0xa58f66, 0x1b1c1f, 0x26364a, 0x43151a, 0x2f3c30});
-		Car(TEXT("wagon"), 0.92f, 2200.f, FVector(195, 88, 92), FVector(1, 1.2, 1.5), {0x4a3a26, 0x23301f});
 		Car(TEXT("packard"), 1.05f, 2600.f, FVector(265, 99, 94), FVector(1, 0.2, 0.1), {0x0f1013, 0x1b2338, 0x32120f, 0x2b2f28});
 		Car(TEXT("buick_roadster"), 1.1f, 2700.f, FVector(217, 93, 75), FVector(1, 0.4, 0.3), {0xcfc19a, 0x6d1d1c, 0x2c4a45, 0xb5a36c});
 		Car(TEXT("truck_flatbed"), 0.82f, 1700.f, FVector(260, 94, 99), FVector(2, 2, 3), {0x3c4a38, 0x5a2a1c, 0x2f3b4c, 0x6b6552});
-		Car(TEXT("truck_mail"), 0.85f, 1600.f, FVector(258, 94, 99), FVector(0.6, 0.4, 0.3), {0x2f3a26});
+		Car(TEXT("truck_mail"), 0.85f, 1600.f, FVector(257, 96, 114), FVector(0.6, 0.4, 0.3), {0x2f3a26});
+		Population->Vehicles.Last().Base = FVector(-20, 0, 0);
 		Car(TEXT("truck_oil"), 0.78f, 1600.f, FVector(260, 94, 99), FVector(0.5, 0.4, 1), {0x8a1c14, 0x1f4a2e});
-		Car(TEXT("bus"), 0.86f, 1700.f, FVector(375, 111, 125), FVector(0.8, 0.1, 0.4), {0x23456b, 0x6a231c, 0x2d5038});
+		Car(TEXT("bus"), 0.86f, 1700.f, FVector(406, 114, 151), FVector(0.8, 0.1, 0.4), {0x23456b, 0x6a231c, 0x2d5038});
+		Population->Vehicles.Last().Base = FVector(-170, 0, -4);
 		// The 1920s: with the Model T about half of what drives by, as in 1932. The same numbers as in BCVehicles1920sTraffic.inl and bc/ai.py.
 		Car(TEXT("ford_tt_truck"), 0.62f, 1107.f, FVector(234, 89, 97), FVector(0.4f, 2.2f, 4.5f), {0x15171a, 0x2c3a2e, 0x3a2018, 0x24303a});
 		Car(TEXT("dodge_touring"), 0.84f, 1845.f, FVector(205, 82, 92), FVector(1.5f, 3, 4), {0x23282b, 0x2f3a2c, 0x33251c, 0x3d3a33});
@@ -303,7 +315,17 @@ int32 UBCPeopleSubsystem::CountFromCrowdNear(const FVector& Position, float Radi
 
 bool UBCPeopleSubsystem::HasRoom() const
 {
-	return People.Num() < UBCAISettings::Get().CharactersTotal;
+	const UBCAISettings& Settings = UBCAISettings::Get();
+	const AGameStateBase* Game = GetWorld()->GetGameState();
+	const int32 Friends = Game ? FMath::Max(0, Game->PlayerArray.Num() - 1) : 0;
+	const int32 Most = FMath::Min(Settings.CharactersTotal, Settings.CharactersAlone + Friends * Settings.CharactersPerFriend);
+	return IsDressed() && People.Num() < Most;
+}
+
+bool UBCPeopleSubsystem::IsDressed() const
+{
+	constexpr double LongestWait = 12.0;
+	return !Wardrobe.IsValid() || Wardrobe->HasLoadCompleted() || Wardrobe->WasCanceled() || GetWorld()->GetTimeSeconds() > LongestWait;
 }
 
 // ---- making people

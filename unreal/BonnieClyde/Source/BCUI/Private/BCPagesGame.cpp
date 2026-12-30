@@ -1,6 +1,7 @@
 // Pages opened while playing: pause, map, journal, newspaper, shop, crew, mission offers and results, questions.
 
 #include "BCGameFramework.h"
+#include "BCTestMap.h"
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "Interfaces/BCRippleInterface.h"
@@ -254,6 +255,8 @@ namespace
 	protected:
 		virtual void Prepare() override
 		{
+			bStory = BCTestMap::HasStory(UI()->GetPlayWorld());
+			Tab = bStory ? 0 : 1;
 			Read();
 		}
 
@@ -275,6 +278,11 @@ namespace
 		virtual void Step(int32 Direction) override
 		{
 			Tab = (Tab + 5 + Direction) % 5;
+			if (Tab == 0 && !BCTestMap::HasStory(UI()->GetPlayWorld()))
+			{
+				// No story in the small game: that page would stay empty.
+				Tab = Direction < 0 ? 4 : 1;
+			}
 			Shown = NAME_None;
 			FocusLater(NAME_None);
 			RebuildLater();
@@ -379,7 +387,7 @@ namespace
 			}
 			return Sheet(1240.f, 820.f, TEXT("JOURNAL"), FString(),
 				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[ Tabs(Names, Tab, [this](int32 Index) { Step(Index - Tab); }) ]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[ bStory ? Tabs(Names, Tab, [this](int32 Index) { Step(Index - Tab); }) : Tabs(TArray<FString>(Names.GetData() + 1, Names.Num() - 1), Tab - 1, [this](int32 Index) { Step(Index + 1 - Tab); }) ]
 				+ SVerticalBox::Slot().FillHeight(1.f)[ Columns(List, Right, 0.38f) ],
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuPrevious"), TEXT("")) ]
@@ -408,6 +416,7 @@ namespace
 		uint32 Sum = 0;
 		FName Shown;
 		int32 Tab = 0;
+		bool bStory = true;
 		float Wait = 0.f;
 	};
 
@@ -1128,7 +1137,7 @@ namespace
 						{
 							if (UBCOnlineServiceBase* Service = Weak->GetOnline())
 							{
-								Service->SetAccess(static_cast<EBCJoinAccess>((Access + 1) % 4));
+								Service->SetAccess(static_cast<EBCJoinAccess>(Access == 1 && BCTestMap::IsTownGame(Weak->GetPlayWorld()) ? 3 : (Access + 1) % 4));
 								RebuildLater();
 							}
 						}, true, EBCButton::Line, 16.f)

@@ -65,6 +65,10 @@ private:
 		float Distance = 0.f;
 		float Speed = 0.f;
 		float Lateral = 0.f;
+		/** Going round something: how far to the left of the lane, negative. 0 when not. */
+		float Pass = 0.f;
+		/** Until it is out far enough it only creeps, cm/s. */
+		float PassSpeed = 0.f;
 		float HalfLength = 210.f;
 		/** This driver's own idea of the speed limit. */
 		float Pace = 1.f;
@@ -115,6 +119,14 @@ private:
 		FVector Velocity;
 		float Radius;
 		const AActor* Actor;
+		/** Something long: from its middle to the middle of the round end. Zero for a circle. */
+		FVector Axis = FVector::ZeroVector;
+	};
+	/** Whether a vehicle that stands still stands near a road. Asked again only when it has moved. */
+	struct FStanding
+	{
+		FVector At;
+		bool bNearRoad;
 	};
 
 	bool IsServer() const;
@@ -131,7 +143,12 @@ private:
 	bool TurnsConflict(int32 A, int32 B);
 	void Release(FCar& Car);
 	void GatherObstacles();
-	float FindGap(const FVector& Position, const FVector& Direction, float HalfLength, float Reach, const AActor* Self) const;
+	float FindGap(const FVector& Position, const FVector& Direction, float HalfLength, float Reach, const AActor* Self, const FObstacle** OutBlocker = nullptr) const;
+	/** Seconds that a driver waits behind this before going round it, negative for never. */
+	float PatienceWith(const FObstacle& Thing, const FVector& Forward) const;
+	/** Room to go round: nothing standing within Near, nobody driving within Far. */
+	bool IsWayFree(const FVector& Position, const FVector& Forward, float Near, float Far, const FCar* Me, const AActor* Self) const;
+	void PlanPass(FCar& Car, const FVector& Middle, const FVector& Forward, float Reach) const;
 	bool IsClosed(int32 Lane) const;
 	void MakeReal(const TArray<FBCAIPlayer>& Players);
 	bool WantsReal(const FBCAIPlayer& Player, const FVector& Position, const FVector& Direction, float CarSpeed) const;
@@ -160,6 +177,7 @@ private:
 	TArray<FDriver> Drivers;
 	TArray<FClosure> Closures;
 	TArray<FObstacle> Obstacles;
+	TMap<TWeakObjectPtr<const APawn>, FStanding> Standing;
 	TMap<int32, TArray<FReservation>> Junctions;
 	TMap<uint64, bool> Conflicts;
 	/** Parking spots whose car is real now. */

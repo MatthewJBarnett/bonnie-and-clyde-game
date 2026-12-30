@@ -121,7 +121,12 @@ void UBCMissionsComponent::BeginPlay()
 	if (ABCGameState* State = Only ? GetWorld()->GetGameState<ABCGameState>() : nullptr)
 	{
 		// A Monday on which it can be had, a week late because the first one for Grapevine is the Fourth of July, at the hour it is written for.
-		const int32 First = FMath::Max(Only->AfterDay, 0) + 7;
+		int32 First = FMath::Max(Only->AfterDay, 0) + 7;
+		// The small game begins when all its other jobs can be had as well. A saved game brings its own date afterwards.
+		for (const TSharedPtr<FBCMissionDef>& Def : GetLibrary().GetMissions())
+		{
+			First = BCTestMap::IsOfferedHere(GetWorld(), Def->Id) ? FMath::Max(First, Def->AfterDay + 7) : First;
+		}
 		State->SetClock(Only->bStory ? FMath::Max(Only->AfterDay, 0) : First + (6 - First % 7 + 7) % 7, Only->Setup.Hour >= 0.f ? Only->Setup.Hour : 9.f);
 		UE_LOG(LogBC, Display, TEXT("Slice: %s is offered by %s. The marker shows where."), *Only->Id.ToString(), *Only->GiverName);
 	}
@@ -759,7 +764,7 @@ void UBCMissionsComponent::SetEncountersBlocked(FName Source, bool bBlocked)
 void UBCMissionsComponent::ServerSecond()
 {
 	AddPlayerComponents();
-	if (const UBCUIServiceBase* Screen = GetNetMode() != NM_DedicatedServer ? UBCUIServiceBase::Get(GetLocalPlayer()) : nullptr; Screen && Screen->IsInTitle() && !BCTestMap::IsSlice(GetWorld()))
+	if (const UBCUIServiceBase* Screen = GetNetMode() != NM_DedicatedServer ? UBCUIServiceBase::Get(GetLocalPlayer()) : nullptr; Screen && Screen->IsInTitle() && (!BCTestMap::IsSlice(GetWorld()) || BCTestMap::IsTownGame(GetWorld())))
 	{
 		// The world behind the title page is a picture. The story does not begin under it.
 		ChapterReady = FMath::Max(ChapterReady, GetWorld()->GetTimeSeconds() + UBCMissionSettings::Get().FirstSeconds);
@@ -773,7 +778,7 @@ void UBCMissionsComponent::ServerSecond()
 	UpdateWait();
 	PayWeapons();
 	// A crew that is spread out goes on living while a chapter waits; a mission takes over from an encounter anyway.
-	if (EncounterBlocks.IsEmpty() && !BCTestMap::IsSlice(GetWorld()) && (Next.Id.IsNone() || BCMissionWorld::CountPlayers(GetWorld()) > 1))
+	if (EncounterBlocks.IsEmpty() && (!BCTestMap::IsSlice(GetWorld()) || BCTestMap::IsTownGame(GetWorld())) && (Next.Id.IsNone() || BCMissionWorld::CountPlayers(GetWorld()) > 1))
 	{
 		Encounters->Update();
 	}
@@ -1161,7 +1166,7 @@ void UBCMissionsComponent::UpdateOffers()
 	const FName SliceMission = BCTestMap::IsSlice(GetWorld()) ? BCTestMap::GetSliceMission(GetWorld()) : NAME_None;
 	for (const FBCMissionDef* Def : Ordered)
 	{
-		if (!SliceMission.IsNone() && Def->Id != SliceMission)
+		if (!SliceMission.IsNone() && Def->Id != SliceMission && !BCTestMap::IsOfferedHere(GetWorld(), Def->Id))
 		{
 			continue;
 		}
@@ -1735,6 +1740,8 @@ FString UBCMissionsComponent::ExportSave() const
 		}
 		Object->SetObjectField(TEXT("doors"), DoorValues);
 		Object->SetBoolField(TEXT("robbed"), Point.bRobbed);
+		Object->SetBoolField(TEXT("disarmed"), Point.bDisarmed);
+		Object->SetStringField(TEXT("star"), Point.Star.ToString());
 		RunValues.Add(MakeShared<FJsonValueObject>(Object));
 	}
 	Root->SetArrayField(TEXT("runs"), RunValues);
@@ -1925,6 +1932,8 @@ bool UBCMissionsComponent::ImportSave(const FString& Json)
 			Point->Kills = static_cast<int32>(NumberOf(Run, TEXT("kills"), 0.0));
 			Point->bHurt = FlagOf(Run, TEXT("hurt"));
 			Point->bRobbed = FlagOf(Run, TEXT("robbed"));
+			Point->bDisarmed = FlagOf(Run, TEXT("disarmed"));
+			Point->Star = NameOf(Run, TEXT("star"));
 			Point->bDetected = FlagOf(Run, TEXT("detected"));
 			Point->Heat = static_cast<float>(NumberOf(Run, TEXT("heat"), 0.0));
 			if (Run->TryGetArrayField(TEXT("slots"), Values))

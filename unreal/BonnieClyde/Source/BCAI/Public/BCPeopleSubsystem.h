@@ -65,6 +65,8 @@ public:
 	ABCNPCCharacter* Spawn(const FBCAISpawn& Spawn);
 	ABCNPCCharacter* SpawnFromCrowd(const FBCAISpawn& Spawn, int32 CrowdPerson, const FVector& Velocity);
 	bool HasRoom() const;
+	/** Any machine. Clothes, clips and cars are in memory: whoever is made before that waits for the disk, and the picture with them. At most a few seconds after the start. */
+	bool IsDressed() const;
 	int32 CountFromCrowd() const;
 	int32 CountFromCrowdNear(const FVector& Position, float Radius) const;
 	void GetPlayers(TArray<FBCAIPlayer>& Out);

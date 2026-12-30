@@ -1,5 +1,7 @@
 #include "BCUISubsystem.h"
 
+#include "BCTestMap.h"
+
 #include "BCCoreTags.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
@@ -684,6 +686,17 @@ void UBCUISubsystem::Poll()
 		}
 		Marker.Actor = nullptr;
 	}
+	if (BCTestMap::IsTownGame(GetPlayWorld()))
+	{
+		for (int32 Index = Markers.Num() - 1; Index >= 0; --Index)
+		{
+			if (!MarkerActors[Index].IsValid() && !BCTestMap::IsSpotHere(GetPlayWorld(), Markers[Index].Position))
+			{
+				Markers.RemoveAt(Index);
+				MarkerActors.RemoveAt(Index);
+			}
+		}
+	}
 	Hud.Markers = MoveTemp(Markers);
 
 	FBCUIObjective Objective;
@@ -826,7 +839,7 @@ void UBCUISubsystem::OfferPages()
 		bCastOffered = true;
 		// Somebody who begins the story alone begins as Bonnie, in the first scene. Whom one can be is a question for later, or for friends.
 		const IBCMissionsInterface* Story = IBCMissionsInterface::Get(World);
-		const bool bVeryFirst = World->GetNetMode() != NM_Client && Hud.Crew.Num() == 1 && Story && !Story->IsMissionDone(TEXT("st_01_hot_chocolate"));
+		const bool bVeryFirst = BCTestMap::HasStory(World) && World->GetNetMode() != NM_Client && Hud.Crew.Num() == 1 && Story && !Story->IsMissionDone(TEXT("st_01_hot_chocolate"));
 		if (!bVeryFirst)
 		{
 			OpenPage(EBCUIPage::Cast);
@@ -956,7 +969,7 @@ void UBCUISubsystem::UpdateCurtain(float DeltaTime)
 	{
 		CurtainSeen += Step;
 		const IBCMissionsInterface* Story = IBCMissionsInterface::Get(GetPlayWorld());
-		const bool bVeryFirst = Story && GetPlayWorld()->GetNetMode() != NM_Client && !Story->IsMissionDone(TEXT("st_01_hot_chocolate"));
+		const bool bVeryFirst = BCTestMap::HasStory(GetPlayWorld()) && Story && GetPlayWorld()->GetNetMode() != NM_Client && !Story->IsMissionDone(TEXT("st_01_hot_chocolate"));
 		// A saved game: as soon as the feet are on the ground. A new one: when the first scene has the camera.
 		if (bVeryFirst ? (!Hiders.IsEmpty() || Hud.bObjective || CurtainSeen > 14.f) : CurtainSeen > 1.f)
 		{

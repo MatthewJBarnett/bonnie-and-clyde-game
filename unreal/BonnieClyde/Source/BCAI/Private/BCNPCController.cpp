@@ -5,6 +5,7 @@
 #include "BCBrainComponent.h"
 #include "BCNPCCharacter.h"
 #include "Components/StateTreeComponent.h"
+#include "Misc/PackageName.h"
 #include "Navigation/PathFollowingComponent.h"
 #include "StateTree.h"
 #include "StateTreeEvents.h"
@@ -37,6 +38,17 @@ void ABCNPCController::OnUnPossess()
 bool ABCNPCController::StartTree(const FString& TreeName)
 {
 	const FString Path = UBCAISettings::Get().StateTreeFolder / TreeName + TEXT(".") + TreeName;
+	// Looked for once: asking the disk for a file that is not there costs time with every person.
+	static TMap<FString, bool> Known;
+	bool* Exists = Known.Find(TreeName);
+	if (!Exists)
+	{
+		Exists = &Known.Add(TreeName, FPackageName::DoesPackageExist(UBCAISettings::Get().StateTreeFolder / TreeName));
+	}
+	if (!*Exists)
+	{
+		return false;
+	}
 	UStateTree* Asset = TSoftObjectPtr<UStateTree>(FSoftObjectPath(Path)).LoadSynchronous();
 	if (!Asset || !Asset->IsReadyToRun())
 	{

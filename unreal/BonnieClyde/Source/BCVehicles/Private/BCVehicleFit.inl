@@ -33,7 +33,7 @@ const FVehicleFit* FindFit(FName Id)
 		{ TEXT("ford_v8_b400"), -62.5f, 31.f, 88.f, -133.5f, 90.f, -22.5f, 33.f, 115.f, 45.8f, 21.3f, 0.f, -1, false },
 		{ TEXT("ford_v8_sedan"), -51.f, 31.f, 79.5f, -127.5f, 81.5f, -9.f, 33.f, 110.f, 47.f, 21.5f, 0.f, -1, false },
 		{ TEXT("ford_police"), -51.f, 31.f, 79.5f, -127.5f, 81.5f, -9.f, 33.f, 110.f, 47.f, 21.5f, 0.f, -1, false },
-		{ TEXT("plymouth"), -35.5f, 31.f, 79.5f, 0.f, 0.f, -10.5f, 33.f, 110.5f, 45.8f, 21.5f, 0.f, -1, false },
+		{ TEXT("plymouth"), -45.5f, 31.f, 79.5f, 0.f, 0.f, -10.5f, 33.f, 110.5f, 45.8f, 21.5f, 0.f, -1, false },
 		{ TEXT("ford_model_a"), -52.f, 30.5f, 89.5f, -110.5f, 91.5f, -10.f, 32.f, 115.f, 40.1f, 21.5f, 0.f, -1, false },
 		{ TEXT("ford_model_t"), -40.f, 29.f, 90.5f, -120.5f, 92.5f, 2.f, 29.f, 120.f, 35.5f, 20.5f, 0.f, -1, false },
 		{ TEXT("chevrolet_confederate"), -56.5f, 31.f, 87.5f, -128.5f, 89.5f, -15.f, 33.f, 115.f, 44.7f, 21.5f, 0.f, -1, false },

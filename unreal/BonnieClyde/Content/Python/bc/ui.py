@@ -21,7 +21,8 @@ def _set(texture, name, value):
 
 
 def _configure(texture, name):
-    changed = _set(texture, 'compression_settings', unreal.TextureCompressionSettings.TC_EDITOR_ICON)
+    # The ground of the map is 4096 pixels wide: 85 MB as it is, 22 MB in blocks.
+    changed = _set(texture, 'compression_settings', unreal.TextureCompressionSettings.TC_BC7 if name == 'roadmap' else unreal.TextureCompressionSettings.TC_EDITOR_ICON)
     changed |= _set(texture, 'lod_group', unreal.TextureGroup.TEXTUREGROUP_UI)
     changed |= _set(texture, 'srgb', True)
     changed |= _set(texture, 'never_stream', True)

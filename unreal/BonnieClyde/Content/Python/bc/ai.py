@@ -12,6 +12,8 @@ import re
 
 import unreal
 
+from bc import emptying
+
 ROOT = '/Game/Generated/AI'
 PEOPLE = '/Game/Generated/Characters'
 CARS = '/Game/Generated/Art/vehicles'
@@ -45,7 +47,7 @@ BORROW = {
 CLIPS = {
     'idle': ['idle', 'idle_stand'], 'walk': ['walk'], 'run': ['run', 'sprint'], 'crouch': ['crouch_idle', 'crouch'], 'crouch_walk': ['crouch_walk'],
     'aim_pistol': ['aim_pistol', 'aim'], 'aim_rifle': ['aim_rifle', 'aim_pistol'], 'reload': ['reload', 'reload_revolver'], 'cower': ['cower', 'crouch_idle'],
-    'hands_up': ['hands_up'], 'sit': ['sit'], 'sit_car': ['sit_car', 'sit'], 'drive': ['drive', 'sit'], 'talk': ['talk'], 'look': ['look', 'look_around', 'idle'], 'write': ['write', 'idle'],
+    'hands_up': ['hands_up'], 'sit': ['sit'], 'sit_car': ['sit_car', 'sit'], 'drive': ['drive', 'sit'], 'drive_high': ['drive_high', 'drive', 'sit'], 'talk': ['talk'], 'look': ['look', 'look_around', 'idle'], 'write': ['write', 'idle'],
     'carry': ['carry'], 'phone': ['phone', 'talk'], 'wave': ['wave'], 'down': ['down', 'crawl'], 'death': ['death', 'death_back', 'die_back', 'die_front', 'down'],
     'punch': ['melee', 'melee_1', 'punch'], 'hit': ['hit', 'stagger'], 'throw': ['throw'],
 }
@@ -58,11 +60,10 @@ SKIP_PIECE = re.compile(r'(teeth|tongue|lash|eyelash|tear)')
 # id: (pace, top speed cm/s, share in the city, small towns, countryside, paints)
 VEHICLES = {
     'ford_model_t': (0.72, 1500, 3, 6, 7, (0x0d0d0e, 0x111110)),
-    'ford_model_a': (0.95, 2200, 6, 5, 4, (0x33402f, 0x1c2338, 0x4b3b2b, 0x141414, 0x5d5a4c)),
+    'ford_model_a': (0.95, 2200, 7, 6, 5.5, (0x33402f, 0x1c2338, 0x4b3b2b, 0x141414, 0x5d5a4c)),
     'chevrolet_confederate': (0.98, 2300, 4, 2, 1, (0x6e5a3f, 0x2b3f56, 0x3f2520, 0x55604a)),
     'plymouth': (1.0, 2400, 3, 1.5, 1, (0x5a1c22, 0x274034, 0x23304d, 0x6c6858)),
     'ford_v8_sedan': (1.08, 2600, 2, 1, 0.6, (0xa58f66, 0x1b1c1f, 0x26364a, 0x43151a, 0x2f3c30)),
-    'wagon': (0.92, 2200, 1, 1.2, 1.5, (0x4a3a26, 0x23301f)),
     'packard': (1.05, 2600, 1, 0.2, 0.1, (0x0f1013, 0x1b2338, 0x32120f, 0x2b2f28)),
     'buick_roadster': (1.1, 2700, 1, 0.4, 0.3, (0xcfc19a, 0x6d1d1c, 0x2c4a45, 0xb5a36c)),
     'truck_flatbed': (0.82, 1700, 2, 2, 3, (0x3c4a38, 0x5a2a1c, 0x2f3b4c, 0x6b6552)),
@@ -82,11 +83,13 @@ VEHICLES = {
 # Half length, width and height, when the model has not been imported yet.
 SIZES = {
     'ford_model_t': (165, 85, 95), 'ford_model_a': (191, 88, 92), 'chevrolet_confederate': (197, 88, 87), 'plymouth': (208, 89, 83), 'ford_v8_sedan': (204, 90, 86),
-    'wagon': (195, 88, 92), 'packard': (265, 99, 94), 'buick_roadster': (217, 93, 75), 'truck_flatbed': (260, 94, 99), 'truck_mail': (258, 94, 99), 'truck_oil': (260, 94, 99),
-    'bus': (375, 111, 125),
+    'packard': (265, 99, 94), 'buick_roadster': (217, 93, 75), 'truck_flatbed': (260, 94, 99), 'truck_mail': (257, 96, 114), 'truck_oil': (260, 94, 99),
+    'bus': (406, 114, 151),
     'ford_tt_truck': (234, 89, 97), 'dodge_touring': (205, 82, 92), 'chevrolet_superior': (192, 82, 91), 'essex_coach': (195, 82, 93),
     'mack_ac': (282, 104, 122), 'studebaker_commander': (215, 82, 92), 'cadillac_341': (246, 86, 92), 'packard_roadster': (234, 86, 77),
 }
+# Middle of the underside from the origin, for the same case. With art it comes from the model.
+BASES = {'bus': (-170, 0, -4), 'truck_mail': (-20, 0, 0)}
 WHEELS = ('wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr')
 
 
@@ -136,7 +139,7 @@ def data_asset(name, folder, cls):
 def nothing_material():
     """Masked away completely. Put on the skin that lies under clothes."""
     material = create('M_Nothing', ROOT, unreal.Material, unreal.MaterialFactoryNew())
-    MEL.delete_all_material_expressions(material)
+    emptying.material(material)
     set_props(material, blend_mode=unreal.BlendMode.BLEND_MASKED, used_with_skeletal_mesh=True)
     zero = MEL.create_material_expression(material, unreal.MaterialExpressionConstant, -300, 0)
     zero.set_editor_property('r', 0.0)
@@ -208,12 +211,29 @@ def residents():
             if re.sub(r'_\d+$', '', row['id']) not in LOOKS and LIB.does_asset_exist('%s/DA_Body_%s' % (PEOPLE, row['id']))}
 
 
+def bank_name(mesh):
+    folders = mesh.get_path_name().split('/Characters/')[-1].split('/')
+    own = re.sub(r'^SK_', '', mesh.get_name())
+    return '%s_%s' % (folders[0], own) if len(folders) > 1 and not own.startswith(folders[0]) else own
+
+
+def forget_banks(looks):
+    """Takes away what an earlier run made for meshes that nobody wears any more."""
+    used = {str(bank.get_name())[4:] for entry in looks for dress in prop(entry, 'dresses') or [] for bank in prop(dress, 'crowd_anims') or [] if bank}
+    old = [path for path in LIB.list_assets(ROOT + '/Crowd', recursive=False, include_folder=False) if re.sub(r'^(ABD|AB)_', '', str(path).rsplit('.', 1)[-1]) not in used] if used and LIB.does_directory_exist(ROOT + '/Crowd') else []
+    for path in sorted(old, key=lambda path: '/ABD_' not in str(path)):
+        LIB.delete_asset(path)
+    if old:
+        log('%d old crowd banks taken away' % len(old))
+
+
 def crowd_bank(mesh, clips):
     """AnimBank and AnimBankData for one skinned mesh: what lets the graphics card animate hundreds of copies. None when clips are missing."""
     wanted = [(clips.get(name) or clips.get('idle'), rate) for name, rate in CROWD]
     if not mesh or not clips.get('walk') or any(sequence is None for sequence, _ in wanted):
         return None
-    name = re.sub(r'^SK_', '', mesh.get_name())
+    # With the name of the person: every person's mesh may be called the same.
+    name = bank_name(mesh)
     folder = ROOT + '/Crowd'
     try:
         bank = create('AB_' + name, folder, unreal.AnimBank)
@@ -243,18 +263,36 @@ def crowd_bank(mesh, clips):
         return None
 
 
+PLAYABLE = ('clyde', 'bonnie', 'buck', 'blanche', 'dillinger', 'nelson', 'floyd', 'kelly', 'st_clair', 'ma_barker')
+
+
+def allow_crowd(base):
+    """set_material_usage does not last: the log of the game still missed the flag. So the properties themselves, once, then compiled and saved."""
+    wanted = [flag for flag in ('used_with_skeletal_mesh', 'used_with_instanced_skinned_mesh', 'used_with_nanite') if prop(base, flag, True) is False]
+    if not wanted:
+        return
+    try:
+        for flag in wanted:
+            base.set_editor_property(flag, True)
+        errors = MEL.recompile_material(base)
+        if errors:
+            warn('%s does not compile for the crowd: %s' % (base.get_name(), '; '.join(str(e) for e in list(errors)[:3])))
+        LIB.save_loaded_asset(base, False)
+        if any(prop(base, flag, True) is False for flag in wanted):
+            warn('%s did not keep %s' % (base.get_name(), ', '.join(wanted)))
+    except Exception as error:  # noqa: BLE001
+        warn('%s: %s (%s)' % (base.get_name(), ', '.join(wanted), error))
+
+
 def allow_instancing(mesh):
     """The materials of a mesh that is drawn hundreds of times, and Nanite for it where the engine has that."""
     for slot in prop(mesh, 'materials') or []:
         material = prop(slot, 'material_interface')
         base = material.get_base_material() if material else None
-        if base and base.get_path_name().startswith('/Game/'):
-            for usage in ('MATUSAGE_SKELETAL_MESH', 'MATUSAGE_INSTANCED_SKINNED_MESHES', 'MATUSAGE_NANITE'):
-                if hasattr(unreal.MaterialUsage, usage):
-                    try:
-                        MEL.set_material_usage(base, getattr(unreal.MaterialUsage, usage))
-                    except Exception as error:  # noqa: BLE001
-                        warn('%s: %s (%s)' % (base.get_name(), usage, error))
+        path = base.get_path_name() if base else ''
+        # What belongs to a player alone stays as it is, even when somebody else wears it.
+        if path.startswith('/Game/') and not any('/Characters/%s/' % who in path for who in PLAYABLE):
+            allow_crowd(base)
     nanite = prop(mesh, 'nanite_settings')
     if nanite and not prop(nanite, 'enabled', False):
         set_props(nanite, enabled=True)
@@ -275,7 +313,7 @@ def build_looks():
         own = bodies[look]
         if not own:
             missing.append(look)
-            own = next((bodies[other] for other in BORROW.get(look, []) if bodies.get(other)), None) or ([load(PEOPLE + '/DA_Body_default')] if not female else [])
+            own = next((bodies[other] for other in BORROW.get(look, []) if bodies.get(other)), None) or [load(PEOPLE + ('/DA_Body_bonnie' if female else '/DA_Body_default'))]  # without any body the game shows a grey post
         entry = unreal.BCPersonLook()
         set_props(entry, id=look, female=female, crowd_share=unreal.Vector(city, town, country), mesh_yaw=-90.0)  # the front of a model arrives as +Y
         dresses = []
@@ -287,7 +325,8 @@ def build_looks():
                 for mesh in pieces:
                     key = mesh.get_path_name()
                     if key not in banks:
-                        allow_instancing(mesh)
+                        if key.split('/Characters/')[-1].split('/')[0] not in PLAYABLE:  # borrowed bodies of players stay as they are
+                            allow_instancing(mesh)
                         banks[key] = crowd_bank(mesh, clips)
                     anims.append(banks[key])
             set_props(dress, pieces=pieces, crowd_anims=anims, hidden_slots=hidden)
@@ -364,7 +403,7 @@ def build_vehicles():
     for model, (pace, top, city, town, country, paints) in VEHICLES.items():
         entry = unreal.BCTrafficModel()
         half = SIZES[model]
-        set_props(entry, id=model, pace=pace, top_speed=float(top), share=unreal.Vector(city, town, country), half_size=unreal.Vector(*half),
+        set_props(entry, id=model, pace=pace, top_speed=float(top), share=unreal.Vector(city, town, country), half_size=unreal.Vector(*half), base=unreal.Vector(*BASES.get(model, (0, 0, 0))),
                   paints=[unreal.Color(r=paint >> 16 & 255, g=paint >> 8 & 255, b=paint & 255, a=255) for paint in paints])
         asset = load('%s/DA_%s' % (CARS, model))
         parts = list(prop(asset, 'parts') or []) if asset else []
@@ -375,7 +414,8 @@ def build_vehicles():
         where = placed(parts)
         bounds = prop(asset, 'bounds')
         if bounds and bounds.max.x > bounds.min.x:
-            set_props(entry, half_size=(bounds.max - bounds.min) * 0.5)
+            set_props(entry, half_size=(bounds.max - bounds.min) * 0.5,
+                      base=unreal.Vector((bounds.max.x + bounds.min.x) * 0.5, 0, bounds.min.z))
         wheels = [where[name].translation for name in WHEELS if name in where]
         wheel = next((prop(part, 'mesh') for part in parts if str(prop(part, 'name')) == WHEELS[0]), None)
         body = merged_body(model, asset, parts, where)
@@ -400,10 +440,12 @@ def build():
     LIB.make_directory(ROOT)
     nothing = nothing_material()
     population = data_asset('DA_Population', ROOT, unreal.BCPopulationAsset)
-    population.set_editor_property('looks', build_looks())
+    looks = build_looks()
+    population.set_editor_property('looks', looks)
     population.set_editor_property('vehicles', build_vehicles())
     population.set_editor_property('nothing', nothing)
     LIB.save_loaded_asset(population)
+    forget_banks(looks)
 
     trees = unreal.BCAIAssetBuilder.build_state_trees(ROOT)
     log('State Trees: ' + (', '.join(path.rsplit('/', 1)[-1] for path in trees) or 'none; the same rules run in code'))

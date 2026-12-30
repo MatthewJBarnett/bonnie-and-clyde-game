@@ -1,6 +1,7 @@
 #include "BCLawCustody.h"
 
 #include "BCDataSubsystem.h"
+#include "BCTestMap.h"
 #include "BCGameFramework.h"
 #include "BCLawCourts.h"
 #include "BCLawDirector.h"
@@ -234,7 +235,8 @@ FName FBCLawCustody::NearestJail(const FBCOutlaw& Outlaw) const
 {
 	const UGameInstance* GameInstance = Law.GetWorld()->GetGameInstance();
 	const UBCDataSubsystem* Data = GameInstance ? GameInstance->GetSubsystem<UBCDataSubsystem>() : nullptr;
-	const FName Wanted = Outlaw.Peak >= 4.f && Outlaw.Region == TEXT("texas") ? FName(TEXT("prison")) : FName(TEXT("police"));
+	// The small game has no prison: the police station has to do.
+	const FName Wanted = !BCTestMap::IsTownGame(Law.GetWorld()) && Outlaw.Peak >= 4.f && Outlaw.Region == TEXT("texas") ? FName(TEXT("prison")) : FName(TEXT("police"));
 	FName Best;
 	double BestDistance = TNumericLimits<double>::Max();
 	if (Data)
@@ -242,7 +244,7 @@ FName FBCLawCustody::NearestJail(const FBCOutlaw& Outlaw) const
 		for (const TPair<FName, FBCLocation>& Pair : Data->GetLocations())
 		{
 			const double Distance = FVector::Dist2D(Pair.Value.Position, Outlaw.LastSeen);
-			if (Pair.Value.Type == Wanted && Distance < BestDistance)
+			if (Pair.Value.Type == Wanted && Distance < BestDistance && BCTestMap::IsPlaceHere(Law.GetWorld(), Pair.Key))
 			{
 				BestDistance = Distance;
 				Best = Pair.Key;

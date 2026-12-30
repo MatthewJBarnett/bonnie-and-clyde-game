@@ -67,6 +67,8 @@ public:
 	UBCRobberySubsystem* GetRobbery() const;
 	UBCInteractionServiceBase* GetThings() const;
 	double GetGameHours() const;
+	/** Server: lies down where they are, as in a rented bed. For BC.Sleep and the endurance test. */
+	void SleepHere(const APawn* Person);
 	static UBCWalletComponent* WalletOf(const AActor* PawnOrPlayer);
 	/** The person of a player, also while they sit in a car. */
 	static APawn* PersonOf(const APlayerState* Player);

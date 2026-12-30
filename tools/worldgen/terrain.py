@@ -65,7 +65,9 @@ def shape_channels(H, rv, X, Z, log):
         num.stamp(D, T, c[:, :2].astype(np.float32), np.stack([c[:, 2], c[:, 3], bend, num.arclen(c)], 1).astype(np.float32), geo.HALF, 1., R); k = np.nonzero(D < R); d = D[k]; lev, hw, bd, s = (t[k] for t in T)
         j = np.clip((s / 4).astype(int), 0, len(c) - 1); nn = num.normals(c); side = np.sign((X[k] - c[j, 0]) * nn[j, 0] + (Z[k] - c[j, 1]) * nn[j, 1]); hw = hw * (1 + .16 * wn[k]) + .5 * fine[k]; u = np.clip(d / hw, 0, 1.6)
         bed = lev - r['depth'] * (1 - np.clip(u, 0, 1) ** 2.4) * (1 + .75 * bd * side * u) + .25 * fine[k]
-        if r.get('sand'): bar = ss(.12, .5, wn[k] + .55 * -bd * side * u) * ss(.12, .35, u); bed = np.where(u < 1, bed + (lev + .5 + .35 * fine[k] - bed) * bar, bed)
+        if r.get('sand'):                                                  # long tongues of sand along the stream, low and smooth, most of them on the inside of bends
+            along = num.perlins((s / 85.).astype(np.float64), (side * u * 1.5 + 7.3).astype(np.float64), 79) + .45 * num.perlins((s / 31.).astype(np.float64), (side * u * 3.1).astype(np.float64), 80)
+            bar = ss(.16, .62, along + .6 * -bd * side * u - .12) * ss(.1, .4, u) * ss(1.25, .8, u); bed = np.where(u < 1, bed + (lev + .38 + .12 * fine[k] - bed) * bar, bed)
         if r.get('dry'): bed = np.maximum(bed, lev - r['depth'] + .25 * fine[k])
         out = d - hw
         if open_: H[k] = np.where(out < -.4, np.minimum(H[k], bed), H[k]); continue

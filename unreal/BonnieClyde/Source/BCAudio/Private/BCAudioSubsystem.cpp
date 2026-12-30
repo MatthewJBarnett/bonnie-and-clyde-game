@@ -764,19 +764,23 @@ void UBCAudioSubsystem::OnSpeech(const FBCEvent& Event)
 
 void UBCAudioSubsystem::Shot(const FVector& At, FName Weapon)
 {
-	const FName Near(*(TEXT("gun_") + Weapon.ToString()));
+	// The carbine has no recording of its own: the rifle, a shade lighter.
+	const bool bLever = Weapon == TEXT("lever_rifle");
+	const FString Recorded = bLever ? FString(TEXT("rifle")) : Weapon.ToString();
+	const float Tone = bLever ? 1.07f : 1.f;
+	const FName Near(*(TEXT("gun_") + Recorded));
 	if (!Find(Near))
 	{
 		return;
 	}
-	const FName Middle(*(TEXT("mid_") + Weapon.ToString()));
-	const bool bHeavy = Weapon == TEXT("rifle") || Weapon == TEXT("bar") || Weapon == TEXT("shotgun") || Weapon == TEXT("sawed_off");
+	const FName Middle(*(TEXT("mid_") + Recorded));
+	const bool bHeavy = bLever || Weapon == TEXT("rifle") || Weapon == TEXT("bar") || Weapon == TEXT("shotgun") || Weapon == TEXT("sawed_off");
 	const bool bFast = Weapon == TEXT("bar") || Weapon == TEXT("thompson");
 	const float Metres = GetMetres(At);
 
 	// Three recordings of the same shot, crossfaded by distance
-	Emit(Near, At, Metres < 70.f ? 1.f : FMath::Clamp(1.f - (Metres - 70.f) / 130.f, 0.f, 1.f));
-	Emit(Middle, At, FMath::Clamp((Metres - 60.f) / 70.f, 0.f, 1.f) * FMath::Clamp(1.f - (Metres - 450.f) / 350.f, 0.f, 1.f));
+	Emit(Near, At, Metres < 70.f ? 1.f : FMath::Clamp(1.f - (Metres - 70.f) / 130.f, 0.f, 1.f), Tone);
+	Emit(Middle, At, FMath::Clamp((Metres - 60.f) / 70.f, 0.f, 1.f) * FMath::Clamp(1.f - (Metres - 450.f) / 350.f, 0.f, 1.f), Tone);
 	Emit(bHeavy ? TEXT("far_heavy") : TEXT("far_light"), At, FMath::Clamp((Metres - 280.f) / 220.f, 0.f, 1.f), bHeavy ? 1.f : 1.1f);
 
 	// What the place around the ears gives back
@@ -792,9 +796,9 @@ void UBCAudioSubsystem::Shot(const FVector& At, FName Weapon)
 	{
 		Emit(TEXT("shell_casing"), At - FVector(0.0, 0.0, 120.0), 1.f, 1.f, FMath::FRandRange(0.38f, 0.58f));
 	}
-	if (Metres < 40.f && (Weapon == TEXT("shotgun") || Weapon == TEXT("rifle")))
+	if (Metres < 40.f && (bLever || Weapon == TEXT("shotgun") || Weapon == TEXT("rifle")))
 	{
-		Emit(Weapon == TEXT("shotgun") ? TEXT("pump") : TEXT("bolt"), At, 1.f, 1.f, Weapon == TEXT("shotgun") ? 0.3f : 0.4f);
+		Emit(Weapon == TEXT("shotgun") ? TEXT("pump") : TEXT("bolt"), At, 1.f, bLever ? 1.15f : 1.f, Weapon == TEXT("shotgun") ? 0.3f : 0.4f);
 	}
 	if (Metres < 200.f)
 	{
@@ -847,7 +851,7 @@ void UBCAudioSubsystem::Action(AActor* Who, FName Weapon, int32 Which, const FVe
 		Emit(TEXT("gun_dry"), At);
 		break;
 	case EBCCombatAction::Reload:
-		Emit(Weapon == TEXT("revolver") ? TEXT("reload_revolver") : Weapon == TEXT("shotgun") || Weapon == TEXT("sawed_off") ? TEXT("reload_shell") : Weapon == TEXT("rifle") ? TEXT("bolt") : TEXT("reload_mag"), At);
+		Emit(Weapon == TEXT("revolver") ? TEXT("reload_revolver") : Weapon == TEXT("shotgun") || Weapon == TEXT("sawed_off") || Weapon == TEXT("lever_rifle") ? TEXT("reload_shell") : Weapon == TEXT("rifle") ? TEXT("bolt") : TEXT("reload_mag"), At);
 		break;
 	case EBCCombatAction::ReloadRound:
 		Emit(TEXT("reload_shell"), At);
@@ -932,7 +936,7 @@ void UBCAudioSubsystem::OnCombat(const FBCEvent& Event)
 	else if (Tag == TEXT("BC.Event.CombatFX.Whiz"))
 	{
 		// Rifle bullets are faster than sound and crack; the others hiss past
-		const bool bCrack = Event.Name == TEXT("rifle") || Event.Name == TEXT("bar");
+		const bool bCrack = Event.Name == TEXT("rifle") || Event.Name == TEXT("lever_rifle") || Event.Name == TEXT("bar");
 		Emit(bCrack ? TEXT("bullet_crack") : TEXT("bullet_whiz"), At, FMath::Clamp(Event.Amount, 0.2f, 1.f));
 	}
 	else if (Tag == TEXT("BC.Event.CombatFX.Explosion"))

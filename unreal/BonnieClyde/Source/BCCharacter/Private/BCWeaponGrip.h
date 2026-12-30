@@ -20,8 +20,12 @@ struct FBCGrip
 	float Pitch = 6.f;
 	/** From the origin back to the butt. 0: no stock. */
 	float Stock = 0.f;
-	/** Where the left hand goes when the model has no mark for it. */
+	/** Where the left hand goes when the model has no mark for it: the underside of the fore-end, or the middle of a front grip. */
 	FVector Fore = FVector(23.f, 0.f, 0.f);
+	/** How far behind that mark the hand holds on, so that an aiming arm of ordinary length reaches it. */
+	float ForeBack = 0.f;
+	/** The left hand closes round an upright front grip instead of lying under the fore-end. */
+	bool bFrontGrip = false;
 	FBCFingers Fingers;
 
 	/** Never null; lives for ever. */

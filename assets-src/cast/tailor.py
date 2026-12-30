@@ -87,17 +87,17 @@ def trousers(form, waist=1.075, hem=.060, hemr=.084, knee=.088, thigh=.104, ease
         k = V[:, 0] * sg > 0; h, n, f = (B[b + s][1] for b in ('upper_leg_', 'lower_leg_', 'foot_')); zz = V[k, 2]; ax = np.interp(zz, [f[2], n[2], h[2]], [f[0], n[0], h[0]]); ay = np.interp(zz, [f[2], n[2], h[2]], [f[1] - .004, n[1] - .006, h[1]]); d = V[k, :2] - np.stack([ax, ay], 1); q = np.hypot(*d.T); want = np.interp(zz, [hem, n[2], crotch], [hemr, knee, thigh]); e = np.maximum(q + .006, want); L[k, :2] = np.stack([ax, ay], 1) + d / np.maximum(q, 1e-4)[:, None] * e[:, None]
     L[:, 0] = np.where(V[:, 0] > 0, np.maximum(L[:, 0], .004), np.minimum(L[:, 0], -.004)) * (np.abs(V[:, 0]) > 1e-4); V = T + (L - T) * low[:, None]; V[:, 2] -= .012 * ss(crotch + .10, hem, V[:, 2]) * 0; V, F = sub(V, F, steps); pin = ss(waist - .045, waist - .02, V[:, 2]); return V, F, pin
 
-def jacket(form, hem=.755, ease=.029, sleeve=(.055, .050, .045), steps=2, pad=.004, wrist=.012, lift=.0215):
+def jacket(form, hem=.755, ease=.029, sleeve=(.050, .048, .045), steps=2, pad=.004, wrist=.012, lift=.0215):
     """body and sleeves in one shell, with a skirt over the hips; closed in front, the opening is cut later"""
     B = form.B; co = form.co; hip = B['upper_leg_l'][1][2] + .055; w = np.zeros(len(co))
     for s in 'lr': e, h = B['lower_arm_' + s][1], B['hand_' + s][1]; d = nrm(h - e); t = (co - e) @ d; w = np.maximum(w, ((t > np.linalg.norm(h - e) - wrist + .004) & (co[:, 0] * (1 if s == 'l' else -1) > .2)) * 1.)
     neck = co[:, 2] > neckline(form, co) + .022
     ids, F = pick(form, ((co[:, 2] > hip) | (form.arm > .3)) & (w < .5) & ~neck); V = co[ids].copy(); N = form.N[ids]; arm = form.arm[ids]; a, r, cy = polar(form.hull, V); front = np.cos(a); waist = np.exp(-((V[:, 2] - 1.055) / .075) ** 2); E = ease * (1 - .35 * waist) + .008 * ss(1.05, hip, V[:, 2]); R = np.maximum(form.hull.at(V[:, 2], a), r) + E
-    T = np.stack([np.sin(a) * R, cy - np.cos(a) * R, V[:, 2]], 1); top = ss(1.22, 1.34, V[:, 2]); li = lift * ss(.175, .115, np.abs(V[:, 0])) * ss(1.47, 1.38, V[:, 2]) + .007; T = T + (V + N * (li + .003 * front)[:, None] - T) * top[:, None]; S = V.copy()
+    T = np.stack([np.sin(a) * R, cy - np.cos(a) * R, V[:, 2]], 1); top = ss(1.22, 1.34, V[:, 2]); li = lift * ss(.175, .115, np.abs(V[:, 0])) * ss(1.47, 1.38, V[:, 2]) + .0045; T = T + (V + N * (li + .003 * front)[:, None] - T) * top[:, None]; S = V.copy()
     for s, sg in (('l', 1), ('r', -1)):
         k = V[:, 0] * sg > 0; u, e, h = (B[b + s][1] for b in ('upper_arm_', 'lower_arm_', 'hand_')); q = V[k]; best = None
         for A, C, r0, r1 in ((u, e, sleeve[0], sleeve[1]), (e, h, sleeve[1], sleeve[2])):
-            d = C - A; l = np.linalg.norm(d); d = d / l; t = np.clip((q - A) @ d, -.03 if A is u else 0, l + (.02 if C is h else 0)); c = A + d * t[:, None]; o = q - c; D = np.linalg.norm(o, axis=1); P = c + o / np.maximum(D, 1e-4)[:, None] * np.maximum(D + .0055, r0 + (r1 - r0) * np.clip(t / l, 0, 1))[:, None]; best = (D, P) if best is None else (np.minimum(D, best[0]), np.where((D < best[0])[:, None], P, best[1]))
+            d = C - A; l = np.linalg.norm(d); d = d / l; t = np.clip((q - A) @ d, -.03 if A is u else 0, l + (.02 if C is h else 0)); c = A + d * t[:, None]; o = q - c; D = np.linalg.norm(o, axis=1); P = c + o / np.maximum(D, 1e-4)[:, None] * np.maximum(D + .0040, r0 + (r1 - r0) * np.clip(t / l, 0, 1))[:, None]; best = (D, P) if best is None else (np.minimum(D, best[0]), np.where((D < best[0])[:, None], P, best[1]))
         S[k] = best[1]; g = np.exp(-(np.linalg.norm(V[k] - (u + [sg * .012, 0, .030]), axis=1) / .050) ** 2); T[k] += np.array([sg * .5, 0, 1.]) * (g * pad)[:, None]; S[k] += np.array([sg * .5, 0, 1.]) * (g * pad)[:, None]
     V = T + (S - T) * ss(.25, .75, arm)[:, None]; V = relax(V, F, 8, ss(1.24, 1.33, V[:, 2]) * .9)
     # skirt: the lower edge continues straight down over the hips

@@ -245,10 +245,10 @@ def under(f, torso=.0175, hips=.026, arm=.004):
     for z in np.linspace(.965, .70, 16): q = np.full(96, z); best = np.maximum(best * .999, L.at(np.maximum(q, .84), th)); c = L.cyat(np.maximum(q, .84)); rows.append(np.stack([np.sin(th) * (best + hips - .004), c - np.cos(th) * (best + hips - .004), q], 1))
     a, b = grid(np.stack(rows), True, True); return np.concatenate([H, a]), keepf + [[i + len(H) for i in g] for g in b]
 
-def iron(w, D, F, n=90, r=(.175, .105)):
+def iron(w, D, F, n=130, r=(.200, .115)):
     """presses the sleeve heads smooth; the folds further down stay"""
     a, b = w.B['upper_arm_l'][1], w.B['upper_arm_r'][1]; d = np.minimum(np.linalg.norm(D - a, axis=1), np.linalg.norm(D - b, axis=1)); k = ss(r[0], r[1], d); out = T.relax(D, F, n, k)
-    o = kit.mesh('n_', out.tolist(), F); N = A([v.normal[:] for v in o.data.vertices]); bpy.data.objects.remove(o); return out + N * (.0045 * k)[:, None]  # smoothing draws cloth in: give it back
+    o = kit.mesh('n_', out.tolist(), F); N = A([v.normal[:] for v in o.data.vertices]); bpy.data.objects.remove(o); return out + N * (.0012 * k)[:, None]  # smoothing draws cloth in: give it back
 
 def settle(V, D, hh, lo=.035, hi=.075):
     """the hem follows the cloth just above it instead of crumpling on the shoe"""

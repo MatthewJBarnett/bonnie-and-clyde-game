@@ -129,7 +129,7 @@ def shirt(w, mat, button, vee=1.27):
     for k in np.linspace(.1, 1, 12): P.append(topp + D * (.0042 + .004 * k)  + down * (long * k)[:, None])
     P = np.stack(P); m = P.shape[0]; ab = np.abs(th); sg = np.sign(th); V = P.reshape(-1, 3); F = grid(P, False, True)[1]; row = np.repeat(np.arange(m), n); K = np.clip((row - 8) / 12, 0, 1); gap = np.where(row < 6, -.02, .045 + .0 * K + .22 * K ** 1.15) # the leaf opens towards the points
     f = np.tile(ab, m) - gap; S = T_front(w, .0065, 'shirt'); near = (row > 8) & (V[:, 1] < w.B['neck'][1][1] + .012); sk = Skin(*S); q, nn = sk.near(V[near]); dd = ((V[near] - q) * nn).sum(1); V[near] += nn * np.maximum(.0035 - dd, 0)[:, None]; V, F = clip(V, F, f); objs.append(part('c', w, V, F, mat, .0016, weights={'neck': np.full(len(V), .55), 'chest': np.full(len(V), .45)}))
-    V, F = S; V, F = clip(V, F, np.minimum(.108 - np.abs(V[:, 0]), .055 - V[:, 1])); objs.append(part('f', w, V, F, mat))
+    V, F = S; V, F = clip(V, F, np.minimum(.100 - np.abs(V[:, 0]), .012 - V[:, 1])); objs.append(part('f', w, V, F, mat))
     for s in 'lr':  # cuffs
         e, h = w.B['lower_arm_' + s][1], w.B['hand_' + s][1]; d = nrm(h - e); u = nrm(np.cross(d, A([0, 1., .2]))); v = np.cross(d, u); a = np.linspace(0, 2 * np.pi, 40, endpoint=False); L = np.linalg.norm(h - e); P = []
         for t, g in ((-.05, .0), (-.006, .0), (.006, .0002), (.0075, -.001), (.006, -.0022), (-.03, -.0022)): P.append(e + d * (L + t) + (u * np.cos(a)[:, None] * (.0375 + g) + v * np.sin(a)[:, None] * (.0325 + g)))
@@ -153,7 +153,7 @@ def buttonpart(w, P, N, r, mat, holes=4):
     return o
 
 def waistcoat(w, mat, but, vee=1.245, z0=.985, buttons=5):
-    V, F = T_front(w, .0135, 'vest', z0=z0 - .02, z1=1.46); x = V[:, 0]; z = V[:, 2]; hw = np.interp(z, [vee, 1.44], [.0, .098]); f = np.where(z > vee - .02, np.abs(x) - hw - .0015 * 0, .1); f = np.where((z > vee - .02) & (z <= vee), np.maximum(f, z - z + .001), f); lo = z - (z0 - .012 * np.exp(-((np.abs(x) - .055) / .03) ** 2) + .02 * ss(.012, 0, np.abs(x))); V, F = clip(V, F, np.minimum.reduce([f, lo, np.interp(V[:, 2], [1.20, 1.33], [.165, .105]) - np.abs(V[:, 0]), .045 - V[:, 1]])); o = [part('v', w, V, F, mat, .002)]; sk = Skin(V, F)
+    V, F = T_front(w, .0135, 'vest', z0=z0 - .02, z1=1.46); x = V[:, 0]; z = V[:, 2]; hw = np.interp(z, [vee, 1.44], [.0, .098]); f = np.where(z > vee - .02, np.abs(x) - hw - .0015 * 0, .1); f = np.where((z > vee - .02) & (z <= vee), np.maximum(f, z - z + .001), f); lo = z - (z0 - .012 * np.exp(-((np.abs(x) - .055) / .03) ** 2) + .02 * ss(.012, 0, np.abs(x))); V, F = clip(V, F, np.minimum.reduce([f, lo, np.interp(V[:, 2], [1.20, 1.33], [.165, .105]) - np.abs(V[:, 0]), .025 - V[:, 1]])); o = [part('v', w, V, F, mat, .002)]; sk = Skin(V, F)
     e = np.linspace(z0 + .01, vee, 30); P, N = sk.lay(np.stack([np.stack([np.full(30, -.011 + d), e], 1) for d in (0, .001, .012)]), A([.0002, .0022, .0004])[:, None]); V, F = grid(P); o.append(part('e', w, V, F, mat))
     for k in range(buttons): zz = vee - .012 - k * .045; P, N = sk.lay(A([[.001, zz]]), .0024); o += buttonpart(w, P[0], N[0], .0068, but)
     return join('outfit_suit_waistcoat', o)
@@ -245,6 +245,11 @@ def under(f, torso=.0175, hips=.026, arm=.004):
     for z in np.linspace(.965, .70, 16): q = np.full(96, z); best = np.maximum(best * .999, L.at(np.maximum(q, .84), th)); c = L.cyat(np.maximum(q, .84)); rows.append(np.stack([np.sin(th) * (best + hips - .004), c - np.cos(th) * (best + hips - .004), q], 1))
     a, b = grid(np.stack(rows), True, True); return np.concatenate([H, a]), keepf + [[i + len(H) for i in g] for g in b]
 
+def iron(w, D, F, n=90, r=(.175, .105)):
+    """presses the sleeve heads smooth; the folds further down stay"""
+    a, b = w.B['upper_arm_l'][1], w.B['upper_arm_r'][1]; d = np.minimum(np.linalg.norm(D - a, axis=1), np.linalg.norm(D - b, axis=1)); k = ss(r[0], r[1], d); out = T.relax(D, F, n, k)
+    o = kit.mesh('n_', out.tolist(), F); N = A([v.normal[:] for v in o.data.vertices]); bpy.data.objects.remove(o); return out + N * (.0045 * k)[:, None]  # smoothing draws cloth in: give it back
+
 def settle(V, D, hh, lo=.035, hi=.075):
     """the hem follows the cloth just above it instead of crumpling on the shoe"""
     from mathutils.kdtree import KDTree
@@ -264,7 +269,7 @@ def suit(p, cloth, shirt_m, tie_m, vest=None, name='suit', frames=26, leather_c=
     D = T.drape('trousers', V, F, pin, col, frames=frames, bend=3., shrink=-.012); crease = lf * 0 + np.exp(-(ang / .055) ** 2) * ss(.92, .80, V[:, 2]) * ss(.05, .15, V[:, 2] + .1); D = settle(V, D, hh); D[:, 1] -= crease * .0045; tr = part('t', w, D, F, cloth, .0022, fab=fab); cv, cf, cfab, cn = clip(D, F, .040 - hh, [fab, vnormals(D, F)]); parts = [tr, part('tu', w, cv + cn * .0042, cf, cloth, .0036, fab=cfab)]; out.append(join('outfit_%s_trousers' % name, parts)); vest_ = waistcoat(w, vest or cloth, but) if with_vest else None; col2 = [under(f)]
     V, F = T.jacket(f); cut = np.ones(len(V))
     for s, sg in (('l', 1), ('r', -1)): e, h = w.B['lower_arm_' + s][1], w.B['hand_' + s][1]; d = nrm(h - e); t = np.linalg.norm(h - e) - (V - e) @ d - .004; k = V[:, 0] * sg > .30; cut[k] = t[k]
-    V, F = clip(V, F, np.minimum.reduce([cut, V[:, 2] - .7555, T.neckline(f, V) - V[:, 2]])); fab = fab_of(f, V); pin = np.maximum(ss(1.315, 1.350, V[:, 2]), ss(.05, .015, T.neckline(f, V) - V[:, 2])) * .97; heads = np.minimum(np.linalg.norm(V - w.B['upper_arm_l'][1], axis=1), np.linalg.norm(V - w.B['upper_arm_r'][1], axis=1)); pin = np.maximum(pin, ss(.125, .080, heads) * ss(-.045, .0, V[:, 2] - w.B['upper_arm_l'][1][2]) * .97); D = T.drape('jacket', V, F, pin, col2, frames=frames, bend=3.5, tension=30., shrink=-.022); out.append(suit_jacket(w, D, F, fab, cloth, but))
+    V, F = clip(V, F, np.minimum.reduce([cut, V[:, 2] - .7555, T.neckline(f, V) - V[:, 2]])); fab = fab_of(f, V); pin = np.maximum(ss(1.315, 1.350, V[:, 2]), ss(.05, .015, T.neckline(f, V) - V[:, 2])) * .97; heads = np.minimum(np.linalg.norm(V - w.B['upper_arm_l'][1], axis=1), np.linalg.norm(V - w.B['upper_arm_r'][1], axis=1)); pin = np.maximum(pin, ss(.125, .080, heads) * ss(-.045, .0, V[:, 2] - w.B['upper_arm_l'][1][2]) * .97); D = T.drape('jacket', V, F, pin, col2, frames=frames, bend=3.5, tension=30., shrink=-.022); D = iron(w, D, F); out.append(suit_jacket(w, D, F, fab, cloth, but))
     out += [shirt(w, shirt_m, but)] + ([tie(w, tie_m, 1.20 if with_vest else 1.10)] if tie_m else []) + ([vest_] if with_vest else []); l, r = out[0], out[1]; out = [join('outfit_%s_shoes' % name, [l, r])] + out[2:]; return w, out
 
 
@@ -275,7 +280,7 @@ def blouse(p, w, mat, name, ease=.010, sleeve=.55, sleeve_r=(.052, .046, .040), 
     for s, sg in (('l', 1), ('r', -1)):
         u, e, h = (B[b + s][1] for b in ('upper_arm_', 'lower_arm_', 'hand_')); la, lb = np.linalg.norm(e - u), np.linalg.norm(h - e); da, db = nrm(e - u), nrm(h - e); k = V[:, 0] * sg > (u[0] * sg + .02); t = np.where((V - e) @ db > 0, la + (V - e) @ db, (V - u) @ da) / (la + lb); cut[k] = ((sleeve - t) * (la + lb))[k]
     nk = T.neckline(f, V); y = V[:, 1] - B['neck'][1][1]; fr = ss(.03, -.05, y); low = nk - {'round': .030, 'vee': .0, 'high': -.028}[neck] * fr - (np.maximum(0, .125 - 1.55 * np.abs(V[:, 0])) * fr if neck == 'vee' else 0) - drop; low_field = lambda v: np.interp(v[:, 1], *lowfit) - v[:, 2]; oo = np.argsort(y); lowfit = (V[oo][:, 1], np.convolve(np.pad(low[oo], 20, 'edge'), np.ones(41) / 41, 'valid')); fab0 = fab_of(f, V); V, F, fab = clip(V, F, np.minimum.reduce([cut, V[:, 2] - hem, low - V[:, 2]]), [fab0]); pin = np.maximum(ss(B['neck'][1][2] - .085, B['neck'][1][2] - .045, V[:, 2]), ss(hem + .03, hem + .005, V[:, 2])) * .95; heads = np.minimum(np.linalg.norm(V - B['upper_arm_l'][1], axis=1), np.linalg.norm(V - B['upper_arm_r'][1], axis=1)); pin = np.maximum(pin, ss(.110, .070, heads) * ss(-.045, .0, V[:, 2] - B['upper_arm_l'][1][2]) * .95)
-    D = T.drape('blouse', V, F, pin, [(f.co, f.F)], frames=frames, bend=bend, shrink=shrink); D = hug(f, D, ss(.050, .004, low_field(V)) * (1 if neck != 'vee' else .6), .0028, w.body); D = hug(f, D, ss(hem + .055, hem + .020, V[:, 2]), .0022); n = vnormals(D, F); o = [part('b', w, D, F, mat, .0016, fab=fab)]
+    D = T.drape('blouse', V, F, pin, [(f.co, f.F)], frames=frames, bend=bend, shrink=shrink); D = iron(w, D, F, 40); D = hug(f, D, ss(.050, .004, low_field(V)) * (1 if neck != 'vee' else .6), .0028, w.body); D = hug(f, D, ss(hem + .055, hem + .020, V[:, 2]), .0022); n = vnormals(D, F); o = [part('b', w, D, F, mat, .0016, fab=fab)]
     for l in T.boundary([list(q) for q in F]):  # turned edges
         if len(l) < 20: continue
         P = D[l]; nn = n[l]; V2, F2 = tube(np.concatenate([P, P[:1]]) + 0, .0019, 6); o.append(part('e', w, V2, F2, mat))

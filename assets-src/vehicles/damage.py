@@ -27,7 +27,7 @@ def dent(p, c, r, push, seed=1, fold=.35):
     """Something hard hit here: a flat bottom, a rim that folds."""
     b = bell(p, c, r); f = folds(p, float(np.min(r)) * .55, seed); return A(push) * (np.minimum(b * 1.35, 1) * (1 + fold * f[:, 0]))[:, None] + f * (np.linalg.norm(push) * .16 * np.sqrt(b))[:, None]
 
-def bend(part, field, name, fine=.014, scuff=None, glass=True, pivot=None):
+def bend(part, field, name, fine=.014, scuff=None, glass=True, pivot=None, wear=1.):
     """Moves the points of a part by `field` (points -> way), splits triangles where it folds, turns normals along, and marks creases in the vertex colour (alpha below 1: torn paint; red, green and blue stay 1 because glTF multiplies the colour with them)."""
     out = Part(name, part.at if pivot is None else pivot, [], None)
     for q in part.prims:
@@ -35,8 +35,8 @@ def bend(part, field, name, fine=.014, scuff=None, glass=True, pivot=None):
         if clear and not glass: continue
         if not clear: q = G.refine(q, lambda m: np.where(np.linalg.norm(field(m), axis=1) > .003, fine, 9.), rounds=5)
         h = .003; D = field(q.P); E = [(field(q.P + h * e) - field(q.P - h * e)) / (2 * h) for e in (X, Y, Z)]; J = np.stack(E, 2) + np.eye(3); det = np.linalg.det(J); ok = np.abs(det) > .02; N = q.N.copy(); N[ok] = unit(np.einsum('nji,nj->ni', np.linalg.inv(J[ok]), q.N[ok]) * np.sign(det[ok])[:, None])
-        k = fine * .75; lap = np.linalg.norm(sum(field(q.P + k * e) + field(q.P - k * e) for e in (X, Y, Z)) - 6 * D, axis=1); w = ss(lap, .0022, .0085) * .85
-        if scuff is not None: w = np.maximum(w, scuff(q.P))
+        k = fine * .75; lap = np.linalg.norm(sum(field(q.P + k * e) + field(q.P - k * e) for e in (X, Y, Z)) - 6 * D, axis=1); w = ss(lap, .0045, .0150) * .52 * wear
+        if scuff is not None: w = np.maximum(w, scuff(q.P) * .85)
         P = q.P + D; out.prims.append(Prim(q.mat, P, N, q.U, q.T, q.V, np.stack([0 * w + 1, 0 * w + 1, 0 * w + 1, 1 - w], 1)))
     for i, q in enumerate(out.prims): # points only where the folds need them
         n = len(part.prims[i].T) if glass else 0
@@ -184,7 +184,7 @@ def pane(p, seed):
             for poly in splinters(h, seed + 5 + len(done)):
                 k = len(poly); a = poly[:, :1] * u + poly[:, 1:] * v + o; f, b = a + m * (face), a + m * (face - thick); t = A([[0, j, j + 1] for j in range(1, k - 1)]); e = np.roll(poly, -1, 0) - poly
                 t = t if np.cross(np.r_[poly[1] - poly[0], 0], np.r_[poly[-1] - poly[0], 0])[2] > 0 else t[:, ::-1]; uv = np.zeros((k, 2)); res['_d2'].append(Prim('glass', np.vstack([f, b]), np.vstack([np.tile(m, (k, 1)), np.tile(-m, (k, 1))]), np.vstack([uv, uv]), np.vstack([t, t[:, ::-1] + k])))
-                j = np.arange(k); r = (j + 1) % k; en = unit(e[:, :1] * v * -1 + e[:, 1:] * u); en = np.repeat(en, 1, 0); L = np.linalg.norm(e, axis=1); uvw = np.concatenate([cell.uv(0 * L - .02, 0 * L - .003), cell.uv(np.minimum(L, .04) - .02, 0 * L - .003), cell.uv(np.minimum(L, .04) - .02, 0 * L + .003), cell.uv(0 * L - .02, 0 * L + .003)])
+                j = np.arange(k); r = (j + 1) % k; en = unit(e[:, :1] * v * -1 + e[:, 1:] * u); en = unit(en * .4 + m); L = np.linalg.norm(e, axis=1); uvw = np.concatenate([cell.uv(0 * L - .02, 0 * L - .003), cell.uv(np.minimum(L, .04) - .02, 0 * L - .003), cell.uv(np.minimum(L, .04) - .02, 0 * L + .003), cell.uv(0 * L - .02, 0 * L + .003)])
                 res['_d2'].append(Prim('bullet', np.vstack([f[j], f[r], b[r], b[j]]), np.vstack([en] * 4), uvw, np.vstack([np.stack([j, j + k, j + 2 * k], 1), np.stack([j, j + 2 * k, j + 3 * k], 1)])))
         res['_d1'].append(q.copy())
     def join(L):
@@ -222,8 +222,8 @@ def wheel(p):
         return g
     def wob(P): y, z = P[:, 1] - c[1], P[:, 2] - c[2]; r = np.hypot(y, z) + 1e-9; a = np.arctan2(y, -z); k = np.clip(r / Ri, 0, 1.6) ** 2; dr = -.075 * np.exp(-(((a - .5 + math.pi) % (2 * math.pi) - math.pi) / .48) ** 2) * k + .014 * np.cos(2 * a) * k; dx = .050 * np.cos(2 * (a - .5)) * k * s; return np.stack([dx, y / r * dr, z / r * dr], 1) + folds(P, .12, sd + 1) * (.007 * k)[:, None]
     keep = Part('k', c, rest + spokes); out = []
-    for st, n in ((True, '_d1'), (False, '_d1r')): t = bend(Part('t', c, tyres), slack(st), 'x', .05); o = Part(p.name + n, c, join([_c(q) for q in keep.prims] + t.prims)); out.append(o)
-    rng = np.random.default_rng(sd); sl = slack(False); off = lambda P: np.outer(.045 + .055 * np.cos(np.arctan2(P[:, 1] - c[1], -(P[:, 2] - c[2])) - .4), (s, 0, 0)); bad = bend(Part('t', c, tyres), lambda P: sl(P) * .8 + wob(P + sl(P) * .8) + off(P), 'x', .05); wheel_ = bend(Part('t', c, [q for q in rest if np.hypot(q.P[:, 1] - c[1], q.P[:, 2] - c[2]).max() > Ri * .7]), wob, 'x', .03, lambda P: np.full(len(P), .3)); core = [_c(q) for q in rest if np.hypot(q.P[:, 1] - c[1], q.P[:, 2] - c[2]).max() <= Ri * .7]; ps = []
+    for st, n in ((True, '_d1'), (False, '_d1r')): t = bend(Part('t', c, tyres), slack(st), 'x', .05, wear=0.); o = Part(p.name + n, c, join([_c(q) for q in keep.prims] + t.prims)); out.append(o)
+    rng = np.random.default_rng(sd); sl = slack(False); off = lambda P: np.outer(.045 + .055 * np.cos(np.arctan2(P[:, 1] - c[1], -(P[:, 2] - c[2])) - .4), (s, 0, 0)); bad = bend(Part('t', c, tyres), lambda P: sl(P) * .8 + wob(P + sl(P) * .8) + off(P), 'x', .05, wear=0.); wheel_ = bend(Part('t', c, [q for q in rest if np.hypot(q.P[:, 1] - c[1], q.P[:, 2] - c[2]).max() > Ri * .7]), wob, 'x', .03, lambda P: np.full(len(P), .3)); core = [_c(q) for q in rest if np.hypot(q.P[:, 1] - c[1], q.P[:, 2] - c[2]).max() <= Ri * .7]; ps = []
     for q in spokes:
         P = q.P; m = P.mean(0); a = math.atan2(m[1] - c[1], -(m[2] - c[2])); near = math.cos(a - .5) > .55
         if near and rng.random() < .45: continue
@@ -391,6 +391,13 @@ def shoot_holes(parts, n, seed=3):
             if q.mat.startswith('decal') or q.mat == 'bullet': continue
             tri.append(np.concatenate([q.P[q.T], q.N[q.T].mean(1)[:, None]], 1)); who += [(p.name, q.mat)] * len(q.T)
     M = np.concatenate(tri); a, b, c, nm = M[:, 0], M[:, 1], M[:, 2], M[:, 3]; e1, e2 = b - a, c - a; out = []; count = 0
+    pane_ = A([w[1] == 'glass' for w in who])
+    def whole(p, nn): # glass on four sides of the hit
+        g = M[pane_]; X_ = unit(np.cross(nn, Z)); Y_ = np.cross(nn, X_)
+        for o in (X_, -X_, Y_, -Y_):
+            s = p + o * .075 + nn * .05 - g[:, 0]; a1, a2 = g[:, 1] - g[:, 0], g[:, 2] - g[:, 0]; h = np.cross(-nn, a2); dd = (a1 * h).sum(1); iv = np.where(np.abs(dd) > 1e-12, 1 / np.where(np.abs(dd) > 1e-12, dd, 1), 0); u = (s * h).sum(1) * iv; q = np.cross(s, a1); v = (q @ -nn) * iv; t = (a2 * q).sum(1) * iv
+            if not ((iv != 0) & (u >= 0) & (v >= 0) & (u + v <= 1) & (np.abs(t) < .12)).any(): return False
+        return True
     while count < n:
         if rng.random() < .22: spread, k, eye = .10, 9, 'pellet'
         else: spread, k, eye = .0, 1, 'entry'
@@ -400,6 +407,7 @@ def shoot_holes(parts, n, seed=3):
             if not len(hit): continue
             i = hit[np.argmin(t[hit])]; P0 = src + d * t[i]; nn = unit(nm[i]); nn = nn if nn @ d < 0 else -nn; pn, mt = who[i]
             if mt in ('cabin', 'burnt') or pn.startswith(('interior', 'engine')): continue
+            if mt == 'glass' and not whole(P0, nn): continue
             kind = 'glass_' + rng.choice(list('abc')) if mt == 'glass' else 'tyre_' + rng.choice(list('ab')) if pn.startswith('wheel') else (eye + '_' + rng.choice(list('ab' if eye == 'pellet' else 'abcd'))) if abs(nn @ d) > .35 else 'graze_' + rng.choice(list('ab')); up = d - nn * (d @ nn) if kind[:2] == 'gr' else rng.normal(size=3); X_ = unit(up - nn * (up @ nn)); Y_ = np.cross(nn, X_); R = np.stack([X_, Y_, nn], 1)
             for g in H['hole_' + kind].prims: out.append(Prim(g.mat, g.P @ R.T + P0 + nn * .0012, g.N @ R.T, g.U, g.T))
             count += 1

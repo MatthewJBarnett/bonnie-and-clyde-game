@@ -66,8 +66,14 @@ def simplify(q, target, limit=1., shade=.15, weight=None, rounds=80, seam=1., lo
         to = np.full(n, -1, np.int64); to[a] = b; wm = np.arange(v); s = to[inv[wa]] == inv[wb]; wm[wa[s]] = wb[s]
         Q[b] = Q[b]; np.add.at(Q, b, Q[a]); np.add.at(mass, b, mass[a]); T = wm[T]; t = inv[T]; k = (t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2]); T, ids = T[k], ids[k]
         if len(T) > nt - max(2, nt // 2000) and r > 5: break
-    if loose: uv = np.repeat(U[q.T[ids]].mean(1), 3, 0); i = T.ravel(); return Prim(q.mat, P[i], N[i], uv, np.arange(len(i)).reshape(-1, 3))
+    if loose: uv = np.repeat(U[q.T[ids]].mean(1), 3, 0); i = T.ravel(); return Prim(q.mat, P[i], soft(P, T, N), uv, np.arange(len(i)).reshape(-1, 3))
     return Prim(q.mat, q.P, q.N, q.U, T, q.V, q.C).keep(np.ones(len(T), bool))
+
+def soft(P, T, old, cos=.72):
+    """A normal for every corner: the faces round the point that look nearly the same way."""
+    a, b, c = (P[T[:, i]] for i in range(3)); n = np.cross(b - a, c - a); u = unit(n); i = T.ravel(); f = np.repeat(np.arange(len(T)), 3); o = np.argsort(i, kind='stable'); s = i[o]; st = np.searchsorted(s, i); k = np.searchsorted(s, i, 'right') - st; who = np.repeat(np.arange(len(i)), k); oth = f[o[np.repeat(st, k) + np.arange(k.sum()) - np.repeat(np.cumsum(k) - k, k)]]; ok = (u[f[who]] * u[oth]).sum(1) > cos; out = np.zeros((len(i), 3))
+    for d in range(3): out[:, d] = np.bincount(who[ok], n[oth[ok], d], len(i))
+    return unit(np.where(np.linalg.norm(out, axis=1)[:, None] > 1e-12, out, old[i]))
 
 def drop_small(q, size, thin=0.):
     """Without the separate pieces smaller than `size` metres, and without rods and bars thinner than `thin`."""
@@ -79,13 +85,13 @@ def drop_small(q, size, thin=0.):
 def seen(prims, dirs=None, cell=.006, eps=.02):
     """Which triangles can be seen from outside: a depth picture from many sides, filled with points of all triangles. Returns one mask per Prim."""
     if dirs is None: dirs = [unit(A(d, float)) for d in [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (1, 0, .35), (-1, 0, .35), (0, 1, .35), (0, -1, .35), (1, 1, .3), (-1, 1, .3), (1, -1, .3), (-1, -1, .3), (1, 1, 1), (-1, 1, 1), (1, -1, 1), (-1, -1, 1), (1, .4, 0), (-1, .4, 0), (1, -.4, 0), (-1, -.4, 0)]]
-    pts, owner = [], []; base = 0
+    pts, owner, nor = [], [], []; base = 0
     for q in prims:
         a, b, c = (q.P[q.T[:, i]] for i in range(3)); big = np.maximum(np.linalg.norm(b - a, axis=1), np.maximum(np.linalg.norm(c - b, axis=1), np.linalg.norm(a - c, axis=1))); k = np.clip(np.ceil(big / (cell * .8)).astype(int), 1, 80)
         for s in np.unique(k):
-            i = np.nonzero(k == s)[0]; x, y = np.meshgrid(np.arange(s), np.arange(s)); f = x + y < s; u, v = (x[f] + 1 / 3) / s, (y[f] + 1 / 3) / s; pts.append((a[i][:, None] + (b - a)[i][:, None] * u[None, :, None] + (c - a)[i][:, None] * v[None, :, None]).reshape(-1, 3).astype('f4')); owner.append(np.repeat(i + base, len(u)))
+            i = np.nonzero(k == s)[0]; x, y = np.meshgrid(np.arange(s), np.arange(s)); f = x + y < s; u, v = (x[f] + 1 / 3) / s, (y[f] + 1 / 3) / s; pts.append((a[i][:, None] + (b - a)[i][:, None] * u[None, :, None] + (c - a)[i][:, None] * v[None, :, None]).reshape(-1, 3).astype('f4')); owner.append(np.repeat(i + base, len(u))); nor.append(np.repeat(q.N[q.T[i]].mean(1), len(u), 0).astype('f4'))
         base += len(q.T)
-    X = np.concatenate(pts); O = np.concatenate(owner); vis = np.zeros(base, bool)
+    X = np.concatenate(pts); O = np.concatenate(owner); F = np.concatenate(nor); vis = np.zeros(base, bool)
     for d in dirs:
-        up = A([0, 0, 1.]) if abs(d[2]) < .9 else A([0, 1., 0]); r = unit(np.cross(up, d)); s = np.cross(d, r); x, y, z = X @ r.astype('f4'), X @ s.astype('f4'), X @ d.astype('f4'); i = ((x - x.min()) / cell).astype(int); j = ((y - y.min()) / cell).astype(int); w = i.max() + 1; k = j * w + i; dep = np.full((j.max() + 1) * w, -1e9, 'f4'); np.maximum.at(dep, k, z); vis[O[z > dep[k] - eps]] = True
+        up = A([0, 0, 1.]) if abs(d[2]) < .9 else A([0, 1., 0]); r = unit(np.cross(up, d)); s = np.cross(d, r); x, y, z = X @ r.astype('f4'), X @ s.astype('f4'), X @ d.astype('f4'); i = ((x - x.min()) / cell).astype(int); j = ((y - y.min()) / cell).astype(int); w = i.max() + 1; k = j * w + i; dep = np.full((j.max() + 1) * w, -1e9, 'f4'); np.maximum.at(dep, k, z); vis[O[(z > dep[k] - eps) & (F @ d.astype('f4') > .04)]] = True
     return np.split(vis, np.cumsum([len(q.T) for q in prims])[:-1])

@@ -64,25 +64,40 @@ def lathe(prof, seg, c, uv, mat, axis=0, s=1.):
     """A turned shape: prof = [(radius, along the axis)], round x (axis 0) or y (axis 1)."""
     a = np.arange(seg) / seg * 2 * math.pi; r, h = A(prof, float).T; n = len(r); e = lambda k: np.outer(k, np.ones(seg)); C, Sn = np.outer(r, np.cos(a)), np.outer(r, np.sin(a)); t = np.gradient(np.stack([r, h], 1), axis=0); nr, nh = t[:, 1], -t[:, 0]; L = np.hypot(nr, nh) + 1e-9; nr, nh = nr / L, nh / L; P = np.stack([e(h) * s, C, Sn] if axis == 0 else [C, e(h) * s, Sn], -1).reshape(-1, 3) + c; N = np.stack([e(nh) * s, np.outer(nr, np.cos(a)), np.outer(nr, np.sin(a))] if axis == 0 else [np.outer(nr, np.cos(a)), e(nh) * s, np.outer(nr, np.sin(a))], -1).reshape(-1, 3)
     i, j = np.mgrid[0:n - 1, 0:seg]; q = (i * seg + j).ravel(); w = (i * seg + (j + 1) % seg).ravel(); T = np.concatenate([np.stack([q, w, w + seg], 1), np.stack([q, w + seg, q + seg], 1)]); T = T[np.linalg.norm(np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]), axis=1) > 1e-9]; f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); bad = (f * N[T].mean(1)).sum(1) < 0; T[bad] = T[bad][:, ::-1]; return Prim(mat, P, unit(N), np.tile(uv, (len(P), 1)), T)
-def tone(q, mask=None):
-    """The place in the picture of the largest triangle that looks outwards: one colour for a whole piece."""
-    T = q.T if mask is None else q.T[mask]; a, b, c = (q.P[T[:, i]] for i in range(3)); k = np.argmax(np.linalg.norm(np.cross(b - a, c - a), axis=1)); return q.U[T[k]].mean(0)
-def plain_wheel(p, seg):
+PIC = {}
+def picture(car, mat):
+    """The colours of a material, small, or None."""
+    k = (car.name, mat)
+    if k not in PIC:
+        import io; m = next((m for m in car.j['materials'] if m.get('name') == mat), {}); t = m.get('pbrMetallicRoughness', {}).get('baseColorTexture')
+        if t is None: PIC[k] = None
+        else: im = car.j['images'][car.j['textures'][t['index']]['source']]; v = car.j['bufferViews'][im['bufferView']]; o = v.get('byteOffset', 0); PIC[k] = A(Image.open(io.BytesIO(car.blob[o:o + v['byteLength']])).convert('RGB').resize((1024, 1024), Image.BOX), float)
+    return PIC[k]
+def tone(car, q, mask=None):
+    """The place in the picture whose colour is nearest to the mean of a piece: one colour for all of it."""
+    T = q.T if mask is None else q.T[mask]; a, b, c = (q.P[T[:, i]] for i in range(3)); w = np.linalg.norm(np.cross(b - a, c - a), axis=1) + 1e-12; uv = q.U[T].mean(1); im = picture(car, q.mat)
+    if im is None: return uv[np.argmax(w)]
+    p = np.clip((uv * 1024).astype(int), 0, 1023); col = im[p[:, 1], p[:, 0]]; return uv[np.argmin(np.linalg.norm(col - (col * w[:, None]).sum(0) / w.sum(), axis=1) - 2 * np.sqrt(w / w.max()))]
+def blades(car, L, sp, every=1):
+    """Spokes as flat blades, seen from both sides, at their real places."""
+    out = []
+    for i in sp[::every]:
+        q, m = L[i][0], L[i][1]; P = q.P[np.unique(q.T[m])]; c = P.mean(0); w, v = np.linalg.eigh(np.cov((P - c).T)); d = v[:, 2]; t = (P - c) @ d; e = unit(np.cross(d, (1., 0, 0))); h = max(.0028 * every, np.ptp((P - c) @ e) / 2); a, b = c + d * t.min(), c + d * t.max(); V = A([a - e * h, a + e * h, b + e * h, b - e * h]); out.append(Prim(q.mat, V, np.tile([np.sign(c[0]) or 1., 0, 0], (4, 1)), np.tile(tone(car, q, m), (4, 1)), [[0, 1, 2], [0, 2, 3], [2, 1, 0], [3, 2, 0]]))
+    return out
+def plain_wheel(car, p, seg, every):
     """Tyre, rim, hub and spokes turned anew with one colour each."""
     import damage as D
-    L, rad, R, Ri, ty, sp = D.wheel_pieces(p); c = p.at; s = 1 if c[0] >= 0 else -1; big = lambda ix: max(ix, key=lambda i: L[i][1].sum()); allx = np.vstack([q.P for q in p.prims])[:, 0]; t = big(ty) if ty else int(np.argmax(rad[:, 1])); q = L[t]; w = np.ptp(q[0].P[np.unique(q[0].T[q[1]])][:, 0]) / 2 if ty else np.ptp(allx) / 2; xc = rad[t][3]; u = tone(q[0], q[1]); rest = [i for i in range(len(L)) if i not in ty and i not in sp]; rim = big([i for i in rest if rad[i][1] > Ri * .8] or [t]); ur = tone(L[rim][0], L[rim][1]); mt = q[0].mat; mr = L[rim][0].mat; at = A([xc, c[1], c[2]]); k = s
+    L, rad, R, Ri, ty, sp = D.wheel_pieces(p); c = p.at; s = 1 if c[0] >= 0 else -1; big = lambda ix: max(ix, key=lambda i: L[i][1].sum()); allx = np.vstack([q.P for q in p.prims])[:, 0]; t = big(ty) if ty else int(np.argmax(rad[:, 1])); q = L[t]; w = np.ptp(q[0].P[np.unique(q[0].T[q[1]])][:, 0]) / 2 if ty else np.ptp(allx) / 2; xc = rad[t][3]; u = tone(car, q[0], q[1]); rest = [i for i in range(len(L)) if i not in ty and i not in sp]; rim = big([i for i in rest if rad[i][1] > Ri * .8] or [t]); ur = tone(car, L[rim][0], L[rim][1]); mt = q[0].mat; mr = L[rim][0].mat; at = A([xc, c[1], c[2]]); k = s
     out = [lathe([(Ri, -w * .75), (Ri + (R - Ri) * .5, -w), (R * .985, -w * .7), (R, 0), (R * .985, w * .7), (Ri + (R - Ri) * .5, w), (Ri, w * .75), (Ri * .9, w * .3), (Ri * .9, -w * .3), (Ri, -w * .75)], seg, at, u, mt, 0, k)]
     out.append(lathe([(Ri * 1.01, w * .76), (Ri * .86, w * .5), (Ri * .86, w * .1)], seg, at, ur, mr, 0, k)); xh = (allx.max() if s > 0 else -allx.min()) - s * xc; out.append(lathe([(Ri * .30, w * .1), (Ri * .27, xh * .7), (Ri * .18, xh), (0, xh)], max(8, seg // 2), at, ur, mr, 0, k)); out.append(lathe([(Ri * .62, -w * .5), (Ri * .60, -w * .1), (0, -w * .1)], max(8, seg // 2), at, u, mt, 0, k))
-    n = max(10, seg // 2) if sp else 0; a = np.arange(n) / max(n, 1) * 2 * math.pi; h = Ri * (.018 if len(sp) > 14 or not sp else .055)
-    if n: # flat blades, seen from both sides
-        d, e = np.stack([0 * a, np.cos(a), np.sin(a)], 1), np.stack([0 * a, -np.sin(a), np.cos(a)], 1); o = A([s * w * .25, 0, 0]) + at; P = np.concatenate([o + d * Ri * .2 - e * h, o + d * Ri * .2 + e * h, o + d * Ri * .9 + e * h, o + d * Ri * .9 - e * h]); i = np.arange(n); T = np.concatenate([np.stack([i, i + n, i + 2 * n], 1), np.stack([i, i + 2 * n, i + 3 * n], 1)]); T = np.concatenate([T, T[:, ::-1]]); out.append(Prim(mr, P, np.tile([s, 0, 0.], (len(P), 1)), np.tile(ur, (len(P), 1)), T))
+    out += blades(car, L, sp, every)
     return Part(p.name, c, D.join(out))
-def plain_lamp(p, seg):
+def plain_lamp(car, p, seg):
     """A bucket and a lens."""
     import damage as D
     P = np.vstack([q.P for q in p.prims]); lens = [q for q in p.prims if q.mat.startswith('light')]
     if not lens: return []
-    l = np.vstack([q.P for q in lens]); c = (l.min(0) + l.max(0)) / 2; r = max(np.ptp(l[:, 0]), np.ptp(l[:, 2])) / 2; s = -1 if np.abs(P[:, 1].min() - c[1]) < np.abs(P[:, 1].max() - c[1]) else 1; deep = np.ptp(P[:, 1]); q = max((q for q in p.prims if q not in lens), key=lambda q: len(q.T), default=lens[0]); u = tone(q); f = lambda y: y
+    l = np.vstack([q.P for q in lens]); c = (l.min(0) + l.max(0)) / 2; r = max(np.ptp(l[:, 0]), np.ptp(l[:, 2])) / 2; s = -1 if np.abs(P[:, 1].min() - c[1]) < np.abs(P[:, 1].max() - c[1]) else 1; deep = np.ptp(P[:, 1]); q = max((q for q in p.prims if q not in lens), key=lambda q: len(q.T), default=lens[0]); u = tone(car, q)
     return [lathe([(r, 0), (r * 1.08, -deep * .06), (r * 1.02, -deep * .30), (r * .75, -deep * .7), (0, -deep * .98)], seg, c, u, q.mat, 1, s), lathe([(r, 0), (r * .6, deep * .05), (0, deep * .07)], seg, c, lens[0].U.mean(0), lens[0].mat, 1, s)]
 def far(car, base, target, small, level):
     """Body and wheels from outside. The panes are dark and solid, and nothing is behind them. Returns the parts and the body without lamps, from which the next level is made."""
@@ -94,11 +109,12 @@ def far(car, base, target, small, level):
         if q.mat == 'glass': q.mat = 'pane_dark'
         if level: q.V = None
     if level == 0:
-        out = [Part(p.name, p.at, [S.simplify(q, max(24, int(target * .08 * len(q.T) / p.tris)), limit=.06, shade=.05, seam=.35) for q in p.prims]) for p in wh]; ls = [q.copy() for p in lamps for q in p.prims if q.mat != 'glass']; ls = [S.simplify(q, max(24, int(len(q.T) * .22)), limit=.02) for q in ls]
-    else: out = [plain_wheel(p, (0, 28, 16)[level]) for p in wh]; ls = [q for p in lamps for q in plain_lamp(p, ((0, 16, 9) if p.name.startswith('lamp') else (0, 8, 6))[level])]
+        out = []
+        for p in wh: L, rad, R, Ri, ty, sp = D.wheel_pieces(p); r = D.join([L[i][0].keep(L[i][1]) for i in range(len(L)) if i not in sp]); n = sum(len(q.T) for q in r); out.append(Part(p.name, p.at, D.join([S.simplify(q, max(24, int((target * .08 - 4 * len(sp)) * len(q.T) / n)), limit=.06, shade=.05, seam=.35) for q in r] + blades(car, L, sp)))); ls = [q.copy() for p in lamps for q in p.prims if q.mat != 'glass']; ls = [S.simplify(q, max(24, int(len(q.T) * .22)), limit=.02) for q in ls]
+    else: out = [plain_wheel(car, p, (0, 28, 16)[level], level) for p in wh]; ls = [q for p in lamps for q in plain_lamp(car, p, ((0, 16, 9) if p.name.startswith('lamp') else (0, 8, 6))[level])]
     rest = [S.drop_small(q, small, (0, .030, .065)[level]) for q in rest]; rest = D.join([q for q in rest if len(q.T)]); left = max(target * .4, target - sum(p.tris for p in out) - sum(len(q.T) for q in ls)); n = A([len(q.T) for q in rest], float); ar = A([_area(q) ** .7 for q in rest]) * n ** .3; g = np.minimum(left * ar / ar.sum(), n)
     for _ in range(4): free = g < n * .999; room = left - g.sum(); g = np.minimum(n, g + (room * ar * free / max(1e-9, (ar * free).sum()) if free.any() and room > 0 else 0))
-    rest = [S.simplify(q, max(12, int(t)), limit=.25 if last else .12, shade=.03 if last else .05, seam=.5 if last else .6, loose=last) for q, t in zip(rest, g)]
+    rest = [S.simplify(q, max(12, int(t)), limit=.25 if last else .12, shade=.03 if last else .05, seam=4. if last else 1., loose=last) for q, t in zip(rest, g)]
     if level: [setattr(q, 'V', None) for p in out for q in p.prims]; [setattr(q, 'V', None) for q in ls]
     for q in rest + ls:
         if q.V is None and level == 0: q.V = np.zeros((len(q.P), 2))
@@ -146,9 +162,9 @@ def places(car, P, N, i, wheels, seed):
     f = ss(z, 1.35, .30) * (.34 + .30 * n1) + back * .42 + up ** 2 * (.46 + .20 * n2) + fan * .22 * big; f = f * (.72 + .5 * wind) + (n3 - .5) * .10; f = f * (1 - .5 * (i == 2) * ss(z, .5, .9)); runs = ss(drip2, .60, .68) * ss(n1, .42, .58) * (1 - up) * ss(z, .3, .8); hand = ss(np.hypot((y - .62 + .1 * side) / .16, (z - 1.03) / .07) + (n2 - .5) * .9, 1.1, .6) * (side != 0); f = f * (.62 + .55 * ss(n1 * .5 + n2 * .5, .30, .66)); dust = np.clip(f * .92 * (1 - .62 * runs) * (1 - .75 * hand), 0, 1)
     # ---- bayou: driven through standing water. A tide mark, slime below it, long runs, black spatter
     line = .60 - .035 * y + .05 * side + (n1 - .5) * .05 + (n3 - .5) * .012; under = ss(z, line + .006, line - .012); tide = np.exp(-((z - line + .012) / .012) ** 2) + .6 * np.exp(-((z - line + .07 + .02 * (n1 - .5)) / .008) ** 2); w2 = np.clip(fan * (1.25 if i == 1 else .7) + ss(z, line + .30, line) * .30, 0, 1); dr2 = np.maximum(drops(ax[0], ax[1], .027, sd + 31, w2 * .5, .8, d, rag), drops(ax[0], ax[1], .011, sd + 37, w2 * .7, .4, d, rag)); runs2 = ss(drip, .55, .66) * ss(z, line + .20 * n2 + .12, line)
-    bay = np.clip(np.maximum(under * (.42 + .42 * n2 - .28 * ss(drip2, .56, .66)) + tide * .45 * (n2 > .3) + clod * .5, np.maximum(dr2 * .85, runs2 * .5)), 0, 1)
+    bay = np.clip(np.maximum(under * (.22 + .50 * patch * (.6 + .7 * n2) + .12 * n3 - .28 * ss(drip2, .56, .66)) + tide * .45 * (n2 > .3) + clod * .5, np.maximum(dr2 * .85, runs2 * .5)), 0, 1)
     # ---- winter road: grey film of cinders and slush, sprayed backwards, dried in runs, salt-pale edges, wheel arches caked
-    f = ss(z, .98 + .2 * n1, .38) * (.50 + .35 * n2) + back * .28 + fan * .40 * (1.15 if i == 0 else .85) + up * .07; f = f * (.5 + .65 * wind) * (.55 + .6 * patch); runs3 = ss(drip, .56, .70) * ss(z, .95, .55) * .45; dr3 = drops(ax[0], ax[1], .012, sd + 51, np.clip(fan * .8 + ss(z, .9, .4) * .25, 0, 1), .8, d) * .7; win = np.clip(np.maximum(f - .5 * ss(drip2, .6, .7) * ss(z, .5, .8) + runs3 * .5, np.maximum(dr3, clod * .7 * patch * (.4 + .8 * n2))) + (n3 - .5) * .08, 0, 1)
+    f = ss(z, .98 + .2 * n1, .38) * (.50 + .35 * n2) + back * .28 + fan * .40 * (1.15 if i == 0 else .85) + up * .07; f = .82 * f * (.5 + .65 * wind) * (.40 + .75 * patch); runs3 = ss(drip, .56, .70) * ss(z, .95, .55) * .45; dr3 = drops(ax[0], ax[1], .012, sd + 51, np.clip(fan * .8 + ss(z, .9, .4) * .25, 0, 1), .8, d) * .7; win = np.clip(np.maximum(f - .5 * ss(drip2, .6, .7) * ss(z, .5, .8) + runs3 * .5, np.maximum(dr3, clod * .7 * patch * (.4 + .8 * n2))) + (n3 - .5) * .08, 0, 1)
     return np.stack([red, dust, bay, win], -1)
 def dirt(car, name):
     """Gives every outside surface its place in the five views and paints them."""

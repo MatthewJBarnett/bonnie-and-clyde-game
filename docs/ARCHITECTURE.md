@@ -58,7 +58,8 @@ Factions: player, gang, civilian, police, ranger, criminal, guard, animal.
 
 ## Multiplayer (core requirement)
 Several people, each on their own computer, join one game. Solo play must also work, with the computer playing the partner.
-First target: up to 4 players (Clyde, Bonnie, then gang members such as Buck, Blanche or W.D.). **Do not write code that assumes one or two players.**
+**Up to 6 people play at the same time on one server.** Six is the limit on people, not the number of characters: who a person may play is a separate
+setting, so do not tie player slots to a fixed cast. **Do not write code that assumes one or two players.** Budget for 6 players spread over the map, not only standing together.
 The host's game is the authority for the shared world; guests send intentions and mirror results. The `multiplayer` system belongs to the second contributor.
 - **Who is a player**: any living entity with the tag `player`, local or remote. Law, npc, traffic, encounters, wildlife and missions must target, stream around, detect and count all of them, not just `player.entity`. Use `ctx.sys.multiplayer?.players?.() ?? [player.entity, player.partner]`.
 - **player** system: controls the local character only. Provide `setPartnerControl('ai'|'remote')`; in 'remote' do not move or steer that ped, animate its rig from `entity.data.net` `{speed,crouch,aim,aimPitch,air,swim,limp}`. Any gang ped may be remote. Provide a readable `motion` with the same fields for the local character.

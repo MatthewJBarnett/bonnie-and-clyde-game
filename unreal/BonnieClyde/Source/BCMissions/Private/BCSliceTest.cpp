@@ -42,8 +42,8 @@ namespace
 	constexpr double WholeLimit = 1800.0;
 }
 
-FBCSliceBot::FBCSliceBot(FAutomationTestBase& InTest, bool bInTwo, bool bInGuest)
-	: Test(InTest), bTwo(bInTwo), bGuest(bInGuest)
+FBCSliceBot::FBCSliceBot(FAutomationTestBase& InTest, const FString& InTestName, EBCSliceWay InCourse, bool bInTwo, bool bInGuest)
+	: Test(InTest), TestName(InTestName), Course(InCourse), bTwo(bInTwo), bGuest(bInGuest)
 {
 }
 
@@ -212,34 +212,33 @@ void FBCSliceBot::LookAt(const FVector& Target) const
 
 void FBCSliceBot::MoveAll(const FVector& Spot, const FVector& Look)
 {
-	UWorld* Here = World();
 	const APawn* Me = Mine();
 	const FVector Away = (Spot - Look).GetSafeNormal2D();
 	int32 Behind = 0;
-	const auto Everybody = Here->GetGameState()->PlayerArray;
+	const auto Everybody = World()->GetGameState()->PlayerArray;
 	for (const APlayerState* State : Everybody)
 	{
 		APawn* Person = BCMissionWorld::PersonOf(State);
-		IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person);
-		if (!Body)
-		{
-			continue;
-		}
-		if (IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(BCMissionWorld::VehicleOf(Person)))
-		{
-			Car->TryExit(Person, true);
-		}
-		FVector Feet = Spot;
-		if (Person != Me)
-		{
-			++Behind;
-			Feet += Away * (90.0 * Behind);
-		}
-		BCMissionWorld::HasFloor(Here, Feet);
-		Feet = BCMissionWorld::FreeSpot(Here, Feet, Person);
-		Body->TeleportCharacter(Feet + FVector(0.0, 0.0, 96.0), (Look - Feet).GetSafeNormal2D().Rotation());
+		Behind += Person && Person != Me ? 1 : 0;
+		MoveOne(Person, Person == Me ? Spot : Spot + Away * (90.0 * Behind), Look);
 	}
 	Moved = Clock();
+}
+
+void FBCSliceBot::MoveOne(APawn* Person, FVector Feet, const FVector& Look) const
+{
+	IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person);
+	if (!Body)
+	{
+		return;
+	}
+	if (IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(BCMissionWorld::VehicleOf(Person)))
+	{
+		Car->TryExit(Person, true);
+	}
+	BCMissionWorld::HasFloor(World(), Feet);
+	Feet = BCMissionWorld::FreeSpot(World(), Feet, Person);
+	Body->TeleportCharacter(Feet + FVector(0.0, 0.0, 96.0), (Look - Feet).GetSafeNormal2D().Rotation());
 }
 
 APawn* FBCSliceBot::BringCar(const FVector& Near) const
@@ -308,6 +307,15 @@ bool FBCSliceBot::Tick()
 			TickMission();
 		}
 		break;
+	case EPhase::Drive:
+		TickDrive();
+		break;
+	case EPhase::Cell:
+		TickCell();
+		break;
+	case EPhase::Prison:
+		TickPrison();
+		break;
 	case EPhase::End:
 		return TickEnd(Real);
 	}
@@ -321,6 +329,12 @@ void FBCSliceBot::Go(EPhase Next)
 	PhaseReal = FPlatformTime::Seconds();
 	Since = Clock();
 	Part = 0;
+}
+
+void FBCSliceBot::NextPart()
+{
+	++Part;
+	Since = Clock();
 }
 
 void FBCSliceBot::TickOpen(double Real)
@@ -373,7 +387,8 @@ void FBCSliceBot::TickReady()
 			Say(Place != nullptr, TEXT("the bank is in the map data"));
 			Say(NearestMark(TEXT("work"), Middle, 5000.0) && NearestMark(TEXT("safe"), Middle, 5000.0), TEXT("it has a teller's place and a safe"));
 		}
-		Go(bGuest ? EPhase::Mission : (bTwo ? EPhase::Friend : EPhase::Offer));
+		const EPhase First = Course == EBCSliceWay::Drive ? EPhase::Drive : EPhase::Offer;
+		Go(bGuest ? (Course == EBCSliceWay::Cell ? EPhase::Prison : EPhase::Mission) : (bTwo ? EPhase::Friend : First));
 	}
 }
 
@@ -384,10 +399,10 @@ void FBCSliceBot::TickFriend(double Real)
 		int32 Lag = 50;
 		FParse::Value(FCommandLine::Get(), TEXT("BCLag="), Lag);
 		const FString Arguments = FString::Printf(
-			TEXT("\"%s\" 127.0.0.1?Cast=bonnie -game -BCGuest -BCSkipTitle -PktLag=%d -PktIncomingLagMin=%d -PktIncomingLagMax=%d -PktLoss=1 -unattended -nosound -nosplash %s -abslog=\"%s\" -ExecCmds=\"Automation RunTests BC.Slice.TwoPlayers;Quit\""),
+			TEXT("\"%s\" 127.0.0.1?Cast=bonnie -game -BCGuest -BCSkipTitle -PktLag=%d -PktIncomingLagMin=%d -PktIncomingLagMax=%d -PktLoss=1 -unattended -nosound -nosplash %s -abslog=\"%s\" -ExecCmds=\"Automation RunTests %s;Quit\""),
 			*FPaths::ConvertRelativePathToFull(FPaths::GetProjectFilePath()), Lag, Lag, Lag,
 			FApp::CanEverRender() ? TEXT("-windowed -ResX=960 -ResY=540 -WinX=200 -WinY=300") : TEXT("-nullrhi"),
-			*FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Logs/SliceGuest.log")));
+			*FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Logs/SliceGuest.log")), *TestName);
 		GuestGame = FPlatformProcess::CreateProc(FPlatformProcess::ExecutablePath(), *Arguments, true, false, false, nullptr, 0, nullptr, nullptr);
 		Part = 1;
 		return;
@@ -406,7 +421,7 @@ void FBCSliceBot::TickFriend(double Real)
 	else if (Part == 2 && Clock() - Since > 12.0)
 	{
 		// The guest has made its own first steps by now.
-		Go(EPhase::Offer);
+		Go(Course == EBCSliceWay::Cell ? EPhase::Cell : EPhase::Offer);
 	}
 }
 
@@ -504,6 +519,15 @@ void FBCSliceBot::TickMission()
 		return;
 	}
 	const FBCStageDef* Def = Now->GetStage();
+	if (Now->Phase == EBCRunPhase::Playing && Now->Ballot.Kind == EBCBallotKind::Wait)
+	{
+		// The night has to be waited for. Everything else goes on at once: the test does not wait for noon.
+		const FBCMissionDef* Whole = Now->GetDef();
+		const bool bNight = Whole && Whole->Stages.IsValidIndex(Now->WaitingStage) && Whole->Stages[Now->WaitingStage].Hour > 20.f;
+		Answer(*Now, bNight ? 0 : 1);
+		StageSince = Clock();
+		return;
+	}
 	if (Now->Phase != EBCRunPhase::Playing || !Def || Def->IsControl())
 	{
 		return;
@@ -564,6 +588,10 @@ FString FBCSliceBot::StageWord(const FBCStageDef& Def)
 		return TEXT("listen");
 	case EBCStageType::Goto:
 		return TEXT("go");
+	case EBCStageType::Sneak:
+		return TEXT("sneak");
+	case EBCStageType::Minigame:
+		return TEXT("open");
 	default:
 		return TEXT("stage");
 	}
@@ -587,12 +615,12 @@ double FBCSliceBot::LimitOf(const FBCStageDef& Def)
 	}
 }
 
-int32 FBCSliceBot::PickOption(const FBCStageDef& Def)
+int32 FBCSliceBot::PickOption(const FBCStageDef& Def) const
 {
-	// The wire, the front door, leave the safe, just go.
-	for (const TCHAR* Way : { TEXT("p_wire"), TEXT("door"), TEXT("box"), TEXT("out") })
+	// The wire, the way in, the right answers, leave the safe, just go.
+	const FName In = Course == EBCSliceWay::Con ? FName(TEXT("con")) : (Course == EBCSliceWay::Night ? FName(TEXT("dark")) : FName(TEXT("door")));
+	for (const FName Label : { FName(TEXT("p_wire")), In, FName(TEXT("con_ok")), FName(TEXT("con_jar_good")), FName(TEXT("con_out")), FName(TEXT("box")), FName(TEXT("out")) })
 	{
-		const FName Label(Way);
 		const int32 Found = Def.Options.IndexOfByPredicate([Label](const FBCOptionDef& Option) { return Option.Goto == Label; });
 		if (Found != INDEX_NONE)
 		{
@@ -638,14 +666,8 @@ void FBCSliceBot::Answer(const ABCMissionRun& Now, int32 Option)
 	}
 }
 
-void FBCSliceBot::Play(const ABCMissionRun& Now, const FBCStageDef& Def)
+void FBCSliceBot::Play(ABCMissionRun& Now, const FBCStageDef& Def)
 {
-	if (Now.Ballot.Kind == EBCBallotKind::Wait)
-	{
-		// "Go on now": the test does not wait for noon.
-		Answer(Now, 1);
-		return;
-	}
 	if (!Mine() || BCMissionWorld::ConditionOf(Mine()) != EBCCondition::Able)
 	{
 		Doubt = TEXT("the player is down");
@@ -660,7 +682,11 @@ void FBCSliceBot::Play(const ABCMissionRun& Now, const FBCStageDef& Def)
 		PlayUse(Now, Def);
 		break;
 	case EBCStageType::Goto:
+	case EBCStageType::Sneak:
 		PlayGoto(Now, Def);
+		break;
+	case EBCStageType::Minigame:
+		PlayGame(Now, Def);
 		break;
 	case EBCStageType::Photograph:
 		PlayLook(Now);
@@ -1044,6 +1070,333 @@ void FBCSliceBot::PlayEscape()
 	}
 }
 
+void FBCSliceBot::PlayGame(ABCMissionRun& Now, const FBCStageDef& Def)
+{
+	const double T = Clock() - Moved;
+	if (Part == 0)
+	{
+		const FBCPlace* Place = Bank();
+		const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World());
+		if (Def.At.Door.IsNone() && Place && Things)
+		{
+			// The safe comes after the door, which the first game has opened.
+			bool bOpen = false;
+			for (const FBCDoorInfo& Door : Place->Doors)
+			{
+				bOpen |= Door.Kind == TEXT("back") && Things->IsDoorOpen(Door.Id);
+			}
+			Say(bOpen, TEXT("the back door stands open"));
+		}
+		const FVector Side = (Mine()->GetActorLocation() - Now.Goal).GetSafeNormal2D();
+		MoveAll(Now.Goal + Side * 60.0, Now.Goal);
+		Doubt = TEXT("the lock game does not open");
+		Part = 1;
+	}
+	else if (Part == 1 && T > 1.5 && IsValid(Now.GameSession))
+	{
+		Part = 2;
+		Moved = Clock();
+	}
+	else if (Part == 2 && T > 2.5)
+	{
+		// It opened, and that is what counts here. The games have tests of their own.
+		Part = 3;
+		Now.DebugCompleteStage(0);
+	}
+}
+
+// ---------------------------------------------------------------- at the wheel
+
+void FBCSliceBot::TickDrive()
+{
+	if (!Mine())
+	{
+		return;
+	}
+	const APawn* Car = BCMissionWorld::VehicleOf(Mine());
+	const double T = Clock() - Since;
+	if (Route.IsEmpty())
+	{
+		if (!Car)
+		{
+			if (T > 40.0)
+			{
+				Say(false, TEXT("sits in a car. ") + Doubt);
+				Go(EPhase::End);
+				return;
+			}
+			PlayEnter();
+			return;
+		}
+		if (T < 6.0)
+		{
+			return;
+		}
+		ReleaseAll();
+		Say(!bHelped, TEXT("E gets into the car. ") + Doubt);
+		const UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(World());
+		const FBCPlace* Place = Bank();
+		const bool bRoad = Vehicles && Place && Vehicles->FindRoute(Car->GetActorLocation(), Place->GetDoorLocation(), Route) && Route.Num() > 2;
+		Say(bRoad, FString::Printf(TEXT("there is a road to Grapevine (%d points)"), Route.Num()));
+		if (!bRoad)
+		{
+			Go(EPhase::End);
+			return;
+		}
+		// Eight hundred metres are enough to know.
+		double Length = 0.0;
+		for (int32 Index = 1; Index < Route.Num(); ++Index)
+		{
+			Length += FVector::Dist2D(Route[Index], Route[Index - 1]);
+			if (Length > 80000.0)
+			{
+				Route.SetNum(Index + 1);
+				break;
+			}
+		}
+		RouteAt = 0;
+		Stopped = Clock();
+		Since = Clock();
+		return;
+	}
+	if (!Car)
+	{
+		Say(false, TEXT("stays in the car"));
+		Go(EPhase::End);
+		return;
+	}
+
+	const FVector Here = Car->GetActorLocation();
+	const double Speed = BCMissionWorld::SpeedOf(Car);
+	// The nearest point, then one ahead to steer for.
+	while (RouteAt + 1 < Route.Num() && FVector::DistSquared2D(Route[RouteAt + 1], Here) <= FVector::DistSquared2D(Route[RouteAt], Here))
+	{
+		++RouteAt;
+	}
+	int32 Aim = RouteAt;
+	double Ahead = 0.0;
+	const double Sight = 900.0 + Speed * 0.7;
+	while (Aim + 1 < Route.Num() && Ahead < Sight)
+	{
+		Ahead += FVector::Dist2D(Route[Aim + 1], Route[Aim]);
+		++Aim;
+	}
+	const double Left = FVector::Dist2D(Here, Route.Last());
+	if (Left < 2500.0 || T > 240.0)
+	{
+		ReleaseAll();
+		Say(Left < 2500.0, FString::Printf(TEXT("drives to the end with W, A, S, D: %.0f s, held up %d times, %.0f m left, car at %.0f%%"), T, Stops, Left * 0.01, BCMissionWorld::VehicleHealth(Car) * 100.f));
+		Go(EPhase::End);
+		return;
+	}
+	const double Off = FMath::FindDeltaAngleDegrees(Car->GetActorRotation().Yaw, (Route[Aim] - Here).Rotation().Yaw);
+	const FKey Towards = Off > 0.0 ? EKeys::D : EKeys::A;
+	const FKey Opposite = Off > 0.0 ? EKeys::A : EKeys::D;
+	if (Clock() < BackUntil)
+	{
+		// Backwards, with the wheel the other way.
+		Release(EKeys::W);
+		Press(EKeys::S);
+		Release(Towards);
+		Press(Opposite);
+		Stopped = Clock();
+		return;
+	}
+	const double Wish = FMath::Abs(Off) > 35.0 ? 450.0 : (FMath::Abs(Off) > 14.0 ? 800.0 : 1400.0);
+	if (Speed < Wish)
+	{
+		Release(EKeys::S);
+		Press(EKeys::W);
+	}
+	else
+	{
+		Release(EKeys::W);
+		if (Speed > Wish + 350.0)
+		{
+			Press(EKeys::S);
+		}
+		else
+		{
+			Release(EKeys::S);
+		}
+	}
+	Release(Opposite);
+	if (FMath::Abs(Off) > 4.0)
+	{
+		Press(Towards);
+	}
+	else
+	{
+		Release(Towards);
+	}
+	if (Speed > 80.0)
+	{
+		Stopped = Clock();
+	}
+	else if (Clock() - Stopped > 4.0)
+	{
+		++Stops;
+		BackUntil = Clock() + 2.2;
+	}
+}
+
+// ---------------------------------------------------------------- an arrest, and a friend at the cell door
+
+void FBCSliceBot::TickCell()
+{
+	const APlayerState* Friend = nullptr;
+	for (const APlayerState* State : World()->GetGameState()->PlayerArray)
+	{
+		if (State != Player()->PlayerState && BCMissionWorld::PersonOf(State))
+		{
+			Friend = State;
+		}
+	}
+	IBCLawInterface* Law = IBCLawInterface::Get(World());
+	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World());
+	if (!Friend || !Law || !Things)
+	{
+		Say(false, TEXT("the friend, the law and the doors are there"));
+		Go(EPhase::End);
+		return;
+	}
+	const FVector There = BCMissionWorld::PersonOf(Friend)->GetActorLocation();
+	const EBCCustody Custody = Law->GetCustody(Friend);
+	const double T = Clock() - Since;
+	if (Part == 0)
+	{
+		// Out of the way: an officer who has to choose would make this a different test.
+		MoveOne(Mine(), There + FVector(0.0, 4500.0, 0.0), There);
+		Law->SetHeat(Friend, 1.6f);
+		Law->SpawnPolice(TEXT("deputy"), There, 1);
+		NextPart();
+	}
+	else if (Part == 1 && (Custody != EBCCustody::Free || T > 100.0))
+	{
+		Say(Custody != EBCCustody::Free, FString::Printf(TEXT("an officer comes and arrests the friend (%.0f s)"), T));
+		if (Custody == EBCCustody::Free)
+		{
+			Go(EPhase::End);
+			return;
+		}
+		NextPart();
+	}
+	else if (Part == 2 && (Custody != EBCCustody::Held || T > 40.0))
+	{
+		const FBCPlace* House = Things->FindPlaceAt(There, 200.f);
+		Say(Custody == EBCCustody::Jailed, FString::Printf(TEXT("the friend is taken to a cell (now in: %s)"), House ? *House->Name : TEXT("no house")));
+		if (Custody != EBCCustody::Jailed)
+		{
+			Go(EPhase::End);
+			return;
+		}
+		NextPart();
+	}
+	else if (Part == 3 && T > 2.0)
+	{
+		const FBCPlace* House = Things->FindPlaceAt(There, 200.f);
+		const FBCDoorInfo* Cell = nullptr;
+		for (int32 Index = 0; House && Index < House->Doors.Num(); ++Index)
+		{
+			const FBCDoorInfo& Door = House->Doors[Index];
+			if (Door.Kind == TEXT("cell") && (!Cell || FVector::DistSquared(Door.Location, There) < FVector::DistSquared(Cell->Location, There)))
+			{
+				Cell = &Door;
+			}
+		}
+		Say(Cell && Things->IsDoorLocked(Cell->Id), TEXT("the cell has a door, and it is locked"));
+		if (!Cell)
+		{
+			Go(EPhase::End);
+			return;
+		}
+		Start = Cell->Location + FVector(0.0, 0.0, 105.0);
+		MoveOne(Mine(), Cell->Location + (Cell->Location - There).GetSafeNormal2D() * 62.0, Cell->Location);
+		NextPart();
+	}
+	else if (Part == 4)
+	{
+		LookAt(Start);
+		if (T > 1.5 && !Held.Contains(EKeys::E))
+		{
+			Seen = PromptText();
+			Press(EKeys::E);
+		}
+		if (Custody == EBCCustody::Free || T > 14.0)
+		{
+			ReleaseAll();
+			Say(Custody == EBCCustody::Free, FString::Printf(TEXT("holding E at the cell door gets the friend out (%.0f s), "), T) + Seen);
+			Go(EPhase::End);
+		}
+	}
+}
+
+void FBCSliceBot::TickPrison()
+{
+	const APlayerState* Me = Player()->PlayerState;
+	const IBCLawInterface* Law = IBCLawInterface::Get(World());
+	const APawn* Body = Mine();
+	if (!Law || !Me || !Body)
+	{
+		return;
+	}
+	const EBCCustody Custody = Law->GetCustody(Me);
+	const double T = Clock() - Since;
+	if (T > 180.0)
+	{
+		Say(false, FString::Printf(TEXT("goes through an arrest. It stopped at part %d"), Part));
+		Go(EPhase::End);
+		return;
+	}
+	if (Part == 0 && Law->GetHeat(Me) > 0.9f && T > 2.0)
+	{
+		Say(true, TEXT("is wanted, and sees it"));
+		Press(EKeys::U);
+		NextPart();
+	}
+	else if (Part == 1 && T > 0.3)
+	{
+		ReleaseAll();
+		if (T > 2.0)
+		{
+			Say(Custody != EBCCustody::Free || BCMissionWorld::ConditionOf(Body) == EBCCondition::Surrendered, TEXT("U puts the hands up"));
+			NextPart();
+		}
+	}
+	else if (Part == 2 && Custody != EBCCustody::Free)
+	{
+		Say(true, TEXT("is held by an officer"));
+		NextPart();
+	}
+	else if (Part == 3 && (T > 2.0 || Custody == EBCCustody::Jailed))
+	{
+		// "Go quietly"
+		TapPage(EKeys::One);
+		NextPart();
+	}
+	else if (Part == 4 && Custody == EBCCustody::Jailed && T > 3.0)
+	{
+		Say(FMath::Abs(Body->GetVelocity().Z) < 10.0, TEXT("stands in a cell"));
+		NextPart();
+	}
+	else if (Part == 5 && Custody == EBCCustody::Free)
+	{
+		Say(true, TEXT("is free again"));
+		Start = Body->GetActorLocation();
+		NextPart();
+	}
+	else if (Part == 6 && T > 1.0)
+	{
+		Press(EKeys::S);
+		if (T > 3.0)
+		{
+			const double Walked = FVector::Dist2D(Body->GetActorLocation(), Start);
+			Say(Walked > 40.0, FString::Printf(TEXT("can walk again (%.0f cm)"), Walked));
+			Go(EPhase::End);
+		}
+	}
+}
+
 // ---------------------------------------------------------------- the guest watches and votes
 
 void FBCSliceBot::TickWatching()
@@ -1135,7 +1488,7 @@ bool FBCSliceBot::TickEnd(double Real)
 
 namespace
 {
-	bool RunSlice(FAutomationTestBase& Test, bool bTwo)
+	bool RunSlice(FAutomationTestBase& Test, const TCHAR* Name, EBCSliceWay Course, bool bTwo)
 	{
 		// Without a screen the game runs at thousands of frames a second, where character movement no longer works.
 		IConsoleVariable* MaxFPS = IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS"));
@@ -1144,7 +1497,7 @@ namespace
 		{
 			MaxFPS->Set(60.f, ECVF_SetByCode);
 		}
-		const TSharedRef<FBCSliceBot> Bot = MakeShared<FBCSliceBot>(Test, bTwo, bTwo && FParse::Param(FCommandLine::Get(), TEXT("BCGuest")));
+		const TSharedRef<FBCSliceBot> Bot = MakeShared<FBCSliceBot>(Test, Name, Course, bTwo, bTwo && FParse::Param(FCommandLine::Get(), TEXT("BCGuest")));
 		ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([Bot, MaxFPS, Before]
 		{
 			if (!Bot->Tick())
@@ -1166,7 +1519,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBCSliceAloneTest, "BC.Slice.Alone", EAutomatio
 
 bool FBCSliceAloneTest::RunTest(const FString&)
 {
-	return RunSlice(*this, false);
+	return RunSlice(*this, TEXT("BC.Slice.Alone"), EBCSliceWay::Door, false);
 }
 
 /** The same with a second copy of the game that joins, over a line with 50 ms each way and one lost packet in a hundred (-BCLag=<ms>). */
@@ -1174,7 +1527,39 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBCSliceTwoPlayersTest, "BC.Slice.TwoPlayers", 
 
 bool FBCSliceTwoPlayersTest::RunTest(const FString&)
 {
-	return RunSlice(*this, true);
+	return RunSlice(*this, TEXT("BC.Slice.TwoPlayers"), EBCSliceWay::Door, true);
+}
+
+/** As the state bank examiner. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBCSliceConTest, "BC.Slice.Con", EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+
+bool FBCSliceConTest::RunTest(const FString&)
+{
+	return RunSlice(*this, TEXT("BC.Slice.Con"), EBCSliceWay::Con, false);
+}
+
+/** After dark, through the back door. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBCSliceNightTest, "BC.Slice.Night", EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+
+bool FBCSliceNightTest::RunTest(const FString&)
+{
+	return RunSlice(*this, TEXT("BC.Slice.Night"), EBCSliceWay::Night, false);
+}
+
+/** Eight hundred metres of road at the wheel, without help. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBCSliceDriveTest, "BC.Slice.Drive", EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+
+bool FBCSliceDriveTest::RunTest(const FString&)
+{
+	return RunSlice(*this, TEXT("BC.Slice.Drive"), EBCSliceWay::Drive, false);
+}
+
+/** The guest is arrested and the host opens the cell. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBCSliceCellTest, "BC.Slice.Cell", EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+
+bool FBCSliceCellTest::RunTest(const FString&)
+{
+	return RunSlice(*this, TEXT("BC.Slice.Cell"), EBCSliceWay::Cell, true);
 }
 
 #endif

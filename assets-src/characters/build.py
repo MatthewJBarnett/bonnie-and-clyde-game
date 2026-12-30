@@ -3,7 +3,7 @@
     python assets-src/characters/build.py <id> [<id> ..] [size]     only these: farmer, police_3, moses_tate ..
     python assets-src/characters/build.py list
 size = picture size of clothes (heads get twice that): 1024 to look at, 2048 for the game. BC_THREADS = people at a time (0 = one per core).
-Writes unreal/BonnieClyde/SourceArt/characters/<id>/body.glb"""
+Writes unreal/BonnieClyde/SourceArt/characters/<id>/body.glb and two lighter levels, SourceArt/characters_lod/<id>/lod1.glb lod2.glb"""
 import sys, os, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wear import *; import story; from glb import Glb
@@ -17,15 +17,40 @@ def ids():
 def describe(i):
     if i in story.records(): return story.resident(i)
     p = i.rsplit('_', 1)[0] if i.rsplit('_', 1)[-1].isdigit() else i; return story.describe(i, p)
+LEVELS = [dict(body=.85, head=.80, eye=.6, teeth=.42, gum=.5, tongue=.5, lash=.55, brow=.6, cloth=.50, shoes=.55, hat=.6, hair=.72, other=.7), dict(body=.30, head=.26, eye=.22, teeth=.10, gum=.2, tongue=.2, lash=.18, brow=.22, cloth=.17, shoes=.16, hat=.25, hair=.26, other=.25), dict(body=.10, head=.075, eye=.08, teeth=0, gum=0, tongue=0, lash=0, brow=.0, cloth=.045, shoes=.05, hat=.09, hair=.085, other=0)]
+def _share(L, node, mat):
+    if node.startswith('outfit'): return L['shoes' if 'shoes' in node or 'gunbelt' in node else 'hat' if node.endswith('hat') else 'cloth']
+    if node == 'body': return L['body']
+    if node == 'hair': return L['hair']
+    for k, w in (('skin_head', 'head'), ('eye_', 'eye'), ('teeth', 'teeth'), ('gum', 'gum'), ('tongue', 'tongue'), ('lash', 'lash'), ('brow', 'brow')):
+        if mat.startswith(k): return L[w]
+    return L['other']
+def _care(node, mat, P, eyes):
+    """where a triangle matters most: round eyes and mouth, at the hands"""
+    if not mat.startswith('skin_head'): return None
+    m = (eyes[0] + eyes[1]) / 2 + A(0, -.02, -.068); d = np.minimum(np.minimum(np.linalg.norm(P - eyes[0], axis=1), np.linalg.norm(P - eyes[1], axis=1)), np.linalg.norm(P - m, axis=1)); return 1 + 30 * np.exp(-(d / .028) ** 2)
 def write(i, size=1024, d=None):
-    t = time.time(); D = d or describe(i); ps = outfit(D, size); p = D['person']; G = Glb(); sk = G.skeleton(rig.places(p)); g = {}; tris = {}
+    import lod
+    t = time.time(); D = d or describe(i); ps = outfit(D, size); p = D['person']; g = {}; sizes = {}; eyes = [eye_place(p, 1)[0], eye_place(p, -1)[0]]
     for q in ps: n = q['name']; k = n if n.startswith(('outfit', 'body')) else 'hair' if n in ('hair', 'beard') else 'head'; g.setdefault(k, []).append(q)
+    ready = {}
     for k, qs in g.items():
         pr = []
-        for q in qs:
-            F, uv = q['F'], q.get('uv'); N = q.get('N'); P = q['P']; W = q['W']; mo = q.get('morph', {}); Fq = F if F.shape[1] == 4 else np.c_[F, F[:, 2]]; N = vnormals(P, Fq) if N is None else N; pr.append((P, N, F, uv, q['mat'], W, mo))
-        mk = tuple(MORPHS) if k in ('head', 'hair') and any(x[6] for x in pr) and k == 'head' or (k == 'hair' and any(q['name'] == 'beard' for q in qs)) else (); mk = tuple(MORPHS) if mk else (); tris[k] = G.mesh(k, _merge(pr), mk, sk)
-    f = os.path.join(OUT, i, 'body.glb'); kb = G.save(f) // 1024; r = dict(id=i, name=D.get('name'), preset=D['preset'], sex=D['sex'], age=D['age'], tall=round(p.height, 3), origin=D['origin'], tris=tris, total=sum(tris.values()), kb=kb, clothes=[w[0] + (':' + w[1]['kind'] if 'kind' in w[1] else '') for w in D['wear']], hat=(D['hat'][1].get('kind') if D.get('hat') else None)); print('BUILT', i, r['total'], 'tris', kb, 'KB', round(time.time() - t), 's', flush=True); return r
+        for q in qs: F, P = q['F'], q['P']; N = q.get('N'); N = vnormals(P, F if F.shape[1] == 4 else np.c_[F, F[:, 2]]) if N is None else N; pr.append((P, N, F, q.get('uv'), q['mat'], q['W'], q.get('morph', {})))
+        ready[k] = [(x[4], lod.split(x[0], x[1], x[2], x[3], x[5], x[6])) for x in _merge(pr)]
+    for lv, L in enumerate(LEVELS):
+        G = Glb(plain=lv > 0); sk = G.skeleton(rig.places(p)); tr = {}
+        for k, pr in ready.items():
+            o = []
+            for mat, m in pr:
+                s_ = _share(L, k, mat['name'])
+                if s_ <= 0 or (lv == 2 and mat['name'].startswith('eye_wet')): continue
+                m = lod.thin(m, s_, min(1.9, (1 / s_) ** .55)) if k == 'hair' or mat['name'].startswith(('lash', 'brow')) else lod.lighter(m, s_, _care(k, mat['name'], m[0], eyes))
+                if len(m[2]): o.append((m[0], m[1], m[2], m[3], mat, m[4], m[5]))
+            mk = tuple(MORPHS) if lv < 2 and (k == 'head' or k == 'hair' and any(q['name'] == 'beard' for q in g[k])) else ()
+            if o: tr[k] = G.mesh(k, o, mk, sk)
+        f = os.path.join(OUT, i, 'body.glb') if lv == 0 else os.path.join(OUT + '_lod', i, f'lod{lv}.glb'); kb = G.save(f) // 1024; sizes[lv] = (tr, kb)
+    tr, kb = sizes[0]; r = dict(id=i, name=D.get('name'), preset=D['preset'], sex=D['sex'], age=D['age'], tall=round(p.height, 3), origin=D['origin'], tris=tr, total=sum(tr.values()), lod1=sum(sizes[1][0].values()), lod2=sum(sizes[2][0].values()), kb=kb, clothes=[w[0] + (':' + w[1]['kind'] if 'kind' in w[1] else '') for w in D['wear']], hat=(D['hat'][1].get('kind') if D.get('hat') else None)); print('BUILT', i, r['total'], r['lod1'], r['lod2'], 'tris', kb, 'KB', round(time.time() - t), 's', flush=True); return r
 def _merge(pr):
     """parts with the same material become one"""
     o = {}

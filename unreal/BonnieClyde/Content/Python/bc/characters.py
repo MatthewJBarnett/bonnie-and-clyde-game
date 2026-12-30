@@ -18,7 +18,9 @@ TOOLS = unreal.AssetToolsHelpers.get_asset_tools()
 
 # Ground speed (cm/s) and walk cycles in one loop. Overridden by a clips.json beside the clips: {"walk": {"speed": 150, "cycles": 1}}
 CLIP_SPEED = {'walk': (150, 1), 'run': (390, 1), 'sprint': (600, 1), 'crouch_walk': (150, 1), 'swim': (0, 1), 'crawl': (0, 1)}
-LOOPS = re.compile(r'^(idle|walk|run|sprint|crouch|swim|ladder|cover|drive|sit|crawl|down|aim|fall|ride|revive|cuffed|hands_up|dance|sleep|talk|smoke|write|sax|cower|held)')
+# Radius of the iris in the picture of the eye: assets-src/cast/figure.py (eyeball_tex) and assets-src/characters/eyes.py (iris_tex).
+IRIS_CAST, IRIS_TOWN = 0.145, 0.16
+LOOPS = re.compile(r'^(hotwire|idle|walk|run|sprint|crouch|swim|ladder|cover|drive|sit|crawl|down|aim|fall|ride|revive|cuffed|hands_up|dance|sleep|talk|smoke|write|sax|cower|held)')
 
 
 def log(text):
@@ -278,15 +280,46 @@ def build_master(name, kind):
     return material
 
 
+class Masters:
+    """Our simple masters, each built when it is first needed. The one for skin only stands in for M_BC_Skin."""
+
+    def __init__(self):
+        self.made = {}
+
+    def __call__(self, kind):
+        if kind not in self.made:
+            self.made[kind] = build_master('M_Person_' + kind.capitalize(), kind)
+        return self.made[kind]
+
+
 def kind_of(name):
+    """skin, eye, hair or cloth. None keeps the imported material: teeth, leather and metal are fine as they are."""
     name = name.lower()
     if any(word in name for word in ('hair', 'brow', 'lash', 'beard', 'moustache', 'stubble')):
         return 'hair'
-    if any(word in name for word in ('skin', 'face', 'head', 'body', 'hand', 'ear')):
-        return 'skin'
-    if any(word in name for word in ('eye', 'teeth', 'tongue', 'glass', 'metal', 'buckle', 'button', 'jewel', 'leather', 'shoe')):
+    if any(word in name for word in ('leather', 'shoe', 'glass', 'metal', 'buckle', 'button', 'jewel', 'teeth', 'tongue', 'gum', 'wet', 'tear')):
         return None
+    if any(word in name for word in ('cloth', 'felt', 'wool', 'silk', 'scarf', 'fur', 'kerchief')):
+        return 'cloth'
+    if 'eye' in name:
+        return 'eye'
+    if any(word in name for word in ('skin', 'face', 'head', 'body', 'hand')) or re.search(r'(^|_)ears?(_|$)', name):
+        return 'skin'
     return 'cloth'
+
+
+def slot_of(texture_name):
+    """BaseColor, Normal, ORM, or None for what has no place. Whole words: 'nelson' is no normal map and 'uniform' no ORM."""
+    words = re.split(r'[_\W]+', texture_name.lower())
+    if any(word in ('base', 'basecolor', 'color', 'colour', 'albedo', 'diffuse') for word in words):
+        return 'BaseColor'
+    if any(word in ('normal', 'normals', 'nrm', 'n') for word in words):
+        return 'Normal'
+    if any(word in ('orm', 'rough', 'roughness', 'metal', 'metallic', 'metallicroughness', 'occlusion', 'ao') for word in words):
+        return 'ORM'
+    if any(word in ('emissive', 'emission') for word in words):
+        return None
+    return 'BaseColor'
 
 
 def colour_of(source):
@@ -309,28 +342,44 @@ def instance_for(source, folder, masters):
     name = 'MI_' + source.get_name()
     if name.startswith('MI_MI_'):
         return source
-    made = get_or_create(name, folder, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-    MEL.set_material_instance_parent(made, masters[kind])
     # Needs a renderer: with -nullrhi the list is empty, so commandlets need -AllowCommandletRendering.
+    textures = {}
     for texture in MEL.get_used_textures(source):
         if not texture.get_path_name().startswith('/Game/') or texture.get_name().startswith(('T_White', 'T_Generic')):
             continue  # the importer's own blanks
-        lower = texture.get_name().lower()
-        if any(word in lower for word in ('normal', '_nrm', '_n')) and 'base' not in lower:
-            slot = 'Normal'
-        elif any(word in lower for word in ('orm', 'rough', 'metal', 'occlusion')):
-            slot = 'ORM'
-        elif any(word in lower for word in ('emiss',)):
-            continue
-        else:
-            slot = 'BaseColor'
-        MEL.set_material_instance_texture_parameter_value(made, slot, texture)
+        slot = slot_of(texture.get_name())
+        if slot:
+            textures[slot] = texture
     colour = colour_of(source)
+    if kind in ('skin', 'eye'):
+        made = living(kind, folder + '/' + name, textures, colour, folder)
+        if made or kind == 'eye':
+            return made
+    made = get_or_create(name, folder, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    MEL.set_material_instance_parent(made, masters(kind))
+    for slot, texture in textures.items():
+        MEL.set_material_instance_texture_parameter_value(made, slot, texture)
     if colour:
         MEL.set_material_instance_vector_parameter_value(made, 'Tint', colour)
     MEL.update_material_instance(made)
     LIB.save_loaded_asset(made)
     return made
+
+
+def living(kind, path, textures, colour, folder):
+    """Skin and eyes with the materials of bc/materials.py. None when they are not there: skin then takes the simple master, eyes stay as imported."""
+    if kind == 'eye' and 'BaseColor' not in textures:
+        return None  # an eye without a painted iris
+    try:
+        from bc import materials as mat
+        if kind == 'eye':
+            # How far the painted iris reaches from the middle of the picture. The two workshops draw it differently.
+            radius = IRIS_CAST if os.path.isdir(os.path.join(source_root(), 'cast', os.path.basename(folder))) or os.path.exists(os.path.join(source_root(), 'cast', os.path.basename(folder) + '.glb')) else IRIS_TOWN
+            return mat.instance(path, 'Eye', textures={'BaseColor': textures['BaseColor']}, scalars={'IrisRadius': radius, 'LidShade': 0.5})
+        return mat.instance(path, 'Skin', textures=textures, vectors={'Tint': colour} if colour else None)
+    except Exception as error:  # noqa: BLE001
+        warn('%s: no %s material from bc/materials.py (%s)' % (path, kind, error))
+        return None
 
 
 def dress(mesh, folder, masters):
@@ -375,10 +424,19 @@ def clip_name(asset_name, known):
     for prefix in known:
         if name.startswith(prefix + '_'):
             name = name[len(prefix) + 1:]
-    return re.sub(r'^(armature|rig|skeleton|people|person|body)_', '', name)
+    # Some importers put the name of the file, of the skeleton or of the marker mesh in front.
+    while re.match(r'^(armature|rig_marker|rig|skeleton|people|person|body)_', name):
+        name = re.sub(r'^(armature|rig_marker|rig|skeleton|people|person|body)_', '', name)
+    # file_clip, both the same: enter_car_l_enter_car_l
+    half = len(name) // 2
+    return name[:half] if len(name) % 2 == 1 and name[half] == '_' and name[:half] == name[half + 1:] else name
 
 
-def build_anim_set(name, folder, sequences, known, speeds):
+# What the C++ looks for by name around cars. Everything else is optional as well; these are only worth a word in the log.
+EXPECTED = ['idle', 'walk', 'run', 'sprint', 'drive', 'sit', 'hotwire', 'enter_car_l', 'enter_car_r', 'exit_car_l', 'exit_car_r']
+
+
+def build_anim_set(name, folder, sequences, known, speeds, loops):
     asset = get_or_create(name, ROOT, unreal.BCAnimSet, data_factory(unreal.BCAnimSet))
     clips = {}
     for sequence in sequences:
@@ -390,11 +448,15 @@ def build_anim_set(name, folder, sequences, known, speeds):
         entry.set_editor_property('speed', float(speed))
         entry.set_editor_property('cycles', int(cycles))
         clips[clip] = entry
-        if clip.startswith(('enter_', 'leave_', 'takedown', 'choke')):
-            set_props(sequence, enable_root_motion=True)
-        if LOOPS.match(clip):
-            set_props(sequence, loop=True)
+        # The first bone is the hips. Root motion or a locked root would take the way of the body out of a clip, so only clips made for it get it;
+        # those into a car and out of it carry the body with the hips (FBCLocomotionNode::PlaceHips).
+        moves = clip.startswith(('enter_', 'leave_', 'takedown', 'choke')) and not clip.startswith('enter_car')
+        set_props(sequence, enable_root_motion=moves, force_root_lock=False, loop=loops.get(clip, bool(LOOPS.match(clip))))
+        LIB.save_loaded_asset(sequence)
     asset.set_editor_property('clips', clips)
+    missing = [clip for clip in EXPECTED if clip not in clips]
+    if missing:
+        warn('no clips for %s: the computed poses stand in' % ', '.join(missing))
     for prop, database in (('standing_database', 'PSD_Standing'), ('crouched_database', 'PSD_Crouched')):
         path = ROOT + '/MotionMatching/' + database
         if LIB.does_asset_exist(path):
@@ -415,14 +477,17 @@ def data_factory(cls):
 
 
 def read_speeds():
-    speeds = {}
+    """clip -> (speed, cycles), and clip -> does it loop, from the clips.json beside the clips."""
+    speeds, loops = {}, {}
     for area in ('characters', 'cast'):
         path = os.path.join(source_root(), area, 'anim', 'clips.json')
         if os.path.exists(path):
             with open(path) as handle:
                 for name, row in json.load(handle).items():
                     speeds[name] = (row.get('speed', 0), row.get('cycles', 1))
-    return speeds
+                    if 'loop' in row:
+                        loops[name] = bool(row['loop'])
+    return speeds, loops
 
 
 # ---------------------------------------------------------------- bodies
@@ -518,7 +583,7 @@ def build_body(person, folder, anim_set, masters):
 def build():
     load_stamps()
     LIB.make_directory(ROOT)
-    masters = {kind: build_master('M_Person_' + kind.capitalize(), kind) for kind in ('skin', 'cloth', 'hair')}
+    masters = Masters()
 
     everybody = {}
     for area in ('characters', 'cast'):  # the cast comes last and wins when both have a name
@@ -546,14 +611,14 @@ def build():
                 if name.lower().endswith('.glb'):
                     import_file(os.path.join(folder, name), clips, skeleton, True)
 
-    speeds = read_speeds()
+    speeds, loops = read_speeds()
     known = sorted(everybody, key=len, reverse=True)
     sequences = {}
     # Clips inside a person's file serve everybody unless the shared folder has the same one.
     for folder in [ROOT + '/' + person for person in everybody] + [clips]:
         for sequence in assets_in(folder, unreal.AnimSequence):
             sequences[clip_name(sequence.get_name(), known)] = sequence
-    shared = build_anim_set('DA_AnimSet', ROOT, list(sequences.values()), known, speeds)
+    shared = build_anim_set('DA_AnimSet', ROOT, list(sequences.values()), known, speeds, loops)
 
     made = {}
     for person in everybody:

@@ -11,7 +11,7 @@ def _weave(key, nx, ny, pat, fill=.98, crimp=.55, slub=.10, twist=2.6, wob=.12, 
     s = np.sign(uy).astype('i4'); s2 = np.sign(ux).astype('i4'); zw = path(P(j, i), P(j + s, i), uy) - .5; zf = .5 - path(P(j, i), P(j, i + s2), ux)
     lw = fb(key + 'sw', .7, mtl.W / 5, mtl.W / ny * 3, ay=12); lf = fb(key + 'sf', .7, mtl.W / 5, mtl.W / nx * 3, ax=12); rw = fill * .5 * (1 + slub * (tw[i % nx] - .5) * 2 + slub * .35 * lw); rf = fill * .5 * (1 + slub * (tf[j % ny] - .5) * 2 + slub * .35 * lf)
     cw = np.sqrt(np.clip(1 - (ux / rw) ** 2, 0, 1)); cf = np.sqrt(np.clip(1 - (uy / rf) ** 2, 0, 1)); hw = np.where(np.abs(ux) < rw, cw * .5 + zw * crimp, -1); hf = np.where(np.abs(uy) < rf, cf * .5 + zf * crimp, -1); w = hw >= hf; h = np.maximum(np.maximum(hw, hf), -.6)
-    ac = np.where(w, ux / rw, uy / rf); al = np.where(w, Y, X); T = np.where(w, tw[i % nx], tf[j % ny]); pl = np.sin((al / twist * nx / nx + ac * .55 + T * 7) * 2 * np.pi) * ply; return h, w, ac, al, T, pl
+    ac = np.where(w, ux / rw, uy / rf); al = np.where(w, Y * (round(ny / twist) / ny), X * (round(nx / twist) / nx)); T = np.where(w, tw[i % nx], tf[j % ny]); pl = np.sin((al + ac * .55 + T * 7) * 2 * np.pi) * ply; return h, w, ac, al, T, pl
 def _cloth(name, W_, nx, ny, pat, yarn, colw, colf, target, rough, notes, tags=(), fuzz=0, fuzzlen=.004, wear=0., wearc='c9bfa8', grime=.12, stripe=None, sat=1., **kw):
     begin(name, W_); h, w, ac, al, T, pl = _weave('w', nx, ny, pat, **kw); m = fb('m', 1.7, W_ / 2, W_ / 60); fib = fb('fib', .5, W_ / nx * 1.2, None); T2 = np.mod(T * 13.7, 1); cw = tone(np.broadcast_to(lin(colw), (mtl.N, mtl.N, 3)), 1 + .30 * (T - .5)); cf = tone(np.broadcast_to(lin(colf), (mtl.N, mtl.N, 3)), 1 + .30 * (T2 - .5))
     if stripe is not None: cw, cf = stripe(cw, cf, w)

@@ -94,8 +94,14 @@ def dressed(p):
 WEARS = {'clyde': 'shoes trousers jacket shirt tie waistcoat', 'buck': 'shoes trousers jacket shirt', 'dillinger': 'shoes trousers jacket shirt tie waistcoat', 'floyd': 'shoes trousers jacket shirt tie waistcoat', 'nelson': 'shoes trousers jacket shirt tie waistcoat', 'kelly': 'shoes trousers jacket shirt tie',
          'bonnie': 'top skirt belt stockings shoes', 'blanche': 'top breeches belt boots scarf glasses', 'ma_barker': 'top skirt belt stockings shoes', 'st_clair': 'top skirt belt stockings shoes fur'}
 
+def big_head(K, by=.045):
+    """a slightly larger head than the average of the base: under a hat and above padded shoulders heads look small"""
+    def edit(co):
+        rig = __import__('json').load(open(os.path.join(base.data_dir(), 'rigs', 'default.mhskel'))); j = lambda n: co[rig['joints'][rig['bones'][n]['head']]].mean(0); a, h = j('neck02'), j('head'); k = ss(a[1], h[1] + .15, co[:, 1]) * (np.abs(co[:, 0]) < 1.6); return co + (co - (a + h) / 2) * (by * k)[:, None]
+    return edit
+
 def make(who, final=False):
-    K = looks.LOOK[who]; p = base.person(K['build'], K['shape'], K['tall']); p.who = who; p.B_ = p.bones; fig.landmarks(p); p.isl['mouth_id'] = next(r for r in set(p.isle.tolist()) if 350 < (p.isle == r).sum() < 450); parts = head(p, K, final); hat = None
+    K = looks.LOOK[who]; p = base.person(K['build'], {n: v * K.get('strong', 1.) for n, v in K['shape'].items()}, K['tall'], big_head(K)); p.who = who; p.B_ = p.bones; fig.landmarks(p); p.isl['mouth_id'] = next(r for r in set(p.isle.tolist()) if 350 < (p.isle == r).sum() < 450); parts = head(p, K, final); hat = None
     if not os.environ.get('BARE'): o, hat, arms = dressed(p); parts += [body(p, K, arms)] + o; have = {x.name.split('_')[-1] for x in o if len(x.data.polygons) > 50}; miss = set(WEARS[who].split()) - have; assert not miss, f'{who} would go out without {miss}'
     return p, parts, hat
 

@@ -540,7 +540,8 @@ void FBCLocomotionNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 		ShapeMode = Frame->Mode;
 		bShapeCrouched = Frame->bCrouched;
 		ShapeFrom = ShapeLast;
-		ShapeBlend = 0.f;
+		// Nothing to blend from while clips were shown; the weights of the clips do it then.
+		ShapeBlend = bShapeShown ? 0.f : 1.f;
 	}
 }
 
@@ -783,6 +784,7 @@ void FBCLocomotionNode::EvaluateShape(FPoseContext& Output)
 	const FBCBodyShape Goal = Shape(Edit);
 	const FBCBodyShape S = ShapeBlend >= 1.f ? Goal : FBCBodyShape::Mix(ShapeFrom, Goal, FMath::SmoothStep(0.f, 1.f, ShapeBlend));
 	ShapeLast = S;
+	bShapeShown = true;
 
 	const FVector F = Frame->Forward;
 	const FVector R = Frame->Right;
@@ -846,6 +848,7 @@ void FBCLocomotionNode::Evaluate_AnyThread(FPoseContext& Output)
 	}
 
 	// Clips and computed pose
+	bShapeShown = false;
 	Output.ResetToRefPose();
 	if (ShapeWeight < 0.999f)
 	{
@@ -1209,8 +1212,8 @@ void FBCBodyNode::Upper(FBCPoseEdit& Edit)
 	const float Cheek = Frame->Grip && Frame->Grip->Stock > 0.f ? AimWeight * HoldWeight * (1.f - ClipWeight) : 0.f;
 	if (Cheek > 0.001f)
 	{
-		Edit.Turn(Neck, Around(R, 7.f * Cheek) * Around(F, -5.f * Cheek));
-		Edit.Turn(Head, Around(F, -7.f * Cheek) * Around(R, -5.f * Cheek));
+		Edit.Turn(Neck, Around(R, 9.f * Cheek) * Around(F, -10.f * Cheek));
+		Edit.Turn(Head, Around(F, -8.f * Cheek) * Around(R, -6.f * Cheek));
 	}
 }
 
@@ -1232,6 +1235,17 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 	const FVector Aim = Frame->AimDirection.GetSafeNormal(UE_SMALL_NUMBER, F);
 	const FVector AimRight = FVector::CrossProduct(UpAxis, Aim).GetSafeNormal(UE_SMALL_NUMBER, R);
 	const FVector AimUp = FVector::CrossProduct(Aim, AimRight).GetSafeNormal(UE_SMALL_NUMBER, UpAxis);
+	if (Grip.Stock > 0.f && AimWeight > 0.01f && Bones->Has(UpperArmL))
+	{
+		// Nobody shoots a rifle with square shoulders: the left one goes ahead, or its arm would not reach the fore-end.
+		const FVector Across = Edit.At(UpperArmR) - Edit.At(UpperArmL);
+		const float Bladed = FMath::RadiansToDegrees(FMath::Atan2(static_cast<float>(-FVector::DotProduct(Across, Aim)), static_cast<float>(FVector::DotProduct(Across, AimRight))));
+		const float More = FMath::Clamp(30.f - Bladed, 0.f, 34.f) * AimWeight * HoldWeight * Free;
+		Edit.Turn(Spine, Around(UpAxis, More * 0.4f));
+		Edit.Turn(Chest, Around(UpAxis, More * 0.6f));
+		Edit.Turn(Neck, Around(UpAxis, More * -0.5f));
+		Edit.Turn(Head, Around(UpAxis, More * -0.5f));
+	}
 	const FVector Shoulder = Edit.At(UpperArmR);
 	const double ArmLength = FVector::Dist(Shoulder, Edit.At(LowerArmR)) + FVector::Dist(Edit.At(LowerArmR), Edit.At(HandR));
 
@@ -1239,7 +1253,7 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 	FVector Aimed;
 	if (Grip.Stock > 0.f)
 	{
-		Aimed = Shoulder - AimRight * 4.0 + Aim * (4.0 + Grip.Stock - Kick * 4.5) + AimUp * 8.0;
+		Aimed = Shoulder - AimRight * 5.0 + Aim * (3.0 + Grip.Stock - Kick * 4.5) + AimUp * 11.0;
 	}
 	else if (bLong)
 	{

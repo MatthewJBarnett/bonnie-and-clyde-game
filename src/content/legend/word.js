@@ -63,6 +63,14 @@ Change the plate and the car, in the same ink
 Slip in a sighting that never was, at {town}
 == back
 Put it back the way it lay
+== photograph
+{o}, taken {time}. Front and side. Looks straight at the camera, as though it owed them money.
+== prints
+Ten fingers, {o}, {time}. The left thumb twice. The ink ran.
+== statement
+{o}, {time}, asked where the rest of them stayed. Said {place}. Said it easily.
+== exposed
+{time}. Went out to {place}. Nobody has lived there since the roof came in. {o} lied to us, and very politely.
 == missing
 {time}. A page is gone from this file. Whoever has it, please bring it back. Asked {from} for theirs.
 `)];

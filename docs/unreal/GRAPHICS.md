@@ -10,4 +10,108 @@ Matthew, 30 December 2026: "make sure you are very ambitious on graphics". Reali
 6. Every surface has a history: dust, sun, rain, hands, repairs. Nothing is clean, straight, evenly coloured or repeated without a reason.
 7. No outside assets beyond `docs/ASSETS.md`. Matthew has been asked about free scans and motion capture and has not decided.
 
-Plan, cameras, scores and open work follow below, kept by the look director.
+Kept by the look director. State of 30 December 2026, 10:30 UTC. **"Done" means written and checked by scripts. No picture of any of it exists yet**, except the five engine pictures scored below.
+
+## The picture loop
+| Where | How |
+|---|---|
+| Editor, Python console | `from bc import look; look.run()`: Grapevine if `BC.Slice` has built it, else the test map. `look.run(where='test', only=['face','gun'])`, `look.run(level=4)` for Cinematic |
+| Terminal | `python3 Content/Python/bc/look.py run test` |
+| Inside a running game | `BC.Look <round> <parts of view names>`, `BC.Look.Stop` |
+
+It starts the game as its own program at 2560 x 1440, because the editor ignores the game's graphics levels. For each view: hour, weather, body and camera are set, 10 s to settle, 3 s of frame times, then a picture. Result in `docs/unreal/shots/look/<round>/`: a JPEG a view, `sheet.jpg` with ms below each, `look.json`, `index.html` with the round before beside it. A missing bone, car or weather is a note, not a failure. Views and "what a photograph shows": `Content/Data/Look/views.json`; **never move a camera, add new views at the end**. Code: `BCCore/Private/BCLook.cpp`.
+
+**Every round:** build, `look.run()`, fill in the scores, write the worst thing of each view below its row, fix the worst row, repeat. Commit `sheet.jpg` and the views that changed, not all pictures of every round.
+
+## The test map as a stage
+Run `import build_all; build_all.run(['materials', 'import_art', 'stage'])`. The yard keeps its measures (the automatic tests need them) and gets our dirt, brick, wood and concrete, hills to 45 km, grass, trees, haze, a grey card with mirror ball, and the exposure of the real game. What is not imported yet stays a plain colour.
+
+**With the real sky, clock and weather:** `from bc import environment, sandbox; environment.build(); sandbox.build(weather=True)`. The map then has no lights of its own but `ABCEnvironmentRig` with the tag `BCWeather`; the tag makes `ABCGameState` run BCEnvironment there although `DefaultGame.ini` leaves it out on test maps. In play: `BC.TimeScale 0`, `BC.Time 18.8`, `BC.Weather Storm 0 now`. Back: `sandbox.build()`. Do not use `BC.TestMap.Everything` for this: it also brings traffic, missions and people at the heights of the real map, and a second sun.
+
+**Changing `DefaultEngine.ini` today compiles all shaders once more** (fog setting, below).
+
+## Scores
+1 a toy, 2 an old game, 3 a good game, 4 a film set at a glance, 5 a photograph. Empty: not visible. A view counts as its lowest number.
+
+| Picture | Light | Sky, haze | Surfaces | Contact | Detail | People | Lens | Worst thing |
+|---|---|---|---|---|---|---|---|---|
+| `first_1.jpg` alone, from behind | 3 | 1 | 1 | 1 | 1 | 2 | 3 | dark blue band on the horizon; ground without any detail; torn shoulders; a box beside the hand |
+| `first_2.jpg` car | 2 | 1 | 1 | 2 | 1 | 1 | 3 | placeholder car; jagged edges on everything that moves; heads through the roof |
+| `clyde_in_game_face.jpg` | 3 | 1 | 1 | | 3 | 2 | 1 | dead eyes; chalky skin, nothing glows in the ear; angular brim; wide lens from too near |
+| `clyde_in_game_full.jpg` | 3 | 1 | 1 | 2 | 2 | 2 | 2 | hem and pockets crumpled; arms hang like a doll's; feet stand on the ground instead of in it |
+| `two_real_characters.jpg` | 3 | 1 | 1 | 2 | 1 | 1 | 3 | undressed bodies on a billiard table |
+
+What already holds up: direction and hardness of the sun, clouds above 15 degrees, pores of the skin, wool at two metres. Next rounds add one row a view of `look.json`; the column "photo" of `views.json` is the measure for a 5.
+
+## Audit, by damage to the picture
+**1. Far haze is lit wrongly (every outdoor view).** `r.SupportSkyAtmosphereAffectsHeightFog` gives height fog the mean colour of the sky and no sunlight, so where fog is opaque a dark blue wall stands on the horizon. In the test map 0.8 degrees tall; `ABCEnvironmentRig::DrawFog` (`BCEnvironmentRig.cpp:658`) lets haze reach 600 m up, so there the wall would be about 5 degrees tall. *Done:* `r.SupportExpFogMatchesVolumetricFog=True`, Epic's "Support Exponential Fog Matches Volumetric Fog", so far fog scatters the sun like near fog. *Request E1.*
+**2. The ground (half of every picture).** The slice paints `BasicShapeMaterial` in one colour (`slice.py:41, 330`) and has no grass, no land beyond 260 m and no horizon. In the real materials the ageing pattern repeated every 7.3 m, a visible grid from any height (`shots/art/ground_repeat_before_after.jpg`, computed from our own mask). *Done:* patches of 17 and 59 m and shifting hue, small patterns fade with distance (`material_hlsl.py`, Weather). *Request S1 for the slice.*
+**3. People: eyes, skin, stance.** `characters.py` `kind_of` keeps the imported plain material for eyes, and `build_master('skin')` uses subsurface shading without a profile, so the engine's default stands in. Hence dry skin and dull eyes. *Done:* `M_BC_Skin` with measured profile, second gloss, sweat, wounds, pallor, in the numbers of `UBCAppearanceComponent`; `M_BC_Eye` with bent iris, wet dome, shadow of the upper lid. *Requests P1 to P5.*
+**4. Boxes with razor edges.** 860,000 pieces; every counter, sill, step and all missing art is a scaled cube. Nothing real has such an edge. *Done:* switch `BoxEdges` in `M_BC_Layered`: edges rounded by 0.7 cm and worn, used by `world_buildings.tiled` and the test map.
+**5. Houses meet the ground in a ruled line.** *Done for Grapevine:* weeds, grass and straw along walls (`world_buildings_town.py`, `lived_in`). *Open:* no dirt skirts, no drifts, no tracks on the ground (W1).
+**6. The same shop six times.** Lots of kind `blacksmith` all became tyre dealers: 6 of 13 businesses. *Done:* `KIND_OF` in `world_buildings_lots.py`: drug store, cafe, feed, dry goods, hardware, laundry, one smithy, one garage. `buildings.json` is written again.
+**7. Wet weather would have drowned the towns.** Rig and `BCMaterialWeather.cpp` both wrote the same numbers with different values each frame, and at full wetness every flat surface was a mirror. *Done:* one writer; at most half of the ground stands under water.
+**8. Windows from outside.** Panes nobody can enter were perfect mirrors with black rooms. *Done:* `M_BC_RoomWindow` with wavy, hanging glass, blinds at different heights, dust in the corners. Kit windows with real rooms: judge `street_noon` first.
+**9. Street lamps in the wrong place, and a crash.** The new props list sockets by name only; `outdoors()` failed on the first street lamp, so no yard or street furniture would have been built. *Done:* places are read from the model; light at 3.46 m instead of 4.6.
+**10. Lumen clipped noon.** `r.EyeAdaptation.CachedLightingPreExposure=8` in `DefaultEngine.ini`. Epic's variable list does not mention it. Search results of third parties agree on 8 and on a default of 4 that ends at EV 12, which fits the warning at 12 to 13; one gives about EV -4 to 16 for 8. A night without a moon goes to -5: watch for the warning there.
+**11. Moving things are jagged** (`first_2.jpg`). Likely TSR at 62% rejecting the history of a moving car and its shadow. Unproven: compare a standing and a moving car, then `r.ScreenPercentage 75`. See wishes.
+**12. Interiors.** Small things on shelves have no shadow in ray-traced light by design. Lamps are 3 cm balls (`BCBuildingPart.cpp:151`), too hard for shades and globes (B1).
+**13. Lens.** 82 degrees is right for play and wrong for faces: conversations and cutscenes need 25 to 40 degrees from 1.5 m or more (P5).
+**14. Cars.** Renders are at the bar. In the engine none has been seen; paint has its own gloss layer, dust and splash (`car_paint`). Watch panel gaps under Nanite and the 0.3 cm tyre contact.
+
+## Requests
+**E1, BCEnvironment author, `BCEnvironmentRig.cpp` `DrawFog`.** With the new fog setting `FogInscatteringColor` is ignored, so storms lose their glow. After `SetFogInscatteringColor(...)` add `Fog->SetVolumetricFogEmissive(FLinearColor(0.80f, 0.50f, 0.27f) * Glow * static_cast<float>(Rest));` (emission is a density: per metre times extinction; check at noon in `street_dust`, factor uncertain). Then compare the horizon at 13 h, `rise+0.35` and `set-0.5`. If it is still dark, `HeightFogContribution` of the atmosphere is the next thing to look at.
+**S1, slice engineer, `slice.py`.** 1. In `build()`: `from bc import stage`, `slots = attempt('surfaces', lambda: stage.slice_materials(FOLDER)) or attempt('colours', materials, {})`. 2. After `attempt('ground', ...)`: `attempt('scenery', lambda: stage.slice_scenery(plan, heights, spawn, FOLDER))`: coarse land, horizon, all trees and grass of the real map. 3. `STEP = 1` for tiles within 60 m of Main Street, so that ruts can exist. 4. `ORDER` in `build_all.py`: run `slice` after `environment`.
+**P1, owner of `characters.py`.** Skin: `from bc import materials as mat`, then for `kind == 'skin'` `mat.instance(path, 'Skin', textures={'BaseColor':..., 'Normal':..., 'ORM':...}, vectors={'Tint':...})` instead of `build_master`; parameters and custom data have the same names and places (0 dirt, 1 blood, 2 wet, 3 pallor, wounds from 4). Eyes: `kind_of` returns `'eye'` for `eye` but not `eyelash`; master `Eye`, texture `BaseColor`, `IrisRadius` = radius of the iris in the eye's UV, `LidShade` 0.5.
+**P2, cast and people artists.** A thin wet strip along each lower lid (roughness 0.05), and lashes that cast shadows. Ears and nose wings must be closed and thin: light only passes through real thickness.
+**P3, cast.** Hat brims were visibly angular in the old Clyde; `wardrobe.py` now uses 96 steps. If the next picture still shows corners, the reduction in `thin_out` is to blame: keep the hat out of it at screen size above 0.25.
+**P4, animation.** Nobody stands on two straight legs. Weight on one hip, 2 to 4 cm between shoulders, thumbs somewhere: three idles a person before any new walking style.
+**P5, camera, `BCPlayerCameraManager`, missions.** Conversations: 32 degrees, f/2.8, focus on the nearer eye, never nearer than 1.4 m.
+**B1, buildings (free, next round).** `AddLamp`: source radius 3 cm for bare bulbs, 12 for globes, 18 for shades, from the lamp's name in the plan.
+**W1, combat effects or vehicles.** Tyre tracks: a strip of `decal_tyre_dirt` behind cars on dirt, 60 s, at most 40 strips. Footprints the same way at the bank.
+**R1, brands.** 1. Uses in Grapevine changed: run `_assign.mjs` again. 2. Pages of signs: `materials.sign_page('<page>', color, orm)`, on brick `painted=True` (alpha is the paint). Rows as in `performance.md`. Letters come out upright and readable from both sides, whatever the box is turned to.
+**F1, performance.** `InstanceTint` is in `Kit` and `Layered`, tested for wiring only. `BC.Perf.Count` before and after.
+
+## Wishes for Ultra, after a measured flight
+| Wish | Gain | Cost, estimate |
+|---|---|---|
+| Share drawn 62 to 70% | edges of moving things, grass, faces | 1.5 to 2 ms |
+| Ground with real relief (Nanite tessellation from our height maps) within 25 m | ruts, pebbles, brick joints in low sun | 1 to 2 ms; experimental in Epic's list |
+| Hit lighting for reflections of the player's car | right colours in paint and glass | 1.5 ms |
+| `r.Lumen.ScreenProbeGather.DownsampleFactor=8` indoors, 16 today | contact shade under furniture | 2 ms, bank interior only |
+
+## Dressing Grapevine
+**Main Street, 185 m of dirt, 9.6 m wide.** The script places by `use` (`FRONT` in `world_buildings_town.py`). The rest is a target for the next rounds.
+
+| Place | Stands there now (script) | Still to come |
+|---|---|---|
+| General store, porch | bench, barrels, milk cans, sacks, crate, chair | tin signs, a broom, a checkers board on a barrel, coal-oil can |
+| Home Bank | bench | brass plate, wanted poster inside of the pane, blind half down, mat worn through |
+| City Drug, opposite | bench, crate | scales, show globes in the window, thermometer sign |
+| Cafe | chair, milk cans, crate | menu slate, screen door, flour sacks at the back |
+| Feed, hardware | sacks, barrels, washtubs, buckets, drum | plough points, rope, stovepipe, chicken wire |
+| Garage, smithy | tyres, drums, crates, chair | oil on the ground, wheels, a car on blocks |
+| Barber, office, dry goods, laundry | chairs, spittoon, bench, trunk, buckets | striped pole, copper boiler, washing |
+| Homes, 9 | rocking chair, bucket, milk can, roses, hollyhocks, sunflowers | washing lines with clothes, chicken wire, tricycle, porch swing |
+| Behind every house | broken crates, firewood, drums, weeds | ash heap, privy path, cinders |
+| The street | 11 lamps, 9 poles with wires, letter boxes, cans, a trough | five parked cars at an angle, one wagon with a mule, ruts, dung, a dog |
+
+**Rooms** (`world_buildings_furnish.py` places large pieces and shelves; people have left no traces). By the look of the first `bank_inside`: *Banking hall*: deposit slips, ink blots, chained pen, worn path in the floor, calendar at the right month, spittoon. *Cage*: ledgers open, eyeshade, coin trays, a lunch pail. *Manager*: hat on the stand, two chairs that do not match. *Vault*: boxes with numbers, one door ajar. *Shops*: gaps on every shelf, one shelf half empty (it is 1932), paper and string on the counter, a stove with a chair pulled up. *Kitchens*: a meal under way in one of three, dish cloth, flypaper. *Bedrooms*: beds used, clothes on a chair, a trunk that never got unpacked.
+
+**To make next, in this order** (missing or too weak, counted over the whole map):
+1. `fence_picket` (400), `fence_rail` (246): boxes today, seen from every street
+2. `stove_pot` with pipe (455): the middle of every shop and waiting room
+3. `side_table`, `shelf_wall`, `mirror_wall` (4,300 together): boxes in every home
+4. `sign_tin` set and `barber_pole`, with the brands team
+5. `laundry_line` with four sets of clothes that move in the wind
+6. `wagon` with harness; a mule
+7. Leaves of trees: at distance the oaks read as even balls (`swarm_samples_1.jpg`); they need gaps, dead twigs, darker insides
+8. Dust skirts and drifts: `decal_skirt_dust` 2.5 m wide for the foot of walls, `decal_ruts` for yards
+9. Paper: letters, receipts, newspapers in five states of use
+
+## Check when compiling
+- Not in Epic's documentation, so uncertain: `r.EyeAdaptation.CachedLightingPreExposure`; the exact variable behind the fog setting (the name comes from the tooltip of `ExponentialHeightFogComponent`). The names of light, sky, fog and picture properties in `stage.py` were compared with Epic's 5.8 Python pages.
+- `Transform` from instance to world must keep the scale. If rounded edges are absurdly wide or missing, it does not: then pass the scale as instance numbers in `box_space`.
+- `PreSkinnedPosition` in `M_BC_Cloth`, which curtains (static, Nanite) use too. If it fails there, build a second master with `skinned=False`.
+- Ground sheets of the slice have no vertex colours. If only one surface shows, the importer gives black: set white there.
+- `BCLook.cpp`: `FImageView`, `SaveImageByExtension`, `OnScreenshotCaptured` as in Epic's 5.8 pages. BCCore now lists `ImageCore`.

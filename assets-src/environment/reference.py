@@ -10,7 +10,7 @@ OUT = os.path.join(ROOT, 'docs', 'unreal', 'reference'); TEX = os.path.join(ROOT
 TMP = os.path.join(ROOT, '.tmp', 'envref'); os.makedirs(OUT, exist_ok=True); os.makedirs(TMP, exist_ok=True)
 LM = 179.; FAST = '--fast' in sys.argv; R = random.Random(4); rad = math.radians
 # sun altitude, sun azimuth from the view direction (positive = right), EV100, aerosol
-SHOTS = {'noon': (62, 118, 15, 1.2), 'golden': (7, 28, 11.6, 1.8), 'night': (-20, 0, 3.6, 1.), 'dust': (38, 150, 13, 3.)}
+SHOTS = {'noon': (62, 118, 15, 1.2), 'golden': (7, 11, 12, 1.8), 'night': (-20, 0, 3.6, 1.), 'dust': (38, 150, 13, 3.)}
 
 def link(o): bpy.context.scene.collection.objects.link(o); return o
 def nodes(m): return m.node_tree.nodes, m.node_tree.links
@@ -146,7 +146,7 @@ def calibrate(name):
 def scene(name):
     bpy.ops.wm.read_factory_settings(use_empty=True); R.seed(4); s = bpy.context.scene; night = name == 'night'; world(name)
     if not night: calibrate(name)
-    ground = tex_mat('asphalt', 2.5, (.8, .78, .75), wet=night) if name != 'dust' else tex_mat('concrete', 3, (.62, .47, .32)); walk = tex_mat('concrete', 2.4, (.8, .78, .74), wet=False)
+    ground = tex_mat('concrete', 3.1, (.46, .44, .41), wet=night) if name != 'dust' else tex_mat('concrete', 3, (.62, .47, .32)); walk = tex_mat('concrete', 2.4, (.8, .78, .74), wet=False)
     box(-6, 6, -40, 220, -.3, 0, ground, 0); box(-400, 400, -300, 1200, -.6, -.31, tex_mat('stucco', 6, (.6, .5, .35)), 0)
     for q in (-1, 1): box(min(q * 6, q * 9.4), max(q * 6, q * 9.4), -40, 130, -.3, .13, walk, .02)
     styles = [((.9, .75, .65), (.25, .35, .25)), ((.75, .55, .45), (.6, .55, .42)), ((1., .9, .75), (.3, .18, .12)), ((.65, .5, .45), (.7, .68, .6))]
@@ -196,7 +196,7 @@ def dust():
     big = (billow(P * (1, .7, .7), 300, 1) - .5) * 120; P2 = P + N * big[:, None]; N[:, 0] += .4 * np.gradient(big.reshape(NU, NV), axis=0).ravel() * -.1
     out = P2.copy()
     for k, (cell, amp) in enumerate(((120, 62), (52, 30), (23, 13), (10, 5.5), (4.5, 2.2))): out += N * (amp * billow(out, cell, 7 + k))[:, None]
-    keep = np.minimum(1, np.maximum(0, (P[:, 2] + 20) / 40)); out[:, 2] = np.where(P[:, 2] < 0, -20, out[:, 2]); g = np.arange(NU * NV).reshape(NU, NV)
+    out[:, 2] = np.where(P[:, 2] < 0, -20, out[:, 2]); g = np.arange(NU * NV).reshape(NU, NV)
     f = np.stack([g[:-1, :-1], g[:-1, 1:], g[1:, 1:], g[1:, :-1]], -1).reshape(-1, 4); f = np.vstack([f, np.stack([g[:-1, -1], g[:-1, 0], g[1:, 0], g[1:, -1]], -1)])
     me = bpy.data.meshes.new('wall'); me.from_pydata(out.tolist(), [], f.tolist() + [g[0, ::-1].tolist(), g[-1].tolist()]); me.update(); o = link(bpy.data.objects.new('wall', me)); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
     m = bpy.data.materials.new('soil'); m.use_nodes = True; Nn, L = nodes(m); Nn.clear(); oo = Nn.new('ShaderNodeOutputMaterial'); v = Nn.new('ShaderNodeVolumePrincipled'); L.new(v.outputs[0], oo.inputs['Volume']); me.materials.append(m)
@@ -212,7 +212,7 @@ def render(name):
     def at(p, r=4): q = wc(s, s.camera, V(p)); x, y = int(q.x * W), int(q.y * H); a = px[max(0, y - r):y + r, max(0, x - r):x + r].reshape(-1, 3).mean(0); return [round(float(a @ [.2126, .7152, .0722]) * LM, 3), [round(float(v / max(a.max(), 1e-9)), 3) for v in a]]
     r = {'sun_altitude': alt, 'sun_azimuth_from_view': az, 'EV100': ev, 'luminance_percentiles_1_10_50_90_99_cd_m2': [round(float(v), 3) for v in pc], 'mean_log_luminance': round(float(np.exp(np.log(Y + 1e-4).mean())), 3),
          'points_cd_m2_and_colour': {'road_near': at((-1.5, 6, 0)), 'left_wall': at((-9.2, 24, 4.25)), 'right_wall': at((9.2, 24, 4.25)), 'white_ball': at((1.65, 4.03 if name != 'dust' else 6.03, .32), 2), 'grey_ball': at((2.1, 4.03 if name != 'dust' else 6.03, .32), 2), 'sky_12_degrees_up': at((0, 97.5, 22.9)), 'far_end_of_street': at((0, 1500, 60))}}
-    f = os.path.join(OUT, 'values.json'); d = json.load(open(f)) if os.path.exists(f) else {}; d[name] = r; d['units'] = 'cd/m2; exposure scale is 1 / (1.2 * 2^EV100), as in Unreal'; json.dump(d, open(f, 'w'), indent=1)
+    f = os.path.join(OUT if not FAST else TMP, 'values.json'); d = json.load(open(f)) if os.path.exists(f) else {}; d[name] = r; d['units'] = 'cd/m2; exposure scale is 1 / (1.2 * 2^EV100), as in Unreal'; json.dump(d, open(f, 'w'), indent=1)
     vs = s.view_settings; vs.view_transform = 'AgX'; vs.look = 'AgX - Medium High Contrast' if name != 'night' else 'AgX - Base Contrast'; vs.exposure = math.log2(LM / (1.2 * 2 ** ev)); vs.use_white_balance = True; vs.white_balance_temperature = 4700 if name == 'night' else 6500; s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.quality = 92; s.render.image_settings.color_mode = 'RGB'
     p = os.path.join(TMP if FAST else OUT, name + '.jpg'); im.save_render(p, scene=s); print('WROTE', p, json.dumps(r['points_cd_m2_and_colour']))
 for n in [a for a in sys.argv[1:] if a in SHOTS]: scene(n); render(n)

@@ -3,7 +3,7 @@
 // RECORDS, all in ripples.json, told apart by `record`
 //  tuning     the numbers of the arithmetic
 //  area       {places:[ids], needs:{food,fuel,doctor,guns:[place ids, own ones first]}, minRob: dollars that must always be there to steal}
-//  place      {area, value: dollars an ordinary robbery brings, insured, payroll: the wages of the houses that work here are in it, vital}
+//  place      {area, value: dollars an ordinary robbery brings, cooldown: days until the economy fills the safe, bank, insured, payroll: the wages of the houses that work here are in it}
 //  house      a family with a purse. {name, area, home, earner, job, work, credit, bank, thin: lives from Friday to Friday}
 //  trace      an object, or one true thing, that travels. {on:[deed words], area?, steps:[hours after the deed at which each step begins]}
 //  return     what comes back face to face. {scene: encounter id, kind, tone, link 1 to 3, when, after: hours since the deed, line: what the last page of the game says}

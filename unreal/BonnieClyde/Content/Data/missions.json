@@ -2159,7 +2159,7 @@
     "lines": [
      [
       "lucille",
-      "I know who you are, so you needn't buy anything."
+      "I know who you are, so you needn't buy anything. Mr. Frye in Grapevine plays chess with our banker, by mail. In July he put in a page about your hats. I am the one who sorts the mail."
      ],
      [
       "bonnie",
@@ -2174,7 +2174,7 @@
      ],
      [
       "lucille",
-      "Auguste Lemoine has a letter in his desk with my name on it. He wrote it in May. He has not posted it. I am the postmistress. I would know."
+      "Auguste Lemoine has a letter in his desk with my name on it. He wrote it in May. He has not posted it. I would know."
      ],
      [
       "clyde",
@@ -3739,6 +3739,10 @@
    {
     "type": "dialogue",
     "lines": [
+     [
+      "hattie",
+      "Prudence Tuttle at the bank gets letters from a Mr. Frye, in Texas. She reads them out to me while I do the beans. He says that you were very polite."
+     ],
      [
       "hattie",
       "Forty-one families put up their mule, or their plow, or next year's wheat, for a sack of seed. It didn't rain. He's calling the notes on Saturday."
@@ -6652,6 +6656,10 @@
    {
     "type": "dialogue",
     "lines": [
+     [
+      "stan",
+      "You are the ones from the letter. Miss Maddox at the bank has a friend, a Mr. Frye, he writes to all the banks. He says, these people come, and nobody is shot. So I ask for you."
+     ],
      [
       "stan",
       "Company brings thirteen hundred dollars to the Miners State Bank each Friday. For us. We get seven hundred, and that is scrip, for company store."

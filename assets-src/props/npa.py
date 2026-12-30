@@ -163,7 +163,7 @@ def tidy(spec): return (spec[0], {k: v for k, v in spec[1].items() if k in ('col
 def surface(spec):
     spec = tidy(spec); key = f'{spec[0]}_{seedof(spec) & 0xffff:04x}'
     if key in DEFS: return key
-    p = dict(spec[1]); p['seed'] = seedof(spec) % 9973; fs = [os.path.join(TEX, f'T_{key}_{x}.jpg') for x in ('BC', 'ORM', 'N')]; jf = os.path.join(TMP, 'tex', key + '.json'); ver = 'p4'
+    p = dict(spec[1]); p['seed'] = seedof(spec) % 9973; fs = [os.path.join(TEX, f'T_{key}_{x}.jpg') for x in ('BC', 'ORM', 'N')]; jf = os.path.join(TMP, 'tex', key + '.json'); ver = 'p5'
     if os.path.exists(jf) and all(map(os.path.exists, fs)) and json.load(open(jf))['v'] == ver: d = json.load(open(jf))
     else:
         c, r, m, h, S, _k = ptex.KIND[spec[0]](p, 1024); st = 1.; avg = writemaps(fs, c, r, m, h, S / 1024, S / 1024); d = dict(v=ver, S=S, avg=avg); os.makedirs(os.path.dirname(jf), exist_ok=True); json.dump(d, open(jf, 'w'))

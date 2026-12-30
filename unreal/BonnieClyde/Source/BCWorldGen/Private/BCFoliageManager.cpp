@@ -205,7 +205,7 @@ void ABCFoliageManager::Tick(float DeltaSeconds)
 	SinceSweep += DeltaSeconds;
 	SinceEdge += DeltaSeconds;
 
-	if (SinceSlow > 0.25f)
+	if (SinceSlow > 0.1f)
 	{
 		SinceSlow = 0.f;
 		TArray<FVector> Players;
@@ -364,7 +364,7 @@ void ABCFoliageManager::GatherSquare(FSquare& Square, const FIntPoint& Key, int3
 			for (int32 Index = Data->TileStart[Tile]; Index < Data->TileStart[Tile + 1]; ++Index)
 			{
 				const FBCPlant& Plant = Data->Plants[Index];
-				if (IsFarSpecies(Plant.Species) != bFar)
+				if (IsFarSpecies(Plant.Species) != bFar || !InRegion(Plant.X, Plant.Y))
 				{
 					continue;
 				}
@@ -561,63 +561,27 @@ void ABCFoliageManager::UpdateCollision(const TArray<FVector>& Players)
 	const int32 Reach = FMath::CeilToInt32(SolidReach / Size);
 	for (const FVector& Player : Local)
 	{
+		TArray<TPair<double, FIntPoint>> Missing;
 		const FIntPoint Center(FMath::FloorToInt32(Player.X / Size), FMath::FloorToInt32(Player.Y / Size));
 		for (int32 X = FMath::Max(0, Center.X - Reach); X <= FMath::Min(Data->TilesPerSide - 1, Center.X + Reach); ++X)
 		{
 			for (int32 Y = FMath::Max(0, Center.Y - Reach); Y <= FMath::Min(Data->TilesPerSide - 1, Center.Y + Reach); ++Y)
 			{
 				const FIntPoint Key(X, Y);
-				if (CollisionTiles.Contains(Key) || DistanceToSquare(Player, Key, Size) > SolidReach)
+				const double Distance = DistanceToSquare(Player, Key, Size);
+				if (!CollisionTiles.Contains(Key) && Distance <= SolidReach)
 				{
-					continue;
-				}
-				TArray<TWeakObjectPtr<UInstancedStaticMeshComponent>>& Components = CollisionTiles.Add(Key);
-				TMap<UStaticMesh*, TArray<int32>> Batches;
-				const int32 Tile = X + Y * Data->TilesPerSide;
-				for (int32 Index = Data->TileStart[Tile]; Index < Data->TileStart[Tile + 1]; ++Index)
-				{
-					const FBCPlantSpecies& Species = Data->Species[Data->Plants[Index].Species];
-					if (Species.Trunk > 0.f || Species.bSolid)
-					{
-						if (UStaticMesh* Mesh = MeshOf(Data->Plants[Index]))
-						{
-							Batches.FindOrAdd(Mesh).Add(Index);
-						}
-					}
-				}
-				for (const TPair<UStaticMesh*, TArray<int32>>& Batch : Batches)
-				{
-					const bool bCanFall = Data->Species[Data->Plants[Batch.Value[0]].Species].bCanFall;
-					UInstancedStaticMeshComponent* Component = NewInstances(Batch.Key);
-					Component->SetCollisionProfileName(BCCollision::Building);
-					if (bCanFall)
-					{
-						// Cars go through thin trees and leave them lying.
-						Component->SetCollisionResponseToChannel(ECC_Vehicle, ECR_Ignore);
-					}
-					Component->SetVisibility(false);
-					Component->SetHiddenInGame(true);
-					Component->SetCastShadow(false);
-					TArray<FTransform> Transforms;
-					for (int32 Instance = 0; Instance < Batch.Value.Num(); ++Instance)
-					{
-						const int32 Index = Batch.Value[Instance];
-						FTransform Transform = TransformOf(Index);
-						if (bCanFall)
-						{
-							Solid.Add(Index, FPlantRef{ Component, Instance });
-							if (Down.Contains(Index))
-							{
-								Transform.AddToTranslation(FVector(0.0, 0.0, -50000.0));
-							}
-						}
-						Transforms.Add(Transform);
-					}
-					Component->AddInstances(Transforms, false, true, false);
-					Component->RegisterComponent();
-					Components.Add(Component);
+					Missing.Emplace(Distance, Key);
 				}
 			}
+		}
+		Missing.Sort([](const TPair<double, FIntPoint>& L, const TPair<double, FIntPoint>& R) { return L.Key < R.Key; });
+		// Nothing underfoot: the game has just begun, or the player was moved.
+		const bool bArrived = Missing.Num() > 0 && Missing[0].Key < 1.0;
+		const int32 Most = bArrived ? Missing.Num() : FMath::Min(2, Missing.Num());
+		for (int32 Index = 0; Index < Most; ++Index)
+		{
+			BuildCollisionTile(Missing[Index].Value);
 		}
 	}
 	for (auto It = Solid.CreateIterator(); It; ++It)
@@ -626,6 +590,56 @@ void ABCFoliageManager::UpdateCollision(const TArray<FVector>& Players)
 		{
 			It.RemoveCurrent();
 		}
+	}
+}
+
+void ABCFoliageManager::BuildCollisionTile(const FIntPoint& Key)
+{
+	TArray<TWeakObjectPtr<UInstancedStaticMeshComponent>>& Components = CollisionTiles.Add(Key);
+	TMap<UStaticMesh*, TArray<int32>> Batches;
+	const int32 Tile = Key.X + Key.Y * Data->TilesPerSide;
+	for (int32 Index = Data->TileStart[Tile]; Index < Data->TileStart[Tile + 1]; ++Index)
+	{
+		const FBCPlantSpecies& Species = Data->Species[Data->Plants[Index].Species];
+		if ((Species.Trunk > 0.f || Species.bSolid) && InRegion(Data->Plants[Index].X, Data->Plants[Index].Y))
+		{
+			if (UStaticMesh* Mesh = MeshOf(Data->Plants[Index]))
+			{
+				Batches.FindOrAdd(Mesh).Add(Index);
+			}
+		}
+	}
+	for (const TPair<UStaticMesh*, TArray<int32>>& Batch : Batches)
+	{
+		const bool bCanFall = Data->Species[Data->Plants[Batch.Value[0]].Species].bCanFall;
+		UInstancedStaticMeshComponent* Component = NewInstances(Batch.Key);
+		Component->SetCollisionProfileName(BCCollision::Building);
+		if (bCanFall)
+		{
+			// Cars go through thin trees and leave them lying.
+			Component->SetCollisionResponseToChannel(ECC_Vehicle, ECR_Ignore);
+		}
+		Component->SetVisibility(false);
+		Component->SetHiddenInGame(true);
+		Component->SetCastShadow(false);
+		TArray<FTransform> Transforms;
+		for (int32 Instance = 0; Instance < Batch.Value.Num(); ++Instance)
+		{
+			const int32 Index = Batch.Value[Instance];
+			FTransform Transform = TransformOf(Index);
+			if (bCanFall)
+			{
+				Solid.Add(Index, FPlantRef{ Component, Instance });
+				if (Down.Contains(Index))
+				{
+					Transform.AddToTranslation(FVector(0.0, 0.0, -50000.0));
+				}
+			}
+			Transforms.Add(Transform);
+		}
+		Component->AddInstances(Transforms, false, true, false);
+		Component->RegisterComponent();
+		Components.Add(Component);
 	}
 }
 
@@ -1166,7 +1180,7 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 			{
 				const FIntPoint Key(X, Y);
 				const double Distance = DistanceToSquare(Camera, Key, GroundCell);
-				if (Distance <= Radius && !GroundCells.Contains(Key))
+				if (Distance <= Radius && !GroundCells.Contains(Key) && InRegion((X + 0.5) * GroundCell, (Y + 0.5) * GroundCell))
 				{
 					Missing.Emplace(Distance, Key);
 				}

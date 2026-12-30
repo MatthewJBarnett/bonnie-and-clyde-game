@@ -68,7 +68,7 @@ def draw_painted(e):
     k = e['k'] >> 3; block = k % 3 == 0; lt = e['pal'][1] if D.lum(e['pal'][1]) > 130 else e['pal'][0]; lt = lt if D.lum(lt) > 130 else hexc('#ece2ca'); dk = min(e['pal'][:2], key=D.lum); pal = [dk, lt, e['pal'][2] if D.lum(e['pal'][2]) > 105 else lt, dk * .5, (dk + lt) / 2]
     b = Board(1024, 192, 3, 0 if block else 9); st = 'gothic' if e['st'] in ('deco', 'spencerian', 'chalk', 'typewriter') else e['st']; s = e['sub']
     if block: b.stroke(L.rr(13, 13, 998, 166), 6, 1, True)
-    letters(b, e['text'], st, (40, 24 if s else 30, 944, (98 if s else 132) if st not in L.CASED else (124 if s else 158)), squeeze=(.6, 1.5), **({} if block or st in L.CASED else dict(shade=3, off=9)))
+    letters(b, e['text'], st, (40, 24 if s else 30 if st not in L.CASED else 26, 944, (98 if s else 132) if st not in L.CASED else (116 if s else 136)), squeeze=(.6, 1.5), **({} if block or st in L.CASED else dict(shade=3, off=9)))
     if s: b.line(L.cased(s, small(st)), small(st), 90, 144, 844, 27, ink=1, track=.07, squeeze=(.62, 1.35))
     a = rgb(b, pal); al = D.ghost(a[..., 3], e['k'] % 99991, min(.95, e['wear'] * .8 * jit(e['k']) + .1)); return Image.fromarray(np.dstack([a[..., :3], quant(al)]).astype('uint8'))
 GOLD = [hexc(x) for x in ('#1c160c', '#d6ac54', '#ece6d6', '#4a3510', '#a9803a')]
@@ -99,7 +99,7 @@ def lockup(b, br, x, y, w, h, k, sl, shade=3):
     if tw: letters(b, n[1], st, (x, y + h * .42, w, big), shade=shade, off=big * .07, squeeze=(.55, 1.5)); yy = y + h * .82
     elif len(n) > 1: b.line(n[1], SEC[st], x + w * .04, yy, w * .92, h * .15, ink=1, track=.05, squeeze=(.6, 1.4)); yy += h * .22
     if sl:
-        R = split2(sl.upper()) if h > 330 else [sl.upper()]; hh = min(h * .11, (y + h - yy) / len(R) * .74); c = 2 if abs(D.lum(D.inks(br['look']['colors'])[2]) - D.lum(D.inks(br['look']['colors'])[0])) > 70 else 1
+        R = split2(sl.upper()) if h > 330 else [sl.upper()]; hh = min(h * .11, (y + h - yy) / len(R) * .74); c = 2 if abs(D.lum(D.inks(br['look']['colors'])[2]) - D.lum(D.inks(br['look']['colors'])[0])) > 84 else 1
         [b.line(r, 'gothic' if st not in ('gothic', 'condensed') else 'latin', x + w * .02, yy + i * hh * 1.34, w * .96, hh, ink=c, track=.06, squeeze=(.5, 1.3)) for i, r in enumerate(R)]
 def draw_enamel(e, w=1024, h=512):
     br = B[e['brand']]; k = e['k']; b = Board(w, h, 3, 9); shp = k % 4; pal = D.inks(br['look']['colors'])
@@ -191,7 +191,7 @@ def draw_globe(e, s=1024):
     a = rgb(b, pal).astype('f4'); Y, X = np.mgrid[0:s, 0:s] / s - .5; a[..., :3] *= (1.03 - .5 * (X * X + Y * Y))[..., None]; a[..., :3] *= (1 + .012 * noise('lo', s, s, k % 97))[..., None]; a[..., :3] = mix(a[..., :3], hexc('#6d5a3c'), np.clip(sm(.33, .5, Y) * (.4 + .3 * noise('mid', s, s, k % 83)), 0, .6)); return Image.fromarray(np.clip(a, 0, 255).astype('uint8'))
 def draw_door(e, w=1024, h=512):
     """Lettering for a truck or car door: transparent ground, one light and one accent paint, chalked at the edges by weather."""
-    br = B[e['brand']]; k = e['k']; q = D.inks(br['look']['colors']); lt = max(q[:3], key=D.lum); lt = lt if D.lum(lt) > 140 else hexc('#efe4c6'); ac = sorted(q[:3], key=D.lum)[1]; ac = ac if D.lum(ac) > 95 else lt * .8; pal = [hexc('#1a1816'), lt, ac, hexc('#1a1714'), lt * .6]; b = Board(w, h, 3, 9); n = short(br); st = br['look']['lettering']; t = L.cased(n[0], st)
+    br = B[e['brand']]; k = e['k']; q = D.inks(br['look']['colors']); lt = max(q[:3], key=D.lum); lt = lt if D.lum(lt) > 140 else hexc('#efe4c6'); ac = sorted(q[:3], key=D.lum)[1]; ac = ac if D.lum(ac) > 132 or (ac[0] > 190 and ac[2] < 60) else lt * .84; pal = [hexc('#1a1816'), lt, ac, hexc('#1a1714'), lt * .6]; b = Board(w, h, 3, 9); n = short(br); st = br['look']['lettering']; t = L.cased(n[0], st)
     arch = len(t) > 6 and st not in L.CASED; letters(b, t, st, (50, 120 if arch else 44, w - 100, 120 if arch else 170), shade=3, off=7, warp=(lambda u: (74 * (1 - (2 * u - 1) ** 2), 1)) if arch else None, squeeze=(.6, 1.4))
     if pics_ok(br['id']): b.pic(D.PICS[br['id']], A([[1.7, 0, 427], [0, 1.7, 226 if not arch else 214.]]), {0: 9})
     len(n) > 1 and b.line(n[1].upper(), 'gothic', 150, 404 if pics_ok(br['id']) else 280, w - 300, 38, ink=2, track=.06, squeeze=(.6, 1.2)); tn = br.get('town') or ''; ph = 100 + k % 799; b.line(((tn.replace('_', ' ').upper() + '  ·  ') if tn else '') + f'PHONE {ph}', 'gothic', 250, 462, w - 500, 25, ink=1, track=.1, squeeze=(.6, 1.1)); a = rgb(b, pal); return Image.fromarray(np.dstack([a[..., :3], D.ghost(a[..., 3], k % 997, .3 + k % 4 / 12)]).astype('uint8'))

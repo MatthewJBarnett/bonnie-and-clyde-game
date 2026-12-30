@@ -909,7 +909,7 @@ int32 UBCWorldBuilder::BuildBridges()
 	for (int32 Index = 0; Index < Data->Bridges.Num(); ++Index)
 	{
 		const FBCBridgeData& Bridge = Data->Bridges[Index];
-		if (Bridge.Points.Num() < 2)
+		if (Bridge.Points.Num() < 2 || !BCWorldBuild::InRegion(Bridge.Points[Bridge.Points.Num() / 2]))
 		{
 			continue;
 		}
@@ -970,6 +970,10 @@ int32 UBCWorldBuilder::BuildTunnels()
 	int32 Made = 0;
 	for (int32 Index = 0; Index < Data->Tunnels.Num(); ++Index)
 	{
+		if (Data->Tunnels[Index].Info.Points.Num() < 2 || !BCWorldBuild::InRegion(Data->Tunnels[Index].Info.Points[0]))
+		{
+			continue;
+		}
 		BCStructures::BuildTunnel(World, Data->Tunnels[Index], Bores, Step, Index + 1, Made);
 	}
 	return Made;

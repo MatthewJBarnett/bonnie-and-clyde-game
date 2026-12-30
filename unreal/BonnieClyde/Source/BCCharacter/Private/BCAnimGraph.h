@@ -264,6 +264,8 @@ private:
 	float ShapeBlend = 1.f;
 	FBCBodyShape ShapeFrom;
 	FBCBodyShape ShapeLast;
+	/** ShapeLast is what was seen a moment ago. */
+	bool bShapeShown = false;
 };
 
 /** Gives the pose that is being worked on to a second slot without evaluating it twice. */

@@ -1,6 +1,6 @@
 """Drawing kit of the printed matter: curves, airbrush shading, lettering, engraving, and the wear of sun, rain, rust and birdshot.
 Everything is drawn in units (a poster is 100 wide), so any picture can be a billboard, a tin or a newspaper cut. Colours are hex."""
-import skia, numpy as np, os, math, functools, zlib
+import re, skia, numpy as np, os, math, functools, zlib
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + '/../..')
 OUT = ROOT + '/unreal/BonnieClyde/SourceArt/brands'
@@ -21,7 +21,7 @@ def face(n): return skia.Typeface.MakeFromFile(f'{HERE}/print_fonts/{FONTS[n]}.t
 @functools.lru_cache(4096)
 def _tp(t, font, track):
     """Text as one path, cap height 1, baseline at 0, left edge at 0; and its width."""
-    F = skia.Font(face(font), 200); g = F.textToGlyphs(t); W = F.getWidths(g); p = skia.Path(); x = 0
+    t = re.sub(r'(\d)c\b', '\\1¢', t); F = skia.Font(face(font), 200); g = F.textToGlyphs(t); W = F.getWidths(g); p = skia.Path(); x = 0
     for i, (a, w) in enumerate(zip(g, W)):
         q = F.getPath(a)
         if q: p.addPath(q, x, 0)

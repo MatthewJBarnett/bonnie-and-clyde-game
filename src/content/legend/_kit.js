@@ -25,7 +25,7 @@
 export const problems=[];
 export const GROUPS=['bank','store','killing','mercy','gift','escape','fire','arrest'],TWISTS=['plain','kind','cruel'],MOODS=['hero','butcher','famous','ghost'],HOWS=['door','con','dark','wages','notes'];
 export const TOPICS=['town','part','car','bed','letter','clue','fooled','wait','home','hero','butcher','ghost','famous','lost','blank'],CLUES=['name','face','plate','car','coat','mask','voice','kind','dead','nothing'],LETTERS=['verse','deny','claim','widow','farewell'];
-export const CHANNELS=['seen','call','phone','telegram','teletype','car','mail','paper','radio','talk','tip','hamer'],DESK=['report','bulletin','sighting','tip','wrong','question','empty','take','change','plant','back','missing'];
+export const CHANNELS=['seen','call','phone','telegram','teletype','car','mail','paper','radio','talk','tip','hamer'],DESK=['report','bulletin','sighting','tip','wrong','question','empty','take','change','plant','back','missing','photograph','prints','statement','exposed'];
 const T='o place town amount n victim'.split(' ');
 export const TOKENS={rumour:T,headline:T,verse:T,how:['place'],who:['one','place','victim'],greet:['o'],rhyme:[],poster:['o','bounty'],sign:[],note:['o','town','part','car','place'],look:['car','plate','coat'],letter:['o','place','victim','town'],why:['from','to','time','who'],desk:['o','place','car','plate','who','time','from','town']};
 const bad=m=>problems.push('legend '+m),slug=(...a)=>a.join('_');

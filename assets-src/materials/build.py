@@ -14,7 +14,7 @@ if __name__ == '__main__':
         root = mtl.OUT; S, C, total = {}, [], 0
         for d, _, fs in sorted(os.walk(root)):
             j = os.path.join(d, os.path.basename(d) + '.json')
-            if not os.path.exists(j): continue
+            if d == root or not os.path.exists(j): continue
             J = json.load(open(j)); n = J['name']
             for f in fs:                          # leftovers of an older format of the same surface
                 if f != n + '.json' and os.path.relpath(os.path.join(d, f), root) not in J['maps'].values(): os.remove(os.path.join(d, f))

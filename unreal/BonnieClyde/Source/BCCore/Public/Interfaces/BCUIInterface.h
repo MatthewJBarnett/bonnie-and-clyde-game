@@ -46,7 +46,9 @@ enum class EBCUIPage : uint8
 	/** A question with a few answers: GetUIChoice. */
 	Choice,
 	/** What the player carries. */
-	Pockets
+	Pockets,
+	/** After the last chapter: what came of it all. */
+	Epilogue
 };
 
 UENUM(BlueprintType)

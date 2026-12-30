@@ -80,6 +80,8 @@ export default [rec('tuning','web',{
  insuredFrom:16104, // hours: 1 January 1934
  // fear of a district, 0 to 1
  fearRob:0.10,fearKill:0.16,fearKeep:0.86,fearHigh:0.5,fearLow:0.12,needHigh:2,
+ // what a district is known for: blood and care, 0 to 1. Care is money that is no longer there: in the bank, in a cheque, in a coat on its way to Dallas
+ bloodKill:0.14,bloodKeep:0.9,careRob:0.45,careKeep:0.965,careTown:0.08,careTownKeep:0.94,moodHigh:0.4,moodLow:0.15,moodPull:1.6,takePlace:0.5,takeTown:0.35,takeLeast:0.3,
  // returns: minutes of play between two, hours one waits for the players to come by, hours after which nobody would see the link
  firstMinutes:30,pauseMin:50,pauseMax:100,waitHours:12,linkHours:1080,
  // floors: hours a need may be unmet, fewest people to talk to in a district, hours between two refilled safes, hours before a safe can be refilled,

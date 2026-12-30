@@ -20,6 +20,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
+#include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
@@ -1985,6 +1986,13 @@ FString ABCMissionRun::SpeakerName(FName Speaker) const
 	}
 	if (const FBCSpawnDef* Spawn = Def->FindSpawn(Speaker))
 	{
+		const IBCLifeInterface* Town = Spawn->Resident.IsNone() ? nullptr : IBCLifeInterface::Get(this);
+		const IBCRippleInterface* Ripples = Town && Town->IsResidentDead(Spawn->Resident) ? IBCRippleInterface::Get(this) : nullptr;
+		FBCStandIn Next;
+		if (Ripples && Ripples->GetStandIn(Spawn->Resident, Next) && Next.bHere)
+		{
+			return Next.Name;
+		}
 		if (!Spawn->Name.IsEmpty())
 		{
 			return Spawn->Name;

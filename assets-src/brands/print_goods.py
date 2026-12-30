@@ -70,9 +70,10 @@ FORM = dict( # which brand is sold in what
     carton='brekko pancake_pa wash_powder nice_and_clean snowdrift_no strike_nowhere mothers_ruin_tea throatsman old_plank gold_lung lady_wren nicotreat quietus vitality_crystals lumina_salts bunion_brothers false_teeth hard_times_choc big_shot_bar chewsday sharpish cutlass yeast_cake tri_state_powder dust_no_more kidney_club nuts_to_you butterish hen_ambition contented_hen liverena duke_the_dog crystal_wells burning_question hot_date'.split(),
     bottle='jolt_cola glee_cola gulp pop_hargis citra_squeeze grove_grape near_miss almost regret judge_overby mule_jump dew_process old_senator colonel_buttrick ray_o_health mrs_tansy crails_tonic pep_o_lene sit_down gusset_drench bovinol hair_today halitoxin sour_sister gun_oil purrfect_motor_oil sulphur_sal gloria_vandeleur slumbereze wall_street_barber'.split(),
     tin='havana_ish granny_leaf holy_smoke fishing_lure gun_oil ham_what'.split(), round='snuffles mans_best bunion_brothers grandma_embry rex_valiant false_teeth lumina_salts'.split(), packet='seed_catalog hope_seed'.split())
-def labels():
+def labels(round_):
     O = []; F = dict(can=can, carton=carton, bottle=bottle_label, tin=flat_tin, round=lambda b, v: flat_tin(b, v, True), packet=packet); M = dict(can=[.265, .11], carton=[.13, .18], bottle=[.09, .066], tin=[.12, .086], round=[.07, .07], packet=[.08, .115])
     for f, ids in FORM.items():
+        if (f == 'round') != round_: continue
         for i in ids:
             if i not in DATA: continue
             b = DATA[i]

@@ -25,6 +25,7 @@
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLifeInterface.h"
+#include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "Policies/CondensedJsonPrintPolicy.h"
@@ -1125,7 +1126,11 @@ void UBCMissionsComponent::UpdateOffers()
 		const FName Who = !Def->GiverResident.IsNone() ? Def->GiverResident : FName(*Def->GiverName);
 		if (Def->bHasGiver)
 		{
-			if (Busy.Contains(Who) || (Life && !Def->GiverResident.IsNone() && Life->IsResidentDead(Def->GiverResident)))
+			// The dead do not take their matter with them: whoever has come after them knows of it. The story waits for nobody.
+			const IBCRippleInterface* Ripples = IBCRippleInterface::Get(this);
+			FBCStandIn Heir;
+			const bool bGone = !Def->bStory && Life && !Def->GiverResident.IsNone() && Life->IsResidentDead(Def->GiverResident) && !(Ripples && Ripples->GetStandIn(Def->GiverResident, Heir) && Heir.bHere);
+			if (Busy.Contains(Who) || bGone)
 			{
 				continue;
 			}
@@ -1212,6 +1217,14 @@ void UBCMissionsComponent::UpdateGivers()
 			ReleaseGiver(Giver);
 			Givers.RemoveAt(Index);
 		}
+		else if (!Giver.Greeting.IsEmpty() && BCMissionWorld::DistanceToPlayers(GetWorld(), Actor->GetActorLocation()) < 700.0)
+		{
+			if (IBCAIPerson* Mind = Cast<IBCAIPerson>(Giver.Actor.Get()))
+			{
+				Mind->Say(Giver.Greeting);
+			}
+			Giver.Greeting.Reset();
+		}
 	}
 	int32 Made = 0;
 	for (const FBCMissionOffer& Offer : Offers)
@@ -1235,7 +1248,8 @@ void UBCMissionsComponent::UpdateGivers()
 		FGiver Giver;
 		Giver.Mission = Def->Id;
 		IBCLifeInterface* Life = IBCLifeInterface::Get(this);
-		if (Life && !Def->GiverResident.IsNone() && Life->IsResident(Def->GiverResident))
+		const bool bDead = Life && !Def->GiverResident.IsNone() && Life->IsResidentDead(Def->GiverResident);
+		if (Life && !bDead && !Def->GiverResident.IsNone() && Life->IsResident(Def->GiverResident))
 		{
 			APawn* Resident = Life->BorrowResident(Def->GiverResident, GiverReason, FTransform(FRotator(0.0, Yaw, 0.0), Where));
 			if (!Resident)
@@ -1261,6 +1275,15 @@ void UBCMissionsComponent::UpdateGivers()
 			Spawn.Id = FName(*(TEXT("giver_") + Def->Id.ToString()));
 			Spawn.Seed = static_cast<int32>(GetTypeHash(Def->GiverName) & 0x7fffffff) | 1;
 			Spawn.bEssential = true;
+			const IBCRippleInterface* Ripples = bDead ? IBCRippleInterface::Get(this) : nullptr;
+			FBCStandIn Heir;
+			if (Ripples && Ripples->GetStandIn(Def->GiverResident, Heir) && Heir.bHere)
+			{
+				Spawn.Look = Heir.bFemale ? FName(TEXT("woman_town")) : FName(TEXT("man_town"));
+				Spawn.Name = Heir.Name;
+				Spawn.Seed = Heir.Seed;
+				Giver.Greeting = Heir.Line;
+			}
 			Giver.Actor = AI->SpawnNPC(Spawn);
 		}
 		if (Giver.Actor.IsValid())

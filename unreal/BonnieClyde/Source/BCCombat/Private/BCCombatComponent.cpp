@@ -967,7 +967,11 @@ void UBCCombatComponent::DropEquipped()
 		// Anonymous gunmen leave a pocketful, players take theirs along.
 		Loose = HasEndlessAmmo() ? FMath::RandRange(Weapon.Clip / 2, Weapon.Clip) : 0;
 	}
-	ABCWeaponPickup::Drop(GetWorld(), Equipped, Slots[Slot].Mods, Slots[Slot].Clip, Loose, GetFeet() + GetOwner()->GetActorForwardVector() * 55.f + FVector(0.0, 0.0, 40.0), GetOwner()->GetActorRotation().Yaw);
+	ABCWeaponPickup* Left = ABCWeaponPickup::Drop(GetWorld(), Equipped, Slots[Slot].Mods, Slots[Slot].Clip, Loose, GetFeet() + GetOwner()->GetActorForwardVector() * 55.f + FVector(0.0, 0.0, 40.0), GetOwner()->GetActorRotation().Yaw);
+	if (Left && IsPlayerSide())
+	{
+		Left->MarkLeftBehind();
+	}
 	Slots.RemoveAt(Slot);
 	MarkSlots();
 	if (Condition == EBCCondition::Able && IsPlayerSide())

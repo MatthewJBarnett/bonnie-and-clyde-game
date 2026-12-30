@@ -82,6 +82,11 @@ struct FBCResidentState
 	FName Stage;
 	EBCFate Fate = EBCFate::Fine;
 	float FateUntil = 0.f;
+	/** Above 0: the resident is dead, and this is whoever came after them (IBCRippleInterface). Same work, another person. */
+	int32 Generation = 0;
+	FString StandName;
+	FString StandLine;
+	int32 StandSeed = 0;
 	EBCFavourStage Favour = EBCFavourStage::None;
 	FName FavourBy;
 	/** Total hours until which money, or fear, keeps their mouth shut. */
@@ -325,6 +330,11 @@ private:
 	void SetMode(FBCResidentState& Resident, EBCBodyMode Mode);
 	APawn* FindBodyInWorld(FName Id) const;
 	void Die(FBCResidentState& Resident, AActor* By);
+	/** Successors who have arrived take over the counter, the bed and the way to work. */
+	void StepSuccessors();
+	void PublishDead();
+	FString NameOf(const FBCResidentState& Resident) const;
+	FString SuccessorLine(FBCResidentState& Resident) const;
 
 	// BCLifeMemory.cpp
 	void OnCombat(const FBCEvent& Event);
@@ -336,6 +346,8 @@ private:
 	void OnMission(const FBCEvent& Event);
 	void OnPrompt(const FBCEvent& Event);
 	void OnPoem(const FBCEvent& Event);
+	/** A player has said to somebody's face who did it. */
+	void OnTold(const FBCEvent& Event);
 	/** Puts a fact into the record of deeds, and sees to it that somebody finds out in the end. */
 	void WriteDown(FBCLifeFact& Fact);
 	/** An officer writes his report: escapes and arrests. */

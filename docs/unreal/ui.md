@@ -22,6 +22,11 @@ Marker kinds are the picture names in `Content/Data/UI` without `i_`: `objective
 
 BCUI applies letter and screen size, colour sight, motion blur, grain, brightness and all graphics itself. Graphics live in `UBCGameUserSettings`, so there is one truth.
 
+## First steps
+`BCUIFirstSteps.cpp`: short notes when something is possible, once each, one at a time, only for somebody who has not done it by themselves: walking, using, the map, driving, a gun, a friend down; and what information is: somebody walks to a telephone, they search where they last saw you, the story travels on. Setting `hud.hints`. A new story alone skips the page of characters.
+A friend who bleeds and calls (heard within 70 m, or in sight) or points (12 m, or in sight) gets a red mark at the edge of the screen; the enemy they point at is marked for as long as they point.
+`Epilogue`: after `st_37_two_cups`, the lines of `IBCRippleInterface::GetEpilogue`, one after another.
+
 ## Files
 | File | What |
 |---|---|

@@ -83,8 +83,9 @@ namespace
 float UBCLifeSubsystem::OpinionOf(const FBCResidentState& Resident, FName CastId) const
 {
 	const FBCResidentData& Person = *Resident.Data;
-	float Sum = Person.BaseOpinion + Resident.Opinion.FindRef(CastId);
-	if (Person.Family.Contains(CastId))
+	const bool bSuccessor = Resident.Generation > 0;
+	float Sum = (bSuccessor ? 0.f : Person.BaseOpinion) + Resident.Opinion.FindRef(CastId);
+	if (!bSuccessor && Person.Family.Contains(CastId))
 	{
 		Sum += 40.f;
 	}
@@ -291,7 +292,8 @@ void UBCLifeSubsystem::WriteDown(FBCLifeFact& Fact)
 		const TArray<FBCLegendBook::FDead>& Names = LegendState()->GetBook().GetDead();
 		while (Made.Dead.Num() < FMath::Max(1, Fact.Public.Amount))
 		{
-			FString Name = Made.Dead.IsEmpty() && Somebody ? Somebody->Name : FString();
+			const FBCResidentState* Who = Somebody ? Find(Fact.Public.Victim) : nullptr;
+			FString Name = Made.Dead.IsEmpty() && Who ? NameOf(*Who) : FString();
 			for (int32 Try = 0; Name.IsEmpty() && Try < Names.Num(); ++Try)
 			{
 				const FString& Candidate = Names[(BCLife::Hash(static_cast<uint32>(Made.Id), 1934) + static_cast<uint32>(Made.Dead.Num() + Try)) % static_cast<uint32>(Names.Num())].Name;
@@ -406,7 +408,7 @@ void UBCLifeSubsystem::Witness(FBCLifeFact& Fact, bool bRecognised)
 		Note.Place = Fact.Public.Place;
 		Note.Position = Fact.Position;
 		Note.Hours = Fact.Public.Hours;
-		Note.Who = Caller->Data->Name;
+		Note.Who = NameOf(*Caller);
 		Note.Stars = Fact.Public.Deed == EBCDeed::OfficerKilled ? 4.f : Fact.Public.Deed == EBCDeed::Murder ? 3.f : Fact.Public.Deed == EBCDeed::BankRobbery ? 2.5f : 1.5f;
 		Note.Sympathy = SympathyOf(Fact.Public.Deed);
 		Note.Weight = FMath::Clamp(Fact.Public.Importance / 50.f, 0.2f, 2.f);
@@ -512,7 +514,7 @@ void UBCLifeSubsystem::Report(const FBCDeedReport& In)
 			Note.Place = Place;
 			Note.Position = Position;
 			const FBCResidentState* Helped = Find(Victim);
-			Note.Who = Helped ? Helped->Data->Name : FString(TEXT("a family"));
+			Note.Who = Helped ? NameOf(*Helped) : FString(TEXT("a family"));
 			Note.Sympathy = 0.4f;
 			Note.Weight = FMath::Min(1.f, In.Weight * 0.5f);
 			Word().Learn(Note, FName(*(TEXT("town_") + Word().TownAt(Position).ToString())), EBCWordChannel::Seen);
@@ -747,7 +749,7 @@ void UBCLifeSubsystem::Tell(FBCResidentState& From, FBCResidentState& To, FName 
 		Text = Gossipy(Fact, Said);
 		About = Fact.Public.Victim;
 	}
-	else if (From.Data->Rumours.Num() > 0)
+	else if (From.Data->Rumours.Num() > 0 && From.Generation == 0)
 	{
 		const FBCResidentRumour& Rumour = From.Data->Rumours[FMath::RandHelper(From.Data->Rumours.Num())];
 		if (Rumour.About != To.Data->Id && IsOpen(Rumour.Gate))
@@ -869,7 +871,7 @@ void UBCLifeSubsystem::NotifyLodging(const APlayerState* Who, FName Place)
 				Note.Truth = { Player->CastId };
 				Note.Place = Place;
 				Note.Position = Where;
-				Note.Who = Resident.Data->Name;
+				Note.Who = NameOf(Resident);
 				Word().Learn(Note, Word().OfficeAt(Where), EBCWordChannel::Tip);
 			}
 		}
@@ -1030,7 +1032,7 @@ void UBCLifeSubsystem::StepTips()
 		Note.Truth = Note.Names;
 		Note.Place = Tip.Place;
 		Note.Position = Tip.Position;
-		Note.Who = Teller ? Teller->Data->Name : FString(TEXT("a neighbor"));
+		Note.Who = Teller ? NameOf(*Teller) : FString(TEXT("a neighbor"));
 		Note.Stars = 1.5f;
 		Note.CheckAt = -1.f;
 		Word().Learn(Note, Word().OfficeAt(Tip.Position), EBCWordChannel::Tip);
@@ -1101,6 +1103,12 @@ void UBCLifeSubsystem::OnCombat(const FBCEvent& Event)
 	}
 	if (Leaf == TEXT("Damage"))
 	{
+		IBCCombatantInterface* Body = Resident->Data->bEssential ? IBCCombatantInterface::Get(Resident->Body.Get()) : nullptr;
+		if (Body && Body->GetCondition() == EBCCondition::Able && Body->GetHealth() < 0.35f * Body->GetMaxHealth())
+		{
+			// Down, bleeding, and alive when the doctor comes.
+			Body->KnockOut(120.f, Event.Instigator);
+		}
 		if (Event.Amount >= 4.f)
 		{
 			AddFact(EBCDeed::Assault, { Doer }, !IsMasked(Doer), Resident->At, Resident->Data->Id, Resident->Position, 0, 1.f, true);
@@ -1143,6 +1151,16 @@ void UBCLifeSubsystem::OnDeath(const FBCEvent& Event)
 	const IBCLawWitnessInterface* Badge = BCLaw::Find<IBCLawWitnessInterface>(Dead);
 	const FVector Position = Dead->GetActorLocation();
 	Legend().Snap(Position, true);
+	if (Resident && Resident->Data->bEssential)
+	{
+		// Shot down, and not dead: the story needs them. The papers say so too.
+		if (!Doer.IsNone())
+		{
+			AddFact(EBCDeed::Assault, { Doer }, !IsMasked(Doer), Resident->At, Resident->Data->Id, Position, 0, 2.5f, true);
+		}
+		Die(*Resident, Event.Instigator);
+		return;
+	}
 	if (!Doer.IsNone() || Resident)
 	{
 		const FBCLifePlayer* Player = FindPlayerByCast(Doer);
@@ -1389,6 +1407,32 @@ void UBCLifeSubsystem::OnMission(const FBCEvent& Event)
 void UBCLifeSubsystem::OnPoem(const FBCEvent& Event)
 {
 	Legend().OnPoem(CastOf(Event.Instigator), Event.Amount);
+}
+
+void UBCLifeSubsystem::OnTold(const FBCEvent& Event)
+{
+	const FName Who = CastOf(Event.Instigator);
+	const FBCDeedRecord* Worst = nullptr;
+	for (const FBCDeedRecord& Deed : Record()->GetDeeds())
+	{
+		Worst = Deed.Doers.Num() > 0 && Deed.Doers[0] == Who && Deed.Dead.Num() > 0 ? &Deed : Worst;
+	}
+	if (Who.IsNone() || !Worst)
+	{
+		return;
+	}
+	FBCWordNote Note;
+	Note.Deed = Worst->Id;
+	Note.Crime = Worst->Deed == EBCDeed::OfficerKilled ? FName(TEXT("murder_cop")) : FName(TEXT("murder"));
+	Note.Names = { Who };
+	Note.Truth = Note.Names;
+	Note.bFace = true;
+	Note.Place = Worst->Place;
+	Note.Position = Event.Position;
+	Note.Who = TEXT("somebody who heard it from them");
+	Note.Sympathy = -0.5f;
+	Note.Weight = 0.8f;
+	Word().Learn(Note, FName(*(TEXT("town_") + Word().TownAt(Event.Position).ToString())), EBCWordChannel::Seen);
 }
 
 void UBCLifeSubsystem::TellOffice(int32 Id, FName Crime, FName CastId, const FVector& Position, float Stars, float Sympathy, float Weight)

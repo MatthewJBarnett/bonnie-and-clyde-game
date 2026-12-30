@@ -45,7 +45,7 @@ A robbed shop earns less and pays its people less. Families without wages buy on
 | Half of the doors open | More shut than that for 12 hours: the one shut longest opens |
 | Something worth robbing | Nothing left: after 36 hours a modest safe is full again, at most every 60 hours. Never the big one: that keeps its 14 to 42 days |
 | Somebody to talk to | Every resident who can die has a written successor with a name and a first line, after 3 to 6 days; after 4 hours if fewer than three are left. After the successor come strangers who answered the advertisement, without end |
-| Missions | Successors take over what the dead had promised. No side mission is lost by a death. The six essential residents cannot be killed |
+| Missions | Successors take over what the dead had promised. No side mission is lost by a death. The six residents marked `essential` (the Barrows, Mrs. Parker, the Methvins, Hamer) have no successor and must not die; **nothing in the code enforces that yet** |
 | Prices | At most 125% for food somewhere in the district; the economy caps all of them at 190%. One counter is 15% cheaper while a district is hungry |
 | Guards | After much fear, three places hire one for five days. Then they are let go, and one of them asks you whether anybody might rob a feed store |
 | Families | At most two of a district have lost their house, and two are in mourning, at any time. The rest are held up by neighbours |

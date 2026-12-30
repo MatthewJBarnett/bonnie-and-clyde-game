@@ -371,6 +371,11 @@ namespace BCMind
 				Done(M, S.W.T, S.Who);
 				return 0;
 			}
+			if (Live(M, S.Who))
+			{
+				// Not with people looking on.
+				return 1;
+			}
 			Done(M, S.W.T, S.Who);
 			if (!IsFree(O))
 			{
@@ -393,7 +398,7 @@ namespace BCMind
 			}
 			return 0;
 		}
-		case EDo::Shoot: return Shoot(M, S);
+		case EDo::Shoot: return Live(M, S.Who) ? 1 : Shoot(M, S);
 		case EDo::Inform: return Inform(M, S);
 		case EDo::Warn:
 		{
@@ -454,6 +459,10 @@ namespace BCMind
 				}
 				Done(M, EWant::Took, S.Who);
 				return 0;
+			}
+			if (Live(M, S.Who))
+			{
+				return 1;
 			}
 			Done(M, EWant::Took, S.Who);
 			if (!IsFree(O) || O->Cash < 800)
@@ -754,7 +763,8 @@ namespace BCMind
 				Arrest(M, &P, 20 + Fl(Roll(M) * 15));
 				return 2;
 			}
-			const double Q = Roll(M);
+			// With a body near players it is the street that decides who is hurt or caught, not a number.
+			const double Q = M.bLive ? .9 : Roll(M);
 			P.Last = Now;
 			P.LastBy = M.Id;
 			P.GuardUntil = Now + 120.0;
@@ -1102,7 +1112,7 @@ namespace BCMind
 
 	void FCore::Arrest(FMind& M, const FPlace* P, int32 Days)
 	{
-		if (M.bBound || M.State != EState::Free)
+		if (M.bBound || M.bResident || M.State != EState::Free)
 		{
 			return;
 		}
@@ -1621,7 +1631,7 @@ namespace BCMind
 		if (!M.bBound && M.Heat > .5)
 		{
 			const double C = .028 * M.Heat * (M.bNamed ? 1.7 : .6) * (M.QuietUntil > Now ? .2 : 1.0) * (1.0 + .15 * GetWatch(M.Town)) * (M.Side == ESide::Law ? .4 : 1.0);
-			if (Roll(M) < C * N)
+			if (!M.bLive && Roll(M) < C * N)
 			{
 				const FPlace* At = PlaceOf(M) ? PlaceOf(M) : &Places[FMath::Max(0, M.Haunt)];
 				if ((M.Has & Gun) && M.T[Nerve] > .6 && M.Heat > 1.2 && Roll(M) < .45)
@@ -1988,6 +1998,7 @@ namespace BCMind
 			P.Cash = FMath::Max(0, P.Cash - Cents);
 			P.Last = Now;
 			P.LastBy = bSeen ? Who : FName();
+			P.By = Who;
 			++P.Times;
 			P.GuardUntil = Now + 120.0;
 			if (Kind == Word::Bank)
@@ -2137,6 +2148,24 @@ namespace BCMind
 		M->Plan.Reset();
 	}
 
+	void FCore::PlayerKnown(FName Who, FName Town)
+	{
+		for (FPlace& P : Places)
+		{
+			if (P.By == Who && P.Town == Town && P.LastBy.IsNone())
+			{
+				P.LastBy = Who;
+			}
+		}
+		for (const TUniquePtr<FMind>& M : Minds)
+		{
+			if (M->State == EState::Free && M->Town == Town && !Belief(*M, EKnow::Crook, Who) && Roll(*M) < .5)
+			{
+				Know(*M, EKnow::Crook, Who, NAME_None, 1, .6, Word::Paper);
+			}
+		}
+	}
+
 	void FCore::PlayerHarms(FName Who, FName Id, int32 Cents, double Weight, bool bKnown)
 	{
 		FMind* M = Find(Id);
@@ -2261,6 +2290,38 @@ namespace BCMind
 		M.At = Here;
 		M.Until = Now + 2.0;
 		return &M;
+	}
+
+	// ---- bodies
+
+	void FCore::SetLive(FName Id, bool bLive)
+	{
+		if (FMind* M = Find(Id))
+		{
+			M->bLive = bLive;
+		}
+	}
+
+	void FCore::Hold(FName Id, double Until)
+	{
+		FMind* M = Find(Id);
+		if (M && M->State == EState::Free)
+		{
+			M->Until = Until;
+		}
+	}
+
+	void FCore::Hurry(FName Id)
+	{
+		Hold(Id, Now);
+	}
+
+	void FCore::Jail(FName Id, FName Place, int32 Days)
+	{
+		if (FMind* M = Find(Id))
+		{
+			Arrest(*M, FindPlace(Place), Days);
+		}
 	}
 
 	// ---- telling

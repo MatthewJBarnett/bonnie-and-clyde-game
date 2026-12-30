@@ -287,8 +287,8 @@ void UBCRippleSubsystem::Act(FBCRippleAct& Deed, FName Place, const FVector& At)
 			}
 		}
 	}
+	// Carried out in the next second, not here: whoever told us of the deed is still in the middle of writing it down.
 	Web->Act(Deed);
-	CarryOut();
 }
 
 void UBCRippleSubsystem::Report(const FBCRippleReport& What)
@@ -584,6 +584,7 @@ void UBCRippleSubsystem::Tick(float DeltaTime)
 	// Minutes somebody really played: sleeping for a week does not bring four strangers to the door.
 	Web->Play += Life->GetPlayers().Num() > 0 ? 1.0 / 60.0 : 0.0;
 	const int32 Now = FMath::FloorToInt32(State->GetTotalHours());
+	CarryOut();
 	if (Now != LastHour)
 	{
 		StepHours(Now);

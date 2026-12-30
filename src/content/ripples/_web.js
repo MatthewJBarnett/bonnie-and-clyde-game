@@ -7,10 +7,10 @@ export class Web{
  constructor(records,seed){const by=k=>records.filter(r=>r.record===k);this.T=by('tuning')[0];this.seed=seed>>>0;this.A=by('area');this.P=by('place');this.H=by('house');this.X=by('trace');this.R=by('return');this.N=by('situation');
   const at=(l,k)=>l.findIndex(x=>x.key===k),area=k=>at(this.A,k);
   this.place=k=>at(this.P,k);this.house=k=>at(this.H,k);
-  this.p=this.P.map(r=>({area:area(r.area),cash:1,owner:0,low:0,due:0,cause:0,hit:-1000,refill:-1000}));
+  this.p=this.P.map(r=>({area:area(r.area),cash:1,owner:0,low:0,due:0,cause:0,hit:-1000,refill:-1000,care:0}));
   this.h=this.H.map(r=>({area:area(r.area),work:at(this.P,r.work),credit:at(this.P,r.credit),bank:at(this.P,r.bank),purse:1,stage:FINE,since:-1000,cause:0,due:0}));
   this.x=this.X.map(()=>({cause:0,since:-1000}));
-  this.a=this.A.map(()=>({fear:0,peak:0,robs:0,need:0}));
+  this.a=this.A.map(()=>({fear:0,peak:0,robs:0,need:0,blood:0,care:0,bloody:0,careful:0}));
   this.s=this.N.map(()=>-10000);
   this.stands=[];     // {who, gen, due}: who takes over from the dead
   this.causes={};     // deed id -> {hour, kind, place, area}
@@ -20,20 +20,24 @@ export class Web{
  }
  say(what,o){this.news.push({what,...o})}
  // ---- what was done. d = {kind, area, place, house, cents, hour, item, keeper, id?}
- deed(d){const T=this.T,id=d.id||this.nextId;this.nextId=Math.max(this.nextId,id+1);const now=d.hour,P=d.place>=0?this.p[d.place]:null,R=d.place>=0?this.P[d.place]:null,a=d.area>=0?this.a[d.area]:null;
+ deed(d){const T=this.T;
+  // Somebody else's crime: the money is gone all the same, but nothing of it comes back to the crew.
+  if(d.others){if((d.kind==='rob'||d.kind==='bank')&&d.place>=0){const p=this.p[d.place],R=this.P[d.place];p.cash=Math.max(0,p.cash-0.5*clamp(d.cents/100/Math.max(50,R.value),0.2,1)*(R.insured?T.hitInsured:T.hit));p.care=Math.min(1,p.care+0.5*T.careRob)}else if(d.kind==='kill'&&d.area>=0)this.a[d.area].blood=Math.min(1,this.a[d.area].blood+0.5*T.bloodKill);return 0}
+  const id=d.id||this.nextId;this.nextId=Math.max(this.nextId,id+1);const now=d.hour,P=d.place>=0?this.p[d.place]:null,R=d.place>=0?this.P[d.place]:null,a=d.area>=0?this.a[d.area]:null;
   const good=['gift','free','books'].includes(d.kind);this.causes[id]={hour:now,kind:d.kind,place:d.place,area:d.area};
   if(d.kind==='rob'||d.kind==='bank'||d.kind==='fire'){
-   if(a){a.fear=Math.min(1,a.fear+T.fearRob);a.robs++}
+   if(a){a.fear=Math.min(1,a.fear+T.fearRob);a.robs++;if(d.kind!=='fire')a.care=Math.min(1,a.care+T.careTown)}
+   if(P&&d.kind!=='fire')P.care=Math.min(1,P.care+T.careRob);
    if(P){const full=d.kind==='fire'?1:clamp(d.cents/100/Math.max(50,R.value),0.35,1),hit=full*(R.insured?T.hitInsured:T.hit);P.cash=Math.max(0,P.cash-hit);P.cause=id;P.hit=now;
     if(d.kind==='fire'&&!P.due)P.due=now+T.ownerMin+hash(this.seed,id)%(T.ownerMax-T.ownerMin);
     this.h.forEach((h,i)=>{if(h.stage===BEREAVED)return;const thin=this.H[i].thin?T.thin:1;
      if(h.work===d.place&&R.payroll)this.pinch(i,T.friday*full*thin,id);
      else if(h.bank===d.place&&R.bank&&now<T.insuredFrom)this.pinch(i,T.savings*full*thin,id)})}}
   else if(d.kind==='kill'){
-   if(a)a.fear=Math.min(1,a.fear+T.fearKill);
+   if(a){a.fear=Math.min(1,a.fear+T.fearKill);a.blood=Math.min(1,a.blood+T.bloodKill)}
    if(P&&d.keeper){P.cash=Math.max(0,P.cash-0.4);P.cause=id;P.hit=now;if(!P.due)P.due=now+T.ownerMin+hash(this.seed,id)%(T.ownerMax-T.ownerMin)}
-   if(!d.named&&a&&this.count(d.area,h=>h.stage===BEREAVED)<T.deadMax){const free=[];this.h.forEach((h,i)=>{if(h.area===d.area&&h.stage!==BEREAVED&&h.stage!==KIN&&h.stage!==GONE)free.push(i)});
-    if(free.length){const i=free[hash(this.seed,id*7+1)%free.length];this.turn(i,BEREAVED,now,id);this.h[i].due=now+T.kinMin+hash(this.seed,id*7+2)%(T.kinMax-T.kinMin)}}}
+   if(!d.named){const i=d.house>=0&&this.h[d.house].stage!==BEREAVED?d.house:this.victim(d.area,id);
+    if(i>=0){this.turn(i,BEREAVED,now,id);this.h[i].due=now+T.kinMin+hash(this.seed,id*7+2)%(T.kinMax-T.kinMin)}}}
   else if(d.kind==='gift'||d.kind==='books'){
    if(d.kind==='books')this.h.forEach((h,i)=>{if(h.bank===d.place)this.help(i,0.5,id,now)});
    else{let i=d.house;if(!(i>=0)&&d.area>=0){let least=9;this.h.forEach((h,j)=>{if(h.area===d.area&&h.stage!==BEREAVED&&h.purse<least){least=h.purse;i=j}})}
@@ -43,13 +47,19 @@ export class Web{
   const words=[d.kind,...(d.place>=0?[d.kind+':'+R.key]:[]),...(d.item?[d.kind+':'+d.item]:[])];
   this.X.forEach((r,i)=>{const x=this.x[i];if(r.on.some(w=>words.includes(w))&&(!x.cause||now-x.since>r.steps[r.steps.length-1]+T.quiet)){x.cause=id;x.since=now}});
   return id}
+ // Who it was. First somebody whose people the crew has not met yet, so that two killings are never the same story.
+ victim(area,id){if(area<0||this.count(area,h=>h.stage===BEREAVED)>=this.T.deadMax)return -1;let free=[];this.h.forEach((h,i)=>{if(h.area===area&&h.stage!==BEREAVED&&h.stage!==KIN&&h.stage!==GONE)free.push(i)});
+  const told=free.filter(i=>this.R.some((r,j)=>{const[k,a,b]=r.when.split(':');return k==='house'&&a===this.H[i].key&&b.split('|').includes('bereaved')&&this.used[j]===undefined}));if(told.length)free=told;
+  return free.length?free[hash(this.seed,id*7+1)%free.length]:-1}
+ // What people leave in the till: less where it has happened, a little less where it has happened to others.
+ take(i){const p=this.p[i],T=this.T;return Math.max(T.takeLeast,1-T.takePlace*p.care-T.takeTown*this.a[p.area].care)}
  pinch(i,amount,id){const h=this.h[i];h.purse=Math.max(0,h.purse-amount);if(h.stage!==GONE)h.cause=id}
  help(i,amount,id,now){const h=this.h[i];if(h.stage===BEREAVED)return;h.purse=Math.min(1.6,h.purse+amount);h.cause=id;if(h.stage===GONE)h.purse=Math.max(h.purse,0.8);if(h.purse>=this.T.lifted&&h.stage!==LIFTED)this.turn(i,LIFTED,now,id)}
  turn(i,stage,now,cause){const h=this.h[i];h.stage=stage;h.since=now;h.due=0;if(cause)h.cause=cause;if(stage===FINE)h.cause=0;this.say('house',{house:i,stage})}
  count(area,f){let n=0;for(const h of this.h)if(h.area===area&&f(h))n++;return n}
  // ---- one day, at four in the morning
  day(now){const T=this.T;
-  this.p.forEach((p,i)=>{const R=this.P[i];p.cash+=(1-p.cash)*(R.insured?T.healInsured:T.heal);p.low=p.cash<T.low?p.low+1:0;
+  this.p.forEach((p,i)=>{const R=this.P[i];p.care*=T.careKeep;p.cash+=(1-p.cash)*(R.insured?T.healInsured:T.heal);p.low=p.cash<T.low?p.low+1:0;
    if((p.due&&now>=p.due)||p.low>=T.lowDays){p.owner++;p.due=0;p.low=0;p.cash=Math.max(p.cash,T.fresh);this.say('owner',{place:i,owner:p.owner})}
    if(p.cash>0.98&&!p.due)p.cause=p.owner?p.cause:0});
   this.h.forEach((h,i)=>{
@@ -69,7 +79,8 @@ export class Web{
    else if(h.stage!==OWING&&h.purse<T.owing)this.turn(i,OWING,now,0);
    else if(h.stage===FINE&&h.purse<T.short&&h.cause)this.turn(i,SHORT,now,0);
    else if(h.stage!==FINE&&h.purse>=T.well)this.turn(i,FINE,now,0)});
-  this.a.forEach((a,i)=>{a.fear*=T.fearKeep;if(a.fear>=T.fearHigh&&!a.peak){a.peak=1;this.say('guards',{area:i,on:true})}
+  this.a.forEach((a,i)=>{a.blood*=T.bloodKeep;a.care*=T.careTownKeep;a.bloody=a.blood>=(a.bloody?T.moodLow:T.moodHigh)?1:0;a.careful=a.care>=(a.careful?T.moodLow:T.moodHigh)?1:0;
+   a.fear*=T.fearKeep;if(a.fear>=T.fearHigh&&!a.peak){a.peak=1;this.say('guards',{area:i,on:true})}
    else if(a.fear<T.fearLow&&a.peak){a.peak=0;this.say('guards',{area:i,on:false});this.deed({kind:'guard',area:i,place:-1,house:-1,cents:0,hour:now})}
    const need=this.count(i,h=>h.stage===OWING||h.stage===GONE||h.stage===BEREAVED);if(need>=T.needHigh&&!a.need){a.need=1;this.say('relief',{area:i,on:true})}else if(!need&&a.need){a.need=0;this.say('relief',{area:i,on:false})}});
   const held=new Set([this.pendingCause,...this.h.map(h=>h.cause),...this.x.map(x=>x.cause),...this.p.map(p=>p.cause)]);
@@ -82,7 +93,7 @@ export class Web{
   if(k==='owner'){let best=none;this.p.forEach((p,i)=>{if(p.owner&&p.cause&&(a==='any'||this.A[p.area].key===a)&&(!best.ok||p.hit>best.since))best={ok:true,cause:p.cause,since:p.hit}});return best}
   const i=this.A.findIndex(x=>x.key===a);
   const hit=(f)=>{let best=none;this.a.forEach((q,j)=>{if((a==='any'||j===i)&&f(q)&&!best.ok)best={ok:true,cause:this.latest(j),since:0}});return best};
-  return k==='fear'?hit(q=>q.peak):k==='need'?hit(q=>q.need):none}
+  return k==='fear'?hit(q=>q.peak):k==='need'?hit(q=>q.need):k==='blood'?hit(q=>q.bloody):k==='care'?hit(q=>q.careful):none}
  holds(when,now){const t=this.test(when);return t.ok&&now>=t.since}
  latest(area){let best=0;for(const id in this.causes)if(this.causes[id].area===area&&this.causes[id].kind!=='guard'&&+id>best)best=+id;return best}
  // ---- face to face. near(i) = metres from the players to the closest of a return's places
@@ -93,7 +104,7 @@ export class Web{
   this.R.forEach((r,i)=>{if(this.used[i]!==undefined||r.kind===this.lastKind)return;const t=this.test(r.when);if(!t.ok||now<t.since)return;const c=this.causes[t.cause];if(!c||now-c.hour<r.after||now-c.hour>T.linkHours)return;
    const far=near(i);if(far>1500)return;
    const kind=Object.keys(this.used).filter(j=>this.R[j].kind===r.kind).length;
-   const v=1+r.link-0.9*kind+(r.when[0]==='h'?1.4:0)+(t.cause===this.lastCause?-1.5:0)+(r.tone===this.lastTone?-0.7:0)+(far<500?1:0)-(now-c.hour)/T.linkHours+0.6*unit(this.seed,i*31+now);
+   const v=1+r.link-0.9*kind+(r.when[0]==='h'?1.4:0)+(/^(blood|care):/.test(r.when)?T.moodPull:0)+(t.cause===this.lastCause?-1.5:0)+(r.tone===this.lastTone?-0.7:0)+(far<500?1:0)-(now-c.hour)/T.linkHours+0.6*unit(this.seed,i*31+now);
    if(best<0||v>top){top=v;best=i;why=t.cause}});
   if(best>=0){this.pending=best;this.pendingCause=why;this.pendingSince=now;this.say('raise',{ret:best})}else this.nextAt=this.play+3}
  // The scene is over. `met`: they stayed long enough to see what it was about.

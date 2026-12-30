@@ -71,7 +71,7 @@ def crop():
 def fly(out, n, seed, recede=0., w0=None, H=1.):
     """single hairs that stand off the head, and the down along the hairline"""
     r = np.random.default_rng(seed + 91); P, a = roots(n, seed + 31, .2, 99, recede, w0); d0 = r.normal(size=(len(P), 3)); L = 2.4 * r.uniform(.6, 1.6, len(P)); h = r.uniform(.25, 1.1, len(P)) * H; out.append((lines(P, lambda P, t, n: A(.0, -.8, -.45) + d0 * .75, L, 4, lambda t, P: .05 + h * np.sin(np.pi * np.clip(t * .75 + .05, 0, 1)), r, .3), .16 * np.ones(len(P)), np.full(len(P), 6)))
-    P, a = roots(n, seed + 47, -.55, .25, recede, w0); d0 = r.normal(size=(len(P), 3)); out.append((lines(P, lambda P, t, n: np.stack([.5 * np.sign(P[:, 0]), -1. + 0 * P[:, 0], -.3 + 0 * P[:, 0]], 1) + d0 * .5, 1.1 * r.uniform(.5, 1.4, len(P)), 3, lambda t, P: .03 + .10 * t, r, .2), .22 * np.ones(len(P)), r.integers(4, 7, len(P)))); return out
+    P, a = roots(n, seed + 47, -.55, .25, recede, w0); d0 = r.normal(size=(len(P), 3)); out.append((lines(P, lambda P, t, n: np.stack([.5 * np.sign(P[:, 0]), -1. + 0 * P[:, 0], -.3 + 0 * P[:, 0]], 1) + d0 * .5, 1.1 * r.uniform(.5, 1.4, len(P)), 3, lambda t, P: .03 + .10 * t, r, .2), .022 * r.uniform(.7, 1.3, len(P)), r.integers(0, 3, len(P)))); return out
 def men(style, seed=1, recede=0., lift=1., long=1., mess=0.):
     r = np.random.default_rng(seed); out = []; fl = dict(side=comb(4.2), side_r=comb(-4.2), slick=back_(), crop=crop(), bald=comb(0., 1., 1.)).get(style, comb(4.2)); w0 = None
     if style == 'bald': w0 = lambda P: (above(P) > 0) & (P[:, 2] < 4.7 - 1.7 * ss(-1, 8, P[:, 1])) & (P[:, 1] < 10.5)

@@ -14,6 +14,7 @@
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
+#include "Interfaces/BCRippleInterface.h"
 
 namespace
 {
@@ -126,6 +127,12 @@ void UBCEconomySubsystem::BuildCounter(const UBCWalletComponent& Wallet, const F
 			const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
 			const FName Keeper = Life && !Place->LocationId.IsNone() ? Life->GetKeeper(Place->LocationId) : NAME_None;
 			Out.Speaker = Keeper.IsNone() ? Trade->Keeper : Life->GetResidentName(Keeper);
+			const IBCRippleInterface* Ripples = Place->LocationId.IsNone() ? nullptr : IBCRippleInterface::Get(this);
+			FString NewOwner;
+			if (Ripples && Ripples->GetNewOwner(Place->LocationId, NewOwner) > 0 && !NewOwner.IsEmpty())
+			{
+				Out.Speaker = NewOwner;
+			}
 			Out.Line = Session.Line.IsEmpty() ? Trade->Greeting : Session.Line;
 			ShopRows(*Place, Wallet, By, Out.Rows);
 		}
@@ -1226,6 +1233,14 @@ bool UBCEconomySubsystem::RunGiftRow(UBCWalletComponent& Wallet, APawn* By, cons
 		{
 			// The deed is known. Who paid is not.
 			Town->PublishStory(Cause->Name, Cause->Done, NAME_None, 45);
+		}
+		if (IBCRippleInterface* Ripples = IBCRippleInterface::Get(this))
+		{
+			FBCRippleReport Report;
+			Report.Kind = TEXT("gift");
+			Report.Position = Person->GetActorLocation();
+			Report.Cents = static_cast<int32>(Row.Price);
+			Ripples->ReportRipple(Report);
 		}
 		Raise(BCEconomyTags::Gift, By, Person, Person->GetActorLocation(), NAME_None, static_cast<float>(Row.Price));
 		return true;

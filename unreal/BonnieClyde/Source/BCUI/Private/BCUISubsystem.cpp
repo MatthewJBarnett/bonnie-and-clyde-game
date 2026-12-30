@@ -1,6 +1,5 @@
 #include "BCUISubsystem.h"
 
-#include "Interfaces/BCMissionsInterface.h"
 #include "BCCoreTags.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
@@ -22,6 +21,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
 #include "InputActionValue.h"
+#include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
@@ -940,6 +940,12 @@ void UBCUISubsystem::PageClosed(EBCUIPage Page)
 			return;
 		}
 		RunAction(TEXT("mission.continue"), Mission.Id);
+		if (Mission.Id == TEXT("st_37_two_cups"))
+		{
+			ClosePage(Page);
+			OpenPage(EBCUIPage::Epilogue);
+			return;
+		}
 		break;
 	default:
 		break;

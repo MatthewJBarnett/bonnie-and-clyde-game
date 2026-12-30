@@ -108,6 +108,7 @@ void UBCLifeSubsystem::StartUp()
 	Listen(TEXT("BC.Event.Mission"), &UBCLifeSubsystem::OnMission);
 	Listen(TEXT("BC.Event.Interaction.Used"), &UBCLifeSubsystem::OnPrompt);
 	Listen(TEXT("BC.Event.Minigame.Poem"), &UBCLifeSubsystem::OnPoem);
+	Listen(TEXT("BC.Event.Ripple.Told"), &UBCLifeSubsystem::OnTold);
 	UE_LOG(LogBCLife, Log, TEXT("%d residents begin their day."), People.Num());
 }
 
@@ -208,6 +209,7 @@ void UBCLifeSubsystem::Tick(float DeltaTime)
 		LastHour = Hour;
 		if (!bFirst)
 		{
+			StepSuccessors();
 			Forget();
 			ThinkOfBetrayal();
 			if (Hour % 24 == 6)

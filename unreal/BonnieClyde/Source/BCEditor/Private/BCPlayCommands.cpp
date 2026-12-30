@@ -101,7 +101,8 @@ namespace
 		{
 			Wanted->Set(*Mission, ECVF_SetByConsole);
 		}
-		const FString Stage = Mission.StartsWith(TEXT("st_")) ? TEXT("L_WestDallas") : TEXT("L_Grapevine");
+		const FString Stage = Mission.StartsWith(TEXT("st_06")) ? TEXT("L_Stringtown")
+			: Mission.StartsWith(TEXT("st_")) && !Mission.StartsWith(TEXT("st_04")) && !Mission.StartsWith(TEXT("st_05_")) ? TEXT("L_WestDallas") : TEXT("L_Grapevine");
 		const FString Map = TEXT("/Game/Generated/Slice/") + Stage;
 		if (!FPackageName::DoesPackageExist(Map))
 		{

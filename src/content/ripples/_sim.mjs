@@ -27,7 +27,7 @@ export function run(style,{days=DAYS,after=60,ripples=true,seed=7,log}={}){
    else if(n.what==='owner'){out.owners++;const l=life[n.place];l.shut=l.board=l.burnt=0;l.robbed=[]}else if(n.what==='news')out.news++;else if(n.what==='house')out.stages[STAGES[n.stage]]=(out.stages[STAGES[n.stage]]||0)+1;
    if(log)log(now,n,w)}w.news=[]};
  const view=now=>w.P.map((p,i)=>({shut:shut(i,now),price:price(i,now),full:life[i].full}));
- const rob=(i,now,fire)=>{const l=life[i],R=w.P[i],v=R.value*Math.max(.4,now-l.last<1080?.85**l.level:1)*(1+.1*(S.hands-1))*(.7+.6*rnd());l.level=Math.min(3,(now-l.last<720?l.level:0)+1);l.last=now;l.full=now+R.cooldown*24;l.robbed=l.robbed.filter(h=>now-h<240);l.robbed.push(now);
+ const rob=(i,now,fire)=>{const l=life[i],R=w.P[i],v=R.value*Math.max(.4,now-l.last<1080?.85**l.level:1)*(1+.1*(S.hands-1))*(.7+.6*rnd())*(ripples?w.take(i):1);l.level=Math.min(3,(now-l.last<720?l.level:0)+1);l.last=now;l.full=now+R.cooldown*24;l.robbed=l.robbed.filter(h=>now-h<240);l.robbed.push(now);
    l.shut=Math.max(l.shut,now+(S.kill>1?10:5));if(S.kill>1||l.robbed.length>1)l.board=Math.max(l.board,now+14);if(l.robbed.length>=3&&!R.bank)l.shut=l.board=now+336;l.guard=now+120;out.income+=v;out.robs++;w.deed({kind:R.bank?'bank':'rob',area:w.p[i].area,place:i,house:-1,cents:Math.round(v*100),hour:now})};
  for(let day=0;day<days+after;day++){const calm=day>=days;
   for(let hour=0;hour<24;hour++){const now=(day+200)*24+hour,awake=hour>=7;

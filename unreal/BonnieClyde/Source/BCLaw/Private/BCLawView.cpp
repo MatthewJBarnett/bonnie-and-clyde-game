@@ -7,6 +7,8 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
+#include "GameFramework/Pawn.h"
+#include "Interfaces/BCCharacterInterface.h"
 
 namespace
 {
@@ -130,8 +132,15 @@ void UBCLawStateComponent::GetUIMarkers(const APlayerController* Player, TArray<
 		Marker.Label = Theirs == Mine ? FString(TEXT("They are looking for you here")) : FString::Printf(TEXT("They are looking for %s here"), *Someone->GetPlayerName());
 	}
 	// Whoever is no friend of the law's customers does not care who telephones.
+	const IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(Player);
+	const APawn* Person = Controls ? Controls->GetPlayerCharacter() : ToRawPtr(Player->GetPawn());
 	for (const FBCLawCall& Call : Calls)
 	{
+		if (!Person || FVector::DistSquared(Person->GetActorLocation(), Call.Location) > FMath::Square(8000.0))
+		{
+			// Somebody who runs two streets away is seen by nobody here.
+			continue;
+		}
 		FBCUIMarker& Marker = Out.AddDefaulted_GetRef();
 		Marker.Id = FName(*FString::Printf(TEXT("law_call_%d"), Call.Id));
 		Marker.Kind = TEXT("danger");

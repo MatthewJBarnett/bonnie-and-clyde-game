@@ -12,6 +12,7 @@
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCLegendInterface.h"
+#include "Interfaces/BCRippleInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 
@@ -281,6 +282,13 @@ bool UBCLifeStateComponent::IsResidentDead(FName ResidentId) const
 
 FString UBCLifeStateComponent::GetResidentName(FName ResidentId) const
 {
+	const IBCRippleInterface* Ripples = Dead.Contains(ResidentId) ? IBCRippleInterface::Get(this) : nullptr;
+	FBCStandIn Next;
+	if (Ripples && Ripples->GetStandIn(ResidentId, Next) && Next.bHere)
+	{
+		// Whoever stands there now. The dead keep their names in the record.
+		return Next.Name;
+	}
 	const FBCResidentData* Resident = GetData().Find(ResidentId);
 	return Resident ? Resident->Name : FString();
 }
@@ -328,12 +336,15 @@ FName UBCLifeStateComponent::GetKeeper(FName PlaceId) const
 		return NAME_None;
 	}
 	const UBCLifeSubsystem* Server = GetServer();
+	const IBCRippleInterface* Ripples = Dead.Num() > 0 ? IBCRippleInterface::Get(this) : nullptr;
 	for (const TSharedPtr<FBCResidentData>& Resident : GetData().GetResidents())
 	{
+		FBCStandIn Next;
+		const bool bGone = Dead.Contains(Resident->Id) && !(Ripples && Ripples->GetStandIn(Resident->Id, Next) && Next.bHere);
 		const FName Stage = Resident->After.Num() > 0 ? StageOf(Resident->Id) : NAME_None;
 		const FBCResidentLife* Later = Stage.IsNone() ? nullptr : Resident->After.Find(Stage);
 		const FBCResidentLife& Life = Later ? *Later : Resident->Life;
-		if (Life.Work.GetId() == PlaceId && !Life.bOffstage && !Dead.Contains(Resident->Id))
+		if (Life.Work.GetId() == PlaceId && !Life.bOffstage && !bGone)
 		{
 			const FBCResidentState* Live = Server ? Server->Find(Resident->Id) : nullptr;
 			if (Live && Live->At != PlaceId)

@@ -16,7 +16,7 @@ PORT=7777
 EXTRA=""
 if [ -n "${SLICE:-}" ]; then
 	STAGE=L_Grapevine
-	case "$SLICE" in st_*) STAGE=L_WestDallas ;; esac
+	case "$SLICE" in st_06*) STAGE=L_Stringtown ;; st_04*|st_05_*) ;; st_*) STAGE=L_WestDallas ;; esac
 	case "$SLICE" in *_*) EXTRA="-BCSliceMission=$SLICE" ;; esac
 	MAP=/Game/Generated/Slice/$STAGE
 	[ -f "Content/Generated/Slice/$STAGE.umap" ] || { echo "Build it first: BC.Slice $SLICE in the editor" >&2; exit 1; }

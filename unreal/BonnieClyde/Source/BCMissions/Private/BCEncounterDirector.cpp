@@ -403,11 +403,24 @@ void FBCEncounterDirector::Update()
 				}
 			}
 		}
+		// Something that comes back to the crew is not left to chance.
+		bool bRipple = false;
+		for (const FBCMissionDef* Def : Choices)
+		{
+			for (const TPair<FName, FString>& Need : Def->NeedFlags)
+			{
+				if (!bRipple && Need.Key.ToString().StartsWith(TEXT("rip_")))
+				{
+					bRipple = true;
+					Chosen = Def;
+				}
+			}
+		}
 		if (Chosen && !FindAnchor(*Chosen, Group, Anchor))
 		{
 			Chosen = nullptr;
 		}
-		const double Wait = Chosen ? RandomWait() : 30.0;
+		const double Wait = Chosen ? RandomWait() * (bRipple ? 0.3 : 1.0) : 30.0;
 		for (APlayerState* Player : Group.Players)
 		{
 			NextFor.Add(TWeakObjectPtr<APlayerState>(Player), Now + Wait);

@@ -162,6 +162,13 @@ FString UBCLifeSubsystem::ExportSave() const
 			Json->SetNumberField(TEXT("fate"), static_cast<int32>(Resident.Fate));
 			Json->SetNumberField(TEXT("until"), RoundShort(Resident.FateUntil));
 		}
+		if (Resident.Generation > 0)
+		{
+			Json->SetNumberField(TEXT("gen"), Resident.Generation);
+			Json->SetStringField(TEXT("gname"), Resident.StandName);
+			Json->SetStringField(TEXT("gline"), Resident.StandLine);
+			Json->SetNumberField(TEXT("gseed"), Resident.StandSeed);
+		}
 		if (Resident.Favour != EBCFavourStage::None)
 		{
 			Json->SetNumberField(TEXT("favour"), static_cast<int32>(Resident.Favour));
@@ -413,6 +420,10 @@ bool UBCLifeSubsystem::ImportSave(const FString& Text)
 		Resident.Stage = NAME_None;
 		Resident.Fate = EBCFate::Fine;
 		Resident.FateUntil = 0.f;
+		Resident.Generation = 0;
+		Resident.StandName.Reset();
+		Resident.StandLine.Reset();
+		Resident.StandSeed = 0;
 		Resident.Favour = EBCFavourStage::None;
 		Resident.FavourBy = NAME_None;
 		Resident.SilentUntil = 0.f;
@@ -465,6 +476,11 @@ bool UBCLifeSubsystem::ImportSave(const FString& Text)
 		Resident->Stage = ReadJsonName(Json, TEXT("stage"));
 		Resident->Fate = static_cast<EBCFate>(FMath::Clamp(static_cast<int32>(ReadJsonFloat(Json, TEXT("fate"))), 0, 2));
 		Resident->FateUntil = ReadJsonFloat(Json, TEXT("until"));
+		Resident->Generation = FMath::Max(0, static_cast<int32>(ReadJsonFloat(Json, TEXT("gen"))));
+		Json.TryGetStringField(TEXT("gname"), Resident->StandName);
+		Json.TryGetStringField(TEXT("gline"), Resident->StandLine);
+		double StandSeed = 0.0;
+		Resident->StandSeed = Json.TryGetNumberField(TEXT("gseed"), StandSeed) ? static_cast<int32>(StandSeed) : 0;
 		Resident->Favour = static_cast<EBCFavourStage>(FMath::Clamp(static_cast<int32>(ReadJsonFloat(Json, TEXT("favour"))), 0, 2));
 		Resident->FavourBy = ReadJsonName(Json, TEXT("by"));
 		Resident->SilentUntil = ReadJsonFloat(Json, TEXT("silent"));
@@ -545,20 +561,15 @@ bool UBCLifeSubsystem::ImportSave(const FString& Text)
 		}
 	});
 
-	TArray<FName> Dead;
 	TArray<FName> Moved;
 	for (const TSharedPtr<FBCResidentState>& Entry : People)
 	{
-		if (!Entry->IsAlive())
-		{
-			Dead.Add(Entry->Data->Id);
-		}
 		if (!Entry->Stage.IsNone())
 		{
 			Moved.Add(FName(*(Entry->Data->Id.ToString() + TEXT(">") + Entry->Stage.ToString())));
 		}
 	}
-	StateComponent->SetDead(Dead);
+	PublishDead();
 	StateComponent->SetMoved(Moved);
 	// Everybody is where the clock says they are, at once.
 	LastPlanHours = -1000.f;

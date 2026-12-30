@@ -16,6 +16,7 @@
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCLifeInterface.h"
+#include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 
@@ -762,6 +763,16 @@ AActor* ABCMissionRun::WakePerson(FBCMissionSlot& Slot, const FTransform& Where)
 		FBCAISpawn Spawn;
 		FillPerson(Slot, Spawn);
 		Spawn.Transform = Where;
+		const FName Known = Slot.Def ? Slot.Def->Resident : NAME_None;
+		const IBCLifeInterface* Town = IBCLifeInterface::Get(this);
+		const IBCRippleInterface* Ripples = IBCRippleInterface::Get(this);
+		FBCStandIn Next;
+		if (Town && Ripples && !Known.IsNone() && Town->IsResidentDead(Known) && Ripples->GetStandIn(Known, Next) && Next.bHere)
+		{
+			Spawn.Look = Next.bFemale ? FName(TEXT("woman_town")) : FName(TEXT("man_town"));
+			Spawn.Name = Next.Name;
+			Spawn.Seed = Next.Seed;
+		}
 		Person = AI->SpawnNPC(Spawn);
 	}
 	if (Person && Slot.Def && !Slot.Def->Outfit.IsNone())

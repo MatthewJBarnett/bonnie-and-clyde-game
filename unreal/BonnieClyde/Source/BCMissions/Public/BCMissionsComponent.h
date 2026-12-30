@@ -177,6 +177,8 @@ private:
 		FName Mission;
 		TWeakObjectPtr<AActor> Actor;
 		FName Resident;
+		/** What somebody who has taken the place of a dead one says first. */
+		FString Greeting;
 	};
 
 	void Listen(const TCHAR* Tag);

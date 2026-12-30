@@ -105,6 +105,8 @@ namespace BCMind
 		double Last = -1.0e9;
 		/** Who is known to have robbed it last; none when nobody knows. */
 		FName LastBy;
+		/** The player who really did it, until word of it is out. Nobody asks for this but PlayerKnown. */
+		FName By;
 		int32 Times = 0;
 		struct FHere { int32 Mind; double Hours; };
 		TArray<FHere> Here;
@@ -240,6 +242,8 @@ namespace BCMind
 		double Cost = -1.0;
 		int32 Second = -1;
 		double QuietUntil = 0.0;
+		/** Has a body near players at the moment: nothing violent is settled by a roll then. Not saved. */
+		bool bLive = false;
 		FString Bio;
 	};
 

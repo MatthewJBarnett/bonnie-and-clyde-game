@@ -11,7 +11,7 @@ def body(F):
     w = F.get('weight', .5); return np.clip((.47 - w) / .27, 0, 1), np.clip((w - .56) / .28, 0, 1), F['age'], 1 - F['fem']
 def large(P, F):
     """bone and fat: broad forms the mesh itself carries"""
-    X, y, z = P[..., 0], P[..., 1] - 6.2, P[..., 2]; s = int(F['seed']); t, f, a, m = body(F); old = ss(.25, 1., a); lop = .5 * _n(X, z, .13, s, 5); x = np.abs(X + .16 * lop); fr = ss(1.5, 5, y); side = ss(-1, 2, y); g = F.get('gaunt', 1.)
+    X, y, z = P[..., 0], P[..., 1] - 6.2, P[..., 2]; s = int(F['seed']); t, f, a, m = body(F); old = ss(.25, 1., a) * (.72 + .28 * m); lop = .5 * _n(X, z, .13, s, 5); x = np.abs(X + .16 * lop); fr = ss(1.5, 5, y); side = ss(-1, 2, y); g = F.get('gaunt', 1.)
     h = m * .15 * np.exp(-((z - 1.72 - .06 * x) / .48) ** 2) * ss(.4, 1.3, x) * ss(5.4, 3.8, x) * fr - .05 * ell(x, z, 0, .7, .9, .45) * m * fr # brow ridge, root of the nose
     h = h - (.05 + .30 * t * g + .10 * old) * ell(x, z, 6.5, 2.5, 1.3, 1.7) * side # temples
     h = h + (.07 + .20 * t * g + .04 * m) * np.exp(-((z + 2.15 + .12 * (x - 4.6)) / .62) ** 2) * ss(3.3, 4.6, x) * ss(8.0, 6.4, x) * side # cheekbone and its arch
@@ -25,7 +25,7 @@ def large(P, F):
     return h + (.075 * _n(X, z, .24, s) + .035 * _n(X, z, .55, s, 9) + .016 * _n(X, z, 1.25, s, 17)) * ss(-3, 3, y) * ss(6.5, 5., np.abs(z - .6) * .72) # nobody is smooth or even
 def folds(P, F):
     """creases of use and age; the mesh takes what it can, the normal picture the rest"""
-    X, y, z = P[..., 0], P[..., 1] - 6.2, P[..., 2]; s = int(F['seed']); t, f, a, m = body(F); r = np.random.default_rng(s + 5); sd = np.where(X > 0, 1, -1); x = np.abs(X); fr = ss(2., 5, y); w1 = _n(X, z, .75, s, 21); w2 = _n(X, z, 2.1, s, 23); br = np.clip(.62 + .75 * _n(X, z, .85, s, 29), 0, 1.3); lr = 1 + .22 * sd * r.uniform(-1, 1); A1 = ss(.10, .95, a); sun = F.get('sun', .3); Aw = np.clip(A1 * (.75 + .45 * sun), 0, 1.35)
+    X, y, z = P[..., 0], P[..., 1] - 6.2, P[..., 2]; s = int(F['seed']); t, f, a, m = body(F); r = np.random.default_rng(s + 5); sd = np.where(X > 0, 1, -1); x = np.abs(X); fr = ss(2., 5, y); w1 = _n(X, z, .75, s, 21); w2 = _n(X, z, 2.1, s, 23); br = np.clip(.62 + .75 * _n(X, z, .85, s, 29), 0, 1.3); lr = 1 + .22 * sd * r.uniform(-1, 1); A1 = ss(.10, .95, a) * (.80 + .20 * m); sun = F.get('sun', .3); Aw = np.clip(A1 * (.75 + .45 * sun), 0, 1.35)
     xn = np.interp(z, [-9.6, -8.6, -7.6, -6.9, -6.0, -5.2, -4.5], [3.75, 3.70, 3.45, 3.15, 2.65, 2.18, 1.82]) + .10 * w1 + .10 * sd * r.uniform(-1, 1); d = x - xn; en = ss(-9.2, -7.6, z) * ss(-4.3, -4.9, z) * fr * lr; h = crease(d, .115, (.035 + .115 * A1) * br) * en + (.03 + .13 * A1 + .05 * f) * np.exp(-((d - .50) / .40) ** 2) * en - .04 * A1 * np.exp(-((d + .35) / .3) ** 2) * en # nose to mouth
     xm = 2.72 + .20 * np.clip(-7.2 - z, 0, 4) + .07 * w1; h = h + crease(x - xm, .10, .085 * A1 ** 1.4 * br) * ss(-7.0, -7.5, z) * ss(-10.0, -8.9, z) * fr / np.maximum(lr, .7) # mouth corner down
     for i, (o, k) in enumerate(((.95, .050), (1.75, .040), (2.6, .028))): h = h + crease(x - xn - o - .10 * w1 - .05 * w2, .075, k * Aw ** 2 * (.4 + .6 * t + .3) * np.clip(.35 + 1.1 * _n(X, z, .6, s, 41 + i), 0, 1.2)) * ss(-9.6, -7.8, z) * ss(-2.6, -4.4, z) * side_(y) # long lines of thin cheeks

@@ -58,6 +58,8 @@ namespace BCMind
 		void PlayerTips(FName CastId, FName Mind, FName Place);
 		void PlayerJoins(FName CastId, FName Mind);
 		void PlayerJob(FName CastId, FName Mind, FName Place, int32 Cents);
+		/** Word of them has reached a town. */
+		void PlayerKnown(FName CastId, FName Town);
 		/** Robbed, hurt or threatened by a player. Weight 0 to 1. */
 		void PlayerHarms(FName CastId, FName Mind, int32 Cents, double Weight, bool bKnown);
 		void PlayerKills(FName CastId, FName Mind, bool bKnown);
@@ -65,6 +67,15 @@ namespace BCMind
 		void PlayerSells(FName CastId, FName Mind);
 		/** Somebody out of the crowd is a person from now on. */
 		FMind* MeetStranger(FName Id, const FString& Name, bool bFemale, int32 Age, FName Look, FName Place);
+
+		// ---- For whoever moves the bodies
+		void SetLive(FName Mind, bool bLive);
+		/** What they are doing goes on until this hour, however long the plan gave it. */
+		void Hold(FName Mind, double Until);
+		/** The next turn is theirs, now. */
+		void Hurry(FName Mind);
+		/** Whoever they are held to have robbed or shot, the street has arrested them. */
+		void Jail(FName Mind, FName Place, int32 Days);
 
 		// ---- Reading
 		const TArray<TUniquePtr<FMind>>& GetMinds() const { return Minds; }
@@ -107,6 +118,7 @@ namespace BCMind
 		const FBelief* Belief(const FMind& M, EKnow K, FName About) const;
 		void Urge(FMind& M, EWant K, FName Who, double Worth, double Days);
 		double Desperate(const FMind& M) const;
+		bool Live(const FMind& M, FName Other) const { const FMind* O = Find(Other); return M.bLive || (O && O->bLive); }
 		bool IsFree(const FMind* M) const { return M && M->State == EState::Free; }
 		double Far(const FMind& M, double X, double Z) const;
 		const FPlace* PlaceOf(const FMind& M) const { return M.At >= 0 ? &Places[M.At] : nullptr; }

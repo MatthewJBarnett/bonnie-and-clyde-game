@@ -654,7 +654,7 @@ namespace BCMind
 		{
 		case EWho::All: return true;
 		case EWho::Job: return M.Job >= 0;
-		case EWho::Crook: return M.Side == ESide::Crook || (M.Side == ESide::Fence && D.Wrong < 1.2) || (!M.bBound && M.Side == ESide::Citizen && MayTurn() && !(M.bResident && M.T[Conscience] > .42));
+		case EWho::Crook: return M.Side == ESide::Crook || (M.Side == ESide::Fence && D.Wrong < 1.2) || (!M.bBound && M.Side == ESide::Citizen && MayTurn() && !M.bResident);
 		case EWho::Law: return M.Side == ESide::Law;
 		case EWho::Fence: return M.Side == ESide::Fence;
 		case EWho::Gambler: return M.T[Patience] < .42 && M.T[Greed] > .5 && !M.bBound;
@@ -856,7 +856,7 @@ namespace BCMind
 			{
 				continue;
 			}
-			if ((D.Do == EDo::Leave && Now - LastLeft < 240.0) || (M.bBound && (D.Do == EDo::Leave || D.Cost > 9500 || D.Gives.K == TEXT("ring"))) || (D.Do == EDo::Shoot && Now - LastBlood < 240.0)
+			if ((D.Do == EDo::Leave && (Now - LastLeft < 240.0 || M.bResident || (Find(M.Spouse) && Find(M.Spouse)->bResident))) || (M.bBound && (D.Do == EDo::Leave || D.Cost > 9500 || D.Gives.K == TEXT("ring"))) || (D.Do == EDo::Shoot && Now - LastBlood < 240.0)
 				|| (M.bBlood && W.T == EWant::Even && W.Who == M.Foe && (D.Do == EDo::Peace || D.Do == EDo::Beat)))
 			{
 				continue;
@@ -1065,7 +1065,7 @@ namespace BCMind
 		const bool bCrook = M.Side == ESide::Crook || M.Side == ESide::Fence;
 		if (Id == TEXT("straight")) { return bCrook && (M.T[Conscience] > .3 || M.JailUntil > 0.0); }
 		if (Id == TEXT("big_job")) { return bCrook && M.T[Nerve] > .52; }
-		if (Id == TEXT("west")) { return !M.bBound && M.T[Warmth] > .2; }
+		if (Id == TEXT("west")) { return !M.bBound && !M.bResident && M.T[Warmth] > .2; }
 		if (Id == TEXT("content")) { return M.T[Greed] < .75 || M.bBound; }
 		if (Id == TEXT("watch")) { return M.T[Nerve] > .45 && !bCrook; }
 		if (Id == TEXT("office") || Id == TEXT("choir")) { return M.S[Charm] > .5 && !bCrook; }

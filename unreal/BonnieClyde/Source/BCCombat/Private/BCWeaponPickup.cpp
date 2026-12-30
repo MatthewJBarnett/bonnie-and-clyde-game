@@ -11,6 +11,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
+#include "Interfaces/BCRippleInterface.h"
 #include "Net/UnrealNetwork.h"
 
 ABCWeaponPickup::ABCWeaponPickup()
@@ -69,6 +70,26 @@ ABCWeaponPickup* ABCWeaponPickup::Drop(UWorld* World, uint8 InWeapon, uint8 InMo
 		Made->SetLifeSpan(300.f);
 	}
 	return Made;
+}
+
+void ABCWeaponPickup::MarkLeftBehind()
+{
+	bLeftBehind = true;
+	SetLifeSpan(600.f);
+}
+
+void ABCWeaponPickup::LifeSpanExpired()
+{
+	IBCRippleInterface* Ripples = bLeftBehind && HasAuthority() && FBCWeapons::Get(Weapon).IsGun() ? IBCRippleInterface::Get(this) : nullptr;
+	if (Ripples)
+	{
+		FBCRippleReport Report;
+		Report.Kind = TEXT("sold");
+		Report.Item = TEXT("gun");
+		Report.Position = GetActorLocation();
+		Ripples->ReportRipple(Report);
+	}
+	Super::LifeSpanExpired();
 }
 
 bool ABCWeaponPickup::TakeNearest(UBCCombatComponent* Taker)

@@ -7,6 +7,6 @@ for(const d of S.data){if(d.kind==='method')t('method',d.id,want(d.gives),d.who,
 const pair=o=>Object.entries(o||{}).map(x=>x.join(':')).join(',');
 for(const p of w.seeds.slice(0,w.seedCount)){const h=w.pl[p.homeAt.loc];t('seed',p.id,p.name,p.age,p.gender,p.homeAt.loc,h.x+p.homeAt.dx,h.z+p.homeAt.dz,p.haunt,p.job,['citizen','crook','fence','law'].indexOf(p.side),...Object.values(p.traits),...Object.values(p.skills),p.cash,p.ambition,(p.crew||[]).join(','),pair(p.feel),pair(p.tally),(p.has||[]).reduce((a,k)=>a|1<<HAVE.indexOf(k),0),p.love,(p.lost||'').replace(/_/g,' '),p.mouths||0,p.day||0,!!p.wing,!!p.bound,!!p.resident)}
 const lines=[];w.onTale=(m,e)=>lines.push(`${e.h.toFixed(3)} ${w.text(m,e)}`);
-const log=(n,f)=>{const o=w[f].bind(w);w[f]=(...a)=>{t('play',w.pd,n,...a);return o(...a)}};log('deed','playerDeed');log('gives','playerGives');log('tips','playerTips');log('seen','playerSeen');log('harms','playerHarms');log('sells','playerSells');log('kills','playerKills');log('stranger','meetStranger');
+const log=(n,f)=>{const o=w[f].bind(w);w[f]=(...a)=>{t('play',w.pd,n,...a);return o(...a)}};log('deed','playerDeed');log('gives','playerGives');log('tips','playerTips');log('seen','playerSeen');log('harms','playerHarms');log('sells','playerSells');log('kills','playerKills');log('stranger','meetStranger');log('known','playerKnown');
 for(let d=0;d<+days;d++){w.run(d*24+15);w.pd=d;S.play(w,style,d);w.run((d+1)*24+4)}
 fs.writeFileSync(file,out.join('\n')+'\n');console.log(lines.join('\n'));

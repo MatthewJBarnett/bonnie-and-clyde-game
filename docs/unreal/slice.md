@@ -33,6 +33,28 @@ The first `BC.Slice` builds `/Game/Generated/Slice/L_Grapevine` (`Content/Python
 **Going wrong:** a dead Frye, Askew or Loomis fails it. Everybody votes to try again: people, doors and drawers are as at the last checkpoint, sacks of the failed attempt are gone. After the robbery is done the money stays yours.
 **Joining late:** at any point; phase, task, markers, question, doors, robbery and sacks arrive with the state. Nobody has to restart.
 
+## The opening of the story
+`BC.Slice st_01_hot_chocolate [players] [ms] [loss]`, or `SLICE=st_01_hot_chocolate Scripts/play.sh 2`. The mission id chooses the stage, built once like the first one:
+| Stage | Missions |
+|---|---|
+| `L_WestDallas` | `st_01`, `st_01b`, `st_02`, `st_03`, `st_05b` |
+| `L_Grapevine` | `st_04`, `st_05`, `bk_grapevine` |
+| `L_Stringtown` | `st_06` |
+
+What comes before the chosen chapter counts as done. A chapter without a giver begins by itself.
+| # | st_01, alone | Expect |
+|---|---|---|
+| 1 | Start | no page to choose a character; Bonnie in the cafe, the first scene |
+| 2 | Coffee pot and five plates | they stand on tables, not on the floor. Standing still for four seconds shows how to walk, a prompt left alone shows which key, each once |
+| 3 | Nell's Ford to the store | the goal is on the road before the store; the driving keys are shown to somebody who does not drive off |
+| 4 | Milk, sugar, stove, Clyde | his scene in the kitchen |
+| 5 | Clyde's car | he gets in too, and is in the car in the later scenes |
+| 6 | Levee road, the man behind you | a deputy follows; get 100 metres and more away |
+| 7 | Cement works, Swiss Avenue | roll past the porch; being seen is another way on, not the end |
+| 8 | Emma's house | last scene, next chapter |
+
+With friends: everybody picks a character; whoever plays Clyde is Clyde and no second one appears. If the crew has more people than the car has seats, another car stands behind it.
+
 ## The automatic test
 `Scripts/test_slice.sh` plays by itself and prints one line per step. One name runs one test:
 | Name | |
@@ -40,6 +62,7 @@ The first `BC.Slice` builds `/Game/Generated/Slice/L_Grapevine` (`Content/Python
 | `Alone`, `TwoPlayers` | the front door; the second program joins with 50 ms each way and 1% loss |
 | `Con`, `Night` | the other two ways in. The lock games are seen to open and then skipped |
 | `Drive` | gets in and drives 800 m towards Grapevine with W, A, S, D, no teleport |
+| `Opening` | `st_01`, alone, from the first second: the story begins by itself, the player is Bonnie, plates, car, gates, Clyde rides along, the deputy. Needs `L_WestDallas` |
 | `Cell` | the guest puts the hands up, is arrested, searched and asked, talks to the next cell, looks out of the window; the host opens the cell |
 
 ```

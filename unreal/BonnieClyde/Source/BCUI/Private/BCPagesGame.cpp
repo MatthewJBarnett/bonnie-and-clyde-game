@@ -1,5 +1,8 @@
 // Pages opened while playing: pause, map, journal, newspaper, shop, crew, mission offers and results, questions.
 
+#include "BCGameFramework.h"
+#include "Engine/World.h"
+#include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "BCInputSubsystem.h"
 #include "BCUISubsystem.h"
@@ -1307,6 +1310,63 @@ namespace
 
 		FBCUIChoice Choice;
 	};
+
+	/** What came of it: one line after another, on black. */
+	class SBCEpiloguePage : public SBCPage
+	{
+	protected:
+		virtual void Prepare() override
+		{
+			Lines.Reset();
+			if (const IBCRippleInterface* Ripples = IBCRippleInterface::Get(UI()->GetPlayWorld()))
+			{
+				Ripples->GetEpilogue(Lines);
+			}
+			const ABCGameState* State = UI()->GetPlayWorld()->GetGameState<ABCGameState>();
+			const FDateTime Today = FDateTime(1932, 3, 1) + FTimespan::FromDays(State ? State->Day : 0);
+			static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
+			DateText = FString::Printf(TEXT("%d %s %d"), Today.GetDay(), Months[Today.GetMonth() - 1], Today.GetYear());
+		}
+
+		virtual void Refresh(float DeltaTime) override
+		{
+			Age += DeltaTime;
+			if (Shown < Lines.Num() && Age > 0.6f + 3.4f * static_cast<float>(Shown))
+			{
+				++Shown;
+				RebuildLater();
+			}
+		}
+
+		virtual TSharedRef<SWidget> Build() override
+		{
+			const FLinearColor Pale(0.80f, 0.74f, 0.62f);
+			const TSharedRef<SVerticalBox> Page = SNew(SVerticalBox);
+			Page->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 26.f)[ Words(DateText, EFace::Text, 16.f, Pale, ETextJustify::Center) ];
+			const TSharedRef<SScrollBox> List = Scroll();
+			for (int32 Index = 0; Index < Shown && Index < Lines.Num(); ++Index)
+			{
+				List->AddSlot().Padding(0.f, 0.f, 0.f, 16.f)[ Words(Lines[Index], EFace::Text, 20.f, Pale, ETextJustify::Center, true) ];
+			}
+			Page->AddSlot().FillHeight(1.f)[ List ];
+			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
+			Page->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 20.f, 0.f, 0.f)
+			[
+				Button(TEXT("on"), Words(TEXT("Go on"), EFace::Bold, 16.f, Pale), [Weak]() { Weak->PageClosed(EBCUIPage::Epilogue); }, true, EBCButton::Dark)
+			];
+			SetFirst(TEXT("on"));
+			return SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(FLinearColor(0.004f, 0.004f, 0.004f, 0.97f)).HAlign(HAlign_Center).VAlign(VAlign_Center)
+			[
+				SNew(SBox).WidthOverride(820.f).HeightOverride(620.f)[ Page ]
+			];
+		}
+
+	private:
+		TArray<FString> Lines;
+		FString DateText;
+		float Age = 0.f;
+		int32 Shown = 0;
+	};
 }
 
 TSharedPtr<SBCPage> BCPages::MakeGame(EBCUIPage Page, UBCUISubsystem& Owner)
@@ -1323,6 +1383,7 @@ TSharedPtr<SBCPage> BCPages::MakeGame(EBCUIPage Page, UBCUISubsystem& Owner)
 	case EBCUIPage::Briefing:
 	case EBCUIPage::Result: return SNew(SBCMissionPage, Owner, Page);
 	case EBCUIPage::Choice: return SNew(SBCChoicePage, Owner, Page);
+	case EBCUIPage::Epilogue: return SNew(SBCEpiloguePage, Owner, Page);
 	default: return nullptr;
 	}
 }

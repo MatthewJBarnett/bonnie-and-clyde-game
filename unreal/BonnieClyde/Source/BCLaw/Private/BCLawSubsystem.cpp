@@ -1737,7 +1737,10 @@ void UBCLawSubsystem::PublishPlayers()
 	}
 	if (UBCLawStateComponent* Component = StateComponent.Get())
 	{
-		Component->SetHunter(Hamer->GetStage(), Hamer->GetExpectedPlace());
+		// That he has been hired was in the papers. How near he is, players know while they remember what stood in his notebook.
+		const IBCWordInterface* Word = IBCWordInterface::Get(this);
+		const bool bRead = !Word || (Word->GetDesk().Node == TEXT("hamer") && Day() * 24.0 - Word->GetDesk().Hours <= 72.0);
+		Component->SetHunter(bRead ? Hamer->GetStage() : FMath::Min(Hamer->GetStage(), 1), Hamer->GetExpectedPlace());
 	}
 }
 

@@ -63,6 +63,10 @@ UBCLifePlayerComponent* UBCLifeSubsystem::ComponentOf(APlayerState* Player) cons
 
 FString UBCLifeSubsystem::Line(FBCResidentState& Resident, FName Kind)
 {
+	if (Resident.Generation > 0)
+	{
+		return SuccessorLine(Resident);
+	}
 	TArray<const FString*, TInlineAllocator<8>> Newer;
 	for (const FBCLaterLine& Later : Resident.Data->Later)
 	{
@@ -110,6 +114,10 @@ FString UBCLifeSubsystem::Greeting(FBCResidentState& Resident, const FBCLifePlay
 	const float Opinion = OpinionOf(Resident, Player.CastId);
 	const float Friend = UBCLifeSettings::Get().FriendAt;
 	const float Time = Now();
+	if (Resident.Generation > 0)
+	{
+		return SuccessorLine(Resident);
+	}
 
 	// A letter was delivered for them.
 	if (Resident.Favour == EBCFavourStage::Done && Person.Favour.Kind == TEXT("letter") && !Resident.SaidAbout.Contains(TEXT("thanks")))
@@ -228,7 +236,7 @@ FString UBCLifeSubsystem::Gossipy(const FBCLifeFact& Fact, const FBCKnownFact& K
 		}
 	}
 	const FBCResidentData* Victim = Data().Find(Public.Victim);
-	const FString Whom = Victim ? Victim->Name : Public.DeadName.IsEmpty() ? FString(TEXT("a man")) : Public.DeadName;
+	const FString Whom = !Public.DeadName.IsEmpty() ? Public.DeadName : Victim ? Victim->Name : FString(TEXT("a man"));
 	const FString PlaceText = BCLife::PlaceName(this, Public.Place);
 	const FString Where = PlaceText.IsEmpty() ? FString(TEXT("out on the road")) : TEXT("at ") + PlaceText;
 	FString What;
@@ -331,7 +339,7 @@ FString UBCLifeSubsystem::News(FBCResidentState& Resident, const FBCLifePlayer& 
 	TArray<const FBCResidentRumour*, TInlineAllocator<8>> Rumours;
 	for (const FBCResidentRumour& Rumour : Resident.Data->Rumours)
 	{
-		if (IsOpen(Rumour.Gate))
+		if (Resident.Generation == 0 && IsOpen(Rumour.Gate))
 		{
 			Rumours.Add(&Rumour);
 		}
@@ -455,7 +463,7 @@ void UBCLifeSubsystem::Offer(FBCResidentState& Resident, const FBCLifePlayer& Pl
 			Add(TEXT("give"), FString::Printf(TEXT("Give %s"), *BCLife::Money(Favour.Cents)), Purse >= Favour.Cents);
 		}
 	}
-	if (Person.Secrets.ContainsByPredicate([&](const FBCResidentSecret& Secret)
+	if (Resident.Generation == 0 && Person.Secrets.ContainsByPredicate([&](const FBCResidentSecret& Secret)
 		{
 			return Secret.Find == EBCSecretFind::Trust && IsOpen(Secret.Gate) && Opinion >= Secret.MinTrust && !Mine.Secrets.ContainsByPredicate([&](const FBCLifeSecret& Known) { return Known.Id == Secret.Id; });
 		}))
@@ -881,7 +889,7 @@ void UBCLifeSubsystem::StepHidden(float DeltaTime)
 			const float Nerve = 0.5f * Host->Data->Traits.Brave + 0.3f * Host->Data->Traits.Loyal + 0.004f * OpinionOf(*Host, Pair.Key);
 			if (FMath::FRand() > 0.82f + 0.25f * Nerve)
 			{
-				Tell(*Player, FString::Printf(TEXT("%s lost their nerve"), *Host->Data->Name), true);
+				Tell(*Player, FString::Printf(TEXT("%s lost their nerve"), *NameOf(*Host)), true);
 				Out.Add(Pair.Key);
 			}
 			continue;

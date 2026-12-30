@@ -1086,7 +1086,7 @@ void FBCSliceBot::PlayRace(const ABCMissionRun& Now)
 		const APawn* Theirs = BCMissionWorld::VehicleOf(Now.FindActor(TEXT("clyde_guest")));
 		Say(Car && Theirs == Car, TEXT("Clyde rides along"));
 	}
-	const FBCMissionMarker* Gate = Now.Markers.FindByPredicate([](const FBCMissionMarker& Marker) { return Marker.Kind == EBCMarkerKind::Goal; });
+	const FBCMissionMarker* Gate = Now.Markers.FindByPredicate([](const FBCMissionMarker& Marker) { return Marker.Kind == EBCMarkerKind::Gate; });
 	if (!Gate || T < 9.0 || Clock() - Moved < 3.0)
 	{
 		return;

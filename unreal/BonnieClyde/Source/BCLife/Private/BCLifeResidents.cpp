@@ -14,6 +14,7 @@
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 
 namespace
@@ -493,8 +494,8 @@ void UBCLifeSubsystem::Embody(FBCResidentState& Resident)
 
 	FBCAISpawn Spawn;
 	Spawn.Id = Person.Id;
-	Spawn.Name = Person.Name;
-	Spawn.Seed = static_cast<int32>(Person.Seed);
+	Spawn.Name = NameOf(Resident);
+	Spawn.Seed = Resident.Generation > 0 ? Resident.StandSeed : static_cast<int32>(Person.Seed);
 	const UBCLifeSettings& Settings = UBCLifeSettings::Get();
 	const FName* Dress = Settings.Looks.Find(Person.Id);
 	Dress = Dress ? Dress : Settings.Looks.Find(Person.Preset);
@@ -871,6 +872,14 @@ void UBCLifeSubsystem::Die(FBCResidentState& Resident, AActor* By)
 	{
 		return;
 	}
+	if (Resident.Data->bEssential)
+	{
+		// The story needs them: badly hurt, and two days in bed.
+		Resident.Fate = EBCFate::Hurt;
+		Resident.FateUntil = Now() + 48.f;
+		Resident.PlanKey = -1;
+		return;
+	}
 	const FName Id = Resident.Data->Id;
 	AActor* Body = Resident.Body.Get();
 	Resident.Fate = EBCFate::Dead;
@@ -895,17 +904,80 @@ void UBCLifeSubsystem::Die(FBCResidentState& Resident, AActor* By)
 		Record.ShutUntil = FMath::Max(Record.ShutUntil, Now() + 60.f);
 		Record.KeeperDied = Now();
 	}
+	PublishDead();
+	PublishPlaces();
+	Raise(TEXT("BC.Event.Life.Died"), By, Body, Resident.Position, Id);
+}
+
+void UBCLifeSubsystem::PublishDead()
+{
+	// Whoever has a successor is still dead.
 	TArray<FName> Dead;
 	for (const TSharedPtr<FBCResidentState>& Entry : People)
 	{
-		if (!Entry->IsAlive())
+		if (!Entry->IsAlive() || Entry->Generation > 0)
 		{
 			Dead.Add(Entry->Data->Id);
 		}
 	}
 	StateComponent->SetDead(Dead);
-	PublishPlaces();
-	Raise(TEXT("BC.Event.Life.Died"), By, Body, Resident.Position, Id);
+}
+
+FString UBCLifeSubsystem::NameOf(const FBCResidentState& Resident) const
+{
+	return Resident.Generation > 0 && !Resident.StandName.IsEmpty() ? Resident.StandName : Resident.Data->Name;
+}
+
+FString UBCLifeSubsystem::SuccessorLine(FBCResidentState& Resident) const
+{
+	static const FName Hello(TEXT("successor"));
+	if (!Resident.StandLine.IsEmpty() && !Resident.SaidAbout.Contains(Hello))
+	{
+		Resident.SaidAbout.Add(Hello);
+		return Resident.StandLine;
+	}
+	// Nothing of what the dead one used to say.
+	static const TCHAR* const Lines[] = { TEXT("I'm still finding where things are. It was all in somebody else's head."), TEXT("People come in and look at me, and then they look at the floor. What can I get you?"), TEXT("I've left the hat on the hook. It isn't mine to move."), TEXT("They tell me it was done differently before. I expect it was."), TEXT("Yes? I'm new here. Everybody tells me so.") };
+	Resident.LastLine = (Resident.LastLine + 1 + UE_ARRAY_COUNT(Lines)) % UE_ARRAY_COUNT(Lines);
+	return Lines[Resident.LastLine];
+}
+
+void UBCLifeSubsystem::StepSuccessors()
+{
+	const IBCRippleInterface* Ripples = IBCRippleInterface::Get(this);
+	bool bChanged = false;
+	for (const TSharedPtr<FBCResidentState>& Entry : People)
+	{
+		FBCResidentState& Resident = *Entry;
+		FBCStandIn Next;
+		if (!Ripples || Resident.IsAlive() || !Ripples->GetStandIn(Resident.Data->Id, Next) || !Next.bHere || Next.Generation <= Resident.Generation)
+		{
+			continue;
+		}
+		// Another person, who has never seen any of them.
+		Resident.Generation = Next.Generation;
+		Resident.StandName = Next.Name;
+		Resident.StandLine = Next.Line;
+		Resident.StandSeed = Next.Seed;
+		Resident.Fate = EBCFate::Fine;
+		Resident.FateUntil = 0.f;
+		Resident.Opinion.Reset();
+		Resident.Known.Reset();
+		Resident.Seen.Reset();
+		Resident.Met.Reset();
+		Resident.SaidAbout.Reset();
+		Resident.SilentUntil = 0.f;
+		Resident.Favour = EBCFavourStage::Done;
+		Resident.FavourBy = NAME_None;
+		Resident.LastLine = INDEX_NONE;
+		Resident.Body.Reset();
+		Resident.PlanKey = -1;
+		bChanged = true;
+	}
+	if (bChanged)
+	{
+		PublishDead();
+	}
 }
 
 // ---------------------------------------------------------------- lent to missions

@@ -40,9 +40,12 @@ STAGES = {
                         ways=(('dallas_boxing', 'grapevine_bank'), ('grapevine_bank', 'grapevine_road'), ('grapevine_store', 'west_dallas'), ('dallas_boxing', 'barrow_station'), ('west_dallas', 'barrow_station'), ('dallas_boxing', 'dallas_police'))),
     # The first three chapters of the story: the cafe, Nell's kitchen, the levee road, Swiss Avenue, Emma's house, the jail, the freight yard, the Star.
     'L_WestDallas': dict(start='dallas_cafe', needed=('dallas_cafe', 'west_dallas_store', 'parker_house', 'dallas_mansion', 'dallas_court', 'dallas_station', 'barrow_station', 'dallas_garage', 'dallas_jazz', 'dallas_police'),
-                         stops=('cement_works',), town='west_dallas', fine='west_dallas_store',
+                         stops=('cement_works', 'love_field'), town='west_dallas', fine='west_dallas_store',
                          ways=(('dallas_cafe', 'west_dallas_store'), ('west_dallas_store', 'cement_works'), ('cement_works', 'dallas_mansion'), ('west_dallas_store', 'parker_house'), ('dallas_cafe', 'dallas_court'), ('dallas_court', 'dallas_mansion'),
-                               ('dallas_court', 'dallas_station'), ('barrow_station', 'dallas_garage'), ('dallas_garage', 'dallas_jazz'), ('dallas_cafe', 'dallas_police'), ('dallas_mansion', 'parker_house'))),
+                               ('dallas_court', 'dallas_station'), ('barrow_station', 'dallas_garage'), ('dallas_garage', 'dallas_jazz'), ('dallas_cafe', 'dallas_police'), ('dallas_mansion', 'parker_house'), ('dallas_jazz', 'love_field'))),
+    # The dance, the highway to the state line, and Emma's kitchen at the end.
+    'L_Stringtown': dict(start='stringtown_dance', needed=('stringtown_dance', 'state_line_store', 'parker_house'), stops=(), town='stringtown', fine='stringtown_dance',
+                         ways=(('stringtown_dance', 'state_line_store'),)),
 }
 MARGIN = 26000          # cm of ground on both sides of the roads people drive; the police come from up to 210 m
 STEP = 2                # metres between two points of the ground; 1 near Main Street of Grapevine, so that ruts can exist

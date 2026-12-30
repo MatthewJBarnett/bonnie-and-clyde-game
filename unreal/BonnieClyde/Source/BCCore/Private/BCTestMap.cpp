@@ -26,7 +26,8 @@ FName BCTestMap::GetSliceMission(const UWorld* World)
 	}
 	if (Wanted.IsEmpty())
 	{
-		Wanted = World && World->GetOutermost()->GetName().Contains(TEXT("WestDallas")) ? TEXT("st_01_hot_chocolate") : TEXT("bk_grapevine");
+		const FString Map = World ? World->GetOutermost()->GetName() : FString();
+		Wanted = Map.Contains(TEXT("WestDallas")) ? TEXT("st_01_hot_chocolate") : Map.Contains(TEXT("Stringtown")) ? TEXT("st_06_stringtown") : TEXT("bk_grapevine");
 	}
 	return FName(*Wanted);
 }

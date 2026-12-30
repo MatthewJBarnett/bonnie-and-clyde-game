@@ -3,7 +3,6 @@
 #include "BCMissionRun.h"
 
 #include "BCDataSubsystem.h"
-
 #include "BCGameFramework.h"
 #include "BCMissionProp.h"
 #include "BCMissionSettings.h"
@@ -917,7 +916,7 @@ bool ABCMissionRun::TickEnter(const FBCStageDef& Stage, float DeltaSeconds)
 			break;
 		}
 	}
-	if (Members.Num() > 1 && Wanted && Stage.Type == EBCStageType::Enter)
+	if (Members.Num() > 1 && Wanted)
 	{
 		ParkSpareCars(Wanted);
 	}

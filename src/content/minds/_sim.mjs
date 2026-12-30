@@ -10,6 +10,7 @@ export function play(w,style,d){const r=n=>h01(hash(w.seed,d),n),pick=(a,n)=>a[M
  if(style==='kind'){if(d%14===6){const p=pick(banks,2);w.playerDeed('bank',who,p.id,Math.floor(p.cash*.4),r(5)<.5)}if(d%4===1){const m=pick(w.minds.filter(m=>m.st===FREE&&!m.bound&&(m.cash<400||m.side==='crook')),4);if(m)w.playerGives(who,m.id,2500)}}
  if(style==='partner'&&d%5===2){const m=pick(w.minds.filter(m=>m.st===FREE&&m.side==='crook'),6);if(m)w.playerTips(who,m.id,pick(shops,7).id)}
  if(style==='rough'){const m=pick(w.minds.filter(m=>m.st===FREE&&!m.bound),6);if(d%7===2)w.playerHarms(who,m.id,1500,.8,r(9)<.7);if(d%11===3)w.playerSells(who,m.id);if(d===40)w.playerKills(who,m.id,true);if(d%10===5)w.meetStranger('crowd_'+d*37,'Alma Pickett','f',31,'dallas_market')}
+ if((style==='loud'||style==='rough')&&d%8===0)w.playerKnown(who,pick(w.places.filter(p=>p.type==='town'),10).id);
  if(style!=='none')w.playerSeen(who,pick(w.places.filter(p=>['speakeasy','cafe','store'].includes(p.type)),8).id,style==='quiet'?0:9000)}
 export const make=(seed,style='none')=>new Minds({data,places,residents,seed,host:{meet:(m,what)=>style==='none'?null:what==='propose'?false:what==='inform'?true:h01(m.seed,m.rolls)<.5}});
 export function run(seed,style){const w=make(seed,style);w.all=[];w.stats={};w.onTale=(m,e)=>{w.all.push([m,e]);w.stats[e.id]=(w.stats[e.id]||0)+1};w.low=1;w.crooks=[];

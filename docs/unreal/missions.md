@@ -16,6 +16,13 @@ Written, not compiled. The data (`missions.json`, `encounters.json`, `collectibl
 ## For other modules (`IBCMissionsInterface`)
 `GetMissionView`, `IsMissionDone`, `StartMission`, `SetFlag`, `AddFame`, `AddSympathy`, `IsMissionActor`, `SetEncountersBlocked`. The interface asks the component as an `IBCUIProvider`; the save system as an `IBCSaveable` called `missions`. Events: `Config/Tags/missions.ini`.
 
+## What the runner does by itself
+- A task for somebody at the wheel whose place is a house, or the front of one, moves to the nearest road when that is further off than the circle (`CarGoal`, up to 130 m). `back`, `in` and bare points stay as written.
+- One of the known faces who speaks during a task on the move comes along by themselves (`BringCompany`), and is fetched for a scene when left more than 60 m behind.
+- Several pickups inside a house stand on tables, in front of its `seat` marks.
+- More members than seats: another car is parked behind the one the task names (`ParkSpareCars`).
+- A giver or a person who is dead is followed by their stand-in (`IBCRippleInterface`): offer, name, looks, first words. A chapter of the story never waits for one. Encounters that need a `rip_` flag are chosen before all others.
+
 ## Playing together
 - Who starts a story mission takes everybody along; a side mission takes friends within 60 m. The others get an invitation. Somebody new in the game joins the story, or work beside them, at once. Two missions can run. A mission brings its own weather only when everybody on the server is in it.
 - Any member can meet a goal. `switch` and `setup.character` change the body only when one person plays alone; together the player with that character sees "This part is yours". Characters nobody plays stand in for scenes.

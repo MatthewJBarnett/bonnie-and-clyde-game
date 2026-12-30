@@ -75,7 +75,7 @@ buy_land|have:land|all|courthouse,bank|3 day|1|cash:42000|cost=42000 do=buy look
 // ---- things that come up: somebody to pay back, warn, sell, rob
 talk_it_out|even|all|who|2 evening|1||low=1.5 do=peace look=talk
 beat_him|even|all|who|1 evening|1||risk=.22 bad=60 wrong=1.2 skill=guns do=beat look=fight
-tell_the_law|even|all|police|2 day|1||low=.8 wrong=.3 do=inform look=phone
+tell_the_law|even|all|police|2 day|1||low=.8 do=inform look=phone
 shoot_him|even|killer|who|1 evening|1|have:gun|risk=.3 bad=300 wrong=2.6 skill=guns do=shoot look=fight
 sell_him|sold|all|police|1 day|1||wrong=.8 do=inform look=phone
 hold_him_up|took|crook|who|1 night|1|have:gun|risk=.2 bad=170 wrong=1.4 skill=guns do=ambush look=rob

@@ -223,7 +223,8 @@ bool UBCLifePlayerComponent::GetUIChoice(const APlayerController* Player, FBCUIC
 	if (!Talk.Resident.IsNone())
 	{
 		Out.Id = TalkChoice;
-		Out.Speaker = Other ? Other->Name : FString();
+		const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
+		Out.Speaker = Other && Life ? Life->GetResidentName(Talk.Resident) : FString();
 		Out.Question = Talk.Line;
 		for (const FBCLifeOption& Option : Talk.Options)
 		{
@@ -277,7 +278,8 @@ void UBCLifePlayerComponent::GetUIJournal(const APlayerController* Player, TArra
 		Entry.Id = FName(*(TEXT("life_") + Friend.Resident.ToString()));
 		Entry.Kind = EBCUIJournalKind::Person;
 		Entry.State = Friend.bDead ? EBCUIJournalState::Failed : Friend.bFavourOpen ? EBCUIJournalState::Active : Friend.bFavourDone ? EBCUIJournalState::Done : EBCUIJournalState::Open;
-		Entry.Title = Resident->Name;
+		const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
+		Entry.Title = Life ? Life->GetResidentName(Friend.Resident) : Resident->Name;
 		Entry.LocationId = Resident->Life.Work.bHouse ? NAME_None : Resident->Life.Work.Place;
 		FString Text = Friend.bDead ? FString(TEXT("Dead.")) : FString(Standing(Friend.Opinion));
 		if (Friend.bInformer && !Friend.bDead)

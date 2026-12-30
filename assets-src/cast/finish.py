@@ -1,0 +1,93 @@
+"""From the modelled person to the files Unreal reads: UVs, baked textures, the shared skeleton, export and a check of the result.
+Writes SourceArt/cast/<id>/body.glb (body, head, hair, clothes, one skeleton) and SourceArt/cast/<id>/hat_<name>.glb (rigid, in the space of the `hat` bone). Contract: docs/unreal/character.md and people.md."""
+import bpy, math, os, sys, time, json, numpy as np, kit
+from mathutils import Matrix
+OUT = os.path.join(kit.ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'cast')
+SIZE = {'head': 4096, 'body': 2048, 'jacket': 4096, 'trousers': 4096, 'waistcoat': 2048, 'shirt': 1024, 'tie': 1024, 'shoes': 2048, 'hat': 2048}
+
+def rig(p):
+    for d in (os.path.join(kit.ROOT, 'assets-src', 'characters'), os.path.join(kit.ROOT, '.tmp', 'rig')):
+        if os.path.exists(os.path.join(d, 'rig.py')): sys.path.append(d); break
+    from rig import armature
+    return armature(p)
+
+def edit(o, fn):
+    kit.select([o]); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); fn(); bpy.ops.object.mode_set(mode='OBJECT')
+
+def unwrap(o, keep):
+    """keep: the base's own layout, evened out so that every part of the skin gets the same number of pixels; otherwise cut by angle"""
+    if keep: edit(o, lambda: (bpy.ops.uv.select_all(action='SELECT'), bpy.ops.uv.average_islands_scale(), bpy.ops.uv.pack_islands(margin=.004)))
+    else: edit(o, lambda: bpy.ops.uv.smart_project(angle_limit=math.radians(80), island_margin=.0015, area_weight=.6))
+
+def even_uv(p, faces, tfaces, weight=None):
+    """a new layout for the head on the base's seams, stretched as little as possible. Returns (tfaces, uvs) for figure.piece"""
+    ids = np.unique([i for f in faces for i in f]); mp = np.full(len(p.co), -1); mp[ids] = np.arange(len(ids)); o = kit.mesh('uv_', p.co[ids].tolist(), [[int(mp[i]) for i in f] for f in faces]); me = o.data; l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', np.array([p.T[i] for f in tfaces for i in f], 'f4').ravel())
+    edit(o, lambda: (bpy.ops.uv.select_all(action='SELECT'), bpy.ops.uv.seams_from_islands(), bpy.ops.uv.unwrap(method='MINIMUM_STRETCH', iterations=40, no_flip=True, margin=.004)))
+    q = np.empty(len(me.loops) * 2, 'f4'); me.uv_layers[0].data.foreach_get('uv', q); q = q.reshape(-1, 2); bpy.data.objects.remove(o); k = 0; T = []
+    for f in faces: T.append(list(range(k, k + len(f)))); k += len(f)
+    return T, q
+
+def picture(o, kind, size, samples):
+    """bakes one channel of all materials of o into one picture"""
+    s = bpy.context.scene; s.cycles.samples = samples; im = bpy.data.images.new('bake', size, size, alpha=False, float_buffer=False); undo = []
+    if kind != 'color': im.colorspace_settings.name = 'Non-Color'
+    for m in o.data.materials:
+        t = m.node_tree; b = kit.principled(m); out = next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL'); n = t.nodes.new('ShaderNodeTexImage'); n.image = im; t.nodes.active = n; undo.append((t, n, None, None, None))
+        if kind in ('color', 'rough'):
+            e = t.nodes.new('ShaderNodeEmission'); k = b.inputs['Base Color' if kind == 'color' else 'Roughness']
+            if k.is_linked: t.links.new(k.links[0].from_socket, e.inputs[0])
+            else: v = k.default_value; e.inputs[0].default_value = tuple(v) if kind == 'color' else (v, v, v, 1)
+            t.links.new(e.outputs[0], out.inputs[0]); undo[-1] = (t, n, e, b, out)
+    kit.select([o]); bpy.ops.object.bake(type='NORMAL' if kind == 'normal' else 'EMIT', margin=max(4, size // 256), use_clear=True)
+    for t, n, e, b, out in undo:
+        t.nodes.remove(n)
+        if e: t.links.new(b.outputs[0], out.inputs[0]); t.nodes.remove(e)
+    a = np.empty(size * size * 4, 'f4'); im.pixels.foreach_get(a); bpy.data.images.remove(im); return a.reshape(size, size, 4)
+
+def keep(name, a, folder, srgb, quality=93):
+    """writes the picture next to the build and loads it back, so that the export carries the small file"""
+    h, w = a.shape[:2]; im = bpy.data.images.new(name, w, h, alpha=False); im.colorspace_settings.name = 'sRGB' if srgb else 'Non-Color'; im.pixels.foreach_set(a.astype('f4').ravel()); im.file_format = 'JPEG'; im.filepath_raw = os.path.join(folder, name + '.jpg'); im.save(quality=quality); f = im.filepath_raw; bpy.data.images.remove(im); im = bpy.data.images.load(f); im.name = name; im.colorspace_settings.name = 'sRGB' if srgb else 'Non-Color'; return im
+
+def bake(o, matname, size, folder, sss=None, spec=.4):
+    """replaces the painted materials of o by one with textures"""
+    t0 = time.time(); c = picture(o, 'color', size, 2); r = picture(o, 'rough', size, 2)[..., 0]; n = picture(o, 'normal', size, 2); orm = np.ones((size, size, 4), 'f4'); orm[..., 1] = r; orm[..., 2] = 0
+    base = o.name.replace('.', '_'); C, N, M = keep(base + '_color', c, folder, True), keep(base + '_normal', n, folder, False, 96), keep(base + '_orm', orm, folder, False); o.data.materials.clear(); m = bpy.data.materials.new(matname); m.use_nodes = True; t = m.node_tree; b = kit.principled(m); tx = []
+    for im in (C, N, M): q = t.nodes.new('ShaderNodeTexImage'); q.image = im; tx.append(q)
+    t.links.new(tx[0].outputs[0], b.inputs['Base Color']); nm = t.nodes.new('ShaderNodeNormalMap'); t.links.new(tx[1].outputs[0], nm.inputs[1]); t.links.new(nm.outputs[0], b.inputs['Normal']); sp = t.nodes.new('ShaderNodeSeparateColor'); t.links.new(tx[2].outputs[0], sp.inputs[0]); t.links.new(sp.outputs[1], b.inputs['Roughness']); t.links.new(sp.outputs[2], b.inputs['Metallic'])
+    b.inputs['Specular IOR Level'].default_value = spec
+    if sss: b.inputs['Subsurface Weight'].default_value = 1; b.inputs['Subsurface Radius'].default_value = sss[0]; b.inputs['Subsurface Scale'].default_value = sss[1]
+    o.data.materials.append(m); o.data.polygons.foreach_set('material_index', np.zeros(len(o.data.polygons), 'i4')); print('BAKED', o.name, size, round(time.time() - t0, 1), 's'); return o
+
+def join_keyed(name, objs):
+    """joins parts that have expressions; every part keeps its own share of each"""
+    names = [k.name for o in objs if o.data.shape_keys for k in o.data.shape_keys.key_blocks]; names = list(dict.fromkeys(names)); parts = []
+    for o in objs:
+        n = len(o.data.vertices); r = np.empty(n * 3, 'f4'); o.data.vertices.foreach_get('co', r); K = {}
+        if o.data.shape_keys:
+            for k in o.data.shape_keys.key_blocks: c = np.empty(n * 3, 'f4'); k.data.foreach_get('co', c); K[k.name] = c
+            o.shape_key_clear()
+        parts.append((r, K))
+    kit.select(objs); bpy.ops.object.join(); o = objs[0]; o.name = o.data.name = name + '_'; [bpy.data.meshes.remove(m) for m in list(bpy.data.meshes) if m.users == 0]; o.name = o.data.name = name
+    for k in names: b = o.shape_key_add(name=k); b.value = 0; b.data.foreach_set('co', np.concatenate([K.get(k, r) for r, K in parts]))
+    return o
+
+def limit_weights(o, n=8):
+    kit.select([o]); bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=n); bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
+
+def export(who, p, parts, hats, scale=1.):
+    """parts: name -> object. Textures at `scale` of their full size"""
+    folder = os.path.join(kit.ROOT, '.tmp', 'cast', who); os.makedirs(folder, exist_ok=True); dst = os.path.join(OUT, who); os.makedirs(dst, exist_ok=True); arm = rig(p); arm.name = who; skin = ((1., .42, .25), .0019); t0 = time.time()
+    extra = parts.pop('_with_head')
+    for n, o in parts.items():
+        k = 'head' if n == 'head' else 'body' if n == 'body' else n.split('_')[-1]
+        if n.startswith('hair'): continue
+        if n != 'head': unwrap(o, n == 'body')
+        bake(o, {'head': 'skin_head', 'body': 'skin_hands', 'shirt': 'cotton_shirt', 'tie': 'silk_tie', 'shoes': 'leather_shoes'}.get(k, 'wool_' + k), max(256, int(SIZE.get(k, 1024) * scale)), folder, skin if k in ('head', 'body') else None)
+    parts['head'] = join_keyed('head', [parts['head'], *extra])
+    for n, o in parts.items():
+        o.parent = arm; m = o.modifiers.new('Armature', 'ARMATURE'); m.object = arm; limit_weights(o)
+    f = os.path.join(dst, 'body.glb'); kit.select([arm, *parts.values()]); arg = dict(export_format='GLB', use_selection=True, export_yup=True, export_image_format='AUTO', export_cameras=False, export_lights=False)
+    bpy.ops.export_scene.gltf(filepath=f, export_apply=False, export_animations=False, export_skins=True, export_morph=True, export_morph_normal=True, export_all_influences=True, export_def_bones=False, export_attributes=False, **arg); print('EXPORTED', os.path.relpath(f, kit.ROOT), os.path.getsize(f) // 1024, 'KB', kit.tris(parts.values()), 'tris')
+    for n, o in hats.items():
+        unwrap(o, False); bake(o, 'felt_hat', max(256, int(SIZE['hat'] * scale)), folder); h = arm.data.bones['hat'].head_local; o.vertex_groups.clear(); o.data.transform(Matrix.Translation(-h)); o.name = o.data.name = n; g = os.path.join(dst, n + '.glb'); kit.select([o]); bpy.ops.export_scene.gltf(filepath=g, export_apply=False, export_animations=False, export_attributes=False, **arg); print('EXPORTED', os.path.relpath(g, kit.ROOT), os.path.getsize(g) // 1024, 'KB')
+    print('finished in', round(time.time() - t0), 's'); return arm

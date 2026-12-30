@@ -859,7 +859,13 @@
       "at": {
        "x": -715,
        "z": 46,
-       "indoor": true
+       "indoor": true,
+       "ref": [
+        "in",
+        "grapevine_bank",
+        0,
+        3
+       ]
       },
       "behavior": "idle",
       "name": "Mrs. Loomis",
@@ -957,32 +963,11 @@
       "grapevine_bank",
       0,
       -5
-     ],
-     "mark": "safe"
+     ]
     },
-<<<<<<< /tmp/tmpzhk1aeqq/a
-    "prompt": "Stand and watch him open it",
-    "objective": "Let Mr. Frye show you the safe",
-    "hold": 4,
-    "move": {
-     "frye": {
-      "x": -715,
-      "z": 39,
-      "indoor": true,
-      "ref": [
-       "in",
-       "grapevine_bank",
-       0,
-       -4
-      ],
-      "mark": "loot:cash"
-     }
-    },
-=======
     "prompt": "Turn round now",
     "objective": "Mr. Frye has got it open",
     "hold": 2,
->>>>>>> /tmp/tmpzhk1aeqq/c
     "failIf": [
      {
       "kills": 1
@@ -2457,7 +2442,13 @@
       "preset": "deputy",
       "at": {
        "x": 1633,
-       "z": 1460
+       "z": 1460,
+       "ref": [
+        "back",
+        "gibsland_bank",
+        -6,
+        -2
+       ]
       },
       "behavior": "scripted",
       "name": "Sheriff Amos Kern",
@@ -3940,19 +3931,14 @@
    {
     "type": "goto",
     "at": {
-<<<<<<< /tmp/tmpzhk1aeqq/a
-     "x": -1613,
-     "z": -1040,
+     "x": -1616,
+     "z": -1044,
      "ref": [
       "front",
       "boise_bank",
-      -3,
-      6
+      0,
+      2
      ]
-=======
-     "x": -1616,
-     "z": -1044
->>>>>>> /tmp/tmpzhk1aeqq/c
     },
     "objective": "Get the notes and the money out of the door. The wind wants them too",
     "radius": 5,
@@ -3965,42 +3951,18 @@
     "music": "tension",
     "spawn": [
      {
-<<<<<<< /tmp/tmpzhk1aeqq/a
-      "key": "barrel",
-      "type": "prop",
-      "prop": "barrel",
-      "at": {
-       "x": -1613,
-       "z": -1040,
-       "ref": [
-        "front",
-        "boise_bank",
-        -3,
-        6
-       ]
-      }
-     },
-     {
-      "key": "neighbor",
-=======
       "key": "beecham",
->>>>>>> /tmp/tmpzhk1aeqq/c
       "type": "ped",
       "preset": "deputy",
       "at": {
-<<<<<<< /tmp/tmpzhk1aeqq/a
-       "x": -1609,
-       "z": -1036,
+       "x": -1618,
+       "z": -1030,
        "ref": [
         "front",
         "boise_bank",
-        -7,
-        10
+        2,
+        16
        ]
-=======
-       "x": -1618,
-       "z": -1030
->>>>>>> /tmp/tmpzhk1aeqq/c
       },
       "behavior": "scripted",
       "name": "Deputy Lon Beecham",
@@ -4032,7 +3994,13 @@
     "type": "sneak",
     "at": {
      "x": -1613,
-     "z": -1035
+     "z": -1035,
+     "ref": [
+      "front",
+      "boise_bank",
+      -3,
+      11
+     ]
     },
     "detectors": [
      "beecham"
@@ -4198,7 +4166,13 @@
     "type": "interact",
     "at": {
      "x": -1613,
-     "z": -1040
+     "z": -1040,
+     "ref": [
+      "front",
+      "boise_bank",
+      -3,
+      6
+     ]
     },
     "prompt": "Strike a match",
     "objective": "Burn the seed notes where people can see",
@@ -4212,7 +4186,13 @@
       "prop": "barrel",
       "at": {
        "x": -1613,
-       "z": -1040
+       "z": -1040,
+       "ref": [
+        "front",
+        "boise_bank",
+        -3,
+        6
+       ]
       }
      },
      {
@@ -4221,7 +4201,13 @@
       "preset": "farmer",
       "at": {
        "x": -1609,
-       "z": -1036
+       "z": -1036,
+       "ref": [
+        "front",
+        "boise_bank",
+        -7,
+        10
+       ]
       },
       "behavior": "idle",
       "name": "Neighbor",
@@ -5090,7 +5076,13 @@
     "at": {
      "x": 990,
      "z": 778,
-     "indoor": true
+     "indoor": true,
+     "ref": [
+      "in",
+      "kilgore_bank",
+      0,
+      -3
+     ]
     },
     "prompt": "Put on the eyeshade",
     "objective": "Take Mr. Frye's place at the window",
@@ -5105,7 +5097,13 @@
       "at": {
        "x": 990,
        "z": 784,
-       "indoor": true
+       "indoor": true,
+       "ref": [
+        "in",
+        "kilgore_bank",
+        0,
+        3
+       ]
       },
       "behavior": "idle",
       "name": "Man in the line",
@@ -5425,19 +5423,6 @@
     "name": "k_rush"
    },
    {
-<<<<<<< /tmp/tmpzhk1aeqq/a
-    "type": "interact",
-    "at": {
-     "x": 990,
-     "z": 778,
-     "indoor": true,
-     "ref": [
-      "in",
-      "kilgore_bank",
-      0,
-      -3
-     ]
-=======
     "type": "hold_up",
     "key": "overcoat_0",
     "objective": "They have worked it out. Get the drop on them before they clear the window",
@@ -5445,7 +5430,6 @@
     "timeLimit": 25,
     "onFail": {
      "heat": 1.5
->>>>>>> /tmp/tmpzhk1aeqq/c
     },
     "failIf": [
      {
@@ -6491,7 +6475,13 @@
     "at": {
      "x": 1178,
      "z": -1292,
-     "indoor": true
+     "indoor": true,
+     "ref": [
+      "in",
+      "joplin_bank",
+      3,
+      2
+     ]
     },
     "objective": "Sit down at the next table",
     "radius": 5,
@@ -6506,7 +6496,13 @@
       "at": {
        "x": 1177,
        "z": -1292,
-       "indoor": true
+       "indoor": true,
+       "ref": [
+        "in",
+        "joplin_bank",
+        4,
+        2
+       ]
       },
       "behavior": "sit",
       "name": "Chief Orrin Maddox",
@@ -6672,53 +6668,8 @@
     "name": "j_two_bad"
    },
    {
-<<<<<<< /tmp/tmpzhk1aeqq/a
-    "type": "goto",
-    "at": {
-     "x": 1178,
-     "z": -1292,
-     "indoor": true,
-     "ref": [
-      "in",
-      "joplin_bank",
-      3,
-      2
-     ]
-    },
-    "objective": "Sit down at the next table",
-    "radius": 5,
-    "onFoot": true,
-    "hour": 12.1,
-    "music": "tension",
-    "spawn": [
-     {
-      "key": "maddox",
-      "type": "ped",
-      "preset": "deputy",
-      "at": {
-       "x": 1177,
-       "z": -1292,
-       "indoor": true,
-       "ref": [
-        "in",
-        "joplin_bank",
-        4,
-        2
-       ]
-      },
-      "behavior": "sit",
-      "name": "Chief Orrin Maddox",
-      "resident": "orrin_maddox",
-      "essential": true,
-      "faction": "police",
-      "weapon": "revolver"
-     }
-    ],
-    "say": [
-=======
     "type": "dialogue",
     "lines": [
->>>>>>> /tmp/tmpzhk1aeqq/c
      [
       "maddox",
       "That one. (He points, with the fork. Everybody in the bank looks where he is pointing.)"
@@ -8097,6 +8048,12 @@
      "x": 188,
      "z": 632,
      "indoor": true,
+     "ref": [
+      "in",
+      "dallas_bank",
+      0,
+      -6
+     ],
      "layer": "cellar"
     },
     "hour": 7.98,
@@ -8165,7 +8122,7 @@
       "in",
       "dallas_bank",
       0,
-      -6
+      -5
      ],
      "layer": "cellar"
     },
@@ -8198,6 +8155,12 @@
        "x": 191,
        "z": 632,
        "indoor": true,
+       "ref": [
+        "in",
+        "dallas_bank",
+        -3,
+        -6
+       ],
        "layer": "cellar"
       }
      },
@@ -8209,6 +8172,12 @@
        "x": 185,
        "z": 632,
        "indoor": true,
+       "ref": [
+        "in",
+        "dallas_bank",
+        3,
+        -6
+       ],
        "layer": "cellar"
       }
      },
@@ -8220,6 +8189,12 @@
        "x": 190,
        "z": 630,
        "indoor": true,
+       "ref": [
+        "in",
+        "dallas_bank",
+        -2,
+        -8
+       ],
        "layer": "cellar"
       }
      },
@@ -8231,6 +8206,12 @@
        "x": 186,
        "z": 630,
        "indoor": true,
+       "ref": [
+        "in",
+        "dallas_bank",
+        2,
+        -8
+       ],
        "layer": "cellar"
       }
      }
@@ -139810,7 +139791,7 @@
      ],
      [
       "emma",
-      "I am fifty years old!"
+      "I am nearly fifty years old!"
      ],
      [
       "cumie",
@@ -140065,8 +140046,8 @@
   },
   "blurb": "Ten quiet days in Louisiana. A roof that nearly keeps the rain out, a stove, a lake. In Gibsland people have begun to finish each other's sentences.",
   "setup": {
-   "hour": 8,
-   "weather": "clear",
+   "hour": 9,
+   "weather": "cloudy",
    "heat": 0,
    "character": "bonnie",
    "companions": [
@@ -140077,7 +140058,7 @@
   "stages": [
    {
     "type": "cutscene",
-    "title": "May 1934",
+    "title": "21 May 1934",
     "shots": [
      {
       "cam": {
@@ -140119,6 +140100,41 @@
        [
         "bonnie",
         "It had stood empty since John Cole's people died in it. I put bluebonnets in a coffee can. You never saw a man look at a coffee can the way he looked at that one."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "clyde"
+       },
+       "from": [
+        -1,
+        1.5,
+        2
+       ],
+       "look": {
+        "spawn": "clyde"
+       },
+       "fov": 34
+      },
+      "dur": 5,
+      "lines": [
+       [
+        "clyde",
+        "There's daylight coming through that roof."
+       ],
+       [
+        "bonnie",
+        "It's pretty."
+       ],
+       [
+        "clyde",
+        "There's rain coming over that lake."
+       ],
+       [
+        "bonnie",
+        "...It's less pretty."
        ]
       ]
      }
@@ -140175,25 +140191,126 @@
     "type": "collect",
     "keys": [
      "broom",
-     "shutter"
+     "shutter",
+     "sh1",
+     "sh2",
+     "sh3",
+     "sh4"
     ],
-    "objective": "Housekeeping. Real housekeeping"
+    "timeLimit": 110,
+    "checkpoint": true,
+    "objective": "The rain is half way across the lake. Find hammer, nails, a broom to stand on the wrong way up, and enough shingles to keep one bed dry. Anybody with two hands",
+    "onFail": {
+     "flags": {
+      "st_roof_leaks": true
+     }
+    },
+    "onDone": {
+     "flags": {
+      "st_roof_whole": true
+     }
+    },
+    "spawn": [
+     {
+      "key": "sh1",
+      "type": "pickup",
+      "item": "lumber_load",
+      "at": {
+       "x": 1467,
+       "z": 1687,
+       "ref": [
+        "back",
+        "cole_house",
+        -9,
+        9
+       ]
+      },
+      "label": "Shingles, off the hen house",
+      "quest": true
+     },
+     {
+      "key": "sh2",
+      "type": "pickup",
+      "item": "lumber_load",
+      "at": {
+       "x": 1461,
+       "z": 1707,
+       "indoor": true,
+       "ref": [
+        "in",
+        "cole_house",
+        -3,
+        2
+       ]
+      },
+      "label": "Shingles, holding up a table",
+      "quest": true
+     },
+     {
+      "key": "sh3",
+      "type": "pickup",
+      "item": "lumber_load",
+      "at": {
+       "x": 1484,
+       "z": 1733,
+       "snap": "road"
+      },
+      "label": "A tin sign for snuff",
+      "quest": true
+     },
+     {
+      "key": "sh4",
+      "type": "pickup",
+      "item": "lumber_load",
+      "at": {
+       "x": 1450,
+       "z": 1684,
+       "ref": [
+        "back",
+        "cole_house",
+        8,
+        12
+       ]
+      },
+      "label": "The lid of a flour bin",
+      "quest": true
+     }
+    ],
+    "say": [
+     [
+      "henry_methvin",
+      "This one says SNUFF, Miss Bonnie."
+     ],
+     [
+      "bonnie",
+      "Then we'll be the only roof in Louisiana with something to say!"
+     ]
+    ]
    },
    {
     "type": "interact",
     "at": {
-     "x": 1461,
-     "z": 1720,
+     "x": 1458,
+     "z": 1716,
      "ref": [
       "front",
       "cole_house",
-      -3,
-      1
-     ]
+      0,
+      -3
+     ],
+     "layer": "roof"
     },
-    "prompt": "Mend the shutter",
-    "objective": "Nail up the shutter. Clyde is no use at it",
-    "hold": 3,
+    "prompt": "Hammer",
+    "objective": "Up on the roof, all of you who can stand on a slope. Nail down what you have got",
+    "hold": 4,
+    "timeLimit": 50,
+    "weather": "cloudy",
+    "onFail": {
+     "flags": {
+      "st_roof_leaks": true,
+      "st_roof_whole": false
+     }
+    },
     "say": [
      [
       "clyde",
@@ -140210,40 +140327,37 @@
     ]
    },
    {
-    "type": "minigame",
-    "game": "fishing",
-    "opts": {
-     "difficulty": 2
+    "type": "photograph",
+    "at": {
+     "x": 1543,
+     "z": 1730,
+     "snap": "road"
     },
-    "objective": "Catch supper from the lake"
-   },
-   {
-    "type": "switch",
-    "to": "clyde",
-    "checkpoint": true
-   },
-   {
-    "type": "goto",
-    "at": "methvin_farm",
-    "objective": "Take a mess of fish to Henry's people",
-    "radius": 14,
-    "inVehicle": true,
+    "objective": "You can see the whole road from up here. It is a nice view. Look at it properly",
+    "music": "tension",
     "spawn": [
+     {
+      "key": "ivy_truck",
+      "type": "vehicle",
+      "model": "truck_flatbed",
+      "at": {
+       "x": 1542,
+       "z": 1729.6,
+       "snap": "road"
+      },
+      "heading": 1.571,
+      "driver": "ivy"
+     },
      {
       "key": "ivy",
       "type": "ped",
       "preset": "farmer",
       "at": {
-       "x": 1841,
-       "z": 1724,
-       "ref": [
-        "front",
-        "methvin_farm",
-        2,
-        5
-       ]
+       "x": 1541,
+       "z": 1730,
+       "snap": "road"
       },
-      "behavior": "idle",
+      "behavior": "drive",
       "name": "Ivy Methvin",
       "resident": "ivy_methvin",
       "essential": true
@@ -140253,44 +140367,145 @@
       "type": "ped",
       "preset": "woman_town",
       "at": {
-       "x": 1845,
-       "z": 1723,
-       "ref": [
-        "front",
-        "methvin_farm",
-        -2,
-        4
-       ]
+       "x": 1544,
+       "z": 1730,
+       "snap": "road"
       },
       "behavior": "idle",
       "name": "Ava Methvin",
       "resident": "ava_methvin",
       "essential": true
-     },
+     }
+    ],
+    "say": [
+     [
+      "bonnie",
+      "That's Henry's daddy. That's the second time he's been by."
+     ],
+     [
+      "clyde",
+      "He'll be looking at the lake."
+     ],
+     [
+      "bonnie",
+      "He always waves."
+     ],
+     [
+      "clyde",
+      "He's got both hands on the wheel. I would, with that hub. ...Hold on. There it goes."
+     ]
+    ]
+   },
+   {
+    "type": "collect",
+    "keys": [
+     "loose_wheel"
+    ],
+    "timeLimit": 38,
+    "objective": "The front wheel has left Ivy's truck, and it is coming down the hill by itself, past the gate, on its way to the lake. Somebody STOP it",
+    "music": "town",
+    "onFail": {
+     "flags": {
+      "st_wheel_swam": true
+     }
+    },
+    "spawn": [
      {
-      "key": "ivy_truck",
-      "type": "vehicle",
-      "model": "truck_flatbed",
+      "key": "loose_wheel",
+      "type": "pickup",
+      "item": "tyre_new",
       "at": {
-       "x": 1851,
-       "z": 1729.6,
-       "snap": "road"
+       "x": 1454,
+       "z": 1666,
+       "ref": [
+        "back",
+        "cole_house",
+        4,
+        30
+       ]
       },
-      "heading": 1.571
+      "label": "One truck wheel, making up its mind",
+      "quest": true
      }
     ]
+   },
+   {
+    "type": "jump",
+    "to": "_b68_0",
+    "if": {
+     "flag": "st_wheel_swam"
+    }
    },
    {
     "type": "dialogue",
     "lines": [
      [
-      "ivy",
-      "That's a lot of fish."
+      "henry_methvin",
+      "I got it! It got me, but I got it!"
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b68_end"
+   },
+   {
+    "type": "label",
+    "name": "_b68_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "It's in the lake, Clyde."
      ],
      [
       "clyde",
-      "There's a lot of lake."
+      "I can see it's in the lake."
      ],
+     [
+      "bonnie",
+      "Are you going in, or shall I?"
+     ],
+     [
+      "clyde",
+      "...There's a fish on it."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b68_end"
+   },
+   {
+    "type": "label",
+    "name": "_b68_end"
+   },
+   {
+    "type": "switch",
+    "to": "clyde"
+   },
+   {
+    "type": "interact",
+    "key": "ivy_truck",
+    "prompt": "Get down in the dirt and mend the hub",
+    "objective": "Everybody lift. Clyde needs the axle this high off the ground, for as long as it takes, and he is in his good trousers",
+    "hold": 6,
+    "say": [
+     [
+      "clyde",
+      "That wheel'll leave you on the side of the road some morning."
+     ],
+     [
+      "ivy",
+      "I expect it will."
+     ]
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
      [
       "ivy",
       "You planning on staying, Mr. Barrow?"
@@ -140306,39 +140521,34 @@
      [
       "ava",
       "Ivy. Your hands."
+     ],
+     [
+      "bonnie",
+      "Come in and get dry, Mrs. Methvin. We've got a roof."
+     ],
+     [
+      "ava",
+      "No. No, thank you. We only came to- we were only passing."
      ]
     ],
     "with": "ivy"
    },
    {
-    "type": "interact",
-    "key": "ivy_truck",
-    "prompt": "Fix the truck",
-    "objective": "Ivy's truck has a bad front hub. Fix it for him",
-    "hold": 4,
-    "say": [
-     [
-      "clyde",
-      "That wheel'll leave you on the side of the road some morning."
-     ],
-     [
-      "ivy",
-      "I expect it will."
-     ]
-    ]
+    "type": "switch",
+    "to": "bonnie",
+    "checkpoint": true
    },
    {
     "type": "cutscene",
-    "title": "A smokehouse, after midnight",
     "shots": [
      {
       "cam": {
        "at": {
-        "x": 1512,
-        "z": 1382,
+        "x": 1458,
+        "z": 1718,
         "ref": [
          "front",
-         "gibsland_church",
+         "cole_house",
          0,
          -1
         ]
@@ -140349,184 +140559,219 @@
         13
        ],
        "look": {
-        "spawn": "hamer"
+        "x": 1458,
+        "z": 1718,
+        "ref": [
+         "front",
+         "cole_house",
+         0,
+         -1
+        ],
+        "dy": 3
        },
-       "fov": 34
-      },
-      "dur": 5,
-      "lines": [
-       [
-        "kern",
-        "He wants it in writing. A full pardon for the boy in Texas."
-       ],
-       [
-        "hamer",
-        "He has it."
-       ],
-       [
-        "ivy_c",
-        "And nobody'd know it was us."
-       ],
-       [
-        "hamer",
-        "Everybody will know it was you, Mr. Methvin."
-       ]
-      ]
-     },
-     {
-      "cam": {
-       "at": {
-        "spawn": "ivy_c"
-       },
-       "from": [
-        -0.8,
-        1.4,
-        1.5
-       ],
-       "look": {
-        "spawn": "ivy_c"
-       },
-       "fov": 28,
+       "fov": 42,
        "move": [
+        -3,
         0,
-        0,
-        -0.2
+        -4
        ]
       },
-      "dur": 5,
+      "dur": 4,
       "lines": [
        [
-        "ivy_c",
-        "He fixed my truck. This morning. He got down in the dirt in his good trousers."
-       ],
-       [
-        "ivy_c",
-        "He's my boy, Sheriff. Henry's my BOY."
+        "bonnie",
+        "Here it comes!"
        ]
       ]
      }
     ],
-    "grade": "noir",
-    "hour": 0.5,
-    "teleport": "gibsland_church",
-    "music": "tension",
-    "spawn": [
-     {
-      "key": "hamer",
-      "type": "ped",
-      "preset": "hamer",
-      "at": {
-       "x": 1512,
-       "z": 1387,
-       "ref": [
-        "front",
-        "gibsland_church",
-        0,
-        4
-       ]
-      },
-      "behavior": "idle",
-      "name": "Frank Hamer",
-      "faction": "civilian",
-      "essential": true
-     },
-     {
-      "key": "kern",
-      "type": "ped",
-      "preset": "deputy",
-      "at": {
-       "x": 1509,
-       "z": 1387,
-       "ref": [
-        "front",
-        "gibsland_church",
-        3,
-        4
-       ]
-      },
-      "behavior": "idle",
-      "name": "Sheriff Amos Kern",
-      "resident": "amos_kern",
-      "essential": true,
-      "faction": "civilian"
-     },
-     {
-      "key": "ivy_c",
-      "type": "ped",
-      "preset": "farmer",
-      "at": {
-       "x": 1514,
-       "z": 1388,
-       "ref": [
-        "front",
-        "gibsland_church",
-        -2,
-        5
-       ]
-      },
-      "behavior": "idle",
-      "name": "Ivy Methvin",
-      "essential": true
-     }
-    ]
+    "weather": "rain",
+    "music": "romance"
    },
    {
     "type": "jump",
-    "to": "_b68_0",
+    "to": "_b69_0",
     "if": {
-     "flag": "st_took_decoy"
+     "flag": "st_roof_leaks"
     }
-   },
-   {
-    "type": "jump",
-    "to": "_b68_end"
-   },
-   {
-    "type": "label",
-    "name": "_b68_0"
    },
    {
     "type": "dialogue",
     "lines": [
      [
-      "kern",
-      "What'll they be driving?"
+      "bonnie",
+      "Listen to that."
      ],
      [
-      "hamer",
-      "Tan Ford V8. Arkansas plates. They showed it to the whole of West Dallas, to get their mothers out from under a watch."
+      "clyde",
+      "To what?"
      ],
      [
-      "kern",
-      "That was foolish."
+      "bonnie",
+      "It's out THERE. It's all of it out there, and we're in here."
      ],
      [
-      "hamer",
-      "No. It wasn't foolish."
+      "clyde",
+      "...I never mended a thing before that I didn't have to drive away in."
      ]
     ]
    },
    {
     "type": "jump",
-    "to": "_b68_end"
+    "to": "_b69_end"
    },
    {
     "type": "label",
-    "name": "_b68_end"
+    "name": "_b69_0"
    },
    {
-    "type": "switch",
-    "to": "bonnie",
-    "grade": "color",
-    "hour": 10,
-    "checkpoint": true
+    "type": "collect",
+    "keys": [
+     "pt1",
+     "pt2",
+     "pt3",
+     "pt4",
+     "pt5"
+    ],
+    "timeLimit": 60,
+    "objective": "It is raining in the kitchen, on the bed, on the stove and on the poems. Pots! Cans! Hats! Under every drip",
+    "onFail": {
+     "flags": {
+      "st_wet_bed": true
+     }
+    },
+    "spawn": [
+     {
+      "key": "pt1",
+      "type": "pickup",
+      "item": "stew_pot",
+      "at": {
+       "x": 1461,
+       "z": 1703,
+       "indoor": true,
+       "ref": [
+        "in",
+        "cole_house",
+        -3,
+        -2
+       ]
+      },
+      "label": "The stew pot, for the big one",
+      "quest": true
+     },
+     {
+      "key": "pt2",
+      "type": "pickup",
+      "item": "coffee_tin",
+      "at": {
+       "x": 1456,
+       "z": 1706,
+       "indoor": true,
+       "ref": [
+        "in",
+        "cole_house",
+        2,
+        1
+       ]
+      },
+      "label": "The coffee can. Mind the flowers",
+      "quest": true
+     },
+     {
+      "key": "pt3",
+      "type": "pickup",
+      "item": "tin_cup",
+      "at": {
+       "x": 1454,
+       "z": 1702,
+       "indoor": true,
+       "ref": [
+        "in",
+        "cole_house",
+        4,
+        -3
+       ]
+      },
+      "label": "A tin cup, for the one over the bed",
+      "quest": true
+     },
+     {
+      "key": "pt4",
+      "type": "pickup",
+      "item": "fedora",
+      "at": {
+       "x": 1462,
+       "z": 1708,
+       "indoor": true,
+       "ref": [
+        "in",
+        "cole_house",
+        -4,
+        3
+       ]
+      },
+      "label": "Clyde's hat",
+      "quest": true
+     },
+     {
+      "key": "pt5",
+      "type": "pickup",
+      "item": "milk_can",
+      "at": {
+       "x": 1458,
+       "z": 1710,
+       "indoor": true,
+       "ref": [
+        "in",
+        "cole_house",
+        0,
+        5
+       ]
+      },
+      "label": "The milk can, from the porch",
+      "quest": true
+     }
+    ],
+    "say": [
+     [
+      "henry_methvin",
+      "It's coming in under SNUFF!"
+     ]
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "Listen. Stop. Everybody stand still and listen. ...It's a tune."
+     ],
+     [
+      "clyde",
+      "The can's flat."
+     ],
+     [
+      "bonnie",
+      "The can's the ALTO."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b69_end"
+   },
+   {
+    "type": "label",
+    "name": "_b69_end"
    },
    {
     "type": "goto",
     "at": "gibsland_cafe",
-    "objective": "Go into Gibsland for coffee and the papers",
+    "objective": "It has blown over. Go into Gibsland for coffee and the papers",
     "radius": 5,
     "limp": true,
+    "weather": "clear",
+    "checkpoint": true,
     "spawn": [
      {
       "key": "rosa",
@@ -140583,18 +140828,11 @@
     ]
    },
    {
-    "type": "interact",
-    "key": "odessa",
-    "prompt": "Sit by Sister Odessa",
-    "objective": "The old woman on the bench has patted the seat beside her",
-    "hold": 1
-   },
-   {
     "type": "dialogue",
     "lines": [
      [
       "odessa",
-      "My grandson cuts timber for the sheriff's cousin. He says there's four strangers at the hotel in Arcadia who fish all day and don't own a pole."
+      "Sit down, child. That's it. My grandson cuts timber for the sheriff's cousin. He says there's four strangers at the hotel in Arcadia who fish all day and don't own a pole."
      ],
      [
       "bonnie",
@@ -140602,18 +140840,19 @@
      ],
      [
       "odessa",
-      "You carried my basket. I don't know your name, child, and I don't mean to learn it. I'm only an old woman talking about fishing."
+      "You carried my basket. I don't know your name, and I don't mean to learn it. I'm only an old woman talking about fishing."
      ]
     ],
-    "with": "odessa"
+    "with": "odessa",
+    "objective": "The old woman on the bench has patted the seat beside her"
    },
    {
     "type": "choice",
-    "prompt": "Four strangers with no poles.",
+    "prompt": "Four strangers with no poles. Clyde is over the road, buying screws. For a shelf.",
     "options": [
      {
       "id": "tell",
-      "text": "Tell Clyde everything",
+      "text": "Tell him everything",
       "goto": "told",
       "effects": {
        "flags": {
@@ -140623,7 +140862,7 @@
      },
      {
       "id": "shelf",
-      "text": "He is putting up a shelf. Tell him tomorrow",
+      "text": "He is choosing the screws one by one. Tell him another day",
       "goto": "shelf",
       "effects": {
        "flags": {
@@ -140638,82 +140877,54 @@
     "name": "told"
    },
    {
-    "type": "survive",
-    "seconds": 24,
-    "objective": "Lie up in the pines above the road, the two of you, with the field glasses. See who goes by",
-    "teleport": {
-     "x": 1631.3,
-     "z": 1705,
-     "snap": "road",
-     "ref": [
-      "way",
-      "cole_house",
-      "methvin_farm",
-      0.45
-     ]
-    },
+    "type": "interact",
+    "key": "fisher",
+    "prompt": "Ask him what they are biting on",
+    "objective": "There is one by the bridge on the way home. Now he has a pole. Stop, and be a neighbour",
+    "hold": 1.5,
     "music": "tension",
     "checkpoint": true,
     "spawn": [
      {
-      "key": "ivy_pass",
-      "type": "vehicle",
-      "model": "truck_flatbed",
-      "at": {
-       "x": 1573.5,
-       "z": 1705,
-       "snap": "road",
-       "ref": [
-        "way",
-        "cole_house",
-        "methvin_farm",
-        0.3
-       ]
-      },
-      "heading": 1.571,
-      "driver": "ivy_d"
-     },
-     {
-      "key": "ivy_d",
+      "key": "fisher",
       "type": "ped",
-      "preset": "farmer",
+      "preset": "man_town",
       "at": {
-       "x": 1565.8,
-       "z": 1705,
+       "x": 1519.5,
+       "z": 1566,
        "snap": "road",
        "ref": [
         "way",
+        "gibsland_cafe",
         "cole_house",
-        "methvin_farm",
-        0.28
+        0.5
        ]
       },
-      "behavior": "drive",
-      "name": "Ivy Methvin",
-      "essential": true,
-      "resident": "ivy_methvin"
+      "behavior": "sit",
+      "name": "Man with a new fishing pole",
+      "essential": true
      }
     ],
     "say": [
      [
-      "clyde",
-      "Mail. Log truck. A dog."
+      "fisher",
+      "Biting on? ...Oh. Fish food, ma'am."
      ],
      [
       "bonnie",
-      "That's Ivy. That's the second time he's been by."
+      "You've got no hook on it."
      ],
      [
-      "clyde",
-      "He'll be trying out the hub."
+      "fisher",
+      "No ma'am. I guess I don't like to hurt them."
      ],
      [
       "bonnie",
-      "He always waves."
+      "That's a kind thing to say."
      ],
      [
-      "clyde",
-      "He had both hands on the wheel. I would, with that hub."
+      "fisher",
+      "...You go on home, ma'am. You go on a long way home."
      ]
     ]
    },
@@ -140734,15 +140945,15 @@
      ],
      [
       "bonnie",
-      "You've put up a shelf."
+      "You bought eight screws."
      ],
      [
       "clyde",
-      "It's level. I used a glass of water."
+      "It'll be level. I'll use a glass of water."
      ],
      [
       "bonnie",
-      "One more week, then. One more week, and then wherever you like."
+      "Till the end of the week, then. Till the end of the week, and then wherever you like."
      ]
     ]
    },
@@ -140759,11 +140970,11 @@
     "lines": [
      [
       "clyde",
-      "Look. It's level. I used a glass of water."
+      "Brass. They don't rust."
      ],
      [
       "bonnie",
-      "It's the best shelf I ever saw."
+      "What'll we put on it?"
      ],
      [
       "clyde",
@@ -140771,7 +140982,7 @@
      ],
      [
       "bonnie",
-      "I'm just looking at it."
+      "I'm thinking what to put on it."
      ]
     ]
    },
@@ -140924,7 +141135,7 @@
    },
    {
     "type": "jump",
-    "to": "_b69_0",
+    "to": "_b70_0",
     "if": {
      "flag": "st_henry_welcomed"
     }
@@ -140941,11 +141152,11 @@
    },
    {
     "type": "jump",
-    "to": "_b69_end"
+    "to": "_b70_end"
    },
    {
     "type": "label",
-    "name": "_b69_0"
+    "name": "_b70_0"
    },
    {
     "type": "dialogue",
@@ -140959,28 +141170,50 @@
    },
    {
     "type": "jump",
-    "to": "_b69_end"
+    "to": "_b70_end"
    },
    {
     "type": "label",
-    "name": "_b69_end"
+    "name": "_b70_end"
    },
    {
-    "type": "escape",
-    "heatBelow": 1,
-    "heat": 1,
-    "objective": "Shake the patrol car"
-   },
-   {
-    "type": "goto",
-    "at": {
-     "x": 1279,
-     "z": 1318,
-     "snap": "road"
-    },
-    "objective": "Go back for Henry",
-    "radius": 14,
-    "inVehicle": true
+    "type": "race",
+    "checkpoints": [
+     {
+      "x": 1339,
+      "z": 1315,
+      "snap": "road"
+     },
+     {
+      "x": 1369,
+      "z": 1315,
+      "snap": "road"
+     },
+     {
+      "x": 1319,
+      "z": 1315,
+      "snap": "road"
+     },
+     {
+      "x": 1283,
+      "z": 1315,
+      "snap": "road"
+     }
+    ],
+    "laps": 1,
+    "rivals": [],
+    "inVehicle": true,
+    "timeLimit": 75,
+    "remove": [
+     "henry_w"
+    ],
+    "objective": "Once round the block, like people with nowhere to be, and back at the door before he comes out of it",
+    "music": "tension",
+    "onFail": {
+     "flags": {
+      "st_block_slow": true
+     }
+    }
    },
    {
     "type": "dialogue",
@@ -141058,7 +141291,7 @@
    },
    {
     "type": "jump",
-    "to": "_b70_0",
+    "to": "_b71_0",
     "if": {
      "flag": "st_back_for_buck"
     }
@@ -141082,11 +141315,11 @@
    },
    {
     "type": "jump",
-    "to": "_b70_end"
+    "to": "_b71_end"
    },
    {
     "type": "label",
-    "name": "_b70_0"
+    "name": "_b71_0"
    },
    {
     "type": "dialogue",
@@ -141107,15 +141340,326 @@
    },
    {
     "type": "jump",
-    "to": "_b70_end"
+    "to": "_b71_end"
    },
    {
     "type": "label",
-    "name": "_b70_end"
+    "name": "_b71_end"
    },
    {
     "type": "label",
     "name": "eve"
+   },
+   {
+    "type": "cutscene",
+    "title": "Meanwhile, a smokehouse",
+    "shots": [
+     {
+      "cam": {
+       "at": {
+        "x": 1512,
+        "z": 1382,
+        "ref": [
+         "front",
+         "gibsland_church",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        9,
+        2,
+        13
+       ],
+       "look": {
+        "spawn": "hamer"
+       },
+       "fov": 34
+      },
+      "dur": 5,
+      "lines": [
+       [
+        "kern",
+        "He wants it in writing. A full pardon for the boy in Texas."
+       ],
+       [
+        "hamer",
+        "He has it."
+       ],
+       [
+        "ivy_c",
+        "And nobody'd know it was us."
+       ],
+       [
+        "hamer",
+        "Everybody will know it was you, Mr. Methvin."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "ivy_c"
+       },
+       "from": [
+        -0.8,
+        1.4,
+        1.5
+       ],
+       "look": {
+        "spawn": "ivy_c"
+       },
+       "fov": 28,
+       "move": [
+        0,
+        0,
+        -0.2
+       ]
+      },
+      "dur": 6,
+      "lines": [
+       [
+        "ivy_c",
+        "He mended my truck. This morning. He got down in the dirt in his good trousers."
+       ],
+       [
+        "hamer",
+        "Which wheel?"
+       ],
+       [
+        "ivy_c",
+        "...The front. The front left."
+       ],
+       [
+        "hamer",
+        "Then that's the one that will be off."
+       ],
+       [
+        "ivy_c",
+        "He's my boy, Sheriff. Henry's my BOY."
+       ]
+      ]
+     }
+    ],
+    "grade": "noir",
+    "teleport": "gibsland_church",
+    "music": "tension",
+    "spawn": [
+     {
+      "key": "hamer",
+      "type": "ped",
+      "preset": "hamer",
+      "at": {
+       "x": 1512,
+       "z": 1387,
+       "ref": [
+        "front",
+        "gibsland_church",
+        0,
+        4
+       ]
+      },
+      "behavior": "idle",
+      "name": "Frank Hamer",
+      "faction": "civilian",
+      "essential": true
+     },
+     {
+      "key": "kern",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": 1509,
+       "z": 1387,
+       "ref": [
+        "front",
+        "gibsland_church",
+        3,
+        4
+       ]
+      },
+      "behavior": "idle",
+      "name": "Sheriff Amos Kern",
+      "resident": "amos_kern",
+      "essential": true,
+      "faction": "civilian"
+     },
+     {
+      "key": "ivy_c",
+      "type": "ped",
+      "preset": "farmer",
+      "at": {
+       "x": 1514,
+       "z": 1388,
+       "ref": [
+        "front",
+        "gibsland_church",
+        -2,
+        5
+       ]
+      },
+      "behavior": "idle",
+      "name": "Ivy Methvin",
+      "resident": "ivy_methvin",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b72_0",
+    "if": {
+     "flag": "st_took_decoy"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b72_end"
+   },
+   {
+    "type": "label",
+    "name": "_b72_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "kern",
+      "What'll they be driving?"
+     ],
+     [
+      "hamer",
+      "Tan Ford V8. Arkansas plates. They showed it to the whole of West Dallas, to get their mothers out from under a watch."
+     ],
+     [
+      "kern",
+      "That was foolish."
+     ],
+     [
+      "hamer",
+      "No. It wasn't foolish."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b72_end"
+   },
+   {
+    "type": "label",
+    "name": "_b72_end"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 1456,
+     "z": 1701,
+     "indoor": true,
+     "ref": [
+      "in",
+      "cole_house",
+      2,
+      -4
+     ]
+    },
+    "prompt": "Put up the shelf",
+    "objective": "Home. Eight brass screws, a plank, and a glass of water to see if it is level",
+    "hold": 3,
+    "grade": "color",
+    "teleport": "cole_house",
+    "music": "romance",
+    "say": [
+     [
+      "clyde",
+      "Look. It's level."
+     ],
+     [
+      "bonnie",
+      "It's the best shelf I ever saw."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "One shelf, and one thing to put on it.",
+    "options": [
+     {
+      "id": "can",
+      "text": "The coffee can, with the bluebonnets",
+      "effects": {
+       "flags": {
+        "st_shelf_flowers": true
+       }
+      }
+     },
+     {
+      "id": "poem",
+      "text": "The poems",
+      "effects": {
+       "flags": {
+        "st_shelf_poems": true
+       }
+      }
+     },
+     {
+      "id": "gun",
+      "text": "His pistol. Up there, out of the way",
+      "effects": {
+       "flags": {
+        "st_shelf_pistol": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b73_0",
+    "if": {
+     "flag": "st_roof_leaks"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "Not a drop. Not one drop, did you see?"
+     ],
+     [
+      "bonnie",
+      "I saw. I'd put it on the sign. Barrow. Roofs."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b73_end"
+   },
+   {
+    "type": "label",
+    "name": "_b73_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "I'll do that roof properly. There's a man in Gibsland has shingles."
+     ],
+     [
+      "bonnie",
+      "Leave the one that says SNUFF."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b73_end"
+   },
+   {
+    "type": "label",
+    "name": "_b73_end"
    },
    {
     "type": "cutscene",
@@ -141176,7 +141720,6 @@
       ]
      }
     ],
-    "hour": 22,
     "music": "romance"
    }
   ],
@@ -141197,7 +141740,7 @@
   "medals": [
    {
     "id": "peace",
-    "text": "Ten quiet days: nobody hurt",
+    "text": "A quiet day: nobody hurt",
     "test": "noKills"
    },
    {
@@ -141756,25 +142299,25 @@
    },
    {
     "type": "jump",
-    "to": "_b71_0",
+    "to": "_b74_0",
     "if": {
      "flag": "st_kept_quiet"
     }
    },
    {
     "type": "jump",
-    "to": "_b71_1",
+    "to": "_b74_1",
     "if": {
      "flag": "st_warned_clyde"
     }
    },
    {
     "type": "jump",
-    "to": "_b71_end"
+    "to": "_b74_end"
    },
    {
     "type": "label",
-    "name": "_b71_0"
+    "name": "_b74_0"
    },
    {
     "type": "dialogue",
@@ -141799,26 +142342,26 @@
    },
    {
     "type": "jump",
-    "to": "_b71_end"
+    "to": "_b74_end"
    },
    {
     "type": "label",
-    "name": "_b71_1"
+    "name": "_b74_1"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "bonnie",
-      "That was one more week."
+      "The end of the week, you said."
      ],
      [
       "clyde",
-      "So it was."
+      "It's only Wednesday."
      ],
      [
       "bonnie",
-      "Wherever I like, you said."
+      "And then wherever I like."
      ],
      [
       "clyde",
@@ -141832,11 +142375,11 @@
    },
    {
     "type": "jump",
-    "to": "_b71_end"
+    "to": "_b74_end"
    },
    {
     "type": "label",
-    "name": "_b71_end"
+    "name": "_b74_end"
    },
    {
     "type": "jump",
@@ -142358,25 +142901,25 @@
    },
    {
     "type": "jump",
-    "to": "_b72_0",
+    "to": "_b75_0",
     "if": {
      "flag": "st_wore_red"
     }
    },
    {
     "type": "jump",
-    "to": "_b72_1",
+    "to": "_b75_1",
     "if": {
      "flag": "st_wore_blue"
     }
    },
    {
     "type": "jump",
-    "to": "_b72_end"
+    "to": "_b75_end"
    },
    {
     "type": "label",
-    "name": "_b72_0"
+    "name": "_b75_0"
    },
    {
     "type": "dialogue",
@@ -142389,11 +142932,11 @@
    },
    {
     "type": "jump",
-    "to": "_b72_end"
+    "to": "_b75_end"
    },
    {
     "type": "label",
-    "name": "_b72_1"
+    "name": "_b75_1"
    },
    {
     "type": "dialogue",
@@ -142406,11 +142949,11 @@
    },
    {
     "type": "jump",
-    "to": "_b72_end"
+    "to": "_b75_end"
    },
    {
     "type": "label",
-    "name": "_b72_end"
+    "name": "_b75_end"
    },
    {
     "type": "jump",
@@ -142521,32 +143064,32 @@
    },
    {
     "type": "jump",
-    "to": "_b73_0",
+    "to": "_b76_0",
     "if": {
      "flag": "st_tell_laugh"
     }
    },
    {
     "type": "jump",
-    "to": "_b73_1",
+    "to": "_b76_1",
     "if": {
      "flag": "st_tell_mother"
     }
    },
    {
     "type": "jump",
-    "to": "_b73_2",
+    "to": "_b76_2",
     "if": {
      "flag": "st_tell_cigar"
     }
    },
    {
     "type": "jump",
-    "to": "_b73_end"
+    "to": "_b76_end"
    },
    {
     "type": "label",
-    "name": "_b73_0"
+    "name": "_b76_0"
    },
    {
     "type": "dialogue",
@@ -142559,11 +143102,11 @@
    },
    {
     "type": "jump",
-    "to": "_b73_end"
+    "to": "_b76_end"
    },
    {
     "type": "label",
-    "name": "_b73_1"
+    "name": "_b76_1"
    },
    {
     "type": "dialogue",
@@ -142576,11 +143119,11 @@
    },
    {
     "type": "jump",
-    "to": "_b73_end"
+    "to": "_b76_end"
    },
    {
     "type": "label",
-    "name": "_b73_2"
+    "name": "_b76_2"
    },
    {
     "type": "dialogue",
@@ -142593,11 +143136,11 @@
    },
    {
     "type": "jump",
-    "to": "_b73_end"
+    "to": "_b76_end"
    },
    {
     "type": "label",
-    "name": "_b73_end"
+    "name": "_b76_end"
    },
    {
     "type": "jump",
@@ -142858,7 +143401,7 @@
       "lines": [
        [
         "cumie",
-        "Henry had the stone finished. There was just room."
+        "Henry's gone out to the stone yard. He had the one cut in November, for both of them, because it was cheaper. There's just room."
        ]
       ]
      },
@@ -142949,8 +143492,8 @@
     "type": "dialogue",
     "lines": [
      [
-      "Letter",
-      "To Mrs. Parker, West Dallas. Your daughter once stopped a car so that I could telephone my wife. I thought you should have that from somebody. Respectfully, Joe Nance, Deputy."
+      "Telegram",
+      "MRS EMMA PARKER WEST DALLAS. YOUR DAUGHTER ONCE STOPPED A CAR SO THAT I COULD TELEPHONE MY WIFE. THOUGHT YOU SHOULD HAVE THAT FROM SOMEBODY. RESPECTFULLY JOE NANCE DEPUTY."
      ]
     ]
    },

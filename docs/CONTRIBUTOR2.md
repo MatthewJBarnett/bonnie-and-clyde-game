@@ -364,7 +364,7 @@ All calculated from the files, not seen in the engine.
 5. **The whole map: `Scripts/world.sh everything`**, whenever nobody needs the computer, best right after the app. It saves after each step and goes on where it stopped. Once Dallas stands, the game and the app open on the whole map by themselves. Pictures of Dallas, please.
 6. `SCREEN=1 Scripts/test_slice.sh` `Alone` and `TwoPlayers`; `BC.Sandbox.Cars`; `DriveTogether` with `stat dumphitches`.
 7. With the whole map: `Scripts/test_story.sh` (all 40 story missions, at most 90 minutes), then `Scripts/soak.sh 30`, then `Scripts/perf_passes.sh`. Send the short result files.
-8. After all that, or whenever you would have to build again anyway: **branch `round-fourteen`**: bullet holes, dents, wrecks and lighter cars in the distance. Its art: `art-vehicles-light` (1.1 GB, helps the frame rate), `art-vehicles-damage`, `art-vehicles-burnt` (2.8 GB together). Without the art everything looks as before.
+8. After all that, or whenever you would have to build again anyway: **branch `round-fourteen`**: bullet holes, dents, wrecks and lighter cars in the distance. Its art: `art-vehicles-light` (1.1 GB, helps the frame rate), `art-vehicles-burnt`, `art-vehicles-damage-1` and `-2` (2.8 GB together; from about 22:50 UTC; after fetching the last two run `SourceArt/vehicles/join.sh`, because some files had to be cut for GitHub). Without the art everything looks as before.
 Nothing here needs an installation, an account or money. No MetaHuman.
 
 <details><summary>Earlier today</summary>

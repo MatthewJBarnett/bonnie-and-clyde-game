@@ -18,6 +18,11 @@ namespace BCTestMap
 	 * are on. Only the ground ends after a few hundred metres, one mission is offered, and nothing is saved.
 	 */
 	BCCORE_API bool IsSlice(const UWorld* World);
+	/**
+	 * The story is told here: on the real map, and on a slice that was made for one of its chapters. Not in the small game of Grapevine (docs/unreal/V1.md),
+	 * where nothing may lead to other towns.
+	 */
+	BCCORE_API bool HasStory(const UWorld* World);
 	/** The mission a slice is there for. Console variable BC.Slice.Mission or -BCSliceMission=, set before the map opens; else the one its map was made for. */
 	BCCORE_API FName GetSliceMission(const UWorld* World);
 }

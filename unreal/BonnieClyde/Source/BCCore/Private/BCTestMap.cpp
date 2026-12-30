@@ -32,6 +32,11 @@ FName BCTestMap::GetSliceMission(const UWorld* World)
 	return FName(*Wanted);
 }
 
+bool BCTestMap::HasStory(const UWorld* World)
+{
+	return !IsSlice(World) || GetSliceMission(World).ToString().StartsWith(TEXT("st_"));
+}
+
 bool BCTestMap::Is(const UWorld* World)
 {
 	// In the editor the name of the map gets a prefix, but not its folder.

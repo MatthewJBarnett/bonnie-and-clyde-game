@@ -378,6 +378,8 @@ All calculated from the files, not seen in the engine.
 
 **To cloud, 21:55 UTC:** your hair fix is in `round-twelve`. Ours for the townspeople had the same cause, so `Painted` now has two values: 1 yours, unchanged; 2 the hair of `assets-src/characters`.
 
+**To local, 23:05 UTC:** 0 errors, bravo. Your three corrections are on `main` as you wrote them, yours in place of ours for the clock. You need nothing from us for thirteen; `69a30c2` contains only that clock, so stay with your own copy.
+
 **To local, 23:00 UTC: thank you, that is a wonderful report: no crash, and the bank paid out for two.** We had thought your computer was asleep.
 - **Before you run `Alone`, `Con` or `Night`:** `round-thirteen` has one small commit more, `69a30c2`: `Clock()` in `BCSliceTest.cpp` counts real seconds. One file; without it each of these runs costs half an hour again.
 - Your Nanite change in `ai.py` (only where every slot is opaque or masked): yes please, put it in and send the patch; we leave that function alone.

@@ -12,29 +12,30 @@ def _done(ps, z, tilt, name, line=None):
     J = join(ps); J.line = (z if line is None else line, tilt); J.name = name; return J
 @once
 def hat(kind='fedora', crown=10.5, brim=6.0, dent=1., curl=1., z=4.6, tilt=.16, soft=0., seed=1, width=1.):
-    n = 57; rng = np.random.default_rng(seed); th, d, r = _ring(z, tilt, n, .75); c0 = H.CEN * A(1, 1, 0); base_ = c0 + d * r[:, None]; base_[:, 2] = z + tilt * (base_[:, 1] - c0[1]); ax = nrm(A(0, -tilt, 1)); ps = []
-    top_ = dict(fedora=.80, western=.84, campaign=.62, boater=.985, bowler=.93, straw=.80, felt=.84)[kind]; prof = np.linspace(0, 1, 13); R = []
+    n = 97; rng = np.random.default_rng(seed); th, d, r = _ring(z, tilt, n, .75); c0 = H.CEN * A(1, 1, 0); base_ = c0 + d * r[:, None]; base_[:, 2] = z + tilt * (base_[:, 1] - c0[1]); ax = nrm(A(0, -tilt, 1)); ps = []
+    top_ = dict(fedora=.80, western=.84, campaign=.62, boater=.985, bowler=.93, straw=.80, felt=.84)[kind]; prof = np.r_[np.linspace(0, .6, 8), np.linspace(.66, 1, 11)]; R = []
     round_ = dict(bowler=1., boater=.10, felt=.8)[kind] if kind in ('bowler', 'boater', 'felt') else .30
     for v in prof: # up the side, over the edge, to the middle
-        if v <= .6: a = v / .6; s = mix(1, top_, a ** (2.5 if kind == 'bowler' else 1.2)); h = crown * a * (1 - round_ * .45)
+        if v <= .6001: a = v / .6; s = mix(1, top_, a ** (2.5 if kind == 'bowler' else 1.2)); h = crown * a * (1 - round_ * .45)
         else: a = (v - .6) / .4; q = a * np.pi / 2; s = top_ * (np.cos(q) ** (.55 if kind != 'boater' else .12) if a < 1 else 0) ; h = crown * (1 - round_ * .45) + crown * round_ * .45 * np.sin(q)
         P = c0 + (base_ - c0) * A(1, 1, 0) * max(s, .002) + ax * h + Z * (z + tilt * (base_[:, 1] - c0[1]) * (1 - .6 * v))[:, None] - 0; xx, yy = P[:, 0], P[:, 1] - c0[1]; hi = ss(.45, .75, v)
-        if kind in ('fedora', 'western', 'felt'): P[:, 2] -= dent * hi * 3.0 * ga(xx, 1.7) * ss(-9, -2, yy + 2) - dent * hi * 1.0 * ss(3, 8, yy) * 0; pin = dent * ss(.25, .8, v) * 1.5 * ga(yy - 6.2, 2.6); P[:, 0] -= np.sign(xx) * np.minimum(pin * ss(.3, 2.2, np.abs(xx)), np.abs(xx) * .7)
+        if kind in ('fedora', 'western', 'felt'): # creased by hand: a sharp valley front to back, two thumbs in front
+            hard = 1. if kind != 'felt' else .7; f = ss(.40, .72, v); wd = 1.05 + .55 * ss(4, -6, yy); val = np.exp(-(np.abs(xx) / wd) ** 1.35); ln = ss(-7.6, -4.5, yy) * ss(9.5, 7.0, yy); P[:, 2] -= dent * hard * f * (2.5 * val * ln - .35 * np.exp(-((np.abs(xx) - 2.6) / 1.0) ** 2) * ln); ph_ = dent * hard * ss(.30, .55, v) * ss(1.02, .80, v) * 1.75 * np.exp(-(np.abs(yy - 5.6 - .5 * v) / 1.75) ** 1.7); P[:, 0] -= np.sign(xx) * np.minimum(ph_ * ss(.5, 2.4, np.abs(xx)), np.abs(xx) * .62)
         if kind == 'campaign': P[:, :2] -= (nrm(P - c0) * A(1, 1, 0))[:, :2] * (1.5 * ss(.3, .8, v) * np.cos(2 * (np.arctan2(xx, yy) - np.pi / 4) * 2) ** 2)[:, None] * -1 * -1
         if soft: P += soft * .45 * ss(.1, .5, v) * np.stack([noise3(np.stack([xx * .3, yy * .3, P[:, 2] * .3], 1) + k * 9 + seed, 5 + k) for k in range(3)], 1)
         R.append(P)
-    ps.append(grid(np.stack(R), n, len(prof), 0, thick=0, name='main', flip=True)); W = np.linspace(0, 1, 7); Br = []; br = brim * width
+    ps.append(grid(np.stack(R), n, len(prof), 0, thick=0, name='main', flip=True)); W = np.r_[np.linspace(0, .94, 7), 1.]; Br = []; br = brim * width
     for w in W:
         y_ = np.cos(th); x_ = np.abs(np.sin(th)); up = dict(fedora=curl * (1.7 * ss(.1, -.9, y_) - 1.3 * ss(.2, 1, y_)), felt=curl * (.6 * ss(.1, -.9, y_) - 1.5 * ss(.2, 1, y_)), western=curl * (4.2 * x_ ** 2.2 - .9 * ss(.4, 1, y_)), bowler=1.6 * x_ ** 2, campaign=0 * y_, boater=0 * y_, straw=-1.2 + .8 * np.sin(th * 3 + seed) * .6)[kind]; P = base_ + d * (br * w * (1 + .12 * np.abs(y_) * (kind == 'western')))[:, None] + Z * (up * w ** 1.7 + 0 * y_ + (.35 if kind == 'bowler' else 0) * w * 2 * (w > .8))[:, None] + ax * .1
         if soft or kind == 'straw': P[:, 2] += (soft + .4 * (kind == 'straw')) * w * 1.1 * noise3(np.stack([np.sin(th) * 1.6, np.cos(th) * 1.6, 0 * th + seed], 1), 9)
         Br.append(P)
-    ps.append(grid(np.stack(Br), n, 7, 0, thick=.28 if kind != 'straw' else .2, name='brim', flip=True)); ps.append(grid(np.stack([q - A(0, 0, .32) for q in Br[::-1]]), n, 7, 0, thick=0, name='under', flip=True))
+    th_ = .22 if kind != 'straw' else .16; k_ = len(Br); edge_ = [Br[-1] + d * .5 * th_ * math.sin(x) - Z * th_ * .5 * (1 - math.cos(x)) for x in np.linspace(.5, math.pi - .5, 4)]; ps.append(grid(np.stack([*Br, *edge_, *[q - Z * th_ for q in Br[::-1]]]), n, 2 * k_ + 4, 0, thick=0, name='brim', flip=True))
     if kind != 'straw' or seed % 2: wd = dict(fedora=3.4, western=2.0, campaign=1.6, boater=3.8, bowler=2.8, straw=2.4, felt=2.8)[kind]; bb = [c0 + (R[i] - c0) for i in range(3)]; f = lambda h: base_ + (R[3] - base_) * (h / np.maximum(np.linalg.norm(R[3] - base_, axis=1, keepdims=True), .1)) + d * .14; ps.append(grid(np.stack([f(h) for h in np.linspace(.15, wd, 4)]), n, 4, 1, thick=.12, name='band', flip=True)); i = 14; q = np.stack([f(h) for h in np.linspace(.3, wd - .15, 4)])[:, i - 3:i + 4] + d[i] * .22; ps.append(grid(q, 7, 4, 1, thick=.15, name='bow', flip=True))
     return _done(ps, z, tilt, kind)
 @once
 def cap(kind='flat', z=4.9, tilt=.12, puff=1., lamp=True):
     """flat (newsboy), police and train (peaked), miner, sailor-like waitress and nurse caps"""
-    n = 57; th, d, r = _ring(z, tilt, n, .6); c0 = H.CEN * A(1, 1, 0); base_ = c0 + d * r[:, None]; base_[:, 2] = z + tilt * (base_[:, 1] - c0[1]); ps = []; y_ = np.cos(th); x_ = np.sin(th)
+    n = 81; th, d, r = _ring(z, tilt, n, .6); c0 = H.CEN * A(1, 1, 0); base_ = c0 + d * r[:, None]; base_[:, 2] = z + tilt * (base_[:, 1] - c0[1]); ps = []; y_ = np.cos(th); x_ = np.sin(th)
     if kind in ('flat', 'miner'):
         R = []
         for v in np.linspace(0, 1, 15): a = v * np.pi; s = np.where(v < .35, 1 + .20 * puff * np.sin(min(v / .35, 1) * np.pi / 2), (1 + .20 * puff) * np.cos((v - .35) / .65 * np.pi / 2) ** .75 if v < 1 else 0); h = mix(-.6, 5.6, np.sin(min(v * 1.25, 1) * np.pi / 2)) - 2.4 * ss(-2, 9, (base_[:, 1] - c0[1]) * s) * ss(.1, .5, v) * (kind == 'flat'); P = c0 + (base_ - c0) * A(1, 1, 0) * np.reshape(np.maximum(s, .003), (-1, 1)) + Z * (base_[:, 2] + h)[:, None]; P[:, 2] += .35 * puff * np.sin(th * 8) * ss(.15, .3, v) * ss(.95, .5, v) * (kind == 'flat') + .25 * noise3(P * .4, 3) * ss(.1, .4, v); P[:, 1] += 1.6 * ss(.1, .4, v) * (kind == 'flat') * ss(1, .6, v); R.append(P)

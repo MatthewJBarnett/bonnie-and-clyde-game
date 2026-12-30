@@ -51,6 +51,18 @@ void ABCPhotoGame::MarkState()
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCPhotoGame, State, this);
 }
 
+static bool IsShutterClosed(const UBCMinigamePlayerComponent& Me)
+{
+	const APlayerController* Controller = Me.GetController();
+	const UBCFilmPlayerComponent* Hands = Controller ? Controller->FindComponentByClass<UBCFilmPlayerComponent>() : nullptr;
+	return Hands && Hands->IsShutterClosed();
+}
+
+float ABCPhotoGame::GetView(const UBCMinigamePlayerComponent& Me) const
+{
+	return IsShutterClosed(Me) ? UBCFilmPlayerComponent::ShutterView : 42.f;
+}
+
 FString ABCPhotoGame::GetHelp(bool bGamepad) const
 {
 	return bGamepad ? TEXT("Left stick up, down: focus   X: flash powder   A: shutter") : TEXT("Wheel or W, S: focus   Right click: flash powder   Click: shutter");
@@ -362,11 +374,8 @@ void ABCPhotoGame::LocalTick(UBCMinigamePlayerComponent& Me, const FBCMinigameIn
 		const APlayerController* Controller = Me.GetController();
 		if (UBCFilmPlayerComponent* Hands = Controller && State.Seats[Seat].Roll > 0 ? Controller->FindComponentByClass<UBCFilmPlayerComponent>() : nullptr)
 		{
-			// This player's own picture of it, for this computer alone. It is kept once the server has said which one it is.
-			FVector Eye;
-			FRotator View;
-			Controller->GetPlayerViewPoint(Eye, View);
-			Hands->Capture(Eye, View, 42.f);
+			// This player's own picture, taken behind the shutter. It is kept once the server has said which one it is.
+			Hands->Capture(Focus, Me.Mask != 0);
 		}
 		Me.Act(VerbShoot, Me.Mask, 0, Focus);
 	}
@@ -392,7 +401,7 @@ void ABCPhotoGame::CosmeticTick(float DeltaSeconds)
 				const APlayerController* Controller = Mine->GetController();
 				if (UBCFilmPlayerComponent* Hands = Controller ? Controller->FindComponentByClass<UBCFilmPlayerComponent>() : nullptr)
 				{
-					Hands->Keep(Camera.Roll, Camera.Frame, Camera.Last);
+					Hands->Keep(Camera.Roll, Camera.Frame);
 				}
 			}
 			if (UBCMinigameSynth* Sound = GetSynth(); Sound && Age < 1.5f)
@@ -478,8 +487,15 @@ void ABCPhotoGame::Draw(FBCMinigamePainter& Painter, const UBCMinigamePlayerComp
 	{
 		Painter.Text(FVector2D(0.0, High + 30.0), FString::Printf(TEXT("Last %d   Best %d   Needed %d"), static_cast<int32>(Camera.Last), static_cast<int32>(Camera.Best), static_cast<int32>(State.Needed)), 20.f, BCInk::Paper);
 	}
+	if (IsShutterClosed(Me))
+	{
+		// Nothing of the frames in which the picture is taken is to be seen, not even at the edges.
+		Painter.Box(FVector2D::ZeroVector, FVector2D(Painter.HalfWidth() * 2.0 + 8.0, 1088.0), FLinearColor::Black);
+		return;
+	}
 	const float Age = static_cast<float>(GetNow() - Camera.Time);
-	if (Age >= 0.f && Age < 0.22f)
+	// The plates of a mission have no picture of their own, only the blink.
+	if (Camera.Roll == 0 && Age >= 0.f && Age < 0.22f)
 	{
 		Painter.Box(FVector2D::ZeroVector, FVector2D(Wide * 2.0, High * 2.0), Camera.bFlash && Age < 0.1f ? FLinearColor(1.f, 0.97f, 0.9f, 0.9f) : FLinearColor(0.f, 0.f, 0.f, 1.f));
 	}

@@ -13,7 +13,7 @@ import struct
 import zlib
 from array import array
 
-VERSION = 3
+VERSION = 4
 # Share of the strands, width, how many joints are skipped, and how coarse the scalp is, in metres.
 LEVELS = ((0.34, 1.7, 2, 0.006), (0.10, 3.0, 2, 0.011))
 MANY = 20000  # triangles from which hair is worth thinning
@@ -256,10 +256,10 @@ def four_bones(source):
 
 
 def under_hair(glb, skin, hair, ribbons):
-    """Triangles of the skin of the head whose corners all have a root of a hair within 11 mm."""
+    """Triangles of the skin of the head whose corners all have a root of a hair within 8.5 mm."""
     place = glb.read(skin['attributes']['POSITION'])[0]
     roots = glb.read(hair['attributes']['POSITION'])[0]
-    cell = reach = 0.011
+    cell = reach = 0.0085
     grid = {}
     for rows in ribbons:
         a, b = rows[0]
@@ -312,6 +312,29 @@ def scalp(glb, skin, corners, coarse, material):
     return store(glb, columns, source, faces, material) if faces else None
 
 
+# ---------------------------------------------------------------- one part
+
+def single(source, name, target):
+    """Writes a file with one mesh of the source and the whole skeleton: a level of detail for one asset. False when the source has no such mesh."""
+    glb = Glb(source)
+    nodes = glb.json['nodes']
+    keep = next((k for k, node in enumerate(nodes) if 'mesh' in node and node.get('name', '').lower() == name), None)
+    if keep is None:
+        return False
+    gone = {k for k, node in enumerate(nodes) if 'mesh' in node and k != keep}
+    # The numbers of the nodes stay, because joints refer to them; the others just hang nowhere any more.
+    for k in gone:
+        nodes[k] = {'name': 'unused_%d' % k}
+    for owner in nodes + glb.json.get('scenes', []):
+        key = 'children' if 'children' in owner else 'nodes' if 'nodes' in owner else None
+        if key:
+            owner[key] = [k for k in owner[key] if k not in gone]
+            if key == 'children' and not owner[key]:
+                del owner[key]
+    glb.write(target)
+    return True
+
+
 # ---------------------------------------------------------------- the file
 
 def is_hair(name):
@@ -354,7 +377,7 @@ def prepare(source, target, face=True):
             corners, material = [], None
             if skin:
                 # Darker than the hair: it lies in its shadow.
-                colour = [value * 0.7 for value in hair_colour(glb, part['material'])]
+                colour = [value * 0.28 for value in hair_colour(glb, part['material'])]
                 glb.json['materials'].append({'name': 'cloth_scalp_hidden', 'doubleSided': True, 'pbrMetallicRoughness': {'baseColorFactor': colour + [1.0], 'metallicFactor': 0.0, 'roughnessFactor': 0.75}})
                 material = len(glb.json['materials']) - 1
                 corners = under_hair(glb, skin, part, ribbons)

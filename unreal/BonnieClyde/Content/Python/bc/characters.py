@@ -53,7 +53,7 @@ def get_or_create(name, folder, cls, factory):
 
 # ---------------------------------------------------------------- import
 
-def pipeline(skeleton, only_animation):
+def pipeline(skeleton, only_animation, physics):
     pipe = unreal.InterchangeGenericAssetsPipeline()
     pipe.set_editor_property('reimport_strategy', unreal.ReimportStrategyFlags.APPLY_NO_PROPERTIES)
     common = pipe.get_editor_property('common_skeletal_meshes_and_animations_properties')
@@ -65,14 +65,21 @@ def pipeline(skeleton, only_animation):
     for name, kind in (('skeletal', 'InterchangeCombineSkeletalMeshesBehavior'), ('static', 'InterchangeCombineStaticMeshesBehavior')):
         behaviour = getattr(getattr(unreal, kind, None), 'DO_NOT_COMBINE', None)
         keep_apart['combine_%s_meshes%s' % (name, '_behavior' if behaviour is not None else '')] = False if behaviour is None else behaviour
-    set_props(mesh, **keep_apart, import_skeletal_meshes=not only_animation, create_physics_asset=not only_animation, import_morph_targets=True)
+    set_props(mesh, **keep_apart, import_skeletal_meshes=not only_animation, create_physics_asset=physics, import_morph_targets=True)
     animation = pipe.get_editor_property('animation_pipeline')
     set_props(animation, import_animations=True)
     return pipe
 
 
+def ready_levels(path):
+    """The lighter versions that assets-src/characters writes beside a person: SourceArt/characters_lod/<id>/lod1.glb and lod2.glb. [] when there are none."""
+    found = [os.path.join(source_root(), 'characters_lod', os.path.basename(os.path.dirname(path)), 'lod%d.glb' % level) for level in (1, 2)]
+    return found if os.path.basename(path) == 'body.glb' and os.path.basename(os.path.dirname(os.path.dirname(path))) == 'characters' and all(map(os.path.exists, found)) else []
+
+
 def stamp_of(path):
-    return '%s v%d' % (os.path.getmtime(path), people_glb.VERSION if path.lower().endswith('.glb') and os.sep + 'anim' + os.sep not in path else 0)
+    newest = max([os.path.getmtime(path)] + [os.path.getmtime(level) for level in ready_levels(path)])
+    return '%s v%d' % (newest, people_glb.VERSION if path.lower().endswith('.glb') and os.sep + 'anim' + os.sep not in path else 0)
 
 
 def prepared(path, folder, cast):
@@ -105,7 +112,7 @@ def import_file(path, folder, skeleton=None, only_animation=False, cast=False):
     parameters.set_editor_property('is_automated', True)
     parameters.set_editor_property('replace_existing', True)
     try:
-        parameters.set_editor_property('override_pipelines', [unreal.SoftObjectPath(pipeline(skeleton, only_animation).get_path_name())])
+        parameters.set_editor_property('override_pipelines', [unreal.SoftObjectPath(pipeline(skeleton, only_animation, not only_animation and os.path.basename(folder) == 'default').get_path_name())])
     except Exception as error:  # noqa: BLE001
         warn('using the default import settings (%s)' % error)
     if manager.import_asset(folder, data, parameters):
@@ -453,11 +460,52 @@ def steps_of(mesh, name):
     return []
 
 
-def thin_out(mesh, name):
-    """Lighter versions for people farther away. One pass of the reducer for most, two for heads and hats."""
+# Set to False after the engine has refused one: then nobody tries another two thousand times.
+READY = {'works': True}
+
+
+def import_levels(editor, mesh, name, files):
+    """Takes the two ready-made levels of one part. False when that did not work, and the mesh is as it was."""
+    materials = list(mesh.get_editor_property('materials'))
+    before = editor.get_num_verts(mesh, 0)
+    ok = True
+    for level, source in enumerate(files, 1):
+        part = os.path.join(os.path.dirname(stamp_file()), 'BCPeople', 'lod%d.glb' % level)
+        os.makedirs(os.path.dirname(part), exist_ok=True)
+        ok = ok and people_glb.single(source, name, part) and editor.import_lod(mesh, level, part) == level
+    ok = ok and editor.get_lod_count(mesh) == 3 and editor.get_num_verts(mesh, 2) <= editor.get_num_verts(mesh, 1) < before
+    # The files have no pictures. Whatever the import did to the materials, each slot gets back what it had, by name.
+    ours = {str(slot.get_editor_property('material_slot_name')): slot.get_editor_property('material_interface') for slot in materials}
+    slots = list(mesh.get_editor_property('materials'))
+    for slot in slots:
+        kept = ours.get(str(slot.get_editor_property('material_slot_name')))
+        if kept:
+            slot.set_editor_property('material_interface', kept)
+    mesh.set_editor_property('materials', slots)
+    if ok:
+        unreal.BCCharacterTools.set_lod_steps(mesh, [], [0.5, 0.17], False)
+    return ok
+
+
+def thin_out(mesh, name, files=()):
+    """Lighter versions for people farther away: the ready-made ones when there are any, else one pass of the reducer for most, two for heads and hats."""
     editor = unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem) if hasattr(unreal, 'SkeletalMeshEditorSubsystem') else None
+    if not editor or editor.get_lod_count(mesh) > 1:
+        return
+    if files and READY['works']:
+        try:
+            if import_levels(editor, mesh, name, files):
+                LIB.save_loaded_asset(mesh)
+                return
+            warn('%s: the ready-made levels were not taken' % mesh.get_name())
+        except Exception as error:  # noqa: BLE001
+            warn('%s: the ready-made levels cannot be imported (%s)' % (mesh.get_name(), error))
+        READY['works'] = False
+        warn('from here on the engine makes the lighter versions of townspeople itself')
+        if editor.get_lod_count(mesh) > 1:
+            editor.remove_lods(mesh, list(range(1, editor.get_lod_count(mesh))))
     steps = steps_of(mesh, name)
-    if steps is None or not editor or editor.get_lod_count(mesh) > 1:
+    if steps is None:
         return
     try:
         if not editor.regenerate_lod(mesh, 4):
@@ -512,10 +560,9 @@ def build_anim_set(name, folder, sequences, known, speeds, loops):
         entry.set_editor_property('speed', float(speed))
         entry.set_editor_property('cycles', int(cycles))
         clips[clip] = entry
-        # The first bone is the hips. Root motion or a locked root would take the way of the body out of a clip, so only clips made for it get it;
-        # those into a car and out of it carry the body with the hips (FBCLocomotionNode::PlaceHips).
-        moves = clip.startswith(('enter_', 'leave_', 'takedown', 'choke')) and not clip.startswith('enter_car')
-        set_props(sequence, enable_root_motion=moves, force_root_lock=False, loop=loops.get(clip, bool(LOOPS.match(clip))))
+        # The first bone is the hips. Root motion or a locked root would take the way of the body out of a clip, so no clip has them; those into
+        # a car and out of it carry the body with the hips (FBCLocomotionNode::PlaceHips).
+        set_props(sequence, enable_root_motion=False, force_root_lock=False, loop=loops.get(clip, bool(LOOPS.match(clip))))
         LIB.save_loaded_asset(sequence)
     asset.set_editor_property('clips', clips)
     missing = [clip for clip in EXPECTED if clip not in clips]
@@ -579,7 +626,7 @@ def build_body(person, folder, anim_set, masters, who):
         return None
     for mesh in skinned:
         dress(mesh, folder, masters, who)
-        thin_out(mesh, part_name(mesh, person))
+        thin_out(mesh, part_name(mesh, person), next((levels for levels in map(ready_levels, who['files']) if levels), ()))
 
     body = head = hair = None
     outfits, masks, hats, levels, always = {}, {}, {}, {}, []
@@ -622,6 +669,10 @@ def build_body(person, folder, anim_set, masters, who):
         warn('%s has no physics of a whole person and will not fall over' % person)
     if physics:
         asset.set_editor_property('physics', physics)
+        if person != 'default':
+            # Townspeople have no DA_Body in the game, only the mesh.
+            body.set_editor_property('physics_asset', physics)
+            LIB.save_loaded_asset(body)
     dressed = {}
     if always and not outfits:
         outfits['default'] = []

@@ -1,5 +1,6 @@
 #include "BCFilmComponent.h"
 
+#include "BCDarkroom.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCFilmPlayerComponent.h"
@@ -15,6 +16,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
+#include "HAL/FileManager.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
@@ -24,6 +26,8 @@
 #include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "JsonObjectConverter.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 
@@ -375,7 +379,7 @@ int32 UBCFilmComponent::Expose(int32 Id, const FBCFilmFrame& Frame)
 	return Roll && !Roll->bDeveloped && Roll->Frames.Num() < Exposures ? Roll->Frames.Add(Frame) : INDEX_NONE;
 }
 
-void UBCFilmComponent::Develop(int32 Id, int32 Fog, ABCPlayerState* For)
+void UBCFilmComponent::Develop(int32 Id, int32 Fog, ABCPlayerState* For, int32 Missing)
 {
 	FBCFilmRoll* Roll = EditRoll(Id);
 	if (!Roll)
@@ -389,14 +393,85 @@ void UBCFilmComponent::Develop(int32 Id, int32 Fog, ABCPlayerState* For)
 	{
 		Give(For, BCFilm::Numbered(NegativeItem, Id), 1);
 		const FBCFilmRoll Copy = *Roll;
+		TArray<int32> Envelope;
 		for (int32 Frame = 0; Frame < Copy.Frames.Num(); ++Frame)
 		{
-			if (Copy.Prints(Frame))
+			if (Copy.Prints(Frame) && Frame != Missing)
 			{
 				Give(For, BCFilm::Numbered(PrintItem, Id * 10 + Frame), 1);
+				Envelope.Add(Id * 10 + Frame);
 			}
 		}
+		UBCFilmPlayerComponent* Hands = HandsOf(For);
+		if (Hands && Envelope.Num() > 0)
+		{
+			// Nobody waits a day for an envelope and then puts it into the pocket unopened.
+			Hands->ClientEnvelope(Envelope);
+		}
 	}
+}
+
+// ---------------------------------------------------------------- the small pictures
+
+FString UBCFilmComponent::GetFolder() const
+{
+	for (const TCHAR Letter : Stamp)
+	{
+		if (!FChar::IsAlnum(Letter))
+		{
+			return FString();
+		}
+	}
+	return Stamp.IsEmpty() || Stamp.Len() > 40 ? FString() : FPaths::ProjectSavedDir() / TEXT("Film");
+}
+
+bool UBCFilmComponent::MayStore(const ABCPlayerState* Player, int32 Print) const
+{
+	const FBCFilmRoll* Roll = GetOwner()->HasAuthority() && Print > 0 ? FindRoll(Print / 10) : nullptr;
+	return Roll && Player && !Player->CastId.IsNone() && Roll->By == Player->CastId && Roll->Frames.IsValidIndex(Print % 10) && !Smalls.Contains(Print);
+}
+
+void UBCFilmComponent::StoreSmall(const ABCPlayerState* Player, int32 Print, const TArray<uint8>& Bytes)
+{
+	const FString Folder = GetFolder();
+	if (Bytes.Num() != BCDarkroom::SmallBytes || Folder.IsEmpty() || !MayStore(Player, Print))
+	{
+		return;
+	}
+	Smalls.Add(Print, Bytes);
+	// Those of rolls that are no longer in the books go, so there are never more than 24 rolls of them for one game.
+	for (auto It = Smalls.CreateIterator(); It; ++It)
+	{
+		if (!FindRoll(It.Key() / 10))
+		{
+			IFileManager::Get().Delete(*(Folder / FString::Printf(TEXT("%s_%d.small"), *Stamp, It.Key())), false, true, true);
+			It.RemoveCurrent();
+		}
+	}
+	FFileHelper::SaveArrayToFile(Bytes, *(Folder / FString::Printf(TEXT("%s_%d.small"), *Stamp, Print)));
+}
+
+bool UBCFilmComponent::FindSmall(int32 Print, TArray<uint8>& Out) const
+{
+	const FBCFilmRoll* Roll = GetOwner()->HasAuthority() && Print > 0 ? FindRoll(Print / 10) : nullptr;
+	const FString Folder = GetFolder();
+	if (!Roll || !Roll->bDeveloped || !Roll->Frames.IsValidIndex(Print % 10) || Folder.IsEmpty())
+	{
+		return false;
+	}
+	const TArray<uint8>* Known = Smalls.Find(Print);
+	if (!Known)
+	{
+		// From an earlier evening.
+		TArray<uint8> Bytes;
+		if (!FFileHelper::LoadFileToArray(Bytes, *(Folder / FString::Printf(TEXT("%s_%d.small"), *Stamp, Print)), FILEREAD_Silent) || Bytes.Num() != BCDarkroom::SmallBytes)
+		{
+			return false;
+		}
+		Known = &Smalls.Add(Print, MoveTemp(Bytes));
+	}
+	Out = *Known;
+	return true;
 }
 
 // ---------------------------------------------------------------- through the lens
@@ -638,6 +713,7 @@ void UBCFilmComponent::ReadSave(const FString& Text, int32 Version)
 		}
 	}
 	Archive = MoveTemp(Read);
+	Smalls.Reset();
 	Orders = MoveTemp(Archive.Orders);
 	Snappers = MoveTemp(Archive.Snappers);
 	Archive.Orders.Reset();

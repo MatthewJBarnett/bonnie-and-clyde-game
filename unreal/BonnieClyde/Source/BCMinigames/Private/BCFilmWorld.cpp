@@ -391,8 +391,10 @@ bool UBCFilmComponent::Fetch(const FBCPlace& Place, APawn* By, FString& OutText)
 	}
 	const FBCFilmOrder Mine = *Order;
 	Orders.RemoveAll([&Mine](const FBCFilmOrder& One) { return One.Roll == Mine.Roll; });
-	Develop(Mine.Roll, 0, Player);
-	if (Mine.Clerk == EBCFilmClerk::Kept && Mine.Missing >= 0 && Now < Mine.ComesAt && Take(Player, BCFilm::Numbered(PrintItem, Mine.Roll * 10 + Mine.Missing), 1))
+	const FBCFilmRoll* Roll = FindRoll(Mine.Roll);
+	const bool bOneShort = Mine.Clerk == EBCFilmClerk::Kept && Now < Mine.ComesAt && Roll && Roll->Prints(Mine.Missing);
+	Develop(Mine.Roll, 0, Player, bOneShort ? Mine.Missing : INDEX_NONE);
+	if (bOneShort)
 	{
 		FBCFilmOrder& Left = Orders.Add_GetRef(Mine);
 		Left.bShort = true;

@@ -45,7 +45,7 @@ No Blender is needed: Python 3 with `numpy scipy pillow` and a C compiler called
 ### Not done or not checked
 - Never opened in Unreal or Blender. `glbview.py <name> <id> walk .25 smile` reads the finished files back with bones, a clip and an expression on them; that works.
 - No Cycles picture yet: the pictures in `docs/unreal/shots/art/people_*.jpg` come from `quick.c`, our own preview renderer, whose skin is simpler than Unreal's.
-- 45 of about 200 people were built as a test, at 256 to 512. The others only had their description read. The full set at 2048 has not been run anywhere.
+- 55 of 204 people were built as a test, at 256 to 512. The others only had their description read. The full set at 2048 has not been run anywhere.
 - Weak spots: hair seen from close by, white eyebrows and tight curls; jacket collars standing off the neck; stripes that bend at the shoulder; vests and hems in extreme poses.
 - `LOOPS` in `bc/characters.py` goes by name. It should use `loop` from `clips.json`: `sweep dig hammer wipe cover_ears` and others are not in its list.
 

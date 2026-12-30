@@ -101,7 +101,7 @@ def brilliant(o, r, mat, node=''):
     f += [(16 + i, 16 + (i + 1) % 16, 32 + (i + 1) % 16, 32 + i) for i in range(16)] + [(32 + (2 * i - 1) % 16, 32 + 2 * i, 32 + (2 * i + 1) % 16, 48) for i in range(8)]
     return add(v, f, mat, sharp=2, node=node)
 def necklace():
-    start((0, 0, 0)); PE = mat('pearl', (.80, .74, .66), (.74, .66, .60), rough=.17, var=160, dust=.02, dirt=.6, ao=.002, smudge=.08); r = np.random.default_rng(2)
+    start((0, 0, 0)); PE = mat('pearl', (.80, .70, .57), (.76, .63, .54), rough=.09, var=160, dust=0, dirt=.7, ao=.002, smudge=.05, rvar=.04); r = np.random.default_rng(2)
     p = cr([(-62, -62), (-84, -20), (-70, 34), (-30, 74), (14, 82), (58, 62), (84, 20), (76, -30), (46, -58), (18, -42), (-6, -58), (-34, -78)], 30, True); L = [0]
     for a, b in zip(p, p[1:] + p[:1]): L.append(L[-1] + math.dist(a, b))
     T = L[-1]; s = 9; pts = []
@@ -131,7 +131,7 @@ def dial_art():
     s = (c, c + 235); [d.ellipse([s[0] - q, s[1] - q, s[0] + q, s[1] + q], outline=k, width=w) for q, w in ((118, 3), (104, 2))]; [d.line([(s[0] + 96 * math.sin(j * PI / 6), s[1] - 96 * math.cos(j * PI / 6)), (s[0] + 116 * math.sin(j * PI / 6), s[1] - 116 * math.cos(j * PI / 6))], fill=k, width=4) for j in range(12)]
     art.fit(d, (c - 130, c - 215, c + 130, c - 180), 'WHITLOCK & SON', art.SERB, k, img=i); art.fit(d, (c - 60, c - 165, c + 60, c - 145), 'DALLAS', art.SAN, k, img=i); return art.save(art.age(i, 4, .12, (255, 252, 240), .05), 'dial')
 def pocket_watch():
-    start((0, 0, 0)); G_ = gold(); R = 25; lathe(cr([(0, 0), (.3, 12), (1.6, 20), (4.6, 24.4), (6.4, 25.2)], 6) + [(7.6, 25.2), (8, 24.8), (8.4, 25.2)] + cr([(9.2, 25.2), (10.6, 24.4), (11.6, 23), (11.6, 22.2), (10.6, 21.8)], 4), G_, axis='z', n=128)
+    start((0, 0, 0)); G_ = gold(); R = 25; lathe(cr([(0, 0), (.3, 12), (1.6, 20), (4.6, 24.4), (6.4, 25.2)], 6) + [(7.6, 25.2), (8, 24.8), (8.4, 25.2)] + cr([(9.2, 25.2), (10.6, 24.4), (11.6, 23), (11.6, 22.2), (10.6, 21.8)], 4), G_, axis='z', n=128, cap=False)
     DL = mat('dial', '#efe9d8', rough=.22, image=dial_art(), multiply=True, dust=.02, dirt=.5, rvar=.03); lathe([(9.6, 22), (9.7, 21), (9.7, 0)], DL, axis='z', n=96, proj=planar(-21.6, 21.6, 21.6, -21.6, 'x', 'f')); BLU = mat('bluesteel', (.03, .05, .16), rough=.2, metal=1., dust=0)
     def hand(a, l, w, z, o=(0, 0)): p = prism([(-w * .4, -l * .18), (w * .4, -l * .18), (w * .35, l * .5), (w, l * .68), (w * .25, l * .8), (0, l), (-w * .25, l * .8), (-w, l * .68), (-w * .35, l * .5)], z, z + .22, BLU, 'z', small=False); return rotmm(p, (0, 0, 0), 'z', a) if o == (0, 0) else transform(rotmm(p, (0, 0, 0), 'z', a), Matrix.Translation((o[0] / 1000, -o[1] / 1000, 0)))
     hand(PI - 2.1, 11.5, 1.5, 10); hand(PI - .5, 18, 1.2, 10.4); hand(.6, 4, .5, 9.9, (0, 9.9)); lathe([(9.7, 1), (11, 1), (11.2, 0)], BLU, axis='z', small=True)

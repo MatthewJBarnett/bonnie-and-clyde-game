@@ -73,7 +73,13 @@ public:
 	/** Returns the number of the picture on the roll, or -1. */
 	int32 Expose(int32 Roll, const FBCFilmFrame& Frame);
 	/** Out of the last tray: negatives and one print of each into this pocket. */
-	void Develop(int32 Roll, int32 Fog, ABCPlayerState* For);
+	void Develop(int32 Roll, int32 Fog, ABCPlayerState* For, int32 Missing = -1);
+	/** This player has taken it, and nobody has sent it yet. */
+	bool MayStore(const ABCPlayerState* Player, int32 Print) const;
+	/** The small picture for friends: raw grey points of one fixed size. Kept in memory and beside the host's saved game. */
+	void StoreSmall(const ABCPlayerState* Player, int32 Print, const TArray<uint8>& Bytes);
+	/** False before the film has been developed, and when there is none. */
+	bool FindSmall(int32 Print, TArray<uint8>& Out) const;
 	/** Dark enough for an open film: a room without a window, or any room at night. */
 	bool IsDark(const APawn* Person) const;
 
@@ -83,6 +89,8 @@ public:
 	// ---- Any machine
 	const FBCFilmRoll* FindRoll(int32 Id) const;
 	const FString& GetStamp() const { return Stamp; }
+	/** Where pictures lie on this computer; empty when the stamp could not be a file name. */
+	FString GetFolder() const;
 	static FString NameOf(const UObject* WorldContext, FName Person);
 	static constexpr int32 Exposures = 8;
 	/** For the console. Server. */
@@ -176,6 +184,7 @@ private:
 	struct FStory { FName Event; FString Headline; FString Body; };
 	TArray<FStory> Stories;
 	mutable FRandomStream Dice;
+	mutable TMap<int32, TArray<uint8>> Smalls;
 
 	FGameplayTag RobberyTag;
 	FDelegateHandle RobberyHandle;

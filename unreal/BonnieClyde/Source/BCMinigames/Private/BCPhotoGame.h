@@ -61,7 +61,7 @@ public:
 	virtual FString GetJoinPrompt() const override { return TEXT("Take a picture too"); }
 	virtual int32 GetMaxPlayers() const override { return 6; }
 	virtual EBCMinigameHold GetHold() const override { return EBCMinigameHold::Look; }
-	virtual float GetView(const UBCMinigamePlayerComponent& Me) const override { return 42.f; }
+	virtual float GetView(const UBCMinigamePlayerComponent& Me) const override;
 	virtual FString GetHelp(bool bGamepad) const override;
 	virtual void LocalTick(UBCMinigamePlayerComponent& Me, const FBCMinigameInput& Input, float DeltaSeconds) override;
 	virtual void Draw(FBCMinigamePainter& Painter, const UBCMinigamePlayerComponent& Me) const override;

@@ -42,7 +42,7 @@ def _iron(B, G, z0, n=26, amount=.9):
     for _ in range(2): q = np.maximum(q, L @ q)
     t, a, r, La = arm(B, P); m = ss(z0 - .09, z0 + .07, P[:, 2]) * ss(B.neck[2] + .02, B.neck[2] - .05, P[:, 2]) * (1 - ss(-.02, .10, t) * (np.abs(P[:, 0]) > .17 * B.k)) * (1 - b); S = P.copy()
     for _ in range(n): S = S + (L @ S - S) * (.6 * m)[:, None]
-    f, u, c, d = B.tree.near(S, .16); ok = f >= 0; nn = np.zeros_like(P); nn[ok] = nrm((B.N[B.tree.T[f[ok]]] * u[ok][..., None]).sum(1)); sd = ((S - c) * nn).sum(1); S = S + nn * np.where(ok, np.maximum(.012 - sd, 0), 0)[:, None]; G.P = mix(P, S, (amount * ss(0, .9, m))[:, None])
+    f, u, c, d = B.tree.near(S, .16); ok = f >= 0; nn = np.zeros_like(P); nn[ok] = nrm((B.N[B.tree.T[f[ok]]] * u[ok][..., None]).sum(1)); sd = ((S - c) * nn).sum(1); S = S + nn * np.where(ok, np.maximum(.017 - sd, 0), 0)[:, None]; G.P = mix(P, S, (amount * ss(0, .9, m))[:, None])
 def _hang(B, G, z1, pressed):
     """trouser legs hang straight from the seat and break once over the shoe; pressed ones carry a crease front and back"""
     k = B.k; L = lap(G.F, len(G.P)); zz = G.P[:, 2]; S = G.P.copy(); m = ss(.05 * k, .10 * k, zz) * ss(B.crotch - .02 * k, B.crotch - .12 * k, zz) * (.6 if not pressed else 1) ; up = ss(z1 - .05, z1 - .12, zz) if pressed else 0 * zz

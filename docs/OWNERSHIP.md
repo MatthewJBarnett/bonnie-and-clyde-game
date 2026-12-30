@@ -1,8 +1,9 @@
 # Who is building what
 
-> **Contributor 2, please read first:** on 30 December 2026 Matthew moved the game to **Unreal Engine 5.8** (`docs/UNREAL.md`). Browser code is frozen; new work goes into `unreal/BonnieClyde`. Your six-player
-> version is merged and is the design to rebuild in `BCOnline`. Your car plan is accepted, see the vehicles row.
-Two people lead this project, each with their own agents. Every area has one lead. Only the lead's side edits its files.
+> **Contributor 2, please read first:** on 30 December 2026 Matthew moved the game to **Unreal Engine** and asked **you to take over the Unreal build**, because your computer is ready and his is not.
+> Your decisions win. Start with "Who leads the build" in `docs/UNREAL.md`. Browser code is frozen; your six-player version is merged and is the design to rebuild in `BCOnline`.
+
+Two people lead this project, each with their own agents. Every area has one lead. Only the lead's side edits its files, except that contributor 2 may fix any file to make the Unreal project build.
 
 - **Matthew**: @MatthewJBarnett and his cloud agents ("the swarm").
 - **Contributor 2**: the second developer and their agents.
@@ -11,7 +12,8 @@ Status is one of: not started, in progress (name the branch), on main.
 
 | Area | Files | Lead | Status |
 |---|---|---|---|
-| Core, build, data export, integration | `unreal/**/BCCore` `BCEditor` `Config` `tools` `src/data` | Matthew | first version on main, not compiled |
+| **Unreal build and integration** | `unreal/**/BCCore` `BCEditor` `Config` `*.uproject` | Contributor 2 | first version on main, not compiled. The swarm finishes its draft of the import scripts, then hands over |
+| Data export, map data | `tools` `src/data` | Matthew | on main |
 | World, buildings, interiors, foliage | `BCWorldGen` | Matthew | in progress |
 | Combat, AI and traffic, law, economy, missions, life, interaction, UI, audio, environment | matching modules | Matthew | in progress |
 | Character system (movement, camera, abilities) | `BCCharacter` except `Cast*` files | Matthew | in progress |

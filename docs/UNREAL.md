@@ -3,6 +3,15 @@ Decided by Matthew on 30 December 2026: the game is made in **Unreal Engine 5.8*
 The browser version is frozen on branch `web-prototype`. Its code in `src/systems` stays only as a reference for designs. `src/data` and `src/content` remain the source of the map,
 missions and residents, exported by `node tools/export-data.mjs`. `docs/WORLD.md`, `docs/HEISTS.md`, `docs/systems/cast.md` and the content rules all still apply.
 
+## Who leads the build
+**Contributor 2 leads the Unreal build: compiling, fixing, integration, engine settings and what to build next.** Where they and the cloud swarm disagree, they decide.
+- The swarm (Matthew's cloud session) keeps writing first drafts of code, art and story, and pushes them to `main`. It cannot compile.
+- Contributor 2 compiles, and may fix **any** file to make it build, whoever wrote it. Push fixes to `main` early and often in small commits, so the swarm does not write on top of broken code.
+- The newest unfinished swarm work is on branch `swarm-wip`, refreshed about every 10 minutes. Not reviewed; use it to look ahead.
+- Requests to the swarm go in `docs/REQUESTS.md`: what to write, change or stop. It is read at least hourly.
+
+Suggested first goal: the project opens and compiles with `BCCore` alone (remove other modules from the `.uproject` until each one builds), then add modules one by one: character, world, vehicles, online.
+
 ## What can be tested where
 The cloud machine has no Unreal and no graphics card. Code written there is **not compiled** until someone builds it on a computer with Unreal. So:
 - Write conservative C++ against APIs you are certain exist in 5.8. If you are unsure of a signature, choose the older, stable API. Never invent engine functions.
@@ -10,7 +19,8 @@ The cloud machine has no Unreal and no graphics card. Code written there is **no
 - Say "written, not compiled" in reports. Never claim something works in Unreal without a build.
 
 ## Set up a computer
-**Main build computer: Matthew's MacBook Pro with an M5.** Everything must build and look good there first. A Windows PC with a strong RTX card is a bonus target.
+**Main build computer: contributor 2's**, which already has Unreal installed (Matthew, 30 December 2026). Contributor 2 should write its system, graphics card and engine version here: _to fill in_.
+If their engine version is not 5.8, they decide whether to install 5.8 or move the project. Matthew's M5 MacBook Pro joins later as a second machine, so the Mac rules below still apply.
 1. Epic Games Launcher: install Unreal Engine 5.8. On a Mac also install the Xcode version Epic lists for 5.8 and open it once; on Windows, Visual Studio with "Game development with C++". Git with Git LFS, Node.js, about 200 GB free.
 2. `git lfs install`, clone the repository, then run the build script in `unreal/BonnieClyde/Scripts/` or open `unreal/BonnieClyde/BonnieClyde.uproject` and let it build.
 3. In the editor run `Content/Python/build_all.py` (Tools, Execute Python Script). It imports the models and builds materials, Blueprints, input and the map.

@@ -18,7 +18,7 @@ TEST_MAP = ROOT + '/L_MissionTest'
 PLACE = 'loc spawn x z dx dy dz indoor side snap level layer'.split()
 EFFECTS = 'flags money sympathy fame heat opinions opinion places items unlock'.split()
 SPAWN = 'key type preset model prop item at snap heading count spread name label behavior weapon faction resident outfit role driver health essential gender locked quest color'.split()
-STAGE = ('type objective say failIf spawn remove onDone failMessage teleport music weather grade weapons outfit timeLimit heat hour checkpoint optional onFoot inVehicle limp disarm '
+STAGE = ('type objective say failIf spawn remove onDone onFail failGoto failMessage teleport music weather grade weapons outfit timeLimit heat hour checkpoint optional onFoot inVehicle limp disarm '
          'at radius stealth title swap flash ambient fade silence with lines prompt vehicle deliver seat item count ped key keys detectors seconds heatBelow distance min max laps rivals '
          'game hold fuse name to id text path checkpoints opts if train shots place options waves').split()
 MISSION = ('id title date chapter theme blurb epilogue kind auto news giver requires setup where weight cooldownHours once minDay spawn stages rewards medals').split()
@@ -101,6 +101,7 @@ def check_mission(m, locations, cast, ids, encounter):
             place(i, p)
         spawns(i, s.get('spawn'))
         effects(i, s.get('onDone'))
+        effects(i, s.get('onFail'))
         for w in s.get('waves') or []:
             fields(i, 'wave', w, ['delay', 'spawn'])
             spawns(i, w.get('spawn'))

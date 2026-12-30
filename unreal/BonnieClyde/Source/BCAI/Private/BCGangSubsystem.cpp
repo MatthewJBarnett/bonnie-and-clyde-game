@@ -73,6 +73,10 @@ bool UBCGangSubsystem::Join(ABCNPCCharacter* Person, APawn* Leader)
 	FMember& Member = Members.AddDefaulted_GetRef();
 	Member.Person = Person;
 	Member.Leader = Leader ? Leader : FindNewLeader(Person->GetActorLocation());
+	if (const IBCCharacterInterface* Boss = Cast<IBCCharacterInterface>(Member.Leader.Get()))
+	{
+		Member.LeaderCast = Boss->GetCastId();
+	}
 	Loyalty.FindOrAdd(Person->GetPersonId(), 60.f);
 	if (UBCBrainComponent* Brain = Person->GetBrain())
 	{
@@ -236,6 +240,8 @@ void UBCGangSubsystem::Tick(float DeltaTime)
 		Return();
 	}
 	bool bChanged = false;
+	TArray<FBCAIPlayer> Players;
+	GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPlayers(Players);
 	for (int32 Index = Members.Num() - 1; Index >= 0; --Index)
 	{
 		FMember& Member = Members[Index];
@@ -245,6 +251,25 @@ void UBCGangSubsystem::Tick(float DeltaTime)
 			Members.RemoveAt(Index);
 			bChanged = true;
 			continue;
+		}
+		const IBCCharacterInterface* Boss = Cast<IBCCharacterInterface>(Member.Leader.Get());
+		if (!Member.LeaderCast.IsNone() && (!Boss || Boss->GetCastId() != Member.LeaderCast))
+		{
+			// Their own leader may be back from a lost line.
+			for (const FBCAIPlayer& Player : Players)
+			{
+				const IBCCharacterInterface* Back = Cast<IBCCharacterInterface>(Player.Character);
+				if (Back && Back->GetCastId() == Member.LeaderCast)
+				{
+					Member.Leader = Player.Character;
+					if (UBCBrainComponent* Brain = Person->GetBrain())
+					{
+						Brain->SetLeader(Player.Character, Index);
+					}
+					bChanged = true;
+					break;
+				}
+			}
 		}
 		if (!Member.Leader.IsValid())
 		{
@@ -323,9 +348,8 @@ FString UBCGangSubsystem::WriteSave() const
 			const ABCNPCCharacter* Person = Member.Person.Get();
 			if (Person && Person->GetPersonId() == Id)
 			{
-				const IBCCharacterInterface* Leader = Cast<IBCCharacterInterface>(Member.Leader.Get());
 				Text += FString::Printf(TEXT("|%s|%s|%d|%s|%s"), *Person->GetIdentity().Look.ToString(), *Person->GetSpawn().Weapon.ToString(), Person->GetIdentity().Seed,
-					Leader ? *Leader->GetCastId().ToString() : TEXT("None"), *Person->GetPersonName());
+					*Member.LeaderCast.ToString(), *Person->GetPersonName());
 			}
 		}
 		Text += TEXT("\n");

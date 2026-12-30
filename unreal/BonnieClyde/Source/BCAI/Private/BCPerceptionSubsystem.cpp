@@ -176,7 +176,8 @@ bool UBCPerceptionSubsystem::CanSeePoint(const AActor* Viewer, const FVector& Po
 
 bool UBCPerceptionSubsystem::CanSee(const AActor* Viewer, const AActor* Target, float Range, float MinDot)
 {
-	if (!Viewer || !Target || !IsServer())
+	// Hidden: in a house or under a bed, or taken out of a scene by a mission.
+	if (!Viewer || !Target || !IsServer() || Target->IsHidden())
 	{
 		return false;
 	}

@@ -221,7 +221,12 @@ private:
 	void CloseStage(FName Label);
 	void TakeCheckpoint(int32 Index);
 	void Restore();
-	void Fail(const FString& Reason);
+	/** Final: the whole party is out of it, so also a stage that goes on when it is lost ends here. */
+	void Fail(const FString& Reason, bool bFinal = false);
+	/** The stage was lost, and the story goes on from there: see FBCStageDef::OnFail. */
+	void LoseStage();
+	bool bStageLost = false;
+	bool bCheckpointNext = false;
 	void Pass();
 	void Finish(bool bPassed);
 	void ReleaseEverybody();

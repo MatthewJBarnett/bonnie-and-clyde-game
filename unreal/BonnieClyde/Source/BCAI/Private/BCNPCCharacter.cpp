@@ -680,6 +680,14 @@ void ABCNPCCharacter::CommandBehavior(EBCAIBehavior InBehavior, AActor* Focus)
 	}
 }
 
+void ABCNPCCharacter::SetCommandSoft()
+{
+	if (Brain)
+	{
+		Brain->SetCommandSoft();
+	}
+}
+
 void ABCNPCCharacter::ReleaseCommand()
 {
 	if (UBCBrainComponent* Brain = GetBrain())

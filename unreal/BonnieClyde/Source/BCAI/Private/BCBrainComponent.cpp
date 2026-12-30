@@ -992,6 +992,10 @@ float UBCBrainComponent::GetSympathy() const
 
 void UBCBrainComponent::OnThreatened(APawn* By)
 {
+	if (By)
+	{
+		DropSoftCommand();
+	}
 	if (!By || bCommanded || bSurrendering || Role == EBCAIRole::Companion || Person->GetHeldBy() || !Person->IsAliveAndUp() || Now() < NextThreatRoll || Current == EBCAIBehavior::Combat)
 	{
 		return;
@@ -1236,6 +1240,10 @@ void UBCBrainComponent::RecognisedOutlaw(APawn* Outlaw, float Fame, float Public
 
 void UBCBrainComponent::OnStimulus(const FBCAIStimulus& Stimulus, float Distance, bool bSeen)
 {
+	if (Stimulus.Type == EBCAIStimulus::Gunshot || Stimulus.Type == EBCAIStimulus::Explosion)
+	{
+		DropSoftCommand();
+	}
 	if (!bStarted || !Person->IsAliveAndUp() || bCommanded || bSurrendering || bQuiet || Person->GetHeldBy())
 	{
 		return;
@@ -1333,6 +1341,7 @@ void UBCBrainComponent::OnHurt(AActor* By, float Amount)
 	{
 		return;
 	}
+	DropSoftCommand();
 	FightFear += Amount * 0.004f;
 	if (Current == EBCAIBehavior::Combat)
 	{
@@ -1832,6 +1841,15 @@ void UBCBrainComponent::CommandBehavior(EBCAIBehavior InBehavior, AActor* Focus)
 	ThinkTimer = 0.f;
 }
 
+void UBCBrainComponent::DropSoftCommand()
+{
+	if (bCommanded && bSoftCommand)
+	{
+		ReleaseCommand();
+		ThinkTimer = 0.f;
+	}
+}
+
 void UBCBrainComponent::ReleaseCommand()
 {
 	if (!bCommanded)
@@ -1839,6 +1857,7 @@ void UBCBrainComponent::ReleaseCommand()
 		return;
 	}
 	bCommanded = false;
+	bSoftCommand = false;
 	if (CommandType == EBCAIBehavior::Surrender)
 	{
 		bSurrendering = false;

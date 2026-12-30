@@ -108,6 +108,8 @@ EXTRA_LINKS = [('kilgore_field', 'kilgore', 'road'), ('kilgore', 'white_rock', '
     ('gibsland', 'bayou_camp', 'dirt'), ('gibsland', 'methvin_farm', 'dirt'), ('methvin_farm', 'ambush_site', 'dirt'), ('gibsland', 'cole_house', 'dirt'), ('shreveport_docks', 'shreveport_fence', 'dirt'), ('shreveport_fence', 'juke_joint', 'dirt'), ('red_crown', 'platte_store', 'highway'), ('kilgore_field', 'juke_joint', 'dirt'), ('red_river_bridge', 'pritchard_farm', 'dirt'),
     ('grapevine_store', 'love_field', 'dirt'), ('stringtown_dance', 'state_line_store', 'road'), ('state_line_store', 'fayetteville_store', 'dirt'), ('love_field', 'dallas', 'dirt'), ('grapevine_road', 'grapevine_store', 'dirt'), ('hoover_camp', 'cotton_gin', 'dirt'), ('plantation_house', 'eastham_farm', 'dirt'), ('ambush_site', (1560, 2180), 'dirt'),
     ('iowa_farm', 'drive_diner', 'dirt'), ('eastham_culvert', 'eastham_farm', 'dirt')]
+# Links that other roads already serve: by the highway bridge and Gibsland.
+COVERED_LINKS = {('juke_joint', 'cole_house'), ('cole_house', 'plantation_house')}
 # Highways and tracks that leave the map.
 EXITS = [('joplin', (1330, -2519), 'highway'), ('boise_city', (-2519, -1190), 'road'), ('gibsland', (2519, 1560), 'road'), ('eastham_farm', (560, 2519), 'road'), ('west_dallas', (-2519, 1080), 'highway'), ('cotton_gin', (-1150, 2519), 'dirt'), ('hot_springs', (2519, 60), 'road'), ('dexfield_park', (-300, -2519), 'dirt')]
 KINDS = dict(highway=(4.2, 'asphalt', 45), road=(3.5, 'gravel', 35), dirt=(2.6, 'dirt', 25), street=(5.5, 'brick', 25), alley=(2.0, 'dirt', 10))

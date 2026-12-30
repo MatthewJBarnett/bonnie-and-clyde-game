@@ -225,8 +225,10 @@ void ABCMissionRun::GoTo(int32 Index)
 void ABCMissionRun::OpenStage(int32 Index)
 {
 	const FBCStageDef& Stage = Def->Stages[Index];
-	if (Stage.bCheckpoint || !Checkpoint.bValid)
+	bStageLost = false;
+	if (Stage.bCheckpoint || bCheckpointNext || !Checkpoint.bValid)
 	{
+		bCheckpointNext = false;
 		TakeCheckpoint(Index);
 	}
 
@@ -517,9 +519,19 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 	}
 	if (bTesting || CheckFailures(DeltaSeconds))
 	{
+		if (bStageLost)
+		{
+			LoseStage();
+		}
 		return;
 	}
-	if (TickTask(*Stage, DeltaSeconds))
+	const bool bTaskDone = TickTask(*Stage, DeltaSeconds);
+	if (bStageLost)
+	{
+		LoseStage();
+		return;
+	}
+	if (bTaskDone)
 	{
 		if (Phase == EBCRunPhase::Playing)
 		{
@@ -533,12 +545,21 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 	}
 	if (Stage->bOptional && IsSkipped(SkipSerial))
 	{
+		if (Stage->bGoesOnWhenLost)
+		{
+			LoseStage();
+			return;
+		}
 		CloseStage(NAME_None);
 		return;
 	}
 	if (TimerEnd > 0.f && GetServerTime() > TimerEnd && Stage->TimeLimit > 0.f)
 	{
-		if (Stage->bOptional)
+		if (Stage->bGoesOnWhenLost)
+		{
+			LoseStage();
+		}
+		else if (Stage->bOptional)
 		{
 			CloseStage(NAME_None);
 		}
@@ -586,7 +607,7 @@ bool ABCMissionRun::CheckFailures(float DeltaSeconds)
 		AllDownFor = IsAnyoneAble() ? 0.f : AllDownFor + DeltaSeconds;
 		if (AllDownFor > 2.5f)
 		{
-			Fail(Members.Num() > 1 ? TEXT("Nobody is left standing.") : TEXT("You did not make it."));
+			Fail(Members.Num() > 1 ? TEXT("Nobody is left standing.") : TEXT("You did not make it."), true);
 			return true;
 		}
 	}
@@ -699,7 +720,7 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 		// Alone, waking up at the doctor's means that it went wrong. Together, the others carry on.
 		if (Members.Num() == 1 && Event.Target && Event.Target == BCMissionWorld::PersonOf(Members[0]))
 		{
-			Fail(Event.Amount > 0.f ? TEXT("You were taken in.") : TEXT("You did not make it."));
+			Fail(Event.Amount > 0.f ? TEXT("You were taken in.") : TEXT("You did not make it."), true);
 		}
 	}
 	else if (const FBCStageDef* Stage = GetStage())
@@ -721,10 +742,36 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 
 // ---------------------------------------------------------------- failing, passing, ending
 
-void ABCMissionRun::Fail(const FString& Reason)
+void ABCMissionRun::LoseStage()
 {
-	if (Phase != EBCRunPhase::Playing)
+	bStageLost = false;
+	if (Phase != EBCRunPhase::Playing || bClosing || !Def->Stages.IsValidIndex(StageIndex))
 	{
+		return;
+	}
+	bClosing = true;
+	const int32 Index = StageIndex;
+	const FBCStageDef& Stage = Def->Stages[Index];
+	StopTask();
+	StopSpeech();
+	AddEffects(Stage.OnFail);
+	const int32 Target = Stage.FailGoto.IsNone() ? INDEX_NONE : Def->FindLabel(Stage.FailGoto);
+	// Whoever tries again later tries from this side of the turn.
+	bCheckpointNext = true;
+	GoTo(Target != INDEX_NONE ? Target : Index + 1);
+}
+
+void ABCMissionRun::Fail(const FString& Reason, bool bFinal)
+{
+	if (Phase != EBCRunPhase::Playing || bStageLost)
+	{
+		return;
+	}
+	const FBCStageDef* Lost = GetStage();
+	if (!bFinal && Lost && Lost->bGoesOnWhenLost)
+	{
+		// Left at the end of this tick: whoever called still works on this stage.
+		bStageLost = true;
 		return;
 	}
 	++Failures;

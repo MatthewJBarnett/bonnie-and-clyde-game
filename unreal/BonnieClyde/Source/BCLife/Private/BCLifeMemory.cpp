@@ -235,6 +235,29 @@ int32 UBCLifeSubsystem::AddFact(EBCDeed Deed, const TArray<FName>& Doers, bool b
 	return Id;
 }
 
+void UBCLifeSubsystem::TellStory(FName Kind, FName About, const FVector& Position, int32 Cents, int32 Importance)
+{
+	// The papers write about the same thing once in two days.
+	const FName Key(*FString::Printf(TEXT("%s_%s"), *Kind.ToString(), *About.ToString()));
+	const float* Last = LastStory.Find(Key);
+	if (Last && Now() - *Last < 48.f && Now() >= *Last)
+	{
+		return;
+	}
+	LastStory.Add(Key, Now());
+	TArray<FName> Names;
+	if (!About.IsNone())
+	{
+		Names.Add(About);
+	}
+	const int32 Id = AddFact(EBCDeed::Story, Names, true, NearestPlace(Position, 6000.f), NAME_None, Position, Cents, 1.f, true);
+	FBCPublicFact& Fact = Facts[Id].Public;
+	// The kind of story in news.json.
+	Fact.Detail = Kind;
+	Fact.Names = Names;
+	Fact.Importance = static_cast<uint8>(FMath::Clamp(Importance, 1, 100));
+}
+
 void UBCLifeSubsystem::Witness(FBCLifeFact& Fact, bool bRecognised)
 {
 	if (Fact.Public.Deed == EBCDeed::Story || Fact.Public.Deed == EBCDeed::Mission || Fact.Public.Deed == EBCDeed::Informer)
@@ -935,6 +958,13 @@ void UBCLifeSubsystem::OnDeath(const FBCEvent& Event)
 		// The cast has its own chroniclers.
 		return;
 	}
+	const IBCAIPerson* Somebody = Cast<IBCAIPerson>(Dead);
+	if (Somebody && Somebody->GetFaction() == EBCAIFaction::Gang)
+	{
+		// One of the crew's companions: the papers mourn in their own way, and nobody is wanted for it.
+		TellStory(TEXT("gang_member_lost"), NAME_None, Dead->GetActorLocation(), 0, 45);
+		return;
+	}
 	const FName Doer = CastOf(Event.Instigator);
 	FBCResidentState* Resident = FindByBody(Dead);
 	const IBCLawWitnessInterface* Badge = BCLaw::Find<IBCLawWitnessInterface>(Dead);
@@ -1030,6 +1060,14 @@ void UBCLifeSubsystem::OnLaw(const FBCEvent& Event)
 	if (Leaf == TEXT("Cleared") && Event.Amount >= 2.f)
 	{
 		AddFact(EBCDeed::Escape, { Event.Name }, true, NearestPlace(Event.Position, 6000.f), NAME_None, Event.Position, 0, FMath::Clamp(Event.Amount / 2.5f, 0.6f, 2.f), true);
+	}
+	else if (Leaf == TEXT("Spotted"))
+	{
+		TellStory(TEXT("sighting"), Event.Name, Event.Position, 0, 20);
+	}
+	else if (Leaf == TEXT("Bounty") && Event.Amount >= 250.f)
+	{
+		TellStory(TEXT("reward"), Event.Name, Event.Position, FMath::RoundToInt32(Event.Amount) * 100, 35);
 	}
 	else if (Leaf == TEXT("Arrested") || Leaf == TEXT("Jailed"))
 	{

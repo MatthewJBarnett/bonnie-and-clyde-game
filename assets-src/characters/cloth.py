@@ -2,12 +2,15 @@
 A garment is a list of pieces. Piece: P points (Blender metres), F quads, uv per corner in centimetres (packed later), st per corner = place on the woven cloth in cm (across, along), kind = which look, hem = cm to the nearest edge."""
 from anat import *; from geom import Tree, cloth as drop; import rig
 SEX = dict(male=dict(sex='male', age=36, muscle=.5, weight=.52), female=dict(sex='female', age=34, muscle=.45, weight=.52)); TALL = dict(male=1.76, female=1.64)
+Z = A(0, 0, 1.)
 class Bag(dict):
     __getattr__ = dict.__getitem__; __setattr__ = dict.__setitem__
 @once
 def ref(sex):
     """the average body the clothes are cut on"""
-    p = base.person(dict(SEX[sex]), {}, TALL[sex]); f, u, l = islands(); B = Bag(p=p, pl=rig.places(p), W=rig.weights(p), F=f, l=l); B.N = vnormals(p.co, f); keep = ~np.isin(l, (1, 3, 6)); B.tree = Tree(p.co, f[keep]); h = p.height / 1.75; B.k = h; B.sex = sex; j = B.pl; B.waist = j['spine'][2] + .015 * h; B.hip = j['upper_leg_l'][2] + .012 * h; B.neck = j['neck']; B.crotch = j['upper_leg_l'][2] - .085 * h; return B
+    p = base.person(dict(SEX[sex]), {}, TALL[sex]); f, u, l = islands(); B = Bag(p=p, pl=rig.places(p), W=rig.weights(p), F=f, l=l); B.N = vnormals(p.co, f); keep = ~np.isin(l, (1, 3, 6)); X = p.co.copy(); w = np.zeros(len(X)); j = B.pl; w[np.unique(f[l == 2])] = 1; w *= ss(j['neck'][2] - .05, j['neck'][2] - .12, X[:, 2]) * ss(j['spine'][2] - .25, j['spine'][2] - .1, X[:, 2]) * (np.abs(X[:, 0]) < .16); Ls = lap(f, len(X))
+    for _ in range(30): X += (Ls @ X - X) * w[:, None] * .6
+    B.N = vnormals(X, f); B.tree = Tree(X, f[keep]); h = p.height / 1.75; B.k = h; B.sex = sex; j = B.pl; B.waist = j['spine'][2] + .015 * h; B.hip = j['upper_leg_l'][2] + .012 * h; B.neck = j['neck']; B.crotch = j['upper_leg_l'][2] - .085 * h; return B
 def arm(B, P):
     """0 at the shoulder joint, 1 at the wrist, along the nearer arm; and the turn round it"""
     P = np.asarray(P); s = np.where(P[:, 0] > 0, 1, -1); q = P * np.stack([s, 0 * s + 1, 0 * s + 1], 1); a, e, w = (B.pl[n] for n in ('upper_arm_l', 'lower_arm_l', 'hand_l')); L1, L2 = np.linalg.norm(e - a), np.linalg.norm(w - e); d1, d2 = nrm(e - a), nrm(w - e); t1 = (q - a) @ d1; t2 = (q - e) @ d2; up = t2 < 0; m = nrm(d1 + d2); fore = (q - e) @ m > 0; t = np.where(fore, L1 + t2, t1) / (L1 + L2); c = np.where(fore[:, None], e + t2[:, None] * d2, a + t1[:, None] * d1); d = np.where(fore[:, None], d2, d1); r = q - c; x = nrm(np.cross(d, A(0, -1, 0))); y = np.cross(d, x); return t, np.arctan2((r * y).sum(1), (r * x).sum(1)), np.linalg.norm(r, axis=1), L1 + L2
@@ -60,10 +63,10 @@ def tie(F, P, along=None, K=(.95, .35, .10), slack=1.):
     E = np.concatenate([e, d1, d2, E3]); k = np.r_[np.full(len(e), K[0]), np.full(len(d1) * 2, K[1]), np.full(len(E3), K[2])]; d = P[E[:, 1]] - P[E[:, 0]]; L = np.linalg.norm(d, axis=1) * slack
     if along is not None: L = L * along((P[E[:, 1]] + P[E[:, 0]]) / 2, d)
     r = np.random.default_rng(0).permutation(len(E)); return E[r], L[r], k[r]
-def settle(B, G, pin, along=None, gap=.004, steps=110, K=(.95, .35, .10), under=None, iters=14):
+def settle(B, G, pin, along=None, gap=.004, steps=110, K=(.95, .35, .10), under=None, iters=14, move=None):
     t = B.tree; N = B.N
     if under is not None: PP = np.concatenate([B.p.co] + [u.P for u in under]); FF = np.concatenate([B.F[~np.isin(B.l, (1, 3, 6))]] + [u.F + len(B.p.co) + sum(len(v.P) for v in under[:i]) for i, u in enumerate(under)]); N = vnormals(PP, FF); t = Tree(PP, FF)
-    E, L, k = tie(G.F, G.P, along, K); G.P = drop(G.P, 1. - np.clip(pin, 0, 1), E, L, k, t, N, gap, steps, iters); L_ = lap(G.F, len(G.P)); G.P = G.P + (L_ @ G.P - G.P) * .35; return G
+    E, L, k = tie(G.F, G.P, along, K); G.P = G.P if move is None else move(G.P); G.P = drop(G.P, 1. - np.clip(pin, 0, 1), E, L, k, t, N, gap, steps, iters); L_ = lap(G.F, len(G.P)); G.P = G.P + (L_ @ G.P - G.P) * .35; return G
 def grain(B, G, mode):
     """place on the woven cloth for every corner: straight down the body, along sleeves and legs"""
     P, F = G.P0, G.F; c = P[F].mean(1); sk = G.sk
@@ -73,6 +76,11 @@ def grain(B, G, mode):
     if mode != 'leg':
         w = G.W[:, [rig.names().index(n) for n in rig.names() if n[:9] in ('upper_arm', 'lower_arm') or n[:4] == 'hand']].sum(1); sl = (w[F].mean(1) > .56) & ~sk; tt, an, rr, La = arm(B, P); q = np.stack([(an * 6.6)[F], -(tt * La * 100)[F]], -1); q[..., 0] = _unwrap(q[..., 0], 2 * np.pi * 6.6); st[sl] = q[sl]; part[sl] = np.where(c[sl, 0] > 0, 1, 2)
     G.st = st; G.part = part; return G
+def even_hem(G, new):
+    """after hanging, the hem is cut level, as a dressmaker does"""
+    P = G.P; h = P[new[-1], 2]; z = np.percentile(h, 35); r = len(new) - 1
+    for j in range(1, r + 1): P[new[j], 2] += (z - h) * (j / r) ** 1.3
+    return G
 def _unwrap(a, per): m = a[:, :1]; return a - np.round((a - m) / per) * per
 # ---------------------------------------------------------------- pieces laid on a garment
 def surf(G):

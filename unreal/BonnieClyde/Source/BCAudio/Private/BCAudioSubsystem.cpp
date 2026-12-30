@@ -84,7 +84,12 @@ namespace
 
 	bool IsFemale(const AActor* Who)
 	{
-		static const TSet<FString> Names = { TEXT("bonnie"), TEXT("blanche"), TEXT("ma"), TEXT("stephanie"), TEXT("queenie"), TEXT("opal"), TEXT("lila"), TEXT("emma"), TEXT("cumie"), TEXT("nell"), TEXT("ada"), TEXT("ruby"), TEXT("rosa"), TEXT("ivy"), TEXT("sister"),
+		const IBCAIPerson* Known = Cast<IBCAIPerson>(Who);
+		if (Known && Known->IsFemale())
+		{
+			return true;
+		}
+		static const TSet<FString> Names = { TEXT("bonnie"), TEXT("blanche"), TEXT("ma"), TEXT("st"), TEXT("stephanie"), TEXT("queenie"), TEXT("opal"), TEXT("lila"), TEXT("emma"), TEXT("cumie"), TEXT("nell"), TEXT("ada"), TEXT("ruby"), TEXT("rosa"), TEXT("ivy"), TEXT("sister"),
 			TEXT("hattie"), TEXT("june"), TEXT("granny"), TEXT("irene"), TEXT("pearl"), TEXT("mabel"), TEXT("edna"), TEXT("viola"), TEXT("bessie"), TEXT("lottie"), TEXT("della"), TEXT("myrtle"), TEXT("velma"), TEXT("ora"), TEXT("lula"), TEXT("thelma"), TEXT("inez"),
 			TEXT("beulah"), TEXT("gladys"), TEXT("jewel"), TEXT("eula"), TEXT("leona"), TEXT("estelle"), TEXT("mrs."), TEXT("mrs"), TEXT("miss") };
 		FString Name;
@@ -1042,30 +1047,26 @@ void UBCAudioSubsystem::OnWorldEvent(const FBCEvent& Event)
 			Duck(0.5f, 1.5f);
 		}
 	}
-	else if (Tag == TEXT("BC.Event.InteractionFX.Door"))
+	else if (Tag == TEXT("BC.Event.BuildingFX.Door"))
 	{
-		const FString Kind = Event.Name.ToString();
+		// Name says what happened to it, Amount how strong the lock is: 1 to 3, where 3 is a cell or a vault.
 		const FVector At = PlaceOf(Event);
-		const int32 What = FMath::RoundToInt32(Event.Amount);
-		if (What == 2)
+		const bool bIron = Event.Amount >= 2.5f;
+		if (Event.Name == TEXT("open"))
+		{
+			Emit(bIron ? TEXT("jail_door") : TEXT("wood_door_open"), At);
+		}
+		else if (Event.Name == TEXT("close"))
+		{
+			Emit(bIron ? TEXT("jail_door") : TEXT("wood_door_close"), At);
+		}
+		else if (Event.Name == TEXT("break") || Event.Name == TEXT("kick"))
 		{
 			Emit(TEXT("door_kick"), At);
 		}
-		else if (Kind.Contains(TEXT("cell")) || Kind.Contains(TEXT("jail")) || Kind.Contains(TEXT("vault")) || Kind.Contains(TEXT("safe")))
+		else if (Event.Name == TEXT("lock") || Event.Name == TEXT("rattle"))
 		{
-			Emit(Kind.Contains(TEXT("vault")) || Kind.Contains(TEXT("safe")) ? TEXT("safe_open") : TEXT("jail_door"), At);
-		}
-		else if (Kind.Contains(TEXT("screen")) || Kind.Contains(TEXT("saloon")))
-		{
-			Emit(TEXT("screen_door"), At);
-		}
-		else
-		{
-			Emit(What == 1 ? TEXT("wood_door_open") : TEXT("wood_door_close"), At);
-			if (What == 1 && (Kind.Contains(TEXT("shop")) || Kind.Contains(TEXT("store"))))
-			{
-				Emit(TEXT("shop_bell"), At, 0.8f);
-			}
+			Emit(TEXT("wood_door_close"), At, 0.35f, 1.5f);
 		}
 	}
 	else if (Tag == TEXT("BC.Event.InteractionFX.Bag"))

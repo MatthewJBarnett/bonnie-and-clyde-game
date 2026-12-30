@@ -1,0 +1,78 @@
+"""Builds the rail and structure models without Blender: python3 assets-src/rail/export.py <name>... | all  [--look | --look=0,2] [--noexport] [--size=900x600]
+Same modelling scripts as build.py (which renders them in Cycles). --look writes quick point renders to .tmp/props/s_<name>_<i>.png. Needs numpy, scipy, Pillow."""
+import sys, types, os, math, json, fcntl, time
+H = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(H)); sys.path[:0] = [os.path.join(H, 'nobpy'), H]
+sys.modules['bpy'] = types.SimpleNamespace(data=types.SimpleNamespace(materials={})); sys.modules['kit'] = types.SimpleNamespace(ROOT=ROOT); sys.modules['stage'] = types.SimpleNamespace()
+import mathutils, rk, npx, numpy as np
+from PIL import Image
+def mat(key):
+    base = key.partition('__')[0]
+    if base not in rk.DEFS: raise KeyError(base)
+    d = rk.DEFS[base]; rk.META[key] = (1, 1) if d[0] == 'const' else rk._tex(base)[1:3]
+rk.mat = mat
+import build
+def entry(key):
+    base, _, t = key.partition('__'); maker, kw, st, name, chip, grime = rk.DEFS[base]; kd = rk.KINDS[maker.__name__]; fs, S, k, avg = rk._tex(base); tint = [int(t[i:i + 2], 16) / 255 for i in (0, 2, 4)] if t else [1, 1, 1]
+    return dict(base_color=f'textures/T_{base}_BC.jpg', normal=f'textures/T_{base}_N.jpg', orm=f'textures/T_{base}_ORM.jpg', size_m=[S, S], kind=kd, tint=tint, chip=list(chip or rk.CHIP[kd]), grime=grime), avg
+def matdef(key):
+    d = rk.DEFS[key.partition('__')[0]]
+    if d[0] == 'const':
+        kw = d[1]; m = dict(name=d[3], pbrMetallicRoughness=dict(baseColorFactor=[*kw['color'][:3], kw.get('alpha', 1)], metallicFactor=0, roughnessFactor=kw.get('rough', .7)))
+        if 'alpha' in kw: m['alphaMode'] = 'BLEND'; m['doubleSided'] = True
+        if 'emit' in kw: m['emissiveFactor'] = [min(1, x) for x in kw['emit'][:3]]
+        return m
+    e, a = entry(key); return dict(name=key, pbrMetallicRoughness=dict(baseColorFactor=[*[min(1, x * y) for x, y in zip(a[:3], e['tint'])], 1], metallicFactor=min(1, a[4]), roughnessFactor=min(1, a[3])))
+def locked(name, fn):
+    with open(os.path.join(ROOT, '.tmp', name), 'w') as lk: fcntl.flock(lk, fcntl.LOCK_EX); fn()
+def save(b, name, prims, O, info, area, tags, notes):
+    f = os.path.join(os.path.dirname(rk.OUT), area, name + '.glb'); npx.glb(f, name, prims, O, {k: n['parent'] for k, n in b.nodes.items()}, b.empties, b.cols, matdef); keys = sorted({p[0] for q in prims.values() for p in q}); sz = [round(float(x), 2) for x in info['hi'] - info['lo']]
+    def w():
+        mf = os.path.join(rk.OUT, 'materials.json'); d = json.load(open(mf)) if os.path.exists(mf) else {}; d['_about'] = 'Slots used by SourceArt/rail and by props whose catalog entry says surfaces: rail/materials.json. GLBs hold no images; UVs are already in tiles. Normals DirectX, ORM packed.'; d['_formula'] = rk.FORMULA; d.update({k: entry(k)[0] for k in keys if rk.DEFS[k.partition('__')[0]][0] != 'const'}); json.dump(d, open(mf, 'w'), indent=1)
+        cf = os.path.join(os.path.dirname(rk.OUT), area, 'catalog.json'); c = json.load(open(cf)) if os.path.exists(cf) else []
+        c = [x for x in c if x['name'] != name] + [dict(name=name, file=f'{area}/{name}.glb', size=sz, tris=info['tris'], tags=list(tags), sockets=[e[0] for e in b.empties], notes=notes, nodes=list(prims), materials=[rk.DEFS[k][3] if k in rk.DEFS else k for k in keys], surfaces='rail/materials.json', build=f'python3 assets-src/rail/export.py {name}', collision=len(b.cols))]; c.sort(key=lambda x: x['name']); open(cf, 'w').write('[\n' + ',\n'.join(json.dumps(x) for x in c) + '\n]\n')
+    locked('rail.lock', w); print('EXPORTED', name, info['tris'], 'tris (modelled', info['base'], f") {os.path.getsize(f) // 1024} KB, size {sz}, {len(prims)} nodes, {len(keys)} materials", flush=True)
+# ---------------- quick look
+TX = {}
+def tx(base):
+    if base not in TX: fs = rk._tex(base)[0]; op = lambda f: np.asarray(Image.open(f).resize((1024, 1024), Image.BILINEAR), 'f4')[::-1] / 255; TX[base] = (op(fs[0]) ** 2.2, op(fs[1]), op(fs[2]))
+    return TX[base]
+def shade(prims, O, n):
+    """Surface samples with the master material worked out: position, normal, colour, rough, metal, cavity, alpha."""
+    rg = np.random.default_rng(1); L = [(k, q) for k, p in prims.items() for q in p]; ar = [np.linalg.norm(np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]), axis=1) / 2 for _, (m, P, N, U, C, T) in L]; tot = sum(a.sum() for a in ar); out = []
+    for (k, (key, P, N, U, C, T)), a in zip(L, ar):
+        c = np.floor(a / tot * n + rg.random(len(a))).astype(int); c = np.maximum(c, 1); I = np.repeat(np.arange(len(T)), c); s = np.sqrt(rg.random(len(I))); t = rg.random(len(I)); w = np.stack([1 - s, s * (1 - t), s * t], 1)[:, :, None].astype('f4'); g = lambda X: (X[T[I]] * w).sum(1); p = g(P) + O[k]; nn = g(N); nn /= np.linalg.norm(nn, axis=1, keepdims=True) + 1e-9; V = g(C / 255.); base = key.partition('__')[0]; d = rk.DEFS[base]
+        if d[0] == 'const': kw = d[1]; col = np.tile(np.array(kw['color'][:3], 'f4'), (len(p), 1)); out.append((p, nn, col * (1 + (np.array(kw['emit'][:3]) * .8 if 'emit' in kw else 0)), np.full(len(p), .1), np.zeros(len(p)), np.ones(len(p)), np.full(len(p), kw.get('alpha', 1.)))); continue
+        u = g(U); bc, orm, nm = tx(base); h = bc.shape[0]; ij = (u[:, 1] % 1 * h).astype(int) % h, (u[:, 0] % 1 * h).astype(int) % h; e, _ = entry(key); col = bc[ij] * np.array(e['tint'], 'f4'); o = orm[ij]; q = nm[ij] * 2 - 1
+        tri = P[T]; ut = U[T]; e1, e2 = tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]; d1, d2 = ut[:, 1] - ut[:, 0], ut[:, 2] - ut[:, 0]; det = d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]; det = np.where(np.abs(det) < 1e-12, 1e-12, det); tg = ((e1 * d2[:, 1:2] - e2 * d1[:, 1:2]) / det[:, None])[I]; tg -= nn * (tg * nn).sum(1, keepdims=True); tg /= np.linalg.norm(tg, axis=1, keepdims=True) + 1e-9; bt = np.cross(nn, tg) * np.sign(det)[I][:, None]; nn = nn * q[:, 2:3] + tg * q[:, :1] - bt * q[:, 1:2]; nn /= np.linalg.norm(nn, axis=1, keepdims=True) + 1e-9
+        big, fine, sk = npx.noise3(p, .8, 1), npx.noise3(p, 9., 2), npx.noise3(p * [4, 4, .28], 1.4, 3); sm = npx.sm; col = col * ((.84 + .32 * V[:, 0]) * (.82 + .28 * sm(big, .3, .7)))[:, None]; f = (.85 * V[:, 3] * sm(fine, .40, .58))[:, None]; col = col * (1 - f) + np.array(e['chip']) * f; f = (.55 * e['grime'] * sm(sk, .52, .74))[:, None]; col = col * (1 - f + f * np.array([.40, .30, .21])); col *= (.30 + .70 * V[:, 1])[:, None]; dd = np.clip(.85 * e['grime'] * V[:, 2] * (.25 + .75 * sm((big + fine) / 2, .34, .62)), 0, 1)[:, None]; col = col * (1 - dd) + np.array([.33, .25, .165]) * dd; out.append((p, nn, col, o[:, 1] * (1 - dd[:, 0]) + .95 * dd[:, 0], o[:, 2] * (1 - dd[:, 0]), V[:, 1], np.ones(len(p))))
+    return [np.concatenate([x[i] for x in out]).astype('f4') for i in range(7)]
+def look(name, prims, O, views, ground, W=900, H_=600, n=7000000):
+    P, N, C, R, M, G, A = shade(prims, O, n); lo, hi = P.min(0), P.max(0); L = np.array([-.55, -.62, .72]); L /= np.linalg.norm(L); S = 2; nP = len(P)
+    if ground is not None:
+        rg = np.random.default_rng(2); r = float((hi - lo).max()) * 1.4; q = (rg.random((2500000, 2)) * 2 - 1) * r + (lo + hi)[:2] / 2; near = rg.random((1500000, 2)) * 2 - 1; q = np.concatenate([q, near * r * .4 + (lo + hi)[:2] / 2]); Z = np.full((len(q), 1), ground - .003); g = np.c_[q, Z].astype('f4'); t = npx.noise3(g, .7, 4)[:, None]; f = npx.noise3(g, 25., 5, 2)[:, None]; P = np.concatenate([P, g]); N = np.concatenate([N, np.tile(np.array([0, 0, 1.], 'f4'), (len(g), 1))]); C = np.concatenate([C, (np.array([.17, .125, .085]) * (.6 + 1.1 * t) * (.6 + .8 * f)).astype('f4')]); R = np.r_[R, np.full(len(g), .95)]; M = np.r_[M, np.zeros(len(g))]; G = np.r_[G, np.ones(len(g))]; A = np.r_[A, np.ones(len(g))]
+    x = np.cross(L, [0, 0, 1.]); x /= np.linalg.norm(x); y = np.cross(x, L); c0 = (lo + hi) / 2; u, v, h = (P - c0) @ x, (P - c0) @ y, (P - c0) @ L; ex = max(np.ptp(u[:nP]), np.ptp(v[:nP])) / 2; px = max(ex / 1100, .004); K = int(ex / px) * 2 + 4; iu, iv = ((u / px) + K / 2).astype(int), ((v / px) + K / 2).astype(int); ok = (iu >= 0) & (iu < K) & (iv >= 0) & (iv < K); sh = np.full(K * K, -1e9, 'f4'); op = ok & (A > .9); np.maximum.at(sh, iv[op] * K + iu[op], h[op]); lit = np.ones(len(P), 'f4'); j = np.flatnonzero(ok); acc = 0
+    for dx, dy in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1)): acc = acc + (sh[np.clip(iv[j] + dy, 0, K - 1) * K + np.clip(iu[j] + dx, 0, K - 1)] < h[j] + px * 3 + .012)
+    lit[j] = acc / 5.
+    for i, (eye, tgt, lens) in views:
+        eye = np.array(eye, float); f = np.array(tgt, float) - eye; f /= np.linalg.norm(f); r = np.cross(f, [0, 0, 1.]); r /= np.linalg.norm(r); up = np.cross(r, f); d = P - eye; Z = d @ f; fl = W * S * lens / 36; Zs = np.maximum(Z, .03); a = (W * S / 2 + d @ r / Zs * fl).astype(int); b = (H_ * S / 2 - d @ up / Zs * fl).astype(int); vis = np.flatnonzero((a >= 0) & (a < W * S) & (b >= 0) & (b < H_ * S) & (Z > .05)); D = np.full(W * S * H_ * S, 1e9, 'f4'); id_ = b[vis] * W * S + a[vis]; so = vis[A[vis] > .9]; ido = b[so] * W * S + a[so]; np.minimum.at(D, ido, Z[so].astype('f4'))
+        D2 = D.reshape(H_ * S, W * S); 
+        for _ in range(2):   # close pinholes in near surfaces
+            m = np.minimum.reduce([np.maximum(np.roll(D2, 1, 0), np.roll(D2, -1, 0)), np.maximum(np.roll(D2, 1, 1), np.roll(D2, -1, 1)), np.maximum(np.roll(D2, (1, 1), (0, 1)), np.roll(D2, (-1, -1), (0, 1)))]); D2 = np.where(D2 > m * 1.02, m, D2)
+        tol = .012 + Z[vis] / fl * 3; k = vis[Z[vis] < D2.ravel()[id_] + tol]; idk = b[k] * W * S + a[k]; V = -d[k] / np.linalg.norm(d[k], axis=1, keepdims=True); nn = N[k]; fl_ = np.sign((nn * V).sum(1)); nn = nn * np.where(fl_ == 0, 1, fl_)[:, None]; ndl = np.clip(nn @ L, 0, 1) * lit[k]; hv = L + V; hv /= np.linalg.norm(hv, axis=1, keepdims=True); ro = np.clip(R[k], .08, 1); al = ro ** 2; nh = np.clip((nn * hv).sum(1), 0, 1); Dg = al ** 2 / (np.pi * (nh ** 2 * (al ** 2 - 1) + 1) ** 2); vh = np.clip((V * hv).sum(1), 0, 1); mt = M[k][:, None]; F0 = .04 * (1 - mt) + C[k] * mt; F = F0 + (1 - F0) * ((1 - vh) ** 5)[:, None]; nv = np.clip((nn * V).sum(1), .05, 1); spec = F * (Dg / (4 * np.maximum(nv, .1) * .8 + .2))[:, None]; rf = 2 * (nn * V).sum(1, keepdims=True) * nn - V; sky = lambda q: np.where(q[:, 2:3] > 0, np.array([.42, .58, .85]) * (1 - np.clip(q[:, 2:3], 0, 1) ** .5 * .45) + .12 * (1 - np.clip(q[:, 2:3], 0, 1)), np.array([.20, .15, .10])); amb = np.where(nn[:, 2:3] > 0, 1, 1) * (np.array([.20, .16, .12]) * (.5 - .5 * nn[:, 2:3]) + np.array([.42, .55, .78]) * (.5 + .5 * nn[:, 2:3])); g = G[k][:, None]; Fr = F0 + (np.maximum(1 - ro[:, None], F0) - F0) * ((1 - nv) ** 5)[:, None]; col = C[k] * (1 - mt) * (ndl[:, None] * np.array([3.3, 3.0, 2.6]) + amb * .75) + spec * ndl[:, None] * np.array([3.3, 3.0, 2.6]) + Fr * sky(rf) * g * (1 - .6 * ro[:, None])
+        ac = A[k][:, None]; w = (1.0 * ac).ravel(); I = np.zeros((W * S * H_ * S, 4)); 
+        for q in range(3): I[:, q] = np.bincount(idk, col[:, q] * w, W * S * H_ * S)
+        I[:, 3] = np.bincount(idk, w, W * S * H_ * S); hitn = I[:, 3] > 0; I[:, :3][hitn] /= I[hitn, 3:]; im = I[:, :3].reshape(H_ * S, W * S, 3); got = hitn.reshape(H_ * S, W * S); want = D2 < 1e8
+        for _ in range(3):   # fill remaining holes inside surfaces
+            s0 = sum(np.roll(im * got[..., None], q, (0, 1)) for q in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, -1))); c1 = sum(np.roll(got, q, (0, 1)).astype(int) for q in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, -1))); fx = want & ~got & (c1 > 0); im[fx] = s0[fx] / c1[fx][:, None]; got |= fx
+        yy = np.linspace(0, 1, H_ * S)[:, None, None]; bg = np.array([.30, .45, .72]) * (1 - yy) + np.array([.72, .78, .84]) * yy; im = np.where(got[..., None], im, bg); im = im * .8; im = im * (2.51 * im + .03) / (im * (2.43 * im + .59) + .14); im = np.clip(im, 0, 1) ** (1 / 2.2); fn = os.path.join(ROOT, '.tmp', 'props', f's_{name}_{i}.png'); os.makedirs(os.path.dirname(fn), exist_ok=True); Image.fromarray((im * 255).astype('u1')).resize((W, H_), Image.LANCZOS).save(fn); print('LOOK', fn, flush=True)
+def one(name, a):
+    fn, kw = build.ITEMS[name]; t = time.time(); ground = kw.get('ground', 0.); b = rk.Builder(name); b.dust = .8; fn(b); prims, O, info = npx.finish(b, kw.get('target', 160000), kw.get('dust', .8), kw.get('mud', 1.2), ground, kw.get('ao', 1.3))
+    if '--noexport' not in a: save(b, name, prims, O, info, kw.get('area', 'rail'), kw.get('tags', []), kw.get('notes', ''))
+    lk = next((x for x in a if x.startswith('--look')), None)
+    if lk: vs = list(enumerate(kw.get('views') or build.SV(4))); s = lk.partition('=')[2]; vs = [vs[int(i)] for i in s.split(',')] if s else vs; look(name, prims, O, vs, ground)
+    print('done', name, f'{time.time() - t:.0f}s', flush=True)
+if __name__ == '__main__':
+    a = sys.argv[1:]; ns = [x for x in a if not x.startswith('--')]; ns = list(build.ITEMS) if ns == ['all'] else ns
+    for n in ns:
+        try: one(n, a)
+        except Exception: import traceback; print('FAILED', n); traceback.print_exc()

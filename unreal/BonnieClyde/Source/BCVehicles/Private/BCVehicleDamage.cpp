@@ -47,15 +47,16 @@ void ABCVehicle::SetFlag(uint16 Flag, bool bOn)
 
 void ABCVehicle::PushCondition()
 {
+	// Awake first: a change made while asleep may be missed.
+	if (HasActorBegunPlay())
+	{
+		WakeNet();
+	}
 	Condition.Health = Health <= 0.f ? 0 : FMath::Max<uint8>(1, BCVehicles::ToByte(Health / 100.f));
 	Condition.Engine = BCVehicles::ToByte(EngineHealth);
 	Condition.Fuel = Fuel <= 0.f ? 0 : FMath::Max<uint8>(1, BCVehicles::ToByte(Fuel));
 	Condition.Heat = BCVehicles::ToByte(Heat);
 	Condition.Dirt = BCVehicles::ToByte(Dirt);
-	if (HasActorBegunPlay())
-	{
-		WakeNet();
-	}
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Condition, this);
 	if (bModelReady)
 	{

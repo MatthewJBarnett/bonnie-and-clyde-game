@@ -95,6 +95,7 @@ public:
 	virtual void CommandMove(const FVector& Destination, bool bRun, TFunction<void(bool)> OnDone) override;
 	virtual void CommandBehavior(EBCAIBehavior InBehavior, AActor* Focus) override;
 	virtual void ReleaseCommand() override;
+	virtual void SetCommandSoft() override;
 	virtual void SetEnemy(AActor* Enemy) override;
 	virtual void GetActions(const APawn* By, TArray<FName>& OutActions) const override;
 	virtual bool DoAction(FName Action, APawn* By) override;

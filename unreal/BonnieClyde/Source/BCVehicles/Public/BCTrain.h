@@ -71,6 +71,9 @@ public:
 
 	/** Server, before FinishSpawning. */
 	void InitTrain(int32 Line, bool bPassengers, int32 Count, int32 Seed);
+	/** Server, for saved games: line, place, next station, direction. It stands still for a while after loading, so that riders find the floor under their feet. */
+	FString WriteRecord() const;
+	bool ReadRecord(const FString& Text);
 
 	// ---- IBCTrainInterface
 	virtual float GetTrainSpeed() const override { return ShownSpeed; }

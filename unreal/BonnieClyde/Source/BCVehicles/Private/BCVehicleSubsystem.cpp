@@ -66,6 +66,35 @@ void UBCVehicleSubsystem::Deinitialize()
 	Super::Deinitialize();
 }
 
+FString UBCVehicleSubsystem::WriteSave() const
+{
+	FString Text;
+	for (const TWeakObjectPtr<ABCTrain>& Train : Trains)
+	{
+		if (Train.IsValid())
+		{
+			Text += Train->WriteRecord() + TEXT(";");
+		}
+	}
+	return Text;
+}
+
+void UBCVehicleSubsystem::ReadSave(const FString& Text, int32 Version)
+{
+	TArray<FString> Records;
+	Text.ParseIntoArray(Records, TEXT(";"));
+	for (const FString& Record : Records)
+	{
+		for (const TWeakObjectPtr<ABCTrain>& Train : Trains)
+		{
+			if (Train.IsValid() && Train->ReadRecord(Record))
+			{
+				break;
+			}
+		}
+	}
+}
+
 void UBCVehicleSubsystem::SpawnTrains()
 {
 	const TArray<FBCRailLine>& Rails = Roads.GetRails();

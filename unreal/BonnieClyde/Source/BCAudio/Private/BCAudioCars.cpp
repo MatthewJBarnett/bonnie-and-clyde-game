@@ -3,6 +3,7 @@
 #include "Components/AudioComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "Interfaces/BCAIInterface.h"
 #include "Sound/SoundBase.h"
 
 namespace
@@ -22,6 +23,20 @@ namespace
 	bool IsPaved(FName Surface)
 	{
 		return Surface == TEXT("asphalt") || Surface == TEXT("concrete") || Surface == TEXT("stone") || Surface == TEXT("brick") || Surface == TEXT("wood");
+	}
+
+	/** For cars that exist only as a picture; as in the table of BCVehicleSpecs.cpp. */
+	FName EngineOf(FName Model)
+	{
+		const FString Name = Model.ToString();
+		if (Name == TEXT("ford_model_t")) { return TEXT("tee"); }
+		if (Name == TEXT("motorcycle")) { return TEXT("twin"); }
+		if (Name == TEXT("tractor")) { return TEXT("tractor"); }
+		if (Name == TEXT("ford_model_a") || Name == TEXT("wagon")) { return TEXT("four"); }
+		if (Name.StartsWith(TEXT("truck")) || Name == TEXT("bus") || Name == TEXT("bank_car")) { return TEXT("truck"); }
+		if (Name.StartsWith(TEXT("ford"))) { return TEXT("v8"); }
+		if (Name == TEXT("chevrolet_confederate") || Name == TEXT("plymouth")) { return TEXT("six"); }
+		return TEXT("eight");
 	}
 
 	void DriveLoop(UBCAudioSubsystem& Audio, FBCLoopVoice& Voice, FName Sound, const FVector* At, float Volume, float Pitch, float LowPass = 0.f)
@@ -172,8 +187,74 @@ void FBCAudioCars::Clear()
 	Cars.Reset();
 }
 
+void FBCAudioCars::UpdateTraffic(UBCAudioSubsystem& Audio, float DeltaTime)
+{
+	const IBCAIService* Streets = IBCAIService::Get(&Audio);
+	const UBCAudioSettings& Settings = UBCAudioSettings::Get();
+	PassingIn -= DeltaTime;
+	if (PassingIn <= 0.f && Streets)
+	{
+		PassingIn = 0.15f;
+		const FVector Ears = Audio.GetEars().Location;
+		TArray<FBCAITrafficCar> Near;
+		Streets->GetTraffic(Ears, FMath::Min(Settings.CarRange, 140.f) * 100.f, Near);
+		Near.Sort([&Ears](const FBCAITrafficCar& A, const FBCAITrafficCar& B) { return FVector::DistSquared(A.Location, Ears) < FVector::DistSquared(B.Location, Ears); });
+		// They share the voices with the real cars.
+		const int32 Room = FMath::Clamp(Settings.EngineCars - Cars.Num(), 2, 8);
+		if (Near.Num() > Room)
+		{
+			Near.SetNum(Room);
+		}
+		for (int32 At = Passing.Num() - 1; At >= 0; --At)
+		{
+			const int32 Id = Passing[At].Id;
+			if (!Near.ContainsByPredicate([Id](const FBCAITrafficCar& Car) { return Car.Id == Id; }))
+			{
+				Passing[At].Engine.Stop(0.3f);
+				Passing[At].Horn.Stop(0.2f);
+				Passing[At].Hiss.Stop(0.3f);
+				Passing.RemoveAt(At);
+			}
+		}
+		for (const FBCAITrafficCar& Car : Near)
+		{
+			const int32 Id = Car.Id;
+			FPassing* Known = Passing.FindByPredicate([Id](const FPassing& Item) { return Item.Id == Id; });
+			if (!Known)
+			{
+				Known = &Passing.AddDefaulted_GetRef();
+				Known->Id = Id;
+			}
+			Known->Model = Car.Model;
+			Known->At = Car.Location + FVector(0.0, 0.0, 60.0);
+			Known->Velocity = Car.Velocity;
+			Known->bHorn = Car.bHorn;
+			Known->bBroken = Car.bBroken;
+		}
+	}
+	for (FPassing& Car : Passing)
+	{
+		Car.At += Car.Velocity * DeltaTime;
+		const float Doppler = Audio.GetDoppler(Car.At, Car.Velocity);
+		const float Speed = static_cast<float>(Car.Velocity.Size()) * 0.01f;
+		if (Car.bBroken)
+		{
+			Car.Engine.Stop(0.3f);
+		}
+		else
+		{
+			// No gearbox to ask: three gears by speed.
+			const float Gear = Speed < 5.f ? Speed / 5.f : Speed < 11.f ? (Speed - 2.f) / 9.f : (Speed - 4.f) / 24.f;
+			Car.Engine.Drive(Audio, EngineOf(Car.Model), 520.f + 1700.f * FMath::Clamp(Gear, 0.f, 1.f), Speed > 1.f ? 0.45f : 0.1f, Car.At, 0.55f, Doppler, 0.f);
+		}
+		DriveLoop(Audio, Car.Horn, Car.Model.ToString().StartsWith(TEXT("truck")) || Car.Model == TEXT("bus") ? TEXT("horn_truck_loop") : TEXT("horn_v8_loop"), &Car.At, Car.bHorn ? 1.f : 0.f, Doppler);
+		DriveLoop(Audio, Car.Hiss, TEXT("engine_hiss"), &Car.At, Car.bBroken ? 1.2f : 0.f, 1.f);
+	}
+}
+
 void FBCAudioCars::Update(UBCAudioSubsystem& Audio, float DeltaTime)
 {
+	UpdateTraffic(Audio, DeltaTime);
 	const UBCVehicleServiceBase* Service = UBCVehicleServiceBase::Get(&Audio);
 	if (!Service)
 	{

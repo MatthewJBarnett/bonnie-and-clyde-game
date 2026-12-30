@@ -176,6 +176,10 @@ struct FBCStageDef
 	TArray<FBCSpawnDef> Spawns;
 	TArray<FName> Remove;
 	FBCEffectsDef OnDone;
+	/** Losing is a turn in the story: these effects instead of OnDone, and on to FailGoto or the next stage. No failed screen. */
+	FBCEffectsDef OnFail;
+	FName FailGoto;
+	bool bGoesOnWhenLost = false;
 	FString FailMessage;
 	FBCPlaceDef Teleport;
 	FName Music;

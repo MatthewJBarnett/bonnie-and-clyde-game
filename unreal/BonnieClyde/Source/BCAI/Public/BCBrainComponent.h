@@ -113,6 +113,7 @@ public:
 	void CommandMove(const FVector& Destination, bool bRun, TFunction<void(bool)> OnDone);
 	void CommandBehavior(EBCAIBehavior InBehavior, AActor* Focus);
 	void ReleaseCommand();
+	void SetCommandSoft() { bSoftCommand = bCommanded; }
 	void SetOrder(EBCAIOrder InOrder, AActor* Target, const FVector& Position);
 	void SetLeader(APawn* InLeader, int32 InSlot);
 	APawn* GetLeader() const { return Leader.Get(); }
@@ -241,6 +242,9 @@ private:
 
 	// Commands and orders
 	bool bCommanded = false;
+	/** Ends at the first shot. */
+	bool bSoftCommand = false;
+	void DropSoftCommand();
 	bool bCommandRun = false;
 	EBCAIBehavior CommandType = EBCAIBehavior::MoveTo;
 	FVector CommandPosition = FVector::ZeroVector;

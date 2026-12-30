@@ -829,6 +829,8 @@ void UBCLifeSubsystem::WalkOn(FBCResidentState& Resident)
 			Walker->NextTry = Life->Seconds() + 1.5;
 		}
 	});
+	// Shots on the way end the errand.
+	Person->SetCommandSoft();
 }
 
 void UBCLifeSubsystem::Alarm(const FVector& Where, float Radius)
@@ -845,7 +847,7 @@ void UBCLifeSubsystem::Alarm(const FVector& Where, float Radius)
 		{
 			continue;
 		}
-		// Somebody who is on an errand does not hear shots. Let go of them, and their own fear decides.
+		// A talk does not end by itself. Let go of them, and their own fear decides.
 		if (Resident.Mode == EBCBodyMode::Moving || Resident.Mode == EBCBodyMode::Talking)
 		{
 			for (TPair<FName, FBCLifeDealings>& Pair : Dealings)

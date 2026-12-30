@@ -188,6 +188,36 @@ void ABCTrain::InitTrain(int32 Line, bool bPassengers, int32 Count, int32 Seed)
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCTrain, Layout, this);
 }
 
+FString ABCTrain::WriteRecord() const
+{
+	double Place = 0.0;
+	float Speed = 0.f;
+	Motion.At(GetWorld()->GetTimeSeconds(), Place, Speed);
+	return FString::Printf(TEXT("%d,%.0f,%d,%d"), static_cast<int32>(Layout.Line), Place, NextStation, Heading);
+}
+
+bool ABCTrain::ReadRecord(const FString& Text)
+{
+	TArray<FString> Parts;
+	Text.ParseIntoArray(Parts, TEXT(","));
+	const FBCRailLine* Line = GetLine();
+	if (!HasAuthority() || !Line || Parts.Num() != 4 || FCString::Atoi(*Parts[0]) != Layout.Line)
+	{
+		return false;
+	}
+	Motion.Place = FMath::Clamp(FCString::Atod(*Parts[1]), TrainLength() + EndMargin, Line->Length() - EndMargin);
+	Motion.Since = GetWorld()->GetTimeSeconds();
+	Motion.Speed = 0.f;
+	Motion.Goal = 0.f;
+	Motion.Bits = 0;
+	NextStation = FCString::Atoi(*Parts[2]);
+	Heading = FCString::Atoi(*Parts[3]) < 0 ? -1 : 1;
+	Duty = EDuty::Station;
+	DutyUntil = Motion.Since + 40.0;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCTrain, Motion, this);
+	return true;
+}
+
 const FBCRailLine* ABCTrain::GetLine() const
 {
 	const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);

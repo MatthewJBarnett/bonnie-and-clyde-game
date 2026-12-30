@@ -1367,6 +1367,7 @@ FString UBCMissionsComponent::ExportSave() const
 			GunObject->SetStringField(TEXT("id"), Gun.Weapon.ToString());
 			GunObject->SetNumberField(TEXT("clip"), Gun.Clip);
 			GunObject->SetNumberField(TEXT("reserve"), Gun.Reserve);
+			GunObject->SetNumberField(TEXT("mods"), Gun.Mods);
 			Guns.Add(MakeShared<FJsonValueObject>(GunObject));
 		}
 		Object->SetArrayField(TEXT("guns"), Guns);
@@ -1548,6 +1549,7 @@ bool UBCMissionsComponent::ImportSave(const FString& Json)
 					Entry.Weapon = NameOf(*GunObject, TEXT("id"));
 					Entry.Clip = static_cast<int32>(NumberOf(*GunObject, TEXT("clip"), 0.0));
 					Entry.Reserve = static_cast<int32>(NumberOf(*GunObject, TEXT("reserve"), 0.0));
+					Entry.Mods = static_cast<int32>(NumberOf(*GunObject, TEXT("mods"), 0.0));
 				}
 			}
 		}

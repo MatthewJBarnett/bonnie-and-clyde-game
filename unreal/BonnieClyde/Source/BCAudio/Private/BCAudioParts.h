@@ -41,13 +41,28 @@ private:
 		float Speed = 0.f;
 		bool bBraking = false;
 	};
+	/** A car of the ambient traffic: a picture without an actor. */
+	struct FPassing
+	{
+		int32 Id = 0;
+		FName Model;
+		FVector At = FVector::ZeroVector;
+		FVector Velocity = FVector::ZeroVector;
+		bool bHorn = false;
+		bool bBroken = false;
+		FEngine Engine;
+		FBCLoopVoice Horn, Hiss;
+	};
 	void UpdateCar(UBCAudioSubsystem& Audio, FCar& Car, bool bFull, float DeltaTime);
 	void UpdateTrain(UBCAudioSubsystem& Audio, FTrain& Train, float DeltaTime);
 	static void StopCar(FCar& Car);
+	void UpdateTraffic(UBCAudioSubsystem& Audio, float DeltaTime);
 
 	TArray<FCar> Cars;
 	TArray<FTrain> Trains;
+	TArray<FPassing> Passing;
 	float ScanIn = 0.f;
+	float PassingIn = 0.f;
 };
 
 /** Beds for place, hour and weather; the sounds of places; stray events far off; church bells. */

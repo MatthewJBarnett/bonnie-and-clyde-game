@@ -469,6 +469,14 @@ void UBCLifeStateComponent::RestorePlace(FName PlaceId)
 	}
 }
 
+void UBCLifeStateComponent::SetPriceFactor(FName PlaceId, float Factor)
+{
+	if (UBCLifeSubsystem* Life = GetServer())
+	{
+		Life->SetPriceFactor(PlaceId, Factor);
+	}
+}
+
 void UBCLifeStateComponent::RegisterSpot(FName PlaceId, FName Activity, const FTransform& Spot)
 {
 	if (GetOwner() && GetOwner()->HasAuthority() && !PlaceId.IsNone())

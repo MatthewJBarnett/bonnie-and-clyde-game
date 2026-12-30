@@ -7,6 +7,7 @@
 #include "GameFramework/Actor.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
+#include "Interfaces/BCEconomyInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "Net/Core/PushModel/PushModel.h"
 
@@ -52,6 +53,7 @@ void UBCAudioWorldComponent::BeginPlay()
 	}
 	// Child tags arrive too. A module that is not in the build has no tags, and is simply not heard from.
 	Listen(TEXT("BC.Event.Law.Alarm"));
+	Listen(TEXT("BC.Event.Robbery.Alarm"));
 	Listen(TEXT("BC.Event.Law.Heat"));
 	Listen(TEXT("BC.Event.Law.Cleared"));
 	Listen(TEXT("BC.Event.Weather.Warning"));
@@ -214,7 +216,9 @@ void UBCAudioWorldComponent::PostBulletin(FName Kind)
 void UBCAudioWorldComponent::OnEvent(const FBCEvent& Event)
 {
 	const FName Tag = Event.Id.GetTagName();
-	if (Tag == TEXT("BC.Event.Law.Alarm"))
+	// The robbery raises its alarm on the server only; as a world sound everybody hears the bell. A silent button stays silent.
+	const bool bBell = Tag == TEXT("BC.Event.Robbery.Alarm") && FMath::RoundToInt32(Event.Amount) == static_cast<int32>(EBCAlarm::Bell);
+	if (Tag == TEXT("BC.Event.Law.Alarm") || bBell)
 	{
 		// One bell a place, however many people call
 		const FName Id(*FString::Printf(TEXT("alarm_%d_%d"), FMath::RoundToInt32(Event.Position.X / 3000.0), FMath::RoundToInt32(Event.Position.Y / 3000.0)));

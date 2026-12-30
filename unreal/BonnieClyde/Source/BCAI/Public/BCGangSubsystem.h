@@ -43,6 +43,8 @@ private:
 	{
 		TWeakObjectPtr<ABCNPCCharacter> Person;
 		TWeakObjectPtr<APawn> Leader;
+		/** Whose companion this is, also while that player is away. */
+		FName LeaderCast;
 		EBCAIOrder Order = EBCAIOrder::Follow;
 		float LeftBehind = 0.f;
 		bool bWarned = false;

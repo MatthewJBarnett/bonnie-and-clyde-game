@@ -15,7 +15,7 @@ const TALK=new Set(['dialogue','cutscene','switch','choice','ending']),QUIET=new
 const REMOVED=/\b(Waxahachie|Lufkin|Ruston|Platteville|Fort Smith|Hillsboro|Kaufman|Denton|Lancaster|Sowers|Temple,|Dexter, Iowa|Perry, Iowa|Okabena|Stuart, Iowa|Poteau|Weatherford)\b/;
 const lines=s=>[...s.say||[],...s.lines||[],...(s.shots||[]).flatMap(c=>c.lines||[])];
 const spawns=m=>[...m.spawn||[],...m.stages.flatMap(s=>[...s.spawn||[],...(s.waves||[]).flatMap(w=>w.spawn)])];
-const effects=m=>[m.rewards,m.rewards?.unlock,...m.stages.flatMap(s=>[s.onDone,...(s.options||[]).map(o=>o.effects)])].filter(Boolean);
+const effects=m=>[m.rewards,m.rewards?.unlock,...m.stages.flatMap(s=>[s.onDone,s.onFail,...(s.options||[]).map(o=>o.effects)])].filter(Boolean);
 // ---- calendar: day 0 is 1 March 1932
 const MON='january february march april may june july august september october november december'.split(' ');
 const toDay=(y,mo,d)=>Math.round((Date.UTC(y,mo,d)-Date.UTC(1932,2,1))/864e5);
@@ -30,7 +30,7 @@ for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set
  S.forEach((s,i)=>{if(s.type==='label'){if(lab.has(s.name))errs.add('duplicate label '+s.name);lab.set(s.name,i)}});
  const base=new Set([...GANG].filter(k=>!['wd_jones','buck','blanche','raymond','henry_methvin','hamer'].includes(k)).concat(m.setup?.companions||[]));
  const reach=new Set(),memo=new Set();let ends=0,min=1e9,max=0;
- const ownFlags=new Set(S.flatMap(s=>[...(s.options||[]).map(o=>o.effects),s.onDone]).flatMap(e=>Object.keys(e?.flags||{})).concat(S.filter(s=>s.if).map(s=>s.if.flag)));
+ const ownFlags=new Set(S.flatMap(s=>[...(s.options||[]).map(o=>o.effects),s.onDone,s.onFail]).flatMap(e=>Object.keys(e?.flags||{})).concat(S.filter(s=>s.if).map(s=>s.if.flag)));
  const add=(keys,where)=>q=>{if(q.at?.spawn&&!keys.has(q.at.spawn))errs.add(`${where} ${q.key} placed at ${q.at.spawn}, who is not there yet`);keys.add(q.key);for(let j=0;j<(q.count||0);j++)keys.add(q.key+'_'+j)};
  // A flag only this mission can set is false until it does. Flags no later jump reads are forgotten, so branches meet again.
  const lastRead={};S.forEach((s,i)=>{if(s.if?.flag)lastRead[s.if.flag]=i});const mine=k=>{const by=setBy.get(k);return by&&by.size===1&&by.has(m.id)};
@@ -57,8 +57,12 @@ for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set
    const goal=[...(s.type==='race'?s.checkpoints:[]),where(s.at)||where(s.deliver)||(s.key&&spot[s.key])||(s.type==='steal'&&spot[s.vehicle])].map(where).filter(p=>p&&Number.isFinite(p.x));let far=0;for(const p of goal){if(cur)far+=Math.hypot(p.x-cur.x,p.z-cur.z);cur=p}
    if(s.timeLimit&&far*1.33/s.timeLimit>(s.onFoot?5:24))errs.add(`${W} ${Math.round(far)} m in ${s.timeLimit} s cannot be done`);else if(s.timeLimit&&far*1.33/s.timeLimit>17)warns.add(`${W} ${Math.round(far)} m in ${s.timeLimit} s is very tight`);
    if(!QUIET.has(s.type)){last=[...last.slice(-2),s.type];if(last.length===3&&last.every(t=>t===last[0]))warns.add(`three ${s.type} stages in a row at ${i}`)}
+   // failGoto: failing here is a turn in the story, so that road is walked too
+   if(s.failGoto){if(!lab.has(s.failGoto))errs.add(`${W} failGoto has no label ${s.failGoto}`);else todo.push({i:lab.get(s.failGoto),keys,fl,last,n:n+1,cur})}
    if(s.type==='jump'){const to=lab.get(s.to);if(to==null){errs.add(`${W} no label ${s.to}`);break}const k=s.if?.flag;if(!s.if){i=to;continue}if(!k){errs.add(`${W} jump.if must be {flag:'name'}`);break}
     if(k in fl||mine(k)){i=fl[k]?to:i+1;continue}todo.push({i:to,keys,fl:{...fl,[k]:true},last,n:n+1,cur});fl={...fl,[k]:false};i++;continue}
+   // onFail: losing this task sets flags and the story goes on with the next stage (docs/unreal/INTEGRATION.md)
+   if(s.onFail)todo.push({i:i+1,keys,fl:{...fl,...s.onFail.flags},last,n:n+1,cur});
    if(s.onDone?.flags)fl={...fl,...Object.fromEntries(Object.entries(s.onDone.flags).filter(([k])=>ownFlags.has(k)))};
    if(s.type==='choice'){const not=Object.fromEntries(s.options.flatMap(o=>Object.keys(o.effects?.flags||{})).filter(k=>!(k in fl)).map(k=>[k,false]));for(const o of s.options){if(o.goto&&!lab.has(o.goto)){errs.add(`${W} option ${o.id} has no label ${o.goto}`);continue}todo.push({i:o.goto?lab.get(o.goto):i+1,keys,fl:{...fl,...not,...(o.effects?.flags||{})},last,n:n+1,cur})}break}
    if(s.type!=='label')n++;i++}}

@@ -253,6 +253,24 @@ void UBCLifeSubsystem::StepGuard(FName Id, FBCPlaceRecord& Record)
 	Record.Guard = Minds->SpawnNPC(Spawn);
 }
 
+void UBCLifeSubsystem::SetPriceFactor(FName PlaceId, float Factor)
+{
+	if (PlaceId.IsNone())
+	{
+		return;
+	}
+	if (FMath::IsNearlyEqual(Factor, 1.f, 0.01f))
+	{
+		PriceFactors.Remove(PlaceId);
+	}
+	else
+	{
+		PriceFactors.Add(PlaceId, FMath::Clamp(Factor, 0.25f, 3.f));
+	}
+	Places.FindOrAdd(PlaceId);
+	PublishPlaces();
+}
+
 void UBCLifeSubsystem::PublishPlaces()
 {
 	if (!StateComponent.IsValid())
@@ -275,7 +293,8 @@ void UBCLifeSubsystem::PublishPlaces()
 		Entry.bNewKeeper = Record.KeeperDied > 0.f && Record.ShutUntil < Time;
 		const int32 Times = RecentRobberies(Record, Time);
 		Entry.RobbedTimes = static_cast<uint8>(FMath::Min(255, Times));
-		Entry.PricePercent = static_cast<uint8>(FMath::Clamp(100 + 9 * Times - (Entry.bGrateful ? 15 : 0), 80, 145));
+		const float* Told = PriceFactors.Find(Pair.Key);
+		Entry.PricePercent = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt32(FMath::Clamp(100 + 9 * Times - (Entry.bGrateful ? 15 : 0), 80, 145) * (Told ? *Told : 1.f)), 25, 250));
 		if (!Entry.IsOrdinary())
 		{
 			Out.Add(Entry);

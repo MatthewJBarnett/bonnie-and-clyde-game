@@ -2,6 +2,7 @@
 
 #include "BCVehicleRoads.h"
 #include "BCVehicleTypes.h"
+#include "Interfaces/BCOnlineInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "BCVehicleSubsystem.generated.h"
 
@@ -12,7 +13,7 @@ class ABCVehicleEffects;
 
 /** Keeps track of every vehicle and train on this machine; makes and routes them on the server. Other modules use UBCVehicleServiceBase. */
 UCLASS()
-class BCVEHICLES_API UBCVehicleSubsystem : public UBCVehicleServiceBase
+class BCVEHICLES_API UBCVehicleSubsystem : public UBCVehicleServiceBase, public IBCSaveable
 {
 	GENERATED_BODY()
 
@@ -23,6 +24,11 @@ public:
 	virtual void Deinitialize() override;
 	virtual void Tick(float DeltaTime) override;
 	virtual TStatId GetStatId() const override;
+
+	// ---- IBCSaveable: the trains. Cars of the crew are saved by BCOnline.
+	virtual FName GetSaveName() const override { return TEXT("trains"); }
+	virtual FString WriteSave() const override;
+	virtual void ReadSave(const FString& Text, int32 Version) override;
 
 	// ---- UBCVehicleServiceBase
 	virtual APawn* SpawnVehicle(const FBCVehicleSpawn& Spawn) override;

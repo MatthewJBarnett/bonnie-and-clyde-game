@@ -554,6 +554,9 @@ namespace
 		Stage.Spawns = ReadSpawns(Reader.Array(TEXT("spawn")), Reader.Where, Problems);
 		Stage.Remove = Reader.Names(TEXT("remove"));
 		Stage.OnDone = ReadEffects(Reader.Child(TEXT("onDone")), Reader.Where + TEXT(".onDone"), Problems);
+		Stage.OnFail = ReadEffects(Reader.Child(TEXT("onFail")), Reader.Where + TEXT(".onFail"), Problems);
+		Stage.FailGoto = Reader.Name(TEXT("failGoto"));
+		Stage.bGoesOnWhenLost = !Stage.FailGoto.IsNone() || Reader.Object->HasField(TEXT("onFail"));
 		Stage.FailMessage = Reader.String(TEXT("failMessage"));
 		Stage.Teleport = ReadPlace(Reader, TEXT("teleport"));
 		Stage.bMusic = Reader.Object->HasField(TEXT("music"));
@@ -1114,6 +1117,14 @@ void FBCMissionDef::Check(const TSet<FName>& Locations, const TSet<FName>& Cast,
 		else
 		{
 			Next[Index].Add(Index + 1);
+		}
+		if (!Stage.FailGoto.IsNone())
+		{
+			JumpTo(Stage.FailGoto);
+		}
+		else if (Stage.bGoesOnWhenLost)
+		{
+			Next[Index].AddUnique(Index + 1);
 		}
 
 		CheckPlace(Index, Stage.At);

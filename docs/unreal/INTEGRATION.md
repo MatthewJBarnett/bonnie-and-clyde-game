@@ -206,7 +206,7 @@ Works in part without all of this. Each item removes a place where somebody stil
 Works without all of this; each item removes a seam. Header: `Interfaces/BCMindInterface.h`, server only; a null `Get` means: as today.
 **Slice engineer**
 - [ ] **BCEconomy `BCRobberySubsystem.cpp`, `Start`** (nice to have): the money is right already, through the record and `GetTakeFactor`. But a place robbed by others stays as calm as ever: when `IBCMindInterface::GetHoursSinceRobbed(Place)` lies between 0 and 72, one more guard and 15 more fear.
-- [x] (By the author of the minds, `UBCLawSubsystem::OnArrestEvent`.) **BCLaw**: officers put handcuffs on a person of `BCAI` with faction `Criminal` who has surrendered or is down, and is in no mission. The prisoner is held and gone after 25 seconds; nobody walks him to a car yet.
+- [x] (By the author of the minds, `UBCLawSubsystem::OnArrestEvent`.) **BCLaw**: officers put handcuffs on a person of `BCAI` with faction `Criminal` who has surrendered or is down, and is in no mission. `BCMindLeave.cpp` has the officer lead them to a county car or a near station; else they sit down. Removed only when no player has seen them for a second.
 - [ ] **BCLaw `SpawnPolice(Agency, Near, Cars)`** is called after a hold-up by a mind near players. The men look for wanted players. Please let them walk to `Near` and look round when nobody there is wanted.
 - [ ] **BCInteraction**: searching the trunk or glove box of a car whose driver is a mind: `GetBelongings(Driver)` is a line of text (a pencil plan of a bank, a ring in newspaper). Tools as things in the trunk need props.
 - [ ] **BCOnline**: section `minds` is 12 to 20 KB and changes once a game hour. Send it compressed, and to guests at most every five minutes.

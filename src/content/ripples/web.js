@@ -16,28 +16,28 @@ const PAYROLL='commerce_mine cement_works lumber_mill kilgore_field cotton_gin j
 const mid=a=>a?(a[0]+a[1])/2:0,worth=s=>Math.round(mid(s?.till)+mid(s?.office)+mid(s?.vault));
 const PLACES=AREAS.flatMap(a=>a.places.map(p=>{const s=SHOPS[p];return rec('place',p,{area:a.key,value:worth(s?.robbery),cooldown:s?.robbery?.cooldown||0,bank:s?.use==='bank',keeper:s?.keeper||'',insured:INSURED.includes(p),payroll:PAYROLL.includes(p)})}));
 const HOUSES=houses(`
-pruett|Pruett|dallas|dallas_station|Walter Pruett|drayman at Union Terminal|dallas_station|dallas_market|dallas_bank
+ames|Ames|dallas|dallas_station|Wendell Ames|drives the ice wagon|dallas_station|dallas_market|dallas_bank
 boatright|Boatright|dallas|dallas_hotel|Homer Boatright|night clerk|dallas_hotel|dallas_cafe||thin
 vance|Vance|dallas|dallas_court|Theodore Vance|teller, third window|dallas_bank|dallas_market|dallas_bank|thin
 kessler|Kessler|dallas|dallas_tailor|Edna Kessler|seamstress|dallas_tailor|dallas_cafe|dallas_bank
-tackett|Tackett|west_dallas|west_dallas_store|Roy Tackett|sack loader|cement_works|west_dallas_store||thin
-salinas|Salinas|west_dallas|west_dallas_scrap|Beto Salinas|cutter in the scrapyard|west_dallas_scrap|west_dallas_store|
+nance|Nance|west_dallas|west_dallas_store|Elbert Nance|sack loader|cement_works|west_dallas_store||thin
+quarles|Quarles|west_dallas|west_dallas_scrap|Lester Quarles|cutter in the scrapyard|west_dallas_scrap|west_dallas_store|
 drury|Drury|west_dallas|hoover_camp|Lottie Drury|laundress|dallas_hotel|west_dallas_store||thin
 ashlock|Ashlock|west_dallas|grapevine_store|Dwight Ashlock|cotton and eggs|grapevine_store|grapevine_store|grapevine_bank|thin
-quarles|Quarles|west_dallas|cattle_ranch|Newt Quarles|ranch hand|cattle_ranch|grapevine_store|grapevine_bank
+sallee|Sallee|west_dallas|cattle_ranch|Irvin Sallee|ranch hand|cattle_ranch|grapevine_store|grapevine_bank
 hruska|Hruska|joplin|red_crown|Anton Hruska|miner|commerce_mine|platte_store|joplin_bank|thin
 corrigan|Corrigan|joplin|joplin_station|Tom Corrigan|hoist man|commerce_mine|platte_doctor|
-womack|Womack|joplin|joplin_quarry|Ezra Womack|powder man|joplin_quarry|platte_store|joplin_bank
+boggs|Boggs|joplin|joplin_quarry|Thurman Boggs|powder man|joplin_quarry|platte_store|joplin_bank
 strand|Strand|joplin|joplin_jeweler|Ida Strand|bookkeeper|joplin_jeweler|platte_doctor|joplin_bank|thin
 fontenot|Fontenot|gibsland|lumber_mill|Alcide Fontenot|sawyer|lumber_mill|gibsland_store|gibsland_bank|thin
-rideau|Rideau|gibsland|gibsland_church|Lucien Rideau|hauls for the cafe|gibsland_cafe|gibsland_store|
+merriwether|Merriwether|gibsland|gibsland_church|Otis Merriwether|hauls for the cafe|gibsland_cafe|gibsland_store|
 haskew|Haskew|gibsland|gibsland_store|Orrin Haskew|cotton farmer|gibsland_store|gibsland_store|gibsland_bank|thin
 landry|Landry|gibsland|shreveport_docks|Theo Landry|docker|shreveport_docks|gibsland_store|
 unger|Unger|boise_city|kansas_grain|Peter Unger|wheat farmer|kansas_grain|boise_store|boise_bank|thin
-stroud|Stroud|boise_city|boise_hotel|Lyman Stroud|porter at the Crystal|boise_hotel|boise_store|
+whitcomb|Whitcomb|boise_city|boise_hotel|Edgar Whitcomb|porter at the Crystal|boise_hotel|boise_store|
 ebersole|Ebersole|boise_city|kansas_racetrack|Carl Ebersole|fairground hand|kansas_racetrack|boise_store|
 maddern|Maddern|kilgore|kilgore_field|Pete Maddern|roughneck|kilgore_field|huntsville_diner|kilgore_bank|thin
-coker|Coker|kilgore|kilgore_saloon|Jim Coker|pipeliner|kilgore_field|kilgore_saloon|
+inman|Inman|kilgore|kilgore_saloon|Walter Inman|pipeliner|kilgore_field|kilgore_saloon|
 gaines|Gaines|kilgore|sharecropper_row|Reuben Gaines|weigher at the gin|cotton_gin|huntsville_diner||thin
 tolbert|Tolbert|roads|drive_diner|Ray Tolbert|fry cook|drive_diner|state_line_store||thin
 beasley|Beasley|roads|hot_springs|Clara Beasley|linen woman|hot_springs|fayetteville_store|

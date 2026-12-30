@@ -15,7 +15,7 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 - [x] BCOnline: `IsReturningPlayer` through `IBCPartyInterface::IsHeld`; close stale connections.
 
 ## Between modules
-- [ ] BCWorldGen: component tags `BCBreak.Window`, `.Door`, `.Crate`, `.Wall`. BCInteraction doors must break through combat.
+- [x] BCWorldGen: component tags `BCBreak.Window` on every pane, `BCBreak.Crate` on crates and barrels. `.Door` is not set: doors are `ABCBuildingDoor` with a state of their own, and a swapped copy would fight it. `.Wall`: no wall is made to be blown up yet. **Open: BCInteraction doors must break through combat.**
 - [x] BCEnvironment calls `SetWeather(wetness, wind)` in BCCombat. BCAudio: sounds for `BC.Event.CombatFX.*`.
 - [x] BCVehicles: seat attach and car relevancy (review 4, 8); the driver's character stays owned by its player controller.
 - [x] BCLaw: lock movement through `SetMovementLocked` (review 3).
@@ -31,7 +31,7 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 **Vehicles** (finished)
 - [x] BCAudio plays engines from `GetReadout`, `VehicleFX` events and the AI's `GetTraffic`. BCInteraction: train cab prompt (`RequestTrain`), fuel, water, repair. BCWorldGen: `network.json` with rail and stations. **Fuel and repair are services of the economy.**
 **AI** (finished)
-- [ ] World: `NavMeshBoundsVolume` over the map. Art: `DA_Body_<look>`, hats, clips. Economy: `BC.Event.Economy.Split`. UI: orders through `ABCPopulationBubble`. Audio: expose whether a person is female.
+- [ ] (World done: `build_navigation` in `bc/world.py`.) Art: `DA_Body_<look>`, hats, clips. Economy: `BC.Event.Economy.Split`. UI: orders through `ABCPopulationBubble`. Audio: expose whether a person is female.
 **Audio** (finished)
 - [ ] (Transport done, behind `BC_ENGINE_VOICE`, off.) BCOnline implements `IBCVoiceTransport`. BCLaw: `GunSound` empty, drop `Law.Shot` where officers use `UBCCombatComponent`. BCMissions: `Speak` with the line's text.
 **Online** (finished)
@@ -54,7 +54,7 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 - [x] BCVehicles: `HotWireSeconds` about 14; at 6.5 the car starts by itself before the player has done it.
 
 ## Fifth batch, 09:06 UTC: Buildings and interiors finished (1,708 buildings, 1,153 enterable)
-- [ ] Terrain: after any change to `lots.json` run `world_buildings_check.py --write`.
+- [x] Terrain: after any change to `lots.json` run `world_buildings_check.py --write`, then `node src/content/brands/_assign.mjs --write`, then `tools/worldgen/agree.py`. Done for the final 1,483 lots: 1,736 buildings, 0 problems.
 - [ ] Economy, Interaction: safes and registers are static models with markers; opening them needs actors.
 - [ ] Art: lamps, side tables, stoves, fences and poles are still boxes, `python3 world_buildings_pieces.py` lists them.
 - [ ] Performance: about 0.9 million instances, unmeasured on the build computer.
@@ -78,7 +78,7 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 `python3 tools/unreal-lint.py [module]` checks includes, Build.cs, tags, doubled names, interface calls, shadowed members and the lessons of UNREAL.md. It finds nothing now; run it before every report.
 - (done) BCLaw: `IsHidden()` is out of sight in BCAI's `CanSee`; the law must ask it, or `IsHidden`, everywhere it looks by itself. Raise `Law.Arrested`, `Law.Jailed`.
 - BCEnvironment: save the weather (`IBCSaveable`, second network round 21).
-- BCWorldGen: component tags `BCBreak.*` on windows and crates; `NavMeshBoundsVolume` over the map; rails and stations in `network.json`.
+- (done) BCWorldGen: component tags, navigation volume, rails and stations in `network.json` (3 lines, 7 stops).
 - Missions data: chapters need `requires.afterDay`, or "until there is news" has nothing to wait for and the journal shows no days.
 - Epic Online Services and voice stay off until two players have run.
 - BCEconomy: mob visits, spoiling.
@@ -109,7 +109,7 @@ From `docs/unreal/performance.md`, by expected gain. The buildings, the crowd, t
 - [x] **BCAI `BCNPCCharacter.cpp` `ApplyLook`, `BCTrafficVisual.cpp` `Dress`, `BCCrowdSubsystem.cpp` `FindBatch`**: bodies, clips and cars load synchronously when first seen. At world start ask `UAssetManager::GetStreamableManager().RequestAsyncLoad` for every path in `DA_Population` and keep the handle in `UBCPeopleSubsystem`; the calls stay and find everything loaded. Done: `UBCPeopleSubsystem::Wardrobe`.
 - [x] **BCAI `BCTrafficSubsystem.cpp` `MakeReal`**: walks all parking places for each player ten times a second. Keep a list of those within 120 m of each player, renewed every 0.5 s.
 - [x] **BCCombat `BCCombatFXSubsystem.cpp` `UpdatePool`**: drop `Mesh->MarkRenderStateDirty()` at the end and pass `true` in the last `SetCustomDataValue` of the loop.
-- [x] **BCVehicles `BCVehicleRoads.cpp`, BCAI `BCLaneGraph.cpp`**: `network.json` is parsed three times at the start (with `BCWorldData.cpp`). One shared reader. Done: `BCReadWorldFile` in `BCWorldFile.h`. `BCWorldData.cpp` should use it too (terrain author).
+- [x] **BCVehicles `BCVehicleRoads.cpp`, BCAI `BCLaneGraph.cpp`**: `network.json` is parsed three times at the start (with `BCWorldData.cpp`). One shared reader. Done: `BCReadWorldFile` in `BCWorldFile.h`. `BCWorldData.cpp` uses it too.
 - [ ] **BCLife, BCCharacter**: nothing urgent. Life bodies appear up to 175 m away; floors of houses are loaded to 200 m, so keep `EmbodyRadius` and `ReleaseRadius` below that.
 - [ ] (look director) **`bc/materials.py`, masters `Kit` and `Layered`: colours from the instance** (5,500 components fewer on the whole map; the builder uses it as soon as the switch exists). New function: `def instance_tint(g): slot = g.scalar('TintSlot', 0., 'Instance'); v = None; for i in range(6): share = g.one('OneMinus', g.one('Saturate', g.one('Abs', g.math('Subtract', slot, float(i))))); part = g.math('Multiply', g.node('PerInstanceCustomData', data_index=i, const_default_value=0.), share); v = part if v is None else g.math('Add', v, part)`, then a Custom node `if (V < 0.5) return float3(1,1,1); float c = V - 1.0; float r = floor(c / 65536.0); float g = floor((c - r * 65536.0) / 256.0); float b = c - r * 65536.0 - g * 256.0; return pow(float3(r, g, b) / 255.0, 2.2);`.
   In `kit()`: `Tint=g.switch('InstanceTint', g.switch('InstanceTintAll', white, tint), g.vector('Tint'))` and `TintAll=g.switch('InstanceTint', g.switch('InstanceTintAll', tint, white), g.vector('TintAll'))`. In `layered()`, only for `Layered`: `Tint{i}` = `g.switch('InstanceTint', tint, g.vector(prefix + 'Tint', ...))`. Both masters need the static switch `InstanceTint`, `Kit` also `InstanceTintAll`, both off by default. The builder writes `rrggbb` + 1 as one number.
@@ -119,16 +119,16 @@ From `docs/unreal/performance.md`, by expected gain. The buildings, the crowd, t
 - [ ] **BCInteraction `BCCarryActors.cpp`, `ABCSeatAnchor`**: the same for a player on a chair, further away than 80 m: they stand there instead of sitting. `AddDependentActor` in the same way, low priority.
 
 For authors who are still working:
-- [ ] **BCWorldGen `BCFoliageManager.cpp`, `UpdateCollision`**: builds every missing tile of every player in one frame, several tiles at once when a car crosses a line. With six cars on the road that is six hitches in one. At most two new tiles a call and player, nearest first; call it every 0.1 s. Keep the first call after a teleport complete.
-- [ ] **BCWorldGen terrain, `BCWorldBuilder.cpp` `ConfigurePartition`**: skip the object whose `Name` is `Interior`; `world_buildings.py` sets it to 200 m again right after, so this is only tidiness.
-- [ ] **BCWorldGen terrain**: no HLOD layer is assigned anywhere, so towns appear at 800 m on flat land. An instancing HLOD layer for the parts called `Town_shell_*` and `Town_near_*`, with a range of 5 km: Dallas should stand on the horizon.
+- [x] **BCWorldGen `BCFoliageManager.cpp`, `UpdateCollision`**: builds every missing tile of every player in one frame, several tiles at once when a car crosses a line. With six cars on the road that is six hitches in one. At most two new tiles a call and player, nearest first; call it every 0.1 s. Keep the first call after a teleport complete.
+- [x] **BCWorldGen terrain, `BCWorldBuilder.cpp` `ConfigurePartition`**: skip the object whose `Name` is `Interior`; `world_buildings.py` sets it to 200 m again right after, so this is only tidiness.
+- [x] (`ConfigureDistantModels`; without it a grid of 5 km. Unproven until built.) **BCWorldGen terrain**: no HLOD layer is assigned anywhere, so towns appear at 800 m on flat land. An instancing HLOD layer for the parts called `Town_shell_*` and `Town_near_*`, with a range of 5 km: Dallas should stand on the horizon.
 - [ ] **BCWorldGen `BCWorldData.cpp`**: unpacks 76 MB on the game thread at the start; acceptable behind the loading screen.
 - [ ] **BCEnvironment `BCEnvironmentRig.cpp`**: `DrawShelter`: 3500.0 instead of 1800.0, the map reaches 64 m and is drawn twice a second in a car. `DrawFrontVolume`: hide the mesh when `1 - Smooth(0.35, 0.98, Inside)` is below 0.01, it is still marched inside a storm. `DrawFlashes`: shadows of the lightning only from High upwards.
 - [ ] **BCEnvironment `DefaultBCEnvironment.ini`**: Ultra is now what an M5 Max must hold at 60. Do not raise it before the flight has been measured.
 
 ## The first complete job (`docs/unreal/slice.md`), requests to other owners
 - [ ] **Buildings** (performance engineer): the teller cage must not block a line from the customer side at 1.3 m above the floor to the clerk, or `IsAcrossCounter` in BCInteraction has to stay. Keep the marks `work:teller`, `counter`, `safe`, `seat:customer`, `stand:customer`, `guard` and the door kinds `back`, `vault` in every bank: missions look them up by these names.
-- [ ] **Buildings**: `world_buildings.populate(None, ids)` with a list of lots is used by `slice.py`. Please keep it working for a map without World Partition.
+- [x] (More than 20 lots now share components like a town; models that are listed but not imported become boxes instead of nothing.) **Buildings**: `world_buildings.populate(None, ids)` with a list of lots is used by `slice.py`. Please keep it working for a map without World Partition.
 - [ ] **Terrain**: `slice.py` lays decks where a road of `network.json` is more than half a metre above `height.bcz`. If the real map gets bridge meshes, tell `slice.py` their names.
 - [ ] **Environment**: rig, sun and sky must appear on `/Game/Generated/Slice/` too; it is not a test map (`BCTestMap::Is` is false there, `IsSlice` true).
 - [ ] **Art**: a hay wagon that can be towed or driven; `wagon` is a station wagon.
@@ -169,25 +169,58 @@ Works in part without all of this. Each item removes a place where somebody stil
 - [x] BCEconomy, `BCRobberySubsystem.cpp`: people behind a counter know a name (`GetNerves`, only at a hold-up without a mask).
 - [x] BCEconomy, `PlanRaid`: only a house that is on paper at the local office is raided, then three times as likely.
 - [x] BCEconomy: refusals and prices by stars ask `IsKnownHere` first; the wardrobe does not ask at all.
-- [ ] **BCMissions `SendMood`, `GetFame`, `GetSympathy`**: there are three numbers for the same thing. `SendMood` overwrites the mood that BCLaw sets from the legend. When `IBCLegendInterface::Get(this)` is there, send `GetPublicMood` instead; keep `Fame` and `Sympathy` only as conditions of missions.
+- [ ] **BCMissions, `BCMissionsComponent.cpp`, `SendMood`**: it overwrites the mood BCLaw has set from the legend. Add `#include "Interfaces/BCLegendInterface.h"` and replace the last line, `AI->SetPublicMood(Fame / 100.f, Sympathy / 100.f, FMath::CeilToInt32(Heat));`, by:
+  ```cpp
+  float Known = Fame / 100.f;
+  float Warm = Sympathy / 100.f;
+  if (const IBCLegendInterface* Legend = IBCLegendInterface::Get(this))
+  {
+  	Legend->GetPublicMood(Known, Warm);
+  }
+  AI->SetPublicMood(Known, Warm, FMath::CeilToInt32(Heat));
+  ```
+  `Fame` and `Sympathy` stay as they are for conditions, rewards and `GetFame`/`GetSympathy`: missions already pay them into the legend. No other change.
 - [x] The search circle shows only in a car or with an officer within 200 m (`BCLawView.cpp`). The journal's button on `legend_look` says "Look again".
-- [ ] **BCUI**: posters from `GetPosterText`; cards in windows from `GetSignText`. The pins of a file come as markers `word_pin_*`.
+- [x] Wanted posters on walls: BCLife (`BCLegendPoster`), nothing needed from BCUI.
+- [ ] **BCUI**: cards in shop windows from `GetSignText`. The pins of a file come as markers `word_pin_*`.
 - [x] Singers, saxophone and piano players among the residents give a verse of `GetBallad` (`StepSingers`); the radio reads one when it has little news (`BCAudioRadio.cpp`).
-- [ ] **BCAudio**: a melody under the ballad; `GetRhyme` as voices behind a fence near houses by day. The dispatcher's lines reach only people in a car or near a policeman.
+- [x] Rhymes behind a fence: `UBCLegendStateComponent::StepYard`, with `Speak(Actor, Line, "child")`.
+- [ ] **BCAudio**: a high, light murmur for the speaker id `child` (recordings later); a melody under the ballad. The dispatcher's lines reach only people in a car or near a policeman.
 - [ ] **BCLaw, booking**: `Book` puts photograph and prints on that desk; they leave with the mail at 8:00. Freeing somebody before that and taking them (`take` on the desk) keeps the face out of the papers. If the building burns (`ChangePlace(Burn)`), the file burns too: done in BCLife.
 **Performance engineer, BCAI**
 - [x] (Also `GetOutlawName`: "that stranger" where the town has not heard.) **`BCPerceptionSubsystem.cpp`, `UpdateRecognition`**: replace `Known` by `const IBCWordInterface* Word = IBCWordInterface::Get(this); const IBCLegendInterface* Legend = IBCLegendInterface::Get(this); const FName CastId = Cast<IBCCharacterInterface>(Player.Character) ? Cast<IBCCharacterInterface>(Player.Character)->GetCastId() : NAME_None; const float Known = !Word || !Legend ? OldKnown : Word->TownKnows(Word->TownAt(Player.Position), CastId) ? FMath::Clamp(0.05f + 0.8f * Legend->GetFaceKnown(CastId), 0.f, 1.f) : 0.f;`. Passers-by recognise people today in towns that have never heard of them.
 - [x] (`OfficeKnows`, or `SawCrimeOf`: he watched it.) **`BCBrainCombat.cpp`, two uses of `GetHeat(...) >= 1`**: a policeman of the street attacks whoever has stars anywhere. Ask also `Word->OfficeStars(Word->OfficeAt(Person->GetActorLocation()), CastId) > 0.f`, or that he saw it himself.
-- [ ] A courier is an ordinary police driver (`SpawnDrivenVehicle("ford_police")`, `DriveTo`). He should stop for a car across the road and give up at gunpoint; then the paper does not arrive.
+- [x] Couriers stop at gunpoint and give up the pouch: done in BCLife (`StepCouriers`).
+- [ ] **BCAI, `UpdateDrivers`**: a driver swings out round a car across the road after 2.5 s. For a county car (`ford_police`) without `Chase`, wait 8 s instead, so that a roadblock by players works.
 **BCCombat**
 - [x] Essential residents have 1000 health while they have a body and are knocked out once they have lost 70; nothing hurts them while they lie there. Done in BCLife, BCCombat unchanged.
 **Animation engineer, art**
 - [ ] A file and a small black notebook as props; reading at a desk; writing at a counter. The figures of One Last Look are stand-in bodies.
 **Whoever compiles**
-- [ ] New in BCLife: `BCRecordComponent`, `BCLegendBook`, `BCWord`, `BCLegend`, `BCLegendStateComponent`, `BCLegendPlayerComponent`, `BCLegendLook`, `BCLegendDev`, three tags in `life.ini`, two services in `BCLifeModule.cpp`. New virtuals in `BCLawInterface.h`: `HearRumour`, `Misdirect`. BCCore, BCLife and BCLaw belong together: take all three or none, and `Content/Data/legend.json`.
+- [ ] New in BCLife: `BCRecordComponent`, `BCLegendBook`, `BCWord`, `BCLegend`, `BCLegendStateComponent`, `BCLegendPlayerComponent`, `BCLegendLook`, `BCLegendPoster` (needs `Slate`, `SlateCore`), `BCLegendDev`, four tags in `life.ini`, two services in `BCLifeModule.cpp`. New virtuals in `BCLawInterface.h`: `HearRumour`, `Misdirect`. BCCore, BCLife and BCLaw belong together: take all three or none, and `Content/Data/legend.json`. Run the step `life` for `M_BC_Poster`.
 **Open in BCLife**
 - [ ] `SetPriceFactor(Place, Source, Factor)` for Ripples.
 
+
+## Minds (`docs/MINDS.md`), 30 December 2026
+Works without all of this; each item removes a seam. Header: `Interfaces/BCMindInterface.h`, server only; a null `Get` means: as today.
+**Slice engineer**
+- [ ] **BCEconomy `BCRobberySubsystem`, where the money of a place is worked out** (`PrepareRobbery` amounts excepted): people other than players rob too. `if (const IBCMindInterface* Minds = IBCMindInterface::Get(this)) { Money = static_cast<int64>(Money * FMath::Clamp(Minds->GetTill(Place), 0.25f, 1.f)); }`. And when `GetHoursSinceRobbed(Place)` lies between 0 and 72, start with a guard and with the staff's fear 15 higher.
+- [ ] **BCLaw `BCLawCustody`**: officers may put handcuffs on people who are no outlaws: a person of `BCAI` with faction `Criminal` who has surrendered. Then `IBCMindInterface::Get(this)->Arrested(Person)` and take the body away. Until then officers shoot it out with them or lose them.
+- [ ] **BCLaw `SpawnPolice(Agency, Near, Cars)`** is called after a hold-up by a mind near players. The men look for wanted players. Please let them walk to `Near` and look round when nobody there is wanted.
+- [ ] **BCInteraction**: searching the trunk or glove box of a car whose driver is a mind: `GetBelongings(Driver)` is a line of text (a pencil plan of a bank, a ring in newspaper). Tools as things in the trunk need props.
+- [ ] **BCOnline**: section `minds` is about 50 KB late in the game and changes once a game hour. Send it compressed, and to guests at most every five minutes.
+**BCLife (information)**
+- [ ] **`Offer` and `Choose` in `BCLifeTalk.cpp`**: before `bye`: `if (const IBCMindInterface* Minds = IBCMindInterface::Get(this)) { Minds->AddTalkOptions(Person.Id, Player.State, Opinion, NewTalk.Options); }`; in `Choose`, before the other options: `if (IBCMindInterface* Minds = IBCMindInterface::Get(this); Minds && Minds->ChooseTalkOption(Person.Id, Player.State, Option, Opinion, Answer)) { Offer(*Resident, Player, Answer); return; }`. Without it residents have goals, but nobody can ask about them.
+- [ ] **`RowFor` or `Plan` in `BCLifeResidents.cpp`**: `GetErrand(Person.Id, Place, Do, Until)` true: the resident is there, doing that, until then, instead of the row. Today `BCAI` borrows them (reason `mind`) only near players, so their record says one place and their body stands in another.
+- [ ] **`FBCWordNote::Suspect`** carries the names of criminals who are not of the crew. Please print it in statements, on the desk and in talk as it is, and let `Expose` clear a wrong one.
+- [ ] A way to send a resident away for days (`SetAway(Id, Hours)`): then residents too could go to jail or to California. Until then they break no law and never leave.
+**Ripples**
+- [x] (Done, for places without a resident at the counter.) **Before a new owner is invented for a place**: `const FName Heir = Minds->FindHeir(Place);` and if there is one, his name from `GetMind` instead, and `TakePlace(Place, Heir)`. Routes and gangs of dead criminals are inherited inside the minds already.
+**Art, animation**
+- [ ] Clips `count` (bills, on the hood of a car), `sketch` (pencil on a folded paper), `lean` (at a wall, watching a door). Until then `write`, `look` and a spoken line say it.
+**Whoever compiles**
+- [ ] New in BCAI: `BCMind*`; no change to Build.cs, module start, tags or ini files. The core compiles outside Unreal (`tools/minds-check.sh`); see "Check when compiling" in `docs/MINDS.md`.
 
 ## Portrait stage, 11:35 UTC
 - [ ] `look.portraits`: `ABCGameMode::RequestCast` silently takes a cast member for unknown ids; the hat id `none` is Unreal's empty name, so `UBCAppearanceComponent` puts on the default hat. Use another word, for example `bare`, for no hat.
@@ -198,8 +231,18 @@ Works in part without all of this. Each item removes a place where somebody stil
 - [ ] Posters and labels are lettered with downloaded open fonts (`assets-src/brands/print_fonts`), against the rule that everything is made by us. Matthew has been asked. They are not on `main`.
 
 ## Ripples, second round: less money about, and nobody twice
-- [ ] **BCEconomy `BCRobberySubsystem.cpp`, `Start`** (needed: without it six players earn half as much again): multiply `Rich` by what people still keep there. `const IBCRippleInterface* Ripples = IBCRippleInterface::Get(this); const float Kept = Ripples ? Ripples->GetTakeFactor(PlaceId) : 1.f;`, before the minimum that missions ask for, which stays as it is.
-- [ ] **BCLife `WriteDown`**: before a stranger gets a name from the list, ask once for each dead person: `FString Work; if (Ripples && !Somebody && Ripples->NameVictim(Fact.Position, Name, Work))`. Not when the person already has a name that others know (a mind, a mission). From the first call on, only a family whose name is in `Dead` grieves; until then a family is chosen by itself, and the record calls the same man something else.
-- [ ] **Minds**: `FCore::StandIn(Dead, NewId, ...)` with `NewId = FBCStandIn::Id`, called on `OnRipplesChanged` for everybody with `bHere`. Strangers of your own (`new_<n>`) are other people and never take a resident's counter. Crimes of minds: `ReportRipple` with `bOthers = true`, `Kind` rob, bank or kill.
+- [x] (Done by the Ripples engineer.) **BCEconomy `BCRobberySubsystem.cpp`, `Start`** (needed: without it six players earn half as much again): multiply `Rich` by what people still keep there. `const IBCRippleInterface* Ripples = IBCRippleInterface::Get(this); const float Kept = Ripples ? Ripples->GetTakeFactor(PlaceId) : 1.f;`, before the minimum that missions ask for, which stays as it is.
+- [ ] (Names agree without it: the eight who have a family here are all in `names.js`, and a family grieves only when the record says its name. Asking makes it happen more often, and in the right town.) **BCLife `WriteDown`**: before a stranger gets a name from the list, ask once for each dead person: `FString Work; if (Ripples && !Somebody && Ripples->NameVictim(Fact.Position, Name, Work))`. Not when the person already has a name that others know (a mind, a mission).
+- [x] (Read in `UBCMindSubsystem::OnRipples`, 11:05 UTC: names come from `GetStandIn` only, ids `after_<resident>_<n>` on both sides.) **Minds**: `FCore::StandIn(Dead, NewId, ...)` with `NewId = FBCStandIn::Id`, called on `OnRipplesChanged` for everybody with `bHere`. Strangers of your own (`new_<n>`) are other people and never take a resident's counter.
+- [ ] **Minds**, robberies and killings by minds: not reported yet. `ReportRipple` with `bOthers = true`, `Kind` rob, bank or kill.
 - [ ] **BCAI crowd**: `GetMood(where)` every few seconds: at `Blood` 1 a third of the usual people after dark, in pairs, none alone; at `Care` 1 nobody counts money in the street.
 - [ ] **BCEconomy, counters** (nice to have): with `GetTakeFactor` below 0.55 the keeper pays at most $10 in cash for goods.
+
+## World integrator, 30 December 2026, 11:05 UTC
+How to build the map: `docs/unreal/build-the-world.md`.
+- [x] Ground came up to 1.5 m through the floors of 51 houses, and 40 doorsteps hung in the air: roads were cut into the land after the lots had been levelled. `towns.level` in `tools/worldgen` has the last word now; `agree.py` checks it.
+- [x] The ground was closed over the stairs of all 47 cellars, the vault of the Dallas bank among them. Buildings list the squares to open (`cut` in `buildings.json`), with a paved strip outside where a square crosses the wall.
+- [x] 33 shallow lots, five in a row in Deep Ellum, held nothing but a bin. They have houses.
+- [x] Felled plants: BCOnline saves and restores them already (`BCWorldSave.cpp`).
+- [ ] **BCEnvironment**: look at the sky in `BC_Grapevine`, a map without World Partition under `/Game/Generated/World/`, so it counts as the real world: people and missions of places outside of the square have no ground.
+- [ ] **Look director**: `look.py` could know `BC_Grapevine` as a fourth place.

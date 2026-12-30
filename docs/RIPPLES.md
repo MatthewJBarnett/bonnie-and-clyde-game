@@ -8,7 +8,7 @@ Beside it, `docs/LEGEND.md` decides what people *know and say*. Ripples is what 
 
 ## Three of them, as a player lives them
 1. You take the pay box of the lead mine on a Friday. Some days later, for no reason you can see, the paper says the union has opened a kitchen. Two weeks after that a man with a mattress on his back asks for a lift. He had a blue house with a step he made. He says: "If I met them I would not hit them. I would ask what they bought."
-2. A shot goes wide in Gibsland. The next noon five men stand round a coffin looking for a sixth, and you are the first strong person on the road. Lucien Rideau hauled for the cafe and was never late. You may take the handle.
+2. A shot goes wide in Gibsland. The next noon five men stand round a coffin looking for a sixth, and you are the first strong person on the road. Otis Merriwether hauled for the cafe and was never late. You may take the handle.
 3. You gave a laundress some money and forgot it. Eight days on, a woman on a ladder is painting a very large letter D. "I would know them again, I said. And here I am talking, and I have not even looked down."
 
 ## The web
@@ -44,11 +44,11 @@ Blood and care of a district are 0 to 1, rise with killings and robberies, fade 
 None of the killer's signs appeared in any world of the gentle or the normal crew. The model assumes that somebody is near enough to be heard. `GetMood(where)` lets the crowd join in: thinner streets after dark, people in pairs.
 
 ## One person, one name
-- **Successors are made here and nowhere else**: `GetStandIn` gives name, sex, kin, first words, looks and an id of their own (`<resident>_next_<n>`). BCLife gives them the body and the day of the resident, the minds (`FCore::StandIn`) their wants under that same id.
-- **A counter has one keeper.** Where a resident lives, a robbery only costs them money. Where one has died, the new owner *is* the successor. Only places without a resident get an owner with a new name.
-- **The name of a dead stranger** decides who grieves. Somebody known by name keeps it. Otherwise the record asks `NameVictim`: a drayman called Walter Pruett, and his brother comes for the horse. Only if that says no does the record take a name from its own list.
+- **Successors are made here and nowhere else**: `GetStandIn` gives name, sex, kin, first words, looks and an id of their own (`after_<resident>_<n>`). BCLife gives them the body and the day of the resident, the minds (`FCore::StandIn`) their wants under that same id.
+- **A counter has one keeper.** Where a resident lives, a robbery only costs them money. Where one has died, the new owner *is* the successor. Only places without a resident get another owner: somebody of `docs/MINDS.md` who had been saving for it, else a stranger with a new name.
+- **The name of a dead stranger** decides who grieves. Somebody known by name keeps it. Otherwise the record asks `NameVictim`: Wendell Ames, who drove the ice wagon, and his brother comes for the horse. Those eight names, with a line each, are on the record's own list too (`src/content/legend/names.js`), so it is one name in the papers, the songs and at the graveside, whichever way it was chosen. Until the record asks (`INTEGRATION.md`), one stranger in six is one of the eight, by chance; the simulation counts on it asking. Nobody of them dies twice. Any other name from the list has no family here.
 - Crimes of others (`bOthers`) empty a till like any other. They never come back to the players.
-- `_lint.mjs` fails when a name here is also in residents, minds or the record's list of the dead.
+- `_lint.mjs` fails when a name here is also in residents or minds, or when one of the eight is missing from the list of the dead.
 
 ## How a return picks its moment
 - **A budget.** One at a time. The first after half an hour of *play*, then 50 to 100 minutes apart. Sleeping for a week does not bring four strangers to the door.
@@ -88,7 +88,7 @@ A car is always there: traffic is not part of the web. Work means missions, enco
 
 The same crews **without** Ripples, under the rules as they are today: killing everybody ends 107 of the 115 missions that a resident gives. Six at their worst leave Joplin with nothing to rob for 1,213 of 1,440 hours, Kilgore for 1,370, and the four needs missing in the Red River roads for 2,611 hours added together. With Ripples no mission is lost, by anybody.
 Other seeds and two of a whole year: longest need 6 hours, nobody to talk to 4 hours, food at most 118%, nothing to rob 59 hours, and up to 118 hours in one district for six at their worst. A return was never followed by one of its kind.
-**Takings** against a world without Ripples, 24 seeds: normal 8% less, greedy pair 18% less, six at their worst 6% less. This needs `GetTakeFactor` in the economy (`INTEGRATION.md`); until then safes fill again and nobody keeps less, and six earn about half as much again.
+**Takings** against a world without Ripples, 24 seeds: normal 8% less, greedy pair 18% less, six at their worst 6% less. `UBCRobberySubsystem::Start` multiplies by `GetTakeFactor`; without that line six would earn half as much again.
 Weak points, said plainly:
 - "Things" make up a third of the returns, half for a gentle crew, because every crew leaves some behind. More scenes of the other kinds change that.
 - There are 56 returns. A crew that plays for a hundred hours has met most of those its style can cause; then only the slow part goes on.
@@ -129,7 +129,7 @@ Weak points, said plainly:
 - `FJsonObject::Values`: the key is read as `FString(Pair.Key)`, as in BCLife.
 - `FJsonValue::TryGetArray`, `TryGetNumber(double&)`; `TArray` compared with `!=` for structs that have `==`.
 - `TSharedPtr` of a class only declared in the header of a `UWorldSubsystem`: constructor and destructor are in the source file for that reason.
-- A replicated component added to the game state in `OnWorldBeginPlay` (as BCLife does with player states).
+- `RegisterService` called from `Initialize` of a world subsystem: that must run before the game state is made. If not, `StartUp` makes the component a moment later and others may miss it.
 - `MulticastDelegate.AddUObject` through a reference returned by an interface.
 
 ## Test plan

@@ -43,13 +43,13 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 ## Third batch, 08:45 UTC: Interaction, Economy, UI, Missions finished
 - [x] BCWorldGen: doors through `IBCDoorInterface`, opening safes. BCCombat: planted dynamite raises `BC.Event.Combat.Explosion`. `build_all.py`: drop steps without a script (`economy`).
 - [x] (What the interaction points at comes first.) BCMinigames and BCInteraction both read Interact: poker, pool and piano need one prompt.
-- [ ] BCEconomy still lacks mob visits and credit at Nell's: features that need a design. Food goes off now.
+- [x] BCEconomy: food goes off, credit at Nell's, a green Packard for whoever robs a house of the Blue Lantern. `docs/unreal/economy.md`.
 - [x] BCUI: BCCharacter reads `camera.*` and `input.*` settings and must not fight CommonUI over the input mode; `input.aim_assist` and `access.flash` in BCCombat and BCEnvironment; `input.interact_tap` in BCInteraction. BCLaw sends officer lines as text, not `FName`.
 - [x] BCMissions: read "Any crew" lines (`crewLine`); set `priceFactor`; looks for the gang and Hamer in BCAI. **Looks for the gang and Hamer are art.**
 
 ## Fourth batch, 08:55 UTC: Minigames finished (12 games)
 - [x] (The save keeps what somebody owned before the range lent them a gun.) BCCombat raises `BC.Event.Combat.Shot` and `OnCombatAction(Fire)`, or shooting gallery targets never fall. BCOnline saves weapons after the gallery returns them.
-- [ ] BCWorldGen: an empty table under live poker, or two tables stand in each other.
+- [x] Live poker sits down at the table of the house (`bNeedsFurniture` false).
 - [x] BCUI or BCInteraction: a way to start fishing, photography, saxophone, poems and dice. **Pause page.**
 - [x] BCVehicles: `HotWireSeconds` about 14; at 6.5 the car starts by itself before the player has done it.
 
@@ -187,7 +187,7 @@ Works in part without all of this. Each item removes a place where somebody stil
 - [x] (On the page of the shop.) **BCUI**: cards in shop windows from `GetSignText`. The pins of a file come as markers `word_pin_*`.
 - [x] Singers, saxophone and piano players among the residents give a verse of `GetBallad` (`StepSingers`); the radio reads one when it has little news (`BCAudioRadio.cpp`).
 - [x] Rhymes behind a fence: `UBCLegendStateComponent::StepYard`, with `Speak(Actor, Line, "child")`.
-- [ ] **BCAudio**: a melody under the ballad. (The voice of the child is done.)
+- [x] **BCAudio**: verses are sung (lines with ` / `), by whoever sings in a bar and on the radio. An instrument under them would need recordings.
 - [x] **BCLaw, booking**: `Book` puts photograph and prints on that desk; they leave with the mail at 8:00. Freeing somebody before that and taking them (`take` on the desk) keeps the face out of the papers. If the building burns (`ChangePlace(Burn)`), the file burns too: done in BCLife.
 **Performance engineer, BCAI**
 - [x] (Also `GetOutlawName`: "that stranger" where the town has not heard.) **`BCPerceptionSubsystem.cpp`, `UpdateRecognition`**: replace `Known` by `const IBCWordInterface* Word = IBCWordInterface::Get(this); const IBCLegendInterface* Legend = IBCLegendInterface::Get(this); const FName CastId = Cast<IBCCharacterInterface>(Player.Character) ? Cast<IBCCharacterInterface>(Player.Character)->GetCastId() : NAME_None; const float Known = !Word || !Legend ? OldKnown : Word->TownKnows(Word->TownAt(Player.Position), CastId) ? FMath::Clamp(0.05f + 0.8f * Legend->GetFaceKnown(CastId), 0.f, 1.f) : 0.f;`. Passers-by recognise people today in towns that have never heard of them.
@@ -210,7 +210,7 @@ Works without all of this; each item removes a seam. Header: `Interfaces/BCMindI
 - [x] (The guard was already posted.) **BCEconomy `BCRobberySubsystem.cpp`, `Start`** (nice to have): the money is right already, through the record and `GetTakeFactor`. But a place robbed by others stays as calm as ever: when `IBCMindInterface::GetHoursSinceRobbed(Place)` lies between 0 and 72, one more guard and 15 more fear.
 - [x] (By the author of the minds, `UBCLawSubsystem::OnArrestEvent`.) **BCLaw**: officers put handcuffs on a person of `BCAI` with faction `Criminal` who has surrendered or is down, and is in no mission. `BCMindLeave.cpp` has the officer lead them to a county car or a near station; else they sit down. Removed only when no player has seen them for a second.
 - [x] **BCLaw `SpawnPolice(Agency, Near, Cars)`** is called after a hold-up by a mind near players. The men look for wanted players. Please let them walk to `Near` and look round when nobody there is wanted.
-- [ ] **BCInteraction**: searching the trunk or glove box of a car whose driver is a mind: `GetBelongings(Driver)` is a line of text (a pencil plan of a bank, a ring in newspaper). Tools as things in the trunk need props.
+- [x] Trunks: `BCEconomyTrunks.cpp`. Things of a mind come from `GetCarThings`.
 - [x] (With every third copy.) **BCOnline**: section `minds` is 12 to 20 KB and changes once a game hour. Send it compressed, and to guests at most every five minutes.
 **BCLife (information)**
 - [x] **`Offer` and `Choose` in `BCLifeTalk.cpp`**: before `bye`: `if (const IBCMindInterface* Minds = IBCMindInterface::Get(this)) { Minds->AddTalkOptions(Person.Id, Player.State, Opinion, NewTalk.Options); }`; in `Choose`, before the other options: `if (IBCMindInterface* Minds = IBCMindInterface::Get(this); Minds && Minds->ChooseTalkOption(Person.Id, Player.State, Option, Opinion, Answer)) { Offer(*Resident, Player, Answer); return; }`. Without it residents have goals, but nobody can ask about them.
@@ -240,7 +240,7 @@ Works without all of this; each item removes a seam. Header: `Interfaces/BCMindI
 - [x] (Done; not for officers, and somebody of the minds keeps their own name.) (Names agree without it: the eight who have a family here are all in `names.js`, and a family grieves only when the record says its name. Asking makes it happen more often, and in the right town.) **BCLife `WriteDown`**: before a stranger gets a name from the list, ask once for each dead person: `FString Work; if (Ripples && !Somebody && Ripples->NameVictim(Fact.Position, Name, Work))`. Not when the person already has a name that others know (a mind, a mission).
 - [x] (Read in `UBCMindSubsystem::OnRipples`, 11:05 UTC: names come from `GetStandIn` only, ids `after_<resident>_<n>` on both sides.) **Minds**: `FCore::StandIn(Dead, NewId, ...)` with `NewId = FBCStandIn::Id`, called on `OnRipplesChanged` for everybody with `bHere`. Strangers of your own (`new_<n>`) are other people and never take a resident's counter.
 - [x] (Through `IBCRecordInterface::WriteDeed` with mind ids as `Doers`, so `OnRecord` sets `bOthers`; no second report through `ReportRipple`.) **Minds**, robberies and killings by minds.
-- [ ] **BCAI crowd**: people in pairs after dark where blood was shed, and nobody counting money in a careful district. (Thinner streets are done.)
+- [x] **BCAI crowd**: where few go out in the evening, those who do go in pairs.
 - [x] **BCEconomy, counters** (nice to have): with `GetTakeFactor` below 0.55 the keeper pays at most $10 in cash for goods.
 
 ## World integrator, 30 December 2026, 11:05 UTC
@@ -274,8 +274,8 @@ The map works without any of this: every changing sign then shows its first text
 ## Film and hearing, 12:00 UTC (`docs/unreal/film-and-hearing.md`)
 Small edits were made in BCAudio, BCUI, BCEconomy, BCLaw (`BCLawBooking`, `BCLawWitnesses`), BCAI (`BCBrainComponent`) and `BCInputSubsystem` (key K, `CoverEars`). BCLife was left alone.
 - [ ] **Art, clips**: `cover_ears` (upper body, loop), `ears_ring` (shake of the head, finger in the ear, 1.5 s). A model for `photo_print`, `film_exposed`, `darkroom_outfit`.
-- [ ] **BCLife**: what a witness tells (`One Last Look`) could leave out speech when they were deaf. (Talking to deaf people is done.)
-- [ ] **BCAI**: officers who cannot hear could look round more often. (Deaf people shout their answer.)
+- [x] **BCLife**: deaf witnesses remember no voice, deaf people shout "WHAT?".
+- [x] **BCAI**: guards and officers who cannot hear watch more closely.
 - [ ] **BCAudio**: the ringing is `tinnitus` (4 s) started again every 3.1 s; a loop of its own would be smoother. The mix `concussed` is on or off; a graded filter would be better.
 - [x] (45 s later, once nobody of them is within 90 m; whoever holds the house for four minutes keeps it.) **BCEconomy**: after a raid with somebody at home nobody searches the house. If the crew flees, call `SearchHideout`, so that pictures left behind in a hurry are found.
 - [x] (Decided: bells and steam do not deafen.) **BCInteraction**: other loud things (bank bell beside the ear, steam) can call `IBCHearingInterface::Bang`.

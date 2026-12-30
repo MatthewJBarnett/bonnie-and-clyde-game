@@ -193,9 +193,7 @@ def places(car, P, N, i, wheels, seed):
 def dirt(car, name):
     """Gives every outside surface its place in the five views and paints them."""
     parts = [p for p in car.parts.values() if not p.name.startswith(('UCX', 'interior', 'engine', 'steering'))]; prims = [q for p in parts for q in p.prims if q.mat not in ('UCX', 'glass') and not q.mat.startswith('cabin')]; allp = np.concatenate([q.P for q in prims]); lo, hi = allp.min(0) - .01, allp.max(0) + .01; V = Views(lo, hi); xs, ns = [], []
-    for q in prims:
-        a, b, c = (q.P[q.T[:, i]] for i in range(3)); L = np.maximum(np.linalg.norm(b - a, axis=1), np.linalg.norm(c - a, axis=1)); k = np.clip(np.ceil(np.maximum(L, np.linalg.norm(c - b, axis=1)) / .0045).astype(int), 1, 200); nn = q.N[q.T].mean(1)
-        for s in np.unique(k): i = np.nonzero(k == s)[0]; gx, gy = np.meshgrid(np.arange(s), np.arange(s)); f = gx + gy < s; u, v = (gx[f] + 1 / 3) / s, (gy[f] + 1 / 3) / s; xs.append((a[i][:, None] + (b - a)[i][:, None] * u[None, :, None] + (c - a)[i][:, None] * v[None, :, None]).reshape(-1, 3).astype('f4')); ns.append(np.repeat(nn[i], len(u), 0).astype('f4'))
+    for q in prims: p, t = S.sample(q, .0045); xs.append(p); ns.append(q.N[q.T].mean(1)[t].astype('f4'))
     Xs, Ns = np.concatenate(xs), np.concatenate(ns); im = np.zeros((SIZE, SIZE, 4)); wheels = [p.at for p in parts if p.name.startswith('wheel')]; seed = sum(map(ord, name)) % 997
     def paint(i): P, n, m = V.points(i, Xs, Ns); return places(car, P, n, i, wheels, seed).astype('f4')
     for (ax, sg, sc, x, y, w, h), r in zip(V.v, pmap(paint, range(5), 2)): im[y:y + h, x:x + w] = r

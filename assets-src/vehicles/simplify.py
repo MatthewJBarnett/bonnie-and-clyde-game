@@ -82,15 +82,14 @@ def drop_small(q, size, thin=0.):
     for i in range(3): np.minimum.at(lo, c, q.P[q.T[:, i]]); np.maximum.at(hi, c, q.P[q.T[:, i]])
     d = np.sort(hi - lo, 1); return q.keep(((np.linalg.norm(hi - lo, axis=1) >= size) & ((d[:, 1] >= thin) | (d[:, 2] > 1.2)))[c])
 
+def sample(q, cell, seed=1):
+    """Points strewn over all triangles about `cell` metres apart, and the triangle of each. Slivers get a row, not a square."""
+    a, b, c = (q.P[q.T[:, i]] for i in range(3)); ar = np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2; big = np.maximum(np.linalg.norm(b - a, axis=1), np.maximum(np.linalg.norm(c - b, axis=1), np.linalg.norm(a - c, axis=1))); n = np.minimum(1 + 2.2 * ar / cell ** 2 + big / cell, 60000).astype(int); t = np.repeat(np.arange(len(n)), n); r = np.random.default_rng(seed); u, v = r.random(len(t), 'f4'), r.random(len(t), 'f4'); k = u + v > 1; u[k], v[k] = 1 - u[k], 1 - v[k]; return (a[t] + (b - a)[t] * u[:, None] + (c - a)[t] * v[:, None]).astype('f4'), t
 def seen(prims, dirs=None, cell=.006, eps=.02):
     """Which triangles can be seen from outside: a depth picture from many sides, filled with points of all triangles. Returns one mask per Prim."""
     if dirs is None: dirs = [unit(A(d, float)) for d in [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (1, 0, .35), (-1, 0, .35), (0, 1, .35), (0, -1, .35), (1, 1, .3), (-1, 1, .3), (1, -1, .3), (-1, -1, .3), (1, 1, 1), (-1, 1, 1), (1, -1, 1), (-1, -1, 1), (1, .4, 0), (-1, .4, 0), (1, -.4, 0), (-1, -.4, 0)]]
     pts, owner, nor = [], [], []; base = 0
-    for q in prims:
-        a, b, c = (q.P[q.T[:, i]] for i in range(3)); big = np.maximum(np.linalg.norm(b - a, axis=1), np.maximum(np.linalg.norm(c - b, axis=1), np.linalg.norm(a - c, axis=1))); k = np.clip(np.ceil(big / (cell * .8)).astype(int), 1, 80)
-        for s in np.unique(k):
-            i = np.nonzero(k == s)[0]; x, y = np.meshgrid(np.arange(s), np.arange(s)); f = x + y < s; u, v = (x[f] + 1 / 3) / s, (y[f] + 1 / 3) / s; pts.append((a[i][:, None] + (b - a)[i][:, None] * u[None, :, None] + (c - a)[i][:, None] * v[None, :, None]).reshape(-1, 3).astype('f4')); owner.append(np.repeat(i + base, len(u))); nor.append(np.repeat(q.N[q.T[i]].mean(1), len(u), 0).astype('f4'))
-        base += len(q.T)
+    for q in prims: p, t = sample(q, cell); pts.append(p); owner.append(t + base); nor.append(q.N[q.T].mean(1)[t].astype('f4')); base += len(q.T)
     X = np.concatenate(pts); O = np.concatenate(owner); F = np.concatenate(nor); vis = np.zeros(base, bool)
     for d in dirs:
         up = A([0, 0, 1.]) if abs(d[2]) < .9 else A([0, 1., 0]); r = unit(np.cross(up, d)); s = np.cross(d, r); x, y, z = X @ r.astype('f4'), X @ s.astype('f4'), X @ d.astype('f4'); i = ((x - x.min()) / cell).astype(int); j = ((y - y.min()) / cell).astype(int); w = i.max() + 1; k = j * w + i; dep = np.full((j.max() + 1) * w, -1e9, 'f4'); np.maximum.at(dep, k, z); vis[O[(z > dep[k] - eps) & (F @ d.astype('f4') > .04)]] = True

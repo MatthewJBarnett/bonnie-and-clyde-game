@@ -248,7 +248,7 @@ Differences of single passes do not add up: passes overlap, and without shadows 
 | | Where | Expected | How to know |
 |---|---|---|---|
 | 1 | **Full characters: 0.8 ms each (8 ms for ten).** The townspeople wear the bodies of the ten players, a dozen meshes each. 14 passers-by, staff, residents up to 140 m, drivers: 20 to 30 people are 16 to 24 ms, about what is missing at sunset | up to 15 ms | test "off: people"; again after the import of the 87 townspeople |
-| 2 | **One mesh per townsperson** instead of 8 to 15: merge the pieces of a dress when importing (`bc/characters.py`, not the ten), levels at 50, 20 and 7 percent | half of 1 | `Exclusive/GameThread/Animation`, draw calls |
+| 2 | **One mesh per townsperson** instead of 8 to 15: merge the pieces of a dress when importing (`bc/characters.py`, not the ten), levels at 50, 20 and 7 percent. **Written, not run in Unreal**, see `people.md`, "One mesh in the game" | half of 1 | `Exclusive/GameThread/Animation`, draw calls |
 | 3 | Shaders and pipelines compiled when something is first seen: new art, unpackaged, two games compiling at once | the 400 ms | second run of the same test in the same build must be better |
 | 4 | Collecting garbage, once a minute in one go; 100,000 objects and more in an unpackaged game are 100 ms and up | one long frame a minute | `gc.TimeBetweenPurgingPendingKillObjects 600`: gone? Do not switch on `gc.AllowIncrementalReachability` unmeasured: the engine calls it experimental |
 | 5 | Trees, grass and people that are not Nanite, drawn again for shadows at low sun | 3 to 6 at sunset | "off: shadows", "off: grass", `Exclusive/RenderThread` |

@@ -98,7 +98,7 @@ def bottle(prof, wall=2.4, col=(.75, .82, .78), alpha=.2, name='glass', liquid=N
         L = clear(liquid, liqcol, .72, .02); q = [(z, r) for z, r in inner if z < level]; r1 = q[-1][1]; lathe([(q[0][0], 0)] + q + [(level, r1), (level + .6, r1 + .3), (level, r1 - 1.2), (level, 0)], L, axis='z', n=64)
 def molotov():
     start((0, 0, 95)); ZONES[:] = []
-    bottle([(4, 0), (3, 18), (0, 27), (1.4, 33), (6, 35.6), (30, 36), (110, 36), (128, 34.6), (146, 27), (164, 18), (184, 14.4), (216, 13.4), (219, 14.8), (222, 15.4), (230, 15.4), (233, 14.6), (233.6, 12), (232, 10)], col=(.09, .04, .008), alpha=.6, name='glass_brown', liquid='petrol', level=118, liqcol=(.3, .12, .015))
+    bottle([(4, 0), (3, 18), (0, 27), (1.4, 33), (6, 35.6), (30, 36), (110, 36), (128, 34.6), (146, 27), (164, 18), (184, 14.4), (216, 13.4), (219, 14.8), (222, 15.4), (230, 15.4), (233, 14.6), (233.6, 12), (232, 10)], col=(.09, .04, .008), alpha=.6, name='glass_brown', liquid='glass_petrol', level=118, liqcol=(.3, .12, .015))
     img = art.label('beer', 1100, 760, [('CADDO', art.SERB, .12, .42, .62, (150, 30, 20)), ('DRY GINGER ALE', art.SAN, .5, .62, .7, None), ('BOTTLED IN SHREVEPORT LA.', art.SERB, .74, .82, .62, None)], bg=(230, 214, 170), stain=.8, wear=.9, seed=5)
     PA = paper('wetlabel', img, spots='#3f2c18', spot_amt=.5); rng = np.random.default_rng(3); jag = rng.random(60)
     a0 = PI - 1.15
@@ -114,7 +114,7 @@ def molotov():
         grid(fn, 60, m_, RG, thick=.9, sharp=180)
     flap(2.5, 92, 22, 50, 3); flap(-.5, 66, 20, 44, 5)
     rope([(math.cos(a) * 14.7, math.sin(a) * 14.7, 214 - 3.2 * a / 6.28 + .3 * math.sin(a * 2)) for a in [i * PI / 30 for i in range(181)]], 1.3, mat('twine', '#8d6f45', '#6d5230', rough=.95, var=300, bump=.6, dust=.2, dirt=.9), small=True)
-    finish('molotov', 2048, {}, {'flame': (-28, 12, 262), 'hand_r': (0, 0, 80)}, tags=['weapon', 'thrown', 'fire'], notes='Beer bottle of petrol with a rag. Materials glass_brown and petrol are constant and see-through; use the flame socket for fire.', views=((-1, -.6, .35), (.6, -1, .6)), px=(900, 1100), zoom=[((-10, 0, 225), 45, (-1, -.8, .5))])
+    finish('molotov', 2048, {}, {'flame': (-28, 12, 262), 'hand_r': (0, 0, 80)}, tags=['weapon', 'thrown', 'fire'], notes='Beer bottle of petrol with a rag. Materials glass_brown and glass_petrol are constant and see-through; use the flame socket for fire.', views=((-1, -.6, .35), (.6, -1, .6)), px=(900, 1100), zoom=[((-10, 0, 225), 45, (-1, -.8, .5))])
 
 def tear_gas():
     # burning type gas grenade, 60 x 150 mm

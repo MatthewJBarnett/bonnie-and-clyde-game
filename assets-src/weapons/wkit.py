@@ -295,7 +295,7 @@ def mat(name, c1, c2=None, rough=.5, metal=0., rvar=.12, var=30, stretch=(1, 1, 
     SOCK[name] = (g, col, R, M); return g.m
 def clear(name, color, alpha=.3, rough=.06, metal=0.):
     """Constant see-through material (glass, liquid); it is not baked."""
-    if name in ('glass_clear', 'crystal'): color = tuple(c * .1 for c in color)            # clear glass has reflections, not a milky body colour
+    if name in ('glass_clear', 'glass_crystal'): color = tuple(c * .1 for c in color)            # clear glass has reflections, not a milky body colour
     m = kit.material(name, color, rough, metal); b = kit.principled(m); b.inputs['Alpha'].default_value = alpha; b.inputs['IOR'].default_value = 1.5
     m.surface_render_method = 'BLENDED'; m.use_backface_culling = True; return m
 

@@ -24,7 +24,7 @@ It starts the game as its own program at 2560 x 1440, because the editor ignores
 **Every round:** build, `look.run()`, fill in the scores, write the worst thing of each view below its row, fix the worst row, repeat. Commit `sheet.jpg` and the views that changed, not all pictures of every round.
 
 ## The test map as a stage
-Run `import build_all; build_all.run(['materials', 'import_art', 'stage'])`. The yard keeps its measures (the automatic tests need them) and gets our dirt, brick, wood and concrete, hills to 45 km, grass, trees, haze, a grey card with mirror ball, and the exposure of the real game. What is not imported yet stays a plain colour.
+Run `import build_all; build_all.run(['materials', 'import_art', 'stage'])`. From a terminal: `Scripts/world.sh art`; the real map follows with `Scripts/world.sh` (`build-the-world.md`). The yard keeps its measures (the automatic tests need them) and gets our dirt, brick, wood and concrete, hills to 45 km, grass, trees, haze, a grey card with mirror ball, and the exposure of the real game. What is not imported yet stays a plain colour.
 
 **With the real sky, clock and weather:** `from bc import environment, sandbox; environment.build(); sandbox.build(weather=True)`. The map then has no lights of its own but `ABCEnvironmentRig` with the tag `BCWeather`; the tag makes `ABCGameState` run BCEnvironment there although `DefaultGame.ini` leaves it out on test maps. In play: `BC.TimeScale 0`, `BC.Time 18.8`, `BC.Weather Storm 0 now`. Back: `sandbox.build()`. Do not use `BC.TestMap.Everything` for this: it also brings traffic, missions and people at the heights of the real map, and a second sun.
 

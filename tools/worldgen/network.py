@@ -241,12 +241,15 @@ def grade(H, net, rail, bridges, rv, levees, log):
     """Cut the lines into the land: embankments, cuttings, shoulders and ditches; open under bridges."""
     cutfill(H, [(l['pts'], l['pts'][:, 2:3]) for l in levees], 30, lambda d, v, g: np.maximum(g, v[0] - np.maximum(d - 2.2, 0) / 2.4))
     span = lambda P, runs: np.array([1. if any(i < k < j for i, j in runs) else 0. for k in range(len(P))])
+    over = lambda p: (np.hypot(*(net.water[:, :2] - p[:2]).T) < net.water[:, 2] + 2).any()
+    # A bridge may go on in the next road: then there is no bank at this end.
+    ends = lambda b, P: (b['i'] - (b['i'] == 0 and over(P[0])), b['j'] + (b['j'] == len(P) - 1 and over(P[-1])))
     L = [(r['pts'], np.column_stack([r['z'], span(r['pts'], [(b['i'], b['j']) for b in bridges if b.get('rail') == id])])) for id, r in rail.items()]
     def rf(d, v, g): t = v[0] - .62 - .3 * ss(2.3, 4.2, d) * (d < 6); bl = ss(3.6, 5 + np.clip(np.abs(g - t) * 1.7, 2, 20), d); return np.where(v[1] > .25, g, t + (g - t) * bl)
     cutfill(H, L, 26, rf)
     rail_d = np.full((geo.N, geo.N), 1e9, np.float32); [num.stamp(rail_d, np.zeros((0, geo.N, geo.N), np.float32), r['pts'].astype(np.float32), np.zeros((len(r['pts']), 0), np.float32), geo.HALF, 1., 14) for r in rail.values()]
     L = []
-    for e in net.edges: runs = [(b['i'], b['j']) for b in bridges if b.get('edge') is e and b['kind'] != 'low']; P = e['pts']; L.append((P, np.column_stack([P[:, 2], np.full(len(P), e['half'] + e['walk']), np.full(len(P), 0. if e.get('town') and (e['walk'] or e['kind'] == 'alley') else dict(highway=.62, road=.5, dirt=.26, street=.16)[e['kind']]), span(P, runs)])))
+    for e in net.edges: P = e['pts']; runs = [ends(b, P) for b in bridges if b.get('edge') is e and b['kind'] != 'low']; L.append((P, np.column_stack([P[:, 2], np.full(len(P), e['half'] + e['walk']), np.full(len(P), 0. if e.get('town') and (e['walk'] or e['kind'] == 'alley') else dict(highway=.62, road=.5, dirt=.26, street=.16)[e['kind']]), span(P, runs)])))
     def of(d, v, g):
         z, half, ditch, br = v; x = d - half; t = z - .16 - .05 * np.clip(d / half, 0, 1) ** 2; dt = z - .16 - ditch * np.exp(-((x - 2.1) / .95) ** 2) - .1 * ss(.3, 1.2, x); t = np.where(x > 0, dt, t); start = np.where(ditch > 0, 3.6, 1.); reach = start + np.clip(np.abs(g - t) * 1.6, 2.5, 19); return np.where(br > .25, g, t + (g - t) * ss(start, reach, x))
     keep = H.copy(); D, T = cutfill(H, L, 32, of); m = rail_d < 2.6; H[m] = keep[m]; return levees, D, T, rail_d

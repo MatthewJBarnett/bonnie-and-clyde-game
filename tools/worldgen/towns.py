@@ -143,3 +143,26 @@ def pads(H, L, log):
         best[i0:i1, j0:j1][m] = d[m]; tgt[i0:i1, j0:j1][m] = l['y'] - .03; apron[i0:i1, j0:j1][m] = ap; idx[i0:i1, j0:j1][m] = q + 1
         if hole: g = H[i0:i1, j0:j1]; tgt[i0:i1, j0:j1][m] = .45 * l['y'] + .55 * g[m]
     k = np.nonzero(best < 1e8); t = ss(apron[k], .6, best[k]); H[k] = H[k] + (tgt[k] - H[k]) * t; return best, idx
+
+def level(H, net, rail, L, log):
+    """Cutting the streets into the land bends the levelled ground of the lots again: a side street that climbs lifts the soil inside the corner
+    house, a ditch takes the ground from under a doorstep. Last word for the lots: inside, their own height (a slope is allowed towards their edge);
+    under the walls of town buildings no soil higher than the floor, also not in the neighbour's or below the pavement. Carriageways and tracks stay."""
+    A, B, W = [], [], []
+    for e in net.edges: A.append(e['pts'][:-1, :2]); B.append(e['pts'][1:, :2]); W.append(np.full(len(e['pts']) - 1, e['half'] + .25))
+    for r in rail.values(): A.append(r['pts'][:-1, :2]); B.append(r['pts'][1:, :2]); W.append(np.full(len(r['pts']) - 1, 2.6))
+    A, B, W = np.vstack(A), np.vstack(B), np.concatenate(W); mid = cKDTree((A + B) / 2); low = []; far = []
+    def free(x, z, c, r):
+        k = mid.query_ball_point(c, r + 14); out = np.ones(len(x), bool)
+        for i in k: v = B[i] - A[i]; t = np.clip(((x - A[i, 0]) * v[0] + (z - A[i, 1]) * v[1]) / max(1e-6, v @ v), 0, 1); out &= np.hypot(x - A[i, 0] - v[0] * t, z - A[i, 1] - v[1] * t) > W[i]
+        return out
+    for l in L.lots:
+        if l['kind'] in ('cave', 'lake'): continue
+        rough = l['kind'] in ('quarry', 'camp', 'docks') and l['town'] == 'country'      # keeps its hollows and its shore, but no soil above the floors
+        edge = 1. if l['town'] != 'country' else min(10., min(l['w'], l['d']) * .12)      # a wider bank where the houses stand far from the edge
+        r = np.hypot(l['w'], l['d']) / 2 + 3; i0, i1 = max(0, int(l['z'] - r + geo.HALF)), min(geo.N, int(l['z'] + r + geo.HALF) + 2); j0, j1 = max(0, int(l['x'] - r + geo.HALF)), min(geo.N, int(l['x'] + r + geo.HALF) + 2)
+        z, x = np.mgrid[i0:i1, j0:j1].astype(float) - geo.HALF; f = np.cos(l['a']), np.sin(l['a']); out = np.maximum(np.abs((x - l['x']) * f[0] + (z - l['z']) * f[1]) - l['d'] / 2, np.abs(-(x - l['x']) * f[1] + (z - l['z']) * f[0]) - l['w'] / 2)
+        ring = bool(l.get('location')) or l['town'] != 'country' and (l['zone'] in ('commercial', 'warehouse', 'civic')); m = np.nonzero(out < (1.43 if ring else 0)); ok = free(x[m], z[m], (l['x'], l['z']), r); q = m[0][ok] + i0, m[1][ok] + j0; o = out[m][ok]; y = l['y'] - .03; own = o < 0; k = q[0][own], q[1][own]
+        g = np.clip(H[k], y - (3. if rough else 0.) - .6 * np.clip(edge + o[own], 0, edge), y).astype(H.dtype); by = float(np.abs(g - H[k]).max(initial=0)); far += [(round(by, 1), l['id'])] if by > 1.5 else []; H[k] = g; low.append((q[0], q[1], y))
+    for i, j, y in low: H[i, j] = np.minimum(H[i, j], np.float32(y))
+    log('lots levelled again, most: %s' % sorted(far, reverse=True)[:12])

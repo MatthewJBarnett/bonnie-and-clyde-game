@@ -12,7 +12,7 @@ def draw(out, log=print):
     J = lambda n: json.load(open(os.path.join(geo.OUT, n + '.json'))); N, S, L = J('network'), J('structures'), J('lots')['lots']; C = inv(export.readz('cover')) & 63
     for k, c in dict(cotton=(120, 116, 84), corn=(104, 112, 50), wheat=(188, 164, 96), swamp=(60, 70, 44)).items(): m = C == cover.CV[k]; img[m] = img[m] * .35 + np.array(c) * .65
     sh = render.shade(H, ex=2.6)[..., None]; img *= .45 + .85 * sh; I = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(I); T = lambda P: [(p[1] / 100 + 2520, 2520 - p[0] / 100) for p in P]
-    W = dict(red=(150, 96, 70), brown=(104, 92, 66), green=(62, 88, 80), bayou=(52, 60, 40)); w = np.array(I); lev = np.full(H.shape, -99., np.float32)
+    W = dict(red=(150, 96, 70), brown=(104, 92, 66), green=(62, 88, 80), bayou=(52, 60, 40)); w = np.array(I)
     for r in N['rivers']:
         if r['dry']: continue
         q = T(r['pts']); im = Image.new('F', I.size, -99.); e = ImageDraw.Draw(im)

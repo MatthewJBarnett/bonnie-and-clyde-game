@@ -14,6 +14,8 @@ Written, not compiled. All C++ passes a type check with clang against a hand-mad
 | `BCStaffSubsystem` | Clerks, tellers, guards and customers in open buildings near players |
 | `BCGangSubsystem` | Companions, orders, loyalty, saving |
 | `BCTrafficSubsystem`, `BCTrafficVisual` | Ambient cars, parked cars, computer drivers of real vehicles |
+| `BCMindCore`, `BCMindDeeds`, `BCMindSave` | People who want something: goals, plans, deeds, hearsay, days. No engine in it. **`docs/MINDS.md`** |
+| `BCMindSubsystem`, `BCMindBody`, `BCMindTalk`, `BCMindData`, `BCMindDev` | The same people in the world: what they can learn, their bodies, their talk, their files, `BC.Mind` |
 | `BCPopulationBubble` | One actor per player: traffic near them, and their requests |
 | `BCAIWorldComponent` | On the game state: shared state, and the front door `IBCAIService` |
 

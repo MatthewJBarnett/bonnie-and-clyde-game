@@ -1095,11 +1095,25 @@ void ABCVehicle::TickServer(float DeltaSeconds)
 void ABCVehicle::WatchGround()
 {
 	// Only cars that matter to a player: somebody sits in it, or drove it last.
-	if (Mode == EBCVehicleMode::Frozen || (!HasOccupants() && GetLastDriver().IsNone()) || !BCGroundRescue::IsLost(GetWorld(), GetActorLocation()))
+	if (Mode == EBCVehicleMode::Frozen)
 	{
+		// Held because there is no road under it. When that does not come, it is a hole.
+		NoGroundFor = HasOccupants() && !HasGround() ? NoGroundFor + 0.25f : 0.f;
+		if (NoGroundFor < 8.f)
+		{
+			return;
+		}
+	}
+	else if ((!HasOccupants() && GetLastDriver().IsNone()) || !BCGroundRescue::IsLost(GetWorld(), GetActorLocation()))
+	{
+		NoGroundFor = 0.f;
 		return;
 	}
+	NoGroundFor = 0.f;
 	const FVector From = GetActorLocation();
+	const FVector FromVelocity = GetVelocity();
+	const float FromMode = ModeTimer;
+	const EBCVehicleMode WasMode = Mode;
 	FTransform Road;
 	if (!BCGroundRescue::FindRoad(GetWorld(), From, Road))
 	{
@@ -1109,7 +1123,8 @@ void ABCVehicle::WatchGround()
 	FillMove(NetState);
 	// A new epoch: the machine of the driver takes this place as well.
 	Impose(FVector::ZeroVector);
-	UE_LOG(LogBCVehicles, Warning, TEXT("Fell through the ground: %s at %s, put back on the road at %s."), *Look.Model.ToString(), *From.ToCompactString(), *Road.GetLocation().ToCompactString());
+	UE_LOG(LogBCVehicles, Warning, TEXT("Fell through the ground: %s at %s, put back on the road at %s. Mode %d for %.1f s, speed %s, driver %s."), *Look.Model.ToString(), *From.ToCompactString(), *Road.GetLocation().ToCompactString(),
+		static_cast<int32>(WasMode), FromMode, *FromVelocity.ToCompactString(), *GetNameSafe(GetOccupant(0)));
 }
 
 void ABCVehicle::TickUpkeep(float DeltaSeconds)

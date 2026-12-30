@@ -12,6 +12,7 @@
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCFaceComponent.h"
+#include "BCGroundRescue.h"
 #include "BCLog.h"
 #include "BCPartyComponent.h"
 #include "BCPlayerController.h"
@@ -971,7 +972,8 @@ void ABCCharacter::TickRagdoll(float DeltaSeconds)
 		// Bodies fall differently on each machine; lead this one back to where the server has it.
 		const FVector Error = GetActorLocation() - FVector(0.f, 0.f, Half - 15.f) - Hips;
 		const float Distance = static_cast<float>(FVector2D(Error).Size());
-		if (Distance > 400.f)
+		// The height counts only when it is hopeless: the server has lifted them out of the ground.
+		if (Distance > 400.f || FMath::Abs(Error.Z) > 250.0)
 		{
 			Body->SetAllPhysicsPosition(Hips + Error);
 		}
@@ -1050,7 +1052,8 @@ bool ABCCharacter::IsUnderGround(const FVector& Point) const
 void ABCCharacter::WatchFooting(float DeltaSeconds)
 {
 	FootingTime += DeltaSeconds;
-	if (FootingTime < 0.4f)
+	// Somebody who falls is ten metres down after a second and a half, so they are looked at more often.
+	if (FootingTime < (BCMovement->IsFalling() || bRagdoll ? 0.15f : 0.4f))
 	{
 		return;
 	}
@@ -1092,30 +1095,65 @@ void ABCCharacter::WatchFooting(float DeltaSeconds)
 	{
 		return;
 	}
-	if (BCMovement->IsMovingOnGround() && Condition == EBCCondition::Able)
+	// Lost: well below the land by the map, whatever lies further down (a test map has a floor there, and one can even stand on it); without a map,
+	// falling with nothing below and the world above.
+	const FVector Here = GetActorLocation();
+	const bool bLost = GetWorld()->GetTimeSeconds() >= NoRescueUntil && !BCMovement->IsBCMode(EBCMoveMode::Swim) && !BCMovement->IsBCMode(EBCMoveMode::Ladder)
+		&& (BCGroundRescue::IsLost(GetWorld(), Here) || ((BCMovement->IsFalling() || bRagdoll) && IsUnderGround(Here)));
+	LostTime = bLost ? LostTime + Passed : 0.f;
+	if (LostTime > 0.2f)
 	{
-		SafePlace = GetActorLocation();
-		bSafeKnown = true;
 		LostTime = 0.f;
+		RescueFromBelow();
+	}
+	else if (!bLost && BCMovement->IsMovingOnGround() && Condition == EBCCondition::Able)
+	{
+		SafePlace = Here;
+		bSafeKnown = true;
+	}
+}
+
+void ABCCharacter::RescueFromBelow()
+{
+	const FVector From = GetActorLocation();
+	const double Time = GetWorld()->GetTimeSeconds();
+	const double Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCRescue), false, this);
+	FHitResult Floor;
+	FTransform Road;
+	FVector Place;
+	float Yaw = static_cast<float>(GetActorRotation().Yaw);
+	const TCHAR* Where = TEXT("where they stood last");
+	// Not twice to the same place: the hole may be right there.
+	if (bSafeKnown && Time - LastRescue > 20.0 && FVector::DistSquared2D(SafePlace, From) < FMath::Square(3000.0) && !BCGroundRescue::IsLost(GetWorld(), SafePlace)
+		&& GetWorld()->LineTraceSingleByChannel(Floor, SafePlace, SafePlace - FVector(0.0, 0.0, Half + 150.0), ECC_Pawn, Params))
+	{
+		Place = SafePlace;
+	}
+	else if (BCGroundRescue::FindRoad(GetWorld(), From, Road))
+	{
+		Place = Road.GetLocation() + FVector(0.0, 0.0, Half + 5.0);
+		Yaw = static_cast<float>(Road.Rotator().Yaw);
+		Where = TEXT("on the road");
+	}
+	else if (IsUnderGround(From) && FindGround(From + FVector(0.0, 0.0, 30000.0), Place))
+	{
+		Where = TEXT("on the ground above");
+	}
+	else
+	{
+		// A test yard of its own height, or a town that is not there yet.
+		NoRescueUntil = Time + 5.0;
 		return;
 	}
-	const bool bLost = !BCMovement->IsBCMode(EBCMoveMode::Swim) && (BCMovement->IsFalling() || bRagdoll) && IsUnderGround(GetActorLocation());
-	LostTime = bLost ? LostTime + Passed : 0.f;
-	if (LostTime > 0.7f)
+	LastRescue = Time;
+	if (Helpless.Dragger)
 	{
-		LostTime = 0.f;
-		FVector Place;
-		if (!FindGround(FVector(GetActorLocation().X, GetActorLocation().Y, GetActorLocation().Z + 30000.0), Place))
-		{
-			if (!bSafeKnown)
-			{
-				return;
-			}
-			Place = SafePlace;
-		}
-		UE_LOG(LogBC, Warning, TEXT("%s was under the ground and is put back"), *GetName());
-		TeleportCharacter(bSafeKnown && FVector::DistSquared2D(SafePlace, Place) < FMath::Square(3000.0) ? SafePlace : Place, GetActorRotation());
+		SetDraggedBy(Helpless.Dragger, false);
 	}
+	UE_LOG(LogBC, Warning, TEXT("Fell through the ground: %s at %s, put back %s at %s. Movement %d, limp %d, left a car: %s."), *Look.CastId.ToString(), *From.ToCompactString(), Where, *Place.ToCompactString(),
+		static_cast<int32>(BCMovement->MovementMode), bRagdoll ? 1 : 0, *GetNameSafe(LeftVehicle.Get()));
+	TeleportCharacter(Place, FRotator(0.f, Yaw, 0.f));
 }
 
 void ABCCharacter::ReactToHit(const FVector& From, float Amount)

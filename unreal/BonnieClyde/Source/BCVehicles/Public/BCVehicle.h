@@ -227,6 +227,9 @@ private:
 	void TickUpkeep(float DeltaSeconds);
 	/** Server: a car that has fallen through the ground stands on the nearest road again. */
 	void WatchGround();
+	/** Something solid close under the car. A standing car without it is not let go: its road is still loading. */
+	bool HasGround() const;
+	float NoGroundFor = 0.f;
 	void TickPeople();
 	void WatchForCrash(float DeltaSeconds);
 	void Crash(const FVector& DeltaVelocity);

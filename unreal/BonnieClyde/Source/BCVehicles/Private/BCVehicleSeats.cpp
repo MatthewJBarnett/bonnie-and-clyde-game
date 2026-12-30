@@ -417,7 +417,7 @@ bool ABCVehicle::TryEnter(APawn* Pawn, int32 Seat)
 		Actor->SetMovementLocked(TEXT("vehicle"), true);
 		Actor->PlayWarpedClip(Clip, GetSeatTransform(Seat), 1.f);
 	}
-	if (Mode == EBCVehicleMode::Frozen)
+	if (Mode == EBCVehicleMode::Frozen && HasGround())
 	{
 		SetMode(EBCVehicleMode::Simulate);
 	}

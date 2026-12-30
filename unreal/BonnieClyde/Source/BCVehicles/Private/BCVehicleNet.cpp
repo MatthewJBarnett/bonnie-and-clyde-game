@@ -72,13 +72,19 @@ bool ABCVehicle::WantsPhysicsWhileParked() const
 		// Never let go of a car whose road has not streamed in: it would fall out of the world.
 		if (!bSettled || Service->IsThreatened(*this))
 		{
-			FHitResult Ground;
-			FCollisionQueryParams Params(SCENE_QUERY_STAT(BCVehicleGround), false, this);
-			return GetWorld()->LineTraceSingleByObjectType(Ground, Here + FVector(0, 0, 120), Here - FVector(0, 0, 400), FCollisionObjectQueryParams(ECC_WorldStatic), Params);
+			return HasGround();
 		}
 		return false;
 	}
 	return RestTimer < 3.f || Service->IsThreatened(*this);
+}
+
+bool ABCVehicle::HasGround() const
+{
+	const FVector Here = GetActorLocation();
+	FHitResult Ground;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCVehicleGround), false, this);
+	return GetWorld()->LineTraceSingleByObjectType(Ground, Here + FVector(0, 0, 120), Here - FVector(0, 0, 400), FCollisionObjectQueryParams(ECC_WorldStatic), Params);
 }
 
 void ABCVehicle::UpdateMode()
@@ -114,6 +120,12 @@ void ABCVehicle::UpdateMode()
 		const bool bHumanDriver = Driver && Driver->IsPlayerControlled();
 		const bool bShove = !bHumanDriver && Service && (Service->IsThreatened(*this) || Now < ShoveUntil) && !(Mode == EBCVehicleMode::Simulate && ModeTimer > 3.f);
 		Want = bShove ? EBCVehicleMode::Simulate : EBCVehicleMode::Follow;
+	}
+
+	// Somebody may already sit in a car whose road has not streamed in, on the server or on the machine of the driver.
+	if (Want == EBCVehicleMode::Simulate && (Mode == EBCVehicleMode::Frozen || (Mode == EBCVehicleMode::Follow && !HasAuthority() && FollowVelocity.SizeSquared() < 2500.0)) && !HasGround())
+	{
+		Want = Mode;
 	}
 
 	if (Want != Mode)

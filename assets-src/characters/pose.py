@@ -2,7 +2,10 @@
     python pose.py <size> <id>[:clip[:seconds]] .."""
 import sys, pickle; from lineup import *
 def store(i, size, name='idle', t=0.):
-    D = describe(i); D['fine'] = True; ps = posed(outfit(D, size), D, name, t); f = os.path.join(TMP, 'cast', i + '.pkl'); os.makedirs(os.path.dirname(f), exist_ok=True); W = rig.names()
+    D = describe(i.split('!')[0]); D['fine'] = '!q' not in i
+    if '!bare' in i: D['hat'] = None; D['look']['hatline'] = D['look'].get('hatline', 0.)
+    if '!old' in i: D['look']['forms'] = 0.
+    ps = posed(outfit(D, size), D, name, t); f = os.path.join(TMP, 'cast', i + '.pkl'); os.makedirs(os.path.dirname(f), exist_ok=True); W = rig.names()
     for q in ps:
         [q.pop(k, None) for k in ('W', 'morph', 'bind', 'open')]; m = q['mat'] = dict(q['mat'])
         for k, v in m.items():

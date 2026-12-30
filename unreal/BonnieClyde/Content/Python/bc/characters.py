@@ -18,8 +18,6 @@ TOOLS = unreal.AssetToolsHelpers.get_asset_tools()
 
 # Ground speed (cm/s) and walk cycles in one loop. Overridden by a clips.json beside the clips: {"walk": {"speed": 150, "cycles": 1}}
 CLIP_SPEED = {'walk': (150, 1), 'run': (390, 1), 'sprint': (600, 1), 'crouch_walk': (150, 1), 'swim': (0, 1), 'crawl': (0, 1)}
-# Radius of the iris in the picture of the eye: assets-src/cast/figure.py (eyeball_tex) and assets-src/characters/eyes.py (iris_tex).
-IRIS_CAST, IRIS_TOWN = 0.145, 0.16
 LOOPS = re.compile(r'^(hotwire|idle|walk|run|sprint|crouch|swim|ladder|cover|drive|sit|crawl|down|aim|fall|ride|revive|cuffed|hands_up|dance|sleep|talk|smoke|write|sax|cower|held)')
 
 
@@ -92,6 +90,9 @@ def import_file(path, folder, skeleton=None, only_animation=False):
 
 
 STAMPS = {}
+
+# Numbers of M_BC_Skin that belong to one face: shaved jaw, age, lipstick.
+FACES = {'clyde': {'Beard': 0.6}, 'floyd': {'Beard': 0.6}, 'ma_barker': {'Age': 0.9}, 'blanche': {'LipCalm': 0.0}}
 
 
 def forget_old(files, folder):
@@ -233,7 +234,10 @@ def build_master(name, kind):
         pale = g.node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(0.78, 0.86, 0.88, 1))
         colour = g.lerp(colour, g.math(unreal.MaterialExpressionMultiply, colour, pale), pallor)
     dust = g.node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(0.19, 0.125, 0.075, 1))
-    colour = g.lerp(colour, dust, g.math(unreal.MaterialExpressionMultiply, dirt, noise))
+    share = g.math(unreal.MaterialExpressionMultiply, dirt, noise)
+    if kind == 'cloth':  # at full strength it looks like mould on dark cloth
+        share = g.math(unreal.MaterialExpressionMultiply, share, g.node(unreal.MaterialExpressionConstant, r=0.2))
+    colour = g.lerp(colour, dust, share)
 
     # Wounds: a dark wet middle inside a stain that the noise frays
     stain = None
@@ -282,7 +286,7 @@ def build_master(name, kind):
 
 
 class Masters:
-    """Our simple masters, each built when it is first needed. The one for skin only stands in for M_BC_Skin."""
+    """Our simple masters, each built when it is first needed: only when bc/materials.py could not deliver."""
 
     def __init__(self):
         self.made = {}
@@ -335,7 +339,7 @@ def colour_of(source):
     return None
 
 
-def instance_for(source, folder, masters):
+def instance_for(source, folder, masters, who):
     """Our own material with the textures of the imported one. None keeps the imported material: eyes, leather and metal are fine as they are."""
     kind = kind_of(source.get_name())
     if not kind or source.get_path_name().startswith(ROOT + '/Materials'):
@@ -352,10 +356,9 @@ def instance_for(source, folder, masters):
         if slot:
             textures[slot] = texture
     colour = colour_of(source)
-    if kind in ('skin', 'eye'):
-        made = living(kind, folder + '/' + name, textures, colour, folder)
-        if made or kind == 'eye':
-            return made
+    made = living(kind, folder + '/' + name, textures, colour, source.get_name(), who)
+    if made or kind == 'eye':
+        return made
     made = get_or_create(name, folder, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
     MEL.set_material_instance_parent(made, masters(kind))
     for slot, texture in textures.items():
@@ -367,28 +370,26 @@ def instance_for(source, folder, masters):
     return made
 
 
-def living(kind, path, textures, colour, folder):
-    """Skin and eyes with the materials of bc/materials.py. None when they are not there: skin then takes the simple master, eyes stay as imported."""
+def living(kind, path, textures, colour, name, who):
+    """Skin, eyes, hair and clothes with the materials of bc/materials.py. None when those are not there: the simple masters then stand in, and eyes
+    stay as imported. who: the person's id and files, and whether the cast workshop made them."""
     if kind == 'eye' and 'BaseColor' not in textures:
         return None  # an eye without a painted iris
     try:
         from bc import materials as mat
-        if kind == 'eye':
-            # How far the painted iris reaches from the middle of the picture. The two workshops draw it differently.
-            radius = IRIS_CAST if os.path.isdir(os.path.join(source_root(), 'cast', os.path.basename(folder))) or os.path.exists(os.path.join(source_root(), 'cast', os.path.basename(folder) + '.glb')) else IRIS_TOWN
-            return mat.instance(path, 'Eye', textures={'BaseColor': textures['BaseColor']}, scalars={'IrisRadius': radius, 'LidShade': 0.5})
-        return mat.instance(path, 'Skin', textures=textures, vectors={'Tint': colour} if colour else None)
+        own = FACES.get(who['id'], {}) if kind == 'skin' else {}
+        return mat.person(kind, path, dict(textures), colour=colour, files=who['files'], cast=who['cast'], name=name, **own)
     except Exception as error:  # noqa: BLE001
         warn('%s: no %s material from bc/materials.py (%s)' % (path, kind, error))
         return None
 
 
-def dress(mesh, folder, masters):
+def dress(mesh, folder, masters, who):
     materials = list(mesh.get_editor_property('materials'))
     changed = False
     for slot in materials:
         source = slot.get_editor_property('material_interface')
-        made = instance_for(source, folder, masters) if source else None
+        made = instance_for(source, folder, masters, who) if source else None
         if made and made != source:
             slot.set_editor_property('material_interface', made)
             changed = True
@@ -521,13 +522,13 @@ def whole_physics():
     return None
 
 
-def build_body(person, folder, anim_set, masters):
+def build_body(person, folder, anim_set, masters, who):
     skinned = assets_in(folder, unreal.SkeletalMesh)
     if not skinned:
         warn(person + ' has no skinned mesh')
         return None
     for mesh in skinned:
-        dress(mesh, folder, masters)
+        dress(mesh, folder, masters, who)
         thin_out(mesh)
 
     body = head = hair = None
@@ -634,8 +635,9 @@ def build():
     shared = build_anim_set('DA_AnimSet', ROOT, list(sequences.values()), known, speeds, loops)
 
     made = {}
-    for person in everybody:
-        asset = build_body(person, ROOT + '/' + person, shared, masters)
+    cast = people('cast')
+    for person, files in everybody.items():
+        asset = build_body(person, ROOT + '/' + person, shared, masters, {'id': person, 'files': files, 'cast': person in cast})
         if asset:
             made[person] = asset
     if made:

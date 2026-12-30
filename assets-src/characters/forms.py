@@ -36,7 +36,7 @@ def folds(P, F):
     rx, rz = x - 4.50, z + .10; an = np.arctan2(rz, rx); rr = np.hypot(rx, rz); n = 6
     for i in range(n): a0 = -.95 + 1.75 * (i + r.uniform(-.3, .3)) / (n - 1); l = r.uniform(.9, 2.3) * (.7 + .5 * sun); h = h + crease((an - a0 - .10 * np.sin(rr * 2.6 + i * 2) - .05 * w1) * rr, .042, .055 * Aw * r.uniform(.5, 1.1) * br) * ss(.10, .40, rr) * ss(l, l * .5, rr) * (rx > 0) # round the eye
     for i in range(6): zz = -.72 - .20 * i; h = h + crease(z - zz + .30 * np.clip(x - 2.9, -9, 9) * (.4 + .12 * i) - .10 * (x - 2.9) ** 2 * (1 - .1 * i) + .05 * w1 + .03 * w2, .038, .030 * A1 * br * r.uniform(.5, 1.1)) * ss(1.5, 2.1, x) * ss(4.7, 3.8, x) * fr # thin skin below it
-    for i in range(3): h = h + crease(z - .92 - .17 * i - .20 * ga(x - 3., 1.2) + .04 * w1, .035, (.028 if i else .05) * (.5 + A1)) * ss(1.5, 2.0, x) * ss(4.7, 4.0, x) * fr # upper lid
+    for i, (zo, k) in enumerate(((.86, .055), (1.12 + .1 * r.random(), .030 * r.random()))): h = h + crease(z - zo - .20 * ga(x - 3., 1.2) + .07 * w1 + .05 * i * (x - 3), .038, k * (.5 + A1) * np.clip(br + .2, 0, 1.2)) * ss(1.5, 2.0, x) * ss(4.7, 4.0, x) * fr # upper lid
     if a > .5:
         for i in range(9): xo = -1.9 + .47 * i + r.uniform(-.1, .1); h = h + crease(X - xo * (1 + .06 * (z + 7)) - .04 * w2, .035, .030 * (a - .45) * 1.8 * br) * (ss(-5.5, -5.9, z) * ss(-6.9, -6.5, z) + .6 * ss(-7.9, -8.2, z) * ss(-8.9, -8.5, z)) * fr # round the mouth
     rd = np.hypot((x - 1.50), (z + 4.55) * .92); h = h + crease(rd - .66 - .03 * w1, .070, .070) * ss(-.25, .3, (x - 1.5) + .55 * (z + 4.55)) * ss(6.5, 7.6, y) * (z > -5.5) # behind the wing of the nose

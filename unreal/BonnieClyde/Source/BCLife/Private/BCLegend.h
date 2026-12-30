@@ -103,6 +103,7 @@ private:
 	{
 		int32 Cents = 0;
 		int32 Dead = 0;
+		bool bSeen = false;
 	};
 
 	float Now() const;

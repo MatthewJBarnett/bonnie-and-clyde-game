@@ -1,0 +1,3668 @@
+[
+ {
+  "id": "return:hruska_road",
+  "record": "return",
+  "key": "hruska_road",
+  "scene": "enc_rip_hruska_road",
+  "flag": "rip_hruska_road",
+  "kind": "wages",
+  "tone": "grim",
+  "link": 3,
+  "when": "house:hruska:gone",
+  "after": 200,
+  "near": [
+   "red_crown",
+   "commerce_mine",
+   "joplin",
+   "dexfield_park"
+  ],
+  "line": "Anton Hruska carried a mattress eleven miles. He had been paid every Friday but one."
+ },
+ {
+  "id": "return:garrity_table",
+  "record": "return",
+  "key": "garrity_table",
+  "scene": "enc_rip_garrity_table",
+  "flag": "rip_garrity_table",
+  "kind": "wages",
+  "tone": "grim",
+  "link": 2,
+  "when": "house:garrity:short|owing",
+  "after": 90,
+  "near": [
+   "joplin_station",
+   "joplin_saloon",
+   "commerce_garage"
+  ],
+  "line": "The Garritys kept the chairs. The table came later, or did not."
+ },
+ {
+  "id": "return:tackett_boots",
+  "record": "return",
+  "key": "tackett_boots",
+  "scene": "enc_rip_tackett_boots",
+  "flag": "rip_tackett_boots",
+  "kind": "wages",
+  "tone": "mixed",
+  "link": 2,
+  "when": "house:tackett:short|owing",
+  "after": 90,
+  "near": [
+   "cement_works",
+   "west_dallas_store"
+  ],
+  "line": "The Tackett brothers wore one pair of boots around the clock for five weeks."
+ },
+ {
+  "id": "return:maddern_share",
+  "record": "return",
+  "key": "maddern_share",
+  "scene": "enc_rip_maddern_share",
+  "flag": "rip_maddern_share",
+  "kind": "wages",
+  "tone": "mixed",
+  "link": 2,
+  "when": "house:maddern:short|owing|gone",
+  "after": 90,
+  "near": [
+   "kilgore_field",
+   "kilgore_saloon",
+   "kilgore_bank"
+  ],
+  "line": "Pete Maddern was paid in oil that is still down there."
+ },
+ {
+  "id": "return:fontenot_saw",
+  "record": "return",
+  "key": "fontenot_saw",
+  "scene": "enc_rip_fontenot_saw",
+  "flag": "rip_fontenot_saw",
+  "kind": "wages",
+  "tone": "grim",
+  "link": 2,
+  "when": "house:fontenot:short|owing",
+  "after": 90,
+  "near": [
+   "lumber_mill",
+   "gibsland_store"
+  ],
+  "line": "There used to be a man at the mill whose work was to say: Alcide, your sleeve."
+ },
+ {
+  "id": "return:hruska_settled",
+  "record": "return",
+  "key": "hruska_settled",
+  "scene": "enc_rip_hruska_settled",
+  "flag": "rip_hruska_settled",
+  "kind": "wages",
+  "tone": "warm",
+  "link": 2,
+  "when": "house:hruska:settled",
+  "after": 400,
+  "near": [
+   "kilgore_field",
+   "kilgore_saloon",
+   "lumber_mill"
+  ],
+  "line": "The Hruskas built the door first. It is still a little crooked."
+ },
+ {
+  "id": "return:ashlock_auction",
+  "record": "return",
+  "key": "ashlock_auction",
+  "scene": "enc_rip_ashlock_auction",
+  "flag": "rip_ashlock_auction",
+  "kind": "savings",
+  "tone": "mixed",
+  "link": 3,
+  "when": "house:ashlock:owing|gone",
+  "after": 140,
+  "near": [
+   "grapevine_store",
+   "grapevine_bank",
+   "cattle_ranch"
+  ],
+  "line": "Dwight Ashlock's farm was sold in the road, after the Grapevine bank had been robbed."
+ },
+ {
+  "id": "return:haskew_jar",
+  "record": "return",
+  "key": "haskew_jar",
+  "scene": "enc_rip_haskew_jar",
+  "flag": "rip_haskew_jar",
+  "kind": "savings",
+  "tone": "mixed",
+  "link": 2,
+  "when": "house:haskew:short|owing",
+  "after": 70,
+  "near": [
+   "gibsland_store",
+   "gibsland_church",
+   "gibsland_bank"
+  ],
+  "line": "The Bank of Haskew had ten branches in one field, and one customer."
+ },
+ {
+  "id": "return:vance_apples",
+  "record": "return",
+  "key": "vance_apples",
+  "scene": "enc_rip_vance_apples",
+  "flag": "rip_vance_apples",
+  "kind": "savings",
+  "tone": "grim",
+  "link": 3,
+  "when": "house:vance:short|owing|gone",
+  "after": 120,
+  "near": [
+   "dallas_court",
+   "dallas_bank",
+   "dallas_cafe"
+  ],
+  "line": "Theodore Vance gave up the drawer, as the rules say. He was asked why he had been so quick."
+ },
+ {
+  "id": "return:unger_truck",
+  "record": "return",
+  "key": "unger_truck",
+  "scene": "enc_rip_unger_truck",
+  "flag": "rip_unger_truck",
+  "kind": "savings",
+  "tone": "grim",
+  "link": 2,
+  "when": "house:unger:owing|gone",
+  "after": 160,
+  "near": [
+   "boise_store",
+   "kansas_grain",
+   "boise_bank",
+   "relief_camp"
+  ],
+  "line": "The Ungers stayed for the wind and the grasshoppers."
+ },
+ {
+  "id": "return:strand_watched",
+  "record": "return",
+  "key": "strand_watched",
+  "scene": "enc_rip_strand_watched",
+  "flag": "rip_strand_watched",
+  "kind": "docked",
+  "tone": "mixed",
+  "link": 3,
+  "when": "house:strand:short|owing",
+  "after": 110,
+  "near": [
+   "joplin_jeweler",
+   "joplin_police",
+   "joplin_bank"
+  ],
+  "line": "Ida Strand was followed to the butcher, to the dentist and to choir."
+ },
+ {
+  "id": "return:boatright_ledger",
+  "record": "return",
+  "key": "boatright_ledger",
+  "scene": "enc_rip_boatright_ledger",
+  "flag": "rip_boatright_ledger",
+  "kind": "docked",
+  "tone": "mixed",
+  "link": 2,
+  "when": "house:boatright:short|owing",
+  "after": 90,
+  "near": [
+   "dallas_hotel",
+   "dallas_paper"
+  ],
+  "line": "Homer Boatright was paying back your robbery at seventy-five cents a week."
+ },
+ {
+  "id": "return:landry_guard",
+  "record": "return",
+  "key": "landry_guard",
+  "scene": "enc_rip_landry_guard",
+  "flag": "rip_landry_guard",
+  "kind": "docked",
+  "tone": "mixed",
+  "link": 2,
+  "when": "house:landry:short|owing",
+  "after": 90,
+  "near": [
+   "shreveport_docks",
+   "gibsland_cafe"
+  ],
+  "line": "A guard costs three dollars a day, which is two men on the Shreveport docks."
+ },
+ {
+  "id": "return:tolbert_plate",
+  "record": "return",
+  "key": "tolbert_plate",
+  "scene": "enc_rip_tolbert_plate",
+  "flag": "rip_tolbert_plate",
+  "kind": "docked",
+  "tone": "mixed",
+  "link": 2,
+  "when": "house:tolbert:short|owing",
+  "after": 70,
+  "near": [
+   "drive_diner",
+   "state_line_store"
+  ],
+  "line": "Ray Tolbert was paid in eggs."
+ },
+ {
+  "id": "return:rideau_bearers",
+  "record": "return",
+  "key": "rideau_bearers",
+  "scene": "enc_rip_rideau_bearers",
+  "flag": "rip_rideau_bearers",
+  "kind": "death",
+  "tone": "grim",
+  "link": 3,
+  "when": "house:rideau:bereaved",
+  "after": 20,
+  "near": [
+   "gibsland_church",
+   "gibsland_cafe"
+  ],
+  "line": "Lucien Rideau hauled for the cafe at Gibsland and was never late. They were one short to carry him."
+ },
+ {
+  "id": "return:pruett_cap",
+  "record": "return",
+  "key": "pruett_cap",
+  "scene": "enc_rip_pruett_cap",
+  "flag": "rip_pruett_cap",
+  "kind": "death",
+  "tone": "grim",
+  "link": 3,
+  "when": "house:pruett:kin",
+  "after": 190,
+  "near": [
+   "dallas_station",
+   "dallas_paper"
+  ],
+  "line": "Walter Pruett's horse still goes to all his stops."
+ },
+ {
+  "id": "return:tackett_pails",
+  "record": "return",
+  "key": "tackett_pails",
+  "scene": "enc_rip_tackett_pails",
+  "flag": "rip_tackett_pails",
+  "kind": "death",
+  "tone": "mixed",
+  "link": 3,
+  "when": "house:tackett:bereaved|kin",
+  "after": 130,
+  "near": [
+   "west_dallas_store",
+   "west_dallas_church",
+   "barrow_station"
+  ],
+  "line": "Merle Tackett packed one dinner too many, and made a living of it."
+ },
+ {
+  "id": "return:coker_benefit",
+  "record": "return",
+  "key": "coker_benefit",
+  "scene": "enc_rip_coker_benefit",
+  "flag": "rip_coker_benefit",
+  "kind": "death",
+  "tone": "mixed",
+  "link": 2,
+  "when": "house:coker:bereaved|kin",
+  "after": 60,
+  "near": [
+   "kilgore_saloon",
+   "kilgore_field"
+  ],
+  "line": "Jim Coker stepped out to buy tobacco. Nobody at the dance could say what tune he liked."
+ },
+ {
+  "id": "return:salinas_photo",
+  "record": "return",
+  "key": "salinas_photo",
+  "scene": "enc_rip_salinas_photo",
+  "flag": "rip_salinas_photo",
+  "kind": "death",
+  "tone": "grim",
+  "link": 3,
+  "when": "house:salinas:bereaved|kin",
+  "after": 50,
+  "near": [
+   "west_dallas_scrap",
+   "west_dallas_store",
+   "hoover_camp"
+  ],
+  "line": "Ines Salinas asked two hundred and twelve people. She wanted a fifth line."
+ },
+ {
+  "id": "return:quarles_dog",
+  "record": "return",
+  "key": "quarles_dog",
+  "scene": "enc_rip_quarles_dog",
+  "flag": "rip_quarles_dog",
+  "kind": "death",
+  "tone": "grim",
+  "link": 2,
+  "when": "house:quarles:bereaved|kin",
+  "after": 40,
+  "near": [
+   "cattle_ranch",
+   "grapevine_store",
+   "grapevine_road"
+  ],
+  "line": "Newt Quarles's dog still waits at the fork, and goes home with the last rider."
+ },
+ {
+  "id": "return:womack_cans",
+  "record": "return",
+  "key": "womack_cans",
+  "scene": "enc_rip_womack_cans",
+  "flag": "rip_womack_cans",
+  "kind": "death",
+  "tone": "grim",
+  "link": 2,
+  "when": "house:womack:bereaved|kin",
+  "after": 150,
+  "near": [
+   "joplin_quarry",
+   "commerce_mine"
+  ],
+  "line": "Lee Womack had bought a pistol for eight dollars and could not hit a can."
+ },
+ {
+  "id": "return:drury_shop",
+  "record": "return",
+  "key": "drury_shop",
+  "scene": "enc_rip_drury_shop",
+  "flag": "rip_drury_shop",
+  "kind": "gift",
+  "tone": "warm",
+  "link": 3,
+  "when": "house:drury:lifted",
+  "after": 70,
+  "near": [
+   "west_dallas_store",
+   "hoover_camp",
+   "west_dallas_church"
+  ],
+  "line": "It began with a wringer and a sign. By the summer Lottie Drury had six women working, and shouted at none of them."
+ },
+ {
+  "id": "return:salinas_truck",
+  "record": "return",
+  "key": "salinas_truck",
+  "scene": "enc_rip_salinas_truck",
+  "flag": "rip_salinas_truck",
+  "kind": "gift",
+  "tone": "warm",
+  "link": 2,
+  "when": "house:salinas:lifted",
+  "after": 70,
+  "near": [
+   "west_dallas_scrap",
+   "barrow_station"
+  ],
+  "line": "Beto Salinas never charged the widows, and never had a third truck."
+ },
+ {
+  "id": "return:gaines_lawyer",
+  "record": "return",
+  "key": "gaines_lawyer",
+  "scene": "enc_rip_gaines_lawyer",
+  "flag": "rip_gaines_lawyer",
+  "kind": "gift",
+  "tone": "warm",
+  "link": 3,
+  "when": "house:gaines:lifted",
+  "after": 90,
+  "near": [
+   "sharecropper_row",
+   "huntsville_diner"
+  ],
+  "line": "The Caldwell gin paid back four hundred and six dollars, by the book of Reuben Gaines."
+ },
+ {
+  "id": "return:unger_seed",
+  "record": "return",
+  "key": "unger_seed",
+  "scene": "enc_rip_unger_seed",
+  "flag": "rip_unger_seed",
+  "kind": "gift",
+  "tone": "warm",
+  "link": 2,
+  "when": "house:unger:lifted",
+  "after": 120,
+  "near": [
+   "kansas_grain",
+   "boise_store",
+   "relief_camp"
+  ],
+  "line": "Peter Unger's rye held the ground. By the next spring there were five farms with rye."
+ },
+ {
+  "id": "return:hruska_bread",
+  "record": "return",
+  "key": "hruska_bread",
+  "scene": "enc_rip_hruska_bread",
+  "flag": "rip_hruska_bread",
+  "kind": "gift",
+  "tone": "warm",
+  "link": 2,
+  "when": "house:hruska:lifted",
+  "after": 70,
+  "near": [
+   "joplin",
+   "joplin_saloon",
+   "red_crown"
+  ],
+  "line": "Vera Hruska gave away nine hundred loaves, and had never found out whom to thank."
+ },
+ {
+  "id": "return:beasley_bath",
+  "record": "return",
+  "key": "beasley_bath",
+  "scene": "enc_rip_beasley_bath",
+  "flag": "rip_beasley_bath",
+  "kind": "gift",
+  "tone": "warm",
+  "link": 1,
+  "when": "house:beasley:lifted",
+  "after": 60,
+  "near": [
+   "hot_springs",
+   "fayetteville_store"
+  ],
+  "line": "Clara Beasley's sister saw her face, and said she had got old."
+ },
+ {
+  "id": "return:watch_wrist",
+  "record": "return",
+  "key": "watch_wrist",
+  "scene": "enc_rip_watch_wrist",
+  "flag": "rip_watch_wrist",
+  "kind": "object",
+  "tone": "mixed",
+  "link": 3,
+  "when": "trace:watch:2",
+  "after": 90,
+  "near": [
+   "dallas_boxing",
+   "dallas_speakeasy",
+   "joplin_saloon",
+   "kilgore_saloon",
+   "juke_joint"
+  ],
+  "line": "The watch marked E.W. has had five owners. All of them say it was their grandfather's."
+ },
+ {
+  "id": "return:watch_owner",
+  "record": "return",
+  "key": "watch_owner",
+  "scene": "enc_rip_watch_owner",
+  "flag": "rip_watch_owner",
+  "kind": "object",
+  "tone": "grim",
+  "link": 2,
+  "when": "trace:watch:3",
+  "after": 300,
+  "near": [
+   "dallas_station",
+   "joplin_station",
+   "drive_diner",
+   "dallas_pawn"
+  ],
+  "line": "Emil Wendt got his thirty years back, eleven minutes slow."
+ },
+ {
+  "id": "return:gun_boy",
+  "record": "return",
+  "key": "gun_boy",
+  "scene": "enc_rip_gun_boy",
+  "flag": "rip_gun_boy",
+  "kind": "object",
+  "tone": "grim",
+  "link": 3,
+  "when": "trace:gun:2",
+  "after": 160,
+  "near": [
+   "drive_diner",
+   "stringtown_jail",
+   "grapevine_store",
+   "joplin_police"
+  ],
+  "line": "The gun with the chipped grip went on without you. It nearly hanged a boy who wanted to look as if he had one."
+ },
+ {
+  "id": "return:coat_son",
+  "record": "return",
+  "key": "coat_son",
+  "scene": "enc_rip_coat_son",
+  "flag": "rip_coat_son",
+  "kind": "object",
+  "tone": "warm",
+  "link": 3,
+  "when": "trace:coat:2",
+  "after": 180,
+  "near": [
+   "dallas_station",
+   "drive_diner",
+   "grapevine_store",
+   "joplin_station"
+  ],
+  "line": "The coat went from the father to the son, and from the son to a man in Oregon with a cough."
+ },
+ {
+  "id": "return:car_doctor",
+  "record": "return",
+  "key": "car_doctor",
+  "scene": "enc_rip_car_doctor",
+  "flag": "rip_car_doctor",
+  "kind": "object",
+  "tone": "grim",
+  "link": 3,
+  "when": "trace:car:1",
+  "after": 20,
+  "near": [
+   "joplin",
+   "west_dallas_church",
+   "drive_diner",
+   "kilgore_field",
+   "gibsland_store",
+   "boise_store",
+   "grapevine_store"
+  ],
+  "line": "It was twins. Dr. Lindgren got her Ford back in the spring, without the hot-water bottles."
+ },
+ {
+  "id": "return:medicine_nurse",
+  "record": "return",
+  "key": "medicine_nurse",
+  "scene": "enc_rip_medicine_nurse",
+  "flag": "rip_medicine_nurse",
+  "kind": "object",
+  "tone": "grim",
+  "link": 3,
+  "when": "trace:medicine:1",
+  "after": 30,
+  "near": [
+   "dallas_hospital",
+   "platte_doctor",
+   "relief_camp",
+   "hoover_camp"
+  ],
+  "line": "A man on the second floor asked, every hour, very nicely, what time it was."
+ },
+ {
+  "id": "return:bill_waitress",
+  "record": "return",
+  "key": "bill_waitress",
+  "scene": "enc_rip_bill_waitress",
+  "flag": "rip_bill_waitress",
+  "kind": "object",
+  "tone": "mixed",
+  "link": 2,
+  "when": "trace:bills:1",
+  "after": 60,
+  "near": [
+   "drive_diner",
+   "dallas_cafe",
+   "gibsland_cafe",
+   "huntsville_diner"
+  ],
+  "line": "The numbered bills bought a hat, a burial and a goat, and one waitress lost her tip."
+ },
+ {
+  "id": "return:plate_bell",
+  "record": "return",
+  "key": "plate_bell",
+  "scene": "enc_rip_plate_bell",
+  "flag": "rip_plate_bell",
+  "kind": "object",
+  "tone": "mixed",
+  "link": 2,
+  "when": "trace:plate:1",
+  "after": 60,
+  "near": [
+   "gibsland_church",
+   "west_dallas_church",
+   "boise_church",
+   "revival_tent"
+  ],
+  "line": "The bell says, From One Who Knew the Word. Or there is still a frying pan."
+ },
+ {
+  "id": "return:ledger_mailbox",
+  "record": "return",
+  "key": "ledger_mailbox",
+  "scene": "enc_rip_ledger_mailbox",
+  "flag": "rip_ledger_mailbox",
+  "kind": "object",
+  "tone": "warm",
+  "link": 3,
+  "when": "trace:ledger:1",
+  "after": 90,
+  "near": [
+   "boise_city",
+   "kansas_grain",
+   "boise_bank",
+   "grapevine_bank",
+   "gibsland_bank",
+   "joplin_bank",
+   "kilgore_bank"
+  ],
+  "line": "Forty-three names were painted on mailboxes that month. Some of them ran."
+ },
+ {
+  "id": "return:hostage_tale",
+  "record": "return",
+  "key": "hostage_tale",
+  "scene": "enc_rip_hostage_tale",
+  "flag": "rip_hostage_tale",
+  "kind": "object",
+  "tone": "warm",
+  "link": 2,
+  "when": "trace:hostage:1",
+  "after": 60,
+  "near": [
+   "dallas_barber",
+   "dallas_cafe",
+   "joplin_saloon",
+   "grapevine_store",
+   "gibsland_cafe",
+   "drive_diner",
+   "kilgore_saloon"
+  ],
+  "line": "Ernest Pickard told it for forty years. In the end he had driven the car."
+ },
+ {
+  "id": "return:basket_plate",
+  "record": "return",
+  "key": "basket_plate",
+  "scene": "enc_rip_basket_plate",
+  "flag": "rip_basket_plate",
+  "kind": "object",
+  "tone": "warm",
+  "link": 2,
+  "when": "trace:basket:1",
+  "after": 40,
+  "near": [
+   "hoover_camp",
+   "west_dallas_store",
+   "joplin",
+   "boise_store",
+   "gibsland_store",
+   "huntsville_diner",
+   "drive_diner"
+  ],
+  "line": "The plate has been to thirty houses. It has never yet gone back empty."
+ },
+ {
+  "id": "return:owner_dallas",
+  "record": "return",
+  "key": "owner_dallas",
+  "scene": "enc_rip_owner_dallas",
+  "flag": "rip_owner_dallas",
+  "kind": "renewal",
+  "tone": "warm",
+  "link": 2,
+  "when": "owner:dallas",
+  "after": 100,
+  "near": [
+   "dallas_market",
+   "dallas_cafe",
+   "dallas_guns",
+   "dallas_garage"
+  ],
+  "line": "Leopold Fisk kept his money in the flour, and slept."
+ },
+ {
+  "id": "return:owner_joplin",
+  "record": "return",
+  "key": "owner_joplin",
+  "scene": "enc_rip_owner_joplin",
+  "flag": "rip_owner_joplin",
+  "kind": "renewal",
+  "tone": "mixed",
+  "link": 2,
+  "when": "owner:joplin",
+  "after": 100,
+  "near": [
+   "joplin_station",
+   "platte_doctor",
+   "commerce_garage"
+  ],
+  "line": "Bertha Nagle had been nineteen years a widow when somebody robbed her cousin."
+ },
+ {
+  "id": "return:insurance_man",
+  "record": "return",
+  "key": "insurance_man",
+  "scene": "enc_rip_insurance_man",
+  "flag": "rip_insurance_man",
+  "kind": "renewal",
+  "tone": "mixed",
+  "link": 2,
+  "when": "fear:any",
+  "after": 60,
+  "near": [
+   "drive_diner",
+   "state_line_store",
+   "grapevine_store",
+   "joplin",
+   "dallas_hotel",
+   "gibsland_store",
+   "boise_hotel",
+   "kilgore_bank"
+  ],
+  "line": "Mr. J. Alvah Prine married in June. He named the boat after the third quarter."
+ },
+ {
+  "id": "return:guard_laidoff",
+  "record": "return",
+  "key": "guard_laidoff",
+  "scene": "enc_rip_guard_laidoff",
+  "flag": "rip_guard_laidoff",
+  "kind": "renewal",
+  "tone": "mixed",
+  "link": 2,
+  "when": "trace:guard:1",
+  "after": 200,
+  "near": [
+   "dallas_hotel",
+   "joplin_station",
+   "gibsland_store",
+   "boise_store",
+   "kilgore_saloon",
+   "grapevine_store",
+   "drive_diner"
+  ],
+  "line": "Virgil Amos guarded a feed store so well that they let him go."
+ },
+ {
+  "id": "return:committee",
+  "record": "return",
+  "key": "committee",
+  "scene": "enc_rip_committee",
+  "flag": "rip_committee",
+  "kind": "renewal",
+  "tone": "mixed",
+  "link": 2,
+  "when": "fear:joplin",
+  "after": 40,
+  "near": [
+   "joplin_station",
+   "joplin_police",
+   "commerce_garage",
+   "platte_doctor"
+  ],
+  "line": "The committee never met anybody. It still meets, for cakes."
+ },
+ {
+  "id": "standin:marco_bellini",
+  "record": "standin",
+  "key": "marco_bellini",
+  "resident": "marco_bellini",
+  "name": "Tina Bellini",
+  "gender": "f",
+  "kin": "his cousin from Galveston",
+  "line": "I am the cousin who had moved. Sit. The soup is his. I only stir it."
+ },
+ {
+  "id": "standin:opal_reeves",
+  "record": "standin",
+  "key": "opal_reeves",
+  "resident": "opal_reeves",
+  "name": "Fay Winters",
+  "gender": "f",
+  "kin": "the girl from the wedding page",
+  "line": "I have her desk, her notes and her enemies. Which are you in?"
+ },
+ {
+  "id": "standin:walt_dunning",
+  "record": "standin",
+  "key": "walt_dunning",
+  "resident": "walt_dunning",
+  "name": "Sgt. Ed Sayles",
+  "gender": "m",
+  "kin": "his partner for nine years",
+  "line": "Walt would have given you one minute to explain. I will give you the same minute."
+ },
+ {
+  "id": "standin:roy_teller",
+  "record": "standin",
+  "key": "roy_teller",
+  "resident": "roy_teller",
+  "name": "Lt. Vern Oakes",
+  "gender": "m",
+  "kin": "his lieutenant",
+  "line": "The captain's arrangements were personal. Mine are cheaper."
+ },
+ {
+  "id": "standin:lila_fontaine",
+  "record": "standin",
+  "key": "lila_fontaine",
+  "resident": "lila_fontaine",
+  "name": "Cora Mayfield",
+  "gender": "f",
+  "kin": "who sang the early show",
+  "line": "I do her songs. I leave a bar out, where she would have breathed."
+ },
+ {
+  "id": "standin:deacon_shaw",
+  "record": "standin",
+  "key": "deacon_shaw",
+  "resident": "deacon_shaw",
+  "name": "Isham Shaw",
+  "gender": "m",
+  "kin": "his son",
+  "line": "He taught me the hymns. I had to find the other thing by myself."
+ },
+ {
+  "id": "standin:moses_tate",
+  "record": "standin",
+  "key": "moses_tate",
+  "resident": "moses_tate",
+  "name": "Percy Tate",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "Same chair, same razor. I don't hear as much as he did. I am working on it."
+ },
+ {
+  "id": "standin:bessie_tate",
+  "record": "standin",
+  "key": "bessie_tate",
+  "resident": "bessie_tate",
+  "name": "Ruth Ann Tate",
+  "gender": "f",
+  "kin": "her niece",
+  "line": "She would tell you those peaches are not ready. So I am telling you."
+ },
+ {
+  "id": "standin:lonnie_tate",
+  "record": "standin",
+  "key": "lonnie_tate",
+  "resident": "lonnie_tate",
+  "name": "Otis Tate",
+  "gender": "m",
+  "kin": "his cousin",
+  "line": "Lonnie owed you, or you owed Lonnie? He had it written down as both."
+ },
+ {
+  "id": "standin:sol_adler",
+  "record": "standin",
+  "key": "sol_adler",
+  "resident": "sol_adler",
+  "name": "Miriam Adler",
+  "gender": "f",
+  "kin": "his sister",
+  "line": "He never sold a ring inside the year. So neither do I. What have you brought?"
+ },
+ {
+  "id": "standin:harlan_whitlock",
+  "record": "standin",
+  "key": "harlan_whitlock",
+  "resident": "harlan_whitlock",
+  "name": "Preston Whitlock",
+  "gender": "m",
+  "kin": "his nephew",
+  "line": "My uncle had a way of looking at people. I have had to have mine sent from Boston."
+ },
+ {
+  "id": "standin:constance_whitlock",
+  "record": "standin",
+  "key": "constance_whitlock",
+  "resident": "constance_whitlock",
+  "name": "Marian Tubbs",
+  "gender": "f",
+  "kin": "her cousin from Waco",
+  "line": "She left me the house and the arithmetic. The house is the smaller of the two."
+ },
+ {
+  "id": "standin:alma_reed",
+  "record": "standin",
+  "key": "alma_reed",
+  "resident": "alma_reed",
+  "name": "Josephine Reed",
+  "gender": "f",
+  "kin": "her daughter",
+  "line": "They are her biscuits. I have her hands. Don't stand in the draught."
+ },
+ {
+  "id": "standin:irene_voss",
+  "record": "standin",
+  "key": "irene_voss",
+  "resident": "irene_voss",
+  "name": "Dr. Paul Rennick",
+  "gender": "m",
+  "kin": "whom she trained",
+  "line": "She left a list of the people she treated at night. You are on it. Sit up here."
+ },
+ {
+  "id": "standin:knuckles_doyle",
+  "record": "standin",
+  "key": "knuckles_doyle",
+  "resident": "knuckles_doyle",
+  "name": "Sailor Doyle",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "He lost to a contender. I never got that far. Same terms, same towel."
+ },
+ {
+  "id": "standin:gus_halloran",
+  "record": "standin",
+  "key": "gus_halloran",
+  "resident": "gus_halloran",
+  "name": "Dennis Halloran",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "I look at the sky as well. It is a good sky, there is a lot of it."
+ },
+ {
+  "id": "standin:anton_lindqvist",
+  "record": "standin",
+  "key": "anton_lindqvist",
+  "resident": "anton_lindqvist",
+  "name": "Sven Holm",
+  "gender": "m",
+  "kin": "his cutter",
+  "line": "He had your measure in the book. You have lost weight, it says."
+ },
+ {
+  "id": "standin:mabel_dunning",
+  "record": "standin",
+  "key": "mabel_dunning",
+  "resident": "mabel_dunning",
+  "name": "Irma Coates",
+  "gender": "f",
+  "kin": "who had the day board",
+  "line": "She left four scarves half done. I do not knit, but I listen."
+ },
+ {
+  "id": "standin:cecil_monroe",
+  "record": "standin",
+  "key": "cecil_monroe",
+  "resident": "cecil_monroe",
+  "name": "Raymond Monroe",
+  "gender": "m",
+  "kin": "his son",
+  "line": "He held this door nineteen years. I give it nineteen days."
+ },
+ {
+  "id": "standin:ellis_grover",
+  "record": "standin",
+  "key": "ellis_grover",
+  "resident": "ellis_grover",
+  "name": "Nate Grover",
+  "gender": "m",
+  "kin": "his son",
+  "line": "I sell to anybody, in order. That is how he put it, and it is on the wall."
+ },
+ {
+  "id": "standin:hazel_quinn",
+  "record": "standin",
+  "key": "hazel_quinn",
+  "resident": "hazel_quinn",
+  "name": "Betty Quinn",
+  "gender": "f",
+  "kin": "her sister",
+  "line": "I can't play the piano. I can tell you what she would have played."
+ },
+ {
+  "id": "standin:otto_brandt",
+  "record": "standin",
+  "key": "otto_brandt",
+  "resident": "otto_brandt",
+  "name": "Karl Brandt",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "I have two eyes. He saw more. Leave the motor running."
+ },
+ {
+  "id": "standin:amory_sloane",
+  "record": "standin",
+  "key": "amory_sloane",
+  "resident": "amory_sloane",
+  "name": "Judge Leonard Pruitt",
+  "gender": "m",
+  "kin": "who was the clerk of the court",
+  "line": "I have read all his judgments. I know what each of them cost."
+ },
+ {
+  "id": "standin:tiny_mazur",
+  "record": "standin",
+  "key": "tiny_mazur",
+  "resident": "tiny_mazur",
+  "name": "Little Stash Mazur",
+  "gender": "m",
+  "kin": "his cousin",
+  "line": "I am bigger. That was always the joke. What is the word?"
+ },
+ {
+  "id": "standin:ned_ferris",
+  "record": "standin",
+  "key": "ned_ferris",
+  "resident": "ned_ferris",
+  "name": "Willa Ferris",
+  "gender": "f",
+  "kin": "his daughter",
+  "line": "A quarter an hour, and if you find anything that isn't a fish, I'm out."
+ },
+ {
+  "id": "standin:arlo_finney",
+  "record": "standin",
+  "key": "arlo_finney",
+  "resident": "arlo_finney",
+  "name": "Morton Finney",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "Arlo's figures were always right. I have them. That is why I sit with my back to the wall."
+ },
+ {
+  "id": "standin:clem_yoder",
+  "record": "standin",
+  "key": "clem_yoder",
+  "resident": "clem_yoder",
+  "name": "Amos Yoder",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "He bought a rainmaker once. I am the brother who said so."
+ },
+ {
+  "id": "standin:hattie_yoder",
+  "record": "standin",
+  "key": "hattie_yoder",
+  "resident": "hattie_yoder",
+  "name": "Leah Yoder",
+  "gender": "f",
+  "kin": "her sister",
+  "line": "You would be hungry. She said you would be hungry. Wipe your feet."
+ },
+ {
+  "id": "standin:silas_crane",
+  "record": "standin",
+  "key": "silas_crane",
+  "resident": "silas_crane",
+  "name": "Mr. Lowell Crane",
+  "gender": "m",
+  "kin": "his cousin",
+  "line": "My cousin was too soft with people. I say this in sorrow."
+ },
+ {
+  "id": "standin:prudence_tuttle",
+  "record": "standin",
+  "key": "prudence_tuttle",
+  "resident": "prudence_tuttle",
+  "name": "Grace Tuttle",
+  "gender": "f",
+  "kin": "her sister",
+  "line": "Pru left me her pencils, and a page she had folded down."
+ },
+ {
+  "id": "standin:josiah_pike",
+  "record": "standin",
+  "key": "josiah_pike",
+  "resident": "josiah_pike",
+  "name": "Brother Amiel Stroud",
+  "gender": "m",
+  "kin": "who led the singing",
+  "line": "I do not shout as he did. They have started sitting nearer."
+ },
+ {
+  "id": "standin:june_hadley",
+  "record": "standin",
+  "key": "june_hadley",
+  "resident": "june_hadley",
+  "name": "Nurse Olive Cass",
+  "gender": "f",
+  "kin": "sent by the county",
+  "line": "Sixty tents, and her handwriting on every tag. Hold this."
+ },
+ {
+  "id": "standin:wes_tolliver",
+  "record": "standin",
+  "key": "wes_tolliver",
+  "resident": "wes_tolliver",
+  "name": "Buzz Tolliver",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "He flew it, I fixed it. So I know what is wrong with it. Get in."
+ },
+ {
+  "id": "standin:dell_harker",
+  "record": "standin",
+  "key": "dell_harker",
+  "resident": "dell_harker",
+  "name": "Joe Harker",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "I dig the fence out now. It is the same fence. I think it is the same dust."
+ },
+ {
+  "id": "standin:lon_beecham",
+  "record": "standin",
+  "key": "lon_beecham",
+  "resident": "lon_beecham",
+  "name": "Deputy Clyde Rasmus",
+  "gender": "m",
+  "kin": "who had the next county",
+  "line": "I have two counties now, and the one badge. Speak up, there's a wind."
+ },
+ {
+  "id": "standin:mary_beecham",
+  "record": "standin",
+  "key": "mary_beecham",
+  "resident": "mary_beecham",
+  "name": "Edith Vance",
+  "gender": "f",
+  "kin": "a teacher from Enid",
+  "line": "She had got them as far as the nine times table. They are waiting for somebody to say ninety."
+ },
+ {
+  "id": "standin:minna_vogel",
+  "record": "standin",
+  "key": "minna_vogel",
+  "resident": "minna_vogel",
+  "name": "Greta Vogel",
+  "gender": "f",
+  "kin": "her husband's sister",
+  "line": "Eleven dry wells. I have come to see about the twelfth."
+ },
+ {
+  "id": "standin:orpha_teel",
+  "record": "standin",
+  "key": "orpha_teel",
+  "resident": "orpha_teel",
+  "name": "Dovie Teel",
+  "gender": "f",
+  "kin": "her granddaughter",
+  "line": "The stick moves for me too. I wish it would not."
+ },
+ {
+  "id": "standin:adele_winslow",
+  "record": "standin",
+  "key": "adele_winslow",
+  "resident": "adele_winslow",
+  "name": "Ruth Winslow",
+  "gender": "f",
+  "kin": "her sister",
+  "line": "She made one copy. I made two."
+ },
+ {
+  "id": "standin:horace_pell",
+  "record": "standin",
+  "key": "horace_pell",
+  "resident": "horace_pell",
+  "name": "Virgil Pell",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "I do not bid for anybody. They have not asked me yet."
+ },
+ {
+  "id": "standin:lena_ostrander",
+  "record": "standin",
+  "key": "lena_ostrander",
+  "resident": "lena_ostrander",
+  "name": "Hedda Ostrander",
+  "gender": "f",
+  "kin": "her daughter",
+  "line": "Twenty-two rooms. I have counted them again, to be sure."
+ },
+ {
+  "id": "standin:sparks_delgado",
+  "record": "standin",
+  "key": "sparks_delgado",
+  "resident": "sparks_delgado",
+  "name": "Nina Delgado",
+  "gender": "f",
+  "kin": "his sister",
+  "line": "He left it switched on. I have not dared to touch the big one."
+ },
+ {
+  "id": "standin:maud_ketchum",
+  "record": "standin",
+  "key": "maud_ketchum",
+  "resident": "maud_ketchum",
+  "name": "Opaline Ketchum",
+  "gender": "f",
+  "kin": "her niece",
+  "line": "Good morning, this is Aunt Dorcas. Do I sound like her? I can cook, that is the trouble."
+ },
+ {
+  "id": "standin:roscoe_finn",
+  "record": "standin",
+  "key": "roscoe_finn",
+  "resident": "roscoe_finn",
+  "name": "Lorna Finn",
+  "gender": "f",
+  "kin": "his wife, one of them",
+  "line": "He told me it had two heads. I married him anyway."
+ },
+ {
+  "id": "standin:homer_stiles",
+  "record": "standin",
+  "key": "homer_stiles",
+  "resident": "homer_stiles",
+  "name": "Cpl. Abe Trent",
+  "gender": "m",
+  "kin": "who had the night count",
+  "line": "Four hundred rifles. I get three hundred and ninety-one. What did he get?"
+ },
+ {
+  "id": "standin:rosa_canfield",
+  "record": "standin",
+  "key": "rosa_canfield",
+  "resident": "rosa_canfield",
+  "name": "Lula Canfield",
+  "gender": "f",
+  "kin": "her sister",
+  "line": "Everybody still comes in at one. They look at the stool, and then they order."
+ },
+ {
+  "id": "standin:john_cole",
+  "record": "standin",
+  "key": "john_cole",
+  "resident": "john_cole",
+  "name": "Everett Cole",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "It is still to let. In advance, and you do not hang out washing."
+ },
+ {
+  "id": "standin:amos_kern",
+  "record": "standin",
+  "key": "amos_kern",
+  "resident": "amos_kern",
+  "name": "Sheriff Dan Prewitt",
+  "gender": "m",
+  "kin": "his deputy",
+  "line": "He sang bass outside the church. I have been asked if I sing."
+ },
+ {
+  "id": "standin:remy_thibodeaux",
+  "record": "standin",
+  "key": "remy_thibodeaux",
+  "resident": "remy_thibodeaux",
+  "name": "Achille Thibodeaux",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "I know the channels. He moved the stakes on me too, so I had to."
+ },
+ {
+  "id": "standin:sister_odessa",
+  "record": "standin",
+  "key": "sister_odessa",
+  "resident": "sister_odessa",
+  "name": "Sister Lavinia",
+  "gender": "f",
+  "kin": "who kept the school",
+  "line": "She had a key to everything. It turns out nothing was locked."
+ },
+ {
+  "id": "standin:lucille_broussard",
+  "record": "standin",
+  "key": "lucille_broussard",
+  "resident": "lucille_broussard",
+  "name": "Celeste Broussard",
+  "gender": "f",
+  "kin": "her cousin",
+  "line": "I have the post office as well. I do not steam. I hold it to the light."
+ },
+ {
+  "id": "standin:della_bright",
+  "record": "standin",
+  "key": "della_bright",
+  "resident": "della_bright",
+  "name": "Hattie Mae Bright",
+  "gender": "f",
+  "kin": "her aunt",
+  "line": "She wrote to the papers. I have the envelopes ready."
+ },
+ {
+  "id": "standin:auguste_lemoine",
+  "record": "standin",
+  "key": "auguste_lemoine",
+  "resident": "auguste_lemoine",
+  "name": "Emile Lemoine",
+  "gender": "m",
+  "kin": "his nephew",
+  "line": "My uncle never made a bad loan. I have been asked to begin with a small one."
+ },
+ {
+  "id": "standin:axel_larsen",
+  "record": "standin",
+  "key": "axel_larsen",
+  "resident": "axel_larsen",
+  "name": "Nils Berg",
+  "gender": "m",
+  "kin": "his second man",
+  "line": "Mind your sleeve. That is all he ever said to me, and I have all my fingers."
+ },
+ {
+  "id": "standin:ada_pruitt",
+  "record": "standin",
+  "key": "ada_pruitt",
+  "resident": "ada_pruitt",
+  "name": "Flora Pruitt",
+  "gender": "f",
+  "kin": "her daughter-in-law",
+  "line": "Rent is Monday. She told me about you, and then she told me not to mind."
+ },
+ {
+  "id": "standin:stan_kowalski",
+  "record": "standin",
+  "key": "stan_kowalski",
+  "resident": "stan_kowalski",
+  "name": "Eddie Kowalski",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "They voted. Every hand went up, and I looked behind me to see who it was for."
+ },
+ {
+  "id": "standin:josef_nowak",
+  "record": "standin",
+  "key": "josef_nowak",
+  "resident": "josef_nowak",
+  "name": "Marek Nowak",
+  "gender": "m",
+  "kin": "his cousin",
+  "line": "He said, sing to it. I do not sing. So I tell it about the bakery."
+ },
+ {
+  "id": "standin:orrin_maddox",
+  "record": "standin",
+  "key": "orrin_maddox",
+  "resident": "orrin_maddox",
+  "name": "Chief Harvey Lusk",
+  "gender": "m",
+  "kin": "the captain under him",
+  "line": "He took the company's ham at Christmas. I have sent it back. I may regret that."
+ },
+ {
+  "id": "standin:effie_maddox",
+  "record": "standin",
+  "key": "effie_maddox",
+  "resident": "effie_maddox",
+  "name": "Norma Beal",
+  "gender": "f",
+  "kin": "who had the second window",
+  "line": "Miss Maddox balanced to the cent for twenty years. I am four cents out, and I lie awake."
+ },
+ {
+  "id": "standin:ruby_lamar",
+  "record": "standin",
+  "key": "ruby_lamar",
+  "resident": "ruby_lamar",
+  "name": "Pearl Lamar",
+  "gender": "f",
+  "kin": "her sister from Sedalia",
+  "line": "Same whiskey, same rules. The rules are on the mirror, in her lipstick. I can't wipe it off."
+ },
+ {
+  "id": "standin:hollis_finch",
+  "record": "standin",
+  "key": "hollis_finch",
+  "resident": "hollis_finch",
+  "name": "Doc Emmett Rule",
+  "gender": "m",
+  "kin": "who was at school with him",
+  "line": "They struck me off as well. We used to say we would open a practice."
+ },
+ {
+  "id": "standin:josie_kemp",
+  "record": "standin",
+  "key": "josie_kemp",
+  "resident": "josie_kemp",
+  "name": "Lois Kemp",
+  "gender": "f",
+  "kin": "her sister",
+  "line": "Number, please. ...No, she never told me either."
+ },
+ {
+  "id": "standin:septimus_clore",
+  "record": "standin",
+  "key": "septimus_clore",
+  "resident": "septimus_clore",
+  "name": "Everard Clore",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "I do not sell paste for pearl. I sell it for paste, at the same price."
+ },
+ {
+  "id": "standin:hiram_stokes",
+  "record": "standin",
+  "key": "hiram_stokes",
+  "resident": "hiram_stokes",
+  "name": "Dale Stokes",
+  "gender": "m",
+  "kin": "his son",
+  "line": "He followed up on every car he sold. There are two hundred and six. I am on the ninth."
+ },
+ {
+  "id": "standin:viola_crabtree",
+  "record": "standin",
+  "key": "viola_crabtree",
+  "resident": "viola_crabtree",
+  "name": "Myrtle Crabtree",
+  "gender": "f",
+  "kin": "her sister",
+  "line": "No newspapers over the windows. I don't know why, it is in her rules."
+ },
+ {
+  "id": "standin:slim_dawkins",
+  "record": "standin",
+  "key": "slim_dawkins",
+  "resident": "slim_dawkins",
+  "name": "Junior Dawkins",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "It is still a castle. I'm still here. Gas is eighteen."
+ },
+ {
+  "id": "standin:granny_fitch",
+  "record": "standin",
+  "key": "granny_fitch",
+  "resident": "granny_fitch",
+  "name": "Aunt Tempe Fitch",
+  "gender": "f",
+  "kin": "her sister",
+  "line": "She was the young one. Set down. Don't touch the green lamp."
+ },
+ {
+  "id": "standin:hob_fitch",
+  "record": "standin",
+  "key": "hob_fitch",
+  "resident": "hob_fitch",
+  "name": "Lum Fitch",
+  "gender": "m",
+  "kin": "his cousin",
+  "line": "Did he ever tell you about the goose? It was my goose."
+ },
+ {
+  "id": "standin:nora_lyle",
+  "record": "standin",
+  "key": "nora_lyle",
+  "resident": "nora_lyle",
+  "name": "Ellen Lyle",
+  "gender": "f",
+  "kin": "her husband's sister",
+  "line": "She waited for him by that window. I have turned the table round."
+ },
+ {
+  "id": "standin:dot_kimball",
+  "record": "standin",
+  "key": "dot_kimball",
+  "resident": "dot_kimball",
+  "name": "Peg Kimball",
+  "gender": "f",
+  "kin": "her sister",
+  "line": "She left nine notebooks. I have read them. You are in the fourth."
+ },
+ {
+  "id": "standin:fern_ottley",
+  "record": "standin",
+  "key": "fern_ottley",
+  "resident": "fern_ottley",
+  "name": "Ivy Ottley",
+  "gender": "f",
+  "kin": "her sister",
+  "line": "I know what every booth owes. It is all in her head, and she told me her head."
+ },
+ {
+  "id": "standin:cricket_malloy",
+  "record": "standin",
+  "key": "cricket_malloy",
+  "resident": "cricket_malloy",
+  "name": "Skeeter Malloy",
+  "gender": "m",
+  "kin": "her brother",
+  "line": "She was never late. I am sometimes late. I bring the thing, though."
+ },
+ {
+  "id": "standin:zeke_malloy",
+  "record": "standin",
+  "key": "zeke_malloy",
+  "resident": "zeke_malloy",
+  "name": "Tab Malloy",
+  "gender": "m",
+  "kin": "his nephew",
+  "line": "Forty years he called it. They know it by now. I only wave."
+ },
+ {
+  "id": "standin:orval_stubbs",
+  "record": "standin",
+  "key": "orval_stubbs",
+  "resident": "orval_stubbs",
+  "name": "Wendell Stubbs",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "Two cells, one stove. The checkerboard is as he left it. It was my move."
+ },
+ {
+  "id": "standin:otto_feller",
+  "record": "standin",
+  "key": "otto_feller",
+  "resident": "otto_feller",
+  "name": "Hans Feller",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "He built every board of it. I go round at night and knock on them."
+ },
+ {
+  "id": "standin:oma_feller",
+  "record": "standin",
+  "key": "oma_feller",
+  "resident": "oma_feller",
+  "name": "Tante Grete",
+  "gender": "f",
+  "kin": "her sister",
+  "line": "I came on the next boat. I have the other clock."
+ },
+ {
+  "id": "standin:wilbur_teague",
+  "record": "standin",
+  "key": "wilbur_teague",
+  "resident": "wilbur_teague",
+  "name": "Orville Teague",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "He rented the back forty. I am renting it from the birds, just now."
+ },
+ {
+  "id": "standin:grace_brown",
+  "record": "standin",
+  "key": "grace_brown",
+  "resident": "grace_brown",
+  "name": "Alice Brown",
+  "gender": "f",
+  "kin": "her husband's sister",
+  "line": "That makes two from this counter. I look at everybody's hands."
+ },
+ {
+  "id": "standin:ola_benton",
+  "record": "standin",
+  "key": "ola_benton",
+  "resident": "ola_benton",
+  "name": "Viney Benton",
+  "gender": "f",
+  "kin": "her sister",
+  "line": "Seventeen years she scrubbed other people. The water is hot. Go on in."
+ },
+ {
+  "id": "standin:earl_dunaway",
+  "record": "standin",
+  "key": "earl_dunaway",
+  "resident": "earl_dunaway",
+  "name": "Merle Dunaway",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "The line runs just there. Step over, it is a cent cheaper."
+ },
+ {
+  "id": "standin:wade_corley",
+  "record": "standin",
+  "key": "wade_corley",
+  "resident": "wade_corley",
+  "name": "Trooper Neil Banning",
+  "gender": "m",
+  "kin": "who came for his desk",
+  "line": "They gave me his car. There is a doll on the seat, for somebody. Do you know whose?"
+ },
+ {
+  "id": "standin:isaiah_booker",
+  "record": "standin",
+  "key": "isaiah_booker",
+  "resident": "isaiah_booker",
+  "name": "Samuel Booker",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "The Bible class still meets. We have got to Numbers."
+ },
+ {
+  "id": "standin:mae_caldwell",
+  "record": "standin",
+  "key": "mae_caldwell",
+  "resident": "mae_caldwell",
+  "name": "Tessie Caldwell",
+  "gender": "f",
+  "kin": "her niece",
+  "line": "They talk over my head as well. I write it down now."
+ },
+ {
+  "id": "standin:royce_caldwell",
+  "record": "standin",
+  "key": "royce_caldwell",
+  "resident": "royce_caldwell",
+  "name": "Beau Caldwell",
+  "gender": "m",
+  "kin": "his son",
+  "line": "Fourth Caldwell at the gin. I have been told to be careful of the scale."
+ },
+ {
+  "id": "standin:jack_rusk",
+  "record": "standin",
+  "key": "jack_rusk",
+  "resident": "jack_rusk",
+  "name": "Mattie Rusk",
+  "gender": "f",
+  "kin": "his sister",
+  "line": "Two hundred and twelve shareholders, and a mule. I have written to all of them. The mule was kindest."
+ },
+ {
+  "id": "standin:calvin_tate",
+  "record": "standin",
+  "key": "calvin_tate",
+  "resident": "calvin_tate",
+  "name": "Joshua Tate",
+  "gender": "m",
+  "kin": "his cousin",
+  "line": "There was a good one and a bad one. I am the third."
+ },
+ {
+  "id": "standin:dixie_rowe",
+  "record": "standin",
+  "key": "dixie_rowe",
+  "resident": "dixie_rowe",
+  "name": "Trixie Rowe",
+  "gender": "f",
+  "kin": "her roommate",
+  "line": "Ten cents. She taught me to count it by the bars, and not by the man."
+ },
+ {
+  "id": "standin:leland_frye",
+  "record": "standin",
+  "key": "leland_frye",
+  "resident": "leland_frye",
+  "name": "Harold Frye",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "I said I would never work in a bank. It was a chicken coop, they said. So I came."
+ },
+ {
+  "id": "standin:abner_hobbs",
+  "record": "standin",
+  "key": "abner_hobbs",
+  "resident": "abner_hobbs",
+  "name": "Silas Hobbs",
+  "gender": "m",
+  "kin": "his son",
+  "line": "He knew which way everybody turned. You came from the left."
+ },
+ {
+  "id": "standin:cora_pritchard",
+  "record": "standin",
+  "key": "cora_pritchard",
+  "resident": "cora_pritchard",
+  "name": "Nell Pritchard",
+  "gender": "f",
+  "kin": "her daughter-in-law",
+  "line": "The bridge is out. She said to say it before I say good morning."
+ },
+ {
+  "id": "standin:hank_dillard",
+  "record": "standin",
+  "key": "hank_dillard",
+  "resident": "hank_dillard",
+  "name": "Buster Dillard",
+  "gender": "m",
+  "kin": "his son",
+  "line": "He shot at strangers. I shout first. I have not his eye."
+ },
+ {
+  "id": "standin:augusta_bell",
+  "record": "standin",
+  "key": "augusta_bell",
+  "resident": "augusta_bell",
+  "name": "Phineas Bell",
+  "gender": "m",
+  "kin": "her brother, who had the lions",
+  "line": "Mayor of Old Calico, by succession. There was one vote, and I counted it twice."
+ },
+ {
+  "id": "standin:cole_sutter",
+  "record": "standin",
+  "key": "cole_sutter",
+  "resident": "cole_sutter",
+  "name": "Warden Mace Trumbull",
+  "gender": "m",
+  "kin": "who had the east camp",
+  "line": "He ran it at a profit. I mean to run it at a larger one."
+ },
+ {
+  "id": "standin:birdie_malone",
+  "record": "standin",
+  "key": "birdie_malone",
+  "resident": "birdie_malone",
+  "name": "Agnes Malone",
+  "gender": "f",
+  "kin": "her sister",
+  "line": "First plate is free, if you have come out of there. You need not say."
+ },
+ {
+  "id": "standin:pearl_washington",
+  "record": "standin",
+  "key": "pearl_washington",
+  "resident": "pearl_washington",
+  "name": "Minnie Washington",
+  "gender": "f",
+  "kin": "her cousin",
+  "line": "There is no closing time. I asked where it was written, and they laughed."
+ },
+ {
+  "id": "standin:vesper_tull",
+  "record": "standin",
+  "key": "vesper_tull",
+  "resident": "vesper_tull",
+  "name": "Miss Delphine Tull",
+  "gender": "f",
+  "kin": "her sister",
+  "line": "I am not deaf either. I thought I would mention it."
+ },
+ {
+  "id": "standin:eli_greer",
+  "record": "standin",
+  "key": "eli_greer",
+  "resident": "eli_greer",
+  "name": "Pastor Noah Greer",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "There is no lock on it. I came by night to see if that was true."
+ },
+ {
+  "id": "standin:nell_ortega",
+  "record": "standin",
+  "key": "nell_ortega",
+  "resident": "nell_ortega",
+  "name": "Rosario Ortega",
+  "gender": "f",
+  "kin": "her cousin",
+  "line": "I have the book. I have read what you owe, and I have read what she wrote beside it."
+ },
+ {
+  "id": "standin:lupe_ortega",
+  "record": "standin",
+  "key": "lupe_ortega",
+  "resident": "lupe_ortega",
+  "name": "Carmen Ortega",
+  "gender": "f",
+  "kin": "her sister",
+  "line": "I wash. I do not look in the pockets. She said that was the mistake."
+ },
+ {
+  "id": "standin:tomas_ortega",
+  "record": "standin",
+  "key": "tomas_ortega",
+  "resident": "tomas_ortega",
+  "name": "Felix Ortega",
+  "gender": "m",
+  "kin": "his cousin",
+  "line": "Six days up, one day home. He had worn a place in the freight car, just the size."
+ },
+ {
+  "id": "standin:tully_banks",
+  "record": "standin",
+  "key": "tully_banks",
+  "resident": "tully_banks",
+  "name": "Dub Banks",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "Ninety minutes, he did it in. I need the afternoon. Is anybody after you?"
+ },
+ {
+  "id": "standin:wiley_tubbs",
+  "record": "standin",
+  "key": "wiley_tubbs",
+  "resident": "wiley_tubbs",
+  "name": "Cletus Tubbs",
+  "gender": "m",
+  "kin": "his cousin",
+  "line": "Four sacks of coal. He told me on the last night. I said, Wiley, everybody took coal."
+ },
+ {
+  "id": "standin:mick_dolan",
+  "record": "standin",
+  "key": "mick_dolan",
+  "resident": "mick_dolan",
+  "name": "Con Dolan",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "I shout at them all day. Then I go into the office, and there is his tin, with their names on it."
+ },
+ {
+  "id": "standin:jeb_moon",
+  "record": "standin",
+  "key": "jeb_moon",
+  "resident": "jeb_moon",
+  "name": "Everett Moon",
+  "gender": "m",
+  "kin": "his brother",
+  "line": "He would have told on me for ten dollars. I'd have done it for five."
+ },
+ {
+  "id": "standin:ida_moon",
+  "record": "standin",
+  "key": "ida_moon",
+  "resident": "ida_moon",
+  "name": "Sarah Moon",
+  "gender": "f",
+  "kin": "her sister-in-law",
+  "line": "Nobody eats before the little ones. I did not need telling, but there is a sign."
+ },
+ {
+  "id": "standin:cap_purdy",
+  "record": "standin",
+  "key": "cap_purdy",
+  "resident": "cap_purdy",
+  "name": "Red Mulcahy",
+  "gender": "m",
+  "kin": "his fireman",
+  "line": "He punched the tickets, I shovelled. This camp runs to time."
+ },
+ {
+  "id": "standin:mags_holloway",
+  "record": "standin",
+  "key": "mags_holloway",
+  "resident": "mags_holloway",
+  "name": "Dutch Emmons",
+  "gender": "f",
+  "kin": "whom she beat twice",
+  "line": "I never passed her once. I would give the trophy to have her behind me."
+ },
+ {
+  "id": "standin:lou_holloway",
+  "record": "standin",
+  "key": "lou_holloway",
+  "resident": "lou_holloway",
+  "name": "Jo Emmons",
+  "gender": "f",
+  "kin": "who drove with her",
+  "line": "Tuesdays, off the river. She never spilled. I spill a little."
+ },
+ {
+  "id": "newcomer:names",
+  "record": "newcomer",
+  "key": "names",
+  "men": [
+   "Abel",
+   "Burl",
+   "Carl",
+   "Dewey",
+   "Elmer",
+   "Floyd",
+   "Grady",
+   "Homer",
+   "Ira",
+   "Jess",
+   "Kermit",
+   "Leroy",
+   "Milo",
+   "Neal",
+   "Orson",
+   "Perry",
+   "Quill",
+   "Rufus",
+   "Silas",
+   "Troy",
+   "Upton",
+   "Vester",
+   "Wade",
+   "Zeb"
+  ],
+  "women": [
+   "Addie",
+   "Blanch",
+   "Cleo",
+   "Daisy",
+   "Eula",
+   "Flossie",
+   "Goldie",
+   "Hester",
+   "Iva",
+   "Jewel",
+   "Katie",
+   "Lorene",
+   "Mavis",
+   "Nettie",
+   "Olga",
+   "Pansy",
+   "Queenie",
+   "Rhoda",
+   "Stella",
+   "Thelma",
+   "Una",
+   "Velma",
+   "Willa",
+   "Zelda"
+  ],
+  "family": [
+   "Abbott",
+   "Bascom",
+   "Crain",
+   "Dobbs",
+   "Eads",
+   "Fowler",
+   "Grimes",
+   "Hale",
+   "Ives",
+   "Jarrett",
+   "Kyle",
+   "Lamb",
+   "Mercer",
+   "Nash",
+   "Odom",
+   "Poole",
+   "Ragsdale",
+   "Sample",
+   "Tibbets",
+   "Usher",
+   "Varner",
+   "Wicks",
+   "Yancey",
+   "Ziegler"
+  ],
+  "kin": "who answered the advertisement",
+  "lines": [
+   "I came for the job. They told me why it was free, and I took it anyway.",
+   "Everybody looks at me as if I were sitting in somebody's chair. I suppose I am.",
+   "You would have known the last one. I am sorry. I seem to say that all day.",
+   "I had never heard of this place. Then I read of it, and there was work.",
+   "They showed me the hook where the hat goes. There was a hat on it.",
+   "I sleep here till I find a room. It is quiet, for a place with such a name."
+  ]
+ },
+ {
+  "id": "tuning:web",
+  "record": "tuning",
+  "key": "web",
+  "heal": 0.1,
+  "healInsured": 0.17,
+  "hit": 0.85,
+  "hitInsured": 0.55,
+  "low": 0.25,
+  "lowDays": 5,
+  "fresh": 0.62,
+  "ownerMin": 60,
+  "ownerMax": 120,
+  "bread": 0.1,
+  "wage": 1.5,
+  "friday": 0.62,
+  "thin": 1.5,
+  "savings": 0.42,
+  "creditGives": 0.035,
+  "creditCosts": 0.015,
+  "creditFrom": 0.35,
+  "relief": 0.03,
+  "reliefBelow": 0.3,
+  "mend": 0.035,
+  "joy": 0.012,
+  "short": 0.62,
+  "owing": 0.4,
+  "gone": 0.24,
+  "well": 0.85,
+  "lifted": 1.15,
+  "liftedEnds": 1.05,
+  "goneAfter": 96,
+  "goneMax": 2,
+  "deadMax": 2,
+  "settleMin": 300,
+  "settleMax": 460,
+  "kinMin": 190,
+  "kinMax": 310,
+  "quiet": 480,
+  "insuredFrom": 16104,
+  "fearRob": 0.1,
+  "fearKill": 0.16,
+  "fearKeep": 0.86,
+  "fearHigh": 0.5,
+  "fearLow": 0.12,
+  "needHigh": 2,
+  "firstMinutes": 30,
+  "pauseMin": 50,
+  "pauseMax": 100,
+  "waitHours": 12,
+  "linkHours": 1080,
+  "floorHours": 3,
+  "people": 3,
+  "standMin": 72,
+  "standMax": 144,
+  "standFast": 4,
+  "robEvery": 60,
+  "robAfter": 36,
+  "darkMost": 0.5,
+  "darkHours": 12,
+  "priceCap": 125
+ },
+ {
+  "id": "area:dallas",
+  "record": "area",
+  "key": "dallas",
+  "name": "Dallas",
+  "minRob": 60,
+  "places": [
+   "dallas_bank",
+   "dallas_station",
+   "dallas_hotel",
+   "dallas_cafe",
+   "dallas_paper",
+   "dallas_theatre",
+   "dallas_guns",
+   "dallas_tailor",
+   "dallas_garage",
+   "dallas_speakeasy",
+   "dallas_pawn",
+   "dallas_hospital",
+   "dallas_court",
+   "dallas_jazz",
+   "dallas_barber",
+   "dallas_market",
+   "dallas_boxing",
+   "dallas_mansion",
+   "white_rock",
+   "love_field"
+  ],
+  "needs": {
+   "food": [
+    "dallas_cafe",
+    "dallas_market",
+    "dallas_theatre"
+   ],
+   "fuel": [
+    "dallas_garage",
+    "barrow_station"
+   ],
+   "doctor": [
+    "dallas_hospital",
+    "west_dallas_store"
+   ],
+   "guns": [
+    "dallas_guns",
+    "west_dallas_scrap"
+   ]
+  }
+ },
+ {
+  "id": "area:west_dallas",
+  "record": "area",
+  "key": "west_dallas",
+  "name": "West Dallas and Grapevine",
+  "minRob": 14,
+  "places": [
+   "west_dallas_store",
+   "west_dallas_church",
+   "west_dallas_scrap",
+   "barrow_station",
+   "hoover_camp",
+   "cement_works",
+   "grapevine_store",
+   "grapevine_bank",
+   "cattle_ranch"
+  ],
+  "needs": {
+   "food": [
+    "west_dallas_store",
+    "grapevine_store"
+   ],
+   "fuel": [
+    "barrow_station",
+    "grapevine_store"
+   ],
+   "doctor": [
+    "west_dallas_store",
+    "dallas_hospital"
+   ],
+   "guns": [
+    "grapevine_store",
+    "dallas_guns"
+   ]
+  }
+ },
+ {
+  "id": "area:joplin",
+  "record": "area",
+  "key": "joplin",
+  "name": "Joplin",
+  "minRob": 30,
+  "places": [
+   "joplin_bank",
+   "joplin_jeweler",
+   "joplin_station",
+   "joplin_saloon",
+   "commerce_garage",
+   "platte_doctor",
+   "platte_store",
+   "red_crown",
+   "commerce_mine",
+   "joplin_quarry",
+   "iowa_farm"
+  ],
+  "needs": {
+   "food": [
+    "platte_store",
+    "red_crown",
+    "joplin_saloon"
+   ],
+   "fuel": [
+    "commerce_garage",
+    "platte_store"
+   ],
+   "doctor": [
+    "platte_doctor",
+    "platte_store"
+   ],
+   "guns": [
+    "grapevine_store",
+    "dallas_guns"
+   ]
+  }
+ },
+ {
+  "id": "area:gibsland",
+  "record": "area",
+  "key": "gibsland",
+  "name": "Gibsland and the river",
+  "minRob": 12,
+  "places": [
+   "gibsland_bank",
+   "gibsland_cafe",
+   "gibsland_store",
+   "gibsland_church",
+   "shreveport_docks",
+   "shreveport_fence",
+   "lumber_mill",
+   "plantation_house"
+  ],
+  "needs": {
+   "food": [
+    "gibsland_cafe",
+    "gibsland_store"
+   ],
+   "fuel": [
+    "gibsland_store",
+    "kilgore_field"
+   ],
+   "doctor": [
+    "gibsland_store",
+    "dallas_hospital"
+   ],
+   "guns": [
+    "shreveport_fence",
+    "gibsland_store"
+   ]
+  }
+ },
+ {
+  "id": "area:boise_city",
+  "record": "area",
+  "key": "boise_city",
+  "name": "Boise City and the plains",
+  "minRob": 10,
+  "places": [
+   "boise_bank",
+   "boise_store",
+   "boise_hotel",
+   "boise_church",
+   "relief_camp",
+   "kansas_grain",
+   "kansas_racetrack",
+   "enid_airfield",
+   "radio_mast"
+  ],
+  "needs": {
+   "food": [
+    "boise_store",
+    "kansas_racetrack",
+    "boise_hotel"
+   ],
+   "fuel": [
+    "boise_store",
+    "enid_airfield"
+   ],
+   "doctor": [
+    "relief_camp",
+    "boise_store"
+   ],
+   "guns": [
+    "grapevine_store",
+    "dallas_guns"
+   ]
+  }
+ },
+ {
+  "id": "area:kilgore",
+  "record": "area",
+  "key": "kilgore",
+  "name": "Kilgore and the bottoms",
+  "minRob": 20,
+  "places": [
+   "kilgore_bank",
+   "kilgore_saloon",
+   "kilgore_field",
+   "huntsville_diner",
+   "juke_joint",
+   "cotton_gin",
+   "revival_tent"
+  ],
+  "needs": {
+   "food": [
+    "huntsville_diner",
+    "kilgore_saloon",
+    "juke_joint"
+   ],
+   "fuel": [
+    "kilgore_field",
+    "dallas_garage"
+   ],
+   "doctor": [
+    "dallas_hospital",
+    "gibsland_store"
+   ],
+   "guns": [
+    "shreveport_fence",
+    "dallas_guns"
+   ]
+  }
+ },
+ {
+  "id": "area:roads",
+  "record": "area",
+  "key": "roads",
+  "name": "The Red River roads",
+  "minRob": 10,
+  "places": [
+   "drive_diner",
+   "state_line_store",
+   "stringtown_dance",
+   "hot_springs",
+   "fayetteville_store"
+  ],
+  "needs": {
+   "food": [
+    "drive_diner",
+    "state_line_store",
+    "fayetteville_store"
+   ],
+   "fuel": [
+    "state_line_store",
+    "fayetteville_store"
+   ],
+   "doctor": [
+    "fayetteville_store",
+    "platte_doctor"
+   ],
+   "guns": [
+    "grapevine_store",
+    "dallas_guns"
+   ]
+  }
+ },
+ {
+  "id": "place:dallas_bank",
+  "record": "place",
+  "key": "dallas_bank",
+  "area": "dallas",
+  "value": 9750,
+  "cooldown": 28,
+  "bank": true,
+  "insured": true,
+  "payroll": false
+ },
+ {
+  "id": "place:dallas_station",
+  "record": "place",
+  "key": "dallas_station",
+  "area": "dallas",
+  "value": 405,
+  "cooldown": 14,
+  "bank": false,
+  "insured": true,
+  "payroll": false
+ },
+ {
+  "id": "place:dallas_hotel",
+  "record": "place",
+  "key": "dallas_hotel",
+  "area": "dallas",
+  "value": 110,
+  "cooldown": 14,
+  "bank": false,
+  "insured": true,
+  "payroll": false
+ },
+ {
+  "id": "place:dallas_cafe",
+  "record": "place",
+  "key": "dallas_cafe",
+  "area": "dallas",
+  "value": 31,
+  "cooldown": 6,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:dallas_paper",
+  "record": "place",
+  "key": "dallas_paper",
+  "area": "dallas",
+  "value": 192,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:dallas_theatre",
+  "record": "place",
+  "key": "dallas_theatre",
+  "area": "dallas",
+  "value": 62,
+  "cooldown": 7,
+  "bank": false,
+  "insured": true,
+  "payroll": false
+ },
+ {
+  "id": "place:dallas_guns",
+  "record": "place",
+  "key": "dallas_guns",
+  "area": "dallas",
+  "value": 163,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:dallas_tailor",
+  "record": "place",
+  "key": "dallas_tailor",
+  "area": "dallas",
+  "value": 171,
+  "cooldown": 9,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:dallas_garage",
+  "record": "place",
+  "key": "dallas_garage",
+  "area": "dallas",
+  "value": 37,
+  "cooldown": 6,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:dallas_speakeasy",
+  "record": "place",
+  "key": "dallas_speakeasy",
+  "area": "dallas",
+  "value": 155,
+  "cooldown": 21,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:dallas_pawn",
+  "record": "place",
+  "key": "dallas_pawn",
+  "area": "dallas",
+  "value": 303,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:dallas_hospital",
+  "record": "place",
+  "key": "dallas_hospital",
+  "area": "dallas",
+  "value": 40,
+  "cooldown": 21,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:dallas_court",
+  "record": "place",
+  "key": "dallas_court",
+  "area": "dallas",
+  "value": 345,
+  "cooldown": 21,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:dallas_jazz",
+  "record": "place",
+  "key": "dallas_jazz",
+  "area": "dallas",
+  "value": 173,
+  "cooldown": 9,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:dallas_barber",
+  "record": "place",
+  "key": "dallas_barber",
+  "area": "dallas",
+  "value": 14,
+  "cooldown": 7,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:dallas_market",
+  "record": "place",
+  "key": "dallas_market",
+  "area": "dallas",
+  "value": 46,
+  "cooldown": 9,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:dallas_boxing",
+  "record": "place",
+  "key": "dallas_boxing",
+  "area": "dallas",
+  "value": 50,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:dallas_mansion",
+  "record": "place",
+  "key": "dallas_mansion",
+  "area": "dallas",
+  "value": 2020,
+  "cooldown": 42,
+  "bank": false,
+  "insured": true,
+  "payroll": false
+ },
+ {
+  "id": "place:white_rock",
+  "record": "place",
+  "key": "white_rock",
+  "area": "dallas",
+  "value": 7,
+  "cooldown": 9,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:love_field",
+  "record": "place",
+  "key": "love_field",
+  "area": "dallas",
+  "value": 0,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:west_dallas_store",
+  "record": "place",
+  "key": "west_dallas_store",
+  "area": "west_dallas",
+  "value": 9,
+  "cooldown": 30,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:west_dallas_church",
+  "record": "place",
+  "key": "west_dallas_church",
+  "area": "west_dallas",
+  "value": 4,
+  "cooldown": 60,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:west_dallas_scrap",
+  "record": "place",
+  "key": "west_dallas_scrap",
+  "area": "west_dallas",
+  "value": 85,
+  "cooldown": 21,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:barrow_station",
+  "record": "place",
+  "key": "barrow_station",
+  "area": "west_dallas",
+  "value": 4,
+  "cooldown": 60,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:hoover_camp",
+  "record": "place",
+  "key": "hoover_camp",
+  "area": "west_dallas",
+  "value": 0,
+  "cooldown": 60,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:cement_works",
+  "record": "place",
+  "key": "cement_works",
+  "area": "west_dallas",
+  "value": 210,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": true
+ },
+ {
+  "id": "place:grapevine_store",
+  "record": "place",
+  "key": "grapevine_store",
+  "area": "west_dallas",
+  "value": 19,
+  "cooldown": 7,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:grapevine_bank",
+  "record": "place",
+  "key": "grapevine_bank",
+  "area": "west_dallas",
+  "value": 560,
+  "cooldown": 21,
+  "bank": true,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:cattle_ranch",
+  "record": "place",
+  "key": "cattle_ranch",
+  "area": "west_dallas",
+  "value": 0,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:joplin_bank",
+  "record": "place",
+  "key": "joplin_bank",
+  "area": "joplin",
+  "value": 2740,
+  "cooldown": 28,
+  "bank": true,
+  "insured": true,
+  "payroll": false
+ },
+ {
+  "id": "place:joplin_jeweler",
+  "record": "place",
+  "key": "joplin_jeweler",
+  "area": "joplin",
+  "value": 360,
+  "cooldown": 28,
+  "bank": false,
+  "insured": true,
+  "payroll": false
+ },
+ {
+  "id": "place:joplin_station",
+  "record": "place",
+  "key": "joplin_station",
+  "area": "joplin",
+  "value": 48,
+  "cooldown": 14,
+  "bank": false,
+  "insured": true,
+  "payroll": false
+ },
+ {
+  "id": "place:joplin_saloon",
+  "record": "place",
+  "key": "joplin_saloon",
+  "area": "joplin",
+  "value": 90,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:commerce_garage",
+  "record": "place",
+  "key": "commerce_garage",
+  "area": "joplin",
+  "value": 41,
+  "cooldown": 9,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:platte_doctor",
+  "record": "place",
+  "key": "platte_doctor",
+  "area": "joplin",
+  "value": 32,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:platte_store",
+  "record": "place",
+  "key": "platte_store",
+  "area": "joplin",
+  "value": 28,
+  "cooldown": 7,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:red_crown",
+  "record": "place",
+  "key": "red_crown",
+  "area": "joplin",
+  "value": 26,
+  "cooldown": 9,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:commerce_mine",
+  "record": "place",
+  "key": "commerce_mine",
+  "area": "joplin",
+  "value": 555,
+  "cooldown": 21,
+  "bank": false,
+  "insured": false,
+  "payroll": true
+ },
+ {
+  "id": "place:joplin_quarry",
+  "record": "place",
+  "key": "joplin_quarry",
+  "area": "joplin",
+  "value": 0,
+  "cooldown": 21,
+  "bank": false,
+  "insured": false,
+  "payroll": true
+ },
+ {
+  "id": "place:iowa_farm",
+  "record": "place",
+  "key": "iowa_farm",
+  "area": "joplin",
+  "value": 0,
+  "cooldown": 60,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:gibsland_bank",
+  "record": "place",
+  "key": "gibsland_bank",
+  "area": "gibsland",
+  "value": 935,
+  "cooldown": 28,
+  "bank": true,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:gibsland_cafe",
+  "record": "place",
+  "key": "gibsland_cafe",
+  "area": "gibsland",
+  "value": 13,
+  "cooldown": 7,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:gibsland_store",
+  "record": "place",
+  "key": "gibsland_store",
+  "area": "gibsland",
+  "value": 57,
+  "cooldown": 7,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:gibsland_church",
+  "record": "place",
+  "key": "gibsland_church",
+  "area": "gibsland",
+  "value": 6,
+  "cooldown": 60,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:shreveport_docks",
+  "record": "place",
+  "key": "shreveport_docks",
+  "area": "gibsland",
+  "value": 110,
+  "cooldown": 14,
+  "bank": false,
+  "insured": true,
+  "payroll": true
+ },
+ {
+  "id": "place:shreveport_fence",
+  "record": "place",
+  "key": "shreveport_fence",
+  "area": "gibsland",
+  "value": 515,
+  "cooldown": 28,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:lumber_mill",
+  "record": "place",
+  "key": "lumber_mill",
+  "area": "gibsland",
+  "value": 0,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": true
+ },
+ {
+  "id": "place:plantation_house",
+  "record": "place",
+  "key": "plantation_house",
+  "area": "gibsland",
+  "value": 923,
+  "cooldown": 42,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:boise_bank",
+  "record": "place",
+  "key": "boise_bank",
+  "area": "boise_city",
+  "value": 280,
+  "cooldown": 28,
+  "bank": true,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:boise_store",
+  "record": "place",
+  "key": "boise_store",
+  "area": "boise_city",
+  "value": 92,
+  "cooldown": 30,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:boise_hotel",
+  "record": "place",
+  "key": "boise_hotel",
+  "area": "boise_city",
+  "value": 9,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:boise_church",
+  "record": "place",
+  "key": "boise_church",
+  "area": "boise_city",
+  "value": 0,
+  "cooldown": 60,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:relief_camp",
+  "record": "place",
+  "key": "relief_camp",
+  "area": "boise_city",
+  "value": 0,
+  "cooldown": 60,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:kansas_grain",
+  "record": "place",
+  "key": "kansas_grain",
+  "area": "boise_city",
+  "value": 60,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:kansas_racetrack",
+  "record": "place",
+  "key": "kansas_racetrack",
+  "area": "boise_city",
+  "value": 58,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:enid_airfield",
+  "record": "place",
+  "key": "enid_airfield",
+  "area": "boise_city",
+  "value": 10,
+  "cooldown": 30,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:radio_mast",
+  "record": "place",
+  "key": "radio_mast",
+  "area": "boise_city",
+  "value": 16,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:kilgore_bank",
+  "record": "place",
+  "key": "kilgore_bank",
+  "area": "kilgore",
+  "value": 1665,
+  "cooldown": 28,
+  "bank": true,
+  "insured": true,
+  "payroll": false
+ },
+ {
+  "id": "place:kilgore_saloon",
+  "record": "place",
+  "key": "kilgore_saloon",
+  "area": "kilgore",
+  "value": 215,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:kilgore_field",
+  "record": "place",
+  "key": "kilgore_field",
+  "area": "kilgore",
+  "value": 0,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": true
+ },
+ {
+  "id": "place:huntsville_diner",
+  "record": "place",
+  "key": "huntsville_diner",
+  "area": "kilgore",
+  "value": 17,
+  "cooldown": 7,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:juke_joint",
+  "record": "place",
+  "key": "juke_joint",
+  "area": "kilgore",
+  "value": 26,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:cotton_gin",
+  "record": "place",
+  "key": "cotton_gin",
+  "area": "kilgore",
+  "value": 60,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": true
+ },
+ {
+  "id": "place:revival_tent",
+  "record": "place",
+  "key": "revival_tent",
+  "area": "kilgore",
+  "value": 14,
+  "cooldown": 30,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:drive_diner",
+  "record": "place",
+  "key": "drive_diner",
+  "area": "roads",
+  "value": 22,
+  "cooldown": 7,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:state_line_store",
+  "record": "place",
+  "key": "state_line_store",
+  "area": "roads",
+  "value": 10,
+  "cooldown": 9,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:stringtown_dance",
+  "record": "place",
+  "key": "stringtown_dance",
+  "area": "roads",
+  "value": 18,
+  "cooldown": 14,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "place:hot_springs",
+  "record": "place",
+  "key": "hot_springs",
+  "area": "roads",
+  "value": 65,
+  "cooldown": 21,
+  "bank": false,
+  "insured": true,
+  "payroll": false
+ },
+ {
+  "id": "place:fayetteville_store",
+  "record": "place",
+  "key": "fayetteville_store",
+  "area": "roads",
+  "value": 17,
+  "cooldown": 30,
+  "bank": false,
+  "insured": false,
+  "payroll": false
+ },
+ {
+  "id": "house:pruett",
+  "record": "house",
+  "key": "pruett",
+  "name": "Pruett",
+  "area": "dallas",
+  "home": "dallas_station",
+  "earner": "Walter Pruett",
+  "job": "drayman at Union Terminal",
+  "work": "dallas_station",
+  "credit": "dallas_market",
+  "bank": "dallas_bank",
+  "thin": false
+ },
+ {
+  "id": "house:boatright",
+  "record": "house",
+  "key": "boatright",
+  "name": "Boatright",
+  "area": "dallas",
+  "home": "dallas_hotel",
+  "earner": "Homer Boatright",
+  "job": "night clerk",
+  "work": "dallas_hotel",
+  "credit": "dallas_cafe",
+  "bank": "",
+  "thin": true
+ },
+ {
+  "id": "house:vance",
+  "record": "house",
+  "key": "vance",
+  "name": "Vance",
+  "area": "dallas",
+  "home": "dallas_court",
+  "earner": "Theodore Vance",
+  "job": "teller, third window",
+  "work": "dallas_bank",
+  "credit": "dallas_market",
+  "bank": "dallas_bank",
+  "thin": true
+ },
+ {
+  "id": "house:kessler",
+  "record": "house",
+  "key": "kessler",
+  "name": "Kessler",
+  "area": "dallas",
+  "home": "dallas_tailor",
+  "earner": "Edna Kessler",
+  "job": "seamstress",
+  "work": "dallas_tailor",
+  "credit": "dallas_cafe",
+  "bank": "dallas_bank",
+  "thin": false
+ },
+ {
+  "id": "house:tackett",
+  "record": "house",
+  "key": "tackett",
+  "name": "Tackett",
+  "area": "west_dallas",
+  "home": "west_dallas_store",
+  "earner": "Roy Tackett",
+  "job": "sack loader",
+  "work": "cement_works",
+  "credit": "west_dallas_store",
+  "bank": "",
+  "thin": true
+ },
+ {
+  "id": "house:salinas",
+  "record": "house",
+  "key": "salinas",
+  "name": "Salinas",
+  "area": "west_dallas",
+  "home": "west_dallas_scrap",
+  "earner": "Beto Salinas",
+  "job": "cutter in the scrapyard",
+  "work": "west_dallas_scrap",
+  "credit": "west_dallas_store",
+  "bank": "",
+  "thin": false
+ },
+ {
+  "id": "house:drury",
+  "record": "house",
+  "key": "drury",
+  "name": "Drury",
+  "area": "west_dallas",
+  "home": "hoover_camp",
+  "earner": "Lottie Drury",
+  "job": "laundress",
+  "work": "dallas_hotel",
+  "credit": "west_dallas_store",
+  "bank": "",
+  "thin": true
+ },
+ {
+  "id": "house:ashlock",
+  "record": "house",
+  "key": "ashlock",
+  "name": "Ashlock",
+  "area": "west_dallas",
+  "home": "grapevine_store",
+  "earner": "Dwight Ashlock",
+  "job": "cotton and eggs",
+  "work": "grapevine_store",
+  "credit": "grapevine_store",
+  "bank": "grapevine_bank",
+  "thin": true
+ },
+ {
+  "id": "house:quarles",
+  "record": "house",
+  "key": "quarles",
+  "name": "Quarles",
+  "area": "west_dallas",
+  "home": "cattle_ranch",
+  "earner": "Newt Quarles",
+  "job": "ranch hand",
+  "work": "cattle_ranch",
+  "credit": "grapevine_store",
+  "bank": "grapevine_bank",
+  "thin": false
+ },
+ {
+  "id": "house:hruska",
+  "record": "house",
+  "key": "hruska",
+  "name": "Hruska",
+  "area": "joplin",
+  "home": "red_crown",
+  "earner": "Anton Hruska",
+  "job": "miner",
+  "work": "commerce_mine",
+  "credit": "platte_store",
+  "bank": "joplin_bank",
+  "thin": true
+ },
+ {
+  "id": "house:garrity",
+  "record": "house",
+  "key": "garrity",
+  "name": "Garrity",
+  "area": "joplin",
+  "home": "joplin_station",
+  "earner": "Tom Garrity",
+  "job": "hoist man",
+  "work": "commerce_mine",
+  "credit": "platte_doctor",
+  "bank": "",
+  "thin": false
+ },
+ {
+  "id": "house:womack",
+  "record": "house",
+  "key": "womack",
+  "name": "Womack",
+  "area": "joplin",
+  "home": "joplin_quarry",
+  "earner": "Ezra Womack",
+  "job": "powder man",
+  "work": "joplin_quarry",
+  "credit": "platte_store",
+  "bank": "joplin_bank",
+  "thin": false
+ },
+ {
+  "id": "house:strand",
+  "record": "house",
+  "key": "strand",
+  "name": "Strand",
+  "area": "joplin",
+  "home": "joplin_jeweler",
+  "earner": "Ida Strand",
+  "job": "bookkeeper",
+  "work": "joplin_jeweler",
+  "credit": "platte_doctor",
+  "bank": "joplin_bank",
+  "thin": true
+ },
+ {
+  "id": "house:fontenot",
+  "record": "house",
+  "key": "fontenot",
+  "name": "Fontenot",
+  "area": "gibsland",
+  "home": "lumber_mill",
+  "earner": "Alcide Fontenot",
+  "job": "sawyer",
+  "work": "lumber_mill",
+  "credit": "gibsland_store",
+  "bank": "gibsland_bank",
+  "thin": true
+ },
+ {
+  "id": "house:rideau",
+  "record": "house",
+  "key": "rideau",
+  "name": "Rideau",
+  "area": "gibsland",
+  "home": "gibsland_church",
+  "earner": "Lucien Rideau",
+  "job": "hauls for the cafe",
+  "work": "gibsland_cafe",
+  "credit": "gibsland_store",
+  "bank": "",
+  "thin": false
+ },
+ {
+  "id": "house:haskew",
+  "record": "house",
+  "key": "haskew",
+  "name": "Haskew",
+  "area": "gibsland",
+  "home": "gibsland_store",
+  "earner": "Orrin Haskew",
+  "job": "cotton farmer",
+  "work": "gibsland_store",
+  "credit": "gibsland_store",
+  "bank": "gibsland_bank",
+  "thin": true
+ },
+ {
+  "id": "house:landry",
+  "record": "house",
+  "key": "landry",
+  "name": "Landry",
+  "area": "gibsland",
+  "home": "shreveport_docks",
+  "earner": "Theo Landry",
+  "job": "docker",
+  "work": "shreveport_docks",
+  "credit": "gibsland_store",
+  "bank": "",
+  "thin": false
+ },
+ {
+  "id": "house:unger",
+  "record": "house",
+  "key": "unger",
+  "name": "Unger",
+  "area": "boise_city",
+  "home": "kansas_grain",
+  "earner": "Peter Unger",
+  "job": "wheat farmer",
+  "work": "kansas_grain",
+  "credit": "boise_store",
+  "bank": "boise_bank",
+  "thin": true
+ },
+ {
+  "id": "house:stroud",
+  "record": "house",
+  "key": "stroud",
+  "name": "Stroud",
+  "area": "boise_city",
+  "home": "boise_hotel",
+  "earner": "Lyman Stroud",
+  "job": "porter at the Crystal",
+  "work": "boise_hotel",
+  "credit": "boise_store",
+  "bank": "",
+  "thin": false
+ },
+ {
+  "id": "house:weems",
+  "record": "house",
+  "key": "weems",
+  "name": "Weems",
+  "area": "boise_city",
+  "home": "kansas_racetrack",
+  "earner": "Carl Weems",
+  "job": "fairground hand",
+  "work": "kansas_racetrack",
+  "credit": "boise_store",
+  "bank": "",
+  "thin": false
+ },
+ {
+  "id": "house:maddern",
+  "record": "house",
+  "key": "maddern",
+  "name": "Maddern",
+  "area": "kilgore",
+  "home": "kilgore_field",
+  "earner": "Pete Maddern",
+  "job": "roughneck",
+  "work": "kilgore_field",
+  "credit": "huntsville_diner",
+  "bank": "kilgore_bank",
+  "thin": true
+ },
+ {
+  "id": "house:coker",
+  "record": "house",
+  "key": "coker",
+  "name": "Coker",
+  "area": "kilgore",
+  "home": "kilgore_saloon",
+  "earner": "Jim Coker",
+  "job": "pipeliner",
+  "work": "kilgore_field",
+  "credit": "kilgore_saloon",
+  "bank": "",
+  "thin": false
+ },
+ {
+  "id": "house:gaines",
+  "record": "house",
+  "key": "gaines",
+  "name": "Gaines",
+  "area": "kilgore",
+  "home": "sharecropper_row",
+  "earner": "Reuben Gaines",
+  "job": "weigher at the gin",
+  "work": "cotton_gin",
+  "credit": "huntsville_diner",
+  "bank": "",
+  "thin": true
+ },
+ {
+  "id": "house:tolbert",
+  "record": "house",
+  "key": "tolbert",
+  "name": "Tolbert",
+  "area": "roads",
+  "home": "drive_diner",
+  "earner": "Ray Tolbert",
+  "job": "fry cook",
+  "work": "drive_diner",
+  "credit": "state_line_store",
+  "bank": "",
+  "thin": true
+ },
+ {
+  "id": "house:beasley",
+  "record": "house",
+  "key": "beasley",
+  "name": "Beasley",
+  "area": "roads",
+  "home": "hot_springs",
+  "earner": "Clara Beasley",
+  "job": "linen woman",
+  "work": "hot_springs",
+  "credit": "fayetteville_store",
+  "bank": "",
+  "thin": false
+ },
+ {
+  "id": "trace:watch",
+  "record": "trace",
+  "key": "watch",
+  "on": [
+   "mug",
+   "rob:joplin_jeweler",
+   "rob:dallas_pawn"
+  ],
+  "steps": [
+   40,
+   90,
+   260
+  ],
+  "what": "A pocket watch engraved E.W., 1911"
+ },
+ {
+  "id": "trace:gun",
+  "record": "trace",
+  "key": "gun",
+  "on": [
+   "kill",
+   "sold:gun"
+  ],
+  "steps": [
+   70,
+   150
+  ],
+  "what": "A revolver with a chipped grip"
+ },
+ {
+  "id": "trace:coat",
+  "record": "trace",
+  "key": "coat",
+  "on": [
+   "gift:wear"
+  ],
+  "steps": [
+   96,
+   200
+  ],
+  "what": "An overcoat"
+ },
+ {
+  "id": "trace:car",
+  "record": "trace",
+  "key": "car",
+  "on": [
+   "car"
+  ],
+  "steps": [
+   30,
+   60
+  ],
+  "what": "A doctor's Ford"
+ },
+ {
+  "id": "trace:medicine",
+  "record": "trace",
+  "key": "medicine",
+  "on": [
+   "rob:dallas_hospital",
+   "rob:platte_doctor"
+  ],
+  "steps": [
+   36
+  ],
+  "what": "What was in the medicine cupboard"
+ },
+ {
+  "id": "trace:bills",
+  "record": "trace",
+  "key": "bills",
+  "on": [
+   "bank"
+  ],
+  "steps": [
+   48
+  ],
+  "what": "Bank notes with the numbers in a list"
+ },
+ {
+  "id": "trace:plate",
+  "record": "trace",
+  "key": "plate",
+  "on": [
+   "rob:gibsland_church",
+   "rob:west_dallas_church",
+   "rob:boise_church",
+   "rob:revival_tent"
+  ],
+  "steps": [
+   40
+  ],
+  "what": "The collection"
+ },
+ {
+  "id": "trace:ledger",
+  "record": "trace",
+  "key": "ledger",
+  "on": [
+   "books"
+  ],
+  "steps": [
+   72
+  ],
+  "what": "A ledger that is not there any more"
+ },
+ {
+  "id": "trace:hostage",
+  "record": "trace",
+  "key": "hostage",
+  "on": [
+   "free"
+  ],
+  "steps": [
+   48
+  ],
+  "what": "A story about being let go"
+ },
+ {
+  "id": "trace:basket",
+  "record": "trace",
+  "key": "basket",
+  "on": [
+   "gift:food"
+  ],
+  "steps": [
+   40
+  ],
+  "what": "A pie plate"
+ },
+ {
+  "id": "trace:guard",
+  "record": "trace",
+  "key": "guard",
+  "on": [
+   "guard"
+  ],
+  "steps": [
+   200
+  ],
+  "what": "A man hired to stand at a door"
+ },
+ {
+  "id": "situation:kitchen_dallas",
+  "record": "situation",
+  "key": "kitchen_dallas",
+  "when": "need:dallas",
+  "hours": 200,
+  "headline": "SOUP KITCHEN OPENS ON ELM STREET",
+  "body": "The churches of the city, which agree on nothing else, have agreed on soup. It is ladled from eleven until it is gone."
+ },
+ {
+  "id": "situation:kitchen_west",
+  "record": "situation",
+  "key": "kitchen_west",
+  "when": "need:west_dallas",
+  "hours": 200,
+  "headline": "EAGLE FORD CHAPEL FEEDS ALL COMERS",
+  "body": "Flour came by wagon from three congregations. The pastor asks that the wagons be returned."
+ },
+ {
+  "id": "situation:kitchen_joplin",
+  "record": "situation",
+  "key": "kitchen_joplin",
+  "when": "need:joplin",
+  "hours": 200,
+  "headline": "UNION LOCAL OPENS ITS KITCHEN",
+  "body": "Beans, bread and coffee at the hall for any family short of a pay envelope. Bosses may come too, if they bring a spoon."
+ },
+ {
+  "id": "situation:kitchen_gibsland",
+  "record": "situation",
+  "key": "kitchen_gibsland",
+  "when": "need:gibsland",
+  "hours": 200,
+  "headline": "A SECOND POT AT MOUNT ZION",
+  "body": "The burial club has voted to feed people first and bury them after."
+ },
+ {
+  "id": "situation:kitchen_boise",
+  "record": "situation",
+  "key": "kitchen_boise",
+  "when": "need:boise_city",
+  "hours": 200,
+  "headline": "RED CROSS CAR REACHES CIMARRON COUNTY",
+  "body": "One boxcar of flour, one of coal, and a nurse with a list. Families may sign or make a mark."
+ },
+ {
+  "id": "situation:kitchen_kilgore",
+  "record": "situation",
+  "key": "kitchen_kilgore",
+  "when": "need:kilgore",
+  "hours": 200,
+  "headline": "OIL MEN PASS THE HAT",
+  "body": "Eleven hundred dollars was raised between two shifts for families in trouble. Four hundred of it was in shares, and has been returned with thanks."
+ },
+ {
+  "id": "situation:kitchen_roads",
+  "record": "situation",
+  "key": "kitchen_roads",
+  "when": "need:roads",
+  "hours": 200,
+  "headline": "STORES ALONG THE LINE GIVE A WEEK ON THE BOOK",
+  "body": "Three keepers will let any known customer eat until the first. Nobody has asked them what known means."
+ },
+ {
+  "id": "situation:fear_city",
+  "record": "situation",
+  "key": "fear_city",
+  "when": "fear:dallas",
+  "hours": 220,
+  "headline": "MERCHANTS SHARE COST OF NIGHT WATCHMEN",
+  "body": "Eleven stores have clubbed together. The men are paid to the end of the month, and the committee hopes it will not need another."
+ },
+ {
+  "id": "situation:fear_joplin",
+  "record": "situation",
+  "key": "fear_joplin",
+  "when": "fear:joplin",
+  "hours": 220,
+  "headline": "CITIZENS DRILL WITH SHOTGUNS",
+  "body": "Twenty-six members of the committee paraded behind the depot. One window was broken, by the committee."
+ },
+ {
+  "id": "situation:fear_country",
+  "record": "situation",
+  "key": "fear_country",
+  "when": "fear:gibsland",
+  "hours": 220,
+  "headline": "LANTERNS ORDERED FOR PARISH ROADS",
+  "body": "Householders are asked to show a light until midnight. The feed store has lamp oil at cost."
+ },
+ {
+  "id": "situation:fear_plains",
+  "record": "situation",
+  "key": "fear_plains",
+  "when": "fear:boise_city",
+  "hours": 220,
+  "headline": "COUNTY SWEARS IN SIX MORE",
+  "body": "They have one badge between them, and wear it by turns."
+ },
+ {
+  "id": "situation:mail_order",
+  "record": "situation",
+  "key": "mail_order",
+  "when": "owner:any",
+  "hours": 300,
+  "headline": "MAIL ORDER HOUSE DOUBLES ITS WAGONS",
+  "body": "Where a store has had to close, the catalogue comes to the door on Tuesdays. Everything from hinges to hats, cash with order."
+ },
+ {
+  "id": "situation:insurance",
+  "record": "situation",
+  "key": "insurance",
+  "when": "fear:any",
+  "hours": 400,
+  "headline": "ROBBERY INSURANCE NOW SOLD BY THE WEEK",
+  "body": "A Kansas City firm offers small merchants cover at forty cents. Its agent has had a good season and is not ashamed of it."
+ }
+]

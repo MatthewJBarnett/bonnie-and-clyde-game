@@ -556,22 +556,15 @@ void FBCLegend::Count()
 	for (const FBCDeedRecord& Deed : Record->GetDeeds())
 	{
 		FCounted& Before = Counted.FindOrAdd(Deed.Id);
-		const bool bNew = Before.Cents == 0 && Before.Dead == 0 && !bRecount;
+		const bool bNew = !Before.bSeen;
 		const int32 More = Deed.Cents - Before.Cents;
 		const int32 Killed = Deed.Dead.Num() - Before.Dead;
-		// INT32_MIN marks a deed that has been counted and had neither money nor dead.
-		const bool bSeen = Before.Cents == MIN_int32;
-		if (bRecount || bSeen)
+		if (bRecount || (!bNew && More == 0 && Killed <= 0))
 		{
-			if (bRecount)
-			{
-				Before.Cents = Deed.Cents == 0 && Deed.Dead.IsEmpty() ? MIN_int32 : Deed.Cents;
-				Before.Dead = Deed.Dead.Num();
-			}
-			continue;
-		}
-		if (!bNew && More == 0 && Killed <= 0)
-		{
+			// After loading everything in the record has been counted already.
+			Before.Cents = Deed.Cents;
+			Before.Dead = Deed.Dead.Num();
+			Before.bSeen = true;
 			continue;
 		}
 		const bool bRobbery = Deed.Deed == EBCDeed::Robbery || Deed.Deed == EBCDeed::BankRobbery || Deed.Deed == EBCDeed::Mugging;
@@ -597,8 +590,9 @@ void FBCLegend::Count()
 			Somebody.Place = Deed.Place;
 			Somebody.Day = FMath::FloorToInt32(Deed.Hours / 24.f);
 		}
-		Before.Cents = Deed.Cents == 0 && Deed.Dead.IsEmpty() ? MIN_int32 : Deed.Cents;
+		Before.Cents = Deed.Cents;
 		Before.Dead = Deed.Dead.Num();
+		Before.bSeen = true;
 	}
 	bRecount = false;
 }

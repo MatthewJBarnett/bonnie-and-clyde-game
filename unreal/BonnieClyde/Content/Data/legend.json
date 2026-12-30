@@ -756,9 +756,9 @@
   "trade": "mended clocks, and had one of yours"
  },
  {
-  "id": "dead_wendell_pike",
+  "id": "dead_wendell_ames",
   "kind": "dead",
-  "name": "Wendell Pike",
+  "name": "Wendell Ames",
   "trade": "drove the ice wagon"
  },
  {
@@ -792,9 +792,9 @@
   "trade": "kept bees"
  },
  {
-  "id": "dead_rufus_teague",
+  "id": "dead_rufus_ledbetter",
   "kind": "dead",
-  "name": "Rufus Teague",
+  "name": "Rufus Ledbetter",
   "trade": "laid brick, and was good at it"
  },
  {
@@ -834,9 +834,9 @@
   "trade": "was up from the coast to see his sister"
  },
  {
-  "id": "dead_chester_dunaway",
+  "id": "dead_chester_millsap",
   "kind": "dead",
-  "name": "Chester Dunaway",
+  "name": "Chester Millsap",
   "trade": "a barber's son, and could not cut hair"
  },
  {
@@ -972,9 +972,9 @@
   "trade": "owed eleven dollars, and was carrying nine of it"
  },
  {
-  "id": "dead_sherman_tuttle",
+  "id": "dead_sherman_goodnight",
   "kind": "dead",
-  "name": "Sherman Tuttle",
+  "name": "Sherman Goodnight",
   "trade": "sold insurance, and had none"
  },
  {
@@ -996,9 +996,9 @@
   "trade": "was afraid of heights, and a roofer"
  },
  {
-  "id": "dead_augustus_finn",
+  "id": "dead_augustus_weatherby",
   "kind": "dead",
-  "name": "Augustus Finn",
+  "name": "Augustus Weatherby",
   "trade": "read to the blind on Sundays"
  },
  {
@@ -1498,18 +1498,18 @@
    480
   ],
   "talk": [
-   0.5,
-   0.8,
-   0.5,
+   0.15,
    0.35,
-   0.4
+   0.2,
+   0.15,
+   0.2
   ],
   "feel": [
-   0.5,
-   0.6,
-   0.5,
-   0.4,
-   0.3
+   0.2,
+   0.3,
+   0.25,
+   0.2,
+   0.15
   ],
   "amount": [
    1,
@@ -1610,11 +1610,11 @@
    "talkers": 0.6,
    "evidence": 2.5,
    "sure": 45,
-   "rest": 3,
-   "home": 12,
+   "rest": 7,
+   "home": 14,
    "wait": 3,
    "fooled": 0.7,
-   "sprung": 0.55,
+   "sprung": 0.4,
    "idle": 0.9,
    "doubt": 0.5
   }
@@ -1945,7 +1945,7 @@
   "group": "gift",
   "stage": 3,
   "twist": "cruel",
-  "text": "I heard that money from {o} was marked, and they took the father in for spending it. So there's your kindness."
+  "text": "The money was marked, I heard. {o} gave it out, and they took the father in for spending it. So there's your kindness."
  },
  {
   "id": "rumour_escape_0_plain_1",
@@ -2996,6 +2996,30 @@
   "kind": "desk",
   "what": "back",
   "text": "Put it back the way it lay"
+ },
+ {
+  "id": "desk_photograph_1",
+  "kind": "desk",
+  "what": "photograph",
+  "text": "{o}, taken {time}. Front and side. Looks straight at the camera, as though it owed them money."
+ },
+ {
+  "id": "desk_prints_1",
+  "kind": "desk",
+  "what": "prints",
+  "text": "Ten fingers, {o}, {time}. The left thumb twice. The ink ran."
+ },
+ {
+  "id": "desk_statement_1",
+  "kind": "desk",
+  "what": "statement",
+  "text": "{o}, {time}, asked where the rest of them stayed. Said {place}. Said it easily."
+ },
+ {
+  "id": "desk_exposed_1",
+  "kind": "desk",
+  "what": "exposed",
+  "text": "{time}. Went out to {place}. Nobody has lived there since the roof came in. {o} lied to us, and very politely."
  },
  {
   "id": "desk_missing_1",

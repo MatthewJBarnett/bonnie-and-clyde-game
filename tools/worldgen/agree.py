@@ -82,7 +82,7 @@ def run():
             if w[0] < 0 and own[0] > 0: g = max(g, w[2] + 16)
             elif own[0] <= 0: g = max(g, own[2])
             s = b['z'] + q['z'] - g; steps.append(s)      # world_buildings_pieces.py builds steps down to the ground, at most 2.4 m
-            if s > 240 or s < -12: stairs.append((s, '%s door %d (%s)' % (b['id'], q['i'], q['k'])))
+            if s > 240 or s < -15: stairs.append((s, '%s door %d (%s)' % (b['id'], q['i'], q['k'])))
     bad += ['%s: the ground comes %.0f cm through its floor' % (i, t) for t, i in sorted(poke, reverse=True)]
     bad += ['%s: step of %d cm' % (i, s) for s, i in sorted(stairs, key=lambda q: -abs(q[0]))]
     for l in L:

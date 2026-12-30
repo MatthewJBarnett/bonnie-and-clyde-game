@@ -1,0 +1,8034 @@
+[
+ {
+  "kind": "ambition",
+  "id": "wheels",
+  "drive": 0.8,
+  "then": [
+   "flash",
+   "big_job",
+   "straight"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "have",
+     "k": "motor",
+     "n": 1
+    },
+    "done": "motor"
+   }
+  ],
+  "say": "Me? I like looking in the window. Looking is free.",
+  "tell": "A blue one, with the spare on the side. Nobody ever looked down at a man in a car.",
+  "win": "drove out of the lot in a car {he} had paid for in ones and dimes",
+  "lose": "stopped going past the car lot"
+ },
+ {
+  "kind": "ambition",
+  "id": "flash",
+  "drive": 0.55,
+  "then": [
+   "big_job",
+   "racer",
+   "straight",
+   "west"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 30000
+    },
+    "done": "roll"
+   }
+  ],
+  "say": "You ever notice how folks move over for a good hat?",
+  "tell": "Three hundred dollars, in one roll, in my own pocket. Just to know how it sits.",
+  "win": "walked around with three hundred dollars in one roll, and told people",
+  "lose": "sold the good hat"
+ },
+ {
+  "kind": "ambition",
+  "id": "county",
+  "drive": 1,
+  "then": [
+   "west",
+   "shopkeeper"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "have",
+     "k": "truck",
+     "n": 1
+    },
+    "done": "truck"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "route",
+     "n": 5
+    },
+    "done": "five_doors"
+   },
+   {
+    "want": {
+     "t": "have",
+     "k": "still",
+     "n": 1
+    },
+    "done": "still"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "route",
+     "n": 11
+    },
+    "done": "county"
+   }
+  ],
+  "say": "Deliveries. Soda water, mostly.",
+  "tell": "Every glass poured between the river and the state line. Not today. But every one.",
+  "win": "supplied every back door in the county",
+  "lose": "let the customers go, one door at a time"
+ },
+ {
+  "kind": "ambition",
+  "id": "safe_man",
+  "drive": 0.9,
+  "then": [
+   "quiet_end",
+   "big_job"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "safes",
+     "n": 2
+    },
+    "done": "two_safes"
+   },
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 60000
+    },
+    "done": "nest"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "safes",
+     "n": 4
+    },
+    "done": "four_safes"
+   }
+  ],
+  "say": "I repair clocks. When people have clocks.",
+  "tell": "Four boxes. Not five. The men who are in jail are all in there for the fifth.",
+  "win": "opened four safes, and never a fifth",
+  "lose": "put the drills in the river"
+ },
+ {
+  "kind": "ambition",
+  "id": "quiet_end",
+  "drive": 0.8,
+  "then": [
+   "west"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 90000
+    },
+    "done": "nest"
+   },
+   {
+    "want": {
+     "t": "have",
+     "k": "store",
+     "n": 1
+    },
+    "done": "store"
+   }
+  ],
+  "say": "I am looking at property. A small one.",
+  "tell": "A shop with a bell on the door, and nobody in it who knows me.",
+  "win": "turned the key in a shop of {his} own and hung a bell on the door",
+  "lose": "could not make the quiet pay"
+ },
+ {
+  "kind": "ambition",
+  "id": "headlines",
+  "drive": 1,
+  "then": [
+   "big_job",
+   "straight"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "stickups",
+     "n": 2
+    },
+    "done": "two_stores"
+   },
+   {
+    "want": {
+     "t": "have",
+     "k": "car",
+     "n": 1
+    },
+    "done": "car"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "ink",
+     "n": 2
+    },
+    "done": "ink"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "banks",
+     "n": 1
+    },
+    "done": "bank"
+   }
+  ],
+  "say": "You read the papers? You will.",
+  "tell": "They print those two every day of the week. We can shoot straighter. We just need the press.",
+  "win": "got a bank, and a headline over it, with the name spelled right",
+  "lose": "stopped buying the paper"
+ },
+ {
+  "kind": "ambition",
+  "id": "big_job",
+  "drive": 0.85,
+  "then": [
+   "quiet_end",
+   "west",
+   "straight"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 18000
+    },
+    "done": "stake"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "banks",
+     "n": 1
+    },
+    "done": "bank"
+   }
+  ],
+  "say": "Between engagements.",
+  "tell": "One bank, done properly, and I never have to be clever again.",
+  "win": "took a bank, and lived through it",
+  "lose": "decided that banks were for other people"
+ },
+ {
+  "kind": "ambition",
+  "id": "badge",
+  "drive": 0.8,
+  "then": [
+   "west",
+   "quiet_end"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "envelopes",
+     "n": 6
+    },
+    "done": "envelopes"
+   },
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 45000
+    },
+    "done": "nest"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "votes",
+     "n": 40
+    },
+    "done": "votes"
+   }
+  ],
+  "say": "Law and order, friend. Somebody has to be paid for it.",
+  "tell": "The sheriff's chair costs votes, and votes cost supper, and I never paid for a supper yet.",
+  "win": "had enough promises to stand for sheriff",
+  "lose": "found that nobody was handing out envelopes any more"
+ },
+ {
+  "kind": "ambition",
+  "id": "respectable",
+  "drive": 0.8,
+  "then": [
+   "west"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 35000
+    },
+    "done": "nest"
+   },
+   {
+    "want": {
+     "t": "have",
+     "k": "store",
+     "n": 1
+    },
+    "done": "store"
+   }
+  ],
+  "say": "Buy, sell, no questions, no credit.",
+  "tell": "A place on a good street with my name in gold leaf. And no back door.",
+  "win": "moved the business to a street with trees, and had the name done in gold leaf",
+  "lose": "nailed the back door open again"
+ },
+ {
+  "kind": "ambition",
+  "id": "numbers",
+  "drive": 0.9,
+  "then": [
+   "respectable",
+   "west"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "runners",
+     "n": 3
+    },
+    "done": "runners"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "book",
+     "n": 12
+    },
+    "done": "book"
+   },
+   {
+    "want": {
+     "t": "have",
+     "k": "store",
+     "n": 1
+    },
+    "done": "store"
+   }
+  ],
+  "say": "Pennies, honey. Everybody has got a lucky number.",
+  "tell": "My husband left me a hat and a debt. In a year I want them to owe me.",
+  "win": "ran the numbers for the whole street from behind the counter of an honest shop",
+  "lose": "burned the slips in the stove"
+ },
+ {
+  "kind": "ambition",
+  "id": "garage_king",
+  "drive": 0.8,
+  "then": [
+   "shopkeeper",
+   "big_job"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "cars",
+     "n": 6
+    },
+    "done": "six_cars"
+   },
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 26000
+    },
+    "done": "stake"
+   },
+   {
+    "want": {
+     "t": "have",
+     "k": "store",
+     "n": 1
+    },
+    "done": "store"
+   }
+  ],
+  "say": "I just like engines.",
+  "tell": "Ten more and I buy the garage. Then I will be so honest it will make you sick.",
+  "win": "bought the garage, and hired somebody else to like engines",
+  "lose": "left the engines alone"
+ },
+ {
+  "kind": "ambition",
+  "id": "straight",
+  "drive": 0.9,
+  "then": [
+   "send_home",
+   "shopkeeper",
+   "sweetheart",
+   "racer",
+   "west"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "straight",
+     "n": 14
+    },
+    "done": "fortnight"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "straight",
+     "n": 40
+    },
+    "done": "forty"
+   }
+  ],
+  "say": "I am not in that line any more.",
+  "tell": "Forty days honest. It is worse than jail, they do not even count them for you.",
+  "win": "had been honest for forty days, and had stopped counting",
+  "lose": "got tired of counting honest days"
+ },
+ {
+  "kind": "ambition",
+  "id": "shopkeeper",
+  "drive": 0.8,
+  "then": [
+   "sweetheart",
+   "feed_street",
+   "racer",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "have",
+     "k": "stall",
+     "n": 1
+    },
+    "done": "stall"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "mended",
+     "n": 3
+    },
+    "done": "mended"
+   },
+   {
+    "want": {
+     "t": "have",
+     "k": "store",
+     "n": 1
+    },
+    "done": "store"
+   }
+  ],
+  "say": "Saving. Everybody is saving. Some of us have got something to show for it.",
+  "tell": "My name on the glass. I have the letters picked out.",
+  "win": "opened a store with {his} own name on the glass",
+  "lose": "spent the store money on getting by"
+ },
+ {
+  "kind": "ambition",
+  "id": "sweetheart",
+  "drive": 0.75,
+  "then": [
+   "shopkeeper",
+   "marathon",
+   "content",
+   "west"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "court",
+     "n": 4
+    },
+    "done": "walked_out"
+   },
+   {
+    "want": {
+     "t": "have",
+     "k": "ring",
+     "n": 1
+    },
+    "done": "ring"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "court",
+     "n": 7
+    },
+    "done": "answer"
+   }
+  ],
+  "say": "That is a private matter.",
+  "tell": "I say it all beautifully until {a} looks at me.",
+  "win": "asked {a}, and was told yes",
+  "lose": "stopped calling on {a}"
+ },
+ {
+  "kind": "ambition",
+  "id": "choir",
+  "drive": 0.7,
+  "then": [
+   "feed_street",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "singers",
+     "n": 6
+    },
+    "done": "singers"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "practice",
+     "n": 4
+    },
+    "done": "practice"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "votes",
+     "n": 12
+    },
+    "done": "concert"
+   }
+  ],
+  "say": "Do you sing? Everybody says no. Do you sing in the bath?",
+  "tell": "Six voices who hate each other all week and agree for one hour. That is all a church is.",
+  "win": "stood six people up in front of the town, and they sang",
+  "lose": "locked the hymn books away"
+ },
+ {
+  "kind": "ambition",
+  "id": "office",
+  "drive": 0.85,
+  "then": [
+   "content",
+   "column_man"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "votes",
+     "n": 25
+    },
+    "done": "name_known"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "votes",
+     "n": 60
+    },
+    "done": "sixty"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "seat",
+     "n": 1
+    },
+    "done": "seat"
+   }
+  ],
+  "say": "I would like your vote. I would settle for your name spelled out.",
+  "tell": "Somebody has to sit in that chair, and it is always the man who wants it for the wrong reason.",
+  "win": "won the seat on the county board",
+  "lose": "lost the count, and thanked everybody who had come"
+ },
+ {
+  "kind": "ambition",
+  "id": "west",
+  "drive": 0.8,
+  "then": [
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "have",
+     "k": "car",
+     "n": 1
+    },
+    "done": "car"
+   },
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 14000
+    },
+    "done": "fare"
+   },
+   {
+    "want": {
+     "t": "gone",
+     "k": "",
+     "n": 1
+    },
+    "done": "gone"
+   }
+  ],
+  "say": "They say you can pick an orange off a tree. Just off the tree.",
+  "tell": "I have got the road written out on the back of a seed bill. Every water stop.",
+  "win": "loaded the car and left for California",
+  "lose": "folded up the map"
+ },
+ {
+  "kind": "ambition",
+  "id": "brother",
+  "drive": 1,
+  "then": [
+   "content",
+   "watch"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "clue",
+     "n": 2
+    },
+    "done": "two_clues"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "clue",
+     "n": 4
+    },
+    "done": "name"
+   },
+   {
+    "want": {
+     "t": "even",
+     "k": "",
+     "n": 1
+    },
+    "done": "settled"
+   }
+  ],
+  "say": "I am only asking. You knew {a}? No. Nobody did.",
+  "tell": "Somebody in this county shot my brother and went home to supper. I would like to know what he had.",
+  "win": "knew who had killed {a}, and it was finished",
+  "lose": "had asked everybody there was to ask"
+ },
+ {
+  "kind": "ambition",
+  "id": "watch",
+  "drive": 0.8,
+  "then": [
+   "content",
+   "office"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "watchmen",
+     "n": 4
+    },
+    "done": "four_men"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "patrol",
+     "n": 8
+    },
+    "done": "patrols"
+   }
+  ],
+  "say": "Evening. You from around here?",
+  "tell": "Four neighbours and one lantern. We never caught a soul, but the street sleeps.",
+  "win": "had a watch on the street every night, and people slept",
+  "lose": "handed the lantern back"
+ },
+ {
+  "kind": "ambition",
+  "id": "column_man",
+  "drive": 0.8,
+  "then": [
+   "content",
+   "office"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "column",
+     "n": 3
+    },
+    "done": "three"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "column",
+     "n": 7
+    },
+    "done": "seven"
+   }
+  ],
+  "say": "What did you see? No, start with where you were standing.",
+  "tell": "The Dispatch pays by the inch. I am going to be a yard long.",
+  "win": "had {his} name over a column in the paper",
+  "lose": "went back to letters to the editor"
+ },
+ {
+  "kind": "ambition",
+  "id": "typist",
+  "drive": 0.7,
+  "then": [
+   "sweetheart",
+   "marathon",
+   "shopkeeper",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "lesson",
+     "n": 6
+    },
+    "done": "half"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "lesson",
+     "n": 12
+    },
+    "done": "trained"
+   },
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 3500
+    },
+    "done": "suit"
+   }
+  ],
+  "say": "Say that again, slower? No, it is only practice.",
+  "tell": "A hundred words a minute and a door that closes. That is the whole plan.",
+  "win": "passed the test and got the desk",
+  "lose": "lent the shorthand book to somebody younger"
+ },
+ {
+  "kind": "ambition",
+  "id": "feed_street",
+  "drive": 0.75,
+  "then": [
+   "content",
+   "choir"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "fed",
+     "n": 6
+    },
+    "done": "six_plates"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "fed",
+     "n": 16
+    },
+    "done": "sixteen"
+   }
+  ],
+  "say": "Have you eaten? That was not a question about your health.",
+  "tell": "If everybody took one plate next door there would be no such thing as the Depression.",
+  "win": "had fed a street for a season, and nobody had asked for a list",
+  "lose": "ran out of plates"
+ },
+ {
+  "kind": "ambition",
+  "id": "keep_house",
+  "drive": 0.8,
+  "then": [
+   "send_home",
+   "shopkeeper",
+   "choir",
+   "west",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 4000
+    },
+    "done": "rent"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "mended",
+     "n": 2
+    },
+    "done": "mended"
+   },
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 9000
+    },
+    "done": "winter"
+   }
+  ],
+  "say": "Can't complain. Nobody left to complain to.",
+  "tell": "The rent, the roof, the winter. In that order, and only one at a time.",
+  "win": "had the rent, a roof and enough put by for a winter",
+  "lose": "moved in with a cousin"
+ },
+ {
+  "kind": "ambition",
+  "id": "settle_up",
+  "drive": 0.8,
+  "then": [
+   "keep_house",
+   "homestead",
+   "shopkeeper",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 6000
+    },
+    "done": "half_debt"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "straight",
+     "n": 8
+    },
+    "done": "kept"
+   },
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 12000
+    },
+    "done": "debt"
+   }
+  ],
+  "say": "I owe a little. Who doesn't?",
+  "tell": "When it is paid I am going to walk past that house on their side of the street.",
+  "win": "paid the last of the debt, and walked home on the other side of the street",
+  "lose": "let the debt have the house"
+ },
+ {
+  "kind": "ambition",
+  "id": "homestead",
+  "drive": 0.95,
+  "then": [
+   "content",
+   "choir"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 9000
+    },
+    "done": "start"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "straight",
+     "n": 6
+    },
+    "done": "season"
+   },
+   {
+    "want": {
+     "t": "have",
+     "k": "land",
+     "n": 1
+    },
+    "done": "land"
+   }
+  ],
+  "say": "I used to farm. I still do, only not on anything.",
+  "tell": "There is a section on that calendar with my gate in the picture. I am going to buy it back off them, by the foot if I have to.",
+  "win": "bought the old place back, and took the calendar down",
+  "lose": "drove past the old gate without slowing down"
+ },
+ {
+  "kind": "ambition",
+  "id": "send_home",
+  "drive": 0.85,
+  "then": [
+   "keep_house",
+   "west",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "sent",
+     "n": 4
+    },
+    "done": "four"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "sent",
+     "n": 9
+    },
+    "done": "nine"
+   }
+  ],
+  "say": "There is a post office here, isn't there?",
+  "tell": "My sister has a cough and three rooms upstairs. Fifteen dollars is a month of mountain air.",
+  "win": "got a postcard. The cough was gone",
+  "lose": "got a letter with a black edge, and stopped going to the post office"
+ },
+ {
+  "kind": "ambition",
+  "id": "racer",
+  "drive": 0.85,
+  "then": [
+   "racer2",
+   "shopkeeper",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "trained",
+     "n": 3
+    },
+    "done": "trained"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "races",
+     "n": 1
+    },
+    "done": "race"
+   }
+  ],
+  "say": "Don't look at her knees. Look at her eye.",
+  "tell": "Everybody laughed at that mare. I have got the names of everybody.",
+  "win": "won at the County Fairground with a mare that everybody had laughed at",
+  "lose": "sold the mare to a man with a wagon"
+ },
+ {
+  "kind": "ambition",
+  "id": "racer2",
+  "drive": 0.7,
+  "then": [
+   "shopkeeper",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "races",
+     "n": 3
+    },
+    "done": "three"
+   }
+  ],
+  "say": "She likes a wet track. I never told you that.",
+  "tell": "Three wins and they have to put her name in the book.",
+  "win": "won three races, and they put the mare's name in the book",
+  "lose": "let the mare have the pasture"
+ },
+ {
+  "kind": "ambition",
+  "id": "marathon",
+  "drive": 0.85,
+  "then": [
+   "sweetheart",
+   "shopkeeper",
+   "west"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "rehearsed",
+     "n": 4
+    },
+    "done": "rehearsed"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "marathon",
+     "n": 1
+    },
+    "done": "marathon"
+   }
+  ],
+  "say": "Thirty hours. It is not dancing, it is standing up with music.",
+  "tell": "You sleep on each other's shoulder, an hour each. First prize would buy a stove.",
+  "win": "was still on the floor when the band stopped, after thirty hours",
+  "lose": "gave the shoes away"
+ },
+ {
+  "kind": "ambition",
+  "id": "content",
+  "drive": 0.3,
+  "then": [
+   "homestead",
+   "racer",
+   "flash",
+   "shopkeeper",
+   "west",
+   "watch"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "mended",
+     "n": 4
+    },
+    "done": "mended"
+   }
+  ],
+  "say": "I have what I need. It took some doing.",
+  "tell": "I got what I was after. Funny thing, you still have to get up in the morning.",
+  "win": "had nothing {he} wanted that could be bought",
+  "lose": "let things be"
+ },
+ {
+  "kind": "tale",
+  "id": "start",
+  "weight": 50,
+  "text": "{n} told a friend what {he} wanted. {w} / {n} had it all planned. {w} / Ask {n}, late enough in the evening, and {he} would say it. {w}"
+ },
+ {
+  "kind": "tale",
+  "id": "next",
+  "weight": 46,
+  "text": "Then {n} began to talk about something else. {w} / It was not long before {n} wanted the next thing. {w} / By then {n} had started saying: {w} / And that might have been all, but {n} could not sit still. {w}"
+ },
+ {
+  "kind": "tale",
+  "id": "won",
+  "weight": 90,
+  "text": "{n} {w}"
+ },
+ {
+  "kind": "tale",
+  "id": "gave_up",
+  "weight": 80,
+  "text": "{n} {w}"
+ },
+ {
+  "kind": "tale",
+  "id": "first_crime",
+  "weight": 85,
+  "text": "{n} had never taken a thing in {his} life. That morning {he} had {b} left, and {p} was right there"
+ },
+ {
+  "kind": "tale",
+  "id": "tempted",
+  "weight": 45,
+  "text": "{n} stood in front of {p} for an hour, thinking about it, and went home"
+ },
+ {
+  "kind": "tale",
+  "id": "stayed",
+  "weight": 62,
+  "text": "{n} turned {a} down, and told {him2} why"
+ },
+ {
+  "kind": "tale",
+  "id": "work",
+  "weight": 5,
+  "text": "{n} worked a week for {m}"
+ },
+ {
+  "kind": "tale",
+  "id": "bought_gun",
+  "weight": 45,
+  "text": "{n} bought a gun, and said it was for snakes"
+ },
+ {
+  "kind": "tale",
+  "id": "bought_tools",
+  "weight": 30,
+  "text": "{n} bought a drill and two bits at {p}"
+ },
+ {
+  "kind": "tale",
+  "id": "bought_car",
+  "weight": 40,
+  "text": "{n} bought an old car for {m}, and it started"
+ },
+ {
+  "kind": "tale",
+  "id": "bought_motor",
+  "weight": 70,
+  "text": "{n} counted out {m} on the hood of a car at {p}"
+ },
+ {
+  "kind": "tale",
+  "id": "bought_truck",
+  "weight": 60,
+  "text": "{n} bought a truck with plain sides"
+ },
+ {
+  "kind": "tale",
+  "id": "bought_still",
+  "weight": 45,
+  "text": "{n} had a copper still delivered as a boiler"
+ },
+ {
+  "kind": "tale",
+  "id": "bought_ring",
+  "weight": 60,
+  "text": "{n} bought a ring at {p}. The jeweller wrapped it twice"
+ },
+ {
+  "kind": "tale",
+  "id": "bought_stall",
+  "weight": 60,
+  "text": "{n} rented a stall at {p}"
+ },
+ {
+  "kind": "tale",
+  "id": "bought_store",
+  "weight": 80,
+  "text": "{n} signed the lease at {p} and paid {m} down"
+ },
+ {
+  "kind": "tale",
+  "id": "stole_car",
+  "weight": 45,
+  "text": "{n} left {p} in a car that belonged to somebody else"
+ },
+ {
+  "kind": "tale",
+  "id": "cased",
+  "weight": 20,
+  "text": "{n} had coffee across from {p} three days running, and counted the people going in / {n} bought string at {p}, one piece at a time, and looked at the ceiling / {n} learned when the lights go out at {p}"
+ },
+ {
+  "kind": "tale",
+  "id": "partner",
+  "weight": 60,
+  "text": "{n} and {a} shook hands on it at {p}"
+ },
+ {
+  "kind": "tale",
+  "id": "refused",
+  "weight": 35,
+  "text": "{n} asked {a} to come in on something. {a} said no"
+ },
+ {
+  "kind": "tale",
+  "id": "lift",
+  "weight": 12,
+  "text": "{n} had a good week at {p}: {m}"
+ },
+ {
+  "kind": "tale",
+  "id": "con",
+  "weight": 24,
+  "text": "{n} sold a gentleman at {p} something that does not exist, for {m} / {n} let a gentleman at {p} be clever for an hour. It cost him {m}"
+ },
+ {
+  "kind": "tale",
+  "id": "strip",
+  "weight": 24,
+  "text": "{n} moved a car through {p} before breakfast: {m} / Somebody's Ford went into {p} whole and came out in boxes. {n} made {m}"
+ },
+ {
+  "kind": "tale",
+  "id": "hijack",
+  "weight": 65,
+  "text": "{n} stopped a truck of {a}'s on the road by {p}, and drove it away: {m}"
+ },
+ {
+  "kind": "tale",
+  "id": "hijacked",
+  "weight": 65,
+  "text": "{n} lost a truck and its load near {p}. It cost {him} {m}"
+ },
+ {
+  "kind": "tale",
+  "id": "rob_store",
+  "weight": 55,
+  "text": "{n} robbed {p} of {m}"
+ },
+ {
+  "kind": "tale",
+  "id": "rob_store_with",
+  "weight": 58,
+  "text": "{n} and {a} robbed {p} of {m} / {n} went into {p} with {a}, and they came out {m} to the good"
+ },
+ {
+  "kind": "tale",
+  "id": "burgled",
+  "weight": 45,
+  "text": "{n} was in and out of {p} by night: {m}"
+ },
+ {
+  "kind": "tale",
+  "id": "safe",
+  "weight": 66,
+  "text": "{n} opened the safe at {p} without waking the cat: {m}"
+ },
+ {
+  "kind": "tale",
+  "id": "bank",
+  "weight": 88,
+  "text": "{n} and {a} robbed {p} of {m}"
+ },
+ {
+  "kind": "tale",
+  "id": "bank_player",
+  "weight": 90,
+  "text": "{n} was in on {p} with {a}. {His} share was {m}"
+ },
+ {
+  "kind": "tale",
+  "id": "beaten",
+  "weight": 55,
+  "text": "{n} had {p} all worked out. {a} had been there first"
+ },
+ {
+  "kind": "tale",
+  "id": "beaten_unknown",
+  "weight": 45,
+  "text": "{n} had {p} all worked out. Somebody had been there the day before"
+ },
+ {
+  "kind": "tale",
+  "id": "called_off",
+  "weight": 19,
+  "text": "{n} went past {p} twice. Too many hats inside. Not today"
+ },
+ {
+  "kind": "tale",
+  "id": "empty",
+  "weight": 30,
+  "text": "{n} got into {p}, and there was nothing there but receipts"
+ },
+ {
+  "kind": "tale",
+  "id": "slipped",
+  "weight": 45,
+  "text": "It went wrong at {p}. {n} got out by the back with nothing"
+ },
+ {
+  "kind": "tale",
+  "id": "seen",
+  "weight": 40,
+  "text": "Somebody at {p} gave a good description of {n}"
+ },
+ {
+  "kind": "tale",
+  "id": "hurt",
+  "weight": 55,
+  "text": "{n} was shot in the shoulder at {p}, and told the doctor it was a fence"
+ },
+ {
+  "kind": "tale",
+  "id": "bystander",
+  "weight": 82,
+  "text": "A man died at {p}: {a}, who had only come in to pay. {n} has not said his name aloud"
+ },
+ {
+  "kind": "tale",
+  "id": "killed",
+  "weight": 100,
+  "text": "{n} was shot dead at {p}. {b}"
+ },
+ {
+  "kind": "tale",
+  "id": "arrested",
+  "weight": 78,
+  "text": "{n} was arrested at {p}: {m2} days / They were waiting for {n} at {p}. {m2} days"
+ },
+ {
+  "kind": "tale",
+  "id": "arrested_long",
+  "weight": 86,
+  "text": "{n} was arrested at {p}, and will not be out for years"
+ },
+ {
+  "kind": "tale",
+  "id": "talked",
+  "weight": 60,
+  "text": "{a} talked, in jail. {n} heard it from the grocer"
+ },
+ {
+  "kind": "tale",
+  "id": "talked_self",
+  "weight": 50,
+  "text": "{n} gave them {a}'s name, for a softer bed"
+ },
+ {
+  "kind": "tale",
+  "id": "released",
+  "weight": 62,
+  "text": "{n} walked out of jail with {m} and the same shoes / {n} got out. Nobody had come to meet {him}. {m} in the envelope"
+ },
+ {
+  "kind": "tale",
+  "id": "reformed",
+  "weight": 72,
+  "text": "{n} said that was enough, and nobody believed {him} / {n} looked at the road both ways, and went to ask for work"
+ },
+ {
+  "kind": "tale",
+  "id": "split",
+  "weight": 58,
+  "text": "{n} and {a} fell out over the shares at {p}"
+ },
+ {
+  "kind": "tale",
+  "id": "cheated",
+  "weight": 60,
+  "text": "{a} said it was {m}. {n} read in the paper that it was twice that"
+ },
+ {
+  "kind": "tale",
+  "id": "left_crew",
+  "weight": 52,
+  "text": "{n} told {a} that {he} was done"
+ },
+ {
+  "kind": "tale",
+  "id": "spree",
+  "weight": 38,
+  "text": "{n} bought drinks for everybody at {p}. They all saw the roll"
+ },
+ {
+  "kind": "tale",
+  "id": "suit",
+  "weight": 28,
+  "text": "{n} bought a suit, and stood differently"
+ },
+ {
+  "kind": "tale",
+  "id": "heat",
+  "weight": 30,
+  "text": "The law was asking for {n} by name"
+ },
+ {
+  "kind": "tale",
+  "id": "blamed",
+  "weight": 64,
+  "text": "They blamed {n} for {p}. {He} had been asleep"
+ },
+ {
+  "kind": "tale",
+  "id": "blamed_you",
+  "weight": 66,
+  "text": "{n} robbed {p}, and the paper put {a}'s name on it"
+ },
+ {
+  "kind": "tale",
+  "id": "credit",
+  "weight": 60,
+  "text": "{a} robbed {p}. The police came to see {n} about it"
+ },
+ {
+  "kind": "tale",
+  "id": "hid",
+  "weight": 20,
+  "text": "{n} kept indoors, and told the neighbours it was a cold"
+ },
+ {
+  "kind": "tale",
+  "id": "moved",
+  "weight": 30,
+  "text": "{n} left town for a while"
+ },
+ {
+  "kind": "tale",
+  "id": "moved_on",
+  "weight": 66,
+  "text": "{n} had buried enough luck here, and took a room in {p}"
+ },
+ {
+  "kind": "tale",
+  "id": "hired",
+  "weight": 26,
+  "text": "{n} took on {a}"
+ },
+ {
+  "kind": "tale",
+  "id": "customer",
+  "weight": 22,
+  "text": "{p} buys from {n} now"
+ },
+ {
+  "kind": "tale",
+  "id": "envelope",
+  "weight": 24,
+  "text": "{n} found nothing at {p}. It cost them {m}"
+ },
+ {
+  "kind": "tale",
+  "id": "ink",
+  "weight": 50,
+  "text": "{n} wrote to the newspaper, and signed it"
+ },
+ {
+  "kind": "tale",
+  "id": "ink_print",
+  "weight": 64,
+  "text": "They printed the letter from {n}. One word was cut"
+ },
+ {
+  "kind": "tale",
+  "id": "borrowed",
+  "weight": 28,
+  "text": "{n} borrowed {m} from {a}, till Friday week / {a} lent {n} {m} without being asked twice"
+ },
+ {
+  "kind": "tale",
+  "id": "repaid",
+  "weight": 34,
+  "text": "{n} paid {a} back. All of it, and a cigar / {n} put {m} on {a}'s table and would not sit down"
+ },
+ {
+  "kind": "tale",
+  "id": "unpaid",
+  "weight": 44,
+  "text": "{n} never paid {a} back, and started crossing the street"
+ },
+ {
+  "kind": "tale",
+  "id": "met_love",
+  "weight": 30,
+  "text": "{n} walked {a} home"
+ },
+ {
+  "kind": "tale",
+  "id": "jilted",
+  "weight": 64,
+  "text": "{a} told {n}, kindly, that it was somebody else"
+ },
+ {
+  "kind": "tale",
+  "id": "engaged",
+  "weight": 88,
+  "text": "{n} asked {a}. {a} said yes before the end of the sentence"
+ },
+ {
+  "kind": "tale",
+  "id": "married",
+  "weight": 84,
+  "text": "{n} and {a} were married at {p}. It rained, and they said that was lucky"
+ },
+ {
+  "kind": "tale",
+  "id": "love_jailed",
+  "weight": 66,
+  "text": "{a} was arrested. {n} had not known. Then {he} had"
+ },
+ {
+  "kind": "tale",
+  "id": "singer",
+  "weight": 20,
+  "text": "{n} talked {a} into singing"
+ },
+ {
+  "kind": "tale",
+  "id": "votes",
+  "weight": 15,
+  "text": "{n} shook hands at {p} until they stopped looking surprised"
+ },
+ {
+  "kind": "tale",
+  "id": "supper",
+  "weight": 16,
+  "text": "{n} gave a supper at {p}. They came for the beans, and some of them stayed for the talk"
+ },
+ {
+  "kind": "tale",
+  "id": "elected",
+  "weight": 90,
+  "text": "{n} won the seat on the county board by {m2} votes"
+ },
+ {
+  "kind": "tale",
+  "id": "defeated",
+  "weight": 80,
+  "text": "{a} won the seat. {n} lost it by {m2} votes"
+ },
+ {
+  "kind": "tale",
+  "id": "clue",
+  "weight": 46,
+  "text": "{a} told {n} something about that night, and asked not to be thanked"
+ },
+ {
+  "kind": "tale",
+  "id": "wrong_man",
+  "weight": 88,
+  "text": "{n} told the police it was {a}. It was not {a}"
+ },
+ {
+  "kind": "tale",
+  "id": "right_man",
+  "weight": 90,
+  "text": "{n} told the police it was {a}. They found the watch"
+ },
+ {
+  "kind": "tale",
+  "id": "faced",
+  "weight": 78,
+  "text": "{n} sat down across from {a} and said {his} brother's name"
+ },
+ {
+  "kind": "tale",
+  "id": "shot_man",
+  "weight": 95,
+  "text": "{n} shot {a} on the steps of {p}, and waited there for the sheriff"
+ },
+ {
+  "kind": "tale",
+  "id": "watchman",
+  "weight": 20,
+  "text": "{a} said {he2} would walk with {n}"
+ },
+ {
+  "kind": "tale",
+  "id": "patrol",
+  "weight": 14,
+  "text": "{n} walked the street with a lantern"
+ },
+ {
+  "kind": "tale",
+  "id": "caught_him",
+  "weight": 74,
+  "text": "{n} and the lantern met {a} coming out of {p} by the wrong door"
+ },
+ {
+  "kind": "tale",
+  "id": "watch_ends",
+  "weight": 40,
+  "text": "Nothing had happened for a month, and {n} put the lantern away"
+ },
+ {
+  "kind": "tale",
+  "id": "column",
+  "weight": 34,
+  "text": "{n} had a piece in the paper about {p}"
+ },
+ {
+  "kind": "tale",
+  "id": "column_named",
+  "weight": 56,
+  "text": "{n} wrote what everybody knew about {p}, and put {a}'s name in it"
+ },
+ {
+  "kind": "tale",
+  "id": "lesson",
+  "weight": 10,
+  "text": "{n} did another hour of shorthand"
+ },
+ {
+  "kind": "tale",
+  "id": "fed",
+  "weight": 12,
+  "text": "{n} took a plate next door"
+ },
+ {
+  "kind": "tale",
+  "id": "kindness",
+  "weight": 68,
+  "text": "{a} gave {n} {m} and did not wait to be thanked"
+ },
+ {
+  "kind": "tale",
+  "id": "turned",
+  "weight": 76,
+  "text": "Because of that, {n} put the gun in the river"
+ },
+ {
+  "kind": "tale",
+  "id": "friend_player",
+  "weight": 58,
+  "text": "{n} told {a} something for nothing"
+ },
+ {
+  "kind": "tale",
+  "id": "stood_up",
+  "weight": 56,
+  "text": "{n} waited outside {p} for {a}, in a clean shirt"
+ },
+ {
+  "kind": "tale",
+  "id": "proposal",
+  "weight": 60,
+  "text": "{n} asked {a} to come in on a job"
+ },
+ {
+  "kind": "tale",
+  "id": "player_tip",
+  "weight": 52,
+  "text": "{a} told {n} about {p}"
+ },
+ {
+  "kind": "tale",
+  "id": "robbed_by",
+  "weight": 60,
+  "text": "{a} robbed {p}, where {n} works"
+ },
+ {
+  "kind": "tale",
+  "id": "robbed_self",
+  "weight": 62,
+  "text": "{n} was held up by {a} and lost {m}"
+ },
+ {
+  "kind": "tale",
+  "id": "held_up",
+  "weight": 66,
+  "text": "{n} waited for {a} in the dark, and came away with {m}"
+ },
+ {
+  "kind": "tale",
+  "id": "held_up_bad",
+  "weight": 60,
+  "text": "{n} waited for {a} in the dark. That was a mistake"
+ },
+ {
+  "kind": "tale",
+  "id": "beat",
+  "weight": 48,
+  "text": "{n} hit {a} in front of {p}"
+ },
+ {
+  "kind": "tale",
+  "id": "beaten_up",
+  "weight": 46,
+  "text": "{a} was waiting for {n}"
+ },
+ {
+  "kind": "tale",
+  "id": "peace",
+  "weight": 56,
+  "text": "{n} and {a} had it out over a bottle, and it was only money"
+ },
+ {
+  "kind": "tale",
+  "id": "sold",
+  "weight": 72,
+  "text": "{n} told the police where to find {a}"
+ },
+ {
+  "kind": "tale",
+  "id": "sold_by",
+  "weight": 64,
+  "text": "Somebody told the police where to find {n}"
+ },
+ {
+  "kind": "tale",
+  "id": "warned",
+  "weight": 58,
+  "text": "{n} told {a} not to sleep at home"
+ },
+ {
+  "kind": "tale",
+  "id": "warned_by",
+  "weight": 56,
+  "text": "{a} told {n} not to sleep at home, and was right"
+ },
+ {
+  "kind": "tale",
+  "id": "friend_dead",
+  "weight": 62,
+  "text": "{a} is dead. {n} went to the funeral and stood at the back"
+ },
+ {
+  "kind": "tale",
+  "id": "arrived",
+  "weight": 60,
+  "text": "{n} got off the train / {n} came in on a coal truck, and stayed"
+ },
+ {
+  "kind": "tale",
+  "id": "west",
+  "weight": 92,
+  "text": "{n} sold what would not fit and drove west with {m}"
+ },
+ {
+  "kind": "tale",
+  "id": "retired",
+  "weight": 90,
+  "text": "{n} did one last thing for {m}, and never did another"
+ },
+ {
+  "kind": "tale",
+  "id": "stall_robbed",
+  "weight": 50,
+  "text": "Somebody robbed the store. {n} opened again on the Monday"
+ },
+ {
+  "kind": "tale",
+  "id": "bought_land",
+  "weight": 85,
+  "text": "{n} paid {m} at {p} for forty acres, and walked out to look at the gate"
+ },
+ {
+  "kind": "tale",
+  "id": "sent",
+  "weight": 18,
+  "text": "{n} sent a money order home from {p}"
+ },
+ {
+  "kind": "tale",
+  "id": "trained",
+  "weight": 16,
+  "text": "{n} was at {p} before light, with a mare on a rope"
+ },
+ {
+  "kind": "tale",
+  "id": "race",
+  "weight": 74,
+  "text": "{n}'s mare came in first at {p}, and it was worth {m}"
+ },
+ {
+  "kind": "tale",
+  "id": "race_lost",
+  "weight": 34,
+  "text": "{n}'s mare came in fourth. {He} said she was thinking"
+ },
+ {
+  "kind": "tale",
+  "id": "rehearsed",
+  "weight": 14,
+  "text": "{n} danced until {p} put the chairs up"
+ },
+ {
+  "kind": "tale",
+  "id": "marathon",
+  "weight": 80,
+  "text": "{n} was one of two people still standing at {p}. {m}, and a cup"
+ },
+ {
+  "kind": "tale",
+  "id": "marathon_lost",
+  "weight": 44,
+  "text": "{n} fell asleep standing up at {p}, in the twenty-sixth hour"
+ },
+ {
+  "kind": "tale",
+  "id": "first_day",
+  "weight": 40,
+  "text": "{n} did a day's honest work"
+ },
+ {
+  "kind": "tale",
+  "id": "relapsed",
+  "weight": 78,
+  "text": "{n} had been straight for {m2} days"
+ },
+ {
+  "kind": "talk",
+  "id": "say:pick_pockets",
+  "lines": [
+   "Station's good on Fridays. They all look up at the clock.",
+   "A crowd is a crop, friend. You only take what falls."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:pick_pockets",
+  "lines": [
+   "Waiting on my cousin. He's always late.",
+   "Me? I like trains."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:look_over_bank",
+  "lines": [
+   "Two tellers, one guard, and the guard has bad feet. He sits down at ten past.",
+   "I've drunk eleven cups of coffee looking at that door."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:look_over_bank",
+  "lines": [
+   "Thinking of opening an account. Thinking hard.",
+   "Nice building. I like the columns."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:look_over",
+  "lines": [
+   "Old fellow locks up alone at six. It ain't right, the way they leave him.",
+   "I buy one thing a day in there. Today it was string."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:look_over",
+  "lines": [
+   "Just looking. Looking's free, isn't it?",
+   "I need string."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:look_over_safe",
+  "lines": [
+   "Box is older than the building. You could open it with a kind word.",
+   "They wind the clock, and then they set the lock. Same order every night."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:look_over_safe",
+  "lines": [
+   "I repair clocks. Theirs is four minutes slow."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:stick_up",
+  "lines": [
+   "Tonight. In and out before the kettle boils.",
+   "I count to sixty. Whatever's not in the bag by sixty can stay there."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:stick_up",
+  "lines": [
+   "Me, I'm going home."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:hold_up",
+  "lines": [
+   "Tonight. And they'll spell the name right, I'm going to tell it them twice."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:hold_up",
+  "lines": [
+   "Got a date."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:rob_bank",
+  "lines": [
+   "Day after tomorrow you'll read about it. If you read it was us, you never met me.",
+   "You go in like you own it. That's all it is. The rest is walking out."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:rob_bank",
+  "lines": [
+   "Banking business."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:take_a_bank",
+  "lines": [
+   "One bank. I've ironed the shirt."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:take_a_bank",
+  "lines": [
+   "Banking business."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:crack_safe",
+  "lines": [
+   "Four turns left, three right, and then you listen. It's like church."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:crack_safe",
+  "lines": [
+   "Working late. A clock, over at the hotel."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:open_a_safe",
+  "lines": [
+   "Four turns left, three right, and then you listen. It's like church."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:open_a_safe",
+  "lines": [
+   "Working late. A clock, over at the hotel."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:burgle",
+  "lines": [
+   "Back window. The catch has been broken since Easter and nobody's told him."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:burgle",
+  "lines": [
+   "Couldn't sleep."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:steal_car",
+  "lines": [
+   "He leaves the key in it. He wants me to have it, deep down."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:steal_car",
+  "lines": [
+   "Is this yours? No? Mine neither."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:strip_car",
+  "lines": [
+   "Ninety minutes and it's a different car. I ought to charge for the improvement."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:strip_car",
+  "lines": [
+   "Carburettor trouble."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:take_car",
+  "lines": [
+   "He leaves the key in it. He wants me to have it, deep down."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:take_car",
+  "lines": [
+   "Waiting for the picture to let out."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:run_corn",
+  "lines": [
+   "Forty gallons under the potatoes. If I brake, I smell like Saturday."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:run_corn",
+  "lines": [
+   "Potatoes."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:sell_corn",
+  "lines": [
+   "Dry county. Driest county you ever poured a drink in."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:sell_corn",
+  "lines": [
+   "Soda water, for the hotel."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:find_customer",
+  "lines": [
+   "I'm calling on him Thursday. First case free. After that he can't go back to the other stuff."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:find_customer",
+  "lines": [
+   "Soda water. I'm in soda water."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:hijack",
+  "lines": [
+   "Somebody's truck comes over that bridge on Tuesdays. Somebody's a creature of habit."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:hijack",
+  "lines": [
+   "Taking the air."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:con_game",
+  "lines": [
+   "He's got sixty dollars and a sick conscience. I'm going to relieve him of both."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:con_game",
+  "lines": [
+   "Sir, do you know anything about oil?"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:find_partner",
+  "lines": [
+   "I need one more. Somebody who can sit still."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:find_partner",
+  "lines": [
+   "Just being sociable."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:lie_low",
+  "lines": [
+   "I've got a cold. That's what I tell them. Knock twice, then once."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:lie_low",
+  "lines": [
+   "I'm not well. Go away."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:out_of_town",
+  "lines": [
+   "Two days somewhere nobody knows my hat."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:out_of_town",
+  "lines": [
+   "Visiting my aunt."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:buy_gun",
+  "lines": [
+   "It's for snakes. That's what you say. He knows, he's got a ledger full of snakes."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:buy_car",
+  "lines": [
+   "Forty-one, forty-two... don't talk to me. Forty-three.",
+   "That one there. I know what it does to the gallon. I know what it did to its last owner."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:buy_car",
+  "lines": [
+   "Only looking."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:buy_old_car",
+  "lines": [
+   "It runs. It leans, but it runs."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:buy_ring",
+  "lines": [
+   "Is that too small? It isn't for how it looks. It's for how she looks at it."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:sign_lease",
+  "lines": [
+   "Nineteen feet of front. I've paced it. Come here, I'll show you where the bell goes."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:rent_stall",
+  "lines": [
+   "Third from the pump. People stop at a pump."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:work",
+  "lines": [
+   "Nine hours, two dollars. Another hundred and I start for myself.",
+   "It's a day's work. I used to complain about it, when there was some."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:odd_jobs",
+  "lines": [
+   "They pick ten men at the gate. You want to stand near the front and look healthy."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:soup_line",
+  "lines": [
+   "I tell the children I ate at work."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:borrow",
+  "lines": [
+   "I have to ask a man for something. I have been round the block twice."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:dice",
+  "lines": [
+   "I've worked it out. It's my night."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:envelope",
+  "lines": [
+   "I'm collecting for the policemen's ball. It's a very small ball."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:take_envelope",
+  "lines": [
+   "I'm collecting for the policemen's ball. It's a very small ball."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:trade_goods",
+  "lines": [
+   "Somebody brought me a silver tea set. I didn't ask. He didn't say. We had tea."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:trade_goods",
+  "lines": [
+   "Second-hand. Everything's second-hand, friend, even the news."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:hire_runner",
+  "lines": [
+   "I want somebody who can count, with a slow walk and an honest hat."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:take_bets",
+  "lines": [
+   "Four hundred numbers, and I haven't written one down."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:take_bets",
+  "lines": [
+   "Collecting for the burial club."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:collect_slips",
+  "lines": [
+   "Four hundred numbers, and I haven't written one down."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:collect_slips",
+  "lines": [
+   "Collecting for the burial club."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:write_to_paper",
+  "lines": [
+   "How do you spell \"desperado\"? I want them to get it right."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:write_to_paper",
+  "lines": [
+   "A letter. To my aunt."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:call_on",
+  "lines": [
+   "Does this collar look like I'm trying? I am trying."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:ask_singer",
+  "lines": [
+   "You've got a good chest. For singing. I mean the lungs."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:practise",
+  "lines": [
+   "Tenors come in like they're sorry. I keep telling them: be sorry afterwards."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:shake_hands",
+  "lines": [
+   "Two hundred hands today. I could tell you who's working and who isn't, by the palms."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:free_supper",
+  "lines": [
+   "Beans, and then ten minutes of me. They're paying for those beans, believe me."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:ask_about",
+  "lines": [
+   "Somebody was on that road that night. Somebody always is."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:ask_neighbour",
+  "lines": [
+   "One night a week, that's all I'm asking. You're awake anyway, I've seen your lamp."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:walk_beat",
+  "lines": [
+   "You try the doors, that's all. You'd be surprised how many are open."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:write_piece",
+  "lines": [
+   "Were you there? What did it sound like? Not what happened, everybody tells me what happened."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:lesson",
+  "lines": [
+   "Say something long. I'm up to eighty words a minute."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:honest_day",
+  "lines": [
+   "Nobody watches you put a sack down. It's when you pick up a wallet they get interested."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:give_plate",
+  "lines": [
+   "It's only soup. If you call it charity she won't take it, so I say I made too much."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:mend",
+  "lines": [
+   "If I do the step, he'll see the door. If I do the door, he'll see the roof."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:leave_for_good",
+  "lines": [
+   "We go Thursday. If you want a stove, there's a stove."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:send_money",
+  "lines": [
+   "Fifteen dollars, and a line to say I'm eating well."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:train_horse",
+  "lines": [
+   "She'll go for you if you don't ask her. If you ask her, she wants to know why."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:run_race",
+  "lines": [
+   "Two to win. On her. I know what she looks like."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:rehearse",
+  "lines": [
+   "You lean, and I sleep. Then I lean, and you sleep. That's the whole art of it."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:marathon",
+  "lines": [
+   "Hour nineteen. Don't make me laugh."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:buy_land",
+  "lines": [
+   "I'm going to go in there and buy my own gate."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:talk_it_out",
+  "lines": [
+   "I'm going to go and say it to his face. The polite version."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:beat_him",
+  "lines": [
+   "I've got something to give a man, and he won't like it."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:beat_him",
+  "lines": [
+   "Have you seen a fellow about so high?"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:tell_the_law",
+  "lines": [
+   "I'm going to the police station. I've been standing here so as not to."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:shoot_him",
+  "lines": [
+   "Don't walk with me tonight."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:shoot_him",
+  "lines": [
+   "Go home, friend."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:sell_him",
+  "lines": [
+   "There's a man inside who pays for addresses."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:sell_him",
+  "lines": [
+   "I've lost my dog. Thought the police might know."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:hold_him_up",
+  "lines": [
+   "Somebody's coming down this road with more than he needs."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:hold_him_up",
+  "lines": [
+   "Nice evening."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:warn_him",
+  "lines": [
+   "I have to get to somebody before supper. Before somebody else does."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:pay_back",
+  "lines": [
+   "Every cent. I want to see his face."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "hear:look_over_bank",
+  "lines": [
+   "How many in there? / Two and a guard. / And the guard? / Bad feet.",
+   "What did you find out? / That they've got very good coffee across the street."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "hear:rob_bank",
+  "lines": [
+   "You bring the car round when? / When you see me fold the paper. / And if you don't fold it? / Then you never saw me before."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "hear:take_a_bank",
+  "lines": [
+   "Say it again. / In, count sixty, out. / And if it's sixty-one? / Then it's you who gets to explain it to Mama."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "hear:stick_up",
+  "lines": [
+   "It's always the old man on Tuesdays. / I don't like that it's the old man. / Then you wait in the car."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "hear:hold_up",
+  "lines": [
+   "What if they don't know who we are? / I'm going to tell them. / Tell them after we're out."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "hear:find_partner",
+  "lines": [
+   "You doing anything Thursday? / Depends who's asking. / Somebody with a car. / Then I'm not doing anything."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "hear:buy_car",
+  "lines": [
+   "How much have you got? / Enough for the front half. / Buy the front half. I'll sit in it."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "hear:call_on",
+  "lines": [
+   "Did you tell her? / I told her it looked like rain. / And? / She said it did."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "hear:brother",
+  "lines": [
+   "You still asking about that? / I'll be asking when you're old. / Then ask who came into money that week."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "hear:shake_hands",
+  "lines": [
+   "You voting for that? / I'm eating his beans. That's as far as it goes."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "hear:any",
+  "lines": [
+   "You heard about {p}? / I heard it was {a}. / I heard it was four men and a woman. / There's always a woman, when they tell it."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:join_yes",
+  "lines": [
+   "All right. {p}. You do as I say until we're out, and after that we never met."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:join_no",
+  "lines": [
+   "I don't know you well enough to get shot with you."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:tip_thanks",
+  "lines": [
+   "{p}, is it. If that's good, I owe you one. I keep count of those."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:hired_you",
+  "lines": [
+   "You. I've read about you. I've got a thing, and it needs two. Are you busy?"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:not_you",
+  "lines": [
+   "They're saying it was me at {p}. That was yours, wasn't it. You might have left a card."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:rival",
+  "lines": [
+   "{p}! I'd eleven cups of coffee in that place. Eleven! And then you walk in."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:thanks",
+  "lines": [
+   "You. I didn't get to say it, last time."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:afraid",
+  "lines": [
+   "I don't want any trouble. I've got plans."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:grudge",
+  "lines": [
+   "I know what you did. I'm not going to do anything about it here."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:robbed",
+  "lines": [
+   "Take it. It was for {w}. You wouldn't know anything about that."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:warned_you",
+  "lines": [
+   "Don't sleep where you slept last night. I didn't say anything."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "note:case",
+  "lines": [
+   "A pencil plan of {p}. The door, the counter, and times down the side: when the guard sits, when he gets up."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "note:save",
+  "lines": [
+   "A bankbook made out of a seed bill. Every line is a day, and the last line says {m}."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "note:love",
+  "lines": [
+   "A ring in a twist of newspaper, and a speech with most of it crossed out."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "note:clue",
+  "lines": [
+   "Four names on the back of an envelope. Three are crossed out."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "note:any",
+  "lines": [
+   "A tram ticket, a pencil, and a picture of somebody."
+  ]
+ },
+ {
+  "kind": "life",
+  "id": "life:marco_bellini",
+  "resident": "marco_bellini",
+  "ambition": "feed_street",
+  "cash": 4000,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:opal_reeves",
+  "resident": "opal_reeves",
+  "ambition": "column_man",
+  "cash": 2200,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {
+   "column": 2
+  },
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:walt_dunning",
+  "resident": "walt_dunning",
+  "ambition": "watch",
+  "cash": 3000,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:roy_teller",
+  "resident": "roy_teller",
+  "ambition": "quiet_end",
+  "cash": 40000,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:lila_fontaine",
+  "resident": "lila_fontaine",
+  "ambition": "west",
+  "cash": 6000,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:moses_tate",
+  "resident": "moses_tate",
+  "ambition": "keep_house",
+  "cash": 2800,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:bessie_tate",
+  "resident": "bessie_tate",
+  "ambition": "feed_street",
+  "cash": 1900,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:lonnie_tate",
+  "resident": "lonnie_tate",
+  "ambition": "sweetheart",
+  "cash": 300,
+  "bound": true,
+  "love": "hazel_quinn",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:hazel_quinn",
+  "resident": "hazel_quinn",
+  "ambition": "typist",
+  "cash": 700,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:deacon_shaw",
+  "resident": "deacon_shaw",
+  "ambition": "choir",
+  "cash": 1200,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:otto_brandt",
+  "resident": "otto_brandt",
+  "ambition": "settle_up",
+  "cash": 1500,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:alma_reed",
+  "resident": "alma_reed",
+  "ambition": "feed_street",
+  "cash": 3300,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:ned_ferris",
+  "resident": "ned_ferris",
+  "ambition": "content",
+  "cash": 2100,
+  "bound": false,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:ellis_grover",
+  "resident": "ellis_grover",
+  "ambition": "content",
+  "cash": 16000,
+  "bound": false,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:cecil_monroe",
+  "resident": "cecil_monroe",
+  "ambition": "keep_house",
+  "cash": 2600,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:tiny_mazur",
+  "resident": "tiny_mazur",
+  "ambition": "sweetheart",
+  "cash": 3100,
+  "bound": true,
+  "love": "dixie_rowe",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:gus_halloran",
+  "resident": "gus_halloran",
+  "ambition": "keep_house",
+  "cash": 900,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:hattie_yoder",
+  "resident": "hattie_yoder",
+  "ambition": "choir",
+  "cash": 1400,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:clem_yoder",
+  "resident": "clem_yoder",
+  "ambition": "settle_up",
+  "cash": 600,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:june_hadley",
+  "resident": "june_hadley",
+  "ambition": "feed_street",
+  "cash": 800,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:wes_tolliver",
+  "resident": "wes_tolliver",
+  "ambition": "sweetheart",
+  "cash": 2000,
+  "bound": true,
+  "love": "june_hadley",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:dell_harker",
+  "resident": "dell_harker",
+  "ambition": "settle_up",
+  "cash": 200,
+  "bound": false,
+  "love": "",
+  "mouths": 1,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:lon_beecham",
+  "resident": "lon_beecham",
+  "ambition": "keep_house",
+  "cash": 400,
+  "bound": false,
+  "love": "",
+  "mouths": 1,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:mary_beecham",
+  "resident": "mary_beecham",
+  "ambition": "feed_street",
+  "cash": 200,
+  "bound": false,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:minna_vogel",
+  "resident": "minna_vogel",
+  "ambition": "settle_up",
+  "cash": 500,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:sparks_delgado",
+  "resident": "sparks_delgado",
+  "ambition": "column_man",
+  "cash": 1300,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:lena_ostrander",
+  "resident": "lena_ostrander",
+  "ambition": "keep_house",
+  "cash": 1800,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:rosa_canfield",
+  "resident": "rosa_canfield",
+  "ambition": "feed_street",
+  "cash": 2400,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:della_bright",
+  "resident": "della_bright",
+  "ambition": "brother",
+  "cash": 1100,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {
+   "clue": 1
+  },
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:lucille_broussard",
+  "resident": "lucille_broussard",
+  "ambition": "column_man",
+  "cash": 4400,
+  "bound": false,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:sister_odessa",
+  "resident": "sister_odessa",
+  "ambition": "choir",
+  "cash": 1000,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {
+   "singers": 3
+  },
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:axel_larsen",
+  "resident": "axel_larsen",
+  "ambition": "content",
+  "cash": 3500,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:stan_kowalski",
+  "resident": "stan_kowalski",
+  "ambition": "office",
+  "cash": 1200,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {
+   "votes": 9
+  },
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:josef_nowak",
+  "resident": "josef_nowak",
+  "ambition": "shopkeeper",
+  "cash": 5500,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:ruby_lamar",
+  "resident": "ruby_lamar",
+  "ambition": "keep_house",
+  "cash": 12000,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:hiram_stokes",
+  "resident": "hiram_stokes",
+  "ambition": "content",
+  "cash": 23000,
+  "bound": false,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:josie_kemp",
+  "resident": "josie_kemp",
+  "ambition": "column_man",
+  "cash": 1600,
+  "bound": false,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:nora_lyle",
+  "resident": "nora_lyle",
+  "ambition": "settle_up",
+  "cash": 1300,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:dot_kimball",
+  "resident": "dot_kimball",
+  "ambition": "typist",
+  "cash": 600,
+  "bound": false,
+  "love": "",
+  "mouths": 0,
+  "tally": {
+   "lesson": 3
+  },
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:fern_ottley",
+  "resident": "fern_ottley",
+  "ambition": "shopkeeper",
+  "cash": 4800,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:cricket_malloy",
+  "resident": "cricket_malloy",
+  "ambition": "wheels",
+  "cash": 5200,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:grace_brown",
+  "resident": "grace_brown",
+  "ambition": "watch",
+  "cash": 3800,
+  "bound": false,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:ola_benton",
+  "resident": "ola_benton",
+  "ambition": "shopkeeper",
+  "cash": 6100,
+  "bound": false,
+  "love": "",
+  "mouths": 0,
+  "tally": {
+   "mended": 1
+  },
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:earl_dunaway",
+  "resident": "earl_dunaway",
+  "ambition": "racer",
+  "cash": 1200,
+  "bound": false,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:isaiah_booker",
+  "resident": "isaiah_booker",
+  "ambition": "office",
+  "cash": 500,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {
+   "votes": 11
+  },
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:mae_caldwell",
+  "resident": "mae_caldwell",
+  "ambition": "west",
+  "cash": 400,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:calvin_tate",
+  "resident": "calvin_tate",
+  "ambition": "shopkeeper",
+  "cash": 1900,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:dixie_rowe",
+  "resident": "dixie_rowe",
+  "ambition": "marathon",
+  "cash": 2700,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:leland_frye",
+  "resident": "leland_frye",
+  "ambition": "sweetheart",
+  "cash": 3400,
+  "bound": true,
+  "love": "dot_kimball",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:cora_pritchard",
+  "resident": "cora_pritchard",
+  "ambition": "racer",
+  "cash": 700,
+  "bound": false,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:augusta_bell",
+  "resident": "augusta_bell",
+  "ambition": "content",
+  "cash": 300,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:birdie_malone",
+  "resident": "birdie_malone",
+  "ambition": "feed_street",
+  "cash": 1700,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:pearl_washington",
+  "resident": "pearl_washington",
+  "ambition": "content",
+  "cash": 8500,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:nell_ortega",
+  "resident": "nell_ortega",
+  "ambition": "feed_street",
+  "cash": 2000,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:lupe_ortega",
+  "resident": "lupe_ortega",
+  "ambition": "keep_house",
+  "cash": 600,
+  "bound": false,
+  "love": "",
+  "mouths": 2,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:tomas_ortega",
+  "resident": "tomas_ortega",
+  "ambition": "send_home",
+  "cash": 1400,
+  "bound": false,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:tully_banks",
+  "resident": "tully_banks",
+  "ambition": "wheels",
+  "cash": 7500,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:wiley_tubbs",
+  "resident": "wiley_tubbs",
+  "ambition": "settle_up",
+  "cash": 800,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:mick_dolan",
+  "resident": "mick_dolan",
+  "ambition": "content",
+  "cash": 2900,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:ida_moon",
+  "resident": "ida_moon",
+  "ambition": "typist",
+  "cash": 100,
+  "bound": false,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:jeb_moon",
+  "resident": "jeb_moon",
+  "ambition": "flash",
+  "cash": 100,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:mags_holloway",
+  "resident": "mags_holloway",
+  "ambition": "content",
+  "cash": 2400,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:lou_holloway",
+  "resident": "lou_holloway",
+  "ambition": "shopkeeper",
+  "cash": 3800,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:eli_greer",
+  "resident": "eli_greer",
+  "ambition": "feed_street",
+  "cash": 900,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:zeke_malloy",
+  "resident": "zeke_malloy",
+  "ambition": "choir",
+  "cash": 1100,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:wilbur_teague",
+  "resident": "wilbur_teague",
+  "ambition": "sweetheart",
+  "cash": 1000,
+  "bound": false,
+  "love": "viola_crabtree",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:viola_crabtree",
+  "resident": "viola_crabtree",
+  "ambition": "keep_house",
+  "cash": 9000,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:effie_maddox",
+  "resident": "effie_maddox",
+  "ambition": "content",
+  "cash": 11000,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:horace_pell",
+  "resident": "horace_pell",
+  "ambition": "settle_up",
+  "cash": 300,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:homer_stiles",
+  "resident": "homer_stiles",
+  "ambition": "sweetheart",
+  "cash": 2200,
+  "bound": true,
+  "love": "lena_ostrander",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:hob_fitch",
+  "resident": "hob_fitch",
+  "ambition": "wheels",
+  "cash": 800,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:orval_stubbs",
+  "resident": "orval_stubbs",
+  "ambition": "content",
+  "cash": 1400,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:emma_parker",
+  "resident": "emma_parker",
+  "ambition": "keep_house",
+  "cash": 900,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:cumie_barrow",
+  "resident": "cumie_barrow",
+  "ambition": "keep_house",
+  "cash": 500,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:henry_barrow",
+  "resident": "henry_barrow",
+  "ambition": "keep_house",
+  "cash": 600,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:ivy_methvin",
+  "resident": "ivy_methvin",
+  "ambition": "settle_up",
+  "cash": 400,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:ava_methvin",
+  "resident": "ava_methvin",
+  "ambition": "content",
+  "cash": 200,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:frank_hamer",
+  "resident": "frank_hamer",
+  "ambition": "content",
+  "cash": 4000,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:wade_corley",
+  "resident": "wade_corley",
+  "ambition": "content",
+  "cash": 3000,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:arlo_finney",
+  "resident": "arlo_finney",
+  "ambition": "content",
+  "cash": 1200,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "life",
+  "id": "life:adele_winslow",
+  "resident": "adele_winslow",
+  "ambition": "content",
+  "cash": 300,
+  "bound": true,
+  "love": "",
+  "mouths": 0,
+  "tally": {},
+  "has": []
+ },
+ {
+  "kind": "method",
+  "id": "work",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "job",
+  "at": "work",
+  "hours": 9,
+  "when": "day",
+  "yield": [
+   170,
+   270
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "work",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "odd_jobs",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "all",
+  "at": "market,train_station,mill,camp",
+  "hours": 8,
+  "when": "day",
+  "yield": [
+   60,
+   190
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0.5,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "carry",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "soup_line",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "all",
+  "at": "church,camp",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   60,
+   90
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 2,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "stand",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "borrow",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "all",
+  "at": "haunt",
+  "hours": 2,
+  "when": "evening",
+  "yield": [
+   500,
+   1600
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 1.2,
+  "skill": "",
+  "min": 0,
+  "do": "borrow",
+  "look": "talk",
+  "crew": false,
+  "times": 1,
+  "gap": 480,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "dice",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "gambler",
+  "at": "speakeasy,dancehall",
+  "hours": 4,
+  "when": "evening",
+  "yield": [
+   100,
+   1500
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0.4,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "dice",
+  "look": "drink",
+  "crew": false,
+  "times": 0,
+  "gap": 30,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "pick_pockets",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "train_station,market,theatre,racetrack,dancehall",
+  "hours": 5,
+  "when": "day",
+  "yield": [
+   120,
+   900
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0.045,
+  "bad": 40,
+  "wrong": 0.9,
+  "low": 0,
+  "skill": "hands",
+  "min": 0,
+  "do": "lift",
+  "look": "loiter",
+  "crew": false,
+  "times": 0,
+  "gap": 20,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "con_game",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "hotel,train_station,bathhouse",
+  "hours": 7,
+  "when": "day",
+  "yield": [
+   400,
+   3800
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0.06,
+  "bad": 90,
+  "wrong": 1.1,
+  "low": 0,
+  "skill": "charm",
+  "min": 0.55,
+  "do": "con",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 60,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "strip_car",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "fence",
+  "hours": 5,
+  "when": "night",
+  "yield": [
+   1100,
+   2900
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0.1,
+  "bad": 110,
+  "wrong": 1.2,
+  "low": 0,
+  "skill": "wheels",
+  "min": 0.35,
+  "do": "strip",
+  "look": "wrench",
+  "crew": false,
+  "times": 0,
+  "gap": 90,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "burgle",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "target:store,cafe,gunsmith,clothing",
+  "hours": 4,
+  "when": "night",
+  "yield": [
+   25,
+   45
+  ],
+  "needs": [
+   {
+    "t": "have",
+    "k": "tools",
+    "n": 1
+   },
+   {
+    "t": "case",
+    "k": "store",
+    "n": 1
+   }
+  ],
+  "cost": 0,
+  "risk": 0.075,
+  "bad": 75,
+  "wrong": 1.2,
+  "low": 0,
+  "skill": "hands",
+  "min": 0,
+  "do": "rob",
+  "look": "sneak",
+  "crew": false,
+  "times": 0,
+  "gap": 84,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "stick_up",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "target:store,cafe,garage",
+  "hours": 2,
+  "when": "evening",
+  "yield": [
+   45,
+   70
+  ],
+  "needs": [
+   {
+    "t": "have",
+    "k": "gun",
+    "n": 1
+   },
+   {
+    "t": "case",
+    "k": "store",
+    "n": 1
+   }
+  ],
+  "cost": 0,
+  "risk": 0.12,
+  "bad": 115,
+  "wrong": 1.7,
+  "low": 0,
+  "skill": "guns",
+  "min": 0,
+  "do": "rob",
+  "look": "rob",
+  "crew": false,
+  "times": 0,
+  "gap": 110,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "crack_safe",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "target:jewelry,hotel,mill,speakeasy",
+  "hours": 6,
+  "when": "night",
+  "yield": [
+   30,
+   50
+  ],
+  "needs": [
+   {
+    "t": "have",
+    "k": "tools",
+    "n": 1
+   },
+   {
+    "t": "case",
+    "k": "safe",
+    "n": 1
+   }
+  ],
+  "cost": 0,
+  "risk": 0.06,
+  "bad": 150,
+  "wrong": 1.3,
+  "low": 0,
+  "skill": "hands",
+  "min": 0.6,
+  "do": "rob",
+  "look": "sneak",
+  "crew": false,
+  "times": 0,
+  "gap": 260,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "rob_bank",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "target:bank",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   14,
+   30
+  ],
+  "needs": [
+   {
+    "t": "have",
+    "k": "gun",
+    "n": 1
+   },
+   {
+    "t": "have",
+    "k": "car",
+    "n": 1
+   },
+   {
+    "t": "crew",
+    "k": "",
+    "n": 2
+   },
+   {
+    "t": "case",
+    "k": "bank",
+    "n": 1
+   }
+  ],
+  "cost": 0,
+  "risk": 0.2,
+  "bad": 300,
+  "wrong": 2.2,
+  "low": 0,
+  "skill": "guns",
+  "min": 0,
+  "do": "rob",
+  "look": "rob",
+  "crew": true,
+  "times": 0,
+  "gap": 300,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "hijack",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "roadside,bridge",
+  "hours": 5,
+  "when": "night",
+  "yield": [
+   7000,
+   19000
+  ],
+  "needs": [
+   {
+    "t": "have",
+    "k": "gun",
+    "n": 1
+   },
+   {
+    "t": "have",
+    "k": "car",
+    "n": 1
+   },
+   {
+    "t": "crew",
+    "k": "",
+    "n": 2
+   }
+  ],
+  "cost": 0,
+  "risk": 0.16,
+  "bad": 240,
+  "wrong": 1.4,
+  "low": 0,
+  "skill": "guns",
+  "min": 0,
+  "do": "hijack",
+  "look": "rob",
+  "crew": true,
+  "times": 0,
+  "gap": 260,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "run_corn",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "speakeasy,docks",
+  "hours": 6,
+  "when": "night",
+  "yield": [
+   800,
+   2100
+  ],
+  "needs": [
+   {
+    "t": "have",
+    "k": "car",
+    "n": 1
+   }
+  ],
+  "cost": 0,
+  "risk": 0.05,
+  "bad": 90,
+  "wrong": 0.6,
+  "low": 0,
+  "skill": "wheels",
+  "min": 0,
+  "do": "lift",
+  "look": "drive",
+  "crew": false,
+  "times": 0,
+  "gap": 44,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "sell_corn",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "corn",
+  "at": "speakeasy,cafe",
+  "hours": 7,
+  "when": "evening",
+  "yield": [
+   250,
+   330
+  ],
+  "needs": [
+   {
+    "t": "have",
+    "k": "truck",
+    "n": 1
+   },
+   {
+    "t": "tally",
+    "k": "route",
+    "n": 1
+   }
+  ],
+  "cost": 0,
+  "risk": 0.035,
+  "bad": 100,
+  "wrong": 0.6,
+  "low": 0,
+  "skill": "wheels",
+  "min": 0,
+  "do": "route",
+  "look": "carry",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "collect_slips",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "numbers",
+  "at": "barber,market,cafe",
+  "hours": 6,
+  "when": "day",
+  "yield": [
+   90,
+   130
+  ],
+  "needs": [
+   {
+    "t": "tally",
+    "k": "runners",
+    "n": 1
+   }
+  ],
+  "cost": 0,
+  "risk": 0.03,
+  "bad": 60,
+  "wrong": 0.5,
+  "low": 0,
+  "skill": "charm",
+  "min": 0,
+  "do": "book",
+  "look": "count",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "envelope",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "law",
+  "at": "speakeasy",
+  "hours": 2,
+  "when": "evening",
+  "yield": [
+   400,
+   1100
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0.03,
+  "bad": 90,
+  "wrong": 1.1,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "envelope",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 60,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "trade_goods",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "fence",
+  "at": "work",
+  "hours": 8,
+  "when": "day",
+  "yield": [
+   180,
+   420
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0.015,
+  "bad": 60,
+  "wrong": 0.6,
+  "low": 0,
+  "skill": "charm",
+  "min": 0,
+  "do": "trade",
+  "look": "count",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "buy_gun",
+  "gives": {
+   "t": "have",
+   "k": "gun",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "gunsmith,fence",
+  "hours": 1,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 1800
+   }
+  ],
+  "cost": 1800,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "buy",
+  "look": "buy",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "buy_tools",
+  "gives": {
+   "t": "have",
+   "k": "tools",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "store,garage",
+  "hours": 1,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 900
+   }
+  ],
+  "cost": 900,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "buy",
+  "look": "buy",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "buy_old_car",
+  "gives": {
+   "t": "have",
+   "k": "car",
+   "n": 1
+  },
+  "who": "all",
+  "at": "fence,garage",
+  "hours": 2,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 3800
+   }
+  ],
+  "cost": 3800,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "buy",
+  "look": "buy",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "buy_car",
+  "gives": {
+   "t": "have",
+   "k": "motor",
+   "n": 1
+  },
+  "who": "all",
+  "at": "garage",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 16500
+   }
+  ],
+  "cost": 16500,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "buy",
+  "look": "buy",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "steal_car",
+  "gives": {
+   "t": "have",
+   "k": "car",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "theatre,hotel,dancehall",
+  "hours": 2,
+  "when": "night",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0.09,
+  "bad": 110,
+  "wrong": 1.2,
+  "low": 0,
+  "skill": "wheels",
+  "min": 0,
+  "do": "steal",
+  "look": "sneak",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "buy_truck",
+  "gives": {
+   "t": "have",
+   "k": "truck",
+   "n": 1
+  },
+  "who": "all",
+  "at": "garage",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 21000
+   }
+  ],
+  "cost": 21000,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "buy",
+  "look": "buy",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "buy_still",
+  "gives": {
+   "t": "have",
+   "k": "still",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "fence,mill",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 4000
+   }
+  ],
+  "cost": 4000,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "buy",
+  "look": "buy",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "buy_ring",
+  "gives": {
+   "t": "have",
+   "k": "ring",
+   "n": 1
+  },
+  "who": "all",
+  "at": "jewelry,fence",
+  "hours": 1,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 2200
+   }
+  ],
+  "cost": 2200,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "buy",
+  "look": "buy",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "rent_stall",
+  "gives": {
+   "t": "have",
+   "k": "stall",
+   "n": 1
+  },
+  "who": "all",
+  "at": "market,store",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 9000
+   }
+  ],
+  "cost": 9000,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "buy",
+  "look": "buy",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "sign_lease",
+  "gives": {
+   "t": "have",
+   "k": "store",
+   "n": 1
+  },
+  "who": "all",
+  "at": "courthouse,bank",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 26000
+   }
+  ],
+  "cost": 26000,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "buy",
+  "look": "buy",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "look_over",
+  "gives": {
+   "t": "case",
+   "k": "store",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "scout:store,cafe,garage,gunsmith,clothing",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0.01,
+  "bad": 10,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "scout",
+  "look": "watch",
+  "crew": false,
+  "times": 0,
+  "gap": 20,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "look_over_safe",
+  "gives": {
+   "t": "case",
+   "k": "safe",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "scout:jewelry,hotel,mill,speakeasy",
+  "hours": 4,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0.01,
+  "bad": 10,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "scout",
+  "look": "watch",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "look_over_bank",
+  "gives": {
+   "t": "case",
+   "k": "bank",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "scout:bank",
+  "hours": 4,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0.02,
+  "bad": 10,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "scout",
+  "look": "watch",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "find_partner",
+  "gives": {
+   "t": "crew",
+   "k": "",
+   "n": 2
+  },
+  "who": "crook",
+  "at": "haunt",
+  "hours": 3,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0.01,
+  "bad": 20,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "recruit",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 44,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "lie_low",
+  "gives": {
+   "t": "cool",
+   "k": "",
+   "n": 1
+  },
+  "who": "all",
+  "at": "home",
+  "hours": 20,
+  "when": "any",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "hide",
+  "look": "hide",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "out_of_town",
+  "gives": {
+   "t": "cool",
+   "k": "",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "away",
+  "hours": 30,
+  "when": "any",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 600
+   }
+  ],
+  "cost": 600,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "hide",
+  "look": "travel",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "call_on",
+  "gives": {
+   "t": "tally",
+   "k": "court",
+   "n": 1
+  },
+  "who": "all",
+  "at": "love",
+  "hours": 3,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 40,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "court",
+  "look": "court",
+  "crew": false,
+  "times": 0,
+  "gap": 62,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "hire_runner",
+  "gives": {
+   "t": "tally",
+   "k": "runners",
+   "n": 1
+  },
+  "who": "numbers",
+  "at": "haunt",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 300
+   }
+  ],
+  "cost": 300,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "person",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 60,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "take_bets",
+  "gives": {
+   "t": "tally",
+   "k": "book",
+   "n": 1
+  },
+  "who": "numbers",
+  "at": "barber,market,cafe",
+  "hours": 6,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "tally",
+    "k": "runners",
+    "n": 1
+   }
+  ],
+  "cost": 0,
+  "risk": 0.02,
+  "bad": 60,
+  "wrong": 0.4,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "book",
+  "look": "count",
+  "crew": false,
+  "times": 0,
+  "gap": 20,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "find_customer",
+  "gives": {
+   "t": "tally",
+   "k": "route",
+   "n": 1
+  },
+  "who": "corn",
+  "at": "speakeasy,cafe,store,hotel",
+  "hours": 4,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0.02,
+  "bad": 40,
+  "wrong": 0.4,
+  "low": 0,
+  "skill": "charm",
+  "min": 0,
+  "do": "person",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 50,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "take_envelope",
+  "gives": {
+   "t": "tally",
+   "k": "envelopes",
+   "n": 1
+  },
+  "who": "law",
+  "at": "speakeasy",
+  "hours": 2,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0.03,
+  "bad": 90,
+  "wrong": 1,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "envelope",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 60,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "open_a_safe",
+  "gives": {
+   "t": "tally",
+   "k": "safes",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "target:jewelry,hotel,mill,speakeasy",
+  "hours": 6,
+  "when": "night",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "have",
+    "k": "tools",
+    "n": 1
+   },
+   {
+    "t": "case",
+    "k": "safe",
+    "n": 1
+   }
+  ],
+  "cost": 0,
+  "risk": 0.06,
+  "bad": 150,
+  "wrong": 1.2,
+  "low": 0,
+  "skill": "hands",
+  "min": 0.6,
+  "do": "rob",
+  "look": "sneak",
+  "crew": false,
+  "times": 0,
+  "gap": 260,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "hold_up",
+  "gives": {
+   "t": "tally",
+   "k": "stickups",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "target:store,cafe,garage",
+  "hours": 2,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "have",
+    "k": "gun",
+    "n": 1
+   },
+   {
+    "t": "case",
+    "k": "store",
+    "n": 1
+   }
+  ],
+  "cost": 0,
+  "risk": 0.12,
+  "bad": 115,
+  "wrong": 1.5,
+  "low": 0,
+  "skill": "guns",
+  "min": 0,
+  "do": "rob",
+  "look": "rob",
+  "crew": false,
+  "times": 0,
+  "gap": 110,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "take_a_bank",
+  "gives": {
+   "t": "tally",
+   "k": "banks",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "target:bank",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "have",
+    "k": "gun",
+    "n": 1
+   },
+   {
+    "t": "have",
+    "k": "car",
+    "n": 1
+   },
+   {
+    "t": "crew",
+    "k": "",
+    "n": 2
+   },
+   {
+    "t": "case",
+    "k": "bank",
+    "n": 1
+   }
+  ],
+  "cost": 0,
+  "risk": 0.2,
+  "bad": 300,
+  "wrong": 2,
+  "low": 0,
+  "skill": "guns",
+  "min": 0,
+  "do": "rob",
+  "look": "rob",
+  "crew": true,
+  "times": 0,
+  "gap": 300,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "write_to_paper",
+  "gives": {
+   "t": "tally",
+   "k": "ink",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "newspaper,train_station",
+  "hours": 2,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "tally",
+    "k": "stickups",
+    "n": 1
+   }
+  ],
+  "cost": 0,
+  "risk": 0.03,
+  "bad": 60,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "ink",
+  "look": "write",
+  "crew": false,
+  "times": 0,
+  "gap": 120,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "take_car",
+  "gives": {
+   "t": "tally",
+   "k": "cars",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "theatre,hotel,dancehall,train_station",
+  "hours": 3,
+  "when": "night",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0.075,
+  "bad": 110,
+  "wrong": 1.1,
+  "low": 0,
+  "skill": "wheels",
+  "min": 0,
+  "do": "strip",
+  "look": "sneak",
+  "crew": false,
+  "times": 0,
+  "gap": 96,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "ask_singer",
+  "gives": {
+   "t": "tally",
+   "k": "singers",
+   "n": 1
+  },
+  "who": "all",
+  "at": "church,market,cafe",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "charm",
+  "min": 0,
+  "do": "person",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 50,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "practise",
+  "gives": {
+   "t": "tally",
+   "k": "practice",
+   "n": 1
+  },
+  "who": "all",
+  "at": "church",
+  "hours": 3,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "sing",
+  "crew": false,
+  "times": 0,
+  "gap": 60,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "shake_hands",
+  "gives": {
+   "t": "tally",
+   "k": "votes",
+   "n": 1
+  },
+  "who": "all",
+  "at": "market,church,train_station,cafe",
+  "hours": 4,
+  "when": "day",
+  "yield": [
+   2,
+   6
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "charm",
+  "min": 0,
+  "do": "votes",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 44,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "free_supper",
+  "gives": {
+   "t": "tally",
+   "k": "votes",
+   "n": 1
+  },
+  "who": "all",
+  "at": "church,dancehall",
+  "hours": 4,
+  "when": "evening",
+  "yield": [
+   8,
+   18
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 900
+   }
+  ],
+  "cost": 900,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "charm",
+  "min": 0,
+  "do": "votes",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 96,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "ask_about",
+  "gives": {
+   "t": "tally",
+   "k": "clue",
+   "n": 1
+  },
+  "who": "all",
+  "at": "speakeasy,cafe,barber,market",
+  "hours": 3,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0.02,
+  "bad": 40,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "clue",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 62,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "ask_neighbour",
+  "gives": {
+   "t": "tally",
+   "k": "watchmen",
+   "n": 1
+  },
+  "who": "all",
+  "at": "store,church,barber",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "charm",
+  "min": 0,
+  "do": "person",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 50,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "walk_beat",
+  "gives": {
+   "t": "tally",
+   "k": "patrol",
+   "n": 1
+  },
+  "who": "all",
+  "at": "town",
+  "hours": 5,
+  "when": "night",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0.02,
+  "bad": 60,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "patrol",
+  "look": "patrol",
+  "crew": false,
+  "times": 0,
+  "gap": 44,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "write_piece",
+  "gives": {
+   "t": "tally",
+   "k": "column",
+   "n": 1
+  },
+  "who": "all",
+  "at": "newspaper,home",
+  "hours": 5,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "column",
+  "look": "write",
+  "crew": false,
+  "times": 0,
+  "gap": 62,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "lesson",
+  "gives": {
+   "t": "tally",
+   "k": "lesson",
+   "n": 1
+  },
+  "who": "all",
+  "at": "haunt",
+  "hours": 3,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 50
+   }
+  ],
+  "cost": 50,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "write",
+  "crew": false,
+  "times": 0,
+  "gap": 44,
+  "tale": "lesson"
+ },
+ {
+  "kind": "method",
+  "id": "honest_day",
+  "gives": {
+   "t": "tally",
+   "k": "straight",
+   "n": 1
+  },
+  "who": "all",
+  "at": "mill,market,train_station,garage",
+  "hours": 9,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0.4,
+  "skill": "",
+  "min": 0,
+  "do": "straight",
+  "look": "carry",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "give_plate",
+  "gives": {
+   "t": "tally",
+   "k": "fed",
+   "n": 1
+  },
+  "who": "all",
+  "at": "camp,church",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 120
+   }
+  ],
+  "cost": 120,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "feed",
+  "look": "carry",
+  "crew": false,
+  "times": 0,
+  "gap": 62,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "mend",
+  "gives": {
+   "t": "tally",
+   "k": "mended",
+   "n": 1
+  },
+  "who": "all",
+  "at": "home",
+  "hours": 5,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 200
+   }
+  ],
+  "cost": 200,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "wrench",
+  "crew": false,
+  "times": 0,
+  "gap": 62,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "leave_for_good",
+  "gives": {
+   "t": "gone",
+   "k": "",
+   "n": 1
+  },
+  "who": "all",
+  "at": "home",
+  "hours": 4,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 12000
+   }
+  ],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "leave",
+  "look": "travel",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "send_money",
+  "gives": {
+   "t": "tally",
+   "k": "sent",
+   "n": 1
+  },
+  "who": "all",
+  "at": "train_station,store",
+  "hours": 1,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 1500
+   }
+  ],
+  "cost": 1500,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "write",
+  "crew": false,
+  "times": 0,
+  "gap": 120,
+  "tale": "sent"
+ },
+ {
+  "kind": "method",
+  "id": "train_horse",
+  "gives": {
+   "t": "tally",
+   "k": "trained",
+   "n": 1
+  },
+  "who": "all",
+  "at": "racetrack,ranch",
+  "hours": 5,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 250
+   }
+  ],
+  "cost": 250,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "carry",
+  "crew": false,
+  "times": 0,
+  "gap": 62,
+  "tale": "trained"
+ },
+ {
+  "kind": "method",
+  "id": "run_race",
+  "gives": {
+   "t": "tally",
+   "k": "races",
+   "n": 1
+  },
+  "who": "all",
+  "at": "racetrack",
+  "hours": 5,
+  "when": "day",
+  "yield": [
+   900,
+   3800
+  ],
+  "needs": [
+   {
+    "t": "tally",
+    "k": "trained",
+    "n": 3
+   }
+  ],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "wheels",
+  "min": 0,
+  "do": "contest",
+  "look": "watch",
+  "crew": false,
+  "times": 0,
+  "gap": 160,
+  "tale": "race"
+ },
+ {
+  "kind": "method",
+  "id": "rehearse",
+  "gives": {
+   "t": "tally",
+   "k": "rehearsed",
+   "n": 1
+  },
+  "who": "all",
+  "at": "dancehall,speakeasy",
+  "hours": 3,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "dance",
+  "crew": false,
+  "times": 0,
+  "gap": 62,
+  "tale": "rehearsed"
+ },
+ {
+  "kind": "method",
+  "id": "marathon",
+  "gives": {
+   "t": "tally",
+   "k": "marathon",
+   "n": 1
+  },
+  "who": "all",
+  "at": "dancehall",
+  "hours": 30,
+  "when": "evening",
+  "yield": [
+   4000,
+   9000
+  ],
+  "needs": [
+   {
+    "t": "tally",
+    "k": "rehearsed",
+    "n": 4
+   }
+  ],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "charm",
+  "min": 0,
+  "do": "contest",
+  "look": "dance",
+  "crew": false,
+  "times": 0,
+  "gap": 300,
+  "tale": "marathon"
+ },
+ {
+  "kind": "method",
+  "id": "buy_land",
+  "gives": {
+   "t": "have",
+   "k": "land",
+   "n": 1
+  },
+  "who": "all",
+  "at": "courthouse,bank",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 42000
+   }
+  ],
+  "cost": 42000,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "buy",
+  "look": "buy",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "talk_it_out",
+  "gives": {
+   "t": "even",
+   "k": "",
+   "n": 1
+  },
+  "who": "all",
+  "at": "who",
+  "hours": 2,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 1.5,
+  "skill": "",
+  "min": 0,
+  "do": "peace",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "beat_him",
+  "gives": {
+   "t": "even",
+   "k": "",
+   "n": 1
+  },
+  "who": "all",
+  "at": "who",
+  "hours": 1,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0.22,
+  "bad": 60,
+  "wrong": 1.2,
+  "low": 0,
+  "skill": "guns",
+  "min": 0,
+  "do": "beat",
+  "look": "fight",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "tell_the_law",
+  "gives": {
+   "t": "even",
+   "k": "",
+   "n": 1
+  },
+  "who": "all",
+  "at": "police",
+  "hours": 2,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0.3,
+  "low": 0.8,
+  "skill": "",
+  "min": 0,
+  "do": "inform",
+  "look": "phone",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "shoot_him",
+  "gives": {
+   "t": "even",
+   "k": "",
+   "n": 1
+  },
+  "who": "killer",
+  "at": "who",
+  "hours": 1,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "have",
+    "k": "gun",
+    "n": 1
+   }
+  ],
+  "cost": 0,
+  "risk": 0.3,
+  "bad": 300,
+  "wrong": 2.6,
+  "low": 0,
+  "skill": "guns",
+  "min": 0,
+  "do": "shoot",
+  "look": "fight",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "sell_him",
+  "gives": {
+   "t": "sold",
+   "k": "",
+   "n": 1
+  },
+  "who": "all",
+  "at": "police",
+  "hours": 1,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0.8,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "inform",
+  "look": "phone",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "hold_him_up",
+  "gives": {
+   "t": "took",
+   "k": "",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "who",
+  "hours": 1,
+  "when": "night",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "have",
+    "k": "gun",
+    "n": 1
+   }
+  ],
+  "cost": 0,
+  "risk": 0.2,
+  "bad": 170,
+  "wrong": 1.4,
+  "low": 0,
+  "skill": "guns",
+  "min": 0,
+  "do": "ambush",
+  "look": "rob",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "warn_him",
+  "gives": {
+   "t": "warned",
+   "k": "",
+   "n": 1
+  },
+  "who": "all",
+  "at": "who",
+  "hours": 1,
+  "when": "any",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "warn",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "pay_back",
+  "gives": {
+   "t": "paid",
+   "k": "",
+   "n": 1
+  },
+  "who": "all",
+  "at": "who",
+  "hours": 1,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "repay",
+  "look": "count",
+  "crew": false,
+  "times": 0,
+  "gap": 0,
+  "tale": ""
+ },
+ {
+  "kind": "person",
+  "id": "finch_tolbert",
+  "name": "Finch Tolbert",
+  "preset": "drifter",
+  "age": 24,
+  "gender": "m",
+  "homeAt": {
+   "loc": "dallas",
+   "dx": 20,
+   "dz": 363
+  },
+  "haunt": "dallas_station",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.4,
+   "greed": 0.6,
+   "conscience": 0.3,
+   "warmth": 0.5,
+   "pride": 0.6,
+   "patience": 0.4,
+   "talk": 0.6
+  },
+  "skills": {
+   "hands": 0.8,
+   "guns": 0.1,
+   "wheels": 0.3,
+   "charm": 0.5
+  },
+  "cash": 700,
+  "ambition": "wheels",
+  "job": "",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Can take a watch off a man who is asking him the time. Walks past the Commerce Street lot every evening, on the far side, so as not to look keen."
+ },
+ {
+  "kind": "person",
+  "id": "dutch_ambler",
+  "name": "Dutch Ambler",
+  "preset": "gangster",
+  "age": 38,
+  "gender": "m",
+  "homeAt": {
+   "loc": "dallas",
+   "dx": -302,
+   "dz": 20
+  },
+  "haunt": "dallas_speakeasy",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.6,
+   "greed": 0.8,
+   "conscience": 0.2,
+   "warmth": 0.4,
+   "pride": 0.7,
+   "patience": 0.6,
+   "talk": 0.3
+  },
+  "skills": {
+   "hands": 0.2,
+   "guns": 0.5,
+   "wheels": 0.8,
+   "charm": 0.6
+  },
+  "cash": 9000,
+  "ambition": "county",
+  "job": "",
+  "crew": [],
+  "feel": {
+   "vernon_sayles": -20
+  },
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [
+   "car"
+  ],
+  "tally": {},
+  "bio": "Sells what the law says nobody may drink. Keeps a map of the county with a pin for every back door, and dusts it."
+ },
+ {
+  "kind": "person",
+  "id": "lyman_ost",
+  "name": "Lyman Ost",
+  "preset": "man_town",
+  "age": 52,
+  "gender": "m",
+  "homeAt": {
+   "loc": "dallas",
+   "dx": -20,
+   "dz": -304
+  },
+  "haunt": "dallas_cafe",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.5,
+   "greed": 0.5,
+   "conscience": 0.4,
+   "warmth": 0.4,
+   "pride": 0.4,
+   "patience": 0.9,
+   "talk": 0.1
+  },
+  "skills": {
+   "hands": 0.9,
+   "guns": 0.1,
+   "wheels": 0.3,
+   "charm": 0.3
+  },
+  "cash": 6000,
+  "ambition": "safe_man",
+  "job": "",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [
+   "tools"
+  ],
+  "tally": {},
+  "bio": "A clock repairer whose clocks are always ready a day early. Has opened thirty-one boxes and been in the paper for none of them."
+ },
+ {
+  "kind": "person",
+  "id": "ray_gandy",
+  "name": "Ray Gandy",
+  "preset": "farmer",
+  "age": 23,
+  "gender": "m",
+  "homeAt": {
+   "loc": "grapevine_store",
+   "dx": 0,
+   "dz": 0
+  },
+  "haunt": "grapevine_store",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.7,
+   "greed": 0.6,
+   "conscience": 0.3,
+   "warmth": 0.4,
+   "pride": 0.9,
+   "patience": 0.2,
+   "talk": 0.8
+  },
+  "skills": {
+   "hands": 0.2,
+   "guns": 0.5,
+   "wheels": 0.6,
+   "charm": 0.4
+  },
+  "cash": 1100,
+  "ambition": "headlines",
+  "job": "",
+  "crew": [
+   "dale_gandy"
+  ],
+  "feel": {
+   "dale_gandy": 80
+  },
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Cuts the two of them out of the newspaper and keeps them in a cigar box. Practises the hat."
+ },
+ {
+  "kind": "person",
+  "id": "dale_gandy",
+  "name": "Dale Gandy",
+  "preset": "farmer",
+  "age": 20,
+  "gender": "m",
+  "homeAt": {
+   "loc": "grapevine_store",
+   "dx": 0,
+   "dz": 0
+  },
+  "haunt": "grapevine_store",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.4,
+   "greed": 0.3,
+   "conscience": 0.6,
+   "warmth": 0.7,
+   "pride": 0.3,
+   "patience": 0.4,
+   "talk": 0.4
+  },
+  "skills": {
+   "hands": 0.3,
+   "guns": 0.6,
+   "wheels": 0.7,
+   "charm": 0.3
+  },
+  "cash": 900,
+  "ambition": "headlines",
+  "job": "",
+  "crew": [
+   "ray_gandy"
+  ],
+  "feel": {
+   "ray_gandy": 75
+  },
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Better shot than his brother and would rather nobody knew. Said yes to this in a hayloft and has been meaning to bring it up since."
+ },
+ {
+  "kind": "person",
+  "id": "vernon_sayles",
+  "name": "Deputy Vernon Sayles",
+  "preset": "deputy",
+  "age": 41,
+  "gender": "m",
+  "homeAt": {
+   "loc": "joplin",
+   "dx": 176,
+   "dz": -8
+  },
+  "haunt": "joplin_saloon",
+  "side": "law",
+  "traits": {
+   "nerve": 0.5,
+   "greed": 0.9,
+   "conscience": 0.2,
+   "warmth": 0.3,
+   "pride": 0.7,
+   "patience": 0.6,
+   "talk": 0.4
+  },
+  "skills": {
+   "hands": 0.2,
+   "guns": 0.6,
+   "wheels": 0.5,
+   "charm": 0.6
+  },
+  "cash": 14000,
+  "ambition": "badge",
+  "job": "joplin_police",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [
+   "gun",
+   "car"
+  ],
+  "tally": {},
+  "bio": "Finds a bottle in every place that does not pay him and none in any place that does."
+ },
+ {
+  "kind": "person",
+  "id": "cass_wetherby",
+  "name": "Cass Wetherby",
+  "preset": "man_town",
+  "age": 49,
+  "gender": "m",
+  "homeAt": {
+   "loc": "shreveport_docks",
+   "dx": 0,
+   "dz": 0
+  },
+  "haunt": "shreveport_docks",
+  "side": "fence",
+  "traits": {
+   "nerve": 0.3,
+   "greed": 0.8,
+   "conscience": 0.3,
+   "warmth": 0.4,
+   "pride": 0.5,
+   "patience": 0.8,
+   "talk": 0.2
+  },
+  "skills": {
+   "hands": 0.4,
+   "guns": 0.1,
+   "wheels": 0.4,
+   "charm": 0.8
+  },
+  "cash": 21000,
+  "ambition": "respectable",
+  "job": "shreveport_fence",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [
+   "tools"
+  ],
+  "tally": {},
+  "bio": "Never asks where. Always asks how soon. Wants a shop where people come in by the front."
+ },
+ {
+  "kind": "person",
+  "id": "leona_marsh",
+  "name": "Leona Marsh",
+  "preset": "woman_town",
+  "age": 44,
+  "gender": "f",
+  "homeAt": {
+   "loc": "dallas",
+   "dx": 255,
+   "dz": 24
+  },
+  "haunt": "dallas_barber",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.6,
+   "greed": 0.6,
+   "conscience": 0.5,
+   "warmth": 0.6,
+   "pride": 0.7,
+   "patience": 0.7,
+   "talk": 0.4
+  },
+  "skills": {
+   "hands": 0.3,
+   "guns": 0.1,
+   "wheels": 0.2,
+   "charm": 0.8
+  },
+  "cash": 3500,
+  "ambition": "numbers",
+  "job": "",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 2,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Widow. Carries four hundred bets a day in her head, since a head cannot be found in a raid."
+ },
+ {
+  "kind": "person",
+  "id": "hollis_quade",
+  "name": "Hollis Quade",
+  "preset": "gangster",
+  "age": 34,
+  "gender": "m",
+  "homeAt": {
+   "loc": "joplin",
+   "dx": -137,
+   "dz": 24
+  },
+  "haunt": "joplin_saloon",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.9,
+   "greed": 0.7,
+   "conscience": 0.1,
+   "warmth": 0.2,
+   "pride": 0.6,
+   "patience": 0.3,
+   "talk": 0.3
+  },
+  "skills": {
+   "hands": 0.3,
+   "guns": 0.9,
+   "wheels": 0.5,
+   "charm": 0.2
+  },
+  "cash": 2500,
+  "ambition": "big_job",
+  "job": "",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": true,
+  "has": [
+   "gun"
+  ],
+  "tally": {},
+  "bio": "Came back from somewhere with money and no story. Sits facing the door and does not notice that he does."
+ },
+ {
+  "kind": "person",
+  "id": "birch_nolan",
+  "name": "Birch Nolan",
+  "preset": "worker",
+  "age": 29,
+  "gender": "m",
+  "homeAt": {
+   "loc": "joplin",
+   "dx": 0,
+   "dz": 182
+  },
+  "haunt": "commerce_garage",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.5,
+   "greed": 0.5,
+   "conscience": 0.4,
+   "warmth": 0.5,
+   "pride": 0.5,
+   "patience": 0.5,
+   "talk": 0.5
+  },
+  "skills": {
+   "hands": 0.4,
+   "guns": 0.2,
+   "wheels": 0.9,
+   "charm": 0.4
+  },
+  "cash": 1800,
+  "ambition": "garage_king",
+  "job": "commerce_garage",
+  "crew": [],
+  "feel": {
+   "hiram_stokes": 30
+  },
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Fixes them by day for Mr. Stokes and moves them by night for himself. Mr. Stokes says he has never seen such an interest."
+ },
+ {
+  "kind": "person",
+  "id": "mavis_treadway",
+  "name": "Mavis Treadway",
+  "preset": "woman_town",
+  "age": 31,
+  "gender": "f",
+  "homeAt": {
+   "loc": "dallas_hotel",
+   "dx": 0,
+   "dz": 0
+  },
+  "haunt": "dallas_hotel",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.6,
+   "greed": 0.7,
+   "conscience": 0.3,
+   "warmth": 0.4,
+   "pride": 0.7,
+   "patience": 0.6,
+   "talk": 0.5
+  },
+  "skills": {
+   "hands": 0.5,
+   "guns": 0.1,
+   "wheels": 0.4,
+   "charm": 0.9
+  },
+  "cash": 4800,
+  "ambition": "west",
+  "job": "",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Has been a widow four times, never married. Sells shares in a dry well to men who would be ashamed to tell the police."
+ },
+ {
+  "kind": "person",
+  "id": "otis_kell",
+  "name": "Otis Kell",
+  "preset": "worker",
+  "age": 36,
+  "gender": "m",
+  "homeAt": {
+   "loc": "west_dallas",
+   "dx": -12,
+   "dz": 145
+  },
+  "haunt": "west_dallas_store",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.5,
+   "greed": 0.4,
+   "conscience": 0.5,
+   "warmth": 0.6,
+   "pride": 0.5,
+   "patience": 0.4,
+   "talk": 0.4
+  },
+  "skills": {
+   "hands": 0.3,
+   "guns": 0.5,
+   "wheels": 0.5,
+   "charm": 0.3
+  },
+  "cash": 400,
+  "ambition": "straight",
+  "job": "",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 1,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {
+   "straight": 3
+  },
+  "bio": "Four years for a grocery. Out since the winter. Has a room, a shovel, and two old friends who keep asking him to supper."
+ },
+ {
+  "kind": "person",
+  "id": "ned_carrow",
+  "name": "Ned Carrow",
+  "preset": "gangster",
+  "age": 42,
+  "gender": "m",
+  "homeAt": {
+   "loc": "kilgore_saloon",
+   "dx": 0,
+   "dz": 0
+  },
+  "haunt": "kilgore_saloon",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.7,
+   "greed": 0.8,
+   "conscience": 0.2,
+   "warmth": 0.3,
+   "pride": 0.5,
+   "patience": 0.3,
+   "talk": 0.6
+  },
+  "skills": {
+   "hands": 0.3,
+   "guns": 0.6,
+   "wheels": 0.4,
+   "charm": 0.6
+  },
+  "cash": 5500,
+  "ambition": "flash",
+  "job": "",
+  "crew": [],
+  "feel": {
+   "dutch_ambler": -10
+  },
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": true,
+  "has": [
+   "gun"
+  ],
+  "tally": {},
+  "bio": "Cards, mostly. When the cards go wrong he goes for a walk, and somebody else is short."
+ },
+ {
+  "kind": "person",
+  "id": "tess_rowan",
+  "name": "Tess Rowan",
+  "preset": "woman_town",
+  "age": 27,
+  "gender": "f",
+  "homeAt": {
+   "loc": "joplin",
+   "dx": -16,
+   "dz": 148
+  },
+  "haunt": "joplin_saloon",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.8,
+   "greed": 0.6,
+   "conscience": 0.4,
+   "warmth": 0.4,
+   "pride": 0.6,
+   "patience": 0.5,
+   "talk": 0.2
+  },
+  "skills": {
+   "hands": 0.4,
+   "guns": 0.6,
+   "wheels": 0.9,
+   "charm": 0.5
+  },
+  "cash": 2200,
+  "ambition": "west",
+  "job": "",
+  "crew": [
+   "hollis_quade"
+  ],
+  "feel": {
+   "hollis_quade": 15
+  },
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Drives. Does not go in, does not ask, has never once been late. Is saving for somewhere with a sea."
+ },
+ {
+  "kind": "person",
+  "id": "amos_dray",
+  "name": "Amos Dray",
+  "preset": "hobo",
+  "age": 58,
+  "gender": "m",
+  "homeAt": {
+   "loc": "hoover_camp",
+   "dx": 0,
+   "dz": 0
+  },
+  "haunt": "dallas_market",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.3,
+   "greed": 0.3,
+   "conscience": 0.5,
+   "warmth": 0.6,
+   "pride": 0.2,
+   "patience": 0.7,
+   "talk": 0.7
+  },
+  "skills": {
+   "hands": 0.7,
+   "guns": 0.1,
+   "wheels": 0.2,
+   "charm": 0.5
+  },
+  "cash": 200,
+  "ambition": "quiet_end",
+  "job": "",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {
+   "mended": 1
+  },
+  "bio": "The oldest pickpocket in Texas. His hands have started to shake, and he has told the young ones it is a technique."
+ },
+ {
+  "kind": "person",
+  "id": "willa_strand",
+  "name": "Willa Strand",
+  "preset": "woman_town",
+  "age": 35,
+  "gender": "f",
+  "homeAt": {
+   "loc": "boise_hotel",
+   "dx": 0,
+   "dz": 0
+  },
+  "haunt": "boise_store",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.6,
+   "greed": 0.5,
+   "conscience": 0.4,
+   "warmth": 0.5,
+   "pride": 0.6,
+   "patience": 0.6,
+   "talk": 0.3
+  },
+  "skills": {
+   "hands": 0.7,
+   "guns": 0.3,
+   "wheels": 0.5,
+   "charm": 0.5
+  },
+  "cash": 900,
+  "ambition": "homestead",
+  "job": "",
+  "crew": [],
+  "feel": {
+   "silas_crane": -60
+  },
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [
+   "tools"
+  ],
+  "tally": {},
+  "bio": "Used to own the farm that the bank's calendar has a picture of. Has been learning about locks, out of a library book."
+ },
+ {
+  "kind": "person",
+  "id": "pike_lomax",
+  "name": "Pike Lomax",
+  "preset": "gangster",
+  "age": 33,
+  "gender": "m",
+  "homeAt": {
+   "loc": "joplin_station",
+   "dx": 0,
+   "dz": 0
+  },
+  "haunt": "joplin_saloon",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.8,
+   "greed": 0.8,
+   "conscience": 0.1,
+   "warmth": 0.2,
+   "pride": 0.7,
+   "patience": 0.2,
+   "talk": 0.7
+  },
+  "skills": {
+   "hands": 0.2,
+   "guns": 0.8,
+   "wheels": 0.6,
+   "charm": 0.4
+  },
+  "cash": 3000,
+  "ambition": "big_job",
+  "job": "",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 18,
+  "wing": true,
+  "has": [
+   "gun"
+  ],
+  "tally": {},
+  "bio": "Got off the evening train with one bag, and it clanked."
+ },
+ {
+  "kind": "person",
+  "id": "jude_farrow",
+  "name": "Jude Farrow",
+  "preset": "drifter",
+  "age": 26,
+  "gender": "m",
+  "homeAt": {
+   "loc": "dallas_station",
+   "dx": 0,
+   "dz": 0
+  },
+  "haunt": "dallas_station",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.5,
+   "greed": 0.6,
+   "conscience": 0.4,
+   "warmth": 0.5,
+   "pride": 0.6,
+   "patience": 0.3,
+   "talk": 0.6
+  },
+  "skills": {
+   "hands": 0.7,
+   "guns": 0.2,
+   "wheels": 0.5,
+   "charm": 0.6
+  },
+  "cash": 300,
+  "ambition": "wheels",
+  "job": "",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 26,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Was a bank clerk. The bank went first."
+ },
+ {
+  "kind": "person",
+  "id": "corinne_vail",
+  "name": "Corinne Vail",
+  "preset": "woman_town",
+  "age": 39,
+  "gender": "f",
+  "homeAt": {
+   "loc": "dallas_hotel",
+   "dx": 0,
+   "dz": 0
+  },
+  "haunt": "dallas_hotel",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.6,
+   "greed": 0.8,
+   "conscience": 0.2,
+   "warmth": 0.3,
+   "pride": 0.8,
+   "patience": 0.7,
+   "talk": 0.2
+  },
+  "skills": {
+   "hands": 0.3,
+   "guns": 0.2,
+   "wheels": 0.4,
+   "charm": 0.9
+  },
+  "cash": 12000,
+  "ambition": "respectable",
+  "job": "",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 35,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Three trunks and four names. Only the trunks match."
+ },
+ {
+  "kind": "person",
+  "id": "walt_ruddock",
+  "name": "Walt Ruddock",
+  "preset": "worker",
+  "age": 45,
+  "gender": "m",
+  "homeAt": {
+   "loc": "kilgore_field",
+   "dx": 0,
+   "dz": 0
+  },
+  "haunt": "kilgore_saloon",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.6,
+   "greed": 0.6,
+   "conscience": 0.4,
+   "warmth": 0.4,
+   "pride": 0.5,
+   "patience": 0.5,
+   "talk": 0.4
+  },
+  "skills": {
+   "hands": 0.3,
+   "guns": 0.6,
+   "wheels": 0.6,
+   "charm": 0.3
+  },
+  "cash": 1400,
+  "ambition": "county",
+  "job": "",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 44,
+  "wing": false,
+  "has": [
+   "car"
+  ],
+  "tally": {},
+  "bio": "Hauled pipe until there was no pipe. A truck does not care what is in it."
+ },
+ {
+  "kind": "person",
+  "id": "silvan_teach",
+  "name": "Silvan Teach",
+  "preset": "man_town",
+  "age": 47,
+  "gender": "m",
+  "homeAt": {
+   "loc": "joplin",
+   "dx": 4,
+   "dz": -191
+  },
+  "haunt": "platte_doctor",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.4,
+   "greed": 0.6,
+   "conscience": 0.4,
+   "warmth": 0.3,
+   "pride": 0.5,
+   "patience": 0.8,
+   "talk": 0.1
+  },
+  "skills": {
+   "hands": 0.9,
+   "guns": 0.1,
+   "wheels": 0.3,
+   "charm": 0.4
+  },
+  "cash": 4000,
+  "ambition": "safe_man",
+  "job": "",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 52,
+  "wing": false,
+  "has": [
+   "tools"
+  ],
+  "tally": {},
+  "bio": "Installed half the safes in Missouri. The company let him go, and kept his drawings. He had kept his too."
+ },
+ {
+  "kind": "person",
+  "id": "roy_sample",
+  "name": "Roy Sample",
+  "preset": "farmer",
+  "age": 28,
+  "gender": "m",
+  "homeAt": {
+   "loc": "boise_hotel",
+   "dx": 0,
+   "dz": 0
+  },
+  "haunt": "boise_store",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.6,
+   "greed": 0.5,
+   "conscience": 0.5,
+   "warmth": 0.5,
+   "pride": 0.6,
+   "patience": 0.3,
+   "talk": 0.5
+  },
+  "skills": {
+   "hands": 0.2,
+   "guns": 0.6,
+   "wheels": 0.7,
+   "charm": 0.3
+  },
+  "cash": 500,
+  "ambition": "big_job",
+  "job": "",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 60,
+  "wing": false,
+  "has": [
+   "car"
+  ],
+  "tally": {},
+  "bio": "His father shook hands on a loan. Roy was holding the hat."
+ },
+ {
+  "kind": "person",
+  "id": "belle_ott",
+  "name": "Belle Ott",
+  "preset": "woman_town",
+  "age": 50,
+  "gender": "f",
+  "homeAt": {
+   "loc": "juke_joint",
+   "dx": 0,
+   "dz": 0
+  },
+  "haunt": "juke_joint",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.5,
+   "greed": 0.6,
+   "conscience": 0.5,
+   "warmth": 0.6,
+   "pride": 0.5,
+   "patience": 0.7,
+   "talk": 0.5
+  },
+  "skills": {
+   "hands": 0.3,
+   "guns": 0.2,
+   "wheels": 0.3,
+   "charm": 0.8
+  },
+  "cash": 2800,
+  "ambition": "numbers",
+  "job": "",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 70,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Has run a boarding house, a laundry and a raffle, and says it was always the raffle."
+ },
+ {
+  "kind": "person",
+  "id": "cal_weems",
+  "name": "Cal Weems",
+  "preset": "drifter",
+  "age": 31,
+  "gender": "m",
+  "homeAt": {
+   "loc": "gibsland_store",
+   "dx": 0,
+   "dz": 0
+  },
+  "haunt": "gibsland_cafe",
+  "side": "crook",
+  "traits": {
+   "nerve": 0.7,
+   "greed": 0.6,
+   "conscience": 0.3,
+   "warmth": 0.4,
+   "pride": 0.6,
+   "patience": 0.3,
+   "talk": 0.5
+  },
+  "skills": {
+   "hands": 0.4,
+   "guns": 0.6,
+   "wheels": 0.7,
+   "charm": 0.4
+  },
+  "cash": 600,
+  "ambition": "garage_king",
+  "job": "",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 80,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Asks how a car runs before he asks how you are."
+ },
+ {
+  "kind": "person",
+  "id": "arthur_bligh",
+  "name": "Arthur Bligh",
+  "preset": "worker",
+  "age": 34,
+  "gender": "m",
+  "homeAt": {
+   "loc": "dallas",
+   "dx": -4,
+   "dz": 286
+  },
+  "haunt": "dallas_market",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.4,
+   "greed": 0.4,
+   "conscience": 0.7,
+   "warmth": 0.6,
+   "pride": 0.5,
+   "patience": 0.7,
+   "talk": 0.4
+  },
+  "skills": {
+   "hands": 0.3,
+   "guns": 0.2,
+   "wheels": 0.5,
+   "charm": 0.5
+  },
+  "cash": 3100,
+  "ambition": "shopkeeper",
+  "job": "dallas_market",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {
+   "mended": 1
+  },
+  "bio": "Has priced every fitting of a shop he does not have. Can tell you what the bell costs."
+ },
+ {
+  "kind": "person",
+  "id": "hetty_lowe",
+  "name": "Hetty Lowe",
+  "preset": "waitress",
+  "age": 26,
+  "gender": "f",
+  "homeAt": {
+   "loc": "dallas",
+   "dx": -379,
+   "dz": -8
+  },
+  "haunt": "dallas_cafe",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.5,
+   "greed": 0.4,
+   "conscience": 0.6,
+   "warmth": 0.7,
+   "pride": 0.5,
+   "patience": 0.6,
+   "talk": 0.6
+  },
+  "skills": {
+   "hands": 0.2,
+   "guns": 0.1,
+   "wheels": 0.3,
+   "charm": 0.7
+  },
+  "cash": 2200,
+  "ambition": "typist",
+  "job": "dallas_cafe",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Takes the orders in shorthand. The cook has complained to the owner, in writing, which she typed for him."
+ },
+ {
+  "kind": "person",
+  "id": "tom_garrity",
+  "name": "Tom Garrity",
+  "preset": "worker",
+  "age": 28,
+  "gender": "m",
+  "homeAt": {
+   "loc": "dallas",
+   "dx": -20,
+   "dz": 314
+  },
+  "haunt": "dallas_market",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.5,
+   "greed": 0.3,
+   "conscience": 0.7,
+   "warmth": 0.7,
+   "pride": 0.4,
+   "patience": 0.4,
+   "talk": 0.3
+  },
+  "skills": {
+   "hands": 0.3,
+   "guns": 0.3,
+   "wheels": 0.6,
+   "charm": 0.4
+  },
+  "cash": 1600,
+  "ambition": "sweetheart",
+  "job": "dallas_station",
+  "crew": [],
+  "feel": {
+   "hetty_lowe": 55
+  },
+  "love": "hetty_lowe",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Unloads the night freight. Has a speech, and has given it to several horses."
+ },
+ {
+  "kind": "person",
+  "id": "edwin_pryor",
+  "name": "Edwin Pryor",
+  "preset": "man_town",
+  "age": 33,
+  "gender": "m",
+  "homeAt": {
+   "loc": "dallas",
+   "dx": 12,
+   "dz": -258
+  },
+  "haunt": "dallas_cafe",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.4,
+   "greed": 0.5,
+   "conscience": 0.6,
+   "warmth": 0.5,
+   "pride": 0.7,
+   "patience": 0.5,
+   "talk": 0.6
+  },
+  "skills": {
+   "hands": 0.2,
+   "guns": 0.1,
+   "wheels": 0.4,
+   "charm": 0.6
+  },
+  "cash": 5800,
+  "ambition": "sweetheart",
+  "job": "dallas_bank",
+  "crew": [],
+  "feel": {
+   "hetty_lowe": 45
+  },
+  "love": "hetty_lowe",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Second teller. Brings his own spoon. Leaves a nickel under the saucer and a remark on top of it."
+ },
+ {
+  "kind": "person",
+  "id": "cora_gaines",
+  "name": "Cora Gaines",
+  "preset": "woman_town",
+  "age": 37,
+  "gender": "f",
+  "homeAt": {
+   "loc": "west_dallas",
+   "dx": -20,
+   "dz": -170
+  },
+  "haunt": "west_dallas_church",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.5,
+   "greed": 0.2,
+   "conscience": 0.8,
+   "warmth": 0.8,
+   "pride": 0.5,
+   "patience": 0.7,
+   "talk": 0.5
+  },
+  "skills": {
+   "hands": 0.3,
+   "guns": 0.1,
+   "wheels": 0.2,
+   "charm": 0.7
+  },
+  "cash": 1200,
+  "ambition": "choir",
+  "job": "west_dallas_store",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {
+   "singers": 1
+  },
+  "bio": "Alto. Has lost two altos to California this spring, and blames the oranges."
+ },
+ {
+  "kind": "person",
+  "id": "lucas_harmon",
+  "name": "Lucas Harmon",
+  "preset": "farmer",
+  "age": 30,
+  "gender": "m",
+  "homeAt": {
+   "loc": "joplin",
+   "dx": 20,
+   "dz": 158
+  },
+  "haunt": "joplin_saloon",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.7,
+   "greed": 0.2,
+   "conscience": 0.6,
+   "warmth": 0.5,
+   "pride": 0.5,
+   "patience": 0.6,
+   "talk": 0.2
+  },
+  "skills": {
+   "hands": 0.3,
+   "guns": 0.6,
+   "wheels": 0.5,
+   "charm": 0.3
+  },
+  "cash": 2600,
+  "ambition": "brother",
+  "job": "commerce_mine",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "Wiley_Harmon",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "His brother Wiley was shot on the Commerce road for a pay envelope with eleven dollars in it. There was no trial. There was hardly an inquest."
+ },
+ {
+  "kind": "person",
+  "id": "ruth_ensley",
+  "name": "Ruth Ensley",
+  "preset": "woman_town",
+  "age": 42,
+  "gender": "f",
+  "homeAt": {
+   "loc": "dallas",
+   "dx": -24,
+   "dz": -318
+  },
+  "haunt": "dallas_court",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.6,
+   "greed": 0.3,
+   "conscience": 0.8,
+   "warmth": 0.6,
+   "pride": 0.7,
+   "patience": 0.7,
+   "talk": 0.4
+  },
+  "skills": {
+   "hands": 0.2,
+   "guns": 0.1,
+   "wheels": 0.4,
+   "charm": 0.8
+  },
+  "cash": 7000,
+  "ambition": "office",
+  "job": "dallas_court",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {
+   "votes": 6
+  },
+  "bio": "Files the county's papers and has read them. That was their mistake."
+ },
+ {
+  "kind": "person",
+  "id": "chester_boll",
+  "name": "Chester Boll",
+  "preset": "banker",
+  "age": 51,
+  "gender": "m",
+  "homeAt": {
+   "loc": "dallas",
+   "dx": 361,
+   "dz": 20
+  },
+  "haunt": "dallas_hotel",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.4,
+   "greed": 0.8,
+   "conscience": 0.3,
+   "warmth": 0.4,
+   "pride": 0.8,
+   "patience": 0.5,
+   "talk": 0.8
+  },
+  "skills": {
+   "hands": 0.1,
+   "guns": 0.1,
+   "wheels": 0.4,
+   "charm": 0.8
+  },
+  "cash": 19000,
+  "ambition": "office",
+  "job": "dallas_court",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {
+   "votes": 14
+  },
+  "bio": "Has been about to do something for the river road since 1926."
+ },
+ {
+  "kind": "person",
+  "id": "ike_dobbs",
+  "name": "Ike Dobbs",
+  "preset": "farmer",
+  "age": 39,
+  "gender": "m",
+  "homeAt": {
+   "loc": "gibsland",
+   "dx": -16,
+   "dz": -114
+  },
+  "haunt": "gibsland_store",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.6,
+   "greed": 0.3,
+   "conscience": 0.7,
+   "warmth": 0.5,
+   "pride": 0.6,
+   "patience": 0.6,
+   "talk": 0.5
+  },
+  "skills": {
+   "hands": 0.2,
+   "guns": 0.6,
+   "wheels": 0.4,
+   "charm": 0.5
+  },
+  "cash": 2000,
+  "ambition": "watch",
+  "job": "gibsland_store",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Lost six hens and a night's sleep in the same week. The hens he could have stood."
+ },
+ {
+  "kind": "person",
+  "id": "alice_penrose",
+  "name": "Alice Penrose",
+  "preset": "woman_town",
+  "age": 29,
+  "gender": "f",
+  "homeAt": {
+   "loc": "joplin",
+   "dx": 16,
+   "dz": -133
+  },
+  "haunt": "platte_doctor",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.6,
+   "greed": 0.4,
+   "conscience": 0.7,
+   "warmth": 0.5,
+   "pride": 0.7,
+   "patience": 0.5,
+   "talk": 0.7
+  },
+  "skills": {
+   "hands": 0.2,
+   "guns": 0.1,
+   "wheels": 0.4,
+   "charm": 0.6
+  },
+  "cash": 1500,
+  "ambition": "column_man",
+  "job": "platte_doctor",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Has written forty-one letters to the editor. Nine were printed. She can recite the other thirty-two."
+ },
+ {
+  "kind": "person",
+  "id": "ben_talley",
+  "name": "Ben Talley",
+  "preset": "farmer",
+  "age": 35,
+  "gender": "m",
+  "homeAt": {
+   "loc": "relief_camp",
+   "dx": 0,
+   "dz": 0
+  },
+  "haunt": "relief_camp",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.5,
+   "greed": 0.3,
+   "conscience": 0.7,
+   "warmth": 0.7,
+   "pride": 0.5,
+   "patience": 0.5,
+   "talk": 0.3
+  },
+  "skills": {
+   "hands": 0.3,
+   "guns": 0.5,
+   "wheels": 0.6,
+   "charm": 0.4
+  },
+  "cash": 300,
+  "ambition": "west",
+  "job": "",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 3,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Has the wagon, the road map, the wife and the two girls. Is short one car."
+ },
+ {
+  "kind": "person",
+  "id": "nan_talley",
+  "name": "Nan Talley",
+  "preset": "woman_town",
+  "age": 33,
+  "gender": "f",
+  "homeAt": {
+   "loc": "relief_camp",
+   "dx": 0,
+   "dz": 0
+  },
+  "haunt": "relief_camp",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.6,
+   "greed": 0.2,
+   "conscience": 0.7,
+   "warmth": 0.8,
+   "pride": 0.6,
+   "patience": 0.6,
+   "talk": 0.4
+  },
+  "skills": {
+   "hands": 0.4,
+   "guns": 0.1,
+   "wheels": 0.3,
+   "charm": 0.5
+  },
+  "cash": 200,
+  "ambition": "keep_house",
+  "job": "",
+  "crew": [],
+  "feel": {
+   "ben_talley": 85
+  },
+  "love": "",
+  "lost": "",
+  "mouths": 1,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Married to Ben. Does the sums again every night in case they come out different."
+ },
+ {
+  "kind": "person",
+  "id": "grady_fenn",
+  "name": "Grady Fenn",
+  "preset": "worker",
+  "age": 40,
+  "gender": "m",
+  "homeAt": {
+   "loc": "west_dallas",
+   "dx": 134,
+   "dz": 12
+  },
+  "haunt": "west_dallas_store",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.5,
+   "greed": 0.4,
+   "conscience": 0.5,
+   "warmth": 0.5,
+   "pride": 0.6,
+   "patience": 0.3,
+   "talk": 0.5
+  },
+  "skills": {
+   "hands": 0.4,
+   "guns": 0.4,
+   "wheels": 0.5,
+   "charm": 0.4
+  },
+  "cash": 100,
+  "ambition": "keep_house",
+  "job": "",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 3,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Laid off from the cement works in February. Goes out every morning at the same time with the lunch pail, so the street will not know."
+ },
+ {
+  "kind": "person",
+  "id": "lottie_gray",
+  "name": "Lottie Gray",
+  "preset": "woman_town",
+  "age": 24,
+  "gender": "f",
+  "homeAt": {
+   "loc": "gibsland",
+   "dx": 120,
+   "dz": -12
+  },
+  "haunt": "gibsland_church",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.5,
+   "greed": 0.3,
+   "conscience": 0.6,
+   "warmth": 0.6,
+   "pride": 0.5,
+   "patience": 0.5,
+   "talk": 0.6
+  },
+  "skills": {
+   "hands": 0.3,
+   "guns": 0.1,
+   "wheels": 0.4,
+   "charm": 0.7
+  },
+  "cash": 800,
+  "ambition": "marathon",
+  "job": "gibsland_cafe",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Has a postcard of the Pacific over the sink. It was sent to somebody else."
+ },
+ {
+  "kind": "person",
+  "id": "simon_ackley",
+  "name": "Simon Ackley",
+  "preset": "man_town",
+  "age": 56,
+  "gender": "m",
+  "homeAt": {
+   "loc": "boise_city",
+   "dx": 0,
+   "dz": -96
+  },
+  "haunt": "boise_store",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.3,
+   "greed": 0.3,
+   "conscience": 0.8,
+   "warmth": 0.6,
+   "pride": 0.4,
+   "patience": 0.8,
+   "talk": 0.3
+  },
+  "skills": {
+   "hands": 0.5,
+   "guns": 0.1,
+   "wheels": 0.3,
+   "charm": 0.4
+  },
+  "cash": 1800,
+  "ambition": "settle_up",
+  "job": "kansas_grain",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Signed for a neighbour's loan. The neighbour is in Oregon."
+ },
+ {
+  "kind": "person",
+  "id": "frieda_moss",
+  "name": "Frieda Moss",
+  "preset": "woman_town",
+  "age": 48,
+  "gender": "f",
+  "homeAt": {
+   "loc": "joplin",
+   "dx": -184,
+   "dz": -20
+  },
+  "haunt": "joplin_station",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.6,
+   "greed": 0.2,
+   "conscience": 0.8,
+   "warmth": 0.8,
+   "pride": 0.4,
+   "patience": 0.7,
+   "talk": 0.5
+  },
+  "skills": {
+   "hands": 0.3,
+   "guns": 0.1,
+   "wheels": 0.2,
+   "charm": 0.6
+  },
+  "cash": 1400,
+  "ambition": "feed_street",
+  "job": "joplin_station",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Sells coffee on the platform. Nobody has ever seen her take money from a man who counted it first."
+ },
+ {
+  "kind": "person",
+  "id": "russ_hadden",
+  "name": "Russ Hadden",
+  "preset": "worker",
+  "age": 32,
+  "gender": "m",
+  "homeAt": {
+   "loc": "kilgore_field",
+   "dx": 0,
+   "dz": 0
+  },
+  "haunt": "kilgore_saloon",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.6,
+   "greed": 0.6,
+   "conscience": 0.5,
+   "warmth": 0.4,
+   "pride": 0.6,
+   "patience": 0.2,
+   "talk": 0.5
+  },
+  "skills": {
+   "hands": 0.3,
+   "guns": 0.5,
+   "wheels": 0.6,
+   "charm": 0.4
+  },
+  "cash": 2700,
+  "ambition": "shopkeeper",
+  "job": "kilgore_field",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {},
+  "bio": "Earns twice what Arthur Bligh earns and has a third of it by Monday. The cards at the Boomtown are very friendly."
+ },
+ {
+  "kind": "person",
+  "id": "mercy_oakes",
+  "name": "Mercy Oakes",
+  "preset": "woman_town",
+  "age": 53,
+  "gender": "f",
+  "homeAt": {
+   "loc": "west_dallas",
+   "dx": -163,
+   "dz": -12
+  },
+  "haunt": "west_dallas_church",
+  "side": "citizen",
+  "traits": {
+   "nerve": 0.7,
+   "greed": 0.2,
+   "conscience": 0.8,
+   "warmth": 0.7,
+   "pride": 0.6,
+   "patience": 0.7,
+   "talk": 0.6
+  },
+  "skills": {
+   "hands": 0.2,
+   "guns": 0.2,
+   "wheels": 0.2,
+   "charm": 0.7
+  },
+  "cash": 1700,
+  "ambition": "watch",
+  "job": "west_dallas_church",
+  "crew": [],
+  "feel": {},
+  "love": "",
+  "lost": "",
+  "mouths": 0,
+  "day": 0,
+  "wing": false,
+  "has": [],
+  "tally": {
+   "watchmen": 1
+  },
+  "bio": "Says good evening to everybody on Eagle Ford Road after dark, by name. It is remarkable how many turn round and go home."
+ }
+]

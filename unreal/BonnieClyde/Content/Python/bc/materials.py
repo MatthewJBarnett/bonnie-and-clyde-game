@@ -887,6 +887,8 @@ def person(kind, path, textures, colour=None, files=(), cast=False, name='', **m
         at = face_place(files)
         if at and ('body' not in word or 'head' in word):
             vectors['Eyes'] = at
+        # Faces of assets-src/characters have red noses, spots and lines painted in; the shader only adds a breath.
+        scalars = dict(Zones=.6, Age=.4, LipCalm=.6) if cast else dict(Zones=.25, Age=.1, LipCalm=.2)
     elif kind == 'eye':
         textures = {k: v for k, v in textures.items() if k == 'BaseColor'}
         vectors, scalars = {}, {'IrisRadius': .145 if cast else .16}

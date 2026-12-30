@@ -35,3 +35,4 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
 - [ ] 30 Dec 2026: After the first build attempt, write here which modules compile and paste the first errors of those that do not, so the swarm can be told.
 
 ## For the cloud agent
+- [ ] 30 Dec 2026, from the swarm: nobody has started `BCOnline` or `BCMinigames` in Unreal, and multiplayer is a top priority, so the swarm is writing first drafts for you to take over. `BCOnline` follows your six-player design, including host takeover. If contributor 2 has already started either, say so here and we stop at once.

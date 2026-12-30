@@ -102,8 +102,8 @@ def paintwood():
     save('paintwood', c, ring * .00012 + fib * .00005 + brush * .00005 + (1 - chip) * .00035 - al * .00018, .5 + .1 * u01(lo) + .32 * chip + .12 * near, tile=1.2, alpha=1 - chip * .95)
 def paintwood_new():
     """The same wood, kept up: city shopfronts and sashes."""
-    ring, fib, mid = _grain('pn'); brush = noise('nb', .7, 60, 900, .03, 1); lo = noise('nl', 1.8, 1, 60); cn = noise('nc', 1.2, 8, 700, .4, 1) + .4 * fib; chip = sm(2.75, 2.85, cn); p = mul(flat('e8e4db'), .975 + .018 * brush + .02 * lo); p = mix(p, C('a89c86'), sm(.9, 2.5, noise('nd', 1.6, 2, 200)) * .3)
-    c = mix(p, mix(flat('9a8a74'), C('5f5141'), ring), chip); save('paintwood_new', c, ring * .00005 + brush * .00005 + (1 - chip) * .0003, .38 + .1 * u01(lo) + .4 * chip, tile=1.2, alpha=1 - chip * .95, size=1024)
+    ring, fib, mid = _grain('pn'); brush = noise('nb', .7, 60, 900, .03, 1); lo = noise('nl', 1.8, 1, 60); cn = noise('nc', 1.2, 8, 700, .4, 1) + .4 * fib; chip = sm(3.05, 3.15, cn); p = mul(flat('e8e4db'), .975 + .018 * brush + .02 * lo); p = mix(p, C('a89c86'), sm(.9, 2.5, noise('nd', 1.6, 2, 200)) * .3)
+    c = mix(p, mix(flat('7d6a52'), C('4d4032'), ring), chip); save('paintwood_new', c, ring * .00005 + brush * .00005 + (1 - chip) * .0003, .38 + .1 * u01(lo) + .4 * chip, tile=1.2, alpha=1 - chip * .95, size=1024)
 def rawwood():
     """Weathered, silvered, checked barn boards. Tile 1.6 m, grain along x."""
     ring, fib, mid = _grain('rw', .8); lo = noise('rl', 1.8, 1, 50); chk = sm(1.7, 2.3, noise('rk', .75, 20, 700, .02, 1)); kn = spots('rn', 26, .006, .017, 1)
@@ -187,7 +187,7 @@ def wallpaper():
                 for a in range(0, 360, 30): r = 30; d.ellipse([cx + r * np.cos(np.radians(a)) * .8 - 15, y + r * np.sin(np.radians(a)) * .8 - 15, cx + r * np.cos(np.radians(a)) * .8 + 15, y + r * np.sin(np.radians(a)) * .8 + 15], fill='#a3584d' if a % 60 else '#b46f60')
                 d.ellipse([cx - 14, y - 14, cx + 14, y + 14], fill='#d9b48a')
                 for s in (-1, 1): d.ellipse([cx + s * 34 - 20, y + 50, cx + s * 34 + 20, y + 72], fill='#7d8961')
-    a = np.asarray(im.filter(ImageFilter.GaussianBlur(1.6)), 'f4') / 255; lo = noise('wq', 1.8, 1, 40); fine = noise('wf', .5, 100); a = mix(a, C('c9b88f'), .34 + .1 * u01(lo)); a = mul(a, .97 + .015 * fine); st = sm(.9, 1.6, noise('ws', 1.8, 1, 200)); a = mix(a, C('9a7c4c'), st * .4); ed = sm(.0025, .0008, np.minimum(np.abs((X * 2) % 1 - .001), 1 - (X * 2) % 1) / 2); a = mix(a, C('6d5d42'), ed * .7)
+    a = np.asarray(im.filter(ImageFilter.GaussianBlur(1.6)), 'f4') / 255; lo = noise('wq', 1.8, 1, 40); fine = noise('wf', .5, 100); a = mix(a, C('c9b88f'), .34 + .1 * u01(lo)); a = mul(a, .97 + .015 * fine); st = sm(.9, 1.6, noise('ws', 1.8, 1, 200)); a = mix(a, C('9a7c4c'), st * .07); ed = sm(.0025, .0008, np.minimum(np.abs((X * 2) % 1 - .001), 1 - (X * 2) % 1) / 2); a = mix(a, C('6d5d42'), ed * .7)
     save('wallpaper', a, lo * .0008 + ed * .0006 + fine * .00002, .82 + 0 * lo, tile=1.04)
 def curtain():
     f = 220; wv = np.sin(X * f * 6.283) * .5 + np.sin(Y * f * 6.283) * .5; lo = noise('k1', 1.6, 1, 60); c = mul(flat('d8cfba'), .94 + .05 * wv + .04 * lo); save('curtain', c, wv * .0001, .92 + 0 * lo, tile=.6, alpha=np.ones((N, N), 'f4'), size=1024)

@@ -25,13 +25,15 @@ def skin(p, h=3.35, wall='plaster', base='wood', hole=None, z0=.8, w=2.5, t=.02)
                 for a, b in ([(x0, x1)] if not o or o[2] > 1.05 else [(x0, o[0] - .11), (o[1] + .11, x1)]):
                     n = max(1, round((b - a) / .5)); u = (b - a) / n; p.box(a, b, -.012, 0, .2, .98, 'darkwood', .001, grain=2)
                     for i in range(n): c = a + i * u; p.boxes([[c + u / 2, -.016, .59]], [[u - .16, .02, .56]], 'darkwood', .009, grain=2); p.sweep([(c + .055, -.012, .285), (c + .055, -.012, .895), (c + u - .055, -.012, .895), (c + u - .055, -.012, .285)], [(0, 0), (0, .010), (-.012, .013), (-.022, .003), (-.022, 0)], 'darkwood', closed=True, up=UPY)
+        if o and .3 < o[2] <= 1.05:                                       # panelled apron under the window
+            a, b, z1 = o[0] - .11, o[1] + .11, o[2] - .13; p.box(a, b, -.012, 0, .2, z1, 'darkwood', .001, grain=0); p.boxes([[(a + b) / 2, -.016, (.2 + z1) / 2]], [[b - a - .2, .02, z1 - .36]], 'darkwood', .009, grain=0); p.mould(a, b, [(0, 0), (.028, 0), (.028, .17), (.018, .20), (0, .20)], 'darkwood')
     if base in ('bead', 'tile'):
         for s in range(fr):
             with p.at(0, t if s else 0, 0, 180 if s else 0):
                 for a, b in ([(x0, x1)] if not o or o[2] > dado else [(x0, o[0] - .11), (o[1] + .11, x1)]):
                     if base == 'bead': n = max(1, round((b - a) / .083)); u = (b - a) / n; p.boxes([(a + (i + .5) * u, -.006, .74) for i in range(n)], [[u - .003, .016, 1.14]], 'trim', .003, grain=2)
                     else:
-                        n = round((b - a) / .153); u = (b - a) / n; C = [(a + (i + .5 + .5 * (j % 2)) * u, -.004, .24 + j * .0765) for j in range(14) for i in range(n) if a + (i + 1 + .5 * (j % 2)) * u < b + .01]; p.boxes(C, [[u - .002, .010, .0745]], 'porcelain', .0015); p.box(a, b, -.002, 0, .2, 1.30, 'mortar', .0005)
+                        n = round((b - a) / .153); u = (b - a) / n; C = [(a + (i + .5 + .5 * (j % 2)) * u, -.004, .24 + j * .0765) for j in range(14) for i in range(n) if a + (i + 1 + .5 * (j % 2)) * u < b + .01]; p.boxes(C, [[u - .002, .010, .0745]], 'porcelain', .0015); p.boxes([(q, -.004, .24 + j * .0765) for j in range(1, 14, 2) for q in (a + u / 4, b - u / 4)], [[u / 2 - .002, .010, .0745]], 'porcelain', .0015); p.box(a, b, -.002, 0, .2, 1.30, 'mortar', .0005)
         strips([(0, 0), (.022, 0), (.022, .17), (0, .20)], 0, 'trim' if base == 'bead' else 'marble'); strips([(0, 0), (.02, .0), (.034, .02), (.034, .04), (0, .05)], 1.31, 'trim')
     strips([(0, 0), (.012, 0), (.022, .012), (.022, .03), (.008, .042), (0, .042)], h - .48, 'trim' if base != 'wainscot' else 'darkwood'); strips([(0, 0), (.015, 0), (.02, .02), (.05, .05), (.075, .07), (.08, .10), (0, .10)], h - .10, 'trim' if base != 'wainscot' else 'plaster', cut=False)
     if o:                                                                # casing with corner blocks

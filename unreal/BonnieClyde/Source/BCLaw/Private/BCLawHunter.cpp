@@ -1063,12 +1063,12 @@ void FBCLawHunter::Save(FJsonObject& Root) const
 		const TSharedRef<FJsonObject> Places = MakeShared<FJsonObject>();
 		for (const TPair<FName, FHabit>& Place : File.Value.Places)
 		{
-			Places->SetNumberField(Place.Key.ToString(), Place.Value.Count);
+			Places->SetNumberField(Place.Key.ToString(), FMath::RoundToDouble(Place.Value.Count * 1000.0) / 1000.0);
 		}
 		const TSharedRef<FJsonObject> Roads = MakeShared<FJsonObject>();
 		for (const TPair<int32, float>& Road : File.Value.Roads)
 		{
-			Roads->SetNumberField(FString::FromInt(Road.Key), Road.Value);
+			Roads->SetNumberField(FString::FromInt(Road.Key), FMath::RoundToDouble(Road.Value * 1000.0) / 1000.0);
 		}
 		Entry->SetObjectField(TEXT("places"), Places);
 		const auto Tally = [&Entry](const TCHAR* Field, const TMap<FName, float>& Counts)

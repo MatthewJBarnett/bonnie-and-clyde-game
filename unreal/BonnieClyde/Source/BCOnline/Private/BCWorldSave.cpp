@@ -374,8 +374,10 @@ uint32 BCSave::HashSection(const FBCSaveSection& Section)
 	return HashCombine(FCrc::StrCrc32(*Section.Text), static_cast<uint32>(Section.Version));
 }
 
-bool BCSave::MakePatch(const FBCWorldSave& Now, const TMap<FName, uint32>& Known, FBCWorldSave& OutPatch, TMap<FName, uint32>& OutKnown)
+bool BCSave::MakePatch(const FBCWorldSave& Now, const TMap<FName, uint32>& Known, FBCWorldSave& OutPatch, TMap<FName, uint32>& OutKnown, bool bTalk)
 {
+	// What people have told each other changes every few seconds a little, and is sent as a whole.
+	static const TSet<FName> Slow = { LifeSection, ModuleSection(TEXT("legend")), ModuleSection(TEXT("minds")), ModuleSection(TEXT("ripples")) };
 	OutPatch = FBCWorldSave();
 	OutPatch.GameId = Now.GameId;
 	OutPatch.Code = Now.Code;
@@ -388,9 +390,14 @@ bool BCSave::MakePatch(const FBCWorldSave& Now, const TMap<FName, uint32>& Known
 	OutKnown.Reset();
 	for (const TPair<FName, FBCSaveSection>& Pair : Now.Sections)
 	{
+		const uint32* Old = Known.Find(Pair.Key);
+		if (Old && !bTalk && Slow.Contains(Pair.Key))
+		{
+			OutKnown.Add(Pair.Key, *Old);
+			continue;
+		}
 		const uint32 Hash = HashSection(Pair.Value);
 		OutKnown.Add(Pair.Key, Hash);
-		const uint32* Old = Known.Find(Pair.Key);
 		if (!Old || *Old != Hash)
 		{
 			OutPatch.Sections.Add(Pair.Key, Pair.Value);

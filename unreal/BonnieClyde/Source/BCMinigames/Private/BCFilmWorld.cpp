@@ -1025,8 +1025,9 @@ void UBCFilmComponent::TickSnappers(float Now)
 		{
 			continue;
 		}
-		Roll->bDeveloped = true;
-		const FBCFilmRoll Copy = *Roll;
+		// Developed at the newspaper, and not by the crew: what is on it is not sent to anybody. They read about it.
+		FBCFilmRoll Copy = *Roll;
+		Copy.bDeveloped = true;
 		const FDesk Desk = DeskAt(Snapper.At);
 		TArray<FName> Named;
 		if (Tell(Copy, INDEX_NONE, Desk.Paper, EBCWordChannel::Call, TEXT("a man with a box camera"), false, Named) > 0)

@@ -115,8 +115,8 @@ namespace BCSave
 	EBCSaveResult Unpack(const TArray<uint8>& Bytes, FBCWorldSave& Out);
 
 	uint32 HashSection(const FBCSaveSection& Section);
-	/** What somebody who has Known still needs. False when nothing changed. */
-	bool MakePatch(const FBCWorldSave& Now, const TMap<FName, uint32>& Known, FBCWorldSave& OutPatch, TMap<FName, uint32>& OutKnown);
+	/** What somebody who has Known still needs. False when nothing changed. Without bTalk: what people know, plan and tell each other waits for another time. */
+	bool MakePatch(const FBCWorldSave& Now, const TMap<FName, uint32>& Known, FBCWorldSave& OutPatch, TMap<FName, uint32>& OutKnown, bool bTalk = true);
 	void ApplyPatch(FBCWorldSave& Base, FBCWorldSave&& Patch);
 
 	/** Writes beside the old file first, so that a crash never leaves half a save; the one before is kept as .old. */

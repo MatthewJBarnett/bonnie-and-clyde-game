@@ -220,17 +220,17 @@ def crowbar():
     finish('crowbar', 2048, {}, {'tip': (0, 312, 96), 'hand_l': (0, -200, 0)}, tags=['tool', 'melee'], notes='Gooseneck wrecking bar, 760 mm, chipped blue-black paint. Hook points forward and up.', views=((-1, -.4, .5), (1, -1, .5)), px=(1200, 560), zoom=[((0, 345, 55), 60, (-1, -.6, .6)), ((0, -340, 0), 60, (-1, .6, .8))])
 def bandage():
     start((0, 0, 0)); GZ = mat('gauze', '#ddd4c0', '#cfc4aa', rough=.95, weave=1.15, var=20, dust=.05, dirt=.8, ao=.006, bump=.05, spots='#b8a27c', spot_amt=.3)
-    def roll(u, v): T_ = 9; a = u * T_ * 2 * PI; r = 5 + 2.05 * u * T_ + .5 * math.sin(a * 2.3 + v * 3) + .35 * math.sin(v * 24 + a); return r * math.cos(a), 26 - 52 * v + .9 * math.sin(a * .7), 24.5 + r * math.sin(a)
-    g = grid(roll, 520, 12, GZ, thick=.6)
+    def roll(u, v): T_ = 14; a = u * T_ * 2 * PI; r = 4 + 1.38 * u * T_ + .5 * math.sin(a * 2.3 + v * 3) + .35 * math.sin(v * 24 + a); return r * math.cos(a), 26 - 52 * v + .9 * math.sin(a * .7), 24.5 + r * math.sin(a)
+    g = grid(roll, 760, 12, GZ, thick=.75)
     def tail(u, v): f = 26 - 52 * v; x = 23.4 + 76 * u; z = .7 + 23.4 * max(0, 1 - u * 2.4) ** 2.2 + 3 * math.sin(u * 7 + v) * min(1, u * 3) * (1 if u > .3 else 0) ** 1 + 1.2; return x + 1.2 * math.sin(v * 5), f + 6 * u * u + (1.2 * math.sin(v * 60) if u > .995 else 0), max(.6, z)
     grid(tail, 90, 14, GZ, thick=.5)
     # iodine bottle
-    G_ = clear('glass_brown', (.32, .13, .03), .66, .05); q = Matrix.Translation((-.058, .006, 0)); parts = [zloft([(1, 0, 13, 13, 0, 2), (0, 0, 15, 15, 0, 2), (3, 0, 17, 17, 0, 2), (46, 0, 17, 17, 0, 2), (54, 0, 13, 13, 0, 2), (58, 0, 8.4, 8.4, 0, 2), (68, 0, 8, 8, 0, 2)], G_, fine=5, n=64)]
+    G_ = clear('glass_brown', (.055, .018, .003), .82, .04); q = Matrix.Translation((-.058, .006, 0)); parts = [zloft([(1, 0, 13, 13, 0, 2), (0, 0, 15, 15, 0, 2), (3, 0, 17, 17, 0, 2), (46, 0, 17, 17, 0, 2), (54, 0, 13, 13, 0, 2), (58, 0, 8.4, 8.4, 0, 2), (68, 0, 8, 8, 0, 2)], G_, fine=5, n=64)]
     im = art.label('iodine', 900, 620, [('TINCTURE', art.SERB, .08, .22, .6, None), ('IODINE', art.SERB, .27, .5, .8, (150, 20, 16)), ('POISON', art.SAN, .57, .7, .4, (150, 20, 16)), ("FINCH'S DRUG STORE", art.SERB, .78, .86, .74, None), ('JOPLIN, MO.', art.SAN, .89, .94, .3, None)], bg=(232, 224, 200), seed=8, stain=.7); LB = paper('iodlabel', im, spots='#6b3414', spot_amt=.5)
-    def lab(u, v): a = PI / 2 + (.5 - u) * 2.5; return 17.15 * math.cos(a), 17.15 * math.sin(a), 8 + 32 * v
+    def lab(u, v): a = PI / 2 + (.5 - u) * 2.5; return 17.7 * math.cos(a), 17.7 * math.sin(a), 8 + 32 * v
     parts += [grid(lab, 40, 8, LB, thick=.1, proj=lambda c: (.5 - (np.arctan2(c[:, 1] + 6, c[:, 0] + 58) - PI / 2) / 2.5, (c[:, 2] - 8) / 32))]; BK = mat('bakelite', (.02, .013, .01), (.035, .02, .013), rough=.3, dust=.1, scratch=.3); parts += [lathe([(64, 9.6), (65, 10.4), (76, 10.4), (77, 9.4), (77, 0)], BK, axis='z')] + [cyl(65.6, 75.4, .5, BK, (math.cos(a) * 10.3, math.sin(a) * 10.3, 0), 'z', n=8, small=True) for a in [i * PI / 18 for i in range(36)]]
     [transform(p, q) for p in parts]
-    [grid(lambda u, v, k=k: (-20 + 56 * u + k, 38 + 50 * v, 1.2 + k * 1.7 + 1. * math.sin(u * 6 + k) * math.sin(v * 5) + (4 * max(0, u - .7) if k == 2 else 0)), 40, 36, GZ, thick=.9) for k in range(3)]
+    [grid(lambda u, v, k=k: (-20 + 56 * u + k * .8 * (-1) ** k, 38 + 50 * v + k * .5, 1.2 + k * 1.1 + 1. * math.sin(u * 6 + k) * math.sin(v * 5) + (4 * max(0, u - .7) if k == 2 else 0)), 40, 36, GZ, thick=.55) for k in range(5)]
     finish('bandage', 2048, {}, {}, tags=['medical', 'pickup'], notes='Gauze roll, folded pads and a bottle of iodine.', zoom=[((0, 10, 26), 45, (-.5, -1, .7))], **V2)
 def _plate(name, num, state, year, bg, fg, notes=''):
     """Stamped steel licence plate, 343 x 140 mm, standing, face to the front."""
@@ -244,7 +244,7 @@ def _plate(name, num, state, year, bg, fg, notes=''):
         for z in (124, 16): c = cyl(-20, 20, 3.4, FG, (x, 0, z), 'f', keep=False); hs.append(c); s = loft([(-20, z, 6.5, 3.2, 0, 2, x), (20, z, 6.5, 3.2, 0, 2, x)], FG, keep=False); hs.append(s)
     cut(pl, *hs)
     def text(t, x, z, size, sq, h=1.7):
-        cu = bpy.data.curves.new('t', 'FONT'); cu.body = t; cu.size = size; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.extrude = h / 2; cu.bevel_depth = .75; cu.bevel_resolution = 3; cu.resolution_u = 8; cu.space_character = 1.08; cu.font = bpy.data.fonts.load(art.SAN, check_existing=True); o = bpy.data.objects.new('t', cu); bpy.context.collection.objects.link(o); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o); bpy.data.objects.remove(o); vs = [(v.co.x * sq + x, v.co.z + .5 + warp(v.co.x * sq + x, v.co.y + z), v.co.y + z) for v in me.vertices]; add(vs, [tuple(f.vertices) for f in me.polygons], FG, node='digits', solid=True, sharp=40)
+        cu = bpy.data.curves.new('t', 'FONT'); cu.body = t; cu.size = size; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.extrude = h * .22; cu.bevel_depth = .8; cu.bevel_resolution = 3; cu.resolution_u = 8; cu.space_character = 1.08; cu.font = bpy.data.fonts.load(art.SAN, check_existing=True); o = bpy.data.objects.new('t', cu); bpy.context.collection.objects.link(o); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o); bpy.data.objects.remove(o); vs = [(v.co.x * sq + x, v.co.z + .35 + warp(v.co.x * sq + x, v.co.y + z), v.co.y + z) for v in me.vertices]; add(vs, [tuple(f.vertices) for f in me.polygons], FG, node='digits', solid=True, sharp=40)
     text(num, 0, 60, 96, .84 * min(1, 7 / len(num))); text(state, -26, 121, 25, .95, 1.2); text(year, 128, 121, 25, .9, 1.2)
     finish(name, 1024, {}, {}, tags=['prop', 'plate', state.lower()], notes=f'Embossed steel plate, {state} 19{year}. digits is a separate node with the raised lettering, so other numbers can replace it. ' + notes, views=((-.35, -1, .15), (.9, -1, .4)), px=(1000, 560))
 def plate_tx(): _plate('plate_tx', '174-853', 'TEXAS', '33', '#1b2a4a', '#e2d9c0')

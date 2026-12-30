@@ -192,6 +192,8 @@ private:
 		EStage Stage = EStage::Stroll;
 		FVector Goal = FVector::ZeroVector;
 		double Since = 0.0;
+		FVector Leg = FVector::ZeroVector;
+		double LegSince = 0.0;
 		int32 Unseen = 0;
 		/** The officer drives, because of us. */
 		bool bDriven = false;
@@ -201,6 +203,8 @@ private:
 	void LeadAway(ABCNPCCharacter* Person);
 	void StepLeavers();
 	void StepPrisoner(FLeaver& Leaver);
+	/** The next stretch of the way: paths exist only around people. */
+	void WalkLeg(FLeaver& Leaver);
 	void SitDown(FLeaver& Leaver);
 	void Remove(FLeaver& Leaver);
 	void Murmur(FBCMindBody& Body, const BCMind::FMind& Mind);

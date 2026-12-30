@@ -117,6 +117,8 @@ From `docs/unreal/performance.md`, by expected gain. The buildings, the crowd, t
 
 - [x] **Cars with players in them** go wherever their riders go: `ABCVehicle::FollowRiders` makes the car an Iris dependent of each player pawn, so 1.5 km is no limit. To test with a guest: a friend drives 3 km away, the guest's map and `BC.Perf.Count` still have the car. If the log says the pawn or car has no net handle when the seat is taken, the car is seen to 1.5 km only.
 - [ ] **BCInteraction `BCCarryActors.cpp`, `ABCSeatAnchor`**: the same for a player on a chair, further away than 80 m: they stand there instead of sitting. `AddDependentActor` in the same way, low priority.
+- [ ] **BCLaw `BCLawSubsystem.cpp`, `ExportSave`**: `federal`, `sentence` and the numbers of `memory` fade all the time and are written with 17 digits, so the section is new for every guest every 10 s. `FMath::RoundToDouble(X * 100.0) / 100.0` for each.
+- [ ] **Every module with `WriteSave`**: no number that changes by itself with every second, and round what fades. Things that change hands with money or items belong in `HoldsThings` (`BCWorldSave.cpp`), so that they are read in the same moment as the pockets.
 
 For authors who are still working:
 - [x] **BCWorldGen `BCFoliageManager.cpp`, `UpdateCollision`**: builds every missing tile of every player in one frame, several tiles at once when a car crosses a line. With six cars on the road that is six hitches in one. At most two new tiles a call and player, nearest first; call it every 0.1 s. Keep the first call after a teleport complete.
@@ -206,10 +208,10 @@ Works in part without all of this. Each item removes a place where somebody stil
 Works without all of this; each item removes a seam. Header: `Interfaces/BCMindInterface.h`, server only; a null `Get` means: as today.
 **Slice engineer**
 - [ ] **BCEconomy `BCRobberySubsystem.cpp`, `Start`** (nice to have): the money is right already, through the record and `GetTakeFactor`. But a place robbed by others stays as calm as ever: when `IBCMindInterface::GetHoursSinceRobbed(Place)` lies between 0 and 72, one more guard and 15 more fear.
-- [x] (By the author of the minds, `UBCLawSubsystem::OnArrestEvent`.) **BCLaw**: officers put handcuffs on a person of `BCAI` with faction `Criminal` who has surrendered or is down, and is in no mission. The prisoner is held and gone after 25 seconds; nobody walks him to a car yet.
+- [x] (By the author of the minds, `UBCLawSubsystem::OnArrestEvent`.) **BCLaw**: officers put handcuffs on a person of `BCAI` with faction `Criminal` who has surrendered or is down, and is in no mission. `BCMindLeave.cpp` has the officer lead them to a county car or a near station; else they sit down. Removed only when no player has seen them for a second.
 - [ ] **BCLaw `SpawnPolice(Agency, Near, Cars)`** is called after a hold-up by a mind near players. The men look for wanted players. Please let them walk to `Near` and look round when nobody there is wanted.
 - [ ] **BCInteraction**: searching the trunk or glove box of a car whose driver is a mind: `GetBelongings(Driver)` is a line of text (a pencil plan of a bank, a ring in newspaper). Tools as things in the trunk need props.
-- [ ] **BCOnline**: section `minds` is 12 to 20 KB and changes once a game hour. Send it compressed, and to guests at most every five minutes.
+- [x] (With every third copy.) **BCOnline**: section `minds` is 12 to 20 KB and changes once a game hour. Send it compressed, and to guests at most every five minutes.
 **BCLife (information)**
 - [x] **`Offer` and `Choose` in `BCLifeTalk.cpp`**: before `bye`: `if (const IBCMindInterface* Minds = IBCMindInterface::Get(this)) { Minds->AddTalkOptions(Person.Id, Player.State, Opinion, NewTalk.Options); }`; in `Choose`, before the other options: `if (IBCMindInterface* Minds = IBCMindInterface::Get(this); Minds && Minds->ChooseTalkOption(Person.Id, Player.State, Option, Opinion, Answer)) { Offer(*Resident, Player, Answer); return; }`. Without it residents have goals, but nobody can ask about them.
 - [x] (In `Plan`.) **`RowFor` or `Plan` in `BCLifeResidents.cpp`**: `GetErrand(Person.Id, Place, Do, Until)` true: the resident is there, doing that, until then, instead of the row. Today `BCAI` borrows them (reason `mind`) only near players, so their record says one place and their body stands in another.
@@ -279,3 +281,6 @@ Small edits were made in BCAudio, BCUI, BCEconomy, BCLaw (`BCLawBooking`, `BCLaw
 - [ ] **BCInteraction**: other loud things (bank bell beside the ear, steam) can call `IBCHearingInterface::Bang`.
 - [ ] **BCUI**: number and first words of a caption beside "Photograph" in the pocket: `IBCFilmInterface::Describe`. The page for keys needs a name for `CoverEars`.
 - [ ] **Voice**: `IBCVoiceTransport::SetSpeakerMix` gets the muffling of deafened listeners; it does nothing until voice is switched on.
+
+## Clips still wished for, 12:16 UTC
+- [ ] Townspeople artist: `cuffed_walk` and `cuffed_sit` (hands behind the back); until then hands up while walking and a plain sit.

@@ -5,16 +5,17 @@ The engine's mesh reduction removes thin hairs first, so people went bald a few 
   hairlevel1    a third of the strands, each 1.7 times as wide, half as many joints; under it a cap in the colour of the hair
   hairlevel2    a tenth of the strands, three times as wide, with the same cap
   facehair      brows and lashes, taken out of the head, so that the head itself can be reduced
-prepare(source, target, face) writes a new file; the source is not touched. Raise VERSION when the result changes: everybody is imported again then."""
+prepare(source, target, face) writes a new file and returns what it did and what went wrong; the source is not touched.
+The hair is any mesh whose name begins with hair: `hair` from assets-src/characters, `hair_<id>` from assets-src/cast. Raise VERSION when the result changes: everybody is imported again then."""
 import json
 import math
 import struct
 import zlib
 from array import array
 
-VERSION = 2
-# Share of the strands, width, how many joints are skipped.
-LEVELS = ((0.34, 1.7, 2), (0.10, 3.0, 2))
+VERSION = 3
+# Share of the strands, width, how many joints are skipped, and how coarse the scalp is, in metres.
+LEVELS = ((0.34, 1.7, 2, 0.006), (0.10, 3.0, 2, 0.011))
 MANY = 20000  # triangles from which hair is worth thinning
 SIZES = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 CODES = {5120: 'b', 5121: 'B', 5122: 'h', 5123: 'H', 5125: 'I', 5126: 'f'}
@@ -234,12 +235,31 @@ def thinned(glb, primitive, ribbons, share, wide, skip):
     return store(glb, columns, source, faces, primitive['material']) if faces else None
 
 
-def scalp(glb, skin, hair, ribbons, material):
-    """The skin of the head wherever hair grows, lifted a little: what is seen between the strands is hair in shadow and not a bald head."""
-    source = attributes_of(glb, skin)
-    place, normal = source['POSITION'][0], source['NORMAL'][0]
-    roots, _ = glb.read(hair['attributes']['POSITION'])
-    cell, reach = 0.011, 0.011
+def four_bones(source):
+    """Drops the second set of bones: all parts of one mesh then have the same attributes."""
+    if 'JOINTS_1' not in source:
+        return source
+    source = {name: entry for name, entry in source.items() if name not in ('JOINTS_1', 'WEIGHTS_1')}
+    weights, width, flag = source['WEIGHTS_0']
+    weights = array(weights.typecode, weights)
+    full = 1.0 if weights.typecode == 'f' else 255 if weights.typecode == 'B' else 65535
+    for k in range(0, len(weights), 4):
+        total = sum(weights[k:k + 4])
+        if total and total != full:
+            share = [value * full / total for value in weights[k:k + 4]]
+            if weights.typecode != 'f':
+                share = [int(value) for value in share]
+                share[0] += full - sum(share)
+            weights[k:k + 4] = array(weights.typecode, share)
+    source['WEIGHTS_0'] = (weights, width, flag)
+    return source
+
+
+def under_hair(glb, skin, hair, ribbons):
+    """Triangles of the skin of the head whose corners all have a root of a hair within 11 mm."""
+    place = glb.read(skin['attributes']['POSITION'])[0]
+    roots = glb.read(hair['attributes']['POSITION'])[0]
+    cell = reach = 0.011
     grid = {}
     for rows in ribbons:
         a, b = rows[0]
@@ -254,67 +274,102 @@ def scalp(glb, skin, hair, ribbons, material):
             if any((p[0] - here[0]) ** 2 + (p[1] - here[1]) ** 2 + (p[2] - here[2]) ** 2 < reach * reach for p in grid.get((home[0] + dx, home[1] + dy, home[2] + dz), ())):
                 covered[k] = 1
                 break
-    index, _ = glb.read(skin['indices'])
+    index = glb.read(skin['indices'])[0]
+    return [corner for t in range(0, len(index), 3) if covered[index[t]] and covered[index[t + 1]] and covered[index[t + 2]] for corner in index[t:t + 3]]
+
+
+def scalp(glb, skin, corners, coarse, material):
+    """That skin, lifted a little and made of larger triangles: what is seen between the strands is hair in shadow and not a bald head."""
+    source = four_bones(attributes_of(glb, skin))
+    place, normal = source['POSITION'][0], source['NORMAL'][0]
+    # Points that share a cell become one. The side they face counts too, or an ear would be glued to the head.
+    cells, cell_of = {}, {}
+    for k in corners:
+        if k not in cell_of:
+            key = tuple(int(math.floor(place[3 * k + axis] / coarse)) for axis in range(3)) + tuple(normal[3 * k + axis] > 0 for axis in range(3))
+            cell_of[k] = key
+            cells.setdefault(key, []).append(k)
     columns = {name: array(values.typecode) for name, (values, _, _) in source.items()}
-    number, faces = {}, []
-    for t in range(0, len(index), 3):
-        corners = index[t:t + 3]
-        if not all(covered[k] for k in corners):
-            continue
-        for k in corners:
-            if k not in number:
-                number[k] = len(number)
-                for name, (values, width, _) in source.items():
-                    if name == 'POSITION':
-                        columns[name].extend(array('f', [place[3 * k + axis] + normal[3 * k + axis] * 0.0016 for axis in range(3)]))
-                    else:
-                        columns[name].extend(values[width * k:width * (k + 1)])
-            faces.append(number[k])
+    number = {}
+    for key, members in cells.items():
+        number[key] = len(number)
+        way = [sum(normal[3 * k + axis] for k in members) for axis in range(3)]
+        size = math.sqrt(sum(v * v for v in way)) or 1.0
+        way = [v / size for v in way]
+        for name, (values, width, _) in source.items():
+            if name == 'POSITION':
+                columns[name].extend([sum(place[3 * k + axis] for k in members) / len(members) + way[axis] * 0.0016 for axis in range(3)])
+            elif name == 'NORMAL':
+                columns[name].extend(way)
+            else:
+                columns[name].extend(values[width * members[0]:width * (members[0] + 1)])
+    faces, seen = [], set()
+    for t in range(0, len(corners), 3):
+        a, b, c = (number[cell_of[k]] for k in corners[t:t + 3])
+        if a != b and b != c and a != c and tuple(sorted((a, b, c))) not in seen:
+            seen.add(tuple(sorted((a, b, c))))
+            faces += (a, b, c)
     return store(glb, columns, source, faces, material) if faces else None
 
 
 # ---------------------------------------------------------------- the file
 
-def prepare(source, target, face=True):
-    """face: take brows and lashes out of the head. Returns a line for the log. Files without hair to thin or brows to take out are copied as they are."""
-    glb = Glb(source)
-    meshes, nodes, notes = glb.json.get('meshes', []), glb.json.get('nodes', []), []
-    node_of = {node['mesh']: k for k, node in enumerate(nodes) if 'mesh' in node}
-    by_name = {mesh.get('name', '').lower(): k for k, mesh in enumerate(meshes)}
+def is_hair(name):
+    return name.startswith('hair') and not name.startswith('hairlevel') and not any(word in name for word in FACE)
 
-    head = by_name.get('head')
-    if face and head is not None and head in node_of:
-        parts = meshes[head]['primitives']
+
+def prepare(source, target, face=True):
+    """face: take brows and lashes out of the head. Returns a line for the log and a list of problems."""
+    glb = Glb(source)
+    meshes, nodes, notes, problems = glb.json.get('meshes', []), glb.json.get('nodes', []), [], []
+    # By the name of the node: Blender may number the mesh below it (body.001).
+    named = {node.get('name', '').lower(): k for k, node in enumerate(nodes) if 'mesh' in node}
+
+    head = named.get('head')
+    skin = None
+    if head is not None:
+        mesh = meshes[nodes[head]['mesh']]
+        parts = mesh['primitives']
+        skin = next((part for part in parts if 'skin' in glb.material(part)), None)
         fine = [part for part in parts if any(word in glb.material(part) for word in FACE)]
-        if fine and len(fine) < len(parts):
-            meshes[head]['primitives'] = [part for part in parts if part not in fine]
-            extra = {key: value for key, value in meshes[head].items() if key not in ('name', 'primitives')}
-            glb.place('facehair', dict(extra, name='facehair', primitives=fine), node_of[head])
+        if face and fine and len(fine) < len(parts):
+            mesh['primitives'] = [part for part in parts if part not in fine]
+            extra = {key: value for key, value in mesh.items() if key not in ('name', 'primitives')}
+            glb.place('facehair', dict(extra, name='facehair', primitives=fine), head)
             notes.append('brows and lashes apart')
 
-    hair = by_name.get('hair')
-    if hair is not None and hair in node_of:
-        for part in list(meshes[hair]['primitives']):
-            if glb.json['accessors'][part['indices']]['count'] // 3 < MANY or 'material' not in part:
+    level_parts = [[] for _ in LEVELS]
+    beside = None
+    for name, node in named.items():
+        if not is_hair(name):
+            continue
+        for part in meshes[nodes[node]['mesh']]['primitives']:
+            size = glb.json['accessors'][part['indices']]['count'] // 3
+            if size < MANY:
                 continue
-            ribbons, odd = strands(glb, part)
+            ribbons, odd = strands(glb, part) if 'material' in part and 'TEXCOORD_0' in part['attributes'] else ([], 0)
             if len(ribbons) < 500 or odd > len(ribbons) * 0.2:
-                notes.append('hair is not made of ribbons, left as it is')
+                problems.append('%s has %d triangles and is not made of ribbons (%d found, %d other pieces): no lighter hair' % (name, size, len(ribbons), odd))
                 continue
-            skin = next((p for p in meshes[head]['primitives'] if 'skin' in glb.material(p)), None) if head is not None else None
-            cap = None
+            corners, material = [], None
             if skin:
+                # Darker than the hair: it lies in its shadow.
                 colour = [value * 0.7 for value in hair_colour(glb, part['material'])]
                 glb.json['materials'].append({'name': 'cloth_scalp_hidden', 'doubleSided': True, 'pbrMetallicRoughness': {'baseColorFactor': colour + [1.0], 'metallicFactor': 0.0, 'roughnessFactor': 0.75}})
-                cap = scalp(glb, skin, part, ribbons, len(glb.json['materials']) - 1)
-            for level, (share, wide, skip) in enumerate(LEVELS, 1):
-                thin = thinned(glb, part, ribbons, share, wide, skip)
-                name = 'hairlevel%d' % level
-                glb.place(name, {'name': name, 'primitives': [p for p in (thin, cap) if p]}, node_of[hair])
-            notes.append('%d strands, thinned twice%s' % (len(ribbons), ', with a scalp' if cap else ''))
-            break
+                material = len(glb.json['materials']) - 1
+                corners = under_hair(glb, skin, part, ribbons)
+            if not corners:
+                problems.append('%s: no scalp found below the hair' % name)
+            for place, (share, wide, skip, coarse) in zip(level_parts, LEVELS):
+                cap = scalp(glb, skin, corners, coarse, material) if corners else None
+                place += [p for p in (thinned(glb, part, ribbons, share, wide, skip), cap) if p]
+            beside = node
+            notes.append('%s: %d strands, thinned twice%s' % (name, len(ribbons), ', with a scalp' if corners else ''))
+    if beside is not None:
+        for level, parts in enumerate(level_parts, 1):
+            glb.place('hairlevel%d' % level, {'name': 'hairlevel%d' % level, 'primitives': parts}, beside)
     glb.write(target)
-    return ', '.join(notes) or 'nothing to prepare'
+    return ', '.join(notes) or 'nothing to prepare', problems
 
 
 if __name__ == '__main__':

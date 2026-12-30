@@ -146,6 +146,7 @@ private:
 	double LastCapture = 0.0;
 	int32 NextModule = 0;
 	int32 Snapshots = 0;
+	bool bTalkDue = true;
 	TFuture<bool> Writing;
 	/** Guests who still get the newest copy of the world. */
 	TArray<TWeakObjectPtr<ABCOnlineLink>> CopiesDue;

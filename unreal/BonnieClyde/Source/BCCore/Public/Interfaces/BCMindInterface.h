@@ -81,6 +81,6 @@ public:
 	virtual FName FindHeir(FName PlaceId) const = 0;
 	virtual void TakePlace(FName PlaceId, FName MindId) = 0;
 
-	// ---- For BCLaw: an officer has put handcuffs on this person.
+	// ---- For BCLaw: an officer has put handcuffs on this person. BCAI leads them away and removes them once no player sees them: give the body no order and no life span.
 	virtual void Arrested(const AActor* Person) = 0;
 };

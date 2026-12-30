@@ -1022,7 +1022,9 @@ void ABCOnlineGameMode::Watch()
 		CaptureAll(false);
 		CopiesDue.Reset();
 		// The first two in line for taking over get every copy, the others one a minute: they are only asked when three machines have gone.
-		const bool bForAll = Snapshots++ % 6 == 0;
+		const bool bForAll = Snapshots % 6 == 0;
+		// Every third copy also has what people know and tell each other.
+		bTalkDue = Snapshots++ % 3 == 0;
 		int32 Heirs = 0;
 		for (const FBCCrewPlace& Place : Places)
 		{
@@ -1047,7 +1049,7 @@ void ABCOnlineGameMode::Watch()
 		const TWeakObjectPtr<ABCOnlineLink> Due = CopiesDue.Pop();
 		if (Due.IsValid())
 		{
-			Due->SendSave(Game);
+			Due->SendSave(Game, bTalkDue);
 		}
 	}
 }

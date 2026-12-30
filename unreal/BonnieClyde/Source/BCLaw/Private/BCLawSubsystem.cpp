@@ -1941,7 +1941,7 @@ void UBCLawSubsystem::OnArrestEvent(const FBCEvent& Event)
 		Jail->Take(*Outlaw, Cast<APawn>(Event.Target));
 		return;
 	}
-	// Criminals of this world who are no players: handcuffs, and off with them. Who they are and what they get is known to IBCMindInterface.
+	// Criminals of this world who are no players: handcuffs. Who they are and what they get is known to IBCMindInterface, which also has them led away.
 	IBCAIPerson* Person = Cast<IBCAIPerson>(Event.Instigator);
 	const IBCCombatantInterface* Body = Person ? IBCCombatantInterface::Get(Event.Instigator) : nullptr;
 	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
@@ -1955,8 +1955,6 @@ void UBCLawSubsystem::OnArrestEvent(const FBCEvent& Event)
 	{
 		Officer->Say(TEXT("Hands behind you. Mind your head."));
 	}
-	Person->CommandBehavior(EBCAIBehavior::Held, Event.Target);
-	Event.Instigator->SetLifeSpan(25.f);
 }
 
 void UBCLawSubsystem::OnBagEvent(const FBCEvent& Event)

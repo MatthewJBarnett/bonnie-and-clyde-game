@@ -1,5 +1,6 @@
 #include "BCMindSubsystem.h"
 
+#include "BCLaneGraph.h"
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
 #include "Engine/World.h"
@@ -17,7 +18,7 @@ namespace
 	/** Steps of a quarter of a second. */
 	constexpr int32 UnseenSteps = 4;
 	constexpr double CarReach = 6000.0;
-	constexpr double StationReach = 14000.0;
+	constexpr double StationReach = 9000.0;
 	constexpr double WalkSeconds = 60.0;
 	constexpr float NeverNearer = 2500.f;
 
@@ -136,13 +137,35 @@ void UBCMindSubsystem::LeadAway(ABCNPCCharacter* Person)
 	}
 	else
 	{
-		Person->CommandMove(New.Goal, false, TFunction<void(bool)>());
-		if (ABCNPCCharacter* Officer = New.Officer.Get())
-		{
-			Officer->CommandMove(New.Goal + FVector(120.0, 0.0, 0.0), false, TFunction<void(bool)>());
-		}
+		WalkLeg(New);
 	}
 	Leavers.Add(New);
+}
+
+void UBCMindSubsystem::WalkLeg(FLeaver& Leaver)
+{
+	ABCNPCCharacter* Person = Leaver.Person.Get();
+	if (!Person)
+	{
+		return;
+	}
+	const FVector Here = Person->GetActorLocation();
+	const FVector Way(Leaver.Goal.X - Here.X, Leaver.Goal.Y - Here.Y, 0.0);
+	const double Length = Way.Size();
+	Leaver.Leg = Length > 2600.0 ? Here + Way * (2400.0 / Length) : Leaver.Goal;
+	Leaver.Leg.Z = Here.Z;
+	if (const UBCLaneGraphSubsystem* Graph = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>())
+	{
+		Graph->SnapToGround(Leaver.Leg);
+	}
+	Leaver.LegSince = Seconds();
+	Person->CommandMove(Leaver.Leg, false, TFunction<void(bool)>());
+	ABCNPCCharacter* Officer = Leaver.Officer.Get();
+	if (Officer && Officer->IsAliveAndUp())
+	{
+		// Half a step behind.
+		Officer->CommandMove(Leaver.Leg - Way.GetSafeNormal2D() * 130.0, false, TFunction<void(bool)>());
+	}
 }
 
 void UBCMindSubsystem::SitDown(FLeaver& Leaver)
@@ -188,6 +211,13 @@ void UBCMindSubsystem::StepPrisoner(FLeaver& Leaver)
 		if (!bOfficer || Waited > WalkSeconds * 2.5 || FVector::DistSquared2D(Person->GetActorLocation(), Leaver.Goal) < FMath::Square(400.0))
 		{
 			SitDown(Leaver);
+		}
+	}
+	if (Leaver.Stage == FLeaver::EStage::ToCar || Leaver.Stage == FLeaver::EStage::ToStation)
+	{
+		if (Seconds() - Leaver.LegSince > 20.0 || (FVector::DistSquared2D(Person->GetActorLocation(), Leaver.Leg) < FMath::Square(150.0) && FVector::DistSquared2D(Leaver.Leg, Leaver.Goal) > 1.0))
+		{
+			WalkLeg(Leaver);
 		}
 	}
 	else if (Leaver.Stage == FLeaver::EStage::Aboard)
@@ -306,7 +336,7 @@ void UBCMindSubsystem::StepLeavers()
 				}
 			}
 			const FVector Way = (Person->GetActorLocation() - From).GetSafeNormal2D().RotateAngleAxis(FMath::FRandRange(-40.f, 40.f), FVector::UpVector);
-			Person->CommandMove(Person->GetActorLocation() + Way * 3200.0, false, TFunction<void(bool)>());
+			Person->CommandMove(Person->GetActorLocation() + Way * 2500.0, false, TFunction<void(bool)>());
 		}
 	}
 }

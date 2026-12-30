@@ -42,6 +42,13 @@ No Blender is needed: Python 3 with `numpy scipy pillow` and a C compiler called
 - `pose.py 1024 <ids>`, then `tools/blender.sh assets-src/characters/portrait.py sheet <out.jpg> <ids> three,full`: Cycles, in the shared studio.
 - `tools/blender.sh assets-src/characters/check_glb.py <id> walk .3 smile`: opens the finished file with a clip on it.
 
+### Not done or not checked
+- Never opened in Unreal or Blender. `glbview.py <name> <id> walk .25 smile` reads the finished files back with bones, a clip and an expression on them; that works.
+- No Cycles picture yet: the pictures in `docs/unreal/shots/art/people_*.jpg` come from `quick.c`, our own preview renderer, whose skin is simpler than Unreal's.
+- 45 of about 200 people were built as a test, at 256 to 512. The others only had their description read. The full set at 2048 has not been run anywhere.
+- Weak spots: hair seen from close by, white eyebrows and tight curls; jacket collars standing off the neck; stripes that bend at the shoulder; vests and hems in extreme poses.
+- `LOOPS` in `bc/characters.py` goes by name. It should use `loop` from `clips.json`: `sweep dig hammer wipe cover_ears` and others are not in its list.
+
 ## Between body and clothes
 - `story.py` describes a person as `D`: `D['wear'] = [(function, {arguments}, {kind: cloth}, {options})]` from the inside out, `D['hat'] = (function, {arguments}, {kind: cloth})`, `wearing grime dust` 0..1. Functions are those of `garments shoes hats`; cloths those of `fabric.weave`. New garments: add the function, then note it here and `story.py` will use it.
 - `wear.outfit(D, size)` returns parts: `name P F uv N mat W morph`. Names stay `body head hair beard eye_l outfit_default_<garment> outfit_default_hat`; `W` is points x bones in the order of `rig.names()`. `build glb pose lineup` rely on this.

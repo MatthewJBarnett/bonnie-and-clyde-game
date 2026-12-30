@@ -229,8 +229,9 @@ void FBCLawCourts::Save(FJsonObject& Root) const
 			const TSharedRef<FJsonObject> Row = MakeShared<FJsonObject>();
 			Row->SetStringField(TEXT("town"), Town.Key.ToString());
 			Row->SetStringField(TEXT("outlaw"), Verdict.Key.ToString());
-			Row->SetNumberField(TEXT("opinion"), Verdict.Value.Opinion);
-			Row->SetNumberField(TEXT("fame"), Verdict.Value.Fame);
+			// Three digits: the rest only makes the text new, and every guest would get all of it again.
+			Row->SetNumberField(TEXT("opinion"), FMath::RoundToDouble(Verdict.Value.Opinion * 1000.0) / 1000.0);
+			Row->SetNumberField(TEXT("fame"), FMath::RoundToDouble(Verdict.Value.Fame * 1000.0) / 1000.0);
 			Rows.Add(MakeShared<FJsonValueObject>(Row));
 		}
 	}
@@ -241,12 +242,12 @@ void FBCLawCourts::Save(FJsonObject& Root) const
 		const TSharedRef<FJsonObject> Row = MakeShared<FJsonObject>();
 		Row->SetStringField(TEXT("outlaw"), Rumour.OutlawId.ToString());
 		Row->SetStringField(TEXT("deed"), Rumour.Deed.ToString());
-		Row->SetNumberField(TEXT("sympathy"), Rumour.Sympathy);
-		Row->SetNumberField(TEXT("weight"), Rumour.Weight);
+		Row->SetNumberField(TEXT("sympathy"), FMath::RoundToDouble(Rumour.Sympathy * 1000.0) / 1000.0);
+		Row->SetNumberField(TEXT("weight"), FMath::RoundToDouble(Rumour.Weight * 1000.0) / 1000.0);
 		const TSharedRef<FJsonObject> Arrivals = MakeShared<FJsonObject>();
 		for (const TPair<FName, double>& Pair : Rumour.Arrivals)
 		{
-			Arrivals->SetNumberField(Pair.Key.ToString(), Pair.Value);
+			Arrivals->SetNumberField(Pair.Key.ToString(), FMath::RoundToDouble(Pair.Value * 1000.0) / 1000.0);
 		}
 		Row->SetObjectField(TEXT("arrivals"), Arrivals);
 		Travelling.Add(MakeShared<FJsonValueObject>(Row));

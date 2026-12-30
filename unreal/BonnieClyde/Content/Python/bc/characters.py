@@ -81,7 +81,10 @@ def prepared(path, folder, cast):
     os.makedirs(place, exist_ok=True)
     target = os.path.join(place, os.path.basename(path))
     try:
-        log('%s: %s' % (os.path.basename(folder), people_glb.prepare(path, target, cast)))
+        text, problems = people_glb.prepare(path, target, cast)
+        log('%s: %s' % (os.path.basename(folder), text))
+        for problem in problems:
+            warn('%s WILL LOOK BALD AT A DISTANCE: %s' % (os.path.basename(folder), problem))
         return target
     except Exception as error:  # noqa: BLE001
         warn('%s is imported as it is (%s)' % (path, error))

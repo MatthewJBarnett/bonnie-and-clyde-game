@@ -29,3 +29,4 @@ Not covered by that: spending money, creating accounts, changing who can see the
 - Epic Online Services product for playing over the internet by invite code (free, needs an account).
 - **MetaHuman for faces:** on hold. Matthew approved a test, contributor 2 wants to be asked first. Question for contributor 2: may we test it with Clyde, for free, and would they sign in and read Epic's terms themselves?
 - **Pillow and SciPy on the build computer:** contributor 2 has been asked. Until then finished art travels as temporary branches `art-*`.
+- Matthew, 30 December, morning: fonts on posters are fine; he also has nothing against Pillow and SciPy, a free MetaHuman test and an Epic Online Services product. For the last three contributor 2 still answers for their own computer and account.

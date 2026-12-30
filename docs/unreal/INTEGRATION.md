@@ -233,7 +233,7 @@ Works without all of this; each item removes a seam. Header: `Interfaces/BCMindI
 ## Surfaces and signs, 10:50 UTC
 - 101 surfaces at 4096 and 30 decals are made (`assets-src/materials/build.py 4096 all`, render job 5). Weak: bark, pine most; large stains repeat over big areas.
 - [x] Signs: `world_buildings_design.py` and `world_buildings_pieces.py` read `building_names.json` and `signs.json`. See Brands below.
-- [ ] Posters and labels are lettered with downloaded open fonts (`assets-src/brands/print_fonts`), against the rule that everything is made by us. Matthew has been asked. They are not on `main`.
+- [x] (approved by Matthew) Posters and labels are lettered with downloaded open fonts (`assets-src/brands/print_fonts`), against the rule that everything is made by us. Matthew has been asked. They are not on `main`.
 
 ## Ripples, second round: less money about, and nobody twice
 - [x] (Done by the Ripples engineer.) **BCEconomy `BCRobberySubsystem.cpp`, `Start`** (needed: without it six players earn half as much again): multiply `Rich` by what people still keep there. `const IBCRippleInterface* Ripples = IBCRippleInterface::Get(this); const float Kept = Ripples ? Ripples->GetTakeFactor(PlaceId) : 1.f;`, before the minimum that missions ask for, which stays as it is.

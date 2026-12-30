@@ -10,7 +10,7 @@ Written, not compiled, never played. The bank job `bk_grapevine` from the offer 
 
 The first `BC.Slice` builds `/Game/Generated/Slice/L_Grapevine` (`Content/Python/bc/slice.py`), once, some minutes. Lines beginning with `slice:` in the log say what is missing; a gap is never an error. Check the plan anywhere with `python3 Content/Python/bc/slice.py`.
 
-**What it is:** a cut of the real map at its real coordinates: Grapevine, Dove Road, the road to West Dallas, the gym in Dallas, the Barrow station to hide in. 141 tiles of plain ground from the real height map, 145 lots with the real buildings (boxes where art is missing), three bridges, six starts. People, traffic, law and residents are on. The ground ends a few hundred metres beside the roads. Only this mission is offered, no encounters, no story, nothing is saved, no raids. It is Monday 11 July 1932, 8:30. `BC.Slice.Mission <id>`, set before starting, offers another one near these roads.
+**What it is:** a cut of the real map at its real coordinates: Grapevine, Dove Road, the road to West Dallas, the gym and the police station in Dallas, the Barrow station to hide in. 161 tiles of ground from the real height map, finer around Main Street, with real surfaces, plants and the land beyond once they are imported (`bc/stage.py`), 190 lots with the real buildings (boxes where art is missing), three bridges, six starts. People, traffic, law and residents are on. The ground ends a few hundred metres beside the roads. Only this mission is offered, no encounters, no story, nothing is saved, no raids. It is Monday 11 July 1932, 8:30. `BC.Slice.Mission <id>`, set before starting, offers another one near these roads.
 
 ## What should be seen
 | # | Do | Expect |
@@ -34,13 +34,20 @@ The first `BC.Slice` builds `/Game/Generated/Slice/L_Grapevine` (`Content/Python
 **Joining late:** at any point; phase, task, markers, question, doors, robbery and sacks arrive with the state. Nobody has to restart.
 
 ## The automatic test
-`Scripts/test_slice.sh` plays the front-door way by itself, alone and then with a second program that joins (50 ms each way, 1% loss), and prints one line per step:
+`Scripts/test_slice.sh` plays by itself and prints one line per step. One name runs one test:
+| Name | |
+|---|---|
+| `Alone`, `TwoPlayers` | the front door; the second program joins with 50 ms each way and 1% loss |
+| `Con`, `Night` | the other two ways in. The lock games are seen to open and then skipped |
+| `Drive` | gets in and drives 800 m towards Grapevine with W, A, S, D, no teleport |
+| `Cell` | the guest puts the hands up, is arrested, searched and asked, talks to the next cell, looks out of the window; the host opens the cell |
+
 ```
 SLICE alone 09 yes  use: Go in as a customer and open an account
 SLICE alone 10 NO   look at: Get a good look at the safe  [not done after 50 s, no prompt. ]
 SLICE alone result: 31 lines, 1 NO
 ```
-It presses real keys: W, E, Enter, 1 to 4, right mouse button. Long ways are skipped by moving everybody to the last metres. What the keys do not achieve is written down as NO, with the prompt that was on the screen, and then done directly, so one run tells about every step. `SCREEN=1` shows a window and takes a picture of every NO. In a running `-game` program: `Automation RunTests BC.Slice`. The code is `BCMissions/Private/BCSliceTest.cpp`. It covers neither the con nor the night.
+It presses real keys: W, E, Enter, 1 to 4, right mouse button. Long ways are skipped by moving everybody to the last metres. What the keys do not achieve is written down as NO, with the prompt that was on the screen, and then done directly, so one run tells about every step. `SCREEN=1` shows a window and takes a picture of every NO. In a running `-game` program: `Automation RunTests BC.Slice`. The code is `BCMissions/Private/BCSliceTest.cpp`.
 
 ## Report
 Best: the output of `Scripts/test_slice.sh`. By hand: copy the last 200 lines of `Saved/Logs/BonnieClyde.log` with `slice:`, `LogBC`, `Mission` and `Warning`, and say: how many players, which number above, what you saw instead. A picture helps. Put it under "For the swarm" in `docs/CONTRIBUTOR2.md`.

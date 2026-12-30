@@ -65,6 +65,16 @@ Limits: 8 cars for one pursuit, 14 in all, 26 men (Project Settings, BC Law). Th
 ## Arrest and jail
 Cuffs close in 2.4 s (1.1 s with hands up). Eight seconds to choose: go quietly, bribe (marshals and deputies, under three stars, no violence), tear loose. The prisoner is held 14 s; a friend can pull them loose in 3 s or stop the officer. Sentence 45 s x (0.6 + 0.47 x stars), lighter or heavier by up to 35% with the town's opinion, at most 180 s, for that player only. Ways out: fine, turnkey (60% of the fine, 7 in 10), four pins of 6 s with hands off when the turnkey walks past every 14 to 26 s, a friend at the cell door for 6 s, dynamite within 6 m. Cells and doors come from `buildings.json` (marks with role `prisoner`). Four stars in Texas means Eastham.
 
+### The papers of an arrest (`BCLawBooking.cpp`)
+Players only, inside the sentence and never on top of it. Search 2.5 s, photograph 2 s, prints 2 s, then one question for 15 s; no answer is silence.
+- **Search**: what they really carry. Sacks go to the station as they are, with their shares. Items that `items.json` calls `illegal` or `quiet`, and unlawful guns, go into a sack there: back room, records room, office or front desk. It can be stolen back. Lawful guns come back at the desk for whoever leaves by the front door, and join the evidence for whoever breaks out. In a mission guns are left alone, because checkpoints keep their own account of them. A marked map or a deed gives away a hideout.
+- **Question**: made only of what lies in this office's file (`IBCWordInterface::GetFile`). Silence: nothing changes. Truth (the hideout): half the time. A lie (another roof in the state): three quarters, unless the map on the table says otherwise, then 15% more. Naming somebody they were seen with: 0.6. Never above 180 s.
+- Everything goes to `IBCWordInterface::Book`, once. Without that module nothing happens. Who breaks out before the prints or the question leaves only what was taken so far.
+- Friends get no message about it. The words are replicated to the prisoner only.
+
+### Behind bars
+Work on the lock; talk to the next cell (where the evidence lies, how many sheets this office has, today's headline, then half a hacksaw blade for $5: one pin less); the window at the foot of the front wall, a camera on the prisoner's machine only. From there one can call to friends within 60 m, and pass a note to somebody within 8 m. While a friend stands there the lock goes 1.6 times as fast. The fine can be paid at any moment, also at the desk. Nothing another player does makes a sentence longer.
+
 ## Courts of rumour
 Every deed rides to the other towns at 0.5 km per game hour, jumps over working wires when it is big, and is printed at six next morning. Each town adds it to its opinion (-1 to 1) and fame (0 to 1), a little larger with each telling. West Dallas starts friendly, Dallas cool. A bank robbery pleases everyone but the town whose bank it was. Opinion fades by 4% a day. It decides who looks away, who telephones, sentences and fines.
 

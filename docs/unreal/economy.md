@@ -42,8 +42,13 @@ Robberies are published at most five times a second and only while something cha
 - **Raids**: once a day, by the `raid` number of the house and the heat of the crew; never while somebody is in a mission. A lookout gives 45 s of warning, the police radio 20. Somebody at home: two cars of deputies. Nobody: half the money and guns are gone unless there is a false floor, one car unless the garage is covered.
 - **Recipes** of `shops.json` are rows "Make" in a hideout, once a part is in the pocket. `bench` needs the bench. `still` has no place yet.
 
+## Seasons, causes, houses
+- **Dated events** of `shops.json`: by date, every year, by weekday or by weather; per state and place. They change prices, what shops pay, what they refuse, and shut banks in March 1933. Not read: `opens`, `stock`, `gift`, `season`, `credit`, `patrols`, `service`.
+- **Causes**: a row "A good cause" when giving something to the person it belongs to. Finished: the flag `cause_<id>`, sympathy, and a story in the papers that does not say who paid.
+- **Upgrades**: twelve now. Curtains lower the chance of a raid; the second way out hides whoever is inside for 12 s when the cars arrive; the telephone tells what was read out about you on the wireless, for a nickel; the piano heals the room a little, once a day.
+
 ## Not done here
-Mob visits, credit at Nell's, dated price events, spoiling food, causes, and the upgrades backdoor, telephone, piano and curtains are in the data and not in the code. **A running robbery is saved and goes on after loading**: drawers, sacks, safe, alarm, the time until the law comes, crew and shares. The people in the building are found again, and the crew has a minute to be there before the place counts as left. A burning fuse is not saved. The chosen plan and a paid bribe are saved too; roles and shares of the plan are agreed anew.
+Mob visits, credit at Nell's and spoiling food are in the data and not in the code. **A running robbery is saved and goes on after loading**: drawers, sacks, safe, alarm, the time until the law comes, crew and shares. The people in the building are found again, and the crew has a minute to be there before the place counts as left. A burning fuse is not saved. The chosen plan and a paid bribe are saved too; roles and shares of the plan are agreed anew.
 
 ## Check when compiling
 - `FJsonObjectConverter::UStructToJsonObject` and `JsonObjectToUStruct` with check and skip flags 0.

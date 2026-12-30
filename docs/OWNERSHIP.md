@@ -36,7 +36,7 @@ Status is one of: not started, in progress (name the branch), on main.
 ## Agreed
 - **Contributor 2 does not need Matthew's approval for anything in this project** (Matthew, 30 December 2026): design, engine, assets, ownership, merging to `main`. Older notes that say "both leads agree" or "unless Matthew approves" no longer hold them back.
 - **The game moved to Unreal Engine 5.8** (Matthew, 30 December 2026). Priorities: graphics realism, then seamless multiplayer. See `docs/UNREAL.md`. Notes below that mention `src/systems` describe the frozen browser version.
-- Matthew approved MakeHuman's CC0 base body, face shapes, eyes and skeleton for the ten playable characters only. Terms: `docs/ASSETS.md`.
+- MakeHuman's CC0 base body, face shapes, eyes and skeleton may be used for all people in the game: the ten playable characters (Matthew) and townspeople, police and everyone else (contributor 2, 30 December 2026). Terms: `docs/ASSETS.md`.
 - The world is one dense 4.4 km map: `docs/WORLD.md`. Fifteen towns became one city and a few small towns.
 - Where the contributor 2 rows and the Matthew rows conflict, the contributor 2 claim wins.
 - The `cast` split below is accepted. The shared contract is "Playable cast" in `docs/ARCHITECTURE.md`; contributor 2 may correct it.

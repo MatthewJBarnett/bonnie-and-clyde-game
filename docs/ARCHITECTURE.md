@@ -22,7 +22,7 @@ Three.js r188 (WebGL2), plain ES modules, esbuild. Browser game, must load with 
    merge static geometry, InstancedMesh for repeats, LOD, share materials from `render.materials`.
 9. Do NOT run git commands that change anything (no add/commit/stash/checkout/reset). The lead commits. Do not run npm install, or edit package.json, src/core, src/main.js, tools or src/data/locations.js; report what you need instead.
 10. Commits aside, no TODOs or placeholder features: a thing on screen must work. No model names in files.
-11. Content rules in `docs/DIMENSIONS.md` apply. **No outside assets**: every model, texture, rig, animation and sound is our own work. Models are made in Blender by script, see `docs/BLENDER.md`. Never download, convert or trace someone else's asset. Libraries from npm are fine. One exception, approved by Matthew: the ten playable characters (`cast`) may start from MakeHuman's CC0 base body, face shapes, eyes and skeleton.
+11. Content rules in `docs/DIMENSIONS.md` apply. **No outside assets**: every model, texture, rig, animation and sound is our own work. Models are made in Blender by script, see `docs/BLENDER.md`. Never download, convert or trace someone else's asset. Libraries from npm are fine. One exception, approved by both leads: all people in the game may start from MakeHuman's CC0 base body, face shapes, eyes and skeleton.
 
 ## ctx
 `THREE, assets (GLB loader, see src/core/assets.js), renderer, scene, camera, canvas, ui(DOM overlay), bus, entities, input, state, rng, makeRng, sys, content, quality, test, elapsed, realDt, paused, timeScale, render, reportError`.

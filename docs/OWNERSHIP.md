@@ -19,6 +19,7 @@ Status is one of: not started, in progress (name the branch), on main.
 | Wildlife, horses, hunting, fishing spots | `src/systems/wildlife` | Contributor 2 | not started |
 | Main story | `src/content/missions/story_*.js` | Matthew | not on main yet |
 | Side missions: robbery, driving, bounty, people, gang, moonshine, dustbowl, law | `src/content/missions/side_<theme>.js` | Matthew | not on main yet |
+| **Bank robberies** (`docs/HEISTS.md`) | `src/content/missions/side_banks.js` `docs/HEISTS.md` | Contributor 2 | plan on main |
 | Side missions: mystery, showbiz | `src/content/missions/side_mystery.js` `side_showbiz.js` | Contributor 2 | not started |
 | Encounters, collectibles, news, radio, items, dialogue_barks, residents | `src/content/*` | Matthew | not on main yet |
 
@@ -50,4 +51,3 @@ Status is one of: not started, in progress (name the branch), on main.
   Likenesses, clothes, hair, hats, skin and animation would still be our own work in Blender. Reason: realistic faces and hands are the hardest thing to
   build from nothing. Nothing from MakeHuman is in this repository, and none will be added unless Matthew agrees. If he does, `docs/ASSETS.md`,
   `docs/BLENDER.md` and rule 11 of `docs/ARCHITECTURE.md` need the exception written in.
-- **For the tools lead**: `npm run check` crashes on a fresh clone because `tools/check-content.mjs` reads `src/content`, which git drops while empty.

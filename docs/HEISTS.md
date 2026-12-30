@@ -33,25 +33,25 @@ living in, so a player who is not on the job can drive past it, help, or cause t
 Anyone can do any job; the characters above do it better. With fewer players, one person covers several jobs and the crowd, police and take get smaller.
 Solo is Bonnie and Clyde as today, with the partner given an order.
 
-## The eight banks, easiest first
-| Bank | What makes it different |
-|---|---|
-| Home Bank of Grapevine | The first job. One guard, an old safe, one road out |
-| Okabena State Bank | Tiny and far from help, but armed townspeople respond before the police |
-| Farmers Bank of Kansas, Great Bend | Farmers' savings: robbing it costs sympathy unless the mortgage papers burn too |
-| Kilgore Drillers Bank | Oil-town payday: huge cash one day a week, and the streets are full |
-| Miners State Bank, Joplin | The police station is two streets away. Quiet or very quick |
-| Arkansas Valley Bank, Fort Smith | Beside a state line: a short run if the bridge is still open |
-| Red River National, Shreveport | Time-locked vault. The con is the best way in |
-| First Republic Bank of Dallas | Six jobs, two floors, armed guards and the whole city force. The one everyone talks about |
+## The six banks, easiest first
+Updated for the dense map (`docs/WORLD.md`): the ideas of the original eight are kept, folded into the six banks on the map.
+
+| Bank | Id | What makes it different |
+|---|---|---|
+| Home Bank of Grapevine | `grapevine_bank` | The first job. One guard, an old safe, one road out |
+| Bienville Parish Bank, Gibsland | `gibsland_bank` | Tiny and far from help, but armed townspeople respond before the police |
+| Cimarron State Bank, Boise City | `boise_bank` | Farmers' savings: robbing it costs sympathy unless the mortgage papers burn too |
+| Kilgore Drillers Bank | `kilgore_bank` | Oil-town payday: huge cash one day a week, and the streets are full |
+| Miners State Bank, Joplin | `joplin_bank` | The police station is close, and the state line is a short run if the road is still open. Quiet or very quick |
+| First Republic Bank of Dallas | `dallas_bank` | Six jobs, two floors, a time-locked vault, armed guards and the whole city force. The one everyone talks about |
 
 ## What it needs
 - **Ours**: safe-cracking, lock-picking and hot-wiring (minigames); the shared plan, roles and bags across players (co-op); each character's bonuses (cast).
 - **Matthew's**: bank interiors (`interiors.get`), `economy.rob`, police and phone lines (`law`), hostages (`npc.robberyReact`), cars, and the mission runner.
-  The `side_robbery` missions are his row, so we need his agreement on who writes the co-op bank jobs.
+  Agreed: contributor 2 writes the bank jobs (`src/content/missions/side_banks.js`). `side_robbery` covers everything that is not a bank.
 
 ## Order of work
 1. Grapevine, front door only, two players, from walking in to losing the police.
 2. Casing and set-up choices, then the con and after dark.
 3. Six players and roles.
-4. The other seven banks.
+4. The other five banks.

@@ -78,6 +78,7 @@ Ten characters: `clyde bonnie buck blanche dillinger floyd nelson kelly ma_barke
 - `ctx.sys.cast.has(id)` and `ctx.sys.cast.create({preset:id,...})` return a rig with the `characters` rig contract. `list()` gives `[{id,name,...}]`; `skills(id)` gives driving, shooting, stealth, charm, stamina and the special ability.
 - **One entry point**: everyone still calls `characters.create(...)`. For these ids it must return `ctx.sys.cast.create(...)` when `ctx.sys.cast?.has?.(id)`, checked at call time. The versions of clyde, bonnie, buck and blanche inside `characters` are stand-ins until then; do not polish them further.
 - `characters` owns everyone else: townsfolk, lawmen, other gang members.
+- Every system applies the play-style multipliers listed for it in `docs/systems/cast.md` through `ctx.sys.cast?.mod(id,key) ?? 1`. Bank jobs follow `docs/HEISTS.md`: casing, phone lines, bags carried by people and shares must be possible in `economy`, `law`, `npc` and `interiors`.
 - `player` reads skills and specials from `cast` when present and keeps its own as defaults.
 - Solo story: the player switches between Clyde and Bonnie. The other eight are choices in multiplayer; Buck and Blanche also appear in the story.
 - `ctx.state.player` maps (`health`, `outfit`, `stats`) are keyed by character id. An id may be missing: use defaults and never list only two ids.

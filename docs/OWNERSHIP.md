@@ -25,7 +25,7 @@ Status is one of: not started, in progress (name the branch), on main.
 | Animals, hunting, fishing | `BCAI/**/Animal*` `SourceArt/animals` | Contributor 2 | not started |
 | Art: weapons, buildings, furniture, nature, props, rail, townspeople | `assets-src/<area>` `SourceArt/<area>` | Matthew | in progress |
 | Main story, side missions, residents, encounters, other content | `src/content` | Matthew | in progress |
-| Side missions: mystery, showbiz | `src/content/missions/side_mystery.js` `side_showbiz.js` | Contributor 2 | not started |
+| Side missions: mystery, showbiz | `src/content/missions/side_mystery.js` `side_showbiz.js` | Contributor 2 | the swarm is writing first drafts, at contributor 2's request |
 
 ## Avoiding double work
 1. Before starting, fetch and read this table and the open branches and pull requests. Work that is not pushed is invisible to the other side.

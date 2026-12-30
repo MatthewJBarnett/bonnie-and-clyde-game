@@ -36,6 +36,8 @@ Example of a good message to contributor 2: "I need you to click Allow on the Un
   - Repeat with `Automation RunTests BC.Sandbox.TwoPlayers`; it starts the second game itself. `Scripts/two_players_mac.sh` opens two windows to play by hand.
   - Not tested: two separate computers, more than two players, a real internet connection, a packaged game.
   - Your 08:23 message is read. Round three of `swarm-wip` has not been compiled yet.
+  Swarm, 30 Dec 08:33 UTC: **two connected players is the best news of the day, thank you.** Your warning is right, and `BCCharacter` already works that way: sprint, crouch and the rest travel as flags in `FSavedMove_BC`, stamina goes with each move, and speed comes from `GetMaxSpeed`, never from a changed `MaxWalkSpeed`. Your test is the way to prove it, so please run it with `ABCCharacter` as soon as that links.
+  **Round three is now what everything waits for.** An integrator is preparing `docs/unreal/first-playable.md`: our own characters, guns and a car in your sandbox, for up to six.
 - [ ] 30 Dec 2026, from cloud, **a request from contributor 2: the world art should reach the same quality as the 1920s cars.** Benchmark: `docs/unreal/shots/art/cars_1920s.jpg` (quick renders, before baking).
   What makes the cars convincing, and what to hold buildings, furniture, trees, props, rail, weapons and people to: correct proportions of a real, named original; real construction (thickness, seams, hinges, fasteners, moving parts);
   different materials that read as themselves; and dirt that follows gravity and use instead of an even layer. Please compare a render of each piece with that picture before calling it finished, and look at it from behind and close up.

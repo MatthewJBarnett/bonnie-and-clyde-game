@@ -1,0 +1,4430 @@
+{
+ "_about": "Slots used by SourceArt/props. GLBs hold no images; UVs are in tiles, or 0..1 for slots with clamp. Normals DirectX, ORM packed.",
+ "_formula": "Vertex colour: R random per part, G cavity (1 open), B dust, A edge wear. big/fine/streak = world-space noise 0..1. c = BC*tint*(.84+.32R)*lerp(.82,1.1,big); c = lerp(c, chip, .6*A*smoothstep(.40,.58,fine)); c = lerp(c, c*(.40,.30,.21), .55*grime*smoothstep(.52,.74,streak)); c *= lerp(.58,1,G); d = .85*grime*B*lerp(.25,1,smoothstep(.34,.62,(big+fine)/2)); c = lerp(c, (.33,.25,.165) linear, d); roughness = lerp(ORM.g,.95,d); metallic = ORM.b*(1-d).",
+ "decal_crate": {
+  "base_color": "textures/T_decal_crate_BC.jpg",
+  "orm": "textures/T_decal_crate_ORM.jpg",
+  "normal": "textures/T_decal_crate_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.72,
+   0.413
+  ],
+  "clamp": true
+ },
+ "metal_188e": {
+  "base_color": "textures/T_metal_188e_BC.jpg",
+  "orm": "textures/T_metal_188e_ORM.jpg",
+  "normal": "textures/T_metal_188e_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "metal_a45b": {
+  "base_color": "textures/T_metal_a45b_BC.jpg",
+  "orm": "textures/T_metal_a45b_ORM.jpg",
+  "normal": "textures/T_metal_a45b_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "wood_4bd0": {
+  "base_color": "textures/T_wood_4bd0_BC.jpg",
+  "orm": "textures/T_wood_4bd0_ORM.jpg",
+  "normal": "textures/T_wood_4bd0_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "wood_a36b": {
+  "base_color": "textures/T_wood_a36b_BC.jpg",
+  "orm": "textures/T_wood_a36b_ORM.jpg",
+  "normal": "textures/T_wood_a36b_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "decal_crate_broken": {
+  "base_color": "textures/T_decal_crate_broken_BC.jpg",
+  "orm": "textures/T_decal_crate_broken_ORM.jpg",
+  "normal": "textures/T_decal_crate_broken_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.72,
+   0.391
+  ],
+  "clamp": true
+ },
+ "wood_372d": {
+  "base_color": "textures/T_wood_372d_BC.jpg",
+  "orm": "textures/T_wood_372d_ORM.jpg",
+  "normal": "textures/T_wood_372d_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "decal_crate_small": {
+  "base_color": "textures/T_decal_crate_small_BC.jpg",
+  "orm": "textures/T_decal_crate_small_ORM.jpg",
+  "normal": "textures/T_decal_crate_small_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.5,
+   0.236
+  ],
+  "clamp": true
+ },
+ "decal_crate_large": {
+  "base_color": "textures/T_decal_crate_large_BC.jpg",
+  "orm": "textures/T_decal_crate_large_ORM.jpg",
+  "normal": "textures/T_decal_crate_large_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   1.1,
+   0.772
+  ],
+  "clamp": true
+ },
+ "decal_crate_large_broken": {
+  "base_color": "textures/T_decal_crate_large_broken_BC.jpg",
+  "orm": "textures/T_decal_crate_large_broken_ORM.jpg",
+  "normal": "textures/T_decal_crate_large_broken_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   1.1,
+   0.711
+  ],
+  "clamp": true
+ },
+ "metal_341a": {
+  "base_color": "textures/T_metal_341a_BC.jpg",
+  "orm": "textures/T_metal_341a_ORM.jpg",
+  "normal": "textures/T_metal_341a_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "wood_4064": {
+  "base_color": "textures/T_wood_4064_BC.jpg",
+  "orm": "textures/T_wood_4064_ORM.jpg",
+  "normal": "textures/T_wood_4064_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "wood_8fb0": {
+  "base_color": "textures/T_wood_8fb0_BC.jpg",
+  "orm": "textures/T_wood_8fb0_ORM.jpg",
+  "normal": "textures/T_wood_8fb0_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "decal_oil_drum": {
+  "base_color": "textures/T_decal_oil_drum_BC.jpg",
+  "orm": "textures/T_decal_oil_drum_ORM.jpg",
+  "normal": "textures/T_decal_oil_drum_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.694,
+   0.844
+  ],
+  "clamp": true
+ },
+ "paint_0499": {
+  "base_color": "textures/T_paint_0499_BC.jpg",
+  "orm": "textures/T_paint_0499_ORM.jpg",
+  "normal": "textures/T_paint_0499_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "metal_d86d": {
+  "base_color": "textures/T_metal_d86d_BC.jpg",
+  "orm": "textures/T_metal_d86d_ORM.jpg",
+  "normal": "textures/T_metal_d86d_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "decal_fuel_pump": {
+  "base_color": "textures/T_decal_fuel_pump_BC.jpg",
+  "orm": "textures/T_decal_fuel_pump_ORM.jpg",
+  "normal": "textures/T_decal_fuel_pump_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.432,
+   1.08
+  ],
+  "clamp": true
+ },
+ "decal_fuel_pump_1": {
+  "base_color": "textures/T_decal_fuel_pump_1_BC.jpg",
+  "orm": "textures/T_decal_fuel_pump_1_ORM.jpg",
+  "normal": "textures/T_decal_fuel_pump_1_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.046,
+   0.84
+  ],
+  "clamp": true
+ },
+ "fuel": {
+  "kind": "flat",
+  "color": [
+   0.55,
+   0.1,
+   0.02
+  ],
+  "roughness": 0.1,
+  "opacity": 0.72
+ },
+ "glass": {
+  "kind": "flat",
+  "color": [
+   0.55,
+   0.7,
+   0.66
+  ],
+  "roughness": 0.08,
+  "opacity": 0.35
+ },
+ "metal_c9e0": {
+  "base_color": "textures/T_metal_c9e0_BC.jpg",
+  "orm": "textures/T_metal_c9e0_ORM.jpg",
+  "normal": "textures/T_metal_c9e0_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "metal_d15c": {
+  "base_color": "textures/T_metal_d15c_BC.jpg",
+  "orm": "textures/T_metal_d15c_ORM.jpg",
+  "normal": "textures/T_metal_d15c_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "paint_4de2": {
+  "base_color": "textures/T_paint_4de2_BC.jpg",
+  "orm": "textures/T_paint_4de2_ORM.jpg",
+  "normal": "textures/T_paint_4de2_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "paint_6efe": {
+  "base_color": "textures/T_paint_6efe_BC.jpg",
+  "orm": "textures/T_paint_6efe_ORM.jpg",
+  "normal": "textures/T_paint_6efe_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "plain_5537": {
+  "base_color": "textures/T_plain_5537_BC.jpg",
+  "orm": "textures/T_plain_5537_ORM.jpg",
+  "normal": "textures/T_plain_5537_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_7f94": {
+  "base_color": "textures/T_plain_7f94_BC.jpg",
+  "orm": "textures/T_plain_7f94_ORM.jpg",
+  "normal": "textures/T_plain_7f94_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "window_lit_fuel_pump": {
+  "kind": "flat",
+  "color": [
+   1,
+   1,
+   1
+  ],
+  "roughness": 0.25,
+  "opacity": 1.0,
+  "base_color": "textures/T_window_lit_fuel_pump_BC.png"
+ },
+ "wood_c9af": {
+  "base_color": "textures/T_wood_c9af_BC.jpg",
+  "orm": "textures/T_wood_c9af_ORM.jpg",
+  "normal": "textures/T_wood_c9af_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "decal_fuel_pump_broken": {
+  "base_color": "textures/T_decal_fuel_pump_broken_BC.jpg",
+  "orm": "textures/T_decal_fuel_pump_broken_ORM.jpg",
+  "normal": "textures/T_decal_fuel_pump_broken_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.475,
+   0.87
+  ],
+  "clamp": true
+ },
+ "window_lit_fuel_pump_broken": {
+  "kind": "flat",
+  "color": [
+   1,
+   1,
+   1
+  ],
+  "roughness": 0.25,
+  "opacity": 1.0,
+  "base_color": "textures/T_window_lit_fuel_pump_broken_BC.png"
+ },
+ "paint_0c49": {
+  "base_color": "textures/T_paint_0c49_BC.jpg",
+  "orm": "textures/T_paint_0c49_ORM.jpg",
+  "normal": "textures/T_paint_0c49_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "window_lit": {
+  "kind": "flat",
+  "color": [
+   0.9,
+   0.8,
+   0.6
+  ],
+  "roughness": 0.1,
+  "opacity": 0.5
+ },
+ "paint_ccf2": {
+  "base_color": "textures/T_paint_ccf2_BC.jpg",
+  "orm": "textures/T_paint_ccf2_ORM.jpg",
+  "normal": "textures/T_paint_ccf2_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "paint_cf41": {
+  "base_color": "textures/T_paint_cf41_BC.jpg",
+  "orm": "textures/T_paint_cf41_ORM.jpg",
+  "normal": "textures/T_paint_cf41_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "wood_bfa3": {
+  "base_color": "textures/T_wood_bfa3_BC.jpg",
+  "orm": "textures/T_wood_bfa3_ORM.jpg",
+  "normal": "textures/T_wood_bfa3_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "plain_b82f": {
+  "base_color": "textures/T_plain_b82f_BC.jpg",
+  "orm": "textures/T_plain_b82f_ORM.jpg",
+  "normal": "textures/T_plain_b82f_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "wood_5c75": {
+  "base_color": "textures/T_wood_5c75_BC.jpg",
+  "orm": "textures/T_wood_5c75_ORM.jpg",
+  "normal": "textures/T_wood_5c75_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "wood_ee11": {
+  "base_color": "textures/T_wood_ee11_BC.jpg",
+  "orm": "textures/T_wood_ee11_ORM.jpg",
+  "normal": "textures/T_wood_ee11_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "decal_phone_booth": {
+  "base_color": "textures/T_decal_phone_booth_BC.jpg",
+  "orm": "textures/T_decal_phone_booth_ORM.jpg",
+  "normal": "textures/T_decal_phone_booth_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.88,
+   0.2
+  ],
+  "clamp": true
+ },
+ "paint_ccbd": {
+  "base_color": "textures/T_paint_ccbd_BC.jpg",
+  "orm": "textures/T_paint_ccbd_ORM.jpg",
+  "normal": "textures/T_paint_ccbd_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "plain_c18a": {
+  "base_color": "textures/T_plain_c18a_BC.jpg",
+  "orm": "textures/T_plain_c18a_ORM.jpg",
+  "normal": "textures/T_plain_c18a_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_ed64": {
+  "base_color": "textures/T_plain_ed64_BC.jpg",
+  "orm": "textures/T_plain_ed64_ORM.jpg",
+  "normal": "textures/T_plain_ed64_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "stone_2b5a": {
+  "base_color": "textures/T_stone_2b5a_BC.jpg",
+  "orm": "textures/T_stone_2b5a_ORM.jpg",
+  "normal": "textures/T_stone_2b5a_N.jpg",
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.55,
+   0.53,
+   0.5
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.7,
+   0.7
+  ],
+  "clamp": false
+ },
+ "wood_4791": {
+  "base_color": "textures/T_wood_4791_BC.jpg",
+  "orm": "textures/T_wood_4791_ORM.jpg",
+  "normal": "textures/T_wood_4791_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "decal_mailbox": {
+  "base_color": "textures/T_decal_mailbox_BC.jpg",
+  "orm": "textures/T_decal_mailbox_ORM.jpg",
+  "normal": "textures/T_decal_mailbox_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.5,
+   0.68
+  ],
+  "clamp": true
+ },
+ "paint_07a4": {
+  "base_color": "textures/T_paint_07a4_BC.jpg",
+  "orm": "textures/T_paint_07a4_ORM.jpg",
+  "normal": "textures/T_paint_07a4_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "plain_50dc": {
+  "base_color": "textures/T_plain_50dc_BC.jpg",
+  "orm": "textures/T_plain_50dc_ORM.jpg",
+  "normal": "textures/T_plain_50dc_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "paint_30a6": {
+  "base_color": "textures/T_paint_30a6_BC.jpg",
+  "orm": "textures/T_paint_30a6_ORM.jpg",
+  "normal": "textures/T_paint_30a6_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "paint_e71b": {
+  "base_color": "textures/T_paint_e71b_BC.jpg",
+  "orm": "textures/T_paint_e71b_ORM.jpg",
+  "normal": "textures/T_paint_e71b_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "wood_a29d": {
+  "base_color": "textures/T_wood_a29d_BC.jpg",
+  "orm": "textures/T_wood_a29d_ORM.jpg",
+  "normal": "textures/T_wood_a29d_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "metal_6426": {
+  "base_color": "textures/T_metal_6426_BC.jpg",
+  "orm": "textures/T_metal_6426_ORM.jpg",
+  "normal": "textures/T_metal_6426_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "decal_police_call_box": {
+  "base_color": "textures/T_decal_police_call_box_BC.jpg",
+  "orm": "textures/T_decal_police_call_box_ORM.jpg",
+  "normal": "textures/T_decal_police_call_box_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.3,
+   0.414
+  ],
+  "clamp": true
+ },
+ "paint_0515": {
+  "base_color": "textures/T_paint_0515_BC.jpg",
+  "orm": "textures/T_paint_0515_ORM.jpg",
+  "normal": "textures/T_paint_0515_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "paint_2941": {
+  "base_color": "textures/T_paint_2941_BC.jpg",
+  "orm": "textures/T_paint_2941_ORM.jpg",
+  "normal": "textures/T_paint_2941_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "signal_amber": {
+  "kind": "flat",
+  "color": [
+   0.6,
+   0.28,
+   0.02
+  ],
+  "roughness": 0.12,
+  "opacity": 1.0
+ },
+ "signal_green": {
+  "kind": "flat",
+  "color": [
+   0.02,
+   0.3,
+   0.14
+  ],
+  "roughness": 0.12,
+  "opacity": 1.0
+ },
+ "signal_red": {
+  "kind": "flat",
+  "color": [
+   0.42,
+   0.015,
+   0.01
+  ],
+  "roughness": 0.12,
+  "opacity": 1.0
+ },
+ "wood_701f": {
+  "base_color": "textures/T_wood_701f_BC.jpg",
+  "orm": "textures/T_wood_701f_ORM.jpg",
+  "normal": "textures/T_wood_701f_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "metal_0545": {
+  "base_color": "textures/T_metal_0545_BC.jpg",
+  "orm": "textures/T_metal_0545_ORM.jpg",
+  "normal": "textures/T_metal_0545_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "wood_049c": {
+  "base_color": "textures/T_wood_049c_BC.jpg",
+  "orm": "textures/T_wood_049c_ORM.jpg",
+  "normal": "textures/T_wood_049c_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "plain_b004": {
+  "base_color": "textures/T_plain_b004_BC.jpg",
+  "orm": "textures/T_plain_b004_ORM.jpg",
+  "normal": "textures/T_plain_b004_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "wood_063c": {
+  "base_color": "textures/T_wood_063c_BC.jpg",
+  "orm": "textures/T_wood_063c_ORM.jpg",
+  "normal": "textures/T_wood_063c_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "metal_f91d": {
+  "base_color": "textures/T_metal_f91d_BC.jpg",
+  "orm": "textures/T_metal_f91d_ORM.jpg",
+  "normal": "textures/T_metal_f91d_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "wood_28cd": {
+  "base_color": "textures/T_wood_28cd_BC.jpg",
+  "orm": "textures/T_wood_28cd_ORM.jpg",
+  "normal": "textures/T_wood_28cd_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "wood_daef": {
+  "base_color": "textures/T_wood_daef_BC.jpg",
+  "orm": "textures/T_wood_daef_ORM.jpg",
+  "normal": "textures/T_wood_daef_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "decal_grave_slab": {
+  "base_color": "textures/T_decal_grave_slab_BC.jpg",
+  "orm": "textures/T_decal_grave_slab_ORM.jpg",
+  "normal": "textures/T_decal_grave_slab_N.jpg",
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.55,
+   0.53,
+   0.5
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.543,
+   0.868
+  ],
+  "clamp": true
+ },
+ "stone_6c70": {
+  "base_color": "textures/T_stone_6c70_BC.jpg",
+  "orm": "textures/T_stone_6c70_ORM.jpg",
+  "normal": "textures/T_stone_6c70_N.jpg",
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.55,
+   0.53,
+   0.5
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.7,
+   0.7
+  ],
+  "clamp": false
+ },
+ "stone_e914": {
+  "base_color": "textures/T_stone_e914_BC.jpg",
+  "orm": "textures/T_stone_e914_ORM.jpg",
+  "normal": "textures/T_stone_e914_N.jpg",
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.55,
+   0.53,
+   0.5
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.7,
+   0.7
+  ],
+  "clamp": false
+ },
+ "decal_grave_slab_broken": {
+  "base_color": "textures/T_decal_grave_slab_broken_BC.jpg",
+  "orm": "textures/T_decal_grave_slab_broken_ORM.jpg",
+  "normal": "textures/T_decal_grave_slab_broken_N.jpg",
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.55,
+   0.53,
+   0.5
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.544,
+   0.88
+  ],
+  "clamp": true
+ },
+ "decal_grave_rose": {
+  "base_color": "textures/T_decal_grave_rose_BC.jpg",
+  "orm": "textures/T_decal_grave_rose_ORM.jpg",
+  "normal": "textures/T_decal_grave_rose_N.jpg",
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.55,
+   0.53,
+   0.5
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.532,
+   0.865
+  ],
+  "clamp": true
+ },
+ "stone_5350": {
+  "base_color": "textures/T_stone_5350_BC.jpg",
+  "orm": "textures/T_stone_5350_ORM.jpg",
+  "normal": "textures/T_stone_5350_N.jpg",
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.55,
+   0.53,
+   0.5
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.7,
+   0.7
+  ],
+  "clamp": false
+ },
+ "stone_74f3": {
+  "base_color": "textures/T_stone_74f3_BC.jpg",
+  "orm": "textures/T_stone_74f3_ORM.jpg",
+  "normal": "textures/T_stone_74f3_N.jpg",
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.55,
+   0.53,
+   0.5
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.7,
+   0.7
+  ],
+  "clamp": false
+ },
+ "decal_grave_cross": {
+  "base_color": "textures/T_decal_grave_cross_BC.jpg",
+  "orm": "textures/T_decal_grave_cross_ORM.jpg",
+  "normal": "textures/T_decal_grave_cross_N.jpg",
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.55,
+   0.53,
+   0.5
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.383,
+   0.206
+  ],
+  "clamp": true
+ },
+ "plain_4fac": {
+  "base_color": "textures/T_plain_4fac_BC.jpg",
+  "orm": "textures/T_plain_4fac_ORM.jpg",
+  "normal": "textures/T_plain_4fac_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "decal_grave_obelisk": {
+  "base_color": "textures/T_decal_grave_obelisk_BC.jpg",
+  "orm": "textures/T_decal_grave_obelisk_ORM.jpg",
+  "normal": "textures/T_decal_grave_obelisk_N.jpg",
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.55,
+   0.53,
+   0.5
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.442,
+   0.582
+  ],
+  "clamp": true
+ },
+ "decal_grave_wood": {
+  "base_color": "textures/T_decal_grave_wood_BC.jpg",
+  "orm": "textures/T_decal_grave_wood_ORM.jpg",
+  "normal": "textures/T_decal_grave_wood_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.581,
+   0.102
+  ],
+  "clamp": true
+ },
+ "plain_7db8": {
+  "base_color": "textures/T_plain_7db8_BC.jpg",
+  "orm": "textures/T_plain_7db8_ORM.jpg",
+  "normal": "textures/T_plain_7db8_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "wood_4db6": {
+  "base_color": "textures/T_wood_4db6_BC.jpg",
+  "orm": "textures/T_wood_4db6_ORM.jpg",
+  "normal": "textures/T_wood_4db6_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "metal_0b56": {
+  "base_color": "textures/T_metal_0b56_BC.jpg",
+  "orm": "textures/T_metal_0b56_ORM.jpg",
+  "normal": "textures/T_metal_0b56_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "metal_1ddc": {
+  "base_color": "textures/T_metal_1ddc_BC.jpg",
+  "orm": "textures/T_metal_1ddc_ORM.jpg",
+  "normal": "textures/T_metal_1ddc_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "metal_25e8": {
+  "base_color": "textures/T_metal_25e8_BC.jpg",
+  "orm": "textures/T_metal_25e8_ORM.jpg",
+  "normal": "textures/T_metal_25e8_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "metal_3d68": {
+  "base_color": "textures/T_metal_3d68_BC.jpg",
+  "orm": "textures/T_metal_3d68_ORM.jpg",
+  "normal": "textures/T_metal_3d68_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "metal_b4b7": {
+  "base_color": "textures/T_metal_b4b7_BC.jpg",
+  "orm": "textures/T_metal_b4b7_ORM.jpg",
+  "normal": "textures/T_metal_b4b7_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "wood_5edf": {
+  "base_color": "textures/T_wood_5edf_BC.jpg",
+  "orm": "textures/T_wood_5edf_ORM.jpg",
+  "normal": "textures/T_wood_5edf_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "wood_1f1e": {
+  "base_color": "textures/T_wood_1f1e_BC.jpg",
+  "orm": "textures/T_wood_1f1e_ORM.jpg",
+  "normal": "textures/T_wood_1f1e_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "wood_4555": {
+  "base_color": "textures/T_wood_4555_BC.jpg",
+  "orm": "textures/T_wood_4555_ORM.jpg",
+  "normal": "textures/T_wood_4555_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "cloth_7389": {
+  "base_color": "textures/T_cloth_7389_BC.jpg",
+  "orm": "textures/T_cloth_7389_ORM.jpg",
+  "normal": "textures/T_cloth_7389_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "cloth_d8da": {
+  "base_color": "textures/T_cloth_d8da_BC.jpg",
+  "orm": "textures/T_cloth_d8da_ORM.jpg",
+  "normal": "textures/T_cloth_d8da_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "decal_sack_flour": {
+  "base_color": "textures/T_decal_sack_flour_BC.jpg",
+  "orm": "textures/T_decal_sack_flour_ORM.jpg",
+  "normal": "textures/T_decal_sack_flour_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.488,
+   0.795
+  ],
+  "clamp": true
+ },
+ "cloth_469e": {
+  "base_color": "textures/T_cloth_469e_BC.jpg",
+  "orm": "textures/T_cloth_469e_ORM.jpg",
+  "normal": "textures/T_cloth_469e_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "cloth_6a83": {
+  "base_color": "textures/T_cloth_6a83_BC.jpg",
+  "orm": "textures/T_cloth_6a83_ORM.jpg",
+  "normal": "textures/T_cloth_6a83_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "decal_sack_stack": {
+  "base_color": "textures/T_decal_sack_stack_BC.jpg",
+  "orm": "textures/T_decal_sack_stack_ORM.jpg",
+  "normal": "textures/T_decal_sack_stack_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.519,
+   0.839
+  ],
+  "clamp": true
+ },
+ "plain_4ed1": {
+  "base_color": "textures/T_plain_4ed1_BC.jpg",
+  "orm": "textures/T_plain_4ed1_ORM.jpg",
+  "normal": "textures/T_plain_4ed1_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_565f": {
+  "base_color": "textures/T_plain_565f_BC.jpg",
+  "orm": "textures/T_plain_565f_ORM.jpg",
+  "normal": "textures/T_plain_565f_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_de61": {
+  "base_color": "textures/T_plain_de61_BC.jpg",
+  "orm": "textures/T_plain_de61_ORM.jpg",
+  "normal": "textures/T_plain_de61_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_e964": {
+  "base_color": "textures/T_plain_e964_BC.jpg",
+  "orm": "textures/T_plain_e964_ORM.jpg",
+  "normal": "textures/T_plain_e964_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "paint_c681": {
+  "base_color": "textures/T_paint_c681_BC.jpg",
+  "orm": "textures/T_paint_c681_ORM.jpg",
+  "normal": "textures/T_paint_c681_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "stone_c936": {
+  "base_color": "textures/T_stone_c936_BC.jpg",
+  "orm": "textures/T_stone_c936_ORM.jpg",
+  "normal": "textures/T_stone_c936_N.jpg",
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.55,
+   0.53,
+   0.5
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.7,
+   0.7
+  ],
+  "clamp": false
+ },
+ "paint_a52d": {
+  "base_color": "textures/T_paint_a52d_BC.jpg",
+  "orm": "textures/T_paint_a52d_ORM.jpg",
+  "normal": "textures/T_paint_a52d_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "stone_ead9": {
+  "base_color": "textures/T_stone_ead9_BC.jpg",
+  "orm": "textures/T_stone_ead9_ORM.jpg",
+  "normal": "textures/T_stone_ead9_N.jpg",
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.55,
+   0.53,
+   0.5
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.7,
+   0.7
+  ],
+  "clamp": false
+ },
+ "cloth_25c2": {
+  "base_color": "textures/T_cloth_25c2_BC.jpg",
+  "orm": "textures/T_cloth_25c2_ORM.jpg",
+  "normal": "textures/T_cloth_25c2_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "cloth_7ca4": {
+  "base_color": "textures/T_cloth_7ca4_BC.jpg",
+  "orm": "textures/T_cloth_7ca4_ORM.jpg",
+  "normal": "textures/T_cloth_7ca4_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "cloth_9f6b": {
+  "base_color": "textures/T_cloth_9f6b_BC.jpg",
+  "orm": "textures/T_cloth_9f6b_ORM.jpg",
+  "normal": "textures/T_cloth_9f6b_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "cloth_bafc": {
+  "base_color": "textures/T_cloth_bafc_BC.jpg",
+  "orm": "textures/T_cloth_bafc_ORM.jpg",
+  "normal": "textures/T_cloth_bafc_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_69ec": {
+  "base_color": "textures/T_plain_69ec_BC.jpg",
+  "orm": "textures/T_plain_69ec_ORM.jpg",
+  "normal": "textures/T_plain_69ec_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_d12d": {
+  "base_color": "textures/T_plain_d12d_BC.jpg",
+  "orm": "textures/T_plain_d12d_ORM.jpg",
+  "normal": "textures/T_plain_d12d_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "decal_sign_stop": {
+  "base_color": "textures/T_decal_sign_stop_BC.jpg",
+  "orm": "textures/T_decal_sign_stop_ORM.jpg",
+  "normal": "textures/T_decal_sign_stop_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.601,
+   0.601
+  ],
+  "clamp": true
+ },
+ "metal_a75a": {
+  "base_color": "textures/T_metal_a75a_BC.jpg",
+  "orm": "textures/T_metal_a75a_ORM.jpg",
+  "normal": "textures/T_metal_a75a_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "metal_be4d": {
+  "base_color": "textures/T_metal_be4d_BC.jpg",
+  "orm": "textures/T_metal_be4d_ORM.jpg",
+  "normal": "textures/T_metal_be4d_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "paint_40e9": {
+  "base_color": "textures/T_paint_40e9_BC.jpg",
+  "orm": "textures/T_paint_40e9_ORM.jpg",
+  "normal": "textures/T_paint_40e9_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "plain_313c": {
+  "base_color": "textures/T_plain_313c_BC.jpg",
+  "orm": "textures/T_plain_313c_ORM.jpg",
+  "normal": "textures/T_plain_313c_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "wood_9a59": {
+  "base_color": "textures/T_wood_9a59_BC.jpg",
+  "orm": "textures/T_wood_9a59_ORM.jpg",
+  "normal": "textures/T_wood_9a59_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "decal_sign_curve": {
+  "base_color": "textures/T_decal_sign_curve_BC.jpg",
+  "orm": "textures/T_decal_sign_curve_ORM.jpg",
+  "normal": "textures/T_decal_sign_curve_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.86,
+   0.86
+  ],
+  "clamp": true
+ },
+ "decal_sign_railroad": {
+  "base_color": "textures/T_decal_sign_railroad_BC.jpg",
+  "orm": "textures/T_decal_sign_railroad_ORM.jpg",
+  "normal": "textures/T_decal_sign_railroad_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.66,
+   0.66
+  ],
+  "clamp": true
+ },
+ "decal_sign_route": {
+  "base_color": "textures/T_decal_sign_route_BC.jpg",
+  "orm": "textures/T_decal_sign_route_ORM.jpg",
+  "normal": "textures/T_decal_sign_route_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.54,
+   0.58
+  ],
+  "clamp": true
+ },
+ "paint_8575": {
+  "base_color": "textures/T_paint_8575_BC.jpg",
+  "orm": "textures/T_paint_8575_ORM.jpg",
+  "normal": "textures/T_paint_8575_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "decal_sign_speed": {
+  "base_color": "textures/T_decal_sign_speed_BC.jpg",
+  "orm": "textures/T_decal_sign_speed_ORM.jpg",
+  "normal": "textures/T_decal_sign_speed_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.46,
+   0.6
+  ],
+  "clamp": true
+ },
+ "metal_14c9": {
+  "base_color": "textures/T_metal_14c9_BC.jpg",
+  "orm": "textures/T_metal_14c9_ORM.jpg",
+  "normal": "textures/T_metal_14c9_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "decal_sign_dallas": {
+  "base_color": "textures/T_decal_sign_dallas_BC.jpg",
+  "orm": "textures/T_decal_sign_dallas_ORM.jpg",
+  "normal": "textures/T_decal_sign_dallas_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   1.697,
+   0.951
+  ],
+  "clamp": true
+ },
+ "decal_sign_joplin": {
+  "base_color": "textures/T_decal_sign_joplin_BC.jpg",
+  "orm": "textures/T_decal_sign_joplin_ORM.jpg",
+  "normal": "textures/T_decal_sign_joplin_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   1.593,
+   0.796
+  ],
+  "clamp": true
+ },
+ "decal_sign_gibsland": {
+  "base_color": "textures/T_decal_sign_gibsland_BC.jpg",
+  "orm": "textures/T_decal_sign_gibsland_ORM.jpg",
+  "normal": "textures/T_decal_sign_gibsland_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   1.598,
+   0.751
+  ],
+  "clamp": true
+ },
+ "decal_sign_boise_city": {
+  "base_color": "textures/T_decal_sign_boise_city_BC.jpg",
+  "orm": "textures/T_decal_sign_boise_city_ORM.jpg",
+  "normal": "textures/T_decal_sign_boise_city_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   1.794,
+   0.851
+  ],
+  "clamp": true
+ },
+ "decal_sign_board_broken": {
+  "base_color": "textures/T_decal_sign_board_broken_BC.jpg",
+  "orm": "textures/T_decal_sign_board_broken_ORM.jpg",
+  "normal": "textures/T_decal_sign_board_broken_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   1.692,
+   0.945
+  ],
+  "clamp": true
+ },
+ "decal_sign_arrow": {
+  "base_color": "textures/T_decal_sign_arrow_BC.jpg",
+  "orm": "textures/T_decal_sign_arrow_ORM.jpg",
+  "normal": "textures/T_decal_sign_arrow_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   1.341,
+   0.336
+  ],
+  "clamp": true
+ },
+ "decal_sign_foreclosure": {
+  "base_color": "textures/T_decal_sign_foreclosure_BC.jpg",
+  "orm": "textures/T_decal_sign_foreclosure_ORM.jpg",
+  "normal": "textures/T_decal_sign_foreclosure_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   1.1,
+   0.846
+  ],
+  "clamp": true
+ },
+ "wood_a67a": {
+  "base_color": "textures/T_wood_a67a_BC.jpg",
+  "orm": "textures/T_wood_a67a_ORM.jpg",
+  "normal": "textures/T_wood_a67a_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "decal_sign_produce": {
+  "base_color": "textures/T_decal_sign_produce_BC.jpg",
+  "orm": "textures/T_decal_sign_produce_ORM.jpg",
+  "normal": "textures/T_decal_sign_produce_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.943,
+   0.798
+  ],
+  "clamp": true
+ },
+ "decal_billboard": {
+  "base_color": "textures/T_decal_billboard_BC.jpg",
+  "orm": "textures/T_decal_billboard_ORM.jpg",
+  "normal": "textures/T_decal_billboard_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   6.021,
+   3.001
+  ],
+  "clamp": true
+ },
+ "wood_4ef8": {
+  "base_color": "textures/T_wood_4ef8_BC.jpg",
+  "orm": "textures/T_wood_4ef8_ORM.jpg",
+  "normal": "textures/T_wood_4ef8_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "wood_82db": {
+  "base_color": "textures/T_wood_82db_BC.jpg",
+  "orm": "textures/T_wood_82db_ORM.jpg",
+  "normal": "textures/T_wood_82db_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "wood_aedd": {
+  "base_color": "textures/T_wood_aedd_BC.jpg",
+  "orm": "textures/T_wood_aedd_ORM.jpg",
+  "normal": "textures/T_wood_aedd_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "decal_shop_sign_hanging": {
+  "base_color": "textures/T_decal_shop_sign_hanging_BC.jpg",
+  "orm": "textures/T_decal_shop_sign_hanging_ORM.jpg",
+  "normal": "textures/T_decal_shop_sign_hanging_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   1.05,
+   0.7
+  ],
+  "clamp": true
+ },
+ "paint_14e7": {
+  "base_color": "textures/T_paint_14e7_BC.jpg",
+  "orm": "textures/T_paint_14e7_ORM.jpg",
+  "normal": "textures/T_paint_14e7_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "paint_81d9": {
+  "base_color": "textures/T_paint_81d9_BC.jpg",
+  "orm": "textures/T_paint_81d9_ORM.jpg",
+  "normal": "textures/T_paint_81d9_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "decal_sandwich_board": {
+  "base_color": "textures/T_decal_sandwich_board_BC.jpg",
+  "orm": "textures/T_decal_sandwich_board_ORM.jpg",
+  "normal": "textures/T_decal_sandwich_board_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.56,
+   0.952
+  ],
+  "clamp": true
+ },
+ "wood_d4b9": {
+  "base_color": "textures/T_wood_d4b9_BC.jpg",
+  "orm": "textures/T_wood_d4b9_ORM.jpg",
+  "normal": "textures/T_wood_d4b9_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "wood_e6d5": {
+  "base_color": "textures/T_wood_e6d5_BC.jpg",
+  "orm": "textures/T_wood_e6d5_ORM.jpg",
+  "normal": "textures/T_wood_e6d5_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "cloth_91d7": {
+  "base_color": "textures/T_cloth_91d7_BC.jpg",
+  "orm": "textures/T_cloth_91d7_ORM.jpg",
+  "normal": "textures/T_cloth_91d7_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "cloth_dad3": {
+  "base_color": "textures/T_cloth_dad3_BC.jpg",
+  "orm": "textures/T_cloth_dad3_ORM.jpg",
+  "normal": "textures/T_cloth_dad3_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "wood_a1b1": {
+  "base_color": "textures/T_wood_a1b1_BC.jpg",
+  "orm": "textures/T_wood_a1b1_ORM.jpg",
+  "normal": "textures/T_wood_a1b1_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "cloth_0ec8": {
+  "base_color": "textures/T_cloth_0ec8_BC.jpg",
+  "orm": "textures/T_cloth_0ec8_ORM.jpg",
+  "normal": "textures/T_cloth_0ec8_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "cloth_20e2": {
+  "base_color": "textures/T_cloth_20e2_BC.jpg",
+  "orm": "textures/T_cloth_20e2_ORM.jpg",
+  "normal": "textures/T_cloth_20e2_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "cloth_7103": {
+  "base_color": "textures/T_cloth_7103_BC.jpg",
+  "orm": "textures/T_cloth_7103_ORM.jpg",
+  "normal": "textures/T_cloth_7103_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "cloth_1c46": {
+  "base_color": "textures/T_cloth_1c46_BC.jpg",
+  "orm": "textures/T_cloth_1c46_ORM.jpg",
+  "normal": "textures/T_cloth_1c46_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "wood_1898": {
+  "base_color": "textures/T_wood_1898_BC.jpg",
+  "orm": "textures/T_wood_1898_ORM.jpg",
+  "normal": "textures/T_wood_1898_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "ember": {
+  "kind": "flat",
+  "color": [
+   0.05,
+   0.02,
+   0.01
+  ],
+  "roughness": 0.9,
+  "opacity": 1.0
+ },
+ "metal_ec1d": {
+  "base_color": "textures/T_metal_ec1d_BC.jpg",
+  "orm": "textures/T_metal_ec1d_ORM.jpg",
+  "normal": "textures/T_metal_ec1d_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "paint_e309": {
+  "base_color": "textures/T_paint_e309_BC.jpg",
+  "orm": "textures/T_paint_e309_ORM.jpg",
+  "normal": "textures/T_paint_e309_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "plain_de7c": {
+  "base_color": "textures/T_plain_de7c_BC.jpg",
+  "orm": "textures/T_plain_de7c_ORM.jpg",
+  "normal": "textures/T_plain_de7c_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "stone_3feb": {
+  "base_color": "textures/T_stone_3feb_BC.jpg",
+  "orm": "textures/T_stone_3feb_ORM.jpg",
+  "normal": "textures/T_stone_3feb_N.jpg",
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.55,
+   0.53,
+   0.5
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.7,
+   0.7
+  ],
+  "clamp": false
+ },
+ "wood_fa4e": {
+  "base_color": "textures/T_wood_fa4e_BC.jpg",
+  "orm": "textures/T_wood_fa4e_ORM.jpg",
+  "normal": "textures/T_wood_fa4e_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "cloth_08b5": {
+  "base_color": "textures/T_cloth_08b5_BC.jpg",
+  "orm": "textures/T_cloth_08b5_ORM.jpg",
+  "normal": "textures/T_cloth_08b5_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "cloth_397e": {
+  "base_color": "textures/T_cloth_397e_BC.jpg",
+  "orm": "textures/T_cloth_397e_ORM.jpg",
+  "normal": "textures/T_cloth_397e_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "cloth_5268": {
+  "base_color": "textures/T_cloth_5268_BC.jpg",
+  "orm": "textures/T_cloth_5268_ORM.jpg",
+  "normal": "textures/T_cloth_5268_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "cloth_5ac7": {
+  "base_color": "textures/T_cloth_5ac7_BC.jpg",
+  "orm": "textures/T_cloth_5ac7_ORM.jpg",
+  "normal": "textures/T_cloth_5ac7_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "cloth_7a63": {
+  "base_color": "textures/T_cloth_7a63_BC.jpg",
+  "orm": "textures/T_cloth_7a63_ORM.jpg",
+  "normal": "textures/T_cloth_7a63_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "cloth_ad3d": {
+  "base_color": "textures/T_cloth_ad3d_BC.jpg",
+  "orm": "textures/T_cloth_ad3d_ORM.jpg",
+  "normal": "textures/T_cloth_ad3d_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "metal_7647": {
+  "base_color": "textures/T_metal_7647_BC.jpg",
+  "orm": "textures/T_metal_7647_ORM.jpg",
+  "normal": "textures/T_metal_7647_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "metal_b974": {
+  "base_color": "textures/T_metal_b974_BC.jpg",
+  "orm": "textures/T_metal_b974_ORM.jpg",
+  "normal": "textures/T_metal_b974_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "metal_ba19": {
+  "base_color": "textures/T_metal_ba19_BC.jpg",
+  "orm": "textures/T_metal_ba19_ORM.jpg",
+  "normal": "textures/T_metal_ba19_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "metal_cbf0": {
+  "base_color": "textures/T_metal_cbf0_BC.jpg",
+  "orm": "textures/T_metal_cbf0_ORM.jpg",
+  "normal": "textures/T_metal_cbf0_N.jpg",
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.3,
+   0.27,
+   0.25
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "paint_349d": {
+  "base_color": "textures/T_paint_349d_BC.jpg",
+  "orm": "textures/T_paint_349d_ORM.jpg",
+  "normal": "textures/T_paint_349d_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "paint_9132": {
+  "base_color": "textures/T_paint_9132_BC.jpg",
+  "orm": "textures/T_paint_9132_ORM.jpg",
+  "normal": "textures/T_paint_9132_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "plain_7f1f": {
+  "base_color": "textures/T_plain_7f1f_BC.jpg",
+  "orm": "textures/T_plain_7f1f_ORM.jpg",
+  "normal": "textures/T_plain_7f1f_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_8f1e": {
+  "base_color": "textures/T_plain_8f1e_BC.jpg",
+  "orm": "textures/T_plain_8f1e_ORM.jpg",
+  "normal": "textures/T_plain_8f1e_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_aa85": {
+  "base_color": "textures/T_plain_aa85_BC.jpg",
+  "orm": "textures/T_plain_aa85_ORM.jpg",
+  "normal": "textures/T_plain_aa85_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_b283": {
+  "base_color": "textures/T_plain_b283_BC.jpg",
+  "orm": "textures/T_plain_b283_ORM.jpg",
+  "normal": "textures/T_plain_b283_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_dd5d": {
+  "base_color": "textures/T_plain_dd5d_BC.jpg",
+  "orm": "textures/T_plain_dd5d_ORM.jpg",
+  "normal": "textures/T_plain_dd5d_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_e830": {
+  "base_color": "textures/T_plain_e830_BC.jpg",
+  "orm": "textures/T_plain_e830_ORM.jpg",
+  "normal": "textures/T_plain_e830_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "wood_808c": {
+  "base_color": "textures/T_wood_808c_BC.jpg",
+  "orm": "textures/T_wood_808c_ORM.jpg",
+  "normal": "textures/T_wood_808c_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "cloth_0962": {
+  "base_color": "textures/T_cloth_0962_BC.jpg",
+  "orm": "textures/T_cloth_0962_ORM.jpg",
+  "normal": "textures/T_cloth_0962_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "cloth_b84b": {
+  "base_color": "textures/T_cloth_b84b_BC.jpg",
+  "orm": "textures/T_cloth_b84b_ORM.jpg",
+  "normal": "textures/T_cloth_b84b_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "decal_market_stall": {
+  "base_color": "textures/T_decal_market_stall_BC.jpg",
+  "orm": "textures/T_decal_market_stall_ORM.jpg",
+  "normal": "textures/T_decal_market_stall_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   2.3,
+   0.3
+  ],
+  "clamp": true
+ },
+ "decal_market_stall_1": {
+  "base_color": "textures/T_decal_market_stall_1_BC.jpg",
+  "orm": "textures/T_decal_market_stall_1_ORM.jpg",
+  "normal": "textures/T_decal_market_stall_1_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.101,
+   0.1
+  ],
+  "clamp": true
+ },
+ "paint_a571": {
+  "base_color": "textures/T_paint_a571_BC.jpg",
+  "orm": "textures/T_paint_a571_ORM.jpg",
+  "normal": "textures/T_paint_a571_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "clamp": false
+ },
+ "plain_00e2": {
+  "base_color": "textures/T_plain_00e2_BC.jpg",
+  "orm": "textures/T_plain_00e2_ORM.jpg",
+  "normal": "textures/T_plain_00e2_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_5974": {
+  "base_color": "textures/T_plain_5974_BC.jpg",
+  "orm": "textures/T_plain_5974_ORM.jpg",
+  "normal": "textures/T_plain_5974_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_6bf6": {
+  "base_color": "textures/T_plain_6bf6_BC.jpg",
+  "orm": "textures/T_plain_6bf6_ORM.jpg",
+  "normal": "textures/T_plain_6bf6_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_8bb0": {
+  "base_color": "textures/T_plain_8bb0_BC.jpg",
+  "orm": "textures/T_plain_8bb0_ORM.jpg",
+  "normal": "textures/T_plain_8bb0_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_be80": {
+  "base_color": "textures/T_plain_be80_BC.jpg",
+  "orm": "textures/T_plain_be80_ORM.jpg",
+  "normal": "textures/T_plain_be80_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_bf55": {
+  "base_color": "textures/T_plain_bf55_BC.jpg",
+  "orm": "textures/T_plain_bf55_ORM.jpg",
+  "normal": "textures/T_plain_bf55_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_d557": {
+  "base_color": "textures/T_plain_d557_BC.jpg",
+  "orm": "textures/T_plain_d557_ORM.jpg",
+  "normal": "textures/T_plain_d557_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_e103": {
+  "base_color": "textures/T_plain_e103_BC.jpg",
+  "orm": "textures/T_plain_e103_ORM.jpg",
+  "normal": "textures/T_plain_e103_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "wood_3ba3": {
+  "base_color": "textures/T_wood_3ba3_BC.jpg",
+  "orm": "textures/T_wood_3ba3_ORM.jpg",
+  "normal": "textures/T_wood_3ba3_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "wood_9e8c": {
+  "base_color": "textures/T_wood_9e8c_BC.jpg",
+  "orm": "textures/T_wood_9e8c_ORM.jpg",
+  "normal": "textures/T_wood_9e8c_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "cloth_1897": {
+  "base_color": "textures/T_cloth_1897_BC.jpg",
+  "orm": "textures/T_cloth_1897_ORM.jpg",
+  "normal": "textures/T_cloth_1897_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "cloth_2263": {
+  "base_color": "textures/T_cloth_2263_BC.jpg",
+  "orm": "textures/T_cloth_2263_ORM.jpg",
+  "normal": "textures/T_cloth_2263_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "decal_market_stall_b": {
+  "base_color": "textures/T_decal_market_stall_b_BC.jpg",
+  "orm": "textures/T_decal_market_stall_b_ORM.jpg",
+  "normal": "textures/T_decal_market_stall_b_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   2.3,
+   0.3
+  ],
+  "clamp": true
+ },
+ "decal_market_stall_b_1": {
+  "base_color": "textures/T_decal_market_stall_b_1_BC.jpg",
+  "orm": "textures/T_decal_market_stall_b_1_ORM.jpg",
+  "normal": "textures/T_decal_market_stall_b_1_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.101,
+   0.1
+  ],
+  "clamp": true
+ },
+ "plain_68bd": {
+  "base_color": "textures/T_plain_68bd_BC.jpg",
+  "orm": "textures/T_plain_68bd_ORM.jpg",
+  "normal": "textures/T_plain_68bd_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "plain_a763": {
+  "base_color": "textures/T_plain_a763_BC.jpg",
+  "orm": "textures/T_plain_a763_ORM.jpg",
+  "normal": "textures/T_plain_a763_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "decal_market_stall_broken": {
+  "base_color": "textures/T_decal_market_stall_broken_BC.jpg",
+  "orm": "textures/T_decal_market_stall_broken_ORM.jpg",
+  "normal": "textures/T_decal_market_stall_broken_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   2.3,
+   0.3
+  ],
+  "clamp": true
+ },
+ "wood_4ddb": {
+  "base_color": "textures/T_wood_4ddb_BC.jpg",
+  "orm": "textures/T_wood_4ddb_ORM.jpg",
+  "normal": "textures/T_wood_4ddb_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "cloth_91b6": {
+  "base_color": "textures/T_cloth_91b6_BC.jpg",
+  "orm": "textures/T_cloth_91b6_ORM.jpg",
+  "normal": "textures/T_cloth_91b6_N.jpg",
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 0.55,
+  "size_m": [
+   0.5,
+   0.5
+  ],
+  "clamp": false
+ },
+ "wood_82a9": {
+  "base_color": "textures/T_wood_82a9_BC.jpg",
+  "orm": "textures/T_wood_82a9_ORM.jpg",
+  "normal": "textures/T_wood_82a9_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "wood_38c3": {
+  "base_color": "textures/T_wood_38c3_BC.jpg",
+  "orm": "textures/T_wood_38c3_ORM.jpg",
+  "normal": "textures/T_wood_38c3_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "wood_bc5a": {
+  "base_color": "textures/T_wood_bc5a_BC.jpg",
+  "orm": "textures/T_wood_bc5a_ORM.jpg",
+  "normal": "textures/T_wood_bc5a_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "wood_8f35": {
+  "base_color": "textures/T_wood_8f35_BC.jpg",
+  "orm": "textures/T_wood_8f35_ORM.jpg",
+  "normal": "textures/T_wood_8f35_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "wood_3211": {
+  "base_color": "textures/T_wood_3211_BC.jpg",
+  "orm": "textures/T_wood_3211_ORM.jpg",
+  "normal": "textures/T_wood_3211_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "clamp": false
+ },
+ "decal_phone_booth_broken": {
+  "base_color": "textures/T_decal_phone_booth_broken_BC.jpg",
+  "orm": "textures/T_decal_phone_booth_broken_ORM.jpg",
+  "normal": "textures/T_decal_phone_booth_broken_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.88,
+   0.2
+  ],
+  "clamp": true
+ },
+ "decal_mailbox_broken": {
+  "base_color": "textures/T_decal_mailbox_broken_BC.jpg",
+  "orm": "textures/T_decal_mailbox_broken_ORM.jpg",
+  "normal": "textures/T_decal_mailbox_broken_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.5,
+   0.68
+  ],
+  "clamp": true
+ },
+ "decal_police_call_box_broken": {
+  "base_color": "textures/T_decal_police_call_box_broken_BC.jpg",
+  "orm": "textures/T_decal_police_call_box_broken_ORM.jpg",
+  "normal": "textures/T_decal_police_call_box_broken_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.3,
+   0.414
+  ],
+  "clamp": true
+ },
+ "decal_grave_cross_broken": {
+  "base_color": "textures/T_decal_grave_cross_broken_BC.jpg",
+  "orm": "textures/T_decal_grave_cross_broken_ORM.jpg",
+  "normal": "textures/T_decal_grave_cross_broken_N.jpg",
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.55,
+   0.53,
+   0.5
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.383,
+   0.206
+  ],
+  "clamp": true
+ },
+ "decal_billboard_broken": {
+  "base_color": "textures/T_decal_billboard_broken_BC.jpg",
+  "orm": "textures/T_decal_billboard_broken_ORM.jpg",
+  "normal": "textures/T_decal_billboard_broken_N.jpg",
+  "kind": "plain",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.36,
+   0.3
+  ],
+  "grime": 0.55,
+  "size_m": [
+   6.021,
+   3.001
+  ],
+  "clamp": true
+ },
+ "decal_shop_sign_hanging_broken": {
+  "base_color": "textures/T_decal_shop_sign_hanging_broken_BC.jpg",
+  "orm": "textures/T_decal_shop_sign_hanging_broken_ORM.jpg",
+  "normal": "textures/T_decal_shop_sign_hanging_broken_N.jpg",
+  "kind": "paint",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.17,
+   0.115,
+   0.08
+  ],
+  "grime": 1.0,
+  "size_m": [
+   1.05,
+   0.7
+  ],
+  "clamp": true
+ },
+ "decal_sandwich_board_broken": {
+  "base_color": "textures/T_decal_sandwich_board_broken_BC.jpg",
+  "orm": "textures/T_decal_sandwich_board_broken_ORM.jpg",
+  "normal": "textures/T_decal_sandwich_board_broken_N.jpg",
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "grime": 1.0,
+  "size_m": [
+   0.56,
+   0.952
+  ],
+  "clamp": true
+ }
+}

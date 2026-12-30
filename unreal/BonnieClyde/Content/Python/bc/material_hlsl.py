@@ -564,7 +564,7 @@ return c;
 
 # ---------------------------------------------------------------- hair on strips: each strip is split into single hairs
 kind('Strand', dict(
-    Tex='float4', Tint='float3', UV='float2', UVX='float2', UVY='float2', Strips='float', Hairs='float', RootAt='float', RootFade='float', Density='float', Masks1='Texture2D',
+    Tex='float4', Tint='float3', UV='float2', UVX='float2', UVY='float2', Strips='float', Hairs='float', RootAt='float', RootFade='float', Density='float', Painted='float', Masks1='Texture2D',
 ), dict(OutAlpha='float', OutRough='float', OutScatter='float'), """
 float along = RootAt > 0.5 ? 1 - UV.y : UV.y;
 float u = UV.x * Strips;
@@ -587,6 +587,8 @@ float start = RootFade > 0 ? smoothstep(0, max(RootFade, 0.001), along + (h.x - 
 float stop = Hairs > 1.5 ? smoothstep(0, 0.12, 0.80 + 0.24 * h.y - along) : 1;
 // Far away a strip is only a pixel wide and the gaps would thin the hair to nothing: there it closes again.
 OutAlpha = saturate(Tex.a * lerp(cover * start * stop, 1.0, 0.8 * saturate(foot * 0.8 - 0.8)) * Density * (1 + 0.6 * saturate(foot * 0.5 - 0.5)));
+// The picture has the single hairs already (assets-src/cast): cutting them a second time left half of the hair. Here only the closing when they get finer than a pixel.
+if (Painted > 0.5) OutAlpha = saturate(lerp(Tex.a, saturate(Tex.a * 2.4), saturate(foot * 0.5 - 0.5)) * Density);
 OutRough = 0.85 + 0.3 * h.y;
 OutScatter = 0.8 + 0.4 * h.x;
 return Tex.rgb * Tint * (0.66 + 0.62 * h.x) * lerp(0.62, 1.08, saturate(along * 1.8));

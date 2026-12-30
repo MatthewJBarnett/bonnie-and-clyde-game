@@ -11,7 +11,7 @@ def body(F):
     w = F.get('weight', .5); return np.clip((.47 - w) / .27, 0, 1), np.clip((w - .56) / .28, 0, 1), F['age'], 1 - F['fem']
 def large(P, F):
     """bone and fat: broad forms the mesh itself carries"""
-    X, y, z = P[..., 0], P[..., 1] - 6.2, P[..., 2]; s = int(F['seed']); t, f, a, m = body(F); old = ss(.25, 1., a) * (.72 + .28 * m); lop = .5 * _n(X, z, .13, s, 5); x = np.abs(X + .16 * lop); fr = ss(1.5, 5, y); side = ss(-1, 2, y); g = F.get('gaunt', 1.) * (1 - .45 * F['fem'] * (1 - .6 * a)); q_ = 1 - .45 * F['fem'] * (1 - .7 * a)
+    X, y, z = P[..., 0], P[..., 1] - 6.2, P[..., 2]; s = int(F['seed']); t, f, a, m = body(F); old = ss(.25, 1., a) * (.72 + .28 * m + .25 * (1 - m) * ss(.6, 1, a)); lop = .5 * _n(X, z, .13, s, 5); x = np.abs(X + .16 * lop); fr = ss(1.5, 5, y); side = ss(-1, 2, y); g = F.get('gaunt', 1.) * (1 - .45 * F['fem'] * (1 - .6 * a)); q_ = 1 - .45 * F['fem'] * (1 - .7 * a)
     h = m * .15 * np.exp(-((z - 1.72 - .06 * x) / .48) ** 2) * ss(.4, 1.3, x) * ss(5.4, 3.8, x) * fr - .05 * ell(x, z, 0, .7, .9, .45) * m * fr # brow ridge, root of the nose
     h = h - (.05 * q_ + .30 * t * g + .10 * old) * ell(x, z, 6.5, 2.5, 1.3, 1.7) * side # temples
     h = h + (.07 * q_ + .20 * t * g + .04 * m) * np.exp(-((z + 2.15 + .12 * (x - 4.6)) / .62) ** 2) * ss(3.3, 4.6, x) * ss(8.0, 6.4, x) * side # cheekbone and its arch

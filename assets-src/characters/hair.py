@@ -39,7 +39,7 @@ def strands(size=1024, seed=4):
         for i in range((24, 21, 18, 13, 10, 7, 3, 9)[c]):
             x0 = rng.uniform(.07, .93); fan = (x0 - .5) * rng.uniform(-.35, .15); x = x0 + fan * v ** 1.8 + rng.normal(0, .035) * v ** 2 + rng.normal(0, .018) * np.sin(v * rng.uniform(3, 9) + rng.uniform(0, 6)) * v
             if c == 7: x = .5 + (x0 - .5) * .6 + rng.uniform(.10, .24) * np.sin(v * 6.28 * rng.uniform(4.5, 7.) + rng.uniform(0, 6.28))
-            half = rng.uniform(1.5, 3.1) * size / 1024 * (1 - .55 * v ** 2.2); end = rng.uniform(.55, 1.03); beg = rng.uniform(0, .10) if c < 5 else rng.uniform(0, .05); s = rng.uniform(.70, 1.30) * tone[c]; z = rng.random(); a = ss(beg - .02, beg + .03, v) * (v < end); px = c * cw + np.clip(x, .02, .98) * cw
+            half = rng.uniform(1.5, 3.1) * size / 1024 * (1 - .55 * v ** 2.2); end = rng.uniform(.55, 1.03); beg = rng.uniform(-.02, .03); s = rng.uniform(.70, 1.30) * tone[c]; z = rng.random(); a = ss(beg - .02, beg + .03, v) * (v < end); px = c * cw + np.clip(x, .02, .98) * cw
             for o in range(-5, 6):
                 xi = np.round(px).astype(int) + o; e = (xi - px) / half; m = np.clip((half + .5 - np.abs(xi - px)), 0, 1) * a; ok = (xi >= c * cw) & (xi < (c + 1) * cw) & (m > .02); Y, X = y[ok], xi[ok]; al[Y, X] = np.maximum(al[Y, X], m[ok]); top = (z > dz[Y, X]) & (m[ok] > .4); Y2, X2 = Y[top], X[top]; sh[Y2, X2] = s * (1 - .30 * np.abs(e[ok][top])) * (.72 + .40 * v[Y2]); nx[Y2, X2] = np.clip(e[ok][top], -1, 1); dz[Y2, X2] = z
     i = distance_transform_edt(sh == 0, return_distances=False, return_indices=True); sh = sh[i[0], i[1]]; nx = nx[i[0], i[1]] * .75; return sh, al, np.dstack([nx, 0 * nx, np.sqrt(1 - nx ** 2)]).astype('f4')
@@ -52,7 +52,7 @@ def _scalp(n=26000, seed=2):
     rng = np.random.default_rng(seed); d = nrm(rng.normal(size=(n * 3, 3))); d = d[d[:, 2] > -.9]; P = onto(CEN + d, np.zeros(len(d))); return P
 def above(P, recede=0., fem=0.): return P[:, 2] - edge(P, recede, fem)
 def roots(n, seed, lo=0., hi=99., recede=0., where=None, fem=0.):
-    P = _scalp(); a = above(P, recede, fem); rr = np.random.default_rng(seed + 5); m = (a > lo + rr.uniform(-.25, 1.25, len(P))) & (a < hi)
+    P = _scalp(); a = above(P, recede, fem); rr = np.random.default_rng(seed + 5); m = (a > lo + rr.uniform(-.25 - .9 * min(recede, 1.2), 1.25 + .6 * min(recede, 1.2), len(P))) & (a < hi)
     if where is not None: m &= where(P)
     P, a = P[m], a[m]; r = np.random.default_rng(seed); i = r.permutation(len(P))[:n]; return P[i], a[i]
 # ---------------------------------------------------------------- styles: each gives [(centre lines, widths, cells)]
@@ -96,7 +96,8 @@ def women(style, seed=1, length=1., wave=.38, mess=.05, part=3.6):
     r = np.random.default_rng(seed); out = []; s = np.sign(part)
     knot = {'bun': A(0, -5.4, -.5), 'roll': A(0, -4.6, -5.4), 'high': A(0, -2.8, 9.6), 'pony': A(0, -5.4, 3.2), 'crown': A(0, -5.0, 1.)}.get(style); parted = style != 'high'
     phase = lambda P: P[:, 2] * 1.55 + .9 * np.sin(np.arctan2(P[:, 0], P[:, 1] - 6) * 2) + .5 * np.abs(P[:, 0]) * ss(4, 8, P[:, 2])
-    def bend(P, n, d): return d + (1.25 * wave * np.cos(phase(P)))[:, None] * np.cross(n, d) # the S of a finger wave, along the skin
+    def bend(P, n, d): # the S of a finger wave, along the skin; and combed away from the face
+        a = above(P, 0., 1.); m = (ss(1.3, -.2, a) * ss(.5, 3.5, P[:, 1]))[:, None]; x = P[:, 0]; sg = np.where((part - x) * s > 0, s, -s) if parted else np.sign(x); sg = np.where(np.abs(x) > 4.5, np.sign(x), sg); g = nrm(np.stack([sg * .9 * ss(8, 5, np.abs(x)), -1.1 + 0 * x, .95 + 0 * x], 1)); return mix(d + (1.25 * wave * np.cos(phase(P)))[:, None] * np.cross(n, d), g, m)
     def fbob(P, t, n):
         x, y, z = P.T; top = ss(3.5, 7.8, z); over = np.where((part - x) * s > 0, -s, s); return bend(P, n, nrm(np.stack([over * 1.3 * top + np.sign(x) * .12 * (1 - top), -.42 * (1 - top) * ss(-3, 6, y) - .18 * top + .35 * ss(-3.5, -7, z) * ss(-4, 2, y), -1.15 * (1 - top) - .12 * top], 1)))
     def fknot(P, t, n):

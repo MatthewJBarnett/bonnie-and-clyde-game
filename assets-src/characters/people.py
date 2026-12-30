@@ -13,7 +13,7 @@ def face(D, size=2048):
         rot_ = lambda X: X * A(1, -1, 1) @ np.array([[ca, sa, 0], [-sa, ca, 0], [0, 0, 1]]); o.append(part('eye_' + n, q(P), F, ey, uv[F], rot_(cornea_normals(Re))))
         for j, (P, F, uv, near) in enumerate(lashes(M, C, s, L['seed'], .78 + .37 * fem)): o.append(part(f'lash_{n}{j}', P, F, la, uv, near=near))
         P, F, near = tearline(M, C, s, c, Re); o.append(part('tear_' + n, P, F, wet, near=near))
-    P, F, uv, bd = brows(int(L['seed']), L['brow'], fem); o.append(part('brow', binder.follow(bd, R), F, dict(name='brow_' + i, col=tuple(mix(hc, A(.42, .40, .38), L['grey'] * .8) * .8), r=.55), uv, bind=bd)); return o
+    P, F, uv, bd = brows(int(L['seed']), L['brow'], fem); o.append(part('brow', binder.follow(bd, R), F, dict(name='brow_' + i, col=tuple(mix(hc, A(.42, .40, .38), L['grey'] * (.8 - .2 * fem)) * (.8 - .25 * fem)), r=.55), uv, bind=bd)); return o
 def glance(name, parts, views=((0, 0), (35, 2)), c=None, r=None, size=(560, 680), spp=8, **k):
     """a picture in seconds without Blender. views (degrees round, up[, centre, half height]) in metres"""
     import quick
@@ -28,4 +28,4 @@ def brows(seed, dens, fem):
     """single hairs: the bed, which lies along the brow, and stray ones; a woman's are finer, fewer and plucked below, but never a line"""
     rng = np.random.default_rng(seed + 5); m = 1 - fem; n = int((640 + 220 * m) * dens); stray = rng.random(n) < .10 + .16 * m; x = np.where(stray, .60 + 4.7 * rng.random(n), .78 + 4.42 * rng.beta(1.2, 1.35, n)); side = np.where(rng.random(n) < .5, 1, -1); b, h = brow_line(x, dict(H0, fem=fem)); v = np.where(stray, rng.normal(.25 * fem, .95, n), rng.normal(0, .55, n)); z = b + h * v + .04 * np.sin(x * 7 + seed) * side; p = binder.front(x * side, z); inn = ss(2.0, .8, x)
     d = nrm(np.stack([side * (mix(.88, .10, inn) + rng.normal(0, .16, n)), 0 * x - .30 + ss(3, 5, x) * .5, mix(.22, 1.0, inn) - v * .34 * (1 - inn) + rng.normal(0, .17, n)], 1)); L = (.56 + .22 * rng.normal(0, 1, n).clip(-1.5, 2)) * mix(1, .85, inn) * (1 - .20 * fem) * (1 + .25 * m * rng.random(n) ** 3) * .01
-    P, F, uv = strips(p, d, L, (.00016 - .00004 * fem) * rng.uniform(.6, 1.3, n), np.stack([.18 * side, .30 + 0 * x, -.25 - .2 * v.clip(-1, 1)], 1), 3, N=np.tile(A(0, -.2, 1), (n, 1))); bd = binder.surface(np.repeat(p, 8, 0)); bd['off'] = P - np.repeat(p, 8, 0) + A(0, -.0002, 0); return P, F, uv, bd
+    P, F, uv = strips(p, d, L, (.00016 - .00002 * fem) * rng.uniform(.6, 1.3, n), np.stack([.18 * side, .30 + 0 * x, -.25 - .2 * v.clip(-1, 1)], 1), 3, N=np.tile(A(0, -.2, 1), (n, 1))); bd = binder.surface(np.repeat(p, 8, 0)); bd['off'] = P - np.repeat(p, 8, 0) + A(0, -.0002, 0); return P, F, uv, bd

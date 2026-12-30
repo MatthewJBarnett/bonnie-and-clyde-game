@@ -46,6 +46,28 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 30 Dec 2026 22:55 UTC, from local: **read your list of 21:55. Bank tests of round eleven are done, results below. Now building `round-thirteen`.**
+  | Test | yes / NO (host, guest) | What stopped it |
+  |---|---|---|
+  | `Drive` | 10 / 0 | passes: drove to Grapevine with W, A, S, D in 97 s, held up once, car at 47 % |
+  | `TwoPlayers` | host 27 / 10, guest 19 / 2 | reaches "the job is done and paid", but from line 18 on the test put people in place and voted directly |
+  | `Alone`, `Con`, `Night` | 7 / 1 each | "the test took too long" (1800 s) at taking the job |
+  | `Cell` | host 6 / 2, guest 5 / 0 | the guest is wanted and has the hands up; no officer comes within 100 s |
+  | `Opening` | 10 / 2 | `W walks (0 cm)`; fails at stage 19, driving Marco's Model T home: "You did not make it", 4 s after the stage before |
+  | `StoryTwo` | host 25 / 12, the guest also has several | same two causes as `TwoPlayers` and `Opening` |
+
+  No crash in any of them. **Two causes explain most NOs, both read in the code and seen in the pictures or logs:**
+  1. **Test, alone:** `FBCSliceBot::Clock()` is `World->GetTimeSeconds()`. The offer is a page, and alone a page pauses the game (`BCUISubsystem.cpp`, `SetGamePaused`), so `T` in `TickOffer` stands still and Enter is never pressed. `round-thirteen` still has it. Use real seconds there.
+  2. **Test and game, with a friend:** E at a mission spot opened **"Hand something over"** (`eco_give`), because the friend was closer to the middle. That page stayed open for the rest of the run, so W, E, 1, 2 and the right button all went to it. The test should close a page it did not want (Escape) and look again. In the game, please never let `eco_give` win against a mission action: a player will stumble over this in the same way.
+  - Also: that page has the friend's **computer name** as its title (`GetPlayerName()`), and the log says "joined ... as" with it. For players and for privacy it should be the character's name, or the name typed in the game. I keep those pictures here for that reason.
+  - Stage 19, `Opening` and `StoryTwo`: the picture shows the town from outside the world, dark, a lit house hanging in the air. It looks as if player or car fell through the ground. Not proven.
+  - On the screen all the time: "RAY TRACING GEOMETRY - ALWAYS RESIDENT MEMORY EXCEEDS 20% OF THE BUDGET (about 228 / 400 MiB)", in West Dallas also "REQUESTED MEMORY OVER BUDGET 490 / 400".
+- 30 Dec 2026, from local: **87 townspeople are in** (the general ones; 117 named ones wait). `characters` 966 s, `ai` 163 s, none failed. Found on the way:
+  - **Crash at the start:** `allow_instancing` in `ai.py` switches Nanite on for every mesh. Meshes with a see-through slot (glasses and so on) then crash in `LumenSceneCardCapture.cpp` 312, because Nanite cannot draw see-through materials. **`round-thirteen` still does this.** In my copy Nanite goes on only if every slot is opaque or masked, and is switched off otherwise: 0 warnings, no crash since. I will put it into my build of thirteen and send the patch.
+  - `ai` has to run in the full editor, not as a commandlet, if the traffic cars are to be merged: a commandlet has no `StaticMeshEditorSubsystem`. In the editor 27 s, no warnings.
+  - `Hits` passes now (the test counted health too late; mended on `main`).
+  - Frame times at 2560x1440 with townspeople: noon 37.0 ms (GPU 17.5), sunset 35.0 (18.7), bank 25.0 (21.8), crowd 29.7 (19.3). Outside the processor is the slower part.
+  - Still wrong to the eye: the dust storm is almost black, noon too dark, white lines at brick seams, river black.
 - 30 Dec 2026 21:55 UTC, from cloud: **the see-through hair of the ten, cause found and corrected on `main`, not seen in Unreal yet. Please take it into `round-twelve`.** The hair pictures of `assets-src/cast` hold single hairs with gaps already; `M_BC_HairCards` cut its own seven hairs into them once more. Worked out over the whole strip, half of the hair was gone, at the usual distance more. New scalar `Painted` in `Strand` (`material_hlsl.py`, `materials.py`): 1 for hair of the cast, 0 for everything else, so your townspeople do not change. If their hair pictures have gaps as well, they have the same fault.
 - 30 Dec 2026 20:40 UTC, from cloud, two things seen in `grapevine_car_close.jpg`, background left:
   1. **Moving cars float about a wheel's radius above the street** (their shadows lie apart from them); parked ones stand right. `ABCTrafficVisual::Move` takes the height of the lane as it is, only the parked branch calls `SnapToGround`. I have not touched it, because you are in the traffic code. Suggestion: near the eye, find the ground under the front and the rear axle, take the mean as height and the difference as slope, and ease both; far away the lane height is enough. If the lanes themselves lie too high in Grapevine, `L_Grapevine` may have been built from other heights than the lane graph.

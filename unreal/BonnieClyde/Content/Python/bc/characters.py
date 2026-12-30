@@ -11,7 +11,7 @@ import os
 import re
 import unreal
 
-from bc import people_glb
+from bc import emptying, people_glb
 
 ROOT = '/Game/Generated/Characters'
 LIB = unreal.EditorAssetLibrary
@@ -251,7 +251,7 @@ def linear_white():
 def build_master(name, kind):
     """kind: skin, cloth or hair. Custom primitive data as in BCAppearanceComponent.h: 0 dirt, 1 blood, 2 wet, 3 pallor, 4..15 wounds."""
     material = get_or_create(name, ROOT + '/Materials', unreal.Material, unreal.MaterialFactoryNew())
-    MEL.delete_all_material_expressions(material)
+    emptying.material(material)
     set_props(material, used_with_skeletal_mesh=True, used_with_morph_targets=True, used_with_clothing=True, two_sided=kind != 'skin')
     g = Graph(material)
     # By object path: the asset registry of a commandlet does not know the engine's own content.
@@ -402,7 +402,7 @@ def allow_on_people(source):
     base = source.get_base_material()
     if not base or not base.get_path_name().startswith('/Game/'):
         return
-    wanted = [mark for mark in ('used_with_skeletal_mesh', 'used_with_morph_targets') if not base.get_editor_property(mark)]
+    wanted = [mark for mark in ('used_with_skeletal_mesh', 'used_with_morph_targets', 'used_with_nanite') if not base.get_editor_property(mark)]
     if wanted:
         set_props(base, **{mark: True for mark in wanted})
         MEL.recompile_material(base)

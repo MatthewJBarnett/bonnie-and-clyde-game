@@ -18,6 +18,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/PlatformTime.h"
 #include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 
@@ -941,7 +942,8 @@ bool UBCTrafficSubsystem::WantsReal(const FBCAIPlayer& Player, const FVector& Po
 
 void UBCTrafficSubsystem::MakeReal(const TArray<FBCAIPlayer>& Players)
 {
-	int32 Budget = 2;
+	// A real car has forty parts and more. Ten a second are enough.
+	int32 Budget = 1;
 	for (int32 Index = Cars.Num() - 1; Index >= 0 && Budget > 0; --Index)
 	{
 		FTransform Pose;
@@ -1673,6 +1675,8 @@ void UBCTrafficSubsystem::UpdateVisuals(float DeltaTime)
 	Shown = Views;
 	TSet<int32> Present;
 	int32 Fresh = 0;
+	const bool bDressed = GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->IsDressed();
+	const double Start = FPlatformTime::Seconds();
 	for (const FBCCarView& View : Views)
 	{
 		Present.Add(View.Key);
@@ -1681,14 +1685,17 @@ void UBCTrafficSubsystem::UpdateVisuals(float DeltaTime)
 		const bool bFirst = !IsValid(Visual);
 		if (bFirst)
 		{
-			// A handful a frame: the first look at a street fills in within half a second.
-			if (++Fresh > 5)
+			// A handful a frame, and none after two milliseconds: the first look at a street fills in within a second.
+			if (!bDressed || ++Fresh > 5 || (Fresh > 1 && FPlatformTime::Seconds() - Start > 0.002))
 			{
 				continue;
 			}
 			if (Pool.Num() > 0)
 			{
-				Visual = Pool.Pop();
+				const int32 Same = Pool.IndexOfByPredicate([&View](const TObjectPtr<ABCTrafficVisual>& Old) { return IsValid(Old) && Old->Fits(View); });
+				const int32 Taken = Same != INDEX_NONE ? Same : Pool.Num() - 1;
+				Visual = Pool[Taken];
+				Pool.RemoveAtSwap(Taken);
 			}
 			if (!IsValid(Visual))
 			{

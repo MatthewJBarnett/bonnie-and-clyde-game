@@ -66,6 +66,21 @@ void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& A
 		return;
 	}
 	const FBCTrafficModel& Shape = Asset.Vehicles[View.Model];
+	const FColor Lacquer = Shape.Paints.Num() ? Shape.Paints[View.Paint % Shape.Paints.Num()] : FColor(38, 36, 34);
+	const float Dirt = BCAI::HashRange(View.Paint, 3, 0.15f, 0.65f);
+	Driver->SetVisibility(false, true);
+	bDriver = false;
+	bDriverDressed = false;
+	if (Fits(View) && !bStandIn)
+	{
+		Paint = View.Paint;
+		Colour(*Body, Lacquer, Dirt);
+		for (const TObjectPtr<UStaticMeshComponent>& Piece : Pieces)
+		{
+			Colour(*Piece, Lacquer, Dirt);
+		}
+		return;
+	}
 	Model = View.Model;
 	Paint = View.Paint;
 	bParked = View.bParked;
@@ -97,8 +112,6 @@ void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& A
 			Pieces.Add(Part.Value);
 		}
 	}
-	const FColor Lacquer = Shape.Paints.Num() ? Shape.Paints[View.Paint % Shape.Paints.Num()] : FColor(38, 36, 34);
-	const float Dirt = BCAI::HashRange(View.Paint, 3, 0.15f, 0.65f);
 	Colour(*Body, Lacquer, Dirt);
 	for (const TObjectPtr<UStaticMeshComponent>& Piece : Pieces)
 	{
@@ -118,12 +131,35 @@ void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& A
 	Lamps->SetRelativeLocation(FVector(Half.X - 15.0 + (bStandIn ? 0.0 : Shape.Base.X), 0.0, bStandIn ? 0.0 : 85.0));
 	Lamps->SetRelativeRotation(FRotator(-5.0, 0.0, 0.0));
 
-	// Somebody at the wheel: the same person the car would have as a real one.
-	const FBCPersonLook* Look = Asset.Looks.Num() ? &Asset.Looks[FMath::Max(Asset.FindLook(TEXT("man_town")), 0)] : nullptr;
+	bDriven = !bParked && !bStandIn;
+}
+
+bool ABCTrafficVisual::Fits(const FBCCarView& View) const
+{
+	return Model == View.Model && bParked == View.bParked;
+}
+
+void ABCTrafficVisual::ShowDriver(bool bShow)
+{
+	bDriver = bShow;
+	if (!bShow || bDriverDressed)
+	{
+		Driver->SetVisibility(bShow, true);
+		return;
+	}
+	bDriverDressed = true;
 	const UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
-	bDriver = !bParked && !bStandIn && Look && People && People->Dress(*Driver, *Look, View.Paint, DriverClothes);
-	Driver->SetVisibility(bDriver, true);
-	if (bDriver)
+	const UBCPopulationAsset* Asset = People ? People->GetPopulation() : nullptr;
+	if (!Asset || !Asset->Vehicles.IsValidIndex(Model))
+	{
+		return;
+	}
+	const FBCTrafficModel& Shape = Asset->Vehicles[Model];
+	// Somebody at the wheel: the same person the car would have as a real one.
+	const FBCPersonLook* Look = Asset->Looks.Num() ? &Asset->Looks[FMath::Max(Asset->FindLook(TEXT("man_town")), 0)] : nullptr;
+	const bool bThere = Look && People->Dress(*Driver, *Look, static_cast<uint32>(Paint), DriverClothes);
+	Driver->SetVisibility(bThere, true);
+	if (bThere)
 	{
 		// DriverSeat is the top of the cushion, about 6 cm above the hips.
 		const bool bHigh = Shape.DriverSeat.Z - 6.0 >= BCHighSeat;
@@ -223,7 +259,12 @@ void ABCTrafficVisual::Move(const FBCCarView& View, float DeltaTime, double Dist
 	const bool bLights = (View.Flags & BCTrafficFlags::Lights) != 0 && (View.Flags & BCTrafficFlags::Breakdown) == 0;
 	SetLampGlow(bLights ? 1.f : 0.f);
 	Lamps->SetVisibility(bLights && DistanceToEye < 9000.0);
-	Driver->SetComponentTickEnabled(DistanceToEye < 3500.0);
+	const bool bSeen = bDriven && DistanceToEye < (bDriver ? 9500.0 : 8000.0);
+	if (bSeen != bDriver)
+	{
+		ShowDriver(bSeen);
+	}
+	Driver->SetComponentTickEnabled(bDriver && DistanceToEye < 3500.0);
 }
 
 void ABCTrafficVisual::Retire()

@@ -64,7 +64,7 @@ def at_curb(e, x, y, inwards):
 def lived_in(data, clear_doors):
     """Goods, chairs and buckets along the fronts, junk at the back, weeds along the walls."""
     out = []
-    curbs = {e['id']: e for e in edges()}
+    curbs, pumps = {e['id']: e for e in edges()}, []
     for b in data['buildings']:
         if b.lot['town'] not in DRESSED or b.plan is None:
             continue
@@ -89,7 +89,9 @@ def lived_in(data, clear_doors):
         use = use_of(b)
         curb = curbs.get(b.lot.get('edge'))
         if main and curb and use != 'home' and not porch and curb['walk'] > 1.2:
-            row = ['fuel_pump_visible'] if use == 'parts' else []
+            row = ['fuel_pump_visible'] if use == 'parts' and not any(math.hypot(b.x - x, b.y - y) < 70 for x, y in pumps) else []
+            if row:
+                pumps.append((b.x, b.y))
             if b.lot['town'] in HORSES and use in ('general', 'grocery', 'feed', 'hardware', 'dry', 'drugs', 'cafe', 'bank', 'bar', 'barber') and rnd.random() < 0.75:
                 row += ['hitching_rail'] + (['horse_trough'] if rnd.random() < 0.45 else [])
             for name in row:
@@ -125,6 +127,9 @@ def lived_in(data, clear_doors):
         # Weeds: thick at the back and the sides, thin in front, none where people walk in and out.
         home = use_of(b) == 'home'
         for side, long, across, chance in (('b', b.plan.w, hd, 0.75), ('l', b.plan.d, hw, 0.62), ('r', b.plan.d, hw, 0.62), ('f', b.plan.w, hd + porch, 0.4 if home else 0.1)):
+            if side not in b.sides:
+                # Nobody sees the gap between two houses.
+                continue
             u = -long / 2 + rnd.uniform(0.2, 0.8)
             while u < long / 2:
                 if rnd.random() < chance * thick and free(side, u, 0.6):

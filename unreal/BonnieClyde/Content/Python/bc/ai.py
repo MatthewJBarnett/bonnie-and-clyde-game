@@ -12,6 +12,8 @@ import re
 
 import unreal
 
+from bc import emptying
+
 ROOT = '/Game/Generated/AI'
 PEOPLE = '/Game/Generated/Characters'
 CARS = '/Game/Generated/Art/vehicles'
@@ -137,7 +139,7 @@ def data_asset(name, folder, cls):
 def nothing_material():
     """Masked away completely. Put on the skin that lies under clothes."""
     material = create('M_Nothing', ROOT, unreal.Material, unreal.MaterialFactoryNew())
-    MEL.delete_all_material_expressions(material)
+    emptying.material(material)
     set_props(material, blend_mode=unreal.BlendMode.BLEND_MASKED, used_with_skeletal_mesh=True)
     zero = MEL.create_material_expression(material, unreal.MaterialExpressionConstant, -300, 0)
     zero.set_editor_property('r', 0.0)
@@ -244,6 +246,9 @@ def crowd_bank(mesh, clips):
         return None
 
 
+PLAYABLE = ('clyde', 'bonnie', 'buck', 'blanche', 'dillinger', 'nelson', 'floyd', 'kelly', 'st_clair', 'ma_barker')
+
+
 def allow_instancing(mesh):
     """The materials of a mesh that is drawn hundreds of times, and Nanite for it where the engine has that."""
     for slot in prop(mesh, 'materials') or []:
@@ -288,7 +293,8 @@ def build_looks():
                 for mesh in pieces:
                     key = mesh.get_path_name()
                     if key not in banks:
-                        allow_instancing(mesh)
+                        if key.split('/Characters/')[-1].split('/')[0] not in PLAYABLE:  # borrowed bodies of players stay as they are
+                            allow_instancing(mesh)
                         banks[key] = crowd_bank(mesh, clips)
                     anims.append(banks[key])
             set_props(dress, pieces=pieces, crowd_anims=anims, hidden_slots=hidden)

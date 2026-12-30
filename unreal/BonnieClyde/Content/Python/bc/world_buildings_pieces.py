@@ -81,7 +81,7 @@ class Catalog:
             found = []
             for p in patterns:
                 rx = re.compile(p)
-                found = sorted(n for n, r in self.rows.items() if (area is None or r['area'] == area) and rx.fullmatch(n))
+                found = sorted(n for n, r in self.rows.items() if (area is None or r['area'] == area) and rx.fullmatch(n) and (not n.endswith('_broken') or 'broken' in p))      # wrecks are for when somebody has hit it
                 if found:
                     break
             self.memo[key] = found

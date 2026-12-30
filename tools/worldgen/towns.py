@@ -50,7 +50,7 @@ PARTY = {'downtown', 'deep_ellum', 'joplin'}
 # The business block of a small town, as photographs of the time show it: narrow fronts wall to wall, right at the walk, an alley here and there; houses with
 # gardens only further out. Metres from the crossing along Main Street; the trades are dealt like cards, so none comes twice before all have come once.
 CORE = dict(
-    grapevine=(66, 'drugstore cafe feed_store drygoods hardware barber office blacksmith garage laundry shop shop_closed'), gibsland=(48, 'shop feed_store barber drygoods drugstore office blacksmith shop_closed'),
+    grapevine=(66, 'drugstore cafe feed_store drygoods hardware barber office butcher garage laundry bakery shop_closed'), gibsland=(48, 'shop feed_store barber drygoods drugstore butcher garage shop_closed'),
     kilgore=(80, 'saloon cafe supply_store flophouse shop hardware pool_hall garage barber drugstore office laundry'), boise_city=(80, 'shop_closed hardware shop_closed feed_store cafe shop_closed drugstore garage shop_closed barber office shop_closed'), stringtown=(42, 'shop garage feed_store blacksmith'))
 # Named places that are shops stand at the walk like the others.
 AT_WALK = {'bank', 'store', 'cafe', 'jewelry', 'doctor', 'gunsmith', 'clothing', 'barber', 'speakeasy', 'fence', 'newspaper'}

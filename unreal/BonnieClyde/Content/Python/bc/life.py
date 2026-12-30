@@ -8,6 +8,8 @@ import os
 
 import unreal
 
+from bc import emptying
+
 EAL = unreal.EditorAssetLibrary
 MODELS = ['wreath', 'notice', 'window_lamp']
 ART = '/Game/Generated/Art/life/SM_'
@@ -71,7 +73,7 @@ def poster_material():
     path = '/Game/Generated/Life/M_BC_Poster'
     if EAL.does_asset_exist(path):
         material = EAL.load_asset(path)
-        mel.delete_all_material_expressions(material)
+        emptying.material(material)
     else:
         material = unreal.AssetToolsHelpers.get_asset_tools().create_asset('M_BC_Poster', '/Game/Generated/Life', unreal.Material, unreal.MaterialFactoryNew())
     material.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)

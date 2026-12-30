@@ -232,5 +232,35 @@ Not switchable while it runs: Substrate as Blendable (`r.Substrate.ProjectGBuffe
 `MAP=/Game/Generated/Sandbox/L_Sandbox WIDE=1600 HIGH=900 Scripts/perf_passes.sh here` for the empty yard (4 minutes), and only if the processor stays behind `TRACE=1 Scripts/perf_passes.sh noon quick` for Unreal Insights. Inside of a running game: `BC.Perf.Passes noon`.
 Differences of single passes do not add up: passes overlap, and without shadows the light changes too. Under 0.3 ms is noise.
 
+## 9. The processor, 30 December 2026, 20:30 UTC: people, traffic, stutter while driving
+**Measured** (frame / GPU, 2560x1440): noon 26.6 / 18.0, sunset 39.1 / 17.8, night 24.9 / 17.0, bank 23.2 / 20.2, beside a car 33.8 / 21.0. Ten full characters alone: 8 ms of the frame. `DriveTogether`, two games on one computer: single frames of 400 ms, uneven steps 76 and 270 cm.
+
+**Certain from the code, changed** (not compiled)
+| What | Why | Change |
+|---|---|---|
+| Cars jump when frames are long | The engine limits physics to 0.033 s a frame: with 39 ms cars drive in slow motion, and in a frame of 400 ms a car at 18 km/h falls 1.8 m behind what the test expects of its speed | `MaxPhysicsDeltaTime=0.1`, 12 substeps. Cures the jump, not the long frame |
+| A driver of a dozen skinned meshes in every traffic car, up to 320 m away | made even where nobody can see through the glass | only within 80 m |
+| Pooled cars threw all their parts and clothes away for each new car | | a car of the same model is only painted anew |
+| Up to 5 cars, any number of new kinds of clothes, 3 people per player in one frame | each is 10 to 50 components | cars stop after 2 ms, one new kind of clothes, one person per player at a time, 12 times a second; real parked cars one instead of two |
+| Bodies and clips loaded on the spot while they were still loading in the background | the frame waits for the disk | nobody is made before the clothes are in memory, at most 12 s; the thinking trees are loaded with them, missing ones are looked for once |
+
+**Suspected, by expected gain**
+| | Where | Expected | How to know |
+|---|---|---|---|
+| 1 | **Full characters: 0.8 ms each (8 ms for ten).** The townspeople wear the bodies of the ten players, a dozen meshes each. 14 passers-by, staff, residents up to 140 m, drivers: 20 to 30 people are 16 to 24 ms, about what is missing at sunset | up to 15 ms | test "off: people"; again after the import of the 87 townspeople |
+| 2 | **One mesh per townsperson** instead of 8 to 15: merge the pieces of a dress when importing (`bc/characters.py`, not the ten), levels at 50, 20 and 7 percent | half of 1 | `Exclusive/GameThread/Animation`, draw calls |
+| 3 | Shaders and pipelines compiled when something is first seen: new art, unpackaged, two games compiling at once | the 400 ms | second run of the same test in the same build must be better |
+| 4 | Collecting garbage, once a minute in one go; 100,000 objects and more in an unpackaged game are 100 ms and up | one long frame a minute | `gc.TimeBetweenPurgingPendingKillObjects 600`: gone? Do not switch on `gc.AllowIncrementalReachability` unmeasured: the engine calls it experimental |
+| 5 | Trees, grass and people that are not Nanite, drawn again for shadows at low sun | 3 to 6 at sunset | "off: shadows", "off: grass", `Exclusive/RenderThread` |
+| 6 | The structure for the rays, gathered each frame | 2 to 4 | "Lumen without hardware rays" |
+| 7 | First play of a sound without prepared data (unpackaged), engine sound as MetaSound | single frames of 50 to 200 ms | the same drive with `-nosound` |
+| 8 | Life: residents have full bodies up to 140 m | 2 to 5 | `EmbodyRadius=9000` in the settings; they would then be missing further off, so only if 1 and 2 are not enough |
+
+**Probably not to blame** (read, estimated, not measured): minds, law, legend, ripples, weather, signs and interface run on timers and should stay under two tenths of a millisecond each. No JSON is parsed while driving. A few small things are still loaded when first seen: a poster, a sack, the pieces of a road block. Network: six cars and 25 people are 33 KB/s; the ping of 203 ms is 100 ms of line plus two games at 20 to 25 frames a second.
+
+**For the owners of BCWorldGen** (nothing changed there): `ABCFoliageManager::UpdatePlants` may use four budgets a frame after loading, and one `BuildOne` cannot be stopped in the middle: limit the plants of one step. `UBCBuildingSubsystem::StepNear` may take 1.5 ms twenty times a second: 0.7 is enough on foot (`bc.Building.NearBudgetMs`).
+
+**To find the 400 ms**: put `stat dumphitches` first in the commands of the test: `-ExecCmds="stat dumphitches, Automation RunTests BC.Sandbox.DriveTogether"`. Every frame over 60 ms is written to the log with what it was doing. Run it twice; send the second.
+
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.

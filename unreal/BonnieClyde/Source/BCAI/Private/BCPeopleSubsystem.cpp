@@ -17,6 +17,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Materials/MaterialInterface.h"
+#include "Misc/PackageName.h"
 #include "TimerManager.h"
 
 bool UBCPeopleSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -63,6 +64,15 @@ void UBCPeopleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		Want(Car.Wheel.ToSoftObjectPath());
 	}
 	Want(Asset->Nothing.ToSoftObjectPath());
+	// The trees by which people think; without them the same rules run in code.
+	for (const TCHAR* Tree : { TEXT("ST_Civilian"), TEXT("ST_Clerk"), TEXT("ST_Guard"), TEXT("ST_Police"), TEXT("ST_Gunman"), TEXT("ST_Companion") })
+	{
+		const FString Package = UBCAISettings::Get().StateTreeFolder / Tree;
+		if (FPackageName::DoesPackageExist(Package))
+		{
+			Want(FSoftObjectPath(Package + TEXT(".") + Tree));
+		}
+	}
 	Want(UBCAISettings::Get().StandInMesh.ToSoftObjectPath());
 	Want(UBCAISettings::Get().StandInCar.ToSoftObjectPath());
 	if (Paths.Num() > 0)
@@ -304,7 +314,13 @@ int32 UBCPeopleSubsystem::CountFromCrowdNear(const FVector& Position, float Radi
 
 bool UBCPeopleSubsystem::HasRoom() const
 {
-	return People.Num() < UBCAISettings::Get().CharactersTotal;
+	return IsDressed() && People.Num() < UBCAISettings::Get().CharactersTotal;
+}
+
+bool UBCPeopleSubsystem::IsDressed() const
+{
+	constexpr double LongestWait = 12.0;
+	return !Wardrobe.IsValid() || Wardrobe->HasLoadCompleted() || Wardrobe->WasCanceled() || GetWorld()->GetTimeSeconds() > LongestWait;
 }
 
 // ---- making people

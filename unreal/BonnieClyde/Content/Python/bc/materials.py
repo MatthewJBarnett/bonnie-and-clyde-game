@@ -11,6 +11,7 @@ import os
 
 import unreal
 
+from bc import emptying
 from bc import material_hlsl as hlsl
 
 ROOT = '/Game/Generated/Materials'
@@ -170,7 +171,7 @@ class Graph:
         self.name = 'M_BC_' + name
         self.path = ROOT + '/' + self.name
         self.m = create(self.path, unreal.Material, unreal.MaterialFactoryNew())
-        MEL.delete_all_material_expressions(self.m)
+        emptying.material(self.m)
         self.count = 0
         self.params = {}
         self.person = False

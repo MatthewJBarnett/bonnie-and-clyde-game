@@ -4,7 +4,7 @@ Runs after import_art and materials. The cars themselves are C++ (BCVehicles): t
 nothing smokes and nothing bends. Custom primitive data 0 to 9 is shared with bc/materials.py (CPD); 10 to 33 are six dents of four numbers."""
 import unreal
 
-from bc import materials
+from bc import emptying, materials
 
 ROOT = '/Game/Generated/Vehicles'
 ART = '/Game/Generated/Art/vehicles'
@@ -166,7 +166,7 @@ class Graph(materials.Graph):
         self.params = {}
         self.person = False
         if fresh:
-            MEL.delete_all_material_expressions(self.m)
+            emptying.material(self.m)
             self.set(self.m, **dict(dict(two_sided=False, blend_mode=unreal.BlendMode.BLEND_OPAQUE, material_domain=unreal.MaterialDomain.MD_SURFACE), **settings))
 
     def shader(self, kind, **sources):

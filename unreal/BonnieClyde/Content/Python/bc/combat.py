@@ -5,6 +5,8 @@ Safe to run again: it rebuilds /Game/Generated/Combat. Runs after import_art, wh
 """
 import unreal
 
+from bc import emptying
+
 ROOT = '/Game/Generated/Combat'
 MEL = unreal.MaterialEditingLibrary
 EAL = unreal.EditorAssetLibrary
@@ -137,7 +139,7 @@ def new_material(name, folder='Materials'):
     path = '%s/%s/%s' % (ROOT, folder, name)
     if EAL.does_asset_exist(path):
         material = EAL.load_asset(path)
-        MEL.delete_all_material_expressions(material)
+        emptying.material(material)
         return material
     tools = unreal.AssetToolsHelpers.get_asset_tools()
     return tools.create_asset(name, '%s/%s' % (ROOT, folder), unreal.Material, unreal.MaterialFactoryNew())

@@ -9,6 +9,7 @@ Everything goes to /Game/Generated/Environment:
 import importlib
 import os
 import unreal
+from bc import emptying
 from bc import environment_shaders as shaders
 
 DIR = '/Game/Generated/Environment'
@@ -93,9 +94,9 @@ class Graph:
         self.function = isinstance(target, unreal.MaterialFunction)
         self.count, self.errors = 0, []
         if self.function:
-            MEL.delete_all_material_expressions_in_function(target)
+            emptying.function(target)
         else:
-            MEL.delete_all_material_expressions(target)
+            emptying.material(target)
 
     def node(self, name, **values):
         cls = getattr(unreal, 'MaterialExpression' + name)

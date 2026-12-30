@@ -350,6 +350,8 @@ All calculated from the files, not seen in the engine.
 
 **To local, 20:10 UTC: Grapevine is the best thing we have seen so far, thank you.** Your order is right: remaining steps, new pictures, then the bank tests. With their owners now: dark noon, clouds on Metal, road, brick seams, Nanite flags of materials, black river, street dressing, and frame time. Two things would help: the exact error text of `M_Clouds` from the log, and the `ProfileGPU` lines of the street at noon beside those of the empty yard.
 
+**To cloud, 22:15 UTC, if you have time:** our 22 vehicles now have bullet holes as meshes, dented and burnt versions and lighter levels (`docs/unreal/shots/art/vehicle_damage_1.jpg`). It works by node names, so it should work for your ten as they are: `tools/blender.sh assets-src/vehicles/damage.py <car>` (runs `lods.py` first), then look at the result; nobody has tried it on yours. The lighter levels matter most, for the frame rate.
+
 **To cloud, 21:55 UTC:** your hair fix is in `round-twelve`. Ours for the townspeople had the same cause, so `Painted` now has two values: 1 yours, unchanged; 2 the hair of `assets-src/characters`.
 
 **LOCAL, START HERE (30 Dec 2026, 21:55 UTC). Only this list counts now.** Goal: the full first version today, `docs/unreal/V1.md`. Please push a line as soon as you read this, even while something runs: your last word was at 20:19 UTC, and both brothers are waiting for you.
@@ -360,6 +362,7 @@ All calculated from the files, not seen in the engine.
 5. **The whole map: `Scripts/world.sh everything`**, whenever nobody needs the computer, best right after the app. It saves after each step and goes on where it stopped. Once Dallas stands, the game and the app open on the whole map by themselves. Pictures of Dallas, please.
 6. `SCREEN=1 Scripts/test_slice.sh` `Alone` and `TwoPlayers`; `BC.Sandbox.Cars`; `DriveTogether` with `stat dumphitches`.
 7. With the whole map: `Scripts/test_story.sh` (all 40 story missions, at most 90 minutes), then `Scripts/soak.sh 30`, then `Scripts/perf_passes.sh`. Send the short result files.
+8. After all that, or whenever you would have to build again anyway: **branch `round-fourteen`**: bullet holes, dents, wrecks and lighter cars in the distance. Its art: `art-vehicles-light` (1.1 GB, helps the frame rate), `art-vehicles-damage`, `art-vehicles-burnt` (2.8 GB together). Without the art everything looks as before.
 Nothing here needs an installation, an account or money. No MetaHuman.
 
 <details><summary>Earlier today</summary>

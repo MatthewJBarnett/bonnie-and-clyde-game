@@ -483,14 +483,13 @@ def land(region):
     landscape, meshes = ('landscape', build_landscape), ('meshes', lambda: lib.build_ground_meshes(cellar_squares()))
     ground = {'meshes': [meshes], 'landscape': [landscape]}.get(os.environ.get('GROUND', ''), [landscape, meshes])
     water = {'sheets': [('sheets', water_sheets)]}.get(os.environ.get('WATER', ''), [('plugin', lambda: lib.build_water(water_materials())), ('sheets', water_sheets)])
-    # A new way chosen by hand counts as a change.
     steps = [
-        Step('landscape', text_digest(digest('height.bcz', 'hole.bcz', *layers), cellar_squares(), os.environ.get('GROUND', '')), *ground, check=ground_is_right),
+        Step('landscape', text_digest(digest('height.bcz', 'hole.bcz', *layers), cellar_squares()), *ground, check=ground_is_right),
         Step('roads', digest('network.json', 'structures.json'), ('roads', lib.build_roads)),
         Step('rail', digest('network.json', 'structures.json', 'height.bcz'), ('rail', lib.build_rail)),
         Step('bridges', digest('structures.json', 'height.bcz'), ('bridges', lib.build_bridges)),
         Step('fences', digest('network.json', 'height.bcz'), ('fences', lib.build_fences)),
-        Step('water', text_digest(digest('network.json', 'structures.json'), os.environ.get('WATER', '')), *water),
+        Step('water', digest('network.json', 'structures.json'), *water),
         Step('managers', text_digest(digest('lots.json', 'scatter.json'), art_mark('nature', 'props', 'world')), ('managers', lambda: lib.place_managers(foliage_set())), ('no plants', lambda: lib.place_managers(None))),
         Step('navigation', '2', ('volume', lambda: build_navigation(region))),
     ]
@@ -537,7 +536,7 @@ def others(region):
 
 # Which render jobs of docs/RENDER_JOBS.md a stage wants. None is needed: what is missing is a plain box or a plain colour.
 NEEDS = dict(
-    grapevine='5 (surfaces), 6 (building kit), 7 (furniture), 4 (trees). Without them: plain colours, boxes, bare trees left out',
+    grapevine='5 (surfaces), 6 (building kit), 7 (furniture), 4 (trees). Without them: plain colours, boxes, no trees',
     land='5 (surfaces), 4 (trees). Without them: plain colours, no plants. Bridges, rail and roads need none',
     town='6 (building kit), 7 (furniture), 5 (surfaces). Without them: boxes',
     all='4, 5, 6, 7, and 3 (rail, derricks, windmills). Import new ones and run the stage again: only what they change is made again',
@@ -656,7 +655,8 @@ def work(stage, town=None, only=None, ticking=False):
     steps = list_steps()
     for number, step in enumerate(steps, 1):
         again = bool(only) and step.name in only
-        if journal.done(level, step.name) == step.wanted and not again:
+        # GROUND and WATER may ask for another way than the one that was used.
+        if journal.done(level, step.name) == step.wanted and not again and journal.way(level, step.name) in [w for w, _ in step.ways]:
             if step.name == 'distant towns':
                 set_far(journal.way(level, step.name))
             continue
@@ -685,8 +685,10 @@ def work(stage, town=None, only=None, ticking=False):
                     if not right and not ticking:
                         warn('the ground cannot be judged while no frame is drawn. Look at it: flat or missing ground needs GROUND=meshes')
                         right = True
-                if not right:
+                if not right and way != step.ways[-1][0]:
                     raise RuntimeError('the result is not where it should be')
+                if not right:
+                    report(f'{key}: the check finds the result wrong. It is kept, please look at it. GROUND=landscape or GROUND=meshes chooses the way', True)
                 if step.name == 'distant towns':
                     set_far(way)
                 save()

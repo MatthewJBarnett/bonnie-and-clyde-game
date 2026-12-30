@@ -1036,7 +1036,7 @@ bool FBCWord::OnPrompt(const FBCLifePlayer& Player, const FString& Name)
 	Desk.Node = Node;
 	Desk.Hours = Now();
 	GetFile(Node, Desk.Notes);
-	Desk.Notes.RemoveAll([this](const FBCWordNote& Note) { return Note.Kind != EBCWordKind::Gap && Note.Truth.IsEmpty() && Note.Names.IsEmpty(); });
+	Desk.Notes.RemoveAll([](const FBCWordNote& Note) { return Note.Kind != EBCWordKind::Gap && Note.Truth.IsEmpty() && Note.Names.IsEmpty(); });
 	Desk.Notes.Sort([](const FBCWordNote& A, const FBCWordNote& B) { return A.Hours > B.Hours; });
 	if (Desk.Notes.Num() > 12)
 	{

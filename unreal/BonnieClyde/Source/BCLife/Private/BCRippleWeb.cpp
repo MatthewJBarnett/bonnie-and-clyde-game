@@ -454,9 +454,14 @@ void FBCRippleWeb::Day(int32 Now)
 	{
 		Held.Add(State.Cause);
 	}
+	for (int32 Index = 0; Index < Areas.Num(); ++Index)
+	{
+		Held.Add(LatestIn(Index));
+	}
+	// Only deeds that somebody still suffers from, or is glad of, are remembered here.
 	for (auto It = Causes.CreateIterator(); It; ++It)
 	{
-		if (!Held.Contains(It.Key()) && Now - It.Value().Hour > T.Quiet)
+		if (!Held.Contains(It.Key()))
 		{
 			It.RemoveCurrent();
 		}

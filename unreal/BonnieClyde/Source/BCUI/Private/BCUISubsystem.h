@@ -295,6 +295,34 @@ private:
 	void GatherWheel();
 	void GatherPrompt();
 	void GatherSigns();
+	/** A friend who bleeds calls, or points at somebody. */
+	void OnCall(const FBCEvent& Event);
+	void OnPoint(const FBCEvent& Event);
+	/** This person can hear or see that friend from where they are. */
+	bool IsWithinSenses(const AActor* Friend, double Earshot) const;
+	/** Short notes at the moment something becomes possible, and only to somebody who has not done it by themselves. BCUIFirstSteps.cpp */
+	void TeachFirstSteps(float DeltaTime);
+
+	/** What a friend has called out or pointed at. */
+	struct FHelpMark
+	{
+		TWeakObjectPtr<const AActor> Actor;
+		FVector Position = FVector::ZeroVector;
+		FName Icon;
+		FString Label;
+		double Until = 0.0;
+	};
+	TArray<FHelpMark> HelpMarks;
+	struct FFirstSteps
+	{
+		float Still = 0.f;
+		float AtPrompt = 0.f;
+		float AtWheel = 0.f;
+		float Rest = 0.f;
+		FVector Last = FVector::ZeroVector;
+		bool bWasWanted = false;
+	};
+	FFirstSteps First;
 	void GatherRoute();
 	void AddSign(const FVector& World, FName Icon, const FString& Text, const FString& Sub, const FLinearColor& Colour, bool bEdge, float Alpha, float Bar);
 	void UpdatePlaceName(float DeltaTime);

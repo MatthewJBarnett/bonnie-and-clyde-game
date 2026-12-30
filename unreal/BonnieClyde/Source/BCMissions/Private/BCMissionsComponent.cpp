@@ -107,13 +107,13 @@ void UBCMissionsComponent::BeginPlay()
 	if (bSlice)
 	{
 		// Its marker is on the screen from the first moment.
-		Tracked = BCTestMap::GetSliceMission();
+		Tracked = BCTestMap::GetSliceMission(GetWorld());
 	}
 	if (!IsServer())
 	{
 		return;
 	}
-	const FBCMissionDef* Only = bSlice ? GetLibrary().Find(BCTestMap::GetSliceMission()) : nullptr;
+	const FBCMissionDef* Only = bSlice ? GetLibrary().Find(BCTestMap::GetSliceMission(GetWorld())) : nullptr;
 	if (ABCGameState* State = Only ? GetWorld()->GetGameState<ABCGameState>() : nullptr)
 	{
 		// A Monday on which it can be had, a week late because the first one for Grapevine is the Fourth of July, at the hour it is written for.
@@ -1108,7 +1108,7 @@ void UBCMissionsComponent::UpdateOffers()
 			}
 		}
 	}
-	const FName SliceMission = BCTestMap::IsSlice(GetWorld()) ? BCTestMap::GetSliceMission() : NAME_None;
+	const FName SliceMission = BCTestMap::IsSlice(GetWorld()) ? BCTestMap::GetSliceMission(GetWorld()) : NAME_None;
 	for (const FBCMissionDef* Def : Ordered)
 	{
 		if (!SliceMission.IsNone() && Def->Id != SliceMission)
@@ -1303,7 +1303,7 @@ bool UBCMissionsComponent::AcceptOffer(APlayerState* Player, FName Id)
 void UBCMissionsComponent::UpdateChapter()
 {
 	const bool bSlice = BCTestMap::IsSlice(GetWorld());
-	const FBCMissionDef* Opening = bSlice ? GetLibrary().Find(BCTestMap::GetSliceMission()) : nullptr;
+	const FBCMissionDef* Opening = bSlice ? GetLibrary().Find(BCTestMap::GetSliceMission(GetWorld())) : nullptr;
 	if (bSlice && (!Opening || !Opening->bStory))
 	{
 		// The story needs the whole country.

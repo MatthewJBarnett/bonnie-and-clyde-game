@@ -2,7 +2,7 @@
 from parts import *
 define('tie', tex.timber, wood=(.23, .18, .135), dust=.5, seed=201, S=1.5, strength=1.3)
 define('ballast', tex.gravel, cells=34, S=1.4, tone=(.50, .47, .43), seed=203)
-define('stone', tex.gravel, cells=5, S=.9, tone=(.52, .49, .45), seed=205, strength=.35)
+define('stone', tex.gravel, cells=5, S=.9, tone=(.43, .405, .37), seed=205, strength=.35)
 define('railside', tex.rusty, bright=.8, seed=207)
 define('railtop', tex.bare, color=(.66, .65, .63), rough=.22, seed=209)
 define('white', tex.steel, color=(.80, .78, .72), rust=.12, dust=.5, rough=.6, seed=211)

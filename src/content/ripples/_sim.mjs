@@ -23,7 +23,7 @@ export function run(style,{days=DAYS,after=60,ripples=true,seed=7,log}={}){
  const out={style,income:0,robs:0,killed:0,met:[],news:0,owners:0,restored:0,refilled:0,stages:{},stat,days,recover:null,world:[],play:0};
  let where=hash(seed,1)%7;const shut=(i,now)=>life[i].shut>now||life[i].board>now||life[i].burnt>now,price=(i,now)=>Math.min(145,100+9*life[i].robbed.filter(h=>now-h<240).length);
  const alive=(a,now)=>people.filter(p=>p.area===a&&(p.alive||(ripples&&w.stands.some(s=>s.who===p.id&&s.due<=now)))).length;
- const drain=now=>{for(const n of w.news){if(n.what==='restore'){Object.assign(life[n.place],{shut:0,board:0,burnt:0,robbed:[]});out.restored++}else if(n.what==='refill'){Object.assign(life[n.place],{full:now,last:-1e4,level:0});life[n.place].shut=life[n.place].board=0;out.refilled++}
+ const drain=now=>{for(const n of w.news){if(n.what==='restore'){Object.assign(life[n.place],{shut:0,board:0,burnt:0,robbed:[]});out.restored++}else if(n.what==='refill'){Object.assign(life[n.place],{full:now,last:-1e4,level:0});life[n.place].shut=life[n.place].board=0;out.refilled++;out.refilledValue=(out.refilledValue||0)+w.P[n.place].value}
    else if(n.what==='owner'){out.owners++;const l=life[n.place];l.shut=l.board=l.burnt=0;l.robbed=[]}else if(n.what==='news')out.news++;else if(n.what==='house')out.stages[STAGES[n.stage]]=(out.stages[STAGES[n.stage]]||0)+1;
    if(log)log(now,n,w)}w.news=[]};
  const view=now=>w.P.map((p,i)=>({shut:shut(i,now),price:price(i,now),full:life[i].full}));
@@ -78,7 +78,7 @@ if(process.argv[1]===new URL(import.meta.url).pathname&&!process.argv.includes('
   console.log('   '+pad('district',13)+pad('open d10/30/60',18)+pad('least',7)+pad('food price d60',16)+pad('people least/d60',18)+pad('$ to rob avg (0 for h)',23)+pad('need unmet h (longest)',24)+'before: unmet, $0 h');
   o.stat.forEach((s,a)=>{const q=b.stat[a],cut=x=>x.slice(0,DAYS),pc=x=>Math.round(100*x)+'%';
    console.log('   '+pad(o.w.A[a].key,13)+pad([9,29,59].map(d=>pc(s.open[Math.min(d,DAYS-1)])).join(' '),18)+pad(pc(Math.min(...cut(s.open))),7)+pad(s.price[DAYS-1]+' (max '+Math.max(...cut(s.price).filter(p=>p<999))+')',16)+pad(s.left+' / '+s.talk[DAYS-1]+' ('+s.none+' h)',18)+pad(Math.round(avg(cut(s.value)))+' ('+s.robLongest+')',23)+pad(s.unmet+' ('+s.longest+')',24)+q.unmet+', '+q.noRob);
-   const T=o.w.T;for(const [what,ok] of [['a need unmet for '+s.longest+' h',s.longest<=T.floorHours*2],['nothing to rob for '+s.robLongest+' h',s.robLongest<=T.robAfter+T.robEvery],['nobody named for '+s.none+' h',s.none<=T.standFast+1],['prices',Math.max(...s.price.filter(p=>p<999))<=T.priceCap]])if(!ok){bad++;console.log('   FLOOR BROKEN',o.w.A[a].key,what)}});
+   const T=o.w.T;for(const [what,ok] of [['a need unmet for '+s.longest+' h',s.longest<=T.floorHours*2],['nothing to rob for '+s.robLongest+' h',s.robLongest<=T.robEvery*2],['nobody named for '+s.none+' h',s.none<=T.standFast+1],['prices',Math.max(...s.price.filter(p=>p<999))<=T.priceCap]])if(!ok){bad++;console.log('   FLOOR BROKEN',o.w.A[a].key,what)}});
   if(o.recover===null){bad++;console.log('   FLOOR BROKEN never recovers')}if(o.blocked){bad++;console.log('   FLOOR BROKEN missions')}
   if(new Set(met.map(m=>m.id)).size!==met.length||met.some((m,i)=>i&&m.kind===met[i-1].kind)){bad++;console.log('   two alike')}
   if(LOUD)for(const m of met)console.log('   day '+pad(m.day,4)+pad(m.id,18)+pad(m.kind,9)+pad(m.tone,7)+m.age+' days after');}

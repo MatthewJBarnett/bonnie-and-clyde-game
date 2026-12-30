@@ -4,7 +4,7 @@ RED = (.36, .16, .12)
 define('carwood', tex.boards, k=8, S=1.12, paint=RED, peel=.2, gloss=.7, dust=.4, seed=17, strength=1.1)
 define('carsteel', tex.steel, color=(.33, .155, .115), rust=.18, dust=.45, rough=.66, seed=19)
 define('tankblack', tex.steel, color=(.19, .185, .18), rust=.13, dust=.5, rough=.5, seed=23, S=2.2)
-define('cabwood', tex.boards, k=14, S=1.12, paint=(.45, .13, .09), peel=.13, gloss=.62, dust=.35, seed=27, gap=.004)
+define('cabwood', tex.boards, k=14, S=1.12, paint=(.37, .145, .11), peel=.13, gloss=.62, dust=.35, seed=27, gap=.004)
 CR = (1, .97, .9)
 
 def boxcar(b):

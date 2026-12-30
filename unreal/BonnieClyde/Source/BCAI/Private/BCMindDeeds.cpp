@@ -1173,6 +1173,7 @@ namespace BCMind
 		}
 		M.Plan.Reset();
 		M.Stall = 0;
+		M.Since = Now;
 		M.Until = Now + 1.0;
 	}
 
@@ -1452,7 +1453,7 @@ namespace BCMind
 		if (B.K == EKnow::Sought && Now - B.At < 120.0)
 		{
 			const double F = Feels(M, B.About);
-			if (F > 40.0 && M.T[Warmth] > .4)
+			if (F > 40.0 && M.T[Warmth] > .4 && Roll(M) < .35)
 			{
 				Urge(M, EWant::Warned, B.About, 1.1, 4.0);
 			}
@@ -1488,8 +1489,8 @@ namespace BCMind
 	void FCore::Gossip(FMind& A, FMind& B, const FPlace& P)
 	{
 		const double F = (Feels(A, B.Id) + Feels(B, A.Id)) * .5;
-		Like(A, B.Id, F < -30.0 ? -1.0 : 2.0);
-		Like(B, A.Id, F < -30.0 ? -1.0 : 2.0);
+		Like(A, B.Id, F < -30.0 ? -1.0 : Feels(A, B.Id) < 45.0 ? 2.0 : 0.0);
+		Like(B, A.Id, F < -30.0 ? -1.0 : Feels(B, A.Id) < 45.0 ? 2.0 : 0.0);
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
 			FMind& X = Side ? B : A;
@@ -1556,7 +1557,7 @@ namespace BCMind
 		}
 		for (const FName Id : M.Crew)
 		{
-			if (IsFree(Find(Id)))
+			if (IsFree(Find(Id)) && Feels(M, Id) < 70.0)
 			{
 				Like(M, Id, 1.0);
 			}
@@ -1660,6 +1661,11 @@ namespace BCMind
 		if (M.Plans % 3 == 0 && !M.Go)
 		{
 			M.Plan.Reset();
+		}
+		// Weeks without getting anywhere: that was that.
+		if (!M.bBound && !M.Go && Now - M.Since > 24.0 * (14.0 + 38.0 * M.T[Patience]) && !Is(M, TEXT("content")) && AmbitionOf(M).Steps.IsValidIndex(M.Step))
+		{
+			GiveUp(M);
 		}
 	}
 
@@ -1804,6 +1810,7 @@ namespace BCMind
 	{
 		LastNew = Now;
 		W.State = EState::Free;
+		W.Since = Now;
 		W.Until = Now + 9.0;
 		W.Day = Fl(Now / 24.0);
 		Tell(W, TEXT("arrived"));

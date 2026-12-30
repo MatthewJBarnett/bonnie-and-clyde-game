@@ -1,5 +1,6 @@
 #include "BCUISubsystem.h"
 
+#include "Interfaces/BCMissionsInterface.h"
 #include "BCCoreTags.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
@@ -151,6 +152,7 @@ bool UBCUISubsystem::Tick(float DeltaTime)
 	UpdateTimers(DeltaTime);
 	UpdateCrewNews();
 	OfferPages();
+	TeachFirstSteps(DeltaTime);
 	UpdatePause();
 	return true;
 }
@@ -189,6 +191,8 @@ void UBCUISubsystem::AttachTo(APlayerController* Controller)
 		};
 		Listen(TEXT("BC.Event.AI.Speech"), &UBCUISubsystem::OnSpeech);
 		Listen(TEXT("BC.Event.Player.MoneyChanged"), &UBCUISubsystem::OnMoney);
+		Listen(TEXT("BC.Event.CharacterFX.Call"), &UBCUISubsystem::OnCall);
+		Listen(TEXT("BC.Event.CharacterFX.Point"), &UBCUISubsystem::OnPoint);
 		Listen(TEXT("BC.Event.CombatFX.Shot"), &UBCUISubsystem::OnLoudNoise);
 		Listen(TEXT("BC.Event.CombatFX.Explosion"), &UBCUISubsystem::OnLoudNoise);
 	}
@@ -807,7 +811,13 @@ void UBCUISubsystem::OfferPages()
 	if (bTitleDone && !bCastOffered && Pages.IsEmpty() && bSettled && Hud.Crew.Num() > 0 && GetPerson())
 	{
 		bCastOffered = true;
-		OpenPage(EBCUIPage::Cast);
+		// Somebody who begins the story alone begins as Bonnie, in the first scene. Whom one can be is a question for later, or for friends.
+		const IBCMissionsInterface* Story = IBCMissionsInterface::Get(World);
+		const bool bVeryFirst = World->GetNetMode() != NM_Client && Hud.Crew.Num() == 1 && Story && !Story->IsMissionDone(TEXT("st_01_hot_chocolate"));
+		if (!bVeryFirst)
+		{
+			OpenPage(EBCUIPage::Cast);
+		}
 	}
 }
 
@@ -1725,6 +1735,13 @@ void UBCUISubsystem::GatherSigns()
 			AddSign(Marker.Position + FVector(0.0, 0.0, 130.0), BCStyle::HasPicture(Icon) ? Icon : FName(TEXT("i_objective")), Marker.Label, Distance > 1500.0 ? BCStyle::Distance(Distance) : FString(),
 				FLinearColor(0.95f, 0.55f, 0.16f), Marker.bEdge, Hud.bAiming ? 0.45f : 1.f, -1.f);
 		}
+	}
+	const double Clock = GetPlayWorld()->GetTimeSeconds();
+	HelpMarks.RemoveAll([Clock](const FHelpMark& Mark) { return Clock > Mark.Until; });
+	for (const FHelpMark& Mark : HelpMarks)
+	{
+		const FVector Where = Mark.Actor.IsValid() ? Mark.Actor->GetActorLocation() : Mark.Position;
+		AddSign(Where + FVector(0.0, 0.0, 70.0), Mark.Icon, Mark.Label, BCStyle::Distance(FVector::Dist(Where, Hud.Place)), FLinearColor(0.86f, 0.20f, 0.12f), true, FMath::Clamp(static_cast<float>(Mark.Until - Clock), 0.f, 1.f), -1.f);
 	}
 	FVector Flag;
 	if (GetWaypoint(Flag))

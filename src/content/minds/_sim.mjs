@@ -1,16 +1,18 @@
 // node src/content/minds/_sim.mjs [days=120] [seeds=1,2,3] [style=none|quiet|loud|kind|partner] [show=5] [who=id]   Lives without a game: read them. docs/MINDS.md
 import fs from 'fs';import path from 'path';import {pathToFileURL} from 'url';import {LOCATIONS,TOWNS} from '../../data/locations.js';import {Minds,h01,hash,FREE,JAIL,DEAD,GONE} from './_engine.mjs';
 const here=import.meta.dirname,A=Object.fromEntries(process.argv.slice(2).map(a=>a.split('='))),days=+(A.days||120),load=async d=>(await Promise.all(fs.readdirSync(d).filter(f=>f.endsWith('.js')&&f[0]!=='_').sort().map(async f=>(await import(pathToFileURL(path.join(d,f)))).default))).flat();
-const data=await load(here),residents=await load(path.join(here,'../residents')),places=[...TOWNS.map(t=>({...t,type:'town'})),...LOCATIONS];
+export const data=await load(here),residents=await load(path.join(here,'../residents')),places=[...TOWNS.map(t=>({...t,type:'town'})),...LOCATIONS];
 export const date=h=>new Date(Date.UTC(1932,2,1)+h*36e5).toLocaleDateString('en-US',{day:'numeric',month:'short',timeZone:'UTC'});
 // Players as the minds meet them: somebody who does things.
-function play(w,style,d){const r=n=>h01(hash(w.seed,d),n),pick=(a,n)=>a[Math.floor(r(n)*a.length)],shops=w.places.filter(p=>p.cap&&p.type!=='bank'),banks=w.places.filter(p=>p.type==='bank'),who='clyde';if(style==='none')return;
+export function play(w,style,d){const r=n=>h01(hash(w.seed,d),n),pick=(a,n)=>a[Math.floor(r(n)*a.length)],shops=w.places.filter(p=>p.cap&&p.type!=='bank'),banks=w.places.filter(p=>p.type==='bank'),who='clyde';if(style==='none')return;
  if(style==='quiet'&&d%6===2){const p=pick(shops,1);w.playerDeed('burglary',who,p.id,Math.floor(p.cash*.6),false)}
  if(style==='loud'){if(d%3===1){const p=pick(shops,1);w.playerDeed('robbery',who,p.id,Math.floor(p.cash*.8),true)}if(d%12===5){const p=pick(banks,2);w.playerDeed('bank',who,p.id,Math.floor(p.cash*.5),true)}if(d%9===4)w.playerDeed('killing',who,pick(shops,3).id,0,true,'an invented name')}
  if(style==='kind'){if(d%14===6){const p=pick(banks,2);w.playerDeed('bank',who,p.id,Math.floor(p.cash*.4),r(5)<.5)}if(d%4===1){const m=pick(w.minds.filter(m=>m.st===FREE&&!m.bound&&(m.cash<400||m.side==='crook')),4);if(m)w.playerGives(who,m.id,2500)}}
  if(style==='partner'&&d%5===2){const m=pick(w.minds.filter(m=>m.st===FREE&&m.side==='crook'),6);if(m)w.playerTips(who,m.id,pick(shops,7).id)}
+ if(style==='rough'){const m=pick(w.minds.filter(m=>m.st===FREE&&!m.bound),6);if(d%7===2)w.playerHarms(who,m.id,1500,.8,r(9)<.7);if(d%11===3)w.playerSells(who,m.id);if(d===40)w.playerKills(who,m.id,true);if(d%10===5)w.meetStranger('crowd_'+d*37,'Alma Pickett','f',31,'dallas_market')}
  if(style!=='none')w.playerSeen(who,pick(w.places.filter(p=>['speakeasy','cafe','store'].includes(p.type)),8).id,style==='quiet'?0:9000)}
-export function run(seed,style){const w=new Minds({data,places,residents,seed,host:{meet:(m,what)=>style==='none'?null:what==='propose'?false:what==='inform'?true:h01(m.seed,m.rolls)<.5}});w.all=[];w.stats={};w.onTale=(m,e)=>{w.all.push([m,e]);w.stats[e.id]=(w.stats[e.id]||0)+1};w.low=1;w.crooks=[];
+export const make=(seed,style='none')=>new Minds({data,places,residents,seed,host:{meet:(m,what)=>style==='none'?null:what==='propose'?false:what==='inform'?true:h01(m.seed,m.rolls)<.5}});
+export function run(seed,style){const w=make(seed,style);w.all=[];w.stats={};w.onTale=(m,e)=>{w.all.push([m,e]);w.stats[e.id]=(w.stats[e.id]||0)+1};w.low=1;w.crooks=[];
  for(let d=0;d<days;d++){w.run(d*24+15);play(w,style,d);w.run((d+1)*24+4);let c=0,t=0;for(const p of w.places)if(p.cap&&p.type!=='bank'){c+=p.cash;t+=p.cap}w.low=Math.min(w.low,c/t);w.crooks.push(w.minds.filter(m=>m.st===FREE&&m.side==='crook').length)}return w}
 export const story=(w,m)=>m.log.filter(e=>e.w>=30).map((e,i)=>`   ${date(e.h).padEnd(6)} ${i&&w.text(m,e).startsWith(m.name+' ')?(m.g==='f'?'She':'He')+w.text(m,e).slice(m.name.length):w.text(m,e)}`).join('\n');
 const drama=(w,m)=>{const seen=new Set();let s=0;for(const e of m.log){if(!seen.has(e.id))s+=e.w;seen.add(e.id)}return s+(m.st===DEAD||m.st===GONE?40:0)};

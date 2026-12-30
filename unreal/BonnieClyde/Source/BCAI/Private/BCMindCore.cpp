@@ -305,6 +305,7 @@ namespace BCMind
 		M.Has = From.Has;
 		M.Tally = From.Tally;
 		M.Feel = From.Feel;
+		M.FeltFirst = From.Feel;
 		M.Crew = From.Crew;
 		M.Ambition = AmbitionIndex(From.Ambition);
 		M.Love = From.Love;
@@ -319,7 +320,7 @@ namespace BCMind
 		M.FromDay = From.Day;
 		M.PX = M.FromX = M.X;
 		M.PZ = M.FromZ = M.Z;
-		M.Start = M.Arrive = Now;
+		M.Start = M.Arrive = M.Since = Now;
 		M.Day = Fl(Now / 24.0);
 		// Not everybody starts the story at page one.
 		const FWant& First = AmbitionOf(M).Steps[0];
@@ -456,7 +457,7 @@ namespace BCMind
 
 	void FCore::Like(FMind& M, FName Id, double D)
 	{
-		if (Id.IsNone() || Id == M.Id)
+		if (Id.IsNone() || Id == M.Id || D == 0.0)
 		{
 			return;
 		}
@@ -697,7 +698,7 @@ namespace BCMind
 
 	double FCore::Limit(const FMind& M) const
 	{
-		return (1.0 - M.T[Conscience]) * 2.9 + Desperate(M) * (1.25 - M.T[Conscience]) + (M.Side == ESide::Citizen ? -.55 : 0.0);
+		return FMath::Max(0.0, (1.0 - M.T[Conscience]) * 2.9 + Desperate(M) * (1.25 - M.T[Conscience]) + (M.Side == ESide::Citizen ? -.55 : 0.0));
 	}
 
 	int32 FCore::Pick(FMind& M, int32 Method, bool bSure)
@@ -855,16 +856,17 @@ namespace BCMind
 			{
 				continue;
 			}
-			if ((D.Do == EDo::Leave && Now - LastLeft < 240.0) || (M.bBound && (D.Do == EDo::Leave || D.Cost > 9500 || D.Gives.K == TEXT("ring"))) || (D.Do == EDo::Shoot && Now - LastBlood < 240.0))
+			if ((D.Do == EDo::Leave && Now - LastLeft < 240.0) || (M.bBound && (D.Do == EDo::Leave || D.Cost > 9500 || D.Gives.K == TEXT("ring"))) || (D.Do == EDo::Shoot && Now - LastBlood < 240.0)
+				|| (M.bBlood && W.T == EWant::Even && W.Who == M.Foe && (D.Do == EDo::Peace || D.Do == EDo::Beat)))
 			{
 				continue;
 			}
-			const int32 Where_ = Pick(M, Index, false);
-			if (Where_ == -2)
+			const int32 Spot = Pick(M, Index, false);
+			if (Spot == -2)
 			{
 				continue;
 			}
-			const FPlace* P = Where_ >= 0 ? &Places[Where_] : nullptr;
+			const FPlace* P = Spot >= 0 ? &Places[Spot] : nullptr;
 			if (D.Wrong > Most)
 			{
 				if (!M.bBound && D.Wrong < Most + .7 && M.Side == ESide::Citizen)
@@ -937,7 +939,7 @@ namespace BCMind
 				}
 				FStep& Step = Way.Steps.AddDefaulted_GetRef();
 				Step.Method = Index;
-				Step.Place = Where_;
+				Step.Place = Spot;
 				Step.N = static_cast<int32>(N);
 				Step.Who = W.Who;
 				Step.W = W;
@@ -1118,6 +1120,7 @@ namespace BCMind
 		M.Ambition = AmbitionIndex(Id);
 		M.Step = 0;
 		M.Stall = 0;
+		M.Since = Now;
 		if (Id == TEXT("straight") || Id == TEXT("content"))
 		{
 			Quit(M);
@@ -1160,6 +1163,7 @@ namespace BCMind
 			++M.Step;
 			M.Plan.Reset();
 			M.Stall = 0;
+			M.Since = Now;
 		}
 		if (M.Step < A.Steps.Num())
 		{

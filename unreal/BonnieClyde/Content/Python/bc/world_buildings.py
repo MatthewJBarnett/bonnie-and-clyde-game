@@ -610,7 +610,7 @@ def populate(ctx=None, only=None, chunk=None, area=None):
     maker.count['failed'] = len(failed)
     if failed:
         text = '%d buildings failed: %s' % (len(failed), ' | '.join(failed[:20]))
-        if not chunk or len(failed) == len(buildings):
+        if not chunk or len(failed) * 4 > len(buildings):
             raise RuntimeError(text)
         # The rest of the town is worth keeping.
         unreal.log_error('world_buildings: ' + text)

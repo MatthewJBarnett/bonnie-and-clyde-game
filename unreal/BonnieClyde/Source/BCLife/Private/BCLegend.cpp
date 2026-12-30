@@ -274,7 +274,7 @@ void FBCLegend::OnTownHears(const FBCWordNote& Note, FName Town, EBCWordChannel 
 		int32 Least = 0;
 		for (int32 Index = 1; Index < Tales.Num(); ++Index)
 		{
-			const auto Value = [this](const FTale& One) { return One.Size * 24.f + One.Public.Hours - (One.Public.Stage >= 4 ? 2000.f : 0.f); };
+			const auto Value = [](const FTale& One) { return One.Size * 24.f + One.Public.Hours - (One.Public.Stage >= 4 ? 2000.f : 0.f); };
 			Least = Value(Tales[Index]) < Value(Tales[Least]) ? Index : Least;
 		}
 		Tales.RemoveAt(Least);

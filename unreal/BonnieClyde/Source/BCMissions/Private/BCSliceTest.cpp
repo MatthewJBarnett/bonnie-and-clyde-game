@@ -37,7 +37,8 @@
 
 namespace
 {
-	const TCHAR* const SliceTestMap = TEXT("/Game/Generated/Slice/L_Grapevine");
+	const TCHAR* const BankStage = TEXT("/Game/Generated/Slice/L_Grapevine");
+	const TCHAR* const StoryStage = TEXT("/Game/Generated/Slice/L_WestDallas");
 	/** Real seconds after which a test gives up, whatever happens. */
 	constexpr double WholeLimit = 1800.0;
 }
@@ -342,9 +343,10 @@ void FBCSliceBot::TickOpen(double Real)
 	if (!bGuest && !bOpened)
 	{
 		bOpened = true;
+		const TCHAR* const SliceTestMap = Course == EBCSliceWay::Opening ? StoryStage : BankStage;
 		if (!FPackageName::DoesPackageExist(SliceTestMap))
 		{
-			Say(false, TEXT("the map exists. Build it: BC.Slice in the editor, or build_all.run(['slice'])"));
+			Say(false, FString::Printf(TEXT("the map %s exists. Build it: build_all.run(['slice']) in the editor"), SliceTestMap));
 			Go(EPhase::End);
 			return;
 		}
@@ -380,7 +382,7 @@ void FBCSliceBot::TickReady()
 		ReleaseAll();
 		const double Way = FVector::Dist2D(Me->GetActorLocation(), Start);
 		Say(Way > 80.0, FString::Printf(TEXT("W walks (%.0f cm)"), Way));
-		if (!bGuest)
+		if (!bGuest && Course != EBCSliceWay::Opening)
 		{
 			const FBCPlace* Place = Bank();
 			const FVector Middle = Place ? Place->Transform.GetLocation() : FVector::ZeroVector;
@@ -428,11 +430,21 @@ void FBCSliceBot::TickFriend(double Real)
 void FBCSliceBot::TickOffer()
 {
 	UBCMissionsComponent* Missions = UBCMissionsComponent::Get(Player());
-	const FName Id = BCTestMap::GetSliceMission();
+	const FName Id = BCTestMap::GetSliceMission(World());
 	const FBCMissionOffer* Offer = Missions ? Missions->GetOffers().FindByPredicate([Id](const FBCMissionOffer& Item) { return Item.Id == Id; }) : nullptr;
 	const double T = Clock() - Since;
 	if (const ABCMissionRun* Taken = Run())
 	{
+		if (Course == EBCSliceWay::Opening)
+		{
+			Say(true, FString::Printf(TEXT("the story begins by itself after %.0f s"), Clock() - Since));
+			const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Mine());
+			Say(Body && Body->GetCastId() == TEXT("bonnie"), TEXT("the player is Bonnie"));
+			Stage = INDEX_NONE;
+			StageSince = Clock();
+			Go(EPhase::Mission);
+			return;
+		}
 		// Part 5: it had to be started directly.
 		Say(Part < 5, Part < 5 ? FString(TEXT("the job is taken with the keys: E, then Enter")) : TEXT("the job is taken with the keys: E, then Enter. At the giver: ") + Seen);
 		if (bTwo)
@@ -442,6 +454,16 @@ void FBCSliceBot::TickOffer()
 		Stage = INDEX_NONE;
 		StageSince = Clock();
 		Go(EPhase::Mission);
+		return;
+	}
+	if (Course == EBCSliceWay::Opening)
+	{
+		// Nobody has to be asked: the game begins with it.
+		if (T > 60.0)
+		{
+			Say(false, TEXT("the story begins by itself"));
+			Go(EPhase::End);
+		}
 		return;
 	}
 	const AActor* Giver = Offer ? Offer->Giver.Get() : nullptr;
@@ -503,7 +525,7 @@ void FBCSliceBot::TickMission()
 	if (!Now || Now->Phase == EBCRunPhase::Passed || Now->Phase == EBCRunPhase::Over)
 	{
 		const UBCMissionsComponent* Missions = UBCMissionsComponent::Get(Player());
-		const bool bPassed = Missions && Missions->IsMissionDone(BCTestMap::GetSliceMission());
+		const bool bPassed = Missions && Missions->IsMissionDone(BCTestMap::GetSliceMission(World()));
 		if (bPassed || !Now || Clock() - StageSince > 60.0)
 		{
 			CloseStep();
@@ -540,6 +562,8 @@ void FBCSliceBot::TickMission()
 		Part = 0;
 		Tries = 0;
 		Drawer = INDEX_NONE;
+		Vehicle.Reset();
+		Piece.Reset();
 		bHelped = false;
 		Doubt.Reset();
 		Name = StageWord(*Def) + TEXT(": ") + (Def->Type == EBCStageType::Choice ? Now->Ballot.Question : Now->GetObjectiveText());
@@ -586,6 +610,13 @@ FString FBCSliceBot::StageWord(const FBCStageDef& Def)
 		return TEXT("lose the law");
 	case EBCStageType::Dialogue:
 		return TEXT("listen");
+	case EBCStageType::Cutscene:
+		return TEXT("watch");
+	case EBCStageType::Collect:
+		return TEXT("collect");
+	case EBCStageType::Race:
+	case EBCStageType::Lose:
+		return TEXT("drive");
 	case EBCStageType::Goto:
 		return TEXT("go");
 	case EBCStageType::Sneak:
@@ -602,7 +633,11 @@ double FBCSliceBot::LimitOf(const FBCStageDef& Def)
 	switch (Def.Type)
 	{
 	case EBCStageType::Dialogue:
+	case EBCStageType::Cutscene:
 		return 120.0;
+	case EBCStageType::Race:
+	case EBCStageType::Collect:
+		return 75.0;
 	case EBCStageType::Escape:
 		return 150.0;
 	case EBCStageType::Rob:
@@ -698,7 +733,17 @@ void FBCSliceBot::Play(ABCMissionRun& Now, const FBCStageDef& Def)
 		PlayRob(Now, Def);
 		break;
 	case EBCStageType::Enter:
-		PlayEnter();
+	case EBCStageType::Steal:
+		PlayEnter(&Now, &Def);
+		break;
+	case EBCStageType::Collect:
+		PlayCollect(Now, Def);
+		break;
+	case EBCStageType::Race:
+		PlayRace(Now);
+		break;
+	case EBCStageType::Lose:
+		PlayLose(Now, Def);
 		break;
 	case EBCStageType::Escape:
 		PlayEscape();
@@ -980,12 +1025,122 @@ void FBCSliceBot::PlayRob(const ABCMissionRun& Now, const FBCStageDef& Def)
 	}
 }
 
-void FBCSliceBot::PlayEnter()
+void FBCSliceBot::PlayCollect(ABCMissionRun& Now, const FBCStageDef& Def)
+{
+	const double T = Clock() - Moved;
+	if (Part > 0 && Piece.IsValid() && T < 3.2)
+	{
+		LookAt(Piece->GetActorLocation() + FVector(0.0, 0.0, 15.0));
+		if (T > 1.0)
+		{
+			if (!Held.Contains(EKeys::E) && T < 1.6)
+			{
+				Seen = PromptText();
+				Press(EKeys::E);
+			}
+			else if (T > 1.9)
+			{
+				Release(EKeys::E);
+			}
+		}
+		return;
+	}
+	ReleaseAll();
+	if (Piece.IsValid())
+	{
+		// Still there after a try.
+		Doubt = TEXT("E does not pick it up, ") + Seen;
+		++Tries;
+	}
+	Piece.Reset();
+	TArray<AActor*> Left;
+	for (const FName Key : Def.Keys)
+	{
+		TArray<FBCMissionSlot*> Found;
+		Now.FindSlots(Key, Found);
+		for (const FBCMissionSlot* Slot : Found)
+		{
+			if (Slot->State == FBCMissionSlot::EState::Live && Slot->Actor.IsValid())
+			{
+				Left.Add(Slot->Actor.Get());
+			}
+		}
+	}
+	if (Left.Num() > 0)
+	{
+		Piece = Left[Tries % Left.Num()];
+		const FVector There = Piece->GetActorLocation();
+		const FVector Side = FRotator(0.0, 90.0 * Tries, 0.0).Vector();
+		MoveAll(There + Side * 85.0, There);
+		Part = 1;
+	}
+}
+
+void FBCSliceBot::PlayRace(const ABCMissionRun& Now)
+{
+	APawn* Car = BCMissionWorld::VehicleOf(Mine());
+	const double T = Clock() - StageSince;
+	if (!bCompanySeen && Course == EBCSliceWay::Opening && T > 8.0)
+	{
+		bCompanySeen = true;
+		const APawn* Theirs = BCMissionWorld::VehicleOf(Now.FindActor(TEXT("clyde_guest")));
+		Say(Car && Theirs == Car, TEXT("Clyde rides along"));
+	}
+	const FBCMissionMarker* Gate = Now.Markers.FindByPredicate([](const FBCMissionMarker& Marker) { return Marker.Kind == EBCMarkerKind::Goal; });
+	if (!Gate || T < 9.0 || Clock() - Moved < 3.0)
+	{
+		return;
+	}
+	// From gate to gate. Driving has a test of its own.
+	Moved = Clock();
+	const FVector There = Gate->Position;
+	if (Car)
+	{
+		Car->SetActorLocation(There + FVector(0.0, 0.0, 60.0), false, nullptr, ETeleportType::ResetPhysics);
+	}
+	else
+	{
+		MoveAll(There, There + FVector(100.0, 0.0, 0.0));
+	}
+}
+
+void FBCSliceBot::PlayLose(const ABCMissionRun& Now, const FBCStageDef& Def)
+{
+	const AActor* Hunter = Now.FindActor(Def.Key);
+	APawn* Car = BCMissionWorld::VehicleOf(Mine());
+	const double T = Clock() - StageSince;
+	if (Part == 0 && (Hunter || T > 20.0))
+	{
+		Say(Hunter != nullptr, TEXT("somebody is after them"));
+		Part = 1;
+	}
+	else if (Part == 1 && T > 8.0 && Hunter)
+	{
+		Part = 2;
+		FVector Away = Hunter->GetActorLocation() + FVector(-32000.0, 0.0, 0.0);
+		float Yaw = 0.f;
+		BCMissionWorld::Ground(World(), Away, EBCPlaceSlot::Road, Yaw, true);
+		if (Car)
+		{
+			Car->SetActorLocation(Away + FVector(0.0, 0.0, 60.0), false, nullptr, ETeleportType::ResetPhysics);
+		}
+		else
+		{
+			MoveAll(Away, Away + FVector(100.0, 0.0, 0.0));
+		}
+	}
+}
+
+void FBCSliceBot::PlayEnter(const ABCMissionRun* Now, const FBCStageDef* Def)
 {
 	const double T = Clock() - Moved;
 	if (Part == 0 || !Vehicle.IsValid())
 	{
-		Vehicle = BringCar(Mine()->GetActorLocation());
+		Vehicle = Now && Def && Def->Vehicle != TEXT("any") ? Cast<APawn>(Now->FindActor(Def->Vehicle)) : nullptr;
+		if (!Vehicle.IsValid())
+		{
+			Vehicle = BringCar(Mine()->GetActorLocation());
+		}
 		const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Vehicle.Get());
 		if (!Car)
 		{
@@ -1125,7 +1280,7 @@ void FBCSliceBot::TickDrive()
 				Go(EPhase::End);
 				return;
 			}
-			PlayEnter();
+			PlayEnter(nullptr, nullptr);
 			return;
 		}
 		if (T < 6.0)
@@ -1441,7 +1596,7 @@ void FBCSliceBot::TickPrison()
 void FBCSliceBot::TickWatching()
 {
 	const UBCMissionsComponent* Missions = UBCMissionsComponent::Get(Player());
-	if (Missions && Missions->IsMissionDone(BCTestMap::GetSliceMission()))
+	if (Missions && Missions->IsMissionDone(BCTestMap::GetSliceMission(World())))
 	{
 		Say(true, TEXT("sees that the job is done"));
 		Go(EPhase::End);
@@ -1599,6 +1754,14 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBCSliceCellTest, "BC.Slice.Cell", EAutomationT
 bool FBCSliceCellTest::RunTest(const FString&)
 {
 	return RunSlice(*this, TEXT("BC.Slice.Cell"), EBCSliceWay::Cell, true);
+}
+
+/** st_01_hot_chocolate, alone, from the first second. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBCSliceOpeningTest, "BC.Slice.Opening", EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+
+bool FBCSliceOpeningTest::RunTest(const FString&)
+{
+	return RunSlice(*this, TEXT("BC.Slice.Opening"), EBCSliceWay::Opening, false);
 }
 
 #endif

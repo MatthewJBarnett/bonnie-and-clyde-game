@@ -23,10 +23,11 @@ export class Minds{
   const k=x=>data.filter(r=>r.kind===x);this.methods=k('method');this.methods.forEach((m,i)=>{m.i=i;m.h=name32(m.id);m.types=m.at.replace(/^(target|scout):/,'').split(',');m.aim=m.at.startsWith('target:')?1:m.at.startsWith('scout:')?2:0;m.places=this.places.filter(p=>m.at==='away'?['hotel','motel','camp'].includes(p.type):m.types.includes(p.type))});
   this.ambs=k('ambition');this.amb={};this.ambs.forEach((a,i)=>{a.i=i;this.amb[a.id]=a});this.tales={};for(const t of k('tale'))this.tales[t.id]=t;
   const lifeOf={};for(const l of k('life'))lifeOf[l.resident]=l;
-  for(const p of k('person'))this.add({...p});
+  this.seeds=[];for(const p of k('person'))this.add({...p});
   for(const r of residents){const l=lifeOf[r.id]||{};this.add(this.fromResident(r,l))}
   for(const m of this.minds)if(m.lost){const wings=this.minds.filter(x=>x.wing&&x.st!==WAITING),kill=wings[fl(h01(this.seed,77)*wings.length)],other=wings[(wings.indexOf(kill)+1)%wings.length];
    let n=0;for(let j=0;j<this.minds.length&&n<7;j++){const w=this.minds[(j*17+fl(h01(this.seed,78)*this.minds.length))%this.minds.length];if(w===m||w===kill||w===other||w.st!==FREE||w.town!==m.town)continue;n++;this.know(w,'killer',m.lost,n%4===3?other.id:kill.id,0,.6,'')}m.killer=kill.id;kill.killed=1}
+  this.seedCount=this.seeds.length
  }
  fromResident(r,l){const t=[.45,.4,.6,.5,.45,.5,.45],has=w=>r.traits.includes(w),up=(k,v)=>t[T[k]]=clamp(t[T[k]]+v,.05,.95);
   if(has('brave'))up('nerve',.25);if(has('timid')||has('coward'))up('nerve',-.25);if(has('greedy'))up('greed',.3);if(has('honest'))up('conscience',.25);if(has('lawful'))up('conscience',.2);if(has('crooked'))up('conscience',-.3);if(has('kind'))up('warmth',.25);if(has('bitter'))up('warmth',-.25);if(has('proud'))up('pride',.3);
@@ -38,12 +39,12 @@ export class Minds{
   const evening=r.routine.filter(x=>x.from>=17&&x.from<22&&x.at!=='home'&&x.at!=='work'&&place(x.at));
   const feel={};for(const x in r.relations)feel[x]=r.relations[x].feel;
   return{id:r.id,name:r.name,age:r.age,gender:r.gender,homeAt:r.homeAt,haunt:evening.length?evening[0].at:place(r.work)||place(r.home)||'dallas_cafe',side:r.preset==='deputy'||r.preset==='ranger'||r.preset==='hamer'?'law':'citizen',traits:Object.fromEntries(Object.keys(T).map(k=>[k,t[T[k]]])),skills:{hands:sk[0],guns:sk[1],wheels:sk[2],charm:sk[3]},cash:l.cash??Math.round((has('poor')?4:20)*100),ambition:amb,job:place(r.work),crew:[],feel,love:l.love||'',lost:r.id==='della_bright'?'':'',mouths:l.mouths||0,has:l.has||[],tally:l.tally||{},bound:!!l.bound||!!r.essential||!l.resident,resident:true}}
- add(p){const i=this.minds.length,h=(this.seed^name32(p.id))>>>0,home=this.pl[p.homeAt.loc],ho=p.haunt&&this.pl[p.haunt];
+ add(p){this.seeds?.push(p);const i=this.minds.length,h=(this.seed^name32(p.id))>>>0,home=this.pl[p.homeAt.loc],ho=p.haunt&&this.pl[p.haunt];
   const m={i,id:p.id,name:p.name,g:p.gender,age:p.age,seed:h,rolls:0,side:p.side,x:home.x+p.homeAt.dx,z:home.z+p.homeAt.dz,home:home.i,town:home.town||home.id,haunt:ho?ho.i:-1,job:p.job?this.pl[p.job].i:-1,
    t:Object.keys(T).map(k=>clamp(p.traits[k]+(h01(h,20+T[k])-.5)*.16,.03,.97)),s:Object.keys(S).map(k=>clamp(p.skills[k]+(h01(h,30+S[k])-.5)*.1,.02,.98)),
    cash:fl(p.cash*(.6+.8*h01(h,40))),has:0,tally:[],feel:Object.entries(p.feel||{}).map(([id,v])=>({id,v})),known:[],exp:[],crew:[...(p.crew||[])],urges:[],owes:[],plan:[],
    amb:this.amb[p.ambition].i,step:0,stall:0,love:p.love||'',spouse:'',lost:(p.lost||'').replace(/_/g,' '),killer:'',killed:0,ally:'',allyUntil:0,foe:'',blood:0,mouths:p.mouths||0,wing:p.wing?1:0,bound:p.bound?1:0,resident:p.resident?1:0,made:+p.made||0,
-   heat:0,named:0,st:p.day&&p.day>0?WAITING:FREE,from:p.day||0,jail:0,at:-1,px:0,pz:0,start:this.now,arrive:this.now,until:0,go:0,lead:'',day:fl(this.now/24),flags:0,gain:0,nplan:0,want:null,why:'',cost:0,alt:'',quiet:0,log:[]};
+   heat:0,named:0,st:p.day&&p.day>0?WAITING:FREE,from:p.day||0,jail:0,at:-1,px:0,pz:0,start:this.now,arrive:this.now,until:0,go:0,lead:'',day:fl(this.now/24),flags:0,gain:0,nplan:0,want:null,why:'',cost:0,alt:'',quiet:0,log:[],since:this.now};
   m.px=m.x;m.pz=m.z;for(const k of p.has||[])m.has|=1<<HAVE.indexOf(k);for(const k in p.tally||{})m.tally.push({k,n:p.tally[k]});
   // Not everybody starts the story at page one.
   const a=this.ambs[m.amb].steps[0].want;if(a.t==='tally'&&a.n>2&&h01(h,41)<.5)this.count(m,a.k,fl(h01(h,42)*a.n*.5));
@@ -55,7 +56,7 @@ export class Minds{
  count(m,k,n){const x=m.tally.find(x=>x.k===k);if(x)x.n+=n;else m.tally.push({k,n})}
  owns(m,k){return(m.has>>HAVE.indexOf(k)&1)===1||(k==='car'&&(m.has>>2&1||m.has>>3&1)===1)}
  feel(m,id){const x=m.feel.find(x=>x.id===id);return x?x.v:0}
- like(m,id,d){if(!id||id===m.id)return;const x=m.feel.find(x=>x.id===id);if(x)x.v=clamp(x.v+d,-100,100);else{if(m.feel.length>=24){let w=0;for(let i=1;i<m.feel.length;i++)if(Math.abs(m.feel[i].v)<Math.abs(m.feel[w].v))w=i;m.feel.splice(w,1)}m.feel.push({id,v:clamp(d,-100,100)})}}
+ like(m,id,d){if(!id||id===m.id||d===0)return;const x=m.feel.find(x=>x.id===id);if(x)x.v=clamp(x.v+d,-100,100);else{if(m.feel.length>=24){let w=0;for(let i=1;i<m.feel.length;i++)if(Math.abs(m.feel[i].v)<Math.abs(m.feel[w].v))w=i;m.feel.splice(w,1)}m.feel.push({id,v:clamp(d,-100,100)})}}
  drift(m,k,d){m.t[T[k]]=clamp(m.t[T[k]]+d,.03,.97)}
  tell(m,id,o={}){const w=this.tales[id]?.weight??10;if(w<=20&&m.log.some(e=>e.id===id&&this.now-e.h<360))return;const e={h:this.now,id,a:o.a||'',p:o.p||'',m:o.m||0,w,x:o.x||''};m.log.push(e);if(m.log.length>14){let j=-1;for(let i=1;i<m.log.length-2;i++)if(j<0||m.log[i].w<m.log[j].w)j=i;m.log.splice(j,1)}this.onTale?.(m,e)}
  know(m,k,about,who,val,sure,from,at=this.now){let b=m.known.find(b=>b.k===k&&b.about===about&&(k!=='killer'||b.who===who));if(b){if(k==='killer'){b.sure=Math.min(1,b.sure+sure*.5);b.at=at;return b}if(at<b.at||k==='job'&&b.who==='me'&&at-b.at<48||(sure<b.sure*.6&&at-b.at<72))return null;Object.assign(b,{who,val,sure,from,at});return b}
@@ -72,7 +73,7 @@ export class Minds{
  fitsWho(m,d){const w=d.who;if(d.risk>0&&d.wrong>.5&&m.bound)return false;if(w==='all')return true;if(w==='job')return m.job>=0;if(w==='crook')return m.side==='crook'||m.side==='fence'&&d.wrong<1.2||(!m.bound&&m.side==='citizen'&&this.mayTurn()&&!(m.resident&&m.t[2]>.42));if(w==='law'||w==='fence')return m.side===w;if(w==='gambler')return m.t[5]<.42&&m.t[1]>.5&&!m.bound;if(w==='killer')return m.blood===1&&m.t[0]>.5&&!m.bound;if(w==='corn')return this.ambs[m.amb].id==='county'||this.owns(m,'still');if(w==='numbers')return this.ambs[m.amb].id==='numbers'||this.get(m,'runners')>0;return false}
  // What they expect to go wrong: what the trade says, what happened to them, what they think they know about the place.
  risk(m,d,p){if(!d.risk)return 0;const e=m.exp.find(e=>e.i===d.i),n=e?e.n:0,b=e?e.bad:0;let r=(d.risk*4+b)/(4+n);if(d.skill)r*=1.3-.7*m.s[S[d.skill]];if(p&&d.aim===1){const k=this.belief(m,'job',p.id);r*=1+.35*p.guard+(k&&this.now-k.at<240?.8:0)}return Math.min(.9,r*(1+.12*m.heat))}
- limit(m){return(1-m.t[2])*2.9+this.tryHard(m)*(1.25-m.t[2])+(m.side==='citizen'?-.55:0)} // how wrong a thing may be
+ limit(m){return Math.max(0,(1-m.t[2])*2.9+this.tryHard(m)*(1.25-m.t[2])+(m.side==='citizen'?-.55:0))} // how wrong a thing may be
  pick(m,d,sure=true){if(sure||!this.memo)return this.search(m,d,sure);if(this.memo[d.i]===undefined)this.memo[d.i]=this.search(m,d,sure);return this.memo[d.i]}
  search(m,d,sure){ // the best place for it that this person knows of
   if(d.at==='work')return m.job;if(d.at==='haunt')return m.haunt;if(d.at==='home')return-1;if(d.at==='town'||d.at==='who'||d.at==='love')return m.haunt;
@@ -88,7 +89,7 @@ export class Minds{
  solve(m,w,deep,cash){if(this.met(m,w))return{cost:0,steps:[]};if(deep>5)return null;if(w.t==='tally'&&w.k==='seat')w={t:'tally',k:'votes',n:this.get(m,'votes')+15};
   let best=null,lim=this.limit(m);const fear=.2+1.6*(1-m.t[0]);
   for(const d of this.methods){if(!this.gives(d,w)||!this.fitsWho(m,d))continue;if(d.min&&m.s[S[d.skill]]<d.min)continue;if(cash&&w.t==='cash'&&d.needs.length)continue;
-   if(d.do==='leave'&&this.now-this.lastLeft<240)continue;if(m.bound&&(d.do==='leave'||d.cost>9500||d.id==='buy_ring'))continue;if(d.id==='shoot_him'&&this.now-this.lastBlood<240)continue;
+   if(d.do==='leave'&&this.now-this.lastLeft<240)continue;if(m.bound&&(d.do==='leave'||d.cost>9500||d.id==='buy_ring'))continue;if(d.id==='shoot_him'&&this.now-this.lastBlood<240||m.blood&&w.t==='even'&&w.who===m.foe&&(d.do==='peace'||d.do==='beat'))continue;
    const p=this.pick(m,d,false);if(p===-2)continue;const place=p>=0?this.places[p]:null;this.looked++;
    if(d.wrong>lim){if(!m.bound&&d.wrong<lim+.7&&m.side==='citizen')this.lure=d.i;continue}
    let y=(d.yield[0]+d.yield[1])*.5;if(d.do==='rob'&&w.t==='cash'){const b=place&&this.belief(m,'till',place.id);y=(b?b.val:place?place.cap*.4:1000)*y*.01/(d.crew?2:1)}else if(d.do==='route')y*=Math.max(1,this.get(m,'route'));else if(d.do==='book'&&w.t==='cash')y*=Math.max(1,this.get(m,'runners'));else if(d.do==='dice')y*=.5+m.t[1]*.5;else if(d.crew)y*=.5;
@@ -116,9 +117,9 @@ export class Minds{
  plain(m,n){const d=this.methods[this.idle(m)],p=this.pick(m,d);m.plan=[{d:d.i,p,n,who:'',w:{t:'cash',k:'',n:1e9}}]}
  fits(m,id){const c=m.side==='crook'||m.side==='fence';switch(id){case'straight':return c&&(m.t[2]>.3||m.jail>0);case'big_job':return c&&m.t[0]>.52;case'west':return!m.bound&&m.t[3]>.2;case'content':return m.t[1]<.75||m.bound===1;case'watch':return m.t[0]>.45&&!c;case'office':case'choir':return m.s[3]>.5&&!c;case'sweetheart':return!m.spouse&&!!this.sweet(m);case'column_man':return m.t[6]>.5;case'wheels':return!this.owns(m,'motor');case'shopkeeper':case'respectable':return!this.owns(m,'store');case'flash':return m.t[4]>.45}return true}
  sweet(m){if(m.love&&this.free(this.byId[m.love])&&this.feel(m,m.love)>-20)return m.love;let best='',s=0;for(const o of this.minds){if(o===m||o.st!==FREE||o.bound||o.spouse||o.g===m.g||o.town!==m.town||Math.abs(o.age-m.age)>13)continue;const v=h01(m.seed,o.seed%9973)+this.feel(m,o.id)*.01;if(v>s){s=v;best=o.id}}return best}
- next(m,from){const a=this.ambs[from];let id='';for(const t of a.then)if(this.fits(m,t)&&t!==a.id&&(id===''||h01(m.seed,name32(t)+m.nplan)<.35))id=t;if(!id)id='content';m.amb=this.amb[id].i;m.step=0;m.stall=0;if(id==='straight'||id==='content')this.quit(m);m.plan=[];for(const s of this.amb[id].steps)if(s.want.t==='tally')m.tally=m.tally.filter(x=>x.k!==s.want.k);if(id==='sweetheart'){m.love=this.sweet(m);if(this.feel(m,m.love)<20)this.like(m,m.love,25)}if(id!=='content')this.tell(m,'next',{x:id})}
+ next(m,from){const a=this.ambs[from];let id='';for(const t of a.then)if(this.fits(m,t)&&t!==a.id&&(id===''||h01(m.seed,name32(t)+m.nplan)<.35))id=t;if(!id)id='content';m.amb=this.amb[id].i;m.step=0;m.stall=0;m.since=this.now;if(id==='straight'||id==='content')this.quit(m);m.plan=[];for(const s of this.amb[id].steps)if(s.want.t==='tally')m.tally=m.tally.filter(x=>x.k!==s.want.k);if(id==='sweetheart'){m.love=this.sweet(m);if(this.feel(m,m.love)<20)this.like(m,m.love,25)}if(id!=='content')this.tell(m,'next',{x:id})}
  giveUp(m){const from=m.amb;this.tell(m,'gave_up',{x:this.ambs[from].id});this.drift(m,'pride',-.05);this.next(m,from)}
- advance(m){const a=this.ambs[m.amb];while(m.step<a.steps.length&&this.metStep(m,a.steps[m.step].want)){m.step++;m.plan=[];m.stall=0}if(m.step>=a.steps.length){if(m.bound){m.step=a.steps.length-1;if(a.steps[m.step].want.t==='tally')this.count(m,a.steps[m.step].want.k,-this.get(m,a.steps[m.step].want.k));return}if(a.id!=='content'&&a.id!=='sweetheart')this.tell(m,'won',{x:a.id,m:m.cash});this.next(m,m.amb)}}
+ advance(m){const a=this.ambs[m.amb];while(m.step<a.steps.length&&this.metStep(m,a.steps[m.step].want)){m.step++;m.plan=[];m.stall=0;m.since=this.now}if(m.step>=a.steps.length){if(m.bound){m.step=a.steps.length-1;if(a.steps[m.step].want.t==='tally')this.count(m,a.steps[m.step].want.k,-this.get(m,a.steps[m.step].want.k));return}if(a.id!=='content'&&a.id!=='sweetheart')this.tell(m,'won',{x:a.id,m:m.cash});this.next(m,m.amb)}}
  metStep(m,w){if(w.t==='even')return m.foe==='done';return this.met(m,w)}
  // ---- doing
  window(d){return d.when==='day'?[8,17]:d.when==='evening'?[18,22]:d.when==='night'?[22,28]:[0,24]}
@@ -230,7 +231,7 @@ export class Minds{
  arrest(m,p,days){if(m.bound||m.st!==FREE)return;m.st=JAIL;m.plan=[];m.go=0;m.jail=this.now+days*24;m.until=m.jail;m.lead='';this.tell(m,days>150?'arrested_long':'arrested',{p:p?p.id:'',m:days});this.print('arrest',m.id,p?p.id:'',days);
   for(const c of m.crew){const o=this.byId[c];if(!this.free(o))continue;if(m.t[6]*.6+(this.feel(m,c)<10?.35:0)-this.feel(m,c)*.004>this.roll(m)){o.heat+=1.4;o.named=1;this.tell(m,'talked_self',{a:c});this.tell(o,'talked',{a:m.id});this.like(o,m.id,-45);m.jail-=days*24*.3;m.until=m.jail}}
   for(const o of this.minds)if(this.free(o)&&o.love===m.id&&this.ambs[o.amb].id==='sweetheart'){this.tell(o,'love_jailed',{a:m.id});this.like(o,m.id,-40)}}
- release(m){m.st=FREE;m.heat=0;m.named=0;m.at=-1;m.cash=fl(Math.max(0,m.cash)*.5)+300;m.urges=[];this.tell(m,'released',{m:m.cash});const r=.2+.4*m.t[2]+.3*m.t[3]-.25*m.t[1];if(this.ambs[m.amb].id!=='straight'&&m.side==='crook'&&this.roll(m)<r){this.tell(m,'reformed');this.drift(m,'conscience',.25);this.quit(m);m.amb=this.amb.straight.i;m.step=0;m.tally=m.tally.filter(x=>x.k!=='straight')}else{this.drift(m,'nerve',.04);this.drift(m,'conscience',-.05)}m.plan=[];m.stall=0;m.until=this.now+1}
+ release(m){m.st=FREE;m.heat=0;m.named=0;m.at=-1;m.cash=fl(Math.max(0,m.cash)*.5)+300;m.urges=[];this.tell(m,'released',{m:m.cash});const r=.2+.4*m.t[2]+.3*m.t[3]-.25*m.t[1];if(this.ambs[m.amb].id!=='straight'&&m.side==='crook'&&this.roll(m)<r){this.tell(m,'reformed');this.drift(m,'conscience',.25);this.quit(m);m.amb=this.amb.straight.i;m.step=0;m.tally=m.tally.filter(x=>x.k!=='straight')}else{this.drift(m,'nerve',.04);this.drift(m,'conscience',-.05)}m.plan=[];m.stall=0;m.since=this.now;m.until=this.now+1}
  court(m){if(!m.love||!this.free(this.byId[m.love])){m.love='';this.giveUp(m);return 1}const o=this.byId[m.love];if(o.spouse||this.feel(o,m.id)<-15){this.tell(m,'jilted',{a:o.id});m.love='';this.giveUp(m);return 1}
   const c=.35+.35*m.s[3]+.2*m.t[3]+this.feel(o,m.id)*.003-(this.belief(o,'crook',m.id)?.35:0);if(this.roll(m)>c){this.like(o,m.id,-4);return 1}this.like(o,m.id,9);this.like(m,o.id,5);this.count(m,'court',1);if(this.get(m,'court')===2)this.tell(m,'met_love',{a:o.id});
   if(this.owns(m,'ring')&&this.get(m,'court')>=7){if(o.bound)return 1;m.has&=~64;m.spouse=o.id;o.spouse=m.id;this.like(o,m.id,40);this.like(m,o.id,30);this.tell(m,'engaged',{a:o.id});this.tell(o,'married',{a:m.id,p:this.churchIn(o.town)});for(const r of this.minds)if(r!==m&&r.love===o.id&&this.free(r)){r.love='';this.tell(r,'jilted',{a:o.id});this.like(r,m.id,-30);if(this.ambs[r.amb].id==='sweetheart')this.giveUp(r)}}return 0}
@@ -247,13 +248,13 @@ export class Minds{
   let v=b.val,who=b.who;if(b.k==='till')v=fl(v*(1+(this.roll(m)-.5)*.5));if((b.k==='job')&&b.sure<.5&&this.roll(m)<.2)who='';const n=this.know(m,b.k,b.about,who,v,Math.min(b.sure*.7,.55),from,b.at);if(n)this.react(m,n)}
  react(m,b){if(b.k==='job'&&m.plan.length&&!m.go){const s=m.plan.find(s=>s.p>=0&&this.places[s.p].id===b.about&&this.methods[s.d].aim);if(s){m.plan=[];this.tell(m,b.who&&b.who!=='me'?'beaten':'beaten_unknown',{p:b.about,a:b.who});if(b.who)this.like(m,b.who,-10*m.t[4])}}
   if(b.k==='rich'&&(m.side==='crook')&&m.t[1]>.55&&m.t[0]>.55&&this.feel(m,b.about)<15&&!m.crew.includes(b.about)&&b.val>2500&&this.now-b.at<72)this.urge(m,'took',b.about,.75+.35*m.t[1],4);
-  if(b.k==='sought'&&this.now-b.at<120){const f=this.feel(m,b.about),o=this.byId[b.about];if(f>40&&m.t[3]>.4)this.urge(m,'warned',b.about,1.1,4);else if(f<5&&o!==m&&!m.crew.includes(b.about)&&(m.side!=='crook'?m.t[2]>.7&&m.t[0]>.4:m.t[2]<.35&&m.t[1]>.7)&&this.roll(m)<.2)this.urge(m,'sold',b.about,1,5)}}
+  if(b.k==='sought'&&this.now-b.at<120){const f=this.feel(m,b.about),o=this.byId[b.about];if(f>40&&m.t[3]>.4&&this.roll(m)<.35)this.urge(m,'warned',b.about,1.1,4);else if(f<5&&o!==m&&!m.crew.includes(b.about)&&(m.side!=='crook'?m.t[2]>.7&&m.t[0]>.4:m.t[2]<.35&&m.t[1]>.7)&&this.roll(m)<.2)this.urge(m,'sold',b.about,1,5)}}
  crowd(m,p){const now=this.now;p.here=p.here.filter(x=>now-x.h<4&&x.i!==m.i);let n=0;for(let j=p.here.length-1;j>=0&&n<2;j--){const o=this.minds[p.here[j].i];if(o.st!==FREE)continue;n++;this.gossip(m,o,p)}p.here.push({i:m.i,h:now});if(p.here.length>8)p.here.shift()}
- gossip(a,b,p){const f=(this.feel(a,b.id)+this.feel(b,a.id))*.5;this.like(a,b.id,f<-30?-1:2);this.like(b,a.id,f<-30?-1:2);for(const[x,y]of[[a,b],[b,a]]){if(this.feel(x,y.id)<-25||this.roll(x)>.25+.6*x.t[6]||!x.known.length)continue;let k=null,s=-1;for(const c of x.known){if(c.about===y.id||c.k==='seen')continue;if((c.k==='crook'||c.k==='sought')&&this.feel(x,c.about)>25)continue;if(c.who==='me'||x.crew.includes(c.who))continue;if(c.k==='till'&&x.side==='crook'&&!x.crew.includes(y.id))continue;if(c.k==='killer'&&this.roll(x)<.7)continue;const v=(c.k==='till'?20:60)*c.sure-(this.now-c.at)*.2+this.roll(x)*40;if(v>s){s=v;k=c}}if(k)this.hear(y,k,x.id)}
+ gossip(a,b,p){const f=(this.feel(a,b.id)+this.feel(b,a.id))*.5;this.like(a,b.id,f<-30?-1:this.feel(a,b.id)<45?2:0);this.like(b,a.id,f<-30?-1:this.feel(b,a.id)<45?2:0);for(const[x,y]of[[a,b],[b,a]]){if(this.feel(x,y.id)<-25||this.roll(x)>.25+.6*x.t[6]||!x.known.length)continue;let k=null,s=-1;for(const c of x.known){if(c.about===y.id||c.k==='seen')continue;if((c.k==='crook'||c.k==='sought')&&this.feel(x,c.about)>25)continue;if(c.who==='me'||x.crew.includes(c.who))continue;if(c.k==='till'&&x.side==='crook'&&!x.crew.includes(y.id))continue;if(c.k==='killer'&&this.roll(x)<.7)continue;const v=(c.k==='till'?20:60)*c.sure-(this.now-c.at)*.2+this.roll(x)*40;if(v>s){s=v;k=c}}if(k)this.hear(y,k,x.id)}
   this.onTalk?.(a,b,p)}
  evening(m,p){ // somebody with money in their pocket and no patience is seen by all
   if(m.flags&1){m.flags&=~1;const c=fl(m.cash*(.15+.35*m.t[4]*(1.1-m.t[5])));if(c>600){m.cash-=c;m.heat+=.2;this.tell(m,c>6000?'spree':'suit',{p:p.id,m:c});for(const h of p.here){const o=this.minds[h.i];if(o!==m&&o.st===FREE){const b=this.know(o,'rich',m.id,'',m.cash,.8,'');if(b)this.react(o,b)}}}}
-  for(const c of m.crew){const o=this.byId[c];if(o&&o.st===FREE)this.like(m,c,1)}}
+  for(const c of m.crew){const o=this.byId[c];if(o&&o.st===FREE&&this.feel(m,c)<70)this.like(m,c,1)}}
  // ---- days
  morning(m){const d=fl(this.now/24);const n=Math.min(5,d-m.day);m.day=d;m.cash-=n*(85+45*m.mouths+(m.t[4]>.6?25:0))-(m.job>=0||m.bound?n*70:0);if(m.bound&&m.cash<200)m.cash+=400;if(this.get(m,'shop')>0||this.owns(m,'store'))m.cash+=n*150;else if(this.owns(m,'stall'))m.cash+=n*(m.job<0?190:70);if(m.cash<-800)m.cash=-800;
   m.urges=m.urges.filter(u=>u.until>this.now);for(let i=0;i<n;i++)m.heat*=.87;if(m.heat<.25){m.heat=0;m.named=0}
@@ -263,7 +264,9 @@ export class Minds{
   if(m.crew.length&&this.feel(m,m.crew[0])<-20){const o=this.byId[m.crew[0]];if(o)this.part(m,o)}
   // Being broke for long, with a family, wears a conscience down. Having enough lets it grow back.
   if(!m.bound&&m.side==='citizen')this.drift(m,'conscience',m.cash<0?-.012*(1+m.mouths):m.cash>1500?.003:0);if(!this.mayTurn()&&m.side==='citizen'&&m.t[2]<.3)m.t[2]=.3;
-  if(m.side==='crook'&&this.ambs[m.amb].id==='straight'&&this.get(m,'straight')>=40)m.side='citizen';if(m.nplan%3===0&&!m.go)m.plan=[]}
+  if(m.side==='crook'&&this.ambs[m.amb].id==='straight'&&this.get(m,'straight')>=40)m.side='citizen';if(m.nplan%3===0&&!m.go)m.plan=[];
+  // Weeks without getting anywhere: that was that.
+  if(!m.bound&&!m.go&&this.now-m.since>24*(14+38*m.t[5])&&this.ambs[m.amb].id!=='content'&&m.step<this.ambs[m.amb].steps.length)this.giveUp(m)}
  world(d){ // once a day, before anybody is up
   for(const p of this.places){if(p.cap){p.cash=Math.min(p.cap,p.cash+p.fill);if(this.now-p.last>1440)p.times=0}}
   for(const t of TOWNS)if(this.watch[t]>0){this.watch[t]=Math.max(0,this.watch[t]-.12)}
@@ -273,7 +276,7 @@ export class Minds{
   // Rooms that fall empty are let again, slowly.
   if(this.now-this.lastNew>=192){const busy=this.minds.filter(m=>(m.side==='crook'||m.side==='fence'||m.side==='law'&&!m.resident)&&(m.st===FREE||m.st===JAIL&&m.jail-this.now<2400)&&!['content','straight'].includes(this.ambs[m.amb].id)).length,fine=this.minds.filter(m=>m.side==='citizen'&&!m.bound&&m.st===FREE&&this.ambs[m.amb].id!=='content').length;
    if(busy<15){const w=this.minds.find(m=>m.st===WAITING&&m.from<=d)||this.stranger(d,'crook');this.arriveNew(w)}else if(fine<16)this.arriveNew(this.stranger(d,'citizen'))}}
- arriveNew(w){this.lastNew=this.now;w.st=FREE;w.until=this.now+9;w.day=fl(this.now/24);this.tell(w,'arrived');this.tell(w,'start',{x:this.ambs[w.amb].id})}
+ arriveNew(w){this.lastNew=this.now;w.st=FREE;w.since=this.now;w.until=this.now+9;w.day=fl(this.now/24);this.tell(w,'arrived');this.tell(w,'start',{x:this.ambs[w.amb].id})}
  stranger(d,side){const n=++this.made,h=hash(this.seed,9000+n),f=h&1,t={};Object.keys(T).forEach((k,i)=>t[k]=.2+.6*h01(h,i+3));if(side==='crook'){t.conscience*=.6;t.nerve=.4+.55*t.nerve}else t.conscience=.45+.5*t.conscience;const s={};Object.keys(S).forEach((k,i)=>s[k]=.15+.7*h01(h,i+13));
   const homes=['dallas_hotel','joplin_station','kilgore_field','hoover_camp','boise_hotel','relief_camp'],haunts=['dallas_station','joplin_saloon','kilgore_saloon','dallas_market','boise_store','relief_camp'],j=hash(h,21)%6,A=side==='crook'?['wheels','big_job','county','garage_king','flash','straight']:['shopkeeper','keep_house','west','settle_up','typist','choir'];
   const nm=(f?FIRSTF[hash(h,1)%12]:FIRSTM[hash(h,1)%12])+' '+LAST[hash(h,2)%16];

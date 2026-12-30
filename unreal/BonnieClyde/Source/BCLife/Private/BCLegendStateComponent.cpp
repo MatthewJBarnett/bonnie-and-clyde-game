@@ -470,7 +470,7 @@ void UBCLegendStateComponent::GetUIJournal(const APlayerController* Player, TArr
 		for (int32 Index = 0; Index < 3; ++Index)
 		{
 			const FString Line = GetRumour(NAME_None, Index * 977 + Tales.Num());
-			Body += Line.IsEmpty() || Body.Contains(Line) ? FString() : Line + TEXT("\n");
+			Body += Line.IsEmpty() || Body.Contains(*Line) ? FString() : Line + TEXT("\n");
 		}
 		Body += FString::Printf(TEXT("\nWhat happened\n%d robberies. %s taken, %s given away. %d let go."), All->Robberies, *BCLife::Money(All->TakenCents), *BCLife::Money(All->GivenCents), All->Spared);
 		for (const FBCLegendTruth& One : Truth)

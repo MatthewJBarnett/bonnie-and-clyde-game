@@ -681,7 +681,8 @@ float UBCAudioSubsystem::Speak(AActor* Speaker, const FString& Line, FName Speak
 	}
 	if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Speaker))
 	{
-		Character->Speak(Seconds);
+		// The lips follow the letters.
+		Character->SpeakLine(Line, Seconds);
 	}
 	SpeechDuck = FMath::Max(SpeechDuck, Seconds);
 

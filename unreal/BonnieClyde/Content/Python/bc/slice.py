@@ -1,7 +1,9 @@
 """A piece of the real map by itself: Grapevine, the two roads out of it, the corner of Dallas where Knuckles Doyle waits, and the Barrow filling station to hide in.
 Made for the first complete job, the bank of Grapevine (docs/unreal/slice.md).
 
-In the editor:  BC.Slice  builds this once and starts it. By hand:  import build_all; build_all.run(['slice'])
+A second stage, L_WestDallas, does the same for the first chapters of the story.
+
+In the editor:  BC.Slice  or  BC.Slice st_01_hot_chocolate  builds what it needs once and starts it. By hand:  import build_all; build_all.run(['slice'])
 Everything stands at its real coordinates and height, because missions, law, traffic and residents look places up in the map data. The ground is a plain sheet cut from the
 same height map; the buildings are the real ones of bc/world_buildings.py, made of boxes where the art has not been imported. Nothing here waits for the terrain or the art:
 what is missing is a line that begins with "slice:" in the log, never an error.
@@ -23,7 +25,6 @@ except ImportError:
     unreal = None
 
 FOLDER = '/Game/Generated/Slice'
-MAP = FOLDER + '/L_Grapevine'
 if unreal:
     CONTENT = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir())
     WORK = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'BCImport', 'slice')
@@ -32,9 +33,17 @@ else:
     WORK = os.environ.get('BC_SLICE_WORK', '')
 DATA = os.path.join(CONTENT, 'Data')
 
-VERSION = 1
-START, BANK, STORE, DOVE, HIDEOUT, AWAY, JAIL = 'dallas_boxing', 'grapevine_bank', 'grapevine_store', 'grapevine_road', 'barrow_station', 'west_dallas', 'dallas_police'
-NEEDED = START, BANK, STORE, HIDEOUT, JAIL
+# Each stage is a map of its own. start: where the players stand, in front of the door. needed: buildings that must be there. stops: other places with ground.
+# ways: roads between places. fine: where the ground has a point every metre.
+STAGES = {
+    'L_Grapevine': dict(start='dallas_boxing', needed=('dallas_boxing', 'grapevine_bank', 'grapevine_store', 'barrow_station', 'dallas_police'), stops=('grapevine_road',), town='grapevine', fine='grapevine_bank',
+                        ways=(('dallas_boxing', 'grapevine_bank'), ('grapevine_bank', 'grapevine_road'), ('grapevine_store', 'west_dallas'), ('dallas_boxing', 'barrow_station'), ('west_dallas', 'barrow_station'), ('dallas_boxing', 'dallas_police'))),
+    # The first three chapters of the story: the cafe, Nell's kitchen, the levee road, Swiss Avenue, Emma's house, the jail, the freight yard, the Star.
+    'L_WestDallas': dict(start='dallas_cafe', needed=('dallas_cafe', 'west_dallas_store', 'parker_house', 'dallas_mansion', 'dallas_court', 'dallas_station', 'barrow_station', 'dallas_garage', 'dallas_jazz', 'dallas_police'),
+                         stops=('cement_works',), town='west_dallas', fine='west_dallas_store',
+                         ways=(('dallas_cafe', 'west_dallas_store'), ('west_dallas_store', 'cement_works'), ('cement_works', 'dallas_mansion'), ('west_dallas_store', 'parker_house'), ('dallas_cafe', 'dallas_court'), ('dallas_court', 'dallas_mansion'),
+                               ('dallas_court', 'dallas_station'), ('barrow_station', 'dallas_garage'), ('dallas_garage', 'dallas_jazz'), ('dallas_cafe', 'dallas_police'), ('dallas_mansion', 'parker_house'))),
+}
 MARGIN = 26000          # cm of ground on both sides of the roads people drive; the police come from up to 210 m
 STEP = 2                # metres between two points of the ground; 1 near Main Street of Grapevine, so that ruts can exist
 FINE = 14000            # cm around the bank
@@ -145,25 +154,30 @@ class Roads:
 class Plan:
     """What is built: a rectangle of ground in grid steps, the lots with houses on them, and where people start."""
 
-    def __init__(self):
+    def __init__(self, stage='L_Grapevine'):
+        self.stage, self.map, plan = stage, FOLDER + '/' + stage, STAGES[stage]
+        # The first stage keeps its things where they were.
+        self.folder = FOLDER if stage == 'L_Grapevine' else FOLDER + '/' + stage[2:]
+        self.begin, self.needed, self.town, self.centre = plan['start'], plan['needed'], plan['town'], plan['fine']
+        self.stops = self.needed + plan['stops']
         places = {p['id']: (p['ux'], p['uy']) for p in read('locations.json')}
-        missing = [i for i in (START, BANK, STORE, DOVE, HIDEOUT, AWAY, JAIL) if i not in places]
+        missing = [i for i in {*self.stops, *(i for way in plan['ways'] for i in way)} if i not in places]
         if missing:
             raise RuntimeError('not in locations.json: ' + ', '.join(missing))
         self.places = places
         self.roads = Roads(read('World', 'network.json'))
         node = lambda i: self.roads.node(*places[i])
         ways = {}
-        for a, b in ((START, BANK), (BANK, DOVE), (STORE, AWAY), (START, HIDEOUT), (AWAY, HIDEOUT), (START, JAIL)):
+        for a, b in plan['ways']:
             for e in self.roads.between(node(a), node(b)):
                 ways[e['id']] = e
         self.ways = list(ways.values())
-        points = [p for e in self.ways for p in e['pts']] + [places[i] for i in (START, BANK, STORE, DOVE, HIDEOUT, JAIL)]
+        points = [p for e in self.ways for p in e['pts']] + [places[i] for i in self.stops]
         snap = lambda v, up: int((math.ceil if up else math.floor)((v - ORIGIN) / 100 / TILE)) * TILE
         self.x0, self.x1 = snap(min(p[0] for p in points) - MARGIN, 0), snap(max(p[0] for p in points) + MARGIN, 1)
         self.y0, self.y1 = snap(min(p[1] for p in points) - MARGIN, 0), snap(max(p[1] for p in points) + MARGIN, 1)
         # Whole tiles far from every road are left out.
-        line = [p for e in self.ways for p in e['pts'][::2]] + [places[i] for i in (START, BANK, STORE, DOVE, HIDEOUT, JAIL)]
+        line = [p for e in self.ways for p in e['pts'][::2]] + [places[i] for i in self.stops]
         self.tiles = []
         for tx in range(self.x0, self.x1, TILE):
             for ty in range(self.y0, self.y1, TILE):
@@ -171,10 +185,10 @@ class Plan:
                 if min(flat(middle, p) for p in line) < MARGIN + TILE * 71:
                     self.tiles.append((tx, ty))
         self.lots = self._lots(line)
-        self.key_lots = [l['id'] for l in read('World', 'lots.json')['lots'] if l.get('location') in NEEDED]
+        self.key_lots = [l['id'] for l in read('World', 'lots.json')['lots'] if l.get('location') in self.needed]
         self.start = self._start()
         self.cellars = [b for b in read('buildings.json') if b['lot'] in set(self.lots) and b.get('enter') and any(m['l'] < 0 for m in b.get('rooms', ()))]
-        self.fine = {t for t in self.tiles if flat((ORIGIN + (t[0] + TILE / 2) * 100, ORIGIN + (t[1] + TILE / 2) * 100), places[BANK]) < FINE}
+        self.fine = {t for t in self.tiles if flat((ORIGIN + (t[0] + TILE / 2) * 100, ORIGIN + (t[1] + TILE / 2) * 100), places[self.centre]) < FINE}
 
     def _lots(self, line):
         """Whole Grapevine, and every house somebody passes: where the plan has a house and the map has none, its tills and beds would stand in the open."""
@@ -182,14 +196,14 @@ class Plan:
         for lot in read('World', 'lots.json')['lots']:
             place = lot.get('location')
             close = min(flat(lot['pos'], p) for p in line)
-            if place in NEEDED or lot['town'] == 'grapevine' or flat(lot['pos'], self.places[START]) < 11000 or close < 3500:
+            if place in self.needed or lot['town'] == self.town or flat(lot['pos'], self.places[self.begin]) < 11000 or close < 3500:
                 out.append(lot['id'])
         return out
 
     def _start(self):
         """On the pavement in front of the gym, looking at the street, where the cars are parked: x, y, yaw."""
         for b in read('buildings.json'):
-            if b.get('loc') == START:
+            if b.get('loc') == self.begin:
                 door = next((d for d in b['doors'] if d.get('main')), None)
                 yaw = math.radians(b['yaw'])
                 x, y = (door['x'], door['y']) if door else (b['d'] / 2, 0)
@@ -198,7 +212,7 @@ class Plan:
                 turn = lambda u, v: (u * math.cos(yaw) - v * math.sin(yaw), u * math.sin(yaw) + v * math.cos(yaw))
                 at, away = turn(x, y), turn(*out)
                 return b['x'] + at[0], b['y'] + at[1], math.degrees(math.atan2(away[1], away[0]))
-        x, y = self.places[START]
+        x, y = self.places[self.begin]
         return x, y, 0.0
 
 
@@ -338,11 +352,11 @@ def check(plan, heights):
     """Looks for what would spoil the first minute."""
     bad = []
     inside = lambda x, y: any(tx <= (x - ORIGIN) / 100 <= tx + TILE and ty <= (y - ORIGIN) / 100 <= ty + TILE for tx, ty in plan.tiles)
-    for i in (START, BANK, STORE, DOVE, HIDEOUT, JAIL):
+    for i in plan.stops:
         if not inside(*plan.places[i]):
             bad.append(i + ' lies outside of the ground')
     for b in read('buildings.json'):
-        if b.get('loc') in NEEDED:
+        if b.get('loc') in plan.needed:
             gap = b['z'] - heights.near(b['x'], b['y'])
             if not -5 < gap < 200:
                 bad.append(f"{b['loc']}: its floor is {gap:.0f} cm above the ground")
@@ -352,12 +366,12 @@ def check(plan, heights):
 
 
 # ================================================================ in the editor
-def materials():
+def materials(folder=FOLDER):
     parent = unreal.load_asset('/Engine/BasicShapes/BasicShapeMaterial')
     edit, assets, out = unreal.MaterialEditingLibrary, unreal.EditorAssetLibrary, {}
     for name, (r, g, b, rough) in COLOURS.items():
-        path = f'{FOLDER}/MI_{name}'
-        mi = unreal.load_asset(path) if assets.does_asset_exist(path) else unreal.AssetToolsHelpers.get_asset_tools().create_asset('MI_' + name, FOLDER, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        path = f'{folder}/MI_{name}'
+        mi = unreal.load_asset(path) if assets.does_asset_exist(path) else unreal.AssetToolsHelpers.get_asset_tools().create_asset('MI_' + name, folder, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
         edit.set_material_instance_parent(mi, parent)
         edit.set_material_instance_vector_parameter_value(mi, 'Color', unreal.LinearColor(r, g, b, 1))
         edit.set_material_instance_scalar_parameter_value(mi, 'Roughness', rough)
@@ -367,12 +381,12 @@ def materials():
     return out
 
 
-def import_sheet(name, sheet, slots):
+def import_sheet(name, sheet, slots, folder=FOLDER):
     """The mesh of a sheet, or None."""
     path = os.path.join(WORK, name + '.glb')
     sheet.write(path)
     options = unreal.BCGlbOptions()
-    for key, value in dict(folder=FOLDER + '/Ground', model=name, missing_collision=unreal.BCMissingCollision.MESH).items():
+    for key, value in dict(folder=folder + '/Ground', model=name, missing_collision=unreal.BCMissingCollision.MESH).items():
         options.set_editor_property(key, value)
     result = unreal.BCGlbImporter.import_model(path, options, slots)
     model, messages = result if isinstance(result, tuple) else (result, [])
@@ -440,7 +454,7 @@ def lay_ground(plan, heights, spawn, slots):
                 try:
                     fine = closely is not None and (tx, ty) in plan.fine
                     sheet = ground(heights, closely if fine else painted, tx, ty, 1 if fine else STEP)
-                    put(spawn, name, sheet, import_sheet(name, sheet, slots))
+                    put(spawn, name, sheet, import_sheet(name, sheet, slots, plan.folder))
                     sheets, failures = sheets + 1, 0
                     if sheets % 40 == 0:
                         unreal.SystemLibrary.collect_garbage()
@@ -456,7 +470,7 @@ def lay_ground(plan, heights, spawn, slots):
     log(f'ground: {sheets} sheets, {terraces} tiles of boxes')
     for name, sheet in decks(plan, heights):
         try:
-            put(spawn, name, sheet, import_sheet(name, sheet, slots))
+            put(spawn, name, sheet, import_sheet(name, sheet, slots, plan.folder))
         except Exception as e:
             warn(f'{name}: no bridge: {e}')
 
@@ -498,7 +512,7 @@ def stand_ins(plan, spawn, slots):
     cellars = {b['id'] for b in plan.cellars}
     labels = [a.get_actor_label() for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()]
     for b in read('buildings.json'):
-        if b.get('loc') not in NEEDED and b['id'] not in cellars or any(l.startswith((b['lot'], b['id'])) for l in labels):
+        if b.get('loc') not in plan.needed and b['id'] not in cellars or any(l.startswith((b['lot'], b['id'])) for l in labels):
             continue
         blocks = [(0, 0, -20, b['d'], b['w'], 38)]
         for m in b.get('rooms', ()):
@@ -535,7 +549,16 @@ def navigation(plan, spawn):
         warn('the navigation volume has no size: people will walk in straight lines, which the game can do. By hand: Place Actors, Volumes, Nav Mesh Bounds Volume over the whole map')
 
 
-def build():
+def build(stage=None):
+    """One stage by name, or all of them."""
+    for name in [stage] if stage else list(STAGES):
+        try:
+            build_stage(name)
+        except Exception as e:
+            warn(f'{name}: {e}')
+
+
+def build_stage(stage):
     trouble = []
 
     def attempt(what, run, otherwise=None):
@@ -547,19 +570,19 @@ def build():
             warn(f'{what}: {e}')
             return otherwise
 
-    plan = Plan()
+    plan = Plan(stage)
     heights = attempt('height map', Heights) or Rough(read('World', 'network.json'))
     for text in attempt('check', lambda: check(plan, heights), []):
         warn(text)
 
     def surfaces():
         from bc import stage
-        return stage.slice_materials(FOLDER)
+        return stage.slice_materials(plan.folder)
 
     def scenery():
         from bc import stage
-        stage.slice_scenery(plan, heights, spawn, FOLDER)
-    slots = attempt('surfaces', surfaces) or attempt('colours', materials, {})
+        stage.slice_scenery(plan, heights, spawn, plan.folder)
+    slots = attempt('surfaces', surfaces) or attempt('colours', lambda: materials(plan.folder), {})
     world = unreal.EditorLoadingAndSavingUtils.new_blank_map(False)
     spawn = spawner()
     attempt('ground', lambda: lay_ground(plan, heights, spawn, slots))
@@ -585,27 +608,26 @@ def build():
         world.get_world_settings().set_editor_property('default_game_mode', mode)
     attempt('rules', rules)
     # Sun, sky and lamps come from BCEnvironment and the buildings while the game runs.
-    if not unreal.EditorLoadingAndSavingUtils.save_map(world, MAP):
-        warn('could not save ' + MAP + ': is it read-only, or open elsewhere?')
+    if not unreal.EditorLoadingAndSavingUtils.save_map(world, plan.map):
+        warn('could not save ' + plan.map + ': is it read-only, or open elsewhere?')
         return
-    log(f'{len(plan.lots)} lots, {len(plan.tiles)} tiles.' + (' Trouble with: ' + ', '.join(trouble) + '.' if trouble else ' Everything is there.') + ' Start it with BC.Slice')
+    log(f'{stage}: {len(plan.lots)} lots, {len(plan.tiles)} tiles.' + (' Trouble with: ' + ', '.join(trouble) + '.' if trouble else ' Everything is there.') + ' Start it with BC.Slice')
 
 
 if __name__ == '__main__' and not unreal:
-    p, h = Plan(), Heights()
-    rough = Rough(read('World', 'network.json'))
-    print('without height.bcz the bank would be off by %.0f cm' % (rough.near(*p.places[BANK]) - h.near(*p.places[BANK])), p.key_lots)
-    print(f'{len(p.tiles)} tiles, {len(p.fine)} of them fine, {len(p.cellars)} cellars, {len(p.lots)} lots, start {[round(v) for v in p.start]}, roads: ' + ', '.join(sorted({e["name"] for e in p.ways})))
-    problems = check(p, h)
-    for q in problems:
-        print('PROBLEM', q)
-    if WORK:
-        os.makedirs(WORK, exist_ok=True)
-        cells = paint(p)
-        tile = min(p.tiles, key=lambda t: flat((ORIGIN + (t[0] + 64) * 100, ORIGIN + (t[1] + 64) * 100), p.places[BANK]))
-        ground(h, cells, *tile).write(os.path.join(WORK, 'tile.glb'))
-        ground(h, paint(p, 1), *tile, 1).write(os.path.join(WORK, 'fine.glb'))
-        for name_, sheet_ in decks(p, h):
-            sheet_.write(os.path.join(WORK, name_ + '.glb'))
-            print('bridge', name_)
-    sys.exit(1 if problems else 0)
+    h, bad = Heights(), 0
+    for name_ in STAGES:
+        p = Plan(name_)
+        print(f'{name_}: {len(p.tiles)} tiles, {len(p.fine)} of them fine, {len(p.cellars)} cellars, {len(p.lots)} lots, start {[round(v) for v in p.start]}, roads: ' + ', '.join(sorted({e["name"] for e in p.ways})))
+        for q in check(p, h):
+            print('PROBLEM', q)
+            bad += 1
+        if WORK:
+            os.makedirs(WORK, exist_ok=True)
+            cells = paint(p)
+            tile = min(p.tiles, key=lambda t: flat((ORIGIN + (t[0] + 64) * 100, ORIGIN + (t[1] + 64) * 100), p.places[p.centre]))
+            ground(h, cells, *tile).write(os.path.join(WORK, name_ + '.glb'))
+            for name2, sheet_ in decks(p, h):
+                sheet_.write(os.path.join(WORK, name2 + '.glb'))
+                print('  bridge', name2)
+    sys.exit(1 if bad else 0)

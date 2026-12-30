@@ -191,6 +191,8 @@ namespace BCMind
 		int32 Has = 0;
 		TArray<FTally> Tally;
 		TArray<FFeeling> Feel;
+		/** As the content has it, so that only what changed is saved. */
+		TArray<FFeeling> FeltFirst;
 		TArray<FBelief> Known;
 		TArray<FTry> Tries;
 		TArray<FName> Crew;
@@ -201,6 +203,8 @@ namespace BCMind
 		int32 Ambition = 0;
 		int32 Step = 0;
 		int32 Stall = 0;
+		/** Since when they have got nowhere, or the last milestone. */
+		double Since = 0.0;
 		FName Love;
 		FName Spouse;
 		FString Lost;

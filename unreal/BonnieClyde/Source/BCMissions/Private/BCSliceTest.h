@@ -26,7 +26,9 @@ enum class EBCSliceWay : uint8
 	/** Half a mile of road at the wheel. */
 	Drive,
 	/** One is arrested, the other opens the cell. Two players. */
-	Cell
+	Cell,
+	/** The first chapter of the story, as somebody sees it who has just begun. */
+	Opening
 };
 
 /** Plays the first complete job by itself. What the keys do not achieve is reported, then done directly, so that one run tells about every step. */
@@ -93,7 +95,11 @@ private:
 	void PlayLook(const ABCMissionRun& Now);
 	void PlayHoldUp(const ABCMissionRun& Now, const FBCStageDef& Def);
 	void PlayRob(const ABCMissionRun& Now, const FBCStageDef& Def);
-	void PlayEnter();
+	/** Now and Def are null for any car. */
+	void PlayEnter(const ABCMissionRun* Now, const FBCStageDef* Def);
+	void PlayCollect(ABCMissionRun& Now, const FBCStageDef& Def);
+	void PlayRace(const ABCMissionRun& Now);
+	void PlayLose(const ABCMissionRun& Now, const FBCStageDef& Def);
 	void PlayEscape();
 	/** A lock or a safe: walks up to it, sees the game open, and leaves the playing to another test. */
 	void PlayGame(ABCMissionRun& Now, const FBCStageDef& Def);
@@ -128,6 +134,7 @@ private:
 	FString Seen;
 	FVector Start = FVector::ZeroVector;
 	TWeakObjectPtr<APawn> Vehicle;
+	TWeakObjectPtr<AActor> Piece;
 	int32 AnsweredBallot = INDEX_NONE;
 	double AnswerSince = 0.0;
 	int32 AnswerPart = 0;
@@ -138,6 +145,7 @@ private:
 	double Stopped = 0.0;
 	double BackUntil = 0.0;
 	int32 Stops = 0;
+	bool bCompanySeen = false;
 };
 
 #endif

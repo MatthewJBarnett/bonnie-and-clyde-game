@@ -16,7 +16,6 @@
 namespace
 {
 	const TCHAR* const TestMap = TEXT("/Game/Generated/Sandbox/L_Sandbox");
-	const TCHAR* const SliceMap = TEXT("/Game/Generated/Slice/L_Grapevine");
 
 	/** Map: empty for the map that is open. */
 	void Start(const TArray<FString>& Args, int32 UsualRoundTrip, int32 UsualLoss, const FString& Map)
@@ -82,7 +81,8 @@ namespace
 		Start(Numbers, 0, 0, TestMap);
 	}
 
-	// BC.Slice 2 100 2: the Grapevine bank job on a piece of the real map. docs/unreal/slice.md says what to look for.
+	// BC.Slice 2 100 2: the Grapevine bank job on a piece of the real map. BC.Slice st_01_hot_chocolate 1: another mission, the first chapters of the story on a stage of their own.
+	// docs/unreal/slice.md says what to look for.
 	void Slice(const TArray<FString>& Args)
 	{
 		if (!GEditor || GEditor->PlayWorld)
@@ -90,25 +90,37 @@ namespace
 			UE_LOG(LogBC, Warning, TEXT("BC.Slice: stop the running session first."));
 			return;
 		}
-		if (!FPackageName::DoesPackageExist(SliceMap))
+		TArray<FString> Numbers = Args;
+		FString Mission;
+		if (Numbers.Num() > 0 && !Numbers[0].IsNumeric())
+		{
+			Mission = Numbers[0];
+			Numbers.RemoveAt(0);
+		}
+		if (IConsoleVariable* Wanted = IConsoleManager::Get().FindConsoleVariable(TEXT("BC.Slice.Mission")))
+		{
+			Wanted->Set(*Mission, ECVF_SetByConsole);
+		}
+		const FString Stage = Mission.StartsWith(TEXT("st_")) ? TEXT("L_WestDallas") : TEXT("L_Grapevine");
+		const FString Map = TEXT("/Game/Generated/Slice/") + Stage;
+		if (!FPackageName::DoesPackageExist(Map))
 		{
 			UE_LOG(LogBC, Display, TEXT("BC.Slice: the place does not exist yet and is built now. That takes a few minutes, once."));
-			GEditor->Exec(GEditor->GetEditorWorldContext().World(), TEXT("py import build_all; build_all.run(['slice'])"));
+			GEditor->Exec(GEditor->GetEditorWorldContext().World(), *FString::Printf(TEXT("py import build_all; from bc import slice; slice.build('%s')"), *Stage));
 		}
-		if (!FPackageName::DoesPackageExist(SliceMap))
+		if (!FPackageName::DoesPackageExist(Map))
 		{
-			UE_LOG(LogBC, Error, TEXT("BC.Slice: there is no %s. Run build_all.run(['slice']) in the Python console and look at the lines that begin with slice:"), SliceMap);
+			UE_LOG(LogBC, Error, TEXT("BC.Slice: there is no %s. Run build_all.run(['slice']) in the Python console and look at the lines that begin with slice:"), *Map);
 			return;
 		}
-		TArray<FString> Numbers = Args;
 		if (Numbers.IsEmpty())
 		{
 			Numbers.Add(TEXT("1"));
 		}
-		Start(Numbers, 0, 0, SliceMap);
+		Start(Numbers, 0, 0, Map);
 	}
 
-	FAutoConsoleCommand SliceCommand(TEXT("BC.Slice"), TEXT("BC.Slice <players 1 to 6> <round trip ms> <loss %>: the Grapevine bank job, from the offer to the getaway. Without numbers: one player, perfect line."), FConsoleCommandWithArgsDelegate::CreateStatic(&Slice));
+	FAutoConsoleCommand SliceCommand(TEXT("BC.Slice"), TEXT("BC.Slice [mission] <players 1 to 6> <round trip ms> <loss %>: the Grapevine bank job, or another mission such as st_01_hot_chocolate. Without numbers: one player, perfect line."), FConsoleCommandWithArgsDelegate::CreateStatic(&Slice));
 	FAutoConsoleCommand FirstCommand(TEXT("BC.First"), TEXT("BC.First <players 1 to 6> <round trip ms> <loss %>: our own characters on the test map. Without numbers: one player, perfect line."), FConsoleCommandWithArgsDelegate::CreateStatic(&First));
 	FAutoConsoleCommand PlayCommand(TEXT("BC.Play"), TEXT("BC.Play <players 1 to 6> <round trip ms> <loss %>. Without numbers: 2 100 2."), FConsoleCommandWithArgsDelegate::CreateStatic(&Play));
 }

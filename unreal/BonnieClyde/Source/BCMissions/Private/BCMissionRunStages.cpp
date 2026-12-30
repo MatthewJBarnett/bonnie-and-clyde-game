@@ -2,6 +2,8 @@
 
 #include "BCMissionRun.h"
 
+#include "BCDataSubsystem.h"
+
 #include "BCGameFramework.h"
 #include "BCMissionProp.h"
 #include "BCMissionSettings.h"
@@ -963,6 +965,36 @@ void ABCMissionRun::StartScene(const FBCStageDef& Stage)
 	{
 		Need(Shot.At.Kind == FBCPlaceDef::EKind::Actor ? Shot.At.Id : NAME_None);
 		Need(Shot.Look.Kind == FBCPlaceDef::EKind::Actor ? Shot.Look.Id : NAME_None);
+	}
+	// A known face that was left behind on the way: beside the players, not two miles off with the camera on them.
+	const UBCDataSubsystem* Faces = UBCDataSubsystem::Get(this);
+	auto Fetch = [&](const FBCPlaceDef& Place)
+	{
+		AActor* Person = Place.Kind == FBCPlaceDef::EKind::Actor ? FindActor(Place.Id) : nullptr;
+		FBCMissionSlot* Slot = Person ? Slots.FindByPredicate([Person](const FBCMissionSlot& Item) { return Item.Actor == Person; }) : nullptr;
+		IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person);
+		if (!Slot || !Body || !Slot->Def || Slot->bPlayed || Slot->bHostile || !Faces || !Faces->GetCastIds().Contains(Slot->Def->What) || Stage.Marks.ContainsByPredicate([Slot](const FBCMarkDef& Mark) { return Mark.Key == Slot->Key && Mark.At.IsSet(); }))
+		{
+			return;
+		}
+		double Distance = 0.0;
+		const APawn* Near = NearestPerson(Person->GetActorLocation(), &Distance);
+		if (!Near || Distance < 60.0 * Metre)
+		{
+			return;
+		}
+		if (IBCVehicleInterface* Seat = Cast<IBCVehicleInterface>(BCMissionWorld::VehicleOf(Person)))
+		{
+			Seat->TryExit(Cast<APawn>(Person), true);
+		}
+		const FVector Spot = BCMissionWorld::FreeSpot(GetWorld(), Near->GetActorLocation() + Near->GetActorRightVector() * 260.0 - FVector(0.0, 0.0, 95.0), Person);
+		Body->TeleportCharacter(Spot + FVector(0.0, 0.0, 95.0), FRotator(0.0, Near->GetActorRotation().Yaw, 0.0));
+		Slot->Place = Spot;
+	};
+	for (const FBCShotDef& Shot : Stage.Shots)
+	{
+		Fetch(Shot.At);
+		Fetch(Shot.Look);
 	}
 	for (const FBCMarkDef& Mark : Stage.Marks)
 	{

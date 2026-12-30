@@ -22,6 +22,10 @@ namespace BCMind
 	class BCAI_API FCore
 	{
 	public:
+		FCore() = default;
+		FCore(const FCore&) = delete;
+		FCore& operator=(const FCore&) = delete;
+
 		/** Places first, then people in a fixed order, then FinishSetup. */
 		void Init(uint32 InSeed, const FContent* InContent, double Hours);
 		void AddPlace(FName Id, const FString& Name, FName Type, double X, double Z);
@@ -87,7 +91,8 @@ namespace BCMind
 
 		/** Lines of text, only what the seed and the content do not give. The same text for the same lives. */
 		FString Save() const;
-		bool Load(const FString& Text);
+		/** After Init, the places, the people of the content and FinishSetup. False when the text is not ours; nothing is changed then. */
+		bool Load(const FString& Saved);
 
 	private:
 		struct FWay { double Cost = 0.0; TArray<FStep> Steps; };

@@ -39,11 +39,11 @@ def folds(P, F):
     for i, (zo, k) in enumerate(((.86, .055), (1.12 + .1 * r.random(), .030 * r.random()))): h = h + crease(z - zo - .20 * ga(x - 3., 1.2) + .07 * w1 + .05 * i * (x - 3), .038, k * (.5 + A1) * np.clip(br + .2, 0, 1.2)) * ss(1.5, 2.0, x) * ss(4.7, 4.0, x) * fr # upper lid
     if a > .5:
         for i in range(9): xo = -1.9 + .47 * i + r.uniform(-.1, .1); h = h + crease(X - xo * (1 + .06 * (z + 7)) - .04 * w2, .035, .030 * (a - .45) * 1.8 * br) * (ss(-5.5, -5.9, z) * ss(-6.9, -6.5, z) + .6 * ss(-7.9, -8.2, z) * ss(-8.9, -8.5, z)) * fr # round the mouth
-    rd = np.hypot((x - 1.50), (z + 4.55) * .92); h = h + crease(rd - .66 - .03 * w1, .070, .070) * ss(-.25, .3, (x - 1.5) + .55 * (z + 4.55)) * ss(6.5, 7.6, y) * (z > -5.5) # behind the wing of the nose
+    rd = np.hypot((x - 1.50), (z + 4.55) * .92); h = h + crease(rd - .66 - .03 * w1, .075, .045) * ss(-.25, .3, (x - 1.5) + .55 * (z + 4.55)) * ss(6.5, 7.6, y) * (z > -5.5) # behind the wing of the nose
     return h
 def side_(y): return ss(-2, 2, y)
 def params(D, L): b = D['build']; return dict(weight=b.get('weight', .5), age=L['age'], fem=float(b.get('sex') == 'female'), bags=L['bags'], seed=L['seed'], sun=L['sun'], gaunt=L.get('gaunt', 1.), amount=L.get('forms', 1.))
 def apply(R, D, L):
     """the refined head R (Blender metres) with its forms. Returns it and the heights of the points (cm)"""
-    M = head(); P = to_cm(M.S @ M.P0).astype('f4'); F = params(D, L); h = (large(P, F) + folds(P, F)) * F['amount']; r = M.S @ np.array([float(k in M.eye[1] and M.eye[1][k] < 7 or k in M.eye[-1] and M.eye[-1][k] < 7 or k in M.mouth and M.mouth[k] < 6) for k in range(M.n)]); inside = np.zeros(M.n); inside[M.insock] = 1; inside[M.inmouth] = 1; h = h * (1 - np.clip(r + M.S @ inside, 0, 1)); rim = np.zeros(M.n); rim[M.rim] = 1; e = M.S @ rim
+    M = head(); P = to_cm(M.S @ M.P0).astype('f4'); F = params(D, L); h = (large(P, F) + folds(P, F)) * F['amount']; r = M.S @ np.array([float(k in M.eye[1] and M.eye[1][k] < 7 or k in M.eye[-1] and M.eye[-1][k] < 7 or k in M.mouth and M.mouth[k] < 6) for k in range(M.n)]); inside = np.zeros(M.n); inside[M.insock] = 1; inside[M.inmouth] = 1; h = h * (1 - np.clip(r + M.S @ inside, 0, 1)); xx, zz = np.abs(P[:, 0]), P[:, 2]; h = h * (1 - .85 * np.clip(1.3 * ell(xx, zz, 1.75, -4.55, .55, .75), 0, 1)); rim = np.zeros(M.n); rim[M.rim] = 1; e = M.S @ rim
     h = h * (1 - np.clip(e * 2, 0, 1)); N = vnormals(R, M.F2); return R + N * h[:, None] * .01 * (D['person'].k / head().k), h

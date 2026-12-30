@@ -73,7 +73,7 @@ export class Web{
    else if(a.fear<T.fearLow&&a.peak){a.peak=0;this.say('guards',{area:i,on:false});this.deed({kind:'guard',area:i,place:-1,house:-1,cents:0,hour:now})}
    const need=this.count(i,h=>h.stage===OWING||h.stage===GONE||h.stage===BEREAVED);if(need>=T.needHigh&&!a.need){a.need=1;this.say('relief',{area:i,on:true})}else if(!need&&a.need){a.need=0;this.say('relief',{area:i,on:false})}});
   const held=new Set([this.pendingCause,...this.h.map(h=>h.cause),...this.x.map(x=>x.cause),...this.p.map(p=>p.cause)]);
-  for(const id in this.causes)if(!held.has(+id)&&now-this.causes[id].hour>T.quiet)delete this.causes[id];
+  this.a.forEach((_,i)=>held.add(this.latest(i)));for(const id in this.causes)if(!held.has(+id))delete this.causes[id];
   this.N.forEach((n,i)=>{if(now-this.s[i]>=n.hours&&this.holds(n.when,now)){this.s[i]=now;this.say('news',{situation:i})}})}
  // ---- conditions, in words
  test(when){const[k,a,b]=when.split(':');const none={ok:false,cause:0,since:0};

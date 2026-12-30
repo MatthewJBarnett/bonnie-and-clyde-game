@@ -111,6 +111,7 @@ Speakers: 'clyde','bonnie', a gang preset id, a spawn key, or a display name.
 - Stages: `hour`, `teleport`, `grade`, `place`, `remove:[keys]`, `train:{stop}` or `{roll:[from,to]}`, `failMessage`, `onFoot` on races. `setup.freezeTime`. See also `docs/STORY.md` (`swap`, `solo`, `disarm`).
 - Effects, `onDone` and `rewards`: `opinions` or `opinion` `{resident:n}`, `places:{location:patch}`.
 - `resident:'<id>'` on a spawn or giver uses the living person. Spawning a key again moves that actor. Pickups with `quest:true` stay out of the inventory but count for `deliver`.
+- `failGoto:'<label>'` on a stage: when it fails, the mission goes on at that label instead of offering a retry, so that failure changes the story. A runner that ignores it retries as usual. Use it where losing makes a better story than repeating.
 - `jump.if` is `{flag:'name'}`. `requires` also has `beforeDay`; days are real days since 1 March 1932, up to about 770, so the story moves the calendar. Choices the players cannot pay for are blocked. Losing a minigame never fails a story mission.
 #### Any crew
 Side missions are written for Clyde and Bonnie and can be played by any party. **A party of exactly Clyde and Bonnie hears the first two items of every line, unchanged.** Every other party uses the optional third item:

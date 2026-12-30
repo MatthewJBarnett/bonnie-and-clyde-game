@@ -63,3 +63,11 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 - [ ] BCLaw and BCCharacter treat `IsHidden()` as out of sight, or hiding fails. BCLaw raises `BC.Event.Law.Arrested` or `Jailed`.
 - [ ] BCAI: a soft command, so that people under orders still react to gunfire. Events for unused stories: `train_robbery`, `sighting`, `reward`, `gang_member_lost`.
 - [ ] Art: `tools/blender.sh assets-src/life/build.py` (wreath, reward bill, lamp) has never run.
+
+## Mission review, 09:15 UTC: one new stage field
+- [ ] BCMissions, any stage: `onFail:{flags,sympathy,money,heat,opinions}` (the same effects as `onDone`). When the task is lost (time is up, a `failIf` comes true, the quarry gets away, the person to protect dies) or an `optional` task is skipped or runs out, book these effects **instead of `onDone`** and go on with the next stage, no failure screen. The next stages read the flag with `jump if`. Not when the whole party is down: that fails as before. One place: at the top of `Fail()`, and where optional stages close in `ServerTick`. **Ignored, it does no harm**: the task is tried again as today, the flag stays unset, and only the branch for losing is never seen. `BCMissionDef.cpp` and `missions.py` (`STAGE` list) must know the name. `tools/lint-missions.mjs` already walks both ways.
+
+## Mission review, 09:20 UTC: one new stage field
+- [ ] BCMissions: **`failGoto:'<label>'`** on any stage. When the stage would fail (time up, `failIf`, the quarry got away, the tail was noticed, the person is lost), the run goes on at that label instead of failing. `onDone` is not booked. An `optional` stage whose time runs out or that is voted off goes there too. Everybody down still fails. In code: ask for it at the top of `Fail` and in the two optional exits of `ServerTick`, and leave through `GoTo(FindLabel(...))`.
+  **Ignoring it does no harm**: the stage then fails and is tried again from the checkpoint, as today; the other road is just never seen. Add the word to `STAGE` in `missions.py` and to the parser, and follow it in `Check`. `tools/lint-missions.mjs` already walks it.
+  Used so that being seen, being late or losing somebody becomes the next scene. A good stage for it still has a checkpoint.

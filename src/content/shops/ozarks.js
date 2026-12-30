@@ -51,7 +51,7 @@ $ She's a good car. What have you done to her?
 
 platte_doctor|drugs|hollis_finch|always|-|1
 $ Aspirin's on the shelf, everything else is behind me, and nothing is what I ever saw.
-+ bandage*10 bandage_roll*8 salve*6 laudanum*4 suture_kit*3 splint_set*3 aspirin*10 quinine*4 cough_syrup*8 cough_drops*12 petroleum_jelly*8 boric_acid*4 smelling_salts*3 thermometer*2 stethoscope*1 doctor_bag*1 crutch*2 whiskey*6 malted_milk*14 ice_cream_cone*20 coca_cola*18 lipstick*4 hair_dye*3 perfume*1 chocolates*3 cigarettes*10 camera_film*8 spectacles*2 dust_mask*6
++ bandage*10 bandage_roll*8 salve*6 laudanum*4 suture_kit*3 splint_set*3 aspirin*10 quinine*4 cough_syrup*8 cough_drops*12 petroleum_jelly*8 boric_acid*4 smelling_salts*3 thermometer*2 stethoscope*1 doctor_bag*1 crutch*2 whiskey*6 malted_milk*14 ice_cream_cone*20 coca_cola*18 lipstick*4 hair_dye*3 perfume*1 chocolates*3 cigarettes*10 camera_film*8 darkroom_outfit*1 darkroom_chemicals*3 ear_cotton*6 spectacles*2 dust_mask*6
 * doctor_quiet bullet_out checkup limb_brace phone_local
 ! till=18-46 alarm=70 guards=0 customers=2 armed=0 hard=2 cooldown=14 severity=1.5 fame=2 bounty=20 sympathy=-8 shelf=medicine
 

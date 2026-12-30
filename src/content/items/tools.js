@@ -26,6 +26,12 @@ sewing_kit|Sewing kit|.35|.08|.1|1|tool=mend|dry shape=small_box|Mends a coat wi
 camera|Box camera|2.50|.90|.6|1|tool=camera power=1 gift=16|hot shape=box|Eight pictures a roll. The whole trouble with it is that it works.
 camera_folding|Folding camera|14.00|5.50|.7|1|tool=camera power=1.5 gift=26|hot shape=box|A real lens, in a leather case. Opal Reeves had one like it until she met the Bankers' Association.
 camera_film|Roll of film|.40|.10|.04|8|film=8|drug shape=roll|Eight exposures. In this country everyone gets their picture taken once too often.
+film_exposed|Roll of film, exposed|0|0|.04|12|film=1|quiet numbered shape=roll|Wound off, licked shut, and nobody knows yet what is on it. Neither will you, until somebody has stood in the dark with it.
+photo_negatives|Strip of negatives|0|0|.02|12|film=2|quiet numbered shape=envelope|Black faces, white shadows. Whoever has these can make as many of the others as they like.
+photo_print|Photograph|0|0|.01|60|film=3|quiet numbered shape=paper|Two and a half inches by four and a quarter, with a white edge. Written on the back in pencil: nothing, yet.
+darkroom_outfit|Home developing outfit|1.65|.55|1.6|1|darkroom=1|drug shape=box|Three trays, a ruby lamp, a clip for the drying. The booklet shows a father and son doing it in the bath, delighted.
+darkroom_chemicals|Tubes of developer and hypo|.25|.05|.3|4|darkroom=1|drug shape=small_box|Enough for one roll. Smells of vinegar and pennies, and turns the fingernails brown, which a sheriff who reads may notice.
+ear_cotton|Cotton for the ears|.05|.01|.01|2|tool=ears power=.5|drug counter shape=small_box|Two plugs. Makes a gun a slammed door, and a warning a mumble.
 field_glasses|Field glasses|9.50|3.80|.9|1|tool=glasses power=6|hot shape=case|Six-power, army strap. Shows you a roadblock while it is still an opinion.
 telescope_brass|Ship's telescope|7.00|3.00|1.1|1|tool=glasses power=10|shape=long_tool|A river pilot's. One eye at a time, like most people in Sol's shop.
 compass|Pocket compass|1.25|.45|.08|1|tool=compass|hardware shape=trinket|Points at Kansas. In a black blizzard that is worth more than the car.

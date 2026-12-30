@@ -25,7 +25,7 @@ export default{id:'multiplayer',order:63,loading:'Looking for the gang',runWhenP
   const mirror=createMirror(ctx,{link:()=>link,isPlayer:e=>e.tags.has('player')||e.tags.has('partner')||e===player()?.partner,entityOf});
   const avatars=createAvatars(ctx,{sendTo:(id,m)=>link?.to(id,m),isHuman});
   const say=text=>ctx.sys.hud?.toast?.(text);
-  const nameOf=p=>p.name||BY_ID[p.character]?.name.split(' ')[0]||`Player ${p.id+1}`;
+  const nameOf=p=>p.name||BY_ID[p.character]?.name||`Player ${p.id+1}`;
   const setStatus=s=>{if(s!==status){const was=status;status=s;if(s==='playing'&&was!=='playing')bus.emit('mp:connected',{role:amHost()?'host':'guest',character});else if(s==='reconnecting'&&was==='playing')bus.emit('mp:interrupted',{})}panel.refresh()};
 
   // Who decides what happens in the world. Everyone does in solo play; in co-op only the host.

@@ -1,87 +1,95 @@
-// Canonical places. Metres; +x east, +z SOUTH, +y up. World spans -3000..3000 on both axes.
-// The map must build something fitting at each spot. Missions refer to places by id. Add ids; never rename or move them.
-export const WORLD_SIZE = 6000;
+// Canonical places on one connected map. Metres; +x east, +z SOUTH, +y up. World spans -2200..2200 on both axes.
+// Small and dense by design: see docs/WORLD.md. Missions refer to places by id. Add ids; never rename or move them.
+export const WORLD_SIZE = 4400;
 export const REGIONS = [
-  { id:'texas', name:'Texas', test:(x,z)=>z>=100 && x<1450 },
-  { id:'louisiana', name:'Louisiana', test:(x,z)=>z>=700 && x>=1450 },
-  { id:'arkansas', name:'Arkansas', test:(x,z)=>x>=1450 && z<700 && z>=-800 },
-  { id:'oklahoma', name:'Oklahoma', test:(x,z)=>z<100 && z>=-900 && x<1450 },
-  { id:'missouri', name:'Missouri', test:(x,z)=>z<-900 && z>=-2300 && x>=450 },
-  { id:'kansas', name:'Kansas', test:(x,z)=>z<-900 && z>=-2300 && x<450 },
-  { id:'iowa', name:'Iowa', test:(x,z)=>z<-2300 },
+  { id:'louisiana', name:'Louisiana', test:(x,z)=>x>=1130 && z>=480 },
+  { id:'arkansas', name:'Arkansas', test:(x,z)=>x>=960 && z<480 && z>=-480 },
+  { id:'texas', name:'Texas', test:(x,z)=>z>=-205 },
+  { id:'missouri', name:'Missouri', test:(x,z)=>x>=345 },
+  { id:'oklahoma', name:'Oklahoma', test:()=>true },
 ];
-export const regionAt = (x,z)=>REGIONS.find(r=>r.test(x,z)) || REGIONS[0];
-// size: city | town | village | site
+export const regionAt = (x,z)=>REGIONS.find(r=>r.test(x,z));
+// size: city | town | village. West Dallas is a district of Dallas across the Trinity River.
 export const TOWNS = [
-  { id:'dallas', name:'Dallas', x:0, z:1200, radius:380, size:'city' },
-  { id:'west_dallas', name:'West Dallas', x:-700, z:1200, radius:200, size:'town' },
-  { id:'grapevine', name:'Grapevine', x:-600, z:560, radius:110, size:'village' },
-  { id:'kilgore', name:'Kilgore', x:1050, z:1450, radius:170, size:'town' },
-  { id:'shreveport', name:'Shreveport', x:1750, z:1150, radius:220, size:'town' },
-  { id:'gibsland', name:'Gibsland', x:2350, z:1550, radius:120, size:'village' },
-  { id:'wellington', name:'Wellington', x:-2100, z:450, radius:120, size:'village' },
-  { id:'stringtown', name:'Stringtown', x:50, z:-300, radius:120, size:'village' },
-  { id:'commerce', name:'Commerce', x:750, z:-700, radius:130, size:'village' },
-  { id:'boise_city', name:'Boise City', x:-2200, z:-650, radius:130, size:'village' },
-  { id:'fort_smith', name:'Fort Smith', x:1950, z:-250, radius:200, size:'town' },
-  { id:'joplin', name:'Joplin', x:1150, z:-1150, radius:230, size:'town' },
-  { id:'platte_city', name:'Platte City', x:950, z:-2050, radius:140, size:'village' },
-  { id:'great_bend', name:'Great Bend', x:-800, z:-1500, radius:160, size:'town' },
-  { id:'dexter', name:'Dexter', x:300, z:-2650, radius:130, size:'village' },
+  { id:'dallas', name:'Dallas', x:138, z:688, radius:525, size:'city' },
+  { id:'west_dallas', name:'West Dallas', x:-825, z:660, radius:228, size:'town' },
+  { id:'joplin', name:'Joplin', x:1169, z:-1306, radius:276, size:'town' },
+  { id:'gibsland', name:'Gibsland', x:1581, z:1444, radius:161, size:'village' },
+  { id:'boise_city', name:'Boise City', x:-1581, z:-1031, radius:173, size:'village' },
 ];
 const L=(id,name,type,x,z,extra={})=>({id,name,type,x,z,...extra});
 export const LOCATIONS = [
-  L('dallas_bank','First Republic Bank of Dallas','bank',40,1160), L('dallas_station','Dallas Union Terminal','train_station',-180,1330),
-  L('dallas_police','Dallas Police Headquarters','police',150,1100), L('dallas_hotel','Hotel Adolphus Annex','hotel',90,1240),
-  L('dallas_cafe',"Marco's Cafe",'cafe',-60,1120), L('dallas_paper','Dallas Dispatch Office','newspaper',-30,1260),
-  L('dallas_theatre','Palace Movie House','theatre',120,1310), L('dallas_guns','Elm Street Hardware & Guns','gunsmith',-110,1200),
-  L('dallas_tailor','Titche Tailors','clothing',30,1330), L('dallas_garage','Commerce Street Garage','garage',220,1230),
-  L('dallas_speakeasy','The Blue Lantern','speakeasy',-220,1180), L('dallas_pawn','Deep Ellum Pawn','fence',270,1160),
-  L('dallas_armory','State Guard Armory','armory',290,1370), L('dallas_hospital','Parkland Hospital','hospital',-140,1030),
-  L('dallas_court','County Courthouse','courthouse',10,1060),
-  L('barrow_station','Barrow Star Service Station','safehouse',-720,1170), L('parker_house','Emma Parker House','house',-600,1260),
-  L('wd_camp','Trinity River Camp','camp',-820,1290), L('west_dallas_store','Eagle Ford Grocery','store',-660,1120),
-  L('west_dallas_church','Eagle Ford Chapel','church',-760,1070),
-  L('grapevine_store','Grapevine General Store','store',-590,540), L('grapevine_bank','Home Bank of Grapevine','bank',-630,580),
-  L('grapevine_road','Dove Road','roadside',-420,420),
-  L('eastham_farm','Eastham Prison Farm','prison',650,2350), L('eastham_culvert','Eastham Drainage Culvert','roadside',540,2200),
-  L('huntsville_diner','Trinity Bottoms Diner','cafe',420,2050),
-  L('kilgore_field','Kilgore Oil Field','oilfield',1180,1600), L('kilgore_bank','Kilgore Drillers Bank','bank',1030,1430),
-  L('kilgore_saloon','Boomtown Dance Hall','speakeasy',1090,1410),
-  L('shreveport_bank','Red River National Bank','bank',1740,1120), L('shreveport_docks','Red River Docks','docks',1600,1230),
-  L('shreveport_store','Majestic Cafe','cafe',1790,1180), L('shreveport_fence','Bayou Salvage','fence',1850,1080),
-  L('methvin_farm','Methvin Farm','house',2500,1750), L('cole_house','John Cole House','safehouse',2250,1720),
-  L('gibsland_cafe',"Rosa's Cafe",'cafe',2350,1530), L('ambush_site','Sailes Road','roadside',2420,1930),
-  L('red_river_bridge','Wellington Bridge','bridge',-1950,110), L('pritchard_farm','Salt Fork Farm','house',-1870,230),
-  L('wellington_store','Wellington Drug Store','store',-2110,440),
-  L('stringtown_dance','Stringtown Dance Platform','dancehall',90,-330), L('stringtown_jail','Atoka County Jail','police',20,-280),
-  L('commerce_mine','Lead & Zinc Mine','mine',880,-600), L('commerce_garage','Commerce Motor Co.','garage',740,-690),
-  L('enid_armory','Enid National Guard Armory','armory',-500,-500), L('enid_airfield','Enid Airfield','airfield',-700,-420),
-  L('boise_store','Cimarron Mercantile','store',-2190,-640), L('dust_farm','Abandoned Dust Farm','house',-2450,-900),
-  L('fort_smith_courts','Twin Cities Tourist Camp','motel',2030,-320), L('fort_smith_bank','Arkansas Valley Bank','bank',1940,-240),
-  L('hot_springs','Hot Springs Bathhouse','bathhouse',2400,100), L('fayetteville_store',"Brown's Grocery",'store',1700,-620),
-  L('ozark_still','Ozark Moonshine Still','still',2250,-600), L('ozark_cabin','Ozark Cabin','safehouse',2550,-450),
-  L('joplin_hideout','Joplin Garage Apartment','safehouse',1080,-1240), L('joplin_bank','Miners State Bank','bank',1160,-1140),
-  L('joplin_jeweler','Neosho Milling Jewelers','jewelry',1220,-1180), L('joplin_police','Joplin Police Station','police',1200,-1080),
-  L('joplin_quarry','Reddings Mill Quarry','quarry',1400,-1350),
-  L('red_crown','Red Crown Tourist Court','motel',1000,-1950), L('platte_store','Slim\'s Castle','store',1060,-1990),
-  L('platte_doctor','Platte City Drugs','doctor',930,-2060),
-  L('great_bend_camp','Great Bend Tourist Camp','safehouse',-900,-1560), L('great_bend_bank','Farmers Bank of Kansas','bank',-790,-1490),
-  L('kansas_grain','Santa Fe Grain Elevator','grain',-650,-1420), L('kansas_racetrack','Barton County Fairground','racetrack',-1150,-1350),
-  L('coffeyville_station','Coffeyville Depot','train_station',150,-1300), L('okabena_bank','Okabena State Bank','bank',350,-2680),
-  L('dexfield_park','Dexfield Park','camp',-50,-2820), L('dexter_store','Blohm Shoes & Clothing','clothing',290,-2640),
-  L('iowa_farm','Feller Farm','house',-200,-2720),
+  // Dallas
+  L('dallas_bank','First Republic Bank of Dallas','bank',188,638), L('dallas_station','Dallas Union Terminal','train_station',-87,850),
+  L('dallas_police','Dallas Police Headquarters','police',325,563), L('dallas_hotel','Hotel Adolphus Annex','hotel',250,738),
+  L('dallas_cafe',"Marco's Cafe",'cafe',63,588), L('dallas_paper','Dallas Dispatch Office','newspaper',100,763),
+  L('dallas_theatre','Palace Movie House','theatre',288,825), L('dallas_guns','Elm Street Hardware & Guns','gunsmith',0,688),
+  L('dallas_tailor','Titche Tailors','clothing',175,850), L('dallas_garage','Commerce Street Garage','garage',413,725),
+  L('dallas_speakeasy','The Blue Lantern','speakeasy',-137,663), L('dallas_pawn','Deep Ellum Pawn','fence',475,638),
+  L('dallas_armory','State Guard Armory','armory',500,900), L('dallas_hospital','Parkland Hospital','hospital',-37,475),
+  L('dallas_court','County Courthouse','courthouse',150,513), L('dallas_jazz','Elm Street Jazz Hall','dancehall',563,688),
+  L('dallas_barber','Crowdus Street Barber','barber',538,600), L('dallas_market','Farmers Market','market',375,1013),
+  L('dallas_boxing','Trinity Boxing Gym','gym',-212,763), L('dallas_mansion','Swiss Avenue Mansion','house',425,363),
+  // West Dallas
+  L('barrow_station','Barrow Star Service Station','safehouse',-849,624), L('parker_house','Emma Parker House','house',-705,732),
+  L('wd_camp','Trinity River Camp','camp',-969,768), L('west_dallas_store','Eagle Ford Grocery','store',-777,564),
+  L('west_dallas_church','Eagle Ford Chapel','church',-897,504), L('west_dallas_scrap','Cement City Scrapyard','fence',-993,636),
+  // Texas countryside
+  L('grapevine_store','Grapevine General Store','store',-660,28), L('grapevine_road','Dove Road','roadside',-522,-69),
+  L('eastham_farm','Eastham Prison Farm','prison',275,1856), L('eastham_culvert','Eastham Drainage Culvert','roadside',151,1678),
+  L('huntsville_diner','Trinity Bottoms Diner','cafe',83,1471), L('cotton_gin','Caldwell Cotton Gin','mill',-577,1320),
+  L('sharecropper_row','Sharecropper Row','house',-852,1458), L('kilgore_field','Kilgore Oil Field','oilfield',1045,935),
+  L('kilgore_saloon','Boomtown Dance Hall','speakeasy',935,811),
+  // Louisiana
+  L('gibsland_cafe',"Rosa's Cafe",'cafe',1581,1427), L('gibsland_bank','Bienville Parish Bank','bank',1627,1467),
+  L('gibsland_store','Gibsland Feed & Mercantile','store',1530,1473), L('gibsland_church','Mount Zion Church','church',1512,1369),
+  L('cole_house','John Cole House','safehouse',1458,1705), L('methvin_farm','Methvin Farm','house',1843,1705),
+  L('ambush_site','Sailes Road','roadside',1719,1925), L('shreveport_docks','Red River Docks','docks',1279,1293),
+  L('shreveport_fence','Bayou Salvage','fence',1238,1526), L('bayou_camp','Trapper Camp','camp',1966,1320),
+  // Red River and Arkansas
+  L('red_river_bridge','Wellington Bridge','bridge',-962,-220), L('pritchard_farm','Salt Fork Farm','house',-839,-41),
+  L('stringtown_dance','Stringtown Dance Platform','dancehall',83,-467), L('stringtown_jail','Atoka County Jail','police',0,-399),
+  L('hot_springs','Hot Springs Bathhouse','bathhouse',1623,83), L('fayetteville_store',"Brown's Grocery",'store',1375,-330),
+  L('ozark_still','Ozark Moonshine Still','still',1774,-770), L('ozark_cabin','Ozark Cabin','safehouse',1911,-550),
+  // Dust-bowl Oklahoma
+  L('boise_store','Cimarron Mercantile','store',-1570,-1020), L('boise_bank','Cimarron State Bank','bank',-1616,-1060),
+  L('boise_hotel','Crystal Hotel','hotel',-1524,-1077), L('boise_church','Prairie Tabernacle','church',-1673,-962),
+  L('dust_farm','Abandoned Dust Farm','house',-1911,-1347), L('relief_camp','Migrant Relief Camp','camp',-1320,-1210),
+  L('enid_armory','Enid National Guard Armory','armory',-1045,-646), L('enid_airfield','Enid Airfield','airfield',-1279,-495),
+  L('kansas_grain','Santa Fe Grain Elevator','grain',-1430,-880), L('kansas_racetrack','County Fairground','racetrack',-770,-1182),
+  // Joplin and the Ozark hills
+  L('joplin_hideout','Joplin Garage Apartment','safehouse',1085,-1426), L('joplin_bank','Miners State Bank','bank',1181,-1294),
+  L('joplin_jeweler','Neosho Milling Jewelers','jewelry',1259,-1348), L('joplin_police','Joplin Police Station','police',1235,-1222),
+  L('joplin_station','Joplin Depot','train_station',1031,-1222), L('joplin_saloon','House of Lords','speakeasy',1133,-1366),
+  L('commerce_garage','Commerce Motor Co.','garage',1109,-1234), L('platte_doctor','Main Street Drugs','doctor',1217,-1414),
+  L('joplin_quarry','Reddings Mill Quarry','quarry',1554,-1595), L('commerce_mine','Lead & Zinc Mine','mine',825,-1017),
+  L('red_crown','Red Crown Tourist Court','motel',578,-1650), L('platte_store',"Slim's Castle",'store',660,-1705),
+  L('dexfield_park','Dexfield Park','camp',151,-1884), L('iowa_farm','Feller Farm','house',-82,-1732),
+  // More countryside
+  L('grapevine_bank','Home Bank of Grapevine','bank',-715,43), L('kilgore_bank','Kilgore Drillers Bank','bank',990,781),
+  L('love_field','Love Field Aerodrome','airfield',-150,60), L('white_rock','White Rock Lake Boathouse','lake',760,330),
+  L('cement_works','Trinity Cement Works','mill',-1130,860), L('juke_joint',"Pearl's Juke Joint",'speakeasy',620,1560),
+  L('ghost_town','Old Calico, Ghost Town','ruin',-1700,420), L('cattle_ranch','Double R Ranch','ranch',-1350,40),
+  L('lumber_mill','Piney Woods Lumber Mill','mill',1900,820), L('plantation_house','Belle Rive House','house',1130,1880),
+  L('drive_diner','Sixty-Six Diner','cafe',160,-1130), L('radio_mast','Border Radio Station','radio',-1050,-1350),
+  L('ozark_mine_cave','Bluff Dweller Cave','cave',1920,-1250), L('revival_tent','Revival Tent Ground','camp',-240,1720),
+  L('hoover_camp','Riverbank Hooverville','camp',-480,1010), L('state_line_store','State Line Filling Station','store',330,-240),
 ];
 export const LOC = Object.fromEntries([...TOWNS.map(t=>({...t,type:'town'})),...LOCATIONS].map(l=>[l.id,l]));
-// Road graph seeds: the map draws smooth roads through these towns. kind: highway | road | dirt
+// Road graph seeds: the map draws smooth, winding roads through these. kind: highway | road | dirt
 export const ROAD_LINKS = [
-  ['dallas','west_dallas','highway'],['west_dallas','grapevine','road'],['dallas','grapevine','road'],['dallas','kilgore','highway'],
-  ['kilgore','shreveport','highway'],['shreveport','gibsland','road'],['gibsland','ambush_site','dirt'],['dallas','huntsville_diner','highway'],
-  ['huntsville_diner','eastham_farm','dirt'],['grapevine','wellington','road'],['wellington','red_river_bridge','road'],['red_river_bridge','boise_city','road'],
-  ['dallas','stringtown','highway'],['stringtown','commerce','highway'],['commerce','joplin','highway'],['stringtown','enid_armory','road'],
-  ['enid_armory','boise_city','road'],['shreveport','fort_smith','highway'],['fort_smith','joplin','road'],['fort_smith','hot_springs','dirt'],
-  ['fort_smith','ozark_cabin','dirt'],['joplin','platte_city','highway'],['platte_city','dexter','highway'],['dexter','dexfield_park','dirt'],
-  ['joplin','coffeyville_station','road'],['coffeyville_station','great_bend','road'],['great_bend','boise_city','road'],['great_bend','dexter','road'],
-  ['great_bend','kansas_racetrack','dirt'],
+  ['dallas','west_dallas','highway'],['west_dallas','grapevine_store','road'],['grapevine_store','red_river_bridge','road'],
+  ['red_river_bridge','enid_armory','road'],['enid_armory','boise_city','highway'],['boise_city','kansas_racetrack','road'],['kansas_racetrack','stringtown_dance','road'],
+  ['dallas','stringtown_dance','highway'],['stringtown_dance','commerce_mine','highway'],['commerce_mine','joplin','highway'],
+  ['joplin','red_crown','highway'],['red_crown','dexfield_park','dirt'],['dexfield_park','iowa_farm','dirt'],['iowa_farm','kansas_racetrack','dirt'],
+  ['joplin','fayetteville_store','road'],['fayetteville_store','hot_springs','road'],['fayetteville_store','ozark_cabin','dirt'],['hot_springs','kilgore_field','road'],
+  ['dallas','kilgore_field','highway'],['kilgore_field','shreveport_docks','highway'],['shreveport_docks','gibsland','highway'],
+  ['gibsland','ambush_site','dirt'],['dallas','huntsville_diner','highway'],['huntsville_diner','eastham_farm','dirt'],['huntsville_diner','gibsland','road'],
+  ['huntsville_diner','cotton_gin','road'],['cotton_gin','sharecropper_row','dirt'],['sharecropper_row','west_dallas','dirt'],
+  ['dallas','love_field','road'],['dallas','white_rock','road'],['white_rock','kilgore_field','dirt'],['west_dallas','cement_works','road'],['cement_works','sharecropper_row','dirt'],
+  ['huntsville_diner','juke_joint','dirt'],['juke_joint','cole_house','dirt'],['grapevine_store','cattle_ranch','dirt'],['cattle_ranch','ghost_town','dirt'],['cattle_ranch','red_river_bridge','dirt'],
+  ['gibsland','lumber_mill','dirt'],['lumber_mill','hot_springs','dirt'],['cole_house','plantation_house','dirt'],['commerce_mine','drive_diner','road'],['drive_diner','kansas_racetrack','road'],
+  ['boise_city','radio_mast','dirt'],['radio_mast','kansas_racetrack','dirt'],['joplin','ozark_mine_cave','dirt'],['eastham_farm','revival_tent','dirt'],['revival_tent','cotton_gin','dirt'],['west_dallas','hoover_camp','dirt'],
 ];
-export const RAIL_LINE = ['dallas_station','stringtown','coffeyville_station','kansas_grain']; // plus spur kilgore_field-dallas_station
+export const RAIL_LINE = ['dallas_station','stringtown_dance','joplin_station'];
+export const RAIL_SPURS = [['dallas_station','kilgore_field'],['stringtown_dance','kansas_grain']];

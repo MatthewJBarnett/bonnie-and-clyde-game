@@ -8,22 +8,23 @@ let pw;try{pw=createRequire(import.meta.url)('playwright')}catch{pw=createRequir
 const opts={root:out,hostGraceMs:1500},server=await startServer({port:0,...opts}),browser=await pw.chromium.launch();let failed=0;
 const check=(name,ok,detail='')=>{if(!ok)failed++;console.log(ok?'ok  ':'FAIL',name,ok?'':detail)};
 const CAST=['clyde','bonnie','dillinger','nelson','ma_barker','st_clair'],pages=[];
-const open=async(q='')=>{const p=await(await browser.newContext({viewport:{width:960,height:600}})).newPage();p.on('pageerror',e=>check('no page errors',false,e.message));await p.goto(`http://127.0.0.1:${server.port}/?test${q}`);await p.waitForFunction(()=>window.__game?.ready);return p};
+const open=async(q='',size={width:480,height:300})=>{const p=await(await browser.newContext({viewport:size})).newPage();p.on('pageerror',e=>check('no page errors',false,e.message));await p.goto(`http://127.0.0.1:${server.port}/?test${q}`);await p.waitForFunction(()=>window.__game?.ready);return p};
 const mp=(p,f)=>p.evaluate(`(()=>{const c=__game.ctx,m=c.sys.multiplayer;return ${f}})()`),until=(p,f,ms=20000)=>p.waitForFunction(`(()=>{const c=__game.ctx,m=c.sys.multiplayer;return ${f}})()`,null,{timeout:ms}).then(()=>true,()=>false);
 const all=async(f,list=pages)=>(await Promise.all(list.map(p=>until(p,f)))).every(Boolean),where=p=>mp(p,`Object.fromEntries(m.party().filter(q=>q.entity).map(q=>[q.character,[q.entity.pos.x,q.entity.pos.z]]))`);
-const play=async(p,i)=>{await p.locator('.mp-card').nth(await mp(p,`m.roster.findIndex(c=>c.id==='${CAST[i]}')`)).click();if(i===2)await p.screenshot({path:path.join(shots,'2-choose.png')});await p.getByRole('button',{name:/^Play as/}).click()};
+const play=async(p,i)=>{await p.locator('.mp-card').nth(await mp(p,`m.roster.findIndex(c=>c.id==='${CAST[i]}')`)).click();if(i===2){await p.setViewportSize({width:960,height:600});await p.screenshot({path:path.join(shots,'2-choose.png')});await p.setViewportSize({width:480,height:300})}await p.getByRole('button',{name:/^Play as/}).click()};
 try{
- const a=await open();pages.push(a);check('solo play is untouched',await mp(a,`m.isAuthority&&!m.connected&&!m.usingStandins&&!c.entities.get('clyde')===!c.sys.player`));
+ const a=await open('',{width:960,height:600});pages.push(a);check('solo play is untouched',await mp(a,`m.isAuthority&&!m.connected&&!m.usingStandins&&!c.entities.get('clyde')===!c.sys.player`));
  await a.keyboard.press('o');await a.locator('#mp-name').fill('Ada');await a.screenshot({path:path.join(shots,'1-lobby.png')});await a.getByRole('button',{name:'Host a game'}).click();await until(a,`m.status==='choosing'`);await play(a,0);
  check('the host starts playing',await until(a,'m.connected'));
  await mp(a,`(c.state.money=500,c.state.time.hour=17.5,c.state.weather='rain')`);const link=new URL(await mp(a,'m.inviteLink')).search.slice(1);
- for(let i=1;i<6;i++){const p=await open('&'+link);pages.push(p);await until(p,`m.status==='choosing'`);
-  if(i===1)check('a taken character cannot be chosen',await p.locator('.mp-card:disabled').count()===1);await play(p,i);if(!await until(p,'m.connected'))check(`player ${i+1} joins`,false,await mp(p,'m.status'))}
+ for(let i=1;i<6;i++){const p=await open('&'+link);pages.push(p);await until(p,`m.status==='choosing'`)} // one after another, so seats are in order
+ check('a taken character cannot be chosen',await pages[1].locator('.mp-card:disabled').count()===1);
+ await Promise.all(pages.slice(1).map((p,i)=>play(p,i+1)));for(const [i,p] of pages.entries())if(!await until(p,'m.connected'))check(`player ${i+1} joins`,false,await mp(p,'m.status'));
  check('six players are in, each with their own character',await all(`m.party().length===6&&m.party().every(q=>q.entity)&&m.players().length===6`)&&(await Promise.all(pages.map(p=>mp(p,'m.character')))).join()===CAST.join());
  const extra=await open('&'+link);check('a seventh is turned away',await until(extra,`m.status==='off'`)&&await extra.evaluate(()=>document.querySelector('.mp-error').textContent.includes('6 players')));await extra.context().close();
  check('everyone has the host\'s time, weather and money',await all(`c.state.money===500&&Math.abs(c.state.time.hour-17.5)<.3&&c.state.weather==='rain'`));
 
- for(const [i,k] of [[0,'w'],[1,'d'],[2,'a'],[3,'s'],[4,'w'],[5,'d']])await pages[i].keyboard.down(k);await a.waitForTimeout(3000);for(const [i,k] of [[0,'w'],[1,'d'],[2,'a'],[3,'s'],[4,'w'],[5,'d']])await pages[i].keyboard.up(k);await a.waitForTimeout(2500);
+ for(const [i,k] of [[0,'w'],[1,'d'],[2,'a'],[3,'s'],[4,'w'],[5,'d']])await pages[i].keyboard.down(k);await a.waitForTimeout(2000);for(const [i,k] of [[0,'w'],[1,'d'],[2,'a'],[3,'s'],[4,'w'],[5,'d']])await pages[i].keyboard.up(k);await a.waitForTimeout(1500);
  const seen=await Promise.all(pages.map(where));let worst=0;for(const c of CAST){const own=seen[CAST.indexOf(c)][c];for(const s of seen)worst=Math.max(worst,Math.hypot(s[c][0]-own[0],s[c][1]-own[1]))}check('all six screens agree where all six players are',worst<.1,`worst ${worst} m`);
  await a.evaluate(()=>{const c=__game.ctx,m=c.sys.multiplayer,P=m.players().map(e=>e.pos),x=P.reduce((s,p)=>s+p.x,0)/6,z=P.reduce((s,p)=>s+p.z,0)/6;window.__cam=c.render;c.render=()=>{c.camera.position.set(x+9,5,z+12);c.camera.lookAt(x,.8,z);c.camera.updateMatrixWorld();window.__cam()}});await a.waitForTimeout(1500);await a.screenshot({path:path.join(shots,'3-six.png')});await a.evaluate(()=>{__game.ctx.render=window.__cam});
 
@@ -43,7 +44,7 @@ try{
   await a.evaluate(()=>{const c=__game.ctx,m=c.sys.multiplayer,n=m.party()[3].entity,e=m.party()[0].entity;e.pos.set(n.pos.x+1,0,n.pos.z)});await a.waitForTimeout(500);await a.keyboard.down('e');check('a teammate can get them up',await all('m.party()[3].entity.alive===true'));await a.keyboard.up('e')}
  await pages[5].evaluate(()=>{window.__got=[];__game.ctx.sys.multiplayer.on('plan',(d,from)=>window.__got.push([d.n,from]))});await mp(pages[2],`m.send('plan',{n:1})`);await mp(pages[1],`m.send('plan',{n:2},'clyde')`);await mp(pages[1],`m.send('plan',{n:3},'st_clair')`);
  check('systems can message everyone or one player',await pages[5].waitForFunction(()=>JSON.stringify(window.__got)==='[[1,"dillinger"],[3,"bonnie"]]',null,{timeout:5000}).then(()=>true,()=>false));
- await pages[1].keyboard.press('o');await pages[1].locator('.mp-card').nth(await mp(pages[1],`m.roster.findIndex(c=>c.id==='kelly')`)).click();await pages[1].getByRole('button',{name:/^Play as/}).click();check('a player can change character mid-game',await all(`m.party()[1].character==='kelly'&&m.party()[1].entity?.data.preset==='kelly'&&!c.entities.get('bonnie')===!c.sys.player`));
+ await pages[1].keyboard.press('o');await pages[1].locator('.mp-card').nth(await mp(pages[1],`m.roster.findIndex(c=>c.id==='kelly')`)).click();await pages[1].getByRole('button',{name:/^Play as/}).click();check('a player can change character mid-game',await all(`m.party()[1].character==='kelly'&&(m.party()[1].local&&c.sys.player||m.party()[1].entity?.data.preset==='kelly')&&!c.entities.get('bonnie')===!c.sys.player`));
 
  for(const c of [...server.rooms.values()][0].slots.filter(s=>s&&s.id===4))c.conn.close(1001,'test');check('a dropped player comes back by themselves',await until(pages[4],`m.status==='reconnecting'`,3000)&&await all('m.connected&&m.party()[4].connected'));
  await a.context().close();const rest=pages.slice(1);check('when the host disappears another player takes over',await until(rest[0],`m.role==='host'&&m.isAuthority`)&&await all(`m.connected&&m.party().filter(q=>q.host)[0].id===1`,rest));

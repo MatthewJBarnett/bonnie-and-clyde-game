@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {TOWNS,LOC} from '../data/locations.js';
 // Used only when a system is not in the build (isolated development).
-export const fallbackWorld=ctx=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000,1,1).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x77684a,roughness:1}));m.receiveShadow=true;ctx.scene.add(m);
+export const fallbackWorld=ctx=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(4400,4400,1,1).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x77684a,roughness:1}));m.receiveShadow=true;ctx.scene.add(m);
  return{heightAt:()=>0,normalAt:()=>new THREE.Vector3(0,1,0),surfaceAt:()=>'grass',waterAt:()=>null,nearestRoad:(x,z)=>({point:new THREE.Vector3(x,0,z),dir:new THREE.Vector3(1,0,0),dist:0,kind:'road',width:8,edge:null,t:0}),roads:{nodes:[],edges:[]},rail:[],randomRoadPoint:(x,z,a)=>({point:new THREE.Vector3(x+a,0,z),dir:new THREE.Vector3(1,0,0),kind:'road',width:8}),findPath:(a,b)=>[a,b],townAt:(x,z)=>TOWNS.find(t=>Math.hypot(x-t.x,z-t.z)<t.radius)||null,spawnPoint:id=>{const l=LOC[id];return new THREE.Vector3(l?.x||0,0,l?.z||0)}}};
 export const fallbackPhysics=ctx=>({addStatic:()=>({remove(){}}),removeStatic(){},moveCapsule(pos,d,o={}){pos.add(d);const h=ctx.sys.world.heightAt(pos.x,pos.z);const g=pos.y<=h+.05;if(g)pos.y=h;return{grounded:g,hitWall:false,groundY:h,surface:'grass'}},
  raycast(o,d,max){const h=ctx.sys.world.heightAt(o.x,o.z);if(d.y<-1e-3){const t=(h-o.y)/d.y;if(t<=max)return{point:o.clone().addScaledVector(d,t),normal:new THREE.Vector3(0,1,0),distance:t,entity:null,surface:'dirt',tag:null}}return null},lineOfSight:()=>true,groundAt:(x,z)=>ctx.sys.world.heightAt(x,z),boxOverlap:()=>[],spawnDebris(){},createVehicleBody:null});

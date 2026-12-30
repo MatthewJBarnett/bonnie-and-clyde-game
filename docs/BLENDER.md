@@ -6,6 +6,7 @@ Blender 5.3 runs as a Python module, without a window. Scripts are the source of
 
 - Source: `assets-src/<area>/*.py`. Output: `public/assets/<area>/<name>.glb` through `kit.export`. Helpers: `assets-src/lib/kit.py` (reset, material, mesh, lod, bake, preview, export). Need more helpers? Keep them in your own area's folder.
 - **Axes**: metres, Z up, origin on the ground at the centre, front of the model faces **-Y**. In the game that becomes +Z, as the contracts expect. Apply scale and rotation.
+- **Outside assets**: none. One exception, approved by Matthew: the ten playable characters (`cast`) may start from MakeHuman's CC0 base body, face shapes, eyes and skeleton. Likenesses, clothes, hair, hats, skin and animation are still ours.
 - **Look at your work**: `kit.preview(name, views=...)` renders to `shots/blender/`; open it with Read, compare it with what the real 1930s object looked like, and improve it. Several passes per asset, including close-ups.
 - **Modelling**: real construction and proportions, bevelled edges, real thickness, panel gaps, trim, fasteners. No primitive-looking shapes. Clean normals. Wear, dirt and rust in the textures.
 - **Materials**: Principled BSDF only. The export carries base color, metallic-roughness, normal, occlusion and emission image textures plus constant values; procedural nodes must be baked (`kit.bake`). Few materials per asset (1 to 4), one shared atlas per family where possible. Tag materials the game must change: `paint`, `glass`, `light_head`, `light_tail`, `plate`, `window_lit`, `sign`.

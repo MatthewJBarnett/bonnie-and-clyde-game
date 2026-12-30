@@ -64,11 +64,11 @@ def roof_letters(p, t, h=1.3):
     for z in (.92, 1 + h * .5, 1 + h * .97): p.box(-W / 2, W / 2, .09, .12, z - .025, z + .025, 'iron', .003)
     p.ucx(-W / 2, W / 2, -.1, .2, 0, 1 + h)
 INDEX = {}
-CARVED = ['FIRST REPUBLIC BANK', 'UNION TERMINAL', 'PARKLAND HOSPITAL', 'DALLAS COUNTY COURT HOUSE', 'EASTHAM STATE FARM', 'HOT SPRINGS BATHS', 'MINERS STATE BANK', 'CIMARRON STATE BANK', 'BIENVILLE PARISH BANK', 'HOME BANK OF GRAPEVINE', 'KILGORE DRILLERS BANK', 'POLICE HEADQUARTERS', 'JOPLIN POLICE', 'POLICE', 'JOPLIN']
+CARVED = ['FIRST REPUBLIC BANK', 'UNION TERMINAL', 'PARKLAND HOSPITAL', 'DALLAS COUNTY COURT HOUSE', 'EASTHAM STATE FARM', 'HOT SPRINGS BATHS', 'MINERS STATE BANK', 'CIMARRON STATE BANK', 'BIENVILLE PARISH BANK', 'HOME BANK OF GRAPEVINE', 'KILGORE DRILLERS BANK', 'POLICE HEADQUARTERS', 'JOPLIN POLICE', 'POLICE', 'JOPLIN', 'STATE GUARD ARMORY', 'NATIONAL GUARD ARMORY']
 for i, t in enumerate(TEXTS):
     s = slug(t); m = dict(text=t); e = INDEX.setdefault(t, {}); e['board'] = f'sign_text_{s}'; e['painted'] = f'wallsign_{s}'; piece(e['board'], 'sign', 'board', meta=m, i=i, notes='3.84 x 0.72 m')(board); piece(e['painted'], 'sign', 'decal', meta=m, i=i, notes='5.0 x 0.94 m, letters painted on the wall; may be scaled')(painted)
     if t in CARVED: e['carved'] = f'carved_{s}'; piece(e['carved'], 'sign', 'carved', meta=m, t=t)(carved)
-NEON = ["MARCO'S CAFE", 'HOTEL', 'HOTEL ADOLPHUS ANNEX', 'DRUGS', 'LOANS', 'JAZZ HALL', 'PALACE', 'DANCE', 'JEWELERS', 'HOUSE OF LORDS', 'EATS', 'CAFE', 'SIXTY-SIX DINER', "SLIM'S CASTLE", 'BORDER RADIO', 'RED CROWN TOURIST COURT', 'BILLIARDS', 'HOTEL MILAM', 'COMMERCE HOTEL', 'RAILROAD HOTEL', 'BOYD HOTEL', 'CITY DRUG', 'SPENCER DRUGS', 'CORNER DRUG STORE', 'PEOPLES PHARMACY', 'PENN DRUG CO.', 'ELITE CAFE', 'COFFEE SHOP', 'GREEN PARROT CAFE', 'THE BLUEBIRD CLUB', 'THE HARLEM GRILL', 'RECREATION CLUB', 'EASY LOANS', "HONEST JOE'S LOANS", 'PALACE POOL HALL', 'CHILI PARLOR', 'BLUE PLATE LUNCH', "MAE'S KITCHEN", 'ON THE AIR', 'BARBER SHOP', 'SHOE SHINE', 'GARAGE', 'BUS DEPOT']
+NEON = ["MARCO'S CAFE", 'HOTEL', 'HOTEL ADOLPHUS ANNEX', 'DRUGS', 'LOANS', 'JAZZ HALL', 'PALACE', 'DANCE', 'JEWELERS', 'HOUSE OF LORDS', 'EATS', 'CAFE', 'SIXTY-SIX DINER', "SLIM'S CASTLE", 'BORDER RADIO', 'RED CROWN TOURIST COURT', 'BILLIARDS', 'HOTEL MILAM', 'COMMERCE HOTEL', 'RAILROAD HOTEL', 'BOYD HOTEL', 'CITY DRUG', 'SPENCER DRUGS', 'CORNER DRUG STORE', 'PEOPLES PHARMACY', 'PENN DRUG CO.', 'ELITE CAFE', 'COFFEE SHOP', 'GREEN PARROT CAFE', 'THE BLUEBIRD CLUB', 'THE HARLEM GRILL', 'RECREATION CLUB', 'EASY LOANS', "HONEST JOE'S LOANS", 'PALACE POOL HALL', 'CHILI PARLOR', 'BLUE PLATE LUNCH', "MAE'S KITCHEN", 'ON THE AIR', 'BARBER SHOP', 'SHOE SHINE', 'GARAGE', 'BUS DEPOT', 'RED CROWN CABINS', 'PARADISE TEA ROOM']
 for i, t in enumerate(NEON):
     s = slug(t); c = ('neon_red', 'neon_blue', 'neon_gold', 'neon_red', 'neon_green')[zlib.crc32(t.encode()) % 5]; e = INDEX.setdefault(t, {}); e['blade_neon'] = f'blade_{s}'; e['neon'] = f'neon_{s}'; piece(e['blade_neon'], 'sign', 'neon', meta=dict(text=t), t=t, color=c)(blade); piece(e['neon'], 'sign', 'neon', meta=dict(text=t), t=t, color=c)(neon_board)
 for t in ('DISPATCH', 'ON THE AIR', 'HOTEL', 'PALACE'): INDEX[t]['roof'] = f'roofletters_{slug(t)}'; piece(INDEX[t]['roof'], 'sign', 'rooftop', meta=dict(text=t), t=t)(roof_letters)
@@ -99,4 +99,6 @@ def clock(p, d=1.0, dbl=False):
 piece('clock_face', 'sign', 'clock', notes='1 m dial')(clock)
 def poster_case(p): p.box(-.42, .42, -.09, 0, -.62, .62, 'bronze', .01); p.sweep([(-.38, -.09, -.58), (-.38, -.09, .58), (.38, -.09, .58), (.38, -.09, -.58)], [(0, -.01), (0, .03), (.02, .04), (.05, .02), (.05, -.01)], 'bronze', closed=True, up=UPY); u, v, w, h = CELLS['poster_road']['uv']; face(p, -.36, .36, -.54, .54, -.092, 'decals', (u, 1 - v - h, w, h)); X, Z = np.meshgrid([-.38, .38], [-.58, .58], indexing='ij'); p.grid(np.stack([X, 0 * X - .118, Z], -1), 'glass')
 piece('poster_case', 'sign', 'theatre')(poster_case)
-def write_index(): json.dump(INDEX, open(ART + '/signs.json', 'w'), indent=1)
+def write_index():
+    INDEX['TATE  BARBER'] = INDEX['TATE BARBER']
+    json.dump(INDEX, open(ART + '/signs.json', 'w'), indent=1)

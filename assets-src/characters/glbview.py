@@ -13,7 +13,7 @@ def parts(f, clip=None, t=0., morph=None, tex=None):
     if clip:
         cg, ca, _ = load(clip); an = cg['animations'][0]; by = {n.get('name'): i for i, n in enumerate(N)}
         for c in an['channels']:
-            s = an['samplers'][c['sampler']]; T, V = ca(s['input']), ca(s['output']); k = min(np.searchsorted(T, t), len(T) - 1); i = by[cg['nodes'][c['target']['node']]['name']]; r, p = loc[i]; loc[i] = (qm(V[k]), p) if c['target']['path'] == 'rotation' else (r, V[k].astype('f8') if c['target']['path'] == 'translation' else p)
+            s = an['samplers'][c['sampler']]; T, V = ca(s['input']), ca(s['output']); k = min(np.searchsorted(T, t), len(T) - 1); i = by[cg['nodes'][c['target']['node']]['name']]; r, p = loc[i]; loc[i] = (qm(V[k]), p) if c['target']['path'] == 'rotation' else (r, V[k].astype('f8') * (p[1] / cg['nodes'][c['target']['node']]['translation'][1]) if c['target']['path'] == 'translation' else p) # the way of the hips is scaled to the person, as Unreal must do
     memo = {}
     def wm(i):
         if i not in memo: R, p = loc[i]; memo[i] = (R, p) if i not in par else (lambda a: (a[0] @ R, a[0] @ p + a[1]))(wm(par[i]))

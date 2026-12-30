@@ -17,7 +17,9 @@ As always: read a script before its first run, and run only scripts from this re
 | 3 | ready | `tools/blender.sh assets-src/rail/build.py --noshot` | Trains, track, bridges, derrick, elevator, windmill, prison, biplane: about 40 |
 | 4 | ready | `tools/blender.sh assets-src/nature/trees.py all` | Trees, several ages of each |
 | 5 | after 1 works | `tools/blender.sh assets-src/materials/build.py 4096 all` | Lines starting FAILED |
-| 6 | soon | furniture, building kit, weapons, props, people | Listed when their authors finish |
+| 6 | ready, needed before the town can be built | `tools/blender.sh assets-src/buildings/btex.py`, then `tools/blender.sh assets-src/buildings/build.py` | The building kit, about 1,360 pieces that `buildings.json` is assembled from. Its author may still refine pieces; run it again later |
+| 7 | ready | `tools/blender.sh assets-src/furniture/build.py --nopreview` (first `surf.py` and `art.py` in the same folder) | Furniture, about 180 pieces |
+| 8 | soon | weapons, props, people | Listed when their authors finish |
 
 Start with 1. If it works, 3 and 4 help most: the cloud machine is overloaded and has built few of them. Several can run side by side on your computer; `flock` does not exist on a Mac, so nothing queues them.
 A few scripts compile a small C or C++ helper with `g++`, `gcc` or `cc`; the Xcode command line tools provide these. If one fails, paste the message here.

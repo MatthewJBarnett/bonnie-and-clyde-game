@@ -21,4 +21,5 @@ prop_scarecrow|Scarecrow|0|0|9|0|hp=30 burns=8|burns|Better dressed than the man
 prop_lantern|Lantern on a hook|0|0|1.6|0|carry=1 light=1 hp=5 fire=1|burns|Lit. Somebody is expected.
 prop_cotton_scale|Cotton scale|0|0|70|0|use=weigh hp=200|-|A beam, a hook and a sliding weight, with a shine on it where a thumb goes.
 prop_campfire|Campfire|0|0|30|0|use=sit light=1 fire=1|burns|Three stones and a can. The cheapest room in the country, and it has the best ceiling.
+prop_telephone_pole|Telephone pole|0|0|320|0|use=climb cover=.3 hp=400|street|Pine, tar and two wires. Everything the sheriff is about to know comes down it.
 `);

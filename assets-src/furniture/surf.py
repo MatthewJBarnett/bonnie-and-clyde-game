@@ -146,11 +146,11 @@ def painted_metal(name, variants, seed=60, w=1.2, W=2048, rough=.33, chips=1., p
 def porcelain(name, variants, seed=80, w=1., W=2048):
     T = Tex(w, w, W, W, seed); wave = T.fbm(.08); n = T.fbm(.1) * .7 + .4 * T.fbm(.006); chip = ss(2.5, 2.54, n); rim = ss(2.36, 2.48, n); s1 = T.lines(260, .01, .08, 1, .5, seed=seed); craze = T.cells(.007)[0]; cz = ss(.035, .01, craze) * ss(.4, 1.6, T.fbm(.25)); st = ss(.5, 2.3, T.fbm(.35)); run = ss(1.3, 2.4, T.streak(.008, .3)); sp = T.blobs(140, .0004, .0016, seed, .7)
     H_ = .000035 * wave - .00016 * chip - .00003 * rim - .000004 * s1; N = T.normal(H_); R = .13 + .03 * T.fbm(.1) + .14 * st * .6 + .12 * s1 + .6 * chip + .1 * rim + .2 * sp
-    for v, c in variants.items(): c = hx(c); C = np.ones((W, W, 3), F) * c * (1 + .012 * wave)[..., None]; C = cm(C, C * hx('d9c193'), .5 * st + .35 * run); C = cm(C, C * hx('a48a5e'), .35 * cz); C = cm(C, C * hx('6d5236'), .7 * sp); C = cm(C, C * hx('8a6238'), .7 * rim); C = cm(C, hx('241a16'), chip); C = cm(C, C * .8, .3 * s1); save(v, C); INFO[v] = dict(set=name, size=[w, w], planks=0, kind='ceramic')
+    for v, c in variants.items(): c = hx(c); C = np.ones((W, W, 3), F) * c * (1 + .012 * wave)[..., None]; C = cm(C, C * hx('d9c193'), .26 * st + .28 * run); C = cm(C, C * hx('a48a5e'), .35 * cz); C = cm(C, C * hx('6d5236'), .7 * sp); C = cm(C, C * hx('8a6238'), .7 * rim); C = cm(C, hx('241a16'), chip); C = cm(C, C * .8, .3 * s1); save(v, C); INFO[v] = dict(set=name, size=[w, w], planks=0, kind='ceramic')
     save(name, None, N, None, R)
 
 def leather(name, variants, seed=100, w=.7, W=2048):
-    T = Tex(w, w, W, W, seed); e, i = T.cells(.0021); e2, _ = T.cells(.0052); big, _ = T.cells(.045, .8); wr = T.fbm(.06); crease = ss(.085, .0, big + .035 * wr) * ss(-.3, 1.2, T.fbm(.16)); fine = ss(.13, 0, e2) * .5; g = ss(0, .35, e); worn = ss(.2, 2., T.fbm(.22)); s1 = T.lines(200, .005, .06, 1, .5, seed=seed)
+    T = Tex(w, w, W, W, seed); e, i = T.cells(.0021); e2, _ = T.cells(.0052); big, _ = T.cells(.026, .8); wr = T.fbm(.06); crease = ss(.075, .0, big + .045 * wr) * ss(.2, 1.7, T.fbm(.14)) * .7; fine = ss(.13, 0, e2) * .5; g = ss(0, .35, e); worn = ss(.2, 2., T.fbm(.22)); s1 = T.lines(200, .005, .06, 1, .5, seed=seed)
     H_ = .00007 * g - .00005 * fine - .0004 * crease + .0002 * T.fbm(.08); N = T.normal(H_); cav = np.clip(1 + T.cavity(H_, 5) * 3500, .5, 1); R = .42 + .1 * (1 - g) - .08 * worn + .2 * crease + .05 * T.fbm(.1) + .15 * s1
     for v, (d, l) in variants.items(): C = cm(hx(d), hx(l), np.clip(.35 + .4 * worn + .12 * T.fbm(.1) + .1 * (i - .5) * 2, 0, 1)); C = C * (.80 + .22 * g)[..., None]; C = cm(C, hx(l) * 1.12, crease * .35 * ss(.3, 1, worn)); C = C * (1 - .45 * crease * (1 - .5 * worn))[..., None]; C = cm(C, np.minimum(hx(l) * 1.3, 1), .4 * s1); save(v, C); INFO[v] = dict(set=name, size=[w, w], planks=0, kind='leather')
     save(name, None, N, cav, R)
@@ -164,13 +164,14 @@ def cloth(name, variants, seed=120, w=.5, W=2048, pitch=.0010, slub=1., nap=0., 
     for v, (c1, c2, pat) in variants.items():
         A = np.ones((W, W, 3), F) * hx(c1); B = np.ones((W, W, 3), F) * hx(c2)
         for m1, m2, c in (pat(T) if pat else ()): A = cm(A, hx(c), m1); B = cm(B, hx(c), m2)
-        C = np.where(top[..., None], A * (1 + .05 * ta * slub)[..., None], B * (1 + .05 * tb * slub)[..., None]); C = C * mix(.68 + .36 * hh, .95 + .07 * napn, nap)[..., None]; C = C * (1 + .03 * fz + .03 * fold)[..., None]; C = cm(C, C * hx('cdb68c'), .45 * st); save(v, C); INFO[v] = dict(set=name, size=[w, w], planks=0, kind='cloth')
+        C = np.where(top[..., None], A * (1 + .05 * ta * slub)[..., None], B * (1 + .05 * tb * slub)[..., None]); C = C * mix(.68 + .36 * hh, .95 + .07 * napn, nap)[..., None]; C = C * (1 + .03 * fz + .03 * fold)[..., None]; C = cm(C, C * hx('cdb68c'), .24 * st); save(v, C); INFO[v] = dict(set=name, size=[w, w], planks=0, kind='cloth')
     save(name, None, N, cav, R)
 
 def stone(name, variants, seed=140, w=1.4, W=2048, rough=.17, speck=0., bump=0.):
     T = Tex(w, w, W, W, seed); q = T.fbm(.5) * .5 + .25 * T.fbm(.08); V = 0
-    def ridge(l, wd, k): n = T.fbm(l, None, 2.2) + .22 * T.fbm(.05); return ss(wd, 0, np.abs(n - k)) * ss(-.6, 1.2, T.fbm(.4))
-    V = np.clip(ridge(.6, .06, .2) + .7 * ridge(.4, .03, -.4) + .5 * ridge(.3, .10, .5) + .35 * ridge(.18, .03, 0), 0, 1); cl = ss(-1, 2, T.fbm(.35)); s1 = T.lines(300, .01, .1, 1, .4, seed=seed); st = ss(.6, 2.4, T.fbm(.3)); pits = ss(2.2, 2.8, T.band(.004)); sp = T.band(.0016); chips = ss(2.6, 2.7, T.fbm(.06))
+    lp = lambda l: T.noise(lambda a, b: np.exp(-(a * l) ** 2 * .5 - (b * l * .55) ** 2 * .5)); w1 = T.fbm(.16) * .07 + T.fbm(.03) * .012
+    def ridge(l, wd, k): return ss(wd, 0, np.abs(lp(l) + w1 * (l / .5) ** .5 - k)) * ss(-.9, 1.3, T.fbm(.35))
+    V = np.clip(ridge(.55, .035, .3) + .8 * ridge(.42, .022, -.5) + .55 * ridge(.5, .16, -.1) * ss(-1, 1.5, T.fbm(.06)) + .45 * ridge(.22, .02, .2) + .3 * ridge(.14, .02, -.3), 0, 1); cl = ss(-1, 2, T.fbm(.35)); s1 = T.lines(300, .01, .1, 1, .4, seed=seed); st = ss(.6, 2.4, T.fbm(.3)); pits = ss(2.2, 2.8, T.band(.004)); sp = T.band(.0016); chips = ss(2.6, 2.7, T.fbm(.06))
     H_ = -.00006 * pits - .000004 * s1 + bump * (.0003 * T.fbm(.05) + .00012 * sp) - .0004 * chips * bump; N = T.normal(H_); R = rough + .08 * st + .12 * s1 + .04 * T.fbm(.1) + .15 * pits + .03 * V
     for v, (c, c2, vein) in variants.items(): C = cm(hx(c), hx(c2), cl * .8); C = cm(C, hx(vein), V * .75); C = C * (1 + .02 * T.fbm(.01) + speck * .09 * sp)[..., None]; C = cm(C, C * hx('d2bd95'), .4 * st); C = C * (1 - .35 * pits)[..., None]; save(v, C); INFO[v] = dict(set=name, size=[w, w], planks=0, kind='stone')
     save(name, None, N, None, R)
@@ -209,11 +210,12 @@ def job_pine(): wood('w_pine', {'pine': ('b27638', 'e9c48a', dict(grime=.9)), 'p
 def job_rough(): wood('w_rough', {'rough': ('77593a', 'b3946a', dict(grime=1., scr=.3)), 'grey': ('5f574d', 'a59b8b', dict(grime=.8, scr=.3)), 'char': ('16120f', '3a312a', dict(grime=.8, scr=.3))}, spacing=.0042, porous=.1, seed=4, gloss=.74, rough_sawn=1., knots=14)
 def job_pwood(): painted_wood('p_wood', {'pw_cream': ('e6dcc0', 'a9b39a'), 'pw_white': ('ece8dc', 'c9bfa4'), 'pw_green': ('6d8268', 'd3cbb0'), 'pw_dkgreen': ('2f4636', '8f9a80'), 'pw_blue': ('6f8a94', 'd9d2bb'), 'pw_red': ('8a2f22', 'c9a57a'), 'pw_brown': ('5c3d28', 'a98c66'), 'pw_grey': ('8f918b', 'd3cbb0'), 'pw_black': ('25211e', '6d4326')})
 def job_metal():
-    metal('m_brass', {'brass': ('e8bd6a', 'a9782f'), 'gold': ('f0c869', 'c29038')}, rough=.2, seed=40, tarnish=.55)
-    metal('m_brassd', {'brass_old': ('bd9450', '5e4322'), 'bronze': ('946a40', '3e2a1a'), 'copper': ('e09a72', '7a4228')}, rough=.32, seed=41, tarnish=.95, pit=.3)
+    metal('m_brass', {'brass': ('f0d08e', 'b08c4c'), 'gold': ('f6d684', 'c79a48')}, rough=.2, seed=40, tarnish=.55)
+    metal('m_brassd', {'brass_old': ('cfae70', '6b5230'), 'bronze': ('a17a50', '463324'), 'copper': ('e09a72', '7a4228')}, rough=.32, seed=41, tarnish=.62, pit=.3)
     metal('m_nickel', {'nickel': ('dcd7cc', 'a39b8c'), 'chrome': ('e6e6e4', 'bdb9b0'), 'silver': ('e4dfd2', '8c8272')}, rough=.12, seed=42, tarnish=.4)
     metal('m_steel', {'steel': ('b9b6b0', '77706a'), 'gunmetal': ('6a6a6a', '3f3a36')}, rough=.3, seed=43, brushed=1, tarnish=.6)
-    metal('m_iron', {'iron': ('5a5550', '3a332e'), 'stove': ('3b3836', '28241f')}, rough=.5, seed=44, cast=1., tarnish=.6, pit=.5, rust=.15)
+    metal('m_satin', {'steel_bright': ('d0cdc6', '9a938a')}, rough=.23, seed=47, brushed=1, tarnish=.3, scratch=.8, prints=.35)
+    metal('m_iron', {'iron': ('5a5550', '3a332e'), 'stove': ('3b3836', '28241f')}, rough=.5, seed=44, cast=1., tarnish=.6, pit=.5, rust=-.35)
     metal('m_rusty', {'rusty': ('7c756c', '4d443b'), 'galv': ('b4b6b4', '8a8a86'), 'tin': ('bdb9ae', '857d70')}, rough=.42, seed=45, tarnish=.8, pit=.6, rust=.55)
     metal('m_galv', {'galvanized': ('b9bcbb', '8d8f8c'), 'tinplate': ('cfcabd', '9a9284')}, rough=.36, seed=46, tarnish=.8, pit=.2, rust=-.35)
 def job_pmetal():
@@ -223,7 +225,7 @@ def job_leather(): leather('l_hide', {'leather_brown': ('4a2b18', '8d5c36'), 'le
 def job_cloth():
     cloth('t_plain', {'linen': ('e8dfc8', 'e0d6bc', None), 'sheet_white': ('f0ece0', 'ece7da', None), 'ticking': ('e9e0c8', 'e4dac0', multi(stripes(.05, .010, '3d4d6b'), stripes(.05, .002, '3d4d6b', off=.010), stripes(.05, .002, '3d4d6b', off=.04))), 'gingham_red': ('ece4d2', 'ece4d2', gingham(.0125 * 2, 'a83226')), 'gingham_blue': ('ece6d6', 'ece6d6', gingham(.025, '4a6a92')), 'floral': ('e9dcc0', 'e6d8ba', floral(['a8443a', '6b7fa4', 'd0a04a'])), 'floral_dark': ('4a5a56', '43524e', floral(['c98a7a', 'd9cba6', 'b06a4a'], s=.04)), 'towel': ('e9e4d6', 'e9e4d6', stripes(.25, .02, 'a83a2c', 1))}, seed=120, pitch=.00085)
     cloth('t_wool', {'wool_grey': ('8a867c', '7c786e', multi(stripes(.5, .05, '2f3440', 1))), 'wool_brown': ('6e4f38', '5f4430', multi(stripes(.5, .06, 'b8a078', 1), stripes(.5, .02, '8c3a28', 1, .05))), 'wool_green': ('4a5a40', '42523a', None), 'wool_red': ('8a2f26', '7c2a22', multi(stripes(.5, .07, '1f1c1c', 1))), 'tweed': ('6b5d4a', '4d443a', None), 'felt_green': ('2f7048', '2a6641', None), 'carpet': ('7c2f2a', '6d2925', damask('c8a86a'))}, seed=121, pitch=.0016, nap=.65)
-    cloth('t_velvet', {'velvet_red': ('8e1f22', '7c1a1e', None), 'velvet_green': ('2c5644', '264c3c', None), 'velvet_gold': ('b58a3e', 'a87e36', damask('8d6526')), 'velvet_blue': ('2c3f66', '26385c', None), 'mohair': ('8a5a4a', '7a4e40', damask('a87a5c'))}, seed=122, pitch=.0006, nap=.85, rough=.8)
+    cloth('t_velvet', {'velvet_red': ('8e1f22', '7c1a1e', None), 'velvet_green': ('2c5644', '264c3c', None), 'velvet_gold': ('b58a3e', 'a87e36', damask('8d6526')), 'velvet_blue': ('2c3f66', '26385c', None), 'mohair': ('84584a', '764d40', damask('92664f'))}, seed=122, pitch=.0006, nap=.85, rough=.8)
     cloth('t_burlap', {'burlap': ('b8955e', 'a8864f', None), 'rope': ('c0a068', 'a88a52', None), 'wicker': ('b98b50', 'a87a42', None), 'canvas': ('b8a888', 'b0a080', None)}, seed=123, pitch=.0026, slub=1.6)
 def job_stone():
     stone('s_marble', {'marble': ('ece8de', 'd8d4ca', '8f8e8e'), 'marble_green': ('27382f', '3a5145', 'b7c4ae'), 'marble_black': ('1b1a1a', '2c2a2a', 'b9ab92'), 'marble_pink': ('c9a48e', 'd9bfa8', '8a5f4e')})

@@ -25,17 +25,15 @@
 
 namespace
 {
-	/** Floats of the car materials, in the order bc/vehicles.py reads them. */
+	/** Custom primitive data. 0 to 9 are shared by all master materials (CPD in bc/materials.py); the dents are read by the bent masters of bc/vehicles.py. */
 	namespace Slot
 	{
-		constexpr int32 Paint = 0;
-		constexpr int32 Fender = 3;
-		constexpr int32 Dirt = 6;
-		constexpr int32 Burn = 7;
-		constexpr int32 Dents = 8;
-		constexpr int32 Glow = 32;
-		constexpr int32 Crack = 33;
-		constexpr int32 Wet = 34;
+		constexpr int32 Dirt = 1;
+		constexpr int32 Damage = 2;
+		constexpr int32 Light = 3;
+		constexpr int32 Paint = 4;
+		constexpr int32 UsePaint = 7;
+		constexpr int32 Dents = 10;
 	}
 
 	constexpr int32 GlassGone = 2;
@@ -305,6 +303,20 @@ FTransform UBCVehicleVisualsComponent::GetPartTransform(EBCPart Part) const
 	return Pose;
 }
 
+FBox UBCVehicleVisualsComponent::GetPartBox(EBCPart Part) const
+{
+	FBox Out(ForceInit);
+	for (const FPiece& Piece : Pieces)
+	{
+		const EBCPart Mine = Piece.Pane != INDEX_NONE ? static_cast<EBCPart>(static_cast<int32>(EBCPart::GlassFront) + Piece.Pane) : Piece.Part;
+		if (Mine == Part && Piece.Mesh.IsValid() && Piece.Mesh->GetStaticMesh())
+		{
+			Out += Piece.Mesh->GetStaticMesh()->GetBoundingBox().TransformBy(Piece.InCar);
+		}
+	}
+	return Out;
+}
+
 // ---------------------------------------------------------------------------------------------------------------- state
 
 void UBCVehicleVisualsComponent::Refresh()
@@ -344,25 +356,27 @@ void UBCVehicleVisualsComponent::Refresh()
 
 void UBCVehicleVisualsComponent::PushPaint()
 {
-	const ABCVehicle* Vehicle = GetVehicle();
-	const FLinearColor Paint(Vehicle->GetLook().Paint);
-	const FLinearColor Fender(Vehicle->GetLook().Fender);
-	const FBCVehicleCondition& State = Vehicle->GetCondition();
-	const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
 	for (const FPiece& Piece : Pieces)
 	{
-		UStaticMeshComponent* Mesh = Piece.Mesh.Get();
-		if (!Mesh)
+		if (UStaticMeshComponent* Mesh = Piece.Mesh.Get())
 		{
-			continue;
+			PaintMesh(*Mesh, Piece.Part);
 		}
-		Mesh->SetCustomPrimitiveDataVector3(Slot::Paint, FVector(Paint.R, Paint.G, Paint.B));
-		Mesh->SetCustomPrimitiveDataVector3(Slot::Fender, FVector(Fender.R, Fender.G, Fender.B));
-		Mesh->SetCustomPrimitiveDataFloat(Slot::Dirt, State.Dirt / 255.f);
-		Mesh->SetCustomPrimitiveDataFloat(Slot::Burn, State.Burn / 255.f);
-		Mesh->SetCustomPrimitiveDataFloat(Slot::Crack, Piece.Pane != INDEX_NONE && State.GlassState(Piece.Pane) == 1 ? 1.f : 0.f);
-		Mesh->SetCustomPrimitiveDataFloat(Slot::Wet, Service ? Service->GetWetness() : 0.f);
 	}
+}
+
+void UBCVehicleVisualsComponent::PaintMesh(UStaticMeshComponent& Mesh, EBCPart Part) const
+{
+	const ABCVehicle* Vehicle = GetVehicle();
+	const FBCVehicleCondition& State = Vehicle->GetCondition();
+	const bool bFender = Part >= EBCPart::FenderFL && Part <= EBCPart::FenderRR;
+	const float Burn = State.Burn / 255.f;
+	// Paint blisters and turns to soot; what is left of it is rust.
+	const FLinearColor Colour = FMath::Lerp(FLinearColor(bFender ? Vehicle->GetLook().Fender : Vehicle->GetLook().Paint), FLinearColor(0.012f, 0.0105f, 0.0095f), FMath::Min(1.f, Burn * 1.15f));
+	Mesh.SetCustomPrimitiveDataFloat(Slot::Dirt, FMath::Min(1.f, State.Dirt / 255.f + Burn * 0.4f));
+	Mesh.SetCustomPrimitiveDataFloat(Slot::Damage, FMath::Clamp((1.f - State.Health / 255.f) * 0.55f + Burn, 0.f, 1.f));
+	Mesh.SetCustomPrimitiveDataVector3(Slot::Paint, FVector(Colour.R, Colour.G, Colour.B));
+	Mesh.SetCustomPrimitiveDataFloat(Slot::UsePaint, 1.f);
 }
 
 void UBCVehicleVisualsComponent::RefreshDents()
@@ -430,6 +444,7 @@ void UBCVehicleVisualsComponent::RefreshHoles()
 			Holes->SetUsingAbsoluteScale(true);
 			Holes->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			Holes->SetCastShadow(false);
+			Holes->SetNumCustomDataFloats(2);
 			Holes->SetMaterial(0, Surface);
 			Holes->RegisterComponent();
 		}
@@ -438,8 +453,11 @@ void UBCVehicleVisualsComponent::RefreshHoles()
 		// Same turn on every machine: it comes from the position.
 		const double Turn = (Hole.X * 7 + Hole.Y * 13 + Hole.Z * 29) % 360;
 		const FQuat Rotation = FRotationMatrix::MakeFromZ(Normal).ToQuat() * FQuat(FVector::UpVector, FMath::DegreesToRadians(Turn));
-		// The torn paint around the hole is about three times as wide as the bullet.
-		Holes->AddInstance(FTransform(Rotation, At, FVector(Hole.Size * 0.1 * 3.2 / 100.0)), false);
+		// Chipped paint reaches about three times as far as the bullet is wide; cracks in glass much further.
+		const bool bGlass = BCVehicles::IsGlass(Part);
+		const int32 Index = Holes->AddInstance(FTransform(Rotation, At, FVector(Hole.Size * 0.1 * (bGlass ? 13.0 : 3.2) / 100.0)), false);
+		const float Data[2] = { bGlass ? 1.f : 0.f, static_cast<float>(Turn / 360.0) };
+		Holes->SetCustomData(Index, MakeArrayView(Data, 2), true);
 	}
 }
 
@@ -494,7 +512,7 @@ void UBCVehicleVisualsComponent::ConditionChanged()
 		const USceneComponent* Parent = Mesh->GetAttachParent();
 		const bool bParentLost = Pieces.ContainsByPredicate([&](const FPiece& Item) { return Item.Mesh.Get() == Parent && Item.Part != EBCPart::Body && Item.Part != EBCPart::Other && (Shown.Missing & BCVehicles::Bit(Item.Part)) != 0; });
 		const bool bShow = !bMissing && !bPaneGone && !bParentLost;
-		if (Mesh->IsVisible() != bShow)
+		if (Mesh->GetVisibleFlag() != bShow)
 		{
 			Mesh->SetVisibility(bShow, false);
 			Mesh->SetCollisionEnabled(bShow && Mesh->GetStaticMesh() ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
@@ -546,7 +564,7 @@ void UBCVehicleVisualsComponent::ConditionChanged()
 			Sound(TEXT("BC.Event.VehicleFX.Impact"), TEXT("metal"), Vehicle->GetActorLocation(), FMath::Clamp((Old.Health - Shown.Health) / 60.f, 0.1f, 1.f));
 		}
 	}
-	if (Shown.Dirt != Old.Dirt || Shown.Burn != Old.Burn || Shown.Glass != Old.Glass || Shown.Missing != Old.Missing)
+	if (Shown.Dirt != Old.Dirt || Shown.Burn != Old.Burn || Shown.Health != Old.Health)
 	{
 		PushPaint();
 	}
@@ -580,10 +598,7 @@ void UBCVehicleVisualsComponent::ThrowPart(const FPiece& Piece)
 	{
 		Mesh->SetMaterial(i, From->GetMaterial(i));
 	}
-	const FLinearColor Paint(Vehicle->GetLook().Paint);
-	Mesh->SetCustomPrimitiveDataVector3(Slot::Paint, FVector(Paint.R, Paint.G, Paint.B));
-	Mesh->SetCustomPrimitiveDataFloat(Slot::Dirt, Shown.Dirt / 255.f);
-	Mesh->SetCustomPrimitiveDataFloat(Slot::Burn, Shown.Burn / 255.f);
+	PaintMesh(*Mesh, Piece.Part);
 	Mesh->SetCollisionProfileName(BCCollision::DebrisProfile);
 	Mesh->SetSimulatePhysics(true);
 	const FVector Away = (Mesh->Bounds.Origin - Vehicle->GetActorLocation()).GetSafeNormal();
@@ -667,7 +682,7 @@ void UBCVehicleVisualsComponent::TickWheels(float DeltaSeconds, float Distance)
 
 		const EBCPart Part = static_cast<EBCPart>(static_cast<int32>(EBCPart::WheelFL) + (Spec.bBike && i == 1 ? 2 : i));
 		const FPiece* Piece = FindMain(Part);
-		if (!Piece || bStill && !bTrace)
+		if (!Piece || (bStill && !bTrace))
 		{
 			continue;
 		}
@@ -733,12 +748,12 @@ void UBCVehicleVisualsComponent::TickLamps(float DeltaSeconds, float Distance)
 			// Lenses modelled into the body light up as one.
 			if (Piece.Part == EBCPart::Body && Piece.Mesh.IsValid())
 			{
-				Piece.Mesh->SetCustomPrimitiveDataFloat(Slot::Glow, (Shown.LampsOut & 3) == 3 ? 0.f : Glow);
+				Piece.Mesh->SetCustomPrimitiveDataFloat(Slot::Light, (Shown.LampsOut & 3) == 3 ? 0.f : Glow);
 			}
 			continue;
 		}
 		const bool bOut = ((Shown.LampsOut >> Lamp) & 1) != 0;
-		Piece.Mesh->SetCustomPrimitiveDataFloat(Slot::Glow, bOut ? 0.f : Lamp < 2 ? Glow : TailGlow);
+		Piece.Mesh->SetCustomPrimitiveDataFloat(Slot::Light, bOut ? 0.f : Lamp < 2 ? Glow : TailGlow);
 	}
 
 	const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
@@ -774,7 +789,7 @@ void UBCVehicleVisualsComponent::TickLamps(float DeltaSeconds, float Distance)
 		{
 			const bool bOut = ((Shown.LampsOut >> i) & 1) != 0;
 			const bool bShow = bWantLights && !bOut;
-			if (Light->IsVisible() != bShow)
+			if (Light->GetVisibleFlag() != bShow)
 			{
 				Light->SetVisibility(bShow);
 			}
@@ -823,8 +838,7 @@ void UBCVehicleVisualsComponent::TickEffects(float DeltaSeconds, float Distance)
 	const FVector Velocity = Vehicle->GetVelocity();
 	const float Speed = static_cast<float>(Velocity.Size());
 	const float Detail = Distance < 5000.f ? 1.f : 0.45f;
-	const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
-	const float Wet = Service ? Service->GetWetness() : 0.f;
+	const float Wet = Vehicle->GetWetness();
 
 	// Collects fractions of a puff over frames; returns how many are due.
 	auto Due = [&](int32 Kind, float PerSecond)

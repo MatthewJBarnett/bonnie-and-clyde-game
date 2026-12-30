@@ -1,0 +1,1040 @@
+// What players and residents say to each other and do for each other.
+
+#include "BCDataSubsystem.h"
+#include "BCGameFramework.h"
+#include "BCLifeData.h"
+#include "BCLifePlayerComponent.h"
+#include "BCLifeSettings.h"
+#include "BCLifeStateComponent.h"
+#include "BCLifeSubsystem.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/Pawn.h"
+#include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCWorldGenInterface.h"
+
+namespace
+{
+	const FName HideLock(TEXT("life_hide"));
+	const TCHAR* const PromptPrefix = TEXT("life_search_");
+
+	bool IsWounded(const APawn* Pawn)
+	{
+		const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Pawn);
+		return Combatant && Combatant->GetCondition() == EBCCondition::Able && Combatant->GetHealth() < Combatant->GetMaxHealth() - 1.f;
+	}
+
+	bool IsAble(const APawn* Pawn)
+	{
+		const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Pawn);
+		return Pawn && (!Combatant || Combatant->GetCondition() == EBCCondition::Able);
+	}
+
+	int32 PriceOfSilence(const FBCResidentData& Person)
+	{
+		return Person.PriceCents > 0 ? Person.PriceCents : 500 + FMath::RoundToInt32(15.f * Person.Traits.Greedy) * 100;
+	}
+}
+
+void UBCLifeSubsystem::Tell(const FBCLifePlayer& Player, const FString& Text, bool bBad) const
+{
+	if (UBCInteractionServiceBase* Service = UBCInteractionServiceBase::Get(this))
+	{
+		Service->Notify(Player.Pawn, FText::FromString(Text), bBad);
+	}
+}
+
+UBCLifePlayerComponent* UBCLifeSubsystem::ComponentOf(APlayerState* Player) const
+{
+	return Player ? Player->FindComponentByClass<UBCLifePlayerComponent>() : nullptr;
+}
+
+// ---------------------------------------------------------------- lines
+
+FString UBCLifeSubsystem::Line(FBCResidentState& Resident, FName Kind)
+{
+	const TArray<FString>* Lines = Resident.Data->Lines.Find(Kind);
+	if (!Lines || Lines->Num() == 0)
+	{
+		Kind = TEXT("greet");
+		Lines = Resident.Data->Lines.Find(Kind);
+		if (!Lines || Lines->Num() == 0)
+		{
+			return FString();
+		}
+	}
+	int32 Index = FMath::RandHelper(Lines->Num());
+	if (Resident.LastLineOf == Kind && Resident.LastLine == Index)
+	{
+		Index = (Index + 1) % Lines->Num();
+	}
+	Resident.LastLineOf = Kind;
+	Resident.LastLine = Index;
+	return (*Lines)[Index];
+}
+
+bool UBCLifeSubsystem::IsHarmKnown(const FBCResidentState& Resident, FName CastId) const
+{
+	return Resident.Known.ContainsByPredicate([&](const FBCKnownFact& Known)
+	{
+		const FBCLifeFact* Fact = Known.bNames ? Facts.Find(Known.Fact) : nullptr;
+		return Fact && Fact->Doers.Contains(CastId) && FeelAbout(Resident, *Fact) < -4.f;
+	});
+}
+
+FString UBCLifeSubsystem::Greeting(FBCResidentState& Resident, const FBCLifePlayer& Player)
+{
+	const FBCResidentData& Person = *Resident.Data;
+	const float Opinion = OpinionOf(Resident, Player.CastId);
+	const float Friend = UBCLifeSettings::Get().FriendAt;
+	const float Time = Now();
+
+	// A letter was delivered for them.
+	if (Resident.Favour == EBCFavourStage::Done && Person.Favour.Kind == TEXT("letter") && !Resident.SaidAbout.Contains(TEXT("thanks")))
+	{
+		Resident.SaidAbout.Add(TEXT("thanks"));
+		return Person.Favour.Thanks;
+	}
+	// Something that changed their life.
+	for (const TPair<FName, TArray<FString>>& Pair : Person.Lines)
+	{
+		FString Mission = Pair.Key.ToString();
+		if (Mission.RemoveFromStart(TEXT("done:")) && Pair.Value.Num() > 0)
+		{
+			const FName Id(*Mission);
+			if (MissionsDone.Contains(Id) && !Resident.SaidAbout.Contains(Id))
+			{
+				Resident.SaidAbout.Add(Id);
+				return Pair.Value[FMath::RandHelper(Pair.Value.Num())];
+			}
+		}
+	}
+	if (Player.Heat >= 1.f && Opinion > -15.f)
+	{
+		return Line(Resident, TEXT("wanted"));
+	}
+	const auto Remembers = [&](EBCDeed First, EBCDeed Second, float Hours)
+	{
+		const FBCResidentLife& Life = LifeOf(Resident);
+		return Resident.Known.ContainsByPredicate([&](const FBCKnownFact& Known)
+		{
+			const FBCLifeFact* Fact = Known.bNames ? Facts.Find(Known.Fact) : nullptr;
+			if (!Fact || !Fact->Doers.Contains(Player.CastId) || (Fact->Public.Deed != First && Fact->Public.Deed != Second) || Time - Fact->Public.Hours > Hours)
+			{
+				return false;
+			}
+			const bool bMurder = First == EBCDeed::Murder;
+			return bMurder || Fact->Public.Victim == Person.Id || Fact->Public.Place == Life.Work.GetId() || Fact->Public.Place == Life.Home.GetId();
+		});
+	};
+	if (Remembers(EBCDeed::Murder, EBCDeed::OfficerKilled, 96.f) && FMath::FRand() < 0.75f)
+	{
+		return Line(Resident, TEXT("killed"));
+	}
+	if (Remembers(EBCDeed::Robbery, EBCDeed::BankRobbery, 160.f) && FMath::FRand() < 0.75f)
+	{
+		return Line(Resident, TEXT("robbed"));
+	}
+	if (Remembers(EBCDeed::Favour, EBCDeed::Kindness, 60.f) && FMath::FRand() < 0.6f)
+	{
+		return Line(Resident, TEXT("helped"));
+	}
+	if (Person.Lines.Contains(Player.CastId) && FMath::FRand() < 0.6f)
+	{
+		return Line(Resident, Player.CastId);
+	}
+	if (Opinion <= -20.f)
+	{
+		return Line(Resident, TEXT("cold"));
+	}
+	const FBCLifeDealings* Mine = Dealings.Find(Player.CastId);
+	const bool bHasSecret = Person.Secrets.ContainsByPredicate([&](const FBCResidentSecret& Secret)
+	{
+		return !Mine || !Mine->Secrets.ContainsByPredicate([&](const FBCLifeSecret& Known) { return Known.Id == Secret.Id; });
+	});
+	if (Opinion >= Friend)
+	{
+		return Line(Resident, bHasSecret && FMath::FRand() < 0.4f ? TEXT("hint") : TEXT("warm"));
+	}
+	if (FMath::FRand() < 0.4f)
+	{
+		const FBCWeatherSample Weather = WeatherAt(Resident.Position);
+		const FName Sky = Weather.Dust > 0.4f ? FName(TEXT("duststorm")) : Weather.Rain > 0.3f ? FName(TEXT("rain")) : Weather.Snowfall > 0.2f || Weather.SnowCover > 0.4f ? FName(TEXT("snow"))
+			: Weather.Mist > 0.45f ? FName(TEXT("fog")) : Weather.Heat > 0.5f ? FName(TEXT("heat")) : NAME_None;
+		if (!Sky.IsNone() && Person.Lines.Contains(Sky))
+		{
+			return Line(Resident, Sky);
+		}
+	}
+	const float Hour = FMath::Fmod(Time, 24.f);
+	if (FMath::FRand() < 0.45f)
+	{
+		if (Hour >= 5.f && Hour < 11.f)
+		{
+			return Line(Resident, TEXT("morning"));
+		}
+		if (Hour >= 20.f || Hour < 5.f)
+		{
+			return Line(Resident, TEXT("night"));
+		}
+		if (Resident.At == LifeOf(Resident).Work.GetId() && Person.Lines.Contains(TEXT("work")))
+		{
+			return Line(Resident, TEXT("work"));
+		}
+	}
+	return Line(Resident, TEXT("greet"));
+}
+
+FString UBCLifeSubsystem::Gossipy(const FBCLifeFact& Fact, const FBCKnownFact& Known) const
+{
+	const FBCPublicFact& Public = Fact.Public;
+	FString Who = Public.Doers > 1 ? TEXT("some people") : TEXT("somebody");
+	if (Known.bNames && Fact.Doers.Num() > 0)
+	{
+		Who.Reset();
+		for (int32 Index = 0; Index < Fact.Doers.Num(); ++Index)
+		{
+			Who += (Index == 0 ? TEXT("") : Index == Fact.Doers.Num() - 1 ? TEXT(" and ") : TEXT(", ")) + BCLife::CastName(this, Fact.Doers[Index]);
+		}
+	}
+	const FBCResidentData* Victim = Data().Find(Public.Victim);
+	const FString Whom = Victim ? Victim->Name : FString(TEXT("a man"));
+	const FString PlaceText = BCLife::PlaceName(this, Public.Place);
+	const FString Where = PlaceText.IsEmpty() ? FString(TEXT("out on the road")) : TEXT("at ") + PlaceText;
+	FString What;
+	switch (Public.Deed)
+	{
+	case EBCDeed::Robbery:
+	case EBCDeed::BankRobbery: What = FString::Printf(TEXT("%s held up %s"), *Who, PlaceText.IsEmpty() ? TEXT("a store") : *PlaceText); break;
+	case EBCDeed::Mugging: What = FString::Printf(TEXT("%s robbed %s in the street"), *Who, *Whom); break;
+	case EBCDeed::Assault: What = FString::Printf(TEXT("%s beat %s %s"), *Who, *Whom, *Where); break;
+	case EBCDeed::Murder: What = FString::Printf(TEXT("%s killed %s %s"), *Who, *Whom, *Where); break;
+	case EBCDeed::OfficerKilled: What = FString::Printf(TEXT("%s shot an officer %s"), *Who, *Where); break;
+	case EBCDeed::Arson: What = FString::Printf(TEXT("%s burnt down %s"), *Who, PlaceText.IsEmpty() ? TEXT("a house") : *PlaceText); break;
+	case EBCDeed::Explosion: What = FString::Printf(TEXT("%s set off dynamite %s"), *Who, *Where); break;
+	case EBCDeed::RunOver: What = FString::Printf(TEXT("%s ran down %s %s and never slowed"), *Who, *Whom, *Where); break;
+	case EBCDeed::HostageTaken: What = FString::Printf(TEXT("%s took a hostage %s"), *Who, *Where); break;
+	case EBCDeed::HostageFreed: What = FString::Printf(TEXT("%s let a hostage go %s, without a scratch"), *Who, *Where); break;
+	case EBCDeed::Kindness: What = FString::Printf(TEXT("%s gave money to %s, and asked for nothing"), *Who, Victim ? *Whom : TEXT("folks who had none")); break;
+	case EBCDeed::Favour: What = FString::Printf(TEXT("%s did right by %s"), *Who, *Whom); break;
+	case EBCDeed::Threat: What = FString::Printf(TEXT("%s pulled a gun on %s"), *Who, *Whom); break;
+	case EBCDeed::Escape: What = FString::Printf(TEXT("%s got clean away from the police"), *Who); break;
+	case EBCDeed::Arrest: What = FString::Printf(TEXT("they locked up %s"), *Who); break;
+	case EBCDeed::Betrayal: What = FString::Printf(TEXT("the police knew just where to look for %s"), *Who); break;
+	case EBCDeed::Informer: What = FString::Printf(TEXT("%s has been on the telephone to the law"), *Whom); break;
+	default: What = Public.Headline.IsEmpty() ? FString(TEXT("there has been some trouble")) : Public.Headline.ToLower(); break;
+	}
+	const float Ago = Now() - Public.Hours;
+	const FString When = Ago < 5.f ? TEXT(" just now") : Ago < 20.f ? TEXT(" today") : Ago < 44.f ? TEXT(" yesterday") : TEXT("");
+	FString Source;
+	if (Known.From == TEXT("paper"))
+	{
+		Source = TEXT("The paper says ");
+	}
+	else if (const FBCResidentData* Teller = Data().Find(Known.From))
+	{
+		Source = Teller->Name + TEXT(" says ");
+	}
+	else
+	{
+		Source = Known.Hops == 0 ? TEXT("I saw it myself: ") : TEXT("They say ");
+	}
+	return Source + What + When + TEXT(".");
+}
+
+FString UBCLifeSubsystem::News(FBCResidentState& Resident, const FBCLifePlayer& Player)
+{
+	const float Opinion = OpinionOf(Resident, Player.CastId);
+	FBCLifeDealings& Mine = Dealings.FindOrAdd(Player.CastId);
+	// First what may save their skin.
+	if (Opinion >= 15.f)
+	{
+		for (const FBCKnownFact& Known : Resident.Known)
+		{
+			const FBCLifeFact* Fact = Facts.Find(Known.Fact);
+			if (Fact && Fact->Public.Deed == EBCDeed::Informer && Fact->Doers.Contains(Player.CastId) && !Mine.Warned.Contains(Fact->Public.Victim))
+			{
+				const FBCResidentData* Informer = Data().Find(Fact->Public.Victim);
+				Mine.Warned.Add(Fact->Public.Victim);
+				Raise(TEXT("BC.Event.Life.Warned"), Player.Pawn, Resident.Body.Get(), Resident.Position, Fact->Public.Victim);
+				const bool bStillTime = Tips.ContainsByPredicate([&](const FBCTip& Tip) { return Tip.Fact == Known.Fact; });
+				return FString::Printf(TEXT("Listen to me. %s has been on the telephone, and it was about you. %s"), Informer ? *Informer->Name : TEXT("Somebody"), bStillTime ? TEXT("Do not be here when they come.") : TEXT("Mind what you say there."));
+			}
+		}
+	}
+	// Then what they have heard, the best first, nothing twice in a row.
+	const FBCKnownFact* Best = nullptr;
+	float BestValue = 0.f;
+	for (const FBCKnownFact& Known : Resident.Known)
+	{
+		const FBCLifeFact* Fact = Facts.Find(Known.Fact);
+		const FName Key(*FString::Printf(TEXT("news_%s_%d"), *Player.CastId.ToString(), Known.Fact));
+		if (!Fact || Fact->Public.Deed == EBCDeed::Informer || Fact->Doers.Contains(Player.CastId) || Resident.SaidAbout.Contains(Key))
+		{
+			continue;
+		}
+		const float Value = Fact->Public.Importance / (1.f + (Now() - Fact->Public.Hours) / 48.f);
+		if (Value > BestValue)
+		{
+			BestValue = Value;
+			Best = &Known;
+		}
+	}
+	if (Best && FMath::FRand() < 0.65f)
+	{
+		Resident.SaidAbout.Add(FName(*FString::Printf(TEXT("news_%s_%d"), *Player.CastId.ToString(), Best->Fact)));
+		return Gossipy(Facts[Best->Fact], *Best);
+	}
+	if (Resident.Data->Rumours.Num() > 0)
+	{
+		const int32 Index = FMath::RandHelper(Resident.Data->Rumours.Num());
+		Raise(TEXT("BC.Event.Life.Overheard"), Player.Pawn, Resident.Body.Get(), Resident.Position, Resident.Data->Rumours[Index].About);
+		return Resident.Data->Rumours[Index].Text;
+	}
+	return Best ? Gossipy(Facts[Best->Fact], *Best) : Line(Resident, TEXT("greet"));
+}
+
+// ---------------------------------------------------------------- the conversation
+
+bool UBCLifeSubsystem::Talk(APawn* Body, APawn* By)
+{
+	FBCResidentState* Resident = FindByBody(Body);
+	const FBCLifePlayer* Player = FindPlayer(By);
+	IBCAIPerson* Person = Cast<IBCAIPerson>(Body);
+	if (!Resident || !Player || !Person || !Resident->IsAlive() || !Resident->BorrowedBy.IsNone() || Player->bInCar || !IsAble(By) || !Person->IsAliveAndUp() || Resident->Mode == EBCBodyMode::Riding || Resident->Mode == EBCBodyMode::Scared
+		|| FVector::DistSquared(Body->GetActorLocation(), By->GetActorLocation()) > FMath::Square(static_cast<double>(UBCLifeSettings::Get().TalkRange) + 60.0))
+	{
+		return false;
+	}
+	FBCLifeDealings& Mine = Dealings.FindOrAdd(Player->CastId);
+	if (!Mine.HiddenBy.IsNone())
+	{
+		return false;
+	}
+	if (!Mine.Talk.Resident.IsNone())
+	{
+		EndTalk(Player->CastId, false);
+	}
+	if (Player->bMasked)
+	{
+		// A face behind a cloth has not come to talk.
+		SayAloud(*Resident, Line(*Resident, TEXT("cold")));
+		return true;
+	}
+	const bool bFirst = !Resident->Met.Contains(Player->CastId);
+	Resident->Met.Add(Player->CastId);
+	if (bFirst)
+	{
+		Raise(TEXT("BC.Event.Life.Met"), By, Body, Resident->Position, Resident->Data->Id);
+	}
+	Resident->Seen.Add(Player->CastId, FBCSighting{ Resident->At, Player->Position, Now() });
+	SetMode(*Resident, EBCBodyMode::Talking);
+	Person->CommandBehavior(EBCAIBehavior::Talk, By);
+	Mine.TalkSince = Seconds();
+	Offer(*Resident, *Player, Greeting(*Resident, *Player));
+	return true;
+}
+
+void UBCLifeSubsystem::Offer(FBCResidentState& Resident, const FBCLifePlayer& Player, const FString& LineText)
+{
+	const UBCLifeSettings& Settings = UBCLifeSettings::Get();
+	const FBCResidentData& Person = *Resident.Data;
+	const float Opinion = OpinionOf(Resident, Player.CastId);
+	const float Time = Now();
+	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(this);
+	const int64 Purse = Player.State->Money;
+	FBCLifeDealings& Mine = Dealings.FindOrAdd(Player.CastId);
+
+	FBCLifeTalk NewTalk;
+	NewTalk.Resident = Person.Id;
+	NewTalk.Person = Resident.Body.Get();
+	NewTalk.Line = LineText;
+	NewTalk.Serial = static_cast<uint8>(Mine.Talk.Serial + 1);
+	const auto Add = [&NewTalk](const TCHAR* Id, const FString& Label, bool bEnabled = true)
+	{
+		FBCLifeOption& Option = NewTalk.Options.AddDefaulted_GetRef();
+		Option.Id = Id;
+		Option.Label = Label;
+		Option.bEnabled = bEnabled;
+	};
+
+	const FName Letter = [&]() -> FName
+	{
+		for (const FName From : Mine.Letters)
+		{
+			const FBCResidentData* Writer = Data().Find(From);
+			if (Writer && Writer->Favour.To == Person.Id)
+			{
+				return From;
+			}
+		}
+		return NAME_None;
+	}();
+	if (!Letter.IsNone())
+	{
+		Add(TEXT("letter"), FString::Printf(TEXT("Hand over the letter from %s"), *Data().Find(Letter)->Name));
+	}
+	if (Player.Heat >= 0.5f && Opinion >= Settings.HideAt && !Resident.At.IsNone() && (Resident.At == LifeOf(Resident).Home.GetId() || Resident.At == LifeOf(Resident).Work.GetId()))
+	{
+		Add(TEXT("hide"), TEXT("I need somewhere to hide"));
+	}
+	if (Person.bHeals && IsWounded(Player.Pawn) && Opinion > -30.f)
+	{
+		const int32 Price = Opinion >= Settings.FriendAt ? Settings.DoctorCents / 2 : Settings.DoctorCents;
+		Add(TEXT("heal"), FString::Printf(TEXT("Look at this wound (%s)"), *BCLife::Money(Price)), Purse >= Price);
+	}
+	const FBCResidentFavour& Favour = Person.Favour;
+	const bool bItemFavour = Favour.Kind == TEXT("item");
+	if (!Favour.Kind.IsNone() && (!bItemFavour || Economy))
+	{
+		if (Resident.Favour == EBCFavourStage::None && Opinion > -10.f)
+		{
+			Add(TEXT("favour"), TEXT("Is there anything you need?"));
+		}
+		else if (Resident.Favour == EBCFavourStage::Asked && bItemFavour)
+		{
+			const int32 Have = Economy->CountItem(Player.State, Favour.Item);
+			FBCItemInfo Info;
+			Economy->GetItemInfo(Favour.Item, Info);
+			const FString Wish = Favour.Count > 1 ? FString::Printf(TEXT("%d x %s"), Favour.Count, *Info.Name) : Info.Name;
+			Add(TEXT("give"), Have >= Favour.Count ? FString::Printf(TEXT("Here: %s"), *Wish) : FString::Printf(TEXT("I am still looking for it: %s"), *Wish), Have >= Favour.Count);
+		}
+		else if (Resident.Favour == EBCFavourStage::Asked && Favour.Kind == TEXT("money"))
+		{
+			Add(TEXT("give"), FString::Printf(TEXT("Give %s"), *BCLife::Money(Favour.Cents)), Purse >= Favour.Cents);
+		}
+	}
+	if (Person.Secrets.ContainsByPredicate([&](const FBCResidentSecret& Secret)
+		{
+			return Secret.Find == EBCSecretFind::Trust && Opinion >= Secret.MinTrust && !Mine.Secrets.ContainsByPredicate([&](const FBCLifeSecret& Known) { return Known.Id == Secret.Id; });
+		}))
+	{
+		Add(TEXT("secret"), TEXT("Something is on your mind"));
+	}
+	Add(TEXT("news"), TEXT("What have you heard?"));
+	if (Person.Traits.Need >= 0.6f && !Resident.SaidAbout.Contains(TEXT("alms")))
+	{
+		Add(TEXT("alms"), TEXT("Take a dollar"), Purse >= 100);
+	}
+	const bool bHarm = IsHarmKnown(Resident, Player.CastId);
+	if (bHarm && Opinion < 20.f && !Resident.SaidAbout.Contains(FName(*(TEXT("sorry_") + Player.CastId.ToString()))))
+	{
+		Add(TEXT("sorry"), TEXT("Pay for the harm I did ($20)"), Purse >= 2000);
+	}
+	const FBCLifeSecret* Hold = Mine.Secrets.FindByPredicate([&](const FBCLifeSecret& Known)
+	{
+		const FBCResidentSecret* Secret = Known.bUsed ? nullptr : Data().FindSecret(Known.Id);
+		return Secret && Secret->Kind == TEXT("blackmail") && (Secret->About == Person.Id || (Secret->About.IsNone() && Secret->Owner == Person.Id));
+	});
+	if (Hold)
+	{
+		Add(TEXT("blackmail"), TEXT("I know what you did, and what it is worth"));
+	}
+	if (Resident.SilentUntil < Time && (Player.Heat >= 1.f || bHarm) && Opinion < 40.f)
+	{
+		if (Person.PriceCents > 0 || Person.Traits.Lawful < 0.7f)
+		{
+			const int32 Price = PriceOfSilence(Person);
+			Add(TEXT("silence"), FString::Printf(TEXT("You never saw me (%s)"), *BCLife::Money(Price)), Purse >= Price);
+		}
+		Add(TEXT("threaten"), TEXT("You never saw me. Understand?"));
+	}
+	Add(TEXT("bye"), TEXT("Take care"));
+	Mine.Talk = NewTalk;
+	if (UBCLifePlayerComponent* Component = ComponentOf(Player.State))
+	{
+		Component->SetTalk(NewTalk);
+	}
+	SayAloud(Resident, LineText);
+}
+
+void UBCLifeSubsystem::Finish(FBCResidentState& Resident, const FBCLifePlayer& Player)
+{
+	Resident.Favour = EBCFavourStage::Done;
+	Resident.FavourBy = Player.CastId;
+	FBCDeedReport Deed;
+	Deed.Deed = EBCDeed::Favour;
+	Deed.Doer = Player.Pawn;
+	Deed.Resident = Resident.Data->Id;
+	Deed.Position = Resident.Position;
+	Deed.Weight = 1.2f;
+	Report(Deed);
+	// The writer of a letter may be on the other side of the map; the thanks are felt all the same.
+	Shift(Resident, Player.CastId, 14.f);
+	Raise(TEXT("BC.Event.Life.FavourDone"), Player.Pawn, Resident.Body.Get(), Resident.Position, Resident.Data->Id);
+}
+
+void UBCLifeSubsystem::Choose(ABCPlayerState* Asker, FName Option, uint8 Serial)
+{
+	RefreshPlayers();
+	const FBCLifePlayer* Found = FindPlayer(Asker);
+	FBCLifeDealings* Mine = Found ? Dealings.Find(Found->CastId) : nullptr;
+	FBCResidentState* Resident = Mine ? Find(Mine->Talk.Resident) : nullptr;
+	if (!Resident || Mine->Talk.Serial != Serial || !Resident->Body.IsValid() || Resident->Mode != EBCBodyMode::Talking || !IsAble(Found->Pawn)
+		|| FVector::DistSquared(Resident->Body->GetActorLocation(), Found->Position) > FMath::Square(550.0))
+	{
+		return;
+	}
+	const FBCLifeOption* Offered = Mine->Talk.Options.FindByPredicate([Option](const FBCLifeOption& Item) { return Item.Id == Option; });
+	if (!Offered || !Offered->bEnabled)
+	{
+		// Only what was offered, and what they can pay for.
+		return;
+	}
+	// A copy: the list is made anew while events run.
+	const FBCLifePlayer Player = *Found;
+	const FBCResidentData& Person = *Resident->Data;
+	const UBCLifeSettings& Settings = UBCLifeSettings::Get();
+	const float Opinion = OpinionOf(*Resident, Player.CastId);
+	Mine->TalkSince = Seconds();
+
+	if (Option == TEXT("bye"))
+	{
+		EndTalk(Player.CastId, true);
+		return;
+	}
+	FString Answer;
+	if (Option == TEXT("news"))
+	{
+		Answer = News(*Resident, Player);
+	}
+	else if (Option == TEXT("favour") && Resident->Favour == EBCFavourStage::None)
+	{
+		Resident->Favour = EBCFavourStage::Asked;
+		Resident->FavourBy = Player.CastId;
+		if (Person.Favour.Kind == TEXT("letter"))
+		{
+			Mine->Letters.AddUnique(Person.Id);
+			const FBCResidentData* To = Data().Find(Person.Favour.To);
+			Tell(Player, FString::Printf(TEXT("A letter for %s"), To ? *To->Name : TEXT("a friend")), false);
+		}
+		Raise(TEXT("BC.Event.Life.FavourAsked"), Player.Pawn, Resident->Body.Get(), Resident->Position, Person.Id);
+		Answer = Person.Favour.Text;
+	}
+	else if (Option == TEXT("give") && Resident->Favour == EBCFavourStage::Asked)
+	{
+		IBCEconomyInterface* Economy = IBCEconomyInterface::Get(this);
+		const bool bPaid = Person.Favour.Kind == TEXT("money") ? Player.State->AddMoney(-Person.Favour.Cents)
+			: Person.Favour.Kind == TEXT("item") && Economy && Economy->CountItem(Player.State, Person.Favour.Item) >= Person.Favour.Count && Economy->TakeItem(Player.State, Person.Favour.Item, Person.Favour.Count);
+		if (bPaid)
+		{
+			Finish(*Resident, Player);
+			Answer = Person.Favour.Thanks;
+		}
+	}
+	else if (Option == TEXT("letter"))
+	{
+		for (int32 Index = 0; Index < Mine->Letters.Num(); ++Index)
+		{
+			FBCResidentState* Writer = Find(Mine->Letters[Index]);
+			if (Writer && Writer->Data->Favour.To == Person.Id)
+			{
+				Mine->Letters.RemoveAt(Index);
+				Finish(*Writer, Player);
+				Shift(*Resident, Player.CastId, 8.f);
+				Answer = FString::Printf(TEXT("From %s? Give it here. Thank you for bringing it yourself."), *Writer->Data->Name);
+				break;
+			}
+		}
+	}
+	else if (Option == TEXT("secret"))
+	{
+		for (const FBCResidentSecret& Secret : Person.Secrets)
+		{
+			if (Secret.Find == EBCSecretFind::Trust && Opinion >= Secret.MinTrust && LearnSecret(Player, Secret.Id))
+			{
+				Answer = Secret.Text;
+				break;
+			}
+		}
+	}
+	else if (Option == TEXT("alms") && Player.State->AddMoney(-100))
+	{
+		Resident->SaidAbout.Add(TEXT("alms"));
+		FBCDeedReport Deed;
+		Deed.Deed = EBCDeed::Kindness;
+		Deed.Doer = Player.Pawn;
+		Deed.Resident = Person.Id;
+		Deed.Position = Resident->Position;
+		Deed.Cents = 100;
+		Deed.Weight = 0.5f;
+		Report(Deed);
+		Answer = Line(*Resident, TEXT("helped"));
+	}
+	else if (Option == TEXT("sorry") && Player.State->AddMoney(-2000))
+	{
+		Resident->SaidAbout.Add(FName(*(TEXT("sorry_") + Player.CastId.ToString())));
+		Shift(*Resident, Player.CastId, 16.f + 16.f * Person.Traits.Kind);
+		Answer = Person.Traits.Proud > 0.55f ? TEXT("I will take it, because it is mine. Do not think it makes us even.") : TEXT("Well. Most of them never come back. I will not forget that either.");
+	}
+	else if (Option == TEXT("silence"))
+	{
+		if (Player.State->AddMoney(-PriceOfSilence(Person)))
+		{
+			Resident->SilentUntil = Now() + 60.f;
+			Tips.RemoveAll([&](const FBCTip& Tip) { return Tip.Resident == Person.Id && Tip.CastId == Player.CastId; });
+			Answer = TEXT("Saw who? I have been looking at this wall all day.");
+		}
+	}
+	else if (Option == TEXT("threaten"))
+	{
+		FBCDeedReport Deed;
+		Deed.Deed = EBCDeed::Threat;
+		Deed.Doer = Player.Pawn;
+		Deed.Resident = Person.Id;
+		Deed.Position = Resident->Position;
+		Report(Deed);
+		if (Person.Traits.Brave < 0.7f)
+		{
+			// Fear holds for less than a day, and then it turns.
+			Resident->SilentUntil = Now() + 20.f * (1.2f - Person.Traits.Brave);
+		}
+		Answer = Line(*Resident, TEXT("cold"));
+	}
+	else if (Option == TEXT("blackmail"))
+	{
+		for (FBCLifeSecret& Known : Mine->Secrets)
+		{
+			const FBCResidentSecret* Secret = Known.bUsed ? nullptr : Data().FindSecret(Known.Id);
+			if (Secret && Secret->Kind == TEXT("blackmail") && (Secret->About == Person.Id || (Secret->About.IsNone() && Secret->Owner == Person.Id)))
+			{
+				Known.bUsed = true;
+				Shift(*Resident, Player.CastId, -40.f);
+				if (Person.Traits.Brave > 0.7f && Person.Traits.Lawful > 0.5f)
+				{
+					Answer = TEXT("Tell them. Tell all of them. I would rather have it said than pay you for it.");
+				}
+				else
+				{
+					const int32 Cents = Person.bRich ? 15000 : Person.IsLawman() ? 7500 : 2500;
+					Player.State->AddMoney(Cents);
+					Resident->SilentUntil = Now() + 30.f;
+					Tell(Player, FString::Printf(TEXT("%s, for silence"), *BCLife::Money(Cents)), false);
+					Answer = TEXT("Take it. Take it and do not come back with another story.");
+				}
+				break;
+			}
+		}
+	}
+	else if (Option == TEXT("heal"))
+	{
+		IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Player.Pawn);
+		const int32 Price = Opinion >= Settings.FriendAt ? Settings.DoctorCents / 2 : Settings.DoctorCents;
+		if (Combatant && Person.bHeals && IsWounded(Player.Pawn) && Player.State->AddMoney(-Price))
+		{
+			Combatant->Heal(Combatant->GetMaxHealth());
+			Raise(TEXT("BC.Event.Life.Tended"), Player.Pawn, Resident->Body.Get(), Resident->Position, Person.Id, static_cast<float>(Price));
+			Answer = TEXT("Hold still. There. Keep it dry, keep it clean, and I never saw you.");
+		}
+	}
+	else if (Option == TEXT("hide"))
+	{
+		if (Opinion >= Settings.HideAt && Hide(*Resident, Player))
+		{
+			return;
+		}
+		Answer = TEXT("Not here. Not now. They are looking this way.");
+	}
+	if (Answer.IsEmpty())
+	{
+		Answer = Line(*Resident, Opinion < -10.f ? TEXT("cold") : TEXT("greet"));
+	}
+	// Threats and gifts raise events, and an event may have ended the talk.
+	if (Resident->Mode == EBCBodyMode::Talking && Resident->Body.IsValid() && Mine->Talk.Resident == Person.Id)
+	{
+		Offer(*Resident, Player, Answer);
+	}
+}
+
+void UBCLifeSubsystem::EndTalk(FName CastId, bool bSayGoodbye)
+{
+	FBCLifeDealings* Mine = Dealings.Find(CastId);
+	if (!Mine || Mine->Talk.Resident.IsNone())
+	{
+		return;
+	}
+	const FName Id = Mine->Talk.Resident;
+	const uint8 Serial = Mine->Talk.Serial;
+	Mine->Talk = FBCLifeTalk();
+	Mine->Talk.Serial = static_cast<uint8>(Serial + 1);
+	if (const FBCLifePlayer* Player = FindPlayerByCast(CastId))
+	{
+		if (UBCLifePlayerComponent* Component = ComponentOf(Player->State))
+		{
+			Component->SetTalk(Mine->Talk);
+		}
+	}
+	FBCResidentState* Resident = Find(Id);
+	if (!Resident || Resident->Mode != EBCBodyMode::Talking)
+	{
+		return;
+	}
+	for (const TPair<FName, FBCLifeDealings>& Pair : Dealings)
+	{
+		if (Pair.Value.Talk.Resident == Id)
+		{
+			// Somebody else is still talking to them.
+			return;
+		}
+	}
+	SetMode(*Resident, EBCBodyMode::Settling);
+	if (IBCAIPerson* Person = Cast<IBCAIPerson>(Resident->Body.Get()))
+	{
+		Person->ReleaseCommand();
+		if (bSayGoodbye && FMath::FRand() < 0.5f)
+		{
+			SayAloud(*Resident, OpinionOf(*Resident, CastId) > UBCLifeSettings::Get().FriendAt ? TEXT("Mind how you go. I mean it.") : TEXT("Well. Good day to you."));
+		}
+	}
+}
+
+void UBCLifeSubsystem::StepTalks()
+{
+	TArray<FName> Over;
+	for (const TPair<FName, FBCLifeDealings>& Pair : Dealings)
+	{
+		if (Pair.Value.Talk.Resident.IsNone())
+		{
+			continue;
+		}
+		const FBCLifePlayer* Player = FindPlayerByCast(Pair.Key);
+		const FBCResidentState* Resident = Find(Pair.Value.Talk.Resident);
+		const APawn* Body = Resident ? Resident->Body.Get() : nullptr;
+		const IBCAIPerson* Person = Cast<IBCAIPerson>(Body);
+		if (!Player || !Person || !Person->IsAliveAndUp() || !IsAble(Player->Pawn) || Player->bInCar || Resident->Mode != EBCBodyMode::Talking || Seconds() - Pair.Value.TalkSince > 75.0
+			|| FVector::DistSquared(Body->GetActorLocation(), Player->Position) > FMath::Square(520.0))
+		{
+			Over.Add(Pair.Key);
+		}
+	}
+	for (const FName CastId : Over)
+	{
+		EndTalk(CastId, false);
+	}
+}
+
+// ---------------------------------------------------------------- hiding
+
+bool UBCLifeSubsystem::Hide(FBCResidentState& Resident, const FBCLifePlayer& Player)
+{
+	IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Player.Pawn);
+	FTransform Spot;
+	bool bInside = false;
+	if (!Character || !FindSpot(Resident.At, TEXT("hide"), BCLife::HashName(Player.CastId), Spot, bInside))
+	{
+		return false;
+	}
+	// Not under the eyes of an officer.
+	IBCAIService* Minds = AI();
+	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
+	{
+		const IBCLawWitnessInterface* Badge = BCLaw::Find<IBCLawWitnessInterface>(*It);
+		if (Badge && Badge->IsLawman() && *It != Resident.Body.Get() && Minds && FVector::DistSquared(It->GetActorLocation(), Player.Position) < FMath::Square(6000.0) && Minds->CanSee(*It, Player.Pawn, 6000.f))
+		{
+			return false;
+		}
+	}
+	EndTalk(Player.CastId, false);
+	SayAloud(Resident, TEXT("In here. Down, and not a sound until I say."));
+	FBCLifeDealings& Mine = Dealings.FindOrAdd(Player.CastId);
+	Mine.HiddenBy = Resident.Data->Id;
+	Mine.HiddenSince = Seconds();
+	Mine.CoolSince = Seconds();
+	Mine.HiddenPawn = Player.Pawn;
+	Mine.HiddenFrom = Player.Position;
+	Character->SetMovementLocked(HideLock, true);
+	if (bInside)
+	{
+		Character->TeleportCharacter(Spot.GetLocation() + FVector(0.0, 0.0, 94.0), Spot.Rotator());
+	}
+	// Replicated by the engine, for late joiners too. The law treats a hidden actor as out of sight.
+	Player.Pawn->SetActorHiddenInGame(true);
+	if (IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Player.Pawn))
+	{
+		Combatant->SetHolstered(true);
+	}
+	Resident.PlanKey = -1;
+	Raise(TEXT("BC.Event.Life.Hidden"), Player.Pawn, Resident.Body.Get(), Player.Position, Resident.Data->Id, 1.f);
+	return true;
+}
+
+void UBCLifeSubsystem::ComeOut(FName CastId)
+{
+	FBCLifeDealings* Mine = Dealings.Find(CastId);
+	if (!Mine || Mine->HiddenBy.IsNone())
+	{
+		return;
+	}
+	const FName Host = Mine->HiddenBy;
+	APawn* Pawn = Mine->HiddenPawn.Get();
+	Mine->HiddenBy = NAME_None;
+	Mine->HiddenPawn.Reset();
+	if (Pawn)
+	{
+		Pawn->SetActorHiddenInGame(false);
+		if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Pawn))
+		{
+			Character->SetMovementLocked(HideLock, false);
+			Character->TeleportCharacter(Mine->HiddenFrom, Pawn->GetActorRotation());
+		}
+		Raise(TEXT("BC.Event.Life.Hidden"), Pawn, nullptr, Mine->HiddenFrom, Host, 0.f);
+	}
+	if (FBCResidentState* Resident = Find(Host))
+	{
+		Resident->PlanKey = -1;
+	}
+}
+
+void UBCLifeSubsystem::StepHidden(float DeltaTime)
+{
+	TArray<FName> Out;
+	for (TPair<FName, FBCLifeDealings>& Pair : Dealings)
+	{
+		FBCLifeDealings& Mine = Pair.Value;
+		if (Mine.HiddenBy.IsNone())
+		{
+			continue;
+		}
+		const FBCLifePlayer* Player = FindPlayerByCast(Pair.Key);
+		const FBCResidentState* Host = Find(Mine.HiddenBy);
+		IBCLawInterface* TheLaw = Law();
+		if (!Mine.HiddenPawn.IsValid() || !Host || !Host->IsAlive() || (Player && (Player->Pawn != Mine.HiddenPawn.Get() || !IsAble(Player->Pawn))) || (Player && TheLaw && TheLaw->GetCustody(Player->State) != EBCCustody::Free))
+		{
+			Out.Add(Pair.Key);
+			continue;
+		}
+		if (!Player || !TheLaw || Seconds() - Mine.CoolSince < 5.0)
+		{
+			// Somebody who lost the connection stays in the cupboard until they are back.
+			continue;
+		}
+		Mine.CoolSince = Seconds();
+		bool bLawNear = false;
+		for (TActorIterator<APawn> It(GetWorld()); It && !bLawNear; ++It)
+		{
+			const IBCLawWitnessInterface* Badge = BCLaw::Find<IBCLawWitnessInterface>(*It);
+			bLawNear = Badge && Badge->IsLawman() && *It != Host->Body.Get() && FVector::DistSquared(It->GetActorLocation(), Mine.HiddenPawn->GetActorLocation()) < FMath::Square(1600.0);
+		}
+		if (bLawNear)
+		{
+			// They stand in the shop and ask questions. Most friends have the nerve.
+			const float Nerve = 0.5f * Host->Data->Traits.Brave + 0.3f * Host->Data->Traits.Loyal + 0.004f * OpinionOf(*Host, Pair.Key);
+			if (FMath::FRand() > 0.82f + 0.25f * Nerve)
+			{
+				Tell(*Player, FString::Printf(TEXT("%s lost their nerve"), *Host->Data->Name), true);
+				Out.Add(Pair.Key);
+			}
+			continue;
+		}
+		if (Player->Heat > 0.6f)
+		{
+			TheLaw->SetHeat(Player->State, FMath::Max(0.f, Player->Heat - 0.4f));
+		}
+		else if (Player->Heat > 0.f)
+		{
+			TheLaw->ClearHeat(Player->State);
+			Tell(*Player, TEXT("They have gone. You can come out."), false);
+		}
+	}
+	for (const FName CastId : Out)
+	{
+		ComeOut(CastId);
+	}
+}
+
+// ---------------------------------------------------------------- secrets
+
+bool UBCLifeSubsystem::LearnSecret(const FBCLifePlayer& Player, FName Id)
+{
+	const FBCResidentSecret* Secret = Data().FindSecret(Id);
+	FBCLifeDealings& Mine = Dealings.FindOrAdd(Player.CastId);
+	if (!Secret || Mine.Secrets.ContainsByPredicate([Id](const FBCLifeSecret& Known) { return Known.Id == Id; }))
+	{
+		return false;
+	}
+	FBCLifeSecret& Known = Mine.Secrets.AddDefaulted_GetRef();
+	Known.Id = Id;
+	Known.Resident = Secret->Owner;
+	Known.bUsed = Emptied.Contains(Id);
+	const FVector Where = Secret->Place.IsNone() ? FVector::ZeroVector : DoorOf(Secret->Place);
+	Raise(TEXT("BC.Event.Life.Secret"), Player.Pawn, nullptr, Where, Id);
+	const FBCResidentData* Owner = Data().Find(Secret->Owner);
+	Tell(Player, FString::Printf(TEXT("You know something about %s"), Owner ? *Owner->Name : TEXT("somebody")), false);
+	return true;
+}
+
+bool UBCLifeSubsystem::SearchSpot(FName Id, FVector& Out) const
+{
+	const FBCResidentSecret* Secret = Data().FindSecret(Id);
+	const UBCDataSubsystem* Files = UBCDataSubsystem::Get(this);
+	const FName Place = !Secret ? NAME_None : Secret->Kind == TEXT("stash") && !Secret->Place.IsNone() ? Secret->Place : Secret->FindAt;
+	const FBCLocation* Location = Files ? Files->FindLocation(Place) : nullptr;
+	if (!Location)
+	{
+		return false;
+	}
+	if (!Secret->Offset.IsNearlyZero())
+	{
+		// The writer has said exactly where.
+		Out = Location->Position + Secret->Offset;
+		const UBCWorldMapBase* Map = UBCWorldMapBase::Get(this);
+		Out.Z = Map && Map->IsReady() ? Map->GetGroundHeight(Out.X, Out.Y) : DoorOf(Place).Z;
+		return true;
+	}
+	const UBCInteractionServiceBase* Buildings = UBCInteractionServiceBase::Get(this);
+	const FBCPlace* Building = Buildings ? Buildings->FindPlace(Place) : nullptr;
+	if (Building)
+	{
+		TArray<const FBCMark*> Fits;
+		for (const TCHAR* Kind : { TEXT("wardrobe"), TEXT("bed"), TEXT("stash"), TEXT("work") })
+		{
+			for (const FBCMark& Mark : Building->Marks)
+			{
+				if (Mark.Kind == Kind)
+				{
+					Fits.Add(&Mark);
+				}
+			}
+			if (Fits.Num() > 0)
+			{
+				Out = Fits[BCLife::HashName(Id) % static_cast<uint32>(Fits.Num())]->Location;
+				return true;
+			}
+		}
+	}
+	Out = DoorOf(Place);
+	return true;
+}
+
+void UBCLifeSubsystem::StepSearchPrompts()
+{
+	UBCInteractionServiceBase* Service = UBCInteractionServiceBase::Get(this);
+	if (!Service)
+	{
+		return;
+	}
+	for (const FBCResidentSecret* Secret : Data().GetSecrets())
+	{
+		const bool bStash = Secret->Kind == TEXT("stash");
+		const bool bSearch = Secret->Find == EBCSecretFind::Search;
+		FVector Where;
+		bool bWanted = false;
+		if ((bStash || bSearch) && !(bStash && Emptied.Contains(Secret->Id)) && Players.Num() > 0 && SearchSpot(Secret->Id, Where))
+		{
+			for (const FBCLifePlayer& Player : Players)
+			{
+				if (FVector::DistSquared(Player.Position, Where) > FMath::Square(3000.0))
+				{
+					continue;
+				}
+				const FBCLifeDealings* Mine = Dealings.Find(Player.CastId);
+				const bool bKnown = Mine && Mine->Secrets.ContainsByPredicate([Secret](const FBCLifeSecret& Known) { return Known.Id == Secret->Id; });
+				// A stash somebody told of, or something that is found by looking.
+				bWanted |= bStash ? bKnown || bSearch : !bKnown;
+			}
+		}
+		TWeakObjectPtr<AActor>* Prompt = SearchPrompts.Find(Secret->Id);
+		if (bWanted && (!Prompt || !Prompt->IsValid()))
+		{
+			AActor* Made = Service->SpawnPrompt(FName(*(PromptPrefix + Secret->Id.ToString())), FText::FromString(bStash ? TEXT("Dig it out") : TEXT("Look closer")), Where + FVector(0.0, 0.0, 60.0), bStash ? 3.f : 1.5f, 220.f, nullptr);
+			if (Made)
+			{
+				SearchPrompts.Add(Secret->Id, Made);
+			}
+		}
+		else if (!bWanted && Prompt)
+		{
+			if (AActor* Old = Prompt->Get())
+			{
+				Old->Destroy();
+			}
+			SearchPrompts.Remove(Secret->Id);
+		}
+	}
+}
+
+void UBCLifeSubsystem::OnPrompt(const FBCEvent& Event)
+{
+	FString Name = Event.Name.ToString();
+	const FBCLifePlayer* Player = FindPlayer(Cast<APawn>(Event.Instigator.Get()));
+	if (Player && Name.RemoveFromStart(PromptPrefix))
+	{
+		Search(*Player, FName(*Name));
+	}
+}
+
+void UBCLifeSubsystem::Search(const FBCLifePlayer& Player, FName Id)
+{
+	const FBCResidentSecret* Secret = Data().FindSecret(Id);
+	FVector Where;
+	if (!Secret || !SearchSpot(Id, Where) || FVector::DistSquared(Player.Pawn->GetActorLocation(), Where) > FMath::Square(450.0))
+	{
+		return;
+	}
+	const bool bStash = Secret->Kind == TEXT("stash");
+	const FBCLifeDealings* Mine = Dealings.Find(Player.CastId);
+	const bool bKnown = Mine && Mine->Secrets.ContainsByPredicate([Id](const FBCLifeSecret& Known) { return Known.Id == Id; });
+	if (bStash && !bKnown && Secret->Find != EBCSecretFind::Search)
+	{
+		// A friend was told of it, this player was not.
+		return;
+	}
+	LearnSecret(Player, Id);
+	if (bStash && !Emptied.Contains(Id))
+	{
+		Emptied.Add(Id);
+		Player.State->AddMoney(Secret->Cents);
+		Raise(TEXT("BC.Event.Life.Stash"), Player.Pawn, nullptr, Where, Id, static_cast<float>(Secret->Cents));
+		Tell(Player, FString::Printf(TEXT("%s, wrapped in newspaper"), *BCLife::Money(Secret->Cents)), false);
+		for (TPair<FName, FBCLifeDealings>& Pair : Dealings)
+		{
+			for (FBCLifeSecret& Known : Pair.Value.Secrets)
+			{
+				Known.bUsed |= Known.Id == Id;
+			}
+		}
+	}
+}
+
+// ---------------------------------------------------------------- what the player is told
+
+void UBCLifeSubsystem::PublishDealings()
+{
+	const float HideAt = UBCLifeSettings::Get().HideAt;
+	for (const FBCLifePlayer& Player : Players)
+	{
+		UBCLifePlayerComponent* Component = ComponentOf(Player.State);
+		if (!Component)
+		{
+			continue;
+		}
+		const FBCLifeDealings& Mine = Dealings.FindOrAdd(Player.CastId);
+		TArray<FBCLifeAcquaintance> List;
+		for (const TSharedPtr<FBCResidentState>& Entry : People)
+		{
+			const FBCResidentState& Resident = *Entry;
+			const bool bWarned = Mine.Warned.Contains(Resident.Data->Id);
+			if (!Resident.Met.Contains(Player.CastId) && !bWarned && !Resident.Data->Family.Contains(Player.CastId))
+			{
+				continue;
+			}
+			FBCLifeAcquaintance& Item = List.AddDefaulted_GetRef();
+			Item.Resident = Resident.Data->Id;
+			// In steps of five: enough for a word in the journal, and it does not trickle over the network every hour.
+			Item.Opinion = static_cast<int8>(FMath::RoundToInt32(OpinionOf(Resident, Player.CastId) / 5.f) * 5);
+			Item.bFavourOpen = Resident.Favour == EBCFavourStage::Asked;
+			Item.bFavourDone = Resident.Favour == EBCFavourStage::Done;
+			Item.bDead = !Resident.IsAlive();
+			Item.bWouldHide = Resident.IsAlive() && OpinionOf(Resident, Player.CastId) >= HideAt;
+			Item.bInformer = bWarned;
+		}
+		Component->SetAcquaintances(List);
+		Component->SetSecrets(Mine.Secrets);
+		Component->SetHiddenBy(Mine.HiddenBy);
+	}
+}

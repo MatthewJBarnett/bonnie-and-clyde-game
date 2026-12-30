@@ -73,6 +73,8 @@ struct BCCORE_API FBCMinigameRequest
 	/** Used when bPlaced: middle of the table, front of the safe (X out of the door), firing line (X down the range). */
 	UPROPERTY(BlueprintReadWrite, Category = "Minigame") FTransform Transform;
 	UPROPERTY(BlueprintReadWrite, Category = "Minigame") bool bPlaced = false;
+	/** False when a table and chairs stand there already. */
+	UPROPERTY(BlueprintReadWrite, Category = "Minigame") bool bNeedsFurniture = true;
 	/** 1 easy to 5. */
 	UPROPERTY(BlueprintReadWrite, Category = "Minigame") int32 Difficulty = 1;
 	/** Seconds; 0 for no limit. */
@@ -106,6 +108,9 @@ struct BCCORE_API FBCMinigameRequest
 	UPROPERTY(BlueprintReadWrite, Category = "Minigame") FString Title;
 	/** A text to learn and say, instead of writing one. */
 	UPROPERTY(BlueprintReadWrite, Category = "Minigame") TArray<FString> Lines;
+
+	/** Poem: the words will not keep still. For fever and drink. */
+	UPROPERTY(BlueprintReadWrite, Category = "Minigame") bool bScramble = false;
 
 	/** Race: the gates in order, world space. */
 	UPROPERTY(BlueprintReadWrite, Category = "Minigame") TArray<FVector> Points;

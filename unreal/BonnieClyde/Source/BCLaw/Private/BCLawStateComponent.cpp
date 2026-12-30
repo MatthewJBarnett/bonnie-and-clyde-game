@@ -1,7 +1,9 @@
 #include "BCLawStateComponent.h"
 
 #include "BCDataSubsystem.h"
+#include "BCGameFramework.h"
 #include "BCLawCourts.h"
+#include "BCLawCustody.h"
 #include "BCLawDirector.h"
 #include "BCLawHunter.h"
 #include "BCLawPlayerComponent.h"
@@ -10,7 +12,10 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerState.h"
+#include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 
@@ -28,6 +33,7 @@ void UBCLawStateComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawStateComponent, CutLines, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawStateComponent, Calls, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawStateComponent, Verdicts, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawStateComponent, Alarms, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawStateComponent, Notices, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawStateComponent, HunterStage, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawStateComponent, HunterExpects, Params);
@@ -41,6 +47,19 @@ void UBCLawStateComponent::BeginPlay()
 		// What was said before we came in is history.
 		LastNoticeId = Notices.Last().Id;
 	}
+	if (UBCInteractionServiceBase* Prompts = UBCInteractionServiceBase::Get(this))
+	{
+		Prompts->RegisterProvider(this);
+	}
+}
+
+void UBCLawStateComponent::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (UBCInteractionServiceBase* Prompts = UBCInteractionServiceBase::Get(this))
+	{
+		Prompts->UnregisterProvider(this);
+	}
+	Super::EndPlay(Reason);
 }
 
 UBCLawSubsystem* UBCLawStateComponent::GetServer() const
@@ -138,6 +157,21 @@ void UBCLawStateComponent::SetHunter(int32 Stage, FName Expects)
 	}
 }
 
+void UBCLawStateComponent::RingAlarm(FName Place, const FVector& Location, float Seconds)
+{
+	FBCLawAlarm Alarm;
+	Alarm.Place = Place;
+	Alarm.Location = Location;
+	Alarm.Until = static_cast<float>(GetWorld()->GetTimeSeconds()) + Seconds;
+	Alarms.Add(Alarm);
+	if (Alarms.Num() > 3)
+	{
+		Alarms.RemoveAt(0);
+	}
+	MARK_PROPERTY_DIRTY_FROM_NAME(UBCLawStateComponent, Alarms, this);
+	OnRep_Any();
+}
+
 // ---- Service, server side
 
 void UBCLawStateComponent::ReportCrime(const FBCCrimeReport& Report)
@@ -204,11 +238,11 @@ void UBCLawStateComponent::ClearHeat(const APlayerState* Player)
 	}
 }
 
-void UBCLawStateComponent::SetSuppressed(FName Reason, bool bSuppressed)
+void UBCLawStateComponent::SetSuppressed(FName Reason, bool bSuppressed, const APlayerState* Who)
 {
 	if (UBCLawSubsystem* Law = GetServer())
 	{
-		Law->SetSuppressed(Reason, bSuppressed);
+		Law->SetSuppressed(Reason, bSuppressed, Who);
 	}
 }
 
@@ -222,30 +256,6 @@ void UBCLawStateComponent::SpawnPolice(FName Agency, const FVector& Near, int32 
 		{
 			Law->Director().SpawnNear(Kind, Near, 120.f, nullptr, nullptr);
 		}
-	}
-}
-
-void UBCLawStateComponent::RegisterCrowd(UObject* Crowd)
-{
-	if (UBCLawSubsystem* Law = GetServer())
-	{
-		Law->Crowd = Crowd;
-	}
-}
-
-void UBCLawStateComponent::RegisterRoad(const TArray<FVector>& Points, float Width, bool bDirt)
-{
-	if (UBCLawSubsystem* Law = GetServer())
-	{
-		Law->RegisterRoad(Points, Width, bDirt);
-	}
-}
-
-void UBCLawStateComponent::FinishRoads()
-{
-	if (UBCLawSubsystem* Law = GetServer())
-	{
-		Law->FinishRoads();
 	}
 }
 
@@ -328,3 +338,141 @@ FName UBCLawStateComponent::GetRegion(const FVector& Location) const
 {
 	return BCLawTables::GetRegion(Location);
 }
+
+// ---- Things to do
+
+#define LOCTEXT_NAMESPACE "BCLaw"
+
+const UBCLawPlayerComponent* UBCLawStateComponent::FindPlayer(const AActor* Character) const
+{
+	const APawn* Pawn = Cast<APawn>(Character);
+	const AGameStateBase* GameState = GetWorld() ? GetWorld()->GetGameState() : nullptr;
+	if (!Pawn || !GameState)
+	{
+		return nullptr;
+	}
+	const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Pawn);
+	const FName CastId = Person ? Person->GetCastId() : FName();
+	for (const APlayerState* Player : GameState->PlayerArray)
+	{
+		const ABCPlayerState* Known = Cast<ABCPlayerState>(Player);
+		if (Player && (Player->GetPawn() == Pawn || (Known && !CastId.IsNone() && Known->CastId == CastId)))
+		{
+			return Player->FindComponentByClass<UBCLawPlayerComponent>();
+		}
+	}
+	return nullptr;
+}
+
+void UBCLawStateComponent::AddOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const
+{
+	const UBCLawPlayerComponent* Mine = FindPlayer(By);
+	if (!Mine || Mine->Custody != EBCCustody::Free)
+	{
+		return;
+	}
+	const auto Add = [&Out](FName Action, const FText& Label, float Hold, bool bCrime) -> FBCInteractOption&
+	{
+		FBCInteractOption& Option = Out.AddDefaulted_GetRef();
+		Option.Action = Action;
+		Option.Label = Label;
+		Option.Hold = Hold;
+		Option.bCrime = bCrime;
+		return Option;
+	};
+	const auto Dollars = [](int32 Cents) { return FText::AsNumber(Cents / 100); };
+	const ABCPlayerState* Purse = Cast<ABCPlayerState>(Mine->GetOwner());
+
+	if (Target.Actor)
+	{
+		const UBCLawPlayerComponent* Friend = FindPlayer(Target.Actor);
+		if (Friend && Friend != Mine && Friend->Custody == EBCCustody::Held)
+		{
+			Add(TEXT("law_free"), LOCTEXT("Free", "Pull them loose"), 3.f, true).Order = -5;
+			return;
+		}
+		const IBCAIPerson* Person = Cast<IBCAIPerson>(Target.Actor.Get());
+		if (Person && Person->GetFaction() == EBCAIFaction::Police && Person->IsAliveAndUp() && Mine->BribePrice > 0)
+		{
+			FBCInteractOption& Option = Add(TEXT("law_bribe"), FText::Format(LOCTEXT("Bribe", "Slip him ${0}"), Dollars(Mine->BribePrice)), 0.7f, true);
+			Option.Range = 330.f;
+			if (Purse && Purse->Money < Mine->BribePrice)
+			{
+				Option.Refusal = LOCTEXT("Poor", "Not enough money");
+			}
+		}
+		return;
+	}
+	if (Target.Fixture == 0)
+	{
+		return;
+	}
+	if (const AGameStateBase* GameState = GetWorld()->GetGameState())
+	{
+		for (const APlayerState* Player : GameState->PlayerArray)
+		{
+			const UBCLawPlayerComponent* Prisoner = Player ? Player->FindComponentByClass<UBCLawPlayerComponent>() : nullptr;
+			if (Prisoner && Prisoner->CellDoor == Target.Fixture)
+			{
+				if (Prisoner == Mine)
+				{
+					return;
+				}
+				Add(TEXT("law_open_cell"), FText::Format(LOCTEXT("OpenCell", "Get {0} out"), FText::FromString(Player->GetPlayerName())), 6.f, true).Order = -5;
+				return;
+			}
+		}
+	}
+	const UBCInteractionServiceBase* Houses = Mine->GreasePrice > 0 && Mine->Heat10 < 10 ? UBCInteractionServiceBase::Get(this) : nullptr;
+	const FBCMark* Mark = Houses ? Houses->FindMark(Target.Fixture) : nullptr;
+	if (Mark && Mark->Role == TEXT("desk_sergeant"))
+	{
+		FBCInteractOption& Option = Add(TEXT("law_grease"), FText::Format(LOCTEXT("Grease", "Have your file lost for ${0}"), Dollars(Mine->GreasePrice)), 0.8f, true);
+		if (Purse && Purse->Money < Mine->GreasePrice)
+		{
+			Option.Refusal = LOCTEXT("Poor", "Not enough money");
+		}
+	}
+}
+
+bool UBCLawStateComponent::RunAction(const FBCInteractTarget& Target, APawn* By, FName Action, int32 Payload, FText& OutMessage, bool& bOutWorked)
+{
+	const bool bMine = Action == TEXT("law_free") || Action == TEXT("law_bribe") || Action == TEXT("law_open_cell") || Action == TEXT("law_grease");
+	UBCLawSubsystem* Law = bMine ? GetServer() : nullptr;
+	bOutWorked = false;
+	FBCOutlaw* Me = Law ? Law->OutlawOf(By) : nullptr;
+	if (!Me)
+	{
+		return bMine;
+	}
+	if (Action == TEXT("law_free"))
+	{
+		FBCOutlaw* Friend = Law->OutlawOf(Target.Actor);
+		bOutWorked = Friend && Friend->Custody == EBCCustody::Held && Law->Custody().Free(*Me, *Friend);
+	}
+	else if (Action == TEXT("law_open_cell"))
+	{
+		FBCOutlaw* Friend = Law->Custody().PrisonerBehind(Target.Fixture);
+		bOutWorked = Friend && Law->Custody().Free(*Me, *Friend);
+	}
+	else if (Action == TEXT("law_bribe"))
+	{
+		// Only men the law system sent out have a price; the others are too frightened of their captain.
+		FBCLawMan* Officer = Law->Director().FindMan(Target.Actor);
+		bOutWorked = Officer && Law->Custody().Bribe(*Me, Officer);
+		if (!bOutWorked)
+		{
+			OutMessage = LOCTEXT("NotForSale", "He looks straight through you.");
+		}
+	}
+	else
+	{
+		const UBCInteractionServiceBase* Houses = UBCInteractionServiceBase::Get(this);
+		const FBCMark* Mark = Houses ? Houses->FindMark(Target.Fixture) : nullptr;
+		const FBCPlace* Station = Mark && Houses->GetPlaces().IsValidIndex(Mark->Building) ? &Houses->GetPlaces()[Mark->Building] : nullptr;
+		bOutWorked = Station && Mark->Role == TEXT("desk_sergeant") && Law->Custody().GreaseDesk(*Me, Station->Id);
+	}
+	return true;
+}
+
+#undef LOCTEXT_NAMESPACE

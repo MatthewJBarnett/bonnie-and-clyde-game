@@ -259,9 +259,7 @@ void ABCVehicle::TickSimulate(float DeltaSeconds)
 		Input.Brake = FMath::Max(Input.Brake, -Input.Throttle);
 		Input.Throttle = 0.f;
 	}
-	const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
-	WetnessNow = Service ? Service->GetWetness() : 0.f;
-	Movement->SetGripFactors(StyleMod(Driver, TEXT("vehicleGrip")) * (bBoost ? static_cast<float>(BoostFactors.Y) : 1.f), WetnessNow);
+	Movement->SetGripFactors(StyleMod(Driver, TEXT("vehicleGrip")) * (bBoost ? static_cast<float>(BoostFactors.Y) : 1.f) * IceGrip, WetnessNow);
 	Movement->SetPower(Power);
 	Movement->SetDrive(Input.Throttle, Input.Brake, Input.Steer, Input.bHandbrake);
 	Movement->TickRoad(DeltaSeconds);
@@ -311,9 +309,12 @@ void ABCVehicle::FillMove(FBCVehicleMove& Out) const
 void ABCVehicle::Publish(float DeltaSeconds)
 {
 	const UBCVehicleSettings& Settings = UBCVehicleSettings::Get();
-	const bool bDriven = GetOccupant(0) != nullptr;
+	const APawn* Driver = GetOccupant(0);
+	const bool bDriven = Driver != nullptr;
+	// Positions are interpolated with their speeds, so half the rate looks the same for a computer driver.
+	const float Rate = !bDriven ? 12.f : Driver->IsPlayerControlled() ? Settings.MovesPerSecond : Settings.MovesPerSecond * 0.5f;
 	PublishTimer += DeltaSeconds;
-	if (PublishTimer < 1.f / FMath::Max(1.f, bDriven ? Settings.MovesPerSecond : 12.f))
+	if (PublishTimer < 1.f / FMath::Max(1.f, Rate))
 	{
 		return;
 	}
@@ -420,7 +421,8 @@ void ABCVehicle::TickFollow(float DeltaSeconds)
 	}
 
 	const UBCVehicleSettings& Settings = UBCVehicleSettings::Get();
-	const double Delay = HasAuthority() ? 0.04 : Settings.InterpolationDelay;
+	// A host looks at the car as well and wants it smooth; a server without a screen wants it fresh.
+	const double Delay = GetNetMode() == NM_DedicatedServer ? 0.04 : HasAuthority() ? 0.07 : static_cast<double>(Settings.InterpolationDelay);
 	const double Time = GetWorld()->GetTimeSeconds() + ClockOffset - Delay;
 	int32 Next = INDEX_NONE;
 	for (int32 i = 0; i < Track.Num(); ++i)
@@ -587,6 +589,7 @@ void ABCVehicle::Correct()
 {
 	NetState.Epoch++;
 	NetState.Time = FMath::Max(1u, ClockMs());
+	NetState.Bits = 0;
 	const FVector Slowed = FVector(NetState.Velocity) * 0.5;
 	NetState.Velocity = Slowed;
 	NetState.SetSpin(FVector::ZeroVector);
@@ -594,6 +597,19 @@ void ABCVehicle::Correct()
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, NetState, this);
 	ForceNetUpdate();
 	// The server drives on from the last good place until the driver has caught up.
+	SetMode(EBCVehicleMode::Simulate);
+	SnapTo(NetState, true);
+}
+
+void ABCVehicle::Impose(const FVector& Velocity)
+{
+	NetState.Epoch++;
+	NetState.Time = FMath::Max(1u, ClockMs());
+	NetState.Bits = 0;
+	NetState.Velocity = Velocity;
+	bMovesThisEpoch = false;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, NetState, this);
+	ForceNetUpdate();
 	SetMode(EBCVehicleMode::Simulate);
 	SnapTo(NetState, true);
 }

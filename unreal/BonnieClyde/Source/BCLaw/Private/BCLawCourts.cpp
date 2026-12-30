@@ -273,7 +273,7 @@ void FBCLawCourts::Load(const FJsonObject& Root)
 			Rumour.Weight = static_cast<float>(Weight);
 			for (const auto& Pair : (*Arrivals)->Values)
 			{
-				Rumour.Arrivals.Add(FName(*FString(Pair.Key)), Pair.Value->AsNumber());
+				Rumour.Arrivals.Add(FName(*Pair.Key), Pair.Value->AsNumber());
 			}
 		}
 	}

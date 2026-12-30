@@ -23,7 +23,7 @@ mission(C,'st_25_inner_tube','The Inner Tube','14 January 1934','st_24_cumies_bi
   st('sneak',{at:'eastham_culvert',detectors:['kennel'],objective:'Bonnie: go in on your good leg. The culvert is under the road',failIf:[{detected:true}],limp:true,say:`bonnie: One foot. Then the other foot. Then the first one again. That's all walking is.`}),
   st('plant',{item:'tyre_kit',at:F('eastham_culvert',0,2),objective:'Push the tube up under the bridge timbers, left-hand side'}),
   use(F('eastham_culvert',4,10),'Lie flat','A horse is coming',{hold:5,music:null,say:`rider: Who's there?
-   rider: ...Fog. I'm talking to fog. Eleven years, and I'm talking to it.`,spawn:[ped('rider','guard',R('eastham_culvert',18,2),{name:'Rider',behavior:'wander',faction:'civilian',essential:true})]}),
+   rider: ...Fog. I'm talking to fog. Nine years, and I'm talking to it.`,spawn:[ped('rider','guard',R('eastham_culvert',18,2),{name:'Rider',behavior:'wander',faction:'civilian',essential:true})]}),
   st('lose',{key:'rider',distance:60,objective:'Slip away while he is talking to it',failIf:[{detected:true}]}),
   swap('clyde',{checkpoint:true}),
   st('escort',{key:'dolan',at:'huntsville_diner',objective:'Take Kittredge back before his nerve goes',inVehicle:true,say:`dolan: What if it's all a trap?

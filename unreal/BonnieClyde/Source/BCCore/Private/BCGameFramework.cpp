@@ -13,6 +13,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerStart.h"
+#include "Interfaces/BCWorldGenInterface.h"
 #include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
 
@@ -437,9 +438,15 @@ FTransform ABCGameMode::FindSpawnTransform(const AController* NewPlayer, const A
 	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
 	if (const FBCLocation* Location = Data ? Data->FindLocation(SpawnLocation) : nullptr)
 	{
+		// The ground here may not be loaded: the host streams only what lies around players. The map data knows its height all the same.
 		Place = Location->Position;
 		FHitResult Ground;
-		if (World->LineTraceSingleByChannel(Ground, Place + FVector(0.0, 0.0, 50000.0), Place - FVector(0.0, 0.0, 50000.0), ECC_WorldStatic))
+		const UBCWorldMapBase* Map = UBCWorldMapBase::Get(this);
+		if (Map && Map->IsReady())
+		{
+			Place.Z = Map->GetGroundHeight(Place.X, Place.Y) + HalfHeight + 4.0;
+		}
+		else if (World->LineTraceSingleByChannel(Ground, Place + FVector(0.0, 0.0, 50000.0), Place - FVector(0.0, 0.0, 50000.0), ECC_WorldStatic))
 		{
 			Place = Ground.ImpactPoint + FVector(0.0, 0.0, HalfHeight + 4.0);
 		}

@@ -114,6 +114,8 @@ private:
 
 	/** Pieces with a group, found when play begins. */
 	UPROPERTY(Transient) TArray<TObjectPtr<UInstancedStaticMeshComponent>> Grouped;
+	/** Their groups, same order. */
+	TArray<FName> GroupNames;
 	bool bPlaceShut = false;
 	bool bPlaceBurnt = false;
 	bool bPlaceBoarded = false;

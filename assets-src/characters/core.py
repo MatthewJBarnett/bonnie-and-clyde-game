@@ -112,3 +112,12 @@ def relax(P, F, sdf, free, it=30, w=.5, L=None):
     for i in range(it):
         d = (L @ P - P) * w * f; g = grad(sdf, P[ix]); dd = d[ix]; dd -= g * (dd * g).sum(1, keepdims=True); q = P[ix] + dd; P[ix] = q - g * (sdf(q) * np.minimum(f[ix, 0] * 1.0, 1))[:, None]
     return P
+
+def relax_len(P, F, sdf, w, it=20, pw=1.0, step=.5):
+    """like relax, but long edges pull harder, so that stretched faces share out evenly"""
+    e = np.unique(np.sort(edges(F), 1), axis=0); n = len(P); ix = np.where(w > 0)[0]; use = (w[e[:, 0]] > 0) | (w[e[:, 1]] > 0); e = e[use]; P = P.copy(); wt = np.asarray(w, 'f8')[:, None]
+    for _ in range(it):
+        d = P[e[:, 1]] - P[e[:, 0]]; l = (np.linalg.norm(d, axis=1) + 1e-6) ** pw; A_ = np.zeros((n, 3)); B_ = np.zeros(n)
+        for a, b, s in ((0, 1, 1), (1, 0, -1)): np.add.at(A_, e[:, a], d * (s * l)[:, None]); np.add.at(B_, e[:, a], l)
+        m = (A_ / np.maximum(B_, 1e-9)[:, None]) * step * wt; g = grad(sdf, P[ix]); m = m[ix]; m -= g * (m * g).sum(1, keepdims=True); q = P[ix] + m; P[ix] = q - g * (sdf(q) * np.minimum(wt[ix, 0] * 2, 1))[:, None]
+    return P

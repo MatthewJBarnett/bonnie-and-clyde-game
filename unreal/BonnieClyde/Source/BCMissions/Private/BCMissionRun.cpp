@@ -1,0 +1,229 @@
+#include "BCMissionRun.h"
+
+#include "BCEventSubsystem.h"
+#include "BCMissionWorld.h"
+#include "BCMissionsComponent.h"
+#include "Engine/World.h"
+#include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerState.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Net/UnrealNetwork.h"
+
+ABCMissionRun::ABCMissionRun()
+{
+	bReplicates = true;
+	bAlwaysRelevant = true;
+	SetNetUpdateFrequency(10.f);
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickInterval = 0.1f;
+}
+
+void ABCMissionRun::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	// One small actor per mission: compared ten times a second at most, so that no change can be forgotten.
+	DOREPLIFETIME(ABCMissionRun, MissionId);
+	DOREPLIFETIME(ABCMissionRun, Serial);
+	DOREPLIFETIME(ABCMissionRun, Phase);
+	DOREPLIFETIME(ABCMissionRun, StageIndex);
+	DOREPLIFETIME(ABCMissionRun, Members);
+	DOREPLIFETIME(ABCMissionRun, Leader);
+	DOREPLIFETIME(ABCMissionRun, Star);
+	DOREPLIFETIME(ABCMissionRun, Markers);
+	DOREPLIFETIME(ABCMissionRun, Uses);
+	DOREPLIFETIME(ABCMissionRun, Count);
+	DOREPLIFETIME(ABCMissionRun, Needed);
+	DOREPLIFETIME(ABCMissionRun, TimerEnd);
+	DOREPLIFETIME(ABCMissionRun, Meter);
+	DOREPLIFETIME(ABCMissionRun, MeterLabel);
+	DOREPLIFETIME(ABCMissionRun, Speech);
+	DOREPLIFETIME(ABCMissionRun, Ballot);
+	DOREPLIFETIME(ABCMissionRun, Scene);
+	DOREPLIFETIME(ABCMissionRun, SkipVotes);
+	DOREPLIFETIME(ABCMissionRun, SkipSerial);
+	DOREPLIFETIME(ABCMissionRun, Music);
+	DOREPLIFETIME(ABCMissionRun, Grade);
+	DOREPLIFETIME(ABCMissionRun, Result);
+}
+
+void ABCMissionRun::BeginPlay()
+{
+	Super::BeginPlay();
+	if (UBCMissionsComponent* Component = UBCMissionsComponent::Get(this))
+	{
+		Component->RegisterRun(this);
+	}
+	if (!HasAuthority())
+	{
+		// Clients only answer to what arrives.
+		SetActorTickEnabled(false);
+		Refresh();
+	}
+}
+
+void ABCMissionRun::Refresh()
+{
+	OnRep_Phase();
+	OnRep_Stage();
+	OnRep_Members();
+}
+
+void ABCMissionRun::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (HasAuthority() && Reason == EEndPlayReason::Destroyed && Phase != EBCRunPhase::Over)
+	{
+		ReleaseEverybody();
+		ReleaseEverything(true);
+	}
+	if (UBCMissionsComponent* Component = UBCMissionsComponent::Get(this))
+	{
+		Component->UnregisterRun(this);
+	}
+	Super::EndPlay(Reason);
+}
+
+void ABCMissionRun::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (HasAuthority() && bBegun)
+	{
+		ServerTick(DeltaSeconds);
+	}
+}
+
+float ABCMissionRun::GetServerTime() const
+{
+	const AGameStateBase* State = GetWorld() ? GetWorld()->GetGameState() : nullptr;
+	return State ? static_cast<float>(State->GetServerWorldTimeSeconds()) : 0.f;
+}
+
+const FBCMissionDef* ABCMissionRun::GetDef() const
+{
+	if (Def)
+	{
+		return Def;
+	}
+	const UBCMissionsComponent* Component = UBCMissionsComponent::Get(this);
+	return Component ? Component->GetLibrary().Find(MissionId) : nullptr;
+}
+
+const FBCStageDef* ABCMissionRun::GetStage() const
+{
+	const FBCMissionDef* Data = GetDef();
+	return Data && Data->Stages.IsValidIndex(StageIndex) ? &Data->Stages[StageIndex] : nullptr;
+}
+
+bool ABCMissionRun::IsMember(const APlayerState* Player) const
+{
+	return Player && Members.Contains(Player);
+}
+
+const FBCMissionUse* ABCMissionRun::FindUse(const AActor* Actor) const
+{
+	return Actor ? Uses.FindByPredicate([Actor](const FBCMissionUse& Use) { return Use.Actor == Actor; }) : nullptr;
+}
+
+FString ABCMissionRun::GetObjectiveText() const
+{
+	const FBCStageDef* Stage = GetStage();
+	if (!Stage || Phase != EBCRunPhase::Playing)
+	{
+		return FString();
+	}
+	if (!Stage->Objective.IsEmpty())
+	{
+		return Stage->Objective;
+	}
+	switch (Stage->Type)
+	{
+	case EBCStageType::Dialogue: return Markers.Num() > 0 && !Markers[0].Label.IsEmpty() ? TEXT("Talk to ") + Markers[0].Label : FString();
+	case EBCStageType::Choice: return Stage->Prompt;
+	case EBCStageType::Interact: return Stage->Prompt;
+	case EBCStageType::Enter: return TEXT("Get in the car");
+	case EBCStageType::Escape: return TEXT("Lose the law");
+	case EBCStageType::Goto: return TEXT("Go to the marked place");
+	default: return FString();
+	}
+}
+
+void ABCMissionRun::OnRep_Phase()
+{
+	if (Phase == SeenPhase || !HasActorBegunPlay())
+	{
+		return;
+	}
+	const bool bFirst = SeenPhase == EBCRunPhase::Over;
+	SeenPhase = Phase;
+	if (UBCMissionsComponent* Component = UBCMissionsComponent::Get(this))
+	{
+		Component->OnRunPhase(this, bFirst);
+	}
+}
+
+void ABCMissionRun::OnRep_Stage()
+{
+	if (StageIndex == SeenStage || !HasActorBegunPlay())
+	{
+		return;
+	}
+	const bool bFirst = SeenStage == INDEX_NONE;
+	SeenStage = StageIndex;
+	if (UBCMissionsComponent* Component = UBCMissionsComponent::Get(this))
+	{
+		Component->OnRunStage(this, bFirst);
+	}
+}
+
+void ABCMissionRun::OnRep_Members()
+{
+	if (!HasActorBegunPlay())
+	{
+		return;
+	}
+	// The music and the line of the moment belong to somebody who has only just joined, too.
+	HeardMusic = NAME_None;
+	OnRep_Music();
+	OnRep_Speech();
+	OnRep_Phase();
+}
+
+void ABCMissionRun::OnRep_Speech()
+{
+	if (!HasActorBegunPlay())
+	{
+		return;
+	}
+	UBCMissionsComponent* Component = UBCMissionsComponent::Get(this);
+	if (!Component || !Component->IsLocalMember(this))
+	{
+		return;
+	}
+	if (Speech.Serial == HeardSpeech)
+	{
+		return;
+	}
+	HeardSpeech = Speech.Serial;
+	Component->OnRunSpeech(this);
+}
+
+void ABCMissionRun::OnRep_Music()
+{
+	UBCMissionsComponent* Component = UBCMissionsComponent::Get(this);
+	const bool bMember = Component && Component->IsLocalMember(this);
+	const FName Wanted = bMember && Phase != EBCRunPhase::Over ? Music : NAME_None;
+	if (!HasActorBegunPlay() || (Wanted == HeardMusic && bMember == bWasMember))
+	{
+		return;
+	}
+	// Somebody else's mission makes no sound here.
+	if (bMember || bWasMember)
+	{
+		if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+		{
+			Events->Broadcast(FGameplayTag::RequestGameplayTag(TEXT("BC.Event.MissionFX.Music"), false), this, nullptr, FVector::ZeroVector, Wanted);
+		}
+	}
+	HeardMusic = Wanted;
+	bWasMember = bMember;
+}

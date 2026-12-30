@@ -1,6 +1,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/HitResult.h"
+#include "Engine/TimerHandle.h"
 #include "GameFramework/Actor.h"
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCombatInterface.h"
@@ -107,6 +109,8 @@ public:
 
 	const FBCDoorState& GetDoorState() const { return State; }
 	bool IsOutsideDoor() const { return Setup.bOutside; }
+	/** Server: a save was loaded while the door was standing here. */
+	void RestoreDoor(const FBCDoorState& Saved);
 
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -127,6 +131,7 @@ private:
 	void SetPawnsBlocked(bool bBlocked);
 	bool IsAnyoneInTheWay() const;
 	EBCDoorPose OpenAwayFrom(const AActor* By) const;
+	bool CanOpen(const AActor* By) const;
 	bool IsStrong() const { return Setup.LockLevel >= 3; }
 	void CloseAfterPeople();
 	void EndPrediction();

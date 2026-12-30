@@ -117,7 +117,7 @@ bool UBCBrainComponent::FindEnemy()
 	float BestScore = TNumericLimits<float>::Max();
 	for (AActor* Other : Candidates)
 	{
-		if (!IsEnemy(Other) || !Perception->CanSee(Person.Get(), Other, 9000.f * Perception->GetVisibility(), -0.2f))
+		if (!IsEnemy(Other) || !Perception->CanSee(Person.Get(), Other, 9000.f * Perception->GetVisibility(Person->GetActorLocation()), -0.2f))
 		{
 			continue;
 		}
@@ -194,7 +194,7 @@ void UBCBrainComponent::WatchEnemy(float DeltaTime)
 	AActor* Target = Enemy.Get();
 	UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
 	const bool bBefore = bSeesEnemy;
-	bSeesEnemy = Perception->CanSee(Person.Get(), Target, 10000.f * Perception->GetVisibility(), -1.f);
+	bSeesEnemy = Perception->CanSee(Person.Get(), Target, 10000.f * Perception->GetVisibility(Person->GetActorLocation()), -1.f);
 	if (bSeesEnemy)
 	{
 		LastSeen = Target->GetActorLocation();

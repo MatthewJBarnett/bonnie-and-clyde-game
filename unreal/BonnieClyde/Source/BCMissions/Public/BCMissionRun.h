@@ -1,0 +1,427 @@
+#pragma once
+
+#include "BCMissionDef.h"
+#include "BCMissionTypes.h"
+#include "BCTypes.h"
+#include "GameFramework/Info.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCMinigamesInterface.h"
+#include "Interfaces/BCVehiclesInterface.h"
+#include "BCMissionRun.generated.h"
+
+class ABCMissionProp;
+class APawn;
+class UBCMissionsComponent;
+
+/** One person, car or thing a mission made or borrowed. Server only. */
+struct FBCMissionSlot
+{
+	enum class EState : uint8
+	{
+		/** Known, but nobody is near enough for it to exist. */
+		Waiting,
+		Live,
+		/** Taken along, sent away, or finished with. */
+		Gone,
+		Lost
+	};
+
+	FName Key;
+	/** Points into the mission's data, which outlives the run. Null for companions. */
+	const FBCSpawnDef* Def = nullptr;
+	EState State = EState::Waiting;
+	TWeakObjectPtr<AActor> Actor;
+	FVector Place = FVector::ZeroVector;
+	float Yaw = 0.f;
+	/** The key is a person one of the members plays: no copy is made. */
+	bool bPlayed = false;
+	FName Resident;
+	bool bHostile = false;
+	/** For cars that come back from a checkpoint. */
+	FBCVehicleRecord Record;
+	bool bHasRecord = false;
+	/** Place is where it really stood, height included. */
+	bool bExact = false;
+	/** The driver from the data has taken the wheel once. */
+	bool bDriverIn = false;
+	/** Seat to take in another slot's car as soon as both exist. */
+	FName RideKey;
+	int32 RideSeat = INDEX_NONE;
+
+	/** What the run has told it to do. */
+	enum class EOrder : uint8 { None, Tail, Path, Hold };
+	EOrder Order = EOrder::None;
+	TWeakObjectPtr<AActor> Leader;
+	TArray<FVector> Route;
+	int32 RouteStep = 0;
+	/** Metres per second; 0 for a natural pace. */
+	float Pace = 0.f;
+	bool bArrived = false;
+	bool bWaitForUs = false;
+	double NextThink = 0.0;
+	double NearSince = -1.0;
+
+	/** 0 to 1. */
+	float Suspicion = 0.f;
+};
+
+/** Everything needed to begin again from a stage. Server only. */
+struct FBCMissionCheckpoint
+{
+	struct FPerson
+	{
+		FName CastId;
+		FTransform Transform;
+		FName VehicleKey;
+		int32 Seat = INDEX_NONE;
+		TArray<FBCLoadoutEntry> Loadout;
+		FName Equipped;
+	};
+
+	bool bValid = false;
+	int32 Stage = 0;
+	TArray<FBCMissionSlot> Slots;
+	TArray<FPerson> People;
+	FBCEffectsDef Pending;
+	TMap<FName, int32> Carried;
+	FName Ending;
+	FString EndingText;
+	FName Music;
+	FName Grade;
+	FName Weather;
+	float Seconds = 0.f;
+	int32 Kills = 0;
+	int32 Shots = 0;
+	int32 Hits = 0;
+	float CarHealth = 1.f;
+	bool bHurt = false;
+	bool bDetected = false;
+	float Hour = -1.f;
+	float Heat = 0.f;
+	bool bLimp = false;
+	bool bDisarmed = false;
+};
+
+/**
+ * One mission or encounter being played by up to six people. The server runs it; everybody receives the state below in full, so that somebody who joins
+ * late sees the same task, line, question and scene. Always relevant: it is a few hundred bytes and changes every few seconds.
+ */
+UCLASS()
+class BCMISSIONS_API ABCMissionRun : public AInfo
+{
+	GENERATED_BODY()
+
+public:
+	ABCMissionRun();
+
+	// ---- Any machine
+	const FBCMissionDef* GetDef() const;
+	/** Null before it starts and after the last stage. */
+	const FBCStageDef* GetStage() const;
+	bool IsMember(const APlayerState* Player) const;
+	bool IsViewer(const APlayerState* Player) const { return Scene.Serial != 0 && Scene.Viewers.Contains(Player); }
+	/** What to do now, with a default for stages without a text. */
+	FString GetObjectiveText() const;
+	float GetServerTime() const;
+	float GetTimeLeft() const { return TimerEnd > 0.f ? FMath::Max(0.f, TimerEnd - GetServerTime()) : -1.f; }
+	const FBCMissionUse* FindUse(const AActor* Actor) const;
+	int32 GetMissionIndex() const { return Serial; }
+
+	UPROPERTY(ReplicatedUsing = OnRep_Phase) FName MissionId;
+	/** Tells runs of the same mission apart. */
+	UPROPERTY(Replicated) int32 Serial = 0;
+	UPROPERTY(ReplicatedUsing = OnRep_Phase) EBCRunPhase Phase = EBCRunPhase::Preparing;
+	UPROPERTY(ReplicatedUsing = OnRep_Stage) int16 StageIndex = INDEX_NONE;
+	UPROPERTY(ReplicatedUsing = OnRep_Members) TArray<TObjectPtr<APlayerState>> Members;
+	/** Whoever began it: ties are decided their way. */
+	UPROPERTY(Replicated) TObjectPtr<APlayerState> Leader;
+	/** The one the story follows now, a cast id or none. */
+	UPROPERTY(Replicated) FName Star;
+	UPROPERTY(Replicated) TArray<FBCMissionMarker> Markers;
+	UPROPERTY(Replicated) TArray<FBCMissionUse> Uses;
+	UPROPERTY(Replicated) int16 Count = 0;
+	UPROPERTY(Replicated) int16 Needed = 0;
+	/** Server time, 0 for none. */
+	UPROPERTY(Replicated) float TimerEnd = 0.f;
+	/** 0 to 200 for 0 to 1; 255 hides it. */
+	UPROPERTY(Replicated) uint8 Meter = 255;
+	UPROPERTY(Replicated) FString MeterLabel;
+	UPROPERTY(ReplicatedUsing = OnRep_Speech) FBCMissionSpeech Speech;
+	UPROPERTY(Replicated) FBCMissionBallot Ballot;
+	UPROPERTY(Replicated) FBCMissionScene Scene;
+	/** Members who want to go on, for the scene or line whose number is SkipSerial. */
+	UPROPERTY(Replicated) TArray<TObjectPtr<APlayerState>> SkipVotes;
+	UPROPERTY(Replicated) uint16 SkipSerial = 0;
+	UPROPERTY(ReplicatedUsing = OnRep_Music) FName Music;
+	/** color, sepia, newsreel, noir or none. */
+	UPROPERTY(Replicated) FName Grade;
+	UPROPERTY(Replicated) FBCMissionResult Result;
+
+	/** Tells this machine everything again: used when the game state arrives after the run. */
+	void Refresh();
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+	virtual void Tick(float DeltaSeconds) override;
+
+	// ---- Server
+	/** Anchor: where an encounter happens. */
+	void Begin(UBCMissionsComponent* InOwner, const FBCMissionDef& InDef, int32 InSerial, APlayerState* Starter, const TArray<APlayerState*>& Crew, const FVector& InAnchor);
+	/** Right after Begin: goes on from a saved checkpoint instead. */
+	void Resume(const FBCMissionCheckpoint& Saved);
+	bool AddMember(APlayerState* Player);
+	void RemoveMember(APlayerState* Player);
+	void CastVote(APlayerState* Player, int32 BallotSerial, int32 Option);
+	void VoteSkip(APlayerState* Player, int32 ForSerial);
+	/** A member used a person, a car or a thing of this run. */
+	void HandleUse(AActor* Thing, APawn* By);
+	void HandleEvent(const FBCEvent& Event);
+	void GiveUp();
+	bool Owns(const AActor* Actor) const;
+	/** Somebody with this character dropped out and may take their place again. */
+	bool WantsBack(FName CastId) const { return LostMembers.Contains(CastId); }
+	bool IsOver() const { return Phase == EBCRunPhase::Over; }
+	const FBCMissionCheckpoint& GetCheckpoint() const { return Checkpoint; }
+	const FVector& GetAnchor() const { return Anchor; }
+
+	/** Tests: finishes the stage as if somebody had done it. Option picks the answer of a choice. */
+	void DebugCompleteStage(int32 Option);
+	bool DebugIsStageOpen() const { return Phase == EBCRunPhase::Playing && StageIndex >= 0; }
+	void SetTesting(bool bInTesting) { bTesting = bInTesting; }
+	int32 CountMissing() const;
+
+protected:
+	UFUNCTION() void OnRep_Phase();
+	UFUNCTION() void OnRep_Stage();
+	UFUNCTION() void OnRep_Members();
+	UFUNCTION() void OnRep_Speech();
+	UFUNCTION() void OnRep_Music();
+
+private:
+	// ---- BCMissionRunServer.cpp: course of the run
+	void ServerTick(float DeltaSeconds);
+	void SetPhase(EBCRunPhase NewPhase);
+	void ApplySetup();
+	void ApplyWeather(bool bInstant);
+	void GoTo(int32 Index);
+	void OpenStage(int32 Index);
+	/** The stage is done; Label none goes on with the next one. */
+	void CloseStage(FName Label);
+	void TakeCheckpoint(int32 Index);
+	void Restore();
+	void Fail(const FString& Reason);
+	void Pass();
+	void Finish(bool bPassed);
+	void ReleaseEverybody();
+	void ReleaseEverything(bool bNow);
+	bool CheckFailures(float DeltaSeconds);
+	void AddEffects(const FBCEffectsDef& Effects);
+	bool IsFlagSet(FName Flag) const;
+	void OpenBallot(EBCBallotKind Kind, const FString& Question, const TArray<FString>& Options, float Limit);
+	/** The option chosen, or -1 while the vote goes on. */
+	int32 CountBallot();
+	void CloseBallot();
+	void Raise(const TCHAR* Tag, FName Name, float Amount, AActor* EventInstigator = nullptr) const;
+
+	// ---- people who play
+	void GetPeople(TArray<APawn*>& Out, bool bAbleOnly) const;
+	APawn* NearestPerson(const FVector& To, double* OutDistance = nullptr, bool bAbleOnly = true) const;
+	bool IsAnyoneAble() const;
+	void TeleportMembers(const FBCPlaceDef& Place);
+	/** Alone: become this person. Together: whoever plays them is in the light. */
+	void SwitchTo(FName Character);
+	void GiveWeapons(const TMap<FName, int32>& Weapons);
+	void SetDisarmed(bool bOn);
+	void SetLimping(bool bOn);
+	void SetHidePartner(bool bOn);
+	void LockViewers(bool bOn);
+
+	// ---- speech
+	void QueueLines(const TArray<FBCLineDef>& Lines);
+	void TickSpeech(float Now);
+	void Speak(const FBCLineDef& Line);
+	void StopSpeech();
+	FString SpeakerName(FName Speaker) const;
+	float LineSeconds(const FString& Text) const;
+	bool IsSkipped(int32 ForSerial) const;
+	void Gesture(AActor* Actor, FName Clip, AActor* Facing);
+
+	// ---- BCMissionRunActors.cpp: people, cars and things
+	void AddSpawns(const TArray<FBCSpawnDef>& Spawns, bool bHostileCrowd);
+	void AddSlot(const FBCSpawnDef& Spawn, FName Key, int32 Index, int32 Total);
+	void AddCompanion(FName Id);
+	void TickSlots(float DeltaSeconds);
+	/** False while the ground there has not loaded. */
+	bool Wake(FBCMissionSlot& Slot);
+	void FillPerson(const FBCMissionSlot& Slot, struct FBCAISpawn& Out) const;
+	AActor* WakePerson(FBCMissionSlot& Slot, const FTransform& Where);
+	AActor* WakeVehicle(FBCMissionSlot& Slot, const FTransform& Where);
+	AActor* WakeThing(FBCMissionSlot& Slot, const FTransform& Where);
+	void ApplyBehavior(FBCMissionSlot& Slot);
+	void SeatRiders();
+	void TickOrder(FBCMissionSlot& Slot, double Now);
+	void Dismiss(FBCMissionSlot& Slot, bool bNow);
+	FBCMissionSlot* FindSlot(FName Key);
+	const FBCMissionSlot* FindSlot(FName Key) const;
+	/** All members of a group for its key, or the one slot. */
+	void FindSlots(FName Key, TArray<FBCMissionSlot*>& Out);
+	/** The actor behind a key: a slot, a player by character, the partner. Null when it does not exist (yet). */
+	AActor* FindActor(FName Key) const;
+	AActor* FindCast(FName CastId) const;
+	/** Somebody has to stand there in a scene, although nobody plays them. */
+	AActor* StandIn(FName CastId, const FVector& Near);
+	void RemoveStandIns();
+	FVector PlaceOf(const FBCPlaceDef& Place, EBCPlaceSlot* OutSlot = nullptr) const;
+	/** With the right height. */
+	FVector GroundOf(const FBCPlaceDef& Place) const;
+	void OrderTail(FBCMissionSlot& Slot, AActor* Whom);
+	void OrderPath(FBCMissionSlot& Slot, const TArray<FBCPlaceDef>& Path, float Pace, bool bWaitForUs);
+	void OrderHold(FBCMissionSlot& Slot);
+	/** Alive, or not made yet. */
+	bool IsSlotFine(const FBCMissionSlot& Slot) const;
+	bool IsSlotBeaten(const FBCMissionSlot& Slot) const;
+
+	// ---- BCMissionRunStages.cpp: the tasks
+	void StartTask(const FBCStageDef& Stage);
+	/** True when it is done. */
+	bool TickTask(const FBCStageDef& Stage, float DeltaSeconds);
+	void StopTask();
+	void StartScene(const FBCStageDef& Stage);
+	bool TickScene(const FBCStageDef& Stage);
+	void EndScene();
+	bool TickDialogue(const FBCStageDef& Stage);
+	bool TickSneak(const FBCStageDef& Stage, float DeltaSeconds);
+	bool TickChase(const FBCStageDef& Stage, float DeltaSeconds);
+	bool TickFollow(const FBCStageDef& Stage, float DeltaSeconds);
+	bool TickEscort(FName Key, const FBCPlaceDef& To, float DeltaSeconds);
+	bool TickRace(const FBCStageDef& Stage, float DeltaSeconds);
+	bool TickDefend(const FBCStageDef& Stage, float DeltaSeconds);
+	bool TickPhotograph(const FBCStageDef& Stage, float DeltaSeconds);
+	bool TickHoldUp(const FBCStageDef& Stage, float DeltaSeconds);
+	bool TickMinigame(const FBCStageDef& Stage, float DeltaSeconds);
+	void OnMinigameDone(const FBCMinigameResult& GameResult);
+	bool IsArrived(const FVector& Where, float RadiusMetres, bool bInVehicle, bool bOnFoot) const;
+	void TrainOrders(const FBCStageDef& Stage);
+	void TickTrain();
+	bool TickRob(const FBCStageDef& Stage, float DeltaSeconds);
+	bool TickEnter(const FBCStageDef& Stage, float DeltaSeconds);
+	/** After something was done by hand: the lines that belong to it, then on. */
+	bool TickAfterUse(const FBCStageDef& Stage);
+	bool HasItem(FName Item, int32 Wanted) const;
+	void SpendItem(FName Item, int32 Wanted);
+	void StartGame(const FBCStageDef& Stage);
+	void StartRivals(const FBCStageDef& Stage);
+
+	void ClearMarkers();
+	void MarkPlace(const FVector& Where, float RadiusMetres, EBCMarkerKind Kind, const FString& Label);
+	void MarkKey(FName Key, EBCMarkerKind Kind, const FString& Label);
+	void RefreshMarkers();
+	void SetTimer(float FromNow);
+	void SetMeter(float Value, const TCHAR* Label);
+	void SetCount(int32 NewCount, int32 NewNeeded);
+	/** A prompt on the person or car of a key, or null for the place. */
+	void OfferUse(FName Key, const FVector& Where, const FString& Label, float Hold, float Range);
+	void ClearUses();
+	void Dirty();
+
+	UPROPERTY(Transient) TObjectPtr<UBCMissionsComponent> Owning;
+	UPROPERTY(Transient) TArray<TObjectPtr<AActor>> StandIns;
+	/** The invisible prompt of the current task. */
+	UPROPERTY(Transient) TObjectPtr<ABCMissionProp> UsePoint;
+	UPROPERTY(Transient) TObjectPtr<AActor> GameSession;
+
+	const FBCMissionDef* Def = nullptr;
+	FVector Anchor = FVector::ZeroVector;
+	TArray<FBCMissionSlot> Slots;
+	FBCMissionCheckpoint Checkpoint;
+	/** Booked when the mission is passed, so that starting again cannot pay twice. */
+	FBCEffectsDef Pending;
+	/** Mission things in the crew's hands. */
+	TMap<FName, int32> Carried;
+	FName Ending;
+	FString EndingText;
+
+	// Course
+	double PhaseSince = 0.0;
+	double StageSince = 0.0;
+	bool bClosing = false;
+	bool bOwnsWorld = false;
+	bool bTesting = false;
+	bool bBegun = false;
+	float Seconds = 0.f;
+	float AllDownFor = 0.f;
+	int32 Kills = 0;
+	int32 Shots = 0;
+	int32 Hits = 0;
+	float CarHealth = 1.f;
+	bool bHurt = false;
+	bool bDetected = false;
+	/** A guard was sure during the current stage. */
+	bool bSeenNow = false;
+	int32 Failures = 0;
+	int32 StageKills = 0;
+	float FarFor = 0.f;
+	float EmptyFor = 0.f;
+	double NextMarkerRefresh = 0.0;
+	int32 LastSerial = 0;
+	FName Weather;
+
+	// Speech
+	TArray<FBCLineDef> Queue;
+	bool bTalking = false;
+	double SpeechEnd = 0.0;
+	TWeakObjectPtr<AActor> Talking;
+
+	// What the current task remembers
+	int32 Step = 0;
+	float Clock = 0.f;
+	float Clock2 = 0.f;
+	int32 UseDone = 0;
+	TWeakObjectPtr<APawn> UsedBy;
+	FVector Goal = FVector::ZeroVector;
+	TArray<FVector> Gates;
+	TMap<TWeakObjectPtr<APlayerState>, int32> GateOf;
+	TArray<FName> TaskKeys;
+	int32 Waves = 0;
+	int32 GameState = 0;
+	int32 GameLosses = 0;
+	FName Picked;
+	TArray<TWeakObjectPtr<APawn>> Rivals;
+	TArray<int32> RivalGates;
+	bool bTrainWish = false;
+	FVector TrainGoal = FVector::ZeroVector;
+	int32 SceneShot = INDEX_NONE;
+
+	// What has to be undone
+	bool bLimping = false;
+	bool bDisarmed = false;
+	bool bPartnerHidden = false;
+	bool bClockFrozen = false;
+	bool bLawAsleep = false;
+	float OldTimeScale = 60.f;
+	TMap<FName, TArray<FBCLoadoutEntry>> TakenWeapons;
+	TMap<FName, FName> TakenEquipped;
+	TArray<TWeakObjectPtr<APawn>> Locked;
+	/** Members who sat in a mission car at the checkpoint and take their seats again. */
+	struct FSeatWish
+	{
+		TWeakObjectPtr<APawn> Person;
+		FName CarKey;
+		int32 Seat = 0;
+	};
+	TArray<FSeatWish> SeatWishes;
+	TArray<TWeakObjectPtr<AActor>> HiddenPartners;
+	/** Players who dropped out and may come back, by character. */
+	TSet<FName> LostMembers;
+	TArray<FName> Dressed;
+	/** Kept while a deferred call is on its way. */
+	int32 GameToken = 0;
+
+	// Seen on this machine
+	uint16 HeardSpeech = 0;
+	FName HeardMusic;
+	EBCRunPhase SeenPhase = EBCRunPhase::Over;
+	int32 SeenStage = INDEX_NONE;
+	bool bWasMember = false;
+};

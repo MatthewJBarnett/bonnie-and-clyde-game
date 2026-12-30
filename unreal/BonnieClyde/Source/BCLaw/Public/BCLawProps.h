@@ -2,16 +2,17 @@
 
 #include "BCLawTypes.h"
 #include "GameFramework/Actor.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "BCLawProps.generated.h"
 
 class UBoxComponent;
-class UInstancedStaticMeshComponent;
 class UPointLightComponent;
+class APawn;
 class UStaticMeshComponent;
 
 /** The terminal box on a wall, or the last pole on the wire out of town. Cutting it silences the telephones behind it for a day. */
 UCLASS()
-class BCLAW_API ABCLawPhoneBox : public AActor
+class BCLAW_API ABCLawPhoneBox : public AActor, public IBCInteractableInterface
 {
 	GENERATED_BODY()
 
@@ -32,16 +33,24 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void BeginPlay() override;
 
+	virtual void GetInteractOptions(const APawn* By, TArray<FBCInteractOption>& Out) const override;
+	virtual FText GetInteractName() const override;
+	virtual bool GetInteractLocation(FVector& Out) const override;
+	virtual bool OnInteract(APawn* By, FName Action, int32 Payload, FText& OutMessage) override;
+
 protected:
 	UFUNCTION() void OnRep_Setup();
 	UFUNCTION() void OnRep_Cut();
 
-	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<UStaticMeshComponent> Body;
+	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<USceneComponent> Root;
+	/** What prompts find: large enough to hit without aiming. */
+	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<UBoxComponent> Reach;
 	/** The loose end, shown once cut. */
 	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<UStaticMeshComponent> LooseWire;
 
 private:
 	void ApplyLook();
+	bool bLookApplied = false;
 	bool bWasCut = false;
 };
 
@@ -61,6 +70,7 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
 
 protected:
 	/** Centimetres. */
@@ -71,47 +81,17 @@ protected:
 	UPROPERTY(ReplicatedUsing = OnRep_Layout, BlueprintReadOnly, Category = "Law") uint8 Broken = 0;
 
 	UFUNCTION() void OnRep_Layout();
-	UFUNCTION() void OnBarrierOverlap(UPrimitiveComponent* Overlapped, AActor* Other, UPrimitiveComponent* OtherComp, int32 BodyIndex, bool bFromSweep, const FHitResult& Sweep);
-	UFUNCTION() void OnNailOverlap(UPrimitiveComponent* Overlapped, AActor* Other, UPrimitiveComponent* OtherComp, int32 BodyIndex, bool bFromSweep, const FHitResult& Sweep);
 
 	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<USceneComponent> Root;
-	UPROPERTY(VisibleAnywhere, Category = "Law") TArray<TObjectPtr<UStaticMeshComponent>> Barriers;
-	UPROPERTY(VisibleAnywhere, Category = "Law") TArray<TObjectPtr<UBoxComponent>> BarrierZones;
+	UPROPERTY(VisibleAnywhere, Category = "Law") TArray<TObjectPtr<USceneComponent>> Barriers;
 	UPROPERTY(VisibleAnywhere, Category = "Law") TArray<TObjectPtr<UPointLightComponent>> Lanterns;
-	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<UStaticMeshComponent> NailBoard;
-	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<UBoxComponent> NailZone;
-};
-
-/** A cell for one prisoner: used where the station's interior has no cell marked with the tag JailCell_<location id>. */
-UCLASS()
-class BCLAW_API ABCLawCell : public AActor
-{
-	GENERATED_BODY()
-
-public:
-	ABCLawCell();
-
-	/** Server. */
-	void SetOpen(bool bNewOpen);
-	bool IsOpen() const { return bOpen; }
-
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
-	virtual void BeginPlay() override;
-
-	/** Bars and floor are hidden when the interior brings its own. */
-	UPROPERTY(ReplicatedUsing = OnRep_Open, BlueprintReadOnly, Category = "Law") bool bOwnWalls = true;
-
-protected:
-	UPROPERTY(ReplicatedUsing = OnRep_Open, BlueprintReadOnly, Category = "Law") bool bOpen = false;
-	UFUNCTION() void OnRep_Open();
-
-	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<USceneComponent> Root;
-	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<UInstancedStaticMeshComponent> Bars;
-	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<UInstancedStaticMeshComponent> DoorBars;
-	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<USceneComponent> DoorHinge;
-	UPROPERTY(VisibleAnywhere, Category = "Law") TArray<TObjectPtr<UBoxComponent>> Walls;
-	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<UBoxComponent> DoorBlock;
+	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<USceneComponent> NailBoard;
 
 private:
-	bool bWasOpen = false;
+	/** Relative to the roadblock: X towards the oncoming car, Y across the road. */
+	FVector BarrierPlace(int32 Index) const;
+	FVector NailPlace() const;
+
+	/** Server: where each car was a moment ago, so that a fast one cannot jump over a barrier between two looks. */
+	TMap<TWeakObjectPtr<APawn>, FVector> LastPlaces;
 };

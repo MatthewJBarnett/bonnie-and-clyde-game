@@ -1,0 +1,389 @@
+#pragma once
+
+#include "BCCrewComponent.h"
+#include "BCMapData.h"
+#include "BCTypes.h"
+#include "Containers/Ticker.h"
+#include "CoreMinimal.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCOnlineInterface.h"
+#include "Interfaces/BCUIInterface.h"
+#include "Interfaces/BCVehiclesInterface.h"
+#include "BCUISubsystem.generated.h"
+
+class APlayerState;
+class UBCPageWidget;
+class UBCRootLayout;
+struct FInputActionValue;
+
+/** One player as the screen shows them. */
+struct FBCCrewView
+{
+	TWeakObjectPtr<APlayerState> Player;
+	int32 PlayerId = 0;
+	int32 Slot = 0;
+	FString Name;
+	FName CastId;
+	bool bLocal = false;
+	bool bHost = false;
+	bool bAway = false;
+	float AwayLeft = 0.f;
+	bool bWeakLine = false;
+	bool bTalking = false;
+	bool bHasPlace = false;
+	FVector Place = FVector::ZeroVector;
+	float Yaw = 0.f;
+	float Health = 1.f;
+	EBCCondition Condition = EBCCondition::Able;
+	float BleedOut = 1.f;
+	float Revive = 0.f;
+	bool bInCar = false;
+	EBCCustody Custody = EBCCustody::Free;
+	float Heat = 0.f;
+	int64 Money = 0;
+	int32 Ping = 0;
+	bool bWaypoint = false;
+	FVector Waypoint = FVector::ZeroVector;
+};
+
+struct FBCPingView
+{
+	FVector Position = FVector::ZeroVector;
+	EBCPing Kind = EBCPing::Look;
+	int32 Slot = 0;
+	float Age = 0.f;
+};
+
+/** A sign that floats in the world, already placed on the screen. */
+struct FBCWorldSign
+{
+	FVector2f Screen = FVector2f::ZeroVector;
+	/** At the edge, pointing outwards by this angle. */
+	bool bEdge = false;
+	float Angle = 0.f;
+	FName Icon;
+	FString Text;
+	FString Sub;
+	FLinearColor Colour = FLinearColor::White;
+	float Alpha = 1.f;
+	/** Bar under a name, or negative. */
+	float Bar = -1.f;
+};
+
+struct FBCToast
+{
+	FString Text;
+	EBCUITone Tone = EBCUITone::Plain;
+	FName Icon;
+	FName Key;
+	float Age = 0.f;
+	float Life = 5.f;
+};
+
+struct FBCSubtitleLine
+{
+	FString Speaker;
+	FString Text;
+	TWeakObjectPtr<const AActor> Actor;
+	/** -1 to 1 when the speaker is out of view: which side. 0 otherwise. */
+	float Side = 0.f;
+	float Left = 0.f;
+	bool bAmbient = false;
+};
+
+struct FBCHurtMark
+{
+	FVector From = FVector::ZeroVector;
+	float Strength = 0.f;
+	float Age = 0.f;
+};
+
+struct FBCSoundSign
+{
+	FVector From = FVector::ZeroVector;
+	FName Icon;
+	float Age = 0.f;
+};
+
+struct FBCWheelItem
+{
+	FName Weapon;
+	int32 Clip = 0;
+	int32 Reserve = 0;
+};
+
+/** Everything the HUD draws, gathered once a frame so that drawing only reads. */
+struct FBCHudData
+{
+	bool bPlaying = false;
+	bool bHidden = false;
+	float Letterbox = 0.f;
+	float Fade = 0.f;
+	float Time = 0.f;
+
+	float Health = 1.f;
+	float Stamina = 1.f;
+	float Breath = 1.f;
+	EBCCondition Condition = EBCCondition::Able;
+	float BleedOut = 1.f;
+	float Revive = 0.f;
+	bool bBeingHeld = false;
+	EBCCustody Custody = EBCCustody::Free;
+
+	FName Weapon;
+	bool bHolstered = true;
+	bool bAiming = false;
+	bool bReloading = false;
+	int32 Clip = 0;
+	int32 Reserve = 0;
+	float Spread = 0.f;
+	float Suppression = 0.f;
+	float VerticalFov = 50.f;
+
+	bool bInCar = false;
+	bool bDriving = false;
+	FBCVehicleReadout Car;
+	FString Station;
+
+	float Heat = 0.f;
+	int32 Hunter = 0;
+	bool bWanted = false;
+
+	FVector Place = FVector::ZeroVector;
+	/** Of the camera. */
+	float ViewYaw = 0.f;
+	int32 Bags = 0;
+
+	int64 Money = 0;
+	float MoneyShown = 0.f;
+	int64 MoneyChange = 0;
+	float HealthShown = 0.f;
+	float WeaponShown = 0.f;
+
+	FString PromptName;
+	bool bPromptAt = false;
+	FVector2f PromptScreen = FVector2f::ZeroVector;
+	TArray<FBCUIPrompt> Prompts;
+	bool bPromptList = false;
+	int32 PromptSelected = 0;
+
+	bool bObjective = false;
+	FBCUIObjective Objective;
+	float ObjectiveShown = 0.f;
+
+	TArray<FBCUIMarker> Markers;
+	TArray<FBCWorldSign> Signs;
+	TArray<FBCCrewView> Crew;
+	TArray<FBCPingView> Pings;
+	TArray<FVector2f> Route;
+
+	float HitAge = 10.f;
+	bool bHitKill = false;
+	bool bHitHead = false;
+	TArray<FBCHurtMark> Hurts;
+	TArray<FBCSoundSign> Sounds;
+
+	FString TitleText;
+	FString TitleSub;
+	float TitleAge = 0.f;
+	float TitleLife = 0.f;
+	FString PlaceName;
+	FString PlaceSub;
+	float PlaceAge = 100.f;
+	FString Hint;
+	float HintAge = 0.f;
+	float HintLife = 0.f;
+
+	/** Weapon wheel: eight places with a few weapons each. */
+	bool bWheel = false;
+	TArray<FBCWheelItem> Wheel[8];
+	int32 WheelPlace = 0;
+	int32 WheelItem[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+};
+
+/** The interface of one person at this machine. Lives as long as they do, across worlds. */
+UCLASS()
+class UBCUISubsystem : public UBCUIServiceBase
+{
+	GENERATED_BODY()
+
+public:
+	// ---- USubsystem
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual void Deinitialize() override;
+
+	// ---- UBCUIServiceBase
+	virtual void OpenPage(EBCUIPage Page) override;
+	virtual void ClosePage(EBCUIPage Page) override;
+	virtual EBCUIPage GetPage() const override;
+	virtual void ShowToast(const FString& Text, EBCUITone Tone, FName Icon, FName Key) override;
+	virtual void ShowTitleCard(const FString& Title, const FString& Sub, float Seconds) override;
+	virtual void ShowSubtitle(const FString& Speaker, const FString& Text, float Seconds, const AActor* SpeakerActor) override;
+	virtual void ClearSubtitles() override;
+	virtual void ShowHint(FName Id, const FString& Text, float Seconds, bool bAgain) override;
+	virtual void SetHudHidden(FName Source, bool bHidden, bool bLetterbox) override;
+	virtual void SetFade(float Target, float Seconds) override;
+	virtual void SetWaypoint(const FVector& Position) override;
+	virtual void ClearWaypoint() override;
+	virtual bool GetWaypoint(FVector& OutPosition) const override;
+	virtual float GetSetting(FName Key, float Default) const override;
+
+	// ---- For the pages and the HUD
+	const FBCHudData& GetHud() const { return Hud; }
+	const TArray<FBCToast>& GetToasts() const { return Toasts; }
+	const TArray<FBCSubtitleLine>& GetSubtitles() const { return Subtitles; }
+	const TSharedPtr<FBCMapData>& GetMap() const { return Map; }
+	APlayerController* GetController() const;
+	UWorld* GetPlayWorld() const;
+	APlayerState* GetLocalState() const;
+	APawn* GetPerson() const;
+	UBCOnlineServiceBase* GetOnline() const;
+	/** Asks every provider in turn. True when one of them took it. */
+	bool RunAction(FName Action, FName Id = NAME_None, int32 Amount = 0);
+	/** Calls Visit for each provider until it returns true. */
+	bool VisitProviders(TFunctionRef<bool(IBCUIProvider&)> Visit) const;
+	void PlaySound(FName Sound) const;
+	bool IsGamepad() const { return bGamepad; }
+	/** What to print on a key: "E", "A", "LB". */
+	FString GetKeyLabel(FName InputAction) const;
+	static FString GetKeyLabel(const FKey& Key);
+	/** Everybody in the game is at this keyboard. */
+	bool IsAlone() const;
+	void SettingsChanged();
+	void Ping(EBCPing Kind, const FVector& Position);
+	void Shout(uint8 Line);
+	FString GetCastName(FName CastId) const;
+	const FBCUIMission& GetMission() const { return Mission; }
+	const FBCUIChoice& GetChoice() const { return Choice; }
+	const FBCUIShop& GetShop() const { return Shop; }
+	bool HasChoice() const { return bChoice; }
+	/** Leaves the title page for good and starts playing here. */
+	void EnterGame();
+	bool IsTitleDone() const { return bTitleDone; }
+	/** A page went away by itself (back key). */
+	void PageClosed(EBCUIPage Page);
+	/** Photo mode takes the camera; the HUD then stays away. */
+	void SetPhotoMode(bool bOn) { bPhoto = bOn; }
+
+private:
+	struct FOpenPage
+	{
+		EBCUIPage Page = EBCUIPage::None;
+		TWeakObjectPtr<UBCPageWidget> Widget;
+	};
+
+	bool Tick(float DeltaTime);
+	void AttachTo(APlayerController* Controller);
+	void Detach();
+	void BindInput(APlayerController* Controller);
+	void FindProviders();
+	void Poll();
+	void PollPages();
+	void Gather(float DeltaTime);
+	void GatherCrew();
+	void GatherPrompt();
+	void GatherSigns();
+	void GatherRoute();
+	void AddSign(const FVector& World, FName Icon, const FString& Text, const FString& Sub, const FLinearColor& Colour, bool bEdge, float Alpha, float Bar);
+	void UpdatePlaceName(float DeltaTime);
+	void UpdateTimers(float DeltaTime);
+	void UpdatePause();
+	void UpdateCrewNews();
+	void BindCombat(APawn* Person);
+	void PagesChanged();
+	void AddSubtitle(const FString& Speaker, const FString& Text, float Seconds, const AActor* Actor, bool bAmbient);
+
+	void OnMenuKey();
+	void OnMapKey();
+	void OnJournalKey();
+	void OnPhotoKey();
+	void OnPingKey();
+	void OnTalkStart();
+	void OnTalkStop();
+	void OnWheelStart();
+	void OnWheelStop();
+	void OnWheelLook(const FInputActionValue& Value);
+	void OnWheelNext();
+	void OnWheelPrevious();
+	void OpenWheel();
+	void CloseWheel(bool bChoose);
+	/** The game has the keys: no page is open and nothing hides the screen. */
+	bool CanUseGameKeys() const;
+
+	void OnHit(bool bKilled, bool bHead, bool bVehicle);
+	void OnHurt(FVector From, float Amount);
+	void OnNotice(const FText& Text, bool bBad);
+	void OnOnlineNotice(const FString& Text, bool bBad);
+	void OnSpeech(const FBCEvent& Event);
+	void OnBark(const FBCEvent& Event);
+	void OnMoney(const FBCEvent& Event);
+	void OnLoudNoise(const FBCEvent& Event);
+
+	UPROPERTY(Transient) TObjectPtr<UBCRootLayout> Layout;
+
+	TWeakObjectPtr<APlayerController> Bound;
+	TWeakObjectPtr<UWorld> BoundWorld;
+	TWeakObjectPtr<UObject> PromptSource;
+	TWeakObjectPtr<UActorComponent> CombatSource;
+	TWeakObjectPtr<UBCOnlineServiceBase> OnlineSource;
+	FDelegateHandle NoticeHandle;
+	FDelegateHandle HitHandle;
+	FDelegateHandle HurtHandle;
+	FDelegateHandle OnlineHandle;
+	TArray<TPair<FGameplayTag, FDelegateHandle>> EventHandles;
+	bool bInputBound = false;
+
+	TArray<TWeakObjectPtr<UObject>> Providers;
+	TArray<FOpenPage> Pages;
+	FBCHudData Hud;
+	TArray<FBCToast> Toasts;
+	TArray<FBCSubtitleLine> Subtitles;
+	TMap<FName, bool> Hiders;
+	float FadeTarget = 0.f;
+	float FadeRate = 1.f;
+
+	TFuture<TSharedPtr<FBCMapData>> MapLoading;
+	TSharedPtr<FBCMapData> Map;
+
+	FBCUIMission Mission;
+	FBCUIChoice Choice;
+	FBCUIShop Shop;
+	bool bMission = false;
+	bool bChoice = false;
+	bool bShop = false;
+	FName MissionShown;
+	uint8 MissionShownPhase = 0;
+	FName ChoiceShown;
+	int32 ChoiceShownRevision = 0;
+	float ChoiceAgain = 0.f;
+	FName ShopShown;
+
+	float ProviderWait = 0.f;
+	float PollWait = 0.f;
+	float RouteWait = 0.f;
+	float PlaceWait = 0.f;
+	FName LastTown;
+	FString LastStreet;
+	int64 LastMoney = -1;
+	float LastHealth = 1.f;
+	FName LastWeapon;
+	int32 LastClip = 0;
+	FString LastObjective;
+	FVector2f WheelAim = FVector2f::ZeroVector;
+	bool bWheelBlocks = false;
+	TMap<int32, FString> KnownCrew;
+	TMap<int32, float> ShoutsSeen;
+	TMap<int32, float> PingsSeen;
+	bool bCrewKnown = false;
+
+	/** Kept for the life of the program, so that travelling between worlds does not bring the title back. */
+	bool bTitleDone = false;
+	bool bTitleShown = false;
+	bool bCastOffered = false;
+	bool bGamepad = false;
+	bool bPhoto = false;
+	bool bPausedByUs = false;
+	FTSTicker::FDelegateHandle TickHandle;
+};

@@ -22,6 +22,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/PackageName.h"
 #include "Net/UnrealNetwork.h"
 
 namespace
@@ -91,7 +92,7 @@ bool ABCMinigameSession::CanJoin(const APlayerState* Player) const
 	{
 		return false;
 	}
-	return CountSeats(true) < GetMaxPlayers();
+	return CountSeats(true) < GetMaxPlayers() && CountSeats(true) + CountSeats(false) < GetMaxSeats();
 }
 
 float ABCMinigameSession::GetMod(int32 Seat, FName Key) const
@@ -121,6 +122,11 @@ int32 ABCMinigameSession::GetSkill(int32 Seat, const TCHAR* Skill) const
 		}
 	}
 	return 3;
+}
+
+FName ABCMinigameSession::GetGameName() const
+{
+	return FName(*StaticEnum<EBCMinigame>()->GetNameStringByValue(static_cast<int64>(Shared.Game)));
 }
 
 FString ABCMinigameSession::GetJoinPrompt() const
@@ -158,16 +164,33 @@ bool ABCMinigameSession::Open(const FBCMinigameRequest& InRequest, FBCMinigameDo
 	}
 	for (const FBCMinigameOpponent& Opponent : Request.Opponents)
 	{
-		AddOpponent(Opponent);
+		if (Shared.Seats.Num() < GetMaxSeats())
+		{
+			AddOpponent(Opponent);
+		}
+	}
+	// Before Setup, which may already whisper something to them.
+	for (const FBCMinigameSeat& Seat : Shared.Seats)
+	{
+		if (UBCMinigamePlayerComponent* Component = UBCMinigamePlayerComponent::Find(Seat.Player))
+		{
+			Component->SetSession(this, this);
+		}
 	}
 	if (!Setup())
 	{
 		for (const FBCMinigameSeat& Seat : Shared.Seats)
 		{
-			const int32 Index = static_cast<int32>(&Seat - Shared.Seats.GetData());
-			if (Privates[Index].bMadeBody && Seat.Body)
+			if (UBCMinigamePlayerComponent* Component = UBCMinigamePlayerComponent::Find(Seat.Player))
 			{
-				Seat.Body->Destroy();
+				Component->SetSession(nullptr, this);
+			}
+		}
+		for (int32 Seat = 0; Seat < Shared.Seats.Num(); ++Seat)
+		{
+			if (Privates[Seat].bMadeBody && Shared.Seats[Seat].Body)
+			{
+				Shared.Seats[Seat].Body->Destroy();
 			}
 		}
 		Shared.Seats.Reset();
@@ -189,7 +212,7 @@ bool ABCMinigameSession::Open(const FBCMinigameRequest& InRequest, FBCMinigameDo
 	}
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCMinigameSession, Shared, this);
 	MarkState();
-	RaiseEvent(TEXT("BC.Event.Minigame.Started"), FirstPlayer(), this, FName(*UEnum::GetDisplayValueAsText(Shared.Game).ToString().Replace(TEXT(" "), TEXT(""))), 0.f);
+	RaiseEvent(TEXT("BC.Event.Minigame.Started"), FirstPlayer(), this, GetGameName(), 0.f);
 	return true;
 }
 
@@ -313,6 +336,10 @@ void ABCMinigameSession::EmptySeat(int32 Seat)
 		Result.Score = Who.Score;
 		Result.Money = Privates[Seat].PaidOut - Privates[Seat].PaidIn;
 	}
+	else if (UBCMinigamePlayerComponent* Component = UBCMinigamePlayerComponent::Find(Who.Player))
+	{
+		Component->SetSession(nullptr, this);
+	}
 	const FString Name = Who.Name;
 	Who = FBCMinigameSeat();
 	Who.Name = Name;
@@ -350,7 +377,11 @@ void ABCMinigameSession::Hold(int32 Seat, bool bHold)
 	{
 		if (UBCMinigamePlayerComponent* Component = UBCMinigamePlayerComponent::Find(Who.Player))
 		{
-			Component->SetSession(bHold ? this : nullptr, this);
+			// After the end the player keeps the last picture; the component gives the controls back by itself.
+			if (bHold || !bReported)
+			{
+				Component->SetSession(bHold ? this : nullptr, this);
+			}
 		}
 		ABCPlayerState* Purse = Cast<ABCPlayerState>(Who.Player);
 		const int64 BuyIn = GetBuyIn();
@@ -414,6 +445,11 @@ void ABCMinigameSession::Settle(int32 Seat, bool bRefund)
 {
 	FBCMinigameSeat& Who = Shared.Seats[Seat];
 	FPrivate& Private = Privates[Seat];
+	if (GetBuyIn() <= 0)
+	{
+		// Matches and buttons, no money.
+		return;
+	}
 	if (!Who.bComputer)
 	{
 		const int64 Out = bRefund ? Private.PaidIn : FMath::Max<int64>(0, Who.Stack - Private.Credit);
@@ -486,7 +522,7 @@ void ABCMinigameSession::Close(EBCMinigamePhase Phase)
 	}
 
 	OnEnded();
-	RaiseEvent(TEXT("BC.Event.Minigame.Finished"), Best, this, FName(*UEnum::GetDisplayValueAsText(Shared.Game).ToString().Replace(TEXT(" "), TEXT(""))), Result.bSuccess ? Result.Score : -1.f);
+	RaiseEvent(TEXT("BC.Event.Minigame.Finished"), Best, this, GetGameName(), Result.bSuccess ? Result.Score : -1.f);
 	for (int32 Seat = 0; Seat < Shared.Seats.Num(); ++Seat)
 	{
 		if (Shared.Seats[Seat].bEmpty)

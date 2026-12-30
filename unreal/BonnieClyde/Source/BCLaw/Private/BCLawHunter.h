@@ -27,7 +27,7 @@ public:
 	void NoteSleep(FBCOutlaw& Outlaw, FName LocationId);
 	void NoteHurt();
 	/** His men have recognised somebody. */
-	void Tripped(FBCOutlaw& Outlaw, ABCLawOfficer& By);
+	void Tripped(FBCOutlaw& Outlaw, AActor& By, int32 UnitId);
 	int32 GetStage() const { return Stage; }
 	float GetCloseness() const { return Closeness; }
 	FName GetExpectedPlace() const;

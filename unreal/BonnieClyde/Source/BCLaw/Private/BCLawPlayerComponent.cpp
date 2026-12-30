@@ -2,23 +2,16 @@
 
 #include "BCLawCustody.h"
 #include "BCLawDirector.h"
-#include "BCLawOfficer.h"
-#include "BCLawProps.h"
 #include "BCLawSubsystem.h"
-#include "BCLawWitnesses.h"
 #include "Engine/World.h"
-#include "GameFramework/Character.h"
-#include "GameFramework/CharacterMovementComponent.h"
-#include "GameFramework/PlayerController.h"
+#include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerState.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
-#include "WorldPartition/WorldPartitionSubsystem.h"
 
 UBCLawPlayerComponent::UBCLawPlayerComponent()
 {
-	PrimaryComponentTick.bCanEverTick = true;
-	PrimaryComponentTick.TickInterval = 0.1f;
+	PrimaryComponentTick.bCanEverTick = false;
 	SetIsReplicatedByDefault(true);
 }
 
@@ -35,6 +28,7 @@ void UBCLawPlayerComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, Zone, Everyone);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, Custody, Everyone);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, Bounty, Everyone);
+	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, CellDoor, Everyone);
 
 	FDoRepLifetimeParams Owner;
 	Owner.bIsPushBased = true;
@@ -49,7 +43,7 @@ void UBCLawPlayerComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, LawNear5, Owner);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, LawBearing, Owner);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, BribePrice, Owner);
-	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, bInTransit, Owner);
+	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, GreasePrice, Owner);
 }
 
 UBCLawSubsystem* UBCLawPlayerComponent::GetLaw() const
@@ -62,13 +56,6 @@ FBCOutlaw* UBCLawPlayerComponent::GetMe() const
 {
 	UBCLawSubsystem* Law = GetLaw();
 	return Law ? Law->OutlawOfPlayer(Cast<APlayerState>(GetOwner())) : nullptr;
-}
-
-bool UBCLawPlayerComponent::IsLocal() const
-{
-	const APlayerState* Player = Cast<APlayerState>(GetOwner());
-	const APlayerController* Controller = Player ? Cast<APlayerController>(Player->GetOwner()) : nullptr;
-	return Controller && Controller->IsLocalController();
 }
 
 bool UBCLawPlayerComponent::Allow()
@@ -87,113 +74,11 @@ void UBCLawPlayerComponent::OnRep_Any()
 	OnChanged.Broadcast();
 }
 
-void UBCLawPlayerComponent::OnRep_Custody()
+bool UBCLawPlayerComponent::GetLawWarning(float& OutMetres, float& OutBearing) const
 {
-	bAskedDone = false;
-	ApplyFreeze();
-	OnChanged.Broadcast();
-}
-
-void UBCLawPlayerComponent::ApplyFreeze()
-{
-	// The server decides; the owner does the same at once so that nothing is predicted and then taken back.
-	const APlayerState* Player = Cast<APlayerState>(GetOwner());
-	ACharacter* Character = Player ? Cast<ACharacter>(Player->GetPawn()) : nullptr;
-	if (!Character || !(IsLocal() || Character->HasAuthority()))
-	{
-		return;
-	}
-	const bool bFreeze = bInTransit || Custody == EBCCustody::Held;
-	UCharacterMovementComponent* Movement = Character->GetCharacterMovement();
-	if (bFreeze)
-	{
-		bFrozen = true;
-		if (Movement->MovementMode != MOVE_None)
-		{
-			Movement->StopMovementImmediately();
-			Movement->DisableMovement();
-		}
-	}
-	else if (bFrozen)
-	{
-		bFrozen = false;
-		if (Movement->MovementMode == MOVE_None)
-		{
-			Movement->SetMovementMode(MOVE_Falling);
-		}
-	}
-}
-
-void UBCLawPlayerComponent::BeginTransit()
-{
-	bInTransit = true;
-	TransitFor = 0.f;
-	bAskedDone = false;
-	MARK_PROPERTY_DIRTY_FROM_NAME(UBCLawPlayerComponent, bInTransit, this);
-	GetOwner()->ForceNetUpdate();
-	OnRep_Custody();
-}
-
-void UBCLawPlayerComponent::EndTransit()
-{
-	if (bInTransit)
-	{
-		bInTransit = false;
-		MARK_PROPERTY_DIRTY_FROM_NAME(UBCLawPlayerComponent, bInTransit, this);
-		GetOwner()->ForceNetUpdate();
-		OnRep_Custody();
-	}
-}
-
-void UBCLawPlayerComponent::ServerTransitDone_Implementation()
-{
-	// Half a second at least: the owner may have asked before the move reached them.
-	TransitFor = FMath::Max(TransitFor, 9.5f);
-}
-
-void UBCLawPlayerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
-{
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-
-	if (bInTransit || Custody == EBCCustody::Held || bFrozen)
-	{
-		// Repeated, because the pawn may arrive after the state does.
-		ApplyFreeze();
-	}
-	if (bInTransit && IsLocal() && !bAskedDone && (PollIn -= DeltaTime) <= 0.f)
-	{
-		PollIn = 0.3f;
-		const UWorldPartitionSubsystem* Streaming = GetWorld()->GetSubsystem<UWorldPartitionSubsystem>();
-		if (!Streaming || Streaming->IsStreamingCompleted())
-		{
-			bAskedDone = true;
-			ServerTransitDone();
-		}
-	}
-	if (!GetOwner()->HasAuthority())
-	{
-		return;
-	}
-	if (bInTransit && (TransitFor += DeltaTime) > 10.f)
-	{
-		EndTransit();
-	}
-	if (ABCLawPhoneBox* Box = CuttingBox.Get())
-	{
-		FBCOutlaw* Me = GetMe();
-		const APawn* Pawn = Me ? Me->GetPawn() : nullptr;
-		if (!Pawn || Me->Custody != EBCCustody::Free || FVector::Dist2D(Pawn->GetActorLocation(), Box->GetActorLocation()) > 260.0 || Pawn->GetVelocity().Size2D() > 120.0)
-		{
-			CuttingBox = nullptr;
-			CuttingFor = 0.f;
-		}
-		else if ((CuttingFor += DeltaTime) >= CutSeconds)
-		{
-			CuttingBox = nullptr;
-			CuttingFor = 0.f;
-			GetLaw()->Witnesses().Cut(Me, Box->Key);
-		}
-	}
+	OutMetres = LawNear5 * 5.f;
+	OutBearing = LawBearing * 360.f / 256.f;
+	return LawNear5 > 0;
 }
 
 // ---- Requests
@@ -222,42 +107,6 @@ void UBCLawPlayerComponent::ServerJailChoice_Implementation(EBCJailChoice Choice
 	if (Me && Allow())
 	{
 		GetLaw()->Custody().JailChoice(*Me, Choice);
-	}
-}
-
-void UBCLawPlayerComponent::ServerBribe_Implementation(ABCLawOfficer* Officer)
-{
-	FBCOutlaw* Me = GetMe();
-	if (Me && Officer && Allow())
-	{
-		GetLaw()->Custody().Bribe(*Me, Officer);
-	}
-}
-
-void UBCLawPlayerComponent::ServerGreaseDesk_Implementation(FName StationId)
-{
-	FBCOutlaw* Me = GetMe();
-	if (Me && Allow())
-	{
-		GetLaw()->Custody().GreaseDesk(*Me, StationId);
-	}
-}
-
-void UBCLawPlayerComponent::ServerSetCutting_Implementation(ABCLawPhoneBox* Box)
-{
-	if (Allow())
-	{
-		CuttingBox = Box && !Box->bCut ? Box : nullptr;
-		CuttingFor = 0.f;
-	}
-}
-
-void UBCLawPlayerComponent::ServerSetFreeing_Implementation(APlayerState* Prisoner)
-{
-	FBCOutlaw* Me = GetMe();
-	if (Me && Allow())
-	{
-		GetLaw()->Custody().SetFreeing(*Me, Prisoner ? GetLaw()->OutlawOfPlayer(Prisoner) : nullptr);
 	}
 }
 
@@ -298,6 +147,9 @@ void UBCLawPlayerComponent::Publish(UBCLawSubsystem& Law, const FBCOutlaw& Outla
 	BCLAW_PUBLISH(Recognition, static_cast<uint8>(FMath::Clamp(FMath::RoundToInt32(Outlaw.Recognition * 20.f) * 5, 0, 100)));
 	BCLAW_PUBLISH(ArrestProgress, static_cast<uint8>(FMath::Clamp(FMath::RoundToInt32(Outlaw.ArrestProgress * 100.f), 0, 100)));
 	BCLAW_PUBLISH(BribePrice, Law.Custody().BribePrice(Outlaw));
+	BCLAW_PUBLISH(GreasePrice, Law.Custody().GreasePrice(Outlaw));
+	BCLAW_PUBLISH(CellDoor, Outlaw.CellDoor);
+	BCLAW_PUBLISH(Custody, Outlaw.Custody);
 
 	// How near the law is, by ear.
 	uint8 NewNear = 0;
@@ -369,13 +221,6 @@ void UBCLawPlayerComponent::Publish(UBCLawSubsystem& Law, const FBCOutlaw& Outla
 	{
 		Jail = NewJail;
 		MARK_PROPERTY_DIRTY_FROM_NAME(UBCLawPlayerComponent, Jail, this);
-		bAny = true;
-	}
-	if (Custody != Outlaw.Custody)
-	{
-		Custody = Outlaw.Custody;
-		MARK_PROPERTY_DIRTY_FROM_NAME(UBCLawPlayerComponent, Custody, this);
-		OnRep_Custody();
 		bAny = true;
 	}
 	if (bAny)

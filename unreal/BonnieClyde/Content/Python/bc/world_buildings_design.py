@@ -371,10 +371,20 @@ def police(w, d, name, cells=2, **more):
     return B(w, d, floors, **{**dict(entry=dict(room='Front Desk'), use='police', name=name, lamps='always', wall='brick', brick='brick_brown', roof='flat', parapet='plain', sign=('board', name.upper()), shopfront=False, bars=True, phone_line=True, back=False, doors=[('hall', 'armoury', dict(kind='steel', locked=True, optional=True))]), **more})
 
 
-def farm(seed, owner=None, name='Farm', wear=0.4, dead=False, extra=(), **house):
+def farm(seed, owner=None, name='Farm', wear=0.4, dead=False, extra=(), lot=None, **house):
     """House, barn, windmill, coop and yard. The house looks at the road."""
     rnd = seeded('farm', seed)
     s = rnd.choice([-1, 1])
+    if lot and (lot['w'] < 44 or lot['d'] < 40):
+        # Everything close together, the barn behind the house.
+        f, r, side = lot['d'] / 2, -lot['d'] / 2, lot['w'] / 2
+        parts = [('', f - 0.6 - 2.5 - 5, 0, 0, farmhouse(owner=owner, name=name, wear=wear, lamps='off' if dead else 'home', **house)), ('barn', r + 4.5, -s * (side - 3.9), 0, barn(7.5, 8.75, wear=min(1, wear + 0.15), name=name + ' barn')), ('privy', r + 1, s * (side - 0.8), 0, privy())]
+        yard = [('windmill', r + 7.4, s * (side - 1.6), 0), ('water_trough', r + 7.4, s * (side - 4.4), 0), ('chicken_coop', r + 3.4, s * (side - 3.2), 0), ('wood_pile', f - 8, s * (side - 2.6), 90), ('mailbox', f - 0.5, 1.8, 0)]
+        if dead:
+            yard += [('dust_drift_wall', f - 8, s * 4.5, 90), ('dust_drift_wall', r + 4.5, -s * (side - 0.2), 90), ('plough_buried', f - 1.5, -s * (side - 2), 0)]
+        else:
+            yard += [('picket_fence', f - 0.3, y, 0) for y in (-side + 1.4, -side + 3.9, side - 3.9, side - 1.4)]
+        return dict(parts=parts, yard=yard + list(extra))
     parts = [('', 9, s * 8, 0, farmhouse(owner=owner, name=name, wear=wear, lamps='off' if dead else 'home', **house)), ('barn', -11, -s * 9, 0, barn(wear=min(1, wear + 0.15), name=name + ' barn')), ('smokehouse', -3, s * 16.5, 0, shed(3.75, 3.75, name='Smokehouse')), ('privy', -8, s * 14, 0, privy())]
     yard = [('windmill', -14, s * 6, 0), ('water_trough', -11, s * 6.5, 90), ('chicken_coop', -13.5, s * 13.5, 0), ('wagon_old', 6, -s * 9, 30), ('wood_pile', 1, s * 11.5, 0), ('mailbox', 21, 1.6, 0), ('laundry_line', 0.8, s * 5.5, 90)]
     if dead:
@@ -565,7 +575,7 @@ def sharecroppers(lot):
     parts = []
     for i in range(6):
         parts.append(('' if i == 0 else 'cabin%d' % i, 9, -37.5 + i * 15, 0, {**(shotgun(10) if i % 2 else shack(5, 8.75, None)), 'wear': 0.85, 'name': 'Sharecropper Row' if i == 0 else 'Sharecropper Cabin %d' % (i + 1)}))
-        parts.append(('privy%d' % i, -4, -34 + i * 15, 0, privy()))
+        parts.append(('privy%d' % i, -4, -35.4 + i * 15, 0, privy()))
     yard = []
     for i in range(6):
         y = -37.5 + i * 15
@@ -619,26 +629,26 @@ NAMED = dict(
     gibsland_bank=lambda l: bank(10, 13.75, 'Bienville Parish Bank', wall='brick', brick='brick_red'),
     gibsland_store=lambda l: shop(fit(l['w'], 12.5), 17.5, 'shop:feed', 2, 'rooming', hours=(6, 19), wall='clap', tint='green_old', roof='gable', porch=2.5, sign=('painted', 'FEED & MERCANTILE'), storey=H, ground_height=U, plinth=0.6, wear=0.5, cellar=True),
     gibsland_church=lambda l: church(10, 21.25, name='Mount Zion Church', owner='sister_odessa', sign=('board', 'MOUNT ZION CHURCH')),
-    cole_house=lambda l: dict(parts=[('', 2, 0, 0, bungalow(8.75, 11.25, name='John Cole House', owner='john_cole', tint='white_old', wear=0.6, power=False, use='safehouse')), ('shed', -11, 8, 0, shed(5, 6.25, 'barn', name='Wagon Shed', entry=dict(kind='barn'))), ('privy', -13, -6, 0, privy())], yard=[('well', -7, -2, 0), ('wood_pile', -5.5, 6, 0), ('porch_swing', 9, 2.5, 0), ('fence_rail', 15, 6, 0), ('fence_rail', 15, 10, 0), ('fence_rail', 15, -6, 0), ('fence_rail', 15, -10, 0)]),
-    methvin_farm=lambda l: farm('methvin', 'ivy_methvin', 'Methvin Farm', 0.6), shreveport_docks=docks, shreveport_fence=lambda l: scrapyard('Bayou Salvage', None), bayou_camp=trappers,
-    pritchard_farm=lambda l: farm('pritchard', None, 'Salt Fork Farm', 0.4), stringtown_dance=dance_platform, stringtown_jail=jail, hot_springs=bathhouse,
+    cole_house=lambda l: dict(parts=[('', 2, 0, 0, bungalow(8.75, 11.25, name='John Cole House', owner='john_cole', tint='white_old', wear=0.6, power=False, use='safehouse')), ('shed', -8.6, 7, 0, shed(5, 6.25, 'barn', name='Wagon Shed', entry=dict(kind='barn'))), ('privy', -11, -6, 0, privy())], yard=[('well', -7, -2, 0), ('wood_pile', -5.6, -7, 0), ('porch_swing', 9, 2.5, 0), ('fence_rail', 11.6, 5, 0), ('fence_rail', 11.6, 8, 0), ('fence_rail', 11.6, -5, 0), ('fence_rail', 11.6, -8, 0)]),
+    methvin_farm=lambda l: farm('methvin', 'ivy_methvin', 'Methvin Farm', 0.6, lot=l), shreveport_docks=docks, shreveport_fence=lambda l: scrapyard('Bayou Salvage', None), bayou_camp=trappers,
+    pritchard_farm=lambda l: farm('pritchard', None, 'Salt Fork Farm', 0.4, lot=l), stringtown_dance=dance_platform, stringtown_jail=jail, hot_springs=bathhouse,
     fayetteville_store=lambda l: shop(10, 15, 'shop:grocery', 2, 'flat', hours=(7, 19), wall='brick', brick='brick_red', sign=('painted', "BROWN'S GROCERY"), awning=True, cellar=True), ozark_still=still,
     ozark_cabin=lambda l: dict(parts=[('', 1, 0, 0, cabin(name='Ozark Cabin', use='safehouse', cellar=None)), ('woodshed', -8, 7, 0, shed(3.75, 3.75, name='Woodshed'))], yard=[('wood_pile', -3.5, 6.5, 0), ('well', 7, -7, 0), ('log_bench', 8, 4, 0), ('campfire', 9.5, 1, 0)]),
     boise_store=lambda l: shop(fit(l['w'], 12.5), 17.5, 'shop:general', 2, 'flat', owner='clem_yoder', hours=(8, 18), wall='clap', tint='white_old', roof='flat', false_front=True, sign=('painted', 'CIMARRON MERCANTILE'), porch=2.5, storey=H, ground_height=U, wear=0.7, plinth=0.3, cellar=True),
     boise_bank=lambda l: bank(12.5, 17.5, 'Cimarron State Bank', 2, owner='silas_crane', wall='stone'),
     boise_hotel=lambda l: B(fit(l['w'], 17.5), fit(l['d'], 21.25), [(G, X((-1, Y((-1.4, 'lobby'), (-1, 'dining:Dining Room'))), (3.75, Y((-1, 'office:Desk Clerk'), (-1, 'kitchen:hotel'))), (1.25, 'hall:back hall'), rear(Y((-1, 'storage'), (3.75, 'bath'))))), (U, X((-1, Y((-1, 'bed'), (-1, 'bed'), (1.25, 'landing'), (-1, 'bed'))), (3.75, Y((-1, 'bed'), (1.25, 'landing'), (-1, 'bed'))), (1.25, 'hall:corridor'), rear(Y((-1, 'bed'), (3.75, 'bath')))))],
                                entry=dict(room='lobby', kind='double'), doors=[('lobby', 'back hall', dict(optional=True))], use='hotel', name='Crystal Hotel', lamps='always', wall='brick', brick='brick_buff', sign=('painted', 'CRYSTAL HOTEL'), wear=0.6, fire_escape=True, awning=True, phone_line=True),
-    boise_church=tabernacle, dust_farm=lambda l: farm('dust', None, 'Abandoned Dust Farm', 0.95, dead=True), relief_camp=relief, enid_armory=lambda l: armoury(32.5, 26.25, 'National Guard Armory'), enid_airfield=lambda l: airfield('Enid Airfield', 'wes_tolliver', 'Tolliver'),
+    boise_church=tabernacle, dust_farm=lambda l: farm('dust', None, 'Abandoned Dust Farm', 0.95, dead=True, lot=l), relief_camp=relief, enid_armory=lambda l: armoury(32.5, 26.25, 'National Guard Armory'), enid_airfield=lambda l: airfield('Enid Airfield', 'wes_tolliver', 'Tolliver'),
     kansas_grain=grain, kansas_racetrack=racetrack, joplin_hideout=joplin_hideout, joplin_bank=lambda l: bank(fit(l['w'], 15), fit(l['d'], 18.75), 'Miners State Bank', 3, wall='stone', cellar=(2.8, X((-1, 'cellar'), (3.75, 'hall:cellar passage'), rear('vault:Ore Vault')))),
     joplin_jeweler=lambda l: shop(fit(l['w'], 10), fit(l['d'], 17.5), 'shop:jeweler', 2, 'offices', hours=(9, 18), wall='brick', brick='brick_buff', sign=('blade_neon', 'JEWELERS'), bars=True, cellar='hidden:Strong Room'),
     joplin_police=lambda l: police(fit(l['w'], 15), 16.25, 'Joplin Police Station', 3, owner='orrin_maddox'), joplin_station=lambda l: depot(35, 15, 'Joplin Depot'), joplin_saloon=joplin_saloon,
     commerce_garage=lambda l: B(fit(l['w'], 20), fit(l['d'], 17.5), [(G, X((-1, Y((-1, 'shop:Showroom'), (-1.4, 'garage:Workshop'))), (5, Y((-1, 'office'), (-1, 'storage:Parts'), (2.5, 'wc')))))], entry=[dict(room='Showroom', kind='double'), dict(room='Workshop', kind='garage')], use='garage', name='Commerce Motor Co.', hours=(7, 19), wall='brick', brick='brick_red', sign=('painted', 'COMMERCE MOTOR CO.'), lamps='shop'),
     platte_doctor=lambda l: shop(fit(l['w'], 12.5), fit(l['d'], 17.5), 'shop:drugs', 2, 'offices', owner='hollis_finch', hours=(8, 21), wall='brick', brick='brick_red', sign=('blade_neon', 'DRUGS'), awning=True, ground=X((-1, 'shop:drugs'), rear(Y((-1, 'surgery:Doc Finch'), (2.5, 'wc'))))),
-    joplin_quarry=quarry, commerce_mine=mine, red_crown=lambda l: court('Red Crown Cabins', 4), platte_store=slims_castle, dexfield_park=dexfield, iowa_farm=lambda l: farm('iowa', 'walter_feller', 'Feller Farm', 0.25, power=True), love_field=lambda l: airfield('Love Field', None, 'Love Field'),
+    joplin_quarry=quarry, commerce_mine=mine, red_crown=lambda l: court('Red Crown Cabins', 4), platte_store=slims_castle, dexfield_park=dexfield, iowa_farm=lambda l: farm('iowa', 'walter_feller', 'Feller Farm', 0.25, power=True, lot=l), love_field=lambda l: airfield('Love Field', None, 'Love Field'),
     white_rock=lake, cement_works=cement, juke_joint=lambda l: dict(parts=[('', 0, 0, 0, B(10, 15, [(H, X((-1, 'bar:Pearl'), (2.5, 'stage'), (3.75, Y((-1, 'kitchen:restaurant'), (-1, 'bed:Pearl Washington')))))], use='speakeasy', name="Pearl's Juke Joint", hours=(17, 5), lamps='bar', wall='shack', tint='blue_old', roof='gable', porch=2.5, sign=('painted', "PEARL'S"), wear=0.7, plinth=0.5, doors=[('bar', 'stage', dict(kind='arch', at=0.5)), ('stage', 'kitchen', {})])), ('privy', -11, 7, 0, privy())],
                                                                 yard=[('string_lights', 9.8, 0, 0), ('barrel', 8.6, 6.5, 0), ('jalopy_camp', 9.5, -10, 10), ('barbecue_pit', -4, 8.5, 0), ('wood_pile', -7, 8.5, 0)]),
     ghost_town=ghost_town, cattle_ranch=ranch, lumber_mill=lumber, plantation_house=plantation,
-    drive_diner=lambda l: B(17.5, 10, [(H, X((-1, 'cafe:Sixty-Six'), (3.75, Y((-1, 'kitchen:restaurant'), (-1, 'store'), (2.5, 'wc'), (2.5, 'wc')))))], use='cafe', name='Sixty-Six Diner', hours=(5, 24), lamps='always', wall='stucco', tint='cream', roof='flat', parapet='plain', sign=('neon', 'SIXTY-SIX DINER'), plinth=0.2, setback=4.5, yard=[('fuel_pump_visible', 3.0, -6, 0), ('neon_sign_post', 3.2, 7, 0), ('trash_can', -10.8, 3, 0)]),
+    drive_diner=lambda l: B(fit(l['w'], 17.5), 10, [(H, X((-1, 'cafe:Sixty-Six'), (3.75, Y((-1, 'kitchen:restaurant'), (-1, 'store'), (2.5, 'wc'), (2.5, 'wc')))))], use='cafe', name='Sixty-Six Diner', hours=(5, 24), lamps='always', wall='stucco', tint='cream', roof='flat', parapet='plain', sign=('neon', 'SIXTY-SIX DINER'), plinth=0.2, setback=4.5, yard=[('fuel_pump_visible', 3.0, -5, 0), ('neon_sign_post', 3.2, 5.6, 0), ('trash_can', -10.8, 3, 0)]),
     radio_mast=radio_station, ozark_mine_cave=cave, revival_tent=revival, hoover_camp=hoover, state_line_store=lambda l: crossing_store('State Line Filling Station', None, extra=[('state_line_sign', 10.5, -7, 0), ('tyre_stack', 2.0, 5.2, 0)]),
 )
 # Places without a building of their own.
@@ -771,11 +781,9 @@ def ordinary(lot, enter):
     if zone in ('residential', 'shack') and lot.get('kind') not in KINDS or lot.get('kind') in HOUSES:
         return bungalow_lot(lot, rnd, dist, enter)
     if zone == 'farm' or lot.get('kind') in ('farmhouse', 'farm', 'barn'):
-        f = farm(lot['id'], None, 'Farm', rnd.uniform(0.3, 0.8))
-        reach = max(abs(p[1]) + p[4]['d'] / 2 for p in f['parts'])
-        if d >= 2 * reach and w >= 40:
-            return f
-        if w >= 14 and d >= 18:
+        if w >= 17 and d >= 23:
+            return farm(lot['id'], None, 'Farm', rnd.uniform(0.3, 0.8), lot=lot)
+        if w >= 12 and d >= 16:
             return dict(parts=[('', 1, 0, 0, farmhouse(name='Farm', wear=rnd.uniform(0.3, 0.8)))], yard=[('mailbox', d / 2 - 0.8, 1.6, 0), ('wood_pile', -6, 0, 0)])
         return None
 

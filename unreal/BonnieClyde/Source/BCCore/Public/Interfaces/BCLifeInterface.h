@@ -52,7 +52,7 @@ struct BCCORE_API FBCPlaceState
 	UPROPERTY(BlueprintReadOnly, Category = "Life") FName Id;
 	/** Not serving anybody: robbed today, in mourning, out of business. */
 	UPROPERTY(BlueprintReadOnly, Category = "Life") bool bShut = false;
-	/** Boards over the window. */
+	/** Boards over window and door: no business until they come down. */
 	UPROPERTY(BlueprintReadOnly, Category = "Life") bool bBoarded = false;
 	/** The owner has hired somebody with a gun. */
 	UPROPERTY(BlueprintReadOnly, Category = "Life") bool bGuarded = false;
@@ -287,24 +287,19 @@ public:
 	/** Lives change after some missions, and the papers print the mission's story. */
 	virtual void NotifyMissionDone(FName MissionId, FName CastId) = 0;
 
-	// ---- Server: places
+	// ---- Server: places. Hours are game hours; 0 takes the change back at once
 	virtual void ShutPlace(FName PlaceId, float Hours) = 0;
 	virtual void BoardPlace(FName PlaceId, float Hours) = 0;
 	virtual void GuardPlace(FName PlaceId, float Hours) = 0;
 	virtual void BurnPlace(FName PlaceId, float Hours) = 0;
 	/** Somebody paid for the repairs, or a mission wants it whole. */
 	virtual void RestorePlace(FName PlaceId) = 0;
+	/** Whoever builds the interiors: a seat, a counter, a bed. Activity: sit work sleep talk cook drink pray ... Z on the floor, facing the way the person looks. */
+	virtual void RegisterSpot(FName PlaceId, FName Activity, const FTransform& Spot) = 0;
 
 	// ---- Server: other systems
 	/** Paper: the town of the newspaper, or none for all. Importance 0 to 100. */
 	virtual void PublishStory(const FString& Headline, const FString& Body, FName PaperTown, int32 Importance) = 0;
-	/** 0 to 1 each. People talk about it. */
-	virtual void SetWeather(float Rain, float Dust, float Cold, float Heat, float Fog) = 0;
-	/**
-	 * The economy lends its pockets: how many of an item a player has, and give (positive) or take (negative) some; false changes nothing.
-	 * Without it favours that need an item are not offered.
-	 */
-	virtual void SetItemAccess(TFunction<int32(const APlayerState*, FName)> Count, TFunction<bool(APlayerState*, FName, int32)> Change) = 0;
 	virtual FString ExportSave() const = 0;
 	virtual bool ImportSave(const FString& Json) = 0;
 };

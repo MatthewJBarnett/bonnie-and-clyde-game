@@ -21,6 +21,7 @@
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "Interfaces/BCWorldGenInterface.h"
 #include "Net/UnrealNetwork.h"
 
 namespace
@@ -280,6 +281,11 @@ void ABCBag::Land(const FVector& Velocity, const AActor* Ignore)
 	if (World->LineTraceSingleByChannel(Hit, Reach + FVector(0.f, 0.f, 30.f), Reach - FVector(0.f, 0.f, 6000.f), ECC_WorldStatic, Params))
 	{
 		To = Hit.ImpactPoint + FVector(0.f, 0.f, 16.f);
+	}
+	else if (const UBCWorldMapBase* Map = UBCWorldMapBase::Get(this); Map && Map->IsReady())
+	{
+		// The ground here is not loaded on the server.
+		To.Z = Map->GetGroundHeight(Reach.X, Reach.Y) + 16.f;
 	}
 	Drop.From = From;
 	Drop.To = To;

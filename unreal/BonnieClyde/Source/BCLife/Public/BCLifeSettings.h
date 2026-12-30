@@ -63,7 +63,7 @@ public:
 
 	// ---- Places, game hours
 	UPROPERTY(Config, EditAnywhere, Category = "Places") float ShutAfterRobbery = 5.f;
-	UPROPERTY(Config, EditAnywhere, Category = "Places") float BoardedHours = 60.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Places") float BoardedHours = 14.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Places") float GuardedHours = 120.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Places") float BurntHours = 504.f;
 	/** After this many robberies in ten days a place goes out of business for two weeks. */

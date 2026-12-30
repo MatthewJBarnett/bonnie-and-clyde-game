@@ -2,6 +2,13 @@
 from masonry import *; from bk import *
 G, F_, H_, P_ = 4.4, 3.6, 3.0, 1.2
 WIN = dict(w1=(1.25, 2.0), w2=(2.5 / 3, 2.0), w3=(2.5 * 10 / 12, 2.0), w4=(2.5 / 3, 1.6), d1=(1.25 / 1.2, 2.2), d2=(5 / 3, 2.6), g1=(2.75 / 1.2, 2.4))
+HS = {4.4: 'g', 3.6: 'f', 3.0: 'h'}
+def wall(fam, op, h, var='', w=2.5, **kw):
+    """Registers <style>_<hole>_<44|36|30>[_variant] with the facts the assembler filters on."""
+    f = BUILD[fam]; meta = dict(style=fam, hole=op, height=h, width=w, variant=var)
+    if op not in ('blank', 'half'): kw['hole'] = op
+    piece('_'.join([fam, op, str(round(h * 10))] + ([var] if var else [])), 'wall', fam, op, meta=meta, h=h, **({'w': w} if op == 'half' else {}), **kw)(f)
+BUILD = {}
 def socks(p, h, w=2.5): p.socket('top', 0, 0, h); p.socket('l', -w / 2); p.socket('r', w / 2); p.ucx(-w / 2, w / 2, 0, .29, 0, h) if not getattr(p, 'holes', None) else [p.ucx(*b) for b in _uc(p.holes, w, h)]
 def _uc(hs, w, h, t=.29):
     r = []; x = -w / 2
@@ -23,12 +30,7 @@ def W(p, code, x, h, kind='win', suf='', y=.105, sill=None): p.socket(kind + suf
 
 # ------------------------------------------------------------------ brick
 def brick_blank(p, h=F_, w=2.5, fine=True, bond='common', **k): p.holes = []; brick_field(p, -w / 2, w / 2, 0, h, bond=bond, fine=fine, **k); socks(p, h, w)
-for v in 'abc': piece(f'brick_wall_{v}', 'wall', 'brick')(lambda p: brick_blank(p))
-for v in 'ab': piece(f'brick_wall_g_{v}', 'wall', 'brick', 'ground', h=G)(brick_blank)
-piece('brick_wall_h', 'wall', 'brick', 'half', w=1.25)(brick_blank); piece('brick_wall_g_h', 'wall', 'brick', 'half', 'ground', w=1.25, h=G)(brick_blank)
-for v in 'ab': piece(f'brick_side_{v}', 'wall', 'brick', 'side', 'cheap', fine=False, notes='Light version for alleys and party walls')(brick_blank)
-piece('brick_side_g', 'wall', 'brick', 'side', 'ground', 'cheap', h=G, fine=False)(brick_blank)
-def brick_win(p, codes=(('w1', 0),), z0=.8, h=F_, arch=None, head='lintel', sill=True, fine=True, hoodm=None, rise=None, soldier=(), key=False, extra=None):
+def brick_win(p, codes=(('w1', 0),), z0=.8, h=F_, arch=None, head='lintel', sill='stone', fine=True, hoodm=None, rise=None, soldier=(), key=False, extra=None):
     hs = []
     for c, x in codes:
         w, hh = WIN[c]; rs = (w / 2 if arch == 'round' else .16 if arch else 0); hs.append(Hole(x, w, z0, hh - (rs if arch == 'round' else 0), arch, rise or rs or None))
@@ -50,18 +52,24 @@ def jack_arch(p, q, out=.004):
     n = round(q.w / .0667) + 2 | 1; R = []; Mm = []; h = .2; 
     for i in range(n): t = (i + .5) / n * 2 - 1; a = t * .30; xb = q.x + t * (q.w / 2 + .02); w = (q.w + .04) / n; c, s = math.cos(a), math.sin(a); R.append((-w / 2 + .003, w / 2 + .004, .002, h / c - .004)); Mm.append([[c, 0, s, xb], [0, 1, 0, 0], [-s * 0, 0, c, q.z1]])
     p.box(q.x0 - .12, q.x1 + .12, -.0005, .05, q.z1 + .001, q.z1 + h, 'mortar', .001); stones(p, R, 'brick_red', out=.006, depth=.02, nu=2, nv=4, M_=A(Mm))
-bw = lambda n, *t, **k: piece(n, 'wall', 'brick', 'window', *t, **k)(brick_win)
-for v in 'ab': bw(f'brick_win_lintel_{v}', sill='stone')
-bw('brick_win_key', sill='stone', key=True); bw('brick_win_jack', sill='stone', head='jack')
-for v in 'ab': bw(f'brick_win_seg_{v}', arch='seg', sill='stone')
-bw('brick_win_hood', arch='seg', sill='stone', hoodm='metal_trim', key=True, notes='Italianate pressed-metal hood'); bw('brick_win_round', arch='round', sill='stone', hoodm='stone', key=True)
-bw('brick_win_pair', codes=(('w2', -.625), ('w2', .625)), sill='stone'); bw('brick_win_wide', codes=(('w3', 0),), sill='stone', head='steel', soldier=(2.8,), notes='Three-part Chicago window')
-bw('brick_side_win', 'side', 'cheap', codes=(('w4', 0),), z0=1.0, arch='seg', sill='row', fine=False); bw('brick_side_win_g', 'side', 'cheap', 'ground', codes=(('w4', 0),), z0=1.8, h=G, arch='seg', sill='row', fine=False)
 def brick_door(p, code='d1', h=G, arch='seg', fine=False):
     w, hh = WIN[code]; q = Hole(0, w, 0, hh, arch, .16 if arch else None); p.holes = [q]; brick_field(p, -1.25, 1.25, 0, h, [q], fine=fine); p.socket('door', 0, .105, 0); p.socket('lamp', 0, 0, hh + .55); p.box(q.x0 - .1, q.x1 + .1, -.06, .29, -.02, .035, 'stone', .01, grime=.4); socks(p, h)
     if not arch: soldier_head(p, q)
-piece('brick_side_door', 'wall', 'brick', 'door', 'ground', 'side')(brick_door); piece('brick_door_d2', 'wall', 'brick', 'door', 'ground', code='d2', arch=None, fine=True)(brick_door); piece('brick_door_garage', 'wall', 'brick', 'door', 'ground', code='g1', arch=None, fine=True)(brick_door)
-for h, n in ((G, '_g'), (F_, ''), (P_, '_p')):
+def brick(p, h, hole=None, w=2.5, fine=True, **k):
+    if hole is None: return brick_blank(p, h, w, fine)
+    if hole in ('d1', 'd2', 'g1'): return brick_door(p, hole, h, 'seg' if hole == 'd1' else None, fine)
+    brick_win(p, (('w2', -.625), ('w2', .625)) if hole == 'w2' else ((hole, 0),), h=h, fine=fine, **k)
+BUILD['brick'] = BUILD['brickside'] = brick
+for h in (G, F_, H_):
+    for v in 'abc': wall('brick', 'blank', h, v)
+    wall('brick', 'half', h, w=1.25)
+    for v in 'ab': wall('brick', 'w1', h, 'lintel_' + v)
+    for v in 'ab': wall('brick', 'w1', h, 'seg_' + v, arch='seg')
+    wall('brick', 'w1', h, 'key', key=True); wall('brick', 'w1', h, 'jack', head='jack'); wall('brick', 'w1', h, 'hood', arch='seg', hoodm='metal_trim', key=True); wall('brick', 'w1', h, 'round', arch='round', hoodm='stone', key=True)
+    wall('brick', 'w2', h, 'lintel'); wall('brick', 'w2', h, 'seg', arch='seg'); wall('brick', 'w3', h, 'steel', head='steel', soldier=(2.8,)); wall('brick', 'w4', h, 'lintel'); wall('brick', 'd1', h); wall('brick', 'd2', h); wall('brick', 'g1', h)
+    for v in 'ab': wall('brickside', 'blank', h, v, fine=False)
+    wall('brickside', 'half', h, w=1.25, fine=False); wall('brickside', 'w4', h, 'seg', fine=False, z0=1.0, arch='seg', sill='row'); wall('brickside', 'w1', h, 'seg', fine=False, arch='seg', sill='row'); wall('brickside', 'd1', h, fine=False); wall('brickside', 'g1', h, fine=False)
+for h, n in ((G, '_44'), (F_, '_36'), (H_, '_30'), (P_, '_12')):
     for k in ('seam', 'end', 'end_r', 'corner'): piece(f'brick_{k}{n}', 'filler', 'brick', kind=k, h=h)(lambda p, kind, h: (filler(p, kind, 0, h), p.socket('top', 0, 0, h)))
 def pier(p, h, cap=True, w=.625, base=True):
     """Projecting pilaster laid over a joint or front corner."""
@@ -83,17 +91,17 @@ def brick_strip(p, x0, x1, z0, z1, out, slot='brick_red'):
     _bgm(p, [(x0 + .009, -out + .0095, z0), (x1 - .009, -out + .0095, z0), (x1 - .009, -out + .0095, z1), (x0 + .009, -out + .0095, z1)]); _bgm(p, [(x0, -out, z1 - .002), (x1, -out, z1 - .002), (x1, .02, z1 - .002), (x0, .02, z1 - .002)])
 from masonry import _bg
 def _bgm(p, k): _bg(p, k, [[0, 1, 2, 3]], 'mortar', None)
-piece('pier_brick_g', 'pier', 'brick', 'ground', h=G)(pier); piece('pier_brick', 'pier', 'brick', h=F_, base=False)(pier); piece('pier_brick_p', 'pier', 'brick', h=P_, base=False)(pier); piece('pier_brick_mid', 'pier', 'brick', h=F_, base=False, cap=False)(pier)
+piece('pier_brick_44', 'pier', 'brick', 'ground', h=G)(pier); piece('pier_brick_36', 'pier', 'brick', h=F_, base=False)(pier); piece('pier_brick_12', 'pier', 'brick', h=P_, base=False)(pier); piece('pier_brick_36_mid', 'pier', 'brick', h=F_, base=False, cap=False)(pier)
 def corner_pier(p, h, base=True, cap=True):
     pier(p.at(.3125 - .104, 0, 0), h, cap, base=base); p.stack.pop(); pier(p.at(0, .3125 - .104, 0, 270), h, cap, base=base); p.stack.pop(); p.sockets.clear(); p.socket('top', 0, 0, h)
-piece('pier_corner_g', 'pier', 'corner', 'brick', h=G, notes='Wraps an outside corner. Origin on the corner, like the *_corner pieces')(corner_pier); piece('pier_corner', 'pier', 'corner', 'brick', h=F_, base=False)(corner_pier); piece('pier_corner_p', 'pier', 'corner', 'brick', h=P_, base=False)(corner_pier)
+piece('pier_corner_44', 'pier', 'corner', 'brick', h=G, notes='Wraps an outside corner. Origin on the corner, like the *_corner pieces')(corner_pier); piece('pier_corner_36', 'pier', 'corner', 'brick', h=F_, base=False)(corner_pier); piece('pier_corner_12', 'pier', 'corner', 'brick', h=P_, base=False)(corner_pier)
 def quoin(p, h):
     n = round(h / .4)
     for i in range(n):
         a, b = (.42, .26) if i % 2 else (.26, .42); z = i * .4; id = p.r.random(); r = [(-.025, a, z + .006, z + .394)]; g = grime_fn((), True); stones(p, r, 'stone', out=.028, depth=.03, nu=6, nv=6, arris=.02, rough=.0015, grime=g, ids=A([id]))
         stones(p, [(-b, .025, z + .006, z + .394)], 'stone', out=.028, depth=.03, nu=6, nv=6, arris=.02, rough=.0015, ids=A([id]), M_=np.c_[A([[0, 1., 0], [-1., 0, 0], [0, 0, 1.]]), [0, 0, 0]][None])
     p.socket('top', 0, 0, h)
-piece('quoin', 'pier', 'corner', 'stone', h=F_)(quoin); piece('quoin_g', 'pier', 'corner', 'stone', h=G)(quoin); piece('quoin_house', 'pier', 'corner', 'stone', h=H_)(quoin)
+piece('quoin_36', 'pier', 'corner', 'stone', h=F_)(quoin); piece('quoin_44', 'pier', 'corner', 'stone', h=G)(quoin); piece('quoin_30', 'pier', 'corner', 'stone', h=H_)(quoin)
 
 # ------------------------------------------------------------------ parapets, brick cornices, copings
 def coping(p, w, z, slot='terracotta', d=.29):
@@ -133,9 +141,10 @@ piece('belt_stone', 'trim')(beltcourse); piece('belt_terracotta', 'trim', slot='
 
 # ------------------------------------------------------------------ ashlar limestone
 def ash_rects(w, h, bw=2.5 / 3, bh=.4):
-    r = []
-    for j in range(round(h / bh)):
-        z = (j * bh, (j + 1) * bh); n = round(w / bw); r += [(-w / 2 + i * bw, -w / 2 + (i + 1) * bw, *z) for i in range(n)] if j % 2 == 0 else [(-w / 2 + (i + .5) * bw, -w / 2 + (i + 1.5) * bw, *z) for i in range(n - 1)]
+    r = []; nr = round(h / bh)
+    if w < 2: bw = w / 2
+    for j in range(nr):
+        z = (j * h / nr, (j + 1) * h / nr); n = round(w / bw); r += [(-w / 2 + i * bw, -w / 2 + (i + 1) * bw, *z) for i in range(n)] if j % 2 == 0 else [(-w / 2 + (i + .5) * bw, -w / 2 + (i + 1.5) * bw, *z) for i in range(n - 1)]
     return r
 def ashlar(p, w=2.5, h=F_, holes=(), rust=False, slot='stone', z=0):
     hs = list(holes); R = ash_rects(w, h)
@@ -162,16 +171,23 @@ def ash_win(p, code='w1', z0=.8, h=F_, arch=None, frame=True, key=False, door=Fa
         p.mould(q.x0 - .2, q.x1 + .2, [(0, 0), (.03, 0), (.03, .10), (.06, .12), (.06, .15), (.12, .19), (.12, .23), (0, .25)], 'stone', z=q.z1 + .10, grime=.1); p.box(q.x0 - .001, q.x1 + .001, -.03, .03, q.z1 + .001, q.z1 + .11, 'stone', .005)
         if key: keystone(p, 0, q.z1 - .02, .3, .06, 'stone')
     W(p, code, 0, q, 'door' if door else 'win'); 
-aw = lambda n, *t, **k: piece(n, 'wall', 'ashlar', *t, **k)(ash_win)
-piece('ashlar_wall', 'wall', 'ashlar')(ashlar); piece('ashlar_wall_g', 'wall', 'ashlar', 'ground', h=G)(ashlar)
-aw('ashlar_win', 'window'); aw('ashlar_win_key', 'window', key=True); aw('ashlar_win_g', 'window', 'ground', h=G, z0=1.2, key=True); aw('ashlar_win_round_g', 'window', 'ground', h=G, z0=1.2, code='w1', arch='round', rust=True, key=True); aw('ashlar_door_g', 'door', 'ground', h=G, z0=0, code='d2', door=True, key=True)
-piece('ashlar_rust_g', 'wall', 'ashlar', 'ground', 'rusticated', h=G, rust=True)(ashlar)
+def ash(p, h, hole=None, w=2.5, rust=False, **k):
+    if hole is None: return ashlar(p, w, h, rust=rust)
+    ash_win(p, hole, h=h, rust=rust, door=hole[0] in 'dg', **{**dict(z0=0 if hole[0] in 'dg' else .8), **k})
+BUILD['ashlar'] = BUILD['rustic'] = ash
+for h in (G, F_, H_):
+    for st_, r in (('ashlar', False), ('rustic', True)):
+        if r and h != G: continue
+        wall(st_, 'blank', h, rust=r); wall(st_, 'half', h, w=1.25, rust=r); wall(st_, 'w1', h, rust=r); wall(st_, 'w1', h, 'key', rust=r, key=True); wall(st_, 'w4', h, rust=r); wall(st_, 'd1', h, rust=r); wall(st_, 'd2', h, rust=r, key=True); wall(st_, 'g1', h, rust=r)
+        if h > 3.5: wall(st_, 'w1', h, 'round', rust=r, arch='round', key=True, z0=.8 if h < 4 else 1.2)
+        wall(st_, 'w2', h, 'round', rust=r, arch='round', key=True)
 def plinth(p, w=2.5, h=1.2):
     """Base course with a water table; carry the ground storey 1.2 m up on it."""
     R = ash_rects(w, h - .2); j = .010; R = A(R); stones(p, np.c_[R[:, 0] + j, R[:, 1] - j, R[:, 2] + j, R[:, 3] - j], 'stone', out=.06, depth=.08, nu=14, nv=8, arris=.02, rough=.007, pillow=.02, grime=grime_fn(())); mortar(p, -w / 2, w / 2, 0, h, (), .03, grime_fn(()), slot='stone'); p.mould(-w / 2, w / 2, [(0, -.2), (.06, -.2), (.09, -.17), (.09, -.09), (.07, -.06), (.0, 0)], 'stone', z=h, grime=.2); p.holes = []; socks(p, h, w)
 piece('ashlar_plinth', 'wall', 'ashlar', 'base')(plinth)
 def ash_fill(p, kind, h, rust=False, out=0., bh=.4):
     bw = 2.5 / 3; j = .012 if rust else .003; g = grime_fn(()); kw = dict(nu=6, nv=6, depth=.05, arris=.022 if rust else .004, rough=.004 if rust else .0009, tilt=.0015, out=out)
+    bh = h / round(h / bh)
     for i in range(round(h / bh)):
         if i % 2 == 0: continue
         z = (i * bh + j, (i + 1) * bh - j); id = A([p.r.random()])
@@ -179,16 +195,17 @@ def ash_fill(p, kind, h, rust=False, out=0., bh=.4):
         else: stones(p, [(0, bw / 2 - j, *z)], 'stone', ids=id, grime=g, **kw)
         if kind == 'corner': stones(p, [(-bw / 2 + j, 0, *z)], 'stone', ids=id, M_=np.c_[A([[0, 1., 0], [-1., 0, 0], [0, 0, 1.]]), [0, 0, 0]][None], **kw)
     _bg(p, [(-.03 if kind == 'seam' else .009, .0065, 0), (.03, .0065, 0), (.03, .0065, h), (-.03 if kind == 'seam' else .009, .0065, h)], [[0, 1, 2, 3]], 'mortar', g); p.socket('top', 0, 0, h)
-for h, n in ((G, '_g'), (F_, '')):
+for h, n in ((G, '_44'), (F_, '_36'), (H_, '_30')):
     for k in ('seam', 'corner'): piece(f'ashlar_{k}{n}', 'filler', 'ashlar', kind=k, h=h)(ash_fill)
-for k in ('seam', 'corner'): piece(f'ashlar_rust_{k}_g', 'filler', 'ashlar', kind=k, h=G, rust=True)(ash_fill)
+for k in ('seam', 'corner'): piece(f'rustic_{k}_44', 'filler', 'ashlar', kind=k, h=G, rust=True)(ash_fill)
 def plinth_fill(p, kind): ash_fill(p, kind, .8, True, .06); p.sockets.clear(); p.box(-.04, .04, -.0, .05, 0, .99, 'stone', .002) if kind == 'seam' else p.box(-.055, .06, -.055, .06, 0, 1.0, 'stone', .01); kind == 'corner' and p.box(-.092, .02, -.092, .02, 1.0, 1.14, 'stone', .012)
 for k in ('seam', 'corner'): piece(f'ashlar_plinth_{k}', 'filler', 'ashlar', kind=k)(plinth_fill)
 
 # ------------------------------------------------------------------ fieldstone (Joplin): 3.0 m storeys and 0.6 m foundations
-def field(p, h=H_, code=None, z0=.8, door=False, x=0, seed='rubA'):
-    hs = []
-    if code: w, hh = WIN[code]; hs = [Hole(x, w, 0 if door else z0, hh)]
+def field(p, h=H_, hole=None, w=2.5, z0=.8, seed='rubA'):
+    code, x, door, hs = hole, 0, bool(hole) and hole[0] in 'dg', []
+    if w < 2: return rubble(p, -w / 2, w / 2, 0, h, (), seed=seed + 'half' + str(h)) or setattr(p, 'holes', []) or socks(p, h, w)
+    if code: ww, hh = WIN[code]; hs = [Hole(x, ww, 0 if door else z0, hh)]
     rubble(p, -1.25, 1.25, 0, h, hs, seed=seed + str(h))
     for q in hs:
         n = max(2, round((q.h + .0) / .32)); u = q.h / n
@@ -197,12 +214,16 @@ def field(p, h=H_, code=None, z0=.8, door=False, x=0, seed='rubA'):
         if not door: stone_sill(p, q, t=.12, over=.16, proj=.075)
         W(p, code, q.x, q, 'door' if door else 'win')
     p.holes = hs; socks(p, h)
-piece('field_wall', 'wall', 'fieldstone')(field); piece('field_win', 'wall', 'fieldstone', 'window', code='w4')(field); piece('field_door', 'wall', 'fieldstone', 'door', code='d1', door=True)(field); piece('field_garage', 'wall', 'fieldstone', 'door', code='g1', door=True, notes='Joplin garage apartment: opening for garage_doors')(field); piece('field_base', 'wall', 'fieldstone', 'foundation', h=.6, notes='House foundation, 0.6 m')(field)
+BUILD['field'] = field
+for h in (G, F_, H_):
+    wall('field', 'blank', h); wall('field', 'half', h, w=1.25)
+    for q in ('w1', 'w4', 'd1', 'd2', 'g1'): wall('field', q, h)
+piece('field_base', 'foundation', 'fieldstone', h=.6, notes='House foundation, 0.6 m high')(field)
 
 # ------------------------------------------------------------------ stucco
-def stucco(p, h=F_, code=None, z0=.8, door=False, arch=None, w=2.5, out=0., slot='stucco'):
+def stucco(p, h=F_, hole=None, z0=.8, arch=None, w=2.5, out=0., slot='stucco'):
     """Hand-floated sheet with rounded, slightly wavy surface."""
-    hs = []
+    hs = []; code = hole; door = bool(hole) and hole[0] in 'dg'
     if code: ww, hh = WIN[code]; rs = ww / 2 if arch else 0; hs = [Hole(0, ww, 0 if door else z0, hh - rs, arch, rs or None)]
     x0, x1 = -w / 2, w / 2; g = grime_fn(hs, True); hh = hs[0] if hs else None; nx, nz = int(w / .05), int(h / .05); xs = np.linspace(x0, x1, nx + 1); zs = np.linspace(0, h, nz + 1)
     if hh: xs = np.unique(np.round(np.r_[xs[(xs < hh.x0 - .02) | (xs > hh.x1 + .02)], np.linspace(hh.x0, hh.x1, 25)], 6)); zs = np.unique(np.round(np.r_[zs[(np.abs(zs - hh.z0) > .02) & (np.abs(zs - hh.z1) > .02)], hh.z0, hh.z1], 6))
@@ -218,15 +239,19 @@ def stucco(p, h=F_, code=None, z0=.8, door=False, arch=None, w=2.5, out=0., slot
     if code: W(p, code, 0, hs[0], 'door' if door else 'win'); 
     if code and not door: stone_sill(p, hs[0], t=.10, over=.06, proj=.05, slot='concrete')
     socks(p, h, w)
-st = lambda n, *t, **k: piece(n, 'wall', 'stucco', *t, **k)(stucco)
-st('stucco_wall'); st('stucco_wall_house', h=H_); st('stucco_wall_h', 'half', w=1.25); st('stucco_wall_g', 'ground', h=G); st('stucco_win', 'window', code='w1'); st('stucco_win_house', 'window', code='w4', h=H_); st('stucco_win_arch', 'window', code='w2', arch='round'); st('stucco_door', 'door', code='d1', door=True, h=H_); st('stucco_arch', 'door', code='d2', arch='round', door=True, notes='Open arch for porches and arcades'); st('stucco_parapet', 'parapet', h=P_)
-piece('stucco_corner', 'filler', 'stucco', h=F_)(lambda p, h: (p.sweep([(0, 0, 0), (0, 0, h)], [(-.004, -.004), (.02, -.004), (.02, .02), (-.004, .02)], 'stucco', up=(0, 1, 0), grime=.1), p.socket('top', 0, 0, h)))
+BUILD['stucco'] = stucco
+for h in (G, F_, H_):
+    wall('stucco', 'blank', h); wall('stucco', 'half', h, w=1.25); wall('stucco', 'w2', h, 'round', arch='round'); wall('stucco', 'd2', h, 'round', arch='round')
+    for q in ('w1', 'w3', 'w4', 'd1', 'd2', 'g1'): wall('stucco', q, h)
+piece('stucco_parapet', 'parapet', 'stucco', h=P_)(stucco); piece('stucco_parapet_h', 'parapet', 'stucco', 'half', h=P_, w=1.25)(stucco)
+for h in (G, H_, P_): piece(f'stucco_corner_{round(h * 10)}', 'filler', 'stucco', h=h)(lambda p, h: (p.sweep([(0, 0, 0), (0, 0, h)], [(-.004, -.004), (.02, -.004), (.02, .02), (-.004, .02)], 'stucco', up=(0, 1, 0), grime=.1), p.socket('top', 0, 0, h)))
+piece('stucco_corner_36', 'filler', 'stucco', h=F_)(lambda p, h: (p.sweep([(0, 0, 0), (0, 0, h)], [(-.004, -.004), (.02, -.004), (.02, .02), (-.004, .02)], 'stucco', up=(0, 1, 0), grime=.1), p.socket('top', 0, 0, h)))
 
 # ------------------------------------------------------------------ clapboard houses, 3.0 m storey
 E_ = .12
-def clap(p, h=H_, w=2.5, code=None, z0=.8, door=False, codes=None, slot='siding', gable=None, exposure=E_, out=0.):
+def clap(p, h=H_, w=2.5, hole=None, z0=.8, codes=None, slot='siding', gable=None, exposure=E_, out=0.):
     """Overlapping boards that run through at the bay edges. gable=(half width, rise) makes a triangle."""
-    hs = []
+    hs = []; code = hole; door = bool(hole) and hole[0] in 'dg'; codes = [('w4', -.5), ('w4', .5)] if hole == 'w2' else codes
     for c, x in (codes or ([(code, 0)] if code else [])): ww, hh = WIN[c]; hs.append(Hole(x, ww, 0 if door else z0, hh))
     n = round(h / exposure); B = []; ids = []; nails = []; q = p.r
     for j in range(n):
@@ -260,12 +285,15 @@ def casing(p, q, door=False, slot='trim', w=.11):
     a, b, z0, z1 = q.x0, q.x1, q.z0, q.z1; y0, y1 = -.034, .01; p.box(a - w, a, y0, y1, z0 - (.0 if door else .02), z1 + .002, slot, .003, grain=2, grime=.1); p.box(b, b + w, y0, y1, z0 - (.0 if door else .02), z1 + .002, slot, .003, grain=2, grime=.1); p.box(a - w - .01, b + w + .01, y0 - .004, y1, z1 + .003, z1 + .14, slot, .003, grain=0)
     p.mould(a - w - .035, b + w + .035, [(0, 0), (.045, 0), (.05, .006), (.066, .024), (.066, .034), (0, .05)], slot, z=z1 + .14, grime=.15)
     if not door: p.mould(a - w - .03, b + w + .03, [(-.12, -.045), (.062, -.045), (.066, -.04), (.066, -.012), (.06, -.008), (-.12, .004)], slot, z=z0, grime=.15); p.box(a - w, b + w, -.03, 0, z0 - .14, z0 - .046, slot, .003, grain=0)
-cl = lambda n, *t, **k: piece(n, 'wall', 'clapboard', *t, **k)(clap)
-for v in 'ab': cl(f'clap_wall_{v}')
-cl('clap_wall_h', 'half', w=1.25); cl('clap_win_a', 'window', code='w4'); cl('clap_win_b', 'window', code='w4'); cl('clap_win_pair', 'window', codes=[('w4', -.5), ('w4', .5)]); cl('clap_door', 'door', code='d1', door=True); cl('clap_door_d2', 'door', code='d2', door=True)
-for w in (5, 7.5, 10): cl(f'clap_gable_{int(w * 10):03d}', 'gable', h=w / 2 / 1.5, gable=(w / 2, w / 2 / 1.5), notes=f'Gable triangle for a {w} m wide house, 8 in 12')
+BUILD['clap'] = clap
+for h in (H_, F_):
+    for v in 'ab': wall('clap', 'blank', h, v)
+    wall('clap', 'half', h, w=1.25)
+    for q in ('w1', 'w2', 'w3', 'd1', 'd2', 'g1'): wall('clap', q, h)
+    for v in 'ab': wall('clap', 'w4', h, v)
+for w in (5, 6.25, 7.5, 8.75, 10, 12.5): piece(f'clap_gable_{round(w * 100):04d}', 'gable', 'clapboard', h=w / 2 / 1.5, gable=(w / 2, w / 2 / 1.5), notes=f'Gable triangle for a {w} m wide house, 8 in 12')(clap)
 def clap_corner(p, h=H_): p.box(-.036, .085, -.036, 0, -.0, h, 'trim', .003, grain=2, grime=.1); p.box(-.036, 0, 0., .085, 0, h, 'trim', .003, grain=2, grime=.1); p.box(-.01, .04, -.001, .04, 0, h, 'rawwood', .001); p.socket('top', 0, 0, h)
-piece('clap_corner', 'filler', 'clapboard')(clap_corner)
+for h in (H_, F_): piece(f'clap_corner_{round(h * 10)}', 'filler', 'clapboard', h=h)(clap_corner)
 piece('clap_frieze', 'trim', 'clapboard', notes='Board under the eaves, hangs from z=0')(lambda p: (p.box(-1.25, 1.25, -.03, .01, -.22, 0, 'trim', .002, grain=0), p.mould(-1.25, 1.25, [(0, -.07), (.036, -.07), (.045, -.05), (.07, -.03), (.08, -.01), (.08, 0), (0, 0)], 'trim')))
 def shingle_wall(p, gable):
     """Cedar shingled gable."""
@@ -274,10 +302,10 @@ def shingle_wall(p, gable):
         z = j * e; hw = gable[0] * (1 - (z + .02) / gable[1]); x = -hw
         while x < hw - .02: w = min(q.uniform(.08, .2), hw - x); B.append((x + w / 2, z, w)); x += w
     B = A(B); k = len(B); p.boxes(np.c_[B[:, 0], -.010 - q.random(k) * .003, B[:, 1] + .11], np.c_[B[:, 2] - .004, np.full(k, .010), np.full(k, .235)], 'cedar', .0015, grain=2, R=np.tile(rotx(-3.0), (k, 1, 1)), grime=q.random(k) * .25); P3 = [(-gable[0], .1, 0), (gable[0], .1, 0), (0, .1, gable[1])]; _bg(p, [(x, .004, z) for x, y, z in P3], [[0, 1, 2, 2]], 'cedar', None); _bg(p, [P3[1], P3[0], P3[2]], [[0, 1, 2, 2]], 'rawwood', None)
-piece('shingle_gable_075', 'gable', 'shingle', gable=(3.75, 2.5))(shingle_wall)
+piece('shingle_gable_0750', 'gable', 'shingle', gable=(3.75, 2.5))(shingle_wall); piece('shingle_gable_0500', 'gable', 'shingle', gable=(2.5, 5 / 3))(shingle_wall)
 # ------------------------------------------------------------------ shacks and sheds: vertical boards, tin and tar paper patches
-def shack(p, h=H_, w=2.5, code=None, door=False, z0=.9, style='bat', slot='rawwood'):
-    hs = [Hole(0, WIN[code][0], 0 if door else z0, WIN[code][1])] if code else []; q = p.r; x = -w / 2; B = []; Bt = []
+def shack(p, h=H_, w=2.5, hole=None, z0=.8, style='bat', slot='rawwood'):
+    code = hole; door = bool(hole) and hole[0] in 'dg'; hs = [Hole(0, WIN[code][0], 0 if door else z0, WIN[code][1])] if code else []; q = p.r; x = -w / 2; B = []; Bt = []
     while x < w / 2 - .01:
         bw = min(q.uniform(.16, .27), w / 2 - x); bw = w / 2 - x if w / 2 - x - bw < .08 else bw; c = x + bw / 2; segs = [(q.uniform(-.03, .015) if not door else 0, h)]
         for o in hs:
@@ -304,8 +332,31 @@ def tin_sheet(p, x, y, z, w, h, rot=0, slot='rusttin', pitch=.076, amp=.009):
     """Loose corrugated sheet on a wall, ridges upright."""
     n = int(w / pitch * 8); u = np.linspace(-w / 2, w / 2, n); v = np.linspace(-h / 2, h / 2, 7); U, Vv = np.meshgrid(u, v, indexing='ij'); c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot)); Y = amp * np.sin(U / pitch * 6.283) - .012 * (np.abs(Vv / h) * 2) ** 3 * p.r.random() ; p.grid(np.stack([x + U * c - Vv * s, y + Y, z + U * s + Vv * c], -1), slot, back=True, grain=0); 
     p.bolts([(x + (a * w * c - b * h * s), y - amp, z + a * w * s + b * h * c) for a in (-.42, 0, .42) for b in (-.45, .45)], 'iron', .009, .005)
-sh = lambda n, *t, **k: piece(n, 'wall', 'shack', *t, **k)(shack)
-for v in 'ab': sh(f'shack_wall_{v}')
-sh('shack_wall_patch', style='patch'); sh('shack_boards', style='plain'); sh('shack_win', 'window', code='w4'); sh('shack_door', 'door', code='d1', door=True); sh('barn_wall', slot='siding', notes='Painted boards: tint siding 7a2a20 for a red barn')
-def tin_wall(p, h=H_, w=2.5): p.grid(np.stack(np.meshgrid(np.linspace(-w / 2, w / 2, 265), np.linspace(0, h, 9), indexing='ij'), -1)[..., [0, 0, 1]] * A([1, 0, 1]) + np.stack([0 * (q := np.linspace(-w / 2, w / 2, 265)), -.012 - .009 * np.sin(q / (2.5 / 33) * 6.283), 0 * q], -1)[:, None], 'galv', back=True, grain=0, uvoff=(0, 0)); [p.box(-w / 2, w / 2, .0, .09, z, z + .05, 'rawwood', .003, grain=0) for z in (.05, 1.45, h - .08)]; [p.bolts([(x, -.021, z) for x in np.arange(-w / 2 + .057, w / 2, .2273)], 'galv', .010, .006) for z in (.08, 1.48, h - .05)]; p.holes = []; p.socket('top', 0, 0, h); p.ucx(-w / 2, w / 2, 0, .09, 0, h)
-piece('tin_wall', 'wall', 'shed', notes='Corrugated galvanised sheets')(tin_wall); piece('tin_wall_f', 'wall', 'shed', h=F_)(tin_wall)
+BUILD['shack'] = shack; BUILD['barn'] = lambda p, **k: shack(p, slot='siding', **k)
+for h in (H_, F_, G):
+    for st_ in ('shack', 'barn'):
+        for v in 'ab': wall(st_, 'blank', h, v)
+        wall(st_, 'half', h, w=1.25)
+        for q in ('w1', 'w3', 'w4', 'd1', 'd2', 'g1'): wall(st_, q, h)
+    wall('shack', 'blank', h, 'patch', style='patch'); wall('shack', 'blank', h, 'plain', style='plain')
+def tin(p, h=H_, w=2.5, hole=None, z0=.8, slot='galv'):
+    """Corrugated sheets nailed to a timber frame."""
+    door = bool(hole) and hole[0] in 'dg'; hs = [Hole(0, WIN[hole][0], 0 if door else z0, WIN[hole][1])] if hole else []; pt = 2.5 / 33; o = hs[0] if hs else None
+    for a, b in ([(-w / 2, w / 2)] if not o else [(-w / 2, o.x0), (o.x0, o.x1), (o.x1, w / 2)]):
+        for lo, hi in ([(0, h)] if not o or b <= o.x0 + 1e-6 or a >= o.x1 - 1e-6 else ([(0, o.z0)] if o.z0 > .1 else []) + [(o.z1, h)]):
+            cuts = [lo] + [z for z in (1.75,) if lo + .3 < z < hi - .3] + [hi]
+            for k, (za, zb) in enumerate(zip(cuts, cuts[1:])): q = np.linspace(a, b, max(5, round((b - a) / pt * 8) + 1)); zz = np.linspace(za, zb + (.10 if zb < hi else 0), 7); X, Z = np.meshgrid(q, zz, indexing='ij'); Y = -.012 - .009 * np.sin(X / pt * 6.283) - (.004 if k else 0) - (.0 if za == lo else .0) - .004 * np.sin(Z * 1.7 + X * 2) ** 2; g = grime_fn(hs)(X, Z); p.grid(np.stack([X, Y, Z], -1), slot, back=True, grain=0, col=np.stack([0 * X + p.r.random(), 0 * X + 1, g, 0 * X], -1))
+    for z in (.05, 1.45, h - .08):
+        for a, b in ([(-w / 2, w / 2)] if not o or z + .05 < o.z0 or z > o.z1 else [(-w / 2, o.x0), (o.x1, w / 2)]): p.box(a, b, .0, .09, z, z + .05, 'rawwood', .003, grain=0); p.bolts([(x, -.024, z + .03) for x in np.arange(a + .057, b, 3 * pt)], 'galv', .010, .006)
+    for x in ([-w / 2 + .05, w / 2 - .05] + ([o.x0 - .05, o.x1 + .05] if o else [])): p.box(x - .05, x + .05, 0, .1, 0, h, 'rawwood', .003, grain=2)
+    if o:
+        for a, b, c, d in ((o.x0 - .1, o.x0 + .003, o.z0, o.z1), (o.x1 - .003, o.x1 + .1, o.z0, o.z1), (o.x0 - .1, o.x1 + .1, o.z1 - .003, o.z1 + .1)) + (() if door else ((o.x0 - .12, o.x1 + .12, o.z0 - .04, o.z0 + .003),)): p.box(a, b, -.045, .1, max(c, 0), d, 'rawwood', .003, grain='long')
+        p.socket('door' if door else 'win', 0, .0, o.z0)
+    p.holes = hs; p.socket('top', 0, 0, h); [p.ucx(a, b, -.02, .1, e, f) for a, b, c, d, e, f in _uc(hs, w, h)]
+BUILD['corr'] = tin
+for h in (H_, F_, G):
+    wall('corr', 'blank', h); wall('corr', 'blank', h, 'rust', slot='rusttin'); wall('corr', 'half', h, w=1.25)
+    for q in ('w1', 'w3', 'w4', 'd1', 'd2', 'g1'): wall('corr', q, h)
+def shed_corner(p, h, slot): p.box(-.05, .02, -.05, .02, 0, h, slot, .003, grain=2) if slot != 'galv' else (p.box(-.03, .09, -.030, -.026, 0, h, slot, .001), p.box(-.030, -.026, -.03, .09, 0, h, slot, .001)); p.box(.0, .1, 0, .1, 0, h, 'rawwood', .003, grain=2)
+for h in (H_, F_, G):
+    for st_, sl in (('shack', 'rawwood'), ('barn', 'trim'), ('corr', 'galv')): piece(f'{st_}_corner_{round(h * 10)}', 'filler', st_, h=h, slot=sl)(shed_corner)

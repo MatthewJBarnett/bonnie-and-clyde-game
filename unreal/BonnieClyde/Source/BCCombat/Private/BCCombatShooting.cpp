@@ -255,14 +255,23 @@ float UBCCombatComponent::GetSpreadDegrees() const
 
 void UBCCombatComponent::PressTrigger(bool bHeld)
 {
-	bTrigger = bHeld;
+	if (!bHeld)
+	{
+		// A tap shorter than a frame, or a moment before the gun is ready again, still counts.
+		bTapWaiting = bTrigger && !bFiredThisPress && Now() - TriggerTime < 0.15;
+		bTrigger = false;
+		return;
+	}
+	bTrigger = true;
+	bTapWaiting = false;
 	bFiredThisPress = false;
 	TriggerTime = Now();
 }
 
 void UBCCombatComponent::TickTrigger()
 {
-	if (!bTrigger)
+	bTapWaiting = bTapWaiting && !bFiredThisPress && Now() - TriggerTime < 0.25;
+	if (!bTrigger && !bTapWaiting)
 	{
 		return;
 	}
@@ -303,7 +312,7 @@ void UBCCombatComponent::TickTrigger()
 		NextShot += Weapon.Rate;
 		bFiredThisPress = true;
 		FireLocal();
-		if (!Weapon.bAutomatic)
+		if (!Weapon.bAutomatic || !bTrigger)
 		{
 			return;
 		}

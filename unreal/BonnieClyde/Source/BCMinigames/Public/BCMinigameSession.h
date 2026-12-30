@@ -44,8 +44,13 @@ public:
 	/** 1 to 5 from cast.json; 3 when unknown. */
 	int32 GetSkill(int32 Seat, const TCHAR* Skill) const;
 
+	/** SafeCrack, Poker... */
+	FName GetGameName() const;
+
 	virtual FString GetJoinPrompt() const;
 	virtual int32 GetMaxPlayers() const { return 1; }
+	/** Players and computer players together. */
+	virtual int32 GetMaxSeats() const { return 8; }
 	virtual EBCMinigameHold GetHold() const { return EBCMinigameHold::Full; }
 	/** Field of view while playing; 0 leaves the camera alone. */
 	virtual float GetView(const UBCMinigamePlayerComponent& Me) const { return 0.f; }

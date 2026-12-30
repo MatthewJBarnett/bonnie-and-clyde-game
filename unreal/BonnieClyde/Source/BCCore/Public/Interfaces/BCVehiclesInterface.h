@@ -259,6 +259,8 @@ public:
 	virtual void RequestSeat(int32 Seat) PURE_VIRTUAL(UBCVehicleServiceBase::RequestSeat, );
 	/** Local driver: replaces keyboard and gamepad this frame. Throttle and Steer -1 to 1. */
 	virtual void SetLocalDriveInput(float Throttle, float Brake, float Steer, bool bHandbrake) PURE_VIRTUAL(UBCVehicleServiceBase::SetLocalDriveInput, );
+	/** Somebody standing in the cab: -1 full brake to 1 full steam. */
+	virtual void RequestTrain(AActor* Train, float Regulator, bool bWhistle) PURE_VIRTUAL(UBCVehicleServiceBase::RequestTrain, );
 
 	// ---- Server: a computer driver of this module, for scripted drives. Traffic and police have their own in BCAI.
 	/** Follows Path (or the roads to its last point). Speed cm/s. The event BC.Event.Vehicle.Arrived follows. */

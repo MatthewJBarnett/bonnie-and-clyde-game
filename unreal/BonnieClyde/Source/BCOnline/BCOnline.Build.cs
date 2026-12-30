@@ -10,6 +10,8 @@ public class BCOnline : ModuleRules
 		{
 			"ApplicationCore", "EngineSettings", "Json", "JsonUtilities", "Networking", "Sockets", "OnlineSubsystem", "OnlineSubsystemUtils"
 		});
+		// File-local helpers have short names.
+		bUseUnity = false;
 		SetupIrisSupport(Target);
 	}
 }

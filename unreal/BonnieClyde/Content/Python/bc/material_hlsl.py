@@ -1,0 +1,449 @@
+"""Shader code of the master materials, as text for Custom nodes. No Unreal here, so the code can be checked on any computer.
+
+Every snippet is the body of a function. `KIND` lists its inputs and extra outputs; materials.py wires them, check_hlsl.py compiles them.
+Units: P is a position in centimetres, DX and DY are its screen derivatives, normals are DirectX (green points down the picture).
+UV derivatives are always passed in: Nanite shades in compute, where the shader cannot work them out inside a Custom node."""
+
+# Custom nodes cannot hold functions, but a struct with functions is allowed.
+FUNCTIONS = """
+struct FBCFunctions
+{
+	float2 Hash2(float2 p)
+	{
+		float3 q = frac(float3(p.xyx) * float3(0.1031, 0.1030, 0.0973));
+		q += dot(q, q.yzx + 33.33);
+		return frac((q.xx + q.yz) * q.zy);
+	}
+	float3 Unpack(float4 t)
+	{
+		float2 n = t.xy * 2 - 1;
+		return float3(n, sqrt(saturate(1 - dot(n, n))));
+	}
+	float4 Read(Texture2D Tex, SamplerState Smp, float2 uv, float2 dx, float2 dy)
+	{
+		return Tex.SampleGrad(Smp, uv, dx, dy);
+	}
+	// Triangle grid of Heitz and Neyret as simplified by Mikkelsen: three random shifts and their weights hide the repeat of a tile.
+	void Hex(float2 uv, float Amount, out float3 w, out float2 a, out float2 b, out float2 c)
+	{
+		float2 st = float2(uv.x - 0.57735027 * uv.y, 1.15470054 * uv.y) * 1.6;
+		float2 v = floor(st);
+		float3 t = float3(frac(st), 0);
+		t.z = 1 - t.x - t.y;
+		float s = step(0, -t.z);
+		float k = 2 * s - 1;
+		w = float3(-t.z * k, s - t.y * k, s - t.x * k);
+		w = pow(max(w, 0.0001), 7);
+		w /= dot(w, 1);
+		w = Amount > 0.5 ? w : float3(1, 0, 0);
+		w = saturate(w - 0.03);
+		w /= dot(w, 1);
+		a = Hash2(v + float2(s, s)) * Amount;
+		b = Hash2(v + float2(s, 1 - s)) * Amount;
+		c = Hash2(v + float2(1 - s, s)) * Amount;
+	}
+	float4 ReadHex(Texture2D Tex, SamplerState Smp, float2 uv, float2 dx, float2 dy, float3 w, float2 a, float2 b, float2 c)
+	{
+		float4 r = 0;
+		[branch] if (w.x > 0) r += w.x * Tex.SampleGrad(Smp, uv + a, dx, dy);
+		[branch] if (w.y > 0) r += w.y * Tex.SampleGrad(Smp, uv + b, dx, dy);
+		[branch] if (w.z > 0) r += w.z * Tex.SampleGrad(Smp, uv + c, dx, dy);
+		return r;
+	}
+	// Picks the plane a surface faces most. v runs down a wall.
+	void Plane(float3 p, float3 dx, float3 dy, float3 n, out float2 uv, out float2 ux, out float2 uy)
+	{
+		float3 a = abs(n);
+		if (a.z > max(a.x, a.y)) { uv = p.xy; ux = dx.xy; uy = dy.xy; }
+		else if (a.x > a.y) { uv = float2(p.y, -p.z); ux = float2(dx.y, -dx.z); uy = float2(dy.y, -dy.z); }
+		else { uv = float2(p.x, -p.z); ux = float2(dx.x, -dx.z); uy = float2(dy.x, -dy.z); }
+	}
+	float3 Ripples(float2 p, float Time, float Rain)
+	{
+		float2 r = 0;
+		[loop] for (int i = 0; i < 2; ++i)
+		{
+			float2 g = p / (i == 0 ? 19.0 : 13.0) + i * 5.37;
+			float2 h = Hash2(floor(g));
+			float t = frac(Time * 1.25 + h.x * 7.0 + h.y);
+			float2 d = frac(g) - 0.5 - (h - 0.5) * 0.45;
+			float l = max(length(d), 0.001);
+			float x = l - t * 0.42;
+			r += d / l * sin(x * 60.0) * smoothstep(0.09, 0.0, abs(x)) * (1 - t) * step(h.y, Rain);
+		}
+		return float3(r * 0.45, 1);
+	}
+};
+FBCFunctions F;
+"""
+
+KIND = {}
+
+
+def kind(name, inputs, outputs, code, result='float3'):
+    """inputs: name -> HLSL type (Texture2D for a texture). outputs: name -> type, written by the code. The code returns `result`."""
+    KIND[name] = dict(inputs=inputs, outputs=outputs, code=FUNCTIONS + code.strip() + '\n', result=result)
+
+
+# ---------------------------------------------------------------- weather and age, shared by nearly every surface
+kind('Weather', dict(
+    Base='float3', Rough='float', Metal='float', AO='float', N='float3', Spec='float',
+    P='float3', DX='float3', DY='float3', ProjN='float3', UpN='float3', PixelN='float3', LocalZ='float',
+    Masks1='Texture2D', Masks2='Texture2D',
+    Macro='float', Grime='float', GrimeColor='float3', Streaks='float', Dust='float', DustColor='float3', Splash='float', Porous='float', Puddle='float',
+    Sheltered='float', Dirt='float', Soaked='float', Wetness='float', Puddles='float', Rain='float', WorldDust='float', Time='float',
+), dict(OutF0='float3', OutRough='float', OutN='float3', OutAO='float'), """
+float2 uv, ux, uy;
+F.Plane(P, DX, DY, ProjN, uv, ux, uy);
+float3 big = F.Read(Masks1, Masks1Sampler, uv / 730.0, ux / 730.0, uy / 730.0).rgb;
+float3 mid = F.Read(Masks1, Masks1Sampler, uv / 137.0 + 0.37, ux / 137.0, uy / 137.0).rgb;
+float3 runs = F.Read(Masks2, Masks2Sampler, uv / 260.0, ux / 260.0, uy / 260.0).rgb;
+float up = saturate(PixelN.z);
+float wall = saturate(1.2 - 1.6 * abs(UpN.z));
+float open = 1 - saturate(Sheltered);
+
+// No two square metres have aged alike.
+float3 c = Base;
+float shade = (big.r - 0.5) + 0.35 * (mid.r - 0.5);
+c *= 1 + Macro * 0.55 * shade;
+c = lerp(c, dot(c, float3(0.2126, 0.7152, 0.0722)) * float3(1.05, 1.0, 0.92), saturate(shade) * Macro * 0.4);
+float r = Rough;
+float m = Metal;
+
+// Grime collects where rain and hands do not reach, and below edges that drip.
+float hollow = saturate((1 - AO) * 1.7);
+float g = saturate((hollow + (mid.g - 0.62) * 0.9 * (Grime + Dirt)) * (Grime + Dirt));
+g = max(g, saturate(Streaks * wall * runs.g * (0.4 + 0.8 * big.g)) * 0.7);
+c = lerp(c, GrimeColor * (0.45 + c), g * 0.8);
+r = lerp(r, max(r, 0.82), g);
+m *= 1 - 0.7 * g;
+
+// Mud thrown up from the road.
+float height = saturate(1 - LocalZ / max(Splash, 1.0) + (mid.g - 0.5) * 0.7);
+float mud = Splash > 0 ? saturate(height * height * (0.35 + Dirt) * 1.6 + runs.b * step(0.35, height) * (0.3 + Dirt)) : 0;
+c = lerp(c, DustColor * 0.55, mud * 0.92);
+r = lerp(r, 0.93, mud);
+m *= 1 - mud;
+
+// Dust lies on whatever faces the sky, thinner where the wind reaches.
+float cover = saturate(Dust + WorldDust * open + Dirt * 0.35);
+float d = saturate(cover * smoothstep(0.25, 0.95, up) * (0.45 + 0.9 * mid.g) + cover * hollow * 0.5 + (cover - 0.55) * 0.6);
+c = lerp(c, DustColor * (0.85 + 0.3 * mid.b), d * 0.88);
+r = lerp(r, 0.97, d);
+m *= 1 - d;
+
+// Water darkens what it soaks into and shines on what it cannot.
+float wet = saturate(max(Wetness * open * smoothstep(-0.55, 0.35, UpN.z + 0.25 * (mid.g - 0.5)), Soaked));
+float soak = wet * saturate(Porous + 0.5 * d) * saturate(r * 1.6 - 0.25) * (1 - m);
+c = pow(max(c, 0.0005), 1 + 0.45 * soak) * (1 - 0.32 * soak);
+float level = saturate(Puddles * open * Puddle);
+float pool = level > 0 ? smoothstep(level + 0.04, level - 0.04, big.r * 0.8 + 0.2 * mid.r + (1 - AO) * -0.15) * smoothstep(0.93, 0.99, UpN.z) : 0;
+r = lerp(r, lerp(0.42, 0.14, wet) * lerp(1.0, 1.25, soak), wet * 0.85);
+r = lerp(r, 0.03, pool);
+c = lerp(c, c * float3(0.55, 0.5, 0.42), pool);
+m *= 1 - pool;
+float3 n = normalize(float3(N.xy * (1 - 0.45 * d) * (1 - 0.35 * wet) * (1 - pool), max(N.z, 0.05)));
+[branch] if (Rain * open > 0.01 && UpN.z > 0.8 && max(pool, wet) > 0.05)
+{
+	n = normalize(float3(n.xy + F.Ripples(P.xy, Time, saturate(Rain)).xy * saturate(pool + 0.25 * wet), n.z));
+}
+
+OutF0 = lerp((0.08 * Spec).xxx, c, m);
+OutRough = clamp(r, 0.025, 1.0);
+OutN = n;
+OutAO = lerp(AO, 1.0, pool);
+return c * (1 - m);
+""")
+
+# ---------------------------------------------------------------- building and railway kits: age painted into the vertices
+kind('Kit', dict(
+    Tex='float4', VC='float4', AO='float', RoughIn='float', MetalIn='float', P='float3', DX='float3', DY='float3', ProjN='float3', Masks1='Texture2D', Masks2='Texture2D',
+    Tint='float3', TintAll='float3', Chip='float3', Vary='float', Wear='float', KitGrime='float', DustTint='float3', RoughScale='float', PaletteCount='float',
+    C0='float3', C1='float3', C2='float3', C3='float3', C4='float3', C5='float3', C6='float3', C7='float3',
+), dict(OutRough='float', OutMetal='float', OutAO='float'), """
+// VC: R random per brick or board, G cavity (1 open), B grime, A edge wear.
+float2 uv, ux, uy;
+F.Plane(P, DX, DY, ProjN, uv, ux, uy);
+float3 big = F.Read(Masks1, Masks1Sampler, uv / 410.0, ux / 410.0, uy / 410.0).rgb;
+float3 fine = F.Read(Masks1, Masks1Sampler, uv / 23.0, ux / 23.0, uy / 23.0).rgb;
+float runs = F.Read(Masks2, Masks2Sampler, uv / 190.0, ux / 190.0, uy / 190.0).g;
+float3 c = Tex.rgb * TintAll;
+if (PaletteCount > 0.5)
+{
+	float3 colors[8] = { C0, C1, C2, C3, C4, C5, C6, C7 };
+	c *= colors[clamp((int)floor(frac(VC.r * 7.13) * PaletteCount), 0, 7)];
+}
+// The alpha of the texture says where the paint is; bare wood and rust keep their own colour.
+c = lerp(c, c * Tint, Tex.a);
+c *= 1 + (VC.r - 0.5) * 2 * Vary;
+float bare = saturate(Wear * VC.a * smoothstep(0.38, 0.6, fine.g) * 1.1);
+c = lerp(c, Chip * (0.8 + 0.4 * fine.b), bare);
+c = lerp(c, c * float3(0.42, 0.33, 0.25), 0.5 * KitGrime * VC.b * smoothstep(0.3, 0.8, runs + 0.3 * big.g));
+float dirt = 0.8 * KitGrime * VC.b * lerp(0.25, 1.0, smoothstep(0.34, 0.62, (big.g + fine.g) * 0.5));
+c = lerp(c, DustTint, dirt * 0.8);
+OutRough = lerp(lerp(saturate(RoughIn * RoughScale), 0.75, bare), 0.95, dirt);
+OutMetal = MetalIn * (1 - dirt);
+OutAO = AO * lerp(0.3, 1.0, VC.g);
+return c;
+""")
+
+# ---------------------------------------------------------------- car paint: single-stage enamel of the thirties, under two years of road
+kind('Paint', dict(
+    Tex='float3', Color='float3', UseColor='float', TexMean='float3', RoughIn='float', AO='float', N='float3', Mask='float3',
+    P='float3', DX='float3', DY='float3', ProjN='float3', Masks1='Texture2D', Masks2='Texture2D', PeelN='Texture2D',
+    Fade='float', Scratches='float', Damage='float', Peel='float', RustColor='float3', PrimerColor='float3', Gloss='float',
+), dict(OutRough='float', OutMetal='float', OutN='float3', OutCoat='float', OutCoatRough='float'), """
+float2 uv, ux, uy;
+F.Plane(P, DX, DY, ProjN, uv, ux, uy);
+float3 big = F.Read(Masks1, Masks1Sampler, uv / 190.0, ux / 190.0, uy / 190.0).rgb;
+float3 fine = F.Read(Masks1, Masks1Sampler, uv / 31.0, ux / 31.0, uy / 31.0).rgb;
+float hair = F.Read(Masks2, Masks2Sampler, uv / 47.0, ux / 47.0, uy / 47.0).r;
+float deep = F.Read(Masks2, Masks2Sampler, uv / 143.0 + 0.61, ux / 143.0, uy / 143.0).r;
+// A new colour keeps the dirt and the shading that were painted for the old one.
+float3 relative = Tex / max(TexMean, 0.02);
+float3 c = lerp(Tex, Color * clamp(dot(relative, 0.3333), 0.15, 1.6), saturate(UseColor));
+// Sun bleaches the panels that face it and turns the binder to chalk.
+float sun = saturate(ProjN.z) * Fade * (0.5 + 0.8 * big.r);
+float grey = dot(c, float3(0.2126, 0.7152, 0.0722));
+c = lerp(c, lerp(grey.xxx, c, 0.65) * 1.12 + 0.012, sun * 0.6);
+float wear = saturate(Scratches + Damage);
+float line_ = saturate(hair * wear * 0.55);
+float gouge = saturate(deep * smoothstep(0.25, 1.0, wear) * 1.4 + saturate(Damage - 0.4) * smoothstep(0.72, 0.8, big.g));
+float rust = gouge * smoothstep(0.35, 0.75, fine.g) * saturate(0.4 + Damage);
+c = lerp(c, c * 1.25 + 0.03, line_);
+c = lerp(c, PrimerColor, gouge * 0.85);
+c = lerp(c, RustColor * (0.6 + 0.8 * fine.b), rust);
+float3 peel = F.Unpack(F.Read(PeelN, PeelNSampler, uv / 9.0, ux / 9.0, uy / 9.0));
+OutN = normalize(float3(N.xy + peel.xy * Peel * (1 - gouge), N.z));
+OutRough = saturate(lerp(max(RoughIn, 0.32), 0.85, max(rust, gouge * 0.6)) + 0.12 * sun);
+OutMetal = 0;
+OutCoat = Gloss * (1 - gouge) * (1 - 0.55 * sun) * lerp(0.5, 1.0, AO);
+OutCoatRough = saturate(0.05 + 0.16 * line_ + 0.3 * sun + 0.06 * fine.b);
+return c;
+""")
+
+# ---------------------------------------------------------------- tileable surfaces laid on by world position
+LAYER = """
+[branch] if (Weight{i} > 0.01)
+{{
+	[loop] for (int axis{i} = 0; axis{i} < 3; ++axis{i})
+	{{
+		float side = axis{i} == 0 ? blend.x : axis{i} == 1 ? blend.y : blend.z;
+		[branch] if (side > 0.02)
+		{{
+			float2 uv = axis{i} == 0 ? float2(P.y, -P.z) : axis{i} == 1 ? float2(P.x, -P.z) : P.xy;
+			float2 ux = axis{i} == 0 ? float2(DX.y, -DX.z) : axis{i} == 1 ? float2(DX.x, -DX.z) : DX.xy;
+			float2 uy = axis{i} == 0 ? float2(DY.y, -DY.z) : axis{i} == 1 ? float2(DY.x, -DY.z) : DY.xy;
+			uv /= Tile{i}.x; ux /= Tile{i}.x; uy /= Tile{i}.x;
+			float3 w; float2 a, b, c;
+			F.Hex(uv, Tile{i}.y, w, a, b, c);
+			float3 n = F.Unpack(F.ReadHex(N{i}, N{i}Sampler, uv, ux, uy, w, a, b, c)) * float3(Tile{i}.zz, 1);
+			float share = side * Weight{i};
+			color += share * F.ReadHex(C{i}, C{i}Sampler, uv, ux, uy, w, a, b, c).rgb * Tint{i};
+			orm += share * F.ReadHex(O{i}, O{i}Sampler, uv, ux, uy, w, a, b, c).rgb;
+			float3 t = axis{i} == 0 ? float3(0, 1, 0) : float3(1, 0, 0);
+			float3 s = axis{i} == 2 ? float3(0, 1, 0) : float3(0, 0, -1);
+			bend += share * (t * n.x + s * n.y) / max(n.z, 0.2);
+		}}
+	}}
+}}
+"""
+
+
+def layered(count):
+    """Any number of layers. Weight<i> comes from vertex colours or from the landscape. Tile<i> = size in cm, 1 for random shifts (0 for bricks), relief."""
+    inputs = dict(P='float3', DX='float3', DY='float3', VN='float3', Masks1='Texture2D', Contrast='float')
+    for i in range(count):
+        inputs.update({f'C{i}': 'Texture2D', f'N{i}': 'Texture2D', f'O{i}': 'Texture2D', f'Weight{i}In': 'float', f'Tile{i}': 'float3', f'Tint{i}': 'float3'})
+    code = """
+float3 blend = pow(abs(VN), 6);
+blend = saturate(blend / dot(blend, 1) - 0.03);
+blend /= dot(blend, 1);
+// Edges between layers are broken up by noise instead of fading like fog.
+float2 q = P.xy + P.z * float2(0.7, -0.6);
+float2 qx = DX.xy + DX.z * float2(0.7, -0.6);
+float2 qy = DY.xy + DY.z * float2(0.7, -0.6);
+float rough1 = F.Read(Masks1, Masks1Sampler, q / 97.0, qx / 97.0, qy / 97.0).g;
+float rough2 = F.Read(Masks1, Masks1Sampler, q / 411.0 + 0.5, qx / 411.0, qy / 411.0).g;
+"""
+    for i in range(count):
+        code += f'float Weight{i} = pow(saturate(Weight{i}In * (0.55 + 0.9 * {"rough1" if i % 2 else "(1 - rough1)"} * 0.7 + 0.35 * {"rough2" if i % 3 else "(1 - rough2)"})), Contrast);\n'
+    total = ' + '.join(f'Weight{i}' for i in range(count))
+    code += f'float total = max({total}, 0.0001);\n' + ''.join(f'Weight{i} /= total;\n' for i in range(count))
+    code += 'float3 color = 0; float3 orm = 0; float3 bend = 0;\n' + ''.join(LAYER.format(i=i) for i in range(count))
+    code += """
+OutORM = orm;
+OutN = normalize(VN + bend);
+return color;
+"""
+    kind(f'Layered{count}', inputs, dict(OutORM='float3', OutN='float3'), code)
+    return f'Layered{count}'
+
+
+# ---------------------------------------------------------------- cloth
+kind('Cloth', dict(
+    Tex='float3', Tint='float3', RoughIn='float', AO='float', N='float3', UV='float2', UVX='float2', UVY='float2', Weave='Texture2D', WeaveN='Texture2D', Masks1='Texture2D',
+    Threads='float', WeaveDepth='float', Faded='float', Fuzz='float', Blood='float', Distance='float',
+), dict(OutRough='float', OutN='float3', OutAO='float', OutFuzz='float'), """
+float2 t = UV * Threads / 64.0;
+float2 tx = UVX * Threads / 64.0;
+float2 ty = UVY * Threads / 64.0;
+float near = saturate(1.4 - Distance / 350.0);
+float3 weave = lerp(float3(0.75, 0.5, 0.25), F.Read(Weave, WeaveSampler, t, tx, ty).rgb, near);
+float3 weaveN = F.Unpack(F.Read(WeaveN, WeaveNSampler, t, tx, ty));
+float3 stains = F.Read(Masks1, Masks1Sampler, UV * 1.7, UVX * 1.7, UVY * 1.7).rgb;
+float3 c = Tex * Tint * (0.72 + 0.37 * weave.r) * (0.9 + 0.2 * weave.g);
+float grey = dot(c, float3(0.2126, 0.7152, 0.0722));
+c = lerp(c, lerp(grey.xxx, c, 0.7) * 1.15, Faded * (0.4 + 0.6 * stains.r));
+float blood = smoothstep(1 - saturate(Blood) * 0.75, 1 - saturate(Blood) * 0.75 + 0.05, stains.r * 0.75 + stains.g * 0.25) * step(0.01, Blood);
+c = lerp(c, float3(0.11, 0.006, 0.004), blood * 0.95);
+OutRough = lerp(lerp(max(RoughIn, 0.7), 0.95, 0.3 * weave.b), 0.35, blood);
+OutN = normalize(float3(N.xy + weaveN.xy * WeaveDepth * near, N.z));
+OutAO = AO * lerp(1.0, 0.72 + 0.28 * weave.r, near);
+OutFuzz = saturate(Fuzz * (1 - blood));
+return c;
+""")
+
+# ---------------------------------------------------------------- skin
+kind('Skin', dict(
+    Tex='float3', Tint='float3', RoughIn='float', AO='float', N='float3', UV='float2', UVX='float2', UVY='float2', PoresN='Texture2D', Masks1='Texture2D',
+    PoreTile='float', PoreDepth='float', Sweat='float', Dirt='float', Blood='float', Wetness='float', DirtColor='float3', Distance='float',
+), dict(OutF0='float3', OutRough='float', OutRough2='float', OutN='float3', OutAO='float'), """
+float near = saturate(1.5 - Distance / 260.0);
+float3 pores = F.Unpack(F.Read(PoresN, PoresNSampler, UV * PoreTile, UVX * PoreTile, UVY * PoreTile));
+float3 patches = F.Read(Masks1, Masks1Sampler, UV * 2.3, UVX * 2.3, UVY * 2.3).rgb;
+float3 c = Tex * Tint;
+// Blood under the skin is never even.
+c *= lerp(float3(1, 1, 1), float3(1.06, 0.95, 0.93), patches.r - 0.5);
+float dirt = saturate(Dirt * (0.35 + 0.9 * patches.g) + Dirt * (1 - AO));
+c = lerp(c, DirtColor * 0.8 + c * 0.2, dirt * 0.75);
+float blood = smoothstep(1 - saturate(Blood) * 0.7, 1 - saturate(Blood) * 0.7 + 0.04, patches.r * 0.7 + patches.g * 0.3) * step(0.01, Blood);
+c = lerp(c, float3(0.16, 0.008, 0.005), blood * 0.9);
+float shine = saturate(max(Sweat, Wetness));
+float r = lerp(RoughIn, RoughIn * 0.62, shine * (0.5 + 0.5 * patches.b));
+r = lerp(lerp(r, 0.85, dirt), 0.28, blood);
+OutRough = clamp(r, 0.12, 1.0);
+OutRough2 = clamp(r * 0.62, 0.08, 1.0);
+OutF0 = lerp(0.028, 0.035, saturate(AO)).xxx * lerp(0.4, 1.0, AO);
+OutN = normalize(float3(N.xy + pores.xy * PoreDepth * near, N.z));
+OutAO = AO;
+return c;
+""")
+
+# ---------------------------------------------------------------- eyes: the iris lies behind a clear dome
+kind('Eye', dict(
+    Tex='Texture2D', UV='float2', UVX='float2', UVY='float2', ViewT='float3', IrisRadius='float', IrisDepth='float', PupilScale='float', Limbus='float', IrisTint='float3', ScleraTint='float3',
+), dict(OutIris='float', OutRough='float', OutF0='float3', OutN='float3'), """
+float2 d = UV - 0.5;
+float l = length(d);
+float iris = smoothstep(IrisRadius * 1.04, IrisRadius * 0.96, l);
+// Bend the view as it enters the cornea and see where it meets the iris.
+float3 v = normalize(ViewT);
+float2 bent = -v.xy / max(v.z, 0.35) * 0.72;
+float dome = saturate(1 - l * l / max(IrisRadius * IrisRadius, 0.0001));
+float2 inside = d + bent * IrisDepth * dome;
+float k = length(inside) / max(IrisRadius, 0.0001);
+float2 pupil = inside * lerp(1.0 / max(PupilScale, 0.1), 1.0, saturate(k));
+float2 at_ = 0.5 + lerp(d, pupil, iris);
+float3 c = Tex.SampleGrad(TexSampler, at_, UVX, UVY).rgb;
+float ring = smoothstep(IrisRadius * (1 - Limbus), IrisRadius, l) * smoothstep(IrisRadius * (1 + Limbus), IrisRadius, l);
+c *= lerp(ScleraTint * lerp(1.0, 0.72, saturate((l - IrisRadius) * 2.2)), IrisTint, iris) * (1 - 0.75 * ring);
+OutIris = iris;
+OutRough = lerp(0.12, 0.03, iris);
+OutF0 = lerp(0.028, 0.025, iris).xxx;
+OutN = normalize(float3(d / max(IrisRadius, 0.0001) * 0.32 * iris * step(l, IrisRadius), 1));
+return c;
+""")
+
+# ---------------------------------------------------------------- leaves
+kind('Leaf', dict(
+    Tex='float3', VC='float4', Season='float', AutumnColor='float3', DryColor='float3', Dry='float', AO='float', Facing='float', Translucency='float', TransTint='float3', InstanceRandom='float',
+), dict(OutTrans='float3', OutAO='float'), """
+// VC: R bend, G phase per limb and spray, B open sky, A flutter. Season: 0 spring, 1 summer, 2 autumn, 3 winter.
+float own = frac(VC.g * 3.7 + InstanceRandom);
+float3 c = Tex * lerp(float3(0.86, 0.9, 0.8), float3(1.14, 1.08, 1.05), own);
+c = lerp(c, c * float3(1.08, 1.1, 0.72), saturate(1 - Season) * 0.6);
+float grey = dot(c, float3(0.2126, 0.7152, 0.0722));
+float turn = saturate((Season - 1.45 - 0.5 * own) * 2.2);
+c = lerp(c, AutumnColor * grey * 4.5, turn * 0.85);
+c = lerp(c, DryColor * grey * 4.0, saturate(Dry + (Season - 2.4) * 0.8 * own) * 0.8);
+OutAO = AO * lerp(0.35, 1.0, VC.b);
+OutTrans = c * TransTint * Translucency * lerp(0.5, 1.0, VC.b);
+return lerp(c, c * float3(1.06, 1.08, 1.04), step(Facing, 0));
+""")
+kind('Wind', dict(
+    VC='float4', WP='float3', Origin='float3', Time='float', Wind='float', Gust='float', Direction='float3', Bend='float', Flutter='float', InstanceRandom='float',
+), dict(), """
+// Gusts travel across the land, so neighbouring trees move one after another.
+float3 dir = normalize(Direction + float3(0.0001, 0, 0));
+float along = dot(Origin.xy, dir.xy);
+float wave = sin(Time * 0.9 - along * 0.0011) * 0.5 + 0.5;
+float push = Wind * (0.35 + 0.65 * wave) + Gust * smoothstep(0.55, 1.0, sin(Time * 0.37 - along * 0.0007) * 0.5 + 0.5);
+float phase = VC.g * 6.2832 + InstanceRandom * 17.0;
+float height = max(WP.z - Origin.z, 0);
+float sway = VC.r * VC.r * Bend * (push * 0.55 + push * 0.4 * sin(Time * 1.7 + phase) + 0.06 * sin(Time * 0.8 + phase));
+float3 o = dir * sway;
+o.xy += float2(-dir.y, dir.x) * sway * 0.35 * sin(Time * 1.31 + phase * 1.7);
+// A branch swings on an arc, it does not stretch.
+o.z -= dot(o.xy, o.xy) / max(2 * height, 200.0);
+float shake = VC.a * Flutter * (0.12 + push);
+o += shake * float3(sin(Time * 9.1 + phase * 5 + WP.x * 0.11), sin(Time * 7.7 + phase * 3 + WP.y * 0.13), 0.7 * sin(Time * 11.3 + phase * 7 + WP.z * 0.09));
+return o;
+""")
+
+# ---------------------------------------------------------------- a lit room behind a pane that nobody can enter
+kind('Room', dict(
+    UV='float2', ViewT='float3', Seed='float', Night='float', Depth='float', LitShare='float', Curtain='float', Warm='float3', Nits='float',
+), dict(OutEmissive='float3'), """
+float2 h = F.Hash2(float2(floor(Seed * 977.0), 3.1));
+float2 k = F.Hash2(float2(floor(Seed * 977.0), 7.7));
+float lit = step(h.x, LitShare) * Night;
+float3 v = normalize(ViewT);
+// The pane is the front of a box of size 1 x 1 x Depth. Walk the view to the nearest wall.
+float3 ray = float3(-v.x, -v.y, -max(v.z, 0.05));
+float3 start = float3(frac(UV), 0);
+float3 to = float3(ray.x > 0 ? 1 - start.x : start.x, ray.y > 0 ? 1 - start.y : start.y, Depth) / max(abs(ray), 0.0001);
+float t = min(to.x, min(to.y, to.z));
+float3 hit = start + ray * t;
+float back = step(to.z, min(to.x, to.y));
+float floor_ = (1 - back) * step(to.y, to.x) * step(0, ray.y);
+float ceiling = (1 - back) * step(to.y, to.x) * step(ray.y, 0);
+float3 paper = lerp(float3(0.42, 0.31, 0.2), float3(0.24, 0.3, 0.26), k.x) * (0.85 + 0.15 * step(0.5, frac(hit.x * 9 + hit.z * 9)));
+float3 c = lerp(paper, float3(0.16, 0.09, 0.05), floor_);
+c = lerp(c, float3(0.6, 0.56, 0.48), ceiling);
+// Something stands against the back wall.
+c *= 1 - 0.7 * back * step(abs(hit.x - k.x), 0.16 + 0.1 * h.y) * step(0.42 + 0.3 * k.y, hit.y);
+float3 lamp = float3(0.5, 0.16, -Depth * 0.5);
+float3 toLamp = hit - lamp;
+float fall = 0.35 / (0.12 + dot(toLamp, toLamp));
+float curtain = Curtain * step(k.y, 0.75) * smoothstep(0.08 + 0.3 * h.y, 0.02 + 0.3 * h.y, min(start.x, 1 - start.x)) ;
+float folds = 0.75 + 0.25 * sin(start.x * 95 + sin(start.y * 6) * 0.6);
+float3 seen = lerp(c * fall, float3(0.62, 0.52, 0.36) * folds * 0.5, curtain);
+OutEmissive = seen * Warm * lit * Nits;
+return lerp(c * 0.05, float3(0.45, 0.4, 0.32) * folds, curtain);
+""")
+
+# ---------------------------------------------------------------- dirty window glass
+kind('Glass', dict(
+    P='float3', DX='float3', DY='float3', ProjN='float3', Masks1='Texture2D', Masks2='Texture2D', Dirt='float', Smears='float', Rain='float', Wetness='float', Sheltered='float', DustColor='float3', Time='float',
+), dict(OutRough='float', OutDirt='float', OutN='float3'), """
+float2 uv, ux, uy;
+F.Plane(P, DX, DY, ProjN, uv, ux, uy);
+float3 big = F.Read(Masks1, Masks1Sampler, uv / 90.0, ux / 90.0, uy / 90.0).rgb;
+float3 runs = F.Read(Masks2, Masks2Sampler, uv / 120.0, ux / 120.0, uy / 120.0).rgb;
+float dirt = saturate(Dirt * (0.18 + 0.5 * smoothstep(0.45, 0.95, big.g) + 0.6 * runs.g + 0.35 * runs.b));
+float wet = saturate(Wetness * (1 - Sheltered));
+// Drawn glass of the period is never quite flat.
+float2 wave = (F.Read(Masks1, Masks1Sampler, uv / 260.0, ux / 260.0, uy / 260.0).rg - 0.5) * 0.035;
+float2 g = uv / 1.6;
+float2 cell = F.Hash2(floor(g));
+float2 d = frac(g) - 0.5 - (cell - 0.5) * 0.5;
+float drop = smoothstep(0.32, 0.1, length(d)) * step(cell.x, wet * 0.6) * step(length(ux), 0.35);
+OutN = normalize(float3(wave + d * drop * 2.2, 1));
+OutRough = saturate(0.02 + 0.22 * Smears * smoothstep(0.5, 0.9, big.r) * (1 - wet) + 0.05 * runs.r);
+OutDirt = dirt * (1 - 0.6 * wet);
+return DustColor * (0.7 + 0.4 * big.b);
+""")
+
+LAYERED_MESH = layered(3)
+LAYERED_LAND = layered(12)

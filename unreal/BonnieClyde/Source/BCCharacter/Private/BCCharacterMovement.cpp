@@ -10,6 +10,7 @@
 #include "GameFramework/Controller.h"
 #include "GameFramework/PhysicsVolume.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCWorldGenInterface.h"
 #include "Subsystems/WorldSubsystem.h"
 
 namespace
@@ -176,12 +177,22 @@ void UBCCharacterMovement::UpdateFromCompressedFlags(uint8 Flags)
 
 void UBCCharacterMovement::ClientHandleMoveResponse(const FCharacterMoveResponseDataContainer& InResponse)
 {
+	bool bAskedForCover = false;
 	if (!InResponse.IsGoodMove())
 	{
-		State = static_cast<const FBCMoveResponseDataContainer&>(InResponse).State;
+		if (const FNetworkPredictionData_Client_Character* Data = GetPredictionData_Client_Character())
+		{
+			// A move that is no longer kept has been dealt with: the engine ignores the answer, and so must we.
+			const int32 Index = Data->GetSavedMoveIndex(InResponse.ClientAdjustment.TimeStamp);
+			if (Index != INDEX_NONE)
+			{
+				State = static_cast<const FBCMoveResponseDataContainer&>(InResponse).State;
+				bAskedForCover = static_cast<const FSavedMove_BC*>(Data->SavedMoves[Index].Get())->bWantsCover;
+			}
+		}
 	}
 	Super::ClientHandleMoveResponse(InResponse);
-	if (!InResponse.IsGoodMove() && !IsBCMode(EBCMoveMode::Cover))
+	if (bAskedForCover && !IsBCMode(EBCMoveMode::Cover))
 	{
 		// The server found no cover there: do not keep asking.
 		bWantsCover = false;
@@ -386,6 +397,15 @@ bool UBCCharacterMovement::GetWaterAt(const FVector& Location, float& OutSurface
 		{
 			return Provider->GetWaterAt(Location, OutSurfaceZ, OutCurrent);
 		}
+	}
+	// Rivers and lakes from the map data: the same everywhere, whatever has streamed in.
+	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(this);
+	FBCWaterSample Sample;
+	if (Map && Map->IsReady() && Map->GetWater(Location, Sample))
+	{
+		OutSurfaceZ = Sample.SurfaceZ;
+		OutCurrent = Sample.Flow;
+		return true;
 	}
 	const APhysicsVolume* Volume = GetPhysicsVolume();
 	if (Volume && Volume->bWaterVolume)

@@ -3,8 +3,7 @@
 #include "BCDataSubsystem.h"
 #include "BCLawCourts.h"
 #include "BCLawDirector.h"
-#include "BCLawOfficer.h"
-#include "BCLawOfficerController.h"
+#include "BCLawMan.h"
 #include "BCLawRoadNet.h"
 #include "BCLawSettings.h"
 #include "BCLawSubsystem.h"
@@ -109,7 +108,7 @@ FBCOutlaw* FBCLawHunter::Quarry() const
 	for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Law.GetOutlaws())
 	{
 		FBCOutlaw& Outlaw = *Pair.Value;
-		if (!Outlaw.bPlayer || !Outlaw.Pawn.IsValid() || Outlaw.Custody != EBCCustody::Free || (Outlaw.Bounty <= 0.f && Outlaw.Federal <= 0.f))
+		if (!Outlaw.bPlayer || Outlaw.IsAway() || !Outlaw.Pawn.IsValid() || Outlaw.Custody != EBCCustody::Free || (Outlaw.Bounty <= 0.f && Outlaw.Federal <= 0.f))
 		{
 			continue;
 		}
@@ -257,9 +256,9 @@ void FBCLawHunter::Study(FBCOutlaw& Outlaw, float DeltaTime)
 			Outlaw.LastPlate = Plate;
 		}
 		const int32 Square = SquareOf(Where);
-		if (Car->GetVelocity().Size2D() > 700.0 && Square != Outlaw.RoadEdge && Law.Witnesses().TownOf(Where, 0.f).IsNone())
+		if (Car->GetVelocity().Size2D() > 700.0 && Square != Outlaw.RoadSquare && Law.Witnesses().TownOf(Where, 0.f).IsNone())
 		{
-			Outlaw.RoadEdge = Square;
+			Outlaw.RoadSquare = Square;
 			float& Count = Habits.Roads.FindOrAdd(Square);
 			Count = FMath::Min(20.f, Count + 1.f);
 		}
@@ -402,6 +401,7 @@ bool FBCLawHunter::StartStakeout(FName Place, FBCOutlaw& Target)
 	Order.State = EBCUnitState::Stakeout;
 	Order.Men = 2;
 	Order.bHamer = Stage >= 4;
+	Order.bDark = true;
 	Order.Names = BCLawHamer::Names(2, Order.bHamer);
 	FBCLawUnit* Unit = Law.Director().SpawnNear(EBCLawAgency::Hunter, Haunt->Location, 62.f, nullptr, &Order);
 	if (!Unit)
@@ -440,6 +440,8 @@ bool FBCLawHunter::StartAmbush(FBCOutlaw& Target)
 	Order.Men = 5;
 	Order.bOnFoot = true;
 	Order.bHamer = true;
+	Order.bDark = true;
+	Order.CarModel = TEXT("truck_flatbed");
 	Order.Names = BCLawHamer::Names(5, true);
 	Order.Location = Spot.Point + Forward * 400.0 - Right * Side * (Spot.Width * 0.5 - 100.0);
 	Order.Yaw = static_cast<float>(Forward.Rotation().Yaw);
@@ -451,20 +453,14 @@ bool FBCLawHunter::StartAmbush(FBCOutlaw& Target)
 	Unit->bQuiet = true;
 	for (int32 Index = 0; Index < Unit->Men.Num(); ++Index)
 	{
-		ABCLawOfficer* Man = Unit->Men[Index].Get();
-		if (!Man)
-		{
-			continue;
-		}
-		FVector Place = Brush + Forward * (Index - 2) * 420.0 + Right * Side * ((Index % 2) * 160.0);
+		FBCLawMan& Man = *Unit->Men[Index];
+		FVector Place = Brush + Forward * ((Index - 2) * 420.0) + Right * Side * ((Index % 2) * 160.0);
 		Law.FindGround(Place);
-		const FRotator Facing = (Spot.Point - Place).GetSafeNormal2D().Rotation();
-		Man->TeleportTo(Place + FVector(0.0, 0.0, 95.0), Facing);
-		if (ABCLawOfficerController* Brain = Cast<ABCLawOfficerController>(Man->GetController()))
+		if (APawn* Body = Man.Pawn.Get())
 		{
-			Brain->bLurking = true;
-			Brain->SetControlRotation(Facing);
+			Body->TeleportTo(Place + FVector(0.0, 0.0, 95.0), (Spot.Point - Place).GetSafeNormal2D().Rotation());
 		}
+		Man.bLurking = true;
 	}
 	AmbushUnit = Unit->Id;
 	AmbushPoint = Spot.Point;
@@ -488,12 +484,9 @@ void FBCLawHunter::SpringAmbush()
 	Unit->Post = Law.Director().PlaceOf(*Unit);
 	Unit->bSawTarget = true;
 	Unit->bQuiet = false;
-	for (const TWeakObjectPtr<ABCLawOfficer>& Man : Unit->Men)
+	for (const TSharedPtr<FBCLawMan>& Man : Unit->Men)
 	{
-		if (ABCLawOfficerController* Brain = Man.IsValid() ? Cast<ABCLawOfficerController>(Man->GetController()) : nullptr)
-		{
-			Brain->bLurking = false;
-		}
+		Man->bLurking = false;
 	}
 	if (Target)
 	{
@@ -502,10 +495,10 @@ void FBCLawHunter::SpringAmbush()
 		Target->DispatchAt = Law.Now() + 14.0;
 		Law.SetPersonal(*Target, FMath::Max(4.f, Target->Personal));
 		Law.RefreshNow();
-		ABCLawOfficer* First = Unit->Men.Num() > 0 ? Unit->Men[0].Get() : nullptr;
+		const FBCLawMan* First = Unit->Men.Num() > 0 ? Unit->Men[0].Get() : nullptr;
 		if (Target->Pawn.IsValid() && BCLawHamer::Metres(Target->Pawn->GetActorLocation(), AmbushPoint) < 90.0)
 		{
-			Law.Spot(*Target, First);
+			Law.Spot(*Target, First ? First->Pawn.Get() : nullptr);
 		}
 		if (First)
 		{
@@ -531,6 +524,7 @@ bool FBCLawHunter::StartRaid(FName Place, FBCOutlaw& Target)
 		Order.TargetId = Target.Id;
 		Order.Men = Index == 0 ? 3 : 2;
 		Order.bHamer = Index == 0;
+		Order.bDark = true;
 		Order.Names = BCLawHamer::Names(Order.Men, Order.bHamer);
 		if (FBCLawUnit* Unit = Law.Director().SpawnNear(EBCLawAgency::Hunter, Haunt->Location, 190.f, nullptr, &Order))
 		{
@@ -566,14 +560,14 @@ void FBCLawHunter::NoteSleep(FBCOutlaw& Outlaw, FName LocationId)
 	}
 }
 
-void FBCLawHunter::Tripped(FBCOutlaw& Outlaw, ABCLawOfficer& By)
+void FBCLawHunter::Tripped(FBCOutlaw& Outlaw, AActor& By, int32 UnitId)
 {
 	Outlaw.LastSeen = Outlaw.Pawn.IsValid() ? Outlaw.Pawn->GetActorLocation() : Outlaw.LastSeen;
 	Outlaw.DispatchAt = Law.Now() + 9.0;
 	Law.SetPersonal(Outlaw, FMath::Max(Outlaw.Personal, 3.2f));
 	Law.RefreshNow();
 	Law.Say(TEXT("Hamer"), TEXT("We have them in sight."), Outlaw.Id);
-	if (FBCLawUnit* Unit = Law.Director().FindUnit(By.UnitId))
+	if (FBCLawUnit* Unit = Law.Director().FindUnit(UnitId))
 	{
 		if (Unit->State == EBCUnitState::Stakeout)
 		{
@@ -661,9 +655,9 @@ void FBCLawHunter::Run(float DeltaTime)
 		if (Unit && Target && Target->Pawn.IsValid())
 		{
 			bool bHurt = false;
-			for (const TWeakObjectPtr<ABCLawOfficer>& Man : Unit->Men)
+			for (const TSharedPtr<FBCLawMan>& Man : Unit->Men)
 			{
-				bHurt |= !Man.IsValid() || !Man->IsUp() || Man->Health < Man->MaxHealth;
+				bHurt |= !Man->IsActive() || Man->GetHealthShare() < 0.99f;
 			}
 			const double Away = BCLawHamer::Metres(Target->Pawn->GetActorLocation(), AmbushPoint);
 			if (bHurt || Away < 30.0 || (Away < 60.0 && Law.Now() - Target->LastShot < 1.0))
@@ -780,13 +774,13 @@ void FBCLawHunter::Load(const FJsonObject& Root)
 			{
 				continue;
 			}
-			FHabits& Habits = Files.FindOrAdd(FName(*FString(Person.Key)));
+			FHabits& Habits = Files.FindOrAdd(FName(*Person.Key));
 			const TSharedPtr<FJsonObject>* Places = nullptr;
 			if (Entry->TryGetObjectField(TEXT("places"), Places) && Places)
 			{
 				for (const auto& Place : (*Places)->Values)
 				{
-					FHabit& Habit = Habits.Places.FindOrAdd(FName(*FString(Place.Key)));
+					FHabit& Habit = Habits.Places.FindOrAdd(FName(*Place.Key));
 					Habit.Count = static_cast<float>(Place.Value->AsNumber());
 				}
 			}
@@ -795,7 +789,7 @@ void FBCLawHunter::Load(const FJsonObject& Root)
 			{
 				for (const auto& Road : (*Roads)->Values)
 				{
-					Habits.Roads.Add(FCString::Atoi(*FString(Road.Key)), static_cast<float>(Road.Value->AsNumber()));
+					Habits.Roads.Add(FCString::Atoi(*Road.Key), static_cast<float>(Road.Value->AsNumber()));
 				}
 			}
 		}

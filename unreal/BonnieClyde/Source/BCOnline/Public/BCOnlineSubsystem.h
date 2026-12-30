@@ -1,0 +1,198 @@
+#pragma once
+
+#include "BCOnlineTypes.h"
+#include "Containers/Ticker.h"
+#include "Engine/EngineBaseTypes.h"
+#include "Interfaces/BCOnlineInterface.h"
+#include "Interfaces/BCUIInterface.h"
+#include "BCOnlineSubsystem.generated.h"
+
+class ABCOnlineGameMode;
+class ABCOnlineLink;
+class FBCLanBeacon;
+class FBCSessionService;
+class FBCSoak;
+class UNetDriver;
+
+/**
+ * This machine's part in playing together. Lives as long as the program, so it carries the game from one host to the next while worlds come and go.
+ * Buttons and pages reach it as IBCUIProvider, other modules as UBCOnlineServiceBase.
+ */
+UCLASS()
+class BCONLINE_API UBCOnlineSubsystem : public UBCOnlineServiceBase, public IBCUIProvider
+{
+	GENERATED_BODY()
+
+public:
+	static UBCOnlineSubsystem* Get(const UObject* WorldContext);
+
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual void Deinitialize() override;
+
+	// ---- UBCOnlineServiceBase
+	virtual EBCOnlineState GetState() const override { return State; }
+	virtual FString GetStatusText() const override { return Status; }
+	virtual FString GetError() const override { return Error; }
+	virtual void GetCrew(TArray<FBCCrewMember>& Out) const override;
+	virtual void StartGame(const FString& SaveId, EBCJoinAccess Access) override;
+	virtual void SetAccess(EBCJoinAccess Access) override;
+	virtual EBCJoinAccess GetAccess() const override;
+	virtual void Join(const FString& CodeOrAddress) override;
+	virtual bool CanRejoin() const override;
+	virtual void Rejoin() override;
+	virtual void Leave() override;
+	virtual FString GetCode() const override;
+	virtual void CopyInvite() override;
+	virtual bool OpenInviteWindow() override;
+	virtual FString GetPlayerName() const override { return Profile.Name; }
+	virtual void SetPlayerName(const FString& Name) override;
+	virtual void ChooseCast(FName CastId) override;
+	virtual bool IsCastTaken(FName CastId) const override;
+	virtual void Kick(int32 PlayerId, bool bBan) override;
+	virtual void SetMuted(int32 PlayerId, bool bMuted) override;
+	virtual bool IsMuted(int32 PlayerId) const override { return Muted.Contains(PlayerId); }
+	virtual void SetTalking(bool bTalking) override;
+	virtual void GetSavedGames(TArray<FBCSavedGame>& Out) const override;
+	virtual bool SaveGame() override;
+	virtual bool DeleteSavedGame(const FString& SaveId) override;
+
+	// ---- IBCUIProvider
+	virtual bool GetUISession(FBCUISession& Out) const override;
+	virtual void GetUIGames(TArray<FBCUIGameEntry>& Out) const override;
+	virtual bool RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount) override;
+
+	// ---- For this module
+	bool TakePlan(FBCHostPlan& Out);
+	void HostIsReady(ABCOnlineGameMode* Mode);
+	void SetLink(ABCOnlineLink* NewLink);
+	void ClearLink(ABCOnlineLink* OldLink);
+	void ReceiveTicket(const FBCTicket& NewTicket);
+	void ReceiveCrewCopy(FBCWorldSave&& Patch);
+	void ReceiveFarewell(EBCFarewell Kind, const FString& Reason);
+	FString GetSavePath(const FString& SaveId) const;
+	bool IsTalking() const { return bTalkingNow; }
+	const FBCTicket& GetTicket() const { return Ticket; }
+	int32 GetCopySections() const { return CrewCopy.Sections.Num(); }
+	double GetSilence() const;
+
+private:
+	enum class ERecovery : uint8
+	{
+		None,
+		/** Trying the old host again. */
+		Probe,
+		/** Looking for the next host, or becoming it. */
+		Search
+	};
+
+	bool Tick(float DeltaSeconds);
+	void TickSearch();
+	void TickRecovery();
+	void TickLine();
+	void TickVoice();
+	void TickAnnouncement();
+	void After(double Seconds, TFunction<void()> What);
+
+	void SetState(EBCOnlineState NewState, const FString& NewStatus = FString());
+	void Fail(const FString& Reason);
+	ABCOnlineGameMode* GetMode() const;
+	ABCOnlineLink* GetLink() const { return Link.Get(); }
+
+	/** Tells the guests, waits until they have the last copy, then goes on. At once when there are none. */
+	void PartFromGuests(EBCFarewell Kind, TFunction<void()> Then);
+	void OpenWorld(FBCHostPlan&& NewPlan);
+	void TravelAsHost();
+	void GoToTitle();
+	void UseNetDriver(bool bInternet);
+	FBCFoundGame DescribeMyGame(const FBCWorldSave& Save, EBCJoinAccess Access, int32 Players, bool bReady) const;
+	FString MakeOptions(const FString& Key) const;
+
+	void JoinNow(const FString& CodeOrAddress);
+	void Ask(const FString& Code);
+	const FBCFoundGame* FindGame(TFunctionRef<bool(const FBCFoundGame&)> Filter) const;
+	void ConnectTo(const FBCFoundGame& Game, const FString& Key);
+	void ConnectTo(const FString& Address, const FString& Code, const FString& Key, float Seconds);
+	void StopConnecting();
+	void ConnectionFailed(const FString& Reason);
+
+	void StartRecovery(bool bProbeOldHost, bool bSameHost, const FString& Why);
+	void TakeOver();
+	void GiveUp(const FString& Reason);
+	/** The engine wants to show the title screen after every failure; not while we are repairing the connection. */
+	void StopReturnToTitle();
+
+	void OnNetworkFailure(UWorld* World, UNetDriver* Driver, ENetworkFailure::Type Type, const FString& Message);
+	void OnTravelFailure(UWorld* World, ETravelFailure::Type Type, const FString& Message);
+	static FString InPlainWords(ENetworkFailure::Type Type, const FString& Message);
+
+	void LoadProfile();
+	void SaveProfile() const;
+	const FBCKnownGame* FindKnownGame(const FString& GameId) const;
+	void Remember(const FBCTicket& Known, const FString& Address, bool bUnfinished);
+	void Forget();
+
+	EBCOnlineState State = EBCOnlineState::Offline;
+	FString Status;
+	FString Error;
+	FString Folder;
+	FBCOnlineProfile Profile;
+	/** Seconds of running time; a long hitch counts as a quarter of a second, so that loading does not eat up the patience. */
+	double Clock = 0.0;
+	FTSTicker::FDelegateHandle TickHandle;
+	FDelegateHandle NetworkFailureHandle;
+	FDelegateHandle TravelFailureHandle;
+	TArray<TPair<double, TFunction<void()>>> Later;
+
+	TSharedPtr<FBCLanBeacon> Beacon;
+	TSharedPtr<FBCSessionService> Sessions;
+	TSharedPtr<FBCSoak> Soak;
+
+	// Hosting
+	FBCHostPlan Plan;
+	bool bInternet = false;
+	/** A game was started on purpose, not just the world behind the title. */
+	bool bOwnGame = false;
+	bool bParting = false;
+	double NextAnnouncement = 0.0;
+	FString AnnouncedSign;
+
+	// Joining
+	TArray<FBCFoundGame> Found;
+	FString SearchCode;
+	double SearchSince = 0.0;
+	double NextQuestion = 0.0;
+	double NextSessionSearch = 0.0;
+	double BrowseUntil = 0.0;
+	bool bTriedLogin = false;
+	bool bConnecting = false;
+	bool bSentKey = false;
+	double ConnectUntil = 0.0;
+	FString CurrentCode;
+	FString CurrentAddress;
+
+	// Being a guest
+	TWeakObjectPtr<ABCOnlineLink> Link;
+	FBCTicket Ticket;
+	FBCWorldSave CrewCopy;
+	/** The next patch holds everything, because it comes from a new line. */
+	bool bCopyStartsAnew = true;
+	EBCJoinAccess LastAccess = EBCJoinAccess::Invited;
+	double JoinedSince = 0.0;
+	bool bToldWeak = false;
+
+	// Repairing
+	ERecovery Recovery = ERecovery::None;
+	double RecoverySince = 0.0;
+	double SearchPhaseSince = 0.0;
+	double LastSign = -1000.0;
+	bool bHostStays = false;
+	bool bHostLost = false;
+
+	// Voice
+	bool bTalkingNow = false;
+	double NextLips = 0.0;
+	TSet<int32> Muted;
+
+	mutable TArray<FBCSavedGame> SavedCache;
+	mutable double SavedCacheAt = -1000.0;
+};

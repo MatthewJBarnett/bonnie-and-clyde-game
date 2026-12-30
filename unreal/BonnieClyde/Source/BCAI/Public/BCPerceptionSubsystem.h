@@ -29,7 +29,11 @@ public:
 	bool CanSee(const AActor* Viewer, const AActor* Target, float Range, float MinDot);
 	bool CanSeePoint(const AActor* Viewer, const FVector& Point, float Range, float MinDot);
 	void GetWitnesses(const FVector& Position, float Radius, int32 Max, const AActor* Suspect, TArray<AActor*>& Out);
-	float GetVisibility() const;
+	/** Everybody within reach whatever they can see, passers-by made real as needed. */
+	void GatherPeople(const FVector& Position, float Radius, int32 Max, TArray<AActor*>& Out);
+	/** 0 to 1: weather and light at this place. */
+	float GetVisibility(const FVector& Position) const;
+	/** Used only while there is no environment module. */
 	void SetVisibility(float Value) { WeatherVisibility = FMath::Clamp(Value, 0.1f, 1.f); }
 
 	// ---- sound and trouble

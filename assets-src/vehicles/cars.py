@@ -11,7 +11,7 @@ def material(sp, ims, axles):
     L = MT.lin; p = sp['colors']; S = lambda n, k, **q: MT.surface(n, k, axles, dirty=q.pop('dirty', sp.get('dirty', 1.)), **q)
     body, fst, acc, wh = L(p['body']), L(p.get('fender', 0x0b0b0c)), L(p['accent']), L(p['wheel']); tr = L(p.get('trim', 0x5a4a38)); T = {
         'paint': lambda: S('paint', 'paint', col=body, fade=p.get('fade', .5)), 'paint_in': lambda: S('paint_in', 'paint', col=body, dirty=.7, fade=.2, rough=.12), 'fender': lambda: S('fender', 'paint', col=fst, fade=.35), 'accent': lambda: S('accent', 'paint', col=acc, fade=.3, dirty=.6), 'wheelpaint': lambda: S('wheelpaint', 'paint', col=wh, fade=.3, dirty=1.15),
-        'paint_door': lambda: S('paint_door', 'paint', col=body, fade=p.get('fade', .5), img=ims.get('door')), 'paint_white': lambda: S('paint_white', 'paint', col=(.62, .58, .48), fade=.3), 'enamel': lambda: S('enamel', 'paint', col=(.012, .012, .013), fade=.3, wear=1.5, rough=.12), 'firewall': lambda: S('firewall', 'paint', col=tuple(v * .8 for v in fst), fade=.2, rough=.15), 'garnish': lambda: S('garnish', 'paint', col=L(p.get('garnish', 0x3a2a1c)), indoor=True, fade=.2, rough=.05), 'floor': lambda: S('floor', 'chassis'),
+        'paint_door': lambda: S('paint_door', 'paint', col=body, fade=p.get('fade', .5), img=ims.get('door')), 'paint_white': lambda: S('paint_white', 'paint', col=(.62, .58, .48), fade=.3), 'white': lambda: S('white', 'paint', col=(.74, .72, .66), fade=.1, rough=.1), 'enamel': lambda: S('enamel', 'paint', col=(.012, .012, .013), fade=.3, wear=1.5, rough=.12), 'firewall': lambda: S('firewall', 'paint', col=tuple(v * .8 for v in fst), fade=.2, rough=.15), 'garnish': lambda: S('garnish', 'paint', col=L(p.get('garnish', 0x3a2a1c)), indoor=True, fade=.2, rough=.05), 'floor': lambda: S('floor', 'chassis'),
         'chrome': lambda: S('chrome', 'chrome'), 'nickel': lambda: S('nickel', 'nickel'), 'steel': lambda: S('steel', 'steel'), 'alu': lambda: S('alu', 'alu', dirt='engine'), 'brass': lambda: S('brass', 'brass'), 'reflector': lambda: S('reflector', 'chrome', dirty=0.), 'grillepaint': lambda: S('grillepaint', 'paint', col=L(p.get('grille', 0x8d8c86)), fade=.2, rough=.1),
         'chassis': lambda: S('chassis', 'chassis'), 'spring': lambda: S('spring', 'chassis', grease=True), 'iron': lambda: S('iron', 'iron'), 'engine': lambda: S('engine', 'engine', col=L(p.get('engine', 0x2c4a34))), 'exhaust': lambda: S('exhaust', 'exhaust', dirt='chassis'),
         'tyre': lambda: S('tyre', 'rubber', img=ims['tyre']), 'rubber': lambda: S('rubber', 'rubber'), 'mat': lambda: S('mat', 'mat', indoor=True), 'core': lambda: S('core', 'core'), 'knob': lambda: S('knob', 'paint', col=(.02, .018, .017), indoor=True, fade=0, wear=0), 'wheelrim': lambda: S('wheelrim', 'paint', col=(.016, .014, .013), indoor=True, fade=0, rough=.12),
@@ -39,7 +39,7 @@ def openup(objs, sp, shot):
     import math; undo = []
     def turn(n, ax, a):
         if n in objs: undo.append((objs[n], objs[n].rotation_euler.copy())); objs[n].rotation_euler[ax] = a
-    if shot in ('cabin', 'open'): s = 1 if sp['body']['doors'][0].get('suicide') else -1; turn('door_fl', 2, 1.15 * -s if False else (-1.15 if s > 0 else 1.15)); turn('door_rl', 2, 1.1)
+    if shot in ('cabin', 'open'): s = 1 if sp['body']['doors'][0].get('suicide') else -1; turn('door_fl', 2, 1.15 if s > 0 else -1.15); turn('door_rl', 2, 1.1 if sp['body']['doors'][-1].get('suicide') else -1.1)
     if shot in ('engine', 'open'): turn('hood_l', 1, -1.35)
     return undo
 def main(name, mode, shots):

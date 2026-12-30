@@ -15,7 +15,7 @@ public:
 	UPROPERTY(config, EditAnywhere, Category = "Classes", meta = (MetaClass = "/Script/AIModule.AIController"))
 	FSoftClassPath PartnerControllerClass;
 
-	/** A UWorldSubsystem that implements IBCWaterProviderInterface. */
+	/** Optional: a UWorldSubsystem that implements IBCWaterProviderInterface. Empty uses the rivers and lakes of UBCWorldMapBase. */
 	UPROPERTY(config, EditAnywhere, Category = "Classes", meta = (MetaClass = "/Script/Engine.WorldSubsystem"))
 	FSoftClassPath WaterProviderClass;
 

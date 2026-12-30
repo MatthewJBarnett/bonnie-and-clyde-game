@@ -21,7 +21,7 @@ const prop=(key,name,where,o={})=>({key,type:'prop',prop:name,at:where,...o});
 const pick=(key,item,label,where,o={})=>({key,type:'pickup',item,label,at:where,...o});
 const talk=(...lines)=>({type:'dialogue',lines});
 // talk, and somebody thinks differently of you afterwards
-const tell=(opinion,...lines)=>({type:'dialogue',lines,onDone:{opinion}});
+const tell=(opinions,...lines)=>({type:'dialogue',lines,onDone:{opinions}});
 
 // People of this pack. Residents of docs/WORLD.md keep their ids so the living person is used, not a copy.
 const HATTIE=(w,o)=>ped('hattie','woman_town','Hattie Yoder',w,{resident:'hattie_yoder',essential:true,...o});
@@ -44,12 +44,12 @@ export default [
 //------------------------------------------------------------------ 1 ---
 {id:'sm_dustbowl_witch',title:'The Water Witch',kind:'side',theme:'dustbowl',date:'October 1932. Boise City, Oklahoma',
  giver:{name:'Clem Yoder',preset:'man_town',location:'boise_store',resident:'clem_yoder'},
- requires:{heatMax:2},
+ requires:{heatMax:2,afterDay:214},
  blurb:'Old Orpha Teel finds water with a willow fork. Every farm where the stick dips is foreclosed inside the month.',
  setup:{hour:14,weather:'clear'},
  stages:[
   {type:'cutscene',title:'The Water Witch',spawn:[CLEM(at('boise_store',-1.5,1)),ped('orpha','woman_town','Orpha Teel',at('boise_store',1,0),{resident:'orpha_teel',essential:true})],shots:[
-   {cam:{at:'boise_city',from:[14,5,16],look:'boise_store',fov:38,move:[-5,-1.5,-4]},dur:5,lines:[['clem','That is Orpha Teel. Seventy-four. She walks about with a forked stick, and where it dips, there is water. Do not laugh. I laughed.']]},
+   {cam:{at:'boise_city',from:[14,5,16],look:'boise_store',fov:38,move:[-5,-1.5,-4]},dur:5,lines:[['clem','That is Orpha Teel. Seventy-two. She walks about with a forked stick, and where it dips, there is water. Do not laugh. I laughed.']]},
    {cam:{at:at('boise_store'),from:[3,1.8,4],look:at('boise_store',0,-1),fov:42},dur:10,lines:[
     ['orpha','I found for the Haskells in June. Bank took them in July. I found for Tom Beale in August. Bank took him in September. I am not a finder, young man. I am a curse with a hat on.'],
     ['bonnie','Who hears about it, when the stick goes down?'],['orpha','Why, nobody. Only the driller.'],
@@ -58,7 +58,7 @@ export default [
    say:[['orpha','You have a wet foot, Mister Barrow.'],['clyde','I have a bad foot.'],['orpha','That is what I said. Rain gets in it.']]},
   {type:'follow',key:'orpha',path:[at('dust_farm',112,-88),at('dust_farm',134,-80),at('dust_farm',150,-104)],min:2,max:22,objective:'Walk behind Orpha. Not in front',spawn:[MINNA(at('dust_farm',88,-64))],
    say:[['orpha','Hush now. It does not like an audience.'],['bonnie','I feel something. Do you feel something?'],['clyde','I feel foolish.'],['orpha','There. Oh, there. Sixty feet, and sweet.']]},
-  {type:'plant',item:'dynamite',at:at('dust_farm',150,-104),fuse:10,objective:'Shoot the well where the stick dipped',checkpoint:true,say:[['minna','My husband dug eleven holes on this place. The twelfth one we put him in. You go ahead and blow it up.']]},
+  {type:'plant',item:'dynamite',at:at('dust_farm',150,-104),fuse:10,objective:'Shoot the well where the stick dipped',checkpoint:true,say:[['minna','My husband dug eight holes on this place. The ninth one we put him in. You go ahead and blow it up.']]},
   {type:'wait',seconds:4,say:[['clyde','Well, it was a nice idea.'],['minna','Listen.'],['bonnie','That is water. Clyde, that is water!']]},
   talk(['minna','Cold. It is so cold it hurts my teeth. I have not had my teeth hurt since nineteen and thirty.'],['orpha','Now count the days, dear. Somebody will come.']),
   {type:'interact',at:at('dust_farm',118,-92),prompt:'Lie down behind the windmill',hold:2,objective:'Wait for whoever comes after dark'},
@@ -71,7 +71,7 @@ export default [
   {type:'choice',prompt:'Whatever this paper says is wet, Silas Crane will pay good money for tonight.',options:[
    {id:'pell',text:'Write in Horace Pell\'s bone-dry eighty. He needs a buyer',effects:{sympathy:4,flags:{dust_pell_helped:true,dust_calico_sold:false}}},
    {id:'calico',text:'Write in Old Calico. Sell him a ghost town and pocket the option',goto:'calico',effects:{money:180,flags:{dust_pell_helped:false,dust_calico_sold:true}}}]},
-  talk(['prather','Horace Pell? You could not find spit on that place.'],['bonnie','"Artesian. Strong flow at forty feet." How do you spell artesian?'],['orpha','With a straight face, dear.']),
+  talk(['prather','Horace Pell? You could not find spit on that place.'],['bonnie','"Artesian. Strong flow at thirty feet." How do you spell artesian?'],['orpha','With a straight face, dear.']),
   {type:'jump',to:'deliver'},
   {type:'label',name:'calico'},
   talk(['bonnie','"Hot mineral spring beneath the saloon. Suitable for a hotel." Too much?'],['orpha','Add a doctor. They like a doctor.'],['clyde','We are going to need a man to sell it to him. Prather, how are you at lying?'],['prather','I have a certificate.']),
@@ -97,7 +97,7 @@ export default [
 //------------------------------------------------------------------ 2 ---
 {id:'sm_dustbowl_serum',title:'Ahead of the Black Wall',kind:'side',theme:'dustbowl',date:'January 1933. Migrant Relief Camp',
  giver:{name:'June Hadley',preset:'doctor',location:'relief_camp',resident:'june_hadley'},
- requires:{heatMax:2},
+ requires:{heatMax:2,afterDay:310},
  blurb:'Dust pneumonia is in the relief camp. The serum is in Joplin, packed in ice, and a black blizzard is coming the other way.',
  setup:{hour:13,weather:'cloudy'},
  stages:[
@@ -107,7 +107,7 @@ export default [
    ['bonnie','And the county truck?'],['june','The county truck is waiting on a signature. I hear you two do not wait on signatures.']]},
   {type:'goto',at:'platte_doctor',radius:8,objective:'Drive to Main Street Drugs in Joplin'},
   {type:'dialogue',spawn:[ped('finch','doctor','Doc Hollis Finch',at('platte_doctor',0,-1),{resident:'hollis_finch',essential:true})],checkpoint:true,lines:[
-   ['finch','Nine vials, forty pounds of ice, and I never saw you. That is my standard arrangement with everyone I have ever liked.'],
+   ['finch','Nine vials, fifty pounds of ice, and I never saw you. That is my standard arrangement with everyone I have ever liked.'],
    ['finch','Now listen. The glass has dropped like a brick down a well. When dust blows that thick it makes electricity. It will kill your ignition stone dead. Drag a chain behind you, and do not touch the door handle and a wet sheet at the same time.'],
    ['clyde','How long will the ice keep?'],['finch','Son, that depends entirely on you.']]},
   {type:'collect',keys:['serum','chain'],objective:'Load the serum and the drag chain',spawn:[pick('serum','serum_crate','Serum on ice',at('platte_doctor',1.5,1)),pick('chain','drag_chain','Drag chain',at('platte_doctor',-1.5,1))]},
@@ -133,7 +133,7 @@ export default [
   {type:'label',name:'home'},
   {type:'survive',seconds:40,objective:'Hold the ward tent down until the wind drops',say:[['june','Lean on the pole! Not like that, like you owe it money!']]},
   {type:'wait',seconds:4,weather:'cloudy'},
-  tell({june_hadley:15},['june','Listen. Hear that? Nine people snoring. That is the best music there is.'],['bonnie','When did you last sleep?'],['june','What month is it?'])],
+  tell({june_hadley:15},['june','Listen. Hear that? Nine people snoring. I could dance to that.'],['bonnie','When did you last sleep?'],['june','What month is it?'])],
  rewards:{money:20,sympathy:8,fame:1,items:{bandage:3,salve:2},unlock:{flags:{dust_serum:true}}},
  medals:[{id:'still_frozen',text:'Finish in under 13 minutes',test:'time<780'},{id:'smooth_ride',text:'Keep the car above 70% health',test:'vehicleHealth>70'},{id:'first_do_no_harm',text:'Harm nobody',test:'noKills'}],
  news:{headline:'SERUM BEATS STORM TO RELIEF CAMP',body:'Nine persons gravely ill with dust pneumonia were pronounced out of danger Friday. Nurse J. Hadley says the medicine was driven from Joplin ahead of a black blizzard by "a young couple in a hurry." The county truck arrived Monday.'}},
@@ -141,16 +141,16 @@ export default [
 //------------------------------------------------------------------ 3 ---
 {id:'sm_dustbowl_rain',title:'The Rainmaker',kind:'side',theme:'dustbowl',date:'August 1932. Boise City, Oklahoma',
  giver:{name:'Clem Yoder',preset:'man_town',location:'boise_store',resident:'clem_yoder'},
- requires:{heatMax:2},
+ requires:{heatMax:2,afterDay:153},
  blurb:'The town has scraped together $200 for a professor who sells rain by the inch. Clem would like to know what he bought.',
  setup:{hour:15,weather:'heat',weapons:{rifle:20}},
  stages:[
   {type:'dialogue',with:'clem',spawn:[CLEM(at('boise_store'))],lines:[
    ['clem','Hundred and nine days.'],['clyde','Since what?'],['clem','That is what the little boy asked when his daddy said the word rain.'],
-   ['clem','Fella up at the elevator says he can blow a hole in the sky with nitro and balloons. Town gave him two hundred dollars. Hattie gave eleven, and Hattie does not give. He needs a hand who is easy around dynamite. I thought of you right off. No offense.'],['clyde','I am trying to decide.']]},
+   ['clem','Fella up at the elevator says he can blow a hole in the sky with nitro and balloons. Town gave him two hundred dollars. Hattie gave seven, and Hattie does not give. He needs a hand who is easy around dynamite. I thought of you right off. No offense.'],['clyde','I am trying to decide.']]},
   {type:'goto',at:'kansas_grain',radius:14,objective:'Meet the rainmaker at the Santa Fe grain elevator'},
   {type:'cutscene',checkpoint:true,spawn:[ped('vane','man_town','Professor Vane','kansas_grain',{essential:true})],shots:[
-   {cam:{at:'kansas_grain',from:[10,1.2,12],look:at('kansas_grain'),fov:52,move:[0,5,0]},dur:5,lines:[['vane','Behold, madam! Forty miles of sky, and not a tenant in it!']]},
+   {cam:{at:'kansas_grain',from:[10,1.2,12],look:at('kansas_grain'),fov:52,move:[0,5,0]},dur:5,lines:[['vane','Behold, madam! Fifty miles of sky, and not a tenant in it!']]},
    {cam:{at:'kansas_grain',from:[2.4,1.7,2.8],look:{spawn:'vane'},fov:34},dur:10,lines:[
     ['vane','Cornelius Vane. Doctor of Pluviculture, late of Amarillo, where it rained for a week and they named a mule after me.'],['bonnie','Pluviculture.'],['vane','The husbandry of rain. One concusses the upper air. The vapors, being startled, fall down.'],
     ['clyde','That sounds like something I would say to a judge.']]}]},
@@ -166,7 +166,7 @@ export default [
   {type:'chase',key:'vane_car',distance:14,path:['kansas_racetrack','drive_diner','commerce_mine'],objective:'Catch the Professor',checkpoint:true,music:'chase',failIf:[{dead:'vane'}],
    spawn:[car('vane_car','buick_roadster',road('kansas_racetrack',-150,30),{driver:'vane',color:'#7a1f1f'})],say:[['clyde','For a doctor of rain he surely can raise a dust.']]},
   {type:'hold_up',key:'vane',objective:'Make Vane pull over',failIf:[{dead:'vane'}]},
-  talk(['vane','All right. All right. Cornelius Vane is a con man. Carl Vance, though, was eleven years with the Weather Bureau.'],
+  talk(['vane','All right. All right. Cornelius Vane is a con man. Carl Vance, though, was twelve years with the Weather Bureau.'],
    ['vane','I drew those charts. You plow up grass that held the ground down for ten thousand years, and the ground leaves. I told them in 1929. I gave them the month. They told me to take a rest.'],['bonnie','So you sell them rain.'],
    ['vane','They would not pay me a cent for the truth, miss. I tried that first.']),
   {type:'choice',prompt:'Two hundred dollars of other people\'s money, and a trunk full of bad news.',options:[
@@ -189,12 +189,12 @@ export default [
 //------------------------------------------------------------------ 4 ---
 {id:'sm_dustbowl_pike',title:'What the Preacher Keeps',kind:'side',theme:'dustbowl',date:'December 1932. Boise City, Oklahoma',
  giver:{name:'Hattie Yoder',preset:'woman_town',location:'boise_store',resident:'hattie_yoder'},
- requires:{missions:['sm_dustbowl_witch'],heatMax:2},
+ requires:{missions:['sm_dustbowl_witch'],heatMax:2,afterDay:275},
  blurb:"Brother Pike's collection plate never adds up, and there is a lamp burning under the tabernacle at three in the morning.",
  setup:{hour:21,weather:'cloudy'},
  stages:[
   {type:'dialogue',with:'hattie',spawn:[HATTIE(at('boise_store'))],lines:[
-   ['hattie','Last Sunday\'s plate: nineteen dollars and forty cents. I passed it myself. Monday Brother Pike banks six. I have eleven weeks of that written down.'],
+   ['hattie','Last Sunday\'s plate: nineteen dollars and sixty cents. I passed it myself. Monday Brother Pike banks six. I have eight weeks of that written down.'],
    ['clyde','You want us to rob a preacher?'],['hattie','I want to know if he is robbing us. And another thing. He buys soup bones for one man. For one man, Mister Barrow, he buys nine pounds.']]},
   {type:'sneak',at:at('boise_church'),detectors:['pike'],objective:'Slip into the Prairie Tabernacle while Pike is outside',checkpoint:true,spawn:[PIKE('boise_church',{behavior:'wander'})]},
   {type:'interact',at:at('boise_church',0,-4),prompt:'Lift the boards behind the pulpit',hold:2.5,objective:'Search behind the pulpit'},
@@ -222,7 +222,7 @@ export default [
   talk(['adele','They will come back. He cannot let me add things up aloud.'],['pike','Then go tonight, child. Wes Tolliver will fly you. He is a sinner, but he is punctual.']),
   {type:'escort',key:'adele',at:'enid_airfield',objective:'Get Adele to Wes Tolliver at Enid Airfield',checkpoint:true,failIf:[{dead:'adele'}],
    spawn:[ped('tail_man','gangster',"Crane's driver",'enid_armory',{behavior:'drive',weapon:'revolver'}),car('tail_car','chevrolet_confederate',road('enid_armory'),{driver:'tail_man'})],
-   say:[['adele','You are driving eleven miles over the posted speed.'],['clyde','Yes, ma\'am.'],['adele','I was not complaining.']]},
+   say:[['adele','You are driving fourteen miles over the posted speed.'],['clyde','Yes, ma\'am.'],['adele','I was not complaining.']]},
   {type:'dialogue',with:'wes',spawn:[WES(at('enid_airfield',18,0))],lines:[['wes','One lady, one valise, no questions. Where to? She will do ninety if I hold my breath.']]},
   {type:'choice',prompt:'Where should Adele go?',options:[
    {id:'press',text:'To Opal Reeves at the Dallas Dispatch',effects:{fame:1,flags:{dust_adele_press:true,dust_adele_westdallas:false}}},
@@ -236,7 +236,7 @@ export default [
 //------------------------------------------------------------------ 5 ---
 {id:'sm_dustbowl_crane',title:'The Man from Washington',kind:'side',theme:'dustbowl',date:'8 March 1933. The Bank Holiday',
  giver:{name:'Opal Reeves',preset:'woman_town',location:'dallas_paper',resident:'opal_reeves'},
- requires:{missions:['sm_dustbowl_pike'],heatMax:1},
+ requires:{missions:['sm_dustbowl_pike'],heatMax:1,afterDay:372},
  blurb:'Every bank in America is shut until a government examiner says otherwise. Silas Crane has never met a government examiner.',
  setup:{hour:8,weather:'clear'},
  stages:[
@@ -287,14 +287,14 @@ export default [
   {type:'dialogue',with:'opal',spawn:[OPAL('dallas_paper')],lines:[['opal','"Gift of Harlan Whitlock." Oh, that is lovely. My editor plays golf with Harlan Whitlock.'],['bonnie','Will he print it?'],['opal','Page nine. Under the corset advertisement. But I will know, and he will know I know.']]}],
  rewards:{money:120,sympathy:6,fame:4,items:{camera_film:2},unlock:{flags:{dust_crane_done:true,dust_whitlock_exposed:true}}},
  medals:[{id:'no_shots',text:'Nobody killed',test:'noKills'},{id:'government_property',text:'Return a car above 70% health',test:'vehicleHealth>70'},{id:'brisk_audit',text:'Finish in under 16 minutes',test:'time<960'}],
- news:{headline:'BOISE CITY BANK WILL NOT REOPEN',body:'A lady examiner of whom the Treasury has no record found the Cimarron State Bank to contain no money. Paid-up mortgages had been passed to a Dallas concern. The concern is a friend of this newspaper and is not named.'},
- epilogue:'The Cimarron State Bank stands with boards on its windows. Somebody has chalked SIXTY FEET, AND SWEET across them.'},
+ news:{headline:'BOISE CITY BANK SHUT UNTIL A RECEIVER COMES',body:'A lady examiner of whom the Treasury has no record found the Cimarron State Bank to contain no money. Paid-up mortgages had been passed to a Dallas concern. The concern is a friend of this newspaper and is not named.'},
+ epilogue:'The Cimarron State Bank stood all spring with boards on its windows, and SIXTY FEET, AND SWEET chalked across them. When the receiver took them down in July he kept the one with the writing on.'},
 
 //------------------------------------------------------------------ 6 ---
-{id:'sm_dustbowl_green',title:'Paris Green',kind:'side',theme:'dustbowl',date:'June 1933. Enid Airfield',
+{id:'sm_dustbowl_green',title:'Paris Green',kind:'side',theme:'dustbowl',date:'May 1933. Enid Airfield',
  giver:{name:'Wes Tolliver',preset:'worker',location:'enid_airfield',resident:'wes_tolliver'},
- requires:{heatMax:2,afterDay:1},
- blurb:'Eleven head of Double R cattle dropped dead at the tank. The ranch blames the relief camp, and the ranch is loading rifles.',
+ requires:{heatMax:2,afterDay:440},
+ blurb:'Nine head of Double R cattle dropped dead at the tank. The ranch blames the relief camp, and the ranch is loading rifles.',
  setup:{hour:11,weather:'heat'},
  stages:[
   {type:'dialogue',with:'wes',spawn:[WES(at('enid_airfield',18,0)),prop('sacks','sack',at('enid_airfield',22,4),{count:4,spread:2})],lines:[
@@ -303,7 +303,7 @@ export default [
   {type:'goto',at:at('cattle_ranch',32,30),radius:12,objective:'Drive to the Double R Ranch'},
   {type:'dialogue',checkpoint:true,spawn:[HANK(at('cattle_ranch',34,32)),ped('hand','worker','Ranch hand',at('cattle_ranch',38,28),{count:2,spread:4,weapon:'rifle',behavior:'guard',faction:'civilian'})],lines:[
    ['hank','Say your piece and stay off my grass. There is not enough of it to stand on.'],['clyde','Somebody told us you lost some cattle.'],['hank','I did not lose them. I know right where they are. They are lying down.']]},
-  ...when('dust_lion_done','ir',[talk(['hank','You are the ones who caught Dutch with his hand in my herd. So you have till sundown. Anyone else would have till I finished talking.'])],[talk(['hank','You have till sundown. Then I am going up to that camp with nine men, and I am not bringing pie.'])]),
+  ...when('dust_lion_done','ir',[talk(['hank','You are the ones who caught Dutch with his hand in my herd. So you have till sundown. Anyone else would have till I finished talking.'])],[talk(['hank','You have till sundown. Then I am going up to that camp with a dozen men, and I am not bringing pie.'])]),
   {type:'photograph',at:at('cattle_ranch',-64,46),objective:'Photograph the stock tank',spawn:[prop('tank','water_trough',at('cattle_ranch',-64,46)),prop('bones','cattle_carcass',at('cattle_ranch',-70,52),{count:4,spread:9})]},
   {type:'interact',at:at('cattle_ranch',-62,44),prompt:'Wipe a finger along the rim',hold:2,objective:'Search around the tank for clues',say:[['bonnie','Green. Like a cheap ring.']]},
   {type:'interact',at:at('cattle_ranch',-78,40),prompt:'Look for tracks',hold:2,objective:'Look for tracks',say:[['clyde','Cattle. Wind. That is all there is. Nobody walked up to this tank, and nobody drove.'],['bonnie','So how does poison walk?']]},
@@ -315,7 +315,7 @@ export default [
    ['voss','You do not look surprised, Miss Parker. You look sad. That is generally the harder diagnosis.']]},
   {type:'race',checkpoints:['grapevine_store','red_river_bridge','enid_armory','relief_camp'],laps:1,rivals:[],timeLimit:420,objective:"Sundown. Beat Hank's riders to the relief camp",music:'chase',checkpoint:true},
   {type:'defend',at:at('relief_camp'),seconds:45,objective:'Hold the hotheads back until Hank will listen',music:'tension',spawn:[JUNE(at('relief_camp',4,3)),ped('family','drifter','Camp family',at('relief_camp',-6,-5),{count:5,spread:5,behavior:'cower'})],failIf:[{dead:'june'}],
-   say:[['june','There are forty-one sick people behind me, and I am in a very poor mood!']],
+   say:[['june','There are thirty-one sick people behind me, and I am in a very poor mood!']],
    waves:[{delay:2,spawn:[ped('rider','worker','Hothead',at('relief_camp',30,24),{behavior:'hostile',weapon:'fists',count:4,spread:5})]}]},
   {type:'dialogue',checkpoint:true,spawn:[HANK(at('relief_camp',8,8))],lines:[['hank','That is enough! I said enough, you fools, put him down. You. You had till sundown. Who killed my cattle?']]},
   {type:'choice',prompt:'Wes was flying. Wes was drunk. Wes does not even know.',options:[
@@ -326,7 +326,7 @@ export default [
   talk(['hank','Tolliver. That pickled fool. I taught him to ride.'],['june','He asked you to find out? He sent you?'],['bonnie','He was worried about you.'],['june','Then I had better be the one who tells him.']),
   {type:'goto',at:at('enid_airfield',18,0),radius:9,objective:'Go with the news to the airfield',spawn:[WES(at('enid_airfield',18,0),{behavior:'sit'})]},
   {type:'wait',seconds:3},
-  tell({wes_tolliver:-10,june_hadley:15,hank_dillard:15},['wes','Eleven head. And it could have been the well. It could have been June\'s well.'],['wes','Hand me that bottle. No. I want to watch it go out on the ground. There. That is the most liquid this field has seen since March.']),{type:'jump',to:'green_end'},
+  tell({wes_tolliver:-10,june_hadley:15,hank_dillard:15},['wes','Nine head. And it could have been the well. It could have been June\'s well.'],['wes','Hand me that bottle. No. I want to watch it go out on the ground. There. That is the most liquid this field has seen since March.']),{type:'jump',to:'green_end'},
   {type:'label',name:'wind'},
   talk(['hank','The wind. Sure. It has had everything else.'],['june','You know more than that.'],['clyde','I know he will be up there again tomorrow, with a flask between his knees.']),
   {type:'interact',at:at('enid_airfield',22,4),prompt:'Empty the flask and leave the green scrap in its place',hold:3,objective:'Leave Wes a message at the airfield',say:[['bonnie','He will work it out. He is slow, not stupid.']]},{type:'jump',to:'green_end'},
@@ -343,7 +343,7 @@ export default [
 //------------------------------------------------------------------ 7 ---
 {id:'sm_dustbowl_forty',title:'Forty Steps',kind:'side',theme:'dustbowl',date:'November 1933. Sixty-Six Diner',
  giver:{name:'Nora Lyle',preset:'waitress',location:'drive_diner',resident:'nora_lyle'},
- requires:{heatMax:2,afterDay:2},
+ requires:{heatMax:2,afterDay:610},
  blurb:'Two years ago a mail driver vanished with a railroad payroll. Last night the wind moved a sand dune, and his truck was under it.',
  setup:{hour:17,weather:'cloudy',weapons:{revolver:24}},
  stages:[
@@ -357,7 +357,7 @@ export default [
    say:[['clyde','Empty. No driver. Keys still in it.'],['bonnie','And the payroll bag on the seat. He never took it, Clyde. It was never even opened.']]},
   {type:'collect',keys:['payroll','watch'],objective:'Take the payroll bag and the watch hanging on the dash',spawn:[pick('payroll','railroad_payroll','Railroad payroll, seal unbroken',at('dust_farm',46,41)),pick('watch','pocket_watch','Watch, stopped at 4:10',at('dust_farm',47,44))]},
   {type:'interact',at:at('dust_farm',42,37),prompt:'Pick up the cord tied to the bumper',hold:1.5,objective:'Something is tied to the bumper',say:[['bonnie','Mail twine. He tied himself on, so he could find his way back to the truck.']]},
-  {type:'goto',at:at('dust_farm',34,30),radius:3,onFoot:true,objective:'Follow the twine',say:[['clyde','Knots in it. One every step. Eleven. Twelve.']]},
+  {type:'goto',at:at('dust_farm',34,30),radius:3,onFoot:true,objective:'Follow the twine',say:[['clyde','Knots in it. One every step. Nine. Ten.']]},
   {type:'goto',at:at('dust_farm',26,23),radius:3,onFoot:true,objective:'Follow the twine',say:[['clyde','Thirty-one. Thirty-two. It ends here. He ran out of string.']]},
   {type:'interact',at:at('dust_farm',22,20),prompt:'Brush away the sand',hold:4,objective:'Look where the twine ends',checkpoint:true,
    say:[['bonnie','Oh. Oh, there he is.'],['clyde','That is the farmhouse, right there. That is the door. He was forty steps from the truck and ten from the porch, and he could not see it.']]},
@@ -400,7 +400,7 @@ export default [
 //------------------------------------------------------------------ 8 ---
 {id:'sm_dustbowl_lion',title:'The Lion of Old Calico',kind:'side',theme:'dustbowl',date:'September 1932. Old Calico, Ghost Town',
  giver:{name:'Augusta Bell',preset:'woman_town',location:'ghost_town',resident:'augusta_bell'},
- requires:{heatMax:2},
+ requires:{heatMax:2,afterDay:184},
  blurb:'A bankrupt circus left a lion tamer and one elderly lion in a ghost town. Now cattle are vanishing and there is a fifty dollar bounty.',
  setup:{hour:16,weather:'clear'},
  stages:[
@@ -423,7 +423,7 @@ export default [
   {type:'steal',vehicle:'rustler_truck',deliver:at('cattle_ranch',34,32),objective:'Drive the truck, the paw and Dutch\'s apologies back to the Double R',checkpoint:true,failIf:[{vehicleDestroyed:'rustler_truck'}]},
   {type:'dialogue',spawn:[HANK(at('cattle_ranch',30,28)),ped('augusta','woman_town','Augusta Bell',at('cattle_ranch',26,32),{essential:true,resident:'augusta_bell'})],lines:[
    ['hank','Dutch Renner. Fourteen years I have paid that man.'],['augusta','I trust you will be taking down the poster.'],['hank','I will be taking down my foreman. The poster can wait.'],['hank','What does she eat?'],['augusta','Mush, mostly. She has five teeth.'],
-   ['hank','And I was going to shoot her. Lord. What a year.']],onDone:{opinion:{hank_dillard:15,augusta_bell:20}}},
+   ['hank','And I was going to shoot her. Lord. What a year.']],onDone:{opinions:{hank_dillard:15,augusta_bell:20}}},
   {type:'choice',prompt:'What becomes of Duchess?',options:[
    {id:'fair',text:'The County Fairground. She was always happiest with a band',goto:'fair',effects:{fame:1,flags:{dust_lion_fair:true,dust_lion_calico:false}}},
    {id:'calico',text:'Old Calico, on a pension of Double R beef',goto:'calico',effects:{sympathy:2,flags:{dust_lion_fair:false,dust_lion_calico:true}}}]},
@@ -441,9 +441,9 @@ export default [
  news:{headline:'LION CLEARED OF ALL CHARGES',body:'The cattle thief of the Double R proves to be a two-legged foreman with a carved fence post. Duchess, 22, formerly of Bell\'s Congress of Beasts, made no statement. The bounty has been spent on oatmeal.'}},
 
 //------------------------------------------------------------------ 9 ---
-{id:'sm_dustbowl_sins',title:'The Book of Sins',kind:'side',theme:'dustbowl',date:'May 1932. Eagle Ford Chapel, West Dallas',
+{id:'sm_dustbowl_sins',title:'The Book of Sins',kind:'side',theme:'dustbowl',date:'July 1932. Eagle Ford Chapel, West Dallas',
  giver:{name:'Pastor Eli Greer',preset:'preacher',location:'west_dallas_church',resident:'eli_greer'},
- requires:{heatMax:2},
+ requires:{heatMax:2,afterDay:122},
  blurb:'A travelling preacher lets people whisper their sins to him in the dark. A week later the letters come, asking for ten dollars.',
  setup:{hour:15,weather:'clear'},
  stages:[
@@ -465,7 +465,7 @@ export default [
     ['lucius','Friends, a sin is a stone in the shoe. You may walk a hundred miles on it, and everybody will only say, how slowly he goes.'],['lucius','Come behind the curtain. Tell it to the dark. I shall not even turn my head. Miss Tull will play, so that nobody hears you but God and one tired old man.']]},
    {cam:{at:at('revival_tent',-4,-7),from:[2.5,1.4,3],look:{spawn:'vesper'},fov:28},dur:5,lines:[['lucius','Miss Tull is stone deaf, poor soul. She plays by the feel of it in her feet.'],['clyde','She is pretty good.']]}]},
   {type:'interact',at:at('revival_tent',5,-7),prompt:'Kneel, and whisper into the dark',hold:3.5,objective:'Make your confession behind the curtain',say:[['bonnie','Bless me, Reverend. It is an awful one. Have you got a chair?'],['lucius','Take your time, child. I have nowhere to be but heaven.']]},
-  {type:'wait',seconds:5,objective:'Give it three days',onDone:{opinion:{eli_greer:4}},say:[['clyde','You were in there twenty minutes.'],['bonnie','I got interested.']]},
+  {type:'wait',seconds:5,objective:'Give it three days',onDone:{opinions:{eli_greer:4}},say:[['clyde','You were in there twenty minutes.'],['bonnie','I got interested.']]},
   {type:'collect',keys:['letter'],objective:'Collect the post at Eagle Ford Chapel',checkpoint:true,spawn:[pick('letter','blackmail_letter','Letter, no stamp','west_dallas_church')]},
   ...when('dust_sin_husbands','sh',[talk(['bonnie','"I know about Harold, Dwight and the dentist." I only made up the dentist to see if he was listening. Somebody was.'])],[talk(['bonnie','"I know about the opera house. Twenty dollars." Twenty! Wiley only got charged ten.'],['clyde','You always did oversell.'])]),
   {type:'interact',at:at('eastham_culvert',5,4),prompt:'Leave the tin under the road',hold:2,objective:'Leave the money in the culvert on the prison road',spawn:[prop('tin','lunch_pail',at('eastham_culvert',5,5))]},
@@ -481,7 +481,7 @@ export default [
   {type:'collect',keys:['sin_book'],objective:'Take the book out of the organ',spawn:[pick('sin_book','book_of_sins','A ledger, nineteen years of it',at('revival_tent',-5,-8))],
    say:[['clyde','Four thousand names, near enough.'],['bonnie','Listen to this one. "E. S., of Cimarron County. I did not open the door." That is all it says. She has not even put a price on it.']]},
   {type:'choice',prompt:'Four thousand secrets, alphabetical. Pastor Greer\'s own name is under G.',options:[
-   {id:'burn',text:'Burn it unread, in front of everybody',effects:{sympathy:6,opinion:{eli_greer:12},flags:{dust_sins_burned:true,dust_sins_sold:false}}},
+   {id:'burn',text:'Burn it unread, in front of everybody',effects:{sympathy:6,opinions:{eli_greer:12},flags:{dust_sins_burned:true,dust_sins_sold:false}}},
    {id:'sell',text:'Tear out the bankers and judges, and send them bills. Burn the rest',goto:'bills',effects:{money:240,sympathy:-1,flags:{dust_sins_burned:false,dust_sins_sold:true}}}]},
   {type:'goto',at:at('revival_tent',0,8),radius:7,objective:'Walk into the evening service with the book',checkpoint:true,say:[['clyde','You going to read it to them?'],['bonnie','I am going to read them something.']]},
   {type:'minigame',game:'poem',opts:{title:'The Book of Sins',lines:['She wrote down the coal and the kisses','She wrote down the lie and the loan','But I looked for the soul with no page in the book','And I could not find even my own']},objective:'Take the pulpit'},
@@ -492,7 +492,7 @@ export default [
   {type:'label',name:'after'},
   talk(['lucius','I told them no one was listening. I gave my word on it, four thousand times.'],['bonnie','What will you do?'],['lucius','Go back to every town and tell them. It will take me nineteen years. I shall need somebody to play the organ.'],['vesper','I will want a coat.']),
   {type:'deliver',item:'sin_money',at:'west_dallas_church',objective:'Take the letter money back to Pastor Greer',spawn:[GREER('west_dallas_church')]},
-  {type:'dialogue',with:'greer',onDone:{opinion:{eli_greer:12}},lines:[['greer','Sixty from Wiley\'s lot, and a stove. I will see to the stove.'],['bonnie','We saw a G in that book, Pastor. We did not read it.'],['greer','I know you did not. You would not be looking me in the eye.'],['greer','It was a peach. I was nine. It has bothered me ever since.']]}],
+  {type:'dialogue',with:'greer',onDone:{opinions:{eli_greer:12}},lines:[['greer','Sixty from Wiley\'s lot, and a stove. I will see to the stove.'],['bonnie','We saw a G in that book, Pastor. We did not read it.'],['greer','I know you did not. You would not be looking me in the eye.'],['greer','It was a peach. I was nine. It has bothered me ever since.']]}],
  rewards:{money:45,sympathy:6,fame:1,items:{camera_film:1},unlock:{flags:{dust_sins_done:true}}},
  medals:[{id:'under_canvas',text:'Get behind the organ unseen',test:'stealth'},{id:'turn_the_cheek',text:'Harm nobody',test:'noKills'},{id:'short_sermon',text:'Finish in under 16 minutes',test:'time<960'}],
  news:{headline:'DEAF ORGANIST HEARS AGAIN',body:'Miss Vesper Tull, nineteen years without hearing, was restored to it on Friday at the Fairweather tent meeting. Witnesses call it the only cure the Reverend has ever performed, and say that he did not look pleased.'}},
@@ -500,7 +500,7 @@ export default [
 //----------------------------------------------------------------- 10 ---
 {id:'sm_dustbowl_scarecrow',title:'The Scarecrows of Sharecropper Row',kind:'side',theme:'dustbowl',date:'September 1933. Sharecropper Row',
  giver:{name:'Isaiah Booker',preset:'farmer',location:'sharecropper_row',resident:'isaiah_booker'},
- requires:{heatMax:2,afterDay:1},
+ requires:{heatMax:2,afterDay:549},
  blurb:'Somebody puts up a scarecrow in the night, dressed like a man on the Row. Three days later, that man is burned out.',
  setup:{hour:17,weather:'cloudy',weapons:{shotgun:15}},
  stages:[
@@ -521,7 +521,7 @@ export default [
    say:[['mae','Take the good one. He is not coming back for it.'],['isaiah','We are going to look like the biggest union in Texas.']]},
   {type:'interact',at:at('sharecropper_row',30,44),prompt:'Stand up a man of straw',hold:2,objective:'Raise the first rank by the road',spawn:[prop('rank_a','scarecrow',at('sharecropper_row',32,46),{count:6,spread:12})]},
   {type:'interact',at:at('sharecropper_row',-30,48),prompt:'Stand up a man of straw',hold:2,objective:'Raise the second rank in the field',spawn:[prop('rank_b','scarecrow',at('sharecropper_row',-32,50),{count:6,spread:12})]},
-  {type:'interact',at:at('sharecropper_row',0,58),prompt:'Hang the lanterns behind them',hold:2,objective:'Light them from behind',spawn:[prop('lamps','lantern',at('sharecropper_row',0,62),{count:5,spread:26})],say:[['bonnie','Oh, that is horrible. That is just what I wanted.'],['clyde','I count forty men with rifles.'],['isaiah','I count forty hoe handles.']]},
+  {type:'interact',at:at('sharecropper_row',0,58),prompt:'Hang the lanterns behind them',hold:2,objective:'Light them from behind',spawn:[prop('lamps','lantern',at('sharecropper_row',0,62),{count:5,spread:26})],say:[['bonnie','Oh, that is horrible. That is just what I wanted.'],['clyde','I count thirty men with rifles.'],['isaiah','I count thirty hoe handles.']]},
   {type:'defend',key:'isaiah_home',seconds:80,objective:'Hold the Row until the riders lose their nerve',music:'shootout',checkpoint:true,failIf:[{dead:'isaiah_home'},{dead:'mae'}],spawn:[ISAIAH(at('sharecropper_row',16,22),{key:'isaiah_home',weapon:'shotgun',behavior:'guard'})],
    say:[['Night rider','Lord, there must be fifty of them!'],['isaiah_home','Good evening! We were just asking what the scale says!']],
    waves:[{delay:4,spawn:[ped('rider_a','gangster','Night rider',at('sharecropper_row',74,60),{behavior:'hostile',weapon:'revolver',count:4,spread:6})]},{delay:34,spawn:[ped('rider_b','gangster','Night rider',at('sharecropper_row',-78,30),{behavior:'hostile',weapon:'shotgun',count:3,spread:6})]}]},
@@ -530,18 +530,18 @@ export default [
   {type:'hold_up',key:'boss',objective:'Take the sack off his head',failIf:[{dead:'boss'}]},
   {type:'dialogue',lines:[['boss','Let us be reasonable.'],['bonnie','Clyde. This is the man who weighs the cotton.'],['boss','Boyd Harlow, gin superintendent. I have four hundred acres of labor that has begun to do arithmetic. I was asked to discourage it.'],['clyde','You have got eyeholes cut in a flour sack. Who did your sewing?'],['boss','...The woman who sweeps up.'],['bonnie','And you never thought about that at all.']]},
   {type:'choice',prompt:'Boyd Harlow, fourteen names, and a sack with eyeholes.',options:[
-   {id:'print',text:'Send the fourteen names to Opal Reeves at the Dispatch',effects:{fame:2,opinion:{opal_reeves:10,mae_caldwell:8},flags:{dust_riders_named:true,dust_harlow_scale:false}}},
-   {id:'scale',text:"Make him stand on his own scale, with the whole Row reading it out",goto:'scale',effects:{sympathy:4,opinion:{mae_caldwell:12},flags:{dust_riders_named:false,dust_harlow_scale:true}}}]},
+   {id:'print',text:'Send the fourteen names to Opal Reeves at the Dispatch',effects:{fame:2,opinions:{opal_reeves:10,mae_caldwell:8},flags:{dust_riders_named:true,dust_harlow_scale:false}}},
+   {id:'scale',text:"Make him stand on his own scale, with the whole Row reading it out",goto:'scale',effects:{sympathy:4,opinions:{mae_caldwell:12},flags:{dust_riders_named:false,dust_harlow_scale:true}}}]},
   {type:'goto',at:'dallas_paper',radius:8,objective:'Take the list to the Dallas Dispatch'},
   {type:'dialogue',spawn:[OPAL('dallas_paper')],lines:[['opal','Two of these men are county commissioners. One is a deacon. One of them, God help me, is our advertising manager.'],['bonnie','Page nine?'],['opal','Oh, no. I will set this one myself, at four in the morning, when he has gone home.']]},
   {type:'jump',to:'row'},
   {type:'label',name:'scale'},
   {type:'deliver',ped:'boss',at:at('cotton_gin',34,28),objective:'Take Harlow back to the gin',spawn:[prop('scale','cotton_scale',at('cotton_gin',36,30)),ped('row_folk','farmer','Tenant',at('cotton_gin',42,34),{count:7,spread:6})]},
-  {type:'interact',at:at('cotton_gin',36,29),prompt:'Read the scale out loud',hold:2,objective:'Weigh him',say:[['bonnie','Mr. Harlow, what do you weigh?'],['boss','A hundred and ninety.'],['bonnie','This says one fifty-two.'],['row_folk_0','Lord, he has lost near forty pounds just standing there!'],['row_folk_1','I know the feeling!']]},
+  {type:'interact',at:at('cotton_gin',36,29),prompt:'Read the scale out loud',hold:2,objective:'Weigh him',say:[['bonnie','Mr. Harlow, what do you weigh?'],['boss','A hundred and eighty-two.'],['bonnie','This says one fifty-two.'],['row_folk_0','Lord, he has lost thirty pounds just standing there!'],['row_folk_1','I know the feeling!']]},
   ...when('people_gin_burned','pg',[talk(['clyde','Somebody burned this gin down once already. You would think a man would learn to read the weather.'])]),
   {type:'label',name:'row'},
   {type:'goto',at:at('sharecropper_row',22,20),radius:9,objective:'Go back to Sharecropper Row',checkpoint:true,spawn:[ISAIAH(at('sharecropper_row',22,20)),ped('mae','woman_town','Mae Caldwell',at('sharecropper_row',25,22),{resident:'mae_caldwell',essential:true})]},
-  {type:'dialogue',onDone:{opinion:{isaiah_booker:15,mae_caldwell:10}},lines:[['isaiah','We voted. The straw men stay up. My uncle wants one of them for treasurer.'],['mae','Isaiah is going to teach me my letters. I said I would sooner he learned to sew.'],['isaiah','M. A. E. She has got that far.'],['mae','It is two tents, one tent, and a comb. I could have drawn you that!']]}],
+  {type:'dialogue',onDone:{opinions:{isaiah_booker:15,mae_caldwell:10}},lines:[['isaiah','We voted. The straw men stay up. My uncle wants one of them for treasurer.'],['mae','Isaiah is going to teach me my letters. I said I would sooner he learned to sew.'],['isaiah','M. A. E. She has got that far.'],['mae','It is two tents, one tent, and a comb. I could have drawn you that!']]}],
  rewards:{money:55,sympathy:9,fame:2,items:{groceries:1},unlock:{flags:{dust_scarecrow_done:true}}},
  medals:[{id:'straw_army',text:'Take no damage',test:'noDamage'},{id:'steady_aim',text:'Better than 60% accuracy',test:'accuracy>60'},{id:'before_daylight',text:'Finish in under 16 minutes',test:'time<960'}],
  news:{headline:'NIGHT RIDERS ROUTED BY LARGE FORCE',body:'Masked men who rode against tenants on Sharecropper Row report meeting some fifty armed defenders, "very steady, and none of them said a word." The sheriff counted seventeen scarecrows and has closed his inquiry.'},
@@ -550,7 +550,7 @@ export default [
 //----------------------------------------------------------------- 11 ---
 {id:'sm_dustbowl_sky',title:'The Day the Sky Went East',kind:'side',theme:'dustbowl',date:'9 May 1934. Boise City, Oklahoma',
  giver:{name:'June Hadley',preset:'doctor',location:'relief_camp',resident:'june_hadley'},
- requires:{heatMax:2,afterDay:4},
+ requires:{heatMax:2,afterDay:796},
  blurb:'The biggest storm anyone will ever see is standing on the horizon, and a whole town has to fit in one cellar.',
  setup:{hour:12,weather:'heat',weapons:{revolver:24}},
  stages:[

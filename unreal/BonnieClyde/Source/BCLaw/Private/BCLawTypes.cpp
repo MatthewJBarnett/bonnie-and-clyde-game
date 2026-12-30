@@ -199,7 +199,7 @@ namespace BCLawTables
 				}
 				const TSharedPtr<FJsonObject>* Mods = nullptr;
 				double Number = 1.0;
-				if (Entry->TryGetObjectField(TEXT("mods"), Mods) && Mods && (*Mods)->TryGetNumberField(FString(Key), Number))
+				if (Entry->TryGetObjectField(TEXT("mods"), Mods) && Mods && (*Mods)->TryGetNumberField(Key, Number))
 				{
 					return static_cast<float>(Number);
 				}

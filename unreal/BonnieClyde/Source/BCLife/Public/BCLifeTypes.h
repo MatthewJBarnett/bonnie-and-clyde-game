@@ -39,6 +39,13 @@ struct FBCPublicFact
 	UPROPERTY() FString Body;
 };
 
+/** A place to sit, work or sleep, as the builder of the interiors tells it. */
+struct FBCLifeSpot
+{
+	FName Activity;
+	FTransform Transform;
+};
+
 namespace BCLife
 {
 	inline uint32 Hash(uint32 A, uint32 B = 0x9E3779B9u)

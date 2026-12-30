@@ -37,7 +37,13 @@ FString UBCPartyComponent::MakeKey(const AController* Player)
 	{
 		return FString();
 	}
-	return State->GetUniqueId().IsValid() ? State->GetUniqueId().ToString() : State->GetPlayerName();
+	if (State->GetUniqueId().IsValid())
+	{
+		return State->GetUniqueId().ToString();
+	}
+	// A name alone could be anybody's.
+	const APlayerController* Remote = Cast<APlayerController>(Player);
+	return Remote ? const_cast<APlayerController*>(Remote)->GetPlayerNetworkAddress() + TEXT("/") + State->GetPlayerName() : FString();
 }
 
 int32 UBCPartyComponent::CountPlayers() const
@@ -413,6 +419,11 @@ bool UBCPartyComponent::Reclaim(AController* Player, const FString& Key)
 		Person->TeleportCharacter(Person->GetActorLocation(), Person->GetActorRotation());
 	}
 	return true;
+}
+
+bool UBCPartyComponent::IsHeld(const FString& Key) const
+{
+	return !Key.IsEmpty() && Held.ContainsByPredicate([&Key](const FHeld& Entry) { return Entry.Key == Key && Entry.Person.IsValid(); });
 }
 
 // ---------------------------------------------------------------- death

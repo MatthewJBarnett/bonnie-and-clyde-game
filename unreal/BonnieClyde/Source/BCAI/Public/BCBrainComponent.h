@@ -102,6 +102,8 @@ public:
 	void OrderQuiet(APawn* By);
 	void AddGrudge() { Sympathy -= 0.6f; }
 	void AddThanks() { Sympathy += 0.4f; }
+	/** Sits down here, for this many seconds. */
+	void SitAt(const FTransform& Seat, float Seconds);
 	bool RunToPhone(const FVector& Location);
 	void OnWitnessEvent(EBCWitnessEvent Event);
 	float GetWitnessNerve() const;
@@ -266,7 +268,12 @@ private:
 	int32 Hunts = 0;
 	bool bToldLost = false;
 
+	bool bHasSeat = false;
+	/** The seat came from the building plan... */
+	FName SeatMarker;
+	/** ...or from a smart object somebody placed by hand. */
 	FSmartObjectClaimHandle SeatClaim;
 	FTransform SeatTransform;
+	float SeatFor = 0.f;
 	float NextSeatSearch = 0.f;
 };

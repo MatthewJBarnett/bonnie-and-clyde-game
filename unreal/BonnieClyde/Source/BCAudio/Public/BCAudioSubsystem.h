@@ -1,0 +1,248 @@
+#pragma once
+
+#include "BCAudioSettings.h"
+#include "BCTypes.h"
+#include "Interfaces/BCAudioInterface.h"
+#include "Interfaces/BCEnvironmentInterface.h"
+#include "BCAudioSubsystem.generated.h"
+
+class APlayerController;
+class UAudioComponent;
+class UBCAudioSubsystem;
+class UBCAudioWorldComponent;
+class FBCAudioCars;
+class FBCAudioAmbience;
+class FBCAudioMusic;
+class FBCAudioRadio;
+class FBCAudioChat;
+
+/** Where the ears are. */
+struct FBCEars
+{
+	FVector Location = FVector::ZeroVector;
+	FVector Front = FVector::ForwardVector;
+	FVector Right = FVector::RightVector;
+	FVector Velocity = FVector::ZeroVector;
+};
+
+/** What is around them. */
+struct FBCSpace
+{
+	/** open street woods hills room hall cave car */
+	FName Name;
+	/** 0 under the sky to 1 in a room, gliding. */
+	float Inside = 0.f;
+	/** The use of the building they are in: bank, cafe, home... */
+	FName Use;
+	FName Building;
+	/** Place that contains or is nearest to the ears, and the town they are in, if any. */
+	FName Town;
+	FName Region;
+	bool bUnderwater = false;
+};
+
+/** How one loop should sound now. */
+struct FBCDrive
+{
+	FName Sound;
+	/** Null: in the ears. */
+	const FVector* At = nullptr;
+	float Volume = 1.f;
+	float Pitch = 1.f;
+	/** Hz; 0 leaves it open. */
+	float LowPass = 0.f;
+	/** Seconds into the sound, when it has to be started. */
+	float From = 0.f;
+	/** Instead of the sound's own. */
+	FName Shape;
+	FName Bus;
+};
+
+/** A loop that is started when it can be heard and stopped when it cannot. Call Drive every frame. */
+struct FBCLoopVoice
+{
+	void Drive(UBCAudioSubsystem& Audio, const FBCDrive& How);
+	void Stop(float Fade = 0.2f);
+	FName GetSound() const { return Sound; }
+
+private:
+	TWeakObjectPtr<UAudioComponent> Component;
+	FName Sound;
+	bool bPlaced = false;
+	float Quiet = 0.f;
+};
+
+/** Everything heard on this machine. Never on a dedicated server. Reads replicated state and the FX events; sends nothing. */
+UCLASS()
+class BCAUDIO_API UBCAudioSubsystem : public UBCAudioServiceBase
+{
+	GENERATED_BODY()
+
+public:
+	// UBCAudioServiceBase
+	virtual bool HasSound(FName Sound) const override;
+	virtual void PlayAt(FName Sound, const FVector& Location, float Volume = 1.f, float Pitch = 1.f) override;
+	virtual void PlayFlat(FName Sound, float Volume = 1.f, float Pitch = 1.f) override;
+	virtual int32 StartLoop(FName Sound, USceneComponent* Attach, float Volume = 1.f, float Pitch = 1.f) override;
+	virtual void SetLoop(int32 Handle, float Volume, float Pitch) override;
+	virtual void StopLoop(int32 Handle, float FadeSeconds = 0.2f) override;
+	virtual float Speak(AActor* Speaker, const FString& Line, FName SpeakerId = NAME_None) override;
+	virtual void SetMusic(FName Mood) override;
+	virtual void PlaySting(FName Sting) override;
+	virtual void SetMixState(EBCMixState State, FName Source, bool bOn) override;
+	virtual void SetVolume(EBCVolume Bus, float Volume) override;
+	virtual float GetVolume(EBCVolume Bus) const override;
+	virtual void RequestNextStation() override;
+	virtual FString GetStationName(const AActor* Vehicle) const override;
+	virtual float GetChatLevel(const APlayerState* Speaker) const override;
+
+	// USubsystem
+	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
+	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
+	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
+	virtual void Deinitialize() override;
+	virtual void Tick(float DeltaTime) override;
+	virtual bool IsTickable() const override { return bReady; }
+	virtual TStatId GetStatId() const override;
+
+	// ---- For the parts of this module
+	const FBCSoundEntry* Find(FName Sound) const;
+	const UBCAudioBank* GetBank() const { return Bank; }
+	/** A component that is registered but silent. Null when it cannot be made. */
+	UAudioComponent* MakeVoice(const FBCSoundEntry& Entry, USoundBase* Source, const FVector* At, FName Shape, FName Bus, bool bOnce);
+	/** One sound at a place. Follow: keeps to this actor until it starts. */
+	void Emit(FName Sound, const FVector& At, float Volume = 1.f, float Pitch = 1.f, float Delay = 0.f, AActor* Follow = nullptr, float LowPass = 0.f);
+	void EmitFlat(FName Sound, float Volume = 1.f, float Pitch = 1.f, float Delay = 0.f);
+	/** Where to put a source: in front when the player wants the same in both ears. */
+	FVector Place(const FVector& At) const;
+	float GetMetres(const FVector& At) const { return static_cast<float>(FVector::Dist(At, Ears.Location) * 0.01); }
+	float GetDoppler(const FVector& At, const FVector& Velocity) const;
+	/** Pushes the rest down for a moment. */
+	void Duck(float Amount, float Seconds, bool bMusicToo = true);
+	void Concuss(float Strength);
+	/** 0 to 1 */
+	float GetSetting(const TCHAR* Key, float Default) const;
+	static float GetReach(FName Shape);
+
+	const FBCEars& GetEars() const { return Ears; }
+	const FBCSpace& GetSpace() const { return Space; }
+	const FBCWeatherSample& GetWeather() const { return Weather; }
+	APlayerController* GetPlayer() const;
+	APawn* GetPerson() const { return Person.Get(); }
+	AActor* GetVehicle() const { return Vehicle.Get(); }
+	const UBCAudioWorldComponent* GetWorldPart() const;
+	float GetServerTime() const;
+	float GetHour() const { return Hour; }
+	int32 GetMonth() const { return Month; }
+	bool IsSunday() const { return bSunday; }
+	bool IsNight() const { return bNight; }
+	/** Shots heard lately, fading; and how long ago the last one was. */
+	float GetGunfire() const { return Gunfire; }
+	bool IsMixState(EBCMixState State) const { return !MixSources[static_cast<int32>(State)].IsEmpty(); }
+	bool IsRadioHeard() const;
+	bool IsBandHeard() const;
+
+private:
+	void Listen(const TCHAR* Tag, void (UBCAudioSubsystem::*Handler)(const FBCEvent&));
+	void OnCombat(const FBCEvent& Event);
+	void OnCharacter(const FBCEvent& Event);
+	void OnVehicle(const FBCEvent& Event);
+	void OnSpeech(const FBCEvent& Event);
+	void OnLaw(const FBCEvent& Event);
+	void OnWorldEvent(const FBCEvent& Event);
+	void OnMission(const FBCEvent& Event);
+
+	void Shot(const FVector& At, FName Weapon);
+	void Blast(const FVector& At, float RadiusMetres);
+	void Action(AActor* Who, FName Weapon, int32 Which, const FVector& At);
+	void Step(const FBCEvent& Event);
+
+	void UpdateContext(float DeltaTime);
+	void UpdateSpace(float DeltaTime);
+	void UpdateQueue();
+	void UpdateLoops();
+	void UpdateBody(float DeltaTime);
+	void UpdateMix(float DeltaTime);
+	void Start(const FBCSoundEntry& Entry, const FVector* At, float Volume, float Pitch, float LowPass);
+
+	struct FPending
+	{
+		double Time = 0.0;
+		FName Sound;
+		FVector At = FVector::ZeroVector;
+		TWeakObjectPtr<AActor> Follow;
+		bool bFollow = false;
+		bool bFlat = false;
+		float Volume = 1.f;
+		float Pitch = 1.f;
+		float LowPass = 0.f;
+	};
+	struct FLoop
+	{
+		FBCLoopVoice Voice;
+		FName Sound;
+		TWeakObjectPtr<USceneComponent> Attach;
+		bool bAttached = false;
+		float Volume = 1.f;
+		float Pitch = 1.f;
+	};
+	struct FRunning
+	{
+		double Last = -100.0;
+		int32 LastTake = INDEX_NONE;
+		TArray<TWeakObjectPtr<UAudioComponent>> Voices;
+	};
+
+	UPROPERTY(Transient) TObjectPtr<UBCAudioBank> Bank;
+	/** Owns the components, so that they live and die with the world. */
+	UPROPERTY(Transient) TObjectPtr<AActor> Rig;
+
+	TSharedPtr<FBCAudioCars> Cars;
+	TSharedPtr<FBCAudioAmbience> Ambience;
+	TSharedPtr<FBCAudioMusic> Music;
+	TSharedPtr<FBCAudioRadio> Radio;
+	TSharedPtr<FBCAudioChat> Chat;
+
+	TArray<TPair<FGameplayTag, FDelegateHandle>> Handles;
+	TArray<FPending> Pending;
+	TMap<int32, FLoop> Loops;
+	TMap<FName, FRunning> Running;
+	TMap<uint32, double> SpeakingUntil;
+	int32 NextLoop = 1;
+
+	FBCEars Ears;
+	FBCSpace Space;
+	FBCWeatherSample Weather;
+	TWeakObjectPtr<APawn> Person;
+	TWeakObjectPtr<AActor> Vehicle;
+	float Hour = 9.f;
+	int32 Month = 3;
+	bool bSunday = false;
+	bool bNight = false;
+	float Gunfire = 0.f;
+	double LastTail = -10.0;
+	FVector LastBlast = FVector::ZeroVector;
+	double LastBlastTime = -10.0;
+
+	float Rays[10];
+	int32 NextRay = 0;
+	FName WantedSpace;
+	int32 WantedFor = 0;
+	float SpaceIn = 0.f;
+
+	TSet<FName> MixSources[static_cast<int32>(EBCMixState::Count)];
+	bool bMixPushed[static_cast<int32>(EBCMixState::Count)] = {};
+	float Volumes[static_cast<int32>(EBCVolume::Count)];
+	float Applied[static_cast<int32>(EBCVolume::Count)];
+	float DuckNow = 0.f;
+	float DuckMusic = 0.f;
+	float DuckFall = 1.f;
+	float Concussion = 0.f;
+	float SpeechDuck = 0.f;
+	float SettingsIn = 0.f;
+	bool bRing = true;
+	bool bMono = false;
+	bool bReady = false;
+	FBCLoopVoice Heart;
+	FBCLoopVoice Water;
+};

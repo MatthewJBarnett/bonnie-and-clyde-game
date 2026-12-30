@@ -9,7 +9,6 @@
 #include "Engine/World.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedPlayerInput.h"
-#include "EngineUtils.h"
 #include "InputActionValue.h"
 #include "InputCoreTypes.h"
 #include "Net/UnrealNetwork.h"
@@ -106,11 +105,24 @@ void ABCPlayerController::PawnLeavingGame()
 	Super::PawnLeavingGame();
 }
 
-void ABCPlayerController::ServerGroundReady_Implementation()
+bool ABCPlayerController::SpendRequest()
 {
-	if (HomeCharacter && HomeCharacter->IsHeldForGround())
+	const double Now = GetWorld()->GetTimeSeconds();
+	RequestBudget = FMath::Min(6.f, RequestBudget + static_cast<float>(Now - RequestTime) * 3.f);
+	RequestTime = Now;
+	if (RequestBudget < 1.f)
 	{
-		HomeCharacter->ConfirmGround();
+		return false;
+	}
+	RequestBudget -= 1.f;
+	return true;
+}
+
+void ABCPlayerController::ServerGroundReady_Implementation(FVector_NetQuantize At)
+{
+	if (HomeCharacter)
+	{
+		HomeCharacter->ConfirmGround(At);
 	}
 }
 
@@ -121,7 +133,8 @@ void ABCPlayerController::RequestCast(FName CastId)
 
 void ABCPlayerController::ServerRequestCast_Implementation(FName CastId)
 {
-	if (UBCPartyComponent* Party = UBCPartyComponent::Get(this))
+	UBCPartyComponent* Party = UBCPartyComponent::Get(this);
+	if (Party && SpendRequest())
 	{
 		Party->ChangeCast(this, CastId);
 	}
@@ -134,7 +147,8 @@ void ABCPlayerController::RequestSwitchCharacter()
 
 void ABCPlayerController::ServerSwitchCharacter_Implementation()
 {
-	if (UBCPartyComponent* Party = UBCPartyComponent::Get(this))
+	UBCPartyComponent* Party = UBCPartyComponent::Get(this);
+	if (Party && SpendRequest())
 	{
 		Party->SwitchToPartner(this);
 	}
@@ -143,18 +157,9 @@ void ABCPlayerController::ServerSwitchCharacter_Implementation()
 void ABCPlayerController::ServerOrderPartner_Implementation(EBCPartnerOrder Order, FVector_NetQuantize Place)
 {
 	UBCPartyComponent* Party = UBCPartyComponent::Get(this);
-	if (Party && HomeCharacter && Order <= EBCPartnerOrder::GoTo && FVector::DistSquared(Place, HomeCharacter->GetActorLocation()) < FMath::Square(20000.0))
+	if (Party && HomeCharacter && SpendRequest() && Order <= EBCPartnerOrder::GoTo && FVector::DistSquared(Place, HomeCharacter->GetActorLocation()) < FMath::Square(20000.0))
 	{
 		Party->OrderPartner(HomeCharacter, Order, Place);
-	}
-}
-
-void ABCPlayerController::ServerRevive_Implementation(ABCCharacter* Friend, bool bStart)
-{
-	// The character checks distance and condition itself.
-	if (Friend && HomeCharacter)
-	{
-		Friend->SetRevivedBy(HomeCharacter, bStart);
 	}
 }
 
@@ -326,10 +331,6 @@ void ABCPlayerController::PlayerTick(float DeltaTime)
 			ServerGiveUp();
 		}
 	}
-	if (Reviving.IsValid() && !Reviving->IsDowned())
-	{
-		Reviving.Reset();
-	}
 }
 
 void ABCPlayerController::UpdateIntent()
@@ -389,12 +390,15 @@ void ABCPlayerController::UpdateSeatView(float DeltaTime)
 	{
 		return;
 	}
+	SeatViewAge += SeatViewTimer;
 	SeatViewTimer = 0.f;
 	const FRotator View = GetControlRotation();
 	const uint8 Yaw = ToByte(View.Yaw);
 	const uint8 Pitch = ToByte(View.Pitch);
-	if (Yaw != SentViewYaw || Pitch != SentViewPitch)
+	// Once a second also without a change: the last one may have been lost.
+	if (Yaw != SentViewYaw || Pitch != SentViewPitch || SeatViewAge > 1.f)
 	{
+		SeatViewAge = 0.f;
 		SentViewYaw = Yaw;
 		SentViewPitch = Pitch;
 		if (HasAuthority())
@@ -722,36 +726,14 @@ void ABCPlayerController::OnInteractStart()
 	}
 	if (HomeCharacter->IsDowned())
 	{
+		// Everything else this key does is in BCInteraction.
 		GiveUpHeld = 0.f;
-		return;
-	}
-	// A friend on the ground comes before every other use of this key.
-	ABCCharacter* Friend = nullptr;
-	double Best = FMath::Square(190.0);
-	for (TActorIterator<ABCCharacter> It(GetWorld()); It; ++It)
-	{
-		const double Distance = FVector::DistSquared(It->GetActorLocation(), HomeCharacter->GetActorLocation());
-		if (*It != HomeCharacter && It->IsDowned() && It->IsPlayerSide() && Distance < Best)
-		{
-			Best = Distance;
-			Friend = *It;
-		}
-	}
-	if (Friend)
-	{
-		Reviving = Friend;
-		ServerRevive(Friend, true);
 	}
 }
 
 void ABCPlayerController::OnInteractStop()
 {
 	GiveUpHeld = -1.f;
-	if (Reviving.IsValid())
-	{
-		ServerRevive(Reviving.Get(), false);
-		Reviving.Reset();
-	}
 }
 
 void ABCPlayerController::OnOrderPartner()

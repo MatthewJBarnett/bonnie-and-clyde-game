@@ -15,6 +15,7 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformTime.h"
+#include "Interfaces/BCEnvironmentInterface.h"
 #include "MassArchetypeTypes.h"
 #include "MassEntityManager.h"
 #include "MassEntitySubsystem.h"
@@ -325,9 +326,20 @@ float UBCCrowdSubsystem::GetActivityWanted(int32 Town, float Hour) const
 	const float Evening = InHours(Hour, 19.f, bCity ? 23.5f : 21.f);
 	const float Base = bCountry ? 0.02f : bCity ? 0.05f : 0.015f;
 	float Activity = Base + Day * 0.55f + Rush * 0.25f + Evening * (bCity ? 0.5f : 0.2f) * (1.f - Day);
-	Activity *= 1.f - 0.6f * Rain;
-	Activity *= 1.f - 0.92f * Dust;
-	Activity *= 1.f - 0.35f * Cold;
+	float Wet = Rain;
+	float Soil = Dust;
+	float Chill = Cold;
+	const IBCEnvironmentInterface* Environment = IBCEnvironmentInterface::Get(this);
+	if (Environment && !bCountry)
+	{
+		const FBCWeatherSample Weather = Environment->SampleWeather(Towns[Town].Center);
+		Wet = FMath::Max(Weather.Rain, Weather.Snowfall * 0.7f);
+		Soil = Weather.Dust;
+		Chill = FMath::Clamp((8.f - Weather.Temperature) / 16.f, 0.f, 1.f);
+	}
+	Activity *= 1.f - 0.6f * Wet;
+	Activity *= 1.f - 0.92f * Soil;
+	Activity *= 1.f - 0.35f * Chill;
 	Activity *= 1.f - 0.85f * (Fear.IsValidIndex(Town) ? Fear[Town] : 0.f);
 	return FMath::Clamp(Activity, 0.f, 0.95f);
 }

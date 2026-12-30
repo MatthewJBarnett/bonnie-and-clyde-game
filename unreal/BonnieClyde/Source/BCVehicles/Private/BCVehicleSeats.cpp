@@ -224,6 +224,9 @@ void ABCVehicle::SetPhase(int32 Seat, EBCSeatPhase Phase)
 	Seats[Seat].Since = ServerNow();
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Seats, this);
 	WakeNet();
+	// Players are relevant to each other everywhere, so the car they sit in has to be as well: the map is 6.3 km across.
+	const bool bPlayer = Seats.ContainsByPredicate([](const FBCSeatState& Item) { return IsHuman(Item.Occupant); });
+	SetNetCullDistanceSquared(FMath::Square(bPlayer ? 700000.f : UBCVehicleSettings::Get().CullDistance));
 	ForceNetUpdate();
 }
 
@@ -350,6 +353,8 @@ void ABCVehicle::SitDown(int32 Seat, APawn* Pawn)
 	{
 		FBCSeat Chair;
 		Chair.Vehicle = this;
+		// The part that hides corrections, so that nobody slides about in the cabin.
+		Chair.Attach = VisualRoot;
 		Chair.Offset = SeatSpec.Hip;
 		Chair.Index = static_cast<uint8>(Seat);
 		Chair.Pose = PoseFor(Spec, SeatSpec.Role);
@@ -365,7 +370,7 @@ void ABCVehicle::SitDown(int32 Seat, APawn* Pawn)
 			Character->GetCharacterMovement()->DisableMovement();
 		}
 		Pawn->SetActorEnableCollision(false);
-		Pawn->AttachToComponent(Hull, FAttachmentTransformRules::KeepWorldTransform);
+		Pawn->AttachToComponent(VisualRoot, FAttachmentTransformRules::KeepWorldTransform);
 		Pawn->SetActorRelativeLocation(SeatSpec.Hip);
 		Pawn->SetActorRelativeRotation(FRotator(0.0, SeatSpec.Yaw, 0.0));
 	}

@@ -154,9 +154,11 @@ void ABCBuildingPart::BeginPlay()
 	TInlineComponentArray<UInstancedStaticMeshComponent*> Components(this);
 	for (UInstancedStaticMeshComponent* Component : Components)
 	{
-		if (!BCGroupOf(Component).IsNone())
+		const FName Group = BCGroupOf(Component);
+		if (!Group.IsNone())
 		{
 			Grouped.Add(Component);
+			GroupNames.Add(Group);
 		}
 	}
 	GroupLit.Init(false, Grouped.Num());
@@ -201,7 +203,11 @@ void ABCBuildingPart::ApplyHour(float Hour, float OpenHour, float CloseHour, boo
 	for (int32 Index = 0; Index < Grouped.Num(); ++Index)
 	{
 		UInstancedStaticMeshComponent* Component = Grouped[Index];
-		const FString Group = Component ? BCGroupOf(Component).ToString() : FString();
+		if (!Component)
+		{
+			continue;
+		}
+		const FString Group = GroupNames[Index].ToString();
 		bool bOn = false;
 		if (Group.StartsWith(TEXT("lit")))
 		{
@@ -242,9 +248,10 @@ void ABCBuildingPart::ApplyPlace(bool bNowBoarded, bool bShut, bool bBurnt)
 	bPlaceKnown = true;
 	bPlaceBoarded = bBoards;
 	bPlaceBurnt = bBurnt;
-	for (UInstancedStaticMeshComponent* Component : Grouped)
+	for (int32 Index = 0; Index < Grouped.Num(); ++Index)
 	{
-		if (Component && BCGroupOf(Component) == FName(TEXT("boards")))
+		UInstancedStaticMeshComponent* Component = Grouped[Index];
+		if (Component && GroupNames[Index] == FName(TEXT("boards")))
 		{
 			Component->SetVisibility(bBoards);
 			Component->SetCollisionEnabled(bBoards ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);

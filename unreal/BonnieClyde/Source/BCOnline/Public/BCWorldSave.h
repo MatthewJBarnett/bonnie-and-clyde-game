@@ -89,7 +89,7 @@ struct FBCWorldSave
 	double Seconds = 0.0;
 	bool bFromAnotherHost = false;
 	TArray<FString> Players;
-	/** Id of a player (hash of the key) to a name on the ban list is not saved: bans end with the session. */
+	/** By name. Those of players are called player:<id>. */
 	TMap<FName, FBCSaveSection> Sections;
 	/** Only in patches. */
 	TArray<FName> Removed;

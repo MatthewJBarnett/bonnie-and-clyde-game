@@ -9,6 +9,7 @@
 #include "Engine/DamageEvents.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "Interfaces/BCEnvironmentInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 
@@ -124,6 +125,11 @@ void ABCVehicle::BeginPlay()
 	if (UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this))
 	{
 		Service->Register(this);
+	}
+	if (HasAuthority() && bModelReady)
+	{
+		// Traffic gives a new car its speed at once; physics has to be there to take it.
+		UpdateMode();
 	}
 }
 
@@ -323,6 +329,17 @@ void ABCVehicle::Tick(float DeltaSeconds)
 	if (!bModelReady)
 	{
 		return;
+	}
+	WeatherTimer -= DeltaSeconds;
+	if (WeatherTimer <= 0.f)
+	{
+		WeatherTimer = FMath::FRandRange(0.6f, 0.9f);
+		if (const IBCEnvironmentInterface* Weather = IBCEnvironmentInterface::Get(this))
+		{
+			const FBCWeatherSample Sample = Weather->SampleWeather(GetActorLocation());
+			WetnessNow = Sample.Wetness;
+			IceGrip = FMath::Clamp(Sample.IceGrip, 0.1f, 1.f);
+		}
 	}
 	UpdateMode();
 	if (Mode == EBCVehicleMode::Simulate)

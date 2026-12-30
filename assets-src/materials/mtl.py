@@ -6,7 +6,7 @@ ImageFile.MAXBLOCK = 1 << 27
 Image.MAX_IMAGE_PIXELS = None
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); GEO = os.path.join(ROOT, '.tmp', 'matgeo')
 OUT = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'materials')
-FULL = 4096; N = 4096; W = 1.; NAME = ''; G = None
+os.nice(5); FULL = 4096; N = 4096; W = 1.; NAME = ''; G = None
 
 def begin(name, size, geo=None, res=None):
     global N, W, NAME, G; N = res or N; W = size; NAME = name; G = None
@@ -139,10 +139,10 @@ def save(col, rough, metal=0., detail=None, h=None, ao=None, reach=.03, alpha=No
         for k in (q, q - 5, q - 10, q - 15, q - 20, q - 26):      # the finest quality that fits the size budget
             im.save(f + x, quality=k, subsampling=0)
             if os.path.getsize(f + x) <= cap: break
-    if alpha is None: jpg(to8(s), '_basecolor.jpg', 93, 6)
+    if alpha is None: jpg(to8(s), '_basecolor.jpg', 92, 4.6)
     else: Image.fromarray(np.dstack([to8(s), (np.clip(alpha, 0, 1) * 255 + .5).astype('u1')])).save(f + '_basecolor.png', compress_level=7)
-    jpg(to8(n * .5 + .5 - .5 / 255), '_normal.jpg', 93, 6.5); jpg(to8(np.stack([ao, rough, metal], -1) - .3 / 255), '_orm.jpg', 88, 3.5)
-    lo, hi = float(np.quantile(H, .0005)), float(np.quantile(H, .9995)); hs = small(H, min(N, 2048 if hi - lo > .004 else 1024)); _png16(np.rint((hs - lo) / max(hi - lo, 1e-9) * 511) / 511, f + '_height.png')
+    jpg(to8(n * .5 + .5 - .5 / 255), '_normal.jpg', 92, 5.2); jpg(to8(np.stack([ao, rough, metal], -1) - .3 / 255), '_orm.jpg', 87, 2.2)
+    lo, hi = float(np.quantile(H, .0005)), float(np.quantile(H, .9995)); hs = small(H, min(N, 2048 if hi - lo > .012 else 1024)); _png16(np.rint((hs - lo) / max(hi - lo, 1e-9) * 511) / 511, f + '_height.png')
     files = sorted(x for x in os.listdir(os.path.join(d, NAME))); size = sum(os.path.getsize(os.path.join(d, NAME, x)) for x in files)
     L = lum(col); info = dict(name=NAME, size_m=[round(W, 4), round(W, 4)], res=N, height_m=round(hi - lo, 5), height_zero=round(float((np.median(H) - lo) / max(hi - lo, 1e-9)), 3), albedo_mean=[round(float(v), 4) for v in col.reshape(-1, 3).mean(0)], luminance=round(float(L.mean()), 4), roughness_mean=round(float(rough.mean()), 3), roughness_range=[round(float(v), 3) for v in np.quantile(rough, [.02, .98])], metallic_mean=round(float(metal.mean()), 3),
         phys=phys, tags=list(tags), notes=notes, mb=round(size / 1e6, 1), maps={x[len(NAME) + 1:].split('.')[0]: f'{NAME}/{x}' for x in files}); json.dump(info, open(f + '.json', 'w'), indent=1)

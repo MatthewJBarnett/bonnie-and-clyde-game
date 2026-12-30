@@ -273,6 +273,7 @@ private:
 	double PredictedEquipUntil = 0.0;
 	bool bTrigger = false;
 	bool bFiredThisPress = false;
+	bool bTapWaiting = false;
 	double TriggerTime = 0.0;
 	double NextShot = 0.0;
 	FVector2D RecoilWaiting = FVector2D::ZeroVector;

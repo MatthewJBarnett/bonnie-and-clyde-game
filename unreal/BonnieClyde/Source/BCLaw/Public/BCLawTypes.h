@@ -168,7 +168,6 @@ struct FBCOutlaw
 	double SafeUntil = 0.0;
 
 	FName JailId;
-	int32 CellSlot = INDEX_NONE;
 	/** Where the cell is and which door shuts it. */
 	FVector CellPlace = FVector::ZeroVector;
 	uint32 CellDoor = 0;
@@ -186,7 +185,7 @@ struct FBCOutlaw
 	FName HauntAt;
 	float HauntTime = 0.f;
 	bool bHauntNoted = false;
-	int32 RoadEdge = INDEX_NONE;
+	int32 RoadSquare = INDEX_NONE;
 	FName LastPlate;
 	int32 Arrests = 0;
 	int32 Bribes = 0;
@@ -195,6 +194,11 @@ struct FBCOutlaw
 	int32 CiviliansKilled = 0;
 
 	APawn* GetPawn() const { return Pawn.Get(); }
+	/** Reasons for which the law leaves this one alone: a cutscene of their own. */
+	TSet<FName> SuppressedBy;
+
+	/** A player whose connection is lost, or who is in a scene. Nobody hunts or arrests them meanwhile. */
+	bool IsAway() const { return SuppressedBy.Num() > 0 || (bPlayer && !PlayerState.IsValid()); }
 };
 
 /** People the law has seen working together. Their shared heat follows each member in proportion to what they were seen doing. */

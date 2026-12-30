@@ -138,6 +138,8 @@ public:
 	float GetShownSkid() const { return ShownSkid; }
 	const BCVehicles::FSurface& GetShownSurface() const;
 	float GetForwardSpeed() const;
+	/** 0 dry to 1 soaked, where the car stands. */
+	float GetWetness() const { return WetnessNow; }
 
 	/** The driver's machine: this frame's wish. */
 	void SetDriverInput(const FBCDriveInput& Input) { DriverInput = Input; }
@@ -193,6 +195,8 @@ private:
 	void PushSample(const FBCVehicleMove& Move);
 	void SnapTo(const FBCVehicleMove& Move, bool bSmooth);
 	void Correct();
+	/** Server: gives a car that somebody else simulates a new speed. Its driver takes over from there. */
+	void Impose(const FVector& Velocity);
 	bool IsMoveAllowed(const FBCVehicleMove& Move, double Now, bool& bOutIgnore);
 	bool HasRemoteHumanDriver() const;
 	bool WantsPhysicsWhileParked() const;
@@ -223,7 +227,7 @@ private:
 	void Hurt(float Points, AActor* By, bool bCanKill);
 	void AddDent(const FVector& Local, float Depth, float Radius);
 	void AddHole(const FVector& World, const FVector& WorldNormal, EBCPart Part, float Size);
-	void BreakGlass(int32 Pane, bool bGone);
+	void BreakGlass(int32 Pane, bool bGone, bool bShot = false);
 	void BreakLampsNear(const FVector& Local, float Radius);
 	void DropPart(EBCPart Part);
 	void SetFire(AActor* By);
@@ -300,6 +304,9 @@ private:
 	FVector CrashVelocity = FVector::ZeroVector;
 	bool bCrashValid = false;
 	float WetnessNow = 0.f;
+	float IceGrip = 1.f;
+	float WeatherTimer = 0.f;
+	uint32 CrashStamp = 0;
 	TMap<TWeakObjectPtr<AActor>, double> RecentlyHit;
 	bool bOverheatTold = false;
 	bool bFuelTold = false;

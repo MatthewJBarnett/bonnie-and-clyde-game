@@ -15,6 +15,8 @@ public class BCCharacter : ModuleRules
 			"AnimationCore", "AnimGraphRuntime", "PhysicsCore", "NavigationSystem", "Json", "MotionWarping", "HairStrandsCore"
 		});
 
+		SetupIrisSupport(Target);
+
 		// Motion matching sits in one file, BCMotionMatching.cpp. If its experimental headers changed, set this to false:
 		// characters then use the built-in clip blending, and nothing else changes.
 		bool bMotionMatching = true;

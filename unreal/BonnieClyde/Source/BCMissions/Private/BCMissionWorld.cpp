@@ -11,6 +11,8 @@
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
@@ -397,6 +399,17 @@ bool BCMissionWorld::Ground(const UWorld* World, FVector& InOut, EBCPlaceSlot Sl
 	return false;
 }
 
+bool BCMissionWorld::HasFloor(const UWorld* World, FVector& InOut)
+{
+	FVector Hit;
+	if (FindFloor(World, InOut, InOut.Z + 120.0, InOut.Z - 260.0, Hit))
+	{
+		InOut = Hit;
+		return true;
+	}
+	return false;
+}
+
 FVector BCMissionWorld::FreeSpot(const UWorld* World, const FVector& Ground, const AActor* Ignore)
 {
 	const FCollisionShape Shape = FCollisionShape::MakeCapsule(static_cast<float>(PersonRadius), static_cast<float>(PersonHalfHeight));
@@ -492,6 +505,10 @@ bool BCMissionWorld::FindRoute(const UWorld* World, const FVector& From, const F
 
 bool BCMissionWorld::IsNight(const UWorld* World)
 {
+	if (const IBCEnvironmentInterface* Environment = IBCEnvironmentInterface::Get(World))
+	{
+		return Environment->IsNight();
+	}
 	const ABCGameState* State = World ? World->GetGameState<ABCGameState>() : nullptr;
 	return State && (State->Hour < 5.75f || State->Hour > 20.25f);
 }
@@ -530,6 +547,55 @@ void BCMissionWorld::SetHeat(const APlayerState* Player, float Stars)
 			Law->SetHeat(Player, FMath::Min(Stars, 5.f));
 		}
 	}
+}
+
+void BCMissionWorld::SetWeather(const UWorld* World, FName Weather, const FVector& Place, bool bInstant)
+{
+	IBCEnvironmentInterface* Environment = IBCEnvironmentInterface::Get(World);
+	if (!Environment)
+	{
+		return;
+	}
+	EBCWeather Kind = EBCWeather::Clear;
+	if (Weather == TEXT("cloudy")) { Kind = EBCWeather::Cloudy; }
+	else if (Weather == TEXT("rain")) { Kind = EBCWeather::Rain; }
+	else if (Weather == TEXT("storm")) { Kind = EBCWeather::Storm; }
+	else if (Weather == TEXT("fog")) { Kind = EBCWeather::Fog; }
+	else if (Weather == TEXT("duststorm")) { Kind = EBCWeather::DustStorm; }
+	else if (Weather == TEXT("heat")) { Kind = EBCWeather::Heat; }
+	else if (Weather == TEXT("snow")) { Kind = EBCWeather::Snow; }
+	Environment->SetWeather(Kind, 0.f, Place, bInstant);
+}
+
+void BCMissionWorld::ReleaseWeather(const UWorld* World)
+{
+	if (IBCEnvironmentInterface* Environment = IBCEnvironmentInterface::Get(World))
+	{
+		Environment->ClearWeather();
+	}
+}
+
+int32 BCMissionWorld::CountItem(const APlayerState* Player, FName Item)
+{
+	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(Player);
+	return Economy && Player ? Economy->CountItem(Player, Item) : 0;
+}
+
+bool BCMissionWorld::ChangeItem(APlayerState* Player, FName Item, int32 Count)
+{
+	IBCEconomyInterface* Economy = IBCEconomyInterface::Get(Player);
+	if (!Economy || !Player || Count == 0)
+	{
+		return false;
+	}
+	return Count > 0 ? Economy->GiveItem(Player, Item, Count) : Economy->TakeItem(Player, Item, -Count);
+}
+
+FString BCMissionWorld::ItemName(const UWorld* World, FName Item)
+{
+	FBCItemInfo Info;
+	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(World);
+	return Economy && Economy->GetItemInfo(Item, Info) && !Info.Name.IsEmpty() ? Info.Name : NiceName(Item);
 }
 
 void BCMissionWorld::ChangePlace(const UWorld* World, FName Place, const TMap<FName, float>& Change)

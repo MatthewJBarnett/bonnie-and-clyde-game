@@ -4,7 +4,40 @@
 #include "ChaosVehicleWheel.h"
 #include "Components/PrimitiveComponent.h"
 #include "Curves/CurveFloat.h"
+#include "Engine/World.h"
+#include "Interfaces/BCWorldGenInterface.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
+
+namespace
+{
+	/** The physical material when it says something, else what the map knows about the ground here. */
+	const BCVehicles::FSurface& SurfaceUnderWheel(const UWorld* World, const UPhysicalMaterial* Material, const FVector& Location)
+	{
+		static const FName Default(TEXT("DefaultPhysicalMaterial"));
+		if (Material && Material->GetFName() != Default)
+		{
+			return BCVehicles::FindSurface(Material);
+		}
+		const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World);
+		if (!Map || !Map->IsReady())
+		{
+			return BCVehicles::FindSurface(Material);
+		}
+		switch (Map->GetGround(Location.X, Location.Y))
+		{
+		case EBCGround::Grass: return BCVehicles::FindSurface(FName(TEXT("grass")));
+		case EBCGround::Mud: return BCVehicles::FindSurface(FName(TEXT("mud")));
+		case EBCGround::Sand: return BCVehicles::FindSurface(FName(TEXT("sand")));
+		case EBCGround::Gravel: return BCVehicles::FindSurface(FName(TEXT("gravel")));
+		case EBCGround::Rock: return BCVehicles::FindSurface(FName(TEXT("rock")));
+		case EBCGround::Asphalt: return BCVehicles::FindSurface(FName(TEXT("asphalt")));
+		case EBCGround::Brick: return BCVehicles::FindSurface(FName(TEXT("brick")));
+		case EBCGround::Concrete: return BCVehicles::FindSurface(FName(TEXT("concrete")));
+		case EBCGround::Water: return BCVehicles::FindSurface(FName(TEXT("water")));
+		default: return BCVehicles::FindSurface(FName(TEXT("dirt")));
+		}
+	}
+}
 
 UBCVehicleMovementComponent::UBCVehicleMovementComponent(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
@@ -264,7 +297,7 @@ void UBCVehicleMovementComponent::TickRoad(float DeltaSeconds)
 		}
 		++Grounded;
 		const UPhysicalMaterial* Material = Status.PhysMaterial.Get();
-		const BCVehicles::FSurface& Surface = BCVehicles::FindSurface(Material);
+		const BCVehicles::FSurface& Surface = SurfaceUnderWheel(GetWorld(), Material, Status.ContactPoint);
 		SurfaceUnder = BCVehicles::SurfaceIndex(Surface);
 		const bool bFlat = ((FlatMask >> i) & 1) != 0;
 

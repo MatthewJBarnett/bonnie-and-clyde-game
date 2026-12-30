@@ -1,0 +1,138 @@
+#include "BCOnlineTypes.h"
+
+#include "BCOnlineSettings.h"
+#include "GeneralProjectSettings.h"
+#include "HAL/FileManager.h"
+#include "Misc/Crc.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Guid.h"
+#include "Misc/Paths.h"
+#include "Misc/SecureHash.h"
+
+namespace
+{
+	const TCHAR* const Letters = TEXT("ABCDEFGHJKMNPQRSTUVWXYZ");
+	constexpr int32 CodeLength = 5;
+
+	FString Sha(const FString& Text)
+	{
+		const FTCHARToUTF8 Bytes(*Text);
+		uint8 Digest[FSHA1::DigestSize];
+		FSHA1::HashBuffer(Bytes.Get(), Bytes.Length(), Digest);
+		return BytesToHex(Digest, FSHA1::DigestSize);
+	}
+}
+
+FString BCOnline::HashKey(const FString& Key)
+{
+	return Key.IsEmpty() ? FString() : Sha(TEXT("bc-player:") + Key).Left(20);
+}
+
+FString BCOnline::MakeKey()
+{
+	return FGuid::NewGuid().ToString(EGuidFormats::Digits) + FGuid::NewGuid().ToString(EGuidFormats::Digits);
+}
+
+FString BCOnline::MakeCode()
+{
+	const FGuid Guid = FGuid::NewGuid();
+	const int32 Num = FCString::Strlen(Letters);
+	// Hashed, because parts of a guid are the same on one computer.
+	const FString Hash = Sha(Guid.ToString());
+	FString Code;
+	for (int32 Index = 0; Index < CodeLength; ++Index)
+	{
+		const uint32 Value = static_cast<uint32>(FParse::HexNumber(*Hash.Mid(Index * 6, 6)));
+		Code.AppendChar(Letters[Value % Num]);
+	}
+	return Code;
+}
+
+FString BCOnline::CleanCode(const FString& Text)
+{
+	const FString Upper = Text.TrimStartAndEnd().ToUpper();
+	if (Upper.Len() != CodeLength)
+	{
+		return FString();
+	}
+	for (const TCHAR Letter : Upper)
+	{
+		if (!FCString::Strchr(Letters, Letter))
+		{
+			return FString();
+		}
+	}
+	return Upper;
+}
+
+FString BCOnline::CleanName(const FString& Text)
+{
+	FString Out;
+	for (const TCHAR Letter : Text)
+	{
+		if (Letter >= 32 && Letter != 127 && Letter != TEXT('<') && Letter != TEXT('>') && Letter != TEXT('|') && !(Letter >= 0x2028 && Letter <= 0x202E) && Out.Len() < 16)
+		{
+			Out.AppendChar(Letter);
+		}
+	}
+	Out.TrimStartAndEndInline();
+	return Out;
+}
+
+FString BCOnline::EncodeName(const FString& Name)
+{
+	const FTCHARToUTF8 Bytes(*Name);
+	return BytesToHex(reinterpret_cast<const uint8*>(Bytes.Get()), Bytes.Length());
+}
+
+FString BCOnline::DecodeName(const FString& Text)
+{
+	if (Text.IsEmpty() || Text.Len() > 128 || Text.Len() % 2 != 0)
+	{
+		return FString();
+	}
+	for (const TCHAR Letter : Text)
+	{
+		if (!FChar::IsHexDigit(Letter))
+		{
+			return FString();
+		}
+	}
+	TArray<uint8> Bytes;
+	Bytes.SetNumZeroed(Text.Len() / 2);
+	HexToBytes(Text, Bytes.GetData());
+	const FUTF8ToTCHAR Converted(reinterpret_cast<const ANSICHAR*>(Bytes.GetData()), Bytes.Num());
+	FString Out;
+	Out.AppendChars(Converted.Get(), Converted.Length());
+	return CleanName(Out);
+}
+
+const FString& BCOnline::GetVersion()
+{
+	static const FString Version = []
+	{
+		// Missions, places and buildings are read from these files on every machine instead of being sent, so they must be the same.
+		uint32 Crc = 0;
+		TArray<FString> Files;
+		const FString Folder = FPaths::ProjectContentDir() / TEXT("Data");
+		IFileManager::Get().FindFiles(Files, *(Folder / TEXT("*.json")), true, false);
+		Files.Sort();
+		for (const FString& File : Files)
+		{
+			TArray<uint8> Bytes;
+			if (FFileHelper::LoadFileToArray(Bytes, *(Folder / File)))
+			{
+				// Git may have changed line ends on one of the machines.
+				Bytes.RemoveAll([](uint8 Byte) { return Byte == '\r'; });
+				Crc = FCrc::MemCrc32(Bytes.GetData(), Bytes.Num(), Crc);
+			}
+		}
+		return FString::Printf(TEXT("%s-%d-%08X"), *GetDefault<UGeneralProjectSettings>()->ProjectVersion, UBCOnlineSettings::Get().Protocol, Crc);
+	}();
+	return Version;
+}
+
+FString BCOnline::Prove(const FString& Secret, const FString& Nonce)
+{
+	return Sha(TEXT("bc-host:") + Secret + TEXT(":") + Nonce);
+}

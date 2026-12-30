@@ -200,7 +200,7 @@ void UBCAIWorldComponent::GatherWitnesses(const FVector& Location, float Radius,
 {
 	if (UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>())
 	{
-		Perception->GetWitnesses(Location, Radius, Max, nullptr, Out);
+		Perception->GatherPeople(Location, Radius, Max, Out);
 	}
 }
 
@@ -361,5 +361,21 @@ void UBCAIWorldComponent::StopDriving(APawn* Vehicle)
 	if (UBCTrafficSubsystem* Traffic = GetWorld()->GetSubsystem<UBCTrafficSubsystem>())
 	{
 		Traffic->StopDriving(Vehicle);
+	}
+}
+
+// ---- saved games
+
+FString UBCAIWorldComponent::WriteSave() const
+{
+	const UBCGangSubsystem* Gang = GetWorld()->GetSubsystem<UBCGangSubsystem>();
+	return Gang ? Gang->WriteSave() : FString();
+}
+
+void UBCAIWorldComponent::ReadSave(const FString& Text, int32 Version)
+{
+	if (UBCGangSubsystem* Gang = GetWorld()->GetSubsystem<UBCGangSubsystem>())
+	{
+		Gang->ReadSave(Text);
 	}
 }

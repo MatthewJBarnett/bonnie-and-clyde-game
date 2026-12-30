@@ -18,7 +18,8 @@ UBCVehicleHullComponent::UBCVehicleHullComponent(const FObjectInitializer& Objec
 	SetCastShadow(false);
 	bCastHiddenShadow = false;
 	SetCanEverAffectNavigation(false);
-	SetGenerateOverlapEvents(false);
+	// Nail boards and barriers wait for this.
+	SetGenerateOverlapEvents(true);
 	CanCharacterStepUpOn = ECB_No;
 
 	// Physical contact with the world and other vehicles only. People, bullets and the camera meet the shell and the visible parts.

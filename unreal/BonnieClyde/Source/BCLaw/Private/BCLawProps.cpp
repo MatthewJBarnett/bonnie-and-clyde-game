@@ -1,17 +1,22 @@
 #include "BCLawProps.h"
 
+#include "BCCollision.h"
+#include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCLawSettings.h"
+#include "BCLawSubsystem.h"
+#include "BCLawWitnesses.h"
+#include "BCModelAsset.h"
 #include "Components/BoxComponent.h"
-#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/GameInstance.h"
 #include "Engine/StaticMesh.h"
-#include "Kismet/GameplayStatics.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "Interfaces/BCVehiclesInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
-#include "Sound/SoundBase.h"
-#include "UObject/ConstructorHelpers.h"
 
 namespace BCLawProps
 {
@@ -22,17 +27,22 @@ namespace BCLawProps
 		return Params;
 	}
 
-	/** Uses the made asset if it exists, otherwise a plain shape scaled to about the right size. */
-	static void SetMesh(UStaticMeshComponent* Component, const TSoftObjectPtr<UStaticMesh>& Asset, const TCHAR* Shape, const FVector& ShapeScale)
+	/** Hangs the made model under Parent, or a plain shape of about the right size while there is none. Every machine does this for itself. */
+	static void AddModel(AActor* Owner, USceneComponent* Parent, const TSoftObjectPtr<UBCModelAsset>& Asset, const TCHAR* Shape, const FVector& ShapeScale, const FVector& ShapeCentre)
 	{
-		UStaticMesh* Mesh = Asset.IsNull() ? nullptr : Asset.LoadSynchronous();
-		if (Mesh)
+		const UBCModelAsset* Model = Asset.IsNull() ? nullptr : Asset.LoadSynchronous();
+		if (Model)
 		{
-			Component->SetStaticMesh(Mesh);
+			Model->CreateComponents(Owner, Parent, TEXT("NoCollision"));
 			return;
 		}
-		Component->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, Shape));
-		Component->SetRelativeScale3D(ShapeScale);
+		UStaticMeshComponent* Plain = NewObject<UStaticMeshComponent>(Owner);
+		Plain->SetupAttachment(Parent);
+		Plain->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, Shape));
+		Plain->SetRelativeLocation(ShapeCentre);
+		Plain->SetRelativeScale3D(ShapeScale);
+		Plain->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Plain->RegisterComponent();
 	}
 
 	static const TCHAR* Cube = TEXT("/Engine/BasicShapes/Cube.Cube");
@@ -47,11 +57,14 @@ ABCLawPhoneBox::ABCLawPhoneBox()
 	SetNetUpdateFrequency(2.f);
 	SetNetCullDistanceSquared(FMath::Square(20000.f));
 	NetDormancy = DORM_DormantAll;
-	Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
-	SetRootComponent(Body);
-	Body->SetMobility(EComponentMobility::Movable);
+	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	SetRootComponent(Root);
+	Reach = CreateDefaultSubobject<UBoxComponent>(TEXT("Reach"));
+	Reach->SetupAttachment(Root);
+	// Blocks prompts; people brush past it.
+	Reach->SetCollisionProfileName(BCCollision::UseVolume);
 	LooseWire = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LooseWire"));
-	LooseWire->SetupAttachment(Body);
+	LooseWire->SetupAttachment(Root);
 	LooseWire->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	LooseWire->SetVisibility(false);
 }
@@ -86,21 +99,26 @@ void ABCLawPhoneBox::BeginPlay()
 
 void ABCLawPhoneBox::ApplyLook()
 {
+	if (bLookApplied || Key.IsNone())
+	{
+		return;
+	}
+	bLookApplied = true;
 	const UBCLawSettings* Settings = GetDefault<UBCLawSettings>();
+	// The pole stands on its foot; the box hangs with its middle at the origin, front along X.
 	if (bPole)
 	{
-		BCLawProps::SetMesh(Body, Settings->PhonePoleMesh, BCLawProps::Cylinder, FVector(0.25, 0.25, 8.0));
-		LooseWire->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, BCLawProps::Cylinder));
-		LooseWire->SetWorldScale3D(FVector(0.012, 0.012, 6.0));
-		LooseWire->SetWorldLocation(GetActorLocation() + GetActorRightVector() * 45.0 + FVector(0.0, 0.0, 350.0));
+		BCLawProps::AddModel(this, Root, Settings->PhonePoleModel, BCLawProps::Cylinder, FVector(0.25, 0.25, 8.0), FVector(0.0, 0.0, 400.0));
 	}
 	else
 	{
-		BCLawProps::SetMesh(Body, Settings->PhoneBoxMesh, BCLawProps::Cube, FVector(0.14, 0.3, 0.42));
-		LooseWire->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, BCLawProps::Cylinder));
-		LooseWire->SetWorldScale3D(FVector(0.01, 0.01, 0.9));
-		LooseWire->SetWorldLocation(GetActorLocation() + GetActorForwardVector() * 12.0 - FVector(0.0, 0.0, 55.0));
+		BCLawProps::AddModel(this, Root, Settings->PhoneBoxModel, BCLawProps::Cube, FVector(0.14, 0.3, 0.42), FVector::ZeroVector);
 	}
+	Reach->SetRelativeLocation(bPole ? FVector(0.0, 0.0, 130.0) : FVector(10.0, 0.0, 0.0));
+	Reach->SetBoxExtent(bPole ? FVector(28.0, 28.0, 90.0) : FVector(16.0, 30.0, 40.0));
+	LooseWire->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, BCLawProps::Cylinder));
+	LooseWire->SetRelativeScale3D(bPole ? FVector(0.012, 0.012, 6.0) : FVector(0.01, 0.01, 0.9));
+	LooseWire->SetRelativeLocation(bPole ? FVector(0.0, 45.0, 350.0) : FVector(12.0, 0.0, -55.0));
 }
 
 void ABCLawPhoneBox::SetCut(bool bNewCut)
@@ -128,18 +146,61 @@ void ABCLawPhoneBox::OnRep_Cut()
 	// Arriving later must not replay the snap.
 	if (bCut && !bWasCut && HasActorBegunPlay())
 	{
-		if (USoundBase* Sound = GetDefault<UBCLawSettings>()->WireCutSound.LoadSynchronous())
+		if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
 		{
-			UGameplayStatics::PlaySoundAtLocation(this, Sound, GetActorLocation());
+			Events->Broadcast(FGameplayTag::RequestGameplayTag(TEXT("BC.Event.LawFX.WireCut"), false), nullptr, this, GetActorLocation(), Key);
 		}
 	}
 	bWasCut = bCut;
 }
 
+#define LOCTEXT_NAMESPACE "BCLaw"
+
+FText ABCLawPhoneBox::GetInteractName() const
+{
+	const UGameInstance* GameInstance = GetGameInstance();
+	const UBCDataSubsystem* Data = GameInstance ? GameInstance->GetSubsystem<UBCDataSubsystem>() : nullptr;
+	const FBCLocation* Place = Data ? Data->FindLocation(bPole ? Town : Key) : nullptr;
+	if (!Place)
+	{
+		return LOCTEXT("Line", "Telephone line");
+	}
+	return FText::Format(bPole ? LOCTEXT("Trunk", "Trunk line out of {0}") : LOCTEXT("Box", "Telephone line to {0}"), FText::FromString(Place->Name));
+}
+
+bool ABCLawPhoneBox::GetInteractLocation(FVector& Out) const
+{
+	Out = GetActorLocation() + FVector(0.0, 0.0, bPole ? 140.0 : 0.0);
+	return true;
+}
+
+void ABCLawPhoneBox::GetInteractOptions(const APawn* By, TArray<FBCInteractOption>& Out) const
+{
+	if (!bCut)
+	{
+		FBCInteractOption& Option = Out.AddDefaulted_GetRef();
+		Option.Action = TEXT("cut_line");
+		Option.Label = LOCTEXT("Cut", "Cut the line");
+		Option.Hold = bPole ? 3.f : 1.8f;
+		Option.Range = 240.f;
+		Option.Clip = TEXT("work");
+		Option.bCrime = true;
+	}
+}
+
+bool ABCLawPhoneBox::OnInteract(APawn* By, FName Action, int32 Payload, FText& OutMessage)
+{
+	UBCLawSubsystem* Law = GetWorld()->GetSubsystem<UBCLawSubsystem>();
+	return Action == TEXT("cut_line") && Law && Law->IsReady() && Law->Witnesses().Cut(Law->OutlawOf(By), Key);
+}
+
+#undef LOCTEXT_NAMESPACE
+
 // ---- Roadblock
 
 ABCLawRoadblock::ABCLawRoadblock()
 {
+	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = true;
 	SetNetUpdateFrequency(5.f);
 	SetNetCullDistanceSquared(FMath::Square(40000.f));
@@ -147,19 +208,13 @@ ABCLawRoadblock::ABCLawRoadblock()
 	SetRootComponent(Root);
 	for (int32 Index = 0; Index < 2; ++Index)
 	{
-		UStaticMeshComponent* Barrier = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("Barrier%d"), Index));
+		USceneComponent* Barrier = CreateDefaultSubobject<USceneComponent>(*FString::Printf(TEXT("Barrier%d"), Index));
 		Barrier->SetupAttachment(Root);
-		Barrier->SetCollisionProfileName(TEXT("OverlapAllDynamic"));
 		Barriers.Add(Barrier);
 
-		UBoxComponent* Zone = CreateDefaultSubobject<UBoxComponent>(*FString::Printf(TEXT("BarrierZone%d"), Index));
-		Zone->SetupAttachment(Root);
-		Zone->SetBoxExtent(FVector(30.0, 160.0, 60.0));
-		Zone->SetCollisionProfileName(TEXT("OverlapAllDynamic"));
-		BarrierZones.Add(Zone);
-
 		UPointLightComponent* Lantern = CreateDefaultSubobject<UPointLightComponent>(*FString::Printf(TEXT("Lantern%d"), Index));
-		Lantern->SetupAttachment(Root);
+		Lantern->SetupAttachment(Barrier);
+		Lantern->SetRelativeLocation(FVector(14.0, 130.0, 96.0));
 		// A red kerosene lantern: about 12 candela.
 		Lantern->SetIntensityUnits(ELightUnits::Candelas);
 		Lantern->SetIntensity(12.f);
@@ -168,12 +223,8 @@ ABCLawRoadblock::ABCLawRoadblock()
 		Lantern->SetCastShadows(false);
 		Lanterns.Add(Lantern);
 	}
-	NailBoard = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("NailBoard"));
+	NailBoard = CreateDefaultSubobject<USceneComponent>(TEXT("NailBoard"));
 	NailBoard->SetupAttachment(Root);
-	NailBoard->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	NailZone = CreateDefaultSubobject<UBoxComponent>(TEXT("NailZone"));
-	NailZone->SetupAttachment(Root);
-	NailZone->SetCollisionProfileName(TEXT("OverlapAllDynamic"));
 }
 
 void ABCLawRoadblock::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -199,195 +250,86 @@ void ABCLawRoadblock::Setup(float InWidth, int32 InOpenSide, bool bInNails)
 void ABCLawRoadblock::BeginPlay()
 {
 	Super::BeginPlay();
+	SetActorTickEnabled(HasAuthority());
 	const UBCLawSettings* Settings = GetDefault<UBCLawSettings>();
-	for (UStaticMeshComponent* Barrier : Barriers)
+	for (USceneComponent* Barrier : Barriers)
 	{
-		BCLawProps::SetMesh(Barrier, Settings->BarrierMesh, BCLawProps::Cube, FVector(0.12, 3.0, 0.9));
+		BCLawProps::AddModel(this, Barrier, Settings->BarrierModel, BCLawProps::Cube, FVector(0.12, 3.0, 0.9), FVector(0.0, 0.0, 45.0));
 	}
-	BCLawProps::SetMesh(NailBoard, Settings->NailBoardMesh, BCLawProps::Cube, FVector(0.3, 2.8, 0.04));
+	BCLawProps::AddModel(this, NailBoard, Settings->NailBoardModel, BCLawProps::Cube, FVector(0.3, 2.8, 0.04), FVector(0.0, 0.0, 2.0));
 	OnRep_Layout();
-	if (HasAuthority())
-	{
-		for (UBoxComponent* Zone : BarrierZones)
-		{
-			Zone->OnComponentBeginOverlap.AddDynamic(this, &ABCLawRoadblock::OnBarrierOverlap);
-		}
-		NailZone->OnComponentBeginOverlap.AddDynamic(this, &ABCLawRoadblock::OnNailOverlap);
-	}
+}
+
+FVector ABCLawRoadblock::BarrierPlace(int32 Index) const
+{
+	return Index == 0 ? FVector(900.0, -OpenSide * Width * 0.25, 0.0) : FVector(1100.0, OpenSide * Width * 0.12, 0.0);
+}
+
+FVector ABCLawRoadblock::NailPlace() const
+{
+	return FVector(320.0, OpenSide * Width * 0.3, 0.0);
 }
 
 void ABCLawRoadblock::OnRep_Layout()
 {
-	// X runs along the road towards the oncoming car, Y across it.
-	const FVector Places[2] = { FVector(900.0, -OpenSide * Width * 0.25, 45.0), FVector(1100.0, OpenSide * Width * 0.12, 45.0) };
-	for (int32 Index = 0; Index < Barriers.Num() && Index < 2; ++Index)
+	for (int32 Index = 0; Index < Barriers.Num(); ++Index)
 	{
 		const bool bStanding = (Broken & (1 << Index)) == 0;
-		Barriers[Index]->SetRelativeLocation(Places[Index] + (bStanding ? FVector::ZeroVector : FVector(-120.0, 0.0, -38.0)));
-		Barriers[Index]->SetRelativeRotation(bStanding ? FRotator::ZeroRotator : FRotator(82.0, 14.0, 0.0));
-		BarrierZones[Index]->SetRelativeLocation(Places[Index]);
-		Lanterns[Index]->SetRelativeLocation(Places[Index] + FVector(15.0, 0.0, 60.0));
+		// Knocked flat, pushed on a little.
+		Barriers[Index]->SetRelativeLocation(BarrierPlace(Index) + FVector(bStanding ? 0.0 : -160.0, 0.0, bStanding ? 0.0 : 8.0));
+		Barriers[Index]->SetRelativeRotation(bStanding ? FRotator::ZeroRotator : FRotator(86.0, 14.0, 0.0));
 		Lanterns[Index]->SetVisibility(bStanding);
 	}
-	const FVector NailPlace(320.0, OpenSide * Width * 0.3, 4.0);
-	NailBoard->SetRelativeLocation(NailPlace);
-	NailBoard->SetVisibility(bNails);
-	NailZone->SetRelativeLocation(NailPlace + FVector(0.0, 0.0, 20.0));
-	NailZone->SetBoxExtent(FVector(20.0, 140.0, 30.0));
+	NailBoard->SetRelativeLocation(NailPlace());
+	NailBoard->SetVisibility(bNails, true);
 }
 
-void ABCLawRoadblock::OnBarrierOverlap(UPrimitiveComponent* Overlapped, AActor* Other, UPrimitiveComponent* OtherComp, int32 BodyIndex, bool bFromSweep, const FHitResult& Sweep)
+void ABCLawRoadblock::Tick(float DeltaSeconds)
 {
-	if (!Other || Other->GetVelocity().Size() < 400.0 || !BCLaw::Find<IBCLawVehicleInterface>(Other))
+	Super::Tick(DeltaSeconds);
+	const UBCVehicleServiceBase* Garage = UBCVehicleServiceBase::Get(this);
+	if (!HasAuthority() || !Garage)
 	{
 		return;
 	}
-	for (int32 Index = 0; Index < BarrierZones.Num(); ++Index)
+	TArray<APawn*> Cars;
+	Garage->GetVehicles(Cars);
+	for (APawn* Car : Cars)
 	{
-		if (BarrierZones[Index] == Overlapped && (Broken & (1 << Index)) == 0)
+		if (!IsValid(Car) || FVector::DistSquared(Car->GetActorLocation(), GetActorLocation()) > FMath::Square(4000.0))
 		{
-			Broken |= static_cast<uint8>(1 << Index);
-			MARK_PROPERTY_DIRTY_FROM_NAME(ABCLawRoadblock, Broken, this);
-			OnRep_Layout();
+			continue;
+		}
+		// The front bumper, now and at the last look.
+		const FVector Bumper = Car->GetActorLocation() + Car->GetVelocity().GetSafeNormal2D() * 200.0;
+		const FVector Now = GetActorTransform().InverseTransformPositionNoScale(Bumper);
+		const FVector Before = LastPlaces.Contains(Car) ? LastPlaces.FindRef(Car) : Now;
+		LastPlaces.Add(Car, Now);
+		if (Car->GetVelocity().Size2D() < 300.0)
+		{
+			continue;
+		}
+		const auto Crossed = [&Now, &Before](const FVector& Place, double HalfAcross)
+		{
+			const bool bPassed = (Before.X - Place.X) * (Now.X - Place.X) <= 0.0 && Before.X != Now.X;
+			const double Share = bPassed ? (Place.X - Before.X) / (Now.X - Before.X) : 0.0;
+			// Half the width of a car on either side counts too.
+			return bPassed && FMath::Abs(Before.Y + (Now.Y - Before.Y) * Share - Place.Y) < HalfAcross + 80.0;
+		};
+		for (int32 Index = 0; Index < Barriers.Num(); ++Index)
+		{
+			if ((Broken & (1 << Index)) == 0 && Crossed(BarrierPlace(Index), 150.0))
+			{
+				Broken |= static_cast<uint8>(1 << Index);
+				MARK_PROPERTY_DIRTY_FROM_NAME(ABCLawRoadblock, Broken, this);
+				ForceNetUpdate();
+				OnRep_Layout();
+			}
+		}
+		IBCLawVehicleInterface* Tyres = bNails && Crossed(NailPlace(), 135.0) ? BCLaw::Find<IBCLawVehicleInterface>(Car) : nullptr;
+		if (Tyres)
+		{
+			Tyres->BurstTyreNear(GetActorTransform().TransformPosition(NailPlace()));
 		}
 	}
-}
-
-void ABCLawRoadblock::OnNailOverlap(UPrimitiveComponent* Overlapped, AActor* Other, UPrimitiveComponent* OtherComp, int32 BodyIndex, bool bFromSweep, const FHitResult& Sweep)
-{
-	if (bNails)
-	{
-		if (IBCLawVehicleInterface* Car = BCLaw::Find<IBCLawVehicleInterface>(Other))
-		{
-			Car->BurstTyreNear(NailZone->GetComponentLocation());
-		}
-	}
-}
-
-// ---- Cell: 2.4 by 2.1 metres, 2.4 high
-
-ABCLawCell::ABCLawCell()
-{
-	bReplicates = true;
-	SetNetUpdateFrequency(4.f);
-	SetNetCullDistanceSquared(FMath::Square(15000.f));
-	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
-	SetRootComponent(Root);
-	Bars = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Bars"));
-	Bars->SetupAttachment(Root);
-	Bars->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	DoorHinge = CreateDefaultSubobject<USceneComponent>(TEXT("DoorHinge"));
-	DoorHinge->SetupAttachment(Root);
-	DoorHinge->SetRelativeLocation(FVector(120.0, -45.0, 0.0));
-	DoorBars = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("DoorBars"));
-	DoorBars->SetupAttachment(DoorHinge);
-	DoorBars->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> BarMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-	if (BarMesh.Succeeded())
-	{
-		Bars->SetStaticMesh(BarMesh.Object);
-		DoorBars->SetStaticMesh(BarMesh.Object);
-	}
-
-	struct FWall
-	{
-		FVector Centre;
-		FVector Extent;
-	};
-	// Front (door side) is +X. Floor, ceiling, back, two sides, and the front either side of the door.
-	const FWall Layout[] = {
-		{ FVector(0.0, 0.0, -5.0), FVector(125.0, 110.0, 5.0) },
-		{ FVector(0.0, 0.0, 245.0), FVector(125.0, 110.0, 5.0) },
-		{ FVector(-122.0, 0.0, 120.0), FVector(4.0, 110.0, 120.0) },
-		{ FVector(0.0, -108.0, 120.0), FVector(125.0, 4.0, 120.0) },
-		{ FVector(0.0, 108.0, 120.0), FVector(125.0, 4.0, 120.0) },
-		{ FVector(122.0, -77.0, 120.0), FVector(4.0, 32.0, 120.0) },
-		{ FVector(122.0, 77.0, 120.0), FVector(4.0, 32.0, 120.0) }
-	};
-	int32 Number = 0;
-	for (const FWall& Wall : Layout)
-	{
-		UBoxComponent* Box = CreateDefaultSubobject<UBoxComponent>(*FString::Printf(TEXT("Wall%d"), Number++));
-		Box->SetupAttachment(Root);
-		Box->SetRelativeLocation(Wall.Centre);
-		Box->SetBoxExtent(Wall.Extent);
-		Box->SetCollisionProfileName(TEXT("BlockAllDynamic"));
-		// Officers and friends see and shoot through bars.
-		Box->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
-		Walls.Add(Box);
-	}
-	DoorBlock = CreateDefaultSubobject<UBoxComponent>(TEXT("DoorBlock"));
-	DoorBlock->SetupAttachment(Root);
-	DoorBlock->SetRelativeLocation(FVector(122.0, 0.0, 120.0));
-	DoorBlock->SetBoxExtent(FVector(4.0, 45.0, 120.0));
-	DoorBlock->SetCollisionProfileName(TEXT("BlockAllDynamic"));
-	DoorBlock->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
-}
-
-void ABCLawCell::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
-{
-	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	const FDoRepLifetimeParams Params = BCLawProps::Push();
-	DOREPLIFETIME_WITH_PARAMS_FAST(ABCLawCell, bOpen, Params);
-	DOREPLIFETIME_WITH_PARAMS_FAST(ABCLawCell, bOwnWalls, Params);
-}
-
-void ABCLawCell::BeginPlay()
-{
-	Super::BeginPlay();
-	// 22 mm round bars at 11 cm centres. The engine cylinder is 100 cm across and tall.
-	const FVector Bar(0.022, 0.022, 2.4);
-	for (double Y = -110.0; Y <= 110.1; Y += 11.0)
-	{
-		Bars->AddInstance(FTransform(FRotator::ZeroRotator, FVector(-122.0, Y, 120.0), Bar));
-		if (FMath::Abs(Y) > 45.0)
-		{
-			Bars->AddInstance(FTransform(FRotator::ZeroRotator, FVector(122.0, Y, 120.0), Bar));
-		}
-	}
-	for (double X = -115.0; X <= 116.0; X += 11.0)
-	{
-		Bars->AddInstance(FTransform(FRotator::ZeroRotator, FVector(X, -108.0, 120.0), Bar));
-		Bars->AddInstance(FTransform(FRotator::ZeroRotator, FVector(X, 108.0, 120.0), Bar));
-	}
-	for (double Y = 2.0; Y <= 90.0; Y += 11.0)
-	{
-		DoorBars->AddInstance(FTransform(FRotator::ZeroRotator, FVector(2.0, Y, 120.0), Bar));
-	}
-	for (const double Z : { 8.0, 105.0, 232.0 })
-	{
-		DoorBars->AddInstance(FTransform(FRotator(0.0, 0.0, 90.0), FVector(2.0, 45.0, Z), FVector(0.03, 0.03, 0.9)));
-	}
-	bWasOpen = bOpen;
-	OnRep_Open();
-}
-
-void ABCLawCell::SetOpen(bool bNewOpen)
-{
-	if (HasAuthority() && bOpen != bNewOpen)
-	{
-		bOpen = bNewOpen;
-		MARK_PROPERTY_DIRTY_FROM_NAME(ABCLawCell, bOpen, this);
-		OnRep_Open();
-	}
-}
-
-void ABCLawCell::OnRep_Open()
-{
-	for (UBoxComponent* Wall : Walls)
-	{
-		Wall->SetCollisionEnabled(bOwnWalls ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
-	}
-	Bars->SetVisibility(bOwnWalls);
-	DoorBars->SetVisibility(bOwnWalls);
-	DoorBlock->SetCollisionEnabled(bOwnWalls && !bOpen ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
-	DoorHinge->SetRelativeRotation(FRotator(0.0, bOpen ? 100.0 : 0.0, 0.0));
-	if (bOpen != bWasOpen && HasActorBegunPlay())
-	{
-		if (USoundBase* Sound = GetDefault<UBCLawSettings>()->CellDoorSound.LoadSynchronous())
-		{
-			UGameplayStatics::PlaySoundAtLocation(this, Sound, GetActorLocation());
-		}
-	}
-	bWasOpen = bOpen;
 }

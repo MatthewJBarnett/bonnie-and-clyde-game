@@ -88,7 +88,7 @@ def noise1(x, seed=0):
     r = np.random.default_rng(seed).uniform(0, 6.28, 5); return sum(np.sin(A(x) * f + p) * w for f, p, w in zip((1, 2.3, 4.1, 7.7, 13.1), r, (.4, .25, .17, .1, .08)))
 
 class Chunk:
-    __slots__ = ('P', 'N', 'UV', 'T', 'st', 'dens', 'key', 'node')
+    __slots__ = ('P', 'N', 'UV', 'T', 'st', 'dens', 'key', 'node', 'at')
 
 class Build:
     """Collects surfaces by node. sym: everything is mirrored to the right. dens: texture density multiplier. key: islands with the same key share texture."""

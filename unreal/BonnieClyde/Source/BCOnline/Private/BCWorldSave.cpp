@@ -1,0 +1,887 @@
+#include "BCWorldSave.h"
+
+#include "BCDataSubsystem.h"
+#include "BCGameFramework.h"
+#include "BCLog.h"
+#include "Dom/JsonObject.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/FileManager.h"
+#include "Interfaces/BCBuildingInterface.h"
+#include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCLifeInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
+#include "Interfaces/BCOnlineInterface.h"
+#include "Interfaces/BCWorldGenInterface.h"
+#include "JsonObjectConverter.h"
+#include "Misc/Compression.h"
+#include "Misc/Crc.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "Serialization/MemoryReader.h"
+#include "Serialization/MemoryWriter.h"
+#include "Subsystems/GameInstanceSubsystem.h"
+#include "Subsystems/WorldSubsystem.h"
+#include "UObject/UObjectIterator.h"
+
+namespace
+{
+	constexpr uint32 FileMagic = 0x56534342; // "BCSV"
+	constexpr int32 MaxSections = 512;
+	constexpr int32 MaxVehicles = 40;
+	constexpr int32 MaxBags = 60;
+
+	const FName CoreSection = TEXT("core");
+	const FName VehicleSection = TEXT("vehicles");
+	const FName PlantSection = TEXT("plants");
+	const FName BagSection = TEXT("bags");
+	const FName BuildingSection = TEXT("buildings");
+	const FName LawSection = TEXT("law");
+	const FName LifeSection = TEXT("life");
+	const FName MissionSection = TEXT("missions");
+	const TCHAR* const ModulePrefix = TEXT("m:");
+	const TCHAR* const PlayerPrefix = TEXT("player:");
+
+	/** Strings as counted UTF-8. The length is checked against what is left, because the bytes may come from another machine. */
+	void Text(FArchive& Ar, FString& Value)
+	{
+		if (Ar.IsLoading())
+		{
+			Value.Reset();
+			int32 Num = 0;
+			Ar << Num;
+			if (Ar.IsError() || Num < 0 || Num > Ar.TotalSize() - Ar.Tell())
+			{
+				Ar.SetError();
+				return;
+			}
+			if (Num > 0)
+			{
+				TArray<ANSICHAR> Bytes;
+				Bytes.SetNumUninitialized(Num);
+				Ar.Serialize(Bytes.GetData(), Num);
+				const FUTF8ToTCHAR Converted(Bytes.GetData(), Num);
+				Value.AppendChars(Converted.Get(), Converted.Length());
+			}
+		}
+		else
+		{
+			const FTCHARToUTF8 Converted(*Value, Value.Len());
+			int32 Num = Converted.Length();
+			Ar << Num;
+			if (Num > 0)
+			{
+				Ar.Serialize(const_cast<ANSICHAR*>(reinterpret_cast<const ANSICHAR*>(Converted.Get())), Num);
+			}
+		}
+	}
+
+	void Name(FArchive& Ar, FName& Value)
+	{
+		FString String = Ar.IsLoading() ? FString() : Value.ToString();
+		Text(Ar, String);
+		if (Ar.IsLoading())
+		{
+			if (String.Len() >= NAME_SIZE)
+			{
+				Ar.SetError();
+				return;
+			}
+			Value = FName(*String);
+		}
+	}
+
+	bool Count(FArchive& Ar, int32& Num, int32 Max)
+	{
+		Ar << Num;
+		if (Ar.IsError() || Num < 0 || Num > Max)
+		{
+			Ar.SetError();
+			return false;
+		}
+		return true;
+	}
+
+	void Serialize(FArchive& Ar, FBCWorldSave& Save)
+	{
+		Text(Ar, Save.GameId);
+		Text(Ar, Save.Code);
+		Text(Ar, Save.Secret);
+		Ar << Save.Generation;
+		Text(Ar, Save.Title);
+		Ar << Save.SavedAt;
+		Ar << Save.Seconds;
+		uint8 Flags = Save.bFromAnotherHost ? 1 : 0;
+		Ar << Flags;
+		Save.bFromAnotherHost = (Flags & 1) != 0;
+
+		int32 Num = Save.Players.Num();
+		if (!Count(Ar, Num, MaxSections))
+		{
+			return;
+		}
+		Save.Players.SetNum(Num);
+		for (FString& Player : Save.Players)
+		{
+			Text(Ar, Player);
+		}
+
+		Num = Save.Sections.Num();
+		if (!Count(Ar, Num, MaxSections))
+		{
+			return;
+		}
+		if (Ar.IsLoading())
+		{
+			for (int32 Index = 0; Index < Num && !Ar.IsError(); ++Index)
+			{
+				FName Key;
+				FBCSaveSection Section;
+				Name(Ar, Key);
+				Ar << Section.Version;
+				Text(Ar, Section.Text);
+				Save.Sections.Add(Key, MoveTemp(Section));
+			}
+		}
+		else
+		{
+			for (TPair<FName, FBCSaveSection>& Pair : Save.Sections)
+			{
+				Name(Ar, Pair.Key);
+				Ar << Pair.Value.Version;
+				Text(Ar, Pair.Value.Text);
+			}
+		}
+
+		Num = Save.Removed.Num();
+		if (!Count(Ar, Num, MaxSections))
+		{
+			return;
+		}
+		Save.Removed.SetNum(Num);
+		for (FName& Key : Save.Removed)
+		{
+			Name(Ar, Key);
+		}
+	}
+
+	template <class TStruct>
+	FString ToText(const TStruct& Struct)
+	{
+		FString Out;
+		FJsonObjectConverter::UStructToJsonObjectString(Struct, Out, 0, 0, 0, nullptr, false);
+		return Out;
+	}
+
+	template <class TStruct>
+	bool FromText(const FString& Json, TStruct& Out)
+	{
+		return !Json.IsEmpty() && FJsonObjectConverter::JsonObjectStringToUStruct(Json, &Out, 0, 0);
+	}
+
+	void Put(FBCWorldSave& Save, FName Key, const FString& Value, int32 Version = 1)
+	{
+		if (Value.IsEmpty())
+		{
+			// Nothing to say is not the same as "gone": a module that is not ready yet must not wipe what the save knew.
+			return;
+		}
+		FBCSaveSection& Section = Save.Sections.FindOrAdd(Key);
+		Section.Version = Version;
+		Section.Text = Value;
+	}
+
+	const FString& Find(const FBCWorldSave& Save, FName Key)
+	{
+		static const FString Empty;
+		const FBCSaveSection* Section = Save.Sections.Find(Key);
+		return Section ? Section->Text : Empty;
+	}
+
+	void ForEachSaveable(UWorld* World, TFunctionRef<void(IBCSaveable&)> Visit)
+	{
+		if (!World)
+		{
+			return;
+		}
+		if (AGameStateBase* State = World->GetGameState())
+		{
+			if (IBCSaveable* Saveable = Cast<IBCSaveable>(State))
+			{
+				Visit(*Saveable);
+			}
+			// Copied: reading a save may add components.
+			const TSet<UActorComponent*> Components = State->GetComponents();
+			for (UActorComponent* Component : Components)
+			{
+				if (IBCSaveable* Saveable = Cast<IBCSaveable>(Component))
+				{
+					Visit(*Saveable);
+				}
+			}
+		}
+		TArray<UObject*> Subsystems;
+		for (TObjectIterator<UWorldSubsystem> It; It; ++It)
+		{
+			if (!It->IsTemplate() && It->GetWorld() == World)
+			{
+				Subsystems.Add(*It);
+			}
+		}
+		for (TObjectIterator<UGameInstanceSubsystem> It; It; ++It)
+		{
+			if (!It->IsTemplate() && It->GetGameInstance() == World->GetGameInstance())
+			{
+				Subsystems.Add(*It);
+			}
+		}
+		for (UObject* Subsystem : Subsystems)
+		{
+			if (IBCSaveable* Saveable = Cast<IBCSaveable>(Subsystem))
+			{
+				Visit(*Saveable);
+			}
+		}
+	}
+
+	FName ModuleSection(FName Module)
+	{
+		return FName(*(ModulePrefix + Module.ToString()));
+	}
+
+	IBCBagInterface* AsBag(AActor* Actor)
+	{
+		if (IBCBagInterface* Bag = Cast<IBCBagInterface>(Actor))
+		{
+			return Bag;
+		}
+		return Actor ? Cast<IBCBagInterface>(Actor->FindComponentByInterface(UBCBagInterface::StaticClass())) : nullptr;
+	}
+
+	FString PlateOf(const AActor* Vehicle)
+	{
+		FBCVehicleReadout Readout;
+		if (const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Vehicle))
+		{
+			Car->GetReadout(Readout);
+		}
+		return Readout.Plate;
+	}
+}
+
+// ---------------------------------------------------------------- bytes
+
+bool BCSave::Pack(const FBCWorldSave& Save, TArray<uint8>& Out)
+{
+	TArray<uint8> Plain;
+	FMemoryWriter Writer(Plain);
+	FBCWorldSave Copy = Save;
+	Serialize(Writer, Copy);
+	if (Writer.IsError() || Plain.IsEmpty() || Plain.Num() > MaxBytes)
+	{
+		return false;
+	}
+
+	int32 PackedSize = FCompression::CompressMemoryBound(NAME_Zlib, Plain.Num());
+	TArray<uint8> Packed;
+	Packed.SetNumUninitialized(PackedSize);
+	if (!FCompression::CompressMemory(NAME_Zlib, Packed.GetData(), PackedSize, Plain.GetData(), Plain.Num()))
+	{
+		return false;
+	}
+
+	Out.Reset();
+	FMemoryWriter Header(Out);
+	uint32 Magic = FileMagic;
+	int32 Version = FBCWorldSave::Format;
+	int32 PlainSize = Plain.Num();
+	uint32 Crc = FCrc::MemCrc32(Plain.GetData(), Plain.Num());
+	Header << Magic << Version << PlainSize << PackedSize << Crc;
+	Header.Serialize(Packed.GetData(), PackedSize);
+	return !Header.IsError();
+}
+
+EBCSaveResult BCSave::Unpack(const TArray<uint8>& Bytes, FBCWorldSave& Out)
+{
+	uint32 Magic = 0;
+	int32 Version = 0;
+	int32 PlainSize = 0;
+	int32 PackedSize = 0;
+	uint32 Crc = 0;
+	constexpr int32 HeaderSize = 20;
+	if (Bytes.Num() <= HeaderSize)
+	{
+		return EBCSaveResult::Damaged;
+	}
+	FMemoryReader Header(Bytes);
+	Header << Magic << Version << PlainSize << PackedSize << Crc;
+	if (Magic != FileMagic || Version < 1)
+	{
+		return EBCSaveResult::Damaged;
+	}
+	if (Version > FBCWorldSave::Format)
+	{
+		return EBCSaveResult::TooNew;
+	}
+	if (PlainSize <= 0 || PlainSize > MaxBytes || PackedSize <= 0 || PackedSize != Bytes.Num() - HeaderSize)
+	{
+		return EBCSaveResult::Damaged;
+	}
+	TArray<uint8> Plain;
+	Plain.SetNumUninitialized(PlainSize);
+	if (!FCompression::UncompressMemory(NAME_Zlib, Plain.GetData(), PlainSize, Bytes.GetData() + HeaderSize, PackedSize)
+		|| FCrc::MemCrc32(Plain.GetData(), PlainSize) != Crc)
+	{
+		return EBCSaveResult::Damaged;
+	}
+	FMemoryReader Reader(Plain);
+	FBCWorldSave Save;
+	Serialize(Reader, Save);
+	if (Reader.IsError() || !Save.IsValid())
+	{
+		return EBCSaveResult::Damaged;
+	}
+	Out = MoveTemp(Save);
+	return EBCSaveResult::Ok;
+}
+
+uint32 BCSave::HashSection(const FBCSaveSection& Section)
+{
+	return HashCombine(FCrc::StrCrc32(*Section.Text), static_cast<uint32>(Section.Version));
+}
+
+bool BCSave::MakePatch(const FBCWorldSave& Now, const TMap<FName, uint32>& Known, FBCWorldSave& OutPatch, TMap<FName, uint32>& OutKnown)
+{
+	OutPatch = FBCWorldSave();
+	OutPatch.GameId = Now.GameId;
+	OutPatch.Code = Now.Code;
+	OutPatch.Secret = Now.Secret;
+	OutPatch.Generation = Now.Generation;
+	OutPatch.Title = Now.Title;
+	OutPatch.SavedAt = Now.SavedAt;
+	OutPatch.Seconds = Now.Seconds;
+	OutPatch.Players = Now.Players;
+	OutKnown.Reset();
+	for (const TPair<FName, FBCSaveSection>& Pair : Now.Sections)
+	{
+		const uint32 Hash = HashSection(Pair.Value);
+		OutKnown.Add(Pair.Key, Hash);
+		const uint32* Old = Known.Find(Pair.Key);
+		if (!Old || *Old != Hash)
+		{
+			OutPatch.Sections.Add(Pair.Key, Pair.Value);
+		}
+	}
+	for (const TPair<FName, uint32>& Pair : Known)
+	{
+		if (!Now.Sections.Contains(Pair.Key))
+		{
+			OutPatch.Removed.Add(Pair.Key);
+		}
+	}
+	return OutPatch.Sections.Num() > 0 || OutPatch.Removed.Num() > 0;
+}
+
+void BCSave::ApplyPatch(FBCWorldSave& Base, FBCWorldSave&& Patch)
+{
+	if (Base.GameId != Patch.GameId)
+	{
+		Base = FBCWorldSave();
+	}
+	TMap<FName, FBCSaveSection> Sections = MoveTemp(Base.Sections);
+	for (TPair<FName, FBCSaveSection>& Pair : Patch.Sections)
+	{
+		Sections.Add(Pair.Key, MoveTemp(Pair.Value));
+	}
+	for (const FName Key : Patch.Removed)
+	{
+		Sections.Remove(Key);
+	}
+	Base = MoveTemp(Patch);
+	Base.Sections = MoveTemp(Sections);
+	Base.Removed.Reset();
+}
+
+bool BCSave::WriteFile(const FString& Path, const FBCWorldSave& Save)
+{
+	TArray<uint8> Bytes;
+	const FString Fresh = Path + TEXT(".new");
+	IFileManager& Files = IFileManager::Get();
+	if (!Pack(Save, Bytes) || !Files.MakeDirectory(*FPaths::GetPath(Path), true) || !FFileHelper::SaveArrayToFile(Bytes, *Fresh))
+	{
+		UE_LOG(LogBC, Error, TEXT("The game could not be saved to %s"), *Path);
+		return false;
+	}
+	if (Files.FileExists(*Path))
+	{
+		Files.Move(*(Path + TEXT(".old")), *Path, true, true);
+	}
+	return Files.Move(*Path, *Fresh, true, true);
+}
+
+EBCSaveResult BCSave::ReadFile(const FString& Path, FBCWorldSave& Out)
+{
+	EBCSaveResult Result = EBCSaveResult::Missing;
+	for (const FString& Candidate : { Path, Path + TEXT(".old") })
+	{
+		TArray<uint8> Bytes;
+		if (IFileManager::Get().FileExists(*Candidate) && FFileHelper::LoadFileToArray(Bytes, *Candidate))
+		{
+			const EBCSaveResult One = Unpack(Bytes, Out);
+			if (One == EBCSaveResult::Ok || One == EBCSaveResult::TooNew)
+			{
+				return One;
+			}
+			UE_LOG(LogBC, Warning, TEXT("Damaged saved game: %s"), *Candidate);
+			Result = One;
+		}
+	}
+	return Result;
+}
+
+// ---------------------------------------------------------------- players in a save
+
+FName BCSave::PlayerSection(const FString& Id)
+{
+	return FName(*(PlayerPrefix + Id));
+}
+
+bool BCSave::IsPlayerSection(FName Key)
+{
+	return Key.ToString().StartsWith(PlayerPrefix);
+}
+
+bool BCSave::ReadPlayer(const FBCWorldSave& Save, const FString& Id, FBCPlayerSave& Out)
+{
+	return !Id.IsEmpty() && FromText(Find(Save, PlayerSection(Id)), Out);
+}
+
+void BCSave::WritePlayer(FBCWorldSave& Save, const FString& Id, const FBCPlayerSave& Player)
+{
+	if (!Id.IsEmpty())
+	{
+		Put(Save, PlayerSection(Id), ToText(Player));
+	}
+}
+
+APawn* BCSave::GetPerson(const APlayerState* Player)
+{
+	if (!Player)
+	{
+		return nullptr;
+	}
+	// On the server and for the owner the controller knows the person even while it possesses something else.
+	if (const IBCPlayerInterface* Human = Cast<IBCPlayerInterface>(Player->GetOwner()))
+	{
+		if (APawn* Person = Human->GetPlayerCharacter())
+		{
+			return Person;
+		}
+	}
+	return Player->GetPawn();
+}
+
+void BCSave::CapturePlayer(const ABCPlayerState* Player, APawn* Pawn, FBCPlayerSave& Out)
+{
+	if (Player)
+	{
+		Out.CastId = Player->CastId;
+		Out.Money = Player->Money;
+	}
+	if (IsValid(Pawn))
+	{
+		if (const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Pawn))
+		{
+			Person->WriteRecord(Out.Body);
+			const FBCSeat& Seat = Person->GetSeat();
+			Out.Plate = Seat.Vehicle ? PlateOf(Seat.Vehicle) : FString();
+			Out.Seat = INDEX_NONE;
+			if (const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Seat.Vehicle.Get()))
+			{
+				Out.Seat = Car->FindSeatOf(Pawn);
+			}
+		}
+		else
+		{
+			Out.Body.Transform = Pawn->GetActorTransform();
+		}
+		Out.bHasBody = true;
+		if (const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Pawn))
+		{
+			Out.Loadout.Reset();
+			Combatant->GetLoadout(Out.Loadout);
+			Out.Equipped = Combatant->GetEquipped();
+			Out.bHolstered = Combatant->IsHolstered();
+		}
+		if (const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(Pawn))
+		{
+			TArray<AActor*> Carried;
+			Things->GetCarried(Pawn, Carried);
+			Out.Bags.Reset();
+			for (AActor* Actor : Carried)
+			{
+				if (const IBCBagInterface* Bag = AsBag(Actor))
+				{
+					Out.Bags.Add(Bag->GetBagContents());
+				}
+			}
+		}
+	}
+	if (Player)
+	{
+		ForEachSaveable(Player->GetWorld(), [&](IBCSaveable& Saveable)
+		{
+			const FString Value = Saveable.WritePlayerSave(Player);
+			if (!Value.IsEmpty())
+			{
+				const FString Key = Saveable.GetSaveName().ToString();
+				Out.Extra.Add(Key, Value);
+				Out.ExtraVersions.Add(Key, Saveable.GetSaveVersion());
+			}
+		});
+	}
+}
+
+void BCSave::ApplyBody(APawn* Pawn, const FBCPlayerSave& Save, bool bPlace, bool bBags)
+{
+	if (!IsValid(Pawn) || !Save.bHasBody)
+	{
+		return;
+	}
+	if (IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Pawn))
+	{
+		Combatant->SetLoadout(Save.Loadout, Save.Equipped);
+		Combatant->SetHolstered(Save.bHolstered);
+	}
+	if (IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Pawn))
+	{
+		FBCCharacterRecord Record = Save.Body;
+		if (!Save.CastId.IsNone())
+		{
+			Record.CastId = Save.CastId;
+		}
+		if (!bPlace || !Record.Transform.IsValid())
+		{
+			Record.Transform = Pawn->GetActorTransform();
+		}
+		Person->ReadRecord(Record);
+	}
+	if (bBags)
+	{
+		if (UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(Pawn))
+		{
+			for (const FBCBagContents& Bag : Save.Bags)
+			{
+				Things->SpawnBag(Bag, Pawn->GetActorLocation(), Pawn);
+			}
+		}
+	}
+}
+
+void BCSave::ApplyExtras(ABCPlayerState* Player, const FBCPlayerSave& Save)
+{
+	if (!Player)
+	{
+		return;
+	}
+	ForEachSaveable(Player->GetWorld(), [&](IBCSaveable& Saveable)
+	{
+		const FString Key = Saveable.GetSaveName().ToString();
+		if (const FString* Value = Save.Extra.Find(Key))
+		{
+			Saveable.ReadPlayerSave(Player, *Value, Save.ExtraVersions.FindRef(Key));
+		}
+	});
+}
+
+// ---------------------------------------------------------------- the world
+
+void BCSave::CaptureWorld(UWorld* World, const TArray<FBCVehicleRecord>& Waiting, FBCWorldSave& InOut)
+{
+	const ABCGameState* State = World ? World->GetGameState<ABCGameState>() : nullptr;
+	if (!State)
+	{
+		return;
+	}
+	Put(InOut, CoreSection, FString::Printf(TEXT("{\"day\":%d,\"hour\":%.3f,\"scale\":%.2f}"), State->Day, State->Hour, State->TimeScale));
+
+	if (const UBCVehicleServiceBase* Service = UBCVehicleServiceBase::Get(World))
+	{
+		TArray<APawn*> Vehicles;
+		Service->GetVehicles(Vehicles);
+		FBCVehicleSaveList List;
+		List.Vehicles = Waiting;
+		static const FName OwnedByPlayer = TEXT("player");
+		for (APawn* Vehicle : Vehicles)
+		{
+			const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Vehicle);
+			if (!IsValid(Vehicle) || !Car)
+			{
+				continue;
+			}
+			FBCVehicleRecord Record;
+			Car->WriteRecord(Record);
+			bool bKeep = Record.Owner == OwnedByPlayer || Record.bStolen;
+			for (int32 Seat = 0; Seat < Car->GetNumSeats() && !bKeep; ++Seat)
+			{
+				const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Car->GetOccupant(Seat));
+				bKeep = Person && Person->IsPlayerSide();
+			}
+			if (bKeep && Record.Health > 0.f)
+			{
+				List.Vehicles.Add(Record);
+			}
+		}
+		// The same order every time, and the crew's own cars first when there are too many.
+		List.Vehicles.Sort([](const FBCVehicleRecord& A, const FBCVehicleRecord& B)
+		{
+			const bool bOwnA = A.Owner == OwnedByPlayer;
+			const bool bOwnB = B.Owner == OwnedByPlayer;
+			return bOwnA != bOwnB ? bOwnA : A.Plate < B.Plate;
+		});
+		if (List.Vehicles.Num() > MaxVehicles)
+		{
+			List.Vehicles.SetNum(MaxVehicles);
+		}
+		Put(InOut, VehicleSection, ToText(List));
+	}
+
+	if (const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World))
+	{
+		TArray<AActor*> Bags;
+		Things->GetBags(Bags);
+		FBCLooseBagList List;
+		for (AActor* Actor : Bags)
+		{
+			const IBCBagInterface* Bag = AsBag(Actor);
+			// Carried sacks are saved with who carries them; those in a car boot come back on the ground beside it.
+			const IBCCharacterInterface* Holder = Bag ? Cast<IBCCharacterInterface>(Bag->GetBagHolder()) : nullptr;
+			if (Bag && !(Holder && Holder->IsPlayerSide()) && !Bag->GetBagContents().IsEmpty() && List.Bags.Num() < MaxBags)
+			{
+				FBCLooseBag& Loose = List.Bags.AddDefaulted_GetRef();
+				Loose.Location = Actor->GetActorLocation();
+				Loose.Contents = Bag->GetBagContents();
+			}
+		}
+		Put(InOut, BagSection, ToText(List));
+	}
+
+	if (const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World))
+	{
+		// Two numbers a plant: short text instead of field names repeated a thousand times.
+		FString Plants;
+		for (const FBCFelledPlant& Plant : Map->GetFelledPlants())
+		{
+			Plants += FString::Printf(TEXT("%d,%d;"), Plant.Plant, FMath::RoundToInt32(Plant.Yaw));
+		}
+		if (Plants.IsEmpty())
+		{
+			InOut.Sections.Remove(PlantSection);
+		}
+		else
+		{
+			Put(InOut, PlantSection, Plants);
+		}
+	}
+	if (const UBCBuildingService* Buildings = UBCBuildingService::Get(World))
+	{
+		Put(InOut, BuildingSection, Buildings->ExportSave());
+	}
+	if (const IBCLawInterface* Law = IBCLawInterface::Get(World))
+	{
+		Put(InOut, LawSection, Law->ExportSave());
+	}
+	if (const IBCLifeInterface* Life = IBCLifeInterface::Get(World))
+	{
+		Put(InOut, LifeSection, Life->ExportSave());
+	}
+	if (const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(World))
+	{
+		Put(InOut, MissionSection, Missions->ExportSave());
+	}
+	ForEachSaveable(World, [&InOut](IBCSaveable& Saveable)
+	{
+		Put(InOut, ModuleSection(Saveable.GetSaveName()), Saveable.WriteSave(), Saveable.GetSaveVersion());
+	});
+}
+
+void BCSave::ApplyWorld(UWorld* World, const FBCWorldSave& Save, TArray<FBCVehicleRecord>& OutVehicles)
+{
+	OutVehicles.Reset();
+	ABCGameState* State = World ? World->GetGameState<ABCGameState>() : nullptr;
+	if (!State)
+	{
+		return;
+	}
+	TSharedPtr<FJsonObject> Core;
+	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Find(Save, CoreSection));
+	if (FJsonSerializer::Deserialize(Reader, Core) && Core.IsValid())
+	{
+		double Day = 0.0;
+		double Hour = 9.0;
+		double Scale = 60.0;
+		Core->TryGetNumberField(TEXT("day"), Day);
+		Core->TryGetNumberField(TEXT("hour"), Hour);
+		Core->TryGetNumberField(TEXT("scale"), Scale);
+		State->SetClock(FMath::Clamp(static_cast<int32>(Day), 0, 100000), static_cast<float>(Hour));
+		// A cutscene may have stopped the clock when the game was saved; nobody would start it again.
+		State->SetTimeScale(Scale > 1.0 ? static_cast<float>(Scale) : 60.f);
+	}
+
+	if (UBCWorldMapBase* Map = UBCWorldMapBase::Get(World))
+	{
+		TArray<FString> Entries;
+		Find(Save, PlantSection).ParseIntoArray(Entries, TEXT(";"));
+		TArray<FBCFelledPlant> Plants;
+		for (const FString& Entry : Entries)
+		{
+			FString Plant;
+			FString Yaw;
+			if (Entry.Split(TEXT(","), &Plant, &Yaw))
+			{
+				FBCFelledPlant& Felled = Plants.AddDefaulted_GetRef();
+				Felled.Plant = FCString::Atoi(*Plant);
+				Felled.Yaw = FCString::Atof(*Yaw);
+			}
+		}
+		if (Plants.Num() > 0)
+		{
+			Map->SetFelledPlants(Plants);
+		}
+	}
+
+	const auto Report = [](const TCHAR* What, bool bDone)
+	{
+		if (!bDone)
+		{
+			UE_LOG(LogBC, Warning, TEXT("Saved game: the part \"%s\" could not be read and starts afresh."), What);
+		}
+	};
+	UBCBuildingService* Buildings = UBCBuildingService::Get(World);
+	if (Buildings && Save.Sections.Contains(BuildingSection))
+	{
+		Report(TEXT("buildings"), Buildings->ImportSave(Find(Save, BuildingSection)));
+	}
+	IBCLawInterface* Law = IBCLawInterface::Get(World);
+	if (Law && Save.Sections.Contains(LawSection))
+	{
+		Report(TEXT("law"), Law->ImportSave(Find(Save, LawSection)));
+	}
+	IBCLifeInterface* Life = IBCLifeInterface::Get(World);
+	if (Life && Save.Sections.Contains(LifeSection))
+	{
+		Report(TEXT("life"), Life->ImportSave(Find(Save, LifeSection)));
+	}
+	ForEachSaveable(World, [&Save](IBCSaveable& Saveable)
+	{
+		if (const FBCSaveSection* Section = Save.Sections.Find(ModuleSection(Saveable.GetSaveName())))
+		{
+			Saveable.ReadSave(Section->Text, Section->Version);
+		}
+	});
+	if (UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World))
+	{
+		FBCLooseBagList List;
+		if (FromText(Find(Save, BagSection), List))
+		{
+			for (const FBCLooseBag& Loose : List.Bags)
+			{
+				Things->SpawnBag(Loose.Contents, Loose.Location + FVector(0.0, 0.0, 20.0), nullptr);
+			}
+		}
+	}
+	// Last, because a running mission looks for everything above.
+	IBCMissionsInterface* Missions = IBCMissionsInterface::Get(World);
+	if (Missions && Save.Sections.Contains(MissionSection))
+	{
+		Report(TEXT("missions"), Missions->ImportSave(Find(Save, MissionSection)));
+	}
+
+	FBCVehicleSaveList List;
+	if (FromText(Find(Save, VehicleSection), List))
+	{
+		OutVehicles = MoveTemp(List.Vehicles);
+	}
+}
+
+void BCSave::FreshenFromClientWorld(UWorld* World, const TMap<int32, FString>& Ids, FBCWorldSave& InOut)
+{
+	const ABCGameState* State = World ? World->GetGameState<ABCGameState>() : nullptr;
+	if (!State)
+	{
+		return;
+	}
+	Put(InOut, CoreSection, FString::Printf(TEXT("{\"day\":%d,\"hour\":%.3f,\"scale\":%.2f}"), State->Day, State->Hour, State->TimeScale));
+
+	for (const APlayerState* Other : State->PlayerArray)
+	{
+		const ABCPlayerState* Player = Cast<ABCPlayerState>(Other);
+		const FString* Id = Player ? Ids.Find(Player->GetPlayerId()) : nullptr;
+		if (!Id)
+		{
+			continue;
+		}
+		FBCPlayerSave Saved;
+		ReadPlayer(InOut, *Id, Saved);
+		Saved.CastId = Player->CastId;
+		Saved.Money = Player->Money;
+		if (const APawn* Pawn = GetPerson(Player))
+		{
+			Saved.Body.CastId = Player->CastId;
+			Saved.Body.Transform = Pawn->GetActorTransform();
+			Saved.bHasBody = true;
+			if (const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Pawn))
+			{
+				const FBCSeat& Seat = Person->GetSeat();
+				Saved.Plate = Seat.Vehicle ? PlateOf(Seat.Vehicle) : FString();
+				Saved.Seat = Seat.Vehicle ? Seat.Index : INDEX_NONE;
+			}
+		}
+		WritePlayer(InOut, *Id, Saved);
+	}
+
+	FBCVehicleSaveList List;
+	const UBCVehicleServiceBase* Service = UBCVehicleServiceBase::Get(World);
+	if (Service && FromText(Find(InOut, VehicleSection), List))
+	{
+		TArray<APawn*> Vehicles;
+		Service->GetVehicles(Vehicles);
+		for (const APawn* Vehicle : Vehicles)
+		{
+			const FString Plate = IsValid(Vehicle) ? PlateOf(Vehicle) : FString();
+			FBCVehicleRecord* Record = Plate.IsEmpty() ? nullptr : List.Vehicles.FindByPredicate([&Plate](const FBCVehicleRecord& One) { return One.Plate == Plate; });
+			if (Record)
+			{
+				Record->Transform = Vehicle->GetActorTransform();
+			}
+		}
+		Put(InOut, VehicleSection, ToText(List));
+	}
+}
+
+FString BCSave::Describe(const UWorld* World)
+{
+	const ABCGameState* State = World ? World->GetGameState<ABCGameState>() : nullptr;
+	if (!State)
+	{
+		return FString();
+	}
+	static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
+	const FDateTime Date = State->GetDate();
+	FString Title = FString::Printf(TEXT("%d %s %d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth() - 1, 0, 11)], Date.GetYear());
+	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(World);
+	for (const APlayerState* Player : State->PlayerArray)
+	{
+		const APawn* Pawn = GetPerson(Player);
+		const FBCLocation* Place = Data && Pawn ? Data->FindNearestLocation(Pawn->GetActorLocation()) : nullptr;
+		if (Place)
+		{
+			return Title + TEXT(", near ") + Place->Name;
+		}
+	}
+	return Title;
+}

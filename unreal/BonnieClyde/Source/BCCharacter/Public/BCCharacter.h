@@ -4,6 +4,7 @@
 #include "BCCharacterMovement.h"
 #include "BCPlayStyle.h"
 #include "GameFramework/Character.h"
+#include "GameplayTagContainer.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
@@ -71,6 +72,17 @@ struct FBCClipRep
 	UPROPERTY() float StartTime = 0.f;
 	UPROPERTY() FVector_NetQuantize10 WarpLocation = FVector_NetQuantize10(ForceInitToZero);
 	UPROPERTY() FRotator WarpRotation = FRotator::ZeroRotator;
+};
+
+/** Where somebody got out of a seat. Owners do not receive ReplicatedMovement, so they learn it here. */
+USTRUCT()
+struct FBCSeatExit
+{
+	GENERATED_BODY()
+
+	UPROPERTY() FVector_NetQuantize10 Location = FVector_NetQuantize10(ForceInitToZero);
+	UPROPERTY() FVector_NetQuantize Velocity = FVector_NetQuantize(ForceInitToZero);
+	UPROPERTY() float Yaw = 0.f;
 };
 
 /** Knocked off the feet until a server time. */
@@ -154,7 +166,7 @@ public:
 	/** Server, from the controller. */
 	void SetSeatView(uint8 Yaw, uint8 Pitch);
 	/** Server, from the owner's machine: its ground has loaded. */
-	void ConfirmGround() { bOwnerHasGround = true; }
+	void ConfirmGround(const FVector& At);
 	/** Server. Down or dead: gives up waiting. */
 	void GiveUp();
 	/** Server. Healthy, on their feet, nothing held over. */
@@ -253,6 +265,7 @@ protected:
 	UPROPERTY(ReplicatedUsing = OnRep_Look) FBCLook Look;
 	UPROPERTY(ReplicatedUsing = OnRep_PoseRep) FBCPoseRep PoseRep;
 	UPROPERTY(ReplicatedUsing = OnRep_Seat) FBCSeat Seat;
+	UPROPERTY(Replicated) FBCSeatExit SeatExit;
 	UPROPERTY(ReplicatedUsing = OnRep_ClipRep) FBCClipRep ClipRep;
 	UPROPERTY(ReplicatedUsing = OnRep_Knock) FBCKnockRep Knock;
 	UPROPERTY(Replicated) FBCDownRep Down;
@@ -315,6 +328,8 @@ private:
 	float LastHealth = 100.f;
 	float DrownTimer = 0.f;
 	float SyncTime = 0.f;
+	/** Server: until then the owner plays a warped clip on his own clock. */
+	float WarpUntil = 0.f;
 	float DeadTime = 0.f;
 	float RecoilPose = 0.f;
 	float HitPhysicsTime = 0.f;

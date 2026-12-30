@@ -19,6 +19,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "Interfaces/BCWorldGenInterface.h"
 #include "MotionWarpingComponent.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
@@ -97,6 +98,7 @@ void ABCCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	Params.bIsPushBased = true;
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, Look, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, Seat, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, SeatExit, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, ClipRep, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, Knock, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, Down, Params);
@@ -220,6 +222,11 @@ void ABCCharacter::ServerTick(float DeltaSeconds)
 {
 	WritePoseRep();
 	TickDown();
+	if (WarpUntil > 0.f && !Seat.Vehicle && (!ClipRep.bWarp || ClipRep.Clip.IsNone() || GetServerTime() > WarpUntil))
+	{
+		WarpUntil = 0.f;
+		BCMovement->bIgnoreClientMovementErrorChecksAndCorrection = false;
+	}
 
 	IBCCombatantInterface* Combatant = GetCombatant();
 	if (!Combatant)
@@ -430,6 +437,13 @@ void ABCCharacter::TickDown()
 		return;
 	}
 
+	if (!Down.Reviver && Down.ReviveEnd > 0.f)
+	{
+		// The helper is gone from the game. The time spent does not count.
+		Down.End += Now - Down.ReviveStart;
+		Down.ReviveStart = Down.ReviveEnd = 0.f;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Down, this);
+	}
 	if (Down.Reviver)
 	{
 		const ABCCharacter* Helper = Cast<ABCCharacter>(Down.Reviver);
@@ -1050,6 +1064,9 @@ void ABCCharacter::PlayWarpedClip(FName Clip, const FTransform& Target, float Ra
 	ClipRep.Rate = FMath::Clamp(Rate, 0.1f, 5.f);
 	ClipRep.StartTime = GetServerTime();
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, ClipRep, this);
+	// The owner starts the clip half a round trip later, so all moves until the end differ. The end is decided here anyway.
+	WarpUntil = GetServerTime() + 4.f;
+	BCMovement->bIgnoreClientMovementErrorChecksAndCorrection = true;
 	PlayClipLocal(true);
 }
 
@@ -1145,6 +1162,10 @@ void ABCCharacter::LeaveSeat(const FVector& Location, const FRotator& Rotation)
 	SetActorLocationAndRotation(Spot, Upright, false, nullptr, ETeleportType::TeleportPhysics);
 	// Jumping from a moving car
 	BCMovement->Velocity = CarVelocity;
+	SeatExit.Location = Spot;
+	SeatExit.Velocity = CarVelocity;
+	SeatExit.Yaw = static_cast<float>(Upright.Yaw);
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, SeatExit, this);
 	if (CarVelocity.SizeSquared() > FMath::Square(700.f))
 	{
 		KnockDown(CarVelocity * BCMovement->Mass * 0.01f, 1.5f + static_cast<float>(CarVelocity.Size()) * 0.0006f);
@@ -1184,12 +1205,21 @@ void ABCCharacter::ApplySeat()
 		bSeatApplied = false;
 		DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 		SetActorRotation(FRotator(0.f, GetActorRotation().Yaw, 0.f));
+		if (GetLocalRole() == ROLE_AutonomousProxy)
+		{
+			// Or the owner would start inside the car and be squeezed out of it.
+			SetActorLocationAndRotation(FVector(SeatExit.Location), FRotator(0.f, SeatExit.Yaw, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
+		}
 		SetPersonCollision(true);
 		BCMovement->SetComponentTickEnabled(true);
 		BCMovement->bIgnoreClientMovementErrorChecksAndCorrection = false;
 		if (!bHoldForGround)
 		{
 			BCMovement->SetMovementMode(MOVE_Falling);
+			if (GetLocalRole() == ROLE_AutonomousProxy)
+			{
+				BCMovement->Velocity = FVector(SeatExit.Velocity);
+			}
 		}
 	}
 	ActiveSeat = Seat;
@@ -1389,6 +1419,10 @@ void ABCCharacter::TeleportCharacter(const FVector& Location, const FRotator& Ro
 	if (Controller)
 	{
 		Controller->SetControlRotation(FRotator(0.f, Rotation.Yaw, 0.f));
+		if (APlayerController* Player = Cast<APlayerController>(Controller))
+		{
+			Player->ClientSetRotation(FRotator(0.f, Rotation.Yaw, 0.f));
+		}
 	}
 	bOwnerHasGround = false;
 	GroundHoldTime = 0.f;
@@ -1428,6 +1462,15 @@ bool ABCCharacter::FindGround(const FVector& Near, FVector& OutLocation) const
 	return false;
 }
 
+void ABCCharacter::ConfirmGround(const FVector& At)
+{
+	// An answer that was sent before the jump speaks of the old place.
+	if (bHoldForGround && FVector::DistSquaredXY(At, GetActorLocation()) < FMath::Square(1000.0))
+	{
+		bOwnerHasGround = true;
+	}
+}
+
 void ABCCharacter::TickGroundHold()
 {
 	if (!bHoldForGround)
@@ -1451,19 +1494,30 @@ void ABCCharacter::TickGroundHold()
 		if (bHere && Player && Player->IsLocalController() && SyncTime <= 0.f)
 		{
 			SyncTime = 1.f;
-			Player->ServerGroundReady();
+			Player->ServerGroundReady(GetActorLocation());
 		}
 		return;
 	}
 
 	const bool bRemoteOwner = Player && !Player->IsLocalController();
-	const bool bReady = bHere && (!bRemoteOwner || bOwnerHasGround);
-	if (bReady || GroundHoldTime > 25.f)
+	if (!bHere)
 	{
-		if (bHere)
+		// Never let go over nothing. The height data at least brings the person to the right place, so that the streaming does.
+		const UBCWorldMapBase* Map = UBCWorldMapBase::Get(this);
+		if (GroundHoldTime > 8.f && Map && Map->IsReady())
 		{
-			SetActorLocation(Ground, false, nullptr, ETeleportType::TeleportPhysics);
+			const FVector Here = GetActorLocation();
+			const double Height = Map->GetGroundHeight(Here.X, Here.Y) + GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 5.0;
+			if (FMath::Abs(Here.Z - Height) > 50.0)
+			{
+				SetActorLocation(FVector(Here.X, Here.Y, Height), false, nullptr, ETeleportType::TeleportPhysics);
+			}
 		}
+		return;
+	}
+	if (!bRemoteOwner || bOwnerHasGround || GroundHoldTime > 25.f)
+	{
+		SetActorLocation(Ground, false, nullptr, ETeleportType::TeleportPhysics);
 		bHoldForGround = false;
 		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, bHoldForGround, this);
 		OnRep_HoldForGround();
@@ -1513,6 +1567,12 @@ void ABCCharacter::PossessedBy(AController* NewController)
 	BCMovement->bWantsAim = false;
 	BCMovement->bWantsCover = false;
 	BCMovement->bWantsToCrouch = false;
+	IBCCombatantInterface* Combatant = GetCombatant();
+	if (Combatant && NewController && NewController->IsPlayerController())
+	{
+		// The new owner does not know whether the gun is out: put it away for both.
+		Combatant->SetHolstered(true);
+	}
 }
 
 // ---------------------------------------------------------------- questions
@@ -1564,7 +1624,8 @@ FRotator ABCCharacter::GetViewDirection() const
 	{
 		return Player->GetControlRotation();
 	}
-	if (ActiveSeat.Vehicle && !Cast<APlayerController>(GetController()))
+	// Seated people send no moves, so the control rotation the server has is old.
+	if (ActiveSeat.Vehicle)
 	{
 		return FRotator(ByteToAngle(PoseRep.ViewPitch), ByteToAngle(PoseRep.ViewYaw), 0.f);
 	}

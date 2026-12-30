@@ -223,11 +223,19 @@ def cutfill(H, lines, R, fn):
     for p, v in lines: num.stamp(D, T, p[:, :2].astype(np.float32), v.astype(np.float32), geo.HALF, 1., R)
     k = np.nonzero(D < R); H[k] = fn(D[k], [T[q][k] for q in range(m)], H[k]); return D, T
 
-def grade(H, net, rail, bridges, rv, log):
-    """Cut the lines into the land: embankments, cuttings, shoulders and ditches; open under bridges."""
-    levees = []
+def levee_lines(rv):
+    out = []
     for id, rid, a, b, off, top, side in geo.LEVEES:
-        c = next(r for r in rv if r['id'] == rid)['line']; c = c[int(a * len(c)):int(b * len(c))]; nn = num.normals(c) * side; q = c[:, :2] + nn * off; q = gaussian_filter1d(q, 12, axis=0, mode='nearest'); w = np.minimum(1, np.minimum(np.arange(len(q)), np.arange(len(q))[::-1]) / 14); z = c[:, 2] + (2.2 + top) * w - 1.5 * (1 - w); levees.append(dict(id=id, pts=np.column_stack([q, z])))
+        c = next(r for r in rv if r['id'] == rid)['line']; c = c[int(a * len(c)):int(b * len(c))]; nn = num.normals(c) * side; q = c[:, :2] + nn * off; q = gaussian_filter1d(q, 12, axis=0, mode='nearest'); w = np.minimum(1, np.minimum(np.arange(len(q)), np.arange(len(q))[::-1]) / 14)
+        for r in rv:                                                      # let side streams through
+            if r['id'] != rid: d = np.min(np.hypot(q[:, None, 0] - r['line'][None, :, 0], q[:, None, 1] - r['line'][None, :, 1]) - r['line'][None, :, 3], 1); w = np.minimum(w, ss(22, 60, d))
+        z = c[:, 2] + (2.2 + top) * w - 2.5 * (1 - w); k = np.nonzero(w > .02)[0]
+        for i, run in enumerate(np.split(k, np.nonzero(np.diff(k) > 1)[0] + 1)):
+            if len(run) > 12: out.append(dict(id=id + ('' if i == 0 else '_%d' % (i + 1)), pts=np.column_stack([q[run], z[run]])))
+    return out
+
+def grade(H, net, rail, bridges, rv, levees, log):
+    """Cut the lines into the land: embankments, cuttings, shoulders and ditches; open under bridges."""
     cutfill(H, [(l['pts'], l['pts'][:, 2:3]) for l in levees], 30, lambda d, v, g: np.maximum(g, v[0] - np.maximum(d - 2.2, 0) / 2.4))
     span = lambda P, runs: np.array([1. if any(i < k < j for i, j in runs) else 0. for k in range(len(P))])
     L = [(r['pts'], np.column_stack([r['z'], span(r['pts'], [(b['i'], b['j']) for b in bridges if b.get('rail') == id])])) for id, r in rail.items()]

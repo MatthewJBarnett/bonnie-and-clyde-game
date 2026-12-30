@@ -218,7 +218,7 @@ def panels(mat, w, h, pos=(0, 0, 0), st=.07, rails=(), cols=1, th=.022, raised=T
                 x = -iw / 2 + i * (cw + st) + cw / 2; frame(mat, cw, c - a, [(0, 0), (0, -.0005), (.003, -.0012), (.007, -.005), (.009, -.0085), (.0095, -.011)], (x, .0008, a), crease=40)
                 field(m2, cw - .012, c - a - .012, [(q, d + .006) for q, d in RAISE] if raised else [(0, .011), (.02, .011)], (x, 0, a + .006))
 def slab_drawer(mat, w, h, pos=(0, 0, 0), t=.018, r=.004, rot=None, lip=True): box(mat, (w, t, h), (pos[0], pos[1] + (t / 2 if not lip else 0), pos[2]), r, 'x', rot=rot, seg=3)
-def surf(mat, fn, nu, nv, w, h, pos=(0, 0, 0), rot=None, flip=False, print_=None, two=0., wrapu=False):
+def surf(mat, fn, nu, nv, w, h, pos=(0, 0, 0), rot=None, flip=False, print_=None, two=0., wrapu=False, uvp=None):
     """Grid surface: fn(u, v) arrays 0..1 -> (x, y, z) arrays; w, h real size of the sheet. two: thickness, adds the back side."""
     u, v = np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1), indexing='ij'); f = lambda a, b: np.stack(np.broadcast_arrays(*[np.asarray(q, float) for q in fn(a, b)]), -1) * 1.; e = 1e-4
     lim = (lambda a: a) if wrapu else (lambda a: np.clip(a, 0, 1)); P = f(u, v); du = f(lim(u + e), v) - f(lim(u - e), v); dv = f(u, np.clip(v + e, 0, 1)) - f(u, np.clip(v - e, 0, 1)); N = np.cross(du, dv); l = np.linalg.norm(N, axis=-1, keepdims=True)
@@ -226,7 +226,7 @@ def surf(mat, fn, nu, nv, w, h, pos=(0, 0, 0), rot=None, flip=False, print_=None
     N = N / np.maximum(l, 1e-20) * (-1 if flip else 1); F = gridfaces(nu + 1, nv + 1)
     with at(*pos, *(rot or (0, 0, 0))):
         if print_: emit(print_[0], P, N, prect(print_[1], u, v), F, raw=True)
-        else: emit(mat, P, N, np.stack([u * w, v * h], -1), F)
+        else: emit(mat, P, N, np.stack([u * w, v * h], -1) if uvp is None else P[..., list(uvp)], F)
         if two: emit(mat, P - N * two, -N, np.stack([u * w, v * h], -1), F)
 def prect(name, u, v):
     if isinstance(name, tuple): name, x0, y0, x1, y1 = name; u, v = x0 + (x1 - x0) * u, y0 + (y1 - y0) * v
@@ -374,8 +374,8 @@ def weld(V, N, UV, T):
 def catalog(e):
     import fcntl; p = os.path.join(OUT, 'catalog.json')
     with open(os.path.join(ROOT, '.tmp', 'furn_cat.lock'), 'w') as lk: fcntl.flock(lk, fcntl.LOCK_EX); L = json.load(open(p)) if os.path.exists(p) else []; L = [q for q in L if q['name'] != e['name']] + [e]; json.dump(sorted(L, key=lambda q: q['name']), open(p, 'w'), indent=1)
-def build(name, preview=True, export=True, keep=False):
-    fn, tags, notes, opt = ASSETS[name]; kit.reset(); begin(name); fn(); P = S.parts; nodes = [n for n in S.nodes if any(p['node'] == n for p in P)]; G = {}; ob = []; off = {n: np.array([0, -40. * i, 0]) for i, n in enumerate(nodes)}
+def build(name, preview=True, export=True, keep=False, reset=True):
+    fn, tags, notes, opt = ASSETS[name]; reset and kit.reset(); begin(name); fn(); P = S.parts; nodes = [n for n in S.nodes if any(p['node'] == n for p in P)]; G = {}; ob = []; off = {n: np.array([0, -40. * i, 0]) for i, n in enumerate(nodes)}
     for n in nodes:
         L = []
         for m in dict.fromkeys(p['mat'] for p in P if p['node'] == n):
@@ -391,7 +391,7 @@ def build(name, preview=True, export=True, keep=False):
         d = hi - lo; c = S.cols or ([(d[0], d[1], d[2], (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2], 'body')] if opt.get('col', True) else []); os.makedirs(OUT, exist_ok=True); f = os.path.join(OUT, name + '.glb'); write_glb(f, name, groups, c, S.anch)
         mv = [n for n in nodes if n != 'body']; catalog(dict(name=name, file=f'furniture/{name}.glb', size=[round(float(x), 3) for x in d], tris=int(nt), tags=tags, sockets={k: [round(float(x), 3) for x in p] for k, p in S.anch.items()}, moving={n: [round(float(x), 3) for x in S.nodes[n]] for n in mv}, notes=notes)); print(f'ASSET {name} {nt} tris {np.round(d, 2)} {os.path.getsize(f) // 1024} KB', flush=True)
     if preview: shoot(name, objs, lo, hi, opt.get('views', ((-.7, -1.6, .55),)), opt)
-    return objs
+    return (objs, lo, hi) if keep else objs
 def shoot(name, objs, lo, hi, views, opt={}, size=(900, 640), samples=28, room=True, expo=0.):
     """Studio-like room: warm plaster, oak floor, window light from the left, a lamp-warm fill. view = (dx, dy, dz[, zoom[, tx, ty, tz]])."""
     s = bpy.context.scene; s.cycles.samples = samples; s.cycles.use_denoising = True; s.render.resolution_x, s.render.resolution_y = size; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = expo; lo, hi = np.array(lo), np.array(hi); mid = (lo + hi) / 2; r = np.linalg.norm(hi - lo) / 2; made = []
@@ -399,10 +399,30 @@ def shoot(name, objs, lo, hi, views, opt={}, size=(900, 640), samples=28, room=T
     def light(p, sz, e, c): l = bpy.data.lights.new('l', 'AREA'); l.shape = 'RECTANGLE'; l.size, l.size_y = sz; l.energy = e; l.color = c; o = add('l', l); o.location = p; o.rotation_euler = (Vector(mid) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False
     k = max(r, .05); light(mid + np.array([-2.6, -1.6, 1.6]) * k, (1.6 * k, 2.4 * k), 150 * k * k, (.93, .97, 1)); light(mid + np.array([2.6, -2.2, 1.2]) * k, (2 * k, 2 * k), 38 * k * k, (1, .84, .66)); light(mid + np.array([.8, 1.4, 2.6]) * k, (1.2 * k, 1.2 * k), 45 * k * k, (1, .93, .84))
     s.world.use_nodes = True; bg = next(n for n in s.world.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (.60, .58, .55, 1); bg.inputs[1].default_value = .35
-    if room: fl = kit.mesh('floor_', [(-60, -60, lo[2] - .0005), (60, -60, lo[2] - .0005), (60, 60, lo[2] - .0005), (-60, 60, lo[2] - .0005)], [(0, 1, 2, 3)], kit.material('floor_', (.20, .17, .14), .55)); made.append(fl)
+    fz = -.0005 if opt.get('floor', True) else lo[2] - .0005
+    if room: fl = kit.mesh('floor_', [(-60, -60, fz), (60, -60, fz), (60, 60, fz), (-60, 60, fz)], [(0, 1, 2, 3)], kit.material('floor_', (.20, .17, .14), .55)); made.append(fl)
     c = add('cam', bpy.data.cameras.new('cam')); s.camera = c; out = []; c.data.clip_start = .005
     for i, v in enumerate(views):
         d = np.array(v[:3], float); d /= np.linalg.norm(d); z = v[3] if len(v) > 3 else 1; t = np.array(v[4:7]) if len(v) > 4 else mid; c.data.lens = 60; c.location = t + d * r * 3.75 / z; c.rotation_euler = (-Vector(d)).to_track_quat('-Z', 'Y').to_euler(); c.data.dof.use_dof = False
         s.render.filepath = os.path.join(ROOT, 'shots', 'blender', f'furn_{name}_{i}.png'); bpy.ops.render.render(write_still=True); out.append(s.render.filepath)
     for o in made: bpy.data.objects.remove(o)
     return out
+
+def lineup(names, title, export=True, size=(1500, 760), samples=20, view=(-.35, -1.6, .5), gap=.12, cols=None):
+    """Builds several assets and photographs them side by side in rows, which costs one render."""
+    import traceback, time
+    kit.reset(); K = []
+    for n in names:
+        t = time.time()
+        try: o, lo, hi = build(n, False, export, True, False); [setattr(q, 'hide_render', True) for q in o]; K.append((o, lo, hi)); print(f'  {time.time() - t:.1f}s', flush=True)
+        except Exception: print('FAILED', n); traceback.print_exc()
+    cols = cols or len(K); y = 0; L, H_ = [], []
+    for r in range(0, len(K), cols):
+        row = K[r:r + cols]; g = gap * max(max((h - l)[0] for _, l, h in row), .2); w = sum((h - l)[0] for _, l, h in row) + g * (len(row) - 1); x = -w / 2; dep = max((h - l)[1] for _, l, h in row)
+        for o, l, h in row:
+            d = np.array([x - l[0], y - h[1] - (dep - (h - l)[1]) / 2 * 0, -l[2]]); x += (h - l)[0] + g
+            for q in o: q.location = q.location + Vector(d); q.hide_render = False
+            L.append(l + d); H_.append(h + d)
+        y -= dep + g * 2 + max((h - l)[2] for _, l, h in row) * .55
+    bpy.context.view_layer.update(); lo, hi = np.min(L, 0), np.max(H_, 0); ob = [q for o, *_ in K for q in o]; asp = size[0] / size[1]; dd = hi - lo; r = np.linalg.norm(dd) / 2; need = max(dd[0] / asp, dd[2] + dd[1] * .35) * 1.12; z = (2 * r * 3.75 * 18 / 60 / asp) / need * 1.0
+    shoot(title, ob, lo, hi, ((*view, max(1, z)),), size=size, samples=samples)

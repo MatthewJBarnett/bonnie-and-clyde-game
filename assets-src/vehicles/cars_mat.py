@@ -161,7 +161,7 @@ def objects(B, spec, atlases, sizes):
         if c.st in FLAT: continue
         k = (atlases.get(c.st, 'trim'), c.key); (x, y, w, h), t = rect[k]; lo, hi, _ = keys[k]; q = (c.UV - lo) / np.maximum(hi - lo, 1e-9); q = np.clip(q, 0, 1)
         if t: q = q[:, ::-1]
-        c.__class__ = C2; c.at = (A([x + 2.5, y + 2.5]) + q * A([w - 5, h - 5])) / sizes[k[0]]
+        c.at = (A([x + 2.5, y + 2.5]) + q * A([w - 5, h - 5])) / sizes[k[0]]
     mats = {}; objs = {}
     nodes = {}
     for c in B.chunks: nodes.setdefault(c.node, []).append(c)
@@ -170,8 +170,6 @@ def objects(B, spec, atlases, sizes):
         if n in objs and p in objs: objs[n].parent = objs[p]; objs[n].location = A(B.pivot[n]) - A(B.pivot[p])
     for n, p in B.empties.items(): e = bpy.data.objects.new(n, None); e.location = p; e.empty_display_size = .1; bpy.context.collection.objects.link(e); objs[n] = e
     return objs, mats
-class C2:
-    __slots__ = ('P', 'N', 'UV', 'T', 'st', 'dens', 'key', 'node', 'at')
 
 def to_mesh(n, cs, spec, mats, piv):
     P = np.concatenate([c.P for c in cs]) - piv; N = np.concatenate([c.N for c in cs]); off = np.cumsum([0] + [len(c.P) for c in cs]); T = np.concatenate([c.T + o for c, o in zip(cs, off)]); sts = []; mi = np.concatenate([np.full(len(c.T), sts.index(c.st) if c.st in sts else (sts.append(c.st) or len(sts) - 1)) for c in cs])

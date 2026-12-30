@@ -15,4 +15,6 @@ As always: read a script before its first run, and run only scripts from this re
 | 1 | test, please run first | `tools/blender.sh assets-src/materials/build.py 2048 list`, then one name from the list at `4096` | Does it run, how long, how many MB. Report here |
 | 2 | after 1 works | `tools/blender.sh assets-src/materials/build.py 4096 all` | Any line starting FAILED |
 
+Lettering on some models is painted with the free Liberation and GNU FreeFont families. Install them and set `BC_FONTS` to the folder that holds `liberation/` and `freefont/`; scripts are being changed to read it.
+
 More jobs are added as each art area is finished: weapons, building kit, furniture, trees, props, rail, people, cars.

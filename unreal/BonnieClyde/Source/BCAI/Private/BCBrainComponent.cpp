@@ -13,7 +13,9 @@
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCLifeInterface.h"
 #include "NavigationSystem.h"
 #include "SmartObjectRequestTypes.h"
 #include "SmartObjectSubsystem.h"
@@ -228,8 +230,8 @@ void UBCBrainComponent::GatherFacts()
 	Set(EBCFact::Talking, Time < TalkUntil && TalkPartner.IsValid());
 	Set(EBCFact::CanArrest, ArrestTarget.IsValid());
 	Set(EBCFact::Ordered, Order == EBCAIOrder::Hold || Order == EBCAIOrder::WatchCrowd || Order == EBCAIOrder::CoverMe);
-	Set(EBCFact::HasSeat, SeatClaim.IsValid());
-	Set(EBCFact::HasPost, Role == EBCAIRole::Clerk || (Role == EBCAIRole::Civilian && Person->GetSpawn().bPersistent && HomeRadius <= 0.f));
+	Set(EBCFact::HasSeat, bHasSeat);
+	Set(EBCFact::HasPost, Role == EBCAIRole::Clerk || (Role == EBCAIRole::Civilian && Person->GetCrowdPerson() == INDEX_NONE && HomeRadius <= 0.f));
 	Set(EBCFact::Always, true);
 
 	FriendInNeed = nullptr;
@@ -551,7 +553,11 @@ void UBCBrainComponent::TickStroll(float DeltaTime)
 		Person->AddMovementInput(Way / FMath::Max(Length, 1.0), 1.f);
 		return;
 	}
-	// Everybody else keeps within reach of home.
+	// Everybody else keeps within reach of home, or of where they have ended up.
+	if (!bMoving && DistanceTo(Home) > HomeRadius + 3000.f)
+	{
+		Home = Person->GetActorLocation();
+	}
 	StageTime += DeltaTime;
 	if (bMoving || HomeRadius <= 0.f)
 	{
@@ -610,30 +616,60 @@ void UBCBrainComponent::TickWork(float DeltaTime)
 	}
 }
 
+void UBCBrainComponent::SitAt(const FTransform& Seat, float Seconds)
+{
+	SeatTransform = Seat;
+	SeatFor = Seconds;
+	bHasSeat = true;
+	ThinkTimer = 0.f;
+}
+
 void UBCBrainComponent::FindSeat()
 {
-	USmartObjectSubsystem* Objects = USmartObjectSubsystem::GetCurrent(GetWorld());
-	if (!Objects || Role != EBCAIRole::Civilian || Person->GetCrowdPerson() != INDEX_NONE || SeatClaim.IsValid() || Nosiness > 0.6f)
+	if (Role != EBCAIRole::Civilian || Person->GetCrowdPerson() != INDEX_NONE || bHasSeat || Nosiness > 0.6f)
 	{
 		return;
 	}
-	FSmartObjectRequest Request;
-	Request.QueryBox = FBox::BuildAABB(Person->GetActorLocation(), FVector(FMath::Max(HomeRadius, 900.f), FMath::Max(HomeRadius, 900.f), 250.0));
-	const FSmartObjectRequestResult Found = Objects->FindSmartObject(Request, FConstStructView());
-	if (!Found.IsValid())
+	const float Reach = FMath::Max(HomeRadius, 900.f);
+	if (UBCBuildingService* Buildings = UBCBuildingService::Get(this))
 	{
-		return;
+		FBCBuildingMarker Marker;
+		if (Buildings->FindNearestMarker(Person->GetActorLocation(), TEXT("seat"), Reach, Marker) && Buildings->ReserveMarker(Marker.Id, Person.Get()))
+		{
+			SeatMarker = Marker.Id;
+			FTransform Place = Marker.Transform;
+			Place.AddToTranslation(FVector(0.0, 0.0, -45.0));	// from the seat to the floor
+			SitAt(Place, 40.f + Nosiness * 100.f);
+			return;
+		}
 	}
-	const TOptional<FTransform> Place = Objects->GetSlotTransform(Found);
-	if (Place.IsSet())
+	if (USmartObjectSubsystem* Objects = USmartObjectSubsystem::GetCurrent(GetWorld()))
 	{
-		SeatClaim = Objects->MarkSlotAsClaimed(Found.SlotHandle, ESmartObjectClaimPriority::Normal, FConstStructView());
-		SeatTransform = Place.GetValue();
+		FSmartObjectRequest Request;
+		Request.QueryBox = FBox::BuildAABB(Person->GetActorLocation(), FVector(Reach, Reach, 250.0));
+		const FSmartObjectRequestResult Found = Objects->FindSmartObject(Request, FConstStructView());
+		const TOptional<FTransform> Place = Found.IsValid() ? Objects->GetSlotTransform(Found) : TOptional<FTransform>();
+		if (Place.IsSet())
+		{
+			SeatClaim = Objects->MarkSlotAsClaimed(Found.SlotHandle, ESmartObjectClaimPriority::Normal, FConstStructView());
+			if (SeatClaim.IsValid())
+			{
+				SitAt(Place.GetValue(), 40.f + Nosiness * 100.f);
+			}
+		}
 	}
 }
 
 void UBCBrainComponent::LeaveSeat()
 {
+	if (!SeatMarker.IsNone())
+	{
+		if (UBCBuildingService* Buildings = UBCBuildingService::Get(this))
+		{
+			Buildings->ReleaseMarker(SeatMarker, Person.Get());
+		}
+		SeatMarker = NAME_None;
+	}
 	if (SeatClaim.IsValid())
 	{
 		if (USmartObjectSubsystem* Objects = USmartObjectSubsystem::GetCurrent(GetWorld()))
@@ -642,29 +678,39 @@ void UBCBrainComponent::LeaveSeat()
 		}
 		SeatClaim.Invalidate();
 	}
+	bHasSeat = false;
+	if (Person.IsValid() && !Person->GetRide() && !Person->GetHeldBy() && Person->GetCharacterMovement()->MovementMode == MOVE_None && Person->IsAliveAndUp())
+	{
+		Person->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+	}
 }
 
 void UBCBrainComponent::TickSit(float DeltaTime)
 {
+	const FVector Seat = SeatTransform.GetLocation();
 	if (Stage == 0)
 	{
-		if (!bMoving && StageTime < 1.f)
+		if (DistanceTo(Seat) < 100.f)
 		{
-			Go(SeatTransform.GetLocation(), 135.f, 35.f);
-		}
-		else if (!bMoving && (bArrived || DistanceTo(SeatTransform.GetLocation()) < 90.f))
-		{
+			// Onto the chair itself: no walking until they get up again.
+			Halt();
 			Stage = 1;
 			StageTime = 0.f;
+			Person->GetCharacterMovement()->SetMovementMode(MOVE_None);
+			Person->SetActorLocationAndRotation(Seat + FVector(0.0, 0.0, 90.0), FRotator(0.0, SeatTransform.Rotator().Yaw, 0.0), false, nullptr, ETeleportType::TeleportPhysics);
 		}
-		else if (StageTime > 25.f)
+		else if (!bMoving && StageTime < 1.f)
+		{
+			Go(Seat, 135.f, 60.f);
+		}
+		else if ((!bMoving && StageTime > 2.f) || StageTime > 25.f)
 		{
 			LeaveSeat();
 		}
 		return;
 	}
-	TurnTo(static_cast<float>(SeatTransform.Rotator().Yaw), DeltaTime);
-	if (StageTime > 40.f + Nosiness * 100.f)
+	SmallLife();
+	if (StageTime > SeatFor)
 	{
 		LeaveSeat();
 	}
@@ -675,6 +721,14 @@ void UBCBrainComponent::OnTalkedTo(APawn* By)
 	TalkPartner = By;
 	TalkUntil = Now() + 7.f;
 	++Talks;
+	if (IBCLifeInterface* Life = IBCLifeInterface::Get(this))
+	{
+		// Named residents know the player and have their own things to say.
+		if (Life->TalkTo(Person.Get(), By))
+		{
+			return;
+		}
+	}
 	UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
 	TMap<FString, FString> Words;
 	Words.Add(TEXT("{o}"), Perception->GetOutlawName(By));
@@ -920,6 +974,18 @@ void UBCBrainComponent::OnThreatened(APawn* By)
 	NextThreatRoll = Now() + 2.5f;
 	Fright = By;
 	FrightPosition = By->GetActorLocation();
+	if (Person->GetRide())
+	{
+		// At the wheel: raise the hands and get out when the car stands still, else keep driving.
+		if (Role == EBCAIRole::Civilian && Person->GetRide()->GetVelocity().Size() < 350.0)
+		{
+			Person->Say(BCBarks::Driver(TEXT("scared")));
+			Person->SetVehicle(nullptr, INDEX_NONE);
+			PanicUntil = Now() + 20.f;
+			ThinkTimer = 0.f;
+		}
+		return;
+	}
 	const bool bArmed = BCAI::FindGun(Person->GetWeaponId()) != nullptr;
 	float Fight = 0.f;
 	float Run = 0.12f;
@@ -1361,7 +1427,7 @@ void UBCBrainComponent::TickGuard(float DeltaTime)
 		}
 		const IBCAITarget* Target = Cast<IBCAITarget>(Player.Character);
 		const float Detection = Target ? Target->GetCastMod(TEXT("detection")) : 1.f;
-		const float Visible = (Player.bCrouching ? 0.55f : 1.f) * Perception->GetVisibility() * Detection;
+		const float Visible = (Player.bCrouching ? 0.55f : 1.f) * Perception->GetVisibility(Person->GetActorLocation()) * Detection;
 		float Rate = 0.f;
 		if (Perception->CanSee(Person.Get(), Player.Character, 800.f + 3400.f * Visible, 0.4f))
 		{

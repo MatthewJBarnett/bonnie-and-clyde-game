@@ -19,10 +19,11 @@ class Rects:
         return False
 
 class Lots:
-    def __init__(s, H, net, rail, rv):
+    def __init__(s, H, net, rail, rv, levees):
         s.H, s.net, s.rects, s.lots = H, net, Rects(), []; P = []; R = []
         for e in net.edges: P.append(e['pts'][:, :2]); R.append(np.full(len(e['pts']), e['half'] + e['walk']))
         for r in rail.values(): P.append(r['pts'][:, :2]); R.append(np.full(len(r['pts']), 6.))
+        for v in levees: P.append(v['pts'][:, :2]); R.append(np.full(len(v['pts']), 11.))
         s.P = np.vstack(P); s.R = np.concatenate(R); s.W = np.vstack([r['line'][:, [0, 1, 3]] for r in rv]); s.tp = cKDTree(s.P); s.tw = cKDTree(s.W[:, :2])
     def blocked(s, c, a, w, d, gap=0.):
         f = np.array([np.cos(a), np.sin(a)])
@@ -52,8 +53,8 @@ RSIZE = dict(farmhouse=(34, 30, 1), farmhouse_abandoned=(32, 28, 1), barn=(26, 2
 def surf(e, p):
     k = int(np.hypot(e['pts'][:, 0] - p[0], e['pts'][:, 1] - p[1]).argmin()); return float(e['pts'][k, 2]), k
 
-def build(H, net, rail, rv, log):
-    L = Lots(H, net, rail, rv); by = {}
+def build(H, net, rail, rv, levees, log):
+    L = Lots(H, net, rail, rv, levees); by = {}
     for e in net.edges:
         if e.get('town'): by.setdefault((e['town'], e['name']), []).append(e)
     late = []

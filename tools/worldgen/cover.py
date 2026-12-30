@@ -51,8 +51,7 @@ def make(H, net, rail, rv, L, pad_d, pad_i, D, T, rail_d, paths, bridges, m, ext
         R = int(max(l['rx'], l['rz']) * 1.35 + 40); i, j = int(l['z'] + geo.HALF), int(l['x'] + geo.HALF); s = np.s_[max(0, i - R):i + R, max(0, j - R):j + R]; e = (terrain.ellipse(l, X[s], Z[s]) - 1) * (l['rx'] + l['rz']) / 2; q = e < (30 if l.get('swamp') else 3); lev[s] = np.where(q, np.maximum(lev[s], l['level']), lev[s]); lk[s] = np.minimum(lk[s], e); colr[s] = np.where(e < 25, kinds[l['color']], colr[s])
         if l.get('swamp'): sw[s] = np.maximum(sw[s], ss(38, 0, e))
     shore = np.minimum(np.maximum(RD - RT[1], -20) + (RD > 1e8) * 1e3, lk); wet = lev - H; water = (wet > .02) & (shore < 6 + 30 * (sw > 0)); dry_wash = np.zeros((n, n), bool)
-    town = np.zeros((n, n), bool)
-    for t in geo.STREETS: P = np.vstack([e['pts'][:, :2] for e in net.edges if e.get('town') == t]); x0, z0 = P.min(0) - 42; x1, z1 = P.max(0) + 42; town |= (X > x0) & (X < x1) & (Z > z0) & (Z < z1)
+    td = np.full((n, n), 1e9, np.float32); [num.stamp(td, np.zeros((0, n, n), np.float32), e['pts'][:, :2].astype(np.float32), np.zeros((len(e['pts']), 0), np.float32), geo.HALF, 1., 75) for e in net.edges if e.get('town')]; town = td < 47 + 26 * one(48, 208, octaves=4); del td
     pdist = np.full((n, n), 1e9, np.float32); [num.stamp(pdist, np.zeros((0, n, n), np.float32), p['pts'][:, :2].astype(np.float32), np.zeros((len(p['pts']), 0), np.float32), geo.HALF, 1., 5) for p in paths]
     on_lot = pad_d < .5; taken = (road < 5) | (rail_d < 7) | (shore < 9) | (pad_d < 6) | town | (np.hypot(X - 1565, Z + 1612) < 95) | (np.hypot(X, Z) > 1e9)
     for x, z, r, h in geo.CHAT_PILES + geo.MESAS: taken |= np.hypot(X - x, Z - z) < r * 1.4

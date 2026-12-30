@@ -11,15 +11,15 @@
 //   people_tandy_safe | people_crane_robbed                          (Six in a Cellar)
 //   people_hoover_stands | people_hoover_moved  people_dunning_refused   (Thirty Minutes to Daylight)
 //   people_widow_told | people_widow_money | people_widow_listened   (Mother's Day)
-// Also read: dust_strand_saved, dust_crane_done (side_dustbowl).
+// Also read: dust_crane_done (side_dustbowl), law_penny_done (side_law).
 
 import {LOC} from '../../data/locations.js';
 import {F,B,R,RH} from './_story_kit.js';
 
 // Historical date shown on the card, and the earliest day of play the story can be offered (day 0 is 1 March 1932, as in every pack).
 const WHEN={
- general_delivery:['9 August 1932',150], breadline:['14 November 1932',245], house:['20 January 1933',315], cellar:['12 February 1933',340], dust_card:['2 April 1933',386], strike:['11 April 1933',390],
- visiting:['6 August 1933',510], masks:['31 October 1933',595], burial:['5 December 1933',636], hooverville:['8 February 1934',697], widow:['13 May 1934',785]};
+ general_delivery:['9 August 1932',161], breadline:['14 November 1932',258], house:['20 January 1933',325], cellar:['12 February 1933',348], dust_card:['2 April 1933',397], strike:['11 April 1933',406],
+ visiting:['3 September 1933',551], masks:['31 October 1933',609], burial:['5 December 1933',644], hooverville:['8 February 1934',709], widow:['14 May 1933',439]};
 
 // Placement. A bare location id is its front door. Open ground is measured from the middle of the lot; buildings use the story kit, which knows
 // their real door, back wall and road, so nobody stands inside a wall when the map is regenerated.
@@ -105,7 +105,7 @@ const generalDelivery={
   talk('cora',[
    ['cora','Moses. Moses Tate wrote those.'],
    ['luther','I had nothing to say that you would want to read.'],
-   ['cora','Luther, you spell "believe" wrong. You have spelled it wrong for eleven years. Then you go to Washington and spell it right?'],
+   ['cora','Luther, you spell "believe" wrong. You have spelled it wrong for fourteen years. Then you go to Washington and spell it right?'],
    ['cora','I knew by the second Saturday. I wrote back so he would know somebody was home. Come in. And tell that barber he eats here Sundays.']]),
   tag('picture'),
   {type:'photograph',key:'cora',objective:'Take their picture',say:[['bonnie','Hold still. No, do not smile. That is better than smiling.']],onDone:{flags:f('people_luther_home')}},
@@ -133,8 +133,8 @@ const breadline={
    say:[['clyde','Those are police shoes.'],['bonnie','Those are police moonlighting.']]},
   {type:'interact',at:S('dallas_market',20,6),prompt:'Lift the cellar grate',hold:2.5,objective:'Get into the cellar under the dock'},
   {type:'collect',keys:['tally'],objective:'Find out who is running it',spawn:[paper('tally','Relief tally book',S('dallas_market',19,8))],
-   say:[['bonnie','Forty sacks in, twenty out, twenty cut with plaster at the cement works. Initialled every night. R.T.'],['clyde','Captain Roy Teller. He signed for it. That is a man who has never been afraid of anything.']]},
-  {type:'enter',vehicle:'flour_truck',objective:'Take the flour truck',heat:1,spawn:[ped('amos','Amos Dill','worker',St('dallas_market',26,4),{essential:true,behavior:'cower'})]},
+   say:[['bonnie','Thirty sacks in, fifteen out, fifteen cut with plaster at the cement works. Initialled every night. R.T.'],['clyde','Captain Roy Teller. He signed for it. That is a man who has never been afraid of anything.']]},
+  {type:'enter',vehicle:'flour_truck',objective:'Take the flour truck',heat:1,spawn:[ped('amos','Lester Dill','worker',St('dallas_market',26,4),{essential:true,behavior:'cower'})]},
   talk('amos',[
    ['amos','Do not shoot. I only drive it. Dollar a night.'],
    ['bonnie','I know you. You were in the line at the chapel.'],
@@ -148,7 +148,7 @@ const breadline={
    ['walt_dunning','There is a relief truck in front of a church. I am meant to find that suspicious. I followed it here because I have been following it for three weeks.'],
    ['walt_dunning','Somebody drives for them. A name gets me a warrant. No name gets me another three weeks.']]},
   {type:'choice',prompt:'Amos is standing right behind you with his hat in his hands.',options:[
-   {id:'amos',text:'Give him Amos Dill',goto:'amos_told',effects:{sympathy:-5,flags:f('people_amos_jailed')}},
+   {id:'amos',text:'Give him Lester Dill',goto:'amos_told',effects:{sympathy:-5,flags:f('people_amos_jailed')}},
    {id:'book',text:'Give him the tally book and never mention a driver',goto:'book_given',effects:{sympathy:3,flags:f('people_amos_spared','people_dunning_book')}},
    {id:'us',text:'"I drove it. Clyde Barrow. Write it down."',effects:{sympathy:4,heat:2,flags:f('people_amos_spared')}}]},
   {type:'escape',heatBelow:1,objective:'Lose the police so they forget the chapel',say:[['walt_dunning','I have to call that in, you understand. I am going to walk to the box. It is a long walk.']],music:'chase'},
@@ -165,7 +165,7 @@ const breadline={
  ],
  rewards:{money:0,sympathy:7,fame:2,items:{sandwich:3,coffee:2}},
  medals:[{id:'unseen',text:'Reach the dock unseen',test:'stealth'},{id:'whole',text:'Bring the truck in with 70% of its health',test:'vehicleHealth>70'},{id:'clean',text:'Kill no one',test:'noKills'}],
- news:{headline:'RELIEF FLOUR FOUND CUT WITH PLASTER',body:'A chapel in West Dallas woke to forty sacks of clean county flour on its step and no notion who left it. The Farmers Market reports a truck missing. The police department reports nothing at all, and was asked twice.'},
+ news:{headline:'RELIEF FLOUR FOUND CUT WITH PLASTER',body:'A chapel in West Dallas woke to thirty sacks of clean county flour on its step and no notion who left it. The Farmers Market reports a truck missing. The police department reports nothing at all, and was asked twice.'},
  epilogue:'The chapel line has flour through the winter.'};
 
 const houseLeft={
@@ -176,15 +176,15 @@ const houseLeft={
   talk('slim_dawkins',[
    ['slim_dawkins','Settle something. A man mortgages eighty acres. "The land, the well, the fences." Company forecloses at sunrise. Who owns the house?'],
    ['clyde','The company.'],
-   ['slim_dawkins','Read it again. Land. Well. Fences. Otto\'s father hauled that house here on skids in 1889. In the eyes of the law it is furniture.'],
+   ['slim_dawkins','Read it again. Land. Well. Fences. Otto\'s father hauled that house here on skids in 1899. In the eyes of the law it is furniture.'],
    ['otto','So I will take my furniture and go.'],
    ['bonnie','You want to move a house. Tonight.'],
    ['otto','In boards. I built it once with my father. I know how it comes apart. I need a driver who is not afraid of the road, and a crowbar.'],
    ['slim_dawkins','There is a corner by the State Line Filling Station where three states meet and nobody ever sold the dirt. I have wanted to see something built there since I was a boy.']],
-   {spawn:[who('slim_dawkins','Slim Dawkins','man_town','platte_store'),ped('otto','Otto Feller','farmer',S('platte_store',3,14),{essential:true})],checkpoint:true}),
+   {spawn:[who('slim_dawkins','Slim Dawkins','man_town','platte_store'),ped('otto','Otto Feller','farmer',S('platte_store',3,14),{essential:true,resident:'otto_feller'})],checkpoint:true}),
   {type:'buy',item:'crowbar',objective:'Buy a crowbar'},
   {type:'goto',at:S('iowa_farm',18,16),radius:12,objective:'Drive to the Feller farm',checkpoint:true,
-   spawn:[ped('otto_farm','Otto Feller','farmer',S('iowa_farm',16,14),{essential:true,behavior:'work'}),ped('hands','Neighbour','farmer',S('iowa_farm',14,20),{count:5,spread:5,behavior:'work'}),ped('oma','Oma Feller','woman_town',S('iowa_farm',0,0),{essential:true,behavior:'sit'}),
+   spawn:[ped('otto_farm','Otto Feller','farmer',S('iowa_farm',16,14),{essential:true,resident:'otto_feller',behavior:'work'}),ped('hands','Neighbour','farmer',S('iowa_farm',14,20),{count:5,spread:5,behavior:'work'}),ped('oma','Oma Feller','woman_town',S('iowa_farm',0,0),{essential:true,resident:'oma_feller',behavior:'sit'}),
     car('lumber_truck','truck_flatbed',S('iowa_farm',28,20),{color:0x4a3b2a}),prop('boards','crate',S('iowa_farm',24,14)),prop('boards2','crate',S('iowa_farm',25,16))]},
   {type:'interact',at:S('iowa_farm',13,4),prompt:'Pull the porch boards',hold:5,objective:'Take down the porch',music:'town',
    say:[['otto_farm','Every board gets a number. East wall is E. If you lose E-14 the wind comes in on my wife.'],['bonnie','E-14. I am writing it on my wrist.']]},
@@ -212,41 +212,43 @@ const houseLeft={
   {type:'interact',at:S('iowa_farm',1,-1),prompt:'Bury the can',hold:4,objective:'Put the can back where it was',say:[['otto_farm','I am no hand at letters.'],['bonnie','What would you say if he was standing there?'],['otto_farm','I would say, have you eaten.'],['bonnie','Then write that.']]},
   tag('road'),
   {type:'enter',vehicle:'lumber_truck',objective:'Get in. You are driving a house',checkpoint:true},
-  {type:'lose',key:'lusk_car',distance:180,objective:'Mr. Lusk of Prairie Mutual has come early. Lose him without losing the kitchen',music:'chase',failIf:[{vehicleDestroyed:'lumber_truck'}],
-   spawn:[ped('lusk','Mr. Harmon Lusk','banker',St('iowa_farm',-60,0),{essential:true,behavior:'drive'}),car('lusk_car','plymouth',St('iowa_farm',-62,0),{heading:RH('iowa_farm',-62),driver:'lusk',color:0x2b3a2b})],
+  {type:'lose',key:'lusk_car',distance:180,objective:'Mr. Tolley of Prairie Mutual has come early. Lose him without losing the kitchen',music:'chase',failIf:[{vehicleDestroyed:'lumber_truck'}],
+   spawn:[ped('lusk','Mr. Harmon Tolley','banker',St('iowa_farm',-60,0),{essential:true,behavior:'drive'}),car('lusk_car','plymouth',St('iowa_farm',-62,0),{heading:RH('iowa_farm',-62),driver:'lusk',color:0x2b3a2b})],
    say:[['lusk','Stop! That is a house! You there, stop that house!'],['oma','Faster, please.']]},
   {type:'deliver',vehicle:'lumber_truck',at:'state_line_store',objective:'Haul the house to the State Line Filling Station',failIf:[{vehicleDestroyed:'lumber_truck'}],
    say:[['clyde','What is that noise?'],['oma','That is the pantry.']]},
   {type:'interact',at:St('state_line_store',26,9),prompt:'Raise the east wall',hold:6,objective:'Raise the walls before sunrise',checkpoint:true,music:'town',
-   spawn:[ped('raisers','Neighbour','farmer',St('state_line_store',24,11),{count:6,spread:5,behavior:'work'}),ped('otto_new','Otto Feller','farmer',St('state_line_store',22,9),{essential:true}),ped('oma_new','Oma Feller','woman_town',St('state_line_store',30,9),{essential:true,behavior:'sit'}),prop('frame','crate',St('state_line_store',27,12),{count:3,spread:3})],
+   spawn:[ped('raisers','Neighbour','farmer',St('state_line_store',24,11),{count:6,spread:5,behavior:'work'}),ped('otto_new','Otto Feller','farmer',St('state_line_store',22,9),{essential:true,resident:'otto_feller'}),ped('oma_new','Oma Feller','woman_town',St('state_line_store',30,9),{essential:true,resident:'oma_feller',behavior:'sit'}),prop('frame','crate',St('state_line_store',27,12),{count:3,spread:3})],
    say:[['otto_new','E-12, E-13... where is E-14?'],['bonnie','On my wrist. And, I believe, in the road.']]},
   {type:'wait',seconds:5,say:[['slim_dawkins','Parlour in Missouri. Kitchen in Oklahoma. And the privy, God be praised, in Texas.']]},
-  {type:'dialogue',with:'constable',spawn:[ped('constable','Constable Beal','deputy',St('state_line_store',16,8),{faction:'civilian',essential:true}),ped('lusk_new','Mr. Harmon Lusk','banker',St('state_line_store',14,9),{essential:true})],checkpoint:true,lines:[
+  {type:'dialogue',with:'constable',spawn:[ped('constable','Constable Beal','deputy',St('state_line_store',16,8),{faction:'civilian',essential:true}),ped('lusk_new','Mr. Harmon Tolley','banker',St('state_line_store',14,9),{essential:true})],checkpoint:true,lines:[
    ['lusk_new','There it is! Serve them!'],
-   ['constable','I have an Oklahoma writ, Mr. Lusk. Where does Oklahoma stop?'],
+   ['constable','I have an Oklahoma writ, Mr. Tolley. Where does Oklahoma stop?'],
    ['oma_new','At the bread box.'],
    ['constable','Then I can evict you from the kitchen, ma\'am.'],
    ['oma_new','I shall wait in Missouri. Will you have coffee? You will have to come and get it.'],
-   ['constable','...Mr. Lusk, I am off duty, and I am in Missouri. Drive yourself home.']]},
+   ['constable','...Mr. Tolley, I am off duty, and I am in Missouri. Drive yourself home.']]},
+  {type:'ending',id:'moved',text:'It is the only house in the country where you cross two state lines to fetch the salt. The company got its eighty acres, its well and its fences, and a square of yellow grass where the parlour had been.'},
   jump('end'),
   tag('pay'),
   talk('otto_farm',[
    ['otto_farm','And when he comes, and I have spent it?'],['oma','Otto. He did not leave because of the can.'],
    ['otto_farm','Mama. You knew about the can?'],['oma','I dust under that board. Go and pay the man. Then put my porch back.']]),
-  {type:'deliver',ped:'otto_farm',at:'platte_store',objective:'Take Otto to meet Mr. Lusk at Slim\'s Castle before sunrise',checkpoint:true,spawn:[ped('lusk_office','Mr. Harmon Lusk','banker',S('platte_store',4,14),{essential:true})]},
+  {type:'deliver',ped:'otto_farm',at:'platte_store',objective:'Take Otto to meet Mr. Tolley at Slim\'s Castle before sunrise',checkpoint:true,spawn:[ped('lusk_office','Mr. Harmon Tolley','banker',S('platte_store',4,14),{essential:true})]},
   talk('lusk_office',[
    ['lusk_office','Two hundred and eighty. Yes. There is a late fee, a filing fee and a fee for the... why is he holding a crowbar?'],
    ['clyde','We were moving a house. It is off now. I have not decided what else to use it on.'],
    ['lusk_office','No further fees. Sign here.'],
    ['otto_farm','Thirty dollars left. I will start again. He will need a horse.']]),
   {type:'interact',at:S('iowa_farm',13,4),prompt:'Nail back the porch',hold:5,objective:'Go back and put the porch on again',say:[['bonnie','P-9 goes next to P-10, Clyde.'],['clyde','I have been doing this for one night and I already have a foreman.']]},
+  {type:'ending',id:'paid',text:'The house stayed where it was, less one board. Otto cut a new E-14 and left it unpainted. He says it is so that Jakob will know somebody has been looking after the place.'},
   tag('end'),
   {type:'wait',seconds:3,onDone:{flags:f('people_house_saved')}},
  ],
  rewards:{money:15,sympathy:8,fame:2,items:{pie:2,coffee:2}},
  medals:[{id:'crockery',text:'Arrive with the pantry intact: 70% vehicle health',test:'vehicleHealth>70'},{id:'quiet',text:'Kill no one',test:'noKills'},{id:'sunrise',text:'Finish inside sixteen minutes',test:'time<960'}],
- news:{headline:'LENDER ARRIVES TO FIND HOUSE OUT',body:'Prairie Mutual Loan has asked the public for word of a seven-room farmhouse, white, last seen after supper on Friday. A lawyer consulted by this paper says the question of whether a house is furniture has never been settled, and that he would enjoy settling it.'},
- epilogue:'The Fellers say it is the only house in the country where you can cross two state lines to fetch the salt.'};
+ news:{headline:'MORTGAGE DOES NOT MENTION HOUSE',body:'Prairie Mutual Loan finds that its paper on the Feller place covers the land, the well and the fences, and says nothing whatever about a seven-room farmhouse. A lawyer consulted by this paper says the question of whether a house is furniture has never been settled, and that he would enjoy settling it.'},
+ epilogue:'A cousin, Marvin Feller, farms that road now. He made the company write down the house, the barn and the pump, and read it all back to him.'};
 
 const dustCard={
  ...base('dust_card','The Dust Card','strikers',{name:'Big Stan Kowalski',preset:'worker',location:'joplin_saloon',resident:'stan_kowalski'},
@@ -331,12 +333,12 @@ const strike={
    ['stan_kowalski','That was to keep us looking at the door. The 5:40 brings strikebreakers from Texas. Locked in a boxcar, so they do not get ideas.'],
    ['stan_kowalski','They are not bad men. They are hungry men. It stops for water at Stringtown. Go talk to them. Nobody ever does.']]),
   {type:'goto',at:S('stringtown_dance',26,18),radius:12,objective:'Meet the freight at Stringtown',timeLimit:600,failMessage:'The 5:40 has gone through.',checkpoint:true,
-   spawn:[watch('car_guard',S('stringtown_dance',30,28),{name:'Strode\'s guard',weapon:'shotgun'}),ped('reuben','Reuben Tate','worker',S('stringtown_dance',36,26),{essential:true}),ped('hands','Hired man','worker',S('stringtown_dance',40,28),{count:6,spread:4})]},
-  {type:'hold_up',key:'car_guard',objective:'Disarm the guard on the boxcar',say:[['clyde','You locked forty men in a wooden box. Where is the key?'],['car_guard','Strode has it! I only get the whistle!']]},
+   spawn:[watch('car_guard',S('stringtown_dance',30,28),{name:'Strode\'s guard',weapon:'shotgun'}),ped('reuben','Julian Tate','worker',S('stringtown_dance',36,26),{essential:true}),ped('hands','Hired man','worker',S('stringtown_dance',40,28),{count:6,spread:4})]},
+  {type:'hold_up',key:'car_guard',objective:'Disarm the guard on the boxcar',say:[['clyde','You locked thirty men in a wooden box. Where is the key?'],['car_guard','Strode has it! I only get the whistle!']]},
   {type:'interact',at:S('stringtown_dance',36,26),prompt:'Break the boxcar lock',hold:3,objective:'Open the car'},
   jump('nephew','people_luther_home'),
   talk('reuben',[
-   ['reuben','Reuben Tate. Deep Ellum. They said three dollars a day, mining. Nobody said why the last fellows left.'],
+   ['reuben','Julian Tate. Deep Ellum. They said three dollars a day, mining. Nobody said why the last fellows left.'],
    ['bonnie','They are on strike. It is killing them.'],
    ['reuben','The strike or the mining?'],['bonnie','The mining.'],
    ['reuben','Well. Then somebody ought to have said.']]),
@@ -350,16 +352,16 @@ const strike={
   talk('reuben',[
    ['reuben','That guard kept asking the brakeman when we cross the trestle by the mine. Three times he asked. Then he asked to ride in the caboose.'],
    ['clyde','...He is not worried about being late.']],{music:'tension'}),
-  {type:'goto',at:S('commerce_mine',42,-36),radius:8,objective:'Beat the train to the trestle by the mine',timeLimit:240,failMessage:'The charge went off under the 5:40.',checkpoint:true,music:'chase',spawn:[prop('charge','crate',S('commerce_mine',42,-37)),ped('pete','Pete Novak','worker',S('commerce_mine',50,-42),{essential:true})]},
+  {type:'goto',at:S('commerce_mine',42,-36),radius:8,objective:'Beat the train to the trestle by the mine',timeLimit:240,failMessage:'The charge went off under the 5:40.',checkpoint:true,music:'chase',spawn:[prop('charge','crate',S('commerce_mine',42,-37)),ped('pete','Pete Sobol','worker',S('commerce_mine',50,-42),{essential:true})]},
   {type:'interact',key:'charge',prompt:'Pull the caps',hold:4,objective:'Make the dynamite safe',timeLimit:40,failMessage:'Too late. The trestle went, and the boxcar with it.',say:[['bonnie','That is union paper on the crate. Stan\'s own local.'],['clyde','Somebody wants it to be.']]},
   {type:'chase',key:'pete',distance:4,path:[S('commerce_mine',70,-20),'commerce_garage'],objective:'Catch the man running from the trestle'},
   {type:'hold_up',key:'pete',failIf:[{dead:'pete'}],objective:'Make him talk'},
   talk('pete',[
    ['pete','It was empties! He told me coal empties! Thirty dollars to scare the company!'],
-   ['bonnie','There are forty men on it.'],
+   ['bonnie','There are thirty men on it.'],
    ['pete','...I have been in the local six years. My card is in my shoe. Oh, God. He told me empties.'],
-   ['clyde','Forty dead men and a union crate. Strode would never have had to swing a club again.']],{checkpoint:true,music:'sorrow'}),
-  {type:'choice',prompt:'Pete Novak was bought, and was nearly a murderer. Who gets him?',options:[
+   ['clyde','Thirty dead men and a union crate. Strode would never have had to swing a club again.']],{checkpoint:true,music:'sorrow'}),
+  {type:'choice',prompt:'Pete Sobol was bought, and was nearly a murderer. Who gets him?',options:[
    {id:'confess',text:'Opal Reeves. He tells it in print with Strode\'s thirty dollars on the table',effects:{sympathy:4,flags:f('people_pete_confessed')}},
    {id:'maddox',text:'Chief Maddox. Let the law look at Strode for once',goto:'maddox',effects:{sympathy:1,flags:f('people_pete_jailed')}},
    {id:'stan',text:'Stan. It was his name on the crate',goto:'stan',effects:{sympathy:2,flags:f('people_pete_judged')}}]},
@@ -368,26 +370,26 @@ const strike={
   jump('arrival'),
   tag('maddox'),
   {type:'goto',at:'joplin_police',radius:10,objective:'Leave Pete with Chief Maddox, and do not linger',spawn:[who('orrin_maddox','Chief Orrin Maddox','deputy','joplin_police',{faction:'police'})]},
-  talk('orrin_maddox',[['orrin_maddox','I know who you are. I also know who Strode is, and he told me this morning there would be a wreck tonight. I thought he was being poetic.'],['orrin_maddox','I will take the boy. You have as long as it takes me to find my pencil.']]),
+  talk('orrin_maddox',[['orrin_maddox','I know who you are. I also know who Strode is, and he told me this morning there would be a wreck tonight. I thought he was being poetic.'],['orrin_maddox','I will take the boy. Go out by the yard. There is a photograph of you two on the front door, and it is a good likeness.']]),
   jump('arrival'),
   tag('stan'),
   {type:'goto',at:'joplin_saloon',radius:10,objective:'Bring Pete to Stan'},
-  talk('stan_kowalski',[['stan_kowalski','Give me your card, Pete.'],['pete','Stan...'],['stan_kowalski','I am holding it. Till you earn it. You peel potatoes. Every man who sits down, you tell him what you did, then you give him his soup.'],['ruby_lamar','I would sooner be shot.'],['stan_kowalski','Yes. That is why.']]),
+  talk('stan_kowalski',[['stan_kowalski','Give me your card, Pete.'],['pete','Stan...'],['stan_kowalski','I am holding it. Till you earn it. You peel potatoes. Every man who sits down, you tell him what you did, then you give him his soup.'],['ruby_lamar','That is cruel, Stan.'],['stan_kowalski','No. Cruel is if I do it quiet, and he never knows who knew.']]),
   tag('arrival'),
   {type:'escort',key:'reuben_joplin',at:S('joplin_station',22,16),objective:'Walk the hired men through the picket line, out loud and in the open',checkpoint:true,
-   spawn:[ped('reuben_joplin','Reuben Tate','worker',S('joplin_station',44,20),{essential:true}),ped('pickets','Picket','worker',S('joplin_station',18,18),{count:8,spread:7})],
-   say:[['reuben_joplin','Forty of us. Nobody told us. We would like to not go to work, if you will show us how it is done.']]},
+   spawn:[ped('reuben_joplin','Julian Tate','worker',S('joplin_station',44,20),{essential:true}),ped('pickets','Picket','worker',S('joplin_station',18,18),{count:8,spread:7})],
+   say:[['reuben_joplin','Thirty of us. Nobody told us. We would like to not go to work, if you will show us how it is done.']]},
   jump('knows','people_stan_knows'),
-  talk('stan_kowalski',[['stan_kowalski','Ten days we stand here saying "nobody crosses". I never thought what to say if somebody says "all right".'],['stan_kowalski','Ruby! Forty more bowls!']]),
+  talk('stan_kowalski',[['stan_kowalski','Ten days we stand here saying "nobody crosses". I never thought what to say if somebody says "all right".'],['stan_kowalski','Ruby! Thirty more bowls!']]),
   jump('end'),
   tag('knows'),
-  talk('stan_kowalski',[['stan_kowalski','I told the doctor, get me to the end of this. He says maybe. Look at that. Forty more. That is the end of it, right there. That is what the end looks like.'],['reuben_joplin','You all right, sir?'],['stan_kowalski','Dust. Sit, sit. Eat.']]),
+  talk('stan_kowalski',[['stan_kowalski','I told the doctor, get me to the end of this. He says maybe. Look at that. Thirty more. That is the end of it, right there. That is what the end looks like.'],['reuben_joplin','You all right, sir?'],['stan_kowalski','Dust. Sit, sit. Eat.']]),
   tag('end'),
   {type:'photograph',at:S('joplin_station',18,18),objective:'One picture, both sides of the line',onDone:{flags:f('people_strike_won')}},
  ],
  rewards:{money:40,sympathy:9,fame:5,items:{blue_plate:2,moonshine:2}},
  medals:[{id:'empty',text:'No one dies in this strike',test:'noKills'},{id:'ontime',text:'Settle it inside twenty minutes',test:'time<1200'},{id:'sound',text:'Take no damage',test:'noDamage'}],
- news:{headline:'STRIKEBREAKERS JOIN STRIKE',body:'Forty Texas men hired to end the Joplin mine strike stepped off the 5:40 last night, were told what it was about, and lined up for soup. Dynamite found at the trestle by the mine is said to have been paid for in company money. A Captain Strode has left town and his hat.'},
+ news:{headline:'STRIKEBREAKERS JOIN STRIKE',body:'Thirty Texas men hired to end the Joplin mine strike stepped off the 5:40 last night, were told what it was about, and lined up for soup. Dynamite found at the trestle by the mine is said to have been paid for in company money. A Captain Strode has left town and his hat.'},
  epilogue:'The company settled in May: masks, wet drilling, and every man told.'};
 
 const visiting={
@@ -397,7 +399,7 @@ const visiting={
  stages:[
   talk('cumie_barrow',[
    ['cumie_barrow','I went down there every month you were in it. Four hours on that bus, twenty minutes on a bench. I would not have missed one.'],
-   ['cumie_barrow','There are eleven of us still go. I do not have a boy there now. I go to hold the cake.'],
+   ['cumie_barrow','I buried Marvin in July. I do not have a boy down there now. But there are nine of us still go, and I go to hold the cake.'],
    ['clyde','Mama, I would drive into the county jail before I would drive back down there.'],
    ['cumie_barrow','I know it. That is why I am asking and not telling. The driver quit. And Ola Grady has had two letters come back from her Carl, not opened.'],
    ['ola','It is only the mails. I made him the lemon one.']],
@@ -405,14 +407,14 @@ const visiting={
   {type:'enter',vehicle:'mothers_bus',objective:'Drive the mothers\' bus',spawn:[car('mothers_bus','bus',St('barrow_station',20,4),{heading:RH('barrow_station',20),color:0x6b2a22})],onDone:{flags:f('people_drove_bus')}},
   {type:'deliver',vehicle:'mothers_bus',at:'eastham_farm',objective:'Take the mothers to Eastham Prison Farm',failIf:[{vehicleDestroyed:'mothers_bus'}],
    say:[['cumie_barrow','Second gear, son.'],['clyde','There is no second gear.'],['ola','Carl plays the mouth harp. The guards let him, he wrote me. He says it is the same tunes but slower.'],['bonnie','Clyde, your hands.'],['clyde','They are only holding the wheel.']]},
-  {type:'dialogue',with:'cole_sutter',checkpoint:true,music:'tension',spawn:[who('cole_sutter','Warden Cole Sutter','guard','eastham_farm',{behavior:'idle'}),ped('yancey','Dewey Yancey','guard',S('eastham_farm',5,14),{essential:true,behavior:'idle'}),
+  {type:'dialogue',with:'cole_sutter',checkpoint:true,music:'tension',spawn:[who('cole_sutter','Warden Cole Sutter','guard','eastham_farm',{behavior:'idle'}),ped('yancey','Toby Yancey','guard',S('eastham_farm',5,14),{essential:true,behavior:'idle'}),
      ped('gate','Convict\'s mother','woman_town',S('eastham_farm',12,14),{count:5,spread:3}),ped('ola_gate','Ola Grady','woman_town',S('eastham_farm',9,14),{essential:true}),who('cumie_gate','Cumie Barrow','woman_town',S('eastham_farm',10,14),{resident:'cumie_barrow'})],lines:[
    ['cole_sutter','No visits, ladies. Quarantine. Measles in the building.'],
    ['ola_gate','I have had the measles, sir.'],['cole_sutter','Then you will know how unpleasant they are. Turn it around, driver.'],
    ['cumie_gate','We will wait.'],['cole_sutter','For what?'],['cumie_gate','For you to think of a better one.'],
    ['yancey','(low) You, driver. There is a culvert on the road north. I am off at the quarter hour.']]},
   {type:'goto',at:'eastham_culvert',radius:9,onFoot:true,objective:'Meet the guard at the drainage culvert while the mothers sing at the gate',say:[['cumie_gate','"Shall we gather at the river..." Louder, girls. He has a window open.']],
-   spawn:[ped('yancey_road','Dewey Yancey','guard',{loc:'eastham_culvert',dx:5,dz:4},{essential:true,behavior:'idle',faction:'civilian'})]},
+   spawn:[ped('yancey_road','Toby Yancey','guard',{loc:'eastham_culvert',dx:5,dz:4},{essential:true,behavior:'idle',faction:'civilian'})]},
   talk('yancey_road',[
    ['yancey_road','There is no measles. Three men on the line cut their own heel strings last month so they would not have to go back out. He does not want that seen from a bench.'],
    ['clyde','I had two toes off for the same reason. With an axe.'],
@@ -424,7 +426,7 @@ const visiting={
   {type:'photograph',key:'marker',objective:'Photograph the marker: number 61204, and no name',say:[['clyde','I knew every row out here. This is a new row.']]},
   {type:'collect',keys:['harp'],objective:'Somebody left his mouth harp on the board. Take it'},
   {type:'goto',at:'eastham_farm',radius:12,objective:'Go back to the gate',checkpoint:true,say:[['bonnie','What are you going to do?'],['clyde','What I want to do, or what I am going to do?']]},
-  {type:'choice',prompt:'Sutter is at the gate. Eleven mothers are on their third hymn. You have a photograph.',options:[
+  {type:'choice',prompt:'Sutter is at the gate. Nine mothers are on their third hymn. You have a photograph.',options:[
    {id:'visits',text:'Trade him the picture: visits today, and every month, for all of them',effects:{sympathy:4,flags:f('people_visits_open')}},
    {id:'paper',text:'Keep it. The Dispatch prints it, and nobody sees her boy today',goto:'paper',effects:{sympathy:3,fame:1,flags:f('people_sutter_exposed')}}]},
   talk('cole_sutter',[
@@ -446,7 +448,7 @@ const visiting={
    ['ola_gate','No, the letters came back, that is all it...'],
    ['clyde','This was his.'],
    ['ola_gate','...It is still got the tooth mark. He was six. He bit it to see was it silver.'],
-   ['ola_gate','You said it straight. Eleven people have been kind to me all morning and I knew. Thank you for saying it straight.']]),
+   ['ola_gate','You said it straight. Nine people have been kind to me all morning and I knew. Thank you for saying it straight.']]),
   {type:'escape',heatBelow:1,heat:2,objective:'Sutter has seen the camera. Lose his riders',music:'chase',checkpoint:true,say:[['cumie_gate','Go on, son. We are a church outing. Nobody shoots a church outing.']]},
   {type:'goto',at:'dallas_paper',radius:10,objective:'Give the picture to Opal Reeves at the Dispatch',spawn:[who('opal_reeves','Opal Reeves','woman_town','dallas_paper')]},
   talk('opal_reeves',[['opal_reeves','Six-one-two-zero-four. Does he have a name?'],['bonnie','Carl Grady. He played the mouth harp.'],['opal_reeves','Then that is the headline, and the number can go underneath.']]),
@@ -463,7 +465,7 @@ const visiting={
  ],
  rewards:{money:0,sympathy:8,fame:2,items:{pie:2,red_beans:1}},
  medals:[{id:'unseen',text:'Reach the burying ground unseen',test:'stealth'},{id:'outing',text:'Kill no one on a church outing',test:'noKills'}],
- news:{headline:'PRISON FARM LOSES COUNT OF ITS DEAD',body:'Relatives of men held at the Eastham farm say visits were refused on account of a measles outbreak that no doctor in the county has heard of. One convict, Carl Grady, 23, is known to have died of heat in July. His mother learned of it from strangers.'},
+ news:{headline:'PRISON FARM LOSES COUNT OF ITS DEAD',body:'Relatives of men held at the Eastham farm say visits were refused on account of a measles outbreak that no doctor in the county has heard of. One convict, Carl Grady, 23, is known to have died of heat in August. His mother learned of it from strangers.'},
  epilogue:'Somebody has painted a name on board 61204. It gets painted over, and then it gets painted again.'};
 
 const masks={
@@ -474,9 +476,9 @@ const masks={
   talk('nell_ortega',[
    ['nell_ortega','My book. Six years of who owes for beans. A hundred and twelve families. I never pressed one of them.'],
    ['nell_ortega','Tuesday it was gone. Friday, men in neckties: "Whitlock Collections. Pay by Monday or we take the furniture." They took the Pruetts\' bed with Mr. Pruett in it.'],
-   ['clyde','Harlan Whitlock? His bank shut in March.'],
-   ['nell_ortega','And he did not. Now he buys debts, a penny on the dollar. He says it is the only crop still growing.'],
-   ['nell_ortega','He has a costume ball tonight, Swiss Avenue. The book is in his study. ...Get it. Then burn it, please. Do not bother reading it.'],
+   ['clyde','Harlan Whitlock? I thought his bank went under in March.'],
+   ['nell_ortega','A bank like that shuts for a month and comes back with new carpet. Now he buys debts too, a penny on the dollar. He says it is the only crop still growing.'],
+   ['nell_ortega','He has a costume ball tonight, Swiss Avenue. He has it there, to show people. ...Get it. Then burn it, please. Do not bother reading it.'],
    ['bonnie','Why would we read it, Nell?'],['nell_ortega','No reason.']],{spawn:[who('nell_ortega','Nell Ortega','woman_town','west_dallas_store')],checkpoint:true}),
   {type:'buy',item:'bandana',objective:'Buy a bandana. It is a costume party'},
   {type:'goto',at:S('dallas_mansion',26,20),radius:9,onFoot:true,objective:'Go to the Swiss Avenue Mansion',checkpoint:true,music:'romance',
@@ -498,7 +500,7 @@ const masks={
   {type:'minigame',game:'lockpick',opts:{difficulty:2},objective:'Pick the cellar door'},
   {type:'wait',seconds:4,say:[['bonnie','There is more food in this cellar than on the whole of Eagle Ford Road.'],['clyde','Do not. ...All right, one ham.']],onDone:{sympathy:0}},
   tag('study'),
-  {type:'minigame',game:'safecrack',opts:{difficulty:3},objective:'Open the study safe',checkpoint:true,music:'tension'},
+  {type:'sneak',at:'dallas_mansion',radius:7,detectors:['door_a'],objective:'Slip into the study. The book is out on a stand, with a ribbon in it',checkpoint:true,music:'tension',say:[['bonnie','He has got it open like a guest book. They have been taking turns reading it out.'],['clyde','To who?'],['bonnie','To the Napoleons.']]},
   {type:'collect',keys:['book'],objective:'Take Nell\'s credit book',spawn:[paper('book','Nell Ortega\'s credit book','dallas_mansion')],
    say:[['bonnie','There is a receipt pinned in the front. "Sold to H. Whitlock, one ledger of accounts, ninety dollars. Signed, N. Ortega."'],['clyde','It was not stolen.'],['bonnie','And your father is on page six. Fourteen dollars and twenty cents. "Do not ask him."']]},
   {type:'goto',at:S('dallas_mansion',44,30),radius:9,onFoot:true,objective:'Walk out like you were invited',failIf:[{kills:3}],say:[['harlan_whitlock','Leaving? But you have won the costume prize!']]},
@@ -536,7 +538,7 @@ const burial={
    ['bonnie','Does Celeste know?'],['ennis','I could not find a way to put it.'],
    ['remy_thibodeaux','The coffin is full of bricks. This morning the society sends a little man with a case and a scale. You see the trouble. Bricks, they rattle.']]},
   {type:'dialogue',with:'remy_thibodeaux',lines:[
-   ['clyde','Mr. Gage means to weigh him. So what weighs what a man weighs, and smells four days dead?'],
+   ['clyde','Mr. Weems means to weigh him. So what weighs what a man weighs, and smells four days dead?'],
    ['remy_thibodeaux','...Catfish. A hundred and sixty pounds, on ice, at the Red River Docks. The truck goes to Shreveport at two. It does not have to.'],
    ['ennis','You want to bury a hundred and sixty pounds of catfish under my name.'],['remy_thibodeaux','With respect.']]},
   {type:'buy',item:'dress_cloth',objective:'Buy black dress cloth. Ennis insists on going to his own funeral'},
@@ -544,12 +546,12 @@ const burial={
    spawn:[car('fish_truck','truck_flatbed',St('shreveport_docks',34,3),{heading:RH('shreveport_docks',34),color:0x35506a}),ped('fishman','Dock hand','worker',St('shreveport_docks',26,8),{count:2,spread:4,behavior:'work'})],
    say:[['clyde','Two years I have been wanted for bank robbery.'],['bonnie','Do not take the corners so hard. He is sliding.']]},
   {type:'sneak',at:B('gibsland_church',0,4),radius:5,detectors:['gage','amos_kern'],objective:'Carry the catfish round to the back of the church unseen',checkpoint:true,music:'tension',
-   spawn:[ped('gage','Mr. Purvis Gage','banker',S('gibsland_church',10,16),{essential:true}),who('amos_kern','Sheriff Amos Kern','deputy',S('gibsland_church',-10,16),{faction:'police',behavior:'idle'})]},
+   spawn:[ped('gage','Mr. Alonzo Weems','banker',S('gibsland_church',10,16),{essential:true}),who('amos_kern','Sheriff Amos Kern','deputy',S('gibsland_church',-10,16),{faction:'police',behavior:'idle'})]},
   {type:'interact',at:B('gibsland_church',0,4),prompt:'Take out the bricks, put in the fish',hold:6,objective:'Make the change',say:[['bonnie','Should somebody say something?'],['clyde','They have not had the service yet.'],['bonnie','Fold his... never mind.']]},
   {type:'goto',at:S('bayou_camp',6,15),radius:9,objective:'Fetch Ennis. He has been sewing'},
   talk('ennis',[['ennis','How do I look?'],['remy_thibodeaux','Like my Aunt Clothilde. She died in 1911, but also like she did alive.'],['clyde','Keep the veil down and do not talk.'],['ennis','Clothilde talked all the time.']]),
   {type:'escort',key:'ennis',at:S('gibsland_church',4,14),objective:'Take "Aunt Clothilde" to the funeral',checkpoint:true,failIf:[{dead:'ennis'}],
-   spawn:[who('odessa','Sister Odessa','woman_town','gibsland_church'),ped('celeste','Celeste Fontenot','woman_town',S('gibsland_church',6,16),{essential:true}),ped('tuttle','Mr. Tuttle','man_town',S('gibsland_church',8,16),{essential:true}),ped('mourners','Mourner','farmer',S('gibsland_church',14,20),{count:6,spread:4})]},
+   spawn:[who('odessa','Sister Odessa','woman_town','gibsland_church',{resident:'sister_odessa'}),ped('celeste','Celeste Fontenot','woman_town',S('gibsland_church',6,16),{essential:true}),ped('tuttle','Mr. Tuttle','man_town',S('gibsland_church',8,16),{essential:true}),ped('mourners','Mourner','farmer',S('gibsland_church',14,20),{count:6,spread:4})]},
   talk('gage',[
    ['gage','One hundred and fifty-eight pounds. The policy says one hundred and sixty. I shall just raise the lid an inch, as a formal...'],
    ['gage','Oh. Oh, dear Lord.'],
@@ -568,13 +570,13 @@ const burial={
   talk('gage',[
    ['gage','Then what in Heaven\'s name is in the... no. Do not tell me. This is fraud!'],
    ['bonnie','On whose part? The mill signed the paper. The mill took his half day, and charged for the box. He is the only one here who never said he was dead.'],
-   ['bonnie','I know a lady at the Dispatch who would eat that with a spoon, Mr. Gage.'],
+   ['bonnie','I know a lady at the Dispatch who would eat that with a spoon, Mr. Weems.'],
    ['gage','...The society could see its way to a settlement. For distress. Two hundred.']],{checkpoint:true}),
   talk('celeste',[['celeste','You fool.'],['ennis','How long did you know?'],['celeste','They brought me your good suit back dry, Ennis. A drowned man, in a dry suit. And four sandwiches gone from the safe.'],['celeste','I wanted to see how long you would leave me standing there. It was nearly too long. He has a foreman\'s wage.']]),
   jump('end'),
   tag('boat'),
-  {type:'lose',key:'gage_car',distance:170,objective:'Mr. Gage has noticed Aunt Clothilde\'s boots. Lose him',music:'chase',checkpoint:true,failIf:[{dead:'ennis'}],
-   spawn:[ped('gage_driver','Mr. Gage\'s driver','man_town',St('gibsland_church',-32,3),{essential:true,behavior:'drive'}),car('gage_car','plymouth',St('gibsland_church',-34),{heading:RH('gibsland_church',-34),driver:'gage_driver',color:0x24324a})],
+  {type:'lose',key:'gage_car',distance:170,objective:'Mr. Weems has noticed Aunt Clothilde\'s boots. Lose him',music:'chase',checkpoint:true,failIf:[{dead:'ennis'}],
+   spawn:[ped('gage_driver','Mr. Weems\'s driver','man_town',St('gibsland_church',-32,3),{essential:true,behavior:'drive'}),car('gage_car','plymouth',St('gibsland_church',-34),{heading:RH('gibsland_church',-34),driver:'gage_driver',color:0x24324a})],
    say:[['ennis','What if she says yes to him?'],['bonnie','Then you will be the first man ever to find out.']]},
   {type:'deliver',ped:'ennis',at:S('bayou_camp',14,12),objective:'Take Ennis to Remy\'s boat at the Trapper Camp'},
   {type:'dialogue',with:'celeste_boat',spawn:[ped('celeste_boat','Celeste Fontenot','woman_town',S('bayou_camp',12,16),{essential:true})],lines:[
@@ -625,7 +627,7 @@ const hooverville={
   {type:'interact',at:S('hoover_camp',34,-20),prompt:'Force the storm grate',hold:5,objective:'Open the drain'},
   tag('camp'),
   {type:'goto',at:S('hoover_camp',10,4),radius:8,onFoot:true,objective:'Wake the camp',checkpoint:true,music:'tension',
-   spawn:[ped('slats','Deacon Slats','hobo',S('hoover_camp',6,4),{essential:true}),ped('pell','Mrs. Pell','woman_town',S('hoover_camp',-16,10),{essential:true,behavior:'sit'}),ped('campers','Camper','drifter',S('hoover_camp',12,10),{count:8,spread:8,behavior:'idle'})]},
+   spawn:[ped('slats','Deacon Slats','hobo',S('hoover_camp',6,4),{essential:true}),ped('pell','Mrs. Sayre','woman_town',S('hoover_camp',-16,10),{essential:true,behavior:'sit'}),ped('campers','Camper','drifter',S('hoover_camp',12,10),{count:8,spread:8,behavior:'idle'})]},
   jump('bugle','people_luther_home'),
   talk('slats',[['slats','The outlaws are up early. ...Kerosene? Then you will want noise.'],['slats','EVERYBODY OUT! The Lord is coming and he has brought the police!']]),
   jump('amos'),
@@ -640,10 +642,10 @@ const hooverville={
    {spawn:[ped('jakob','Jakob Feller','drifter',S('hoover_camp',16,8),{essential:true})],onDone:{flags:f('people_jakob_home')}}),
   tag('pell'),
   jump('amos_here','people_amos_spared'),
-  {type:'rescue',key:'pell',at:S('hoover_camp',32,12),objective:'Mrs. Pell will not leave her stove. Bring her out',timeLimit:150,failMessage:'The fire reached Mrs. Pell first.',say:[['pell','I was put out of a farm, a flat and a tent. I am not being put out of a piano crate.'],['bonnie','Then do not be put out. Come and be rude to somebody.']]},
+  {type:'rescue',key:'pell',at:S('hoover_camp',32,12),objective:'Mrs. Sayre will not leave her stove. Bring her out',timeLimit:150,failMessage:'The fire reached Mrs. Sayre first.',say:[['pell','I was put out of a farm, a flat and a tent. I am not being put out of a piano crate.'],['bonnie','Then do not be put out. Come and be rude to somebody.']]},
   jump('line'),
   tag('amos_here'),
-  {type:'rescue',key:'pell',at:S('hoover_camp',32,12),objective:'Mrs. Pell will not leave her stove. Help Amos bring her out',timeLimit:180,failMessage:'The fire reached Mrs. Pell first.',spawn:[ped('amos','Amos Dill','worker',S('hoover_camp',20,8),{essential:true})],
+  {type:'rescue',key:'pell',at:S('hoover_camp',32,12),objective:'Mrs. Sayre will not leave her stove. Help Amos bring her out',timeLimit:180,failMessage:'The fire reached Mrs. Sayre first.',spawn:[ped('amos','Lester Dill','worker',S('hoover_camp',20,8),{essential:true})],
    say:[['amos','You did not say my name once, when you could have. I have got her stove. You get her.'],['pell','That stove is hot, young man.'],['amos','Yes, ma\'am. I noticed.']]},
   tag('line'),
   {type:'defend',at:S('hoover_camp',8,4),seconds:80,objective:'Hold off Teller\'s men until everyone is clear',checkpoint:true,music:'shootout',
@@ -659,7 +661,7 @@ const hooverville={
    {id:'picture',text:'"Smile, Captain. That is your cousin\'s kerosene and my picture."',goto:'picture',effects:{sympathy:3,flags:f('people_hoover_stands','people_teller_photo')}},
    {id:'burn',text:'Everyone is out. Let him burn an empty camp and get them clear',goto:'moved',effects:{sympathy:1,flags:f('people_hoover_moved')}}]},
   talk('walt_dunning',[
-   ['walt_dunning','Eighteen years. I have a watch coming.'],
+   ['walt_dunning','Twenty-six years. I have a watch coming.'],
    ['walt_dunning','No, sir.'],
    ['pell','He has put it in my wash bucket. That is clean water, you big idiot. ...God bless you.'],
    ['roy_teller','You are finished, Dunning. All of you. Somebody arrest somebody!']]),
@@ -671,7 +673,7 @@ const hooverville={
   {type:'cutscene',shots:[{cam:{at:S('hoover_camp',30,24),from:[6,3,8],look:'hoover_camp',fov:46,move:[0,2,0]},dur:9,lines:[['pell','That was my window. I found that window myself.'],['slats','Sixty out, ma\'am. I counted. Never saw it come out even before.']]}],onDone:{heat:1}},
   tag('run'),
   {type:'escape',heatBelow:1,heat:2.5,objective:'Lead the police away from the river',music:'chase'},
-  {type:'goto',at:'west_dallas_church',radius:12,objective:'Find the camp people at Eagle Ford Chapel',music:'sorrow',spawn:[who('eli_greer','Pastor Eli Greer','preacher','west_dallas_church'),ped('pell2','Mrs. Pell','woman_town',S('west_dallas_church',12,14),{essential:true,behavior:'sit'})]},
+  {type:'goto',at:'west_dallas_church',radius:12,objective:'Find the camp people at Eagle Ford Chapel',music:'sorrow',spawn:[who('eli_greer','Pastor Eli Greer','preacher','west_dallas_church'),ped('pell2','Mrs. Sayre','woman_town',S('west_dallas_church',12,14),{essential:true,behavior:'sit'})]},
   talk('eli_greer',[
    ['eli_greer','Sixty for breakfast. Nell has opened the back of the shop. Your mother is frying something, Clyde. She said not to tell you she cried.'],
    ['pell2','I have been put out of better places than this. Is that coffee?'],
@@ -690,28 +692,28 @@ const cellar={
   talk('june_hadley',[
    ['june_hadley','You drive fast? Do not be modest, I have read the papers and I do not care.'],
    ['june_hadley','Mary Tandy, the old dust farm. Bank says it is vacant. She is thirty hours along in a vacant house. The relief car is full of sand to the axles.'],
-   ['june_hadley','Now look north.'],['clyde','That is a thundercloud.'],['june_hadley','That is Kansas. I need clean sheets and a lantern from the Yoders, and I need to be underground in a quarter of an hour.']],
+   ['june_hadley','Now look north.'],['clyde','That is a thunderhead.'],['june_hadley','A thunderhead has a bottom to it. I need clean sheets and a lantern from the Yoders, and I need to be underground in a quarter of an hour.']],
    {spawn:[who('june_hadley','June Hadley','woman_town','relief_camp')],checkpoint:true}),
   {type:'goto',at:'boise_store',radius:10,objective:'Fetch June\'s things from the Yoders\' mercantile',timeLimit:300,failMessage:'The storm shut the road before you got to town.',spawn:[who('hattie_yoder','Hattie Yoder','woman_town','boise_store'),{key:'bag',type:'pickup',item:'doctor_bag',label:'Boiled sheets, lantern and scissors',at:S('boise_store',3,14)}]},
   {type:'collect',keys:['bag'],objective:'Take the bundle',say:[['hattie_yoder','Sheets, boiled twice. Hang one wet over the hatch. When you cannot see your hand, follow the fence wire, and do not touch it. It sparks.']]},
   {type:'escort',key:'june_hadley',at:'dust_farm',objective:'Drive June to the dust farm before the black blizzard hits',timeLimit:420,failMessage:'The storm caught June on the road.',weather:'duststorm',music:'tension',checkpoint:true,failIf:[{dead:'june_hadley'}],
    say:[['june_hadley','Lamps on. No, lower, you are only lighting up dirt.'],['bonnie','It is one in the afternoon.'],['june_hadley','Not any more.']]},
   {type:'rescue',key:'silas_crane',at:Under('dust_farm',2,2),objective:'Somebody is calling, out by the road. Bring them in',timeLimit:200,failMessage:'The calling stopped.',
-   spawn:[who('silas_crane','Mr. Silas Crane','banker',S('dust_farm',62,28),{behavior:'cower'}),ped('dale','Dale Tandy','man_town',S('dust_farm',60,30),{essential:true,behavior:'follow'}),car('crane_car','packard',St('dust_farm',40),{heading:RH('dust_farm',40),color:0x15151c})],
+   spawn:[who('silas_crane','Mr. Silas Crane','banker',S('dust_farm',62,28),{behavior:'cower'}),ped('dale','Clint Tandy','man_town',S('dust_farm',60,30),{essential:true,behavior:'follow'}),car('crane_car','packard',St('dust_farm',40),{heading:RH('dust_farm',40),color:0x15151c})],
    say:[['silas_crane','Here! For pity\'s sake! I can pay!'],['clyde','I know that voice. That is the only man in Oklahoma who would say that.']]},
   {type:'interact',at:Under('dust_farm',0,0),prompt:'Hang the wet sheet over the hatch',hold:4,objective:'Seal the cellar',checkpoint:true,spawn:[ped('mary','Mary Tandy','woman_town',Under('dust_farm',-1,-2),{essential:true,behavior:'sit'})]},
   jump('ruined','dust_crane_done'),
-  jump('knows','dust_strand_saved'),
+  jump('knows','law_penny_done'),
   talk('silas_crane',[['silas_crane','I am obliged to you, whoever you... Oh.'],['bonnie','Sit down, Mr. Crane. There are six of us and one lantern. Nobody is robbing anybody.'],['silas_crane','I have a paper to serve on this property.'],['june_hadley','Serve it to the baby.']]),
   jump('storm'),
   tag('knows'),
-  talk('silas_crane',[['silas_crane','You. The ten-cent farm.'],['clyde','It was a good farm.'],['silas_crane','I came to serve a paper on this place. I see it is occupied. By everybody I have ever disliked.'],['june_hadley','Then you can hold the lantern. Higher.']]),
+  talk('silas_crane',[['silas_crane','You. The eleven-cent farm.'],['clyde','It was a good farm.'],['silas_crane','I came to serve a paper on this place. I see it is occupied. By everybody I have ever disliked.'],['june_hadley','Then you can hold the lantern. Higher.']]),
   jump('storm'),
   tag('ruined'),
   talk('silas_crane',[['bonnie','Mr. Crane. I thought you were finished in this county.'],['silas_crane','The bank is finished. I bought one paper out of the wreck with my own money, and I came to serve it. After that they may do what they like with me.'],['june_hadley','After that you may hold the lantern. Higher.']]),
   tag('storm'),
   {type:'survive',seconds:60,objective:'Sit out the storm. Keep the lantern lit',music:'sorrow',
-   say:[['june_hadley','Breathe through the cloth. Mary, not you. You breathe however you like.'],['mary','Dale said he would be home. He has work now. In town. He would not say what.'],['silas_crane','My driver is a Dale. Useless fellow. White as paper the whole way out.']]},
+   say:[['june_hadley','Breathe through the cloth. Mary, not you. You breathe however you like.'],['mary','Clint said he would be home. He has work now. In town. He would not say what.'],['silas_crane','My driver is a Clint. Useless fellow. White as paper the whole way out.']]},
   talk('dale',[
    ['dale','It is me, Mary.'],
    ['mary','You drove him? Here?'],
@@ -745,20 +747,20 @@ const cellar={
 
 const widow={
  ...base('widow','Mother\'s Day','families',{name:'Emma Parker',preset:'woman_town',location:'parker_house',resident:'emma_parker'},
-  'Bonnie\'s mother has cut something out of the paper. There is a widow in Grapevine, and it is Mother\'s Day.',{heatMax:1}),
+  'Bonnie\'s mother has cut something out of the paper. There is a widow in Grapevine, and it is Mother\'s Day.',{missions:['st_12_red_lamp'],heatMax:1}),
  setup:{hour:10,weather:'clear'},
  stages:[
   talk('emma_parker',[
    ['emma_parker','You are thin. Sit down. No, the other chair, away from the window. I hate that I know which chair.'],
-   ['emma_parker','I kept this from January. Deputy Thomas Vance, twenty-six. A roadblock. It says "the Barrow car".'],
+   ['emma_parker','I kept this from January. Deputy Martin Oakes, fifty-one. A back porch. It is four streets from this chair.'],
    ['bonnie','Mama...'],
    ['emma_parker','I do not ask who. I have never asked who. But every knock on that door, I think it is a man coming to tell me. And then one day he went to her door instead.'],
-   ['emma_parker','She works the telephone exchange at Grapevine. It is Mother\'s Day, Bonnie. She has a little boy. I thought somebody should go and I am not brave enough.']],
+   ['emma_parker','She works the telephone exchange at Grapevine. It is Mother\'s Day, Bonnie. I thought somebody should go, and I am not brave enough.']],
    {spawn:[who('emma_parker','Emma Parker','woman_town','parker_house')],checkpoint:true,music:'sorrow'}),
   {type:'switch',to:'bonnie',objective:'This one is Bonnie\'s'},
   {type:'buy',item:'flowers',objective:'Buy flowers'},
-  {type:'goto',at:S('grapevine_store',26,18),radius:9,onFoot:true,objective:'Find Lottie Vance\'s porch in Grapevine',checkpoint:true,
-   spawn:[ped('lottie','Lottie Vance','woman_town',S('grapevine_store',28,20),{essential:true}),prop('woodpile','crate',S('grapevine_store',34,24)),prop('pump','barrel',S('grapevine_store',32,30))],
+  {type:'goto',at:S('grapevine_store',26,18),radius:9,onFoot:true,objective:'Find Lottie Oakes\'s porch in Grapevine',checkpoint:true,
+   spawn:[ped('lottie','Lottie Oakes','woman_town',S('grapevine_store',28,20),{essential:true}),prop('woodpile','crate',S('grapevine_store',34,24)),prop('pump','barrel',S('grapevine_store',32,30))],
    say:[['clyde','I will be with the car. Bonnie. You do not have to say anything.'],['bonnie','I know what I do not have to do.']]},
   talk('lottie',[
    ['lottie','If it is the Methodists, I have had the casserole.'],
@@ -768,9 +770,9 @@ const widow={
   {type:'interact',key:'woodpile',prompt:'Split the wood',hold:6,objective:'Split the wood',say:[['lottie','You are holding that like a poet.'],['bonnie','Yes, ma\'am. It has been mentioned.']]},
   {type:'interact',key:'pump',prompt:'Prime the pump',hold:5,objective:'Mend the pump',say:[['lottie','Number, please. ...Thank you. ...Sorry, that was the sheriff. It is nearly always the sheriff.']]},
   talk('lottie',[
-   ['lottie','Tommy hummed. Not a tune. One note, like an icebox. Nine years. I used to put a pillow over my head.'],
+   ['lottie','Martin hummed. Not a tune. One note, like an icebox. Twenty-six years. I used to put a pillow over my head.'],
    ['lottie','I bought a second-hand icebox in February. I sit in the kitchen with it.'],
-   ['lottie','Our boy is at his grandmother\'s. He asked me if the people who did it have a mother. I said I expected so. He said, "Then she will be sad too." He is six. I did not have anything to say to that. Do you?']],{checkpoint:true}),
+   ['lottie','My grandson was here for breakfast. He asked me if the people who did it have a mother. I said I expected so. He said, "Then she will be sad too." He is six. I did not have anything to say to that. Do you?']],{checkpoint:true}),
   {type:'choice',prompt:'The switchboard is lit. She is not looking at it. She is looking at you.',options:[
    {id:'tell',text:'"My name is Bonnie Parker."',effects:{flags:f('people_widow_told')}},
    {id:'listen',text:'"Tell me something else about him."',goto:'listen',effects:{flags:f('people_widow_listened')}},
@@ -780,7 +782,15 @@ const widow={
    ['bonnie','Why did you let me split the wood?'],
    ['lottie','It wanted splitting.'],
    ['lottie','Was it you?'],['bonnie','I was in the car.'],['lottie','That is not what I asked.'],['bonnie','I know. I was in the car. That is the whole of it, and it is not smaller than the other thing.'],
-   ['lottie','...No. It is not.'],
+   ['lottie','...No. It is not.']]),
+  jump('letter','st_unsent_letter'),jump('letter_end'),tag('letter'),
+  talk('lottie',[
+   ['bonnie','He wrote to you. In January, the same night. He never posted it.'],
+   ['lottie','Is it any good?'],
+   ['bonnie','No, ma\'am. It says sorry on every line.'],
+   ['lottie','Then he was right to save the stamp.']]),
+  tag('letter_end'),
+  talk('lottie',[
    ['lottie','I am going to plug in the sheriff now. It takes him nine minutes to find his boots. I am not giving you that. It is just how long it takes him.']]),
   {type:'escape',heatBelow:1,heat:2,objective:'Go. Nine minutes',music:'chase',checkpoint:true,say:[['clyde','What did she say?'],['bonnie','Drive.'],['clyde','Bonnie, what did she...'],['bonnie','She said the wood wanted splitting.']]},
   {type:'goto',at:'parker_house',radius:9,objective:'Go back to Emma\'s',music:'sorrow'},
@@ -811,6 +821,6 @@ const widow={
  ],
  rewards:{money:0,sympathy:5,fame:0,items:{pie:1}},
  medals:[{id:'nobody',text:'No one else',test:'noKills'}],
- epilogue:'Ten days later a telephone operator in Grapevine connected the call from Louisiana.'};
+ epilogue:'A year and nine days later, a telephone operator in Grapevine connected the call from Louisiana. She did it correctly. Then she asked to be relieved.'};
 
 export default [generalDelivery,breadline,houseLeft,dustCard,strike,visiting,masks,burial,hooverville,cellar,widow];

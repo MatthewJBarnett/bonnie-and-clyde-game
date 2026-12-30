@@ -24,6 +24,7 @@ def rings(n, seed):
 for _n in 'grass_green grass_dry grass_rust corn corn_dry wheat leaf_broad leaf_cotton leaf_small leaf_sage fern cactus petal petal2 berry'.split(): mat(_n, True, True)
 for _n in 'boll rock_lime rock_sand rock_river rock_moss wood_end'.split(): mat(_n)
 
+def vm(x, k): v = np.zeros(len(x.p), bool); v[x.f[x.m == k].ravel()] = True; return v
 # ---------- blades and stalks ----------
 def blades(rng, n, pos, L, W, lean=(.05, .5), bend=(.3, 1.6), seg=4, m=0, az=None, cells_=(0, 1, 2, 3), p=None, out=.0, fold=0., prof=None, kink=0.):
     """n ribbons at once. pos (n,3) or radius. Angles are radians from upright; bend adds along the blade."""
@@ -127,7 +128,7 @@ def bollopen(rng):
     for i in range(4):
         a = i * 1.57 + rng.normal(0, .15); d = np.array([math.cos(a), math.sin(a), 0]); x = ball(.017, 12, 2, (1, 1, 1.15), (.5, .5)); k = 1 + .22 * np.sin(x.p[:, 0] * 420 + i) * np.cos(x.p[:, 1] * 380) + .14 * np.sin(x.p[:, 2] * 520 + i); x.a = (x.p * k[:, None] + d * .0125 + Z * .018 + rng.normal(0, .001, 3), *x.a[1:]); x.a = (x.p, normals(x.p, x.f), *x.a[2:]); o.append(x)
         a += .78; d = np.array([math.cos(a), math.sin(a), 0]); s = np.array([-d[1], d[0], 0]); o.append(make([Z * 0 - s * .004, s * .004, d * .02 + s * .009 + Z * .004, d * .02 - s * .009 + Z * .004, d * .036 + Z * .022], [(0, 1, 2), (0, 2, 3), (3, 2, 4)], [(.6, .6), (.65, .6), (.68, .75), (.6, .75), (.64, .95)], (0, 0, .8, .2), 3))
-    o.append(ball(.006, 6, 3, (1, 1, 1), (.02, .1))); y = join(o); y.u[y.m == 3, 1] = np.maximum(y.u[y.m == 3, 1], .55); return y
+    o.append(ball(.006, 6, 3, (1, 1, 1), (.02, .1))); y = join(o); k = vm(y, 3); y.u[k, 1] = np.maximum(y.u[k, 1], .55); return y
 def cotton(stage):
     def f(rng):
         H = rng.uniform(.85, 1.05); c, s = stem(rng, (0, 0, -.02), H, .008, .05, .05, 12, 0, 7); o = [s]; Lf = [leafmesh(SH['cotton'], (.12, .3, .5, .75), True, .12, .22, cell=k, W=1.1) for k in range(4)]; Lf += [xlobe(l) for l in Lf]; BO = [bollopen(rng) for _ in range(4)]; cp = ball(.013, 8, 3, (1, 1, 1.35), (.04, .3)); cp.u[:, 1] = .7
@@ -262,7 +263,7 @@ def _pp(rng):
     for i in range(70): z = rng.uniform(.03, .26); x = rng.uniform(-1, 1) * .105 * math.sin(math.pi * np.clip(z / .28, .05, .97)) ** .6; s = rng.choice([-1, 1]); y = s * .017 * math.sqrt(max(0, 1 - (x / .112) ** 2 - ((z - .14) / .15) ** 2)); p = np.array([x, y, z]); [sp.append(sliver(p, p + nz([rng.normal(0, .6), s, rng.normal(.2, .5)]) * rng.uniform(.015, .035), .0007, m=1)) for _ in range(3)]
     pad = join([pad] + sp); o = []; todo = [((rng.normal(0, .15), rng.normal(0, .15), -.03), nz([rng.normal(0, .4), rng.normal(0, .4), 1]), 1.15, 0) for _ in range(5)]
     while todo:
-        p, d, s, lv = todo.pop(); y = nz(np.cross(d, rng.normal(0, 1, 3))); R = np.stack([np.cross(y, d), y, d], -1); q = xf(pad, R, p, s); q.u[:, 0] = np.where(q.m == 0, (q.u[:, 0] + rng.integers(3) / 4) % 1, q.u[:, 0]); q.c[:, 0] = 0; o.append(q)
+        p, d, s, lv = todo.pop(); y = nz(np.cross(d, rng.normal(0, 1, 3))); R = np.stack([np.cross(y, d), y, d], -1); q = xf(pad, R, p, s); q.u[:, 0] = np.where(vm(q, 0), (q.u[:, 0] + rng.integers(3) / 4) % 1, q.u[:, 0]); q.c[:, 0] = 0; o.append(q)
         for k in range(rng.integers(1, 4) if lv < 3 else 0): a = rng.uniform(-1.1, 1.1); e = np.asarray(p) + R @ np.array([math.sin(a) * .1, 0, .14 + math.cos(a) * .13]) * s; todo.append((e, nz(R @ np.array([math.sin(a) * 1.1, rng.normal(0, .5), math.cos(a)]) + Z * .3), s * rng.uniform(.75, .95), lv + 1))
         if lv > 1:
             for a in (-.5, 0, .5): f_ = ball(.014, 8, 2, (1, 1, 1.7), (.1, .3)); f_.u[:, 1] += .55; f_.u[:, 0] += .05; o.append(xf(f_, R, np.asarray(p) + R @ np.array([math.sin(a) * .1, 0, .155 + math.cos(a) * .125]) * s))

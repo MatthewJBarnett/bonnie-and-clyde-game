@@ -5,7 +5,7 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "BCLawSubsystem.generated.h"
 
-class ABCLawOfficer;
+struct FBCLawMan;
 class ABCPlayerState;
 class FBCLawCourts;
 class FBCLawCustody;
@@ -39,6 +39,7 @@ public:
 	double Day() const;
 	bool IsNight() const;
 	float Difficulty() const;
+	/** Everybody is out of reach. */
 	bool IsSuppressed() const { return SuppressedBy.Num() > 0; }
 
 	// ---- People
@@ -53,8 +54,10 @@ public:
 	static FBCLawBody BodyOf(const FBCOutlaw& Outlaw);
 	static void PutOutOfCar(const FBCOutlaw& Outlaw);
 	static bool IsLaw(const AActor* Actor);
-	/** Police bullets hurt wanted people and things, never bystanders or fellow officers. */
-	bool MayPoliceDamage(AActor* Actor);
+	/** A person whose hurt is a crime. */
+	static bool IsCitizen(AActor* Actor);
+	/** A lawman speaks, whoever runs him. */
+	static void LetSpeak(AActor* Person, const TCHAR* Line);
 	float Mod(const FBCOutlaw& Outlaw, const TCHAR* Key);
 
 	// ---- Heat
@@ -67,7 +70,7 @@ public:
 	void Associate(FBCOutlaw& Principal, FBCOutlaw& Other, float Involvement);
 	void LeaveCrew(FBCOutlaw& Outlaw);
 	/** A report has got through. Only the people somebody actually saw are named in it. */
-	void ApplyReport(FBCLawIncident& Incident, const TMap<FName, FBCLawLook>& Named, ABCLawOfficer* DirectWitness, const FString& Via);
+	void ApplyReport(FBCLawIncident& Incident, const TMap<FName, FBCLawLook>& Named, AActor* DirectWitness, const FString& Via);
 	void AddFederal(FBCOutlaw& Outlaw, float Amount);
 	/** Act on changed heat at once instead of within a fifth of a second. */
 	void RefreshNow() { RefreshHeat(); }
@@ -77,7 +80,7 @@ public:
 	/** 0 .. 1: how well they fit the bulletin right now. */
 	float Match(const FBCOutlaw& Outlaw) const;
 	bool CanSee(const AActor* Observer, const FBCOutlaw& Outlaw) const;
-	void Spot(FBCOutlaw& Outlaw, ABCLawOfficer* By);
+	void Spot(FBCOutlaw& Outlaw, AActor* By);
 	void MoveSearch(FBCOutlaw& Outlaw, const FVector& Where, float RadiusMetres);
 	/** The person an officer standing here should deal with. */
 	FBCOutlaw* TargetFor(const FVector& From, FName Region, bool bCrossesLines, bool bWithDown) const;
@@ -97,10 +100,8 @@ public:
 	void ReportHelp(AActor* Helper, AActor* Helped, EBCLawHelp Help);
 	void SetHeat(const APlayerState* Player, float Stars);
 	void ClearHeat(const APlayerState* Player);
-	void SetSuppressed(FName Reason, bool bSuppressed);
-	void OnOfficerHurt(ABCLawOfficer& Officer, AActor* Source, bool bDied);
-	void RegisterRoad(const TArray<FVector>& Points, float Width, bool bDirt);
-	void FinishRoads();
+	void SetSuppressed(FName Reason, bool bSuppressed, const APlayerState* Who);
+	void OnOfficerHurt(FBCLawMan& Officer, AActor* Source, bool bDied);
 	void NotifySleep(const APlayerState* Player, FName LocationId);
 	FString ExportSave() const;
 	bool ImportSave(const FString& Json);
@@ -113,8 +114,6 @@ public:
 	FBCLawHunter& Hunter() const { return *Hamer; }
 	bool IsReady() const { return bReady; }
 	UBCLawStateComponent* State() const { return StateComponent.Get(); }
-	/** Weak, optional: gives Mass people bodies when they are needed as witnesses. */
-	TWeakObjectPtr<UObject> Crowd;
 
 	struct FStats
 	{
@@ -150,6 +149,12 @@ private:
 	void OnDamageEvent(const FBCEvent& Event);
 	void OnExplosionEvent(const FBCEvent& Event);
 	void OnRobberyEvent(const FBCEvent& Event);
+	void OnRunOverEvent(const FBCEvent& Event);
+	void OnSurrenderEvent(const FBCEvent& Event);
+	void OnRevivedEvent(const FBCEvent& Event);
+	void OnArrestEvent(const FBCEvent& Event);
+	void OnBagEvent(const FBCEvent& Event);
+	void ShareMood() const;
 
 	TSharedPtr<FBCLawRoadNet> RoadNet;
 	TSharedPtr<FBCLawWitnesses> WitnessDesk;
@@ -164,7 +169,6 @@ private:
 	int32 NextCrewId = 1;
 	TSet<FName> SuppressedBy;
 	bool bReady = false;
-	bool bRoadsRegistered = false;
 
 	struct FRecentCrime
 	{

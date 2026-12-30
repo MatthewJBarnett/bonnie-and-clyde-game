@@ -29,6 +29,7 @@ NEEDS = {'bank': ('counter', 'register', 'safe', 'guard', 'phone', 'hostage'), '
 def check(data):
     errors, notes = list(data['errors']), []
     buildings = data['buildings']
+    lots = {l['id']: l for l in data['lots']}
     cells = {}
     for b in buildings:
         b.q = b.quad(-0.02)
@@ -36,6 +37,13 @@ def check(data):
 
     def near(x, y):
         return [o for i in (-1, 0, 1) for j in (-1, 0, 1) for o in cells.get((int(x // 50) + i, int(y // 50) + j), ())]
+
+    pcells = {}
+    for p in data['props']:
+        pcells.setdefault((int(p['x'] // 50), int(p['y'] // 50)), []).append(p)
+
+    def props_near(x, y):
+        return [o for i in (-1, 0, 1) for j in (-1, 0, 1) for o in pcells.get((int(x // 50) + i, int(y // 50) + j), ())]
 
     done = set()
     for b in buildings:
@@ -55,15 +63,33 @@ def check(data):
                         if lots_.overlap(b.q, quad, 0.1):
                             errors.append('in the street: %s on %s' % (b.id, s['id']))
 
+    # Only the lot itself has been levelled.
+    for b in buildings:
+        out = 0.0
+        for p in b.quad(porch=False):
+            x, y = compile_.rot(p[0] - b.lot['x'], p[1] - b.lot['y'], -b.lot['yaw'])
+            out = max(out, abs(x) - b.lot['d'] / 2, abs(y) - b.lot['w'] / 2)
+        if out > 1.0:
+            errors.append('outside its lot by %.1f m: %s (%.0f x %.0f)' % (out, b.id, b.lot['w'], b.lot['d']))
+
     # Yard props: hand-placed ones may not stand inside buildings.
     for p in data['props']:
         if p['n'] not in compile_.YARD:
             errors.append('unknown yard prop %s at %s' % (p['n'], p['lot']))
+        x, y = compile_.rot(p['x'] - lots[p['lot']]['x'], p['y'] - lots[p['lot']]['y'], -lots[p['lot']]['yaw'])
+        if max(abs(x) - lots[p['lot']]['d'] / 2, abs(y) - lots[p['lot']]['w'] / 2) > 6.0 and p['n'] not in ('dock_pier', 'rowboat'):
+            errors.append('%s is far outside %s' % (p['n'], p['lot']))
         if p['n'] in compile_.FLAT:
             continue
         for b in near(p['x'], p['y']):
             if lots_.overlap(p['q'], b.quad(-0.05, porch=p['n'] != 'bench_wood')):
                 errors.append('%s of %s stands in %s' % (p['n'], p['lot'], b.id))
+    for s in data['streets']:
+        for quad in s['quads']:
+            cx, cy = sum(p[0] for p in quad) / 4, sum(p[1] for p in quad) / 4
+            for p in props_near(cx, cy):
+                if p['n'] not in compile_.FLAT and lots_.overlap(p['q'], quad, 0.1):
+                    errors.append('%s of %s stands in %s' % (p['n'], p['lot'], s['id']))
     by_lot = {}
     for p in data['props']:
         by_lot.setdefault(p['lot'], []).append(p)
@@ -79,8 +105,8 @@ def check(data):
     for b in buildings:
         groups.setdefault(b.lot['town'] or b.lot['id'], []).append(b)
     for name, group in groups.items():
-        lots = {b.lot['id']: b.lot for b in group}.values()
-        r = compile_.Raster(min(l['x'] - max(l['w'], l['d']) for l in lots) - 12, min(l['y'] - max(l['w'], l['d']) for l in lots) - 12, max(l['x'] + max(l['w'], l['d']) for l in lots) + 12, max(l['y'] + max(l['w'], l['d']) for l in lots) + 12)
+        ground = {b.lot['id']: b.lot for b in group}.values()
+        r = compile_.Raster(min(l['x'] - max(l['w'], l['d']) for l in ground) - 12, min(l['y'] - max(l['w'], l['d']) for l in ground) - 12, max(l['x'] + max(l['w'], l['d']) for l in ground) + 12, max(l['y'] + max(l['w'], l['d']) for l in ground) + 12)
         for b in group:
             r.fill(b.quad(porch=False))
         for b in group:
@@ -89,7 +115,7 @@ def check(data):
                     r.fill(p['q'])
         reached = bytearray(r.nx * r.ny)
         seeds = []
-        for l in lots:
+        for l in ground:
             dx, dy = compile_.rot(l['d'] / 2 + 1.6, 0, l['yaw'])
             seeds.append(r.cell(l['x'] + dx, l['y'] + dy))
         r.flood(seeds, 1, reached)

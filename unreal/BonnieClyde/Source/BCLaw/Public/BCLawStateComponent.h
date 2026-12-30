@@ -2,16 +2,15 @@
 
 #include "BCLawTypes.h"
 #include "Components/ActorComponent.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "BCLawStateComponent.generated.h"
 
+class UBCLawPlayerComponent;
 class UBCLawSubsystem;
-
-DECLARE_MULTICAST_DELEGATE(FBCLawStateChanged);
-DECLARE_MULTICAST_DELEGATE_OneParam(FBCLawNoticeAdded, const FBCLawNotice&);
 
 /** What the law shares with everyone, on the game state: dead lines, people running to telephones, town verdicts, Hamer, and the service other modules call. */
 UCLASS()
-class BCLAW_API UBCLawStateComponent : public UActorComponent, public IBCLawInterface
+class BCLAW_API UBCLawStateComponent : public UActorComponent, public IBCLawInterface, public IBCInteractionProviderInterface
 {
 	GENERATED_BODY()
 
@@ -19,14 +18,17 @@ public:
 	UBCLawStateComponent();
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
-	FBCLawStateChanged OnChanged;
+	FBCLawChanged OnChanged;
 	/** Each new line of the dispatcher and so on, once, on every machine. Lines from before joining are not repeated. */
 	FBCLawNoticeAdded OnNotice;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Any, BlueprintReadOnly, Category = "Law") TArray<FBCLawCutLine> CutLines;
 	UPROPERTY(ReplicatedUsing = OnRep_Any, BlueprintReadOnly, Category = "Law") TArray<FBCLawCall> Calls;
 	UPROPERTY(ReplicatedUsing = OnRep_Any, BlueprintReadOnly, Category = "Law") TArray<FBCTownVerdict> Verdicts;
+	/** The last three. */
+	UPROPERTY(ReplicatedUsing = OnRep_Any, BlueprintReadOnly, Category = "Law") TArray<FBCLawAlarm> Alarms;
 	UPROPERTY(ReplicatedUsing = OnRep_Notices, BlueprintReadOnly, Category = "Law") TArray<FBCLawNotice> Notices;
 	UPROPERTY(ReplicatedUsing = OnRep_Any, BlueprintReadOnly, Category = "Law") uint8 HunterStage = 0;
 	/** Where Hamer expects somebody. Only filled once he is that close, and only a map marker away from being ignored. */
@@ -38,6 +40,7 @@ public:
 	void SetCalls(const TArray<FBCLawCall>& NewCalls);
 	void SetVerdicts(const TArray<FBCTownVerdict>& NewVerdicts);
 	void SetHunter(int32 Stage, FName Expects);
+	void RingAlarm(FName Place, const FVector& Location, float Seconds);
 
 	// ---- IBCLawInterface
 	virtual void ReportCrime(const FBCCrimeReport& Report) override;
@@ -48,11 +51,8 @@ public:
 	virtual void NotifySleep(const APlayerState* Player, FName LocationId) override;
 	virtual void SetHeat(const APlayerState* Player, float Stars) override;
 	virtual void ClearHeat(const APlayerState* Player) override;
-	virtual void SetSuppressed(FName Reason, bool bSuppressed) override;
+	virtual void SetSuppressed(FName Reason, bool bSuppressed, const APlayerState* Who = nullptr) override;
 	virtual void SpawnPolice(FName Agency, const FVector& Near, int32 Cars) override;
-	virtual void RegisterCrowd(UObject* Crowd) override;
-	virtual void RegisterRoad(const TArray<FVector>& Points, float Width, bool bDirt) override;
-	virtual void FinishRoads() override;
 	virtual FString ExportSave() const override;
 	virtual bool ImportSave(const FString& Json) override;
 	virtual float GetHeat(const APlayerState* Player) const override;
@@ -62,6 +62,17 @@ public:
 	virtual float GetOpinion(FName OutlawId, FName TownId) const override;
 	virtual int32 GetHunterStage() const override { return HunterStage; }
 	virtual FName GetRegion(const FVector& Location) const override;
+	virtual FName GetHunterExpects() const override { return HunterExpects; }
+	virtual const TArray<FBCLawCall>& GetCalls() const override { return Calls; }
+	virtual const TArray<FBCLawCutLine>& GetCutLines() const override { return CutLines; }
+	virtual const TArray<FBCLawAlarm>& GetAlarms() const override { return Alarms; }
+	virtual const TArray<FBCTownVerdict>& GetVerdicts() const override { return Verdicts; }
+	virtual FBCLawChanged& OnWorldLawChanged() override { return OnChanged; }
+	virtual FBCLawNoticeAdded& OnLawNotice() override { return OnNotice; }
+
+	// ---- IBCInteractionProviderInterface: money for officers, cuffs and cell doors for friends, the desk sergeant
+	virtual void AddOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const override;
+	virtual bool RunAction(const FBCInteractTarget& Target, APawn* By, FName Action, int32 Payload, FText& OutMessage, bool& bOutWorked) override;
 
 protected:
 	UFUNCTION() void OnRep_Any();
@@ -69,5 +80,7 @@ protected:
 
 private:
 	UBCLawSubsystem* GetServer() const;
+	/** The player whose character this is, on any machine. */
+	const UBCLawPlayerComponent* FindPlayer(const AActor* Character) const;
 	int32 LastNoticeId = 0;
 };

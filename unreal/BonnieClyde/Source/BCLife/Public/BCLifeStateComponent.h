@@ -7,6 +7,7 @@
 #include "BCLifeStateComponent.generated.h"
 
 class FBCLifeData;
+struct FBCInteractTarget;
 class UBCLifeSubsystem;
 
 /** What everybody may know about the residents and their places, on the game state, and the service other modules call. */
@@ -23,6 +24,10 @@ public:
 
 	/** Read from files the first time it is asked for. */
 	const FBCLifeData& GetData() const;
+	/** Server. Spots from RegisterSpot; null when nobody has told of any. */
+	const TArray<FBCLifeSpot>* GetSpots(FName Place) const { return Spots.Find(Place); }
+	/** Gives residents without a named home a house, once the buildings are known. Cheap to call again. */
+	void PrepareHouses() const;
 	const TArray<FBCPlaceState>& GetPlaces() const { return Places; }
 
 	// ---- Server
@@ -62,13 +67,12 @@ public:
 	virtual void GuardPlace(FName PlaceId, float Hours) override;
 	virtual void BurnPlace(FName PlaceId, float Hours) override;
 	virtual void RestorePlace(FName PlaceId) override;
+	virtual void RegisterSpot(FName PlaceId, FName Activity, const FTransform& Spot) override;
 	virtual void PublishStory(const FString& Headline, const FString& Body, FName PaperTown, int32 Importance) override;
-	virtual void SetWeather(float Rain, float Dust, float Cold, float Heat, float Fog) override;
-	virtual void SetItemAccess(TFunction<int32(const APlayerState*, FName)> Count, TFunction<bool(APlayerState*, FName, int32)> Change) override;
 	virtual FString ExportSave() const override;
 	virtual bool ImportSave(const FString& Json) override;
 
-	// ---- IBCInteractionProviderInterface: talk to a resident instead of a stranger, knock at a home
+	// ---- IBCInteractionProviderInterface: knock at a home
 	virtual void AddOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const override;
 	virtual bool RunAction(const FBCInteractTarget& Target, APawn* By, FName Action, int32 Payload, FText& OutMessage, bool& bOutWorked) override;
 
@@ -92,6 +96,7 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_People) TArray<FName> Moved;
 
 	mutable TSharedPtr<FBCLifeData> Data;
+	TMap<FName, TArray<FBCLifeSpot>> Spots;
 	FBCLifeChanged WorldChanged;
 	int32 LastFactAnnounced = 0;
 	int32 LastDayAnnounced = -1;

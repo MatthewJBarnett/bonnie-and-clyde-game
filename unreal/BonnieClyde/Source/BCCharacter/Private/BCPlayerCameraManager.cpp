@@ -9,7 +9,7 @@
 
 namespace
 {
-	const FName HeadBone(TEXT("head"));
+	const FName CameraHeadBone(TEXT("head"));
 
 	float Follow(float Rate, float DeltaTime)
 	{
@@ -223,7 +223,7 @@ void ABCPlayerCameraManager::FirstPerson(ABCCharacter& Person, float DeltaTime, 
 	const bool bAiming = Person.IsAimingNow();
 	Aim = FMath::Lerp(Aim, bAiming ? 1.f : 0.f, Follow(12.f, DeltaTime));
 
-	const FVector HeadAt = Person.GetMesh()->GetSocketLocation(HeadBone);
+	const FVector HeadAt = Person.GetMesh()->GetSocketLocation(CameraHeadBone);
 	const FVector Yaw = FRotator(0.f, Control.Yaw, 0.f).Vector();
 	FVector Want = HeadAt + FVector(0.f, 0.f, 9.f) + Yaw * 13.f;
 	if (!Person.GetSeat().Vehicle && Movement.GetBCMode() == EBCMoveMode::None)

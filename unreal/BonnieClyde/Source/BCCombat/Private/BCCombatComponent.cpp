@@ -391,7 +391,8 @@ AActor* UBCCombatComponent::GetVehicle() const
 float UBCCombatComponent::CastMod(FName Key, float Default) const
 {
 	const AActor* Owner = GetOwner();
-	const bool bSkill = Key.ToString().StartsWith(TEXT("skill."));
+	static const FName Shooting(TEXT("skill.shooting"));
+	const bool bSkill = Key == Shooting;
 	FName CastId;
 	if (const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Owner))
 	{
@@ -1057,7 +1058,7 @@ void UBCCombatComponent::SetTrigger(bool bHeld)
 	}
 	if (IsHolstered())
 	{
-		// The first press draws the gun; nobody fires by accident in a shop.
+		// A tap only draws the gun; nobody fires by accident in a shop.
 		Holster(false);
 		EquipReady = Now() + 0.35;
 	}

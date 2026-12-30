@@ -36,7 +36,7 @@ public:
 	virtual void RequestSwitchCharacter() override;
 
 	/** The character on this machine has ground under it after a jump across the map. */
-	UFUNCTION(Server, Reliable) void ServerGroundReady();
+	UFUNCTION(Server, Reliable) void ServerGroundReady(FVector_NetQuantize At);
 
 	// APlayerController
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -52,7 +52,6 @@ protected:
 	UFUNCTION(Server, Reliable) void ServerSwitchCharacter();
 	UFUNCTION(Server, Reliable) void ServerRequestCast(FName CastId);
 	UFUNCTION(Server, Reliable) void ServerOrderPartner(EBCPartnerOrder Order, FVector_NetQuantize Place);
-	UFUNCTION(Server, Reliable) void ServerRevive(ABCCharacter* Friend, bool bStart);
 	UFUNCTION(Server, Reliable) void ServerGiveUp();
 	UFUNCTION(Server, Unreliable) void ServerSeatView(uint8 Yaw, uint8 Pitch);
 
@@ -112,7 +111,6 @@ private:
 
 	TSet<FName> InputBlocks;
 	TWeakObjectPtr<ABCCharacter> BoundCombat;
-	TWeakObjectPtr<ABCCharacter> Reviving;
 	bool bWalking = false;
 	bool bSprintHeld = false;
 	bool bAimHeld = false;
@@ -127,6 +125,11 @@ private:
 	float HolsterHeld = -1.f;
 	float GiveUpHeld = -1.f;
 	float SeatViewTimer = 0.f;
+	float SeatViewAge = 0.f;
+	/** Server: requests of this player that may still run now. Refills with time. */
+	bool SpendRequest();
+	float RequestBudget = 6.f;
+	double RequestTime = 0.0;
 	uint8 SentViewYaw = 0;
 	uint8 SentViewPitch = 0;
 	EBCPartnerOrder NextOrder = EBCPartnerOrder::Wait;

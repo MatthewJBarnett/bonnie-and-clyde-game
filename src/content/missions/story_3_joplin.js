@@ -55,7 +55,7 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
 
 mission(C,'st_14_house_rules','House Rules','7 April 1933','st_13_full_pardon',{
  giver:giver('Blanche Barrow','blanche','joplin_hideout'),
- blurb:'Two weeks in a real apartment. Blanche has pinned a list to the icebox. Beer is legal at midnight.',
+ blurb:'Two weeks in a real apartment. Blanche has pinned a list to the icebox. Beer has been legal since midnight.',
  setup:{hour:9,weather:'clear',heat:0,character:'bonnie',teleport:'joplin_hideout'},
  stages:[
   cut('7 April 1933',[
@@ -68,11 +68,11 @@ mission(C,'st_14_house_rules','House Rules','7 April 1933','st_13_full_pardon',{
    bonnie: Moths, Mrs. Pruitt.
    ada: In a row?
    bonnie: They're very well brought up.`,{with:'ada'}),
-  pick('Mrs. Pruitt has lived alone eleven years and notices things for pleasure.',[
+  pick('Mrs. Pruitt has lived alone nine years and notices things for pleasure.',[
    ['tea','Ask her up for coffee. Lonely people talk less when they are listened to','',{st_ada_friend:true},{sympathy:3}],
    ['short','Be polite and short, and carry the basket in','',{st_ada_cold:true}]]),
-  go('joplin_saloon','Chore two: beer. Go down to the House of Lords and get in line',{hour:22,checkpoint:true,music:'speakeasy'}),
-  talk(`ruby: One minute to midnight! Thirteen years, boys, count it down!
+  go('joplin_saloon','Chore two: beer. Go down to the House of Lords and get in line',{hour:20.5,checkpoint:true,music:'speakeasy'}),
+  talk(`ruby: Legal since midnight, and we were dry by breakfast! Here comes the truck, boys! Thirteen years, you can wait one more minute!
    stan: To President Roosevelt, and whoever drives the truck!
    ruby: Honey, you're the only lady in the line. That makes you first.`,{spawn:[who('ruby','Ruby Lamar','woman_town',I('joplin_saloon',0,-3),'ruby_lamar'),who('stan','Big Stan Kowalski','worker',I('joplin_saloon',3,1),'stan_kowalski'),thing('case1','moonshine',I('joplin_saloon',-2,-2),'Case of legal beer')]}),
   st('minigame',{game:'arm_wrestle',opts:{opponent:'Big Stan',difficulty:3},objective:'Big Stan will carry it to the car if you beat him. He has never met Bonnie Parker'}),
@@ -107,7 +107,7 @@ mission(C,'st_15_the_cigar','The Cigar','11 April 1933','st_14_house_rules',{
  blurb:'The rent is due, there is a jeweller on the hill, and Bonnie has found a camera with a roll in it.',
  setup:{hour:10,weather:'clear',heat:0,character:'bonnie',teleport:'joplin_hideout',companions:['wd_jones']},
  stages:[
-  talk(`clyde: Rent's forty dollars.
+  talk(`clyde: Rent's fifty dollars.
    buck: I'm not here. I'm retired. I'll only say that the jeweller up the hill shuts for lunch and eats it in the back.
    blanche: Buck!
    buck: I said I was retired, honey, I didn't say I was blind.`,{spawn:[BUCK(F('joplin_hideout',2,5)),BLANCHE(F('joplin_hideout',4,5))]}),
@@ -160,7 +160,7 @@ mission(C,'st_16_thirteenth_of_april','The Thirteenth of April','13 April 1933',
   cut('',[shot('joplin_hideout',[-22,2,26],'joplin_hideout',3,'',{to:[4,0,-6],lookUp:3}),
    shot('@dunmore',[.8,1.5,1.7],'@dunmore',4,`dunmore: Bootleggers, like as not. Block the drive with yours, Art, and I'll knock.`,{near:'joplin_hideout',fov:34}),
    shot('@clyde',[-.6,1.5,1.3],'@clyde',3,`clyde: Oh Lord. It's the law.`,{near:'joplin_hideout',fov:26})],
-   {music:'tension',spawn:[parked('block','ford_police','joplin_hideout',-3,{locked:true}),ped('dunmore','deputy',F('joplin_hideout',-2,13),{name:'Constable Wiley Dunmore',faction:'police',behavior:'scripted'}),ped('lyle','deputy',F('joplin_hideout',4,15),{name:'Detective Arthur Lyle',faction:'police',behavior:'scripted'})]}),
+   {music:'tension',spawn:[parked('block','ford_police','joplin_hideout',-3,{locked:true}),ped('dunmore','deputy',F('joplin_hideout',-2,13),{name:'Constable Wiley Dunmore',faction:'police',behavior:'scripted'}),ped('lyle','deputy',F('joplin_hideout',4,15),{name:'Detective Arthur Goss',faction:'police',behavior:'scripted'})]}),
   cut('',[shot('joplin_hideout',[-6,1.4,10],'joplin_hideout',2.6,`dunmore: Hold that door-`,{fov:40}),
    shot('@blanche',[.6,1.5,1.4],'@blanche',4,`blanche: You promised. You PROMISED!`,{near:'joplin_hideout',fov:28})],{flash:'gunburst',music:'shootout',place:[act('dunmore',F('joplin_hideout',-2,8),null,'die_back'),act('lyle',F('joplin_hideout',5,14),null,'die_back')]}),
   st('defend',{at:F('joplin_hideout',0,1),seconds:45,heat:3,checkpoint:true,objective:'Hold them off the stairs while the others get down. Three officers are behind the cars',waves:[{delay:2,spawn:[law('w_a',R('joplin_hideout',-22,4),{count:2,spread:5})]},{delay:24,spawn:[law('w_b',R('joplin_hideout',28,4),{count:2,spread:5,weapon:'shotgun'})]}],failIf:[{character:'dead'}]}),
@@ -194,7 +194,7 @@ mission(C,'st_16_thirteenth_of_april','The Thirteenth of April','13 April 1933',
   cut('',[shot('ozark_mine_cave',[-10,2,16],'ozark_mine_cave',6,`bonnie: The camera. I left the camera on the windowsill.
     clyde: It's only pictures.`,{to:[0,2,5],fov:36})])],
  rewards:{money:0,sympathy:-8,fame:30,items:{bandage:1},unlock:{flags:{st_joplin:true}}},medals:[{id:'fast',text:'Out of Joplin in under ten minutes',test:'time<600'},{id:'whole',text:'Bring the Ford through',test:'vehicleHealth>70'}],
- news:{headline:'TWO OFFICERS DIE IN JOPLIN GARAGE',body:'Constable Wiley Dunmore, a farmer who took the badge to pay his taxes, and Detective Arthur Lyle were killed within a minute of knocking. In the flat above, police found a half-cooked supper, a guitar, and a camera.'}}),
+ news:{headline:'TWO OFFICERS DIE IN JOPLIN GARAGE',body:'Constable Wiley Dunmore, a farmer who took the badge to pay his taxes, and Detective Arthur Goss were killed within a minute of knocking. In the flat above, police found a half-cooked supper, a guitar, and a camera.'}}),
 
 mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_april',{
  blurb:'The papers have the photographs. All of them. Bonnie wants a word with whoever wrote the caption.',

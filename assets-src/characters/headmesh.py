@@ -1,9 +1,9 @@
 from headform import *
-XF = [0, .30, .62, .95, 1.30, 1.72, 2.2, 2.7, 3.2, 3.7, 4.2, 4.7]; THF = [math.atan2(x, 9.0) for x in XF] + [math.radians(a) for a in (32, 37, 42.5, 48.5, 55, 62, 69, 76, 82, 87, 92, 97, 102, 108, 115, 123, 132, 141, 150, 157, 164.5, 172, 180)]
+XF = [0, .30, .62, .95, 1.30, 1.72, 2.2, 2.7, 3.2, 3.7, 4.2, 4.7]; THF = [math.atan2(x, 9.0) for x in XF] + [math.radians(a) for a in (32, 37, 42.5, 48.5, 55, 62, 69, 76, 82, 87, 92, 97, 102, 108, 115, 123, 129, 135.5, 142, 148.5, 155, 161.5, 168, 174, 180)]
 HALF = len(THF) - 1; NC = 2 * HALF; THETA = np.array(THF + [2 * math.pi - t for t in THF[-2:0:-1]])
 # rows: front height z, back height z, axis forward, slope of the ray at the front and back (degrees)
 RK = [(-20.5, -19.0, -2.6, 0, 0), (-18.6, -17, -2.4, 0, 0), (-17, -15.2, -2.2, 0, 0), (-15.6, -13.6, -2, 0, 0), (-14.4, -12.1, -1.2, 0, 0), (-13.3, -10.9, .4, -14, 0), (-11.6, -9.7, 2.6, -48, 0), (-10.7, -8.6, 3.4, -44, 0), (-10.6, -7.6, 3.5, -31, 0), (-10.6, -6.7, 3.4, -21, 0), (-10.75, -6.05, 3.0, -11, 0)]
-ZF = [-10.95, -10.45, -9.95, -9.5, -9.1, -8.65, -8.2, -7.75, -7.3, -6.85, -6.4, -5.95, -5.5, -5.1, -4.72, -4.34, -3.95, -3.5, -3.05, -2.55, -2.05, -1.6, -1.2, -.8, -.4, 0, .4, .8, 1.2, 1.62, 2.1, 2.65, 3.3, 4.1, 5.0]
+ZF = [-10.95, -10.45, -9.95, -9.5, -9.1, -8.65, -8.2, -7.75, -7.3, -6.85, -6.4, -5.95, -5.5, -5.1, -4.9, -4.72, -4.5, -4.28, -4.06, -3.8, -3.5, -3.05, -2.55, -2.05, -1.6, -1.2, -.8, -.4, 0, .4, .8, 1.2, 1.62, 2.1, 2.65, 3.3, 4.1, 5.0]
 RK += [(z, mix(-5.5, 5.2, (i / (len(ZF) - 1))), mix(1.8, 0, min(1, i / 8)), 0, 0) for i, z in enumerate(ZF)]
 RK += [(5.1, 5.3, 0, 8, 6), (5.0, 5.2, 0, 20, 16), (4.8, 5.0, -.3, 33, 27), (4.6, 4.8, -.6, 45, 38)]
 RK = A(RK); NR = len(RK); ROW = lambda z: 11 + ZF.index(z)
@@ -39,7 +39,7 @@ def eye_rings(H, sdf, outer):
     line = ti * (dx / W) - .06; sgn = np.where(lowr, -1., 1.); amp = (1 - u ** 2.6)
     def on(rad, X, Z):
         """smooth union of the eyeball shell and the skin sheet that spans the corners"""
-        r2 = rad * rad - X * X - Z * Z; sh = np.sqrt(np.maximum(r2, 0)); pl = .30 + .10 * (X / W) * -1 - .42 * np.maximum(X / W, 0) ** 2 - .16 * np.maximum(-X / W, 0) ** 2 + (rad - R) * .75; return C[1] + (-smin(-sh, -pl, .35))
+        r2 = rad * rad - X * X - Z * Z; sh = np.sqrt(np.maximum(r2, 0)); pl = .32 - .10 * (X / W) - .42 * np.maximum(X / W, 0) ** 2 + .28 * np.maximum(-X / W, 0) ** 2 + (rad - R) * .75; return C[1] + (-smin(-sh, -pl, .35))
     M = np.stack([dx, line + arch], 1); out = []
     def ring(dz, rad, dn=0, wide=0.): # dz upward from the margin for the upper lid (mirrored for the lower)
         X = M[:, 0] * (1 + wide * u ** 3); Z = M[:, 1] + sgn * dz; return np.stack([C[0] + X, on(rad, X, Z) + dn, C[2] + Z], 1)
@@ -70,17 +70,19 @@ def mouth_rings(H, sdf, outer):
     R3 = r(1.0, np.where(upper, .40, .20), .012); R3[:, 1] = mix(R3[:, 1], project(sdf, R3, 6)[:, 1] + .06, .35 * (1 - e ** 2))
     roll = r(1.0, 0); roll[:, 2] += sg * .10 * (.3 + .7 * prof); roll[:, 0] *= 1.03; pj = project(sdf, roll, 6); roll[:, 1] = R3[:, 1] * .75 + pj[:, 1] * .25 + np.where(upper, -.03, -.09)
     R2 = r(.62, np.where(upper, .50, .44) + tub * .7); R1 = r(.30, np.where(upper, .48, .50) + tub); R0 = r(.08, np.where(upper, .30, .32) + tub * .6); 
-    con = r(0., .10); con[:, 2] += sg * .012; back = con.copy(); back[:, 1] -= .35; back[:, 0] *= .985; back[:, 2] += sg * .10 * e
+    con = r(0., .10); con[:, 2] -= sg * .004; back = con.copy(); back[:, 1] -= .35; back[:, 0] *= .985; back[:, 2] += sg * .10 * e
     inn = con.copy(); inn[:, 1] -= .75; inn[:, 0] *= .97; inn[:, 2] += sg * .9 * e ** .5; deep = inn.copy(); deep[:, 1] = f0 - 1.6; deep[:, 0] *= .98; deep[:, 2] = z0 + sg * 1.7 * e ** .4
     bag = deep.copy(); bag[:, 1] = 4.6 + e; bag[:, 0] *= .9; bag[:, 2] = zc + sg * 1.5 * e ** .4; end = bag.copy(); end[:, 1] = 2.0 + e; end[:, 0] *= .6; end[:, 2] = zc - .5 + sg * .7 * e ** .4
     return np.array([roll, R3, R2, R1, R0, con, back, inn, deep, bag, end]), dict(s=s, upper=upper, W=W, zc=zc)
 def ear_rings(H, sdf, outer):
     """left ear: the skin runs from the head, up the back of the ear, over the rim and down into the bowl"""
-    n = len(outer); i0, i1, j0, j1 = EAR_B; sc = H['ear'] * (1 - .06 * H['fem']); c0 = A(0, -.55, -1.35); d = outer - c0; o = np.arctan2(d[:, 2] / 3.2, -d[:, 1] / 1.6)
-    k = np.arange(n); t = np.unwrap(o); ps = o # psi: 0 = towards the back, 90 = up, 180 = front, -90 = down
-    P = lambda *kv: CubicSpline(np.radians([v[0] for v in kv] + [kv[0][0] + 360]), [v[1] for v in kv] + [kv[0][1]], bc_type='periodic')((ps - math.radians(kv[0][0])) % (2 * math.pi) + math.radians(kv[0][0]))
-    # outline of the rim (b = towards the back, h = up) and how free it stands from the head
-    rr = P((-90, 3.12), (-60, 2.85), (-30, 2.30), (0, 2.12), (30, 2.45), (60, 3.0), (90, 3.22), (120, 2.75), (150, 1.75), (180, 1.18), (210, 1.35), (240, 2.25)) * sc
+    n = len(outer); i0, i1, j0, j1 = EAR_B; sc = .94 * H['ear'] * (1 - .06 * H['fem']); c0 = A(0, -.55, -1.35); d = outer - c0; o = np.arctan2(d[:, 2] / 3.2, -d[:, 1] / 1.6)
+    def P(*kv, at=None): x = ps if at is None else at; return CubicSpline(np.radians([v[0] for v in kv] + [kv[0][0] + 360]), [v[1] for v in kv] + [kv[0][1]], bc_type='periodic')((x - math.radians(kv[0][0])) % (2 * math.pi) + math.radians(kv[0][0]))
+    # psi: 0 = towards the back, 90 = up, 180 = front, -90 = down. Outline of the rim (b = towards the back, h = up)
+    out_ = ((-110, 2.86), (-90, 3.0), (-70, 2.86), (-45, 2.42), (-20, 2.12), (5, 2.08), (30, 2.38), (60, 2.92), (90, 3.18), (120, 2.75), (150, 1.75), (180, 1.22), (205, 1.34), (228, 2.15))
+    a_ = np.linspace(0, 2 * math.pi, 721); r_ = P(*out_, at=a_); e_ = np.stack([np.cos(a_) * r_, np.sin(a_) * r_], 1); l_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(e_, axis=0), axis=1))]; l_ /= l_[-1]
+    o_ = np.unwrap(o); o_ = o_ if o_[-1] > o_[0] else -o_; sgn = 1 if np.unwrap(o)[-1] > np.unwrap(o)[0] else -1; tt = np.interp(np.unwrap(o) % (2 * math.pi), a_, l_); u_ = sgn * np.arange(n) / n; off = np.angle(np.mean(np.exp(2j * np.pi * (tt - u_)))) / (2 * np.pi); ps = np.interp((u_ + off) % 1, l_, a_); ps = np.where(ps > math.radians(250), ps - 2 * math.pi, ps)
+    rr = P(*out_) * sc
     free = np.clip(P((-90, .75), (-60, .95), (-30, 1), (0, 1), (30, 1), (60, 1), (90, 1.), (120, .75), (150, .30), (180, .10), (210, .10), (240, .40)), 0, 1.05)
     B = np.cos(ps) * rr; Hh = np.sin(ps) * rr; lob = ga(((ps + math.pi) % (2 * math.pi) - math.pi) + math.radians(85), .55)
     tilt = math.radians(14); fl = math.radians(24) + H['ear_out']
@@ -91,11 +93,11 @@ def ear_rings(H, sdf, outer):
     f = free[:, None]
     root = head(B * .60, Hh * .66); r0 = head(B * mix(.98, .70, free), Hh * mix(.98, .74, free), .02)
     bk1 = mix(head(B * .97, Hh * .97, .06), place(B * .74, Hh * .78, -.28), f); bk2 = mix(head(B * .93, Hh * .93, .10), place(B * .93, Hh * .94, -.12), f)
-    he = np.clip(P((-90, .10), (-60, .25), (-30, .7), (0, 1), (30, 1.05), (60, 1.15), (90, 1.2), (120, 1.2), (150, .85), (180, .45), (210, .5), (240, .2)), 0, 2) # helix roll
+    he = np.clip(P((-90, -.3), (-60, 0), (-30, .7), (0, 1), (30, 1.05), (60, 1.15), (90, 1.2), (120, 1.2), (150, .85), (180, .45), (210, .4), (240, -.1)), -.3, 2) # helix roll
     rim = mix(head(B * .90, Hh * .90, .16 + .22 * np.exp(-((ps % (2 * math.pi)) - math.radians(195)) ** 2 / .08)), place(B * 1.0, Hh * 1.0, .10), f); r1 = mix(head(B * .84, Hh * .84, .22), place(B * .985, Hh * .985, .10 + .22 * he), f)
-    r2 = mix(head(B * .78, Hh * .80, .16), place(B * .90, Hh * .91, .12 + .24 * he), f); sca = mix(head(B * .72, Hh * .74, .06), place(B * .84, Hh * .855, .06 + .02 * he + .10 * lob), f)
+    r2 = mix(head(B * .78, Hh * .80, .16), place(B * .90, Hh * .91, .12 + .24 * he + .07 * lob), f); sca = mix(head(B * .74, Hh * .76, .06), place(B * .845, Hh * .86, -.04 - .04 * he + .22 * lob), f)
     an = np.clip(P((-90, .0), (-60, .45), (-30, .95), (0, 1), (30, .9), (60, .75), (90, .55), (120, .25), (150, 0), (180, .1), (210, .55), (240, .30)), 0, 1.2)
-    ant = place(B * .70, Hh * .72, .12 + .26 * an + .10 * lob); ant2 = place(B * .60, Hh * .60, .10 + .28 * an); wall = place(B * .50, Hh * .48, -.05 + .02 * an); bowl = place(B * .34 + .05, Hh * .32 - .1, -.42 + 0 * an); can = place(B * .16 - .30, Hh * .15 - .15, -.75 + 0 * an)
+    tr = np.exp(-((ps % (2 * math.pi)) - math.radians(196)) ** 2 / .07); ant = place(B * .71, Hh * .74, .08 + .36 * an + .12 * lob); ant2 = place(B * (.61 - .25 * tr), Hh * .61, .06 + .34 * an + .30 * tr); wall = place(B * (.53 - .30 * tr), Hh * .52 - .05, -.24 + .02 * an + .18 * tr); bowl = place(B * .38 + .02, Hh * .37 - .1, -.62 + 0 * an); can = place(B * .16 - .35, Hh * .15 - .15, -.85 + 0 * an)
     fr = 1 - np.clip(free * 1.4, 0, 1)
     R = [r0, bk1, bk2, rim, r1, r2, sca, ant, ant2, wall, bowl, can]; mid = .55 * outer + .45 * r0; mid = project(sdf, mid, 6); return np.array([mid] + R), dict(psi=ps)
 def mirror_loop(n, a, b): # index map from a left block loop to the mirrored right one
@@ -107,7 +109,10 @@ def build(H, sub=1, relaxit=30, detail=True):
     for j, (zf, zb, ax, ef, eb) in enumerate(RK):
         e = np.radians(mix(eb, ef, fr)); O[j] = np.stack([0 * th, np.full(NC, ax), mix(zb, zf, fr)], 1); D[j] = np.stack([np.sin(th) * np.cos(e), np.cos(th) * np.cos(e), np.sin(e)], 1)
     G = trace(sdf0, O.reshape(-1, 3), D.reshape(-1, 3), 16.); m = ids.ravel() >= 0; P[ids.ravel()[m]] = G[m]
-    P[T.crown[1:-1, 1:-1].ravel()] = np.nan; k = len(T.crown) - 1; g = np.linspace(-1, 1, k + 1); u, v = np.meshgrid(g, g); rad = np.maximum(np.abs(u), np.abs(v)); an = np.arctan2(v, u); ln = np.hypot(u, v) + 1e-9; dv = np.stack([u, v], -1) / ln[..., None] * rad[..., None]
+    xs = 9.0 * np.tan(np.where(np.cos(th) > .5, th, 0)); xs = np.where(np.cos(th) > .5, xs, 9); nw, nl, npr, _, _, nup, _ = nose_pts(H); wn = ss(1.95, 1.35, np.abs(xs) / nw)
+    for z_, e_ in ((-5.1, -112), (-4.9, -92), (-4.72, -72), (-4.5, -52), (-4.28, -32), (-4.06, -14), (-3.8, 2)):
+        j = ROW(z_); c_ = np.where(wn > 0)[0]; e_ = math.radians(e_); O_ = np.stack([xs[c_] * .96, np.full(len(c_), 10.55 + npr * .5) - .25 * np.abs(xs[c_]), np.full(len(c_), -4.15 - nl + nup * .5)], 1); D_ = np.tile(A(0, math.cos(e_), math.sin(e_)), (len(c_), 1)); q_ = trace(sdf0, O_, D_, 3.5); v = ids[j, c_]; g_ = v >= 0; P[v[g_]] = mix(P[v[g_]], q_[g_], wn[c_][g_][:, None] * (.75 if z_ < -5 else 1))
+    k = len(T.crown) - 1; g = np.linspace(-1, 1, k + 1); u, v = np.meshgrid(g, g); rad = np.maximum(np.abs(u), np.abs(v)); an = np.arctan2(v, u); ln = np.hypot(u, v) + 1e-9; dv = np.stack([u, v], -1) / ln[..., None] * rad[..., None]
     # square to disc: rows of the crown run from front (v=-1) ... orientation taken from the boundary itself
     bd = P[T.crown]; cc = A(0, -1.2, 4.6); ring = np.concatenate([T.crown[0, :-1], T.crown[:-1, -1], T.crown[-1, :0:-1], T.crown[:0:-1, 0]]); rp = P[ring] - cc; el0 = np.arctan2(rp[:, 2], np.hypot(rp[:, 0], rp[:, 1])); az = np.unwrap(np.arctan2(rp[:, 0], rp[:, 1])); 
     ku = np.concatenate([np.stack([g[:-1], -np.ones(k)], 1), np.stack([np.ones(k), g[:-1]], 1), np.stack([g[:0:-1], np.ones(k)], 1), np.stack([-np.ones(k), g[:0:-1]], 1)]); ka = np.unwrap(np.arctan2(ku[:, 1], ku[:, 0])); q = an.ravel(); q = (q - ka[0]) % (2 * np.pi) + ka[0]
@@ -127,11 +132,14 @@ def build(H, sub=1, relaxit=30, detail=True):
     fz = np.zeros(T.n); fz[ids[ids >= 0]] = 1; fz[ids[0]] = 0; fz[T.crown.ravel()] = 1
     for b in ('eye_l', 'eye_r', 'mouth', 'ear_l', 'ear_r'): fz[T.ring[b][0]] = 1; fz[T.ring[b][1]] = 1. if 'ear' in b else .7
     P = relax(P, T.F, sdf0, fz, relaxit, .5, W); P = (P + 0)
-    F = T.F; reg = np.zeros(T.n); reg[fz > 0] = 1; Ss = sp.identity(T.n).tocsr()
-    for _ in range(sub): F, S = catmull(F, len(P)); P = S @ P; reg = S @ reg; Ss = S @ Ss
-    k = reg > .995; Q = project(sdf0, P[k], 4); P[k] = Q
-    return dict(P=P, F=F, S=Ss, H=H, sdf=sdf0, info=info, reg=reg, T=T)
+    ux = np.abs(P[:, 0]); nz = ss(2.6, 1.7, ux) * ss(-5.6, -5.1, P[:, 2]) * ss(-1.6, -2.6, P[:, 2]) * ss(8.6, 9.3, P[:, 1]) * (fz >= 1); ch = ss(-9.8, -10.6, P[:, 2]) * ss(-15.5, -14, P[:, 2]) * ss(-1, 2, P[:, 1]) * (fz >= 1); P = relax_len(P, T.F, sdf0, np.maximum(nz, ch), 40, 1.5)
+    F = T.F; reg = np.zeros(T.n); reg[fz > 0] = 1; lip = np.zeros(T.n); lip[T.ring['mouth'][2:7]] = 1; lip[T.ring['mouth'][7:]] = 2; Ss = sp.identity(T.n).tocsr()
+    for _ in range(sub): F, S = catmull(F, len(P)); P = S @ P; reg = S @ reg; lip = S @ lip; Ss = S @ Ss
+    k = reg > .995; Q = project(sdf0, P[k], 4); P[k] = Q; ux = np.abs(P[:, 0]); nz = ss(2.4, 1.5, ux) * ss(-5.5, -5.0, P[:, 2]) * ss(-2., -3., P[:, 2]) * ss(9.2, 9.8, P[:, 1]) * k; P = relax_len(P, F, sdf0, nz, 40, 1.5)
+    return dict(P=P, F=F, S=Ss, H=H, sdf=sdf0, info=info, reg=reg, T=T, lip=lip)
 def nostrils(M):
     """opens the nostrils: pushes the skin up inside the wing"""
-    H = M['H']; w, L, pr, b, br, up, bw = nose_pts(H); P = M['P']; q = P.copy(); q[:, 0] = np.abs(q[:, 0]); c = A(.60 * w, 10.82 + pr * .55, -4.95 - L + up * .3); ax = nrm(A(.16, 1, .0)); d = q - c; a = d @ ax; s = np.linalg.norm(np.cross(d[:, :2] @ np.eye(2, 3), ax), axis=1); e = np.sqrt((a / .66) ** 2 + (s / (.30 * w)) ** 2); m = ss(1.12, .62, e) * (np.abs(d[:, 2]) < .55) * (M['reg'] > .5)
-    N = normals(P, M['F']); m *= ss(-.05, -.45, N[:, 2]); P = P.copy(); P[:, 2] += m * .85; P[:, 1] -= m * .15; P[:, 0] -= np.sign(P[:, 0]) * m * .10; M['P'] = P; M['nostril'] = m; return M
+    H = M['H']; w, L, pr, b, br, up, bw = nose_pts(H); P = M['P']; q = P.copy(); q[:, 0] = np.abs(q[:, 0]); c = A(.60 * w, 10.82 + pr * .55, -4.95 - L + up * .3); ax = nrm(A(.16, 1, .0)); d = (q - c) / A(.30 * w, .52, .42); d[:, 0] -= (q[:, 1] - c[1]) * -.25; e = np.linalg.norm(d, axis=1); N = normals(P, M['F']); m = ss(1.18, .45, e) * (M['reg'] > .5) * ss(.35, -.25, N[:, 2]) * ss(.9, .25, N[:, 1])
+    L, _ = laplace(M['F'], len(P)); f = m[:, None] * np.stack([-np.sign(P[:, 0]) * .12, 0 * m - .15, 0 * m + .85], 1)
+    for _ in range(3): f = f * .4 + (L @ f) * .6
+    P = P + f; M['P'] = P; M['nostril'] = m; return M

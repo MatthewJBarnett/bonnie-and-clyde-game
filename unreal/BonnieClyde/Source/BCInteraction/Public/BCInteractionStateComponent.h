@@ -5,17 +5,10 @@
 #include "Net/Serialization/FastArraySerializer.h"
 #include "BCInteractionStateComponent.generated.h"
 
-/** Bits of a door. A mark uses its eight bits as its owner likes. */
+/** Doors keep their own state (IBCDoorInterface). One bit is remembered here so that prompts know. A mark uses its eight bits as its owner likes. */
 namespace BCDoorBits
 {
-	constexpr uint8 Open = 1;
-	/** Swings towards the building's minus side instead of plus. */
-	constexpr uint8 Reverse = 2;
-	/** Differs from the building data: somebody unlocked or locked it. */
-	constexpr uint8 Unlocked = 4;
-	constexpr uint8 Locked = 8;
-	/** The lock is gone; it hangs open or shut, whoever pushes. */
-	constexpr uint8 Broken = 16;
+	constexpr uint8 Broken = 1;
 }
 
 /** A fixture that is not as the building data has it. */
@@ -26,9 +19,6 @@ struct FBCFixtureState : public FFastArraySerializerItem
 
 	UPROPERTY() uint32 Id = 0;
 	UPROPERTY() uint8 Bits = 0;
-
-	/** Server. World time of the last change. */
-	double Changed = 0.0;
 };
 
 USTRUCT()
@@ -50,7 +40,7 @@ struct TStructOpsTypeTraits<FBCFixtureStateArray> : public TStructOpsTypeTraitsB
 	enum { WithNetDeltaSerializer = true };
 };
 
-/** On the game state: every door that stands open or is broken, every drawer that was emptied. A late joiner gets the whole list. */
+/** On the game state: every drawer that was emptied, every door that was kicked in. A late joiner gets the whole list. */
 UCLASS()
 class BCINTERACTION_API UBCInteractionStateComponent : public UActorComponent
 {
@@ -65,7 +55,6 @@ public:
 	uint8 GetBits(uint32 Id) const { return Lookup.FindRef(Id); }
 	/** Server. 0 removes the entry. */
 	void SetBits(uint32 Id, uint8 Bits);
-	/** Server. */
 	const TArray<FBCFixtureState>& GetAll() const { return Fixtures.Items; }
 
 protected:

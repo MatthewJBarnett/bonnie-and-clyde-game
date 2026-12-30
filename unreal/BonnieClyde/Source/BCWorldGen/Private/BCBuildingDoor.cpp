@@ -36,7 +36,6 @@ ABCBuildingDoor::ABCBuildingDoor()
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false;
 	bReplicates = true;
-	SetReplicatingMovement(false);
 	// It is in everybody's map as it was on the first day. Nothing needs sending until it changes.
 	NetDormancy = DORM_Initial;
 	SetNetUpdateFrequency(10.f);
@@ -105,7 +104,7 @@ void ABCBuildingDoor::BeginPlay()
 	{
 		Buildings->AddDoor(this);
 		FBCDoorState Kept;
-		if (HasAuthority() && Buildings->RecallDoor(Setup.Building, Setup.Index, Setup.bOutside, Setup.bLocked, Kept) && !(Kept == State))
+		if (HasAuthority() && Buildings->RecallDoor(Setup.Building, Setup.Index, Setup.bOutside, Kept) && !(Kept == State))
 		{
 			// This cell was unloaded, or a save was loaded: the door is as it was left.
 			FlushNetDormancy();
@@ -166,6 +165,16 @@ FVector ABCBuildingDoor::GetHandlePosition(const FVector& From) const
 	return GetActorTransform().TransformPosition(FVector(Near, Along, 98.f));
 }
 
+bool ABCBuildingDoor::CanOpen(const AActor* By) const
+{
+	if (!IsDoorLocked())
+	{
+		return true;
+	}
+	// A shop that has closed for the day still lets people out: only a real lock holds them in.
+	return !State.bLocked && By && GetRoomBehind(By->GetActorLocation()).IsNone();
+}
+
 EBCDoorPose ABCBuildingDoor::OpenAwayFrom(const AActor* By) const
 {
 	return By && FVector::DotProduct(By->GetActorLocation() - GetActorLocation(), GetActorForwardVector()) > 0.f ? EBCDoorPose::OpenA : EBCDoorPose::OpenB;
@@ -185,7 +194,7 @@ void ABCBuildingDoor::ChangeState(const FBCDoorState& NewState, AActor* By, FNam
 	ForceNetUpdate();
 	if (UBCBuildingSubsystem* Buildings = GetWorld()->GetSubsystem<UBCBuildingSubsystem>())
 	{
-		Buildings->KeepDoor(Setup.Building, Setup.Index, State);
+		Buildings->KeepDoor(Setup.Building, Setup.Index, Setup.bOutside, State);
 	}
 	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
 	{
@@ -208,14 +217,9 @@ bool ABCBuildingDoor::UseDoor(AActor* By)
 	FBCDoorState Next = State;
 	if (State.Pose == EBCDoorPose::Closed)
 	{
-		if (IsDoorLocked())
+		if (!CanOpen(By))
 		{
-			// From inside, everybody can leave: only a real lock holds people in.
-			const bool bLeaving = Setup.bOutside && !State.bLocked && By && !GetRoomBehind(By->GetActorLocation()).IsNone() == false;
-			if (!bLeaving)
-			{
-				return false;
-			}
+			return false;
 		}
 		Next.Pose = OpenAwayFrom(By);
 	}
@@ -226,6 +230,12 @@ bool ABCBuildingDoor::UseDoor(AActor* By)
 	GetWorldTimerManager().ClearTimer(CloseTimer);
 	ChangeState(Next, By, Next.Pose == EBCDoorPose::Closed ? FName(TEXT("close")) : FName(TEXT("open")));
 	return true;
+}
+
+void ABCBuildingDoor::RestoreDoor(const FBCDoorState& Saved)
+{
+	Health = BCDoorHealth(Setup.LockLevel);
+	ChangeState(Saved, nullptr, FName(TEXT("load")));
 }
 
 void ABCBuildingDoor::SetDoorLocked(bool bLocked)
@@ -368,7 +378,7 @@ void ABCBuildingDoor::PredictUse(const AActor* By)
 	{
 		return;
 	}
-	if (IsDoorLocked())
+	if (State.Pose == EBCDoorPose::Closed && !CanOpen(By))
 	{
 		Announce(FName(TEXT("rattle")), nullptr);
 		return;

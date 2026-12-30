@@ -20,7 +20,7 @@ class Look:
         if uv is not None and np.ndim(uv) == 3: k = F.shape[1]; i = F.ravel(); P = P[i]; N = N[i]; col = None if col is None else np.asarray(col)[i]; uv = np.reshape(uv, (-1, 2)); F = np.arange(len(P)).reshape(-1, k)
         T = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]) if F.shape[1] == 4 else F
         s.V.append(P); s.N.append(N); s.U.append(np.zeros((len(P), 2)) if uv is None else uv); s.C.append(np.ones((len(P), 3)) if col is None else np.broadcast_to(col, (len(P), 3))); s.T.append(T + s.n); s.M.append(np.full(len(T), m)); s.n += len(P)
-    def shoot(s, name, views, c, r, size=(560, 700), spp=8, lens=85, key=1., sky=.42, thr=3, bg=(.22, .23, .25), exp=1., keydir=(-1.6, 2.6, 1.9)):
+    def shoot(s, name, views, c, r, size=(560, 700), spp=6, lens=85, key=1., sky=.42, thr=3, bg=(.22, .23, .25), exp=1., keydir=(-1.6, 2.6, 1.9)):
         """views [(yaw, pitch[, centre, radius])]. yaw 0 = from the front, positive = towards the person's left"""
         from PIL import Image
         V = f4(np.concatenate(s.V)); N = f4(np.concatenate(s.N)); U = f4(np.concatenate(s.U)); C = f4(np.concatenate(s.C)); T = np.ascontiguousarray(np.concatenate(s.T), 'i4'); Mt = np.ascontiguousarray(np.concatenate(s.M), 'i4'); ms = (Mat * len(s.m))(*s.m); W, H = size; ims = []

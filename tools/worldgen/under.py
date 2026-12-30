@@ -9,10 +9,10 @@ def outward(H, c, s, floor0, drop, hgt):
     """Walk inwards along c until there is enough ground overhead. Returns index and floor heights."""
     g = num.sample(H, c[:, 0], c[:, 1], geo.HALF); f = floor0 - s * drop; ok = g > f + hgt + .7
     for k in range(3, len(c) - 4):
-        if ok[k] and ok[k + 3]: return k, f, g
+        if ok[k:k + 14].all(): return k, f, g
     return min(8, len(c) - 1), f, g
 
-def build(H, rv, log):
+def build(H, rv, road, log):
     n = geo.N; hole = np.zeros((n, n), bool); out = []; done = {}
     for t in geo.TUNNELS:
         c = num.catmull(t['pts'], 2.); s = num.arclen(c); g = num.sample(H, c[:, 0], c[:, 1], geo.HALF); kind = t['kind']; hgt = t['height']; roof = dict(storm_drain=1.1, mine=5., cave=3.)[kind]; grade = dict(storm_drain=.035, mine=.14, cave=.2)[kind]
@@ -25,7 +25,7 @@ def build(H, rv, log):
             else: st = 0; fl = float(num.sample(H, q[0, 0], q[0, 1], geo.HALF)) - .05; drop = .17 if typ == 'adit' else .1
             k, f, gg = outward(H, q, sq, fl, drop, hgt); k0 = k + st; u = q[max(0, k - 2)] - q[min(len(q) - 1, k + 2)]; a = np.arctan2(u[1], u[0]); half = t['half']
             d = np.full((n, n), 1e9, np.float32); T = np.zeros((1, n, n), np.float32); tr = q[:k + 5]; num.stamp(d, T, tr.astype(np.float32), f[:k + 5, None].astype(np.float32), geo.HALF, 1., half + 9); m = np.nonzero(d < half + 8)      # approach cutting, then the hole over the mouth
-            u2 = (geo_x(m[1]) - q[k, 0]) * np.cos(a) + (geo_x(m[0]) - q[k, 1]) * np.sin(a); side = np.maximum(d[m] - half - .4, 0); cut = T[0][m] - .08 + side / .8; out_ = u2 > -.2; H[m] = np.where(out_, np.minimum(H[m], cut), H[m]); face = (u2 <= -.2) & (u2 > -3.4) & (d[m] < half + .35); hole[m[0][face], m[1][face]] = True
+            u2 = (geo_x(m[1]) - q[k, 0]) * np.cos(a) + (geo_x(m[0]) - q[k, 1]) * np.sin(a); side = np.maximum(d[m] - half - .4, 0); cut = T[0][m] - .08 + side / .8; out_ = u2 > -.2; H[m] = np.where(out_ & (road[m] > 1.5), np.minimum(H[m], cut), H[m]); face = (u2 <= -.2) & (u2 > -3.4) & (d[m] < half + .35); hole[m[0][face], m[1][face]] = True
             portals.append(dict(k=k0 if not rev else len(c) - 1 - k0, typ=typ, a=a, z=f[k], half=half)); fixed[portals[-1]['k']] = f[k]
             if rev: i1 = len(c) - k0
             else: i0 = k0

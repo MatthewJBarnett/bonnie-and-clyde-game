@@ -3,12 +3,14 @@
 #include "BCAIWorldComponent.h"
 #include "BCBrainComponent.h"
 #include "BCEventSubsystem.h"
+#include "BCLaneGraph.h"
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
 #include "BCPerceptionSubsystem.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerState.h"
+#include "Interfaces/BCCharacterInterface.h"
 
 bool UBCGangSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
 {
@@ -229,6 +231,10 @@ void UBCGangSubsystem::Tick(float DeltaTime)
 		return;
 	}
 	Timer = 1.f;
+	if (Waiting.Num() > 0)
+	{
+		Return();
+	}
 	bool bChanged = false;
 	for (int32 Index = Members.Num() - 1; Index >= 0; --Index)
 	{
@@ -297,6 +303,107 @@ void UBCGangSubsystem::Tick(float DeltaTime)
 					break;
 				}
 			}
+		}
+	}
+}
+
+// ---- saved games
+
+FString UBCGangSubsystem::WriteSave() const
+{
+	TArray<FName> Ids;
+	Loyalty.GetKeys(Ids);
+	Ids.Sort(FNameLexicalLess());
+	FString Text;
+	for (const FName Id : Ids)
+	{
+		Text += FString::Printf(TEXT("%s|%d"), *Id.ToString(), FMath::RoundToInt32(GetLoyalty(Id)));
+		for (const FMember& Member : Members)
+		{
+			const ABCNPCCharacter* Person = Member.Person.Get();
+			if (Person && Person->GetPersonId() == Id)
+			{
+				const IBCCharacterInterface* Leader = Cast<IBCCharacterInterface>(Member.Leader.Get());
+				Text += FString::Printf(TEXT("|%s|%s|%d|%s|%s"), *Person->GetIdentity().Look.ToString(), *Person->GetSpawn().Weapon.ToString(), Person->GetIdentity().Seed,
+					Leader ? *Leader->GetCastId().ToString() : TEXT("None"), *Person->GetPersonName());
+			}
+		}
+		Text += TEXT("\n");
+	}
+	return Text;
+}
+
+void UBCGangSubsystem::ReadSave(const FString& Text)
+{
+	Loyalty.Reset();
+	Waiting.Reset();
+	TArray<FString> Lines;
+	Text.ParseIntoArrayLines(Lines);
+	for (const FString& Line : Lines)
+	{
+		TArray<FString> Parts;
+		Line.ParseIntoArray(Parts, TEXT("|"), false);
+		if (Parts.Num() < 2)
+		{
+			continue;
+		}
+		const FName Id(*Parts[0]);
+		Loyalty.Add(Id, FMath::Clamp(static_cast<float>(FCString::Atoi(*Parts[1])), 0.f, 100.f));
+		if (Parts.Num() >= 7)
+		{
+			FSaved& Saved = Waiting.AddDefaulted_GetRef();
+			Saved.Id = Id;
+			Saved.Look = FName(*Parts[2]);
+			Saved.Weapon = Parts[3] == TEXT("None") ? NAME_None : FName(*Parts[3]);
+			Saved.Seed = FCString::Atoi(*Parts[4]);
+			Saved.LeaderCast = FName(*Parts[5]);
+			Saved.Name = Parts[6];
+		}
+	}
+	WaitingSince = static_cast<float>(GetWorld()->GetTimeSeconds());
+	Publish();
+}
+
+void UBCGangSubsystem::Return()
+{
+	UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
+	TArray<FBCAIPlayer> Players;
+	People->GetPlayers(Players);
+	const bool bAnybody = GetWorld()->GetTimeSeconds() - WaitingSince > 25.0;
+	for (int32 Index = Waiting.Num() - 1; Index >= 0; --Index)
+	{
+		const FSaved Saved = Waiting[Index];
+		if (People->FindById(Saved.Id))
+		{
+			Waiting.RemoveAt(Index);	// a mission has already brought them
+			continue;
+		}
+		for (const FBCAIPlayer& Player : Players)
+		{
+			const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Player.Character);
+			// The one they rode with, or after a while whoever is here.
+			if (!Character || (!bAnybody && Character->GetCastId() != Saved.LeaderCast) || Player.Vehicle)
+			{
+				continue;
+			}
+			FVector Ground = Player.Character->GetActorLocation() - Player.Character->GetActorForwardVector() * 220.0;
+			if (!GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->SnapToGround(Ground))
+			{
+				continue;	// The place has not loaded yet.
+			}
+			FBCAISpawn Spawn;
+			Spawn.Transform = FTransform(Player.Character->GetActorRotation(), Ground);
+			Spawn.Role = EBCAIRole::Companion;
+			Spawn.Faction = EBCAIFaction::Gang;
+			Spawn.Id = Saved.Id;
+			Spawn.Name = Saved.Name;
+			Spawn.Look = Saved.Look;
+			Spawn.Weapon = Saved.Weapon;
+			Spawn.Seed = Saved.Seed;
+			Spawn.Leader = Player.Character;
+			People->Spawn(Spawn);
+			Waiting.RemoveAt(Index);
+			break;
 		}
 	}
 }

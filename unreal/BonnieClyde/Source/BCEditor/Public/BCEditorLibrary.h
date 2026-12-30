@@ -1,0 +1,28 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Kismet/BlueprintFunctionLibrary.h"
+#include "BCEditorLibrary.generated.h"
+
+class UMaterialExpression;
+class UPhysicalMaterial;
+
+/** Small things the asset scripts need that the engine does not offer to Python. */
+UCLASS()
+class BCEDITOR_API UBCEditorLibrary : public UBlueprintFunctionLibrary
+{
+	GENERATED_BODY()
+
+public:
+	/** Surface is the number in PhysicalSurfaces of Config/DefaultEngine.ini, the same as in BCCollision.h. */
+	UFUNCTION(BlueprintCallable, Category = "BC")
+	static void SetSurfaceType(UPhysicalMaterial* Material, int32 Surface);
+
+	/** Joins two material nodes by the position of their pins. False when a pin does not exist. */
+	UFUNCTION(BlueprintCallable, Category = "BC")
+	static bool ConnectPins(UMaterialExpression* From, int32 Output, UMaterialExpression* To, int32 Input);
+
+	/** Names of the pins of a node, in order. Unnamed pins are empty. */
+	UFUNCTION(BlueprintCallable, Category = "BC")
+	static TArray<FString> GetInputPins(UMaterialExpression* Node);
+};

@@ -323,7 +323,10 @@ def cook():
         me.uv_layers.new(name='atlas'); s = me.uv_layers.new(name='src'); n = len(me.vertices); c = np.empty(n * 3); me.vertices.foreach_get('co', c); c = c.reshape(-1, 3) * 1000; c[:, 1] *= -1; c += np.array(OFF)
         li = np.empty(len(me.loops), int); me.loops.foreach_get('vertex_index', li)
         if nme in PROJ:
-            q = PROJ[nme]; u, v = q(c); u = u[li].copy(); v = v[li]
+            q = PROJ[nme]
+            if q == 'flat': fa = np.empty(n * 2, 'f'); me.attributes['flat'].data.foreach_get('vector', fa); u, v = fa.reshape(-1, 2).T.astype(float)
+            else: u, v = q(c)
+            u = u[li].copy(); v = v[li]
             if getattr(q, 'wrapped', 0):
                 for p in me.polygons:
                     r = range(p.loop_start, p.loop_start + p.loop_total); mx = max(u[i] for i in r)
@@ -368,7 +371,7 @@ def bake(objs, name, size, samples):
                 else: em.inputs[0].default_value = (*src[:3], 1)
                 t.links.new(em.outputs[0], outn.inputs['Surface'])
             else: t.links.new(g.b.outputs[0], outn.inputs['Surface'])
-        s.cycles.samples = samples if ch != 'normal' else 2; kit.select(objs); bpy.ops.object.bake(type='EMIT' if ch != 'normal' else 'NORMAL', margin=6, margin_type='EXTEND', use_clear=True); print('PASS', ch, time.time())
+        s.cycles.samples = samples if ch != 'normal' else 2; kit.select(objs); bpy.ops.object.bake(type='EMIT' if ch != 'normal' else 'NORMAL', margin=6, margin_type='EXTEND', use_clear=True); print('PASS', ch, time.time(), flush=True)
         for t, i in tmp: t.nodes.remove(i)
         img.filepath_raw = os.path.join(TMP, f'{name}_{ch}.' + ('png' if ch == 'normal' else 'jpg')); img.file_format = 'PNG' if ch == 'normal' else 'JPEG'; img.save(quality=94 if ch != 'normal' else 100); img.pack(); out[ch] = img
     return out
@@ -386,7 +389,13 @@ def join(objs, name):
     o = bpy.context.view_layer.objects.active; o.name = name; o.data.name = name; return o
 def finish(name, size=4096, pivots=None, empties=None, views=((-1.5, -.45, .5), (1.2, -1.2, .7)), tags=(), notes='', samples=2, margin=.0025, lods=(), matname=None, zoom=None, px=(900, 600)):
     """pivots {node:(x,f,z)} and empties {name:(x,f,z)} in authoring mm. A part with node '' joins the root mesh."""
-    size = int(os.environ.get('SIZE', size)); t0 = time.time(); pivots = pivots or {}; objs = cook(); solid = [o for o in objs if o.data.materials[0].name in SOCK]; unwrap(solid, margin); print('UNWRAP', time.time() - t0); im = bake(solid, name, size, samples); print('BAKED', time.time() - t0); bm = baked_material(matname or name, im)
+    size = int(os.environ.get('SIZE', size)); t0 = time.time(); pivots = pivots or {}; objs = cook(); solid = [o for o in objs if o.data.materials[0].name in SOCK]; unwrap(solid, margin); print('UNWRAP', round(time.time() - t0), flush=True); cps = []
+    for o in solid: c = o.copy(); c.data = o.data.copy(); bpy.context.collection.objects.link(c); cps.append(c)
+    one = join(cps, 'bake_copy')                       # one object bakes far faster than hundreds
+    for o in objs: o.hide_render = True
+    im = bake([one], name, size, samples); bpy.data.objects.remove(one)
+    for o in objs: o.hide_render = False
+    print('BAKED', round(time.time() - t0), flush=True); bm = baked_material(matname or name, im)
     for o in solid: o.data.materials.clear(); o.data.materials.append(bm)
     for o in objs:
         o.data.uv_layers.remove(o.data.uv_layers['src'])
@@ -424,7 +433,7 @@ def finish(name, size=4096, pivots=None, empties=None, views=((-1.5, -.45, .5), 
     print('TRIS', name, n, [kit.tris([o]) for o in L], 'size', sz)
     bpy.context.scene.cycles.use_denoising = True
     if os.environ.get('NOVIEW'): return
-    studio('wp_' + name, ms, px, views)
+    k = int(os.environ.get('VIEWS', 9)); studio('wp_' + name, ms, px, views[:k]); zoom = (zoom or [])[:k]
     if zoom: closeup(name, zoom)
     if os.environ.get('LODVIEW'):
         for o in ms: o.hide_render = True
@@ -436,9 +445,9 @@ def studio(name, objs, size=(1100, 620), views=((-1, -1, .5),), samples=40, floo
     ap = [(o.matrix_world @ Vector(c)).z for o in s.objects if o.type == 'MESH' and not o.hide_render for c in o.bound_box]
     def put(n, d): o = bpy.data.objects.new(n, d); s.collection.objects.link(o); made.append(o); return o
     if not s.world.node_tree: s.world.use_nodes = True
-    nt = s.world.node_tree; bg = next((n for n in nt.nodes if n.type == 'BACKGROUND'), None) or nt.nodes.new('ShaderNodeBackground'); on = next((n for n in nt.nodes if n.type == 'OUTPUT_WORLD'), None) or nt.nodes.new('ShaderNodeOutputWorld'); nt.links.new(bg.outputs[0], on.inputs[0]); bg.inputs[0].default_value = (.5, .56, .66, 1); bg.inputs[1].default_value = .35
+    nt = s.world.node_tree; bg = next((n for n in nt.nodes if n.type == 'BACKGROUND'), None) or nt.nodes.new('ShaderNodeBackground'); on = next((n for n in nt.nodes if n.type == 'OUTPUT_WORLD'), None) or nt.nodes.new('ShaderNodeOutputWorld'); nt.links.new(bg.outputs[0], on.inputs[0]); bg.inputs[0].default_value = (.5, .56, .66, 1); bg.inputs[1].default_value = .7
     def soft(v, sz, e, c, asp=1.):
-        l = bpy.data.lights.new('a', 'AREA'); l.shape = 'RECTANGLE'; l.size = sz * r; l.size_y = sz * r * asp; l.energy = e * r * r * 40; l.color = c; o = put('a', l); d = Vector(v).normalized(); o.location = mid + d * r * 4; o.rotation_euler = (d).to_track_quat('Z', 'Y').to_euler()
+        l = bpy.data.lights.new('a', 'AREA'); l.shape = 'RECTANGLE'; l.size = sz * r; l.size_y = sz * r * asp; l.energy = e * r * r * 130; l.color = c; o = put('a', l); d = Vector(v).normalized(); o.location = mid + d * r * 4; o.rotation_euler = (d).to_track_quat('Z', 'Y').to_euler()
     v0 = Vector(views[0]); sd = 1 if v0.x > 0 else -1
     for i, v in enumerate(views):
         for o in made: bpy.data.objects.remove(o)

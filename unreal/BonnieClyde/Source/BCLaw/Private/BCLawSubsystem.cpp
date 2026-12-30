@@ -1,5 +1,6 @@
 #include "BCLawSubsystem.h"
 
+#include "BCCollision.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
@@ -7,7 +8,7 @@
 #include "BCLawCustody.h"
 #include "BCLawDirector.h"
 #include "BCLawHunter.h"
-#include "BCLawOfficer.h"
+#include "BCLawMan.h"
 #include "BCLawPlayerComponent.h"
 #include "BCLawRoadNet.h"
 #include "BCLawSettings.h"
@@ -21,6 +22,10 @@
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCWorldGenInterface.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
@@ -81,30 +86,19 @@ void UBCLawSubsystem::StartUp()
 	{
 		return;
 	}
+	// Made by the game state from the list of services, before anything else begins.
+	StateComponent = GameState->FindComponentByClass<UBCLawStateComponent>();
+	if (!StateComponent.IsValid())
+	{
+		return;
+	}
 	bReady = true;
-	if (!RoadNet.IsValid())
-	{
-		RoadNet = MakeShared<FBCLawRoadNet>();
-	}
-	if (RoadNet->IsEmpty())
-	{
-		RoadNet->BuildFromData(*Data);
-	}
+	RoadNet = MakeShared<FBCLawRoadNet>(GetWorld());
 	WitnessDesk = MakeShared<FBCLawWitnesses>(*this);
 	Dispatch = MakeShared<FBCLawDirector>(*this);
 	Jail = MakeShared<FBCLawCustody>(*this);
 	Rumours = MakeShared<FBCLawCourts>(*this);
 	Hamer = MakeShared<FBCLawHunter>(*this);
-
-	UBCLawStateComponent* Component = GameState->FindComponentByClass<UBCLawStateComponent>();
-	if (!Component)
-	{
-		Component = NewObject<UBCLawStateComponent>(GameState, TEXT("LawState"));
-		Component->SetIsReplicated(true);
-		GameState->AddInstanceComponent(Component);
-		Component->RegisterComponent();
-	}
-	StateComponent = Component;
 
 	WitnessDesk->StartUp(*Data);
 	Rumours->StartUp(*Data);
@@ -169,6 +163,7 @@ void UBCLawSubsystem::Tick(float DeltaTime)
 		SlowIn = 6.f;
 		TickMemory();
 		Rumours->Tick();
+		ShareMood();
 	}
 	WitnessDesk->Tick(DeltaTime);
 	Jail->Tick(DeltaTime);
@@ -211,6 +206,18 @@ void UBCLawSubsystem::RefreshRoster()
 				Outlaws.Add(Id, Early);
 			}
 		}
+		else if (Id != Temporary && Outlaws.Contains(Temporary))
+		{
+			// Back in an old skin: whatever happened in the moments before is added to it.
+			TSharedPtr<FBCOutlaw> Early;
+			if (Outlaws.RemoveAndCopyValue(Temporary, Early) && Early.IsValid())
+			{
+				LeaveCrew(*Early);
+				FBCOutlaw* Old = FindOutlaw(Id);
+				Old->Personal = FMath::Max(Old->Personal, Early->Personal);
+				Old->Bounty += Early->Bounty;
+			}
+		}
 		TSharedPtr<FBCOutlaw>& Slot = Outlaws.FindOrAdd(Id);
 		if (!Slot.IsValid())
 		{
@@ -225,18 +232,30 @@ void UBCLawSubsystem::RefreshRoster()
 			{
 				Pair.Value->PlayerState = nullptr;
 				Pair.Value->bPlayer = false;
-				if (Pair.Value->Pawn.Get() == Player->GetPawn())
-				{
-					Pair.Value->Pawn = nullptr;
-				}
 			}
 		}
 		Outlaw.bPlayer = true;
 		Outlaw.PlayerState = PlayerState;
+		// The person, also while the controller possesses a car.
 		APawn* Pawn = Player->GetPawn();
+		if (const IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(Player->GetOwner()))
+		{
+			if (APawn* Person = Controls->GetPlayerCharacter())
+			{
+				Pawn = Person;
+			}
+		}
 		const bool bNewPawn = Pawn && Outlaw.Pawn.Get() != Pawn;
 		Outlaw.Pawn = Pawn;
 		Present.Add(Id);
+		for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Outlaws)
+		{
+			// One body, one name.
+			if (Pawn && Pair.Key != Id && Pair.Value->Pawn.Get() == Pawn)
+			{
+				Pair.Value->Pawn = nullptr;
+			}
+		}
 
 		if (!PlayerState->FindComponentByClass<UBCLawPlayerComponent>())
 		{
@@ -259,7 +278,7 @@ void UBCLawSubsystem::RefreshRoster()
 		{
 			continue;
 		}
-		if (const ABCLawOfficer* Officer = Cast<ABCLawOfficer>(Pawn))
+		if (const FBCLawMan* Officer = Dispatch->FindMan(Pawn))
 		{
 			if (Officer->IsActive())
 			{
@@ -426,10 +445,6 @@ bool UBCLawSubsystem::IsLaw(const AActor* Actor)
 	{
 		return false;
 	}
-	if (Mutable->IsA<ABCLawOfficer>())
-	{
-		return true;
-	}
 	if (const IBCLawWitnessInterface* Witness = BCLaw::Find<IBCLawWitnessInterface>(Mutable))
 	{
 		return Witness->IsLawman();
@@ -437,43 +452,24 @@ bool UBCLawSubsystem::IsLaw(const AActor* Actor)
 	if (const IBCLawVehicleInterface* Vehicle = BCLaw::Find<IBCLawVehicleInterface>(Mutable))
 	{
 		const APawn* Driver = Vehicle->GetVehicleDriver();
-		return Driver && Driver->IsA<ABCLawOfficer>();
+		return Driver && Driver != Mutable && IsLaw(Driver);
 	}
 	return false;
 }
 
-bool UBCLawSubsystem::MayPoliceDamage(AActor* Actor)
+void UBCLawSubsystem::LetSpeak(AActor* Person, const TCHAR* Line)
 {
-	if (!IsValid(Actor) || IsLaw(Actor))
+	if (IBCAIPerson* Speaker = Cast<IBCAIPerson>(Person))
 	{
-		return false;
+		Speaker->Say(FString(Line));
 	}
-	if (const IBCLawVehicleInterface* Vehicle = BCLaw::Find<IBCLawVehicleInterface>(Actor))
-	{
-		// A car is fair game only while somebody wanted is in it.
-		TArray<APawn*> Occupants;
-		Vehicle->GetVehicleOccupants(Occupants);
-		if (Occupants.IsEmpty())
-		{
-			return true;
-		}
-		for (APawn* Occupant : Occupants)
-		{
-			const FBCOutlaw* Outlaw = OutlawOf(Occupant);
-			if (Outlaw && HeatOf(*Outlaw) >= 1.f)
-			{
-				return true;
-			}
-		}
-		const FBCOutlaw* Driver = OutlawOf(Actor);
-		return Driver && HeatOf(*Driver) >= 1.f;
-	}
-	if (const APawn* Pawn = Cast<APawn>(Actor))
-	{
-		const FBCOutlaw* Outlaw = OutlawOf(Pawn);
-		return Outlaw && HeatOf(*Outlaw) >= 1.f && Outlaw->Custody == EBCCustody::Free;
-	}
-	return true;
+}
+
+bool UBCLawSubsystem::IsCitizen(AActor* Actor)
+{
+	// Nobody rings the sheriff over a dead gangster.
+	const IBCAIPerson* Person = Cast<IBCAIPerson>(Actor);
+	return Cast<APawn>(Actor) && !BCLaw::Find<IBCLawVehicleInterface>(Actor) && (!Person || (Person->GetFaction() != EBCAIFaction::Criminal && Person->GetFaction() != EBCAIFaction::Gang));
 }
 
 float UBCLawSubsystem::Mod(const FBCOutlaw& Outlaw, const TCHAR* Key)
@@ -682,7 +678,7 @@ void UBCLawSubsystem::AddFederal(FBCOutlaw& Outlaw, float Amount)
 	}
 }
 
-void UBCLawSubsystem::ApplyReport(FBCLawIncident& Incident, const TMap<FName, FBCLawLook>& Named, ABCLawOfficer* DirectWitness, const FString& Via)
+void UBCLawSubsystem::ApplyReport(FBCLawIncident& Incident, const TMap<FName, FBCLawLook>& Named, AActor* DirectWitness, const FString& Via)
 {
 	TArray<FBCOutlaw*> Principals;
 	const FBCCrimeSpec* WorstCrime = nullptr;
@@ -856,18 +852,19 @@ bool UBCLawSubsystem::CanSee(const AActor* Observer, const FBCOutlaw& Outlaw) co
 	const double Metres = FVector::Dist(Observer->GetActorLocation(), Pawn->GetActorLocation()) / 100.0;
 	const float Heat = HeatOf(Outlaw);
 	const bool bHot = Now() - Outlaw.SeenTime < 4.0;
-	float Visible = FMath::Clamp(Body.Visibility, 0.05f, 1.f);
-	if (Body.bCrouching && !Car)
+	// Posture and cover come from the character; darkness, corn and reeds from here.
+	float Visible = FMath::Clamp(Body.Visibility, 0.05f, 1.f) * (IsNight() ? (Car ? 0.75f : 0.5f) : 1.f);
+	if (const UBCWorldMapBase* Map = !Car && Body.bCrouching ? UBCWorldMapBase::Get(this) : nullptr)
 	{
-		Visible *= 0.6f;
+		Visible *= 1.f - 0.8f * FMath::Clamp(Map->GetConcealment(Pawn->GetActorLocation().X, Pawn->GetActorLocation().Y), 0.f, 1.f);
 	}
 	const float Range = (Car ? 150.f : 92.f) * (0.28f + 0.72f * Visible) * (bHot ? 1.35f : 1.f);
 	if (Metres > Range)
 	{
 		return false;
 	}
-	const ABCLawOfficer* Officer = Cast<ABCLawOfficer>(Observer);
-	const AActor* OwnCar = Officer ? Officer->GetCar() : nullptr;
+	const IBCAITarget* Eyes = Cast<IBCAITarget>(Observer);
+	const AActor* OwnCar = Eyes ? Eyes->GetCurrentVehicle() : nullptr;
 	if (Metres > 5.0 && !bHot)
 	{
 		const FVector Facing = OwnCar ? OwnCar->GetActorForwardVector() : Observer->GetActorForwardVector();
@@ -895,7 +892,7 @@ bool UBCLawSubsystem::CanSee(const AActor* Observer, const FBCOutlaw& Outlaw) co
 	const FVector Eye = Observer->GetActorLocation() + FVector(0.0, 0.0, OwnCar ? 40.0 : 65.0);
 	const FVector Aim = Pawn->GetActorLocation() + FVector(0.0, 0.0, Body.bCrouching ? 10.0 : 55.0);
 	FHitResult Hit;
-	if (!GetWorld()->LineTraceSingleByChannel(Hit, Eye, Aim, ECC_Visibility, Query))
+	if (!GetWorld()->LineTraceSingleByChannel(Hit, Eye, Aim, BCCollision::Sight, Query))
 	{
 		return true;
 	}
@@ -917,7 +914,7 @@ void UBCLawSubsystem::TickSight(float DeltaTime)
 	for (int32 Index = 0; Index < Turn && SightBudget >= 1.f; ++Index)
 	{
 		APawn* Observer = Observers[ObserverCursor++ % Count].Get();
-		ABCLawOfficer* Officer = Cast<ABCLawOfficer>(Observer);
+		const FBCLawMan* Officer = Dispatch->FindMan(Observer);
 		if (!Observer || (Officer && !Officer->IsActive()))
 		{
 			continue;
@@ -928,7 +925,7 @@ void UBCLawSubsystem::TickSight(float DeltaTime)
 		for (const FName Id : Ids)
 		{
 			FBCOutlaw* Outlaw = FindOutlaw(Id);
-			if (!Outlaw || !Outlaw->Pawn.IsValid() || Outlaw->Custody != EBCCustody::Free || Time < Outlaw->SafeUntil)
+			if (!Outlaw || !Outlaw->Pawn.IsValid() || Outlaw->IsAway() || Outlaw->Custody != EBCCustody::Free || Time < Outlaw->SafeUntil)
 			{
 				continue;
 			}
@@ -939,7 +936,8 @@ void UBCLawSubsystem::TickSight(float DeltaTime)
 				continue;
 			}
 			const FVector2D* Remembered = Outlaw->Memory.Find(Outlaw->Region);
-			const bool bHunting = Officer && Officer->bHunterMan;
+			// Hamer's men know a wanted face without a bulletin. Somebody the law has never named is nothing to them either.
+			const bool bHunting = Officer && Officer->bHunterMan && (Outlaw->Bounty > 0.f || Outlaw->Federal > 0.f);
 			const bool bArmed = BodyOf(*Outlaw).bWeaponOut;
 			if (Heat < 1.f && !Remembered && !bHunting && !bArmed && Outlaw->Bounty <= 0.f)
 			{
@@ -961,7 +959,7 @@ void UBCLawSubsystem::TickSight(float DeltaTime)
 				}
 				const float Near = FMath::Clamp(1.9f - static_cast<float>(Metres) / 42.f, 0.12f, 1.9f);
 				const float Alert = (0.45f + 0.16f * Heat) * (Heat >= 1.f && Metres < 14.0 ? 1.7f : 1.f) * (Time - Outlaw->LastShot < 4.0 ? 3.f : 1.f);
-				Outlaw->Recognition = FMath::Min(1.2f, Outlaw->Recognition + Step * Match(*Outlaw) * Interest * Near * Alert * Difficulty() * Mod(*Outlaw, TEXT("detection")));
+				Outlaw->Recognition = FMath::Min(1.2f, Outlaw->Recognition + Step * Match(*Outlaw) * Interest * Near * Alert * Difficulty());
 				bKnown = Outlaw->Recognition >= 1.f;
 			}
 			if (!bKnown)
@@ -972,16 +970,13 @@ void UBCLawSubsystem::TickSight(float DeltaTime)
 			{
 				if (bHunting)
 				{
-					Hamer->Tripped(*Outlaw, *Officer);
+					Hamer->Tripped(*Outlaw, *Observer, Officer->UnitId);
 				}
 				else
 				{
 					const bool bOnlyArmed = bArmed && !Remembered && Outlaw->Bounty <= 0.f;
 					WitnessDesk->Record(BCLawTables::GetCrime(bOnlyArmed ? FName(TEXT("brandish")) : FName(TEXT("suspicion"))), *Outlaw, nullptr, Outlaw->Pawn->GetActorLocation(), 1.6f, NAME_None);
-					if (Officer)
-					{
-						Officer->Say(bOnlyArmed ? TEXT("Put that gun down, slow!") : TEXT("I know that face. Hold it!"));
-					}
+					LetSpeak(Observer, bOnlyArmed ? TEXT("Put that gun down, slow!") : TEXT("I know that face. Hold it!"));
 				}
 				Outlaw->Recognition = 0.6f;
 				if (Outlaw->Shown < 1.f)
@@ -989,11 +984,7 @@ void UBCLawSubsystem::TickSight(float DeltaTime)
 					continue;
 				}
 			}
-			if (Officer)
-			{
-				Officer->Saw.Add(Id, Time);
-			}
-			Spot(*Outlaw, Officer);
+			Spot(*Outlaw, Observer);
 		}
 	}
 	for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Outlaws)
@@ -1005,7 +996,7 @@ void UBCLawSubsystem::TickSight(float DeltaTime)
 	}
 }
 
-void UBCLawSubsystem::Spot(FBCOutlaw& Outlaw, ABCLawOfficer* By)
+void UBCLawSubsystem::Spot(FBCOutlaw& Outlaw, AActor* By)
 {
 	const APawn* Pawn = Outlaw.Pawn.Get();
 	if (Outlaw.Shown < 1.f || !Pawn)
@@ -1023,7 +1014,7 @@ void UBCLawSubsystem::Spot(FBCOutlaw& Outlaw, ABCLawOfficer* By)
 		if (By)
 		{
 			static const TCHAR* Calls[] = { TEXT("There they go!"), TEXT("I see 'em!"), TEXT("Over yonder!") };
-			By->Say(Calls[FMath::RandHelper(UE_ARRAY_COUNT(Calls))]);
+			LetSpeak(By, Calls[FMath::RandHelper(UE_ARRAY_COUNT(Calls))]);
 		}
 	}
 	Outlaw.bSearching = false;
@@ -1035,7 +1026,8 @@ void UBCLawSubsystem::Spot(FBCOutlaw& Outlaw, ABCLawOfficer* By)
 	Outlaw.LastVelocity = Car ? Car->GetVelocity() : Pawn->GetVelocity();
 	const FBCLawLook Look = LookOf(Outlaw);
 	Describe(Outlaw, Look, !Look.bMasked);
-	if (By && By->bHunterMan)
+	const FBCLawMan* Man = Dispatch->FindMan(By);
+	if (Man && Man->bHunterMan)
 	{
 		Hamer->NoteSighting();
 	}
@@ -1095,7 +1087,7 @@ void UBCLawSubsystem::TickSearch(FBCOutlaw& Outlaw, float DeltaTime)
 		BeginSearch(Outlaw, Outlaw.LastSeen);
 	}
 	const APawn* Pawn = Outlaw.Pawn.Get();
-	if (!Pawn)
+	if (!Pawn || Outlaw.IsAway())
 	{
 		// Connection lost: the search waits with them.
 		return;
@@ -1277,7 +1269,7 @@ FBCOutlaw* UBCLawSubsystem::TargetFor(const FVector& From, FName Region, bool bC
 	{
 		FBCOutlaw& Outlaw = *Pair.Value;
 		const APawn* Pawn = Outlaw.Pawn.Get();
-		if (!Pawn || Outlaw.Shown < 1.f || Outlaw.Custody != EBCCustody::Free || (!bCrossesLines && Outlaw.Region != Region))
+		if (!Pawn || Outlaw.IsAway() || Outlaw.Shown < 1.f || Outlaw.Custody != EBCCustody::Free || (!bCrossesLines && Outlaw.Region != Region))
 		{
 			continue;
 		}
@@ -1333,7 +1325,7 @@ bool UBCLawSubsystem::IsUnseen(const FVector& Where, float MinimumMetres) const
 		}
 		FCollisionQueryParams Query(SCENE_QUERY_STAT(BCLawUnseen), false, Controller->GetPawn());
 		FHitResult Hit;
-		if (!GetWorld()->LineTraceSingleByChannel(Hit, Eye, Head, ECC_Visibility, Query))
+		if (!GetWorld()->LineTraceSingleByChannel(Hit, Eye, Head, BCCollision::Sight, Query))
 		{
 			return false;
 		}
@@ -1343,16 +1335,14 @@ bool UBCLawSubsystem::IsUnseen(const FVector& Where, float MinimumMetres) const
 
 bool UBCLawSubsystem::FindGround(FVector& InOutPoint) const
 {
-	FHitResult Hit;
-	const FVector Top(InOutPoint.X, InOutPoint.Y, 60000.0);
-	const FVector Bottom(InOutPoint.X, InOutPoint.Y, -30000.0);
-	FCollisionQueryParams Query(SCENE_QUERY_STAT(BCLawGround), false);
-	if (GetWorld()->LineTraceSingleByChannel(Hit, Top, Bottom, ECC_WorldStatic, Query) && Hit.ImpactNormal.Z > 0.6)
+	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(this);
+	if (!Map || !Map->IsReady())
 	{
-		InOutPoint = Hit.ImpactPoint;
-		return true;
+		return false;
 	}
-	return false;
+	InOutPoint.Z = Map->GetGroundHeight(InOutPoint.X, InOutPoint.Y);
+	FBCWaterSample Water;
+	return !Map->GetWater(InOutPoint, Water) || Water.Depth < 40.f;
 }
 
 // ---- Voices
@@ -1384,14 +1374,13 @@ void UBCLawSubsystem::Raise(const TCHAR* Tag, AActor* Instigator, AActor* Target
 
 bool UBCLawSubsystem::TakeMoney(FBCOutlaw& Outlaw, int64 Cents, const TCHAR* Reason)
 {
+	// The player state announces the change itself; the reason is for whoever keeps the books.
 	ABCPlayerState* Player = Cast<ABCPlayerState>(Outlaw.PlayerState.Get());
-	if (!Player || Cents < 0 || Player->Money < Cents)
+	if (!Player || Cents < 0 || !Player->AddMoney(-Cents))
 	{
 		return false;
 	}
-	Player->Money -= Cents;
-	Player->ForceNetUpdate();
-	Raise(TEXT("BC.Event.Money"), Outlaw.GetPawn(), nullptr, Outlaw.LastSeen, FName(Reason), -static_cast<float>(Cents));
+	Raise(TEXT("BC.Event.Law.Paid"), Outlaw.GetPawn(), nullptr, Outlaw.LastSeen, FName(Reason), static_cast<float>(Cents));
 	return true;
 }
 
@@ -1432,7 +1421,7 @@ void UBCLawSubsystem::ReportCrime(const FBCCrimeReport& Report)
 		return;
 	}
 	FBCOutlaw* Offender = OutlawOf(Report.Offender);
-	if (!Offender || Offender->Custody == EBCCustody::Jailed)
+	if (!Offender || Offender->IsAway() || Offender->Custody == EBCCustody::Jailed)
 	{
 		return;
 	}
@@ -1539,25 +1528,31 @@ void UBCLawSubsystem::ClearHeat(const APlayerState* Player)
 	}
 }
 
-void UBCLawSubsystem::SetSuppressed(FName Reason, bool bSuppressed)
+void UBCLawSubsystem::SetSuppressed(FName Reason, bool bSuppressed, const APlayerState* Who)
 {
+	FBCOutlaw* Outlaw = Who ? OutlawOfPlayer(Who) : nullptr;
+	if (Who && !Outlaw)
+	{
+		return;
+	}
+	TSet<FName>& Reasons = Outlaw ? Outlaw->SuppressedBy : SuppressedBy;
 	if (bSuppressed)
 	{
-		SuppressedBy.Add(Reason);
+		Reasons.Add(Reason);
 	}
 	else
 	{
-		SuppressedBy.Remove(Reason);
+		Reasons.Remove(Reason);
 	}
 }
 
-void UBCLawSubsystem::OnOfficerHurt(ABCLawOfficer& Officer, AActor* Source, bool bDied)
+void UBCLawSubsystem::OnOfficerHurt(FBCLawMan& Officer, AActor* Source, bool bDied)
 {
 	if (!bReady)
 	{
 		return;
 	}
-	if (Officer.bWithdrawn && Officer.bHunterMan)
+	if (Officer.bEssential && (bDied || Officer.GetHealthShare() < 0.3f))
 	{
 		Hamer->NoteHurt();
 	}
@@ -1585,36 +1580,13 @@ void UBCLawSubsystem::OnOfficerHurt(ABCLawOfficer& Officer, AActor* Source, bool
 	FBCCrimeReport Report;
 	Report.Crime = bDied ? FName(TEXT("murder_cop")) : FName(TEXT("assault_cop"));
 	Report.Offender = Source;
-	Report.Victim = &Officer;
+	Report.Victim = Officer.Pawn.Get();
 	Report.Location = Officer.GetActorLocation();
 	ReportCrime(Report);
 	// Whoever is shot at knows where it came from.
 	if (Outlaw->Shown >= 1.f)
 	{
-		Officer.Saw.Add(Outlaw->Id, Now());
-		Spot(*Outlaw, bDied ? nullptr : &Officer);
-	}
-}
-
-void UBCLawSubsystem::RegisterRoad(const TArray<FVector>& Points, float Width, bool bDirt)
-{
-	if (!bRoadsRegistered)
-	{
-		bRoadsRegistered = true;
-		if (!RoadNet.IsValid())
-		{
-			RoadNet = MakeShared<FBCLawRoadNet>();
-		}
-		RoadNet->Reset();
-	}
-	RoadNet->AddRoad(Points, Width, bDirt);
-}
-
-void UBCLawSubsystem::FinishRoads()
-{
-	if (RoadNet.IsValid())
-	{
-		RoadNet->Finish();
+		Spot(*Outlaw, bDied ? nullptr : Officer.Pawn.Get());
 	}
 }
 
@@ -1667,6 +1639,12 @@ void UBCLawSubsystem::ListenToEvents()
 	Listen(TEXT("BC.Event.Combat.Death"), &UBCLawSubsystem::OnDeathEvent);
 	Listen(TEXT("BC.Event.Combat.Damage"), &UBCLawSubsystem::OnDamageEvent);
 	Listen(TEXT("BC.Event.Combat.Explosion"), &UBCLawSubsystem::OnExplosionEvent);
+	Listen(TEXT("BC.Event.Combat.Surrendered"), &UBCLawSubsystem::OnSurrenderEvent);
+	Listen(TEXT("BC.Event.Combat.Revived"), &UBCLawSubsystem::OnRevivedEvent);
+	Listen(TEXT("BC.Event.Character.Revived"), &UBCLawSubsystem::OnRevivedEvent);
+	Listen(TEXT("BC.Event.AI.Arrest"), &UBCLawSubsystem::OnArrestEvent);
+	Listen(TEXT("BC.Event.Vehicle.HitPerson"), &UBCLawSubsystem::OnRunOverEvent);
+	Listen(TEXT("BC.Event.Interaction.BagTaken"), &UBCLawSubsystem::OnBagEvent);
 	Listen(TEXT("BC.Event.Robbery.Start"), &UBCLawSubsystem::OnRobberyEvent);
 }
 
@@ -1702,8 +1680,13 @@ void UBCLawSubsystem::OnShotEvent(const FBCEvent& Event)
 
 void UBCLawSubsystem::OnDamageEvent(const FBCEvent& Event)
 {
-	// Officers report their own wounds. Outlaws hurting each other is their business.
-	if (!Cast<APawn>(Event.Target) || Cast<ABCLawOfficer>(Event.Target) || OutlawOf(Event.Target))
+	if (FBCLawMan* Officer = Dispatch->FindMan(Event.Target))
+	{
+		OnOfficerHurt(*Officer, Event.Instigator, false);
+		return;
+	}
+	// Outlaws hurting each other is their business.
+	if (!IsCitizen(Event.Target) || OutlawOf(Event.Target))
 	{
 		return;
 	}
@@ -1718,7 +1701,12 @@ void UBCLawSubsystem::OnDamageEvent(const FBCEvent& Event)
 
 void UBCLawSubsystem::OnDeathEvent(const FBCEvent& Event)
 {
-	if (!Cast<APawn>(Event.Target) || Cast<ABCLawOfficer>(Event.Target) || OutlawOf(Event.Target))
+	if (FBCLawMan* Officer = Dispatch->FindMan(Event.Target))
+	{
+		OnOfficerHurt(*Officer, Event.Instigator, true);
+		return;
+	}
+	if (!IsCitizen(Event.Target) || OutlawOf(Event.Target))
 	{
 		return;
 	}
@@ -1749,6 +1737,85 @@ void UBCLawSubsystem::OnRobberyEvent(const FBCEvent& Event)
 	Report.Location = Event.Position;
 	Report.LocationId = Event.Name;
 	ReportCrime(Report);
+}
+
+void UBCLawSubsystem::OnRunOverEvent(const FBCEvent& Event)
+{
+	if (Event.Amount < 3.f)
+	{
+		return;
+	}
+	if (FBCLawMan* Officer = Dispatch->FindMan(Event.Target))
+	{
+		OnOfficerHurt(*Officer, Event.Instigator, false);
+		return;
+	}
+	FBCCrimeReport Report;
+	Report.Crime = TEXT("hit_and_run");
+	Report.Offender = Event.Instigator;
+	Report.Victim = Event.Target;
+	Report.Location = Event.Position;
+	ReportCrime(Report);
+}
+
+void UBCLawSubsystem::OnSurrenderEvent(const FBCEvent& Event)
+{
+	if (FBCOutlaw* Outlaw = OutlawOf(Event.Target))
+	{
+		Jail->Surrender(*Outlaw);
+	}
+}
+
+void UBCLawSubsystem::OnRevivedEvent(const FBCEvent& Event)
+{
+	if (Event.Instigator && Event.Target)
+	{
+		ReportHelp(Event.Instigator, Event.Target, EBCLawHelp::Revived);
+	}
+}
+
+void UBCLawSubsystem::OnArrestEvent(const FBCEvent& Event)
+{
+	if (FBCOutlaw* Outlaw = OutlawOf(Event.Instigator))
+	{
+		Jail->Take(*Outlaw, Cast<APawn>(Event.Target));
+	}
+}
+
+void UBCLawSubsystem::OnBagEvent(const FBCEvent& Event)
+{
+	// Carrying out the money of a robbery that is still being talked about.
+	FBCOutlaw* Carrier = OutlawOf(Event.Instigator);
+	for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Outlaws)
+	{
+		const FBCOutlaw& Robber = *Pair.Value;
+		if (Carrier && &Robber != Carrier && Robber.Shown >= 1.f && Robber.Pawn.IsValid() && (Robber.CrewId == 0 || Robber.CrewId != Carrier->CrewId) && FVector::Dist(Robber.Pawn->GetActorLocation(), Event.Position) < 8000.0)
+		{
+			ReportHelp(Event.Instigator, Robber.Pawn.Get(), EBCLawHelp::CarriedLoot);
+			return;
+		}
+	}
+}
+
+void UBCLawSubsystem::ShareMood() const
+{
+	IBCAIService* People = IBCAIService::Get(this);
+	if (!People)
+	{
+		return;
+	}
+	float Fame = 0.f;
+	float Heat = 0.f;
+	for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Outlaws)
+	{
+		if (Pair.Value->bPlayer)
+		{
+			Fame = FMath::Max(Fame, Rumours->BestFame(Pair.Key));
+			Heat = FMath::Max(Heat, Pair.Value->Shown);
+		}
+	}
+	// Sympathy is asked for town by town through GetOpinion; half is the middle it starts from.
+	People->SetPublicMood(Fame, 0.5f, FMath::FloorToInt32(Heat));
 }
 
 // ---- Save
@@ -1857,7 +1924,7 @@ bool UBCLawSubsystem::ImportSave(const FString& Json)
 			{
 				for (const auto& Pair : (*Memory)->Values)
 				{
-					Outlaw.Memory.Add(FName(*FString(Pair.Key)), FVector2D(Pair.Value->AsNumber(), Day()));
+					Outlaw.Memory.Add(FName(*Pair.Key), FVector2D(Pair.Value->AsNumber(), Day()));
 				}
 			}
 			FString JailId;
@@ -1877,7 +1944,7 @@ bool UBCLawSubsystem::ImportSave(const FString& Json)
 		TMap<FName, double> Saved;
 		for (const auto& Pair : (*Lines)->Values)
 		{
-			Saved.Add(FName(*FString(Pair.Key)), Pair.Value->AsNumber());
+			Saved.Add(FName(*Pair.Key), Pair.Value->AsNumber());
 		}
 		WitnessDesk->RestoreCuts(Saved);
 	}

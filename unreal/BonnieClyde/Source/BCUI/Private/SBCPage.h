@@ -1,0 +1,140 @@
+#pragma once
+
+#include "BCUIStyle.h"
+#include "CoreMinimal.h"
+#include "Interfaces/BCUIInterface.h"
+#include "Widgets/DeclarativeSyntaxSupport.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/SCompoundWidget.h"
+
+class SScrollBox;
+class UBCUISubsystem;
+
+enum class EBCButton : uint8
+{
+	/** A line of print that is marked when chosen. */
+	Line,
+	/** A red block with cream letters. */
+	Block,
+	/** Cream letters on a dark page. */
+	Dark
+};
+
+/** A button for mouse, keys and gamepad alike. */
+class SBCButton : public SButton
+{
+public:
+	SLATE_BEGIN_ARGS(SBCButton) : _Look(EBCButton::Line), _On(false), _Padding(FMargin(14.f, 7.f)) {}
+		SLATE_DEFAULT_SLOT(FArguments, Content)
+		SLATE_ARGUMENT(EBCButton, Look)
+		/** Chosen for good, such as the open tab. */
+		SLATE_ARGUMENT(bool, On)
+		SLATE_ARGUMENT(FMargin, Padding)
+		SLATE_ARGUMENT(TFunction<void()>, Press)
+		/** The pointer or the focus came to it. */
+		SLATE_ARGUMENT(TFunction<void()>, Lit)
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& Args);
+
+	virtual FReply OnFocusReceived(const FGeometry& MyGeometry, const FFocusEvent& InFocusEvent) override;
+	virtual void OnMouseEnter(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
+
+private:
+	FReply Pressed();
+	FSlateColor GetBack() const;
+
+	TFunction<void()> Press;
+	TFunction<void()> Lit;
+	EBCButton Look = EBCButton::Line;
+	bool bOn = false;
+};
+
+/** Takes the focus from CommonUI and hands it to the page inside. */
+class SBCFocusBox : public SCompoundWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SBCFocusBox) {}
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& Args) {}
+	void SetContent(const TSharedRef<SWidget>& NewContent);
+	virtual bool SupportsKeyboardFocus() const override { return true; }
+	virtual FReply OnFocusReceived(const FGeometry& MyGeometry, const FFocusEvent& InFocusEvent) override;
+
+private:
+	TWeakPtr<SWidget> Inside;
+};
+
+/** A page: builds itself from what the modules say, again whenever that changes, and keeps the focus where it was. */
+class SBCPage : public SCompoundWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SBCPage) {}
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& Args, UBCUISubsystem& InOwner, EBCUIPage InKind);
+	void Rebuild();
+	/** The page was closed or covered. */
+	virtual void Left() {}
+
+	virtual bool SupportsKeyboardFocus() const override { return true; }
+	virtual FReply OnFocusReceived(const FGeometry& MyGeometry, const FFocusEvent& InFocusEvent) override;
+	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
+	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
+
+protected:
+	using EFace = BCStyle::EFace;
+
+	virtual void Prepare() {}
+	virtual TSharedRef<SWidget> Build() = 0;
+	/** Every frame. */
+	virtual void Refresh(float DeltaTime) {}
+	/** Shoulder buttons: the next or the previous tab. */
+	virtual void Step(int32 Direction) {}
+	virtual void Back();
+
+	static TSharedRef<SWidget> Words(const FString& Text, EFace Face, float Size, const FLinearColor& Colour = BCStyle::Ink, ETextJustify::Type Justify = ETextJustify::Left, bool bWrap = false);
+	/** Asked every frame. */
+	static TSharedRef<SWidget> LiveWords(TFunction<FString()> Text, EFace Face, float Size, const FLinearColor& Colour = BCStyle::Ink, ETextJustify::Type Justify = ETextJustify::Left, bool bWrap = false);
+	static TSharedRef<SWidget> Picture(FName Name, float Width, float Height, const FLinearColor& Tint = FLinearColor::White);
+	/** One thick line, or a thick and a thin one. */
+	static TSharedRef<SWidget> Rule(bool bDouble = false, const FLinearColor& Colour = BCStyle::Ink);
+	/** Key is the button's name on this page: the focus finds it again after a rebuild. */
+	TSharedRef<SWidget> Button(FName Key, const TSharedRef<SWidget>& Content, TFunction<void()> Press, bool bEnabled = true, EBCButton Look = EBCButton::Line, TFunction<void()> Lit = nullptr, bool bOn = false);
+	TSharedRef<SWidget> TextButton(FName Key, const FString& Label, TFunction<void()> Press, bool bEnabled = true, EBCButton Look = EBCButton::Block, float Size = 15.f);
+	TSharedRef<SWidget> KeyHint(FName InputAction, const FString& Label) const;
+	TSharedRef<SWidget> Tabs(const TArray<FString>& Names, int32 Now, TFunction<void(int32)> Pick);
+	/** A sheet of paper in the middle of a darkened world. Footer may be the null widget. */
+	TSharedRef<SWidget> Sheet(float Width, float Height, const FString& Title, const FString& Sub, const TSharedRef<SWidget>& Body, const TSharedRef<SWidget>& Footer, FName PaperName = TEXT("sheet")) const;
+	static TSharedRef<SScrollBox> Scroll();
+	/** Which button gets the focus when the page opens. */
+	void SetFirst(FName Key) { if (LastKey.IsNone()) { LastKey = Key; } }
+	void FocusLater(FName Key) { LastKey = Key; bFocusSoon = true; }
+	void RebuildLater() { bRebuildSoon = true; }
+
+	UBCUISubsystem* UI() const { return Owner.Get(); }
+
+	TWeakObjectPtr<UBCUISubsystem> Owner;
+	EBCUIPage Kind = EBCUIPage::None;
+
+private:
+	TSharedPtr<SWidget> FindFocus() const;
+
+	TMap<FName, TWeakPtr<SWidget>> Buttons;
+	TArray<FName> Order;
+	FName LastKey;
+	bool bFocusSoon = false;
+	bool bRebuildSoon = false;
+};
+
+namespace BCPages
+{
+	TSharedRef<SBCPage> Make(EBCUIPage Page, UBCUISubsystem& Owner);
+
+	// One file each
+	TSharedPtr<SBCPage> MakeFront(EBCUIPage Page, UBCUISubsystem& Owner);
+	TSharedPtr<SBCPage> MakeGame(EBCUIPage Page, UBCUISubsystem& Owner);
+	TSharedPtr<SBCPage> MakeSettings(EBCUIPage Page, UBCUISubsystem& Owner);
+	TSharedPtr<SBCPage> MakePhoto(EBCUIPage Page, UBCUISubsystem& Owner);
+}

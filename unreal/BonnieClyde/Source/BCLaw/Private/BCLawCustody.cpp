@@ -4,18 +4,18 @@
 #include "BCGameFramework.h"
 #include "BCLawCourts.h"
 #include "BCLawDirector.h"
-#include "BCLawOfficer.h"
-#include "BCLawPlayerComponent.h"
-#include "BCLawProps.h"
+#include "BCLawMan.h"
 #include "BCLawSettings.h"
 #include "BCLawSubsystem.h"
 #include "BCLawWitnesses.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerState.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 
 namespace BCLawJail
 {
@@ -23,8 +23,6 @@ namespace BCLawJail
 	/** Seconds of quiet work per pin. */
 	constexpr float PinSeconds = 6.f;
 	constexpr float ChoiceSeconds = 8.f;
-	constexpr float FreeCuffsSeconds = 3.f;
-	constexpr float FreeCellSeconds = 6.f;
 
 	static const FBCLocation* Location(const UBCLawSubsystem& Law, FName Id)
 	{
@@ -46,38 +44,45 @@ void FBCLawCustody::SetState(FBCOutlaw& Outlaw, EBCCustody Custody)
 
 // ---- Hands on
 
-void FBCLawCustody::Touch(FBCOutlaw& Outlaw, ABCLawOfficer& Officer, float DeltaTime)
+void FBCLawCustody::Touch(FBCOutlaw& Outlaw, FBCLawMan& Officer, float DeltaTime)
 {
 	if (Outlaw.Custody != EBCCustody::Free || Outlaw.Shown < 1.f || Law.Now() < Outlaw.SafeUntil)
 	{
 		return;
 	}
 	// Two men do not cuff twice as fast.
-	if (Outlaw.ArrestTouched >= Law.Now() - UE_SMALL_NUMBER && Outlaw.Captor.IsValid() && Outlaw.Captor.Get() != &Officer)
+	if (Outlaw.ArrestTouched >= Law.Now() - UE_SMALL_NUMBER && Outlaw.Captor.IsValid() && Outlaw.Captor.Get() != Officer.Pawn.Get())
 	{
 		return;
 	}
 	const bool bEasy = Outlaw.bGaveUp || UBCLawSubsystem::BodyOf(Outlaw).bDown;
-	Outlaw.Captor = &Officer;
+	Outlaw.Captor = Officer.Pawn;
 	Outlaw.ArrestTouched = Law.Now();
 	Outlaw.ArrestProgress += DeltaTime / (bEasy ? 1.1f : 2.4f);
 	if (Outlaw.ArrestProgress >= 1.f)
 	{
-		Take(Outlaw, Officer);
+		Take(Outlaw, Officer.Pawn.Get());
 	}
 }
 
-void FBCLawCustody::Take(FBCOutlaw& Outlaw, ABCLawOfficer& Officer)
+void FBCLawCustody::Take(FBCOutlaw& Outlaw, APawn* Officer)
 {
+	if (Outlaw.Custody != EBCCustody::Free || Outlaw.Shown < 1.f || !Officer || !Outlaw.Pawn.IsValid())
+	{
+		return;
+	}
 	UBCLawSubsystem::PutOutOfCar(Outlaw);
 	Outlaw.ArrestProgress = 0.f;
 	Outlaw.HeldSince = Law.Now();
 	Outlaw.bChoiceMade = false;
-	Outlaw.Captor = &Officer;
-	Outlaw.LastSeen = Outlaw.Pawn.IsValid() ? Outlaw.Pawn->GetActorLocation() : Outlaw.LastSeen;
+	Outlaw.Captor = Officer;
+	Outlaw.LastSeen = Outlaw.Pawn->GetActorLocation();
 	SetState(Outlaw, EBCCustody::Held);
-	Officer.SetPose(EBCOfficerPose::Cuffing);
-	Officer.Say(Outlaw.Shown >= 3.f ? FString(TEXT("You have led us a dance. Turn around.")) : FString(TEXT("Hands behind your back. You're coming with me.")));
+	if (FBCLawMan* Man = Law.Director().FindMan(Officer))
+	{
+		Man->Order(EBCManTask::Hold, FVector::ZeroVector, Outlaw.Pawn.Get());
+	}
+	UBCLawSubsystem::LetSpeak(Officer, Outlaw.Shown >= 3.f ? TEXT("You have led us a dance. Turn around.") : TEXT("Hands behind your back. You're coming with me."));
 	Law.Say(FString(), TEXT("In handcuffs. A friend could still pull you loose."), Outlaw.Id);
 }
 
@@ -102,7 +107,7 @@ void FBCLawCustody::Surrender(FBCOutlaw& Outlaw)
 
 void FBCLawCustody::Choose(FBCOutlaw& Outlaw, EBCArrestChoice Choice)
 {
-	ABCLawOfficer* Officer = Outlaw.Captor.Get();
+	FBCLawMan* Officer = Law.Director().FindMan(Outlaw.Captor.Get());
 	if (Outlaw.Custody != EBCCustody::Held || Outlaw.bChoiceMade || Law.Now() - Outlaw.HeldSince > BCLawJail::ChoiceSeconds + 0.5)
 	{
 		return;
@@ -137,7 +142,6 @@ void FBCLawCustody::Choose(FBCOutlaw& Outlaw, EBCArrestChoice Choice)
 			if (Officer)
 			{
 				Officer->Stun = 2.4f;
-				Officer->SetPose(EBCOfficerPose::Alert);
 			}
 			Release(Outlaw);
 			Outlaw.SafeUntil = Law.Now() + 1.5;
@@ -164,7 +168,7 @@ int32 FBCLawCustody::BribePrice(const FBCOutlaw& Outlaw) const
 	return FMath::RoundToInt32(Dollars * Law.Mod(Outlaw, TEXT("bribeCost")) / 5.f) * 500;
 }
 
-void FBCLawCustody::Bribe(FBCOutlaw& Outlaw, ABCLawOfficer* Officer)
+bool FBCLawCustody::Bribe(FBCOutlaw& Outlaw, FBCLawMan* Officer)
 {
 	const APawn* Pawn = Outlaw.Pawn.Get();
 	const int32 Price = BribePrice(Outlaw);
@@ -172,13 +176,13 @@ void FBCLawCustody::Bribe(FBCOutlaw& Outlaw, ABCLawOfficer* Officer)
 	if (!Pawn || !Officer || !Officer->IsActive() || Price <= 0 || Outlaw.Custody != EBCCustody::Free || Time - Outlaw.LastBribe < 10.0
 		|| FVector::Dist(Pawn->GetActorLocation(), Officer->GetActorLocation()) > 350.0 || !BCLawTables::GetAgency(Officer->Agency).bBribable)
 	{
-		return;
+		return false;
 	}
 	Outlaw.LastBribe = Time;
 	if (!Law.TakeMoney(Outlaw, Price, TEXT("bribe")))
 	{
 		Law.Say(FString(), TEXT("Not enough money."), Outlaw.Id);
-		return;
+		return false;
 	}
 	++Outlaw.Bribes;
 	if (FMath::FRand() < FMath::Clamp(0.78f - Outlaw.OfficersKilled * 0.04f, 0.1f, 0.95f))
@@ -190,8 +194,9 @@ void FBCLawCustody::Bribe(FBCOutlaw& Outlaw, ABCLawOfficer* Officer)
 	else
 	{
 		Officer->Say(TEXT("You think I'm for sale?"));
-		Law.Witnesses().Record(BCLawTables::GetCrime(TEXT("bribery")), Outlaw, Officer, Pawn->GetActorLocation(), 1.f, NAME_None);
+		Law.Witnesses().Record(BCLawTables::GetCrime(TEXT("bribery")), Outlaw, Officer->Pawn.Get(), Pawn->GetActorLocation(), 1.f, NAME_None);
 	}
+	return true;
 }
 
 int32 FBCLawCustody::GreasePrice(const FBCOutlaw& Outlaw) const
@@ -200,25 +205,24 @@ int32 FBCLawCustody::GreasePrice(const FBCOutlaw& Outlaw) const
 	return Memory && Memory->X >= 0.8 ? FMath::RoundToInt32(static_cast<float>(Memory->X) * 45.f * Law.Mod(Outlaw, TEXT("bribeCost")) / 5.f) * 500 : 0;
 }
 
-void FBCLawCustody::GreaseDesk(FBCOutlaw& Outlaw, FName StationId)
+bool FBCLawCustody::GreaseDesk(FBCOutlaw& Outlaw, FName StationId)
 {
 	const FBCLocation* Station = BCLawJail::Location(Law, StationId);
 	const APawn* Pawn = Outlaw.Pawn.Get();
 	const int32 Price = GreasePrice(Outlaw);
 	if (!Pawn || !Station || Station->Type != TEXT("police") || Outlaw.Shown >= 1.f || Outlaw.Custody != EBCCustody::Free || Price <= 0 || FVector::Dist2D(Pawn->GetActorLocation(), Station->Position) > 3500.0)
 	{
-		return;
+		return false;
 	}
 	if (Law.TakeMoney(Outlaw, Price, TEXT("police")))
 	{
 		Outlaw.Memory.Remove(Outlaw.Region);
 		Outlaw.Bulletin = FBCLawBulletin();
 		Law.Say(TEXT("Desk sergeant"), TEXT("That file? Must have fell behind the cabinet."), Outlaw.Id);
+		return true;
 	}
-	else
-	{
-		Law.Say(FString(), TEXT("Not enough money."), Outlaw.Id);
-	}
+	Law.Say(FString(), TEXT("Not enough money."), Outlaw.Id);
+	return false;
 }
 
 // ---- Jail
@@ -245,24 +249,94 @@ FName FBCLawCustody::NearestJail(const FBCOutlaw& Outlaw) const
 	return Best;
 }
 
-FTransform FBCLawCustody::CellPlace(FName JailId, int32 Slot, bool& bOutInterior) const
+bool FBCLawCustody::FindCell(FBCOutlaw& Outlaw) const
 {
-	const FName Tag(*(FString(TEXT("JailCell_")) + JailId.ToString()));
-	int32 Found = 0;
-	for (TActorIterator<AActor> It(Law.GetWorld()); It; ++It)
+	Outlaw.CellDoor = 0;
+	const UBCInteractionServiceBase* Houses = UBCInteractionServiceBase::Get(Law.GetWorld());
+	const FBCPlace* Station = Houses ? Houses->FindPlace(Outlaw.JailId) : nullptr;
+	if (!Station)
 	{
-		if (It->ActorHasTag(Tag) && Found++ == Slot)
+		return false;
+	}
+	TSet<uint32> Taken;
+	for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Law.GetOutlaws())
+	{
+		if (Pair.Value.Get() != &Outlaw && Pair.Value->Custody == EBCCustody::Jailed && Pair.Value->JailId == Outlaw.JailId)
 		{
-			bOutInterior = true;
-			return FTransform(It->GetActorRotation(), It->GetActorLocation());
+			Taken.Add(Pair.Value->CellDoor);
 		}
 	}
-	bOutInterior = false;
-	// A row of cells in the yard behind the station.
-	const FBCLocation* Station = BCLawJail::Location(Law, JailId);
-	FVector Place = (Station ? Station->Position : FVector::ZeroVector) + FVector(-2200.0, (Slot - 2.5) * 260.0, 0.0);
-	Law.FindGround(Place);
-	return FTransform(FRotator(0.0, 180.0, 0.0), Place + FVector(0.0, 0.0, 12.0));
+	// A prisoner's bunk and the door of the same room. With every cell full the last one is shared.
+	const FBCMark* Bunk = nullptr;
+	const FBCDoorInfo* Door = nullptr;
+	for (const FBCMark& Mark : Station->Marks)
+	{
+		if (Mark.Role != TEXT("prisoner"))
+		{
+			continue;
+		}
+		const FName Room = Mark.Room;
+		const FBCDoorInfo* Candidate = Station->Doors.FindByPredicate([Room](const FBCDoorInfo& Entry) { return Entry.RoomA == Room || Entry.RoomB == Room; });
+		if (!Candidate)
+		{
+			continue;
+		}
+		Bunk = &Mark;
+		Door = Candidate;
+		if (!Taken.Contains(Candidate->Id))
+		{
+			break;
+		}
+	}
+	if (!Bunk)
+	{
+		return false;
+	}
+	Outlaw.CellDoor = Door->Id;
+	// A step from the door, on the floor: beds are not for standing on.
+	const FVector Inwards = (Bunk->Location - Door->Location).GetSafeNormal2D();
+	Outlaw.CellPlace = Door->Location + Inwards * 130.0;
+	return true;
+}
+
+void FBCLawCustody::Move(const FBCOutlaw& Outlaw, const FVector& Ground, double Yaw)
+{
+	APawn* Pawn = Outlaw.Pawn.Get();
+	const FVector Place = Ground + FVector(0.0, 0.0, 95.0);
+	const FRotator Facing(0.0, Yaw, 0.0);
+	if (IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Pawn))
+	{
+		// Holds them until the ground there has loaded on their machine.
+		Person->TeleportCharacter(Place, Facing);
+	}
+	else if (Pawn)
+	{
+		Pawn->TeleportTo(Place, Facing, false, true);
+	}
+}
+
+FBCOutlaw* FBCLawCustody::HeldNear(const FVector& Where, float Metres) const
+{
+	for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Law.GetOutlaws())
+	{
+		if (Pair.Value->Custody == EBCCustody::Held && Pair.Value->Pawn.IsValid() && FVector::Dist(Pair.Value->Pawn->GetActorLocation(), Where) < Metres * 100.0)
+		{
+			return Pair.Value.Get();
+		}
+	}
+	return nullptr;
+}
+
+FBCOutlaw* FBCLawCustody::PrisonerBehind(uint32 Door) const
+{
+	for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Law.GetOutlaws())
+	{
+		if (Door != 0 && Pair.Value->Custody == EBCCustody::Jailed && Pair.Value->CellDoor == Door)
+		{
+			return Pair.Value.Get();
+		}
+	}
+	return nullptr;
 }
 
 void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw)
@@ -281,7 +355,8 @@ void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw)
 	Outlaw.PinProgress = 0.f;
 	Outlaw.bPicking = false;
 	Outlaw.RoundIn = 20.f;
-	const FString Officer = Outlaw.Captor.IsValid() ? Outlaw.Captor->OfficerName : FString(TEXT("the sheriff"));
+	const FBCLawMan* Captor = Law.Director().FindMan(Outlaw.Captor.Get());
+	const FString Officer = Captor ? Captor->Name : FString(TEXT("the sheriff"));
 	SetState(Outlaw, EBCCustody::Jailed);
 	Outlaw.Captor = nullptr;
 	Law.ClearOutlaw(Outlaw, false, false);
@@ -294,46 +369,32 @@ void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw)
 
 void FBCLawCustody::PutInCell(FBCOutlaw& Outlaw)
 {
-	APawn* Pawn = Outlaw.Pawn.Get();
-	if (!Pawn)
+	if (!Outlaw.Pawn.IsValid())
 	{
 		return;
 	}
-	TSet<int32> Taken;
-	for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Law.GetOutlaws())
+	if (IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Outlaw.Pawn.Get()))
 	{
-		if (Pair.Value.Get() != &Outlaw && Pair.Value->Custody == EBCCustody::Jailed && Pair.Value->JailId == Outlaw.JailId)
+		// The county doctor has a look at them first.
+		Combatant->EndSurrender();
+		if (Combatant->GetCondition() == EBCCondition::Down)
 		{
-			Taken.Add(Pair.Value->CellSlot);
+			Combatant->Revive(50.f);
 		}
 	}
-	int32 Slot = 0;
-	while (Taken.Contains(Slot))
+	if (!FindCell(Outlaw))
 	{
-		++Slot;
+		// No jail stands here: a night on a bench and the bill.
+		WalkOut(Outlaw, false, TEXT("No cell free tonight. Pay at the desk next time."));
+		return;
 	}
-	Outlaw.CellSlot = Slot;
-	bool bInterior = false;
-	const FTransform Place = CellPlace(Outlaw.JailId, Slot, bInterior);
-	if (const TWeakObjectPtr<ABCLawCell>* Old = Cells.Find(Outlaw.Id))
+	if (UBCInteractionServiceBase* Houses = UBCInteractionServiceBase::Get(Law.GetWorld()))
 	{
-		if (Old->IsValid())
-		{
-			(*Old)->Destroy();
-		}
+		Houses->DropEverything(Outlaw.Pawn.Get());
+		Houses->SetDoorOpen(Outlaw.CellDoor, false, nullptr);
+		Houses->SetDoorLocked(Outlaw.CellDoor, true);
 	}
-	ABCLawCell* Cell = Law.GetWorld()->SpawnActorDeferred<ABCLawCell>(ABCLawCell::StaticClass(), Place, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
-	if (Cell)
-	{
-		Cell->bOwnWalls = !bInterior;
-		Cell->FinishSpawning(Place);
-		Cells.Add(Outlaw.Id, Cell);
-	}
-	Pawn->TeleportTo(Place.GetLocation() + FVector(0.0, 0.0, 100.0), Place.Rotator(), false, true);
-	if (UBCLawPlayerComponent* Component = Outlaw.PlayerState.IsValid() ? Outlaw.PlayerState->FindComponentByClass<UBCLawPlayerComponent>() : nullptr)
-	{
-		Component->BeginTransit();
-	}
+	Move(Outlaw, Outlaw.CellPlace, 0.0);
 }
 
 void FBCLawCustody::Reattach(FBCOutlaw& Outlaw)
@@ -347,19 +408,17 @@ void FBCLawCustody::Reattach(FBCOutlaw& Outlaw)
 
 void FBCLawCustody::WalkOut(FBCOutlaw& Outlaw, bool bEscaped, const FString& Words)
 {
+	UBCInteractionServiceBase* Houses = UBCInteractionServiceBase::Get(Law.GetWorld());
+	const FBCPlace* House = Houses ? Houses->FindPlace(Outlaw.JailId) : nullptr;
 	const FBCLocation* Station = BCLawJail::Location(Law, Outlaw.JailId);
-	if (const TWeakObjectPtr<ABCLawCell>* Cell = Cells.Find(Outlaw.Id))
+	if (Houses && Outlaw.CellDoor != 0)
 	{
-		if (Cell->IsValid())
-		{
-			(*Cell)->SetOpen(true);
-			(*Cell)->SetLifeSpan(60.f);
-		}
-		Cells.Remove(Outlaw.Id);
+		Houses->SetDoorLocked(Outlaw.CellDoor, false);
+		Houses->SetDoorOpen(Outlaw.CellDoor, true, nullptr);
 	}
+	Outlaw.CellDoor = 0;
 	Outlaw.Fine = 0;
 	Outlaw.SentenceLeft = 0.f;
-	Outlaw.CellSlot = INDEX_NONE;
 	Outlaw.bPicking = false;
 	Outlaw.Peak = 0.f;
 	Release(Outlaw);
@@ -374,8 +433,19 @@ void FBCLawCustody::WalkOut(FBCOutlaw& Outlaw, bool bEscaped, const FString& Wor
 	{
 		// Out of the front door, a few steps down the street.
 		FVector Street = (Station ? Station->Position : Pawn->GetActorLocation()) + FVector(1400.0, 0.0, 0.0);
-		Law.FindGround(Street);
-		Pawn->TeleportTo(Street + FVector(0.0, 0.0, 100.0), FRotator::ZeroRotator, false, true);
+		double Yaw = 0.0;
+		if (House)
+		{
+			// X points from the house to the street.
+			const FVector Out = House->Transform.GetUnitAxis(EAxis::X);
+			Street = House->GetDoorLocation() + Out * 260.0;
+			Yaw = Out.Rotation().Yaw;
+		}
+		else
+		{
+			Law.FindGround(Street);
+		}
+		Move(Outlaw, Street, Yaw);
 	}
 	else
 	{
@@ -439,11 +509,11 @@ void FBCLawCustody::FillPrompt(const FBCOutlaw& Outlaw, FBCArrestPrompt& Out) co
 	{
 		return;
 	}
-	const ABCLawOfficer* Officer = Outlaw.Captor.Get();
+	const FBCLawMan* Officer = Law.Director().FindMan(Outlaw.Captor.Get());
 	const AGameStateBase* GameState = Law.GetWorld()->GetGameState();
 	const double ServerTime = GameState ? GameState->GetServerWorldTimeSeconds() : Law.Now();
 	Out.bActive = true;
-	Out.Officer = Officer ? Officer->OfficerName : FString();
+	Out.Officer = Officer ? Officer->Name : FString();
 	Out.BribePrice = Officer && BCLawTables::GetAgency(Officer->Agency).bBribable ? BribePrice(Outlaw) : 0;
 	Out.Deadline = static_cast<float>(ServerTime + BCLawJail::ChoiceSeconds - (Law.Now() - Outlaw.HeldSince));
 }
@@ -470,16 +540,26 @@ void FBCLawCustody::FillJail(const FBCOutlaw& Outlaw, FBCJailState& Out) const
 
 // ---- Friends
 
-void FBCLawCustody::SetFreeing(FBCOutlaw& Rescuer, FBCOutlaw* Prisoner)
+bool FBCLawCustody::Free(FBCOutlaw& Rescuer, FBCOutlaw& Prisoner)
 {
-	const FName Id = Rescuer.Id;
-	Freeing.RemoveAll([Id](const FFreeing& Entry) { return Entry.Rescuer == Id; });
-	if (Prisoner && Prisoner != &Rescuer && Rescuer.Custody == EBCCustody::Free && Prisoner->Custody != EBCCustody::Free)
+	const APawn* Body = Rescuer.Pawn.Get();
+	if (!Body || &Rescuer == &Prisoner || Rescuer.Custody != EBCCustody::Free || Prisoner.Custody == EBCCustody::Free || !Prisoner.Pawn.IsValid() || FVector::Dist(Body->GetActorLocation(), Prisoner.Pawn->GetActorLocation()) > 600.0)
 	{
-		FFreeing& Entry = Freeing.AddDefaulted_GetRef();
-		Entry.Rescuer = Id;
-		Entry.Prisoner = Prisoner->Id;
+		return false;
 	}
+	Law.Witnesses().RecordHelp(Rescuer, Prisoner, 0.9f, Body->GetActorLocation());
+	if (Prisoner.Custody == EBCCustody::Jailed)
+	{
+		WalkOut(Prisoner, true, TEXT("The door is open. Run."));
+		return true;
+	}
+	if (FBCLawMan* Officer = Law.Director().FindMan(Prisoner.Captor.Get()))
+	{
+		Officer->Stun = 3.f;
+	}
+	Release(Prisoner);
+	Prisoner.SafeUntil = Law.Now() + 2.0;
+	return true;
 }
 
 void FBCLawCustody::OnBlast(const FVector& Where, float Metres)
@@ -502,9 +582,18 @@ void FBCLawCustody::OnBlast(const FVector& Where, float Metres)
 
 void FBCLawCustody::TickHeld(FBCOutlaw& Outlaw, float DeltaTime)
 {
-	ABCLawOfficer* Officer = Outlaw.Captor.Get();
-	const APawn* Pawn = Outlaw.Pawn.Get();
-	if (!Officer || !Officer->IsActive() || Officer->bWithdrawn || !Pawn || FVector::Dist(Officer->GetActorLocation(), Pawn->GetActorLocation()) > 600.0)
+	if (Outlaw.IsAway())
+	{
+		// The clock waits for somebody whose connection is lost.
+		Outlaw.HeldSince += DeltaTime;
+		return;
+	}
+	APawn* Officer = Outlaw.Captor.Get();
+	const FBCLawMan* Man = Law.Director().FindMan(Officer);
+	const IBCCombatantInterface* Fighter = IBCCombatantInterface::Get(Officer);
+	APawn* Pawn = Outlaw.Pawn.Get();
+	const bool bHolds = Officer && (Man ? Man->IsActive() && !Man->bWithdrawn && Man->Stun <= 0.f : !Fighter || Fighter->GetCondition() == EBCCondition::Able);
+	if (!bHolds || !Pawn || FVector::Dist(Officer->GetActorLocation(), Pawn->GetActorLocation()) > 600.0)
 	{
 		if (Pawn)
 		{
@@ -514,7 +603,6 @@ void FBCLawCustody::TickHeld(FBCOutlaw& Outlaw, float DeltaTime)
 		}
 		return;
 	}
-	Officer->SetPose(EBCOfficerPose::Cuffing);
 	const double Held = Law.Now() - Outlaw.HeldSince;
 	if (!Outlaw.bChoiceMade && Held > BCLawJail::ChoiceSeconds)
 	{
@@ -528,9 +616,15 @@ void FBCLawCustody::TickHeld(FBCOutlaw& Outlaw, float DeltaTime)
 
 void FBCLawCustody::TickJail(FBCOutlaw& Outlaw, float DeltaTime)
 {
-	if (!Outlaw.Pawn.IsValid())
+	if (!Outlaw.Pawn.IsValid() || Outlaw.IsAway())
 	{
 		// Not here: time stands still for them.
+		return;
+	}
+	if (Outlaw.CellDoor != 0 && FVector::Dist2D(Outlaw.Pawn->GetActorLocation(), Outlaw.CellPlace) > 900.0 && Law.Now() - Outlaw.HeldSince > GetDefault<UBCLawSettings>()->HeldSeconds + 15.0)
+	{
+		// Somebody forced the lock, and out they went.
+		WalkOut(Outlaw, true, TEXT("Out. Don't look back."));
 		return;
 	}
 	Outlaw.SentenceLeft -= DeltaTime;
@@ -595,40 +689,6 @@ void FBCLawCustody::Tick(float DeltaTime)
 				Law.Witnesses().Record(BCLawTables::GetCrime(TEXT("resisting")), *Outlaw, nullptr, Outlaw->Pawn->GetActorLocation(), 1.f, NAME_None);
 			}
 			break;
-		}
-	}
-	for (int32 Index = Freeing.Num() - 1; Index >= 0; --Index)
-	{
-		FFreeing& Entry = Freeing[Index];
-		FBCOutlaw* Rescuer = Law.FindOutlaw(Entry.Rescuer);
-		FBCOutlaw* Prisoner = Law.FindOutlaw(Entry.Prisoner);
-		const APawn* A = Rescuer ? Rescuer->GetPawn() : nullptr;
-		const APawn* B = Prisoner ? Prisoner->GetPawn() : nullptr;
-		if (!A || !B || Rescuer->Custody != EBCCustody::Free || Prisoner->Custody == EBCCustody::Free || FVector::Dist(A->GetActorLocation(), B->GetActorLocation()) > 330.0 || UBCLawSubsystem::BodyOf(*Rescuer).bDown)
-		{
-			Freeing.RemoveAt(Index);
-			continue;
-		}
-		Entry.Time += DeltaTime;
-		const bool bCell = Prisoner->Custody == EBCCustody::Jailed;
-		if (Entry.Time >= (bCell ? BCLawJail::FreeCellSeconds : BCLawJail::FreeCuffsSeconds))
-		{
-			Freeing.RemoveAt(Index);
-			Law.Witnesses().RecordHelp(*Rescuer, *Prisoner, 0.9f, A->GetActorLocation());
-			if (bCell)
-			{
-				WalkOut(*Prisoner, true, TEXT("The door is open. Run."));
-			}
-			else
-			{
-				if (ABCLawOfficer* Officer = Prisoner->Captor.Get())
-				{
-					Officer->Stun = 3.f;
-					Officer->SetPose(EBCOfficerPose::Alert);
-				}
-				Release(*Prisoner);
-				Prisoner->SafeUntil = Law.Now() + 2.0;
-			}
 		}
 	}
 }

@@ -136,7 +136,7 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
    clyde: ...What's it need to do?`}),
   st('minigame',{game:'fishing',opts:{difficulty:2},objective:'Catch supper from the lake'}),
   swap('clyde',{checkpoint:true}),
-  go('methvin_farm','Take a mess of fish to Henry\'s people',{inVehicle:true,spawn:[who('ivy','Ivy Methvin','farmer',F('methvin_farm',2,5),'ivy_methvin'),ped('ava','woman_town',F('methvin_farm',-2,4),{name:'Ava Methvin',essential:true}),parked('ivy_truck','truck_flatbed','methvin_farm',8)]}),
+  go('methvin_farm','Take a mess of fish to Henry\'s people',{inVehicle:true,spawn:[who('ivy','Ivy Methvin','farmer',F('methvin_farm',2,5),'ivy_methvin'),who('ava','Ava Methvin','woman_town',F('methvin_farm',-2,4),'ava_methvin'),parked('ivy_truck','truck_flatbed','methvin_farm',8)]}),
   talk(`ivy: That's a lot of fish.
    clyde: There's a lot of lake.
    ivy: You planning on staying, Mr. Barrow?

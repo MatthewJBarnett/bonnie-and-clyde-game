@@ -246,8 +246,13 @@ public:
 	virtual APawn* GetPartner() const = 0;
 	/** Healthy again at the nearest doctor, or at the nearest police station after an arrest. */
 	virtual void Respawn(APawn* Person, bool bCustody) = 0;
-	/** Reconnecting: gives a waiting character back. Key is the player's unique net id as text, or the name without one. */
+	/**
+	 * Reconnecting: gives a waiting character back. Key is the player's unique net id as text; without one it is "<network address>/<player name>".
+	 * It happens by itself for a player who joins with the same key.
+	 */
 	virtual bool Reclaim(AController* Player, const FString& Key) = 0;
+	/** A character waits for this key, so its player may enter a full game. */
+	virtual bool IsHeld(const FString& Key) const = 0;
 };
 
 UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))

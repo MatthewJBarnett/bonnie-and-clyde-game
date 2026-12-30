@@ -1,0 +1,1754 @@
+// The course of a mission on the server: phases, stages, votes, checkpoints, speech and what is given back at the end.
+
+#include "BCMissionRun.h"
+
+#include "BCCoordinates.h"
+#include "BCDataSubsystem.h"
+#include "BCEventSubsystem.h"
+#include "BCGameFramework.h"
+#include "BCLog.h"
+#include "BCMissionProp.h"
+#include "BCMissionSettings.h"
+#include "BCMissionWorld.h"
+#include "BCMissionsComponent.h"
+#include "Dom/JsonObject.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerState.h"
+#include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCLifeInterface.h"
+
+namespace
+{
+	const FName LockSource = TEXT("mission");
+	constexpr float ResultSeconds = 9.f;
+	/** A run without anybody waits this long for a friend who lost the connection. */
+	constexpr float EmptySeconds = 75.f;
+}
+
+void ABCMissionRun::Begin(UBCMissionsComponent* InOwner, const FBCMissionDef& InDef, int32 InSerial, APlayerState* Starter, const TArray<APlayerState*>& Crew, const FVector& InAnchor)
+{
+	Owning = InOwner;
+	Def = &InDef;
+	MissionId = InDef.Id;
+	Serial = InSerial;
+	Leader = Starter;
+	Anchor = InAnchor;
+	for (APlayerState* Player : Crew)
+	{
+		if (Player)
+		{
+			Members.AddUnique(Player);
+		}
+	}
+	bOwnsWorld = !Def->bEncounter && Owning->ClaimWorld(this);
+	bBegun = true;
+	PhaseSince = GetWorld()->GetTimeSeconds();
+	Music = NAME_None;
+	Raise(TEXT("BC.Event.Mission.Started"), MissionId, 0.f, Starter);
+	ApplySetup();
+	AddSpawns(Def->Spawns, false);
+	SetPhase(EBCRunPhase::Playing);
+	OnRep_Members();
+	GoTo(0);
+}
+
+void ABCMissionRun::Resume(const FBCMissionCheckpoint& Saved)
+{
+	StopTask();
+	Checkpoint = Saved;
+	Checkpoint.bValid = true;
+	Restore();
+}
+
+void ABCMissionRun::Raise(const TCHAR* Tag, FName Name, float Amount, AActor* EventInstigator) const
+{
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		const APawn* Person = Leader ? BCMissionWorld::PersonOf(Leader) : nullptr;
+		Events->Broadcast(FGameplayTag::RequestGameplayTag(Tag, false), EventInstigator ? EventInstigator : Leader.Get(), nullptr, Person ? Person->GetActorLocation() : Anchor, Name, Amount);
+	}
+}
+
+void ABCMissionRun::SetPhase(EBCRunPhase NewPhase)
+{
+	Phase = NewPhase;
+	PhaseSince = GetWorld()->GetTimeSeconds();
+	Dirty();
+	OnRep_Phase();
+}
+
+void ABCMissionRun::Dirty()
+{
+	ForceNetUpdate();
+}
+
+void ABCMissionRun::ApplySetup()
+{
+	const FBCSetupDef& Setup = Def->Setup;
+	ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	if (bOwnsWorld && State)
+	{
+		if (Setup.Hour >= 0.f)
+		{
+			State->SetClock(State->Day + (Setup.Hour < State->Hour - 0.25f ? 1 : 0), Setup.Hour);
+		}
+		if (Setup.bFreezeTime)
+		{
+			OldTimeScale = State->TimeScale > 0.f ? State->TimeScale : 60.f;
+			bClockFrozen = true;
+			State->SetTimeScale(0.f);
+		}
+	}
+	if (bOwnsWorld && !Setup.Weather.IsNone())
+	{
+		Weather = Setup.Weather;
+		ApplyWeather(true);
+	}
+	if (Setup.Heat >= 0.f)
+	{
+		for (const APlayerState* Player : Members)
+		{
+			BCMissionWorld::SetHeat(Player, Setup.Heat);
+		}
+	}
+	if (!Setup.Character.IsNone())
+	{
+		SwitchTo(Setup.Character);
+	}
+	if (Setup.bSolo)
+	{
+		SetHidePartner(true);
+	}
+	if (Setup.Teleport.IsSet())
+	{
+		TeleportMembers(Setup.Teleport);
+	}
+	if (Setup.bDisarm)
+	{
+		SetDisarmed(true);
+	}
+	if (Setup.Weapons.Num() > 0)
+	{
+		GiveWeapons(Setup.Weapons);
+	}
+	for (const FName Companion : Setup.Companions)
+	{
+		AddCompanion(Companion);
+	}
+}
+
+void ABCMissionRun::ApplyWeather(bool bInstant)
+{
+	const APawn* Person = NearestPerson(Anchor, nullptr, false);
+	BCMissionWorld::SetWeather(GetWorld(), Weather, Person ? Person->GetActorLocation() : Anchor, bInstant);
+}
+
+// ---------------------------------------------------------------- stages
+
+void ABCMissionRun::GoTo(int32 Index)
+{
+	for (int32 Guard = 0; Guard < 1000; ++Guard)
+	{
+		if (!Def->Stages.IsValidIndex(Index))
+		{
+			Pass();
+			return;
+		}
+		const FBCStageDef& Stage = Def->Stages[Index];
+		if (Stage.Type == EBCStageType::Label)
+		{
+			++Index;
+		}
+		else if (Stage.Type == EBCStageType::Jump)
+		{
+			const int32 Target = Stage.IfFlag.IsNone() || IsFlagSet(Stage.IfFlag) ? Def->FindLabel(Stage.To) : INDEX_NONE;
+			Index = Target != INDEX_NONE ? Target : Index + 1;
+		}
+		else if (Stage.Type == EBCStageType::Ending)
+		{
+			Ending = Stage.EndingId;
+			EndingText = Stage.EndingText;
+			AddEffects(Stage.OnDone);
+			++Index;
+		}
+		else
+		{
+			OpenStage(Index);
+			return;
+		}
+	}
+	UE_LOG(LogBC, Error, TEXT("Mission %s goes round in circles at stage %d."), *MissionId.ToString(), Index);
+	Pass();
+}
+
+void ABCMissionRun::OpenStage(int32 Index)
+{
+	const FBCStageDef& Stage = Def->Stages[Index];
+	if (Stage.bCheckpoint || !Checkpoint.bValid)
+	{
+		TakeCheckpoint(Index);
+	}
+
+	StageIndex = static_cast<int16>(Index);
+	StageSince = GetWorld()->GetTimeSeconds();
+	bClosing = false;
+	Step = 0;
+	Clock = 0.f;
+	Clock2 = 0.f;
+	UseDone = 0;
+	UsedBy.Reset();
+	Gates.Reset();
+	GateOf.Reset();
+	TaskKeys.Reset();
+	Waves = 0;
+	GameState = 0;
+	GameLosses = 0;
+	Picked = NAME_None;
+	StageKills = 0;
+	bSeenNow = false;
+	FarFor = 0.f;
+	SetCount(0, 0);
+	SetMeter(-1.f, TEXT(""));
+	TimerEnd = 0.f;
+	SkipVotes.Reset();
+	SkipSerial = 0;
+
+	ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	if (bOwnsWorld && State && Stage.Hour >= 0.f)
+	{
+		State->SetClock(State->Day + (Stage.Hour < State->Hour - 0.25f ? 1 : 0), Stage.Hour);
+	}
+	if (bOwnsWorld && !Stage.Weather.IsNone())
+	{
+		Weather = Stage.Weather;
+		ApplyWeather(Stage.Type == EBCStageType::Cutscene || Stage.Teleport.IsSet());
+	}
+	for (const FName Key : Stage.Remove)
+	{
+		TArray<FBCMissionSlot*> Found;
+		FindSlots(Key, Found);
+		for (FBCMissionSlot* Slot : Found)
+		{
+			Dismiss(*Slot, true);
+			Slot->State = FBCMissionSlot::EState::Gone;
+		}
+	}
+	if (Stage.Teleport.IsSet())
+	{
+		TeleportMembers(Stage.Teleport);
+	}
+	if (Stage.bMusic)
+	{
+		Music = Stage.Music;
+		OnRep_Music();
+	}
+	if (!Stage.Grade.IsNone())
+	{
+		Grade = Stage.Grade;
+	}
+	SetLimping(Stage.bLimp);
+	if (Stage.bDisarm)
+	{
+		SetDisarmed(true);
+	}
+	if (Stage.Weapons.Num() > 0)
+	{
+		SetDisarmed(false);
+		GiveWeapons(Stage.Weapons);
+	}
+	for (const TPair<FName, FName>& Pair : Stage.Outfits)
+	{
+		if (IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(FindCast(Pair.Key)))
+		{
+			Person->SetOutfit(Pair.Value == TEXT("default") ? NAME_None : Pair.Value);
+			if (Pair.Value == TEXT("default"))
+			{
+				Dressed.Remove(Pair.Key);
+			}
+			else
+			{
+				Dressed.AddUnique(Pair.Key);
+			}
+		}
+	}
+	AddSpawns(Stage.Spawns, false);
+	TrainOrders(Stage);
+	if (Stage.Heat >= 0.f)
+	{
+		for (const APlayerState* Player : Members)
+		{
+			// A stage that raises the alarm never calls off a worse one.
+			BCMissionWorld::SetHeat(Player, Stage.Heat <= 0.f ? 0.f : FMath::Max(Stage.Heat, BCMissionWorld::HeatOf(Player)));
+		}
+	}
+	if (Stage.Type != EBCStageType::Cutscene && Stage.Type != EBCStageType::Dialogue)
+	{
+		QueueLines(Stage.Say);
+	}
+	else
+	{
+		StopSpeech();
+	}
+	if (Stage.TimeLimit > 0.f && Stage.Type != EBCStageType::Choice)
+	{
+		SetTimer(Stage.TimeLimit);
+	}
+	if (Stage.bOptional)
+	{
+		SkipSerial = static_cast<uint16>(++LastSerial);
+	}
+	StartTask(Stage);
+	NextMarkerRefresh = 0.0;
+	RefreshMarkers();
+	Raise(TEXT("BC.Event.Mission.Stage"), MissionId, static_cast<float>(Index));
+	Dirty();
+	OnRep_Stage();
+}
+
+void ABCMissionRun::CloseStage(FName Label)
+{
+	if (Phase != EBCRunPhase::Playing || bClosing || !Def->Stages.IsValidIndex(StageIndex))
+	{
+		return;
+	}
+	bClosing = true;
+	const int32 Index = StageIndex;
+	StopTask();
+	AddEffects(Def->Stages[Index].OnDone);
+	const int32 Target = Label.IsNone() ? INDEX_NONE : Def->FindLabel(Label);
+	GoTo(Target != INDEX_NONE ? Target : Index + 1);
+}
+
+void ABCMissionRun::DebugCompleteStage(int32 Option)
+{
+	const FBCStageDef* Stage = GetStage();
+	if (!Stage || Phase != EBCRunPhase::Playing)
+	{
+		return;
+	}
+	if (Stage->Type == EBCStageType::Choice && Stage->Options.Num() > 0)
+	{
+		const FBCOptionDef& Chosen = Stage->Options[FMath::Clamp(Option, 0, Stage->Options.Num() - 1)];
+		CloseBallot();
+		AddEffects(Chosen.Effects);
+		CloseStage(Chosen.Goto);
+		return;
+	}
+	// What the players would have in their hands or behind them by now.
+	for (const FName Key : Stage->Keys)
+	{
+		TArray<FBCMissionSlot*> Found;
+		FindSlots(Key, Found);
+		for (FBCMissionSlot* Slot : Found)
+		{
+			if (Stage->Type == EBCStageType::Collect || Stage->Type == EBCStageType::Eliminate || Stage->Type == EBCStageType::Destroy)
+			{
+				if (Stage->Type == EBCStageType::Collect && Slot->Def)
+				{
+					Carried.FindOrAdd(Slot->Def->What) += 1;
+				}
+				Dismiss(*Slot, true);
+				Slot->State = Stage->Type == EBCStageType::Collect ? FBCMissionSlot::EState::Gone : FBCMissionSlot::EState::Lost;
+			}
+		}
+	}
+	CloseStage(NAME_None);
+}
+
+int32 ABCMissionRun::CountMissing() const
+{
+	int32 Missing = 0;
+	for (const FBCMissionSlot& Slot : Slots)
+	{
+		Missing += Slot.State == FBCMissionSlot::EState::Waiting ? 1 : 0;
+	}
+	return Missing;
+}
+
+void ABCMissionRun::ServerTick(float DeltaSeconds)
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (Phase == EBCRunPhase::Over)
+	{
+		return;
+	}
+
+	for (int32 Index = Members.Num() - 1; Index >= 0; --Index)
+	{
+		if (!IsValid(Members[Index]) || Members[Index]->IsInactive())
+		{
+			Members.RemoveAt(Index);
+		}
+	}
+	if (!Leader || !Members.Contains(Leader))
+	{
+		Leader = Members.Num() > 0 ? Members[0] : nullptr;
+	}
+	if (Members.IsEmpty() && !bTesting)
+	{
+		EmptyFor += DeltaSeconds;
+		if (EmptyFor > (Def->bEncounter ? 5.f : EmptySeconds))
+		{
+			GiveUp();
+		}
+		return;
+	}
+	EmptyFor = 0.f;
+
+	TickSlots(DeltaSeconds);
+	SeatRiders();
+	TickSpeech(static_cast<float>(Now));
+
+	if (Phase == EBCRunPhase::Failed)
+	{
+		const int32 Choice = CountBallot();
+		if (Choice == 0)
+		{
+			CloseBallot();
+			Restore();
+		}
+		else if (Choice > 0)
+		{
+			CloseBallot();
+			GiveUp();
+		}
+		return;
+	}
+	if (Phase == EBCRunPhase::Passed)
+	{
+		if (Now - PhaseSince > ResultSeconds)
+		{
+			Finish(true);
+		}
+		return;
+	}
+
+	const FBCStageDef* Stage = GetStage();
+	if (!Stage)
+	{
+		return;
+	}
+	const bool bTalk = Stage->Type == EBCStageType::Cutscene || Stage->Type == EBCStageType::Dialogue || Stage->Type == EBCStageType::Choice;
+	if (!bTalk)
+	{
+		Seconds += DeltaSeconds;
+	}
+	for (const APlayerState* Player : Members)
+	{
+		const APawn* Person = BCMissionWorld::PersonOf(Player);
+		if (const APawn* Car = BCMissionWorld::IsDriving(Person) ? BCMissionWorld::VehicleOf(Person) : nullptr)
+		{
+			CarHealth = BCMissionWorld::VehicleHealth(Car);
+		}
+	}
+	if (Now > NextMarkerRefresh)
+	{
+		NextMarkerRefresh = Now + 1.0;
+		RefreshMarkers();
+	}
+	if (bTesting || CheckFailures(DeltaSeconds))
+	{
+		return;
+	}
+	if (TickTask(*Stage, DeltaSeconds))
+	{
+		if (Phase == EBCRunPhase::Playing)
+		{
+			CloseStage(Picked);
+		}
+		return;
+	}
+	if (Phase != EBCRunPhase::Playing)
+	{
+		return;
+	}
+	if (Stage->bOptional && IsSkipped(SkipSerial))
+	{
+		CloseStage(NAME_None);
+		return;
+	}
+	if (TimerEnd > 0.f && GetServerTime() > TimerEnd && Stage->TimeLimit > 0.f)
+	{
+		if (Stage->bOptional)
+		{
+			CloseStage(NAME_None);
+		}
+		else
+		{
+			Fail(Stage->FailMessage.IsEmpty() ? TEXT("Too late.") : Stage->FailMessage);
+		}
+	}
+}
+
+// ---------------------------------------------------------------- what counts
+
+bool ABCMissionRun::IsFlagSet(FName Flag) const
+{
+	const FString* Mine = Pending.Flags.Find(Flag);
+	const FString Value = Mine ? *Mine : Owning->GetFlag(Flag);
+	return !Value.IsEmpty() && Value != TEXT("false") && Value != TEXT("0");
+}
+
+void ABCMissionRun::AddEffects(const FBCEffectsDef& Effects)
+{
+	if (Effects.Heat != 0.f)
+	{
+		for (const APlayerState* Player : Members)
+		{
+			BCMissionWorld::SetHeat(Player, FMath::Clamp(BCMissionWorld::HeatOf(Player) + Effects.Heat, 0.f, 5.f));
+		}
+	}
+	FBCEffectsDef Later = Effects;
+	Later.Heat = 0.f;
+	Pending.Append(Later);
+}
+
+bool ABCMissionRun::CheckFailures(float DeltaSeconds)
+{
+	const FBCStageDef* Stage = GetStage();
+	auto FailWith = [&](const FString& Text)
+	{
+		Fail(Stage->FailMessage.IsEmpty() ? Text : Stage->FailMessage);
+		return true;
+	};
+
+	if (Stage->Type != EBCStageType::Cutscene)
+	{
+		AllDownFor = IsAnyoneAble() ? 0.f : AllDownFor + DeltaSeconds;
+		if (AllDownFor > 2.5f)
+		{
+			Fail(Members.Num() > 1 ? TEXT("Nobody is left standing.") : TEXT("You did not make it."));
+			return true;
+		}
+	}
+
+	for (const FBCFailDef& Condition : Stage->FailIf)
+	{
+		switch (Condition.Kind)
+		{
+		case EBCFailKind::Dead:
+		{
+			TArray<FBCMissionSlot*> Found;
+			FindSlots(Condition.Key, Found);
+			for (const FBCMissionSlot* Slot : Found)
+			{
+				if (!IsSlotFine(*Slot) && !Slot->bPlayed)
+				{
+					return FailWith(SpeakerName(Condition.Key) + TEXT(" is dead."));
+				}
+			}
+			break;
+		}
+		case EBCFailKind::VehicleDestroyed:
+			if (const FBCMissionSlot* Slot = FindSlot(Condition.Key))
+			{
+				if (!IsSlotFine(*Slot))
+				{
+					return FailWith(TEXT("The car is wrecked."));
+				}
+			}
+			break;
+		case EBCFailKind::HeatAbove:
+			for (const APlayerState* Player : Members)
+			{
+				if (BCMissionWorld::HeatOf(Player) > Condition.Value + 0.01f)
+				{
+					return FailWith(TEXT("You brought the whole county down on this."));
+				}
+			}
+			break;
+		case EBCFailKind::Distance:
+		{
+			const FBCMissionSlot* Slot = FindSlot(Condition.Key);
+			double Distance = 0.0;
+			if (Slot && Slot->Actor.IsValid() && NearestPerson(Slot->Actor->GetActorLocation(), &Distance))
+			{
+				FarFor = Distance > Condition.Value * 100.0 ? FarFor + DeltaSeconds : 0.f;
+				if (FarFor > 4.f)
+				{
+					return FailWith(TEXT("You lost ") + SpeakerName(Condition.Key) + TEXT("."));
+				}
+			}
+			break;
+		}
+		case EBCFailKind::Detected:
+			// Only what happened during this stage: being seen earlier has had its price.
+			if (bSeenNow)
+			{
+				return FailWith(TEXT("You were seen."));
+			}
+			break;
+		case EBCFailKind::Kills:
+			if (StageKills >= FMath::Max(1, FMath::RoundToInt32(Condition.Value)))
+			{
+				return FailWith(TEXT("Nobody was supposed to die."));
+			}
+			break;
+		case EBCFailKind::Everybody:
+			// The rule above covers it.
+			break;
+		}
+	}
+	return false;
+}
+
+void ABCMissionRun::HandleEvent(const FBCEvent& Event)
+{
+	if (Phase != EBCRunPhase::Playing)
+	{
+		return;
+	}
+	const FName Tag = Event.Id.GetTagName();
+	const APlayerState* By = Event.Instigator ? BCMissionWorld::PlayerOf(Event.Instigator) : nullptr;
+	const bool bOurs = IsMember(By);
+
+	if (Tag == TEXT("BC.Event.Combat.Death"))
+	{
+		if (bOurs && Event.Target && !IsMember(BCMissionWorld::PlayerOf(Event.Target)))
+		{
+			++Kills;
+			++StageKills;
+		}
+	}
+	else if (Tag == TEXT("BC.Event.Combat.Shot"))
+	{
+		Shots += bOurs ? 1 : 0;
+	}
+	else if (Tag == TEXT("BC.Event.Combat.Damage"))
+	{
+		if (bOurs && Event.Target && Event.Target != Event.Instigator)
+		{
+			++Hits;
+		}
+		if (Event.Target && IsMember(BCMissionWorld::PlayerOf(Event.Target)) && Event.Amount > 0.f)
+		{
+			bHurt = true;
+		}
+	}
+	else if (Tag == TEXT("BC.Event.Character.Respawned"))
+	{
+		// Alone, waking up at the doctor's means that it went wrong. Together, the others carry on.
+		if (Members.Num() == 1 && Event.Target && Event.Target == BCMissionWorld::PersonOf(Members[0]))
+		{
+			Fail(Event.Amount > 0.f ? TEXT("You were taken in.") : TEXT("You did not make it."));
+		}
+	}
+	else if (const FBCStageDef* Stage = GetStage())
+	{
+		if (Stage->Type == EBCStageType::Rob && bOurs && Tag.ToString().StartsWith(TEXT("BC.Event.Robbery")))
+		{
+			// Started, bag, done: only the end counts, and only at this place.
+			if (Tag.ToString().EndsWith(TEXT("Done")) && (Event.Name == Stage->At.Id || Event.Name.IsNone()))
+			{
+				UseDone = 1;
+			}
+		}
+		else if (Tag == TEXT("BC.Event.Interaction.BagTaken") && Stage->Type == EBCStageType::Rob && bOurs && Event.Name == Stage->At.Id)
+		{
+			Clock2 += Event.Amount / 100.f;
+		}
+	}
+}
+
+// ---------------------------------------------------------------- failing, passing, ending
+
+void ABCMissionRun::Fail(const FString& Reason)
+{
+	if (Phase != EBCRunPhase::Playing)
+	{
+		return;
+	}
+	++Failures;
+	StopTask();
+	StopSpeech();
+	Result = FBCMissionResult();
+	Result.Text = Reason;
+	Result.Seconds = Seconds;
+	SetPhase(EBCRunPhase::Failed);
+	Raise(TEXT("BC.Event.Mission.Failed"), MissionId, 0.f);
+	if (Def->bEncounter)
+	{
+		GiveUp();
+		return;
+	}
+	OpenBallot(EBCBallotKind::Retry, Reason, { TEXT("Try again"), TEXT("Give up") }, Members.Num() > 1 ? UBCMissionSettings::Get().RetrySeconds : 0.f);
+}
+
+void ABCMissionRun::Pass()
+{
+	StopTask();
+	StopSpeech();
+
+	Result = FBCMissionResult();
+	Result.Seconds = Seconds;
+	Result.Kills = static_cast<uint8>(FMath::Clamp(Kills, 0, 255));
+	Result.Text = EndingText.IsEmpty() ? Def->Epilogue : EndingText;
+	const float Accuracy = Shots > 0 ? 100.f * FMath::Min(Hits, Shots) / Shots : 0.f;
+	for (int32 Index = 0; Index < Def->Medals.Num() && Index < 8; ++Index)
+	{
+		const FBCMedalDef& Medal = Def->Medals[Index];
+		bool bWon = false;
+		switch (Medal.Kind)
+		{
+		case EBCMedalKind::Time: bWon = Seconds < Medal.Value; break;
+		case EBCMedalKind::NoKills: bWon = Kills == 0; break;
+		case EBCMedalKind::NoDamage: bWon = !bHurt; break;
+		case EBCMedalKind::Stealth: bWon = !bDetected; break;
+		case EBCMedalKind::Accuracy: bWon = Shots > 0 && Accuracy > Medal.Value; break;
+		case EBCMedalKind::VehicleHealth: bWon = CarHealth * 100.f > Medal.Value; break;
+		}
+		// A checkpoint forgives a mistake, but a medal is for doing it in one go.
+		if (bWon && Failures == 0)
+		{
+			Result.Medals |= static_cast<uint8>(1 << Index);
+		}
+	}
+
+	FBCEffectsDef All = Pending;
+	All.Append(Def->Rewards);
+	// Things picked up on the way that are of use afterwards.
+	for (const FBCMissionSlot& Slot : Slots)
+	{
+		if (Slot.Def && Slot.Def->Type == EBCSpawnType::Pickup && Slot.State == FBCMissionSlot::EState::Gone && !Slot.Def->bQuest)
+		{
+			if (int32* Have = Carried.Find(Slot.Def->What))
+			{
+				if (*Have > 0)
+				{
+					--*Have;
+					All.Items.FindOrAdd(Slot.Def->What) += 1;
+				}
+			}
+		}
+	}
+	Result.Cents = Owning->ApplyEffects(All, Members, Leader);
+	Pending = FBCEffectsDef();
+	Owning->RecordDone(*Def, Ending, Result.Medals, Seconds, Leader);
+	SetPhase(EBCRunPhase::Passed);
+	Raise(TEXT("BC.Event.Mission.Passed"), MissionId, Seconds);
+	if (Def->bEncounter)
+	{
+		Finish(true);
+	}
+}
+
+void ABCMissionRun::GiveUp()
+{
+	if (Phase != EBCRunPhase::Over)
+	{
+		Finish(Phase == EBCRunPhase::Passed);
+	}
+}
+
+void ABCMissionRun::Finish(bool bPassed)
+{
+	StopTask();
+	StopSpeech();
+	CloseBallot();
+	Music = NAME_None;
+	Grade = NAME_None;
+	StageIndex = INDEX_NONE;
+	ReleaseEverybody();
+	ReleaseEverything(false);
+	SetPhase(EBCRunPhase::Over);
+	OnRep_Music();
+	Raise(TEXT("BC.Event.Mission.Ended"), MissionId, bPassed ? 1.f : 0.f);
+	Owning->OnRunOver(this, bPassed);
+	// Long enough for everybody to hear of it.
+	SetLifeSpan(3.f);
+}
+
+void ABCMissionRun::ReleaseEverybody()
+{
+	LockViewers(false);
+	SetLimping(false);
+	SetDisarmed(false);
+	SetHidePartner(false);
+	for (const FName Character : Dressed)
+	{
+		if (IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(FindCast(Character)))
+		{
+			Person->SetOutfit(NAME_None);
+		}
+	}
+	Dressed.Reset();
+	if (bClockFrozen)
+	{
+		bClockFrozen = false;
+		if (ABCGameState* State = GetWorld()->GetGameState<ABCGameState>())
+		{
+			State->SetTimeScale(OldTimeScale);
+		}
+	}
+	if (bOwnsWorld)
+	{
+		if (!Weather.IsNone())
+		{
+			BCMissionWorld::ReleaseWeather(GetWorld());
+			Weather = NAME_None;
+		}
+		if (Owning)
+		{
+			Owning->ReleaseWorld(this);
+		}
+		bOwnsWorld = false;
+	}
+}
+
+// ---------------------------------------------------------------- checkpoints
+
+void ABCMissionRun::TakeCheckpoint(int32 Index)
+{
+	Checkpoint = FBCMissionCheckpoint();
+	Checkpoint.bValid = true;
+	Checkpoint.Stage = Index;
+	Checkpoint.Pending = Pending;
+	Checkpoint.Carried = Carried;
+	Checkpoint.Ending = Ending;
+	Checkpoint.EndingText = EndingText;
+	Checkpoint.Music = Music;
+	Checkpoint.Grade = Grade;
+	Checkpoint.Weather = Weather;
+	Checkpoint.Seconds = Seconds;
+	Checkpoint.Kills = Kills;
+	Checkpoint.Shots = Shots;
+	Checkpoint.Hits = Hits;
+	Checkpoint.CarHealth = CarHealth;
+	Checkpoint.bHurt = bHurt;
+	Checkpoint.bDetected = bDetected;
+	Checkpoint.bLimp = bLimping;
+	Checkpoint.bDisarmed = bDisarmed;
+	if (const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>())
+	{
+		Checkpoint.Hour = State->Hour;
+	}
+	for (const APlayerState* Player : Members)
+	{
+		Checkpoint.Heat = FMath::Max(Checkpoint.Heat, BCMissionWorld::HeatOf(Player));
+	}
+
+	auto KeyOfCar = [this](const AActor* Person)
+	{
+		const APawn* Car = BCMissionWorld::VehicleOf(Person);
+		const FBCMissionSlot* Slot = Car ? Slots.FindByPredicate([Car](const FBCMissionSlot& Item) { return Item.Actor == Car; }) : nullptr;
+		return Slot ? Slot->Key : NAME_None;
+	};
+	auto SeatIn = [](const AActor* Person)
+	{
+		const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(BCMissionWorld::VehicleOf(Person));
+		return Car ? Car->FindSeatOf(Cast<APawn>(Person)) : INDEX_NONE;
+	};
+
+	for (const FBCMissionSlot& Slot : Slots)
+	{
+		FBCMissionSlot Copy = Slot;
+		Copy.Actor.Reset();
+		Copy.Leader.Reset();
+		Copy.Order = FBCMissionSlot::EOrder::None;
+		Copy.Route.Reset();
+		Copy.bArrived = false;
+		Copy.bDriverIn = Slot.State == FBCMissionSlot::EState::Live && Slot.bDriverIn;
+		Copy.Suspicion = 0.f;
+		Copy.NearSince = -1.0;
+		if (Slot.State == FBCMissionSlot::EState::Live)
+		{
+			const AActor* Actor = Slot.Actor.Get();
+			if (!IsSlotFine(Slot) || !Actor)
+			{
+				Copy.State = FBCMissionSlot::EState::Lost;
+			}
+			else
+			{
+				Copy.State = Slot.bPlayed ? FBCMissionSlot::EState::Live : FBCMissionSlot::EState::Waiting;
+				Copy.Actor = Slot.bPlayed ? Slot.Actor : nullptr;
+				FVector Origin = Actor->GetActorLocation();
+				if (!Slot.Def || Slot.Def->Type == EBCSpawnType::Person)
+				{
+					Origin.Z -= 90.0;
+				}
+				Copy.Place = Origin;
+				Copy.bExact = true;
+				Copy.Yaw = static_cast<float>(Actor->GetActorRotation().Yaw);
+				if (const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Actor))
+				{
+					Car->WriteRecord(Copy.Record);
+					Copy.bHasRecord = true;
+				}
+				Copy.RideKey = KeyOfCar(Actor);
+				Copy.RideSeat = SeatIn(Actor);
+			}
+		}
+		Checkpoint.Slots.Add(MoveTemp(Copy));
+	}
+
+	for (const APlayerState* Player : Members)
+	{
+		const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
+		const APawn* Person = BCMissionWorld::PersonOf(Player);
+		if (!Member || !Person)
+		{
+			continue;
+		}
+		FBCMissionCheckpoint::FPerson& Saved = Checkpoint.People.AddDefaulted_GetRef();
+		Saved.CastId = Member->CastId;
+		Saved.Transform = FTransform(FRotator(0.0, Person->GetActorRotation().Yaw, 0.0), Person->GetActorLocation());
+		Saved.VehicleKey = KeyOfCar(Person);
+		Saved.Seat = SeatIn(Person);
+		if (const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person))
+		{
+			Combatant->GetLoadout(Saved.Loadout);
+			Saved.Equipped = Combatant->GetEquipped();
+		}
+	}
+	Owning->OnCheckpoint(this);
+}
+
+void ABCMissionRun::Restore()
+{
+	StopTask();
+	StopSpeech();
+	ReleaseEverything(true);
+	LockViewers(false);
+
+	Pending = Checkpoint.Pending;
+	Carried = Checkpoint.Carried;
+	Ending = Checkpoint.Ending;
+	EndingText = Checkpoint.EndingText;
+	Seconds = Checkpoint.Seconds;
+	Kills = Checkpoint.Kills;
+	Shots = Checkpoint.Shots;
+	Hits = Checkpoint.Hits;
+	CarHealth = Checkpoint.CarHealth;
+	bHurt = Checkpoint.bHurt;
+	bDetected = Checkpoint.bDetected;
+	Music = Checkpoint.Music;
+	Grade = Checkpoint.Grade;
+	AllDownFor = 0.f;
+	Slots = Checkpoint.Slots;
+	Result = FBCMissionResult();
+	OnRep_Music();
+
+	if (bOwnsWorld)
+	{
+		ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+		if (State && Checkpoint.Hour >= 0.f)
+		{
+			// Back by minutes, never into yesterday.
+			const int32 Day = Checkpoint.Hour > State->Hour + 12.f ? State->Day - 1 : State->Day;
+			State->SetClock(FMath::Max(0, Day), Checkpoint.Hour);
+		}
+		if (!Checkpoint.Weather.IsNone())
+		{
+			Weather = Checkpoint.Weather;
+			ApplyWeather(true);
+		}
+	}
+
+	SeatWishes.Reset();
+	for (int32 Index = 0; Index < Members.Num(); ++Index)
+	{
+		const ABCPlayerState* Member = Cast<ABCPlayerState>(Members[Index]);
+		APawn* Person = BCMissionWorld::PersonOf(Members[Index]);
+		if (!Member || !Person)
+		{
+			continue;
+		}
+		BCMissionWorld::SetHeat(Member, Checkpoint.Heat);
+		const FBCMissionCheckpoint::FPerson* Mine = Checkpoint.People.FindByPredicate([Member](const FBCMissionCheckpoint::FPerson& Saved) { return Saved.CastId == Member->CastId; });
+		const FBCMissionCheckpoint::FPerson* Place = Mine ? Mine : (Checkpoint.People.Num() > 0 ? &Checkpoint.People[0] : nullptr);
+		IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person);
+		if (Combatant)
+		{
+			if (Combatant->GetCondition() != EBCCondition::Able)
+			{
+				Combatant->Revive(Combatant->GetMaxHealth());
+			}
+			Combatant->Heal(Combatant->GetMaxHealth());
+			if (Mine)
+			{
+				Combatant->SetLoadout(Mine->Loadout, Mine->Equipped);
+			}
+		}
+		if (IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(BCMissionWorld::VehicleOf(Person)))
+		{
+			Car->TryExit(Person, true);
+		}
+		if (Place)
+		{
+			FVector Where = Place->Transform.GetLocation();
+			if (!Mine)
+			{
+				Where += FRotator(0.0, 70.0 * Index, 0.0).Vector() * 160.0;
+			}
+			if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person))
+			{
+				Character->TeleportCharacter(Where, Place->Transform.Rotator());
+			}
+			else
+			{
+				Person->TeleportTo(Where, Place->Transform.Rotator());
+			}
+		}
+		if (Mine && !Mine->VehicleKey.IsNone())
+		{
+			FSeatWish& Wish = SeatWishes.AddDefaulted_GetRef();
+			Wish.Person = Person;
+			Wish.CarKey = Mine->VehicleKey;
+			Wish.Seat = FMath::Max(0, Mine->Seat);
+		}
+	}
+	SetPhase(EBCRunPhase::Playing);
+	const int32 Index = Checkpoint.Stage;
+	// The snapshot stays as it is: starting the stage must not take it again from half-loaded surroundings.
+	const FBCMissionCheckpoint Keep = Checkpoint;
+	GoTo(Index);
+	if (StageIndex == Index)
+	{
+		Checkpoint = Keep;
+	}
+}
+
+// ---------------------------------------------------------------- votes
+
+void ABCMissionRun::OpenBallot(EBCBallotKind Kind, const FString& Question, const TArray<FString>& Options, float Limit)
+{
+	Ballot = FBCMissionBallot();
+	Ballot.Kind = Kind;
+	Ballot.Serial = static_cast<uint16>(++LastSerial);
+	Ballot.Question = Question;
+	Ballot.Options = Options;
+	Ballot.End = Limit > 0.f ? GetServerTime() + Limit : 0.f;
+	Dirty();
+}
+
+void ABCMissionRun::CastVote(APlayerState* Player, int32 BallotSerial, int32 Option)
+{
+	if (Ballot.Kind == EBCBallotKind::None || BallotSerial != Ballot.Serial || !IsMember(Player) || !Ballot.Options.IsValidIndex(Option))
+	{
+		return;
+	}
+	FBCMissionVote* Mine = Ballot.Votes.FindByPredicate([Player](const FBCMissionVote& Vote) { return Vote.Player == Player; });
+	if (!Mine)
+	{
+		Mine = &Ballot.Votes.AddDefaulted_GetRef();
+		Mine->Player = Player;
+	}
+	Mine->Option = static_cast<uint8>(Option);
+	const float Soon = GetServerTime() + UBCMissionSettings::Get().VoteSeconds;
+	if (Members.Num() > 1 && (Ballot.End <= 0.f || Ballot.End > Soon))
+	{
+		Ballot.End = Soon;
+	}
+	Dirty();
+}
+
+int32 ABCMissionRun::CountBallot()
+{
+	if (Ballot.Kind == EBCBallotKind::None || Ballot.Options.IsEmpty())
+	{
+		return 0;
+	}
+	Ballot.Votes.RemoveAll([this](const FBCMissionVote& Vote) { return !IsMember(Vote.Player); });
+	const bool bTimeUp = Ballot.End > 0.f && GetServerTime() > Ballot.End;
+	if (Ballot.Votes.Num() < Members.Num() && !bTimeUp)
+	{
+		return INDEX_NONE;
+	}
+	if (Ballot.Votes.IsEmpty())
+	{
+		return Ballot.Kind == EBCBallotKind::Retry ? 1 : 0;
+	}
+	TArray<int32> Counts;
+	Counts.Init(0, Ballot.Options.Num());
+	int32 LeaderOption = INDEX_NONE;
+	for (const FBCMissionVote& Vote : Ballot.Votes)
+	{
+		++Counts[Vote.Option];
+		LeaderOption = Vote.Player == Leader ? Vote.Option : LeaderOption;
+	}
+	int32 Best = 0;
+	for (int32 Index = 1; Index < Counts.Num(); ++Index)
+	{
+		if (Counts[Index] > Counts[Best] || (Counts[Index] == Counts[Best] && Index == LeaderOption))
+		{
+			Best = Index;
+		}
+	}
+	return Best;
+}
+
+void ABCMissionRun::CloseBallot()
+{
+	if (Ballot.Kind != EBCBallotKind::None)
+	{
+		Ballot = FBCMissionBallot();
+		Dirty();
+	}
+}
+
+void ABCMissionRun::VoteSkip(APlayerState* Player, int32 ForSerial)
+{
+	if (Phase == EBCRunPhase::Playing && SkipSerial != 0 && ForSerial == SkipSerial && IsMember(Player) && !SkipVotes.Contains(Player))
+	{
+		SkipVotes.Add(Player);
+		Dirty();
+	}
+	else if (Phase == EBCRunPhase::Passed && IsMember(Player) && Player == Leader)
+	{
+		// "Continue" on the result page.
+		PhaseSince = -1000.0;
+	}
+}
+
+bool ABCMissionRun::IsSkipped(int32 ForSerial) const
+{
+	if (ForSerial == 0 || ForSerial != SkipSerial)
+	{
+		return false;
+	}
+	const TArray<TObjectPtr<APlayerState>>& Voters = Scene.Serial != 0 && Scene.Viewers.Num() > 0 ? Scene.Viewers : Members;
+	int32 Present = 0;
+	int32 For = 0;
+	for (const APlayerState* Player : Voters)
+	{
+		if (IsMember(Player))
+		{
+			++Present;
+			For += SkipVotes.Contains(Player) ? 1 : 0;
+		}
+	}
+	return For > 0 && For * 2 > Present;
+}
+
+// ---------------------------------------------------------------- the crew
+
+bool ABCMissionRun::AddMember(APlayerState* Player)
+{
+	if (!Player || Phase == EBCRunPhase::Over || Phase == EBCRunPhase::Passed || Members.Contains(Player))
+	{
+		return false;
+	}
+	Members.Add(Player);
+	if (const ABCPlayerState* Member = Cast<ABCPlayerState>(Player))
+	{
+		LostMembers.Remove(Member->CastId);
+		// A copy of the character they play steps aside.
+		for (FBCMissionSlot& Slot : Slots)
+		{
+			const FName Who = Slot.Def ? Slot.Def->What : Slot.Key;
+			if (Who == Member->CastId && !Slot.bHostile && (!Slot.Def || Slot.Def->Type == EBCSpawnType::Person) && !Slot.bPlayed)
+			{
+				Dismiss(Slot, true);
+				Slot.bPlayed = true;
+				Slot.State = FBCMissionSlot::EState::Live;
+				Slot.Actor = BCMissionWorld::PersonOf(Player);
+			}
+		}
+	}
+	if (bLimping || bDisarmed)
+	{
+		const bool bLimp = bLimping;
+		const bool bDisarm = bDisarmed;
+		bLimping = false;
+		SetLimping(bLimp);
+		if (bDisarm)
+		{
+			bDisarmed = false;
+			SetDisarmed(true);
+		}
+	}
+	Dirty();
+	OnRep_Members();
+	return true;
+}
+
+void ABCMissionRun::RemoveMember(APlayerState* Player)
+{
+	const int32 Index = Members.IndexOfByKey(Player);
+	if (Index == INDEX_NONE)
+	{
+		return;
+	}
+	if (const ABCPlayerState* Member = Cast<ABCPlayerState>(Player))
+	{
+		LostMembers.Add(Member->CastId);
+	}
+	if (APawn* Person = BCMissionWorld::PersonOf(Player))
+	{
+		if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person))
+		{
+			Character->SetMovementLocked(LockSource, false);
+			Character->SetSpeedScale(LockSource, 1.f);
+		}
+		if (IBCCombatantInterface* Combatant = Locked.Contains(Person) ? IBCCombatantInterface::Get(Person) : nullptr)
+		{
+			Combatant->SetDamageTakenScale(1.f);
+		}
+		Locked.Remove(Person);
+	}
+	Members.RemoveAt(Index);
+	Scene.Viewers.Remove(Player);
+	SkipVotes.Remove(Player);
+	Dirty();
+	OnRep_Members();
+}
+
+void ABCMissionRun::GetPeople(TArray<APawn*>& Out, bool bAbleOnly) const
+{
+	for (const APlayerState* Player : Members)
+	{
+		APawn* Person = BCMissionWorld::PersonOf(Player);
+		if (Person && (!bAbleOnly || BCMissionWorld::IsAble(Person)))
+		{
+			Out.Add(Person);
+		}
+	}
+}
+
+APawn* ABCMissionRun::NearestPerson(const FVector& To, double* OutDistance, bool bAbleOnly) const
+{
+	TArray<APawn*> People;
+	GetPeople(People, bAbleOnly);
+	APawn* Best = nullptr;
+	double BestDistance = TNumericLimits<double>::Max();
+	for (APawn* Person : People)
+	{
+		const double Distance = FVector::Dist(Person->GetActorLocation(), To);
+		if (Distance < BestDistance)
+		{
+			Best = Person;
+			BestDistance = Distance;
+		}
+	}
+	if (OutDistance)
+	{
+		*OutDistance = BestDistance;
+	}
+	return Best;
+}
+
+bool ABCMissionRun::IsAnyoneAble() const
+{
+	const IBCLawInterface* Law = IBCLawInterface::Get(this);
+	TArray<APawn*> Fallen;
+	bool bSomebody = false;
+	for (const APlayerState* Player : Members)
+	{
+		APawn* Person = BCMissionWorld::PersonOf(Player);
+		if (!Person)
+		{
+			// Between two bodies: neither standing nor beaten.
+			return true;
+		}
+		bSomebody = true;
+		const bool bJailed = Law && Law->GetCustody(Player) == EBCCustody::Jailed;
+		if (!bJailed && BCMissionWorld::IsAble(Person))
+		{
+			return true;
+		}
+		if (!bJailed && BCMissionWorld::ConditionOf(Person) == EBCCondition::Down)
+		{
+			Fallen.Add(Person);
+		}
+	}
+	if (!bSomebody)
+	{
+		return true;
+	}
+	// Somebody on their side may still help them up.
+	if (Fallen.Num() > 0)
+	{
+		TArray<APawn*> Partners;
+		BCMissionWorld::GetPartners(GetWorld(), Partners);
+		for (const APawn* Partner : Partners)
+		{
+			for (const APawn* Person : Fallen)
+			{
+				if (BCMissionWorld::IsAble(Partner) && !Partner->IsHidden() && FVector::DistSquared(Partner->GetActorLocation(), Person->GetActorLocation()) < FMath::Square(4000.0))
+				{
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+void ABCMissionRun::TeleportMembers(const FBCPlaceDef& Place)
+{
+	EBCPlaceSlot Slot = EBCPlaceSlot::Open;
+	FVector Where = PlaceOf(Place, &Slot);
+	float Yaw = 0.f;
+	BCMissionWorld::Ground(GetWorld(), Where, Slot, Yaw, true);
+
+	TArray<APawn*> People;
+	GetPeople(People, false);
+	TArray<APawn*> Partners;
+	BCMissionWorld::GetPartners(GetWorld(), Partners);
+	for (APawn* Partner : Partners)
+	{
+		// Only the partner of a lone player: companions of the gang have places of their own.
+		if (Cast<IBCCharacterInterface>(Partner) && Members.Num() == 1)
+		{
+			People.Add(Partner);
+		}
+	}
+	for (int32 Index = 0; Index < People.Num(); ++Index)
+	{
+		APawn* Person = People[Index];
+		if (IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(BCMissionWorld::VehicleOf(Person)))
+		{
+			Car->TryExit(Person, true);
+		}
+		FVector Spot = Where;
+		if (Index > 0)
+		{
+			Spot += FRotator(0.0, Yaw + 180.0 + (Index % 2 ? 40.0 : -40.0) * ((Index + 1) / 2), 0.0).Vector() * 150.0;
+		}
+		Spot = BCMissionWorld::FreeSpot(GetWorld(), Spot, Person) + FVector(0.0, 0.0, 95.0);
+		if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person))
+		{
+			Character->TeleportCharacter(Spot, FRotator(0.0, Yaw, 0.0));
+		}
+		else
+		{
+			Person->TeleportTo(Spot, FRotator(0.0, Yaw, 0.0));
+		}
+	}
+}
+
+void ABCMissionRun::SwitchTo(FName Character)
+{
+	Star = Character;
+	if (Members.Num() != 1 || Character.IsNone())
+	{
+		return;
+	}
+	const ABCPlayerState* Player = Cast<ABCPlayerState>(Members[0]);
+	APlayerController* Controller = Player ? Player->GetPlayerController() : nullptr;
+	IBCPlayerInterface* Asking = Cast<IBCPlayerInterface>(Controller);
+	const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(BCMissionWorld::PersonOf(Player));
+	if (!Asking || (Body ? Body->GetCastId() : Player->CastId) == Character)
+	{
+		return;
+	}
+	TArray<APawn*> Partners;
+	BCMissionWorld::GetPartners(GetWorld(), Partners);
+	const bool bIsPartner = Partners.ContainsByPredicate([Character](const APawn* Pawn)
+	{
+		const IBCCharacterInterface* Partner = Cast<IBCCharacterInterface>(Pawn);
+		return Partner && Partner->GetCastId() == Character;
+	});
+	// Both are server requests; made here they run at once.
+	if (bIsPartner)
+	{
+		Asking->RequestSwitchCharacter();
+	}
+	else
+	{
+		Asking->RequestCast(Character);
+	}
+	if (bPartnerHidden)
+	{
+		// The one who was hidden is the player now.
+		bPartnerHidden = false;
+		for (const TWeakObjectPtr<AActor>& Hidden : HiddenPartners)
+		{
+			if (Hidden.IsValid())
+			{
+				Hidden->SetActorHiddenInGame(false);
+				Hidden->SetActorEnableCollision(true);
+			}
+		}
+		HiddenPartners.Reset();
+		SetHidePartner(true);
+	}
+}
+
+void ABCMissionRun::GiveWeapons(const TMap<FName, int32>& Weapons)
+{
+	TArray<APawn*> People;
+	GetPeople(People, false);
+	for (const APawn* Person : People)
+	{
+		if (IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person))
+		{
+			for (const TPair<FName, int32>& Pair : Weapons)
+			{
+				Combatant->GiveWeapon(Pair.Key, Pair.Value, false);
+			}
+		}
+	}
+}
+
+void ABCMissionRun::SetDisarmed(bool bOn)
+{
+	if (bOn == bDisarmed)
+	{
+		return;
+	}
+	bDisarmed = bOn;
+	TArray<APawn*> People;
+	GetPeople(People, false);
+	for (const APawn* Person : People)
+	{
+		const ABCPlayerState* Player = Cast<ABCPlayerState>(BCMissionWorld::PlayerOf(Person));
+		IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person);
+		if (!Player || !Combatant)
+		{
+			continue;
+		}
+		if (bOn)
+		{
+			// Whoever already gave up their guns keeps the first list: the second would be empty.
+			if (!TakenWeapons.Contains(Player->CastId))
+			{
+				Combatant->GetLoadout(TakenWeapons.Add(Player->CastId));
+				TakenEquipped.Add(Player->CastId, Combatant->GetEquipped());
+			}
+			Combatant->SetLoadout(TArray<FBCLoadoutEntry>(), NAME_None);
+		}
+		else if (const TArray<FBCLoadoutEntry>* Taken = TakenWeapons.Find(Player->CastId))
+		{
+			// What they found meanwhile stays with them.
+			TArray<FBCLoadoutEntry> Loadout = *Taken;
+			TArray<FBCLoadoutEntry> Found;
+			Combatant->GetLoadout(Found);
+			for (const FBCLoadoutEntry& Entry : Found)
+			{
+				FBCLoadoutEntry* Same = Loadout.FindByPredicate([&Entry](const FBCLoadoutEntry& Item) { return Item.Weapon == Entry.Weapon; });
+				if (Same)
+				{
+					Same->Reserve += Entry.Clip + Entry.Reserve;
+				}
+				else
+				{
+					Loadout.Add(Entry);
+				}
+			}
+			Combatant->SetLoadout(Loadout, TakenEquipped.FindRef(Player->CastId));
+			TakenWeapons.Remove(Player->CastId);
+			TakenEquipped.Remove(Player->CastId);
+		}
+	}
+}
+
+void ABCMissionRun::SetLimping(bool bOn)
+{
+	if (bOn == bLimping)
+	{
+		return;
+	}
+	bLimping = bOn;
+	TArray<APawn*> People;
+	GetPeople(People, false);
+	for (APawn* Person : People)
+	{
+		if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person))
+		{
+			Character->SetSpeedScale(TEXT("mission"), bOn ? 0.55f : 1.f);
+			Character->SetEmotion(bOn ? EBCEmotion::Pain : EBCEmotion::Neutral);
+		}
+	}
+}
+
+void ABCMissionRun::SetHidePartner(bool bOn)
+{
+	if (bOn == bPartnerHidden)
+	{
+		return;
+	}
+	bPartnerHidden = bOn;
+	if (bOn)
+	{
+		TArray<APawn*> Partners;
+		BCMissionWorld::GetPartners(GetWorld(), Partners);
+		for (APawn* Partner : Partners)
+		{
+			if (Cast<IBCCharacterInterface>(Partner) && Members.Num() == 1)
+			{
+				Partner->SetActorHiddenInGame(true);
+				Partner->SetActorEnableCollision(false);
+				if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Partner))
+				{
+					Character->SetMovementLocked(LockSource, true);
+				}
+				HiddenPartners.Add(Partner);
+			}
+		}
+		return;
+	}
+	for (const TWeakObjectPtr<AActor>& Hidden : HiddenPartners)
+	{
+		if (AActor* Partner = Hidden.Get())
+		{
+			Partner->SetActorHiddenInGame(false);
+			Partner->SetActorEnableCollision(true);
+			if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Partner))
+			{
+				Character->SetMovementLocked(LockSource, false);
+				double Distance = 0.0;
+				if (const APawn* Friend = NearestPerson(Partner->GetActorLocation(), &Distance, false))
+				{
+					if (Distance > 3000.0)
+					{
+						Character->TeleportCharacter(Friend->GetActorLocation() - Friend->GetActorForwardVector() * 200.0, Friend->GetActorRotation());
+					}
+				}
+			}
+		}
+	}
+	HiddenPartners.Reset();
+}
+
+void ABCMissionRun::LockViewers(bool bOn)
+{
+	IBCLawInterface* Law = IBCLawInterface::Get(this);
+	if (bOn)
+	{
+		for (const APlayerState* Player : Scene.Viewers)
+		{
+			APawn* Person = BCMissionWorld::PersonOf(Player);
+			if (!Person)
+			{
+				continue;
+			}
+			if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person))
+			{
+				Character->SetMovementLocked(LockSource, true);
+			}
+			if (IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person))
+			{
+				Combatant->SetDamageTakenScale(0.f);
+			}
+			Locked.AddUnique(Person);
+		}
+		// The law sleeps only when nobody in the whole game is left playing outside the scene.
+		const AGameStateBase* State = GetWorld()->GetGameState();
+		if (Law && State && !bLawAsleep && Scene.Viewers.Num() >= State->PlayerArray.Num())
+		{
+			bLawAsleep = true;
+			Law->SetSuppressed(LockSource, true);
+		}
+		return;
+	}
+	for (const TWeakObjectPtr<APawn>& Weak : Locked)
+	{
+		APawn* Person = Weak.Get();
+		if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person))
+		{
+			Character->SetMovementLocked(LockSource, false);
+			Character->SetGazeTarget(nullptr);
+			Character->SetEmotion(EBCEmotion::Neutral);
+		}
+		if (IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person))
+		{
+			Combatant->SetDamageTakenScale(1.f);
+		}
+	}
+	Locked.Reset();
+	if (Law && bLawAsleep)
+	{
+		bLawAsleep = false;
+		Law->SetSuppressed(LockSource, false);
+	}
+}
+
+// ---------------------------------------------------------------- speech
+
+float ABCMissionRun::LineSeconds(const FString& Text) const
+{
+	const UBCMissionSettings& Settings = UBCMissionSettings::Get();
+	return FMath::Clamp(0.8f + Text.Len() * Settings.LetterSeconds, Settings.LineMin, Settings.LineMax);
+}
+
+FString ABCMissionRun::SpeakerName(FName Speaker) const
+{
+	if (Speaker.IsNone())
+	{
+		return FString();
+	}
+	if (const FBCSpawnDef* Spawn = Def->FindSpawn(Speaker))
+	{
+		if (!Spawn->Name.IsEmpty())
+		{
+			return Spawn->Name;
+		}
+	}
+	const FString Text = Speaker.ToString();
+	if (Text.Contains(TEXT(" ")) || (Text.Len() > 0 && FChar::IsUpper(Text[0])))
+	{
+		return Text;
+	}
+	if (UBCDataSubsystem* Data = UBCDataSubsystem::Get(this))
+	{
+		for (const FName Bucket : { FName(TEXT("cast")), FName(TEXT("residents")) })
+		{
+			const TSharedPtr<FJsonObject> Entry = Data->FindEntry(Bucket, Speaker);
+			FString Full;
+			if (Entry.IsValid() && Entry->TryGetStringField(TEXT("name"), Full))
+			{
+				// "Clyde", not "Clyde Barrow", for the family.
+				FString First;
+				return Full.Split(TEXT(" "), &First, nullptr) && First.Equals(Text, ESearchCase::IgnoreCase) ? First : Full;
+			}
+		}
+	}
+	return BCMissionWorld::NiceName(Speaker);
+}
+
+void ABCMissionRun::QueueLines(const TArray<FBCLineDef>& Lines)
+{
+	Queue.Append(Lines);
+}
+
+void ABCMissionRun::TickSpeech(float Now)
+{
+	if (bTalking && Now < SpeechEnd)
+	{
+		return;
+	}
+	if (bTalking)
+	{
+		bTalking = false;
+		if (AActor* Speaker = Talking.Get())
+		{
+			FBCMissionSlot* Slot = Slots.FindByPredicate([Speaker](const FBCMissionSlot& Item) { return Item.Actor == Speaker; });
+			if (Slot && Slot->Order == FBCMissionSlot::EOrder::None && !Slot->bHostile && Scene.Serial == 0)
+			{
+				ApplyBehavior(*Slot);
+			}
+		}
+		Talking.Reset();
+	}
+	if (Queue.Num() > 0 && Phase == EBCRunPhase::Playing)
+	{
+		const FBCLineDef Line = Queue[0];
+		Queue.RemoveAt(0);
+		Speak(Line);
+	}
+}
+
+void ABCMissionRun::Speak(const FBCLineDef& Line)
+{
+	AActor* Speaker = FindActor(Line.Speaker);
+	const float Length = LineSeconds(Line.Text);
+	Speech.Serial = static_cast<uint16>(++LastSerial);
+	Speech.Speaker = Line.Speaker;
+	Speech.Name = SpeakerName(Line.Speaker);
+	Speech.Text = Line.Text;
+	Speech.Actor = Speaker;
+	Speech.Start = GetServerTime();
+	Speech.Duration = Length;
+	bTalking = true;
+	SpeechEnd = GetWorld()->GetTimeSeconds() + Length + 0.15;
+	Talking = Speaker;
+
+	if (Speaker)
+	{
+		APawn* Listener = NearestPerson(Speaker->GetActorLocation(), nullptr, false);
+		if (Listener == Speaker)
+		{
+			Listener = nullptr;
+		}
+		const bool bScene = Scene.Serial != 0;
+		FBCMissionSlot* Slot = Slots.FindByPredicate([Speaker](const FBCMissionSlot& Item) { return Item.Actor == Speaker; });
+		const bool bBusy = Slot && (Slot->bHostile || Slot->Order != FBCMissionSlot::EOrder::None);
+		if (!bBusy && BCMissionWorld::IsAble(Speaker) && !BCMissionWorld::VehicleOf(Speaker))
+		{
+			Gesture(Speaker, TEXT("talk"), bScene ? nullptr : Listener);
+		}
+		// Whoever takes part looks at the one who speaks, and the face follows the words.
+		if (IBCCharacterInterface* Face = Cast<IBCCharacterInterface>(Speaker))
+		{
+			const bool bLoud = Line.Text.EndsWith(TEXT("!"));
+			const bool bTense = Music == TEXT("chase") || Music == TEXT("shootout") || Music == TEXT("tension");
+			EBCEmotion Emotion = EBCEmotion::Neutral;
+			if (Music == TEXT("sorrow"))
+			{
+				Emotion = EBCEmotion::Sad;
+			}
+			else if (bLoud)
+			{
+				Emotion = bTense ? EBCEmotion::Angry : EBCEmotion::Happy;
+			}
+			else if (bTense)
+			{
+				Emotion = EBCEmotion::Determined;
+			}
+			Face->SetEmotion(Emotion);
+		}
+		if (bScene || (GetStage() && GetStage()->Type == EBCStageType::Dialogue))
+		{
+			TArray<APawn*> People;
+			GetPeople(People, true);
+			for (APawn* Person : People)
+			{
+				IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person);
+				if (Character && Person != Speaker && FVector::DistSquared(Person->GetActorLocation(), Speaker->GetActorLocation()) < FMath::Square(1500.0))
+				{
+					Character->SetGazeTarget(Speaker);
+				}
+			}
+		}
+	}
+	Dirty();
+	OnRep_Speech();
+}
+
+void ABCMissionRun::StopSpeech()
+{
+	Queue.Reset();
+	SpeechEnd = 0.0;
+	if (bTalking && Speech.Serial != 0)
+	{
+		Speech.Text.Reset();
+		Speech.Actor = nullptr;
+		Speech.Duration = 0.f;
+		Speech.Serial = static_cast<uint16>(++LastSerial);
+		OnRep_Speech();
+	}
+	bTalking = false;
+	Talking.Reset();
+	TArray<APawn*> People;
+	GetPeople(People, false);
+	for (APawn* Person : People)
+	{
+		if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person))
+		{
+			Character->SetGazeTarget(nullptr);
+		}
+	}
+}
+
+void ABCMissionRun::Gesture(AActor* Actor, FName Clip, AActor* Facing)
+{
+	if (!Actor || Clip.IsNone())
+	{
+		return;
+	}
+	if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Actor))
+	{
+		static const TSet<FName> Whole = { TEXT("die_back"), TEXT("die_front"), TEXT("sleep"), TEXT("sit"), TEXT("dance"), TEXT("crawl"), TEXT("run"), TEXT("walk"), TEXT("cower") };
+		const bool bWhole = Whole.Contains(Clip);
+		const bool bLoop = bWhole && Clip != TEXT("die_back") && Clip != TEXT("die_front");
+		Character->PlayClip(Clip, !bWhole, bLoop || Clip == TEXT("hands_up"), 1.f);
+		return;
+	}
+	if (IBCAIPerson* Mind = Cast<IBCAIPerson>(Actor))
+	{
+		EBCAIBehavior Behavior = EBCAIBehavior::Idle;
+		if (Clip == TEXT("talk") || Clip == TEXT("wave") || Clip == TEXT("point")) { Behavior = EBCAIBehavior::Talk; }
+		else if (Clip == TEXT("hands_up")) { Behavior = EBCAIBehavior::Surrender; }
+		else if (Clip == TEXT("cower") || Clip == TEXT("crawl")) { Behavior = EBCAIBehavior::Cower; }
+		else if (Clip == TEXT("sit") || Clip == TEXT("sleep")) { Behavior = EBCAIBehavior::Sit; }
+		else if (Clip == TEXT("work") || Clip == TEXT("write")) { Behavior = EBCAIBehavior::Work; }
+		else if (Clip == TEXT("die_back") || Clip == TEXT("die_front")) { Behavior = EBCAIBehavior::Down; }
+		Mind->CommandBehavior(Behavior, Facing);
+	}
+}

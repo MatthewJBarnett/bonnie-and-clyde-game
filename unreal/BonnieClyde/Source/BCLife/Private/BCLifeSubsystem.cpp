@@ -92,6 +92,7 @@ void UBCLifeSubsystem::StartUp()
 	Listen(TEXT("BC.Event.Vehicle"), &UBCLifeSubsystem::OnVehicle);
 	Listen(TEXT("BC.Event.Law"), &UBCLifeSubsystem::OnLaw);
 	Listen(TEXT("BC.Event.Robbery"), &UBCLifeSubsystem::OnRobbery);
+	Listen(TEXT("BC.Event.Economy"), &UBCLifeSubsystem::OnEconomy);
 	Listen(TEXT("BC.Event.Mission"), &UBCLifeSubsystem::OnMission);
 	Listen(TEXT("BC.Event.Interaction.Used"), &UBCLifeSubsystem::OnPrompt);
 	UE_LOG(LogBCLife, Log, TEXT("%d residents begin their day."), People.Num());
@@ -207,22 +208,22 @@ void UBCLifeSubsystem::RefreshPlayers()
 	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 	{
 		const APlayerController* Controller = It->Get();
-		ABCPlayerState* State = Controller ? Controller->GetPlayerState<ABCPlayerState>() : nullptr;
-		if (!State)
+		ABCPlayerState* PlayerState = Controller ? Controller->GetPlayerState<ABCPlayerState>() : nullptr;
+		if (!PlayerState)
 		{
 			continue;
 		}
-		if (!State->FindComponentByClass<UBCLifePlayerComponent>())
+		if (!PlayerState->FindComponentByClass<UBCLifePlayerComponent>())
 		{
-			UBCLifePlayerComponent* Component = NewObject<UBCLifePlayerComponent>(State, TEXT("LifePlayer"));
+			UBCLifePlayerComponent* Component = NewObject<UBCLifePlayerComponent>(PlayerState, TEXT("LifePlayer"));
 			Component->SetIsReplicated(true);
-			State->AddInstanceComponent(Component);
+			PlayerState->AddInstanceComponent(Component);
 			Component->RegisterComponent();
 		}
 		const IBCPlayerInterface* PlayerInterface = Cast<IBCPlayerInterface>(Controller);
 		FBCLifePlayer Player;
-		Player.State = State;
-		Player.CastId = State->CastId;
+		Player.State = PlayerState;
+		Player.CastId = PlayerState->CastId;
 		Player.Pawn = PlayerInterface ? PlayerInterface->GetPlayerCharacter() : Controller->GetPawn();
 		if (!Player.Pawn || Player.CastId.IsNone())
 		{
@@ -234,7 +235,7 @@ void UBCLifeSubsystem::RefreshPlayers()
 			Player.bMasked = Character->IsMasked();
 			Player.bInCar = Character->GetSeat().Vehicle != nullptr;
 		}
-		Player.Heat = TheLaw ? TheLaw->GetHeat(State) : 0.f;
+		Player.Heat = TheLaw ? TheLaw->GetHeat(PlayerState) : 0.f;
 		Players.Add(Player);
 	}
 }
@@ -515,6 +516,28 @@ bool UBCLifeSubsystem::FindSpot(FName Place, FName Do, uint32 Seed, FTransform& 
 			Fits.Reset();
 		}
 	}
+	const TArray<FBCLifeSpot>* Told = !Building && !IsOutdoors(Do) && StateComponent.IsValid() ? StateComponent->GetSpots(Place) : nullptr;
+	if (Told)
+	{
+		TArray<const FBCLifeSpot*> Fits;
+		static const TSet<FName> Sitting = { TEXT("eat"), TEXT("read"), TEXT("listen"), TEXT("write"), TEXT("play"), TEXT("sew"), TEXT("rest"), TEXT("watch") };
+		for (const FName Wanted : { Do, Sitting.Contains(Do) ? FName(TEXT("sit")) : FName(TEXT("work")), FName(TEXT("talk")) })
+		{
+			for (const FBCLifeSpot& Spot : *Told)
+			{
+				if (Spot.Activity == Wanted)
+				{
+					Fits.Add(&Spot);
+				}
+			}
+			if (Fits.Num() > 0)
+			{
+				Out = Fits[Seed % static_cast<uint32>(Fits.Num())]->Transform;
+				bOutInside = true;
+				return true;
+			}
+		}
+	}
 	if (Building)
 	{
 		// Along the front wall, clear of the doorway, looking at the street.
@@ -585,17 +608,8 @@ void UBCLifeSubsystem::SayAloud(FBCResidentState& Resident, const FString& Text)
 	}
 }
 
-void UBCLifeSubsystem::SetWeather(float InRain, float InDust, float InCold, float InHeat, float InFog)
+FBCWeatherSample UBCLifeSubsystem::WeatherAt(const FVector& Where) const
 {
-	Rain = FMath::Clamp(InRain, 0.f, 1.f);
-	Dust = FMath::Clamp(InDust, 0.f, 1.f);
-	Cold = FMath::Clamp(InCold, 0.f, 1.f);
-	Heat = FMath::Clamp(InHeat, 0.f, 1.f);
-	Fog = FMath::Clamp(InFog, 0.f, 1.f);
-}
-
-void UBCLifeSubsystem::SetItemAccess(TFunction<int32(const APlayerState*, FName)>&& Count, TFunction<bool(APlayerState*, FName, int32)>&& Change)
-{
-	ItemCount = MoveTemp(Count);
-	ItemChange = MoveTemp(Change);
+	const IBCEnvironmentInterface* Sky = IBCEnvironmentInterface::Get(this);
+	return Sky ? Sky->SampleWeather(Where) : FBCWeatherSample();
 }

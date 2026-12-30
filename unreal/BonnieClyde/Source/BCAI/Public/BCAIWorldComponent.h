@@ -3,6 +3,7 @@
 #include "BCAITypes.h"
 #include "Components/ActorComponent.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCOnlineInterface.h"
 #include "Net/Serialization/FastArraySerializer.h"
 #include "BCAIWorldComponent.generated.h"
 
@@ -78,7 +79,7 @@ struct FBCCompanionState
 
 /** The shared truth about crowds and gang, on the game state, and the front door of this module. */
 UCLASS()
-class BCAI_API UBCAIWorldComponent : public UActorComponent, public IBCAIService, public IBCLawCrowdInterface
+class BCAI_API UBCAIWorldComponent : public UActorComponent, public IBCAIService, public IBCLawCrowdInterface, public IBCSaveable
 {
 	GENERATED_BODY()
 
@@ -140,6 +141,11 @@ public:
 	virtual APawn* SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver) override;
 	virtual bool DriveTo(APawn* Vehicle, const FVector& Destination, AActor* Chase, float Speed, bool bSiren) override;
 	virtual void StopDriving(APawn* Vehicle) override;
+
+	// ---- IBCSaveable: the gang and its loyalty. Crowds and traffic need no saving.
+	virtual FName GetSaveName() const override { return TEXT("ai"); }
+	virtual FString WriteSave() const override;
+	virtual void ReadSave(const FString& Text, int32 Version) override;
 
 	// ---- IBCLawCrowdInterface
 	virtual void GatherWitnesses(const FVector& Location, float Radius, int32 Max, TArray<AActor*>& Out) override;

@@ -201,6 +201,8 @@ def finish(pos, par, r_tip, r_base, n=2.2, smooth=3, gnarl=0., gf=.6, rng=None, 
     for i in range(N):
         if kid[i]: main[i] = max(kid[i], key=lambda c: (r[c], c < ntrunk))
     P = pos.copy(); idx = np.nonzero((par >= 0) & (main >= 0))[0]
+    th = idx[r[idx] > max(r_base * .15, r_tip * 4)]; up = np.where((par[th] >= 0), par[th], th)     # forks swell instead of stepping
+    for _ in range(14): q = r.copy(); same = main[up] == th; q[th] = np.where(same, r[th] * .5 + (r[up] + r[main[th]]) * .25, r[th] * .75 + r[main[th]] * .25); r = np.maximum(q, r * .9 + 0) if False else q
     for _ in range(smooth): Q = P.copy(); Q[idx] = P[idx] * .5 + (P[par[idx]] + P[main[idx]]) * .25; P = Q
     if gnarl and rng is not None:
         K = rng.normal(0, 1, (10, 3)); K = nz(K) * gf * rng.uniform(1, 5, (10, 1)); ph = rng.random((10, 3)) * 7; A = nz(rng.normal(0, 1, (10, 3))) / np.linalg.norm(K, axis=1, keepdims=True) ** .8

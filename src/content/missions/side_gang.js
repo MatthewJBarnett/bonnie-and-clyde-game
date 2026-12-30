@@ -55,7 +55,7 @@ export default [
 // 1 -------------------------------------------------------------------------------------------------------------- RAYMOND, 1932
 { id:'sm_gang_ray_suit', title:'An Unidentified Youth', kind:'side', theme:'gang', chapter:1, date:'Dallas, August 1932',
   giver:{name:'Raymond Hamilton',preset:'raymond',location:'wd_camp'},
-  requires:{afterDay:150,heatMax:2},
+  requires:{afterDay:153,beforeDay:245,heatMax:2},
   blurb:'The papers keep leaving Raymond out. So he has written to one, and it has written back.',
   setup:{hour:15},
   stages:[
@@ -64,10 +64,10 @@ export default [
     ['clyde','I would take that as a kindness, Ray. I would give my name away with a set of dishes.'],
     ['ray','Well, I wrote to the Dispatch. I set them straight. And look, she answered. "Interveiw. Palace Movie House, six o\'clock, third row. Wear something we will know you by. O. Reeves."'],
     ['bonnie','You wrote to a newspaper. With a stamp.'],
-    ['ray','I have a suit waiting at Titche\'s. Forty dollars, chalk stripe, two pair of trousers. Come and tell me I do not look like somebody.'],
+    ['ray','I have a suit waiting at Titche\'s. Thirty-five dollars, chalk stripe, two pair of trousers. Come and tell me I do not look like somebody.'],
    ],{with:'ray',spawn:[ped('ray','raymond','Raymond Hamilton',near('wd_camp',5,4),'idle',{faction:'gang',essential:true})]}),
    { type:'escort', key:'ray', at:'dallas_tailor', checkpoint:true, objective:'Take Raymond to Titche Tailors downtown',
-     spawn:[ped('tailor','man_town','Mr. Lindqvist',inside('dallas_tailor',2,-3),'work',{essential:true})],
+     spawn:[ped('tailor','man_town','Anton Lindqvist',inside('dallas_tailor',2,-3),'work',{essential:true,resident:'anton_lindqvist'})],
      say:[['ray','When I was a kid we lived back of the grocery, five of us, and one overcoat. Whoever had school wore it. I had school on Thursdays.'],['clyde','That why you quit going?'],['ray','That is why I like a suit.']] },
    talk([
     ['tailor','The shoulder is a triumph. Sir will be noticed.'],
@@ -92,8 +92,8 @@ export default [
     ['alvin','You cannot be in here. The film is nitrate. If you smoke, we all go to heaven.'],
     ['bonnie','What is your name?'],
     ['alvin','Alvin Stubb. Nobody asks. I tear the tickets, and I run the second reel. Are you here for the gentleman in the third row? He tipped me a dollar. He said, "Remember this face."'],
-    ['clyde','Eleven policemen are remembering it right now.'],
-    ['alvin','I counted twelve. One came in on a child\'s ticket.'],
+    ['clyde','Half the police in Dallas are remembering it right now.'],
+    ['alvin','Twelve. I counted. One came in on a child\'s ticket.'],
     ['alvin','I have been in this box nine years. I can stop the picture. I can ring the fire bell. And I am just about his size, if that is any use to anybody.'],
    ],{with:'alvin'}),
    { type:'choice', prompt:'Raymond has crossed his legs so the lobby can see the trousers. How does he leave?', options:[
@@ -138,7 +138,7 @@ export default [
 // 2 -------------------------------------------------------------------------------------------------------------- W.D., JANUARY 1933
 { id:'sm_gang_wd_nickel', title:'A Nickel a Month', kind:'side', theme:'gang', chapter:2, date:'Deep Ellum, January 1933',
   giver:giver('moses','dallas_barber'),
-  requires:{afterDay:305,beforeDay:540,heatMax:2},
+  requires:{flags:{gang_wd_jones:true},afterDay:305,beforeDay:540,heatMax:2},
   blurb:"W.D. went down the pawnbroker's coal chute at closing time and has not come up. A policeman is drinking coffee on top of him.",
   setup:{hour:20,weather:'cloudy'},
   stages:[
@@ -168,12 +168,12 @@ export default [
     ['bonnie','"December, 1923. Jones, Mrs. One silver watch, not running. Loan, six dollars."'],
     ['bonnie','"January. Five cents. February. Five cents." Oh, Clyde. It goes on. There is one every month.'],
     ['clyde','How many?'],
-    ['bonnie','A hundred and nine. She has been walking across that viaduct for nine years with a nickel in her glove.'],
+    ['bonnie','A hundred and eight. She has been walking across that viaduct for nine years with a nickel in her glove.'],
     ['wd_jones','She told me she went to see a lady about sewing.'],
-    ['bonnie','She owes him fifty-five cents. And the watch is right here behind the book, wrapped up. He has it running.'],
+    ['bonnie','She owes him sixty cents. And the watch is right here behind the book, wrapped up. He has it running.'],
    ],{with:'wd_jones'}),
-   { type:'choice', prompt:'Eleven nickels are left to pay. Upstairs, the sergeant asks for another cup.', options:[
-     {id:'leave',text:'Put fifty-five cents in the ledger and leave the watch for his mother to collect.',goto:'leave',effects:{flags:{gang_wd_paid:true},money:-1,sympathy:4}},
+   { type:'choice', prompt:'Twelve nickels are left to pay. Upstairs, the sergeant asks for another cup.', options:[
+     {id:'leave',text:'Put sixty cents in the ledger and leave the watch for his mother to collect.',goto:'leave',effects:{flags:{gang_wd_paid:true},money:-1,sympathy:4}},
      {id:'front',text:'Send W.D. up the stairs to pay it himself, like a customer.',goto:'front',effects:{flags:{gang_wd_paid:true},money:-1,sympathy:4}},
      {id:'take',text:'It is his father\'s watch. Take it and go.',goto:'take',effects:{flags:{gang_wd_took:true},sympathy:-2}} ]},
 
@@ -186,7 +186,7 @@ export default [
    { type:'interact', key:'sol', prompt:'Go up and stand beside W.D. at the counter', hold:1, checkpoint:true, objective:'Climb the cellar stairs into the shop' },
    talk([
     ['sol','We are closed. Also, I have only the one staircase, and nobody went down it.'],
-    ['wd_jones','I come to pay on a watch, sir. Jones. Fifty-five cents.'],
+    ['wd_jones','I come to pay on a watch, sir. Jones. Sixty cents.'],
     ['sol','Jones. You have her chin. You know, five years ago I told her, take it, Mrs. Jones, enough. She would not speak to me for a month. She said it was a debt, not a favor.'],
     ['dunning','Evening, Mr. Barrow. I thought that was your hat.'],
     ['clyde','Sergeant.'],
@@ -198,7 +198,7 @@ export default [
 
    label('take'),
    { type:'lose', key:'beat', distance:90, checkpoint:true, heat:1, music:'chase', objective:'The hatch slammed. Shake off the patrolman', failIf:dies('wd_jones'),
-     say:[['wd_jones','It is ticking, Clyde. I can feel it ticking.']] },
+     say:[['wd_jones','It is ticking, Mr. Clyde. I can feel it ticking.']] },
 
    label('drain'),
    { type:'escort', key:'wd_jones', at:drain('hoover_camp',46,-24), checkpoint:true, objective:'Bring W.D. to the river. The storm drain comes out below the Hooverville', failIf:dies('wd_jones'),
@@ -209,16 +209,16 @@ export default [
    talk([
     ['mama','Mr. Adler sent a boy running. He says come Friday and bring no nickel. What did you do, W.D.?'],
     ['wd_jones','Nothing, Mama. Somebody paid it.'],
-    ['mama','Then somebody has robbed me of the last eleven. I had wanted to put them down myself.'],
+    ['mama','Then somebody has robbed me of the last twelve. I had wanted to put them down myself.'],
     ['mama','Come here. You have coal to the ears. You can wear it Sundays. You wind it at night and you do not overwind it.'],
    ],{with:'mama'}),
    jump('end'),
    label('mama_took'),
    talk([
     ['wd_jones','I got it, Mama. I got Daddy\'s watch.'],
-    ['mama','That is not ours yet. There is fifty-five cents on that.'],
+    ['mama','That is not ours yet. There is sixty cents on that.'],
     ['wd_jones','It does not matter now.'],
-    ['mama','I crossed that bridge a hundred and nine times so it would matter.'],
+    ['mama','I crossed that bridge a hundred and eight times so it would matter.'],
     ['mama','Put it on the crate. I will take it back Friday, and I will tell Mr. Adler my son is sorry. You can decide by then if he is.'],
    ],{with:'mama'}),
    label('end'),
@@ -230,7 +230,7 @@ export default [
 // 3 -------------------------------------------------------------------------------------------------------------- W.D., SPRING 1933
 { id:'sm_gang_wd_thursday', title:'Thursday', kind:'side', theme:'gang', chapter:3, date:'Joplin, first week of April 1933',
   giver:{name:'W.D. Jones',preset:'wd_jones',location:'joplin_hideout'},
-  requires:{afterDay:390,beforeDay:540,heatMax:2},
+  requires:{missions:['st_13_full_pardon'],afterDay:386,beforeDay:408,heatMax:2},
   blurb:'W.D. has carried a note in his shoe for four days. He would like somebody to say what it says, without making a thing of it.',
   setup:{hour:19,weather:'rain',companions:['wd_jones']},
   stages:[
@@ -253,7 +253,7 @@ export default [
     ['finch','Josie Kemp. She hears this whole town talk in its sleep. I hope you are not about to make me sorry I said so.'],
    ],{with:'finch'}),
    { type:'sneak', at:inside('joplin_station',4,-5), detectors:['super'], checkpoint:true, objective:'Slip past the supervisor and up to the exchange above Joplin Depot',
-     spawn:[ped('super','woman_town','Mrs. Hatch, supervisor',near('joplin_station',5,2),'wander'),ped('josie','woman_town','Josie Kemp',inside('joplin_station',4,-7),'work',{essential:true})] },
+     spawn:[ped('super','woman_town','Mrs. Hatch, supervisor',near('joplin_station',5,2),'wander'),ped('josie','woman_town','Josie Kemp',inside('joplin_station',4,-7),'work',{essential:true,resident:'josie_kemp'})] },
    talk([
     ['josie','Number please. Thank you. Number please. You took your time! Number please. I wrote it as plain as I could.'],
     ['wd_jones','It was plain. It was me that was not.'],
@@ -285,7 +285,7 @@ export default [
     ['clyde','That is a very good question, Chief, and I would sooner you did not think about it.'],
    ],{with:'josie'}),
    { type:'survive', seconds:40, checkpoint:true, music:'tension', objective:"Lamps out. Keep still at the garage apartment while Maddox collects Slocum's men",
-     say:[['wd_jones','Clyde? There is police fighting police in the yard.'],['clyde','Do not laugh. Bite your sleeve.']] },
+     say:[['wd_jones','Mr. Clyde? There is police fighting police in the yard.'],['clyde','Do not laugh. Bite your sleeve.']] },
    jump('school'),
 
    label('mine'),
@@ -321,7 +321,7 @@ export default [
 // 4 -------------------------------------------------------------------------------------------------------------- BUCK, MARCH 1933
 { id:'sm_gang_buck_honest', title:'Honest Work', kind:'side', theme:'gang', chapter:3, date:'Joplin, late March 1933',
   giver:{name:'Buck Barrow',preset:'buck',location:'joplin_hideout'},
-  requires:{afterDay:386,beforeDay:508,heatMax:1},
+  requires:{missions:['st_13_full_pardon'],afterDay:386,beforeDay:408,heatMax:1},
   blurb:'Six days out of prison, Buck has bought his first legal automobile. It belongs to the chief of police.',
   setup:{hour:21,companions:['buck']},
   stages:[
@@ -337,7 +337,7 @@ export default [
     ['clyde','One pair of handcuffs. One box of cough drops. One letter to Chief Orrin Maddox from his sister.'],
     ['buck','No.'],
     ['bonnie','Who sold it to you?'],
-    ['buck','Lyle Crabb, in back of the House of Lords. He said it was his aunt\'s. He said she only drove it Sundays!'],
+    ['buck','Royal Crabb, in back of the House of Lords. He said it was his aunt\'s. He said she only drove it Sundays!'],
     ['clyde','Leave it in a ditch. I will steal you another one.'],
     ['buck','I promised Blanche. I put my hand on her Bible, Clyde. If that car is found in a ditch, then I am a car thief who paid ninety dollars. I am taking it back.'],
     ['bonnie','To the police station.'],
@@ -359,7 +359,7 @@ export default [
     ['maddox','So before I do anything hasty, I believe I would like to hear it.'],
    ],{with:'maddox'}),
    { type:'choice', prompt:'Buck has his bill of sale in one hand and his hat in the other.', options:[
-     {id:'truth',text:'Tell him all of it, Lyle Crabb and the ninety dollars too.',goto:'truth',effects:{flags:{gang_maddox_square:true},sympathy:3}},
+     {id:'truth',text:'Tell him all of it, Royal Crabb and the ninety dollars too.',goto:'truth',effects:{flags:{gang_maddox_square:true},sympathy:3}},
      {id:'found',text:'"We found it, Chief. Just doing our duty."',goto:'found',effects:{sympathy:0}},
      {id:'run',text:'Run.',goto:'run',effects:{heat:2,sympathy:-1}} ]},
 
@@ -370,8 +370,8 @@ export default [
     ['buck','You mean it? I would be helping the police?'],
     ['clyde','I am going to be sick.'],
    ],{with:'maddox'}),
-   { type:'chase', key:'crabb_car', distance:12, path:['joplin_saloon','joplin_station','commerce_garage','red_crown'], checkpoint:true, music:'chase', objective:'Run down Lyle Crabb before he gets out of Joplin',
-     spawn:[ped('crabb','gangster','Lyle Crabb','joplin_saloon','drive',{essential:true}),car('crabb_car','buick_roadster','joplin_saloon',10,{driver:'crabb',color:'#6b2f22'}),car('spare','ford_v8_sedan','joplin_police',-14,{locked:false})], failIf:dies('crabb') },
+   { type:'chase', key:'crabb_car', distance:12, path:['joplin_saloon','joplin_station','commerce_garage','red_crown'], checkpoint:true, music:'chase', objective:'Run down Royal Crabb before he gets out of Joplin',
+     spawn:[ped('crabb','gangster','Royal Crabb','joplin_saloon','drive',{essential:true}),car('crabb_car','buick_roadster','joplin_saloon',10,{driver:'crabb',color:'#6b2f22'}),car('spare','ford_v8_sedan','joplin_police',-14,{locked:false})], failIf:dies('crabb') },
    { type:'hold_up', key:'crabb', objective:'Get the ninety dollars and the keys', say:[['crabb','Fellas! Fellas. There is a perfectly good aunt.']], onDone:{money:90} },
    { type:'goto', at:'joplin_police', radius:12, objective:'Drop the keys with Chief Maddox' },
    talk([['maddox','Ninety dollars, a horse and a fire engine\'s worth of trouble. You boys have done me a turn. I will remember it exactly once. Spend it carefully.'],['buck','He shook my hand, Clyde. Did you see that?']],{with:'maddox'}),
@@ -381,8 +381,8 @@ export default [
    talk([
     ['maddox','Found it. With the tank full.'],['buck','Yes, sir.'],['maddox','Then I thank you, citizen. Whoever sold it to you, I expect he is at the House of Lords right now, playing with your money.'],
    ],{with:'maddox'}),
-   { type:'goto', at:'joplin_saloon', radius:8, checkpoint:true, objective:'Find Lyle Crabb in the back room of the House of Lords',
-     spawn:[who('ruby',inside('joplin_saloon',3,-4),'work'),ped('crabb2','gangster','Lyle Crabb',inside('joplin_saloon',-3,-5),'sit',{essential:true})] },
+   { type:'goto', at:'joplin_saloon', radius:8, checkpoint:true, objective:'Find Royal Crabb in the back room of the House of Lords',
+     spawn:[who('ruby',inside('joplin_saloon',3,-4),'work'),ped('crabb2','gangster','Royal Crabb',inside('joplin_saloon',-3,-5),'sit',{essential:true})] },
    talk([['ruby','No guns over the felt, honey. If you want it back off him, you sit down and take it like a Christian.'],['crabb2','How is the automobile?']],{with:'ruby'}),
    { type:'minigame', game:'poker', opts:{stake:90,opponent:'crabb2'}, objective:"Win back Buck's ninety dollars", onDone:{money:90} },
    jump('home'),
@@ -409,7 +409,7 @@ export default [
 // 5 -------------------------------------------------------------------------------------------------------------- BLANCHE, LATE APRIL 1933
 { id:'sm_gang_blanche_snowball', title:'Snowball', kind:'side', theme:'gang', chapter:3, date:'After Joplin, late April 1933',
   giver:{name:'Blanche Barrow',preset:'blanche',location:'drive_diner'},
-  requires:{afterDay:412,beforeDay:508,heatMax:2},
+  requires:{missions:['st_16_thirteenth_of_april'],afterDay:412,beforeDay:508,heatMax:2},
   blurb:'The papers say Blanche ran screaming from the shooting at Joplin. She was calling the dog.',
   setup:{hour:20,weather:'fog',companions:['blanche']},
   stages:[
@@ -417,7 +417,7 @@ export default [
     ['blanche','Read that. "A hysterical woman fled down the hill." I was not hysterical. I was calling Snowball.'],
     ['bonnie','I know you were.'],
     ['blanche','He does not like noise. The guns started and he went out between my feet, and I went after him, and everybody has made it a joke. Buck too. He does the voice.'],
-    ['blanche','I left my wedding certificate in that apartment. I left my shoes. I do not want them. I want to know if he is alive.'],
+    ['blanche','I left my good tablecloth in that apartment. I left my shoes. I do not want them. I want to know if he is alive.'],
     ['clyde','There will be police on that street, Blanche.'],
     ['blanche','Then you can wait here with your coffee.'],
    ],{with:'blanche'}),
@@ -510,7 +510,7 @@ export default [
 // 6 -------------------------------------------------------------------------------------------------------------- BUCK, MAY 1933
 { id:'sm_gang_buck_supper', title:'Supper for Otis', kind:'side', theme:'gang', chapter:3, date:'Dallas, May 1933',
   giver:giver('cumie','barrow_station'),
-  requires:{afterDay:425,beforeDay:508,heatMax:2},
+  requires:{missions:['st_16_thirteenth_of_april'],afterDay:425,beforeDay:508,heatMax:2},
   blurb:'A letter on prison paper: "You owe me a supper." Buck does. The man who wrote it hates peaches.',
   setup:{hour:17,companions:['buck']},
   stages:[
@@ -597,7 +597,7 @@ export default [
 // 7 -------------------------------------------------------------------------------------------------------------- BLANCHE, MAY 1933
 { id:'sm_gang_blanche_testimony', title:'The Light Is On', kind:'side', theme:'gang', chapter:3, date:'Boise City, May 1933',
   giver:{name:'Blanche Barrow',preset:'blanche',location:'boise_hotel'},
-  requires:{afterDay:435,beforeDay:508,heatMax:2},
+  requires:{missions:['st_16_thirteenth_of_april'],afterDay:435,beforeDay:508,heatMax:2},
   blurb:"The tabernacle is reading out a letter from Blanche's father. It is a beautiful letter. Her father could not have written it.",
   setup:{hour:18,weather:'clear',companions:['blanche']},
   stages:[
@@ -628,7 +628,7 @@ export default [
      spawn:[ped('bath','deputy','Deputy off duty',inside('boise_hotel',-3,-4),'sit',{count:2,spread:2,weapon:'revolver',faction:'police'})] },
    { type:'minigame', game:'lockpick', opts:{difficulty:2}, objective:"Open Vail's leather valise" },
    talk([
-    ['blanche','Eleven envelopes. All slit. That is Daddy\'s hand. That is how he makes a B.'],
+    ['blanche','Seven envelopes. All slit. That is Daddy\'s hand. That is how he makes a B.'],
     ['blanche','"Dear Blanch. I seen your pitcher in the paper. You look thin. I do not no what you done and I aint asking. The porch lite is on. I put a dollar in for the bus."'],
     ['clyde','A dollar in every one?'],
     ['blanche','"Wensday. Dear Blanch. The newspaper man says he can find you and he will carry this. He seems a nice man. The lite is on."'],
@@ -643,7 +643,7 @@ export default [
    { type:'interact', at:inside('boise_church',0,-6), prompt:'Stand beside Blanche at the pulpit', hold:2, checkpoint:true, objective:'Take Blanche up to the pulpit' },
    talk([
     ['blanche','My name is Blanche Barrow. I am the daughter. This is what he wrote.'],
-    ['blanche','"The lite is on." That is all it says, really. All eleven of them.'],
+    ['blanche','"The lite is on." That is all it says, really. All seven of them.'],
     ['vail','That is her! That is her, will nobody hold her there? Where is my camera?'],
     ['flock_0','Sit down, mister. That is a poor man\'s spelling. I would know it anywhere. It is mine.'],
     ['pike','Mr. Vail, you had me read a lie from this rail. I have only the one rail. Sister Barrow, is there a tune you would like?'],
@@ -685,7 +685,7 @@ export default [
 // 8 -------------------------------------------------------------------------------------------------------------- BUCK, BLANCHE, W.D., JULY 1933
 { id:'sm_gang_third_july', title:'The Third of July', kind:'side', theme:'gang', chapter:4, date:'Dallas, 3 July 1933',
   giver:{name:'Buck Barrow',preset:'buck',location:'wd_camp'},
-  requires:{missions:['sm_gang_blanche_snowball'],afterDay:480,beforeDay:508,heatMax:2},
+  requires:{missions:['sm_gang_blanche_snowball','st_19_wellington'],afterDay:480,beforeDay:508,heatMax:2},
   blurb:'Buck and Blanche have been married two years today. He wants to dance with his wife, on a floor, to a band.',
   setup:{hour:18,companions:['buck','wd_jones']},
   stages:[
@@ -788,9 +788,9 @@ export default [
   epilogue:'Marvin "Buck" Barrow died of his wounds on 29 July 1933, twenty-six days later. Neither brother nor wife got the other out. Blanche kept the flowers in a book.' },
 
 // 9 -------------------------------------------------------------------------------------------------------------- RAYMOND, FEBRUARY 1934
-{ id:'sm_gang_ray_marker', title:'Short Count', kind:'side', theme:'gang', chapter:5, date:'Dallas, late February 1934',
+{ id:'sm_gang_ray_marker', title:'Short Count', kind:'side', theme:'gang', chapter:5, date:'Dallas, mid-February 1934',
   giver:giver('moses','dallas_barber'),
-  requires:{missions:['sm_gang_ray_suit'],afterDay:718,heatMax:3},
+  requires:{missions:['st_26_the_door'],flags:{gang_raymond:true},afterDay:706,heatMax:3},
   blurb:'The last take was two hundred and forty dollars light. Moses Tate knows where it went, and who has bought the debt.',
   setup:{hour:19},
   stages:[
@@ -863,7 +863,7 @@ export default [
     ['clyde','And where I would.'],
     ['ray','And where you would. Yes. I am not going to tell you I had decided, Clyde. I would like to say I had.'],
     ['bonnie','Is that the suit, Ray?'],
-    ['ray','It is the same trousers. You know, I told Opal Reeves I wanted folks to stand up when I came in. They do. Then you sit down with them, and they take every cent.'],
+    ['ray','It is the same trousers. You know, all I ever wanted was for folks to stand up when I came in. They do. Then you sit down with them, and they take every cent.'],
    ],{with:'ray'}),
    jump('double','gang_alvin_suit'),
    jump('verdict'),
@@ -877,7 +877,7 @@ export default [
    label('verdict'),
    { type:'choice', prompt:'You hold the marker. Raymond looks at it, and then at you.', options:[
      {id:'burn',text:'Burn it. "You are short two hundred and forty dollars, Ray. You are not short a friend."',goto:'burn',effects:{flags:{gang_ray_kept:true},sympathy:1}},
-     {id:'split',text:'Give it to him, with his share, and tell him to take his girl and go.',goto:'split',effects:{flags:{gang_ray_gone:true}}} ]},
+     {id:'split',text:'Give it to him, with his share, and tell him the door is open.',goto:'split',effects:{flags:{gang_ray_gone:true}}} ]},
    label('burn'),
    talk([
     ['ray','You ought not to trust me. I would not.'],
@@ -888,8 +888,8 @@ export default [
    jump('teller'),
    label('split'),
    talk([
-    ['ray','That is it? I thought you would hit me.'],
-    ['clyde','You would only have it pressed.'],
+    ['ray','I had my chin all ready.'],
+    ['clyde','You would only have had it photographed.'],
     ['ray','I did not come to that market for Doyle, Clyde. I came to see if I could. I could not. I wish you would put that in your poem, Bonnie.'],
     ['bonnie','It does not rhyme with anything, Ray.'],
    ],{with:'ray'}),
@@ -900,13 +900,13 @@ export default [
   ],
   rewards:{money:120,sympathy:1,fame:4,items:{whiskey:1,cigar:2},unlock:{flags:{loyal_raymond:true}}},
   medals:[clean,unseen,quick(18)],
-  news:{headline:"CAPTAIN'S NOON APPOINTMENT GOES UNKEPT",body:'Capt. Roy Teller and eleven officers spent Friday at the Farmers Market, where a tip had promised them Clyde Barrow. They came away with a parking summons, issued by Sgt. W. Dunning.'},
-  epilogue:'Raymond Hamilton left the gang in March 1934, over money, or a girl, or his name. He wrote to the newspapers to say that he was nobody\'s partner.' },
+  news:{headline:"CAPTAIN'S NOON APPOINTMENT GOES UNKEPT",body:'Capt. Roy Teller and nine officers spent Friday at the Farmers Market, where a tip had promised them Clyde Barrow. They came away with a parking summons, issued by Sgt. W. Dunning.'},
+  epilogue:'Raymond Hamilton left the gang before the winter was out, over money, or a girl, or his name. He wrote to the newspapers to say that he was nobody\'s partner.' },
 
 // 10 ------------------------------------------------------------------------------------------------------------- HENRY, FEBRUARY 1934
-{ id:'sm_gang_henry_fish', title:'Fish for Friday', kind:'side', theme:'gang', chapter:5, date:'Gibsland, February 1934',
+{ id:'sm_gang_henry_fish', title:'Fish for Friday', kind:'side', theme:'gang', chapter:5, date:'Gibsland, late March 1934',
   giver:{name:'Henry Methvin',preset:'henry_methvin',location:'cole_house'},
-  requires:{afterDay:702,heatMax:2},
+  requires:{missions:['st_28_the_quiet_man'],afterDay:745,heatMax:2},
   blurb:'Henry wants to carry money home to his folks without the sheriff noticing. The best disguise in Bienville Parish is a string of fish.',
   setup:{hour:6,weather:'fog',companions:['henry_methvin']},
   stages:[
@@ -928,7 +928,7 @@ export default [
    talk([
     ['kern','Morning, Remy. Morning, folks. Anything biting?'],
     ['bonnie','Only the mosquitoes, Sheriff.'],
-    ['kern','In February? You must be from away.'],
+    ['kern','This early? You must be from away.'],
     ['kern','I grew up on this water. It is a funny thing about a bayou. It looks like it goes everywhere. But there is only the one road in to most any place, and it is the same road out.'],
     ['kern','You all enjoy your fish. Henry, put your hat on, son. Your ears are cold.'],
     ['henry_methvin','...He knew me.'],
@@ -983,10 +983,10 @@ export default [
    { type:'goto', at:near('gibsland_cafe',28,2), radius:12, stealth:true, checkpoint:true, objective:"Get a look at Rosa's Cafe, from a distance",
      spawn:[ped('gray','hamer','Man in the gray hat',near('gibsland_cafe',3,2),'idle',{weapon:'rifle',faction:'ranger',essential:true}),who('rosa',inside('gibsland_cafe',2,-3),'work')] },
    { type:'photograph', key:'gray', objective:'Photograph the man in the gray hat', failIf:[{detected:true}],
-     say:[['rosa','More coffee, Captain?'],['bonnie','She called him Captain.']], onDone:{flags:{gang_saw_hamer:true}} },
+     say:[['rosa','More coffee, Captain?'],['bonnie','That\'s the hat, Clyde. That\'s him. He ought to be chasing our lettuce across two states.']], onDone:{flags:{gang_saw_hamer:true}} },
    { type:'follow', key:'gray_car', min:30, max:150, spawn:[ped('gray','hamer','Man in the gray hat',road('gibsland_cafe',14,3),'drive',{weapon:'rifle',faction:'ranger',essential:true}),car('gray_car','ford_v8_sedan','gibsland_cafe',14,{color:'#2b2d30',driver:'gray'})], path:['gibsland_cafe','gibsland_church','methvin_farm','ambush_site'], checkpoint:true, music:'tension', objective:'He is leaving. Keep his car in sight and see which road he likes', failIf:[{heatAbove:2.5},{distance:{key:'gray_car',m:260}}],
      say:[['clyde','He is not hurrying. He has stopped at that rise. He is getting out. He is just standing there.'],['bonnie','What is he looking at?'],['clyde','Nothing. Pine trees. It is only a road.']] },
-   { type:'goto', at:'cole_house', radius:16, checkpoint:true, objective:'Go back to the John Cole house' },
+   { type:'goto', at:'cole_house', radius:16, checkpoint:true, objective:'Go back to the empty Cole house' },
    talk([
     ['henry_methvin','Mama said to thank you for the fish.'],
     ['henry_methvin','She asked was I eating. She asked was I sleeping. She did not ask was I coming home. I kept waiting on it.'],
@@ -1001,7 +1001,7 @@ export default [
 // 11 ------------------------------------------------------------------------------------------------------------- HENRY, APRIL 1934
 { id:'sm_gang_henry_dove', title:'Dove Road, Afterward', kind:'side', theme:'gang', chapter:6, date:'Grapevine, mid-April 1934',
   giver:giver('greer','west_dallas_church'),
-  requires:{missions:['sm_gang_henry_fish'],afterDay:771,heatMax:3},
+  requires:{missions:['sm_gang_henry_fish','st_29_easter'],afterDay:771,heatMax:3},
   blurb:'Two young officers were shot on Dove Road at Easter. The papers say Bonnie did it, and laughed. Henry has been sitting in the back pew for three nights.',
   setup:{hour:16,weather:'cloudy'},
   stages:[
@@ -1013,25 +1013,25 @@ export default [
    ],{with:'greer',spawn:[who('greer',inside('west_dallas_church',0,-7),'idle'),ped('henry','henry_methvin','Henry Methvin',inside('west_dallas_church',3,7),'sit',{faction:'gang',essential:true})]}),
    { type:'escort', key:'henry', at:near('grapevine_road',-26,24), checkpoint:true, music:'sorrow', objective:'Take Henry to Dove Road',
      spawn:[ped('watch','deputy','Highway patrolman',near('grapevine_road',28,-20),'guard',{weapon:'rifle',faction:'police'})],
-     say:[['henry','You said, "Let\'s take them." You said it, Clyde.'],['clyde','I meant take them for a ride. Like the others. Let them off in the next county, with their hats.'],['henry','I know that now.'],['bonnie','Hush, both of you. Please.']] },
+     say:[['henry','You said, "Let\'s take them." You said it, sir.'],['clyde','I meant take them for a ride. Like the others. Let them off in the next county, with their hats.'],['henry','I know that now.'],['bonnie','Hush, both of you. Please.']] },
    { type:'sneak', at:near('grapevine_road',-3,3), detectors:['watch'], checkpoint:true, objective:'Reach the place unseen. A patrolman is guarding it' },
    { type:'interact', at:near('grapevine_road',-3,3), prompt:'Wait while Henry lays down the flowers', hold:5, objective:'Stay with Henry',
-     say:[['henry','Officer Daniel Reece. Officer Paul Arden. I learned them off the paper. I had Mama\'s cousin read it me till I had them right.']] },
+     say:[['henry','Patrolman Tom Weldon. Patrolman Howard Lusk. I learned them off the paper. I had Mama\'s cousin read it me till I had them right.']] },
    talk([
     ['clara','You need not get up. I come every day. There is generally someone.'],
     ['henry','Ma\'am.'],
-    ['clara','Did you know Paul?'],
+    ['clara','Did you know Howard?'],
     ['henry','No, ma\'am. I only met him the once.'],
-    ['clara','He was like that. People met him once and came all this way. We were to be married on the thirteenth. I have the dress. I wore it on the twelfth instead, to the church, because I could not think what else it was for.'],
+    ['clara','He was like that. People met him once and came all this way. We were to be married on the thirteenth. I have the dress. I wore it to the funeral instead, because I could not think what else it was for.'],
     ['clara','They say she laughed. That Parker girl. I lie awake trying to think what could have been funny.'],
     ['bonnie','Nobody laughed.'],
     ['clara','How would you know?'],
-   ],{with:'clara',checkpoint:true,spawn:[ped('clara','woman_town','Clara Wynn',near('grapevine_road',6,9),'idle',{essential:true})]}),
+   ],{with:'clara',checkpoint:true,spawn:[ped('clara','woman_town','Marie Tolland',near('grapevine_road',6,9),'idle',{essential:true})]}),
    { type:'chase', key:'henry', distance:4, path:['grapevine_road','grapevine_store','grapevine_bank'], checkpoint:true, objective:'Henry has bolted. Catch up with him' },
    talk([
     ['henry','She was talking to me nice. She was being nice to me!'],
     ['clyde','I know it.'],
-    ['henry','I was asleep in the car. I woke up, and there was motorcycles, and you said that, and I had the rifle. That is all. That is all it was. It was as long as it takes to say it.'],
+    ['henry','She told me I was in the good part. That was the last thing anybody said. Then there was motorcycles, and you said that, and I had the rifle. That is all. That is all it was. It was as long as it takes to say it.'],
     ['bonnie','The farmer up the hill told the newspapers it was me.'],
     ['henry','I know. I seen it. I seen it and I was glad, Miss Bonnie. God forgive me. I thought, well, then it is not me.'],
    ],{with:'henry'}),
@@ -1059,7 +1059,7 @@ export default [
     ['opal','This is real? He signed it?'],
     ['bonnie','He pressed so hard it went through.'],
     ['opal','I will take it to my editor tonight, and I will tell you what he will say. He has sold sixty thousand papers with you laughing. He has a cartoon.'],
-    ['opal','I will get it in. Page nine, under the hog prices, perhaps. But I will get it in. Miss Wynn takes the Dispatch. I looked.'],
+    ['opal','I will get it in. Page nine, under the hog prices, perhaps. But I will get it in. Miss Tolland takes the Dispatch. I looked.'],
    ],{with:'opal'}),
    jump('away'),
 
@@ -1089,7 +1089,7 @@ export default [
   ],
   rewards:{money:0,sympathy:2,fame:0,items:{coffee:1},unlock:{flags:{loyal_henry_methvin:true}}},
   medals:[clean,unseen,quick(16)],
-  news:{headline:'FLOWERS ON DOVE ROAD',body:'A bunch of wildflowers with no card was found on Dove Road near Grapevine, where Officers Daniel Reece and Paul Arden fell on Easter Sunday. Miss Clara Wynn, who was to have married Officer Arden, has asked that they be left where they are.'},
-  epilogue:'The officers, and Miss Wynn, are given other names here. The men they stand for were twenty-six and twenty-two. The farmer\'s story was printed everywhere. In time it was found that he could not have seen it.' },
+  news:{headline:'FLOWERS ON DOVE ROAD',body:'A bunch of wildflowers with no card was found on Dove Road near Grapevine, where Patrolmen Tom Weldon and Howard Lusk fell on Easter Sunday. Miss Marie Tolland, who was to have married Patrolman Lusk, has asked that they be left where they are.'},
+  epilogue:'The officers, and Miss Tolland, are given other names here. The men they stand for were twenty-six and twenty-two. The farmer\'s story was printed everywhere. In time it was found that he could not have seen it.' },
 
 ];

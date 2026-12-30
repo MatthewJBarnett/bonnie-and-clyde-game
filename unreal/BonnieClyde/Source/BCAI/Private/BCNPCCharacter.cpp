@@ -285,7 +285,7 @@ void ABCNPCCharacter::OnRep_HeldBy()
 
 void ABCNPCCharacter::SetVehicle(APawn* Vehicle, int32 Seat)
 {
-	if (!HasAuthority() || (Ride.Vehicle == Vehicle && Ride.Seat == Seat))
+	if (!HasAuthority() || (Ride.Vehicle == Vehicle && (!Vehicle || Ride.Seat == Seat)))
 	{
 		return;
 	}
@@ -309,6 +309,11 @@ void ABCNPCCharacter::SetVehicle(APawn* Vehicle, int32 Seat)
 			SetActorLocationAndRotation(SeatTransform.GetLocation(), SeatTransform.GetRotation());
 			Car->SetSeatOccupant(Seat, this);
 		}
+	}
+	else if (GetAttachParentActor() != Old)
+	{
+		// The vehicle has already put this person on the ground.
+		GetCharacterMovement()->SetMovementMode(MOVE_Falling);
 	}
 	else if (Old)
 	{

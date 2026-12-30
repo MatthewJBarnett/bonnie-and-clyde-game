@@ -1,0 +1,481 @@
+"""People: imports skinned models and clips, makes their materials, and writes one UBCCharacterBody per person and one shared UBCAnimSet.
+
+Reads   SourceArt/cast/<id>.glb or SourceArt/cast/<id>/*.glb          the ten playable characters
+        SourceArt/characters/<id>.glb or SourceArt/characters/<id>/*.glb   everybody else
+        SourceArt/characters/anim/*.glb and SourceArt/cast/anim/*.glb  clips on the same skeleton
+Writes  /Game/Generated/Characters/...
+Names inside the files are described in docs/unreal/character.md. Safe to run again.
+"""
+import json
+import os
+import re
+import unreal
+
+ROOT = '/Game/Generated/Characters'
+LIB = unreal.EditorAssetLibrary
+MEL = unreal.MaterialEditingLibrary
+TOOLS = unreal.AssetToolsHelpers.get_asset_tools()
+
+# Ground speed (cm/s) and walk cycles in one loop. Overridden by a clips.json beside the clips: {"walk": {"speed": 150, "cycles": 1}}
+CLIP_SPEED = {'walk': (150, 1), 'run': (390, 1), 'sprint': (600, 1), 'crouch_walk': (150, 1), 'swim': (0, 1), 'crawl': (0, 1)}
+LOOPS = re.compile(r'^(idle|walk|run|sprint|crouch|swim|ladder|cover|drive|sit|crawl|down|aim|fall|ride|revive|cuffed|hands_up|dance|sleep|talk|smoke|write|sax|cower|held)')
+
+
+def log(text):
+    unreal.log('characters: ' + text)
+
+
+def warn(text):
+    unreal.log_warning('characters: ' + text)
+
+
+def source_root():
+    return os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), 'SourceArt')
+
+
+def set_props(target, **values):
+    """Sets what exists in this engine version and says what does not."""
+    for name, value in values.items():
+        try:
+            target.set_editor_property(name, value)
+        except Exception as error:  # noqa: BLE001
+            warn('%s has no %s (%s)' % (target.get_class().get_name() if hasattr(target, 'get_class') else type(target).__name__, name, error))
+
+
+def get_or_create(name, folder, cls, factory):
+    path = folder + '/' + name
+    if LIB.does_asset_exist(path):
+        return LIB.load_asset(path)
+    return TOOLS.create_asset(name, folder, cls, factory)
+
+
+# ---------------------------------------------------------------- import
+
+def pipeline(skeleton, only_animation):
+    pipe = unreal.InterchangeGenericAssetsPipeline()
+    pipe.set_editor_property('reimport_strategy', unreal.ReimportStrategyFlags.APPLY_NO_PROPERTIES)
+    common = pipe.get_editor_property('common_skeletal_meshes_and_animations_properties')
+    if skeleton:
+        set_props(common, skeleton=skeleton)
+    set_props(common, import_only_animations=only_animation)
+    mesh = pipe.get_editor_property('mesh_pipeline')
+    set_props(mesh, combine_skeletal_meshes=False, combine_static_meshes=False, import_skeletal_meshes=not only_animation, create_physics_asset=not only_animation, import_morph_targets=True)
+    animation = pipe.get_editor_property('animation_pipeline')
+    set_props(animation, import_animations=True)
+    return pipe
+
+
+def import_file(path, folder, skeleton=None, only_animation=False):
+    stamp = os.path.getmtime(path)
+    marker = folder + '|' + os.path.basename(path)
+    if STAMPS.get(marker) == stamp and LIB.does_directory_exist(folder):
+        return
+    manager = unreal.InterchangeManager.get_interchange_manager_scripted()
+    data = unreal.InterchangeManager.create_source_data(path)
+    parameters = unreal.ImportAssetParameters()
+    parameters.set_editor_property('is_automated', True)
+    parameters.set_editor_property('replace_existing', True)
+    try:
+        parameters.set_editor_property('override_pipelines', [unreal.SoftObjectPath(pipeline(skeleton, only_animation).get_path_name())])
+    except Exception as error:  # noqa: BLE001
+        warn('using the default import settings (%s)' % error)
+    if manager.import_asset(folder, data, parameters):
+        STAMPS[marker] = stamp
+    else:
+        warn('could not import ' + path)
+
+
+STAMPS = {}
+
+
+def stamp_file():
+    return os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'bc_characters.json')
+
+
+def load_stamps():
+    STAMPS.clear()
+    try:
+        with open(stamp_file()) as handle:
+            STAMPS.update(json.load(handle))
+    except (OSError, ValueError):
+        pass
+
+
+def save_stamps():
+    os.makedirs(os.path.dirname(stamp_file()), exist_ok=True)
+    with open(stamp_file(), 'w') as handle:
+        json.dump(STAMPS, handle)
+
+
+def assets_in(folder, cls):
+    found = []
+    if LIB.does_directory_exist(folder):
+        for path in LIB.list_assets(folder, recursive=True, include_folder=False):
+            asset = LIB.load_asset(path)
+            if isinstance(asset, cls):
+                found.append(asset)
+    return found
+
+
+def people(area):
+    """id -> list of glb files."""
+    result = {}
+    root = os.path.join(source_root(), area)
+    if not os.path.isdir(root):
+        return result
+    for entry in sorted(os.listdir(root)):
+        full = os.path.join(root, entry)
+        if entry.lower().endswith('.glb'):
+            result[os.path.splitext(entry)[0].lower()] = [full]
+        elif os.path.isdir(full) and entry != 'anim':
+            files = [os.path.join(full, name) for name in sorted(os.listdir(full)) if name.lower().endswith('.glb')]
+            if files:
+                # The body brings the skeleton, so it goes first.
+                files.sort(key=lambda name: (0 if 'body' in os.path.basename(name).lower() else 1, name))
+                result[entry.lower()] = files
+    return result
+
+
+# ---------------------------------------------------------------- materials
+
+class Graph:
+    """Small helper for building a material."""
+
+    def __init__(self, material):
+        self.material = material
+        self.y = -600
+
+    def node(self, cls, x=-900, **values):
+        self.y += 130
+        made = MEL.create_material_expression(self.material, cls, x, self.y)
+        set_props(made, **values)
+        return made
+
+    def wire(self, source, target, pin, output=''):
+        if not MEL.connect_material_expressions(source, output, target, pin):
+            warn('%s: could not connect %s.%s' % (self.material.get_name(), target.get_name(), pin))
+        return target
+
+    def scalar(self, name, index=None, value=0.0):
+        made = self.node(unreal.MaterialExpressionScalarParameter, parameter_name=name, default_value=value)
+        if index is not None:
+            set_props(made, use_custom_primitive_data=True, primitive_data_index=index)
+        return made
+
+    def math(self, cls, a, b, x=-600, outputs=('', '')):
+        made = self.node(cls, x)
+        self.wire(a, made, 'A', outputs[0])
+        self.wire(b, made, 'B', outputs[1])
+        return made
+
+    def lerp(self, a, b, alpha, x=-300, outputs=('', '', '')):
+        made = self.math(unreal.MaterialExpressionLinearInterpolate, a, b, x, outputs[:2])
+        return self.wire(alpha, made, 'Alpha', outputs[2])
+
+
+def build_master(name, kind):
+    """kind: skin, cloth or hair. Custom primitive data as in BCAppearanceComponent.h: 0 dirt, 1 blood, 2 wet, 3 pallor, 4..15 wounds."""
+    material = get_or_create(name, ROOT + '/Materials', unreal.Material, unreal.MaterialFactoryNew())
+    MEL.delete_all_material_expressions(material)
+    set_props(material, used_with_skeletal_mesh=True, used_with_morph_targets=True, used_with_clothing=True, two_sided=kind != 'skin')
+    g = Graph(material)
+    white = LIB.load_asset('/Engine/EngineResources/WhiteSquareTexture')
+    flat = LIB.load_asset('/Engine/EngineMaterials/DefaultNormal')
+
+    base = g.node(unreal.MaterialExpressionTextureSampleParameter2D, parameter_name='BaseColor', texture=white)
+    normal = g.node(unreal.MaterialExpressionTextureSampleParameter2D, parameter_name='Normal', texture=flat, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+    orm = g.node(unreal.MaterialExpressionTextureSampleParameter2D, parameter_name='ORM', texture=white, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+    tint = g.node(unreal.MaterialExpressionVectorParameter, parameter_name='Tint', default_value=unreal.LinearColor(1, 1, 1, 1))
+    colour = g.math(unreal.MaterialExpressionMultiply, base, tint, outputs=('RGB', ''))
+
+    dirt, blood, wet, pallor = (g.scalar(*row) for row in (('Dirt', 0, 0.12), ('Blood', 1), ('Wet', 2), ('Pallor', 3)))
+
+    # Uneven in the space of the resting body, so that it stays on the cloth when the person moves.
+    place = g.node(unreal.MaterialExpressionPreSkinnedPosition)
+    noise = g.node(unreal.MaterialExpressionNoise, scale=0.07, levels=4, output_min=0.0, output_max=1.0)
+    g.wire(place, noise, 'Position')
+
+    if kind == 'skin':
+        pale = g.node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(0.78, 0.86, 0.88, 1))
+        colour = g.lerp(colour, g.math(unreal.MaterialExpressionMultiply, colour, pale), pallor)
+    dust = g.node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(0.19, 0.125, 0.075, 1))
+    colour = g.lerp(colour, dust, g.math(unreal.MaterialExpressionMultiply, dirt, noise))
+
+    # Wounds: a dark wet middle inside a stain that the noise frays
+    stain = None
+    for index in range(3):
+        spot = g.node(unreal.MaterialExpressionVectorParameter, parameter_name='Wound%d' % index, default_value=unreal.LinearColor(0, 0, 0, 0))
+        set_props(spot, use_custom_primitive_data=True, primitive_data_index=4 + index * 4)
+        far = g.node(unreal.MaterialExpressionDistance)
+        g.wire(place, far, 'A')
+        g.wire(spot, far, 'B')
+        reach = g.math(unreal.MaterialExpressionMultiply, spot, g.math(unreal.MaterialExpressionAdd, noise, g.node(unreal.MaterialExpressionConstant, r=0.5)), outputs=('A', ''))
+        edge = g.math(unreal.MaterialExpressionSubtract, reach, far)
+        soft = g.node(unreal.MaterialExpressionSaturate)
+        g.wire(g.math(unreal.MaterialExpressionMultiply, edge, g.node(unreal.MaterialExpressionConstant, r=0.7)), soft, '')
+        stain = soft if stain is None else g.math(unreal.MaterialExpressionMax, stain, soft)
+    stain = g.math(unreal.MaterialExpressionMultiply, stain, g.math(unreal.MaterialExpressionMin, g.math(unreal.MaterialExpressionMultiply, blood, g.node(unreal.MaterialExpressionConstant, r=4.0)), g.node(unreal.MaterialExpressionConstant, r=1.0)))
+    red = g.node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(0.085, 0.006, 0.004, 1))
+    colour = g.lerp(colour, red, stain)
+
+    # Water darkens cloth and makes everything shine.
+    dark = g.math(unreal.MaterialExpressionMultiply, colour, g.node(unreal.MaterialExpressionConstant, r=0.9 if kind == 'skin' else 0.45))
+    colour = g.lerp(colour, dark, wet)
+    rough = g.lerp(orm, g.node(unreal.MaterialExpressionConstant, r=0.24), wet, outputs=('G', '', ''))
+    rough = g.lerp(rough, g.node(unreal.MaterialExpressionConstant, r=0.3), stain)
+
+    prop = unreal.MaterialProperty
+    MEL.connect_material_property(colour, '', prop.MP_BASE_COLOR)
+    MEL.connect_material_property(normal, 'RGB', prop.MP_NORMAL)
+    MEL.connect_material_property(rough, '', prop.MP_ROUGHNESS)
+    MEL.connect_material_property(orm, 'R', prop.MP_AMBIENT_OCCLUSION)
+    if kind == 'cloth':
+        set_props(material, shading_model=unreal.MaterialShadingModel.MSM_CLOTH)
+        fuzz = g.math(unreal.MaterialExpressionMultiply, colour, g.node(unreal.MaterialExpressionConstant, r=0.6))
+        MEL.connect_material_property(fuzz, '', prop.MP_SUBSURFACE_COLOR)
+        MEL.connect_material_property(g.scalar('Fuzz', None, 0.5), '', prop.MP_CUSTOM_DATA0)
+    elif kind == 'skin':
+        set_props(material, shading_model=unreal.MaterialShadingModel.MSM_SUBSURFACE_PROFILE)
+        MEL.connect_material_property(g.scalar('Specular', None, 0.38), '', prop.MP_SPECULAR)
+    else:
+        set_props(material, blend_mode=unreal.BlendMode.BLEND_MASKED, dithered_lod_transition=True)
+        MEL.connect_material_property(base, 'A', prop.MP_OPACITY_MASK)
+    MEL.layout_material_expressions(material)
+    MEL.recompile_material(material)
+    LIB.save_loaded_asset(material)
+    return material
+
+
+def kind_of(name):
+    name = name.lower()
+    if any(word in name for word in ('hair', 'brow', 'lash', 'beard', 'moustache', 'stubble')):
+        return 'hair'
+    if any(word in name for word in ('skin', 'face', 'head', 'body', 'hand', 'ear')):
+        return 'skin'
+    if any(word in name for word in ('eye', 'teeth', 'tongue', 'glass', 'metal', 'buckle', 'button', 'jewel', 'leather', 'shoe')):
+        return None
+    return 'cloth'
+
+
+def instance_for(source, folder, masters):
+    """Our own material with the textures of the imported one. None keeps the imported material: eyes, leather and metal are fine as they are."""
+    kind = kind_of(source.get_name())
+    if not kind or source.get_path_name().startswith(ROOT + '/Materials'):
+        return None
+    name = 'MI_' + source.get_name()
+    if name.startswith('MI_MI_'):
+        return source
+    made = get_or_create(name, folder, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    MEL.set_material_instance_parent(made, masters[kind])
+    for texture in MEL.get_used_textures(source):
+        lower = texture.get_name().lower()
+        if any(word in lower for word in ('normal', '_nrm', '_n')) and 'base' not in lower:
+            slot = 'Normal'
+        elif any(word in lower for word in ('orm', 'rough', 'metal', 'occlusion')):
+            slot = 'ORM'
+        elif any(word in lower for word in ('emiss',)):
+            continue
+        else:
+            slot = 'BaseColor'
+        MEL.set_material_instance_texture_parameter_value(made, slot, texture)
+    MEL.update_material_instance(made)
+    LIB.save_loaded_asset(made)
+    return made
+
+
+def dress(mesh, folder, masters):
+    materials = list(mesh.get_editor_property('materials'))
+    changed = False
+    for slot in materials:
+        source = slot.get_editor_property('material_interface')
+        made = instance_for(source, folder, masters) if source else None
+        if made and made != source:
+            slot.set_editor_property('material_interface', made)
+            changed = True
+    if changed:
+        mesh.set_editor_property('materials', materials)
+        LIB.save_loaded_asset(mesh)
+
+
+# ---------------------------------------------------------------- clips
+
+def clip_name(asset_name, known):
+    """body_walk_l, Anim_walk_l or walk_l_Anim all become walk_l."""
+    name = asset_name.lower()
+    name = re.sub(r'^(anim|as|a)_', '', name)
+    name = re.sub(r'_(anim|animation|sequence)$', '', name)
+    for prefix in known:
+        if name.startswith(prefix + '_'):
+            name = name[len(prefix) + 1:]
+    return re.sub(r'^(armature|rig|skeleton|people|person|body)_', '', name)
+
+
+def build_anim_set(name, folder, sequences, known, speeds):
+    asset = get_or_create(name, ROOT, unreal.BCAnimSet, data_factory(unreal.BCAnimSet))
+    clips = {}
+    for sequence in sequences:
+        clip = clip_name(sequence.get_name(), known)
+        base = re.sub(r'_(b|l|r|f)$', '', clip)
+        speed, cycles = speeds.get(clip) or speeds.get(base) or CLIP_SPEED.get(base, (0, 1))
+        entry = unreal.BCClip()
+        entry.set_editor_property('animation', sequence)
+        entry.set_editor_property('speed', float(speed))
+        entry.set_editor_property('cycles', int(cycles))
+        clips[clip] = entry
+        if clip.startswith(('enter_', 'leave_', 'takedown', 'choke')):
+            set_props(sequence, enable_root_motion=True)
+        if LOOPS.match(clip):
+            set_props(sequence, loop=True)
+    asset.set_editor_property('clips', clips)
+    for prop, database in (('standing_database', 'PSD_Standing'), ('crouched_database', 'PSD_Crouched')):
+        path = ROOT + '/MotionMatching/' + database
+        if LIB.does_asset_exist(path):
+            loaded = LIB.load_asset(path)
+            # An empty database would freeze people, so it only counts once it has clips.
+            count = loaded.get_num_animation_assets() if hasattr(loaded, 'get_num_animation_assets') else 0
+            if count > 0:
+                asset.set_editor_property(prop, loaded)
+    LIB.save_loaded_asset(asset)
+    log('%s: %d clips' % (name, len(clips)))
+    return asset
+
+
+def data_factory(cls):
+    factory = unreal.DataAssetFactory()
+    factory.set_editor_property('data_asset_class', cls)
+    return factory
+
+
+def read_speeds():
+    speeds = {}
+    for area in ('characters', 'cast'):
+        path = os.path.join(source_root(), area, 'anim', 'clips.json')
+        if os.path.exists(path):
+            with open(path) as handle:
+                for name, row in json.load(handle).items():
+                    speeds[name] = (row.get('speed', 0), row.get('cycles', 1))
+    return speeds
+
+
+# ---------------------------------------------------------------- bodies
+
+def build_body(person, folder, anim_set, masters):
+    skinned = assets_in(folder, unreal.SkeletalMesh)
+    if not skinned:
+        warn(person + ' has no skinned mesh')
+        return None
+    for mesh in skinned:
+        dress(mesh, folder, masters)
+
+    body = head = hair = None
+    outfits, masks, hats = {}, {}, {}
+    for mesh in skinned:
+        name = mesh.get_name().lower()
+        name = re.sub(r'^sk_', '', name)
+        if name.startswith(person + '_'):
+            name = name[len(person) + 1:]
+        match = re.match(r'(outfit|mask)_([a-z0-9]+)', name)
+        if match and match.group(1) == 'outfit':
+            outfits.setdefault(match.group(2), []).append(mesh)
+        elif match:
+            masks[match.group(2)] = mesh
+        elif name.startswith('hair'):
+            hair = mesh
+        elif name.startswith('head'):
+            head = mesh
+        elif body is None or name.startswith('body'):
+            body = mesh
+    for mesh in assets_in(folder, unreal.StaticMesh):
+        match = re.search(r'hat_([a-z0-9]+)', mesh.get_name().lower())
+        if match:
+            hats[match.group(1)] = mesh
+    if body is None:
+        warn(person + ' has no body mesh')
+        return None
+
+    asset = get_or_create('DA_Body_' + person, ROOT, unreal.BCCharacterBody, data_factory(unreal.BCCharacterBody))
+    asset.set_editor_property('body', body)
+    asset.set_editor_property('head', head)
+    asset.set_editor_property('hair_mesh', hair)
+    asset.set_editor_property('anim_set', anim_set)
+    physics = body.get_editor_property('physics_asset')
+    if physics:
+        asset.set_editor_property('physics', physics)
+    dressed = {}
+    for name, pieces in outfits.items():
+        outfit = unreal.BCOutfit()
+        outfit.set_editor_property('pieces', pieces)
+        # Slots of the body called covered_<outfit>_... lie under these clothes.
+        slots = [str(slot.get_editor_property('material_slot_name')) for slot in body.get_editor_property('materials')]
+        outfit.set_editor_property('hidden_body_slots', [slot for slot in slots if slot.lower().startswith(('covered_all', 'covered_' + name))])
+        dressed[name] = outfit
+    asset.set_editor_property('outfits', dressed)
+    asset.set_editor_property('hats', hats)
+    asset.set_editor_property('masks', masks)
+    if dressed:
+        asset.set_editor_property('default_outfit', sorted(dressed)[0] if 'default' not in dressed else 'default')
+    if hats:
+        asset.set_editor_property('default_hat', sorted(hats)[0] if 'default' not in hats else 'default')
+    grooms = assets_in(folder, unreal.GroomAsset)
+    if grooms:
+        grooms.sort(key=lambda groom: groom.get_name())
+        bindings = {binding.get_editor_property('groom').get_name(): binding for binding in assets_in(folder, unreal.GroomBindingAsset) if binding.get_editor_property('groom')}
+        asset.set_editor_property('grooms', grooms)
+        asset.set_editor_property('groom_bindings', [bindings.get(groom.get_name()) for groom in grooms])
+    LIB.save_loaded_asset(asset)
+    return asset
+
+
+def build():
+    load_stamps()
+    LIB.make_directory(ROOT)
+    masters = {kind: build_master('M_Person_' + kind.capitalize(), kind) for kind in ('skin', 'cloth', 'hair')}
+
+    everybody = {}
+    for area in ('characters', 'cast'):  # the cast comes last and wins when both have a name
+        everybody.update(people(area))
+    if not everybody:
+        warn('no people in SourceArt/cast or SourceArt/characters yet; run this again when the models are there')
+
+    skeleton = None
+    for person, files in everybody.items():
+        folder = ROOT + '/' + person
+        for path in files:
+            import_file(path, folder, skeleton)
+        if skeleton is None:
+            meshes = assets_in(folder, unreal.SkeletalMesh)
+            if meshes:
+                skeleton = meshes[0].get_editor_property('skeleton')
+
+    clips = ROOT + '/Clips'
+    for area in ('characters', 'cast'):
+        folder = os.path.join(source_root(), area, 'anim')
+        if skeleton and os.path.isdir(folder):
+            for name in sorted(os.listdir(folder)):
+                if name.lower().endswith('.glb'):
+                    import_file(os.path.join(folder, name), clips, skeleton, True)
+
+    speeds = read_speeds()
+    known = sorted(everybody, key=len, reverse=True)
+    sequences = {}
+    # Clips inside a person's file serve everybody unless the shared folder has the same one.
+    for folder in [ROOT + '/' + person for person in everybody] + [clips]:
+        for sequence in assets_in(folder, unreal.AnimSequence):
+            sequences[clip_name(sequence.get_name(), known)] = sequence
+    shared = build_anim_set('DA_AnimSet', ROOT, list(sequences.values()), known, speeds)
+
+    made = {}
+    for person in everybody:
+        asset = build_body(person, ROOT + '/' + person, shared, masters)
+        if asset:
+            made[person] = asset
+    if made:
+        # Shown for anybody whose own model is not finished.
+        first = next((made[name] for name in ('man_town', 'clyde', 'bonnie') if name in made), next(iter(made.values())))
+        if LIB.does_asset_exist(ROOT + '/DA_Body_default') and 'default' not in made:
+            LIB.delete_asset(ROOT + '/DA_Body_default')
+        if 'default' not in made:
+            LIB.duplicate_asset(first.get_path_name(), ROOT + '/DA_Body_default')
+            LIB.save_asset(ROOT + '/DA_Body_default')
+    save_stamps()
+    log('%d people' % len(made))

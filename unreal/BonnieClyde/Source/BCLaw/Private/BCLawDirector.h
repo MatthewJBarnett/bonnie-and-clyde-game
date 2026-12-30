@@ -4,6 +4,7 @@
 
 class ABCLawRoadblock;
 class UBCLawSubsystem;
+struct FBCLawMan;
 struct FBCRoadHit;
 
 enum class EBCUnitState : uint8
@@ -62,7 +63,7 @@ struct FBCLawUnit
 	FName TargetId;
 	FName Region;
 	TWeakObjectPtr<AActor> Car;
-	TArray<TWeakObjectPtr<ABCLawOfficer>> Men;
+	TArray<TSharedPtr<FBCLawMan>> Men;
 	/** Place in the chase: 0 presses, 1 pulls alongside, 2 gets in front, the rest hang back. */
 	int32 Slot = 0;
 	FBCDriveMind Mind;
@@ -97,6 +98,10 @@ struct FBCUnitOrder
 	bool bOnFoot = false;
 	/** Hamer leads this one himself. */
 	bool bHamer = false;
+	/** Lamps out. */
+	bool bDark = false;
+	/** None for the usual car of the agency. */
+	FName CarModel;
 	TArray<FString> Names;
 };
 
@@ -110,6 +115,8 @@ public:
 	void Reset();
 	TArray<TSharedPtr<FBCLawUnit>>& GetUnits() { return Units; }
 	FBCLawUnit* FindUnit(int32 Id) const;
+	/** Null when this is not one of the law system's own men. */
+	FBCLawMan* FindMan(const AActor* Body) const;
 	/** Puts a carload in the world at once. */
 	FBCLawUnit* Spawn(const FBCUnitOrder& Order);
 	/** Finds a hidden road point near somebody and spawns there. */
@@ -145,7 +152,7 @@ private:
 	bool FindSpawnRoad(const FVector& Around, float Metres, const FVector* Prefer, FBCRoadHit& Out) const;
 	bool Populate(FBCLawUnit& Unit, const FBCUnitOrder& Order);
 	void LiftRoadblock(ABCLawRoadblock* Block);
-	ABCLawOfficer* DriverOf(const FBCLawUnit& Unit) const;
+	FBCLawMan* DriverOf(const FBCLawUnit& Unit) const;
 
 	UBCLawSubsystem& Law;
 	TArray<TSharedPtr<FBCLawUnit>> Units;
@@ -158,4 +165,5 @@ private:
 	TArray<FBlock> Blocks;
 	int32 NextId = 1;
 	float ThinkIn = 0.f;
+	float MenIn = 0.f;
 };

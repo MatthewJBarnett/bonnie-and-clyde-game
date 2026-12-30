@@ -74,6 +74,8 @@ private:
 		int32 Reserved = INDEX_NONE;	// junction
 		uint8 Flags = 0;
 		float ObstacleGap = 1.0e6f;
+		float Wet = 0.f;
+		float Soil = 0.f;
 	};
 	/** Server: the computer at the wheel of a real vehicle. */
 	struct FDriver
@@ -116,6 +118,7 @@ private:
 	float Now() const;
 
 	// Server
+	void ReadWeather(const TArray<FBCAIPlayer>& Players);
 	void Populate(const TArray<FBCAIPlayer>& Players);
 	bool AddCar(int32 Lane, float Distance);
 	void RemoveCar(int32 Index);
@@ -169,5 +172,7 @@ private:
 	float DriverElapsed = 0.f;
 	float Rain = 0.f;
 	float Dust = 0.f;
+	float WeatherTimer = 0.f;
+	bool bNight = false;
 	bool bFirstFill = true;
 };

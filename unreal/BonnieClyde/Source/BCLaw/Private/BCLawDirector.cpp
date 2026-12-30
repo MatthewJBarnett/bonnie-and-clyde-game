@@ -1,10 +1,9 @@
 #include "BCLawDirector.h"
 
 #include "BCDataSubsystem.h"
-#include "BCLawCar.h"
 #include "BCLawCourts.h"
-#include "BCLawOfficer.h"
-#include "BCLawOfficerController.h"
+#include "BCLawCustody.h"
+#include "BCLawMan.h"
 #include "BCLawProps.h"
 #include "BCLawRoadNet.h"
 #include "BCLawSettings.h"
@@ -15,6 +14,9 @@
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCVehiclesInterface.h"
 
 namespace BCLawDispatch
 {
@@ -45,13 +47,31 @@ FBCLawUnit* FBCLawDirector::FindUnit(int32 Id) const
 	return nullptr;
 }
 
+FBCLawMan* FBCLawDirector::FindMan(const AActor* Body) const
+{
+	if (Body)
+	{
+		for (const TSharedPtr<FBCLawUnit>& Unit : Units)
+		{
+			for (const TSharedPtr<FBCLawMan>& Man : Unit->Men)
+			{
+				if (Man->Pawn.Get() == Body)
+				{
+					return Man.Get();
+				}
+			}
+		}
+	}
+	return nullptr;
+}
+
 bool FBCLawDirector::IsAlive(const FBCLawUnit& Unit)
 {
 	if (Unit.State == EBCUnitState::EnRoute)
 	{
 		return true;
 	}
-	for (const TWeakObjectPtr<ABCLawOfficer>& Man : Unit.Men)
+	for (const TSharedPtr<FBCLawMan>& Man : Unit.Men)
 	{
 		if (Man.IsValid() && Man->IsActive())
 		{
@@ -63,7 +83,7 @@ bool FBCLawDirector::IsAlive(const FBCLawUnit& Unit)
 
 FVector FBCLawDirector::PlaceOf(const FBCLawUnit& Unit) const
 {
-	for (const TWeakObjectPtr<ABCLawOfficer>& Man : Unit.Men)
+	for (const TSharedPtr<FBCLawMan>& Man : Unit.Men)
 	{
 		if (Man.IsValid() && Man->IsUp())
 		{
@@ -83,7 +103,7 @@ int32 FBCLawDirector::CountMen() const
 			Count += BCLawTables::GetAgency(Unit->Agency).Men;
 			continue;
 		}
-		for (const TWeakObjectPtr<ABCLawOfficer>& Man : Unit->Men)
+		for (const TSharedPtr<FBCLawMan>& Man : Unit->Men)
 		{
 			Count += Man.IsValid() && Man->IsUp() ? 1 : 0;
 		}
@@ -105,7 +125,7 @@ bool FBCLawDirector::OfficersNear(const FVector& Where, float Metres) const
 {
 	for (const TSharedPtr<FBCLawUnit>& Unit : Units)
 	{
-		for (const TWeakObjectPtr<ABCLawOfficer>& Man : Unit->Men)
+		for (const TSharedPtr<FBCLawMan>& Man : Unit->Men)
 		{
 			if (Man.IsValid() && Man->IsActive() && FVector::Dist(Man->GetActorLocation(), Where) < Metres * 100.0)
 			{
@@ -116,14 +136,14 @@ bool FBCLawDirector::OfficersNear(const FVector& Where, float Metres) const
 	return false;
 }
 
-ABCLawOfficer* FBCLawDirector::DriverOf(const FBCLawUnit& Unit) const
+FBCLawMan* FBCLawDirector::DriverOf(const FBCLawUnit& Unit) const
 {
 	const IBCLawVehicleInterface* Vehicle = BCLaw::Find<IBCLawVehicleInterface>(Unit.Car.Get());
 	if (!Vehicle)
 	{
 		return nullptr;
 	}
-	for (const TWeakObjectPtr<ABCLawOfficer>& Man : Unit.Men)
+	for (const TSharedPtr<FBCLawMan>& Man : Unit.Men)
 	{
 		if (Man.IsValid() && Man->IsActive() && Man->GetCar() == Unit.Car.Get() && Man->SeatIndex == 0)
 		{
@@ -151,16 +171,29 @@ void FBCLawDirector::Reset()
 
 void FBCLawDirector::Remove(FBCLawUnit& Unit)
 {
-	for (const TWeakObjectPtr<ABCLawOfficer>& Man : Unit.Men)
+	for (const TSharedPtr<FBCLawMan>& Man : Unit.Men)
 	{
 		if (Man.IsValid())
 		{
+			// Bodies lie where they fell; the AI module clears them away.
+			const bool bFallen = !Man->IsUp();
 			Man->LeaveCar();
-			if (AController* Brain = Man->GetController())
+			if (APawn* Body = Man->Pawn.Get())
 			{
-				Brain->Destroy();
+				if (bFallen)
+				{
+					Body->SetLifeSpan(120.f);
+				}
+				else
+				{
+					if (AController* Mind = Body->GetController())
+					{
+						Mind->UnPossess();
+						Mind->Destroy();
+					}
+					Body->Destroy();
+				}
 			}
-			Man->Destroy();
 		}
 	}
 	if (AActor* Car = Unit.Car.Get())
@@ -191,34 +224,35 @@ void FBCLawDirector::Remove(FBCLawUnit& Unit)
 bool FBCLawDirector::Populate(FBCLawUnit& Unit, const FBCUnitOrder& Order)
 {
 	UWorld* World = Law.GetWorld();
-	const UBCLawSettings* Settings = GetDefault<UBCLawSettings>();
+	IBCAIService* People = IBCAIService::Get(World);
+	UBCVehicleServiceBase* Garage = UBCVehicleServiceBase::Get(World);
 	const FBCAgencySpec& Spec = BCLawTables::GetAgency(Order.Agency);
 	const FRotator Facing(0.0, Order.Yaw, 0.0);
-	IBCLawVehicleInterface* Vehicle = nullptr;
-	FActorSpawnParameters Parameters;
-	Parameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
-
-	if (Order.bCar)
+	if (!People)
 	{
-		const TSoftClassPtr<AActor>* Soft = Settings->CarClasses.Find(Order.Agency);
-		UClass* CarClass = Soft && !Soft->IsNull() ? Soft->LoadSynchronous() : nullptr;
-		AActor* Car = CarClass ? World->SpawnActor<AActor>(CarClass, Order.Location + FVector(0.0, 0.0, 60.0), Facing, Parameters) : nullptr;
+		return false;
+	}
+	IBCLawVehicleInterface* Vehicle = nullptr;
+	if (Order.bCar && Garage)
+	{
+		FBCVehicleSpawn Model;
+		Model.Model = Order.CarModel.IsNone() ? Spec.Car : Order.CarModel;
+		Model.Transform = FTransform(Facing, Order.Location);
+		Model.Owner = Spec.bPlainCar ? FName(TEXT("civilian")) : FName(TEXT("police"));
+		Model.Seed = FMath::RandRange(1, 1 << 24);
+		Model.Fuel = 0.9f;
+		APawn* Car = Garage->SpawnVehicle(Model);
 		Vehicle = BCLaw::Find<IBCLawVehicleInterface>(Car);
-		if (!Vehicle)
+		if (Vehicle)
 		{
-			if (Car)
+			Unit.Car = Car;
+			Vehicle->SetSiren(Order.State == EBCUnitState::Chase && !Spec.bPlainCar);
+			if (IBCVehicleInterface* Details = Cast<IBCVehicleInterface>(Car))
 			{
-				Car->Destroy();
+				Details->SetEngineOn(!Order.bOnFoot && Order.State != EBCUnitState::Stakeout);
+				Details->SetLights(!Order.bDark && Law.IsNight());
 			}
-			Car = World->SpawnActor<ABCLawCar>(ABCLawCar::StaticClass(), Order.Location + FVector(0.0, 0.0, 90.0), Facing, Parameters);
-			Vehicle = BCLaw::Find<IBCLawVehicleInterface>(Car);
 		}
-		if (!Vehicle)
-		{
-			return false;
-		}
-		Unit.Car = Car;
-		Vehicle->SetSiren(Order.State == EBCUnitState::Chase && !Spec.bPlainCar);
 	}
 
 	const int32 Count = FMath::Clamp(Order.Men > 0 ? Order.Men : Spec.Men, 1, 6);
@@ -228,43 +262,43 @@ bool FBCLawDirector::Populate(FBCLawUnit& Unit, const FBCUnitOrder& Order)
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
 		const bool bLeader = Order.bHamer && Index == 0;
-		UClass* Class = nullptr;
-		if (bLeader && !Settings->HamerClass.IsNull())
-		{
-			Class = Settings->HamerClass.LoadSynchronous();
-		}
-		if (!Class)
-		{
-			const TSoftClassPtr<APawn>* Soft = Settings->OfficerClasses.Find(Order.Agency);
-			Class = Soft && !Soft->IsNull() ? Soft->LoadSynchronous() : nullptr;
-		}
-		if (!Class || !Class->IsChildOf(ABCLawOfficer::StaticClass()))
-		{
-			Class = ABCLawOfficer::StaticClass();
-		}
-		FVector Where = Order.Location + (Order.bCar ? Forward * -340.0 : FVector::ZeroVector) + Right * ((Index - (Count - 1) * 0.5) * 130.0);
-		FVector Ground = Where;
-		if (Law.FindGround(Ground) && FMath::Abs(Ground.Z - Order.Location.Z) < 500.0)
-		{
-			Where.Z = Ground.Z;
-		}
-		Where.Z += 95.0;
-		const FTransform Transform(Facing, Where);
-		ABCLawOfficer* Man = World->SpawnActorDeferred<ABCLawOfficer>(Class, Transform, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
-		if (!Man)
+		FVector Where = Order.Location + (Unit.Car.IsValid() ? Forward * -340.0 : FVector::ZeroVector) + Right * ((Index - (Count - 1) * 0.5) * 130.0);
+		Law.FindGround(Where);
+		FBCAISpawn Person;
+		Person.Transform = FTransform(Facing, Where);
+		Person.Role = EBCAIRole::Police;
+		Person.Faction = Order.Agency == EBCLawAgency::Ranger || Order.Agency == EBCLawAgency::Hunter ? EBCAIFaction::Ranger : EBCAIFaction::Police;
+		Person.Look = bLeader ? FName(TEXT("hamer")) : Spec.Look;
+		Person.Name = Order.Names.IsValidIndex(Index) ? Order.Names[Index] : BCLawDispatch::RandomName();
+		Person.Id = bLeader ? FName(TEXT("frank_hamer")) : NAME_None;
+		Person.Weapon = Spec.Weapons[Index % Spec.Weapons.Num()];
+		Person.Health = Spec.Health;
+		Person.Skill = FMath::Clamp(Spec.Skill * Law.Difficulty(), 0.05f, 1.f);
+		Person.Bravery = Spec.Bravery;
+		Person.bEssential = bLeader;
+		Person.bPersistent = true;
+		Person.Seed = FMath::RandRange(1, 1 << 24);
+		APawn* Body = People->SpawnNPC(Person);
+		if (!Body)
 		{
 			continue;
 		}
-		const FString Name = Order.Names.IsValidIndex(Index) ? Order.Names[Index] : BCLawDispatch::RandomName();
-		Man->Setup(Order.Agency, Spec.Weapons[Index % Spec.Weapons.Num()], Name, bLeader);
-		Man->bHunterMan = Order.Agency == EBCLawAgency::Hunter;
+		const TSharedPtr<FBCLawMan> Man = MakeShared<FBCLawMan>();
+		Man->Pawn = Body;
+		Man->Name = Person.Name;
+		Man->Agency = Order.Agency;
 		Man->UnitId = Unit.Id;
-		Man->SeatIndex = Seats > 0 ? Index % Seats : 0;
-		Man->FinishSpawning(Transform);
+		Man->Place = Index;
+		Man->bEssential = bLeader;
+		Man->bHunterMan = Order.Agency == EBCLawAgency::Hunter;
 		Unit.Men.Add(Man);
 		if (Vehicle && !Order.bOnFoot && Index < Seats)
 		{
 			Man->EnterCar(Unit.Car.Get(), Index);
+		}
+		else
+		{
+			Man->Order(EBCManTask::Hold, FVector::ZeroVector, nullptr);
 		}
 	}
 	if (Vehicle && Order.bOnFoot)
@@ -442,7 +476,7 @@ void FBCLawDirector::Staff()
 	{
 		FBCOutlaw& Outlaw = *Pair.Value;
 		const APawn* Pawn = Outlaw.Pawn.Get();
-		if (!Pawn || Outlaw.Shown < 1.f || Outlaw.Custody != EBCCustody::Free || Time < Outlaw.DispatchAt || !UBCLawSubsystem::BodyOf(Outlaw).bAlive)
+		if (!Pawn || Outlaw.IsAway() || Outlaw.Shown < 1.f || Outlaw.Custody != EBCCustody::Free || Time < Outlaw.DispatchAt || !UBCLawSubsystem::BodyOf(Outlaw).bAlive)
 		{
 			continue;
 		}
@@ -606,6 +640,11 @@ bool FBCLawDirector::PlaceRoadblock(const FBCRoadHit& Where, EBCLawAgency Agency
 	Entry.Actor = Block;
 	Entry.Born = Law.Now();
 	++Law.Stats.Roadblocks;
+	if (IBCAIService* People = IBCAIService::Get(World))
+	{
+		// Ordinary traffic turns round instead of piling up.
+		People->CloseRoad(Where.Point, 1800.f, 180.f);
+	}
 	Law.Raise(TEXT("BC.Event.Law.Roadblock"), nullptr, Block, Where.Point, TargetId);
 	return true;
 }
@@ -674,6 +713,10 @@ void FBCLawDirector::LiftRoadblock(ABCLawRoadblock* Block)
 	}
 	if (Block)
 	{
+		if (IBCAIService* People = IBCAIService::Get(Law.GetWorld()))
+		{
+			People->CloseRoad(Block->GetActorLocation(), 1800.f, 0.f);
+		}
 		Block->Destroy();
 	}
 }
@@ -708,11 +751,11 @@ void FBCLawDirector::StateLine(const FBCOutlaw& Outlaw, FName From)
 		{
 			continue;
 		}
-		for (const TWeakObjectPtr<ABCLawOfficer>& Man : Unit->Men)
+		for (const TSharedPtr<FBCLawMan>& Man : Unit->Men)
 		{
 			if (Man.IsValid() && Man->IsActive())
 			{
-				Man->Say(FMath::RandBool() ? FString(TEXT("State line! Pull up! He's out of our hands.")) : FString(TEXT("Damn it! That's as far as we go.")));
+				Man->Say(FMath::RandBool() ? TEXT("State line! Pull up! He's out of our hands.") : TEXT("Damn it! That's as far as we go."));
 				break;
 			}
 		}
@@ -822,15 +865,12 @@ void FBCLawDirector::DealSlots()
 
 void FBCLawDirector::GetOutOfCar(FBCLawUnit& Unit, bool bDriverStays)
 {
-	for (const TWeakObjectPtr<ABCLawOfficer>& Man : Unit.Men)
+	for (const TSharedPtr<FBCLawMan>& Man : Unit.Men)
 	{
 		if (Man.IsValid() && Man->GetCar() && !(bDriverStays && Man->SeatIndex == 0))
 		{
 			Man->LeaveCar();
-			if (ABCLawOfficerController* Brain = Cast<ABCLawOfficerController>(Man->GetController()))
-			{
-				Brain->bBoarding = false;
-			}
+			Man->bBoarding = false;
 		}
 	}
 	if (!bDriverStays)
@@ -859,7 +899,7 @@ void FBCLawDirector::Run(FBCLawUnit& Unit, float DeltaTime)
 	const double CarSpeed = Car ? Car->GetVelocity().Size2D() / 100.0 : 0.0;
 	bool bAnyInside = false;
 	bool bAnyOutside = false;
-	for (const TWeakObjectPtr<ABCLawOfficer>& Man : Unit.Men)
+	for (const TSharedPtr<FBCLawMan>& Man : Unit.Men)
 	{
 		if (Man.IsValid() && Man->IsActive())
 		{
@@ -956,7 +996,19 @@ void FBCLawDirector::Run(FBCLawUnit& Unit, float DeltaTime)
 	}
 	if (!Target)
 	{
-		if (!Law.IsSuppressed())
+		if (Law.Custody().HeldNear(Here, 90.f))
+		{
+			// An arrest is being made: wait for it.
+			if (bDriver)
+			{
+				DriveHalt(Unit);
+				if (CarSpeed < 1.6)
+				{
+					GetOutOfCar(Unit, Unit.Agency == EBCLawAgency::Guard);
+				}
+			}
+		}
+		else if (!Law.IsSuppressed())
 		{
 			Unit.State = EBCUnitState::Leave;
 			Unit.InState = 0.f;
@@ -998,16 +1050,15 @@ void FBCLawDirector::Run(FBCLawUnit& Unit, float DeltaTime)
 	if (bAnyOutside && bCarWorks)
 	{
 		const APawn* Wheel = Vehicle->GetVehicleDriver();
-		const bool bStolen = Wheel && !Wheel->IsA<ABCLawOfficer>();
+		const bool bStolen = Wheel && !FindMan(Wheel);
 		const bool bAway = !bStolen && ((TargetCar && TargetSpeed > 5.0 && Distance > 20.0) || (Target->bSeen && Distance > 75.0) || (!Target->bSeen && Law.Now() - Target->SeenTime > 7.0 && FMath::Fmod(Unit.InState, 40.f) > 26.f));
 		Unit.MountFor = bAway ? Unit.MountFor + DeltaTime : FMath::Max(0.f, Unit.MountFor - DeltaTime * 2.f);
 		const bool bBoard = Unit.MountFor > 0.7f;
-		for (const TWeakObjectPtr<ABCLawOfficer>& Man : Unit.Men)
+		for (const TSharedPtr<FBCLawMan>& Man : Unit.Men)
 		{
-			ABCLawOfficerController* Brain = Man.IsValid() && Man->IsActive() && !Man->GetCar() ? Cast<ABCLawOfficerController>(Man->GetController()) : nullptr;
-			if (Brain)
+			if (Man->IsActive() && !Man->GetCar())
 			{
-				Brain->bBoarding = bBoard;
+				Man->bBoarding = bBoard;
 				if (bBoard && bDriver && Unit.MountFor < 7.f && BCLawDispatch::Metres(Man->GetActorLocation(), Car->GetActorLocation()) < 14.0)
 				{
 					DriveHalt(Unit);
@@ -1057,16 +1108,15 @@ void FBCLawDirector::GoHome(FBCLawUnit& Unit, float DeltaTime)
 	}
 	Vehicle->SetSiren(false);
 	const APawn* Wheel = Vehicle->GetVehicleDriver();
-	const bool bUsable = Vehicle->IsVehicleDriveable() && (!Wheel || Wheel->IsA<ABCLawOfficer>());
+	const bool bUsable = Vehicle->IsVehicleDriveable() && (!Wheel || FindMan(Wheel));
 	bool bWaiting = false;
-	for (const TWeakObjectPtr<ABCLawOfficer>& Man : Unit.Men)
+	for (const TSharedPtr<FBCLawMan>& Man : Unit.Men)
 	{
-		ABCLawOfficerController* Brain = Man.IsValid() && Man->IsActive() && !Man->GetCar() ? Cast<ABCLawOfficerController>(Man->GetController()) : nullptr;
-		if (Brain)
+		if (Man->IsActive() && !Man->GetCar())
 		{
 			const bool bNear = BCLawDispatch::Metres(Man->GetActorLocation(), Car->GetActorLocation()) < 45.0;
-			Brain->bBoarding = bUsable && bNear && Unit.InState < 30.f;
-			bWaiting |= Brain->bBoarding;
+			Man->bBoarding = bUsable && bNear && Unit.InState < 30.f;
+			bWaiting |= Man->bBoarding;
 		}
 	}
 	if (!DriverOf(Unit))
@@ -1122,11 +1172,11 @@ void FBCLawDirector::Feel(FBCLawUnit& Unit, const AActor* TargetCar)
 	{
 		Query.AddIgnoredActor(TargetCar);
 	}
-	for (const TWeakObjectPtr<ABCLawOfficer>& Man : Unit.Men)
+	for (const TSharedPtr<FBCLawMan>& Man : Unit.Men)
 	{
-		if (Man.IsValid())
+		if (Man->Pawn.IsValid())
 		{
-			Query.AddIgnoredActor(Man.Get());
+			Query.AddIgnoredActor(Man->Pawn.Get());
 		}
 	}
 	const auto Ray = [this, &Origin, &Forward, &Right, &Query](float Angle, float Metres)
@@ -1484,8 +1534,22 @@ void FBCLawDirector::Tick(float DeltaTime)
 	}
 	// A copy: carloads may be added or removed on the way.
 	const TArray<TSharedPtr<FBCLawUnit>> Current = Units;
+	const bool bMen = (MenIn -= DeltaTime) <= 0.f;
+	if (bMen)
+	{
+		MenIn = 0.2f;
+	}
 	for (const TSharedPtr<FBCLawUnit>& Unit : Current)
 	{
 		Run(*Unit, DeltaTime);
+		if (bMen)
+		{
+			// Copied too: an arrest or a report may send a carload home.
+			const TArray<TSharedPtr<FBCLawMan>> Men = Unit->Men;
+			for (const TSharedPtr<FBCLawMan>& Man : Men)
+			{
+				Man->Think(Law, *Unit, 0.2f);
+			}
+		}
 	}
 }

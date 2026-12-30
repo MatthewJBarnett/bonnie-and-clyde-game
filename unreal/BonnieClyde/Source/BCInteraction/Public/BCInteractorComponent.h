@@ -1,0 +1,104 @@
+#pragma once
+
+#include "Components/ActorComponent.h"
+#include "CoreMinimal.h"
+#include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCUIInterface.h"
+#include "BCInteractorComponent.generated.h"
+
+class APlayerController;
+class UBCInteractionSubsystem;
+
+/**
+ * On every player controller, added by the server. The local half finds what the player looks at and runs the prompt; the server half checks
+ * each request against the same rules and keeps its own time for holds, so a changed client cannot use things from afar or faster.
+ */
+UCLASS()
+class BCINTERACTION_API UBCInteractorComponent : public UActorComponent, public IBCPromptInterface, public IBCUIProvider
+{
+	GENERATED_BODY()
+
+public:
+	UBCInteractorComponent();
+
+	// ---- IBCPromptInterface
+	virtual const FBCPromptView& GetPrompt() const override { return View; }
+	virtual FBCNoticeEvent& OnNotice() override { return Notice; }
+	virtual void ChooseOption(int32 Index) override;
+	virtual void GetCarried(TArray<AActor*>& Out) const override;
+	virtual void RequestDrop(bool bThrow) override;
+
+	// ---- IBCUIProvider
+	virtual void GetUIPrompts(const APlayerController* Player, TArray<FBCUIPrompt>& Out) const override;
+	virtual bool GetUIChoice(const APlayerController* Player, FBCUIChoice& Out) const override;
+	virtual bool RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount) override;
+
+	UFUNCTION(Client, Reliable) void ClientNotice(const FText& Text, bool bBad);
+
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+
+protected:
+	/** A tap, or the start of a hold. Serial counts up; an old or repeated one is ignored. */
+	UFUNCTION(Server, Reliable) void ServerUse(FBCInteractTarget Target, FName Action, int32 Payload, uint32 Serial);
+	/** The key was let go before the end. */
+	UFUNCTION(Server, Reliable) void ServerRelease(uint32 Serial);
+	UFUNCTION(Server, Reliable) void ServerDrop(bool bThrow, FVector_NetQuantizeNormal Direction);
+	UFUNCTION(Server, Reliable) void ServerStandUp();
+	/** The request with this number is over. */
+	UFUNCTION(Client, Reliable) void ClientDone(uint32 Serial, bool bWorked, const FText& Message);
+
+private:
+	// Local
+	void BindInput();
+	void OnPress();
+	void OnRelease();
+	/** Passes a line on to whoever shows it. */
+	void Tell(const FText& Text, bool bBad);
+	void Scan();
+	void SetListOpen(bool bOpen);
+	void Begin(int32 Index);
+	/** The option a tap or a hold means now, or -1. */
+	int32 FindOption(bool bHold) const;
+
+	// Server
+	void ServerTick(float DeltaTime);
+	bool FindValid(const FBCInteractTarget& Target, FName Action, int32 Payload, float Slack, FBCInteractOption& Out) const;
+	void Finish(bool bWorked, const FText& Message);
+	void StartClip(FName Clip, bool bLoop) const;
+	void StopClip(FName Clip) const;
+
+	APlayerController* GetController() const;
+	APawn* GetPerson() const;
+	UBCInteractionSubsystem* GetService() const;
+	bool IsOnChair() const;
+
+	FBCPromptView View;
+	FBCNoticeEvent Notice;
+	bool bBound = false;
+	float ScanIn = 0.f;
+	bool bKeyDown = false;
+	float KeyTime = 0.f;
+	/** The key has already done something and must be let go first. */
+	bool bKeySpent = false;
+	/** Runs on without the key: chosen from the list. */
+	bool bLatched = false;
+	uint32 NextSerial = 0;
+	/** Waiting for the server to say how it went. 0 when not. */
+	uint32 Pending = 0;
+	float PendingTime = 0.f;
+	/** Seconds the list of choices has been open. */
+	float ListTime = 0.f;
+	int32 Revision = 0;
+
+	// Server
+	uint32 LastSerial = 0;
+	FBCInteractTarget HoldTarget;
+	FBCInteractOption HoldOption;
+	/** 0 when nothing is held. */
+	uint32 HoldSerial = 0;
+	float HoldTime = 0.f;
+	float HoldCheck = 0.f;
+	double RateWindow = 0.0;
+	int32 RateCount = 0;
+};

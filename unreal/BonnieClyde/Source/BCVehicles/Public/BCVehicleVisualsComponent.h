@@ -41,6 +41,8 @@ public:
 	bool HasPart(EBCPart Part) const;
 	/** World space; the vehicle's own when it has no such part. */
 	FTransform GetPartTransform(EBCPart Part) const;
+	/** Bounds in vehicle space, at rest. Invalid when there is no such part. */
+	FBox GetPartBox(EBCPart Part) const;
 
 private:
 	struct FPiece
@@ -67,6 +69,7 @@ private:
 	const FPiece* FindMain(EBCPart Part) const;
 	void SetCollision(UStaticMeshComponent& Mesh) const;
 	void PushPaint();
+	void PaintMesh(UStaticMeshComponent& Mesh, EBCPart Part) const;
 	void TickWheels(float DeltaSeconds, float Distance);
 	void TickLids(float DeltaSeconds);
 	void TickLamps(float DeltaSeconds, float Distance);

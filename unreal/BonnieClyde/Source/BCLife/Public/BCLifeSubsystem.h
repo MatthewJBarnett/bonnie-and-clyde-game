@@ -2,6 +2,7 @@
 
 #include "BCLifeTypes.h"
 #include "GameplayTagContainer.h"
+#include "Interfaces/BCEnvironmentInterface.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "BCLifeSubsystem.generated.h"
 
@@ -109,6 +110,8 @@ struct FBCResidentState
 	double ModeSince = 0.0;
 	double NextTry = 0.0;
 	uint32 MoveSerial = 0;
+	/** On the way to Route[Waypoint]. */
+	bool bWalking = false;
 	int32 Waypoint = 0;
 	int32 Fails = 0;
 	FName BorrowedBy;
@@ -136,7 +139,12 @@ struct FBCPlaceRecord
 
 	// Live
 	float BurnSeconds = 0.f;
+	/** Really shut: the last customer, or robber, has left. */
 	bool bDoorLocked = false;
+	/** Cast id of whoever lit the last fire here. */
+	FName FireBy;
+	/** World seconds of that fire; negative when there was none. */
+	double FireAt = -1.0;
 	TWeakObjectPtr<APawn> Guard;
 	double NextGuard = 0.0;
 };
@@ -242,10 +250,7 @@ public:
 	void ChangePlace(FName Place, EBCPlaceChange Change, float Hours);
 
 	// ---- Shared by the parts of this module
-	void SetWeather(float InRain, float InDust, float InCold, float InHeat, float InFog);
-	float GetDust() const { return Dust; }
-	float GetRain() const { return Rain; }
-	void SetItemAccess(TFunction<int32(const APlayerState*, FName)>&& Count, TFunction<bool(APlayerState*, FName, int32)>&& Change);
+	FBCWeatherSample WeatherAt(const FVector& Where) const;
 	FString ExportSave() const;
 	bool ImportSave(const FString& Json);
 	const FBCLifeData& Data() const;
@@ -291,6 +296,8 @@ private:
 	void StepBody(FBCResidentState& Resident);
 	void WalkOn(FBCResidentState& Resident);
 	void Alarm(const FVector& Where, float Radius);
+	/** So that BCAI does not seat a customer on the same chair. */
+	void ReserveSpot(const FBCResidentState& Resident) const;
 	void SetMode(FBCResidentState& Resident, EBCBodyMode Mode);
 	APawn* FindBodyInWorld(FName Id) const;
 	void Die(FBCResidentState& Resident, AActor* By);
@@ -303,6 +310,7 @@ private:
 	void OnLaw(const FBCEvent& Event);
 	void OnRobbery(const FBCEvent& Event);
 	void OnMission(const FBCEvent& Event);
+	void OnEconomy(const FBCEvent& Event);
 	void OnPrompt(const FBCEvent& Event);
 	float FeelAbout(const FBCResidentState& Resident, const FBCLifeFact& Fact) const;
 	void Witness(FBCLifeFact& Fact, bool bRecognised);
@@ -321,6 +329,8 @@ private:
 	FString Greeting(FBCResidentState& Resident, const FBCLifePlayer& Player);
 	void Offer(FBCResidentState& Resident, const FBCLifePlayer& Player, const FString& LineText);
 	FString News(FBCResidentState& Resident, const FBCLifePlayer& Player);
+	void Finish(FBCResidentState& Resident, const FBCLifePlayer& Player);
+	bool IsHarmKnown(const FBCResidentState& Resident, FName CastId) const;
 	FString Gossipy(const FBCLifeFact& Fact, const FBCKnownFact& Known) const;
 	bool Hide(FBCResidentState& Resident, const FBCLifePlayer& Player);
 	void StepHidden(float DeltaTime);
@@ -329,6 +339,8 @@ private:
 	void PublishDealings();
 	void StepSearchPrompts();
 	void Search(const FBCLifePlayer& Player, FName Secret);
+	bool SearchSpot(FName Secret, FVector& Out) const;
+	void Tell(const FBCLifePlayer& Player, const FString& Text, bool bBad) const;
 	UBCLifePlayerComponent* ComponentOf(APlayerState* Player) const;
 
 	// BCLifePlaces.cpp
@@ -348,10 +360,9 @@ private:
 	/** Missions already counted, so that a replay of a save does not print them twice. */
 	TSet<FName> MissionsDone;
 	TMap<FName, TWeakObjectPtr<AActor>> SearchPrompts;
+	/** Secrets whose money is gone, for everybody. */
+	TSet<FName> Emptied;
 	TSharedPtr<FBCLifeScenes> Scenes;
-
-	TFunction<int32(const APlayerState*, FName)> ItemCount;
-	TFunction<bool(APlayerState*, FName, int32)> ItemChange;
 
 	TWeakObjectPtr<UBCLifeStateComponent> StateComponent;
 	struct FListener
@@ -363,12 +374,9 @@ private:
 
 	bool bReady = false;
 	float LastHours = -1.f;
+	float LastPlanHours = -1000.f;
+	double LastAlarm = 0.0;
 	int32 LastHour = -1;
-	float Rain = 0.f;
-	float Dust = 0.f;
-	float Cold = 0.f;
-	float Heat = 0.f;
-	float Fog = 0.f;
 	float FastIn = 0.f;
 	float SlowIn = 0.f;
 	float GossipHours = 0.f;

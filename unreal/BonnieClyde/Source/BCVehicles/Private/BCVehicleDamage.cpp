@@ -34,6 +34,10 @@ void ABCVehicle::SetFlag(uint16 Flag, bool bOn)
 	const uint16 New = static_cast<uint16>(bOn ? (Condition.Flags | Flag) : (Condition.Flags & ~Flag));
 	if (New != Condition.Flags)
 	{
+		if (HasActorBegunPlay())
+		{
+			WakeNet();
+		}
 		Condition.Flags = New;
 		PushCondition();
 	}
@@ -358,7 +362,7 @@ void ABCVehicle::AddDent(const FVector& Local, float Depth, float Radius)
 	OnRep_Dents();
 }
 
-void ABCVehicle::BreakGlass(int32 Pane, bool bGone)
+void ABCVehicle::BreakGlass(int32 Pane, bool bGone, bool bShot)
 {
 	if (Pane < 0 || Pane > 3)
 	{
@@ -372,6 +376,16 @@ void ABCVehicle::BreakGlass(int32 Pane, bool bGone)
 	}
 	Condition.Glass = static_cast<uint8>((Condition.Glass & ~(3 << (Pane * 2))) | (New << (Pane * 2)));
 	PushCondition();
+	if (New == 1 && !bShot)
+	{
+		// Cracked by the jolt: a star somewhere near the middle of the pane.
+		const FBCVehicleSpec& Spec = GetSpec();
+		const FVector Extent = Spec.Cabin.GetExtent();
+		const FVector Outward = Pane == 0 ? FVector(1, 0, 0) : Pane == 1 ? FVector(-1, 0, 0) : Pane == 2 ? FVector(0, -1, 0) : FVector(0, 1, 0);
+		const FBox Glass = Visuals->GetPartBox(PaneToPart(Pane));
+		const FVector Local = Glass.IsValid ? Glass.GetCenter() + FVector(0, 0, FMath::FRandRange(-6.f, 6.f)) : Spec.Cabin.GetCenter() + Outward * Extent;
+		AddHole(GetActorTransform().TransformPosition(Local), GetActorTransform().TransformVectorNoScale(Outward), PaneToPart(Pane), 3.4f);
+	}
 }
 
 void ABCVehicle::BreakLampsNear(const FVector& Local, float Radius)
@@ -481,11 +495,16 @@ float ABCVehicle::ReceiveCombatDamage(const FBCDamageInfo& Info)
 				DropPart(Local.Y < 0 ? EBCPart::DoorFL : EBCPart::DoorFR);
 			}
 			BreakLampsNear(Side, 90.f);
-			if (Mode != EBCVehicleMode::Follow)
+			const FVector Kick = ((GetActorLocation() - Info.Location).GetSafeNormal() + FVector(0, 0, 0.7)) * Info.Amount * 6.0 * FMath::Min(1.0, 1200.0 / Spec.Mass);
+			WakeNet();
+			if (Mode == EBCVehicleMode::Follow)
 			{
-				WakeNet();
+				Impose(FVector(NetState.Velocity) + Kick);
+			}
+			else
+			{
 				SetMode(EBCVehicleMode::Simulate);
-				Hull->AddImpulse(((GetActorLocation() - Info.Location).GetSafeNormal() + FVector(0, 0, 0.7)) * Info.Amount * 6.0, NAME_None, true);
+				Hull->AddImpulse(Kick, NAME_None, true);
 			}
 		}
 		Hurt(Points, Info.Instigator, true);
@@ -573,7 +592,7 @@ float ABCVehicle::TakeBullet(const FBCDamageInfo& Info)
 	{
 		const int32 Pane = BCVehicles::IsGlass(Part) ? static_cast<int32>(Part) - static_cast<int32>(EBCPart::GlassFront)
 			: FMath::Abs(LocalDirection.Y) > FMath::Abs(LocalDirection.X) ? (Local.Y < 0 ? 2 : 3) : (LocalDirection.X < 0 ? 0 : 1);
-		BreakGlass(Pane, bHeavy && FMath::FRand() < 0.6f);
+		BreakGlass(Pane, bHeavy && FMath::FRand() < 0.6f, true);
 		if (Condition.GlassState(Pane) < 2)
 		{
 			AddHole(World, Info.Normal, PaneToPart(Pane), 2.2f);
@@ -707,7 +726,11 @@ void ABCVehicle::StruckByTrain(const FVector& DeltaVelocity, AActor* Train)
 		return;
 	}
 	LastAttacker = Train;
-	if (Mode != EBCVehicleMode::Follow)
+	if (Mode == EBCVehicleMode::Follow)
+	{
+		Impose(FVector(NetState.Velocity) + DeltaVelocity + FVector(0, 0, 160));
+	}
+	else
 	{
 		SetMode(EBCVehicleMode::Simulate);
 		Hull->SetPhysicsLinearVelocity(DeltaVelocity + FVector(0, 0, 160), true);
@@ -731,7 +754,9 @@ void ABCVehicle::WatchForCrash(float DeltaSeconds)
 	{
 		const FVector Change = Velocity - CrashVelocity;
 		// Brakes, tyres and gravity can do this much by themselves.
-		const float Natural = 1500.f * CrashTimer + 160.f;
+		// After lost packets one move carries the braking of several, so count the driver's own time between them.
+		const float Reported = Mode == EBCVehicleMode::Follow ? FMath::Clamp((NetState.Time - CrashStamp) * 0.001f, 0.f, 1.5f) : 0.f;
+		const float Natural = 1500.f * FMath::Max(CrashTimer, Reported) + 160.f;
 		const bool bLanding = Change.Z > 0.8 * Change.Size();
 		const float Excess = static_cast<float>(Change.Size()) - Natural - (bLanding ? 420.f : 0.f);
 		if (Excess > 0.f)
@@ -740,6 +765,7 @@ void ABCVehicle::WatchForCrash(float DeltaSeconds)
 		}
 	}
 	CrashVelocity = Velocity;
+	CrashStamp = NetState.Time;
 	bCrashValid = true;
 	CrashTimer = 0.f;
 }
@@ -1091,7 +1117,6 @@ void ABCVehicle::TickUpkeep(float DeltaSeconds)
 	float SurfaceZ = 0.f;
 	if (const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this))
 	{
-		WetnessNow = Service->GetWetness();
 		const FVector EngineAt = GetActorTransform().TransformPosition(Spec.Engine3D);
 		if (Service->GetWaterAt(EngineAt, SurfaceZ) && SurfaceZ > EngineAt.Z)
 		{

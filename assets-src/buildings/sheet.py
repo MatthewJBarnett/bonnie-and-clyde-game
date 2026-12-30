@@ -1,11 +1,20 @@
-"""sheet.py <image> <cols> <dx> <dz> <lens> name name ... : pieces side by side on a rack, seen from the street. A name may carry /slot=slot2 or /slot=#tint."""
+"""sheet.py <jobs.txt>: each line `<image> <cols> <dx> <dz> <view> name name ...` draws pieces side by side on a rack, seen from the street.
+A name may carry /slot=slot2, /slot=#tint, /rot=90. view: distance factor (1 = all in view), n at the end = night, @x,y,z>x,y,z>lens = own camera."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bscene import *; from bk import *; import allpieces
-out, cols, dx, dz, view = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]), sys.argv[5]; names = sys.argv[6:]
-S = Scene(night=view.endswith('n')); rows = math.ceil(len(names) / cols)
-for i, q in enumerate(names):
-    n, *o = q.split('/'); sw = {}; ti = {}; r = 0
-    for e in o: a, b = e.split('='); (ti.__setitem__(a, b[1:]) if b[0] == '#' else sw.__setitem__(a, b)) if a != 'rot' else None; r = float(b) if a == 'rot' else r
-    S.put(get(n), (i % cols - (cols - 1) / 2) * dx, 0, (rows - 1 - i // cols) * dz, r, sw, ti)
-S.light((48, 228)); H = rows * dz; W = cols * dx; S.ground('concrete', -.02)
-v = float(view.rstrip('n')); d = max(W, H * 1.45) * 1.02 * v; S.shot(out, (-W * .22, -d, H * .5 + .6), (0, 0, H * .5 - .15), 36, (1200, int(1200 * min(1., max(.5, H / W * 1.02)))), 20)
+def sheet(out, cols, dx, dz, view, *names):
+    cols, dx, dz = int(cols), float(dx), float(dz); S = Scene(night=view.endswith('n')); view = view.rstrip('n'); rows = math.ceil(len(names) / cols)
+    for i, q in enumerate(names):
+        n, *o = q.split('/'); sw = {}; ti = {}; r = 0
+        if n == '-': continue
+        for e in o:
+            a, b = e.split('=')
+            if a == 'rot': r = float(b)
+            elif b[0] == '#': ti[a] = b[1:]
+            else: sw[a] = b
+        S.put(get(n), (i % cols - (cols - 1) / 2) * dx, 0, (rows - 1 - i // cols) * dz, r, sw, ti)
+    S.light((48, 228)); H = rows * dz; W = cols * dx; S.ground('concrete', -.02)
+    if '@' in view: a, b, c = view[1:].split('>'); S.shot(out, [float(t) for t in a.split(',')], [float(t) for t in b.split(',')], float(c), (1100, 740), 20); return
+    v = float(view); d = max(W, H * 1.45) * 1.02 * v; S.shot(out, (-W * .22, -d, H * .5 + .6), (0, 0, H * .5 - .15), 36, (1200, int(1200 * min(1., max(.5, H / W * 1.02)))), 18)
+for l in open(sys.argv[1]):
+    if l.strip() and l[0] != '#': sheet(*l.split())

@@ -1,9 +1,9 @@
 #include "BCLawWitnesses.h"
 
+#include "BCCollision.h"
 #include "BCDataSubsystem.h"
 #include "BCLawCourts.h"
 #include "BCLawDirector.h"
-#include "BCLawOfficer.h"
 #include "BCLawProps.h"
 #include "BCLawRoadNet.h"
 #include "BCLawStateComponent.h"
@@ -13,8 +13,8 @@
 #include "Engine/HitResult.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
+#include "Interfaces/BCInteractionInterface.h"
 
 namespace BCLawPhones
 {
@@ -125,26 +125,9 @@ bool FBCLawWitnesses::IsWorking(FName LocationId) const
 void FBCLawWitnesses::SpawnBoxes()
 {
 	UWorld* World = Law.GetWorld();
-	TMap<FName, FTransform> Marked;
-	for (TActorIterator<AActor> It(World); It; ++It)
+	const UBCInteractionServiceBase* Houses = UBCInteractionServiceBase::Get(World);
+	const auto Place = [this, World](FName Key, FName Town, bool bPole, const FTransform& Where)
 	{
-		for (const FName Tag : It->Tags)
-		{
-			const FString Text = Tag.ToString();
-			if (Text.StartsWith(TEXT("PhoneBox_")))
-			{
-				Marked.Add(FName(*Text.RightChop(9)), It->GetActorTransform());
-			}
-			else if (Text.StartsWith(TEXT("PhoneTrunk_")))
-			{
-				Marked.Add(BCLawPhones::TrunkKey(FName(*Text.RightChop(11))), It->GetActorTransform());
-			}
-		}
-	}
-	const auto Place = [this, World, &Marked](FName Key, FName Town, bool bPole, const FTransform& Fallback)
-	{
-		const FTransform* Mark = Marked.Find(Key);
-		const FTransform Where = Mark ? *Mark : Fallback;
 		ABCLawPhoneBox* Box = World->SpawnActorDeferred<ABCLawPhoneBox>(ABCLawPhoneBox::StaticClass(), Where, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 		if (Box)
 		{
@@ -159,28 +142,15 @@ void FBCLawWitnesses::SpawnBoxes()
 		{
 			continue;
 		}
-		// The first upright wall met from outside, going round the building from a corner that depends on its name.
+		// On the back wall, where the wire comes in: out of sight of the street, for those who go round to look.
 		FVector Best = Phone.Location + FVector(0.0, 700.0, 0.0);
 		Law.FindGround(Best);
 		Best.Z += 130.0;
 		FRotator Facing(0.0, 90.0, 0.0);
-		const int32 First = static_cast<int32>(GetTypeHash(Phone.Id.ToString()) % 8);
-		FVector Low = Phone.Location + FVector(3000.0, 0.0, 0.0);
-		for (int32 Step = 0; Step < 8; ++Step)
+		if (const FBCPlace* House = Houses ? Houses->FindPlace(Phone.Id) : nullptr)
 		{
-			const double Angle = (First + Step) % 8 * UE_DOUBLE_PI / 4.0 + 0.3;
-			Low = Phone.Location + FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0.0) * 3000.0;
-			Law.FindGround(Low);
-			const FVector From(Low.X, Low.Y, Low.Z + 130.0);
-			const FVector To(Phone.Location.X, Phone.Location.Y, From.Z);
-			FHitResult Hit;
-			FCollisionQueryParams Query(SCENE_QUERY_STAT(BCLawWall), false);
-			if (World->LineTraceSingleByChannel(Hit, From, To, ECC_WorldStatic, Query) && FMath::Abs(Hit.ImpactNormal.Z) < 0.2 && FVector::Dist2D(Hit.ImpactPoint, Phone.Location) < 2500.0)
-			{
-				Best = Hit.ImpactPoint + Hit.ImpactNormal * 8.0;
-				Facing = Hit.ImpactNormal.GetSafeNormal2D().Rotation();
-				break;
-			}
+			Best = House->Transform.TransformPosition(FVector(-House->HalfSize.X - 8.0, House->HalfSize.Y * 0.55, 130.0));
+			Facing = FRotator(0.0, House->Transform.Rotator().Yaw + 180.0, 0.0);
 		}
 		Place(Phone.Id, Phone.Town, false, FTransform(Facing, Best));
 	}
@@ -190,8 +160,6 @@ void FBCLawWitnesses::SpawnBoxes()
 		const FBCRoadHit Road = Law.Roads().Nearest(Town.Location + Out * (Town.Radius + 4000.0));
 		FVector Foot = Road.IsValid() ? Road.Point + FVector(-Road.Direction.Y, Road.Direction.X, 0.0) * (Road.Width * 0.5 + 180.0) : Town.Location + Out * (Town.Radius + 4000.0);
 		Law.FindGround(Foot);
-		// The engine cylinder has its origin in the middle; the made pole stands on its foot and is lowered in Blender instead.
-		Foot.Z += 400.0;
 		Place(BCLawPhones::TrunkKey(Town.Id), Town.Id, true, FTransform(Road.IsValid() ? Road.Direction.Rotation() : FRotator::ZeroRotator, Foot));
 	}
 	RefreshCuts();
@@ -280,7 +248,7 @@ void FBCLawWitnesses::GatherPeople(const FVector& Where, float Metres, TArray<AA
 			Found.AddUnique(Actor);
 		}
 	}
-	if (IBCLawCrowdInterface* Crowd = Cast<IBCLawCrowdInterface>(Law.Crowd.Get()))
+	if (IBCLawCrowdInterface* Crowd = BCLaw::Find<IBCLawCrowdInterface>(Law.GetWorld()->GetGameState()))
 	{
 		TArray<AActor*> More;
 		Crowd->GatherWitnesses(Where, Metres * 100.f, 12, More);
@@ -334,7 +302,7 @@ bool FBCLawWitnesses::Sees(const AActor* Witness, const AActor* Offender, float 
 	Query.AddIgnoredActor(Witness);
 	Query.AddIgnoredActor(Offender);
 	FHitResult Hit;
-	if (!Law.GetWorld()->LineTraceSingleByChannel(Hit, From, To, ECC_Visibility, Query))
+	if (!Law.GetWorld()->LineTraceSingleByChannel(Hit, From, To, BCCollision::Sight, Query))
 	{
 		return true;
 	}
@@ -390,7 +358,7 @@ void FBCLawWitnesses::Record(const FBCCrimeSpec& Crime, FBCOutlaw& Offender, AAc
 
 	TArray<AActor*> People;
 	GatherPeople(Where, Crime.Radius, People);
-	ABCLawOfficer* Officer = nullptr;
+	AActor* Officer = nullptr;
 	bool bLawSaw = Offender.Shown >= 1.f && Offender.bSeen;
 	for (AActor* Person : People)
 	{
@@ -402,7 +370,7 @@ void FBCLawWitnesses::Record(const FBCCrimeSpec& Crime, FBCOutlaw& Offender, AAc
 			if (bSees)
 			{
 				bLawSaw = true;
-				Officer = Officer ? Officer : Cast<ABCLawOfficer>(Person);
+				Officer = Officer ? Officer : Person;
 			}
 			continue;
 		}
@@ -419,8 +387,7 @@ void FBCLawWitnesses::Record(const FBCCrimeSpec& Crime, FBCOutlaw& Offender, AAc
 	{
 		if (Officer)
 		{
-			Officer->Say(TEXT("I saw that! Stop right there!"));
-			Officer->Saw.Add(Offender.Id, Law.Now());
+			UBCLawSubsystem::LetSpeak(Officer, TEXT("I saw that! Stop right there!"));
 		}
 		Law.ApplyReport(Incident, Seen, Officer, TEXT("seen by an officer"));
 		return;
@@ -459,7 +426,7 @@ void FBCLawWitnesses::RecordHelp(FBCOutlaw& Helper, FBCOutlaw& Helped, float Inv
 		}
 		if (UBCLawSubsystem::IsLaw(Person))
 		{
-			Law.ApplyReport(*Incident, Seen, Cast<ABCLawOfficer>(Person), TEXT("seen by an officer"));
+			Law.ApplyReport(*Incident, Seen, Person, TEXT("seen by an officer"));
 			return;
 		}
 		Recruit(*Incident, Person, Seen, 0.35f + Law.Courts().LocalOpinion(Helped.Id, Where) * 0.35f);
@@ -684,6 +651,10 @@ void FBCLawWitnesses::Tick(float DeltaTime)
 				if (IsWorking(Incident.AlarmPhone))
 				{
 					Law.Raise(TEXT("BC.Event.Law.Alarm"), nullptr, nullptr, Incident.Location, Incident.AlarmPhone);
+					if (UBCLawStateComponent* State = Law.State())
+					{
+						State->RingAlarm(Incident.AlarmPhone, Incident.Location, 45.f);
+					}
 					TMap<FName, FBCLawLook> Named;
 					for (const TPair<FName, FBCOffence>& Pair : Incident.Offenders)
 					{

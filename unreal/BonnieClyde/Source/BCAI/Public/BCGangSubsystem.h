@@ -32,9 +32,9 @@ public:
 	/** 0 to 100. Remembered after a companion has gone. */
 	float GetLoyalty(FName CompanionId) const;
 	void AddLoyalty(FName CompanionId, float Delta);
-	/** For saved games: Id and loyalty. */
-	const TMap<FName, float>& GetAllLoyalty() const { return Loyalty; }
-	void SetAllLoyalty(const TMap<FName, float>& Saved) { Loyalty = Saved; }
+	/** One line per companion ever met: id, loyalty, and for those riding along also look, weapon, seed, whom they follow and their name. */
+	FString WriteSave() const;
+	void ReadSave(const FString& Text);
 
 	void OnPersonDied(ABCNPCCharacter* Person, AActor* By);
 
@@ -48,6 +48,18 @@ private:
 		bool bWarned = false;
 	};
 
+	/** Somebody who rode along in the saved game and waits for a player to follow. */
+	struct FSaved
+	{
+		FName Id;
+		FName Look;
+		FName Weapon;
+		int32 Seed = 0;
+		FName LeaderCast;
+		FString Name;
+	};
+
+	void Return();
 	void OnGameEvent(const FBCEvent& Event);
 	void Leave(int32 Index, bool bBetrays);
 	void Publish();
@@ -55,6 +67,8 @@ private:
 
 	TArray<FMember> Members;
 	TMap<FName, float> Loyalty;
+	TArray<FSaved> Waiting;
+	float WaitingSince = 0.f;
 	FDelegateHandle EventHandle;
 	float Timer = 0.f;
 };

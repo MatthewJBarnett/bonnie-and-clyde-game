@@ -39,6 +39,8 @@ namespace BCMissionWorld
 	 * True when solid ground was found there, so somebody can stand on it now. Yaw is only changed for roads when bSetYaw.
 	 */
 	bool Ground(const UWorld* World, FVector& InOut, EBCPlaceSlot Slot, float& Yaw, bool bSetYaw);
+	/** Solid floor close below or above this point, now. */
+	bool HasFloor(const UWorld* World, FVector& InOut);
 	/** Moves a point aside until a person fits. */
 	FVector FreeSpot(const UWorld* World, const FVector& Ground, const AActor* Ignore);
 	/** No trace of this machine's players or of anybody else can see it. Rough: view cone and distance. */
@@ -54,12 +56,15 @@ namespace BCMissionWorld
 	// ---- Server: other modules
 	float HeatOf(const APlayerState* Player);
 	void SetHeat(const APlayerState* Player, float Stars);
-	void SetWeather(const UWorld* World, FName Weather);
+	/** Rolls in towards Place, or is there at once for a cut. */
+	void SetWeather(const UWorld* World, FName Weather, const FVector& Place, bool bInstant);
 	void ReleaseWeather(const UWorld* World);
-	int32 CountItem(APlayerState* Player, FName Item);
+	int32 CountItem(const APlayerState* Player, FName Item);
 	bool ChangeItem(APlayerState* Player, FName Item, int32 Count);
 	void ChangePlace(const UWorld* World, FName Place, const TMap<FName, float>& Change);
 	bool IsWeapon(FName Id);
 
+	FString ItemName(const UWorld* World, FName Item);
+	/** "crane_ledger" to "Crane Ledger". */
 	FString NiceName(FName Id);
 }

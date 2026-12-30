@@ -10,6 +10,7 @@
 #include "BCLaneGraph.h"
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
+#include "BCTrafficSubsystem.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/GameInstance.h"
@@ -18,6 +19,7 @@
 #include "GameFramework/Character.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCLawInterface.h"
 
 bool UBCPerceptionSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -136,10 +138,15 @@ float UBCPerceptionSubsystem::GetHour() const
 	return State ? State->Hour : 12.f;
 }
 
-float UBCPerceptionSubsystem::GetVisibility() const
+float UBCPerceptionSubsystem::GetVisibility(const FVector& Position) const
 {
+	if (const IBCEnvironmentInterface* Environment = IBCEnvironmentInterface::Get(this))
+	{
+		// Streets have lamps: nobody is as blind there as on the open road.
+		const float Light = IBCEnvironmentInterface::GetSightInLight(Environment->GetOutdoorLux(Position));
+		return FMath::Clamp(Environment->SampleWeather(Position).Visibility * FMath::Max(Light, 0.3f), 0.06f, 1.f);
+	}
 	const float Hour = GetHour();
-	// Night leaves street lamps, the moon and headlights.
 	const float Daylight = FMath::Clamp(FMath::Min(Hour - 5.f, 21.f - Hour) / 1.5f, 0.f, 1.f);
 	return WeatherVisibility * FMath::Lerp(0.42f, 1.f, Daylight);
 }
@@ -222,6 +229,29 @@ bool UBCPerceptionSubsystem::CanSee(const AActor* Viewer, const AActor* Target, 
 	return Sight.bVisible;
 }
 
+void UBCPerceptionSubsystem::GatherPeople(const FVector& Position, float Radius, int32 Max, TArray<AActor*>& Out)
+{
+	if (!IsServer())
+	{
+		return;
+	}
+	TArray<ABCNPCCharacter*> Near;
+	GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNear(Position, Radius, Near);
+	for (ABCNPCCharacter* Person : Near)
+	{
+		Out.Add(Person);
+	}
+	if (Near.Num() < Max)
+	{
+		TArray<APawn*> Fresh;
+		GetWorld()->GetSubsystem<UBCCrowdSubsystem>()->PromoteInRadius(Position, Radius, FMath::Min(Max - Near.Num(), 6), Fresh);
+		for (APawn* Pawn : Fresh)
+		{
+			Out.Add(Pawn);
+		}
+	}
+}
+
 void UBCPerceptionSubsystem::GetWitnesses(const FVector& Position, float Radius, int32 Max, const AActor* Suspect, TArray<AActor*>& Out)
 {
 	if (!IsServer())
@@ -252,7 +282,7 @@ void UBCPerceptionSubsystem::GetWitnesses(const FVector& Position, float Radius,
 		{
 			continue;
 		}
-		const float Range = Radius * FMath::Max(GetVisibility(), 0.4f);
+		const float Range = Radius * FMath::Max(GetVisibility(Position), 0.4f);
 		const bool bSees = Suspect ? CanSee(Person, Suspect, Range, -0.4f) : CanSeePoint(Person, Chest, Range, -0.4f);
 		if (bSees || FVector::Dist(Person->GetActorLocation(), Position) < 700.0)
 		{
@@ -346,12 +376,6 @@ void UBCPerceptionSubsystem::OnGameEvent(const FBCEvent& Event)
 			Brain->OnThreatened(Cast<APawn>(Event.Instigator));
 		}
 	}
-	else if (Tag == TEXT("BC.Event.Vehicle.Horn"))
-	{
-		Stimulus.Type = EBCAIStimulus::Horn;
-		Stimulus.Radius = 1600.f;
-		ReportStimulus(Stimulus);
-	}
 	else if (Tag == TEXT("BC.Event.Vehicle.Crash") && Event.Amount > 5.f)
 	{
 		Stimulus.Type = EBCAIStimulus::Noise;
@@ -418,6 +442,7 @@ void UBCPerceptionSubsystem::ReportStimulus(const FBCAIStimulus& Original)
 	if (bGunfire)
 	{
 		GetWorld()->GetSubsystem<UBCCrowdSubsystem>()->Frighten(Stimulus.Position, FMath::Min(Stimulus.Radius, 9000.f), Stimulus.Severity);
+		GetWorld()->GetSubsystem<UBCTrafficSubsystem>()->Frighten(Stimulus.Position, FMath::Min(Stimulus.Radius * 0.6f, 4500.f));
 	}
 	else if (Stimulus.Type == EBCAIStimulus::Fire || Stimulus.Type == EBCAIStimulus::Body)
 	{

@@ -9,6 +9,7 @@
 #include "PoseSearch/AnimNode_MotionMatching.h"
 #include "PoseSearch/AnimNode_PoseSearchHistoryCollector.h"
 #include "PoseSearch/PoseSearchDatabase.h"
+#include "UObject/UnrealType.h"
 
 namespace
 {

@@ -54,11 +54,11 @@ struct BCCORE_API FBCLawLook
 {
 	GENERATED_BODY()
 
-	UPROPERTY(BlueprintReadWrite) FName Outfit;
-	UPROPERTY(BlueprintReadWrite) bool bMasked = false;
-	UPROPERTY(BlueprintReadWrite) FName CarModel;
-	UPROPERTY(BlueprintReadWrite) FName CarColour;
-	UPROPERTY(BlueprintReadWrite) FName Plate;
+	UPROPERTY(BlueprintReadWrite, Category = "Law") FName Outfit;
+	UPROPERTY(BlueprintReadWrite, Category = "Law") bool bMasked = false;
+	UPROPERTY(BlueprintReadWrite, Category = "Law") FName CarModel;
+	UPROPERTY(BlueprintReadWrite, Category = "Law") FName CarColour;
+	UPROPERTY(BlueprintReadWrite, Category = "Law") FName Plate;
 
 	bool HasCar() const { return !CarModel.IsNone() || !Plate.IsNone(); }
 };
@@ -68,14 +68,14 @@ struct BCCORE_API FBCLawBody
 {
 	GENERATED_BODY()
 
-	UPROPERTY(BlueprintReadWrite) bool bAlive = true;
+	UPROPERTY(BlueprintReadWrite, Category = "Law") bool bAlive = true;
 	/** Bleeding out, waiting for a friend. */
-	UPROPERTY(BlueprintReadWrite) bool bDown = false;
-	UPROPERTY(BlueprintReadWrite) bool bCrouching = false;
+	UPROPERTY(BlueprintReadWrite, Category = "Law") bool bDown = false;
+	UPROPERTY(BlueprintReadWrite, Category = "Law") bool bCrouching = false;
 	/** A weapon in the hand that anyone could see. */
-	UPROPERTY(BlueprintReadWrite) bool bWeaponOut = false;
+	UPROPERTY(BlueprintReadWrite, Category = "Law") bool bWeaponOut = false;
 	/** 0 invisible, 1 in plain daylight: cover, darkness and smoke lower it. */
-	UPROPERTY(BlueprintReadWrite) float Visibility = 1.f;
+	UPROPERTY(BlueprintReadWrite, Category = "Law") float Visibility = 1.f;
 };
 
 /** Something unlawful that happened. Server only. */
@@ -85,14 +85,14 @@ struct BCCORE_API FBCCrimeReport
 	GENERATED_BODY()
 
 	/** Id from the crime table: robbery, bank_robbery, gunfire, assault, murder, car_theft... Common synonyms are understood. */
-	UPROPERTY(BlueprintReadWrite) FName Crime;
-	UPROPERTY(BlueprintReadWrite) TObjectPtr<AActor> Offender = nullptr;
-	UPROPERTY(BlueprintReadWrite) TObjectPtr<AActor> Victim = nullptr;
-	UPROPERTY(BlueprintReadWrite) FVector Location = FVector::ZeroVector;
+	UPROPERTY(BlueprintReadWrite, Category = "Law") FName Crime;
+	UPROPERTY(BlueprintReadWrite, Category = "Law") TObjectPtr<AActor> Offender = nullptr;
+	UPROPERTY(BlueprintReadWrite, Category = "Law") TObjectPtr<AActor> Victim = nullptr;
+	UPROPERTY(BlueprintReadWrite, Category = "Law") FVector Location = FVector::ZeroVector;
 	/** 1 is ordinary. Clamped to 0.2 .. 3. */
-	UPROPERTY(BlueprintReadWrite) float Severity = 1.f;
+	UPROPERTY(BlueprintReadWrite, Category = "Law") float Severity = 1.f;
 	/** The robbed place, when there is one. Its telephone and alarm are used. */
-	UPROPERTY(BlueprintReadWrite) FName LocationId;
+	UPROPERTY(BlueprintReadWrite, Category = "Law") FName LocationId;
 };
 
 UENUM(BlueprintType)
@@ -120,12 +120,12 @@ struct BCCORE_API FBCLawZone
 {
 	GENERATED_BODY()
 
-	UPROPERTY(BlueprintReadOnly) FVector_NetQuantize Centre = FVector::ZeroVector;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FVector_NetQuantize Centre = FVector::ZeroVector;
 	/** In steps of 5 metres. 0 when nobody is searching. */
-	UPROPERTY(BlueprintReadOnly) uint8 Radius5 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") uint8 Radius5 = 0;
 	/** 0 .. 100. At 100 they give up. */
-	UPROPERTY(BlueprintReadOnly) uint8 Progress = 0;
-	UPROPERTY(BlueprintReadOnly) bool bInside = false;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") uint8 Progress = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") bool bInside = false;
 
 	float RadiusMetres() const { return Radius5 * 5.f; }
 	bool operator==(const FBCLawZone& Other) const
@@ -141,11 +141,11 @@ struct BCCORE_API FBCLawBulletin
 {
 	GENERATED_BODY()
 
-	UPROPERTY(BlueprintReadOnly) bool bFace = false;
-	UPROPERTY(BlueprintReadOnly) FName Outfit;
-	UPROPERTY(BlueprintReadOnly) bool bMasked = false;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") bool bFace = false;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FName Outfit;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") bool bMasked = false;
 	/** Newest first, at most three. */
-	UPROPERTY(BlueprintReadOnly) TArray<FBCLawLook> Cars;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") TArray<FBCLawLook> Cars;
 
 	bool IsEmpty() const { return !bFace && Outfit.IsNone() && !bMasked && Cars.IsEmpty(); }
 };
@@ -156,9 +156,9 @@ struct BCCORE_API FBCLawRegionMemory
 {
 	GENERATED_BODY()
 
-	UPROPERTY(BlueprintReadOnly) FName Region;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FName Region;
 	/** Tenths of a star. */
-	UPROPERTY(BlueprintReadOnly) uint8 Heat10 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") uint8 Heat10 = 0;
 };
 
 /** The words and choices shown to somebody in cuffs. Owner only. */
@@ -167,12 +167,12 @@ struct BCCORE_API FBCArrestPrompt
 {
 	GENERATED_BODY()
 
-	UPROPERTY(BlueprintReadOnly) bool bActive = false;
-	UPROPERTY(BlueprintReadOnly) FString Officer;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") bool bActive = false;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FString Officer;
 	/** Cents. 0 when he cannot be bought. */
-	UPROPERTY(BlueprintReadOnly) int32 BribePrice = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") int32 BribePrice = 0;
 	/** Server time at which silence counts as going quietly. */
-	UPROPERTY(BlueprintReadOnly) float Deadline = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") float Deadline = 0.f;
 };
 
 /** Owner only, but the cell door itself is an actor everyone sees. */
@@ -181,17 +181,17 @@ struct BCCORE_API FBCJailState
 {
 	GENERATED_BODY()
 
-	UPROPERTY(BlueprintReadOnly) FName JailId;
-	UPROPERTY(BlueprintReadOnly) float ReleaseTime = 0.f;
-	UPROPERTY(BlueprintReadOnly) int32 Fine = 0;
-	UPROPERTY(BlueprintReadOnly) int32 TurnkeyPrice = 0;
-	UPROPERTY(BlueprintReadOnly) uint8 PinsSet = 0;
-	UPROPERTY(BlueprintReadOnly) uint8 PinsTotal = 4;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FName JailId;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") float ReleaseTime = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") int32 Fine = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") int32 TurnkeyPrice = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") uint8 PinsSet = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") uint8 PinsTotal = 4;
 	/** 0 .. 100 of the pin being worked. */
-	UPROPERTY(BlueprintReadOnly) uint8 PinProgress = 0;
-	UPROPERTY(BlueprintReadOnly) bool bPicking = false;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") uint8 PinProgress = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") bool bPicking = false;
 	/** Server time when the turnkey next walks past. Hands off the lock by then. */
-	UPROPERTY(BlueprintReadOnly) float NextRound = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") float NextRound = 0.f;
 };
 
 /** A telephone line that is down, and when the lineman comes. */
@@ -201,9 +201,9 @@ struct BCCORE_API FBCLawCutLine
 	GENERATED_BODY()
 
 	/** A location id, or trunk_<town> for the wire out of a town. */
-	UPROPERTY(BlueprintReadOnly) FName Key;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FName Key;
 	/** Day plus fraction of a day. */
-	UPROPERTY(BlueprintReadOnly) float RepairDay = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") float RepairDay = 0.f;
 };
 
 /** Somebody on their way to a telephone. Seen by all players as a marker. */
@@ -212,11 +212,23 @@ struct BCCORE_API FBCLawCall
 {
 	GENERATED_BODY()
 
-	UPROPERTY(BlueprintReadOnly) int32 Id = 0;
-	UPROPERTY(BlueprintReadOnly) TObjectPtr<AActor> Witness = nullptr;
-	UPROPERTY(BlueprintReadOnly) FVector_NetQuantize Location = FVector::ZeroVector;
-	UPROPERTY(BlueprintReadOnly) FName Phone;
-	UPROPERTY(BlueprintReadOnly) EBCWitnessEvent Stage = EBCWitnessEvent::Shocked;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") int32 Id = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") TObjectPtr<AActor> Witness = nullptr;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FVector_NetQuantize Location = FVector::ZeroVector;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FName Phone;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") EBCWitnessEvent Stage = EBCWitnessEvent::Shocked;
+};
+
+/** A bell that rings on a wall. */
+USTRUCT(BlueprintType)
+struct BCCORE_API FBCLawAlarm
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FName Place;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FVector_NetQuantize Location = FVector::ZeroVector;
+	/** Server time. Entries stay in the list after it. */
+	UPROPERTY(BlueprintReadOnly, Category = "Law") float Until = 0.f;
 };
 
 /** One town's verdict on one outlaw. */
@@ -225,12 +237,12 @@ struct BCCORE_API FBCTownVerdict
 {
 	GENERATED_BODY()
 
-	UPROPERTY(BlueprintReadOnly) FName Town;
-	UPROPERTY(BlueprintReadOnly) FName OutlawId;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FName Town;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FName OutlawId;
 	/** -100 hated .. 100 loved. */
-	UPROPERTY(BlueprintReadOnly) int32 Opinion = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") int32 Opinion = 0;
 	/** 0 .. 100, how much they talk about them. */
-	UPROPERTY(BlueprintReadOnly) uint8 Fame = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") uint8 Fame = 0;
 };
 
 /** The last few things the law said, so that a late joiner sees why things are as they are. */
@@ -239,11 +251,11 @@ struct BCCORE_API FBCLawNotice
 {
 	GENERATED_BODY()
 
-	UPROPERTY(BlueprintReadOnly) int32 Id = 0;
-	UPROPERTY(BlueprintReadOnly) FString Speaker;
-	UPROPERTY(BlueprintReadOnly) FString Text;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") int32 Id = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FString Speaker;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FString Text;
 	/** None for everybody, or the outlaw it concerns. */
-	UPROPERTY(BlueprintReadOnly) FName About;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FName About;
 };
 
 UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))
@@ -266,7 +278,7 @@ public:
 	virtual AActor* GetLawVehicle() const { return nullptr; }
 	/** Server. Put the pawn out of any car at once. */
 	virtual void LeaveVehicleForLaw() {}
-	/** Server. Play the cuffed pose, holster, block weapons. The law system itself stops movement. */
+	/** Server. While Held: stand still in the cuffed pose, weapons away. Jailed people may walk about their cell. */
 	virtual void OnCustodyChanged(EBCCustody Custody) {}
 };
 
@@ -442,8 +454,8 @@ public:
 	// ---- Server: missions and other systems
 	virtual void SetHeat(const APlayerState* Player, float Stars) {}
 	virtual void ClearHeat(const APlayerState* Player) {}
-	/** Cutscenes and scripted scenes. Counted by reason: every reason must be lifted again. */
-	virtual void SetSuppressed(FName Reason, bool bSuppressed) {}
+	/** Cutscenes and scripted scenes: nobody sees, searches or records Who. Null stands for everybody. Counted by reason: every reason must be lifted again. */
+	virtual void SetSuppressed(FName Reason, bool bSuppressed, const APlayerState* Who = nullptr) {}
 	/** Agency: marshal, deputy, state, ranger, posse or guard. They hunt whoever is wanted and leave afterwards. */
 	virtual void SpawnPolice(FName Agency, const FVector& Near, int32 Cars) {}
 	virtual FString ExportSave() const { return FString(); }
@@ -465,6 +477,12 @@ public:
 	/** People on their way to a telephone. */
 	virtual const TArray<FBCLawCall>& GetCalls() const = 0;
 	virtual const TArray<FBCLawCutLine>& GetCutLines() const = 0;
+	/** Bells to ring, for whoever plays the sound: until Until, also for somebody who joins in between. */
+	virtual const TArray<FBCLawAlarm>& GetAlarms() const = 0;
+	/** What each town thinks of each outlaw it has heard of. */
+	virtual const TArray<FBCTownVerdict>& GetVerdicts() const = 0;
+	/** Something in the lists above changed. Every machine. */
+	virtual FBCLawChanged& OnWorldLawChanged() = 0;
 	/** Each new line of the dispatcher and so on, once, on every machine. Show it if About is none or the local player's cast id. */
 	virtual FBCLawNoticeAdded& OnLawNotice() = 0;
 	/** The state at this point: texas, oklahoma, missouri, arkansas or louisiana. */

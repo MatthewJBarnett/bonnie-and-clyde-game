@@ -47,6 +47,7 @@ def revolver():
     hm = plate(cr([(-7.5, 4), (-7.4, 9.5), (-9.4, 12.6), (-14, 12.4), (-19, 11.4), (-25, 13.6), (-31, 17.2), (-34, 18.2), (-34.6, 16.6), (-31, 12.4), (-26.4, 8), (-22.6, 3), (-20, -5), (-11, -7), (-8, -2)], 5, True), 6.2, CH, bevel=.9, node='hammer', seg=4)
     sp = loft([(-24, 13.6, 2.6, .9, 0, 3), (-28, 15.9, 4.3, 1, -.4, 3), (-32, 18, 4.6, 1, -.4, 3), (-34.6, 18.4, 3.8, .7, 0, 3)], CH, node='hammer', fine=3)
     for i in range(8): f = -26.6 - i * .95; box((0, f, 16.1 + (-26.6 - f) * .42), (7.6, .5, .7), CH, rot=-.45, node='hammer', small=True, bevel=.15, seg=1)
+    for o in [hm, sp] + [ob(n) for n in PARTS[PARTS.index(sp.name) + 1:]]: rotmm(o, (0, -15, -4), 'x', -.26)
     tg = plate(cr([(13.6, -34), (15.4, -40), (15.6, -46), (17, -51.5), (19.6, -56), (18.2, -57.6), (14, -54.6), (10.6, -49), (8.6, -42), (6, -34)], 5, True), 6.4, CH, bevel=1.7, seg=5, node='trigger')
     for x in (-1.8, -.6, .6, 1.8): sweep([(x, a + .1, b) for a, b in cr([(15.3, -40), (15.7, -46), (17, -51)], 5)], .26, CH, n=6, node='trigger', small=True)
     # walnut service grips, cut checkering inside a plain border
@@ -54,7 +55,7 @@ def revolver():
         reg = cr([(-22, -15.5), (-29, -20), (-31.6, -28), (-33.4, -40), (-39.4, -55), (-47.4, -72), (-55, -88), (-57.4, -95)], 5) + [(-57.4, -97), (-55, -98.2), (-37, -98.2), (-34.6, -96.5)] + cr([(-34.6, -96.5), (-30.6, -84), (-25, -69), (-19.4, -55), (-16.6, -45), (-16.4, -34), (-18, -22)], 5)
         g = plate(reg, 9.6, W, x=s * 10.2, bevel=5.2, seg=8); g = fuse([g], .45, 6, 11000)
         c0 = [sum(p[i] for p in reg) / len(reg) for i in (0, 1)]; ins = []
-        for a, b in reg: d = math.hypot(a - c0[0], b - c0[1]); ins.append((a + (c0[0] - a) / d * 5, b + (c0[1] - b) / d * 5))
+        for a, b in reg: d = math.hypot(a - c0[0], b - c0[1]); ins.append((a + (c0[0] - a) / max(9, abs(c0[0] - a) + abs(c0[1] - b) * .16) * 3.6, b + (c0[1] - b) / d * 4))
         ins = [p for p in ins if p[1] < -33]
         ck = checker(g, [p for p in ins if math.hypot(p[0] + 41, p[1] + 66) > 0], s, W, 1.45, .5, seed=s + 2)
         md = lathe([(0, 6.2), (s * .5, 6.2), (s * .9, 5.6), (s * 1.1, 4.6), (s * .8, 4.3), (s * 1.5, 0)], nickel(), (s * 14.3, -25.6, -27), 'x', 48, small=True); tr = bvh([g])

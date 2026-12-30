@@ -8,6 +8,8 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCWorldGenInterface.h"
 
 // Console commands for development. Those that change the game work only on the machine that owns the truth.
 
@@ -88,8 +90,17 @@ namespace
 		const APlayerController* Controller = World->GetFirstPlayerController();
 		if (APawn* Pawn = Controller ? Controller->GetPawn() : nullptr)
 		{
-			// The ground may not be loaded yet, so arrive high up and let it stream in.
-			Pawn->TeleportTo(Location->Position + FVector(0.0, 0.0, 30000.0), Pawn->GetActorRotation(), false, true);
+			const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World);
+			const FVector Place = Location->Position + FVector(0.0, 0.0, Map && Map->IsReady() ? Map->GetGroundHeight(Location->Position.X, Location->Position.Y) + 150.0 : 30000.0);
+			if (IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Pawn))
+			{
+				// Waits in place until the ground has streamed in.
+				Person->TeleportCharacter(Place, Pawn->GetActorRotation());
+			}
+			else
+			{
+				Pawn->TeleportTo(Place, Pawn->GetActorRotation(), false, true);
+			}
 		}
 	}
 

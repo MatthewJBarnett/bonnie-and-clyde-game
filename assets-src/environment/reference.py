@@ -67,7 +67,9 @@ def store(side, y, w, floors, style, night):
     bx = lambda d0, d1, y0, y1, z0, z1, m, b=.012: box(min(X(d0), X(d1)), max(X(d0), X(d1)), y0, y1, z0, z1, m, b)
     tint, trimc = style; wall = tex_mat('brick', 1.6, tint); stone = tex_mat('limestone', 1.6); paint = tex_mat('paintwood', 1.2, trimc); glass = flat('glass', (.9, .95, .95), .02, 0, 0, 1.)
     dark = flat('room', (.10, .085, .07), .9); H = 4.4 + 3.6 * (floors - 1); y1 = y + w; lit = night and R.random() < .75
-    bx(6, 14, y, y1, 0, H, dark, 0); bx(.3, 14, y, y1, H - .2, H, tex_mat('tar', 2), 0)
+    bx(6, 14, y, y1, 0, H, dark, 0)
+    for a in (y, y1 - .3): bx(.4, 14, a, a + .3, 0, H + .9, wall, 0)
+    bx(.3, 14, y, y1, H - .2, H, tex_mat('tar', 2), 0)
     # shop front: piers, bulkhead, plate glass with the door set back in the middle, transom, sign board
     for a, b in ((y, y + .55), (y1 - .55, y1)): bx(0, .5, a, b, 0, 4.4, wall)
     c = (y + y1) / 2
@@ -131,8 +133,19 @@ def world(name):
         bg.inputs[0].default_value = (.35, .5, 1, 1); bg.inputs[1].default_value = .004 / LM; return
     t = N.new('ShaderNodeTexSky'); t.sky_type = 'MULTIPLE_SCATTERING'; t.sun_elevation = rad(alt); t.sun_rotation = rad(az); t.sun_disc = True; t.altitude = 150; t.aerosol_density = aer; L.new(t.outputs[0], bg.inputs[0])
 
+def calibrate(name):
+    """Scales the sky so that level ground gets the light the game's almanac gives it: BCAlmanac::DaylightLux."""
+    alt = SHOTS[name][0]; want = 10 ** float(np.interp(alt, (0, 2, 5, 10, 20, 30, 45, 60, 90), (2.85, 3.35, 3.82, 4.17, 4.54, 4.74, 4.91, 5.01, 5.08)))
+    s = bpy.context.scene; m = flat('cal', (.5, .5, .5), 1.); bpy.data.materials['cal'].node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0; box(-5, 5, -5, 5, -1, 0, m, 0)
+    c = bpy.data.cameras.new('k'); c.type = 'ORTHO'; c.ortho_scale = 2; o = link(bpy.data.objects.new('k', c)); o.location = (0, 0, 3); s.camera = o; s.render.engine = 'CYCLES'; s.cycles.samples = 512; s.cycles.use_denoising = False
+    s.render.resolution_x = s.render.resolution_y = 24; s.render.image_settings.file_format = 'OPEN_EXR'; f = os.path.join(TMP, 'cal.exr'); s.render.filepath = f; bpy.ops.render.render(write_still=True)
+    im = bpy.data.images.load(f); px = np.array(im.pixels[:]).reshape(-1, 4)[:, :3].mean(0); got = float(px @ [.2126, .7152, .0722]) * LM * math.pi / .5; bpy.data.images.remove(im)
+    next(n for n in s.world.node_tree.nodes if n.type == 'BACKGROUND').inputs[1].default_value *= want / got; print('CALIBRATED', name, round(got), 'to', round(want), 'lux')
+    for q in list(s.objects): bpy.data.objects.remove(q)
+
 def scene(name):
     bpy.ops.wm.read_factory_settings(use_empty=True); R.seed(4); s = bpy.context.scene; night = name == 'night'; world(name)
+    if not night: calibrate(name)
     ground = tex_mat('asphalt', 2.5, (.8, .78, .75), wet=night) if name != 'dust' else tex_mat('concrete', 3, (.62, .47, .32)); walk = tex_mat('concrete', 2.4, (.8, .78, .74), wet=False)
     box(-6, 6, -40, 220, -.3, 0, ground, 0); box(-400, 400, -300, 1200, -.6, -.31, tex_mat('stucco', 6, (.6, .5, .35)), 0)
     for q in (-1, 1): box(min(q * 6, q * 9.4), max(q * 6, q * 9.4), -40, 130, -.3, .13, walk, .02)
@@ -186,7 +199,7 @@ def render(name):
     Y = px @ [.2126, .7152, .0722] * LM; pc = np.percentile(Y, [1, 10, 50, 90, 99]); from bpy_extras.object_utils import world_to_camera_view as wc
     def at(p, r=4): q = wc(s, s.camera, V(p)); x, y = int(q.x * W), int(q.y * H); a = px[max(0, y - r):y + r, max(0, x - r):x + r].reshape(-1, 3).mean(0); return [round(float(a @ [.2126, .7152, .0722]) * LM, 3), [round(float(v / max(a.max(), 1e-9)), 3) for v in a]]
     r = {'sun_altitude': alt, 'sun_azimuth_from_view': az, 'EV100': ev, 'luminance_percentiles_1_10_50_90_99_cd_m2': [round(float(v), 3) for v in pc], 'mean_log_luminance': round(float(np.exp(np.log(Y + 1e-4).mean())), 3),
-         'points_cd_m2_and_colour': {'road_near': at((-1.5, 6, 0)), 'left_wall': at((-9.2, 24, 4.25)), 'right_wall': at((9.2, 24, 4.25)), 'white_ball': at((1.65, 4.03, .32), 2), 'grey_ball': at((2.1, 4.03, .32), 2), 'sky_25_degrees_up': at((0, 97.5, 47)), 'sky_horizon': at((0, 1500, 60))}}
+         'points_cd_m2_and_colour': {'road_near': at((-1.5, 6, 0)), 'left_wall': at((-9.2, 24, 4.25)), 'right_wall': at((9.2, 24, 4.25)), 'white_ball': at((1.65, 4.03, .32), 2), 'grey_ball': at((2.1, 4.03, .32), 2), 'sky_12_degrees_up': at((0, 97.5, 22.9)), 'sky_horizon': at((0, 1500, 60))}}
     f = os.path.join(OUT, 'values.json'); d = json.load(open(f)) if os.path.exists(f) else {}; d[name] = r; d['units'] = 'cd/m2; exposure scale is 1 / (1.2 * 2^EV100), as in Unreal'; json.dump(d, open(f, 'w'), indent=1)
     vs = s.view_settings; vs.view_transform = 'AgX'; vs.look = 'AgX - Medium High Contrast' if name != 'night' else 'AgX - Base Contrast'; vs.exposure = math.log2(LM / (1.2 * 2 ** ev)); s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.quality = 92; s.render.image_settings.color_mode = 'RGB'
     p = os.path.join(TMP if FAST else OUT, name + '.jpg'); im.save_render(p, scene=s); print('WROTE', p, json.dumps(r['points_cd_m2_and_colour']))

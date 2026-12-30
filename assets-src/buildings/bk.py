@@ -252,10 +252,10 @@ def write_glb(p, path):
 def s_order(p): return ['body'] + [n for n in p.nodes if n != 'body']
 
 # ---------------------------------------------------------------- registry
-REG = {}
-def piece(name, *tags, notes='', **kw):
+REG = {}; META = {}
+def piece(name, *tags, notes='', meta=None, **kw):
     """Registers a builder. Several names with arguments: piece('a', ...)(f) or loops."""
-    def d(f): REG[name] = (f, list(tags), notes, kw); return f
+    def d(f): REG[name] = (f, list(tags), notes, kw); META[name] = meta or {}; return f
     return d
 _C = {}
 def get(name):

@@ -347,10 +347,19 @@ class Graph:
 
     def use(self, usage):
         flag = self.FLAGS.get(usage, 'used_with_' + usage.lower())
-        try:
-            self.m.set_editor_property(flag, True)
-        except Exception:
-            MEL.set_material_usage(self.m, getattr(unreal.MaterialUsage, 'MATUSAGE_' + usage))
+        # The engine is not consistent about the plural (seen with INSTANCED_SKINNED_MESH): one wrong name must not cost a whole material.
+        for name in (flag, flag + 'es', flag + 's'):
+            try:
+                self.m.set_editor_property(name, True)
+                return
+            except Exception:
+                pass
+        for name in (usage, usage + 'ES', usage + 'S'):
+            kind = getattr(unreal.MaterialUsage, 'MATUSAGE_' + name, None)
+            if kind is not None:
+                MEL.set_material_usage(self.m, kind)
+                return
+        unreal.log_warning(f'{self.name}: this engine knows no usage {usage}')
 
     def finish(self, front, ao=None, mask=None, offset=None, usage=('NANITE', 'INSTANCED_STATIC_MESHES')):
         # First of all what it is used for. SetMaterialUsage compiles at once, and with an offset already joined on it crashed the editor (Nanite, M_BC_Foliage, 5.8.2).

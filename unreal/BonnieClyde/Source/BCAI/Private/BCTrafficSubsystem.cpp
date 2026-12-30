@@ -638,7 +638,7 @@ void UBCTrafficSubsystem::PlanPass(FCar& Car, const FVector& Middle, const FVect
 		const float Need = FMath::Max(Space - Back, 0.f) + static_cast<float>(Long) * 2.f + Car.HalfLength * 2.f + 300.f;
 		// Not into a junction, unless an empty car stands there and will not move.
 		const bool bJunction = Road.bTurn || Road.Path.Length - Car.Distance < Need;
-		if ((bJunction && !(Patience <= 0.f && Car.StoppedFor > 6.f)) || !IsWayFree(Middle + Right * Shift, Forward, Need + Car.HalfLength, Need + 5000.f, &Car, nullptr))
+		if ((bJunction && !(Patience <= 0.f && (bOut || Car.StoppedFor > 6.f))) || !IsWayFree(Middle + Right * Shift, Forward, Need + Car.HalfLength, Need + 5000.f, &Car, nullptr))
 		{
 			return;
 		}

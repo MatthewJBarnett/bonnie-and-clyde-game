@@ -4,16 +4,19 @@
 #include "BCMinigamePainter.h"
 #include "BCMinigamePlayerComponent.h"
 #include "BCMinigameSynth.h"
+#include "CollisionQueryParams.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "GameplayTagContainer.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Math/RandomStream.h"
 #include "Net/UnrealNetwork.h"
 #include "Net/Core/PushModel/PushModel.h"
 
 namespace
 {
-	enum EVerb : uint8 { VerbHit = 1 };
+	enum EGalleryVerb : uint8 { VerbHit = 1 };
 	const TCHAR* const ShotTag = TEXT("BC.Event.Combat.Shot");
 
 	bool IsScatter(FName Weapon)

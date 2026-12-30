@@ -1149,6 +1149,10 @@ void UBCEconomySubsystem::AddDoorOptions(const FBCDoorInfo& Door, const FBCPlace
 		return;
 	}
 	const UBCWalletComponent* Wallet = WalletOf(By);
+	if (!Wallet->FindTool(TEXT("pick")).IsNone() || !Wallet->FindTool(TEXT("pry")).IsNone())
+	{
+		Out.RemoveAll([](const FBCInteractOption& Option) { return Option.Action == TEXT("locked"); });
+	}
 	if (!Wallet->FindTool(TEXT("pick")).IsNone())
 	{
 		const bool bGame = IBCMinigameService::Get(this) != nullptr;

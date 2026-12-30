@@ -16,6 +16,6 @@ if __name__ == '__main__':
             if k == 'iris': iris = v
             elif k in H and k != 'age': H[k] = float(v)
             else: look[k] = v if k == 'tone' else float(v)
-    M = nostrils(build(H)); print('mesh', time.time() - t); tex = paint(H, look, 2048); print('skin', time.time() - t); L = quick.Look(); assemble(L, M, H, tex, look, iris)
+    M = nostrils(build(H)); print('mesh', time.time() - t); tex = paint(H, look, int(__import__('os').environ.get('TEX', 2048))); print('skin', time.time() - t); L = quick.Look(); assemble(L, M, H, tex, look, iris)
     V = [(0, 0), (40, 0)] if '-c' not in sys.argv else [(0, 0, (0, 8, -.2), 6), (35, 5, (3.1, 8, 0), 2.6), (20, 0, (0, 9, -6), 4.5)]
     L.shoot(sys.argv[1], V, (0, 0, -2.5), 15, size=(760, 950) if '-c' not in sys.argv else (640, 640), spp=16); print(time.time() - t)

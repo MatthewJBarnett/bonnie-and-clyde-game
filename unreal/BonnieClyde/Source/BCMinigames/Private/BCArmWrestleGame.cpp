@@ -9,7 +9,7 @@
 
 namespace
 {
-	enum EVerb : uint8 { VerbHeave = 1, VerbBrace = 2 };
+	enum EArmWrestleVerb : uint8 { VerbHeave = 1, VerbBrace = 2 };
 	/** From the first twitch of the shoulder until the weight comes. */
 	constexpr double WindUp = 0.5;
 	constexpr double HeaveSeconds = 0.9;

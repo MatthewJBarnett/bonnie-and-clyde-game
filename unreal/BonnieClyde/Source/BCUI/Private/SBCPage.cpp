@@ -248,7 +248,7 @@ TSharedRef<SWidget> SBCPage::Words(const FString& Text, EFace Face, float Size, 
 TSharedRef<SWidget> SBCPage::LiveWords(TFunction<FString()> Text, EFace Face, float Size, const FLinearColor& Colour, ETextJustify::Type Justify, bool bWrap)
 {
 	return SNew(STextBlock)
-		.Text_Lambda([Text = MoveTemp(Text)]() { return FText::FromString(Text()); })
+		.Text_Lambda([Ask = MoveTemp(Text)]() { return FText::FromString(Ask()); })
 		.Font(BCStyle::Font(Face, Size))
 		.ColorAndOpacity(FSlateColor(Colour))
 		.Justification(Justify)
@@ -288,15 +288,15 @@ TSharedRef<SWidget> SBCPage::Button(FName Key, const TSharedRef<SWidget>& Conten
 		.Look(Look)
 		.On(bOn)
 		.IsEnabled(bEnabled)
-		.Press([WeakUI, Press = MoveTemp(Press)]()
+		.Press([WeakUI, Run = MoveTemp(Press)]()
 		{
-			if (WeakUI.IsValid() && Press)
+			if (WeakUI.IsValid() && Run)
 			{
 				WeakUI->PlaySound(TEXT("ui_click"));
-				Press();
+				Run();
 			}
 		})
-		.Lit([this, WeakPage, Key, Lit = MoveTemp(Lit)]()
+		.Lit([this, WeakPage, Key, Notice = MoveTemp(Lit)]()
 		{
 			if (!WeakPage.IsValid())
 			{
@@ -310,9 +310,9 @@ TSharedRef<SWidget> SBCPage::Button(FName Key, const TSharedRef<SWidget>& Conten
 					UI()->PlaySound(TEXT("ui_hover"));
 				}
 			}
-			if (Lit)
+			if (Notice)
 			{
-				Lit();
+				Notice();
 			}
 		})
 		[

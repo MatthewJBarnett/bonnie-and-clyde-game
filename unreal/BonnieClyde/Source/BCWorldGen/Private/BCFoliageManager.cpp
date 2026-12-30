@@ -224,7 +224,7 @@ void ABCFoliageManager::Tick(float DeltaSeconds)
 		const FGameplayTag Edge = FGameplayTag::RequestGameplayTag(TEXT("BC.Event.World.EdgeOfMap"), false);
 		for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 		{
-			APawn* Pawn = It->IsValid() ? (*It)->GetPawn() : nullptr;
+			APawn* Pawn = It->IsValid() ? ToRawPtr((*It)->GetPawn()) : nullptr;
 			if (!Pawn)
 			{
 				continue;

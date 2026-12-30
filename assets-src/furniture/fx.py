@@ -287,17 +287,13 @@ def turned(mat, P, pos=(0, 0, 0), segs=40, rot=None, k=5): """Smooth turning thr
 
 # ---------- finishing
 def _noise(P, wl, seed): r = np.random.default_rng(seed); K = r.normal(0, 4.5 / wl, (7, 3)); f = r.uniform(0, 6.28, 7); return np.sin(P @ K.T + f).sum(1) / 2.6
-def _bake(objs, floor, samples):
-    s = bpy.context.scene; s.render.engine = 'CYCLES'; res = {}; tmp = None
-    if floor: tmp = kit.mesh('fl', [(-9, -9, -.002), (9, -9, -.002), (9, 9, -.002), (-9, 9, -.002)], [(0, 1, 2, 3)])
-    m = bpy.data.materials.new('bk'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new('ShaderNodeOutputMaterial'); em = nt.nodes.new('ShaderNodeEmission'); ao = nt.nodes.new('ShaderNodeAmbientOcclusion'); ao.samples = samples; nt.links.new(ao.outputs['AO'], em.inputs[0]); nt.links.new(em.outputs[0], o.inputs[0])
-    for ob in objs: ob.data.materials.clear(); ob.data.materials.append(m); ob.data.polygons.foreach_set('material_index', np.zeros(len(ob.data.polygons), int)); a = ob.data.color_attributes.new('bk', 'FLOAT_COLOR', 'POINT'); ob.data.color_attributes.active_color = a
-    kit.select(objs); s.cycles.samples = 4; s.cycles.use_denoising = False
-    for key, ins, dist in (('ao', False, .35), ('ed', True, .007)):
-        ao.inside = ins; ao.inputs['Distance'].default_value = dist; bpy.ops.object.bake(type='EMIT', target='VERTEX_COLORS')
-        for ob in objs: v = np.empty(len(ob.data.vertices) * 4, np.float32); ob.data.color_attributes['bk'].data.foreach_get('color', v); res[(ob.name, key)] = v[::4].copy()
-    if tmp: bpy.data.objects.remove(tmp)
-    return res
+def _bake(objs, floor, rays):
+    """Occlusion (0.35 m) and edge convexity per vertex with a small ray caster (ao.cpp, built on demand)."""
+    import ctypes, subprocess
+    so = os.path.join(ROOT, '.tmp', 'furn_ao.so'); src = os.path.join(HERE, 'ao.cpp')
+    if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(src): subprocess.check_call(['c++', '-O3', '-ffast-math', '-march=native', '-shared', '-fPIC', '-pthread', '-std=c++17', '-o', so, src])
+    L = ctypes.CDLL(so); L.ao.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_int] + [ctypes.c_float] * 3 + [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int]; o = np.cumsum([0] + [len(q[1]) for q in objs]); V, N, T = [np.ascontiguousarray(np.concatenate(x)) for x in zip(*[(q[1], q[2], q[3] + k) for q, k in zip(objs, o)])]; V, N, T = V.astype(np.float32), N.astype(np.float32), T.astype(np.int32); A, E = np.empty(len(V), np.float32), np.empty(len(V), np.float32)
+    L.ao(V.ctypes.data, N.ctypes.data, len(V), T.ctypes.data, len(T), rays, .35, .007, -.002 if floor else -1e6, A.ctypes.data, E.ctypes.data, 2); return {(q[0], k): r[a:b] for q, a, b in zip(objs, o, o[1:]) for k, r in (('ao', A), ('ed', E))}
 def bmat(n):
     m = bpy.data.materials.get('f_' + n)
     if m: return m
@@ -380,8 +376,8 @@ def build(name, preview=True, export=True, keep=False, reset=True):
         L = []
         for m in dict.fromkeys(p['mat'] for p in P if p['node'] == n):
             ps = [p for p in P if p['node'] == n and p['mat'] == m]; o = np.cumsum([0] + [len(p['V']) for p in ps]); V, N, UV = [np.concatenate([p[k] for p in ps]) for k in ('V', 'N', 'UV')]; T = np.concatenate([p['T'] + q for p, q in zip(ps, o)]); A = np.concatenate([np.full((len(p['V']), 2), (p['tone'], p['rt'])) for p in ps]); i, T = weld(V, N, UV, T); L.append([m, V[i], N[i], UV[i], A[i], T])
-        G[n] = L; o = np.cumsum([0] + [len(q[1]) for q in L]); ob.append(_obj('b_' + n, np.concatenate([q[1] for q in L]) + off[n], np.concatenate([q[2] for q in L]), np.concatenate([q[3] for q in L]), np.concatenate([q[5] + k for q, k in zip(L, o)]), None, []))
-    nt = sum(len(q[5]) for L in G.values() for q in L); R = _bake(ob, opt.get('floor', True), 12 if nt > 2e5 else 24); [bpy.data.objects.remove(o) for o in ob]; groups = {}; objs = []; allV = np.concatenate([q[1] for L in G.values() for q in L]); lo, hi = allV.min(0), allV.max(0)
+        G[n] = L; o = np.cumsum([0] + [len(q[1]) for q in L]); ob.append(('b_' + n, np.concatenate([q[1] for q in L]) + off[n], np.concatenate([q[2] for q in L]), np.concatenate([q[5] + k for q, k in zip(L, o)])))
+    nt = sum(len(q[5]) for L in G.values() for q in L); R = _bake(ob, opt.get('floor', True), 18 if nt > 2e5 else 36); groups = {}; objs = []; allV = np.concatenate([q[1] for L in G.values() for q in L]); lo, hi = allV.min(0), allV.max(0)
     for n in nodes:
         k = 0; out = []
         for m, V, N, UV, A, T in G[n]: c = len(V); ao, ed = R[('b_' + n, 'ao')][k:k + c], R[('b_' + n, 'ed')][k:k + c]; k += c; C, w, g = tint(MATS.get(m, {}).get('kind', 'flat'), m, V, N, ao, ed, A[:, 0], A[:, 1], opt); out.append((m, V, N, UV, np.stack([w, g], 1), C, T))

@@ -160,6 +160,14 @@ int32 SBCInstruments::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 		const float Bar = Size.Y * 0.105f * Hud.Letterbox;
 		P.Box(FVector2f::ZeroVector, FVector2f(Size.X, Bar), FLinearColor::Black);
 		P.Box(FVector2f(0.f, Size.Y - Bar), FVector2f(Size.X, Bar), FLinearColor::Black);
+		if (Hud.Letterbox > 0.99f && Hud.Prompts.Num() > 0)
+		{
+			// During a scene only: skip it, and how many want to.
+			const FBCUIPrompt& Skip = Hud.Prompts[0];
+			const FString Words = Skip.Detail.IsEmpty() ? Skip.Text : Skip.Text + TEXT("  ") + Skip.Detail;
+			const float Width = P.Text(Words, FVector2f(Size.X - 40.f, Size.Y - Bar * 0.5f - 11.f), Font(EFace::Text, 14.f), Cream, 1.f);
+			P.Text(TEXT("[") + Owner->GetKeyLabel(Skip.InputAction) + TEXT("]"), FVector2f(Size.X - 52.f - Width, Size.Y - Bar * 0.5f - 11.f), Font(EFace::Bold, 14.f), Cream, 1.f);
+		}
 	}
 	PaintCards(P, Size);
 	if (Hud.bWheel)
@@ -564,26 +572,17 @@ void SBCInstruments::PaintPrompts(FBCPainter& P, const FVector2f& Size) const
 	{
 		P.Text(Hud.PromptName, At + FVector2f(2.f, -25.f), Font(EFace::Text, 12.f), Cream, 0.f, true);
 	}
-	const int32 Shown = Hud.bPromptList ? FMath::Min(Hud.Prompts.Num(), 8) : FMath::Min(Hud.Prompts.Num(), 4);
+	const int32 Shown = FMath::Min(Hud.Prompts.Num(), 4);
 	for (int32 Index = 0; Index < Shown; ++Index)
 	{
 		const FBCUIPrompt& Prompt = Hud.Prompts[Index];
 		const FVector2f Place = At + FVector2f(0.f, Row * Index);
-		const bool bChosen = !Hud.bPromptList || Index == Hud.PromptSelected;
 		Plate(P, Place, FVector2f(260.f, Row - 8.f));
-		if (Hud.bPromptList && bChosen)
+		const float X = P.Key(Owner->GetKeyLabel(Prompt.InputAction), Place + FVector2f(0.f, 1.f), 32.f) + 8.f;
+		if (Prompt.Progress >= 0.f)
 		{
-			P.Image(Brush(TEXT("block")), Place + FVector2f(34.f, 1.f), FVector2f(290.f, Row - 4.f), FLinearColor(0.35f, 0.16f, 0.03f, 0.75f));
-		}
-		float X = 38.f;
-		if (bChosen)
-		{
-			X = P.Key(Owner->GetKeyLabel(Prompt.InputAction), Place + FVector2f(0.f, 1.f), 32.f) + 8.f;
-			if (Prompt.Progress >= 0.f)
-			{
-				P.Arc(Place + FVector2f(16.f, 17.f), 20.f, 0.f, 360.f * FMath::Clamp(Prompt.Progress, 0.f, 1.f), FLinearColor(0.95f, 0.60f, 0.16f), 4.f);
-				++P.Layer;
-			}
+			P.Arc(Place + FVector2f(16.f, 17.f), 20.f, 0.f, 360.f * FMath::Clamp(Prompt.Progress, 0.f, 1.f), FLinearColor(0.95f, 0.60f, 0.16f), 4.f);
+			++P.Layer;
 		}
 		const FLinearColor Colour = !Prompt.bEnabled ? FLinearColor(0.55f, 0.52f, 0.46f) : Prompt.bCrime ? FLinearColor(0.95f, 0.36f, 0.20f) : Cream;
 		const float Width = P.Text(Prompt.bHold && Prompt.Progress < 0.f ? Prompt.Text + TEXT(" (hold)") : Prompt.Text, Place + FVector2f(X, 5.f), Font(EFace::Bold, 15.f), Colour, 0.f, true);

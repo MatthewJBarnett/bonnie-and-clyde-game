@@ -42,6 +42,7 @@ struct FBCMissionSlot
 	bool bHasRecord = false;
 	/** Place is where it really stood, height included. */
 	bool bExact = false;
+	EBCPlaceSlot Surface = EBCPlaceSlot::Open;
 	/** The driver from the data has taken the wheel once. */
 	bool bDriverIn = false;
 	/** Seat to take in another slot's car as soon as both exist. */

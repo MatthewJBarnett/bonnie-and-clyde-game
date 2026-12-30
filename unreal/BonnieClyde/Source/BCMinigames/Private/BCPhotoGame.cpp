@@ -17,9 +17,9 @@
 
 namespace
 {
-	enum EVerb : uint8 { VerbShoot = 1, VerbDone = 2 };
+	enum EPhotoVerb : uint8 { VerbShoot = 1, VerbDone = 2 };
 	constexpr float HalfView = 21.f;
-	constexpr double Reach = 6000.0;
+	constexpr double PhotoReach = 6000.0;
 
 	FName IdOf(const AActor* Actor)
 	{
@@ -110,7 +110,7 @@ float ABCPhotoGame::Rate(const AActor* Subject, const APawn* Photographer, const
 	}
 	const FVector To = Centre - Eye;
 	OutDistance = To.Size();
-	if (OutDistance < 30.0 || OutDistance > Reach || FVector::DotProduct(To, Direction) <= 0.0)
+	if (OutDistance < 30.0 || OutDistance > PhotoReach || FVector::DotProduct(To, Direction) <= 0.0)
 	{
 		return 0.f;
 	}
@@ -162,7 +162,7 @@ FBCPhotoJudgement ABCPhotoGame::Judge(const APawn* Photographer, const FVector& 
 	{
 		for (TActorIterator<APawn> It(GetWorld()); It; ++It)
 		{
-			if (*It != Photographer && FVector::DistSquared(It->GetActorLocation(), Eye) < FMath::Square(Reach))
+			if (*It != Photographer && FVector::DistSquared(It->GetActorLocation(), Eye) < FMath::Square(PhotoReach))
 			{
 				Consider(*It);
 			}

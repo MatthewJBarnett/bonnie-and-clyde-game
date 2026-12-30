@@ -227,7 +227,7 @@ TFuture<TSharedPtr<FBCMapData>> FBCMapData::Load(UBCDataSubsystem* Data)
 		}
 	}
 
-	return Async(EAsyncExecution::ThreadPool, [Map, Straight = MoveTemp(Straight)]() -> TSharedPtr<FBCMapData>
+	return Async(EAsyncExecution::ThreadPool, [Map, Links = MoveTemp(Straight)]() -> TSharedPtr<FBCMapData>
 	{
 		if (const TSharedPtr<FJsonObject> Network = ReadFile(TEXT("network.json")))
 		{
@@ -238,13 +238,13 @@ TFuture<TSharedPtr<FBCMapData>> FBCMapData::Load(UBCDataSubsystem* Data)
 		}
 		if (Map->Lines.IsEmpty())
 		{
-			Map->Lines = Straight;
+			Map->Lines = Links;
 		}
 		const TSharedPtr<FJsonObject> Structures = ReadFile(TEXT("structures.json"));
-		const TArray<TSharedPtr<FJsonValue>>* Lakes = nullptr;
-		if (Structures.IsValid() && Structures->TryGetArrayField(TEXT("lakes"), Lakes))
+		const TArray<TSharedPtr<FJsonValue>>* Waters = nullptr;
+		if (Structures.IsValid() && Structures->TryGetArrayField(TEXT("lakes"), Waters))
 		{
-			for (const TSharedPtr<FJsonValue>& Value : *Lakes)
+			for (const TSharedPtr<FJsonValue>& Value : *Waters)
 			{
 				const TSharedPtr<FJsonObject>* Object = nullptr;
 				if (Value.IsValid() && Value->TryGetObject(Object))

@@ -12,7 +12,7 @@ using BCCards::EMove;
 
 namespace
 {
-	enum EVerb : uint8 { VerbMove = 1, VerbDraw = 2 };
+	enum EPokerVerb : uint8 { VerbMove = 1, VerbDraw = 2 };
 	constexpr uint8 SecretHand = 2;
 
 	/** Chairs are taken so that few people still sit around the whole table. */

@@ -4,12 +4,14 @@
 #include "BCMinigamePlayerComponent.h"
 #include "BCMinigameSynth.h"
 #include "Components/StaticMeshComponent.h"
+#include "GameFramework/Pawn.h"
+#include "Math/RandomStream.h"
 #include "Net/UnrealNetwork.h"
 #include "Net/Core/PushModel/PushModel.h"
 
 namespace
 {
-	enum EVerb : uint8 { VerbBet = 1, VerbThrow = 2 };
+	enum EDiceVerb : uint8 { VerbBet = 1, VerbThrow = 2 };
 	constexpr float RollSeconds = 1.7f;
 
 	/** The model has the one on top, the two in front (+X) and the three on its right (+Y). */

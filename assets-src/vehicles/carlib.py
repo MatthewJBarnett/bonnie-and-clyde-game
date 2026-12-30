@@ -42,7 +42,7 @@ class Shell:
         if g.get('trimring'): r = np.stack([I[:, 0], F(I, g.get('dish', .012) - .002), I[:, 1]], 1); m.tube(r, g['trimring'], sp['bright'], k=10, caps=False)
         j = int(np.argmax(I[:, 0])); xm = I[j, 0]; lo = lambda x: np.interp(x, I[:j + 1, 0], I[:j + 1, 1]); hi = lambda x: np.interp(x, I[j:, 0][::-1], I[j:, 1][::-1]); d0 = g.get('inset', .030)
         # radiator core and tank behind
-        m.box((xm * .5, float(c.gy(0, .8)) + .105, (I[:, 1].min() + I[:, 1].max()) / 2), (xm + .02, .05, np.ptp(I[:, 1]) + .04), 'core', b=.002); st = g.get('barstyle', sp['bright']); p = g.get('pitch', .0095); bw = g.get('bar', .0021)
+        m.box((xm * .5, float(c.gy(0, .8)) + (.105 if g.get('bars', 1) else .062), (I[:, 1].min() + I[:, 1].max()) / 2), (xm + .02, .05, np.ptp(I[:, 1]) + .04), 'core', b=.002); st = g.get('barstyle', sp['bright']); p = g.get('pitch', .0095); bw = g.get('bar', .0021)
         if g.get('bars', 1):
             k = 0; x = p * (.5 if not g.get('centre') else 1.) + g.get('centre', 0) * .5
             while x < xm - .003:
@@ -192,7 +192,7 @@ class Shell:
         m = c.m; x, z0, z1, r = rw; w = rpoly([(-x, z0, r), (x, z0, r), (x, z1, r), (-x, z1, r)], 8); f = lambda u, v: c.P(c.S - np.abs(u), v) * np.stack([np.where(u < 0, -1, 1), u * 0 + 1, u * 0 + 1], -1); m.sym = False; o = (0, 0, z0); m.at('glass_rear', f(A(0.), A((z0 + z1) / 2))); m.panel(f, offset(w, .008), [], .08, 'glass', edge=.03, back=.012, thick=.005, r=.001, out=(0, 0, 1)); m.at('body'); st = c.sp.get('reveal', 'paint') if not c.b.get('soft') else c.sp['bright']; m.bead(f, w, [(-.006, -.012), (-.005, .001), (0, .004), (.005, .001), (.006, -.006)], st, closed=True, out=(0, 0, 1)); m.sym = True
     def door(c, d, q, i):
         m, sp, b = c.m, c.sp, c.b; nd = ['door_fl', 'door_rl'][i]; hs, ls = (d['s1'], d['s0']) if d.get('suicide') else (d['s0'], d['s1']); sg = 1 if hs == d['s0'] else -1; hy = d.get('hx', .006); piv = c.P(hs, c.belt - .3) + A([hy, 0, 0]); m.at(nd, piv); H = (lambda u, v: sum(f(u, v) for f in b['press'])) if b.get('press') else None
-        w = c.window(d['s0'], d['s1'], d['win']) if d.get('win') and not c.open else None; hol = [w] if w is not None else []; m.panel(c.P, q, hol, .028, 'paint', edge=.020, flange=.034, fst='paint_in', thick=.0014, tst='paint_in', height=H)
+        w = c.window(d['s0'], d['s1'], d['win']) if d.get('win') and not c.open else None; hol = [w] if w is not None else []; m.panel(c.P, q, hol, .028, 'paint_door' if sp.get('doorsign') and i == 0 else 'paint', edge=.020, flange=.034, fst='paint_in', thick=.0014, tst='paint_in', height=H)
         ts = sp['trimst']; q2 = offset(q, -.010); m.panel(c.P, q2, [offset(x, .012) for x in hol], .04, 'paint_in', edge=.03, inward=True, back=-.036); zlo = q[:, 1].min(); ca = [p for p in offset(q, -.026)]; ztc = c.belt - .012 if not c.open else c.belt - .02
         card = A([(s, min(z, ztc)) for s, z in ca]); keep = [0]
         for k in range(1, len(card)):
@@ -224,7 +224,7 @@ class Shell:
         if soft:
             lay(ts, 'canvas', thick=.003, back='canvasin')
             for tt in b.get('seams', (.45,)): m.bead(lambda u, v: c.dome(u, v), [(a, tt) for a in r[2:-1]], [(-.011, .0002), (-.010, .0022), (.010, .0022), (.011, .0002)], 'canvas')
-        elif ti: k = int(np.searchsorted(ts, ti)); lay(np.concatenate([ts[:k], [ti]]), 'paint', thick=.0014, back='paint_in'); lay(np.concatenate([[ti], ts[k:]]), 'topcloth', -.0015); m.bead(lambda u, v: c.dome(u, v), [(a, ti) for a in r], [(-.009, 0), (-.006, .005), (0, .0065), (.006, .005), (.009, 0)], b.get('insertbead', 'paint'))
+        elif ti: k = int(np.searchsorted(ts, ti)); lay(np.concatenate([ts[:k], [ti]]), 'paint', thick=.0014, back='paint_in'); lay(np.concatenate([[ti], ts[k:]]), 'paint_white' if 'whitetop' in sp.get('extras', ()) else 'topcloth', -.0015); m.bead(lambda u, v: c.dome(u, v), [(a, ti) for a in r], [(-.009, 0), (-.006, .005), (0, .0065), (.006, .005), (.009, 0)], b.get('insertbead', 'paint'))
         else: lay(ts, 'paint', thick=.0014, back='paint_in')
         # headliner with hidden bows
         U, V = np.meshgrid(np.linspace(-X0, c.S, 60), np.linspace(.0, 1, 24), indexing='ij'); P = c.dome(U, V, .030); P[..., 2] -= .006 * (.5 - .5 * np.cos(P[..., 1] / .30 * 2 * PI)) * sstep(0, .3, V); m.grid(P * A([.955, 1, 1]), 'liner' if not soft else 'canvasin', out=(0, .4, .5), inward=True)
@@ -302,7 +302,7 @@ class Shell:
         """Raised folding top: canvas over bows, with side curtains rolled away."""
         m, t = c.m, c.sp['top']; ys, zs, xw = curve(t['z']), None, curve(t['x']); y0, y1 = t['y']; dr = t.get('drop', .10); yb, zb = t['back']; w = t.get('bow', []); Y = np.linspace(0, 1, 90); th = np.linspace(-1, 1, 61); m.sym = False; m.at('body')
         def f(u, v):
-            y = lerp(y0, y1, u); a = v * PI / 2; n = 5.; X = xw(y); z = ys(y); d = np.min(np.abs(y[..., None] - A(w)), -1); sag = .012 * sstep(0, .22, d) * (1 - np.abs(v) ** 4); sx = np.sign(v) * np.abs(np.sin(a)) ** (2 / n); cz = np.abs(np.cos(a)) ** (2 / n); return np.stack([X * sx, y, z - dr + dr * cz - sag + .004 * noise1(y * 8 + v * 5, 6) * np.abs(v)], -1)
+            u, v = np.broadcast_arrays(A(u, float), A(v, float)); y = lerp(y0, y1, u); a = v * PI / 2; n = 5.; X = xw(y); z = ys(y); d = np.min(np.abs(y[..., None] - A(w)), -1); sag = .012 * sstep(0, .22, d) * (1 - np.abs(v) ** 4); sx = np.sign(v) * np.abs(np.sin(a)) ** (2 / n); cz = np.abs(np.cos(a)) ** (2 / n); return np.stack([X * sx, y, z - dr + dr * cz - sag + .004 * noise1(y * 8 + v * 5, 6) * np.abs(v)], -1)
         U, V = np.meshgrid(Y, th, indexing='ij'); m.grid(f(U, V), t.get('st', 'canvas'), out=(0, 0, 1), thick=.003, back='canvasin', closed=(False, False)); 
         for v in (-1, 1): q = f(Y, Y * 0 + v); m.tube(q, .006, t.get('st', 'canvas'), k=8)
         # rear curtain with a small window

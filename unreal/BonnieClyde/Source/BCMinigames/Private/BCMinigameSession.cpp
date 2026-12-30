@@ -18,6 +18,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
+#include "GameplayTagContainer.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
@@ -119,7 +120,7 @@ int32 ABCMinigameSession::GetSkill(int32 Seat, const TCHAR* Skill) const
 		double Value = 0.0;
 		if (Entry.IsValid() && Entry->TryGetObjectField(TEXT("skills"), Skills) && (*Skills)->TryGetNumberField(Skill, Value))
 		{
-			return FMath::Clamp(FMath::RoundToInt(Value), 1, 5);
+			return FMath::Clamp(FMath::RoundToInt32(Value), 1, 5);
 		}
 	}
 	return 3;

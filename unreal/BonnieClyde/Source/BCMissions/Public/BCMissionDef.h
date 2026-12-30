@@ -238,7 +238,7 @@ struct FBCStageDef
 
 	/** Label, jump: no time passes. */
 	bool IsControl() const { return Type == EBCStageType::Label || Type == EBCStageType::Jump; }
-	static FName TypeName(EBCStageType Type);
+	static FName TypeName(EBCStageType Of);
 };
 
 enum class EBCMedalKind : uint8 { Time, NoKills, NoDamage, Stealth, Accuracy, VehicleHealth };
@@ -274,6 +274,15 @@ struct FBCWhereDef
 	TArray<FName> Regions;
 	/** 1 night only, 0 day only, -1 any time. */
 	int32 Night = -1;
+	/** Location ids: it happens within sight of one of them. */
+	TArray<FName> Near;
+	/** From and to, game hours; from above to crosses midnight. Both negative: any hour. */
+	float FromHour = -1.f;
+	float ToHour = -1.f;
+	/** clear, rain... as in the missions; empty for any. */
+	TArray<FName> Weather;
+	/** 1 to 12; empty for any. */
+	TArray<int32> Months;
 };
 
 struct FBCMissionDef

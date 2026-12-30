@@ -106,6 +106,16 @@ void ABCMissionRun::RefreshMarkers()
 			Marker.Position = Where;
 		}
 	}
+	// "Go to whoever stands there": the place moves with them.
+	const FBCStageDef* Stage = GetStage();
+	if (Stage && Stage->Type == EBCStageType::Goto && Stage->At.Kind == FBCPlaceDef::EKind::Actor)
+	{
+		Goal = PlaceOf(Stage->At);
+		if (Markers.Num() > 0 && Markers[0].Key.IsNone() && FVector::DistSquared(Markers[0].Position, Goal) > FMath::Square(2.0 * Metre))
+		{
+			Markers[0].Position = Goal;
+		}
+	}
 }
 
 void ABCMissionRun::SetTimer(float FromNow)

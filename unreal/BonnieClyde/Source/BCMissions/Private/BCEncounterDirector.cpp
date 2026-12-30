@@ -10,11 +10,22 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCMinigamesInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 
 namespace
 {
+	/** An encounter tied to a place happens when players are this close to it. */
+	constexpr double NearReach = 35000.0;
+
+	FName WeatherName(EBCWeather Kind)
+	{
+		static const FName Names[] = { TEXT("clear"), TEXT("cloudy"), TEXT("rain"), TEXT("storm"), TEXT("fog"), TEXT("duststorm"), TEXT("heat"), TEXT("snow") };
+		const int32 Index = static_cast<int32>(Kind);
+		return Index < UE_ARRAY_COUNT(Names) ? Names[Index] : Names[0];
+	}
+
 	double RandomWait()
 	{
 		const UBCMissionSettings& Settings = UBCMissionSettings::Get();
@@ -135,7 +146,7 @@ bool FBCEncounterDirector::Fits(const FBCMissionDef& Def, const FGroup& Group) c
 {
 	const UWorld* World = Owner.GetWorld();
 	const ABCGameState* State = World->GetGameState<ABCGameState>();
-	if (!State || (!Def.Where.Kind.IsNone() && Def.Where.Kind != Group.Kind) || State->Day < Def.AfterDay)
+	if (!State || (Def.Where.Near.IsEmpty() && !Def.Where.Kind.IsNone() && Def.Where.Kind != Group.Kind) || State->Day < Def.AfterDay)
 	{
 		return false;
 	}
@@ -147,6 +158,31 @@ bool FBCEncounterDirector::Fits(const FBCMissionDef& Def, const FGroup& Group) c
 		}
 	}
 	if (Def.Where.Night >= 0 && BCMissionWorld::IsNight(World) != (Def.Where.Night == 1))
+	{
+		return false;
+	}
+	if (Def.Where.FromHour >= 0.f)
+	{
+		const float From = Def.Where.FromHour;
+		const float To = Def.Where.ToHour;
+		if (From <= To ? State->Hour < From || State->Hour >= To : State->Hour < From && State->Hour >= To)
+		{
+			return false;
+		}
+	}
+	if (Def.Where.Months.Num() > 0 && !Def.Where.Months.Contains(State->GetDate().GetMonth()))
+	{
+		return false;
+	}
+	if (Def.Where.Near.Num() > 0 && !Def.Where.Near.ContainsByPredicate([&](FName Id)
+	{
+		return FVector::Dist2D(BCMissionWorld::PlaceToWorld(World, FBCPlaceDef{ FBCPlaceDef::EKind::Location, Id }, FVector(1.0e9, 0.0, 0.0)), Group.Centre) < NearReach;
+	}))
+	{
+		return false;
+	}
+	const IBCEnvironmentInterface* Environment = Def.Where.Weather.Num() > 0 ? IBCEnvironmentInterface::Get(World) : nullptr;
+	if (Environment && !Def.Where.Weather.Contains(WeatherName(Environment->SampleWeather(Group.Centre).Kind)))
 	{
 		return false;
 	}
@@ -174,11 +210,37 @@ bool FBCEncounterDirector::Fits(const FBCMissionDef& Def, const FGroup& Group) c
 	return Owner.IsAvailable(Def, Group.Players[0], Refusal) && Refusal.IsEmpty();
 }
 
-bool FBCEncounterDirector::FindAnchor(const FGroup& Group, FVector& Out) const
+bool FBCEncounterDirector::FindAnchor(const FBCMissionDef& Def, const FGroup& Group, FVector& Out) const
 {
 	const UWorld* World = Owner.GetWorld();
 	const UBCMissionSettings& Settings = UBCMissionSettings::Get();
 	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World);
+	if (Def.Where.Near.Num() > 0)
+	{
+		// Somebody who is only believable there: at one of these places, around the corner from the players.
+		TArray<FVector> Doors;
+		for (const FName Id : Def.Where.Near)
+		{
+			const FVector Door = BCMissionWorld::PlaceToWorld(World, FBCPlaceDef{ FBCPlaceDef::EKind::Location, Id }, Group.Centre);
+			if (FVector::Dist2D(Door, Group.Centre) < NearReach)
+			{
+				Doors.Add(Door);
+			}
+		}
+		for (int32 Try = 0; Doors.Num() > 0 && Try < 14; ++Try)
+		{
+			FVector Point = Doors[Try % Doors.Num()] + FRotator(0.0, FMath::FRandRange(0.0, 360.0), 0.0).Vector() * FMath::FRandRange(300.0, 1500.0 + Try * 350.0);
+			float Yaw = 0.f;
+			BCMissionWorld::Ground(World, Point, EBCPlaceSlot::Open, Yaw, false);
+			const double Distance = FVector::Dist2D(Point, Group.Centre);
+			if (Distance > 2000.0 && (Distance > 12000.0 || !BCMissionWorld::IsSeen(World, Point)))
+			{
+				Out = Point;
+				return true;
+			}
+		}
+		return false;
+	}
 	for (int32 Try = 0; Try < 14; ++Try)
 	{
 		// Mostly ahead: people meet things, they do not turn round for them.
@@ -221,7 +283,7 @@ ABCMissionRun* FBCEncounterDirector::Force(const FBCMissionDef& Def, APlayerStat
 		if (Group.Players.Contains(Player))
 		{
 			FVector Anchor = Group.Centre + Group.Heading * 4000.0;
-			FindAnchor(Group, Anchor);
+			FindAnchor(Def, Group, Anchor);
 			return Owner.StartRun(Def, Player, Group.Players, Anchor);
 		}
 	}
@@ -328,7 +390,7 @@ void FBCEncounterDirector::Update()
 		}
 		FVector Anchor;
 		const FBCMissionDef* Chosen = nullptr;
-		if (Total > 0.f && FindAnchor(Group, Anchor))
+		if (Total > 0.f)
 		{
 			float Pick = FMath::FRandRange(0.f, Total);
 			for (const FBCMissionDef* Def : Choices)
@@ -340,6 +402,10 @@ void FBCEncounterDirector::Update()
 					break;
 				}
 			}
+		}
+		if (Chosen && !FindAnchor(*Chosen, Group, Anchor))
+		{
+			Chosen = nullptr;
 		}
 		const double Wait = Chosen ? RandomWait() : 30.0;
 		for (APlayerState* Player : Group.Players)

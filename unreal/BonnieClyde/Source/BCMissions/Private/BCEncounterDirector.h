@@ -36,7 +36,7 @@ private:
 	void FindGroups(TArray<FGroup>& Out) const;
 	bool IsCalm(const FGroup& Group) const;
 	bool Fits(const FBCMissionDef& Def, const FGroup& Group) const;
-	bool FindAnchor(const FGroup& Group, FVector& Out) const;
+	bool FindAnchor(const FBCMissionDef& Def, const FGroup& Group, FVector& Out) const;
 	void UpdateRunning();
 
 	UBCMissionsComponent& Owner;

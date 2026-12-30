@@ -2,7 +2,9 @@
 
 #include "BCInputSubsystem.h"
 #include "BCUISubsystem.h"
-#include "Interfaces/BCAIInterface.h"
+#include "GameFramework/PlayerState.h"
+#include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "SBCMap.h"
@@ -48,10 +50,27 @@ namespace
 			{
 				Line(TEXT("answer"), TEXT("Answer the question"), Open(EBCUIPage::Choice));
 			}
+			if (UI()->HasOffer())
+			{
+				Line(TEXT("offer"), TEXT("Work on offer"), Open(EBCUIPage::Briefing));
+			}
 			Line(TEXT("map"), TEXT("Road map"), Open(EBCUIPage::Map));
 			Line(TEXT("journal"), TEXT("Journal"), Open(EBCUIPage::Journal));
 			Line(TEXT("news"), TEXT("Newspaper"), Open(EBCUIPage::Newspaper));
+			Line(TEXT("pockets"), TEXT("Pockets"), Open(EBCUIPage::Pockets));
 			Line(TEXT("crew"), TEXT("The crew"), Open(EBCUIPage::Crew));
+			const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(UI()->GetPlayWorld());
+			if (Economy && !Economy->GetPlan().Place.IsNone())
+			{
+				Line(TEXT("plan"), TEXT("The plan"), [Weak]()
+				{
+					Weak->ClosePage(EBCUIPage::None);
+					if (IBCWalletInterface* Wallet = IBCWalletInterface::Get(Weak->GetLocalState()))
+					{
+						Wallet->RequestOpenPlan();
+					}
+				});
+			}
 			Line(TEXT("photo"), TEXT("Take a photograph"), [Weak]()
 			{
 				Weak->ClosePage(EBCUIPage::None);
@@ -370,13 +389,57 @@ namespace
 		{
 			TArray<FBCUIArticle> All;
 			const APlayerController* Controller = UI()->GetController();
-			UI()->VisitProviders([&All, Controller](IBCUIProvider& Provider) { Provider.GetUIArticles(Controller, All); return false; });
-			for (const FBCUIArticle& Article : All)
+			// The residents' news is asked for directly, because only there every story has the name of its paper.
+			if (const IBCLifeInterface* Life = IBCLifeInterface::Get(UI()->GetPlayWorld()))
 			{
-				Days.AddUnique(Article.Day);
+				TArray<FBCNewsStory> Stories;
+				Life->GetNews(NAME_None, 60, Stories);
+				TSet<FString> Led;
+				for (const FBCNewsStory& Printed : Stories)
+				{
+					FBCUIArticle& Article = All.AddDefaulted_GetRef();
+					Article.Headline = Printed.Headline;
+					Article.Body = Printed.Body;
+					Article.Paper = Printed.Paper;
+					Article.Day = Printed.Day;
+					// They come most important first
+					const FString Front = FString::Printf(TEXT("%s %d"), *Printed.Paper, Printed.Day);
+					Article.bLead = !Led.Contains(Front);
+					Led.Add(Front);
+				}
+			}
+			UI()->VisitProviders([&All, Controller](IBCUIProvider& Provider)
+			{
+				if (!Cast<IBCLifeInterface>(Cast<UObject>(&Provider)))
+				{
+					Provider.GetUIArticles(Controller, All);
+				}
+				return false;
+			});
+			for (FBCUIArticle& Article : All)
+			{
+				if (Article.Paper.IsEmpty())
+				{
+					Article.Paper = TEXT("The Dallas Dispatch");
+				}
+				Papers.AddUnique(Article.Paper);
+			}
+			Articles = MoveTemp(All);
+			FindDays();
+		}
+
+		void FindDays()
+		{
+			Days.Reset();
+			for (const FBCUIArticle& Article : Articles)
+			{
+				if (Papers.IsValidIndex(Paper) && Article.Paper == Papers[Paper])
+				{
+					Days.AddUnique(Article.Day);
+				}
 			}
 			Days.Sort([](int32 A, int32 B) { return A > B; });
-			Articles = MoveTemp(All);
+			Issue = 0;
 		}
 
 		virtual void Step(int32 Direction) override
@@ -422,7 +485,7 @@ namespace
 			const FBCUIArticle* Lead = nullptr;
 			for (const FBCUIArticle& Article : Articles)
 			{
-				if (Article.Day == Day)
+				if (Article.Day == Day && Papers.IsValidIndex(Paper) && Article.Paper == Papers[Paper])
 				{
 					if (!Lead && Article.bLead)
 					{
@@ -441,7 +504,7 @@ namespace
 			}
 
 			const TSharedRef<SVerticalBox> Page = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("THE DALLAS DISPATCH"), EFace::Head, 50.f, Ink, ETextJustify::Center) ]
+				+ SVerticalBox::Slot().AutoHeight()[ Words(Papers.IsValidIndex(Paper) ? Papers[Paper].ToUpper() : FString(TEXT("THE DALLAS DISPATCH")), EFace::Head, 50.f, Ink, ETextJustify::Center) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f)[ Rule() ]
 				+ SVerticalBox::Slot().AutoHeight()
 				[
@@ -495,6 +558,13 @@ namespace
 			const TSharedRef<SHorizontalBox> Foot = SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth()[ TextButton(TEXT("older"), TEXT("The day before"), [this]() { Step(-1); }, Issue + 1 < Days.Num(), EBCButton::Line, 14.f) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ TextButton(TEXT("newer"), TEXT("The day after"), [this]() { Step(1); }, Issue > 0, EBCButton::Line, 14.f) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ TextButton(TEXT("other"), TEXT("Another paper"), [this]()
+				{
+					Paper = (Paper + 1) % FMath::Max(1, Papers.Num());
+					FindDays();
+					UI()->PlaySound(TEXT("paper"));
+					RebuildLater();
+				}, Papers.Num() > 1, EBCButton::Line, 14.f) ]
 				+ SHorizontalBox::Slot().FillWidth(1.f)[ SNullWidget::NullWidget ]
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Fold it up")) ];
 			return Sheet(1180.f, 940.f, FString(), FString(), Page, Foot, TEXT("newsprint"));
@@ -503,6 +573,8 @@ namespace
 	private:
 		TArray<FBCUIArticle> Articles;
 		TArray<int32> Days;
+		TArray<FString> Papers;
+		int32 Paper = 0;
 		/** 0 is the newest. */
 		int32 Issue = 0;
 	};
@@ -662,7 +734,10 @@ namespace
 		void Use(FName Id, bool bCan)
 		{
 			// The owner of the shop asks the server, which looks at money and stock again.
-			UI()->PlaySound(bCan && UI()->RunAction(TEXT("shop.use"), Id) ? TEXT("cash_register") : TEXT("ui_error"));
+			if (!bCan || !UI()->RunAction(TEXT("shop.use"), Id, 1))
+			{
+				UI()->PlaySound(TEXT("ui_error"));
+			}
 		}
 
 		int32 Revision = 0;
@@ -670,6 +745,174 @@ namespace
 		int64 Purse = 0;
 		int32 Tab = 0;
 		int32 Row = 0;
+	};
+
+	// ---------------------------------------------------------------- pockets
+
+	class SBCPocketsPage : public SBCPage
+	{
+	protected:
+		virtual void Refresh(float DeltaTime) override
+		{
+			const IBCWalletInterface* Wallet = IBCWalletInterface::Get(UI()->GetLocalState());
+			uint32 Now = GetTypeHash(UI()->GetHud().Money);
+			if (Wallet)
+			{
+				for (const FBCItemStack& Stack : Wallet->GetItems())
+				{
+					Now = HashCombine(Now, HashCombine(GetTypeHash(Stack.Item), GetTypeHash(Stack.Count)));
+				}
+			}
+			const FBCCrewView* Friend = FindFriend();
+			Now = HashCombine(Now, GetTypeHash(Friend ? Friend->PlayerId : -1));
+			if (Now != Sum)
+			{
+				Sum = Now;
+				RebuildLater();
+			}
+		}
+
+		/** Somebody within reach. The server measures again. */
+		const FBCCrewView* FindFriend() const
+		{
+			const FBCHudData& Hud = UI()->GetHud();
+			const FBCCrewView* Best = nullptr;
+			double Nearest = 350.0;
+			for (const FBCCrewView& Member : Hud.Crew)
+			{
+				const double Away = FVector::Dist(Member.Place, Hud.Place);
+				if (!Member.bLocal && Member.bHasPlace && Member.Player.IsValid() && Away < Nearest)
+				{
+					Nearest = Away;
+					Best = &Member;
+				}
+			}
+			return Best;
+		}
+
+		virtual TSharedRef<SWidget> Build() override
+		{
+			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
+			const IBCWalletInterface* Wallet = IBCWalletInterface::Get(UI()->GetLocalState());
+			const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(UI()->GetPlayWorld());
+			const FBCCrewView* Friend = FindFriend();
+			const TWeakObjectPtr<APlayerState> To = Friend ? Friend->Player : nullptr;
+
+			const TSharedRef<SScrollBox> List = Scroll();
+			FBCItemInfo Shown;
+			bool bShown = false;
+			if (Wallet)
+			{
+				for (const FBCItemStack& Stack : Wallet->GetItems())
+				{
+					FBCItemInfo Info;
+					if (Economy)
+					{
+						Economy->GetItemInfo(Stack.Item, Info);
+					}
+					if (Info.Name.IsEmpty())
+					{
+						Info.Name = FName::NameToDisplayString(Stack.Item.ToString(), false);
+					}
+					const FName Id = Stack.Item;
+					if (Chosen.IsNone())
+					{
+						Chosen = Id;
+					}
+					if (Id == Chosen)
+					{
+						Shown = Info;
+						Shown.Id = Id;
+						bShown = true;
+					}
+					FBCUIShopRow Row;
+					Row.Id = Id;
+					List->AddSlot().Padding(0.f, 0.f, 12.f, 1.f)
+					[
+						Button(Id,
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 12.f, 0.f)[ Picture(IconFor(Row), 30.f, 30.f, Ink) ]
+							+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ Words(Info.Name, EFace::Bold, 15.f) ]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ Words(FString::FromInt(Stack.Count), EFace::Bold, 16.f) ],
+							[Weak, Id]() { if (IBCWalletInterface* Mine = IBCWalletInterface::Get(Weak->GetLocalState())) { Mine->RequestUseItem(Id); } }, true, EBCButton::Line, [this, Id]()
+							{
+								if (Chosen != Id)
+								{
+									Chosen = Id;
+									RebuildLater();
+								}
+							}, Id == Chosen)
+					];
+				}
+			}
+			if (!bShown)
+			{
+				Chosen = NAME_None;
+				List->AddSlot()[ Words(TEXT("Lint, and a ticket stub."), EFace::Text, 14.f, Faded) ];
+			}
+			SetFirst(Chosen);
+
+			const TSharedRef<SVerticalBox> Right = SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[ Words(Money(UI()->GetHud().Money), EFace::Head, 34.f) ];
+			if (Wallet && Wallet->GetOwed() > 0)
+			{
+				Right->AddSlot().AutoHeight()[ Words(TEXT("Your share still to come: ") + Money(Wallet->GetOwed()), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
+			}
+			Right->AddSlot().AutoHeight().Padding(0.f, 10.f)[ Rule() ];
+			if (bShown)
+			{
+				const FName Id = Shown.Id;
+				Right->AddSlot().AutoHeight()[ Words(Shown.Name, EFace::Head, 24.f, Ink, ETextJustify::Left, true) ];
+				Right->AddSlot().AutoHeight().Padding(0.f, 6.f)[ Words(Shown.Text, EFace::Text, 14.f, Ink, ETextJustify::Left, true) ];
+				Right->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, 8.f, 0.f, 0.f)
+				[
+					TextButton(TEXT("use"), Shown.Kind == EBCItemKind::Food ? TEXT("Eat") : Shown.Kind == EBCItemKind::Drink ? TEXT("Drink") : Shown.Kind == EBCItemKind::Wear ? TEXT("Put on") : TEXT("Use"),
+						[Weak, Id]() { if (IBCWalletInterface* Mine = IBCWalletInterface::Get(Weak->GetLocalState())) { Mine->RequestUseItem(Id); } })
+				];
+				if (Friend)
+				{
+					Right->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, 8.f, 0.f, 0.f)
+					[
+						TextButton(TEXT("give"), TEXT("Give one to ") + Friend->Name, [Weak, Id, To]()
+						{
+							if (IBCWalletInterface* Mine = To.IsValid() ? IBCWalletInterface::Get(Weak->GetLocalState()) : nullptr)
+							{
+								Mine->RequestHandOver(To.Get(), Id, 1);
+							}
+						})
+					];
+				}
+			}
+			Right->AddSlot().FillHeight(1.f)[ SNullWidget::NullWidget ];
+			if (Friend)
+			{
+				Right->AddSlot().AutoHeight()[ Words(TEXT("Hand money to ") + Friend->Name, EFace::Text, 13.f, Faded) ];
+				const TSharedRef<SHorizontalBox> Sums = SNew(SHorizontalBox);
+				for (const int64 Cents : { static_cast<int64>(100), static_cast<int64>(1000), static_cast<int64>(10000) })
+				{
+					Sums->AddSlot().AutoWidth().Padding(0.f, 0.f, 6.f, 0.f)
+					[
+						TextButton(FName(*FString::Printf(TEXT("money%d"), static_cast<int32>(Cents))), Money(Cents), [Weak, To, Cents]()
+						{
+							if (IBCWalletInterface* Mine = To.IsValid() ? IBCWalletInterface::Get(Weak->GetLocalState()) : nullptr)
+							{
+								Mine->RequestHandMoney(To.Get(), Cents);
+							}
+						}, UI()->GetHud().Money >= Cents, EBCButton::Block, 14.f)
+					];
+				}
+				Right->AddSlot().AutoHeight()[ Sums ];
+			}
+			else
+			{
+				Right->AddSlot().AutoHeight()[ Words(TEXT("Stand next to a friend to hand something over."), EFace::Text, 12.f, Faded, ETextJustify::Left, true) ];
+			}
+			return Sheet(1000.f, 740.f, TEXT("POCKETS"), FString(), Columns(List, Right, 0.55f), KeyHint(TEXT("MenuBack"), TEXT("Back")));
+		}
+
+	private:
+		FName Chosen;
+		uint32 Sum = 0;
 	};
 
 	// ---------------------------------------------------------------- crew
@@ -1035,6 +1278,7 @@ TSharedPtr<SBCPage> BCPages::MakeGame(EBCUIPage Page, UBCUISubsystem& Owner)
 	case EBCUIPage::Journal: return SNew(SBCJournalPage, Owner, Page);
 	case EBCUIPage::Newspaper: return SNew(SBCNewsPage, Owner, Page);
 	case EBCUIPage::Shop: return SNew(SBCShopPage, Owner, Page);
+	case EBCUIPage::Pockets: return SNew(SBCPocketsPage, Owner, Page);
 	case EBCUIPage::Crew: return SNew(SBCCrewPage, Owner, Page);
 	case EBCUIPage::Briefing:
 	case EBCUIPage::Result: return SNew(SBCMissionPage, Owner, Page);

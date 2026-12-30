@@ -44,7 +44,9 @@ enum class EBCUIPage : uint8
 	/** Finished or failed: the same structure. */
 	Result,
 	/** A question with a few answers: GetUIChoice. */
-	Choice
+	Choice,
+	/** What the player carries. */
+	Pockets
 };
 
 UENUM(BlueprintType)
@@ -223,6 +225,8 @@ struct BCCORE_API FBCUIArticle
 	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bNotice = false;
 	/** Days since 1 March 1932. */
 	UPROPERTY(BlueprintReadWrite, Category = "UI") int32 Day = 0;
+	/** Name of the newspaper; empty is The Dallas Dispatch. */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") FString Paper;
 };
 
 USTRUCT(BlueprintType)
@@ -358,7 +362,7 @@ public:
 
 	/**
 	 * A button was pressed. Return true if it was yours. Id and Amount depend on the action:
-	 * shop.use (row id), shop.close, journal.track (entry id), mission.* (mission id), choice.pick (choice id, index),
+	 * shop.use (row id), shop.close, journal.track (entry id), mission.* (mission id), choice.pick (choice id, index), choice.leave (choice id: walked away without an answer),
 	 * online.host (save id or none; Amount 0 invited people only, 1 friends, 2 anyone on the local network), online.join (code or game id), online.find,
 	 * online.invite, online.leave, online.kick (Amount is the player id), online.mute (Amount is the player id), game.save, crew.message (message id).
 	 */

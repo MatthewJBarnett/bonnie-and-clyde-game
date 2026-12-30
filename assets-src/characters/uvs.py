@@ -34,3 +34,16 @@ def polar(P, rings, c=(0, 0)):
     K, n = rings.shape; r = np.zeros(K); r[-1] = np.linalg.norm(P[rings[-1]] - P[rings[-1]].mean(0), axis=1).mean()
     for k in range(K - 2, -1, -1): r[k] = r[k + 1] + max(.02, np.linalg.norm(P[rings[k]] - P[rings[k + 1]], axis=1).mean())
     per = np.linalg.norm(P[rings[0]] - P[np.roll(rings[0], -1)], axis=1); a = np.r_[0, np.cumsum(per)][:-1] / per.sum() * 2 * np.pi; return np.stack([np.cos(a) * r[:, None], np.sin(a) * r[:, None]], -1) + A(c)
+
+def tutte(P, F, fill=()):
+    """injective start: the longest boundary on an ellipse, the rest averaged. fill = loops of holes to close with a middle vertex"""
+    F = np.asarray(F); n = len(P); e = edges(F); key = {}
+    for a, b in e.tolist(): key[(a, b)] = 1
+    nx = {a: b for a, b in key if (b, a) not in key}; loops = []; left = set(nx)
+    while left:
+        s_ = left.pop(); l = [s_]; v = nx[s_]
+        while v != s_ and v in left: left.discard(v); l.append(v); v = nx[v]
+        loops.append(l)
+    loops.sort(key=lambda l: -np.linalg.norm(P[l] - P[np.roll(l, -1)], axis=1).sum()); b = np.array(loops[0]); L = np.linalg.norm(P[b] - P[np.roll(b, -1)], axis=1); t = np.r_[0, np.cumsum(L)][:-1] / L.sum() * 2 * np.pi; m = n + len(loops) - 1; r_, c_ = [e[:, 0], e[:, 1]], [e[:, 1], e[:, 0]]
+    for i, l in enumerate(loops[1:]): r_ += [np.full(len(l), n + i), np.array(l)]; c_ += [np.array(l), np.full(len(l), n + i)]
+    W = sp.coo_matrix((np.ones(sum(map(len, r_))), (np.concatenate(r_), np.concatenate(c_))), (m, m)).tocsr(); W.data[:] = 1; K = sp.diags(np.asarray(W.sum(1)).ravel()) - W; fx = np.zeros(m, bool); fx[b] = True; U = np.zeros((m, 2)); R = L.sum() / 6.283; U[b] = np.stack([np.cos(t) * R, np.sin(t) * R], 1); fr = ~fx; A_ = K[fr][:, fr].tocsc(); B = -K[fr][:, fx] @ U[fx]; lu = sl.splu(A_); U[fr] = np.stack([lu.solve(B[:, 0]), lu.solve(B[:, 1])], 1); return U[:n]

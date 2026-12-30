@@ -440,7 +440,8 @@ def finish(name, size=4096, pivots=None, empties=None, views=((-1.5, -.45, .5), 
         for i, o in enumerate(L): o.hide_render = False; kit.preview(f'wp_{name}_LOD{i + 1}', [o], (600, 400), views[:1]); o.hide_render = True
 def studio(name, objs, size=(1100, 620), views=((-1, -1, .5),), samples=40, floor=(.16, .13, .1)):
     """Product-photo light: large soft boxes over a dark table, so metal has something to reflect."""
-    s = bpy.context.scene; s.cycles.samples = samples; s.render.resolution_x, s.render.resolution_y = size; s.cycles.use_denoising = True; made = []
+    if 'VIEWS' in os.environ: samples = 14; size = (int(size[0] * .8), int(size[1] * .8))
+    s = bpy.context.scene; s.cycles.samples = samples; s.render.resolution_x, s.render.resolution_y = size; s.cycles.use_denoising = True; s.cycles.max_bounces = 5; made = []
     pts = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]; lo = Vector([min(p[i] for p in pts) for i in range(3)]); hi = Vector([max(p[i] for p in pts) for i in range(3)]); mid = (lo + hi) / 2; r = (hi - lo).length / 2
     ap = [(o.matrix_world @ Vector(c)).z for o in s.objects if o.type == 'MESH' and not o.hide_render for c in o.bound_box]
     def put(n, d): o = bpy.data.objects.new(n, d); s.collection.objects.link(o); made.append(o); return o

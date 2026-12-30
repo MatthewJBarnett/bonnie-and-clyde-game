@@ -11,7 +11,7 @@
 
 namespace
 {
-	enum EVerb : uint8 { VerbChoose = 1 };
+	enum EPoemVerb : uint8 { VerbChoose = 1 };
 	const TCHAR* const Gap = TEXT("___");
 }
 

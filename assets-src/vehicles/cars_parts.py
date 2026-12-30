@@ -270,6 +270,26 @@ class Parts(Shell):
         m.at('body')
     def build(c, extras=()):
         m = c.m; c.grille(); c.hood(); c.cowl(); c.body(); c.windscreen() if sp_(c, 'screen') else None; c.top_up() if sp_(c, 'top') == 'up' else c.top_down() if sp_(c, 'top') else None; c.fender('f'); c.fender('r'); c.boards(); c.lamps(); c.wheels(); c.bumper('f'); c.bumper('r'); c.plates(); c.chassis(); c.engine(); c.cabin()
-        for f in extras: m.sym = False; m.at('body'); f(c)
+        for f in extras: m.sym = False; m.at('body'); getattr(c, 'x_' + f)()
         return m
+    # ---- extras ----
+    def x_mesh_radiator(c): pass
+    def x_whitetop(c): pass
+    def x_spotlight(c):
+        m = c.m; p, N = c.nrm(.02, c.belt + .10); o = p + A([.10, -.10, .06]); m.at('spotlight', o); M = rot(PI / 2) ; r = .070; st = c.sp['bright']; m.lathe([(0, -.095), (r * .4, -.09), (r * .75, -.06), (r * .95, -.02), (r, 0)], o, M, 'enamel', k=56); m.lathe([(r, 0), (r * 1.06, .004), (r * 1.06, .012), (r * .93, .016)], o, M, st, k=56); c.lens(o, r * .94, .010, .010, 'light_head'); m.tube([o + A([0, .05, -.05]), o + A([-.01, .06, -.08]), p + A([.02, .0, -.01]), p - A([.05, -.05, .01]), p - A([.10, -.16, .03])], .009, st, k=14, n=30); m.lathe([(.012, 0), (.016, .02), (.015, .09), (0, .10)], p - A([.10, -.16, .03]), aim(A([-.3, .9, -.2])), 'knob', k=20); m.at('body')
+    def x_beacon(c):
+        m = c.m; y = c.b['crown'][1][0] + .02; z = float(curve(c.b['crown'])(y)); m.at('beacon', (0, y, z)); m.lathe([(.075, -.012), (.075, .004), (.060, .012), (.055, .020), (.055, .034)], (0, y, z), None, 'enamel', k=56); m.lathe([(.050, .032), (.054, .045), (.054, .085), (.044, .115), (.022, .130), (0, .133)], (0, y, z), None, 'light_tail', k=56); [m.tube([(.058 * math.cos(a), y + .058 * math.sin(a), z + .03), (.058 * math.cos(a), y + .058 * math.sin(a), z + .09), (.03 * math.cos(a), y + .03 * math.sin(a), z + .135), (0, y, z + .140)], .003, c.sp['bright'], k=8, n=16) for a in np.arange(4) * PI / 2]; m.at('body')
+    def x_siren(c):
+        m = c.m; G = c.fend['f']; q = G[40, 14]; o = A(q) + A([0, 0, .115]); st = c.sp['bright']; m.at('siren', o); m.lathe([(.030, -.100), (.055, -.094), (.066, -.075), (.068, -.03), (.060, -.015), (.060, .0), (.074, .012), (.078, .022), (.078, .045), (.070, .052), (.052, .054), (.050, .040), (0, .040)], o, rot(PI / 2), st, k=64); [m.box(o + rot(PI / 2) @ (rot(0, 0, a) @ A([.030, 0, .043])), (.040, .004, .004), 'enamel', M=rot(0, -a), b=.001) for a in np.arange(10) * PI / 5]; m.box(o - A([0, -.02, .085]), (.05, .06, .06), st, b=.012); m.box(o - A([0, -.02, .112]), (.09, .10, .012), st, b=.004); m.at('body')
+    def x_visor(c):
+        m = c.m; X = float(c.P(0, c.ztf)[0]) - .02; u = np.linspace(-1, 1, 40); v = np.linspace(0, 1, 14); U, V = np.meshgrid(u, v, indexing='ij'); z0 = c.ztf - .015; y0 = float(c.F(A(0.), A(z0))[1]) - .012; P = np.stack([U * X, y0 - .165 * V - .012 * (1 - U * U), z0 + .012 - .075 * V ** 1.2 + .010 * (1 - U * U)], 2); m.at('body'); m.grid(P, c.sp['fst'], out=(0, y0, 0), thick=.004, back='enamel'); m.tube(P[:, -1], .005, c.sp['fst'], k=10); [m.tube([(s * (X - .005), y0 - .14, z0 - .05), (s * (X + .004), y0 + .02, z0 - .10)], .006, c.sp['bright'], k=10) for s in (1, -1)]
+    def x_trunk_rack(c):
+        m, sp = c.m, c.sp; y0 = float(c.yrear(.95)) + .05; y1 = y0 + .40; z = .635; st = sp['bright']; m.at('trunk', (0, y0, z + .02)); f = [(y0, z + .03), (y1, z + .03), (y1 + .005, z + .30), (y1 - .02, z + .44), (y1 - .10, z + .50), (y0 + .03, z + .52), (y0, z + .50)]; q = rpoly([(a, b, .035) for a, b in f], 7); m.sweep([(-.47, 0, 0), (-.466, 0, 0), (.466, 0, 0), (.47, 0, 0)], np.stack([-q[:, 0], q[:, 1]], 1) if False else np.stack([q[:, 0], q[:, 1]], 1), 'topcloth', up=(0, 0, 1), caps=True) if False else None
+        X = np.linspace(-.47, .47, 30); r = np.stack([np.stack([np.full(len(q), x), q[:, 0], q[:, 1]], 1) for x in X]); r = np.concatenate([r, r[:, :1]], 1); cy, cz = (y0 + y1) / 2, z + .27; e = np.clip((np.abs(X) - .45) / .02, 0, 1)[:, None]; k = 1 - .035 * e ** 2; r[..., 1] = cy + (r[..., 1] - cy) * k; r[..., 2] = cz + (r[..., 2] - cz) * k; m.grid(r, 'paint', out=(0, cy, cz), closed=(False, True)); [m.add(np.vstack([[s * .47, cy, cz], r[i, :-1]]), np.tile((s, 0, 0), (len(q) + 1, 1)), np.vstack([[cy, cz], r[i, :-1, 1:]]), [(0, j + 1, (j + 1) % len(q) + 1) for j in range(len(q))], 'paint') for s, i in ((-1, 0), (1, -1))]
+        for x in (-.30, .30): p = np.stack([np.full(len(q), x), q[:, 0], q[:, 1]], 1); p = np.vstack([p, p[:1]]); m.sweep(cy_scale(p, cy, cz, 1.008), [(-.020, -.002), (.020, -.002), (.020, .003), (-.020, .003)], 'leather', up=(1, 0, 0), closed=True); m.box((x, y1 + .008, z + .26), (.055, .012, .05), st, b=.004)
+        m.tube([(s_, y1 + .004, z + .385) for s_ in np.linspace(-.468, .468, 10)], .004, 'enamel', k=8); m.box((0, y1 + .008, z + .37), (.08, .016, .06), st, b=.005); m.at('body')
+        for x in (-.42, -.21, 0, .21, .42): m.box((x, (y0 + y1) / 2, z), (.022, y1 - y0 + .04, .012), st, b=.004)
+        for y in (y0 - .01, y1 + .02): m.tube([(-.47, y, z - .004), (.47, y, z - .004)], .010, st, k=14)
+        for s in (1, -1): m.tube([(s * .45, y1 + .02, z), (s * .46, y0 + .10, z - .04), (s * .46, y0 - .10, z - .06)], .012, 'enamel', k=12, n=14)
+def cy_scale(p, cy, cz, k): p = p.copy(); p[:, 1] = cy + (p[:, 1] - cy) * k; p[:, 2] = cz + (p[:, 2] - cz) * k; return p
 def sp_(c, k): v = c.sp.get(k); return v.get('state', v) if isinstance(v, dict) else v

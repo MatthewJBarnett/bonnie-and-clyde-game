@@ -287,7 +287,7 @@ bool UBCMinigameServiceComponent::ReadOptions(const FString& Game, const TShared
 	const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
 	if (Options->TryGetNumberField(TEXT("difficulty"), Number))
 	{
-		InOut.Difficulty = FMath::RoundToInt(Number);
+		InOut.Difficulty = FMath::RoundToInt32(Number);
 	}
 	if (Options->TryGetNumberField(TEXT("time"), Number) || Options->TryGetNumberField(TEXT("timeLimit"), Number))
 	{
@@ -299,7 +299,7 @@ bool UBCMinigameServiceComponent::ReadOptions(const FString& Game, const TShared
 	}
 	if (Options->TryGetNumberField(TEXT("hands"), Number) || Options->TryGetNumberField(TEXT("rounds"), Number))
 	{
-		InOut.Rounds = FMath::RoundToInt(Number);
+		InOut.Rounds = FMath::RoundToInt32(Number);
 	}
 	if (Options->TryGetNumberField(TEXT("edge"), Number))
 	{
@@ -307,7 +307,7 @@ bool UBCMinigameServiceComponent::ReadOptions(const FString& Game, const TShared
 	}
 	if (Options->TryGetNumberField(TEXT("count"), Number))
 	{
-		InOut.Count = FMath::RoundToInt(Number);
+		InOut.Count = FMath::RoundToInt32(Number);
 	}
 	if (Options->TryGetNumberField(TEXT("tempo"), Number))
 	{
@@ -315,7 +315,7 @@ bool UBCMinigameServiceComponent::ReadOptions(const FString& Game, const TShared
 	}
 	if (Options->TryGetNumberField(TEXT("laps"), Number))
 	{
-		InOut.Laps = FMath::RoundToInt(Number);
+		InOut.Laps = FMath::RoundToInt32(Number);
 	}
 	if (Options->TryGetStringField(TEXT("label"), Text))
 	{
@@ -368,7 +368,7 @@ bool UBCMinigameServiceComponent::ReadOptions(const FString& Game, const TShared
 	}
 	else if (Options->TryGetNumberField(TEXT("lines"), Number))
 	{
-		InOut.Count = FMath::RoundToInt(Number);
+		InOut.Count = FMath::RoundToInt32(Number);
 	}
 
 	if (Options->TryGetStringField(TEXT("opponent"), Text))

@@ -397,6 +397,7 @@ namespace
 			{
 				Spawn.At.Kind = FBCPlaceDef::EKind::Anchor;
 			}
+			Spawn.At.Slot = SlotFromWord(Reader.String(TEXT("snap")), Spawn.At.Slot);
 			Spawn.bHasYaw = Reader.Has(TEXT("heading"));
 			Spawn.Yaw = static_cast<float>(BCCoordinates::YawFromData(Reader.Number(TEXT("heading"), 0.0)));
 			Spawn.Count = Reader.Int(TEXT("count"), 0);
@@ -776,6 +777,24 @@ namespace
 			Def->Where.Kind = Inner.Name(TEXT("kind"));
 			Def->Where.Surface = Inner.Name(TEXT("surface"));
 			Def->Where.Regions = Inner.Names(TEXT("regions"));
+			Def->Where.Near = Inner.Names(TEXT("near"));
+			Def->Where.Weather = Inner.Names(TEXT("weather"));
+			for (const TSharedPtr<FJsonValue>& Value : Inner.Array(TEXT("months")))
+			{
+				double Month = 0.0;
+				if (Value.IsValid() && Value->TryGetNumber(Month))
+				{
+					Def->Where.Months.Add(FMath::RoundToInt32(Month));
+				}
+			}
+			const TArray<TSharedPtr<FJsonValue>> Hours = Inner.Array(TEXT("hours"));
+			double From = 0.0;
+			double To = 0.0;
+			if (Hours.Num() == 2 && Hours[0]->TryGetNumber(From) && Hours[1]->TryGetNumber(To))
+			{
+				Def->Where.FromHour = static_cast<float>(From);
+				Def->Where.ToHour = static_cast<float>(To);
+			}
 			Def->Where.Night = Inner.Has(TEXT("night")) ? (Inner.Bool(TEXT("night")) ? 1 : 0) : -1;
 		}
 		Def->Weight = FMath::Max(0.f, Reader.Float(TEXT("weight"), 1.f));
@@ -901,9 +920,9 @@ FBCEffectsDef FBCEffectsDef::FromJson(const TSharedPtr<FJsonObject>& Object)
 	return ReadEffects(Object, TEXT("save"), Ignored);
 }
 
-FName FBCStageDef::TypeName(EBCStageType Type)
+FName FBCStageDef::TypeName(EBCStageType Of)
 {
-	return Type < EBCStageType::Count ? FName(StageNames[static_cast<int32>(Type)]) : NAME_None;
+	return Of < EBCStageType::Count ? FName(StageNames[static_cast<int32>(Of)]) : NAME_None;
 }
 
 int32 FBCMissionDef::FindLabel(FName Label) const

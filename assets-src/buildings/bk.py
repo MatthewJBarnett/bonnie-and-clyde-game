@@ -35,7 +35,7 @@ mat('glass', None, 1., color='dfe6e0', rough=.03, glass=1); mat('glass_prism', N
 mat('porcelain', None, 1., color='e8e4da', rough=.15); mat('rubber', None, 1., color='16150f', rough=.7); mat('rope', None, 1., color='7a6548', rough=.95); mat('dark', None, 1., color='14120f', rough=.95)
 mat('bulb', None, 1., color='ffe3b0', rough=.25, night=12., emit='ffb765'); mat('neon_red', None, 1., color='ff6a4a', rough=.2, night=18., emit='ff2a12'); mat('neon_blue', None, 1., color='8ec5ff', rough=.2, night=18., emit='2f7dff'); mat('neon_green', None, 1., color='9affb5', rough=.2, night=16., emit='25ff66'); mat('neon_gold', None, 1., color='ffd08a', rough=.2, night=18., emit='ff9b28')
 mat('gilt', None, 1., color='c9a24a', metal=1., rough=.35)
-mat('signs', 'signs', 1., atlas=1, var=0., rough=1.); mat('decals', 'decals', 1., atlas=1, var=0., decal=1); mat('stained', 'stained', 1., atlas=1, var=0., glass=0, night=1.5)
+mat('signs', 'signs', 1., atlas=1, var=0., rough=.55); mat('signs2', 'signs2', 1., atlas=1, var=0., rough=.55); mat('wallpaint', 'wallpaint', 1., atlas=1, var=0., decal=1, rough=.9); mat('wallpaint2', 'wallpaint2', 1., atlas=1, var=0., decal=1, rough=.9); mat('decals', 'decals', 1., atlas=1, var=0., decal=1); mat('stained', 'stained', 1., atlas=1, var=0., glass=0, night=1.5)
 
 # ---------------------------------------------------------------- builder
 def _boxtpl():

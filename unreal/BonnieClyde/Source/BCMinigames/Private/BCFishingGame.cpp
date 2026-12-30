@@ -18,7 +18,7 @@
 
 namespace
 {
-	enum EVerb : uint8 { VerbCast = 1, VerbStrike = 2 };
+	enum EFishingVerb : uint8 { VerbCast = 1, VerbStrike = 2 };
 	constexpr float MaxLine = 48.f;
 	constexpr double FlySeconds = 0.9;
 }

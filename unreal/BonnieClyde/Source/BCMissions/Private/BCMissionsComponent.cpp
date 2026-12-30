@@ -1422,6 +1422,7 @@ bool UBCMissionsComponent::ImportSave(const FString& Json)
 					Slot.Yaw = static_cast<float>(NumberOf(*Object, TEXT("yaw"), 0.0));
 					Slot.bExact = FlagOf(*Object, TEXT("exact"));
 					Slot.Resident = Slot.Def ? Slot.Def->Resident : NAME_None;
+					Slot.Surface = Slot.Def ? Slot.Def->At.Slot : EBCPlaceSlot::Open;
 					Slot.bHostile = Slot.Def && Slot.Def->Behavior == TEXT("hostile");
 					Point->Slots.Add(MoveTemp(Slot));
 				}

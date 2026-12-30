@@ -159,7 +159,6 @@ private:
 	void OnShot(const FBCEvent& Event);
 	void OnExplosion(const FBCEvent& Event);
 	void OnDeath(const FBCEvent& Event);
-	void OnDown(const FBCEvent& Event);
 	void Listen(const TCHAR* Tag, void (UBCRobberySubsystem::*Function)(const FBCEvent&));
 
 	// Running
@@ -176,6 +175,8 @@ private:
 	void Pay(FBCRobbery& Robbery, APawn* By, int64 Cents, const TArray<FBCItemStack>& Items, float Weight);
 	bool TakeDrawer(FBCRobbery& Robbery, APawn* By, uint32 Fixture);
 	bool TakeLoad(FBCRobbery& Robbery, APawn* By, FText& OutMessage);
+	/** Room for another load on this person's back or in their arms. */
+	bool HasRoom(const APawn* By, int32 Job, float Weight) const;
 	bool PlantDynamite(FBCRobbery& Robbery, APawn* By, FText& OutMessage);
 	bool Crack(FBCRobbery& Robbery, APawn* By, FText& OutMessage);
 	void OnCracked(const FBCMinigameResult& Result, FName Place, TWeakObjectPtr<APawn> By);
@@ -184,6 +185,12 @@ private:
 	void Finish(FBCRobbery& Robbery, bool bAway);
 	void Publish();
 	void Say(APawn* Person, const TCHAR* Line) const;
+	/** The vault door, or the safe where there is none. 0 when there is nothing to crack. */
+	static uint32 FindSafePoint(const FBCPlace& Place, const FBCTakeProfile& Profile, FVector& OutLocation);
+	/** Is this where the money of an open safe is taken from? */
+	static bool IsLoadMark(const FBCMark& Mark, const FBCPlace& Place, const FBCTakeProfile& Profile);
+	static bool IsArmed(const APawn* By);
+	bool LooksImportant(const APawn* By) const;
 	bool IsInside(const FBCPlace& Place, const AActor* Actor) const;
 	/** Players and their partner who can still act. */
 	void GetCrewPawns(TArray<APawn*>& Out) const;
@@ -192,6 +199,9 @@ private:
 	// Before
 	void TickCasing(float DeltaTime);
 	void TickPlan();
+	/** Everybody has to agree again. */
+	void ChangePlan(const TCHAR* Cue);
+	void EvenShares(int32 Mine, int32 MyShare);
 	void LearnFact(FName Place, uint8 Fact, APawn* By);
 
 	struct FListener
@@ -213,7 +223,9 @@ private:
 	TMap<FName, int64> Prepared;
 	TMap<TWeakObjectPtr<APawn>, FLook> Looks;
 	bool bBribed = false;
-	double BribedUntil = 0.0;
+	/** The hidden car of the last job: changing into it shakes some of the law off, once. */
+	TWeakObjectPtr<AActor> SwitchCar;
+	double SwitchUntil = 0.0;
 	int32 LastId = 0;
 	float PeopleIn = 0.f;
 	float SlowIn = 0.f;

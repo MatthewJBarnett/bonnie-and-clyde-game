@@ -46,7 +46,6 @@ private:
 		FString Problem;
 	};
 
-	void Next();
 	void EndJob(const FString& Problem);
 	void Finish();
 

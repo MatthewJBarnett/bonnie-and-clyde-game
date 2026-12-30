@@ -4,6 +4,7 @@
 #include "BCMinigamePlayerComponent.h"
 #include "BCMinigameSynth.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerState.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Net/UnrealNetwork.h"

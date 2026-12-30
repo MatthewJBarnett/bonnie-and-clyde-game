@@ -24,6 +24,7 @@
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCLifeInterface.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
@@ -232,10 +233,6 @@ void UBCUISubsystem::Detach()
 	}
 	bPausedByUs = false;
 	EventHandles.Reset();
-	if (IBCPromptInterface* Prompt = Cast<IBCPromptInterface>(PromptSource.Get()))
-	{
-		Prompt->OnNotice().Remove(NoticeHandle);
-	}
 	if (UBCOnlineServiceBase* Online = OnlineSource.Get())
 	{
 		Online->OnNotice.Remove(OnlineHandle);
@@ -255,6 +252,7 @@ void UBCUISubsystem::Detach()
 	bInputBound = false;
 	Providers.Reset();
 	ProviderPrompts.Reset();
+	SourcePrompts.Reset();
 	MarkerActors.Reset();
 	SmoothPlaces.Reset();
 	KnownCrew.Reset();
@@ -376,7 +374,7 @@ void UBCUISubsystem::OnPingKey()
 	FCollisionQueryParams Query(SCENE_QUERY_STAT(BCPing), false, GetPerson());
 	if (Controller->GetPawn())
 	{
-		Query.AddIgnoredActor(Controller->GetPawn());
+		Query.AddIgnoredActor(ToRawPtr(Controller->GetPawn()));
 	}
 	FHitResult Hit;
 	if (!World->LineTraceSingleByChannel(Hit, From, From + View.Vector() * 60000.0, ECC_Visibility, Query))
@@ -658,10 +656,12 @@ void UBCUISubsystem::Poll()
 {
 	const APlayerController* Controller = GetController();
 	ProviderPrompts.Reset();
+	SourcePrompts.Reset();
 	TArray<FBCUIMarker> Markers;
 	VisitProviders([this, Controller, &Markers](IBCUIProvider& Provider)
 	{
-		Provider.GetUIPrompts(Controller, ProviderPrompts);
+		// The one with the live prompt is read every frame in GatherPrompt; from here only what it adds: stand up, put down.
+		Provider.GetUIPrompts(Controller, PromptSource.IsValid() && Cast<UObject>(&Provider) == PromptSource.Get() ? SourcePrompts : ProviderPrompts);
 		Provider.GetUIMarkers(Controller, Markers);
 		return false;
 	});
@@ -714,11 +714,9 @@ void UBCUISubsystem::PollPages()
 	else if (!bChoiceOpen && Pages.IsEmpty() && bTitleDone)
 	{
 		// A new question opens by itself. One that was put away comes back after a while.
-		const bool bNew = ChoiceShown != Choice.Id || ChoiceShownRevision != Choice.Revision;
-		if (bNew || ChoiceAgain <= 0.f)
+		if (ChoiceShown != Choice.Id || ChoiceAgain <= 0.f)
 		{
 			ChoiceShown = Choice.Id;
-			ChoiceShownRevision = Choice.Revision;
 			ChoiceAgain = 20.f;
 			OpenPage(EBCUIPage::Choice);
 		}
@@ -726,7 +724,6 @@ void UBCUISubsystem::PollPages()
 	else if (bChoiceOpen)
 	{
 		ChoiceShown = Choice.Id;
-		ChoiceShownRevision = Choice.Revision;
 		ChoiceAgain = 20.f;
 	}
 
@@ -751,6 +748,12 @@ void UBCUISubsystem::PollPages()
 	bMission = VisitProviders([Controller, &NewMission](IBCUIProvider& Provider) { return Provider.GetUIMission(Controller, NewMission); });
 	Mission = MoveTemp(NewMission);
 	const uint8 Phase = !bMission ? 0 : Mission.bFailed ? 3 : Mission.bFinished ? 2 : 1;
+	if (Phase == 1 && GetPage() == EBCUIPage::Briefing)
+	{
+		// Opened by hand from the notice page: seen is seen.
+		MissionShown = Mission.Id;
+		MissionShownPhase = Phase;
+	}
 	if (Phase == 0)
 	{
 		if (MissionShownPhase != 0)
@@ -763,6 +766,16 @@ void UBCUISubsystem::PollPages()
 	}
 	else if ((MissionShown != Mission.Id || MissionShownPhase != Phase) && bTitleDone && (Pages.IsEmpty() || MissionShownPhase != 0))
 	{
+		// An offer never takes the keys away from somebody who drives, fights or runs. It waits, and stands on the notice page.
+		if (Phase == 1 && (Hud.bInCar || Hud.Heat > 0.05f || !Hud.bHolstered || SinceBodyChange < 6.f || Hud.Condition != EBCCondition::Able))
+		{
+			if (MissionTold != Mission.Id)
+			{
+				MissionTold = Mission.Id;
+				ShowToast(TEXT("Work: ") + Mission.Title + TEXT(". Look at the notice page [") + GetKeyLabel(BCInput::Menu) + TEXT("]."), EBCUITone::Plain, TEXT("mission_side"), TEXT("offer"));
+			}
+			return;
+		}
 		MissionShown = Mission.Id;
 		MissionShownPhase = Phase;
 		ClosePage(EBCUIPage::Briefing);
@@ -899,8 +912,12 @@ void UBCUISubsystem::PageClosed(EBCUIPage Page)
 		RunAction(TEXT("shop.close"), Shop.Id);
 		break;
 	case EBCUIPage::Choice:
-		// -1: walked away. A conversation ends; a question of a mission comes back later.
-		RunAction(TEXT("choice.pick"), Choice.Id, -1);
+		// Walked away: a conversation ends, a question of a mission comes back later. No answer is sent.
+		if (IBCLifePlayerInterface* Life = IBCLifePlayerInterface::Get(GetLocalState()); Life && !Life->GetTalk().Resident.IsNone())
+		{
+			Life->RequestEndTalk();
+		}
+		RunAction(TEXT("choice.leave"), Choice.Id);
 		ChoiceAgain = 20.f;
 		break;
 	case EBCUIPage::Briefing:
@@ -1215,11 +1232,6 @@ void UBCUISubsystem::OnHurt(FVector From, float Amount)
 	SinceBodyChange = 0.f;
 }
 
-void UBCUISubsystem::OnNotice(const FText& Text, bool bBad)
-{
-	ShowToast(Text.ToString(), bBad ? EBCUITone::Bad : EBCUITone::Plain, NAME_None, TEXT("interaction"));
-}
-
 void UBCUISubsystem::OnOnlineNotice(const FString& Text, bool bBad)
 {
 	ShowToast(Text, bBad ? EBCUITone::Bad : EBCUITone::Plain, TEXT("phone"), NAME_None);
@@ -1519,11 +1531,11 @@ void UBCUISubsystem::GatherCrew()
 			const float Age = ServerNow - Pointed.Time;
 			if (Pointed.Time > 0.f && Age < PingLife)
 			{
-				FBCPingView& Ping = Hud.Pings.AddDefaulted_GetRef();
-				Ping.Position = Pointed.Position;
-				Ping.Kind = Pointed.Kind;
-				Ping.Slot = One.Slot;
-				Ping.Age = FMath::Max(0.f, Age);
+				FBCPingView& Mark = Hud.Pings.AddDefaulted_GetRef();
+				Mark.Position = Pointed.Position;
+				Mark.Kind = Pointed.Kind;
+				Mark.Slot = One.Slot;
+				Mark.Age = FMath::Max(0.f, Age);
 				float& Seen = PingsSeen.FindOrAdd(Member.PlayerId);
 				if (Seen != Pointed.Time)
 				{
@@ -1579,15 +1591,14 @@ void UBCUISubsystem::GatherPrompt()
 	Hud.Prompts.Reset();
 	Hud.PromptName.Reset();
 	Hud.bPromptAt = false;
-	Hud.bPromptList = false;
 	APlayerController* Controller = GetController();
 
 	if (!PromptSource.IsValid())
 	{
 		if (IBCPromptInterface* Found = BCInteract::Find<IBCPromptInterface>(Controller))
 		{
+			// Its notices arrive as toasts already.
 			PromptSource = Cast<UObject>(Found);
-			NoticeHandle = Found->OnNotice().AddUObject(this, &UBCUISubsystem::OnNotice);
 		}
 	}
 	if (const IBCPromptInterface* Source = Cast<IBCPromptInterface>(PromptSource.Get()))
@@ -1597,15 +1608,22 @@ void UBCUISubsystem::GatherPrompt()
 		Hud.Bags = Carried.Num();
 
 		const FBCPromptView& Seen = Source->GetPrompt();
-		if (Seen.Target.IsValidTarget() && Seen.Options.Num() > 0)
+		if (Seen.bListOpen)
+		{
+			// The list is a page of its own.
+			return;
+		}
+		if (!Seen.Target.IsValidTarget() || Seen.Options.IsEmpty())
+		{
+			Hud.Prompts.Append(SourcePrompts);
+		}
+		else
 		{
 			Hud.PromptName = Seen.Name.ToString();
-			Hud.bPromptList = Seen.bListOpen;
-			Hud.PromptSelected = Seen.Selected;
 			FVector2D Screen;
 			Hud.bPromptAt = UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(Controller, Seen.Location, Screen, false);
 			Hud.PromptScreen = BCStyle::V2(Screen);
-			if (Seen.Options.Num() > 2 && !Seen.bListOpen)
+			if (Seen.Options.Num() > 2)
 			{
 				FBCUIPrompt& More = Hud.Prompts.AddDefaulted_GetRef();
 				More.Text = FString::Printf(TEXT("%s and %d more"), *Seen.Options[0].Label.ToString(), Seen.Options.Num() - 1);
@@ -1627,10 +1645,7 @@ void UBCUISubsystem::GatherPrompt()
 			}
 		}
 	}
-	if (!Hud.bPromptList)
-	{
-		Hud.Prompts.Append(ProviderPrompts);
-	}
+	Hud.Prompts.Append(ProviderPrompts);
 }
 
 void UBCUISubsystem::AddSign(const FVector& World, FName Icon, const FString& Text, const FString& Sub, const FLinearColor& Colour, bool bEdge, float Alpha, float Bar)
@@ -1726,10 +1741,10 @@ void UBCUISubsystem::GatherSigns()
 		AddSign(Flag, TEXT("i_waypoint"), FString(), BCStyle::Distance(FVector::Dist2D(Flag, Hud.Place)), FLinearColor(0.95f, 0.86f, 0.62f), false, 0.8f, -1.f);
 	}
 	static const FName PingIcons[] = { TEXT("i_ping"), TEXT("i_danger"), TEXT("i_loot"), TEXT("i_car") };
-	for (const FBCPingView& Ping : Hud.Pings)
+	for (const FBCPingView& Mark : Hud.Pings)
 	{
-		AddSign(Ping.Position + FVector(0.0, 0.0, 40.0), PingIcons[FMath::Clamp(static_cast<int32>(Ping.Kind), 0, 3)], FString(), BCStyle::Distance(FVector::Dist(Ping.Position, Hud.Place)),
-			BCStyle::CrewColour(Ping.Slot), true, FMath::Clamp((PingLife - Ping.Age) / 1.5f, 0.f, 1.f), -1.f);
+		AddSign(Mark.Position + FVector(0.0, 0.0, 40.0), PingIcons[FMath::Clamp(static_cast<int32>(Mark.Kind), 0, 3)], FString(), BCStyle::Distance(FVector::Dist(Mark.Position, Hud.Place)),
+			BCStyle::CrewColour(Mark.Slot), true, FMath::Clamp((PingLife - Mark.Age) / 1.5f, 0.f, 1.f), -1.f);
 	}
 }
 

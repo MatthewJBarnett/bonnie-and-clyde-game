@@ -17,7 +17,7 @@ TEST_MAP = ROOT + '/L_MissionTest'
 # ================================================================ the data
 PLACE = 'loc spawn x z dx dy dz indoor side snap level layer'.split()
 EFFECTS = 'flags money sympathy fame heat opinions opinion places items unlock'.split()
-SPAWN = 'key type preset model prop item at heading count spread name label behavior weapon faction resident outfit role driver health essential gender locked quest color'.split()
+SPAWN = 'key type preset model prop item at snap heading count spread name label behavior weapon faction resident outfit role driver health essential gender locked quest color'.split()
 STAGE = ('type objective say failIf spawn remove onDone failMessage teleport music weather grade weapons outfit timeLimit heat hour checkpoint optional onFoot inVehicle limp disarm '
          'at radius stealth title swap flash ambient fade silence with lines prompt vehicle deliver seat item count ped key keys detectors seconds heatBelow distance min max laps rivals '
          'game hold fuse name to id text path checkpoints opts if train shots place options waves').split()
@@ -235,18 +235,32 @@ THINGS = {
     'any_coin': [(C, (3.8, 0, .4), (0, 0, .3), None, 'brass'), (C, (3.8, 0, .4), (3, 2, .5), (4, 3, 0), 'brass')],
     'any_record': [(C, (25, 0, .4), (0, 0, .4), None, 'black'), (C, (9, 0, .5), (0, 0, .5), None, 'paper')],
     'any_plate': [(B, (15, 34, .4), (0, 0, .5), (2, 0, 0), 'zinc'), (B, (8, 28, .2), (0, 0, .8), (2, 0, 0), 'ink')],
+    'any_hen': [(S, (20, 15, 17), (0, 0, 14), (0, -8, 0), 'hide'), (S, (8, 7, 9), (11, 0, 25), None, 'hide'), (B, (4, 1.6, 1.6), (16, 0, 25), None, 'brass'), (B, (4, 1, 4), (11, 0, 31), None, 'rust'), (S, (12, 5, 12), (-12, 0, 21), (0, 35, 0), 'hide'),
+                *[(C, (1.4, 0, 8), (0, y, 4), None, 'brass') for y in (-3, 3)]],
     'any_cloth': [(B, (30, 36, 5), (0, 0, 2.5), None, 'cloth'), (B, (28, 34, 3), (1, 0, 6), (0, 0, 3), 'cloth')],
 }
 
-# Item or collectible set to one of the shapes above. Only used when the item has no model.
-SHAPES = dict(
-    any_paper='blank_warrant posse_list bill_of_sale well_report treasury_letterhead blackmail_letter registered_mail road_map poems clippings photos',
-    any_book='receipt_book clue_book punish_book commissary_book crane_ledger book_of_sins',
-    any_box='serum_crate railroad_payroll clue_case candlesticks typewriter adler_silver tyre_kit camera_film cigar chocolates dress_cloth_box',
-    any_bag='satchel doctor_bag yoder_money sack_scrap groceries silver_coins gold_coins',
-    any_bottle='clue_glass tank_water buttermilk coca_cola moonshine salve jerrycan coffee laudanum',
-    any_tool='crowbar lockpick drag_chain rope flashlight flare_pot soap_gun',
-    any_coin='pocket_watch heirloom necklace coins', any_record='records blue_plate pie', any_plate='plates', any_cloth='examiner_coat old_hat dress_cloth bandana vest bandage flowers')
+# Collectible sets, and what the "shape" of an entry in items.json looks like here. Only used when the item has no model of its own.
+SETS = dict(poems='any_paper', clippings='any_paper', photos='any_paper', coins='any_coin', records='any_record', plates='any_plate', soap_gun='any_tool', flare_pot='lantern', drag_chain='any_tool')
+SHAPES = dict(cloth='any_cloth', hat='any_cloth', shoes='any_cloth', roll='any_cloth', bunch='any_cloth', paper='any_paper', envelope='any_paper', frame='any_paper', book='any_book', crate='any_box', box='any_box',
+              small_box='any_box', case='any_box', parcel='any_box', ammo_box='any_box', machine='any_box', radio='any_box', instrument='any_box', basket='any_box', sack='any_bag', bottle='any_bottle', can='any_bottle',
+              jar='any_bottle', tin='any_bottle', cup='any_bottle', drum='any_bottle', trinket='any_coin', coin='any_coin', tool='any_tool', long_tool='any_tool', gun='any_tool', long_gun='any_tool', blade='any_tool',
+              coil='any_tool', plate='any_record', animal='any_hen')
+
+
+def picked_up(folder):
+    """Every item that lies about in a mission or an encounter, with its shape."""
+    def read(name):
+        path = os.path.join(folder, name + '.json')
+        return json.load(open(path, encoding='utf-8')) if os.path.exists(path) else []
+    shapes = {i['id']: i.get('shape') for i in read('items')}
+    found = {}
+    for m in read('missions') + read('encounters'):
+        groups = [m.get('spawn')] + [s.get('spawn') for s in m['stages']] + [w.get('spawn') for s in m['stages'] for w in s.get('waves') or []]
+        for s in (s for g in groups for s in g or []):
+            if s.get('type') == 'pickup':
+                found[s['item']] = SHAPES.get(shapes.get(s['item']), 'any_bag')
+    return found
 
 
 def _library(*names):
@@ -316,7 +330,7 @@ def _mesh(name, parts, looks):
     return asset
 
 
-def _look(meshes):
+def _look(meshes, items):
     path = ROOT + '/DA_MissionLook'
     if unreal.EditorAssetLibrary.does_asset_exist(path):
         look = unreal.load_asset(path)
@@ -325,11 +339,10 @@ def _look(meshes):
         factory.set_editor_property('data_asset_class', unreal.BCMissionLook)
         look = unreal.AssetToolsHelpers.get_asset_tools().create_asset('DA_MissionLook', ROOT, unreal.BCMissionLook, factory)
     things = {name: mesh for name, mesh in meshes.items() if not name.startswith('any_')}
-    for shape, items in SHAPES.items():
-        for item in items.split():
-            # A real model from the artists always wins.
-            if not any(unreal.EditorAssetLibrary.does_asset_exist(f'/Game/Generated/Art/{area}/DA_{item}') for area in ('items', 'props', 'weapons', 'furniture')):
-                things[item] = meshes[shape]
+    for item, shape in {**items, **SETS}.items():
+        # A real model from the artists always wins.
+        if item not in things and not any(unreal.EditorAssetLibrary.does_asset_exist(f'/Game/Generated/Art/{area}/DA_{item}') for area in ('items', 'props', 'weapons', 'furniture')):
+            things[item] = meshes[shape]
     for name in list(things):
         if unreal.EditorAssetLibrary.does_asset_exist(f'/Game/Generated/Art/props/DA_{name}'):
             del things[name]
@@ -377,8 +390,8 @@ def build():
             failed.append(f'{name}: {error}')
     if failed:
         unreal.log_error('missions: meshes not made: ' + '; '.join(failed))
-    if {'any_bag', 'any_box'} <= set(meshes) and all(s in meshes for s in SHAPES):
-        _look(meshes)
+    if {*SHAPES.values(), *SETS.values(), 'any_bag'} <= set(meshes):
+        _look(meshes, picked_up(folder))
     _test_map()
     if failed:
         raise RuntimeError(f'{len(failed)} meshes failed')

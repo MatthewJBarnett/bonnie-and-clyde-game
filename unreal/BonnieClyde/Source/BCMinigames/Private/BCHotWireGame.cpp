@@ -10,7 +10,7 @@
 
 namespace
 {
-	enum EVerb : uint8 { VerbTouch = 1, VerbCrank = 2 };
+	enum EHotWireVerb : uint8 { VerbTouch = 1, VerbCrank = 2 };
 
 	/** Cloth covered wire, faded by thirty thousand miles of dust. Each has its own weave as well as its own colour. */
 	const FLinearColor WireColours[8] = {

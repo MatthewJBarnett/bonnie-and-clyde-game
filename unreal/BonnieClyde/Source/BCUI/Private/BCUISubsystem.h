@@ -5,6 +5,7 @@
 #include "BCTypes.h"
 #include "Containers/Ticker.h"
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
@@ -167,8 +168,6 @@ struct FBCHudData
 	bool bPromptAt = false;
 	FVector2f PromptScreen = FVector2f::ZeroVector;
 	TArray<FBCUIPrompt> Prompts;
-	bool bPromptList = false;
-	int32 PromptSelected = 0;
 
 	bool bObjective = false;
 	FBCUIObjective Objective;
@@ -263,6 +262,8 @@ public:
 	const FBCUIChoice& GetChoice() const { return Choice; }
 	const FBCUIShop& GetShop() const { return Shop; }
 	bool HasChoice() const { return bChoice; }
+	/** Work is offered and nobody has looked at it yet. */
+	bool HasOffer() const { return bMission && !Mission.bFinished && !Mission.bFailed; }
 	/** Leaves the title page for good and starts playing here. */
 	void EnterGame();
 	/** Leaves the game with others and comes back to the title page. */
@@ -325,7 +326,6 @@ private:
 
 	void OnHit(bool bKilled, bool bHead, bool bVehicle);
 	void OnHurt(FVector From, float Amount);
-	void OnNotice(const FText& Text, bool bBad);
 	void OnOnlineNotice(const FString& Text, bool bBad);
 	void OnSpeech(const FBCEvent& Event);
 	void OnBark(const FBCEvent& Event);
@@ -339,7 +339,6 @@ private:
 	TWeakObjectPtr<UObject> PromptSource;
 	TWeakObjectPtr<UActorComponent> CombatSource;
 	TWeakObjectPtr<UBCOnlineServiceBase> OnlineSource;
-	FDelegateHandle NoticeHandle;
 	FDelegateHandle HitHandle;
 	FDelegateHandle HurtHandle;
 	FDelegateHandle OnlineHandle;
@@ -359,6 +358,7 @@ private:
 	TSharedPtr<FBCMapData> Map;
 
 	TArray<FBCUIPrompt> ProviderPrompts;
+	TArray<FBCUIPrompt> SourcePrompts;
 	/** Beside Hud.Markers. */
 	TArray<TWeakObjectPtr<AActor>> MarkerActors;
 	TMap<int32, FVector> SmoothPlaces;
@@ -370,8 +370,8 @@ private:
 	bool bShop = false;
 	FName MissionShown;
 	uint8 MissionShownPhase = 0;
+	FName MissionTold;
 	FName ChoiceShown;
-	int32 ChoiceShownRevision = 0;
 	float ChoiceAgain = 0.f;
 	FName ShopShown;
 

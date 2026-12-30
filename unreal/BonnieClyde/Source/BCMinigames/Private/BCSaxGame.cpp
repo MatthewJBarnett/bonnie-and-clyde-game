@@ -13,7 +13,7 @@
 namespace
 {
 	/** Highest pitch, in semitones. */
-	constexpr float Top = 24.f;
+	constexpr float TopPitch = 24.f;
 
 	float ToHertz(float Midi)
 	{
@@ -62,7 +62,7 @@ bool ABCSaxGame::LoadSong(FName Id)
 		if (Three.Num() == 3)
 		{
 			FBCSongNote& Note = Song.Notes.AddDefaulted_GetRef();
-			Note.Pitch = FMath::Clamp(static_cast<int32>(Three[0]->AsNumber()), 0, static_cast<int32>(Top));
+			Note.Pitch = FMath::Clamp(static_cast<int32>(Three[0]->AsNumber()), 0, static_cast<int32>(TopPitch));
 			Note.Start = static_cast<float>(Three[1]->AsNumber());
 			Note.Length = static_cast<float>(Three[2]->AsNumber());
 			Song.Beats = FMath::Max(Song.Beats, Note.Start + Note.Length);
@@ -232,7 +232,7 @@ void ABCSaxGame::LocalTick(UBCMinigamePlayerComponent& Me, const FBCMinigameInpu
 		Pitch = static_cast<float>(Song.Notes[0].Pitch);
 	}
 	Rate = FMath::FInterpTo(Rate, static_cast<float>(Input.Stick.Y) * 16.f, DeltaSeconds, 14.f);
-	Pitch = FMath::Clamp(Pitch + Rate * DeltaSeconds + static_cast<float>(Input.Drag.Y) * 0.16f, 0.f, Top);
+	Pitch = FMath::Clamp(Pitch + Rate * DeltaSeconds + static_cast<float>(Input.Drag.Y) * 0.16f, 0.f, TopPitch);
 	if (FMath::Abs(Rate) < 2.f && FMath::Abs(Input.Drag.Y) < 0.3)
 	{
 		// Keys have places: the pitch settles on the nearest one.
@@ -313,7 +313,7 @@ void ABCSaxGame::Draw(FBCMinigamePainter& Painter, const UBCMinigamePlayerCompon
 	const FVector2D Middle(0.0, 150.0);
 	const FVector2D Size(1240.0, 400.0);
 	Painter.Panel(Middle, Size);
-	const auto PlaceY = [&Middle, &Size](float Pitch) { return Middle.Y + Size.Y * 0.5 - 24.0 - (Size.Y - 48.0) * Pitch / Top; };
+	const auto PlaceY = [&Middle, &Size](float Pitch) { return Middle.Y + Size.Y * 0.5 - 24.0 - (Size.Y - 48.0) * Pitch / TopPitch; };
 	const double Hand = -380.0;
 	const double PerBeat = 118.0;
 	for (int32 Line = 0; Line <= 24; Line += 4)

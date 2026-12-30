@@ -221,6 +221,7 @@ class Asset:
     def finish(s, tags='', notes='', col=None, spp=4, views=None, chunks=False, floor=True, prev=True, margin=.003, size=None, ctx=None, **_):
         """col: [(size, centre)] collision boxes, None = the bounding box, [] = none. chunks: one node per a.chunk."""
         import numpy as np
+        if '--dry' in sys.argv: ms = [p['o'] for p in s.parts]; print('ASSET dry', s.name, len(ms), 'parts', kit.tris(ms), 'tris', flush=True); return
         t0 = time.time(); base = [p for p in s.parts if not p['keep']]; kept = [p for p in s.parts if p['keep']]; sc = bpy.context.scene; occ = []; s.chunks = chunks
         for ids, m, ch in s.dups:
             for i in ids: o = s.parts[i]['o'].copy(); o.matrix_world = m; bpy.context.collection.objects.link(o); occ.append(o)

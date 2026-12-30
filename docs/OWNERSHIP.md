@@ -19,13 +19,13 @@ Status is one of: not started, in progress (name the branch), on main.
 | Character system (movement, camera, abilities) | `BCCharacter` except `Cast*` files | Matthew | in progress |
 | **Playable cast**: ten characters, models and play styles | `BCCharacter/**/Cast*` `SourceArt/cast` `assets-src/cast` `docs/systems/cast.md` | Contributor 2 | play styles on main; models in progress |
 | **Multiplayer**: hosting, joining, reconnecting, network testing of every module | `BCOnline` `docs/systems/multiplayer.md` | Contributor 2 | six players work in the browser version; the swarm is writing a first Unreal draft to hand over. Aim to keep its host takeover: another player continues the game if the host leaves |
-| **Cars and other vehicles** (`docs/CARS.md`) | `BCVehicles` `assets-src/vehicles` `SourceArt/vehicles` | Contributor 2 | handover: the swarm is finishing a first Unreal version and the 1930s models, then stops. Contributor 2 can start the ten new 1920s models now (`assets-src/vehicles/c2_*.py`, `catalog_1920s.json`) and takes the rest when it lands |
+| **Cars and other vehicles** (`docs/CARS.md`) | `BCVehicles` `assets-src/vehicles` `SourceArt/vehicles` | Contributor 2 | handover: the swarm is finishing a first Unreal version and the 1930s models, then stops. The ten new 1920s models are made (`assets-src/vehicles/c2_1920s.py`), not yet baked or tried in Unreal; contributor 2 takes the rest when it lands |
 | Bank robberies | `src/content/missions/side_banks.js` `docs/HEISTS.md` | Contributor 2 | plan on main |
 | Minigames | `BCMinigames` | Contributor 2 | the swarm is writing a first draft to hand over |
 | Animals, hunting, fishing | `BCAI/**/Animal*` `SourceArt/animals` | Contributor 2 | not started |
 | Art: weapons, buildings, furniture, nature, props, rail, townspeople | `assets-src/<area>` `SourceArt/<area>` | Matthew | in progress |
 | Main story, side missions, residents, encounters, other content | `src/content` | Matthew | in progress |
-| Side missions: mystery, showbiz | `src/content/missions/side_mystery.js` `side_showbiz.js` | Contributor 2 | not started |
+| Side missions: mystery, showbiz | `src/content/missions/side_mystery.js` `side_showbiz.js` | Contributor 2 | the swarm is writing first drafts, at contributor 2's request |
 
 ## Avoiding double work
 1. Before starting, fetch and read this table and the open branches and pull requests. Work that is not pushed is invisible to the other side.

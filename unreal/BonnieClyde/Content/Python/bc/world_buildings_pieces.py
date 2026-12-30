@@ -126,7 +126,7 @@ ALIAS = {
     'telephone_wall': ['phone_wall', 'telephone_wall.*'], 'boxing_ring': ['ring_boxing'], 'operating_table': ['surgery_table'], 'medicine_cabinet': ['cabinet_medicine'], 'printing_press': ['press_printing'], 'shelf_storage': ['shelf_wood', 'shelf_utility', 'shelf_garage'], 'crate_stack': ['crates_stack', 'crates', 'crate'], 'workbench': ['bench_work'],
     'tyre_stack': ['tire_stack', 'tires.*', 'tyres.*'], 'fuel_pump_visible': ['fuel_pump.*', 'gas_pump.*', 'pump_visible'], 'laundry_line': ['clothesline.*', 'washing_line'], 'street_lamp': ['lamp_street.*', 'streetlamp.*', 'lamp_post.*'], 'market_stall': ['stall_market.*', 'stall.*'], 'tent_wall': ['tent_army', 'tent.*'], 'tent_lean': ['lean_to', 'tent.*'],
     'water_trough': ['trough.*'], 'windmill': ['windpump', 'aermotor'], 'oil_derrick': ['derrick.*'], 'guard_tower': ['prison_tower', 'watchtower'], 'grave_marker': ['grave.*', 'tombstone.*', 'headstone.*'], 'fence_rail': ['fence_split.*', 'fence_farm', 'fence_wood.*'], 'picket_fence': ['fence_picket.*'], 'iron_fence': ['fence_iron.*'], 'prison_fence': ['fence_barbed.*', 'fence_prison.*'],
-    'telegraph_pole': ['pole_telegraph.*', 'telephone_pole.*', 'utility_pole.*'], 'hydrant': ['fire_hydrant.*'], 'trash_can': ['ash_can', 'garbage_can', 'bin.*'], 'bench_wood': ['bench', 'bench_.*'], 'jalopy_camp': ['ford_model_t', 'jalopy.*'], 'car_wreck': ['wreck.*', 'ford_model_t'], 'car_wreck_stack': ['wreck_stack', 'car_wreck', 'ford_model_t'], 'wagon_old': ['horse_wagon', 'wagon.*'],
+    'letter_box': ['mailbox.*'], 'phone_booth': ['telephone_booth.*', 'booth_phone.*', 'booth_telephone.*'], 'news_stand': ['newsstand.*'], 'horse_trough': ['trough.*', 'water_trough'], 'telegraph_pole': ['pole_telegraph.*', 'telephone_pole.*', 'utility_pole.*'], 'hydrant': ['fire_hydrant.*'], 'trash_can': ['ash_can', 'garbage_can', 'bin.*'], 'bench_wood': ['bench', 'bench_.*'], 'jalopy_camp': ['ford_model_t', 'jalopy.*'], 'car_wreck': ['wreck.*', 'ford_model_t'], 'car_wreck_stack': ['wreck_stack', 'car_wreck', 'ford_model_t'], 'wagon_old': ['horse_wagon', 'wagon.*'],
     'dead_tree': ['tree_dead.*'], 'biplane': ['biplane.*'], 'headframe': ['mine_headframe', 'headframe.*'], 'radio_mast': ['mast_radio'], 'water_tower_small': ['water_tower.*'], 'rowboat': ['boat_row', 'boat.*'], 'pirogue': ['boat.*', 'rowboat'], 'notice_board': ['relief_board', 'wanted_board'], 'billboard': ['billboard.*'], 'safe_small': ['safe'],
 }
 SHAPES = dict(  # what a missing thing is made of, for the fallback box
@@ -188,7 +188,7 @@ OPENING = dict(w1='w1', w2='w2', w3='w3', w4='w4', bars='w4', church='w2', shop=
 def wall_name(o, wall, native, use, half, front, look):
     """The kit piece for one bay. use: None, a window code, 'shop', or a door size."""
     styles = STYLES[wall][0 if front else 1]
-    hole = OPENING.get(use, 'blank')
+    hole = 'half' if half else OPENING.get(use, 'blank')
     variant = look['variant'] if hole == 'w1' else look['pair'] if hole == 'w2' else None
     name = o.cat.wall(styles, hole, native, half, variant, pick=o.rnd.randrange(6) if hole == 'blank' else 0)
     if name is None and hole in ('w2', 'w3') and not half:
@@ -658,9 +658,26 @@ def roof(o, tint, swap, thick):
             o.box('rawwood', x - 0.05, -hw, top, x + 0.05, hw, top + 0.18)
         return
     if kind == 'flat':
-        o.box('tar', -hd + 0.05, -hw + 0.05, top - 0.02, hd - 0.05, hw - 0.05, top + 0.06)
+        if cat.has('roof_flat_a') and cat.has('roof_flat_h') and cat.has('roof_flat_q'):
+            nx, ny = int(plan.d / 2.5 + 0.01), int(plan.w / 2.5 + 0.01)
+            hx, hy = plan.d - nx * 2.5 > 0.6, plan.w - ny * 2.5 > 0.6
+            for i in range(nx + hx):
+                for j in range(ny + hy):
+                    x = -hd + (i * 2.5 + 1.25 if i < nx else plan.d - 0.625)
+                    y = -hw + (j * 2.5 + 1.25 if j < ny else plan.w - 0.625)
+                    if i < nx and j < ny:
+                        o.kit('roof_flat_b' if rnd.random() < 0.15 and 'roof_flat_b' in cat.rows else 'roof_flat_a', x, y, top + 0.06, rnd.choice([0, 180]))
+                    elif i < nx:
+                        o.kit('roof_flat_h', x, y, top + 0.06, 0)
+                    elif j < ny:
+                        o.kit('roof_flat_h', x, y, top + 0.06, 90)
+                    else:
+                        o.kit('roof_flat_q', x, y, top + 0.06, 0)
+        else:
+            o.box('tar', -hd + 0.05, -hw + 0.05, top - 0.02, hd - 0.05, hw - 0.05, top + 0.06)
         style = {'cornice': 'corbel', 'cornice_grand': 'dentil', 'plain': 'plain', 'corbel': 'corbel', 'pediment': 'panel', 'crenel': 'panel'}.get(spec.get('parapet', 'plain'), 'plain')
-        family = 'brick' if wall == 'brick' else 'stucco' if wall == 'stucco' else 'ashlar' if wall == 'stone' else None
+        family = 'brick' if wall in ('brick', 'stone') else 'stucco' if wall == 'stucco' else None
+        pswap = {'brick_red': 'stone'} if wall == 'stone' else swap
         front_h = 1.2
         for side, u, half in plan_.bays(plan):
             x, y = along(plan, side, u)
@@ -670,27 +687,26 @@ def roof(o, tint, swap, thick):
                 name = cat.find('brick parapet half', 'brick_parapet_plain_h') if half else cat.find('brick parapet ' + style, 'brick_parapet_%s' % (style if side == 'f' else 'plain'), 'brick_parapet_plain')
             elif family == 'stucco' and not half:
                 name = cat.find('stucco parapet', 'stucco_parapet')
-            elif family == 'ashlar' and not half:
-                name = cat.find('ashlar parapet', 'ashlar_parapet.*', 'ashlar_balustrade.*')
             w = plan_.STEP if half else plan_.BAY
             if family:
                 if name:
-                    o.kit(name, x, y, top, yaw, swap=swap, tint=tint)
+                    o.kit(name, x, y, top, yaw, swap=pswap, tint=tint)
                 else:
                     a, c = along(plan, side, u, -0.15)
                     dx, dy = (0.3, w) if side in 'fb' else (w, 0.3)
-                    o.box(spec.get('brick') or 'brick_red' if family == 'brick' else FALLBACK.get(wall, 'stone'), a - dx / 2, c - dy / 2, top, a + dx / 2, c + dy / 2, top + 1.2, tint=tint.get('stucco') if family == 'stucco' else None)
-                cope = cat.find('coping', 'coping_%s%s' % ('stone' if family == 'ashlar' or spec.get('grand') else 'clay', '_h' if half else ''))
+                    o.box((spec.get('brick') or 'brick_red') if wall == 'brick' else FALLBACK.get(wall, 'stone'), a - dx / 2, c - dy / 2, top, a + dx / 2, c + dy / 2, top + 1.2, tint=tint.get('stucco') if family == 'stucco' else None)
+                cope = cat.find('coping', 'coping_%s%s' % ('stone' if wall == 'stone' or spec.get('grand') else 'clay', '_h' if half else ''))
                 if cope:
                     o.kit(cope, x, y, top + 1.2, yaw, c=None)
                 else:
                     a, c = along(plan, side, u, -0.15)
                     dx, dy = (0.38, w) if side in 'fb' else (w, 0.38)
-                    o.box('stone' if family == 'ashlar' else 'terracotta', a - dx / 2, c - dy / 2, top + 1.2, a + dx / 2, c + dy / 2, top + 1.29, c=None)
-                if side == 'f' and style in ('dentil', 'panel', 'corbel'):
-                    cor = cat.find('cornice', 'cornice_%s.*' % ('grand' if style != 'corbel' else 'small'), 'cornice.*')
-                    if cor and not half:
-                        o.kit(cor, x, y, top, yaw, c=None, tint=tint)
+                    o.box('stone' if wall == 'stone' else 'terracotta', a - dx / 2, c - dy / 2, top + 1.2, a + dx / 2, c + dy / 2, top + 1.29, c=None)
+                crown = {'cornice_grand': 'cornice_grand', 'cornice': 'cornice_bracket', 'pediment': 'cornice_grand'}.get(spec.get('parapet'))
+                if side == 'f' and crown and wall != 'stucco' and cat.has(crown):
+                    # Hangs on the face of the parapet, its top level with the coping. A half bay is the same piece squeezed.
+                    tall = cat.rows[crown].get('height') or cat.rows[crown]['size'][2]
+                    o.kit(crown, x, y, top + 1.2 - tall, yaw, s=(1, w / plan_.BAY, 1), c=None, tint=tint)
             elif side == 'f' and spec.get('false_front'):
                 front_h = 2.2
             else:
@@ -703,10 +719,14 @@ def roof(o, tint, swap, thick):
         roof_clutter(o, top + 0.06)
     elif kind == 'shed':
         rise = min(1.4, plan.d * 0.16)
-        slope(o, spec, -hd - 0.35, hd + 0.35, -hw - 0.3, hw + 0.3, top + 0.02, top + rise, axis='x')
+        kit_rise = low_roof(o, spec, 'b', -hw - 0.25, hw + 0.25, 0.35, plan.d + 0.7, top - 0.04)
+        if kit_rise:
+            rise = kit_rise
+        else:
+            slope(o, spec, -hd - 0.35, hd + 0.35, -hw - 0.3, hw + 0.3, top + 0.02, top + rise, axis='x')
         for y in (-hw, hw - thick):
-            wedge(o, FALLBACK[wall], tint, y, y + thick, -hd, hd, top, 0.02, rise, axis='x')
-        o.box(FALLBACK[wall], hd - thick, -hw, top, hd, hw, top + rise - 0.05, tint=tint.get('siding'))
+            wedge(o, FALLBACK[wall], tint, y, y + thick, -hd, hd, top, 0.0, rise - 0.08, axis='x')
+        o.box(FALLBACK[wall], hd - thick, -hw, top, hd, hw, top + rise - 0.12, tint=tint.get('siding'))
         if spec.get('false_front'):
             o.box(FALLBACK[wall], hd - 0.1, -hw, top, hd + 0.04, hw, top + rise + 1.3, tint=tint.get('siding'))
     else:
@@ -714,14 +734,17 @@ def roof(o, tint, swap, thick):
         half = hw
         rise = half * 2 / 3
         over = 0.4
-        for s in (-1, 1):
+        made = panel_roof(o, spec, top, kind == 'hip')
+        for s in () if made else (-1, 1):
             tiles(o, spec, s, hd + over, half + over, top - over * 2 / 3, rise + over * 2 / 3, hip=kind == 'hip')
-        o.box('galv' if wall in ('corr', 'shack') else 'trim', -hd - over if kind != 'hip' else -hd + min(half, hd - 0.4), -0.09, top + rise + 0.05, hd + over if kind != 'hip' else hd - min(half, hd - 0.4), 0.09, top + rise + 0.13, c=None, tint=tint['trim'])
+        if not made:
+            o.box('galv' if wall in ('corr', 'shack') else 'trim', -hd - over if kind != 'hip' else -hd + min(half, hd - 0.4), -0.09, top + rise + 0.05, hd + over if kind != 'hip' else hd - min(half, hd - 0.4), 0.09, top + rise + 0.13, c=None, tint=tint['trim'])
         if kind != 'hip':
             for x, yaw in ((hd, 0), (-hd, 180)):
                 gable = None
                 if wall == 'clap':
-                    gable = cat.find('clap gable', 'clap_gable_%03d' % int(plan.w * 10), 'clap_gable_075' if plan.w < 9 else 'clap_gable_100')
+                    sizes = sorted((abs(float(n[-3:]) / 10 - plan.w), n) for n in cat.rows if re.fullmatch(r'clap_gable_\d{3}', n))
+                    gable = sizes[0][1] if sizes and sizes[0][0] < plan.w * 0.35 else None
                 if gable:
                     native = int(gable.rsplit('_', 1)[1]) / 10.0
                     q = plan.w / native
@@ -732,10 +755,11 @@ def roof(o, tint, swap, thick):
                         z0, z1 = rise * i / n, rise * (i + 1) / n
                         w = half * (1 - (i + 0.5) / n)
                         xx = (x - thick, x) if yaw == 0 else (x, x + thick)
-                        o.box(FALLBACK[wall] if wall != 'brick' else spec.get('brick', 'brick_red'), xx[0], -w, top + z0, xx[1], w, top + z1, tint=tint.get('siding') if wall == 'clap' else None)
+                        o.box(FALLBACK[o.wall] if wall != 'brick' else spec.get('brick', 'brick_red'), xx[0], -w, top + z0, xx[1], w, top + z1, tint=tint.get('siding') if o.wall in ('clap', 'barn') else None)
         o.box('plaster' if wear < 0.7 else 'rawwood', -hd + thick, -hw + thick, top - 0.05, hd - thick, hw - thick, top, c=None)
     if spec.get('chimney') or (spec.get('use') in ('home', 'safehouse', 'house') and kind != 'flat' and wear < 0.95):
-        pot = cat.find('chimney', 'chimney_brick.*', 'chimney.*')
+        pot = 'chimney_pipe' if wall in ('shack', 'corr') and not spec.get('chimney') else rnd.choice(['chimney_brick', 'chimney_brick', 'chimney_brick_wide'])
+        pot = pot if cat.has(pot) else None
         x, y = -hd * 0.35, (hw * 0.45) * rnd.choice([-1, 1])
         z = top + (hw * 2 / 3 * (1 - abs(y) / hw) if kind != 'flat' else 0) - 0.4
         if pot:
@@ -743,6 +767,101 @@ def roof(o, tint, swap, thick):
         else:
             o.box('brick_red', x - 0.3, y - 0.3, z, x + 0.3, y + 0.3, z + 2.3)
             o.box('brick_red', x - 0.36, y - 0.36, z + 2.1, x + 0.36, y + 0.36, z + 2.25, c=None)
+
+
+ROOF_KIND = dict(rusttin='rust', galv='tin', claytile='clay', cedar='cedar', asphalt='comp', tar='roll')
+
+
+def panel_roof(o, spec, top, hip, over=0.4):
+    """Pitched roof from kit panels: rows of 2.5 and 1.25 m run, with eaves, verges, hips and a ridge. False when the kit lacks them."""
+    cat, plan = o.cat, o.b.plan
+    k = o.look.setdefault('roofing', o.rnd.choice(['comp', 'green']) if cover_of(spec) == 'asphalt' else ROOF_KIND.get(cover_of(spec)))
+    stem = 'roof_%s' % k
+    if stem not in cat.rows or stem + '_run125' not in cat.rows:
+        cat.has(stem)
+        return False
+    hd, hw = plan.d / 2, plan.w / 2
+    tint = {'metal_trim': '6f7a68'} if k == 'seam' else None
+
+    def lay(name, side, u, back, z, half=False, **more):
+        """A piece whose origin lies on the eave line of a side, `back` metres inside it."""
+        if cat.has(name):
+            x, y = along(plan, side, u, -back)
+            o.kit(name, x, y, z, SIDE_YAW[side], tint=tint, **more)
+
+    def row(name, side, lo, hi, back, z, **more):
+        """Fills lo..hi with 2.5 m pieces and one half piece."""
+        n = int((hi - lo) / 2.5 + 0.01)
+        for i in range(n):
+            lay(name, side, lo + 1.25 + i * 2.5, back, z, **more)
+        if hi - lo - n * 2.5 > 0.6:
+            # half pieces: roof_x -> roof_x_h, roof_x_run125 -> roof_x_h_run125
+            base, _, tail = name.partition('_run125')
+            half = base + '_h' + ('_run125' if name.endswith('_run125') else '')
+            lay(half, side, hi - 0.625, back, z, **more)
+    runs = []
+    rest = hw
+    while rest > 0.6:
+        runs.append(2.5 if rest > 2.4 else 1.25)
+        rest -= runs[-1]
+    sides = [('l', hd), ('r', hd)] + ([('f', hw), ('b', hw)] if hip else [])
+    if hip and hd <= hw + 0.1:
+        return False
+    for side, long_ in sides:
+        back, z = 0.0, top
+        short = side in 'fb'
+        if cat.has('eave_box' if hip else 'eave_open'):
+            row('eave_box' if hip else 'eave_open', side, -long_, long_, 0, top, c=None)
+        row(stem + '_eave', side, -long_, long_, 0, top, c=None)
+        for run in runs:
+            name = stem if run > 2 else stem + '_run125'
+            lo, hi = -long_ + (back if hip else 0), long_ - (back if hip else 0)
+            if hip:
+                tail = '' if run > 2 else '_125'
+                # l climbs from the piece's lower left corner: Blender's -x, which is the piece's +y here.
+                high = 1 if side in 'fl' else -1
+                for c, end in (('l', high), ('r', -high)):
+                    lay('%s_hip_%s%s' % (stem, c, tail), side, (hi - run / 2) if end > 0 else (lo + run / 2), back, z)
+                    if c == 'l' and run > 2:
+                        lay('hipcap_' + k, side, (hi - run / 2) if end > 0 else (lo + run / 2), back, z, c=None)
+                lo, hi = lo + run, hi - run
+            if hi - lo > 0.6:
+                row(name, side, lo, hi, back, z)
+            back += run
+            z += run * 2 / 3
+        if not hip and not short:
+            back, z = 0.0, top
+            for run in runs:
+                tail = '' if run > 2 else '_run125'
+                for end in (-1, 1):
+                    lay(stem + '_verge' + tail, side, end * (long_ + 0.15), back, z, c=None)
+                back += run
+                z += run * 2 / 3
+    ridge_z = top + hw * 2 / 3
+    length = 2 * (hd - hw) if hip else 2 * hd + 0.6
+    n = max(1, int(length / 2.5 + 0.99))
+    if cat.has('ridge_' + k) and length > 0.3:
+        for i in range(n):
+            o.kit('ridge_' + k, -length / 2 + length * (i + 0.5) / n, 0, ridge_z, 90, s=(1, length / n / 2.5, 1), c=None, tint=tint)
+    return True
+
+
+def low_roof(o, spec, side, lo, hi, out, depth, z, c=SOLID):
+    """Shed and porch roof, 2 in 12: rises from `out` metres outside a wall line back over `depth`. Returns its rise, or None."""
+    cat = o.cat
+    k = {'rusttin': 'rust', 'galv': 'tin'}.get(cover_of(spec), 'roll')
+    name = 'roof_%s_low' % k
+    if not cat.has(name):
+        return None
+    n = max(1, int(depth / 2.5 + 0.99))
+    q = depth / n / 2.5
+    m = max(1, int((hi - lo) / 2.5 + 0.99))
+    w = (hi - lo) / m
+    for i in range(n):
+        for j in range(m):
+            x, y = along(o.b.plan, side, lo + w * (j + 0.5), out - i * depth / n)
+            o.kit(name, x, y, z + i * 0.4167 * q, SIDE_YAW[side], s=(q, w / 2.5, q), c=c)
+    return 0.4167 * q * n
 
 
 def cover_of(spec):
@@ -794,7 +913,7 @@ def roof_clutter(o, z):
     hd, hw = plan.d / 2 - 1.2, plan.w / 2 - 1.2
     if hd < 2 or hw < 1.5:
         return
-    items = [('rooftop vent', ['roof_vent.*', 'vent_.*', 'rooftop_vent.*'], (0.5, 0.5, 0.9), 'galv'), ('rooftop hatch', ['roof_hatch.*', 'rooftop_hatch.*', 'bulkhead.*'], (1.1, 1.1, 0.7), 'galv'), ('skylight', ['skylight.*'], (2.0, 1.4, 0.5), 'glass'), ('chimney', ['chimney.*'], (0.6, 0.6, 1.8), 'brick_red'), ('rooftop vent', ['roof_vent.*', 'vent_.*'], (0.4, 0.4, 0.7), 'galv')]
+    items = [('rooftop vent', ['roof_vents', 'vent_.*', 'rooftop_vent.*'], (0.5, 0.5, 0.9), 'galv'), ('rooftop hatch', ['roof_stairhead'], (2.4, 1.6, 2.3), 'galv'), ('skylight', ['roof_skylight'], (2.0, 1.4, 0.5), 'glass'), ('chimney', ['chimney_brick', 'chimney_brick_short'], (0.6, 0.6, 1.8), 'brick_red'), ('rooftop vent', ['roof_vents'], (0.4, 0.4, 0.7), 'galv')]
     placed = []
     for role, patterns, size, mat in items[:2 + int(plan.w * plan.d / 90)]:
         for _ in range(6):
@@ -808,7 +927,7 @@ def roof_clutter(o, z):
                     o.box(mat, x - size[0] / 2, y - size[1] / 2, z, x + size[0] / 2, y + size[1] / 2, z + size[2])
                 break
     if spec.get('water_tank'):
-        n = cat.find('rooftop tank', 'water_tank.*', 'rooftop_tank.*', 'roof_tank.*', area=None)
+        n = 'water_tank' if cat.has('water_tank') else None
         x, y = -hd * 0.4, hw * 0.35
         if n:
             o.kit(n, x, y, z)
@@ -819,9 +938,9 @@ def roof_clutter(o, z):
             o.box('cedar', x - 1.3, y - 1.3, z + 2.6, x + 1.3, y + 1.3, z + 5.2)
             o.box('cedar', x - 1.3, y - 1.3, z + 2.6, x + 1.3, y + 1.3, z + 5.2, yaw=45)
     if spec.get('flag') and not spec.get('clock_tower'):
-        n = cat.find('flag pole', 'flag_pole.*', 'flagpole.*', area=None)
+        n = 'flag_pole_roof' if cat.has('flag_pole_roof') else None
         if n:
-            o.kit(n, hd + 0.6, 0, z)
+            o.kit(n, hd - 0.4, 0, z)
         else:
             o.box('metal_trim', hd + 0.56, -0.04, z, hd + 0.64, 0.04, z + 6.5, c=None)
 
@@ -836,24 +955,37 @@ def front(o, tint, swap):
     main = next((d for d in plan.doors if d.get('main')), None)
     if p:
         x1 = hd + p
-        o.box('rawwood', hd, -hw, -0.12, x1, hw, -0.02)
+        deck = p >= 2.4 and cat.has('porch_deck')
+        for y, half in [(u, h) for s_, u, h in plan_.bays(plan) if s_ == 'f'] if deck else ():
+            if half and not cat.has('porch_deck_h'):
+                deck = False
+                break
+            o.kit('porch_deck_h' if half else 'porch_deck', hd, y, -0.01, s=(p / 2.5, 1, 1), tint=tint)
+        if not deck:
+            o.box('rawwood', hd, -hw, -0.12, x1, hw, -0.02)
         for i in range(int(plan.w / 2.5) + 1):
             y = -hw + 0.12 + (plan.w - 0.24) * i / max(1, int(plan.w / 2.5))
             o.box('fieldstone', x1 - 0.4, y - 0.18, -ph - 1.2, x1 - 0.05, y + 0.18, -0.12)
             if main and abs(y - main['y']) < 0.95:
                 continue
-            post = cat.find('porch post', 'porch_post.*', 'post_porch.*', 'porch_column.*', pick=0)
-            if post:
-                o.kit(post, x1 - 0.15, y, -0.02, tint=tint)
+            post = 'porch_post_' + ('rough' if spec.get('wear', 0) > 0.7 else o.look.setdefault('post', rnd.choice(['turned', 'square', 'pier', 'square'])) if not spec.get('columns') else 'column')
+            if cat.has(post):
+                o.kit(post, x1 - 0.15, y, -0.01, s=(1, 1, (first - 0.54) / 2.6), tint=tint)
             else:
                 o.box('trim', x1 - 0.21, y - 0.06, -0.02, x1 - 0.09, y + 0.06, first - 0.55, tint=tint['trim'])
         o.box('trim', x1 - 0.24, -hw, first - 0.55, x1 - 0.06, hw, first - 0.35, c=None, tint=tint['trim'])
         rise = 0.45
         length = math.hypot(p + 0.35, rise)
-        o.box(cover_of(spec), 0, 0, 0, length, plan.w + 0.5, 0.06, about=(hd + (p + 0.35) / 2, 0, first - 0.3 + rise / 2 + 0.05), pitch=-math.degrees(math.atan2(rise, p + 0.35)))
+        if low_roof(o, spec, 'f', -hw - 0.2, hw + 0.2, p + 0.3, p + 0.3, first - 0.36) is None:
+            o.box(cover_of(spec), 0, 0, 0, length, plan.w + 0.5, 0.06, about=(hd + (p + 0.35) / 2, 0, first - 0.3 + rise / 2 + 0.05), pitch=-math.degrees(math.atan2(rise, p + 0.35)))
         if ph >= 0.4 and main:
             for y0, y1 in ((-hw + 0.15, main['y'] - 0.8), (main['y'] + 0.8, hw - 0.15)):
-                if y1 - y0 > 0.6:
+                rail = 'porch_rail_square' if o.look.get('post') in ('square', 'pier') else 'porch_rail'
+                if y1 - y0 > 0.6 and cat.has(rail):
+                    m = max(1, int((y1 - y0) / 2.5 + 0.7))
+                    for i in range(m):
+                        o.kit(rail, x1 - 0.15, y0 + (y1 - y0) * (i + 0.5) / m, 0, s=(1, (y1 - y0) / m / 2.5, 1), tint=tint)
+                elif y1 - y0 > 0.6:
                     o.box('trim', x1 - 0.18, y0, 0.78, x1 - 0.12, y1, 0.86, tint=tint['trim'])
                     for i in range(int((y1 - y0) / 0.16)):
                         o.box('trim', x1 - 0.165, y0 + 0.08 + i * 0.16, 0.02, x1 - 0.135, y0 + 0.11 + i * 0.16, 0.78, c=None, tint=tint['trim'])
@@ -871,6 +1003,12 @@ def front(o, tint, swap):
             x, y = along(plan, side, d['y'] if side in 'fb' else d['x'], out + run / 2)
             o.box('concrete', 0, 0, 0, math.hypot(run, ph), d['w'] + 0.3, 0.12, about=(x, y, -ph / 2 - 0.05), yaw=SIDE_YAW[side], pitch=-math.degrees(math.atan2(ph, run)))
             continue
+        n17 = int(ph / 0.17 + 0.6)
+        flight = 'steps_%s_%d' % ('stone' if spec.get('wall') in ('stone', 'brick', 'stucco') else 'wood', max(1, min(4, n17)))
+        if 0.12 < ph and n17 <= 4 and cat.has(flight):
+            x, y = along(plan, side, d['y'] if side in 'fb' else d['x'], out)
+            o.kit(flight, x, y, 0, SIDE_YAW[side], s=(1, 1, ph / (max(1, n17) * 0.17)))
+            continue
         for i in range(max(0, n) + 1):
             top = -ph + (n - i) * 0.19 if n > 0 else -ph + 0.0
             if i == n and n > 0:
@@ -886,9 +1024,10 @@ def front(o, tint, swap):
     if spec.get('awning') and first > 3.3:
         for bay in plan.bays:
             if bay['side'] == 'f' and bay['level'] == 0 and not bay['half']:
-                n = cat.find('awning', 'awning_.*', 'awning')
-                if n:
-                    o.kit(n, hd, bay['u'], 3.0, tint=tint, c=None)
+                n = o.look.setdefault('awning', rnd.choice(['awning_stripe', 'awning_plain', 'awning_stripe'])) if spec.get('wear', 0) < 0.8 else 'awning_torn'
+                if cat.has(n):
+                    rail = 3.44 if first > 4 else 2.85
+                    o.kit(n, hd + 0.01, bay['u'], rail, tint=tint, c=None)
                 else:
                     o.box('canvas', 0, 0, 0, 1.75, 2.5, 0.02, about=(hd + 0.8, bay['u'], 2.75), pitch=-28, c=None, tint=tint['canvas'])
                     o.box('canvas', hd + 1.56, bay['u'] - 1.25, 2.1, hd + 1.58, bay['u'] + 1.25, 2.36, c=None, tint=tint['canvas'])
@@ -954,6 +1093,43 @@ def front(o, tint, swap):
             o.box('rawwood', hd + 0.2 + i * 0.75, -hw, -ph - 0.2, hd + 0.95 + i * 0.75, hw, 3.6 - i * 0.45)
 
 
+# Sign painter's block letters, drawn as strokes on a grid 4 wide and 6 high. They are thin strips of wood, paint or neon tube, so they stay sharp up close.
+GLYPHS = {
+    'A': [(0, 0, 0, 5), (0, 5, 1, 6), (1, 6, 3, 6), (3, 6, 4, 5), (4, 5, 4, 0), (0, 2.6, 4, 2.6)], 'B': [(0, 0, 0, 6), (0, 6, 3.2, 6), (3.2, 6, 4, 5.2), (4, 5.2, 4, 3.9), (4, 3.9, 3.2, 3.1), (0, 3.1, 3.2, 3.1), (3.2, 3.1, 4, 2.3), (4, 2.3, 4, 0.8), (4, 0.8, 3.2, 0), (3.2, 0, 0, 0)],
+    'C': [(4, 4.8, 3, 6), (3, 6, 1, 6), (1, 6, 0, 5), (0, 5, 0, 1), (0, 1, 1, 0), (1, 0, 3, 0), (3, 0, 4, 1.2)], 'D': [(0, 0, 0, 6), (0, 6, 2.8, 6), (2.8, 6, 4, 4.8), (4, 4.8, 4, 1.2), (4, 1.2, 2.8, 0), (2.8, 0, 0, 0)], 'E': [(4, 6, 0, 6), (0, 6, 0, 0), (0, 0, 4, 0), (0, 3.1, 3, 3.1)],
+    'F': [(4, 6, 0, 6), (0, 6, 0, 0), (0, 3.1, 3, 3.1)], 'G': [(4, 4.8, 3, 6), (3, 6, 1, 6), (1, 6, 0, 5), (0, 5, 0, 1), (0, 1, 1, 0), (1, 0, 3, 0), (3, 0, 4, 1), (4, 1, 4, 2.8), (4, 2.8, 2.2, 2.8)], 'H': [(0, 0, 0, 6), (4, 0, 4, 6), (0, 3, 4, 3)], 'I': [(2, 0, 2, 6)], 'J': [(4, 6, 4, 1), (4, 1, 3, 0), (3, 0, 1, 0), (1, 0, 0, 1.2)],
+    'K': [(0, 0, 0, 6), (4, 6, 0, 2.4), (1.4, 3.6, 4, 0)], 'L': [(0, 6, 0, 0), (0, 0, 4, 0)], 'M': [(0, 0, 0, 6), (0, 6, 2, 2.6), (2, 2.6, 4, 6), (4, 6, 4, 0)], 'N': [(0, 0, 0, 6), (0, 6, 4, 0), (4, 0, 4, 6)], 'O': [(1, 0, 3, 0), (3, 0, 4, 1), (4, 1, 4, 5), (4, 5, 3, 6), (3, 6, 1, 6), (1, 6, 0, 5), (0, 5, 0, 1), (0, 1, 1, 0)],
+    'P': [(0, 0, 0, 6), (0, 6, 3, 6), (3, 6, 4, 5), (4, 5, 4, 3.6), (4, 3.6, 3, 2.7), (3, 2.7, 0, 2.7)], 'Q': [(1, 0, 3, 0), (3, 0, 4, 1), (4, 1, 4, 5), (4, 5, 3, 6), (3, 6, 1, 6), (1, 6, 0, 5), (0, 5, 0, 1), (0, 1, 1, 0), (2.4, 1.6, 4.2, -0.4)], 'R': [(0, 0, 0, 6), (0, 6, 3, 6), (3, 6, 4, 5), (4, 5, 4, 3.6), (4, 3.6, 3, 2.8), (3, 2.8, 0, 2.8), (2, 2.8, 4, 0)],
+    'S': [(4, 4.9, 3, 6), (3, 6, 1, 6), (1, 6, 0, 5), (0, 5, 0, 4), (0, 4, 1, 3.1), (1, 3.1, 3, 3.1), (3, 3.1, 4, 2.2), (4, 2.2, 4, 1), (4, 1, 3, 0), (3, 0, 1, 0), (1, 0, 0, 1.1)], 'T': [(0, 6, 4, 6), (2, 6, 2, 0)], 'U': [(0, 6, 0, 1), (0, 1, 1, 0), (1, 0, 3, 0), (3, 0, 4, 1), (4, 1, 4, 6)], 'V': [(0, 6, 2, 0), (2, 0, 4, 6)],
+    'W': [(0, 6, 0.9, 0), (0.9, 0, 2, 3.6), (2, 3.6, 3.1, 0), (3.1, 0, 4, 6)], 'X': [(0, 0, 4, 6), (0, 6, 4, 0)], 'Y': [(0, 6, 2, 3), (4, 6, 2, 3), (2, 3, 2, 0)], 'Z': [(0, 6, 4, 6), (4, 6, 0, 0), (0, 0, 4, 0)], '&': [(4, 0, 0.6, 4.6), (0.6, 4.6, 1.2, 6), (1.2, 6, 2.2, 6), (2.2, 6, 2.6, 4.8), (2.6, 4.8, 0, 2), (0, 2, 0, 0.8), (0, 0.8, 0.9, 0), (0.9, 0, 2.2, 0), (2.2, 0, 4, 2.4)],
+    "'": [(1.6, 6, 1.6, 4.8)], '.': [(1.8, 0, 2.2, 0)], '-': [(0.8, 3, 3.2, 3)], '0': [(1, 0, 3, 0), (3, 0, 4, 1), (4, 1, 4, 5), (4, 5, 3, 6), (3, 6, 1, 6), (1, 6, 0, 5), (0, 5, 0, 1), (0, 1, 1, 0)], '1': [(1, 5, 2, 6), (2, 6, 2, 0)], '3': [(0, 6, 4, 6), (4, 6, 2, 3.4), (2, 3.4, 3, 3.4), (3, 3.4, 4, 2.4), (4, 2.4, 4, 1), (4, 1, 3, 0), (3, 0, 1, 0), (1, 0, 0, 1)],
+    '5': [(4, 6, 0, 6), (0, 6, 0, 3.4), (0, 3.4, 3, 3.4), (3, 3.4, 4, 2.4), (4, 2.4, 4, 1), (4, 1, 3, 0), (3, 0, 1, 0), (1, 0, 0, 1)], 'c': [(3.4, 5, 2.6, 5.8), (2.6, 5.8, 1.2, 5.8), (1.2, 5.8, 0.6, 5), (0.6, 5, 0.6, 3), (0.6, 3, 1.2, 2.2), (1.2, 2.2, 2.6, 2.2), (2.6, 2.2, 3.4, 3)],
+}
+
+
+def text_width(text, size):
+    """Letters are two thirds as wide as they are high, with a quarter of that between them."""
+    return sum({' ': 0.42, 'I': 0.34, "'": 0.22, '.': 0.24}.get(ch, 0.667) + 0.17 for ch in text) * size - 0.17 * size
+
+
+def write(o, text, x, y, z, yaw, size, mat, deep=0.004, bold=0.17, tint=None, g=None):
+    """Lettering on a wall: x, y, z = middle of the text on the wall's face, yaw = the way the wall looks."""
+    a = math.radians(yaw)
+    pen = -text_width(text, size) / 2
+    unit = size / 6.0
+    for ch in text:
+        narrow = {' ': 0.42, 'I': 0.34, "'": 0.22, '.': 0.24}.get(ch)
+        wide = narrow or 0.667
+        for u0, v0, u1, v1 in GLYPHS.get(ch, ()):
+            # Reading runs to the reader's right, which is the wall's own left.
+            shift = 2 - wide * 3 if narrow else 0
+            du, dv = (u1 - u0) * unit, (v1 - v0) * unit
+            length = math.hypot(du, dv) + size * bold * 0.86
+            mu, mv = pen + ((u0 + u1) / 2 - shift) * unit, ((v0 + v1) / 2 - 3) * unit
+            o.box(mat, 0, 0, 0, deep, length, size * bold, about=(x + math.cos(a) * deep / 2 + math.sin(a) * mu, y + math.sin(a) * deep / 2 - math.cos(a) * mu, z + mv), yaw=yaw, roll=math.degrees(math.atan2(-dv, -du)), c=None, g=g, tint=tint, shadow=deep > 0.01)
+        pen += (wide + 0.17) * size
+
+
 def sign(o, tint):
     b, plan, spec, cat, rnd = o.b, o.b.plan, o.b.spec, o.cat, o.rnd
     if not spec.get('sign'):
@@ -962,54 +1138,54 @@ def sign(o, tint):
     hd, hw = plan.d / 2, plan.w / 2
     first = plan.floor(0).h
     p = spec.get('porch') or 0
-    size = min(0.55, (plan.w - 0.8) / max(4, len(text)) / 0.68)
-    wide = len(text) * size * 0.68
-    z = first - 0.62 if first > 4 else first - 0.45
+    size = min(0.5, (plan.w - 1.2) / max(1.5, text_width(text, 1.0)))
+    wide = text_width(text, size)
+    z = first - 0.59 if first > 4 else first - 0.3 if spec.get('canopy') else first + size * 0.9 + (0.35 if p else 0.0)
     if kind in ('blade_neon', 'neon'):
         # Hangs over the pavement; letters down both sides.
         n = len(text.replace(' ', ''))
         s = min(0.42, 3.4 / max(1, n) + 0.12)
         z0 = first + 0.3 if kind == 'blade_neon' and plan.top > first + 2 else first - 0.2
         if len(text) > 12 or kind == 'neon':
-            words, s = text, min(0.5, (plan.w - 1.0) / len(text) / 0.68)
-            o.box('iron', hd + p + 0.1, -len(words) * s * 0.36, z0, hd + p + 0.22, len(words) * s * 0.36, z0 + s * 1.7, c=None)
-            o.rows.append(dict(m='text', text=words, x=hd + p + 0.235, y=0, z=z0 + s * 0.85, yaw=0.0, size=s, mat='neon_red' if rnd.random() < 0.6 else 'neon_blue', g='neon', layer='shell', c=None))
+            words, s = text, min(0.5, (plan.w - 1.0) / text_width(text, 1.0))
+            z0 = first + 0.2 if p else z0
+            o.box('iron', hd + p + 0.1, -text_width(words, s) / 2 - 0.25, z0, hd + p + 0.22, text_width(words, s) / 2 + 0.25, z0 + s * 1.7, c=None)
+            write(o, words, hd + p + 0.25, 0, z0 + s * 0.85, 0.0, s, 'neon_red' if rnd.random() < 0.6 else 'neon_blue', deep=0.02, bold=0.055, g='neon')
         else:
             y = hw - 0.9
             o.box('metal_trim', hd + 0.25, y - 0.09, z0, hd + 0.95, y + 0.09, z0 + (n + 0.4) * s * 1.15, c=None, tint='3a2420')
             for side, yaw in ((0.1, 90.0), (-0.1, -90.0)):
                 for i, ch in enumerate(text.replace(' ', '')):
-                    o.rows.append(dict(m='text', text=ch, x=hd + 0.6, y=y + side, z=z0 + (n - i - 0.3) * s * 1.15, yaw=yaw, size=s, mat='neon_red', g='neon', layer='shell', c=None))
+                    write(o, ch, hd + 0.6, y + side * 1.15, z0 + (n - i - 0.3) * s * 1.15, yaw, s, 'neon_red', deep=0.02, bold=0.06, g='neon')
         return
     if kind == 'carved':
-        o.rows.append(dict(m='text', text=text, x=hd + 0.015 + (1.0 if spec.get('columns') and not p else p), y=0, z=(first if not spec.get('columns') else min(plan.top, 2 * first if spec.get('grand') else first)) + (0.3 if spec.get('columns') else -0.4), yaw=0.0, size=min(0.45, size), mat='stone_dark', g=None, layer='shell', c=None))
+        write(o, text, hd + 0.002 + (1.0 if spec.get('columns') and not p else p), 0, (first if not spec.get('columns') else min(plan.top, 2 * first if spec.get('grand') else first)) + (0.3 if spec.get('columns') else -0.4), 0.0, min(0.42, size), 'stone_dark', deep=0.018, bold=0.13)
         return
     if kind == 'painted':
         top = plan.top
         z = top - 0.75 if spec.get('wall') in ('brick', 'corr') and top > first + 1 else top + 1.0 if spec.get('false_front') else z
-        o.rows.append(dict(m='text', text=text, x=hd + (0.05 if spec.get('false_front') else 0.012), y=0, z=z, yaw=0.0, size=min(0.8, (plan.w - 1.0) / len(text) / 0.66), mat='sign_paint', g=None, layer='shell', c=None, tint=rnd.choice(['f0e8d0', 'e8dcc0', '2a2420']) if spec.get('wall') == 'brick' else '2a2420'))
+        write(o, text, hd + (0.045 if spec.get('false_front') else 0.006), 0, z, 0.0, min(0.8, (plan.w - 1.0) / text_width(text, 1.0)), 'trim', tint=(rnd.choice(['f0e8d0', 'e8dcc0']) if spec.get('wall') == 'brick' else '2a2420'))
         return
-    board = cat.find('sign board', 'sign_board.*', 'signboard.*')
     x = hd + p + 0.02
-    if board:
-        bs = cat.rows[board].get('size') or [2.5, 0.08, 0.6]
-        o.kit(board, x, 0, z - size * 0.8, s=(1, (wide + 0.6) / bs[0], size * 1.6 / bs[2]), tint=tint, c=None)
-    else:
-        o.box('trim', x, -wide / 2 - 0.3, z - size * 0.8, x + 0.05, wide / 2 + 0.3, z + size * 0.8, c=None, tint=rnd.choice(['2f3b2c', '3a2420', '23303c', 'e4dcc8']))
-    o.rows.append(dict(m='text', text=text, x=x + 0.055, y=0, z=z, yaw=0.0, size=size, mat='sign_paint', g=None, layer='shell', c=None, tint='e0c078'))
+    o.box('trim', x, -wide / 2 - 0.3, z - size * 0.8, x + 0.05, wide / 2 + 0.3, z + size * 0.8, c=None, tint=rnd.choice(['2f3b2c', '3a2420', '23303c', '4a1f1a']))
+    write(o, text, x + 0.05, 0, z, 0.0, size, 'trim', tint=rnd.choice(['e0c078', 'e8dcc0']))
+    for y in (-wide * 0.3, wide * 0.3):
+        if cat.has('lamp_wall_gooseneck'):
+            o.kit('lamp_wall_gooseneck', x, y, z + size * 0.8 + 0.12, c=None, g='glow')
 
 
 def escape(o, side):
     plan, cat = o.b.plan, o.cat
-    piece = cat.find('fire escape', 'fire_escape_(?!ladder).*', 'fire_escape.*')
-    u = (plan.w / 2 - 2.6)
-    for floor in plan.floors:
-        if floor.level < 1:
-            continue
+    u = plan.w / 2 - 2.6
+    floors = [f for f in plan.floors if f.level >= 1]
+    for i, floor in enumerate(floors):
         x, y = along(plan, side, u)
         yaw = SIDE_YAW[side]
-        if piece:
+        piece = 'fire_escape_top' if i == len(floors) - 1 and 'fire_escape_top' in cat.rows else 'fire_escape_' + 'ab'[i % 2]
+        if plan.w >= 5.2 and cat.has(piece):
             o.kit(piece, x, y, floor.z, yaw)
+            if i == 0 and 'fire_escape_ladder' in cat.rows:
+                o.kit('fire_escape_ladder', x, y, floor.z, yaw)
             continue
         a = math.radians(yaw)
 
@@ -1067,22 +1243,33 @@ def thing(o, name, x, y, z, yaw, size, layer, group=None, small=False, hang=Fals
     o.box(mat, 0, 0, 0, d, w, max(0.01, h), about=(x, y, z + dz + h / 2), yaw=yaw, c=collision, layer=layer, g=group)
 
 
-def door_rows(o, outside, tint):
-    """Doors as data for ABCBuildingDoor: which kit door, where its hinge is."""
-    b, plan, cat = o.b, o.b.plan, o.cat
+DOOR_MODELS = dict(
+    garage=['door_g1_carriage'], barn=['door_g1_slide'], dock=['door_g1_slide'], vault=['bank_vault_door'], cell=['cell_door.*', 'jail_door.*', 'door_d1_steel'], steel=['door_d1_steel'], back=['door_d1_plank', 'door_d1_four'],
+    swing=['door_d1_half', 'door_d1_four'], wide=['door_d2_four'], hidden=['door_d1_plank'])
+
+
+def door_rows(o, tint):
+    """Doors as data for ABCBuildingDoor: the kit model and where it stands. Parts called door_* move, the rest is frame."""
+    b, plan, cat, spec = o.b, o.b.plan, o.cat, o.b.spec
+    use, wear = spec.get('use'), spec.get('wear', 0.3)
+    home = use in ('home', 'house', 'safehouse', 'ranch', 'ruin', 'shed', 'camp')
     rows = []
     for i, d in enumerate(plan.doors):
         if d['kind'] == 'arch':
             continue
-        code = DOOR_CODE.get(d['kind'], 'd1')
         out = 'out' in (d['a'], d['b'])
-        slides = d['kind'] in ('garage', 'barn', 'dock')
-        role = 'door ' + d['kind']
-        patterns = {'garage': ['garage_doors?.*', 'door_g1.*', 'door_garage.*'], 'barn': ['barn_doors?.*', 'door_barn.*', 'door_g1.*', 'garage_doors?.*'], 'dock': ['door_dock.*', 'door_warehouse.*', 'door_g1.*', 'garage_doors?.*'], 'double': ['door_d2.*', 'door_double.*'], 'vault': ['bank_vault_door'], 'cell': ['cell_door.*', 'door_cell.*', 'jail_door.*'],
-                    'steel': ['door_steel.*', 'door_d1_steel.*'], 'front': ['door_shop.*', 'door_d1_glass.*', 'door_d1.*', 'door_front.*'] if b.spec.get('use') not in ('home', 'house', 'safehouse') else ['door_house.*', 'door_d1.*', 'door_front.*'], 'back': ['door_d1_plank.*', 'door_back.*', 'door_d1.*'], 'swing': ['door_swing.*', 'door_d1.*'],
-                    'wide': ['door_d2.*', 'door_double.*'], 'hidden': ['door_hidden.*', 'door_int.*', 'door_d1.*']}.get(d['kind'], ['door_int.*', 'door_interior.*', 'door_panel.*', 'door_d1.*'])
-        found = cat.find(role, *patterns, area=None, pick=0)
-        # Its own +X looks into room b, or out of the building.
+        kind = d['kind']
+        if kind == 'front':
+            names = ['door_d1_plank'] if wear > 0.7 else ['door_d1_five', 'door_d1_four'] if home else ['door_d1_shop']
+        elif kind == 'double':
+            names = ['door_d2_bronze'] if use in ('bank', 'courthouse') else ['door_d2_oak', 'door_d2_four'] if use in ('church', 'police', 'prison', 'armory', 'home') else ['door_d2_shop']
+        elif kind == 'inner':
+            names = ['door_d1_plank'] if wear > 0.75 else ['door_d1_office'] if use in ('office', 'bank', 'newspaper', 'police', 'hospital', 'courthouse') else ['door_d1_four', 'door_d1_five']
+        else:
+            names = DOOR_MODELS.get(kind, ['door_d1_four'])
+        whole = d.get('whole')
+        found = whole or cat.find('door ' + kind, *names, area=None)
+        # The actor's own +X looks into room b; none = outdoors.
         if d['axis'] == 'y':
             yaw = 0.0
             behind = next((r for r in plan.rooms if r.id in (d['a'], d['b']) and r.cx < d['x']), None)
@@ -1091,14 +1278,87 @@ def door_rows(o, outside, tint):
             yaw = 90.0
             behind = next((r for r in plan.rooms if r.id in (d['a'], d['b']) and r.cy < d['y']), None)
             ahead = next((r for r in plan.rooms if r.id in (d['a'], d['b']) and r.cy > d['y']), None)
-        x, y = d['x'], d['y']
+        x, y, z = d['x'], d['y'], d['z']
+        model = None
         if out:
-            # In the plane of the kit's door socket, 10 cm behind the outside face.
-            nx, ny = {'f': (1, 0), 'b': (-1, 0), 'l': (0, -1), 'r': (0, 1)}[d['side']]
-            x, y = x - nx * 0.105, y - ny * 0.105
-        lock = 3 if d['kind'] == 'vault' else 2 if d['kind'] in ('steel', 'cell') or b.spec.get('use') in ('bank', 'police', 'armory', 'prison', 'jeweler') and out else 1
-        rows.append(dict(i=i, kind=d['kind'], code=code, name=found, x=x, y=y, z=d['z'], yaw=yaw, w=d['w'], h=d['h'], a=behind.id if behind else None, b=ahead.id if ahead else None, lock=lock, locked=bool(d.get('locked')), outside=out, slides=slides, face=SIDE_YAW[d['side']] - yaw if out else 0.0, tint=tint))
+            bx, by, bz, byaw, piece = d['at']
+            a = math.radians(byaw)
+            socket = cat.sockets(piece, 'door') if piece else []
+            px, py = (socket[0][1], socket[0][2]) if socket else (-0.105, 0.0)
+            if d['side'] == 'f' and socket and whole:
+                x, y = bx + math.cos(a) * px - math.sin(a) * py, by + math.sin(a) * px + math.cos(a) * py
+                model = [whole, bx, by, bz, byaw]
+            else:
+                x, y = bx + math.cos(a) * px - math.sin(a) * py, by + math.sin(a) * px + math.cos(a) * py
+                model = [found, x, y, z, byaw] if found else None
+        elif found:
+            # Frames are 16 cm deep, the partition 12: centred, facing the room people come from.
+            deep = 0.06
+            a = math.radians(yaw)
+            model = [found, x + math.cos(a) * deep, y + math.sin(a) * deep, z, yaw]
+        if kind == 'vault' and found:
+            model = [found, d['x'] + (0.3 if d['axis'] == 'y' else 0.0), d['y'] + (0.3 if d['axis'] == 'x' else 0.0), z, yaw]
+        size = cat.rows[found].get('size') if found else None
+        fits = {'d1': (1.042, 2.2), 'd2': (1.667, 2.6), 'g1': (2.292, 2.4)}.get((cat.rows.get(found) or {}).get('fits'))
+        scale = (1.0, 1.0, 1.0)
+        if model and not whole and fits and not out:
+            # Inner doors are narrower than the kit's outside ones.
+            scale = (1.0, (d['w'] + 0.02) / fits[0], (d['h'] + 0.02) / fits[1])
+        elif model and out and kind == 'double' and fits and d['h'] < 2.5 and d.get('at', (0,) * 5)[4] is None:
+            scale = (1.0, 1.0, d['h'] / fits[1])
+        lock = 3 if kind == 'vault' else 2 if kind in ('steel', 'cell') or use in ('bank', 'police', 'armory', 'prison', 'jeweler') and out else 1
+        rows.append(dict(i=i, kind=kind, model=model, scale=scale, whole=bool(whole), x=x, y=y, z=z, yaw=yaw, w=d['w'], h=d['h'], a=behind.id if behind else None, b=ahead.id if ahead else None, lock=lock, locked=bool(d.get('locked')), outside=out, slides=kind in ('barn', 'dock') or (kind == 'garage' and not found),
+                         tint=tint, size=size))
     return rows
+
+
+class Loose(Out):
+    """Collects things that belong to no building."""
+
+    def __init__(self, seed, cat):
+        self.b, self.cat, self.rows, self.look = None, cat, [], {}
+        self.rnd = lots_.seeded('loose', seed)
+
+
+def outdoors(props, wires, cat, seed):
+    """Yard props and street furniture, in world metres. Returns (pieces, lamps)."""
+    try:
+        from . import world_buildings_compile as compile_
+        from . import world_buildings_town as town_
+    except ImportError:
+        import world_buildings_compile as compile_
+        import world_buildings_town as town_
+    o = Loose(seed, cat)
+    lamps = []
+    for p in props:
+        size = compile_.YARD.get(p['n']) or town_.SIZES.get(p['n']) or (0.6, 0.6, 1.0)
+        thing(o, p['n'], p['x'], p['y'], p['z'], p['yaw'], (*size, 1), 'yard', 'glow' if 'lamp' in p['n'] or 'neon' in p['n'] else None, small=p['n'] in ('laundry_line', 'string_lights', 'mailbox', 'campfire'))
+        a = math.radians(p['yaw'])
+        if p['n'] == 'street_lamp':
+            name = o.rows[-1]['m'].partition(':')[2]
+            at = cat.sockets(name, 'lamp') if name in cat.rows else []
+            fx, fy, fz = at[0][1:4] if at else (0.0, 0.0, 4.6)
+            lamps.append(dict(x=p['x'] + math.cos(a) * fx - math.sin(a) * fy, y=p['y'] + math.sin(a) * fx + math.cos(a) * fy, z=p['z'] + fz, lm=4200, k=2750, r=17.0, sw='street'))
+        elif p['n'] == 'garden_lamp':
+            lamps.append(dict(x=p['x'], y=p['y'], z=p['z'] + 2.4, lm=900, k=2650, r=9.0, sw='street'))
+        elif p['n'] == 'string_lights':
+            for i in (-3, 0, 3):
+                lamps.append(dict(x=p['x'] - math.sin(a) * i, y=p['y'] + math.cos(a) * i, z=p['z'] + 3.0, lm=450, k=2500, r=8.0, sw='street'))
+        elif p['n'] == 'campfire':
+            lamps.append(dict(x=p['x'], y=p['y'], z=p['z'] + 0.5, lm=1400, k=1850, r=10.0, sw='street'))
+    for w in wires:
+        dx, dy, dz = w['x1'] - w['x'], w['y1'] - w['y'], w['z1'] - w['z']
+        length = math.hypot(dx, dy)
+        names = sorted((abs(float(n[5:]) - length), n) for n in cat.rows if re.fullmatch(r'wire_\d+', n))
+        yaw = math.degrees(math.atan2(dy, dx))
+        if names:
+            # The kit's wire runs along its +Y in Blender, which is backwards here.
+            name = names[0][1]
+            o.kit(name, w['x'], w['y'], w['z'], yaw + 180, s=(length / float(name[5:]), 1, 1), c=None, layer='yard', pitch=-math.degrees(math.atan2(dz, length)))
+        else:
+            for off in (-0.3, 0.0, 0.3):
+                o.box('iron', 0, 0, 0, math.hypot(length, dz), 0.012, 0.012, about=(w['x'] + dx / 2 - dy / length * off, w['y'] + dy / 2 + dx / length * off, w['z'] + dz / 2 - 0.2), yaw=yaw, pitch=math.degrees(math.atan2(dz, length)), c=None, layer='yard')
+    return o.rows, lamps
 
 
 def assemble(b, cat):
@@ -1120,4 +1380,19 @@ def assemble(b, cat):
             o.box('concrete', -b.plan.d / 2 + 0.3, -b.plan.w / 2 + 0.3, f.z - 0.2, b.plan.d / 2 - 0.3, b.plan.w / 2 - 0.3, f.z)
     roof(o, tint, swap, thick)
     front(o, tint, swap)
-    return o.rows, door_rows(o, True, tint)
+    return o.rows, door_rows(o, tint)
+
+
+if __name__ == '__main__':
+    import world_buildings_compile as compile_
+    import world_buildings_town as town_
+    data = compile_.world()
+    catalog = Catalog()
+    total = sum(len(assemble(q, catalog)[0]) for q in data['buildings'])
+    street, lines = town_.dress(data)
+    extra, lit = outdoors(data['props'] + street, lines, catalog, 'all')
+    print('%d buildings, %d pieces; %d outdoor things, %d outdoor lamps, %d spans of wire' % (len(data['buildings']), total, len(data['props']) + len(street), len(lit), len(lines)))
+    print('kit and models used: %d of %d' % (len(catalog.used), len(catalog.rows)))
+    print('made of boxes for now, most frequent first:')
+    for role, count in sorted(catalog.missing.items(), key=lambda q: -q[1]):
+        print('  %6d  %s' % (count, role))

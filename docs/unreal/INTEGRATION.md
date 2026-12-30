@@ -19,3 +19,22 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 - [ ] BCVehicles: seat attach and car relevancy (review 4, 8); the driver's character stays owned by its player controller.
 - [ ] BCLaw: lock movement through `SetMovementLocked` (review 3).
 - [ ] Art scripts read `BC_FONTS`. Characters are invisible until a model exists: use a stand-in body.
+
+## Second batch, 30 December 2026, 08:25 UTC
+**Core and config** (author finished)
+- [ ] `DefaultEngine.ini`: navigation only around invokers, dynamic navmesh. Always cook `/Game/Generated/Vehicles` and `/Game/Generated/Art`.
+- [ ] Voice lines and game mode for BCOnline (`docs/unreal/online.md`), `OnlineSubsystemEOS` plugin (must not break a computer without EOS ids). `Config/UserEngine.ini` in `.gitignore`.
+- [ ] The default map stays the sandbox until BC_World is built.
+**Character** (finished)
+- [ ] `ReconnectSeconds=60`. "Floor It" calls `Boost` on the vehicle. Use the core's masters `M_BC_Skin`, `Eye`, `Cloth`, `Hair*` instead of own ones in `characters.py`. Clips `enter_car_l/r`, `exit_car_l/r`, `hotwire`.
+**Vehicles** (finished)
+- [ ] BCAudio plays engines from `GetReadout`, `VehicleFX` events and the AI's `GetTraffic`. BCInteraction: train cab prompt (`RequestTrain`), fuel, water, repair. BCWorldGen: `network.json` with rail and stations.
+**AI** (finished)
+- [ ] World: `NavMeshBoundsVolume` over the map. Art: `DA_Body_<look>`, hats, clips. Economy: `BC.Event.Economy.Split`. UI: orders through `ABCPopulationBubble`. Audio: expose whether a person is female.
+**Audio** (finished)
+- [ ] BCOnline implements `IBCVoiceTransport`. BCLaw: `GunSound` empty, drop `Law.Shot` where officers use `UBCCombatComponent`. BCMissions: `Speak` with the line's text.
+**Online** (finished)
+- [ ] `IBCSaveable` in Environment, Interaction and Minigames if they keep state.
+**UI** (running): colour slot and waypoint survive a reconnect; ignore clearing an empty waypoint.
+**Environment** (running): keep `RT_Shelter`, every master material reads it.
+**Art**: textures as PNG or JPEG, not WebP.

@@ -143,7 +143,7 @@ def stair_entry(room, lo, hi, axis):
 
 # Outside doors have the sizes of the kit's openings d1, d2 and g1.
 WIDTH = dict(inner=0.9, wide=1.4, front=1.04, double=1.667, back=1.04, steel=1.0, cell=0.9, vault=1.2, swing=0.95, garage=2.29, barn=2.29, dock=2.29, hidden=0.8, arch=1.6)
-HEIGHT = dict(front=2.2, back=2.2, double=2.4, garage=2.4, barn=2.4, arch=2.4, dock=2.4)
+HEIGHT = dict(front=2.2, back=2.2, double=2.6, garage=2.4, barn=2.4, arch=2.4, dock=2.4)
 
 
 def _place(plan, level, a, b, wall, kind, taken, at=None, **more):

@@ -17,3 +17,4 @@ unreal/BonnieClyde/SourceArt/**
 !unreal/BonnieClyde/SourceArt/**/
 !unreal/BonnieClyde/SourceArt/**/*.json
 !unreal/BonnieClyde/SourceArt/**/*.md
+unreal/BonnieClyde/Config/UserEngine.ini

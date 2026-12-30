@@ -749,6 +749,12 @@ void ABCMissionRun::GiveUp()
 {
 	if (Phase != EBCRunPhase::Over)
 	{
+		if (Def->bEncounter && Phase == EBCRunPhase::Playing && !Pending.IsEmpty() && Members.Num() > 0)
+		{
+			// In an encounter every choice stands on its own: walking away afterwards does not undo it.
+			Owning->ApplyEffects(Pending, Members, Leader);
+			Pending = FBCEffectsDef();
+		}
 		Finish(Phase == EBCRunPhase::Passed);
 	}
 }

@@ -41,7 +41,7 @@ def wallpaint():
         if block: d.rectangle([0, 0, CW, CHW], fill=bgc); d.rectangle([12, 12, CW - 13, CHW - 13], outline=fg, width=6)
         else: im = Image.new('RGBA', (CW, CHW), (236, 226, 202, 0))
         H = 100 if s else 136; line(im, t, (36, 26 if s else 28, CW - 72, H), font, fg, None if not block else '#16140f', 7); s and line(im, s, (90, 146, CW - 180, 26), 'sans', fg, track=.08)
-        a = np.asarray(im, 'f4') / 255; q = seed(t + 'ww'); oy, ox = q.integers(0, btex.N - CHW), q.integers(0, btex.N - CW); g = lambda n: NOI[n][oy:oy + CHW, ox:ox + CW]; al = a[..., 3] * np.clip(.86 - .10 * g('mid') - .8 * sm(.9, 1.6, g('flake')) - .35 * sm(.2, 1.8, g('lo')), 0, 1); a = np.dstack([a[..., :3] * (.9 + .05 * g('fine'))[..., None], al]); x, y = (i % PER) % 4 * CW, (i % PER) // 4 * CHW; pages[i // PER][y:y + CHW, x:x + CW] = a
+        a = np.asarray(im, 'f4') / 255; q = seed(t + 'ww'); oy, ox = q.integers(0, btex.N - CHW), q.integers(0, btex.N - CW); g = lambda n: NOI[n][oy:oy + CHW, ox:ox + CW]; al = a[..., 3] * np.clip(.86 - .10 * g('mid') - .8 * sm(.9, 1.6, g('flake')) - .35 * sm(.2, 1.8, g('lo')), 0, 1); a = np.dstack([a[..., :3] * .92, np.round(al * 31) / 31]); x, y = (i % PER) % 4 * CW, (i % PER) // 4 * CHW; pages[i // PER][y:y + CHW, x:x + CW] = a
     for n, pg in zip(('wallpaint', 'wallpaint2'), pages): Image.fromarray((np.clip(pg, 0, 1) * 255).astype('uint8')).save(f'{OUT}/T_{n}_BC.png', compress_level=8)
 D = {}
 def decals():
@@ -52,10 +52,10 @@ def decals():
         if worn: q = seed(name); oy, ox = q.integers(0, N - h), q.integers(0, N - w); c = c.copy(); c[..., 3] *= 1 - sm(2.6 - worn, 2.8 - worn, NOI['flake'][oy:oy + h, ox:ox + w]); c[..., :3] *= (.93 + .05 * NOI['mid'][oy:oy + h, ox:ox + w])[..., None]
         AT[y:y + h, x:x + w] = c; D[name] = dict(uv=[x / S, y / S, w / S, h / S], metres=metres)
     def rgba(col, a): return np.dstack([np.ones(a.shape + (3,), 'f4') * C(col), np.clip(a, 0, 1)])
-    def g(n, s, w, h): q = seed(s); return NOI[n][q.integers(0, N - h):, q.integers(0, N - w):][:h, :w]
+    def g(n, s, w, h): q = seed(s); return NOI[n][q.integers(0, N - h + 1):, q.integers(0, N - w + 1):][:h, :w]
     def yx(w, h): return np.mgrid[0:h, 0:w][0].astype('f4') / h, np.mgrid[0:h, 0:w][1].astype('f4') / w
     def streak(col, k, dens=1.):
-        def f(w, h): y, x = yx(w, h); n = btex.u01(NOI['run2'][(k * 131) % 900:][:h, (k * 577) % 1000:][:, :w], .3); ln = btex.u01(NOI['run2'][500 + k * 7:501 + k * 7, (k * 311) % 900:][:, :w], .35); a = sm(.35, .95, n) * np.clip(1 - y / (.25 + .85 * ln), 0, 1) ** 1.1 * sm(0, .02, y) * sm(0, .12, x) * sm(0, .12, 1 - x) * .8 * dens; return rgba(col, a)
+        def f(w, h): y, x = yx(w, h); n = btex.u01(NOI['run2'][(k * 131) % 900:][:h, (k * 577) % 1000:][:, :w], .3); ln = btex.u01(NOI['run2'][500 + k * 7:501 + k * 7, (k * 311) % 900:][:, :w], .35); a = sm(.52, 1.1, n) * np.clip(1 - y / (.25 + .85 * ln), 0, 1) ** 1.1 * sm(0, .02, y) * sm(0, .12, x) * sm(0, .12, 1 - x) * .8 * dens; return rgba(col, a)
         return f
     for k in range(4): cell(f'streak_{k}', k * 520, 0, 512, 1024, streak('2a251e', k), metres=1.25)
     cell('rust_run', 2080, 0, 512, 1024, streak('6b3517', 9, 1.1), metres=.6); cell('lime_run', 2600, 0, 512, 1024, streak('d6cfbd', 13, .8), metres=.9)

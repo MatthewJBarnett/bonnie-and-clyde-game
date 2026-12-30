@@ -132,6 +132,12 @@ void ABCMissionRun::AddSlot(const FBCSpawnDef& Spawn, FName Key, int32 Index, in
 	Slot.Resident = Spawn.Resident;
 	Slot.bHostile = Spawn.Type == EBCSpawnType::Person && Spawn.Behavior == TEXT("hostile");
 	Slot.Yaw = Spawn.Yaw;
+	Slot.Surface = Spawn.At.Slot;
+	if (Def->bEncounter && Spawn.Type == EBCSpawnType::Vehicle && Slot.Surface == EBCPlaceSlot::Open && (Def->Where.Kind == TEXT("road") || Def->Where.Kind == TEXT("town")))
+	{
+		// Encounters only say "beside": a car stands on the road and along it.
+		Slot.Surface = EBCPlaceSlot::Road;
+	}
 	Slot.Place = PlaceOf(Spawn.At);
 	if (Total > 1)
 	{
@@ -456,7 +462,7 @@ bool ABCMissionRun::Wake(FBCMissionSlot& Slot)
 	float Yaw = Slot.Yaw;
 	const bool bRoadYaw = Slot.Def && !Slot.Def->bHasYaw;
 	const bool bSolid = Slot.bExact ? BCMissionWorld::HasFloor(GetWorld(), Where)
-		: BCMissionWorld::Ground(GetWorld(), Where, Slot.Def ? Slot.Def->At.Slot : EBCPlaceSlot::Open, Yaw, bRoadYaw);
+		: BCMissionWorld::Ground(GetWorld(), Where, Slot.Surface, Yaw, bRoadYaw);
 	if (!bSolid)
 	{
 		// The map streams in around players; a hole in it must not stop the mission for good.
@@ -470,7 +476,7 @@ bool ABCMissionRun::Wake(FBCMissionSlot& Slot)
 		}
 		if (const APawn* Person = NearestPerson(Where, nullptr, false))
 		{
-			if (Slot.Def && Slot.Def->At.Slot == EBCPlaceSlot::Open)
+			if (Slot.Surface == EBCPlaceSlot::Open)
 			{
 				Where.Z = FMath::Max(Where.Z, Person->GetActorLocation().Z - Hip);
 			}

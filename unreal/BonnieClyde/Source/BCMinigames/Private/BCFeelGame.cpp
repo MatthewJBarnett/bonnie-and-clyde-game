@@ -10,9 +10,9 @@
 
 namespace
 {
-	enum EVerb : uint8 { VerbSet = 1, VerbTrack = 2 };
+	enum EFeelVerb : uint8 { VerbSet = 1, VerbTrack = 2 };
 	constexpr uint8 SecretFeel = 1;
-	constexpr int32 Reach = 10;
+	constexpr int32 FeelReach = 10;
 	/** Steps per second the hand can move. */
 	constexpr float MaxSpeed = 60.f;
 }
@@ -155,7 +155,7 @@ void ABCFeelGame::SendFeel(int32 Seat, bool bForce)
 	TArray<uint8> Data;
 	Data.Add(State.Track);
 	Data.Add(State.Position);
-	for (int32 Step = -Reach; Step <= Reach; ++Step)
+	for (int32 Step = -FeelReach; Step <= FeelReach; ++Step)
 	{
 		int32 At = State.Position + Step;
 		At = IsSafe() ? (At + 100) % 100 : FMath::Clamp(At, 0, GetSize() - 1);
@@ -288,7 +288,7 @@ void ABCFeelGame::HandleAct(int32 Seat, const FBCMinigameAct& Act)
 int32 ABCFeelGame::ReadFeel(const UBCMinigamePlayerComponent& Me, int32 Track, int32 Position, int32 Size, bool bWrap)
 {
 	const FBCMinigameSecret* Secret = Me.GetSecret(SecretFeel);
-	if (!Secret || Secret->Data.Num() != 3 + 2 * Reach || Secret->Data[0] != Track)
+	if (!Secret || Secret->Data.Num() != 3 + 2 * FeelReach || Secret->Data[0] != Track)
 	{
 		return -1;
 	}
@@ -297,7 +297,7 @@ int32 ABCFeelGame::ReadFeel(const UBCMinigamePlayerComponent& Me, int32 Track, i
 	{
 		Step = Step > Size / 2 ? Step - Size : Step < -Size / 2 ? Step + Size : Step;
 	}
-	return FMath::Abs(Step) <= Reach ? Secret->Data[2 + Reach + Step] : -1;
+	return FMath::Abs(Step) <= FeelReach ? Secret->Data[2 + FeelReach + Step] : -1;
 }
 
 void ABCFeelGame::LocalTick(UBCMinigamePlayerComponent& Me, const FBCMinigameInput& Input, float DeltaSeconds)

@@ -1,7 +1,7 @@
 """Light Pacific 4-6-2 with Walschaerts gear, and its tender. Origin at top of rail. Working nodes; the motion formula is in the catalog notes."""
 from parts import *
 define('engine', tex.steel, color=(.135, .135, .14), rust=.07, dust=.35, rough=.40, seed=101, S=2.2)
-define('smokebox', tex.steel, color=(.30, .30, .30), rust=.16, dust=.55, rough=.72, seed=103, S=2.)
+define('smokebox', tex.steel, color=(.225, .225, .23), rust=.16, dust=.55, rough=.72, seed=103, S=2.)
 define('rod', tex.bare, color=(.52, .51, .49), rough=.30, seed=105)
 define('brass', tex.bare, color=(.62, .47, .22), rough=.30, seed=107, chip=(.5, .36, .14))
 define('backhead', tex.steel, color=(.17, .165, .16), rust=.14, dust=.3, rough=.55, seed=109)

@@ -60,7 +60,7 @@ def roots(n, seed, lo=0., hi=99., recede=0., where=None):
 def comb(part=4.2, back=.9, down=1.):
     """1930s barber's cut: from a side part over the top, down the sides, back behind"""
     def f(P, t, n):
-        x, y, z = P.T; s = np.sign(part) if part else 1; over = ss(-.6, .6, (part - x) * s) if part else 1; top = ss(4.2, 7.6, z); d = np.stack([-s * (1.25 * over) * top + np.sign(x) * .25 * (1 - top), -back * (.55 + .75 * (1 - top)) + 0 * x, -down * (1 - top) - .15 * top], 1); d2 = np.stack([s * .8 * top + np.sign(x) * .25, -.5 * back + 0 * x, -down + 0 * x], 1); return np.where((over < .5)[:, None], d2, d)
+        x, y, z = P.T; s = np.sign(part) if part else 1; over = ss(-.6, .6, (part - x) * s) if part else 0 * x + 1; top = ss(4.2, 7.6, z); d = np.stack([-s * (1.25 * over) * top + np.sign(x) * .25 * (1 - top), -back * (.55 + .75 * (1 - top)) + 0 * x, -down * (1 - top) - .15 * top], 1); d2 = np.stack([s * .8 * top + np.sign(x) * .25, -.5 * back + 0 * x, -down + 0 * x], 1); return np.where((over < .5)[:, None], d2, d)
     return f
 def back_():
     def f(P, t, n): x, y, z = P.T; top = ss(3.0, 7.0, z); return np.stack([.10 * x, -1.2 + 0 * x, -.75 * (1 - top)], 1)
@@ -116,7 +116,7 @@ def women(style, seed=1, length=1., wave=.38, mess=.05, part=3.6):
         T = nrm(np.gradient(base_, axis=0)); N = nrm(base_ - CEN) if style == 'crown' else np.tile(A(.7, .6, 0), (m, 1)); S = nrm(np.cross(T, N)); q = 11 if style == 'crown' else 6
         for k in range(3):
             ph = u * 6.28 * q + k * 2.094; c = base_ + S * (.75 * np.sin(ph))[:, None] + N * (.42 * np.sin(2 * ph) + .4)[:, None]
-            for j in range(4): e = (j - 1.5) * .30; c2 = c + S * (e * np.cos(ph * .5))[:, None] + N * (.28 - .5 * abs(e))[:, None]; i = np.arange(0, m - 8, 6); Cc = np.stack([c2[a:a + 9] for a in i]); Nc = np.stack([N[a:a + 9] for a in i]); out.append((Cc, np.full(len(i), .75), r.integers(0, 4, len(i)), Nc))
+            for j in range(4): e = (j - 1.5) * .30; c2 = c + S * (e * np.cos(ph * .5))[:, None] + N * (.28 - .5 * abs(e)); i = np.arange(0, m - 8, 6); Cc = np.stack([c2[a:a + 9] for a in i]); Nc = np.stack([N[a:a + 9] for a in i]); out.append((Cc, np.full(len(i), .75), r.integers(0, 4, len(i)), Nc))
     return out
 def beard(kind, seed=1, dens=1.):
     """moustache, goatee, full, stubbly chin; fastened to the face itself"""

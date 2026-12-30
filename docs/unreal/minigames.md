@@ -40,6 +40,7 @@ Models: `assets-src/minigames/props.py` (cards, chips, die, tackle, targets), pl
 - **Lag**: strikes and braces are judged at the moment the button went down, at most 0.35 s back. Balloons and ducks follow from a seed and the clock. The shooter's machine names the target; the server wants a real shot (`BC.Event.Combat.Shot`), a matching view and a target that was there. Without that event no target ever falls.
 - The melody is scored by the player's own clock, which must run forward and stay within 0.7 s of the server's. Lost packets do not count against the player.
 - Players leave when hurt, too far away or disconnected; the hand is folded.
+- **Lost line, change of host**: `UBCMinigameServiceComponent` is `IBCSaveable` and writes what a player could take from the table (`GetKeep`, the same rules as `OnLeft`) into that player's record, with a ticket that is paid once. The body gets up and can walk again (`GetHeldPawn`).
 - **Estimate**, per player near a game: idle table under 0.2 kB/s; safe, lock, fishing or horn about 1 to 2 kB/s each way; race about 1 kB/s. Races are always relevant, all others within 60 m. Nothing exists when nobody plays.
 
 ## Cast
@@ -61,7 +62,7 @@ A car without keys starts by itself after 6.5 s (`HotWireSeconds` in BCVehicles)
 - **BCCombat** raises `BC.Event.Combat.Shot` on the server and `OnCombatAction(Fire)` on the shooter's machine. **BCCharacter**: a seat whose `Vehicle` is a session actor; clips `safecrack lockpick hotwire arm_wrestle fishing photograph saxophone write`, all optional.
 - **BCUI** or BCEconomy: a place to start the games that need no table. **BCWorldGen**: `BCWaterSubsystem`; without it the player's word is taken that there is water.
 - The casino table already carries a modelled game (`table_poker`); under live cards it should be an empty table. `pool` and `piano` marks have no game here.
-- BCOnline should save weapons after a gallery has handed them back, on `BC.Event.Player.Left`.
+- BCOnline: a player whose line drops in a gallery gets their own guns back with the body; a record written in the middle of the game still holds the lent one.
 
 ## Test plan
 1. `Automation RunTests BC.Minigames`.

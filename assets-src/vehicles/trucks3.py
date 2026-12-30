@@ -54,7 +54,7 @@ def hearse():
     for s in (1, -1):
         for c0, c1 in cells: drape(b, c0 - .015, c1 + .015, Z[0] - .015, Z[1] + .015, s)
     for c0, c1 in cells: # moulded frames, columns between, carved capitals
-        o = rr(c0, c1, *Z, .07, 10); rod([(b.x(y, z) + .001, y, z) for y, z in o], .011, 'paint', 9, closed=True).mir(); o = rr(c0 - .022, c1 + .022, Z[0] - .022, Z[1] + .022, .085, 10); rod([(b.x(y, z) + .001, y, z) for y, z in o], .0055, 'nickel', 7, closed=True).mir()
+        o = rr(c0, c1, *Z, .07, 10); rod([(b.x(y, z) + .001, y, z) for y, z in o], .011, 'paint', 9, closed=True).mir(); o = rr(c0 - .022, c1 + .022, Z[0] - .022, Z[1] + .022, .085, 10); rod([(b.x(y, z) + .0045, y, z) for y, z in o], .0055, 'nickel', 7, closed=True).mir()
     for y in (.41, 1.19, 1.91, 2.51):
         for z in (Z[0] + .02, Z[1] - .02): lathe([(.028, 0), (.026, .008), (.016, .012), (.012, .018), (0, .021)], (b.x(y, z), y, z), 'x', 16, 'nickel').mir()
     for z in (1.235, 1.175) : rod(b.line(-.60, .28 if z < 1.2 else .30, z, .001, 8), .007, 'paint', 7).mir()
@@ -308,4 +308,5 @@ def wagon():
 wagon.paint = (.030, .075, .045)
 spec('carved', col=(.0085, .0082, .008), rough=.30, var=.2, dust=.42, edge=(.06, .035, .018), ea=.5); spec('walnut', kind='wood', col=(.085, .038, .017), rough=.28, grain='y', dust=.05, bump=.05, var=.2); spec('velvet', col=(.028, .008, .020), rough=1., var=.2, dust=.1); spec('frost', col=(.62, .64, .62), rough=.75, var=.05, dust=.2); spec('red_line', col=(.28, .02, .012), rough=.3, var=.1, dust=.4); spec('blanket', col=(.085, .095, .12), rough=1., var=.25, dust=.25, bump=.4, bs=220)
 spec('pipe', col=(.44, .36, .26), rough=.30, metal=1., var=.35, vs=9, dust=.3, rust=.25); spec('lug', col=(.20, .18, .165), rough=.5, metal=.6, var=.3, dust=.9, hz=2.2, rust=.6, bump=.3); spec('gear', col=(.25, .045, .022), rough=.75, var=.4, dust=.6, hz=1.4, chip=1.5, edge=(.20, .15, .10), ea=.9, bump=.2, bs=120); spec('wbox', kind='wood', col=(.045, .105, .062), rough=.8, grain='y', dust=.45, hz=1.4, chip=1.5, edge=(.24, .19, .14), ea=1., bump=.3); spec('wbox_x', kind='wood', col=(.045, .105, .062), rough=.8, grain='x', dust=.45, hz=1.4, chip=1.5, edge=(.24, .19, .14), ea=1., bump=.3)
+hearse.dirt = .28; ambulance.dirt = .4; motorcycle_police.dirt = .5; motorcycle.dirt = .8
 ALL = dict(hearse=hearse, ambulance=ambulance, motorcycle=motorcycle, motorcycle_police=motorcycle_police, tractor=tractor, wagon=wagon)

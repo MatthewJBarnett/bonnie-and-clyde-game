@@ -19,6 +19,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCLifeInterface.h"

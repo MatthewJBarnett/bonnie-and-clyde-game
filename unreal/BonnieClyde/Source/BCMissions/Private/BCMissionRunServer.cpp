@@ -2,6 +2,7 @@
 
 #include "BCMissionRun.h"
 
+#include "BCCollision.h"
 #include "BCCoordinates.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
@@ -12,8 +13,10 @@
 #include "BCMissionSettings.h"
 #include "BCMissionWorld.h"
 #include "BCMissionsComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/World.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
@@ -22,6 +25,31 @@
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLifeInterface.h"
+
+/** Takes a person out of a mission without taking the ground away from under them: they still stand on the world, but nobody sees, touches or hits them. */
+namespace BCHidePerson
+{
+	static void Set(AActor* Person, bool bHide)
+	{
+		if (!Person)
+		{
+			return;
+		}
+		Person->SetActorHiddenInGame(bHide);
+		if (const ACharacter* Character = Cast<ACharacter>(Person))
+		{
+			const ACharacter* Usual = Character->GetClass()->GetDefaultObject<ACharacter>();
+			UCapsuleComponent* Capsule = Character->GetCapsuleComponent();
+			for (const ECollisionChannel Channel : { ECC_Pawn, ECC_Vehicle, BCCollision::Weapon })
+			{
+				Capsule->SetCollisionResponseToChannel(Channel, bHide ? ECR_Ignore : Usual->GetCapsuleComponent()->GetCollisionResponseToChannel(Channel));
+			}
+		}
+	}
+
+	static void Hide(AActor* Person) { Set(Person, true); }
+	static void Show(AActor* Person) { Set(Person, false); }
+}
 
 namespace
 {
@@ -1466,8 +1494,7 @@ void ABCMissionRun::SwitchTo(FName Character)
 		{
 			if (Hidden.IsValid())
 			{
-				Hidden->SetActorHiddenInGame(false);
-				Hidden->SetActorEnableCollision(true);
+				BCHidePerson::Show(Hidden.Get());
 			}
 		}
 		HiddenPartners.Reset();
@@ -1577,8 +1604,7 @@ void ABCMissionRun::SetHidePartner(bool bOn)
 		{
 			if (Cast<IBCCharacterInterface>(Partner) && Members.Num() == 1)
 			{
-				Partner->SetActorHiddenInGame(true);
-				Partner->SetActorEnableCollision(false);
+				BCHidePerson::Hide(Partner);
 				if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Partner))
 				{
 					Character->SetMovementLocked(LockSource, true);
@@ -1592,13 +1618,15 @@ void ABCMissionRun::SetHidePartner(bool bOn)
 	{
 		if (AActor* Partner = Hidden.Get())
 		{
-			Partner->SetActorHiddenInGame(false);
-			Partner->SetActorEnableCollision(true);
+			BCHidePerson::Show(Partner);
 			if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Partner))
 			{
 				Character->SetMovementLocked(LockSource, false);
 				double Distance = 0.0;
-				if (const APawn* Friend = NearestPerson(Partner->GetActorLocation(), &Distance, false))
+				// Somebody may have joined as this person in the meantime: then they stay where they are.
+				const APawn* Body = Cast<APawn>(Partner);
+				const APawn* Friend = Body && Body->IsPlayerControlled() ? nullptr : NearestPerson(Partner->GetActorLocation(), &Distance, false);
+				if (Friend)
 				{
 					if (Distance > 3000.0)
 					{

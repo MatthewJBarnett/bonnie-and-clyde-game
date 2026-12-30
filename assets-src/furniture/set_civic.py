@@ -32,7 +32,7 @@ def _():
             lathe('steel', [(.022, 0), (.022, .006), (.012, .010), (0, .011)], tuple(b), 20, rot=(90, 0, 0))
         with at(0, 0, z + .012): cushion('ticking', L - .08, W - .06, .085, puff=.02, b=.032, tuft=(8, 3, .012), wr=.010, seed=k + 2, step=.035)
         with at(-L / 2 + .26, .0, z + .10, rz=90): pillow('ticking', .52, .32, .10, 4 + k)
-        with at(.2, 0, z + .134): surf('wool_grey', lambda u, v: ((u - .5) * 1.25, -W / 2 + .02 + v * .70 - .02 * np.sin(u * 5), .008 + .010 * np.sin(u * 9 + v * 5 + k) * np.sin(v * 6) + .012 * np.exp(-((u - .5 - .2 * v) / .05) ** 2) - np.where(v < .06, (.06 - v) * 2.4, 0)), 70, 40, 1.25, .7, two=.004)
+        with at(.2, 0, z + .143): surf('wool_grey', lambda u, v: ((u - .5) * 1.25, -W / 2 + .02 + v * .70 - .02 * np.sin(u * 5), .008 + .010 * np.sin(u * 9 + v * 5 + k) * np.sin(v * 6) + .012 * np.exp(-((u - .5 - .2 * v) / .05) ** 2) - np.where(v < .06, (.06 - v) * 2.4, 0)), 70, 40, 1.25, .7, two=.004)
         for s in (-1, 1): box(P, (.05, .012, .12), (s * (L / 2 - .10), W / 2 - .002, z - .06), .002)
     col(L, W, .12, 0, 0, .40); col(L, W, .12, 0, 0, 1.30); anchor('sleep_l', 0, 0, .53); anchor('sit', .3, -.2, .53)
 @asset('desk_sheriff', 'desk law sheriff office', 'Plain oak desk with a gun-belt drawer, ledgers, coffee and keys on it.', views=((-.6, -1.4, .7),))

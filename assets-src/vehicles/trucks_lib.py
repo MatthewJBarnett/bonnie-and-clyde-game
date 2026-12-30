@@ -461,7 +461,9 @@ def text(d, F, s, cx, cy, size, col, fam='slab', b=True, i=False, K=3, shadow=No
     """Sign-painter lettering centred at (cx, cy) in the picture's nominal pixels: squash, letter spacing, arch, block shade, outline."""
     from PIL import Image, ImageDraw, ImageFont
     sq *= .74 if fam == 'narrow' else 1
-    f = ImageFont.truetype('/usr/share/fonts/truetype/' + FONTS['ital' if i and fam == 'serif' else fam], int(size * K)); W = [f.getlength(c) * sq + sp * K for c in s]; T = sum(W) - sp * K; x = cx * K - T / 2; P = int(size * K * .35)
+    f = ImageFont.truetype('/usr/share/fonts/truetype/' + FONTS['ital' if i and fam == 'serif' else fam], int(size * K)); W = [f.getlength(c) * sq + sp * K for c in s]; T = sum(W) - sp * K; lim = .93 * d.im_.width
+    if T > lim: q = lim / T; sq *= q; sp *= q; W = [w * q for w in W]; T = lim
+    x = cx * K - T / 2; P = int(size * K * .35)
     for pas in ((0, 1) if shadow else (1,)):
         x = cx * K - T / 2
         for c, w in zip(s, W):
@@ -483,7 +485,7 @@ def plate_image(txt, state='TEXAS', yr='33', bg=(24, 25, 28, 255), fg=(222, 205,
     picture('plate', 512, 248, dr, bg=bg, wear=.30)
 
 # ---------- assembly, bake, LODs, export ----------
-def reset(paint): kit.reset(); _LET.clear(); PARTS.clear(); PIV.clear(); PAR.clear(); EMPTY.clear(); WHEELS.clear(); TM.OUT.clear(); TM.PAINT[0] = paint
+def reset(paint, dirt=1.): kit.reset(); _LET.clear(); PARTS.clear(); PIV.clear(); PAR.clear(); EMPTY.clear(); WHEELS.clear(); TM.OUT.clear(); TM.PAINT[0] = paint; TM.DIRT[0] = dirt
 def arrays(p):
     me = p.me; me.calc_loop_triangles(); n = len(me.vertices); co = np.empty(n * 3); me.vertices.foreach_get('co', co); T = len(me.loop_triangles); tv = np.empty(T * 3, int); tl = np.empty(T * 3, int); mi = np.empty(T, int); me.loop_triangles.foreach_get('vertices', tv); me.loop_triangles.foreach_get('loops', tl); me.loop_triangles.foreach_get('material_index', mi)
     uv = np.zeros((T * 3, 2)); L = me.uv_layers.active

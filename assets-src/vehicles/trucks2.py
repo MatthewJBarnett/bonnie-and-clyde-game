@@ -18,7 +18,7 @@ def rear_doors(b, sh, w, z0, z1, win=None, hinges=3, hz=1.25, r=.03):
         lo, hi = sorted((s * .002, s * w)); split(sh, lambda g, lo=lo, hi=hi: prism('y', rr(lo - g * .5, hi + g * .5, z0 - g, z1 + g, r), y - .12, y + .3, 'paint_in'), nd, (s * w, y, z0))
         with at(node=nd):
             if win: PAR['glass_' + nd] = nd; PIV['glass_' + nd] = V((s * (win[0] + win[1]) / 2, y, win[2]))
-            for i in range(hinges): z = lerp(z0 + .14, z1 - .14, i / (hinges - 1)); bar((s * w, y + .008, z), (s * (w - .26), y + .008, z), .034, .007, 'enamel', .002, up=(0, 1, 0)); cyl((s * (w + .004), y + .012, z), 'z', .012, .07, 'enamel', 10); bolts([(s * (w - q), y + .012, z) for q in (.06, .14, .22)], 'y', 'iron', .007)
+            for i in range(hinges): z = lerp(z0 + .14, z1 - .14, i / (hinges - 1)); Ls = .05 if win else .26; bar((s * w, y + .008, z), (s * (w - Ls), y + .008, z), .034, .007, 'enamel', .002, up=(0, 1, 0)); cyl((s * (w + .004), y + .012, z), 'z', .012, .07, 'enamel', 10); bolts([(s * (w - q), y + .012, z) for q in ((.028,) if win else (.06, .14, .22))], 'y', 'iron', .007)
             if s > 0: cyl((.05, y + .018, hz), 'y', .020, .025, 'nickel', 12); rod([(.05, y + .035, hz), (.05, y + .045, hz - .03), (.05, y + .045, hz - .13)], .009, 'nickel', 8); rod([(.075, y + .012, z0 + .05), (.075, y + .012, z1 - .05)], .007, 'enamel', 7)
         if win:
             with at(node='glass_' + nd): flatsign('glass', (s * (win[0] + win[1]) / 2, y - .012, (win[2] + win[3]) / 2), win[1] - win[0] + .02, win[3] - win[2] + .02, 'y')
@@ -118,7 +118,7 @@ def truck_mail():
     for s, n in ((1, 'door_fl'), (-1, 'door_fr')):
         b.panel(.42, 2.12, 1.50, 1.90, 'decal:mail', side=s); b.panel(.70, 1.84, 1.06, 1.22, 'decal:mail2', side=s)
         with at(node=n): b.panel(-.46, -.12, 1.08, 1.165, 'decal:mail3', side=s)
-    box(0, .9, .665, 1.7, 3.1, .02, 'wood_bed', 0); cabin(b, .60, -.10, 1.02, .685, -.66, 1.32, two=False, gap=.35, sx=.30); box(0, .28, 1.35, 1.7, .025, 1.35, 'wood_x', .004); mirror(b)
+    box(0, 1.24, .668, 1.7, 2.4, .02, 'wood_bed', 0); cabin(b, .60, -.10, 1.02, .685, -.66, 1.32, two=False, gap=.35, sx=.30); box(0, .28, 1.35, 1.7, .025, 1.35, 'wood_x', .004); mirror(b)
     for x, y, r, zz in ((-.5, 1.9, .3, 0), (.3, 2.0, -.4, 0), (.5, 1.4, .8, 0), (-.3, 1.3, .1, 0), (0, 1.75, .9, .17)): sack(x, y, .77 + zz, r, .78, .46, .22, 'canvas_w')
     # roof vents, rear step, drip
     for y in (.6, 1.7): lathe([(.055, 0), (.055, .05), (.11, .055), (.115, .07), (.06, .10), (0, .108)], (0, y, b.roof(0, y) - .01), 'z', 16, 'enamel')
@@ -191,7 +191,7 @@ def bank_car():
     for s, n in ((1, 'door_fl'), (-1, 'door_fr')):
         b.panel(.40, 2.24, .80, 1.12, 'decal:bank', side=s)
         with at(node=n): b.panel(-.42, -.10, .90, .985, 'decal:bank2', side=s)
-    box(0, .9, .665, 1.76, 3.1, .02, 'steel', 0); cabin(b, .60, -.08, 1.02, .685, -.65, 1.36, gap=.35, sx=.30); [box(s * .72, 1.45, .92, .34, 1.7, .05, 'leather', .015) for s in (1, -1)]; [box(s * .72, 1.45, .78, .30, 1.66, .22, 'paint_in', .01) for s in (1, -1)]; [box(x, y_, .75, .50, .34, .18, 'enamel', .02) for x, y_ in ((-.05, 2.1), (.1, 1.7))]
+    box(0, 1.24, .668, 1.74, 2.4, .02, 'steel', 0); cabin(b, .60, -.08, 1.02, .685, -.65, 1.36, gap=.35, sx=.30); [box(s * .72, 1.45, .92, .34, 1.7, .05, 'leather', .015) for s in (1, -1)]; [box(s * .72, 1.45, .78, .30, 1.66, .22, 'paint_in', .01) for s in (1, -1)]; [box(x, y_, .75, .50, .34, .18, 'enamel', .02) for x, y_ in ((-.05, 2.1), (.1, 1.7))]
     lathe([(.07, 0), (.07, .05), (.14, .055), (.145, .075), (.08, .105), (0, .115)], (0, .5, b.roof(0, .5) - .01), 'z', 18, 'paint').move(0, 1.2, 0); box(0, 1.1, b.roof(0, 1.1) + .008, .62, .62, .022, 'paint', .008); lathe([(0, 0), (.05, 0), (.06, .02), (.06, .08), (.045, .10), (0, .105)], (.45, -.45, b.roof(.45, -.45)), 'z', 16, 'nickel'); box(0, 2.68, .50, .95, .24, .03, 'enamel', .008); [bar((s * .36, 2.35, .56), (s * .36, 2.78, .49), .05, .014, 'chassis') for s in (1, -1)]
     tail(.78, 2.575, .74, 'E 90-018', px=-.62); mirror(b); mirror(b, s=-1); EMPTY.update(seat_2=V((.72, 1.3, .95)), seat_3=V((-.72, 1.3, .95)))
     return dict(tags=['truck', 'bank', 'armoured'], note='Riveted plate body, ports with covers, thick glass. trunk = vault door (target for dynamite or keys).', zoom=[(.45, 1.6, .3, (0, 2.3, 1.3), .55), (-1.3, -.9, .25, (-.8, -.3, 1.4), .42)])
@@ -214,7 +214,7 @@ def bus():
     for s in (1, -1):
         for c in cells: k = R_.uniform(.06, .26); patch(lambda u, v: (s * (b.x(lerp(*c, u), lerp(Z[1] - k, Z[1] + .02, v)) - .045), lerp(*c, u), lerp(Z[1] - k, Z[1] + .02, v)), 'cloth', 4, 2, (0, 0, 1.7))
     with at(uv=.6):
-        box(0, 2.45, .80, 2.0, 6.1, .02, 'mat', 0); cabin(b, .62, -.02, 1.10, .82, -.64, 1.40, gap=.36, sx=.32, two=False); EMPTY['seat_1'] = V((-.6, .95, 1.22))
+        box(0, 2.80, .80, 2.0, 5.3, .02, 'mat', 0); cabin(b, .62, -.02, 1.10, .82, -.64, 1.40, gap=.36, sx=.32, two=False); EMPTY['seat_1'] = V((-.6, .95, 1.22))
         def seat(): cushion(.60, 1.0, 1.17, .82, .44, .14, 'leather', .05); cushion(.60, 1.24, 1.50, .82, .11, .62, 'leather', .05, (-.16, 0, 0)); rod([(.22, 1.28, 1.82), (.25, 1.30, 1.86), (.95, 1.30, 1.86), (.98, 1.28, 1.82)], .011, 'nickel', 7, sm=2); [rod([(x, y_, .81), (x, y_, 1.10)], .014, 'iron', 7) for x in (.28, .92) for y_ in (.84, 1.18)]
         g = group(seat); again(g, *[M.Translation((dx, .66 * i, 0)) for i in range(6) for dx in (0, -1.2) if i or dx])
     k = 2
@@ -227,7 +227,7 @@ def bus():
         for i in range(8): y = lerp(ya, yb_, i / 7); rod([(s * .80, y, zt(.8, y) - .01), (s * .80, y, zt(.8, y) + .20)], .010, 'nickel', 7); lathe([(.028, 0), (.026, .01), (.012, .018)], (s * .80, y, zt(.8, y) - .004), 'z', 12, 'nickel')
     for y in (ya, yb_): [rod([(x, y, zt(.8, y) + h_) for x in (-.8, .8)], .011, 'nickel', 8) for h_ in (.10, .20)]
     for i in range(9): box(lerp(-.70, .70, i / 8), (ya + yb_) / 2, zt(.0, 3) + .012 + .0, .05, yb_ - ya, .02, 'oak_y', .004)
-    zr = zt(0, 3) + .025; L = [(-.42, 1.7, .72, .42, .24, 'leather_tan', .1), (.36, 1.75, .66, .40, .20, 'saddle', -.08), (.40, 1.75, .56, .36, .18, 'leather', .1), (-.36, 2.5, .95, .52, .46, 'enamel', .04), (.40, 2.55, .74, .46, .26, 'leather_tan', 1.5), (-.42, 3.35, .62, .40, .20, 'leather', -.2), (.35, 3.45, .80, .46, .24, 'saddle', .06), (-.40, 4.2, .70, .44, .22, 'leather_tan', .15), (.38, 4.25, .64, .42, .20, 'leather', -.12)]
+    zr = zt(0, 3) + .025; L = [(-.42, 1.7, .72, .42, .24, 'hide_tan', .1), (.36, 1.75, .66, .40, .20, 'saddle', -.08), (.40, 1.75, .56, .36, .18, 'hide_blk', .1), (-.36, 2.5, .95, .52, .46, 'enamel', .04), (.40, 2.55, .74, .46, .26, 'hide_tan', 1.5), (-.42, 3.35, .62, .40, .20, 'hide_blk', -.2), (.35, 3.45, .80, .46, .24, 'saddle', .06), (-.40, 4.2, .70, .44, .22, 'hide_tan', .15), (.38, 4.25, .64, .42, .20, 'canvas', -.12)]
     for i, (x, y, l, w, h_, st, r) in enumerate(L): suitcase(x, y, zr + (.20 if i == 2 else 0), l, w, h_, st, r)
     for s in (1, -1): rod([(-.55 + s * .17, Y1 + .045, .80), (-.55 + s * .17, Y1 + .05, 1.6), (-.55 + s * .17, Y1 + .02, 2.30), (-.55 + s * .17, Y1 - .16, 2.56), (-.55 + s * .17, 5.0, 2.60)], .012, 'nickel', 8, sm=3)
     for i in range(6): z = .92 + i * .26; rod([(-.72, Y1 + .047, z), (-.38, Y1 + .047, z)], .010, 'nickel', 8)
@@ -237,5 +237,6 @@ def bus():
     for x in (-.45, .45): lathe([(.026, 0), (.024, .02), (.012, .034), (0, .037)], (x, b.y0 + .16, zt(x, b.y0 + .16) - .01), '-y', 12, 'light_amber')
     bumper(Y1 + .20, .56, .95, 'nickel', .09, .08, arm=.4); tail(.84, Y1 + .02, .84, 'B 1-226', px=.40); mirror(b); mirror(b, s=-1); fender('enamel', [(2.98, .60), (3.02, .80), (3.18, .98), (3.40, 1.06), (3.55, 1.075), (3.70, 1.06), (3.92, .98), (4.08, .80), (4.12, .60)], .98, 1.125, crown=.03, lip=.03)
     return dict(tags=['bus', 'passenger'], note='Parlour coach, 14 passenger seats, roof rack with luggage. Entry door front right.', views=[(-1.1, -1.4, .45), (1.25, 1.3, .7), (1., -.02, .10), (.05, -1., .15)], zoom=[(-1., -.9, .2, (-.6, -.8, 1.4), .42), (.9, .8, .9, (0, 3.2, 2.2), .5)])
-bus.paint = (.018, .040, .125)
+bus.paint = (.013, .029, .082)
+bus.dirt = .6; truck_mail.dirt = .75; truck_oil.dirt = .85; bank_car.dirt = .6
 ALL = dict(truck_moonshine=truck_moonshine, truck_mail=truck_mail, truck_oil=truck_oil, bank_car=bank_car, bus=bus)

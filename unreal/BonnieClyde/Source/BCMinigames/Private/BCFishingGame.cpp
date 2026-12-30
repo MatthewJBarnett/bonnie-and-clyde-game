@@ -67,12 +67,12 @@ void ABCFishingGame::LoadKinds()
 		Kind.MaxPounds = (*Entry)->TryGetNumberField(TEXT("max"), Number) ? static_cast<float>(Number) : 3.f;
 		Kind.Fight = (*Entry)->TryGetNumberField(TEXT("fight"), Number) ? static_cast<float>(Number) : 0.5f;
 		Kind.Share = (*Entry)->TryGetNumberField(TEXT("share"), Number) ? static_cast<float>(Number) : 1.f;
-		const TArray<TSharedPtr<FJsonValue>>* Places = nullptr;
+		const TArray<TSharedPtr<FJsonValue>>* Waters = nullptr;
 		bool bHere = true;
-		if ((*Entry)->TryGetArrayField(TEXT("places"), Places))
+		if ((*Entry)->TryGetArrayField(TEXT("places"), Waters))
 		{
 			bHere = false;
-			for (const TSharedPtr<FJsonValue>& Place : *Places)
+			for (const TSharedPtr<FJsonValue>& Place : *Waters)
 			{
 				const FName Id(*Place->AsString());
 				bHere = bHere || (Near && (Near->Id == Id || Near->Region == Id));

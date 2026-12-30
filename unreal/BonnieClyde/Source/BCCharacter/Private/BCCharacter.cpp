@@ -1666,6 +1666,20 @@ void ABCCharacter::PossessedBy(AController* NewController)
 	BCMovement->bWantsAim = false;
 	BCMovement->bWantsCover = false;
 	BCMovement->bWantsToCrouch = false;
+	if (HasAuthority() && NewController && NewController->IsPlayerController())
+	{
+		// Whatever a mission did to this body while the computer had it, a player gets it whole: visible, solid and free to move.
+		SetActorHiddenInGame(false);
+		SetActorEnableCollision(true);
+		const TSet<FName> Held = Locks;
+		for (const FName Source : Held)
+		{
+			if (Source != TEXT("custody"))
+			{
+				SetMovementLocked(Source, false);
+			}
+		}
+	}
 	IBCCombatantInterface* Combatant = GetCombatant();
 	if (Combatant && NewController && NewController->IsPlayerController())
 	{

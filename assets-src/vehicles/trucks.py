@@ -35,7 +35,7 @@ if __name__ == '__main__':
     ALL = {'truck_flatbed': truck_flatbed, **trucks2.ALL, **trucks3.ALL}; a = sys.argv[1:]; fin = 'final' in a; names = [n for n in a if n in ALL] or list(ALL); geo = 'geo' in a
     for n in names:
         try:
-            fn = ALL[n]; reset(fn.paint); d = fn(); print('=====', n)
+            fn = ALL[n]; reset(fn.paint, getattr(fn, 'dirt', 1.)); d = fn(); print('=====', n)
             if geo: print('tris', sum(len(arrays(p)[1]) * (1 + len(p.dups)) for p in PARTS)); continue
             finish(n, fn.paint, fin, d.get('views'), d.get('size', 4096), d.get('note', ''), d.get('tags', ()), zoom=d.get('zoom', ()), hulls=d.get('hulls', 6))
         except Exception: traceback.print_exc(limit=-6)

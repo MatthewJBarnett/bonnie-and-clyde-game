@@ -749,7 +749,9 @@ def pitched_roof(o, tint, swap, thick, plan):
             x, y = along(plan, side, u)
             yaw = SIDE_YAW[side]
             name = None
-            if family == 'brick':
+            if wall == 'stone' and not half and 'ashlar_parapet' in cat.rows:
+                name = cat.find('ashlar parapet', 'ashlar_parapet')
+            elif family == 'brick':
                 name = cat.find('brick parapet half', 'brick_parapet_plain_h') if half else cat.find('brick parapet ' + style, 'brick_parapet_%s' % (style if side == 'f' else 'plain'), 'brick_parapet_plain')
             elif family == 'stucco' and not half:
                 name = cat.find('stucco parapet', 'stucco_parapet')
@@ -1125,7 +1127,7 @@ def front(o, tint, swap):
                 o.kit(col, hd + depth - 0.3, y, 0, s=(1, 1, height / size[2]))
                 continue
             for a in (0, 45):
-                    o.box('stone', hd + depth - 0.55, y - 0.24, 0, hd + depth - 0.07, y + 0.24, height, yaw=a)
+                o.box('stone', hd + depth - 0.55, y - 0.24, 0, hd + depth - 0.07, y + 0.24, height, yaw=a)
         if cat.has('entablature_stone'):
             m = int(plan.w / plan_.BAY + 0.01)
             for i in range(m):

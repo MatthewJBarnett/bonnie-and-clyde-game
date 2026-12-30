@@ -45,7 +45,7 @@ def opts(**k):
 def anchor(n, *p): S.anch['anchor_' + n] = p
 def col(sx, sy, sz, x=0, y=0, z=0, node='body'): S.cols.append((sx, sy, sz, x, y, z, node))
 def wob(amp, wl=.25, seed=0):
-    r = np.random.default_rng(seed); K = r.normal(0, 6.28 / wl, (5, 3)); ph = r.uniform(0, 6.28, (5, 3)); D = r.normal(0, amp / 2, (5, 3))
+    r = np.random.default_rng(seed); K = r.normal(0, 1, (5, 3)); K *= (6.28 / wl * r.uniform(.5, 1.1, 5) / np.linalg.norm(K, axis=1))[:, None]; ph = r.uniform(0, 6.28, (5, 3)); D = r.normal(0, amp / 2, (5, 3))
     return lambda P: P + sum(np.sin(P @ K[i] + ph[i, 0])[:, None] * D[i] for i in range(5))
 def emit(mat, V, N, UV, F, raw=False, fit=True):
     """F: (n,3) or (n,4) int arrays, or a list of both. UV in metres with u along the grain; raw: final coordinates."""

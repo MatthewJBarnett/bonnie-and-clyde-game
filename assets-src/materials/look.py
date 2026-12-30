@@ -39,6 +39,7 @@ def view(M, W, eye, tgt, fov, size, ball=True):
     I = I.reshape(h, 2, w, 2, 3).mean((1, 3)) * .62; I = (I * (2.51 * I + .03)) / (I * (2.43 * I + .59) + .14); I = np.clip(I, 0, 1); return Image.fromarray((np.where(I <= .0031308, I * 12.92, 1.055 * I ** (1 / 2.4) - .055) * 255 + .5).astype('u1'))
 def load(name, res):
     D = os.path.join(ROOT, 'unreal/BonnieClyde/SourceArt/materials') if res == 4096 else os.path.join(ROOT, '.tmp/matprev'); J = json.load(open(f'{D}/{name}/{name}.json')); g = lambda k: np.asarray(Image.open(f"{D}/{J['maps'][k]}"), 'f4'); c = g('basecolor') / 255; c[..., :3] = np.where(c[..., :3] <= .04045, c[..., :3] / 12.92, ((c[..., :3] + .055) / 1.055) ** 2.4)
+    if 'opacity' in J['maps']: c = np.dstack([c, g('opacity') / 255])
     h = g('height') / 65535 * J['height_m']; return dict(bc=pyramid(c), n=pyramid(g('normal') / 255), orm=pyramid(g('orm') / 255), sh=pyramid(shadow(h, J['size_m'][0])[..., None])), J
 def shot(name, res, size=(800, 600)):
     M, J = load(name, res); W = J['size_m'][0]; a = view(M, W, (0, -1.25 * W, .95 * W), (0, -.05 * W, 0), 50, size); b = view(M, W, (-.16 * W, -.36 * W, .24 * W), (-.12 * W, -.12 * W, 0), 42, size, False); o = Image.new('RGB', (size[0] * 2, size[1])); o.paste(a, (0, 0)); o.paste(b, (size[0], 0)); return o

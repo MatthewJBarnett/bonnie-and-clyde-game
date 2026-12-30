@@ -438,14 +438,14 @@ void ABCGalleryGame::EndPlay(const EEndPlayReason::Type Reason)
 
 void ABCGalleryGame::CosmeticTick(float DeltaSeconds)
 {
-	static const TCHAR* const Models[] = { TEXT("bottle"), TEXT("tin_duck"), TEXT("balloon"), TEXT("plate") };
+	static const TCHAR* const TargetParts[] = { TEXT("bottle"), TEXT("tin_duck"), TEXT("balloon"), TEXT("plate") };
 	const double Now = GetNow();
 	const int32 Kind = FMath::Clamp(static_cast<int32>(State.Kind), 0, 3);
 	const FVector Sizes[] = { FVector(7.5, 7.5, 28.0), FVector(3.0, 26.0, 20.0), FVector(80.0, 80.0, 96.0), FVector(2.0, 46.0, 46.0) };
 	const FLinearColor Colours[] = { BCInk::Dim(BCInk::Good, 0.4f), BCInk::Brass, BCInk::Paper, BCInk::Paper };
 	for (int32 Target = 0; Target < State.Count; ++Target)
 	{
-		UStaticMeshComponent* Mesh = Piece(FName(TEXT("target"), Target + 1), TEXT("gallery"), Models[Kind], Sizes[Kind], Colours[Kind]);
+		UStaticMeshComponent* Mesh = Piece(FName(TEXT("target"), Target + 1), TEXT("gallery"), TargetParts[Kind], Sizes[Kind], Colours[Kind]);
 		FVector At;
 		const bool bThere = GetTarget(Target, Now, At);
 		const FBCGalleryHit* Hit = State.Hits.FindByPredicate([Target](const FBCGalleryHit& Other) { return Other.Target == Target; });

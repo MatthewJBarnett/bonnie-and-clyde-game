@@ -232,7 +232,8 @@ def job_stone():
     stone('s_concrete', {'concrete': ('a49d90', '8c8578', '7a7468'), 'plaster': ('e6dcc6', 'd6caae', 'bcae92')}, seed=141, rough=.84, speck=1., bump=1.)
 def job_plain():
     plain('x_paper', {'paper': ('efe4c6', 'dccda6'), 'paper_white': ('f3eee0', 'e4dcc6'), 'card': ('b9945f', 'a07c4a'), 'cardgrey': ('9b9182', '857b6c'), 'wax': ('eadfbf', 'd8c89c'), 'cork': ('b98f5e', '8a6238'), 'bread': ('c08a48', '8f5a28'), 'soapbar': ('d9b65a', 'c49a3e')}, rough=.82, grain=.6, scratch=.1, mott=.08)
-    plain('x_hard', {'bakelite': ('241612', '160e0c'), 'rubber': ('2a2725', '1f1c1b'), 'ivory': ('f0e5c8', 'd9c798'), 'celluloid': ('d8b070', '9a5f2c'), 'enam_red': ('a02a1e', '8a2218'), 'black': ('1a1816', '121110'), 'button_white': ('ece6d6', 'dcd4c0'), 'linoleum': ('7d5a3e', '6a4a32')}, seed=161, rough=.24, grain=.25, scratch=.7)
+    plain('x_hard', {'bakelite': ('241612', '160e0c'), 'ivory': ('f0e5c8', 'd9c798'), 'celluloid': ('d8b070', '9a5f2c'), 'enam_red': ('a02a1e', '8a2218'), 'black': ('1a1816', '121110'), 'button_white': ('ece6d6', 'dcd4c0'), 'linoleum': ('7d5a3e', '6a4a32')}, seed=161, rough=.24, grain=.25, scratch=.7)
+    plain('x_rubber', {'rubber': ('322f2c', '262321')}, seed=163, rough=.78, grain=.6, scratch=.5)
     plain('x_glass', {'g_brown': ('6b3a14', '5c3010'), 'g_green': ('2f5a34', '284e2c'), 'g_clear': ('b9c4bc', 'aab6ae'), 'g_amber': ('a8641e', '985816'), 'g_blue': ('2a4a7c', '24406c'), 'g_red': ('8e1c18', '7c1814'), 'g_ink': ('12161c', '0c1014'), 'milkglass': ('f0ede2', 'e6e2d4')}, seed=162, rough=.05, grain=.02, scratch=.2)
 JOBS = {k[4:]: v for k, v in list(globals().items()) if k.startswith('job_')}
 def finish():

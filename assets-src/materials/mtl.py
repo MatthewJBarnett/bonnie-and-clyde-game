@@ -146,8 +146,8 @@ def save(col, rough, metal=0., detail=None, h=None, ao=None, reach=.03, alpha=No
         for k in (q, q - 5, q - 10, q - 15, q - 20, q - 26):      # the finest quality that fits the size budget
             im.save(f + x, quality=k, subsampling=0)
             if os.path.getsize(f + x) <= cap: break
-    if alpha is None: jpg(to8(s), '_basecolor.jpg', 92, 4.6)
-    else: Image.fromarray(np.dstack([to8(s), (np.clip(alpha, 0, 1) * 255 + .5).astype('u1')])).save(f + '_basecolor.png', compress_level=7)
+    jpg(to8(s), '_basecolor.jpg', 92, 4.6)
+    if alpha is not None: Image.fromarray(np.clip(alpha * 255 + dit[..., 0], 0, 255).astype('u1')).save(f + '_opacity.jpg', quality=88)
     jpg(to8(n * .5 + .5 - .5 / 255), '_normal.jpg', 92, 5.2); jpg(to8(np.stack([ao, rough, metal], -1) - .3 / 255), '_orm.jpg', 87, 2.2)
     lo, hi = float(np.quantile(H, .0005)), float(np.quantile(H, .9995)); 
     for k in (2048, 1024):                      # relief changes slowly; 2048 where that stays small

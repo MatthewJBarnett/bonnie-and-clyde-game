@@ -17,7 +17,7 @@ Files: `BCBuilding*` in `Source/BCWorldGen`, `BCCore/Public/Interfaces/BCBuildin
 
 Everything is decided by seeds from the lot ids, so every machine and every run gives the same town. **Run the check with `--write` again whenever `lots.json` changes.**
 
-Now: 1708 buildings, 1153 enterable (Dallas 289 of 640; every building of the small towns and the country, except privies), 9340 rooms on up to five walkable storeys plus cellars, 9843 doors, 38,300 markers, 13,500 lamps. No loading: interiors stand in place.
+Now: 1708 buildings, 1153 enterable (Dallas 289 of 640; every building of the small towns and the country, except privies), 9340 rooms on up to five walkable storeys plus cellars, 9843 doors, 38,100 markers, 13,500 lamps. No loading: interiors stand in place.
 Walkable upper floors have a stair in the same shaft on each storey. Higher storeys of city blocks are shells with shallow furnished rooms behind the glass.
 
 ### The offline check
@@ -55,6 +55,7 @@ Materials: custom primitive data 0 (sheltered) on interiors, 1 (dirt) for soot, 
 Uses, walls, storeys and share of enterable buildings per district: `DISTRICTS`. Hours: `HOURS`. Shop names: `SHOP_NAMES`, `ELLUM_NAMES`. Furniture sizes: `ITEMS`; other names for models: `ALIAS`. Yard things: `YARD`. Lamps: `LAMPS`. Draw distances: `CULL` in `world_buildings.py`. Door speed, health and reach: top of `BCBuildingDoor.cpp`.
 
 ## What artists should know
+- Signs come from the kit's `signs.json` by their text; a name that is not there is written in block letters made of strokes. The kit was checked piece by piece in a software renderer: walls, corners, shopfronts, roofs, porches, columns and signs meet as `KIT.md` says.
 - Names are found by themselves when a model appears in a `catalog.json`. `python3 Content/Python/bc/world_buildings_pieces.py` prints what is missing, most wanted first.
 - Hanging lamps: origin at the ceiling. Wall things: origin at the back. Table lamps and clutter: origin at the bottom. A street lamp should have a socket `lamp`.
 - Parts called `door_*` move, `window_*` break.

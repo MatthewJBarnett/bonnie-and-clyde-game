@@ -6,6 +6,7 @@ DUST = (.31, .225, .145)   # pale road dust
 MUD = (.105, .066, .040)
 OUT = {}      # material name -> sockets used when baking
 SPEC = {}
+DIRT = [1.]   # per vehicle: 0 = just washed, 1 = working truck
 PAINT = [(.05, .06, .05)]
 
 def spec(name, **k): SPEC[name] = k; return name
@@ -23,7 +24,7 @@ for n, k in {
  'oilpaint': dict(col=(.02, .019, .018), rough=.32, var=.3, dust=.5, hz=1.),
  'castal': dict(col=(.38, .375, .36), rough=.48, metal=.85, var=.25, dust=.35, bump=.2, bs=300),
  'finned': dict(col=(.05, .05, .05), rough=.6, metal=.3, var=.3, dust=.4, rust=.15, bump=.15, bs=200),
- 'enamel': dict(col=(.0085, .0085, .009), rough=.20, var=.2, edge=(.14, .085, .055), ea=.7, dust=.66, chip=.8, fade=.15, rust=.02),
+ 'enamel': dict(col=(.0085, .0085, .009), rough=.20, var=.2, edge=(.14, .085, .055), ea=.7, dust=.60, hz=.75, chip=.8, fade=.12, rust=.02),
  'chassis': dict(col=(.02, .019, .018), rough=.72, var=.3, edge=(.12, .08, .05), dust=.85, hz=1.3, rust=.35, bump=.15),
  'iron': dict(col=(.045, .042, .04), rough=.62, metal=.35, var=.3, edge=(.22, .19, .17), dust=.45, rust=.3, bump=.25, bs=90),
  'steel': dict(col=(.42, .41, .40), rough=.42, metal=.9, var=.2, dust=.35, rust=.18),
@@ -39,6 +40,8 @@ for n, k in {
  'mat': dict(col=(.03, .028, .026), rough=.92, var=.3, dust=.75, hz=2.5, bump=.2, bs=160),
  'leather': dict(col=(.045, .026, .017), rough=.5, var=.35, vs=9, edge=(.16, .10, .06), dust=.2, kind='pleat', bump=.10, bs=140),
  'leather_tan': dict(col=(.19, .092, .04), rough=.55, var=.35, vs=8, edge=(.30, .19, .10), dust=.2, kind='pleat', bump=.10, bs=140),
+ 'hide_tan': dict(col=(.21, .105, .045), rough=.5, var=.4, vs=7, edge=(.34, .22, .12), dust=.2, bump=.10, bs=140, chip=.3),
+ 'hide_blk': dict(col=(.03, .026, .023), rough=.45, var=.4, vs=7, edge=(.14, .09, .06), dust=.25, bump=.12, bs=140, chip=.3),
  'saddle': dict(col=(.10, .042, .018), rough=.45, var=.4, vs=9, edge=(.20, .11, .06), dust=.2, bump=.10, bs=140),
  'canvas': dict(col=(.155, .145, .092), rough=.95, var=.28, vs=4, dust=.45, hz=3.2, bump=.12, bs=240, kind='canvas'),
  'canvas_w': dict(col=(.42, .37, .27), rough=.95, var=.25, vs=4, dust=.4, hz=3.2, bump=.12, bs=240, kind='canvas'),
@@ -59,7 +62,7 @@ for n, k in {
  'tread': dict(kind='tread', col=(.028, .027, .026), rough=.88, var=.2, dust=.8, hz=1.2),
  'hay': dict(kind='wood', col=(.55, .40, .15), rough=.95, grain='x', dust=.1, bump=1., var=.6),
  'white': dict(col=(.72, .69, .60), rough=.4, var=.08, edge=(.3, .22, .15), dust=.45, rust=.08),
- 'cloth': dict(col=(.30, .27, .22), rough=.95, var=.15, dust=.1, bump=.15, bs=200),
+ 'cloth': dict(col=(.17, .15, .12), rough=.95, var=.15, dust=.1, bump=.15, bs=200),
 }.items(): spec(n, **k)
 
 class G:
@@ -88,7 +91,7 @@ def style(name):
     """Returns the preview material for a style, building it once."""
     m = bpy.data.materials.get('st_' + name)
     if m: return m
-    k = {**B, **SPEC[name]}; m = bpy.data.materials.new('st_' + name)
+    k = {**B, **SPEC[name]}; q = DIRT[0]; k.update(dust=k['dust'] * q, chip=k['chip'] * min(1, q * 1.1), ea=k['ea'] * min(1, .2 + q), fade=k['fade'] * q, rust=k['rust'] * min(1, .3 + q)); m = bpy.data.materials.new('st_' + name)
     if not m.node_tree: m.use_nodes = True
     g = G(m); b = principled(m); g.co = co0 = g.n('ShaderNodeTexCoord').outputs['Object']
     sx = g.n('ShaderNodeSeparateXYZ'); g.put(sx.inputs[0], g.co); X, Y, Z = sx.outputs
@@ -125,7 +128,7 @@ def style(name):
     nf = M_('ADD', M_('MULTIPLY', dn, .45), M_('MULTIPLY', d2, .55)); nw = g.ramp(nf, .22, .80)
     d = M_('ADD', M_('ADD', .06, M_('MULTIPLY', nw, .12)), M_('MULTIPLY', M_('POWER', low, 1.4), M_('ADD', .32, M_('MULTIPLY', nw, .62)))); d = M_('ADD', d, M_('MULTIPLY', g.ramp(up, .55, 1.), M_('ADD', .16, M_('MULTIPLY', nw, .36)))); d = M_('ADD', d, M_('MULTIPLY', M_('MULTIPLY', g.ramp(st, .54, .78), side), M_('ADD', .07, M_('MULTIPLY', low, .22)))); d = M_('MULTIPLY', d, k['dust'], True)
     c = g.mix(M_('MULTIPLY', d, .92), c, g.mix(d2, tuple(q * .72 for q in DUST), tuple(q * 1.15 for q in DUST))); r = g.fmix(M_('POWER', d, .6), r, .93); me = g.fmix(d, me, 0.)
-    sp = M_('ADD', g.noise(105., 2), M_('MULTIPLY', M_('SUBTRACT', g.noise(9., 4), .5), .35)); sp = M_('MULTIPLY', M_('MULTIPLY', g.ramp(sp, .715, .735), g.ramp(Z, .95 if k['dust'] < 1 else 1.2, .3)), min(1., k['dust'] * 1.3)); c = g.mix(sp, c, g.mix(d2, MUD, tuple(q * .7 for q in DUST))); r = g.fmix(sp, r, .95); me = g.fmix(sp, me, 0.); d = M_('MAXIMUM', d, sp)
+    sp = M_('ADD', g.noise(105., 2), M_('MULTIPLY', M_('SUBTRACT', g.noise(9., 4), .5), .35)); sp = M_('MULTIPLY', M_('MULTIPLY', g.ramp(sp, .715, .735), g.ramp(Z, .95, .3)), min(1., k['dust'] * 1.3)); c = g.mix(sp, c, g.mix(d2, MUD, tuple(q * .7 for q in DUST))); r = g.fmix(sp, r, .95); me = g.fmix(sp, me, 0.); d = M_('MAXIMUM', d, sp)
     if k['bump']: hh = g.noise(k['bs'], 4); h = M_('ADD', h, M_('MULTIPLY', hh, .35)) if h is not None else hh
     if h is not None:
         bp = g.n('ShaderNodeBump'); bp.inputs['Strength'].default_value = {'pleat': .8, 'wood': .9}.get(kind, min(1, k['bump'] * 2.2)); bp.inputs['Distance'].default_value = {'pleat': .012, 'canvas': .012, 'wood': .0022}.get(kind, .003); g.put(bp.inputs['Height'], h); g.put(b.inputs['Normal'], bp.outputs[0])

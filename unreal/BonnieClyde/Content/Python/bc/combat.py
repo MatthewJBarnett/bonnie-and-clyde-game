@@ -219,7 +219,8 @@ def particle(name, code, mode):
     alpha = custom(material, code, FLOAT1, {'UV': uv, 'Data': data})
     # Clouds melt into walls and ground instead of being cut off by them.
     soft = node(material, unreal.MaterialExpressionDepthFade, -150, 0, fade_distance_default=30.0 if name != 'gas' else 80.0)
-    MEL.connect_material_expressions(alpha, '', soft, 'Opacity')
+    # An empty name is the first input, the opacity.
+    MEL.connect_material_expressions(alpha, '', soft, '')
     shade = custom(material, PUFF_SHADE, FLOAT3, {'UV': uv, 'Data': data, 'Tint': tint}, -400, 300)
     MEL.connect_material_property(shade, '', MP.MP_BASE_COLOR)
     MEL.connect_material_property(soft, '', MP.MP_OPACITY)
@@ -292,6 +293,17 @@ def find_meshes():
     return found
 
 
+def find_models():
+    """Model assets with moving pieces, DA_<name> in a folder with "weapon" in its path, by lower-case name."""
+    found = {}
+    registry = unreal.AssetRegistryHelpers.get_asset_registry()
+    for data in registry.get_assets_by_path('/Game/Generated', recursive=True):
+        name = str(data.asset_name).lower()
+        if str(data.asset_class_path.asset_name) == 'BCModelAsset' and name.startswith('da_') and 'weapon' in str(data.package_path).lower():
+            found[name[3:]] = data
+    return found
+
+
 def fill_visuals(particles, decals, breaks):
     path = ROOT + '/DA_CombatVisuals'
     cls = unreal.load_class(None, '/Script/BCCombat.BCCombatVisuals')
@@ -325,6 +337,8 @@ def fill_visuals(particles, decals, breaks):
                 systems[asset.get_name()[3:]] = asset
 
     visuals.set_editor_property('weapon_meshes', weapons)
+    models = find_models()
+    visuals.set_editor_property('weapon_models', {name: models[name].get_asset() for name in WEAPONS if name in models})
     visuals.set_editor_property('casing_meshes', casings)
     visuals.set_editor_property('particle_materials', particles)
     visuals.set_editor_property('decals', decals)

@@ -2,6 +2,7 @@
 
 #include "Components/ActorComponent.h"
 #include "CoreMinimal.h"
+#include "GameFramework/Pawn.h"
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCUIInterface.h"
 #include "BCWalletComponent.generated.h"
@@ -78,6 +79,8 @@ public:
 	/** A sound for this player alone. */
 	void SendCue(FName Cue);
 	void RestoreItems(const TArray<FBCItemStack>& NewItems, const TArray<FName>& NewOutfits, float NewVest);
+	void SetVest(float Health);
+	void SetSleep(float Until);
 	ABCPlayerState* GetPlayer() const;
 	APawn* GetPerson() const;
 
@@ -88,6 +91,8 @@ public:
 	/** Server: the hotel this player has paid for, until this hour of the game. */
 	FName RoomPlace;
 	double RoomUntil = 0.0;
+	/** Server: the body that wears the vest and has been woken up. */
+	TWeakObjectPtr<APawn> KnownPerson;
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 

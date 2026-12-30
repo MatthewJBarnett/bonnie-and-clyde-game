@@ -27,6 +27,8 @@ function jobs() {
   for (const id of ['menu', 'finale', 'sorrow', 'romance', 'explore', 'town', 'speakeasy', 'blues', 'church', 'newsreel']) list.push({ id: 'mus_' + id, kind: 'music', piece: id, power: .5, cost: 40 });
   for (const [id, [lo, hi]] of Object.entries(TWICE)) { list.push({ id: `mus_${id}_lo`, kind: 'music', piece: id, power: lo, cost: 40 }); list.push({ id: `mus_${id}_hi`, kind: 'music', piece: id, power: hi, cost: 40 }); }
   for (const id of ['passed', 'failed', 'discovery', 'chapter', 'busted', 'star', 'evaded']) list.push({ id: 'sting_' + id, kind: 'sting', piece: id, cost: 3 });
+  // Recorded lines of dialogue, see line-id.mjs
+  if (fs.existsSync(OWN)) for (const f of fs.readdirSync(OWN)) if (/^vo_[0-9a-f]{8}\.wav$/.test(f)) list.push({ id: f.slice(0, -4), kind: 'line', cost: .1 });
   return list;
 }
 
@@ -38,7 +40,7 @@ function level(ch, target, loop) {
 
 /** Different takes one after another, crossfaded, and closed into one long loop. */
 function chain(name, takes) {
-  const x = Math.round(.9 * SR), parts = takes.map(v => raw(name, v)), step = parts[0].length - x, o = new Float32Array(step * parts.length);
+  const x = Math.round(.9 * SR), parts = takes.map(v => h.hp(raw(name, v), 24)), step = parts[0].length - x, o = new Float32Array(step * parts.length);
   parts.forEach((p, i) => { const g = 1 / (rms(p) * 12); for (let j = 0; j < p.length; j++) { const e = j < x ? Math.sqrt(j / x) : j >= step ? Math.sqrt((p.length - j) / x) : 1; o[(i * step + j) % o.length] += p[j] * e * g; } });
   return o;
 }

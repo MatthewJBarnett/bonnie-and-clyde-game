@@ -63,6 +63,9 @@ struct FBCEffectsDef
 
 	bool IsEmpty() const;
 	void Append(const FBCEffectsDef& Other);
+	/** For saved games: the same fields as in the content files. */
+	TSharedRef<FJsonObject> ToJson() const;
+	static FBCEffectsDef FromJson(const TSharedPtr<FJsonObject>& Object);
 };
 
 enum class EBCSpawnType : uint8 { Person, Vehicle, Prop, Pickup };

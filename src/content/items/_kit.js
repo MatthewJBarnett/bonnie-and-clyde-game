@@ -20,7 +20,8 @@ export function items(kind,text,base={}){const out=[];
    const c=l.split('|').map(x=>x.trim());if(c.length!==9)throw Error(c.length+' columns, not 9');
    const[id,name,price,sell,kg,stack,effect,tags,desc]=c,t=pairs(tags),e=pairs(effect);if(!/^[a-z][a-z0-9_]*$/.test(id)||!desc)throw Error('id or description');
    const{from,until,as,shape,...rest}=t,legal=rest.illegal?'illegal':rest.quiet?'quiet':'open';delete rest.illegal;delete rest.quiet;
-   out.push({id,name,kind,price:num(price),sell:num(sell),weight:num(kg),stack:num(stack,1),effect:Object.keys(e).length?e:null,tags:Object.keys(rest),legal,
+   const worn=(kind==='food'||kind==='drink'||kind==='paper')&&!['staple','trade','feed','liquor','hot','keep_value'].some(k=>rest[k]); // nobody buys half a sandwich back
+   out.push({id,name,kind,price:num(price),sell:worn?0:num(sell),weight:num(kg),stack:num(stack,1),effect:Object.keys(e).length?e:null,tags:Object.keys(rest),legal,
     ...(from?{from}:{}),...(until?{until}:{}),...(as?{as}:{}),icon:KINDS[kind][0],shape:shape||KINDS[kind][1],desc,...base})
   }catch(x){problems.push(`${kind}: ${x.message}: ${l.slice(0,70)}`)}}
  return out}

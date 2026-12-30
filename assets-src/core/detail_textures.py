@@ -128,7 +128,7 @@ def main():
         np.maximum.at(pores, ((int(y * N) + iy) % N, (int(x * N) + ix) % N), np.exp(-(ix ** 2 + iy ** 2) / rng.uniform(2, 8)))
     save_normal('T_BC_SkinN', plate * 1.1 - pores * 1.6 + .15 * noise(.8, 60), .8)
 
-    for name, colour in dict(T_BC_White=(255, 255, 255), T_BC_Black=(0, 0, 0), T_BC_FlatN=(128, 128, 255), T_BC_DefaultORM=(255, 178, 0)).items():
+    for name, colour in dict(T_BC_White=(255, 255, 255), T_BC_Black=(0, 0, 0), T_BC_FlatN=(128, 128, 255), T_BC_DefaultORM=(255, 178, 0), T_BC_UnitORM=(255, 255, 255)).items():
         Image.new('RGB', (16, 16), colour).save(os.path.join(OUT, name + '.png'))
 
 

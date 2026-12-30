@@ -75,6 +75,7 @@ protected:
 	virtual void HandleAct(int32 Seat, const FBCMinigameAct& Act) override;
 	virtual void OnJoined(int32 Seat) override;
 	virtual void OnLeft(int32 Seat) override;
+	virtual void OnDeadline() override { EndGame(); }
 	virtual void CosmeticTick(float DeltaSeconds) override;
 	virtual void MarkState() override;
 	virtual int32 GetChair(int32 Seat) const override;

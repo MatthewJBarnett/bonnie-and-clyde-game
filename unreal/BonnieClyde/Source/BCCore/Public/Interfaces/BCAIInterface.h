@@ -79,6 +79,22 @@ struct FBCAISpawn
 	UPROPERTY(BlueprintReadWrite, Category = "AI") int32 Seed = 0;
 };
 
+/** A car of the ambient traffic, which is not an actor anybody else can find. For engine sound, horns and steam on this machine. */
+USTRUCT(BlueprintType)
+struct FBCAITrafficCar
+{
+	GENERATED_BODY()
+
+	/** The same car keeps its number while it is near. */
+	UPROPERTY(BlueprintReadOnly, Category = "AI") int32 Id = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "AI") FName Model;
+	UPROPERTY(BlueprintReadOnly, Category = "AI") FVector Location = FVector::ZeroVector;
+	UPROPERTY(BlueprintReadOnly, Category = "AI") FVector Velocity = FVector::ZeroVector;
+	UPROPERTY(BlueprintReadOnly, Category = "AI") bool bHorn = false;
+	/** Standing at the side with the engine boiling. */
+	UPROPERTY(BlueprintReadOnly, Category = "AI") bool bBroken = false;
+};
+
 UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))
 class UBCAIPerson : public UInterface
 {
@@ -211,6 +227,8 @@ public:
 	virtual bool FindRoadPoint(const FVector& Near, float MaxDistance, FTransform& OutTransform) const = 0;
 	/** Any machine. */
 	virtual bool FindRoadRoute(const FVector& From, const FVector& To, TArray<FVector>& OutPoints) const = 0;
+	/** Any machine with a screen. Moving ambient cars within Radius of a point; real vehicles are found through BCVehicles. */
+	virtual void GetTraffic(const FVector& Position, float Radius, TArray<FBCAITrafficCar>& Out) const = 0;
 	/** Traffic stops short of this place and new cars take other roads. Seconds 0 opens it again. */
 	virtual void CloseRoad(const FVector& Position, float Radius, float Seconds) = 0;
 	virtual APawn* SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver) = 0;

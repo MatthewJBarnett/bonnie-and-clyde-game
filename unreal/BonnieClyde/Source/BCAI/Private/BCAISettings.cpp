@@ -3,9 +3,10 @@
 #include "Animation/AnimBank.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimSequence.h"
+#include "BCModelAsset.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
-#include "GameFramework/Pawn.h"
+#include "Materials/MaterialInterface.h"
 
 int32 UBCPopulationAsset::FindLook(FName Id) const
 {

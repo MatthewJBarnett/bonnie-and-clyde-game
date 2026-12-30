@@ -7,6 +7,7 @@
 #include "BCLifeStateComponent.generated.h"
 
 class FBCLifeData;
+class FJsonObject;
 struct FBCInteractTarget;
 class UBCLifeSubsystem;
 
@@ -40,6 +41,8 @@ public:
 	/** The papers a fact appears in, as text. */
 	FBCNewsStory Compose(const FBCPublicFact& Fact, FName PaperTown) const;
 	FString ComposeRadio(const FBCPublicFact& Fact) const;
+	/** Whether an entry of missions.json has a story for the papers. */
+	static bool HasNews(const FJsonObject& Mission);
 
 	// ---- IBCLifeInterface
 	virtual FBCLifeChanged& OnWorldChanged() override { return WorldChanged; }
@@ -89,6 +92,8 @@ private:
 	UBCLifeSubsystem* GetServer() const;
 	void AnnounceFacts();
 	double Now() const;
+	FString WhoText(const FBCPublicFact& Fact) const;
+	FBCNewsStory MissionStory(const FBCPublicFact& Fact) const;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Places) TArray<FBCPlaceState> Places;
 	UPROPERTY(ReplicatedUsing = OnRep_Facts) TArray<FBCPublicFact> Facts;
@@ -98,6 +103,9 @@ private:
 	mutable TSharedPtr<FBCLifeData> Data;
 	TMap<FName, TArray<FBCLifeSpot>> Spots;
 	FBCLifeChanged WorldChanged;
+	/** Entry of residents.json as it is lived now. */
+	FName StageOf(FName ResidentId) const;
+
 	int32 LastFactAnnounced = 0;
 	int32 LastDayAnnounced = -1;
 };

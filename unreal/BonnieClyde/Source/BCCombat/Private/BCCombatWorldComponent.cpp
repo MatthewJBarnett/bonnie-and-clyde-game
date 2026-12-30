@@ -94,8 +94,13 @@ void UBCCombatWorldComponent::OnHazardArrived(const FBCHazard& Hazard)
 {
 	UBCCombatFXSubsystem* FX = UBCCombatFXSubsystem::Get(this);
 	const UBCCombatSubsystem* Combat = GetWorld() ? GetWorld()->GetSubsystem<UBCCombatSubsystem>() : nullptr;
-	if (!FX || !Combat || Hazard.Kind != EBCHazardKind::Blast)
+	if (!FX || !Combat)
 	{
+		return;
+	}
+	if (Hazard.Kind != EBCHazardKind::Blast)
+	{
+		Raise(GetWorld(), BCTags::Event_CombatFX_Hazard, nullptr, nullptr, Hazard.Location, Hazard.Kind == EBCHazardKind::Fire ? FName(TEXT("fire")) : FName(TEXT("gas")), Hazard.Radius * 0.01f);
 		return;
 	}
 	if (Combat->GetServerTime() - Hazard.Start < 1.5)
@@ -503,7 +508,7 @@ void UBCCombatWorldComponent::ServerStep(double Time)
 		FCollisionObjectQueryParams Objects;
 		Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
 		Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
-	Objects.AddObjectTypesToQuery(BCCollision::Projectile);
+		Objects.AddObjectTypesToQuery(BCCollision::Projectile);
 		Objects.AddObjectTypesToQuery(ECC_Vehicle);
 		GetWorld()->OverlapMultiByObjectType(Overlaps, Hazard.Location, FQuat::Identity, Objects, FCollisionShape::MakeSphere(Radius), FCollisionQueryParams(FName(TEXT("BCFireArea")), false));
 		TSet<AActor*> Seen;
@@ -590,6 +595,11 @@ void UBCCombatWorldComponent::Spread(int32 Index, double Time)
 
 void UBCCombatWorldComponent::Draw(float DeltaTime, double Time)
 {
+	if (GetNetMode() == NM_DedicatedServer)
+	{
+		// Nobody looks at this screen: the first controller belongs to a player far away.
+		return;
+	}
 	UBCCombatFXSubsystem* FX = UBCCombatFXSubsystem::Get(this);
 	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
 	if (!FX || !Viewer)

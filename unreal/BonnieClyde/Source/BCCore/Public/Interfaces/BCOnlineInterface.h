@@ -96,7 +96,7 @@ class UBCSaveable : public UInterface
 /**
  * Implement this on a component of the game state, on the game state, or on a world or game instance subsystem, and your state is in every saved game,
  * and in the copy each player holds in case the host disappears. Nothing to register.
- * Called on the server, about every ten seconds: be quick, and write the same text for the same state, because only sections that changed are sent.
+ * Called on the server, for the world about every ten seconds and for each player every second: be quick, and write the same text for the same state, because only sections that changed are sent.
  * Keep the text small: aim below 8 KB. Text is usually JSON.
  */
 class IBCSaveable

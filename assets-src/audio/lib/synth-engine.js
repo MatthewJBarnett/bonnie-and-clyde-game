@@ -18,7 +18,7 @@ export function createEngineSfx(){
   const w=Math.round(pw*7*h.sr),shape=new Float32Array(w);for(let i=0;i<w;i++){const t=i/h.sr;shape[i]=(1-Math.exp(-t/(pw*(on?.1:.35))))*Math.exp(-t/pw)-.35*Math.exp(-Math.pow((t-pw*3.4)/(pw*1.2),2))}
   const gs=[];for(let q=0;q<5;q++)gs.push(h.ex(h.wn(pw*8,r),pw*1.7,pw*.3));
   const tp=[];for(let q=0;q<4;q++)tp.push(h.modal(.02,[[r.range(1700,2300),.0022,1],[r.range(3300,4600),.0014,.8]]));
-  for(let rep=0;rep<2;rep++)for(let c=0;c<n;c++)for(let f=0;f<p.fire.length;f++){const i=c*p.fire.length+f,t=Math.max(0,rep*D+(c+p.fire[f][0]/720)*cyc+jit[i]),a=p.fire[f][1]*lvl[i];h.mix(two,shape,a,t);h.mix(gas,gs[i%5],a*a,t);h.mix(mech,tp[f%4],.5+.5*p.fire[f][1],t+cyc*.02);h.mix(mech,tp[(f+2)%4],.4,t+cyc*.055)}
+  for(let rep=0;rep<3;rep++)for(let c=0;c<n;c++)for(let f=0;f<p.fire.length;f++){const i=c*p.fire.length+f,t=Math.max(0,rep*D+(c+p.fire[f][0]/720)*cyc+jit[i]),a=p.fire[f][1]*lvl[i];h.mix(two,shape,a,t);h.mix(gas,gs[i%5],a*a,t);h.mix(mech,tp[f%4],.5+.5*p.fire[f][1],t+cyc*.02);h.mix(mech,tp[(f+2)%4],.4,t+cyc*.055)}
   const o=h.z(D*2+.001);for(const[f,q,a]of p.pipe)h.mix(o,h.bp(two.slice(),f*(on?1:.94),q),a*1.6);h.mix(o,h.lp(two.slice(),on?1700:700),on?.55:.4);
   h.sat(o,p.drive*(on?1:.6));h.mix(o,h.bp(gas,on?1250:800,.5),on?.5:.22);h.mix(o,mech,p.tap*(on?.6:.8));
   const wf=Math.max(1,Math.round(rpm/60*p.wt*D))/D,wh=h.osc(D*2,wf,'tri');h.mix(wh,h.osc(D*2,Math.round(wf*2.01*D)/D),.4);h.mix(o,wh,p.whine*(on?.6:.8));

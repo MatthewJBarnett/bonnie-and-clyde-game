@@ -11,6 +11,7 @@ Written, not compiled. Only the fracture code (`BCFracture.cpp`) has been run, i
 | `BCCombatWorldComponent` | On the game state: fires, gas, blasts, damage to anything |
 | `BCDestructible`, `BCFracture` | Windows, doors, crates, walls |
 | `BCThrownItem`, `BCWeaponPickup` | Things in the air and on the ground |
+| `BCWeaponParts` | Slides, bolts, pumps, cylinders, magazines and barrels that move |
 | `BCCombatFXSubsystem`, `BCCombatVisuals` | Everything seen. Local, absent on a dedicated server |
 | `Content/Python/bc/combat.py` | 12 particle materials, 15 decals, 3 broken-surface materials, `DA_CombatVisuals` |
 
@@ -22,7 +23,7 @@ Written, not compiled. Only the fracture code (`BCFracture.cpp`) has been run, i
 
 **Cover.** From `IBCCombatPawnInterface::GetCoverInfo`, or found by tracing. The shot starts above or beside the cover. Blind fire widens the cone (x2.4 + 2 degrees). An explosion through a wall does 22%.
 
-**Not included**: moving slides, bolts and magazines on the held gun; the model is one piece.
+**Moving pieces.** The importer splits a weapon into `SM_<id>` (the body) and one mesh for each node; `DA_<id>` holds their places. `combat.py` puts both into `DA_CombatVisuals`. `BCWeaponParts` moves the nodes `slide bolt pump cylinder hammer trigger magazine barrels` from the time of the last shot and of the reload; other nodes stay where they are. The sockets `muzzle`, `eject` and `hand_l` are used when present, and the left hand follows the pump. Only the owner and the server see a pistol locked open on an empty magazine. Not included: the thumbed hammers of the sawed-off gun, the revolver's cylinder swinging out, a visible stick magazine or cut-down BAR.
 
 ## Interface (`Interfaces/BCCombatInterface.h`)
 - `IBCCombatantInterface::Get(Actor)`: input on the controlling machine, state everywhere, changes on the server. Null for the first moments of a life.
@@ -37,7 +38,7 @@ Written, not compiled. Only the fracture code (`BCFracture.cpp`) has been run, i
 ### What others must provide
 - **World builders**: component tag `BCBreak.Window`, `BCBreak.Door`, `BCBreak.Crate` or `BCBreak.Wall` on static or instanced mesh components that may break. The pivot can be anywhere; the mesh should be box-shaped.
 - **Doors** drawn from `buildings.json` belong to BCInteraction. Only tagged meshes and placed `ABCDestructible` actors break here.
-- **Art**: weapon meshes imported as one static mesh each, named as the weapon id, in a folder containing `weapon`; optional sockets `muzzle` (weapon), `weapon` and `back` (skeleton).
+- **Art**: weapons imported with `BCGlbImporter`, named as the weapon id, in a folder containing `weapon`; optional sockets `muzzle` (weapon), `weapon` and `back` (skeleton).
 - **Environment**: `SetWeather(wetness, wind)`; without it a light breeze blows and everything is dry.
 - **Vehicles**: a driver's character must stay owned by the player's controller, as it is now.
 - **Audio**: sounds for the `CombatFX` tags.
@@ -46,19 +47,21 @@ Written, not compiled. Only the fracture code (`BCFracture.cpp`) has been run, i
 | What | How | Who |
 |---|---|---|
 | Shot | `ServerFire`: id, origin, direction, cone, time seen. No claimed hits | shooter to server, reliable |
-| Hit | Server traces the same pellets (seed from the shot id) against bodies and cars as they were then, at most 250 ms back | server |
+| Hit | Server scatters the pellets inside the same cone with a secret random number and traces them against bodies and cars as they were then, at most 250 ms back | server |
 | Rounds in the gun | Server's count minus shots not yet acknowledged; a refused shot is acknowledged too, so the count corrects itself | owner |
 | Shots of others | A counter and the last end point; every machine draws its own impacts | all but owner |
 | Reload, swing, throw | `ActionState` with start time, so a newcomer joins halfway; old ones are not replayed | all but owner |
 | Condition, wounds, equipped, grab | Push-model properties | all |
 | Health | Attribute | all |
-| Thrown item | Replicated actor; the thrower sees a ghost until it arrives | in range |
+| Hit seen by the shooter | `ClientHit` with the place of the wound. Holes in walls are guessed at once, blood is not | shooter |
+| Changing hands | `ClientTakeOver`: holstered or not, number of the last shot | new owner, reliable |
+| Thrown item | Replicated actor; the thrower sees a ghost until the real one has come to rest or bursts | in range |
 | Fires, gas, blasts | Fast array on the game state (48, 12, 24). A blast older than 1.5 s shows only its scorch | all |
 | Broken things | Dormant actor with up to 15 blows; pieces are recomputed | within 400 m |
 
 Bullet holes, casings and flying pieces are local decoration and are not sent.
 
-**Server checks**: condition, weapon owned and in hand, rounds, reload, rate of fire (a budget that forgives about 3 late shots), origin near the shoulder and on the right side of the wall, fire arc of the seat, cone no tighter than 70% of the server's estimate, fuse and strength of throws, finite numbers. **Known limit**: the scatter follows from the shot id, so a modified client could compensate for it.
+**Server checks**: condition, weapon owned and in hand, rounds, reload, rate of fire (a budget that forgives about 3 late shots), origin near the shoulder and on the right side of the wall (from a car: when more than 3 m away), the same for throws, fire arc of the seat, cone no tighter than 70% of the server's estimate, fuse and strength of throws, finite numbers. The scatter cannot be predicted by a client. **The price**: a bullet hole on the shooter's own screen can be elsewhere in the cone than on the others' screens.
 
 **Bandwidth, estimated, not measured**: automatic fire about 0.6 KB/s up for the shooter and 0.3 KB/s down per visible shooter. Six players firing at once: under 2 KB/s down each. Otherwise close to nothing.
 
@@ -70,16 +73,17 @@ Players take 36% of bullet, 42% of pellet and 55% of blast damage. Head x3 (x1.7
 Cast multipliers used: `weaponSpread driveByAccuracy magazine suppression meleeDamage damageTaken`, and the shooting skill for cone, recoil and reload.
 
 ## Check when compiling
-- `UDynamicMeshComponent`: `SetMesh`, `SetSimpleCollisionShapes(const FKAggregateGeom&, bool)`, public `CollisionType`, and that it simulates with convex shapes only.
-- `UE::Geometry::FMeshNormals::InitializeOverlayToPerTriangleNormals`; include paths under `DynamicMesh/`.
-- `BatchUpdateInstancesTransforms`, `AddInstances`, `SetCustomDataValue` on instanced meshes (overloads change between versions).
-- `EGameplayModOp` value 0 is "add"; tags in the constructors of abilities (`ActivationOwnedTags`, `ActivationBlockedTags`).
+Compared with Epic's 5.8 API pages on 30 December 2026 and found right: `UDynamicMeshComponent` (`SetMesh`, `SetSimpleCollisionShapes`, `CollisionType`), `FMeshNormals::InitializeOverlayToPerTriangleNormals`, the overloads used on instanced meshes, `EGameplayModOp` value 0 (`AddBase`), `FOverlapResult::ItemIndex`, `GetPingInMilliseconds`, `SetNetUpdateFrequency`, `EAllowShrinking`, `LineTraceComponent`, the ability system calls, decals, Niagara, lights. The pages tell signatures, not behaviour.
+
+Still open:
+- `ActivationOwnedTags` and `ActivationBlockedTags`: protected, and the pages do not list protected properties.
+- A `UDynamicMeshComponent` that simulates with convex shapes only.
 - An ability system and attribute set created at runtime on the server and replicated under Iris. If clients see no health, look here first.
-- `FastArraySerializer` with a `NotReplicated` back pointer under Iris.
-- `FOverlapResult::ItemIndex` for instanced meshes, used to find the piece a broken actor replaces.
-- `APlayerState::GetPingInMilliseconds`, `AActor::SetNetUpdateFrequency`, `EAllowShrinking`.
-- `combat.py`: pin names `Opacity` (DepthFade) and the first input of VertexInterpolator; HLSL structs inside Custom nodes on Metal; that Substrate converts the classic pins; that U runs along +X on `/Engine/BasicShapes/Plane` (flames upside down if not).
+- `FastArraySerializer` with a `NotReplicated` back pointer under Iris: throw dynamite and see that a client gets the blast.
+- `ItemIndex` really being the instance number for instanced meshes.
+- `combat.py`: HLSL structs inside Custom nodes on Metal; that Substrate converts the classic pins; that U runs along +X on `/Engine/BasicShapes/Plane` (flames upside down if not).
 - Attaching a held person to the holder with movement disabled.
+- Directions of the moving pieces (`BCWeaponParts.cpp`): bolt handle up, barrels down, magazine out. They follow from the notes of the artist and were not seen.
 
 ## Test plan
 Two and six clients, `Net PktLag=100`, `Net PktLoss=2`.
@@ -87,8 +91,9 @@ Two and six clients, `Net PktLag=100`, `Net PktLoss=2`.
 2. Empty the Thompson: the count never jumps, and reloading ends without a pause.
 3. Join while a building burns, a window is half broken, someone lies knocked out and someone reloads: all of it is there, no old blast is replayed.
 4. Break one window from two clients at once: the same hole on all screens, also after walking 500 m away and back.
-5. Throw dynamite: one stick is seen, not two. Shoot it in the air. Throw it into other dynamite.
+5. Throw dynamite as a client: one stick is seen, not two, and it never jumps back. Shoot it in the air. Throw it into other dynamite.
 6. Disconnect while holding somebody, and while holding the trigger: the captive is free, the firing stops.
-7. Swap partner and character, then shoot: the first shot counts.
+7. Swap partner and character, or reconnect after 50 shots, then shoot: the first shot counts.
 8. Grab, choke, shove; parry; take down from behind; surrender and stand up.
 9. Six players fire for a minute: `stat net` under 10 KB/s each, frame time on the MacBook within the budget.
+10. Fire and reload every gun, seen by its owner and by a friend: slide, bolt, pump and magazine move, and the left hand stays on the pump. Join during a reload.

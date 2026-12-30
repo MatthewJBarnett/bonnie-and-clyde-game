@@ -722,6 +722,26 @@ void UBCTrafficSubsystem::Drive(float DeltaTime)
 
 // ---- becoming real
 
+/** What stands at the kerb: anything but a bus. */
+static int32 ParkedModelOf(const UBCPopulationAsset& Asset, uint32 Seed)
+{
+	int32 Model = 0;
+	for (uint32 Try = 0; Try < 5; ++Try)
+	{
+		Model = static_cast<int32>(BCAI::Hash(Seed, 7 + Try * 100) % Asset.Vehicles.Num());
+		if (Asset.Vehicles[Model].HalfSize.X < 270.0)
+		{
+			break;
+		}
+	}
+	return Model;
+}
+
+static FColor PaintOf(const FBCTrafficModel& Model, uint8 Paint)
+{
+	return Model.Paints.Num() ? Model.Paints[Paint % Model.Paints.Num()] : FColor(0, 0, 0, 0);
+}
+
 bool UBCTrafficSubsystem::WantsReal(const FBCAIPlayer& Player, const FVector& Position, const FVector& Direction, float CarSpeed) const
 {
 	const FVector To = Position - Player.Position;
@@ -803,7 +823,7 @@ void UBCTrafficSubsystem::PromoteCar(int32 Index)
 	Person.Seed = static_cast<int32>(Car.Seed & 0x7FFFFFFF) | 1;
 	Person.bPersistent = false;
 	Person.HomeRadius = 900.f;	// on foot they wander about where they got out
-	APawn* Vehicle = SpawnDrivenVehicle(Model.Id, Pose, Person);
+	APawn* Vehicle = SpawnDrivenVehicle(Model.Id, Pose, Person, PaintOf(Model, Car.Paint));
 	if (!Vehicle)
 	{
 		return;	// Stay a picture: no vehicle module, or no room.
@@ -840,12 +860,14 @@ void UBCTrafficSubsystem::PromoteParked(int32 Spot)
 		return;
 	}
 	FBCVehicleSpawn Spawn;
-	Spawn.Model = Asset->Vehicles[BCAI::Hash(Parking.Seed, 7) % Asset->Vehicles.Num()].Id;
+	const FBCTrafficModel& Model = Asset->Vehicles[ParkedModelOf(*Asset, Parking.Seed)];
+	Spawn.Model = Model.Id;
+	Spawn.Paint = PaintOf(Model, static_cast<uint8>(BCAI::Hash(Parking.Seed, 8) & 0xFF));
 	Spawn.Transform = Parking.Transform;
 	FVector Ground = Spawn.Transform.GetLocation();
 	GetGraph()->SnapToGround(Ground);
 	Spawn.Transform.SetLocation(Ground);
-	Spawn.Seed = static_cast<int32>(BCAI::Hash(Parking.Seed, 8) & 0xFF);
+	Spawn.Seed = static_cast<int32>(BCAI::Hash(Parking.Seed, 13) & 0xFFFFFF) + 1;
 	Spawn.bLocked = BCAI::Hash01(Parking.Seed, 9) < 0.45f;
 	Spawn.bKeys = BCAI::Hash01(Parking.Seed, 10) < 0.12f;	// people were trusting
 	Spawn.Fuel = BCAI::HashRange(Parking.Seed, 11, 0.15f, 0.95f);
@@ -907,7 +929,25 @@ void UBCTrafficSubsystem::ReturnParked(const TArray<FBCAIPlayer>& Players)
 
 // ---- computers at the wheel
 
-APawn* UBCTrafficSubsystem::SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver)
+void UBCTrafficSubsystem::GetTraffic(const FVector& Position, float Radius, TArray<FBCAITrafficCar>& Out) const
+{
+	const UBCPopulationAsset* Asset = GetAsset();
+	for (const FBCCarView& View : Shown)
+	{
+		if (!View.bParked && Asset->Vehicles.IsValidIndex(View.Model) && FVector::DistSquared(View.Transform.GetLocation(), Position) < FMath::Square(static_cast<double>(Radius)))
+		{
+			FBCAITrafficCar& Car = Out.AddDefaulted_GetRef();
+			Car.Id = View.Key;
+			Car.Model = Asset->Vehicles[View.Model].Id;
+			Car.Location = View.Transform.GetLocation();
+			Car.Velocity = View.Transform.GetUnitAxis(EAxis::X) * View.Speed;
+			Car.bHorn = (View.Flags & BCTrafficFlags::Horn) != 0;
+			Car.bBroken = (View.Flags & BCTrafficFlags::Breakdown) != 0;
+		}
+	}
+}
+
+APawn* UBCTrafficSubsystem::SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver, FColor Paint)
 {
 	UBCVehicleServiceBase* Service = IsServer() ? UBCVehicleServiceBase::Get(this) : nullptr;
 	UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
@@ -918,7 +958,8 @@ APawn* UBCTrafficSubsystem::SpawnDrivenVehicle(FName Model, const FTransform& Tr
 	FBCVehicleSpawn Spawn;
 	Spawn.Model = Model;
 	Spawn.Transform = Transform;
-	Spawn.Seed = Driver.Seed & 0xFF;
+	Spawn.Seed = FMath::Max(Driver.Seed & 0xFFFFFF, 1);
+	Spawn.Paint = Paint;
 	Spawn.Owner = Driver.Faction == EBCAIFaction::Police || Driver.Faction == EBCAIFaction::Ranger ? FName(TEXT("police")) : FName(TEXT("civilian"));
 	Spawn.bPersistent = Driver.bPersistent;
 	APawn* Vehicle = Service->SpawnVehicle(Spawn);
@@ -1419,12 +1460,13 @@ void UBCTrafficSubsystem::UpdateVisuals(float DeltaTime)
 		}
 		FBCCarView& View = Views.AddDefaulted_GetRef();
 		View.Key = ParkedKey + Spot;
-		View.Model = static_cast<int32>(BCAI::Hash(Parking[Spot].Seed, 7) % Asset->Vehicles.Num());
+		View.Model = ParkedModelOf(*Asset, Parking[Spot].Seed);
 		View.Paint = static_cast<uint8>(BCAI::Hash(Parking[Spot].Seed, 8) & 0xFF);
 		View.bParked = true;
 		View.Transform = Parking[Spot].Transform;
 	}
 
+	Shown = Views;
 	TSet<int32> Present;
 	int32 Fresh = 0;
 	for (const FBCCarView& View : Views)

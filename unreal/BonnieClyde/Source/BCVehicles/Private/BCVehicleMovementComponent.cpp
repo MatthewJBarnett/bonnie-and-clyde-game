@@ -280,8 +280,8 @@ void UBCVehicleMovementComponent::TickRoad(float DeltaSeconds)
 	const UBCVehicleSettings& Settings = UBCVehicleSettings::Get();
 	const int32 Count = FMath::Min3(Wheels.Num(), Spec->NumWheels(), 4);
 	const FTransform Pose = Body->GetComponentTransform();
-	const FVector Velocity = Body->GetPhysicsLinearVelocity();
-	const float Speed = static_cast<float>(Velocity.Size());
+	const FVector Motion = Body->GetPhysicsLinearVelocity();
+	const float Speed = static_cast<float>(Motion.Size());
 	const float LoadPerWheel = Spec->Mass * 981.f / Spec->NumWheels();
 	const float DryGrip = Spec->Grip * StyleGrip * Settings.GripScale;
 
@@ -341,7 +341,7 @@ void UBCVehicleMovementComponent::TickRoad(float DeltaSeconds)
 	{
 		// Rolling resistance fades out at walking pace so that it never pushes the car backwards.
 		const float Fade = FMath::Clamp(Speed / 150.f, 0.f, 1.f);
-		Body->AddForce(-Velocity.GetSafeNormal() * Roll * LoadPerWheel * Fade);
+		Body->AddForce(-Motion.GetSafeNormal() * Roll * LoadPerWheel * Fade);
 	}
 
 	if (Spec->bBike)

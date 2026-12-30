@@ -32,7 +32,7 @@ PHYSICAL = [('Dirt', .75, .1, 1.5), ('Sand', .6, .05, 1.6), ('Grass', .6, .1, 1.
 WORLD_SCALARS = dict(Wetness=0., Puddles=0., Rain=0., Dust=.12, Wind=.25, WindGust=.2, Night=0., Season=1.)
 WORLD_VECTORS = dict(WindDirection=(1., .3, 0., 0.), DustColor=(.33, .235, .15, 1.))
 
-TEXTURES = dict(Masks1='masks', Masks2='masks', Weave='masks', WeaveN='normal', GrainN='normal', PeelN='normal', SkinN='normal', White='color', Black='color', FlatN='normal', DefaultORM='masks')
+TEXTURES = dict(Masks1='masks', Masks2='masks', Weave='masks', WeaveN='normal', GrainN='normal', PeelN='normal', SkinN='normal', White='color', Black='color', FlatN='normal', DefaultORM='masks', UnitORM='masks')
 
 
 # ================================================================ assets

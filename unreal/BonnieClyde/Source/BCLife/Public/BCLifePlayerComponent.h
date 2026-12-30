@@ -36,7 +36,6 @@ public:
 
 	// ---- IBCUIProvider
 	virtual bool GetUIChoice(const APlayerController* Player, FBCUIChoice& Out) const override;
-	virtual void GetUIPrompts(const APlayerController* Player, TArray<FBCUIPrompt>& Out) const override;
 	virtual void GetUIJournal(const APlayerController* Player, TArray<FBCUIJournalEntry>& Out) const override;
 	virtual void GetUIMarkers(const APlayerController* Player, TArray<FBCUIMarker>& Out) const override;
 	virtual bool RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount) override;

@@ -835,6 +835,73 @@ void FBCEffectsDef::Append(const FBCEffectsDef& Other)
 	Vehicles.Append(Other.Vehicles);
 }
 
+TSharedRef<FJsonObject> FBCEffectsDef::ToJson() const
+{
+	const TSharedRef<FJsonObject> Object = MakeShared<FJsonObject>();
+	auto Sorted = [](const auto& Map)
+	{
+		TArray<FName> Keys;
+		Map.GetKeys(Keys);
+		Keys.Sort(FNameLexicalLess());
+		return Keys;
+	};
+	auto Names = [](const TArray<FName>& List)
+	{
+		TArray<TSharedPtr<FJsonValue>> Values;
+		for (const FName Name : List)
+		{
+			Values.Add(MakeShared<FJsonValueString>(Name.ToString()));
+		}
+		return Values;
+	};
+
+	const TSharedRef<FJsonObject> FlagsObject = MakeShared<FJsonObject>();
+	for (const FName Key : Sorted(Flags))
+	{
+		FlagsObject->SetStringField(Key.ToString(), Flags[Key]);
+	}
+	const TSharedRef<FJsonObject> OpinionsObject = MakeShared<FJsonObject>();
+	for (const FName Key : Sorted(Opinions))
+	{
+		OpinionsObject->SetNumberField(Key.ToString(), Opinions[Key]);
+	}
+	const TSharedRef<FJsonObject> ItemsObject = MakeShared<FJsonObject>();
+	for (const FName Key : Sorted(Items))
+	{
+		ItemsObject->SetNumberField(Key.ToString(), Items[Key]);
+	}
+	const TSharedRef<FJsonObject> PlacesObject = MakeShared<FJsonObject>();
+	for (const FName Key : Sorted(Places))
+	{
+		const TSharedRef<FJsonObject> Change = MakeShared<FJsonObject>();
+		for (const FName Field : Sorted(Places[Key]))
+		{
+			Change->SetNumberField(Field.ToString(), Places[Key][Field]);
+		}
+		PlacesObject->SetObjectField(Key.ToString(), Change);
+	}
+	const TSharedRef<FJsonObject> Unlock = MakeShared<FJsonObject>();
+	Unlock->SetArrayField(TEXT("safehouses"), Names(Safehouses));
+	Unlock->SetArrayField(TEXT("weapons"), Names(Weapons));
+	Unlock->SetArrayField(TEXT("vehicles"), Names(Vehicles));
+
+	Object->SetObjectField(TEXT("flags"), FlagsObject);
+	Object->SetNumberField(TEXT("money"), Money);
+	Object->SetNumberField(TEXT("sympathy"), Sympathy);
+	Object->SetNumberField(TEXT("fame"), Fame);
+	Object->SetObjectField(TEXT("opinions"), OpinionsObject);
+	Object->SetObjectField(TEXT("items"), ItemsObject);
+	Object->SetObjectField(TEXT("places"), PlacesObject);
+	Object->SetObjectField(TEXT("unlock"), Unlock);
+	return Object;
+}
+
+FBCEffectsDef FBCEffectsDef::FromJson(const TSharedPtr<FJsonObject>& Object)
+{
+	TArray<FString> Ignored;
+	return ReadEffects(Object, TEXT("save"), Ignored);
+}
+
 FName FBCStageDef::TypeName(EBCStageType Type)
 {
 	return Type < EBCStageType::Count ? FName(StageNames[static_cast<int32>(Type)]) : NAME_None;

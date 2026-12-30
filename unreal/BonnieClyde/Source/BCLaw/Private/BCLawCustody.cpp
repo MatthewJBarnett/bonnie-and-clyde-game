@@ -10,6 +10,8 @@
 #include "BCLawWitnesses.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerState.h"
@@ -312,6 +314,18 @@ void FBCLawCustody::Move(const FBCOutlaw& Outlaw, const FVector& Ground, double 
 	else if (Pawn)
 	{
 		Pawn->TeleportTo(Place, Facing, false, true);
+		if (const ACharacter* Body = Cast<ACharacter>(Pawn))
+		{
+			// A companion's cell may lie where nobody is, with no floor loaded: they stay put until they are let out.
+			if (Outlaw.Custody == EBCCustody::Jailed)
+			{
+				Body->GetCharacterMovement()->DisableMovement();
+			}
+			else
+			{
+				Body->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+			}
+		}
 	}
 }
 
@@ -449,6 +463,11 @@ void FBCLawCustody::WalkOut(FBCOutlaw& Outlaw, bool bEscaped, const FString& Wor
 	}
 	else
 	{
+		const ACharacter* Body = !Outlaw.bPlayer ? Cast<ACharacter>(Pawn) : nullptr;
+		if (Body)
+		{
+			Body->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+		}
 		Law.Raise(TEXT("BC.Event.Law.JailBreak"), Pawn, nullptr, Pawn->GetActorLocation(), Outlaw.JailId);
 		Law.Witnesses().Record(BCLawTables::GetCrime(TEXT("jailbreak")), Outlaw, nullptr, Pawn->GetActorLocation(), 0.6f, Outlaw.JailId);
 	}

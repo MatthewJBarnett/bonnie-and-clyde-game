@@ -37,24 +37,17 @@ def trace(sdf, O, D, start=14., it=60):
     for _ in range(it): t -= np.clip(sdf(O + D * t[:, None]) * .8, -.6, 2.5)
     return O + D * t[:, None]
 # ---------------------------------------------------------------- noise
-def _h(i, j, k, s):
-    n = (i * 374761393 + j * 668265263 + k * 2147483647 + s * 1274126177).astype('i8') & 0xffffffff; n = ((n ^ (n >> 13)) * 1274126177) & 0xffffffff; n = ((n ^ (n >> 16)) * 2246822519) & 0xffffffff; return ((n ^ (n >> 15)) & 0xffffff) / 0xffffff
-def noise3(P, s=0):
-    i = np.floor(P).astype('i8'); f = P - i; f = f * f * f * (f * (f * 6 - 15) + 10); r = 0
-    for a in (0, 1):
-        for b in (0, 1):
-            for c in (0, 1): r = r + _h(i[..., 0] + a, i[..., 1] + b, i[..., 2] + c, s) * np.abs(1 - a - f[..., 0]) * np.abs(1 - b - f[..., 1]) * np.abs(1 - c - f[..., 2])
-    return r * 2 - 1
-def fbm(P, o=4, s=0, g=.5): return sum(noise3(P * 2 ** i + i * 7.3, s + i) * g ** i for i in range(o))
+import ctypes as _ct, os as _os, subprocess as _sub
+def clib(name, *extra):
+    d = _os.path.dirname(_os.path.abspath(__file__)); t = _os.path.join(d, '..', '..', '.tmp'); _os.makedirs(t, exist_ok=True); so = _os.path.join(t, name + '.so'); c = _os.path.join(d, name + '.c')
+    if not _os.path.exists(so) or _os.path.getmtime(so) < _os.path.getmtime(c): _sub.check_call(['gcc', '-O3', '-ffast-math', '-march=native', '-shared', '-fPIC', c, '-o', so, '-lm', '-lpthread'])
+    return _ct.CDLL(so)
+_N = clib('noise'); _f = _ct.POINTER(_ct.c_float)
+def noise3(P, s=0): p = np.ascontiguousarray(P, 'f4'); o = np.empty(p.shape[:-1], 'f4'); _N.noise(p.ctypes.data_as(_f), _ct.c_long(o.size), int(s), o.ctypes.data_as(_f)); return o
+def fbm(P, o=4, s=0, g=.5): P = np.asarray(P, 'f4'); return sum(noise3(P * 2 ** i + i * 7.3, s + i) * g ** i for i in range(o))
 def worley(P, s=0):
-    """distance to the nearest and second nearest feature point"""
-    i = np.floor(P).astype('i8'); f = P - i; d1 = np.full(P.shape[:-1], 9.); d2 = d1.copy(); idv = d1 * 0
-    for a in (-1, 0, 1):
-        for b in (-1, 0, 1):
-            for c in (-1, 0, 1):
-                u, v, w = i[..., 0] + a, i[..., 1] + b, i[..., 2] + c; q = np.stack([a + _h(u, v, w, s), b + _h(u, v, w, s + 1), c + _h(u, v, w, s + 2)], -1) - f; d = np.sqrt((q * q).sum(-1)); n = d < d1
-                d2 = np.where(n, d1, np.minimum(d2, d)); idv = np.where(n, _h(u, v, w, s + 3), idv); d1 = np.where(n, d, d1)
-    return d1, d2, idv
+    """distance to the nearest and second nearest feature point, and a random number per cell"""
+    p = np.ascontiguousarray(P, 'f4'); o = np.empty(p.shape, 'f4'); _N.cells(p.ctypes.data_as(_f), _ct.c_long(p.size // 3), int(s), o.ctypes.data_as(_f)); return o[..., 0], o[..., 1], o[..., 2]
 # ---------------------------------------------------------------- topology
 class Topo:
     def __init__(s): s.n = 0; s.F = []; s.info = []

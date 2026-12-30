@@ -336,6 +336,14 @@ bool UBCAIWorldComponent::FindRoadRoute(const FVector& From, const FVector& To, 
 	return OutPoints.Num() > 1;
 }
 
+void UBCAIWorldComponent::GetTraffic(const FVector& Position, float Radius, TArray<FBCAITrafficCar>& Out) const
+{
+	if (const UBCTrafficSubsystem* Traffic = GetWorld()->GetSubsystem<UBCTrafficSubsystem>())
+	{
+		Traffic->GetTraffic(Position, Radius, Out);
+	}
+}
+
 void UBCAIWorldComponent::CloseRoad(const FVector& Position, float Radius, float Seconds)
 {
 	if (UBCTrafficSubsystem* Traffic = GetWorld()->GetSubsystem<UBCTrafficSubsystem>())

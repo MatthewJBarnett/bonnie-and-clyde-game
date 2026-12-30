@@ -269,8 +269,8 @@ bool UBCCombatComponent::PressGrapple()
 	double BestScore = 0.35;
 	for (UBCCombatComponent* Person : Near)
 	{
-		// Partners are never grabbed, nor anybody a player steers.
-		if (Person == this || Person->IsPlayerSide() || Person->GetOwningPlayer() || Person->GetVehicle() || Person->IsBeingHeld() || !Person->GetPerson()
+		// Partners are never grabbed, nor anybody a player steers, nor a hostage somebody already holds.
+		if (Person == this || Person->IsPlayerSide() || Person->GetOwningPlayer() || Person->GetVehicle() || Person->IsBeingHeld() || !Person->GetPerson() || Person->GetPerson()->GetAttachParentActor()
 			|| (Person->GetCondition() != EBCCondition::Able && Person->GetCondition() != EBCCondition::Surrendered))
 		{
 			continue;

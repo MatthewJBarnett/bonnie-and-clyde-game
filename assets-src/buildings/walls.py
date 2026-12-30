@@ -2,12 +2,22 @@
 from masonry import *; from bk import *
 G, F_, H_, P_ = 4.4, 3.6, 3.0, 1.2
 WIN = dict(w1=(1.25, 2.0), w2=(2.5 / 3, 2.0), w3=(2.5 * 10 / 12, 2.0), w4=(2.5 / 3, 1.6), d1=(1.25 / 1.2, 2.2), d2=(5 / 3, 2.6), g1=(2.75 / 1.2, 2.4))
-HS = {4.4: 'g', 3.6: 'f', 3.0: 'h'}
+def wall_name(fam, op, h, var=''):
+    """The published naming rule. Height suffix: none = the family's usual storey, _g = 4.4 shop storey, _house = 3.0 stucco, else _30 _36 _44."""
+    F = dict(corr='tin', brickside='brick_side', rustic='ashlar_rust').get(fam, fam); low = fam in ('clap', 'shack', 'barn', 'corr', 'field'); usual = 3.0 if low else 3.6; hs = '' if h == usual else '_g' if h == 4.4 and not low else f'_{round(h * 10)}'
+    if fam == 'stucco' and h == 3.0: hs = '_house'
+    if fam == 'brickside' and op == 'blank': return 'brick_side' + (hs if h == 4.4 and var == 'a' else f'{hs}_{var}')
+    word = dict(blank='wall', half='wall', w1='win', w2='win_pair', w3='win_wide', w4='win_small', d1='door', d2='door_d2', g1='garage')[op]
+    if low: word = dict(w1='win_big', w4='win').get(op, word)
+    if fam == 'brick': word = dict(d1='door_d1', g1='door_garage').get(op, word)
+    if fam == 'brickside': word = dict(w4='win', w1='win_big', half='wall').get(op, word); var = '' if var == 'seg' else var
+    if fam == 'brick' and op in ('w2', 'w3', 'w4') and var in ('lintel', 'steel'): var = ''
+    return F + '_' + word + hs + (f'_{var}' if var else '') + ('_h' if op == 'half' else '')
 def wall(fam, op, h, var='', w=2.5, **kw):
     """Registers <style>_<hole>_<44|36|30>[_variant] with the facts the assembler filters on."""
     f = BUILD[fam]; meta = dict(style=fam, hole=op, height=h, width=w, variant=var)
     if op not in ('blank', 'half'): kw['hole'] = op
-    piece('_'.join([fam, op, str(round(h * 10))] + ([var] if var else [])), 'wall', fam, op, meta=meta, h=h, **({'w': w} if op == 'half' else {}), **kw)(f)
+    piece(wall_name(fam, op, h, var), 'wall', fam, op, meta=meta, h=h, **({'w': w} if op == 'half' else {}), **kw)(f)
 BUILD = {}
 def socks(p, h, w=2.5): p.socket('top', 0, 0, h); p.socket('l', -w / 2); p.socket('r', w / 2); p.ucx(-w / 2, w / 2, 0, .29, 0, h) if not getattr(p, 'holes', None) else [p.ucx(*b) for b in _uc(p.holes, w, h)]
 def _uc(hs, w, h, t=.29):
@@ -25,7 +35,7 @@ def keystone(p, x, z, t, out, slot, w0=.13, w1=.21):
 def hood(p, h, out, slot='stone', r0=.0, proj=.07, w=.17):
     """Raised label moulding around an arched head."""
     a0 = math.asin(min(1, h.w / 2 / h.R)); a = np.linspace(-a0, a0, 26 if h.arch == 'round' else 16); R = h.R + r0; path = np.stack([h.x + R * np.sin(a), 0 * a - out, h.cz + R * np.cos(a)], 1); up = A([0, -1., 0])
-    prof = [(0, .0), (0, proj * .75), (-.02, proj * .8), (-.05, proj * .8), (-.06, proj), (-w + .02, proj), (-w, proj * .7), (-w, 0)]; p.sweep(path, [(-u, v) for u, v in prof][::-1] if 0 else [(q[0], q[1]) for q in prof], slot, up=up, caps=True, ang=40, grime=.08)
+    p.sweep(path, [(0, 0), (0, proj * .75), (.02, proj * .8), (.05, proj * .8), (.06, proj), (w - .02, proj), (w, proj * .7), (w, 0)], slot, up=up, caps=True, ang=40, grime=.08)
 def W(p, code, x, h, kind='win', suf='', y=.105, sill=None): p.socket(kind + suf, x, y, h.z0)
 
 # ------------------------------------------------------------------ brick
@@ -69,7 +79,7 @@ for h in (G, F_, H_):
     wall('brick', 'w2', h, 'lintel'); wall('brick', 'w2', h, 'seg', arch='seg'); wall('brick', 'w3', h, 'steel', head='steel', soldier=(2.8,)); wall('brick', 'w4', h, 'lintel'); wall('brick', 'd1', h); wall('brick', 'd2', h); wall('brick', 'g1', h)
     for v in 'ab': wall('brickside', 'blank', h, v, fine=False)
     wall('brickside', 'half', h, w=1.25, fine=False); wall('brickside', 'w4', h, 'seg', fine=False, z0=1.0, arch='seg', sill='row'); wall('brickside', 'w1', h, 'seg', fine=False, arch='seg', sill='row'); wall('brickside', 'd1', h, fine=False); wall('brickside', 'g1', h, fine=False)
-for h, n in ((G, '_44'), (F_, '_36'), (H_, '_30'), (P_, '_12')):
+for h, n in ((G, '_g'), (F_, ''), (H_, '_30'), (P_, '_p')):
     for k in ('seam', 'end', 'end_r', 'corner'): piece(f'brick_{k}{n}', 'filler', 'brick', kind=k, h=h)(lambda p, kind, h: (filler(p, kind, 0, h), p.socket('top', 0, 0, h)))
 def pier(p, h, cap=True, w=.625, base=True):
     """Projecting pilaster laid over a joint or front corner."""
@@ -91,17 +101,17 @@ def brick_strip(p, x0, x1, z0, z1, out, slot='brick_red'):
     _bgm(p, [(x0 + .009, -out + .0095, z0), (x1 - .009, -out + .0095, z0), (x1 - .009, -out + .0095, z1), (x0 + .009, -out + .0095, z1)]); _bgm(p, [(x0, -out, z1 - .002), (x1, -out, z1 - .002), (x1, .02, z1 - .002), (x0, .02, z1 - .002)])
 from masonry import _bg
 def _bgm(p, k): _bg(p, k, [[0, 1, 2, 3]], 'mortar', None)
-piece('pier_brick_44', 'pier', 'brick', 'ground', h=G)(pier); piece('pier_brick_36', 'pier', 'brick', h=F_, base=False)(pier); piece('pier_brick_12', 'pier', 'brick', h=P_, base=False)(pier); piece('pier_brick_36_mid', 'pier', 'brick', h=F_, base=False, cap=False)(pier)
+piece('pier_brick_g', 'pier', 'brick', 'ground', h=G)(pier); piece('pier_brick', 'pier', 'brick', h=F_, base=False)(pier); piece('pier_brick_p', 'pier', 'brick', h=P_, base=False)(pier); piece('pier_brick_mid', 'pier', 'brick', h=F_, base=False, cap=False)(pier)
 def corner_pier(p, h, base=True, cap=True):
     pier(p.at(.3125 - .104, 0, 0), h, cap, base=base); p.stack.pop(); pier(p.at(0, .3125 - .104, 0, 270), h, cap, base=base); p.stack.pop(); p.sockets.clear(); p.socket('top', 0, 0, h)
-piece('pier_corner_44', 'pier', 'corner', 'brick', h=G, notes='Wraps an outside corner. Origin on the corner, like the *_corner pieces')(corner_pier); piece('pier_corner_36', 'pier', 'corner', 'brick', h=F_, base=False)(corner_pier); piece('pier_corner_12', 'pier', 'corner', 'brick', h=P_, base=False)(corner_pier)
+piece('pier_corner_g', 'pier', 'corner', 'brick', h=G, notes='Wraps an outside corner. Origin on the corner, like the *_corner pieces')(corner_pier); piece('pier_corner', 'pier', 'corner', 'brick', h=F_, base=False)(corner_pier); piece('pier_corner_p', 'pier', 'corner', 'brick', h=P_, base=False)(corner_pier)
 def quoin(p, h):
     n = round(h / .4)
     for i in range(n):
         a, b = (.42, .26) if i % 2 else (.26, .42); z = i * .4; id = p.r.random(); r = [(-.025, a, z + .006, z + .394)]; g = grime_fn((), True); stones(p, r, 'stone', out=.028, depth=.03, nu=6, nv=6, arris=.02, rough=.0015, grime=g, ids=A([id]))
         stones(p, [(-b, .025, z + .006, z + .394)], 'stone', out=.028, depth=.03, nu=6, nv=6, arris=.02, rough=.0015, ids=A([id]), M_=np.c_[A([[0, 1., 0], [-1., 0, 0], [0, 0, 1.]]), [0, 0, 0]][None])
     p.socket('top', 0, 0, h)
-piece('quoin_36', 'pier', 'corner', 'stone', h=F_)(quoin); piece('quoin_44', 'pier', 'corner', 'stone', h=G)(quoin); piece('quoin_30', 'pier', 'corner', 'stone', h=H_)(quoin)
+piece('quoin', 'pier', 'corner', 'stone', h=F_)(quoin); piece('quoin_g', 'pier', 'corner', 'stone', h=G)(quoin); piece('quoin_house', 'pier', 'corner', 'stone', h=H_)(quoin)
 
 # ------------------------------------------------------------------ parapets, brick cornices, copings
 def coping(p, w, z, slot='terracotta', d=.29):
@@ -195,9 +205,9 @@ def ash_fill(p, kind, h, rust=False, out=0., bh=.4):
         else: stones(p, [(0, bw / 2 - j, *z)], 'stone', ids=id, grime=g, **kw)
         if kind == 'corner': stones(p, [(-bw / 2 + j, 0, *z)], 'stone', ids=id, M_=np.c_[A([[0, 1., 0], [-1., 0, 0], [0, 0, 1.]]), [0, 0, 0]][None], **kw)
     _bg(p, [(-.03 if kind == 'seam' else .009, .0065, 0), (.03, .0065, 0), (.03, .0065, h), (-.03 if kind == 'seam' else .009, .0065, h)], [[0, 1, 2, 3]], 'mortar', g); p.socket('top', 0, 0, h)
-for h, n in ((G, '_44'), (F_, '_36'), (H_, '_30')):
+for h, n in ((G, '_g'), (F_, ''), (H_, '_30')):
     for k in ('seam', 'corner'): piece(f'ashlar_{k}{n}', 'filler', 'ashlar', kind=k, h=h)(ash_fill)
-for k in ('seam', 'corner'): piece(f'rustic_{k}_44', 'filler', 'ashlar', kind=k, h=G, rust=True)(ash_fill)
+for k in ('seam', 'corner'): piece(f'ashlar_rust_{k}_g', 'filler', 'ashlar', kind=k, h=G, rust=True)(ash_fill)
 def plinth_fill(p, kind): ash_fill(p, kind, .8, True, .06); p.sockets.clear(); p.box(-.04, .04, -.0, .05, 0, .99, 'stone', .002) if kind == 'seam' else p.box(-.055, .06, -.055, .06, 0, 1.0, 'stone', .01); kind == 'corner' and p.box(-.092, .02, -.092, .02, 1.0, 1.14, 'stone', .012)
 for k in ('seam', 'corner'): piece(f'ashlar_plinth_{k}', 'filler', 'ashlar', kind=k)(plinth_fill)
 
@@ -244,8 +254,8 @@ for h in (G, F_, H_):
     wall('stucco', 'blank', h); wall('stucco', 'half', h, w=1.25); wall('stucco', 'w2', h, 'round', arch='round'); wall('stucco', 'd2', h, 'round', arch='round')
     for q in ('w1', 'w3', 'w4', 'd1', 'd2', 'g1'): wall('stucco', q, h)
 piece('stucco_parapet', 'parapet', 'stucco', h=P_)(stucco); piece('stucco_parapet_h', 'parapet', 'stucco', 'half', h=P_, w=1.25)(stucco)
-for h in (G, H_, P_): piece(f'stucco_corner_{round(h * 10)}', 'filler', 'stucco', h=h)(lambda p, h: (p.sweep([(0, 0, 0), (0, 0, h)], [(-.004, -.004), (.02, -.004), (.02, .02), (-.004, .02)], 'stucco', up=(0, 1, 0), grime=.1), p.socket('top', 0, 0, h)))
-piece('stucco_corner_36', 'filler', 'stucco', h=F_)(lambda p, h: (p.sweep([(0, 0, 0), (0, 0, h)], [(-.004, -.004), (.02, -.004), (.02, .02), (-.004, .02)], 'stucco', up=(0, 1, 0), grime=.1), p.socket('top', 0, 0, h)))
+for h, n in ((G, '_g'), (H_, '_house'), (P_, '_p')): piece(f'stucco_corner{n}', 'filler', 'stucco', h=h)(lambda p, h: (p.sweep([(0, 0, 0), (0, 0, h)], [(-.004, -.004), (.02, -.004), (.02, .02), (-.004, .02)], 'stucco', up=(0, 1, 0), grime=.1), p.socket('top', 0, 0, h)))
+piece('stucco_corner', 'filler', 'stucco', h=F_)(lambda p, h: (p.sweep([(0, 0, 0), (0, 0, h)], [(-.004, -.004), (.02, -.004), (.02, .02), (-.004, .02)], 'stucco', up=(0, 1, 0), grime=.1), p.socket('top', 0, 0, h)))
 
 # ------------------------------------------------------------------ clapboard houses, 3.0 m storey
 E_ = .12
@@ -291,9 +301,9 @@ for h in (H_, F_):
     wall('clap', 'half', h, w=1.25)
     for q in ('w1', 'w2', 'w3', 'd1', 'd2', 'g1'): wall('clap', q, h)
     for v in 'ab': wall('clap', 'w4', h, v)
-for w in (5, 6.25, 7.5, 8.75, 10, 12.5): piece(f'clap_gable_{round(w * 100):04d}', 'gable', 'clapboard', h=w / 2 / 1.5, gable=(w / 2, w / 2 / 1.5), notes=f'Gable triangle for a {w} m wide house, 8 in 12')(clap)
+for w in (5, 6.25, 7.5, 8.75, 10, 12.5): piece(f'clap_gable_{int(w * 10):03d}', 'gable', 'clapboard', h=w / 2 / 1.5, gable=(w / 2, w / 2 / 1.5), notes=f'Gable triangle for a {w} m wide house, 8 in 12')(clap)
 def clap_corner(p, h=H_): p.box(-.036, .085, -.036, 0, -.0, h, 'trim', .003, grain=2, grime=.1); p.box(-.036, 0, 0., .085, 0, h, 'trim', .003, grain=2, grime=.1); p.box(-.01, .04, -.001, .04, 0, h, 'rawwood', .001); p.socket('top', 0, 0, h)
-for h in (H_, F_): piece(f'clap_corner_{round(h * 10)}', 'filler', 'clapboard', h=h)(clap_corner)
+for h, n in ((H_, ''), (F_, '_36')): piece(f'clap_corner{n}', 'filler', 'clapboard', h=h)(clap_corner)
 piece('clap_frieze', 'trim', 'clapboard', notes='Board under the eaves, hangs from z=0')(lambda p: (p.box(-1.25, 1.25, -.03, .01, -.22, 0, 'trim', .002, grain=0), p.mould(-1.25, 1.25, [(0, -.07), (.036, -.07), (.045, -.05), (.07, -.03), (.08, -.01), (.08, 0), (0, 0)], 'trim')))
 def shingle_wall(p, gable):
     """Cedar shingled gable."""
@@ -302,7 +312,7 @@ def shingle_wall(p, gable):
         z = j * e; hw = gable[0] * (1 - (z + .02) / gable[1]); x = -hw
         while x < hw - .02: w = min(q.uniform(.08, .2), hw - x); B.append((x + w / 2, z, w)); x += w
     B = A(B); k = len(B); p.boxes(np.c_[B[:, 0], -.010 - q.random(k) * .003, B[:, 1] + .11], np.c_[B[:, 2] - .004, np.full(k, .010), np.full(k, .235)], 'cedar', .0015, grain=2, R=np.tile(rotx(-3.0), (k, 1, 1)), grime=q.random(k) * .25); P3 = [(-gable[0], .1, 0), (gable[0], .1, 0), (0, .1, gable[1])]; _bg(p, [(x, .004, z) for x, y, z in P3], [[0, 1, 2, 2]], 'cedar', None); _bg(p, [P3[1], P3[0], P3[2]], [[0, 1, 2, 2]], 'rawwood', None)
-piece('shingle_gable_0750', 'gable', 'shingle', gable=(3.75, 2.5))(shingle_wall); piece('shingle_gable_0500', 'gable', 'shingle', gable=(2.5, 5 / 3))(shingle_wall)
+piece('shingle_gable_075', 'gable', 'shingle', gable=(3.75, 2.5))(shingle_wall); piece('shingle_gable_050', 'gable', 'shingle', gable=(2.5, 5 / 3))(shingle_wall)
 # ------------------------------------------------------------------ shacks and sheds: vertical boards, tin and tar paper patches
 def shack(p, h=H_, w=2.5, hole=None, z0=.8, style='bat', slot='rawwood'):
     code = hole; door = bool(hole) and hole[0] in 'dg'; hs = [Hole(0, WIN[code][0], 0 if door else z0, WIN[code][1])] if code else []; q = p.r; x = -w / 2; B = []; Bt = []
@@ -358,5 +368,5 @@ for h in (H_, F_, G):
     wall('corr', 'blank', h); wall('corr', 'blank', h, 'rust', slot='rusttin'); wall('corr', 'half', h, w=1.25)
     for q in ('w1', 'w3', 'w4', 'd1', 'd2', 'g1'): wall('corr', q, h)
 def shed_corner(p, h, slot): p.box(-.05, .02, -.05, .02, 0, h, slot, .003, grain=2) if slot != 'galv' else (p.box(-.03, .09, -.030, -.026, 0, h, slot, .001), p.box(-.030, -.026, -.03, .09, 0, h, slot, .001)); p.box(.0, .1, 0, .1, 0, h, 'rawwood', .003, grain=2)
-for h in (H_, F_, G):
-    for st_, sl in (('shack', 'rawwood'), ('barn', 'trim'), ('corr', 'galv')): piece(f'{st_}_corner_{round(h * 10)}', 'filler', st_, h=h, slot=sl)(shed_corner)
+for h, n in ((H_, ''), (F_, '_36'), (G, '_44')):
+    for st_, sl in (('shack', 'rawwood'), ('barn', 'trim'), ('tin', 'galv')): piece(f'{st_}_corner{n}', 'filler', st_, h=h, slot=sl)(shed_corner)

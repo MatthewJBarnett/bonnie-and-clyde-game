@@ -3,6 +3,7 @@
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCLifeData.h"
+#include "BCLifeScenes.h"
 #include "BCLifeSettings.h"
 #include "BCLifeStateComponent.h"
 #include "BCLifeSubsystem.h"
@@ -810,6 +811,10 @@ void UBCLifeSubsystem::WalkOn(FBCResidentState& Resident)
 
 void UBCLifeSubsystem::Alarm(const FVector& Where, float Radius)
 {
+	if (Scenes.IsValid())
+	{
+		Scenes->Alarm(Where, Radius);
+	}
 	for (const TSharedPtr<FBCResidentState>& Entry : People)
 	{
 		FBCResidentState& Resident = *Entry;

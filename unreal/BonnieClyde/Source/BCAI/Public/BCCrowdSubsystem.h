@@ -118,20 +118,25 @@ private:
 	void UpdateVisuals(float DeltaTime);
 	void EnsureVisuals();
 	void RemoveInstance(int32 Person);
+	/** Instanced meshes for the clothes of this resident. */
+	int32 FindBatch(const FBCResident& Resident);
 	int32 PickLook(uint32 Seed, int32 Town, bool bFemale) const;
 	bool IsServer() const;
 
 	struct FInstance
 	{
 		int32 Batch = INDEX_NONE;
-		FPrimitiveInstanceId Id;
+		/** One per piece of clothing. */
+		TArray<FPrimitiveInstanceId, TInlineAllocator<6>> Pieces;
+		/** Slot in the stand-in mesh. */
+		int32 Slot = INDEX_NONE;
 		uint8 Clip = 255;
 	};
 	struct FBatch
 	{
 		int32 Look = INDEX_NONE;
 		int32 Mesh = 0;
-		TWeakObjectPtr<UInstancedSkinnedMeshComponent> Skinned;
+		TArray<TWeakObjectPtr<UInstancedSkinnedMeshComponent>> Skinned;
 		TWeakObjectPtr<UInstancedStaticMeshComponent> Static;
 		float Yaw = 0.f;
 		/** Unused slots of the stand-in mesh. */

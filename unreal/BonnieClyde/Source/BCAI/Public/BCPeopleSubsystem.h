@@ -9,6 +9,8 @@ class ABCNPCCharacter;
 class ABCPopulationBubble;
 class APlayerController;
 class APlayerState;
+class USkeletalMeshComponent;
+class USkinnedMeshComponent;
 
 /** What the AI needs to know about one human player. Gathered once a frame on the server. */
 struct FBCAIPlayer
@@ -44,6 +46,9 @@ public:
 	/** Never null: a plain list of looks stands in until the asset has been built. */
 	UBCPopulationAsset* GetPopulation() const;
 	const FBCPersonLook* FindLook(FName Id) const;
+	/** Any machine. Puts the clothes chosen by Seed on Leader and on components that follow it. False when there is no body for this look. */
+	bool Dress(USkeletalMeshComponent& Leader, const FBCPersonLook& Look, uint32 Seed, TArray<TObjectPtr<USkeletalMeshComponent>>& Followers) const;
+	void HideCovered(USkinnedMeshComponent& Mesh, const FBCPersonDress& Dress) const;
 
 	// Any machine.
 	void Register(ABCNPCCharacter* Person);

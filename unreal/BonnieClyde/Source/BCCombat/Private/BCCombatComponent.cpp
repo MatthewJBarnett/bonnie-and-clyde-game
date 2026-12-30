@@ -13,6 +13,7 @@
 #include "BCCombatVisuals.h"
 #include "BCCombatWorldComponent.h"
 #include "BCDataSubsystem.h"
+#include "BCModelAsset.h"
 #include "BCThrownItem.h"
 #include "BCWeaponPickup.h"
 #include "Components/CapsuleComponent.h"
@@ -195,6 +196,8 @@ void UBCCombatComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	{
 		World->Unregister(this);
 	}
+	HandParts.Clear();
+	BackParts.Clear();
 	if (HandModel)
 	{
 		HandModel->DestroyComponent();
@@ -244,6 +247,7 @@ void UBCCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 	if (GetNetMode() != NM_DedicatedServer)
 	{
 		UpdateModels();
+		PoseWeapon(Weapon);
 		ShowBurning(DeltaTime);
 	}
 }
@@ -277,7 +281,8 @@ void UBCCombatComponent::WatchOwner()
 	SetInputBit(BCStateBit::Blocking, false);
 	if (IsServer() && Player && !IsLocal())
 	{
-		ClientSetHolstered(HasBit(BCStateBit::Holstered));
+		// Shots were counted before this player came: the computer's, a friend's, or their own before the line dropped.
+		ClientTakeOver(HasBit(BCStateBit::Holstered), AckedShot);
 	}
 }
 
@@ -385,7 +390,9 @@ AActor* UBCCombatComponent::GetVehicle() const
 			return Vehicle;
 		}
 	}
-	return Owner && !bIsHeld ? Owner->GetAttachParentActor() : nullptr;
+	// A hostage hangs on a person, not in a car.
+	AActor* Parent = Owner && !bIsHeld ? Owner->GetAttachParentActor() : nullptr;
+	return Parent && !Parent->IsA<ACharacter>() ? Parent : nullptr;
 }
 
 float UBCCombatComponent::CastMod(FName Key, float Default) const
@@ -901,6 +908,15 @@ void UBCCombatComponent::ClientSetHolstered_Implementation(bool bOn)
 	SetInputBit(BCStateBit::Holstered, bOn);
 }
 
+void UBCCombatComponent::ClientTakeOver_Implementation(bool bOn, uint16 LastShotId)
+{
+	ClientSetHolstered_Implementation(bOn);
+	if (static_cast<int16>(NextShotId - LastShotId) < 0)
+	{
+		NextShotId = LastShotId;
+	}
+}
+
 void UBCCombatComponent::RequestDropWeapon()
 {
 	if (!IsLocal())
@@ -1173,6 +1189,11 @@ void UBCCombatComponent::ServerSurrender_Implementation(bool bHandsUp)
 void UBCCombatComponent::SetAction(EBCCombatAction Action, float Duration, uint8 Variant, bool bOwnerKnows)
 {
 	const uint8 Weapon = EquippedIndex();
+	if (Action == EBCCombatAction::Reload)
+	{
+		ReloadSince = Now();
+		ReloadLength = Duration;
+	}
 	ActionEvent.Broadcast(Action, FBCWeapons::Get(Weapon).Id, Duration, Variant);
 	if (GetNetMode() != NM_DedicatedServer)
 	{
@@ -1215,6 +1236,12 @@ void UBCCombatComponent::OnRep_Action()
 	if (ServerNow() - ActionState.StartTime < ActionState.Duration + 0.25)
 	{
 		const FName Weapon = FBCWeapons::Get(ActionState.Weapon).Id;
+		if (ActionState.Action == EBCCombatAction::Reload)
+		{
+			// Someone who joins halfway sees the second half.
+			ReloadSince = Now() - FMath::Max(0.0, ServerNow() - ActionState.StartTime);
+			ReloadLength = ActionState.Duration;
+		}
 		ActionEvent.Broadcast(ActionState.Action, Weapon, ActionState.Duration, ActionState.Variant);
 		UBCCombatWorldComponent::Raise(GetWorld(), BCTags::Event_CombatFX_Action, GetOwner(), nullptr, GetOwner()->GetActorLocation(), Weapon, static_cast<float>(ActionState.Action));
 	}
@@ -1286,6 +1313,11 @@ void UBCCombatComponent::ApplyCondition(AActor* By)
 	const EBCCombatAction Action = Condition == EBCCondition::Dead ? EBCCombatAction::Death : Condition == EBCCondition::Down ? EBCCombatAction::Down
 		: Condition == EBCCondition::KnockedOut ? EBCCombatAction::KnockedOut : Condition == EBCCondition::Surrendered ? EBCCombatAction::Surrender : EBCCombatAction::Recover;
 	ActionEvent.Broadcast(Action, GetEquipped(), 0.f, 0);
+	if (GetNetMode() != NM_DedicatedServer && Now() - Born > 1.0)
+	{
+		// Heard on every machine. What a newcomer finds already lying there made its noise long ago.
+		UBCCombatWorldComponent::Raise(GetWorld(), BCTags::Event_CombatFX_Action, GetOwner(), nullptr, GetOwner()->GetActorLocation(), GetEquipped(), static_cast<float>(Action));
+	}
 	ConditionEvent.Broadcast(Condition, By);
 }
 
@@ -1544,13 +1576,14 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 	}
 	if (Attacker && Attacker != this && Attacker->GetOwningPlayer())
 	{
+		const FVector Wound = bBullet ? Info.Location : FVector::ZeroVector;
 		if (Attacker->IsLocal())
 		{
-			Attacker->ClientHit_Implementation(bFinishes, bHead, false);
+			Attacker->ClientHit_Implementation(bFinishes, bHead, false, Wound);
 		}
 		else
 		{
-			Attacker->ClientHit(bFinishes, bHead, false);
+			Attacker->ClientHit(bFinishes, bHead, false, Wound);
 		}
 	}
 	return Amount;
@@ -1570,9 +1603,14 @@ void UBCCombatComponent::ClientHurt_Implementation(FVector_NetQuantize From, flo
 	}
 }
 
-void UBCCombatComponent::ClientHit_Implementation(bool bFinished, bool bHead, bool bVehicle)
+void UBCCombatComponent::ClientHit_Implementation(bool bFinished, bool bHead, bool bVehicle, FVector_NetQuantize Wound)
 {
 	HitConfirmEvent.Broadcast(bFinished, bHead, bVehicle);
+	UBCCombatFXSubsystem* FX = IsServer() || Wound.IsZero() ? nullptr : UBCCombatFXSubsystem::Get(this);
+	if (FX)
+	{
+		FX->Blood(Wound, (FVector(Wound) - GetShoulder()).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector), 1.f);
+	}
 }
 
 void UBCCombatComponent::Ignite(AActor* By, float Seconds)
@@ -1718,11 +1756,11 @@ void UBCCombatComponent::UpdateModels()
 	const uint8 InHand = EquippedIndex();
 	const bool bOut = !IsHolstered() && InHand != FBCWeapons::Fists && Condition != EBCCondition::Dead;
 	const bool bLong = FBCWeapons::Get(InHand).bLong;
-	UpdateModel(HandModel, HandShown, bOut ? InHand : 0, true);
-	UpdateModel(BackModel, BackShown, !bOut && bLong && Condition != EBCCondition::Dead ? InHand : Stowed, false);
+	UpdateModel(HandModel, HandParts, HandShown, bOut ? InHand : 0, true);
+	UpdateModel(BackModel, BackParts, BackShown, !bOut && bLong && Condition != EBCCondition::Dead ? InHand : Stowed, false);
 }
 
-void UBCCombatComponent::UpdateModel(TObjectPtr<UStaticMeshComponent>& Model, uint8& Shown, uint8 Wanted, bool bHand)
+void UBCCombatComponent::UpdateModel(TObjectPtr<UStaticMeshComponent>& Model, FBCWeaponParts& Pieces, uint8& Shown, uint8 Wanted, bool bHand)
 {
 	const ACharacter* Person = GetPerson();
 	USkeletalMeshComponent* Body = Person ? Person->GetMesh() : nullptr;
@@ -1744,9 +1782,11 @@ void UBCCombatComponent::UpdateModel(TObjectPtr<UStaticMeshComponent>& Model, ui
 		Model->RegisterComponent();
 	}
 	Model->SetStaticMesh(Mesh ? Mesh->Get() : nullptr);
-	Model->SetVisibility(Mesh != nullptr);
+	Pieces.Show(Mesh ? Model.Get() : nullptr, Visuals, Weapon.Id);
+	Model->SetVisibility(Mesh != nullptr, true);
 	if (bHand)
 	{
+		HandSince = Now();
 		// A socket called "weapon" on the skeleton decides the grip when there is one.
 		static const FName Socket(TEXT("weapon"));
 		Model->AttachToComponent(Body, FAttachmentTransformRules::SnapToTargetNotIncludingScale, Body->DoesSocketExist(Socket) ? Socket : GHandBone);
@@ -1758,7 +1798,23 @@ void UBCCombatComponent::UpdateModel(TObjectPtr<UStaticMeshComponent>& Model, ui
 				LeftGrip->SetupAttachment(Model);
 				LeftGrip->RegisterComponent();
 			}
-			LeftGrip->SetRelativeLocation(Weapon.LeftHand);
+			// The artist's mark for the other hand, when there is one. On a pump gun it moves with the pump.
+			FVector Grip = Weapon.LeftHand;
+			USceneComponent* Under = Model;
+			const UBCModelAsset* Asset = FBCWeaponParts::FindModel(Visuals, Weapon.Id);
+			FTransform Mark;
+			if (Asset && Asset->GetSocketTransform(FName(TEXT("hand_l")), Mark))
+			{
+				Grip = Mark.GetLocation();
+			}
+			FTransform Rest;
+			if (UStaticMeshComponent* Pump = Pieces.FindPump(Rest))
+			{
+				Under = Pump;
+				Grip = Rest.InverseTransformPosition(Grip);
+			}
+			LeftGrip->AttachToComponent(Under, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+			LeftGrip->SetRelativeLocation(Grip);
 			Holder->SetLeftHandGrip(Wanted != 0 && Weapon.IsGun() && Weapon.Hands > 1 ? LeftGrip.Get() : nullptr, NAME_None);
 		}
 	}
@@ -1786,6 +1842,32 @@ FVector UBCCombatComponent::GetMuzzle(const FBCWeaponDef& Weapon, const FVector&
 		return HandModel->DoesSocketExist(Socket) ? HandModel->GetSocketLocation(Socket) : HandModel->GetComponentTransform().TransformPosition(Weapon.Muzzle);
 	}
 	return Fallback;
+}
+
+FVector UBCCombatComponent::GetEject(const FBCWeaponDef& Weapon, const FVector& Muzzle, const FVector& Direction) const
+{
+	static const FName Socket(TEXT("eject"));
+	if (HandModel && HandShown != 0 && HandModel->IsVisible() && HandModel->DoesSocketExist(Socket))
+	{
+		return HandModel->GetSocketLocation(Socket);
+	}
+	return Muzzle - Direction * (Weapon.Muzzle.X - Weapon.Eject.X);
+}
+
+void UBCCombatComponent::PoseWeapon(const FBCWeaponDef& Weapon)
+{
+	if (HandShown == 0)
+	{
+		return;
+	}
+	// A shot from the gun held before this one does not move this one's bolt.
+	const float SinceShot = LastShot >= HandSince ? static_cast<float>(Now() - LastShot) : 100.f;
+	const float Passed = static_cast<float>(Now() - ReloadSince);
+	// The state that says "reloading" can come a moment after the action that starts it.
+	const bool bShow = ReloadLength > 0.f && Passed < ReloadLength && (IsReloading() || Passed < 0.3f);
+	// Only the owner and the server know how many rounds are left.
+	const bool bEmpty = Weapon.IsGun() && (IsServer() || IsLocal()) && GetClip() <= 0;
+	HandParts.Pose(Weapon, SinceShot, bShow ? Passed / ReloadLength : -1.f, bEmpty);
 }
 
 void UBCCombatComponent::ShowBurning(float DeltaTime)

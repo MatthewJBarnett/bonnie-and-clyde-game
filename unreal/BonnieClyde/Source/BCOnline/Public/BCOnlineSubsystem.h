@@ -12,6 +12,7 @@ class ABCOnlineLink;
 class FBCLanBeacon;
 class FBCSessionService;
 class FBCSoak;
+class IFileHandle;
 class UNetDriver;
 
 /**
@@ -135,6 +136,8 @@ private:
 	FString Status;
 	FString Error;
 	FString Folder;
+	/** Open as long as we run: the next copy of the game takes another folder. */
+	IFileHandle* FolderLock = nullptr;
 	FBCOnlineProfile Profile;
 	/** Seconds of running time; a long hitch counts as a quarter of a second, so that loading does not eat up the patience. */
 	double Clock = 0.0;

@@ -46,7 +46,7 @@ def decal_crack_stair():
 
 # ---------- stains and leaks
 def _blot(name, size, col, dark, amt, rough, notes, tags, ring=.5, drops=0, squash=1., gloss=None, wob=.30):
-    X, Y = _b(name, size); r = np.hypot(X, Y * squash) / (size * .5); q = r + wob * .5 * fb('a', 1.7, size, size / 300) * .55; k = sm(.72, .60, q); tide = np.exp(-((q - .66) / .022) ** 2) * ring + np.exp(-((q - .50) / .03) ** 2) * ring * .4; a = k * amt * (.75 + .25 * fb('b', 1.4, size / 3, size / 400) * .7) + tide * amt
+    X, Y = _b(name, size); r = np.hypot(X, Y * squash) / (size * .5); q = r + wob * .5 * fb('a', 1.7, size, size / 300) * .55; k = sm(.72, .60, q); tide = np.exp(-((q - .66) / .022) ** 2) * ring + np.exp(-((q - .50) / .03) ** 2) * ring * .4; a = k * amt * (.88 + .07 * fb('b', 1.4, size / 3, size / 400)) + tide * amt
     if drops: d, _ = dots('dr', size / 11, size / 260, size / 40, .55, .15); a = np.maximum(a, d * amt * sm(1., .75, r) * sm(.45, .7, r))
     c = ramp(np.clip(q * .9 + .1 * fb('c', 1.2, size / 5), 0, 1), (0, dark), (1, col)); _save(c, a * _edge(X, Y, .06), rough if gloss is None else _mix(rough, gloss, k), tags=['stain', *tags], notes=notes)
 def _mix(a, b, t): return a + (b - a) * t
@@ -56,7 +56,7 @@ def decal_stain_spill(): _blot('decal_stain_spill', .8, '3a2415', '26170d', .55,
 def decal_soot():
     X, Y = _b('decal_soot', 1.6); q = np.hypot(X * (1.5 - .5 * Y), np.where(Y > -.55, (Y + .55) * .72, (Y + .55) * 4)); a = np.exp(-(q / .52) ** 2) * (.95 + .22 * fb('a', 1.5, .6, .004)) + .0; a = np.clip(a - .06, 0, .94); _save(tone(lin('14110f')[None, None], 1 + .2 * fb('b', 1.2, .1)), a * _edge(X, Y, .1), .95, tags=['soot', 'fire', 'wall'], notes='Smoke above a fire, stove or burnt window; flame at the bottom middle')
 def _leak(name, w, L, n, col, amt, notes, tags, rust=False, seedw=.5):
-    X, Y = _b(name, L); r = rng('n'); top = np.zeros((mtl.N, mtl.N), 'f4'); xs = r.normal(0, w * .20, n); out = np.zeros((mtl.N, mtl.N), 'f4'); wx = .006 * fb('wx', 2., .5, .02, ay=4) * np.clip((L / 2 - Y) / L * 2, 0, 1.4); T = (L * .455 - Y)
+    X, Y = _b(name, L); r = rng('n'); top = np.zeros((mtl.N, mtl.N), 'f4'); xs = r.normal(0, w * .10, n) + r.uniform(-.28, .28, n) * w; out = np.zeros((mtl.N, mtl.N), 'f4'); wx = .006 * fb('wx', 2., .5, .02, ay=4) * np.clip((L / 2 - Y) / L * 2, 0, 1.4); T = (L * .455 - Y)
     for x0 in xs: ln = L * r.uniform(.25, .92); wd = r.uniform(.002, .011) * (1 + 1.2 * r.random() ** 4); g = np.exp(-((X + wx - x0 - .004 * np.sin(Y * r.uniform(5, 14) + r.uniform(0, 6))) / (wd * (1 + .8 * np.clip(T, 0, 9) / L))) ** 2); out = out + g * sm(0, .012, T) * np.clip(1 - T / ln, 0, 1) ** .8 * r.uniform(.35, 1)
     a = (1 - np.exp(-out * 1.5)) * (.80 + .25 * fb('s', 1., .05, .001, ay=8)); src = np.exp(-(X / (w * .30)) ** 2 - ((T - .004) / .018) ** 2 * (1 + 0 * T)) * (T > -.02) * u(fb('sr', 1.2, .04) * 2 + 1.); c = ramp(np.clip(.65 - T / L + .12 * fb('c', 1.3, .1), 0, 1), *col); al = np.clip(a * amt + src * amt * .8, 0, 1)
     if rust: rc, rh = _rust('ru', 0 * X, 0 * X); c = mix(c, rc, np.clip(src, 0, 1))
@@ -66,9 +66,9 @@ def decal_leak_rust(): _leak('decal_leak_rust', .4, 1.2, 13, ((0, '9a5f34'), (1,
 def decal_leak_lime(): _leak('decal_leak_lime', .6, 1.4, 20, ((0, 'cbc5b7'), (1, 'e4dfd3')), .75, 'White lime bleeding from masonry', ['brick', 'concrete'])
 def decal_leak_tar(): _leak('decal_leak_tar', .5, 1.0, 9, ((0, '15110f'), (1, '0a0807')), 1.4, 'Tar run over a roof edge', ['roof'])
 def decal_moss():
-    X, Y = _b('decal_moss', 1.0); q = np.hypot(X, Y * 1.4) / .5 + .20 * fb('a', 1.4, .5, .003); m = sm(.72, .55, q + .16 * fb('b', 1., .04, .001)); f = fb('f', .5, .008); c = ramp(.5 + .2 * f + .14 * fb('c', 1.4, .1), (0, '23290f'), (.5, '454e20'), (1, '7b8040')); _save(c, m * _edge(X, Y, .06), .97, h=m * (.004 + .0012 * f), tags=['moss', 'wall', 'roof', 'ground'], notes='Moss cushion')
+    X, Y = _b('decal_moss', 1.0); q = np.hypot(X, Y * 1.4) / .5 + .20 * fb('a', 1.4, .5, .003); m = sm(.72, .55, q + .16 * fb('b', 1., .04, .001)); f = fb('f', .5, .008); c = ramp(.5 + .2 * f + .14 * fb('c', 1.4, .1), (0, '23260f'), (.5, '404521'), (1, '6f7044')); _save(c, m * _edge(X, Y, .06), .97, h=m * (.004 + .0012 * f), tags=['moss', 'wall', 'roof', 'ground'], notes='Moss cushion')
 def decal_paint_peel():
-    X, Y = _b('decal_paint_peel', 1.0); q = np.hypot(X, Y) / .5 + .34 * fb('a', 1.35, .6, .002); hole = sm(.605, .595, q); lip = np.exp(-np.maximum(q - .60, 0) / .035) * (q > .60); c = mix('b8ae98', tone(lin('83765f')[None, None], 1 + .12 * fb('g', .8, .05, None, ay=20)), hole); _save(c, np.maximum(hole, lip * .85) * _edge(X, Y, .05), .9, h=lip * .0016 - hole * .0004, tags=['paint', 'wall'], notes='Lost flake down to old wood or plaster, curled lip')
+    X, Y = _b('decal_paint_peel', 1.0); q = np.hypot(X, Y) / .5 + .22 * fb('a', 1.5, .5, .002); hole = sm(.605, .595, q); lip = np.exp(-np.maximum(q - .60, 0) / .035) * (q > .60); c = mix('b8ae98', tone(lin('83765f')[None, None], 1 + .12 * fb('g', .8, .05, None, ay=20)), hole); _save(c, np.maximum(hole, lip * .85) * _edge(X, Y, .05), .9, h=lip * .0016 - hole * .0004, tags=['paint', 'wall'], notes='Lost flake down to old wood or plaster, curled lip')
 
 # ---------- marks on roads
 def decal_skid():
@@ -88,14 +88,14 @@ def decal_footprints():
 # ---------- bullet holes
 def _hole(name, size, fn, notes, tags): X, Y = _b(name, size, 1024); r = np.hypot(X, Y); th = np.arctan2(Y, X); c, a, ro, me, h = fn(X, Y, r, th); _save(c, a * _edge(X, Y, .06), ro, me, h, tags=['bullet', *tags], notes=notes)
 def _bh_masonry(core, face, rim, R):
-    def f(X, Y, r, th): q = r / R * (1 + .16 * fb('a', 1.2, .06, .001) + .12 * np.sin(th * 3 + 1)); cr = sm(1.02, .96, q); bowl = np.sqrt(np.clip(1 - q * q, 0, 1)); hole = sm(.0062, .0050, r + .0006 * fb('h', 1, .01)); n = fb('n', .9, .012); c = tone(mix(core, face, np.clip(q * .8, 0, 1)), 1 + .16 * n); c = mix(c, '0b0908', hole); dust = np.exp(-np.maximum(q - 1, 0) / .8) * .5 * u(fb('d', 1.2, .03)); a = np.maximum(cr, dust); c = np.where((cr > .5)[..., None], c, lin(rim)); return c, a, .96, 0, -cr * bowl * R * .42 + cr * .0009 * n - hole * .010
+    def f(X, Y, r, th): q = r / R * (1 + .09 * fb('a', 1.6, .05, .001) + .10 * np.sin(th * 3 + 1) + .06 * np.sin(th * 7)); cr = sm(1.02, .96, q); bowl = np.sqrt(np.clip(1 - q * q, 0, 1)); hole = sm(.0062, .0050, r + .0004 * fb('h', 1.5, .01)); n = fb('n', .9, .012); c = tone(mix(core, face, np.clip(q * .8, 0, 1)), 1 + .16 * n); c = mix(c, '0b0908', hole); dust = np.exp(-np.maximum(q - 1, 0) / .8) * .5 * u(fb('d', 1.2, .03)); a = np.maximum(cr, dust); c = np.where((cr > .5)[..., None], c, lin(rim)); return c, a, .96, 0, -cr * bowl * R * .42 + cr * .0009 * n - hole * .010
     return f
-def decal_bullet_brick(): _hole('decal_bullet_brick', .16, _bh_masonry('8a4430', 'a65d43', 'b98a74', .026), 'Crater in brick, fresh orange core and dust', ['brick'])
+def decal_bullet_brick(): _hole('decal_bullet_brick', .16, _bh_masonry('7a4030', '94583f', 'ab8a78', .026), 'Crater in brick, fresh orange core and dust', ['brick'])
 def decal_bullet_concrete(): _hole('decal_bullet_concrete', .20, _bh_masonry('a39c8e', 'b9b2a3', 'c5bfb2', .034), 'Crater in concrete or stone', ['concrete', 'stone'])
 def decal_bullet_plaster(): _hole('decal_bullet_plaster', .20, _bh_masonry('93866e', 'cfc6b2', 'dcd5c6', .028), 'Hole in plaster with the brown coat showing', ['plaster'])
 def decal_bullet_wood():
     """Entry hole in boards; grain runs along x."""
-    def f(X, Y, r, th): q = np.hypot(X * .85, Y); hole = sm(.0053, .0045, q + .0005 * fb('h', 1, .01)); sp = np.exp(-np.abs(Y + .0008 * fb('w', 1.4, .03, ax=5)) / (.0035 + .0 * X)) * np.exp(-np.abs(X) / .024); fibre = u(fb('f', .6, .008, None, ax=18) * 2.2); tear = sm(.32, .5, sp * (.55 + .7 * fibre)); c = tone(mix('b08a5c', 'd0ac7c', fibre), 1 + .1 * fb('s', .7, .01)); c = mix(c, '080605', hole); return c, np.maximum(hole, tear * .95), .88, 0, -hole * .012 - tear * .0012 * (1 - fibre) + np.exp(-((q - .0068) / .0014) ** 2) * .0007
+    def f(X, Y, r, th): q = np.hypot(X * .85, Y); hole = sm(.0053, .0045, q + .0004 * fb('h', 1.5, .012)); sp = np.exp(-np.abs(Y + .0008 * fb('w', 1.4, .03, ax=5)) / (.0050 + .0 * X)) * np.exp(-np.abs(X) / .030); fibre = u(fb('f', .6, .008, None, ax=18) * 2.2); tear = sm(.32, .5, sp * (.55 + .7 * fibre)); c = tone(mix('b08a5c', 'd0ac7c', fibre), 1 + .1 * fb('s', .7, .01)); c = mix(c, '080605', hole); return c, np.maximum(hole, tear * .95), .88, 0, -hole * .012 - tear * .0012 * (1 - fibre) + np.exp(-((q - .0068) / .0014) ** 2) * .0007
     _hole('decal_bullet_wood', .12, f, decal_bullet_wood.__doc__, ['wood'])
 def decal_bullet_metal():
     """Hole in painted sheet steel: dished in, paint flaked in a ring, bare bright rim."""
@@ -129,11 +129,11 @@ class _Sheet:
     def para(s, t, y, h, c='1d1915', n=52, font='text'):
         import textwrap
         for i, q in enumerate(textwrap.wrap(t, n)): s.text(q, y + i * h * 1.35, h * (1.0 if any(ch in q for ch in 'gpqyj,') else .85), font, c, .84, stretch=False)
-def _poster(name, w, h, draw, paper=('b59a68', 'cdb685', 'dccba0'), notes='', tear=.5):
+def _poster(name, w, h, draw, paper=('b59a68', 'cdb685', 'dccba0'), notes='', tear=.18):
     S = _Sheet(w, h); draw(S); L = max(w, h) * 1.04; _b(name, L); n = mtl.N; x, y = xy(); X, Y = np.broadcast_arrays(x - L / 2, y - L / 2); m = fb('m', 1.6, .3, .003); s = fb('s', .6, .003); fib = np.clip(strokes('f', 26000, .003, .00012, spread=9, bend=1.), 0, 1.5); c = ramp(.5 + .16 * m + .04 * s, (0, paper[0]), (.5, paper[1]), (1, paper[2])); c = tone(c, 1 - .04 * fib)
     wr = fb('wr', 1.8, .25, .006); u_ = np.clip((X / w + .5) + .0012 * m, 0, 1) * (S.w - 1); v_ = np.clip((.5 - Y / h) + .0010 * wr, 0, 1) * (S.h - 1); drop = 1 - .55 * sm(.6, 2., fb('dry', .7, .006, .0008) + .5 * m)
     for col, im in S.ink.items(): a = np.asarray(im, 'f4') / 255; i, j = u_.astype(int), v_.astype(int); fx, fy = u_ - i, v_ - j; i1, j1 = np.minimum(i + 1, S.w - 1), np.minimum(j + 1, S.h - 1); q = (a[j, i] * (1 - fx) + a[j, i1] * fx) * (1 - fy) + (a[j1, i] * (1 - fx) + a[j1, i1] * fx) * fy; c = mix(c, tone(lin(col)[None, None], 1 + .1 * s), q * drop * .92)
-    ed = np.minimum(w / 2 - np.abs(X), h / 2 - np.abs(Y)); co = np.hypot(w / 2 - np.abs(X), h / 2 - np.abs(Y)); q = ed + .0010 * s + np.minimum(0, .012 * fb('te', 1.4, .12, .001) + .010) * np.exp(-np.maximum(ed, 0) / .03) - tear * .055 * np.exp(-co / .05) * np.clip(fb('co', 1.7, .3, .02) + .6, 0, 2); al = sm(-.0002, .0010, q); fray = np.exp(-np.maximum(q, 0) / .0025) * al
+    ed = np.minimum(w / 2 - np.abs(X), h / 2 - np.abs(Y)); co = np.hypot(w / 2 - np.abs(X), h / 2 - np.abs(Y)); q = ed + .0010 * s + np.minimum(0, .006 * fb('te', 1.4, .12, .001) + .007) * np.exp(-np.maximum(ed, 0) / .03) - tear * .055 * np.exp(-co / .05) * np.clip(fb('co', 1.7, .3, .02) + .6, 0, 2); al = sm(-.0002, .0010, q); fray = np.exp(-np.maximum(q, 0) / .0025) * al
     fold = np.maximum(np.exp(-np.abs(X + .0008 * wr) / .0009), np.maximum(np.exp(-np.abs(Y - h / 6) / .0009), np.exp(-np.abs(Y + h / 6) / .0009))); st = run(np.maximum(0, fb('d', 1.3, .2, .004, ay=.3) - 1.), .25); c = mix(c, 'd8ccb0', fold * .45 + fray * .5); c = mix(c, '6b5130', np.clip(st * .6 + .10 * u(m * 2), 0, .6)); tk = 0 * X
     for sx in (-1, 1): r = np.hypot(X - sx * (w / 2 - .014), Y - (h / 2 - .014)); tk = np.maximum(tk, sm(.0048, .0042, r)); c = mix(c, '6a3d20', np.exp(-(r / .010) ** 2) * .5)
     c = mix(c, '3e332b', tk); _save(c, np.maximum(al, tk), np.where(tk > .5, .5, .86), tk * .7, h=al * (.0004 + .0009 * np.maximum(wr, -1) * np.exp(-np.maximum(q, 0) / .05) + .00022 * wr) - fold * .0002 + tk * .0008, crop=(w * 1.03, h * 1.02), tags=['poster', 'paper', 'wall'], notes=notes)

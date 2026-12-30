@@ -279,8 +279,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 	{
 		if (Marker.Radius > 0.f)
 		{
-			const FVector World = Marker.Actor ? Marker.Actor->GetActorLocation() : Marker.Position;
-			P.Arc(ToLocal(FBCMapData::FromWorld(World), Size), Marker.Radius * 0.01f * Scale, 0.f, 360.f, FLinearColor(0.55f, 0.05f, 0.02f, 0.8f), 2.f);
+			P.Arc(ToLocal(FBCMapData::FromWorld(Marker.Position), Size), Marker.Radius * 0.01f * Scale, 0.f, 360.f, FLinearColor(0.55f, 0.05f, 0.02f, 0.8f), 2.f);
 		}
 	}
 	++P.Layer;
@@ -368,9 +367,8 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 
 	for (const FBCUIMarker& Marker : Hud.Markers)
 	{
-		const FVector World = Marker.Actor ? Marker.Actor->GetActorLocation() : Marker.Position;
 		bool bOutside = false;
-		const FVector2f At = Hold(ToLocal(FBCMapData::FromWorld(World), Size), Marker.bEdge, bOutside);
+		const FVector2f At = Hold(ToLocal(FBCMapData::FromWorld(Marker.Position), Size), Marker.bEdge, bOutside);
 		if (bOutside)
 		{
 			continue;
@@ -583,7 +581,10 @@ FReply SBCMap::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEven
 		}
 		return FReply::Handled();
 	}
-	return FReply::Unhandled();
+	// The sticks move the map; without this they would also move the focus away from it.
+	static const TSet<FKey> Sticks = { EKeys::Gamepad_LeftStick_Up, EKeys::Gamepad_LeftStick_Down, EKeys::Gamepad_LeftStick_Left, EKeys::Gamepad_LeftStick_Right,
+		EKeys::Gamepad_RightStick_Up, EKeys::Gamepad_RightStick_Down, EKeys::Gamepad_RightStick_Left, EKeys::Gamepad_RightStick_Right };
+	return Sticks.Contains(Key) ? FReply::Handled() : FReply::Unhandled();
 }
 
 FReply SBCMap::OnKeyUp(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)

@@ -165,6 +165,8 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "AI") TObjectPtr<UStaticMeshComponent> StandIn;
 	UPROPERTY(VisibleAnywhere, Category = "AI") TObjectPtr<UNavigationInvokerComponent> NavInvoker;
 	UPROPERTY(Transient) TMap<FName, TObjectPtr<UAnimSequence>> Clips;
+	/** Head, hair, coat, hat: they follow the pose of the body. */
+	UPROPERTY(Transient) TArray<TObjectPtr<USkeletalMeshComponent>> Clothes;
 
 	UPROPERTY(Transient) FBCAISpawn Spawned;
 	bool bFemale = false;

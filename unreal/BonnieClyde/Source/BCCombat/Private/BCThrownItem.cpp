@@ -126,9 +126,39 @@ void ABCThrownItem::BeginPlay()
 	{
 		if (UBCCombatComponent* Combat = Thrower->FindComponentByClass<UBCCombatComponent>())
 		{
-			Combat->ClearGhost(ThrowId);
+			Ghost = Combat->TakeGhost(ThrowId);
+		}
+		if (ABCThrownItem* Copy = Ghost.Get())
+		{
+			// The throw was accepted: the copy flies on, longer than any fuse burns.
+			Copy->SetLifeSpan(30.f);
+			bShadowed = true;
+			Model->SetVisibility(false, true);
 		}
 	}
+}
+
+void ABCThrownItem::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (EndPlayReason == EEndPlayReason::Destroyed && Ghost.IsValid())
+	{
+		Ghost->Destroy();
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+void ABCThrownItem::Reveal()
+{
+	if (ABCThrownItem* Copy = Ghost.Get())
+	{
+		const FVector Apart = Copy->GetActorLocation() - GetActorLocation();
+		// Further away than this it bounced differently, and sliding would look odd.
+		ModelLag = Apart.SizeSquared() < FMath::Square(300.0) ? Apart : FVector::ZeroVector;
+		Copy->Destroy();
+	}
+	Ghost = nullptr;
+	bShadowed = false;
+	Model->SetVisibility(!bBurst, true);
 }
 
 void ABCThrownItem::ShowModel()
@@ -139,6 +169,8 @@ void ABCThrownItem::ShowModel()
 	if (Found && *Found)
 	{
 		Model->SetStaticMesh(*Found);
+		Pieces.Show(Model, Visuals, FBCWeapons::Get(Weapon).Id);
+		Model->SetVisibility(!bShadowed && !bBurst, true);
 	}
 }
 
@@ -192,6 +224,7 @@ void ABCThrownItem::OnStop(const FHitResult& Hit)
 		bResting = true;
 		ForceNetUpdate();
 	}
+	Spin = FVector::ZeroVector;
 	OnRep_Resting();
 }
 
@@ -232,7 +265,20 @@ void ABCThrownItem::Tick(float DeltaTime)
 	{
 		Model->AddLocalRotation(FRotator(Spin.X, Spin.Y, Spin.Z) * DeltaTime);
 	}
-	UBCCombatFXSubsystem* FX = UBCCombatFXSubsystem::Get(this);
+	if (bShadowed && (bResting || !Ghost.IsValid()))
+	{
+		Reveal();
+	}
+	if (!ModelLag.IsZero())
+	{
+		ModelLag *= FMath::Exp(-12.0 * DeltaTime);
+		if (ModelLag.SizeSquared() < 0.25)
+		{
+			ModelLag = FVector::ZeroVector;
+		}
+		Model->SetRelativeLocation(GetActorTransform().InverseTransformVectorNoScale(ModelLag));
+	}
+	UBCCombatFXSubsystem* FX = bShadowed || bBurst ? nullptr : UBCCombatFXSubsystem::Get(this);
 	const FBCWeaponDef& Def = FBCWeapons::Get(Weapon);
 	if (FX && Def.Ammo == EBCAmmo::None && Def.IsThrown())
 	{
@@ -271,7 +317,7 @@ void ABCThrownItem::Burst(const FVector& Normal)
 	{
 		// The server decides what happens; here it only stops being seen.
 		bBurst = true;
-		Model->SetVisibility(false);
+		Model->SetVisibility(false, true);
 		Flight->StopMovementImmediately();
 		return;
 	}

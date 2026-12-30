@@ -3,6 +3,7 @@
 #include "Engine/DataAsset.h"
 #include "BCCombatVisuals.generated.h"
 
+class UBCModelAsset;
 class UMaterialInterface;
 class UNiagaraSystem;
 class UStaticMesh;
@@ -16,6 +17,9 @@ class BCCOMBAT_API UBCCombatVisuals : public UDataAsset
 public:
 	/** Weapon id to model. Grip at the origin, barrel along +X. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons") TMap<FName, TObjectPtr<UStaticMesh>> WeaponMeshes;
+
+	/** Weapon id to the whole model with its moving pieces: slide, bolt, pump, cylinder, magazine. WeaponMeshes holds only the body of these. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons") TMap<FName, TObjectPtr<UBCModelAsset>> WeaponModels;
 
 	/** pistol, rifle, shotgun. Length along +X. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons") TMap<FName, TObjectPtr<UStaticMesh>> CasingMeshes;

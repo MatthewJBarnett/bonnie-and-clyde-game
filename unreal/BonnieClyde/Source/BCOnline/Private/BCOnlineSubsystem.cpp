@@ -1,0 +1,1678 @@
+#include "BCOnlineSubsystem.h"
+
+#include "BCGameFramework.h"
+#include "BCInputSubsystem.h"
+#include "BCLanBeacon.h"
+#include "BCLog.h"
+#include "BCOnlineGameMode.h"
+#include "BCOnlineLink.h"
+#include "BCOnlineSettings.h"
+#include "BCOnlineStateComponent.h"
+#include "BCSessionService.h"
+#include "BCSoak.h"
+#include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
+#include "Engine/NetConnection.h"
+#include "Engine/NetDriver.h"
+#include "Engine/PendingNetGame.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "GenericPlatform/GenericPlatformFile.h"
+#include "HAL/FileManager.h"
+#include "HAL/PlatformApplicationMisc.h"
+#include "HAL/PlatformFileManager.h"
+#include "HAL/PlatformTime.h"
+#include "IPAddress.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "JsonObjectConverter.h"
+#include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Parse.h"
+#include "Misc/Paths.h"
+#include "UObject/UnrealType.h"
+
+namespace
+{
+	/** A dropped game is offered again for this long. */
+	constexpr int64 RejoinSeconds = 6 * 3600;
+	constexpr int32 MaxKnownGames = 24;
+	constexpr double SearchSeconds = 14.0;
+	/** An Epic session search each 3.5 s stays inside the service's limit of 30 a minute. */
+	constexpr double SessionSearchSeconds = 3.5;
+
+	bool IsAddress(const FString& Text)
+	{
+		if (Text.IsEmpty() || Text.Len() > 80)
+		{
+			return false;
+		}
+		for (const TCHAR Letter : Text)
+		{
+			if (!FChar::IsAlnum(Letter) && Letter != TEXT('.') && Letter != TEXT(':') && Letter != TEXT('-') && Letter != TEXT('[') && Letter != TEXT(']'))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Without the port. */
+	FString GetIp(const FString& Address)
+	{
+		FString Ip;
+		FString Port;
+		return Address.Split(TEXT(":"), &Ip, &Port) ? Ip : Address;
+	}
+}
+
+UBCOnlineSubsystem* UBCOnlineSubsystem::Get(const UObject* WorldContext)
+{
+	return Cast<UBCOnlineSubsystem>(UBCOnlineServiceBase::Get(WorldContext));
+}
+
+// ---------------------------------------------------------------- life
+
+void UBCOnlineSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+
+	// Several copies of the game on one computer (tests, Play in the editor) must not share a memory.
+	FString Base = FPaths::ProjectSavedDir() / TEXT("Online");
+	FString User;
+	if (FParse::Value(FCommandLine::Get(), TEXT("BCUser="), User) && !User.IsEmpty())
+	{
+		Base += TEXT("_") + FPaths::MakeValidFileName(User).Left(20);
+	}
+	IPlatformFile& Disk = FPlatformFileManager::Get().GetPlatformFile();
+	for (int32 Copy = 1; Copy <= 8 && !FolderLock; ++Copy)
+	{
+		// The first one that no other copy holds open.
+		Folder = Copy == 1 ? Base : FString::Printf(TEXT("%s_%d"), *Base, Copy);
+		Disk.CreateDirectoryTree(*Folder);
+		FolderLock = Disk.OpenWrite(*(Folder / TEXT("in_use")), false, false);
+	}
+	LoadProfile();
+
+	if (!IsRunningCommandlet())
+	{
+		Beacon = MakeShared<FBCLanBeacon>();
+		Sessions = MakeShared<FBCSessionService>();
+		Sessions->OnInviteAccepted = [this](const FString& Address, const FString& Code)
+		{
+			const auto Go = [this, Address, Code]
+			{
+				SetState(EBCOnlineState::Connecting, TEXT("Joining your friend"));
+				ConnectTo(Address, Code, FString(), UBCOnlineSettings::Get().ConnectSeconds);
+			};
+			PartFromGuests(EBCFarewell::HostLeaves, Go);
+		};
+		Sessions->ListenForInvites();
+	}
+	if (GEngine)
+	{
+		NetworkFailureHandle = GEngine->OnNetworkFailure().AddUObject(this, &UBCOnlineSubsystem::OnNetworkFailure);
+		TravelFailureHandle = GEngine->OnTravelFailure().AddUObject(this, &UBCOnlineSubsystem::OnTravelFailure);
+	}
+	TickHandle = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UBCOnlineSubsystem::Tick), 0.f);
+	Soak = FBCSoak::Create(*this);
+}
+
+void UBCOnlineSubsystem::Deinitialize()
+{
+	FTSTicker::GetCoreTicker().RemoveTicker(TickHandle);
+	if (GEngine)
+	{
+		GEngine->OnNetworkFailure().Remove(NetworkFailureHandle);
+		GEngine->OnTravelFailure().Remove(TravelFailureHandle);
+	}
+	if (Sessions.IsValid())
+	{
+		Sessions->TakeDown();
+	}
+	Later.Reset();
+	Soak.Reset();
+	Sessions.Reset();
+	Beacon.Reset();
+	delete FolderLock;
+	FolderLock = nullptr;
+	Super::Deinitialize();
+}
+
+void UBCOnlineSubsystem::After(double Seconds, TFunction<void()> What)
+{
+	Later.Emplace(Clock + Seconds, MoveTemp(What));
+}
+
+bool UBCOnlineSubsystem::Tick(float DeltaSeconds)
+{
+	Clock += FMath::Min(DeltaSeconds, 0.25f);
+
+	for (int32 Index = 0; Index < Later.Num();)
+	{
+		if (Later[Index].Key <= Clock)
+		{
+			const TFunction<void()> What = MoveTemp(Later[Index].Value);
+			Later.RemoveAt(Index);
+			What();
+		}
+		else
+		{
+			++Index;
+		}
+	}
+
+	if (Beacon.IsValid())
+	{
+		TArray<FBCFoundGame> Fresh;
+		Beacon->Collect(Fresh);
+		Sessions->Collect(Fresh);
+		for (FBCFoundGame& Game : Fresh)
+		{
+			Found.RemoveAll([&Game](const FBCFoundGame& Old)
+			{
+				return Old.GameId == Game.GameId && Old.Generation == Game.Generation && (Old.SessionIndex == INDEX_NONE) == (Game.SessionIndex == INDEX_NONE);
+			});
+			Found.Add(MoveTemp(Game));
+		}
+		const double Time = FPlatformTime::Seconds();
+		Found.RemoveAll([Time](const FBCFoundGame& Old) { return Time - Old.SeenAt > 12.0; });
+	}
+
+	if (Recovery != ERecovery::None)
+	{
+		TickRecovery();
+	}
+	else if (State == EBCOnlineState::Connecting)
+	{
+		TickSearch();
+	}
+	else if (State == EBCOnlineState::Joined)
+	{
+		TickLine();
+	}
+	else if (Clock < BrowseUntil && Clock >= NextQuestion)
+	{
+		Ask(FString());
+	}
+	if (State == EBCOnlineState::Hosting || State == EBCOnlineState::Joined)
+	{
+		TickVoice();
+	}
+	TickAnnouncement();
+	if (Soak.IsValid())
+	{
+		Soak->Tick(DeltaSeconds);
+	}
+	return true;
+}
+
+void UBCOnlineSubsystem::SetState(EBCOnlineState NewState, const FString& NewStatus)
+{
+	if (State != NewState || Status != NewStatus)
+	{
+		if (State != NewState)
+		{
+			UE_LOG(LogBC, Log, TEXT("Online: %s %s"), *StaticEnum<EBCOnlineState>()->GetNameStringByValue(static_cast<int64>(NewState)), *NewStatus);
+		}
+		State = NewState;
+		Status = NewStatus;
+		OnChanged.Broadcast();
+	}
+}
+
+void UBCOnlineSubsystem::Fail(const FString& Reason)
+{
+	UE_LOG(LogBC, Warning, TEXT("Online: %s"), *Reason);
+	Error = Reason;
+	Recovery = ERecovery::None;
+	bConnecting = false;
+	SearchCode.Reset();
+	ABCOnlineGameMode* Mode = GetMode();
+	if (Mode)
+	{
+		// We stay after all: saving and joining go on.
+		Mode->CancelHandover();
+	}
+	SetState(Mode && Mode->GetAccess() != EBCJoinAccess::Solo && bOwnGame ? EBCOnlineState::Hosting : EBCOnlineState::Offline);
+	OnNotice.Broadcast(Reason, true);
+	OnChanged.Broadcast();
+}
+
+ABCOnlineGameMode* UBCOnlineSubsystem::GetMode() const
+{
+	const UWorld* World = GetWorld();
+	return World ? World->GetAuthGameMode<ABCOnlineGameMode>() : nullptr;
+}
+
+// ---------------------------------------------------------------- profile
+
+void UBCOnlineSubsystem::LoadProfile()
+{
+	FString Json;
+	if (FFileHelper::LoadFileToString(Json, *(Folder / TEXT("profile.json"))))
+	{
+		FJsonObjectConverter::JsonObjectStringToUStruct(Json, &Profile, 0, 0);
+	}
+	Profile.Name = BCOnline::CleanName(Profile.Name);
+	if (Profile.Name.IsEmpty())
+	{
+		// Not the name of the computer's user: that is nobody's business.
+		Profile.Name = FString::Printf(TEXT("Outlaw %d"), FMath::RandRange(10, 99));
+		SaveProfile();
+	}
+}
+
+void UBCOnlineSubsystem::SaveProfile() const
+{
+	FString Json;
+	if (!FJsonObjectConverter::UStructToJsonObjectString(Profile, Json) || !FFileHelper::SaveStringToFile(Json, *(Folder / TEXT("profile.json")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+	{
+		UE_LOG(LogBC, Warning, TEXT("Online: the profile could not be written."));
+	}
+}
+
+const FBCKnownGame* UBCOnlineSubsystem::FindKnownGame(const FString& GameId) const
+{
+	return GameId.IsEmpty() ? nullptr : Profile.Games.FindByPredicate([&GameId](const FBCKnownGame& Game) { return Game.Ticket.GameId == GameId; });
+}
+
+void UBCOnlineSubsystem::Remember(const FBCTicket& Known, const FString& Address, bool bUnfinished)
+{
+	Profile.Games.RemoveAll([&Known](const FBCKnownGame& Game) { return Game.Ticket.GameId == Known.GameId; });
+	FBCKnownGame Game;
+	Game.Ticket = Known;
+	Game.Address = Address;
+	Game.LastSeen = FDateTime::UtcNow().ToUnixTimestamp();
+	Game.bUnfinished = bUnfinished;
+	Profile.Games.Insert(Game, 0);
+	if (Profile.Games.Num() > MaxKnownGames)
+	{
+		Profile.Games.SetNum(MaxKnownGames);
+	}
+	SaveProfile();
+}
+
+void UBCOnlineSubsystem::Forget()
+{
+	for (FBCKnownGame& Game : Profile.Games)
+	{
+		if (Game.Ticket.GameId == Ticket.GameId && Game.bUnfinished)
+		{
+			Game.bUnfinished = false;
+			SaveProfile();
+		}
+	}
+}
+
+void UBCOnlineSubsystem::SetPlayerName(const FString& Name)
+{
+	const FString Clean = BCOnline::CleanName(Name);
+	if (!Clean.IsEmpty() && Clean != Profile.Name)
+	{
+		// Others see it from the next game on.
+		Profile.Name = Clean;
+		SaveProfile();
+		OnChanged.Broadcast();
+	}
+}
+
+void UBCOnlineSubsystem::ChooseCast(FName CastId)
+{
+	if (Profile.WantedCast != CastId)
+	{
+		Profile.WantedCast = CastId;
+		SaveProfile();
+	}
+	UWorld* World = GetWorld();
+	if (ABCOnlineLink* Line = GetLink())
+	{
+		Line->ServerChooseCast(CastId);
+	}
+	else if (ABCOnlineGameMode* Mode = GetMode())
+	{
+		FString Problem;
+		if (!Mode->ChangeCast(World->GetFirstPlayerController(), CastId, Problem))
+		{
+			OnNotice.Broadcast(Problem, true);
+		}
+	}
+	OnChanged.Broadcast();
+}
+
+bool UBCOnlineSubsystem::IsCastTaken(FName CastId) const
+{
+	const UWorld* World = GetWorld();
+	const APlayerController* Local = World ? World->GetFirstPlayerController() : nullptr;
+	const int32 Me = Local && Local->PlayerState ? Local->PlayerState->GetPlayerId() : INDEX_NONE;
+	const UBCOnlineStateComponent* Crew = UBCOnlineStateComponent::Get(World);
+	return Crew && Crew->GetCrew().ContainsByPredicate([CastId, Me](const FBCCrewMember& Member) { return Member.CastId == CastId && Member.PlayerId != Me; });
+}
+
+void UBCOnlineSubsystem::GetCrew(TArray<FBCCrewMember>& Out) const
+{
+	const UBCOnlineStateComponent* Crew = UBCOnlineStateComponent::Get(GetWorld());
+	Out = Crew ? Crew->GetCrew() : TArray<FBCCrewMember>();
+}
+
+EBCJoinAccess UBCOnlineSubsystem::GetAccess() const
+{
+	const UBCOnlineStateComponent* Crew = UBCOnlineStateComponent::Get(GetWorld());
+	return Crew ? Crew->GetAccess() : EBCJoinAccess::Solo;
+}
+
+FString UBCOnlineSubsystem::GetCode() const
+{
+	const UBCOnlineStateComponent* Crew = UBCOnlineStateComponent::Get(GetWorld());
+	return Crew ? Crew->GetCode() : FString();
+}
+
+void UBCOnlineSubsystem::CopyInvite()
+{
+	const FString Code = GetCode();
+	if (!Code.IsEmpty())
+	{
+		FPlatformApplicationMisc::ClipboardCopy(*FString::Printf(TEXT("Join my game of Bonnie and Clyde: choose Join and type the code %s"), *Code));
+		OnNotice.Broadcast(TEXT("The invitation is on the clipboard. Paste it into a message to your friends."), false);
+	}
+}
+
+bool UBCOnlineSubsystem::OpenInviteWindow()
+{
+	return bInternet && Sessions.IsValid() && Sessions->ShowInviteWindow();
+}
+
+// ---------------------------------------------------------------- hosting
+
+void UBCOnlineSubsystem::StartGame(const FString& SaveId, EBCJoinAccess Access)
+{
+	FBCHostPlan Next;
+	Next.Access = Access;
+	Error.Reset();
+	if (!SaveId.IsEmpty())
+	{
+		const EBCSaveResult Result = BCSave::ReadFile(GetSavePath(SaveId), Next.Save);
+		if (Result != EBCSaveResult::Ok)
+		{
+			Fail(Result == EBCSaveResult::TooNew ? TEXT("This game was saved by a newer version. Update the game to continue it.")
+				: Result == EBCSaveResult::Damaged ? TEXT("This saved game is damaged and cannot be opened.") : TEXT("This saved game is no longer there."));
+			return;
+		}
+		++Next.Save.Generation;
+	}
+	else
+	{
+		Next.Save.GameId = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+		Next.Save.Code = BCOnline::MakeCode();
+		Next.Save.Secret = BCOnline::MakeKey();
+	}
+	const FBCKnownGame* Known = FindKnownGame(Next.Save.GameId);
+	Next.HostKey = Known ? Known->Ticket.Key : BCOnline::MakeKey();
+
+	if (const ABCOnlineGameMode* Mode = GetMode(); Mode && Mode->CountGuests() > 0)
+	{
+		// The guests come along: they wait for the same code from the same host.
+		Next.Save.Code = Mode->GetSave().Code;
+		Next.Save.Secret = Mode->GetSave().Secret;
+		Next.Save.Generation = FMath::Max(Next.Save.Generation, Mode->GetSave().Generation + 1);
+	}
+	PartFromGuests(EBCFarewell::HostReloads, [this, Next = MoveTemp(Next)]() mutable
+	{
+		OpenWorld(MoveTemp(Next));
+	});
+}
+
+void UBCOnlineSubsystem::PartFromGuests(EBCFarewell Kind, TFunction<void()> Then)
+{
+	if (bParting)
+	{
+		return;
+	}
+	ABCOnlineLink* Line = GetLink();
+	if (State == EBCOnlineState::Joined && Line)
+	{
+		Line->ServerGoodbye();
+		Forget();
+		bParting = true;
+		After(0.4, [this, Then]
+		{
+			bParting = false;
+			Then();
+		});
+		return;
+	}
+	ABCOnlineGameMode* Mode = GetMode();
+	if (!Mode)
+	{
+		Then();
+		return;
+	}
+	const bool bGuests = Mode->CountGuests() > 0;
+	Mode->BeginHandover();
+	Mode->SaveToDisk();
+	if (!bGuests)
+	{
+		Then();
+		return;
+	}
+	bParting = true;
+	SetState(State, Kind == EBCFarewell::HostLeaves ? TEXT("Handing the game over") : TEXT("Opening the other game"));
+
+	// Polls, because the last copy takes as long as the slowest line needs, but nobody waits more than three seconds.
+	const TSharedRef<int32> Turns = MakeShared<int32>(0);
+	const TSharedRef<TFunction<void()>> Poll = MakeShared<TFunction<void()>>();
+	const TWeakPtr<TFunction<void()>> Again = Poll;
+	*Poll = [this, Kind, Then, Turns, Again]
+	{
+		ABCOnlineGameMode* Now = GetMode();
+		if (Now && !Now->IsHandoverDone() && ++*Turns < 30)
+		{
+			if (const TSharedPtr<TFunction<void()>> Self = Again.Pin())
+			{
+				After(0.1, [Self] { (*Self)(); });
+			}
+			return;
+		}
+		if (Now)
+		{
+			Now->SayFarewell(Kind, FString());
+		}
+		// The message has to leave before the line is cut.
+		After(0.5, [this, Then]
+		{
+			bParting = false;
+			Then();
+		});
+	};
+	After(0.1, [Poll] { (*Poll)(); });
+}
+
+void UBCOnlineSubsystem::OpenWorld(FBCHostPlan&& NewPlan)
+{
+	Plan = MoveTemp(NewPlan);
+	Plan.bInternet = Sessions.IsValid() && Sessions->IsAvailable() && (Plan.Access == EBCJoinAccess::Invited || Plan.Access == EBCJoinAccess::Friends);
+	Recovery = ERecovery::None;
+	bConnecting = false;
+	SearchCode.Reset();
+	SetState(Plan.bTakeover ? EBCOnlineState::Migrating : EBCOnlineState::Opening, Plan.bTakeover ? TEXT("You are the new host. The others will follow.") : TEXT("Opening the world"));
+
+	if (Plan.Access != EBCJoinAccess::Solo && Beacon.IsValid())
+	{
+		// From now on whoever looks for this game hears that it is coming.
+		Beacon->Host(DescribeMyGame(Plan.Save, Plan.Access, 1, false), 0, Plan.Save.Secret);
+	}
+	if (!Plan.bInternet)
+	{
+		TravelAsHost();
+		return;
+	}
+	Sessions->Login([this](bool bOk, const FString& Problem)
+	{
+		if (!bOk)
+		{
+			Plan.bInternet = false;
+			OnNotice.Broadcast(Problem + TEXT(" Friends on the same network can still join."), true);
+			TravelAsHost();
+			return;
+		}
+		Sessions->ListenForInvites();
+		Sessions->Announce(DescribeMyGame(Plan.Save, Plan.Access, 1, false), [this](bool bAnnounced, const FString& Trouble)
+		{
+			if (!bAnnounced)
+			{
+				Plan.bInternet = false;
+				OnNotice.Broadcast(Trouble, true);
+			}
+			TravelAsHost();
+		});
+	});
+}
+
+void UBCOnlineSubsystem::TravelAsHost()
+{
+	UWorld* World = GetWorld();
+	if (!World || !GEngine || !Plan.IsValid())
+	{
+		return;
+	}
+	UseNetDriver(Plan.bInternet);
+	bInternet = Plan.bInternet;
+	FBCTicket Mine;
+	Mine.GameId = Plan.Save.GameId;
+	Mine.Code = Plan.Save.Code;
+	Mine.Secret = Plan.Save.Secret;
+	Mine.Generation = Plan.Save.Generation;
+	Mine.Key = Plan.HostKey;
+	Remember(Mine, FString(), false);
+	Ticket = Mine;
+	Link.Reset();
+	const FString Url = UBCOnlineSettings::Get().Map + TEXT("?listen") + MakeOptions(Plan.HostKey);
+	GEngine->SetClientTravel(World, *Url, TRAVEL_Absolute);
+}
+
+bool UBCOnlineSubsystem::TakePlan(FBCHostPlan& Out)
+{
+	bOwnGame = Plan.IsValid();
+	if (!bOwnGame)
+	{
+		return false;
+	}
+	Out = MoveTemp(Plan);
+	Plan = FBCHostPlan();
+	return true;
+}
+
+void UBCOnlineSubsystem::HostIsReady(ABCOnlineGameMode* Mode)
+{
+	const UWorld* World = GetWorld();
+	const ENetMode Net = World ? World->GetNetMode() : NM_Standalone;
+	if (Net == NM_Standalone && Mode->GetAccess() != EBCJoinAccess::Solo)
+	{
+		Mode->SetAccess(EBCJoinAccess::Solo);
+		Error = TEXT("This computer could not open the game to others. Another program may be using the network port. You can go on playing alone.");
+		OnNotice.Broadcast(Error, true);
+	}
+	bOwnGame |= Net != NM_Standalone;
+	AnnouncedSign.Reset();
+	NextAnnouncement = 0.0;
+	Muted.Reset();
+	if (Recovery == ERecovery::None && !bConnecting && State != EBCOnlineState::Connecting)
+	{
+		SetState(Mode->GetAccess() == EBCJoinAccess::Solo ? EBCOnlineState::Offline : EBCOnlineState::Hosting);
+	}
+}
+
+FBCFoundGame UBCOnlineSubsystem::DescribeMyGame(const FBCWorldSave& Save, EBCJoinAccess Access, int32 Players, bool bReady) const
+{
+	FBCFoundGame Game;
+	Game.GameId = Save.GameId;
+	Game.Code = Save.Code;
+	Game.Generation = Save.Generation;
+	Game.HostName = Profile.Name;
+	Game.Version = BCOnline::GetVersion();
+	Game.Access = Access;
+	Game.Players = Players;
+	Game.bReady = bReady;
+	return Game;
+}
+
+void UBCOnlineSubsystem::TickAnnouncement()
+{
+	if (Clock < NextAnnouncement || !Beacon.IsValid() || Plan.IsValid())
+	{
+		return;
+	}
+	NextAnnouncement = Clock + 1.0;
+	const ABCOnlineGameMode* Mode = GetMode();
+	const UWorld* World = GetWorld();
+	UNetDriver* Driver = World ? World->GetNetDriver() : nullptr;
+	const FBCKnownGame* Known = Mode && Mode->CountGuests() > 0 ? FindKnownGame(Ticket.GameId) : nullptr;
+	if (Known && !Known->bUnfinished && Ticket.GameId == Mode->GetSave().GameId)
+	{
+		// If this machine crashes now, somebody else becomes the host, and this player can go back as a guest.
+		Remember(Ticket, FString(), true);
+	}
+	const bool bOpen = Mode && Driver && !bParting && Mode->HasActorBegunPlay() && Mode->GetAccess() != EBCJoinAccess::Solo;
+	int32 Port = UBCOnlineSettings::Get().GamePort;
+	if (bOpen && !bInternet)
+	{
+		const TSharedPtr<const FInternetAddr> Local = Driver->GetLocalAddr();
+		if (Local.IsValid() && Local->GetPort() > 0)
+		{
+			Port = Local->GetPort();
+		}
+	}
+	const FString Sign = bOpen ? FString::Printf(TEXT("%s %d %d %d %d"), *Mode->GetSave().GameId, Mode->GetSave().Generation, Mode->CountPlaces(), static_cast<int32>(Mode->GetAccess()), Port) : FString();
+	if (Sign == AnnouncedSign)
+	{
+		return;
+	}
+	AnnouncedSign = Sign;
+	const FBCFoundGame Game = bOpen ? DescribeMyGame(Mode->GetSave(), Mode->GetAccess(), Mode->CountPlaces(), true) : FBCFoundGame();
+	if (bOpen && !bInternet)
+	{
+		Beacon->Host(Game, Port, Mode->GetSave().Secret);
+	}
+	else
+	{
+		// An internet game is reached through its session; its port is of no use to neighbours.
+		Beacon->StopHosting();
+	}
+	if (bInternet && Mode)
+	{
+		FBCFoundGame Now = bOpen ? Game : DescribeMyGame(Mode->GetSave(), Mode->GetAccess(), Mode->CountPlaces(), true);
+		Sessions->Update(Now);
+	}
+}
+
+void UBCOnlineSubsystem::SetAccess(EBCJoinAccess Access)
+{
+	ABCOnlineGameMode* Mode = GetMode();
+	const UWorld* World = GetWorld();
+	if (!Mode || !World)
+	{
+		OnNotice.Broadcast(TEXT("Only the host can change who may join."), true);
+		return;
+	}
+	const bool bWantsInternet = Sessions.IsValid() && Sessions->IsAvailable() && (Access == EBCJoinAccess::Invited || Access == EBCJoinAccess::Friends);
+	const bool bClosedWorld = World->GetNetMode() == NM_Standalone && Access != EBCJoinAccess::Solo;
+	if (bClosedWorld || (bWantsInternet && !bInternet && Mode->CountGuests() == 0))
+	{
+		// The kind of connection is chosen when the world opens, so save, and open it again in the same place.
+		Mode->Capture();
+		if (Mode->SaveToDisk())
+		{
+			StartGame(Mode->GetSave().GameId, Access);
+		}
+		else
+		{
+			StartGame(FString(), Access);
+		}
+		return;
+	}
+	Mode->SetAccess(Access);
+	NextAnnouncement = 0.0;
+	SetState(Access == EBCJoinAccess::Solo && Mode->CountGuests() == 0 ? EBCOnlineState::Offline : EBCOnlineState::Hosting);
+	OnChanged.Broadcast();
+}
+
+void UBCOnlineSubsystem::Kick(int32 PlayerId, bool bBan)
+{
+	if (ABCOnlineGameMode* Mode = GetMode())
+	{
+		Mode->Kick(PlayerId, bBan);
+	}
+}
+
+// ---------------------------------------------------------------- net driver
+
+void UBCOnlineSubsystem::UseNetDriver(bool bUseInternet)
+{
+	if (!GEngine)
+	{
+		return;
+	}
+	static const TCHAR* const PlainDriver = TEXT("/Script/OnlineSubsystemUtils.IpNetDriver");
+	FString Wanted = PlainDriver;
+	if (bUseInternet)
+	{
+		// The class moved between engine versions.
+		for (const TCHAR* Path : { TEXT("/Script/SocketSubsystemEOS.NetDriverEOSBase"), TEXT("/Script/SocketSubsystemEOS.NetDriverEOS"), TEXT("/Script/OnlineSubsystemEOS.NetDriverEOS") })
+		{
+			if (UClass* Class = LoadClass<UNetDriver>(nullptr, Path, nullptr, LOAD_Quiet | LOAD_NoWarn))
+			{
+				Wanted = Path;
+				if (const FBoolProperty* Relay = FindFProperty<FBoolProperty>(Class, TEXT("bIsUsingP2PSockets")))
+				{
+					Relay->SetPropertyValue_InContainer(Class->GetDefaultObject(), true);
+				}
+				break;
+			}
+		}
+	}
+	for (FNetDriverDefinition& Definition : GEngine->NetDriverDefinitions)
+	{
+		if (Definition.DefName == NAME_GameNetDriver)
+		{
+			Definition.DriverClassName = FName(*Wanted);
+			Definition.DriverClassNameFallback = FName(PlainDriver);
+			return;
+		}
+	}
+	FNetDriverDefinition Definition;
+	Definition.DefName = NAME_GameNetDriver;
+	Definition.DriverClassName = FName(*Wanted);
+	Definition.DriverClassNameFallback = FName(PlainDriver);
+	GEngine->NetDriverDefinitions.Add(Definition);
+}
+
+FString UBCOnlineSubsystem::MakeOptions(const FString& Key) const
+{
+	FString Options = FString::Printf(TEXT("?BCVer=%s?BCName=%s"), *BCOnline::GetVersion(), *BCOnline::EncodeName(Profile.Name));
+	if (!Key.IsEmpty())
+	{
+		Options += TEXT("?BCKey=") + Key;
+	}
+	if (!Profile.WantedCast.IsNone())
+	{
+		Options += TEXT("?Cast=") + Profile.WantedCast.ToString();
+	}
+	return Options;
+}
+
+// ---------------------------------------------------------------- joining
+
+void UBCOnlineSubsystem::Join(const FString& CodeOrAddress)
+{
+	const FString Text = CodeOrAddress.TrimStartAndEnd();
+	Error.Reset();
+	PartFromGuests(EBCFarewell::HostLeaves, [this, Text] { JoinNow(Text); });
+}
+
+void UBCOnlineSubsystem::JoinNow(const FString& Text)
+{
+	// From the list of open games on this network.
+	if (const FBCFoundGame* Listed = FindGame([&Text](const FBCFoundGame& Game) { return Game.GameId.Equals(Text, ESearchCase::IgnoreCase); }))
+	{
+		const FBCFoundGame Game = *Listed;
+		const FBCKnownGame* Known = FindKnownGame(Game.GameId);
+		SetState(EBCOnlineState::Connecting, FString::Printf(TEXT("Joining %s"), *Game.HostName));
+		ConnectTo(Game, Known ? Known->Ticket.Key : FString());
+		return;
+	}
+
+	FString CodePart;
+	FString AddressPart;
+	FString Code;
+	if (Text.Split(TEXT("@"), &CodePart, &AddressPart))
+	{
+		Code = BCOnline::CleanCode(CodePart);
+		AddressPart.TrimStartAndEndInline();
+	}
+	else
+	{
+		Code = BCOnline::CleanCode(Text);
+		AddressPart = Code.IsEmpty() ? Text : FString();
+	}
+	if (!AddressPart.IsEmpty())
+	{
+		if (!IsAddress(AddressPart))
+		{
+			Fail(TEXT("That is neither a game code nor an address. A code has five letters, such as KDRMP."));
+			return;
+		}
+		if (!AddressPart.Contains(TEXT(":")))
+		{
+			AddressPart += FString::Printf(TEXT(":%d"), UBCOnlineSettings::Get().GamePort);
+		}
+		SetState(EBCOnlineState::Connecting, TEXT("Joining ") + AddressPart);
+		ConnectTo(AddressPart, Code, FString(), UBCOnlineSettings::Get().ConnectSeconds);
+		return;
+	}
+	if (Code.IsEmpty())
+	{
+		Fail(TEXT("That is neither a game code nor an address. A code has five letters, such as KDRMP."));
+		return;
+	}
+	Found.Reset();
+	SearchCode = Code;
+	SearchSince = Clock;
+	NextQuestion = NextSessionSearch = 0.0;
+	bTriedLogin = false;
+	SetState(EBCOnlineState::Connecting, FString::Printf(TEXT("Looking for game %s"), *Code));
+}
+
+void UBCOnlineSubsystem::Ask(const FString& Code)
+{
+	NextQuestion = Clock + 1.0;
+	if (!Beacon.IsValid())
+	{
+		return;
+	}
+	TArray<FString> Addresses;
+	if (Recovery != ERecovery::None)
+	{
+		Addresses.Add(GetIp(CurrentAddress));
+		for (const FBCHeir& Heir : Ticket.Heirs)
+		{
+			if (!Heir.Address.IsEmpty())
+			{
+				Addresses.AddUnique(Heir.Address);
+			}
+		}
+	}
+	Beacon->Ask(Code, Addresses, Recovery != ERecovery::None ? Ticket.Secret : FString());
+	if (!Code.IsEmpty() && Clock >= NextSessionSearch && Sessions->IsLoggedIn())
+	{
+		NextSessionSearch = Clock + SessionSearchSeconds;
+		Sessions->Search(Code);
+	}
+}
+
+const FBCFoundGame* UBCOnlineSubsystem::FindGame(TFunctionRef<bool(const FBCFoundGame&)> Filter) const
+{
+	const FBCFoundGame* Best = nullptr;
+	for (const FBCFoundGame& Game : Found)
+	{
+		if (Filter(Game) && (!Best || Game.Generation > Best->Generation || (Game.Generation == Best->Generation && Game.bReady && !Best->bReady)))
+		{
+			Best = &Game;
+		}
+	}
+	return Best;
+}
+
+void UBCOnlineSubsystem::TickSearch()
+{
+	if (bConnecting)
+	{
+		if (Clock > ConnectUntil)
+		{
+			StopConnecting();
+			ConnectionFailed(TEXT("The host does not answer. Check the address, and that the host's router and firewall let the game through."));
+		}
+		return;
+	}
+	if (SearchCode.IsEmpty())
+	{
+		return;
+	}
+	if (Clock >= NextQuestion)
+	{
+		Ask(SearchCode);
+	}
+	const FString Code = SearchCode;
+	if (const FBCFoundGame* Match = FindGame([&Code](const FBCFoundGame& Game) { return Game.Code == Code; }))
+	{
+		if (Match->Version != BCOnline::GetVersion())
+		{
+			Fail(FString::Printf(TEXT("You and the host have different versions of the game. Yours is %s, the host has %s. Update both and try again."), *BCOnline::GetVersion(), *Match->Version));
+			return;
+		}
+		if (Match->bReady)
+		{
+			const FBCFoundGame Game = *Match;
+			const FBCKnownGame* Known = FindKnownGame(Game.GameId);
+			SetState(EBCOnlineState::Connecting, FString::Printf(TEXT("Joining %s"), *Game.HostName));
+			ConnectTo(Game, Known ? Known->Ticket.Key : FString());
+			return;
+		}
+		SearchSince = FMath::Max(SearchSince, Clock - SearchSeconds * 0.5);
+	}
+	// Neighbours answer at once. Only then is it worth asking the player to sign in for the internet.
+	if (!bTriedLogin && Clock - SearchSince > 2.0 && Sessions->IsAvailable())
+	{
+		bTriedLogin = true;
+		if (!Sessions->IsLoggedIn())
+		{
+			Sessions->Login([this](bool bOk, const FString& Problem)
+			{
+				if (bOk)
+				{
+					SearchSince = Clock;
+					NextSessionSearch = 0.0;
+				}
+				else if (State == EBCOnlineState::Connecting)
+				{
+					OnNotice.Broadcast(Problem, true);
+				}
+			});
+		}
+	}
+	if (Clock - SearchSince > SearchSeconds)
+	{
+		Fail(Sessions->IsAvailable() ? FString::Printf(TEXT("No game has the code %s. Check it with the host, and that the game is open."), *SearchCode)
+			: FString::Printf(TEXT("No game on this network has the code %s. To join over the internet without Epic Online Services, type the host's address as well: %s@address"), *SearchCode, *SearchCode));
+	}
+}
+
+void UBCOnlineSubsystem::ConnectTo(const FBCFoundGame& Game, const FString& Key)
+{
+	const float Seconds = UBCOnlineSettings::Get().ConnectSeconds;
+	if (Game.SessionIndex == INDEX_NONE)
+	{
+		ConnectTo(Game.Address, Game.Code, Key, Seconds);
+		return;
+	}
+	bConnecting = true;
+	ConnectUntil = Clock + Seconds;
+	const FString Code = Game.Code;
+	Sessions->Join(Game.SessionIndex, [this, Code, Key, Seconds](bool bOk, const FString& AddressOrProblem)
+	{
+		if (!bConnecting)
+		{
+			return;
+		}
+		if (bOk)
+		{
+			ConnectTo(AddressOrProblem, Code, Key, Seconds);
+		}
+		else
+		{
+			bConnecting = false;
+			ConnectionFailed(AddressOrProblem);
+		}
+	});
+}
+
+void UBCOnlineSubsystem::ConnectTo(const FString& Address, const FString& Code, const FString& Key, float Seconds)
+{
+	UWorld* World = GetWorld();
+	if (!World || !GEngine)
+	{
+		return;
+	}
+	if (Beacon.IsValid())
+	{
+		Beacon->StopHosting();
+	}
+	const bool bRelay = Address.StartsWith(TEXT("EOS"));
+	UseNetDriver(bRelay);
+	bInternet = bRelay;
+	bConnecting = true;
+	bSentKey = !Key.IsEmpty();
+	ConnectUntil = Clock + Seconds;
+	CurrentAddress = Address;
+	CurrentCode = Code;
+	SearchCode.Reset();
+	FString Url = Address + MakeOptions(Key);
+	if (!Code.IsEmpty())
+	{
+		Url += TEXT("?BCCode=") + Code;
+	}
+	GEngine->SetClientTravel(World, *Url, TRAVEL_Absolute);
+}
+
+void UBCOnlineSubsystem::StopConnecting()
+{
+	bConnecting = false;
+	if (UWorld* World = GetWorld())
+	{
+		if (FWorldContext* Context = GEngine ? GEngine->GetWorldContextFromWorld(World) : nullptr)
+		{
+			Context->TravelURL.Empty();
+			if (Context->PendingNetGame)
+			{
+				GEngine->CancelPending(World);
+			}
+		}
+	}
+}
+
+void UBCOnlineSubsystem::ConnectionFailed(const FString& Reason)
+{
+	bConnecting = false;
+	if (Recovery == ERecovery::None)
+	{
+		Fail(Reason);
+		return;
+	}
+	UE_LOG(LogBC, Log, TEXT("Online: no luck: %s"), *Reason);
+	StopReturnToTitle();
+	Found.Reset();
+	if (Recovery == ERecovery::Probe)
+	{
+		Recovery = ERecovery::Search;
+		SearchPhaseSince = Clock;
+	}
+}
+
+bool UBCOnlineSubsystem::CanRejoin() const
+{
+	return State == EBCOnlineState::Offline && Profile.Games.Num() > 0 && Profile.Games[0].bUnfinished
+		&& FDateTime::UtcNow().ToUnixTimestamp() - Profile.Games[0].LastSeen < RejoinSeconds;
+}
+
+void UBCOnlineSubsystem::Rejoin()
+{
+	if (!CanRejoin())
+	{
+		return;
+	}
+	const FBCKnownGame Game = Profile.Games[0];
+	Ticket = Game.Ticket;
+	CurrentAddress = Game.Address;
+	CrewCopy = FBCWorldSave();
+	Error.Reset();
+	if (Sessions.IsValid() && Sessions->IsAvailable() && !Sessions->IsLoggedIn())
+	{
+		// The search uses it as soon as it is there.
+		Sessions->Login([](bool, const FString&) {});
+	}
+	StartRecovery(!CurrentAddress.IsEmpty() && !CurrentAddress.StartsWith(TEXT("EOS")), true, TEXT("Going back to your game"));
+	// Nothing says that the host changed: the old number is as good as a higher one.
+	bHostLost = true;
+}
+
+// ---------------------------------------------------------------- being a guest
+
+void UBCOnlineSubsystem::SetLink(ABCOnlineLink* NewLink)
+{
+	Link = NewLink;
+	bCopyStartsAnew = true;
+}
+
+void UBCOnlineSubsystem::ClearLink(ABCOnlineLink* OldLink)
+{
+	if (Link.Get() == OldLink)
+	{
+		Link.Reset();
+	}
+}
+
+void UBCOnlineSubsystem::ReceiveTicket(const FBCTicket& NewTicket)
+{
+	// Without a private line we have left already, and this is a late message.
+	if (!NewTicket.IsValid() || !GetLink() || bParting)
+	{
+		return;
+	}
+	if (!bConnecting && State != EBCOnlineState::Joined)
+	{
+		// Joined with an address on the command line or in the console.
+		const UWorld* World = GetWorld();
+		UNetDriver* Driver = World ? World->GetNetDriver() : nullptr;
+		if (Driver && Driver->ServerConnection)
+		{
+			CurrentAddress = Driver->ServerConnection->LowLevelGetRemoteAddress(true);
+		}
+	}
+	const FBCKnownGame* Known = FindKnownGame(NewTicket.GameId);
+	if (!bSentKey && Known && Known->Ticket.Key != NewTicket.Key && State != EBCOnlineState::Joined)
+	{
+		// We typed an address and only now learn that we have a character in this game. Knock again with the right key.
+		const FString Key = Known->Ticket.Key;
+		const FString Address = CurrentAddress;
+		const FString Code = NewTicket.Code;
+		if (ABCOnlineLink* Line = GetLink())
+		{
+			Line->ServerGoodbye();
+		}
+		bSentKey = true;
+		After(0.4, [this, Address, Code, Key]
+		{
+			ConnectTo(Address, Code, Key, UBCOnlineSettings::Get().ConnectSeconds);
+		});
+		return;
+	}
+	Ticket = NewTicket;
+	Remember(Ticket, CurrentAddress, true);
+	if (State != EBCOnlineState::Joined)
+	{
+		bConnecting = false;
+		Recovery = ERecovery::None;
+		bHostLost = false;
+		bOwnGame = false;
+		JoinedSince = Clock;
+		bToldWeak = false;
+		Error.Reset();
+		Muted.Reset();
+		SetState(EBCOnlineState::Joined);
+	}
+}
+
+void UBCOnlineSubsystem::ReceiveCrewCopy(FBCWorldSave&& Patch)
+{
+	if (bCopyStartsAnew)
+	{
+		CrewCopy = FBCWorldSave();
+		bCopyStartsAnew = false;
+	}
+	BCSave::ApplyPatch(CrewCopy, MoveTemp(Patch));
+	LastAccess = GetAccess();
+}
+
+void UBCOnlineSubsystem::ReceiveFarewell(EBCFarewell Kind, const FString& Reason)
+{
+	if (State != EBCOnlineState::Joined)
+	{
+		return;
+	}
+	if (Kind == EBCFarewell::Kicked)
+	{
+		Forget();
+		Fail(Reason);
+		return;
+	}
+	StartRecovery(false, Kind == EBCFarewell::HostReloads, Kind == EBCFarewell::HostReloads ? TEXT("The host is opening another game") : TEXT("The host left. Another player takes over"));
+}
+
+double UBCOnlineSubsystem::GetSilence() const
+{
+	const UWorld* World = GetWorld();
+	const UNetDriver* Driver = World ? World->GetNetDriver() : nullptr;
+	return Driver && Driver->ServerConnection ? Driver->GetElapsedTime() - Driver->ServerConnection->LastReceiveTime : 0.0;
+}
+
+void UBCOnlineSubsystem::TickLine()
+{
+	const UBCOnlineSettings& Settings = UBCOnlineSettings::Get();
+	const double Silence = GetSilence();
+	const bool bSettled = Clock - JoinedSince > 30.0;
+	if (Silence > Settings.WeakSeconds && !bToldWeak && bSettled)
+	{
+		bToldWeak = true;
+		SetState(EBCOnlineState::Joined, TEXT("The connection to the host is bad"));
+		OnNotice.Broadcast(TEXT("The connection to the host is bad. Hold on."), true);
+	}
+	else if (Silence < 0.5 && bToldWeak)
+	{
+		bToldWeak = false;
+		SetState(EBCOnlineState::Joined);
+	}
+	if (Silence > (bSettled ? Settings.LostSeconds : Settings.LostSecondsWhileLoading))
+	{
+		StartRecovery(true, false, TEXT("The connection was lost. Trying to get back"));
+	}
+}
+
+void UBCOnlineSubsystem::Leave()
+{
+	Error.Reset();
+	if (Recovery != ERecovery::None || State == EBCOnlineState::Connecting)
+	{
+		StopConnecting();
+		Recovery = ERecovery::None;
+		SearchCode.Reset();
+		Forget();
+		GoToTitle();
+		return;
+	}
+	PartFromGuests(EBCFarewell::HostLeaves, [this] { GoToTitle(); });
+}
+
+void UBCOnlineSubsystem::GoToTitle()
+{
+	Forget();
+	bOwnGame = false;
+	bInternet = false;
+	Link.Reset();
+	if (Beacon.IsValid())
+	{
+		Beacon->StopHosting();
+		Sessions->TakeDown();
+	}
+	UseNetDriver(false);
+	SetState(EBCOnlineState::Offline);
+	UWorld* World = GetWorld();
+	if (World && GEngine)
+	{
+		GEngine->SetClientTravel(World, TEXT("?closed"), TRAVEL_Absolute);
+	}
+}
+
+// ---------------------------------------------------------------- repairing the game
+
+void UBCOnlineSubsystem::StartRecovery(bool bProbeOldHost, bool bSameHost, const FString& Why)
+{
+	if (Recovery != ERecovery::None)
+	{
+		return;
+	}
+	if (CrewCopy.IsValid() && CrewCopy.GameId == Ticket.GameId)
+	{
+		// The old world is still here: use what it shows before it is unloaded.
+		TMap<int32, FString> Ids;
+		for (const FBCHeir& Heir : Ticket.Heirs)
+		{
+			Ids.Add(Heir.PlayerId, Heir.Id);
+		}
+		Ids.Add(Ticket.Host.PlayerId, Ticket.Host.Id);
+		BCSave::FreshenFromClientWorld(GetWorld(), Ids, CrewCopy);
+	}
+	bHostStays = bSameHost;
+	bHostLost = bProbeOldHost;
+	bConnecting = false;
+	RecoverySince = SearchPhaseSince = Clock;
+	LastSign = -1000.0;
+	NextQuestion = NextSessionSearch = 0.0;
+	Found.Reset();
+	Recovery = bProbeOldHost && !CurrentAddress.IsEmpty() ? ERecovery::Probe : ERecovery::Search;
+	SetState(bProbeOldHost ? EBCOnlineState::Reconnecting : EBCOnlineState::Migrating, Why);
+	if (Recovery == ERecovery::Probe)
+	{
+		ConnectTo(CurrentAddress, Ticket.Code, Ticket.Key, UBCOnlineSettings::Get().ProbeSeconds);
+	}
+}
+
+void UBCOnlineSubsystem::StopReturnToTitle()
+{
+	UWorld* World = GetWorld();
+	FWorldContext* Context = GEngine && World ? GEngine->GetWorldContextFromWorld(World) : nullptr;
+	if (Context && Context->TravelURL.Contains(TEXT("?closed")))
+	{
+		Context->TravelURL.Empty();
+	}
+}
+
+void UBCOnlineSubsystem::TickRecovery()
+{
+	const UBCOnlineSettings& Settings = UBCOnlineSettings::Get();
+	StopReturnToTitle();
+	if (Clock >= NextQuestion)
+	{
+		Ask(Ticket.Code);
+	}
+	if (bConnecting)
+	{
+		if (Clock > ConnectUntil)
+		{
+			StopConnecting();
+			ConnectionFailed(TEXT("no answer"));
+		}
+		return;
+	}
+
+	// A machine that proves it was in this game, or a session of the same game.
+	const FBCTicket& Mine = Ticket;
+	const int32 Least = bHostLost ? Mine.Generation : Mine.Generation + 1;
+	const FBCFoundGame* Match = FindGame([&Mine, Least](const FBCFoundGame& Game)
+	{
+		return Game.Code == Mine.Code && Game.Generation >= Least && (Game.bProven || (Game.SessionIndex != INDEX_NONE && Game.GameId == Mine.GameId));
+	});
+	// A session of the lost host lingers for a minute: after a try it does not count as a sign of life.
+	const bool bStale = Match && Match->SessionIndex != INDEX_NONE && Match->Generation == Mine.Generation && !bHostStays;
+	if (Match && !bStale)
+	{
+		// Somebody is there, also when they do not let us in at once.
+		LastSign = Clock;
+		if (Match->bReady)
+		{
+			const FBCFoundGame Game = *Match;
+			const FBCKnownGame* Known = FindKnownGame(Game.GameId);
+			SetState(State, FString::Printf(TEXT("Joining %s"), *Game.HostName));
+			ConnectTo(Game, Game.GameId == Mine.GameId ? Mine.Key : Known ? Known->Ticket.Key : FString());
+			return;
+		}
+		SetState(EBCOnlineState::Migrating, FString::Printf(TEXT("%s is opening the game again"), *Match->HostName));
+	}
+
+	const FString MyId = BCOnline::HashKey(Mine.Key);
+	const int32 Rank = Mine.Heirs.IndexOfByPredicate([&MyId](const FBCHeir& Heir) { return Heir.Id == MyId; });
+	const double Waited = Clock - SearchPhaseSince;
+	if (!bHostStays && Rank != INDEX_NONE && CrewCopy.Sections.Num() > 0 && Waited >= 1.5 + Rank * Settings.HeirPatience && Clock - LastSign > 45.0)
+	{
+		TakeOver();
+		return;
+	}
+	if (Clock - RecoverySince > Settings.GiveUpSeconds && Clock - LastSign > 30.0)
+	{
+		GiveUp(TEXT("The host could not be reached, and nobody took over."));
+	}
+}
+
+void UBCOnlineSubsystem::TakeOver()
+{
+	FBCHostPlan Next;
+	Next.Save = CrewCopy;
+	Next.Save.Code = Ticket.Code;
+	Next.Save.Secret = Ticket.Secret;
+	Next.Save.Generation = Ticket.Generation + 1;
+	Next.Save.bFromAnotherHost = true;
+	Next.Access = LastAccess == EBCJoinAccess::Solo ? EBCJoinAccess::Invited : LastAccess;
+	Next.bTakeover = true;
+	Next.HostKey = Ticket.Key;
+	const FString MyId = BCOnline::HashKey(Ticket.Key);
+	for (const FBCHeir& Heir : Ticket.Heirs)
+	{
+		if (Heir.Id != MyId)
+		{
+			Next.Expected.Add(Heir.Id);
+		}
+	}
+	if (bHostLost && !Ticket.Host.Id.IsEmpty())
+	{
+		// Perhaps only the host's line broke; then they come back as a guest.
+		Next.Expected.Add(Ticket.Host.Id);
+	}
+	BCSave::WriteFile(GetSavePath(Next.Save.GameId), Next.Save);
+	SavedCacheAt = -1000.0;
+	OnNotice.Broadcast(TEXT("You are the host now."), false);
+	OpenWorld(MoveTemp(Next));
+}
+
+void UBCOnlineSubsystem::GiveUp(const FString& Reason)
+{
+	StopConnecting();
+	FString Text = Reason;
+	if (CrewCopy.IsValid() && CrewCopy.Sections.Num() > 0)
+	{
+		CrewCopy.bFromAnotherHost = true;
+		if (BCSave::WriteFile(GetSavePath(CrewCopy.GameId), CrewCopy))
+		{
+			SavedCacheAt = -1000.0;
+			Text += TEXT(" The game is saved on this computer: you can go on as host.");
+		}
+	}
+	GoToTitle();
+	Fail(Text);
+}
+
+// ---------------------------------------------------------------- failures of the engine
+
+FString UBCOnlineSubsystem::InPlainWords(ENetworkFailure::Type Type, const FString& Message)
+{
+	switch (Type)
+	{
+	case ENetworkFailure::OutdatedClient:
+		return TEXT("The host has a newer version of the game. Update yours and try again.");
+	case ENetworkFailure::OutdatedServer:
+		return TEXT("The host has an older version of the game. The host has to update.");
+	case ENetworkFailure::NetGuidMismatch:
+	case ENetworkFailure::NetChecksumMismatch:
+		return TEXT("You and the host have different builds of the game. Both need exactly the same one.");
+	case ENetworkFailure::NetDriverListenFailure:
+	case ENetworkFailure::NetDriverCreateFailure:
+	case ENetworkFailure::NetDriverAlreadyExists:
+		return TEXT("This computer could not open a network connection. Another program may be using the port.");
+	case ENetworkFailure::PendingConnectionFailure:
+	case ENetworkFailure::FailureReceived:
+		// Refusals are written by the game mode, in words for the player.
+		return Message.IsEmpty() ? FString(TEXT("The host does not answer.")) : Message;
+	default:
+		return TEXT("The connection to the host was lost.");
+	}
+}
+
+void UBCOnlineSubsystem::OnNetworkFailure(UWorld* World, UNetDriver* Driver, ENetworkFailure::Type Type, const FString& Message)
+{
+	// Several games run in one program when playing in the editor.
+	if (World && World != GetWorld())
+	{
+		return;
+	}
+	const FString Words = InPlainWords(Type, Message);
+	UE_LOG(LogBC, Log, TEXT("Online: %s (%s: %s)"), *Words, ENetworkFailure::ToString(Type), *Message);
+	if (bConnecting)
+	{
+		// Deferred: the engine is still in the middle of taking the connection down.
+		After(0.0, [this, Words]
+		{
+			if (bConnecting)
+			{
+				StopConnecting();
+				ConnectionFailed(Words);
+			}
+		});
+	}
+	else if (State == EBCOnlineState::Joined && !bParting)
+	{
+		// The engine is about to order the way back to the title screen; ours has to come after that, but before the next frame obeys.
+		After(0.0, [this]
+		{
+			if (State == EBCOnlineState::Joined)
+			{
+				StopReturnToTitle();
+				StartRecovery(true, false, TEXT("The connection was lost. Trying to get back"));
+			}
+		});
+	}
+}
+
+void UBCOnlineSubsystem::OnTravelFailure(UWorld* World, ETravelFailure::Type Type, const FString& Message)
+{
+	if (World && World != GetWorld())
+	{
+		return;
+	}
+	UE_LOG(LogBC, Warning, TEXT("Online: travel failed (%s: %s)"), ETravelFailure::ToString(Type), *Message);
+	if (bConnecting)
+	{
+		const FString Words = Message.IsEmpty() ? FString(TEXT("The host does not answer.")) : Message;
+		After(0.0, [this, Words]
+		{
+			if (bConnecting)
+			{
+				StopConnecting();
+				ConnectionFailed(Words);
+			}
+		});
+	}
+}
+
+// ---------------------------------------------------------------- voice
+
+void UBCOnlineSubsystem::SetTalking(bool bTalking)
+{
+	const UWorld* World = GetWorld();
+	APlayerController* Player = World ? World->GetFirstPlayerController() : nullptr;
+	if (!Player || !Player->IsLocalController() || bTalking == bTalkingNow)
+	{
+		return;
+	}
+	bTalkingNow = bTalking;
+	Player->ToggleSpeaking(bTalking);
+	if (ABCOnlineLink* Line = GetLink())
+	{
+		Line->ServerSetTalking(bTalking);
+	}
+}
+
+void UBCOnlineSubsystem::SetMuted(int32 PlayerId, bool bMuted)
+{
+	if (bMuted)
+	{
+		Muted.Add(PlayerId);
+	}
+	else
+	{
+		Muted.Remove(PlayerId);
+	}
+	const UWorld* World = GetWorld();
+	APlayerController* Player = World ? World->GetFirstPlayerController() : nullptr;
+	const UBCOnlineStateComponent* Crew = UBCOnlineStateComponent::Get(World);
+	const FBCCrewMember* Member = Crew ? Crew->FindMember(PlayerId) : nullptr;
+	if (Player && Member && Member->PlayerState && Member->PlayerState->GetUniqueId().IsValid())
+	{
+		if (bMuted)
+		{
+			Player->ServerMutePlayer(Member->PlayerState->GetUniqueId());
+		}
+		else
+		{
+			Player->ServerUnmutePlayer(Member->PlayerState->GetUniqueId());
+		}
+	}
+	OnChanged.Broadcast();
+}
+
+void UBCOnlineSubsystem::TickVoice()
+{
+	const UWorld* World = GetWorld();
+	const APlayerController* Player = World ? World->GetFirstPlayerController() : nullptr;
+	const UBCInputSubsystem* Input = UBCInputSubsystem::Get(World);
+	if (Player && Input && Player->IsLocalController())
+	{
+		const FKey Keyboard = Input->GetKey(BCInput::PushToTalk, false);
+		const FKey Gamepad = Input->GetKey(BCInput::PushToTalk, true);
+		SetTalking((Keyboard.IsValid() && Player->IsInputKeyDown(Keyboard)) || (Gamepad.IsValid() && Player->IsInputKeyDown(Gamepad)));
+	}
+	if (Clock < NextLips)
+	{
+		return;
+	}
+	NextLips = Clock + 0.3;
+	if (const UBCOnlineStateComponent* Crew = UBCOnlineStateComponent::Get(World))
+	{
+		for (const FBCCrewMember& Member : Crew->GetCrew())
+		{
+			if (Member.bTalking && Member.PlayerState && !Muted.Contains(Member.PlayerId))
+			{
+				if (IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(BCSave::GetPerson(Member.PlayerState)))
+				{
+					Person->Speak(0.45f);
+				}
+			}
+		}
+	}
+}
+
+// ---------------------------------------------------------------- saved games
+
+FString UBCOnlineSubsystem::GetSavePath(const FString& SaveId) const
+{
+	return Folder / TEXT("Games") / FPaths::MakeValidFileName(SaveId.ToUpper()) + TEXT(".bcsave");
+}
+
+void UBCOnlineSubsystem::GetSavedGames(TArray<FBCSavedGame>& Out) const
+{
+	if (Clock - SavedCacheAt > 10.0)
+	{
+		SavedCacheAt = Clock;
+		SavedCache.Reset();
+		TArray<FString> Files;
+		const FString Games = Folder / TEXT("Games");
+		IFileManager::Get().FindFiles(Files, *(Games / TEXT("*.bcsave")), true, false);
+		for (const FString& File : Files)
+		{
+			FBCWorldSave Save;
+			const EBCSaveResult Result = BCSave::ReadFile(Games / File, Save);
+			FBCSavedGame& Entry = SavedCache.AddDefaulted_GetRef();
+			Entry.Id = FPaths::GetBaseFilename(File);
+			Entry.bCanLoad = Result == EBCSaveResult::Ok;
+			if (Entry.bCanLoad)
+			{
+				Entry.Title = Save.Title;
+				Entry.SavedAt = FDateTime::FromUnixTimestamp(Save.SavedAt);
+				Entry.HoursPlayed = static_cast<float>(Save.Seconds / 3600.0);
+				Entry.Players = Save.Players;
+				Entry.bFromAnotherHost = Save.bFromAnotherHost;
+			}
+			else
+			{
+				Entry.Title = Result == EBCSaveResult::TooNew ? TEXT("Saved by a newer version of the game") : TEXT("Damaged");
+				Entry.SavedAt = IFileManager::Get().GetTimeStamp(*(Games / File));
+			}
+		}
+		SavedCache.Sort([](const FBCSavedGame& A, const FBCSavedGame& B) { return A.SavedAt > B.SavedAt; });
+	}
+	Out = SavedCache;
+}
+
+bool UBCOnlineSubsystem::SaveGame()
+{
+	ABCOnlineGameMode* Mode = GetMode();
+	if (!Mode)
+	{
+		OnNotice.Broadcast(TEXT("The host saves the game. It also happens by itself every minute."), false);
+		return false;
+	}
+	Mode->Capture();
+	const bool bOk = Mode->SaveToDisk();
+	SavedCacheAt = -1000.0;
+	OnNotice.Broadcast(bOk ? TEXT("Game saved.") : TEXT("The game could not be saved. Is the disk full?"), !bOk);
+	return bOk;
+}
+
+bool UBCOnlineSubsystem::DeleteSavedGame(const FString& SaveId)
+{
+	const FString Path = GetSavePath(SaveId);
+	SavedCacheAt = -1000.0;
+	IFileManager::Get().Delete(*(Path + TEXT(".old")), false, true, true);
+	const bool bOk = IFileManager::Get().Delete(*Path, false, true, true);
+	OnChanged.Broadcast();
+	return bOk;
+}
+
+// ---------------------------------------------------------------- the interface module
+
+bool UBCOnlineSubsystem::GetUISession(FBCUISession& Out) const
+{
+	switch (State)
+	{
+	case EBCOnlineState::Offline: Out.Status = EBCUISessionStatus::Offline; break;
+	case EBCOnlineState::Opening: Out.Status = EBCUISessionStatus::Opening; break;
+	case EBCOnlineState::Hosting: Out.Status = EBCUISessionStatus::Hosting; break;
+	case EBCOnlineState::Connecting: Out.Status = EBCUISessionStatus::Connecting; break;
+	case EBCOnlineState::Joined: Out.Status = EBCUISessionStatus::Joined; break;
+	case EBCOnlineState::Reconnecting: Out.Status = EBCUISessionStatus::Reconnecting; break;
+	case EBCOnlineState::Migrating: Out.Status = EBCUISessionStatus::Migrating; break;
+	}
+	Out.Code = GetCode();
+	Out.Error = Error;
+	Out.TimeLeft = Recovery != ERecovery::None ? static_cast<float>(FMath::Max(0.0, UBCOnlineSettings::Get().GiveUpSeconds - (Clock - RecoverySince))) : -1.f;
+	Out.bCanInvite = !Out.Code.IsEmpty();
+	return true;
+}
+
+void UBCOnlineSubsystem::GetUIGames(TArray<FBCUIGameEntry>& Out) const
+{
+	TArray<FBCSavedGame> Saves;
+	GetSavedGames(Saves);
+	for (const FBCSavedGame& Save : Saves)
+	{
+		FBCUIGameEntry& Entry = Out.AddDefaulted_GetRef();
+		Entry.Id = FName(*Save.Id);
+		Entry.Name = Save.Title;
+		Entry.Detail = Save.bCanLoad ? FString::Printf(TEXT("%.1f hours. %s%s"), Save.HoursPlayed, *FString::Join(Save.Players, TEXT(", ")), Save.bFromAnotherHost ? TEXT(" (taken over)") : TEXT("")) : FString();
+		Entry.Players = Save.Players.Num();
+		Entry.bSave = true;
+	}
+	for (const FBCFoundGame& Game : Found)
+	{
+		if (Game.Access == EBCJoinAccess::Local && Game.bReady && Game.SessionIndex == INDEX_NONE)
+		{
+			FBCUIGameEntry& Entry = Out.AddDefaulted_GetRef();
+			Entry.Id = FName(*Game.GameId);
+			Entry.Name = Game.HostName;
+			Entry.Detail = Game.Version == BCOnline::GetVersion() ? FString::Printf(TEXT("%d of 6 players"), Game.Players) : FString(TEXT("A different version of the game"));
+			Entry.Players = Game.Players;
+		}
+	}
+}
+
+bool UBCOnlineSubsystem::RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount)
+{
+	const FString Name = Action.ToString();
+	const FString Text = Id.IsNone() ? FString() : Id.ToString();
+	if (Name == TEXT("online.host"))
+	{
+		// Amount: -1 alone, 0 invited, 1 friends, 2 local network.
+		const EBCJoinAccess Access = static_cast<EBCJoinAccess>(FMath::Clamp(Amount + 1, 0, 3));
+		if (Text.IsEmpty() && bOwnGame && GetMode())
+		{
+			SetAccess(Access);
+		}
+		else
+		{
+			StartGame(Text == TEXT("new") ? FString() : Text, Access);
+		}
+		return true;
+	}
+	if (Name == TEXT("online.join"))
+	{
+		if (Text.IsEmpty() && CanRejoin())
+		{
+			Rejoin();
+		}
+		else
+		{
+			Join(Text);
+		}
+		return true;
+	}
+	if (Name == TEXT("online.find"))
+	{
+		BrowseUntil = Clock + 6.0;
+		NextQuestion = 0.0;
+		return true;
+	}
+	if (Name == TEXT("online.invite"))
+	{
+		if (!OpenInviteWindow())
+		{
+			CopyInvite();
+		}
+		return true;
+	}
+	if (Name == TEXT("online.leave"))
+	{
+		Leave();
+		return true;
+	}
+	if (Name == TEXT("online.kick"))
+	{
+		Kick(Amount, false);
+		return true;
+	}
+	if (Name == TEXT("online.ban"))
+	{
+		Kick(Amount, true);
+		return true;
+	}
+	if (Name == TEXT("online.mute"))
+	{
+		SetMuted(Amount, !IsMuted(Amount));
+		return true;
+	}
+	if (Name == TEXT("game.save"))
+	{
+		SaveGame();
+		return true;
+	}
+	if (Name == TEXT("game.delete"))
+	{
+		DeleteSavedGame(Text);
+		return true;
+	}
+	return false;
+}

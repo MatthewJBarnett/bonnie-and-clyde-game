@@ -45,6 +45,7 @@ struct BCCOMBAT_API FBCBallistics
 
 	static float Falloff(const FBCWeaponDef& Weapon, float Distance);
 	static FVector Scatter(const FVector& Direction, float HalfAngle, FRandomStream& Random);
+	/** For the shooter's own picture of the shot. The server draws a secret number instead, see UBCCombatComponent::Shoot. */
 	static int32 ShotSeed(uint16 ShotId, uint8 Weapon) { return static_cast<int32>((static_cast<uint32>(ShotId) * 2654435761u) ^ (static_cast<uint32>(Weapon) * 40503u)); }
 
 	/** Time below zero means the present. */

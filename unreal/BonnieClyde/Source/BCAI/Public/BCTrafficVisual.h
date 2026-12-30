@@ -31,14 +31,23 @@ public:
 private:
 	UPROPERTY() TObjectPtr<UBoxComponent> Solid;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> Body;
+	/** The pieces of a model that has no merged body. */
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Pieces;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Wheels;
 	UPROPERTY() TObjectPtr<USkeletalMeshComponent> Driver;
+	UPROPERTY() TArray<TObjectPtr<USkeletalMeshComponent>> DriverClothes;
 	UPROPERTY() TObjectPtr<USpotLightComponent> Lamps;
 
+	/** Paint, dust and lamps as custom primitive data, in the slots BCVehicles uses for the real ones. */
+	void Colour(UStaticMeshComponent& Mesh, FColor Lacquer, float Dirt) const;
+	void SetLampGlow(float Glow);
+
 	int32 Model = INDEX_NONE;
+	float LampGlow = -1.f;
 	int32 Paint = INDEX_NONE;
 	bool bStandIn = false;
 	bool bParked = false;
+	bool bDriver = false;
 	float WheelRadius = 36.f;
 	float WheelTurn = 0.f;
 	float LastSpeed = 0.f;

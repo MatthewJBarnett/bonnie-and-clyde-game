@@ -1,5 +1,6 @@
 #pragma once
 
+#include "BCWeaponParts.h"
 #include "GameFramework/Actor.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "BCWeaponPickup.generated.h"
@@ -44,6 +45,7 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "BC") TObjectPtr<UStaticMeshComponent> Model;
 	UPROPERTY(ReplicatedUsing = OnRep_Weapon) uint8 Weapon = 0;
 
+	FBCWeaponParts Pieces;
 	uint8 Mods = 0;
 	int32 Clip = 0;
 	int32 Loose = 0;

@@ -279,7 +279,6 @@ private:
 
 	// Parking
 	float RestTimer = 0.f;
-	float SettleTimer = 0.f;
 	bool bSettled = false;
 	float ModeTimer = 0.f;
 

@@ -356,6 +356,17 @@ void FBCLawHunter::PlanMove()
 	{
 		return;
 	}
+	for (const TSharedPtr<FBCLawUnit>& Unit : Law.Director().GetUnits())
+	{
+		for (const TSharedPtr<FBCLawMan>& Man : Unit->Men)
+		{
+			if (Man->bEssential && Man->Pawn.IsValid())
+			{
+				// There is only one Frank Hamer.
+				return;
+			}
+		}
+	}
 	FBCOutlaw* Target = Quarry();
 	const FHabits* Habits = Target ? Files.Find(Target->Id) : nullptr;
 	if (!Target || !Habits || Target->Shown >= 1.f)

@@ -83,7 +83,7 @@ namespace
 		{ TEXT("tractor"), 420.f, 1300.f, 850.f, 20.f, 60.f },
 	};
 
-	FBCSeatSpec Seat(float X, float Y, float Z, EBCSeatRole Role, EBCPart Door, float Yaw = 0.f)
+	FBCSeatSpec MakeSeat(float X, float Y, float Z, EBCSeatRole Role, EBCPart Door, float Yaw = 0.f)
 	{
 		FBCSeatSpec S;
 		S.Hip = FVector(X, Y, Z);
@@ -101,14 +101,14 @@ namespace
 		const FName Id = S.Id;
 		if (S.bBike)
 		{
-			S.Seats.Add(Seat(-24.f, -0.1f, 90.f, ER::Driver, EP::Body));
-			S.Seats.Add(Seat(-62.f, -0.1f, 94.f, ER::Passenger, EP::Body));
+			S.Seats.Add(MakeSeat(-24.f, -0.1f, 90.f, ER::Driver, EP::Body));
+			S.Seats.Add(MakeSeat(-62.f, -0.1f, 94.f, ER::Passenger, EP::Body));
 			return;
 		}
 		if (S.bTractor)
 		{
-			S.Seats.Add(Seat(-100.f, -0.1f, 122.f, ER::Driver, EP::Body));
-			S.Seats.Add(Seat(-92.f, 58.f, 118.f, ER::RunningBoard, EP::Body));
+			S.Seats.Add(MakeSeat(-100.f, -0.1f, 122.f, ER::Driver, EP::Body));
+			S.Seats.Add(MakeSeat(-92.f, 58.f, 118.f, ER::RunningBoard, EP::Body));
 			return;
 		}
 		if (Id == TEXT("bus"))
@@ -116,8 +116,8 @@ namespace
 			for (int32 Row = 0; Row < 6; ++Row)
 			{
 				const float X = Row == 0 ? 132.f : 128.f - 76.f * Row;
-				S.Seats.Add(Seat(X, -50.f, Row == 0 ? 116.f : 118.f, Row == 0 ? ER::Driver : ER::Passenger, Row == 0 ? EP::DoorFL : EP::DoorFR));
-				S.Seats.Add(Seat(X, 50.f, 118.f, ER::Passenger, EP::DoorFR));
+				S.Seats.Add(MakeSeat(X, -50.f, Row == 0 ? 116.f : 118.f, Row == 0 ? ER::Driver : ER::Passenger, Row == 0 ? EP::DoorFL : EP::DoorFR));
+				S.Seats.Add(MakeSeat(X, 50.f, 118.f, ER::Passenger, EP::DoorFR));
 			}
 			return;
 		}
@@ -125,53 +125,53 @@ namespace
 		const bool bTruck = S.Class == TEXT("truck") || Id == TEXT("truck_mail") || Id == TEXT("bank_car");
 		if (bTruck)
 		{
-			S.Seats.Add(Seat(22.f, -30.f, 105.f, ER::Driver, EP::DoorFL));
-			S.Seats.Add(Seat(22.f, 30.f, 105.f, ER::Passenger, EP::DoorFR));
+			S.Seats.Add(MakeSeat(22.f, -30.f, 105.f, ER::Driver, EP::DoorFL));
+			S.Seats.Add(MakeSeat(22.f, 30.f, 105.f, ER::Passenger, EP::DoorFR));
 			if (Id == TEXT("truck_flatbed") || Id == TEXT("truck_moonshine"))
 			{
-				S.Seats.Add(Seat(-70.f, -45.f, 128.f, ER::Cargo, EP::Body, -90.f));
-				S.Seats.Add(Seat(-70.f, 45.f, 128.f, ER::Cargo, EP::Body, 90.f));
-				S.Seats.Add(Seat(-190.f, -45.f, 128.f, ER::Cargo, EP::Body, -90.f));
-				S.Seats.Add(Seat(-190.f, 45.f, 128.f, ER::Cargo, EP::Body, 90.f));
+				S.Seats.Add(MakeSeat(-70.f, -45.f, 128.f, ER::Cargo, EP::Body, -90.f));
+				S.Seats.Add(MakeSeat(-70.f, 45.f, 128.f, ER::Cargo, EP::Body, 90.f));
+				S.Seats.Add(MakeSeat(-190.f, -45.f, 128.f, ER::Cargo, EP::Body, -90.f));
+				S.Seats.Add(MakeSeat(-190.f, 45.f, 128.f, ER::Cargo, EP::Body, 90.f));
 			}
 			else if (Id == TEXT("truck_oil"))
 			{
-				S.Seats.Add(Seat(28.f, -R.Half - 12.f, 140.f, ER::RunningBoard, EP::Body));
-				S.Seats.Add(Seat(28.f, R.Half + 12.f, 140.f, ER::RunningBoard, EP::Body));
+				S.Seats.Add(MakeSeat(28.f, -R.Half - 12.f, 140.f, ER::RunningBoard, EP::Body));
+				S.Seats.Add(MakeSeat(28.f, R.Half + 12.f, 140.f, ER::RunningBoard, EP::Body));
 			}
 			else
 			{
-				S.Seats.Add(Seat(-120.f, -48.f, 108.f, ER::Passenger, EP::Trunk, 90.f));
-				S.Seats.Add(Seat(-120.f, 48.f, 108.f, ER::Passenger, EP::Trunk, -90.f));
-				S.Seats.Add(Seat(-190.f, -48.f, 108.f, ER::Passenger, EP::Trunk, 90.f));
-				S.Seats.Add(Seat(-190.f, 48.f, 108.f, ER::Passenger, EP::Trunk, -90.f));
+				S.Seats.Add(MakeSeat(-120.f, -48.f, 108.f, ER::Passenger, EP::Trunk, 90.f));
+				S.Seats.Add(MakeSeat(-120.f, 48.f, 108.f, ER::Passenger, EP::Trunk, -90.f));
+				S.Seats.Add(MakeSeat(-190.f, -48.f, 108.f, ER::Passenger, EP::Trunk, 90.f));
+				S.Seats.Add(MakeSeat(-190.f, 48.f, 108.f, ER::Passenger, EP::Trunk, -90.f));
 			}
 			return;
 		}
 
 		const float FrontX = Id == TEXT("packard") || Id == TEXT("hearse") || Id == TEXT("ambulance") ? -8.f : Id == TEXT("hudson_police") ? -22.f : -28.f;
-		S.Seats.Add(Seat(FrontX, -30.f, 82.f, ER::Driver, EP::DoorFL));
-		S.Seats.Add(Seat(FrontX, 30.f, 82.f, ER::Passenger, EP::DoorFR));
+		S.Seats.Add(MakeSeat(FrontX, -30.f, 82.f, ER::Driver, EP::DoorFL));
+		S.Seats.Add(MakeSeat(FrontX, 30.f, 82.f, ER::Passenger, EP::DoorFR));
 		if (Id == TEXT("hearse") || Id == TEXT("ambulance"))
 		{
-			S.Seats.Add(Seat(-150.f, -40.f, 86.f, ER::Passenger, EP::Trunk, 90.f));
-			S.Seats.Add(Seat(-150.f, 40.f, 86.f, ER::Passenger, EP::Trunk, -90.f));
+			S.Seats.Add(MakeSeat(-150.f, -40.f, 86.f, ER::Passenger, EP::Trunk, 90.f));
+			S.Seats.Add(MakeSeat(-150.f, 40.f, 86.f, ER::Passenger, EP::Trunk, -90.f));
 		}
 		else if (Id == TEXT("ford_v8_roadster") || Id == TEXT("buick_roadster") || Id == TEXT("plymouth"))
 		{
 			// The rumble seat: outside, behind the hood of the roof.
-			S.Seats.Add(Seat(-128.f, -24.f, 92.f, ER::Cargo, EP::Trunk));
-			S.Seats.Add(Seat(-128.f, 24.f, 92.f, ER::Cargo, EP::Trunk));
+			S.Seats.Add(MakeSeat(-128.f, -24.f, 92.f, ER::Cargo, EP::Trunk));
+			S.Seats.Add(MakeSeat(-128.f, 24.f, 92.f, ER::Cargo, EP::Trunk));
 		}
 		else
 		{
 			const float BackX = Id == TEXT("packard") ? -152.f : Id == TEXT("ford_model_t") ? -98.f : -106.f;
-			S.Seats.Add(Seat(BackX, -30.f, 83.f, ER::Passenger, R.Doors >= 4 ? EP::DoorRL : EP::DoorFL));
-			S.Seats.Add(Seat(BackX, 30.f, 83.f, ER::Passenger, R.Doors >= 4 ? EP::DoorRR : EP::DoorFR));
+			S.Seats.Add(MakeSeat(BackX, -30.f, 83.f, ER::Passenger, R.Doors >= 4 ? EP::DoorRL : EP::DoorFL));
+			S.Seats.Add(MakeSeat(BackX, 30.f, 83.f, ER::Passenger, R.Doors >= 4 ? EP::DoorRR : EP::DoorFR));
 		}
 		// Everybody else stands on the running boards and holds on.
-		S.Seats.Add(Seat(-36.f, -R.Half - 4.f, 128.f, ER::RunningBoard, EP::Body));
-		S.Seats.Add(Seat(-36.f, R.Half + 4.f, 128.f, ER::RunningBoard, EP::Body));
+		S.Seats.Add(MakeSeat(-36.f, -R.Half - 4.f, 128.f, ER::RunningBoard, EP::Body));
+		S.Seats.Add(MakeSeat(-36.f, R.Half + 4.f, 128.f, ER::RunningBoard, EP::Body));
 	}
 
 	FBCVehicleSpec Build(const FRow& R)

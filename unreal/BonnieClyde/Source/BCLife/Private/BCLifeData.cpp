@@ -299,14 +299,14 @@ bool FBCLifeData::ReadResident(const FJsonObject& Json, FBCResidentData& Out) co
 			Secret.Offset = BCCoordinates::FromData(ReadNumber(**SecretJson, TEXT("dx"), 0.0), ReadNumber(**SecretJson, TEXT("dz"), 0.0));
 			Secret.Cents = static_cast<int32>(ReadNumber(**SecretJson, TEXT("money"), 0.0) * 100.0);
 			Secret.About = ReadName(**SecretJson, TEXT("about"));
-			const TSharedPtr<FJsonObject>* Find = nullptr;
-			if ((*SecretJson)->TryGetObjectField(TEXT("find"), Find))
+			const TSharedPtr<FJsonObject>* Finding = nullptr;
+			if ((*SecretJson)->TryGetObjectField(TEXT("find"), Finding))
 			{
 				FString By;
-				(*Find)->TryGetStringField(TEXT("by"), By);
+				(*Finding)->TryGetStringField(TEXT("by"), By);
 				Secret.Find = By == TEXT("overhear") ? EBCSecretFind::Overhear : By == TEXT("search") ? EBCSecretFind::Search : EBCSecretFind::Trust;
-				Secret.MinTrust = static_cast<float>(ReadNumber(**Find, TEXT("min"), 40.0));
-				Secret.FindAt = ReadName(**Find, TEXT("at"));
+				Secret.MinTrust = static_cast<float>(ReadNumber(**Finding, TEXT("min"), 40.0));
+				Secret.FindAt = ReadName(**Finding, TEXT("at"));
 			}
 			if (!Secret.Id.IsNone() && !Secret.Text.IsEmpty())
 			{

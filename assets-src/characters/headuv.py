@@ -15,7 +15,9 @@ def layout(force=False):
         uv[part == p] = U[F0[part == p]]
     r = T.ring['mouth'][7:]; U = np.zeros((n0, 2)); U[r] = polar(cage, r); uv[part == 3] = U[F0[part == 3]]
     # main island, cut down the back and over the crown
-    f = F0[part == 0]; ids = T.ids; hc = HALF; cr = T.crown; k = len(cr) - 1; back = list(ids[ids[:, hc] >= 0][:, hc]); cv = cage[f].mean(1)
+    ro = np.zeros(n0, bool)
+    for e_ in ('eye_l', 'eye_r', 'mouth'): ro[T.ring[e_][2:]] = True
+    main = (part == 0) & ~ro[F0].any(1); f = F0[main]; ids = T.ids; hc = HALF; cr = T.crown; k = len(cr) - 1; back = list(ids[ids[:, hc] >= 0][:, hc]); cv = cage[f].mean(1)
     # crown line at x=0
     mid = [v for v in cr.ravel() if abs(cage[v, 0]) < 1e-3 and cage[v, 1] < 3.0]; seam = set(back) | set(mid); mp = np.arange(n0); extra = {}
     for v in seam: extra[v] = n0 + len(extra)
@@ -32,13 +34,19 @@ def layout(force=False):
     sgn = np.sign(Um[np.argmax(a[:, 0] * (a[:, 2] > -1)), 0]); Um[:, 0] *= sgn
     # give the face more room than the scalp and neck
     x = Um[:, 0]; L0 = 11.; Um[:, 0] = np.sign(x) * np.where(np.abs(x) < L0, np.abs(x), L0 + (np.abs(x) - L0) * .52); y = Um[:, 1]; y0 = Um[ch, 1] - 2; Um[:, 1] = np.where(y < y0, y0 + (y - y0) * .6, y); yt = Um[fr, 1] + 2; y = Um[:, 1]; Um[:, 1] = np.where(y > yt, yt + (y - yt) * .55, y)
-    uv[part == 0] = Um[inv.reshape(f2.shape)]
+    uv[main] = Um[inv.reshape(f2.shape)]; V2 = np.zeros((n0, 2)); V2[f2[f2 < n0]] = Um[inv.ravel()[f2.ravel() < n0]]
+    for e_, kx, ky, last in (('eye_l', .86, .42, 9), ('eye_r', .86, .42, 9), ('mouth', .80, .10, 7)): # rings close in on a slit
+        r = T.ring[e_]; o = V2[r[1]]; c_ = o.mean(0); L_ = [0.]
+        for k_ in range(2, last + 1): L_.append(L_[-1] + np.linalg.norm(cage[r[k_]] - cage[r[k_ - 1]], axis=1).mean())
+        L_ = np.array(L_) / L_[-1]
+        for k_ in range(2, last + 1): t_ = L_[k_ - 1]; V2[r[k_]] = c_ + (o - c_) * A(1 + (kx - 1) * t_, 1 + (ky - 1) * t_)
+    ri = (part == 0) & ~main; uv[ri] = V2[F0[ri]]
     lo, hi_ = Um.min(0), Um.max(0); print('main island', lo, hi_); W = max(hi_[0] - lo[0], hi_[1] - lo[1]); s = 1 / (W * 1.01)
     # pack: main centred; ears and mouth in the free corners at the bottom
     off = A(.5, .995) - A((lo[0] + hi_[0]) / 2, hi_[1]) * s; out = uv.copy(); out[part == 0] = uv[part == 0] * s + off
     np.savez('/tmp/_uvdbg.npz', uv=out, part=part)
-    for p, c, sc in ((1, None, .70), (2, None, .70), (3, None, .62)):
-        q = uv[part == p]; R = np.abs(q).max(); rad = R * s * sc; c = {1: (1 - rad - .004, rad + .004), 2: (rad + .004, rad + .004), 3: (.5, rad + .004)}[p]; out[part == p] = q * s * sc + A(c)
+    for p, c, sc in ((1, None, .70), (2, None, .70), (3, None, 0)):
+        q = uv[part == p]; R = np.abs(q).max(); sc = sc or .105 / (R * s); rad = R * s * sc; c = {1: (1 - rad - .004, rad + .004), 2: (rad + .004, rad + .004), 3: (.5, rad + .004)}[p]; out[part == p] = q * s * sc + A(c)
     # to the fine mesh: every quad becomes four, bilinear
     e = (out + np.roll(out, -1, 1)) / 2; c = out.mean(1, keepdims=True); fine = np.concatenate([np.stack([out[:, i], e[:, i], c[:, 0], e[:, i - 1]], 1) for i in range(4)]); r = dict(uv=fine, part=np.tile(part, 4), cm=A(1 / s)); np.savez(CACHE, **r); return r
 if __name__ == '__main__':

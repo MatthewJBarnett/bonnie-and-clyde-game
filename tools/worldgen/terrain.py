@@ -60,14 +60,16 @@ def valley(rv, n, cell, R=None):
 def shape_channels(H, rv, X, Z, log):
     """Exact beds, banks and bars at 1 m."""
     n = geo.N; wn = num.fbm(n, 1., geo.HALF, 34, 77, octaves=3); fine = num.fbm(n, 1., geo.HALF, 9, 78, octaves=3)
-    for r in reversed(rv):                                                # main rivers last, so mouths open into them
+    for r, open_ in [(r, False) for r in reversed(rv)] + [(r, True) for r in rv]:      # main rivers last; then every channel is opened again where another river's bank closed its mouth
         c = r['line']; R = float(c[:, 3].max() + 34); D = np.full((n, n), 1e9, np.float32); T = np.zeros((4, n, n), np.float32); d2 = np.gradient(np.unwrap(np.arctan2(*np.gradient(c[:, :2], axis=0).T[::-1])));  bend = gaussian_filter(np.clip(d2 * 14, -1, 1), 8)
         num.stamp(D, T, c[:, :2].astype(np.float32), np.stack([c[:, 2], c[:, 3], bend, num.arclen(c)], 1).astype(np.float32), geo.HALF, 1., R); k = np.nonzero(D < R); d = D[k]; lev, hw, bd, s = (t[k] for t in T)
         j = np.clip((s / 4).astype(int), 0, len(c) - 1); nn = num.normals(c); side = np.sign((X[k] - c[j, 0]) * nn[j, 0] + (Z[k] - c[j, 1]) * nn[j, 1]); hw = hw * (1 + .16 * wn[k]) + .5 * fine[k]; u = np.clip(d / hw, 0, 1.6)
         bed = lev - r['depth'] * (1 - np.clip(u, 0, 1) ** 2.4) * (1 + .75 * bd * side * u) + .25 * fine[k]
         if r.get('sand'): bar = ss(.12, .5, wn[k] + .55 * -bd * side * u) * ss(.12, .35, u); bed = np.where(u < 1, bed + (lev + .5 + .35 * fine[k] - bed) * bar, bed)
         if r.get('dry'): bed = np.maximum(bed, lev - r['depth'] + .25 * fine[k])
-        out = d - hw; cut = 1.1 + .7 * np.clip(bd * side, -.6, 1) + .35 * wn[k]; h = H[k]
+        out = d - hw
+        if open_: H[k] = np.where(out < -.4, np.minimum(H[k], bed), H[k]); continue
+        cut = 1.1 + .7 * np.clip(bd * side, -.6, 1) + .35 * wn[k]; h = H[k]
         bank = lev + (cut + .3 * fine[k]) * ss(-.4, 2.4 + 2 * np.clip(-bd * side, 0, 1) * 4, out) + .02 * np.maximum(out, 0); blend = ss(6, 32, out); land = np.where(h > bank, bank + (h - bank) * blend, np.maximum(h, bank - .6 * blend)); H[k] = np.where(out < -.4, np.minimum(bed, lev + .9), land)
     return H
 
@@ -76,7 +78,7 @@ def lakes(H, X, Z):
     for l in geo.LAKES:
         e = ellipse(l, X, Z); r = (l['rx'] + l['rz']) / 2; d = (e - 1) * r                                   # metres outside the shore
         if l.get('swamp'):
-            m = d < 45; bed = l['level'] - l['depth'] * ss(6, -22, d[m]) * (1 + .3 * fine[m]) + ss(.18, .5, fine[m]) * 1.35; H[m] = np.minimum(H[m], bed + (H[m] - bed) * ss(0, 45, d[m])) if False else bed + (H[m] - bed) * ss(4, 45, d[m]); continue
+            m = d < 45; bed = l['level'] - l['depth'] * ss(6, -22, d[m]) * (1 + .3 * fine[m]) + ss(.18, .5, fine[m]) * 1.35; H[m] = bed + (H[m] - bed) * ss(4, 45, d[m]); continue
         m = d < 40; bed = l['level'] - .15 - l['depth'] * (1 - np.clip(1 + d[m] / r, 0, 1) ** 3); rim = l['level'] + .15 + .16 * np.maximum(d[m], 0); H[m] = np.where(d[m] < 0, np.where(d[m] > -5, bed, bed + .2 * fine[m]), rim + (H[m] - rim) * ss(3, 40, d[m]))
     return H
 

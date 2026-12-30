@@ -1084,6 +1084,11 @@ bool UBCBrainComponent::TakeHostage(APawn* By)
 	{
 		return false;
 	}
+	// Somebody already has them in a grapple.
+	if (const IBCCombatantInterface* Combatant = GetCombatant(); Combatant && Combatant->IsBeingHeld())
+	{
+		return false;
+	}
 	// One hostage to an outlaw.
 	for (const TWeakObjectPtr<ABCNPCCharacter>& Other : GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPeople())
 	{

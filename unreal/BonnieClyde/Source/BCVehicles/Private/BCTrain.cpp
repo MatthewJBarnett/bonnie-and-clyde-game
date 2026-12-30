@@ -1,5 +1,7 @@
 #include "BCTrain.h"
 
+#include "CollisionQueryParams.h"
+#include "CollisionShape.h"
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCModelAsset.h"
@@ -73,14 +75,14 @@ namespace
 		return Shapes[5];
 	}
 
-	constexpr float Coupling = 124.f;
+	constexpr float CarGap = 124.f;
 	constexpr float DriverRadius = 93.f;
 	constexpr float CrankRadius = 33.f;
 	constexpr float MainRod = 318.f;
 	constexpr float EccentricRadius = 15.f;
 	constexpr double EndMargin = 1500.0;
-	constexpr float Pull = 32.f;
-	constexpr float Brake = 75.f;
+	constexpr float SteamAccel = 32.f;
+	constexpr float BrakeAccel = 75.f;
 }
 
 void FBCTrainMotion::At(double Time, double& OutPlace, float& OutSpeed) const
@@ -197,7 +199,7 @@ double ABCTrain::CarOffset(int32 Car) const
 	double Offset = 0.0;
 	for (int32 i = 0; i < Car; ++i)
 	{
-		Offset += ShapeOf(Layout.Cars[i]).Length + Coupling;
+		Offset += ShapeOf(Layout.Cars[i]).Length + CarGap;
 	}
 	return Offset + ShapeOf(Layout.Cars[Car]).Length * 0.5;
 }
@@ -568,7 +570,7 @@ void ABCTrain::Hold(float Seconds)
 	Duty = EDuty::Held;
 	DutyUntil = Seconds > 0.f ? GetWorld()->GetTimeSeconds() + Seconds : TNumericLimits<double>::Max();
 	Motion.Bits |= 2;
-	SetMotion(0.f, Brake);
+	SetMotion(0.f, BrakeAccel);
 	Announce(TEXT("BC.Event.Train.Held"), nullptr, NAME_None, Seconds);
 }
 
@@ -591,7 +593,7 @@ void ABCTrain::SetRegulator(APawn* By, float Regulator)
 	DutyUntil = GetWorld()->GetTimeSeconds() + 20.0;
 	Motion.Bits |= 2;
 	const float Goal = Regulator > 0.05f ? Heading * Settings.TrainSpeed * 1.25f * Regulator : 0.f;
-	SetMotion(Goal, Regulator > 0.05f ? Pull : 22.f + Brake * FMath::Max(0.f, -Regulator));
+	SetMotion(Goal, Regulator > 0.05f ? SteamAccel : 22.f + BrakeAccel * FMath::Max(0.f, -Regulator));
 }
 
 void ABCTrain::TickDuty(float DeltaSeconds)
@@ -612,9 +614,9 @@ void ABCTrain::TickDuty(float DeltaSeconds)
 
 	// Never off the end of the line, whoever drives.
 	const double Room = Speed > 0.f ? High - Place : Place - Low;
-	if (FMath::Abs(Speed) > 1.f && Motion.Goal != 0.f && Room < FMath::Square(static_cast<double>(Speed)) / (2.0 * Brake) + 100.0)
+	if (FMath::Abs(Speed) > 1.f && Motion.Goal != 0.f && Room < FMath::Square(static_cast<double>(Speed)) / (2.0 * BrakeAccel) + 100.0)
 	{
-		SetMotion(0.f, Brake);
+		SetMotion(0.f, BrakeAccel);
 		Duty = EDuty::Station;
 		DutyUntil = Now + UBCVehicleSettings::Get().StationSeconds;
 		Heading = Speed > 0.f ? -1 : 1;
@@ -636,7 +638,7 @@ void ABCTrain::TickDuty(float DeltaSeconds)
 		{
 			Duty = EDuty::Running;
 			Motion.Bits = static_cast<uint8>(Motion.Bits & ~2);
-			SetMotion(Heading * UBCVehicleSettings::Get().TrainSpeed, Pull);
+			SetMotion(Heading * UBCVehicleSettings::Get().TrainSpeed, SteamAccel);
 			SetWhistle(true);
 		}
 		break;
@@ -650,7 +652,7 @@ void ABCTrain::TickDuty(float DeltaSeconds)
 			}
 			Duty = EDuty::Running;
 			Announce(TEXT("BC.Event.Train.Departed"), nullptr, NAME_None, static_cast<float>(NextStation));
-			SetMotion(Heading * UBCVehicleSettings::Get().TrainSpeed, Pull);
+			SetMotion(Heading * UBCVehicleSettings::Get().TrainSpeed, SteamAccel);
 			SetWhistle(true);
 		}
 		break;
@@ -659,7 +661,7 @@ void ABCTrain::TickDuty(float DeltaSeconds)
 		if (Line->Stations.IsValidIndex(NextStation))
 		{
 			const double Left = (StopAt(NextStation) - Place) * Heading;
-			const double Needed = FMath::Square(static_cast<double>(Speed)) / (2.0 * Brake * 0.8);
+			const double Needed = FMath::Square(static_cast<double>(Speed)) / (2.0 * BrakeAccel * 0.8);
 			if (Left < Needed + 30.0 && FMath::Abs(Speed) > 5.f)
 			{
 				if (Left > 10.0)
@@ -680,7 +682,7 @@ void ABCTrain::TickDuty(float DeltaSeconds)
 			// A terminus: turn round.
 			Heading = NextStation < 0 ? 1 : -1;
 			NextStation = NextStation < 0 ? 1 : Line->Stations.Num() - 2;
-			SetMotion(Heading * UBCVehicleSettings::Get().TrainSpeed, Pull);
+			SetMotion(Heading * UBCVehicleSettings::Get().TrainSpeed, SteamAccel);
 		}
 		// A long warning before every road, once.
 		if (FMath::Abs(Speed) > 400.f && (Motion.Bits & 1) == 0 && Now > WhistleUntil + 25.0)
@@ -944,7 +946,7 @@ void ABCTrain::TickParts(int32 Car)
 	const FTransform CarPose = CarRoots[Car]->GetComponentTransform();
 	const double Middle = ShownPlace - CarOffset(Car);
 	// The wheels turn with the distance itself, so all machines show the rods in the same place.
-	const double Roll = FMath::Fmod(ShownPlace, UE_TWO_PI * DriverRadius) / DriverRadius;
+	const double Roll = FMath::Fmod(ShownPlace, static_cast<double>(UE_TWO_PI * DriverRadius)) / DriverRadius;
 	for (const FMoving& Part : Cars[Car].Moving)
 	{
 		UStaticMeshComponent* Mesh = Part.Mesh.Get();
@@ -954,7 +956,7 @@ void ABCTrain::TickParts(int32 Car)
 		}
 		if (Part.Radius > 0.f)
 		{
-			const double Angle = FMath::Fmod(ShownPlace, UE_TWO_PI * Part.Radius) / Part.Radius;
+			const double Angle = FMath::Fmod(ShownPlace, static_cast<double>(UE_TWO_PI * Part.Radius)) / Part.Radius;
 			Mesh->SetRelativeRotation(FQuat(FVector::RightVector, Angle) * Part.Rest.GetRotation());
 			continue;
 		}

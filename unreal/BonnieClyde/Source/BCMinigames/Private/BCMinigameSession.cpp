@@ -146,6 +146,8 @@ bool ABCMinigameSession::Open(const FBCMinigameRequest& InRequest, FBCMinigameDo
 	Shared.Target = Request.Target;
 	Shared.bOpen = Request.bOpen && GetMaxPlayers() > 1;
 	Shared.StartTime = GetNow();
+	Shared.BuyIn = GetBuyIn();
+	Shared.Rounds = FMath::Max(0, Request.Rounds);
 
 	for (APawn* Pawn : Request.Players)
 	{
@@ -160,7 +162,17 @@ bool ABCMinigameSession::Open(const FBCMinigameRequest& InRequest, FBCMinigameDo
 	}
 	if (Shared.Seats.IsEmpty())
 	{
+		bReported = true;
 		return false;
+	}
+	for (const FBCMinigameSeat& Seat : Shared.Seats)
+	{
+		const ABCPlayerState* Purse = Cast<ABCPlayerState>(Seat.Player);
+		if (Shared.BuyIn > 0 && !Request.bCredit && (!Purse || Purse->Money < Shared.BuyIn))
+		{
+			bReported = true;
+			return false;
+		}
 	}
 	for (const FBCMinigameOpponent& Opponent : Request.Opponents)
 	{
@@ -732,6 +744,18 @@ float ABCMinigameSession::GetPing(int32 Seat) const
 {
 	const APlayerState* Player = Shared.Seats.IsValidIndex(Seat) ? Shared.Seats[Seat].Player.Get() : nullptr;
 	return Player ? FMath::Clamp(Player->GetPingInMilliseconds() * 0.001f, 0.f, 0.5f) : 0.f;
+}
+
+void ABCMinigameSession::TakeAll(int32 Winner)
+{
+	for (int32 Seat = 0; Seat < Shared.Seats.Num(); ++Seat)
+	{
+		if (Seat != Winner && Shared.Seats[Seat].Stack > 0)
+		{
+			Shared.Seats[Winner].Stack += Shared.Seats[Seat].Stack;
+			Shared.Seats[Seat].Stack = 0;
+		}
+	}
 }
 
 int32 ABCMinigameSession::CountSeats(bool bPlayers) const

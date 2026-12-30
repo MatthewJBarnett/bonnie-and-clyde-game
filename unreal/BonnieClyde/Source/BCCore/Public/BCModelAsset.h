@@ -50,6 +50,8 @@ public:
 	/** Parents come before their children. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BC") TArray<FBCModelPart> Parts;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BC") TArray<FBCModelSocket> Sockets;
+	/** Everything solid in one mesh at rest, with all sockets: for a gun in a hand or a safe in a row. Null for vehicles, trains and buildings that have moving parts. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BC") TObjectPtr<UStaticMesh> Whole = nullptr;
 	/** Tags from the artist's catalog. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BC") TArray<FName> Tags;
 	/** All parts at rest, relative to the origin. */

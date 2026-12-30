@@ -22,6 +22,7 @@ namespace
 {
 	const FName HideLock(TEXT("life_hide"));
 	const TCHAR* const PromptPrefix = TEXT("life_search_");
+	const TCHAR* const WayOutPrefix = TEXT("life_out_");
 
 	bool IsWounded(const APawn* Pawn)
 	{
@@ -758,6 +759,10 @@ bool UBCLifeSubsystem::Hide(FBCResidentState& Resident, const FBCLifePlayer& Pla
 	{
 		Combatant->SetHolstered(true);
 	}
+	if (UBCInteractionServiceBase* Service = UBCInteractionServiceBase::Get(this))
+	{
+		Mine.WayOut = Service->SpawnPrompt(FName(*(WayOutPrefix + Player.CastId.ToString())), NSLOCTEXT("BCLife", "ComeOut", "Come out"), (bInside ? Spot.GetLocation() : Player.Position) + FVector(0.0, 0.0, 80.0), 0.6f, 200.f, nullptr);
+	}
 	Resident.PlanKey = -1;
 	Raise(TEXT("BC.Event.Life.Hidden"), Player.Pawn, Resident.Body.Get(), Player.Position, Resident.Data->Id, 1.f);
 	return true;
@@ -774,6 +779,11 @@ void UBCLifeSubsystem::ComeOut(FName CastId)
 	APawn* Pawn = Mine->HiddenPawn.Get();
 	Mine->HiddenBy = NAME_None;
 	Mine->HiddenPawn.Reset();
+	if (AActor* WayOut = Mine->WayOut.Get())
+	{
+		WayOut->Destroy();
+	}
+	Mine->WayOut.Reset();
 	if (Pawn)
 	{
 		Pawn->SetActorHiddenInGame(false);
@@ -965,6 +975,10 @@ void UBCLifeSubsystem::OnPrompt(const FBCEvent& Event)
 	if (Player && Name.RemoveFromStart(PromptPrefix))
 	{
 		Search(*Player, FName(*Name));
+	}
+	else if (Player && Name.RemoveFromStart(WayOutPrefix))
+	{
+		ComeOut(FName(*Name));
 	}
 }
 

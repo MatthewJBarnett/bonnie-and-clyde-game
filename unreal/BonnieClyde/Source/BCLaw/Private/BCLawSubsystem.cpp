@@ -25,6 +25,7 @@
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
@@ -62,6 +63,10 @@ double UBCLawSubsystem::Day() const
 
 bool UBCLawSubsystem::IsNight() const
 {
+	if (const IBCEnvironmentInterface* Sky = IBCEnvironmentInterface::Get(this))
+	{
+		return Sky->IsNight();
+	}
 	const ABCGameState* GameState = GetWorld()->GetGameState<ABCGameState>();
 	return GameState && (GameState->Hour < 6.f || GameState->Hour > 19.5f);
 }
@@ -280,7 +285,7 @@ void UBCLawSubsystem::RefreshRoster()
 		}
 		if (const FBCLawMan* Officer = Dispatch->FindMan(Pawn))
 		{
-			if (Officer->IsActive())
+			if (Officer->IsActive() && !Officer->bLurking)
 			{
 				Observers.Add(Pawn);
 			}
@@ -858,7 +863,9 @@ bool UBCLawSubsystem::CanSee(const AActor* Observer, const FBCOutlaw& Outlaw) co
 	{
 		Visible *= 1.f - 0.8f * FMath::Clamp(Map->GetConcealment(Pawn->GetActorLocation().X, Pawn->GetActorLocation().Y), 0.f, 1.f);
 	}
-	const float Range = (Car ? 150.f : 92.f) * (0.28f + 0.72f * Visible) * (bHot ? 1.35f : 1.f);
+	const IBCEnvironmentInterface* Sky = IBCEnvironmentInterface::Get(this);
+	const float Air = Sky ? FMath::Clamp(Sky->SampleWeather(Pawn->GetActorLocation()).Visibility, 0.08f, 1.f) : 1.f;
+	const float Range = (Car ? 150.f : 92.f) * (0.28f + 0.72f * Visible) * (bHot ? 1.35f : 1.f) * Air;
 	if (Metres > Range)
 	{
 		return false;
@@ -915,7 +922,7 @@ void UBCLawSubsystem::TickSight(float DeltaTime)
 	{
 		APawn* Observer = Observers[ObserverCursor++ % Count].Get();
 		const FBCLawMan* Officer = Dispatch->FindMan(Observer);
-		if (!Observer || (Officer && !Officer->IsActive()))
+		if (!Observer || (Officer && (!Officer->IsActive() || Officer->bLurking)))
 		{
 			continue;
 		}
@@ -1646,6 +1653,7 @@ void UBCLawSubsystem::ListenToEvents()
 	Listen(TEXT("BC.Event.Vehicle.HitPerson"), &UBCLawSubsystem::OnRunOverEvent);
 	Listen(TEXT("BC.Event.Interaction.BagTaken"), &UBCLawSubsystem::OnBagEvent);
 	Listen(TEXT("BC.Event.Robbery.Start"), &UBCLawSubsystem::OnRobberyEvent);
+	Listen(TEXT("BC.Event.Robbery.Books"), &UBCLawSubsystem::OnBooksEvent);
 }
 
 void UBCLawSubsystem::OnCrimeEvent(const FBCEvent& Event)
@@ -1737,6 +1745,16 @@ void UBCLawSubsystem::OnRobberyEvent(const FBCEvent& Event)
 	Report.Location = Event.Position;
 	Report.LocationId = Event.Name;
 	ReportCrime(Report);
+	WitnessDesk->HurryAlarm(Event.Position);
+}
+
+void UBCLawSubsystem::OnBooksEvent(const FBCEvent& Event)
+{
+	// The mortgages of half the county, up the chimney. Nothing makes more friends.
+	if (const FBCOutlaw* Outlaw = OutlawOf(Event.Instigator))
+	{
+		Rumours->Spread(Outlaw->Id, TEXT("mortgages_burned"), 1.f, 2.f, Event.Position);
+	}
 }
 
 void UBCLawSubsystem::OnRunOverEvent(const FBCEvent& Event)

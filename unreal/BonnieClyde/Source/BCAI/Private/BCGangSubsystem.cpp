@@ -337,12 +337,12 @@ void UBCGangSubsystem::ReadSave(const FString& Text)
 {
 	Loyalty.Reset();
 	Waiting.Reset();
-	TArray<FString> Lines;
-	Text.ParseIntoArrayLines(Lines);
-	for (const FString& Line : Lines)
+	TArray<FString> Rows;
+	Text.ParseIntoArrayLines(Rows);
+	for (const FString& Row : Rows)
 	{
 		TArray<FString> Parts;
-		Line.ParseIntoArray(Parts, TEXT("|"), false);
+		Row.ParseIntoArray(Parts, TEXT("|"), false);
 		if (Parts.Num() < 2)
 		{
 			continue;

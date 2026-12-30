@@ -374,16 +374,10 @@ void ABCNPCCharacter::ApplyLook()
 	const UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
 	const FBCPersonLook* Look = People ? People->FindLook(Identity.Look) : nullptr;
 	bFemale = Look && Look->bFemale;
-	USkeletalMesh* Mesh = nullptr;
-	if (Look && Look->Meshes.Num())
-	{
-		// The same choice as the crowd makes, so that nobody changes clothes when they become real.
-		Mesh = Look->Meshes[static_cast<uint32>(Identity.Seed) % Look->Meshes.Num()].LoadSynchronous();
-	}
+	// The same choice as the crowd makes, so that nobody changes clothes when they become real.
 	const float Height = BCAI::HashRange(static_cast<uint32>(Identity.Seed), 41, 0.95f, 1.05f);
-	if (Mesh)
+	if (Look && People->Dress(*GetMesh(), *Look, static_cast<uint32>(Identity.Seed), Clothes))
 	{
-		GetMesh()->SetSkeletalMeshAsset(Mesh);
 		GetMesh()->SetRelativeRotation(FRotator(0.0, Look->MeshYaw, 0.0));
 		GetMesh()->SetRelativeScale3D(FVector(Height));
 		if (!Look->AnimClass.IsNull())
@@ -397,10 +391,6 @@ void ABCNPCCharacter::ApplyLook()
 				Clips.Add(Clip.Key, Clip.Value.LoadSynchronous());
 			}
 			GetMesh()->SetAnimInstanceClass(UBCNPCAnimInstance::StaticClass());
-		}
-		for (int32 Index = 0; Index < 4; ++Index)
-		{
-			GetMesh()->SetCustomPrimitiveDataFloat(Index, BCAI::Hash01(static_cast<uint32>(Identity.Seed), 61 + Index));
 		}
 		// The network smoothing of the character needs to know where the mesh belongs.
 		CacheInitialMeshOffset(GetMesh()->GetRelativeLocation(), GetMesh()->GetRelativeRotation());

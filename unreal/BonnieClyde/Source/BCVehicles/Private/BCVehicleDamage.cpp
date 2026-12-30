@@ -1,6 +1,8 @@
 // ABCVehicle: bullets, crashes, fire, fuel and heat, people in the way. Server only, except where noted.
 #include "BCVehicle.h"
 
+#include "CollisionQueryParams.h"
+#include "CollisionShape.h"
 #include "BCVehicleHullComponent.h"
 #include "BCVehicleMovementComponent.h"
 #include "BCVehicleSubsystem.h"

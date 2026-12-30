@@ -192,6 +192,9 @@ struct FBCHudData
 	FString PlaceName;
 	FString PlaceSub;
 	float PlaceAge = 100.f;
+	FString Street;
+	/** "Tuesday 3 May 1932, 9:05" */
+	FString ClockText;
 	FString Hint;
 	float HintAge = 0.f;
 	float HintLife = 0.f;
@@ -261,6 +264,10 @@ public:
 	bool HasChoice() const { return bChoice; }
 	/** Leaves the title page for good and starts playing here. */
 	void EnterGame();
+	/** Leaves the game with others and comes back to the title page. */
+	void LeaveGame();
+	/** The person has chosen a character, or keeps the one they have. */
+	void CastDone() { bCastOffered = true; }
 	bool IsTitleDone() const { return bTitleDone; }
 	/** A page went away by itself (back key). */
 	void PageClosed(EBCUIPage Page);
@@ -283,6 +290,7 @@ private:
 	void PollPages();
 	void Gather(float DeltaTime);
 	void GatherCrew();
+	void GatherWheel();
 	void GatherPrompt();
 	void GatherSigns();
 	void GatherRoute();
@@ -293,6 +301,8 @@ private:
 	void UpdateCrewNews();
 	void BindCombat(APawn* Person);
 	void PagesChanged();
+	void CloseDownTo(int32 Count);
+	void OfferPages();
 	void AddSubtitle(const FString& Speaker, const FString& Text, float Seconds, const AActor* Actor, bool bAmbient);
 
 	void OnMenuKey();
@@ -347,6 +357,10 @@ private:
 	TFuture<TSharedPtr<FBCMapData>> MapLoading;
 	TSharedPtr<FBCMapData> Map;
 
+	TArray<FBCUIPrompt> ProviderPrompts;
+	/** Beside Hud.Markers. */
+	TArray<TWeakObjectPtr<AActor>> MarkerActors;
+	TMap<int32, FVector> SmoothPlaces;
 	FBCUIMission Mission;
 	FBCUIChoice Choice;
 	FBCUIShop Shop;
@@ -367,7 +381,8 @@ private:
 	FName LastTown;
 	FString LastStreet;
 	int64 LastMoney = -1;
-	float LastHealth = 1.f;
+	float SinceBodyChange = 100.f;
+	float SinceWeaponChange = 100.f;
 	FName LastWeapon;
 	int32 LastClip = 0;
 	FString LastObjective;

@@ -730,7 +730,7 @@ void ABCPokerGame::Draw(FBCMinigamePainter& Painter, const UBCMinigamePlayerComp
 		FString Line = Money(Who.Stack);
 		if (Cards.Drew != 255 && !bOut)
 		{
-			Line += Cards.Drew == 0 ? TEXT("   pat") : FString::Printf(TEXT("   took %d"), Cards.Drew);
+			Line += Cards.Drew == 0 ? TEXT("   pat") : FString::Printf(TEXT("   took %d"), static_cast<int32>(Cards.Drew));
 		}
 		Painter.Text(At + FVector2D(0.0, 42.0), Line, 19.f, BCInk::Paper);
 		Painter.Text(At + FVector2D(0.0, 64.0), Cards.Won > 0 && State.Stage == EBCPokerStage::Showdown ? TEXT("wins ") + Money(Cards.Won) : FString(Moves[FMath::Min<int32>(Cards.Move, 5)]), 18.f, BCInk::Faint);
@@ -740,9 +740,9 @@ void ABCPokerGame::Draw(FBCMinigamePainter& Painter, const UBCMinigamePlayerComp
 	{
 		Painter.Text(FVector2D(0.0, 130.0), FString::Printf(TEXT("Pot %s"), *Money(State.Pot)), 30.f, BCInk::Paper, 0.5f, true);
 	}
-	if (Request.Rounds > 0)
+	if (Shared.Rounds > 0)
 	{
-		Painter.Text(FVector2D(0.0, 98.0), FString::Printf(TEXT("Hand %d of %d"), State.Hand, Request.Rounds), 19.f, BCInk::Faint);
+		Painter.Text(FVector2D(0.0, 98.0), FString::Printf(TEXT("Hand %d of %d"), State.Hand, Shared.Rounds), 19.f, BCInk::Faint);
 	}
 	if (Mine == INDEX_NONE)
 	{

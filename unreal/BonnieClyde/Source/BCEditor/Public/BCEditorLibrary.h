@@ -6,6 +6,7 @@
 
 class UMaterialExpression;
 class UPhysicalMaterial;
+class UTexture2D;
 
 /** Small things the asset scripts need that the engine does not offer to Python. */
 UCLASS()
@@ -25,4 +26,8 @@ public:
 	/** Names of the pins of a node, in order. Unnamed pins are empty. */
 	UFUNCTION(BlueprintCallable, Category = "BC")
 	static TArray<FString> GetInputPins(UMaterialExpression* Node);
+
+	/** Mean colour of the imported picture, as light. Black pixels, which are the unused parts of an atlas, do not count. */
+	UFUNCTION(BlueprintCallable, Category = "BC")
+	static FLinearColor GetAverageColor(UTexture2D* Texture);
 };

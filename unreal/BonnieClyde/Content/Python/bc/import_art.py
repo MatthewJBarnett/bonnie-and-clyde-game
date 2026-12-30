@@ -32,8 +32,8 @@ LARGEST = {'vehicles': 4096, 'weapons': 4096, 'buildings': 4096, 'props': 2048, 
 # Without UCX_ pieces: a house keeps its triangles, a chair gets a box.
 COLLISION = {'buildings': 'MESH', 'rail': 'MESH', 'nature': 'NONE'}
 
-PHYS_WORDS = [('Glass', 'glass pane bottle mirror porcelain window'), ('Rubber', 'rubber tyre tire hose'), ('Leather', 'leather hide saddle'), ('Cloth', 'cloth canvas fabric curtain felt velvet rope sack burlap denim wool cotton linen shade carpet rug'),
-              ('Paper', 'paper print poster card book wallpaper cork'), ('Hay', 'hay straw'), ('Foliage', 'leaf leaves foliage grass needle fern flower petal'), ('Metal', 'metal steel iron brass copper bronze gilt tin galv chrome nickel paint carsteel under rusttin enam'),
+PHYS_WORDS = [('Foliage', 'leaf leaves foliage grass needle fern flower petal moss wheat corn'), ('Wood', 'bark pw_ young_'), ('Glass', 'glass pane bottle mirror porcelain window'), ('Rubber', 'rubber tyre tire hose'), ('Leather', 'leather hide saddle'), ('Cloth', 'cloth canvas fabric curtain felt velvet rope sack burlap denim wool cotton linen shade carpet rug'),
+              ('Paper', 'paper print poster card book wallpaper cork'), ('Hay', 'hay straw'), ('Metal', 'pm_ silver metal steel iron brass copper bronze gilt tin galv chrome nickel paint carsteel under rusttin enam'),
               ('Brick', 'brick terracotta claytile'), ('Asphalt', 'asphalt tar shingle'), ('Plaster', 'plaster stucco'), ('Stone', 'stone rock marble concrete mortar limestone granite tile lino hextile'), ('Gravel', 'gravel ballast'), ('Sand', 'sand'), ('Mud', 'mud'),
               ('Wood', 'wood oak pine cherry mahogany maple walnut ebony bark board plank cedar siding trim barrel crate log timber'), ('Dirt', 'dirt soil earth clay')]
 
@@ -136,25 +136,28 @@ def usable_image(file):
 
 
 # ================================================================ textures
-_textures = {}
+# Paths of the textures this run has looked at.
+_textures = set()
 
 
 def texture(file, folder, name, use, opengl=False, largest=0, group=None):
     """Imports a picture once, however many models use it. The same picture used in two ways becomes two assets."""
     name = 'T_' + re.sub(r'^T_', '', safe(name))
     path = f'{folder}/{name}'
-    known = _textures.get(path)
-    if known and known[0] != (os.path.normcase(file), use):
-        name += '_' + (use if known[0][0] == os.path.normcase(file) else hashlib.sha1(file.encode()).hexdigest()[:4])
+    # Which picture owns a name is remembered between runs, so that two pictures of the same name never take turns.
+    wanted = os.path.basename(os.path.dirname(os.path.dirname(file))) + '/' + os.path.basename(file) + '|' + use
+    if mat.stamps().get('owner' + path, wanted) != wanted:
+        name += '_' + hashlib.sha1(wanted.encode()).hexdigest()[:4]
         path = f'{folder}/{name}'
-    if path in _textures:
-        return _textures[path][1]
+    mat.stamps()['owner' + path] = wanted
     key = f'texture{VERSION}{path}'
     tex = mat.load(path)
+    if tex and path in _textures:
+        return tex
     if not tex or mat.stamp_changed(key, file):
         tex = mat.import_texture(file, folder, name, use, flip_green=opengl, max_size=largest, group=group)
         mat.stamp_done(key, file)
-    _textures[path] = ((os.path.normcase(file), use), tex)
+    _textures.add(path)
     return tex
 
 
@@ -230,7 +233,7 @@ def choose_master(area, name, slot, gltf, row, painted):
     tags = {str(t).lower() for t in (row or {}).get('tags', [])}
     kind = str(slot.get('kind', '')).lower() if slot else ''
     alpha = str((slot or {}).get('alpha', '')).upper() or gltf.get('alphaMode', '')
-    if (slot or {}).get('glass') or kind == 'glass' or re.match(r'^(glass|windscreen|windshield)', n) or n.startswith('g_') and area == 'furniture':
+    if (slot or {}).get('glass') or kind == 'glass' or re.match(r'^(glass|windscreen|windshield)', n) or area == 'furniture' and re.match(r'^(furn_)?g_', n):
         return 'Glass', True
     if n == 'room' or n.startswith('room_window'):
         return 'RoomWindow', False
@@ -304,9 +307,13 @@ def material(area, glb, gltf, row):
         vectors = {k: v for k, v in vectors.items() if k in allowed}
         scalars, textures, switches = {k: v for k, v in scalars.items() if k in ('GlassDirt', 'Smears', 'Thickness')}, {}, {}
 
+    scalars, vectors, textures, switches = only_known(master, scalars, vectors, textures, switches)
+
     phys = physical_name((slot or {}).get('phys'), (slot or {}).get('kind'), name, ' '.join((row or {}).get('materials', [])) if name in ('default', 'body') else '', row.get('name') if row and master == 'Surface' else '')
-    if area.name == 'vehicles' and not phys:
-        phys = 'Metal'
+    if transparent or master == 'RoomWindow':
+        phys = 'Glass'
+    elif not phys:
+        phys = 'Foliage' if master.startswith('Foliage') else 'Wood' if master == 'Bark' else {'vehicles': 'Metal', 'weapons': 'Metal', 'rail': 'Metal', 'furniture': 'Wood', 'buildings': 'Stone'}.get(area.name)
     content = repr((master, sorted(scalars.items()), sorted((k, tuple(v) if not isinstance(v, str) else v) for k, v in vectors.items()), sorted((k, t.get_path_name()) for k, t in textures.items()), sorted(switches.items()), phys))
     digest = hashlib.sha1(content.encode()).hexdigest()[:6]
     path = f'{folder}/Materials/MI_{safe(name)}' if slot else f'{folder}/Materials/MI_{safe(name)}_{digest}'
@@ -318,6 +325,17 @@ def material(area, glb, gltf, row):
             mat.stamps()[key] = digest
         area.made[path] = have
     return area.made[path], transparent
+
+
+_known = {}
+
+
+def only_known(master, scalars, vectors, textures, switches):
+    """Tables describe more than every master can show: a leaf has no metal. What a master does not know is left out here."""
+    if master not in _known:
+        m = mat.master(master)
+        _known[master] = [{str(n) for n in f(m)} for f in (mat.MEL.get_scalar_parameter_names, mat.MEL.get_vector_parameter_names, mat.MEL.get_texture_parameter_names, mat.MEL.get_static_switch_parameter_names)]
+    return [{k: v for k, v in d.items() if k in names} for d, names in zip((scalars, vectors, textures, switches), _known[master])]
 
 
 def slot_values(slot, tint, master, scalars, vectors, switches, textures, pbr):
@@ -545,7 +563,7 @@ def import_model(area, row, file):
     collision = 'NONE' if small or row.get('collision') in ('none', []) else COLLISION.get(area.name, 'BOX')
     nodes = [n.get('name') for n in glb.list('nodes')]
     values = dict(folder=area.assets, model=name, root_node=row['node'] if row.get('node') in nodes and row['node'] != name else '', transparent_materials=[unreal.Name(t) for t in transparent],
-                  missing_collision=getattr(unreal.BCMissingCollision, collision), foliage=area.name == 'nature', tags=[unreal.Name(t) for t in tags], notes=str(row.get('notes', '')))
+                  missing_collision=getattr(unreal.BCMissingCollision, collision), foliage=area.name == 'nature', whole=area.name not in ('vehicles', 'rail', 'buildings'), tags=[unreal.Name(t) for t in tags], notes=str(row.get('notes', '')))
     for k, v in values.items():
         options.set_editor_property(k, v)
     result = unreal.BCGlbImporter.import_model(file, options, {unreal.Name(k): v for k, v in slots.items()})
@@ -558,7 +576,18 @@ def import_model(area, row, file):
         mesh = part.get_editor_property('mesh')
         if mesh:
             EAL.save_loaded_asset(mesh, False)
+    whole = model.get_editor_property('whole')
+    if whole:
+        EAL.save_loaded_asset(whole, False)
     EAL.save_loaded_asset(model, False)
+
+
+def refresh_materials(area, row, file):
+    """The model is as it was, but the shared pictures beside it may have been painted again."""
+    glb = Glb(file)
+    if any(im.get('uri') for im in glb.list('images')):
+        for g in glb.list('materials'):
+            material(area, glb, g, row)
 
 
 def import_skinned(area, glb, name, row):
@@ -627,6 +656,7 @@ def build(only=None):
     global _surfaces
     _surfaces = None
     _textures.clear()
+    _known.clear()
     if not os.path.isdir(mat.SOURCE):
         raise RuntimeError('no SourceArt folder')
     failed = [] if only else build_surfaces()
@@ -661,6 +691,7 @@ def build(only=None):
                     mark = signature(area, row, file)
                     exists = EAL.does_asset_exist(f'{area.assets}/DA_{safe(name)}') or EAL.does_directory_exist(f'{area.assets}/{safe(name)}')
                     if not only and exists and mat.stamps().get(key) == mark:
+                        refresh_materials(area, row, file)
                         continue
                     import_model(area, row, file)
                     mat.stamps()[key] = mark
@@ -672,7 +703,6 @@ def build(only=None):
                 if done % 20 == 19:
                     # Hundreds of large meshes do not fit in memory together.
                     unreal.SystemLibrary.collect_garbage()
-                    _textures.clear()
     mat.save_stamps()
     log(f'{done} of {total} models imported, the others had not changed')
     if failed:

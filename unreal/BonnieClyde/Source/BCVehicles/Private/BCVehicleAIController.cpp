@@ -1,5 +1,7 @@
 #include "BCVehicleAIController.h"
 
+#include "CollisionQueryParams.h"
+#include "CollisionShape.h"
 #include "BCEventSubsystem.h"
 #include "BCVehicle.h"
 #include "BCVehicleSubsystem.h"

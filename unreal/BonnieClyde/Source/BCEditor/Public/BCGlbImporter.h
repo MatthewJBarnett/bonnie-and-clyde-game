@@ -33,6 +33,8 @@ struct BCEDITOR_API FBCGlbOptions
 	/** Materials that let light through. Nanite cannot draw them, so they become meshes of their own. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BC") TArray<FName> TransparentMaterials;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BC") EBCMissingCollision MissingCollision = EBCMissingCollision::Box;
+	/** With moving parts: also makes SM_<Model> out of all of them, and calls the body SM_<Model>_body. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BC") bool bWhole = false;
 	/** Leaves and grass: Nanite keeps their area when it simplifies them. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BC") bool bFoliage = false;
 	/** Copied into the model asset. */

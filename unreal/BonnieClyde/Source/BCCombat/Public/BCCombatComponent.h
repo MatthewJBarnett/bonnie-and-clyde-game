@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BCBallistics.h"
+#include "BCWeaponParts.h"
 #include "BCWeaponTypes.h"
 #include "Components/ActorComponent.h"
 #include "BCCombatComponent.generated.h"
@@ -121,11 +122,13 @@ public:
 	bool BeginThrow();
 	void EndThrow(bool bCancelled);
 
+	/** The thrower's machine: hands over the local copy of a throw. */
+	ABCThrownItem* TakeGhost(uint16 ThrowId);
+
 	/** Server. */
 	void Ignite(AActor* By, float Seconds);
 	void Gas(AActor* By);
 	void Suppress(float Amount, AActor* By);
-	void ClearGhost(uint16 ThrowId);
 	bool PickUp(uint8 Weapon, uint8 Mods, int32 Clip, int32 Loose, bool bOnlyAmmo);
 
 protected:
@@ -138,7 +141,10 @@ protected:
 	UFUNCTION(Server, Reliable) void ServerDrop();
 	UFUNCTION(Server, Reliable) void ServerPickUp();
 	UFUNCTION(Client, Reliable) void ClientSetHolstered(bool bOn);
-	UFUNCTION(Client, Unreliable) void ClientHit(bool bFinished, bool bHead, bool bVehicle);
+	/** To whoever starts to steer this person: how the gun is carried, and the number of the last shot, so that their first one counts. */
+	UFUNCTION(Client, Reliable) void ClientTakeOver(bool bOn, uint16 LastShotId);
+	/** Wound is where a bullet struck, or zero: the shooter's blood is drawn from it. */
+	UFUNCTION(Client, Unreliable) void ClientHit(bool bFinished, bool bHead, bool bVehicle, FVector_NetQuantize Wound);
 	UFUNCTION(Client, Unreliable) void ClientHurt(FVector_NetQuantize From, float Amount);
 	UFUNCTION(Client, Unreliable) void ClientAction(EBCCombatAction Action, float Duration, uint8 Variant);
 
@@ -215,6 +221,8 @@ private:
 	void Shoot(const FBCWeaponDef& Weapon, uint8 WeaponIndex, uint16 ShotId, const FVector& Origin, const FVector& Direction, float Spread, double Time);
 	void DealHits(const FBCWeaponDef& Weapon, const TArray<FBCBulletPath>& Paths, const FVector& Direction);
 	void NearMisses(const FBCWeaponDef& Weapon, const FVector& From, const FVector& To, double Time);
+	/** Server: no wall between the person and the place they say the shot or throw starts. */
+	bool IsOriginClear(const FVector& Origin) const;
 	bool ServerAcceptShot(const FBCShotRequest& Shot, const FBCWeaponDef& Weapon);
 	void Recoil(const FBCWeaponDef& Weapon);
 	void TickRecoil(float DeltaTime);
@@ -232,8 +240,11 @@ private:
 	void ServerStep(float DeltaTime);
 	void TickThreat();
 	void UpdateModels();
-	void UpdateModel(TObjectPtr<UStaticMeshComponent>& Model, uint8& Shown, uint8 Wanted, bool bHand);
+	void UpdateModel(TObjectPtr<UStaticMeshComponent>& Model, FBCWeaponParts& Pieces, uint8& Shown, uint8 Wanted, bool bHand);
 	void ShowBurning(float DeltaTime);
+	void PoseWeapon(const FBCWeaponDef& Weapon);
+	/** Where the case leaves the gun. */
+	FVector GetEject(const FBCWeaponDef& Weapon, const FVector& Muzzle, const FVector& Direction) const;
 
 	// ---- Replicated to all
 	UPROPERTY(ReplicatedUsing = OnRep_Equipped) uint8 Equipped = 0;
@@ -258,6 +269,12 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> HandModel;
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> BackModel;
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> LeftGrip;
+	FBCWeaponParts HandParts;
+	FBCWeaponParts BackParts;
+	/** When the model in the hand appeared, and when the reload being shown began and how long it takes. */
+	double HandSince = 0.0;
+	double ReloadSince = -100.0;
+	float ReloadLength = 0.f;
 	uint8 HandShown = 0;
 	uint8 BackShown = 0;
 

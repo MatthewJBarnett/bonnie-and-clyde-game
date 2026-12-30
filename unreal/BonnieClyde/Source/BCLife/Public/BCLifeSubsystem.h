@@ -168,6 +168,8 @@ struct FBCLifeDealings
 	double CoolSince = 0.0;
 	FVector HiddenFrom = FVector::ZeroVector;
 	TWeakObjectPtr<APawn> HiddenPawn;
+	/** The prompt that lets them out. A friend can use it too. */
+	TWeakObjectPtr<AActor> WayOut;
 	/** Seconds spent listening where a secret can be overheard. */
 	float Listening = 0.f;
 };
@@ -273,6 +275,9 @@ public:
 
 	// ---- For the console
 	FString Describe(FName Id) const;
+	bool ForceScene(FName Id);
+	/** Skips the reasons for and against. */
+	bool ForceTip(FName Id);
 	bool TryBetray(FBCResidentState& Resident, const FBCLifePlayer& Player, bool bForced);
 
 protected:

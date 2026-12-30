@@ -1,6 +1,7 @@
 #include "BCOnlineGameMode.h"
 
 #include "BCDataSubsystem.h"
+#include "BCEventSubsystem.h"
 #include "BCLog.h"
 #include "BCOnlineLink.h"
 #include "BCOnlineSettings.h"
@@ -44,6 +45,15 @@ namespace
 			return FString();
 		}
 		return State->GetUniqueId().IsValid() ? State->GetUniqueId().ToString() : State->GetPlayerName();
+	}
+
+	void Announce(const UObject* WorldContext, const TCHAR* Tag, const FBCCrewPlace& Place)
+	{
+		if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(WorldContext))
+		{
+			APlayerController* Player = Place.Player.Get();
+			Events->Broadcast(FGameplayTag::RequestGameplayTag(Tag, false), Player ? Player->PlayerState.Get() : nullptr, Place.Person.Get(), FVector::ZeroVector, Place.CastId);
+		}
 	}
 
 	bool IsPrivateAddress(const FString& Address)
@@ -483,6 +493,7 @@ void ABCOnlineGameMode::Restore(FBCCrewPlace& Place, double Time)
 			Place.bRestore = false;
 			Place.CastId = State->CastId;
 			BCSave::ApplyExtras(State, Place.Save);
+			Announce(this, TEXT("BC.Event.Online.Back"), Place);
 			return;
 		}
 	}
@@ -500,6 +511,7 @@ void ABCOnlineGameMode::Restore(FBCCrewPlace& Place, double Time)
 	BCSave::ApplyExtras(State, Place.Save);
 	Place.SeatUntil = Place.Save.Plate.IsEmpty() ? 0.0 : Time + 30.0;
 	Place.bFromFile = false;
+	Announce(this, TEXT("BC.Event.Online.Back"), Place);
 }
 
 void ABCOnlineGameMode::BringVehicles()
@@ -642,7 +654,11 @@ void ABCOnlineGameMode::MarkAway(FBCCrewPlace& Place)
 	Place.bWeakLine = false;
 	Place.AwayUntil = Now() + UBCOnlineSettings::Get().GraceSeconds;
 	ReserveCast(Place.CastId);
-	UE_LOG(LogBC, Log, TEXT("Online: %s lost the connection."), *Place.Name);
+	if (bStarted)
+	{
+		UE_LOG(LogBC, Log, TEXT("Online: %s lost the connection."), *Place.Name);
+		Announce(this, TEXT("BC.Event.Online.Away"), Place);
+	}
 }
 
 void ABCOnlineGameMode::PlayerLeaves(APlayerController* Player)
@@ -755,6 +771,7 @@ void ABCOnlineGameMode::RemovePlace(int32 Index)
 	BCSave::WritePlayer(Game, Place.Id, Place.Save);
 	ReleaseCast(Place.CastId);
 	UE_LOG(LogBC, Log, TEXT("Online: the place of %s is free again."), *Place.Name);
+	Announce(this, TEXT("BC.Event.Online.Gone"), Place);
 }
 
 // ---------------------------------------------------------------- four times a second
@@ -771,7 +788,7 @@ void ABCOnlineGameMode::WatchLine(FBCCrewPlace& Place, double Time)
 	}
 	const UBCOnlineSettings& Settings = UBCOnlineSettings::Get();
 	const double Silence = Driver->GetElapsedTime() - Line->LastReceiveTime;
-	Place.bWeakLine = Silence > Settings.WeakSeconds || Player->PlayerState->GetPingInMilliseconds() > 350.f;
+	Place.bWeakLine = Silence > Settings.WeakSeconds || (Player->PlayerState && Player->PlayerState->GetPingInMilliseconds() > 350.f);
 	if (Silence > (Time - Place.JoinedAt < 30.0 ? Settings.LostSecondsWhileLoading : Settings.LostSeconds))
 	{
 		Detach(Place);

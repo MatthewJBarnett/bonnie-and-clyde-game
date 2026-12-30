@@ -36,7 +36,7 @@ cotton_bale|Bale of cotton|31.00|24.00|227|1|-|farm bulky shape=crate|Five hundr
 > 1933-08-01 price=48 sell=39 | Five hundred pounds. The government has just paid the county to plow a third of it back under, and the mules would not do it: they were trained all their lives not to walk on cotton.
 peach_crate|Crate of peaches|.90|.55|18|2|spoils=5|farm shape=crate|Parker County. Bruise one and Bessie hears it.
 hog|Live hog|4.60|3.20|95|1|-|farm bulky shape=animal|Three cents a pound on the hoof. Holds opinions about the back seat of a Ford.
-steer|Steer|21.00|14.00|430|1|-|farm bulky hot shape=animal|Read the brand. Somebody else will.
+steer|Steer|21.00|14.00|430|1|-|farm bulky shape=animal|Read the brand. Somebody else will.
 sugar_crate|Case of bottling sugar|4.80|3.40|45|1|-|still bulky shape=crate|A hundred pounds. The grocer writes down who bought it, and then does not.
 mash_yeast|Pound of yeast|.40|.25|.45|6|-|still shape=box|Bakers use it by the ounce. Bakers.
 copper_tubing|Coil of copper tubing|3.80|2.20|6|1|-|still hot shape=coil|For a radiator, officer.

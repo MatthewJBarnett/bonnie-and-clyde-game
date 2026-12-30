@@ -95,7 +95,7 @@ public:
 
 	bool IsFriendlyFire() const { return bFriendlyFire; }
 	void OnHazardArrived(const FBCHazard& Hazard);
-	/** Server: raises an event on the bus. */
+	/** Raises an event on the bus of this machine. Combat.* only on the server, CombatFX.* everywhere. */
 	static void Raise(const UWorld* World, const FGameplayTag& Tag, AActor* Instigator, AActor* Target, const FVector& Location, FName Name, float Amount);
 
 private:

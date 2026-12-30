@@ -1,9 +1,8 @@
 """Python side of quick.c: Look() collects meshes in the author frame and renders them in seconds."""
 import ctypes as ct, os, subprocess, math, numpy as np
-from core import normals
-D = os.path.dirname(os.path.abspath(__file__)); TMP = os.path.join(D, '..', '..', '.tmp'); os.makedirs(TMP, exist_ok=True); SO = os.path.join(TMP, 'quick.so'); OUT = os.path.join(D, '..', '..', 'shots', 'blender', 'characters'); os.makedirs(OUT, exist_ok=True)
-if not os.path.exists(SO) or os.path.getmtime(SO) < os.path.getmtime(D + '/quick.c'): subprocess.check_call(['gcc', '-O3', '-ffast-math', '-march=native', '-shared', '-fPIC', D + '/quick.c', '-o', SO, '-lm', '-lpthread'])
-L_ = ct.CDLL(SO); FP = ct.POINTER(ct.c_float)
+from core import normals, clib
+D = os.path.dirname(os.path.abspath(__file__)); TMP = os.path.join(D, '..', '..', '.tmp'); os.makedirs(TMP, exist_ok=True); OUT = os.path.join(D, '..', '..', 'shots', 'blender', 'characters'); os.makedirs(OUT, exist_ok=True)
+L_ = clib('quick'); FP = ct.POINTER(ct.c_float)
 class Mat(ct.Structure): _fields_ = [('w', ct.c_int), ('h', ct.c_int), ('rgb', FP), ('nrm', FP), ('orm', FP), ('a', FP), ('col', ct.c_float * 3), ('rough', ct.c_float), ('sss', ct.c_float), ('spec', ct.c_float), ('sheen', ct.c_float), ('nstr', ct.c_float), ('two', ct.c_int)]
 f4 = lambda a: np.ascontiguousarray(a, 'f4')
 def ptr(a): return a.ctypes.data_as(FP)

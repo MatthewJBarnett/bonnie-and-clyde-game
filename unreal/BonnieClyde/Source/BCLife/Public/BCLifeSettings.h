@@ -4,7 +4,6 @@
 #include "Engine/DeveloperSettings.h"
 #include "BCLifeSettings.generated.h"
 
-class UMaterialInterface;
 class UStaticMesh;
 
 /** Assets and tuning. Project Settings, Game, BC Life. The meshes are made by Content/Python/bc/life.py; without them nothing is shown. */
@@ -17,14 +16,13 @@ public:
 	virtual FName GetCategoryName() const override { return FName(TEXT("Game")); }
 	static const UBCLifeSettings& Get() { return *GetDefault<UBCLifeSettings>(); }
 
-	// ---- What a changed place looks like
-	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UStaticMesh> BoardsMesh = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/Generated/Life/SM_Boards.SM_Boards")));
-	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UStaticMesh> ClosedSignMesh = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/Generated/Life/SM_ClosedSign.SM_ClosedSign")));
+	// ---- What a changed place looks like. Boards, soot and dark windows are shown by the building itself (BCWorldGen)
+	/** On the door of a house in mourning. */
 	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UStaticMesh> WreathMesh = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/Generated/Life/SM_Wreath.SM_Wreath")));
+	/** A reward bill, where there has been a robbery. */
 	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UStaticMesh> NoticeMesh = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/Generated/Life/SM_Notice.SM_Notice")));
+	/** An oil lamp left burning for friends. */
 	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UStaticMesh> LampMesh = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/Generated/Life/SM_WindowLamp.SM_WindowLamp")));
-	/** Deferred decal, box projection, for soot above doors and windows. */
-	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UMaterialInterface> SootDecal = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Generated/Life/M_SootDecal.M_SootDecal")));
 	/** A resident id, or a preset from residents.json, and the look in the population asset it uses. */
 	UPROPERTY(Config, EditAnywhere, Category = "Assets") TMap<FName, FName> Looks;
 

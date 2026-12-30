@@ -130,23 +130,23 @@ UStaticMesh* BCWeatherMeshes::BuildStars(UObject* Outer, UMaterialInterface* Mat
 	}
 	// The thousands of faint ones have no names: right in number and brightness, and crowded along the Milky Way as the real ones are.
 	const FVector GalacticPole(-0.8676661, -0.1980764, 0.4559838);
-	uint32 Draw = 0;
+	uint32 Drawn = 0;
 	int32 Made = 0;
-	while (Made < Faint && Draw < 200000)
+	while (Made < Faint && Drawn < 200000)
 	{
-		++Draw;
-		const double Height = BCClimate::Dice(11, Draw, 1) * 2.0 - 1.0;
-		const double Around = BCClimate::Dice(11, Draw, 2) * UE_DOUBLE_TWO_PI;
+		++Drawn;
+		const double Height = BCClimate::Dice(11, Drawn, 1) * 2.0 - 1.0;
+		const double Around = BCClimate::Dice(11, Drawn, 2) * UE_DOUBLE_TWO_PI;
 		const double Flat = FMath::Sqrt(1.0 - Height * Height);
 		const FVector Direction(Flat * FMath::Cos(Around), Flat * FMath::Sin(Around), Height);
 		const double GalacticLatitude = FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(FVector::DotProduct(Direction, GalacticPole), -1.0, 1.0)));
-		if (BCClimate::Dice(11, Draw, 3) * 3.2 > 1.0 + 2.2 * FMath::Exp(-FMath::Abs(GalacticLatitude) / 15.0))
+		if (BCClimate::Dice(11, Drawn, 3) * 3.2 > 1.0 + 2.2 * FMath::Exp(-FMath::Abs(GalacticLatitude) / 15.0))
 		{
 			continue;
 		}
 		// Every magnitude fainter has three times as many.
-		const double Magnitude = 6.4 + FMath::LogX(10.0, FMath::Max(1.0e-4, BCClimate::Dice(11, Draw, 4))) / 0.5;
-		AddStar(Mesh, Direction, FMath::Max(3.9, Magnitude), -0.1 + 1.6 * BCClimate::Dice(11, Draw, 5));
+		const double Magnitude = 6.4 + FMath::LogX(10.0, FMath::Max(1.0e-4, BCClimate::Dice(11, Drawn, 4))) / 0.5;
+		AddStar(Mesh, Direction, FMath::Max(3.9, Magnitude), -0.1 + 1.6 * BCClimate::Dice(11, Drawn, 5));
 		++Made;
 	}
 	return Mesh.Build(Outer, Material);

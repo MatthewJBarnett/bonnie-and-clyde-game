@@ -7,10 +7,10 @@
 #include "Engine/World.h"
 #include "Misc/ScopedSlowTask.h"
 
-using namespace BCWorldBuild;
-
 namespace BCRoads
 {
+	using namespace BCWorldBuild;
+
 	enum class ESurface : uint8 { Asphalt, Brick, Concrete, Gravel, Dirt };
 
 	ESurface SurfaceOf(const FString& Name)
@@ -329,7 +329,7 @@ namespace BCRoads
 				int32 Rows = 0;
 				for (int32 Piece = 0; Piece <= Count; ++Piece)
 				{
-					// Two rows at every joint, a little lower: a real gap between slabs, stones or boards.
+					// Two rows at every joint: each slab, stone or board has settled by itself.
 					for (int32 Edge01 = 0; Edge01 < 2; ++Edge01)
 					{
 						const double S = FMath::Clamp(FMath::Lerp(From, To, static_cast<double>(Piece) / Count) + (Edge01 ? Joint : -Joint) * 0.5, From, To);
@@ -539,8 +539,9 @@ namespace BCRoads
 int32 UBCWorldBuilder::BuildRoads()
 {
 	using namespace BCRoads;
+	using namespace BCWorldBuild;
 	static const FName Step(TEXT("roads"));
-	UWorld* World = GetWorld();
+	UWorld* World = BCWorldBuild::GetWorld();
 	const TSharedRef<const FBCWorldData, ESPMode::ThreadSafe> Data = FBCWorldData::Get();
 	if (!World || !Data->IsValid())
 	{
@@ -641,8 +642,9 @@ int32 UBCWorldBuilder::BuildRoads()
 int32 UBCWorldBuilder::BuildRail()
 {
 	using namespace BCRoads;
+	using namespace BCWorldBuild;
 	static const FName Step(TEXT("rail"));
-	UWorld* World = GetWorld();
+	UWorld* World = BCWorldBuild::GetWorld();
 	const TSharedRef<const FBCWorldData, ESPMode::ThreadSafe> Data = FBCWorldData::Get();
 	if (!World || !Data->IsValid())
 	{
@@ -726,8 +728,9 @@ int32 UBCWorldBuilder::BuildRail()
 
 int32 UBCWorldBuilder::BuildFences()
 {
+	using namespace BCWorldBuild;
 	static const FName Step(TEXT("fences"));
-	UWorld* World = GetWorld();
+	UWorld* World = BCWorldBuild::GetWorld();
 	const TSharedRef<const FBCWorldData, ESPMode::ThreadSafe> Data = FBCWorldData::Get();
 	if (!World || !Data->IsValid())
 	{

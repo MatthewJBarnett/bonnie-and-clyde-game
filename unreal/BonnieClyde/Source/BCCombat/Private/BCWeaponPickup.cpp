@@ -153,6 +153,7 @@ void ABCWeaponPickup::ShowModel()
 	if (Found && *Found)
 	{
 		Model->SetStaticMesh(*Found);
+		Pieces.Show(Model, Visuals, GetWeaponId());
 	}
 }
 

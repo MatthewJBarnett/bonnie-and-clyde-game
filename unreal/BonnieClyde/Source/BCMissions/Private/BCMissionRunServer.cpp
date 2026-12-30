@@ -288,6 +288,7 @@ void ABCMissionRun::OpenStage(int32 Index)
 	}
 	if (Stage.Type != EBCStageType::Cutscene && Stage.Type != EBCStageType::Dialogue)
 	{
+		// Things done by hand have their lines afterwards: TickAfterUse.
 		QueueLines(Stage.Say);
 	}
 	else
@@ -402,6 +403,7 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 
 	TickSlots(DeltaSeconds);
 	SeatRiders();
+	TickTrain();
 	TickSpeech(static_cast<float>(Now));
 
 	if (Phase == EBCRunPhase::Failed)

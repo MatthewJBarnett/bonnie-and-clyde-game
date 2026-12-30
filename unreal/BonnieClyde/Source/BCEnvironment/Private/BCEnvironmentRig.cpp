@@ -1,0 +1,1058 @@
+#include "BCEnvironmentRig.h"
+
+#include "BCEnvironmentComponent.h"
+#include "BCEnvironmentSettings.h"
+#include "BCGameUserSettings.h"
+#include "BCLog.h"
+#include "BCWeatherMeshes.h"
+#include "Camera/PlayerCameraManager.h"
+#include "CollisionQueryParams.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PostProcessComponent.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Components/SkyAtmosphereComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/VolumetricCloudComponent.h"
+#include "Engine/BlendableInterface.h"
+#include "Engine/HitResult.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Materials/MaterialParameterCollectionInstance.h"
+#include "Misc/App.h"
+
+namespace
+{
+	const TCHAR* const AssetFolder = TEXT("/Game/Generated/Environment/");
+	/** Lux of the sun outside the air at the mean distance. */
+	constexpr double SolarLux = 133100.0;
+	/** Extinction per metre divided by this is Unreal's fog density: 100 cm, divided by 1000 in the engine, times ln 2. */
+	constexpr double FogUnit = 0.0693147;
+	/** cm: the square of ground that the shelter map covers, and how high above it stands. */
+	constexpr double ShelterSize = 12800.0;
+	constexpr double ShelterHeight = 16000.0;
+	constexpr double BoltTop = 140000.0;
+
+	template <typename T>
+	T* LoadGenerated(const TCHAR* Name)
+	{
+		const FString Path = FString::Printf(TEXT("%s%s.%s"), AssetFolder, Name, Name);
+		return Cast<T>(FSoftObjectPath(Path).TryLoad());
+	}
+
+	double Smooth(double From, double To, double Value)
+	{
+		return BCClimate::Smooth(From, To, Value);
+	}
+
+	/** Colour of direct sunlight near the ground, for things that light themselves. The real lamp gets its colour from the atmosphere. */
+	FLinearColor SunlightColour(double Altitude)
+	{
+		const FLinearColor Low(1.f, 0.36f, 0.11f);
+		const FLinearColor Five(1.f, 0.62f, 0.33f);
+		const FLinearColor High(1.f, 0.94f, 0.86f);
+		return Altitude < 5.0 ? FMath::Lerp(Low, Five, static_cast<float>(FMath::Clamp(Altitude / 5.0, 0.0, 1.0))) : FMath::Lerp(Five, High, static_cast<float>(Smooth(5.0, 35.0, Altitude)));
+	}
+
+	void MakeSilent(UStaticMeshComponent* Mesh)
+	{
+		Mesh->SetMobility(EComponentMobility::Movable);
+		Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Mesh->SetGenerateOverlapEvents(false);
+		Mesh->SetCanEverAffectNavigation(false);
+		Mesh->SetCastShadow(false);
+		Mesh->bReceivesDecals = false;
+		Mesh->bAffectDistanceFieldLighting = false;
+		Mesh->bAffectDynamicIndirectLighting = false;
+		Mesh->bVisibleInRayTracing = false;
+		Mesh->bHiddenInSceneCapture = true;
+		Mesh->SetUsingAbsoluteLocation(true);
+		Mesh->SetUsingAbsoluteRotation(true);
+		Mesh->SetUsingAbsoluteScale(true);
+	}
+}
+
+ABCEnvironmentRig::ABCEnvironmentRig()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	// After the cameras have moved, so that sky and rain do not trail behind them.
+	PrimaryActorTick.TickGroup = TG_PostUpdateWork;
+	bReplicates = false;
+	SetCanBeDamaged(false);
+#if WITH_EDITORONLY_DATA
+	bIsSpatiallyLoaded = false;
+#endif
+
+	Base = CreateDefaultSubobject<USceneComponent>(TEXT("Base"));
+	Base->SetMobility(EComponentMobility::Movable);
+	RootComponent = Base;
+
+	SunLight = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Sun"));
+	SunLight->SetupAttachment(Base);
+	SunLight->SetMobility(EComponentMobility::Movable);
+	SunLight->Intensity = 120000.f;
+	SunLight->bAtmosphereSunLight = true;
+	SunLight->AtmosphereSunLightIndex = 0;
+	SunLight->bPerPixelAtmosphereTransmittance = true;
+	SunLight->LightSourceAngle = 0.533f;
+	SunLight->bCastCloudShadows = true;
+	SunLight->CloudShadowStrength = 1.f;
+	SunLight->CloudShadowOnSurfaceStrength = 1.f;
+	SunLight->CloudShadowOnAtmosphereStrength = 1.f;
+	SunLight->CloudShadowExtent = 12.f;
+	SunLight->bCastVolumetricShadow = true;
+	SunLight->VolumetricScatteringIntensity = 1.f;
+
+	MoonLight = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Moon"));
+	MoonLight->SetupAttachment(Base);
+	MoonLight->SetMobility(EComponentMobility::Movable);
+	MoonLight->Intensity = 0.f;
+	MoonLight->bAtmosphereSunLight = true;
+	MoonLight->AtmosphereSunLightIndex = 1;
+	MoonLight->LightSourceAngle = 0.52f;
+	MoonLight->bUseTemperature = true;
+	MoonLight->Temperature = 4150.f;
+	MoonLight->SetVisibility(false);
+
+	FlashLight = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Lightning"));
+	FlashLight->SetupAttachment(Base);
+	FlashLight->SetMobility(EComponentMobility::Movable);
+	FlashLight->Intensity = 0.f;
+	FlashLight->LightColor = FColor(196, 214, 255);
+	FlashLight->LightSourceAngle = 1.5f;
+	FlashLight->bAtmosphereSunLight = false;
+	FlashLight->SetVisibility(false);
+
+	Atmosphere = CreateDefaultSubobject<USkyAtmosphereComponent>(TEXT("Atmosphere"));
+	Atmosphere->SetupAttachment(Base);
+
+	SkyLight = CreateDefaultSubobject<USkyLightComponent>(TEXT("SkyLight"));
+	SkyLight->SetupAttachment(Base);
+	SkyLight->SetMobility(EComponentMobility::Movable);
+	SkyLight->bRealTimeCapture = true;
+	SkyLight->Intensity = 1.f;
+	SkyLight->bLowerHemisphereIsBlack = true;
+	SkyLight->bCloudAmbientOcclusion = true;
+	SkyLight->CloudAmbientOcclusionStrength = 0.6f;
+
+	Clouds = CreateDefaultSubobject<UVolumetricCloudComponent>(TEXT("Clouds"));
+	Clouds->SetupAttachment(Base);
+	Clouds->LayerHeight = 7.f;
+	Clouds->bUsePerSampleAtmosphericLightTransmittance = true;
+
+	Fog = CreateDefaultSubobject<UExponentialHeightFogComponent>(TEXT("Fog"));
+	Fog->SetupAttachment(Base);
+	Fog->SetMobility(EComponentMobility::Movable);
+	Fog->SetUsingAbsoluteLocation(true);
+	Fog->bEnableVolumetricFog = true;
+
+	Picture = CreateDefaultSubobject<UPostProcessComponent>(TEXT("Picture"));
+	Picture->SetupAttachment(Base);
+	Picture->bUnbound = true;
+	Picture->Priority = -10.f;
+
+	const auto MakeMesh = [this](const TCHAR* Name)
+	{
+		UStaticMeshComponent* Mesh = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+		Mesh->SetupAttachment(Base);
+		MakeSilent(Mesh);
+		return Mesh;
+	};
+	Dome = MakeMesh(TEXT("Dome"));
+	// The dome and the stars are the sky that the sky light captures.
+	Dome->bHiddenInSceneCapture = false;
+	Stars = MakeMesh(TEXT("Stars"));
+	Stars->bHiddenInSceneCapture = false;
+	DustWall = MakeMesh(TEXT("DustWall"));
+	RainCurtain = MakeMesh(TEXT("RainCurtain"));
+	Funnel = MakeMesh(TEXT("Funnel"));
+	Drops = MakeMesh(TEXT("Drops"));
+	Splashes = MakeMesh(TEXT("Splashes"));
+	for (UStaticMeshComponent* Mesh : {DustWall.Get(), RainCurtain.Get(), Funnel.Get(), Drops.Get(), Splashes.Get()})
+	{
+		Mesh->SetVisibility(false);
+	}
+	// Curtains behind the wall, drops in front of both.
+	RainCurtain->SetTranslucentSortPriority(-3);
+	DustWall->SetTranslucentSortPriority(-2);
+	Funnel->SetTranslucentSortPriority(-1);
+
+	Bolt = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Bolt"));
+	Bolt->SetupAttachment(Base);
+	MakeSilent(Bolt);
+	Bolt->SetVisibility(false);
+
+	ShelterView = CreateDefaultSubobject<USceneCaptureComponent2D>(TEXT("ShelterView"));
+	ShelterView->SetupAttachment(Base);
+	ShelterView->SetUsingAbsoluteLocation(true);
+	ShelterView->SetUsingAbsoluteRotation(true);
+	ShelterView->ProjectionType = ECameraProjectionMode::Orthographic;
+	ShelterView->OrthoWidth = static_cast<float>(ShelterSize);
+	ShelterView->CaptureSource = ESceneCaptureSource::SCS_SceneDepth;
+	ShelterView->bCaptureEveryFrame = false;
+	ShelterView->bCaptureOnMovement = false;
+	ShelterView->bAlwaysPersistRenderingState = false;
+	ShelterView->ShowFlags.SetLighting(false);
+	ShelterView->ShowFlags.SetFog(false);
+	ShelterView->ShowFlags.SetAtmosphere(false);
+	ShelterView->ShowFlags.SetCloud(false);
+	ShelterView->ShowFlags.SetTranslucency(false);
+	ShelterView->ShowFlags.SetPostProcessing(false);
+}
+
+// ---------------------------------------------------------------- setting up
+
+void ABCEnvironmentRig::LoadAssets()
+{
+	Shared = LoadGenerated<UMaterialParameterCollection>(TEXT("MPC_Environment"));
+	ShelterMap = LoadGenerated<UTextureRenderTarget2D>(TEXT("RT_Shelter"));
+	StarMaterial = LoadGenerated<UMaterialInterface>(TEXT("M_Stars"));
+	DropMaterial = LoadGenerated<UMaterialInterface>(TEXT("M_Drops"));
+	SplashMaterial = LoadGenerated<UMaterialInterface>(TEXT("M_Splashes"));
+	FrontMaterial = LoadGenerated<UMaterialInterface>(TEXT("M_Front"));
+	HazeMaterial = LoadGenerated<UMaterialInterface>(TEXT("M_HeatHaze"));
+
+	UStaticMesh* Sphere = Cast<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Sphere.Sphere")).TryLoad());
+	UStaticMesh* Cube = Cast<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Cube.Cube")).TryLoad());
+	UStaticMesh* Cylinder = Cast<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Cylinder.Cylinder")).TryLoad());
+	if (UMaterialInterface* SkyMaterial = LoadGenerated<UMaterialInterface>(TEXT("M_Sky")))
+	{
+		Dome->SetStaticMesh(Sphere);
+		Dome->SetMaterial(0, SkyMaterial);
+		// 450 km in radius: outside the clouds, which end where they meet something solid.
+		Dome->SetWorldScale3D(FVector(900000.0));
+		Dome->SetVisibility(true);
+	}
+	else
+	{
+		Dome->SetVisibility(false);
+	}
+	if (UMaterialInterface* CloudMaterial = LoadGenerated<UMaterialInterface>(TEXT("M_Clouds")))
+	{
+		Clouds->SetMaterial(CloudMaterial);
+	}
+	else
+	{
+		UE_LOG(LogBC, Warning, TEXT("Environment materials are missing: run Content/Python/build_all.py"));
+	}
+
+	const auto Instance = [this](UStaticMeshComponent* Mesh, UStaticMesh* Shape, UMaterialInterface* Material) -> UMaterialInstanceDynamic*
+	{
+		if (!Material || !Shape)
+		{
+			return nullptr;
+		}
+		UMaterialInstanceDynamic* Made = UMaterialInstanceDynamic::Create(Material, this);
+		Mesh->SetStaticMesh(Shape);
+		Mesh->SetMaterial(0, Made);
+		return Made;
+	};
+	DustInstance = Instance(DustWall, Cube, FrontMaterial);
+	CurtainInstance = Instance(RainCurtain, Cube, FrontMaterial);
+	FunnelInstance = Instance(Funnel, Cube, FrontMaterial);
+	BoltInstance = Instance(Bolt, Cylinder, LoadGenerated<UMaterialInterface>(TEXT("M_Bolt")));
+}
+
+void ABCEnvironmentRig::MakeWeatherMeshes()
+{
+	const FBCEnvironmentQuality& Quality = GetDefault<UBCEnvironmentSettings>()->GetQuality();
+	if (StarMaterial && !StarInstance)
+	{
+		StarInstance = UMaterialInstanceDynamic::Create(StarMaterial, this);
+		Stars->SetStaticMesh(BCWeatherMeshes::BuildStars(this, StarMaterial));
+		Stars->SetMaterial(0, StarInstance);
+	}
+	if (DropMaterial)
+	{
+		if (!DropInstance)
+		{
+			DropInstance = UMaterialInstanceDynamic::Create(DropMaterial, this);
+		}
+		Drops->SetStaticMesh(BCWeatherMeshes::BuildDrops(this, DropMaterial, FMath::Clamp(Quality.Drops, 100, 40000)));
+		Drops->SetMaterial(0, DropInstance);
+	}
+	if (SplashMaterial)
+	{
+		if (!SplashInstance)
+		{
+			SplashInstance = UMaterialInstanceDynamic::Create(SplashMaterial, this);
+		}
+		Splashes->SetStaticMesh(BCWeatherMeshes::BuildDrops(this, SplashMaterial, FMath::Clamp(Quality.Splashes, 100, 20000)));
+		Splashes->SetMaterial(0, SplashInstance);
+	}
+}
+
+void ABCEnvironmentRig::ApplyQuality()
+{
+	const FBCEnvironmentQuality& Quality = GetDefault<UBCEnvironmentSettings>()->GetQuality();
+	Clouds->ViewSampleCountScale = Quality.CloudSamples;
+	Clouds->ReflectionViewSampleCountScaleValue = Quality.CloudReflectionSamples;
+	Clouds->ShadowViewSampleCountScale = Quality.CloudSamples;
+	Clouds->ShadowReflectionViewSampleCountScaleValue = Quality.CloudReflectionSamples;
+	Clouds->LayerBottomAltitude = GetDefault<UBCEnvironmentSettings>()->CloudBase / 1000.f;
+	Clouds->MarkRenderStateDirty();
+	SunLight->bCastCloudShadows = Quality.bCloudShadows;
+	SunLight->MarkRenderStateDirty();
+	Fog->SetVolumetricFogDistance(Quality.FogDistance * 100.f);
+
+	FPostProcessSettings& Settings = Picture->Settings;
+	Settings.bOverride_LumenFinalGatherQuality = true;
+	Settings.LumenFinalGatherQuality = Quality.GatherQuality;
+	Settings.bOverride_LumenSceneLightingQuality = true;
+	Settings.LumenSceneLightingQuality = Quality.SceneLightingQuality;
+	Settings.bOverride_LumenSceneDetail = true;
+	Settings.LumenSceneDetail = Quality.SceneDetail;
+	Settings.bOverride_LumenSceneViewDistance = true;
+	Settings.LumenSceneViewDistance = Quality.SceneViewDistance * 100.f;
+	Settings.bOverride_LumenMaxTraceDistance = true;
+	Settings.LumenMaxTraceDistance = Quality.SceneViewDistance * 100.f;
+	Settings.bOverride_LumenReflectionQuality = true;
+	Settings.LumenReflectionQuality = Quality.ReflectionQuality;
+	Settings.bOverride_LumenMaxReflectionBounces = true;
+	Settings.LumenMaxReflectionBounces = Quality.ReflectionBounces;
+	// A dark room must be dark: no light through walls.
+	Settings.bOverride_LumenSkylightLeaking = true;
+	Settings.LumenSkylightLeaking = 0.f;
+	// The sun crosses the sky in half an hour: bounced light has to keep up.
+	Settings.bOverride_LumenSceneLightingUpdateSpeed = true;
+	Settings.LumenSceneLightingUpdateSpeed = 1.5f;
+	Settings.bOverride_LumenFinalGatherLightingUpdateSpeed = true;
+	Settings.LumenFinalGatherLightingUpdateSpeed = 1.5f;
+
+	if (ShelterMap && ShelterMap->SizeX != Quality.ShelterPixels)
+	{
+		ShelterMap->ResizeTarget(Quality.ShelterPixels, Quality.ShelterPixels);
+	}
+	ShelterAge = 1000.f;
+
+	// The editor keeps the project's values, as in UBCGameUserSettings.
+	if (FApp::CanEverRender() && !GIsEditor)
+	{
+		for (const FString& Line : Quality.ConsoleVariables)
+		{
+			FString Name;
+			FString Value;
+			IConsoleVariable* Variable = Line.Split(TEXT("="), &Name, &Value) ? IConsoleManager::Get().FindConsoleVariable(*Name) : nullptr;
+			if (Variable)
+			{
+				Variable->Set(*Value, ECVF_SetByCode);
+			}
+			else
+			{
+				UE_LOG(LogBC, Warning, TEXT("Environment: this engine has no console variable for %s"), *Line);
+			}
+		}
+	}
+}
+
+void ABCEnvironmentRig::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+	const UWorld* World = GetWorld();
+	if (!World || World->IsGameWorld() || IsTemplate())
+	{
+		return;
+	}
+	LoadAssets();
+	ApplyQuality();
+
+	FScene Scene;
+	Scene.Sky = BCAlmanac::Compute(FDateTime(1932, 3, 1) + FTimespan::FromHours(PreviewDay * 24.0 + PreviewHour));
+	Scene.Weather.Air = BCClimate::Preset(PreviewWeather);
+	Scene.Weather.Air[EBCAir::Temperature] += 20.0;
+	Scene.Weather.Kind = PreviewWeather;
+	Scene.Wet = PreviewWetness;
+	Scene.Camera = GetActorLocation() + FVector(0.0, 0.0, 200.0);
+	GroundLevel = GetActorLocation().Z;
+	Draw(Scene);
+}
+
+void ABCEnvironmentRig::BeginPlay()
+{
+	Super::BeginPlay();
+	if (GetNetMode() == NM_DedicatedServer || !FApp::CanEverRender())
+	{
+		SetActorTickEnabled(false);
+		return;
+	}
+	LoadAssets();
+	ApplyQuality();
+	MakeWeatherMeshes();
+	if (UBCGameUserSettings* User = UBCGameUserSettings::Get())
+	{
+		GraphicsHandle = User->OnGraphicsChanged.AddUObject(this, &ABCEnvironmentRig::OnGraphicsChanged);
+	}
+}
+
+void ABCEnvironmentRig::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (UBCGameUserSettings* User = UBCGameUserSettings::Get())
+	{
+		User->OnGraphicsChanged.Remove(GraphicsHandle);
+	}
+	if (UBCEnvironmentComponent* Environment = UBCEnvironmentComponent::Get(this))
+	{
+		Environment->OnLightning().Remove(LightningHandle);
+	}
+	Super::EndPlay(Reason);
+}
+
+void ABCEnvironmentRig::OnGraphicsChanged()
+{
+	ApplyQuality();
+	MakeWeatherMeshes();
+}
+
+void ABCEnvironmentRig::SetVector(FName Name, const FLinearColor& Value)
+{
+	if (UMaterialParameterCollectionInstance* Collection = Shared && GetWorld() ? GetWorld()->GetParameterCollectionInstance(Shared) : nullptr)
+	{
+		Collection->SetVectorParameterValue(Name, Value);
+	}
+}
+
+void ABCEnvironmentRig::SetScalar(FName Name, double Value)
+{
+	if (UMaterialParameterCollectionInstance* Collection = Shared && GetWorld() ? GetWorld()->GetParameterCollectionInstance(Shared) : nullptr)
+	{
+		Collection->SetScalarParameterValue(Name, static_cast<float>(Value));
+	}
+}
+
+// ---------------------------------------------------------------- every frame
+
+void ABCEnvironmentRig::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	UBCEnvironmentComponent* Environment = UBCEnvironmentComponent::Get(this);
+	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+	if (!Environment || !Player || !Player->IsLocalController() || !Player->PlayerCameraManager)
+	{
+		return;
+	}
+	if (!LightningHandle.IsValid())
+	{
+		LightningHandle = Environment->OnLightning().AddUObject(this, &ABCEnvironmentRig::OnLightning);
+	}
+
+	FScene Scene;
+	Scene.Sky = Environment->GetSky();
+	Scene.Fronts = Environment->GetActiveFronts();
+	Scene.Seconds = Environment->GetServerSeconds();
+	Scene.DeltaSeconds = DeltaSeconds;
+	Scene.Camera = Player->PlayerCameraManager->GetCameraLocation();
+	Environment->SampleAir(Scene.Camera, Scene.Weather);
+	Environment->SampleGround(Scene.Camera, Scene.Wet, Scene.Snow, Scene.Dust);
+
+	Scene.bCut = bFirst || FVector::DistSquared(Scene.Camera, LastCamera) > FMath::Square(8000.0);
+	bFirst = false;
+	LastCamera = Scene.Camera;
+	const double Follow = Scene.bCut ? 1.0 : 1.0 - FMath::Exp(-DeltaSeconds * 2.2);
+	Smoothed.Mix(Scene.Weather.Air, Follow);
+	Scene.Weather.Air = Smoothed;
+	// The ground is sent in steps every two seconds: spread them.
+	const double Slow = Scene.bCut ? 1.0 : 1.0 - FMath::Exp(-DeltaSeconds * 0.5);
+	SmoothWet += (Scene.Wet - SmoothWet) * Slow;
+	SmoothSnow += (Scene.Snow - SmoothSnow) * Slow;
+	SmoothDust += (Scene.Dust - SmoothDust) * Slow;
+	Scene.Wet = SmoothWet;
+	Scene.Snow = SmoothSnow;
+	Scene.Dust = SmoothDust;
+
+	GroundWait -= DeltaSeconds;
+	if (GroundWait <= 0.f || Scene.bCut)
+	{
+		GroundWait = 0.5f;
+		FHitResult Hit;
+		const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCFogGround), false);
+		if (GetWorld()->LineTraceSingleByChannel(Hit, Scene.Camera, Scene.Camera - FVector(0.0, 0.0, 30000.0), ECC_WorldStatic, Query))
+		{
+			GroundLevel = Scene.bCut ? Hit.ImpactPoint.Z : FMath::Lerp(GroundLevel, Hit.ImpactPoint.Z, 0.12);
+		}
+	}
+	Draw(Scene);
+}
+
+void ABCEnvironmentRig::Draw(const FScene& Scene)
+{
+	DrawSunAndSky(Scene);
+	DrawFog(Scene);
+	DrawPicture(Scene);
+	DrawFronts(Scene);
+	DrawPrecipitation(Scene);
+	DrawFlashes(Scene);
+	DrawShelter(Scene);
+
+	const FBCAir& Air = Scene.Weather.Air;
+	SetVector(TEXT("Wind"), FLinearColor(static_cast<float>(Scene.Weather.WindX), static_cast<float>(Scene.Weather.WindY), static_cast<float>(Air[EBCAir::Wind]), 0.f));
+	SetScalar(TEXT("Seconds"), FMath::Fmod(Scene.Seconds, 3600.0));
+	SetScalar(TEXT("Wetness"), Scene.Wet);
+	SetScalar(TEXT("Puddles"), Smooth(0.35, 0.95, Scene.Wet));
+	SetScalar(TEXT("Rain"), Air[EBCAir::Rain]);
+	SetScalar(TEXT("Snowfall"), Air[EBCAir::Snowfall]);
+	SetScalar(TEXT("SnowCover"), Scene.Snow);
+	SetScalar(TEXT("SettledDust"), Scene.Dust);
+	SetScalar(TEXT("DustInAir"), Air[EBCAir::Dust]);
+	SetScalar(TEXT("CloudCover"), Air[EBCAir::Cloud]);
+	SetScalar(TEXT("Storm"), Air[EBCAir::Storm]);
+	SetScalar(TEXT("Night"), Smooth(0.5, -4.0, Scene.Sky.SunAltitude));
+}
+
+double ABCEnvironmentRig::SunPastFronts(const FScene& Scene) const
+{
+	const double Altitude = Scene.Sky.SunAltitude;
+	if (Altitude < -1.0)
+	{
+		return 1.0;
+	}
+	const double Height = GetDefault<UBCEnvironmentSettings>()->DustWallHeight;
+	const double X = Scene.Camera.X / 100.0;
+	const double Y = Scene.Camera.Y / 100.0;
+	double Light = 1.0;
+	for (const FBCFrontNow& Front : Scene.Fronts)
+	{
+		if (Front.Kind != EBCWeather::DustStorm)
+		{
+			continue;
+		}
+		// Follow the ray to the sun until it is above the wall, and add up how much of it is inside.
+		const double Reach = Height / FMath::Max(0.03, FMath::Tan(FMath::DegreesToRadians(FMath::Max(1.0, Altitude))));
+		const FVector2D Flat = FVector2D(Scene.Sky.Sun.X, Scene.Sky.Sun.Y).GetSafeNormal();
+		double Inside = 0.0;
+		constexpr int32 Steps = 12;
+		for (int32 Step = 0; Step < Steps; ++Step)
+		{
+			const double Along = Reach * (Step + 0.5) / Steps;
+			Inside += Front.Strength(X + Flat.X * Along, Y + Flat.Y * Along) * (1.0 - static_cast<double>(Step) / Steps);
+		}
+		Light *= FMath::Exp(-1.1 * Inside);
+	}
+	return Light;
+}
+
+void ABCEnvironmentRig::DrawSunAndSky(const FScene& Scene)
+{
+	const FBCSkyState& Sky = Scene.Sky;
+	const FBCAir& Air = Scene.Weather.Air;
+	const FBCEnvironmentQuality& Quality = GetDefault<UBCEnvironmentSettings>()->GetQuality();
+	const double Dust = Air[EBCAir::Dust];
+	const double PastWall = SunPastFronts(Scene);
+	const double ThroughCloud = 1.0 - 0.93 * FMath::Pow(FMath::Clamp(Air[EBCAir::Cloud], 0.0, 1.0), 4.0);
+	// Fog and falling snow scatter the sun; the fog component only does so between things and the eye.
+	const double ThroughAir = FMath::Exp(-6.0 * Dust * Dust - 1.1 * Air[EBCAir::Mist] - 0.9 * Air[EBCAir::Snowfall]) * PastWall;
+
+	// ---- sun
+	SunLight->SetWorldRotation((-Sky.Sun).Rotation());
+	SunLight->SetIntensity(static_cast<float>(SolarLux / (Sky.SunDistance * Sky.SunDistance) * ThroughAir * (Quality.bCloudShadows ? 1.0 : ThroughCloud)));
+	const bool bSunUp = Sky.SunAltitude > -0.9;
+	if (static_cast<bool>(SunLight->CastShadows) != bSunUp)
+	{
+		SunLight->SetCastShadows(bSunUp);
+	}
+	// ---- moon: only when it is the brighter one
+	const double MoonFade = Smooth(-3.0, -7.0, Sky.SunAltitude) * Smooth(-1.0, 1.0, Sky.MoonAltitude);
+	const double MoonLux = BCAlmanac::MoonLux(Sky.MoonPhaseAngle);
+	MoonLight->SetVisibility(MoonFade > 0.0);
+	if (MoonFade > 0.0)
+	{
+		MoonLight->SetWorldRotation((-Sky.Moon).Rotation());
+		MoonLight->SetIntensity(static_cast<float>(MoonLux * MoonFade * ThroughAir * (Quality.bCloudShadows ? 1.0 : ThroughCloud)));
+	}
+
+	// ---- air: more haze means more forward scattering around the sun and redder sunsets
+	const double Mie = 0.0035 + FMath::Max(0.0, Air[EBCAir::Haze] - 0.0001) * 28.0 + 0.02 * Scene.Weather.Plains + 0.05 * Dust;
+	if (FMath::Abs(Mie - LastMie) > 0.02 * Mie)
+	{
+		LastMie = Mie;
+		Atmosphere->SetMieScatteringScale(static_cast<float>(Mie));
+		Atmosphere->SetMieAbsorptionScale(static_cast<float>(Mie * (0.11 + 0.5 * Dust)));
+	}
+
+	// ---- light of the sky
+	SkyLight->SetWorldLocation(Scene.Camera);
+	SkyLight->SetIntensity(static_cast<float>(FMath::Exp(-4.6 * Dust * Dust) * (0.35 + 0.65 * PastWall)));
+	SkyLight->SetLightColor(FMath::Lerp(FLinearColor::White, FLinearColor(1.f, 0.62f, 0.34f), static_cast<float>(FMath::Clamp(Dust * 1.3, 0.0, 1.0))));
+
+	Dome->SetWorldLocation(Scene.Camera);
+	Stars->SetWorldLocationAndRotation(Scene.Camera, BCAlmanac::StarRotation(Sky.SiderealTime));
+	Stars->SetVisibility(StarInstance && Sky.SunAltitude < -4.0);
+	if (StarInstance)
+	{
+		// A star is a point: its light is spread over the pixels that the lens gives it.
+		double PixelAngle = 0.0007;
+		const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+		int32 Width = 0;
+		int32 Height = 0;
+		if (Player && Player->PlayerCameraManager)
+		{
+			Player->GetViewportSize(Width, Height);
+			if (Width > 0)
+			{
+				PixelAngle = 2.0 * FMath::Tan(FMath::DegreesToRadians(Player->PlayerCameraManager->GetFOVAngle() * 0.5)) / Width;
+			}
+		}
+		StarInstance->SetScalarParameterValue(TEXT("PixelAngle"), static_cast<float>(PixelAngle));
+		StarInstance->SetScalarParameterValue(TEXT("Haze"), static_cast<float>(BCClimate::Extinction(Air) * 1200.0));
+	}
+
+	// ---- the same light as numbers, for materials that light themselves
+	const double Level = FMath::Max(0.05, Sky.Sun.Z);
+	SunLux = FMath::Max(0.0, BCAlmanac::DaylightLux(Sky.SunAltitude) - BCAlmanac::SkylightLux(Sky.SunAltitude)) / Level * ThroughCloud * PastWall;
+	SkyNits = (BCAlmanac::SkylightLux(Sky.SunAltitude) + MoonLux * MoonFade * 0.2) / UE_DOUBLE_PI * FMath::Lerp(1.0, 0.45, Air[EBCAir::Storm] * Air[EBCAir::Cloud]);
+	SunColour = SunlightColour(Sky.SunAltitude);
+	SetVector(TEXT("Sun"), FLinearColor(static_cast<float>(Sky.Sun.X), static_cast<float>(Sky.Sun.Y), static_cast<float>(Sky.Sun.Z), static_cast<float>(SunLux)));
+	SetVector(TEXT("Moon"), FLinearColor(static_cast<float>(Sky.Moon.X), static_cast<float>(Sky.Moon.Y), static_cast<float>(Sky.Moon.Z), static_cast<float>(MoonLux)));
+	// Sidereal angle and latitude turn the Milky Way on the dome.
+	SetVector(TEXT("Sky"), FLinearColor(static_cast<float>(FMath::DegreesToRadians(Sky.SiderealTime)), static_cast<float>(FMath::DegreesToRadians(BCAlmanac::Latitude)), static_cast<float>(SkyNits), static_cast<float>(Smooth(-6.0, -14.0, Sky.SunAltitude))));
+}
+
+void ABCEnvironmentRig::DrawFog(const FScene& Scene)
+{
+	const FBCAir& Air = Scene.Weather.Air;
+	const double Dust = Air[EBCAir::Dust];
+	const double Mist = Air[EBCAir::Mist];
+	const double Mists = 0.021 * Mist * Mist;
+	const double Rest = FMath::Max(0.0, BCClimate::Extinction(Air) - Mists);
+
+	Fog->SetWorldLocation(FVector(0.0, 0.0, GroundLevel));
+	Fog->SetFogDensity(static_cast<float>(Rest / FogUnit));
+	// Metres in which it halves, turned into Unreal's falloff: smoke hangs low, soil and haze reach high.
+	const double Halves = FMath::Lerp(FMath::Lerp(600.0, 90.0, FMath::Clamp(Air[EBCAir::Smoke] * 1.2 - Air[EBCAir::Rain], 0.0, 1.0)), 350.0, FMath::Clamp(Dust * 2.0, 0.0, 1.0));
+	Fog->SetFogHeightFalloff(static_cast<float>(10.0 / Halves));
+	FExponentialHeightFogData Second;
+	Second.FogDensity = static_cast<float>(Mists / FogUnit);
+	Second.FogHeightFalloff = static_cast<float>(10.0 / FMath::Lerp(5.0, 45.0, Mist));
+	Second.FogHeightOffset = 0.f;
+	Fog->SetSecondFogData(Second);
+	Fog->SetFogMaxOpacity(1.f);
+
+	// Water scatters all colours; soil and smoke keep the blue.
+	const float Soil = static_cast<float>(FMath::Clamp(Dust * 1.6, 0.0, 1.0));
+	const float Smoke = static_cast<float>(FMath::Clamp(Air[EBCAir::Smoke] * 0.8, 0.0, 1.0)) * (1.f - Soil);
+	const FLinearColor Albedo = FMath::Lerp(FMath::Lerp(FLinearColor(0.97f, 0.97f, 0.97f), FLinearColor(0.62f, 0.58f, 0.53f), Smoke), FLinearColor(0.78f, 0.55f, 0.33f), Soil);
+	Fog->SetVolumetricFogAlbedo(Albedo.ToFColor(true));
+	Fog->SetVolumetricFogExtinctionScale(1.f);
+	Fog->SetVolumetricFogScatteringDistribution(static_cast<float>(FMath::Lerp(0.55, 0.78, Mist)));
+	const float Dim = static_cast<float>(FMath::Exp(-4.6 * Dust * Dust));
+	Fog->SetSkyAtmosphereAmbientContributionColorScale(FLinearColor(Albedo.R * Dim, Albedo.G * Dim, Albedo.B * Dim));
+	// The project lets the atmosphere colour the fog, so its own colour is only the glow of soil lit from above.
+	const float Glow = static_cast<float>((SkyNits + SunLux * 0.03) * Dim) * Soil * 0.5f;
+	Fog->SetFogInscatteringColor(FLinearColor(0.80f, 0.50f, 0.27f) * Glow);
+	Fog->SetDirectionalInscatteringColor(FLinearColor::Black);
+}
+
+void ABCEnvironmentRig::DrawPicture(const FScene& Scene)
+{
+	const UBCEnvironmentSettings* Tuning = GetDefault<UBCEnvironmentSettings>();
+	const FBCAir& Air = Scene.Weather.Air;
+	const FBCSkyState& Sky = Scene.Sky;
+	const double MoonLux = Sky.MoonAltitude > 0.0 ? BCAlmanac::MoonLux(Sky.MoonPhaseAngle) * Sky.Moon.Z * 0.75 : 0.0;
+	const double Lux = (BCAlmanac::DaylightLux(Sky.SunAltitude) + MoonLux) * BCClimate::LightThrough(Air) * (0.15 + 0.85 * SunPastFronts(Scene)) + 0.0006;
+	OutdoorEV = FMath::LogX(2.0, Lux / 2.5);
+	const float Night = static_cast<float>(Smooth(5.0, -1.0, OutdoorEV));
+
+	FPostProcessSettings& Settings = Picture->Settings;
+	// ---- exposure, in EV100. A meter with limits: it follows the eye into a cellar but never makes night into day.
+	Settings.bOverride_AutoExposureMethod = true;
+	Settings.AutoExposureMethod = EAutoExposureMethod::AEM_Histogram;
+	Settings.bOverride_AutoExposureApplyPhysicalCameraExposure = true;
+	Settings.AutoExposureApplyPhysicalCameraExposure = false;
+	Settings.bOverride_AutoExposureMinBrightness = true;
+	Settings.AutoExposureMinBrightness = FMath::Lerp(4.2f, static_cast<float>(FMath::Clamp(OutdoorEV + 1.2, -4.0 - Tuning->NightHelp, 1.0)), Night);
+	Settings.bOverride_AutoExposureMaxBrightness = true;
+	// Lamps at night reach EV 7, a lit shop window 8.
+	Settings.AutoExposureMaxBrightness = static_cast<float>(FMath::Max(OutdoorEV + 0.4, 7.5));
+	Settings.bOverride_AutoExposureLowPercent = true;
+	Settings.AutoExposureLowPercent = 55.f;
+	Settings.bOverride_AutoExposureHighPercent = true;
+	Settings.AutoExposureHighPercent = 92.f;
+	Settings.bOverride_AutoExposureSpeedUp = true;
+	Settings.AutoExposureSpeedUp = 3.f;
+	Settings.bOverride_AutoExposureSpeedDown = true;
+	Settings.AutoExposureSpeedDown = 1.1f;
+	Settings.bOverride_AutoExposureBias = true;
+	// Dusk, storms and night are printed down.
+	Settings.AutoExposureBias = static_cast<float>(-0.25 - 0.75 * Smooth(9.0, 2.0, OutdoorEV) - 0.5 * Smooth(0.0, 0.8, Air[EBCAir::Storm] * Air[EBCAir::Rain])) + ExposureOffset;
+
+	// ---- lens and film: an uncoated 1930s lens and a fine-grained modern print, kept below what one would notice
+	const float Look = bNewsreel ? 1.f : FMath::Clamp(Tuning->FilmLook, 0.f, 1.f);
+	Settings.bOverride_BloomMethod = true;
+	Settings.BloomMethod = EBloomMethod::BM_SOG;
+	Settings.bOverride_BloomIntensity = true;
+	Settings.BloomIntensity = FMath::Lerp(0.35f, 0.55f, Look);
+	Settings.bOverride_BloomThreshold = true;
+	Settings.BloomThreshold = -1.f;
+	Settings.bOverride_VignetteIntensity = true;
+	Settings.VignetteIntensity = 0.32f * Look + (bNewsreel ? 0.4f : 0.f);
+	Settings.bOverride_SceneFringeIntensity = true;
+	Settings.SceneFringeIntensity = 0.12f * Look;
+	Settings.bOverride_LensFlareIntensity = true;
+	Settings.LensFlareIntensity = 0.f;
+	Settings.bOverride_FilmGrainIntensity = true;
+	Settings.FilmGrainIntensity = Tuning->Grain * (bNewsreel ? 0.8f : FMath::Lerp(0.10f, 0.20f, Night));
+	Settings.bOverride_FilmGrainTexelSize = true;
+	Settings.FilmGrainTexelSize = bNewsreel ? 1.6f : 1.f;
+	Settings.bOverride_MotionBlurAmount = true;
+	Settings.MotionBlurAmount = Tuning->MotionBlur;
+	Settings.bOverride_MotionBlurMax = true;
+	Settings.MotionBlurMax = 4.f;
+
+	// ---- colour. Eyes half forgive lamplight, so the white point moves towards it after dark, and moonlight turns blue.
+	Settings.bOverride_WhiteTemp = true;
+	Settings.WhiteTemp = FMath::Lerp(6500.f, 4700.f, Night);
+	Settings.bOverride_ColorSaturation = true;
+	const float Saturation = bNewsreel ? 0.f : FMath::Lerp(1.f, 0.90f, Look) * FMath::Lerp(1.f, 0.88f, static_cast<float>(FMath::Clamp(Air[EBCAir::Rain] + Air[EBCAir::Snowfall], 0.0, 1.0)));
+	Settings.ColorSaturation = FVector4(1.0, 1.0, 1.0, Saturation);
+	// Rods see no colour: the darkest parts of a night lose theirs.
+	Settings.bOverride_ColorSaturationShadows = true;
+	Settings.ColorSaturationShadows = FVector4(1.0, 1.0, 1.0, FMath::Lerp(1.0, 0.6, static_cast<double>(Night)));
+	Settings.bOverride_ColorContrast = true;
+	Settings.ColorContrast = FVector4(1.0, 1.0, 1.0, bNewsreel ? 1.2 : 1.0 + 0.03 * Look);
+	Settings.bOverride_ColorGainHighlights = true;
+	Settings.ColorGainHighlights = bNewsreel ? FVector4(1.0, 1.0, 1.0, 1.0) : FVector4(1.0 + 0.020 * Look, 1.0 + 0.006 * Look, 1.0 - 0.030 * Look, 1.0);
+	Settings.bOverride_ColorOffsetShadows = true;
+	Settings.ColorOffsetShadows = bNewsreel ? FVector4(0.0, 0.0, 0.0, 0.0) : FVector4(0.0008 * Look, 0.0006 * Look, 0.0, 0.0);
+	// A longer toe and a softer shoulder than the default curve, near a print of the period.
+	Settings.bOverride_FilmSlope = true;
+	Settings.FilmSlope = FMath::Lerp(0.88f, 0.84f, Look);
+	Settings.bOverride_FilmToe = true;
+	Settings.FilmToe = FMath::Lerp(0.55f, 0.50f, Look);
+	Settings.bOverride_FilmShoulder = true;
+	Settings.FilmShoulder = FMath::Lerp(0.26f, 0.30f, Look);
+
+	if (HazeMaterial)
+	{
+		const double Shimmer = Tuning->GetQuality().bHeatHaze ? Air[EBCAir::Heat] * Smooth(15.0, 35.0, Sky.SunAltitude) : 0.0;
+		Picture->AddOrUpdateBlendable(TScriptInterface<IBlendableInterface>(HazeMaterial.Get()), static_cast<float>(Shimmer));
+	}
+}
+
+// ---------------------------------------------------------------- fronts seen from afar
+
+void ABCEnvironmentRig::DrawFrontVolume(UStaticMeshComponent* Mesh, UMaterialInstanceDynamic* Material, const FBCFrontNow* Front, const FScene& Scene, int32 Look)
+{
+	if (!Front || !Material)
+	{
+		Mesh->SetVisibility(false);
+		return;
+	}
+	const UBCEnvironmentSettings* Tuning = GetDefault<UBCEnvironmentSettings>();
+	const double Ground = GroundLevel / 100.0;
+	// Metres: a box that holds the billows too.
+	double HalfWidth = Front->HalfWidth;
+	double Depth = Front->Depth;
+	double Height = Tuning->DustWallHeight;
+	double X = Front->X;
+	double Y = Front->Y;
+	double Power = Front->Power;
+	double Margin = 260.0;
+	if (Look == 1)
+	{
+		Height = Tuning->CloudBase - 40.0;
+	}
+	else if (Look == 2)
+	{
+		HalfWidth = 420.0;
+		Depth = 840.0;
+		Height = Tuning->CloudBase - 20.0;
+		Power = Front->TornadoPower;
+		X = Front->TornadoX + Front->DirX * 420.0;
+		Y = Front->TornadoY + Front->DirY * 420.0;
+		Margin = 0.0;
+	}
+	const double Low = Ground - 80.0;
+	const double Tall = Height * 1.35 + 80.0;
+	const FVector Centre(X + Front->DirX * (Margin - Depth) * 0.5, Y + Front->DirY * (Margin - Depth) * 0.5, Low + Tall * 0.5);
+	Mesh->SetWorldTransform(FTransform(FRotator(0.0, FMath::RadiansToDegrees(FMath::Atan2(Front->DirY, Front->DirX)), 0.0), Centre * 100.0, FVector(Depth + Margin, HalfWidth * 2.0, Tall)));
+	Mesh->SetVisibility(true);
+
+	// Inside the front the fog component takes over; both at once would count the same soil twice.
+	const double Inside = Look == 2 ? 0.0 : Front->Strength(Scene.Camera.X / 100.0, Scene.Camera.Y / 100.0);
+	Material->SetVectorParameterValue(TEXT("Edge"), FLinearColor(static_cast<float>(X), static_cast<float>(Y), static_cast<float>(Front->DirX), static_cast<float>(Front->DirY)));
+	Material->SetVectorParameterValue(TEXT("Size"), FLinearColor(static_cast<float>(HalfWidth), static_cast<float>(Depth), static_cast<float>(Height), static_cast<float>(Ground)));
+	Material->SetVectorParameterValue(TEXT("Look"), FLinearColor(static_cast<float>(Look), static_cast<float>(Power), static_cast<float>(FMath::Clamp(Tuning->GetQuality().FrontSteps, 8, 96)), static_cast<float>(1.0 - Smooth(0.35, 0.98, Inside))));
+	Material->SetVectorParameterValue(TEXT("SunColour"), SunColour * static_cast<float>(SunLux));
+	Material->SetVectorParameterValue(TEXT("SkyColour"), FLinearColor(0.80f, 0.93f, 1.15f) * static_cast<float>(SkyNits));
+}
+
+void ABCEnvironmentRig::DrawFronts(const FScene& Scene)
+{
+	const double X = Scene.Camera.X / 100.0;
+	const double Y = Scene.Camera.Y / 100.0;
+	const FBCFrontNow* Wall = nullptr;
+	const FBCFrontNow* Curtain = nullptr;
+	const FBCFrontNow* Twister = nullptr;
+	double WallAway = 7000.0;
+	double CurtainAway = 6000.0;
+	for (const FBCFrontNow& Front : Scene.Fronts)
+	{
+		const double Behind = Front.Behind(X, Y);
+		const double Away = FMath::Max3(-Behind, Behind - Front.Depth, FMath::Abs(Front.Aside(X, Y)) - Front.HalfWidth);
+		if (Front.Power > 0.03)
+		{
+			if (Front.Kind == EBCWeather::DustStorm && Away < WallAway)
+			{
+				WallAway = Away;
+				Wall = &Front;
+			}
+			else if ((Front.Kind == EBCWeather::Rain || Front.Kind == EBCWeather::Storm) && Away < CurtainAway)
+			{
+				CurtainAway = Away;
+				Curtain = &Front;
+			}
+		}
+		if (Front.bTornado && Front.TornadoPower > 0.02 && (!Twister || Front.TornadoPower > Twister->TornadoPower))
+		{
+			Twister = &Front;
+		}
+	}
+	DrawFrontVolume(DustWall, DustInstance, Wall, Scene, 0);
+	DrawFrontVolume(RainCurtain, CurtainInstance, Curtain, Scene, 1);
+	DrawFrontVolume(Funnel, FunnelInstance, Twister, Scene, 2);
+
+	// The cloud material raises towers over the two strongest wet fronts.
+	const FBCFrontNow* Wet[2] = {nullptr, nullptr};
+	for (const FBCFrontNow& Front : Scene.Fronts)
+	{
+		if (Front.Kind == EBCWeather::DustStorm)
+		{
+			continue;
+		}
+		if (!Wet[0] || Front.Power > Wet[0]->Power)
+		{
+			Wet[1] = Wet[0];
+			Wet[0] = &Front;
+		}
+		else if (!Wet[1] || Front.Power > Wet[1]->Power)
+		{
+			Wet[1] = &Front;
+		}
+	}
+	static const FName PlaceNames[2] = {TEXT("CloudFrontA"), TEXT("CloudFrontB")};
+	static const FName SizeNames[2] = {TEXT("CloudFrontASize"), TEXT("CloudFrontBSize")};
+	for (int32 Index = 0; Index < 2; ++Index)
+	{
+		const FBCFrontNow* Front = Wet[Index];
+		SetVector(PlaceNames[Index], Front ? FLinearColor(static_cast<float>(Front->X), static_cast<float>(Front->Y), static_cast<float>(Front->DirX), static_cast<float>(Front->DirY)) : FLinearColor(0.f, 0.f, 1.f, 0.f));
+		SetVector(SizeNames[Index], Front ? FLinearColor(static_cast<float>(Front->HalfWidth), static_cast<float>(Front->Depth), static_cast<float>(Front->Power), Front->Kind == EBCWeather::Storm ? 1.f : 0.3f) : FLinearColor(1.f, 1.f, 0.f, 0.f));
+	}
+}
+
+// ---------------------------------------------------------------- what falls
+
+void ABCEnvironmentRig::DrawPrecipitation(const FScene& Scene)
+{
+	const FBCAir& Air = Scene.Weather.Air;
+	const double Rain = Air[EBCAir::Rain];
+	const double Snow = Air[EBCAir::Snowfall];
+	const double Dust = Air[EBCAir::Dust];
+	const double Wind = Air[EBCAir::Wind];
+	const FVector Along(Scene.Weather.WindX, Scene.Weather.WindY, 0.0);
+
+	int32 Kind = 0;
+	double Amount = Rain;
+	FVector Velocity = Along * Wind * 0.65 - FVector(0.0, 0.0, 7.5);
+	if (Snow > Amount)
+	{
+		Kind = 1;
+		Amount = Snow;
+		Velocity = Along * Wind * 0.8 - FVector(0.0, 0.0, 1.1);
+	}
+	if (Dust * 0.8 > Amount)
+	{
+		Kind = 2;
+		Amount = Dust;
+		Velocity = Along * Wind - FVector(0.0, 0.0, 0.3);
+	}
+	const bool bFalling = DropInstance && Amount > 0.02;
+	Drops->SetVisibility(bFalling);
+	Splashes->SetVisibility(SplashInstance && Rain > 0.05);
+
+	const double Cube = BCWeatherMeshes::DropsCube / 100.0;
+	DropTravel += Velocity * Scene.DeltaSeconds;
+	DropTravel = FVector(FMath::Fmod(DropTravel.X, Cube), FMath::Fmod(DropTravel.Y, Cube), FMath::Fmod(DropTravel.Z, Cube));
+	const FLinearColor CameraMetres(static_cast<float>(Scene.Camera.X / 100.0), static_cast<float>(Scene.Camera.Y / 100.0), static_cast<float>(Scene.Camera.Z / 100.0), 0.f);
+	const float Lit = static_cast<float>(SkyNits + SunLux * 0.04);
+	if (bFalling)
+	{
+		Drops->SetWorldLocation(Scene.Camera);
+		DropInstance->SetVectorParameterValue(TEXT("Camera"), CameraMetres);
+		DropInstance->SetVectorParameterValue(TEXT("Travel"), FLinearColor(static_cast<float>(DropTravel.X), static_cast<float>(DropTravel.Y), static_cast<float>(DropTravel.Z), 0.f));
+		DropInstance->SetVectorParameterValue(TEXT("Velocity"), FLinearColor(static_cast<float>(Velocity.X), static_cast<float>(Velocity.Y), static_cast<float>(Velocity.Z), 0.f));
+		DropInstance->SetVectorParameterValue(TEXT("Drop"), FLinearColor(static_cast<float>(Kind), static_cast<float>(FMath::Clamp(Amount, 0.0, 1.0)), Lit, 0.f));
+	}
+	if (SplashInstance && Rain > 0.05)
+	{
+		Splashes->SetWorldLocation(Scene.Camera);
+		SplashInstance->SetVectorParameterValue(TEXT("Camera"), CameraMetres);
+		SplashInstance->SetVectorParameterValue(TEXT("Drop"), FLinearColor(0.f, static_cast<float>(FMath::Clamp(Rain, 0.0, 1.0)), Lit, 0.f));
+	}
+}
+
+void ABCEnvironmentRig::DrawShelter(const FScene& Scene)
+{
+	const UWorld* World = GetWorld();
+	if (!ShelterMap || !World || !World->IsGameWorld())
+	{
+		// The editor has no map of roofs: everything counts as open sky.
+		SetVector(TEXT("Shelter"), FLinearColor(0.f, 0.f, 0.f, 0.f));
+		return;
+	}
+	const FBCAir& Air = Scene.Weather.Air;
+	const bool bMatters = Air[EBCAir::Rain] + Air[EBCAir::Snowfall] > 0.02 || Scene.Wet + Scene.Snow + Scene.Dust > 0.02;
+	ShelterAge += Scene.DeltaSeconds;
+	const bool bMoved = FMath::Square(Scene.Camera.X - ShelterCentre.X) + FMath::Square(Scene.Camera.Y - ShelterCentre.Y) > FMath::Square(1800.0) || FMath::Abs(Scene.Camera.Z - ShelterCentre.Z) > 4000.0;
+	if (bMatters && (bMoved || ShelterAge > 5.f))
+	{
+		// Whole pixels, so that edges do not crawl.
+		const double Pixel = ShelterSize / FMath::Max(1, ShelterMap->SizeX);
+		ShelterCentre = FVector(FMath::GridSnap(Scene.Camera.X, Pixel), FMath::GridSnap(Scene.Camera.Y, Pixel), Scene.Camera.Z);
+		ShelterAge = 0.f;
+		ShelterView->TextureTarget = ShelterMap;
+		// Looking down with north at the top of the picture.
+		ShelterView->SetWorldLocationAndRotation(ShelterCentre + FVector(0.0, 0.0, ShelterHeight), FRotator(-90.0, 0.0, 0.0));
+		ShelterView->CaptureScene();
+	}
+	SetVector(TEXT("Shelter"), FLinearColor(static_cast<float>(ShelterCentre.X / 100.0), static_cast<float>(ShelterCentre.Y / 100.0), static_cast<float>((ShelterCentre.Z + ShelterHeight) / 100.0), bMatters ? static_cast<float>(ShelterSize / 100.0) : 0.f));
+}
+
+// ---------------------------------------------------------------- lightning
+
+void ABCEnvironmentRig::OnLightning(const FBCLightningStrike& Strike)
+{
+	FFlash& Flash = Flashes.AddDefaulted_GetRef();
+	Flash.Strike = Strike;
+	Flash.Start = GetWorld()->GetTimeSeconds();
+	Flash.Length = 0.25 + 0.35 * BCClimate::Dice(static_cast<uint32>(Strike.Seed), 1);
+	if (Strike.bToGround)
+	{
+		ShowBolt(Strike);
+	}
+}
+
+void ABCEnvironmentRig::ShowBolt(const FBCLightningStrike& Strike)
+{
+	if (!BoltInstance)
+	{
+		return;
+	}
+	const uint32 Seed = static_cast<uint32>(Strike.Seed);
+	uint32 Drawn = 0;
+	const auto Dice = [&]() { return BCClimate::Dice(Seed, ++Drawn, 9) * 2.0 - 1.0; };
+	Bolt->ClearInstances();
+	Bolt->SetWorldLocation(FVector(Strike.Position.X, Strike.Position.Y, 0.0));
+
+	// A crooked line, halved again and again; branches leave it downwards.
+	const auto Path = [&](const FVector& From, const FVector& To, int32 Halvings, double Radius)
+	{
+		TArray<FVector> Points = {From, To};
+		double Sway = FVector::Dist(From, To) * 0.14;
+		for (int32 Pass = 0; Pass < Halvings; ++Pass)
+		{
+			TArray<FVector> Finer;
+			Finer.Reserve(Points.Num() * 2);
+			for (int32 Index = 0; Index + 1 < Points.Num(); ++Index)
+			{
+				Finer.Add(Points[Index]);
+				const double SwayX = Dice() * Sway;
+				const double SwayY = Dice() * Sway;
+				const double SwayZ = Dice() * Sway * 0.25;
+				Finer.Add((Points[Index] + Points[Index + 1]) * 0.5 + FVector(SwayX, SwayY, SwayZ));
+			}
+			Finer.Add(Points.Last());
+			Points = MoveTemp(Finer);
+			Sway *= 0.5;
+		}
+		for (int32 Index = 0; Index + 1 < Points.Num(); ++Index)
+		{
+			const FVector Step = Points[Index + 1] - Points[Index];
+			const double Thin = Radius * FMath::Lerp(1.0, 0.6, static_cast<double>(Index) / Points.Num());
+			Bolt->AddInstance(FTransform(FRotationMatrix::MakeFromZ(Step).ToQuat(), (Points[Index] + Points[Index + 1]) * 0.5, FVector(Thin / 50.0, Thin / 50.0, Step.Size() / 98.0)));
+		}
+		return Points;
+	};
+	const FVector Top(Dice() * 22000.0, Dice() * 22000.0, FMath::Max(BoltTop, Strike.Position.Z + 60000.0));
+	const TArray<FVector> Main = Path(Top, FVector(0.0, 0.0, Strike.Position.Z), 6, 22.0);
+	for (int32 Branch = 0; Branch < 5; ++Branch)
+	{
+		const FVector From = Main[FMath::Clamp(static_cast<int32>((0.08 + 0.15 * Branch) * Main.Num()), 0, Main.Num() - 1)];
+		const double Drop = (From.Z - Strike.Position.Z) * (0.35 + 0.15 * Dice());
+		const double AsideX = Dice() * Drop * 0.8;
+		const double AsideY = Dice() * Drop * 0.8;
+		Path(From, From + FVector(AsideX, AsideY, -Drop), 4, 9.0);
+	}
+	bBoltShown = true;
+}
+
+void ABCEnvironmentRig::DrawFlashes(const FScene& Scene)
+{
+	double Best = 0.0;
+	double BoltLight = 0.0;
+	FVector From = FVector::UpVector;
+	FVector Place = FVector::ZeroVector;
+	const double Time = GetWorld() ? static_cast<double>(GetWorld()->GetTimeSeconds()) : 0.0;
+	for (int32 Index = Flashes.Num() - 1; Index >= 0; --Index)
+	{
+		const FFlash& Flash = Flashes[Index];
+		const double Age = Time - Flash.Start;
+		if (Age > Flash.Length)
+		{
+			Flashes.RemoveAtSwap(Index);
+			continue;
+		}
+		// Two to four return strokes down the same channel, each a few hundredths of a second.
+		const uint32 Seed = static_cast<uint32>(Flash.Strike.Seed);
+		double Stroke = FMath::Exp(-Age / 0.045);
+		for (uint32 Again = 1; Again < 4; ++Again)
+		{
+			const double At = Flash.Length * 0.85 * BCClimate::Dice(Seed, Again, 21);
+			if (Age >= At)
+			{
+				Stroke = FMath::Max(Stroke, (0.35 + 0.5 * BCClimate::Dice(Seed, Again, 22)) * FMath::Exp(-(Age - At) / 0.04));
+			}
+		}
+		const FVector Middle = Flash.Strike.bToGround ? Flash.Strike.Position + FVector(0.0, 0.0, 45000.0) : Flash.Strike.Position;
+		const double Kilometres = FMath::Max(0.25, FVector::Dist(Middle, Scene.Camera) / 100000.0);
+		// A flash sends about 80 lux seconds to a place one kilometre away. Inside a cloud most of it stays there.
+		const double Lux = FMath::Min(30000.0, 1500.0 / (Kilometres * Kilometres)) * Stroke * (Flash.Strike.bToGround ? 1.0 : 0.3);
+		if (Lux > Best)
+		{
+			Best = Lux;
+			From = (Middle - Scene.Camera).GetSafeNormal();
+			Place = Middle;
+		}
+		if (Flash.Strike.bToGround)
+		{
+			BoltLight = FMath::Max(BoltLight, Stroke);
+		}
+	}
+	const double Seen = FMath::Exp(-2.0 * Scene.Weather.Air[EBCAir::Dust]);
+	FlashLight->SetVisibility(Best > 0.5);
+	if (Best > 0.5)
+	{
+		if (From.Z < 0.12)
+		{
+			From.Z = 0.12;
+		}
+		FlashLight->SetWorldRotation((-From.GetSafeNormal()).Rotation());
+		FlashLight->SetIntensity(static_cast<float>(Best * Seen));
+	}
+	SetVector(TEXT("Flash"), FLinearColor(static_cast<float>(Place.X / 100.0), static_cast<float>(Place.Y / 100.0), static_cast<float>(FMath::Max(Place.Z, BoltTop) / 100.0), static_cast<float>(Best > 0.0 ? FMath::Min(1.0, FMath::Max(BoltLight, Best / 1500.0)) : 0.0)));
+	Bolt->SetVisibility(bBoltShown && BoltLight > 0.02);
+	if (BoltInstance)
+	{
+		BoltInstance->SetScalarParameterValue(TEXT("Light"), static_cast<float>(BoltLight));
+	}
+	if (BoltLight <= 0.0)
+	{
+		bBoltShown = false;
+	}
+}

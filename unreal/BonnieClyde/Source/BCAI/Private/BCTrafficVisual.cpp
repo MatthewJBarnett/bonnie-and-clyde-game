@@ -5,6 +5,7 @@
 #include "BCAITypes.h"
 #include "BCCollision.h"
 #include "BCLaneGraph.h"
+#include "BCModelAsset.h"
 #include "BCPeopleSubsystem.h"
 #include "BCPopulationBubble.h"
 #include "BCTrafficSubsystem.h"
@@ -71,16 +72,38 @@ void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& A
 	const FVector Half = Shape.HalfSize;
 	Solid->SetBoxExtent(Half);
 
+	for (const TObjectPtr<UStaticMeshComponent>& Piece : Pieces)
+	{
+		if (Piece)
+		{
+			Piece->DestroyComponent();
+		}
+	}
+	Pieces.Reset();
 	UStaticMesh* BodyMesh = Shape.Body.LoadSynchronous();
-	UStaticMesh* WheelMesh = Shape.Wheel.LoadSynchronous();
-	bStandIn = BodyMesh == nullptr;
-	Body->SetStaticMesh(BodyMesh ? BodyMesh : UBCAISettings::Get().StandInCar.LoadSynchronous());
+	const UBCModelAsset* Whole = BodyMesh ? nullptr : Shape.Parts.LoadSynchronous();
+	UStaticMesh* WheelMesh = BodyMesh ? Shape.Wheel.LoadSynchronous() : nullptr;
+	bStandIn = BodyMesh == nullptr && Whole == nullptr;
+	Body->SetStaticMesh(bStandIn ? UBCAISettings::Get().StandInCar.LoadSynchronous() : BodyMesh);
 	// The model stands on its origin; the box has its origin in the middle.
 	Body->SetRelativeLocation(bStandIn ? FVector::ZeroVector : FVector(0.0, 0.0, -Half.Z));
 	Body->SetRelativeScale3D(bStandIn ? Half * 0.02 : FVector::OneVector);
-	Body->SetCustomPrimitiveDataFloat(0, View.Paint / 255.f);
-	Body->SetCustomPrimitiveDataFloat(1, BCAI::Hash01(View.Paint, 3));	// dust and wear
-	Body->SetCustomPrimitiveDataFloat(2, 0.f);							// lamps
+	if (Whole)
+	{
+		for (const TPair<FName, UStaticMeshComponent*>& Part : Whole->CreateComponents(this, Body, TEXT("NoCollision")))
+		{
+			Pieces.Add(Part.Value);
+		}
+	}
+	const FColor Lacquer = Shape.Paints.Num() ? Shape.Paints[View.Paint % Shape.Paints.Num()] : FColor(38, 36, 34);
+	const float Dirt = BCAI::HashRange(View.Paint, 3, 0.15f, 0.65f);
+	Colour(*Body, Lacquer, Dirt);
+	for (const TObjectPtr<UStaticMeshComponent>& Piece : Pieces)
+	{
+		Colour(*Piece, Lacquer, Dirt);
+	}
+	LampGlow = -1.f;
+	SetLampGlow(0.f);
 	for (int32 Index = 0; Index < Wheels.Num(); ++Index)
 	{
 		const bool bHas = WheelMesh && Shape.Wheels.IsValidIndex(Index);
@@ -94,15 +117,11 @@ void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& A
 	Lamps->SetRelativeRotation(FRotator(-5.0, 0.0, 0.0));
 
 	// Somebody at the wheel: the same person the car would have as a real one.
-	USkeletalMesh* Person = nullptr;
 	const FBCPersonLook* Look = Asset.Looks.Num() ? &Asset.Looks[FMath::Max(Asset.FindLook(TEXT("man_town")), 0)] : nullptr;
-	if (!bParked && !bStandIn && Look && Look->Meshes.Num())
-	{
-		Person = Look->Meshes[View.Paint % Look->Meshes.Num()].LoadSynchronous();
-	}
-	Driver->SetSkeletalMeshAsset(Person);
-	Driver->SetVisibility(Person != nullptr);
-	if (Person)
+	const UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
+	bDriver = !bParked && !bStandIn && Look && People && People->Dress(*Driver, *Look, View.Paint, DriverClothes);
+	Driver->SetVisibility(bDriver, true);
+	if (bDriver)
 	{
 		const TSoftObjectPtr<UAnimSequence>* Clip = Look->Clips.Find(TEXT("drive"));
 		Clip = Clip ? Clip : Look->Clips.Find(TEXT("sit"));
@@ -112,6 +131,32 @@ void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& A
 		}
 		// The seat is the hip point and our people have their origin between the feet, half a metre lower when seated.
 		Driver->SetRelativeLocationAndRotation(Shape.DriverSeat - FVector(0.0, 0.0, 50.0), FRotator(0.0, Look->MeshYaw, 0.0));
+	}
+}
+
+void ABCTrafficVisual::Colour(UStaticMeshComponent& Mesh, FColor Lacquer, float Dirt) const
+{
+	const FLinearColor Linear(Lacquer);
+	Mesh.SetCustomPrimitiveDataFloat(1, Dirt);
+	Mesh.SetCustomPrimitiveDataFloat(2, Dirt * 0.25f);	// age
+	Mesh.SetCustomPrimitiveDataVector3(4, FVector(Linear.R, Linear.G, Linear.B));
+	Mesh.SetCustomPrimitiveDataFloat(7, 1.f);
+}
+
+void ABCTrafficVisual::SetLampGlow(float Glow)
+{
+	if (FMath::IsNearlyEqual(Glow, LampGlow))
+	{
+		return;
+	}
+	LampGlow = Glow;
+	Body->SetCustomPrimitiveDataFloat(3, Glow);
+	for (const TObjectPtr<UStaticMeshComponent>& Piece : Pieces)
+	{
+		if (Piece)
+		{
+			Piece->SetCustomPrimitiveDataFloat(3, Glow);
+		}
 	}
 }
 
@@ -171,7 +216,7 @@ void ABCTrafficVisual::Move(const FBCCarView& View, float DeltaTime, double Dist
 		}
 	}
 	const bool bLights = (View.Flags & BCTrafficFlags::Lights) != 0 && (View.Flags & BCTrafficFlags::Breakdown) == 0;
-	Body->SetCustomPrimitiveDataFloat(2, bLights ? 1.f : 0.f);
+	SetLampGlow(bLights ? 1.f : 0.f);
 	Lamps->SetVisibility(bLights && DistanceToEye < 9000.0);
 	Driver->SetComponentTickEnabled(DistanceToEye < 3500.0);
 }

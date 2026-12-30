@@ -1,0 +1,221 @@
+#pragma once
+
+#include "BCTypes.h"
+#include "CoreMinimal.h"
+#include "GameFramework/Pawn.h"
+#include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
+#include "BCRobberySubsystem.generated.h"
+
+class ABCPlayerState;
+class UBCEconomyStateComponent;
+class UBCEconomySubsystem;
+class UBCWalletComponent;
+struct FBCBankTraits;
+struct FBCMinigameResult;
+struct FBCTakeProfile;
+
+/** Bits of a mark in a robbed place. */
+namespace BCRobBits
+{
+	/** The drawer, box or shelf is empty. */
+	constexpr uint8 Emptied = 1;
+	/** The safe stands open. */
+	constexpr uint8 Opened = 2;
+}
+
+enum class EBCRobbedMood : uint8
+{
+	/** Has not understood yet, or got their nerve back. */
+	Up,
+	/** On the floor or hands up. */
+	Quiet,
+	/** Hand under the counter. */
+	Reaching,
+	/** Doing what they were told. */
+	Working,
+	Running,
+	Fighting,
+	Gone
+};
+
+/** Somebody who is being robbed. Server. */
+struct FBCRobbedPerson
+{
+	TWeakObjectPtr<APawn> Pawn;
+	EBCAIRole Role = EBCAIRole::Civilian;
+	EBCRobbedMood Mood = EBCRobbedMood::Up;
+	/** 0 to 1. */
+	float Courage = 0.3f;
+	/** 0 to 100. */
+	float Fear = 0.f;
+	/** Seconds nobody has pointed a gun this way. */
+	float Unwatched = 0.f;
+	/** Seconds of the present mood or work. */
+	float Time = 0.f;
+	/** till or safe */
+	FName Work;
+	TWeakObjectPtr<APawn> Boss;
+	bool bArmed = false;
+	/** Knows the combination. */
+	bool bManager = false;
+	int32 Refused = 0;
+};
+
+/** One robbery. Server. The crew sees FBCRobberyView. */
+struct FBCRobbery
+{
+	int32 Id = 0;
+	int32 Job = 0;
+	int32 PlaceIndex = INDEX_NONE;
+	FName Place;
+	const FBCTakeProfile* Profile = nullptr;
+	EBCRobberyMode Mode = EBCRobberyMode::HoldUp;
+	EBCAlarm Alarm = EBCAlarm::None;
+	bool bAlarmKnown = false;
+	bool bReported = false;
+	/** World times; 0 for never. */
+	double ReportAt = 0.0;
+	double LawAt = 0.0;
+	EBCSafeState Safe = EBCSafeState::None;
+	double SafeAt = 0.0;
+	/** The fixture that has to be opened: a vault door or the safe itself. */
+	uint32 SafePoint = 0;
+	FVector SafeLocation = FVector::ZeroVector;
+	int32 Hardness = 1;
+	int32 Drawers = 0;
+	int32 DrawersLeft = 0;
+	int32 DrawerCents = 0;
+	int32 Loads = 0;
+	int32 LoadsLeft = 0;
+	int32 LoadCents = 0;
+	int64 Taken = 0;
+	bool bBooks = false;
+	bool bBooksBurnt = false;
+	bool bPosseCame = false;
+	TWeakObjectPtr<AActor> Dynamite;
+	TWeakObjectPtr<APawn> DynamiteBy;
+	TArray<FBCRobbedPerson> People;
+	/** Characters who took part, and their percentage. */
+	TArray<FBCHeistMember> Crew;
+	TWeakObjectPtr<APawn> Leader;
+	double Started = 0.0;
+	/** Seconds since anybody of the crew was inside. */
+	float Outside = 0.f;
+	float Noise = 0.f;
+	float FearNow = 0.f;
+	/** Con: seconds left before the manager doubts. */
+	float Trust = 0.f;
+	int32 Dead = 0;
+};
+
+/**
+ * Robberies of every kind of place, and the plan before them. One robbery per place, several at once in the world.
+ * Holding somebody up starts one; so does opening a till or a safe after hours, or talking to the manager in the right clothes.
+ */
+UCLASS()
+class BCECONOMY_API UBCRobberySubsystem : public UTickableWorldSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
+	virtual void Deinitialize() override;
+	virtual void Tick(float DeltaTime) override;
+	virtual TStatId GetStatId() const override;
+
+	// ---- Prompts, called by the economy's provider
+	void AddOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const;
+	bool RunAction(const FBCInteractTarget& Target, APawn* By, FName Action, FText& OutMessage, bool& bOutWorked);
+
+	// ---- Server
+	int32 Start(FName Place, APawn* By, EBCRobberyMode Mode, int64 MinimumCents, bool bForced, FText& OutMessage);
+	void Abort(int32 Id);
+	void Prepare(FName Place, int64 MinimumCents);
+	void Shout(APawn* By);
+	bool IsRobbing(FName Place) const;
+
+	// ---- The plan
+	void PlanRows(const UBCWalletComponent& Wallet, FBCCounterView& Out) const;
+	bool RunPlanRow(UBCWalletComponent& Wallet, const FString& Verb, FName What, FString& OutText);
+	/** The plan as it counts for a robbery that starts now: chosen and ready. */
+	uint8 GetReadySetups(FName Place) const;
+	/** The fixer paid the captain. */
+	void SetBribed();
+
+private:
+	UBCEconomySubsystem* GetEconomy() const;
+	UBCEconomyStateComponent* GetState() const;
+	UBCInteractionServiceBase* GetThings() const;
+	double Now() const;
+	float ServerNow() const;
+	const FBCPlace* PlaceOf(const FBCRobbery& Robbery) const;
+	FBCRobbery* Find(FName Place);
+
+	// Events
+	void OnThreat(const FBCEvent& Event);
+	void OnShot(const FBCEvent& Event);
+	void OnExplosion(const FBCEvent& Event);
+	void OnDeath(const FBCEvent& Event);
+	void OnDown(const FBCEvent& Event);
+	void Listen(const TCHAR* Tag, void (UBCRobberySubsystem::*Function)(const FBCEvent&));
+
+	// Running
+	void Gather(FBCRobbery& Robbery);
+	void TickRobbery(FBCRobbery& Robbery, float DeltaTime);
+	void TickPeople(FBCRobbery& Robbery, float DeltaTime);
+	void TickQuiet(FBCRobbery& Robbery, float DeltaTime);
+	void Obey(FBCRobbery& Robbery, FBCRobbedPerson& Person, EBCRobbedMood Mood, AActor* Focus);
+	void Fight(FBCRobbery& Robbery, FBCRobbedPerson& Person);
+	void Raise(FBCRobbery& Robbery, EBCAlarm Kind);
+	void Report(FBCRobbery& Robbery);
+	void OpenSafe(FBCRobbery& Robbery, APawn* By, int32 How);
+	/** Money for one person: into a sack on their back, or into the pockets of the crew when the place is small. */
+	void Pay(FBCRobbery& Robbery, APawn* By, int64 Cents, const TArray<FBCItemStack>& Items, float Weight);
+	bool TakeDrawer(FBCRobbery& Robbery, APawn* By, uint32 Fixture);
+	bool TakeLoad(FBCRobbery& Robbery, APawn* By, FText& OutMessage);
+	bool PlantDynamite(FBCRobbery& Robbery, APawn* By, FText& OutMessage);
+	bool Crack(FBCRobbery& Robbery, APawn* By, FText& OutMessage);
+	void OnCracked(const FBCMinigameResult& Result, FName Place, TWeakObjectPtr<APawn> By);
+	void Join(FBCRobbery& Robbery, APawn* By);
+	void SetShares(FBCRobbery& Robbery);
+	void Finish(FBCRobbery& Robbery, bool bAway);
+	void Publish();
+	void Say(APawn* Person, const TCHAR* Line) const;
+	bool IsInside(const FBCPlace& Place, const AActor* Actor) const;
+	/** Players and their partner who can still act. */
+	void GetCrewPawns(TArray<APawn*>& Out) const;
+	EBCHeistRole RoleOf(const FBCRobbery& Robbery, const APawn* By) const;
+
+	// Before
+	void TickCasing(float DeltaTime);
+	void TickPlan();
+	void LearnFact(FName Place, uint8 Fact, APawn* By);
+
+	struct FListener
+	{
+		FGameplayTag Tag;
+		FDelegateHandle Handle;
+	};
+	struct FLook
+	{
+		FName Place;
+		uint8 Fact = 0;
+		float Time = 0.f;
+		/** Facts learnt during this visit. */
+		int32 Learnt = 0;
+	};
+
+	TArray<FListener> Listeners;
+	TArray<TSharedPtr<FBCRobbery>> Active;
+	TMap<FName, int64> Prepared;
+	TMap<TWeakObjectPtr<APawn>, FLook> Looks;
+	bool bBribed = false;
+	double BribedUntil = 0.0;
+	int32 LastId = 0;
+	float PeopleIn = 0.f;
+	float SlowIn = 0.f;
+	bool bDirty = false;
+	FRandomStream Random;
+};

@@ -206,7 +206,7 @@ void FBCPainter::Image(const FSlateBrush* Brush, FVector2f Position, FVector2f S
 
 void FBCPainter::Turned(const FSlateBrush* Brush, FVector2f Centre, FVector2f Size, float Degrees, const FLinearColor& Colour)
 {
-	const FSlateRenderTransform Turn(FQuat2f(FMath::DegreesToRadians(Degrees)));
+	const FSlateRenderTransform Turn{ FQuat2f(FMath::DegreesToRadians(Degrees)) };
 	FSlateDrawElement::MakeBox(Out, Layer++, Geo.ToPaintGeometry(Size, FSlateLayoutTransform(Centre - Size * 0.5f), Turn, FVector2f(0.5f, 0.5f)), Brush, ESlateDrawEffect::None, Tint(Colour));
 }
 

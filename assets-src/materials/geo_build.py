@@ -206,3 +206,7 @@ def mud():
         flat = 1 / (1 + np.exp((q - .92) / .055)); rim = np.exp(-((q - 1.16) / .16) ** 2); fr = np.exp(-(Y / .010) ** 2) * (X > -.02) * .4 if hoof else (np.abs(X - .0) < .018) * .15; z = z - dp * flat * (1 - fr) + rim * dp * .35
     mesh('ground', np.stack([u * W, v * W, z], -1).reshape(-1, 3), grid_faces(n, n), ids=np.array([[0, 0]])); P = [stone(f'mc{i}', f'mc{i}', 4, .7, .20, 3) for i in range(8)] + [_blade(f'ms{i}', 1., .022, .12 * (i % 3), .3, part=3) for i in range(8)]; H = noise2('mu', 512, 2.3, 1, 60)
     pts = _place('mcA', W, 1500, (0, .001), (.003, .013), 8, 2.2, .5, .1) + [(*p[:2], .001, p[3], r.normal(0, .3), r.normal(0, .05), p[6], 8 + p[7], p[8]) for p in _place('mst', W, 420, (0, .001), (.03, .2), 8, 1.8)]; scatter(W, P, _on(pts, H, .012, W), 'sc'); return W
+def soil_brown():
+    W = 2.; P = [stone(f'sb{i}', f'sb{i}', 5, .75, .28, 6) for i in range(12)]; h = noise2('sbh', 512, 1.8, 1, 50); h2 = noise2('sbh2', 1024, 1.15, 12); ground(W, 1300, lambda u, v: samp(h, u, v) * .007 + np.maximum(samp(h2, u, v), -.6) * .0013); r = rng('sb'); pts = []
+    for n, s, p in ((21000, (.0014, .0045), 1.3), (3600, (.0045, .011), 1.8), (150, (.011, .026), 1.8)): pts += _place(f'sb{n}', W, n, (0, .0008), s, 12, p, .8, .1)
+    Q = [_blade(f'sbs{i}', 1., .018, .15 * (i % 3), .3, part=3) for i in range(8)]; pts += [(p[0], p[1], .002, p[3], r.normal(0, .3), r.normal(0, .08), p[6], 12 + p[7], p[8]) for p in _place('sbst', W, 420, (0, .01), (.03, .13), 8, 1.6)]; scatter(W, P + Q, _on(pts, h, .007, W), 'sc'); return W

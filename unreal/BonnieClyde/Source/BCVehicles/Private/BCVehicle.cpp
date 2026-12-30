@@ -80,7 +80,6 @@ ABCVehicle::ABCVehicle()
 	VisualRoot->SetupAttachment(Hull);
 
 	Movement = CreateDefaultSubobject<UBCVehicleMovementComponent>(TEXT("Movement"));
-	Movement->SetUpdatedComponent(Hull);
 	Visuals = CreateDefaultSubobject<UBCVehicleVisualsComponent>(TEXT("Visuals"));
 }
 

@@ -34,6 +34,7 @@ handsaw|Handsaw|1.45|.45|.8|1|tool=saw|hardware shape=long_tool|For wood. Used o
 hacksaw|Hacksaw|1.10|.35|.5|1|tool=saw metal=1|hardware shape=long_tool|Shortens a barrel, or a sentence. Bread was never big enough to hide one.
 nails|Pound of nails|.05|.01|.45|8|board=6 tacks=1|hardware shape=sack|Tenpenny. Man's building something or burying something.
 roofing_tacks|Box of roofing tacks|.15|.04|.9|4|tacks=3|hardware shape=box|Out of a back window at sixty, they are the cheapest policeman-stopper sold.
+tack_board|Board of nails|.30|.02|2.4|3|tacks=6|hardware shape=long_tool|A yard of pine with two dozen reasons to slow down.
 shovel|Shovel|1.10|.30|2.3|1|tool=dig melee=bat|hardware feed shape=long_tool|For ditches, stashes, sand drifts and the other thing.
 axe|Felling axe|1.95|.60|2.4|1|tool=chop melee=knife|hardware feed shape=long_tool|Opens a tree, a barricade, or a locked door in one sentence.
 pickaxe|Pick|1.35|.40|3.4|1|tool=dig power=1.3|hardware shape=long_tool|Two ends, both work.

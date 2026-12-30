@@ -1,0 +1,4008 @@
+[
+ {
+  "record": "service",
+  "id": "service:haircut",
+  "name": "Haircut",
+  "price": 0.35,
+  "hours": 0.5,
+  "effect": {
+   "look": "barbered",
+   "recognised": -0.15,
+   "rumour": 0.3,
+   "days": 4
+  },
+  "desc": "Everybody pays what they owe in this shop. You leave lighter by thirty-five cents and, if you have ears, heavier by a rumour."
+ },
+ {
+  "record": "service",
+  "id": "service:shave",
+  "name": "Shave, hot towel",
+  "price": 0.15,
+  "hours": 0.3,
+  "effect": {
+   "focus": 0.3,
+   "rumour": 0.2
+  },
+  "desc": "Fifteen cents and ten minutes with a razor at your throat, for relaxation."
+ },
+ {
+  "record": "service",
+  "id": "service:beard_off",
+  "name": "Shave it all off",
+  "price": 0.25,
+  "hours": 0.4,
+  "effect": {
+   "recognised": -0.25,
+   "days": 6
+  },
+  "desc": "The posters show the moustache."
+ },
+ {
+  "record": "service",
+  "id": "service:shoeshine",
+  "name": "Shoe shine",
+  "price": 0.05,
+  "hours": 0.1,
+  "effect": {
+   "rumour": 0.2
+  },
+  "desc": "He sees shoes all day, and who is wearing the same pair as last Friday."
+ },
+ {
+  "record": "service",
+  "id": "service:room_night",
+  "name": "Room for the night",
+  "price": 0.5,
+  "hours": 8,
+  "effect": {
+   "sleep": 0.7,
+   "heal": 35
+  },
+  "desc": "A bed, a bowl and a jug, and a wall you can hear the next room's opinions through."
+ },
+ {
+  "record": "service",
+  "id": "service:room_good",
+  "name": "Good room, with bath",
+  "price": 2,
+  "hours": 8,
+  "effect": {
+   "sleep": 1,
+   "heal": 60,
+   "focus": 0.5
+  },
+  "desc": "Hot water out of a pipe. She stays in it until it is not."
+ },
+ {
+  "record": "service",
+  "id": "service:suite_night",
+  "name": "The bridal suite",
+  "price": 6.5,
+  "hours": 8,
+  "effect": {
+   "sleep": 1,
+   "heal": 70,
+   "focus": 1,
+   "noticed": 0.1
+  },
+  "desc": "Two rooms, a telephone and a bowl of wax fruit. Desk clerks remember who took it."
+ },
+ {
+  "record": "service",
+  "id": "service:cabin_night",
+  "name": "Cabin, with garage",
+  "price": 1,
+  "hours": 8,
+  "effect": {
+   "sleep": 0.8,
+   "heal": 45,
+   "hide_car": 1,
+   "noticed": 0.05
+  },
+  "desc": "A brick box, a door straight into the garage, and a manager who counts chicken dinners."
+ },
+ {
+  "record": "service",
+  "id": "service:cot_night",
+  "name": "Cot in the back",
+  "price": 0.25,
+  "hours": 7,
+  "effect": {
+   "sleep": 0.5,
+   "heal": 20
+  },
+  "desc": "Between the flour and the mop. It is out of the wind."
+ },
+ {
+  "record": "service",
+  "id": "service:sleep_free",
+  "name": "A place on the floor",
+  "price": 0,
+  "hours": 7,
+  "effect": {
+   "sleep": 0.5,
+   "heal": 20,
+   "opinion": 1
+  },
+  "desc": "They will not take money. Do not press it on them."
+ },
+ {
+  "record": "service",
+  "id": "service:bath_public",
+  "name": "Bath and towel",
+  "price": 0.25,
+  "hours": 0.6,
+  "effect": {
+   "wash": 1,
+   "heal": 8,
+   "noticed": -0.1
+  },
+  "desc": "Blood, dust and three counties, down one drain."
+ },
+ {
+  "record": "service",
+  "id": "service:bath_spring",
+  "name": "The hot baths",
+  "price": 1.1,
+  "hours": 1.5,
+  "effect": {
+   "wash": 1,
+   "heal": 70,
+   "focus": 0.6,
+   "stamina": 1,
+   "limp": -0.5
+  },
+  "desc": "A hundred and four degrees, straight out of the mountain. As near as Ola can get you to heaven on a dollar ten."
+ },
+ {
+  "record": "service",
+  "id": "service:massage",
+  "name": "Rub-down",
+  "price": 0.75,
+  "hours": 0.7,
+  "effect": {
+   "heal": 20,
+   "stamina": 1
+  },
+  "desc": "You are carrying that neck like it is full of money."
+ },
+ {
+  "record": "service",
+  "id": "service:picture_show",
+  "name": "Picture show",
+  "price": 0.25,
+  "hours": 2,
+  "effect": {
+   "focus": 0.5,
+   "lie_low": 2,
+   "news": 1
+  },
+  "desc": "A cartoon, a feature, and a newsreel you may want to sit low for."
+ },
+ {
+  "record": "service",
+  "id": "service:picture_balcony",
+  "name": "Balcony seat",
+  "price": 0.15,
+  "hours": 2,
+  "effect": {
+   "focus": 0.4,
+   "lie_low": 2.5
+  },
+  "desc": "The dark end. Whole courtships have been conducted there, and one arrest."
+ },
+ {
+  "record": "service",
+  "id": "service:dance_ticket",
+  "name": "One dance",
+  "price": 0.1,
+  "hours": 0.05,
+  "effect": {
+   "rumour": 0.35
+  },
+  "desc": "A nickel to the house, a nickel to Dixie, and the shoes come out of hers."
+ },
+ {
+  "record": "service",
+  "id": "service:dance_night",
+  "name": "In at the door",
+  "price": 0.25,
+  "hours": 1,
+  "effect": {
+   "focus": 0.6,
+   "dance": 1
+  },
+  "desc": "A fiddle, a floor, and a moth-eaten string of electric bulbs."
+ },
+ {
+  "record": "service",
+  "id": "service:boat_hour",
+  "name": "Rowing boat, by the hour",
+  "price": 0.15,
+  "hours": 1,
+  "effect": {
+   "fish": 1,
+   "lie_low": 1
+  },
+  "desc": "If you drown, it is the full day."
+ },
+ {
+  "record": "service",
+  "id": "service:ferry",
+  "name": "Across the water, no lights",
+  "price": 2.5,
+  "hours": 0.6,
+  "effect": {
+   "cross": 1,
+   "lie_low": 1.5
+  },
+  "desc": "Remy does not ask what is in the car. He asks what it weighs."
+ },
+ {
+  "record": "service",
+  "id": "service:phone_local",
+  "name": "Telephone, local",
+  "price": 0.05,
+  "hours": 0.05,
+  "effect": {
+   "call": 1
+  },
+  "desc": "Somebody on the exchange is knitting and can hear every word."
+ },
+ {
+  "record": "service",
+  "id": "service:phone_long",
+  "name": "Telephone, long distance",
+  "price": 0.4,
+  "hours": 0.1,
+  "effect": {
+   "call": 2
+  },
+  "desc": "Three minutes. The last one costs the same as the others and goes faster."
+ },
+ {
+  "record": "service",
+  "id": "service:telegram",
+  "name": "Telegram, ten words",
+  "price": 0.3,
+  "hours": 0.1,
+  "effect": {
+   "call": 1,
+   "false_trail": 0.2
+  },
+  "desc": "ARRIVED SAFE STOP. Hamer reads these."
+ },
+ {
+  "record": "service",
+  "id": "service:letter",
+  "name": "Post a letter",
+  "price": 0.03,
+  "hours": 0.05,
+  "effect": {
+   "post": 1
+  },
+  "desc": "Two cents until July of '32."
+ },
+ {
+  "record": "service",
+  "id": "service:sleeper_ticket",
+  "name": "Ticket to the end of the line",
+  "price": 3.6,
+  "hours": 2,
+  "effect": {
+   "travel": "rail",
+   "lie_low": 1
+  },
+  "desc": "Any station the line goes to. Sit on the side away from the platform."
+ },
+ {
+  "record": "service",
+  "id": "service:ticket_false",
+  "name": "Two tickets, never used",
+  "price": 7.2,
+  "hours": 0.2,
+  "effect": {
+   "false_trail": 0.6
+  },
+  "desc": "Buy them loudly. Ask twice which platform. Then go out by the baggage door."
+ },
+ {
+  "record": "service",
+  "id": "service:press_suit",
+  "name": "Suit pressed",
+  "price": 0.35,
+  "hours": 0.4,
+  "effect": {
+   "wash": 0.7,
+   "look": "pressed"
+  },
+  "desc": "Sit behind the curtain in your shirt and hope it is a quiet half hour."
+ },
+ {
+  "record": "service",
+  "id": "service:alterations",
+  "name": "Taken in at the shoulder",
+  "price": 2,
+  "hours": 24,
+  "effect": {
+   "look": "fitted",
+   "hide": "pistol"
+  },
+  "desc": "Mr. Lindqvist allows an inch on the left side. He does not say for what."
+ },
+ {
+  "record": "service",
+  "id": "service:resole",
+  "name": "New soles",
+  "price": 1,
+  "hours": 2,
+  "effect": {
+   "stamina": 0.1,
+   "days": 30
+  },
+  "desc": "Leather heel and toe. The old ones go in the stove."
+ },
+ {
+  "record": "service",
+  "id": "service:portrait",
+  "name": "Photograph made",
+  "price": 1.5,
+  "hours": 0.5,
+  "effect": {
+   "poems": 1,
+   "photo": 1
+  },
+  "desc": "Hold still. Look like yourself. No, like the self your mother has on the piano."
+ },
+ {
+  "record": "service",
+  "id": "service:checkup",
+  "name": "See the doctor",
+  "price": 2,
+  "hours": 0.4,
+  "effect": {
+   "heal": 25,
+   "diagnose": 1
+  },
+  "desc": "What did you do to it? And what did you do to it after that?"
+ },
+ {
+  "record": "service",
+  "id": "service:doctor_quiet",
+  "name": "Wounds dressed, no questions",
+  "price": 6,
+  "hours": 1.5,
+  "effect": {
+   "heal": 100,
+   "bleed": 1,
+   "wound": 1
+  },
+  "desc": "On a billiard table, after dark, by a man who used to be a surgeon until ten in the morning."
+ },
+ {
+  "record": "service",
+  "id": "service:bullet_out",
+  "name": "Bullet taken out",
+  "price": 15,
+  "hours": 3,
+  "effect": {
+   "heal": 100,
+   "wound": 2,
+   "limb": 1
+  },
+  "desc": "You may keep it. Most people do, and then wonder why."
+ },
+ {
+  "record": "service",
+  "id": "service:charity_ward",
+  "name": "Charity ward",
+  "price": 0,
+  "hours": 5,
+  "effect": {
+   "heal": 60,
+   "report": 0.35
+  },
+  "desc": "Dr. Voss will treat anyone. The county will write down who."
+ },
+ {
+  "record": "service",
+  "id": "service:limb_brace",
+  "name": "Leg brace fitted",
+  "price": 9.5,
+  "hours": 2,
+  "effect": {
+   "limp": -0.3
+  },
+  "desc": "Steel and leather. Helps with stairs, though not with vanity."
+ },
+ {
+  "record": "service",
+  "id": "service:fuel_gallon",
+  "name": "Gasoline, the gallon",
+  "price": 0.18,
+  "hours": 0.02,
+  "effect": {
+   "fuel": 0.17
+  },
+  "desc": "Fill her, check her, wipe her."
+ },
+ {
+  "record": "service",
+  "id": "service:oil_change",
+  "name": "Oil and grease",
+  "price": 1.25,
+  "hours": 0.5,
+  "effect": {
+   "repair": 0.1,
+   "power": 1.01,
+   "days": 14
+  },
+  "desc": "Clyde would rather do it himself, and stands there while they do it, which is worse."
+ },
+ {
+  "record": "service",
+  "id": "service:wash_car",
+  "name": "Car washed",
+  "price": 0.75,
+  "hours": 0.4,
+  "effect": {
+   "recognised_car": -0.1
+  },
+  "desc": "The dust of four states told a story, and now it does not."
+ },
+ {
+  "record": "service",
+  "id": "service:repair_light",
+  "name": "Bodywork and tuning",
+  "price": 6,
+  "hours": 2,
+  "effect": {
+   "repair": 0.35
+  },
+  "desc": "Glass, wing, bearings. She sounds like herself again."
+ },
+ {
+  "record": "service",
+  "id": "service:repair_heavy",
+  "name": "Full repair",
+  "price": 22,
+  "hours": 7,
+  "effect": {
+   "repair": 1
+  },
+  "desc": "That is not a knock. That is a man in there with a hammer."
+ },
+ {
+  "record": "service",
+  "id": "service:bullet_holes",
+  "name": "Holes filled and rubbed down",
+  "price": 3.5,
+  "hours": 2,
+  "effect": {
+   "holes": 1,
+   "recognised_car": -0.2
+  },
+  "desc": "Lead, a file and no conversation. Otto counts them and does not say the number."
+ },
+ {
+  "record": "service",
+  "id": "service:tyre_fit",
+  "name": "Tyre fitted",
+  "price": 0.35,
+  "hours": 0.3,
+  "effect": {
+   "tyres": 1
+  },
+  "desc": "Bring the tyre. Thirty-five cents is for the swearing."
+ },
+ {
+  "record": "service",
+  "id": "service:repaint",
+  "name": "Repaint",
+  "price": 25,
+  "hours": 18,
+  "effect": {
+   "paint": 1,
+   "recognised_car": -1
+  },
+  "desc": "Three coats. Ready tomorrow, and a different car."
+ },
+ {
+  "record": "service",
+  "id": "service:repaint_quick",
+  "name": "One coat, tonight",
+  "price": 11,
+  "hours": 4,
+  "effect": {
+   "paint": 1,
+   "recognised_car": -0.6,
+   "days": 5
+  },
+  "desc": "You will leave thumbprints in it until Thursday."
+ },
+ {
+  "record": "service",
+  "id": "service:plates_fitted",
+  "name": "Plates changed",
+  "price": 3.75,
+  "hours": 0.2,
+  "effect": {
+   "plate": 1
+  },
+  "desc": "Two screws. He has a drawer of them and picks a nice state for you."
+ },
+ {
+  "record": "service",
+  "id": "service:strip_car",
+  "name": "Sell the car, no papers",
+  "price": 0,
+  "hours": 0.5,
+  "effect": {
+   "sells": "car"
+  },
+  "desc": "He does not buy cars. He buys doors, wheels, an engine and a radio that happen to have arrived together."
+ },
+ {
+  "record": "service",
+  "id": "service:store_car",
+  "name": "Garage, by the day",
+  "price": 0.5,
+  "hours": 0.1,
+  "effect": {
+   "store": 1
+  },
+  "desc": "Under a sheet, at the back, behind a hearse."
+ },
+ {
+  "record": "service",
+  "id": "service:lend_wreck",
+  "name": "Buy a runner",
+  "price": 45,
+  "hours": 0.3,
+  "effect": {
+   "car": "ford_model_t"
+  },
+  "desc": "It goes. That is the whole of what is being sold."
+ },
+ {
+  "record": "service",
+  "id": "service:fit_part",
+  "name": "Fitting",
+  "price": 1.5,
+  "hours": 0.5,
+  "effect": {
+   "fit": 1
+  },
+  "desc": "The part is yours. The skinned knuckles are his."
+ },
+ {
+  "record": "service",
+  "id": "service:hide_compartment",
+  "name": "False floor, fitted",
+  "price": 18,
+  "hours": 10,
+  "effect": {
+   "hide": 3,
+   "search": -0.7
+  },
+  "desc": "Under the back seat. Three rifles, or a hundred jars, or one thin man for a short while."
+ },
+ {
+  "record": "service",
+  "id": "service:pawn_loan",
+  "name": "Loan on your goods",
+  "price": 0,
+  "hours": 0.1,
+  "effect": {
+   "loan": 0.6,
+   "days": 30
+  },
+  "desc": "Six tenths of what he would pay, and it is still here in a month. He gives loans, not lectures."
+ },
+ {
+  "record": "service",
+  "id": "service:appraise",
+  "name": "What is it worth?",
+  "price": 0.5,
+  "hours": 0.1,
+  "effect": {
+   "appraise": 1
+  },
+  "desc": "He weighs it, he looks at it, he looks at you."
+ },
+ {
+  "record": "service",
+  "id": "service:forget_face",
+  "name": "One face, forgotten",
+  "price": 0.5,
+  "hours": 0.05,
+  "effect": {
+   "witness": -1
+  },
+  "desc": "Fifty cents a face. Couples a dollar. He has never once been asked to remember one."
+ },
+ {
+  "record": "service",
+  "id": "service:rumour",
+  "name": "Stand somebody a drink",
+  "price": 0.5,
+  "hours": 0.3,
+  "effect": {
+   "rumour": 1,
+   "opinion": 1
+  },
+  "desc": "It is not the drink. It is that you sat down for it."
+ },
+ {
+  "record": "service",
+  "id": "service:target_range",
+  "name": "Twenty-five shots",
+  "price": 0.25,
+  "hours": 0.3,
+  "effect": {
+   "practice": 0.05
+  },
+  "desc": "Out behind the store, at a stove with a face painted on it."
+ },
+ {
+  "record": "service",
+  "id": "service:fair_game",
+  "name": "Three balls, one bottle",
+  "price": 0.1,
+  "hours": 0.05,
+  "effect": {
+   "game": 1
+  },
+  "desc": "It is not nailed down. It is glued. There is a difference."
+ },
+ {
+  "record": "service",
+  "id": "service:bet_window",
+  "name": "Two-dollar window",
+  "price": 2,
+  "hours": 0.3,
+  "effect": {
+   "bet": 1
+  },
+  "desc": "Horses in the afternoon, motor cars at dusk, and something with greyhounds that nobody will explain."
+ },
+ {
+  "record": "service",
+  "id": "service:plane_hop",
+  "name": "Once round the field",
+  "price": 1.5,
+  "hours": 0.3,
+  "effect": {
+   "focus": 0.4,
+   "fly": 1
+  },
+  "desc": "You will see the whole county, and it will see you."
+ },
+ {
+  "record": "service",
+  "id": "service:plane_out",
+  "name": "Out, tonight, low",
+  "price": 35,
+  "hours": 2,
+  "effect": {
+   "travel": "air",
+   "heat": -1
+  },
+  "desc": "To any other airfield. She flies if you talk nice to her. The plane too."
+ },
+ {
+  "record": "service",
+  "id": "service:parachute_leaflets",
+  "name": "Leaflets dropped",
+  "price": 6,
+  "hours": 1,
+  "effect": {
+   "false_trail": 0.4,
+   "fame": 2
+  },
+  "desc": "Four hundred, over any town. Say whatever you like. People believe paper from the sky."
+ },
+ {
+  "record": "service",
+  "id": "service:newspaper_ad",
+  "name": "Notice in the paper",
+  "price": 1.5,
+  "hours": 0.2,
+  "effect": {
+   "false_trail": 0.35,
+   "message": 1
+  },
+  "desc": "\"Peaches for sale, north road, Thursday.\" Somebody will know what it means. It should not be Hamer."
+ },
+ {
+  "record": "service",
+  "id": "service:newspaper_letter",
+  "name": "Letter to the editor",
+  "price": 0.03,
+  "hours": 0.2,
+  "effect": {
+   "sympathy": 1,
+   "fame": 2
+  },
+  "desc": "Bonnie has corrections."
+ },
+ {
+  "record": "service",
+  "id": "service:file_room",
+  "name": "An hour in the file room",
+  "price": 1,
+  "hours": 1,
+  "effect": {
+   "heat_info": 1
+  },
+  "desc": "Yellow drawers. Yours is quite full."
+ },
+ {
+  "record": "service",
+  "id": "service:records_room",
+  "name": "Records, over the counter",
+  "price": 0.5,
+  "hours": 0.5,
+  "effect": {
+   "plan": 1
+  },
+  "desc": "Plats, deeds and floor plans. Banks have to file them too."
+ },
+ {
+  "record": "service",
+  "id": "service:lawyer",
+  "name": "An hour of a lawyer",
+  "price": 12,
+  "hours": 1,
+  "effect": {
+   "jailtime": -0.2
+  },
+  "desc": "He says to say nothing. That is the first thing. The second thing is the bill."
+ },
+ {
+  "record": "service",
+  "id": "service:bail",
+  "name": "Bail, for somebody",
+  "price": 50,
+  "hours": 0.5,
+  "effect": {
+   "free": 1
+  },
+  "desc": "Cash. The clerk counts it with his lips moving."
+ },
+ {
+  "record": "service",
+  "id": "service:fine_paid",
+  "name": "Pay a fine",
+  "price": 14,
+  "hours": 0.2,
+  "effect": {
+   "heat": -0.5
+  },
+  "desc": "Fourteen dollars and costs. The costs is the food."
+ },
+ {
+  "record": "service",
+  "id": "service:burial",
+  "name": "A box, a plot and a stone",
+  "price": 20,
+  "hours": 3,
+  "effect": {
+   "sympathy": 3,
+   "opinion": 6
+  },
+  "desc": "With the right name on it. The county gives a number."
+ },
+ {
+  "record": "service",
+  "id": "service:flowers_sent",
+  "name": "Flowers, no card",
+  "price": 3,
+  "hours": 0.1,
+  "effect": {
+   "sympathy": 2,
+   "opinion": 5
+  },
+  "desc": "To anyone. They will know. Sometimes that is the trouble with it."
+ },
+ {
+  "record": "service",
+  "id": "service:plate",
+  "name": "The collection plate",
+  "price": 1,
+  "hours": 0.3,
+  "effect": {
+   "sympathy": 0.5,
+   "opinion": 2
+  },
+  "desc": "Any amount. Pastor Greer knows the name of every penny."
+ },
+ {
+  "record": "service",
+  "id": "service:confession",
+  "name": "Sit a while at the back",
+  "price": 0,
+  "hours": 1,
+  "effect": {
+   "focus": 0.8,
+   "lie_low": 1
+  },
+  "desc": "Nobody asks. It is the only room in the county where nobody asks."
+ },
+ {
+  "record": "service",
+  "id": "service:wash_clothes",
+  "name": "Washing done",
+  "price": 0.3,
+  "hours": 10,
+  "effect": {
+   "wash": 1,
+   "blood": 1
+  },
+  "desc": "This one, blood. This one, lipstick. This one, blood and lipstick."
+ },
+ {
+  "record": "service",
+  "id": "service:mend_clothes",
+  "name": "Coat mended",
+  "price": 0.4,
+  "hours": 2,
+  "effect": {
+   "look": "mended"
+  },
+  "desc": "Two holes, front and back. Emma does not ask, and does not look up, either."
+ },
+ {
+  "record": "service",
+  "id": "service:quack_reading",
+  "name": "Your fortune, in tea leaves",
+  "price": 0.25,
+  "hours": 0.2,
+  "effect": {
+   "rumour": 0.2,
+   "focus": 0.1
+  },
+  "desc": "She sees a journey. In this country, this year, she has not been wrong yet."
+ },
+ {
+  "record": "service",
+  "id": "service:grind",
+  "name": "Corn ground",
+  "price": 0.1,
+  "hours": 0.5,
+  "effect": {
+   "swap": "corn_bushel:cornmeal"
+  },
+  "desc": "He keeps a tenth. His thumb keeps another."
+ },
+ {
+  "record": "service",
+  "id": "service:load_shells",
+  "name": "Shells loaded, the box",
+  "price": 0.55,
+  "hours": 1,
+  "effect": {
+   "swap": "ammo_shell"
+  },
+  "desc": "Bring the empties. Half the price and twice the smoke."
+ },
+ {
+  "record": "service",
+  "id": "service:gun_shorten",
+  "name": "Barrel taken down",
+  "price": 4,
+  "hours": 0.7,
+  "effect": {
+   "swap": "shotgun:sawed_off"
+  },
+  "desc": "A hacksaw and a rat-tail file. \"For snakes,\" says everyone, \"in the car.\""
+ },
+ {
+  "record": "service",
+  "id": "service:gun_browning",
+  "name": "The Barrow job",
+  "price": 40,
+  "hours": 8,
+  "effect": {
+   "mod": "bar_cutdown"
+  },
+  "desc": "Take the Browning in one side of the shed on Monday and a shorter, worse-tempered one out of the other on Tuesday."
+ },
+ {
+  "record": "service",
+  "id": "service:cards_table",
+  "name": "Seat at the table",
+  "price": 5,
+  "hours": 1,
+  "effect": {
+   "game": "poker"
+  },
+  "desc": "Table stakes. The man on your left is somebody's cousin."
+ },
+ {
+  "record": "service",
+  "id": "service:cards_big",
+  "name": "The big game",
+  "price": 50,
+  "hours": 3,
+  "effect": {
+   "game": "poker",
+   "stakes": 50
+  },
+  "desc": "Cattle, oil, and one judge. No one has introduced himself."
+ },
+ {
+  "record": "service",
+  "id": "service:dice_corner",
+  "name": "Against the wall",
+  "price": 1,
+  "hours": 0.2,
+  "effect": {
+   "game": "dice"
+  },
+  "desc": "A blanket, two dice and a boy looking the other way for a living."
+ },
+ {
+  "record": "service",
+  "id": "service:pool_table",
+  "name": "Table, by the hour",
+  "price": 0.2,
+  "hours": 0.5,
+  "effect": {
+   "focus": 0.2,
+   "rumour": 0.3
+  },
+  "desc": "The cues are straight, or were."
+ },
+ {
+  "record": "service",
+  "id": "service:union_box",
+  "name": "The strike box",
+  "price": 1,
+  "hours": 0.1,
+  "effect": {
+   "opinion": 3,
+   "sympathy": 1
+  },
+  "desc": "A cigar box with a slot. It buys beans."
+ },
+ {
+  "record": "service",
+  "id": "service:radio_song",
+  "name": "A song, for somebody",
+  "price": 1,
+  "hours": 0.2,
+  "effect": {
+   "message": 1,
+   "focus": 0.1
+  },
+  "desc": "\"For B., from C., wherever the road is.\" They cannot say more, and Hamer listens too."
+ },
+ {
+  "record": "service",
+  "id": "service:powder_deal",
+  "name": "Mine powder, off the books",
+  "price": 15,
+  "hours": 0.5,
+  "effect": {
+   "gives": "dynamite:10"
+  },
+  "desc": "Ten sticks that fell off a wagon. Fresh ones. Fresher."
+ },
+ {
+  "id": "use:bakery",
+  "record": "use",
+  "use": "bakery",
+  "keeper": null,
+  "hours": [
+   6,
+   17
+  ],
+  "closed": [
+   0
+  ],
+  "factor": 1,
+  "greet": [
+   "Those are today's. These are yesterday's. Yesterday is four cents.",
+   "Mind, the tray is hot. Everything else in here is only warm.",
+   "You want it in a box? The box is free. It's the string costs me."
+  ],
+  "stock": [
+   {
+    "item": "bread_loaf",
+    "count": 20
+   },
+   {
+    "item": "bread_day_old",
+    "count": 10
+   },
+   {
+    "item": "doughnuts",
+    "count": 10
+   },
+   {
+    "item": "cinnamon_rolls",
+    "count": 6
+   },
+   {
+    "item": "whole_pie",
+    "count": 5
+   },
+   {
+    "item": "layer_cake",
+    "count": 3
+   },
+   {
+    "item": "coffee",
+    "count": 12
+   }
+  ],
+  "buys": [],
+  "services": [],
+  "robbery": {
+   "till": [
+    7,
+    22
+   ],
+   "office": [
+    12,
+    40
+   ],
+   "alarm": 130,
+   "guards": 0,
+   "customers": 2,
+   "armed": 0,
+   "hard": 1,
+   "cooldown": 5,
+   "severity": 1.1,
+   "fame": 1,
+   "bounty": 10,
+   "sympathy": -3
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:barber",
+  "record": "use",
+  "use": "barber",
+  "keeper": null,
+  "hours": [
+   8,
+   18
+  ],
+  "closed": [
+   0,
+   1
+  ],
+  "factor": 1,
+  "greet": [
+   "Next. Sit. How do you want it, and who do you want it to look like?",
+   "That's a week on the road, that neck.",
+   "Shave's fifteen, talk's free, and you'll want the shave first."
+  ],
+  "stock": [
+   {
+    "item": "safety_razor",
+    "count": 2
+   },
+   {
+    "item": "shaving_mug",
+    "count": 2
+   },
+   {
+    "item": "cigarettes",
+    "count": 6
+   }
+  ],
+  "buys": [],
+  "services": [
+   {
+    "id": "shave"
+   },
+   {
+    "id": "haircut"
+   },
+   {
+    "id": "beard_off"
+   },
+   {
+    "id": "shoeshine"
+   }
+  ],
+  "robbery": {
+   "till": [
+    5,
+    18
+   ],
+   "office": [
+    8,
+    30
+   ],
+   "alarm": 130,
+   "guards": 0,
+   "customers": 3,
+   "armed": 0,
+   "hard": 1,
+   "cooldown": 5,
+   "severity": 1.1,
+   "fame": 1,
+   "bounty": 10,
+   "sympathy": -3
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:bar",
+  "record": "use",
+  "use": "bar",
+  "keeper": null,
+  "hours": [
+   11,
+   24
+  ],
+  "closed": [],
+  "factor": 1,
+  "greet": [
+   "Soft drinks. That's what the sign says. How soft was you thinking?",
+   "Coffee cup or a real glass? The cup's the same money and better manners.",
+   "I don't know you. That's all right. I don't know most of these."
+  ],
+  "stock": [
+   {
+    "item": "coca_cola",
+    "count": 12
+   },
+   {
+    "item": "near_beer",
+    "count": 24
+   },
+   {
+    "item": "beer_legal",
+    "count": 36,
+    "from": "1933-04-07"
+   },
+   {
+    "item": "beer_wildcat",
+    "count": 12
+   },
+   {
+    "item": "whiskey",
+    "count": 8,
+    "price": 3
+   },
+   {
+    "item": "gin_bathtub",
+    "count": 8
+   },
+   {
+    "item": "boiled_eggs",
+    "count": 12
+   },
+   {
+    "item": "cigarettes",
+    "count": 10
+   },
+   {
+    "item": "cigar",
+    "count": 8
+   },
+   {
+    "item": "matches",
+    "count": 10
+   },
+   {
+    "item": "playing_cards",
+    "count": 2
+   }
+  ],
+  "buys": [
+   {
+    "what": [
+     "moonshine",
+     "moonshine_aged",
+     "case_moonshine"
+    ],
+    "rate": 1.1,
+    "cash": 60,
+    "hot": false
+   },
+   {
+    "what": [
+     "whiskey",
+     "case_whiskey",
+     "keg_beer",
+     "beer_wildcat"
+    ],
+    "rate": 1,
+    "cash": 60,
+    "hot": false
+   }
+  ],
+  "services": [
+   {
+    "id": "rumour"
+   },
+   {
+    "id": "dice_corner"
+   },
+   {
+    "id": "phone_local"
+   }
+  ],
+  "robbery": {
+   "till": [
+    14,
+    46
+   ],
+   "office": [
+    18,
+    60
+   ],
+   "casino": [
+    30,
+    110
+   ],
+   "alarm": 0,
+   "mob": 1,
+   "guards": 1,
+   "customers": 5,
+   "armed": 1,
+   "hard": 1,
+   "cooldown": 6,
+   "severity": 0.6,
+   "fame": 1,
+   "bounty": 0,
+   "sympathy": 0,
+   "table": "bar",
+   "items": [
+    1,
+    2
+   ]
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:butcher",
+  "record": "use",
+  "use": "butcher",
+  "keeper": null,
+  "hours": [
+   7,
+   18
+  ],
+  "closed": [
+   0
+  ],
+  "factor": 1,
+  "greet": [
+   "Lean or cheap?",
+   "That's a nice piece. It was a nicer pig.",
+   "Liver's eight cents. For a dog, you say. It's always for a dog."
+  ],
+  "stock": [
+   {
+    "item": "bait_liver",
+    "count": 8
+   },
+   {
+    "item": "bacon_slab",
+    "count": 5
+   },
+   {
+    "item": "salt_pork",
+    "count": 8
+   },
+   {
+    "item": "summer_sausage",
+    "count": 8
+   },
+   {
+    "item": "smoked_ham",
+    "count": 1
+   },
+   {
+    "item": "lard_pail",
+    "count": 4
+   },
+   {
+    "item": "boudin",
+    "count": 6
+   }
+  ],
+  "buys": [
+   {
+    "what": [
+     "meat",
+     "hen"
+    ],
+    "rate": 1,
+    "cash": 25,
+    "hot": false
+   },
+   {
+    "what": [
+     "hog",
+     "steer"
+    ],
+    "rate": 1,
+    "cash": 60,
+    "hot": false
+   }
+  ],
+  "services": [],
+  "robbery": {
+   "till": [
+    8,
+    26
+   ],
+   "office": [
+    12,
+    40
+   ],
+   "alarm": 120,
+   "guards": 0,
+   "customers": 2,
+   "armed": 1,
+   "hard": 1,
+   "cooldown": 5,
+   "severity": 1.2,
+   "fame": 1,
+   "bounty": 10,
+   "sympathy": -2
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:cafe",
+  "record": "use",
+  "use": "cafe",
+  "keeper": null,
+  "hours": [
+   6,
+   22
+  ],
+  "closed": [],
+  "factor": 1,
+  "greet": [
+   "Counter or table? Table's the same, only further.",
+   "It's meat loaf. It was meat loaf yesterday, and it won.",
+   "You want that in a bag, or are you staying to be looked at?"
+  ],
+  "stock": [
+   {
+    "item": "coffee",
+    "count": 60
+   },
+   {
+    "item": "lunch_15c",
+    "count": 30
+   },
+   {
+    "item": "blue_plate",
+    "count": 20
+   },
+   {
+    "item": "chili_bowl",
+    "count": 20
+   },
+   {
+    "item": "hamburger",
+    "count": 20
+   },
+   {
+    "item": "eggs_and_ham",
+    "count": 20
+   },
+   {
+    "item": "pie",
+    "count": 10
+   },
+   {
+    "item": "sandwich",
+    "count": 12
+   },
+   {
+    "item": "buttermilk",
+    "count": 8
+   },
+   {
+    "item": "coca_cola",
+    "count": 18
+   },
+   {
+    "item": "cigarettes",
+    "count": 8
+   },
+   {
+    "item": "matches",
+    "count": 10
+   },
+   {
+    "item": "fried_chicken_box",
+    "count": 4
+   }
+  ],
+  "buys": [
+   {
+    "what": [
+     "fish",
+     "eggs_dozen"
+    ],
+    "rate": 1,
+    "cash": 8,
+    "hot": false
+   }
+  ],
+  "services": [
+   {
+    "id": "phone_local"
+   },
+   {
+    "id": "rumour"
+   }
+  ],
+  "robbery": {
+   "till": [
+    8,
+    28
+   ],
+   "office": [
+    10,
+    45
+   ],
+   "alarm": 105,
+   "guards": 0,
+   "customers": 4,
+   "armed": 0,
+   "hard": 1,
+   "cooldown": 5,
+   "severity": 1.3,
+   "fame": 1,
+   "bounty": 10,
+   "sympathy": -3
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:drugs",
+  "record": "use",
+  "use": "drugs",
+  "keeper": null,
+  "hours": [
+   8,
+   21
+  ],
+  "closed": [],
+  "factor": 1,
+  "greet": [
+   "Is it for you, or is it for a friend? It's generally for a friend.",
+   "Fountain's on the left. What ails you's on the right.",
+   "Sign the book, please. Any name you can spell twice."
+  ],
+  "stock": [
+   {
+    "item": "bandage",
+    "count": 8
+   },
+   {
+    "item": "bandage_roll",
+    "count": 8
+   },
+   {
+    "item": "sticking_plaster",
+    "count": 8
+   },
+   {
+    "item": "salve",
+    "count": 5
+   },
+   {
+    "item": "petroleum_jelly",
+    "count": 10
+   },
+   {
+    "item": "boric_acid",
+    "count": 4
+   },
+   {
+    "item": "aspirin",
+    "count": 10
+   },
+   {
+    "item": "cough_syrup",
+    "count": 5
+   },
+   {
+    "item": "cough_drops",
+    "count": 12
+   },
+   {
+    "item": "sulphur_ointment",
+    "count": 3
+   },
+   {
+    "item": "liniment",
+    "count": 4
+   },
+   {
+    "item": "patent_tonic",
+    "count": 6
+   },
+   {
+    "item": "smelling_salts",
+    "count": 3
+   },
+   {
+    "item": "quinine",
+    "count": 4
+   },
+   {
+    "item": "laudanum",
+    "count": 2
+   },
+   {
+    "item": "hot_water_bottle",
+    "count": 2
+   },
+   {
+    "item": "thermometer",
+    "count": 2
+   },
+   {
+    "item": "splint_set",
+    "count": 2
+   },
+   {
+    "item": "crutch",
+    "count": 1
+   },
+   {
+    "item": "whiskey",
+    "count": 4
+   },
+   {
+    "item": "camera_film",
+    "count": 6
+   },
+   {
+    "item": "camera",
+    "count": 1
+   },
+   {
+    "item": "lipstick",
+    "count": 6
+   },
+   {
+    "item": "face_powder",
+    "count": 4
+   },
+   {
+    "item": "perfume",
+    "count": 2
+   },
+   {
+    "item": "hair_dye",
+    "count": 3
+   },
+   {
+    "item": "soap_bar",
+    "count": 12
+   },
+   {
+    "item": "chocolates",
+    "count": 4
+   },
+   {
+    "item": "cigarettes",
+    "count": 12
+   },
+   {
+    "item": "cigar",
+    "count": 8
+   },
+   {
+    "item": "malted_milk",
+    "count": 20
+   },
+   {
+    "item": "ice_cream_cone",
+    "count": 24
+   },
+   {
+    "item": "coca_cola",
+    "count": 24
+   },
+   {
+    "item": "stamps",
+    "count": 4
+   },
+   {
+    "item": "postcard",
+    "count": 12
+   },
+   {
+    "item": "movie_magazine",
+    "count": 6
+   },
+   {
+    "item": "detective_magazine",
+    "count": 4
+   },
+   {
+    "item": "newspaper",
+    "count": 20
+   }
+  ],
+  "buys": [],
+  "services": [
+   {
+    "id": "phone_local"
+   },
+   {
+    "id": "phone_long"
+   },
+   {
+    "id": "letter"
+   }
+  ],
+  "robbery": {
+   "till": [
+    12,
+    38
+   ],
+   "office": [
+    20,
+    70
+   ],
+   "alarm": 100,
+   "guards": 0,
+   "customers": 3,
+   "armed": 0,
+   "hard": 1,
+   "cooldown": 6,
+   "severity": 1.3,
+   "fame": 1,
+   "bounty": 15,
+   "sympathy": -3,
+   "shelf": "medicine"
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:dry",
+  "record": "use",
+  "use": "dry",
+  "keeper": null,
+  "hours": [
+   8,
+   18
+  ],
+  "closed": [
+   0
+  ],
+  "factor": 1,
+  "greet": [
+   "That's percale. This is what percale would like to be.",
+   "Looking is free, touching is free, and unfolding is where I start to suffer.",
+   "For the lady, or for whoever ends up wearing it?"
+  ],
+  "stock": [
+   {
+    "item": "dress_day",
+    "count": 4
+   },
+   {
+    "item": "dress_church",
+    "count": 2
+   },
+   {
+    "item": "dress_red",
+    "count": 1
+   },
+   {
+    "item": "suit_ready",
+    "count": 2
+   },
+   {
+    "item": "suit_salesman",
+    "count": 1
+   },
+   {
+    "item": "work_clothes",
+    "count": 4
+   },
+   {
+    "item": "overalls",
+    "count": 8
+   },
+   {
+    "item": "farm_clothes",
+    "count": 3
+   },
+   {
+    "item": "cotton_dress_old",
+    "count": 3
+   },
+   {
+    "item": "overcoat",
+    "count": 2
+   },
+   {
+    "item": "raincoat",
+    "count": 3
+   },
+   {
+    "item": "cardigan",
+    "count": 3
+   },
+   {
+    "item": "swimsuit",
+    "count": 3
+   },
+   {
+    "item": "widow_veil",
+    "count": 1
+   },
+   {
+    "item": "straw_hat",
+    "count": 6
+   },
+   {
+    "item": "flat_cap",
+    "count": 4
+   },
+   {
+    "item": "fedora",
+    "count": 2
+   },
+   {
+    "item": "cloche",
+    "count": 2
+   },
+   {
+    "item": "beret",
+    "count": 3
+   },
+   {
+    "item": "silk_stockings",
+    "count": 8
+   },
+   {
+    "item": "gloves",
+    "count": 4
+   },
+   {
+    "item": "bandana",
+    "count": 8
+   },
+   {
+    "item": "dress_cloth",
+    "count": 4
+   },
+   {
+    "item": "baby_things",
+    "count": 3
+   },
+   {
+    "item": "blanket",
+    "count": 4
+   },
+   {
+    "item": "quilt",
+    "count": 1
+   },
+   {
+    "item": "sewing_kit",
+    "count": 4
+   },
+   {
+    "item": "hand_mirror",
+    "count": 3
+   },
+   {
+    "item": "umbrella",
+    "count": 4
+   },
+   {
+    "item": "satchel",
+    "count": 2
+   },
+   {
+    "item": "suitcase",
+    "count": 3
+   },
+   {
+    "item": "laundry_bag",
+    "count": 4
+   },
+   {
+    "item": "money_belt",
+    "count": 2
+   }
+  ],
+  "buys": [],
+  "services": [],
+  "robbery": {
+   "till": [
+    14,
+    44
+   ],
+   "office": [
+    25,
+    80
+   ],
+   "alarm": 110,
+   "guards": 0,
+   "customers": 3,
+   "armed": 0,
+   "hard": 1,
+   "cooldown": 6,
+   "severity": 1.2,
+   "fame": 1,
+   "bounty": 12,
+   "sympathy": -2
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:feed",
+  "record": "use",
+  "use": "feed",
+  "keeper": null,
+  "hours": [
+   6,
+   18
+  ],
+  "closed": [
+   0
+  ],
+  "factor": 1,
+  "greet": [
+   "Oats, seed, wire, or conversation? I'm out of oats.",
+   "You'll want that loaded. The boy's asleep. You'll want to load that.",
+   "Rain? I've stopped stocking it."
+  ],
+  "stock": [
+   {
+    "item": "horse_oats",
+    "count": 10
+   },
+   {
+    "item": "rope",
+    "count": 4
+   },
+   {
+    "item": "shovel",
+    "count": 3
+   },
+   {
+    "item": "axe",
+    "count": 2
+   },
+   {
+    "item": "machete",
+    "count": 2
+   },
+   {
+    "item": "liniment",
+    "count": 6
+   },
+   {
+    "item": "lantern",
+    "count": 2
+   },
+   {
+    "item": "gloves_work",
+    "count": 6
+   },
+   {
+    "item": "work_clothes",
+    "count": 3
+   },
+   {
+    "item": "overalls",
+    "count": 6
+   },
+   {
+    "item": "farm_clothes",
+    "count": 4
+   },
+   {
+    "item": "straw_hat",
+    "count": 8
+   },
+   {
+    "item": "trap_steel",
+    "count": 6
+   },
+   {
+    "item": "branding_iron",
+    "count": 1
+   },
+   {
+    "item": "fishing_pole",
+    "count": 4
+   },
+   {
+    "item": "hen",
+    "count": 6
+   },
+   {
+    "item": "cough_drops",
+    "count": 6
+   }
+  ],
+  "buys": [
+   {
+    "what": [
+     "farm",
+     "hide"
+    ],
+    "rate": 1,
+    "cash": 80,
+    "hot": false
+   }
+  ],
+  "services": [],
+  "robbery": {
+   "till": [
+    10,
+    30
+   ],
+   "office": [
+    18,
+    70
+   ],
+   "alarm": 125,
+   "guards": 0,
+   "customers": 2,
+   "armed": 1,
+   "hard": 1,
+   "cooldown": 6,
+   "severity": 1.2,
+   "fame": 1,
+   "bounty": 12,
+   "sympathy": -4
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:garage",
+  "record": "use",
+  "use": "garage",
+  "keeper": null,
+  "hours": [
+   7,
+   20
+  ],
+  "closed": [],
+  "factor": 1,
+  "greet": [
+   "She burning oil?",
+   "V8? Bring her in. No, slowly. Let me hear her come in.",
+   "I can fix it cheap, quick or right. You get to pick one and a half."
+  ],
+  "stock": [
+   {
+    "item": "jerrycan",
+    "count": 6
+   },
+   {
+    "item": "motor_oil",
+    "count": 12
+   },
+   {
+    "item": "radiator_water",
+    "count": 10
+   },
+   {
+    "item": "antifreeze",
+    "count": 6
+   },
+   {
+    "item": "tyre_kit",
+    "count": 6
+   },
+   {
+    "item": "inner_tube",
+    "count": 6
+   },
+   {
+    "item": "tyre_retread",
+    "count": 4
+   },
+   {
+    "item": "tyre_new",
+    "count": 4
+   },
+   {
+    "item": "spark_plugs",
+    "count": 4
+   },
+   {
+    "item": "fan_belt",
+    "count": 4
+   },
+   {
+    "item": "battery",
+    "count": 2
+   },
+   {
+    "item": "headlamp",
+    "count": 3
+   },
+   {
+    "item": "windscreen",
+    "count": 2
+   },
+   {
+    "item": "tyre_pump",
+    "count": 2
+   },
+   {
+    "item": "car_jack",
+    "count": 2
+   },
+   {
+    "item": "wrench_set",
+    "count": 1
+   },
+   {
+    "item": "tow_chain",
+    "count": 1
+   },
+   {
+    "item": "goggles",
+    "count": 2
+   },
+   {
+    "item": "boiler_suit",
+    "count": 1
+   },
+   {
+    "item": "road_map",
+    "count": 8
+   },
+   {
+    "item": "car_curtains",
+    "count": 2
+   },
+   {
+    "item": "seat_covers",
+    "count": 2
+   }
+  ],
+  "buys": [
+   {
+    "what": [
+     "part"
+    ],
+    "rate": 1,
+    "cash": 40,
+    "hot": false
+   }
+  ],
+  "services": [
+   {
+    "id": "fuel_gallon"
+   },
+   {
+    "id": "oil_change"
+   },
+   {
+    "id": "wash_car"
+   },
+   {
+    "id": "repair_light"
+   },
+   {
+    "id": "repair_heavy"
+   },
+   {
+    "id": "bullet_holes"
+   },
+   {
+    "id": "tyre_fit"
+   },
+   {
+    "id": "fit_part"
+   },
+   {
+    "id": "repaint"
+   },
+   {
+    "id": "store_car"
+   }
+  ],
+  "robbery": {
+   "till": [
+    12,
+    34
+   ],
+   "office": [
+    20,
+    70
+   ],
+   "alarm": 120,
+   "guards": 0,
+   "customers": 1,
+   "armed": 0,
+   "hard": 1,
+   "cooldown": 5,
+   "severity": 1.2,
+   "fame": 1,
+   "bounty": 10,
+   "sympathy": -2
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:grocery",
+  "record": "use",
+  "use": "grocery",
+  "keeper": null,
+  "hours": [
+   7,
+   19
+  ],
+  "closed": [
+   0
+  ],
+  "factor": 1,
+  "greet": [
+   "Cash and carry. You bring the one, you do the other.",
+   "Beans are down. Everything's down. Folks are down. What'll it be?",
+   "I weigh it where you can see. Not everyone does."
+  ],
+  "stock": [
+   {
+    "item": "bread_loaf",
+    "count": 12
+   },
+   {
+    "item": "canned_beans",
+    "count": 20
+   },
+   {
+    "item": "canned_peaches",
+    "count": 10
+   },
+   {
+    "item": "canned_tomatoes",
+    "count": 14
+   },
+   {
+    "item": "sardines",
+    "count": 14
+   },
+   {
+    "item": "potted_meat",
+    "count": 12
+   },
+   {
+    "item": "crackers",
+    "count": 8
+   },
+   {
+    "item": "apple",
+    "count": 30
+   },
+   {
+    "item": "orange",
+    "count": 18
+   },
+   {
+    "item": "pecans",
+    "count": 6
+   },
+   {
+    "item": "eggs_dozen",
+    "count": 8
+   },
+   {
+    "item": "milk_quart",
+    "count": 8
+   },
+   {
+    "item": "buttermilk",
+    "count": 8
+   },
+   {
+    "item": "cheese_wedge",
+    "count": 6
+   },
+   {
+    "item": "jerky",
+    "count": 8
+   },
+   {
+    "item": "bacon_slab",
+    "count": 4
+   },
+   {
+    "item": "salt_pork",
+    "count": 6
+   },
+   {
+    "item": "cornmeal",
+    "count": 8
+   },
+   {
+    "item": "flour_sack",
+    "count": 6
+   },
+   {
+    "item": "sugar_sack",
+    "count": 6
+   },
+   {
+    "item": "dried_beans",
+    "count": 10
+   },
+   {
+    "item": "lard_pail",
+    "count": 4
+   },
+   {
+    "item": "molasses",
+    "count": 4
+   },
+   {
+    "item": "peach_preserves",
+    "count": 4
+   },
+   {
+    "item": "baking_soda",
+    "count": 6
+   },
+   {
+    "item": "coffee_tin",
+    "count": 8
+   },
+   {
+    "item": "candle",
+    "count": 6
+   },
+   {
+    "item": "matches",
+    "count": 20
+   },
+   {
+    "item": "soap_bar",
+    "count": 12
+   },
+   {
+    "item": "kerosene",
+    "count": 4
+   },
+   {
+    "item": "twine",
+    "count": 4
+   },
+   {
+    "item": "coca_cola",
+    "count": 18
+   },
+   {
+    "item": "candy_bar",
+    "count": 18
+   },
+   {
+    "item": "peppermints",
+    "count": 8
+   },
+   {
+    "item": "cigarettes",
+    "count": 12
+   },
+   {
+    "item": "tobacco_sack",
+    "count": 12
+   },
+   {
+    "item": "snuff",
+    "count": 4
+   },
+   {
+    "item": "groceries",
+    "count": 4
+   },
+   {
+    "item": "sandwich",
+    "count": 8
+   },
+   {
+    "item": "newspaper",
+    "count": 10
+   }
+  ],
+  "buys": [
+   {
+    "what": [
+     "eggs_dozen",
+     "eggs_crate",
+     "pecans",
+     "honey_sourwood",
+     "peach_crate",
+     "hen",
+     "crate_canned"
+    ],
+    "rate": 1,
+    "cash": 30,
+    "hot": false
+   }
+  ],
+  "services": [],
+  "robbery": {
+   "till": [
+    10,
+    34
+   ],
+   "office": [
+    15,
+    50
+   ],
+   "alarm": 110,
+   "guards": 0,
+   "customers": 2,
+   "armed": 0,
+   "hard": 1,
+   "cooldown": 5,
+   "severity": 1.3,
+   "fame": 1,
+   "bounty": 12,
+   "sympathy": -5
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:general",
+  "record": "use",
+  "use": "general",
+  "keeper": null,
+  "hours": [
+   7,
+   20
+  ],
+  "closed": [
+   0
+  ],
+  "factor": 1,
+  "greet": [
+   "If I haven't got it, you're better off.",
+   "Needles to plow points. The needles are under the plow points."
+  ],
+  "stock": [
+   {
+    "item": "sandwich",
+    "count": 8
+   },
+   {
+    "item": "canned_beans",
+    "count": 16
+   },
+   {
+    "item": "canned_peaches",
+    "count": 8
+   },
+   {
+    "item": "crackers",
+    "count": 6
+   },
+   {
+    "item": "sardines",
+    "count": 8
+   },
+   {
+    "item": "apple",
+    "count": 20
+   },
+   {
+    "item": "jerky",
+    "count": 8
+   },
+   {
+    "item": "cornmeal",
+    "count": 6
+   },
+   {
+    "item": "flour_sack",
+    "count": 4
+   },
+   {
+    "item": "sugar_sack",
+    "count": 4
+   },
+   {
+    "item": "coffee_tin",
+    "count": 6
+   },
+   {
+    "item": "coca_cola",
+    "count": 14
+   },
+   {
+    "item": "candy_bar",
+    "count": 10
+   },
+   {
+    "item": "peppermints",
+    "count": 6
+   },
+   {
+    "item": "cigarettes",
+    "count": 10
+   },
+   {
+    "item": "cigar",
+    "count": 6
+   },
+   {
+    "item": "matches",
+    "count": 12
+   },
+   {
+    "item": "bandage",
+    "count": 4
+   },
+   {
+    "item": "cough_drops",
+    "count": 6
+   },
+   {
+    "item": "petroleum_jelly",
+    "count": 4
+   },
+   {
+    "item": "groceries",
+    "count": 3
+   },
+   {
+    "item": "flashlight",
+    "count": 2
+   },
+   {
+    "item": "lantern",
+    "count": 2
+   },
+   {
+    "item": "kerosene",
+    "count": 4
+   },
+   {
+    "item": "candle",
+    "count": 4
+   },
+   {
+    "item": "rope",
+    "count": 3
+   },
+   {
+    "item": "nails",
+    "count": 8
+   },
+   {
+    "item": "crowbar",
+    "count": 1
+   },
+   {
+    "item": "hammer",
+    "count": 2
+   },
+   {
+    "item": "shovel",
+    "count": 2
+   },
+   {
+    "item": "satchel",
+    "count": 1
+   },
+   {
+    "item": "bandana",
+    "count": 6
+   },
+   {
+    "item": "overalls",
+    "count": 4
+   },
+   {
+    "item": "dress_cloth",
+    "count": 2
+   },
+   {
+    "item": "blanket",
+    "count": 2
+   },
+   {
+    "item": "road_map",
+    "count": 4
+   },
+   {
+    "item": "tyre_kit",
+    "count": 2
+   },
+   {
+    "item": "jerrycan",
+    "count": 2
+   },
+   {
+    "item": "camera_film",
+    "count": 4
+   },
+   {
+    "item": "flowers",
+    "count": 3
+   }
+  ],
+  "buys": [
+   {
+    "what": [
+     "farm",
+     "hide",
+     "eggs_dozen",
+     "pecans"
+    ],
+    "rate": 1,
+    "cash": 30,
+    "hot": false
+   }
+  ],
+  "services": [],
+  "robbery": {
+   "till": [
+    12,
+    40
+   ],
+   "office": [
+    25,
+    90
+   ],
+   "alarm": 125,
+   "guards": 0,
+   "customers": 2,
+   "armed": 0,
+   "hard": 1,
+   "cooldown": 5,
+   "severity": 1.3,
+   "fame": 1,
+   "bounty": 15,
+   "sympathy": -5
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:hardware",
+  "record": "use",
+  "use": "hardware",
+  "keeper": null,
+  "hours": [
+   7,
+   18
+  ],
+  "closed": [
+   0
+  ],
+  "factor": 1,
+  "greet": [
+   "What are you trying to do? No. What are you trying to do that I can put on the ticket?",
+   "Left-hand thread or right? Ha. No, really.",
+   "Building, mending or removing?"
+  ],
+  "stock": [
+   {
+    "item": "crowbar",
+    "count": 3
+   },
+   {
+    "item": "hammer",
+    "count": 4
+   },
+   {
+    "item": "handsaw",
+    "count": 3
+   },
+   {
+    "item": "hacksaw",
+    "count": 3
+   },
+   {
+    "item": "nails",
+    "count": 12
+   },
+   {
+    "item": "roofing_tacks",
+    "count": 5
+   },
+   {
+    "item": "rope",
+    "count": 5
+   },
+   {
+    "item": "twine",
+    "count": 6
+   },
+   {
+    "item": "wire_cutters",
+    "count": 3
+   },
+   {
+    "item": "bolt_cutters",
+    "count": 2
+   },
+   {
+    "item": "glass_cutter",
+    "count": 2
+   },
+   {
+    "item": "safe_drill",
+    "count": 1
+   },
+   {
+    "item": "wrench_set",
+    "count": 2
+   },
+   {
+    "item": "oil_can",
+    "count": 4
+   },
+   {
+    "item": "flashlight",
+    "count": 4
+   },
+   {
+    "item": "lantern",
+    "count": 4
+   },
+   {
+    "item": "carbide_lamp",
+    "count": 3
+   },
+   {
+    "item": "kerosene",
+    "count": 6
+   },
+   {
+    "item": "shovel",
+    "count": 4
+   },
+   {
+    "item": "axe",
+    "count": 3
+   },
+   {
+    "item": "pickaxe",
+    "count": 3
+   },
+   {
+    "item": "machete",
+    "count": 2
+   },
+   {
+    "item": "trap_steel",
+    "count": 4
+   },
+   {
+    "item": "lineman_spurs",
+    "count": 1
+   },
+   {
+    "item": "compass",
+    "count": 2
+   },
+   {
+    "item": "alarm_clock",
+    "count": 3
+   },
+   {
+    "item": "fishing_pole",
+    "count": 4
+   },
+   {
+    "item": "fishing_rod",
+    "count": 1
+   },
+   {
+    "item": "camp_stove",
+    "count": 1
+   },
+   {
+    "item": "gloves_work",
+    "count": 6
+   },
+   {
+    "item": "boiler_suit",
+    "count": 2
+   },
+   {
+    "item": "satchel",
+    "count": 2
+   },
+   {
+    "item": "knife",
+    "count": 3
+   },
+   {
+    "item": "bat",
+    "count": 2
+   },
+   {
+    "item": "tow_chain",
+    "count": 2
+   },
+   {
+    "item": "paint_can",
+    "count": 3
+   },
+   {
+    "item": "tin_cup",
+    "count": 6
+   },
+   {
+    "item": "sandbag",
+    "count": 20
+   }
+  ],
+  "buys": [],
+  "services": [],
+  "robbery": {
+   "till": [
+    10,
+    32
+   ],
+   "office": [
+    18,
+    60
+   ],
+   "alarm": 115,
+   "guards": 0,
+   "customers": 2,
+   "armed": 1,
+   "hard": 1,
+   "cooldown": 5,
+   "severity": 1.2,
+   "fame": 1,
+   "bounty": 12,
+   "sympathy": -2
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:hotel",
+  "record": "use",
+  "use": "hotel",
+  "keeper": null,
+  "hours": [
+   0,
+   24
+  ],
+  "closed": [],
+  "factor": 1,
+  "greet": [
+   "One room or two? I only ask on account of the sheets.",
+   "Sign here. Any name will do, so long as it stays the same till checkout.",
+   "Fifty cents. A window's a dime more. You don't want the window."
+  ],
+  "stock": [
+   {
+    "item": "cigarettes",
+    "count": 8
+   },
+   {
+    "item": "matches",
+    "count": 12
+   },
+   {
+    "item": "newspaper",
+    "count": 8
+   },
+   {
+    "item": "postcard",
+    "count": 8
+   },
+   {
+    "item": "soap_bar",
+    "count": 6
+   }
+  ],
+  "buys": [],
+  "services": [
+   {
+    "id": "room_night"
+   },
+   {
+    "id": "phone_local"
+   },
+   {
+    "id": "letter"
+   },
+   {
+    "id": "rumour"
+   }
+  ],
+  "robbery": {
+   "till": [
+    8,
+    34
+   ],
+   "office": [
+    20,
+    70
+   ],
+   "casino": [
+    60,
+    180
+   ],
+   "alarm": 100,
+   "guards": 0,
+   "customers": 2,
+   "armed": 0,
+   "hard": 1,
+   "cooldown": 6,
+   "severity": 1.4,
+   "fame": 1,
+   "bounty": 15,
+   "sympathy": -2
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:jeweler",
+  "record": "use",
+  "use": "jeweler",
+  "keeper": null,
+  "hours": [
+   9,
+   17
+  ],
+  "closed": [
+   0
+  ],
+  "factor": 1.1,
+  "greet": [
+   "Watch repair. If it only wants winding I do that free and I'm sorry for you.",
+   "It's a good ring. It was a better marriage, by the wear."
+  ],
+  "stock": [
+   {
+    "item": "pocket_watch",
+    "count": 2
+   },
+   {
+    "item": "watch_silver",
+    "count": 1
+   },
+   {
+    "item": "watch_dollar",
+    "count": 4
+   },
+   {
+    "item": "wristwatch",
+    "count": 1
+   },
+   {
+    "item": "wedding_ring",
+    "count": 3
+   },
+   {
+    "item": "signet_ring",
+    "count": 1
+   },
+   {
+    "item": "brooch",
+    "count": 1
+   },
+   {
+    "item": "locket",
+    "count": 2
+   },
+   {
+    "item": "earrings_garnet",
+    "count": 1
+   },
+   {
+    "item": "cufflinks",
+    "count": 2
+   },
+   {
+    "item": "alarm_clock",
+    "count": 3
+   },
+   {
+    "item": "candlesticks",
+    "count": 1
+   },
+   {
+    "item": "spectacles",
+    "count": 2
+   },
+   {
+    "item": "opera_glasses",
+    "count": 1
+   }
+  ],
+  "buys": [
+   {
+    "what": [
+     "valuable"
+    ],
+    "rate": 1,
+    "cash": 90,
+    "hot": false
+   }
+  ],
+  "services": [
+   {
+    "id": "appraise"
+   }
+  ],
+  "robbery": {
+   "till": [
+    16,
+    48
+   ],
+   "office": [
+    60,
+    190
+   ],
+   "alarm": 75,
+   "guards": 0,
+   "customers": 1,
+   "armed": 1,
+   "hard": 2,
+   "cooldown": 9,
+   "severity": 1.8,
+   "fame": 2,
+   "bounty": 35,
+   "sympathy": -1,
+   "cases": 2,
+   "table": "jewelry_small",
+   "items": [
+    2,
+    3
+   ]
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:parts",
+  "record": "use",
+  "use": "parts",
+  "keeper": null,
+  "hours": [
+   7,
+   19
+  ],
+  "closed": [
+   0
+  ],
+  "factor": 1,
+  "greet": [
+   "What year? What model? What did you hit?",
+   "Tubes, tyres, bulbs. Husbands I can't help you with."
+  ],
+  "stock": [
+   {
+    "item": "tyre_new",
+    "count": 8
+   },
+   {
+    "item": "tyre_mud",
+    "count": 4
+   },
+   {
+    "item": "tyre_retread",
+    "count": 6
+   },
+   {
+    "item": "inner_tube",
+    "count": 10
+   },
+   {
+    "item": "tyre_kit",
+    "count": 8
+   },
+   {
+    "item": "tyre_pump",
+    "count": 3
+   },
+   {
+    "item": "snow_chains",
+    "count": 3
+   },
+   {
+    "item": "battery",
+    "count": 4
+   },
+   {
+    "item": "spark_plugs",
+    "count": 8
+   },
+   {
+    "item": "fan_belt",
+    "count": 6
+   },
+   {
+    "item": "distributor",
+    "count": 2
+   },
+   {
+    "item": "carburettor",
+    "count": 1
+   },
+   {
+    "item": "heads_aluminium",
+    "count": 1
+   },
+   {
+    "item": "overload_springs",
+    "count": 1
+   },
+   {
+    "item": "headlamp",
+    "count": 4
+   },
+   {
+    "item": "spotlight",
+    "count": 1
+   },
+   {
+    "item": "car_horn_musical",
+    "count": 2
+   },
+   {
+    "item": "windscreen",
+    "count": 3
+   },
+   {
+    "item": "motor_oil",
+    "count": 12
+   },
+   {
+    "item": "antifreeze",
+    "count": 8
+   },
+   {
+    "item": "car_jack",
+    "count": 3
+   },
+   {
+    "item": "goggles",
+    "count": 4
+   },
+   {
+    "item": "paint_can",
+    "count": 4
+   },
+   {
+    "item": "seat_covers",
+    "count": 3
+   },
+   {
+    "item": "jerrycan",
+    "count": 3
+   }
+  ],
+  "buys": [
+   {
+    "what": [
+     "part"
+    ],
+    "rate": 1,
+    "cash": 50,
+    "hot": false
+   }
+  ],
+  "services": [
+   {
+    "id": "tyre_fit"
+   },
+   {
+    "id": "fit_part"
+   }
+  ],
+  "robbery": {
+   "till": [
+    10,
+    34
+   ],
+   "office": [
+    18,
+    55
+   ],
+   "alarm": 115,
+   "guards": 0,
+   "customers": 1,
+   "armed": 0,
+   "hard": 1,
+   "cooldown": 5,
+   "severity": 1.2,
+   "fame": 1,
+   "bounty": 10,
+   "sympathy": -1
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:pawn",
+  "record": "use",
+  "use": "pawn",
+  "keeper": null,
+  "hours": [
+   8,
+   20
+  ],
+  "closed": [
+   0
+  ],
+  "factor": 1.05,
+  "greet": [
+   "Loans. Honest ones. That's Joe, on the sign. He died. I kept the word.",
+   "Everything in here belonged to somebody lucky, for a while."
+  ],
+  "stock": [
+   {
+    "item": "pocket_watch",
+    "count": 4
+   },
+   {
+    "item": "watch_silver",
+    "count": 2
+   },
+   {
+    "item": "wedding_ring",
+    "count": 5
+   },
+   {
+    "item": "locket",
+    "count": 2
+   },
+   {
+    "item": "harmonica",
+    "count": 3
+   },
+   {
+    "item": "guitar",
+    "count": 2
+   },
+   {
+    "item": "ukulele",
+    "count": 1
+   },
+   {
+    "item": "violin",
+    "count": 1
+   },
+   {
+    "item": "saxophone_alto",
+    "count": 1
+   },
+   {
+    "item": "victrola",
+    "count": 1
+   },
+   {
+    "item": "radio_set",
+    "count": 1
+   },
+   {
+    "item": "typewriter",
+    "count": 1
+   },
+   {
+    "item": "sewing_machine",
+    "count": 1
+   },
+   {
+    "item": "camera",
+    "count": 2
+   },
+   {
+    "item": "camera_folding",
+    "count": 1
+   },
+   {
+    "item": "field_glasses",
+    "count": 1
+   },
+   {
+    "item": "telescope_brass",
+    "count": 1
+   },
+   {
+    "item": "suitcase",
+    "count": 3
+   },
+   {
+    "item": "violin_case",
+    "count": 1
+   },
+   {
+    "item": "hip_flask",
+    "count": 2
+   },
+   {
+    "item": "medal_war",
+    "count": 3
+   },
+   {
+    "item": "mantel_clock",
+    "count": 1
+   },
+   {
+    "item": "porcelain_dog",
+    "count": 1
+   },
+   {
+    "item": "wooden_leg",
+    "count": 1
+   },
+   {
+    "item": "fountain_pen",
+    "count": 2
+   },
+   {
+    "item": "revolver",
+    "count": 1
+   },
+   {
+    "item": "knife",
+    "count": 2
+   }
+  ],
+  "buys": [
+   {
+    "what": [
+     "valuable",
+     "gift",
+     "tool"
+    ],
+    "rate": 0.85,
+    "cash": 110,
+    "hot": true
+   },
+   {
+    "what": [
+     "weapon"
+    ],
+    "rate": 0.8,
+    "cash": 60,
+    "hot": false
+   }
+  ],
+  "services": [
+   {
+    "id": "pawn_loan"
+   },
+   {
+    "id": "appraise"
+   }
+  ],
+  "robbery": {
+   "till": [
+    16,
+    50
+   ],
+   "office": [
+    40,
+    130
+   ],
+   "alarm": 95,
+   "guards": 0,
+   "customers": 1,
+   "armed": 1,
+   "hard": 2,
+   "cooldown": 8,
+   "severity": 1.4,
+   "fame": 1,
+   "bounty": 15,
+   "sympathy": -2,
+   "table": "pawn",
+   "items": [
+    1,
+    3
+   ]
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:pool",
+  "record": "use",
+  "use": "pool",
+  "keeper": null,
+  "hours": [
+   11,
+   24
+  ],
+  "closed": [],
+  "factor": 1,
+  "greet": [
+   "Table's twenty cents the hour. The advice is from him, and it's free, and don't take it.",
+   "Chalk's there. Exit's there. In case of either."
+  ],
+  "stock": [
+   {
+    "item": "coca_cola",
+    "count": 14
+   },
+   {
+    "item": "near_beer",
+    "count": 12
+   },
+   {
+    "item": "beer_legal",
+    "count": 18,
+    "from": "1933-04-07"
+   },
+   {
+    "item": "cigarettes",
+    "count": 12
+   },
+   {
+    "item": "cigar",
+    "count": 8
+   },
+   {
+    "item": "matches",
+    "count": 12
+   },
+   {
+    "item": "peanuts",
+    "count": 14
+   },
+   {
+    "item": "playing_cards",
+    "count": 3
+   },
+   {
+    "item": "sandwich",
+    "count": 4
+   }
+  ],
+  "buys": [],
+  "services": [
+   {
+    "id": "pool_table"
+   },
+   {
+    "id": "dice_corner"
+   },
+   {
+    "id": "rumour"
+   }
+  ],
+  "robbery": {
+   "till": [
+    10,
+    30
+   ],
+   "office": [
+    14,
+    50
+   ],
+   "alarm": 100,
+   "guards": 0,
+   "customers": 5,
+   "armed": 1,
+   "hard": 1,
+   "cooldown": 5,
+   "severity": 1,
+   "fame": 1,
+   "bounty": 8,
+   "sympathy": 0
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:radio",
+  "record": "use",
+  "use": "radio",
+  "keeper": null,
+  "hours": [
+   9,
+   18
+  ],
+  "closed": [
+   0
+  ],
+  "factor": 1,
+  "greet": [
+   "That one gets Cuba. This one gets a man in Kansas who sells goat glands.",
+   "Nobody's buying. Everybody's listening. Stand where you like."
+  ],
+  "stock": [
+   {
+    "item": "radio_set",
+    "count": 4
+   },
+   {
+    "item": "radio_console",
+    "count": 1
+   },
+   {
+    "item": "victrola",
+    "count": 2
+   },
+   {
+    "item": "phonograph_record",
+    "count": 16
+   },
+   {
+    "item": "sheet_music",
+    "count": 12
+   },
+   {
+    "item": "guitar_strings",
+    "count": 8
+   },
+   {
+    "item": "harmonica",
+    "count": 5
+   },
+   {
+    "item": "ukulele",
+    "count": 2
+   },
+   {
+    "item": "guitar",
+    "count": 1
+   },
+   {
+    "item": "battery",
+    "count": 1
+   }
+  ],
+  "buys": [],
+  "services": [],
+  "robbery": {
+   "till": [
+    10,
+    40
+   ],
+   "office": [
+    25,
+    80
+   ],
+   "alarm": 105,
+   "guards": 0,
+   "customers": 2,
+   "armed": 0,
+   "hard": 1,
+   "cooldown": 7,
+   "severity": 1.2,
+   "fame": 1,
+   "bounty": 12,
+   "sympathy": -1
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:shoes",
+  "record": "use",
+  "use": "shoes",
+  "keeper": null,
+  "hours": [
+   8,
+   18
+  ],
+  "closed": [
+   0
+  ],
+  "factor": 1,
+  "greet": [
+   "Size? No, sit. I'll tell you your size.",
+   "I can resole those. I can resole anything but the foot."
+  ],
+  "stock": [
+   {
+    "item": "work_boots",
+    "count": 6
+   },
+   {
+    "item": "dress_shoes",
+    "count": 3
+   },
+   {
+    "item": "tennis_shoes",
+    "count": 5
+   },
+   {
+    "item": "red_shoes",
+    "count": 1
+   },
+   {
+    "item": "silk_stockings",
+    "count": 6
+   }
+  ],
+  "buys": [],
+  "services": [
+   {
+    "id": "resole"
+   },
+   {
+    "id": "shoeshine"
+   }
+  ],
+  "robbery": {
+   "till": [
+    10,
+    34
+   ],
+   "office": [
+    20,
+    60
+   ],
+   "alarm": 110,
+   "guards": 0,
+   "customers": 2,
+   "armed": 0,
+   "hard": 1,
+   "cooldown": 6,
+   "severity": 1.1,
+   "fame": 1,
+   "bounty": 10,
+   "sympathy": -3
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:tailor",
+  "record": "use",
+  "use": "tailor",
+  "keeper": null,
+  "hours": [
+   8,
+   18
+  ],
+  "closed": [
+   0
+  ],
+  "factor": 1,
+  "greet": [
+   "Sit behind the curtain. Everyone looks the same behind the curtain.",
+   "That's powder, on that cuff. Face powder, I'm going to say."
+  ],
+  "stock": [
+   {
+    "item": "suit",
+    "count": 1
+   },
+   {
+    "item": "suit_ready",
+    "count": 3
+   },
+   {
+    "item": "dress_evening",
+    "count": 1
+   },
+   {
+    "item": "suit_ladies",
+    "count": 1
+   },
+   {
+    "item": "overcoat",
+    "count": 2
+   },
+   {
+    "item": "fedora",
+    "count": 3
+   },
+   {
+    "item": "flat_cap",
+    "count": 3
+   },
+   {
+    "item": "fur_collar_coat",
+    "count": 1
+   }
+  ],
+  "buys": [],
+  "services": [
+   {
+    "id": "press_suit"
+   },
+   {
+    "id": "alterations"
+   },
+   {
+    "id": "mend_clothes"
+   }
+  ],
+  "robbery": {
+   "till": [
+    9,
+    32
+   ],
+   "office": [
+    18,
+    60
+   ],
+   "alarm": 110,
+   "guards": 0,
+   "customers": 1,
+   "armed": 0,
+   "hard": 1,
+   "cooldown": 6,
+   "severity": 1.1,
+   "fame": 1,
+   "bounty": 10,
+   "sympathy": -2
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:undertaker",
+  "record": "use",
+  "use": "undertaker",
+  "keeper": null,
+  "hours": [
+   0,
+   24
+  ],
+  "closed": [],
+  "factor": 1,
+  "greet": [
+   "Take all the time you like. Everyone does, in the end.",
+   "Pine is nine dollars. Oak is for the living."
+  ],
+  "stock": [
+   {
+    "item": "widow_veil",
+    "count": 2
+   },
+   {
+    "item": "candle",
+    "count": 10
+   },
+   {
+    "item": "clerical_collar",
+    "count": 1
+   }
+  ],
+  "buys": [],
+  "services": [
+   {
+    "id": "burial"
+   },
+   {
+    "id": "flowers_sent"
+   },
+   {
+    "id": "store_car"
+   }
+  ],
+  "robbery": {
+   "till": [
+    6,
+    24
+   ],
+   "office": [
+    30,
+    90
+   ],
+   "alarm": 130,
+   "guards": 0,
+   "customers": 0,
+   "armed": 0,
+   "hard": 1,
+   "cooldown": 9,
+   "severity": 1.4,
+   "fame": 2,
+   "bounty": 15,
+   "sympathy": -8
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:store",
+  "record": "use",
+  "use": "store",
+  "keeper": null,
+  "hours": [
+   7,
+   21
+  ],
+  "closed": [],
+  "factor": 1,
+  "greet": [
+   "What can I get you folks?"
+  ],
+  "stock": [
+   {
+    "item": "sandwich",
+    "count": 6
+   },
+   {
+    "item": "canned_beans",
+    "count": 8
+   },
+   {
+    "item": "crackers",
+    "count": 4
+   },
+   {
+    "item": "jerky",
+    "count": 6
+   },
+   {
+    "item": "coca_cola",
+    "count": 18
+   },
+   {
+    "item": "candy_bar",
+    "count": 10
+   },
+   {
+    "item": "cigarettes",
+    "count": 10
+   },
+   {
+    "item": "matches",
+    "count": 10
+   },
+   {
+    "item": "road_map",
+    "count": 5
+   },
+   {
+    "item": "jerrycan",
+    "count": 2
+   },
+   {
+    "item": "tyre_kit",
+    "count": 2
+   }
+  ],
+  "buys": [],
+  "services": [],
+  "robbery": {
+   "till": [
+    8,
+    26
+   ],
+   "alarm": 130,
+   "guards": 0,
+   "customers": 1,
+   "armed": 0,
+   "hard": 1,
+   "cooldown": 5,
+   "severity": 1.1,
+   "fame": 1,
+   "bounty": 10,
+   "sympathy": -3
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:office",
+  "record": "use",
+  "use": "office",
+  "keeper": null,
+  "hours": [
+   9,
+   17
+  ],
+  "closed": [
+   6,
+   0
+  ],
+  "factor": 1,
+  "greet": [
+   "Have you an appointment? Nobody has, any more. Sit anywhere."
+  ],
+  "stock": [],
+  "buys": [],
+  "services": [
+   {
+    "id": "records_room"
+   },
+   {
+    "id": "phone_local"
+   }
+  ],
+  "robbery": {
+   "till": [
+    4,
+    16
+   ],
+   "office": [
+    35,
+    140
+   ],
+   "alarm": 95,
+   "guards": 0,
+   "customers": 1,
+   "armed": 0,
+   "hard": 2,
+   "cooldown": 9,
+   "severity": 1.3,
+   "fame": 1,
+   "bounty": 15,
+   "sympathy": 0,
+   "table": "office",
+   "items": 1
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:warehouse",
+  "record": "use",
+  "use": "warehouse",
+  "keeper": null,
+  "hours": [
+   6,
+   18
+  ],
+  "closed": [
+   0
+  ],
+  "factor": 1,
+  "greet": [
+   "Nobody up front. Hello? ...Nobody up front."
+  ],
+  "stock": [],
+  "buys": [],
+  "services": [],
+  "robbery": {
+   "office": [
+    30,
+    120
+   ],
+   "alarm": 120,
+   "guards": 1,
+   "customers": 0,
+   "armed": 1,
+   "hard": 2,
+   "cooldown": 9,
+   "severity": 1.4,
+   "fame": 1,
+   "bounty": 20,
+   "sympathy": 0,
+   "table": "freight",
+   "items": [
+    1,
+    3
+   ]
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:home",
+  "record": "use",
+  "use": "home",
+  "keeper": null,
+  "hours": [
+   0,
+   24
+  ],
+  "closed": [],
+  "factor": 1,
+  "greet": [],
+  "stock": [],
+  "buys": [],
+  "services": [],
+  "robbery": {
+   "office": [
+    20,
+    90
+   ],
+   "vault": [
+    120,
+    420
+   ],
+   "alarm": 170,
+   "guards": 0,
+   "customers": 2,
+   "armed": 0.3,
+   "hard": 1,
+   "cooldown": 21,
+   "severity": 1.5,
+   "fame": 1,
+   "bounty": 15,
+   "sympathy": -6,
+   "table": "home",
+   "items": [
+    2,
+    3
+   ]
+  },
+  "hidden": [],
+  "notes": [
+   "Poor houses (district residential in West Dallas, Joplin, Gibsland, Boise City and country homes) hold a tenth of this. Taking it costs twice the sympathy."
+  ]
+ },
+ {
+  "id": "use:shed",
+  "record": "use",
+  "use": "shed",
+  "keeper": null,
+  "hours": [
+   0,
+   24
+  ],
+  "closed": [],
+  "factor": 1,
+  "greet": [],
+  "stock": [],
+  "buys": [],
+  "services": [],
+  "robbery": {
+   "alarm": 0,
+   "guards": 0,
+   "customers": 0,
+   "armed": 0,
+   "hard": 1,
+   "cooldown": 14,
+   "severity": 0.4,
+   "fame": 0,
+   "bounty": 0,
+   "sympathy": -1,
+   "table": "shed",
+   "items": [
+    1,
+    2
+   ]
+  },
+  "hidden": [],
+  "notes": []
+ },
+ {
+  "id": "use:barn",
+  "record": "use",
+  "use": "barn",
+  "keeper": null,
+  "hours": [
+   0,
+   24
+  ],
+  "closed": [],
+  "factor": 1,
+  "greet": [],
+  "stock": [],
+  "buys": [],
+  "services": [],
+  "robbery": {
+   "alarm": 0,
+   "guards": 0,
+   "customers": 0,
+   "armed": 0.4,
+   "hard": 1,
+   "cooldown": 14,
+   "severity": 0.6,
+   "fame": 0,
+   "bounty": 0,
+   "sympathy": -3,
+   "table": "barn",
+   "items": [
+    1,
+    2
+   ]
+  },
+  "hidden": [],
+  "notes": []
+ }
+]

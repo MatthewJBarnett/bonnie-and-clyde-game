@@ -65,6 +65,7 @@ public:
 	bool SaveToDisk();
 	/** Starts the last copy to every guest. */
 	void BeginHandover();
+	void CancelHandover() { bHandover = false; }
 	bool IsHandoverDone() const;
 	void SayFarewell(EBCFarewell Kind, const FString& Reason);
 

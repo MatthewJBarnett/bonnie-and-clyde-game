@@ -76,9 +76,9 @@ enc('silver_pram','Mrs. Whitlock Has No Baby',W('town',TX,{near:['dallas_mansion
   ['swap','Take the pram, and let the men follow you',{opinion:{constance_whitlock:16}},[act('pram','Take the handle','Wheel the pram the other way',1),st('eliminate',{keys:['thief_a','thief_b'],objective:'They have followed the clank into the dark',spawn:[foe('thief_a','drifter','Man with a bottle',n('lout_a',2,2),'bat'),foe('thief_b','drifter','Man with a stick',n('lout_a',-3,2),'bat')]}),say('connie: You rocked it. I saw you. You were rocking it.')]],
   ['rob','Relieve her of the coffee service',{money:85,sympathy:-2,opinion:{constance_whitlock:-20}},[act('pram','Lift the blanket','Take the silver',2),say('connie: I had meant it for the cook\'s wages.','connie: Nine years. You may tell her, if you see her. I shall not be able to.')]])],{weight:3,once:true}),
 enc('ice_wagon','The Ice Is Getting Away',W('town',TX,{hours:[8,17],weather:['heat'],months:[5,6,7,8,9]}),
- [ped('iceman','worker','Ice man'),car('wagon','wagon',n('iceman',20,0,{snap:'road'}),{driver:'nobody'}),ped('nobody','worker','Boy holding on',n('iceman',21,0))],[
- talk(st('chase',{key:'wagon',distance:9,path:['dallas_cafe','dallas_bank','dallas_hotel','dallas_market'],objective:'An ice wagon has bolted with the boy on it. Catch it'}),'iceman: Whoa, Dolores! DOLORES!'),
- st('rescue',{key:'nobody',at:n('iceman',4,4),objective:'Lift the boy down and bring him back'}),
+ [ped('iceman','worker','Ice man'),car('wagon','wagon',n('iceman',20,0,{snap:'road'}),{driver:'nobody'}),ped('nobody','worker','The ice man\'s nephew, holding on',n('iceman',21,0))],[
+ talk(st('chase',{key:'wagon',distance:9,path:['dallas_cafe','dallas_bank','dallas_hotel','dallas_market'],objective:'An ice wagon has bolted with a man on it. Catch it'}),'iceman: Whoa, Dolores! DOLORES!'),
+ st('rescue',{key:'nobody',at:n('iceman',4,4),objective:'Lift the nephew down and bring him back'}),
  say('iceman: She\'s sixteen, she hasn\'t run since the Armistice! It was a paper bag!','iceman: Four hundred pounds of ice, and it\'s ninety-nine in the shade, and it\'s all over the street.'),
  ...fork('People have come out on the steps. Nobody is quite asking.',
   ['share','Shout that it is free',{sympathy:3},[act('wagon','Hand out ice','Break it up and pass it down',5),say('iceman: Well, it\'s no use to me as water. Go on! Ladies first! Put it down his neck, ma\'am, I would!')]],

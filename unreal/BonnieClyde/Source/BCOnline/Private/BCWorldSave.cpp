@@ -208,44 +208,56 @@ namespace
 		{
 			return;
 		}
+		// Collected first: reading a save may add components.
+		TArray<UObject*> Objects;
 		if (AGameStateBase* State = World->GetGameState())
 		{
-			if (IBCSaveable* Saveable = Cast<IBCSaveable>(State))
+			Objects.Add(State);
+			for (UActorComponent* Component : State->GetComponents())
 			{
-				Visit(*Saveable);
-			}
-			// Copied: reading a save may add components.
-			const TSet<UActorComponent*> Components = State->GetComponents();
-			for (UActorComponent* Component : Components)
-			{
-				if (IBCSaveable* Saveable = Cast<IBCSaveable>(Component))
-				{
-					Visit(*Saveable);
-				}
+				Objects.Add(Component);
 			}
 		}
-		TArray<UObject*> Subsystems;
 		for (TObjectIterator<UWorldSubsystem> It; It; ++It)
 		{
 			if (!It->IsTemplate() && It->GetWorld() == World)
 			{
-				Subsystems.Add(*It);
+				Objects.Add(*It);
 			}
 		}
 		for (TObjectIterator<UGameInstanceSubsystem> It; It; ++It)
 		{
 			if (!It->IsTemplate() && It->GetGameInstance() == World->GetGameInstance())
 			{
-				Subsystems.Add(*It);
+				Objects.Add(*It);
 			}
 		}
-		for (UObject* Subsystem : Subsystems)
+		TArray<IBCSaveable*> Saveables;
+		for (UObject* Object : Objects)
 		{
-			if (IBCSaveable* Saveable = Cast<IBCSaveable>(Subsystem))
+			if (IBCSaveable* Saveable = Cast<IBCSaveable>(Object))
 			{
-				Visit(*Saveable);
+				Saveables.Add(Saveable);
 			}
 		}
+		// Missions last, because a running one looks for what the others bring back.
+		for (const bool bMissions : { false, true })
+		{
+			for (IBCSaveable* Saveable : Saveables)
+			{
+				if ((Saveable->GetSaveName() == MissionSection) == bMissions)
+				{
+					Visit(*Saveable);
+				}
+			}
+		}
+	}
+
+	/** Some modules have both ways of saving. One is enough. */
+	template <class TInterface>
+	TInterface* WithoutSaveable(TInterface* Interface)
+	{
+		return Interface && !Cast<IBCSaveable>(Cast<UObject>(Interface)) ? Interface : nullptr;
 	}
 
 	FName ModuleSection(FName Module)
@@ -687,19 +699,19 @@ void BCSave::CaptureWorld(UWorld* World, const TArray<FBCVehicleRecord>& Waiting
 			Put(InOut, PlantSection, Plants);
 		}
 	}
-	if (const UBCBuildingService* Buildings = UBCBuildingService::Get(World))
+	if (const UBCBuildingService* Buildings = WithoutSaveable(UBCBuildingService::Get(World)))
 	{
 		Put(InOut, BuildingSection, Buildings->ExportSave());
 	}
-	if (const IBCLawInterface* Law = IBCLawInterface::Get(World))
+	if (const IBCLawInterface* Law = WithoutSaveable(IBCLawInterface::Get(World)))
 	{
 		Put(InOut, LawSection, Law->ExportSave());
 	}
-	if (const IBCLifeInterface* Life = IBCLifeInterface::Get(World))
+	if (const IBCLifeInterface* Life = WithoutSaveable(IBCLifeInterface::Get(World)))
 	{
 		Put(InOut, LifeSection, Life->ExportSave());
 	}
-	if (const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(World))
+	if (const IBCMissionsInterface* Missions = WithoutSaveable(IBCMissionsInterface::Get(World)))
 	{
 		Put(InOut, MissionSection, Missions->ExportSave());
 	}
@@ -761,17 +773,17 @@ void BCSave::ApplyWorld(UWorld* World, const FBCWorldSave& Save, TArray<FBCVehic
 			UE_LOG(LogBC, Warning, TEXT("Saved game: the part \"%s\" could not be read and starts afresh."), What);
 		}
 	};
-	UBCBuildingService* Buildings = UBCBuildingService::Get(World);
+	UBCBuildingService* Buildings = WithoutSaveable(UBCBuildingService::Get(World));
 	if (Buildings && Save.Sections.Contains(BuildingSection))
 	{
 		Report(TEXT("buildings"), Buildings->ImportSave(Find(Save, BuildingSection)));
 	}
-	IBCLawInterface* Law = IBCLawInterface::Get(World);
+	IBCLawInterface* Law = WithoutSaveable(IBCLawInterface::Get(World));
 	if (Law && Save.Sections.Contains(LawSection))
 	{
 		Report(TEXT("law"), Law->ImportSave(Find(Save, LawSection)));
 	}
-	IBCLifeInterface* Life = IBCLifeInterface::Get(World);
+	IBCLifeInterface* Life = WithoutSaveable(IBCLifeInterface::Get(World));
 	if (Life && Save.Sections.Contains(LifeSection))
 	{
 		Report(TEXT("life"), Life->ImportSave(Find(Save, LifeSection)));
@@ -795,7 +807,7 @@ void BCSave::ApplyWorld(UWorld* World, const FBCWorldSave& Save, TArray<FBCVehic
 		}
 	}
 	// Last, because a running mission looks for everything above.
-	IBCMissionsInterface* Missions = IBCMissionsInterface::Get(World);
+	IBCMissionsInterface* Missions = WithoutSaveable(IBCMissionsInterface::Get(World));
 	if (Missions && Save.Sections.Contains(MissionSection))
 	{
 		Report(TEXT("missions"), Missions->ImportSave(Find(Save, MissionSection)));

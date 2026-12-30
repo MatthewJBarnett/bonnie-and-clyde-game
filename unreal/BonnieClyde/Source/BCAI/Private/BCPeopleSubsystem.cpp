@@ -6,12 +6,15 @@
 #include "BCNPCCharacter.h"
 #include "BCNPCController.h"
 #include "BCPopulationBubble.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
+#include "Materials/MaterialInterface.h"
 #include "TimerManager.h"
 
 bool UBCPeopleSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -60,7 +63,7 @@ UBCPopulationAsset* UBCPeopleSubsystem::GetPopulation() const
 		Look(TEXT("moonshiner"), false, FVector::ZeroVector);
 		Look(TEXT("doctor"), false, FVector::ZeroVector);
 
-		const auto Car = [this](const TCHAR* Id, float Pace, float TopSpeed, const FVector& Half, const FVector& Share)
+		const auto Car = [this](const TCHAR* Id, float Pace, float TopSpeed, const FVector& Half, const FVector& Share, std::initializer_list<uint32> Paints)
 		{
 			FBCTrafficModel& Entry = Population->Vehicles.AddDefaulted_GetRef();
 			Entry.Id = Id;
@@ -68,14 +71,23 @@ UBCPopulationAsset* UBCPeopleSubsystem::GetPopulation() const
 			Entry.TopSpeed = TopSpeed;
 			Entry.HalfSize = Half;
 			Entry.Share = Share;
+			for (const uint32 Paint : Paints)
+			{
+				Entry.Paints.Add(FColor(static_cast<uint8>(Paint >> 16), static_cast<uint8>(Paint >> 8), static_cast<uint8>(Paint)));
+			}
 		};
-		Car(TEXT("ford_model_t"), 0.72f, 1500.f, FVector(170, 82, 95), FVector(3, 6, 7));
-		Car(TEXT("ford_model_a"), 0.95f, 2200.f, FVector(195, 85, 90), FVector(6, 5, 4));
-		Car(TEXT("ford_v8_sedan"), 1.08f, 2600.f, FVector(215, 88, 86), FVector(2, 1, 0.6));
-		Car(TEXT("packard"), 1.05f, 2600.f, FVector(260, 95, 90), FVector(1, 0.2, 0.1));
-		Car(TEXT("buick_roadster"), 1.1f, 2700.f, FVector(225, 90, 80), FVector(1, 0.4, 0.3));
-		Car(TEXT("truck_flatbed"), 0.82f, 1700.f, FVector(300, 105, 115), FVector(2, 2, 3));
-		Car(TEXT("truck_mail"), 0.85f, 1600.f, FVector(230, 95, 115), FVector(0.6, 0.4, 0.3));
+		Car(TEXT("ford_model_t"), 0.72f, 1500.f, FVector(165, 85, 95), FVector(3, 6, 7), {0x0d0d0e, 0x111110});
+		Car(TEXT("ford_model_a"), 0.95f, 2200.f, FVector(191, 88, 92), FVector(6, 5, 4), {0x33402f, 0x1c2338, 0x4b3b2b, 0x141414, 0x5d5a4c});
+		Car(TEXT("chevrolet_confederate"), 0.98f, 2300.f, FVector(197, 88, 87), FVector(4, 2, 1), {0x6e5a3f, 0x2b3f56, 0x3f2520, 0x55604a});
+		Car(TEXT("plymouth"), 1.0f, 2400.f, FVector(208, 89, 83), FVector(3, 1.5, 1), {0x5a1c22, 0x274034, 0x23304d, 0x6c6858});
+		Car(TEXT("ford_v8_sedan"), 1.08f, 2600.f, FVector(204, 90, 86), FVector(2, 1, 0.6), {0xa58f66, 0x1b1c1f, 0x26364a, 0x43151a, 0x2f3c30});
+		Car(TEXT("wagon"), 0.92f, 2200.f, FVector(195, 88, 92), FVector(1, 1.2, 1.5), {0x4a3a26, 0x23301f});
+		Car(TEXT("packard"), 1.05f, 2600.f, FVector(265, 99, 94), FVector(1, 0.2, 0.1), {0x0f1013, 0x1b2338, 0x32120f, 0x2b2f28});
+		Car(TEXT("buick_roadster"), 1.1f, 2700.f, FVector(217, 93, 75), FVector(1, 0.4, 0.3), {0xcfc19a, 0x6d1d1c, 0x2c4a45, 0xb5a36c});
+		Car(TEXT("truck_flatbed"), 0.82f, 1700.f, FVector(260, 94, 99), FVector(2, 2, 3), {0x3c4a38, 0x5a2a1c, 0x2f3b4c, 0x6b6552});
+		Car(TEXT("truck_mail"), 0.85f, 1600.f, FVector(258, 94, 99), FVector(0.6, 0.4, 0.3), {0x2f3a26});
+		Car(TEXT("truck_oil"), 0.78f, 1600.f, FVector(260, 94, 99), FVector(0.5, 0.4, 1), {0x8a1c14, 0x1f4a2e});
+		Car(TEXT("bus"), 0.86f, 1700.f, FVector(375, 111, 125), FVector(0.8, 0.1, 0.4), {0x23456b, 0x6a231c, 0x2d5038});
 	}
 	return Population;
 }
@@ -89,6 +101,69 @@ const FBCPersonLook* UBCPeopleSubsystem::FindLook(FName Id) const
 		Index = Asset->FindLook(TEXT("man_town"));
 	}
 	return Asset->Looks.IsValidIndex(Index) ? &Asset->Looks[Index] : nullptr;
+}
+
+void UBCPeopleSubsystem::HideCovered(USkinnedMeshComponent& Mesh, const FBCPersonDress& Dress) const
+{
+	UMaterialInterface* Nothing = Dress.HiddenSlots.Num() ? GetPopulation()->Nothing.LoadSynchronous() : nullptr;
+	for (const FName Slot : Dress.HiddenSlots)
+	{
+		const int32 Index = Nothing ? Mesh.GetMaterialIndex(Slot) : INDEX_NONE;
+		if (Index != INDEX_NONE)
+		{
+			Mesh.SetMaterial(Index, Nothing);
+		}
+	}
+}
+
+bool UBCPeopleSubsystem::Dress(USkeletalMeshComponent& Leader, const FBCPersonLook& Look, uint32 Seed, TArray<TObjectPtr<USkeletalMeshComponent>>& Followers) const
+{
+	for (const TObjectPtr<USkeletalMeshComponent>& Old : Followers)
+	{
+		if (Old)
+		{
+			Old->DestroyComponent();
+		}
+	}
+	Followers.Reset();
+	const FBCPersonDress* Clothes = Look.Dresses.Num() ? &Look.Dresses[Seed % Look.Dresses.Num()] : nullptr;
+	USkeletalMesh* First = Clothes && Clothes->Pieces.Num() ? Clothes->Pieces[0].LoadSynchronous() : nullptr;
+	Leader.EmptyOverrideMaterials();
+	Leader.SetSkeletalMeshAsset(First);
+	if (!First)
+	{
+		return false;
+	}
+	const auto Tint = [Seed](USkeletalMeshComponent& Mesh)
+	{
+		// Slot 0 is dirt on every person; 16 to 19 colour the clothes of townspeople.
+		Mesh.SetCustomPrimitiveDataFloat(0, BCAI::HashRange(Seed, 63, 0.05f, 0.45f));
+		for (int32 Index = 0; Index < 4; ++Index)
+		{
+			Mesh.SetCustomPrimitiveDataFloat(16 + Index, BCAI::Hash01(Seed, 61 + Index));
+		}
+	};
+	HideCovered(Leader, *Clothes);
+	Tint(Leader);
+	for (int32 Index = 1; Index < Clothes->Pieces.Num(); ++Index)
+	{
+		USkeletalMesh* Mesh = Clothes->Pieces[Index].LoadSynchronous();
+		if (!Mesh)
+		{
+			continue;
+		}
+		USkeletalMeshComponent* Piece = NewObject<USkeletalMeshComponent>(Leader.GetOwner());
+		Piece->SetupAttachment(&Leader);
+		Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Piece->SetSkeletalMeshAsset(Mesh);
+		Piece->SetLeaderPoseComponent(&Leader);
+		Piece->bUseBoundsFromLeaderPoseComponent = true;
+		Piece->RegisterComponent();
+		HideCovered(*Piece, *Clothes);
+		Tint(*Piece);
+		Followers.Add(Piece);
+	}
+	return true;
 }
 
 // ---- the list

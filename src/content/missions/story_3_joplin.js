@@ -160,7 +160,7 @@ mission(C,'st_16_thirteenth_of_april','The Thirteenth of April','13 April 1933',
   cut('',[shot('joplin_hideout',[-22,2,26],'joplin_hideout',3,'',{to:[4,0,-6],lookUp:3}),
    shot('@dunmore',[.8,1.5,1.7],'@dunmore',4,`dunmore: Bootleggers, like as not. Block the drive with yours, Art, and I'll knock.`,{near:'joplin_hideout',fov:34}),
    shot('@clyde',[-.6,1.5,1.3],'@clyde',3,`clyde: Oh Lord. It's the law.`,{near:'joplin_hideout',fov:26})],
-   {music:'tension',spawn:[parked('block','ford_police','joplin_hideout',-3,{locked:true}),ped('dunmore','deputy',F('joplin_hideout',-2,13),{name:'Constable Wiley Dunmore',faction:'police',behavior:'scripted'}),ped('lyle','deputy',F('joplin_hideout',4,15),{name:'Detective Arthur Goss',faction:'police',behavior:'scripted'})]}),
+   {music:'tension',spawn:[parked('block','ford_police','joplin_hideout',-3,{locked:true}),ped('dunmore','deputy',F('joplin_hideout',-2,13),{name:'Constable Wiley Dunmore',faction:'police',behavior:'scripted'}),ped('lyle','deputy',F('joplin_hideout',4,15),{name:'Detective Arthur Lyle',faction:'police',behavior:'scripted'})]}),
   cut('',[shot('joplin_hideout',[-6,1.4,10],'joplin_hideout',2.6,`dunmore: Hold that door-`,{fov:40}),
    shot('@blanche',[.6,1.5,1.4],'@blanche',4,`blanche: You promised. You PROMISED!`,{near:'joplin_hideout',fov:28})],{flash:'gunburst',music:'shootout',place:[act('dunmore',F('joplin_hideout',-2,8),null,'die_back'),act('lyle',F('joplin_hideout',5,14),null,'die_back')]}),
   st('defend',{at:F('joplin_hideout',0,1),seconds:45,heat:3,checkpoint:true,objective:'Hold them off the stairs while the others get down. Three officers are behind the cars',waves:[{delay:2,spawn:[law('w_a',R('joplin_hideout',-22,4),{count:2,spread:5})]},{delay:24,spawn:[law('w_b',R('joplin_hideout',28,4),{count:2,spread:5,weapon:'shotgun'})]}],failIf:[{character:'dead'}]}),
@@ -194,7 +194,7 @@ mission(C,'st_16_thirteenth_of_april','The Thirteenth of April','13 April 1933',
   cut('',[shot('ozark_mine_cave',[-10,2,16],'ozark_mine_cave',6,`bonnie: The camera. I left the camera on the windowsill.
     clyde: It's only pictures.`,{to:[0,2,5],fov:36})])],
  rewards:{money:0,sympathy:-8,fame:30,items:{bandage:1},unlock:{flags:{st_joplin:true}}},medals:[{id:'fast',text:'Out of Joplin in under ten minutes',test:'time<600'},{id:'whole',text:'Bring the Ford through',test:'vehicleHealth>70'}],
- news:{headline:'TWO OFFICERS DIE IN JOPLIN GARAGE',body:'Constable Wiley Dunmore, a farmer who took the badge to pay his taxes, and Detective Arthur Goss were killed within a minute of knocking. In the flat above, police found a half-cooked supper, a guitar, and a camera.'}}),
+ news:{headline:'TWO OFFICERS DIE IN JOPLIN GARAGE',body:'Constable Wiley Dunmore, a farmer who took the badge to pay his taxes, and Detective Arthur Lyle were killed within a minute of knocking. In the flat above, police found a half-cooked supper, a guitar, and a camera.'}}),
 
 mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_april',{
  blurb:'The papers have the photographs. All of them. Bonnie wants a word with whoever wrote the caption.',

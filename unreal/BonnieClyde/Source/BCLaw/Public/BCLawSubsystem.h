@@ -149,6 +149,7 @@ private:
 	void OnDamageEvent(const FBCEvent& Event);
 	void OnExplosionEvent(const FBCEvent& Event);
 	void OnRobberyEvent(const FBCEvent& Event);
+	void OnBooksEvent(const FBCEvent& Event);
 	void OnRunOverEvent(const FBCEvent& Event);
 	void OnSurrenderEvent(const FBCEvent& Event);
 	void OnRevivedEvent(const FBCEvent& Event);

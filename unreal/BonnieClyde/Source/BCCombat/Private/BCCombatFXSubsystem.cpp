@@ -73,7 +73,8 @@ namespace
 UBCCombatFXSubsystem* UBCCombatFXSubsystem::Get(const UObject* WorldContext)
 {
 	const UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
-	return World ? World->GetSubsystem<UBCCombatFXSubsystem>() : nullptr;
+	// A dedicated server started from the editor shares its process with the clients, so the subsystem exists there too.
+	return World && World->GetNetMode() != NM_DedicatedServer ? World->GetSubsystem<UBCCombatFXSubsystem>() : nullptr;
 }
 
 bool UBCCombatFXSubsystem::ShouldCreateSubsystem(UObject* Outer) const

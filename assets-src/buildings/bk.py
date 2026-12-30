@@ -99,6 +99,7 @@ class Piece:
     # boxes
     def boxes(s, c, size, mat, bev=.004, grain=None, ids=None, R=None, grime=0., wear=0., cav=1., jit=0.):
         """Many bevelled boxes. c, size (k,3) centre and full size; grain: 'long' or axis; R optional (k,3,3)."""
+        if not len(c): return
         c = np.atleast_2d(A(c, float)); k = len(c); size = np.broadcast_to(np.atleast_2d(A(size, float)), (k, 3)); b = np.minimum(np.broadcast_to(bev, (k,)), size.min(1) * .45)[:, None, None]
         h = size[:, None, :] / 2; sg = _S[_BV[:, 0]][None]; on = (_BV[:, 1][:, None] == np.arange(3)[None])[None]; L = sg * (h - np.where(on, 0, b))      # (k,24,3) local
         if jit: L = L + s.r.normal(0, jit, (k, 24, 3))
@@ -143,6 +144,7 @@ class Piece:
         return A(out), [(idx_out[i], idx_in[(i + 1) % n]) for i in range(m)]
     def sweep(s, path, prof, mat, closed=False, pclosed=True, caps=True, up=None, id=None, grime=0., wear=0., grain=0, cav=1., ang=32):
         """Moves a profile [(a,b)] along a path with mitred corners. a = sideways, b = along `up` (default z). Profile counter-clockwise seen looking back along the path."""
+        if pclosed and _area(A(prof, float)) < 0: prof = list(prof)[::-1]
         P = A(path, float); n = len(P); q, segs = s._split(prof, pclosed, ang); U = A((0, 0, 1.) if up is None else up, float); T = np.empty_like(P)
         d = np.diff(np.vstack([P, P[:1]]) if closed else P, axis=0); d /= np.linalg.norm(d, axis=1)[:, None] + 1e-12; rings = []; dist = 0; L = [0.]
         for i in range(1, n + (1 if closed else 0)): L.append(L[-1] + np.linalg.norm(P[i % n] - P[i - 1]))
@@ -221,7 +223,7 @@ def _area(p): return float(np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 
 AVG = {}
 def avg_color(m):
     d = M[m]
-    if d['tex'] is None: return lin(d['color']).tolist()
+    if d['tex'] is None or not texfile(d['tex'], 'BC'): return lin(d.get('color', '9a8f7c')).tolist()
     if m not in AVG:
         from PIL import Image
         f = texfile(d['tex'], 'BC'); c = (np.asarray(Image.open(f).convert('RGB').resize((64, 64)), float) / 255) ** 2.2; c = c.mean((0, 1)); t = d.get('tint') or d.get('tint_all'); c = c * (lin(t) if t else 1) * (np.mean([lin(p) for p in d['palette']], 0) if 'palette' in d else 1); AVG[m] = np.round(c, 4).tolist()

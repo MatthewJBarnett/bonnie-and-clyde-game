@@ -4,10 +4,11 @@
 #include "Engine/DeveloperSettings.h"
 #include "BCAISettings.generated.h"
 
-class APawn;
+class UBCModelAsset;
 class UAnimBankData;
 class UAnimInstance;
 class UAnimSequence;
+class UMaterialInterface;
 class USkeletalMesh;
 class UStateTree;
 class UStaticMesh;
@@ -15,6 +16,23 @@ class UStaticMesh;
 /** The order of the animations in every crowd animation bank. */
 UENUM(BlueprintType)
 enum class EBCCrowdClip : uint8 { Idle, Walk, Run, Talk, Look, Count UMETA(Hidden) };
+
+/** Every crowd clip is in the bank this many times, each starting at another moment, so that a street does not march in step. */
+constexpr int32 BCCrowdVariants = 4;
+
+/** One set of clothes on one body. */
+USTRUCT(BlueprintType)
+struct FBCPersonDress
+{
+	GENERATED_BODY()
+
+	/** Skinned pieces on the shared skeleton. The first one leads: body, then head, hair, coat, trousers, hat. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TArray<TSoftObjectPtr<USkeletalMesh>> Pieces;
+	/** One per piece. Items: EBCCrowdClip times BCCrowdVariants. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TArray<TSoftObjectPtr<UAnimBankData>> CrowdAnims;
+	/** Material slots of skin that lies under these clothes. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TArray<FName> HiddenSlots;
+};
 
 /** One kind of person: bodies, clothes and movements. Filled by Content/Python/bc/ai.py. */
 USTRUCT(BlueprintType)
@@ -25,13 +43,11 @@ struct FBCPersonLook
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") FName Id;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") bool bFemale = false;
 	/** One is picked by the person's seed. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TArray<TSoftObjectPtr<USkeletalMesh>> Meshes;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TArray<FBCPersonDress> Dresses;
 	/** Leave empty for the built-in blend of the clips below. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TSoftClassPtr<UAnimInstance> AnimClass;
 	/** idle walk run crouch crouch_walk aim_pistol aim_rifle reload cower hands_up sit drive talk look write carry phone wave down death */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TMap<FName, TSoftObjectPtr<UAnimSequence>> Clips;
-	/** One per entry of Meshes, items in EBCCrowdClip order. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TArray<TSoftObjectPtr<UAnimBankData>> CrowdAnims;
 	/** Share of the crowd in the city, small towns and countryside. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") FVector CrowdShare = FVector(1, 1, 1);
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") float MeshYaw = 0.f;
@@ -44,7 +60,10 @@ struct FBCTrafficModel
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") FName Id;
+	/** The whole car but for the wheels in one mesh, made by bc/ai.py: cheap enough for a street full. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TSoftObjectPtr<UStaticMesh> Body;
+	/** Used in parts when there is no merged body. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TSoftObjectPtr<UBCModelAsset> Parts;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TSoftObjectPtr<UStaticMesh> Wheel;
 	/** Wheel centres from the vehicle's origin on the ground: front left, front right, rear left, rear right. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TArray<FVector> Wheels;
@@ -52,8 +71,8 @@ struct FBCTrafficModel
 	/** Half the length, width and height in cm. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") FVector HalfSize = FVector(200, 80, 85);
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") FVector DriverSeat = FVector(-20, -38, 62);
-	/** The drivable vehicle it turns into. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TSoftClassPtr<APawn> VehicleClass;
+	/** Factory colours. The real vehicle gets the same one. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TArray<FColor> Paints;
 	/** Times the driver's wish to go fast. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") float Pace = 1.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") float TopSpeed = 2400.f;
@@ -69,6 +88,8 @@ class BCAI_API UBCPopulationAsset : public UDataAsset
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Population") TArray<FBCPersonLook> Looks;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Population") TArray<FBCTrafficModel> Vehicles;
+	/** Draws nothing: for HiddenSlots. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Population") TSoftObjectPtr<UMaterialInterface> Nothing;
 	int32 FindLook(FName Id) const;
 	int32 FindVehicle(FName Id) const;
 };

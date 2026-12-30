@@ -1,6 +1,8 @@
 // ABCVehicle: who simulates, moves over the network, history and dormancy.
 #include "BCVehicle.h"
 
+#include "CollisionQueryParams.h"
+#include "CollisionShape.h"
 #include "BCVehicleHullComponent.h"
 #include "BCVehicleMovementComponent.h"
 #include "BCVehicleSubsystem.h"
@@ -264,7 +266,7 @@ void ABCVehicle::TickSimulate(float DeltaSeconds)
 	Movement->SetDrive(Input.Throttle, Input.Brake, Input.Steer, Input.bHandbrake);
 	Movement->TickRoad(DeltaSeconds);
 
-	const UChaosVehicleWheel* Front = Movement->Wheels.IsValidIndex(0) ? Movement->Wheels[0].Get() : nullptr;
+	UChaosVehicleWheel* Front = Movement->Wheels.IsValidIndex(0) ? Movement->Wheels[0].Get() : nullptr;
 	ShownSteer = Front ? FMath::Clamp(Front->GetSteerAngle() / FMath::Max(1.f, Spec.SteerDegrees), -1.f, 1.f) : Input.Steer;
 	ShownThrottle = Input.Throttle;
 	ShownRpm = bEngine ? FMath::Clamp(Movement->GetRpm() / Spec.MaxRpm, Spec.IdleRpm / Spec.MaxRpm, 1.f) : 0.f;

@@ -23,6 +23,7 @@ namespace BCTags
 	UE_DEFINE_GAMEPLAY_TAG(Event_CombatFX_Explosion, "BC.Event.CombatFX.Explosion");
 	UE_DEFINE_GAMEPLAY_TAG(Event_CombatFX_Break, "BC.Event.CombatFX.Break");
 	UE_DEFINE_GAMEPLAY_TAG(Event_CombatFX_Action, "BC.Event.CombatFX.Action");
+	UE_DEFINE_GAMEPLAY_TAG(Event_CombatFX_Hazard, "BC.Event.CombatFX.Hazard");
 	UE_DEFINE_GAMEPLAY_TAG(State_Firing, "BC.State.Firing");
 	UE_DEFINE_GAMEPLAY_TAG(State_Aiming, "BC.State.Aiming");
 	UE_DEFINE_GAMEPLAY_TAG(State_Reloading, "BC.State.Reloading");

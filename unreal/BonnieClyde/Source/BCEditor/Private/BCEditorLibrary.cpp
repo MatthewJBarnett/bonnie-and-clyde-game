@@ -1,6 +1,8 @@
 #include "BCEditorLibrary.h"
 
 #include "Engine/EngineTypes.h"
+#include "Engine/Texture2D.h"
+#include "ImageCore.h"
 #include "MaterialExpressionIO.h"
 #include "Materials/MaterialExpression.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
@@ -40,4 +42,31 @@ TArray<FString> UBCEditorLibrary::GetInputPins(UMaterialExpression* Node)
 		Names.Add(Name.IsNone() ? FString() : Name.ToString());
 	}
 	return Names;
+}
+
+FLinearColor UBCEditorLibrary::GetAverageColor(UTexture2D* Texture)
+{
+	FImage Image;
+	if (!Texture || !Texture->Source.IsValid() || !Texture->Source.GetMipImage(Image, 0))
+	{
+		return FLinearColor(0.05f, 0.05f, 0.05f);
+	}
+	Image.ChangeFormat(ERawImageFormat::RGBA32F, EGammaSpace::Linear);
+	const TArrayView64<const FLinearColor> Pixels = Image.AsRGBA32F();
+	double Red = 0.0, Green = 0.0, Blue = 0.0;
+	int64 Count = 0;
+	// Every 37th pixel is plenty for a mean, and not a divisor of any picture's width.
+	for (int64 Index = 0; Index < Pixels.Num(); Index += 37)
+	{
+		const FLinearColor& Pixel = Pixels[Index];
+		if (Pixel.R + Pixel.G + Pixel.B > 0.003f)
+		{
+			Red += Pixel.R;
+			Green += Pixel.G;
+			Blue += Pixel.B;
+			++Count;
+		}
+	}
+	const double Scale = Count > 0 ? 1.0 / Count : 0.0;
+	return FLinearColor(static_cast<float>(Red * Scale), static_cast<float>(Green * Scale), static_cast<float>(Blue * Scale));
 }

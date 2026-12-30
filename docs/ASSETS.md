@@ -1,8 +1,14 @@
 # Assets
 All models, textures, rigs, animations and sounds are made by this project's contributors, in Blender or in code. The scripts in `assets-src/` are the source;
-the files in `public/assets/` are their output. No outside assets are used, with one exception below. The only third-party code shipped in the game is three.js (MIT).
+the files in `public/assets/` are their output. No outside assets are used, with the exceptions below. The only third-party code shipped in the game is three.js (MIT).
 
 ## Exception: base body of the ten playable characters
 | Used for | Source | Licence | Limits |
 |---|---|---|---|
 | Base body mesh, face shapes, eyes, skeleton of the `cast` characters only | MakeHuman, github.com/makehumancommunity/makehuman | CC0, `LICENSE.md` section C | No MakeHuman clothes, hair, skins, poses or animations, and no code. Check that each file taken is covered by the CC0 section, and list it here |
+
+## Exception: ElevenLabs for audio that needs higher quality
+Contributor 2 decided this on 30 December 2026. Sounds synthesised in code stay the default; ElevenLabs is for the items where quality matters most.
+| Used for | Source | Licence | Limits |
+|---|---|---|---|
+| Radio speech: the 16 `say_*` clips | ElevenLabs text to speech, contributor 2's account | The account plan's terms. **Confirm that the plan allows commercial use before release** | Original or library voices only: never clone or imitate a real person, historical or living. Chosen files go in `assets-src/audio/recordings/<sound name>.wav` (48 kHz, 16 bit), where they replace the synthesised sound; list voices and generation ids in `elevenlabs.json` there. Add a row here for each new use |

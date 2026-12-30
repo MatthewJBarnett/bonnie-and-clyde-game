@@ -21,7 +21,7 @@ def hairline(th):
     """height of the edge of the hair at an angle round the head (0 front)"""
     return np.interp(np.abs(th), np.radians([0, 18, 30, 40, 47, 52, 58, 66, 78, 84, 100, 112, 125, 150, 180]), [7.3, 7.5, 7.1, 5.6, 4.0, 2.6, 1.6, 1.0, -.6, -1.0, 2.2, 1.0, -3.6, -6.4, -7.2])
 def paint(H, look, size=2048):
-    L = dict(L0); L.update(look); G = ground(size); P, N = G['P'], G['N']; cov = G['cov']; x = np.abs(P[..., 0]); X = P[..., 0]; y = P[..., 1]; z = P[..., 2]; s = int(L['seed']); fe = H['fem']; ag = L['age']; Q = P + s * 17.3; fr = ss(3, 6, y); skinm = (G['mth'] < .5) & (G['nos'] < .6)
+    L = dict(L0); L.update(look); G = ground(size); P, N = G['P'].astype('f4'), G['N']; cov = G['cov']; x = np.abs(P[..., 0]); X = P[..., 0]; y = P[..., 1]; z = P[..., 2]; s = int(L['seed']); fe = H['fem']; ag = L['age']; Q = P + s * 17.3; fr = ss(3, 6, y); skinm = (G['mth'] < .5) & (G['nos'] < .6)
     n1 = fbm(Q * .55, 4, s); n2 = fbm(Q * 2.2, 3, s + 9); n3 = noise3(Q * 9, s + 3); fine = noise3(Q * 26, s + 4)
     d1, d2, _ = worley(Q * 11., s) # pores, about a millimetre apart
     e1, e2, _ = worley(Q * 22. * A(1, 1, 1), s + 5)
@@ -66,7 +66,7 @@ def paint(H, look, size=2048):
     for zz in (-14.2, -16.1, -17.6): hgt += crease(z - zz - .35 * np.cos(x * .5) - wob, .06, .035 * (.25 + a1)) * ss(-1, 1.5, y)
     if ag > .4: c1, c2, _ = worley(Q * A(2.2, 2.2, 3.4) + .5 * n2[..., None], s + 81); hgt -= (ag - .4) * .018 * ss(.10, .0, c2 - c1) * (1 - lips) * (1 - .6 * nose)
     hgt += .012 * mole + .006 * beard * L['stubble'] * dots; hgt += brow * .004 * st
-    cm = float(G['cm'][0]) / size * np.where((z > 5.5) | (y < 0), 1.6, 1.0); hgt = np.where(cov, hgt, 0); nr = height_normal(hgt, cm, cov)
+    cm = float(np.ravel(G['cm'])[0]) / size * np.where((z > 5.5) | (y < 0), 1.6, 1.0); hgt = np.where(cov, hgt, 0); nr = height_normal(hgt, cm, cov)
     # hollows of creases are redder and darker
     cr = np.clip(-hgt / .03, 0, 1); C = C * (1 - cr[..., None] * A(.16, .30, .30) * (1 - .6 * dk))
     ro = .50 - .10 * nose - .06 * fore - .04 * chin + .05 * cheek + .06 * n2 * .6 + .05 * n3 * .5 + .05 * ss(.3, .1, d1) - .16 * lips * (1 + L['lipstick'] * .3) - .12 * wet + .10 * scalp * .5 + .10 * L['powder'] * (1 - lips) + .03 * ag + .10 * L['dirt'] * .5; ro = np.where(inner, .25, ro); ro = mix(ro, .22, ss(7.4, 8.0, G['eye']))

@@ -6,7 +6,7 @@ public class BCEconomy : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "GameplayTags", "NetCore", "DeveloperSettings", "BCCore" });
-		PrivateDependencyModuleNames.AddRange(new[] { "Json" });
+		PrivateDependencyModuleNames.AddRange(new[] { "Json", "JsonUtilities" });
 		SetupIrisSupport(Target);
 	}
 }

@@ -10,6 +10,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/InstancedSkinnedMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/SceneComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -703,35 +704,57 @@ void UBCCrowdSubsystem::MoveEntities(float DeltaTime)
 
 void UBCCrowdSubsystem::RefreshHidden()
 {
+	constexpr float Never = -1.f;	// no exception
+	constexpr float Seen = -2.f;	// the full character has been here
 	const UBCAIWorldComponent* Shared = UBCAIWorldComponent::Get(this);
 	const UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
+	const APlayerController* Local = GetWorld()->GetFirstPlayerController();
+	const FVector Eye = Local && Local->PlayerCameraManager ? Local->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
+	const bool bServer = IsServer();
 	Hidden.SetRange(0, Hidden.Num(), false);
 	for (const FBCCrowdException& Exception : Shared->GetExceptions())
 	{
-		if (!Residents.IsValidIndex(Exception.Person))
+		const int32 Person = Exception.Person;
+		if (!Residents.IsValidIndex(Person))
 		{
 			continue;
 		}
 		if (Exception.State == EBCCrowdState::Away)
 		{
-			Hidden[Exception.Person] = GetTime() < Exception.Until;
+			Hidden[Person] = GetTime() < Exception.Until;
 			continue;
 		}
-		// Keep the passer-by until the full character has arrived on this machine, so that nobody blinks.
-		float& Limit = HideAt[Exception.Person];
-		if (Limit < 0.f)
+		if (bServer)
 		{
-			Limit = GetTime() + 1.5f;
+			Hidden[Person] = true;
+			continue;
 		}
-		Hidden[Exception.Person] = GetTime() > Limit || People->FindByPerson(Exception.Person) != nullptr;
+		if (HideAt[Person] == Never)
+		{
+			HideAt[Person] = GetTime() + 1.5f;
+		}
+		// Nobody blinks: the passer-by stays until the full character has arrived on this machine, and comes back when it has gone out of
+		// range. Those who are made real beside another player far away keep walking here as they would have.
+		FBCCrowdSample Sample;
+		const bool bNear = Evaluate(Person, GetTime(), Sample) && FVector::DistSquared2D(Sample.Position, Eye) < FMath::Square(14500.0);
+		Hidden[Person] = HideAt[Person] != Seen && GetTime() > HideAt[Person] && bNear;
+	}
+	for (const TWeakObjectPtr<ABCNPCCharacter>& Character : People->GetPeople())
+	{
+		const int32 Person = Character.IsValid() ? Character->GetCrowdPerson() : INDEX_NONE;
+		if (Residents.IsValidIndex(Person))
+		{
+			Hidden[Person] = true;
+			HideAt[Person] = Seen;
+		}
 	}
 	if ((Frame & 31) == 0)
 	{
 		for (int32 Person = 0; Person < HideAt.Num(); ++Person)
 		{
-			if (HideAt[Person] >= 0.f && !Shared->FindException(Person))
+			if (HideAt[Person] != Never && !Shared->FindException(Person) && !People->FindByPerson(Person))
 			{
-				HideAt[Person] = -1.f;
+				HideAt[Person] = Never;
 			}
 		}
 	}
@@ -996,17 +1019,74 @@ void UBCCrowdSubsystem::RemoveInstance(int32 Person)
 		return;
 	}
 	FBatch& Batch = Batches[Instance.Batch];
-	if (UInstancedSkinnedMeshComponent* Skinned = Batch.Skinned.Get())
+	for (int32 Piece = 0; Piece < Instance.Pieces.Num(); ++Piece)
 	{
-		Skinned->RemoveInstance(Instance.Id);
+		if (UInstancedSkinnedMeshComponent* Skinned = Batch.Skinned[Piece].Get())
+		{
+			Skinned->RemoveInstance(Instance.Pieces[Piece]);
+		}
 	}
-	else if (UInstancedStaticMeshComponent* Static = Batch.Static.Get())
+	Instance.Pieces.Reset();
+	UInstancedStaticMeshComponent* Static = Batch.Static.Get();
+	if (Static && Instance.Slot != INDEX_NONE)
 	{
 		// Stand-ins keep their slot and shrink to nothing: removing one would renumber the rest.
-		Static->UpdateInstanceTransform(Instance.Id.Id, FTransform(FQuat::Identity, FVector(0.0, 0.0, -100000.0), FVector(0.001)), true, true, true);
-		Batch.Free.Add(Instance.Id.Id);
+		Static->UpdateInstanceTransform(Instance.Slot, FTransform(FQuat::Identity, FVector(0.0, 0.0, -100000.0), FVector(0.001)), true, true, true);
+		Batch.Free.Add(Instance.Slot);
+		Instance.Slot = INDEX_NONE;
 	}
 	Instance.Batch = INDEX_NONE;
+}
+
+int32 UBCCrowdSubsystem::FindBatch(const FBCResident& Resident)
+{
+	const FBCPersonLook* Look = Population->Looks.IsValidIndex(Resident.Look) ? &Population->Looks[Resident.Look] : nullptr;
+	const int32 DressIndex = Look && Look->Dresses.Num() ? static_cast<int32>(Resident.Seed % Look->Dresses.Num()) : 0;
+	const FIntPoint Key(Resident.Look, DressIndex);
+	if (const int32* Known = BatchOf.Find(Key))
+	{
+		return *Known;
+	}
+	FBatch Batch;
+	Batch.Look = Resident.Look;
+	Batch.Mesh = DressIndex;
+	Batch.Yaw = Look ? Look->MeshYaw : 0.f;
+	const float Draw = UBCAISettings::Get().DrawDistance;
+	if (Look && Look->Dresses.IsValidIndex(DressIndex))
+	{
+		const FBCPersonDress& Dress = Look->Dresses[DressIndex];
+		for (int32 Piece = 0; Piece < Dress.Pieces.Num(); ++Piece)
+		{
+			USkeletalMesh* Mesh = Dress.Pieces[Piece].LoadSynchronous();
+			UAnimBankData* Bank = Dress.CrowdAnims.IsValidIndex(Piece) ? Dress.CrowdAnims[Piece].LoadSynchronous() : nullptr;
+			if (!Mesh || !Bank)
+			{
+				continue;
+			}
+			UInstancedSkinnedMeshComponent* Component = NewObject<UInstancedSkinnedMeshComponent>(VisualActor);
+			Component->SetupAttachment(VisualActor->GetRootComponent());
+			Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Component->SetSkinnedAssetAndUpdate(Mesh);
+			Component->SetTransformProvider(Bank);
+			Component->SetNumCustomDataFloats(5);
+			Component->SetCullDistances(static_cast<int32>(Draw * 0.9f), static_cast<int32>(Draw));
+			Component->RegisterComponent();
+			GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->HideCovered(*Component, Dress);
+			Batch.Skinned.Add(Component);
+		}
+	}
+	if (Batch.Skinned.Num() == 0)
+	{
+		UInstancedStaticMeshComponent* Component = NewObject<UInstancedStaticMeshComponent>(VisualActor);
+		Component->SetupAttachment(VisualActor->GetRootComponent());
+		Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Component->SetStaticMesh(UBCAISettings::Get().StandInMesh.LoadSynchronous());
+		Component->RegisterComponent();
+		Batch.Static = Component;
+	}
+	const int32 Index = Batches.Add(Batch);
+	BatchOf.Add(Key, Index);
+	return Index;
 }
 
 void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
@@ -1039,70 +1119,39 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 		}
 
 		const FBCResident& Resident = Residents[Person];
-		const bool bHasLook = Population->Looks.IsValidIndex(Resident.Look);
 		const float Height = BCAI::HashRange(Resident.Seed, 41, 0.95f, 1.05f);
+		const int32 Animation = Sample.Clip * BCCrowdVariants + Person % BCCrowdVariants;
 		if (Instance.Batch == INDEX_NONE)
 		{
-			const FBCPersonLook* Look = bHasLook ? &Population->Looks[Resident.Look] : nullptr;
-			const int32 MeshIndex = Look && Look->Meshes.Num() ? static_cast<int32>(Resident.Seed % Look->Meshes.Num()) : 0;
-			int32& BatchIndex = BatchOf.FindOrAdd(FIntPoint(Resident.Look, MeshIndex), INDEX_NONE);
-			if (BatchIndex == INDEX_NONE)
+			Instance.Batch = FindBatch(Resident);
+			FBatch& Fresh = Batches[Instance.Batch];
+			// Dirt, then two colours for the cloth and a free number for the clothing material: the order of custom data 0 and 16 to 19 of a full character.
+			const TArray<float> Tint = {BCAI::HashRange(Resident.Seed, 63, 0.05f, 0.45f), BCAI::Hash01(Resident.Seed, 61), BCAI::Hash01(Resident.Seed, 62), BCAI::Hash01(Resident.Seed, 63), BCAI::Hash01(Resident.Seed, 64)};
+			const FTransform Transform(FRotator(0.0, Sample.Yaw + Fresh.Yaw, 0.0), Sample.Position, FVector(Height));
+			for (const TWeakObjectPtr<UInstancedSkinnedMeshComponent>& Skinned : Fresh.Skinned)
 			{
-				FBatch Batch;
-				Batch.Look = Resident.Look;
-				Batch.Mesh = MeshIndex;
-				Batch.Yaw = Look ? Look->MeshYaw : 0.f;
-				USkeletalMesh* Mesh = Look && Look->Meshes.IsValidIndex(MeshIndex) ? Look->Meshes[MeshIndex].LoadSynchronous() : nullptr;
-				UAnimBankData* Bank = Look && Look->CrowdAnims.IsValidIndex(MeshIndex) ? Look->CrowdAnims[MeshIndex].LoadSynchronous() : nullptr;
-				if (Mesh && Bank)
-				{
-					UInstancedSkinnedMeshComponent* Component = NewObject<UInstancedSkinnedMeshComponent>(VisualActor);
-					Component->SetupAttachment(VisualActor->GetRootComponent());
-					Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-					Component->SetSkinnedAssetAndUpdate(Mesh);
-					Component->SetTransformProvider(Bank);
-					Component->SetNumCustomDataFloats(4);
-					Component->SetCullDistances(static_cast<int32>(Draw * 0.9), static_cast<int32>(Draw));
-					Component->RegisterComponent();
-					Batch.Skinned = Component;
-				}
-				else
-				{
-					UInstancedStaticMeshComponent* Component = NewObject<UInstancedStaticMeshComponent>(VisualActor);
-					Component->SetupAttachment(VisualActor->GetRootComponent());
-					Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-					Component->SetStaticMesh(UBCAISettings::Get().StandInMesh.LoadSynchronous());
-					Component->RegisterComponent();
-					Batch.Static = Component;
-				}
-				BatchIndex = Batches.Add(Batch);
+				const FPrimitiveInstanceId Id = Skinned->AddInstance(Transform, Animation, true);
+				Skinned->SetCustomData(Id, Tint);
+				Instance.Pieces.Add(Id);
 			}
-			Instance.Batch = BatchIndex;
-			Instance.Clip = Sample.Clip;
-			FBatch& Batch = Batches[BatchIndex];
-			if (UInstancedSkinnedMeshComponent* Skinned = Batch.Skinned.Get())
+			if (UInstancedStaticMeshComponent* Static = Fresh.Static.Get())
 			{
-				const FTransform Transform(FRotator(0.0, Sample.Yaw + Batch.Yaw, 0.0), Sample.Position, FVector(Height));
-				Instance.Id = Skinned->AddInstance(Transform, Sample.Clip, true);
-				// Cloth, second cloth, dirt and a free number for the clothing material.
-				const TArray<float> Tint = {BCAI::Hash01(Resident.Seed, 61), BCAI::Hash01(Resident.Seed, 62), BCAI::Hash01(Resident.Seed, 63), BCAI::Hash01(Resident.Seed, 64)};
-				Skinned->SetCustomData(Instance.Id, Tint);
-			}
-			else if (UInstancedStaticMeshComponent* Static = Batch.Static.Get())
-			{
-				Instance.Id.Id = Batch.Free.Num() ? Batch.Free.Pop() : Static->AddInstance(FTransform::Identity, true);
+				Instance.Slot = Fresh.Free.Num() ? Fresh.Free.Pop() : Static->AddInstance(FTransform::Identity, true);
 			}
 		}
-		FBatch& Batch = Batches[Instance.Batch];
-		if (UInstancedSkinnedMeshComponent* Skinned = Batch.Skinned.Get())
+		const FBatch& Batch = Batches[Instance.Batch];
+		const FTransform Transform(FRotator(0.0, Sample.Yaw + Batch.Yaw, 0.0), Sample.Position, FVector(Height));
+		for (int32 Piece = 0; Piece < Instance.Pieces.Num(); ++Piece)
 		{
-			const FTransform Transform(FRotator(0.0, Sample.Yaw + Batch.Yaw, 0.0), Sample.Position, FVector(Height));
-			Skinned->UpdateInstance(Instance.Id, Transform, Sample.Clip, true);
+			if (UInstancedSkinnedMeshComponent* Skinned = Batch.Skinned[Piece].Get())
+			{
+				Skinned->UpdateInstance(Instance.Pieces[Piece], Transform, Animation, true);
+			}
 		}
-		else if (UInstancedStaticMeshComponent* Static = Batch.Static.Get())
+		if (UInstancedStaticMeshComponent* Static = Batch.Static.Get())
 		{
-			const FTransform Transform(FRotator(0.0, Sample.Yaw, 0.0), Sample.Position + FVector(0.0, 0.0, 87.0), FVector(0.42, 0.42, 1.74 * Height));
-			Static->UpdateInstanceTransform(Instance.Id.Id, Transform, true, false, false);
+			const FTransform Standing(FRotator(0.0, Sample.Yaw, 0.0), Sample.Position + FVector(0.0, 0.0, 87.0), FVector(0.42, 0.42, 1.74 * Height));
+			Static->UpdateInstanceTransform(Instance.Slot, Standing, true, false, false);
 			TouchedStatic.Add(Instance.Batch);
 		}
 		Instance.Clip = Sample.Clip;

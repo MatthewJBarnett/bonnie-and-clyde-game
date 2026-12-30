@@ -27,6 +27,8 @@ namespace BCGlb
 
 	/** More meshes than this and the artist did not join them: only the ones known to move stay separate. */
 	constexpr int32 MaxSeparateParts = 48;
+	/** Stands for all parts together. */
+	constexpr int32 WholePart = -2;
 
 	int32 GetInt(const FJsonPtr& Object, const TCHAR* Name, int32 Default)
 	{
@@ -412,6 +414,14 @@ namespace BCGlb
 			{
 				BuildPart(Index, *Model);
 			}
+			if (Parts.Num() == 1)
+			{
+				Model->Whole = Model->Parts[0].Mesh;
+			}
+			else
+			{
+				Model->Whole = Options.bWhole ? BuildWhole() : nullptr;
+			}
 			AddSockets(*Model);
 			Model->MarkPackageDirty();
 			return Model;
@@ -722,7 +732,8 @@ namespace BCGlb
 				ReadNodeMesh(Nodes[NodeIndex], Part.Frame, Solid, Transparent);
 			}
 
-			const FString Base = TEXT("SM_") + Options.Model + (Index == 0 ? FString() : TEXT("_") + Part.Name.ToString());
+			const bool bPlainName = Index == 0 && !(Options.bWhole && Parts.Num() > 1);
+			const FString Base = TEXT("SM_") + Options.Model + (bPlainName ? FString() : TEXT("_") + Part.Name.ToString());
 			FBCModelPart& Out = Model.Parts.AddDefaulted_GetRef();
 			Out.Name = Part.Name;
 			Out.Parent = Part.Parent == INDEX_NONE ? NAME_None : Parts[Part.Parent].Name;
@@ -750,6 +761,21 @@ namespace BCGlb
 				Glass.Mesh = BuildMesh(Base + TEXT("_glass"), Transparent, INDEX_NONE, true, Bounds);
 				Glass.bTransparent = true;
 			}
+		}
+
+		UStaticMesh* BuildWhole()
+		{
+			TArray<FPrimitive> Solid;
+			TArray<FPrimitive> Transparent;
+			for (const FPart& Part : Parts)
+			{
+				for (const int32 NodeIndex : Part.Nodes)
+				{
+					ReadNodeMesh(Nodes[NodeIndex], FTransform::Identity, Solid, Transparent);
+				}
+			}
+			FBox Bounds(ForceInit);
+			return Solid.Num() > 0 ? BuildMesh(TEXT("SM_") + Options.Model, Solid, WholePart, false, Bounds) : nullptr;
 		}
 
 		/** Reads the triangles of a node, in the space of its part. */
@@ -801,7 +827,7 @@ namespace BCGlb
 			return FMath::Abs(Value) < 1.e-8 ? 1.e-8 : Value;
 		}
 
-		/** PartIndex is the part whose UCX_ pieces belong to this mesh, or none. */
+		/** PartIndex is the part whose UCX_ pieces belong to this mesh, WholePart for all of them, or none. */
 		UStaticMesh* BuildMesh(const FString& Name, const TArray<FPrimitive>& Primitives, int32 PartIndex, bool bTransparent, FBox& Bounds)
 		{
 			UStaticMesh* Mesh = FindOrCreate<UStaticMesh>(Name);
@@ -841,8 +867,7 @@ namespace BCGlb
 			AddCollision(*Mesh, PartIndex, Bounds);
 			Mesh->Build(true);
 			// One at a time: several million triangles in flight would not fit in a laptop's memory.
-			UStaticMesh* const Meshes[] = { Mesh };
-			FStaticMeshCompilingManager::Get().FinishCompilation(MakeArrayView(Meshes, 1));
+			FStaticMeshCompilingManager::Get().FinishAllCompilation();
 			Mesh->GetBodySetup()->InvalidatePhysicsData();
 			Mesh->GetBodySetup()->CreatePhysicsMeshes();
 			Mesh->MarkPackageDirty();
@@ -960,11 +985,12 @@ namespace BCGlb
 			for (int32 Index = 0; Index < Nodes.Num() && PartIndex != INDEX_NONE; ++Index)
 			{
 				const FNode& Node = Nodes[Index];
-				if (Node.bCollision && Node.Mesh != INDEX_NONE && FindCollisionPart(Index) == PartIndex)
+				const int32 Part = Node.bCollision && Node.Mesh != INDEX_NONE ? FindCollisionPart(Index) : INDEX_NONE;
+				if (Part != INDEX_NONE && (PartIndex == WholePart || Part == PartIndex))
 				{
 					TArray<FPrimitive> Solid;
 					TArray<FPrimitive> Transparent;
-					ReadNodeMesh(Node, Parts[PartIndex].Frame, Solid, Transparent);
+					ReadNodeMesh(Node, PartIndex == WholePart ? FTransform::Identity : Parts[PartIndex].Frame, Solid, Transparent);
 					Solid.Append(MoveTemp(Transparent));
 					Pieces += AddConvex(*Body, Solid) ? 1 : 0;
 				}
@@ -1080,14 +1106,24 @@ namespace BCGlb
 				Out.Transform = Frame.GetRelativeTransform(Part.Frame);
 
 				const FBCModelPart* Built = Model.FindPart(Part.Name);
-				if (Built && Built->Mesh)
+				UStaticMesh* PartMesh = Built ? Built->Mesh.Get() : nullptr;
+				AddMeshSocket(PartMesh, Out.Name, Out.Transform);
+				if (Model.Whole.Get() != PartMesh)
 				{
-					UStaticMeshSocket* Socket = NewObject<UStaticMeshSocket>(Built->Mesh.Get());
-					Socket->SocketName = Out.Name;
-					Socket->RelativeLocation = Out.Transform.GetTranslation();
-					Socket->RelativeRotation = Out.Transform.Rotator();
-					Built->Mesh->AddSocket(Socket);
+					AddMeshSocket(Model.Whole.Get(), Out.Name, Frame);
 				}
+			}
+		}
+
+		static void AddMeshSocket(UStaticMesh* Mesh, FName Name, const FTransform& Transform)
+		{
+			if (Mesh)
+			{
+				UStaticMeshSocket* Socket = NewObject<UStaticMeshSocket>(Mesh);
+				Socket->SocketName = Name;
+				Socket->RelativeLocation = Transform.GetTranslation();
+				Socket->RelativeRotation = Transform.Rotator();
+				Mesh->AddSocket(Socket);
 			}
 		}
 

@@ -24,6 +24,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
+#include "Misc/Guid.h"
 #include "TimerManager.h"
 
 namespace
@@ -117,6 +118,16 @@ void UBCCombatComponent::GatherIgnored(TArray<AActor*>& Out) const
 	if (GrapplePartner)
 	{
 		Out.AddUnique(GrapplePartner);
+	}
+	// Hostages taken through the AI module hang on us as well, in front of the gun.
+	TArray<AActor*> Carried;
+	GetOwner()->GetAttachedActors(Carried);
+	for (AActor* Actor : Carried)
+	{
+		if (Actor && Actor->IsA<ACharacter>())
+		{
+			Out.AddUnique(Actor);
+		}
 	}
 	const UBCCombatWorldComponent* State = UBCCombatWorldComponent::Find(GetWorld());
 	if (State && State->IsFriendlyFire())
@@ -384,7 +395,7 @@ bool UBCCombatComponent::FireNow(const FVector& Origin, const FVector& Direction
 	Waiting.Id = NextShotId;
 	Waiting.Weapon = Index;
 	ServerFire(Shot);
-	// The same numbers the server will work with, rounding included.
+	// The same cone the server will work with. Where in it the bullets go is a guess; the server decides.
 	Shoot(Weapon, Index, NextShotId, Origin, Direction, Shot.Spread / 16.f, -1.0);
 	return true;
 }
@@ -392,6 +403,27 @@ bool UBCCombatComponent::FireNow(const FVector& Origin, const FVector& Direction
 bool UBCCombatComponent::ServerFire_Validate(const FBCShotRequest& Shot)
 {
 	return !Shot.Origin.ContainsNaN() && !Shot.Direction.ContainsNaN() && FMath::IsFinite(Shot.ViewTime);
+}
+
+bool UBCCombatComponent::IsOriginClear(const FVector& Origin) const
+{
+	const FVector Middle = GetOwner()->GetActorLocation();
+	// Straight up first: leaning over low cover is allowed.
+	FVector From(Middle.X, Middle.Y, FMath::Max(Origin.Z, Middle.Z));
+	FCollisionQueryParams Params(FName(TEXT("BCMuzzle")), false, GetOwner());
+	if (const AActor* Vehicle = GetVehicle())
+	{
+		From = GetShoulder();
+		if (FVector::DistSquared(From, Origin) < FMath::Square(300.0))
+		{
+			// In or next to the car.
+			return true;
+		}
+		// A fast car is metres further on in the shooter's view than here. That stretch of road has to be open.
+		Params.AddIgnoredActor(Vehicle);
+	}
+	FHitResult Wall;
+	return !GetWorld()->LineTraceSingleByChannel(Wall, From, Origin, ECC_Visibility, Params) || !Wall.GetActor() || Wall.GetActor()->IsA<APawn>();
 }
 
 bool UBCCombatComponent::ServerAcceptShot(const FBCShotRequest& Shot, const FBCWeaponDef& Weapon)
@@ -436,16 +468,10 @@ bool UBCCombatComponent::ServerAcceptShot(const FBCShotRequest& Shot, const FBCW
 	{
 		return false;
 	}
-	if (!Vehicle)
+	// The muzzle must be on our side of the wall.
+	if (!IsOriginClear(Origin))
 	{
-		// The muzzle must be on our side of the wall.
-		FCollisionQueryParams Params(FName(TEXT("BCMuzzle")), false, GetOwner());
-		FHitResult Wall;
-		const FVector Above = FVector(GetOwner()->GetActorLocation().X, GetOwner()->GetActorLocation().Y, FMath::Max(Origin.Z, GetOwner()->GetActorLocation().Z));
-		if (GetWorld()->LineTraceSingleByChannel(Wall, Above, Origin, ECC_Visibility, Params) && Wall.GetActor() && !Wall.GetActor()->IsA<APawn>())
-		{
-			return false;
-		}
+		return false;
 	}
 	if (!InFireArc(FVector(Shot.Direction)))
 	{
@@ -502,12 +528,22 @@ void UBCCombatComponent::Shoot(const FBCWeaponDef& Weapon, uint8 WeaponIndex, ui
 
 	TArray<AActor*> Ignore;
 	GatherIgnored(Ignore);
-	FRandomStream Random(FBCBallistics::ShotSeed(ShotId, WeaponIndex));
+	// Only the server's bullets count, and it scatters them with a number nobody can know beforehand: a modified client cannot aim against the scatter.
+	FRandomStream Random(bServer ? static_cast<int32>(GetTypeHash(FGuid::NewGuid())) : FBCBallistics::ShotSeed(ShotId, WeaponIndex));
 	TArray<FBCBulletPath> Paths;
 	Paths.SetNum(Weapon.Pellets);
 	for (FBCBulletPath& Path : Paths)
 	{
 		FBCBallistics::Trace(*World, Origin, FBCBallistics::Scatter(Direction, Spread, Random), Weapon, Time, Ignore, Path);
+	}
+
+	if (!bServer)
+	{
+		// Blood is never guessed: it follows with ClientHit when the server says that somebody was struck.
+		for (FBCBulletPath& Path : Paths)
+		{
+			Path.Hits.RemoveAll([](const FBCBulletHit& Hit) { return Hit.Surface == EBCSurface::Flesh; });
+		}
 	}
 
 	ActionEvent.Broadcast(EBCCombatAction::Fire, Weapon.Id, Weapon.Rate, 0);
@@ -524,7 +560,7 @@ void UBCCombatComponent::Shoot(const FBCWeaponDef& Weapon, uint8 WeaponIndex, ui
 		{
 			const FVector Right = FVector::CrossProduct(FVector::UpVector, Direction).GetSafeNormal();
 			const FVector Out = Right * FMath::FRandRange(170.f, 270.f) + FVector::UpVector * FMath::FRandRange(110.f, 210.f) - Direction * 40.0 + Carried;
-			const FVector From = Muzzle - Direction * (Weapon.Muzzle.X - Weapon.Eject.X);
+			const FVector From = GetEject(Weapon, Muzzle, Direction);
 			const int32 Casing = Weapon.Casing;
 			// A pump or a bolt throws the case out when it is worked, not when it fires.
 			FTimerHandle Later;
@@ -648,11 +684,11 @@ void UBCCombatComponent::DealHits(const FBCWeaponDef& Weapon, const TArray<FBCBu
 		{
 			if (IsLocal())
 			{
-				ClientHit_Implementation(false, false, true);
+				ClientHit_Implementation(false, false, true, FVector::ZeroVector);
 			}
 			else
 			{
-				ClientHit(false, false, true);
+				ClientHit(false, false, true, FVector::ZeroVector);
 			}
 		}
 		if (ACharacter* Person = Cast<ACharacter>(Target))
@@ -741,7 +777,7 @@ void UBCCombatComponent::ShowEcho(const FBCShotEcho& Echo, int32 Shots)
 	if (Weapon.Casing > 0)
 	{
 		const FVector Right = FVector::CrossProduct(FVector::UpVector, Direction).GetSafeNormal();
-		FX->Casing(Muzzle - Direction * (Weapon.Muzzle.X - Weapon.Eject.X), Right * 220.0 + FVector(0.0, 0.0, 160.0) + Carried, Weapon.Casing);
+		FX->Casing(GetEject(Weapon, Muzzle, Direction), Right * 220.0 + FVector(0.0, 0.0, 160.0) + Carried, Weapon.Casing);
 	}
 }
 
@@ -1077,7 +1113,7 @@ void UBCCombatComponent::ServerThrow_Implementation(const FBCThrowRequest& Reque
 	const FBCWeaponDef& Weapon = FBCWeapons::Get(Request.Weapon);
 	const double Speed = GetVehicle() ? GetVehicle()->GetVelocity().Size() : GetOwner()->GetVelocity().Size();
 	if (!CanAct() || Request.Weapon != Equipped || !Weapon.IsThrown() || Slot == INDEX_NONE || Slots[Slot].Clip <= 0 || Now() < NextShot - 0.2
-		|| FVector::DistSquared(Request.Origin, GetShoulder()) > FMath::Square(200.0 + Speed * 0.4))
+		|| FVector::DistSquared(Request.Origin, GetShoulder()) > FMath::Square(200.0 + Speed * 0.4) || !IsOriginClear(Request.Origin))
 	{
 		return;
 	}
@@ -1108,13 +1144,11 @@ void UBCCombatComponent::ServerThrow_Implementation(const FBCThrowRequest& Reque
 	}
 }
 
-void UBCCombatComponent::ClearGhost(uint16 ThrowId)
+ABCThrownItem* UBCCombatComponent::TakeGhost(uint16 ThrowId)
 {
 	TWeakObjectPtr<ABCThrownItem> Ghost;
-	if (Ghosts.RemoveAndCopyValue(ThrowId, Ghost) && Ghost.IsValid())
-	{
-		Ghost->Destroy();
-	}
+	Ghosts.RemoveAndCopyValue(ThrowId, Ghost);
+	return Ghost.Get();
 }
 
 // ---------------------------------------------------------------- shooting by the computer

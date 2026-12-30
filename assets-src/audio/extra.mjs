@@ -71,7 +71,7 @@ export function createExtra(base) {
   R.elevator = [1, 0, (r, h) => { const d = 4, o = h.g(h.lp(h.bn(d, r), 240), .7); for (const f of [60, 120, 180, 300]) h.mix(o, h.osc(d, f, 'tri'), .16); h.mix(o, h.bp(h.wn(d, r), 1500, 1), .06); return h.loop(o, .5); }, 'l'];
   R.film_projector = [1, 0, (r, h) => { const o = h.z(2); for (let i = 0; i < 48; i++) h.mix(o, h.mix(click(h, r, 1500, .5, .004), h.ex(h.bp(h.wn(.02, r), 3200, 1), .003), .7), i % 2 ? .7 : 1, i / 24); h.mix(o, h.lp(h.wn(2, r), 700), .05); return o; }, 'l'];
   R.drill = [1, 0, (r, h) => { const d = 3, o = h.z(d); for (const f of [128, 256, 390, 512, 1024]) h.mix(o, h.osc(d, f, 'saw'), 60 / f); h.lp(o, 3200); h.mix(o, h.bp(h.wn(d, r), 3600, 2), .5); return h.loop(sway(h, r, o, .3, [2, 5, 7]), .4); }, 'l'];
-  R.till_open = [2, 0, (r, h) => make('cash_register', r, h).slice(0, Math.round(1.1 * h.sr))];
+  R.till_open = [2, 0, (r, h) => h.fade(make('cash_register', r, h).slice(0, Math.round(1.1 * h.sr)), 0, .15)];
   R.telegraph = [2, 0, (r, h) => { const o = h.z(2.4); let t = .05; while (t < 2.2) { const dash = r() < .4 ? .17 : .06; h.mix(o, click(h, r, 2300, .9, .005), 1, t); h.mix(o, click(h, r, 1700, .7, .006), 1, t + dash); t += dash + (r() < .3 ? .2 : .07); } return h.fade(o); }];
   R.flag_flap = [3, 0, (r, h) => { const o = h.z(1.4); for (let i = 0; i < 5; i++) h.mix(o, hiss(h, r, .16, r.range(500, 900), .8, [[0, 0], [.02, 1], [.16, 0]]), r.range(.4, 1), i * r.range(.2, .28)); return h.fade(o); }];
   R.shutter_bang = [3, 0, (r, h) => { const o = h.z(1.2); for (const [t, g] of [[0, 1], [.19, .55], [.33, .3]]) h.mix(o, h.mix(thunk(h, r, 125, 1, .03), h.modal(.12, [[410, .02, .7], [890, .012, .4]]), 1), g, t); return h.fade(o); }];
@@ -81,7 +81,8 @@ export function createExtra(base) {
   R.steam_far = [2, 0, (r, h) => h.rv(h.lp(make('steam', r, h), 1500), 1.6, .4, 1500)];
   R.whistle_far = [2, 0, (r, h) => h.fade(h.rv(h.lp(h.pad(make('train_whistle', r, h), 6.5), 1100), 2.8, .7, 1200), .02, .8)];
   R.dog_far = [3, 0, (r, h) => h.fade(h.rv(h.lp(h.pad(make('dog_bark', r, h), 2.6), 1300), 1.7, .5, 1300), 0, .3)];
-  R.plane = [1, 0, (r, h) => { const d = 6, o = h.z(d); for (const [f, a] of [[78, 1], [156, .7], [234, .5], [312, .35], [97, .3]]) h.mix(o, h.osc(d, Math.round(f * d) / d, 'saw'), a * .3); h.lp(o, 1300); h.mix(o, h.bp(h.wn(d, r), 700, .6), .3); return sway(h, r, o, .35); }, 'l'];
+  R.plane = [1, 0, (r, h) => { const d = 6, o = h.z(d); for (const [f, a] of [[78, 1], [156, .7], [234, .5], [312, .35], [97, .3]]) h.mix(o, h.osc(d, Math.round(f * d) / d, 'saw'), a * .3); h.lp(o, 1300); h.mix(o, h.bp(h.wn(d, r), 700, .6), .3); return h.loop(sway(h, r, o, .35), .8); }, 'l'];
+  R.train_wheels = [1, 0, (r, h) => { const d = 2, hush = h.loop(h.mix(h.g(h.lp(h.bn(d + .5, r), 220), .7), h.bp(h.wn(d + .5, r), 1300, .7), .13), .5), o = h.z(d); h.mix(o, hush); for (const t of [0, .14, .72, .86, 1, 1.14, 1.72, 1.86]) for (const back of [0, d]) { const at = t - back + .02, hit = h.mix(h.modal(.25, [[180, .03, 1], [640, .02, .7], [1480, .014, .5], [2600, .008, .3]]), thunk(h, r, 62, .8, .03)); if (at >= 0) h.mix(o, hit, 1, at); else h.mix(o, hit.subarray(Math.min(hit.length, Math.round(-at * h.sr)))); } return o; }, 'l'];
 
   // ---- beds, one side of the stereo picture each
   const over = (h, r, d, name, gain = 1) => { const src = make(name, r, h), o = h.z(d); for (let i = 0; i < o.length; i++) o[i] = src[i % src.length] * gain; return o; };

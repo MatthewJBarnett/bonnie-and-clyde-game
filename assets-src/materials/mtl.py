@@ -6,6 +6,7 @@ ImageFile.MAXBLOCK = 1 << 27
 Image.MAX_IMAGE_PIXELS = None
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); GEO = os.path.join(ROOT, '.tmp', 'matgeo')
 OUT = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'materials')
+PATTERN = __import__('re').compile('wallpaper|rug|tile|ceiling|linoleum|terrazzo|marble_floor|sidewalk|limestone_a|limestone_r|concrete_board|shingles|pinstripe|herringbone|ticking|print|tar_roof|bark')
 os.nice(5); FULL = 4096; N = 4096; W = 1.; NAME = ''; G = None
 
 def begin(name, size, geo=None, res=None):
@@ -145,5 +146,5 @@ def save(col, rough, metal=0., detail=None, h=None, ao=None, reach=.03, alpha=No
     lo, hi = float(np.quantile(H, .0005)), float(np.quantile(H, .9995)); hs = small(H, min(N, 2048 if hi - lo > .012 else 1024)); _png16(np.rint((hs - lo) / max(hi - lo, 1e-9) * 511) / 511, f + '_height.png')
     files = sorted(x for x in os.listdir(os.path.join(d, NAME))); size = sum(os.path.getsize(os.path.join(d, NAME, x)) for x in files)
     L = lum(col); info = dict(name=NAME, size_m=[round(W, 4), round(W, 4)], res=N, height_m=round(hi - lo, 5), height_zero=round(float((np.median(H) - lo) / max(hi - lo, 1e-9)), 3), albedo_mean=[round(float(v), 4) for v in col.reshape(-1, 3).mean(0)], luminance=round(float(L.mean()), 4), roughness_mean=round(float(rough.mean()), 3), roughness_range=[round(float(v), 3) for v in np.quantile(rough, [.02, .98])], metallic_mean=round(float(metal.mean()), 3),
-        phys=phys, tags=list(tags), notes=notes, mb=round(size / 1e6, 1), maps={x[len(NAME) + 1:].split('.')[0]: f'{NAME}/{x}' for x in files}); json.dump(info, open(f + '.json', 'w'), indent=1)
+        phys=phys, normal_format='directx', tags=list(tags) + (['pattern'] if h is not None and PATTERN.search(NAME) else []), notes=notes, mb=round(size / 1e6, 1), maps={x[len(NAME) + 1:].split('.')[0]: f'{NAME}/{x}' for x in files}); json.dump(info, open(f + '.json', 'w'), indent=1)
     print('SURFACE', NAME, N, info['mb'], 'MB lum', info['luminance'], 'rough', info['roughness_mean'], 'relief mm', round(info['height_m'] * 1000, 2), flush=True)

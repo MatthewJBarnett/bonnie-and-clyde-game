@@ -64,7 +64,7 @@ public:
 	/** Marks on the map and in the world for this player. */
 	virtual void GetMarks(const APlayerState* Player, TArray<TPair<FVector, FString>>& Out) const {}
 
-	/** Cents each player puts down; 0 when no money is involved. */
+	/** Server: cents each player puts down; 0 when no money is involved. Everybody else reads Shared.BuyIn. */
 	virtual int64 GetBuyIn() const { return 0; }
 
 	// ---- Server
@@ -111,6 +111,8 @@ protected:
 	/** Round trip of a player in seconds, at most half a second. */
 	float GetPing(int32 Seat) const;
 	int32 AddOpponent(const FBCMinigameOpponent& Opponent);
+	/** Moves every stack to one seat. */
+	void TakeAll(int32 Winner);
 	int32 CountSeats(bool bPlayers) const;
 	/** 0 to 1 from the opponent's own skill or the difficulty. */
 	float GetOpponentSkill(int32 Seat) const;

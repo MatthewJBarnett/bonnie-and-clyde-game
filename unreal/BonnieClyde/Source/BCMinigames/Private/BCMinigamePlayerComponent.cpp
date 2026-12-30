@@ -410,7 +410,7 @@ void UBCMinigamePlayerComponent::FindOffer()
 			Best = Distance;
 			OfferedSession = *It;
 			OfferText = It->GetJoinPrompt();
-			OfferDetail = It->GetBuyIn() > 0 ? FString::Printf(TEXT("$%.2f"), It->GetBuyIn() / 100.0) : FString();
+			OfferDetail = It->Shared.BuyIn > 0 ? FString::Printf(TEXT("$%.2f"), It->Shared.BuyIn / 100.0) : FString();
 		}
 	}
 	const UBCMinigameServiceComponent* Service = UBCMinigameServiceComponent::Find(this);

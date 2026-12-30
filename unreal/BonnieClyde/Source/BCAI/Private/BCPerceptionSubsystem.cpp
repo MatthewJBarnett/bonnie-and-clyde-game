@@ -340,14 +340,14 @@ void UBCPerceptionSubsystem::OnGameEvent(const FBCEvent& Event)
 		Stimulus.Severity = 0.4f;
 		ReportStimulus(Stimulus);
 	}
-	else if (Tag == TEXT("BC.Event.Combat.Wounded"))
+	else if (Tag == TEXT("BC.Event.Combat.Damage"))
 	{
 		if (UBCBrainComponent* Brain = BrainOf(Person(Event.Target)))
 		{
 			Brain->OnHurt(Event.Instigator, Event.Amount);
 		}
 	}
-	else if (Tag == TEXT("BC.Event.Combat.Killed") || Tag == TEXT("BC.Event.Combat.KnockedOut"))
+	else if (Tag == TEXT("BC.Event.Combat.Death") || Tag == TEXT("BC.Event.Combat.KnockedOut"))
 	{
 		Stimulus.Type = EBCAIStimulus::Body;
 		Stimulus.Radius = 2200.f;

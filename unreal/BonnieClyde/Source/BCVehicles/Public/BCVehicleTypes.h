@@ -7,6 +7,7 @@
 #include "BCVehicleTypes.generated.h"
 
 class APawn;
+class UPhysicalMaterial;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogBCVehicles, Log, All);
 
@@ -55,7 +56,7 @@ namespace BCVehicles
 		/** Leaves ruts and dirties the car. */
 		float Mud = 0.f;
 	};
-	BCVEHICLES_API const FSurface& FindSurface(const class UPhysicalMaterial* Material);
+	BCVEHICLES_API const FSurface& FindSurface(const UPhysicalMaterial* Material);
 	BCVEHICLES_API const FSurface& FindSurface(FName Name);
 	BCVEHICLES_API uint8 SurfaceIndex(const FSurface& Surface);
 	BCVEHICLES_API const FSurface& SurfaceAt(uint8 Index);

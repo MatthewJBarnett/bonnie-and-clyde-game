@@ -2,6 +2,7 @@
 import fs from 'fs';import {LOC,regionAt} from '../../data/locations.js';import {IDS} from '../residents/_ids.js';
 const dir=new URL('.',import.meta.url),load=async d=>{const out=[];for(const f of fs.readdirSync(d).sort())if(f.endsWith('.js')&&f[0]!=='_')out.push(...[].concat((await import(new URL(f,d))).default));return out};
 const E=await load(dir),M=await load(new URL('../missions/',dir)),C=await load(new URL('../collectibles/',dir)),RES=Object.fromEntries((await load(new URL('../residents/',dir))).map(r=>[r.id,r]));
+const ODD=['enc_in_the_water']; // she stays late on purpose
 let bad=0;const err=(...a)=>{bad++;console.log(...a)};
 const flags=new Set();const eff=e=>{for(const k in e?.flags||{})flags.add(k)};for(const m of [...E,...M]){eff(m.rewards);eff(m.rewards?.unlock);for(const s of m.stages){eff(s.onDone);for(const o of s.options||[])eff(o.effects)}}
 const OK={where:'kind surface regions night near hours weather months'.split(' '),effects:'flags money sympathy fame heat opinion opinions places items unlock'.split(' '),place:'x z loc spawn dx dz dy snap side level layer indoor'.split(' '),
@@ -17,7 +18,7 @@ for(const m of E){const w=m.id,W=m.where;sub(w,W,OK.where,'where');if(!OK.kind.i
  const place=(p,i)=>{if(p&&typeof p==='object'){sub(w,p,OK.place,'position');if(p.spawn&&!seen.has(p.spawn))err(w,i,'not there yet:',p.spawn)}};
  const add=(l,i)=>{for(const s of l||[]){place(s.at,i);seen.add(s.key);for(let j=0;j<(s.count||0);j++)seen.add(s.key+'_'+j);if(s.type==='prop'&&!OK.prop.includes(s.prop))err(w,'prop',s.prop);
   if(s.resident){const r=RES[s.resident];if(!IDS[s.resident])err(w,'resident',s.resident);else if(i<0&&r&&W.near&&W.hours){const[a,b]=W.hours,H=[];for(let h=a;h!==b&&H.length<24;h=(h+1)%24)H.push(h);const town=x=>x==='home'?r.homeAt.loc:x==='work'?r.workAt.loc:x;
-   const hit=H.filter(h=>r.routine.some(q=>inHour(q,h+.5)&&W.near.some(l=>dist(town(q.at),l)<500+(LOC[town(q.at)].radius||0)))).length;if(hit<H.length/2)err(w,s.resident,'is usually elsewhere:',hit+'/'+H.length,'hours')}}}};
+   const hit=H.filter(h=>r.routine.some(q=>inHour(q,h+.5)&&W.near.some(l=>dist(town(q.at),l)<500+(LOC[town(q.at)].radius||0)))).length;if(hit<H.length/2&&!ODD.includes(w))err(w,s.resident,'is usually elsewhere:',hit+'/'+H.length,'hours')}}}};
  add(m.spawn,-1);const known=k=>seen.has(k);const N=m.stages.length,lab={};m.stages.forEach((s,i)=>{if(s.type==='label'){if(lab[s.name]!==undefined)err(w,'label twice',s.name);lab[s.name]=i}});const next=m.stages.map((s,i)=>s.type==='jump'?[lab[s.to],...(s.if?[i+1]:[])]:s.type==='choice'?s.options.map(o=>o.goto?lab[o.goto]:i+1):[i+1]);
  // every branch on its own: actors must exist by the time they are used
  const visited=new Map(),walk=(i,have)=>{for(;;){if(i===undefined)return err(w,'jump to nowhere');if(i>=N)return;const key=[...have].sort().join();if((visited.get(i)||new Set()).has(key))return;visited.set(i,(visited.get(i)||new Set()).add(key));const s=m.stages[i];

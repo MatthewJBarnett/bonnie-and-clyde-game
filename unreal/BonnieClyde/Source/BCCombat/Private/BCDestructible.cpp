@@ -107,6 +107,20 @@ namespace
 		return Convex;
 	}
 
+	/**
+	 * A point as it looks after travelling over the network (whole millimetres), inside the box. The pieces are cut from this number,
+	 * so every machine has to start from the same one, down to the last bit.
+	 */
+	FVector BCSnap(const FVector& Local, const FVector& HalfExtent)
+	{
+		const auto Snap = [](double Value, double Half)
+		{
+			const double Limit = FMath::FloorToDouble(Half * 10.0);
+			return FMath::Clamp(FMath::RoundToDouble(Value * 10.0), -Limit, Limit) / 10.0;
+		};
+		return FVector(Snap(Local.X, HalfExtent.X), Snap(Local.Y, HalfExtent.Y), Snap(Local.Z, HalfExtent.Z));
+	}
+
 	void BCFinish(UE::Geometry::FDynamicMesh3& Mesh)
 	{
 		UE::Geometry::FMeshNormals::InitializeOverlayToPerTriangleNormals(Mesh.Attributes()->PrimaryNormals());
@@ -440,15 +454,15 @@ void ABCDestructible::Smash(const FVector& WorldPoint, float Radius, const FVect
 	{
 		return;
 	}
+	// Wakes it before anything changes: otherwise the change can be taken for the state everybody already has.
+	FlushNetDormancy();
 	const UBCCombatSubsystem* Combat = GetWorld()->GetSubsystem<UBCCombatSubsystem>();
 	FBCBreak& Blow = Breaks.AddDefaulted_GetRef();
-	const FVector Local = GetActorTransform().InverseTransformPosition(WorldPoint);
-	Blow.Point = FVector(FMath::Clamp(Local.X, -HalfExtent.X, HalfExtent.X), FMath::Clamp(Local.Y, -HalfExtent.Y, HalfExtent.Y), FMath::Clamp(Local.Z, -HalfExtent.Z, HalfExtent.Z));
+	Blow.Point = BCSnap(GetActorTransform().InverseTransformPosition(WorldPoint), HalfExtent);
 	Blow.Radius = Breaks.Num() > GMaxBlows ? 100000.f : Radius;
 	Blow.Push = Push;
 	Blow.Time = Combat ? static_cast<float>(Combat->GetServerTime()) : 0.f;
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCDestructible, Breaks, this);
-	FlushNetDormancy();
 	ForceNetUpdate();
 	ApplyBreaks();
 	UBCCombatWorldComponent::Raise(GetWorld(), BCTags::Event_Combat_Broken, By, this, WorldPoint, Matter(), Radius);
@@ -465,10 +479,11 @@ void ABCDestructible::Repair()
 		Destroy();
 		return;
 	}
+	FlushNetDormancy();
 	Breaks.Reset();
 	Health = BCStartHealth(Kind);
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCDestructible, Breaks, this);
-	FlushNetDormancy();
+	ForceNetUpdate();
 	ApplyBreaks();
 }
 
@@ -494,8 +509,7 @@ void ABCDestructible::ApplyBreaks()
 	}
 	if (Shards.Num() == 0)
 	{
-		const FVector First = Breaks[0].Point;
-		// Rounded, so that every machine starts from the same number.
+		const FVector First = BCSnap(Breaks[0].Point, HalfExtent);
 		const int32 Seed = FMath::RoundToInt(First.X * 10.0) * 73856093 ^ FMath::RoundToInt(First.Y * 10.0) * 19349663 ^ FMath::RoundToInt(First.Z * 10.0) * 83492791;
 		const int32 Count = Kind == EBCBreakKind::Window ? 56 : Kind == EBCBreakKind::Wall ? 44 : Kind == EBCBreakKind::Door ? 34 : 26;
 		FBCFracture::Cut(HalfExtent, First, Seed, Count, Kind == EBCBreakKind::Window, Matter() == FName(TEXT("wood")) ? 4.f : 1.f, Shards);
@@ -516,18 +530,19 @@ void ABCDestructible::ApplyBreaks()
 	for (; Applied < Breaks.Num(); ++Applied)
 	{
 		const FBCBreak& Blow = Breaks[Applied];
+		const FVector Point = BCSnap(Blow.Point, HalfExtent);
 		const bool bAll = Blow.Radius > 50000.f;
 		TArray<int32> Falling;
 		int32 Nearest = 0;
 		for (int32 Index = 0; Index < Shards.Num(); ++Index)
 		{
-			if (FVector::DistSquared(Shards[Index].Center, Blow.Point) < FVector::DistSquared(Shards[Nearest].Center, Blow.Point))
+			if (FVector::DistSquared(Shards[Index].Center, Point) < FVector::DistSquared(Shards[Nearest].Center, Point))
 			{
 				Nearest = Index;
 			}
 			// Jagged edges stay in the frame of a shot-out window.
 			const bool bStays = bAll && Kind == EBCBreakKind::Window && Shards[Index].bHeld && (Index * 7919) % 100 < 38;
-			if (!Gone[Index] && !bStays && (bAll || FVector::DistSquared(Shards[Index].Center, Blow.Point) < FMath::Square(Blow.Radius)))
+			if (!Gone[Index] && !bStays && (bAll || FVector::DistSquared(Shards[Index].Center, Point) < FMath::Square(Blow.Radius)))
 			{
 				Gone[Index] = true;
 				Falling.Add(Index);
@@ -572,7 +587,7 @@ void ABCDestructible::ApplyBreaks()
 		}
 		if (FX && Now - Blow.Time < 2.0)
 		{
-			const FVector At = GetActorTransform().TransformPosition(Blow.Point);
+			const FVector At = GetActorTransform().TransformPosition(Point);
 			FX->Break(At, bAll ? HalfExtent : FVector(FMath::Min(static_cast<double>(Blow.Radius), HalfExtent.GetMax())), Matter(), Blow.Push);
 			for (int32 Index = 0; Index < Falling.Num() && Index < 26; ++Index)
 			{

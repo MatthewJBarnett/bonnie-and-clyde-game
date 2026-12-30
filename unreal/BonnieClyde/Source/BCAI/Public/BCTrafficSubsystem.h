@@ -43,7 +43,10 @@ public:
 	/** Shots and blasts: drivers put their foot down. */
 	void Frighten(const FVector& Position, float Radius);
 
-	APawn* SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver);
+	void GetTraffic(const FVector& Position, float Radius, TArray<FBCAITrafficCar>& Out) const;
+
+	/** Paint with alpha 0 lets the vehicle module choose. */
+	APawn* SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver, FColor Paint = FColor(0, 0, 0, 0));
 	bool DriveTo(APawn* Vehicle, const FVector& Destination, AActor* Chase, float Speed, bool bSiren);
 	void StopDriving(APawn* Vehicle);
 
@@ -151,6 +154,8 @@ private:
 	UPROPERTY(Transient) TMap<int32, TObjectPtr<ABCTrafficVisual>> Visuals;
 	UPROPERTY(Transient) TArray<TObjectPtr<ABCTrafficVisual>> Pool;
 
+	/** What was drawn last. */
+	TArray<FBCCarView> Shown;
 	TArray<FCar> Cars;
 	TArray<FDriver> Drivers;
 	TArray<FClosure> Closures;

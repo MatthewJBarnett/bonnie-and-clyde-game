@@ -1,6 +1,8 @@
 // ABCVehicle: getting in and out, keys and wires.
 #include "BCVehicle.h"
 
+#include "CollisionQueryParams.h"
+#include "CollisionShape.h"
 #include "BCEventSubsystem.h"
 #include "BCVehicleHullComponent.h"
 #include "BCVehicleSubsystem.h"

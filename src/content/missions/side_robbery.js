@@ -200,10 +200,10 @@ export default [
   setup:{hour:14,weather:'cloudy'},
   stages:[
    {type:'dialogue',with:'hattie',objective:'Hear what Hattie Yoder wants',spawn:[who('hattie','boise_church')],lines:[
-     ['hattie','You are the pair from the newspaper. Good. Stand up straight, I haven\'t long.'],
-     ['hattie','There is two hundred and twelve dollars in our safe. Tomorrow Silas Crane comes for it, and the store after. Clem means to hand it over with a receipt. My husband would thank the hangman for the rope.'],
+     ['hattie','You\'re the pair from the newspaper. Good. Stand up straight, I haven\'t long.'],
+     ['hattie','There\'s two hundred and twelve dollars in our safe. Tomorrow Silas Crane comes for it, and the store after. Clem means to hand it over with a receipt. My husband would thank the hangman for the rope.'],
      ['bonnie','You want us to steal it from you.'],['hattie','I want it to be gone. You may keep fifty. I shall find the rest behind the hymnals on Sunday, by the grace of God.'],
-     ['hattie','And you will not frighten him. Clem has a heart. The doctor drew me a picture of it. It is not a good picture.'],['clyde','Ma\'am, we never been booked before.']]},
+     ['hattie','And you won\'t frighten him. Clem has a heart. The doctor drew me a picture of it. It\'s not a good picture.'],['clyde','Ma\'am, we never been booked before.']]},
    {type:'goto',at:'boise_store',radius:7,onFoot:true,weather:'duststorm',objective:'Go to the Cimarron Mercantile. Mind the sky',music:'tension',spawn:[who('clem',In('boise_store',0,-3),{behavior:'work',health:60})],
      say:[['bonnie','Look north. That isn\'t weather. That\'s the ground standing up.'],['clyde','Well, there won\'t be witnesses.']]},
    {type:'hold_up',key:'clem',checkpoint:true,objective:'Rob Clem Yoder. Gently',failIf:[{dead:'clem'}],say:[
@@ -230,7 +230,7 @@ export default [
      {id:'fee',text:'Keep the fifty, as agreed',effects:{opinions:{hattie_yoder:18,clem_yoder:18},places:{boise_store:{priceFactor:.75}},flags:{rob_yoder_friend:true},sympathy:4,money:50}},
      {id:'keep',text:'They asked for a robbery. Keep it all',effects:{opinions:{hattie_yoder:-35,clem_yoder:-10},places:{boise_store:{priceFactor:1.3,guarded:true}},flags:{rob_yoder_cheated:true},sympathy:-12,money:212}}]},
    ...recall('yoder_end','rob_yoder_friend',
-     {with:'hattie',lines:[['hattie','You will come to the back door from now on, and you will wipe your feet. There is always coffee. We tell people it is chicory.'],['clem','April the ninth.'],['hattie','Yes, Clem.']]},
+     {with:'hattie',lines:[['hattie','You\'ll come to the back door from now on, and you\'ll wipe your feet. There\'s always coffee. We tell people it\'s chicory.'],['clem','April the ninth.'],['hattie','Yes, Clem.']]},
      {with:'hattie',lines:[['hattie','I see. Well. I did go to a robber and ask him to rob me. I suppose that was plain speaking on both sides.'],['clem','They were so civil, Hattie.']]})],
   rewards:{money:20,sympathy:2,fame:1,items:{coffee:2,groceries:1},unlock:{flags:{rob_yoder_done:true}}},
   medals:[{id:'fast',text:'Finish inside 9 minutes',test:'time<540'},{id:'whole',text:'Take no damage',test:'noDamage'},{id:'aim',text:'Accuracy over 60%',test:'accuracy>60'}],
@@ -259,7 +259,7 @@ export default [
    {type:'interact',key:'butler',prompt:'Hand over the cannoli',hold:1.5,objective:'Carry the trays to the butler',failIf:[{kills:1}],say:[['butler','Tradesmen by the kitchen. Do not address the guests. Do not address me.'],['bonnie','Yes, sir. Happy New Year, sir.'],['butler','We shall see.']]},
    {type:'sneak',at:In('dallas_mansion',-3,-5),detectors:['houseguard'],music:'speakeasy',objective:'Slip away to the study before midnight',checkpoint:true,failIf:[{kills:1}],say:[['lila','Good evening, Swiss Avenue! This one\'s for everybody whose money is safe. Both of you.']]},
    {type:'minigame',game:'safecrack',opts:{difficulty:3,label:'Whitlock\'s study safe',timeLimit:90},objective:'Open the study safe while Lila holds the note'},
-   {type:'dialogue',objective:'The safe is all but empty',spawn:[ped('constance','woman_town','Constance Whitlock',In('dallas_mansion',-1,-4))],lines:[
+   {type:'dialogue',objective:'The safe is all but empty',spawn:[ped('constance','woman_town','Constance Whitlock',In('dallas_mansion',-1,-4),{resident:'constance_whitlock'})],lines:[
      ['clyde','Railroad timetable. A list of bond numbers. No pearls. No anything.'],['constance','He sold the silver at Thanksgiving. That\'s plate downstairs. I thought you should know before you strained yourselves.'],
      ['bonnie','Mrs. Whitlock. We can explain.'],['constance','Please don\'t. He\'s going to run, and he is not going to tell me. I found the timetable in October.'],
      ['constance','The pearls live in his traveling case, and it does not leave his hand. But I have sewn what I could into a coat. I meant it for myself. I find I would rather he was robbed.'],
@@ -356,7 +356,7 @@ export default [
    {type:'cutscene',title:'Downhill',shots:[
      {cam:{at:B('kansas_grain',14,4),from:[-9,1.4,7],look:B('kansas_grain',14,4),fov:32,move:[1,0,0]},dur:4,lines:[['bonnie','It moved. It MOVED. Clyde, is somebody meant to be steering?']]},
      {cam:{at:B('kansas_grain',14,4),from:[12,16,24],look:B('kansas_grain',14,4),fov:48,move:[10,3,-4]},dur:4.5,lines:[['clyde','There\'s a switch at Stringtown. If nobody throws it, she goes on to Dallas.'],['bonnie','How fast?'],['clyde','I\'d say all of it.']]}]},
-   {type:'goto',at:'stringtown_dance',radius:24,inVehicle:true,timeLimit:270,checkpoint:true,heat:1,objective:'Beat the runaway boxcar to Stringtown',music:'chase',failIf:[{character:'dead'}],say:[['bonnie','I can hear it. Why can I hear music?'],['clyde','That\'s the axles.'],['bonnie','That is not the axles. That\'s Chopin.']]},
+   {type:'goto',at:'stringtown_dance',radius:24,inVehicle:true,timeLimit:270,checkpoint:true,heat:1,objective:'Beat the runaway boxcar to Stringtown',music:'chase',failIf:[{character:'dead'}],say:[['bonnie','I can hear it. Why can I hear music?'],['clyde','That\'s the axles.'],['bonnie','That\'s not the axles. That\'s Chopin.']]},
    {type:'interact',at:F('stringtown_dance',24,8),prompt:'Throw the switch',hold:2,timeLimit:40,objective:'Throw the switch to the old siding'},
    {type:'dialogue',with:'oakes',checkpoint:true,spawn:[ped('oakes','woman_town','Mrs. Wilhelmina Harte',F('stringtown_dance',28,6),{essential:true})],lines:[
      ['oakes','You might have knocked.'],['bonnie','Ma\'am! How long have you been in there?'],
@@ -378,7 +378,7 @@ export default [
      say:[['oakes','Clement Yoder is coming behind with every wagon in the county. He has the slips. He will get it all in the wrong tents, and it will be the best night of his life.']]},
    {type:'photograph',key:'oakes',objective:'Mrs. Harte wants a photograph with the piano, for Mr. Stang',say:[['oakes','Chin up, Mr. Barrow. You are in the picture as well. Stand by the bass.']]},
    ...recall('house_end','rob_gold_shared',
-     {with:'june',spawn:[who('clem',F('relief_camp',-4,4))],lines:[['june','Nine rolls of coins turned up in nine soup bowls. I am a nurse and I saw nothing. A man in Amarillo gives twenty-six on the ounce and has bad eyesight.'],['clem','One sled, red. The Beal boy\'s fourteen now. He sat on it anyway.'],['june','There is a piano in my measles tent. Nobody is allowed to complain about it. I have made that a rule.']]},
+     {with:'june',spawn:[who('clem',F('relief_camp',-4,4))],lines:[['june','Nine rolls of coins turned up in nine soup bowls. I\'m a nurse and I saw nothing. A man in Amarillo gives twenty-six on the ounce and has bad eyesight.'],['clem','One sled, red. The Beal boy\'s fourteen now. He sat on it anyway.'],['june','There\'s a piano in my measles tent. Nobody is allowed to complain about it. I\'ve made that a rule.']]},
      {with:'june',spawn:[who('clem',F('relief_camp',-4,4))],lines:[['june','They have their beds back. I had sixty people on the ground last night and tonight I have none.'],['clem','Was there a box? Mrs. Harte said there was a box.'],['bonnie','Sheet music, Mr. Yoder.'],['june','I see. Well. Thank you for the beds.']]})],
   rewards:{money:35,sympathy:8,fame:4,items:{pie:1,silverware:1},opinions:{clem_yoder:12},places:{kansas_grain:{guarded:true}},unlock:{flags:{rob_things_home:true}}},
   medals:[{id:'beatit',text:'Finish inside 14 minutes',test:'time<840'},{id:'gentle',text:'Kill nobody',test:'noKills'},{id:'wheels',text:'Finish with the car over 70%',test:'vehicleHealth>70'}],
@@ -436,15 +436,15 @@ export default [
   setup:{hour:20,weather:'fog'},
   stages:[
    {type:'dialogue',with:'remy',objective:'Sit by Remy\'s fire',spawn:[who('remy','bayou_camp')],lines:[
-     ['remy','Thirteen years I run whiskey on this river, me. Now the President says beer is good for you. Pouf! I am a man with a boat.'],
-     ['remy','But tonight! Thirty barrels, New Orleans lager, tied up at the Red River Docks. In Joplin it is legal at one minute past twelve, and nobody there will have a drop until the trucks come. I have a buyer. He pays triple if it is there when the clock strike.'],
+     ['remy','Thirteen years I run whiskey on this river, me. Now the President says beer is good for you. Pouf! I\'m a man with a boat.'],
+     ['remy','But tonight! Thirty barrels, New Orleans lager, tied up at the Red River Docks. In Joplin it\'s legal at one minute past twelve, and nobody there will have a drop until the trucks come. I have a buyer. He pays triple if it\'s there when the clock strike.'],
      ['clyde','Whose beer is it?'],['remy','Ah, cher. In the fog, who can say?'],['bonnie','That means you know and don\'t like it.'],['remy','That means get in the truck.']]},
    {type:'goto',at:F('shreveport_docks',-14,10),radius:16,checkpoint:true,objective:'Go to the Red River Docks',music:'tension',
      spawn:[parked('dray','truck_moonshine','shreveport_docks',16),ped('dockman','worker','Dock watchman',F('shreveport_docks',4,3),{count:2,spread:10,behavior:'guard',weapon:'bat',faction:'guard'})]},
    {type:'sneak',at:B('shreveport_docks',4,-4),detectors:['dockman_0','dockman_1'],objective:'Cross the docks to the barge under the fog',failIf:[{kills:1}],say:[['remy','Walk soft. The planks, they gossip.']]},
    {type:'dialogue',with:'ruby',objective:'Somebody is sitting on the barrels',spawn:[who('ruby',B('shreveport_docks',4,-6),{weapon:'shotgun',behavior:'guard',essential:true})],lines:[
      ['ruby','That\'s close enough. This gun\'s older than I am and it goes off worse.'],['bonnie','Ruby Lamar? What are you doing in Louisiana?'],
-     ['ruby','Sitting on my life savings. Every cent I had is in these barrels, and my driver got a better offer an hour ago. Hello, Remy. I see you hiding.'],['remy','I was not hiding. I was behind.']]},
+     ['ruby','Sitting on my life savings. Every cent I had is in these barrels, and my driver got a better offer an hour ago. Hello, Remy. I see you hiding.'],['remy','I wasn\'t hiding. I was behind.']]},
    ...recall('beer_ruby','rob_miners_paid',
      {with:'ruby',lines:[['ruby','You\'re the two who put real dollars in my miners\' hands. I took money that Friday for the first time in a year. So I\'ll say it nice. Partners, or shoot me.']]},
      {with:'ruby',lines:[['ruby','I\'ve heard about you two. I never yet heard you robbed a woman who was sitting on it. Partners, or shoot me.']]}),
@@ -460,7 +460,7 @@ export default [
    {type:'enter',vehicle:'dray',objective:'Get behind the wheel',checkpoint:true},
    {type:'lose',key:'hijack_car',distance:140,objective:'Hijackers smelled the beer. Lose them, and keep the load in one piece',music:'chase',failIf:[{vehicleDestroyed:'dray'}],
      spawn:[ped('hijack','gangster','Hijacker',R('shreveport_docks',-60,5),{behavior:'drive',weapon:'shotgun',faction:'criminal'}),parked('hijack_car','buick_roadster','shreveport_docks',-60,{driver:'hijack'})],
-     say:[['remy','Not so fast on the ruts! You shake it, it will be thirty barrels of bubbles!']]},
+     say:[['remy','Not so fast on the ruts! You shake it, it\'ll be thirty barrels of bubbles!']]},
    {type:'deliver',vehicle:'dray',at:'joplin_saloon',timeLimit:420,checkpoint:true,objective:'Reach the House of Lords in Joplin before midnight',failIf:[{vehicleDestroyed:'dray'}],spawn:[who('maddox',B('joplin_saloon',2,3),{faction:'civilian',essential:true}),who('stan',F('joplin_saloon',3,3)),ped('thirsty','worker','Thirsty miner',F('joplin_saloon',5,4),{count:5,spread:5})]},
    {type:'dialogue',with:'maddox',lines:[
      ['maddox','Evening, Remy. Folks. That\'s a fine big load of evidence.'],['clyde','Remy. Your buyer is the chief of police?'],['remy','He pays very prompt!'],
@@ -474,7 +474,7 @@ export default [
      {cam:{at:B('joplin_saloon',5,4),from:[3,1.7,5],look:B('joplin_saloon',5,4),fov:36,move:[-.6,0,-.6]},dur:5.5,lines:[['oates','Well. That\'s that. Thirteen years. Do you know, I\'ve never once tasted it.'],['maddox','Percival. On the house.']]}]},
    ...recall('beer_end','rob_ruby_partner',
      {with:'ruby',spawn:[who('ruby',In('joplin_saloon',0,-4))],lines:[['ruby','Half tonight is more than the whole would have been by breakfast. The Benevolent Fund can have its third of what\'s left in the drip tray.'],['remy','And me?'],['ruby','You can wash glasses, Remy.'],['ruby','You two have a table at the back. It has no window and two doors.']]},
-     {with:'stan',lines:[['stan','Is good beer. This is Ruby\'s bar. So where is Ruby?'],['remy','She is... delayed.'],['stan','She will come home and find us drunk on her own barrels, and we paid the policeman for them. I think I have finished my glass.'],['remy','It is a sad beer, this one. I will drink it anyway.']]})],
+     {with:'stan',lines:[['stan','Is good beer. This is Ruby\'s bar. So where is Ruby?'],['remy','She is... delayed.'],['stan','She will come home and find us drunk on her own barrels, and we paid the policeman for them. I think I have finished my glass.'],['remy','It\'s a sad beer, this one. I\'ll drink it anyway.']]})],
   rewards:{money:200,sympathy:1,fame:4,items:{cigar:2},unlock:{flags:{rob_beer_done:true}}},
   medals:[{id:'load',text:'Deliver with the truck over 70%',test:'vehicleHealth>70'},{id:'peace',text:'Kill nobody',test:'noKills'},{id:'clock',text:'Finish inside 13 minutes',test:'time<780'}],
   news:{headline:'JOPLIN HAS BEER AT 12:01; BREWERY TRUCKS FIND IT DRUNK',body:'The first lawful glass of beer in southwest Missouri was served at the House of Lords one minute after midnight Friday. The second went to Mr. Percival Oates, until lately a federal dry agent, who pronounced it "bitter, but one sees the idea". Nobody could say how thirty barrels came to be there.'},
@@ -579,7 +579,7 @@ export default [
    label('burn'),
    {type:'interact',at:B('plantation_house',18,26),prompt:'Burn the ledger',hold:3,objective:'Burn the book in the old ice house',checkpoint:true,say:[['delphine','Nine years of my best handwriting.'],['clyde','They\'ll know it was you.'],['delphine','I should hope so. I have a sister in Dallas, and I am tired of reading aloud.']]},
    {type:'escort',key:'delphine',at:'shreveport_docks',heat:1,objective:'Get Delphine to Remy\'s boat at the Red River Docks',failIf:[{dead:'delphine'}],spawn:[who('remy',B('shreveport_docks',4,-4))],music:'chase',say:[['delphine','Drive as if you were paid to, Mr. Barrow.']]},
-   {type:'dialogue',with:'remy',lines:[['remy','Madame. She is a small boat, but she never asks a question.'],['delphine','Then we shall get along. Tell Odessa the hymn numbers were always the balances. She\'ll laugh, once she\'s been angry.']]},
+   {type:'dialogue',with:'remy',lines:[['remy','Madame. She\'s a small boat, but she never asks a question.'],['delphine','Then we shall get along. Tell Odessa the hymn numbers were always the balances. She\'ll laugh, once she\'s been angry.']]},
    label('leave'),
    {type:'escape',heatBelow:1,objective:'Shake anybody behind you'},
    {type:'deliver',item:'candlesticks',at:'gibsland_church',checkpoint:true,objective:'Bring the silver home to Mount Zion',spawn:[who('odessa','gibsland_church'),who('kern',F('gibsland_church',5,4),{faction:'civilian'})],music:'sorrow'},

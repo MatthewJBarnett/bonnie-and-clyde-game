@@ -1,0 +1,3870 @@
+[
+ {
+  "kind": "station",
+  "id": "bayou",
+  "call": "KBVL",
+  "name": "Bienville Calling",
+  "at": "gibsland_store",
+  "region": "louisiana",
+  "power": 50,
+  "dial": 1500,
+  "onAir": [
+   6,
+   21
+  ],
+  "character": "A microphone between the feed sacks and the post office window. Hymns, fish, funerals, swaps, and Mrs. Broussard. Reaches as far as a dog can be heard, and is believed absolutely.",
+  "voices": {
+   "Lucille Broussard": {
+    "gender": "f",
+    "note": "postmistress, breathless"
+   },
+   "Sister Odessa": {
+    "gender": "f",
+    "note": "alto, a fingertip in your ribs"
+   },
+   "Remy Thibodeaux": {
+    "gender": "m",
+    "note": "Cajun trapper; everything alive is \"she\""
+   },
+   "Rosa Canfield": {
+    "gender": "f",
+    "note": "cafe, warm, has customers waiting"
+   },
+   "Sheriff Kern": {
+    "gender": "m",
+    "note": "bass, no hurry in the world"
+   },
+   "Harmon Hale": {
+    "gender": "m",
+    "note": "deacon and farm agent, precise, mournful"
+   },
+   "Widow Pettigrew": {
+    "gender": "f",
+    "note": "eighty, deaf, armed with opinions"
+   }
+  }
+ },
+ {
+  "id": "radio_bayou_morning",
+  "station": "bayou",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Who Is Up",
+  "lines": [
+   [
+    "Lucille Broussard",
+    "Good morning, Bienville Parish, this is your own station, in back of the feed. It is six o'clock and there are eleven lamps lit, and I can tell you whose is not."
+   ],
+   [
+    "Lucille Broussard",
+    "The Methvins had company. I say no more. A grey car, or it may have been blue, went down the Sailes road at ten past four with its lights off. I was closing the curtain. But you didn't hear it from me."
+   ]
+  ],
+  "when": {
+   "hours": [
+    6,
+    9
+   ]
+  }
+ },
+ {
+  "id": "radio_bayou_swap",
+  "station": "bayou",
+  "kind": "show",
+  "genre": "notice",
+  "title": "Swap and Trade",
+  "lines": [
+   [
+    "Lucille Broussard",
+    "Mr. Cole has a plow and wants a pig. Mr. Dupree has a pig and wants a set of teeth, uppers. Mrs. Dupree says that he can want."
+   ],
+   [
+    "Lucille Broussard",
+    "Wanted, one wedding dress, to borrow, by Saturday. Do not ask me why Saturday. Offered, one cradle, hardly used, since the last seven."
+   ]
+  ],
+  "when": {
+   "hours": [
+    9,
+    12
+   ]
+  }
+ },
+ {
+  "id": "radio_bayou_funeral",
+  "station": "bayou",
+  "kind": "show",
+  "genre": "notice",
+  "title": "Announcements",
+  "lines": [
+   [
+    "Harmon Hale",
+    "The funeral of Mr. Aristide Fournet will be held at two, and not at one. At one he will still be on the ferry. Those bringing potato salad should speak to one another first. There were nine last time."
+   ],
+   [
+    "Harmon Hale",
+    "The deceased asked that no one say he was a good man. It was in the will. The family request that you say it quietly."
+   ]
+  ],
+  "when": {
+   "hours": [
+    9,
+    15
+   ]
+  }
+ },
+ {
+  "id": "radio_bayou_fish",
+  "station": "bayou",
+  "kind": "show",
+  "genre": "farm",
+  "title": "The River With Remy",
+  "lines": [
+   [
+    "Remy Thibodeaux",
+    "The catfish, she is down deep today, in the cool, thinking. You go with the liver, not the worm. The worm insults her."
+   ],
+   [
+    "Remy Thibodeaux",
+    "Red River is up two hands at the docks. The old channel by the cypress, stay out of her at night. I put a stake there. Somebody moves my stakes. Maybe me. And a game warden is sitting in the reeds at the second bend, good morning, Mr. Warden, you have your hat on crooked."
+   ]
+  ],
+  "when": {
+   "hours": [
+    6,
+    20
+   ]
+  }
+ },
+ {
+  "id": "radio_bayou_gator",
+  "station": "bayou",
+  "kind": "show",
+  "genre": "comedy",
+  "title": "Remy and the Piano",
+  "lines": [
+   [
+    "Remy Thibodeaux",
+    "People ask, is it true about the piano? I tell it one time. A lady upriver, she wants a piano. The road is out. So, pirogue! Me in the back, the piano in the front, the water like this, to here."
+   ],
+   [
+    "Remy Thibodeaux",
+    "A big gator comes alongside, twelve feet. She looks. I got one hand. So I play. I know one song. She follows me nine miles! I tell you, at the landing I took a bow, and she went away sorry it was finish."
+   ]
+  ],
+  "when": {
+   "hours": [
+    12,
+    20
+   ]
+  }
+ },
+ {
+  "id": "radio_bayou_gumbo",
+  "station": "bayou",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Rosa's Kitchen",
+  "lines": [
+   [
+    "Rosa Canfield",
+    "Rosa here, I've got five minutes and a counter full. For a gumbo you stir the flour in the fat till it's the colour of an old penny. Not a new penny. If you stop to answer the door, start over."
+   ],
+   [
+    "Rosa Canfield",
+    "If somebody hungry comes to that door, you don't start over, you just let it burn and feed them the bread. I've done it twice this week. It's how come there's no gumbo."
+   ]
+  ],
+  "when": {
+   "hours": [
+    10,
+    13
+   ]
+  }
+ },
+ {
+  "id": "radio_bayou_choir",
+  "station": "bayou",
+  "kind": "show",
+  "genre": "sermon",
+  "title": "Choir Practice, Not For Broadcast",
+  "lines": [
+   [
+    "Sister Odessa",
+    "Is that thing on? Leave it on. Let them hear what I work with. Basses! You are holding up the house. I don't want to hear about your feet."
+   ],
+   [
+    "Sister Odessa",
+    "Sopranos, that was lovely, and it was also somewhere else. From \"was blind\". And tenors, He knows you were out last night. He's not told me. I can hear it."
+   ]
+  ],
+  "when": {
+   "hours": [
+    15,
+    19
+   ]
+  }
+ },
+ {
+  "id": "radio_bayou_sermon",
+  "station": "bayou",
+  "kind": "show",
+  "genre": "sermon",
+  "title": "Sister Odessa on the Locked Door",
+  "lines": [
+   [
+    "Sister Odessa",
+    "It says, knock and it shall be opened. It does not say, knock and give your name. It does not say, knock and we will look you up. I have been a long time finding that out, and I have it on a good authority."
+   ],
+   [
+    "Sister Odessa",
+    "Somebody in this parish is going to hear a knock this week. You'll know the kind. Your heart will go to the bolt before your hand does. Which way it goes, that's the sermon."
+   ]
+  ],
+  "when": {
+   "weekday": "sun"
+  }
+ },
+ {
+  "id": "radio_bayou_sermon_two",
+  "station": "bayou",
+  "kind": "show",
+  "genre": "sermon",
+  "title": "Sister Odessa on Thirty Pieces",
+  "lines": [
+   [
+    "Sister Odessa",
+    "Everybody is sure they'd know what to do with thirty pieces of silver. Throw it back! It's easy to say with a full stomach. But I want you to think about him the night before, sitting at the table, passing the bread."
+   ],
+   [
+    "Sister Odessa",
+    "Suppose he had a boy in trouble. Suppose somebody told him, this way your boy comes home. I'm not excusing it. I'm asking you to sit by that man for one minute. Then go home and be gentle with one another."
+   ]
+  ],
+  "when": {
+   "weekday": "sun",
+   "from": "1934-03"
+  }
+ },
+ {
+  "id": "radio_bayou_farm",
+  "station": "bayou",
+  "kind": "show",
+  "genre": "farm",
+  "title": "Mr. Hale's Crop Notes",
+  "lines": [
+   [
+    "Harmon Hale",
+    "Cotton, five and three-quarter cents. It costs seven to grow it. If you grow twice as much, you will lose twice as much. I have drawn a chart. It is a short chart, and it goes down."
+   ],
+   [
+    "Harmon Hale",
+    "The boll weevil has been seen at the Benton place. He looked well."
+   ]
+  ],
+  "when": {
+   "hours": [
+    6,
+    14
+   ]
+  }
+ },
+ {
+  "id": "radio_bayou_plowup",
+  "station": "bayou",
+  "kind": "show",
+  "genre": "farm",
+  "title": "Mr. Hale on Plowing It Under",
+  "lines": [
+   [
+    "Harmon Hale",
+    "The government will pay you to plow up one row in three. I have read the pamphlet twice. You are to destroy it while it is in bloom."
+   ],
+   [
+    "Harmon Hale",
+    "I should mention the mules. They've been taught all their lives not to step on cotton, and they will not do it. You will have to lead them. I led mine. She looked round at me the whole way."
+   ]
+  ],
+  "when": {
+   "from": "1933-07",
+   "before": "1933-09"
+  }
+ },
+ {
+  "id": "radio_bayou_sheriff",
+  "station": "bayou",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Sheriff Kern Sits Down",
+  "lines": [
+   [
+    "Sheriff Kern",
+    "Evening. Nothing much. Somebody has shot the feed sign again. It didn't do anything."
+   ],
+   [
+    "Sheriff Kern",
+    "If you see a stranger, be polite. If you see him twice, feed him. If you see him three times, come by and sit with me a while, and we'll talk about something else, and I'll get the idea."
+   ]
+  ],
+  "when": {
+   "hours": [
+    16,
+    19
+   ]
+  }
+ },
+ {
+  "id": "radio_bayou_pettigrew",
+  "station": "bayou",
+  "kind": "show",
+  "genre": "talk",
+  "title": "The Widow Pettigrew's Opinion",
+  "lines": [
+   [
+    "Widow Pettigrew",
+    "Am I talking? Good. I don't hold with short hair, long cars, or the new hymnal. I am eighty years old. I was kissed by a Confederate colonel, and I didn't hold with that."
+   ],
+   [
+    "Widow Pettigrew",
+    "They say these outlaws are in love. Well! I had four husbands, and I was in love, and none of us ever needed to rob anything. We hadn't the time."
+   ]
+  ],
+  "when": {
+   "hours": [
+    13,
+    16
+   ]
+  }
+ },
+ {
+  "id": "radio_bayou_hymn",
+  "station": "bayou",
+  "kind": "song",
+  "genre": "intro",
+  "title": "From Mount Zion, With the Windows Open",
+  "lines": [
+   [
+    "Harmon Hale",
+    "We are asked for number forty-one, \"New Britain\". The wire runs from the church to the store by way of the Cole fence, so if you hear a cow, that is why."
+   ],
+   [
+    "Harmon Hale",
+    "The cow has been asked."
+   ]
+  ],
+  "when": {
+   "weekday": "sun"
+  },
+  "music": "church"
+ },
+ {
+  "id": "radio_bayou_waltz",
+  "station": "bayou",
+  "kind": "song",
+  "genre": "intro",
+  "title": "Porch Music",
+  "lines": [
+   [
+    "Lucille Broussard",
+    "Here's \"Star Service Waltz\", and it's for a couple who will be fifty years married on Sunday, and who are not speaking. He knows what he did. The whole parish knows what he did. It was the hat."
+   ],
+   [
+    "Lucille Broussard",
+    "Take her hand, Alphonse. We're all listening."
+   ]
+  ],
+  "when": {
+   "hours": [
+    17,
+    21
+   ]
+  },
+  "music": "romance"
+ },
+ {
+  "id": "radio_bayou_lament",
+  "station": "bayou",
+  "kind": "song",
+  "genre": "intro",
+  "title": "Rain on the Bayou",
+  "lines": [
+   [
+    "Remy Thibodeaux",
+    "My papa had this one on the accordion, for when somebody went in the water and didn't come up. You play it at the landing, so they know which way is the house."
+   ],
+   [
+    "Remy Thibodeaux",
+    "Don't dance to her. Take off the hat."
+   ]
+  ],
+  "when": {
+   "hours": [
+    17,
+    21
+   ]
+  },
+  "music": "sorrow"
+ },
+ {
+  "id": "radio_bayou_twostep",
+  "station": "bayou",
+  "kind": "song",
+  "genre": "intro",
+  "title": "Fais Do-Do at the Docks",
+  "lines": [
+   [
+    "Remy Thibodeaux",
+    "Saturday! Put the babies in the back room, all in one bed, and try to go home with the same number! Two fiddles, one accordion, and Jules on the spoons, he found them, they are your spoons!"
+   ]
+  ],
+  "when": {
+   "hours": [
+    16,
+    21
+   ],
+   "weekday": "sat"
+  },
+  "music": "town"
+ },
+ {
+  "id": "radio_bayou_feed_ad",
+  "station": "bayou",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Gibsland Feed and Mercantile",
+  "lines": [
+   [
+    "Lucille Broussard",
+    "This station is brought to you by this store, where I am standing. We have lamp oil, laying mash, and a hat that came by mistake from New Orleans, and that three ladies have separately told me they'd not be seen dead in. All three have been back to look at it."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_bayou_undertaker_ad",
+  "station": "bayou",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Purvis, Undertaker",
+  "lines": [
+   [
+    "Harmon Hale",
+    "Mr. Dell Purvis, of this parish. Dignity, at a fair price, with a new motor hearse."
+   ],
+   [
+    "Harmon Hale",
+    "The hearse is not to be borrowed for moving stoves. That is on the card. I read it as it is written."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_bayou_cafe_ad",
+  "station": "bayou",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Rosa's Cafe",
+  "lines": [
+   [
+    "Rosa Canfield",
+    "Plate lunch, a quarter. Coffee, a nickel, and the second one's free if you're waiting on somebody. I had a girl in that window seat last week who had three. I didn't charge her for any. She was writing something down."
+   ],
+   [
+    "Rosa Canfield",
+    "Pie's whatever's on the tree."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_bayou_lost_dog",
+  "station": "bayou",
+  "kind": "bulletin",
+  "genre": "notice",
+  "title": "Lost, One Hound",
+  "lines": [
+   [
+    "Lucille Broussard",
+    "Lost, one hound, brown, answers to Senator. Last seen going into the marsh after nothing, very loudly. Mr. Dupree offers a dollar for him, and another dollar if you would keep him till Monday."
+   ]
+  ],
+  "when": {
+   "hours": [
+    7,
+    18
+   ]
+  }
+ },
+ {
+  "id": "radio_bayou_flood",
+  "station": "bayou",
+  "kind": "bulletin",
+  "genre": "weather",
+  "title": "High Water",
+  "lines": [
+   [
+    "Sheriff Kern",
+    "The creek is over the Sailes road at the low place. It looks to be six inches. It's four feet. Mr. Dupree can show you where, he's sitting on his car."
+   ],
+   [
+    "Sheriff Kern",
+    "Church is open and dry. Bring your chickens, Sister Odessa says, but they're to sit at the back."
+   ]
+  ],
+  "when": {
+   "weather": "rain"
+  }
+ },
+ {
+  "id": "radio_bayou_purvis_news",
+  "station": "bayou",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Mr. Purvis and Miss Lane Return",
+  "lines": [
+   [
+    "Lucille Broussard",
+    "They're back! Mr. Purvis the undertaker, and Miss Sophie Lane, taken by the Barrow gang in Miss Lane's own car, and let out at the far end of nowhere in the dark! They played cards!"
+   ],
+   [
+    "Lucille Broussard",
+    "And when he told that girl what he did for a living, do you know what she said? She laughed, and she said when the time came, would he do the work. He told me so himself. He wasn't laughing."
+   ]
+  ],
+  "when": {
+   "after": "st_18_undertaker",
+   "before": "1933-06"
+  }
+ },
+ {
+  "id": "radio_bayou_quiet_couple",
+  "station": "bayou",
+  "kind": "bulletin",
+  "genre": "notice",
+  "title": "New People by the Lake",
+  "lines": [
+   [
+    "Lucille Broussard",
+    "There's a young couple taken the old place by Black Lake. She bought soap, thread and a magazine. He carried it all, and held the door, and he looked at the street the entire time."
+   ],
+   [
+    "Lucille Broussard",
+    "She said that it was the prettiest place she ever lived. I went to say something about it at the time, and then I found I'd something in my eye. I don't know who they are. I'm sure none of us does."
+   ]
+  ],
+  "when": {
+   "from": "1934-05",
+   "before": "1934-05-23",
+   "hours": [
+    9,
+    19
+   ]
+  }
+ },
+ {
+  "id": "radio_bayou_sailes",
+  "station": "bayou",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "There Will Be No Swap and Trade Today",
+  "lines": [
+   [
+    "Lucille Broussard",
+    "This is Lucille. I have the news, and I'm not going to tell it. You all heard it. You could hear it from the church."
+   ],
+   [
+    "Lucille Broussard",
+    "There's a line of cars from here to the parish line. They've eaten Rosa out of bread. A man offered me a dollar for the pencil that she used. I told him I hadn't got it. I've got it."
+   ],
+   [
+    "sound",
+    "a drawer, shut slowly"
+   ]
+  ],
+  "when": {
+   "after": "st_33_sailes_road"
+  }
+ },
+ {
+  "id": "radio_bayou_off",
+  "station": "bayou",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Lamps Out in Bienville",
+  "lines": [
+   [
+    "Sister Odessa",
+    "It's nine o'clock, and Mrs. Broussard has gone to look out of her window, so I am closing up. Lord, watch over the ones on the road, and the ones waiting up for them, and the ones waiting up for them with a gun."
+   ],
+   [
+    "Sister Odessa",
+    "And whoever has my second-best pot, He sees you. Goodnight."
+   ]
+  ],
+  "when": {
+   "hours": [
+    20,
+    21
+   ]
+  }
+ },
+ {
+  "kind": "station",
+  "id": "border",
+  "call": "XEDK",
+  "name": "The Border Station",
+  "at": "radio_mast",
+  "region": "oklahoma",
+  "power": 100000,
+  "dial": 735,
+  "onAir": [
+   0,
+   24
+  ],
+  "character": "Loud, shameless, everywhere. Sells health to the sick and badges to the lonely. After midnight Sparks has it to himself, and it becomes the best station in America.",
+  "voices": {
+   "Hobart Crail": {
+    "gender": "m",
+    "note": "station manager, warm butter over a cash register"
+   },
+   "Aunt Dorcas": {
+    "gender": "f",
+    "note": "Maud Ketchum; the warmest voice on the Plains"
+   },
+   "Colonel Tarrant": {
+    "gender": "m",
+    "note": "manhunts by mail, brass band in the throat"
+   },
+   "Sparks Delgado": {
+    "gender": "m",
+    "note": "engineer, night, quick and delighted"
+   },
+   "Madame Zelda": {
+    "gender": "f",
+    "note": "fortunes, Omaha under the Budapest"
+   },
+   "Dr. Purcell": {
+    "gender": "m",
+    "note": "no kind of doctor"
+   },
+   "Man from Guymon": {
+    "gender": "m",
+    "note": "reads his testimonial off a card"
+   }
+  }
+ },
+ {
+  "id": "radio_border_ident",
+  "station": "border",
+  "kind": "show",
+  "genre": "talk",
+  "title": "A Hundred Thousand Watts",
+  "lines": [
+   [
+    "Hobart Crail",
+    "This is X-E-D-K, the Border Station, one hundred thousand watts. Birds have been known to fall. Friends, if you can hear me in Saskatchewan, wave."
+   ],
+   [
+    "Hobart Crail",
+    "A gentleman in Nebraska writes that he receives us on his barbed wire. A lady in Amarillo hears us in her bed springs. We ask that lady to send one dollar like everybody else."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_border_crystals",
+  "station": "border",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Dr. Purcell's Vitality Crystals",
+  "lines": [
+   [
+    "Hobart Crail",
+    "Are you tired? Are you tired of being tired? Dr. Purcell is standing here in a white coat."
+   ],
+   [
+    "Dr. Purcell",
+    "I am."
+   ],
+   [
+    "Hobart Crail",
+    "Doctor, what is in the Crystals?"
+   ],
+   [
+    "Dr. Purcell",
+    "Vitality."
+   ],
+   [
+    "Hobart Crail",
+    "There you have it, from a man of science. One dollar, postpaid. Not to be taken with water, or without it. Address your envelope to Crystals, care of this station."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_border_crystals_two",
+  "station": "border",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "A Grateful User Speaks",
+  "lines": [
+   [
+    "Hobart Crail",
+    "With us tonight is a gentleman from Guymon who took the Crystals for thirty days."
+   ],
+   [
+    "Man from Guymon",
+    "\"Before the Crystals I could not lift my arm. Now I can lift it and put it down.\" Full stop."
+   ],
+   [
+    "Hobart Crail",
+    "You need not read the full stop, sir."
+   ],
+   [
+    "Man from Guymon",
+    "\"I paid for this of my own free will.\" Who wrote this?"
+   ],
+   [
+    "Hobart Crail",
+    "One dollar, friends, postpaid!"
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_border_tonic",
+  "station": "border",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Crail's Liver Tonic",
+  "lines": [
+   [
+    "Hobart Crail",
+    "Your liver never complains, does it? It is too polite. It lies there in the dark, doing its best. When did you last thank it?"
+   ],
+   [
+    "Hobart Crail",
+    "Crail's Liver Tonic. The government has asked us not to say what it does. So write and ask, friends, and we will tell you privately."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_border_chicks",
+  "station": "border",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "One Hundred Baby Chicks",
+  "lines": [
+   [
+    "Hobart Crail",
+    "One hundred live baby chicks for two dollars and ninety-five cents. We do not say what kind. We do not say which are hens. We say one hundred, and we say live, and that is as of the moment the lid goes on."
+   ]
+  ],
+  "when": {
+   "months": [
+    2,
+    5
+   ]
+  }
+ },
+ {
+  "id": "radio_border_tarrant_open",
+  "station": "border",
+  "kind": "show",
+  "genre": "drama",
+  "title": "The Manhunt Hour",
+  "lines": [
+   [
+    "sound",
+    "a police siren, wound by hand"
+   ],
+   [
+    "Colonel Tarrant",
+    "Possemen! This is Colonel Beau Tarrant. Lock your door. Now unlock it, and go out and look. Somewhere tonight a stolen Ford is running dark. Is it running past YOU?"
+   ],
+   [
+    "Colonel Tarrant",
+    "One dollar makes you a Deputy of the Air. You receive the tin badge, the whistle, and the Confidential Map. Print your address clearly. Print the hours that you are at home."
+   ]
+  ],
+  "when": {
+   "hours": [
+    18,
+    19
+   ],
+   "from": "1932-10",
+   "before": "1933-12"
+  }
+ },
+ {
+  "id": "radio_border_tarrant_letters",
+  "station": "border",
+  "kind": "show",
+  "genre": "talk",
+  "title": "The Colonel's Mail",
+  "lines": [
+   [
+    "Colonel Tarrant",
+    "Posseman Number 88, of Liberal, Kansas, has arrested his brother-in-law. Well done, 88. Number 140 has blown the whistle and wishes to know what happens next. Blow it again, sir."
+   ],
+   [
+    "Colonel Tarrant",
+    "Number 212 asks, is he allowed to shoot? Number 212, my lawyer is in the room, and he is shaking his head, and he is a very slow, sad-looking man. No."
+   ]
+  ],
+  "when": {
+   "hours": [
+    18,
+    19
+   ],
+   "from": "1932-11",
+   "before": "1933-12"
+  }
+ },
+ {
+  "id": "radio_border_tarrant_sleep",
+  "station": "border",
+  "kind": "show",
+  "genre": "drama",
+  "title": "Where They Slept Last Night",
+  "lines": [
+   [
+    "Colonel Tarrant",
+    "I have it from a source I may not name that the Barrow gang slept last night in a haystack, ate a raw goose, and laughed until dawn. I have it from a second source that they slept in the Governor's own barn."
+   ],
+   [
+    "Colonel Tarrant",
+    "Which is true? Possemen, both! That is the kind of people we are dealing with!"
+   ]
+  ],
+  "when": {
+   "hours": [
+    18,
+    19
+   ],
+   "from": "1933-02",
+   "before": "1933-12"
+  }
+ },
+ {
+  "id": "radio_border_dorcas_pudding",
+  "station": "border",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Aunt Dorcas' Recipe Hour",
+  "lines": [
+   [
+    "Aunt Dorcas",
+    "Good afternoon, my dears. Have you washed your hands? Take up your pencils. Today we have a Plain Sponge for a small gathering."
+   ],
+   [
+    "Aunt Dorcas",
+    "Take two eggs. Not three. We all know what happened when somebody took three. Beat them on the north side of the bowl. Fold in the flour at nine o'clock, gently, and do not look back."
+   ],
+   [
+    "Aunt Dorcas",
+    "If a gentleman comes to the door while it is rising, turn off the oven, and turn off the light."
+   ]
+  ],
+  "when": {
+   "hours": [
+    16,
+    17
+   ]
+  }
+ },
+ {
+  "id": "radio_border_dorcas_letters",
+  "station": "border",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Aunt Dorcas Answers",
+  "lines": [
+   [
+    "Aunt Dorcas",
+    "Mrs. T. of Dodge City writes, \"Dear Auntie, my biscuits came out like slate.\" So did mine, dear. We must be brave. Have you a husband? Has he a roof that wants mending?"
+   ],
+   [
+    "Aunt Dorcas",
+    "A reverend gentleman asks again about dumplings. I can only repeat, sir: smaller. And a nephew in the Ozarks asks if the molasses is late. It is, dear. It is stuck at the bridge. Use the other bridge."
+   ]
+  ],
+  "when": {
+   "hours": [
+    16,
+    17
+   ]
+  }
+ },
+ {
+  "id": "radio_border_dorcas_christmas",
+  "station": "border",
+  "kind": "show",
+  "genre": "talk",
+  "title": "A Christmas Cake From Auntie",
+  "lines": [
+   [
+    "Aunt Dorcas",
+    "It is fruit cake weather, my dears. You want a pound of raisins, a pound of currants, and a quart of what your doctor recommends. Pour half upon the cake."
+   ],
+   [
+    "Aunt Dorcas",
+    "If you are alone at the table this year, set the other place anyway. I do. One needn't say who it is for. Then cut two slices, and see how you feel by evening."
+   ]
+  ],
+  "when": {
+   "hours": [
+    16,
+    17
+   ],
+   "months": [
+    12,
+    12
+   ]
+  }
+ },
+ {
+  "id": "radio_border_zelda",
+  "station": "border",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Madame Zelda Sees",
+  "lines": [
+   [
+    "Madame Zelda",
+    "I see water. I see a letter with money in it, going out. You who are listening in the kitchen with one shoe off: he is not coming back, darling, and the shoe wants a new heel."
+   ],
+   [
+    "Madame Zelda",
+    "For a private reading send one dollar and the date of your birth. If you do not know the date of your birth, send two dollars, and I will."
+   ]
+  ],
+  "when": {
+   "hours": [
+    20,
+    23
+   ]
+  }
+ },
+ {
+  "id": "radio_border_zelda_two",
+  "station": "border",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Madame Zelda Answers Three Questions",
+  "lines": [
+   [
+    "Madame Zelda",
+    "To the gentleman in Abilene: under the porch, in the coffee can, and your wife knows. To R. J. in Joplin: no. To the young woman who did not sign her name."
+   ],
+   [
+    "Madame Zelda",
+    "I turned up three cards for you, darling, and I turned them down again. Go and see your mother. That one is free."
+   ]
+  ],
+  "when": {
+   "hours": [
+    20,
+    23
+   ]
+  }
+ },
+ {
+  "id": "radio_border_sparks_midnight",
+  "station": "border",
+  "kind": "show",
+  "genre": "talk",
+  "title": "After the Boss Goes Home",
+  "lines": [
+   [
+    "Sparks Delgado",
+    "It's midnight, he's gone, I've got the keys. Hello, everyone. This is the part of the station with nothing for sale."
+   ],
+   [
+    "Sparks Delgado",
+    "Who's up? Lighthouse, I know you are. Hello to the baker in Wichita. Hello to the lady who writes in pencil. There's a fellow in Winnipeg with snow up to his aerial, and he wants something slow. So do I. Turn your lamp down, we'll save on kerosene together."
+   ]
+  ],
+  "when": {
+   "hours": [
+    0,
+    3
+   ]
+  }
+ },
+ {
+  "id": "radio_border_sparks_waltz",
+  "station": "border",
+  "kind": "song",
+  "genre": "intro",
+  "title": "For Thursday's Lady",
+  "lines": [
+   [
+    "Sparks Delgado",
+    "This is for the lady who asks for the same waltz every week, on ruled paper, with the pages numbered. Four of four, ma'am. I got them all."
+   ],
+   [
+    "Sparks Delgado",
+    "It's called \"Star Service Waltz\". Nobody knows who wrote it. I think somebody who pumped gas and was in love, and I think it was raining."
+   ]
+  ],
+  "when": {
+   "hours": [
+    21,
+    3
+   ]
+  },
+  "music": "romance"
+ },
+ {
+  "id": "radio_border_sparks_blues",
+  "station": "border",
+  "kind": "song",
+  "genre": "intro",
+  "title": "Deep End of the Dial",
+  "lines": [
+   [
+    "Sparks Delgado",
+    "Mr. Crail says I'm not to play this one before midnight. I said, what about after? He'd already hung up. So I took that for a yes."
+   ],
+   [
+    "Sparks Delgado",
+    "\"Trinity Bottoms Blues\". Turn it up. If anyone knocks, tell them it's static."
+   ]
+  ],
+  "when": {
+   "hours": [
+    23,
+    4
+   ]
+  },
+  "music": "blues"
+ },
+ {
+  "id": "radio_border_sparks_two",
+  "station": "border",
+  "kind": "song",
+  "genre": "intro",
+  "title": "For Two Folks in a Hurry",
+  "lines": [
+   [
+    "Sparks Delgado",
+    "I had a request pushed under the studio door. No name. It says \"something for driving, and if there are police behind us, something faster\". The handwriting's lovely."
+   ],
+   [
+    "Sparks Delgado",
+    "So here's \"Dust and Gasoline\", for two folks in a hurry. If you're the fellows behind them, it's for you, too. Drive careful, all of you."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    4
+   ],
+   "after": "st_18_undertaker"
+  },
+  "music": "explore"
+ },
+ {
+  "id": "radio_border_crystal_orch",
+  "station": "border",
+  "kind": "song",
+  "genre": "intro",
+  "title": "From the Crystal Ballroom",
+  "lines": [
+   [
+    "Hobart Crail",
+    "We take you now to the ballroom of the Hotel Crystal, where couples are gliding beneath a chandelier of a thousand lights."
+   ],
+   [
+    "Hobart Crail",
+    "It is a record, friends, and there are four of us in a shed. But is it any less a chandelier? The orchestra will play \"Elm Street Rag\"."
+   ]
+  ],
+  "when": {
+   "hours": [
+    19,
+    23
+   ]
+  },
+  "music": "town"
+ },
+ {
+  "id": "radio_border_hymn_for_sale",
+  "station": "border",
+  "kind": "song",
+  "genre": "intro",
+  "title": "Sacred Interlude",
+  "lines": [
+   [
+    "Hobart Crail",
+    "It is Sunday, and commerce is stilled. We pause for the old tune New Britain. You will find it does not need anything added."
+   ],
+   [
+    "Hobart Crail",
+    "We have added a harp. And to remember this hymn always, an autographed picture of its author, one dollar. I'm told he has passed on. That's why there are only a few left."
+   ]
+  ],
+  "when": {
+   "weekday": "sun"
+  },
+  "music": "church"
+ },
+ {
+  "id": "radio_border_bird_news",
+  "station": "border",
+  "kind": "bulletin",
+  "genre": "notice",
+  "title": "Nature Notes",
+  "lines": [
+   [
+    "Sparks Delgado",
+    "A nature note, folks, just a nature note. Two bluebirds were seen today, flying north. There are nine crows on the bridge at Wellington, sitting very still."
+   ],
+   [
+    "Sparks Delgado",
+    "If I were a bluebird, I'd think about the farm road. That's all. I just like birds."
+   ]
+  ],
+  "when": {
+   "hours": [
+    18,
+    24
+   ],
+   "after": "st_12_red_lamp"
+  }
+ },
+ {
+  "id": "radio_border_dust_static",
+  "station": "border",
+  "kind": "bulletin",
+  "genre": "weather",
+  "title": "Please Do Not Touch Your Fence",
+  "lines": [
+   [
+    "Sparks Delgado",
+    "Listen, it's charging the wires out here. I lit a bulb off a fence. If you've got to touch your car, drag a chain from it first. Don't shake hands with anybody. Wave."
+   ],
+   [
+    "Sparks Delgado",
+    "If you're out in it and you can hear this, the mast is on your left with blue fire on it. Come toward the pretty thing. There's coffee."
+   ]
+  ],
+  "when": {
+   "weather": "duststorm"
+  }
+ },
+ {
+  "id": "radio_border_bank_holiday",
+  "station": "border",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "All Banks Closed",
+  "lines": [
+   [
+    "Hobart Crail",
+    "By order of the new President, every bank in the nation is closed. Every one. We are asked to tell you to remain calm."
+   ],
+   [
+    "Hobart Crail",
+    "I'm to go on and sell you something now. I had it here. Friends, who has got a dollar? No. Put it in your shoe. Here's a band."
+   ]
+  ],
+  "when": {
+   "from": "1933-03-06",
+   "before": "1933-03-15"
+  }
+ },
+ {
+  "id": "radio_border_repeal",
+  "station": "border",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Utah Makes Thirty-Six",
+  "lines": [
+   [
+    "Hobart Crail",
+    "Flash! Utah has voted, and national Prohibition is dead at the age of thirteen. Oklahoma listeners will please remember that they are in Oklahoma."
+   ],
+   [
+    "Sparks Delgado",
+    "Mr. Crail, the glass is for the water."
+   ],
+   [
+    "Hobart Crail",
+    "It's a historic glass, Sparks. Play something loud."
+   ]
+  ],
+  "when": {
+   "from": "1933-12-05",
+   "before": "1933-12-12"
+  }
+ },
+ {
+  "id": "radio_border_lone_letter",
+  "station": "border",
+  "kind": "show",
+  "genre": "talk",
+  "title": "A Letter From the Lighthouse",
+  "lines": [
+   [
+    "Sparks Delgado",
+    "I'll read you this. \"Dear Station. There are two of us on the rock, and we stopped speaking in August. You played a tune on Tuesday, and he tapped his foot, and I tapped mine. He has now passed the salt.\""
+   ],
+   [
+    "Sparks Delgado",
+    "Well, that's worth a hundred thousand watts. Good morning, fellows. Here's another one with a beat."
+   ]
+  ],
+  "when": {
+   "hours": [
+    1,
+    4
+   ]
+  }
+ },
+ {
+  "id": "radio_border_signoff",
+  "station": "border",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "The Night After",
+  "lines": [
+   [
+    "Sparks Delgado",
+    "They had me read it at six, with the hog prices on either side. I read it. It's what the job is."
+   ],
+   [
+    "Sparks Delgado",
+    "I've got a slip of paper here from last summer. \"Something for driving.\" I kept it, I don't know why. I'm going to leave the microphone open a minute and not say anything, and you can hear the wind we have out here."
+   ],
+   [
+    "sound",
+    "wind in the guy wires, a full minute"
+   ]
+  ],
+  "when": {
+   "after": "st_33_sailes_road",
+   "hours": [
+    21,
+    4
+   ]
+  }
+ },
+ {
+  "kind": "station",
+  "id": "elm",
+  "call": "KELM",
+  "name": "Elm Street After Ten",
+  "at": "dallas_jazz",
+  "region": "texas",
+  "power": 250,
+  "dial": 1310,
+  "onAir": [
+   10,
+   3
+  ],
+  "character": "By day a sleepy little station that plays organ records. At ten every night the owner goes home, and Moses Tate, who pays cash for the hours, hands the microphone to Deep Ellum. The best music on the dial, and the only news that asks who was hurt.",
+  "voices": {
+   "Lucius Bright": {
+    "gender": "m",
+    "note": "night announcer, Pullman porter by day; velvet, unhurried, knows every town on the line"
+   },
+   "Moses Tate": {
+    "gender": "m",
+    "note": "barber, soft and amused"
+   },
+   "Deacon Shaw": {
+    "gender": "m",
+    "note": "tenor sax, few words, all of them polite"
+   },
+   "Lila Fontaine": {
+    "gender": "f",
+    "note": "low, unhurried"
+   },
+   "Bessie Tate": {
+    "gender": "f",
+    "note": "market stall, Sunday hat, will not be hurried"
+   },
+   "Pearl Washington": {
+    "gender": "f",
+    "note": "juke joint, laughs before the joke"
+   },
+   "Pastor Greer": {
+    "gender": "m",
+    "note": "Eli Greer of Eagle Ford Chapel, plain as bread"
+   },
+   "Mr. Dudley": {
+    "gender": "m",
+    "note": "daytime organ man, damp"
+   }
+  }
+ },
+ {
+  "id": "radio_elm_open",
+  "station": "elm",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Ten O'Clock",
+  "lines": [
+   [
+    "Lucius Bright",
+    "It is ten o'clock, the owner has gone home, and the organ has been covered with a sheet. Good evening. This is K-E-L-M, Elm Street After Ten."
+   ],
+   [
+    "Lucius Bright",
+    "My name is Lucius Bright. By day I carry bags on the Sunshine Special, and I have been called George by three thousand people. By night I have the microphone. It has never once called me George."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    23
+   ]
+  }
+ },
+ {
+  "id": "radio_elm_organ",
+  "station": "elm",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Organ Reveries With Mr. Dudley",
+  "lines": [
+   [
+    "Mr. Dudley",
+    "That was \"Autumn Leaves the Garden\". I shall now play \"The Garden in Autumn\". It is not dissimilar."
+   ],
+   [
+    "Mr. Dudley",
+    "Listeners write to ask what goes on here after ten at night. I could not say. I only know that every morning the piano is warm."
+   ]
+  ],
+  "when": {
+   "hours": [
+    10,
+    17
+   ]
+  }
+ },
+ {
+  "id": "radio_elm_barber",
+  "station": "elm",
+  "kind": "show",
+  "genre": "talk",
+  "title": "The Barber's Chair, One",
+  "lines": [
+   [
+    "Moses Tate",
+    "A man came in Tuesday and told me with his eyes shut that he had never been so happy. I said, sir, that is the towel. He thought about it. He said, then leave the towel."
+   ],
+   [
+    "Moses Tate",
+    "I leave the towel on for anybody who needs it. There's no charge past the first ten minutes. Some of you have been working since four this morning. Consider this the towel."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    24
+   ]
+  }
+ },
+ {
+  "id": "radio_elm_barber_two",
+  "station": "elm",
+  "kind": "show",
+  "genre": "talk",
+  "title": "The Barber's Chair, Two",
+  "lines": [
+   [
+    "Moses Tate",
+    "People ask what I hear. I hear that cotton is down and rent is up. I hear a certain captain has a new car. I hear a man say \"I'm not afraid of him\" in a voice so low I had to stop the razor."
+   ],
+   [
+    "Moses Tate",
+    "I don't repeat any of it. I only mention that I hear it. Goodnight, Captain. I know you listen."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    24
+   ]
+  }
+ },
+ {
+  "id": "radio_elm_barber_three",
+  "station": "elm",
+  "kind": "show",
+  "genre": "talk",
+  "title": "The Barber's Chair, Three",
+  "lines": [
+   [
+    "Moses Tate",
+    "They used to sit in my chair and tell it like a picture show. The fast car, the poem, the bank. I laughed, too. I am not going to say I didn't."
+   ],
+   [
+    "Moses Tate",
+    "Tonight a man sat down who'd known one of those patrolmen. He didn't tell it like a picture show. I shaved him, and I charged him nothing, and neither of us could think of a joke."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    24
+   ],
+   "from": "1934-04"
+  }
+ },
+ {
+  "id": "radio_elm_bessie",
+  "station": "elm",
+  "kind": "show",
+  "genre": "farm",
+  "title": "Mrs. Tate's Market Report",
+  "lines": [
+   [
+    "Bessie Tate",
+    "Peaches are four cents and worth five. Okra is good. Do not buy the tomatoes from the man with the red truck. I am not going to say why. Turn one over."
+   ],
+   [
+    "Bessie Tate",
+    "Eggs, a dime a dozen. If you haven't got a dime, come at closing, when I am careless with my counting. I am careless every day at six, and I expect to see that boy with the wagon."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    23
+   ]
+  }
+ },
+ {
+  "id": "radio_elm_porter",
+  "station": "elm",
+  "kind": "show",
+  "genre": "talk",
+  "title": "News From Down the Line",
+  "lines": [
+   [
+    "Lucius Bright",
+    "A porter hears things between here and Chicago. A lady in Hearne has had her baby, and he is named for the train. A family that left Marshall in June has got as far as Gary and says there's no work there, either, but there's snow, and it's free."
+   ],
+   [
+    "Lucius Bright",
+    "If you have a message for anybody along the line, leave it with the barber. I go up Thursday. I carry it in my cap, and there is no stamp on it."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    2
+   ]
+  }
+ },
+ {
+  "id": "radio_elm_lost_kin",
+  "station": "elm",
+  "kind": "show",
+  "genre": "notice",
+  "title": "Has Anyone Seen",
+  "lines": [
+   [
+    "Lucius Bright",
+    "We read these every Wednesday. Mrs. Ola Gibbs is looking for her brother, Turner, tall, who went to the oil field in March. He whistles."
+   ],
+   [
+    "Lucius Bright",
+    "A family now in Fort Worth is looking for the aunt who raised them. Her name was Sister. That's all they ever called her. She had a blue door. If you had a blue door, come to the barber's."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    24
+   ]
+  }
+ },
+ {
+  "id": "radio_elm_sermon_greer",
+  "station": "elm",
+  "kind": "show",
+  "genre": "sermon",
+  "title": "Pastor Greer, Without Notes",
+  "lines": [
+   [
+    "Pastor Greer",
+    "I had a sermon on patience. Then on Friday I watched a woman wait six hours for a sack of flour, with a baby on her hip, and she did not raise her voice. So I have nothing to teach on patience."
+   ],
+   [
+    "Pastor Greer",
+    "I will speak to those who had the flour. You knew it was six hours. You could see the line from where you sat. The Lord fed five thousand, and nowhere is it written that He made them fill out a card."
+   ]
+  ],
+  "when": {
+   "weekday": "sun"
+  }
+ },
+ {
+  "id": "radio_elm_sermon_greer_two",
+  "station": "elm",
+  "kind": "show",
+  "genre": "sermon",
+  "title": "Pastor Greer on the Two Thieves",
+  "lines": [
+   [
+    "Pastor Greer",
+    "There were two thieves up there with Him. People are asking me about thieves just now, for some reason. One of them mocked. One of them said, remember me."
+   ],
+   [
+    "Pastor Greer",
+    "I have buried men the thieves killed, and I have eaten bread that thieves left on my step. I can't make it come out even. I think that's why there were two."
+   ]
+  ],
+  "when": {
+   "weekday": "sun"
+  }
+ },
+ {
+  "id": "radio_elm_lila_blues",
+  "station": "elm",
+  "kind": "song",
+  "genre": "intro",
+  "title": "Miss Lila Fontaine, One in the Morning",
+  "lines": [
+   [
+    "Lila Fontaine",
+    "I sang this at ten o'clock uptown for people who were eating. That was a different song, it only had the same words."
+   ],
+   [
+    "Lila Fontaine",
+    "Now it's one, and everybody here has got their shoes off. This is \"Trinity Bottoms Blues\". Deacon, don't be careful."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    3
+   ]
+  },
+  "music": "blues"
+ },
+ {
+  "id": "radio_elm_deacon",
+  "station": "elm",
+  "kind": "song",
+  "genre": "intro",
+  "title": "Deacon Shaw Says Eleven Words",
+  "lines": [
+   [
+    "Lucius Bright",
+    "Deacon Shaw is here with the horn. Deacon, will you tell the listeners about this next number?"
+   ],
+   [
+    "Deacon Shaw",
+    "It's called \"Blue Lantern Stomp\". It goes like this. Excuse me."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    3
+   ]
+  },
+  "music": "speakeasy"
+ },
+ {
+  "id": "radio_elm_rag_right",
+  "station": "elm",
+  "kind": "song",
+  "genre": "intro",
+  "title": "How It Really Goes",
+  "lines": [
+   [
+    "Lucius Bright",
+    "Some of you heard this at lunchtime on a larger station, played by three gentlemen in a hotel. They were very brave."
+   ],
+   [
+    "Lucius Bright",
+    "This is \"Elm Street Rag\", as played by the man whose left hand it was written for. Mind the lamp."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    2
+   ]
+  },
+  "music": "town"
+ },
+ {
+  "id": "radio_elm_hymn",
+  "station": "elm",
+  "kind": "song",
+  "genre": "intro",
+  "title": "Sunday, Late",
+  "lines": [
+   [
+    "Lucius Bright",
+    "My grandmother could not read. She had this one from her mother, who had it in a field, and wasn't meant to be singing at all. \"New Britain\". Some of you call it something else."
+   ],
+   [
+    "Lucius Bright",
+    "No choir tonight. It is one horn in an empty room, with the door open to the street."
+   ]
+  ],
+  "when": {
+   "weekday": "sun"
+  },
+  "music": "church"
+ },
+ {
+  "id": "radio_elm_requests",
+  "station": "elm",
+  "kind": "song",
+  "genre": "intro",
+  "title": "Pushed Under the Door",
+  "lines": [
+   [
+    "Lucius Bright",
+    "We've a note here. \"To the girl at the cotton gin with the yellow scarf. I was the one who fell off the wagon.\" It's not signed. Sir, I believe that she knows."
+   ],
+   [
+    "Lucius Bright",
+    "For the yellow scarf, \"Star Service Waltz\"."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    3
+   ]
+  },
+  "music": "romance"
+ },
+ {
+  "id": "radio_elm_tate_ad",
+  "station": "elm",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Crowdus Street Barber",
+  "lines": [
+   [
+    "Lucius Bright",
+    "This hour is paid for by the Crowdus Street Barber. A shave, a trim, and the correct version of events."
+   ],
+   [
+    "Moses Tate",
+    "We're open at seven. If you've got a funeral or a job to see about, tell me which, and there's no charge. I need to know which only so I know how to do the parting."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_elm_juke_ad",
+  "station": "elm",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Pearl's",
+  "lines": [
+   [
+    "Pearl Washington",
+    "Ha! You're lost, aren't you? Everybody's lost the first time. Go down past the river, and when you think you've gone wrong, you're close. If you can hear a piano, you're here."
+   ],
+   [
+    "Pearl Washington",
+    "Catfish Friday. No knives, no preachers before midnight, and if you break a chair, you sit on the broken one till you've mended it."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    3
+   ]
+  }
+ },
+ {
+  "id": "radio_elm_burial_ad",
+  "station": "elm",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "The Burial Society",
+  "lines": [
+   [
+    "Bessie Tate",
+    "Ten cents a week to the Ladies' Burial Society. I know it's not a cheerful subject for the radio. But nobody on this street is going to be put down by the county in a box with a number, not while I've got a pencil."
+   ],
+   [
+    "Bessie Tate",
+    "And there's cake at the meetings. I should have started with the cake."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_elm_courier_ad",
+  "station": "elm",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "The Crowdus Street Courier",
+  "lines": [
+   [
+    "Lucius Bright",
+    "The Crowdus Street Courier. Five cents, every Thursday. When you have read what happened in the other papers, read what happened."
+   ],
+   [
+    "Lucius Bright",
+    "The last issue was taken off the stands by persons in uniform. We thank them for the interest, and there are more at the barber's, under the towels."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_elm_held",
+  "station": "elm",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Names of Those Held Tonight",
+  "lines": [
+   [
+    "Lucius Bright",
+    "At this hour we read the names of men picked up today, because no one telephones the families. Turner Gibbs. He's been found, Mrs. Gibbs, he is downtown. Wesley Combs. Arthur Neal, for standing."
+   ],
+   [
+    "Lucius Bright",
+    "Bring a coat for them. Bring somebody with you. Ask for Sergeant Dunning, and if he isn't on, wait until he is."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    24
+   ],
+   "from": "1932-06"
+  }
+ },
+ {
+  "id": "radio_elm_vote",
+  "station": "elm",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "After the Votes Were Counted",
+  "lines": [
+   [
+    "Lucius Bright",
+    "You will have heard who won. I'd like to read some other figures. Of the people on my mother's street, twenty-two went to vote. It took one of them, a schoolteacher, four hours to be told no in a new way."
+   ],
+   [
+    "Lucius Bright",
+    "She says that she'll be back. She said it to the man's face. She corrected his spelling, too."
+   ]
+  ],
+  "when": {
+   "from": "1932-11-08",
+   "before": "1932-11-12"
+  }
+ },
+ {
+  "id": "radio_elm_scotts",
+  "station": "elm",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "From the Courts",
+  "lines": [
+   [
+    "Lucius Bright",
+    "A list has come to us of eleven names that the prison farm at Eastham has marked \"released\". Their people have been standing at the gate and at the depot. I've been watching for them on the platform myself, both ways."
+   ],
+   [
+    "Lucius Bright",
+    "Nobody has got off. If you were let out of there in the last year, send word to somebody. It doesn't have to be us."
+   ]
+  ],
+  "when": {
+   "from": "1933-06"
+  }
+ },
+ {
+  "id": "radio_elm_repeal",
+  "station": "elm",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Repeal, From the Bandstand",
+  "lines": [
+   [
+    "Deacon Shaw",
+    "They tell me it's legal."
+   ],
+   [
+    "Lucius Bright",
+    "In some of the states, Deacon. Not in this one. Not tonight."
+   ],
+   [
+    "Deacon Shaw",
+    "Then I expect we'd better play quietly."
+   ],
+   [
+    "sound",
+    "a full band, not playing quietly"
+   ]
+  ],
+  "when": {
+   "from": "1933-12-05",
+   "before": "1933-12-09",
+   "hours": [
+    22,
+    3
+   ]
+  }
+ },
+ {
+  "id": "radio_elm_christmas",
+  "station": "elm",
+  "kind": "show",
+  "genre": "drama",
+  "title": "The Coat, a Christmas Story",
+  "lines": [
+   [
+    "Lucius Bright",
+    "There was a man who owned one coat, and he saw a fellow on the viaduct who had none. So he thought about it. He walked past. He got as far as the lamp."
+   ],
+   [
+    "Lucius Bright",
+    "Now, in the picture show he goes back. In the story my father told me, he stood under that lamp so long that the fellow came along and asked was he all right. And they walked into town, turn and turn about, each wearing it for a block. That is the whole story. Merry Christmas."
+   ]
+  ],
+  "when": {
+   "months": [
+    12,
+    12
+   ],
+   "hours": [
+    22,
+    24
+   ]
+  }
+ },
+ {
+  "id": "radio_elm_close",
+  "station": "elm",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Three O'Clock",
+  "lines": [
+   [
+    "Lucius Bright",
+    "That's three o'clock. In five hours Mr. Dudley will take the sheet off the organ, and nobody will say anything about it."
+   ],
+   [
+    "Lucius Bright",
+    "To the night nurses, and the ice men, and whoever that is out on the road with the lights off: this has been K-E-L-M. I hope you've somewhere to be. If you haven't, go slow, and there will be coffee at the depot. Ask for Lucius."
+   ]
+  ],
+  "when": {
+   "hours": [
+    2,
+    3
+   ]
+  }
+ },
+ {
+  "id": "radio_elm_last_night",
+  "station": "elm",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "A Thing the Barber Asked Me to Read",
+  "lines": [
+   [
+    "Lucius Bright",
+    "They're bringing them home. There'll be crowds tomorrow. There were never crowds for the men who were killed, nor for the ones who were beaten because they were near."
+   ],
+   [
+    "Lucius Bright",
+    "Mr. Tate asks that nobody from this street go to stare. He says that there are two mothers over the river, and that he has sent each of them a chair. He says they'll be standing a good deal, and no one ever thinks to bring a chair."
+   ]
+  ],
+  "when": {
+   "after": "st_33_sailes_road",
+   "hours": [
+    22,
+    3
+   ]
+  }
+ },
+ {
+  "kind": "station",
+  "id": "lead",
+  "call": "KLZM",
+  "name": "The Tri-State Station",
+  "at": "joplin",
+  "region": "missouri",
+  "power": 1000,
+  "dial": 1420,
+  "onAir": [
+   4,
+   24
+  ],
+  "character": "Up with the first whistle. The company buys the noon half hour, the union passes a hat for the quarter hour after it, and the same announcer has to introduce both. Saturday belongs to the Barn Dance.",
+  "voices": {
+   "Hap Purdom": {
+    "gender": "m",
+    "note": "announcer to everybody, worried in the pauses"
+   },
+   "Stan Kowalski": {
+    "gender": "m",
+    "note": "union, Polish-Ozark, vast"
+   },
+   "Mr. Kell": {
+    "gender": "m",
+    "note": "company, indoor voice"
+   },
+   "Josie Kemp": {
+    "gender": "f",
+    "note": "exchange operator, bright then level"
+   },
+   "Uncle Zeb": {
+    "gender": "m",
+    "note": "Barn Dance master, tall tales"
+   },
+   "Cricket Malloy": {
+    "gender": "f",
+    "note": "fiddle, drives trucks, fast"
+   },
+   "Chief Maddox": {
+    "gender": "m",
+    "note": "police, says \"anyways\""
+   },
+   "Doc Finch": {
+    "gender": "m",
+    "note": "druggist, slow and kind and a little blurred"
+   },
+   "Ruby Lamar": {
+    "gender": "f",
+    "note": "tobacco honey"
+   }
+  }
+ },
+ {
+  "id": "radio_lead_whistle",
+  "station": "lead",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Before the Whistle",
+  "lines": [
+   [
+    "Hap Purdom",
+    "Four-thirty in the morning, K-L-Z-M, the Tri-State Station. Lamps lit? Pail packed? It's fifty-two degrees up here, and it's fifty-two degrees down there. It's always fifty-two down there. That's the one thing you can say for it."
+   ],
+   [
+    "Hap Purdom",
+    "Number Four shaft is running. Number Six is not, till somebody looks at that rope. I'm told somebody has looked at the rope. I'm told that he whistled. Take care, boys."
+   ]
+  ],
+  "when": {
+   "hours": [
+    4,
+    6
+   ]
+  }
+ },
+ {
+  "id": "radio_lead_whistle_end",
+  "station": "lead",
+  "kind": "show",
+  "genre": "talk",
+  "title": "After the Whistle",
+  "lines": [
+   [
+    "Hap Purdom",
+    "That's the two o'clock whistle, and here they come up. My window looks right at the cage. I count them. Nobody's told me to, I just do."
+   ],
+   [
+    "Hap Purdom",
+    "That's all of them. Here's a polka."
+   ]
+  ],
+  "when": {
+   "hours": [
+    14,
+    16
+   ]
+  }
+ },
+ {
+  "id": "radio_lead_company",
+  "station": "lead",
+  "kind": "show",
+  "genre": "talk",
+  "title": "The Company Half Hour",
+  "lines": [
+   [
+    "Hap Purdom",
+    "The following is paid for by the Lead and Zinc Company."
+   ],
+   [
+    "Mr. Kell",
+    "Good day. There has been some loose talk of dust. Dust is natural. Our forefathers were made of it. A recent study, by us, finds that the underground air is richer than ordinary air, there being more in it."
+   ],
+   [
+    "Mr. Kell",
+    "The Company is a family. As in any family, some must go down the hole."
+   ]
+  ],
+  "when": {
+   "hours": [
+    12,
+    13
+   ],
+   "weekday": "mon"
+  }
+ },
+ {
+  "id": "radio_lead_union",
+  "station": "lead",
+  "kind": "show",
+  "genre": "talk",
+  "title": "The Union Quarter Hour",
+  "lines": [
+   [
+    "Hap Purdom",
+    "The following is paid for out of a hat."
+   ],
+   [
+    "Stan Kowalski",
+    "Is on? Good. I speak slow, because is eleven dollars for quarter hour, and I want all of it. Company says air is rich. I say, then company should come down and have some."
+   ],
+   [
+    "Stan Kowalski",
+    "I read now sick list. You have heard hog prices. Hog has price. This is list of men. I will not hurry."
+   ]
+  ],
+  "when": {
+   "hours": [
+    12,
+    14
+   ],
+   "weekday": "mon"
+  }
+ },
+ {
+  "id": "radio_lead_union_two",
+  "station": "lead",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Mr. Kowalski Reads the New Law",
+  "lines": [
+   [
+    "Stan Kowalski",
+    "In Washington they make a law, number seven, letter A. It says that worker may join union and boss may not fire him for it. I read it three times. I ask my cousin, does it say what I think it says? He is crying, so yes."
+   ],
+   [
+    "Stan Kowalski",
+    "Company says it has not received its copy. So I am sending one. I am sending four hundred. Each one has a man holding it."
+   ]
+  ],
+  "when": {
+   "hours": [
+    12,
+    14
+   ],
+   "from": "1933-07"
+  }
+ },
+ {
+  "id": "radio_lead_phone",
+  "station": "lead",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Number, Please",
+  "lines": [
+   [
+    "Josie Kemp",
+    "This is Josie, from the exchange. They've given me three minutes to tell you how to use a telephone. Lift, wait, and say the number. Don't say, \"Get me Harold\". There are thirty-one Harolds."
+   ],
+   [
+    "Josie Kemp",
+    "Please don't listen in on the party line. We can hear you breathe. Mrs. Aldous, we can hear your clock. And if you're in trouble, you needn't give a number. Say anything. I know most of your voices by now."
+   ]
+  ],
+  "when": {
+   "hours": [
+    18,
+    22
+   ]
+  }
+ },
+ {
+  "id": "radio_lead_doc",
+  "station": "lead",
+  "kind": "show",
+  "genre": "health",
+  "title": "Five Minutes With Doc Finch",
+  "lines": [
+   [
+    "Doc Finch",
+    "For a cough, honey. For a cough that lasts a month, come and see me. For one that lasts a year, and there's grey in the handkerchief, come at night, and I'll write down what it is, whatever I wrote before."
+   ],
+   [
+    "Hap Purdom",
+    "That isn't on the sheet, Doc."
+   ],
+   [
+    "Doc Finch",
+    "No. It's been bothering me, Hap. For a burn, cold water. Never butter. People will put butter on things."
+   ]
+  ],
+  "when": {
+   "hours": [
+    9,
+    12
+   ]
+  }
+ },
+ {
+  "id": "radio_lead_chief",
+  "station": "lead",
+  "kind": "show",
+  "genre": "talk",
+  "title": "The Chief of Police Speaks",
+  "lines": [
+   [
+    "Chief Maddox",
+    "Evening. This is your Chief. I've been asked to say, lock your car. If it's gone already, come down and tell us, and bring a pencil, we're short."
+   ],
+   [
+    "Chief Maddox",
+    "I want to clear up about the raid on the House of Lords. It was a surprise. I don't know how come everybody was drinking milk. Some folks like milk, anyways. Goodnight."
+   ]
+  ],
+  "when": {
+   "hours": [
+    17,
+    20
+   ]
+  }
+ },
+ {
+  "id": "radio_lead_chief_after",
+  "station": "lead",
+  "kind": "show",
+  "genre": "talk",
+  "title": "The Chief of Police Speaks, April",
+  "lines": [
+   [
+    "Chief Maddox",
+    "This is Chief Maddox. I had a paper to read. I'll tell you instead. I sent them boys up there on a liquor complaint. I told Wiley he'd be home for supper."
+   ],
+   [
+    "Chief Maddox",
+    "So if you see that car, you don't go near it. You don't be brave. You call down here and ask for me. I don't care what time it is. I'm up, anyways."
+   ]
+  ],
+  "when": {
+   "hours": [
+    17,
+    20
+   ],
+   "after": "st_16_thirteenth_of_april",
+   "before": "1933-07"
+  }
+ },
+ {
+  "id": "radio_lead_zeb_one",
+  "station": "lead",
+  "kind": "show",
+  "genre": "comedy",
+  "title": "Ozark Barn Dance, Uncle Zeb on Hills",
+  "lines": [
+   [
+    "Uncle Zeb",
+    "Folks ask me is it steep, where I live. Well, I fell out of my cornfield Tuesday. Landed in the preacher's. He said, \"Zeb, that's twice this week.\" I said, \"It's a big field, Reverend, you're just under most of it.\""
+   ],
+   [
+    "Uncle Zeb",
+    "We don't look down our chimney to see is supper ready. We look down it to see are the cows home. Choose your partners! Mind the edge!"
+   ]
+  ],
+  "when": {
+   "hours": [
+    19,
+    23
+   ],
+   "weekday": "sat"
+  }
+ },
+ {
+  "id": "radio_lead_zeb_two",
+  "station": "lead",
+  "kind": "show",
+  "genre": "comedy",
+  "title": "Ozark Barn Dance, Uncle Zeb's Dog",
+  "lines": [
+   [
+    "Uncle Zeb",
+    "I had a hound so smart I'd show him a board, and he'd go fetch a possum just that size for the skinning. One day my wife left the ironing board on the porch. I haven't seen that dog since."
+   ],
+   [
+    "Uncle Zeb",
+    "I had a card from him, though. He's in Montana. He says he's close."
+   ]
+  ],
+  "when": {
+   "hours": [
+    19,
+    23
+   ],
+   "weekday": "sat"
+  }
+ },
+ {
+  "id": "radio_lead_dance_one",
+  "station": "lead",
+  "kind": "song",
+  "genre": "intro",
+  "title": "Barn Dance: Cricket Malloy",
+  "lines": [
+   [
+    "Uncle Zeb",
+    "She's nineteen, she drives a truck, I won't say what's in it, and she's got a fiddle that belonged to a man who lost it to her. Miss Cricket Malloy!"
+   ],
+   [
+    "Cricket Malloy",
+    "This here's a breakdown. I got it off my granddad, who got it off a mule. If the sheriff's listening, that was molasses. One, two, and!"
+   ]
+  ],
+  "when": {
+   "hours": [
+    19,
+    24
+   ],
+   "weekday": "sat"
+  },
+  "music": "chase"
+ },
+ {
+  "id": "radio_lead_dance_waltz",
+  "station": "lead",
+  "kind": "song",
+  "genre": "intro",
+  "title": "Barn Dance: Last Waltz",
+  "lines": [
+   [
+    "Uncle Zeb",
+    "This is the last one, so look around. There's a fellow by the stove who's been fixing to ask somebody since nine o'clock. Son, she can see you. The whole barn can see you."
+   ],
+   [
+    "Uncle Zeb",
+    "Play it slow, boys. Give him the length of the floor."
+   ]
+  ],
+  "when": {
+   "hours": [
+    21,
+    24
+   ],
+   "weekday": "sat"
+  },
+  "music": "romance"
+ },
+ {
+  "id": "radio_lead_polka",
+  "station": "lead",
+  "kind": "song",
+  "genre": "intro",
+  "title": "For the Two O'Clock Shift",
+  "lines": [
+   [
+    "Hap Purdom",
+    "This goes out to the fellows from Number Four, washing up. It's by request of a Mrs. Nowak, who says to tell Josef there are dumplings, and to come straight home, and that she means straight."
+   ],
+   [
+    "Hap Purdom",
+    "Well, he heard it now, Mrs. Nowak. We all heard it."
+   ]
+  ],
+  "when": {
+   "hours": [
+    14,
+    18
+   ]
+  },
+  "music": "town"
+ },
+ {
+  "id": "radio_lead_lament",
+  "station": "lead",
+  "kind": "song",
+  "genre": "intro",
+  "title": "A Slow One",
+  "lines": [
+   [
+    "Hap Purdom",
+    "We lost a man in Number Six today. I'm not allowed to say his name till they've told her, and I can see the car going up the hill, so I'll play something, and I'll watch for the lamp to come on."
+   ],
+   [
+    "Hap Purdom",
+    "\"Red Clay Lament\"."
+   ]
+  ],
+  "when": {
+   "hours": [
+    18,
+    24
+   ]
+  },
+  "music": "sorrow"
+ },
+ {
+  "id": "radio_lead_powder",
+  "station": "lead",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Tri-State Powder and Fuse",
+  "lines": [
+   [
+    "Hap Purdom",
+    "Is there a stump in your life? Tri-State Powder will have a frank talk with it. Now in half sticks, for the smaller farm and the nervous wife."
+   ],
+   [
+    "Hap Purdom",
+    "And folks, please. It is not for fishing. I've got a letter here from the fish."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_lead_lords_ad",
+  "station": "lead",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "The House of Lords",
+  "lines": [
+   [
+    "Ruby Lamar",
+    "This is Ruby Lamar, of the House of Lords. For thirteen years I couldn't advertise. I'd like to thank my regular customers for keeping it to themselves, all four thousand of you."
+   ],
+   [
+    "Ruby Lamar",
+    "Same bar, same prices. The tea is now tea. If you've been ordering the tea, honey, you're in for a disappointment."
+   ]
+  ],
+  "when": {
+   "from": "1933-12-05"
+  }
+ },
+ {
+  "id": "radio_lead_castle_ad",
+  "station": "lead",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Slim's Castle",
+  "lines": [
+   [
+    "Hap Purdom",
+    "Going north? Stop at Slim's Castle! It has got a turret, it's got gasoline, and it's got the world's largest ball of something. Slim won't say what. He says guess."
+   ],
+   [
+    "Hap Purdom",
+    "A dime to look, a nickel to touch, and a dollar if you're sick on it."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_lead_jewel_ad",
+  "station": "lead",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Neosho Milling Jewelers",
+  "lines": [
+   [
+    "Hap Purdom",
+    "A ring is for life, says Mr. Septimus Clore, and so are his terms. A dollar down and a dollar a week, till one of you passes on."
+   ],
+   [
+    "Hap Purdom",
+    "He's had iron bars put up since the last trouble, very tasteful ones, with a vine. He'd like it known that the pearls in the window aren't the pearls."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_lead_repeal_beer",
+  "station": "lead",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Beer at Midnight",
+  "lines": [
+   [
+    "Hap Purdom",
+    "At one minute past midnight, beer is legal in Missouri. Three and two-tenths per cent. The mayor asks you not to run."
+   ],
+   [
+    "Hap Purdom",
+    "The brewery trucks are on the road from Saint Louis. If you should see a truck that isn't on the road from Saint Louis, and it's got beer in it, the mayor says he has no further questions."
+   ]
+  ],
+  "when": {
+   "from": "1933-04-06",
+   "before": "1933-04-08"
+  }
+ },
+ {
+  "id": "radio_lead_platte",
+  "station": "lead",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Shooting at the Red Crown",
+  "lines": [
+   [
+    "Hap Purdom",
+    "There has been a gun battle at the Red Crown Tourist Court. Three officers are hurt, and they'll mend. The Barrow gang got away in a car with no glass left in it."
+   ],
+   [
+    "Hap Purdom",
+    "One of the women was seen being led by the hand, with her eyes bandaged. Doc says that if they come to anybody's door, treat it as a door. That's Doc talking. The county says to telephone."
+   ]
+  ],
+  "when": {
+   "after": "st_22_red_crown",
+   "before": "1933-08"
+  }
+ },
+ {
+  "id": "radio_lead_commerce",
+  "station": "lead",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Constable Cal Abbott",
+  "lines": [
+   [
+    "Hap Purdom",
+    "Constable Cal Abbott went out to see about a car in the mud on the mine lane this morning, and he was killed there. He was sixty. He'd been a miner till his chest went, and he took the badge because you could do it sitting down."
+   ],
+   [
+    "Hap Purdom",
+    "Number Four stopped for ten minutes. The company didn't order it. The company didn't say a word."
+   ]
+  ],
+  "when": {
+   "after": "st_30_mud",
+   "before": "1934-04-20"
+  }
+ },
+ {
+  "id": "radio_lead_strike",
+  "station": "lead",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Pickets at the Gate",
+  "lines": [
+   [
+    "Hap Purdom",
+    "About two hundred men are standing at the mine gate this morning. The company calls it a disturbance. I've got the window up. It's a very quiet disturbance. Somebody's brought a stove."
+   ],
+   [
+    "Hap Purdom",
+    "I've been told to call them agitators. That's my brother-in-law on the end there, in the good hat. I never saw him agitated in my life."
+   ]
+  ],
+  "when": {
+   "from": "1933-08",
+   "before": "1934-03"
+  }
+ },
+ {
+  "id": "radio_lead_snow",
+  "station": "lead",
+  "kind": "bulletin",
+  "genre": "weather",
+  "title": "Hills Closed",
+  "lines": [
+   [
+    "Hap Purdom",
+    "It's snowing on Main Street, and Main Street is, as you know, mostly a slide. The city has put ashes down as far as Fourth. Below Fourth, sit down and hold on to your hat."
+   ],
+   [
+    "Hap Purdom",
+    "No school. There's a report that the brewery sled is loose. Do not try to stop the brewery sled. Three men tried, and they're on it."
+   ]
+  ],
+  "when": {
+   "weather": "snow"
+  }
+ },
+ {
+  "id": "radio_lead_off",
+  "station": "lead",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Lamps Out",
+  "lines": [
+   [
+    "Hap Purdom",
+    "Eleven o'clock. I've read you the company, I've read you the union, and I've read you the hog prices, and I believe the hogs came out best."
+   ],
+   [
+    "Hap Purdom",
+    "Night shift's gone down. I counted. This is K-L-Z-M, and I'll be here when they come up."
+   ]
+  ],
+  "when": {
+   "hours": [
+    23,
+    24
+   ]
+  }
+ },
+ {
+  "kind": "station",
+  "id": "plains",
+  "call": "KPTB",
+  "name": "The Prairie Tabernacle Station",
+  "at": "boise_church",
+  "region": "oklahoma",
+  "power": 100,
+  "dial": 1210,
+  "onAir": [
+   6,
+   22
+  ],
+  "character": "A pulpit, a wind charger and a borrowed microphone. Thunder on Sundays, wheat prices on weekdays, and storm warnings that people trust with their lives. The jokes are dry because everything is.",
+  "voices": {
+   "Brother Pike": {
+    "gender": "m",
+    "note": "thunder, with a shy man underneath"
+   },
+   "Hattie Yoder": {
+    "gender": "f",
+    "note": "brisk; orders that turn out to be kindnesses"
+   },
+   "Clem Yoder": {
+    "gender": "m",
+    "note": "mild, \"Hm.\""
+   },
+   "June Hadley": {
+    "gender": "f",
+    "note": "relief nurse, cheerful as a tourniquet"
+   },
+   "Wes Tolliver": {
+    "gender": "m",
+    "note": "crop duster, grins audibly"
+   },
+   "Prudence Tuttle": {
+    "gender": "f",
+    "note": "bank clerk; starts loud, ends in a whisper"
+   },
+   "Horace Pell": {
+    "gender": "m",
+    "note": "old farmer"
+   }
+  }
+ },
+ {
+  "id": "radio_plains_open",
+  "station": "plains",
+  "kind": "show",
+  "genre": "talk",
+  "title": "The Wind Is Up",
+  "lines": [
+   [
+    "Brother Pike",
+    "This is the Prairie Tabernacle Station, K-P-T-B, by the grace of God and a wind charger off a Model T. If the wind should drop, so shall I. It has not come up as a difficulty."
+   ],
+   [
+    "Brother Pike",
+    "Shake out your boots. Shake out your bread. Rejoice! That was the bell. Somebody has the rope."
+   ]
+  ],
+  "when": {
+   "hours": [
+    6,
+    8
+   ]
+  }
+ },
+ {
+  "id": "radio_plains_wheat",
+  "station": "plains",
+  "kind": "show",
+  "genre": "farm",
+  "title": "Mrs. Yoder's Market Report",
+  "lines": [
+   [
+    "Hattie Yoder",
+    "Wheat is twenty-five cents a bushel. Corn's a dime. You will get more heat out of burning it than selling it, and some of you are, I can smell it, it smells like Sunday. Cream is down. Eggs are down."
+   ],
+   [
+    "Hattie Yoder",
+    "Cows are down. I mean lying down. If yours can't get up in the morning, come and find Clem, he has made a sling."
+   ]
+  ],
+  "when": {
+   "hours": [
+    6,
+    13
+   ],
+   "before": "1933-05"
+  }
+ },
+ {
+  "id": "radio_plains_wheat_two",
+  "station": "plains",
+  "kind": "show",
+  "genre": "farm",
+  "title": "Mrs. Yoder's Market Report, the Good News",
+  "lines": [
+   [
+    "Hattie Yoder",
+    "Wheat is up near a dollar in Chicago! Isn't that fine? The first time in three years. Now, hands up, who has got any?"
+   ],
+   [
+    "Hattie Yoder",
+    "That's what I thought. Well, it's nice for somebody. Beans, four cents. Clem has put down that you may pay in fence wire."
+   ]
+  ],
+  "when": {
+   "hours": [
+    6,
+    13
+   ],
+   "from": "1933-06"
+  }
+ },
+ {
+  "id": "radio_plains_dust_school",
+  "station": "plains",
+  "kind": "show",
+  "genre": "health",
+  "title": "Miss Hadley Tells You Again",
+  "lines": [
+   [
+    "June Hadley",
+    "Wet the sheet. Hang it over the door. When it's brown, wet it again. Grease in the nose, yes, you too, Mr. Pell. A baby sleeps under a damp cloth on a frame, not on the face, on a FRAME."
+   ],
+   [
+    "June Hadley",
+    "If the cough sounds like a saw, you come now. Don't wait till the chores are done. I've had three this month who waited until the chores were done, and the chores weren't."
+   ]
+  ],
+  "when": {
+   "hours": [
+    7,
+    12
+   ]
+  }
+ },
+ {
+  "id": "radio_plains_clem",
+  "station": "plains",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Mr. Yoder's Almanac",
+  "lines": [
+   [
+    "Clem Yoder",
+    "It says rain for the ninth. Hm."
+   ],
+   [
+    "Hattie Yoder",
+    "Say some more, Clem, there's five minutes to fill."
+   ],
+   [
+    "Clem Yoder",
+    "It said rain for the second. We had a look for it. There was a cloud. It was a good cloud. Several of us thought so."
+   ]
+  ],
+  "when": {
+   "hours": [
+    12,
+    14
+   ]
+  }
+ },
+ {
+  "id": "radio_plains_sermon_dust",
+  "station": "plains",
+  "kind": "show",
+  "genre": "sermon",
+  "title": "Brother Pike on the First Day",
+  "lines": [
+   [
+    "Brother Pike",
+    "\"And God divided the light from the darkness!\" And on Thursday, at a quarter past two, He put them back together! I could not see my hand! I spoke to it, and I had no answer!"
+   ],
+   [
+    "Brother Pike",
+    "And I heard a voice in that darkness. It said, \"Is that you, Josiah? Mind the step.\" And I say to you that when the last day comes, I hope that it is Hattie Yoder calling out about the step."
+   ]
+  ],
+  "when": {
+   "weekday": "sun"
+  }
+ },
+ {
+  "id": "radio_plains_sermon_debt",
+  "station": "plains",
+  "kind": "show",
+  "genre": "sermon",
+  "title": "Brother Pike on Forgive Us Our Debts",
+  "lines": [
+   [
+    "Brother Pike",
+    "You have said it since you were children! \"Forgive us our debts, as we forgive our debtors.\" I look down at the front pew, and I see a man who says it louder than anybody!"
+   ],
+   [
+    "Brother Pike",
+    "Sir, I will say no more! The plate is coming round! There is a hole in the plate, and it was a button that made it, and it was your button!"
+   ]
+  ],
+  "when": {
+   "weekday": "sun"
+  }
+ },
+ {
+  "id": "radio_plains_sermon_dance",
+  "station": "plains",
+  "kind": "show",
+  "genre": "sermon",
+  "title": "Brother Pike Against Dancing",
+  "lines": [
+   [
+    "Brother Pike",
+    "They are DANCING tonight at the fairground! Arms about waists! I went there myself, to be sure of it! I stood by that rail for two hours to be sure of it!"
+   ],
+   [
+    "Brother Pike",
+    "The band was very... It is a sin and a snare! There was one tune, it went... I have forgotten how it went. It went up at the end. Let us pray."
+   ]
+  ],
+  "when": {
+   "weekday": "sat",
+   "hours": [
+    17,
+    22
+   ]
+  }
+ },
+ {
+  "id": "radio_plains_sermon_plow",
+  "station": "plains",
+  "kind": "show",
+  "genre": "sermon",
+  "title": "Brother Pike Is Corrected",
+  "lines": [
+   [
+    "Brother Pike",
+    "I have said from this pulpit that the dust is a judgment on short skirts. A lady has pointed out to me that nobody plowed up the grass with a skirt."
+   ],
+   [
+    "Brother Pike",
+    "I went away and thought about that. It was us. We broke it, forty miles of it, because wheat was two dollars. I would like to take back the skirts. I'll keep the rest."
+   ]
+  ],
+  "when": {
+   "weekday": "sun",
+   "from": "1933-04"
+  }
+ },
+ {
+  "id": "radio_plains_wes",
+  "station": "plains",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Skyways With Wes Tolliver",
+  "lines": [
+   [
+    "Wes Tolliver",
+    "Folks, from nine thousand feet it's beautiful. You can see all of it. You can see where it was a farm, and where it was another farm. It's got the prettiest ripples on it, just like the sea."
+   ],
+   [
+    "Wes Tolliver",
+    "Rides Saturday, a dollar, or a chicken. A half-chicken if you don't mind not landing where you left from."
+   ]
+  ],
+  "when": {
+   "hours": [
+    10,
+    18
+   ]
+  }
+ },
+ {
+  "id": "radio_plains_prudence",
+  "station": "plains",
+  "kind": "show",
+  "genre": "talk",
+  "title": "A Message From the Cimarron State Bank",
+  "lines": [
+   [
+    "Prudence Tuttle",
+    "Good EVENING, the Cimarron State Bank wishes to remind... to remind its friends that notes fall due on the first. Mr. Crane says that he's sorry to... no, it's crossed out. It just says \"due\"."
+   ],
+   [
+    "Prudence Tuttle",
+    "If anyone's paid theirs, and had a letter to say they hadn't... I'd keep the receipt. I'd keep it somewhere that isn't the bank. Thank you. I'm not supposed to have said the end part."
+   ]
+  ],
+  "when": {
+   "hours": [
+    18,
+    20
+   ]
+  }
+ },
+ {
+  "id": "radio_plains_letter",
+  "station": "plains",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Letters From California",
+  "lines": [
+   [
+    "Hattie Yoder",
+    "I read these for them who can't get in to the store. This is from the Harpers. \"Dear all, it is green here and they will not let us on it. There are three hundred for forty jobs. We picked peas on Monday. Bud says tell Horace he was right, but not to be pleased about it.\""
+   ],
+   [
+    "Horace Pell",
+    "I'm not pleased."
+   ],
+   [
+    "Hattie Yoder",
+    "He's not pleased. Next letter."
+   ]
+  ],
+  "when": {
+   "hours": [
+    18,
+    21
+   ]
+  }
+ },
+ {
+  "id": "radio_plains_harvest",
+  "station": "plains",
+  "kind": "song",
+  "genre": "intro",
+  "title": "Going Somewhere",
+  "lines": [
+   [
+    "Clem Yoder",
+    "This is \"Dust and Gasoline\". It's for the Harpers, and the Teels, and them two trucks that went by the store this morning with the bedsteads on. We waved."
+   ],
+   [
+    "Clem Yoder",
+    "I'd have said something else. But then you're holding up the truck."
+   ]
+  ],
+  "when": {
+   "hours": [
+    12,
+    21
+   ]
+  },
+  "music": "explore"
+ },
+ {
+  "id": "radio_plains_hymn",
+  "station": "plains",
+  "kind": "song",
+  "genre": "intro",
+  "title": "The Organ and the Vacuum",
+  "lines": [
+   [
+    "Brother Pike",
+    "We sing now \"New Britain\". Miss Winslow used to play it for us. We have a gentleman's daughter on the organ, and Mr. Yoder at the rear with a carpet sweeper, for the pipes."
+   ],
+   [
+    "Brother Pike",
+    "If a note should fail, sing it anyway! It is in there! It is only covered up!"
+   ]
+  ],
+  "when": {
+   "weekday": "sun"
+  },
+  "music": "church"
+ },
+ {
+  "id": "radio_plains_lament",
+  "station": "plains",
+  "kind": "song",
+  "genre": "intro",
+  "title": "For Those on Relief Row",
+  "lines": [
+   [
+    "June Hadley",
+    "I don't usually ask for songs. There was an old man in tent nine who'd been a fiddler, and we'd burned the fiddle, in January, with his leave. He used to do the fingers on the blanket."
+   ],
+   [
+    "June Hadley",
+    "I looked to see what it was. It was this one. He was in tune, I think. That's all. Wash your hands."
+   ]
+  ],
+  "when": {
+   "hours": [
+    17,
+    22
+   ]
+  },
+  "music": "sorrow"
+ },
+ {
+  "id": "radio_plains_dance_song",
+  "station": "plains",
+  "kind": "song",
+  "genre": "intro",
+  "title": "By Request, From Nobody",
+  "lines": [
+   [
+    "Clem Yoder",
+    "Brother Pike has stepped out to the cellar, so here's a quick one. If he comes back, it was the wind changed the station."
+   ],
+   [
+    "Clem Yoder",
+    "Hattie, there's room by the stove here, if a person was to move the bucket."
+   ]
+  ],
+  "when": {
+   "weekday": "sat",
+   "hours": [
+    18,
+    22
+   ]
+  },
+  "music": "town"
+ },
+ {
+  "id": "radio_plains_merc_ad",
+  "station": "plains",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "The Cimarron Mercantile",
+  "lines": [
+   [
+    "Hattie Yoder",
+    "The Mercantile's open. The door's stuck, so push. If it's still stuck, then that's the drift, and you will find a shovel to your left. Bring it back."
+   ],
+   [
+    "Clem Yoder",
+    "We have beans."
+   ],
+   [
+    "Hattie Yoder",
+    "We have beans, lamp glass, goggles in three sizes, and credit in one size. Don't be proud. Being proud's on the shelf there next to the ribbon, and nobody's bought any all year."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_plains_goggles_ad",
+  "station": "plains",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Dust Goggles",
+  "lines": [
+   [
+    "Clem Yoder",
+    "Goggles, thirty cents. I have got mine on. I'd recommend them. I walked into the horse, but I saw it."
+   ]
+  ],
+  "when": {
+   "months": [
+    2,
+    6
+   ]
+  }
+ },
+ {
+  "id": "radio_plains_elevator_ad",
+  "station": "plains",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Santa Fe Elevator",
+  "lines": [
+   [
+    "Horace Pell",
+    "I'm to read this. \"Store your wheat with the Santa Fe Elevator, till prices improve.\" It's signed by a man in Topeka."
+   ],
+   [
+    "Horace Pell",
+    "I've been storing mine. I've got 1931 in the kitchen. I've got 1930 in the bed. The wife says that if prices don't improve, she'd like to know where she is to be kept."
+   ]
+  ],
+  "when": {
+   "before": "1933-06"
+  }
+ },
+ {
+  "id": "radio_plains_storm",
+  "station": "plains",
+  "kind": "bulletin",
+  "genre": "weather",
+  "title": "It Is Coming",
+  "lines": [
+   [
+    "Hattie Yoder",
+    "This is Hattie. It's black in the north, and there are birds in front of it. You have got about ten minutes. Get the children in. Tie a rope from the house to the barn, and don't let go of it for a cow."
+   ],
+   [
+    "Hattie Yoder",
+    "Clem's on the bell. He'll ring till it's over. If you're lost, stop, and sit, and listen, and then walk toward Clem."
+   ]
+  ],
+  "when": {
+   "weather": "duststorm"
+  }
+ },
+ {
+  "id": "radio_plains_after_storm",
+  "station": "plains",
+  "kind": "bulletin",
+  "genre": "weather",
+  "title": "Count Off",
+  "lines": [
+   [
+    "Hattie Yoder",
+    "It's gone by. We'll do the roll. When you hear your name, light a lamp, or run up a sheet. Harker. I see you. Vogel. I see you. Beecham. Pell."
+   ],
+   [
+    "Hattie Yoder",
+    "Pell. Horace, light your lamp. Horace. ...There he is. You old fool, you were asleep. Teel."
+   ]
+  ],
+  "when": {
+   "months": [
+    2,
+    6
+   ]
+  }
+ },
+ {
+  "id": "radio_plains_rain",
+  "station": "plains",
+  "kind": "bulletin",
+  "genre": "weather",
+  "title": "There Is Something on the Roof",
+  "lines": [
+   [
+    "Brother Pike",
+    "Beloved, I had a sermon in my hand and I have put it down. There is something on the roof. I do not want to say the word. Clem, go and look."
+   ],
+   [
+    "Clem Yoder",
+    "It's wet."
+   ],
+   [
+    "Brother Pike",
+    "IT IS WET! Everybody out! Get out and stand in it! Never mind your hats!"
+   ]
+  ],
+  "when": {
+   "weather": "rain"
+  }
+ },
+ {
+  "id": "radio_plains_relief",
+  "station": "plains",
+  "kind": "bulletin",
+  "genre": "notice",
+  "title": "Work From the Government",
+  "lines": [
+   [
+    "Hattie Yoder",
+    "They're taking names for the C.W.A. It's fifteen dollars a week, in money. It is digging. I know some of you had two sections and a car and you don't care to be seen with a shovel. I've put a lamp out, round the back, so you needn't be seen in the line."
+   ],
+   [
+    "Hattie Yoder",
+    "But then you'll see who else is round the back. It's nearly everybody. So you might as well come in by the front."
+   ]
+  ],
+  "when": {
+   "from": "1933-11",
+   "before": "1934-03"
+  }
+ },
+ {
+  "id": "radio_plains_nyc_dust",
+  "station": "plains",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "New York Has Got It",
+  "lines": [
+   [
+    "Hattie Yoder",
+    "It's in the wire news. Our dust has got to New York City. They've had to light the lamps at noon, and a lady on Fifth Avenue found it on her piano. It has gone out over the ships."
+   ],
+   [
+    "Horace Pell",
+    "That's my north quarter."
+   ],
+   [
+    "Hattie Yoder",
+    "Horace would like it known that that's his north quarter."
+   ]
+  ],
+  "when": {
+   "from": "1934-05-11",
+   "before": "1934-05-20"
+  }
+ },
+ {
+  "id": "radio_plains_boise_robbery",
+  "station": "plains",
+  "kind": "bulletin",
+  "genre": "notice",
+  "title": "If You Are the Ones With the Money",
+  "lines": [
+   [
+    "Hattie Yoder",
+    "This is to whoever has been leaving things on porches. I don't want to know. But the Teels can't eat a fifty-dollar bill, and there is nobody in this county can change one."
+   ],
+   [
+    "Hattie Yoder",
+    "Small ones. Or shoes. There are four pairs wanted, I'll say the sizes slowly."
+   ]
+  ],
+  "when": {
+   "from": "1932-05"
+  }
+ },
+ {
+  "id": "radio_plains_close",
+  "station": "plains",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Goodnight, If the Wind Holds",
+  "lines": [
+   [
+    "Brother Pike",
+    "We come to the end of the day. I did not do well at it. I shouted at a man who was only tired. The soup was... I have been told about the soup."
+   ],
+   [
+    "Brother Pike",
+    "If you are out there in the dark with your lamp out to save the oil, then we are neighbors, for so is mine. Goodnight. It is dropping. I can feel it dropping. The Lord bl--"
+   ],
+   [
+    "sound",
+    "a wind charger slowing; then nothing"
+   ]
+  ],
+  "when": {
+   "hours": [
+    21,
+    22
+   ]
+  }
+ },
+ {
+  "kind": "station",
+  "id": "wdt",
+  "call": "WDT",
+  "name": "The Voice of the Trinity",
+  "at": "dallas_hotel",
+  "region": "texas",
+  "power": 5000,
+  "dial": 1040,
+  "onAir": [
+   6,
+   24
+  ],
+  "character": "The respectable station, from the roof of the Adolphus Annex. Evening dress behind a microphone nobody can see. News at six, read without a tremor, until the news gets worse.",
+  "voices": {
+   "Prentiss Vane": {
+    "gender": "m",
+    "note": "announcer, every consonant pressed; thaws a little each year"
+   },
+   "Dorothea Hume-Pryor": {
+    "gender": "f",
+    "note": "society and household, floats"
+   },
+   "Harlan Whitlock": {
+    "gender": "m",
+    "note": "the banker, reads his own script"
+   },
+   "Ted Mackey": {
+    "gender": "m",
+    "note": "sports, out of breath"
+   },
+   "Ranger Bob": {
+    "gender": "m",
+    "note": "serial hero, forty-five, bad knee"
+   },
+   "Little Sal": {
+    "gender": "f",
+    "note": "serial, plays every other part"
+   },
+   "Marco Bellini": {
+    "gender": "m",
+    "note": "himself, too close to the microphone"
+   },
+   "Otto Brandt": {
+    "gender": "m",
+    "note": "himself, honest to a fault"
+   }
+  }
+ },
+ {
+  "id": "radio_wdt_morning",
+  "station": "wdt",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Good Morning From the Roof",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Good morning. This is W-D-T, the Voice of the Trinity, speaking to you from the roof garden of the Adolphus Annex. It is a fine morning. One can see both ends of the viaduct."
+   ],
+   [
+    "Prentiss Vane",
+    "On this side, the milk is being delivered. On the other side, they are waiting to see whether there will be any. I have been asked not to describe the view. Here is a march."
+   ]
+  ],
+  "when": {
+   "hours": [
+    6,
+    9
+   ]
+  }
+ },
+ {
+  "id": "radio_wdt_whitlock_one",
+  "station": "wdt",
+  "kind": "show",
+  "genre": "talk",
+  "title": "A Word About Thrift",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "And now Mr. Harlan Whitlock, of the First Republic Bank, with his weekly talk."
+   ],
+   [
+    "Harlan Whitlock",
+    "Good evening. The trouble with the poor is that they do not save. I began life with one dollar. My father was good enough to lend me the rest."
+   ],
+   [
+    "Harlan Whitlock",
+    "I say to the working man, put by a tenth. If you have nothing, put by a tenth of that. It is the habit that counts."
+   ]
+  ],
+  "when": {
+   "hours": [
+    19,
+    21
+   ],
+   "before": "1933-03-04"
+  }
+ },
+ {
+  "id": "radio_wdt_whitlock_two",
+  "station": "wdt",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Mr. Whitlock Explains the Holiday",
+  "lines": [
+   [
+    "Harlan Whitlock",
+    "The late closing of the banks was in the nature of a rest. Your money was tired. I may say that I took a short walk myself in that week, in the country, for my health."
+   ],
+   [
+    "Harlan Whitlock",
+    "There has been talk that I had no shoes on. I will not dignify that. I will only say that grass is bracing."
+   ]
+  ],
+  "when": {
+   "hours": [
+    19,
+    21
+   ],
+   "from": "1933-03-16",
+   "after": "sm_robbery_express"
+  }
+ },
+ {
+  "id": "radio_wdt_harmony",
+  "station": "wdt",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "First Republic Bank",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Marble. Bronze. Eleven inches of steel. The First Republic Bank of Dallas, where your savings sleep soundly."
+   ],
+   [
+    "Prentiss Vane",
+    "It says here, \"as no robber has ever\". I am told that this line has been struck out. There is another line. That has been struck out as well. The First Republic. Marble, and bronze."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_wdt_marco",
+  "station": "wdt",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Marco's Cafe, Elm Street",
+  "lines": [
+   [
+    "Marco Bellini",
+    "Hello! Is this it? I talk to this? Hello, Dallas! I am Marco! You are hungry, I can hear it!"
+   ],
+   [
+    "Prentiss Vane",
+    "You need not shout, Mr. Bellini."
+   ],
+   [
+    "Marco Bellini",
+    "The soup is today's soup! Five cents, the bread is free, and if you don't have the five cents, you sit near the back and we talk about it! Why is he making the hand like that? It's finished?"
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_wdt_brandt",
+  "station": "wdt",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Commerce Street Garage",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Is your motor sluggish? Mr. Otto Brandt, of the Commerce Street Garage, will tell you why."
+   ],
+   [
+    "Otto Brandt",
+    "You are not changing the oil."
+   ],
+   [
+    "Prentiss Vane",
+    "Mr. Brandt has four minutes remaining."
+   ],
+   [
+    "Otto Brandt",
+    "No. It is the oil."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_wdt_titche",
+  "station": "wdt",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Titche Tailors",
+  "lines": [
+   [
+    "Dorothea Hume-Pryor",
+    "A gentleman is known by his lapel. Titche Tailors can turn last year's collar so that not even his wife will know. And ladies, that grey coat has another winter in it, if one is clever with a button."
+   ],
+   [
+    "Dorothea Hume-Pryor",
+    "Everyone is being clever with a button this year. I saw a very good family on Sunday that was practically all buttons."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_wdt_palace",
+  "station": "wdt",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "At the Palace",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "This week at the Palace Movie House, a picture about a millionaire who loses everything and learns to laugh. Matinee ten cents."
+   ],
+   [
+    "Prentiss Vane",
+    "Refrigerated air. The management does not mind if you see it twice. The management knows that it is warm in there, and what it is like outside."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_wdt_society",
+  "station": "wdt",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Swiss Avenue Notes",
+  "lines": [
+   [
+    "Dorothea Hume-Pryor",
+    "Mrs. Whitlock was at home on Tuesday to the Wednesday Club. The ices were in the shape of swans. One felt for the swans."
+   ],
+   [
+    "Dorothea Hume-Pryor",
+    "It is now quite the thing to have a Depression supper, with beans, off tin plates. The footmen carried the tin plates beautifully. A real tramp came to the back door, and was told it was a private party."
+   ]
+  ],
+  "when": {
+   "hours": [
+    14,
+    17
+   ]
+  }
+ },
+ {
+  "id": "radio_wdt_household",
+  "station": "wdt",
+  "kind": "show",
+  "genre": "talk",
+  "title": "The Clever Housewife",
+  "lines": [
+   [
+    "Dorothea Hume-Pryor",
+    "Flour sacks! Wash them in lye soap, and the lettering comes out. If the lettering will not come out, put it where one sits down. My own girl tells me there are children all over West Dallas with PRIDE OF THE PANHANDLE just there."
+   ],
+   [
+    "Dorothea Hume-Pryor",
+    "She told me it very quietly. I have been thinking about it since. Next week, curtains."
+   ]
+  ],
+  "when": {
+   "hours": [
+    9,
+    12
+   ]
+  }
+ },
+ {
+  "id": "radio_wdt_ranger_one",
+  "station": "wdt",
+  "kind": "show",
+  "genre": "drama",
+  "title": "Ranger Bob of the Rio Grande, Part 212",
+  "lines": [
+   [
+    "sound",
+    "coconut shells, trotting"
+   ],
+   [
+    "Ranger Bob",
+    "Whoa, Thunder! Those tracks are fresh, Little Sal. Three men, a mule, and one of them sings tenor."
+   ],
+   [
+    "Little Sal",
+    "How can you tell all that, Ranger Bob?"
+   ],
+   [
+    "Ranger Bob",
+    "Experience, Sal. And clean living. And Golden Acre Flour, the flour that rises when you call. Look out!"
+   ],
+   [
+    "sound",
+    "a door slammed hard; it is meant to be a gun"
+   ],
+   [
+    "Prentiss Vane",
+    "Has Ranger Bob been hit? It would be the ninth time. Tomorrow at five."
+   ]
+  ],
+  "when": {
+   "hours": [
+    17,
+    19
+   ]
+  }
+ },
+ {
+  "id": "radio_wdt_ranger_two",
+  "station": "wdt",
+  "kind": "show",
+  "genre": "drama",
+  "title": "Ranger Bob and the Lady Bandit",
+  "lines": [
+   [
+    "Little Sal",
+    "Stick 'em up, Ranger! I'm Bella Bravo, and I smoke cigars!"
+   ],
+   [
+    "Ranger Bob",
+    "You're only a girl, Bella. Put down that gun and tell me who hurt you."
+   ],
+   [
+    "Little Sal",
+    "Nobody hurt me. I was bored in Cement City."
+   ],
+   [
+    "Ranger Bob",
+    "That's not what's on the page, Sal."
+   ],
+   [
+    "Little Sal",
+    "No. But I bet it's how it was."
+   ],
+   [
+    "sound",
+    "coconut shells, hurriedly"
+   ]
+  ],
+  "when": {
+   "hours": [
+    17,
+    19
+   ],
+   "from": "1933-04-20"
+  }
+ },
+ {
+  "id": "radio_wdt_sports",
+  "station": "wdt",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Steers at Home",
+  "lines": [
+   [
+    "Ted Mackey",
+    "Bottom of the ninth at Steer Stadium, folks, two on, and it's a hundred and one in the shade, and the shade's all in left field. Here's the pitch. He's hit it! It's going, it's going, it's gone clear over the ice house!"
+   ],
+   [
+    "Ted Mackey",
+    "There's boys on that roof who've been waiting all year for that ball. There must be forty of them. Oh, my. That's not a ball game any more, that's an inheritance."
+   ]
+  ],
+  "when": {
+   "hours": [
+    18,
+    22
+   ],
+   "months": [
+    4,
+    9
+   ]
+  }
+ },
+ {
+  "id": "radio_wdt_fights",
+  "station": "wdt",
+  "kind": "show",
+  "genre": "talk",
+  "title": "From the Trinity Gym",
+  "lines": [
+   [
+    "Ted Mackey",
+    "Round six. Kid Lavender has taken a right, a left, another right, and I think a piece of the ring post. He's smiling. I don't like that he's smiling."
+   ],
+   [
+    "Ted Mackey",
+    "Mr. Knuckles Doyle, in the corner, is telling him something. The Kid's nodding. Now Mr. Doyle is telling somebody in the third row something, and he's nodding, too. Down goes the Kid! Gosh! And nobody near him!"
+   ]
+  ],
+  "when": {
+   "hours": [
+    20,
+    23
+   ],
+   "months": [
+    10,
+    3
+   ]
+  }
+ },
+ {
+  "id": "radio_wdt_waltz_hour",
+  "station": "wdt",
+  "kind": "song",
+  "genre": "intro",
+  "title": "The Waltz Hour",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "From the roof garden, with the lights of the city below and a light wind in the potted palms, the ensemble offers \"Star Service Waltz\"."
+   ],
+   [
+    "Prentiss Vane",
+    "You may take your shoes off, listener. There is no one to see. I have taken off mine."
+   ]
+  ],
+  "when": {
+   "hours": [
+    20,
+    24
+   ]
+  },
+  "music": "romance"
+ },
+ {
+  "id": "radio_wdt_rag",
+  "station": "wdt",
+  "kind": "song",
+  "genre": "intro",
+  "title": "Luncheon Music",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Our luncheon trio will now attempt the \"Elm Street Rag\". It was brought to us by the bellboys, who learned it four blocks east of here from the people who wrote it."
+   ],
+   [
+    "Prentiss Vane",
+    "Our pianist has asked me to say that it is harder than it sounds. The bellboys are listening at the door. They look worried for him."
+   ]
+  ],
+  "when": {
+   "hours": [
+    12,
+    18
+   ]
+  },
+  "music": "town"
+ },
+ {
+  "id": "radio_wdt_march",
+  "station": "wdt",
+  "kind": "song",
+  "genre": "intro",
+  "title": "March of the Day",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "To speed you to work, \"The Dispatch March\". If you have no work to be sped to, it does equally well for walking up and down. One, two."
+   ]
+  ],
+  "when": {
+   "hours": [
+    6,
+    10
+   ]
+  },
+  "music": "newsreel"
+ },
+ {
+  "id": "radio_wdt_election",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Governor Roosevelt Elected",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "The Associated Press gives the election to Governor Franklin D. Roosevelt of New York, by a very great number. Mr. Hoover has conceded by telegram."
+   ],
+   [
+    "Prentiss Vane",
+    "There is a noise in the street. I shall open the window so that you may hear it."
+   ],
+   [
+    "sound",
+    "car horns, a brass band, people shouting"
+   ],
+   [
+    "Prentiss Vane",
+    "I have read the news from this roof for five years. I had forgotten that they could make that sound."
+   ]
+  ],
+  "when": {
+   "from": "1932-11-08",
+   "before": "1932-11-12"
+  }
+ },
+ {
+  "id": "radio_wdt_priddy",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Six O'Clock News: Grapevine",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Mr. Walter Priddy, sixty-one, merchant of Grapevine, was shot dead at his safe on Saturday night. His widow has identified two men from police photographs."
+   ],
+   [
+    "Prentiss Vane",
+    "Mr. Priddy sold hams, harness, wedding rings and guitar strings. It was guitar strings that they asked him to get up for."
+   ]
+  ],
+  "when": {
+   "after": "st_05_guitar_strings",
+   "before": "1932-06"
+  }
+ },
+ {
+  "id": "radio_wdt_stringtown",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Six O'Clock News: Stringtown",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Deputy Elias Cobb, thirty-one, is dead, and Sheriff Orval Maxey is gravely wounded, after a dance at Stringtown, Oklahoma. They had asked two young men to put away a jar of liquor."
+   ],
+   [
+    "Prentiss Vane",
+    "Officers seek Clyde Barrow, twenty-two, of West Dallas. I can see West Dallas from here. There is a great deal of it, and very few lamps."
+   ]
+  ],
+  "when": {
+   "after": "st_06_stringtown",
+   "before": "1932-09"
+  }
+ },
+ {
+  "id": "radio_wdt_joplin_news",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Six O'Clock News: Joplin",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Constable Wiley Dunmore and Detective Arthur Lyle were killed this afternoon at a garage apartment in Joplin, Missouri. They believed that they had come about bootleggers."
+   ],
+   [
+    "Prentiss Vane",
+    "The occupants left behind them a camera, a poem in pencil, and a pardon signed by the Governor. Constable Dunmore was a farmer. He had taken the badge to pay his taxes."
+   ]
+  ],
+  "when": {
+   "after": "st_16_thirteenth_of_april",
+   "before": "1933-05"
+  }
+ },
+ {
+  "id": "radio_wdt_wellington",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Six O'Clock News: The Bridge That Was Out",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "A motor car went through a barrier near Wellington on Saturday night and into a dry river bed. A farm family pulled out a young woman, badly burned. They laid her on their own bed, and only then did they see the guns."
+   ],
+   [
+    "Prentiss Vane",
+    "Two officers who came to help were driven off as prisoners, and have been found alive. One of them was asked about the young woman. He said that he has a daughter that age, and that he would sooner talk about something else."
+   ]
+  ],
+  "when": {
+   "after": "st_19_wellington",
+   "before": "1933-07"
+  }
+ },
+ {
+  "id": "radio_wdt_dexfield",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Six O'Clock News: Dexfield Park",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Marvin Barrow, called Buck, has been taken in a field with a wound that he cannot survive, and his wife beside him. She was wearing dark glasses. She asked the photographer whether he was going to shoot her."
+   ],
+   [
+    "Prentiss Vane",
+    "His mother has left Dallas to go to him. The bus fare was got up by neighbors. Two of them are police officers, and asked not to be named, and so I have not."
+   ]
+  ],
+  "when": {
+   "after": "st_23_dexfield_park",
+   "before": "1933-08-20"
+  }
+ },
+ {
+  "id": "radio_wdt_wiley_post",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Round the World, Alone",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Mr. Wiley Post, of Oklahoma, has flown round the world by himself in seven days and eighteen hours. He used to be an oil field hand. He has one eye. With what the company paid him for the other he bought his first airplane."
+   ],
+   [
+    "Prentiss Vane",
+    "He was asked what he wants now. He would like to lie down."
+   ]
+  ],
+  "when": {
+   "from": "1933-07-22",
+   "before": "1933-08"
+  }
+ },
+ {
+  "id": "radio_wdt_eastham",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Six O'Clock News: Fog at Eastham",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Guard Ellis Rudd is dead, and five convicts are at large from the prison farm at Eastham. They walked out of the fog toward the sound of a motor horn. A woman was leaning on it."
+   ],
+   [
+    "Prentiss Vane",
+    "The director of prisons calls it a disgrace. A telephone call to this station, from a man who would not leave his name, asked if we could say how many had tried to walk out before there was any horn. The director did not have that figure."
+   ]
+  ],
+  "when": {
+   "after": "st_26_the_door",
+   "before": "1934-02-20"
+  }
+ },
+ {
+  "id": "radio_wdt_easter_news",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Six O'Clock News: Dove Road",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Patrolmen Tom Weldon, twenty-six, and Howard Lusk, twenty-two, were shot on Dove Road on Easter Sunday. They had stopped because they thought that somebody had a flat tyre."
+   ],
+   [
+    "Prentiss Vane",
+    "It was Mr. Lusk's first Easter on the force, and he was to be married on the thirteenth. This station has in the past played a song about the persons believed responsible. The record has been broken. I broke it."
+   ]
+  ],
+  "when": {
+   "after": "st_29_easter",
+   "before": "1934-05"
+  }
+ },
+ {
+  "id": "radio_wdt_amelia",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Miss Earhart Lands in a Pasture",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Miss Amelia Earhart has flown the Atlantic alone. She came down in a field in Ireland, among cows. A farm hand asked her if she had come far. \"From America,\" she said."
+   ],
+   [
+    "Prentiss Vane",
+    "I do not as a rule add to the news. I should like to add, \"Ha!\""
+   ]
+  ],
+  "when": {
+   "from": "1932-05-21",
+   "before": "1932-05-28"
+  }
+ },
+ {
+  "id": "radio_wdt_last_news",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Six O'Clock News: Sailes",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Clyde Barrow and Bonnie Parker were killed at a quarter past nine this morning on a road near Sailes, in Louisiana. He was twenty-five. She was twenty-three."
+   ],
+   [
+    "Prentiss Vane",
+    "I have in front of me two years of these bulletins, and I read them over before I came up. There are thirteen names in them that were not Barrow or Parker. I had thought that I would read those out tonight instead, and I find I have the time."
+   ]
+  ],
+  "when": {
+   "after": "st_33_sailes_road"
+  }
+ }
+]

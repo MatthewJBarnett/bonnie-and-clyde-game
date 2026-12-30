@@ -136,8 +136,14 @@ void FBCLawWitnesses::SpawnBoxes()
 			Boxes.Add(Key, Box);
 		}
 	};
-	for (const FBCLawPhone& Phone : Phones)
+	for (FBCLawPhone& Phone : Phones)
 	{
+		if (const FBCPlace* House = Houses ? Houses->FindPlace(Phone.Id) : nullptr)
+		{
+			// The instrument itself, or at least the front door.
+			const FBCMark* Instrument = House->Marks.FindByPredicate([](const FBCMark& Mark) { return Mark.Kind == TEXT("phone"); });
+			Phone.Location = Instrument ? Instrument->Location : House->GetDoorLocation();
+		}
 		if (!BCLawPhones::HasBox(Phone.Type))
 		{
 			continue;
@@ -769,6 +775,15 @@ void FBCLawWitnesses::Publish()
 	if (UBCLawStateComponent* State = Law.State())
 	{
 		State->SetCalls(Calls);
+	}
+}
+
+void FBCLawWitnesses::HurryAlarm(const FVector& Where)
+{
+	FBCLawIncident& Incident = IncidentAt(Where);
+	if (Incident.AlarmIn > 1.f)
+	{
+		Incident.AlarmIn = 1.f;
 	}
 }
 

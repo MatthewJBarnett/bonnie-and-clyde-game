@@ -95,3 +95,6 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 - [ ] BCLaw: open items with the slice engineer. `assets-src/law/build.py` (telephone box, barrier, nail board) and `assets-src/life/build.py` have never run.
 - [ ] `import_art.py`: furniture GLBs share external textures (`_about` in `SourceArt/furniture/materials.json`): one material per name, multiplied by vertex colour. Doors of safes, cabinets and wardrobes need collision.
 - [ ] Art review: vault, teller cage and the final furniture set in Cycles; coats, food and bottles are simple.
+
+## Eighth batch, 09:52 UTC: brands
+- [ ] `world_buildings_design.py` still uses its old names; `Content/Data/building_names.json` has 1,379 business names without repeats. The brands team wires it in its last step, together with signs and placements.

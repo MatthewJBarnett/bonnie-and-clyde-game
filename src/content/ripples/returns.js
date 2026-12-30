@@ -16,15 +16,15 @@ back('hruska_road','wages','grim',3,'house:hruska:gone',200,'A Lift as Far as th
   ['pay','Put money in the mattress when he is not looking',{money:-40,sympathy:4,flags:MEND},[say('anton: It is heavier. You put something in it?','anton: No. Do not tell me. If you tell me I must say no, and I am too tired to say no.')]],
   ['tell','Tell him whose guns they were',{sympathy:-1,flags:SAID},[say('anton: ...','anton: I thought you would be bigger.','anton: The blue house after the depot. It has a step I made. When you go by there, you wipe your feet.')]]),stay(1)],
  'Anton Hruska carried a mattress eleven miles. He had been paid every Friday but one.');
-back('garrity_table','wages','grim',2,'house:garrity:short|owing',90,'Seats Six',['joplin_station','joplin_saloon','commerce_garage'],DAY,
- [ped('nettie','woman_town','Nettie Garrity'),prop('table','crate',n('nettie',1.5,0))],[
+back('corrigan_table','wages','grim',2,'house:corrigan:short|owing',90,'Seats Six',['joplin_station','joplin_saloon','commerce_garage'],DAY,
+ [ped('nettie','woman_town','Nettie Corrigan'),prop('table','crate',n('nettie',1.5,0))],[
  go('nettie','A woman is selling a kitchen table at the kerb'),
  say('nettie: Four dollars. It seats six. It has seated nine.','nettie: Tom runs the hoist at the mine. They were held up on pay day, and the company is paying what it lost out of what it owes. That is how they put it. I had to have it said twice.','nettie: Leave the chairs. I still believe in the chairs.'),
  ...fork('Under the edge somebody has cut five heights and five names, and the last is quite new.',
   ['buy','Buy the table, and leave it where it is',{money:-10,sympathy:3,flags:MEND},[say('nettie: You have forgotten your table.','nettie: Oh. Oh, I see. Well, then it is your table, and we are minding it, and you will come and eat at it. I am not asking.')]],
   ['cheap','Offer two dollars',{money:-2,sympathy:-2,flags:WORSE},[say('nettie: Two. Yes. All right.','nettie: Would you turn it so I need not see the underneath.')]],
   ['go','Say you have no kitchen',{},[say('nettie: No. Nor has anyone. I have asked.')]])],
- 'The Garritys kept the chairs. The table came later, or did not.');
+ 'The Corrigans kept the chairs. The table came later, or did not.');
 back('tackett_boots','wages','mixed',2,'house:tackett:short|owing',90,'The Night Shift\'s Boots',['cement_works','west_dallas_store'],{hours:[5,8]},
  [ped('roy','worker','Roy Tackett'),ped('dean','worker','Dean Tackett',n('roy',2,0))],[
  go('roy','Two brothers are sitting on the kerb. One is unlacing, one is lacing up'),
@@ -258,8 +258,8 @@ back('beasley_bath','gift','warm',1,'house:beasley:lifted',60,'With a Clean Towe
  on(say('clara: These are for you. They are the good ones, with the hotel\'s name picked out. It took me two nights. If anybody asks, you were always clean.'),{sympathy:3,items:{salve:1,bandage:1}}),stay(1)],
  'Clara Beasley\'s sister saw her face, and said she had got old.');
 
-back('weems_wheel','gift','warm',2,'house:weems:lifted',60,'One Turn for Nothing',['kansas_racetrack','kansas_grain'],{hours:[10,23]},
- [ped('carl','worker','Carl Weems'),prop('wheel','water_trough',n('carl',2,0))],[
+back('ebersole_wheel','gift','warm',2,'house:ebersole:lifted',60,'One Turn for Nothing',['kansas_racetrack','kansas_grain'],{hours:[10,23]},
+ [ped('carl','worker','Carl Ebersole'),prop('wheel','water_trough',n('carl',2,0))],[
  go('carl','A fairground hand is running after you with grease up to his elbows'),
  say('carl: Wait! Wait. You will not remember. You helped us out, a while back, and you did not stay to be told what it was for.','carl: It was for a bearing. The big wheel had stood since June. No wheel, no fair, no wages, not for any of us. It was eleven dollars, and nobody had it at the same time.','carl: She goes round. You can see Kansas. I have kept a seat.'),
  on(act('wheel','Grease the bearing with him','Give him a hand with the grease first',5),{sympathy:3,items:{coca_cola:2}}),
@@ -402,4 +402,93 @@ back('committee','renewal','mixed',2,'fear:joplin',40,'The Committee Drills',['j
   ['cakes','Ask the pastry cook to bring something next time',{sympathy:2},[say('m2: You know, I SAID that. I said, we could be a committee with cakes.')]],
   ['home','Tell them to go home before they are hurt',{sympathy:2},[say('m1: That is what my wife says. She is a better shot, too.','cap: ...Fall out. Quietly.')]])],
  'The committee never met anybody. It still meets, for cakes.');
+// ------------------------------------------------------------ a county where people are being killed
+back('undertaker','blood','grim',3,'blood:any',20,'Five Foot Nine',['dallas_market','joplin_station','gibsland_store','boise_store','kilgore_saloon','grapevine_store','drive_diner'],DAY,
+ [ped('und','man_town','Mr. Ambrose Pettibone'),prop('box','crate',n('und',2,0))],[
+ go('und','A man in black is sawing planks at the roadside, with his coat folded on a coffin'),
+ say('und: Forgive the sawdust. I do not usually work out of doors. I do not usually work past Wednesday.','und: Eleven this month. In a good winter I have four, and they are old, and I have been to school with them. I have run out of pine. I have run out of handles.','und: Five foot nine, and a half. ...I beg your pardon. One gets into the way of it.'),
+ ...fork('He has put down his pencil. There is a number on the plank, and it is yours.',
+  ['wood','Buy him a load of pine',{money:-30,sympathy:3},[say('und: That is handsome. Most people hope I shall not need it.','und: You did not say so. You did not say anything, now that I think.')]],
+  ['saw','Hold the plank for him',{sympathy:2},[act('box','Hold the plank','Hold it steady while he saws',6),say('und: You have a very steady hand. The last one shook, and he was only the brother.')]],
+  ['ask','Ask what he does if business gets worse',{},[say('und: I have a nephew who paints signs. He says there is no money in signs.','und: I would give a great deal to be painting signs.')]])],
+ 'Mr. Pettibone ran out of pine, and then of handles.');
+back('walk_home','blood','mixed',3,'blood:any',20,'Eight Men and a Lamp',['cement_works','dallas_station','commerce_mine','kilgore_field','lumber_mill','kansas_grain','drive_diner'],{hours:[17,23]},
+ [ped('lead','worker','Hugh Dacey'),ped('b','worker','A man in the middle',n('lead',-2,0)),ped('c','worker','A man in the middle',n('lead',-3.5,0)),ped('d','worker','The last man',n('lead',-5,0)),prop('lamp','lantern',n('lead',1,0))],[
+ go('lead','Men are walking home from work in single file, holding on to one rope'),
+ say('lead: Evening. Fall in, if you are going our way. Nobody goes home alone now.','lead: We leave them off one at a time. The trouble is the last man. We draw for it.','d: I have been last four times. I think there is something wrong with the hat.'),
+ ...fork('The last man has the end of the rope wound round his hand.',
+  ['last','Walk at the end yourself',{sympathy:4},[talk(actAt(n('lead',40,8),'Let go of the rope','Walk at the end of the rope, as far as the last door',3,{onFoot:true}),'d: You are not afraid? Out there on the end?','lead: Look at that. The dogs have stopped. They always go for the last man.'),say('d: That is me. That is my door. Good night. Listen, how will YOU get home?')]],
+  ['front','Tell them they are safe tonight',{sympathy:1},[say('lead: That is what the fellow said to Bill Yancey.','lead: You say it as if you had it in writing.')]]),stay(1)],
+ 'Men walked home on a rope that season, and drew lots for the end of it.');
+back('name_list','blood','grim',3,'blood:any',40,'Would You Read the Next',['west_dallas_church','gibsland_church','boise_church','revival_tent','joplin_station'],DAY,
+ [ped('rev','preacher','Rev. Tobias Lunt'),ped('a','woman_town','A woman with a hat in her hands',n('rev',2,2)),ped('b','farmer','A man in a borrowed tie',n('rev',3,1))],[
+ go('rev','A preacher with no voice left is reading a list, out of doors, because there was no room inside'),
+ say('rev: Friend, have you your glasses? Have you a voice? I have read it at nine and at eleven, and I have got as far as the P\'s.','rev: They only want to hear it said. Loudly. And then leave a space.'),
+ ...fork('There are nineteen names, in three different inks.',
+  ['read','Read the rest of them out',{sympathy:3},[act('rev','Read','Read the names. Leave a space after each',9),say('a: That was mine. The fourth. You said it right. Most people put the weight on the wrong end.','rev: You slowed down. Everybody slows down. There was one you did not need to look at the paper for.')]],
+  ['add','Tell him one is missing',{sympathy:1,flags:SAID},[say('rev: Who? Nobody has told us of any...','rev: And how do you come to know that, friend, before his people do?','rev: No. Say the name. Say the name first.')]],
+  ['go','Say you have no voice either',{sympathy:-1},[say('rev: No. It takes it out of one.')]]),stay(1)],
+ 'The Rev. Tobias Lunt lost his voice at the letter P.');
+back('knock_twice','blood','mixed',2,'blood:any',20,'Who Is It',['dallas_barber','joplin_saloon','platte_doctor','boise_hotel','gibsland_cafe','huntsville_diner'],{hours:[10,20]},
+ [ped('voice','man_town','A voice behind a door'),ped('cus','man_town','A man with half a beard',n('voice',2,1))],[
+ go('voice','A man with half his face shaved is standing outside a locked door'),
+ say('cus: He put me out! He heard a car stop, he put me out, and he locked it.','voice: What is the word?','cus: There was no word this morning!','voice: There is one now. How do I know you are not them? THEY would say they were Arthur.'),
+ ...fork('An eye has come to the keyhole. It looks at you, and it stays there.',
+  ['song','Tell Arthur to say something only Arthur would know',{sympathy:3},[say('cus: You owe me for the canary, Leonard.','voice: ...That is Arthur.','voice: You, behind him. You stand there until I have shut it again.')]],
+  ['pay','Finish the shave yourself',{sympathy:2,fame:1},[act('cus','Shave him','He has the razor in his hand. Be careful',7),say('cus: You are good at that. I hardly breathed. Was I supposed to breathe?','voice: Ask them the word!')]],
+  ['away','Walk away, slowly, where the eye can see it',{sympathy:1},[say('voice: They are going. Arthur? ...Arthur, was that them?')]])],
+ 'Arthur was let in when he remembered the canary.');
+back('last_train','blood','grim',2,'blood:any',60,'One Way',['dallas_station','joplin_station','boise_hotel','state_line_store','kilgore_field'],{},
+ [ped('w','woman_town','Mrs. Lorna Teasley'),prop('t','crate',n('w',1,0))],[
+ go('w','A woman is sitting on a trunk, with a clock in her lap, facing away from the town'),
+ say('w: I am not looking at it. I said, when I have shut the door I am not going to look.','w: On my side of the street there was a light at the Coles\', and one at the Pruitts\', and Mr. Beal, who snored. Last night I sat on the porch, and I was the street.','w: Nobody has done a thing to me. You understand? I have only run out of people to say good night to.'),
+ ...fork('The clock is right. She winds it all the same.',
+  ['lift','Put the trunk up for her, and wait until she has gone',{sympathy:3},[act('t','Lift the trunk','Take the trunk',4),say('w: Good night.','w: There. That is the last one I had.')]],
+  ['stay','Ask her to stay',{sympathy:1},[say('w: Are you going to live there? In the Coles\' house?','w: No. You are on your way somewhere. You have had the motor running all this time.')]]),stay(1)],
+ 'Mrs. Teasley had run out of people to say good night to.');
+back('postcards','blood','mixed',2,'blood:any',40,'Where It Happened',['dallas_hotel','joplin','kilgore_saloon','gibsland','drive_diner','grapevine_store'],DAY,
+ [ped('m','man_town','Cyril Stope'),ped('l','woman_town','A lady from out of town',n('m',2,1))],[
+ go('m','A man with a camera is showing visitors a hole in a wall'),
+ say('m: THIS hole, ladies and gentlemen. Put your finger in it. A dime with the finger, a nickel without. He stood where the gentleman there is standing.','l: Did he suffer?','m: For fifteen cents he suffered a good deal.'),
+ ...fork('It is the wrong wall. It was the other side of the street.',
+  ['right','Tell him it was the other side',{},[say('m: It was not. I have had cards printed.','m: ...How do you know? You were THERE? Madam! Madam, a dollar, with a witness!')]],
+  ['stop','Buy all the cards, and the plate',{money:-15,sympathy:3},[say('m: All sixty? A collector!','m: Oh. You are not a collector. Was he yours? I am sorry. One forgets that they are anybody\'s.')]],
+  ['pose','Put your finger in the hole',{money:-.1,sympathy:-2,fame:1},[say('m: Smile! There. You have a wonderful face for it.')]])],
+ 'Sixty postcards of the wrong wall were sold, at a nickel.');
+
+// ------------------------------------------------------------ a county that has stopped keeping money
+back('dear_sirs','care','warm',3,'care:any',20,'To Whom It May Concern',['grapevine_store','boise_store','gibsland_store','west_dallas_store','state_line_store','dallas_market','fayetteville_store'],DAY,
+ [ped('k','man_town','Mr. Walter Ives'),prop('till','crate',n('k',1.5,0))],[
+ go('k','A shopkeeper has put his cash drawer out on the porch, open, with a letter pinned to it'),
+ say('k: Read it! Read it out. I was up till two with it.','k: "Dear Sirs. There is ten dollars in here and there is never more than ten dollars in here. The rest goes to town with the egg man. Kindly do not break the glass, it is the third. Yours faithfully."','k: Is "faithfully" right? My wife says "truly".'),
+ ...fork('He has left them a pencil, on a string, in case they should wish to reply.',
+  ['reply','Write a reply',{sympathy:3,fame:1},[act('till','Write','Take the pencil and write something civil',5),say('k: "Dear Sir. Received with thanks. We have not taken the ten. The glass was an accident."','k: Ha! That is good. That is just how they would... that is...','k: "Faithfully" was right, then.')]],
+  ['ten','Take the ten dollars',{money:10,sympathy:-3},[say('k: But I did not mean...','k: Well. I suppose I did, at that. It works. They did not break the glass.')]],
+  ['truly','Agree with his wife',{sympathy:2},[say('k: Everybody does. Forty years. I had hoped for one stranger.')]])],
+ 'Mr. Ives wrote to his robbers. He always hoped for an answer.');
+back('hen_change','care','warm',2,'care:any',20,'Change for a Hen',['drive_diner','boise_store','huntsville_diner','gibsland_cafe','red_crown','grapevine_store'],{hours:[7,20]},
+ [ped('f','farmer','Clovis Hartnett'),ped('w','waitress','Ina Bell',n('f',2,0))],[
+ go('f','A farmer is trying to pay for breakfast with a live hen'),
+ say('w: I cannot give change for a hen, Clovis.','f: There is no money in the place, she says. There is no money in ANY place. It has all gone to bed in the bank at Dallas. They keep getting held up, so they have stopped having any.','f: She is worth sixty cents. The breakfast was thirty-five. I am owed twenty-five cents\' worth of something.'),
+ ...fork('The hen looks at you as if you might know.',
+  ['hen','Buy the hen for sixty cents',{money:-.6,sympathy:3},[say('w: MONEY! Clovis, look, coins!','f: I remember those.','w: Mister, do you want your hen in a sack?')]],
+  ['egg','Suggest that he waits until she has laid twenty-five cents\' worth',{sympathy:3},[say('f: At two cents an egg. That is a week Thursday.','w: Then sit down, the pair of you. I will bring some more coffee.')]])],
+ 'For some weeks a hen was worth sixty cents, and nobody could change one.');
+back('heavy_piano','care','mixed',3,'care:any',60,'It Does Not Play',['dallas_bank','joplin_bank','gibsland_bank','kilgore_bank','grapevine_bank','boise_bank'],DAY,
+ [ped('one','banker','Mr. Osgood, in overalls'),ped('two','banker','Mr. Lyle Finch, in overalls',n('one',3,0)),prop('piano','pump_organ',n('one',1.5,0)),car('truck','truck_flatbed',n('one',7,0,{snap:'road'}))],[
+ go('one','Two men in brand-new overalls and polished shoes cannot get an organ on to a truck'),
+ say('one: We are piano movers. Good day. We move pianos.','two: It is an organ, Mr. Osgood.','one: It is for a church! In Dallas. It is not at all heavy.','two: It is the heaviest thing I have ever touched. There is only paper in it, sir, how can it...'),
+ ...fork('One of the pipes has a paper band round it. You know those bands.',
+  ['help','Help them lift it, and wish the church joy of it',{sympathy:4,fame:1},[act('piano','Lift','Take the heavy end',6),say('one: You are most kind. We were told to trust nobody.','two: He looked straight at it, sir.','one: Hush. He is musical.')]],
+  ['play','Ask them to play something',{sympathy:2},[say('one: It is not in tune.','two: I can play "Abide with Me", sir.','one: You cannot, Lyle. It is FULL.')]],
+  ['open','Lift the lid, and help yourself',{money:280,heat:2.5,sympathy:-1,flags:WORSE},[act('piano','Open it','Open the organ',5),say('two: That is what comes of hiding it, Mr. Osgood. In the vault they would have had to work.')]])],
+ 'The First Republic sent its cash to Dallas in a church organ, twice a week, and never once in tune.');
+back('safe_sleeper','care','mixed',2,'care:any',30,'Night Clerk of the Safe',['kilgore_bank','grapevine_bank','dallas_pawn','joplin_jeweler','boise_bank'],{hours:[20,24]},
+ [ped('c','man_town','Eugene Tarrant'),prop('lamp','lantern',n('c',1,0))],[
+ go('c','A man in a nightshirt is standing in the road with a pillow, looking at a lighted window'),
+ say('c: I have locked myself out. I am supposed to be IN there. I sleep on it.','c: On the safe. Since the robberies. It is only four feet long. I had a dream that it opened, and I stepped out to see, and the door went shut behind me.','c: If you were robbers this would be your night. Ha! There\'s not above twenty dollars in it. We send it off at noon. I am guarding the idea.'),
+ ...fork('He has very cold feet, and no key.',
+  ['window','Give him a leg up to the window',{sympathy:3},[actAt(n('c',5,-3),'Give him a leg up','Lift Eugene Tarrant to the window',4),say('c: You did that catch with one finger! It is supposed to be the good kind!','c: I will not tell them. They would only make me sleep on the window.')]],
+  ['coat','Lend him your coat until morning',{sympathy:3},[say('c: It is heavy. What have you got in the...','c: I am not going to ask what you have got in the pocket.')]]),stay(1)],
+ 'Eugene Tarrant slept on a safe with twenty dollars in it. He was guarding the idea.');
 export default RETURNS;

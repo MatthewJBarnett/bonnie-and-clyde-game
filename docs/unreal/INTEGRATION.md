@@ -196,3 +196,10 @@ Works in part without all of this. Each item removes a place where somebody stil
 - 101 surfaces at 4096 and 30 decals are made (`assets-src/materials/build.py 4096 all`, render job 5). Weak: bark, pine most; large stains repeat over big areas.
 - [ ] Signs: `world_buildings_design.py` and `world_buildings_pieces.py` read `building_names.json` and `signs.json` (last step of the brands team).
 - [ ] Posters and labels are lettered with downloaded open fonts (`assets-src/brands/print_fonts`), against the rule that everything is made by us. Matthew has been asked. They are not on `main`.
+
+## Ripples, second round: less money about, and nobody twice
+- [ ] **BCEconomy `BCRobberySubsystem.cpp`, `Start`** (needed: without it six players earn half as much again): multiply `Rich` by what people still keep there. `const IBCRippleInterface* Ripples = IBCRippleInterface::Get(this); const float Kept = Ripples ? Ripples->GetTakeFactor(PlaceId) : 1.f;`, before the minimum that missions ask for, which stays as it is.
+- [ ] **BCLife `WriteDown`**: before a stranger gets a name from the list, ask once for each dead person: `FString Work; if (Ripples && !Somebody && Ripples->NameVictim(Fact.Position, Name, Work))`. Not when the person already has a name that others know (a mind, a mission). From the first call on, only a family whose name is in `Dead` grieves; until then a family is chosen by itself, and the record calls the same man something else.
+- [ ] **Minds**: `FCore::StandIn(Dead, NewId, ...)` with `NewId = FBCStandIn::Id`, called on `OnRipplesChanged` for everybody with `bHere`. Strangers of your own (`new_<n>`) are other people and never take a resident's counter. Crimes of minds: `ReportRipple` with `bOthers = true`, `Kind` rob, bank or kill.
+- [ ] **BCAI crowd**: `GetMood(where)` every few seconds: at `Blood` 1 a third of the usual people after dark, in pairs, none alone; at `Care` 1 nobody counts money in the street.
+- [ ] **BCEconomy, counters** (nice to have): with `GetTakeFactor` below 0.55 the keeper pays at most $10 in cash for goods.

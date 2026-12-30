@@ -20,18 +20,20 @@ export function run(style,{days=DAYS,after=60,ripples=true,seed=7,log}={}){
  const people=RES.filter(r=>!r.offstage).map(r=>({id:r.id,area:areaOf(r.workAt?.loc||r.homeAt.loc),work:w.place(r.work),safe:!!r.essential,alive:true}));
  const near=w.R.map(r=>[...new Set(r.near.map(areaOf))]);
  const stat=w.A.map(()=>({open:[],price:[],talk:[],value:[],unmet:0,longest:0,run:0,noRob:0,robRun:0,robLongest:0,left:99,none:0,noneRun:0}));
- const out={style,income:0,robs:0,killed:0,met:[],news:0,owners:0,restored:0,refilled:0,stages:{},stat,days,recover:null,world:[],play:0};
+ const out={style,income:0,robs:0,killed:0,met:[],news:0,owners:0,restored:0,refilled:0,stages:{},stat,days,recover:null,first:{},play:0}, sign=k=>{if(out.first[k]===undefined)out.first[k]=out.play};
  let where=hash(seed,1)%7;const shut=(i,now)=>life[i].shut>now||life[i].board>now||life[i].burnt>now,price=(i,now)=>Math.min(145,100+9*life[i].robbed.filter(h=>now-h<240).length);
  const alive=(a,now)=>people.filter(p=>p.area===a&&(p.alive||(ripples&&w.stands.some(s=>s.who===p.id&&s.due<=now)))).length;
  const drain=now=>{for(const n of w.news){if(n.what==='restore'){Object.assign(life[n.place],{shut:0,board:0,burnt:0,robbed:[]});out.restored++}else if(n.what==='refill'){Object.assign(life[n.place],{full:now,last:-1e4,level:0});life[n.place].shut=life[n.place].board=0;out.refilled++;out.refilledValue=(out.refilledValue||0)+w.P[n.place].value}
-   else if(n.what==='owner'){out.owners++;const l=life[n.place];l.shut=l.board=l.burnt=0;l.robbed=[]}else if(n.what==='news')out.news++;else if(n.what==='house')out.stages[STAGES[n.stage]]=(out.stages[STAGES[n.stage]]||0)+1;
+   else if(n.what==='owner'){out.owners++;const l=life[n.place];l.shut=l.board=l.burnt=0;l.robbed=[]}else if(n.what==='news'){out.news++;const s=w.N[n.situation].key.split('_')[0];if(['blood','care','kitchen'].includes(s))sign('paper:'+s)}else if(n.what==='guards'&&n.on)sign('guards');else if(n.what==='house')out.stages[STAGES[n.stage]]=(out.stages[STAGES[n.stage]]||0)+1;
    if(log)log(now,n,w)}w.news=[]};
  const view=now=>w.P.map((p,i)=>({shut:shut(i,now),price:price(i,now),full:life[i].full}));
- const rob=(i,now,fire)=>{const l=life[i],R=w.P[i],v=R.value*Math.max(.4,now-l.last<1080?.85**l.level:1)*(1+.1*(S.hands-1))*(.7+.6*rnd());l.level=Math.min(3,(now-l.last<720?l.level:0)+1);l.last=now;l.full=now+R.cooldown*24;l.robbed=l.robbed.filter(h=>now-h<240);l.robbed.push(now);
+ const rob=(i,now,fire)=>{const l=life[i],R=w.P[i],v=R.value*Math.max(.4,now-l.last<1080?.85**l.level:1)*(1+.1*(S.hands-1))*(.7+.6*rnd())*(ripples?w.take(i):1);l.level=Math.min(3,(now-l.last<720?l.level:0)+1);l.last=now;l.full=now+R.cooldown*24;l.robbed=l.robbed.filter(h=>now-h<240);l.robbed.push(now);
    l.shut=Math.max(l.shut,now+(S.kill>1?10:5));if(S.kill>1||l.robbed.length>1)l.board=Math.max(l.board,now+14);if(l.robbed.length>=3&&!R.bank)l.shut=l.board=now+336;l.guard=now+120;out.income+=v;out.robs++;w.deed({kind:R.bank?'bank':'rob',area:w.p[i].area,place:i,house:-1,cents:Math.round(v*100),hour:now})};
  for(let day=0;day<days+after;day++){const calm=day>=days;
   for(let hour=0;hour<24;hour++){const now=(day+200)*24+hour,awake=hour>=7;
    if(ripples&&hour===4){w.day(now);drain(now)}
+   // the criminals of src/content/minds: a small robbery about every other day somewhere, a killing now and then
+   if(ripples&&hour===15&&hash(seed,now)%2){const i=hash(seed,now+1)%NP;w.deed({kind:hash(seed,now+2)%9?'rob':'kill',others:true,area:w.p[i].area,place:i,house:-1,cents:4000,hour:now})}
    if(awake){out.play++;w.play++;if(hour%4===3||S.hands>2)where=hash(seed,now)%7;
     if(!calm){const part=x=>times(x/16*(S.hands>2?1:1));const spots=S.hands>2?[where,(where+2)%7,(where+5)%7]:[where];
      for(const a of spots){const share=1/spots.length,mine=w.P.map((p,i)=>i).filter(i=>w.p[i].area===a),can=mine.filter(i=>w.P[i].value>0&&!shut(i,now)&&life[i].full<=now);
@@ -42,7 +44,9 @@ export function run(style,{days=DAYS,after=60,ripples=true,seed=7,log}={}){
       for(let k=part(S.crowd*share);k>0;k--){out.killed++;w.deed({kind:'kill',area:a,place:-1,house:-1,cents:0,hour:now})}
       for(let k=part(S.fire*share);k>0;k--){const i=mine[Math.floor(rnd()*mine.length)];life[i].burnt=now+504;w.deed({kind:'fire',area:a,place:i,house:-1,cents:0,hour:now})}
       for(const [k,cents,item] of [['mug',600],['car',0],['gift',500],['food',250,'food'],['coat',700,'wear'],['free',0],['books',0]])for(let q=part(S[k]*share);q>0;q--){const bank=mine.find(i=>w.P[i].bank);if(k==='books'&&bank===undefined)continue;w.deed({kind:item?'gift':k,area:a,place:k==='books'?bank:-1,house:-1,cents:Math.round(cents*(1+rnd()*2)),hour:now,item})}}}
-    if(ripples){if(w.pending>=0&&near[w.pending].includes(where)&&rnd()<.12){const i=w.pending,r=w.R[i],c=w.causes[w.pendingCause];out.met.push({day:day+1,play:Math.round(w.play),id:r.key,kind:r.kind,tone:r.tone,age:Math.round((now-c.hour)/24*10)/10,link:r.link});w.returned(i,now,true,rnd()<S.mend,false)}
+    if(ripples){if(w.pending>=0&&near[w.pending].includes(where)&&rnd()<.12){const i=w.pending,r=w.R[i],c=w.causes[w.pendingCause];sign('scene:'+r.kind);out.met.push({day:day+1,play:Math.round(w.play),id:r.key,kind:r.kind,tone:r.tone,age:Math.round((now-c.hour)/24*10)/10,link:r.link});w.returned(i,now,true,rnd()<S.mend,false)}
+     // somebody speaks within earshot about every eight minutes
+     const mood=w.mood(where,now);if(mood&&out.play%8===0)sign('heard:'+mood);if(w.P.some((_,i)=>w.p[i].area===where&&w.take(i)<.55))sign('little in the till');
      w.choose(now,i=>near[i].includes(where)?300:2000)}
    }
    if(ripples){w.floors(now,view(now));drain(now)}
@@ -55,7 +59,7 @@ export function run(style,{days=DAYS,after=60,ripples=true,seed=7,log}={}){
  const need=m=>m.giver?.resident;out.blocked=MIS.filter(m=>need(m)&&people.some(p=>p.id===need(m)&&!p.alive&&!(ripples&&w.stands.some(s=>s.who===p.id&&s.due<1e8)))).length;out.gone=people.filter(p=>!p.alive).length;out.w=w;return out}
 const avg=a=>a.reduce((x,y)=>x+y,0)/Math.max(1,a.length),pad=(s,n)=>String(s).padEnd(n);
 // --parity=<file> writes every step of three runs, with what came of it, for a C++ program that feeds BCRippleWeb.cpp the same and compares (docs/RIPPLES.md, "Proof")
-export const KIND=['','rob','bank','fire','kill','mug','car','sold','gift','books','free','guard'],WHEN=['never','house','trace','owner','fear','need'];
+export const KIND=['','rob','bank','fire','kill','mug','car','sold','gift','books','free','guard'],WHEN=['never','house','trace','owner','fear','need','blood','care'];
 export const parity=(style,seed)=>{const L=[],p=(...a)=>L.push(a.join(' ')),w0=new Web(RECORDS,seed),ix=k=>w0.place(k),b=x=>x?1:0;
  const when=s=>{const[k,a,c]=s.split(':'),i=k==='house'?w0.house(a):k==='trace'?w0.X.findIndex(x=>x.key===a):w0.A.findIndex(x=>x.key===a);return[WHEN.indexOf(k),i,k==='house'?c.split('|').reduce((m,x)=>m|1<<STAGES.indexOf(x),0):0,k==='trace'?c-1:0].join(' ')};
  for(const k in w0.T)if(typeof w0.T[k]==='number')p('T',k,w0.T[k]);
@@ -65,11 +69,13 @@ export const parity=(style,seed)=>{const L=[],p=(...a)=>L.push(a.join(' ')),w0=n
  for(const r of w0.R)p('R',r.key,r.kind,r.tone,r.link,r.after,when(r.when));for(const n of w0.N)p('N',n.key,n.hours,when(n.when));p('start',seed);
  const P=Web.prototype,keep={},wrap=(n,f)=>{keep[n]=P[n];let deep=false;P[n]=function(...a){if(this.inside)return keep[n].apply(this,a);f(this,...a);this.inside=true;const had=this.news.length,r=keep[n].apply(this,a);this.inside=false;
    p('orders'+this.news.slice(had).map(o=>' '+o.what+':'+(o.house??o.place??o.area??o.situation??o.ret)+':'+(o.what==='house'?o.stage:o.what==='owner'?o.owner:'on' in o?b(o.on):0)).join(''));return r}};
- wrap('deed',(w,d)=>p('act',KIND.indexOf(d.kind),d.area,d.place,d.house,d.cents,d.hour,d.item||'-',b(d.named),b(d.keeper)));wrap('day',(w,n)=>p('day',n));
+ wrap('deed',(w,d)=>p('act',KIND.indexOf(d.kind),d.area,d.place,d.house,d.cents,d.hour,d.item||'-',b(d.named),b(d.keeper),b(d.others)));wrap('day',(w,n)=>p('day',n));
  wrap('choose',(w,n,f)=>{p('play',w.play);p('choose',n,...w.R.map((_,i)=>f(i)))});wrap('returned',(w,i,n,m,g,x)=>{p('play',w.play);p('returned',i,n,b(m),b(g),b(x))});wrap('died',(w,q,n,a,l)=>p('died',q,n,a,l));
  wrap('floors',(w,n,v)=>p('floors',n,...v.flatMap(x=>[b(x.shut),x.price,x.full])));
- const o=run(style,{seed,days:60,after:30});Object.assign(P,keep);p('end',...o.w.h.map(h=>h.purse),...o.w.p.map(q=>q.cash));return L.join('\n')+'\n'};
+ const o=run(style,{seed,days:60,after:30});Object.assign(P,keep);p('end',...o.w.h.map(h=>h.purse),...o.w.p.map(q=>q.cash),...o.w.p.map((_,i)=>o.w.take(i)),...o.w.a.map((_,i)=>['fear','need','blood','care','glad',''].indexOf(o.w.mood(i,777))));return L.join('\n')+'\n'};
 if(arg('parity','')){for(const [i,s] of ['normal','robber','six_worst'].entries())fs.writeFileSync(arg('parity','')+i,parity(s,11+i));process.exit(0)}
+// --first: what an attentive player has seen or heard after an hour of play, in how many of twenty worlds, and after how many minutes
+if(process.argv.includes('--first')){for(const s in STYLES){const n={},at={};for(let k=1;k<=20;k++){const f=run(s,{seed:k,days:8,after:0}).first;for(const x in f)if(f[x]<=60){n[x]=(n[x]||0)+1;(at[x]||=[]).push(f[x])}}console.log(s.padEnd(10),Object.keys(n).sort((a,b)=>n[b]-n[a]).map(x=>x+' '+n[x]+' ('+at[x].sort((a,b)=>a-b)[at[x].length>>1]+' min)').join(', '))}process.exit(0)}
 if(process.argv[1]===new URL(import.meta.url).pathname&&!process.argv.includes('--quiet')){let bad=0;
  for(const style in STYLES){if(ONLY&&ONLY!==style)continue;const o=run(style),b=run(style,{ripples:false,after:0}),k={};for(const m of o.met.filter(m=>m.day<=DAYS))k[m.kind]=(k[m.kind]||0)+1;const met=o.met.filter(m=>m.day<=DAYS);
   console.log(`\n== ${style}: ${o.robs} robberies, $${Math.round(o.income)} (without Ripples $${Math.round(b.income)}), ${o.killed} killed, ${o.gone} of 107 residents dead, ${o.owners} new owners, ${o.restored} floors held, ${o.refilled} safes refilled, ${o.news} notices`);

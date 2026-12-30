@@ -471,9 +471,24 @@ void ABCMissionRun::EnsureCar(const FBCStageDef& Stage)
 	const bool bDrive = Stage.bInVehicle && Stage.Type != EBCStageType::Interact && Stage.Type != EBCStageType::Chase && Stage.Type != EBCStageType::Follow;
 	const bool bPursuit = Stage.Type == EBCStageType::Chase || Stage.Type == EBCStageType::Follow ? Stage.bInVehicle : false;
 	UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this);
-	if (bTesting || !Vehicles || (!bFar && !bDrive && !bPursuit))
+	if (bTesting || !Vehicles || (!bFar && !bDrive && !bPursuit) || Stage.Objective.Contains(TEXT("any car")))
 	{
 		return;
+	}
+	for (int32 Index = StageIndex + 1; Def && Index < Def->Stages.Num(); ++Index)
+	{
+		const FBCStageDef& Next = Def->Stages[Index];
+		if (Next.IsControl())
+		{
+			continue;
+		}
+		const bool bTakes = Next.Type == EBCStageType::Steal || (Next.Type == EBCStageType::Enter && Next.Vehicle == TEXT("any"));
+		if (bTakes && !bDrive && !bPursuit)
+		{
+			// They are on their way to take one. A Ford at the kerb would spoil it.
+			return;
+		}
+		break;
 	}
 	TArray<APawn*> People;
 	GetPeople(People, true);

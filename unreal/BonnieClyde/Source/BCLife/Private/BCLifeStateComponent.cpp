@@ -265,9 +265,9 @@ float UBCLifeStateComponent::GetPriceFactor(FName PlaceId) const
 	GetPlaceState(PlaceId, Place);
 	// A little off for people one is proud to serve; a little more from those one would rather not have in the shop.
 	const IBCLegendInterface* Legend = IBCLegendInterface::Get(this);
-	const FBCLegendStanding Standing = Legend ? Legend->GetStanding(TEXT("gang")) : FBCLegendStanding();
-	const float Known = FMath::Min(1.f, Standing.Name / 50.f);
-	return Place.PricePercent / 100.f * (1.f - 0.1f * Known * FMath::Clamp(Standing.Heart / 60.f, -1.f, 1.f));
+	const FBCLegendStanding CrewName = Legend ? Legend->GetStanding(TEXT("gang")) : FBCLegendStanding();
+	const float Known = FMath::Min(1.f, CrewName.Name / 50.f);
+	return Place.PricePercent / 100.f * (1.f - 0.1f * Known * FMath::Clamp(CrewName.Heart / 60.f, -1.f, 1.f));
 }
 
 bool UBCLifeStateComponent::IsResident(FName ResidentId) const

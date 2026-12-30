@@ -9,7 +9,7 @@ rock_wedding|A BRIDE FOR ROCK VALLEY|hayseed_pictures|Major, Trixie Dale|1932-09
 rock_moon|THE ROCK RIDES AGAIN|hayseed_pictures|Major|1933-10|western|The only cowboy picture starring a rock|The rock, billing above the dog for the first time
 million_mirth|LAUGH, MILLIONAIRE!|colossal_modest|Percy Van Loon, Barnaby Tibbs|1932-04|comedy|He lost his money, his house and his pants|A man in a barrel and a top hat, dancing for a bread truck
 eleven_husbands|THE ELEVENTH HUSBAND|hush_pictures|Gloria Vandeleur, Percy Van Loon|1932-06|melodrama|The first ten died. He thinks it was bad luck|Ten portraits in black ribbon, one empty frame, Gloria measuring it
-night_nurse_no|THE NIGHT CLERK|hush_pictures|Dolores del Monteverde|1932-07|melodrama|The hotel is empty. Room 9 wants towels|A bell, a stair, an ankle
+night_nurse_no|NIGHT CLERK|hush_pictures|Dolores del Monteverde|1932-07|melodrama|The hotel is empty. Room 9 wants towels|A bell, a stair, an ankle
 kiss_me_notary|KISS ME, LAWYER!|hush_pictures|Dolores del Monteverde, Percy Van Loon|1933-02|romance|A love story, billed by the hour|A lady lying across a desk of deeds; the stamp is still warm
 curse_of_ankh|THE MUMMY'S LANDLADY|colossal_modest|Baron Otto von Kroll, Hattie Plimsoll|1932-10|horror|Dead for 3,000 years. Still has to pay rent|A bandaged hand sliding an envelope under a door
 thing_attic|THE THING FROM ACCOUNTING|colossal_modest|Baron Otto von Kroll|1933-03|horror|It has come for your receipts|A long shadow with a pen behind its ear

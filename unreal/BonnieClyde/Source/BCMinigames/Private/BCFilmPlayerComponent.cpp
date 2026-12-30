@@ -9,7 +9,9 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
+#include "Framework/Application/SlateApplication.h"
 #include "HAL/FileManager.h"
+#include "HAL/PlatformTime.h"
 #include "InputCoreTypes.h"
 #include "Interfaces/BCEconomyInterface.h"
 #include "Misc/FileHelper.h"
@@ -67,6 +69,8 @@ namespace
 UBCFilmPlayerComponent::UBCFilmPlayerComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
+	// The pocket page stops the world of somebody who plays alone. The picture must go away all the same.
+	PrimaryComponentTick.bTickEvenWhenPaused = true;
 	SetIsReplicatedByDefault(true);
 }
 
@@ -364,7 +368,8 @@ void UBCFilmPlayerComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 		return;
 	}
 	const double Time = FPlatformTime::Seconds();
-	bool bDone = Time > SheetUntil;
+	// The page behind it may keep the keys for itself, so the mouse is asked directly.
+	bool bDone = Time > SheetUntil || (Time > SheetSince + 0.35 && FSlateApplication::IsInitialized() && FSlateApplication::Get().GetPressedMouseButtons().Num() > 0);
 	for (const FKey& Key : { EKeys::LeftMouseButton, EKeys::RightMouseButton, EKeys::Escape, EKeys::BackSpace, EKeys::Enter, EKeys::E, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom, EKeys::Gamepad_FaceButton_Right })
 	{
 		bDone |= Time > SheetSince + 0.35 && Controller->IsInputKeyDown(Key);

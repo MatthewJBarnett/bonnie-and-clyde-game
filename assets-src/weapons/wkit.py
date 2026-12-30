@@ -188,7 +188,7 @@ def stamp(text, at, size, mat, targets, d=(-1, 0, 0), up=(0, 0, 1), node='', lif
     D = Vector((d[0], -d[1], d[2])).normalized(); U = Vector((up[0], -up[1], up[2])); U = (U - D * U.dot(D)).normalized(); X = D.cross(U); t = bvh(targets if isinstance(targets, list) else [targets]); c = Vector(P(*at)); M = Matrix.Rotation(spin, 3, D); v = []
     for w in me.vertices:
         p = c + (M @ (X * w.co.x + U * w.co.y)) / 1000 - D * .02; h = t.ray_cast(p, D)
-        if h[0] is None or (h[0] - p).length > .06: q = c + (M @ (X * w.co.x + U * w.co.y)) / 1000
+        if h[0] is None or (h[0] - p).length > .15: q = c + (M @ (X * w.co.x + U * w.co.y)) / 1000
         else: n = h[1] if h[1].dot(D) < 0 else -h[1]; q = h[0] + n * lift / 1000
         v.append((q.x * 1000 + OFF[0], -q.y * 1000 + OFF[1], q.z * 1000 + OFF[2]))
     o = add(v, [tuple(f.vertices) for f in me.polygons], mat, node=node, solid=False)

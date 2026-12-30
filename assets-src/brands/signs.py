@@ -226,7 +226,7 @@ def jobs():
         if i not in L.MARKS or L.MARKS[i][1] == ['.']: continue
         k = key(i); e = lambda t: dict(bent(b, k), text=t); full = ' '.join(short(b)).upper()
         for a in b['appears']:
-            if a == 'board': add('boards', i, dict(e(short(b)[0].upper() if len(full) > 26 else full), sub=short(b)[1].upper() if len(full) > 26 and len(short(b)) == 2 else pick(b, 40, k).upper(), wear=.45)  # what they sell comes before the joke); add('painted', i, J['boards'][i])
+            if a == 'board': add('boards', i, dict(e(short(b)[0].upper() if len(full) > 26 else full), sub=short(b)[1].upper() if len(full) > 26 and len(short(b)) == 2 else pick(b, 40, k).upper(), wear=.45)); add('painted', i, J['boards'][i])
             if a == 'gilt': add('window', i, dict(e(short(b)[0].upper()), sub=(short(b) + [''])[1].upper() or pick(b, 34, k).upper()))
             if a in ('enamel', 'ghost', 'neon'): add(a, i, e(''))
             if a == 'barn': add('barn', i, e('')); k % 6 == 0 and add('roof', i, dict(e(''), k=k + 1))

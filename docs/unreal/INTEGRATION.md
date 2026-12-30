@@ -169,7 +169,7 @@ Works in part without all of this. Each item removes a place where somebody stil
 - [x] BCEconomy, `BCRobberySubsystem.cpp`: people behind a counter know a name (`GetNerves`, only at a hold-up without a mask).
 - [x] BCEconomy, `PlanRaid`: only a house that is on paper at the local office is raided, then three times as likely.
 - [x] BCEconomy: refusals and prices by stars ask `IsKnownHere` first; the wardrobe does not ask at all.
-- [ ] **BCMissions, `BCMissionsComponent.cpp`, `SendMood`**: it overwrites the mood BCLaw has set from the legend. Add `#include "Interfaces/BCLegendInterface.h"` and replace the last line, `AI->SetPublicMood(Fame / 100.f, Sympathy / 100.f, FMath::CeilToInt32(Heat));`, by:
+- [x] **BCMissions, `BCMissionsComponent.cpp`, `SendMood`**: it overwrites the mood BCLaw has set from the legend. Add `#include "Interfaces/BCLegendInterface.h"` and replace the last line, `AI->SetPublicMood(Fame / 100.f, Sympathy / 100.f, FMath::CeilToInt32(Heat));`, by:
   ```cpp
   float Known = Fame / 100.f;
   float Warm = Sympathy / 100.f;
@@ -249,3 +249,7 @@ How to build the map: `docs/unreal/build-the-world.md`.
 - [x] Felled plants: BCOnline saves and restores them already (`BCWorldSave.cpp`).
 - [ ] **BCEnvironment**: look at the sky in `BC_Grapevine`, a map without World Partition under `/Game/Generated/World/`, so it counts as the real world: people and missions of places outside of the square have no ground.
 - [ ] **Look director**: `look.py` could know `BC_Grapevine` as a fourth place.
+
+## Nature, 11:36 UTC
+- 122 models (26 trees, plants, rocks, logs) are made: render job 4 plus the other scripts of `assets-src/nature`. Weak: leaves angular within 2 m, thin pine and cypress crowns, yellow flowers render apricot, three old trees over 600,000 triangles.
+- [ ] Seasonal and fallen variants.

@@ -24,8 +24,8 @@ pike_mask|boise_church|boise_city|from=1933-06|TAKE OFF YOUR DUST MASK TO SING /
 pike_rain|boise_church|boise_city|from=1934-05|IT RAINED! / NO SERMON TODAY. GO OUTSIDE AND GET WET
 creek_trout|river_baptizers|missouri|-|RIVER BAPTISMS SUNDAY / NO FISHING UNTIL WE FINISH
 creek_lost|river_baptizers|missouri|-|FOUND IN THE RIVER AFTER BAPTISM / 3 HATS AND A SET OF TEETH
-patient_blank|quiet_friends|arkansas|-|SILENT CHURCH / SHHH
-patient_two|quiet_friends|arkansas|from=1933-09|SILENT CHURCH / STILL SHHH
+patient_blank|quiet_friends|arkansas|-|SHHH
+patient_two|quiet_friends|arkansas|from=1933-09|STILL SHHH
 joplin_lead|joplin|joplin|-|MINERS WELCOME, BOOTS AND ALL / CHURCH AFTER THE NIGHT SHIFT
 joplin_sat|joplin|joplin|-|WE KNOW WHAT YOU DID SATURDAY / SEE YOU SUNDAY
 joplin_hole|joplin|joplin|from=1932-09|THE STREET FELL IN / HEAVEN IS THE OTHER WAY

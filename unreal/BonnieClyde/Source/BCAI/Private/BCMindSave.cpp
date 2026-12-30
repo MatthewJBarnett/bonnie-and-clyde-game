@@ -110,19 +110,25 @@ namespace BCMind
 			}
 		}
 
-		/** What is in one order now and in another after loading is written in the order of the alphabet. */
-		FString Sorted(TArray<FString>& Keys, const TMap<FString, FString>& Texts)
+		struct FLater
+		{
+			FString Key;
+			TFunction<FString()> Text;
+		};
+
+		/** What is in one order now and in another after loading is written in the order of the alphabet; its words are counted only then. */
+		FString Sorted(TArray<FLater>& Those)
 		{
 			FString Out;
-			while (Keys.Num())
+			while (Those.Num())
 			{
 				int32 Least = 0;
-				for (int32 Index = 1; Index < Keys.Num(); ++Index)
+				for (int32 Index = 1; Index < Those.Num(); ++Index)
 				{
-					Least = FCString::Strcmp(*Keys[Index], *Keys[Least]) < 0 ? Index : Least;
+					Least = FCString::Strcmp(*Those[Index].Key, *Those[Least].Key) < 0 ? Index : Least;
 				}
-				Out += (Out.IsEmpty() ? FString() : FString(TEXT(","))) + *Texts.Find(Keys[Least]);
-				Keys.RemoveAt(Least);
+				Out += (Out.IsEmpty() ? FString() : FString(TEXT(","))) + Those[Least].Text();
+				Those.RemoveAt(Least);
 			}
 			return Out;
 		}
@@ -190,12 +196,12 @@ namespace BCMind
 			}
 			Field(Body, TEXT("c"), Text);
 
-			TArray<FString> Keys;
-			TMap<FString, FString> Texts;
-			const auto Put = [&Keys, &Texts](const FString& Key, const FString& Value)
+			TArray<FLater> Those;
+			const auto Put = [&Those](const FString& Key, TFunction<FString()> Later)
 			{
-				Keys.Add(Key);
-				Texts.Add(Key, Value);
+				FLater& New = Those.AddDefaulted_GetRef();
+				New.Key = Key;
+				New.Text = MoveTemp(Later);
 			};
 			// Of what they have counted only what still counts: for the present goal, and for a trade.
 			FString Customers;
@@ -206,23 +212,21 @@ namespace BCMind
 				{
 					if (Get(M, TEXT("route")) > 0)
 					{
-						Put(Key, Words.Put(Key.Mid(3)));
+						Put(Key, [&Words, Key]() { return Words.Put(Key.Mid(3)); });
 					}
 				}
 			}
-			Customers = Sorted(Keys, Texts);
-			Texts.Reset();
+			Customers = Sorted(Those);
 			for (const FTally& X : M.Tally)
 			{
 				const FString Key = X.K.ToString();
 				if (X.N && !Key.StartsWith(TEXT("at:")) && (Key == Kept[0] || Key == Kept[1] || Key == Kept[2] || AmbitionOf(M).Steps.ContainsByPredicate([&X](const FWant& W) { return W.T == EWant::Tally && W.K == X.K; })))
 				{
-					Put(Key, Words.Put(Key) + TEXT(":") + Short(X.N));
+					Put(Key, [&Words, Key, &X]() { return Words.Put(Key) + TEXT(":") + Short(X.N); });
 				}
 			}
-			Field(Body, TEXT("y"), Sorted(Keys, Texts));
+			Field(Body, TEXT("y"), Sorted(Those));
 			Field(Body, TEXT("n"), Customers);
-			Texts.Reset();
 			// Friends, enemies, partners, and whatever a player has done; at most the four that matter most.
 			TArray<FFeeling> Hearts;
 			for (const FFeeling& F : M.Feel)
@@ -247,29 +251,28 @@ namespace BCMind
 			}
 			for (int32 Index = 0; Index < Hearts.Num() && Index < 4; ++Index)
 			{
-				Put(Hearts[Index].Id.ToString(), Words.Put(Hearts[Index].Id) + TEXT(":") + Short(Fl(Feels(M, Hearts[Index].Id) / 5.0 + .5)));
+				const FName Whom = Hearts[Index].Id;
+				Put(Whom.ToString(), [this, &Words, &M, Whom]() { return Words.Put(Whom) + TEXT(":") + Short(Fl(Feels(M, Whom) / 5.0 + .5)); });
 			}
-			Field(Body, TEXT("e"), Sorted(Keys, Texts));
-			Texts.Reset();
+			Field(Body, TEXT("e"), Sorted(Those));
 			for (const FBelief& B : M.Known)
 			{
 				// Everybody hears the papers again; what they have seen, what they were told about a killing, and what they know of players stays.
 				const bool bKeep = B.K == EKnow::Killer ? !B.From.IsNone() : Now - B.At < 480.0 && ((B.K == EKnow::Till && B.Sure >= .6) || (B.K == EKnow::Crook && B.Sure >= .9 && IsPlayer(B.About)) || (B.K == EKnow::Job && B.Who == Word::Me));
 				if (bKeep)
 				{
-					Put(Short(static_cast<int32>(B.K)) + B.About.ToString(), Trim(Short(static_cast<int32>(B.K)) + TEXT(":") + Words.Put(B.About) + TEXT(":") + Short(Fl(B.Sure * 10.0 + .5)) + TEXT(":") + Short(Fl(B.At)) + TEXT(":") + (B.Val ? Short(Fl(B.Val / 100.0)) : FString()) + TEXT(":") + Words.Put(B.Who) + TEXT(":") + Words.Put(B.K == EKnow::Killer ? B.From : FName())));
+					Put(Short(static_cast<int32>(B.K)) + B.About.ToString() + TEXT(" ") + B.Who.ToString(), [&Words, &B]() { return Trim(Short(static_cast<int32>(B.K)) + TEXT(":") + Words.Put(B.About) + TEXT(":") + Short(Fl(B.Sure * 10.0 + .5)) + TEXT(":") + Short(Fl(B.At)) + TEXT(":") + (Fl(B.Val / 100.0) ? Short(Fl(B.Val / 100.0)) : FString()) + TEXT(":") + Words.Put(B.Who) + TEXT(":") + Words.Put(B.K == EKnow::Killer ? B.From : FName())); });
 				}
 			}
-			Field(Body, TEXT("k"), Sorted(Keys, Texts));
-			Texts.Reset();
+			Field(Body, TEXT("k"), Sorted(Those));
 			for (const FTry& X : M.Tries)
 			{
 				if (X.Bad >= 1.0)
 				{
-					Put(Methods[X.Method].Id.ToString(), Words.Put(Methods[X.Method].Id) + TEXT(":") + Short(Fl(X.N)) + TEXT(":") + Short(Fl(X.Bad)) + TEXT(":") + Short(Fl(X.Last / 24.0)));
+					Put(Methods[X.Method].Id.ToString(), [this, &Words, &X]() { return Words.Put(Methods[X.Method].Id) + TEXT(":") + Short(Fl(X.N)) + TEXT(":") + Short(Fl(X.Bad)) + TEXT(":") + Short(Fl(X.Last / 24.0)); });
 				}
 			}
-			Field(Body, TEXT("r"), Sorted(Keys, Texts));
+			Field(Body, TEXT("r"), Sorted(Those));
 			Text = FString();
 			for (const FUrge& U : M.Urges)
 			{
@@ -565,7 +568,7 @@ namespace BCMind
 						B.Val = X.Int() * 100;
 						B.Who = X.Name();
 						B.From = X.Name();
-						M.Known.RemoveAll([&B](const FBelief& Y) { return Y.K == B.K && Y.About == B.About; });
+						M.Known.RemoveAll([&B](const FBelief& Y) { return Y.K == B.K && Y.About == B.About && (B.K != EKnow::Killer || Y.Who == B.Who); });
 						if (M.Known.Num() >= 14)
 						{
 							M.Known.RemoveAt(0);

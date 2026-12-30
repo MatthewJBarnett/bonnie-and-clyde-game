@@ -15,6 +15,12 @@ It knows nothing about the engine: it checks our own code against itself and aga
   define      functions declared in a class of ours that are defined nowhere
   shadow      a local or parameter in a function body with the name of a member of the same class
   lesson      int8 or uint16 in Blueprint, missing PushModel or GameplayTagContainer include, block comment inside a comment, unwrapped GetPawn in a ?:
+  uht         what UnrealHeaderTool refuses: maps over the network, containers in containers, structs without USTRUCT, RPCs without Reliable, OnRep without UFUNCTION, #if round a property ...
+  see         a type of ours used in a file that does not include its header, directly or through another of ours
+  engine      a well-known engine name without its header
+  unity       one name at file scope in two .cpp files of a module: they are compiled as one file
+  block       a local that hides a local or a parameter of an outer block, or a file-scope constant of the module
+  enums       arithmetic between two different enums
   service     class paths in ini files and RegisterService that name no class of ours
   python      syntax of Content/Python
 Exit code 1 when anything was found."""
@@ -289,6 +295,308 @@ def every_base(t, done=None):
             every_base(b, done)
     return done
 
+
+# ---------------------------------------------------------------- what UnrealHeaderTool refuses
+reflected = {}
+for f in files:
+    for m in re.finditer(r'\b(UCLASS|USTRUCT|UENUM|UINTERFACE)\s*\(',f.code):
+        e=match(f.code,m.end()-1,'(',')'); n=re.match(r'\s*(?:template[^\n]*\n)?\s*(?:enum class|enum|class|struct|namespace)\s+(?:alignas\(\d+\)\s*)?(?:\w+_API\s+)?(\w+)',f.code[e:])
+        if n: reflected[n.group(1)]=m.group(1)
+    for m in re.finditer(r'DECLARE_DYNAMIC_\w+\(\s*(F\w+)',f.code): reflected[m.group(1)]='DELEGATE'
+for f in files:
+    if not f.path.endswith('.h'):
+        for m in re.finditer(r'^\s*(UCLASS|USTRUCT|UENUM|UPROPERTY|UFUNCTION)\s*\(',f.code,re.M):
+            report(f.module,'uht',f.path,line_of(f.code,m.start()),m.group(1)+' outside a header is never read')
+        continue
+    has=re.search(r'\b(UCLASS|USTRUCT|UENUM|UINTERFACE)\s*\(',f.code); incs=re.findall(r'^[ \t]*#include "([^"]+)"',f.raw,re.M)
+    if has and not any(i.endswith('.generated.h') for i in incs) : report(f.module,'uht',f.path,1,'reflected types and no .generated.h')
+    if any(i.endswith('.generated.h') for i in incs) and not incs[-1].endswith('.generated.h'): report(f.module,'uht',f.path,1,'the .generated.h must be the last include')
+    if any(i.endswith('.generated.h') for i in incs) and not has: report(f.module,'uht',f.path,1,'.generated.h without a reflected type: that file is never made')
+    if '#pragma once' not in f.raw: report(f.module,'uht',f.path,1,'no #pragma once')
+    for m in re.finditer(r'\b(UCLASS|USTRUCT|UINTERFACE)\s*\(',f.code):
+        e=match(f.code,m.end()-1,'(',')'); o=f.code.find('{',e); 
+        if 'GENERATED' not in f.code[o:o+160]: report(f.module,'uht',f.path,line_of(f.code,m.start()),m.group(1)+' without GENERATED_BODY()')
+    # guard
+    lines=f.raw.split('\n'); stack=[]
+    for i,l in enumerate(lines,1):
+        s=l.strip()
+        if s.startswith('#if'): stack.append(s)
+        elif s.startswith('#endif') and stack: stack.pop()
+        elif re.match(r'(UPROPERTY|UFUNCTION|UCLASS|USTRUCT)\s*\(',s) and stack and not all('WITH_EDITORONLY_DATA' in x or 'WITH_EDITOR' in x for x in stack): report(f.module,'uht',f.path,i,'reflected member inside '+stack[-1])
+    names=collections.Counter()
+    for m in re.finditer(r'\bUPROPERTY\s*\(',f.code):
+        e=match(f.code,m.end()-1,'(',')'); spec=f.code[m.end():e-1]; d=re.match(r'[^;{=]*',f.code[e:]).group(0).strip(); ln=line_of(f.code,m.start())
+        t=re.sub(r'\b(mutable|const|class|struct|enum)\b','',re.sub(r'\w+\s*(\[[^\]]*\])?\s*(:\s*\d+)?\s*$','',d)).strip()
+        if re.search(r'\b(TSharedPtr|TSharedRef|TUniquePtr|TFunction|TArrayView|TPair|TWeakPtr|TBitArray|std::|TVariant|TStaticArray|TFuture)\b',t): report(f.module,'uht',f.path,ln,f'{t} cannot be a UPROPERTY')
+        if re.search(r'\b(TArray|TSet|TMap)<.*\b(TArray|TSet|TMap)\b',t): report(f.module,'uht',f.path,ln,f'{t}: containers inside containers cannot be a UPROPERTY')
+        if re.search(r'Replicated',spec) and re.match(r'(TMap|TSet)\b',t): report(f.module,'uht',f.path,ln,f'{t} cannot be replicated')
+        if re.match(r'F\w+\s*\*',t): report(f.module,'uht',f.path,ln,f'pointer to a struct in a UPROPERTY: {t}')
+        if re.match(r'(double|float|int32|bool|uint8|int64)\s*\*',t): report(f.module,'uht',f.path,ln,f'pointer in a UPROPERTY: {t}')
+        for n in re.findall(r'\b([UAFES]BC\w+)\b',t):
+            if n in types and n not in reflected: report(f.module,'uht',f.path,ln,f'{n} in a UPROPERTY has no USTRUCT, UENUM or UCLASS')
+        m2=re.search(r'ReplicatedUsing\s*=\s*(\w+)',spec)
+        if m2 and not re.search(r'UFUNCTION\([^)]*\)\s*(?:virtual\s+)?void\s+'+m2.group(1)+r'\s*\(',f.code): report(f.module,'uht',f.path,ln,f'{m2.group(1)} is not a UFUNCTION here')
+        if 'BlueprintRe' in spec:
+            # private member of the class
+            pass
+    for m in re.finditer(r'\bUFUNCTION\s*\(',f.code):
+        e=match(f.code,m.end()-1,'(',')'); spec=f.code[m.end():e-1]; d=re.match(r'[^;{]*',f.code[e:]).group(0); ln=line_of(f.code,m.start())
+        for n in re.findall(r'\b([UAFES]BC\w+)\b',re.sub(r'\b\w+_API\b','',d)):
+            if n in types and n not in reflected: report(f.module,'uht',f.path,ln,f'{n} in a UFUNCTION has no USTRUCT, UENUM or UCLASS')
+        if re.search(r'\b(TSharedPtr|TSharedRef|TFunction|TFunctionRef|TArrayView|TConstArrayView|TOptional|FStringView|std::)\b',d): report(f.module,'uht',f.path,ln,'type a UFUNCTION cannot have: '+d.strip()[:80])
+        if re.search(r'\b(Server|Client|NetMulticast)\b',spec):
+            if not re.search(r'\b(Reliable|Unreliable)\b',spec): report(f.module,'uht',f.path,ln,'RPC neither Reliable nor Unreliable')
+            args=d[d.find('(')+1:d.rfind(')')]
+            for a in split(args):
+                if '&' in a and 'const' not in a: report(f.module,'uht',f.path,ln,'RPC with a reference that is not const: '+a)
+                if re.search(r'\bT(Map|Set)<',a): report(f.module,'uht',f.path,ln,'RPC with a map or set: '+a)
+            if not re.match(r'\s*(virtual\s+)?void\b',d): report(f.module,'uht',f.path,ln,'RPC must return void')
+# BlueprintReadOnly in private without AllowPrivateAccess; UFUNCTION names twice
+for n,l in types.items():
+    for t in l:
+        if t.kind.startswith('enum') or t.file.path.endswith('.cpp'): continue
+        acc='public' if t.kind=='struct' else 'private'
+        for m in re.finditer(r'\b(public|protected|private)\s*:|\bUPROPERTY\s*\(([^;]*?)\)\s*[\w<]',t.body):
+            if m.group(1): acc=m.group(1); continue
+            if acc=='private' and re.search(r'Blueprint(ReadOnly|ReadWrite)',m.group(2)) and 'AllowPrivateAccess' not in t.file.raw[t.start+m.start():t.start+m.end()]: report(t.file.module,'uht',t.file.path,line_of(t.file.code,t.start+m.start()),'Blueprint property in a private section')
+        fn=collections.Counter(re.findall(r'UFUNCTION\s*\([^)]*\)\s*(?:virtual\s+|static\s+)?[\w:<>\*& ,]+?\b(\w+)\s*\(',t.body))
+        for k,c in fn.items():
+            if c>1: report(t.file.module,'uht',t.file.path,line_of(t.file.code,t.at),f'{n}::{k} is a UFUNCTION twice')
+# replicated structs that hold maps
+def holds(n,done=()):
+    for t in types.get(n,[]):
+        if t.kind.startswith('enum') or n in done: continue
+        for m in re.finditer(r'\bUPROPERTY\s*\(([^;]*?)\)\s*([^;=]*)',t.body):
+            if 'NotReplicated' in m.group(1): continue
+            if re.search(r'\bT(Map|Set)<',m.group(2)): return n+': '+m.group(2).strip()
+            for k in re.findall(r'\b(FBC\w+)\b',m.group(2)):
+                r=holds(k,done+(n,))
+                if r: return r
+for f in files:
+    if not f.path.endswith('.h'): continue
+    for m in re.finditer(r'UPROPERTY\s*\(([^;]*?\bReplicated\w*[^;]*?)\)\s*([^;=]*)|UFUNCTION\s*\(([^;)]*\b(?:Server|Client|NetMulticast)\b[^;)]*)\)\s*([^;]*)',f.code):
+        for k in re.findall(r'\b(FBC\w+)\b',m.group(2) or m.group(4) or ''):
+            r=holds(k)
+            if r: report(f.module,'uht',f.path,line_of(f.code,m.start()),f'{k} goes over the network and holds a map or set ({r})')
+
+# ---------------------------------------------------------------- names used without their header
+INC = re.compile(r'^[ \t]*#include "([^"]+)"',re.M)
+def pick(name,mod):
+    l=headers.get(name) or []
+    for o in l:
+        if o.module==mod: return o
+    return l[0] if l else None
+memo={}
+def reach(f):
+    if f.path in memo: return memo[f.path]
+    memo[f.path]=(set(),set()); own={f.path}; eng=set(); todo=[f]
+    while todo:
+        x=todo.pop()
+        for n in INC.findall(x.raw):
+            o=pick(n,x.module)
+            if o:
+                if o.path not in own: own.add(o.path); todo.append(o)
+            else: eng.add(n)
+    memo[f.path]=(own,eng); return memo[f.path]
+# own types
+home={n:[t for t in l if not t.nested and not t.local] for n,l in types.items()}
+dele={}
+for f in files:
+    for m in re.finditer(r'\bDECLARE_(?:DYNAMIC_|TS_)?(?:MULTICAST_)?(?:DELEGATE|EVENT)\w*\(\s*(?:[\w:<>]+\s*,\s*)?(F\w+)',f.code): dele[m.group(1)]=f
+    for m in re.finditer(r'\bDECLARE_LOG_CATEGORY_EXTERN\(\s*(\w+)',f.code): dele[m.group(1)]=f
+for f in files:
+    if f.path.endswith('.inl'): continue
+    own,eng=reach(f)
+    declared=set(re.findall(r'\b(?:class|struct|enum class)\s+(?:\w+_API\s+)?(\w+)\s*(?::\s*\w+\s*)?;',f.code))|set(re.findall(r'\b(?:class|struct)\s+(\w+)\s*[\*&]',f.code))
+    for p in own:
+        g=next((x for x in files if x.path==p),None)
+        if g: declared|=set(re.findall(r'\b(?:class|struct|enum class)\s+(?:\w+_API\s+)?(\w+)\s*(?::\s*\w+\s*)?;',g.code))
+    for m in re.finditer(r'\b(S?[UAFEIST]?BC\w+|LogBC\w*)\b',f.code):
+        n=m.group(1)
+        if n in dele:
+            if dele[n].path not in own and f.code[max(0,m.start()-60):m.start()].rfind('DECLARE')<0: report(f.module,'see',f.path,line_of(f.code,m.start()),f'{n} is in {os.path.basename(dele[n].path)}, not included')
+            continue
+        l=home.get(n)
+        if not l: continue
+        if any(t.file.path in own for t in l): continue
+        before=f.code[max(0,m.start()-30):m.start()]; after=f.code[m.end():m.end()+3]
+        full=re.match(r'\s*(::|\{|\()',after) or re.search(r'<\s*$',before) and re.match(r'>',after) and re.search(r'(Cast|NewObject|SpawnActor\w*|CreateDefaultSubobject|TActorIterator|FindComponentByClass|TArray|TOptional|MakeShared|MakeUnique)<\s*$',before)
+        if n in declared and not full: continue
+        report(f.module,'see',f.path,line_of(f.code,m.start()),f'{n} is in {os.path.basename(l[0].file.path)}, not included')
+# engine
+paths=collections.defaultdict(set)
+for f in files:
+    for n in INC.findall(f.raw):
+        if not pick(n,f.module) and not n.endswith('generated.h'): paths[os.path.basename(n)[:-2]].add(n)
+# What the engine header brings along by itself
+BRINGS = {'FCollisionQueryParams': ('World', 'CollisionQueryParams', 'EngineUtils'), 'FTimerHandle': ('World', 'TimerManager', 'TimerHandle', 'Actor', 'ActorComponent', 'EngineUtils'), 'APawn': ('Character', 'Pawn', 'PlayerController', 'AIController', 'Controller'),
+          'AController': ('Controller', 'PlayerController', 'AIController', 'Pawn', 'Character'), 'USceneComponent': ('SceneComponent',), 'UObject': None, 'AActor': None}
+SYM={'GetTimerManager()':'TimerManager.h','TActorIterator':'EngineUtils.h','DOREPLIFETIME':'Net/UnrealNetwork.h','FOverlapResult':'Engine/OverlapResult.h','FCommandLine::':'Misc/CommandLine.h','FFileHelper::':'Misc/FileHelper.h','FPaths::':'Misc/Paths.h','FJsonSerializer::':'Serialization/JsonSerializer.h','TJsonReaderFactory':'Serialization/JsonReader.h','TJsonWriterFactory':'Serialization/JsonWriter.h','FJsonObject':'Dom/JsonObject.h','IConsoleManager::':'HAL/IConsoleManager.h','TAutoConsoleVariable':'HAL/IConsoleManager.h','FAutoConsoleCommand':'HAL/IConsoleManager.h','FSlateApplication::':'Framework/Application/SlateApplication.h','UE_DEFINE_GAMEPLAY_TAG':'NativeGameplayTags.h','GetWorld()->':'Engine/World.h','FTimerHandle':'Engine/TimerHandle.h','FCollisionQueryParams':'CollisionQueryParams.h','FStreamableManager':'Engine/StreamableManager.h','UAssetManager::':'Engine/AssetManager.h'}
+for f in files:
+    own,eng=reach(f)
+    bases={os.path.basename(n)[:-2] for n in eng}
+    if f.path.endswith('.cpp'):
+        for s,h in SYM.items():
+            i=f.code.find(s)
+            if s=='GetWorld()->' and (bases&{'EngineUtils','GameplayStatics','WorldSubsystem'} or any(e.startswith('Engine/') for e in eng)): continue
+            if i>=0 and h not in eng and not set(BRINGS.get(s,()))&bases: report(f.module,'engine',f.path,line_of(f.code,i),f'{s} needs {h}')
+    for m in re.finditer(r'(?:\b(?:Cast|NewObject|SpawnActor\w*|CreateDefaultSubobject|TActorIterator|FindComponentByClass|LoadObject|TSubclassOf|IsA|GetSubsystem|GetGameState|GetPlayerState)<\s*(?:const\s+)?([UA][A-Z]\w+)\s*>|\b([UA][A-Z]\w+)::)',f.code):
+        n=m.group(1) or m.group(2)
+        if n.startswith(('UE','UBC','ABC')): continue
+        b=n[1:]
+        if n in BRINGS and (BRINGS[n] is None or set(BRINGS[n])&bases or n=='USceneComponent' and any('Components/' in e for e in eng)): continue
+        if b in paths and b not in bases: report(f.module,'engine',f.path,line_of(f.code,m.start()),f'{n} needs {sorted(paths[b])[0]}')
+
+# ---------------------------------------------------------------- one name twice when the .cpp files of a module are joined, and locals that hide locals
+# ---- 1 unity: file-scope names of the .cpp files of one module
+def scopes(code):
+    """[(start,end)] of text at file scope or in anonymous namespaces"""
+    out=[];i=0;last=0;stack=[]
+    flat=list(code)
+    # blank every block that is not an anonymous namespace
+    i=0
+    while i<len(code):
+        if code[i]=='{':
+            before=code[max(0,i-300):i]
+            if re.search(r'\bnamespace\s*$',before): i+=1; continue
+            j=match(code,i)
+            for k in range(i+1,j-1):
+                if flat[k]!='\n': flat[k]=' '
+            i=j
+        else: i+=1
+    return ''.join(flat)
+FUNC=re.compile(r'(?:^|\n)[\t ]*(?:static\s+|inline\s+|constexpr\s+|template\s*<[^>]*>\s*)*(?!return|using|namespace|class|struct|enum|typedef|else|case|public|private)([\w:<>,\*&][\w:<>,\*& \t]*?[\s\*&]+)(\w+)\s*\(([^;{}]*)\)\s*(?:const)?\s*\{')
+VAR=re.compile(r'(?:^|\n)[\t ]*(?:static\s+|inline\s+)*(?:constexpr|const|TAutoConsoleVariable<[^>]*>|FAutoConsoleVariableRef|FAutoConsoleCommand\w*|static)\s*([\w:<>,\*& \t]*?)\b(\w+)\s*(?:\[[^\]]*\])*\s*(?:=|\(|\{|;)')
+TYP=re.compile(r'\b(struct|class|enum class|enum)\s+(\w+)\s*(?:final\s*)?(?::[^{;]*)?\{')
+per=collections.defaultdict(lambda:collections.defaultdict(list))
+FS={}
+for f in files:
+    if not f.path.endswith('.cpp'): continue
+    t=scopes(f.code); FS[f.path]=t
+    for m in FUNC.finditer(t):
+        if m.group(2) in('if','for','while','switch','TEXT') or '::' in m.group(1)+t[m.start(2)-2:m.start(2)]: continue
+        args=tuple(re.sub(r'\s+','',re.sub(r'\b\w+$','',re.sub(r'=.*','',a).strip())) if re.search(r'[\s\*&>]\w+$',re.sub(r'=.*','',a).strip()) else re.sub(r'\s+','',a) for a in split(m.group(3)))
+        per[f.module][m.group(2)].append(('f',args,f,line_of(t,m.start(2))))
+    for m in VAR.finditer(t):
+        if m.group(2) in ('operator', 'Super') or t[:m.start(2)].endswith('::'): continue
+        per[f.module][m.group(2)].append(('v',None,f,line_of(t,m.start(2))))
+    for m in TYP.finditer(t):
+        per[f.module][m.group(2)].append(('t',None,f,line_of(t,m.start(2))))
+for mod,names in per.items():
+    for n,l in names.items():
+        fs={x[2].path for x in l}
+        if len(fs)<2: continue
+        fun=[x for x in l if x[0]=='f']; oth=[x for x in l if x[0]!='f']
+        if oth or len({x[1] for x in fun})<len(fun):
+            sigs=collections.Counter(x[1] for x in fun)
+            for x in l:
+                if oth or sigs[x[1]]>1: report(mod,'unity',x[2].path,x[3],f'{n} exists at file scope in {len(fs)} files: '+', '.join(sorted(os.path.basename(p) for p in fs)))
+# ---- 2 shadowing between blocks
+DECL=re.compile(r'(?:^|[;{}(,]|\bfor \(|\bif \()\s*(?:const\s+|static\s+|constexpr\s+|mutable\s+)*(?!return\b|case\b|default\b|else\b|delete\b|goto\b|new\b|using\b|typename\b|template\b|namespace\b|throw\b|struct\b|class\b|enum\b)([A-Za-z_][\w:]*(?:<[^;(){}]*>)?)(?:\s*(?:const\s*)?(?:\*+|&&?)\s*(?:const\s+)?|\s+)(\w+)\s*(?=(=(?!=)|;|:(?!:)|\{|\[|\(|,|\)))')
+KEY={'return','else','delete','case','sizeof','new','not','and','or','const','auto_','goto','break','continue','operator'}
+defs=[]
+for f in files:
+    code=f.code
+    # top level function bodies: '{' at line start (or one tab in a namespace) after ')'
+    for m in re.finditer(r'\n(\t?)\{',code):
+        prev=code[:m.start()].rstrip()
+        if not re.search(r'(\)|\bconst|\boverride|\})\s*$',prev[-12:]) : continue
+        a=m.end()-1; b=match(code,a)
+        # parameters
+        close=prev.rfind(')')
+        # find ( matching first ) of signature: walk back to line start of the declaration
+        ls=prev.rfind('\n'+m.group(1),0,len(prev)); 
+        head=prev[prev.rfind('\n')+1:]
+        if head.strip().startswith(('namespace','struct','class','enum','if','for','while','else','switch')): continue
+        defs.append((f,head,a,b))
+for f,head,a,b in defs:
+    code=f.code; stack=[{}]
+    p=head[head.find('(')+1:head.rfind(')')] if '(' in head else ''
+    for q in split(p):
+        q=re.sub(r'=.*','',q).strip(); mm=re.match(r'.*[\s&\*>](\w+)$',q,re.S)
+        if mm: stack[0][mm.group(1)]=a
+    # sweep: events
+    ev=[]
+    for m in DECL.finditer(code,a,b):
+        t,n,after=m.group(1),m.group(2),m.group(3)
+        if t in KEY or n in KEY or t.isupper(): continue
+        lead=code[m.start()]
+        if after in(',',')') and lead not in '(,': continue
+        if after=='(' and re.search(r'[&*]\s*$',code[m.end(1):m.start(2)]): continue   # a && b(...)
+        ev.append((m.start(2),'d',n,after,lead,t))
+    # block starts/ends
+    pos=a; depthp=0
+    marks=sorted([(i,'{') for i in range(a,b) if code[i]=='{']+[(i,'}') for i in range(a,b) if code[i]=='}'])
+    # each decl gets scope [pos,end) by scope_end like logic
+    def endof(at,after):
+        d=r=0
+        for i in range(at,b):
+            c=code[i]
+            if c=='(':r+=1
+            elif c==')':
+                r-=1
+                if r<0:
+                    e=i+1
+                    while True:
+                        mm=re.compile(r'[^;{]*').match(code,e); e=mm.end()
+                        e=match(code,e) if e<len(code) and code[e]=='{' else e+1
+                        mm=re.compile(r'\s*else\b').match(code,e)
+                        if not mm: return e
+                        e=mm.end()
+            elif c=='{':d+=1
+            elif c=='}':
+                d-=1
+                if d<0:return i
+        return b
+    live=[(a,b,n) for n in stack[0]]
+    for at,_,n,after,lead,t in ev:
+        if after in(',',')'):
+            # parameter of a lambda, only then a declaration
+            k=code.rfind('(',a,at); 
+            # innermost open paren
+            r=0;i=at-1
+            while i>a:
+                if code[i]==')':r+=1
+                elif code[i]=='(':
+                    if r==0:break
+                    r-=1
+                i-=1
+            if code[i-1]!=']': continue
+            close=match(code,i,'(',')'); br=code.find('{',close); 
+            if br<0: continue
+            s,e=br,match(code,br)
+        else:
+            s,e=at,endof(at,after)
+        for (x,y,o) in live:
+            if o==n and x<s<y and not (x==s):
+                report(f.module,'block',f.path,line_of(code,at),f'{n} hides an outer {n} (line {line_of(code,x)})')
+                break
+        live.append((s,e,n))
+
+# A constant at the top of one .cpp hides nothing until the files are joined: then a local of the same name anywhere in the module is an error.
+tops = collections.defaultdict(dict)
+for module_, names_ in per.items():
+    for n, l in names_.items():
+        for kind, _, f, line in l:
+            if kind == 'v':
+                tops[module_].setdefault(n, (f, line))
+for f, head, a, b in defs:
+    if not f.path.endswith('.cpp'):
+        continue
+    for m in re.finditer(r'(?:^|[;{}]|\bfor \(|\bif \()\s*(?:const\s+|constexpr\s+)*(?!return\b|case\b|else\b|delete\b|goto\b|new\b|using\b|static\b)([A-Za-z_][\w:]*(?:<[^;(){}]*>)?)(?:\s*[\*&]+\s*|\s+)(\w+)\s*(?==(?!=)|;|:(?!:))', f.code[a:b]):
+        top = tops[f.module].get(m.group(2))
+        if top and top[0] is not f and m.group(1) not in KEY:
+            report(f.module, 'block', f.path, line_of(f.code, a + m.start(2)), f'{m.group(2)} hides the constant at the top of {os.path.basename(top[0].path)} once the files are joined')
+member_of = {}
+for f in files:
+    for m in re.finditer(r'\benum\s+(\w+)\s*(?::\s*\w+\s*)?\{([^}]*)\}', f.code):
+        for e in re.findall(r'(?:^|,)\s*(\w+)', m.group(2)):
+            member_of.setdefault(e, set()).add(m.group(1))
+for f in files:
+    for m in re.finditer(r'(?<![\w.>:])(\w+)\s*[+\-*|&]\s*(\w+)(?![\w(:.])', f.code):
+        x, y = member_of.get(m.group(1)), member_of.get(m.group(2))
+        if x and y and not x & y and f.code[m.start() - 1] != '(' or x and y and not x & y and not re.search(r'\w\($', f.code[:m.start()][-12:]):
+            report(f.module, 'enums', f.path, line_of(f.code, m.start()), f'{m.group(1)} and {m.group(2)} belong to different enums: cast one to int32')
 
 # ---------------------------------------------------------------- interfaces: implementations and calls
 def counts(function):

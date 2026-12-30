@@ -24,6 +24,7 @@
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCLegendInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
@@ -696,7 +697,14 @@ void UBCMissionsComponent::SendMood()
 	{
 		Heat = FMath::Max(Heat, BCMissionWorld::HeatOf(Player));
 	}
-	AI->SetPublicMood(Fame / 100.f, Sympathy / 100.f, FMath::CeilToInt32(Heat));
+	// What people think comes from what they have heard. Fame and Sympathy stay as conditions of missions, and as the mood where there is no legend.
+	float Known = Fame / 100.f;
+	float Liked = Sympathy / 100.f;
+	if (const IBCLegendInterface* Legend = IBCLegendInterface::Get(this))
+	{
+		Legend->GetPublicMood(Known, Liked);
+	}
+	AI->SetPublicMood(Known, Liked, FMath::FloorToInt32(Heat));
 }
 
 void UBCMissionsComponent::SetEncountersBlocked(FName Source, bool bBlocked)

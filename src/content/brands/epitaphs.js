@@ -24,7 +24,7 @@ joplin_teach|MISS HARRIET FOLEY|1846-1928|joplin|SHE TAUGHT US ALL TO READ / SO 
 joplin_bar|DUTCH ANNIE KROLL|1857-1929|joplin|SHE BOUGHT A ROUND ONCE / WE CARVED IT IN STONE
 ozark_still_man|UNCLE PERK FITCH-LOVELL|1841-1932|ozark_still|DRANK MOONSHINE EVERY DAY / DIED YOUNG AT NINETY-ONE
 ozark_dog|BLUE|a dog|ozark_cabin|A GOOD DOG / HE NEVER CAUGHT THE CAT
-ozark_quiet|JOHN|of the Plain and Patient|fayetteville_store|(the stone has nothing else on it, and somebody has kept it clean)
+ozark_quiet|JOHN|of the Silent Church|fayetteville_store|(the stone has nothing else on it, and somebody has kept it clean)
 dallas_actor|MORTIMER VANE-HALLOWELL|1852-1930|dallas|HE DIED ON STAGE MANY TIMES / THIS IS THE LAST SHOW
 dallas_tailor_st|SOLOMON PINSKER, TAILOR|1855-1931|dallas|A GOOD TAILOR / THIS FITS TOO
 dallas_waiter|GEORGES|1866-1932|dallas|A WAITER FOR FORTY YEARS / NOW HE CAN SIT DOWN

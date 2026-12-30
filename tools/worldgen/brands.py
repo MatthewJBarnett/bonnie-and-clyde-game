@@ -1751,7 +1751,8 @@ def props_signs(m):
                     m.put(a, (p['x'] + dx, p['y'] + dy, p['z'] + 0.95, p['yaw'] + 90 * q), 0.7, 0.35, 'door', SMALL, town, apart=0, d=0.3)
         elif p['n'] in ('market_stall', 'crate_stack', 'crate') and rnd.random() < 0.7:
             a = m.choose([q for q in m.art.names('logo:') if m.brand[q[5:]]['group'] in ('drink', 'table', 'home', 'farm', 'remedy', 'smoke', 'motor') and m.fits_here(q, town)], p['x'], p['y'], rnd, 30)
-            if a:
+            out = {'market_stall': 0.78, 'crate_stack': 0.52, 'crate': 0.36}[p['n']]
+            if a and not any(inside(b.quad(0.1), p['x'] + c * (out + 0.3), p['y'] + s * (out + 0.3)) for b in m.w.near(p['x'], p['y'])):
                 out = {'market_stall': 0.78, 'crate_stack': 0.52, 'crate': 0.36}[p['n']]
                 m.put(a, (p['x'] + c * out, p['y'] + s * out, p['z'] + (0.55 if p['n'] == 'market_stall' else 0.3), p['yaw']), 0.32, 0.32, 'crate', SMALL, town, apart=0, d=0.3)
 

@@ -1072,10 +1072,10 @@ void FBCBodyNode::UpdateTurn(float DeltaTime)
 void FBCBodyNode::OwnLengths(FCompactPose& Pose) const
 {
 	const FBoneContainer& Container = Pose.GetBoneContainer();
-	const FCompactPoseBoneIndex HipsBone = Bones->Index[BCBone::Hips];
+	const FCompactPoseBoneIndex HipsIndex = Bones->Index[BCBone::Hips];
 	for (const FCompactPoseBoneIndex Bone : Pose.ForEachBoneIndex())
 	{
-		if (Bone != HipsBone)
+		if (Bone != HipsIndex)
 		{
 			Pose[Bone].SetTranslation(Container.GetRefPoseTransform(Bone).GetTranslation());
 		}
@@ -1083,7 +1083,7 @@ void FBCBodyNode::OwnLengths(FCompactPose& Pose) const
 	FBCPoseEdit Edit(Pose, *Bones);
 	FTransform Now = Edit.Get(BCBone::Hips);
 	Now.SetLocation(Now.GetLocation() * (Bones->HipsRest.Z / ClipHips));
-	Edit.Set(HipsBone, Now);
+	Edit.Set(HipsIndex, Now);
 }
 
 void FBCBodyNode::Turning(FBCPoseEdit& Edit, FVector (&FootAt)[2], FQuat (&FootTurn)[2])

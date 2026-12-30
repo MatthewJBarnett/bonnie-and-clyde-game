@@ -48,7 +48,7 @@ def camera():
     for s in (1, -1): sweep([(s * 36.6, 88, zb), (s * 37, 50, zb + 34), (s * 37, 18, zb + 62)], 1, N, flat=(.7, 2.6), bevel=.3, seg=2); lathe([(s * 36.6, 2.4), (s * 38.4, 2.2), (s * 38.8, 0)], N, (0, 88, zb), 'x', small=True); lathe([(s * 36.6, 2.4), (s * 38.4, 2.2), (s * 38.8, 0)], N, (0, 50, zb + 34), 'x', small=True)
     box((22, 122, zb + 1.4), (12, 8, 1), BR, bevel=.3); [box((17 + i * 1.6, 122, zb + 2), (.3, 6, .3), D, small=True) for i in range(7)]
     # leather bellows, folded
-    zl = zc; BL = mat('bellows', (.014, .012, .011), (.03, .024, .02), rough=.6, bump=.4, bump_scale=900, dust=.18, wear='#6a4a34', wear_metal=0., wear_amt=.75, wear_rough=.85, edge=.9, dirt=.9); np_ = 15; V = []; F_ = []; rings = np_ * 2 + 1; k = 0
+    zl = zc; BL = mat('bellows', (.014, .012, .011), (.03, .024, .02), rough=.6, bump=.4, bump_scale=900, dust=.18, wear='#6a4a34', wear_metal=0., wear_amt=.6, wspot=.5, wear_rough=.85, edge=.9, dirt=.9); np_ = 15; V = []; F_ = []; rings = np_ * 2 + 1; k = 0
     for j in range(rings):
         t = j / (rings - 1); f = 4 + 90 * t; w = 66 + (40 - 66) * t; h = 116 + (42 - 116) * t; o = 0 if j % 2 else -5.4; r = rr(w + o, h + o, 5 + o * .3, 4); k = len(r); V += [(x * (1 + 0 * j), f + .5 * math.sin(i * .7 + j), z + zl) for i, (x, z) in enumerate(r)]
     add(V, [(j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i) for j in range(rings - 1) for i in range(k)], BL, thick=.5, bevel=0, solid=False, sharp=25)
@@ -82,7 +82,7 @@ def saxophone():
     bz = bot; path += [(0, 2 * cx + q * q * 6, z) for q, z in [(k / 8, bz + k / 8 * 120) for k in range(1, 9)]]; rad += [33.4 + 4.4 * (k / 8) for k in range(1, 9)]; body = sweep(path, 1, L, n=72, taper=rad)
     for z in (bot, ): [lathe([(-3.6, R), (-3, R + 1.4), (3, R + 1.4), (3.6, R)], L, (0, f, z), 'z', n=80) for f, R in ((0, 27), (2 * cx, 33.6))]
     # bell with a rolled rim, open
-    b0 = bz + 120; fl = cr([(0, 37.8), (30, 39.6), (62, 43), (90, 48.4), (108, 55), (118, 62)], 9); bell = lathe(fl + [(119, 63.6), (118, 64.8), (116.6, 64.4), (116.8, 62.6)] + [(z - .4, r - 1.2) for z, r in reversed(fl)], L, axis='z', n=144); ax = Matrix.Translation(Vector(P(0, 2 * cx + 6, b0))) @ Matrix.Rotation(.1, 4, 'X'); tilt(bell, ax); lathe([(b0 + 4, 36.6), (b0 + 5, 0)], D, (0, 2 * cx + 6, 0), 'z', n=64)
+    b0 = bz + 120; fl = cr([(0, 37.8), (30, 39.6), (62, 43), (90, 48.4), (108, 55), (118, 62)], 9); bell = lathe(fl + [(119, 63.6), (118, 64.8), (116.6, 64.4), (116.8, 62.6)] + [(z + .4, r - 1.2) for z, r in reversed(fl)], L, axis='z', n=144, closed=True); ax = Matrix.Translation(Vector(P(0, 2 * cx + 6, b0))) @ Matrix.Rotation(.1, 4, 'X'); tilt(bell, ax); lathe([(b0 + 4, 36.6), (b0 + 5, 0)], D, (0, 2 * cx + 6, 0), 'z', n=64)
     lathe([(b0 - 3, 37.8), (b0 - 2, 39.4), (b0 + 3, 39.6), (b0 + 4, 38.4)], L, (0, 2 * cx + 6, 0), 'z', n=96); br = fuse([sweep([(0, r_(b0 + 20) - 2, b0 + 14), (0, 2 * cx - 34, b0 + 14)], 3, L), lathe([(-1.4, 9), (1.4, 9)], L, (0, r_(b0 + 14) + 1, b0 + 14), 'f')], .5, 3, 4000)
     # neck, octave key, cork and mouthpiece
     lathe([(top - 6, 13), (top - 4, 14.6), (top + 10, 14.6), (top + 12, 13)], L, axis='z', n=80); nk = cr([(0, 0, top + 6), (0, -1, top + 30), (0, -12, top + 56), (0, -38, top + 72), (0, -72, top + 72), (0, -112, top + 58), (0, -134, top + 48)], 9); m = len(nk); sweep(nk, 1, L, n=56, taper=[11.6 - 5.2 * i / (m - 1) for i in range(m)]); d = Vector((0, -22, -10)).normalized(); e = Vector(nk[-1]); sweep([tuple(e - d * 6), tuple(e + d * 14)], 7.4, mat('cork', '#a87b4e', '#7f5733', rough=.85, var=500, bump=.5), n=40)
@@ -119,8 +119,6 @@ def saxophone():
     sweep([(0, -(r_(20) + 2) - 6 * math.sin(a), 20 + 7 * math.cos(a)) for a in [i * PI / 20 for i in range(41)]], 1.4, L, n=14); fuse([sweep(cr([(0, -r_(-40) + 2, -40), (0, -r_(-40) - 10, -38), (0, -r_(-40) - 20, -44), (0, -r_(-40) - 22, -54)], 6), 3, L), lathe([(-1, 9), (1, 9)], L, (0, -r_(-40), -40), 'f')], .4, 3, 4000)
     # engraving on the bell
     st = mat('engraved', (.26, .15, .05), rough=.5, metal=1., dust=.05); tb = [bell]
-    for s in (1, -1):
-        for k in range(5): a0 = PI / 2 + s * (.12 + k * .16); seam([(120 * math.cos(a0 + s * .1 * math.sin(t * 5)), 2 * cx + 6 + 120 * math.sin(a0 + s * .1 * math.sin(t * 5)), b0 + 24 + 66 * t - k * 7) for t in [i / 20 for i in range(21)]], tb, (-math.cos(a0), -math.sin(a0), 0), st, .22)
     stamp('CRESCENT CITY', (0, 200, b0 + 66), 8, st, bell, d=(0, -1, 0), lift=.05, font=art.SERI); stamp('New Orleans', (0, 200, b0 + 54), 6, st, bell, d=(0, -1, 0), lift=.05, font=art.SERI)
     COL[:] = [((0, 0, 0), (76, 60, 540)), ((0, 84, -80), (130, 100, 330)), ((0, -70, 315), (30, 170, 50))]
     finish('saxophone', 4096, {}, {'mouth': (0, -200, 283), 'hand_l': (0, 24, 150), 'hand_r': (0, 26, 0), 'strap': (0, -26, 20)}, tags=['prop', 'instrument', 'loot'], notes='Alto saxophone, worn lacquer. Bell faces forward, mouthpiece towards the player.', views=((-.9, -.9, .25), (1, -.6, .3)), px=(900, 1200), zoom=[((0, 30, 20), 110, (-.4, -1, .2)), ((0, 90, 0), 95, (-.5, -1, .7))])

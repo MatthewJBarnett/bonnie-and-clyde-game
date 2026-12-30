@@ -70,7 +70,7 @@ gin_bale|paint|a picker|cotton_gin|-|I PICKED 400 POUNDS TODAY. MY BACK SAYS 4,0
 row_wall|charcoal|unknown|sharecropper_row|-|I OWE THE BOSS EVERYTHING. I OWN THIS PIECE OF CHARCOAL|-
 row_wall_two|charcoal|the same hand|sharecropper_row|from=1933-10|NOW HE WANTS THE CHARCOAL|-
 kil_mud|nails|unknown|kilgore_saloon|-|DON'T TAKE THIS HAT. I AM UNDER IT|on a board in the mud
-kil_rig|paint|the night crew|kilgore_field|-|DAYS WITHOUT ACCIDENT: (a hook with no number on it)|-
+kil_rig|paint|the night crew|kilgore_field|-|DAYS WITHOUT ACCIDENT: 0|-
 air_hangar|chalk|W. Tolliver|enid_airfield|-|TAKEOFFS 911. LANDINGS 910. I'M STILL UP HERE|-
 air_love|paint|unknown|love_field|-|HELLO UP THERE. MIND THE ROOF|on the hangar roof
 river_line|carved|many hands|wd_camp|-|1908 WATER CAME HERE. 1922, HERE. 1932, WE DID|flood marks, each higher than a man

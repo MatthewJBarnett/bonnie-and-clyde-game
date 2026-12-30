@@ -6556,7 +6556,6 @@
   "region": "arkansas",
   "when": {},
   "lines": [
-   "SILENT CHURCH",
    "SHHH"
   ]
  },
@@ -6569,7 +6568,6 @@
    "from": "1933-09"
   },
   "lines": [
-   "SILENT CHURCH",
    "STILL SHHH"
   ]
  },
@@ -8538,7 +8536,7 @@
   "id": "epitaph:ozark_quiet",
   "record": "epitaph",
   "name": "JOHN",
-  "years": "of the Plain and Patient",
+  "years": "of the Silent Church",
   "at": [
    "fayetteville_store"
   ],
@@ -9903,7 +9901,7 @@
  {
   "id": "film:night_nurse_no",
   "record": "film",
-  "title": "THE NIGHT CLERK",
+  "title": "NIGHT CLERK",
   "studio": "hush_pictures",
   "stars": [
    "Dolores del Monteverde"
@@ -12685,7 +12683,7 @@
    "kilgore_field"
   ],
   "when": {},
-  "text": "DAYS WITHOUT ACCIDENT: (a hook with no number on it)",
+  "text": "DAYS WITHOUT ACCIDENT: 0",
   "note": ""
  },
  {

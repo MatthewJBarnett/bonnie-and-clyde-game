@@ -38,6 +38,7 @@ class Catalog:
     """What the artists have delivered: SourceArt/<area>/catalog.json."""
 
     def __init__(self, art=ART):
+        self.art = art
         self.rows = {}
         for area in ('buildings', 'furniture', 'props', 'rail', 'nature', 'weapons', 'vehicles'):
             folder = os.path.join(art, area)
@@ -61,6 +62,17 @@ class Catalog:
         if os.path.exists(path):
             with open(path, encoding='utf-8') as f:
                 self.signs = json.load(f)
+        # Pages of signs drawn for the brand bible, and the pictures and calendars that bc/brands.py hangs instead of the kit's.
+        self.brand_signs, self.replaced = {}, {}
+        path = os.path.join(art, 'brands', 'signs', 'signs.json')
+        if os.path.exists(path):
+            with open(path, encoding='utf-8') as f:
+                sets = json.load(f)['sets']
+            self.brand_signs = {k: sets[k] for k in ('boards', 'painted') if k in sets}
+        path = os.path.join(art, '..', 'Content', 'Data', 'brand_placements.json')
+        if self.brand_signs and os.path.exists(path):
+            with open(path, encoding='utf-8') as f:
+                self.replaced = json.load(f).get('replaced', {})
 
     def find(self, role, *patterns, area='buildings', pick=0):
         """The first pattern that matches gives the candidates; pick chooses among them. None is remembered as missing."""
@@ -109,11 +121,36 @@ class Catalog:
         self.missing[name] = self.missing.get(name, 0) + 1
         return False
 
+    def places(self, row, names):
+        """Empties of a model by name, in Blender metres. glTF has Y up."""
+        try:
+            with open(os.path.join(self.art, row['area'], row['name'] + '.glb'), 'rb') as f:
+                size = int.from_bytes(f.read(20)[12:16], 'little')
+                nodes = json.loads(f.read(size)).get('nodes', [])
+        except (OSError, ValueError):
+            return {}
+        above = {c: i for i, n in enumerate(nodes) for c in n.get('children', ())}
+        out = {}
+        for i, node in enumerate(nodes):
+            if node.get('name') in names:
+                x = y = z = 0.0
+                at = i
+                while at is not None:
+                    t = nodes[at].get('translation') or (0, 0, 0)
+                    x, y, z = x + t[0], y + t[1], z + t[2]
+                    at = above.get(at)
+                out[node['name']] = [x, -z, y, 0.0]
+        return out
+
     def sockets(self, name, prefix):
         """Sockets of a piece in building axes: [(name, x, y, z, yaw)]. The catalog has Blender metres: front -Y, right -X."""
         row = self.rows.get(name) or {}
+        given = row.get('sockets') or {}
+        if isinstance(given, list):
+            # Props, rail and weapons list only the names. The places are in the model.
+            given = row['sockets'] = self.places(row, given)
         out = []
-        for n, p in sorted((row.get('sockets') or {}).items()):
+        for n, p in sorted(given.items()):
             if n == prefix or n.startswith(prefix + '_'):
                 p = p.get('pos', p) if isinstance(p, dict) else p
                 yaw = -float(p[3]) if len(p) > 3 and not isinstance(p[3], (list, tuple)) else 0.0
@@ -380,6 +417,9 @@ def window(o, plan, bay, name, x, y, z, yaw, code, holes, ks, tint, swap):
     cat, b = o.cat, o.b
     a = math.radians(yaw)
     shopwindow = code == 'shop' and bool(name)
+    if shopwindow and b.enter and bay['level'] == 0 and not any(q.get('window') for q in b.lights):
+        # One lamp over the goods. It burns until ten, long after the door is locked: a street of dark shops looks dead.
+        b.lights.append(dict(window=True, x=x - math.cos(a) * 0.85, y=y - math.sin(a) * 0.85, z=z + min(2.9, 0.72 * plan.floor(0).h), lm=900, k=2700, r=7.0, f=0, sw='shop', shift=0.2))
     size = (cat.rows[name].get('hole') if name else None) or OPENING.get(code, code)
     variant = str((cat.rows.get(name) or {}).get('variant') or '')
     if not shopwindow:
@@ -846,6 +886,9 @@ def panel_roof(o, spec, plan, top, hip):
     """Pitched roof from kit panels: rows of 2.5 and 1.25 m run, with eaves, verges, hips and a ridge. False when the kit lacks them."""
     cat = o.cat
     k = o.look.setdefault('roofing', o.rnd.choice(['comp', 'green']) if cover_of(spec) == 'asphalt' else ROOF_KIND.get(cover_of(spec)))
+    if not k:
+        # Sod houses: earth on boards, which slope() makes. There is no panel for it and none is missing.
+        return False
     stem = 'roof_%s' % k
     if stem not in cat.rows or stem + '_run125' not in cat.rows:
         cat.has(stem)
@@ -1067,11 +1110,14 @@ def front(o, tint, swap):
         if 'out' not in (d['a'], d['b']):
             continue
         side = d['side']
+        # Down to the real ground, which falls away behind houses on a slope. A pavement in front hides the difference.
+        ph = d['fall'] if d.get('fall', 0) > b.plinth + 0.2 else b.plinth
         n = int(math.ceil(ph / 0.19)) - 1
         wide = d['w'] / 2 + (0.35 if d['kind'] not in ('garage', 'barn', 'dock') else 0.0)
         out = p if side == 'f' else 0.0
         if d['kind'] in ('garage', 'barn', 'dock'):
             # A ramp for wheels.
+            ph = min(ph, max(b.plinth, 0.8))
             run = max(0.6, ph * 5)
             x, y = along(plan, side, d['y'] if side in 'fb' else d['x'], out + run / 2)
             o.box('concrete', 0, 0, 0, math.hypot(run, ph), d['w'] + 0.3, 0.12, about=(x, y, -ph / 2 - 0.05), yaw=SIDE_YAW[side], pitch=-math.degrees(math.atan2(ph, run)))
@@ -1094,6 +1140,7 @@ def front(o, tint, swap):
             x, y = along(plan, side, d['y'] if side in 'fb' else d['x'], out + 0.12)
             dx, dy = (0.24, wide * 2) if side in 'fb' else (wide * 2, 0.24)
             o.box('stone', x - dx / 2, y - dy / 2, -ph - 0.4, x + dx / 2, y + dy / 2, -0.01)
+    ph = b.plinth
     if spec.get('awning') and first > 3.3:
         for bay in plan.bays:
             if bay['side'] == 'f' and bay['level'] == 0 and not bay['half']:
@@ -1232,6 +1279,10 @@ def nearest(cat, stem, height):
     return found[0][1] if found else None
 
 
+# Two names the kit has no lettering for: sign() writes them in strokes.
+WRITTEN = {'LOVE FIELD HANGAR', 'STATE LINE FILLING STATION'}
+
+
 def kit_sign(o, kind, text, hd, hw, first, p):
     """The kit's own lettering for this name. False when nobody has made it: then it is written in strokes."""
     cat, spec, plan = o.cat, o.b.spec, o.b.plan
@@ -1242,6 +1293,8 @@ def kit_sign(o, kind, text, hd, hw, first, p):
         z = max(3.1, first - 0.6) - low
         if z + high > plan.top + 2.2:
             name, kind = made.get('neon'), 'neon'
+    if not name and text in WRITTEN:
+        return False
     if not name or name not in cat.rows:
         cat.missing['sign %s: %s' % (kind, text)] = cat.missing.get('sign %s: %s' % (kind, text), 0) + 1
         return False
@@ -1282,6 +1335,48 @@ def kit_sign(o, kind, text, hd, hw, first, p):
     return True
 
 
+def brand_board(o, kind, hd, hw, first, p):
+    """The name from building_names.json on its page of signs, one box for each. False when the page has not been drawn on this computer."""
+    cat, spec, plan = o.cat, o.b.spec, o.b.plan
+    page = cat.brand_signs.get('painted' if kind == 'painted' else 'boards') or {}
+    item = (page.get('items') or {}).get(spec.get('brand_sign'))
+    if not item:
+        return False
+    wide, tall = page['metres']
+    scale = min(1.25, (plan.w - 0.5) / wide)
+    x = hd
+    if kind == 'painted':
+        flat = spec.get('roof', 'flat') == 'flat' and spec.get('wall') in ('brick', 'corr', 'stucco')
+        if spec.get('false_front'):
+            x, z = hd + 0.055, plan.top + (1.1 if spec.get('roof', 'flat') == 'flat' else 1.3)
+        else:
+            z = plan.top + 0.55 if flat else first - 0.4
+            x += 0.05 if spec.get('wall') == 'corr' else 0.012
+        o.box('atlas:painted_%d' % item['page'], 0, 0, 0, 0.004, wide * scale, tall * scale, about=(x, 0, z), c=None, shadow=False)
+    else:
+        x += p if p and first < 4 else 0.02
+        # Above the shop windows, below those of the next storey.
+        low = first <= 4
+        scale = min(scale, 1.0) if low else scale
+        z = first - 0.57 if not low else first - 0.26 if first > 3.3 and not p else first + 0.45
+        if spec.get('canopy'):
+            z = first + 0.6
+        w, h = wide * scale, tall * scale
+        o.box('atlas:boards_%d' % item['page'], 0, 0, 0, 0.05, w, h, about=(x + 0.03, 0, z), c=None, shadow=False)
+    u, v, du, dv = item['uv']
+    o.rows[-1]['data'] = (u, v, u + du, v + dv)
+    o.rows[-1]['sign'] = spec['brand_sign']
+    if kind != 'painted':
+        frame = ('3a2a1c', '2a2622', '4a3a26', '23303c')[len(spec['brand_sign']) % 4]
+        for sy in (-1, 1):
+            o.box('trim', 0, 0, 0, 0.075, 0.05, h + 0.1, about=(x + 0.037, sy * (w / 2 + 0.025), z), c=None, tint=frame, shadow=False)
+            o.box('trim', 0, 0, 0, 0.075, w, 0.05, about=(x + 0.037, 0, z + sy * (h / 2 + 0.025)), c=None, tint=frame, shadow=False)
+        if cat.has('lamp_wall_gooseneck') and spec.get('power', True):
+            for q in (-0.3, 0.3):
+                o.kit('lamp_wall_gooseneck', x, w * q, z + h / 2 + 0.12, c=None, g='glow')
+    return True
+
+
 def trade_marks(o):
     """Things that tell a trade without words, and lamps beside important doors."""
     b, plan, spec, cat = o.b, o.b.plan, o.b.spec, o.cat
@@ -1317,6 +1412,13 @@ def sign(o, tint):
     hd, hw = plan.d / 2, plan.w / 2
     first = plan.floor(0).h
     p = spec.get('porch') or 0
+    if spec.get('brand_sign'):
+        if brand_board(o, kind, hd, hw, first, p):
+            if spec.get('neon_word') and hw > 2.4:
+                kit_sign(o, 'blade_neon', spec['neon_word'], hd, hw, first, p)
+            return
+        if spec.get('plain_sign'):
+            kind, text = spec['plain_sign']
     if kit_sign(o, kind, letters(text), hd, hw, first, p):
         return
     size = min(0.5, (plan.w - 1.2) / max(1.5, text_width(text, 1.0)))
@@ -1396,8 +1498,12 @@ def escape(o, side):
 
 def furniture(o):
     b, cat = o.b, o.cat
+    gone = set(cat.replaced.get(b.id, ()))
     for room in b.plan.rooms:
         for i in room.items:
+            if gone and '%s@%.2f,%.2f,%.2f' % (i['n'], i['x'], i['y'], i['z']) in gone:
+                # bc/brands.py hangs something of its own here.
+                continue
             thing(o, i['n'], i['x'], i['y'], i['z'], i['r'], furnish_.ITEMS.get(i['n'], (0.35, 0.35, 0.4, 0)), 'interior', 'glow' if i['n'].startswith('lamp_') else None, small=not i.get('b'))
         # Things on hooks and tables have no collision; the rest does.
     for l in b.lights:
@@ -1532,11 +1638,14 @@ def outdoors(props, wires, cat, seed):
         if plant and p['n'] not in cat.rows:
             # A box is no weed.
             continue
+        if p['n'] == 'billboard' and cat.replaced:
+            # bc/brands.py builds the boards with what is on them.
+            continue
         thing(o, p['n'], p['x'], p['y'], p['z'], p['yaw'], (*size, 1), 'yard', 'glow' if 'lamp' in p['n'] or 'neon' in p['n'] else None, small=plant or p['n'] in ('laundry_line', 'string_lights', 'mailbox', 'campfire', 'bucket', 'spittoon', 'log_firewood'))
         a = math.radians(p['yaw'])
         if p['n'] == 'street_lamp':
             name = o.rows[-1]['m'].partition(':')[2]
-            at = cat.sockets(name, 'lamp') if name in cat.rows else []
+            at = (cat.sockets(name, 'lamp') or cat.sockets(name, 'light')) if name in cat.rows else []
             fx, fy, fz = at[0][1:4] if at else (0.0, 0.0, 4.6)
             lamps.append(dict(x=p['x'] + math.cos(a) * fx - math.sin(a) * fy, y=p['y'] + math.sin(a) * fx + math.cos(a) * fy, z=p['z'] + fz, lm=4200, k=2750, r=17.0, sw='street'))
         elif p['n'] == 'garden_lamp':

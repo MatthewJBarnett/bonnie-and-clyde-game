@@ -205,7 +205,7 @@ def light(spawn, pitch=-34.0, yaw=-140.0):
     volume.set_editor_property('unbound', True)
     settings = volume.get_editor_property('settings')
     for key, value in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_min_brightness=4.2, auto_exposure_max_brightness=15.6, auto_exposure_bias=-.25, auto_exposure_low_percent=55.0, auto_exposure_high_percent=92.0,
-                           bloom_method=unreal.BloomMethod.BM_SOG, bloom_intensity=.55, bloom_threshold=-1.0, vignette_intensity=.32, film_slope=.84, film_toe=.5, film_shoulder=.3, film_grain_intensity=.1, motion_blur_amount=.35).items():
+                           local_exposure_shadow_contrast_scale=.72, local_exposure_highlight_contrast_scale=.8, bloom_method=unreal.BloomMethod.BM_SOG, bloom_intensity=.55, bloom_threshold=-1.0, vignette_intensity=.32, film_slope=.84, film_toe=.5, film_shoulder=.3, film_grain_intensity=.1, motion_blur_amount=.35).items():
         try:
             settings.set_editor_property('override_' + key, True)
             settings.set_editor_property(key, value)
@@ -214,6 +214,70 @@ def light(spawn, pitch=-34.0, yaw=-140.0):
     volume.set_editor_property('settings', settings)
     for actor in (sun, air, sky, haze, volume):
         actor.set_editor_property('tags', [unreal.Name('BCTestLight')])
+
+
+# ================================================================ the slice of the real map, bc/slice.py
+def slice_materials(folder):
+    """What bc/slice.py paints its ground with: name of the slot -> material."""
+    rows = dict(Ground=(('grass_dry grass_green', 'soil_brown dirt_road', 'dirt_road'), (.21, .16, .10, .96), {'Macro': 1.}, 'Dirt'), Street=(('dirt_road red_clay', 'gravel dirt_road', 'soil_brown mud'), (.30, .25, .19, .9), {'Macro': 1., 'Dust': .2}, 'Dirt'),
+                Walk=(('concrete_sidewalk concrete_board',), (.38, .36, .33, .85), {'Grime': .35, 'Dust': .25}, 'Stone'), Deck=(('planks_weathered boardwalk',), (.24, .17, .11, .85), {'Dust': .2}, 'Wood'))
+    return {unreal.Name(name): tiled(f'{folder}/MI_{name}', layers, colour, scalars=scalars, phys=phys) for name, (layers, colour, scalars, phys) in rows.items()}
+
+
+def slice_scenery(plan, heights, spawn, folder):
+    """The rest of the map as coarse land without a body, the horizon, and all plants, so that Grapevine lies in Texas and not on a tray. Each part may fail alone."""
+    from bc import slice as cut
+    from bc import world
+
+    def land(step=40):
+        """Everything the slice left out, one point in 40 metres, a little too low so that it never cuts through the real ground."""
+        sheet, known = cut.Sheet(0.0, 0.0, 0.0), {}
+        have = {(tx, ty) for tx, ty in plan.tiles}
+
+        def corner(ix, iy):
+            if (ix, iy) not in known:
+                gx, gy = heights.at(ix - step, iy) - heights.at(ix + step, iy), heights.at(ix, iy - step) - heights.at(ix, iy + step)
+                n = math.sqrt(gx * gx + gy * gy + (200.0 * step) ** 2)
+                known[ix, iy] = sheet.vertex('Ground', cut.ORIGIN + ix * 100, cut.ORIGIN + iy * 100, heights.at(ix, iy) - 90.0, (gx / n, gy / n, 200.0 * step / n))
+            return known[ix, iy]
+        index = sheet.slot('Ground')[2]
+        for ix in range(0, cut.GRID - step, step):
+            for iy in range(0, cut.GRID - step, step):
+                # Left out where all four corners stand on tiles of the slice.
+                if all((x // cut.TILE * cut.TILE, y // cut.TILE * cut.TILE) in have for x in (ix, ix + step) for y in (iy, iy + step)):
+                    continue
+                a, b, c, d = corner(ix, iy), corner(ix + step, iy), corner(ix + step, iy + step), corner(ix, iy + step)
+                index.extend((a, c, b, a, d, c))
+        path = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'BCImport', 'CoarseLand.glb')
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        sheet.write(path)
+        options = unreal.BCGlbOptions()
+        for key, value in dict(folder=folder + '/Ground', model='CoarseLand', missing_collision=unreal.BCMissingCollision.NONE).items():
+            options.set_editor_property(key, value)
+        result = unreal.BCGlbImporter.import_model(path, options, {unreal.Name('Ground'): tiled(folder + '/MI_CoarseLand', ('grass_dry', 'soil_brown', 'grass_green grass_dry'), (.27, .22, .12, .97), scalars={'Macro': 1.})})
+        model = result[0] if isinstance(result, tuple) else result
+        mesh = next((p.get_editor_property('mesh') for p in (model.get_editor_property('parts') if model else ()) if p.get_editor_property('mesh')), None)
+        if not mesh:
+            raise RuntimeError('not imported')
+        EAL.save_loaded_asset(mesh, False)
+        EAL.save_loaded_asset(model, False)
+        actor = spawn(unreal.StaticMeshActor, 'Coarse land', (0, 0, 0))
+        actor.static_mesh_component.set_static_mesh(mesh)
+        actor.static_mesh_component.set_collision_profile_name('NoCollision')
+
+    def horizon():
+        world.build_materials()
+        if not unreal.BCWorldBuilder.reload_data() or not unreal.BCWorldBuilder.build_horizon():
+            raise RuntimeError('see the log above')
+
+    def grow():
+        keeper = spawn(unreal.BCFoliageManager, 'Plants', (0, 0, 0))
+        keeper.set_editor_property('foliage', world.foliage_set())
+    for what, run in (('coarse land', land), ('horizon', horizon), ('plants', grow)):
+        try:
+            run()
+        except Exception as e:
+            warn(f'slice: {what}: {e}')
 
 
 def set_all(thing, **values):

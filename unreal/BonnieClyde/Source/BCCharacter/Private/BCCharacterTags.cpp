@@ -14,4 +14,6 @@ namespace BCCharacterTags
 	UE_DEFINE_GAMEPLAY_TAG(Footstep, "BC.Event.CharacterFX.Footstep");
 	UE_DEFINE_GAMEPLAY_TAG(Land, "BC.Event.CharacterFX.Land");
 	UE_DEFINE_GAMEPLAY_TAG(Splash, "BC.Event.CharacterFX.Splash");
+	UE_DEFINE_GAMEPLAY_TAG(Call, "BC.Event.CharacterFX.Call");
+	UE_DEFINE_GAMEPLAY_TAG(Point, "BC.Event.CharacterFX.Point");
 }

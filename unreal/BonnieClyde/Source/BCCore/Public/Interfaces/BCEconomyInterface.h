@@ -190,7 +190,7 @@ struct BCCORE_API FBCSafehouse
 
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "Economy") FName Place;
 	/** Bits in the order of the upgrade list: beds, medicine, false floor, bench, garage, lookout, radio, pantry. */
-	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "Economy") uint8 Upgrades = 0;
+	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "Economy") int32 Upgrades = 0;
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "Economy") uint8 Cars = 0;
 };
 

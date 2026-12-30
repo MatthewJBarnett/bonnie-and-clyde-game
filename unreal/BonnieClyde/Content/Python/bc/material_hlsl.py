@@ -91,7 +91,7 @@ kind('Weather', dict(
     P='float3', DX='float3', DY='float3', ProjN='float3', UpN='float3', PixelN='float3', LocalZ='float',
     Masks1='Texture2D', Masks2='Texture2D', ShelterMap='Texture2D', Shelter='float4', WP='float3',
     Macro='float', Grime='float', GrimeColor='float3', Streaks='float', Dust='float', DustColor='float3', Splash='float', Porous='float', Puddle='float',
-    Sheltered='float', Dirt='float', Soaked='float', Wetness='float', Puddles='float', Rain='float', WorldDust='float', Time='float',
+    Sheltered='float', Dirt='float', Soaked='float', Wetness='float', Puddles='float', Rain='float', WorldDust='float', Time='float', SnowCover='float', Trodden='float',
 ), dict(OutF0='float3', OutRough='float', OutN='float3', OutAO='float'), """
 float2 uv, ux, uy;
 F.Plane(P, DX, DY, ProjN, uv, ux, uy);
@@ -156,11 +156,25 @@ c = lerp(c, DustColor * (0.85 + 0.3 * mid.b), d * 0.88);
 r = lerp(r, 0.97, d);
 m *= 1 - d;
 
+// Above a third it is the soil of a black blizzard. It fills joints, sills and corners first and then lies on everything flat, until rain takes it (the rig lowers
+// WorldDust) or somebody sweeps: Dirt -1 of an object is freshly swept.
+float fallen = saturate((WorldDust - 0.33) * 1.5) * open * saturate(1 + Dirt);
+[branch] if (fallen > 0.004)
+{
+	float flat_ = saturate(smoothstep(0.35, 0.9, up + (big.g - 0.5) * 0.35) + hollow * 0.45);
+	float soil = flat_ * smoothstep(0, 0.4, fallen * 1.4 - ((1 - hollow) * 0.30 + mid.g * 0.40) * (1 - fallen * 0.6)) * (1 - 0.55 * Trodden * mid.b);
+	c = lerp(c, DustColor * (0.95 + 0.25 * (big.b - 0.5)), soil * 0.94);
+	r = lerp(r, 0.98, soil);
+	m *= 1 - soil;
+	d = max(d, soil);
+}
+
 // Water darkens what it soaks into and shines on what it cannot.
 float wet = saturate(max(Wetness * open * smoothstep(-0.55, 0.35, UpN.z + 0.25 * (mid.g - 0.5)), Soaked));
 float soak = wet * saturate(Porous + 0.5 * d) * saturate(r * 1.6 - 0.25) * (1 - m);
 c = pow(max(c, 0.0005), 1 + 0.45 * soak) * (1 - 0.32 * soak);
-float level = saturate(Puddles * open * Puddle);
+// The masks hold every value equally often, so level is the share of the ground under water. Half of a street is a flood already.
+float level = saturate(0.5 * Puddles * open * Puddle);
 float pool = level > 0 ? smoothstep(level + 0.04, level - 0.04, big.r * 0.8 + 0.2 * mid.r + (1 - AO) * -0.15) * smoothstep(0.93, 0.99, UpN.z) : 0;
 r = lerp(r, lerp(0.42, 0.14, wet) * lerp(1.0, 1.25, soak), wet * 0.85);
 r = lerp(r, 0.03, pool);
@@ -172,43 +186,81 @@ float3 n = normalize(float3(N.xy * (1 - 0.45 * d) * (1 - 0.35 * wet) * (1 - pool
 	n = normalize(float3(n.xy + F.Ripples(P.xy, Time, saturate(Rain)).xy * saturate(pool + 0.25 * wet), n.z));
 }
 
+// Snow: at first only in joints and ruts, then a sheet. Wheels and feet press it to grey slush.
+float white = 0;
+float snow = saturate(SnowCover) * open;
+[branch] if (snow > 0.004)
+{
+	float lies = smoothstep(0.5, 0.8, up + (big.g - 0.5) * 0.2);
+	white = lies * smoothstep(0, 0.35, snow * 1.35 - ((1 - hollow) * 0.35 + mid.g * 0.45) * (1 - snow * 0.6));
+	float trod = saturate(Trodden * (0.6 + 0.8 * mid.b)) * white;
+	white *= 1 - 0.8 * trod;
+	c = lerp(c, c * 0.45 + float3(0.10, 0.10, 0.10), trod * 0.8);
+	r = lerp(r, 0.38, trod * 0.8);
+	c = lerp(c, float3(0.80, 0.84, 0.90) * (0.94 + 0.08 * mid.r), white);
+	r = lerp(r, 0.72, white);
+	m *= 1 - white;
+	n = normalize(float3(n.xy * (1 - 0.8 * white) + (mid.gb - 0.5) * 0.10 * white, n.z));
+}
+
 OutF0 = lerp((0.08 * Spec).xxx, c, m);
 OutRough = clamp(r, 0.025, 1.0);
 OutN = n;
-OutAO = lerp(AO, 1.0, pool);
+OutAO = lerp(AO, 1.0, max(pool, 0.7 * white));
 return c * (1 - m);
 """)
 
 # ---------------------------------------------------------------- building and railway kits: age painted into the vertices
 kind('Kit', dict(
     Tex='float4', VC='float4', AO='float', RoughIn='float', MetalIn='float', P='float3', DX='float3', DY='float3', ProjN='float3', Masks1='Texture2D', Masks2='Texture2D',
-    Tint='float3', TintAll='float3', Chip='float3', Vary='float', Wear='float', KitGrime='float', DustTint='float3', RoughScale='float', PaletteCount='float',
+    Tint='float3', TintAll='float3', Chip='float3', Vary='float', Wear='float', KitGrime='float', DustTint='float3', RoughScale='float', PaletteCount='float', Rand='float', RoadDust='float',
     C0='float3', C1='float3', C2='float3', C3='float3', C4='float3', C5='float3', C6='float3', C7='float3', C8='float3', C9='float3', C10='float3', C11='float3',
 ), dict(OutRough='float', OutMetal='float', OutAO='float'), """
-// VC: R random per brick or board, G cavity (1 open), B grime, A edge wear.
+// VC: R random per brick or board, G cavity (1 open), B grime, A edge wear. The same arithmetic as the renders: assets-src/buildings/bscene.py for RoadDust 0,
+// "_formula" in SourceArt/props and rail/materials.json for RoadDust 1.
 float2 uv, ux, uy;
 F.Plane(P, DX, DY, ProjN, uv, ux, uy);
-float3 big = F.Read(Masks1, Masks1Sampler, uv / 410.0, ux / 410.0, uy / 410.0).rgb;
-float3 fine = F.Read(Masks1, Masks1Sampler, uv / 23.0, ux / 23.0, uy / 23.0).rgb;
-float runs = F.Read(Masks2, Masks2Sampler, uv / 190.0, ux / 190.0, uy / 190.0).g;
+// Our masks hold every value equally often, the noise of the renders lies round the middle.
+float3 big = 0.5 + 0.55 * (F.Read(Masks1, Masks1Sampler, uv / 410.0, ux / 410.0, uy / 410.0).rgb - 0.5);
+float3 fine = 0.5 + 0.55 * (F.Read(Masks1, Masks1Sampler, uv / 23.0, ux / 23.0, uy / 23.0).rgb - 0.5);
+// Streaks: narrow across, long downwards on walls.
+float2 run = uv * float2(1.0 / 95.0, 1.0 / 620.0);
+float streak = 0.5 + 0.55 * (F.Read(Masks1, Masks1Sampler, run, ux * float2(1.0 / 95.0, 1.0 / 620.0), uy * float2(1.0 / 95.0, 1.0 / 620.0)).b - 0.5);
+// Each piece shuffles its bricks, or the same dark ones would come back in every bay.
+float id = frac(VC.r + Rand * 7.13);
 float3 c = Tex.rgb * TintAll;
 if (PaletteCount > 0.5)
 {
 	float3 colors[12] = { C0, C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11 };
-	c *= colors[clamp((int)floor(frac(VC.r * 7.13) * PaletteCount), 0, 11)];
+	c *= colors[clamp((int)floor(id * PaletteCount), 0, 11)] * (0.92 + 0.22 * frac(id * 37.7));
+}
+else
+{
+	c *= 1 + (id - 0.5) * 2 * Vary;
 }
 // The alpha of the texture says where the paint is; bare wood and rust keep their own colour.
 c = lerp(c, c * Tint, Tex.a);
-c *= 1 + (VC.r - 0.5) * 2 * Vary;
-float bare = saturate(Wear * VC.a * smoothstep(0.38, 0.6, fine.g) * 1.1);
-c = lerp(c, Chip * (0.8 + 0.4 * fine.b), bare);
-c = lerp(c, c * float3(0.42, 0.33, 0.25), 0.5 * KitGrime * VC.b * smoothstep(0.3, 0.8, runs + 0.3 * big.g));
-float dirt = 0.8 * KitGrime * VC.b * lerp(0.25, 1.0, smoothstep(0.34, 0.62, (big.g + fine.g) * 0.5));
-c = lerp(c, DustTint, dirt * 0.8);
-OutRough = lerp(lerp(saturate(RoughIn * RoughScale), 0.75, bare), 0.95, dirt);
-OutMetal = MetalIn * (1 - dirt);
-OutAO = AO * lerp(0.3, 1.0, VC.g);
+c *= lerp(0.84, lerp(1.06, 1.10, RoadDust), smoothstep(0.3, 0.7, big.r));
+// Grime of towns: brown water stains that run down. Out on the road: fewer stains, and dust that covers.
+float stain = saturate(VC.b * (0.35 + 1.5 * smoothstep(0.35, 0.7, streak))) * KitGrime;
+c = lerp(c, c * float3(0.102, 0.078, 0.054), 0.8 * stain * (1 - RoadDust));
+c = lerp(c, c * float3(0.40, 0.30, 0.21), 0.55 * KitGrime * RoadDust * smoothstep(0.52, 0.74, streak));
+c *= lerp(lerp(0.42, 0.58, RoadDust), 1.0, VC.g);
+float bare = saturate(lerp(0.94, 0.75, RoadDust) * Wear * VC.a * lerp(smoothstep(0.42, 0.62, fine.g), smoothstep(0.40, 0.58, fine.g), RoadDust));
+c = lerp(c, Chip * (0.85 + 0.3 * fine.b), bare);
+float dust = 0.85 * KitGrime * VC.b * RoadDust * lerp(0.25, 1.0, smoothstep(0.34, 0.62, (big.g + fine.g) * 0.5));
+c = lerp(c, DustTint, dust);
+OutRough = lerp(lerp(saturate(RoughIn * RoughScale), 0.75, bare * 0.5), 0.95, max(dust, 0.4 * stain * (1 - RoadDust)));
+OutMetal = MetalIn * (1 - dust);
+OutAO = AO * lerp(0.6, 1.0, VC.g);
 return c;
+""")
+
+# ---------------------------------------------------------------- a lit room behind the windows of a closed house, without a lamp of its own
+kind('RoomLight', dict(Albedo='float3', L='float3', Lamp='float3', Color='float3', Lux='float', On='float'), dict(), """
+float3 way = (L - Lamp) * 0.01;
+float direct = 1.4 / (1 + 0.8 * dot(way, way));
+return Albedo * Color * (0.30 + direct) * Lux * 0.3183 * saturate(On);
 """)
 
 # ---------------------------------------------------------------- car paint: single-stage enamel of the thirties, under two years of road
@@ -313,6 +365,8 @@ float2 t = UV * Threads / 64.0;
 float2 tx = UVX * Threads / 64.0;
 float2 ty = UVY * Threads / 64.0;
 float near = saturate(1.4 - Distance / 350.0);
+// Threads finer than a pixel make ripples like watered silk: they fade out before.
+near *= saturate(1.6 - 2.4 * max(length(tx), length(ty)) * 64.0);
 float3 weave = lerp(float3(0.75, 0.5, 0.25), F.Read(Weave, WeaveSampler, t, tx, ty).rgb, near);
 float3 weaveN = F.Unpack(F.Read(WeaveN, WeaveNSampler, t, tx, ty));
 float3 stains = F.Read(Masks1, Masks1Sampler, UV * 1.7, UVX * 1.7, UVY * 1.7).rgb;
@@ -329,34 +383,218 @@ return c;
 """)
 
 # ---------------------------------------------------------------- skin
+# Zones and lines of a face are laid out in units of half the distance between the pupils (about 3.2 cm), measured from the point between the eyes on the resting
+# head: x to the side, z up. Checked against assets-src/characters: tip of the nose z -1.5, mouth -2.3, chin -3.5, ears x 2.8, corners of the eyes x 1.6.
+FACE = """
+struct FBCFace
+{
+	float Spot(float2 p, float2 at_, float2 size) { float2 d = (p - at_) / size; return exp(-dot(d, d)); }
+	float Line(float d, float width) { d /= width; return exp(-d * d); }
+	// Depth of the lines that age draws, 0 to 1. f: x is without sign, z is up. n: noise, so that no line is ruled.
+	float Lines(float2 f, float n)
+	{
+		float h = 0;
+		// Across the forehead.
+		float w = smoothstep(0.95, 1.3, f.y) * smoothstep(2.7, 2.0, f.y) * smoothstep(1.9, 0.8, f.x);
+		h += w * 0.55 * Line(abs(frac((f.y + 0.07 * f.x * f.x + 0.10 * n) / 0.37) - 0.5) * 2, 0.24);
+		// Between the brows.
+		h += 0.7 * Line(f.x - 0.26 - 0.05 * n, 0.045) * smoothstep(0.2, 0.45, f.y) * smoothstep(1.1, 0.8, f.y);
+		// From the outer corner of the eye.
+		float2 c = f - float2(1.66, -0.04);
+		float r = length(c);
+		float a = atan2(c.y, c.x);
+		h += 0.6 * smoothstep(0.06, 0.2, r) * smoothstep(0.8, 0.3, r) * smoothstep(0.95, 0.55, abs(a)) * Line(abs(frac((a + 0.12 * n) / 0.33) - 0.5) * 2, 0.26);
+		// Under the eye, and the fold of the upper lid.
+		float2 e = (f - float2(0.98, 0.02)) / float2(1.0, 0.72);
+		h += 0.55 * Line(length(e) - 0.80 - 0.06 * n, 0.05) * smoothstep(-0.12, -0.4, e.y);
+		h += 0.65 * Line(length(e) - 0.66, 0.04) * smoothstep(0.15, 0.4, e.y);
+		// From the wing of the nose past the mouth.
+		float2 from = float2(0.60, -1.30);
+		float2 along = float2(1.12, -2.35) - from;
+		float t = saturate(dot(f - from, along) / dot(along, along));
+		h += 0.8 * Line(length(f - from - along * t - float2(0.10 * sin(t * 3.1), 0)), 0.07) * smoothstep(1.0, 0.7, t);
+		return h;
+	}
+};
+FBCFace Face;
+"""
+
 kind('Skin', dict(
     Tex='float3', Tint='float3', RoughIn='float', AO='float', N='float3', UV='float2', UVX='float2', UVY='float2', PoresN='Texture2D', Masks1='Texture2D',
     PoreTile='float', PoreDepth='float', Sweat='float', Dirt='float', Blood='float', Wetness='float', DirtColor='float3', Distance='float',
-), dict(OutF0='float3', OutRough='float', OutRough2='float', OutN='float3', OutAO='float'), """
+    Pallor='float', Rest='float3', RestX='float3', RestY='float3', Wound0='float4', Wound1='float4', Wound2='float4',
+    Eyes='float4', Zones='float', Age='float', Beard='float', LipCalm='float', Fuzz='float',
+), dict(OutF0='float3', OutRough='float', OutRough2='float', OutN='float3', OutAO='float', OutThin='float', OutFuzz='float'), FACE + """
 float near = saturate(1.5 - Distance / 260.0);
+// Two sizes of pores, turned against each other, so that no pattern shows.
+float2 fine2 = float2(UV.x * 0.82 - UV.y * 0.57, UV.x * 0.57 + UV.y * 0.82) * 2.3;
+float2 fine2x = float2(UVX.x * 0.82 - UVX.y * 0.57, UVX.x * 0.57 + UVX.y * 0.82) * 2.3;
+float2 fine2y = float2(UVY.x * 0.82 - UVY.y * 0.57, UVY.x * 0.57 + UVY.y * 0.82) * 2.3;
 float3 pores = F.Unpack(F.Read(PoresN, PoresNSampler, UV * PoreTile, UVX * PoreTile, UVY * PoreTile));
+float3 pores2 = F.Unpack(F.Read(PoresN, PoresNSampler, fine2 * PoreTile, fine2x * PoreTile, fine2y * PoreTile));
 float3 patches = F.Read(Masks1, Masks1Sampler, UV * 2.3, UVX * 2.3, UVY * 2.3).rgb;
+float3 small = F.Read(Masks1, Masks1Sampler, UV * 9.7, UVX * 9.7, UVY * 9.7).rgb;
 float3 c = Tex * Tint;
-// Blood under the skin is never even.
+
+// Where on the face. Eyes: the point between them on the resting head and half their distance, in centimetres; 0 for hands and for people without it.
+float face = step(0.5, Eyes.w);
+float unit = max(Eyes.w, 0.5);
+float3 f3 = (Rest - Eyes.xyz) / unit;
+// Never quite symmetrical.
+float2 f = float2(abs(f3.x + 0.05 * (patches.g - 0.5)), f3.z);
+float front = face * smoothstep(-4.4, -3.9, f.y);
+float nose = Face.Spot(f, float2(0, -1.42), float2(0.52, 0.42)) * front;
+float cheek = Face.Spot(f, float2(1.35, -1.25), float2(0.72, 0.62)) * front;
+float ear = smoothstep(2.35, 2.6, f.x) * smoothstep(-1.6, -1.1, f.y) * smoothstep(1.3, 0.9, f.y) * face;
+float lid = Face.Spot(f, float2(0.98, 0.05), float2(0.80, 0.42)) * front;
+float under = Face.Spot(f, float2(0.90, -0.52), float2(0.62, 0.24)) * front;
+float brow = smoothstep(0.9, 1.5, f.y) * front;
+float jaw = max(smoothstep(-1.75, -2.5, f.y) * smoothstep(-4.6, -3.9, f.y), Face.Spot(f, float2(0.35, -1.88), float2(0.6, 0.2))) * front;
+float mouth = Face.Spot(f, float2(0, -2.34), float2(0.78, 0.30)) * front;
+
+// Skin is not one colour: blood shows at nose, cheeks and ears, bone and fat on the forehead, veins under the eye, a shaved beard round the mouth.
+float z_ = Zones * (0.65 + 0.7 * patches.r);
+c *= lerp(float3(1, 1, 1), float3(1.10, 0.85, 0.80), z_ * saturate(nose * 0.9 + cheek * 0.75 * (0.5 + small.r)));
+c *= lerp(float3(1, 1, 1), float3(1.12, 0.80, 0.75), z_ * ear);
+c *= lerp(float3(1, 1, 1), float3(1.01, 1.0, 0.90), z_ * brow);
+c *= lerp(float3(1, 1, 1), float3(0.86, 0.76, 0.78), z_ * lid);
+c *= lerp(float3(1, 1, 1), float3(0.87, 0.80, 0.88), z_ * under);
+// No skin is paler than about 0.4 in the sun. Painted faces are, and then they burn out.
+float pale_ = dot(c, float3(0.2126, 0.7152, 0.0722));
+c /= lerp(1.0, max(pale_ / 0.34, 1.0), 0.75);
+float shaved = Beard * jaw * (1 - mouth) * (0.7 + 0.6 * small.g);
+c *= lerp(float3(1, 1, 1), float3(0.74, 0.77, 0.83), saturate(shaved));
+// Lips without paint are little redder than the cheek, and their edge is not a line.
+float3 calm = lerp(c, dot(c, float3(0.2126, 0.7152, 0.0722)) * float3(1.36, 0.92, 0.80), 0.6);
+c = lerp(c, calm, LipCalm * mouth);
+// Freckles, capillaries, places that healed.
+c *= 1 + (small.b - 0.5) * float3(0.10, 0.16, 0.18) * Zones;
 c *= lerp(float3(1, 1, 1), float3(1.06, 0.95, 0.93), patches.r - 0.5);
-float dirt = saturate(Dirt * (0.35 + 0.9 * patches.g) + Dirt * (1 - AO));
-c = lerp(c, DirtColor * 0.8 + c * 0.2, dirt * 0.75);
+
+// Lines, as a height field on the resting head. Its slope is turned into the space of the picture by the derivatives of both.
+float n1 = patches.b - 0.5;
+float h0 = Face.Lines(f, n1);
+float e_ = 0.012;
+float2 grad = float2(Face.Lines(f + float2(e_, 0), n1) - h0, Face.Lines(f + float2(0, e_), n1) - h0) / e_ * (f3.x < 0 ? float2(-1, 1) : float2(1, 1));
+float lined = front * Age * saturate(1.6 - Distance / 400.0);
+float det = UVX.x * UVY.y - UVX.y * UVY.x;
+float3 perU = abs(det) > 1e-14 ? (RestX * UVY.y - RestY * UVX.y) / det : 0;
+float3 perV = abs(det) > 1e-14 ? (RestY * UVX.x - RestX * UVY.x) / det : 0;
+float2 slope = float2(dot(grad, perU.xz) / max(length(perU), 0.001), dot(grad, perV.xz) / max(length(perV), 0.001)) * 0.02;
+float crease = saturate(h0) * lined;
+c *= lerp(float3(1, 1, 1), float3(0.86, 0.74, 0.70), crease * 0.6);
+
+c = lerp(c, c * float3(0.78, 0.86, 0.88), saturate(Pallor));
+float dirt = saturate(Dirt * (0.15 + 0.75 * patches.g * small.g) + Dirt * (1 - AO) + Dirt * crease);
+c = lerp(c, DirtColor * 0.6 + c * 0.4, dirt * 0.7);
 float blood = smoothstep(1 - saturate(Blood) * 0.7, 1 - saturate(Blood) * 0.7 + 0.04, patches.r * 0.7 + patches.g * 0.3) * step(0.01, Blood);
+// Wounds: place on the resting body in centimetres, and size. The edge is frayed by the same patches.
+float fray = 0.5 + 0.9 * patches.g;
+float hurt = max(max(saturate((Wound0.w * fray - distance(Rest, Wound0.xyz)) * 0.7), saturate((Wound1.w * fray - distance(Rest, Wound1.xyz)) * 0.7)), saturate((Wound2.w * fray - distance(Rest, Wound2.xyz)) * 0.7));
+blood = max(blood, hurt * step(0.01, Wound0.w + Wound1.w + Wound2.w));
 c = lerp(c, float3(0.16, 0.008, 0.005), blood * 0.9);
-float shine = saturate(max(Sweat, Wetness));
-float r = lerp(RoughIn, RoughIn * 0.62, shine * (0.5 + 0.5 * patches.b));
+
+// Oil sits on nose, forehead and chin. Pores break the gloss up; without that skin is wax.
+float oily = front * saturate(nose + 0.7 * brow * smoothstep(1.6, 0.4, f.x) + 0.5 * Face.Spot(f, float2(0, -3.3), float2(0.6, 0.4)) + 0.6 * lid);
+float shine = saturate(max(Sweat * lerp(0.7, 1.3, oily), Wetness));
+float pit = saturate((1 - pores.z) * 6) * near;
+float r = lerp(RoughIn, RoughIn * 0.62, shine * (0.5 + 0.5 * patches.b)) * lerp(1.06, 0.86, oily) + 0.10 * (small.r - 0.5) + 0.12 * pit;
+r = lerp(r, 0.30, 0.35 * mouth * (1 - LipCalm * 0.5));
 r = lerp(lerp(r, 0.85, dirt), 0.28, blood);
-OutRough = clamp(r, 0.12, 1.0);
-OutRough2 = clamp(r * 0.62, 0.08, 1.0);
-OutF0 = lerp(0.028, 0.035, saturate(AO)).xxx * lerp(0.4, 1.0, AO);
-OutN = normalize(float3(N.xy + pores.xy * PoreDepth * near, N.z));
-OutAO = AO;
+OutRough = clamp(r, 0.3, 1.0);
+// Not below 0.24: a sharper second highlight turns cheeks into wax, most of all on dark skin, where nothing else is bright.
+OutRough2 = clamp(r * 0.68 + 0.10 * (small.g - 0.5), 0.24, 1.0);
+OutF0 = lerp(0.028, 0.035, saturate(AO)).xxx * lerp(0.4, 1.0, AO) * (1 - 0.45 * pit) * (1 - 0.5 * crease);
+OutN = normalize(float3(N.xy + (pores.xy * (1 - 0.5 * mouth) + 0.45 * pores2.xy) * PoreDepth * near + slope * lined, N.z));
+OutAO = AO * (1 - 0.35 * crease);
+// Light goes furthest where flesh is thin.
+OutThin = lerp(1.0, 1.4, saturate(ear + 0.5 * nose));
+OutFuzz = Fuzz * (1 - mouth) * (1 - 0.7 * saturate(Wetness)) * lerp(1.0, 1.5, saturate(cheek + ear + 0.5 * jaw));
 return c;
+""")
+
+# ---------------------------------------------------------------- clothes of people
+kind('Garment', dict(
+    Tex='float3', Tint='float3', RoughIn='float', AO='float', N='float3', UV='float2', UVX='float2', UVY='float2', Weave='Texture2D', WeaveN='Texture2D', Masks1='Texture2D',
+    Threads='float', WeaveDepth='float', Fuzz='float', Distance='float', Rest='float3', RestX='float3', RestY='float3', RestUp='float',
+    Dirt='float', Blood='float', Wetness='float', DirtColor='float3', Wound0='float4', Wound1='float4', Wound2='float4',
+), dict(OutF0='float3', OutRough='float', OutN='float3', OutAO='float', OutFuzz='float'), """
+float2 t = UV * Threads / 64.0;
+float2 tx = UVX * Threads / 64.0;
+float2 ty = UVY * Threads / 64.0;
+float near = saturate(1.4 - Distance / 350.0);
+// Threads finer than a pixel make ripples like watered silk: they fade out before.
+near *= saturate(1.6 - 2.4 * max(length(tx), length(ty)) * 64.0);
+float3 weave = lerp(float3(0.75, 0.5, 0.25), F.Read(Weave, WeaveSampler, t, tx, ty).rgb, near);
+float3 weaveN = F.Unpack(F.Read(WeaveN, WeaveNSampler, t, tx, ty));
+// On the resting body, so that nothing swims when the person moves.
+float2 q = float2(Rest.x + 0.6 * Rest.y, Rest.z + 0.3 * Rest.y);
+float2 qx = float2(RestX.x + 0.6 * RestX.y, RestX.z + 0.3 * RestX.y);
+float2 qy = float2(RestY.x + 0.6 * RestY.y, RestY.z + 0.3 * RestY.y);
+float3 broad = F.Read(Masks1, Masks1Sampler, q / 61.0, qx / 61.0, qy / 61.0).rgb;
+float3 grain = F.Read(Masks1, Masks1Sampler, q / 7.0 + 0.3, qx / 7.0, qy / 7.0).rgb;
+float3 c = Tex * Tint * (0.86 + 0.19 * weave.r);
+
+// Dust lies on shoulders, hats and laps and climbs up from the road; on an upright chest there is next to none. It is fine as flour: clouds of it read as mould.
+float lies = saturate(RestUp) * saturate(RestUp);
+float climbs = smoothstep(42, 3, Rest.z + 10 * (broad.g - 0.5));
+float dust = saturate(Dirt * (0.05 + 0.75 * lies + 1.3 * climbs * climbs) * (0.75 + 0.5 * grain.g) * (0.8 + 0.4 * weave.b));
+// Real dirt only comes with a hard life: above a third.
+float grimy = saturate(Dirt - 0.3) * smoothstep(0.45, 0.85, broad.r * 0.6 + grain.r * 0.4);
+c = lerp(c, DirtColor * 0.75, dust * 0.6);
+c = lerp(c, c * float3(0.5, 0.42, 0.33) + DirtColor * 0.08, saturate(grimy * 1.3));
+float r = max(RoughIn, 0.62);
+
+float wet = saturate(Wetness);
+c = lerp(c, c * 0.48, wet);
+r = lerp(r, 0.34, wet * 0.8);
+float fray = 0.5 + 0.9 * grain.g;
+float hurt = max(max(saturate((Wound0.w * fray - distance(Rest, Wound0.xyz)) * 0.7), saturate((Wound1.w * fray - distance(Rest, Wound1.xyz)) * 0.7)), saturate((Wound2.w * fray - distance(Rest, Wound2.xyz)) * 0.7));
+hurt *= saturate(Blood * 4);
+c = lerp(c, float3(0.085, 0.006, 0.004), hurt * 0.95);
+r = lerp(r, 0.32, hurt);
+
+OutF0 = float3(0.035, 0.035, 0.035);
+OutRough = saturate(r + 0.05 * (weave.b - 0.25));
+OutN = normalize(float3(N.xy + weaveN.xy * WeaveDepth * near, N.z));
+OutAO = AO * lerp(1.0, 0.78 + 0.22 * weave.r, near);
+OutFuzz = saturate(Fuzz * (1 - wet) * (1 - hurt) + 0.5 * dust);
+return c;
+""")
+
+# ---------------------------------------------------------------- hair on strips: each strip is split into single hairs
+kind('Strand', dict(
+    Tex='float4', Tint='float3', UV='float2', UVX='float2', UVY='float2', Strips='float', Hairs='float', RootAt='float', RootFade='float', Density='float', Masks1='Texture2D',
+), dict(OutAlpha='float', OutRough='float', OutScatter='float'), """
+float along = RootAt > 0.5 ? 1 - UV.y : UV.y;
+float u = UV.x * Strips;
+float strip = floor(u);
+float x = frac(u);
+float2 lock = F.Hash2(float2(strip + 3.7, 11.3));
+// Hairs of a lock lean into each other towards the tip.
+x = lerp(x, 0.5 + (x - 0.5) * 1.35, along) + 0.03 * sin(along * 7 + lock.x * 6.28);
+float k = floor(x * Hairs);
+float2 h = F.Hash2(float2(k + strip * 17.0, 5.1 + strip));
+float d = abs(frac(x * Hairs) - 0.5 + (h.y - 0.5) * 0.35);
+float half_ = lerp(0.40, 0.15, along * along) * (0.7 + 0.6 * h.x);
+// Footprint of a pixel in hairs. Finer than a pixel: their mean cover instead of a pattern.
+float foot = (abs(UVX.x) + abs(UVY.x)) * Strips * Hairs;
+float soft = clamp(foot, 0.06, 1.0);
+float line_ = lerp(smoothstep(half_ + soft * 0.5, half_ - soft * 0.5, d), half_ * 2, saturate(foot - 0.6));
+float cover = Hairs > 1.5 ? line_ : 1;
+// Every hair starts and ends somewhere else, so there is no edge where hair begins.
+float start = RootFade > 0 ? smoothstep(0, max(RootFade, 0.001), along + (h.x - 0.6) * RootFade) : 1;
+float stop = Hairs > 1.5 ? smoothstep(0, 0.12, 0.80 + 0.24 * h.y - along) : 1;
+// Far away a strip is only a pixel wide and the gaps would thin the hair to nothing: there it closes again.
+OutAlpha = saturate(Tex.a * lerp(cover * start * stop, 1.0, 0.8 * saturate(foot * 0.8 - 0.8)) * Density * (1 + 0.6 * saturate(foot * 0.5 - 0.5)));
+OutRough = 0.85 + 0.3 * h.y;
+OutScatter = 0.8 + 0.4 * h.x;
+return Tex.rgb * Tint * (0.66 + 0.62 * h.x) * lerp(0.62, 1.08, saturate(along * 1.8));
 """)
 
 # ---------------------------------------------------------------- eyes: the iris lies behind a clear dome
 kind('Eye', dict(
-    Tex='Texture2D', UV='float2', UVX='float2', UVY='float2', ViewT='float3', IrisRadius='float', IrisDepth='float', PupilScale='float', Limbus='float', IrisTint='float3', ScleraTint='float3',
+    Tex='Texture2D', UV='float2', UVX='float2', UVY='float2', ViewT='float3', IrisRadius='float', IrisDepth='float', PupilScale='float', Limbus='float', IrisTint='float3', ScleraTint='float3', LidShade='float', TearLine='float', TearAt='float',
 ), dict(OutIris='float', OutRough='float', OutF0='float3', OutN='float3'), """
 float2 d = UV - 0.5;
 float l = length(d);
@@ -372,10 +610,17 @@ float2 at_ = 0.5 + lerp(d, pupil, iris);
 float3 c = Tex.SampleGrad(TexSampler, at_, UVX, UVY).rgb;
 float ring = smoothstep(IrisRadius * (1 - Limbus), IrisRadius, l) * smoothstep(IrisRadius * (1 + Limbus), IrisRadius, l);
 c *= lerp(ScleraTint * lerp(1.0, 0.72, saturate((l - IrisRadius) * 2.2)), IrisTint, iris) * (1 - 0.75 * ring);
+// The upper lid and its lashes throw a shadow that is too fine for shadow maps. Without it eyes stare.
+c *= 1 - LidShade * smoothstep(IrisRadius * 0.35, IrisRadius * 1.9, -d.y);
 OutIris = iris;
 OutRough = lerp(0.12, 0.03, iris);
 OutF0 = lerp(0.028, 0.025, iris).xxx;
 OutN = normalize(float3(d / max(IrisRadius, 0.0001) * 0.32 * iris * step(l, IrisRadius), 1));
+// Tears stand along the lower lid and mirror the sky as a thin bright line; the white above it is wet, not matt.
+float tear = exp(-pow((d.y - IrisRadius * TearAt) / (IrisRadius * 0.09), 2)) * smoothstep(IrisRadius * 2.6, IrisRadius * 1.6, abs(d.x)) * TearLine;
+OutN = normalize(float3(OutN.x, OutN.y - 0.9 * tear, OutN.z));
+OutRough = lerp(OutRough, 0.02, tear);
+OutF0 = lerp(OutF0, 0.05, tear);
 return c;
 """)
 
@@ -396,7 +641,7 @@ OutTrans = c * TransTint * Translucency * lerp(0.5, 1.0, VC.b);
 return lerp(c, c * float3(1.06, 1.08, 1.04), step(Facing, 0));
 """)
 kind('Wind', dict(
-    VC='float4', WP='float3', Origin='float3', Time='float', Wind='float', Gust='float', Direction='float3', Bend='float', Flutter='float', InstanceRandom='float',
+    VC='float4', WP='float3', Origin='float3', Time='float', Wind='float', Gust='float', Direction='float3', Bend='float', Flutter='float', InstanceRandom='float', SnowCover='float',
 ), dict(), """
 // Gusts travel across the land, so neighbouring trees move one after another.
 float3 dir = normalize(Direction + float3(0.0001, 0, 0));
@@ -410,7 +655,10 @@ float3 o = dir * sway;
 o.xy += float2(-dir.y, dir.x) * sway * 0.35 * sin(Time * 1.31 + phase * 1.7);
 // A branch swings on an arc, it does not stretch.
 o.z -= dot(o.xy, o.xy) / max(2 * height, 200.0);
-float shake = VC.a * Flutter * (0.12 + push);
+// Snow presses down what is no higher than a man's chest: grass and weeds, not trees.
+float load_ = saturate(SnowCover) * VC.r * VC.r * saturate(1.6 - height / 100.0);
+o += float3(dir.xy * 0.35, -0.45) * height * load_;
+float shake = VC.a * Flutter * (0.12 + push) * (1 - 0.7 * load_);
 o += shake * float3(sin(Time * 9.1 + phase * 5 + WP.x * 0.11), sin(Time * 7.7 + phase * 3 + WP.y * 0.13), 0.7 * sin(Time * 11.3 + phase * 7 + WP.z * 0.09));
 return o;
 """)

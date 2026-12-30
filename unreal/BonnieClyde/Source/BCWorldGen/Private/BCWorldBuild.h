@@ -23,6 +23,11 @@ namespace BCWorldBuild
 	/** Saves the writer's mesh and places it at its pivot. False when there was nothing in it. */
 	bool SaveAndPlace(UWorld* World, const FBCMeshWriter& Writer, const FString& Name, FName Step, bool bSpatial, bool bCollision, float FallbackError = 1.f);
 
+	/** The part of the map that is being built. Without a region: everything. */
+	bool HasRegion();
+	const FBox2D& GetRegion();
+	bool InRegion(const FVector& Location, double Margin = 0.0);
+
 	/** 0 to 1, the same for the same numbers. */
 	float Hash(int32 A, int32 B, int32 C);
 	/** -1 to 1. Scale is the size of a feature in cm. */

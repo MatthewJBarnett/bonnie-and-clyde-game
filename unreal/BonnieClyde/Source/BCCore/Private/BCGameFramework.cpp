@@ -318,6 +318,10 @@ FString ABCGameMode::InitNewPlayer(APlayerController* NewPlayerController, const
 	const FString Wanted = UGameplayStatics::ParseOption(Options, TEXT("Cast"));
 	if (Player && (Wanted.Len() == 0 || Wanted.Len() > 32 || !RequestCast(Player, FName(*Wanted, FNAME_Find))))
 	{
+		if (Wanted.Len() > 0)
+		{
+			UE_LOG(LogBC, Warning, TEXT("Cast: \"%s\" is not one of the ten, or somebody plays them already. Another one is taken."), *Wanted.Left(32));
+		}
 		if (const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this))
 		{
 			for (const FName CastId : Data->GetCastIds())

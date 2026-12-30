@@ -104,6 +104,8 @@ public:
 	bool IsPlayerSide() const;
 	bool IsFriend(const UBCCombatComponent* Other) const;
 	bool CanAct() const;
+	/** CanAct, or an outlaw who lies bleeding with a pistol in the hand: what is in it may still be fired, badly. */
+	bool CanShoot() const;
 	bool HasBit(uint16 Bit) const;
 	FVector GetFeet() const;
 	/** Multiplier from cast.json for this person; 1 when there is none. Skills are under "skill.shooting" and so on, 0 when there is none. */

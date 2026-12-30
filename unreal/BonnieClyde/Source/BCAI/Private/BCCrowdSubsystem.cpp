@@ -17,6 +17,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformTime.h"
 #include "Interfaces/BCEnvironmentInterface.h"
+#include "Interfaces/BCRippleInterface.h"
 #include "MassArchetypeTypes.h"
 #include "MassEntityManager.h"
 #include "MassEntitySubsystem.h"
@@ -343,6 +344,13 @@ float UBCCrowdSubsystem::GetActivityWanted(int32 Town, float Hour) const
 	Activity *= 1.f - 0.92f * Soil;
 	Activity *= 1.f - 0.35f * Chill;
 	Activity *= 1.f - 0.85f * (Fear.IsValidIndex(Town) ? Fear[Town] : 0.f);
+	FBCRippleMood Mood;
+	const IBCRippleInterface* Ripples = !bCountry && (Hour > 19.f || Hour < 6.f) ? IBCRippleInterface::Get(this) : nullptr;
+	if (Ripples && Ripples->GetMood(Towns[Town].Center, Mood))
+	{
+		// Where people have been killed lately, only those who must are out after dark.
+		Activity *= 1.f - 0.67f * FMath::Clamp(Mood.Blood, 0.f, 1.f);
+	}
 	return FMath::Clamp(Activity, 0.f, 0.95f);
 }
 
@@ -428,7 +436,21 @@ void UBCCrowdSubsystem::PlanTrip(int32 Person, int32 Cycle)
 	Trip.ScareTime = -1.f;
 	Trip.ScareRevision = -1;
 	Trip.Path = FBCPath();
-	if (BCAI::Hash01(Resident.Seed, 5000 + Cycle) >= Shared->GetActivity(CycleStart, Resident.Town))
+	float Activity = Shared->GetActivity(CycleStart, Resident.Town);
+	const float Clock = Shared->GetHourAt(CycleStart);
+	const TArray<FBCTown>& Towns = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->GetTowns();
+	const bool bCountry = Resident.Town == Towns.Num() - 1;
+	if (!bCountry && Clock > 19.8f && Clock < (Towns[Resident.Town].bCity ? 23.f : 20.6f) && Activity < (Towns[Resident.Town].bCity ? 0.27f : 0.1f))
+	{
+		// An evening on which few dare to go out: blood in the street lately, or weather. Those who go take somebody along. Every machine knows the same numbers.
+		const bool bPair = Residents[Person].Friend != INDEX_NONE || (Residents.IsValidIndex(Person + 1) && Residents[Person + 1].Friend == Person);
+		if (!bPair)
+		{
+			return;
+		}
+		Activity *= 1.9f;
+	}
+	if (BCAI::Hash01(Resident.Seed, 5000 + Cycle) >= Activity)
 	{
 		return;
 	}
@@ -602,6 +624,17 @@ bool UBCCrowdSubsystem::EvaluateTrip(const FBCTrip& Trip, const FBCResident& Res
 bool UBCCrowdSubsystem::Evaluate(int32 Person, float AtTime, FBCCrowdSample& Out)
 {
 	return Trips.IsValidIndex(Person) && EvaluateTrip(Trips[Person], Residents[Person], AtTime, Out);
+}
+
+bool UBCCrowdSubsystem::GetTripEnds(int32 Person, FVector& OutFrom, FVector& OutTo) const
+{
+	if (!Trips.IsValidIndex(Person) || !Trips[Person].bOut || Trips[Person].Path.Points.Num() < 2)
+	{
+		return false;
+	}
+	OutFrom = Trips[Person].Path.Points[0];
+	OutTo = Trips[Person].Path.Points.Last();
+	return true;
 }
 
 float UBCCrowdSubsystem::GetTripEnd(int32 Person) const

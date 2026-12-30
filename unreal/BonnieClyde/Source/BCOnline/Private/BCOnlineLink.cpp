@@ -56,14 +56,14 @@ void ABCOnlineLink::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 // ---------------------------------------------------------------- the copy of the world
 
-void ABCOnlineLink::SendSave(const FBCWorldSave& Now)
+void ABCOnlineLink::SendSave(const FBCWorldSave& Now, bool bTalk)
 {
 	if (!HasAuthority() || Outgoing.Num() > 0)
 	{
 		return;
 	}
 	FBCWorldSave Patch;
-	if (!BCSave::MakePatch(Now, GuestHas, Patch, GuestWillHave) || !BCSave::Pack(Patch, Outgoing))
+	if (!BCSave::MakePatch(Now, GuestHas, Patch, GuestWillHave, bTalk) || !BCSave::Pack(Patch, Outgoing))
 	{
 		Outgoing.Reset();
 		return;

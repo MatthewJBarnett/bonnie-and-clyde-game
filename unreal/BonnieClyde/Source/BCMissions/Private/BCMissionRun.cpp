@@ -37,6 +37,7 @@ void ABCMissionRun::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 	DOREPLIFETIME(ABCMissionRun, Count);
 	DOREPLIFETIME(ABCMissionRun, Needed);
 	DOREPLIFETIME(ABCMissionRun, TimerEnd);
+	DOREPLIFETIME(ABCMissionRun, bHeld);
 	DOREPLIFETIME(ABCMissionRun, Meter);
 	DOREPLIFETIME(ABCMissionRun, MeterLabel);
 	DOREPLIFETIME(ABCMissionRun, Speech);
@@ -132,6 +133,52 @@ bool ABCMissionRun::HoldsPlace(FName Place) const
 	return Mission && !Place.IsNone() && Mission->Setup.Holds.Contains(Place);
 }
 
+bool ABCMissionRun::LeadsInside(FName Place) const
+{
+	const FBCMissionDef* Mission = Phase == EBCRunPhase::Playing ? GetDef() : nullptr;
+	if (!Mission || Place.IsNone() || !Mission->Stages.IsValidIndex(StageIndex))
+	{
+		return false;
+	}
+	const auto IsIn = [Place](const FBCPlaceDef& At)
+	{
+		return (At.Slot == EBCPlaceSlot::Inside || At.Slot == EBCPlaceSlot::Mark) && (At.Ref == Place || (At.Ref.IsNone() && At.Kind == FBCPlaceDef::EKind::Location && At.Id == Place));
+	};
+	const FBCStageDef& Stage = Mission->Stages[StageIndex];
+	if (Stage.Type == EBCStageType::Minigame && Stage.Game == TEXT("lockpick"))
+	{
+		// This lock is the task.
+		return false;
+	}
+	if (IsIn(Stage.At) || (Stage.Type == EBCStageType::Buy && Stage.At.Kind == FBCPlaceDef::EKind::Location && Stage.At.Id == Place))
+	{
+		return true;
+	}
+	TArray<FName> Wanted = Stage.Keys;
+	Wanted.Add(Stage.Key);
+	Wanted.Add(Stage.With);
+	Wanted.Add(Stage.Ped);
+	for (int32 Index = 0; Index <= StageIndex; ++Index)
+	{
+		for (const FBCSpawnDef& Spawn : Mission->Stages[Index].Spawns)
+		{
+			if (Wanted.Contains(Spawn.Key) && IsIn(Spawn.At))
+			{
+				return true;
+			}
+		}
+	}
+	// The scene or the task of a moment ago was in there: nobody is locked in, and nobody is locked out who ran for the car too early.
+	for (int32 Index = StageIndex - 1; Index >= 0; --Index)
+	{
+		if (!Mission->Stages[Index].IsControl())
+		{
+			return IsIn(Mission->Stages[Index].At);
+		}
+	}
+	return false;
+}
+
 bool ABCMissionRun::WantsRobbery(FName Place) const
 {
 	const FBCMissionDef* Mission = Phase == EBCRunPhase::Playing ? GetDef() : nullptr;
@@ -183,6 +230,10 @@ FString ABCMissionRun::GetObjectiveText() const
 	if (!Stage || Phase != EBCRunPhase::Playing)
 	{
 		return FString();
+	}
+	if (bHeld)
+	{
+		return TEXT("The job waits. Get free first: pay, talk, or work on the lock");
 	}
 	if (!Stage->Objective.IsEmpty())
 	{

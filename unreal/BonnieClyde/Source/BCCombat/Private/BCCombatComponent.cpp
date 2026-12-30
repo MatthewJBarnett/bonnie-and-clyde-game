@@ -443,6 +443,16 @@ bool UBCCombatComponent::CanAct() const
 	return Condition == EBCCondition::Able && !bIsHeld && !HasBit(BCStateBit::Staggered);
 }
 
+bool UBCCombatComponent::CanShoot() const
+{
+	if (CanAct())
+	{
+		return true;
+	}
+	const FBCWeaponDef& Weapon = FBCWeapons::Get(EquippedIndex());
+	return Condition == EBCCondition::Down && !bIsHeld && IsPlayerSide() && !IsHolstered() && Weapon.IsGun() && Weapon.Hands == 1 && Weapon.Pellets <= 1;
+}
+
 FVector UBCCombatComponent::GetFeet() const
 {
 	const ACharacter* Person = GetPerson();
@@ -957,7 +967,11 @@ void UBCCombatComponent::DropEquipped()
 		// Anonymous gunmen leave a pocketful, players take theirs along.
 		Loose = HasEndlessAmmo() ? FMath::RandRange(Weapon.Clip / 2, Weapon.Clip) : 0;
 	}
-	ABCWeaponPickup::Drop(GetWorld(), Equipped, Slots[Slot].Mods, Slots[Slot].Clip, Loose, GetFeet() + GetOwner()->GetActorForwardVector() * 55.f + FVector(0.0, 0.0, 40.0), GetOwner()->GetActorRotation().Yaw);
+	ABCWeaponPickup* Left = ABCWeaponPickup::Drop(GetWorld(), Equipped, Slots[Slot].Mods, Slots[Slot].Clip, Loose, GetFeet() + GetOwner()->GetActorForwardVector() * 55.f + FVector(0.0, 0.0, 40.0), GetOwner()->GetActorRotation().Yaw);
+	if (Left && IsPlayerSide())
+	{
+		Left->MarkLeftBehind();
+	}
 	Slots.RemoveAt(Slot);
 	MarkSlots();
 	if (Condition == EBCCondition::Able && IsPlayerSide())
@@ -1500,9 +1514,10 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 	if (Attacker && Attacker != this && bPlayer && Attacker->IsPlayerSide())
 	{
 		const UBCCombatWorldComponent* World = UBCCombatWorldComponent::Find(GetWorld());
-		if (!World || !World->IsFriendlyFire())
+		// Friends can shoot each other. A partner played by the computer cannot hurt anybody of the crew by accident.
+		if (!World || !World->IsFriendlyFire() || !Attacker->GetOwningPlayer())
 		{
-			// A partner's stray bullet never hurts; their dynamite still commands respect.
+			// Their dynamite still commands respect.
 			Amount *= Info.Kind == EBCDamageKind::Explosion ? 0.35f : 0.f;
 		}
 	}
@@ -1903,7 +1918,17 @@ void UBCCombatComponent::PoseWeapon(const FBCWeaponDef& Weapon)
 	{
 		return;
 	}
-	if (bBoxInHand && HandModel && GetPerson())
+	const ACharacter* Armed = GetPerson();
+	const USkeletalMeshComponent* ArmedBody = Armed ? Armed->GetMesh() : nullptr;
+	static const FName Knuckle(TEXT("finger2_r"));
+	if (bBoxInHand && HandModel && ArmedBody && ArmedBody->GetBoneIndex(GHandBone) != INDEX_NONE && ArmedBody->GetBoneIndex(Knuckle) != INDEX_NONE)
+	{
+		// A real hand: the box lies in it and points where the hand does.
+		const FVector Wrist = ArmedBody->GetBoneLocation(GHandBone);
+		const FVector Along = (ArmedBody->GetBoneLocation(Knuckle) - Wrist).GetSafeNormal();
+		HandModel->SetWorldLocationAndRotation(Wrist + Along * (Weapon.bLong ? 22.0 : 13.0), FRotationMatrix::MakeFromXZ(Along, FVector::UpVector).ToQuat());
+	}
+	else if (bBoxInHand && HandModel && Armed)
 	{
 		// Nobody knows how this skeleton holds things, so the box simply points where the person does.
 		const AActor* Holder = GetOwner();

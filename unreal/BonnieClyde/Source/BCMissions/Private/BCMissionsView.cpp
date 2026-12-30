@@ -520,6 +520,7 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 		Out.Date = Def->Date;
 		Out.Text = Run->Result.Text;
 		Out.bFailed = true;
+		Out.bCanPass = Run->Ballot.Options.Num() > 2;
 		int32 Votes = 0;
 		for (const FBCMissionVote& Vote : Run->Ballot.Votes)
 		{
@@ -712,9 +713,9 @@ bool UBCMissionsComponent::RunUIAction(APlayerController* Player, FName Action, 
 
 	if (Run && Run->MissionId == Id)
 	{
-		if (Run->Phase == EBCRunPhase::Failed && (Action == TEXT("mission.retry") || Action == TEXT("mission.quit")))
+		if (Run->Phase == EBCRunPhase::Failed && (Action == TEXT("mission.retry") || Action == TEXT("mission.quit") || Action == TEXT("mission.pass")))
 		{
-			Component->ServerVote(Run->Serial, Run->Ballot.Serial, Action == TEXT("mission.retry") ? 0 : 1);
+			Component->ServerVote(Run->Serial, Run->Ballot.Serial, Action == TEXT("mission.retry") ? 0 : Action == TEXT("mission.pass") ? 2 : 1);
 		}
 		else if (Action == TEXT("mission.quit"))
 		{

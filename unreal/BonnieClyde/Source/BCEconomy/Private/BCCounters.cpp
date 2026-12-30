@@ -14,6 +14,7 @@
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
+#include "Interfaces/BCRippleInterface.h"
 
 namespace
 {
@@ -126,7 +127,18 @@ void UBCEconomySubsystem::BuildCounter(const UBCWalletComponent& Wallet, const F
 			const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
 			const FName Keeper = Life && !Place->LocationId.IsNone() ? Life->GetKeeper(Place->LocationId) : NAME_None;
 			Out.Speaker = Keeper.IsNone() ? Trade->Keeper : Life->GetResidentName(Keeper);
+			const IBCRippleInterface* Ripples = Place->LocationId.IsNone() ? nullptr : IBCRippleInterface::Get(this);
+			FString NewOwner;
+			if (Ripples && Ripples->GetNewOwner(Place->LocationId, NewOwner) > 0 && !NewOwner.IsEmpty())
+			{
+				Out.Speaker = NewOwner;
+			}
 			Out.Line = Session.Line.IsEmpty() ? Trade->Greeting : Session.Line;
+			const ABCPlayerState* Me = Wallet.GetPlayer();
+			if (const int32 Owed = Me ? GetOwedAt(Place->Id, Me->CastId) : 0; Owed > 0 && Session.Line.IsEmpty())
+			{
+				Out.Line = FString::Printf(TEXT("You are in the book for %s. I only mention it."), *BCEconomyTables::Money(Owed));
+			}
 			ShopRows(*Place, Wallet, By, Out.Rows);
 		}
 	}
@@ -203,19 +215,30 @@ int32 UBCEconomySubsystem::FindBuyer(const FBCTrade& Trade, FName Item) const
 
 int64 UBCEconomySubsystem::GetCashLeft(FName Place, const FBCTrade& Trade, int32 Line) const
 {
-	if (!Trade.Buys.IsValidIndex(Line) || Trade.Buys[Line].Cash <= 0)
+	if (!Trade.Buys.IsValidIndex(Line))
+	{
+		return -1;
+	}
+	int64 Cash = Trade.Buys[Line].Cash;
+	// Where people have learned to keep little money about, the keeper has ten dollars and no more.
+	const IBCRippleInterface* Ripples = IBCRippleInterface::Get(this);
+	if (Ripples && Ripples->GetTakeFactor(Place) < 0.55f)
+	{
+		Cash = Cash > 0 ? FMath::Min<int64>(Cash, 1000) : 1000;
+	}
+	if (Cash <= 0)
 	{
 		return -1;
 	}
 	const FShelfState* Shelf = Shelves.Find(Place);
-	return FMath::Max<int64>(0, Trade.Buys[Line].Cash - (Shelf && Shelf->Day == GetToday() ? Shelf->Spent.FindRef(Line) : 0));
+	return FMath::Max<int64>(0, Cash - (Shelf && Shelf->Day == GetToday() ? Shelf->Spent.FindRef(Line) : 0));
 }
 
 void UBCEconomySubsystem::GoodsRows(const FBCPlace& Place, const FBCTrade& Trade, const UBCWalletComponent& Wallet, const APawn* By, TArray<FBCCounterRow>& Out) const
 {
 	const IBCLawInterface* Law = IBCLawInterface::Get(this);
-	// Hot people sell cheap.
-	const float Rate = Style(By, TEXT("fencePrice")) * FMath::Clamp(1.f - 0.07f * (Law ? Law->GetHeat(Wallet.GetPlayer()) : 0.f), 0.6f, 1.f);
+	// Hot people sell cheap, where the buyer has heard of it.
+	const float Rate = Style(By, TEXT("fencePrice")) * FMath::Clamp(1.f - 0.07f * (Law && IsKnownHere(By) ? Law->GetHeat(Wallet.GetPlayer()) : 0.f), 0.6f, 1.f);
 	const auto Offer = [&](FName Item, int32 Have, const TCHAR* Verb, const FString& Text)
 	{
 		const int32 Line = FindBuyer(Trade, Item);
@@ -227,7 +250,12 @@ void UBCEconomySubsystem::GoodsRows(const FBCPlace& Place, const FBCTrade& Trade
 		const FBCGunOffer* Gun = BCEconomyTables::FindGun(Item);
 		const int32 Full = Def && Def->Price > 0 ? Def->Price : Gun ? Gun->Price : 0;
 		const int32 Worth = Def && Def->Sell > 0 ? Def->Sell : Gun ? Gun->Price * 2 / 5 : 0;
-		int32 Price = FMath::RoundToInt32(Worth * Trade.Buys[Line].Rate * Rate);
+		const float Now = GetBuyFactor(Place, Item);
+		if (Now <= 0.f)
+		{
+			return;
+		}
+		int32 Price = FMath::RoundToInt32(Worth * Trade.Buys[Line].Rate * Rate * Now);
 		// Nobody pays more than three quarters of the new price, except for what is carried about to be sold.
 		if (Full > 0 && Def && Def->KindName != TEXT("trade") && !Def->Tags.Contains(FName(TEXT("trade"))))
 		{
@@ -290,7 +318,7 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 			continue;
 		}
 		const int32 Usual = Def && Def->Price > 0 ? Def->Price : Gun ? Gun->Price : 0;
-		const int32 Price = Priced(Shelf.Price >= 0 ? static_cast<float>(Shelf.Price) : Usual * Trade->Price);
+		const int32 Price = Priced((Shelf.Price >= 0 ? static_cast<float>(Shelf.Price) : Usual * Trade->Price) * GetEventFactor(Place, Def));
 		const FBCLoadoutEntry* Mine = Gun ? FindEntry(Loadout, Shelf.Item) : nullptr;
 		if (Gun)
 		{
@@ -327,6 +355,15 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 		{
 			Row.Stock = 1;
 			Row.Refusal = Row.Owned > 0 ? TEXT("You have one") : TEXT("");
+		}
+		const bool bNeed = Def->Kind == EBCItemKind::Food || Def->Kind == EBCItemKind::Drink || Def->Kind == EBCItemKind::Gift;
+		if (bNeed && Player && Row.Refusal.IsEmpty() && Player->Money < Price && Price <= GetBookLeft(Place, *Trade, Player))
+		{
+			// Short of money, and a face she likes: it goes in the book.
+			Row.Id = FName(*(FString(TEXT("book:")) + Shelf.Item.ToString()));
+			Row.Text = FString::Printf(TEXT("%s, on the book. She writes it down in front of you."), *BCEconomyTables::Money(Price));
+			Row.Price = 0;
+			Row.Stock = FMath::Min(Row.Stock, GetBookLeft(Place, *Trade, Player) / FMath::Max(1, Price));
 		}
 		CheckMoney(Row, Player);
 	}
@@ -430,6 +467,16 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 		CheckMoney(Row, Player);
 	}
 
+	const int32 Owed = Player ? GetOwedAt(Place.Id, Player->CastId) : 0;
+	if (Owed > 0 && Player->Money > 0)
+	{
+		NewRow(Out, TEXT("settle"), TEXT("book"), TEXT("Buy"), TEXT("What is in the book"), TEXT("A pencil line, and then another through it."), static_cast<int32>(FMath::Min<int64>(Owed, Player->Money)));
+	}
+	if (OwnersDue > 0 && Player && Place.LocationId == TEXT("dallas_boxing"))
+	{
+		FBCCounterRow& Row = NewRow(Out, TEXT("settle"), TEXT("owners"), TEXT("Buy"), TEXT("Square it with the Blue Lantern"), TEXT("Sixty cents on the dollar of what you took. The man with the grey gloves then stays at home."), static_cast<int32>(FMath::Min<int64>(OwnersDue, 2000000000)));
+		CheckMoney(Row, Player);
+	}
 	GoodsRows(Place, *Trade, Wallet, By, Out);
 }
 
@@ -461,6 +508,55 @@ bool UBCEconomySubsystem::RunShopRow(UBCWalletComponent& Wallet, const FBCPlace&
 	};
 	const int64 Price = static_cast<int64>(Row.Price) * Count;
 	OutText = Row.Name;
+
+	if (Verb == TEXT("book"))
+	{
+		const int64 Sum = static_cast<int64>(GetShelfPrice(Place, *Trade, What, By)) * Count;
+		if (Sum <= 0 || Sum > GetBookLeft(Place, *Trade, Player))
+		{
+			OutText = TEXT("Not on the book, not this much");
+			return false;
+		}
+		if (!Give(Player, What, Count))
+		{
+			OutText = TEXT("Your pockets are full");
+			return false;
+		}
+		Books.FindOrAdd(Place.Id).FindOrAdd(Player->CastId) += static_cast<int32>(Sum);
+		Shelf().Sold.FindOrAdd(What) += Count;
+		OutText = FString::Printf(TEXT("%s: %s, written down"), *BCEconomyTables::GetName(this, What), *BCEconomyTables::Money(Sum));
+		return true;
+	}
+	if (Verb == TEXT("settle"))
+	{
+		if (What == TEXT("owners"))
+		{
+			OutCents = -FMath::Min<int64>(OwnersDue, Player->Money);
+			OutText = TEXT("He counts it twice, and puts his gloves back on");
+			SettleOwners();
+			return true;
+		}
+		TMap<FName, int32>* Book = Books.Find(Place.Id);
+		int32* Owed = Book ? Book->Find(Player->CastId) : nullptr;
+		const int32 Paid = Owed ? static_cast<int32>(FMath::Min<int64>(*Owed, Player->Money)) : 0;
+		if (Paid <= 0 || !Player->AddMoney(-Paid))
+		{
+			return false;
+		}
+		*Owed -= Paid;
+		OutText = *Owed <= 0 ? TEXT("She draws a line through it") : TEXT("She takes it, and writes the rest again");
+		if (*Owed <= 0)
+		{
+			Book->Remove(Player->CastId);
+			IBCLifeInterface* Life = IBCLifeInterface::Get(this);
+			const FName Keeper = Life ? Life->GetKeeper(Place.LocationId) : NAME_None;
+			if (!Keeper.IsNone())
+			{
+				Life->AddOpinion(Keeper, Player->CastId, 3.f);
+			}
+		}
+		return Done(BCEconomyTags::Bought, -Paid);
+	}
 
 	if (Verb == TEXT("buy"))
 	{
@@ -666,7 +762,7 @@ void UBCEconomySubsystem::HideoutRows(const FBCPlace& Place, const UBCWalletComp
 		{
 			Row.Refusal = TEXT("Get away first");
 		}
-		else if (Law && Law->GetHeat(Player) >= 3.f)
+		else if (Law && Law->GetHeat(Player) >= 3.f && IsKnownHere(By))
 		{
 			Row.Refusal = TEXT("They are right behind you");
 		}
@@ -788,6 +884,14 @@ void UBCEconomySubsystem::HideoutRows(const FBCPlace& Place, const UBCWalletComp
 		Row.Picture = Record.Model;
 	}
 
+	if (House->Upgrades & BCHideoutBits::Piano)
+	{
+		NewRow(Out, TEXT("house"), TEXT("piano"), TEXT("House"), TEXT("Play something"), TEXT("Whoever is in the room feels better for it."), 0);
+	}
+	if (House->Upgrades & BCHideoutBits::Telephone)
+	{
+		CheckMoney(NewRow(Out, TEXT("house"), TEXT("telephone"), TEXT("House"), TEXT("Telephone home"), TEXT("Red beans, or no beans today."), 5), Player);
+	}
 	if ((House->Upgrades & BCHideoutBits::Medicine) && Combatant->GetHealth() < Combatant->GetMaxHealth() - 0.5f)
 	{
 		NewRow(Out, TEXT("dress"), TEXT("wounds"), TEXT("House"), TEXT("Dress the wounds"), TEXT("From the medicine shelf."), 0);
@@ -846,10 +950,9 @@ bool UBCEconomySubsystem::RunHideoutRow(UBCWalletComponent& Wallet, const FBCPla
 	if (Verb == TEXT("wear"))
 	{
 		IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(By);
-		const IBCLawInterface* Law = IBCLawInterface::Get(this);
-		if (!Person || !Wallet.GetOutfits().Contains(What) || (Law && Law->GetHeat(Player) >= 2.f && !IsHideout(Place.Id)))
+		// Nobody asks why. Whoever watches the change can still tell it.
+		if (!Person || !Wallet.GetOutfits().Contains(What))
 		{
-			OutText = TEXT("Not with the law at the door");
 			return false;
 		}
 		Person->SetOutfit(What == TEXT("default") ? NAME_None : What);
@@ -982,6 +1085,11 @@ bool UBCEconomySubsystem::RunHideoutRow(UBCWalletComponent& Wallet, const FBCPla
 		TakeCar(Wallet, Place.Id, By, FCString::Atoi(*What.ToString()), bWorked, OutText);
 		return bWorked;
 	}
+	if (Verb == TEXT("house"))
+	{
+		OutCents = What == TEXT("telephone") ? -5 : 0;
+		return UseHouse(Wallet, Place, By, What, OutText);
+	}
 	if (Verb == TEXT("make"))
 	{
 		const FBCRecipe* Recipe = BCEconomyTables::GetRecipes(this).FindByPredicate([What](const FBCRecipe& Other) { return Other.Id == What; });
@@ -1034,7 +1142,7 @@ bool UBCEconomySubsystem::RunHideoutRow(UBCWalletComponent& Wallet, const FBCPla
 		{
 			return false;
 		}
-		House->Upgrades |= static_cast<uint8>(1 << Index);
+		House->Upgrades |= 1 << Index;
 		GetState()->MarkSafehouses();
 		OutText = Row.Name;
 		OutCents = -Row.Price;
@@ -1128,6 +1236,17 @@ void UBCEconomySubsystem::GiftRows(const UBCWalletComponent& Wallet, const APawn
 {
 	const ABCPlayerState* Player = Wallet.GetPlayer();
 	const bool bFriend = PlayerOf(Person) != nullptr;
+	const IBCAIPerson* Somebody = Cast<IBCAIPerson>(Person);
+	for (const FBCCause& Cause : BCEconomyTables::GetCauses(this))
+	{
+		const int32 Left = Cause.Total - Given.FindRef(Cause.Id);
+		if (Somebody && Player && Somebody->GetPersonId() == Cause.Who && Left > 0)
+		{
+			FBCCounterRow& Row = NewRow(Out, TEXT("cause"), Cause.Id, TEXT("A good cause"), Cause.Name, FString::Printf(TEXT("%s %s of %s so far."), *Cause.Text, *BCEconomyTables::Money(Cause.Total - Left), *BCEconomyTables::Money(Cause.Total)), FMath::Min(Cause.Step, Left));
+			Row.Stock = 1;
+			CheckMoney(Row, Player);
+		}
+	}
 	for (const int32 Dollars : { 1, 5, 20, 100 })
 	{
 		if (Player && Player->Money >= Dollars * 100)
@@ -1166,6 +1285,48 @@ bool UBCEconomySubsystem::RunGiftRow(UBCWalletComponent& Wallet, APawn* By, cons
 	if (!Other || !Other->IsAliveAndUp())
 	{
 		return false;
+	}
+	if (Verb == TEXT("cause"))
+	{
+		const FBCCause* Cause = BCEconomyTables::GetCauses(this).FindByPredicate([What](const FBCCause& Item) { return Item.Id == What; });
+		int32* Before = Cause ? &Given.FindOrAdd(What) : nullptr;
+		if (!Cause || Other->GetPersonId() != Cause->Who || *Before >= Cause->Total || !Wallet.GetPlayer()->AddMoney(-Row.Price))
+		{
+			return false;
+		}
+		*Before = FMath::Min(Cause->Total, *Before + Row.Price);
+		const bool bDone = *Before >= Cause->Total;
+		OutCents = -Row.Price;
+		OutText = bDone ? Cause->Done : Cause->Name;
+		Wallet.EditSession().Line = bDone ? TEXT("That is all of it. I do not know what to say to you.") : TEXT("I will write it down. Not who it was from.");
+		IBCLifeInterface* Town = IBCLifeInterface::Get(this);
+		if (Town)
+		{
+			Town->AddOpinion(Cause->Who, CastOf(By), Cause->Opinion);
+		}
+		if (IBCMissionsInterface* Story = IBCMissionsInterface::Get(this))
+		{
+			Story->AddSympathy(Cause->Sympathy * Style(By, TEXT("sympathyGain")));
+			if (bDone)
+			{
+				Story->SetFlag(FName(*(TEXT("cause_") + Cause->Id.ToString())), TEXT("done"));
+			}
+		}
+		if (bDone && Town)
+		{
+			// The deed is known. Who paid is not.
+			Town->PublishStory(Cause->Name, Cause->Done, NAME_None, 45);
+		}
+		if (IBCRippleInterface* Ripples = IBCRippleInterface::Get(this))
+		{
+			FBCRippleReport Report;
+			Report.Kind = TEXT("gift");
+			Report.Position = Person->GetActorLocation();
+			Report.Cents = static_cast<int32>(Row.Price);
+			Ripples->ReportRipple(Report);
+		}
+		Raise(BCEconomyTags::Gift, By, Person, Person->GetActorLocation(), NAME_None, static_cast<float>(Row.Price));
+		return true;
 	}
 	float Points = 0.f;
 	int64 Worth = Cents;

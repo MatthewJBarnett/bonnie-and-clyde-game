@@ -1,6 +1,7 @@
 #!/bin/bash
 # Plays the Grapevine bank job by itself, alone and then with two players, and prints one line per step with yes or NO.
-#   Scripts/test_slice.sh          both       Scripts/test_slice.sh Alone      Scripts/test_slice.sh TwoPlayers
+#   Scripts/test_slice.sh            all eight, one after the other
+#   Scripts/test_slice.sh Alone      one of: Alone TwoPlayers (front door), Con, Night, Drive (no teleport), Cell (an arrest, two players), Opening (the first chapter), StoryTwo (the same, a friend joins in the middle)
 #   SCREEN=1 Scripts/test_slice.sh Alone      with a window, and a picture of every NO in Saved/Screenshots
 # The map has to exist: BC.Slice in the editor builds it once. Exit code 1 when a line says NO.
 set -uo pipefail
@@ -15,13 +16,13 @@ done
 if [ -n "${SCREEN:-}" ]; then LOOK=(-windowed -ResX=1280 -ResY=720); else LOOK=(-nullrhi); fi
 mkdir -p Saved/Logs
 BAD=0
-for name in ${1:-Alone TwoPlayers}; do
+for name in ${*:-Alone TwoPlayers Con Night Drive Cell Opening StoryTwo}; do
 	LOG="$PWD/Saved/Logs/Slice$name.log"
 	rm -f "$LOG" Saved/Logs/SliceGuest.log
 	"$EDITOR" "$PWD/BonnieClyde.uproject" -game -BCSkipTitle -unattended -nosound -nosplash "${LOOK[@]}" -abslog="$LOG" -ExecCmds="Automation RunTests BC.Slice.$name;Quit" >/dev/null 2>&1
 	echo "== $name"
 	LOGS=("$LOG")
-	if [ "$name" = TwoPlayers ] && [ -f Saved/Logs/SliceGuest.log ]; then LOGS+=("$PWD/Saved/Logs/SliceGuest.log"); fi
+	if { [ "$name" = TwoPlayers ] || [ "$name" = Cell ] || [ "$name" = StoryTwo ]; } && [ -f Saved/Logs/SliceGuest.log ]; then LOGS+=("$PWD/Saved/Logs/SliceGuest.log"); fi
 	# The automation report repeats each NO as an error: only the first copy is shown.
 	for file in "${LOGS[@]}"; do grep -o "SLICE .*" "$file" 2>/dev/null | awk '!seen[$0]++'; done
 	if ! grep -q "SLICE .* result: .* 0 NO" "$LOG" 2>/dev/null; then BAD=1; fi

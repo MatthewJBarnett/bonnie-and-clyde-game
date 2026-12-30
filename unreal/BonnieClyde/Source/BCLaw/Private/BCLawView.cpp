@@ -7,6 +7,8 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
+#include "GameFramework/Pawn.h"
+#include "Interfaces/BCCharacterInterface.h"
 
 namespace
 {
@@ -39,20 +41,45 @@ namespace
 
 	void JailRows(const UBCLawPlayerComponent& Mine, TArray<EBCJailChoice>& Rows, TArray<FString>& Texts)
 	{
-		if (Mine.Jail.bPicking)
+		const FBCJailState& Jail = Mine.Jail;
+		const auto Add = [&Rows, &Texts](EBCJailChoice Choice, const FString& Text)
 		{
-			Rows.Add(EBCJailChoice::StopPicking);
-			Texts.Add(TEXT("Hands off the lock"));
-		}
-		else
+			Rows.Add(Choice);
+			Texts.Add(Text);
+		};
+		if (Jail.Step == EBCBookStep::Question)
 		{
-			Rows.Add(EBCJailChoice::StartPicking);
-			Texts.Add(TEXT("Work on the lock"));
+			Add(EBCJailChoice::KeepSilent, TEXT("Say nothing"));
+			if (!Jail.Truth.IsEmpty())
+			{
+				Add(EBCJailChoice::TellTruth, FString::Printf(TEXT("The truth: \"%s.\""), *Jail.Truth));
+			}
+			if (!Jail.Lie.IsEmpty())
+			{
+				Add(EBCJailChoice::TellLie, FString::Printf(TEXT("A lie: \"%s.\""), *Jail.Lie));
+			}
+			if (!Jail.Friend.IsEmpty())
+			{
+				Add(EBCJailChoice::NameSomebody, FString::Printf(TEXT("\"It was %s.\""), *Jail.Friend.Replace(TEXT("_"), TEXT(" "))));
+			}
 		}
-		Rows.Add(EBCJailChoice::PayFine);
-		Texts.Add(FString::Printf(TEXT("Pay the fine, %s"), *LawDollars(Mine.Jail.Fine)));
-		Rows.Add(EBCJailChoice::BribeTurnkey);
-		Texts.Add(FString::Printf(TEXT("Slip the turnkey %s"), *LawDollars(Mine.Jail.TurnkeyPrice)));
+		else if (Jail.Step == EBCBookStep::Cell)
+		{
+			Add(Jail.bPicking ? EBCJailChoice::StopPicking : EBCJailChoice::StartPicking, Jail.bPicking ? TEXT("Hands off the lock") : TEXT("Work on the lock"));
+			Add(EBCJailChoice::Talk, TEXT("Talk to the next cell"));
+			if (Jail.bOffer)
+			{
+				Add(EBCJailChoice::BuyBlade, TEXT("Buy the blade, $5"));
+			}
+			Add(EBCJailChoice::Window, Jail.bWindow ? TEXT("Down from the window") : TEXT("Up to the window"));
+			if (Jail.bWindow)
+			{
+				Add(EBCJailChoice::CallOut, TEXT("Call out, or pass a note"));
+			}
+			Add(EBCJailChoice::BribeTurnkey, FString::Printf(TEXT("Slip the turnkey %s"), *LawDollars(Jail.TurnkeyPrice)));
+		}
+		// The front door is always there for whoever can pay.
+		Add(EBCJailChoice::PayFine, FString::Printf(TEXT("Pay the fine, %s"), *LawDollars(Jail.Fine)));
 	}
 }
 
@@ -90,10 +117,17 @@ void UBCLawStateComponent::GetUIMarkers(const APlayerController* Player, TArray<
 	{
 		return;
 	}
+	const IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(Player);
+	const APawn* Person = Controls ? Controls->GetPlayerCharacter() : ToRawPtr(Player->GetPawn());
+	// Where they are looking, one knows from seeing them look, or from the set under the dashboard.
+	float Metres = 0.f;
+	float Bearing = 0.f;
+	const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person);
+	const bool bTold = (Body && Body->GetSeat().Vehicle != nullptr) || (Mine->GetLawWarning(Metres, Bearing) && Metres < 200.f);
 	for (const APlayerState* Someone : Game->PlayerArray)
 	{
 		const UBCLawPlayerComponent* Theirs = Someone && !Someone->IsInactive() ? Someone->FindComponentByClass<UBCLawPlayerComponent>() : nullptr;
-		if (!Theirs || Theirs->Zone.Radius5 == 0)
+		if (!bTold || !Theirs || Theirs->Zone.Radius5 == 0)
 		{
 			continue;
 		}
@@ -107,6 +141,11 @@ void UBCLawStateComponent::GetUIMarkers(const APlayerController* Player, TArray<
 	// Whoever is no friend of the law's customers does not care who telephones.
 	for (const FBCLawCall& Call : Calls)
 	{
+		if (!Call.bPlayers || !Person || FVector::DistSquared(Person->GetActorLocation(), Call.Location) > FMath::Square(8000.0))
+		{
+			// Somebody who runs two streets away is seen by nobody here.
+			continue;
+		}
 		FBCUIMarker& Marker = Out.AddDefaulted_GetRef();
 		Marker.Id = FName(*FString::Printf(TEXT("law_call_%d"), Call.Id));
 		Marker.Kind = TEXT("danger");
@@ -143,12 +182,21 @@ bool UBCLawStateComponent::GetUIChoice(const APlayerController* Player, FBCUICho
 		TArray<EBCJailChoice> Rows;
 		JailRows(*Mine, Rows, Out.Options);
 		Out.Id = JailQuestion;
-		Out.Speaker = TEXT("Behind bars");
-		const int32 Steps = FMath::Max(0, FMath::CeilToInt32(Mine->Jail.NextRound - Now));
-		Out.Question = FString::Printf(TEXT("The lock: %d of %d pins. "), Mine->Jail.PinsSet, Mine->Jail.PinsTotal)
-			+ (Steps <= 5 ? FString(TEXT("Footsteps in the corridor. Hands off!")) : FString(TEXT("The corridor is quiet.")));
-		Out.TimeLeft = FMath::Max(0.f, Mine->Jail.ReleaseTime - Now);
-		Out.Revision = Mine->Jail.PinsSet * 4 + (Mine->Jail.bPicking ? 2 : 0) + (Steps <= 5 ? 1 : 0);
+		const FBCJailState& Cell = Mine->Jail;
+		const int32 Steps = FMath::Max(0, FMath::CeilToInt32(Cell.NextRound - Now));
+		Out.TimeLeft = FMath::Max(0.f, Cell.ReleaseTime - Now);
+		if (Cell.Step != EBCBookStep::Cell)
+		{
+			Out.Speaker = TEXT("At the desk");
+			Out.Question = Cell.Words;
+			// A new question for each step, so that a key meant for the last one does not answer this one.
+			Out.Revision = 1000 + static_cast<int32>(Cell.Step);
+			return true;
+		}
+		Out.Speaker = Cell.bWindow ? TEXT("At the window") : TEXT("Behind bars");
+		Out.Question = Cell.Words + (Cell.Words.IsEmpty() ? TEXT("") : TEXT("  ")) + FString::Printf(TEXT("The lock: %d of %d pins. "), Cell.PinsSet, Cell.PinsTotal)
+			+ (Steps <= 5 ? TEXT("Footsteps in the corridor. Hands off!") : (Cell.bWatched ? TEXT("A friend keeps watch.") : TEXT("The corridor is quiet.")));
+		Out.Revision = static_cast<int32>(FCrc::StrCrc32(*Cell.Words) % 100000) * 64 + Cell.PinsSet * 8 + (Cell.bPicking ? 4 : 0) + (Steps <= 5 ? 2 : 0) + (Cell.bWatched ? 1 : 0);
 		return true;
 	}
 	return false;

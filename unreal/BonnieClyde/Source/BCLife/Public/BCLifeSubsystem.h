@@ -9,14 +9,19 @@
 class ABCGameState;
 class ABCPlayerState;
 class APlayerState;
+class FBCLegend;
+class FBCLegendBook;
 class FBCLifeData;
 class FBCLifeScenes;
+class FBCWord;
 class FJsonObject;
 class IBCAIPerson;
 class IBCAIService;
 class IBCLawInterface;
+class UBCLegendStateComponent;
 class UBCLifePlayerComponent;
 class UBCLifeStateComponent;
+class UBCRecordComponent;
 struct FBCEvent;
 struct FBCGate;
 struct FBCResidentData;
@@ -58,7 +63,8 @@ struct FBCSighting
 	float Hours = -1000.f;
 };
 
-enum class EBCFate : uint8 { Fine, Hurt, Dead };
+/** Away: in jail, on a journey, gone for good. Nobody meets them until they are back. */
+enum class EBCFate : uint8 { Fine, Hurt, Dead, Away };
 enum class EBCFavourStage : uint8 { None, Asked, Done };
 enum class EBCMotion : uint8 { There, Walking, Driving };
 enum class EBCPlaceChange : uint8 { Shut, Board, Guard, Burn, Restore };
@@ -77,6 +83,17 @@ struct FBCResidentState
 	FName Stage;
 	EBCFate Fate = EBCFate::Fine;
 	float FateUntil = 0.f;
+	/** While away, or about to go: jail left visit. */
+	FName AwayWhy;
+	/** Hours they will be away, 0 for good; counted from when they have really gone. */
+	float AwayFor = 0.f;
+	/** A mind of BCAI sent them, and a mind brings them back. */
+	bool bAwayByMind = false;
+	/** Above 0: the resident is dead, and this is whoever came after them (IBCRippleInterface). Same work, another person. */
+	int32 Generation = 0;
+	FString StandName;
+	FString StandLine;
+	int32 StandSeed = 0;
 	EBCFavourStage Favour = EBCFavourStage::None;
 	FName FavourBy;
 	/** Total hours until which money, or fear, keeps their mouth shut. */
@@ -117,7 +134,8 @@ struct FBCResidentState
 	int32 Fails = 0;
 	FName BorrowedBy;
 
-	bool IsAlive() const { return Fate != EBCFate::Dead; }
+	/** Alive and in this part of the world. */
+	bool IsAlive() const { return Fate != EBCFate::Dead && Fate != EBCFate::Away; }
 	const FBCKnownFact* Knows(int32 Fact) const
 	{
 		return Known.FindByPredicate([Fact](const FBCKnownFact& Item) { return Item.Fact == Fact; });
@@ -226,6 +244,7 @@ public:
 	const FBCLifePlayer* FindPlayer(const APawn* Pawn) const;
 	const FBCLifePlayer* FindPlayer(const APlayerState* State) const;
 	const FBCLifePlayer* FindPlayerByCast(FName CastId) const;
+	bool SetAway(FName Id, float Hours, FName Why, bool bByMind = false);
 	APawn* Borrow(FName Id, FName Reason, const FTransform& At);
 	void Return(FName Id, FName Reason);
 	bool Knock(FName Building, APawn* By);
@@ -254,11 +273,20 @@ public:
 
 	// ---- Shared by the parts of this module
 	FBCWeatherSample WeatherAt(const FVector& Where) const;
-	void SetPriceFactor(FName PlaceId, float Factor);
+	void SetPriceFactor(FName PlaceId, float Factor, FName Source);
 	FString ExportSave() const;
 	bool ImportSave(const FString& Json);
 	const FBCLifeData& Data() const;
 	UBCLifeStateComponent* State() const { return StateComponent.Get(); }
+	// ---- The word, the legend and the record. Only once IsReady
+	FBCWord& Word() const { return *WordDesk; }
+	FBCLegend& Legend() const { return *LegendDesk; }
+	UBCLegendStateComponent* LegendState() const { return LegendComponent.Get(); }
+	UBCRecordComponent* Record() const { return RecordComponent.Get(); }
+	/** Somebody here has heard of them, or knows what they did. */
+	bool HasHeard(const FBCResidentState& Resident, FName CastId) const;
+	FName NearestPlaceTo(const FVector& Position) const { return NearestPlace(Position, 6000.f); }
+	void TellPlayer(const FBCLifePlayer& Player, const FString& Text, bool bBad) const { Tell(Player, Text, bBad); }
 	IBCAIService* AI() const;
 	IBCLawInterface* Law() const;
 	void Raise(const TCHAR* Tag, AActor* Instigator, AActor* Target, const FVector& Where, FName Name = NAME_None, float Amount = 0.f) const;
@@ -311,6 +339,21 @@ private:
 	void SetMode(FBCResidentState& Resident, EBCBodyMode Mode);
 	APawn* FindBodyInWorld(FName Id) const;
 	void Die(FBCResidentState& Resident, AActor* By);
+	/** Successors who have arrived take over the counter, the bed and the way to work. */
+	void StepSuccessors();
+	/** The few the story needs take a great deal before they fall, and nothing more once they lie there. */
+	void Protect(FBCResidentState& Resident) const;
+	/** Whoever sings for a living sings about the crew, once there is a song. */
+	void StepSingers();
+	void PublishDead();
+	/** Those who go, are gone, or come back; and what the minds of BCAI know of it. */
+	void StepAway();
+	void GoAway(FBCResidentState& Resident);
+	void ComeBack(FBCResidentState& Resident);
+	/** One small story in the paper of their town, unless somebody else has told it. */
+	void PrintAway(const FBCResidentState& Resident, const TCHAR* What);
+	FString NameOf(const FBCResidentState& Resident) const;
+	FString SuccessorLine(FBCResidentState& Resident) const;
 
 	// BCLifeMemory.cpp
 	void OnCombat(const FBCEvent& Event);
@@ -321,6 +364,16 @@ private:
 	void OnRobbery(const FBCEvent& Event);
 	void OnMission(const FBCEvent& Event);
 	void OnPrompt(const FBCEvent& Event);
+	void OnPoem(const FBCEvent& Event);
+	/** A player has said to somebody's face who did it. */
+	void OnTold(const FBCEvent& Event);
+	/** Puts a fact into the record of deeds, and sees to it that somebody finds out in the end. */
+	void WriteDown(FBCLifeFact& Fact);
+	/** An officer writes his report: escapes and arrests. */
+	void TellOffice(int32 Id, FName Crime, FName CastId, const FVector& Position, float Stars, float Sympathy, float Weight);
+	bool IsMasked(FName CastId) const { const FBCLifePlayer* Player = FindPlayerByCast(CastId); return Player && Player->bMasked; }
+	/** Opinion from which somebody opens the door to them. */
+	float HideNeeds(FName CastId) const;
 	float FeelAbout(const FBCResidentState& Resident, const FBCLifeFact& Fact) const;
 	void Witness(FBCLifeFact& Fact, bool bRecognised);
 	void Gossip();
@@ -362,6 +415,9 @@ private:
 	TMap<FName, TSharedPtr<FBCResidentState>> ById;
 	TMap<int32, FBCLifeFact> Facts;
 	int32 NextFact = 1;
+	int32 AwayLook = 0;
+	/** Only while a death is being written down: the name of the dead, when they were somebody of BCAI's minds. */
+	FString FallenName;
 	TMap<FName, FBCPlaceRecord> Places;
 	TMap<FName, FBCLifeDealings> Dealings;
 	TArray<FBCTip> Tips;
@@ -375,10 +431,19 @@ private:
 	TMap<FName, float> LastStory;
 	void TellStory(FName Kind, FName About, const FVector& Position, int32 Cents, int32 Importance);
 	/** What missions did to prices, by place. 1 is ordinary and not listed. */
-	TMap<FName, float> PriceFactors;
+	/** Place, then who set it. */
+	TMap<FName, TMap<FName, float>> PriceFactors;
 	/** Secrets whose money is gone, for everybody. */
 	TSet<FName> Emptied;
 	TSharedPtr<FBCLifeScenes> Scenes;
+	TSharedPtr<FBCWord> WordDesk;
+	TSharedPtr<FBCLegend> LegendDesk;
+	TWeakObjectPtr<UBCLegendStateComponent> LegendComponent;
+	TWeakObjectPtr<UBCRecordComponent> RecordComponent;
+	/** Place to how the job there began: door dark con. */
+	TMap<FName, FName> JobHow;
+	double NextVerse = 0.0;
+	int32 VerseIndex = 0;
 
 	TWeakObjectPtr<UBCLifeStateComponent> StateComponent;
 	struct FListener

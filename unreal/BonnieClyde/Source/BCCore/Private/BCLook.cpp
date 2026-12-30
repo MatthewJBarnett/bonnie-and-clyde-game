@@ -15,6 +15,7 @@
 #include "Containers/Ticker.h"
 #include "Dom/JsonObject.h"
 #include "DynamicRHI.h"
+#include "Engine/DirectionalLight.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/HitResult.h"
@@ -79,6 +80,9 @@ namespace BCLook
 		TWeakObjectPtr<UWorld> World;
 		TWeakObjectPtr<ACameraActor> Camera;
 		TWeakObjectPtr<APawn> Car;
+		/** The sun of a map without weather, and how it stood. */
+		TWeakObjectPtr<AActor> Sun;
+		FRotator SunWas = FRotator::ZeroRotator;
 		FTSTicker::FDelegateHandle Ticker;
 		FDelegateHandle Captured;
 		FString Folder;
@@ -296,14 +300,14 @@ namespace BCLook
 
 	void SaveSheet(const FRun& Run)
 	{
-		const int32 Rows = FMath::DivideAndRoundUp(Run.Shots.Num(), Columns);
-		if (Rows == 0)
+		const int32 NumRows = FMath::DivideAndRoundUp(Run.Shots.Num(), Columns);
+		if (NumRows == 0)
 		{
 			return;
 		}
 		constexpr int32 Gap = 8;
 		const int32 Width = Columns * (ThumbWidth + Gap) + Gap;
-		const int32 Height = Rows * (ThumbHeight + CaptionHeight + Gap) + Gap;
+		const int32 Height = NumRows * (ThumbHeight + CaptionHeight + Gap) + Gap;
 		TArray<FColor> Sheet;
 		Sheet.Init(FColor(22, 21, 19, 255), Width * Height);
 		for (int32 Index = 0; Index < Run.Shots.Num(); ++Index)
@@ -390,6 +394,10 @@ namespace BCLook
 			{
 				Car->Destroy();
 			}
+			if (AActor* Sun = Done->Sun.Get())
+			{
+				Sun->SetActorRotation(Done->SunWas);
+			}
 		}
 		if (!Done->OldLimit.IsEmpty())
 		{
@@ -438,6 +446,12 @@ namespace BCLook
 			Spot[1] = -4000.0;
 		}
 		double Yaw = Number(View, TEXT("yaw"), 0.0);
+		// sun: height and bearing it shines from, for maps whose sun stands still. Every other view gets it back as it was.
+		if (AActor* Sun = Run.Sun.Get())
+		{
+			double From[2] = {0.0, 0.0};
+			Sun->SetActorRotation(Numbers(View, TEXT("sun"), 2, From) ? FRotator(-From[0], From[1] + 180.0, 0.0) : Run.SunWas);
+		}
 		if (Subject.IsEmpty())
 		{
 			double At[2] = {0.0, 0.0};
@@ -457,13 +471,17 @@ namespace BCLook
 			{
 				Numbers(View, TEXT("stand"), 2, Spot);
 			}
+			else if (Numbers(View, TEXT("testStand"), 2, Spot))
+			{
+				// A chosen place of the test map: in the shade of its shop, or behind its door.
+			}
 			// Turned so that the sun comes from the side, which shows form. Without weather the sun of the test map stands still.
 			double SunYaw = 40.0;
 			if (const IBCEnvironmentInterface* Environment = IBCEnvironmentInterface::Get(World))
 			{
 				SunYaw = Environment->GetSunDirection().Rotation().Yaw;
 			}
-			Yaw = SunYaw + Number(View, TEXT("faceSun"), 60.0);
+			Yaw = View.HasField(TEXT("faceYaw")) ? Number(View, TEXT("faceYaw"), 0.0) : SunYaw + Number(View, TEXT("faceSun"), 60.0);
 			const FVector Place(Spot[0], Spot[1], GroundAt(World, Spot[0], Spot[1], Pawn));
 			if (Subject == TEXT("car"))
 			{
@@ -483,6 +501,12 @@ namespace BCLook
 			else
 			{
 				MovePerson(Pawn, Place, Yaw);
+				// Bare heads for portraits: a brim hides what is to be judged.
+				const FString Hat = TextOf(View, TEXT("hat"));
+				if (IBCCharacterInterface* Person = Hat.IsEmpty() ? nullptr : Cast<IBCCharacterInterface>(Pawn))
+				{
+					Person->SetHat(FName(*Hat));
+				}
 			}
 		}
 		if (IBCCombatantInterface* Fighter = IBCCombatantInterface::Get(Pawn))
@@ -561,6 +585,15 @@ namespace BCLook
 			Lens->PostProcessSettings.DepthOfFieldFstop = static_cast<float>(FMath::Max(1.0, Stop));
 			Lens->PostProcessSettings.bOverride_DepthOfFieldFocalDistance = Stop > 0.0;
 			Lens->PostProcessSettings.DepthOfFieldFocalDistance = static_cast<float>(FVector::Dist(Eye, Target) - 6.0);
+			// ev: a fixed exposure in EV100, so that two versions of a face get the same light on the same film.
+			const bool bFixed = View.HasField(TEXT("ev"));
+			const float Exposure = static_cast<float>(Number(View, TEXT("ev"), 0.0));
+			Lens->PostProcessSettings.bOverride_AutoExposureMinBrightness = bFixed;
+			Lens->PostProcessSettings.AutoExposureMinBrightness = Exposure;
+			Lens->PostProcessSettings.bOverride_AutoExposureMaxBrightness = bFixed;
+			Lens->PostProcessSettings.AutoExposureMaxBrightness = Exposure;
+			Lens->PostProcessSettings.bOverride_AutoExposureBias = bFixed;
+			Lens->PostProcessSettings.AutoExposureBias = 0.f;
 		}
 	}
 
@@ -651,6 +684,14 @@ namespace BCLook
 			return false;
 		}
 		Camera->GetCameraComponent()->SetConstraintAspectRatio(false);
+		for (TActorIterator<ADirectionalLight> It(World); It && !Run.Sun.IsValid(); ++It)
+		{
+			if (It->ActorHasTag(TEXT("BCTestLight")))
+			{
+				Run.Sun = *It;
+				Run.SunWas = It->GetActorRotation();
+			}
+		}
 		Run.World = World;
 		Run.Camera = Camera;
 		Run.bWeather = IBCEnvironmentInterface::Get(World) != nullptr;

@@ -39,6 +39,29 @@ FName BCSpokenLine::GetRecordingName(const FString& Line)
 float BCSpokenLine::Split(const FString& Line, TArray<FSyllable>& Out)
 {
 	Out.Reset();
+	if (Line.Contains(TEXT(" / ")))
+	{
+		// A verse, one line of it between two strokes: sung. Four phrases of an old ballad tune, five notes and no more, slower than speech.
+		static const int32 Tune[4][8] = { { 0, 0, 4, 7, 7, 9, 7, 4 }, { 4, 7, 9, 12, 9, 7, 4, 2 }, { 12, 12, 9, 7, 9, 7, 4, 2 }, { 0, 4, 4, 2, 0, -3, 0, 0 } };
+		TArray<FString> Phrases;
+		Line.ParseIntoArray(Phrases, TEXT(" / "));
+		float Sung = 0.f;
+		for (int32 Phrase = 0; Phrase < Phrases.Num() && Out.Num() < 130; ++Phrase)
+		{
+			TArray<FSyllable> Part;
+			const float Spoken = Split(Phrases[Phrase], Part);
+			for (int32 Index = 0; Index < Part.Num(); ++Index)
+			{
+				// The line stretches over the phrase, however many syllables it has, and comes home on the last.
+				const int32 Note = Index == Part.Num() - 1 ? 7 : Index * 7 / FMath::Max(1, Part.Num() - 1);
+				Part[Index].Time = Sung + Part[Index].Time * 1.45f;
+				Part[Index].Pitch = FMath::Pow(2.f, static_cast<float>(Tune[Phrase % 4][Note] - 2) / 12.f);
+				Out.Add(Part[Index]);
+			}
+			Sung += Spoken * 1.45f + 0.1f;
+		}
+		return Sung;
+	}
 	TArray<FString> Words;
 	Line.ParseIntoArrayWS(Words);
 	float Time = 0.04f;

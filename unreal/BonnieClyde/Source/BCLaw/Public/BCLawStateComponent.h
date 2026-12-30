@@ -47,6 +47,8 @@ public:
 	virtual void ReportCrime(const FBCCrimeReport& Report) override;
 	virtual void ReportHelp(AActor* Helper, AActor* Helped, EBCLawHelp Help) override;
 	virtual void SpreadRumour(FName OutlawId, FName Deed, float Sympathy, float Weight, const FVector& Where) override;
+	virtual void HearRumour(FName Town, FName OutlawId, FName Deed, float Sympathy, float Weight, bool bHome) override;
+	virtual void Misdirect(FName OutlawId, const FVector& Where, float Trust) override;
 	virtual bool SilenceWitness(AActor* Witness) override;
 	virtual bool CutPhoneLine(AActor* By, FName LineKey) override;
 	virtual void NotifySleep(const APlayerState* Player, FName LocationId) override;

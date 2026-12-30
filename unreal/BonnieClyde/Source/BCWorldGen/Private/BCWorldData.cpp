@@ -1,5 +1,6 @@
 #include "BCWorldData.h"
 
+#include "BCWorldFile.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Misc/Compression.h"
@@ -17,8 +18,19 @@ namespace
 		return FPaths::ProjectContentDir() / TEXT("Data") / TEXT("World") / Name;
 	}
 
+	/** The editor asked for the files to be read again: what other modules read a moment ago does not count. */
+	bool GReadAgain = false;
+
 	TSharedPtr<FJsonObject> LoadWorldJson(const TCHAR* Name)
 	{
+		if (!GReadAgain && FCString::Strcmp(Name, TEXT("network.json")) == 0)
+		{
+			// Traffic and the vehicles want the same megabyte at the same moment.
+			if (const TSharedPtr<FJsonObject> Shared = BCReadWorldFile(Name))
+			{
+				return Shared;
+			}
+		}
 		FString Text;
 		TSharedPtr<FJsonObject> Root;
 		if (!FFileHelper::LoadFileToString(Text, *WorldDataFile(Name)))
@@ -225,12 +237,14 @@ TSharedRef<const FBCWorldData, ESPMode::ThreadSafe> FBCWorldData::Get()
 void FBCWorldData::Reload()
 {
 	FBCWorldDataHolder::Instance().Reset();
+	GReadAgain = true;
 }
 
 void FBCWorldData::Load()
 {
 	const double Start = FPlatformTime::Seconds();
 	bValid = LoadNetwork();
+	GReadAgain = false;
 	bValid &= LoadLots();
 	bValid &= LoadStructures();
 	bValid &= LoadScatter();

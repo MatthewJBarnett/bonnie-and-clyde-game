@@ -567,7 +567,7 @@ int32 UBCWorldBuilder::BuildRoads()
 		{
 			Ends[Arm.Edge * 2 + (Arm.bStart ? 0 : 1)] = Arm;
 		}
-		if (Arms.Num() < 2)
+		if (Arms.Num() < 2 || !InRegion(Data->Nodes[Node].Position))
 		{
 			continue;
 		}
@@ -612,6 +612,10 @@ int32 UBCWorldBuilder::BuildRoads()
 				FVector Middle;
 				FVector Direction;
 				Curve.At((From + To) * 0.5, Middle, Direction);
+				if (!InRegion(Middle))
+				{
+					continue;
+				}
 				FBCMeshWriter Writer(Middle);
 				AddCarriageway(Writer, Edge, Index, Curve, From, To, Start.Trim, End.Trim);
 				Made += SaveAndPlace(World, Writer, FString::Printf(TEXT("Road_%s_%d"), *Edge.Id.ToString(), Part++), Step, true, true) ? 1 : 0;
@@ -622,6 +626,10 @@ int32 UBCWorldBuilder::BuildRoads()
 			FVector Middle;
 			FVector Direction;
 			Curve.At(Curve.Length * 0.5, Middle, Direction);
+			if (!InRegion(Middle))
+			{
+				continue;
+			}
 			FBCMeshWriter Writer(Middle);
 			// Right of the road is right of the arm at its start, and left of the arm at its end.
 			for (int32 Side = 0; Side < 2; ++Side)
@@ -668,6 +676,10 @@ int32 UBCWorldBuilder::BuildRail()
 			FVector Middle;
 			FVector Direction;
 			Curve.At((From + To) * 0.5, Middle, Direction);
+			if (!InRegion(Middle))
+			{
+				continue;
+			}
 			FBCMeshWriter Writer(Middle);
 			AddRail(Writer, Curve, From, To, -RailOffset);
 			AddRail(Writer, Curve, From, To, RailOffset);
@@ -691,7 +703,7 @@ int32 UBCWorldBuilder::BuildRail()
 		const FBCCrossingData& Crossing = Data->Crossings[Index];
 		const int32 EdgeIndex = Data->FindEdge(Crossing.Edge);
 		const FBCRailData* Track = Data->Rail.FindByPredicate([&Crossing](const FBCRailData& Entry) { return Entry.Id == Crossing.Rail; });
-		if (EdgeIndex == INDEX_NONE || !Track)
+		if (EdgeIndex == INDEX_NONE || !Track || !InRegion(Crossing.Position))
 		{
 			continue;
 		}
@@ -761,6 +773,10 @@ int32 UBCWorldBuilder::BuildFences()
 		for (int32 Index = 0; Index < Fence.Points.Num(); ++Index)
 		{
 			const FVector& At = Fence.Points[Index];
+			if (!InRegion(At))
+			{
+				continue;
+			}
 			const FIntPoint Key(FMath::FloorToInt32(At.X / Cell), FMath::FloorToInt32(At.Y / Cell));
 			TSharedPtr<FBCMeshWriter>& Slot = Writers.FindOrAdd(Key);
 			if (!Slot.IsValid())

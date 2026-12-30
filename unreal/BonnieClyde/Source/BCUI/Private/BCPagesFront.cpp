@@ -102,6 +102,7 @@ namespace
 						const EBCJoinAccess Access = Online->GetAccess();
 						Weak->EnterGame();
 						Weak->CastDone();
+						Weak->DrawCurtain();
 						Online->StartGame(Id, Access);
 					}
 				});
@@ -220,6 +221,7 @@ namespace
 					// A saved game knows who played whom.
 					Weak->CastDone();
 				}
+				Weak->DrawCurtain();
 				Online->StartGame(Id, Wanted);
 			};
 

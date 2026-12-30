@@ -162,7 +162,7 @@ def dallas_bank(lot):
     below = X((-1, Y((-1, 'cellar:boiler room'), (-1, 'store:old ledgers'))), (6.25, 'hall:cellar passage'), (5, Y((2.5, 'stairf'), (5, 'vault:Safe Deposit'), (-1, 'tunnel:drain access'))))
     return B(w, d, [(G, ground), (U, above), (U, above)], cellar=(2.8, below), entry=[dict(room='Banking Hall', kind='double', at=0.5)],
              doors=[('Banking Hall', 'side hall', dict(at=0.5)), ('side hall', 'teller', {}), ('side hall', 'guard passage', {}), ('guard passage', 'vault', dict(kind='vault', locked=True)), ('Banking Hall', 'President', {}), ('guard passage', 'rear passage', {})],
-             wall='stone', roof='flat', parapet='pediment', columns=True, grand=True, use='bank', hours=(9, 15), owner='harlan_whitlock', lamps='bank', sign=('carved', 'FIRST REPUBLIC BANK'), window='w1', shopfront=False, back_locked=True, flag=True, phone_line=True)
+             wall='stone', roof='flat', parapet='pediment', columns=True, grand=True, use='bank', hours=(9, 15), owner='harlan_whitlock', lamps='bank', sign=('carved', 'MERCHANTS & OPTIMISTS BANK'), window='w1', shopfront=False, back_locked=True, flag=True, phone_line=True)
 
 
 def dallas_station(lot):
@@ -900,6 +900,44 @@ def bungalow_lot(lot, rnd, dist, enter):
     return dict(parts=parts, yard=yard)
 
 
+# --- names from the brand bible (docs/BRANDS.md) ----------------------------------------------------------------------------------
+_names = None
+# The word in neon over a trade whose name hangs there as a painted board. The kit has these.
+NEON_WORD = dict(cafe=('EATS', 'CAFE', 'COFFEE SHOP'), drugs=('DRUGS',), hotel=('HOTEL',), pool=('BILLIARDS',), bar=('RECREATION CLUB', 'DANCE'), pawn=('LOANS', 'EASY LOANS'), jeweler=('JEWELERS',), barber=('BARBER SHOP',), shoes=('SHOE SHINE',), parts=('GARAGE',))
+
+
+def given_names():
+    """Content/Data/building_names.json by building id; empty when the file is not there, and then SHOP_NAMES are used as before."""
+    global _names
+    if _names is None:
+        try:
+            from .world_buildings_lots import read
+        except ImportError:
+            from world_buildings_lots import read
+        _names = {n['id']: n for n in read('building_names.json') or ()}
+    return _names
+
+
+def in_words(text):
+    """OTT'S HAMBURGERS -> Ott's Hamburgers."""
+    return ' '.join(w[:1] + w[1:].lower() if w[:1] not in '("' else w[:2] + w[2:].lower() for w in text.split())
+
+
+def christen(bid, spec):
+    """The name and the sign of the bible instead of those of the grammar. Nothing else of the building changes. `plain` keeps the old name for _assign.mjs."""
+    row = given_names().get(bid)
+    if not row or row['surface'] != 'sign':
+        return
+    old = spec.get('sign') or ('board', '')
+    use = spec.get('use')
+    words = NEON_WORD.get('hotel' if use == 'lobby' else use)
+    if 'neon' in old[0] and words:
+        spec['neon_word'] = words[sum(map(ord, bid)) % len(words)]
+    spec.update(plain=spec.get('name') or bid, name=in_words(row['text']), plain_sign=spec.get('sign'), sign=('painted' if old[0] == 'painted' else 'board', row['text']), brand_sign=row['text'] + ('|' + row['sub'] if row.get('sub') else ''))
+    if row.get('brand'):
+        spec['brand'] = row['brand']
+
+
 def design(lot, enter=True):
     """Design for a lot: always a site {parts, yard}, or None."""
     if lot['loc'] in OPEN:
@@ -916,4 +954,7 @@ def design(lot, enter=True):
         front = lot['d'] / 2 - (out.get('porch') or 0) - (1.2 if out.get('grand') else 0.0) - out.pop('setback', 0.0)
         # Its yard is measured from the middle of its front wall.
         out = dict(parts=[('', front - out['d'] / 2, 0, 0, out)], yard=[(n, front + x, y, r) for n, x, y, r in out.pop('yard', ())])
+    if not lot['loc']:
+        for part in out['parts']:
+            christen(lot['id'] + ('.' + part[0] if part[0] else ''), part[4])
     return out

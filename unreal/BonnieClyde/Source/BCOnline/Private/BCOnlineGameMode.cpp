@@ -1,5 +1,6 @@
 #include "BCOnlineGameMode.h"
 
+#include "Async/Async.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCLog.h"
@@ -1011,20 +1012,35 @@ void ABCOnlineGameMode::Watch()
 
 	if (Time >= NextSnapshot && !bHandover)
 	{
+		// The whole world in one frame is felt by the host: about a millisecond each time, until all of it is read.
+		if (bStarted && !BCSave::CaptureModules(GetWorld(), Game, NextModule, 0.001))
+		{
+			return;
+		}
+		NextModule = 0;
 		NextSnapshot = Time + Settings.SnapshotSeconds;
-		Capture();
+		CaptureAll(false);
 		CopiesDue.Reset();
+		// The first two in line for taking over get every copy, the others one a minute: they are only asked when three machines have gone.
+		const bool bForAll = Snapshots % 6 == 0;
+		// Every third copy also has what people know and tell each other.
+		bTalkDue = Snapshots++ % 3 == 0;
+		int32 Heirs = 0;
 		for (const FBCCrewPlace& Place : Places)
 		{
 			if (Place.Link.IsValid())
 			{
-				CopiesDue.Add(Place.Link);
+				if (Heirs < 2 || bForAll || !Place.Link->HasCopy())
+				{
+					CopiesDue.Add(Place.Link);
+				}
+				Heirs += Place.bAway || Place.bLeaves ? 0 : 1;
 			}
 		}
 		if (Time >= NextAutosave)
 		{
 			NextAutosave = Time + Settings.AutosaveSeconds;
-			SaveToDisk();
+			SaveBehind();
 		}
 	}
 	else if (!CopiesDue.IsEmpty() && !bHandover)
@@ -1033,7 +1049,7 @@ void ABCOnlineGameMode::Watch()
 		const TWeakObjectPtr<ABCOnlineLink> Due = CopiesDue.Pop();
 		if (Due.IsValid())
 		{
-			Due->SendSave(Game);
+			Due->SendSave(Game, bTalkDue);
 		}
 	}
 }
@@ -1145,7 +1161,7 @@ bool ABCOnlineGameMode::ChangeCast(APlayerController* Player, FName CastId, FStr
 
 // ---------------------------------------------------------------- saving and handing over
 
-const FBCWorldSave& ABCOnlineGameMode::Capture()
+const FBCWorldSave& ABCOnlineGameMode::CaptureAll(bool bModules)
 {
 	if (!bStarted)
 	{
@@ -1157,7 +1173,14 @@ const FBCWorldSave& ABCOnlineGameMode::Capture()
 		BCSave::WritePlayer(Game, Place.Id, Place.Save);
 		Game.Players.AddUnique(Place.Name);
 	}
-	BCSave::CaptureWorld(GetWorld(), WaitingVehicles, Game);
+	if (bModules)
+	{
+		BCSave::CaptureWorld(GetWorld(), WaitingVehicles, Game);
+	}
+	else
+	{
+		BCSave::CaptureThings(GetWorld(), WaitingVehicles, Game);
+	}
 	Game.Title = BCSave::Describe(GetWorld());
 	Game.SavedAt = FDateTime::UtcNow().ToUnixTimestamp();
 	Game.Seconds += FMath::Max(0.0, Now() - LastCapture);
@@ -1165,8 +1188,24 @@ const FBCWorldSave& ABCOnlineGameMode::Capture()
 	return Game;
 }
 
+void ABCOnlineGameMode::SaveBehind()
+{
+	const UBCOnlineSubsystem* Online = GetOnline();
+	if (!Online || !bKeepOnDisk || Game.Sections.Num() == 0 || (Writing.IsValid() && !Writing.IsReady()))
+	{
+		return;
+	}
+	const FString Path = Online->GetSavePath(Game.GameId);
+	Writing = Async(EAsyncExecution::ThreadPool, [Path, Copy = Game]() { return BCSave::WriteFile(Path, Copy); });
+}
+
 bool ABCOnlineGameMode::SaveToDisk()
 {
+	if (Writing.IsValid())
+	{
+		// The same file.
+		Writing.Wait();
+	}
 	const UBCOnlineSubsystem* Online = GetOnline();
 	return Online && bKeepOnDisk && Game.Sections.Num() > 0 && BCSave::WriteFile(Online->GetSavePath(Game.GameId), Game);
 }

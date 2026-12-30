@@ -88,7 +88,7 @@ public:
 		return State ? Cast<IBCRecordInterface>(State->FindComponentByInterface(UBCRecordInterface::StaticClass())) : nullptr;
 	}
 
-	/** Oldest first. Small deeds are dropped after a while, those with somebody dead or $20 or more never. Do not keep pointers across frames: keep the Id. */
+	/** Oldest first. Beyond 45 small deeds are dropped, beyond 80 also old robberies; never one with somebody dead, an object with a mark, or a mission. Do not keep pointers across frames: keep the Id. */
 	virtual const TArray<FBCDeedRecord>& GetDeeds() const = 0;
 	/** Null when there is none, or it was small and long ago. */
 	virtual const FBCDeedRecord* FindDeed(int32 Id) const = 0;

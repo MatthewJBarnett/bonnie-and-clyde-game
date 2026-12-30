@@ -16,6 +16,9 @@ struct FBCPhotoSeat
 	/** Everybody sees the flash go off. */
 	UPROPERTY() bool bFlash = false;
 	UPROPERTY() double Time = -100.0;
+	/** The roll in this camera and the picture just taken on it. 0: a mission's plates, which are not kept. */
+	UPROPERTY() int32 Roll = 0;
+	UPROPERTY() int32 Frame = -1;
 };
 
 USTRUCT()
@@ -28,6 +31,8 @@ struct FBCPhotoState
 	UPROPERTY() uint8 Needed = 50;
 	/** The person or thing asked for; null for whatever is in the frame. */
 	UPROPERTY() TObjectPtr<AActor> Subject = nullptr;
+	/** Their own cameras: nobody learns how a picture has come out before the film is developed. */
+	UPROPERTY() bool bOwn = false;
 };
 
 /** What a judge would say about a picture. */
@@ -56,7 +61,7 @@ public:
 	virtual FString GetJoinPrompt() const override { return TEXT("Take a picture too"); }
 	virtual int32 GetMaxPlayers() const override { return 6; }
 	virtual EBCMinigameHold GetHold() const override { return EBCMinigameHold::Look; }
-	virtual float GetView(const UBCMinigamePlayerComponent& Me) const override { return 42.f; }
+	virtual float GetView(const UBCMinigamePlayerComponent& Me) const override;
 	virtual FString GetHelp(bool bGamepad) const override;
 	virtual void LocalTick(UBCMinigamePlayerComponent& Me, const FBCMinigameInput& Input, float DeltaSeconds) override;
 	virtual void Draw(FBCMinigamePainter& Painter, const UBCMinigamePlayerComponent& Me) const override;
@@ -76,9 +81,14 @@ private:
 	float Rate(const AActor* Subject, const APawn* Photographer, const FVector& Eye, const FVector& Direction, double& OutDistance, float& OutFraming, float& OutSize) const;
 	void FindSubject();
 	void Conclude();
+	/** Server: own film into the camera of this seat. */
+	void Load(int32 Seat);
+	/** Server: what the lens saw goes onto the roll. */
+	void Expose(int32 Seat, const APawn* Pawn, const FVector& Eye, const FVector& Direction, float Focus, const FBCPhotoJudgement& Result);
 
 	UPROPERTY(Replicated) FBCPhotoState State;
 	FBCPhotoJudgement Shown;
 	float JudgeIn = 0.f;
 	TArray<uint8> HeardShots;
+	double PressedAt = -10.0;
 };

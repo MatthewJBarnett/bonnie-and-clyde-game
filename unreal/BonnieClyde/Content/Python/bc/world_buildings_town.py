@@ -194,7 +194,6 @@ def dress(data):
         di, dj = int(x // 10), int(y // 10)
         return not any(math.hypot(x - p[0], y - p[1]) < 0.75 + size for i in (-1, 0, 1) for j in (-1, 0, 1) for p in doors.get((di + i, dj + j), ()))
     # Street furniture that is there already goes first.
-    for p in lived_in(data, by_door):
-        if not any(math.hypot(p['x'] - q['x'], p['y'] - q['y']) < 0.75 for q in props[:]):
-            props.append(p)
+    there = [(q['x'], q['y']) for q in props if q['town'] in DRESSED]
+    props += [p for p in lived_in(data, by_door) if not any(math.hypot(p['x'] - x, p['y'] - y) < 0.75 for x, y in there)]
     return props, wires

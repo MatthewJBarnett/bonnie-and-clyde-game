@@ -23,8 +23,12 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCLegendInterface.h"
 #include "Interfaces/BCLifeInterface.h"
+#include "Interfaces/BCRippleInterface.h"
+#include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "Policies/CondensedJsonPrintPolicy.h"
@@ -107,19 +111,33 @@ void UBCMissionsComponent::BeginPlay()
 	if (bSlice)
 	{
 		// Its marker is on the screen from the first moment.
-		Tracked = BCTestMap::GetSliceMission();
+		Tracked = BCTestMap::GetSliceMission(GetWorld());
 	}
 	if (!IsServer())
 	{
 		return;
 	}
-	const FBCMissionDef* Only = bSlice ? GetLibrary().Find(BCTestMap::GetSliceMission()) : nullptr;
+	const FBCMissionDef* Only = bSlice ? GetLibrary().Find(BCTestMap::GetSliceMission(GetWorld())) : nullptr;
 	if (ABCGameState* State = Only ? GetWorld()->GetGameState<ABCGameState>() : nullptr)
 	{
 		// A Monday on which it can be had, a week late because the first one for Grapevine is the Fourth of July, at the hour it is written for.
 		const int32 First = FMath::Max(Only->AfterDay, 0) + 7;
-		State->SetClock(First + (6 - First % 7 + 7) % 7, Only->Setup.Hour >= 0.f ? Only->Setup.Hour : 9.f);
+		State->SetClock(Only->bStory ? FMath::Max(Only->AfterDay, 0) : First + (6 - First % 7 + 7) % 7, Only->Setup.Hour >= 0.f ? Only->Setup.Hour : 9.f);
 		UE_LOG(LogBC, Display, TEXT("Slice: %s is offered by %s. The marker shows where."), *Only->Id.ToString(), *Only->GiverName);
+	}
+	if (Only)
+	{
+		// What has to come before it counts as done.
+		TArray<FName> Before = Only->NeedMissions;
+		for (int32 Index = 0; Index < Before.Num() && Index < 200; ++Index)
+		{
+			if (!FindRecord(Before[Index]))
+			{
+				Done.AddDefaulted_GetRef().Id = Before[Index];
+				const FBCMissionDef* Earlier = GetLibrary().Find(Before[Index]);
+				Before.Append(Earlier ? Earlier->NeedMissions : TArray<FName>());
+			}
+		}
 	}
 	Found.SetNumZeroed(FMath::DivideAndRoundUp(GetLibrary().GetCollectibles().Num(), 8));
 	Encounters = MakeShared<FBCEncounterDirector>(*this);
@@ -129,6 +147,9 @@ void UBCMissionsComponent::BeginPlay()
 	Listen(TEXT("BC.Event.Robbery"));
 	Listen(TEXT("BC.Event.Interaction"));
 	Listen(TEXT("BC.Event.Player.Left"));
+	Listen(TEXT("BC.Event.Economy.Slept"));
+	Listen(TEXT("BC.Event.Law.Cleared"));
+	Listen(TEXT("BC.Event.Law.Custody"));
 }
 
 void UBCMissionsComponent::EndPlay(const EEndPlayReason::Type Reason)
@@ -178,6 +199,18 @@ void UBCMissionsComponent::OnEvent(const FBCEvent& Event)
 			{
 				Run->RemoveMember(Player);
 			}
+		}
+		return;
+	}
+	if (Event.Id.GetTagName() == TEXT("BC.Event.Economy.Slept") || Event.Id.GetTagName() == TEXT("BC.Event.Law.Cleared") || Event.Id.GetTagName() == TEXT("BC.Event.Law.Custody"))
+	{
+		// Waking up, a chase that is over, a cell: a moment to look round first.
+		const float Short = UBCMissionSettings::Get().ShortRestSeconds;
+		APlayerState* Player = Event.Instigator ? const_cast<APlayerState*>(BCMissionWorld::PlayerOf(Event.Instigator)) : nullptr;
+		if (Player && Encounters.IsValid())
+		{
+			QuietUntil = FMath::Max(QuietUntil, GetWorld()->GetTimeSeconds() + Short);
+			Encounters->Rest(Player, Short);
 		}
 		return;
 	}
@@ -284,7 +317,7 @@ bool UBCMissionsComponent::HoldsPlace(FName Place) const
 bool UBCMissionsComponent::KeepsOpen(FName Place) const
 {
 	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
-	return State && State->Hour >= 7.f && State->Hour < 20.f && HoldsPlace(Place);
+	return (State && State->Hour >= 7.f && State->Hour < 20.f && HoldsPlace(Place)) || Runs.ContainsByPredicate([Place](const ABCMissionRun* Run) { return IsValid(Run) && Run->LeadsInside(Place); });
 }
 
 bool UBCMissionsComponent::WantsRobbery(FName Place) const
@@ -338,7 +371,7 @@ bool UBCMissionsComponent::StartMission(FName MissionId, APlayerState* By)
 	const FBCMissionDef* Def = GetLibrary().Find(MissionId);
 	const APawn* Person = BCMissionWorld::PersonOf(By);
 	FString Refusal;
-	if (!IsServer() || !Def || !Person || !IsAvailable(*Def, By, Refusal) || !Refusal.IsEmpty())
+	if (!IsServer() || !Def || !Person || !IsAvailable(*Def, By, Refusal) || !Refusal.IsEmpty() || !BCMissionWorld::IsAtLarge(By))
 	{
 		return false;
 	}
@@ -438,10 +471,28 @@ void UBCMissionsComponent::OnRunOver(ABCMissionRun* Run, bool bPassed)
 	if (Def && Def->bEncounter && Encounters.IsValid())
 	{
 		Encounters->OnOver(*Run, bPassed);
+		const float Short = UBCMissionSettings::Get().ShortRestSeconds;
+		QuietUntil = FMath::Max(QuietUntil, GetWorld()->GetTimeSeconds() + Short);
+		for (APlayerState* Player : Run->Members)
+		{
+			if (Player)
+			{
+				Encounters->Rest(Player, Short * 2.f);
+			}
+		}
 	}
 	else
 	{
 		ChapterReady = GetWorld()->GetTimeSeconds() + 12.0;
+		QuietUntil = GetWorld()->GetTimeSeconds() + UBCMissionSettings::Get().RestSeconds;
+		for (APlayerState* Player : Run->Members)
+		{
+			if (Player && Encounters.IsValid())
+			{
+				// Two to three minutes of the open world, before the world comes to them.
+				Encounters->Rest(Player, UBCMissionSettings::Get().RestSeconds + FMath::FRandRange(50.f, 110.f));
+			}
+		}
 		if (Def && !bPassed && Def->bStory)
 		{
 			// Given up: no nagging.
@@ -681,7 +732,14 @@ void UBCMissionsComponent::SendMood()
 	{
 		Heat = FMath::Max(Heat, BCMissionWorld::HeatOf(Player));
 	}
-	AI->SetPublicMood(Fame / 100.f, Sympathy / 100.f, FMath::CeilToInt32(Heat));
+	// What people think comes from what they have heard. Fame and Sympathy stay as conditions of missions, and as the mood where there is no legend.
+	float Known = Fame / 100.f;
+	float Liked = Sympathy / 100.f;
+	if (const IBCLegendInterface* Legend = IBCLegendInterface::Get(this))
+	{
+		Legend->GetPublicMood(Known, Liked);
+	}
+	AI->SetPublicMood(Known, Liked, FMath::FloorToInt32(Heat));
 }
 
 void UBCMissionsComponent::SetEncountersBlocked(FName Source, bool bBlocked)
@@ -701,6 +759,12 @@ void UBCMissionsComponent::SetEncountersBlocked(FName Source, bool bBlocked)
 void UBCMissionsComponent::ServerSecond()
 {
 	AddPlayerComponents();
+	if (const UBCUIServiceBase* Screen = GetNetMode() != NM_DedicatedServer ? UBCUIServiceBase::Get(GetLocalPlayer()) : nullptr; Screen && Screen->IsInTitle() && !BCTestMap::IsSlice(GetWorld()))
+	{
+		// The world behind the title page is a picture. The story does not begin under it.
+		ChapterReady = FMath::Max(ChapterReady, GetWorld()->GetTimeSeconds() + UBCMissionSettings::Get().FirstSeconds);
+		return;
+	}
 	UpdateCrews();
 	UpdateLeftovers();
 	UpdateOffers();
@@ -1094,7 +1158,7 @@ void UBCMissionsComponent::UpdateOffers()
 			}
 		}
 	}
-	const FName SliceMission = BCTestMap::IsSlice(GetWorld()) ? BCTestMap::GetSliceMission() : NAME_None;
+	const FName SliceMission = BCTestMap::IsSlice(GetWorld()) ? BCTestMap::GetSliceMission(GetWorld()) : NAME_None;
 	for (const FBCMissionDef* Def : Ordered)
 	{
 		if (!SliceMission.IsNone() && Def->Id != SliceMission)
@@ -1111,7 +1175,11 @@ void UBCMissionsComponent::UpdateOffers()
 		const FName Who = !Def->GiverResident.IsNone() ? Def->GiverResident : FName(*Def->GiverName);
 		if (Def->bHasGiver)
 		{
-			if (Busy.Contains(Who) || (Life && !Def->GiverResident.IsNone() && Life->IsResidentDead(Def->GiverResident)))
+			// The dead do not take their matter with them: whoever has come after them knows of it. The story waits for nobody.
+			const IBCRippleInterface* Ripples = IBCRippleInterface::Get(this);
+			FBCStandIn Heir;
+			const bool bGone = !Def->bStory && Life && !Def->GiverResident.IsNone() && Life->IsResidentDead(Def->GiverResident) && !(Ripples && Ripples->GetStandIn(Def->GiverResident, Heir) && Heir.bHere);
+			if (Busy.Contains(Who) || bGone)
 			{
 				continue;
 			}
@@ -1198,6 +1266,14 @@ void UBCMissionsComponent::UpdateGivers()
 			ReleaseGiver(Giver);
 			Givers.RemoveAt(Index);
 		}
+		else if (!Giver.Greeting.IsEmpty() && BCMissionWorld::DistanceToPlayers(GetWorld(), Actor->GetActorLocation()) < 700.0)
+		{
+			if (IBCAIPerson* Mind = Cast<IBCAIPerson>(Giver.Actor.Get()))
+			{
+				Mind->Say(Giver.Greeting);
+			}
+			Giver.Greeting.Reset();
+		}
 	}
 	int32 Made = 0;
 	for (const FBCMissionOffer& Offer : Offers)
@@ -1221,7 +1297,8 @@ void UBCMissionsComponent::UpdateGivers()
 		FGiver Giver;
 		Giver.Mission = Def->Id;
 		IBCLifeInterface* Life = IBCLifeInterface::Get(this);
-		if (Life && !Def->GiverResident.IsNone() && Life->IsResident(Def->GiverResident))
+		const bool bDead = Life && !Def->GiverResident.IsNone() && Life->IsResidentDead(Def->GiverResident);
+		if (Life && !bDead && !Def->GiverResident.IsNone() && Life->IsResident(Def->GiverResident))
 		{
 			APawn* Resident = Life->BorrowResident(Def->GiverResident, GiverReason, FTransform(FRotator(0.0, Yaw, 0.0), Where));
 			if (!Resident)
@@ -1247,6 +1324,15 @@ void UBCMissionsComponent::UpdateGivers()
 			Spawn.Id = FName(*(TEXT("giver_") + Def->Id.ToString()));
 			Spawn.Seed = static_cast<int32>(GetTypeHash(Def->GiverName) & 0x7fffffff) | 1;
 			Spawn.bEssential = true;
+			const IBCRippleInterface* Ripples = bDead ? IBCRippleInterface::Get(this) : nullptr;
+			FBCStandIn Heir;
+			if (Ripples && Ripples->GetStandIn(Def->GiverResident, Heir) && Heir.bHere)
+			{
+				Spawn.Look = Heir.bFemale ? FName(TEXT("woman_town")) : FName(TEXT("man_town"));
+				Spawn.Name = Heir.Name;
+				Spawn.Seed = Heir.Seed;
+				Giver.Greeting = Heir.Line;
+			}
 			Giver.Actor = AI->SpawnNPC(Spawn);
 		}
 		if (Giver.Actor.IsValid())
@@ -1288,7 +1374,9 @@ bool UBCMissionsComponent::AcceptOffer(APlayerState* Player, FName Id)
 
 void UBCMissionsComponent::UpdateChapter()
 {
-	if (BCTestMap::IsSlice(GetWorld()))
+	const bool bSlice = BCTestMap::IsSlice(GetWorld());
+	const FBCMissionDef* Opening = bSlice ? GetLibrary().Find(BCTestMap::GetSliceMission(GetWorld())) : nullptr;
+	if (bSlice && (!Opening || !Opening->bStory))
 	{
 		// The story needs the whole country.
 		return;
@@ -1310,7 +1398,7 @@ void UBCMissionsComponent::UpdateChapter()
 		const ABCMissionRun* Run = FindRunOf(Player);
 		const FBCMissionDef* RunDef = Run ? Run->GetDef() : nullptr;
 		bStoryRuns |= RunDef && RunDef->bStory;
-		if (BCMissionWorld::IsAble(Person) && BCMissionWorld::HeatOf(Player) < 1.f && !Run)
+		if (BCMissionWorld::IsAble(Person) && BCMissionWorld::IsAtLarge(Player) && BCMissionWorld::HeatOf(Player) < 1.f && !Run)
 		{
 			++Calm;
 			First = First ? First : Player;
@@ -1380,9 +1468,35 @@ void UBCMissionsComponent::UpdateChapter()
 	{
 		FString Refusal;
 		const bool bHourCame = bPostponedForHour && IsMissionHour(*Def);
-		if (!Def->bAuto || (Def->Id == Postponed && Now < PostponedUntil && !bHourCame) || !IsAvailable(*Def, First, Refusal) || !Refusal.IsEmpty())
+		// A slice has room for the chapter it was opened for.
+		if ((bSlice && Def.Get() != Opening) || !Def->bAuto || (Def->Id == Postponed && Now < PostponedUntil && !bHourCame) || !IsAvailable(*Def, First, Refusal) || !Refusal.IsEmpty())
 		{
 			continue;
+		}
+		if (!bSlice && !Done.IsEmpty() && !IsMissionHour(*Def))
+		{
+			// Its hour has not come. Until then the time is theirs, and nobody is called in vain: it stands in the journal, and comes by itself.
+			Postponed = Def->Id;
+			PostponedUntil = Now + UBCMissionSettings::Get().PostponeSeconds;
+			bPostponedForHour = true;
+			if (ToldHourOf != Def->Id)
+			{
+				ToldHourOf = Def->Id;
+				UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+				for (const APlayerState* Player : State->PlayerArray)
+				{
+					if (APawn* Person = Things && Player && !Player->IsInactive() ? BCMissionWorld::PersonOf(Player) : nullptr)
+					{
+						Things->Notify(Person, FText::FromString(FString::Printf(TEXT("The story goes on around %s. Until then your time is your own"), *BCMissionWorld::HourText(Def->Setup.Hour))), false);
+					}
+				}
+			}
+			UpdateOffers();
+			return;
+		}
+		if (!Done.IsEmpty() && Now < QuietUntil)
+		{
+			return;
 		}
 		bPostponedForHour = false;
 		Next.Id = Def->Id;
@@ -1672,6 +1786,9 @@ bool UBCMissionsComponent::ImportSave(const FString& Json)
 	Sympathy = static_cast<float>(FMath::Clamp(NumberOf(Root, TEXT("sympathy"), 20.0), 0.0, 100.0));
 	Postponed = NameOf(Root, TEXT("postponed"));
 	PostponedUntil = Postponed.IsNone() ? 0.0 : GetWorld()->GetTimeSeconds() + UBCMissionSettings::Get().PostponeSeconds;
+	// It may come at its hour, also when that is sooner.
+	bPostponedForHour = !Postponed.IsNone();
+	ToldHourOf = Postponed;
 	Next = FBCNextChapter();
 
 	Done.Reset();

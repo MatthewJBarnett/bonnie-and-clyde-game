@@ -6,6 +6,7 @@
 #include "BCEventSubsystem.h"
 #include "BCGangSubsystem.h"
 #include "BCLaneGraph.h"
+#include "BCMindSubsystem.h"
 #include "BCNPCCharacter.h"
 #include "BCNPCController.h"
 #include "BCPeopleSubsystem.h"
@@ -15,6 +16,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCHearingInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Navigation/PathFollowingComponent.h"
 #include "NavigationSystem.h"
@@ -162,7 +164,7 @@ void UBCBrainComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 	}
 	if (Now() < DodgeUntil && !Person->GetRide() && !Person->GetHeldBy())
 	{
-		SetSpeed(560.f);
+		SetSpeed(DodgeSpeed);
 		Person->AddMovementInput(DodgeDirection, 1.f);
 	}
 	else if (Effective() == EBCAIBehavior::Stroll)
@@ -746,10 +748,24 @@ void UBCBrainComponent::OnTalkedTo(APawn* By)
 	TalkPartner = By;
 	TalkUntil = Now() + 7.f;
 	++Talks;
+	if (const IBCHearingInterface* Ears = IBCHearingInterface::Get(this); Ears && !Ears->CanHear(Person.Get()))
+	{
+		static const TCHAR* const Loud[] = { TEXT("WHAT?"), TEXT("SPEAK UP! MY EARS ARE RINGING!"), TEXT("I CAN SEE YOUR MOUTH GOING!") };
+		Person->Say(FString(Loud[Talks % 3]));
+		return;
+	}
 	if (IBCLifeInterface* Life = IBCLifeInterface::Get(this))
 	{
 		// Named residents know the player and have their own things to say.
 		if (Life->TalkTo(Person.Get(), By))
+		{
+			return;
+		}
+	}
+	if (UBCMindSubsystem* Minds = GetWorld()->GetSubsystem<UBCMindSubsystem>())
+	{
+		// Criminals, newcomers, and strangers who are asked twice have a mind of their own.
+		if ((Role == EBCAIRole::Civilian || Role == EBCAIRole::Gunman) && Minds->TalkTo(Person.Get(), By, Talks))
 		{
 			return;
 		}
@@ -1189,11 +1205,12 @@ void UBCBrainComponent::OrderQuiet(APawn* By)
 	CowerUntil = Now() + 45.f;
 }
 
-void UBCBrainComponent::Dodge(const FVector& Direction)
+void UBCBrainComponent::Dodge(const FVector& Direction, float Speed)
 {
 	if (Now() > DodgeUntil + 1.5f && Person.IsValid() && !Person->GetRide() && !Person->GetHeldBy())
 	{
 		DodgeDirection = Direction.GetSafeNormal2D();
+		DodgeSpeed = Speed;
 		DodgeUntil = Now() + 0.65f;
 		Say(TEXT("nearmiss"), 0.6f);
 	}
@@ -1248,7 +1265,20 @@ void UBCBrainComponent::OnStimulus(const FBCAIStimulus& Stimulus, float Distance
 	{
 		return;
 	}
+	if (!bSeen && Stimulus.Type != EBCAIStimulus::Body && Stimulus.Type != EBCAIStimulus::Fire)
+	{
+		// Ringing ears hear no steps, no horn, no glass and no shot round the corner.
+		const IBCHearingInterface* Hearing = IBCHearingInterface::Get(this);
+		if (Hearing && !Hearing->CanHear(Person.Get()))
+		{
+			return;
+		}
+	}
 	AActor* Source = Stimulus.Source;
+	if (Source && bSeen && (Stimulus.Type == EBCAIStimulus::Gunshot || Stimulus.Type == EBCAIStimulus::Crime || Stimulus.Type == EBCAIStimulus::Explosion))
+	{
+		SawCrimeOf.Add(Source);
+	}
 	const bool bGunfire = Stimulus.Type == EBCAIStimulus::Gunshot || Stimulus.Type == EBCAIStimulus::Explosion;
 	if (Role != EBCAIRole::Civilian && Role != EBCAIRole::Clerk)
 	{
@@ -1475,7 +1505,8 @@ void UBCBrainComponent::TickGuard(float DeltaTime)
 		}
 		else if (const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Player.Character))
 		{
-			const float Noise = Character->GetNoiseRadius() * 100.f;
+			const IBCHearingInterface* Hearing = IBCHearingInterface::Get(this);
+			const float Noise = Character->GetNoiseRadius() * 100.f * Perception->GetHearing(Player.Position) * (Hearing ? 1.f - Hearing->GetDeafness(Person.Get()) : 1.f);
 			Rate = Distance < Noise ? 0.45f * (1.f - Distance / Noise) : 0.f;
 		}
 		if (Rate > Gain)
@@ -1483,6 +1514,11 @@ void UBCBrainComponent::TickGuard(float DeltaTime)
 			Gain = Rate;
 			Suspect = &Player;
 		}
+	}
+	if (const IBCHearingInterface* Ears = Role != EBCAIRole::Civilian ? IBCHearingInterface::Get(this) : nullptr; Ears && !Ears->CanHear(Person.Get()))
+	{
+		// Who hears nothing keeps looking over their shoulder.
+		Gain *= 1.3f;
 	}
 	const bool bHostile = Suspect && (IsEnemy(Suspect->Character) || (Suspect->bGunOut && Role != EBCAIRole::Gunman) || Role == EBCAIRole::Gunman);
 	const bool bInside = Suspect && HomeRadius > 0.f && FVector::Dist2D(Suspect->Position, Home) < HomeRadius + 500.f;

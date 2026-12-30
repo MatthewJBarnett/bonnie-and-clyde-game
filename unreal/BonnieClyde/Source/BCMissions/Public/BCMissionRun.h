@@ -137,11 +137,13 @@ public:
 	/** A text of this mission as this party reads it. */
 	FString Words(const FString& Text) const;
 	float GetServerTime() const;
-	float GetTimeLeft() const { return TimerEnd > 0.f ? FMath::Max(0.f, TimerEnd - GetServerTime()) : -1.f; }
+	float GetTimeLeft() const { return TimerEnd > 0.f && !bHeld ? FMath::Max(0.f, TimerEnd - GetServerTime()) : -1.f; }
 	const FBCMissionUse* FindUse(const AActor* Actor) const;
 	int32 GetMissionIndex() const { return Serial; }
 	/** This mission has the place for itself. */
 	bool HoldsPlace(FName Place) const;
+	/** Any machine: the task of the moment is inside this house, so its door is open whatever the hour. */
+	bool LeadsInside(FName Place) const;
 	/** The task of the moment is the robbery of this place, or leads straight up to it. */
 	bool WantsRobbery(FName Place) const;
 
@@ -161,6 +163,8 @@ public:
 	UPROPERTY(Replicated) int16 Needed = 0;
 	/** Server time, 0 for none. */
 	UPROPERTY(Replicated) float TimerEnd = 0.f;
+	/** Everybody is in the hands of the law: the job waits. */
+	UPROPERTY(Replicated) bool bHeld = false;
 	/** 0 to 200 for 0 to 1; 255 hides it. */
 	UPROPERTY(Replicated) uint8 Meter = 255;
 	UPROPERTY(Replicated) FString MeterLabel;
@@ -319,8 +323,38 @@ private:
 	AActor* StandIn(FName CastId, const FVector& Near);
 	void RemoveStandIns();
 	FVector PlaceOf(const FBCPlaceDef& Place, EBCPlaceSlot* OutSlot = nullptr) const;
+	/** For somebody at the wheel: where the road passes a house that lies back from it. Radius in metres. */
+	FVector CarGoal(const FBCPlaceDef& Place, float Radius) const;
+	/** Whoever speaks during a task on the move, and is one of the known faces, comes along. */
+	void BringCompany(const FBCStageDef& Stage);
+	/** More people than seats: another car stands behind the first. */
+	void ParkSpareCars(const AActor* Car);
+	/** The next task is a drive and nothing to drive is near: the car they had last stands there, or a Ford. */
+	void EnsureCar(const FBCStageDef& Stage);
+	/** A time limit is never shorter than the way there. */
+	void AllowTime(const FBCStageDef& Stage);
+	/** Who is not taken along by a teleport, because the next task is to fetch them. */
+	FName GetLeftBehind() const;
+	/** After three failures: done as if it had worked, and everybody stands where it leads. True while it is at it. */
+	bool PassLostStage(double Now);
+	/** The car this hot-wiring is about, by its key, or none. */
+	FName GetWiredCar(const FBCStageDef& Stage) const;
+	/** A picked lock lets everybody in, wherever the house has its doors. */
+	void OpenPicked(const FBCStageDef& Stage);
+	/** The longest distance for a look at something, in metres. */
+	float LookReach = 0.f;
+	/** failIf distance counts only from the moment they have been together. */
+	bool bWasNear = false;
+	double FirstGap = -1.0;
+	TWeakObjectPtr<AActor> LastCar;
+	int32 LostStage = INDEX_NONE;
+	int32 LostTimes = 0;
+	int32 PassUntil = INDEX_NONE;
+	bool bSpareCars = false;
 	/** With the right height. */
 	FVector GroundOf(const FBCPlaceDef& Place) const;
+	/** True while an arrest holds up the job. */
+	bool WaitOutArrest(float DeltaSeconds);
 	void OrderTail(FBCMissionSlot& Slot, AActor* Whom);
 	void OrderPath(FBCMissionSlot& Slot, const TArray<FBCPlaceDef>& Path, float Pace, bool bWaitForUs);
 	void OrderHold(FBCMissionSlot& Slot);
@@ -397,6 +431,7 @@ private:
 	bool bBegun = false;
 	float Seconds = 0.f;
 	float AllDownFor = 0.f;
+	float HeldFor = 0.f;
 	int32 Kills = 0;
 	int32 Shots = 0;
 	int32 Hits = 0;

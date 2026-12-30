@@ -93,7 +93,8 @@ public:
 	void OnMoveDone(bool bSuccess);
 	/** A friend shares where an enemy is. */
 	void HearOf(AActor* Attacker, const FVector& Where);
-	void Dodge(const FVector& Direction);
+	/** Out of the way of a car. Slowly, when it only creeps. */
+	void Dodge(const FVector& Direction, float Speed = 560.f);
 	void RecognisedOutlaw(APawn* Outlaw, float Fame, float Sympathy);
 	void OnTalkedTo(APawn* By);
 	bool TakeHostage(APawn* By);
@@ -193,6 +194,8 @@ private:
 	TWeakObjectPtr<APawn> FriendInNeed;
 	TSet<TWeakObjectPtr<const AActor>> Seen;
 	TSet<TWeakObjectPtr<const AActor>> Grudges;
+	/** Whom this person watched doing something unlawful. */
+	TSet<TWeakObjectPtr<const AActor>> SawCrimeOf;
 
 	EBCAIRole Role = EBCAIRole::Civilian;
 	EBCAIBehavior Current = EBCAIBehavior::Idle;
@@ -229,6 +232,7 @@ private:
 	FVector FrightPosition = FVector::ZeroVector;
 	FVector AlertPosition = FVector::ZeroVector;
 	FVector DodgeDirection = FVector::ZeroVector;
+	float DodgeSpeed = 560.f;
 	bool bPhoning = false;
 	FVector PhoneLocation = FVector::ZeroVector;
 	bool bSurrendering = false;

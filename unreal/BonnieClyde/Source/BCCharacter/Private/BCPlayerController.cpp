@@ -224,7 +224,7 @@ void ABCPlayerController::SetupInputComponent()
 	Bind(BCInput::Walk, &ThisPlayer::OnWalkStart, &ThisPlayer::OnWalkStop);
 	Bind(BCInput::Sprint, &ThisPlayer::OnSprintStart, &ThisPlayer::OnSprintStop);
 	Bind(BCInput::Crouch, &ThisPlayer::OnCrouch, nullptr);
-	Bind(BCInput::Jump, &ThisPlayer::OnJump, nullptr);
+	Bind(BCInput::Jump, &ThisPlayer::OnJump, &ThisPlayer::OnJumpStop);
 	Bind(BCInput::Cover, &ThisPlayer::OnCover, nullptr);
 	Bind(BCInput::Aim, &ThisPlayer::OnAimStart, &ThisPlayer::OnAimStop);
 	Bind(BCInput::Fire, &ThisPlayer::OnFireStart, &ThisPlayer::OnFireStop);
@@ -359,6 +359,34 @@ void ABCPlayerController::ReadSettings(float DeltaTime)
 	}
 }
 
+void ABCPlayerController::ServerHelpless_Implementation(EBCHelplessAct Act, FVector_NetQuantizeNormal Direction)
+{
+	// Letting go is always heard, or the hand would stay on the wound.
+	if (!HomeCharacter || (Act != EBCHelplessAct::LetGo && !SpendRequest()))
+	{
+		return;
+	}
+	switch (Act)
+	{
+	case EBCHelplessAct::Press: HomeCharacter->PressWound(true); break;
+	case EBCHelplessAct::LetGo: HomeCharacter->PressWound(false); break;
+	case EBCHelplessAct::Call: HomeCharacter->CallOut(); break;
+	case EBCHelplessAct::Point: HomeCharacter->PointOut(Direction); break;
+	case EBCHelplessAct::Toss: HomeCharacter->TossToFriend(Direction); break;
+	default: break;
+	}
+}
+
+bool ABCPlayerController::AskHelpless(EBCHelplessAct Act)
+{
+	if (IsInputBlocked() || !HomeCharacter || !HomeCharacter->IsDowned())
+	{
+		return false;
+	}
+	ServerHelpless(Act, FVector_NetQuantizeNormal(GetControlRotation().Vector()));
+	return true;
+}
+
 void ABCPlayerController::ServerSpecial_Implementation()
 {
 	if (HomeCharacter && SpendRequest())
@@ -405,7 +433,9 @@ void ABCPlayerController::UpdateIntent()
 		bBlockSent = bBlock;
 		Combatant->SetBlocking(bBlock);
 	}
-	const bool bFire = bFree && bFireHeld;
+	// Somebody who bleeds still fires a pistol that is in the hand; combat decides about the rest.
+	const bool bLying = !IsInputBlocked() && HomeCharacter->IsDowned() && Held == EBCHoldStance::Pistol && !Combatant->IsHolstered();
+	const bool bFire = (bFree || bLying) && bFireHeld;
 	if (bFire != bFireSent)
 	{
 		bFireSent = bFire;
@@ -581,8 +611,22 @@ void ABCPlayerController::OnCrouch()
 	Movement->bWantsToCrouch = !Movement->bWantsToCrouch;
 }
 
+void ABCPlayerController::OnJumpStop()
+{
+	if (bPressing)
+	{
+		bPressing = false;
+		ServerHelpless(EBCHelplessAct::LetGo, FVector_NetQuantizeNormal(FVector::ForwardVector));
+	}
+}
+
 void ABCPlayerController::OnJump()
 {
+	if (AskHelpless(EBCHelplessAct::Press))
+	{
+		bPressing = true;
+		return;
+	}
 	if (!IsInputBlocked() && HomeCharacter && GetPawn() == HomeCharacter)
 	{
 		HomeCharacter->TraverseOrJump();
@@ -608,6 +652,10 @@ void ABCPlayerController::OnReload()
 
 void ABCPlayerController::OnMeleeStart()
 {
+	if (AskHelpless(EBCHelplessAct::Call))
+	{
+		return;
+	}
 	IBCCombatantInterface* Combatant = GetCombatant();
 	if (!Combatant || IsInputBlocked())
 	{
@@ -634,6 +682,10 @@ void ABCPlayerController::OnMeleeStop()
 
 void ABCPlayerController::OnThrow()
 {
+	if (AskHelpless(EBCHelplessAct::Toss))
+	{
+		return;
+	}
 	IBCCombatantInterface* Combatant = GetCombatant();
 	if (!Combatant || IsInputBlocked())
 	{
@@ -775,6 +827,10 @@ void ABCPlayerController::OnInteractStop()
 
 void ABCPlayerController::OnOrderPartner()
 {
+	if (AskHelpless(EBCHelplessAct::Point))
+	{
+		return;
+	}
 	if (IsInputBlocked() || !HomeCharacter)
 	{
 		return;

@@ -9,6 +9,7 @@
 #include "BCOnlineStateComponent.h"
 #include "BCSessionService.h"
 #include "BCSoak.h"
+#include "Dom/JsonObject.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/NetConnection.h"

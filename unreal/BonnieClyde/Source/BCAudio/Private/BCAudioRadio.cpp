@@ -1,6 +1,7 @@
 #include "BCAudioParts.h"
 
 #include "BCAudioWorldComponent.h"
+#include "BCGameFramework.h"
 #include "BCRadioProgramme.h"
 #include "CollisionQueryParams.h"
 #include "Engine/HitResult.h"
@@ -10,6 +11,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCLegendInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCOnlineInterface.h"
 #include "Interfaces/BCUIInterface.h"
@@ -103,6 +105,18 @@ void FBCAudioRadio::Caption(UBCAudioSubsystem& Audio, FName Station, FName Sound
 		if (const IBCLifeInterface* Life = IBCLifeInterface::Get(&Audio))
 		{
 			Life->GetRadioLines(3, Lines);
+		}
+		// When there is little to report, somebody has sent in a song. One verse, another each day.
+		const IBCLegendInterface* Legend = Lines.Num() < 3 ? IBCLegendInterface::Get(&Audio) : nullptr;
+		const ABCGameState* Game = Audio.GetWorld() ? Audio.GetWorld()->GetGameState<ABCGameState>() : nullptr;
+		TArray<FString> Verses;
+		if (Legend && Game)
+		{
+			Legend->GetBallad(Verses);
+		}
+		if (Verses.Num() > 0)
+		{
+			Lines.Add(Verses[Game->Day % Verses.Num()].Replace(TEXT("\n"), TEXT(" / ")));
 		}
 	}
 	else if (!Entry->Caption.IsEmpty())
@@ -364,6 +378,9 @@ void FBCAudioChat::Update(UBCAudioSubsystem& Audio, float DeltaTime)
 				Pan = static_cast<float>(FVector::DotProduct((Mouth - Ears.Location).GetSafeNormal(), Ears.Right)) * FMath::Clamp((Metres - 1.f) / 4.f, 0.f, 0.8f);
 			}
 		}
+		// Ringing ears do not hear friends either, however well the line works.
+		Goal *= 1.f - 0.88f * Audio.GetDeafness();
+		Wall = FMath::Max(Wall, Audio.GetDeafness());
 		Friend->Gain = FMath::Lerp(Friend->Gain, Goal, 0.35f);
 		Friend->Muffle = FMath::Lerp(Friend->Muffle, Wall, 0.35f);
 

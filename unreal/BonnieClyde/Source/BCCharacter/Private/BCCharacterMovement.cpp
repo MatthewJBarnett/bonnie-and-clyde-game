@@ -309,7 +309,8 @@ float UBCCharacterMovement::GetMaxSpeed() const
 	}
 	if (Person->IsDowned())
 	{
-		return CrawlSpeed;
+		// A hand on the wound cannot pull, and whoever is dragged lets it happen.
+		return Person->GetHelpless().bPressing || Person->GetHelpless().Dragger ? 0.f : CrawlSpeed;
 	}
 
 	const FBCPlayStyle& Style = Person->GetStyle();
@@ -1081,6 +1082,16 @@ void UBCCharacterMovement::SimulateMovement(float DeltaTime)
 void UBCCharacterMovement::PhysicsRotation(float DeltaTime)
 {
 	const EBCMoveMode Mode = GetBCMode();
+	const ABCCharacter* Person = GetPerson();
+	const ABCCharacter* Friend = Person ? Person->GetDragging() : nullptr;
+	if (Friend && UpdatedComponent && MovementMode == MOVE_Walking && !bWantsAim)
+	{
+		// Backwards, with the eyes on the one who is dragged. With the pistol up they look where they aim.
+		const FVector To = Friend->GetActorLocation() - UpdatedComponent->GetComponentLocation();
+		const float Yaw = FMath::FixedTurn(static_cast<float>(UpdatedComponent->GetComponentRotation().Yaw), static_cast<float>(To.Rotation().Yaw), 260.f * DeltaTime);
+		MoveUpdatedComponent(FVector::ZeroVector, FRotator(0.f, Yaw, 0.f), false);
+		return;
+	}
 	if (Mode == EBCMoveMode::None || !UpdatedComponent || !CharacterOwner)
 	{
 		Super::PhysicsRotation(DeltaTime);

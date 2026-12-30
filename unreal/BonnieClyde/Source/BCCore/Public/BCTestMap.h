@@ -18,6 +18,6 @@ namespace BCTestMap
 	 * are on. Only the ground ends after a few hundred metres, one mission is offered, and nothing is saved.
 	 */
 	BCCORE_API bool IsSlice(const UWorld* World);
-	/** The mission a slice is there for. Console variable BC.Slice.Mission, set before the map opens. */
-	BCCORE_API FName GetSliceMission();
+	/** The mission a slice is there for. Console variable BC.Slice.Mission or -BCSliceMission=, set before the map opens; else the one its map was made for. */
+	BCCORE_API FName GetSliceMission(const UWorld* World);
 }

@@ -3,11 +3,16 @@
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
+#include "BCLegend.h"
+#include "BCLegendPlayerComponent.h"
+#include "BCLegendStateComponent.h"
 #include "BCLifeData.h"
 #include "BCLifePlayerComponent.h"
 #include "BCLifeScenes.h"
 #include "BCLifeSettings.h"
 #include "BCLifeStateComponent.h"
+#include "BCRecordComponent.h"
+#include "BCWord.h"
 #include "CollisionQueryParams.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
@@ -72,10 +77,14 @@ void UBCLifeSubsystem::StartUp()
 		return;
 	}
 	StateComponent = GameState->FindComponentByClass<UBCLifeStateComponent>();
-	if (!StateComponent.IsValid())
+	LegendComponent = GameState->FindComponentByClass<UBCLegendStateComponent>();
+	RecordComponent = GameState->FindComponentByClass<UBCRecordComponent>();
+	if (!StateComponent.IsValid() || !LegendComponent.IsValid() || !RecordComponent.IsValid())
 	{
 		return;
 	}
+	WordDesk = MakeShared<FBCWord>(*this, LegendComponent->GetBook());
+	LegendDesk = MakeShared<FBCLegend>(*this, LegendComponent->GetBook());
 	bReady = true;
 	for (const TSharedPtr<FBCResidentData>& Entry : Data().GetResidents())
 	{
@@ -98,6 +107,8 @@ void UBCLifeSubsystem::StartUp()
 	Listen(TEXT("BC.Event.Robbery"), &UBCLifeSubsystem::OnRobbery);
 	Listen(TEXT("BC.Event.Mission"), &UBCLifeSubsystem::OnMission);
 	Listen(TEXT("BC.Event.Interaction.Used"), &UBCLifeSubsystem::OnPrompt);
+	Listen(TEXT("BC.Event.Minigame.Poem"), &UBCLifeSubsystem::OnPoem);
+	Listen(TEXT("BC.Event.Ripple.Told"), &UBCLifeSubsystem::OnTold);
 	UE_LOG(LogBCLife, Log, TEXT("%d residents begin their day."), People.Num());
 }
 
@@ -128,6 +139,8 @@ void UBCLifeSubsystem::Deinitialize()
 	Handles.Reset();
 	Scenes.Reset();
 	bReady = false;
+	LegendDesk.Reset();
+	WordDesk.Reset();
 	Super::Deinitialize();
 }
 
@@ -177,6 +190,10 @@ void UBCLifeSubsystem::Tick(float DeltaTime)
 		StepPlaces(Step);
 		StepSearchPrompts();
 		StepTips();
+		StepSingers();
+		StepAway();
+		WordDesk->Tick();
+		LegendDesk->Tick();
 		Press(false);
 		PublishDealings();
 	}
@@ -194,6 +211,7 @@ void UBCLifeSubsystem::Tick(float DeltaTime)
 		LastHour = Hour;
 		if (!bFirst)
 		{
+			StepSuccessors();
 			Forget();
 			ThinkOfBetrayal();
 			if (Hour % 24 == 6)
@@ -219,6 +237,13 @@ void UBCLifeSubsystem::RefreshPlayers()
 		if (!PlayerState->FindComponentByClass<UBCLifePlayerComponent>())
 		{
 			UBCLifePlayerComponent* Component = NewObject<UBCLifePlayerComponent>(PlayerState, TEXT("LifePlayer"));
+			Component->SetIsReplicated(true);
+			PlayerState->AddInstanceComponent(Component);
+			Component->RegisterComponent();
+		}
+		if (!PlayerState->FindComponentByClass<UBCLegendPlayerComponent>())
+		{
+			UBCLegendPlayerComponent* Component = NewObject<UBCLegendPlayerComponent>(PlayerState, TEXT("LegendPlayer"));
 			Component->SetIsReplicated(true);
 			PlayerState->AddInstanceComponent(Component);
 			Component->RegisterComponent();

@@ -33,6 +33,10 @@ struct FBCPublicFact
 	/** Cents, or a number of people. */
 	UPROPERTY() int32 Amount = 0;
 	UPROPERTY() uint8 Importance = 0;
+	/** Whoever died of it and is no resident: the first of the dead in the record. */
+	UPROPERTY() FString DeadName;
+	/** Papers whose editors have it: bit 0 dallas, 1 joplin, 2 gibsland, 3 boise_city. */
+	UPROPERTY() uint8 Papers = 0;
 	UPROPERTY() FName Mission;
 	/** A more exact word for the event, as in news.json: vault_blown, mortgages_burned, car_theft, place_shut. */
 	UPROPERTY() FName Detail;
@@ -69,6 +73,10 @@ namespace BCLife
 	/** "Clyde Barrow", from cast.json; the id with capitals if it is not there. */
 	BCLIFE_API FString CastName(const UObject* WorldContext, FName CastId);
 	BCLIFE_API FString PlaceName(const UObject* WorldContext, FName PlaceId);
+	/** The bit of a town in FBCPublicFact::Papers. */
+	inline uint8 PaperBit(FName Town) { return Town == TEXT("joplin") ? 2 : Town == TEXT("gibsland") ? 4 : Town == TEXT("boise_city") ? 8 : 1; }
+	/** Stories that reach an editor like any other news. The rest is written by us. */
+	inline bool IsNews(EBCDeed Deed) { return Deed != EBCDeed::Mission && Deed != EBCDeed::Story && Deed != EBCDeed::Informer && Deed != EBCDeed::Betrayal; }
 	/** The four towns with a newspaper: dallas, joplin, gibsland, boise_city. */
 	BCLIFE_API FName PaperTownAt(const UObject* WorldContext, const FVector& Position);
 	BCLIFE_API FString PaperName(FName PaperTown);

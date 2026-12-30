@@ -162,6 +162,19 @@ FString UBCLifeSubsystem::ExportSave() const
 			Json->SetNumberField(TEXT("fate"), static_cast<int32>(Resident.Fate));
 			Json->SetNumberField(TEXT("until"), RoundShort(Resident.FateUntil));
 		}
+		if (!Resident.AwayWhy.IsNone())
+		{
+			Json->SetStringField(TEXT("away"), Resident.AwayWhy.ToString());
+			Json->SetNumberField(TEXT("awayfor"), RoundShort(Resident.AwayFor));
+			Json->SetBoolField(TEXT("awaymind"), Resident.bAwayByMind);
+		}
+		if (Resident.Generation > 0)
+		{
+			Json->SetNumberField(TEXT("gen"), Resident.Generation);
+			Json->SetStringField(TEXT("gname"), Resident.StandName);
+			Json->SetStringField(TEXT("gline"), Resident.StandLine);
+			Json->SetNumberField(TEXT("gseed"), Resident.StandSeed);
+		}
 		if (Resident.Favour != EBCFavourStage::None)
 		{
 			Json->SetNumberField(TEXT("favour"), static_cast<int32>(Resident.Favour));
@@ -304,12 +317,16 @@ FString UBCLifeSubsystem::ExportSave() const
 	Root->SetArrayField(TEXT("tips"), Calls);
 
 	FValues Prices;
-	for (const TPair<FName, float>& Pair : PriceFactors)
+	for (const TPair<FName, TMap<FName, float>>& Pair : PriceFactors)
 	{
-		const TSharedRef<FJsonObject> Json = MakeShared<FJsonObject>();
-		Json->SetStringField(TEXT("id"), Pair.Key.ToString());
-		Json->SetNumberField(TEXT("f"), RoundShort(Pair.Value));
-		Prices.Add(MakeShared<FJsonValueObject>(Json));
+		for (const TPair<FName, float>& One : Pair.Value)
+		{
+			const TSharedRef<FJsonObject> Json = MakeShared<FJsonObject>();
+			Json->SetStringField(TEXT("id"), Pair.Key.ToString());
+			Json->SetStringField(TEXT("by"), One.Key.ToString());
+			Json->SetNumberField(TEXT("f"), RoundShort(One.Value));
+			Prices.Add(MakeShared<FJsonValueObject>(Json));
+		}
 	}
 	Root->SetArrayField(TEXT("prices"), Prices);
 
@@ -356,7 +373,8 @@ bool UBCLifeSubsystem::ImportSave(const FString& Text)
 			FString Id;
 			if (Value.IsValid() && Value->TryGetObject(Json) && (*Json)->TryGetStringField(TEXT("id"), Id))
 			{
-				PriceFactors.Add(FName(*Id), FMath::Clamp(ReadJsonFloat(**Json, TEXT("f"), 1.f), 0.25f, 3.f));
+				FString By;
+				PriceFactors.FindOrAdd(FName(*Id)).Add((*Json)->TryGetStringField(TEXT("by"), By) ? FName(*By) : FName(TEXT("mission")), FMath::Clamp(ReadJsonFloat(**Json, TEXT("f"), 1.f), 0.25f, 3.f));
 				Places.FindOrAdd(FName(*Id));
 			}
 		}
@@ -413,6 +431,13 @@ bool UBCLifeSubsystem::ImportSave(const FString& Text)
 		Resident.Stage = NAME_None;
 		Resident.Fate = EBCFate::Fine;
 		Resident.FateUntil = 0.f;
+		Resident.AwayWhy = NAME_None;
+		Resident.AwayFor = 0.f;
+		Resident.bAwayByMind = false;
+		Resident.Generation = 0;
+		Resident.StandName.Reset();
+		Resident.StandLine.Reset();
+		Resident.StandSeed = 0;
 		Resident.Favour = EBCFavourStage::None;
 		Resident.FavourBy = NAME_None;
 		Resident.SilentUntil = 0.f;
@@ -463,8 +488,16 @@ bool UBCLifeSubsystem::ImportSave(const FString& Text)
 			}
 		}
 		Resident->Stage = ReadJsonName(Json, TEXT("stage"));
-		Resident->Fate = static_cast<EBCFate>(FMath::Clamp(static_cast<int32>(ReadJsonFloat(Json, TEXT("fate"))), 0, 2));
+		Resident->Fate = static_cast<EBCFate>(FMath::Clamp(static_cast<int32>(ReadJsonFloat(Json, TEXT("fate"))), 0, 3));
+		Resident->AwayWhy = ReadJsonName(Json, TEXT("away"));
+		Resident->AwayFor = ReadJsonFloat(Json, TEXT("awayfor"));
+		Json.TryGetBoolField(TEXT("awaymind"), Resident->bAwayByMind);
 		Resident->FateUntil = ReadJsonFloat(Json, TEXT("until"));
+		Resident->Generation = FMath::Max(0, static_cast<int32>(ReadJsonFloat(Json, TEXT("gen"))));
+		Json.TryGetStringField(TEXT("gname"), Resident->StandName);
+		Json.TryGetStringField(TEXT("gline"), Resident->StandLine);
+		double StandSeed = 0.0;
+		Resident->StandSeed = Json.TryGetNumberField(TEXT("gseed"), StandSeed) ? static_cast<int32>(StandSeed) : 0;
 		Resident->Favour = static_cast<EBCFavourStage>(FMath::Clamp(static_cast<int32>(ReadJsonFloat(Json, TEXT("favour"))), 0, 2));
 		Resident->FavourBy = ReadJsonName(Json, TEXT("by"));
 		Resident->SilentUntil = ReadJsonFloat(Json, TEXT("silent"));
@@ -545,20 +578,15 @@ bool UBCLifeSubsystem::ImportSave(const FString& Text)
 		}
 	});
 
-	TArray<FName> Dead;
 	TArray<FName> Moved;
 	for (const TSharedPtr<FBCResidentState>& Entry : People)
 	{
-		if (!Entry->IsAlive())
-		{
-			Dead.Add(Entry->Data->Id);
-		}
 		if (!Entry->Stage.IsNone())
 		{
 			Moved.Add(FName(*(Entry->Data->Id.ToString() + TEXT(">") + Entry->Stage.ToString())));
 		}
 	}
-	StateComponent->SetDead(Dead);
+	PublishDead();
 	StateComponent->SetMoved(Moved);
 	// Everybody is where the clock says they are, at once.
 	LastPlanHours = -1000.f;

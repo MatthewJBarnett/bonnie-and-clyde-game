@@ -403,6 +403,17 @@ void UBCCombatWorldComponent::SetFriendlyFire(bool bEnabled)
 	}
 }
 
+FString UBCCombatWorldComponent::WriteSave() const
+{
+	return bFriendlyFire ? TEXT("friendlyfire=1") : TEXT("friendlyfire=0");
+}
+
+void UBCCombatWorldComponent::ReadSave(const FString& Text, int32 Version)
+{
+	// Games from before the switch have no section and keep the default.
+	SetFriendlyFire(Text != TEXT("friendlyfire=0"));
+}
+
 float UBCCombatWorldComponent::GetGasRadius(const FBCHazard& Gas, double Time) const
 {
 	return Gas.Radius * FMath::Clamp(0.35f + static_cast<float>(Time - Gas.Start) * 0.25f, 0.f, 1.f);

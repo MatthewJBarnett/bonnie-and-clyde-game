@@ -2,6 +2,7 @@
 
 bc/world.py calls populate() after landscape and roads. Safe to run again: it removes what it made before.
 From the console, for one place only:  from bc import world_buildings; world_buildings.build(only='dallas_bank')
+bc/world.py raises the map in chunks, one town or a quarter of the countryside at a time, so that a stopped build goes on where it was.
 
 The plan itself is pure Python and can be checked without Unreal:  python3 Content/Python/bc/world_buildings_check.py
 """
@@ -40,6 +41,10 @@ SHINING = {'window_lit', 'bulb', 'shade', 'neon_red', 'neon_blue', 'neon_gold', 
 GLASS = {'glass', 'glass_prism', 'glass_amber'}
 
 EAL = unreal.EditorAssetLibrary
+# How towns are seen from beyond the loaded map: 'hlod' (distant models made afterwards), 'grid' (walls and roofs load up to 5 km), or None. Set by bc/world.py.
+FAR = dict(mode=None, layer=None)
+SKYLINE_GRID, SKYLINE_CELL, SKYLINE_RANGE = 'Skyline', 51200, 500000
+_plan = None
 
 
 def _reload():
@@ -88,11 +93,15 @@ class Assets:
         mesh = mat.load(path)
         if not mesh:
             mesh = EAL.duplicate_asset(CUBE.split('.')[0], path)
-            system = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
-            settings = system.get_nanite_settings(mesh)
-            settings.set_editor_property('enabled', True)
-            system.set_nanite_settings(mesh, settings, True)
-            EAL.save_loaded_asset(mesh, False)
+            # In a commandlet there is no mesh editor subsystem. The property does the same, and a box without Nanite is still a box.
+            if mesh:
+                try:
+                    settings = mesh.get_editor_property('nanite_settings')
+                    settings.set_editor_property('enabled', True)
+                    mesh.set_editor_property('nanite_settings', settings)
+                except Exception as problem:
+                    unreal.log_warning('world_buildings: the box stays without Nanite: %s' % problem)
+                EAL.save_loaded_asset(mesh, False)
         return mesh
 
     def model(self, name):
@@ -130,7 +139,11 @@ class Assets:
         row = self.slots.get(slot)
         if slot.startswith('atlas:'):
             # A page of signs, see "Signs" in docs/unreal/performance.md.
-            out = mat.load('%s/Materials/MI_Signs_%s' % (OWN, slot.partition(':')[2]))
+            page = slot.partition(':')[2]
+            out = mat.load('%s/Materials/MI_Signs_%s' % (OWN, page))
+            if out is None:
+                from bc import brands
+                out = brands.material(page)
         elif slot in GLASS or slot in SHINING or (row and not row.get('base_color')):
             out = self.painted(slot, tint)
         elif row:
@@ -157,17 +170,19 @@ class Assets:
         self.made[key] = out
         return out
 
-    def painted(self, slot, tint=None):
+    def painted(self, slot, tint=None, room=None):
         """The kit's own material for a slot, in another colour, or with its lamp under our control."""
         shared = tint is True
-        key = ('painted', slot, tint)
+        # room: the height of the lamp in a made-up room behind windows. Its walls then shine back what the lamp would throw on them.
+        room = None if slot in SHINING or slot in GLASS or not self.by_instance['Kit'] else room
+        key = ('painted', slot, tint, room)
         if key in self.made:
             return self.made[key]
         base = mat.load('%s/buildings/Materials/MI_%s' % (ART, slot))
         out = base
-        if base and (tint or slot in SHINING):
+        if base and (tint or room or slot in SHINING):
             row = self.slots.get(slot, {})
-            path = '%s/Materials/MI_%s%s' % (OWN, slot, '_instance' if shared else '_' + tint if tint else '_lamp')
+            path = '%s/Materials/MI_%s%s%s' % (OWN, slot, '' if room and not tint else '_instance' if shared else '_' + tint if tint else '_lamp', '_room%d' % room if room else '')
             vectors, scalars, switches = {}, {}, {}
             if shared:
                 switches = {'InstanceTint': True, 'InstanceTintAll': bool(row.get('tint_all'))}
@@ -176,6 +191,9 @@ class Assets:
                 vectors['TintAll' if row.get('tint_all') else 'Tint'] = tint
             if slot in SHINING:
                 scalars['FollowNight'] = 0.0
+            if room:
+                switches['RoomLit'] = True
+                vectors['RoomLamp'] = (-140.0, 0.0, float(room))
             try:
                 out = mat.instance(path, base, scalars=scalars, vectors=vectors, switches=switches)
             except RuntimeError as e:
@@ -184,7 +202,7 @@ class Assets:
         self.made[key] = out
         return out
 
-    def overrides(self, mesh, swap, tint, instanced=False):
+    def overrides(self, mesh, swap, tint, instanced=False, room=None):
         """Materials for a component of this mesh: one entry per slot, None where the mesh keeps its own."""
         out, any_ = [], False
         for s in mesh.get_editor_property('static_materials'):
@@ -193,7 +211,7 @@ class Assets:
             colour = (tint or {}).get(wanted) if isinstance(tint, dict) else None
             if instanced and colour and self.instance_slot(wanted):
                 colour = True
-            m = self.painted(wanted, colour) if wanted != slot or colour or wanted in SHINING else None
+            m = self.painted(wanted, colour, room) if wanted != slot or colour or room or wanted in SHINING else None
             any_ = any_ or m is not None
             out.append(m)
         return out if any_ else []
@@ -201,6 +219,52 @@ class Assets:
 
 PHYSICAL = dict(brick_red='Brick', brick_brown='Brick', brick_buff='Brick', brick_white='Brick', mortar='Stone', stone='Stone', stone_dark='Stone', fieldstone='Stone', terracotta='Brick', concrete='Stone', plaster='Plaster', wallpaper='Plaster', stucco='Plaster', marble='Stone', hextile='Stone', lino='Wood',
                 iron='Metal', galv='Metal', rusttin='Metal', copper='Metal', metal_trim='Metal', tin_ceiling='Metal', tar='Asphalt', asphalt='Asphalt', claytile='Brick', canvas='Cloth', canvas_b='Cloth', curtain='Cloth')
+
+
+def chunk_of(town, x, y):
+    """The part of the map that is raised in one go: a town, or a quarter of the countryside."""
+    return town if town and town != 'country' else 'country_%s%s' % ('n' if x >= 0 else 's', 'e' if y >= 0 else 'w')
+
+
+def chunks():
+    """All of them, small towns first."""
+    count = {}
+    for lot in plan()['lots']:
+        key = chunk_of(lot['town'], lot['x'], lot['y'])
+        count[key] = count.get(key, 0) + 1
+    return sorted(count, key=lambda k: (k.startswith('country'), count[k], k))
+
+
+def plan(again=False):
+    """The checked plan of all buildings. It takes a minute, so it is kept for the next chunk."""
+    global _plan
+    if _plan is None or again:
+        _reload()
+        data = world_buildings_compile.world()
+        errors, _ = world_buildings_check.check(data)
+        if errors:
+            for e in errors[:40]:
+                unreal.log_warning('world_buildings: ' + e)
+            raise RuntimeError('the building plan has %d mistakes; run world_buildings_check.py' % len(errors))
+        _plan = data
+    return _plan
+
+
+def imported(catalog):
+    """Models that are in the lists but not on this computer count as not made, so that boxes stand there instead of nothing."""
+    here = {}
+    gone = 0
+    for name, row in list(catalog.rows.items()):
+        area = row.get('area', 'buildings')
+        if area not in here:
+            folder = '%s/%s' % (ART, area)
+            here[area] = {q.rsplit('/', 1)[1].split('.')[0] for q in EAL.list_assets(folder, recursive=False, include_folder=False)} if EAL.does_directory_exist(folder) else set()
+        if 'DA_' + name not in here[area]:
+            del catalog.rows[name]
+            gone += 1
+    if gone:
+        unreal.log_warning('world_buildings: %d models of the lists are not imported here, plain boxes stand in; %d are' % (gone, len(catalog.rows)))
+    return catalog
 
 
 def _transform(x, y, z, yaw=0.0, pitch=0.0, roll=0.0, s=(1.0, 1.0, 1.0)):
@@ -258,13 +322,14 @@ class Batch:
             if skip_doors and top.startswith('door'):
                 continue
             where = unreal.MathLibrary.compose_transforms(rest, at)
-            materials = self.assets.overrides(mesh, r.get('swap'), r.get('tint'), True)
+            lamp = self.assets.catalog.sockets(name, 'lamp') if name.startswith('room') else ()
+            materials = self.assets.overrides(mesh, r.get('swap'), r.get('tint'), True, round(lamp[0][3] * 100) if lamp else None)
             pane = clear and top.startswith('window')
             # Sashes and their glass: the glass stops people until it breaks, the wood never does.
             collision = 'BCGlass' if pane else None if clear or top.startswith('window') else r.get('c')
             how = 'near' if pane and layer != 'interior' else body if collision else ''
             to = panes if panes is not None and how == 'near' else self
-            data = colours(r.get('tint')) if any(m and m.get_name().endswith('_instance') for m in materials) else []
+            data = colours(r.get('tint')) if any(m and '_instance' in m.get_name() for m in materials) else []
             to._put(mesh, materials, r.get('g'), collision, ('BCBreak.Window',) if pane else ('BCBreak.Crate',) if name in ('crate', 'barrel') and r.get('c') else (), min(cull or GLASS_CULL, GLASS_CULL) if clear else cull, r.get('shadow', True) and not clear, where, how, data)
 
     def build(self, part):
@@ -298,6 +363,9 @@ class Builder:
         self.count = dict(parts=0, doors=0, lamps=0, instances=0, components=0)
         self.pools = {}
         self.pooling = True
+        # The chunk that is being raised, part of labels and tags.
+        self.chunk = None
+        self.far = unreal.BCBuildingPart.make_interior_grid(SKYLINE_GRID, SKYLINE_CELL, SKYLINE_RANGE) if FAR['mode'] == 'grid' else False
         # Naming a grid that does not exist would leave the actors out of the game.
         self.grid = unreal.BCBuildingPart.make_interior_grid(INTERIOR_GRID, INTERIOR_CELL, INTERIOR_RANGE)
         if not self.grid:
@@ -307,11 +375,25 @@ class Builder:
         actor = self.actors.spawn_actor_from_class(cls, at.translation, at.rotation.rotator())
         actor.set_actor_label(label, False)
         actor.set_folder_path('%s/%s' % (FOLDER, folder))
-        actor.set_editor_property('tags', [unreal.Name(TAG)])
+        actor.set_editor_property('tags', self.tags())
         actor.set_editor_property('is_spatially_loaded', True)
         if indoors and self.grid:
             actor.set_editor_property('runtime_grid', INTERIOR_GRID)
         return actor
+
+    def tags(self, *more):
+        return [unreal.Name(t) for t in (TAG, *(['BCChunk:' + self.chunk] if self.chunk else []), *more)]
+
+    def distant(self, actor):
+        """Walls and roofs of a town, seen beyond the loaded map."""
+        if FAR['mode'] == 'hlod' and FAR['layer']:
+            try:
+                actor.set_editor_property('hlod_layer', FAR['layer'])
+            except Exception as e:
+                FAR['mode'] = None
+                unreal.log_warning('world_buildings: towns will not be seen from afar: %s' % e)
+        elif self.far:
+            actor.set_editor_property('runtime_grid', SKYLINE_GRID)
 
     def part(self, rows, lamps, at, label, folder, layer, building=None, lamp_habit='home', boarded=False, skip_doors=()):
         if not rows and not lamps:
@@ -393,8 +475,10 @@ class Builder:
         for (layer, i, j), (batch, at, town) in sorted(self.pools.items()):
             if not batch.groups:
                 continue
-            actor = self.spawn(unreal.BCBuildingPart, _transform(*at), 'Town_%s_%d_%d' % (layer, i, j), town, layer == 'interior')
+            actor = self.spawn(unreal.BCBuildingPart, _transform(*at), 'Town_%s_%d_%d%s' % (layer, i, j, '_' + self.chunk if self.chunk else ''), town, layer == 'interior')
             actor.set_editor_property('layer', unreal.BCBuildingLayer.INTERIOR if layer == 'interior' else unreal.BCBuildingLayer.SHELL)
+            if layer != 'interior':
+                self.distant(actor)
             self.count['components'] += batch.build(actor)
             self.count['parts'] += 1
         self.pools.clear()
@@ -418,7 +502,7 @@ class Builder:
                 inner_frames.append(dict(f, layer='inner'))
         rnd = world_buildings_lots.seeded('lamps', b.id)
         for l in b.lights:
-            l['shift'] = round(rnd.random(), 3)
+            l.setdefault('shift', round(rnd.random(), 3))
         moving = {d['model'][0] for d in doors if d['whole'] and d['model']}
 
         def still(r):
@@ -437,6 +521,8 @@ class Builder:
         actor.set_editor_property('building_id', b.id)
         actor.set_editor_property('habit', habit(lamps_as))
         actor.set_editor_property('boarded', bool(b.spec.get('boarded')))
+        if b.lot['loc']:
+            self.distant(actor)
         batch = Batch(self.assets)
         for r in batch_rows:
             # Doors that belong to a shopfront or a frame are actors of their own.
@@ -452,12 +538,12 @@ class Builder:
             for m in b.markers:
                 if m['t'] == 'bed' and m.get('role') == 'prisoner':
                     cell = self.spawn(unreal.TargetPoint, unreal.MathLibrary.compose_transforms(_transform(m['x'], m['y'], m['z'] - 0.4, m['r']), at), 'Cell_%s_%s' % (b.id, m['id']), folder)
-                    cell.set_editor_property('tags', [unreal.Name(TAG), unreal.Name('JailCell_' + b.lot['loc'])])
+                    cell.set_editor_property('tags', self.tags('JailCell_' + b.lot['loc']))
 
 
-def clear(only=None):
+def clear(only=None, chunk=None):
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-    old = [a for a in actors.get_all_level_actors() if a.actor_has_tag(TAG)]
+    old = [a for a in actors.get_all_level_actors() if a.actor_has_tag(TAG) and (not chunk or a.actor_has_tag('BCChunk:' + chunk))]
     if only:
         old = [a for a in old if a.get_actor_label().replace('Door_', '', 1).replace('Cell_', '', 1).startswith(only)]
     if old:
@@ -465,34 +551,47 @@ def clear(only=None):
     return len(old)
 
 
-def populate(ctx=None, only=None):
-    """Builds everything, or the lots whose id starts with `only`."""
-    _reload()
-    data = world_buildings_compile.world()
-    errors, _ = world_buildings_check.check(data)
-    if errors:
-        for e in errors[:40]:
-            unreal.log_warning('world_buildings: ' + e)
-        raise RuntimeError('the building plan has %d mistakes; run world_buildings_check.py' % len(errors))
-    if not only:
+def populate(ctx=None, only=None, chunk=None, area=None):
+    """Builds everything. only: the lots whose id starts with this (a text or several). chunk: one town or quarter, see chunks().
+    area: (min x, min y, max x, max y) in centimetres, for a map that is a part of the world."""
+    # One lot of a list, or one chunk after another: the plan of a minute ago will do.
+    data = plan(again=not chunk and (not only or isinstance(only, str) or len(only) > 1))
+    if not only and not chunk and not area:
         world_buildings_check.write(data)
-    log('removed %d old actors' % clear(only))
+    log('removed %d old actors' % clear(only, chunk))
 
-    assets = Assets(world_buildings_pieces.Catalog())
+    # A long list of lots is a small town: its houses share their components as on the whole map.
+    town = not only or (not isinstance(only, str) and len(only) > 20)
+    label = only if isinstance(only, str) else 'Part' if only else chunk
+
+    def wanted(x, y, town_, lot=None):
+        if only:
+            return bool(lot) and lot.startswith(only)
+        if area:
+            return area[0] <= x * 100.0 <= area[2] and area[1] <= y * 100.0 <= area[3]
+        return not chunk or chunk_of(town_, x, y) == chunk
+
+    assets = Assets(imported(world_buildings_pieces.Catalog()))
     if not assets.catalog.rows:
-        unreal.log_warning('world_buildings: SourceArt has no catalogs yet; everything is made of boxes')
+        unreal.log_warning('world_buildings: no model has been imported yet; everything is made of boxes')
     maker = Builder(assets)
-    maker.pooling = not only
-    buildings = [b for b in data['buildings'] if not only or b.lot['id'].startswith(only)]
+    maker.pooling = town
+    maker.chunk = chunk
+    lots = {l['id']: l for l in data['lots']}
+    # By the lot, not by the house: what belongs together is raised together.
+    buildings = [b for b in data['buildings'] if wanted(b.lot['x'], b.lot['y'], b.lot['town'], b.lot['id'])]
     street, wires = ([], []) if only else world_buildings_town.dress(data)
     cells = {}
     for p in data['props']:
-        if not only or p['lot'].startswith(only):
+        lot = lots[p['lot']]
+        if wanted(lot['x'], lot['y'], lot['town'], lot['id']):
             cells.setdefault((int(p['x'] // CELL), int(p['y'] // CELL)), ([], []))[0].append(p)
     for p in street:
-        cells.setdefault((int(p['x'] // CELL), int(p['y'] // CELL)), ([], []))[0].append(p)
+        if wanted(p['x'], p['y'], p.get('town')):
+            cells.setdefault((int(p['x'] // CELL), int(p['y'] // CELL)), ([], []))[0].append(p)
     for w in wires:
-        cells.setdefault((int(w['x'] // CELL), int(w['y'] // CELL)), ([], []))[1].append(w)
+        if wanted(w['x'], w['y'], w.get('town')):
+            cells.setdefault((int(w['x'] // CELL), int(w['y'] // CELL)), ([], []))[1].append(w)
 
     failed = []
     with unreal.ScopedSlowTask(len(buildings) + len(cells), 'Raising the towns') as task:
@@ -515,15 +614,20 @@ def populate(ctx=None, only=None):
             rows, lamps = world_buildings_pieces.outdoors(props, spans, assets.catalog, key)
             for r in rows + lamps:
                 r['x'], r['y'], r['z'] = r['x'] - x, r['y'] - y, r['z'] - z
-            maker.part(rows, lamps, _transform(x, y, z), '%s_yard_%d_%d' % (only, *key) if only else 'Yard_%d_%d' % key, 'yards', 'YARD', lamp_habit='street')
+            maker.part(rows, lamps, _transform(x, y, z), '%s_yard_%d_%d' % (label, *key) if label else 'Yard_%d_%d' % key, 'yards', 'YARD', lamp_habit='street')
     log('%(parts)d parts with %(components)d components and %(instances)d pieces, %(doors)d doors, %(lamps)d lamps' % maker.count)
     if assets.lost:
         unreal.log_warning('world_buildings: not imported: ' + ', '.join('%s (%d)' % q for q in sorted(assets.lost.items())[:60]))
     missing = sorted(assets.catalog.missing.items(), key=lambda q: -q[1])[:30]
     if missing:
         log('still made of boxes: ' + ', '.join('%s (%d)' % q for q in missing))
+    maker.count['failed'] = len(failed)
     if failed:
-        raise RuntimeError('%d buildings failed: %s' % (len(failed), ' | '.join(failed[:20])))
+        text = '%d buildings failed: %s' % (len(failed), ' | '.join(failed[:20]))
+        if not chunk or len(failed) * 4 > len(buildings):
+            raise RuntimeError(text)
+        # The rest of the town is worth keeping.
+        unreal.log_error('world_buildings: ' + text)
     return maker.count
 
 

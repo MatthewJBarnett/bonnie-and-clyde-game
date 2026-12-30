@@ -7,10 +7,12 @@
 #include "BCAppearanceComponent.h"
 #include "BCCharacterSettings.h"
 #include "BCCharacterTags.h"
+#include "BCCharacterTools.h"
 #include "BCCollision.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCFaceComponent.h"
+#include "BCLog.h"
 #include "BCPartyComponent.h"
 #include "BCPlayerController.h"
 #include "Camera/PlayerCameraManager.h"
@@ -20,12 +22,14 @@
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "MotionWarpingComponent.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 #include "PhysicsEngine/PhysicalAnimationComponent.h"
+#include "PhysicsEngine/PhysicsAsset.h"
 
 namespace
 {
@@ -36,6 +40,10 @@ namespace
 	const FName FullBodySlot(TEXT("DefaultSlot"));
 	const FName UpperBodySlot(TEXT("UpperBody"));
 	const FName WarpTarget(TEXT("Target"));
+	/** To the door before the clip needs the hand there. */
+	constexpr float DoorSeconds = 0.2f;
+	/** Until both feet are on the ground beside the car. */
+	constexpr float ClimbOutSeconds = 0.8f;
 
 	uint8 AngleToByte(double Degrees)
 	{
@@ -111,6 +119,8 @@ void ABCCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, HoldStance, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, SpeedScaleRep, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bLocked, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, Helpless, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, Dragging, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bPlayerSide, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bFreeVault, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bLimps, Params);
@@ -189,6 +199,8 @@ void ABCCharacter::Tick(float DeltaSeconds)
 
 	ResolveSeat();
 	WatchCondition();
+	TickBoard();
+	TickHelpless(DeltaSeconds);
 
 	if (HasAuthority())
 	{
@@ -211,6 +223,7 @@ void ABCCharacter::Tick(float DeltaSeconds)
 		TickRagdoll(DeltaSeconds);
 	}
 	TickHitPhysics(DeltaSeconds);
+	WatchFooting(DeltaSeconds);
 
 	if (IsLocallyControlled() && BCMovement->IsBCMode(EBCMoveMode::Cover))
 	{
@@ -231,6 +244,11 @@ void ABCCharacter::ServerTick(float DeltaSeconds)
 	{
 		WarpUntil = 0.f;
 		BCMovement->bIgnoreClientMovementErrorChecksAndCorrection = false;
+	}
+	if (Board.bActive && !Board.bLeaving && !bLocked && !Seat.Vehicle)
+	{
+		// The car no longer holds them at the door and they do not sit either: called off.
+		StopClip(ClipRep.Clip);
 	}
 
 	IBCCombatantInterface* Combatant = GetCombatant();
@@ -425,10 +443,17 @@ void ABCCharacter::WatchCondition()
 		Down.Start = Now;
 		Down.End = Now + UBCCharacterSettings::Get().BleedOutSeconds;
 		SetEmotion(EBCEmotion::Pain);
+		ResetHelpless();
+		UBCInteractionServiceBase* Things = IsPlayerControlled() ? UBCInteractionServiceBase::Get(this) : nullptr;
+		if (Things)
+		{
+			Things->Notify(this, NSLOCTEXT("BCCharacter", "DownHelp", "You can crawl. Hold jump to press the wound, melee calls, order points, throw tosses your rounds, and a pistol still fires"), false);
+		}
 	}
 	else if (Old == EBCCondition::Down || New == EBCCondition::Dead)
 	{
 		Down = FBCDownRep();
+		ResetHelpless();
 		SetEmotion(EBCEmotion::Neutral);
 	}
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Down, this);
@@ -671,12 +696,12 @@ void ABCCharacter::EndSpecial()
 
 bool ABCCharacter::CanAct() const
 {
-	return Condition == EBCCondition::Able && !ActiveSeat.Vehicle && !bRagdoll && !bLocked && !bHoldForGround;
+	return Condition == EBCCondition::Able && !ActiveSeat.Vehicle && !bRagdoll && !bLocked && !bHoldForGround && !IsClimbingOut();
 }
 
 float ABCCharacter::GetSpeedScale() const
 {
-	if (bLocked || Condition == EBCCondition::Surrendered || Condition == EBCCondition::KnockedOut || Condition == EBCCondition::Dead)
+	if (bLocked || IsClimbingOut() || Condition == EBCCondition::Surrendered || Condition == EBCCondition::KnockedOut || Condition == EBCCondition::Dead)
 	{
 		return 0.f;
 	}
@@ -865,7 +890,13 @@ void ABCCharacter::OnMovementModeChanged(EMovementMode PreviousMode, uint8 Previ
 
 void ABCCharacter::OnBodyReady()
 {
-	bPhysicsReady = GetMesh()->GetPhysicsAsset() != nullptr;
+	// A body made of two hands cannot fall over: it would turn the person upside down for good.
+	const UPhysicsAsset* Physics = GetMesh()->GetPhysicsAsset();
+	bPhysicsReady = UBCCharacterTools::IsWholePerson(Physics);
+	if (Physics && !bPhysicsReady)
+	{
+		UE_LOG(LogBC, Warning, TEXT("%s has physics for a part of the body only, and does not fall over. Run bc/characters.py again."), *Look.CastId.ToString());
+	}
 	if (ClipRep.Serial != 0 && !ClipRep.Clip.IsNone())
 	{
 		PlayClipLocal(false);
@@ -959,7 +990,6 @@ void ABCCharacter::StopRagdoll()
 	}
 	bRagdoll = false;
 	USkeletalMeshComponent* Body = GetMesh();
-	const ABCCharacter* Default = GetDefault<ABCCharacter>(GetClass());
 
 	const FVector Hips = Body->GetBoneLocation(HipsBone);
 	const FVector Neck = Body->GetBoneLocation(NeckBone);
@@ -978,6 +1008,23 @@ void ABCCharacter::StopRagdoll()
 		}
 	}
 
+	PutBodyBack();
+
+	if (!ActiveSeat.Vehicle)
+	{
+		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+		if (!bHoldForGround && GetLocalRole() != ROLE_SimulatedProxy)
+		{
+			BCMovement->SetMovementMode(MOVE_Falling);
+		}
+	}
+}
+
+void ABCCharacter::PutBodyBack()
+{
+	USkeletalMeshComponent* Body = GetMesh();
+	const ABCCharacter* Default = GetDefault<ABCCharacter>(GetClass());
+	HitPhysicsTime = 0.f;
 	Body->SetSimulatePhysics(false);
 	Body->SetAllBodiesSimulatePhysics(false);
 	Body->SetPhysicsBlendWeight(0.f);
@@ -989,14 +1036,85 @@ void ABCCharacter::StopRagdoll()
 		Home.Z += Default->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight() - GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
 	}
 	Body->SetRelativeLocationAndRotation(Home, Default->GetMesh()->GetRelativeRotation());
+}
 
-	if (!ActiveSeat.Vehicle)
+bool ABCCharacter::IsUnderGround(const FVector& Point) const
+{
+	// Nothing solid within reach below, and something solid above: that is the world seen from underneath.
+	FHitResult Hit;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCFooting), false, this);
+	return !GetWorld()->LineTraceSingleByChannel(Hit, Point + FVector(0.0, 0.0, 20.0), Point - FVector(0.0, 0.0, 3000.0), ECC_WorldStatic, Params)
+		&& GetWorld()->LineTraceSingleByChannel(Hit, Point + FVector(0.0, 0.0, 30000.0), Point + FVector(0.0, 0.0, 10.0), ECC_WorldStatic, Params);
+}
+
+void ABCCharacter::WatchFooting(float DeltaSeconds)
+{
+	FootingTime += DeltaSeconds;
+	if (FootingTime < 0.4f)
 	{
-		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-		if (!bHoldForGround && GetLocalRole() != ROLE_SimulatedProxy)
+		return;
+	}
+	const float Passed = FootingTime;
+	FootingTime = 0.f;
+	if (ActiveSeat.Vehicle || GetAttachParentActor() || bHoldForGround)
+	{
+		LostTime = 0.f;
+		return;
+	}
+
+	USkeletalMeshComponent* Body = GetMesh();
+	const bool bHasHips = Body->GetBoneIndex(HipsBone) != INDEX_NONE;
+	if (bRagdoll)
+	{
+		// Fell through the floor: lift the body onto it again. The capsule was above it a moment ago.
+		const FVector Hips = bHasHips ? Body->GetBoneLocation(HipsBone) : GetActorLocation();
+		const double Top = FMath::Max(GetActorLocation().Z, Hips.Z + 60.0);
+		FHitResult Floor;
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(BCFooting), false, this);
+		if (bHasHips && GetWorld()->LineTraceSingleByChannel(Floor, FVector(Hips.X, Hips.Y, Top), Hips, ECC_WorldStatic, Params) && !Floor.bStartPenetrating && Floor.ImpactPoint.Z > Hips.Z + 25.0)
 		{
-			BCMovement->SetMovementMode(MOVE_Falling);
+			Body->SetAllPhysicsPosition(Floor.ImpactPoint + FVector(0.0, 0.0, 30.0));
+			Body->SetAllPhysicsLinearVelocity(FVector::ZeroVector);
 		}
+	}
+	else if (bHasHips && HitPhysicsTime <= 0.f && !Board.bActive && GetWorld()->GetTimeSeconds() - Board.Ended > 1.0)
+	{
+		// Nobody simulates now, so the hips are near the capsule and the mesh hangs where the class puts it.
+		const double Off = FVector::Dist(Body->GetBoneLocation(HipsBone), GetActorLocation());
+		const FVector Up = Body->GetUpVector();
+		if (Off > 160.0 || Up.Z < 0.7 || Body->IsSimulatingPhysics(HipsBone))
+		{
+			PutBodyBack();
+		}
+	}
+
+	if (!HasAuthority())
+	{
+		return;
+	}
+	if (BCMovement->IsMovingOnGround() && Condition == EBCCondition::Able)
+	{
+		SafePlace = GetActorLocation();
+		bSafeKnown = true;
+		LostTime = 0.f;
+		return;
+	}
+	const bool bLost = !BCMovement->IsBCMode(EBCMoveMode::Swim) && (BCMovement->IsFalling() || bRagdoll) && IsUnderGround(GetActorLocation());
+	LostTime = bLost ? LostTime + Passed : 0.f;
+	if (LostTime > 0.7f)
+	{
+		LostTime = 0.f;
+		FVector Place;
+		if (!FindGround(FVector(GetActorLocation().X, GetActorLocation().Y, GetActorLocation().Z + 30000.0), Place))
+		{
+			if (!bSafeKnown)
+			{
+				return;
+			}
+			Place = SafePlace;
+		}
+		UE_LOG(LogBC, Warning, TEXT("%s was under the ground and is put back"), *GetName());
+		TeleportCharacter(bSafeKnown && FVector::DistSquared2D(SafePlace, Place) < FMath::Square(3000.0) ? SafePlace : Place, GetActorRotation());
 	}
 }
 
@@ -1069,7 +1187,10 @@ void ABCCharacter::OnCombatAction(EBCCombatAction Action, FName Weapon, float Se
 
 	switch (Action)
 	{
-	case EBCCombatAction::Fire: AddRecoilPose(HoldStance == EBCHoldStance::LongGun ? 0.9f : 0.6f); break;
+	case EBCCombatAction::Fire:
+		AddRecoilPose(HoldStance == EBCHoldStance::LongGun ? 0.9f : 0.6f);
+		LastShotDown = Condition == EBCCondition::Down ? GetWorld()->GetTimeSeconds() : LastShotDown;
+		break;
 	case EBCCombatAction::Reload: Try(TEXT("reload_") + WeaponName, TEXT("reload"), true); break;
 	case EBCCombatAction::ReloadRound: Try(TEXT("reload_round_") + WeaponName, TEXT("reload_round"), true); break;
 	case EBCCombatAction::Equip: Try(TEXT("equip_") + WeaponName, TEXT("equip"), true); break;
@@ -1137,12 +1258,27 @@ void ABCCharacter::PlayClip(FName Clip, bool bUpperBody, bool bLoop, float Rate)
 		}
 		return;
 	}
+	if (IsBoardClip(Clip))
+	{
+		// Only when they really stand at the door: behind the car or on its other side the way out of the seat would lead through the metal.
+		const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(LeftVehicle.Get());
+		if (!Car || FVector::DistSquared2D(Car->GetDoorTransform(LeftSeat).GetLocation(), GetActorLocation()) > FMath::Square(75.0))
+		{
+			return;
+		}
+	}
 	ClipRep.Clip = Clip;
 	++ClipRep.Serial;
 	ClipRep.Serial = ClipRep.Serial == 0 ? 1 : ClipRep.Serial;
 	ClipRep.bUpperBody = bUpperBody;
 	ClipRep.bLoop = bLoop;
 	ClipRep.bWarp = false;
+	ClipRep.Vehicle = nullptr;
+	if (IsBoardClip(Clip))
+	{
+		ClipRep.Vehicle = LeftVehicle.Get();
+		ClipRep.VehicleSeat = static_cast<uint8>(LeftSeat);
+	}
 	ClipRep.Rate = FMath::Clamp(Rate, 0.1f, 5.f);
 	ClipRep.StartTime = GetServerTime();
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, ClipRep, this);
@@ -1161,6 +1297,20 @@ void ABCCharacter::PlayWarpedClip(FName Clip, const FTransform& Target, float Ra
 	ClipRep.bUpperBody = false;
 	ClipRep.bLoop = false;
 	ClipRep.bWarp = true;
+	ClipRep.Vehicle = nullptr;
+	if (IsBoardClip(Clip))
+	{
+		// The target is a seat; whose, the vehicle there knows.
+		const UBCVehicleServiceBase* Service = UBCVehicleServiceBase::Get(this);
+		APawn* Car = Service ? Service->FindVehicle(Target.GetLocation(), 600.f) : nullptr;
+		const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(Car);
+		const int32 Place = Vehicle ? Vehicle->FindSeatOf(this) : INDEX_NONE;
+		if (Place != INDEX_NONE)
+		{
+			ClipRep.Vehicle = Car;
+			ClipRep.VehicleSeat = static_cast<uint8>(Place);
+		}
+	}
 	ClipRep.WarpLocation = Target.GetLocation();
 	ClipRep.WarpRotation = Target.Rotator();
 	ClipRep.Rate = FMath::Clamp(Rate, 0.1f, 5.f);
@@ -1218,6 +1368,12 @@ void ABCCharacter::PlayClipLocal(bool bFresh)
 		Anim->Montage_Stop(0.25f);
 	}
 	PlayingClip = ClipRep.Clip;
+	if (IsBoardClip(ClipRep.Clip))
+	{
+		StartBoard(bFresh ? 0.f : GetServerTime() - ClipRep.StartTime);
+		return;
+	}
+	EndBoard();
 	if (ClipRep.Clip.IsNone())
 	{
 		return;
@@ -1229,6 +1385,123 @@ void ABCCharacter::PlayClipLocal(bool bFresh)
 	// The latency itself is not worth skipping frames for; a late joiner starts where the clip is now.
 	const float Age = bFresh ? 0.f : GetServerTime() - ClipRep.StartTime;
 	PlayLocal(ClipRep.Clip, ClipRep.bUpperBody, ClipRep.bLoop, ClipRep.Rate, Age > 0.5f ? Age : 0.f);
+}
+
+// ---------------------------------------------------------------- between door and seat
+
+bool ABCCharacter::IsBoardClip(FName Clip)
+{
+	const FString Name = Clip.ToString();
+	return Name.StartsWith(TEXT("enter_car")) || Name.StartsWith(TEXT("exit_car"));
+}
+
+void ABCCharacter::StartBoard(float Age)
+{
+	const FString Name = ClipRep.Clip.ToString();
+	const bool bLeaving = Name.StartsWith(TEXT("exit"));
+	const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(ClipRep.Vehicle.Get());
+	// Somebody who joins later finds them seated or gone.
+	if (!Vehicle || Age > 1.4f || (!bLeaving && Seat.Vehicle) || Condition != EBCCondition::Able || bRagdoll)
+	{
+		EndBoard();
+		return;
+	}
+	const AActor* Car = ClipRep.Vehicle.Get();
+	const FTransform DoorAt = Vehicle->GetDoorTransform(ClipRep.VehicleSeat);
+	const FVector SeatAt = Vehicle->GetSeatTransform(ClipRep.VehicleSeat).GetLocation();
+	const EBCSeatRole Role = Vehicle->GetSeatRole(ClipRep.VehicleSeat);
+	const double Way = FVector::Dist2D(DoorAt.GetLocation(), SeatAt);
+	const double Height = SeatAt.Z - DoorAt.GetLocation().Z;
+	if ((Role != EBCSeatRole::Driver && Role != EBCSeatRole::Passenger) || Way < 95.0 || Way > 230.0 || Height < 50.0 || Height > 128.0)
+	{
+		// Saddles, truck beds and running boards are not reached through a car door.
+		EndBoard();
+		return;
+	}
+	Board.bActive = true;
+	Board.bLeaving = bLeaving;
+	Board.bLeftSide = !Name.EndsWith(TEXT("_r"));
+	Board.Clip = ClipRep.Clip;
+	Board.Vehicle = ClipRep.Vehicle.Get();
+	Board.Seat = ClipRep.VehicleSeat;
+	// The latency itself is not worth skipping frames for.
+	Board.Start = GetWorld()->GetTimeSeconds() - (Age > 0.5f ? Age : 0.f);
+	Board.From = GetActorLocation();
+	Board.FromYaw = static_cast<float>(GetActorRotation().Yaw);
+	if (bLeaving)
+	{
+		return;
+	}
+	// The vehicle knows the door of the seat. A clip for the other side means: in by the near door and across the bench.
+	const FTransform& CarAt = Car->GetActorTransform();
+	FVector Local = CarAt.InverseTransformPosition(DoorAt.GetLocation());
+	float Yaw = static_cast<float>(DoorAt.Rotator().Yaw);
+	if (FMath::Abs(Local.Y) > 20.0 && (Local.Y < 0.0) != Board.bLeftSide)
+	{
+		Local.Y = -Local.Y;
+		Yaw += 180.f;
+	}
+	FVector Ground = CarAt.TransformPosition(Local);
+	Ground.Z = GetMesh()->GetComponentLocation().Z;
+	const float MeshYaw = static_cast<float>(GetDefault<ABCCharacter>(GetClass())->GetMesh()->GetRelativeRotation().Yaw);
+	Board.Door = FTransform(FRotator(0.f, Yaw + MeshYaw, 0.f), Ground).GetRelativeTransform(CarAt);
+}
+
+void ABCCharacter::EndBoard()
+{
+	if (Board.bActive)
+	{
+		Board.bActive = false;
+		Board.Ended = GetWorld()->GetTimeSeconds();
+	}
+}
+
+void ABCCharacter::TickBoard()
+{
+	if (!Board.bActive)
+	{
+		return;
+	}
+	const float Time = static_cast<float>(GetWorld()->GetTimeSeconds() - Board.Start);
+	const AActor* Car = Board.Vehicle.Get();
+	if (!Car || bRagdoll || Condition != EBCCondition::Able)
+	{
+		EndBoard();
+		return;
+	}
+	if (Board.bLeaving)
+	{
+		// Any movement ends it once they stand.
+		if (Time > 1.4f || Seat.Vehicle || (Time > ClimbOutSeconds && GetVelocity().SizeSquared2D() > FMath::Square(30.0)))
+		{
+			EndBoard();
+		}
+		return;
+	}
+	if (Seat.Vehicle || Time > 4.f)
+	{
+		EndBoard();
+		return;
+	}
+	if (GetLocalRole() == ROLE_SimulatedProxy)
+	{
+		// The server moves them; the animation stands at the door in any case.
+		return;
+	}
+	// The capsule follows to the door, also beside a car that rolls. Its height stays its own.
+	const FTransform Door = Board.Door * Car->GetActorTransform();
+	const float MeshYaw = static_cast<float>(GetDefault<ABCCharacter>(GetClass())->GetMesh()->GetRelativeRotation().Yaw);
+	const float DoorYaw = static_cast<float>(Door.Rotator().Yaw) - MeshYaw;
+	const float Share = FMath::SmoothStep(0.f, 1.f, Time / DoorSeconds);
+	const FVector Goal(Door.GetLocation().X, Door.GetLocation().Y, GetActorLocation().Z);
+	const FVector Start(Board.From.X, Board.From.Y, Goal.Z);
+	const float Yaw = Board.FromYaw + FMath::FindDeltaAngleDegrees(Board.FromYaw, DoorYaw) * Share;
+	SetActorLocationAndRotation(FMath::Lerp(Start, Goal, Share), FRotator(0.f, Yaw, 0.f), false, nullptr, ETeleportType::None);
+}
+
+bool ABCCharacter::IsClimbingOut() const
+{
+	return Board.bActive && Board.bLeaving && GetWorld()->GetTimeSeconds() - Board.Start < ClimbOutSeconds;
 }
 
 // ---------------------------------------------------------------- seats
@@ -1260,6 +1533,8 @@ void ABCCharacter::LeaveSeat(const FVector& Location, const FRotator& Rotation)
 		return;
 	}
 	const FVector CarVelocity = Seat.Vehicle->GetVelocity();
+	LeftVehicle = Seat.Vehicle.Get();
+	LeftSeat = Seat.Index;
 	Seat = FBCSeat();
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Seat, this);
 	ApplySeat();
@@ -1529,6 +1804,16 @@ void ABCCharacter::Speak(float Seconds)
 	Face->Speak(Seconds);
 }
 
+void ABCCharacter::SpeakLine(const FString& Line, float Seconds)
+{
+	Face->SpeakLine(Line, Seconds);
+}
+
+void ABCCharacter::SetVoiceLevel(float Level)
+{
+	Face->SetVoiceLevel(Level);
+}
+
 // ---------------------------------------------------------------- moving across the map
 
 void ABCCharacter::TeleportCharacter(const FVector& Location, const FRotator& Rotation)
@@ -1761,7 +2046,13 @@ bool ABCCharacter::GetCoverInfo(FBCCoverInfo& Out) const
 
 FVector ABCCharacter::GetPawnViewLocation() const
 {
-	return GetActorLocation() + FVector(0.f, 0.f, ActiveSeat.Vehicle ? 60.f : BaseEyeHeight);
+	// Lying: a forearm above the ground
+	return GetActorLocation() + FVector(0.f, 0.f, ActiveSeat.Vehicle ? 60.f : Condition == EBCCondition::Down ? 40.f - GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : BaseEyeHeight);
+}
+
+bool ABCCharacter::IsShootingDown() const
+{
+	return Condition == EBCCondition::Down && HoldStance == EBCHoldStance::Pistol && GetWorld()->GetTimeSeconds() - LastShotDown < 1.6;
 }
 
 FRotator ABCCharacter::GetViewDirection() const

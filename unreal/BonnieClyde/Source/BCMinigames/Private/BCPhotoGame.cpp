@@ -1,5 +1,7 @@
 #include "BCPhotoGame.h"
 
+#include "BCFilmComponent.h"
+#include "BCFilmPlayerComponent.h"
 #include "BCGameFramework.h"
 #include "BCMinigamePainter.h"
 #include "BCMinigamePlayerComponent.h"
@@ -9,6 +11,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Net/UnrealNetwork.h"
@@ -48,6 +51,18 @@ void ABCPhotoGame::MarkState()
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCPhotoGame, State, this);
 }
 
+static bool IsShutterClosed(const UBCMinigamePlayerComponent& Me)
+{
+	const APlayerController* Controller = Me.GetController();
+	const UBCFilmPlayerComponent* Hands = Controller ? Controller->FindComponentByClass<UBCFilmPlayerComponent>() : nullptr;
+	return Hands && Hands->IsShutterClosed();
+}
+
+float ABCPhotoGame::GetView(const UBCMinigamePlayerComponent& Me) const
+{
+	return IsShutterClosed(Me) ? UBCFilmPlayerComponent::ShutterView : 42.f;
+}
+
 FString ABCPhotoGame::GetHelp(bool bGamepad) const
 {
 	return bGamepad ? TEXT("Left stick up, down: focus   X: flash powder   A: shutter") : TEXT("Wheel or W, S: focus   Right click: flash powder   Click: shutter");
@@ -56,6 +71,15 @@ FString ABCPhotoGame::GetHelp(bool bGamepad) const
 bool ABCPhotoGame::Setup()
 {
 	State.Seats.SetNum(Shared.Seats.Num());
+	State.bOwn = Request.Item == TEXT("own_film");
+	for (int32 Seat = 0; Seat < State.Seats.Num(); ++Seat)
+	{
+		Load(Seat);
+	}
+	if (State.bOwn && State.Seats[0].Film == 0)
+	{
+		return false;
+	}
 	State.Needed = static_cast<uint8>(FMath::Clamp(38 + 7 * Shared.Difficulty, 30, 75));
 	State.Subject = Request.Target;
 	if (!State.Subject)
@@ -96,6 +120,44 @@ void ABCPhotoGame::OnJoined(int32 Seat)
 {
 	State.Seats.SetNum(FMath::Max(State.Seats.Num(), Shared.Seats.Num()));
 	State.Seats[Seat] = FBCPhotoSeat();
+	Load(Seat);
+}
+
+void ABCPhotoGame::Load(int32 Seat)
+{
+	UBCFilmComponent* Film = UBCFilmComponent::Find(this);
+	ABCPlayerState* Player = Cast<ABCPlayerState>(Shared.Seats[Seat].Player);
+	FBCPhotoSeat& Camera = State.Seats[Seat];
+	if (!Film || !Player)
+	{
+		return;
+	}
+	if (State.bOwn)
+	{
+		FString Why;
+		Camera.Roll = Film->LoadCamera(Player, Why);
+		Camera.Film = static_cast<uint8>(Film->GetLeft(Camera.Roll));
+	}
+	else
+	{
+		// The pictures at the quarry are kept, because the story loses them. The plates of other missions belong to whoever asked for them.
+		Camera.Roll = Film->LoadStoryRoll(Player);
+	}
+}
+
+void ABCPhotoGame::Expose(int32 Seat, const APawn* Pawn, const FVector& Eye, const FVector& Direction, float Focus, const FBCPhotoJudgement& Result)
+{
+	FBCPhotoSeat& Camera = State.Seats[Seat];
+	UBCFilmComponent* Film = Camera.Roll > 0 ? UBCFilmComponent::Find(this) : nullptr;
+	Camera.Frame = INDEX_NONE;
+	if (Film)
+	{
+		// A street without people is a picture too, if there is light on it.
+		const float Score = Result.Subject.IsValid() ? Result.Score : 0.5f * Result.Light;
+		FBCFilmFrame Frame;
+		Film->Compose(Pawn, Eye, Direction, Focus, FMath::RoundToInt32(Score * 100.f), Frame);
+		Camera.Frame = Film->Expose(Camera.Roll, Frame);
+	}
 }
 
 float ABCPhotoGame::Rate(const AActor* Subject, const APawn* Photographer, const FVector& Eye, const FVector& Direction, double& OutDistance, float& OutFraming, float& OutSize) const
@@ -229,6 +291,7 @@ void ABCPhotoGame::HandleAct(int32 Seat, const FBCMinigameAct& Act)
 	FVector Direction;
 	Person->GetAimRay(Eye, Direction);
 	const FBCPhotoJudgement Result = Judge(Pawn, Eye, Direction, FMath::Clamp(Act.Value, 0.5f, 60.f), Act.A != 0);
+	Expose(Seat, Pawn, Eye, Direction, FMath::Clamp(Act.Value, 0.5f, 60.f), Result);
 	--Camera.Film;
 	++Camera.Shots;
 	Camera.Time = Now;
@@ -241,12 +304,12 @@ void ABCPhotoGame::HandleAct(int32 Seat, const FBCMinigameAct& Act)
 	{
 		MakeNoise(Seat, 15.f);
 	}
-	Say(Result.Remark);
+	Say(!State.bOwn ? FString(Result.Remark) : Camera.Film == 0 ? FString(TEXT("Wound to the end. Now somebody has to stand in the dark with it.")) : FString::Printf(TEXT("%d left on the roll."), static_cast<int32>(Camera.Film)));
 	AActor* Subject = Result.Subject.Get();
 	RaiseEvent(TEXT("BC.Event.Minigame.Photograph"), Seat, Subject, IdOf(Subject), Result.Score);
 
 	// A mission wants one good picture; somebody out for pleasure uses up the film.
-	const bool bGood = Camera.Best >= State.Needed;
+	const bool bGood = Camera.Best >= State.Needed && !State.bOwn;
 	bool bFilm = false;
 	for (int32 Other = 0; Other < State.Seats.Num(); ++Other)
 	{
@@ -304,8 +367,16 @@ void ABCPhotoGame::LocalTick(UBCMinigamePlayerComponent& Me, const FBCMinigameIn
 		Person->GetAimRay(Eye, Direction);
 		Shown = Judge(Pawn, Eye, Direction, Focus, Me.Mask != 0);
 	}
-	if (Input.bPrimaryPressed && State.Seats[Seat].Film > 0)
+	const double Pressed = GetWorld()->GetTimeSeconds();
+	if (Input.bPrimaryPressed && State.Seats[Seat].Film > 0 && Pressed > PressedAt + 1.25)
 	{
+		PressedAt = Pressed;
+		const APlayerController* Controller = Me.GetController();
+		if (UBCFilmPlayerComponent* Hands = Controller && State.Seats[Seat].Roll > 0 ? Controller->FindComponentByClass<UBCFilmPlayerComponent>() : nullptr)
+		{
+			// This player's own picture, taken behind the shutter. It is kept once the server has said which one it is.
+			Hands->Capture(Focus, Me.Mask != 0);
+		}
 		Me.Act(VerbShoot, Me.Mask, 0, Focus);
 	}
 	if (Input.bNext && FMath::IsNearlyZero(Input.Wheel))
@@ -324,6 +395,15 @@ void ABCPhotoGame::CosmeticTick(float DeltaSeconds)
 		if (HeardShots[Seat] != Camera.Shots)
 		{
 			HeardShots[Seat] = Camera.Shots;
+			const UBCMinigamePlayerComponent* Mine = GetLocalPlayer();
+			if (Mine && Camera.Frame >= 0 && FindSeat(Mine->GetPlayer()) == Seat)
+			{
+				const APlayerController* Controller = Mine->GetController();
+				if (UBCFilmPlayerComponent* Hands = Controller ? Controller->FindComponentByClass<UBCFilmPlayerComponent>() : nullptr)
+				{
+					Hands->Keep(Camera.Roll, Camera.Frame);
+				}
+			}
 			if (UBCMinigameSynth* Sound = GetSynth(); Sound && Age < 1.5f)
 			{
 				Sound->Strike(1900.f, 0.05f, 0.8f, 0.6f);
@@ -398,17 +478,24 @@ void ABCPhotoGame::Draw(FBCMinigamePainter& Painter, const UBCMinigamePlayerComp
 	}
 	Painter.Text(FVector2D(0.0, 62.0), Focus < 10.f ? FString::Printf(TEXT("%.1f m"), Focus) : FString::Printf(TEXT("%.0f m"), Focus), 18.f, BCInk::Paper);
 
-	for (int32 Plate = 0; Plate < 6; ++Plate)
+	for (int32 Plate = 0; Plate < (State.bOwn ? UBCFilmComponent::Exposures : 6); ++Plate)
 	{
 		Painter.Box(FVector2D(-Wide + 40.0 + Plate * 26.0, High + 30.0), FVector2D(18.0, 24.0), Plate < Camera.Film ? BCInk::Paper : BCInk::Shade, 2.f, BCInk::Faint, 1.f);
 	}
 	Painter.Text(FVector2D(Wide - 40.0, High + 30.0), Me.Mask != 0 ? TEXT("Flash: ready") : TEXT("Flash: off"), 20.f, Me.Mask != 0 ? BCInk::Paper : BCInk::Faint, 1.f);
-	if (Camera.Shots > 0)
+	if (Camera.Shots > 0 && !State.bOwn)
 	{
 		Painter.Text(FVector2D(0.0, High + 30.0), FString::Printf(TEXT("Last %d   Best %d   Needed %d"), static_cast<int32>(Camera.Last), static_cast<int32>(Camera.Best), static_cast<int32>(State.Needed)), 20.f, BCInk::Paper);
 	}
+	if (IsShutterClosed(Me))
+	{
+		// Nothing of the frames in which the picture is taken is to be seen, not even at the edges.
+		Painter.Box(FVector2D::ZeroVector, FVector2D(Painter.HalfWidth() * 2.0 + 8.0, 1088.0), FLinearColor::Black);
+		return;
+	}
 	const float Age = static_cast<float>(GetNow() - Camera.Time);
-	if (Age >= 0.f && Age < 0.22f)
+	// The plates of a mission have no picture of their own, only the blink.
+	if (Camera.Roll == 0 && Age >= 0.f && Age < 0.22f)
 	{
 		Painter.Box(FVector2D::ZeroVector, FVector2D(Wide * 2.0, High * 2.0), Camera.bFlash && Age < 0.1f ? FLinearColor(1.f, 0.97f, 0.9f, 0.9f) : FLinearColor(0.f, 0.f, 0.f, 1.f));
 	}

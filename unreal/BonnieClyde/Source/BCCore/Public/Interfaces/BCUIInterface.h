@@ -46,7 +46,9 @@ enum class EBCUIPage : uint8
 	/** A question with a few answers: GetUIChoice. */
 	Choice,
 	/** What the player carries. */
-	Pockets
+	Pockets,
+	/** After the last chapter: what came of it all. */
+	Epilogue
 };
 
 UENUM(BlueprintType)
@@ -252,6 +254,8 @@ struct BCCORE_API FBCUIMission
 	UPROPERTY(BlueprintReadWrite, Category = "UI") FString Text;
 	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bFinished = false;
 	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bFailed = false;
+	/** Failed often enough: "mission.pass" goes on behind this task. */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bCanPass = false;
 	UPROPERTY(BlueprintReadWrite, Category = "UI") TArray<FBCUIMedal> Medals;
 	/** "Cash" and "$120", "Time" and "8:12". */
 	UPROPERTY(BlueprintReadWrite, Category = "UI") TArray<FString> LineNames;
@@ -397,6 +401,8 @@ public:
 	virtual void OpenPage(EBCUIPage Page) PURE_VIRTUAL(UBCUIServiceBase::OpenPage, );
 	/** Closes this page and those above it; None closes everything. */
 	virtual void ClosePage(EBCUIPage Page) PURE_VIRTUAL(UBCUIServiceBase::ClosePage, );
+	/** The title page is up, or the world behind it is about to be left for another: nothing of the game begins yet. */
+	virtual bool IsInTitle() const { return false; }
 	/** The page on top, or None. */
 	virtual EBCUIPage GetPage() const PURE_VIRTUAL(UBCUIServiceBase::GetPage, return EBCUIPage::None;);
 

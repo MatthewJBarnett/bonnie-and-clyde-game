@@ -17,6 +17,8 @@ struct FBCItemEffect
 	float Carry = 0.f;
 	/** Opinion points when given to somebody. */
 	float Gift = 0.f;
+	/** Days until it has gone off, 0 for never. */
+	float Spoils = 0.f;
 	bool bMask = false;
 	/** For a car nearby. */
 	float Fuel = 0.f;
@@ -110,6 +112,8 @@ struct FBCTrade
 	TArray<FBCBuyLine> Buys;
 	float Price = 1.f;
 	bool bFence = false;
+	/** Cents a good customer may owe here. */
+	int32 Credit = 0;
 	/** Bit per weekday, Sunday first. */
 	uint8 ClosedDays = 0;
 
@@ -181,6 +185,46 @@ struct FBCHideout
 	float Raid = 0.1f;
 };
 
+/** A time when prices and doors are different: the bank holiday, Christmas, a dust storm. */
+struct FBCDatedEvent
+{
+	FName Id;
+	/** YYYY-MM-DD, or MM-DD every year, or weather:<word>, or weekday:<0 Sunday to 6>. */
+	FString From;
+	FString Until;
+	/** Item, kind of item, tag, or all: the factor on its price. */
+	TMap<FName, float> Price;
+	/** The same for weather that is not there. */
+	TMap<FName, float> Otherwise;
+	/** Uses of buildings that are shut. */
+	TArray<FName> Closes;
+	/** Items and the uses that no longer take them. */
+	TMap<FName, TArray<FName>> Refuses;
+	/** Factor on what shops pay. */
+	float BuyCash = 1.f;
+	TArray<FName> Regions;
+	TArray<FName> ExceptRegions;
+	TArray<FName> Places;
+	TArray<FName> Except;
+};
+
+/** Where money goes when there is nothing left to buy. */
+struct FBCCause
+{
+	FName Id;
+	/** Resident who takes it, a little at a time. */
+	FName Who;
+	FString Name;
+	FString Text;
+	/** What it comes to in the end. */
+	FString Done;
+	/** Cents. */
+	int32 Step = 0;
+	int32 Total = 0;
+	float Sympathy = 0.f;
+	float Opinion = 0.f;
+};
+
 /** Something made by hand. */
 struct FBCRecipe
 {
@@ -222,6 +266,10 @@ namespace BCHideoutBits
 	constexpr uint8 Lookout = 32;
 	constexpr uint8 Radio = 64;
 	constexpr uint8 Pantry = 128;
+	constexpr int32 BackDoor = 256;
+	constexpr int32 Telephone = 512;
+	constexpr int32 Piano = 1024;
+	constexpr int32 Curtains = 2048;
 }
 
 namespace BCEconomyTables
@@ -240,6 +288,8 @@ namespace BCEconomyTables
 	BCECONOMY_API void RollLoot(const UObject* WorldContext, FName Table, int32 Count, FRandomStream& Random, TArray<FBCItemStack>& Out, int64* OutCents);
 	BCECONOMY_API const TArray<FBCHideout>& GetHideouts(const UObject* WorldContext);
 	BCECONOMY_API const TArray<FBCUpgrade>& GetUpgrades(const UObject* WorldContext);
+	BCECONOMY_API const TArray<FBCDatedEvent>& GetEvents(const UObject* WorldContext);
+	BCECONOMY_API const TArray<FBCCause>& GetCauses(const UObject* WorldContext);
 	BCECONOMY_API const TArray<FBCRecipe>& GetRecipes(const UObject* WorldContext);
 	BCECONOMY_API const FBCOutfitOffer* FindOutfit(const UObject* WorldContext, FName Id);
 	BCECONOMY_API const TArray<FBCPaintOffer>& GetPaints();

@@ -164,6 +164,7 @@ class Graph(materials.Graph):
         self.m = asset or materials.create(self.path, unreal.Material, unreal.MaterialFactoryNew())
         self.count = 0
         self.params = {}
+        self.person = False
         if fresh:
             MEL.delete_all_material_expressions(self.m)
             self.set(self.m, **dict(dict(two_sided=False, blend_mode=unreal.BlendMode.BLEND_OPAQUE, material_domain=unreal.MaterialDomain.MD_SURFACE), **settings))
@@ -283,6 +284,9 @@ def normal_source(g, front):
     node = feeding[pins.index('normal')]
     if not node:
         return None
+    # The engine tells only the first wire between two nodes, and that is the colour. The shader code of bc/materials.py calls its normal OutN.
+    if isinstance(node, unreal.MaterialExpressionCustom) and any(str(o.get_editor_property('output_name')) == 'OutN' for o in node.get_editor_property('additional_outputs')):
+        return node, 'OutN'
     return node, MEL.get_input_node_output_name_for_material_expression(front, node) or ''
 
 
@@ -397,6 +401,9 @@ def bend_art():
             if not isinstance(material, unreal.MaterialInstanceConstant):
                 continue
             parent = material.get_base_material()
+            # Bent by an earlier run: go back to the master it was copied from, or changes to that never arrive here.
+            if parent and parent.get_name().endswith('_Bent'):
+                parent = materials.load(materials.ROOT + '/' + parent.get_name()[:-len('_Bent')])
             if not parent or parent.get_name() not in BENDS:
                 continue
             try:

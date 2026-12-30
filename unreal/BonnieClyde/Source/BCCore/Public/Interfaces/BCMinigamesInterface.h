@@ -41,7 +41,9 @@ enum class EBCMinigame : uint8
 	Fishing,
 	Photo,
 	Sax,
-	Poem
+	Poem,
+	/** A roll of film by red light. Item: the roll. Started by the film itself, not by a mission. */
+	Develop
 };
 
 /** Somebody the computer plays. */
@@ -101,7 +103,7 @@ struct BCCORE_API FBCMinigameRequest
 
 	/** Song, poem theme, kind of target, fish, race mode or photograph subject. */
 	UPROPERTY(BlueprintReadWrite, Category = "Minigame") FName Variant;
-	/** Weapon of the shooting gallery. */
+	/** Weapon of the shooting gallery, or the roll of film to develop. Photography: own_film exposes the film in the player's own camera. */
 	UPROPERTY(BlueprintReadWrite, Category = "Minigame") FName Item;
 	/** Targets, fish or poem lines. */
 	UPROPERTY(BlueprintReadWrite, Category = "Minigame") int32 Count = 0;

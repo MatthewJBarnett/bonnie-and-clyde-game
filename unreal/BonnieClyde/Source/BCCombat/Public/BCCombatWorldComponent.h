@@ -4,6 +4,7 @@
 #include "Engine/NetSerialization.h"
 #include "GameplayTagContainer.h"
 #include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCOnlineInterface.h"
 #include "Net/Serialization/FastArraySerializer.h"
 #include "BCCombatWorldComponent.generated.h"
 
@@ -68,7 +69,7 @@ struct TStructOpsTypeTraits<FBCHazardArray> : public TStructOpsTypeTraitsBase2<F
 
 /** On the game state: every fire, gas cloud and blast in the world, for everyone including those who join later. Damage to anything goes through here. */
 UCLASS()
-class BCCOMBAT_API UBCCombatWorldComponent : public UActorComponent, public IBCCombatWorldInterface
+class BCCOMBAT_API UBCCombatWorldComponent : public UActorComponent, public IBCCombatWorldInterface, public IBCSaveable
 {
 	GENERATED_BODY()
 
@@ -90,8 +91,14 @@ public:
 	virtual float DealDamage(AActor* Target, const FBCDamageInfo& Info) override;
 	virtual void SetWeather(float InWetness, const FVector& InWind) override;
 	virtual void SetFriendlyFire(bool bEnabled) override;
+	virtual bool GetFriendlyFire() const override { return bFriendlyFire; }
 	virtual bool IsBurning(const FVector& Location) const override;
 	virtual bool IsGassed(const FVector& Location) const override;
+
+	// IBCSaveable: the rules of this game
+	virtual FName GetSaveName() const override { return FName(TEXT("combat")); }
+	virtual FString WriteSave() const override;
+	virtual void ReadSave(const FString& Text, int32 Version) override;
 
 	bool IsFriendlyFire() const { return bFriendlyFire; }
 	void OnHazardArrived(const FBCHazard& Hazard);
@@ -121,7 +128,7 @@ private:
 	/** Wind carries smoke and gas the same way on every screen. */
 	UPROPERTY(Replicated) FVector_NetQuantize Wind = FVector(60.f, 20.f, 0.f);
 	UPROPERTY(Replicated) float Wetness = 0.f;
-	UPROPERTY(Replicated) bool bFriendlyFire = false;
+	UPROPERTY(Replicated) bool bFriendlyFire = true;
 
 	TArray<FPendingBlast> Pending;
 	TMap<int32, float> DrawDebt;

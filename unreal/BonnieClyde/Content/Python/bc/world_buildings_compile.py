@@ -2,7 +2,13 @@
 
 World positions here are Unreal axes in METRES (x north, y east, z up); the JSON files written from it are in centimetres.
 """
+import array
+import itertools
 import math
+import os
+import struct
+import sys
+import zlib
 
 try:
     from . import world_buildings_design as design_
@@ -323,6 +329,7 @@ def world(progress=None):
         if progress and i % 200 == 0:
             progress('%d of %d buildings' % (i, len(flat)))
 
+    falls(flat)
     # Small things in ordinary yards give way to buildings and to each other; hand-placed ones are checked, not moved.
     cells = index()
     props = []
@@ -344,6 +351,51 @@ def world(progress=None):
 
 
 GRID_EDGE = 2520  # metres from the middle of the map to the first sample of the landscape
+
+
+class Ground:
+    """Heights of World/height.bcz in metres, a row at a time. None everywhere when the file is not there."""
+
+    def __init__(self):
+        self.rows, self.raw = {}, None
+        path = os.path.join(lots_.DATA, 'World', 'height.bcz')
+        if os.path.exists(path):
+            with open(path, 'rb') as f:
+                data = f.read()
+            self.width, self.height, size, self.delta, _, packed = struct.unpack('<6i', data[4:28])
+            if data[:4] == b'BCZ1' and size == 2:
+                self.raw = zlib.decompress(data[28:28 + packed])
+
+    def row(self, y):
+        if y not in self.rows:
+            a = array.array('H')
+            a.frombytes(self.raw[y * self.width * 2:(y + 1) * self.width * 2])
+            if sys.byteorder == 'big':
+                a.byteswap()
+            self.rows[y] = [v & 0xffff for v in itertools.accumulate(a)] if self.delta else a
+        return self.rows[y]
+
+    def at(self, x, y):
+        if self.raw is None:
+            return None
+        u, v = min(max(x + GRID_EDGE, 0), self.width - 1.001), min(max(y + GRID_EDGE, 0), self.height - 1.001)
+        i, j = int(u), int(v)
+        a, b = u - i, v - j
+        low, high = self.row(j), self.row(j + 1)
+        return ((low[i] * (1 - a) + low[i + 1] * a) * (1 - b) + (high[i] * (1 - a) + high[i + 1] * a) * b) / 256.0
+
+
+def falls(buildings):
+    """How far the ground lies below each outside door: d['fall'] in metres, for the length of its steps. Behind a house on a slope it is more than the plinth."""
+    ground = Ground()
+    if ground.raw is None:
+        return
+    for b in buildings:
+        for d in b.plan.doors:
+            if 'out' in (d['a'], d['b']) and d['level'] == 0:
+                nx, ny = {'f': (1, 0), 'b': (-1, 0), 'l': (0, -1), 'r': (0, 1)}[d['side']]
+                out = 1.0 + ((b.spec.get('porch') or 0) if d['side'] == 'f' else 0)
+                d['fall'] = round(min(2.4, b.z + b.plinth - ground.at(*b.world(d['x'] + nx * out, d['y'] + ny * out))), 2)
 
 
 def cellar_cuts(b):
@@ -405,7 +457,7 @@ def export(data):
                    lamps=s.get('lamps', 'home'), power=s.get('power', True), wear=round(s.get('wear', 0.3), 2))
         if b.loc:
             row['loc'] = b.loc
-        for key in ('owner', 'hours'):
+        for key in ('owner', 'hours', 'plain', 'brand'):
             if s.get(key):
                 row[key] = s[key]
         for key in ('boarded', 'phone_line'):

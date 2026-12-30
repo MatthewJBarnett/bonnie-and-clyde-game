@@ -11,6 +11,8 @@
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCLegendInterface.h"
+#include "Interfaces/BCRippleInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 
@@ -28,7 +30,7 @@ namespace
 		{
 			const FBCPublicFact& X = A[Index];
 			const FBCPublicFact& Y = B[Index];
-			if (X.Id != Y.Id || X.PrintDay != Y.PrintDay || X.Importance != Y.Importance || X.Amount != Y.Amount || X.Doers != Y.Doers || X.Names != Y.Names || X.Mission != Y.Mission || X.Detail != Y.Detail || X.Town != Y.Town || X.Headline != Y.Headline)
+			if (X.Id != Y.Id || X.PrintDay != Y.PrintDay || X.Importance != Y.Importance || X.Amount != Y.Amount || X.Doers != Y.Doers || X.Names != Y.Names || X.Mission != Y.Mission || X.Detail != Y.Detail || X.Town != Y.Town || X.Headline != Y.Headline || X.Papers != Y.Papers || X.DeadName != Y.DeadName)
 			{
 				return false;
 			}
@@ -261,7 +263,11 @@ float UBCLifeStateComponent::GetPriceFactor(FName PlaceId) const
 {
 	FBCPlaceState Place;
 	GetPlaceState(PlaceId, Place);
-	return Place.PricePercent / 100.f;
+	// A little off for people one is proud to serve; a little more from those one would rather not have in the shop.
+	const IBCLegendInterface* Legend = IBCLegendInterface::Get(this);
+	const FBCLegendStanding CrewName = Legend ? Legend->GetStanding(TEXT("gang")) : FBCLegendStanding();
+	const float Known = FMath::Min(1.f, CrewName.Name / 50.f);
+	return Place.PricePercent / 100.f * (1.f - 0.1f * Known * FMath::Clamp(CrewName.Heart / 60.f, -1.f, 1.f));
 }
 
 bool UBCLifeStateComponent::IsResident(FName ResidentId) const
@@ -276,6 +282,13 @@ bool UBCLifeStateComponent::IsResidentDead(FName ResidentId) const
 
 FString UBCLifeStateComponent::GetResidentName(FName ResidentId) const
 {
+	const IBCRippleInterface* Ripples = Dead.Contains(ResidentId) ? IBCRippleInterface::Get(this) : nullptr;
+	FBCStandIn Next;
+	if (Ripples && Ripples->GetStandIn(ResidentId, Next) && Next.bHere)
+	{
+		// Whoever stands there now. The dead keep their names in the record.
+		return Next.Name;
+	}
 	const FBCResidentData* Resident = GetData().Find(ResidentId);
 	return Resident ? Resident->Name : FString();
 }
@@ -323,12 +336,15 @@ FName UBCLifeStateComponent::GetKeeper(FName PlaceId) const
 		return NAME_None;
 	}
 	const UBCLifeSubsystem* Server = GetServer();
+	const IBCRippleInterface* Ripples = Dead.Num() > 0 ? IBCRippleInterface::Get(this) : nullptr;
 	for (const TSharedPtr<FBCResidentData>& Resident : GetData().GetResidents())
 	{
+		FBCStandIn Next;
+		const bool bGone = Dead.Contains(Resident->Id) && !(Ripples && Ripples->GetStandIn(Resident->Id, Next) && Next.bHere);
 		const FName Stage = Resident->After.Num() > 0 ? StageOf(Resident->Id) : NAME_None;
 		const FBCResidentLife* Later = Stage.IsNone() ? nullptr : Resident->After.Find(Stage);
 		const FBCResidentLife& Life = Later ? *Later : Resident->Life;
-		if (Life.Work.GetId() == PlaceId && !Life.bOffstage && !Dead.Contains(Resident->Id))
+		if (Life.Work.GetId() == PlaceId && !Life.bOffstage && !bGone)
 		{
 			const FBCResidentState* Live = Server ? Server->Find(Resident->Id) : nullptr;
 			if (Live && Live->At != PlaceId)
@@ -374,6 +390,19 @@ APawn* UBCLifeStateComponent::BorrowResident(FName ResidentId, FName Reason, con
 {
 	UBCLifeSubsystem* Life = GetServer();
 	return Life ? Life->Borrow(ResidentId, Reason, At) : nullptr;
+}
+
+bool UBCLifeStateComponent::SetAway(FName ResidentId, float Hours, FName Why)
+{
+	UBCLifeSubsystem* Life = GetServer();
+	return Life && Life->SetAway(ResidentId, Hours, Why);
+}
+
+FName UBCLifeStateComponent::GetAway(FName ResidentId) const
+{
+	const UBCLifeSubsystem* Life = GetServer();
+	const FBCResidentState* Resident = Life ? Life->Find(ResidentId) : nullptr;
+	return Resident && Resident->Fate == EBCFate::Away ? Resident->AwayWhy : FName(NAME_None);
 }
 
 void UBCLifeStateComponent::ReturnResident(FName ResidentId, FName Reason)
@@ -469,11 +498,11 @@ void UBCLifeStateComponent::RestorePlace(FName PlaceId)
 	}
 }
 
-void UBCLifeStateComponent::SetPriceFactor(FName PlaceId, float Factor)
+void UBCLifeStateComponent::SetPriceFactor(FName PlaceId, float Factor, FName Source)
 {
 	if (UBCLifeSubsystem* Life = GetServer())
 	{
-		Life->SetPriceFactor(PlaceId, Factor);
+		Life->SetPriceFactor(PlaceId, Factor, Source);
 	}
 }
 

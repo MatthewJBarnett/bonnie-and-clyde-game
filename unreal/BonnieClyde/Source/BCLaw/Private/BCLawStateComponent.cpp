@@ -118,7 +118,7 @@ void UBCLawStateComponent::SetCalls(const TArray<FBCLawCall>& NewCalls)
 	bool bSame = NewCalls.Num() == Calls.Num();
 	for (int32 Index = 0; bSame && Index < Calls.Num(); ++Index)
 	{
-		bSame = Calls[Index].Id == NewCalls[Index].Id && Calls[Index].Stage == NewCalls[Index].Stage && Calls[Index].Witness == NewCalls[Index].Witness
+		bSame = Calls[Index].Id == NewCalls[Index].Id && Calls[Index].Stage == NewCalls[Index].Stage && Calls[Index].Witness == NewCalls[Index].Witness && Calls[Index].bPlayers == NewCalls[Index].bPlayers
 			&& FVector::DistSquared(Calls[Index].Location, NewCalls[Index].Location) < FMath::Square(300.0);
 	}
 	if (!bSame)
@@ -203,6 +203,22 @@ void UBCLawStateComponent::SpreadRumour(FName OutlawId, FName Deed, float Sympat
 	}
 }
 
+void UBCLawStateComponent::HearRumour(FName Town, FName OutlawId, FName Deed, float Sympathy, float Weight, bool bHome)
+{
+	if (UBCLawSubsystem* Law = GetServer())
+	{
+		Law->Courts().Hear(OutlawId, Deed, FMath::Clamp(Sympathy, -1.f, 1.f), FMath::Clamp(Weight, 0.f, 3.f), Town, bHome);
+	}
+}
+
+void UBCLawStateComponent::Misdirect(FName OutlawId, const FVector& Where, float Trust)
+{
+	if (UBCLawSubsystem* Law = GetServer())
+	{
+		Law->Misdirect(OutlawId, Where, Trust);
+	}
+}
+
 bool UBCLawStateComponent::SilenceWitness(AActor* Witness)
 {
 	UBCLawSubsystem* Law = GetServer();
@@ -255,7 +271,21 @@ void UBCLawStateComponent::SpawnPolice(FName Agency, const FVector& Near, int32 
 	{
 		for (int32 Index = 0; Index < FMath::Clamp(Cars, 1, 6); ++Index)
 		{
-			Law->Director().SpawnNear(Kind, Near, 120.f, nullptr, nullptr);
+			FBCLawUnit* Unit = Law->Director().SpawnNear(Kind, Near, 120.f, nullptr, nullptr);
+			bool bWanted = false;
+			for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Law->GetOutlaws())
+			{
+				const APawn* Person = Pair.Value.IsValid() ? Pair.Value->GetPawn() : nullptr;
+				bWanted |= Person && Pair.Value->Shown >= 1.f && FVector::DistSquared2D(Person->GetActorLocation(), Near) < FMath::Square(20000.0);
+			}
+			if (Unit && !bWanted)
+			{
+				// Nobody to chase: they drive there, get out and look round. Whoever is wanted then and near is their business.
+				Unit->State = EBCUnitState::Investigate;
+				Unit->Post = Near;
+				Unit->Until = 0.0;
+				Unit->InState = 0.f;
+			}
 		}
 	}
 }

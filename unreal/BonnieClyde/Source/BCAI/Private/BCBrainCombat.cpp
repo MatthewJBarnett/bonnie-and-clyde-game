@@ -54,12 +54,14 @@ bool UBCBrainComponent::IsEnemy(const AActor* Other) const
 			return Brain && Brain->Current == EBCAIBehavior::Combat && UBCPeopleSubsystem::IsCrew(Brain->GetEnemy());
 		}
 		const IBCLawWitnessInterface* Lawman = Cast<IBCLawWitnessInterface>(Other);
-		return Lawman && Lawman->IsLawman() && GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->GetHeat(Person.Get()) >= 1.f;
+		const UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
+		return Lawman && Lawman->IsLawman() && Perception->GetHeat(Person.Get()) >= 1.f && Perception->OfficeKnows(Other->GetActorLocation(), Person.Get());
 	}
 	if (bCrew)
 	{
 		const UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
-		return bMineIsLaw && Perception->GetHeat(Other) >= 1.f;
+		// Stars are what somebody has reported. This officer acts on them when his own office has heard, or when he saw it himself.
+		return bMineIsLaw && Perception->GetHeat(Other) >= 1.f && (SawCrimeOf.Contains(Other) || Perception->OfficeKnows(Person->GetActorLocation(), Other));
 	}
 	if (const ABCNPCCharacter* Person2 = Cast<ABCNPCCharacter>(Other))
 	{

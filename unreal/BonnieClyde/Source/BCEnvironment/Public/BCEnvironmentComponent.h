@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "Engine/NetSerialization.h"
 #include "Interfaces/BCEnvironmentInterface.h"
+#include "Interfaces/BCOnlineInterface.h"
 #include "GameplayTagContainer.h"
 #include "BCEnvironmentComponent.generated.h"
 
@@ -47,7 +48,7 @@ struct FBCForcedStrike
  * on each machine from the shared clock, so everybody sees the same front in the same place and a late joiner has it at once.
  */
 UCLASS()
-class BCENVIRONMENT_API UBCEnvironmentComponent : public UActorComponent, public IBCEnvironmentInterface
+class BCENVIRONMENT_API UBCEnvironmentComponent : public UActorComponent, public IBCEnvironmentInterface, public IBCSaveable
 {
 	GENERATED_BODY()
 
@@ -81,6 +82,11 @@ public:
 	virtual void StrikeLightning(const FVector& Location) override;
 	virtual void WriteRecord(FBCEnvironmentRecord& Out) const override;
 	virtual void ReadRecord(const FBCEnvironmentRecord& Record) override;
+
+	// ---- IBCSaveable: the same weather in a saved game and with a new host
+	virtual FName GetSaveName() const override { return FName(TEXT("environment")); }
+	virtual FString WriteSave() const override;
+	virtual void ReadSave(const FString& Text, int32 Version) override;
 
 	// ---- for the rig, on any machine
 	const FBCSkyState& GetSky() const;

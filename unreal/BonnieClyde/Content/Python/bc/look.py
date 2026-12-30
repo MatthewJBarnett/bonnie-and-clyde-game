@@ -5,6 +5,7 @@ In the editor's Python console:     from bc import look; look.run()             
                                     look.run(level=4)                                Cinematic; without a level, what the game chooses for this computer
 In a terminal, without the editor:  python3 Content/Python/bc/look.py run [slice|test|world] [level=3] [names of views]
                                     python3 Content/Python/bc/look.py page <round>   writes the page again
+Faces:                              look.portraits(['clyde', 'floyd'])               or in a terminal: look.py faces clyde floyd
 
 It starts the game as a program of its own, because the editor keeps its own graphics settings and costs milliseconds.
 Result: docs/unreal/shots/look/<round>/: one JPEG a view, sheet.jpg, look.json, index.html with the round before beside it. Scores: docs/unreal/GRAPHICS.md.
@@ -61,7 +62,34 @@ def next_round(where):
     return 'r%02d_%s' % (max(taken, default=0) + 1, where)
 
 
-def run(name=None, where=None, only=(), level=None, width=2560, height=1440, wait=None):
+def portraits(who=('clyde', 'bonnie'), label=None, level=None):
+    """Faces only, on the test map: 85 mm in open shade, in the sun of noon and beside a door, one round a person, one after the other. who: ids of the cast, or any id with a
+    DA_Body_<id>: ours, a new version, or a head from elsewhere brought in under a name of its own. Light, lens, distance and exposure are the same for all.
+    Two faces, or two versions of one, may only be compared with these three pictures."""
+    who = [who] if isinstance(who, str) else list(who)
+    if not who:
+        return
+    first = who.pop(0)
+    label = label or next_round('faces')
+    _running['then'] = (lambda: portraits(who, label, level)) if who else (lambda: faces_page(label))
+    if not run(f'{label}_{first}', 'test', ['portrait_'], level, cast=first) or not unreal:
+        _running.pop('then', lambda: None)()
+
+
+def faces_page(label):
+    """All persons of a round of portraits side by side."""
+    rows = [d for d in rounds() if d.startswith(label + '_')]
+    out = ['<!doctype html><meta charset="utf-8"><title>Faces, ' + html.escape(label) + '</title><style>body{background:#161513;color:#ddd4c0;font:15px Georgia,serif;margin:16px}td{padding:4px;vertical-align:top}img{width:31vw;display:block}</style><table>']
+    for row in rows:
+        out.append('<tr>' + ''.join(f'<td><img src="{html.escape(row)}/{v}.jpg" alt="">{html.escape(row[len(label) + 1:])}, {v[9:]}</td>' for v in ('portrait_shade', 'portrait_noon', 'portrait_window') if os.path.exists(os.path.join(SHOTS, row, v + '.jpg'))) + '</tr>')
+    if rows:
+        path = os.path.join(SHOTS, label + '.html')
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(out) + '</table>')
+        say('faces side by side: ' + path)
+
+
+def run(name=None, where=None, only=(), level=None, width=2560, height=1440, wait=None, cast='clyde'):
     """Starts the game and lets it photograph itself. In the editor this returns at once and the page is written when the game has closed."""
     if where is None:
         where = 'slice' if exists('slice') else 'test'
@@ -78,7 +106,7 @@ def run(name=None, where=None, only=(), level=None, width=2560, height=1440, wai
     orders = ([f'BC.Graphics {int(level)}'] if level is not None else []) + [' '.join(['BC.Look', name, *only, 'quit'])]
     log = os.path.join(PROJECT, 'Saved', 'Logs', 'bc_look.log')
     os.makedirs(os.path.dirname(log), exist_ok=True)
-    command = [program, os.path.join(PROJECT, 'BonnieClyde.uproject'), f'{MAPS[where]}?game={RULES}?Cast=clyde', '-game', '-windowed', f'-ResX={width}', f'-ResY={height}', '-ForceRes', '-nosplash', '-bcplay', '-abslog=' + log, '-ExecCmds=' + ','.join(orders)]
+    command = [program, os.path.join(PROJECT, 'BonnieClyde.uproject'), f'{MAPS[where]}?game={RULES}?Cast={cast}', '-game', '-windowed', f'-ResX={width}', f'-ResY={height}', '-ForceRes', '-nosplash', '-bcplay', '-abslog=' + log, '-ExecCmds=' + ','.join(orders)]
     process = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     say(f'round {name} on {MAPS[where]}, {width} x {height}. The window closes by itself after about {6 if not only else 2} minutes; more the first time, while shaders are made. Log: {log}')
     if wait if wait is not None else not unreal:
@@ -96,6 +124,7 @@ def _watch(_):
     unreal.unregister_slate_post_tick_callback(_running.pop('handle'))
     _running.pop('process', None)
     done(_running.pop('name'))
+    _running.pop('then', lambda: None)()
 
 
 def done(name):
@@ -139,6 +168,8 @@ if __name__ == '__main__' and not unreal:
     words = sys.argv[1:]
     if words[:1] == ['page'] and len(words) == 2:
         print(page(words[1]))
+    elif words[:1] == ['faces']:
+        portraits(words[1:] or ['clyde', 'bonnie'])
     elif words[:1] == ['run']:
         level_ = next((int(w[6:]) for w in words if w.startswith('level=')), None)
         place = next((w for w in words[1:] if w in MAPS), None)

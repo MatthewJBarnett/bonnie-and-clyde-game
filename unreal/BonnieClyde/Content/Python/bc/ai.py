@@ -6,6 +6,8 @@ Runs after characters and vehicles. Reads what they made:
   /Game/Generated/Art/vehicles/DA_<model>     the parts of a car (BCModelAsset)
 Writes /Game/Generated/AI/...  Safe to run again. Whatever art is missing is reported and replaced by a stand-in in the game.
 """
+import json
+import os
 import re
 
 import unreal
@@ -25,11 +27,18 @@ LOOKS = {
     'preacher': (False, 0.2, 0.2, 0.1), 'guard': (False, 0, 0, 0), 'deputy': (False, 0, 0, 0), 'police': (False, 0, 0, 0),
     'ranger': (False, 0, 0, 0), 'gangster': (False, 0, 0, 0), 'moonshiner': (False, 0, 0, 0), 'doctor': (False, 0, 0, 0),
     'hamer': (False, 0, 0, 0),
+    'clerk': (False, 1.2, 0.8, 0.1), 'well_off_man': (False, 1.2, 0.2, 0), 'well_off_woman': (True, 1, 0.2, 0), 'musician': (False, 0.2, 0.1, 0),
+    'miner': (False, 0.1, 0.3, 0.3), 'drifter': (False, 0.3, 0.4, 0.8), 'nurse': (True, 0.2, 0.05, 0), 'sheriff': (False, 0, 0, 0),
 }
+# In the city, in towns and in the country there are more looks than these: man_town_2, man_town_3 and so on are further bodies of the same preset,
+# as many as bc/characters.py has imported. They become further dresses of the look, so that they share its part of the crowd and everybody's seed
+# picks one of them. Named residents have a body under their own id; they get a look without a share, see residents().
 # Until a look has a body of its own it borrows one of these.
 BORROW = {
     'woman_country': ['woman_town'], 'waitress': ['woman_town'], 'worker': ['farmer', 'man_town'], 'farmer': ['worker', 'man_town'], 'hobo': ['worker', 'farmer', 'man_town'],
     'police': ['deputy', 'guard'], 'deputy': ['police', 'guard'], 'guard': ['police', 'deputy'], 'ranger': ['deputy'], 'hamer': ['ranger', 'deputy'],
+    'clerk': ['banker', 'man_town'], 'well_off_man': ['banker', 'man_town'], 'well_off_woman': ['woman_town'], 'musician': ['man_town'], 'miner': ['worker', 'man_town'],
+    'drifter': ['hobo', 'worker', 'man_town'], 'nurse': ['waitress', 'woman_town'], 'sheriff': ['deputy', 'ranger'],
     'banker': ['man_town'], 'doctor': ['banker', 'man_town'], 'preacher': ['banker', 'man_town'], 'gangster': ['banker', 'man_town'], 'moonshiner': ['farmer', 'man_town'],
 }
 # Clip of UBCNPCAnimInstance -> names in the shared set, best first.
@@ -175,6 +184,30 @@ def dresses_of(body):
     return result
 
 
+def bodies_of(look):
+    """The body of a look and its variations."""
+    found = [load('%s/DA_Body_%s' % (PEOPLE, look))]
+    for number in range(2, 40):
+        other = load('%s/DA_Body_%s_%d' % (PEOPLE, look, number))
+        if other:
+            found.append(other)
+    return [body for body in found if body]
+
+
+def residents():
+    """id -> female, for everybody in catalog.json who is not a preset or a variation of one and has a body. Children are among them: they are
+    residents only, never part of the crowd that can be robbed or shot."""
+    path = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), 'SourceArt', 'characters', 'catalog.json')
+    try:
+        with open(path, encoding='utf-8') as handle:
+            people = json.load(handle)['people']
+    except (OSError, ValueError, KeyError) as error:
+        warn('no list of residents (%s): they wear the looks of their presets' % error)
+        return {}
+    return {row['id']: row.get('sex') == 'female' for row in people
+            if re.sub(r'_\d+$', '', row['id']) not in LOOKS and LIB.does_asset_exist('%s/DA_Body_%s' % (PEOPLE, row['id']))}
+
+
 def crowd_bank(mesh, clips):
     """AnimBank and AnimBankData for one skinned mesh: what lets the graphics card animate hundreds of copies. None when clips are missing."""
     wanted = [(clips.get(name) or clips.get('idle'), rate) for name, rate in CROWD]
@@ -230,21 +263,23 @@ def allow_instancing(mesh):
 
 
 def build_looks():
-    bodies = {look: load('%s/DA_Body_%s' % (PEOPLE, look)) for look in LOOKS}
+    everybody = dict(LOOKS)
+    everybody.update({person: (female, 0, 0, 0) for person, female in residents().items()})
+    bodies = {look: bodies_of(look) for look in everybody}
     clips = choose_clips(shared_clips())
     if not clips.get('walk'):
         warn('DA_AnimSet has no walk yet: people will stand like chessmen until characters.py has clips')
     banks = {}
     looks, missing = [], []
-    for look, (female, city, town, country) in LOOKS.items():
-        body = bodies[look]
-        if not body:
+    for look, (female, city, town, country) in everybody.items():
+        own = bodies[look]
+        if not own:
             missing.append(look)
-            body = next((bodies[other] for other in BORROW.get(look, []) if bodies.get(other)), None) or (load(PEOPLE + '/DA_Body_default') if not female else None)
+            own = next((bodies[other] for other in BORROW.get(look, []) if bodies.get(other)), None) or ([load(PEOPLE + '/DA_Body_default')] if not female else [])
         entry = unreal.BCPersonLook()
-        set_props(entry, id=look, female=female, crowd_share=unreal.Vector(city, town, country), mesh_yaw=0.0)
+        set_props(entry, id=look, female=female, crowd_share=unreal.Vector(city, town, country), mesh_yaw=-90.0)  # the front of a model arrives as +Y
         dresses = []
-        for _, pieces, hidden in dresses_of(body) if body else []:
+        for _, pieces, hidden in [dress for body in own if body for dress in dresses_of(body)]:
             pieces = [mesh for mesh in pieces if not SKIP_PIECE.search(mesh.get_name().lower())]
             dress = unreal.BCPersonDress()
             anims = []
@@ -261,6 +296,7 @@ def build_looks():
         looks.append(entry)
     if missing:
         warn('no body of their own yet: ' + ', '.join(missing))
+    log('%d dresses' % sum(len(prop(entry, 'dresses') or []) for entry in looks))
     log('%d looks, %d crowd banks, %d clips' % (len(looks), sum(1 for bank in banks.values() if bank), len(clips)))
     return looks
 

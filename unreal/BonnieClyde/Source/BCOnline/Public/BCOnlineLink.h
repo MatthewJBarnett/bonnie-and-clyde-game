@@ -18,8 +18,10 @@ public:
 
 	// ---- Server
 	/** Sends what changed since the last copy that arrived, unless one is still on its way. */
-	void SendSave(const FBCWorldSave& Now);
+	void SendSave(const FBCWorldSave& Now, bool bTalk = true);
 	bool IsSendingSave() const { return Outgoing.Num() > 0; }
+	/** At least one whole copy has arrived there. */
+	bool HasCopy() const { return GuestHas.Num() > 0; }
 	/** For the last copy before the host leaves: as fast as the line allows. */
 	void SetHurry(bool bInHurry) { bHurry = bInHurry; }
 	bool WantsToTalk() const { return bTalking; }

@@ -4,6 +4,7 @@
 #include "Components/ActorComponent.h"
 #include "BCLawPlayerComponent.generated.h"
 
+class ACameraActor;
 class UBCLawSubsystem;
 
 /**
@@ -19,6 +20,7 @@ public:
 	UBCLawPlayerComponent();
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 	// ---- IBCLawPlayerInterface
 	virtual FBCLawChanged& OnLawChanged() override { return OnChanged; }
@@ -91,6 +93,10 @@ private:
 	FBCOutlaw* GetMe() const;
 	/** At most eight requests a second from one person. */
 	bool Allow();
+	/** Local: the view from the cell's window, and back. */
+	void ShowWindow();
+
+	UPROPERTY(Transient) TObjectPtr<ACameraActor> WindowView = nullptr;
 
 	FBCLawChanged OnChanged;
 	double AllowWindow = 0.0;

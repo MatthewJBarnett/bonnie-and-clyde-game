@@ -21,6 +21,8 @@
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCLegendInterface.h"
+#include "Interfaces/BCWordInterface.h"
 
 bool UBCPerceptionSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
 {
@@ -151,6 +153,12 @@ float UBCPerceptionSubsystem::GetVisibility(const FVector& Position) const
 	return WeatherVisibility * FMath::Lerp(0.42f, 1.f, Daylight);
 }
 
+float UBCPerceptionSubsystem::GetHearing(const FVector& Position) const
+{
+	const IBCEnvironmentInterface* Environment = IBCEnvironmentInterface::Get(this);
+	return Environment ? FMath::Clamp(Environment->SampleWeather(Position).Hearing, 0.2f, 1.f) : 1.f;
+}
+
 static FVector EyesOf(const AActor* Actor)
 {
 	const APawn* Pawn = Cast<APawn>(Actor);
@@ -202,6 +210,13 @@ bool UBCPerceptionSubsystem::CanSee(const AActor* Viewer, const AActor* Target, 
 		return Sight.bVisible;
 	}
 	--TracesLeft;
+	if (const IBCEnvironmentInterface* Air = Distance > 2500.0 ? IBCEnvironmentInterface::Get(this) : nullptr; Air && Distance > Air->SampleWeather(Point).SightDistance)
+	{
+		// In a dust storm or fog nobody makes out anything at this distance, whatever they look for.
+		Sight.Time = Now;
+		Sight.bVisible = false;
+		return false;
+	}
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCSight), true, Viewer);
 	Params.AddIgnoredActor(Target);
 	const auto IgnoreCompany = [&Params](const AActor* Actor)
@@ -416,6 +431,10 @@ void UBCPerceptionSubsystem::ReportStimulus(const FBCAIStimulus& Original)
 		static const float Usual[] = {7500.f, 9000.f, 1400.f, 2000.f, 1500.f, 1100.f, 1600.f, 2500.f};
 		Stimulus.Radius = Usual[static_cast<int32>(Stimulus.Type)];
 	}
+	if (bGunfire || Stimulus.Type == EBCAIStimulus::Noise || Stimulus.Type == EBCAIStimulus::Horn)
+	{
+		Stimulus.Radius *= GetHearing(Stimulus.Position);
+	}
 	Stimulus.Severity = FMath::Clamp(Stimulus.Severity, 0.1f, 1.5f);
 
 	// Some outlaws frighten a street more than others.
@@ -586,7 +605,16 @@ void UBCPerceptionSubsystem::UpdateRecognition()
 			continue;
 		}
 		const float Heat = GetHeat(Player.Character);
-		const float Known = FMath::Clamp(FMath::Max(Fame, 0.1f) * 0.75f + Heat * 0.06f, 0.f, 1.f);
+		// A face means something only where word of it has arrived. Without the legend, as before: fame and heat.
+		float Known = FMath::Clamp(FMath::Max(Fame, 0.1f) * 0.75f + Heat * 0.06f, 0.f, 1.f);
+		const IBCWordInterface* Word = IBCWordInterface::Get(this);
+		const IBCLegendInterface* Legend = IBCLegendInterface::Get(this);
+		if (Word && Legend)
+		{
+			const IBCCharacterInterface* Face = Cast<IBCCharacterInterface>(Player.Character);
+			const FName CastId = Face ? Face->GetCastId() : FName();
+			Known = !CastId.IsNone() && Word->TownKnows(Word->TownAt(Player.Position), CastId) ? FMath::Clamp(0.05f + 0.8f * Legend->GetFaceKnown(CastId), 0.f, 1.f) : 0.f;
+		}
 		TArray<ABCNPCCharacter*> Near;
 		People->FindNear(Player.Position, Player.Vehicle ? 700.f : 1200.f, Near);
 		for (ABCNPCCharacter* Person : Near)
@@ -618,7 +646,9 @@ void UBCPerceptionSubsystem::UpdateCars()
 	for (const FBCAIPlayer& Player : Players)
 	{
 		const double Speed = Player.Vehicle ? Player.Velocity.Size2D() : 0.0;
-		if (Speed < 400.0)
+		// People in a lane stand their ground until the bumper is close, and then make room at a walk.
+		const bool bCreeps = Speed < 400.0;
+		if (Speed < 60.0)
 		{
 			continue;
 		}
@@ -631,9 +661,9 @@ void UBCPerceptionSubsystem::UpdateCars()
 			const FVector To = Person->GetActorLocation() - Player.Position;
 			const double Along = FVector::DotProduct(To, Way);
 			const double Across = FVector::DotProduct(To, Side);
-			if (Along > 0.0 && Along < Speed * 1.1 + 200.0 && FMath::Abs(Across) < 190.0 && !Person->IsGang() && Person->GetBrain())
+			if (Along > 0.0 && Along < (bCreeps ? 420.0 : Speed * 1.1 + 200.0) && FMath::Abs(Across) < 190.0 && !Person->IsGang() && Person->GetBrain())
 			{
-				Person->GetBrain()->Dodge(Side * (Across >= 0.0 ? 1.0 : -1.0));
+				Person->GetBrain()->Dodge(Side * (Across >= 0.0 ? 1.0 : -1.0), bCreeps ? 130.f : 560.f);
 			}
 		}
 	}
@@ -849,6 +879,25 @@ float UBCPerceptionSubsystem::GetHeat(const AActor* Outlaw) const
 	return !Outlaw ? Highest : Law->IsWanted(Outlaw) ? FMath::Max(Highest, 1.f) : 0.f;
 }
 
+bool UBCPerceptionSubsystem::OfficeKnows(const FVector& Where, const AActor* Outlaw) const
+{
+	const IBCWordInterface* Word = IBCWordInterface::Get(this);
+	if (!Word)
+	{
+		return true;
+	}
+	FName CastId;
+	if (const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Outlaw))
+	{
+		CastId = Character->GetCastId();
+	}
+	else if (const IBCLawSuspectInterface* Suspect = Cast<IBCLawSuspectInterface>(Outlaw))
+	{
+		CastId = Suspect->GetOutlawId();
+	}
+	return !CastId.IsNone() && Word->OfficeStars(Word->OfficeAt(Where), CastId) > 0.f;
+}
+
 float UBCPerceptionSubsystem::GetPublicSympathy(const FVector& Position) const
 {
 	const IBCLawInterface* Law = IBCLawInterface::Get(this);
@@ -875,6 +924,12 @@ FString UBCPerceptionSubsystem::GetOutlawName(const AActor* Outlaw) const
 	if (const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Outlaw))
 	{
 		CastId = Character->GetCastId();
+	}
+	const IBCWordInterface* Word = Outlaw ? IBCWordInterface::Get(this) : nullptr;
+	if (Word && !CastId.IsNone() && !Word->TownKnows(Word->TownAt(Outlaw->GetActorLocation()), CastId))
+	{
+		// Nobody here can put a name to them.
+		return TEXT("that stranger");
 	}
 	const UGameInstance* GameInstance = GetWorld()->GetGameInstance();
 	UBCDataSubsystem* Data = GameInstance ? GameInstance->GetSubsystem<UBCDataSubsystem>() : nullptr;

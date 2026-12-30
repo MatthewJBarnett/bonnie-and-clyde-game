@@ -111,7 +111,30 @@ enum class EBCJailChoice : uint8
 	/** Money through the bars. */
 	BribeTurnkey,
 	StartPicking,
-	StopPicking
+	StopPicking,
+	/** Answers to the questions at the desk. */
+	KeepSilent,
+	TellTruth,
+	TellLie,
+	NameSomebody,
+	/** Behind bars. */
+	Talk,
+	BuyBlade,
+	/** To the window, and away from it. */
+	Window,
+	CallOut
+};
+
+/** How far the papers of an arrest have come. */
+UENUM(BlueprintType)
+enum class EBCBookStep : uint8
+{
+	/** Done: there are only the bars and the clock. */
+	Cell,
+	Search,
+	Photograph,
+	Prints,
+	Question
 };
 
 /** Where the law is looking for one person. Replicated to everyone, so that friends can see it. */
@@ -192,6 +215,21 @@ struct BCCORE_API FBCJailState
 	UPROPERTY(BlueprintReadOnly, Category = "Law") bool bPicking = false;
 	/** Server time when the turnkey next walks past. Hands off the lock by then. */
 	UPROPERTY(BlueprintReadOnly, Category = "Law") float NextRound = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") EBCBookStep Step = EBCBookStep::Cell;
+	/** What was said last. Only the prisoner gets this. */
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FString Words;
+	/** What there is to say: names of places and of a person. Empty when there is nothing of the kind. */
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FString Truth;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FString Lie;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FString Friend;
+	/** The neighbour has something to sell. */
+	UPROPERTY(BlueprintReadOnly, Category = "Law") bool bOffer = false;
+	/** Standing at the window: there the view is, and that way it looks. */
+	UPROPERTY(BlueprintReadOnly, Category = "Law") bool bWindow = false;
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FVector_NetQuantize WindowAt = FVector_NetQuantize(ForceInitToZero);
+	UPROPERTY(BlueprintReadOnly, Category = "Law") float WindowYaw = 0.f;
+	/** A friend stands outside and keeps watch: the lock goes faster. */
+	UPROPERTY(BlueprintReadOnly, Category = "Law") bool bWatched = false;
 };
 
 /** A telephone line that is down, and when the lineman comes. */
@@ -217,6 +255,8 @@ struct BCCORE_API FBCLawCall
 	UPROPERTY(BlueprintReadOnly, Category = "Law") FVector_NetQuantize Location = FVector::ZeroVector;
 	UPROPERTY(BlueprintReadOnly, Category = "Law") FName Phone;
 	UPROPERTY(BlueprintReadOnly, Category = "Law") EBCWitnessEvent Stage = EBCWitnessEvent::Shocked;
+	/** It is about a player, and not about one of the other crooks in the world. */
+	UPROPERTY(BlueprintReadOnly, Category = "Law") bool bPlayers = false;
 };
 
 /** A bell that rings on a wall. */
@@ -446,6 +486,10 @@ public:
 	virtual void ReportHelp(AActor* Helper, AActor* Helped, EBCLawHelp Help) {}
 	/** Anything people will talk about, good or bad. Sympathy -1 .. 1, Weight 0 .. 3. */
 	virtual void SpreadRumour(FName OutlawId, FName Deed, float Sympathy, float Weight, const FVector& Where) {}
+	/** Word has reached a town: called by whoever carries it (IBCWordInterface), once for each town and name. bHome: it happened there. */
+	virtual void HearRumour(FName Town, FName OutlawId, FName Deed, float Sympathy, float Weight, bool bHome) {}
+	/** The men who search for somebody are told that they are somewhere else. Trust 0 to 1. */
+	virtual void Misdirect(FName OutlawId, const FVector& Where, float Trust) {}
 	virtual bool SilenceWitness(AActor* Witness) { return false; }
 	virtual bool CutPhoneLine(AActor* By, FName LineKey) { return false; }
 	/** A player went to bed here. Hamer pays attention. */

@@ -14,7 +14,11 @@
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCEnvironmentInterface.h"
+#include "Interfaces/BCHearingInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCWordInterface.h"
 
 namespace BCLawPhones
 {
@@ -336,6 +340,22 @@ FBCLawIncident& FBCLawWitnesses::IncidentAt(const FVector& Where)
 
 void FBCLawWitnesses::Record(const FBCCrimeSpec& Crime, FBCOutlaw& Offender, AActor* Victim, const FVector& Where, float Severity, FName LocationId)
 {
+	if (Offender.bPlayer && Crime.Add < 0.75f && Crime.Floor <= 0.f && !Crime.bViolent && !Crime.bLoud && !Victim && Offender.Shown < 0.5f && Law.Now() - Offender.WarnedAt > 900.0)
+	{
+		// A small thing, and the first time: an officer who sees it says so, and that is all. The second time counts.
+		TArray<AActor*> Bystanders;
+		GatherPeople(Where, Crime.Radius, Bystanders);
+		for (AActor* Person : Bystanders)
+		{
+			if (UBCLawSubsystem::IsLaw(Person) && Sees(Person, Offender.Pawn.Get(), Crime.Radius))
+			{
+				Offender.WarnedAt = Law.Now();
+				UBCLawSubsystem::LetSpeak(Person, TEXT("Hey! Quit that. Next time I take you in."));
+				Law.Say(FString(), TEXT("He lets you off with a warning. Not twice."), Offender.Id);
+				return;
+			}
+		}
+	}
 	FBCLawIncident& Incident = IncidentAt(Where);
 	FBCOffence& Offence = Incident.Offenders.FindOrAdd(Offender.Id);
 	int32& Again = Offence.Counts.FindOrAdd(Crime.Id);
@@ -362,6 +382,10 @@ void FBCLawWitnesses::Record(const FBCCrimeSpec& Crime, FBCOutlaw& Offender, AAc
 	Seen.Add(Offender.Id, UBCLawSubsystem::LookOf(Offender));
 	const TMap<FName, FBCLawLook> Unseen;
 
+	// Fog, rain and soil in the air shorten how far it is seen, wind and rain how far it is heard.
+	const IBCEnvironmentInterface* Sky = IBCEnvironmentInterface::Get(Law.GetWorld());
+	const FBCWeatherSample Air = Sky ? Sky->SampleWeather(Where) : FBCWeatherSample();
+	const float SeenFrom = Crime.Radius * FMath::Clamp(Air.Visibility, 0.12f, 1.f);
 	TArray<AActor*> People;
 	GatherPeople(Where, Crime.Radius, People);
 	AActor* Officer = nullptr;
@@ -369,8 +393,9 @@ void FBCLawWitnesses::Record(const FBCCrimeSpec& Crime, FBCOutlaw& Offender, AAc
 	for (AActor* Person : People)
 	{
 		const bool bVictim = Person == Victim;
-		const bool bSees = bVictim || Sees(Person, Pawn, Crime.Radius);
-		const bool bHears = Crime.bLoud && FVector::Dist(Person->GetActorLocation(), Where) < Crime.Radius * 60.0;
+		const bool bSees = bVictim || Sees(Person, Pawn, SeenFrom);
+		const IBCHearingInterface* Hearing = Crime.bLoud ? IBCHearingInterface::Get(Law.GetWorld()) : nullptr;
+		const bool bHears = Crime.bLoud && FVector::Dist(Person->GetActorLocation(), Where) < Crime.Radius * 60.0 * Air.Hearing && (!Hearing || Hearing->CanHear(Person));
 		if (UBCLawSubsystem::IsLaw(Person))
 		{
 			if (bSees)
@@ -481,6 +506,11 @@ void FBCLawWitnesses::Recruit(FBCLawIncident& Incident, AActor* Person, const TM
 	Teller.Actor = Person;
 	Teller.Location = Person->GetActorLocation();
 	Teller.Timer = FMath::FRandRange(1.2f, 2.6f);
+	if (const IBCHearingInterface* Hearing = IBCHearingInterface::Get(Law.GetWorld()))
+	{
+		// Whoever cannot hear the operator waits until they can.
+		Teller.Timer += 14.f * Hearing->GetDeafness(Person);
+	}
 	Teller.Seen = Seen;
 	Notify(Teller, EBCWitnessEvent::Shocked);
 }
@@ -610,6 +640,8 @@ bool FBCLawWitnesses::TickTeller(FBCLawIncident& Incident, FBCTeller& Teller, fl
 	{
 		Notify(Teller, EBCWitnessEvent::Reported);
 		const TMap<FName, FBCLawLook> Seen = Teller.Seen;
+		const IBCAIPerson* Somebody = Cast<IBCAIPerson>(Person);
+		Incident.Caller = Somebody && !Somebody->GetPersonName().IsEmpty() ? Somebody->GetPersonName() : FString(TEXT("a caller"));
 		if (Incident.bSighting)
 		{
 			for (const TPair<FName, FBCLawLook>& Pair : Seen)
@@ -661,20 +693,6 @@ void FBCLawWitnesses::Tick(float DeltaTime)
 					{
 						State->RingAlarm(Incident.AlarmPhone, Incident.Location, 45.f);
 					}
-					TMap<FName, FBCLawLook> Named;
-					for (const TPair<FName, FBCOffence>& Pair : Incident.Offenders)
-					{
-						const FBCOutlaw* Outlaw = Law.FindOutlaw(Pair.Key);
-						if (Outlaw && Pair.Value.Heat > 0.f)
-						{
-							Named.Add(Pair.Key, UBCLawSubsystem::LookOf(*Outlaw));
-						}
-					}
-					if (Incident.bAnyWitness && !Named.IsEmpty())
-					{
-						Law.ApplyReport(Incident, Named, nullptr, TEXT("by the alarm wire"));
-					}
-					else
 					{
 						// A wire tells where, not who.
 						Incident.bToldUnknown = true;
@@ -769,6 +787,11 @@ void FBCLawWitnesses::Publish()
 				Call.Location = Teller.Location;
 				Call.Phone = Teller.Phone;
 				Call.Stage = Teller.Stage;
+				for (const TPair<FName, FBCOffence>& Pair : Incident->Offenders)
+				{
+					const FBCOutlaw* Outlaw = Law.FindOutlaw(Pair.Key);
+					Call.bPlayers |= Outlaw && Outlaw->bPlayer;
+				}
 			}
 		}
 	}
@@ -806,6 +829,12 @@ void FBCLawWitnesses::Sighting(FBCOutlaw& Outlaw)
 		return;
 	}
 	const FVector Where = Pawn->GetActorLocation();
+	const IBCWordInterface* Word = IBCWordInterface::Get(Law.GetWorld());
+	if (Word && !Word->TownKnows(Word->TownAt(Where), Outlaw.Id) && Law.Now() - Outlaw.SeenTime > 20.0)
+	{
+		// Nobody here has heard of them, and the chase went by some other street.
+		return;
+	}
 	const float Friendly = Law.Courts().LocalOpinion(Outlaw.Id, Where) * 0.5f + 0.5f;
 	if (FMath::FRand() < 0.35f + Friendly * 0.5f)
 	{

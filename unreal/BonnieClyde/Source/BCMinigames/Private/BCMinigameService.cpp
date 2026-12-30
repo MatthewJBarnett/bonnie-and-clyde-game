@@ -3,8 +3,10 @@
 #include "BCArmWrestleGame.h"
 #include "BCCoordinates.h"
 #include "BCDataSubsystem.h"
+#include "BCDevelopGame.h"
 #include "BCDiceGame.h"
 #include "BCFeelGame.h"
+#include "BCFilmComponent.h"
 #include "BCFishingGame.h"
 #include "BCGalleryGame.h"
 #include "BCGameFramework.h"
@@ -190,6 +192,8 @@ UClass* UBCMinigameServiceComponent::GetSessionClass(EBCMinigame Game)
 		return ABCSaxGame::StaticClass();
 	case EBCMinigame::Poem:
 		return ABCPoemGame::StaticClass();
+	case EBCMinigame::Develop:
+		return ABCDevelopGame::StaticClass();
 	default:
 		return nullptr;
 	}
@@ -710,6 +714,21 @@ void UBCMinigameServiceComponent::StartAlone(APlayerState* Player, EBCMinigame G
 	Request.Players.Add(Person);
 	Request.Target = Target && FVector::DistSquared(Target->GetActorLocation(), Person->GetActorLocation()) < FMath::Square(6000.0) ? Target : nullptr;
 	Request.Difficulty = 1;
+	if (Game == EBCMinigame::Photo)
+	{
+		// For pleasure one needs a camera, and something in it.
+		UBCFilmComponent* Film = UBCFilmComponent::Find(this);
+		FString Why;
+		if (Film && Film->LoadCamera(Cast<ABCPlayerState>(Player), Why) == 0)
+		{
+			if (UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this))
+			{
+				Things->Notify(Person, FText::FromString(Why), true);
+			}
+			return;
+		}
+		Request.Item = Film ? FName(TEXT("own_film")) : NAME_None;
+	}
 	StartMinigame(Request, FBCMinigameDone());
 }
 

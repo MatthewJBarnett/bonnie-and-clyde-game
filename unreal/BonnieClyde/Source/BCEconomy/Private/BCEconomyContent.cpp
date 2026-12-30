@@ -227,6 +227,61 @@ void FBCEconomyContent::Load(UBCDataSubsystem& Data)
 				Hideouts.Add(House);
 			}
 		}
+		else if (Record == TEXT("event"))
+		{
+			const auto Factors = [&Row](const TCHAR* Key, TMap<FName, float>& Out)
+			{
+				if (const FJsonObject* Prices = JChild(Row, Key))
+				{
+					for (const auto& Pair : Prices->Values)
+					{
+						double Factor = 0.0;
+						if (Pair.Value.IsValid() && Pair.Value->TryGetNumber(Factor) && Factor > 0.0)
+						{
+							Out.Add(FName(*FString(*Pair.Key)), static_cast<float>(Factor));
+						}
+					}
+				}
+			};
+			FBCDatedEvent& Event = Events.AddDefaulted_GetRef();
+			Event.Id = Id;
+			Event.From = JText(Row, TEXT("from"));
+			Event.Until = JText(Row, TEXT("until"));
+			Factors(TEXT("price"), Event.Price);
+			Factors(TEXT("otherwise"), Event.Otherwise);
+			Event.BuyCash = static_cast<float>(JNumber(Row, TEXT("buyCash"), 1.0));
+			JNames(Row, TEXT("closes"), Event.Closes);
+			JNames(Row, TEXT("regions"), Event.Regions);
+			JNames(Row, TEXT("exceptRegions"), Event.ExceptRegions);
+			JNames(Row, TEXT("places"), Event.Places);
+			JNames(Row, TEXT("only"), Event.Places);
+			JNames(Row, TEXT("except"), Event.Except);
+			if (const FJsonObject* Refused = JChild(Row, TEXT("refuses")))
+			{
+				for (const auto& Pair : Refused->Values)
+				{
+					const FString Key(*Pair.Key);
+					JNames(*Refused, *Key, Event.Refuses.Add(FName(*Key)));
+				}
+			}
+		}
+		else if (Record == TEXT("cause"))
+		{
+			FBCCause Cause;
+			Cause.Id = Id;
+			Cause.Who = JName(Row, TEXT("who"));
+			Cause.Name = JText(Row, TEXT("name"));
+			Cause.Text = JText(Row, TEXT("desc"));
+			Cause.Done = JText(Row, TEXT("done"));
+			Cause.Step = JCents(Row, TEXT("step"));
+			Cause.Total = JCents(Row, TEXT("total"));
+			Cause.Sympathy = static_cast<float>(JNumber(Row, TEXT("sympathy")));
+			Cause.Opinion = static_cast<float>(JNumber(Row, TEXT("opinion")));
+			if (!Cause.Who.IsNone() && Cause.Step > 0 && Cause.Total >= Cause.Step)
+			{
+				Causes.Add(Cause);
+			}
+		}
 		else if (Record == TEXT("recipe"))
 		{
 			const auto Stacks = [&Row](const TCHAR* Key, TArray<FBCItemStack>& Out)
@@ -278,7 +333,7 @@ void FBCEconomyContent::Load(UBCDataSubsystem& Data)
 		}
 	});
 	// In the order of BCHideoutBits.
-	for (const TCHAR* Name : { TEXT("bed"), TEXT("medicine"), TEXT("floor"), TEXT("bench"), TEXT("garage"), TEXT("lookout"), TEXT("radio"), TEXT("pantry") })
+	for (const TCHAR* Name : { TEXT("bed"), TEXT("medicine"), TEXT("floor"), TEXT("bench"), TEXT("garage"), TEXT("lookout"), TEXT("radio"), TEXT("pantry"), TEXT("backdoor"), TEXT("telephone"), TEXT("piano"), TEXT("curtains") })
 	{
 		if (const FBCUpgrade* Upgrade = Improvements.Find(FName(Name)))
 		{
@@ -317,6 +372,7 @@ void FBCEconomyContent::LoadItem(const FJsonObject& Row)
 		E.Heal = static_cast<float>(JNumber(*Effect, TEXT("heal")));
 		E.Tool = JName(*Effect, TEXT("tool"));
 		E.Gift = static_cast<float>(JNumber(*Effect, TEXT("gift")));
+		E.Spoils = static_cast<float>(JNumber(*Effect, TEXT("spoils")));
 		E.bMask = Def.Kind == EBCItemKind::Wear && JFlag(*Effect, TEXT("mask"));
 		E.Outfit = JName(*Effect, TEXT("outfit"));
 		E.Style = JName(*Effect, TEXT("style"));
@@ -500,6 +556,7 @@ void FBCEconomyContent::LoadShop(FName Id, const FJsonObject& Row, const TMap<FN
 		Line.bHot = JFlag(Entry, TEXT("hot"));
 		Trade.Buys.Add(Line);
 	});
+	Trade.Credit = JCents(Row, TEXT("credit"));
 	JEach(Row, TEXT("services"), [&Trade, &Services](const FJsonObject& Entry)
 	{
 		if (const FBCServiceOffer* Offer = Services.Find(JName(Entry, TEXT("id"))))

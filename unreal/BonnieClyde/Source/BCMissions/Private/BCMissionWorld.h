@@ -63,6 +63,8 @@ namespace BCMissionWorld
 
 	// ---- Server: other modules
 	float HeatOf(const APlayerState* Player);
+	/** Neither in cuffs nor in a cell. */
+	bool IsAtLarge(const APlayerState* Player);
 	void SetHeat(const APlayerState* Player, float Stars);
 	/** Rolls in towards Place, or is there at once for a cut. */
 	void SetWeather(const UWorld* World, FName Weather, const FVector& Place, bool bInstant);

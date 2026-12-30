@@ -16,17 +16,33 @@ struct FBCMark;
 struct FBCPlace;
 struct FBCStageDef;
 
+/** Which part of the game a test plays. */
+enum class EBCSliceWay : uint8
+{
+	/** The bank job by the front door, as a con, or after dark. */
+	Door,
+	Con,
+	Night,
+	/** Half a mile of road at the wheel. */
+	Drive,
+	/** One is arrested, the other opens the cell. Two players. */
+	Cell,
+	/** The first chapter of the story, as somebody sees it who has just begun. */
+	Opening
+};
+
 /** Plays the first complete job by itself. What the keys do not achieve is reported, then done directly, so that one run tells about every step. */
 class FBCSliceBot
 {
 public:
-	FBCSliceBot(FAutomationTestBase& InTest, bool bInTwo, bool bInGuest);
+	/** TestName: the second game runs the same test. */
+	FBCSliceBot(FAutomationTestBase& InTest, const FString& InTestName, EBCSliceWay InCourse, bool bInTwo, bool bInGuest);
 	~FBCSliceBot();
 	/** Every frame. True when it is over. */
 	bool Tick();
 
 private:
-	enum class EPhase : uint8 { Open, Ready, Friend, Offer, Mission, End };
+	enum class EPhase : uint8 { Open, Ready, Friend, Offer, Mission, Drive, Cell, Prison, End };
 
 	void Say(bool bYes, const FString& What);
 	UWorld* World() const;
@@ -43,10 +59,18 @@ private:
 	void Press(const FKey& Key);
 	void Release(const FKey& Key);
 	void ReleaseAll();
+	/** Keys for a page. Without a window nothing has the focus, so the page is found and given it. */
 	void TapPage(const FKey& Key) const;
+	/** Held long enough to count as a hold, or only tapped, whichever the thing in front asks for. True when the key is up again. */
+	bool UseKey(double T, double From, bool bHold, double Seconds);
+	/** The first seconds in a driven car: waits for the engine, then W. True when that is done. */
+	bool TryWheel();
+	/** The player was arrested: says so, sees that the job waits, and buys them out. True while that takes. */
+	bool PlayArrest(const ABCMissionRun& Now);
 	void LookAt(const FVector& Target) const;
 	/** Host: everybody, a little apart. Feet at Spot. */
 	void MoveAll(const FVector& Spot, const FVector& Look);
+	void MoveOne(APawn* Person, FVector Feet, const FVector& Look) const;
 	APawn* BringCar(const FVector& Near) const;
 	/** Everybody else into the car the player sits in. */
 	void SeatFriends() const;
@@ -58,23 +82,39 @@ private:
 	void TickOffer();
 	void TickMission();
 	void TickWatching();
+	void TickDrive();
+	/** Host: has the friend arrested and gets them out. */
+	void TickCell();
+	/** Guest: is arrested. */
+	void TickPrison();
+	/** Within a phase. */
+	void NextPart();
 	bool TickEnd(double Real);
 
 	void CloseStep();
 	static FString StageWord(const FBCStageDef& Def);
 	static double LimitOf(const FBCStageDef& Def);
-	static int32 PickOption(const FBCStageDef& Def);
+	int32 PickOption(const FBCStageDef& Def) const;
 	void Answer(const ABCMissionRun& Now, int32 Option);
-	void Play(const ABCMissionRun& Now, const FBCStageDef& Def);
+	void Play(ABCMissionRun& Now, const FBCStageDef& Def);
 	void PlayGoto(const ABCMissionRun& Now, const FBCStageDef& Def);
 	void PlayUse(const ABCMissionRun& Now, const FBCStageDef& Def);
+	void PlayTalk(const ABCMissionRun& Now, const FBCStageDef& Def);
 	void PlayLook(const ABCMissionRun& Now);
 	void PlayHoldUp(const ABCMissionRun& Now, const FBCStageDef& Def);
 	void PlayRob(const ABCMissionRun& Now, const FBCStageDef& Def);
-	void PlayEnter();
+	/** Now and Def are null for any car. */
+	void PlayEnter(const ABCMissionRun* Now, const FBCStageDef* Def);
+	void PlayCollect(ABCMissionRun& Now, const FBCStageDef& Def);
+	void PlayRace(const ABCMissionRun& Now);
+	void PlayLose(const ABCMissionRun& Now, const FBCStageDef& Def);
 	void PlayEscape();
+	/** A lock or a safe: walks up to it, sees the game open, and leaves the playing to another test. */
+	void PlayGame(ABCMissionRun& Now, const FBCStageDef& Def);
 
 	FAutomationTestBase& Test;
+	FString TestName;
+	EBCSliceWay Course = EBCSliceWay::Door;
 	bool bTwo = false;
 	bool bGuest = false;
 	bool bOpened = false;
@@ -102,9 +142,23 @@ private:
 	FString Seen;
 	FVector Start = FVector::ZeroVector;
 	TWeakObjectPtr<APawn> Vehicle;
+	TWeakObjectPtr<AActor> Piece;
 	int32 AnsweredBallot = INDEX_NONE;
 	double AnswerSince = 0.0;
 	int32 AnswerPart = 0;
+	bool bWheelTried = false;
+	int32 WheelPart = 0;
+	double WheelSince = 0.0;
+	int32 ArrestPart = 0;
+	double ArrestSince = 0.0;
+
+	// At the wheel
+	TArray<FVector> Route;
+	int32 RouteAt = 0;
+	double Stopped = 0.0;
+	double BackUntil = 0.0;
+	int32 Stops = 0;
+	bool bCompanySeen = false;
 };
 
 #endif

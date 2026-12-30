@@ -776,6 +776,12 @@ float BCMissionWorld::HeatOf(const APlayerState* Player)
 	return Law && Player ? Law->GetHeat(Player) : 0.f;
 }
 
+bool BCMissionWorld::IsAtLarge(const APlayerState* Player)
+{
+	const IBCLawInterface* Law = IBCLawInterface::Get(Player);
+	return !Law || !Player || Law->GetCustody(Player) == EBCCustody::Free;
+}
+
 void BCMissionWorld::SetHeat(const APlayerState* Player, float Stars)
 {
 	if (IBCLawInterface* Law = IBCLawInterface::Get(Player))

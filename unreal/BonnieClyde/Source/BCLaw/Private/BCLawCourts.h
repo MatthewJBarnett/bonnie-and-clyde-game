@@ -17,6 +17,9 @@ public:
 
 	void StartUp(UBCDataSubsystem& Data);
 	void Tick();
+	/** This town has heard it now. */
+	void Hear(FName OutlawId, FName Deed, float Sympathy, float Weight, FName Town, bool bAtHome);
+	/** Sends it on its way: with the word (IBCWordInterface) when there is one, else by the simple rule below. */
 	void Spread(FName OutlawId, FName Deed, float Sympathy, float Weight, const FVector& Where);
 	/** -1 .. 1 */
 	float Opinion(FName OutlawId, FName Town) const;
@@ -51,7 +54,6 @@ private:
 		/** How the town leans before it hears anything. The bank has foreclosed on half of Boise City. */
 		float Lean = 0.f;
 	};
-	void Hear(const FRumour& Rumour, FName Town, bool bAtHome);
 
 	UBCLawSubsystem& Law;
 	TArray<FCourtTown> Towns;

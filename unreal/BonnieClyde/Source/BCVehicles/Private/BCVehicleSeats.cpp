@@ -33,6 +33,31 @@ namespace
 		}
 	}
 
+	/** The clips of getting in and out, in seconds: when the hand pulls the door shut, and when it pushes it open. */
+	constexpr float DoorPull = 1.15f;
+	constexpr float DoorPush = 0.15f;
+
+	/** For the two front seats: the seat beside this one, when it has a door of its own. Else -1. */
+	int32 SeatBeside(const FBCVehicleSpec& Spec, int32 Seat)
+	{
+		const int32 Other = 1 - Seat;
+		const bool bFront = (Seat == 0 || Seat == 1) && Spec.Seats.IsValidIndex(Other);
+		return bFront && BCVehicles::IsDoor(Spec.Seats[Seat].Door) && BCVehicles::IsDoor(Spec.Seats[Other].Door) && Spec.Seats[Seat].Door != Spec.Seats[Other].Door ? Other : INDEX_NONE;
+	}
+
+	/** Doors that this seat may have left open: its own, and the one beside it unless somebody uses that. */
+	uint32 DoorsBehind(const FBCVehicleSpec& Spec, const TArray<FBCSeatState>& Seats, int32 Seat)
+	{
+		const EBCPart Own = Spec.Seats[Seat].Door;
+		uint32 Bits = Own != EBCPart::Body ? BCVehicles::Bit(Own) : 0u;
+		const int32 Other = SeatBeside(Spec, Seat);
+		if (Other != INDEX_NONE && Seats.IsValidIndex(Other) && Seats[Other].Phase != EBCSeatPhase::Entering && Seats[Other].Phase != EBCSeatPhase::Leaving)
+		{
+			Bits |= BCVehicles::Bit(Spec.Seats[Other].Door);
+		}
+		return Bits;
+	}
+
 	bool IsHuman(const APawn* Pawn)
 	{
 		return Pawn && Pawn->IsPlayerControlled();
@@ -368,9 +393,13 @@ bool ABCVehicle::TryEnter(APawn* Pawn, int32 Seat)
 		SetFlag(BCVehicleFlag::Locked, false);
 		Announce(TEXT("BC.Event.Vehicle.BrokeIn"), Pawn, this);
 	}
-	if (SeatSpec.Door != EBCPart::Body)
+	// From the other side of the car: in by the near door and across the empty seat, instead of through the metal.
+	const int32 Beside = SeatBeside(Spec, Seat);
+	const bool bAcross = Beside != INDEX_NONE && Seats[Beside].Phase == EBCSeatPhase::Free && Local.Y * SeatSpec.Side < -20.0;
+	const EBCPart DoorPart = bAcross ? Spec.Seats[Beside].Door : SeatSpec.Door;
+	if (DoorPart != EBCPart::Body)
 	{
-		Condition.Open |= BCVehicles::Bit(SeatSpec.Door);
+		Condition.Open |= BCVehicles::Bit(DoorPart);
 	}
 	PushCondition();
 
@@ -379,7 +408,7 @@ bool ABCVehicle::TryEnter(APawn* Pawn, int32 Seat)
 	if (IBCCharacterInterface* Actor = Cast<IBCCharacterInterface>(Pawn))
 	{
 		const UBCVehicleSettings& Settings = UBCVehicleSettings::Get();
-		const FName Clip(*(Settings.EnterClip.ToString() + (SeatSpec.Side < 0 ? TEXT("_l") : TEXT("_r"))));
+		const FName Clip(*(Settings.EnterClip.ToString() + ((SeatSpec.Side < 0) != bAcross ? TEXT("_l") : TEXT("_r"))));
 		Actor->SetMovementLocked(TEXT("vehicle"), true);
 		Actor->PlayWarpedClip(Clip, GetSeatTransform(Seat), 1.f);
 	}
@@ -577,7 +606,8 @@ bool ABCVehicle::TryExit(APawn* Pawn, bool bForce)
 
 	const EBCPart DoorPart = Spec.Seats[Seat].Door;
 	const bool bAnimate = Was != EBCSeatPhase::Entering && !IsWrecked() && Speed < 400.f && !bForce;
-	if (DoorPart != EBCPart::Body && Was != EBCSeatPhase::Entering)
+	// In no hurry the hand pushes it open a moment later, see TickSeats.
+	if (DoorPart != EBCPart::Body && Was != EBCSeatPhase::Entering && !bAnimate)
 	{
 		Condition.Open |= BCVehicles::Bit(DoorPart);
 		PushCondition();
@@ -697,15 +727,21 @@ void ABCVehicle::TickSeats()
 		const float Age = Now - Seat.Since;
 		if (Seat.Phase == EBCSeatPhase::Leaving)
 		{
+			const EBCPart Door = GetSpec().Seats[i].Door;
 			if (Age > Settings.LeaveSeconds)
 			{
-				const EBCPart Door = GetSpec().Seats[i].Door;
-				if (Door != EBCPart::Body && (Condition.Open & BCVehicles::Bit(Door)) != 0)
+				const uint32 Bits = DoorsBehind(GetSpec(), Seats, i);
+				if ((Condition.Open & Bits) != 0)
 				{
-					Condition.Open &= ~BCVehicles::Bit(Door);
+					Condition.Open &= ~Bits;
 					PushCondition();
 				}
 				SetPhase(i, EBCSeatPhase::Free);
+			}
+			else if (Age > DoorPush && Door != EBCPart::Body && !IsWrecked() && (Condition.Open & BCVehicles::Bit(Door)) == 0)
+			{
+				Condition.Open |= BCVehicles::Bit(Door);
+				PushCondition();
 			}
 			continue;
 		}
@@ -726,6 +762,15 @@ void ABCVehicle::TickSeats()
 			else if (Age > Settings.EnterSeconds)
 			{
 				SitDown(i, Pawn);
+			}
+			else if (Age > DoorPull)
+			{
+				const uint32 Bits = DoorsBehind(GetSpec(), Seats, i);
+				if ((Condition.Open & Bits) != 0)
+				{
+					Condition.Open &= ~Bits;
+					PushCondition();
+				}
 			}
 		}
 		else if (Seat.Phase == EBCSeatPhase::HotWiring && Age > HotWireSeconds)

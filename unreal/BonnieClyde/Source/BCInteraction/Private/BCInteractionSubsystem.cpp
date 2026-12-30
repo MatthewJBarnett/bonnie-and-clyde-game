@@ -26,6 +26,9 @@
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#if UE_WITH_IRIS
+#include "Net/Iris/ReplicationSystem/ReplicationSystemUtil.h"
+#endif
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
@@ -1170,6 +1173,10 @@ bool UBCInteractionSubsystem::RunMark(const FBCMark& Mark, APawn* By, const FBCI
 		}
 		Anchor->Fixture = Mark.Id;
 		Anchor->Sitter = By;
+#if UE_WITH_IRIS
+		// Whoever sees the person gets the chair with them, also from beyond its own distance.
+		UE::Net::FReplicationSystemUtil::AddDependentActor(By, Anchor);
+#endif
 		Seats.Add(Anchor);
 		FBCSeat Seat;
 		Seat.Vehicle = Anchor;

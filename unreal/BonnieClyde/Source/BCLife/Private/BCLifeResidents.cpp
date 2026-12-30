@@ -2,6 +2,8 @@
 
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
+#include "BCLegendBook.h"
+#include "BCLegendStateComponent.h"
 #include "BCLifeData.h"
 #include "BCLifeScenes.h"
 #include "BCLifeSettings.h"
@@ -12,8 +14,11 @@
 #include "GameFramework/Pawn.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCBuildingInterface.h"
+#include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCMindInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 
 namespace
@@ -128,12 +133,25 @@ void UBCLifeSubsystem::Plan(FBCResidentState& Resident, bool bJump)
 	FName At = Row ? Row->At : AtHome;
 	FName Do = Row ? Row->Do : DoSleep;
 	const float Time = Now();
+	// Somebody who wants something is not always where they belong.
+	if (const IBCMindInterface* Wishes = IBCMindInterface::Get(this))
+	{
+		FName Where;
+		FName What;
+		float Until = 0.f;
+		if (Wishes->GetErrand(Resident.Data->Id, Where, What, Until) && Until > Time && !Where.IsNone())
+		{
+			At = Where;
+			Do = What;
+		}
+	}
 	if (Do == DoSleep && Resident.AwakeUntil > Time)
 	{
 		Do = DoPorch;
 	}
-	if (Resident.Fate == EBCFate::Hurt)
+	if (Resident.Fate == EBCFate::Hurt || !Resident.AwayWhy.IsNone())
 	{
+		// Laid up, or packing.
 		At = AtHome;
 		Do = TEXT("rest");
 	}
@@ -486,6 +504,7 @@ void UBCLifeSubsystem::Embody(FBCResidentState& Resident)
 	if (APawn* Existing = FindBodyInWorld(Person.Id))
 	{
 		Resident.Body = Existing;
+		Protect(Resident);
 		SetMode(Resident, EBCBodyMode::Settling);
 		Resident.PlanKey = -1;
 		return;
@@ -493,8 +512,8 @@ void UBCLifeSubsystem::Embody(FBCResidentState& Resident)
 
 	FBCAISpawn Spawn;
 	Spawn.Id = Person.Id;
-	Spawn.Name = Person.Name;
-	Spawn.Seed = static_cast<int32>(Person.Seed);
+	Spawn.Name = NameOf(Resident);
+	Spawn.Seed = Resident.Generation > 0 ? Resident.StandSeed : static_cast<int32>(Person.Seed);
 	const UBCLifeSettings& Settings = UBCLifeSettings::Get();
 	const FName* Dress = Settings.Looks.Find(Person.Id);
 	Dress = Dress ? Dress : Settings.Looks.Find(Person.Preset);
@@ -569,6 +588,7 @@ void UBCLifeSubsystem::Embody(FBCResidentState& Resident)
 		}
 		Resident.Car = Car;
 		Resident.Body = Driver;
+		Protect(Resident);
 		SetMode(Resident, EBCBodyMode::Riding);
 		Minds->DriveTo(Car, DoorOf(Resident.At), nullptr, 1050.f, false);
 		return;
@@ -588,6 +608,7 @@ void UBCLifeSubsystem::Embody(FBCResidentState& Resident)
 		return;
 	}
 	Resident.Body = Body;
+	Protect(Resident);
 	Resident.Fails = 0;
 	Resident.NextTry = 0.0;
 	Resident.bWalking = false;
@@ -686,6 +707,11 @@ void UBCLifeSubsystem::StepBody(FBCResidentState& Resident)
 	if (!Person || !Person->IsAliveAndUp())
 	{
 		return;
+	}
+	if (IBCCombatantInterface* Wounded = Resident.Data->bEssential && Resident.Fate == EBCFate::Hurt ? IBCCombatantInterface::Get(Body) : nullptr)
+	{
+		// On their feet again: from here on they can be hurt like before, and fall again like before.
+		Wounded->SetDamageTakenScale(TEXT("life_wounded"), 1.f);
 	}
 	const double Time = Seconds();
 	const EBCAIBehavior Behavior = Person->GetBehavior();
@@ -871,9 +897,19 @@ void UBCLifeSubsystem::Die(FBCResidentState& Resident, AActor* By)
 	{
 		return;
 	}
+	if (Resident.Data->bEssential)
+	{
+		// The story needs them: badly hurt, and two days in bed.
+		Resident.Fate = EBCFate::Hurt;
+		Resident.FateUntil = Now() + 48.f;
+		Resident.PlanKey = -1;
+		return;
+	}
 	const FName Id = Resident.Data->Id;
 	AActor* Body = Resident.Body.Get();
 	Resident.Fate = EBCFate::Dead;
+	Resident.AwayWhy = NAME_None;
+	Resident.bAwayByMind = false;
 	Resident.FateUntil = Now();
 	Resident.BorrowedBy = NAME_None;
 	// The body lies where it fell; BCAI clears it away.
@@ -895,20 +931,293 @@ void UBCLifeSubsystem::Die(FBCResidentState& Resident, AActor* By)
 		Record.ShutUntil = FMath::Max(Record.ShutUntil, Now() + 60.f);
 		Record.KeeperDied = Now();
 	}
+	PublishDead();
+	PublishPlaces();
+	Raise(TEXT("BC.Event.Life.Died"), By, Body, Resident.Position, Id);
+}
+
+void UBCLifeSubsystem::Protect(FBCResidentState& Resident) const
+{
+	IBCCombatantInterface* Body = Resident.Data->bEssential ? IBCCombatantInterface::Get(Resident.Body.Get()) : nullptr;
+	if (Body && Body->GetMaxHealth() < 1000.f)
+	{
+		// No single bullet or blast takes all of it. What an ordinary person dies of puts them on the ground: OnCombat.
+		Body->SetMaxHealth(1000.f, true);
+	}
+}
+
+void UBCLifeSubsystem::StepSingers()
+{
+	static const TSet<FName> Trades = { TEXT("sing"), TEXT("sax"), TEXT("play") };
+	TArray<FString> Verses;
+	for (const TSharedPtr<FBCResidentState>& Entry : People)
+	{
+		FBCResidentState& Resident = *Entry;
+		if (!Resident.Body.IsValid() || Resident.Mode != EBCBodyMode::Busy || !Trades.Contains(Resident.Do) || Seconds() < NextVerse || NearestPlayer(Resident.Position) > 1800.f)
+		{
+			continue;
+		}
+		if (Verses.IsEmpty())
+		{
+			LegendState()->GetBallad(Verses);
+		}
+		if (Verses.IsEmpty())
+		{
+			return;
+		}
+		// One verse, a breath, and the next. Everybody in the room hears the same.
+		SayAloud(Resident, Verses[VerseIndex % Verses.Num()].Replace(TEXT("\n"), TEXT(" / ")));
+		VerseIndex = (VerseIndex + 1) % Verses.Num();
+		NextVerse = Seconds() + (VerseIndex == 0 ? 240.0 : 14.0);
+		return;
+	}
+}
+
+void UBCLifeSubsystem::PublishDead()
+{
+	// Whoever has a successor is still dead.
 	TArray<FName> Dead;
 	for (const TSharedPtr<FBCResidentState>& Entry : People)
 	{
-		if (!Entry->IsAlive())
+		if (Entry->Fate == EBCFate::Dead || Entry->Generation > 0)
 		{
 			Dead.Add(Entry->Data->Id);
 		}
 	}
 	StateComponent->SetDead(Dead);
-	PublishPlaces();
-	Raise(TEXT("BC.Event.Life.Died"), By, Body, Resident.Position, Id);
+}
+
+FString UBCLifeSubsystem::NameOf(const FBCResidentState& Resident) const
+{
+	return Resident.Generation > 0 && !Resident.StandName.IsEmpty() ? Resident.StandName : Resident.Data->Name;
+}
+
+FString UBCLifeSubsystem::SuccessorLine(FBCResidentState& Resident) const
+{
+	static const FName Hello(TEXT("successor"));
+	if (!Resident.StandLine.IsEmpty() && !Resident.SaidAbout.Contains(Hello))
+	{
+		Resident.SaidAbout.Add(Hello);
+		return Resident.StandLine;
+	}
+	// Nothing of what the dead one used to say.
+	static const TCHAR* const Lines[] = { TEXT("I'm still finding where things are. It was all in somebody else's head."), TEXT("People come in and look at me, and then they look at the floor. What can I get you?"), TEXT("I've left the hat on the hook. It isn't mine to move."), TEXT("They tell me it was done differently before. I expect it was."), TEXT("Yes? I'm new here. Everybody tells me so.") };
+	Resident.LastLine = (Resident.LastLine + 1 + UE_ARRAY_COUNT(Lines)) % UE_ARRAY_COUNT(Lines);
+	return Lines[Resident.LastLine];
+}
+
+void UBCLifeSubsystem::StepSuccessors()
+{
+	const IBCRippleInterface* Ripples = IBCRippleInterface::Get(this);
+	bool bChanged = false;
+	for (const TSharedPtr<FBCResidentState>& Entry : People)
+	{
+		FBCResidentState& Resident = *Entry;
+		FBCStandIn Next;
+		if (!Ripples || Resident.Fate != EBCFate::Dead || !Ripples->GetStandIn(Resident.Data->Id, Next) || !Next.bHere || Next.Generation <= Resident.Generation)
+		{
+			continue;
+		}
+		// Another person, who has never seen any of them.
+		Resident.Generation = Next.Generation;
+		Resident.StandName = Next.Name;
+		Resident.StandLine = Next.Line;
+		Resident.StandSeed = Next.Seed;
+		Resident.Fate = EBCFate::Fine;
+		Resident.FateUntil = 0.f;
+		Resident.Opinion.Reset();
+		Resident.Known.Reset();
+		Resident.Seen.Reset();
+		Resident.Met.Reset();
+		Resident.SaidAbout.Reset();
+		Resident.SilentUntil = 0.f;
+		Resident.Favour = EBCFavourStage::Done;
+		Resident.FavourBy = NAME_None;
+		Resident.LastLine = INDEX_NONE;
+		Resident.Body.Reset();
+		Resident.PlanKey = -1;
+		bChanged = true;
+	}
+	if (bChanged)
+	{
+		PublishDead();
+	}
 }
 
 // ---------------------------------------------------------------- lent to missions
+
+bool UBCLifeSubsystem::SetAway(FName Id, float Hours, FName Why, bool bByMind)
+{
+	FBCResidentState* Resident = Find(Id);
+	if (!Resident || Resident->Fate == EBCFate::Dead)
+	{
+		return false;
+	}
+	if (Hours < 0.f)
+	{
+		if (Resident->Fate == EBCFate::Away)
+		{
+			ComeBack(*Resident);
+		}
+		Resident->AwayWhy = NAME_None;
+		Resident->PlanKey = -1;
+		return true;
+	}
+	if (Resident->Data->bEssential)
+	{
+		return false;
+	}
+	Resident->AwayWhy = Why.IsNone() ? FName(TEXT("visit")) : Why;
+	Resident->AwayFor = Hours;
+	Resident->bAwayByMind = bByMind;
+	Resident->PlanKey = -1;
+	if (Resident->Fate == EBCFate::Away)
+	{
+		// Already gone: only the reason or the length is new.
+		Resident->FateUntil = Hours > 0.f ? Now() + Hours : 0.f;
+	}
+	return true;
+}
+
+void UBCLifeSubsystem::GoAway(FBCResidentState& Resident)
+{
+	const FName Id = Resident.Data->Id;
+	for (TPair<FName, FBCLifeDealings>& Pair : Dealings)
+	{
+		if (Pair.Value.Talk.Resident == Id)
+		{
+			EndTalk(Pair.Key, false);
+		}
+	}
+	if (Resident.Body.IsValid())
+	{
+		Release(Resident);
+	}
+	const FName Work = LifeOf(Resident).Work.GetId();
+	Resident.Fate = EBCFate::Away;
+	Resident.FateUntil = Resident.AwayFor > 0.f ? Now() + Resident.AwayFor : 0.f;
+	Resident.Motion = EBCMotion::There;
+	Resident.Route.Reset();
+	Resident.bTargetInside = false;
+	Tips.RemoveAll([Id](const FBCTip& Tip) { return Tip.Resident == Id; });
+	if (!Work.IsNone() && KeeperOf(Work).IsNone())
+	{
+		// A day with a card in the door, and then somebody has been found who can work the till.
+		FBCPlaceRecord& Record = Places.FindOrAdd(Work);
+		Record.ShutUntil = FMath::Max(Record.ShutUntil, Now() + (Resident.AwayWhy == TEXT("visit") ? 4.f : 24.f));
+		Record.KeeperDied = Now();
+		PublishPlaces();
+	}
+	const IBCMindInterface* Minds = IBCMindInterface::Get(this);
+	FBCMindView Mind;
+	const bool bCrook = Minds && Minds->GetMind(Id, Mind) && Mind.bCrook;
+	PrintAway(Resident, Resident.AwayWhy == TEXT("jail") ? (bCrook ? TEXT("crook") : TEXT("jail")) : Resident.AwayWhy == TEXT("left") ? TEXT("left") : TEXT("visit"));
+}
+
+void UBCLifeSubsystem::ComeBack(FBCResidentState& Resident)
+{
+	const FName Why = Resident.AwayWhy;
+	Resident.Fate = EBCFate::Fine;
+	Resident.FateUntil = 0.f;
+	Resident.AwayWhy = NAME_None;
+	Resident.bAwayByMind = false;
+	Resident.At = NAME_None;
+	Resident.PlanKey = -1;
+	Resident.Seen.Reset();
+	const FName Work = LifeOf(Resident).Work.GetId();
+	FBCPlaceRecord* Record = Work.IsNone() ? nullptr : Places.Find(Work);
+	if (Record && Record->KeeperDied > 0.f)
+	{
+		// Unless the other one behind that counter is dead: then the shop had a new keeper before, and has one still.
+		const bool bOther = People.ContainsByPredicate([&](const TSharedPtr<FBCResidentState>& Other) { return Other.Get() != &Resident && !Other->IsAlive() && LifeOf(*Other).Work.GetId() == Work; });
+		Record->KeeperDied = bOther ? Record->KeeperDied : 0.f;
+		PublishPlaces();
+	}
+	if (Why != TEXT("visit"))
+	{
+		PrintAway(Resident, Why == TEXT("jail") ? TEXT("released") : TEXT("back"));
+	}
+}
+
+void UBCLifeSubsystem::PrintAway(const FBCResidentState& Resident, const TCHAR* What)
+{
+	const FString Name = NameOf(Resident);
+	for (const TPair<int32, FBCLifeFact>& Pair : Facts)
+	{
+		const FBCPublicFact& Told = Pair.Value.Public;
+		if (Told.Deed == EBCDeed::Story && Now() - Told.Hours < 48.f && (Told.Headline.Contains(Name) || Told.Body.Contains(Name)))
+		{
+			return;
+		}
+	}
+	FString Headline;
+	FString Body;
+	if (!LegendState() || !LegendState()->GetBook().Pick(FString(TEXT("away/")) + What, BCLife::HashName(Resident.Data->Id)).Split(TEXT("\n"), &Headline, &Body))
+	{
+		return;
+	}
+	const FBCResidentLife& Life = LifeOf(Resident);
+	FString Place = BCLife::PlaceName(this, Life.Work.GetId().IsNone() ? Life.Home.GetId() : Life.Work.GetId());
+	Place = Place.IsEmpty() ? FString(TEXT("this town")) : Place;
+	BCLegend::Put(Headline, TEXT("{who}"), Name.ToUpper());
+	BCLegend::Put(Body, TEXT("{who}"), Name);
+	BCLegend::Put(Body, TEXT("{place}"), Place);
+	Publish(Headline, Body, BCLife::PaperTownAt(this, DoorOf(Life.Home.GetId())), 28);
+}
+
+void UBCLifeSubsystem::StepAway()
+{
+	const float Time = Now();
+	const IBCMindInterface* Minds = IBCMindInterface::Get(this);
+	static const FName Jail(TEXT("jail"));
+	static const FName Gone(TEXT("gone"));
+	static const FName Free(TEXT("free"));
+	// Twelve minds a second: everybody within ten seconds.
+	for (int32 Turn = 0; Minds && Turn < FMath::Min(12, People.Num()); ++Turn)
+	{
+		AwayLook = (AwayLook + 1) % People.Num();
+		FBCResidentState& Resident = *People[AwayLook];
+		FBCMindView Mind;
+		if (Resident.Fate == EBCFate::Dead || !IsHere(Resident) || !Minds->GetMind(Resident.Data->Id, Mind))
+		{
+			continue;
+		}
+		if ((Mind.State == Jail || Mind.State == Gone) && Resident.AwayWhy.IsNone())
+		{
+			SetAway(Resident.Data->Id, 0.f, Mind.State == Jail ? Jail : FName(TEXT("left")), true);
+		}
+		else if (Mind.State == Free && Resident.bAwayByMind && !Resident.AwayWhy.IsNone())
+		{
+			SetAway(Resident.Data->Id, -1.f, NAME_None);
+		}
+	}
+	for (const TSharedPtr<FBCResidentState>& Entry : People)
+	{
+		FBCResidentState& Resident = *Entry;
+		if (Resident.Fate == EBCFate::Away)
+		{
+			if (Resident.FateUntil > 0.f && Resident.FateUntil < Time)
+			{
+				ComeBack(Resident);
+			}
+			continue;
+		}
+		if (Resident.AwayWhy.IsNone() || Resident.Fate == EBCFate::Dead || !Resident.BorrowedBy.IsNone())
+		{
+			continue;
+		}
+		bool bHides = false;
+		for (const TPair<FName, FBCLifeDealings>& Pair : Dealings)
+		{
+			// Not with somebody behind the flour sacks.
+			bHides |= Pair.Value.HiddenBy == Resident.Data->Id;
+		}
+		if (!bHides && (!Resident.Body.IsValid() || !IsWatched(Resident.Body->GetActorLocation(), 3000.f)))
+		{
+			GoAway(Resident);
+		}
+	}
+}
 
 APawn* UBCLifeSubsystem::Borrow(FName Id, FName Reason, const FTransform& At)
 {
@@ -1046,7 +1355,7 @@ FString UBCLifeSubsystem::Describe(FName Id) const
 	{
 		return FString::Printf(TEXT("%s: nobody of that name"), *Id.ToString());
 	}
-	const TCHAR* Fate = Resident->Fate == EBCFate::Dead ? TEXT("dead") : Resident->Fate == EBCFate::Hurt ? TEXT("hurt") : TEXT("well");
+	const TCHAR* Fate = Resident->Fate == EBCFate::Dead ? TEXT("dead") : Resident->Fate == EBCFate::Hurt ? TEXT("hurt") : Resident->Fate == EBCFate::Away ? TEXT("away") : TEXT("well");
 	const TCHAR* Motion = Resident->Motion == EBCMotion::There ? TEXT("there") : Resident->Motion == EBCMotion::Walking ? TEXT("walking") : TEXT("driving");
 	return FString::Printf(TEXT("%s: %s, %s at %s (%s), body %s, mode %d, knows %d things, position %s"), *Id.ToString(), Fate, *Resident->Do.ToString(), *Resident->At.ToString(), Motion,
 		Resident->Body.IsValid() ? *Resident->Body->GetName() : TEXT("none"), static_cast<int32>(Resident->Mode), Resident->Known.Num(), *Resident->Position.ToCompactString());

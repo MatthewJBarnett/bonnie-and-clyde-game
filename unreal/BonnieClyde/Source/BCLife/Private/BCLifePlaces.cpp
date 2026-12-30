@@ -5,6 +5,7 @@
 #include "BCLifeSettings.h"
 #include "BCLifeStateComponent.h"
 #include "BCLifeSubsystem.h"
+#include "BCWord.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "Interfaces/BCAIInterface.h"
@@ -93,6 +94,8 @@ void UBCLifeSubsystem::ChangePlace(FName Place, EBCPlaceChange Change, float Hou
 		}
 		Record.GuardedUntil = 0.f;
 		Record.GratefulUntil = 0.f;
+		// Paper burns too.
+		Word().Burn(Place);
 		break;
 	case EBCPlaceChange::Restore:
 		Record.ShutUntil = 0.f;
@@ -253,7 +256,7 @@ void UBCLifeSubsystem::StepGuard(FName Id, FBCPlaceRecord& Record)
 	Record.Guard = Minds->SpawnNPC(Spawn);
 }
 
-void UBCLifeSubsystem::SetPriceFactor(FName PlaceId, float Factor)
+void UBCLifeSubsystem::SetPriceFactor(FName PlaceId, float Factor, FName Source)
 {
 	if (PlaceId.IsNone())
 	{
@@ -261,11 +264,18 @@ void UBCLifeSubsystem::SetPriceFactor(FName PlaceId, float Factor)
 	}
 	if (FMath::IsNearlyEqual(Factor, 1.f, 0.01f))
 	{
-		PriceFactors.Remove(PlaceId);
+		if (TMap<FName, float>* Known = PriceFactors.Find(PlaceId))
+		{
+			Known->Remove(Source);
+			if (Known->IsEmpty())
+			{
+				PriceFactors.Remove(PlaceId);
+			}
+		}
 	}
 	else
 	{
-		PriceFactors.Add(PlaceId, FMath::Clamp(Factor, 0.25f, 3.f));
+		PriceFactors.FindOrAdd(PlaceId).Add(Source, FMath::Clamp(Factor, 0.25f, 3.f));
 	}
 	Places.FindOrAdd(PlaceId);
 	PublishPlaces();
@@ -293,8 +303,15 @@ void UBCLifeSubsystem::PublishPlaces()
 		Entry.bNewKeeper = Record.KeeperDied > 0.f && Record.ShutUntil < Time;
 		const int32 Times = RecentRobberies(Record, Time);
 		Entry.RobbedTimes = static_cast<uint8>(FMath::Min(255, Times));
-		const float* Told = PriceFactors.Find(Pair.Key);
-		Entry.PricePercent = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt32(FMath::Clamp(100 + 9 * Times - (Entry.bGrateful ? 15 : 0), 80, 145) * (Told ? *Told : 1.f)), 25, 250));
+		float Told = 1.f;
+		if (const TMap<FName, float>* Known = PriceFactors.Find(Pair.Key))
+		{
+			for (const TPair<FName, float>& One : *Known)
+			{
+				Told *= One.Value;
+			}
+		}
+		Entry.PricePercent = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt32(FMath::Clamp(100 + 9 * Times - (Entry.bGrateful ? 15 : 0), 80, 145) * Told), 25, 250));
 		if (!Entry.IsOrdinary())
 		{
 			Out.Add(Entry);

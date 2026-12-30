@@ -33,6 +33,8 @@ public:
 	void GatherPeople(const FVector& Position, float Radius, int32 Max, TArray<AActor*>& Out);
 	/** 0 to 1: weather and light at this place. */
 	float GetVisibility(const FVector& Position) const;
+	/** What rain, wind and soil leave of a noise here, 0.3 to 1. */
+	float GetHearing(const FVector& Position) const;
 	/** Used only while there is no environment module. */
 	void SetVisibility(float Value) { WeatherVisibility = FMath::Clamp(Value, 0.1f, 1.f); }
 
@@ -64,6 +66,8 @@ public:
 	void SetPublicMood(float InFame, float InSympathy, int32 InHeat);
 	/** Of this outlaw, or the highest of all when null. */
 	float GetHeat(const AActor* Outlaw) const;
+	/** The office that looks after this point has something on them, by name or by description. True while there is no word system. */
+	bool OfficeKnows(const FVector& Where, const AActor* Outlaw) const;
 	float GetPublicSympathy(const FVector& Position) const;
 	FString GetOutlawName(const AActor* Outlaw) const;
 	FString GetTownName(const FVector& Position) const;

@@ -6,6 +6,7 @@
 #include "Curves/CurveFloat.h"
 #include "Engine/World.h"
 #include "Interfaces/BCWorldGenInterface.h"
+#include "Physics/PhysicsInterfaceCore.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
 
 namespace
@@ -165,6 +166,31 @@ void UBCVehicleMovementComponent::CreateWheels()
 		Wheel->MaxBrakeTorque = Torque * (bFront ? 1.15f : 0.85f);
 		Wheel->MaxHandBrakeTorque = bFront ? 0.f : Share * 8.5f * Spec->Radius(i) / 100.f;
 	}
+
+	// Chaos sets its wheels up from the class defaults, and all cars share those. Hand each wheel of the simulation the numbers of this car instead.
+	FBodyInstance* Body = UpdatedPrimitive ? UpdatedPrimitive->GetBodyInstance() : nullptr;
+	if (!Body || !VehicleSimulationPT || !VehicleSimulationPT->PVehicle)
+	{
+		return;
+	}
+	FPhysicsCommand::ExecuteWrite(Body->GetPhysicsActor(), [this, Count](const FPhysicsActorHandle&)
+	{
+		TUniquePtr<Chaos::FSimpleWheeledVehicle>& Simulated = VehicleSimulationPT->PVehicle;
+		for (int32 i = 0; i < FMath::Min(Count, Simulated->Wheels.Num()); ++i)
+		{
+			const bool bPowered = Simulated->Wheels[i].Setup().EngineEnabled;
+			const float TorqueRatio = Simulated->Wheels[i].Setup().TorqueRatio;
+			// Made anew, because a wheel keeps copies of its brake, steering and tyre numbers from when it was made.
+			Simulated->Wheels[i] = Chaos::FSimpleWheelSim(&Wheels[i]->GetPhysicsWheelConfig());
+			Simulated->Wheels[i].SetWheelIndex(i);
+			VehicleSimulationPT->InitializeSuspension(i, &Wheels[i]->GetPhysicsSuspensionConfig());
+			Simulated->Wheels[i].AccessSetup().EngineEnabled = bPowered;
+			Simulated->Wheels[i].EngineEnabled = bPowered;
+			Simulated->Wheels[i].AccessSetup().TorqueRatio = TorqueRatio;
+		}
+		// Damping and the load at rest follow from the springs.
+		SetupSuspension(Simulated);
+	});
 }
 
 bool UBCVehicleMovementComponent::ShouldCreatePhysicsState() const

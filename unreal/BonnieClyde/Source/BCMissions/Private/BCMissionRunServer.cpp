@@ -17,9 +17,11 @@
 #include "Dom/JsonObject.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
+#include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
@@ -257,6 +259,9 @@ void ABCMissionRun::OpenStage(int32 Index)
 	StageKills = 0;
 	bSeenNow = false;
 	FarFor = 0.f;
+	LookReach = 0.f;
+	bWasNear = false;
+	FirstGap = -1.0;
 	SetCount(0, 0);
 	SetMeter(-1.f, TEXT(""));
 	TimerEnd = 0.f;
@@ -354,6 +359,7 @@ void ABCMissionRun::OpenStage(int32 Index)
 		SkipSerial = static_cast<uint16>(++LastSerial);
 	}
 	StartTask(Stage);
+	AllowTime(Stage);
 	BringSpeaker(Stage);
 	// From here on a gun pointed at the guard begins the robbery: the money has to be where the story says.
 	if (const FBCStageDef* Ahead = Def->FindRobberyAhead(Index))
@@ -425,6 +431,7 @@ void ABCMissionRun::LeaveMarks(const FBCStageDef& Stage)
 			Law->CutPhoneLine(By, Stage.CutLine);
 		}
 	}
+	OpenPicked(Stage);
 	if (Stage.Type == EBCStageType::Minigame && !Stage.At.Door.IsNone())
 	{
 		const FName House = Stage.At.Ref.IsNone() ? Stage.At.Id : Stage.At.Ref;
@@ -457,6 +464,71 @@ void ABCMissionRun::LeaveMarks(const FBCStageDef& Stage)
 			}
 		}
 	}
+}
+
+void ABCMissionRun::OpenPicked(const FBCStageDef& Stage)
+{
+	if (Stage.Type != EBCStageType::Minigame || Stage.Game != TEXT("lockpick") || !Stage.At.Door.IsNone())
+	{
+		return;
+	}
+	const FVector Hands = UsedBy.IsValid() ? UsedBy->GetActorLocation() : Goal;
+	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+	const FBCPlace* Place = Things ? Things->FindPlaceAt(Hands, 600.f) : nullptr;
+	TSet<FName> Kinds;
+	for (int32 Index = 0; Place && Index < Place->Doors.Num(); ++Index)
+	{
+		const FBCDoorInfo& Door = Place->Doors[Index];
+		// The vault has a lock of its own, and nobody has found the hidden one.
+		if (Door.Kind != TEXT("vault") && Door.Kind != TEXT("hidden") && (Door.bOutside || Door.bLocked))
+		{
+			Kinds.Add(Door.bMain ? FName(TEXT("main")) : Door.Kind);
+		}
+	}
+	for (const FName Kind : Kinds)
+	{
+		OrderDoor(FName(*(Place->Id.ToString() + TEXT("/") + Kind.ToString())), TEXT("unlocked"));
+	}
+}
+
+FName ABCMissionRun::GetWiredCar(const FBCStageDef& Stage) const
+{
+	if (Stage.Game != TEXT("hotwire"))
+	{
+		return NAME_None;
+	}
+	FString Named;
+	if (Stage.GameOptions.IsValid() && Stage.GameOptions->TryGetStringField(TEXT("vehicle"), Named) && FindSlot(FName(*Named)))
+	{
+		return FName(*Named);
+	}
+	// "Start her", then "take the Ford": the same car.
+	int32 Looked = 0;
+	for (int32 Index = StageIndex + 1; Def && Index < Def->Stages.Num() && Looked < 3; ++Index)
+	{
+		const FBCStageDef& Next = Def->Stages[Index];
+		Looked += Next.IsControl() ? 0 : 1;
+		if ((Next.Type == EBCStageType::Steal || Next.Type == EBCStageType::Enter) && FindSlot(Next.Vehicle))
+		{
+			return Next.Vehicle;
+		}
+	}
+	FName Best;
+	double Reach = FMath::Square(4000.0);
+	const APawn* Person = NearestPerson(Goal.IsZero() ? Anchor : Goal);
+	for (const FBCMissionSlot& Slot : Slots)
+	{
+		if (Person && Slot.Def && Slot.Def->Type == EBCSpawnType::Vehicle && Slot.State == FBCMissionSlot::EState::Live && Slot.Actor.IsValid())
+		{
+			const double Gap = FVector::DistSquared(Slot.Actor->GetActorLocation(), Person->GetActorLocation());
+			if (Gap < Reach)
+			{
+				Reach = Gap;
+				Best = Slot.Key;
+			}
+		}
+	}
+	return Best;
 }
 
 void ABCMissionRun::OrderDoor(FName Key, FName What)
@@ -637,9 +709,10 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 	if (Phase == EBCRunPhase::Failed)
 	{
 		const int32 Choice = CountBallot();
-		if (Choice == 0)
+		if (Choice == 0 || Choice == 2)
 		{
 			CloseBallot();
+			PassUntil = Choice == 2 ? LostStage : INDEX_NONE;
 			Restore();
 		}
 		else if (Choice > 0)
@@ -691,12 +764,21 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 		if (const APawn* Car = BCMissionWorld::IsDriving(Person) ? BCMissionWorld::VehicleOf(Person) : nullptr)
 		{
 			CarHealth = BCMissionWorld::VehicleHealth(Car);
+			LastCar = const_cast<APawn*>(Car);
 		}
 	}
 	if (Now > NextMarkerRefresh)
 	{
 		NextMarkerRefresh = Now + 1.0;
 		RefreshMarkers();
+	}
+	if (PassUntil != INDEX_NONE && PassLostStage(Now))
+	{
+		return;
+	}
+	if (WaitOutArrest(DeltaSeconds))
+	{
+		return;
 	}
 	if (bTesting || CheckFailures(DeltaSeconds))
 	{
@@ -774,6 +856,66 @@ void ABCMissionRun::AddEffects(const FBCEffectsDef& Effects)
 	Pending.Append(Later);
 }
 
+bool ABCMissionRun::WaitOutArrest(float DeltaSeconds)
+{
+	// While all of them are in cuffs or behind bars the job stands still. An encounter does not wait for anybody.
+	const IBCLawInterface* Law = IBCLawInterface::Get(this);
+	int32 Taken = 0;
+	for (const APlayerState* Player : Members)
+	{
+		Taken += Law && Player && Law->GetCustody(Player) != EBCCustody::Free ? 1 : 0;
+	}
+	if (!bTesting && !Def->bEncounter && Members.Num() > 0 && Taken == Members.Num())
+	{
+		HeldFor += DeltaSeconds;
+		AllDownFor = 0.f;
+		if (!bHeld)
+		{
+			bHeld = true;
+			Dirty();
+		}
+		return true;
+	}
+	if (!bHeld)
+	{
+		return false;
+	}
+	bHeld = false;
+	TimerEnd += TimerEnd > 0.f ? HeldFor : 0.f;
+	Ballot.End += Ballot.End > 0.f ? HeldFor : 0.f;
+	StageSince += HeldFor;
+	HeldFor = 0.f;
+	FarFor = 0.f;
+	// Whoever climbed out of the window has left the guns at the desk. The job gives them another, once more what it began with.
+	UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+	TArray<APawn*> People;
+	GetPeople(People, false);
+	for (APawn* Person : People)
+	{
+		IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person);
+		TArray<FBCLoadoutEntry> Guns;
+		if (Combatant)
+		{
+			Combatant->GetLoadout(Guns);
+		}
+		for (const TPair<FName, int32>& Pair : Def->Setup.Weapons)
+		{
+			const FName Gun = Pair.Key;
+			if (Combatant && !bDisarmed && !Guns.ContainsByPredicate([Gun](const FBCLoadoutEntry& Entry) { return Entry.Weapon == Gun; }))
+			{
+				Combatant->GiveWeapon(Pair.Key, Pair.Value, false);
+			}
+		}
+		if (Things)
+		{
+			Things->Notify(Person, FText::FromString(FString(TEXT("The job is where you left it"))), false);
+		}
+	}
+	RefreshMarkers();
+	Dirty();
+	return false;
+}
+
 bool ABCMissionRun::CheckFailures(float DeltaSeconds)
 {
 	const FBCStageDef* Stage = GetStage();
@@ -834,7 +976,15 @@ bool ABCMissionRun::CheckFailures(float DeltaSeconds)
 			double Distance = 0.0;
 			if (Slot && Slot->Actor.IsValid() && NearestPerson(Slot->Actor->GetActorLocation(), &Distance))
 			{
-				FarFor = Distance > Condition.Value * 100.0 ? FarFor + DeltaSeconds : 0.f;
+				const double Limit = Condition.Value * 100.0;
+				FirstGap = FirstGap < 0.0 ? Distance : FirstGap;
+				bWasNear |= Distance < Limit;
+				if (!bWasNear && GetWorld()->GetTimeSeconds() - StageSince < 20.0 + FirstGap / 250.0)
+				{
+					// Still on the way to each other.
+					break;
+				}
+				FarFor = Distance > Limit ? FarFor + DeltaSeconds : 0.f;
 				if (FarFor > 4.f)
 				{
 					return FailWith(TEXT("You lost ") + SpeakerName(Condition.Key) + TEXT("."));
@@ -872,10 +1022,13 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 	const FName Tag = Event.Id.GetTagName();
 	const APlayerState* By = Event.Instigator ? BCMissionWorld::PlayerOf(Event.Instigator) : nullptr;
 	const bool bOurs = IsMember(By);
+	// Players shoot each other too, also ones outside of this mission. That is a quarrel and neither a murder nor good aim.
+	const IBCCharacterInterface* Struck = Cast<IBCCharacterInterface>(Event.Target);
+	const bool bFriendly = Struck && Struck->IsPlayerSide();
 
 	if (Tag == TEXT("BC.Event.Combat.Death"))
 	{
-		if (bOurs && Event.Target && !IsMember(BCMissionWorld::PlayerOf(Event.Target)))
+		if (bOurs && Event.Target && !bFriendly)
 		{
 			++Kills;
 			++StageKills;
@@ -887,7 +1040,7 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 	}
 	else if (Tag == TEXT("BC.Event.Combat.Damage"))
 	{
-		if (bOurs && Event.Target && Event.Target != Event.Instigator)
+		if (bOurs && Event.Target && !bFriendly && Event.Target != Event.Instigator)
 		{
 			++Hits;
 		}
@@ -899,7 +1052,8 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 	else if (Tag == TEXT("BC.Event.Character.Respawned"))
 	{
 		// Alone, waking up at the doctor's means that it went wrong. Together, the others carry on.
-		if (Members.Num() == 1 && Event.Target && Event.Target == BCMissionWorld::PersonOf(Members[0]))
+		// An arrest only stops it for a while.
+		if (Members.Num() == 1 && Event.Target && Event.Target == BCMissionWorld::PersonOf(Members[0]) && (Event.Amount <= 0.f || Def->bEncounter))
 		{
 			Fail(Event.Amount > 0.f ? TEXT("You were taken in.") : TEXT("You did not make it."), true);
 		}
@@ -956,6 +1110,9 @@ void ABCMissionRun::Fail(const FString& Reason, bool bFinal)
 		return;
 	}
 	++Failures;
+	LostTimes = LostStage == StageIndex ? LostTimes + 1 : 1;
+	LostStage = StageIndex;
+	PassUntil = INDEX_NONE;
 	StopTask();
 	StopSpeech();
 	Result = FBCMissionResult();
@@ -968,7 +1125,13 @@ void ABCMissionRun::Fail(const FString& Reason, bool bFinal)
 		GiveUp();
 		return;
 	}
-	OpenBallot(EBCBallotKind::Retry, Reason, { TEXT("Try again"), TEXT("Give up") }, Members.Num() > 1 ? UBCMissionSettings::Get().RetrySeconds : 0.f);
+	TArray<FString> Ways = { TEXT("Try again"), TEXT("Give up") };
+	if (LostTimes >= 3)
+	{
+		// Nobody is locked out of the rest of a story by one task. It costs the medals, which are gone by now anyway.
+		Ways.Add(TEXT("Go past this part"));
+	}
+	OpenBallot(EBCBallotKind::Retry, Reason, Ways, Members.Num() > 1 ? UBCMissionSettings::Get().RetrySeconds : 0.f);
 }
 
 void ABCMissionRun::Pass()
@@ -1663,8 +1826,59 @@ bool ABCMissionRun::IsAnyoneAble() const
 	return false;
 }
 
+bool ABCMissionRun::PassLostStage(double Now)
+{
+	const FBCStageDef* Stage = GetStage();
+	if (!Stage || StageIndex > PassUntil)
+	{
+		PassUntil = INDEX_NONE;
+		return false;
+	}
+	if (Stage->Type == EBCStageType::Choice)
+	{
+		// They still decide for themselves.
+		return false;
+	}
+	if (Now - PhaseSince < 2.5 || Now - StageSince < 0.4)
+	{
+		// Bodies and cars are still being put back.
+		return true;
+	}
+	const bool bLast = StageIndex == PassUntil;
+	const FBCPlaceDef To = Stage->Type == EBCStageType::Race && Stage->Path.Num() > 0 ? Stage->Path.Last() : (Stage->Deliver.IsSet() ? Stage->Deliver : Stage->At);
+	if (bLast)
+	{
+		PassUntil = INDEX_NONE;
+		LostStage = INDEX_NONE;
+		LostTimes = 0;
+		if (To.IsSet() && To.Kind != FBCPlaceDef::EKind::Actor)
+		{
+			TeleportMembers(To);
+		}
+	}
+	DebugCompleteStage(0);
+	return true;
+}
+
+FName ABCMissionRun::GetLeftBehind() const
+{
+	for (int32 Index = StageIndex + 1; Def && StageIndex >= 0 && Index < Def->Stages.Num(); ++Index)
+	{
+		const FBCStageDef& Next = Def->Stages[Index];
+		if (Next.IsControl())
+		{
+			continue;
+		}
+		const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
+		const AActor* Person = Next.Type == EBCStageType::Rescue && Data && Data->GetCastIds().Contains(Next.Key) ? FindCast(Next.Key) : nullptr;
+		return Person && FVector::Dist2D(Person->GetActorLocation(), GroundOf(Next.At)) < 15000.0 ? Next.Key : NAME_None;
+	}
+	return NAME_None;
+}
+
 void ABCMissionRun::TeleportMembers(const FBCPlaceDef& Place)
 {
+	const FName Behind = GetLeftBehind();
 	EBCPlaceSlot Slot = EBCPlaceSlot::Open;
 	FVector Where = PlaceOf(Place, &Slot);
 	float Yaw = 0.f;
@@ -1689,6 +1903,17 @@ void ABCMissionRun::TeleportMembers(const FBCPlaceDef& Place)
 		if (Cast<IBCCharacterInterface>(Partner) && Members.Num() == 1)
 		{
 			People.Add(Partner);
+		}
+	}
+	if (!Behind.IsNone())
+	{
+		// "Find him in the fog": he is where he was, and waits.
+		AActor* Lost = FindCast(Behind);
+		People.RemoveAll([Lost](const APawn* Person) { return Person == Lost; });
+		const APawn* Body = Cast<APawn>(Lost);
+		if (IBCPartnerBrain* Mind = Body && !Body->IsPlayerControlled() ? Cast<IBCPartnerBrain>(Body->GetController()) : nullptr)
+		{
+			Mind->GiveOrder(EBCPartnerOrder::Wait, Body->GetActorLocation());
 		}
 	}
 	for (int32 Index = 0; Index < People.Num(); ++Index)
@@ -1982,6 +2207,13 @@ FString ABCMissionRun::SpeakerName(FName Speaker) const
 	}
 	if (const FBCSpawnDef* Spawn = Def->FindSpawn(Speaker))
 	{
+		const IBCLifeInterface* Town = Spawn->Resident.IsNone() ? nullptr : IBCLifeInterface::Get(this);
+		const IBCRippleInterface* Ripples = Town && Town->IsResidentDead(Spawn->Resident) ? IBCRippleInterface::Get(this) : nullptr;
+		FBCStandIn Next;
+		if (Ripples && Ripples->GetStandIn(Spawn->Resident, Next) && Next.bHere)
+		{
+			return Next.Name;
+		}
 		if (!Spawn->Name.IsEmpty())
 		{
 			return Spawn->Name;

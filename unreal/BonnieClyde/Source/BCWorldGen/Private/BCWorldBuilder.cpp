@@ -15,6 +15,8 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
+#include "CollisionQueryParams.h"
+#include "Engine/HitResult.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerStart.h"
 #include "UObject/UnrealType.h"
@@ -25,6 +27,86 @@
 UWorld* BCWorldBuild::GetWorld()
 {
 	return GEditor ? GEditor->GetEditorWorldContext().World() : nullptr;
+}
+
+namespace
+{
+	/** Set by the editor script before the steps run. Not valid: the whole map. */
+	FBox2D GBuildRegion(ForceInit);
+
+	/** A whole number or a fraction, whichever the engine uses for it. */
+	bool BCSetNumber(void* Container, const UStruct* Type, const TCHAR* Name, double Value)
+	{
+		const FNumericProperty* Property = FindFProperty<FNumericProperty>(Type, Name);
+		if (!Property)
+		{
+			return false;
+		}
+		void* Address = Property->ContainerPtrToValuePtr<void>(Container);
+		if (Property->IsFloatingPoint())
+		{
+			Property->SetFloatingPointPropertyValue(Address, Value);
+		}
+		else
+		{
+			Property->SetIntPropertyValue(Address, static_cast<int64>(Value));
+		}
+		return true;
+	}
+
+	/** The partitions of the runtime hash set, which new maps use, by the names of their properties. */
+	struct FBCPartitionRows
+	{
+		explicit FBCPartitionRows(UObject* InHash)
+			: Hash(InHash)
+		{
+			List = Hash ? FindFProperty<FArrayProperty>(Hash->GetClass(), TEXT("RuntimePartitions")) : nullptr;
+			Row = List ? CastField<FStructProperty>(List->Inner) : nullptr;
+			Name = Row ? FindFProperty<FNameProperty>(Row->Struct, TEXT("Name")) : nullptr;
+			MainLayer = Row ? FindFProperty<FObjectPropertyBase>(Row->Struct, TEXT("MainLayer")) : nullptr;
+		}
+		bool IsValid() const { return Name && MainLayer; }
+
+		UObject* Hash = nullptr;
+		const FArrayProperty* List = nullptr;
+		const FStructProperty* Row = nullptr;
+		const FNameProperty* Name = nullptr;
+		const FObjectPropertyBase* MainLayer = nullptr;
+	};
+
+	/** Grids with a range of their own, see bc/world_buildings.py. */
+	bool BCIsOwnGrid(FName Name)
+	{
+		return Name == FName(TEXT("Interior")) || Name == FName(TEXT("Skyline"));
+	}
+}
+
+bool BCWorldBuild::HasRegion()
+{
+	return GBuildRegion.bIsValid;
+}
+
+const FBox2D& BCWorldBuild::GetRegion()
+{
+	return GBuildRegion;
+}
+
+bool BCWorldBuild::InRegion(const FVector& Location, double Margin)
+{
+	return !GBuildRegion.bIsValid || (Location.X >= GBuildRegion.Min.X - Margin && Location.X <= GBuildRegion.Max.X + Margin && Location.Y >= GBuildRegion.Min.Y - Margin && Location.Y <= GBuildRegion.Max.Y + Margin);
+}
+
+void UBCWorldBuilder::SetRegion(double MinX, double MinY, double MaxX, double MaxY)
+{
+	GBuildRegion = FBox2D(ForceInit);
+	if (MaxX > MinX && MaxY > MinY)
+	{
+		constexpr double Component = 12600.0;
+		constexpr double Origin = FBCWorldData::Origin;
+		const auto Down = [](double Value) { return Origin + FMath::Clamp(FMath::FloorToDouble((Value - Origin) / Component + 0.001), 0.0, 39.0) * Component; };
+		const auto Up = [](double Value) { return Origin + FMath::Clamp(FMath::CeilToDouble((Value - Origin) / Component - 0.001), 1.0, 40.0) * Component; };
+		GBuildRegion = FBox2D(FVector2D(Down(MinX), Down(MinY)), FVector2D(Up(MaxX), Up(MaxY)));
+	}
 }
 
 FName BCWorldBuild::TagOf(FName Step)
@@ -200,14 +282,22 @@ bool UBCWorldBuilder::PlaceManagers(UBCFoliageSet* Foliage)
 		return false;
 	}
 	Manager->Foliage = Foliage;
+	if (BCWorldBuild::HasRegion())
+	{
+		Manager->RegionMin = BCWorldBuild::GetRegion().Min;
+		Manager->RegionMax = BCWorldBuild::GetRegion().Max;
+	}
 	BCWorldBuild::Finish(Manager, Step, TEXT("FoliageManager"), false);
 
 	// The wall stands 40 m inside the end of the landscape, 270 m beyond the playfield.
-	constexpr double Wall = 248000.0;
+	const FVector2D Middle = BCWorldBuild::HasRegion() ? BCWorldBuild::GetRegion().GetCenter() : FVector2D::ZeroVector;
+	const FVector2D Half = BCWorldBuild::HasRegion() ? BCWorldBuild::GetRegion().GetExtent() - FVector2D(1000.0, 1000.0) : FVector2D(248000.0, 248000.0);
 	for (int32 Side = 0; Side < 4; ++Side)
 	{
 		const FVector Direction = FRotator(0.0, Side * 90.0, 0.0).Vector();
-		AActor* Actor = World->SpawnActor<AActor>(AActor::StaticClass(), FTransform(FRotator(0.0, Side * 90.0, 0.0), Direction * Wall + FVector(0.0, 0.0, 20000.0)), Parameters);
+		const bool bNorthSouth = Side % 2 == 0;
+		const FTransform Place(FRotator(0.0, Side * 90.0, 0.0), FVector(Middle.X, Middle.Y, 20000.0) + Direction * (bNorthSouth ? Half.X : Half.Y));
+		AActor* Actor = World->SpawnActor<AActor>(AActor::StaticClass(), Place, Parameters);
 		if (!Actor)
 		{
 			continue;
@@ -216,8 +306,8 @@ bool UBCWorldBuilder::PlaceManagers(UBCFoliageSet* Foliage)
 		Box->SetMobility(EComponentMobility::Static);
 		Actor->SetRootComponent(Box);
 		Actor->AddInstanceComponent(Box);
-		Box->SetWorldTransform(FTransform(FRotator(0.0, Side * 90.0, 0.0), Direction * Wall + FVector(0.0, 0.0, 20000.0)));
-		Box->SetBoxExtent(FVector(100.0, Wall + 100.0, 40000.0));
+		Box->SetWorldTransform(Place);
+		Box->SetBoxExtent(FVector(100.0, (bNorthSouth ? Half.Y : Half.X) + 100.0, 40000.0));
 		// Stops people and cars. Trains are moved along their rails and pass.
 		Box->SetCollisionProfileName(TEXT("InvisibleWallDynamic"));
 		Box->SetCanEverAffectNavigation(false);
@@ -225,19 +315,24 @@ bool UBCWorldBuilder::PlaceManagers(UBCFoliageSet* Foliage)
 		BCWorldBuild::Finish(Actor, Step, FString::Printf(TEXT("EdgeOfMap_%d"), Side), false);
 	}
 
-	// Outside the Barrow filling station. The game mode decides where players really appear.
+	// Outside the Barrow filling station, or in a part of the map before the first named place there. The game mode decides where players really appear.
+	const FBCLot* First = nullptr;
 	for (const FBCLot& Lot : Data->Lots)
 	{
-		if (Lot.Location == TEXT("barrow_station"))
+		if (!Lot.Location.IsNone() && BCWorldBuild::InRegion(Lot.Position) && (!First || Lot.Location == TEXT("barrow_station")))
 		{
-			const FVector Out = FRotator(0.0, Lot.Yaw, 0.0).Vector();
-			for (int32 Player = 0; Player < 6; ++Player)
-			{
-				const FVector At = Lot.Front + Out * 150.0 + FVector(-Out.Y, Out.X, 0.0) * ((Player - 2.5) * 160.0);
-				APlayerStart* Start = World->SpawnActor<APlayerStart>(FVector(At.X, At.Y, Data->HeightAt(At.X, At.Y) + 120.0), FRotator(0.0, Lot.Yaw, 0.0), Parameters);
-				BCWorldBuild::Finish(Start, Step, FString::Printf(TEXT("PlayerStart_%d"), Player), false);
-			}
-			break;
+			First = &Lot;
+		}
+	}
+	if (First)
+	{
+		const FBCLot& Lot = *First;
+		const FVector Out = FRotator(0.0, Lot.Yaw, 0.0).Vector();
+		for (int32 Player = 0; Player < 6; ++Player)
+		{
+			const FVector At = Lot.Front + Out * 150.0 + FVector(-Out.Y, Out.X, 0.0) * ((Player - 2.5) * 160.0);
+			APlayerStart* Start = World->SpawnActor<APlayerStart>(FVector(At.X, At.Y, Data->HeightAt(At.X, At.Y) + 120.0), FRotator(0.0, Lot.Yaw, 0.0), Parameters);
+			BCWorldBuild::Finish(Start, Step, FString::Printf(TEXT("PlayerStart_%d"), Player), false);
 		}
 	}
 	return true;
@@ -251,22 +346,138 @@ bool UBCWorldBuilder::ConfigurePartition(int32 LoadingRange)
 	{
 		return false;
 	}
-	// The class that holds the range differs between kinds of grid, so look for the property by name.
-	TArray<UObject*> Objects;
-	GetObjectsWithOuter(Partition->RuntimeHash, Objects, true);
-	Objects.Add(Partition->RuntimeHash);
 	bool bChanged = false;
-	for (UObject* Object : Objects)
+	UObject* Hash = Partition->RuntimeHash.Get();
+	Hash->Modify();
+	const FBCPartitionRows Rows(Hash);
+	if (Rows.IsValid())
 	{
-		if (const FIntProperty* Property = FindFProperty<FIntProperty>(Object->GetClass(), TEXT("LoadingRange")))
+		FScriptArrayHelper Array(Rows.List, Rows.List->ContainerPtrToValuePtr<void>(Hash));
+		for (int32 Index = 0; Index < Array.Num(); ++Index)
 		{
-			Object->Modify();
-			Property->SetPropertyValue_InContainer(Object, LoadingRange);
-			bChanged = true;
+			UObject* Layer = Rows.MainLayer->GetObjectPropertyValue_InContainer(Array.GetRawPtr(Index));
+			if (Layer && !BCIsOwnGrid(Rows.Name->GetPropertyValue_InContainer(Array.GetRawPtr(Index))))
+			{
+				Layer->Modify();
+				bChanged |= BCSetNumber(Layer, Layer->GetClass(), TEXT("LoadingRange"), LoadingRange);
+			}
+		}
+	}
+	else if (const FArrayProperty* Grids = FindFProperty<FArrayProperty>(Hash->GetClass(), TEXT("Grids")))
+	{
+		// The older spatial hash keeps its grids as plain structs.
+		if (const FStructProperty* Grid = CastField<FStructProperty>(Grids->Inner))
+		{
+			FScriptArrayHelper Array(Grids, Grids->ContainerPtrToValuePtr<void>(Hash));
+			for (int32 Index = 0; Index < Array.Num(); ++Index)
+			{
+				bChanged |= BCSetNumber(Array.GetRawPtr(Index), Grid->Struct, TEXT("LoadingRange"), LoadingRange);
+			}
+		}
+	}
+	if (!bChanged)
+	{
+		// Neither: look for the property by name in whatever hangs below the hash.
+		TArray<UObject*> Objects;
+		GetObjectsWithOuter(Hash, Objects, true);
+		for (UObject* Object : Objects)
+		{
+			const FNameProperty* Name = FindFProperty<FNameProperty>(Object->GetClass(), TEXT("Name"));
+			if (!Name || !BCIsOwnGrid(Name->GetPropertyValue_InContainer(Object)))
+			{
+				bChanged |= BCSetNumber(Object, Object->GetClass(), TEXT("LoadingRange"), LoadingRange);
+			}
 		}
 	}
 	Partition->MarkPackageDirty();
 	return bChanged;
+}
+
+bool UBCWorldBuilder::ConfigureDistantModels(UObject* HLODLayer, int32 CellSize, int32 LoadingRange)
+{
+	UWorld* World = BCWorldBuild::GetWorld();
+	UWorldPartition* Partition = World ? World->GetWorldPartition() : nullptr;
+	UObject* Hash = Partition ? Partition->RuntimeHash.Get() : nullptr;
+	const FBCPartitionRows Rows(Hash);
+	UClass* GridClass = FindObject<UClass>(nullptr, TEXT("/Script/Engine.RuntimePartitionLHGrid"));
+	const FArrayProperty* Setups = Rows.IsValid() ? FindFProperty<FArrayProperty>(Rows.Row->Struct, TEXT("HLODSetups")) : nullptr;
+	const FStructProperty* Setup = Setups ? CastField<FStructProperty>(Setups->Inner) : nullptr;
+	const FNameProperty* SetupName = Setup ? FindFProperty<FNameProperty>(Setup->Struct, TEXT("Name")) : nullptr;
+	const FArrayProperty* SetupLayers = Setup ? FindFProperty<FArrayProperty>(Setup->Struct, TEXT("HLODLayers")) : nullptr;
+	const FObjectPropertyBase* SetupLayer = SetupLayers ? CastField<FObjectPropertyBase>(SetupLayers->Inner) : nullptr;
+	const FObjectPropertyBase* SetupGrid = Setup ? FindFProperty<FObjectPropertyBase>(Setup->Struct, TEXT("PartitionLayer")) : nullptr;
+	const FBoolProperty* SetupSpatial = Setup ? FindFProperty<FBoolProperty>(Setup->Struct, TEXT("bIsSpatiallyLoaded")) : nullptr;
+	if (!HLODLayer || !GridClass || !SetupName || !SetupLayer || !SetupGrid || !HLODLayer->IsA(SetupLayer->PropertyClass))
+	{
+		return false;
+	}
+	Hash->Modify();
+	FScriptArrayHelper Array(Rows.List, Rows.List->ContainerPtrToValuePtr<void>(Hash));
+	for (int32 Index = 0; Index < Array.Num(); ++Index)
+	{
+		void* Main = Array.GetRawPtr(Index);
+		if (BCIsOwnGrid(Rows.Name->GetPropertyValue_InContainer(Main)))
+		{
+			continue;
+		}
+		static const FName LevelName(TEXT("HLOD_Towns"));
+		FScriptArrayHelper Levels(Setups, Setups->ContainerPtrToValuePtr<void>(Main));
+		Levels.EmptyValues();
+		void* Level = Levels.GetRawPtr(Levels.AddValue());
+		UObject* Grid = NewObject<UObject>(Hash, GridClass, NAME_None, RF_Transactional);
+		if (const FNameProperty* GridName = FindFProperty<FNameProperty>(GridClass, TEXT("Name")))
+		{
+			GridName->SetPropertyValue_InContainer(Grid, LevelName);
+		}
+		BCSetNumber(Grid, GridClass, TEXT("HLODIndex"), 0.0);
+		const bool bSized = BCSetNumber(Grid, GridClass, TEXT("CellSize"), CellSize);
+		const bool bRanged = BCSetNumber(Grid, GridClass, TEXT("LoadingRange"), LoadingRange);
+		SetupName->SetPropertyValue_InContainer(Level, LevelName);
+		if (SetupSpatial)
+		{
+			SetupSpatial->SetPropertyValue_InContainer(Level, true);
+		}
+		FScriptArrayHelper Layers(SetupLayers, SetupLayers->ContainerPtrToValuePtr<void>(Level));
+		Layers.EmptyValues();
+		SetupLayer->SetObjectPropertyValue(Layers.GetRawPtr(Layers.AddValue()), HLODLayer);
+		SetupGrid->SetObjectPropertyValue_InContainer(Level, Grid);
+		Partition->MarkPackageDirty();
+		return bSized && bRanged;
+	}
+	return false;
+}
+
+float UBCWorldBuilder::CheckGround()
+{
+	UWorld* World = BCWorldBuild::GetWorld();
+	const TSharedRef<const FBCWorldData, ESPMode::ThreadSafe> Data = FBCWorldData::Get();
+	if (!World || !Data->IsValid())
+	{
+		return 0.f;
+	}
+	const FBox2D Area = BCWorldBuild::HasRegion() ? BCWorldBuild::GetRegion() : FBox2D(FVector2D(-FBCWorldData::PlayHalf, -FBCWorldData::PlayHalf), FVector2D(FBCWorldData::PlayHalf, FBCWorldData::PlayHalf));
+	constexpr int32 Side = 24;
+	int32 Good = 0;
+	int32 Asked = 0;
+	for (int32 IX = 0; IX < Side; ++IX)
+	{
+		for (int32 IY = 0; IY < Side; ++IY)
+		{
+			const double X = FMath::Lerp(Area.Min.X, Area.Max.X, (IX + 0.37) / Side);
+			const double Y = FMath::Lerp(Area.Min.Y, Area.Max.Y, (IY + 0.61) / Side);
+			const double Z = Data->HeightAt(X, Y);
+			TArray<FHitResult> Hits;
+			World->LineTraceMultiByObjectType(Hits, FVector(X, Y, Z + 30000.0), FVector(X, Y, Z - 30000.0), FCollisionObjectQueryParams(FCollisionObjectQueryParams::AllObjects));
+			bool bThere = false;
+			for (const FHitResult& Hit : Hits)
+			{
+				bThere |= FMath::Abs(Hit.ImpactPoint.Z - Z) < 40.0;
+			}
+			Good += bThere ? 1 : 0;
+			++Asked;
+		}
+	}
+	return static_cast<float>(Good) / Asked;
 }
 
 #else
@@ -275,7 +486,12 @@ bool UBCWorldBuilder::ReloadData() { return false; }
 int32 UBCWorldBuilder::ClearStep(FName) { return 0; }
 bool UBCWorldBuilder::PlaceManagers(UBCFoliageSet*) { return false; }
 bool UBCWorldBuilder::ConfigurePartition(int32) { return false; }
-bool UBCWorldBuilder::BuildLandscape(UMaterialInterface*, UMaterialInterface*, const TMap<FName, UPhysicalMaterial*>&) { return false; }
+void UBCWorldBuilder::SetRegion(double, double, double, double) {}
+bool UBCWorldBuilder::ConfigureDistantModels(UObject*, int32, int32) { return false; }
+float UBCWorldBuilder::CheckGround() { return 0.f; }
+bool UBCWorldBuilder::BuildLandscape(UMaterialInterface*, UMaterialInterface*, const TMap<FName, UPhysicalMaterial*>&, const TArray<int32>&) { return false; }
+int32 UBCWorldBuilder::BuildGroundMeshes(const TArray<int32>&) { return 0; }
+int32 UBCWorldBuilder::BuildWaterSheets() { return 0; }
 bool UBCWorldBuilder::BuildHorizon() { return false; }
 int32 UBCWorldBuilder::BuildRoads() { return 0; }
 int32 UBCWorldBuilder::BuildRail() { return 0; }

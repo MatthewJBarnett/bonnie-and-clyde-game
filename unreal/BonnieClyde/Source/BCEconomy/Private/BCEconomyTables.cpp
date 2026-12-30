@@ -393,6 +393,12 @@ namespace BCEconomyTables
 	const FBCItemDef* FindItem(const UObject* WorldContext, FName Id)
 	{
 		const FBCItemDef* Written = FBCEconomyContent::Get(WorldContext).Items.Find(Id);
+		if (!Written && Id.GetNumber() != NAME_NO_NUMBER_INTERNAL)
+		{
+			// Things that are told apart by a number, such as photo_print_123 (BCFilmInterface.h), share one row.
+			const FBCItemDef* Kind = FBCEconomyContent::Get(WorldContext).Items.Find(FName(Id, NAME_NO_NUMBER_INTERNAL));
+			Written = Kind && Kind->Tags.Contains(FName(TEXT("numbered"))) ? Kind : nullptr;
+		}
 		return Written ? Written : AllItems().Find(Id);
 	}
 
@@ -496,6 +502,16 @@ namespace BCEconomyTables
 		}
 	}
 
+	const TArray<FBCDatedEvent>& GetEvents(const UObject* WorldContext)
+	{
+		return FBCEconomyContent::Get(WorldContext).Events;
+	}
+
+	const TArray<FBCCause>& GetCauses(const UObject* WorldContext)
+	{
+		return FBCEconomyContent::Get(WorldContext).Causes;
+	}
+
 	const TArray<FBCRecipe>& GetRecipes(const UObject* WorldContext)
 	{
 		return FBCEconomyContent::Get(WorldContext).Recipes;
@@ -527,7 +543,7 @@ namespace BCEconomyTables
 			{ TEXT("radio"), TEXT("Police-band radio"), 7000, TEXT("On a job the crew hears when the cars leave the station.") },
 			{ TEXT("pantry"), TEXT("Stocked pantry"), 1800, TEXT("Something to eat every morning.") }
 		};
-		return Content.Upgrades.Num() == 8 ? Content.Upgrades : Upgrades;
+		return Content.Upgrades.Num() == 12 ? Content.Upgrades : Upgrades;
 	}
 
 	const FBCOutfitOffer* FindOutfit(const UObject* WorldContext, FName Id)

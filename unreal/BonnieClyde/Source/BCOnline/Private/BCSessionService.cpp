@@ -410,8 +410,8 @@ void FBCSessionService::FinishJoin(FDone Done)
 bool FBCSessionService::ShowInviteWindow()
 {
 	IOnlineSubsystem* Subsystem = GetSubsystem();
-	const IOnlineExternalUIPtr Window = Subsystem ? Subsystem->GetExternalUIInterface() : nullptr;
-	return Window.IsValid() && Window->ShowInviteUI(0, NAME_GameSession);
+	const IOnlineExternalUIPtr External = Subsystem ? Subsystem->GetExternalUIInterface() : nullptr;
+	return External.IsValid() && External->ShowInviteUI(0, NAME_GameSession);
 }
 
 void FBCSessionService::ListenForInvites()

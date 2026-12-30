@@ -16,7 +16,9 @@ class UBCEconomyStateComponent;
 class UBCRobberySubsystem;
 class UBCWalletComponent;
 struct FBCCounterSession;
+struct FBCDatedEvent;
 struct FBCHideout;
+struct FBCItemDef;
 struct FBCTakeProfile;
 struct FBCTrade;
 
@@ -78,6 +80,10 @@ public:
 	bool IsPlaceOpen(const FBCPlace& Place) const;
 	/** Price factor of a place for this player. */
 	float GetPriceFactor(const FBCPlace& Place, const APawn* By) const;
+	/** What the season, the weather and Washington do to the price of this at this place today. Item may be null for services. */
+	float GetEventFactor(const FBCPlace& Place, const FBCItemDef* Item) const;
+	/** Factor on what they pay here today; 0 when they no longer take this. */
+	float GetBuyFactor(const FBCPlace& Place, FName Item) const;
 	bool IsHideout(FName Place) const;
 	/** 0 Sunday to 6. */
 	int32 GetWeekday() const;
@@ -139,6 +145,8 @@ private:
 	void OnDamage(const FBCEvent& Event);
 	void OnDay(const FBCEvent& Event);
 	void OnUnlocked(const FBCEvent& Event);
+	void OnCarStolen(const FBCEvent& Event);
+	void OnMissionEnded(const FBCEvent& Event);
 	void ServerPlayers();
 	void ServerStaff();
 	void ServerSleep();
@@ -150,10 +158,18 @@ private:
 	void CollectRent();
 	/** Once a day: does the law look into one of the hideouts? */
 	void PlanRaid();
+	/** Whether the town around this person has heard that they are wanted. */
+	bool IsKnownHere(const AActor* Person) const;
 	void TickRaid();
 	/** Nobody is at home. They take what they find. */
 	void SearchHideout(FName Place);
+	/** Film, negatives and prints go to the nearest station with the men who searched. Stash: null when it was not found. */
+	void TakePictures(class IBCFilmInterface& Film, const FBCPlace& Place, FBCStash* Stash) const;
 	void TellEverybody(const FString& Text, bool bUrgent) const;
+	/** Is it that time, and does it count at this place? bOther: only its weather is missing. */
+	bool IsEventOn(const FBCDatedEvent& Event, const FBCPlace& Place, bool& bOther) const;
+	/** Piano, telephone. */
+	bool UseHouse(UBCWalletComponent& Wallet, const FBCPlace& Place, APawn* By, FName What, FString& OutText);
 
 	// Prompts
 	void AddMarkOptions(const FBCMark& Mark, const FBCPlace& Place, const APawn* By, TArray<FBCInteractOption>& Out) const;
@@ -208,4 +224,41 @@ private:
 	/** The hideout they are on the way to, and the world time at which they are there. */
 	FName RaidPlace;
 	double RaidAt = 0.0;
+	/** A raid met somebody at home. As soon as they have gone the house is searched, unless they hold it. */
+	FName SearchPlace;
+	double SearchAt = 0.0;
+	double SearchUntil = 0.0;
+	void FollowRaid();
+	void SpoilFood();
+
+	// ---- Trunks (BCEconomyTrunks.cpp). What lies in a car follows from its plate, so it is the same whoever looks, and is there once.
+	bool IsAtTrunk(const AActor* Car, const APawn* By) const;
+	/** Who drives such a car: a line about them, and what they have in the back. */
+	void DescribeOwner(const AActor* Car, FString& OutLine, TArray<FName>& OutThings) const;
+	bool SearchTrunk(AActor* Car, APawn* By, UBCWalletComponent& Wallet, FText& OutMessage);
+	TArray<FString> TrunksSeen;
+
+	// ---- On the book: place, then cast id to cents.
+	int32 GetOwedAt(FName Place, FName CastId) const;
+	int32 GetBookLeft(const FBCPlace& Place, const FBCTrade& Trade, const ABCPlayerState* Player) const;
+	int32 GetShelfPrice(const FBCPlace& Place, const FBCTrade& Trade, FName Item, const APawn* By) const;
+	TMap<FName, TMap<FName, int32>> Books;
+
+public:
+	// ---- The owners of a place that calls no police. They want sixty cents on the dollar, for three weeks.
+	void AngerOwners(int64 Cents);
+	int64 GetOwnersDue() const { return OwnersDue; }
+
+private:
+	/** Takes what is due from those who have it. */
+	void SettleOwners();
+	int64 OwnersDue = 0;
+	int32 OwnersUntil = 0;
+	/** Whoever went out by the back, and until when nobody has seen it. */
+	TArray<TWeakObjectPtr<const APlayerState>> OutBack;
+	double OutBackUntil = 0.0;
+	/** Cents given to each cause so far. */
+	TMap<FName, int32> Given;
+	/** The day on which somebody last played in each house. */
+	TMap<FName, int32> Played;
 };

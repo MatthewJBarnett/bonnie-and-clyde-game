@@ -11,16 +11,35 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "GameFramework/Pawn.h"
+#include "Interfaces/BCLegendInterface.h"
 
 namespace BCLawHamer
 {
-	static const TCHAR* Lines[] = {
-		TEXT("The Governor has called in an old Ranger, Frank Hamer. He works alone and he does not hurry."),
-		TEXT("Hamer is living out of his car now, sleeping where you slept."),
-		TEXT("Hamer has a map with your stops marked on it. Stop going back to the same places."),
-		TEXT("Hamer was at your last camp while the ashes were warm."),
-		TEXT("He knows where you will be next. Change everything.")
-	};
+	static const FName Desk(TEXT("hamer"));
+	static const FName Parts[] = { FName(TEXT("0")), FName(TEXT("1")), FName(TEXT("2")), FName(TEXT("3")) };
+
+	/** Numbers of src/content/legend/rules.js, "hamer". The simulation runs on those: change both. */
+	constexpr float Forget = 0.88f;
+	constexpr float PerDay = 0.995f;
+	constexpr float Unknown = 0.35f;
+	constexpr float Spotted = 0.5f;
+	constexpr float Letter = 0.6f;
+	constexpr float Liars = 0.4f;
+	constexpr float Talkers = 0.6f;
+	constexpr float Evidence = 2.5f;
+	constexpr float Enough = 0.45f;
+	constexpr double Rest = 7.0;
+	constexpr double Home = 14.0;
+	constexpr double Days = 3.0;
+	constexpr float Fooled = 0.7f;
+	constexpr float Sprung = 0.4f;
+	constexpr float Idle = 0.9f;
+
+	static int32 PartOf(double Day)
+	{
+		const double Hour = (Day - FMath::FloorToDouble(Day)) * 24.0;
+		return FMath::Clamp(FMath::FloorToInt32(FMath::Fmod(Hour + 19.0, 24.0) / 6.0), 0, 3);
+	}
 
 	static double Metres(const FVector& A, const FVector& B)
 	{
@@ -49,10 +68,15 @@ void FBCLawHunter::StartUp(UBCDataSubsystem& Data)
 	static const TSet<FName> Types = { "safehouse", "house", "camp", "motel", "hotel", "speakeasy" };
 	for (const TPair<FName, FBCLocation>& Pair : Data.GetLocations())
 	{
-		if (Pair.Value.Radius <= 0.f && Types.Contains(Pair.Value.Type))
+		if (Pair.Value.Radius > 0.f)
+		{
+			TownPlaces.Add(Pair.Key, Pair.Value.Position);
+		}
+		else if (Types.Contains(Pair.Value.Type))
 		{
 			FHaunt& Haunt = Haunts.AddDefaulted_GetRef();
 			Haunt.Id = Pair.Key;
+			Haunt.Type = Pair.Value.Type;
 			Haunt.Location = Pair.Value.Position;
 		}
 	}
@@ -97,7 +121,9 @@ float FBCLawHunter::Pattern(const FHabits& Habits) const
 	{
 		Road = FMath::Max(Road, Pair.Value);
 	}
-	return FMath::Clamp(Top / 6.f, 0.f, 1.f) * (Sum > 0.f ? Top / Sum : 0.f) * 0.7f + FMath::Clamp(Road / 12.f, 0.f, 1.f) * 0.3f;
+	const float Bed = FMath::Clamp(Top / 6.f, 0.f, 1.f) * (Sum > 0.f ? Top / Sum : 0.f);
+	const float When = FMath::Sqrt(SureOf(Habits.Towns, 0.2f) * SureOf(Habits.Parts, 0.25f));
+	return FMath::Max(Bed, When) * 0.7f + FMath::Clamp(Road / 12.f, 0.f, 1.f) * 0.3f;
 }
 
 FBCOutlaw* FBCLawHunter::Quarry() const
@@ -108,7 +134,7 @@ FBCOutlaw* FBCLawHunter::Quarry() const
 	for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Law.GetOutlaws())
 	{
 		FBCOutlaw& Outlaw = *Pair.Value;
-		if (!Outlaw.bPlayer || Outlaw.IsAway() || !Outlaw.Pawn.IsValid() || Outlaw.Custody != EBCCustody::Free || (Outlaw.Bounty <= 0.f && Outlaw.Federal <= 0.f))
+		if (!Outlaw.bPlayer || Outlaw.IsAway() || !Outlaw.Pawn.IsValid() || Outlaw.Custody != EBCCustody::Free || !Files.Contains(Outlaw.Id))
 		{
 			continue;
 		}
@@ -174,9 +200,10 @@ void FBCLawHunter::Restage()
 	{
 		return;
 	}
-	if (New > Stage)
+	if (New > Stage && New == 1)
 	{
-		Law.Say(FString(), BCLawHamer::Lines[New - 1]);
+		// That much was in the papers. How close he is stands in his notebook, and nowhere else.
+		Law.Say(FString(), TEXT("The Governor has called in an old Ranger, Frank Hamer. He works alone and he does not hurry."));
 	}
 	Stage = New;
 	Law.Raise(TEXT("BC.Event.Law.Hunter"), nullptr, nullptr, FVector::ZeroVector, GetExpectedPlace(), static_cast<float>(Stage));
@@ -184,6 +211,12 @@ void FBCLawHunter::Restage()
 
 FName FBCLawHunter::GetExpectedPlace() const
 {
+	// Players know it only while they remember what they read.
+	const IBCWordInterface* Word = IBCWordInterface::Get(Law.GetWorld());
+	if (Word && (Word->GetDesk().Node != BCLawHamer::Desk || Law.Day() * 24.0 - Word->GetDesk().Hours > 72.0))
+	{
+		return NAME_None;
+	}
 	const FBCOutlaw* Target = Stage >= 3 ? Quarry() : nullptr;
 	const FHabits* Habits = Target ? Files.Find(Target->Id) : nullptr;
 	FName Place;
@@ -193,7 +226,8 @@ FName FBCLawHunter::GetExpectedPlace() const
 
 void FBCLawHunter::NoteCrime(const FBCOutlaw& Outlaw, const FBCCrimeSpec& Crime)
 {
-	if (Crime.Bounty > 0)
+	// With the word, a crime counts when he reads of it: Weigh.
+	if (Crime.Bounty > 0 && !IBCWordInterface::Get(Law.GetWorld()))
 	{
 		Add(Crime.Floor >= 1.6f ? 1.5f : 0.6f);
 	}
@@ -210,6 +244,14 @@ void FBCLawHunter::NoteEscape(const FBCOutlaw& Outlaw)
 	{
 		// They slipped him. He starts again from the last good clue.
 		bMetThem = false;
+		if (Wait.bOn)
+		{
+			Scale(Wait.Target, BCLawHamer::Sprung);
+			Jot(TEXT("lost"), Wait.Town);
+			Wait.bOn = false;
+			NextMoveDay = Law.Day() + BCLawHamer::Rest;
+			WriteNotebook();
+		}
 		Closeness *= 0.62f;
 		Restage();
 		NextMoveDay = FMath::Max(NextMoveDay, Law.Day() + 0.8);
@@ -235,70 +277,334 @@ void FBCLawHunter::NoteHurt()
 	}
 }
 
-void FBCLawHunter::Study(FBCOutlaw& Outlaw, float DeltaTime)
+void FBCLawHunter::Count(TMap<FName, float>& Tally, FName Key, float Weight, float Keep)
 {
-	const APawn* Pawn = Outlaw.Pawn.Get();
-	if (!Pawn || Outlaw.Custody != EBCCustody::Free)
+	// Every new entry makes the old ones a little older: he believes the last month, not the first.
+	for (TPair<FName, float>& Pair : Tally)
 	{
-		return;
+		Pair.Value *= FMath::Pow(Keep, FMath::Min(1.f, Weight));
 	}
-	FHabits& Habits = Files.FindOrAdd(Outlaw.Id);
-	const FVector Where = Pawn->GetActorLocation();
-	if (const AActor* Car = UBCLawSubsystem::CarOf(Outlaw))
+	if (!Key.IsNone())
 	{
-		const FName Plate = UBCLawSubsystem::LookOf(Outlaw).Plate;
-		if (!Plate.IsNone() && Plate != Outlaw.LastPlate)
+		Tally.FindOrAdd(Key) += Weight;
+	}
+}
+
+FName FBCLawHunter::TopOf(const TMap<FName, float>& Tally)
+{
+	FName Best;
+	float Most = 0.f;
+	for (const TPair<FName, float>& Pair : Tally)
+	{
+		if (Pair.Value > Most)
 		{
-			if (!Outlaw.LastPlate.IsNone())
+			Most = Pair.Value;
+			Best = Pair.Key;
+		}
+	}
+	return Best;
+}
+
+float FBCLawHunter::SureOf(const TMap<FName, float>& Tally, float Chance) const
+{
+	float Sum = 0.f;
+	float Most = 0.f;
+	for (const TPair<FName, float>& Pair : Tally)
+	{
+		Sum += Pair.Value;
+		Most = FMath::Max(Most, Pair.Value);
+	}
+	return Sum > 0.f ? (1.f - FMath::Exp(-Sum / BCLawHamer::Evidence)) * FMath::Clamp((Most / Sum - Chance) / (1.f - Chance), 0.f, 1.f) : 0.f;
+}
+
+void FBCLawHunter::Scale(FName Id, float Share)
+{
+	if (FHabits* Habits = Files.Find(Id))
+	{
+		for (TMap<FName, float>* Tally : { &Habits->Towns, &Habits->Cars, &Habits->Parts })
+		{
+			for (TPair<FName, float>& Pair : *Tally)
 			{
-				Add(-1.2f);
+				Pair.Value *= Share;
 			}
-			Outlaw.LastPlate = Plate;
 		}
-		const int32 Square = SquareOf(Where);
-		if (Car->GetVelocity().Size2D() > 700.0 && Square != Outlaw.RoadSquare && Law.Witnesses().TownOf(Where, 0.f).IsNone())
+		for (TPair<FName, FHabit>& Pair : Habits->Places)
 		{
-			Outlaw.RoadSquare = Square;
-			float& Count = Habits.Roads.FindOrAdd(Square);
-			Count = FMath::Min(20.f, Count + 1.f);
+			Pair.Value.Count *= Share;
 		}
-		Outlaw.HauntAt = NAME_None;
+	}
+}
+
+void FBCLawHunter::ReadFiles()
+{
+	IBCWordInterface* Word = IBCWordInterface::Get(Law.GetWorld());
+	const double Today = Law.Day();
+	if (!bOn || !Word || Today - LastRead < 0.3)
+	{
 		return;
 	}
-	FName At;
+	const bool bFirst = LastRead < 0.0;
+	LastRead = Today;
+	if (bFirst)
+	{
+		// Before he starts he drives round and reads everything there is.
+		for (const TPair<FName, FVector>& Town : TownPlaces)
+		{
+			Word->CopyFile(Word->OfficeAt(Town.Value), BCLawHamer::Desk);
+		}
+	}
+	else
+	{
+		// Dallas keeps the main file; the rest he reads where he happens to sleep.
+		const FVector* Dallas = TownPlaces.Find(TEXT("dallas"));
+		const FHaunt* Room = Haunts.FindByPredicate([this](const FHaunt& Entry) { return Entry.Id == Lodging; });
+		if (Dallas)
+		{
+			Word->CopyFile(Word->OfficeAt(*Dallas), BCLawHamer::Desk);
+		}
+		if (Room)
+		{
+			Word->CopyFile(Word->OfficeAt(Room->Location), BCLawHamer::Desk);
+		}
+	}
+	TArray<FBCWordNote> File;
+	Word->GetFile(BCLawHamer::Desk, File);
+	File.Sort([](const FBCWordNote& A, const FBCWordNote& B) { return A.Hours < B.Hours; });
+	TSet<int32> Still;
+	for (const FBCWordNote& Note : File)
+	{
+		Still.Add(Note.Id);
+		if (!Read.Contains(Note.Id))
+		{
+			Weigh(Note);
+		}
+	}
+	Read = Still;
+	WriteNotebook();
+}
+
+void FBCLawHunter::Weigh(const FBCWordNote& Note)
+{
+	if (Note.bExposed || Note.Kind == EBCWordKind::Gap || Note.Kind == EBCWordKind::Photograph || Note.Kind == EBCWordKind::Prints)
+	{
+		return;
+	}
+	const IBCWordInterface* Word = IBCWordInterface::Get(Law.GetWorld());
+	const IBCLegendInterface* Legend = IBCLegendInterface::Get(Law.GetWorld());
+	const FVector Where = Note.Position;
+	const bool bNamed = Note.Names.Num() > 0;
+	// Work without a name goes into a file of its own, the careful one. Its habits are somebody's habits all the same.
+	for (const FName Who : bNamed ? Note.Names : Note.Truth)
+	{
+		if (!bNamed && Note.Stars < 1.f)
+		{
+			continue;
+		}
+		float Weight = !bNamed ? BCLawHamer::Unknown : Note.Crime == TEXT("letter") ? BCLawHamer::Letter : Note.Kind == EBCWordKind::Report ? 1.f : BCLawHamer::Spotted;
+		Weight *= Note.Trust / 100.f;
+		if (Legend)
+		{
+			// The famous are reported by everybody. About heroes he is lied to.
+			const FBCLegendStanding Known = Legend->GetReputation(Who);
+			Weight *= (BCLawHamer::Talkers + 0.8f * Known.Name / 100.f) * (1.f - BCLawHamer::Liars * FMath::Max(0.f, Known.Heart / 100.f));
+		}
+		FHabits& Habits = Files.FindOrAdd(Who);
+		const FName Town = Word ? Word->TownAt(Where) : NAME_None;
+		if (Note.Kind != EBCWordKind::Question && Note.Kind != EBCWordKind::Statement)
+		{
+			Count(Habits.Towns, Town, Weight, BCLawHamer::Forget);
+			Count(Habits.Parts, BCLawHamer::Parts[BCLawHamer::PartOf(Note.Hours / 24.0)], Weight, BCLawHamer::Forget);
+			if (!Note.Look.CarModel.IsNone())
+			{
+				Count(Habits.Cars, Note.Look.CarModel, Weight, BCLawHamer::Forget);
+			}
+			float& Square = Habits.Roads.FindOrAdd(SquareOf(Where));
+			Square = FMath::Min(20.f, Square + 1.5f * Weight);
+		}
+		for (const FHaunt& Haunt : Haunts)
+		{
+			if (Haunt.Id == Note.Place || BCLawHamer::Metres(Haunt.Location, Where) < 90.0)
+			{
+				FHabit& Habit = Habits.Places.FindOrAdd(Haunt.Id);
+				Habit.Count = FMath::Min(20.f, Habit.Count + (Note.Kind == EBCWordKind::Question || Note.Kind == EBCWordKind::Statement ? 2.f : 1.f));
+				Habit.LastDay = Note.Hours / 24.0;
+				break;
+			}
+		}
+		if (Wait.bOn && Who == Wait.Target && Note.Hours / 24.0 >= Wait.From && Town != Wait.Town)
+		{
+			Wait.bElsewhere = true;
+		}
+		Add(!bNamed ? 0.2f : Note.Stars >= 2.f ? 1.5f : 0.6f);
+	}
+}
+
+const FBCLawHunter::FHaunt* FBCLawHunter::SpotOf(const FWait& Plan, const FHabits& Habits) const
+{
+	const FVector* Middle = TownPlaces.Find(Plan.Town);
+	if (!Middle)
+	{
+		return nullptr;
+	}
+	FName Bed;
+	float Nights = 0.f;
+	TopPlace(Habits, Bed, Nights);
+	const FHaunt* Best = nullptr;
 	for (const FHaunt& Haunt : Haunts)
 	{
-		if (BCLawHamer::Metres(Haunt.Location, Where) < 34.0)
+		const double Away = BCLawHamer::Metres(Haunt.Location, *Middle);
+		if (Haunt.Id == Bed && Away < 900.0)
 		{
-			At = Haunt.Id;
-			break;
+			return &Haunt;
+		}
+		if (!Best || Away < BCLawHamer::Metres(Best->Location, *Middle))
+		{
+			Best = &Haunt;
 		}
 	}
-	if (At != Outlaw.HauntAt)
-	{
-		Outlaw.HauntAt = At;
-		Outlaw.HauntTime = 0.f;
-		Outlaw.bHauntNoted = false;
-	}
-	if (At.IsNone())
+	return Best;
+}
+
+void FBCLawHunter::SitDown()
+{
+	const double Today = Law.Day();
+	if (!bOn || Wait.bOn || Stage < 1 || Today < NextMoveDay || Today < WoundedUntilDay)
 	{
 		return;
 	}
-	Outlaw.HauntTime += DeltaTime;
-	if (Outlaw.HauntTime >= 14.f && !Outlaw.bHauntNoted)
+	FName Target;
+	float Best = 0.f;
+	for (const TPair<FName, FHabits>& Pair : Files)
 	{
-		Outlaw.bHauntNoted = true;
-		FHabit& Habit = Habits.Places.FindOrAdd(At);
-		if (Law.Day() - Habit.LastDay > 0.2)
+		const FBCOutlaw* Outlaw = Law.FindOutlaw(Pair.Key);
+		const float Sure = 0.01f + FMath::Sqrt(SureOf(Pair.Value.Towns, 0.2f) * SureOf(Pair.Value.Parts, 0.25f));
+		if (Outlaw && Outlaw->bPlayer && Pair.Value.Towns.Num() > 0 && Sure > Best)
 		{
-			Habit.Count = FMath::Min(20.f, Habit.Count + 1.f);
-			Habit.LastDay = Law.Day();
-			if (Outlaw.Bounty > 0.f)
+			Best = Sure;
+			Target = Pair.Key;
+		}
+	}
+	const bool bHome = Today - LastHome >= BCLawHamer::Home;
+	const FHabits* Habits = Files.Find(Target);
+	if (!Habits || (Best < BCLawHamer::Enough && !bHome))
+	{
+		return;
+	}
+	Wait = FWait();
+	Wait.bOn = true;
+	Wait.Target = Target;
+	Wait.Town = TopOf(Habits->Towns);
+	Wait.Part = FMath::Clamp(FCString::Atoi(*TopOf(Habits->Parts).ToString()), 0, 3);
+	Wait.From = Today;
+	Wait.To = Today + BCLawHamer::Days;
+	Wait.bHome = Best < BCLawHamer::Enough;
+	LastHome = Today;
+	// A room near by, but never the one he watches.
+	const FHaunt* Spot = SpotOf(Wait, *Habits);
+	const FVector* Middle = TownPlaces.Find(Wait.Town);
+	const FHaunt* Room = nullptr;
+	for (const FHaunt& Haunt : Haunts)
+	{
+		const bool bRoom = Haunt.Type == TEXT("hotel") || Haunt.Type == TEXT("motel") || Haunt.Type == TEXT("camp");
+		if (Middle && bRoom && &Haunt != Spot && (!Room || BCLawHamer::Metres(Haunt.Location, *Middle) < BCLawHamer::Metres(Room->Location, *Middle)))
+		{
+			Room = &Haunt;
+		}
+	}
+	Lodging = Room ? Room->Id : NAME_None;
+	Jot(Wait.bHome ? TEXT("home") : TEXT("wait"), Wait.Town, Wait.Part);
+	WriteNotebook();
+}
+
+void FBCLawHunter::GetUp()
+{
+	if (!Wait.bOn || Law.Day() < Wait.To || WatchUnit != 0 || AmbushUnit != 0 || RaidUnits.Num() > 0)
+	{
+		return;
+	}
+	if (Wait.bElsewhere)
+	{
+		// They struck somewhere else while he sat here. He holds it against his own arithmetic.
+		Scale(Wait.Target, BCLawHamer::Fooled);
+		Add(-8.f);
+		Jot(TEXT("fooled"), Wait.Town);
+	}
+	else
+	{
+		Scale(Wait.Target, BCLawHamer::Idle);
+	}
+	Wait.bOn = false;
+	NextMoveDay = Law.Day() + BCLawHamer::Rest;
+	WriteNotebook();
+}
+
+void FBCLawHunter::Jot(const TCHAR* Topic, FName About, int32 Part)
+{
+	FBCWordLine Line;
+	Line.Topic = Topic;
+	Line.About = About;
+	Line.Part = static_cast<uint8>(FMath::Clamp(Part, 0, 3));
+	Line.Hours = static_cast<float>(FMath::RoundToDouble(Law.Day() * 24.0));
+	Pages.Insert(Line, 0);
+	Pages.SetNum(FMath::Min(Pages.Num(), 4));
+}
+
+void FBCLawHunter::WriteNotebook()
+{
+	IBCWordInterface* Word = IBCWordInterface::Get(Law.GetWorld());
+	if (!Word)
+	{
+		return;
+	}
+	TArray<FBCWordLine> Lines = Pages;
+	const auto Put = [this, &Lines](const TCHAR* Topic, FName About, int32 Part = 0)
+	{
+		FBCWordLine Line;
+		Line.Topic = Topic;
+		Line.About = About;
+		Line.Part = static_cast<uint8>(FMath::Clamp(Part, 0, 3));
+		Line.Hours = static_cast<float>(FMath::RoundToDouble(Law.Day() * 24.0));
+		Lines.Add(Line);
+	};
+	FName Subject = Wait.bOn ? Wait.Target : NAME_None;
+	const FBCOutlaw* Easiest = Subject.IsNone() ? Quarry() : nullptr;
+	Subject = Easiest ? Easiest->Id : Subject;
+	if (const FHabits* Habits = Files.Find(Subject))
+	{
+		// Only what he is fairly sure of. That is also the list of what to change.
+		if (SureOf(Habits->Towns, 0.2f) > 0.3f)
+		{
+			Put(TEXT("town"), TopOf(Habits->Towns));
+		}
+		if (SureOf(Habits->Parts, 0.25f) > 0.3f)
+		{
+			Put(TEXT("part"), NAME_None, FCString::Atoi(*TopOf(Habits->Parts).ToString()));
+		}
+		if (SureOf(Habits->Cars, 0.15f) > 0.3f)
+		{
+			Put(TEXT("car"), TopOf(Habits->Cars));
+		}
+		FName Bed;
+		float Nights = 0.f;
+		if (TopPlace(*Habits, Bed, Nights) && Nights >= 2.f)
+		{
+			Put(TEXT("bed"), Bed);
+		}
+		if (const IBCLegendInterface* Legend = IBCLegendInterface::Get(Law.GetWorld()))
+		{
+			const EBCLegendKind Kind = Legend->GetReputation(Subject).Kind;
+			const TCHAR* Topic = Kind == EBCLegendKind::Hero ? TEXT("hero") : Kind == EBCLegendKind::Butcher ? TEXT("butcher") : Kind == EBCLegendKind::Famous ? TEXT("famous") : Kind == EBCLegendKind::Ghost ? TEXT("ghost") : nullptr;
+			if (Topic)
 			{
-				Add(Habit.Count >= 6.f ? 5.f : Habit.Count >= 3.f ? 2.5f : -1.f);
+				Put(Topic, NAME_None);
 			}
 		}
 	}
+	if (Lines.IsEmpty())
+	{
+		Put(TEXT("blank"), NAME_None);
+	}
+	Word->SetNotebook(Lines, Lodging);
 }
 
 void FBCLawHunter::Daily()
@@ -315,6 +621,10 @@ void FBCLawHunter::Daily()
 	}
 	LastDay = Today;
 	const float Fade = static_cast<float>(FMath::Pow(0.93, FMath::Min(Passed, 20.0)));
+	for (TPair<FName, FHabits>& File : Files)
+	{
+		Scale(File.Key, FMath::Pow(BCLawHamer::PerDay, static_cast<float>(FMath::Min(Passed, 60.0))));
+	}
 	for (TPair<FName, FHabits>& File : Files)
 	{
 		for (auto It = File.Value.Places.CreateIterator(); It; ++It)
@@ -346,13 +656,13 @@ void FBCLawHunter::Daily()
 void FBCLawHunter::MoveMade(EMove Move, double RestDays)
 {
 	LastMove = Move;
-	NextMoveDay = Law.Day() + RestDays;
+	NextMoveDay = FMath::Max(NextMoveDay, Law.Day() + RestDays);
 	CoolUntil = Law.Now() + 420.0;
 }
 
 void FBCLawHunter::PlanMove()
 {
-	if (!bOn || Stage < 2 || Law.IsSuppressed() || Law.Now() < CoolUntil || Law.Day() < NextMoveDay || Law.Day() < WoundedUntilDay || WatchUnit != 0 || AmbushUnit != 0 || RaidUnits.Num() > 0)
+	if (!bOn || !Wait.bOn || Law.IsSuppressed() || Law.Now() < CoolUntil || Law.Day() < WoundedUntilDay || WatchUnit != 0 || AmbushUnit != 0 || RaidUnits.Num() > 0)
 	{
 		return;
 	}
@@ -367,36 +677,30 @@ void FBCLawHunter::PlanMove()
 			}
 		}
 	}
-	FBCOutlaw* Target = Quarry();
+	// He sits where he has decided to sit. The men and the car only have to exist when somebody comes near.
+	FBCOutlaw* Target = Wait.bOn ? Law.FindOutlaw(Wait.Target) : nullptr;
 	const FHabits* Habits = Target ? Files.Find(Target->Id) : nullptr;
-	if (!Target || !Habits || Target->Shown >= 1.f)
+	const FHaunt* Spot = Habits ? SpotOf(Wait, *Habits) : nullptr;
+	const FVector* Middle = TownPlaces.Find(Wait.Town);
+	if (!Target || !Spot || !Middle || !Target->bPlayer || Target->IsAway() || !Target->Pawn.IsValid() || Target->Custody != EBCCustody::Free || Target->Shown >= 1.f || BCLawHamer::PartOf(Law.Day()) != Wait.Part)
 	{
 		return;
 	}
 	const FVector Where = Target->Pawn->GetActorLocation();
+	const double Away = BCLawHamer::Metres(Spot->Location, Where);
 	const AActor* Car = UBCLawSubsystem::CarOf(*Target);
-	if (Stage >= 3 && Car && Car->GetVelocity().Size2D() > 800.0 && Habits->Roads.FindRef(SquareOf(Where)) >= 3.f && LastMove != EMove::Ambush && FMath::FRand() < 0.35f && StartAmbush(*Target))
+	if (Stage >= 3 && Car && BCLawHamer::Metres(*Middle, Where) < 1000.0 && Car->GetVelocity().Size2D() > 800.0 && Habits->Roads.FindRef(SquareOf(Where)) >= 1.5f && LastMove != EMove::Ambush && FMath::FRand() < 0.35f && StartAmbush(*Target))
 	{
 		return;
 	}
-	if (Stage >= 4 && Target->HauntTime > 40.f && !Target->HauntAt.IsNone() && LastMove != EMove::Raid)
+	const FHabit* Bed = Habits->Places.Find(Spot->Id);
+	if (Stage >= 4 && Bed && Bed->Count >= 3.f && Away < 60.0 && LastMove != EMove::Raid && StartRaid(Spot->Id, *Target))
 	{
-		const FHabit* Here = Habits->Places.Find(Target->HauntAt);
-		if (Here && Here->Count >= 3.f && StartRaid(Target->HauntAt, *Target))
-		{
-			return;
-		}
+		return;
 	}
-	FName Place;
-	float Count = 0.f;
-	if (TopPlace(*Habits, Place, Count) && Count >= 2.5f)
+	if (Away > 170.0 && Away < 1200.0)
 	{
-		const FHaunt* Haunt = Haunts.FindByPredicate([Place](const FHaunt& Entry) { return Entry.Id == Place; });
-		const double Away = Haunt ? BCLawHamer::Metres(Haunt->Location, Where) : 0.0;
-		if (Away > 170.0 && Away < 1200.0)
-		{
-			StartStakeout(Place, *Target);
-		}
+		StartStakeout(Spot->Id, *Target);
 	}
 }
 
@@ -559,13 +863,11 @@ bool FBCLawHunter::StartRaid(FName Place, FBCOutlaw& Target)
 
 void FBCLawHunter::NoteSleep(FBCOutlaw& Outlaw, FName LocationId)
 {
-	FHabit& Habit = Files.FindOrAdd(Outlaw.Id).Places.FindOrAdd(LocationId);
-	if (Law.Day() - Habit.LastDay > 0.2)
-	{
-		Habit.Count = FMath::Min(20.f, Habit.Count + 1.f);
-		Habit.LastDay = Law.Day();
-	}
-	if (bOn && Stage >= 4 && Law.Day() >= WoundedUntilDay && Outlaw.Shown < 1.f && Outlaw.Bounty > 0.f && RaidUnits.IsEmpty() && !Law.IsSuppressed() && Habit.Count >= 3.f && FMath::FRand() < 0.25f + Closeness / 200.f)
+	// Nobody has told him. He comes only when he has the place on paper already, and is sitting in that town.
+	const FHabits* Habits = Files.Find(Outlaw.Id);
+	const FHabit* Habit = Habits ? Habits->Places.Find(LocationId) : nullptr;
+	const FHaunt* Spot = Habits && Wait.bOn && Wait.Target == Outlaw.Id ? SpotOf(Wait, *Habits) : nullptr;
+	if (bOn && Habit && Spot && Spot->Id == LocationId && Stage >= 4 && Law.Day() >= WoundedUntilDay && Outlaw.Shown < 1.f && RaidUnits.IsEmpty() && !Law.IsSuppressed() && Habit->Count >= 3.f && FMath::FRand() < 0.25f + Closeness / 200.f)
 	{
 		StartRaid(LocationId, Outlaw);
 	}
@@ -602,14 +904,10 @@ void FBCLawHunter::Tick(float DeltaTime)
 	{
 		Begin();
 	}
-	for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Law.GetOutlaws())
-	{
-		if (Pair.Value->bPlayer)
-		{
-			Study(*Pair.Value, DeltaTime);
-		}
-	}
+	ReadFiles();
 	Daily();
+	GetUp();
+	SitDown();
 	if ((PlanIn -= DeltaTime) <= 0.f)
 	{
 		PlanIn = 2.f;
@@ -737,6 +1035,27 @@ void FBCLawHunter::Save(FJsonObject& Root) const
 	Hunter->SetNumberField(TEXT("closeness"), Closeness);
 	Hunter->SetNumberField(TEXT("wounded"), WoundedUntilDay);
 	Hunter->SetNumberField(TEXT("next"), NextMoveDay);
+	Hunter->SetNumberField(TEXT("home"), LastHome);
+	Hunter->SetNumberField(TEXT("readday"), LastRead);
+	Hunter->SetStringField(TEXT("room"), Lodging.ToString());
+	if (Wait.bOn)
+	{
+		Hunter->SetStringField(TEXT("wait"), FString::Printf(TEXT("%s %s %d %.2f %.2f %d"), *Wait.Target.ToString(), *Wait.Town.ToString(), Wait.Part, Wait.From, Wait.To, (Wait.bHome ? 1 : 0) + (Wait.bElsewhere ? 2 : 0)));
+	}
+	FString Seen;
+	TArray<int32> Ids = Read.Array();
+	Ids.Sort();
+	for (const int32 Id : Ids)
+	{
+		Seen += (Seen.IsEmpty() ? TEXT("") : TEXT(" ")) + FString::FromInt(Id);
+	}
+	Hunter->SetStringField(TEXT("read"), Seen);
+	FString Book;
+	for (const FBCWordLine& Line : Pages)
+	{
+		Book += FString::Printf(TEXT("%s%s %s %d %.0f"), Book.IsEmpty() ? TEXT("") : TEXT(";"), *Line.Topic.ToString(), *Line.About.ToString(), static_cast<int32>(Line.Part), Line.Hours);
+	}
+	Hunter->SetStringField(TEXT("pages"), Book);
 	const TSharedRef<FJsonObject> People = MakeShared<FJsonObject>();
 	for (const TPair<FName, FHabits>& File : Files)
 	{
@@ -744,14 +1063,26 @@ void FBCLawHunter::Save(FJsonObject& Root) const
 		const TSharedRef<FJsonObject> Places = MakeShared<FJsonObject>();
 		for (const TPair<FName, FHabit>& Place : File.Value.Places)
 		{
-			Places->SetNumberField(Place.Key.ToString(), Place.Value.Count);
+			Places->SetNumberField(Place.Key.ToString(), FMath::RoundToDouble(Place.Value.Count * 1000.0) / 1000.0);
 		}
 		const TSharedRef<FJsonObject> Roads = MakeShared<FJsonObject>();
 		for (const TPair<int32, float>& Road : File.Value.Roads)
 		{
-			Roads->SetNumberField(FString::FromInt(Road.Key), Road.Value);
+			Roads->SetNumberField(FString::FromInt(Road.Key), FMath::RoundToDouble(Road.Value * 1000.0) / 1000.0);
 		}
 		Entry->SetObjectField(TEXT("places"), Places);
+		const auto Tally = [&Entry](const TCHAR* Field, const TMap<FName, float>& Counts)
+		{
+			const TSharedRef<FJsonObject> Json = MakeShared<FJsonObject>();
+			for (const TPair<FName, float>& Pair : Counts)
+			{
+				Json->SetNumberField(Pair.Key.ToString(), FMath::RoundToDouble(Pair.Value * 100.0) / 100.0);
+			}
+			Entry->SetObjectField(Field, Json);
+		};
+		Tally(TEXT("towns"), File.Value.Towns);
+		Tally(TEXT("cars"), File.Value.Cars);
+		Tally(TEXT("parts"), File.Value.Parts);
 		Entry->SetObjectField(TEXT("roads"), Roads);
 		People->SetObjectField(File.Key.ToString(), Entry);
 	}
@@ -795,6 +1126,20 @@ void FBCLawHunter::Load(const FJsonObject& Root)
 					Habit.Count = static_cast<float>(Place.Value->AsNumber());
 				}
 			}
+			const auto Tally = [&Entry](const TCHAR* Field, TMap<FName, float>& Counts)
+			{
+				const TSharedPtr<FJsonObject>* Json = nullptr;
+				if (Entry->TryGetObjectField(Field, Json) && Json)
+				{
+					for (const auto& Pair : (*Json)->Values)
+					{
+						Counts.Add(FName(*FString(*Pair.Key)), static_cast<float>(Pair.Value->AsNumber()));
+					}
+				}
+			};
+			Tally(TEXT("towns"), Habits.Towns);
+			Tally(TEXT("cars"), Habits.Cars);
+			Tally(TEXT("parts"), Habits.Parts);
 			const TSharedPtr<FJsonObject>* Roads = nullptr;
 			if (Entry->TryGetObjectField(TEXT("roads"), Roads) && Roads)
 			{
@@ -802,6 +1147,49 @@ void FBCLawHunter::Load(const FJsonObject& Root)
 				{
 					Habits.Roads.Add(FCString::Atoi(*Road.Key), static_cast<float>(Road.Value->AsNumber()));
 				}
+			}
+		}
+	}
+	LastHome = (*Hunter)->TryGetNumberField(TEXT("home"), Number) ? Number : -100.0;
+	LastRead = (*Hunter)->TryGetNumberField(TEXT("readday"), Number) ? Number : -1.0;
+	FString Text;
+	Lodging = (*Hunter)->TryGetStringField(TEXT("room"), Text) && Text != TEXT("None") ? FName(*Text) : NAME_None;
+	TArray<FString> Parts;
+	Wait = FWait();
+	if ((*Hunter)->TryGetStringField(TEXT("wait"), Text) && Text.ParseIntoArray(Parts, TEXT(" ")) == 6)
+	{
+		Wait.bOn = true;
+		Wait.Target = FName(*Parts[0]);
+		Wait.Town = FName(*Parts[1]);
+		Wait.Part = FMath::Clamp(FCString::Atoi(*Parts[2]), 0, 3);
+		Wait.From = FCString::Atod(*Parts[3]);
+		Wait.To = FCString::Atod(*Parts[4]);
+		Wait.bHome = (FCString::Atoi(*Parts[5]) & 1) != 0;
+		Wait.bElsewhere = (FCString::Atoi(*Parts[5]) & 2) != 0;
+	}
+	Read.Reset();
+	if ((*Hunter)->TryGetStringField(TEXT("read"), Text))
+	{
+		Text.ParseIntoArray(Parts, TEXT(" "));
+		for (const FString& Id : Parts)
+		{
+			Read.Add(FCString::Atoi(*Id));
+		}
+	}
+	Pages.Reset();
+	if ((*Hunter)->TryGetStringField(TEXT("pages"), Text))
+	{
+		TArray<FString> Rows;
+		Text.ParseIntoArray(Rows, TEXT(";"));
+		for (const FString& Row : Rows)
+		{
+			if (Row.ParseIntoArray(Parts, TEXT(" ")) == 4)
+			{
+				FBCWordLine& Line = Pages.AddDefaulted_GetRef();
+				Line.Topic = FName(*Parts[0]);
+				Line.About = Parts[1] == TEXT("None") ? NAME_None : FName(*Parts[1]);
+				Line.Part = static_cast<uint8>(FMath::Clamp(FCString::Atoi(*Parts[2]), 0, 3));
+				Line.Hours = FCString::Atof(*Parts[3]);
 			}
 		}
 	}

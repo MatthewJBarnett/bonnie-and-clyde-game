@@ -1,16 +1,24 @@
 // Pages opened while playing: pause, map, journal, newspaper, shop, crew, mission offers and results, questions.
 
+#include "BCGameFramework.h"
+#include "Engine/Texture2D.h"
+#include "Engine/World.h"
+#include "Interfaces/BCRippleInterface.h"
+#include "Interfaces/BCCombatInterface.h"
 #include "BCInputSubsystem.h"
 #include "BCUISubsystem.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCFilmInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCMinigamesInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
+#include "Interfaces/BCSignInterface.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "SBCMap.h"
 #include "SBCPage.h"
+#include "UObject/StrongObjectPtr.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -365,7 +373,7 @@ namespace
 				{
 					Right->AddSlot().Padding(0.f, 8.f, 0.f, 0.f).HAlign(HAlign_Left)
 					[
-						TextButton(TEXT("track"), Open->bTracked ? TEXT("Stop following this") : TEXT("Follow this"), [this, Id]() { Track(Id); })
+						TextButton(TEXT("track"), Id == TEXT("legend_look") ? TEXT("Look again") : Open->bTracked ? TEXT("Stop following this") : TEXT("Follow this"), [this, Id]() { Track(Id); })
 					];
 				}
 			}
@@ -476,6 +484,45 @@ namespace
 			}
 		}
 
+		/** What pays for the paper: advertisements where a column is short, a strip along the foot. */
+		void PrintAdvertisements(int32 Day, TSharedPtr<SVerticalBox> (&Column)[3], int32 (&Filled)[3], SScrollBox& Foot)
+		{
+			TArray<FBCSignPicture> Pictures;
+			if (const UBCSignServiceBase* Signs = UBCSignServiceBase::Get(UI()->GetPlayWorld()))
+			{
+				Signs->GetPress(Papers[Paper], Day, 3, Pictures);
+			}
+			Plates.Reset();
+			PlatePages.Reset();
+			for (const FBCSignPicture& Print : Pictures)
+			{
+				UTexture2D* Leaf = Cast<UTexture2D>(Print.Texture.TryLoad());
+				const FVector2D Part = Print.UV.GetSize();
+				if (!Leaf || Part.X <= 0.0 || Part.Y <= 0.0)
+				{
+					continue;
+				}
+				const float Shape = static_cast<float>(Part.Y * Leaf->GetSizeY() / (Part.X * Leaf->GetSizeX()));
+				const float Wide = Print.bStrip ? FMath::Min(1080.f, 300.f / FMath::Max(Shape, 0.05f)) : FMath::Min(320.f, 420.f / FMath::Max(Shape, 0.05f));
+				const TSharedRef<FSlateBrush> Plate = MakeShared<FSlateBrush>();
+				Plate->SetResourceObject(Leaf);
+				Plate->ImageSize = FVector2f(Wide, Wide * Shape);
+				Plate->DrawAs = ESlateBrushDrawType::Image;
+				Plate->SetUVRegion(FBox2f(FVector2f(static_cast<float>(Print.UV.Min.X), static_cast<float>(Print.UV.Min.Y)), FVector2f(static_cast<float>(Print.UV.Max.X), static_cast<float>(Print.UV.Max.Y))));
+				Plates.Add(Plate);
+				PlatePages.Emplace(Leaf);
+				const TSharedRef<SWidget> Image = SNew(SBox).WidthOverride(Wide).HeightOverride(Wide * Shape)[ SNew(SImage).Image(&Plate.Get()) ];
+				if (Print.bStrip)
+				{
+					Foot.AddSlot().HAlign(HAlign_Center).Padding(0.f, 16.f, 0.f, 4.f)[ Image ];
+					continue;
+				}
+				const int32 Best = Filled[2] <= Filled[1] && Filled[2] <= Filled[0] ? 2 : Filled[1] <= Filled[0] ? 1 : 0;
+				Column[Best]->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 14.f, 0.f, 0.f)[ Image ];
+				Filled[Best] += FMath::RoundToInt32(Wide * Shape * 2.6f);
+			}
+		}
+
 		static FString LongDate(int32 Day)
 		{
 			const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromDays(Day);
@@ -577,6 +624,10 @@ namespace
 			}
 			const TSharedRef<SScrollBox> Whole = Scroll();
 			Whole->AddSlot()[ Row ];
+			if (Lead)
+			{
+				PrintAdvertisements(Day, Column, Filled, *Whole);
+			}
 			Page->AddSlot().FillHeight(1.f)[ Whole ];
 			const TSharedRef<SHorizontalBox> Foot = SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth()[ TextButton(TEXT("older"), TEXT("The day before"), [this]() { Step(-1); }, Issue + 1 < Days.Num(), EBCButton::Line, 14.f) ]
@@ -597,6 +648,9 @@ namespace
 		TArray<FBCUIArticle> Articles;
 		TArray<int32> Days;
 		TArray<FString> Papers;
+		/** What the page shows now, kept as long as it does. */
+		TArray<TSharedPtr<FSlateBrush>> Plates;
+		TArray<TStrongObjectPtr<UTexture2D>> PlatePages;
 		int32 Paper = 0;
 		/** 0 is the newest. */
 		int32 Issue = 0;
@@ -818,6 +872,7 @@ namespace
 			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
 			const IBCWalletInterface* Wallet = IBCWalletInterface::Get(UI()->GetLocalState());
 			const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(UI()->GetPlayWorld());
+			const IBCFilmInterface* Films = IBCFilmInterface::Get(UI()->GetPlayWorld());
 			const FBCCrewView* Friend = FindFriend();
 			const TWeakObjectPtr<APlayerState> To = Friend ? Friend->Player : nullptr;
 
@@ -836,6 +891,12 @@ namespace
 					if (Info.Name.IsEmpty())
 					{
 						Info.Name = FName::NameToDisplayString(Stack.Item.ToString(), false);
+					}
+					if (const FString Seen = Films && Films->IsFilm(Stack.Item) ? Films->Describe(Stack.Item) : FString(); !Seen.IsEmpty())
+					{
+						// Several photographs in one pocket: which is which. The whole of it stands beside the list.
+						Info.Name += TEXT(": ") + (Seen.Len() > 34 ? Seen.Left(32).TrimEnd() + TEXT("...") : Seen);
+						Info.Text = Seen;
 					}
 					const FName Id = Stack.Item;
 					if (Chosen.IsNone())
@@ -1072,6 +1133,22 @@ namespace
 							}
 						}, true, EBCButton::Line, 16.f)
 					];
+					if (const IBCCombatWorldInterface* Rules = IBCCombatWorldInterface::Get(Weak->GetWorld()))
+					{
+						const bool bHurts = Rules->GetFriendlyFire();
+						Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(TEXT("Bullets"), EFace::Text, 13.f, Faded) ];
+						Side->AddSlot().AutoHeight()
+						[
+							TextButton(TEXT("friendlyfire"), bHurts ? TEXT("Friends can hurt each other") : TEXT("Friends cannot hurt each other"), [this, Weak, bHurts]()
+							{
+								if (IBCCombatWorldInterface* Now = IBCCombatWorldInterface::Get(Weak->GetWorld()))
+								{
+									Now->SetFriendlyFire(!bHurts);
+									RebuildLater();
+								}
+							}, true, EBCButton::Line, 16.f)
+						];
+					}
 				}
 			}
 			Side->AddSlot().AutoHeight().Padding(0.f, 12.f)[ Rule() ];
@@ -1190,6 +1267,10 @@ namespace
 			else if (Mission.bFailed)
 			{
 				Answer(TEXT("yes"), bIAmReady ? TEXT("Waiting for the others") : TEXT("Try again"), Act(TEXT("mission.retry"), TEXT("ui_click")), bOpen);
+				if (Mission.bCanPass)
+				{
+					Answer(TEXT("pass"), TEXT("Go past this part"), Act(TEXT("mission.pass"), TEXT("ui_click")), bOpen);
+				}
 				Answer(TEXT("no"), TEXT("Give it up"), Act(TEXT("mission.quit"), TEXT("ui_back")), Mission.bCanAnswer);
 			}
 			else
@@ -1290,6 +1371,63 @@ namespace
 
 		FBCUIChoice Choice;
 	};
+
+	/** What came of it: one line after another, on black. */
+	class SBCEpiloguePage : public SBCPage
+	{
+	protected:
+		virtual void Prepare() override
+		{
+			Lines.Reset();
+			if (const IBCRippleInterface* Ripples = IBCRippleInterface::Get(UI()->GetPlayWorld()))
+			{
+				Ripples->GetEpilogue(Lines);
+			}
+			const ABCGameState* State = UI()->GetPlayWorld()->GetGameState<ABCGameState>();
+			const FDateTime Today = FDateTime(1932, 3, 1) + FTimespan::FromDays(State ? State->Day : 0);
+			static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
+			DateText = FString::Printf(TEXT("%d %s %d"), Today.GetDay(), Months[Today.GetMonth() - 1], Today.GetYear());
+		}
+
+		virtual void Refresh(float DeltaTime) override
+		{
+			Age += DeltaTime;
+			if (Shown < Lines.Num() && Age > 0.6f + 3.4f * static_cast<float>(Shown))
+			{
+				++Shown;
+				RebuildLater();
+			}
+		}
+
+		virtual TSharedRef<SWidget> Build() override
+		{
+			const FLinearColor Pale(0.80f, 0.74f, 0.62f);
+			const TSharedRef<SVerticalBox> Page = SNew(SVerticalBox);
+			Page->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 26.f)[ Words(DateText, EFace::Text, 16.f, Pale, ETextJustify::Center) ];
+			const TSharedRef<SScrollBox> List = Scroll();
+			for (int32 Index = 0; Index < Shown && Index < Lines.Num(); ++Index)
+			{
+				List->AddSlot().Padding(0.f, 0.f, 0.f, 16.f)[ Words(Lines[Index], EFace::Text, 20.f, Pale, ETextJustify::Center, true) ];
+			}
+			Page->AddSlot().FillHeight(1.f)[ List ];
+			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
+			Page->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 20.f, 0.f, 0.f)
+			[
+				Button(TEXT("on"), Words(TEXT("Go on"), EFace::Bold, 16.f, Pale), [Weak]() { Weak->PageClosed(EBCUIPage::Epilogue); }, true, EBCButton::Dark)
+			];
+			SetFirst(TEXT("on"));
+			return SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(FLinearColor(0.004f, 0.004f, 0.004f, 0.97f)).HAlign(HAlign_Center).VAlign(VAlign_Center)
+			[
+				SNew(SBox).WidthOverride(820.f).HeightOverride(620.f)[ Page ]
+			];
+		}
+
+	private:
+		TArray<FString> Lines;
+		FString DateText;
+		float Age = 0.f;
+		int32 Shown = 0;
+	};
 }
 
 TSharedPtr<SBCPage> BCPages::MakeGame(EBCUIPage Page, UBCUISubsystem& Owner)
@@ -1306,6 +1444,7 @@ TSharedPtr<SBCPage> BCPages::MakeGame(EBCUIPage Page, UBCUISubsystem& Owner)
 	case EBCUIPage::Briefing:
 	case EBCUIPage::Result: return SNew(SBCMissionPage, Owner, Page);
 	case EBCUIPage::Choice: return SNew(SBCChoicePage, Owner, Page);
+	case EBCUIPage::Epilogue: return SNew(SBCEpiloguePage, Owner, Page);
 	default: return nullptr;
 	}
 }

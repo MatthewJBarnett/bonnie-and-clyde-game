@@ -21,9 +21,11 @@
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
 #include "InputActionValue.h"
+#include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCHearingInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/App.h"
@@ -151,6 +153,8 @@ bool UBCUISubsystem::Tick(float DeltaTime)
 	UpdateTimers(DeltaTime);
 	UpdateCrewNews();
 	OfferPages();
+	UpdateCurtain(DeltaTime);
+	TeachFirstSteps(DeltaTime);
 	UpdatePause();
 	return true;
 }
@@ -189,6 +193,9 @@ void UBCUISubsystem::AttachTo(APlayerController* Controller)
 		};
 		Listen(TEXT("BC.Event.AI.Speech"), &UBCUISubsystem::OnSpeech);
 		Listen(TEXT("BC.Event.Player.MoneyChanged"), &UBCUISubsystem::OnMoney);
+		Listen(TEXT("BC.Event.Life.News"), &UBCUISubsystem::OnPaper);
+		Listen(TEXT("BC.Event.CharacterFX.Call"), &UBCUISubsystem::OnCall);
+		Listen(TEXT("BC.Event.CharacterFX.Point"), &UBCUISubsystem::OnPoint);
 		Listen(TEXT("BC.Event.CombatFX.Shot"), &UBCUISubsystem::OnLoudNoise);
 		Listen(TEXT("BC.Event.CombatFX.Explosion"), &UBCUISubsystem::OnLoudNoise);
 	}
@@ -685,7 +692,12 @@ void UBCUISubsystem::Poll()
 	{
 		LastObjective = Objective.Text;
 		Hud.ObjectiveShown = 6.f;
-		PlaySound(TEXT("ui_note"));
+		FBCMissionView Told;
+		if (const IBCMissionsInterface* Story = IBCMissionsInterface::Get(GetPlayWorld()); !Story || !Story->GetMissionView(GetLocalState(), Told))
+		{
+			// A mission has its own few notes of music for a new task.
+			PlaySound(TEXT("ui_note"));
+		}
 	}
 	if (!Hud.bObjective)
 	{
@@ -765,6 +777,11 @@ void UBCUISubsystem::PollPages()
 	}
 	else if ((MissionShown != Mission.Id || MissionShownPhase != Phase) && bTitleDone && (Pages.IsEmpty() || MissionShownPhase != 0))
 	{
+		if (Phase == 1 && Mission.Giver.IsEmpty() && (IsBusy() || Hud.Custody != EBCCustody::Free))
+		{
+			// The next chapter lets people finish their sentence. Whoever asked for work gets the page at once.
+			return;
+		}
 		// An offer never takes the keys away from somebody who drives, fights or runs. It waits, and stands on the notice page.
 		if (Phase == 1 && (Hud.bInCar || Hud.Heat > 0.05f || !Hud.bHolstered || SinceBodyChange < 6.f || Hud.Condition != EBCCondition::Able))
 		{
@@ -807,7 +824,13 @@ void UBCUISubsystem::OfferPages()
 	if (bTitleDone && !bCastOffered && Pages.IsEmpty() && bSettled && Hud.Crew.Num() > 0 && GetPerson())
 	{
 		bCastOffered = true;
-		OpenPage(EBCUIPage::Cast);
+		// Somebody who begins the story alone begins as Bonnie, in the first scene. Whom one can be is a question for later, or for friends.
+		const IBCMissionsInterface* Story = IBCMissionsInterface::Get(World);
+		const bool bVeryFirst = World->GetNetMode() != NM_Client && Hud.Crew.Num() == 1 && Story && !Story->IsMissionDone(TEXT("st_01_hot_chocolate"));
+		if (!bVeryFirst)
+		{
+			OpenPage(EBCUIPage::Cast);
+		}
 	}
 }
 
@@ -897,6 +920,60 @@ void UBCUISubsystem::ClosePage(EBCUIPage Page)
 	}
 }
 
+bool UBCUISubsystem::IsInTitle() const
+{
+	const UBCOnlineServiceBase* Online = GetOnline();
+	return !bTitleDone || (Online && Online->GetState() == EBCOnlineState::Opening);
+}
+
+bool UBCUISubsystem::IsBusy() const
+{
+	return Curtain > 0.f || Hud.TitleLife > 0.f || Hud.HintLife > 0.f || Hud.bHidden
+		|| Subtitles.ContainsByPredicate([](const FBCSubtitleLine& Line) { return !Line.bAmbient; })
+		|| Toasts.ContainsByPredicate([](const FBCToast& Toast) { return Toast.Age < 2.5f; });
+}
+
+void UBCUISubsystem::UpdateCurtain(float DeltaTime)
+{
+	if (Curtain <= 0.f)
+	{
+		return;
+	}
+	// A long frame while a map loads is not time that somebody has waited.
+	const float Step = FMath::Min(DeltaTime, 0.1f);
+	Curtain -= Step;
+	const UBCOnlineServiceBase* Online = GetOnline();
+	const EBCOnlineState State = Online ? Online->GetState() : EBCOnlineState::Offline;
+	if (Online && State == EBCOnlineState::Offline && !Online->GetError().IsEmpty() && CurtainWorld.IsValid() && CurtainWorld.Get() == GetPlayWorld())
+	{
+		// The world could not be opened. Back to the first page, which says why.
+		bTitleDone = false;
+		bTitleShown = false;
+		Curtain = 0.f;
+	}
+	const bool bThere = bTitleDone && State != EBCOnlineState::Opening && State != EBCOnlineState::Connecting && GetPerson() && Hud.Crew.Num() > 0;
+	if (bThere)
+	{
+		CurtainSeen += Step;
+		const IBCMissionsInterface* Story = IBCMissionsInterface::Get(GetPlayWorld());
+		const bool bVeryFirst = Story && GetPlayWorld()->GetNetMode() != NM_Client && !Story->IsMissionDone(TEXT("st_01_hot_chocolate"));
+		// A saved game: as soon as the feet are on the ground. A new one: when the first scene has the camera.
+		if (bVeryFirst ? (!Hiders.IsEmpty() || Hud.bObjective || CurtainSeen > 14.f) : CurtainSeen > 1.f)
+		{
+			Curtain = 0.f;
+		}
+	}
+	if (Curtain <= 0.f || !Pages.IsEmpty())
+	{
+		// Also for the title page, which comes back with the reason when no world could be opened.
+		Curtain = 0.f;
+		SetFade(0.f, 1.2f);
+		return;
+	}
+	Hud.Fade = 1.f;
+	SetFade(1.f, 0.f);
+}
+
 EBCUIPage UBCUISubsystem::GetPage() const
 {
 	return Pages.IsEmpty() ? EBCUIPage::None : Pages.Last().Page;
@@ -930,6 +1007,12 @@ void UBCUISubsystem::PageClosed(EBCUIPage Page)
 			return;
 		}
 		RunAction(TEXT("mission.continue"), Mission.Id);
+		if (Mission.Id == TEXT("st_37_two_cups"))
+		{
+			ClosePage(Page);
+			OpenPage(EBCUIPage::Epilogue);
+			return;
+		}
 		break;
 	default:
 		break;
@@ -992,25 +1075,42 @@ void UBCUISubsystem::ShowToast(const FString& Text, EBCUITone Tone, FName Icon, 
 	{
 		return;
 	}
-	FBCToast* Toast = Key.IsNone() ? nullptr : Toasts.FindByPredicate([Key](const FBCToast& Item) { return Item.Key == Key; });
+	// The same words again only stay longer. A newer one of the same kind takes the place of one that has been read, never of one that has just come.
+	FBCToast* Toast = Toasts.FindByPredicate([Key, &Text](const FBCToast& Item) { return Item.Text == Text || (!Key.IsNone() && Item.Key == Key && Item.Age > 1.6f); });
 	if (Toast)
 	{
 		Toast->Age = FMath::Min(Toast->Age, 0.18f);
 	}
 	else
 	{
-		if (Toasts.Num() >= 5)
+		const auto IsUrgent = [](EBCUITone Some) { return Some == EBCUITone::Bad || Some == EBCUITone::Law; };
+		int32 At = Toasts.Num();
+		if (IsUrgent(Tone))
 		{
-			Toasts.RemoveAt(0);
+			// Danger does not queue behind small talk.
+			At = FMath::Min(MostToasts, Toasts.Num());
+			while (Toasts.IsValidIndex(At) && IsUrgent(Toasts[At].Tone))
+			{
+				++At;
+			}
 		}
-		Toast = &Toasts.AddDefaulted_GetRef();
+		Toasts.Insert(FBCToast(), At);
+		if (Toasts.Num() > 8)
+		{
+			const int32 Last = Toasts.Num() - 1;
+			Toasts.RemoveAt(Last);
+			if (At == Last)
+			{
+				return;
+			}
+		}
+		Toast = &Toasts[At];
 	}
 	Toast->Text = Text;
 	Toast->Tone = Tone;
 	Toast->Icon = Icon;
 	Toast->Key = Key;
 	Toast->Life = (3.5f + 0.045f * Text.Len()) * GetSetting(TEXT("subtitles.time"), 100.f) / 100.f;
-	PlaySound(TEXT("ui_note"));
 }
 
 void UBCUISubsystem::ShowTitleCard(const FString& Title, const FString& Sub, float Seconds)
@@ -1057,7 +1157,13 @@ void UBCUISubsystem::AddSubtitle(const FString& Speaker, const FString& Text, fl
 	}
 	FBCSubtitleLine Line;
 	Line.Speaker = Speaker;
-	Line.Text = Text;
+	// Whoever reads along knows as much as whoever listens: after a shot beside the head the line has gaps. Scenes are always whole.
+	bool bScene = false;
+	for (const TPair<FName, bool>& Hider : Hiders)
+	{
+		bScene |= Hider.Value;
+	}
+	Line.Text = bScene ? Text : BCHearing::Broken(Text, GetDeafness() * (Actor && FVector::DistSquared(Actor->GetActorLocation(), Hud.Place) < FMath::Square(180.0) ? 0.75f : 1.f));
 	Line.Actor = Actor;
 	Line.Left = Seconds;
 	Line.bAmbient = bAmbient;
@@ -1079,12 +1185,25 @@ void UBCUISubsystem::ClearSubtitles()
 
 void UBCUISubsystem::ShowHint(FName Id, const FString& Text, float Seconds, bool bAgain)
 {
-	UBCUISettings* Settings = UBCUISettings::Get();
-	if (GetSetting(TEXT("hud.hints"), 1.f) < 0.5f || (!bAgain && Settings->WasHintSeen(Id)))
+	if (GetSetting(TEXT("hud.hints"), 1.f) < 0.5f || (!bAgain && UBCUISettings::Get()->WasHintSeen(Id)))
 	{
 		return;
 	}
-	Settings->MarkHintSeen(Id);
+	if (bAgain)
+	{
+		PutHint(Id, Text, Seconds);
+		return;
+	}
+	// Advice waits until nobody shoots and nobody speaks. TeachFirstSteps takes it from here.
+	if (HintsWaiting.Num() < 4 && !HintsWaiting.ContainsByPredicate([Id](const FHintWaiting& Item) { return Item.Id == Id; }))
+	{
+		HintsWaiting.Add({ Id, Text, Seconds });
+	}
+}
+
+void UBCUISubsystem::PutHint(FName Id, const FString& Text, float Seconds)
+{
+	UBCUISettings::Get()->MarkHintSeen(Id);
 	FString Result;
 	int32 From = 0;
 	while (From < Text.Len())
@@ -1238,8 +1357,26 @@ void UBCUISubsystem::OnOnlineNotice(const FString& Text, bool bBad)
 	ShowToast(Text, bBad ? EBCUITone::Bad : EBCUITone::Plain, TEXT("phone"), NAME_None);
 }
 
+void UBCUISubsystem::OnPaper(const FBCEvent& Event)
+{
+	const IBCLifeInterface* Life = IBCLifeInterface::Get(GetPlayWorld());
+	if (!Life || !bTitleDone || Curtain > 0.f)
+	{
+		return;
+	}
+	TArray<FBCNewsStory> Stories;
+	Life->GetNews(NAME_None, 1, Stories);
+	const bool bLine = Stories.Num() > 0 && !Stories[0].Headline.IsEmpty();
+	ShowToast(bLine ? TEXT("The morning paper: \u201c") + Stories[0].Headline + TEXT("\u201d") : FString(TEXT("The morning paper is out.")), EBCUITone::Plain, TEXT("news"), TEXT("paper"));
+	ShowHint(TEXT("paper"), TEXT("{Menu}, then Newspaper, to read it. They print only what has reached them, right or wrong."), 8.f, false);
+}
+
 void UBCUISubsystem::OnSpeech(const FBCEvent& Event)
 {
+	if (!bTitleDone || Curtain > 0.f)
+	{
+		return;
+	}
 	const IBCAIPerson* Person = Cast<IBCAIPerson>(Event.Instigator.Get());
 	if (Person && GetSetting(TEXT("subtitles.ambient"), 1.f) > 0.5f && FVector::DistSquared(Event.Instigator->GetActorLocation(), Hud.Place) < FMath::Square(OverheardRange))
 	{
@@ -1257,8 +1394,19 @@ void UBCUISubsystem::OnMoney(const FBCEvent& Event)
 	}
 }
 
+float UBCUISubsystem::GetDeafness() const
+{
+	const IBCHearingInterface* Hearing = IBCHearingInterface::Get(GetPlayWorld());
+	const IBCPlayerInterface* Me = Hearing ? Cast<IBCPlayerInterface>(GetController()) : nullptr;
+	return Me ? Hearing->GetDeafness(Me->GetPlayerCharacter()) * FMath::Clamp(GetSetting(TEXT("access.deafness"), 100.f) * 0.01f, 0.f, 1.f) : 0.f;
+}
+
 void UBCUISubsystem::OnLoudNoise(const FBCEvent& Event)
 {
+	if (GetDeafness() > 0.75f)
+	{
+		return;
+	}
 	const double Distance = FVector::Dist(Event.Position, Hud.Place);
 	const bool bShot = Event.Id.GetTagName().ToString().EndsWith(TEXT("Shot"));
 	if (GetSetting(TEXT("access.sound_signs"), 0.f) < 0.5f || Distance < 250.0 || Distance > (bShot ? 15000.0 : 40000.0))
@@ -1616,11 +1764,25 @@ void UBCUISubsystem::GatherPrompt()
 			FVector2D Screen;
 			Hud.bPromptAt = UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(Controller, Seen.Location, Screen, false);
 			Hud.PromptScreen = BCStyle::V2(Screen);
-			if (Seen.Options.Num() > 2)
+			const bool bTaps = GetSetting(TEXT("input.interact_tap"), 0.f) > 0.5f;
+			const bool bList = Seen.Options.Num() > 2 || (Seen.Options.Num() == 2 && (Seen.Options[0].Hold > 0.f) == (Seen.Options[1].Hold > 0.f));
+			if (bList && (bTaps || Seen.Options[0].bCrime || !Seen.Options[0].Refusal.IsEmpty()))
 			{
 				FBCUIPrompt& More = Hud.Prompts.AddDefaulted_GetRef();
 				More.Text = FString::Printf(TEXT("%s and %d more"), *Seen.Options[0].Label.ToString(), Seen.Options.Num() - 1);
 				More.Progress = Seen.Holding != INDEX_NONE ? Seen.Progress : -1.f;
+			}
+			else if (bList)
+			{
+				// The same key: the first thing in its own way, the others the other way. UBCInteractorComponent::FindOption
+				const FBCInteractOption& Leading = Seen.Options[0];
+				FBCUIPrompt& Prompt = Hud.Prompts.AddDefaulted_GetRef();
+				Prompt.Text = Leading.Label.ToString();
+				Prompt.bHold = Leading.Hold > 0.f;
+				Prompt.Progress = Seen.Holding != INDEX_NONE ? Seen.Progress : -1.f;
+				FBCUIPrompt& More = Hud.Prompts.AddDefaulted_GetRef();
+				More.Text = FString::Printf(TEXT("%d more"), Seen.Options.Num() - 1);
+				More.bHold = Leading.Hold <= 0.f;
 			}
 			else
 			{
@@ -1725,6 +1887,13 @@ void UBCUISubsystem::GatherSigns()
 			AddSign(Marker.Position + FVector(0.0, 0.0, 130.0), BCStyle::HasPicture(Icon) ? Icon : FName(TEXT("i_objective")), Marker.Label, Distance > 1500.0 ? BCStyle::Distance(Distance) : FString(),
 				FLinearColor(0.95f, 0.55f, 0.16f), Marker.bEdge, Hud.bAiming ? 0.45f : 1.f, -1.f);
 		}
+	}
+	const double Clock = GetPlayWorld()->GetTimeSeconds();
+	HelpMarks.RemoveAll([Clock](const FHelpMark& Mark) { return Clock > Mark.Until; });
+	for (const FHelpMark& Mark : HelpMarks)
+	{
+		const FVector Where = Mark.Actor.IsValid() ? Mark.Actor->GetActorLocation() : Mark.Position;
+		AddSign(Where + FVector(0.0, 0.0, 70.0), Mark.Icon, Mark.Label, BCStyle::Distance(FVector::Dist(Where, Hud.Place)), FLinearColor(0.86f, 0.20f, 0.12f), true, FMath::Clamp(static_cast<float>(Mark.Until - Clock), 0.f, 1.f), -1.f);
 	}
 	FVector Flag;
 	if (GetWaypoint(Flag))
@@ -1850,11 +2019,27 @@ void UBCUISubsystem::UpdateTimers(float DeltaTime)
 	// Notes wait while a page covers them.
 	if (!Hud.bHidden)
 	{
-		for (FBCToast& Toast : Toasts)
+		for (int32 Index = 0; Index < Toasts.Num(); ++Index)
 		{
+			FBCToast& Toast = Toasts[Index];
+			if (Index >= MostToasts)
+			{
+				Toast.Waited += DeltaTime;
+				continue;
+			}
+			if (!Toast.bShown)
+			{
+				Toast.bShown = true;
+				if (Toast.Tone != EBCUITone::Money)
+				{
+					// Coins have a sound of their own.
+					PlaySound(TEXT("ui_note"));
+				}
+			}
 			Toast.Age += DeltaTime;
 		}
-		Toasts.RemoveAll([](const FBCToast& Toast) { return Toast.Age > Toast.Life; });
+		// News that has waited too long is none.
+		Toasts.RemoveAll([](const FBCToast& Toast) { return Toast.Age > Toast.Life || (!Toast.bShown && Toast.Waited > 15.f); });
 		if (Hud.HintLife > 0.f)
 		{
 			Hud.HintAge += DeltaTime;

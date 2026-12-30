@@ -1239,11 +1239,22 @@ void UBCTrafficSubsystem::UpdateDrivers(float DeltaTime)
 		const float Reach = 600.f + FMath::Square(FMath::Max(Speed, 0.f)) / (2.f * HardBraking) + Speed * 0.6f;
 		const FVector Way = Speed > 200.f ? (Forward + Vehicle->GetVelocity().GetSafeNormal2D()).GetSafeNormal2D() : Forward;
 		const float Gap = Quarry && ToGoal < 2500.0 ? 1.0e6f : FindGap(Position, Way, 215.f, Reach, Vehicle);
+		bool bWaits = false;
 		if (Gap < Reach)
 		{
 			Want = FMath::Min(Want, Gap < 150.f ? 0.f : FMath::Sqrt(2.f * HardBraking * 0.7f * (Gap - 100.f)));
 			// Swing out round something that stands still, if there is room for a car on the left.
-			if (Gap < 1400.f && Speed < 500.f && Driver.StuckFor > 2.5f)
+			// A county car that is after nobody takes a car across the road for a roadblock, and waits longer.
+			if (!Quarry && Gap < 1400.f && Driver.StuckFor > 2.5f)
+			{
+				FBCVehicleReadout Readout;
+				if (const IBCVehicleInterface* Real = Cast<IBCVehicleInterface>(Vehicle))
+				{
+					Real->GetReadout(Readout);
+				}
+				bWaits = Readout.Model == TEXT("ford_police");
+			}
+			if (Gap < 1400.f && Speed < 500.f && Driver.StuckFor > (bWaits ? 8.f : 2.5f))
 			{
 				Aim += -Right * 330.0;
 				Want = FMath::Max(Want, 260.f);
@@ -1261,7 +1272,7 @@ void UBCTrafficSubsystem::UpdateDrivers(float DeltaTime)
 			Car->SetAIControls(-0.55f, 0.f, -Steer, false);
 			continue;
 		}
-		if (Driver.StuckFor > 6.f && Gap < 300.f)
+		if (Driver.StuckFor > (bWaits ? 10.f : 6.f) && Gap < 300.f)
 		{
 			Driver.ReverseUntil = Now() + 1.6f;
 			Driver.StuckFor = 0.f;

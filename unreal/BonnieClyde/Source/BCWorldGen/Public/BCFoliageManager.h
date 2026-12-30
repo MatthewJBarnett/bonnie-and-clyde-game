@@ -66,6 +66,9 @@ public:
 	ABCFoliageManager();
 
 	UPROPERTY(EditAnywhere, Category = "BC") TObjectPtr<UBCFoliageSet> Foliage;
+	/** A map that is only a part of the world: nothing grows outside of it. Both zero: everywhere. */
+	UPROPERTY(EditAnywhere, Category = "BC") FVector2D RegionMin = FVector2D::ZeroVector;
+	UPROPERTY(EditAnywhere, Category = "BC") FVector2D RegionMax = FVector2D::ZeroVector;
 
 	virtual void PreInitializeComponents() override;
 	virtual void BeginPlay() override;
@@ -148,6 +151,7 @@ private:
 	static constexpr int32 NearTiles = 2;
 	static constexpr double GroundCell = 2000.0;
 
+	bool InRegion(double X, double Y) const { return RegionMax.X <= RegionMin.X || (X >= RegionMin.X && X <= RegionMax.X && Y >= RegionMin.Y && Y <= RegionMax.Y); }
 	bool IsFarSpecies(int32 Species) const;
 	UStaticMesh* MeshOf(const FBCPlant& Plant) const;
 	FTransform TransformOf(int32 Index) const;
@@ -164,7 +168,9 @@ private:
 	void GetCameras(TArray<FVector>& Out) const;
 	void GetPlayers(TArray<FVector>& Out) const;
 	void UpdatePlants(const TArray<FVector>& Cameras);
+	/** At most two new squares a call for each player, the nearest first; all of them for somebody who has just arrived. */
 	void UpdateCollision(const TArray<FVector>& Players);
+	void BuildCollisionTile(const FIntPoint& Key);
 	void UpdateGround(const TArray<FVector>& Cameras);
 	void UpdateTopples(float DeltaSeconds);
 	void ServerSweep();

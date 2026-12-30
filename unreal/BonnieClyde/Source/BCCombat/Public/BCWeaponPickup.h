@@ -30,6 +30,10 @@ public:
 	virtual FText GetInteractName() const override;
 	virtual bool OnInteract(APawn* By, FName Action, int32 Payload, FText& OutMessage) override;
 
+	/** Left behind by the crew. If nobody comes back for it, somebody else has found it. */
+	void MarkLeftBehind();
+	virtual void LifeSpanExpired() override;
+
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 protected:
@@ -49,4 +53,5 @@ private:
 	uint8 Mods = 0;
 	int32 Clip = 0;
 	int32 Loose = 0;
+	bool bLeftBehind = false;
 };

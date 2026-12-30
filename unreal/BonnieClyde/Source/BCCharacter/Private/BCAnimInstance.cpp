@@ -10,16 +10,21 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/OverlapResult.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
 
 namespace
 {
 	const FName HandRight(TEXT("hand_r"));
+	const FName HolderBone(TEXT("weapon"));
 	const FName FootNames[2] = { TEXT("foot_l"), TEXT("foot_r") };
 	constexpr float GetUpSeconds = 0.7f;
+	/** Reaching for the gear lever, moving it, and back to the wheel. */
+	constexpr float ShiftSeconds = 0.85f;
 }
 
 UBCAnimInstance::UBCAnimInstance()
@@ -48,12 +53,18 @@ void UBCAnimInstance::NativeInitializeAnimation()
 	Super::NativeInitializeAnimation();
 	SeenSteps[0] = SeenSteps[1] = 0;
 	LastVelocity = FVector::ZeroVector;
+	MeasuredMesh = nullptr;
+	bYawKnown = false;
 }
 
 void UBCAnimInstance::NotifyHit(const FVector& From, float Amount)
 {
 	const FVector Direction = From.GetSafeNormal();
-	HitSpeed += FVector2D(Direction.X, Direction.Y) * (90.f + 170.f * FMath::Clamp(Amount, 0.f, 1.f));
+	const float Strength = FMath::Clamp(Amount, 0.f, 1.f);
+	// Blows without a side of their own turn one shoulder back, not always the same one. The knees give a little.
+	const double Aside = FMath::Abs(Direction.Y) > 0.15 ? 0.0 : FMath::FRandRange(-0.55, 0.55);
+	HitSpeed += FVector2D(Direction.X, Direction.Y + Aside) * (90.f + 170.f * Strength);
+	LandDip = FMath::Max(LandDip, 0.28f * Strength);
 }
 
 void UBCAnimInstance::NotifyLanded(float FallSpeed)
@@ -136,7 +147,7 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	F.Traverse = Person->GetTraverseKind();
 	F.TraverseAlpha = Person->GetTraverseAlpha();
 	F.bCrouched = Person->bIsCrouched;
-	F.bAiming = Person->IsAimingNow() && Person->GetCondition() == EBCCondition::Able;
+	F.bAiming = (Person->IsAimingNow() && Person->GetCondition() == EBCCondition::Able) || Person->IsShootingDown();
 	F.bSprinting = Person->IsSprintingNow();
 	F.bLowCover = Movement.State.bLowCover;
 	F.CoverSide = Movement.State.CoverSide;
@@ -154,7 +165,19 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	// Near the camera?
 	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
 	const bool bDrawn = Person->GetNetMode() != NM_DedicatedServer && Viewer && Viewer->PlayerCameraManager;
-	F.bNear = bDrawn && FVector::DistSquared(Viewer->PlayerCameraManager->GetCameraLocation(), Person->GetActorLocation()) < FMath::Square(4000.0);
+	const double FromCamera = bDrawn ? FVector::Dist(Viewer->PlayerCameraManager->GetCameraLocation(), Person->GetActorLocation()) : MAX_dbl;
+	F.bNear = FromCamera < 4000.0;
+	F.bMid = FromCamera < 12000.0;
+	const FName CastId = Person->GetCastId();
+	F.Seed = static_cast<float>((CastId.IsNone() ? Person->GetUniqueID() : GetTypeHash(CastId.ToString())) % 1000u) * 0.01f;
+
+	// Turning
+	const float Yaw = static_cast<float>(ToWorld.GetRotation().Rotator().Yaw);
+	F.YawDelta = bYawKnown && !Seat.Vehicle ? FMath::FindDeltaAngleDegrees(LastYaw, Yaw) : 0.f;
+	LastYaw = Yaw;
+	bYawKnown = true;
+	F.TurnRate = FMath::FInterpTo(F.TurnRate, FMath::Clamp(F.YawDelta / DeltaSeconds, -360.f, 360.f), DeltaSeconds, 9.f);
+	F.Exertion = FMath::Clamp(F.Exertion + DeltaSeconds * (F.bSprinting ? 0.14f : F.bMoving && F.Speed > 300.f ? 0.03f : -0.055f), 0.f, 1.f);
 
 	// Aim
 	F.AimDirection = ToWorld.InverseTransformVectorNoScale(Person->GetViewDirection().Vector());
@@ -174,7 +197,14 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	GetUpTime = FMath::Max(0.f, GetUpTime - DeltaSeconds);
 	F.GetUpWeight = GetUpTime / GetUpSeconds;
 
+	FindBoard(*Person);
+	F.SeatPoint = Seat.Vehicle ? ToWorld.InverseTransformPosition(Person->GetActorLocation()) : FVector::ZeroVector;
+	// Recoil has no clip of its own, so whatever plays moves the arms.
+	F.bClipHands = IsAnyMontagePlaying();
+	FindIdle(*Person, DeltaSeconds);
 	TraceFeet(*Person, DeltaSeconds);
+	FindWeapon(*Person);
+	WatchGears(*Person, DeltaSeconds);
 	FindHandTargets(*Person);
 	ReportSteps(*Person);
 }
@@ -216,25 +246,28 @@ void UBCAnimInstance::FindHandTargets(const ABCCharacter& Person)
 	const USkeletalMeshComponent* Mesh = GetSkelMeshComponent();
 	const FTransform& ToWorld = Mesh->GetComponentTransform();
 	F.bHandTarget[0] = F.bHandTarget[1] = false;
-	F.bWeapon = false;
+	F.bOnWheel = false;
 
-	// The gun is whatever static or skinned mesh hangs on the right hand.
-	if (F.Stance == EBCHoldStance::Pistol || F.Stance == EBCHoldStance::LongGun)
+	// The other hand of a gun is found by FindWeapon; here only crates, handles and the like.
+	F.bPressing = F.Mode == EBCPoseMode::Down && Person.GetHelpless().bPressing;
+	FVector Place;
+	F.bPointing = F.Mode == EBCPoseMode::Down && Person.GetPointing(Place);
+	if (F.bPointing)
 	{
-		for (const USceneComponent* Child : Mesh->GetAttachChildren())
-		{
-			if (Child && Child->IsA<UMeshComponent>() && Child->IsVisible() && Mesh->GetSocketBoneName(Child->GetAttachSocketName()) == HandRight)
-			{
-				F.WeaponInHand = Child->GetComponentTransform().GetRelativeTransform(Mesh->GetSocketTransform(HandRight)).GetRotation();
-				F.bWeapon = true;
-				break;
-			}
-		}
+		F.PointAt = ToWorld.InverseTransformPosition(Place);
+	}
+	const ABCCharacter* Dragged = Person.GetDragging();
+	F.bDragging = Dragged && Dragged->GetMesh() && F.Mode == EBCPoseMode::Ground;
+	if (F.bDragging)
+	{
+		static const FName Collar(TEXT("neck"));
+		F.bHandTarget[0] = true;
+		F.HandTarget[0] = ToWorld.InverseTransformPosition(Dragged->GetMesh()->GetSocketLocation(Collar) + FVector(0.0, 0.0, 4.0));
 	}
 
 	FName Socket;
 	const USceneComponent* Grip = Person.GetLeftHandGrip(Socket);
-	if (Grip)
+	if (Grip && !F.bDragging && F.Stance != EBCHoldStance::Pistol && F.Stance != EBCHoldStance::LongGun)
 	{
 		F.bHandTarget[0] = true;
 		F.HandTarget[0] = ToWorld.InverseTransformPosition(Grip->GetSocketLocation(Socket));
@@ -250,16 +283,158 @@ void UBCAnimInstance::FindHandTargets(const ABCCharacter& Person)
 				if (FVector::DistSquared(Wheel, Person.GetActorLocation()) < FMath::Square(140.0))
 				{
 					F.bHandTarget[Side] = true;
+					F.bOnWheel = F.SeatPose == EBCSeatPose::Drive;
 					F.HandTarget[Side] = ToWorld.InverseTransformPosition(Wheel);
 				}
 			}
 		}
 	}
 	// A clip that needs the hands gets them.
-	if (IsAnyMontagePlaying())
+	if (F.bClipHands)
 	{
 		F.bHandTarget[0] = F.bHandTarget[1] = false;
 	}
+}
+
+void UBCAnimInstance::FindWeapon(const ABCCharacter& Person)
+{
+	FBCAnimFrame& F = *Frame;
+	const USkeletalMeshComponent* Mesh = GetSkelMeshComponent();
+	const USkeletalMesh* Asset = Mesh->GetSkeletalMeshAsset();
+	if (Asset && MeasuredMesh.Get() != Asset)
+	{
+		MeasuredMesh = Asset;
+		F.Hands.Read(Asset->GetRefSkeleton());
+	}
+	F.Grip = nullptr;
+	if (!Asset || F.Stance == EBCHoldStance::None || F.Stance == EBCHoldStance::Carry)
+	{
+		return;
+	}
+	const IBCCombatantInterface* Combatant = Person.GetCombatant();
+	F.Grip = FBCGrip::Find(Combatant ? Combatant->GetEquipped() : NAME_None, F.Stance);
+	F.GunInHand = F.Hands.Hold(*F.Grip);
+	F.ForeGrip = F.Grip->Fore;
+
+	// The weapon is the model that hangs on the right hand, or on the bone "weapon" in it.
+	for (USceneComponent* Child : Mesh->GetAttachChildren())
+	{
+		if (!Child || !Child->IsA<UMeshComponent>() || !Child->IsVisible())
+		{
+			continue;
+		}
+		const FName Holder = Mesh->GetSocketBoneName(Child->GetAttachSocketName());
+		if (Holder != HandRight && Holder != HolderBone)
+		{
+			continue;
+		}
+		if (!Child->GetRelativeScale3D().Equals(FVector::OneVector, 0.01))
+		{
+			// A box in place of a model that is not there. BCCombat moves it itself.
+			continue;
+		}
+		// Whoever attached it puts it at the zero point of the bone, whose axes are not those of a gun.
+		const FTransform Lies = Holder == HandRight ? F.GunInHand : F.GunInHand.GetRelativeTransform(F.Hands.WeaponBone);
+		if (!Child->GetRelativeLocation().Equals(Lies.GetLocation(), 0.05) || !Child->GetRelativeRotation().Quaternion().Equals(Lies.GetRotation(), 0.002))
+		{
+			Child->SetRelativeLocationAndRotation(Lies.GetLocation(), Lies.GetRotation());
+		}
+		FName Socket;
+		const USceneComponent* Fore = Person.GetLeftHandGrip(Socket);
+		if (Fore)
+		{
+			// In the space of the gun, so that the hand does not run a frame behind it.
+			const FVector At = Child->GetComponentTransform().InverseTransformPosition(Fore->GetSocketLocation(Socket));
+			if (At.SizeSquared() < FMath::Square(70.0))
+			{
+				F.ForeGrip = At;
+			}
+		}
+		break;
+	}
+}
+
+void UBCAnimInstance::FindBoard(const ABCCharacter& Person)
+{
+	FBCAnimFrame& F = *Frame;
+	const FBCBoard& Board = Person.GetBoard();
+	const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(Board.Vehicle.Get());
+	const double Now = GetWorld()->GetTimeSeconds();
+	// A little longer than it lasts: the clip still fades out while the person already sits or walks.
+	if (!Vehicle || (!Board.bActive && Now - Board.Ended > 0.6))
+	{
+		return;
+	}
+	const FTransform& ToWorld = GetSkelMeshComponent()->GetComponentTransform();
+	const FTransform Point = Board.bLeaving ? ToWorld : Board.Door * Board.Vehicle->GetActorTransform();
+	F.Board.Clip = Board.Clip;
+	F.Board.bLeaving = Board.bLeaving;
+	F.Board.bLeftSide = Board.bLeftSide;
+	F.Board.Time = static_cast<float>(Now - Board.Start);
+	F.Board.ToComponent = Board.bLeaving ? FTransform::Identity : Point.GetRelativeTransform(ToWorld);
+	F.Board.Seat = Point.InverseTransformPosition(Vehicle->GetSeatTransform(Board.Seat).GetLocation());
+	// Without the clip people stand at the door as before, and sit when they sit.
+	if (Board.bActive && F.Mode != EBCPoseMode::Seat && F.Mode != EBCPoseMode::Down && F.AnimSet && F.AnimSet->Find(Board.Clip))
+	{
+		F.Mode = EBCPoseMode::Board;
+		F.bUseMatching = false;
+	}
+}
+
+void UBCAnimInstance::FindIdle(const ABCCharacter& Person, float DeltaSeconds)
+{
+	FBCAnimFrame& F = *Frame;
+	const FName Id = Person.GetCastId();
+	if (F.PersonalIdle.IsNone() || IdleOwner != Id)
+	{
+		IdleOwner = Id;
+		F.PersonalIdle = Id.IsNone() ? NAME_None : FName(*(TEXT("idle_") + Id.ToString().ToLower()));
+		if (!F.AnimSet || !F.AnimSet->Find(F.PersonalIdle))
+		{
+			// The rest of the world shares two ways of waiting.
+			F.PersonalIdle = F.Seed < 5.f ? FName(TEXT("idle_2")) : FName(TEXT("idle_3"));
+			IdleOwner = F.AnimSet ? Id : FName(TEXT("?"));
+		}
+	}
+	const bool bStill = F.Mode == EBCPoseMode::Ground && !F.bMoving && !F.bAiming && !F.bCrouched && !F.bClipHands && F.Stance == EBCHoldStance::None
+		&& Person.GetCondition() == EBCCondition::Able && FMath::Abs(F.TurnRate) < 25.f && F.HitLean.SizeSquared() < 4.0;
+	F.StillTime = bStill ? F.StillTime + DeltaSeconds : 0.f;
+}
+
+void UBCAnimInstance::WatchGears(const ABCCharacter& Person, float DeltaSeconds)
+{
+	FBCAnimFrame& F = *Frame;
+	F.GearWeight = 0.f;
+	const IBCVehicleInterface* Vehicle = F.bNear && F.SeatPose == EBCSeatPose::Drive && Person.IsDrivingVehicle() ? Cast<IBCVehicleInterface>(Person.GetSeat().Vehicle.Get()) : nullptr;
+	if (!Vehicle)
+	{
+		LastGear = 0;
+		GearTime = -1.f;
+		return;
+	}
+	NextGearLook -= DeltaSeconds;
+	if (NextGearLook <= 0.f)
+	{
+		NextGearLook = 0.12f;
+		FBCVehicleReadout Readout;
+		Vehicle->GetReadout(Readout);
+		if (Readout.Gear != LastGear && Readout.Gear != 0 && LastGear != 0 && GearTime < 0.f)
+		{
+			GearTime = 0.f;
+		}
+		LastGear = Readout.Gear != 0 ? Readout.Gear : LastGear;
+	}
+	if (GearTime >= 0.f)
+	{
+		GearTime += DeltaSeconds;
+		F.GearWeight = FMath::Clamp(FMath::Min(GearTime / 0.24f, (ShiftSeconds - GearTime) / 0.28f), 0.f, 1.f);
+		if (GearTime > ShiftSeconds)
+		{
+			GearTime = -1.f;
+		}
+	}
+	// A long lever from the floor, between driver and passenger; it is pushed ahead and pulled back.
+	F.GearKnob = F.SeatPoint + F.Forward * (45.0 + 5.0 * FMath::Sin(GearTime * 9.f)) + F.Right * 27.0 + FVector(0.0, 0.0, 5.0);
 }
 
 void UBCAnimInstance::FindGaze(const ABCCharacter& Person, float DeltaSeconds)
@@ -316,14 +491,16 @@ void UBCAnimInstance::FindGaze(const ABCCharacter& Person, float DeltaSeconds)
 	}
 	else if (bPlayer || F.bAiming)
 	{
-		// Where the player looks; running people look where they go.
+		// Where the player looks; running people look where they go. Left alone for a while, they look about in their own way.
 		F.GazeDirection = F.AimDirection;
-		F.GazeWeight = F.bAiming ? 1.f : F.bSprinting ? 0.25f : 0.75f;
+		F.GazeWeight = F.bAiming ? 1.f : F.bSprinting ? 0.25f : F.StillTime > 3.f ? 0.2f : 0.75f;
 	}
 	else
 	{
-		F.GazeDirection = F.Forward;
-		F.GazeWeight = 0.3f;
+		// Into the curve, before the body comes round.
+		const float Lead = FMath::Clamp(F.TurnRate * 0.25f, -40.f, 40.f);
+		F.GazeDirection = FRotator(0.0, Lead, 0.0).RotateVector(F.Forward);
+		F.GazeWeight = FMath::Clamp(0.3f + FMath::Abs(Lead) / 50.f, 0.f, 0.95f);
 	}
 }
 

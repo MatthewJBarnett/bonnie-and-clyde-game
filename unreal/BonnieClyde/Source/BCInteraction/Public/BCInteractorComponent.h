@@ -60,6 +60,8 @@ private:
 	void Begin(int32 Index);
 	/** The option a tap or a hold means now, or -1. */
 	int32 FindOption(bool bHold) const;
+	/** Too much for one key: the rest is on a list. */
+	bool HasList() const;
 
 	// Server
 	void ServerTick(float DeltaTime);

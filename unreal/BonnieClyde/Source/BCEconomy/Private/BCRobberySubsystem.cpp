@@ -15,9 +15,13 @@
 #include "EngineUtils.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCHearingInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCLegendInterface.h"
+#include "Interfaces/BCMindInterface.h"
 #include "Interfaces/BCMinigamesInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
+#include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 
 namespace
@@ -719,12 +723,32 @@ void UBCRobberySubsystem::WriteTo(FJsonObject& Root) const
 		List.Add(MakeShared<FJsonValueObject>(Entry));
 	}
 	Root.SetArrayField(TEXT("running"), List);
+	// Without these a mission that starts again after a change of host would fill the drawers and leave the old sacks lying about.
+	const TSharedRef<FJsonObject> OfMissions = MakeShared<FJsonObject>();
+	for (const TPair<FName, int32>& Pair : OrderedJobs)
+	{
+		OfMissions->SetNumberField(Pair.Key.ToString(), Pair.Value);
+	}
+	Root.SetObjectField(TEXT("ordered"), OfMissions);
 }
 
 void UBCRobberySubsystem::ReadFrom(const FJsonObject& Root)
 {
 	Active.Reset();
 	bDirty = true;
+	OrderedJobs.Reset();
+	const TSharedPtr<FJsonObject>* OfMissions = nullptr;
+	if (Root.TryGetObjectField(TEXT("ordered"), OfMissions))
+	{
+		for (const auto& Pair : (*OfMissions)->Values)
+		{
+			double Job = 0.0;
+			if (Pair.Value.IsValid() && Pair.Value->TryGetNumber(Job))
+			{
+				OrderedJobs.Add(FName(*FString(*Pair.Key)), static_cast<int32>(Job));
+			}
+		}
+	}
 	const UBCInteractionServiceBase* Things = GetThings();
 	const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
 	if (Things && Root.TryGetArrayField(TEXT("running"), List))
@@ -940,7 +964,10 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 		Hands += UBCEconomySubsystem::PlayerOf(Pawn) && FVector::DistSquared(Pawn->GetActorLocation(), By->GetActorLocation()) < FMath::Square(8000.0) ? 1 : 0;
 	}
 	const bool bRecent = Note && Note->LastRobbed >= 0.f && Economy->GetGameHours() - Note->LastRobbed < 45.0 * 24.0;
-	const float Rich = (bRecent ? FMath::Max(0.4f, FMath::Pow(0.85f, static_cast<float>(Note->Level))) : 1.f) * (1.f + 0.1f * FMath::Clamp(Hands - 1, 0, 5)) * UBCEconomySettings::Get().TakeScale;
+	// People who have been robbed, or whose neighbours have, send their money away (docs/RIPPLES.md). What a mission needs is made up below.
+	const IBCRippleInterface* Ripples = IBCRippleInterface::Get(this);
+	const float Kept = Ripples ? Ripples->GetTakeFactor(PlaceId) : 1.f;
+	const float Rich = Kept * (bRecent ? FMath::Max(0.4f, FMath::Pow(0.85f, static_cast<float>(Note->Level))) : 1.f) * (1.f + 0.1f * FMath::Clamp(Hands - 1, 0, 5)) * UBCEconomySettings::Get().TakeScale;
 	double Till = Random.FRandRange(static_cast<float>(Profile->TillLow), static_cast<float>(Profile->TillHigh)) * Rich * (Mode == EBCRobberyMode::Burglary ? 0.45f : 1.f);
 	double Vault = Random.FRandRange(static_cast<float>(bBig ? Profile->PaydayLow : Profile->SafeLow), static_cast<float>(bBig ? Profile->PaydayHigh : Profile->SafeHigh)) * Rich;
 	for (const FBCMark& Mark : Place->Marks)
@@ -1034,6 +1061,30 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 	for (FBCRobbedPerson& Person : R.People)
 	{
 		Person.Fear = Mode == EBCRobberyMode::HoldUp ? Random.FRandRange(38.f, 62.f) + (Person.Role == EBCAIRole::Guard && Note && (Note->Facts & BCHeistFact::Guards) ? 22.f : 0.f) : 0.f;
+	}
+	// People behind a counter have heard things, if they can see who it is.
+	const IBCCharacterInterface* Robber = Cast<IBCCharacterInterface>(By);
+	const IBCLegendInterface* Legend = Mode == EBCRobberyMode::HoldUp && Robber && !Robber->IsMasked() ? IBCLegendInterface::Get(this) : nullptr;
+	if (Legend)
+	{
+		float Dread = 0.f;
+		float Fight = 0.f;
+		Legend->GetNerves(Robber->GetCastId(), Dread, Fight);
+		for (FBCRobbedPerson& Person : R.People)
+		{
+			Person.Fear = FMath::Clamp(Person.Fear + Dread, 0.f, 100.f);
+			Person.Courage = FMath::Min(1.f, Person.Courage + (Person.bArmed ? Fight : 0.f));
+		}
+	}
+	// Others were here a day or two ago. Nobody has slept well since.
+	const IBCMindInterface* Minds = Mode == EBCRobberyMode::HoldUp ? IBCMindInterface::Get(this) : nullptr;
+	const float Since = Minds ? Minds->GetHoursSinceRobbed(Place->Id) : -1.f;
+	if (Since >= 0.f && Since < 72.f)
+	{
+		for (FBCRobbedPerson& Person : R.People)
+		{
+			Person.Fear = FMath::Min(100.f, Person.Fear + 15.f);
+		}
 	}
 	Economy->Raise(BCEconomyTags::RobBegin, By, nullptr, By->GetActorLocation(), Place->Id, static_cast<float>(Mode));
 	bDirty = true;
@@ -1680,10 +1731,16 @@ void UBCRobberySubsystem::Shout(APawn* By)
 	}
 	Join(*Robbery, By);
 	const float Force = 34.f * UBCEconomySubsystem::Style(By, TEXT("crowdControl")) * (RoleOf(*Robbery, By) == EBCHeistRole::Crowd ? 1.25f : 1.f);
+	const IBCHearingInterface* Hearing = IBCHearingInterface::Get(this);
 	for (FBCRobbedPerson& Person : Robbery->People)
 	{
 		const APawn* Pawn = Person.Pawn.Get();
 		const double Distance = Pawn ? FVector::Dist(Pawn->GetActorLocation(), By->GetActorLocation()) : 1.e9;
+		if (Pawn && Hearing && !Hearing->CanHear(Pawn))
+		{
+			// Somebody fired beside their head. They see a mouth move, and go on with whatever they were doing.
+			continue;
+		}
 		if (Distance < 1300.0 && Person.Mood != EBCRobbedMood::Fighting && Person.Mood != EBCRobbedMood::Gone)
 		{
 			Person.Fear = FMath::Clamp(Person.Fear + Force * static_cast<float>(1.0 - Distance / 1600.0), 0.f, 100.f);
@@ -2073,6 +2130,10 @@ void UBCRobberySubsystem::Finish(FBCRobbery& Robbery, bool bAway)
 			Missions->AddSympathy(Sympathy * (Sympathy > 0.f ? UBCEconomySubsystem::Style(First, TEXT("sympathyGain")) : 1.f));
 			Missions->AddFame(Robbery.Profile->Fame);
 		}
+	}
+	if (bPaid && bAway && Robbery.Profile->bOwners)
+	{
+		Economy->AngerOwners(Robbery.Taken);
 	}
 	Economy->Raise(bPaid && bAway ? BCEconomyTags::RobDone : BCEconomyTags::RobFailed, First, nullptr, Where, Robbery.Place, static_cast<float>(Robbery.Taken));
 	if (State->Plan.Place == Robbery.Place)

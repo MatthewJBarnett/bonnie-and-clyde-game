@@ -66,7 +66,7 @@ const TArray<FBCSettingDef>& UBCUISettings::Defs()
 		{ TEXT("audio.ambience"), TEXT("Sound"), TEXT("Surroundings"), TEXT("Wind, birds, crowds and rain."), 0, 100, 5, 90, nullptr },
 		{ TEXT("audio.radio"), TEXT("Sound"), TEXT("Radio"), TEXT("Sets in cars and houses."), 0, 100, 5, 80, nullptr },
 		{ TEXT("audio.friends"), TEXT("Sound"), TEXT("Friends"), TEXT("Voices of the other players."), 0, 100, 5, 100, nullptr },
-		{ TEXT("audio.ring"), TEXT("Sound"), TEXT("Ringing ears"), TEXT("A high tone after explosions and shots close to the head. Turn it off if it hurts."), 0, 1, 1, 1, OffOn },
+		{ TEXT("audio.ringing"), TEXT("Sound"), TEXT("Ringing ears"), TEXT("The high tone after explosions and shots close to the head. 0 leaves it out; everything else stays the same."), 0, 100, 10, 40, nullptr },
 		{ TEXT("audio.mono"), TEXT("Sound"), TEXT("Same sound in both ears"), TEXT("For hearing with one ear."), 0, 1, 1, 0, OffOn },
 
 		{ TEXT("camera.sensitivity"), TEXT("Controls"), TEXT("Mouse speed"), TEXT("How far the view turns."), 10, 300, 5, 100, nullptr },
@@ -101,6 +101,7 @@ const TArray<FBCSettingDef>& UBCUISettings::Defs()
 		{ TEXT("access.contrast"), TEXT("Ease"), TEXT("Strong contrast"), TEXT("Dark plates behind everything on the screen."), 0, 1, 1, 0, OffOn },
 		{ TEXT("camera.shake"), TEXT("Ease"), TEXT("Camera shake"), TEXT("Explosions, crashes and running."), 0, 100, 10, 100, nullptr },
 		{ TEXT("access.flash"), TEXT("Ease"), TEXT("Bright flashes"), TEXT("Muzzle flash, lightning, photographs. Turn down if flicker is a danger to you."), 0, 100, 10, 100, nullptr },
+		{ TEXT("access.deafness"), TEXT("Ease"), TEXT("Deafness after shots"), TEXT("Loud bangs muffle the world for a while and leave gaps in the subtitles. 0 leaves both out for you. The people in the game still hear badly."), 0, 100, 10, 100, nullptr },
 		{ TEXT("access.sound_signs"), TEXT("Ease"), TEXT("Signs for sounds"), TEXT("Shots and explosions are shown at the edge of the screen on the side they come from."), 0, 1, 1, 0, OffOn }
 	};
 	return Table;

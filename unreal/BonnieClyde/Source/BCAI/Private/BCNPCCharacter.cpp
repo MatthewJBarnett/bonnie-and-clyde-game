@@ -10,6 +10,7 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCGangSubsystem.h"
+#include "BCMindSubsystem.h"
 #include "BCNPCAnimInstance.h"
 #include "BCNPCController.h"
 #include "BCPeopleSubsystem.h"
@@ -84,7 +85,12 @@ void ABCNPCCharacter::Setup(const FBCAISpawn& Spawn, int32 InCrowdPerson)
 	Identity.Seed = Spawn.Seed != 0 ? Spawn.Seed : FMath::RandRange(1, MAX_int32 - 1);
 	Identity.CrowdPerson = InCrowdPerson;
 	const UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
-	const FBCPersonLook* Look = People ? People->FindLook(Spawn.Look) : nullptr;
+	if (People && !Spawn.Id.IsNone() && People->GetPopulation()->FindLook(Spawn.Id) != INDEX_NONE)
+	{
+		// A named resident with a face of their own, see residents() in bc/ai.py.
+		Identity.Look = Spawn.Id;
+	}
+	const FBCPersonLook* Look = People ? People->FindLook(Identity.Look) : nullptr;
 	bFemale = Look && Look->bFemale;
 	Identity.Name = Spawn.Name.IsEmpty() ? BCAI::MakeName(Identity.Seed, bFemale) : Spawn.Name;
 	Identity.Id = Spawn.Id;
@@ -671,7 +677,7 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 		const FBCAIGun* Gun = BCAI::FindGun(GetWeaponId());
 		Upper = FindClip(Gun && Gun->bLong ? TEXT("aim_rifle") : TEXT("aim_pistol"));
 	}
-	else if ((Behavior == EBCAIBehavior::Held || Behavior == EBCAIBehavior::Surrender) && Speed > 12.f)
+	else if ((Behavior == EBCAIBehavior::Held || Behavior == EBCAIBehavior::Surrender || Condition == EBCCondition::Surrendered) && Speed > 12.f)
 	{
 		Upper = FindClip(TEXT("hands_up"));
 	}
@@ -807,7 +813,10 @@ bool ABCNPCCharacter::DoAction(FName Action, APawn* By)
 	const uint32 Purse = BCAI::Hash(static_cast<uint32>(Identity.Seed), 71);
 	const FString Look = Identity.Look.ToString();
 	const int32 Rich = Look.Contains(TEXT("banker")) || Look.Contains(TEXT("gangster")) ? 3400 : Look.Contains(TEXT("hobo")) ? 40 : Look.Contains(TEXT("farmer")) || Look.Contains(TEXT("worker")) ? 420 : 850;
-	const int32 Cents = 15 + static_cast<int32>(Purse % static_cast<uint32>(Rich));
+	const int32 Usual = 15 + static_cast<int32>(Purse % static_cast<uint32>(Rich));
+	// Somebody with a life of their own has what they have saved.
+	const UBCMindSubsystem* Minds = GetWorld()->GetSubsystem<UBCMindSubsystem>();
+	const int32 Cents = Minds && Minds->IsReady() ? Minds->PurseOf(this, Usual) : Usual;
 
 	if (Action == TEXT("talk") && Brain)
 	{

@@ -16,6 +16,8 @@ public:
 	/** Once a second. */
 	void Update();
 	void OnOver(const ABCMissionRun& Run, bool bPassed);
+	/** Nothing for this player before so many seconds are over. */
+	void Rest(APlayerState* Player, double Seconds);
 	/** Tests and the console: at once, near this player. */
 	ABCMissionRun* Force(const FBCMissionDef& Def, APlayerState* Player);
 

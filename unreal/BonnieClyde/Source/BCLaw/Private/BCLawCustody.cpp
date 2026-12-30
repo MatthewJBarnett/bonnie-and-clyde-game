@@ -86,7 +86,7 @@ void FBCLawCustody::Take(FBCOutlaw& Outlaw, APawn* Officer)
 	}
 	UBCLawSubsystem::LetSpeak(Officer, Outlaw.Shown >= 3.f ? TEXT("You have led us a dance. Turn around.") : TEXT("Hands behind your back. You're coming with me."));
 	Law.Raise(TEXT("BC.Event.Law.Arrested"), Officer, Outlaw.GetPawn(), Outlaw.LastSeen, Outlaw.Id, Outlaw.Shown);
-	Law.Say(FString(), TEXT("In handcuffs. A friend could still pull you loose."), Outlaw.Id);
+	Law.Say(FString(), Law.GetWorld()->GetGameState() && Law.GetWorld()->GetGameState()->PlayerArray.Num() > 1 ? TEXT("In handcuffs. A friend could still pull you loose.") : TEXT("In handcuffs. Talk, pay, or tear loose."), Outlaw.Id);
 }
 
 void FBCLawCustody::Release(FBCOutlaw& Outlaw)
@@ -370,6 +370,10 @@ void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw)
 	Outlaw.PinProgress = 0.f;
 	Outlaw.bPicking = false;
 	Outlaw.RoundIn = 20.f;
+	if (Outlaw.bPlayer)
+	{
+		StartBooking(Outlaw);
+	}
 	const FBCLawMan* Captor = Law.Director().FindMan(Outlaw.Captor.Get());
 	const FString Officer = Captor ? Captor->Name : FString(TEXT("the sheriff"));
 	SetState(Outlaw, EBCCustody::Jailed);
@@ -432,6 +436,12 @@ void FBCLawCustody::WalkOut(FBCOutlaw& Outlaw, bool bEscaped, const FString& Wor
 		Houses->SetDoorOpen(Outlaw.CellDoor, true, nullptr);
 	}
 	Outlaw.CellDoor = 0;
+	if (Outlaw.bPlayer)
+	{
+		CloseBook(Outlaw);
+		ReturnProperty(Outlaw, !bEscaped);
+		Outlaw.Booking = FBCLawBooking();
+	}
 	Outlaw.Fine = 0;
 	Outlaw.SentenceLeft = 0.f;
 	Outlaw.bPicking = false;
@@ -476,7 +486,7 @@ void FBCLawCustody::WalkOut(FBCOutlaw& Outlaw, bool bEscaped, const FString& Wor
 
 void FBCLawCustody::JailChoice(FBCOutlaw& Outlaw, EBCJailChoice Choice)
 {
-	if (Outlaw.Custody != EBCCustody::Jailed)
+	if (Outlaw.Custody != EBCCustody::Jailed || CellChoice(Outlaw, Choice))
 	{
 		return;
 	}
@@ -514,10 +524,13 @@ void FBCLawCustody::JailChoice(FBCOutlaw& Outlaw, EBCJailChoice Choice)
 		}
 		break;
 	case EBCJailChoice::StartPicking:
-		Outlaw.bPicking = true;
+		// Not with an officer in the room.
+		Outlaw.bPicking = Outlaw.Booking.Step == EBCBookStep::Cell;
 		break;
 	case EBCJailChoice::StopPicking:
 		Outlaw.bPicking = false;
+		break;
+	default:
 		break;
 	}
 }
@@ -556,6 +569,28 @@ void FBCLawCustody::FillJail(const FBCOutlaw& Outlaw, FBCJailState& Out) const
 	Out.PinProgress = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt32(Outlaw.PinProgress * 20.f) * 5, 0, 100));
 	Out.bPicking = Outlaw.bPicking;
 	Out.NextRound = static_cast<float>(ServerTime + Outlaw.RoundIn);
+	const FBCLawBooking& Desk = Outlaw.Booking;
+	Out.Step = Desk.Step;
+	Out.Words = Desk.Words;
+	if (Desk.Step == EBCBookStep::Question)
+	{
+		const auto NameOf = [this](FName Id)
+		{
+			const FBCLocation* Place = Id.IsNone() ? nullptr : BCLawJail::Location(Law, Id);
+			return Place ? Place->Name : FString();
+		};
+		Out.Truth = NameOf(Desk.TruePlace);
+		Out.Lie = NameOf(Desk.FalsePlace);
+		Out.Friend = Desk.Friend.IsNone() ? FString() : Desk.Friend.ToString();
+	}
+	Out.bOffer = Desk.bOffer;
+	FVector Window = FVector::ZeroVector;
+	if (Desk.bWindow && WindowOf(Outlaw, Window, Out.WindowYaw))
+	{
+		Out.bWindow = true;
+		Out.WindowAt = Window;
+	}
+	Out.bWatched = Outlaw.bPicking && FriendAt(Outlaw, 800.0) != nullptr;
 }
 
 // ---- Friends
@@ -647,6 +682,7 @@ void FBCLawCustody::TickJail(FBCOutlaw& Outlaw, float DeltaTime)
 		WalkOut(Outlaw, true, TEXT("Out. Don't look back."));
 		return;
 	}
+	TickBooking(Outlaw, DeltaTime);
 	Outlaw.SentenceLeft -= DeltaTime;
 	if (Outlaw.SentenceLeft <= 0.f)
 	{
@@ -668,15 +704,22 @@ void FBCLawCustody::TickJail(FBCOutlaw& Outlaw, float DeltaTime)
 	}
 	if (Outlaw.bPicking)
 	{
-		Outlaw.PinProgress += DeltaTime / (BCLawJail::PinSeconds * FMath::Clamp(Law.Mod(Outlaw, TEXT("jailTime")), 0.4f, 1.5f));
+		// Whoever does not have to listen for steps works faster.
+		const float Calm = FriendAt(Outlaw, 800.0) ? 1.6f : 1.f;
+		Outlaw.PinProgress += DeltaTime * Calm / (BCLawJail::PinSeconds * FMath::Clamp(Law.Mod(Outlaw, TEXT("jailTime")), 0.4f, 1.5f));
 		if (Outlaw.PinProgress >= 1.f)
 		{
 			Outlaw.PinProgress = 0.f;
-			if (++Outlaw.PinsSet >= BCLawJail::Pins)
-			{
-				WalkOut(Outlaw, true, TEXT("The bolt gives. Walk, don't run."));
-			}
+			SetPin(Outlaw);
 		}
+	}
+}
+
+void FBCLawCustody::SetPin(FBCOutlaw& Outlaw)
+{
+	if (++Outlaw.PinsSet >= BCLawJail::Pins)
+	{
+		WalkOut(Outlaw, true, TEXT("The bolt gives. Walk, don't run."));
 	}
 }
 

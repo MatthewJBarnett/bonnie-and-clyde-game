@@ -16,6 +16,7 @@
 #include "HAL/IConsoleManager.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCombatInterface.h"
+#include "JsonObjectConverter.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 
@@ -547,6 +548,29 @@ void UBCEnvironmentComponent::ReadRecord(const FBCEnvironmentRecord& Record)
 		MARK_PROPERTY_DIRTY_FROM_NAME(UBCEnvironmentComponent, Forced, this);
 	}
 	Moment.Frame = MAX_uint64;
+}
+
+FString UBCEnvironmentComponent::WriteSave() const
+{
+	FBCEnvironmentRecord Record;
+	WriteRecord(Record);
+	if (Record.ForcedSecondsLeft > 0.f)
+	{
+		// Steps of half a minute: the text should only change when something did.
+		Record.ForcedSecondsLeft = FMath::CeilToFloat(Record.ForcedSecondsLeft / 30.f) * 30.f;
+	}
+	FString Text;
+	FJsonObjectConverter::UStructToJsonObjectString(Record, Text, 0, 0, 0, nullptr, false);
+	return Text;
+}
+
+void UBCEnvironmentComponent::ReadSave(const FString& Text, int32 Version)
+{
+	FBCEnvironmentRecord Record;
+	if (!Text.IsEmpty() && FJsonObjectConverter::JsonObjectStringToUStruct(Text, &Record, 0, 0))
+	{
+		ReadRecord(Record);
+	}
 }
 
 void UBCEnvironmentComponent::TickGround(float DeltaTime)

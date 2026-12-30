@@ -118,7 +118,7 @@ void UBCCombatComponent::ResolveMelee()
 	FVector BestPoint = FVector::ZeroVector;
 	for (UBCCombatComponent* Person : Near)
 	{
-		if (Person == this || Person->GetCondition() == EBCCondition::Dead || Person->GetVehicle() || (IsPlayerSide() && Person->IsPlayerSide() && !State->IsFriendlyFire()))
+		if (Person == this || Person->GetCondition() == EBCCondition::Dead || Person->GetVehicle() || (IsPlayerSide() && Person->IsPlayerSide() && (!State->IsFriendlyFire() || !GetOwningPlayer())))
 		{
 			continue;
 		}

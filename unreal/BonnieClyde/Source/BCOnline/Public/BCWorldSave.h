@@ -115,8 +115,8 @@ namespace BCSave
 	EBCSaveResult Unpack(const TArray<uint8>& Bytes, FBCWorldSave& Out);
 
 	uint32 HashSection(const FBCSaveSection& Section);
-	/** What somebody who has Known still needs. False when nothing changed. */
-	bool MakePatch(const FBCWorldSave& Now, const TMap<FName, uint32>& Known, FBCWorldSave& OutPatch, TMap<FName, uint32>& OutKnown);
+	/** What somebody who has Known still needs. False when nothing changed. Without bTalk: what people know, plan and tell each other waits for another time. */
+	bool MakePatch(const FBCWorldSave& Now, const TMap<FName, uint32>& Known, FBCWorldSave& OutPatch, TMap<FName, uint32>& OutKnown, bool bTalk = true);
 	void ApplyPatch(FBCWorldSave& Base, FBCWorldSave&& Patch);
 
 	/** Writes beside the old file first, so that a crash never leaves half a save; the one before is kept as .old. */
@@ -127,6 +127,10 @@ namespace BCSave
 	// ---- Server: between the world and a save
 	/** All sections except the players'. Waiting: vehicles of the loaded save that are not back in the world yet. */
 	void CaptureWorld(UWorld* World, const TArray<FBCVehicleRecord>& Waiting, FBCWorldSave& InOut);
+	/** The first half of it, one module after the other, until Seconds are over. Next: 0 to begin with. True when all have been read. */
+	bool CaptureModules(UWorld* World, FBCWorldSave& InOut, int32& Next, double Seconds);
+	/** The second half, always in one go: clock, cars, sacks, stashes, missions. */
+	void CaptureThings(UWorld* World, const TArray<FBCVehicleRecord>& Waiting, FBCWorldSave& InOut);
 	/** Vehicles are returned, not created: they must wait for the ground under them. */
 	void ApplyWorld(UWorld* World, const FBCWorldSave& Save, TArray<FBCVehicleRecord>& OutVehicles);
 	/** Pawn may be null: then what Out says about the body stays. */

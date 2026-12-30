@@ -45,6 +45,26 @@ private:
 	void SetState(FBCOutlaw& Outlaw, EBCCustody Custody);
 	void TickHeld(FBCOutlaw& Outlaw, float DeltaTime);
 	void TickJail(FBCOutlaw& Outlaw, float DeltaTime);
+	/** One pin more. The last one opens the door. */
+	void SetPin(FBCOutlaw& Outlaw);
+
+	// ---- BCLawBooking.cpp: the papers, and life behind bars
+	void StartBooking(FBCOutlaw& Outlaw);
+	/** Takes what they really carry, and puts it where it can be stolen back. */
+	void Search(FBCOutlaw& Outlaw);
+	void ReturnProperty(FBCOutlaw& Outlaw, bool bAtTheDesk);
+	void AskQuestion(FBCOutlaw& Outlaw);
+	void Answer(FBCOutlaw& Outlaw, EBCJailChoice Choice);
+	/** Out before the papers were finished: the office keeps what it has got so far. */
+	void CloseBook(FBCOutlaw& Outlaw);
+	void TickBooking(FBCOutlaw& Outlaw, float DeltaTime);
+	/** False when the choice is not one of these. */
+	bool CellChoice(FBCOutlaw& Outlaw, EBCJailChoice Choice);
+	void TalkToNeighbour(FBCOutlaw& Outlaw);
+	void CallOut(FBCOutlaw& Outlaw);
+	bool WindowOf(const FBCOutlaw& Outlaw, FVector& OutPlace, float& OutYaw) const;
+	/** A free player this near to the window. */
+	const APlayerState* FriendAt(const FBCOutlaw& Outlaw, double Reach) const;
 	FName NearestJail(const FBCOutlaw& Outlaw) const;
 	/** The cell itself, its door and the street in front of the station. */
 	bool FindCell(FBCOutlaw& Outlaw) const;

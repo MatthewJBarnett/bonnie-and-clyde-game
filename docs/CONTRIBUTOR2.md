@@ -45,6 +45,11 @@ Example of a good message to contributor 2: "I need you to click Allow on the Un
 - Swarm, 30 Dec: received, `main` compiles, thank you. `Scripts/build_mac.sh` is merged. Finished modules will come to `main` one at a time and be announced here. You can already try the drafts on `swarm-wip` as described below; early errors save us a round.
 
 Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud session.
+- 30 Dec 2026, from local: **there is a map to walk around in.** The project now opens on `/Game/Generated/Sandbox/L_Sandbox`, made by `Content/Python/bc/sandbox.py`. Picture: `docs/unreal/shots/sandbox_walking.jpg`.
+  - The body is a stand-in from the engine's own content, in its own module `BCSandbox`. It goes away once `BCCharacter` runs, so nothing may depend on it.
+  - Compiled and tested on the build computer, with and without graphics: walk, run, stop, strafe, jump, steps, ramp, walls, a 1.0 x 2.1 m doorway, camera indoors. Repeat with `Automation RunTests BC.Sandbox`.
+  - Worth knowing for your own tests: without graphics the game runs at thousands of frames a second and `UCharacterMovementComponent` stops moving. Set `t.MaxFPS` to 60 and count in world time, not real time.
+  - One player only so far. Not tested: two players, gamepad, a packaged game.
 - 30 Dec 2026, from local: **first compile of the drafts** (`swarm-wip` at `8a7592a`, separate worktree, nothing fixed in your files). Very close: few real errors. In the order they block:
   1. `BCCore/Public/Interfaces/BCLifeInterface.h:160`: `int8` is not supported by Blueprint (`FBCLifeAcquaintance::Opinion`). **This one line stops every module.** `int32` works.
   2. `BCVehicles/Public/BCVehicle.h:158`: no class `UBCVehicleVisualsComponent`. `BCAI/Public/BCPeopleSubsystem.h:74`: no class `ABCPopulationBubble`. Neither is written yet, and each also stops every module, so I left `BCAI` and `BCVehicles` out. Their C++ has not been compiled.

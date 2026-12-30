@@ -35,8 +35,10 @@ def bend(part, field, name, fine=.014, scuff=None, glass=True, pivot=None, wear=
         if clear and not glass: continue
         if not clear: # large parts get a coarser net, so that no part grows beyond some 200,000 triangles while it is bent
             e = [q.P[q.T[:, i]] for i in range(3)]; ar = np.linalg.norm(np.cross(e[1] - e[0], e[2] - e[0]), axis=1) / 2; L = np.linalg.norm(e[1] - e[0], axis=1) + np.linalg.norm(e[2] - e[0], axis=1); mv = np.linalg.norm(field(sum(e) / 3), axis=1) > .003; fine_ = max(fine, math.sqrt(2.5 * ar[mv].sum() / 170000), 1.2 * L[mv].sum() / 170000); q = G.refine(q, lambda m: np.where(np.linalg.norm(field(m), axis=1) > .003, fine_, 9.), rounds=5)
-        h = .003; D = field(q.P); E = [(field(q.P + h * e) - field(q.P - h * e)) / (2 * h) for e in (X, Y, Z)]; J = np.stack(E, 2) + np.eye(3); det = np.linalg.det(J); ok = np.abs(det) > .02; N = q.N.copy(); N[ok] = unit(np.einsum('nji,nj->ni', np.linalg.inv(J[ok]), q.N[ok]) * np.sign(det[ok])[:, None])
-        k = fine * .75; lap = np.linalg.norm(sum(field(q.P + k * e) + field(q.P - k * e) for e in (X, Y, Z)) - 6 * D, axis=1); w = ss(lap, .0045, .0150) * .52 * wear
+        h = .003; D = field(q.P); on = np.linalg.norm(D, axis=1) > 2e-4; J = np.tile(np.eye(3), (len(q.P), 1, 1)); W = q.P[on]
+        if on.any(): J[on] += np.stack([(field(W + h * e) - field(W - h * e)) / (2 * h) for e in (X, Y, Z)], 2)
+         det = np.linalg.det(J); ok = np.abs(det) > .02; N = q.N.copy(); N[ok] = unit(np.einsum('nji,nj->ni', np.linalg.inv(J[ok]), q.N[ok]) * np.sign(det[ok])[:, None])
+        k = fine * .75; lap = np.zeros(len(q.P)); lap[on] = np.linalg.norm(sum(field(W + k * e) + field(W - k * e) for e in (X, Y, Z)) - 6 * D[on], axis=1) if on.any() else 0; w = ss(lap, .0045, .0150) * .52 * wear
         if scuff is not None: w = np.maximum(w, scuff(q.P) * .95 * ss(BL.fbm(q.P[:, 1] / .30 + 9, (q.P[:, 2] + .3 * q.P[:, 0]) / .022 + 9, 17, 3), .36, .64))
         P = q.P + D; out.prims.append(Prim(q.mat, P, N, q.U, q.T, q.V, np.stack([0 * w + 1, 0 * w + 1, 0 * w + 1, 1 - w], 1)))
     for i, q in enumerate(out.prims): # points only where the folds need them
@@ -132,6 +134,9 @@ def lamp(p, s):
     ang = lambda P: np.arctan2(P[:, 2] - c[2], P[:, 0] - c[0])
     def two(P): r = np.hypot(P[:, 0] - c[0], P[:, 2] - c[2]) / R; fr = ss(P[:, 1], lo[1] + R * 1.5, lo[1]); d = dent(P, (c[0] + s * R * .6, lo[1], c[2] + R * .55), (R * 1.15, R * 1.5, R * 1.15), (-s * .055, .055, -.055), sd + 1, .5); return d + folds(P, R * .7, sd + 2) * (.010 * fr * r)[:, None] + np.outer(fr * r * np.cos(2 * ang(P) + .6), (0, .018, 0))
     t = bend(Part('x', p.at, [q for q in solid.prims if q.mat != 'glass']), two, p.name + '_d2', .007, lambda P: ss(P[:, 1], lo[1] + R, lo[1]) * .35); out.append(turn(t, rot(Z, s * .55) @ rot(X, .50), A([c[0], hi[1] - .02, lo[2]]))); return out
+def loose_lamp(p, car):
+    """Only the glass is a part, the bucket belongs to the body and moves with it."""
+    return [bend(Part('x', p.at, lens(p, 73 + i, k)), f, p.name + n, .05, wear=0.) for i, (f, n, k) in enumerate(zip(body(car, False), ('_d1', '_d2'), (.30, .72)))]
 def tail(p): q = Part(p.name + '_d1', p.at, [a.copy() for a in p.prims if not a.mat.startswith('light')]); q.prims += lens(p, 81, .35); return [q]
 
 # ================================================================ glass
@@ -200,7 +205,7 @@ def wheel_pieces(p):
     """tyre, rim, spokes and the rest, told apart by their radius round the hub."""
     c = p.at; L = pieces(p); rad = []
     for q, m, lo, hi in L: P = q.P[np.unique(q.T[m])]; r = np.hypot(P[:, 1] - c[1], P[:, 2] - c[2]); rad.append((r.min(), r.max(), np.ptp(P[:, 0]), P[:, 0].mean()))
-    rad = A(rad); R = rad[:, 1].max(); ty = [i for i in range(len(L)) if rad[i, 1] > R * .965 and rad[i, 0] > R * .45 and rad[i, 1] - rad[i, 0] > .02]; Ri = rad[ty, 0].min() if ty else R * .8; sp = [i for i in range(len(L)) if i not in ty and rad[i, 1] > Ri * .72 and rad[i, 0] < Ri * .62 and rad[i, 2] < .12 and np.ptp(L[i][2][1:] - L[i][3][1:]) >= 0 and L[i][1].sum() < 3000 and not (np.abs((L[i][2] + L[i][3])[1:] / 2 - c[1:]) < Ri * .1).all()]
+    rad = A(rad); R = rad[:, 1].max(); ty = [i for i in range(len(L)) if rad[i, 1] > R * .965 and rad[i, 0] > R * .45 and rad[i, 1] - rad[i, 0] > .02]; Ri = rad[ty, 0].min() if ty else R * .8; ty += [i for i in range(len(L)) if ty and i not in ty and rad[i, 0] > Ri + .3 * (R - Ri)]; sp = [i for i in range(len(L)) if i not in ty and rad[i, 1] > Ri * .72 and rad[i, 0] < Ri * .62 and rad[i, 2] < .12 and np.ptp(L[i][2][1:] - L[i][3][1:]) >= 0 and L[i][1].sum() < 3000 and not (np.abs((L[i][2] + L[i][3])[1:] / 2 - c[1:]) < Ri * .1).all()]
     return L, rad, R, Ri, ty, sp
 def join(prims):
     out = []
@@ -235,7 +240,8 @@ def wheel(p):
 def _c(q): q = q.copy(); q.C = np.ones((len(q.P), 4)); return q
 
 # ================================================================ body
-def body(car):
+def body(car, parts=True):
+    """Hurt and ruined body; with parts=False only the two fields, for lamps whose bucket belongs to the body."""
     p = car.parts['body']; lo, hi = box(p); W = hi[0]; w = {k: v.at for k, v in car.parts.items() if k.startswith('wheel_')}; yf = min(v[1] for v in w.values()); yr = max(v[1] for v in w.values()); nose = min([box(v)[0][1] for k, v in car.parts.items() if k.startswith('hood') and v.prims] + [yf]); front = float(nose); cap = max([box(v)[1][2] for k, v in car.parts.items() if k.startswith('hood') and v.prims] + [1.1]); back = hi[1]
     if car.parts.get('spare') is not None: q = [x for x in p.prims if x.mat == 'paint']; back = max(x.P[:, 1].max() for x in q) if q else back
     roof = hi[2]; belt = 1.18 if roof > 1.45 else .95
@@ -248,7 +254,10 @@ def body(car):
         d = radiator(P, .095) + horns(P, .11) + flank(P, 1, yr - .45, .90, .095, (.45, .42, .30)) + flank(P, -1, yr + .02, .98, .085, (.45, .38, .27)) + flank(P, 1, front + .95, .90, .055, (.3, .24, .22)) + dent(P, (.12, back, .90), (.55, .5, .32), (0, -.12, .02), 98, .5)
         if roof > 1.45: d = d + dent(P, (.18, (front + back) / 2 + .45, roof), (.55, .75, .28), (0, 0, -.085), 99, .5) + folds(P, .24, 101) * (.014 * ss(P[:, 2], belt + .1, roof))[:, None]
         return d
+    if not parts: return one, two
     nog = Part('body', p.at, [q for q in p.prims if q.mat != 'glass']); gl = [q for q in p.prims if q.mat == 'glass']; a, b = bend(nog, one, 'body_d1', .017), bend(nog, two, 'body_d2', .017)
+    for q in b.prims: # the cloth of the roof lies on the steel, not in it
+        if q.mat == 'trim': k = (q.P[:, 2] > roof - .16) & (q.N[:, 2] > .3); q.P[k] += q.N[k] * .007
     if gl:
         g = pane(Part('body', p.at, gl), 151); a.prims += [q.copy() for q in gl]; b.prims += next((x.prims for x in g if x.name.endswith('_d2')), [])
     return [a, b]
@@ -333,7 +342,7 @@ def burnt(car, full):
             r = q.keep(m); r.mat = 'burnt_dark' if (q.mat in ('trim', 'cabin') and k in ('body', 'interior', 'engine')) or hi[2] < .5 else 'burnt'; keep.append(r)
         if not keep: continue
         b = bend(Part(k, p.at, join(keep)), warp, k, .05, None); b.prims = [flat_uv(q) for q in b.prims]; b.parent = p.parent; out.append(b)
-    seats = [v for n, v in sorted(full.empties.items()) if n.startswith('seat')][:8]; sp = [s for v in seats if v[2] > .6 for s in springs(v, rng)]; bd = next((p for p in out if p.name == 'body'), None)
+    seats = [v for n, v in sorted(full.empties.items()) if n.startswith('seat')][:8]; sp = [s for v in seats if v[2] > .6 and 'interior' in car.parts for s in springs(v, rng)]; bd = next((p for p in out if p.name == 'body'), None)
     if sp and bd: bd.prims += join(sp)
     for p in out:
         for q in p.prims: q.C = None; q.V = None
@@ -360,7 +369,8 @@ def make(car):
         elif k == 'bumper_f': go(bumper, p, -1)
         elif k == 'bumper_r': go(bumper, p, 1)
         elif k.startswith('board'): go(board, p, s)
-        elif k.startswith('lamp_'): go(lamp, p, s)
+        elif k.startswith('lamp_') and any(not q.mat.startswith(('light', 'glass')) for q in p.prims): go(lamp, p, s)
+        elif k.startswith('lamp_'): go(loose_lamp, p, car)
         elif k.startswith('tail_'): go(tail, p)
         elif k.startswith('glass'): go(pane, p, 131 + sum(map(ord, k)) % 50)
         elif k.startswith('wheel_'): go(wheel, p)

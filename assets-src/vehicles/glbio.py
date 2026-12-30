@@ -82,11 +82,11 @@ def write(path, parts, src=None, empties=None, mats=None, root=None, shrink=0):
     def file(f): d = open(f, 'rb').read(); return picture(os.path.splitext(os.path.basename(f))[0], d, 'image/png' if d[:4] == b'\x89PNG' else 'image/jpeg')
     def small(name, d):
         if name in seen or name + '_small' in seen: return d
-        import io; from PIL import Image; im = Image.open(io.BytesIO(d)).convert('RGB'); im.thumbnail((shrink, shrink), Image.LANCZOS); b = io.BytesIO(); im.save(b, 'JPEG', quality=90, subsampling=0); return b.getvalue()
+        import io; from PIL import Image; im = Image.open(io.BytesIO(d)); clear = im.mode in ('RGBA', 'LA', 'P'); im = im.convert('RGBA' if clear else 'RGB'); im.thumbnail((shrink, shrink), Image.LANCZOS); b = io.BytesIO(); im.save(b, **(dict(format='PNG') if clear else dict(format='JPEG', quality=90, subsampling=0))); return b.getvalue()
     def fix(o):
         if isinstance(o, dict):
             if 'index' in o and isinstance(o['index'], int):
-                im = src.j['images'][src.j['textures'][o['index']]['source']]; v = src.j['bufferViews'][im['bufferView']]; d = src.blob[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']]; o['index'] = picture(im['name'], d, im['mimeType']) if not shrink else picture(im['name'] + '_small', small(im['name'], d), 'image/jpeg')
+                im = src.j['images'][src.j['textures'][o['index']]['source']]; v = src.j['bufferViews'][im['bufferView']]; d = src.blob[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']]; o['index'] = picture(im['name'], d, im['mimeType']) if not shrink else picture(im['name'] + '_small', (e := small(im['name'], d)), 'image/png' if e[:4] == b'\x89PNG' else 'image/jpeg')
             for x in o.values(): fix(x)
         elif isinstance(o, list): [fix(x) for x in o]
     ext = set()

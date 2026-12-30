@@ -69,7 +69,7 @@ def build(H, net, rail, rv, levees, log):
         if l['type'] == 'town' or not t: continue
         w, d, fl = network.size(id); p = np.array([l['x'], l['z']], float); es = by[(t, geo.FACE[id])]; e = min(es, key=lambda q: np.hypot(*(q['pts'][:, :2] - p).T).min()); q = e['pts'][:, :2]; u = q[-1] - q[0]; u /= np.linalg.norm(u); n = np.array([-u[1], u[0]]); sd = np.sign((p - q[0]) @ n) or 1.; off = e['half'] + e['walk']; dist = abs((p - q[0]) @ n); want = dist - off
         d = float(np.clip(d, max(6, want + 1), max(d, 6))) if want < d else d; setback = max(0, want - d / 2) if want > d / 2 else 0; setback = 0 if l['type'] in AT_WALK else min(setback, 22); a = np.arctan2(*(-sd * n)[::-1]); done = False
-        for shrink, setback in [(k, b) for b in dict.fromkeys((setback, min(max(0, want - d / 2), 22))) for k in (0, 3, 6, 9, 12)]:
+        for shrink, setback in [(k, setback) for k in (0, 3, 6)] + [(k, min(max(0, want - d / 2), 22)) for k in (0, 3, 6, 9, 12)]:
             for sh in sorted(np.arange(-26, 26.1, 1), key=abs):
                 D = max(10, d - shrink); W = max(8, w - shrink * .6); c = q[0] + u * ((p - q[0]) @ u + sh) + n * sd * (off + setback + D / 2)
                 if not L.blocked(c, a, W, D): done = True; break
@@ -114,7 +114,7 @@ def fill(L, net):
                 w = round(float(rng.uniform(w0, w1)), 1); d = round(float(rng.uniform(d0, d1)), 1); back = 0. if core or ds in PARTY or ds in ('railyards', 'market', 'kilgore', 'boise_city') else float(rng.uniform(3, 6)); ok = False
                 for ww in (w, w * .8, w0 * .85):
                     for dd in (d, d * .8, d0 * .85, d0 * .65):
-                        if core: al = (q - q[0]) @ u; m = (al > s - 5) & (al < s + ww + 5); back = float(((q[m] - q[0]) @ (n * sd)).max()) + .05 if m.any() else 0.      # the street bends a little: the fronts go with it
+                        if core: al = (q - q[0]) @ u; m = (al > s - 5) & (al < s + ww + 5); back = float(((q[m] - q[0]) @ (n * sd)).max()) + (.05 if e['walk'] else 2.6) if m.any() else 0.      # the street bends a little: the fronts go with it
                         c = q[0] + u * (s + ww / 2) + n * sd * (off + back + dd / 2)
                         if s + ww <= T + 1 and not L.blocked(c, a, ww, dd): ok = True; break
                     if ok: break

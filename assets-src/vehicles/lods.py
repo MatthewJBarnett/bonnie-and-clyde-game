@@ -99,8 +99,9 @@ def plain_wheel(car, p, seg, every):
     import damage as D
     L, rad, R, Ri, ty, sp = D.wheel_pieces(p); c = p.at; s = 1 if c[0] >= 0 else -1; big = lambda ix: max(ix, key=lambda i: L[i][1].sum()); allx = np.vstack([q.P for q in p.prims])[:, 0]; t = big(ty) if ty else int(np.argmax(rad[:, 1])); q = L[t]; w = np.ptp(q[0].P[np.unique(q[0].T[q[1]])][:, 0]) / 2 if ty else np.ptp(allx) / 2; xc = rad[t][3]; u = tone(car, q[0], q[1]); rest = [i for i in range(len(L)) if i not in ty and i not in sp]; rim = big([i for i in rest if rad[i][1] > Ri * .8] or [t]); ur = tone(car, L[rim][0], L[rim][1]); mt = q[0].mat; mr = L[rim][0].mat; at = A([xc, c[1], c[2]]); k = s
     out = [lathe([(Ri, -w * .75), (Ri + (R - Ri) * .5, -w), (R * .985, -w * .7), (R, 0), (R * .985, w * .7), (Ri + (R - Ri) * .5, w), (Ri, w * .75), (Ri * .9, w * .3), (Ri * .9, -w * .3), (Ri, -w * .75)], seg, at, u, mt, 0, k)]
-    out.append(lathe([(Ri * 1.01, w * .76), (Ri * .86, w * .5), (Ri * .86, w * .1)], seg, at, ur, mr, 0, k)); xh = (allx.max() if s > 0 else -allx.min()) - s * xc; out.append(lathe([(Ri * .30, w * .1), (Ri * .27, xh * .7), (Ri * .18, xh), (0, xh)], max(8, seg // 2), at, ur, mr, 0, k)); out.append(lathe([(Ri * .62, -w * .5), (Ri * .60, -w * .1), (0, -w * .1)], max(8, seg // 2), at, u, mt, 0, k))
+    out.append(lathe([(Ri * 1.01, w * .76), (Ri * .86, w * .5), (Ri * .86, w * .1)], seg, at, ur, mr, 0, k)); hub = [max(L[i][2][0] * s, L[i][3][0] * s) for i in rest if rad[i][1] < Ri * .5]; xh = min(max(hub, default=0) - s * xc, w * 1.05) if hub else w * .6; out.append(lathe([(Ri * .30, w * .1), (Ri * .27, xh * .7), (Ri * .18, xh), (0, xh)], max(8, seg // 2), at, ur, mr, 0, k)); out.append(lathe([(Ri * .62, -w * .5), (Ri * .60, -w * .1), (0, -w * .1)], max(8, seg // 2), at, u, mt, 0, k))
     out += blades(car, L, sp, every)
+    if not sp: out.append(lathe([(Ri * .87, w * .45), (Ri * .6, w * .30), (Ri * .3, w * .45), (0, w * .45)], seg, at, ur, mr, 0, k))
     return Part(p.name, c, D.join(out))
 def plain_lamp(car, p, seg):
     """A bucket and a lens."""
@@ -108,7 +109,7 @@ def plain_lamp(car, p, seg):
     P = np.vstack([q.P for q in p.prims]); lens = [q for q in p.prims if q.mat.startswith('light')]
     if not lens: return []
     l = np.vstack([q.P for q in lens]); c = (l.min(0) + l.max(0)) / 2; r = max(np.ptp(l[:, 0]), np.ptp(l[:, 2])) / 2; s = -1 if np.abs(P[:, 1].min() - c[1]) < np.abs(P[:, 1].max() - c[1]) else 1; deep = np.ptp(P[:, 1]); q = max((q for q in p.prims if q not in lens), key=lambda q: len(q.T), default=lens[0]); u = tone(car, q)
-    return [lathe([(r, 0), (r * 1.08, -deep * .06), (r * 1.02, -deep * .30), (r * .75, -deep * .7), (0, -deep * .98)], seg, c, u, q.mat, 1, s), lathe([(r, 0), (r * .6, deep * .05), (0, deep * .07)], seg, c, lens[0].U.mean(0), lens[0].mat, 1, s)]
+    return [lathe([(r, 0), (r * 1.08, -deep * .06), (r * 1.02, -deep * .30), (r * .75, -deep * .7), (0, -deep * .98)], seg, c, u, q.mat, 1, s), lathe([(r, 0), (r * .6, deep * .05), (0, deep * .07)], seg, c, lens[0].U.mean(0), next((q.mat for q in lens if q.mat == 'light_lens'), lens[0].mat), 1, s)]
 def near(q, lo, hi): p = q.P[q.T]; return ((p > lo - 1e-6) & (p < hi + 1e-6)).all((1, 2)) & (np.abs(q.N[q.T].mean(1)[:, 1]) < 2)
 def far(car, base, target, small, level):
     """Body and wheels from outside. The panes are dark and solid, and nothing is behind them. Returns the parts and the body without lamps, from which the next level is made."""

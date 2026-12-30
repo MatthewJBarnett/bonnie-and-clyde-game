@@ -105,7 +105,7 @@ Mesh material slots are `MI_World_<slot>`, table in `bc/world.py`.
 | `bc.Trees.WindDistance` | trees move up to here; still trees keep their cached shadows | 140 | 70 |
 | `bc.Foliage.BudgetMs` | game thread time a frame | 1.5 | 1 |
 
-They have the scalability flag; `Config/DefaultScalability.ini` should set them per `FoliageQuality` level. `LOADING_RANGE` in `bc/world.py`: 800 m of roads, fences and buildings round each player.
+They have the scalability flag; `Config/DefaultScalability.ini` should set them per `FoliageQuality` level. `LOADING_RANGE` in `bc/world.py`: 600 m of roads, fences and buildings round each player.
 
 # Check when compiling
 The code was type-checked and its geometry run against a small stand-in for the engine headers, not against Unreal.

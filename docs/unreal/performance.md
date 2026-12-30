@@ -83,7 +83,7 @@ Ray tracing: 100,000 instances after culling is Epic's figure for consoles at 30
 |---|---|
 | **Bodies.** A house nobody can enter has one unseen box, 35 cm behind its walls. Its real walls, and every window pane of every house, are solid only within 80 m of a player, or for 20 s when a player aims at them (350 m, the first three groups of houses along the barrel). Every pane still breaks. A shot at the box from far away wakes the walls and panes round it, so the next one breaks glass | `bodies()` in `world_buildings_pieces.py`, `UBCBuildingSubsystem::StepNear`, `WakeAt`; `bc.Building.NearBodies`, `bc.Building.NearBudgetMs` |
 | Frames of kit windows are not solid: the pane is | `bodies()` |
-| **Interiors** have a World Partition grid of their own, 200 m: furniture, partitions, floors, lamps, inner doors. Outer walls, roofs and street doors stay at 800 m | `ABCBuildingPart::MakeInteriorGrid`, `Builder.spawn` |
+| **Interiors** have a World Partition grid of their own, 200 m: furniture, partitions, floors, lamps, inner doors. Outer walls, roofs and street doors stay at 600 m | `ABCBuildingPart::MakeInteriorGrid`, `Builder.spawn` |
 | Lamps: 25 m in cellars and rooms without a window, 40 m upstairs, 70 m on the ground floor | `ABCBuildingPart::AddLamp` |
 | **Mistake removed**: without MegaLights every lamp cast shadows, because the wrong variable was asked | `BudgetShadows` |
 | Lamps and lit windows are looked at a tenth at a time, so that dusk does not switch thousands in one frame | `Look` |

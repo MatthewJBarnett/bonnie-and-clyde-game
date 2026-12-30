@@ -38,3 +38,11 @@ The cooker follows references from the map. Everything else is loaded by name, b
 Nothing reads `SourceArt` or runs Python while the game runs. Not in the app: the sandbox, West Dallas, Stringtown, the big map. `BC.Slice` and the tests need the editor.
 
 A new folder under `/Game/Generated` whose assets are loaded by name needs a line in `DefaultGame.ini`.
+
+## The small game
+On `L_Grapevine` the game shows only what is there: `[TownGame]` in `Config/DefaultGame.ini` lists its places, jobs and encounters, `BCTestMap::IsTownGame` is the switch. The big map and the slices of the story do not read it. Added to the bank: two jobs at the hotel, and the encounters that need no other town. Hidden: the story, other places on the road map, markers there, the prison, telephones of missing houses, "My friends" (needs a service on the internet). It begins on a Monday in November 1933, when all its jobs can be had.
+
+## Two computers in one house
+1. Host: Start a game, **This house**, Begin a new story. A message shows the address.
+2. Guest: Join a friend. The game appears in the list within a few seconds; otherwise type the address, such as 192.168.1.20.
+3. Nothing happens? Both the same app, both in the same network (not one in the guest network), both allowed "local network" and "incoming connections". The game uses UDP 7777 and 14555.

@@ -17,7 +17,7 @@ MEL = unreal.MaterialEditingLibrary
 EAL = unreal.EditorAssetLibrary
 MP = unreal.MaterialProperty
 
-SCALARS = {'Seconds': 0, 'CloudBase': 1300, 'Wetness': 0, 'Puddles': 0, 'Rain': 0, 'Snowfall': 0, 'SnowCover': 0, 'SettledDust': 0, 'DustInAir': 0, 'CloudCover': .26, 'Storm': 0, 'Night': 0}
+SCALARS = {'Seconds': 0, 'CloudBase': 1300, 'Wetness': 0, 'Puddles': 0, 'Rain': 0, 'Snowfall': 0, 'SnowCover': 0, 'SettledDust': 0, 'DustInAir': 0, 'CloudCover': .26, 'Storm': 0, 'Night': 0, 'SkyGain': 1}
 VECTORS = {'Wind': (0, 1, 2.6, 0), 'Sun': (-.5, 0, .86, 80000), 'Moon': (0, 0, -1, 0), 'Sky': (0, .572, 3000, 0), 'CloudDrift': (0, 0, 0, 0), 'Shelter': (0, 0, 0, 0), 'Flash': (0, 0, 0, 0),
            'CloudFrontA': (0, 0, 1, 0), 'CloudFrontASize': (1, 1, 0, 0), 'CloudFrontB': (0, 0, 1, 0), 'CloudFrontBSize': (1, 1, 0, 0)}
 
@@ -249,7 +249,11 @@ def sky(moon, milky):
     g = material('M_Sky', blend=unreal.BlendMode.BLEND_OPAQUE, model=UNLIT, two_sided=True, is_sky=True)
     own = g.code('MOON_AND_STARLIGHT', {'CamVec': g.node('CameraVectorWS'), 'Moon': g.shared('Moon'), 'Sun': g.shared('Sun'), 'Sky': g.shared('Sky'), 'MoonTex': g.texture(moon, False), 'MilkyTex': g.texture(milky, False)})
     air = g.node('Add')
-    g.link(g.node('SkyAtmosphereViewLuminance'), air, 'A')
+    # Dust dims the sun that lights the engine's sky; the gain gives the sky its own share back.
+    lifted = g.node('Multiply')
+    g.link(g.node('SkyAtmosphereViewLuminance'), lifted, 'A')
+    g.link(g.shared('SkyGain'), lifted, 'B')
+    g.link(lifted, air, 'A')
     g.link(g.node('SkyAtmosphereLightDiskLuminance'), air, 'B')
     total = g.node('Add')
     g.link(air, total, 'A')

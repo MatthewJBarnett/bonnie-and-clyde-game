@@ -437,9 +437,9 @@ void BCClimate::Sample(uint32 Seed, double Hours, double X, double Y, const TArr
 
 double BCClimate::Extinction(const FBCAir& Air)
 {
-	// Visual range is 3.9 divided by this: rain 1.8 km, heavy snow 600 m, fog 180 m, the heart of a black blizzard 40 m.
+	// Visual range is 3.9 divided by this: rain 1.8 km, heavy snow 600 m, fog 180 m, the heart of a black blizzard 27 m.
 	const double Dust = Air[EBCAir::Dust];
-	return Air[EBCAir::Haze] + 0.0021 * Air[EBCAir::Rain] + 0.0085 * Air[EBCAir::Snowfall] + 0.021 * Air[EBCAir::Mist] * Air[EBCAir::Mist] + 0.095 * Dust * Dust * Dust + 0.0035 * Dust + 0.0011 * Air[EBCAir::Smoke];
+	return Air[EBCAir::Haze] + 0.0021 * Air[EBCAir::Rain] + 0.0085 * Air[EBCAir::Snowfall] + 0.021 * Air[EBCAir::Mist] * Air[EBCAir::Mist] + 0.14 * Dust * Dust * Dust + 0.0035 * Dust + 0.0011 * Air[EBCAir::Smoke];
 }
 
 double BCClimate::LightThrough(const FBCAir& Air)

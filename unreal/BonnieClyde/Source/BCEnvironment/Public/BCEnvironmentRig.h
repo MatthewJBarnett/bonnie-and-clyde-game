@@ -91,6 +91,8 @@ private:
 	void DrawFrontVolume(UStaticMeshComponent* Mesh, UMaterialInstanceDynamic* Material, const FBCFrontNow* Front, const FScene& Scene, int32 Look);
 	/** 0 to 1: how much a wall of dust between here and the sun lets through. */
 	double SunPastFronts(const FScene& Scene) const;
+	/** Lux on the ground of the darkest night, a tenth of a full moon. NightHelp 0 turns it off. */
+	static double NightFill();
 	void OnLightning(const FBCLightningStrike& Strike);
 	void ShowBolt(const FBCLightningStrike& Strike);
 	void OnGraphicsChanged();
@@ -152,6 +154,9 @@ private:
 	bool bBoltShown = false;
 	/** Light on level ground, for things that light themselves. */
 	double SunLux = 0.0;
+	double OpenSunLux = 0.0;
+	/** What the dome and the fog get back of the light that the dimmed sun does not give them. */
+	double SkyGain = 1.0;
 	double SkyNits = 0.0;
 	FLinearColor SunColour = FLinearColor::White;
 	double OutdoorEV = 15.0;

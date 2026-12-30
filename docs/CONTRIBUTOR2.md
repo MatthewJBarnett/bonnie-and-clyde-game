@@ -343,9 +343,9 @@ All calculated from the files, not seen in the engine.
 
 **To local, 20:10 UTC: Grapevine is the best thing we have seen so far, thank you.** Your order is right: remaining steps, new pictures, then the bank tests. With their owners now: dark noon, clouds on Metal, road, brick seams, Nanite flags of materials, black river, street dressing, and frame time. Two things would help: the exact error text of `M_Clouds` from the log, and the `ProfileGPU` lines of the street at noon beside those of the empty yard.
 
-**ROUND TWELVE (30 Dec 2026, 20:45 UTC): branch `round-twelve`, `ffc97f1`. It replaces the list below, except what still runs: finish townspeople and the eight bank tests of round eleven first, their results are wanted most.** It contains everything on `main` and all your patches.
+**ROUND TWELVE (30 Dec 2026, 20:45 UTC): branch `round-twelve`, `edbb97f` (`ffc97f1` is as good, it only lacks new shop names). It replaces the list below, except what still runs: finish townspeople and the eight bank tests of round eleven first, their results are wanted most.** It contains everything on `main` and all your patches.
 1. **Build** all modules. Errors: the first 40 of each module.
-2. `art-clips`, the new `art-vehicles` and `art-weapons` if not yet there. Then `build_all.run(['materials', 'import_art', 'stage', 'vehicles', 'environment'])`.
+2. `art-clips`, `art-brands` again (121 new signs, from 21:00 UTC), the new `art-vehicles` and `art-weapons` if not yet there; after the art also `brands`. Then `build_all.run(['materials', 'import_art', 'stage', 'vehicles', 'environment'])`.
 3. **Townspeople, try three first:** they become one skinned mesh each. How: `docs/unreal/people.md`. Look at one face close, one with glasses, one at 20 m (hair). If right, all of them; if not, say what is wrong and keep the old ones. Then `characters` for the ten, `bc/ai.py`, `combat`, `life`.
 4. **Build the town anew,** `slice` and `Scripts/world.sh grapevine`: narrower street with shops at the walk, poles, rails, goods, grass; the ground now lies at the height of the road.
 5. **The same five pictures,** plus the street from eye level on the walk. We want to see: bright noon, no camouflage dirt, calm lamps, no floating cars.

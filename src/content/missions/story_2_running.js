@@ -11,8 +11,8 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
    shot('@nettie',[.8,1.5,1.7],'@bonnie',5,`nettie: Bonnie Parker, you're thin. Is he feeding you? Son, are you feeding her?
     clyde: Yes ma'am. Mostly out of cans.
     nettie: We'll see about that. I want ice, a sack of sugar and no arguments.`,{near:'dust_farm',fov:34})],
-   {music:'town',spawn:[who('nettie','Aunt Nettie','woman_town',F('dust_farm',2,3),null),parked('aunt_car','ford_v8_b400','boise_store',12)],place:[act('bonnie',F('dust_farm',0,5),'nettie'),act('clyde',F('dust_farm',-2,6),'nettie')]}),
-  st('buy',{item:'groceries',count:1,at:'boise_store',objective:'Buy sugar and ice at the Cimarron Mercantile',spawn:[who('hattie','Hattie Yoder','woman_town',I('boise_store',0,-2),'hattie_yoder')],say:`hattie: Out of town plates. We don't get many who come IN.`}),
+   {music:'town',teleport:'dust_farm',spawn:[who('nettie','Aunt Nettie','woman_town',F('dust_farm',2,3),null),parked('aunt_car','ford_v8_b400','boise_store',12)],place:[act('bonnie',F('dust_farm',0,5),'nettie'),act('clyde',F('dust_farm',-2,6),'nettie')]}),
+  st('buy',{teleport:'boise_store',item:'groceries',count:1,at:'boise_store',objective:'Buy sugar and ice at the Cimarron Mercantile',spawn:[who('hattie','Hattie Yoder','woman_town',I('boise_store',0,-2),'hattie_yoder')],say:`hattie: Out of town plates. We don't get many who come IN.`}),
   st('enter',{vehicle:'aunt_car',objective:'Get the ice back before it is water'}),
   go('dust_farm','Drive out to Aunt Nettie\'s farm',{inVehicle:true,timeLimit:240,checkpoint:true,say:`clyde: Newlyweds.
    bonnie: She asked. It was that or Presbyterians.`}),

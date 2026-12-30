@@ -352,7 +352,7 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','22 November 1933','st_23_
   swap('clyde'),
   st('lose',{key:'ambusher_0',distance:220,objective:'Both of you are hit in the legs. Do not stop',heat:4,spawn:[law('ambusher',R('cotton_gin',10,14),{count:4,spread:8,weapon:'thompson',name:'Sheriff\'s man'})],failIf:[{character:'dead'}],say:`bonnie: Your mother's back there!
    clyde: They're shooting past her! They're shooting PAST her!`}),
-  st('steal',{vehicle:'lawyers_car',objective:'The Ford is dying. Flag down the car ahead',spawn:[parked('lawyers_car','ford_v8_sedan','huntsville_diner',-24,{locked:false})]}),
+  st('steal',{vehicle:'lawyers_car',objective:'The Ford is dying. Flag down the car ahead',spawn:[carOn('lawyers_car','ford_v8_sedan','cotton_gin','huntsville_diner',.4,{locked:false})]}),
   st('escape',{heatBelow:1,objective:'Get clear'}),
   cut('',[shot('juke_joint',[-11,2,15],'juke_joint',5,`bonnie: Same bullet. Look. It went through your knees and then it came and got mine.
     clyde: We do everything together.

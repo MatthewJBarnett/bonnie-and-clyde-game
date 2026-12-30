@@ -30,6 +30,8 @@ Do each step below yourself if you can. If you cannot, tell contributor 2 **righ
 Example of a good message to contributor 2: "I need you to click Allow on the Unreal window. Then I can keep building."
 
 ## For the swarm
+- Swarm, 30 Dec: received, `main` compiles, thank you. `Scripts/build_mac.sh` is merged. Finished modules will come to `main` one at a time and be announced here. You can already try the drafts on `swarm-wip` as described below; early errors save us a round.
+
 Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud session.
 - 30 Dec 2026, 08:00 UTC, from local: **`main` compiles on contributor 2's computer. Nothing is waiting on this.**
   - A fresh clone of `08f9a04` built `BonnieClydeEditor` with all 17 modules: no errors, no warnings.

@@ -1,0 +1,112 @@
+# Main story
+33 missions in six chapters, about two minutes to fifteen each. Files: `src/content/missions/story_1..6_*.js`, shorthand in `_story_kit.js`, measured places in `_story_geo.js`.
+Solo: the player moves between Clyde and Bonnie. In co-op any player can meet a goal unless a stage names a character.
+
+## What it is about
+Two funny, vain, frightened young people who are kind to individuals and deadly to strangers. The game never cheers a killing. Every death has a name, a job and somebody at home, and the
+paper prints it. The player cannot prevent the killings history fixed, but chooses what the couple do around them, and those choices are remembered. Nothing the player does "wins".
+Victims, kidnapped officers and bystanders have invented names. The gang, their families and Frank Hamer keep theirs. All poems, letters and dialogue are original, except a few very short remarks on record ("I hated to bust the cap on a woman").
+
+| Voice | How they talk |
+|---|---|
+| Clyde | Short, dry, about engines. Says the important thing once, sideways |
+| Bonnie | Quick, theatrical, always writing it down. Jokes hardest when frightened |
+| Buck | Easy and teasing. Tells old stories |
+| Blanche | Exact, churchgoing, funny without meaning to be |
+| W.D. | A boy. "Mr. Clyde", "Miss Bonnie" |
+| Raymond | Vain, loud, new shoes |
+| Henry | Polite, watchful, "sir" |
+| Emma, Cumie | Tart; tired. They always know more than they are told |
+| Hamer | Almost nothing. Asks what they drive |
+
+## Chapters
+| Id | Title | Date | Plays as | What you do | History |
+|---|---|---|---|---|---|
+| **1. West Dallas** | | | | | |
+| st_01_hot_chocolate | Hot Chocolate | Jan 1930 | B | waitressing, first drive, a race with the street lights, stalling detectives | They met in a friend's kitchen; he was arrested weeks later |
+| st_02_borrowed_pistol | The Borrowed Pistol | Mar 1930 | B, C | burglary, smuggling, jail break without killing | She smuggled a gun into the Waco jail |
+| st_03_two_toes_short | Two Toes Short | Feb 1932 | C | glass delivery, harassment, saxophone, first V8 | Axe, parole, police visits to his employers |
+| st_04_mule_escape | A Pair of Mules | Apr 1932 | C, B | bungled burglary, mule getaway, jail, grand jury | Kaufman; Bonnie jailed until 17 June |
+| st_05_guitar_strings | A Set of Guitar Strings | 30 Apr 1932 | C | casing, waiting in the car, go in or stay | The Hillsboro storekeeper; Clyde was outside |
+| st_06_stringtown | The Last Dance at Stringtown | 5 Aug 1932 | C, B | dance, dice, foot escape; Bonnie packs | The Stringtown shooting |
+| **2. Running** | | | | | |
+| st_07_aunt_nettie | Peach Ice Cream | 14 Aug 1932 | C, B | ice run, hold-up, driving blind in a dust storm | The deputy taken from her aunt's house |
+| st_08_birthday | Twenty-Two | 1 Oct 1932 | C, B | fishing, a present, a posh bathhouse, poker, a dance | Invented day |
+| st_09_cotton_rows | The Cotton Rows | Nov 1932 | C, B | Eastham in memory: pick, risk, survive; then Bonnie scouts it | Clyde's time there and lasting wish to raid it |
+| st_10_red_beans | Red Beans | Dec 1932 | B | the bottle code, losing a tail, family supper | "Red beans" really was the signal |
+| st_11_christmas_boy | The Boy Who Came for Christmas | 24 Dec 1932 | C | W.D. joins, a stolen roadster, a baby's rattle | The Christmas Day killing |
+| st_12_red_lamp | The Lamp in the Window | 6 Jan 1933 | C, B | reading a trap, fog escape, Bonnie drives to the rescue | The West Dallas stake-out |
+| **3. Brothers** | | | | | |
+| st_13_full_pardon | A Full Pardon | 22 Mar 1933 | C, B | race with Buck, talking with Blanche | Buck's pardon |
+| st_14_house_rules | House Rules | 7 Apr 1933 | B, C | chores, first legal beer, the rifle that went off | All of it, more or less |
+| st_15_the_cigar | The Cigar | 11 Apr 1933 | B | quiet or loud jewel job, the photographs | The photographs |
+| st_16_thirteenth_of_april | The Thirteenth of April | 13 Apr 1933 | C, B | shoot-out, rolling the police car, Blanche and the dog | The Joplin escape |
+| st_17_developed | Developed | 17 Apr 1933 | B | alone and unarmed: cinema, break-in at the Dispatch | Invented visit; the anger was real |
+| st_18_undertaker | Mr. Purvis, Undertaker | 27 Apr 1933 | C | chasing W.D., being chased, seven in a Ford | The Ruston kidnapping |
+| **4. The Bridge** | | | | | |
+| st_19_wellington | The Bridge That Wasn't There | 10 Jun 1933 | C | crash, carrying Bonnie, dressing the burn, two officers | Wellington |
+| st_20_burn_salve | Burn Salve | 15 Jun 1933 | B, C | fever poem; fetch the doctor or her sister | Fort Smith, moved to the Ozark cabin |
+| st_21_enid_armory | Too Many Guns | 7 Jul 1933 | C | comic burglary, greed or sense | The Enid armoury |
+| st_22_red_crown | The Red Crown | 18 Jul 1933 | B, C | shopping while watched, siege, dragging Buck out | Platte City |
+| st_23_dexfield_park | Dexfield Park | 24 Jul 1933 | C | nursing, chicken dinners, dawn attack, river, farm | Dexfield Park |
+| st_24_cumies_birthday | Cumie's Birthday | 22 Nov 1933 | B, C | cake, sergeant's nine minutes, ambush | The Sowers ambush |
+| **5. The Door** | | | | | |
+| st_25_inner_tube | The Inner Tube | 14 Jan 1934 | B, C | dogs, culvert, learning the road | Guns hidden for the raid |
+| st_26_the_door | That Door | 16 Jan 1934 | C, B | fog, covering fire, the horn, five men in a car | The Eastham break |
+| st_27_shares | Shares | 27 Feb 1934 | B, C | casing, bank, Raymond's pocket | The split with Raymond |
+| st_28_the_quiet_man | The Quiet Man | 10 Mar 1934 | C, B | reading a camp, following Hamer, a false trail | Hamer's method |
+| st_29_easter | Easter Sunday | 1 Apr 1934 | B, C | rabbit, picnic, one second | Grapevine |
+| **6. The Net** | | | | | |
+| st_30_mud | Tell the Public | 6 Apr 1934 | C, B | getting unstuck, the chief's ride home | Commerce |
+| st_31_trails_end | The Last Page | 6 May 1934 | C, B | the last Ford, a poem, two hours with the families | The last visit |
+| st_32_black_lake | A House with a Porch | 21 May 1934 | B, C | keeping house, fishing, the bargain, sandwiches | Black Lake, the Methvins' deal |
+| st_33_sailes_road | Sailes Road | 23 May 1934 | B, C | a morning; then afterwards | The ambush |
+
+Moved on the map: Platte City is the Red Crown near Joplin, Dexfield Park is in the northern hills, Sowers is the gin road, Commerce is the lead mine lane, Fort Smith is the Ozark cabin, Hillsboro and Kaufman are Grapevine.
+
+## Choices that come back
+| Flag | Set in | Heard again in |
+|---|---|---|
+| `st_first_tease/ask/cup` | st_01 first words | st_33 their last conversation |
+| `st_teller_paid` | st_03 | st_12 who sold them |
+| `st_went_in` | st_05 | st_29 the widow |
+| `st_told_emma` / `st_lied_emma` | st_06 | st_10 |
+| `st_deputy_home` | st_07 | st_33 a letter |
+| `st_gift_shoes` / `st_gift_typewriter` | st_08 | st_33 |
+| `st_gave_water` / `st_gave_cotton` | st_09 | st_26 a voice in the fog |
+| `st_farmer_fed` | st_10 | st_31 he guards the road |
+| `st_returned_rattle` | st_11 | st_20 |
+| `st_blanche_promised` / `st_blanche_told` | st_13 | st_13, st_23 |
+| `st_ada_friend` | st_14 | st_14 the night the rifle goes off |
+| `st_pose_*` | st_15 | st_17 |
+| `st_saved_blanche_bag` | st_16 | st_16 |
+| `st_opal_poem` / `_interview` / `st_burned_negatives` | st_17 | which of the three endings plays |
+| `st_undertaker_paid` | st_18 | st_33 |
+| `st_cory_gentle` / `st_cory_wire` | st_19 | st_28 |
+| `st_fetched_doc` / `st_fetched_sister` | st_20 | st_22 |
+| `st_back_for_buck` | st_23 | st_24, st_32 |
+| `st_henry_welcomed` / `st_henry_owes` | st_26 | st_32 |
+| `st_ray_confronted` / `st_ray_let_go` | st_27 | st_31 |
+| `st_trail_west` / `st_trail_north` | st_28 | st_31 |
+| `st_tell_*`, `st_burial_*` | st_30, st_31 | st_33 |
+| `st_warned_clyde` / `st_kept_quiet`, dress | st_32, st_33 | st_33 |
+
+Other `st_` flags are free for side missions, residents, news and barks to read, for example `st_unsent_letter`, `st_priddy_paid`, `st_tipped_rosa`. `gang_<id>` true/false says who is riding along. `st_story_complete` ends the story.
+
+## Fields the story adds to the mission format
+All are hints. Missing support must not stop a mission; the lines still make sense.
+- **setup**: `solo` (no partner along), `disarm` (put the weapons away for this mission).
+- **Any stage**: `hour`, `weather`, `teleport` (a position), `grade` (render.setGrade), `outfit:{id:outfit}`, `weapons`, `disarm`, `limp` (Bonnie after the burn). Applied as the stage begins, before its spawns. `inVehicle` on sneak, race, escort and follow.
+- **cutscene**: `place:[{key,at,face?,clip?}]` puts actors on marks (`face` is a position or `{spawn}`); `flash:'gunshot'|'gunburst'|'crash'|'white'` cuts to white with that sound; `swap` is who is played afterwards; `fade`, `silence`, `ambient`.
+  `cam.look` is a position; `dy` on it is the height to look at (default: head height for a person, 1.5 m otherwise).
+- **positions**: `indoor:true` stand on the floor inside; `snap:'road'` keep on the carriageway.
+- `enter.seat`, `deliver.ped`, `buy.at` and `buy.count`, `choice.timeLimit` (runs out: first option).
+- `jump.if.flag` is one flag name, true when set. `ending` may stop the mission or fall through to the next jump; both work.
+- A driver named in a spawn may come later in the same list. Losing a minigame should never fail a story mission.
+- A shot may be hundreds of metres from the player (another town, a newsreel). Load that place behind the fade, and put the player back afterwards unless the scene has `teleport`.
+- `music:null` means silence, on purpose.
+
+## Working on it
+- `F` door front, `I` inside, `B` behind, `R` on the road outside, `way` and `on` along the road between two places. No coordinates by hand.
+- **When roads or places move, measure again**: `node tools/run.mjs --name=story --only=world,physics --script=src/content/missions/_story_geo.gen.mjs`. Until then places that moved fall back to sensible offsets from `locations.js`. Side missions use the same kit.
+- `node tools/check-content.mjs story_`, and `node src/content/missions/_story_lint.mjs`, which walks every path through every mission: actors exist before they are used, no dead ends, no unreachable stages, no three alike in a row.

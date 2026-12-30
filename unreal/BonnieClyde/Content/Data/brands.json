@@ -4873,6 +4873,204 @@
   ]
  },
  {
+  "id": "names:grapevine_cafe",
+  "record": "building_names",
+  "towns": [
+   "grapevine"
+  ],
+  "uses": [
+   "cafe"
+  ],
+  "names": [
+   {
+    "text": "WHO TOLD YOU CAFE"
+   },
+   {
+    "text": "THE STEMMED GRAPE"
+   },
+   {
+    "text": "PIE & A RUMOR",
+    "sub": "RUMOR FREE"
+   }
+  ]
+ },
+ {
+  "id": "names:grapevine_drugs",
+  "record": "building_names",
+  "towns": [
+   "grapevine"
+  ],
+  "uses": [
+   "drugs"
+  ],
+  "names": [
+   {
+    "text": "SWORN TO SECRECY DRUGS",
+    "sub": "EXCEPT THE RASH"
+   },
+   {
+    "text": "PRESSED JUICE & PILLS"
+   }
+  ]
+ },
+ {
+  "id": "names:grapevine_feed",
+  "record": "building_names",
+  "towns": [
+   "grapevine"
+  ],
+  "uses": [
+   "feed"
+  ],
+  "names": [
+   {
+    "text": "GRAPE & GRAIN",
+    "sub": "GRAPES ALL GONE"
+   },
+   {
+    "text": "HEN SCRATCH"
+   }
+  ]
+ },
+ {
+  "id": "names:grapevine_dry",
+  "record": "building_names",
+  "towns": [
+   "grapevine"
+  ],
+  "uses": [
+   "dry"
+  ],
+  "names": [
+   {
+    "text": "HEARD IT IN HATS",
+    "sub": "DRY GOODS"
+   },
+   {
+    "text": "THE LOOSE YARN"
+   }
+  ]
+ },
+ {
+  "id": "names:grapevine_hardware",
+  "record": "building_names",
+  "towns": [
+   "grapevine"
+  ],
+  "uses": [
+   "hardware"
+  ],
+  "names": [
+   {
+    "text": "A SCREW SHORT"
+   },
+   {
+    "text": "HINGES",
+    "sub": "SQUEAK TO ORDER"
+   }
+  ]
+ },
+ {
+  "id": "names:grapevine_laundry",
+  "record": "building_names",
+  "towns": [
+   "grapevine"
+  ],
+  "uses": [
+   "laundry"
+  ],
+  "names": [
+   {
+    "text": "DIRTY LINEN",
+    "sub": "WASHED IN PRIVATE"
+   },
+   {
+    "text": "THE CLOTHES LINE",
+    "sub": "PARTY LINE"
+   }
+  ]
+ },
+ {
+  "id": "names:stringtown_grocery",
+  "record": "building_names",
+  "towns": [
+   "stringtown"
+  ],
+  "uses": [
+   "grocery"
+  ],
+  "names": [
+   {
+    "text": "NEXT TRAIN GROCERY"
+   },
+   {
+    "text": "SALT, STRING & BEANS"
+   },
+   {
+    "text": "THE LONG WAIT MARKET",
+    "sub": "CHAIRS"
+   }
+  ]
+ },
+ {
+  "id": "names:kilgore_barber",
+  "record": "building_names",
+  "towns": [
+   "kilgore"
+  ],
+  "uses": [
+   "barber"
+  ],
+  "names": [
+   {
+    "text": "MUD OFF FIRST",
+    "sub": "THEN HAIR"
+   },
+   {
+    "text": "THE CREWCUT",
+    "sub": "WHOLE CREW"
+   }
+  ]
+ },
+ {
+  "id": "names:boise_city_dry",
+  "record": "building_names",
+  "towns": [
+   "boise_city"
+  ],
+  "uses": [
+   "dry"
+  ],
+  "names": [
+   {
+    "text": "DRIFT GOODS",
+    "sub": "FORMERLY DRY"
+   },
+   {
+    "text": "THE LAST CURTAIN"
+   }
+  ]
+ },
+ {
+  "id": "names:deep_ellum_pawn",
+  "record": "building_names",
+  "towns": [
+   "deep_ellum"
+  ],
+  "uses": [
+   "pawn"
+  ],
+  "names": [
+   {
+    "text": "THE HONEST HOUR",
+    "sub": "NOON"
+   },
+   {
+    "text": "ONCE WAS MINE"
+   }
+  ]
+ },
+ {
   "id": "names:stringtown_barber_parts",
   "record": "building_names",
   "towns": [
@@ -9757,6 +9955,958 @@
    "At last: a second expression"
   ],
   "art": "Rex Valiant, and what may be a smile"
+ },
+ {
+  "id": "mark:find_drain_bank",
+  "record": "mark",
+  "how": "chalk",
+  "by": "a sewer man",
+  "at": [
+   "dallas_bank"
+  ],
+  "when": {},
+  "text": "YOU ARE UNDER THE BANK. SO IS THE BANK",
+  "note": "below the First Republic"
+ },
+ {
+  "id": "mark:find_drain_low_a",
+  "record": "mark",
+  "how": "paint",
+  "by": "City Engineer",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "LOW ROOF 20 FEET",
+  "note": ""
+ },
+ {
+  "id": "mark:find_drain_low_b",
+  "record": "mark",
+  "how": "chalk",
+  "by": "a taller man",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "YES",
+  "note": "twenty feet on, at the height of a forehead"
+ },
+ {
+  "id": "mark:find_drain_river",
+  "record": "mark",
+  "how": "paint",
+  "by": "City Engineer",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "TO THE RIVER",
+  "note": "with an arrow"
+ },
+ {
+  "id": "mark:find_drain_river_two",
+  "record": "mark",
+  "how": "chalk",
+  "by": "a sewer man",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "FROM THE RIVER, IN APRIL",
+  "note": "with the same arrow turned round"
+ },
+ {
+  "id": "mark:find_drain_sing_a",
+  "record": "mark",
+  "how": "chalk",
+  "by": "a sewer man",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "WHOEVER SINGS DOWN HERE, LEARN THE SECOND VERSE",
+  "note": ""
+ },
+ {
+  "id": "mark:find_drain_sing_b",
+  "record": "mark",
+  "how": "charcoal",
+  "by": "whoever sings",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "THERE IS A SECOND VERSE?",
+  "note": ""
+ },
+ {
+  "id": "mark:find_drain_echo",
+  "record": "mark",
+  "how": "chalk",
+  "by": "unknown",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "SAY SOMETHING KIND. IT COMES BACK",
+  "note": "in the junction chamber"
+ },
+ {
+  "id": "mark:find_drain_engineer",
+  "record": "mark",
+  "how": "paint",
+  "by": "City Engineer",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "INSPECTED 1911",
+  "note": ""
+ },
+ {
+  "id": "mark:find_drain_engineer_two",
+  "record": "mark",
+  "how": "chalk",
+  "by": "a rat catcher",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "FROM THE STREET",
+  "note": "under the inspection mark"
+ },
+ {
+  "id": "mark:find_drain_rat",
+  "record": "mark",
+  "how": "chalk",
+  "by": "a rat catcher",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "RATS 41. ME 6",
+  "note": ""
+ },
+ {
+  "id": "mark:find_drain_kild",
+  "record": "mark",
+  "how": "chalk",
+  "by": "Kildare",
+  "at": [
+   "dallas"
+  ],
+  "when": {
+   "from": "1933-09"
+  },
+  "text": "KILDARE. THIS IS NOT THE SUBWAY EITHER",
+  "note": "the hobo who goes the wrong way has gone under"
+ },
+ {
+  "id": "mark:find_drain_house",
+  "record": "mark",
+  "how": "charcoal",
+  "by": "unknown",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "DRY SIDE. PLEASE SWEEP. SOMEBODY LIVES HERE",
+  "note": "beside a rolled blanket"
+ },
+ {
+  "id": "mark:find_roof_pigeon_a",
+  "record": "mark",
+  "how": "paint",
+  "by": "the management",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "NO PIGEONS",
+  "note": "on a water tank, facing up"
+ },
+ {
+  "id": "mark:find_roof_pigeon_b",
+  "record": "mark",
+  "how": "chalk",
+  "by": "the janitor",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "WHO TAUGHT THEM TO READ",
+  "note": ""
+ },
+ {
+  "id": "mark:find_roof_smoke_a",
+  "record": "mark",
+  "how": "pencil",
+  "by": "E.",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "E. HAS GIVEN UP SMOKING",
+  "note": "beside a great many ends"
+ },
+ {
+  "id": "mark:find_roof_smoke_b",
+  "record": "mark",
+  "how": "pencil",
+  "by": "E.'s wife",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "E.'S WIFE HAS SEEN THE ROOF",
+  "note": ""
+ },
+ {
+  "id": "mark:find_roof_tank",
+  "record": "mark",
+  "how": "paint",
+  "by": "the management",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "DRINKING WATER. DO NOT BATHE",
+  "note": ""
+ },
+ {
+  "id": "mark:find_roof_tank_two",
+  "record": "mark",
+  "how": "chalk",
+  "by": "the janitor",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "HE MEANS THE THIRD FLOOR",
+  "note": ""
+ },
+ {
+  "id": "mark:find_roof_view",
+  "record": "mark",
+  "how": "chalk",
+  "by": "the janitor",
+  "at": [
+   "dallas"
+  ],
+  "when": {},
+  "text": "THE VIEW IS 25c EXTRA. LEAVE IT IN THE PIPE",
+  "note": ""
+ },
+ {
+  "id": "mark:find_roof_jump",
+  "record": "mark",
+  "how": "paint",
+  "by": "the management",
+  "at": [
+   "joplin"
+  ],
+  "when": {},
+  "text": "THE NEXT ROOF IS FURTHER THAN IT LOOKS",
+  "note": ""
+ },
+ {
+  "id": "mark:find_roof_jump_two",
+  "record": "mark",
+  "how": "chalk",
+  "by": "somebody in a hurry",
+  "at": [
+   "joplin"
+  ],
+  "when": {},
+  "text": "CORRECT",
+  "note": "on the far side"
+ },
+ {
+  "id": "mark:find_roof_star",
+  "record": "mark",
+  "how": "chalk",
+  "by": "unknown",
+  "at": [
+   "joplin"
+  ],
+  "when": {},
+  "text": "GOOD FOR STARS. BAD FOR DATES. SHE LIKES STARS MORE",
+  "note": ""
+ },
+ {
+  "id": "mark:find_cellar_door",
+  "record": "mark",
+  "how": "paint",
+  "by": "the landlord",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "THIS IS NOT A DOOR",
+  "note": "on a wall that is, in fact, a wall"
+ },
+ {
+  "id": "mark:find_cellar_empty",
+  "record": "mark",
+  "how": "paint",
+  "by": "the landlord",
+  "at": [
+   "all_towns"
+  ],
+  "when": {
+   "before": "1933-12-05"
+  },
+  "text": "THIS CELLAR IS EMPTY AND MUST BE KEPT LOCKED",
+  "note": ""
+ },
+ {
+  "id": "mark:find_cellar_peach",
+  "record": "mark",
+  "how": "pencil",
+  "by": "a housewife",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "PEACHES 1929. A GOOD YEAR FOR PEACHES",
+  "note": ""
+ },
+ {
+  "id": "mark:find_cellar_fuse",
+  "record": "mark",
+  "how": "pencil",
+  "by": "the janitor",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "THE FUSE THAT SPARKS IS THE GOOD ONE",
+  "note": ""
+ },
+ {
+  "id": "mark:find_cellar_boiler",
+  "record": "mark",
+  "how": "chalk",
+  "by": "the janitor",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "HER NAME IS GERTRUDE. ASK HER NICELY",
+  "note": "by the furnace"
+ },
+ {
+  "id": "mark:find_cellar_meter",
+  "record": "mark",
+  "how": "pencil",
+  "by": "the landlord",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "METER MAN: WE KNOW",
+  "note": ""
+ },
+ {
+  "id": "mark:find_cellar_flood",
+  "record": "mark",
+  "how": "paint",
+  "by": "the janitor",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "IF YOUR FEET ARE WET, TURN ROUND",
+  "note": "low down"
+ },
+ {
+  "id": "mark:find_cellar_coal",
+  "record": "mark",
+  "how": "chalk",
+  "by": "the coal man",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "2 TONS. I COUNTED. HE COUNTED. WE ARE NOT SPEAKING",
+  "note": ""
+ },
+ {
+  "id": "mark:find_mine_lamp",
+  "record": "mark",
+  "how": "chalk",
+  "by": "day shift",
+  "at": [
+   "commerce_mine"
+  ],
+  "when": {},
+  "text": "LAST LAMP. AFTER THIS YOU ARE GUESSING",
+  "note": ""
+ },
+ {
+  "id": "mark:find_mine_bird",
+  "record": "mark",
+  "how": "chalk",
+  "by": "night shift",
+  "at": [
+   "commerce_mine"
+  ],
+  "when": {},
+  "text": "THE CANARY HAS PUT IN FOR DAYS",
+  "note": ""
+ },
+ {
+  "id": "mark:find_mine_boss",
+  "record": "mark",
+  "how": "chalk",
+  "by": "night shift",
+  "at": [
+   "commerce_mine"
+  ],
+  "when": {},
+  "text": "FOREMAN STANDS HERE. NOBODY KNOWS WHY",
+  "note": ""
+ },
+ {
+  "id": "mark:find_mine_low",
+  "record": "mark",
+  "how": "chalk",
+  "by": "day shift",
+  "at": [
+   "joplin_quarry"
+  ],
+  "when": {},
+  "text": "BEND",
+  "note": ""
+ },
+ {
+  "id": "mark:find_wc_think_a",
+  "record": "mark",
+  "how": "pencil",
+  "by": "unknown",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "THINK",
+  "note": ""
+ },
+ {
+  "id": "mark:find_wc_think_b",
+  "record": "mark",
+  "how": "pencil",
+  "by": "another hand",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "I CAME IN HERE TO STOP",
+  "note": ""
+ },
+ {
+  "id": "mark:find_wc_hands",
+  "record": "mark",
+  "how": "pencil",
+  "by": "the management",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "THE TOWEL IS WHERE IT WAS LAST WEEK. IT IS THE TOWEL",
+  "note": ""
+ },
+ {
+  "id": "mark:find_wc_poem",
+  "record": "mark",
+  "how": "pencil",
+  "by": "a traveling man",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "HERE I SIT AND WRITE NO POEM. THE WIFE SAYS I NEVER GO DEEP ENOUGH",
+  "note": ""
+ },
+ {
+  "id": "mark:find_wc_bank",
+  "record": "mark",
+  "how": "scratched",
+  "by": "a depositor",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "THE ONLY DEPOSIT I WAS SURE OF",
+  "note": ""
+ },
+ {
+  "id": "mark:find_room_paper_a",
+  "record": "mark",
+  "how": "pencil",
+  "by": "a salesman",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "THIS WALL HAS 412 ROSES",
+  "note": "by the bed"
+ },
+ {
+  "id": "mark:find_room_paper_b",
+  "record": "mark",
+  "how": "pencil",
+  "by": "another salesman",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "413. YOU LAY ON THE OTHER SIDE",
+  "note": ""
+ },
+ {
+  "id": "mark:find_room_bed",
+  "record": "mark",
+  "how": "pencil",
+  "by": "a guest",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "THE LUMP IS ON THE LEFT. WE HAVE AN UNDERSTANDING",
+  "note": ""
+ },
+ {
+  "id": "mark:find_room_wait_a",
+  "record": "mark",
+  "how": "pencil",
+  "by": "a patient",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "CAME IN WITH A COUGH IN MARCH",
+  "note": ""
+ },
+ {
+  "id": "mark:find_room_wait_b",
+  "record": "mark",
+  "how": "pencil",
+  "by": "another patient",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "WHICH MARCH",
+  "note": ""
+ },
+ {
+  "id": "mark:find_vault_audit",
+  "record": "mark",
+  "how": "pencil",
+  "by": "the examiner",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "EXAMINED. FOUND WANTING. WANTING WHAT, IT DOES NOT SAY",
+  "note": ""
+ },
+ {
+  "id": "mark:find_vault_dust",
+  "record": "mark",
+  "how": "chalk",
+  "by": "a teller",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "DUST: 1 INCH. MONEY: SEE DUST",
+  "note": ""
+ },
+ {
+  "id": "mark:find_barn_horse",
+  "record": "mark",
+  "how": "carved",
+  "by": "a farm hand",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "THE HORSE WAS RIGHT",
+  "note": ""
+ },
+ {
+  "id": "mark:find_barn_count",
+  "record": "mark",
+  "how": "chalk",
+  "by": "a farmer",
+  "at": [
+   "all_towns"
+  ],
+  "when": {},
+  "text": "HENS 12. EGGS 0. WEASELS ?",
+  "note": ""
+ },
+ {
+  "id": "running:react_bank",
+  "record": "running",
+  "title": "The Bank Learns",
+  "about": "Every bank that is robbed changes the card at its own window.",
+  "steps": [
+   {
+    "when": {},
+    "surface": "window_card",
+    "at": [
+     "all_towns"
+    ],
+    "text": "YES, WE ARE OPEN. WE CHECK EACH MORNING."
+   },
+   {
+    "when": {
+     "deed": "bank_robbery"
+    },
+    "surface": "window_card",
+    "at": [
+     "all_towns"
+    ],
+    "text": "OPEN. A LITTLE LIGHTER."
+   },
+   {
+    "when": {
+     "deed": "bank_robbery",
+     "count": 2
+    },
+    "surface": "window_card",
+    "at": [
+     "all_towns"
+    ],
+    "text": "CLOSED DAILY FOR LUNCH, PRAYER AND YOU."
+   },
+   {
+    "when": {
+     "deed": "bank_robbery",
+     "count": 3
+    },
+    "surface": "window_card",
+    "at": [
+     "all_towns"
+    ],
+    "text": "NEW GUARD. HIS NAME IS EARL. PLEASE ASK ABOUT HIS KNEE."
+   },
+   {
+    "when": {
+     "deed": "bank_robbery",
+     "count": 5
+    },
+    "surface": "window_card",
+    "at": [
+     "all_towns"
+    ],
+    "text": "TO SAVE TIME, WE HAVE PUT IT IN A BAG."
+   }
+  ]
+ },
+ {
+  "id": "running:react_shop",
+  "record": "running",
+  "title": "The Shop Learns",
+  "about": "A card beside the till of every shop that can be robbed.",
+  "steps": [
+   {
+    "when": {},
+    "surface": "card",
+    "at": [
+     "all_towns"
+    ],
+    "text": "IN GOD WE TRUST. MR. PRUITT PAYS CASH."
+   },
+   {
+    "when": {
+     "deed": "robbery"
+    },
+    "surface": "card",
+    "at": [
+     "all_towns"
+    ],
+    "text": "WE HAVE BEEN ROBBED. SPECIALS UNCHANGED."
+   },
+   {
+    "when": {
+     "deed": "robbery",
+     "count": 2
+    },
+    "surface": "card",
+    "at": [
+     "all_towns"
+    ],
+    "text": "THE CASH IS KEPT ELSEWHERE. SO IS THE OWNER."
+   },
+   {
+    "when": {
+     "deed": "robbery",
+     "count": 4
+    },
+    "surface": "card",
+    "at": [
+     "all_towns"
+    ],
+    "text": "ROBBERS WILL PLEASE TAKE A NUMBER."
+   }
+  ]
+ },
+ {
+  "id": "running:react_fire",
+  "record": "running",
+  "title": "After the Fire",
+  "about": "What a burnt shop paints on its own boards.",
+  "steps": [
+   {
+    "when": {},
+    "surface": "marks",
+    "at": [
+     "all_towns"
+    ],
+    "text": "(nothing)"
+   },
+   {
+    "when": {
+     "deed": "arson"
+    },
+    "surface": "marks",
+    "at": [
+     "all_towns"
+    ],
+    "text": "FIRE SALE. EVERYTHING MUST GO. MOST OF IT DID."
+   },
+   {
+    "when": {
+     "deed": "arson",
+     "count": 2
+    },
+    "surface": "marks",
+    "at": [
+     "all_towns"
+    ],
+    "text": "WE ARE NOW CALLED THE PHOENIX. PLEASE STOP."
+   }
+  ]
+ },
+ {
+  "id": "running:react_fame",
+  "record": "running",
+  "title": "They Slept Here",
+  "about": "Cabins, cafes and filling stations discover the trade in famous guests, and then lose the taste for it.",
+  "steps": [
+   {
+    "when": {},
+    "surface": "board",
+    "at": [
+     "red_crown"
+    ],
+    "text": "CLEAN BEDS. QUIET PEOPLE."
+   },
+   {
+    "when": {
+     "deed": "escape",
+     "count": 1
+    },
+    "surface": "board",
+    "at": [
+     "red_crown"
+    ],
+    "text": "THEY MAY HAVE SLEPT HERE."
+   },
+   {
+    "when": {
+     "deed": "escape",
+     "count": 3
+    },
+    "surface": "board",
+    "at": [
+     "red_crown"
+    ],
+    "text": "THEY SLEPT HERE. SEE THE BED, 10c."
+   },
+   {
+    "when": {
+     "deed": "escape",
+     "count": 6
+    },
+    "surface": "board",
+    "at": [
+     "red_crown"
+    ],
+    "text": "THEY SLEPT IN ALL OUR BEDS. PIECES FOR SALE."
+   },
+   {
+    "when": {
+     "from": "1934-04-02"
+    },
+    "surface": "board",
+    "at": [
+     "red_crown"
+    ],
+    "text": "BEDS."
+   }
+  ]
+ },
+ {
+  "id": "running:react_lunch",
+  "record": "running",
+  "title": "They Ate Here",
+  "about": "A lunch counter does the same, with pie.",
+  "steps": [
+   {
+    "when": {},
+    "surface": "window_card",
+    "at": [
+     "drive_diner"
+    ],
+    "text": "PIE."
+   },
+   {
+    "when": {
+     "deed": "escape",
+     "count": 2
+    },
+    "surface": "window_card",
+    "at": [
+     "drive_diner"
+    ],
+    "text": "THEY ATE HERE. THEY LEFT A TIP. IT WAS OURS."
+   },
+   {
+    "when": {
+     "deed": "escape",
+     "count": 5
+    },
+    "surface": "window_card",
+    "at": [
+     "drive_diner"
+    ],
+    "text": "PIE AS EATEN BY OUTLAWS. FORK NOT FOR SALE ANY MORE."
+   },
+   {
+    "when": {
+     "from": "1934-04-02"
+    },
+    "surface": "window_card",
+    "at": [
+     "drive_diner"
+    ],
+    "text": "PIE."
+   }
+  ]
+ },
+ {
+  "id": "running:react_garage",
+  "record": "running",
+  "title": "Holes Filled",
+  "about": "A body shop counts its blessings.",
+  "steps": [
+   {
+    "when": {},
+    "surface": "board",
+    "at": [
+     "commerce_garage"
+    ],
+    "text": "DENTS."
+   },
+   {
+    "when": {
+     "deed": "escape",
+     "count": 1
+    },
+    "surface": "board",
+    "at": [
+     "commerce_garage"
+    ],
+    "text": "DENTS. ALSO HOLES."
+   },
+   {
+    "when": {
+     "deed": "escape",
+     "count": 4
+    },
+    "surface": "board",
+    "at": [
+     "commerce_garage"
+    ],
+    "text": "HOLES. ALSO DENTS. NO QUESTIONS, 50c. QUESTIONS, FREE."
+   },
+   {
+    "when": {
+     "from": "1934-04-02"
+    },
+    "surface": "board",
+    "at": [
+     "commerce_garage"
+    ],
+    "text": "DENTS."
+   }
+  ]
+ },
+ {
+  "id": "running:react_ballot",
+  "record": "running",
+  "title": "The Precinct Reports",
+  "about": "A chalk board outside the court house keeps the score of an election nobody can stand.",
+  "steps": [
+   {
+    "when": {
+     "before": "1932-11-08"
+    },
+    "surface": "board",
+    "at": [
+     "dallas_court"
+    ],
+    "text": "VOTE EARLY. THE LINE FOR OFTEN IS ROUND THE BACK."
+   },
+   {
+    "when": {
+     "from": "1932-11-08",
+     "before": "1932-11-12"
+    },
+    "surface": "board",
+    "at": [
+     "dallas_court"
+    ],
+    "text": "COUNTING. PLEASE DO NOT HELP."
+   },
+   {
+    "when": {
+     "from": "1932-11-12",
+     "before": "1933-03-04"
+    },
+    "surface": "board",
+    "at": [
+     "dallas_court"
+    ],
+    "text": "EVERYBODY WHO LOST WISHES TO SPEAK."
+   },
+   {
+    "when": {
+     "from": "1933-03-04",
+     "before": "1934-03"
+    },
+    "surface": "board",
+    "at": [
+     "dallas_court"
+    ],
+    "text": "THE WINNERS ARE LOOKING INTO IT."
+   },
+   {
+    "when": {
+     "from": "1934-03"
+    },
+    "surface": "board",
+    "at": [
+     "dallas_court"
+    ],
+    "text": "SAME MEN. NEW HATS. VOTE."
+   }
+  ]
  },
  {
   "id": "handbill:lost_cat",

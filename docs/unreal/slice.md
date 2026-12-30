@@ -63,6 +63,7 @@ With friends: everybody picks a character; whoever plays Clyde is Clyde and no s
 | `Con`, `Night` | the other two ways in. The lock games are seen to open and then skipped |
 | `Drive` | gets in and drives 800 m towards Grapevine with W, A, S, D, no teleport |
 | `Opening` | `st_01`, alone, from the first second: the story begins by itself, the player is Bonnie, plates, car, gates, Clyde rides along, the deputy. Needs `L_WestDallas` |
+| `StoryTwo` | the same while a second program joins during the first scene, as Clyde: he is in the story, there is one Clyde, he rides along |
 | `Cell` | the guest puts the hands up, is arrested, searched and asked, talks to the next cell, looks out of the window; the host opens the cell |
 
 ```

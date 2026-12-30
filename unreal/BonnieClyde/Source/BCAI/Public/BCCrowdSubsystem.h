@@ -85,6 +85,8 @@ public:
 	bool Evaluate(int32 Person, float AtTime, FBCCrowdSample& Out);
 	/** Server time at which the current walk of this person is over. */
 	float GetTripEnd(int32 Person) const;
+	/** The doors of the walk this person is on. False while they are indoors. */
+	bool GetTripEnds(int32 Person, FVector& OutFrom, FVector& OutTo) const;
 
 	int32 Count(const FVector& Position, float Radius) const;
 	/** Passers-by within reach, nearest first. Server. */

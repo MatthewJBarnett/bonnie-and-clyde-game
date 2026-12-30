@@ -299,7 +299,7 @@ bool UBCMissionsComponent::HoldsPlace(FName Place) const
 bool UBCMissionsComponent::KeepsOpen(FName Place) const
 {
 	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
-	return State && State->Hour >= 7.f && State->Hour < 20.f && HoldsPlace(Place);
+	return (State && State->Hour >= 7.f && State->Hour < 20.f && HoldsPlace(Place)) || Runs.ContainsByPredicate([Place](const ABCMissionRun* Run) { return IsValid(Run) && Run->LeadsInside(Place); });
 }
 
 bool UBCMissionsComponent::WantsRobbery(FName Place) const

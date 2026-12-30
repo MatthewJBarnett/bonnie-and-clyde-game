@@ -63,6 +63,8 @@ namespace BCMind
 		/** Robbed, hurt or threatened by a player. Weight 0 to 1. */
 		void PlayerHarms(FName CastId, FName Mind, int32 Cents, double Weight, bool bKnown);
 		void PlayerKills(FName CastId, FName Mind, bool bKnown);
+		/** Their share of a job, paid as promised. */
+		void PlayerPays(FName CastId, FName Mind);
 		/** Told to the police by a player. */
 		void PlayerSells(FName CastId, FName Mind);
 		/** Somebody out of the crowd is a person from now on. */
@@ -70,6 +72,9 @@ namespace BCMind
 
 		/** Somebody else stands where a dead resident stood: IBCRippleInterface has named them. From now on they want something too. */
 		void StandIn(FName Dead, FName NewId, const FString& Name, bool bFemale, int32 Age);
+
+		/** This place is theirs from now on, for this much. */
+		void Take(FName Mind, FName Place, int32 Cents);
 
 		// ---- For whoever moves the bodies
 		void SetLive(FName Mind, bool bLive);

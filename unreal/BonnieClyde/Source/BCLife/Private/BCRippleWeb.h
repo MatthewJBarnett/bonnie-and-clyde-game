@@ -22,7 +22,7 @@ struct FBCRippleTuning
 	double Short = 0.62, Owing = 0.4, Gone = 0.24, Well = 0.85, Lifted = 1.15, LiftedEnds = 1.05, GoneAfter = 96, GoneMax = 2, DeadMax = 2, SettleMin = 300, SettleMax = 460, KinMin = 190, KinMax = 310, Quiet = 480;
 	double InsuredFrom = 16104;
 	double FearRob = 0.1, FearKill = 0.16, FearKeep = 0.86, FearHigh = 0.5, FearLow = 0.12, NeedHigh = 2;
-	double BloodKill = 0.14, BloodKeep = 0.9, CareRob = 0.45, CareKeep = 0.965, CareTown = 0.08, CareTownKeep = 0.94, MoodHigh = 0.4, CareHigh = 0.22, MoodLow = 0.12, MoodPull = 1.6, TakePlace = 0.5, TakeTown = 0.35, TakeLeast = 0.3;
+	double BloodKill = 0.14, BloodKeep = 0.9, CareRob = 0.45, CareKeep = 0.965, CareTown = 0.08, CareTownKeep = 0.94, MoodHigh = 0.4, CareHigh = 0.22, MoodLow = 0.12, MoodPull = 1.6, HousePull = 2.2, TakePlace = 0.5, TakeTown = 0.35, TakeLeast = 0.3;
 	double FirstMinutes = 30, PauseMin = 50, PauseMax = 100, WaitHours = 12, LinkHours = 1080;
 	double FloorHours = 3, People = 3, StandMin = 72, StandMax = 144, StandFast = 4, RobEvery = 60, RobAfter = 36, DarkMost = 0.5, DarkHours = 12, PriceCap = 125;
 
@@ -194,7 +194,7 @@ class FBCRippleWeb
 {
 public:
 	struct FPlaceState { double Cash = 1; int32 Owner = 0; int32 Low = 0; int32 Due = 0; int32 Cause = 0; int32 Hit = -1000; int32 Refill = -1000; double Care = 0; };
-	struct FHouseState { double Purse = 1; EBCRippleStage Stage = EBCRippleStage::Fine; int32 Since = -1000; int32 Cause = 0; int32 Due = 0; };
+	struct FHouseState { double Purse = 1; EBCRippleStage Stage = EBCRippleStage::Fine; int32 Since = -1000; int32 Cause = 0; int32 Due = 0; bool bDied = false; };
 	struct FTraceState { int32 Cause = 0; int32 Since = -1000; };
 	struct FAreaState { double Fear = 0; bool bPeak = false; bool bNeed = false; int32 Robberies = 0; double Blood = 0; double Care = 0; bool bBloody = false; bool bCareful = false; int32 By[4] = { 0, 0, 0, 0 }; };
 	struct FTest { bool bOk = false; int32 Cause = 0; int32 Since = 0; };

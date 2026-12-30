@@ -1008,9 +1008,9 @@ FString UBCRippleSubsystem::WriteSave() const
 	for (int32 Index = 0; Index < W.Houses.Num(); ++Index)
 	{
 		const FBCRippleWeb::FHouseState& S = W.Houses[Index];
-		if (S.Stage != EBCRippleStage::Fine || S.Cause > 0 || FMath::Abs(S.Purse - 1.0) > 0.001)
+		if (S.Stage != EBCRippleStage::Fine || S.bDied || S.Cause > 0 || FMath::Abs(S.Purse - 1.0) > 0.001)
 		{
-			WriteRow(Houses, Book.Houses[Index].Id, { Fine(S.Purse), static_cast<double>(S.Stage), static_cast<double>(S.Since), static_cast<double>(S.Cause), static_cast<double>(S.Due) });
+			WriteRow(Houses, Book.Houses[Index].Id, { Fine(S.Purse), static_cast<double>(S.Stage), static_cast<double>(S.Since), static_cast<double>(S.Cause), static_cast<double>(S.Due), S.bDied ? 1.0 : 0.0 });
 		}
 	}
 	Root->SetArrayField(TEXT("houses"), Houses);
@@ -1143,6 +1143,7 @@ void UBCRippleSubsystem::ReadSave(const FString& Text, int32 Version)
 			S.Since = Int(N[2]);
 			S.Cause = Int(N[3]);
 			S.Due = Int(N[4]);
+			S.bDied = N.Num() > 5 && N[5] > 0.5;
 		}
 	});
 	ReadRows(*Root, TEXT("traces"), 2, [&](FName Id, const TArray<double>& N)

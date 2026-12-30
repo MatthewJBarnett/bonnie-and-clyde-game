@@ -98,6 +98,8 @@ public:
 	bool ChooseTalkOption(FName ResidentId, ABCPlayerState* Player, FName Option, float Opinion, FString& OutAnswer);
 	float GetHoursSinceRobbed(FName PlaceId) const;
 	FString GetBelongings(const AActor* Person) const;
+	/** Cents in the pockets of this person; Usual for somebody who is nobody in particular. */
+	int32 PurseOf(const AActor* Person, int32 Usual) const;
 	FName FindHeir(FName PlaceId) const;
 	void TakePlace(FName PlaceId, FName MindId);
 	void Arrested(const AActor* Person);
@@ -110,7 +112,6 @@ public:
 
 	/** For BC.Mind. */
 	FString Describe(FName Id) const;
-	void Follow(FName Id) { Followed = Id; }
 	const TArray<FBCMindBody>& GetBodies() const { return Bodies; }
 
 private:
@@ -190,7 +191,6 @@ private:
 	TSet<FName> CastIds;
 	/** Deeds of players that have been told to the core. */
 	int32 LastDeed = 0;
-	FName Followed;
 
 	struct FListener { FGameplayTag Tag; FDelegateHandle Handle; };
 	TArray<FListener> Handles;

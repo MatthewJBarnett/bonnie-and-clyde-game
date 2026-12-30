@@ -17,6 +17,7 @@
 #include "Dom/JsonObject.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
@@ -430,6 +431,7 @@ void ABCMissionRun::LeaveMarks(const FBCStageDef& Stage)
 			Law->CutPhoneLine(By, Stage.CutLine);
 		}
 	}
+	OpenPicked(Stage);
 	if (Stage.Type == EBCStageType::Minigame && !Stage.At.Door.IsNone())
 	{
 		const FName House = Stage.At.Ref.IsNone() ? Stage.At.Id : Stage.At.Ref;
@@ -462,6 +464,71 @@ void ABCMissionRun::LeaveMarks(const FBCStageDef& Stage)
 			}
 		}
 	}
+}
+
+void ABCMissionRun::OpenPicked(const FBCStageDef& Stage)
+{
+	if (Stage.Type != EBCStageType::Minigame || Stage.Game != TEXT("lockpick") || !Stage.At.Door.IsNone())
+	{
+		return;
+	}
+	const FVector Hands = UsedBy.IsValid() ? UsedBy->GetActorLocation() : Goal;
+	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+	const FBCPlace* Place = Things ? Things->FindPlaceAt(Hands, 600.f) : nullptr;
+	TSet<FName> Kinds;
+	for (int32 Index = 0; Place && Index < Place->Doors.Num(); ++Index)
+	{
+		const FBCDoorInfo& Door = Place->Doors[Index];
+		// The vault has a lock of its own, and nobody has found the hidden one.
+		if (Door.Kind != TEXT("vault") && Door.Kind != TEXT("hidden") && (Door.bOutside || Door.bLocked))
+		{
+			Kinds.Add(Door.bMain ? FName(TEXT("main")) : Door.Kind);
+		}
+	}
+	for (const FName Kind : Kinds)
+	{
+		OrderDoor(FName(*(Place->Id.ToString() + TEXT("/") + Kind.ToString())), TEXT("unlocked"));
+	}
+}
+
+FName ABCMissionRun::GetWiredCar(const FBCStageDef& Stage) const
+{
+	if (Stage.Game != TEXT("hotwire"))
+	{
+		return NAME_None;
+	}
+	FString Named;
+	if (Stage.GameOptions.IsValid() && Stage.GameOptions->TryGetStringField(TEXT("vehicle"), Named) && FindSlot(FName(*Named)))
+	{
+		return FName(*Named);
+	}
+	// "Start her", then "take the Ford": the same car.
+	int32 Looked = 0;
+	for (int32 Index = StageIndex + 1; Def && Index < Def->Stages.Num() && Looked < 3; ++Index)
+	{
+		const FBCStageDef& Next = Def->Stages[Index];
+		Looked += Next.IsControl() ? 0 : 1;
+		if ((Next.Type == EBCStageType::Steal || Next.Type == EBCStageType::Enter) && FindSlot(Next.Vehicle))
+		{
+			return Next.Vehicle;
+		}
+	}
+	FName Best;
+	double Reach = FMath::Square(4000.0);
+	const APawn* Person = NearestPerson(Goal.IsZero() ? Anchor : Goal);
+	for (const FBCMissionSlot& Slot : Slots)
+	{
+		if (Person && Slot.Def && Slot.Def->Type == EBCSpawnType::Vehicle && Slot.State == FBCMissionSlot::EState::Live && Slot.Actor.IsValid())
+		{
+			const double Gap = FVector::DistSquared(Slot.Actor->GetActorLocation(), Person->GetActorLocation());
+			if (Gap < Reach)
+			{
+				Reach = Gap;
+				Best = Slot.Key;
+			}
+		}
+	}
+	return Best;
 }
 
 void ABCMissionRun::OrderDoor(FName Key, FName What)

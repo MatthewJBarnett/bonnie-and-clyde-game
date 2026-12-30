@@ -20,7 +20,7 @@ struct BCCORE_API FBCStandIn
 
 	/** The resident they come after. BCLife gives them a body and a day under this id. */
 	UPROPERTY(BlueprintReadOnly, Category = "Ripple") FName Resident;
-	/** Their own id, for whoever keeps minds or files about people: resident_next_2. The same person has the same id everywhere; nobody else makes successors. */
+	/** Their own id, for whoever keeps minds or files about people: after_<resident>_2. The same person has the same id everywhere; nobody else makes successors. */
 	UPROPERTY(BlueprintReadOnly, Category = "Ripple") FName Id;
 	UPROPERTY(BlueprintReadOnly, Category = "Ripple") FString Name;
 	UPROPERTY(BlueprintReadOnly, Category = "Ripple") bool bFemale = false;
@@ -107,7 +107,7 @@ public:
 	virtual float GetTakeFactor(FName PlaceId) const = 0;
 	/**
 	 * A stranger without a name has just been killed here: who was it? True for somebody whose family is part of the web, with name and work; that family then grieves, once the
-	 * record of deeds has the same name in Dead. Ask before inventing a name, never for somebody who has one.
+	 * record of deeds has the same name in Dead. Ask before taking a name from the list of the dead, never for somebody who has one. The name is on that list too, with its line.
 	 */
 	virtual bool NameVictim(const FVector& At, FString& OutName, FString& OutWork) = 0;
 	virtual void ReportRipple(const FBCRippleReport& Report) = 0;

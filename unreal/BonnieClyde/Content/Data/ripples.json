@@ -2211,7 +2211,7 @@
    "Lamb",
    "Mercer",
    "Nash",
-   "Odom",
+   "Oakley",
    "Poole",
    "Ragsdale",
    "Sample",
@@ -2288,6 +2288,7 @@
   "careHigh": 0.22,
   "moodLow": 0.12,
   "moodPull": 1.6,
+  "housePull": 2.2,
   "takePlace": 0.5,
   "takeTown": 0.35,
   "takeLeast": 0.3,
@@ -2648,6 +2649,7 @@
   "value": 9750,
   "cooldown": 28,
   "bank": true,
+  "keeper": "harlan_whitlock",
   "insured": true,
   "payroll": false
  },
@@ -2659,6 +2661,7 @@
   "value": 405,
   "cooldown": 14,
   "bank": false,
+  "keeper": "gus_halloran",
   "insured": true,
   "payroll": false
  },
@@ -2670,6 +2673,7 @@
   "value": 110,
   "cooldown": 14,
   "bank": false,
+  "keeper": "mabel_dunning",
   "insured": true,
   "payroll": false
  },
@@ -2681,6 +2685,7 @@
   "value": 31,
   "cooldown": 6,
   "bank": false,
+  "keeper": "marco_bellini",
   "insured": false,
   "payroll": false
  },
@@ -2692,6 +2697,7 @@
   "value": 192,
   "cooldown": 14,
   "bank": false,
+  "keeper": "opal_reeves",
   "insured": false,
   "payroll": false
  },
@@ -2703,6 +2709,7 @@
   "value": 62,
   "cooldown": 7,
   "bank": false,
+  "keeper": "hazel_quinn",
   "insured": true,
   "payroll": false
  },
@@ -2714,6 +2721,7 @@
   "value": 163,
   "cooldown": 14,
   "bank": false,
+  "keeper": "ellis_grover",
   "insured": false,
   "payroll": false
  },
@@ -2725,6 +2733,7 @@
   "value": 171,
   "cooldown": 9,
   "bank": false,
+  "keeper": "anton_lindqvist",
   "insured": false,
   "payroll": false
  },
@@ -2736,6 +2745,7 @@
   "value": 37,
   "cooldown": 6,
   "bank": false,
+  "keeper": "otto_brandt",
   "insured": false,
   "payroll": false
  },
@@ -2747,6 +2757,7 @@
   "value": 155,
   "cooldown": 21,
   "bank": false,
+  "keeper": "tiny_mazur",
   "insured": false,
   "payroll": false
  },
@@ -2758,6 +2769,7 @@
   "value": 303,
   "cooldown": 14,
   "bank": false,
+  "keeper": "sol_adler",
   "insured": false,
   "payroll": false
  },
@@ -2769,6 +2781,7 @@
   "value": 40,
   "cooldown": 21,
   "bank": false,
+  "keeper": "irene_voss",
   "insured": false,
   "payroll": false
  },
@@ -2780,6 +2793,7 @@
   "value": 345,
   "cooldown": 21,
   "bank": false,
+  "keeper": "amory_sloane",
   "insured": false,
   "payroll": false
  },
@@ -2791,6 +2805,7 @@
   "value": 173,
   "cooldown": 9,
   "bank": false,
+  "keeper": "deacon_shaw",
   "insured": false,
   "payroll": false
  },
@@ -2802,6 +2817,7 @@
   "value": 14,
   "cooldown": 7,
   "bank": false,
+  "keeper": "moses_tate",
   "insured": false,
   "payroll": false
  },
@@ -2813,6 +2829,7 @@
   "value": 46,
   "cooldown": 9,
   "bank": false,
+  "keeper": "bessie_tate",
   "insured": false,
   "payroll": false
  },
@@ -2824,6 +2841,7 @@
   "value": 50,
   "cooldown": 14,
   "bank": false,
+  "keeper": "knuckles_doyle",
   "insured": false,
   "payroll": false
  },
@@ -2835,6 +2853,7 @@
   "value": 2020,
   "cooldown": 42,
   "bank": false,
+  "keeper": "constance_whitlock",
   "insured": true,
   "payroll": false
  },
@@ -2846,6 +2865,7 @@
   "value": 7,
   "cooldown": 9,
   "bank": false,
+  "keeper": "ned_ferris",
   "insured": false,
   "payroll": false
  },
@@ -2857,6 +2877,7 @@
   "value": 0,
   "cooldown": 14,
   "bank": false,
+  "keeper": "wade_corley",
   "insured": false,
   "payroll": false
  },
@@ -2868,6 +2889,7 @@
   "value": 9,
   "cooldown": 30,
   "bank": false,
+  "keeper": "nell_ortega",
   "insured": false,
   "payroll": false
  },
@@ -2879,6 +2901,7 @@
   "value": 4,
   "cooldown": 60,
   "bank": false,
+  "keeper": "eli_greer",
   "insured": false,
   "payroll": false
  },
@@ -2890,6 +2913,7 @@
   "value": 85,
   "cooldown": 21,
   "bank": false,
+  "keeper": "tully_banks",
   "insured": false,
   "payroll": false
  },
@@ -2901,6 +2925,7 @@
   "value": 4,
   "cooldown": 60,
   "bank": false,
+  "keeper": "henry_barrow",
   "insured": false,
   "payroll": false
  },
@@ -2912,6 +2937,7 @@
   "value": 0,
   "cooldown": 60,
   "bank": false,
+  "keeper": "ida_moon",
   "insured": false,
   "payroll": false
  },
@@ -2923,6 +2949,7 @@
   "value": 210,
   "cooldown": 14,
   "bank": false,
+  "keeper": "mick_dolan",
   "insured": false,
   "payroll": true
  },
@@ -2934,6 +2961,7 @@
   "value": 19,
   "cooldown": 7,
   "bank": false,
+  "keeper": "abner_hobbs",
   "insured": false,
   "payroll": false
  },
@@ -2945,6 +2973,7 @@
   "value": 560,
   "cooldown": 21,
   "bank": true,
+  "keeper": "",
   "insured": false,
   "payroll": false
  },
@@ -2956,6 +2985,7 @@
   "value": 0,
   "cooldown": 14,
   "bank": false,
+  "keeper": "hank_dillard",
   "insured": false,
   "payroll": false
  },
@@ -2967,6 +2997,7 @@
   "value": 2740,
   "cooldown": 28,
   "bank": true,
+  "keeper": "effie_maddox",
   "insured": true,
   "payroll": false
  },
@@ -2978,6 +3009,7 @@
   "value": 360,
   "cooldown": 28,
   "bank": false,
+  "keeper": "septimus_clore",
   "insured": true,
   "payroll": false
  },
@@ -2989,6 +3021,7 @@
   "value": 48,
   "cooldown": 14,
   "bank": false,
+  "keeper": "josie_kemp",
   "insured": true,
   "payroll": false
  },
@@ -3000,6 +3033,7 @@
   "value": 90,
   "cooldown": 14,
   "bank": false,
+  "keeper": "ruby_lamar",
   "insured": false,
   "payroll": false
  },
@@ -3011,6 +3045,7 @@
   "value": 41,
   "cooldown": 9,
   "bank": false,
+  "keeper": "hiram_stokes",
   "insured": false,
   "payroll": false
  },
@@ -3022,6 +3057,7 @@
   "value": 32,
   "cooldown": 14,
   "bank": false,
+  "keeper": "hollis_finch",
   "insured": false,
   "payroll": false
  },
@@ -3033,6 +3069,7 @@
   "value": 28,
   "cooldown": 7,
   "bank": false,
+  "keeper": "slim_dawkins",
   "insured": false,
   "payroll": false
  },
@@ -3044,6 +3081,7 @@
   "value": 26,
   "cooldown": 9,
   "bank": false,
+  "keeper": "viola_crabtree",
   "insured": false,
   "payroll": false
  },
@@ -3055,6 +3093,7 @@
   "value": 555,
   "cooldown": 21,
   "bank": false,
+  "keeper": "stan_kowalski",
   "insured": false,
   "payroll": true
  },
@@ -3066,6 +3105,7 @@
   "value": 0,
   "cooldown": 21,
   "bank": false,
+  "keeper": "josef_nowak",
   "insured": false,
   "payroll": true
  },
@@ -3077,6 +3117,7 @@
   "value": 0,
   "cooldown": 60,
   "bank": false,
+  "keeper": "otto_feller",
   "insured": false,
   "payroll": false
  },
@@ -3088,6 +3129,7 @@
   "value": 935,
   "cooldown": 28,
   "bank": true,
+  "keeper": "auguste_lemoine",
   "insured": false,
   "payroll": false
  },
@@ -3099,6 +3141,7 @@
   "value": 13,
   "cooldown": 7,
   "bank": false,
+  "keeper": "rosa_canfield",
   "insured": false,
   "payroll": false
  },
@@ -3110,6 +3153,7 @@
   "value": 57,
   "cooldown": 7,
   "bank": false,
+  "keeper": "lucille_broussard",
   "insured": false,
   "payroll": false
  },
@@ -3121,6 +3165,7 @@
   "value": 6,
   "cooldown": 60,
   "bank": false,
+  "keeper": "sister_odessa",
   "insured": false,
   "payroll": false
  },
@@ -3132,6 +3177,7 @@
   "value": 110,
   "cooldown": 14,
   "bank": false,
+  "keeper": "remy_thibodeaux",
   "insured": true,
   "payroll": true
  },
@@ -3143,6 +3189,7 @@
   "value": 515,
   "cooldown": 28,
   "bank": false,
+  "keeper": "",
   "insured": false,
   "payroll": false
  },
@@ -3154,6 +3201,7 @@
   "value": 0,
   "cooldown": 14,
   "bank": false,
+  "keeper": "axel_larsen",
   "insured": false,
   "payroll": true
  },
@@ -3165,6 +3213,7 @@
   "value": 923,
   "cooldown": 42,
   "bank": false,
+  "keeper": "",
   "insured": false,
   "payroll": false
  },
@@ -3176,6 +3225,7 @@
   "value": 280,
   "cooldown": 28,
   "bank": true,
+  "keeper": "silas_crane",
   "insured": false,
   "payroll": false
  },
@@ -3187,6 +3237,7 @@
   "value": 92,
   "cooldown": 30,
   "bank": false,
+  "keeper": "clem_yoder",
   "insured": false,
   "payroll": false
  },
@@ -3198,6 +3249,7 @@
   "value": 9,
   "cooldown": 14,
   "bank": false,
+  "keeper": "lena_ostrander",
   "insured": false,
   "payroll": false
  },
@@ -3209,6 +3261,7 @@
   "value": 0,
   "cooldown": 60,
   "bank": false,
+  "keeper": "josiah_pike",
   "insured": false,
   "payroll": false
  },
@@ -3220,6 +3273,7 @@
   "value": 0,
   "cooldown": 60,
   "bank": false,
+  "keeper": "june_hadley",
   "insured": false,
   "payroll": false
  },
@@ -3231,6 +3285,7 @@
   "value": 60,
   "cooldown": 14,
   "bank": false,
+  "keeper": "",
   "insured": false,
   "payroll": false
  },
@@ -3242,6 +3297,7 @@
   "value": 58,
   "cooldown": 14,
   "bank": false,
+  "keeper": "roscoe_finn",
   "insured": false,
   "payroll": false
  },
@@ -3253,6 +3309,7 @@
   "value": 10,
   "cooldown": 30,
   "bank": false,
+  "keeper": "wes_tolliver",
   "insured": false,
   "payroll": false
  },
@@ -3264,6 +3321,7 @@
   "value": 16,
   "cooldown": 14,
   "bank": false,
+  "keeper": "sparks_delgado",
   "insured": false,
   "payroll": false
  },
@@ -3275,6 +3333,7 @@
   "value": 1665,
   "cooldown": 28,
   "bank": true,
+  "keeper": "leland_frye",
   "insured": true,
   "payroll": false
  },
@@ -3286,6 +3345,7 @@
   "value": 215,
   "cooldown": 14,
   "bank": false,
+  "keeper": "dixie_rowe",
   "insured": false,
   "payroll": false
  },
@@ -3297,6 +3357,7 @@
   "value": 0,
   "cooldown": 14,
   "bank": false,
+  "keeper": "jack_rusk",
   "insured": false,
   "payroll": true
  },
@@ -3308,6 +3369,7 @@
   "value": 17,
   "cooldown": 7,
   "bank": false,
+  "keeper": "birdie_malone",
   "insured": false,
   "payroll": false
  },
@@ -3319,6 +3381,7 @@
   "value": 26,
   "cooldown": 14,
   "bank": false,
+  "keeper": "pearl_washington",
   "insured": false,
   "payroll": false
  },
@@ -3330,6 +3393,7 @@
   "value": 60,
   "cooldown": 14,
   "bank": false,
+  "keeper": "royce_caldwell",
   "insured": false,
   "payroll": true
  },
@@ -3341,6 +3405,7 @@
   "value": 14,
   "cooldown": 30,
   "bank": false,
+  "keeper": "vesper_tull",
   "insured": false,
   "payroll": false
  },
@@ -3352,6 +3417,7 @@
   "value": 22,
   "cooldown": 7,
   "bank": false,
+  "keeper": "nora_lyle",
   "insured": false,
   "payroll": false
  },
@@ -3363,6 +3429,7 @@
   "value": 10,
   "cooldown": 9,
   "bank": false,
+  "keeper": "earl_dunaway",
   "insured": false,
   "payroll": false
  },
@@ -3374,6 +3441,7 @@
   "value": 18,
   "cooldown": 14,
   "bank": false,
+  "keeper": "zeke_malloy",
   "insured": false,
   "payroll": false
  },
@@ -3385,6 +3453,7 @@
   "value": 65,
   "cooldown": 21,
   "bank": false,
+  "keeper": "ola_benton",
   "insured": true,
   "payroll": false
  },
@@ -3396,6 +3465,7 @@
   "value": 17,
   "cooldown": 30,
   "bank": false,
+  "keeper": "grace_brown",
   "insured": false,
   "payroll": false
  },

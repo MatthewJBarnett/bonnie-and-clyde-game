@@ -49,6 +49,9 @@ def _hidden(P, N, trees, far=.045, start=-.002):
     h = np.zeros(len(P), bool)
     for t in trees: h |= t.ray(P + N * start, N, far)[1] >= 0
     return h
+def _whole(F, hid, share=.55):
+    """straps, pockets and buttons that are mostly covered go altogether"""
+    n = len(hid); e = edges(F); _, c = connected_components(sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)), directed=False); k = np.bincount(c); h = np.bincount(c, weights=hid.astype('f8')); return hid | ((h / np.maximum(k, 1) > share)[c] & (k[c] < 1500))
 def _keep(F, hid, n, grow=2):
     """faces to keep: a margin of hidden points round everything visible stays"""
     vis = ~hid
@@ -72,7 +75,7 @@ def outfit(D, size=1024, ao=True):
         if fn in ('trousers', 'overalls') and sho and not opt.get('boots'): X = rest_on(X, G, sho[0])
         worn.append((g, G, Tree(X, G.F), vnormals(X, G.F), X, opt, fn))
     for k, (g, G, t, N, X, opt, fn) in enumerate(worn): # what lies under later layers goes
-        later = [w[2] for w in worn[k + 1:] if w[6] not in ('shoes', 'suspenders', 'gunbelt')]; hid = _hidden(X, N, later, .07, -.022) if later and fn != 'shoes' else np.zeros(len(X), bool); keep = _keep(G.F, hid, len(X)) if hid.any() else np.ones(len(G.F), bool)
+        later = [w[2] for w in worn[k + 1:] if w[6] not in ('shoes', 'suspenders', 'gunbelt')]; hid = _hidden(X, N, later, .09, -.045 if fn in ('overalls', 'suspenders') else -.022) if later and fn != 'shoes' else np.zeros(len(X), bool); hid = _whole(G.F, hid) if hid.any() else hid; keep = _keep(G.F, hid, len(X)) if hid.any() else np.ones(len(G.F), bool)
         if fn == 'shoes': tr = [w[2] for w in worn if w[6] in ('trousers', 'overalls')]; hid = _hidden(X, N, tr, .06) | (X[:, 2] > .125 * p.height / 1.75) if tr else hid; keep = _keep(G.F, hid, len(X), 1) if hid.any() else keep
         out.append((g, G, X, N, keep, opt, fn))
     S = flesh(); hid = _hidden(p.co, bN, [w[2] for w in worn], .10, -.022); top_ = max([o[1].get('top', 0) for o in out if o[6] == 'shoes'] + [0]); keepb = _keep(S.F, hid, len(p.co), 1)

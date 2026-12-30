@@ -7,56 +7,56 @@
 
 // Content/Data/minds.json, residents.json and locations.json as BCMind::FCore wants them. The sums for residents are those of fromResident in _engine.mjs.
 
-namespace
+namespace BCMindJson
 {
 	using FJson = TSharedPtr<FJsonObject>;
 
-	FString Str(const FJson& From, const TCHAR* Field)
+	inline FString Str(const FJson& From, const TCHAR* Field)
 	{
 		FString Out;
 		From->TryGetStringField(Field, Out);
 		return Out;
 	}
 
-	FName Id(const FJson& From, const TCHAR* Field)
+	inline FName Id(const FJson& From, const TCHAR* Field)
 	{
 		const FString Text = Str(From, Field);
 		return Text.IsEmpty() ? FName() : FName(*Text);
 	}
 
-	double Num(const FJson& From, const TCHAR* Field, double Default = 0.0)
+	inline double Num(const FJson& From, const TCHAR* Field, double Default = 0.0)
 	{
 		double Out = Default;
 		From->TryGetNumberField(Field, Out);
 		return Out;
 	}
 
-	int32 Whole(const FJson& From, const TCHAR* Field)
+	inline int32 Whole(const FJson& From, const TCHAR* Field)
 	{
 		return FMath::RoundToInt32(Num(From, Field));
 	}
 
-	bool Flag(const FJson& From, const TCHAR* Field)
+	inline bool Flag(const FJson& From, const TCHAR* Field)
 	{
 		bool bOut = false;
 		From->TryGetBoolField(Field, bOut);
 		return bOut;
 	}
 
-	TArray<FString> Strings(const FJson& From, const TCHAR* Field)
+	inline TArray<FString> Strings(const FJson& From, const TCHAR* Field)
 	{
 		TArray<FString> Out;
 		From->TryGetStringArrayField(Field, Out);
 		return Out;
 	}
 
-	FJson Sub(const FJson& From, const TCHAR* Field)
+	inline FJson Sub(const FJson& From, const TCHAR* Field)
 	{
 		const FJson* Found = nullptr;
 		return From->TryGetObjectField(Field, Found) ? *Found : FJson();
 	}
 
-	BCMind::FWant Want(const FJson& From)
+	inline BCMind::FWant Want(const FJson& From)
 	{
 		BCMind::FWant Out;
 		if (From.IsValid())
@@ -68,7 +68,7 @@ namespace
 		return Out;
 	}
 
-	void Wants(const FJson& From, const TCHAR* Field, const TCHAR* Inner, TArray<BCMind::FWant>& Out)
+	inline void Wants(const FJson& From, const TCHAR* Field, const TCHAR* Inner, TArray<BCMind::FWant>& Out)
 	{
 		const TArray<TSharedPtr<FJsonValue>>* Values = nullptr;
 		if (From->TryGetArrayField(Field, Values))
@@ -85,7 +85,7 @@ namespace
 	}
 
 	/** {key: number} in the order of the file. */
-	void Pairs(const FJson& From, const TCHAR* Field, TArray<TPair<FName, double>>& Out)
+	inline void Pairs(const FJson& From, const TCHAR* Field, TArray<TPair<FName, double>>& Out)
 	{
 		const FJson Object = Sub(From, Field);
 		if (Object.IsValid())
@@ -101,7 +101,7 @@ namespace
 		}
 	}
 
-	int32 Things(const TArray<FString>& Names)
+	inline int32 Things(const TArray<FString>& Names)
 	{
 		int32 Out = 0;
 		for (const FString& Name : Names)
@@ -114,6 +114,7 @@ namespace
 
 bool UBCMindSubsystem::LoadContent()
 {
+	using namespace BCMindJson;
 	UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
 	if (!Data)
 	{
@@ -217,6 +218,7 @@ bool UBCMindSubsystem::LoadContent()
 
 void UBCMindSubsystem::AddPeople()
 {
+	using namespace BCMindJson;
 	UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
 	if (!Data)
 	{

@@ -8,7 +8,7 @@ Beside it, `docs/LEGEND.md` decides what people *know and say*. Ripples is what 
 
 ## Three of them, as a player lives them
 1. You take the pay box of the lead mine on a Friday. Some days later, for no reason you can see, the paper says the union has opened a kitchen. Two weeks after that a man with a mattress on his back asks for a lift. He had a blue house with a step he made. He says: "If I met them I would not hit them. I would ask what they bought."
-2. A shot goes wide in Gibsland. The next noon five men stand round a coffin looking for a sixth, and you are the first strong person on the road. Lucien Rideau hauled for the cafe and was never late. You may take the handle.
+2. A shot goes wide in Gibsland. The next noon five men stand round a coffin looking for a sixth, and you are the first strong person on the road. Otis Merriwether hauled for the cafe and was never late. You may take the handle.
 3. You gave a laundress some money and forgot it. Eight days on, a woman on a ladder is painting a very large letter D. "I would know them again, I said. And here I am talking, and I have not even looked down."
 
 ## The web
@@ -18,7 +18,7 @@ Beside it, `docs/LEGEND.md` decides what people *know and say*. Ripples is what 
 | Places | 69, from `locations.json`, with their takings from `shops.json` | money in hand 0 to 1, owner, whether losses are insured, whether the wages of others are in the safe |
 | Families | 25, with invented names | a purse, one job, one store that gives credit, some a bank |
 | Things | 11: watch, gun, coat, car, medicine, numbered bills, collection plate, burnt ledger, a story, a pie plate, a guard's job | whose hands they are in, by hours after the deed |
-| Returns | 46 scenes in 7 kinds: wages, savings, docked, death, gift, object, renewal | when, where, tone, how plainly the link can be seen |
+| Returns | 56 scenes in 9 kinds: wages, savings, docked, death, gift, object, renewal, blood, care | when, where, tone, how plainly the link can be seen |
 
 Every night at four, money flows: employer to family, family to store, store to family on the book, church to whoever has nothing.
 A family is *fine, short, owing, gone* (the house is lost), *settled* somewhere else, *bereaved, kin* (somebody of theirs has taken over), or *lifted* (better off than before).
@@ -27,9 +27,32 @@ A family is *fine, short, owing, gone* (the house is lost), *settled* somewhere 
 A robbed shop earns less and pays its people less. Families without wages buy on the book, and that costs the store a little: the second ring. The third ring is a soup kitchen and a line in the paper.
 **How it shrinks and ends.** Each night a place gets back 10% of what is missing, 17% if insured. After five nights on the floor, or 60 to 120 hours after a fire or a death, somebody else takes it over with fresh money. A family that lost its house has settled elsewhere after two to three weeks and stays part of the world. The dead stay dead; after 8 to 13 days a brother, sister or widow does the work. The poorest always get help. Nothing here feeds itself.
 
+## What people do about robbers: *care*
+A robbed place keeps less money about, and its neighbours a little less: 30% of the usual at the least. It fades within weeks. The first robbery pays in full; the fourth on one street hardly does.
+- Shops: ten dollars in the till and a letter to the robbers, cheques, eggs, a hen worth sixty cents. The mine pays by cheque.
+- Banks: the cash goes to Dallas at noon, by a different door each day, once in a church organ. A clerk sleeps on what is left.
+- **Numbered notes**: once a district is careful, somebody copies out the numbers of large notes. For ten days a doer who spends $3 or more may be noticed by a shopkeeper with a list. He rings the sheriff, through `IBCWordInterface`, with no name and no face. (Dye in the money is an invention of the sixties, so there is none.)
+
+## Whose county is it? The first hour
+Blood and care of a district are 0 to 1, rise with killings and robberies, fade in days, and are heard before they are read. People within earshot say a line every five to nine minutes: what has happened, never who. In twenty worlds, after one hour of play (`_sim.mjs --first`):
+| Crew | What an attentive player has met | How often, median minute |
+|---|---|---|
+| gentle | neighbours talking of somebody's good luck | 14 of 20, minute 24 |
+| greedy | paper: tills kept empty; talk of shoes full of coins; a scene of it | 20, minute 17; 16, minute 40; 9, minute 43 |
+| kills everybody met | paper: streets empty by eight; guards; "Bar it, and put the chair under it"; an undertaker working out of doors who measures you by eye | 20, minute 17; 20, minute 17; 20, minute 24; 15, minute 34 |
+| six at their worst | all of both | 20, by minute 34 |
+None of the killer's signs appeared in any world of the gentle or the normal crew. The model assumes that somebody is near enough to be heard. `GetMood(where)` lets the crowd join in: thinner streets after dark, people in pairs.
+
+## One person, one name
+- **Successors are made here and nowhere else**: `GetStandIn` gives name, sex, kin, first words, looks and an id of their own (`after_<resident>_<n>`). BCLife gives them the body and the day of the resident, the minds (`FCore::StandIn`) their wants under that same id.
+- **A counter has one keeper.** Where a resident lives, a robbery only costs them money. Where one has died, the new owner *is* the successor. Only places without a resident get an owner with a new name.
+- **The name of a dead stranger** decides who grieves. Somebody known by name keeps it. Otherwise the record asks `NameVictim`: Wendell Ames, who drove the ice wagon, and his brother comes for the horse. Those eight names, with a line each, are on the record's own list too (`src/content/legend/names.js`), so it is one name in the papers, the songs and at the graveside, whichever way it was chosen. Nobody of them dies twice. Any other name from the list has no family here.
+- Crimes of others (`bOthers`) empty a till like any other. They never come back to the players.
+- `_lint.mjs` fails when a name here is also in residents or minds, or when one of the eight is missing from the list of the dead.
+
 ## How a return picks its moment
 - **A budget.** One at a time. The first after half an hour of *play*, then 50 to 100 minutes apart. Sleeping for a week does not bring four strangers to the door.
-- **Which.** Only what is true now, whose time has come (20 hours to 17 days after the deed, by return), not older than 45 days, near where a player is. Then the plainest link wins; people before things; not the same kind twice running; the same deed or the same tone twice only when there is nothing else; kinds seen often fall back.
+- **Which.** Only what is true now, whose time has come (20 hours to 17 days after the deed, by return), not older than 45 days, near where a player is. Then the plainest link wins; people before things; what the county is living through, killings or robberies, before the rest; not the same kind twice running; the same deed or the same tone twice only when there is nothing else; kinds seen often fall back.
 - **How.** The chosen return raises one flag, `rip_<id>`. Its scene is an ordinary encounter that waits for this flag, so weather, hour, calm and distance are the encounter director's work. Not met within 12 game hours: withdrawn, another gets a turn.
 - **Never explained.** The scene has one thing only you can recognise: which drawer, the chip in the grip, "thank you". No message, no journal entry, no "they will remember that". At the very end of the story the last page lists what came of it, a sentence each (`GetEpilogue`).
 
@@ -45,7 +68,7 @@ A robbed shop earns less and pays its people less. Families without wages buy on
 | Half of the doors open | More shut than that for 12 hours: the one shut longest opens |
 | Something worth robbing | Nothing left: after 36 hours a modest safe is full again, at most every 60 hours. Never the big one: that keeps its 14 to 42 days |
 | Somebody to talk to | Every resident who can die has a written successor with a name and a first line, after 3 to 6 days; after 4 hours if fewer than three are left. After the successor come strangers who answered the advertisement, without end |
-| Missions | Successors take over what the dead had promised. No side mission is lost by a death. The six residents marked `essential` (the Barrows, Mrs. Parker, the Methvins, Hamer) have no successor and must not die; **nothing in the code enforces that yet** |
+| Missions | Successors take over what the dead had promised. No side mission is lost by a death. The six residents marked `essential` (the Barrows, Mrs. Parker, the Methvins, Hamer) have no successor; BCLife knocks them out instead, and they lie in bed for two days |
 | Prices | At most 125% for food somewhere in the district; the economy caps all of them at 190%. One counter is 15% cheaper while a district is hungry |
 | Guards | After much fear, three places hire one for five days. Then they are let go, and one of them asks you whether anybody might rob a feed store |
 | Families | At most two of a district have lost their house, and two are in mourning, at any time. The rest are held up by neighbours |
@@ -58,18 +81,18 @@ A car is always there: traffic is not part of the web. Work means missions, enco
 | Crew | Robberies, dead | Food, fuel, doctor or guns missing, longest | Nothing to rob in a district, longest | Named people, worst moment | Doors open at noon, worst | Returns | Ordinary again, days after they stop |
 |---|---|---|---|---|---|---|---|
 | gentle | 26, 0 | 0 h | 0 h | all | 80% | 8: gifts and things | 0 |
-| normal, two players | 79, 35 | 0 h | 33 h | 11 | 40% | 10, all tones | 12 |
-| greedy, two players | 224, 24 | 2 h | 59 h | 11 | 40% | 11: wages, savings, deaths | 15 |
-| kills everybody met | 59, 1,957 | 3 h | 6 h | nobody for 2 h | 20% | 8: deaths, things, renewal | 5 |
-| six at their worst | 353, 5,304 | 3 h | 78 h | nobody for 3 h | 20% | 9, mostly deaths | 16 |
+| normal, two players | 74, 36 | 0 h | 57 h | 11 | 40% | 11, all tones | 7 to 12 |
+| greedy, two players | 215, 21 | 2 h | 59 h | 11 | 40% | 12: care, wages, things | 10 to 20 |
+| kills everybody met | 52, 1,969 | 3 h | 8 h | nobody for 2 h | 40% | 11: blood, deaths, things | 5 to 17 |
+| six at their worst | 357, 5,318 | 3 h | 69 h | nobody for 2 h | 40% | 9: blood, deaths, things | 16 to 22 |
 
 The same crews **without** Ripples, under the rules as they are today: killing everybody ends 107 of the 115 missions that a resident gives. Six at their worst leave Joplin with nothing to rob for 1,213 of 1,440 hours, Kilgore for 1,370, and the four needs missing in the Red River roads for 2,611 hours added together. With Ripples no mission is lost, by anybody.
-Eight other seeds, and two of a whole year: longest need 3 hours, nobody to talk to 5 hours, food at most 118%, nothing to rob 59 hours, and 114 hours in one district for six at their worst. A return was never followed by one of its kind. Ordinary again after 3 to 26 days.
+Other seeds and two of a whole year: longest need 6 hours, nobody to talk to 4 hours, food at most 118%, nothing to rob 59 hours, and up to 118 hours in one district for six at their worst. A return was never followed by one of its kind.
+**Takings** against a world without Ripples, 24 seeds: normal 8% less, greedy pair 18% less, six at their worst 6% less. This needs `GetTakeFactor` in the economy (`INTEGRATION.md`); until then safes fill again and nobody keeps less, and six earn about half as much again.
 Weak points, said plainly:
-- More doors stay open to rob, and safes fill again: over eight seeds a greedy pair earns 10% more than without Ripples, and six at their worst 51% more. `robEvery` and `minRob` turn it down.
-- "Things" make up 35 to 50% of the returns, because every crew leaves some behind. More scenes of the other kinds change that.
-- There are 46 returns. A crew that plays for a hundred hours has met most of those its style can cause; then only the slow part goes on.
-`--parity=<file>` writes every step and result of three runs, for a program that feeds them to `BCRippleWeb.cpp`. Last time: 20,800 steps, no difference. Ninety days with six players take 0.06 s in C++.
+- "Things" make up a third of the returns, half for a gentle crew, because every crew leaves some behind. More scenes of the other kinds change that.
+- There are 56 returns. A crew that plays for a hundred hours has met most of those its style can cause; then only the slow part goes on.
+`--parity=<file>` writes every step and result of three runs, for a program that feeds them to `BCRippleWeb.cpp`. Last time: 20,900 steps, no difference. Ninety days with six players take 0.06 s in C++.
 
 ## Files
 | | |
@@ -83,12 +106,12 @@ Weak points, said plainly:
 | `BCRippleSubsystem` | server: hears deeds, keeps the clock and the floors, carries out orders, saves (`ripples`) |
 | `BCRippleStateComponent`, `BCRippleInterface.h` | what every machine may know: successors, new owners, the last page |
 
-**Deeds** come from `IBCRecordInterface` when it is there (robberies, killings, pockets, hostages), else from events. Gifts, cars, sold guns, burnt books and dead residents always come from events. Fires are seen in the state of the place.
+**Deeds** come from `IBCRecordInterface` (robberies, killings, pockets, hostages); without a record nothing starts. Gifts, cars, sold guns, burnt books and dead residents come from events. Fires are seen in the state of the place.
 **Orders** go through what exists: `RestorePlace`, `GuardPlace`, `SetPriceFactor` (never where missions set prices), `PublishStory`, `ResetRobbery`, `SetFlag`. Nothing is repaired or refilled within 120 m of a player, during a robbery, or where a mission holds the place: it waits an hour.
 **A mission never changes the date**, and neither does this: it only looks at the clock. When players sleep for a week it does seven nights.
 
-**Network**: three short lists on the game state, push model, sent when they change and whole to a late joiner. Under 2 KB late in the game, nothing per second.
-**Cost**: one step a second that adds a number; each game hour (each minute) a look at 69 places and 46 returns. Estimate: 0.1 ms once a minute, nothing measurable per frame. **Save**: 5 to 7 KB after 60 days, 13 KB for six at their worst.
+**Network**: four short lists on the game state, push model, sent when they change and whole to a late joiner. Under 2 KB late in the game, nothing per second.
+**Cost**: one step a second that adds a number; each game hour (each minute) a look at 69 places and 46 returns. Estimate: 0.1 ms once a minute, nothing measurable per frame. **Save**: 6 to 7 KB after 60 days, 14 KB for six at their worst.
 **Determinism**: whole hours, one hash, a seed made with the world and saved. The same seed and the same deeds give the same consequences.
 
 ## Console, on the host

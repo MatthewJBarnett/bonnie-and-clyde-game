@@ -31,7 +31,9 @@ class Part:
         return s.dup(M.Translation((2 * x, 0, 0)) @ M.Scale(-1, 4, (1, 0, 0)))
     def copy(s): p = Part(s.me.copy()); p.node, p.lod, p.uv = s.node, s.lod, s.uv; return p
     def drop(s): PARTS.remove(s); return s
-    def xf(s, m): s.me.transform(m); (m.determinant() < 0) and s.me.flip_normals(); return s
+    def xf(s, m):
+        if s.dups: iv = m.inverted(); s.dups = [(m @ a @ iv, nd) for a, nd in s.dups]
+        s.me.transform(m); (m.determinant() < 0) and s.me.flip_normals(); return s
 
 def tobj(me): o = bpy.data.objects.new('t', me); bpy.context.collection.objects.link(o); return o
 def domod(p, typ, **k):

@@ -6,6 +6,7 @@
 #include "BCEventSubsystem.h"
 #include "BCGangSubsystem.h"
 #include "BCLaneGraph.h"
+#include "BCMindSubsystem.h"
 #include "BCNPCCharacter.h"
 #include "BCNPCController.h"
 #include "BCPeopleSubsystem.h"
@@ -750,6 +751,14 @@ void UBCBrainComponent::OnTalkedTo(APawn* By)
 	{
 		// Named residents know the player and have their own things to say.
 		if (Life->TalkTo(Person.Get(), By))
+		{
+			return;
+		}
+	}
+	if (UBCMindSubsystem* Minds = GetWorld()->GetSubsystem<UBCMindSubsystem>())
+	{
+		// Criminals, newcomers, and strangers who are asked twice have a mind of their own.
+		if ((Role == EBCAIRole::Civilian || Role == EBCAIRole::Gunman) && Minds->TalkTo(Person.Get(), By, Talks))
 		{
 			return;
 		}

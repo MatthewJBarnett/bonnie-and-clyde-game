@@ -10,6 +10,7 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCGangSubsystem.h"
+#include "BCMindSubsystem.h"
 #include "BCNPCAnimInstance.h"
 #include "BCNPCController.h"
 #include "BCPeopleSubsystem.h"
@@ -807,7 +808,10 @@ bool ABCNPCCharacter::DoAction(FName Action, APawn* By)
 	const uint32 Purse = BCAI::Hash(static_cast<uint32>(Identity.Seed), 71);
 	const FString Look = Identity.Look.ToString();
 	const int32 Rich = Look.Contains(TEXT("banker")) || Look.Contains(TEXT("gangster")) ? 3400 : Look.Contains(TEXT("hobo")) ? 40 : Look.Contains(TEXT("farmer")) || Look.Contains(TEXT("worker")) ? 420 : 850;
-	const int32 Cents = 15 + static_cast<int32>(Purse % static_cast<uint32>(Rich));
+	const int32 Usual = 15 + static_cast<int32>(Purse % static_cast<uint32>(Rich));
+	// Somebody with a life of their own has what they have saved.
+	const UBCMindSubsystem* Minds = GetWorld()->GetSubsystem<UBCMindSubsystem>();
+	const int32 Cents = Minds && Minds->IsReady() ? Minds->PurseOf(this, Usual) : Usual;
 
 	if (Action == TEXT("talk") && Brain)
 	{

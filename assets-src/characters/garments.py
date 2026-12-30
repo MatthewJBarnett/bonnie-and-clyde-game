@@ -37,7 +37,7 @@ def collar(G, B, stand=.030, fall=.044, point=.072, gap=.10, spread=.020, m=44, 
     if stand > .012: P1 = [r + up * (h * v)[:, None] - o * (lean * h * v)[:, None] + o * .0015 for v in np.linspace(0, 1, 4)]; P.append(grid(np.stack(P1), m, 4, kind, thick=thick, name='band', flip=True))
     t = r + up * h[:, None] - o * (lean * h)[:, None]; ln = mix(fall, point, fr) * k; s = np.sign(np.sin(f)); rows = []
     for v in np.linspace(0, 1, 8): q = t + up * (.0025 * np.sin(min(v * 6, 1) * np.pi / 2)) - up * (ln * v)[:, None] * .93 + o * (out * min(v * 5, 1) + (.30 * ln * v + .0 * fr))[:, None] + np.stack([s * fr * spread * v * k, -fr * .012 * v, 0 * f], 1); rows.append(q)
-    Q = np.stack(rows).reshape(-1, 3); g, w, cc, d = surf(G).near(Q, .08); ok = g >= 0; n = np.zeros_like(Q); n[ok] = nrm((G.N[G.T[g[ok]]] * w[ok][..., None]).sum(1)); sd = ((Q - cc) * n).sum(1); v = np.repeat(np.linspace(0, 1, 8), m); need = .0045 * ss(.25, .6, v); Q = Q + n * np.where(ok & (sd < need), need - sd, 0)[:, None]; P.append(grid(Q, m, 8, kind, thick=thick, name='fall', flip=True)); return P
+    Q = np.stack(rows).reshape(-1, 3); g, w, cc, d = surf(G).near(Q, .08); ok = g >= 0; n = np.zeros_like(Q); n[ok] = nrm((G.N[G.T[g[ok]]] * w[ok][..., None]).sum(1)); sd = ((Q - cc) * n).sum(1); v = np.repeat(np.linspace(0, 1, 8), m); need = .0075 * ss(.06, .40, v); Q = Q + n * np.where(ok & (sd < need), need - sd, 0)[:, None]; P.append(grid(Q, m, 8, kind, thick=thick, name='fall', flip=True)); return P
 def placket(G, B, z0, z1, w=.032, kind=0, x0=0., n=26, off=.0028, buttons=6, br=.0055, bk=2, first=.02, **k):
     z = np.linspace(z1, z0, n); x = np.linspace(-w / 2, w / 2, 5); X, ZZ = np.meshgrid(x0 + x, z); P = [grid(face_on(G, X, ZZ, off), 5, n, kind, thick=.0014, name='placket', **k)]
     if buttons: zb = np.linspace(z1 - first, z0 + .02, buttons); c, nn = on(G, face_on(G, x0 + 0 * zb, zb, off), off + .0012); P += [button(a, b, br, bk) for a, b in zip(c, nn)]
@@ -205,13 +205,18 @@ def _sleeve_buttons(G, B):
         e, w = B.pl['lower_arm_l'] * A(s, 1, 1), B.pl['hand_l'] * A(s, 1, 1)
         for t in (.86, .915, .97): q = e + (w - e) * t + A(s * .02, .08, .05); c, n = on(G, q[None], .001); o.append((c[0], n[0]))
     return o
+def _bodice(B, G, zw):
+    """pressing: takes the hanging folds out of the front between bust and waist"""
+    k = B.k; P = G.P; L = lap(G.F, len(P)); m = ss(zw + .008, zw + .05, P[:, 2]) * ss(B.pl['chest'][2] + .17 * k, B.pl['chest'][2] + .08 * k, P[:, 2]) * ss(.20 * k, .15 * k, np.abs(P[:, 0])) * ss(.05, 0, P[:, 1])
+    for _ in range(45): P = P + (L @ P - P) * (.7 * m)[:, None]
+    f, w, c, d = B.tree.near(P, .1); n = nrm((B.N[B.tree.T[f]] * w[..., None]).sum(1)); s = ((P - c) * n).sum(1); G.P = P + n * np.maximum(.009 - s, 0)[:, None] * (m > 0)[:, None]
 @once
 def dress(kind='day', sleeve='short', long_=.62, collar_='flat', belt=True, full=.012, buttons=6, flare=.30, neck='round', apron=None, tie=None):
     """bodice, waist seam and a skirt cut wide enough to fall in folds"""
     B = ref('female'); k = B.k; t0 = dict(short=.27, elbow=.47, long=.985, puff=.24, none=.05)[sleeve]; zw = B.waist + .015 * k; fl = flare; rows = int(round(long_ / .02)); vee = neck == 'vee'
     B, G = panel('female', t0, zw, full, .020 if sleeve == 'puff' else .013, drop=-.010, scoop=.080 if vee else .020, rows=rows, flare=lambda d: .035 * ss(0, .18, d) + fl * .5 * d, sleeveless=sleeve == 'none', smooth=26, fit=1.1); w = edge_w(G, lambda P: is_neck(B)(P) | ((np.abs(P[:, 0]) > .15 * k) & (arm(B, P)[2] < .11) & (P[:, 2] > (B.hip - .1 if sleeve == 'long' else zw + .05)))); w[np.abs(G.P[:, 2] - zw) < .006] = 1
     if sleeve == 'none': b = np.unique(bound(G.F, 0)); w[b[G.P[b, 2] > zw + .05]] = 1
-    settle(B, G, w, slack(B, 1.03, .985), gap=.005, steps=150, K=(.95, .22, .05)); even_hem(G, G.rows); grain(B, G, 'top'); ps = []; zt = neck_ring(G, B)[0](np.array([0.]))[0][2]
+    settle(B, G, w, slack(B, 1.03, .985), gap=.005, steps=150, K=(.95, .22, .05)); even_hem(G, G.rows); _bodice(B, G, zw); grain(B, G, 'top'); ps = []; zt = neck_ring(G, B)[0](np.array([0.]))[0][2]
     if collar_ == 'flat': ps += collar(G, B, .004, .055, .070, gap=.10, spread=.012, kind=1, out=.004)
     if collar_ == 'point': ps += collar(G, B, .012, .050, .085, gap=.20, spread=.04, kind=1)
     if collar_ == 'high': ps += collar(G, B, .035, .012, .012, gap=.05, spread=0, kind=1)
@@ -232,7 +237,7 @@ def apron(sex='female', bib=True, long_=.50, kind='house', half=False):
     k = ref(sex).k
     if sex == 'female': B = ref(sex); _, S = panel(sex, .10, B.waist + .015 * k, full=.018, smooth=40, fit=1.0, rows=34, flare=lambda d: .045 * ss(0, .16, d) + .20 * d)
     else: B = ref(sex); _, S = panel(sex, .10, B.hip, full=.030, smooth=60, rows=30, flare=lambda d: .02 + .05 * d)
-    zw = B.waist + .02 * k; wv = lambda u, v: (0 * u, -.045 * (2 * u - 1) ** 2 * 0); nu = 31; u, v = np.meshgrid(np.linspace(-1, 1, nu), np.linspace(0, 1, 26)); ww = mix(.125, .205, v ** .7) * k; X = ww * u; ZZ = zw - long_ * k * v + .05 * k * ss(.75, 1, v) * np.abs(u) ** 4; fold = .0035 * np.sin(u * 14 + .6 * np.sin(v * 3)) * ss(.05, .6, v); M = grid(face_on(S, X, ZZ, (.010 + fold).ravel()), nu, 26, 0, thick=.0014, name='main'); c, n = None, None; ps = [band(S, B, zw - .018, zw + .018, .011, 0, name='strings')]
+    zw = B.waist + .02 * k; wv = lambda u, v: (0 * u, -.045 * (2 * u - 1) ** 2 * 0); nu = 31; u, v = np.meshgrid(np.linspace(-1, 1, nu), np.linspace(0, 1, 26)); ww = mix(.125, .205, v ** .7) * k; X = ww * u; ZZ = zw - long_ * k * v + .05 * k * ss(.75, 1, v) * np.abs(u) ** 4; fold = .0035 * np.sin(u * 14 + .6 * np.sin(v * 3)) * ss(.05, .6, v); M = grid(face_on(S, X, ZZ, (.010 + fold).ravel()), nu, 26, 0, thick=.0014, name='main'); c, n = None, None; ps = [band(S, B, zw - .018, zw + .018, .006, 0, name='strings')]
     if bib: ps.append(patch(S, -.105 * k, .105 * k, zw + .01, B.pl['chest'][2] + .13 * k, 0, off=.009, nu=13, nv=13, name='bib', shape=lambda u, v: (-(u - .5) * .03 * v, 0 * u))); ps += straps(S, B, B.pl['chest'][2] + .125 * k, zw, .085 * k, .05, .028, 0, True, .009, clip=None)
     ps.append(patch(S, .03 * k, .15 * k, zw - .24 * k, zw - .11 * k, 0, off=.0135, name='pocket', bag=.005)); q = [Bag(M)] + ps
     for x in (1, -1): cc, nn = path_on(S, [face_on(S, [x * .01], [zw], 0, True)[0], face_on(S, [x * .035], [zw - .10], 0, True)[0], face_on(S, [x * .045], [zw - .30], 0, True)[0]], .012, 14); q.append(ribbon(cc, nn, np.linspace(.014, .032, 14), 4, 0, .0015, name='strings')) 

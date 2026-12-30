@@ -19,6 +19,7 @@
 #include "Interfaces/BCLegendInterface.h"
 #include "Interfaces/BCMinigamesInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
+#include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 
 namespace
@@ -961,7 +962,10 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 		Hands += UBCEconomySubsystem::PlayerOf(Pawn) && FVector::DistSquared(Pawn->GetActorLocation(), By->GetActorLocation()) < FMath::Square(8000.0) ? 1 : 0;
 	}
 	const bool bRecent = Note && Note->LastRobbed >= 0.f && Economy->GetGameHours() - Note->LastRobbed < 45.0 * 24.0;
-	const float Rich = (bRecent ? FMath::Max(0.4f, FMath::Pow(0.85f, static_cast<float>(Note->Level))) : 1.f) * (1.f + 0.1f * FMath::Clamp(Hands - 1, 0, 5)) * UBCEconomySettings::Get().TakeScale;
+	// People who have been robbed, or whose neighbours have, send their money away (docs/RIPPLES.md). What a mission needs is made up below.
+	const IBCRippleInterface* Ripples = IBCRippleInterface::Get(this);
+	const float Kept = Ripples ? Ripples->GetTakeFactor(PlaceId) : 1.f;
+	const float Rich = Kept * (bRecent ? FMath::Max(0.4f, FMath::Pow(0.85f, static_cast<float>(Note->Level))) : 1.f) * (1.f + 0.1f * FMath::Clamp(Hands - 1, 0, 5)) * UBCEconomySettings::Get().TakeScale;
 	double Till = Random.FRandRange(static_cast<float>(Profile->TillLow), static_cast<float>(Profile->TillHigh)) * Rich * (Mode == EBCRobberyMode::Burglary ? 0.45f : 1.f);
 	double Vault = Random.FRandRange(static_cast<float>(bBig ? Profile->PaydayLow : Profile->SafeLow), static_cast<float>(bBig ? Profile->PaydayHigh : Profile->SafeHigh)) * Rich;
 	for (const FBCMark& Mark : Place->Marks)

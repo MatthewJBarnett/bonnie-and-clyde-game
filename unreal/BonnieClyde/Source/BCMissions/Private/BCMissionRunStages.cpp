@@ -9,6 +9,7 @@
 #include "BCMissionWorld.h"
 #include "BCMissionsComponent.h"
 #include "Engine/World.h"
+#include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCAIInterface.h"
@@ -1843,6 +1844,10 @@ void ABCMissionRun::StartGame(const FBCStageDef& Stage)
 	{
 		return;
 	}
+	if (const FName Wired = GetWiredCar(Stage); !Wired.IsNone())
+	{
+		Request.Target = FindActor(Wired);
+	}
 	if (!Stage.At.Mark.IsNone())
 	{
 		// At the thing itself, turned towards whoever works on it.
@@ -1903,7 +1908,26 @@ bool ABCMissionRun::TickMinigame(const FBCStageDef& Stage, float DeltaSeconds)
 		// Lines first, then the cards.
 		if (Clock > 0.5f && ((Queue.IsEmpty() && !bTalking) || Clock > 10.f) && IsAnyoneAble())
 		{
-			if (Stage.At.IsSet())
+			const FName Wired = GetWiredCar(Stage);
+			const FBCMissionSlot* Car = FindSlot(Wired);
+			if (Car && Car->State != FBCMissionSlot::EState::Lost && Car->State != FBCMissionSlot::EState::Gone)
+			{
+				// Under the dashboard of that car, not in the air.
+				double Gap = 0.0;
+				APawn* Thief = Car->Actor.IsValid() ? NearestPerson(Car->Actor->GetActorLocation(), &Gap) : nullptr;
+				if (!Thief || Gap > 3.5 * Metre)
+				{
+					if (Markers.IsEmpty())
+					{
+						MarkKey(Wired, EBCMarkerKind::Vehicle, FString());
+					}
+					return false;
+				}
+				UsedBy = Thief;
+				Goal = Car->Actor->GetActorLocation();
+				ClearMarkers();
+			}
+			else if (Stage.At.IsSet())
 			{
 				// The door or the safe is somewhere: whoever comes to it first does the work.
 				if (!IsArrived(Goal, FMath::Max(1.9f, Stage.Radius), false, true))

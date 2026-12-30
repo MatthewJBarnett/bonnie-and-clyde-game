@@ -93,7 +93,8 @@ namespace BCMind
 			for (const FFeeling& F : M.Feel)
 			{
 				const FFeeling* First = M.FeltFirst.FindByPredicate([&F](const FFeeling& X) { return X.Id == F.Id; });
-				if (FMath::Abs(F.V - (First ? First->V : 0.0)) >= 10.0)
+				// Acquaintance is not worth a line; friends, enemies and whatever a player has done are.
+				if (FMath::Abs(F.V - (First ? First->V : 0.0)) >= (M.bBound ? 40.0 : 24.0))
 				{
 					Out += FString::Printf(TEXT("%s:%d,"), *F.Id.ToString(), Fl(F.V + .5));
 				}
@@ -111,6 +112,10 @@ namespace BCMind
 			Out += TEXT("|");
 			for (const FTry& X : M.Tries)
 			{
+				if (X.Bad <= 0.0 && Now - X.Last > 480.0)
+				{
+					continue;
+				}
 				Out += FString::Printf(TEXT("%s:%d:%d:%s,"), *Methods[X.Method].Id.ToString(), Fl(X.N), Fl(X.Bad + .5), *Tenth(X.Last));
 			}
 			Out += TEXT("|");
@@ -127,7 +132,7 @@ namespace BCMind
 			for (int32 Index = 0; Index < M.Log.Num(); ++Index)
 			{
 				const FEntry& E = M.Log[Index];
-				if (E.Weight >= 60 || Index >= M.Log.Num() - 3)
+				if (M.bBound ? Index >= M.Log.Num() - 1 : E.Weight >= 70 || Index >= M.Log.Num() - 3)
 				{
 					Out += FString::Printf(TEXT("%d:%s:%s:%s:%d:%s:%d,"), Fl(E.Hours), *E.Id.ToString(), *E.Other, *IdText(E.Place), E.M, *IdText(E.Ambition), E.Extra);
 				}

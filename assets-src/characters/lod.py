@@ -12,7 +12,7 @@ def lighter(m, share, keep=None):
     """m from split(); share of the triangles to keep; keep = importance of each point (1 = usual)"""
     P, N, T, u, W, mo, twin = m; want = int(len(T) * share)
     if share >= .995 or len(T) < 60: return m
-    p = np.ascontiguousarray(P - P.mean(0), 'f4') * 10; q = np.ascontiguousarray(u, 'f4'); l = np.ascontiguousarray(twin, 'u1'); i = np.ascontiguousarray(np.ones(len(P)) if keep is None else keep, 'f4'); t = np.ascontiguousarray(T, 'i4').copy(); g = lambda a, c: a.ctypes.data_as(ct.POINTER(c)); n = _lib().simplify(len(P), g(p, ct.c_float), g(q, ct.c_float), g(l, ct.c_ubyte), g(i, ct.c_float), len(t), g(t, ct.c_int), want); t = t[:n]; ids, inv = np.unique(t, return_inverse=True); return P[ids], N[ids], inv.reshape(-1, 3), u[ids], W[ids], {k: v[ids] for k, v in mo.items()}, twin[ids]
+    p = np.ascontiguousarray(P - P.mean(0), 'f4') * 10; q = np.ascontiguousarray(u, 'f4'); l = np.ascontiguousarray(twin, 'u1'); i = np.ascontiguousarray(np.ones(len(P)) if keep is None else keep, 'f4'); t = np.ascontiguousarray(T, 'i4').copy(); g = lambda a, c: a.ctypes.data_as(ct.POINTER(c)); nn = np.ascontiguousarray(N, 'f4'); n = _lib().simplify(len(P), g(p, ct.c_float), g(q, ct.c_float), g(nn, ct.c_float), g(l, ct.c_ubyte), g(i, ct.c_float), len(t), g(t, ct.c_int), want); t = t[:n]; ids, inv = np.unique(t, return_inverse=True); return P[ids], N[ids], inv.reshape(-1, 3), u[ids], W[ids], {k: v[ids] for k, v in mo.items()}, twin[ids]
 def thin(m, share, wider=1.):
     """strips of hair: whole strips go, the others get wider"""
     P, N, T, u, W, mo, tw = m

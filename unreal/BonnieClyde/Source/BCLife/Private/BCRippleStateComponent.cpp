@@ -101,7 +101,7 @@ bool UBCRippleStateComponent::GetStandIn(FName ResidentId, FBCStandIn& Out) cons
 	}
 	const uint32 Own = FBCRippleWeb::Hash(Seed ^ BCLife::HashName(ResidentId), State->Generation);
 	Out.Resident = ResidentId;
-	Out.Id = FName(*FString::Printf(TEXT("%s_next_%d"), *ResidentId.ToString(), static_cast<int32>(State->Generation)));
+	Out.Id = FName(*FString::Printf(TEXT("after_%s_%d"), *ResidentId.ToString(), static_cast<int32>(State->Generation)));
 	Out.Generation = State->Generation;
 	Out.Seed = static_cast<int32>(Own & 0x7FFFFFFFu) | 1;
 	Out.bHere = BCLife::TotalHours(this) >= State->Due;

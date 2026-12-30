@@ -25,10 +25,15 @@ STAGE = ('type objective say failIf spawn remove onDone onFail failGoto failMess
 MISSION = ('id title date chapter crew theme blurb epilogue kind auto news giver requires setup where weight cooldownHours once minDay spawn stages rewards medals').split()
 TYPES = ('goto cutscene dialogue choice enter steal deliver collect eliminate defend escape lose chase follow escort destroy rob race minigame survive wait interact photograph sneak '
          'hold_up rescue buy plant switch label jump ending').split()
+# opts of a minigame: what UBCMinigameServiceComponent::ReadOptions and the runner understand
+OPTIONS = ('difficulty time timeLimit stake hands rounds edge count tempo laps label title weapon target scramble song theme targets species mode subject text lines opponent opponents at location vehicle '
+           'brawl words').split()
+GAMES = 'safecrack lockpick hotwire poker dice arm_wrestle race shooting_gallery fishing photo sax poem'.split()
+CLIPS = 'die_back die_front sleep sit dance crawl run walk cower talk wave point hands_up work write idle'.split()
 FAILS = 'dead vehicleDestroyed heatAbove distance detected kills character'.split()
 
 
-def check_mission(m, locations, cast, ids, encounter):
+def check_mission(m, locations, cast, ids, encounter, known=None):
     """The same rules as FBCMissionDef::Check and the parser in BCMissionDef.cpp."""
     bad = []
     who = m.get('id', '?')
@@ -135,7 +140,22 @@ def check_mission(m, locations, cast, ids, encounter):
             fields(i, 'cam', shot.get('cam') or {}, ['at', 'look', 'from', 'move', 'fov'])
             place(i, (shot.get('cam') or {}).get('at'))
             place(i, (shot.get('cam') or {}).get('look'))
+        if kind == 'minigame':
+            opts = s.get('opts') or {}
+            fields(i, 'opts', opts, OPTIONS)
+            if s.get('game') not in GAMES:
+                say(i, f"no minigame {s.get('game')}")
+            for what, name in (('song', opts.get('song')), ('poem', opts.get('theme') and 'poem_' + opts['theme'])):
+                if known and name and name not in known['games']:
+                    say(i, f'no {what} called {name}: something else would be played')
+            if opts.get('species') and known and opts['species'] not in known['games']:
+                say(i, 'no fish called ' + opts['species'])
+        for item in [s.get('item') if kind == 'buy' else None] + [q.get('item') for q in s.get('spawn') or []]:
+            if known and item and item not in known['items']:
+                say(i, 'no item called ' + item)
         for mark in s.get('place') or []:
+            if mark.get('clip') and mark['clip'] not in CLIPS:
+                say(i, 'no movement called ' + mark['clip'])
             fields(i, 'place', mark, ['key', 'at', 'face', 'clip'])
             place(i, mark.get('at'))
             place(i, mark.get('face'))
@@ -200,8 +220,11 @@ def check_data(folder):
     cast = {c['id'] for c in read('cast')}
     missions, encounters = read('missions'), read('encounters')
     ids = {m.get('id') for m in missions}
-    bad = [t for m in missions for t in check_mission(m, locations, cast, ids, False)]
-    bad += [t for m in encounters for t in check_mission(m, locations, cast, ids, True)]
+    known = dict(games={g['id'] for g in read('minigames')}, items={i['id'] for i in read('items')})
+    if not known['items'] or not known['games']:
+        known = None
+    bad = [t for m in missions for t in check_mission(m, locations, cast, ids, False, known)]
+    bad += [t for m in encounters for t in check_mission(m, locations, cast, ids, True, known)]
     return len(missions), len(encounters), bad
 
 

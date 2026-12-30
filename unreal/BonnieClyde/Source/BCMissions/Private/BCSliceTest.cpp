@@ -401,8 +401,8 @@ void FBCSliceBot::TickFriend(double Real)
 		int32 Lag = 50;
 		FParse::Value(FCommandLine::Get(), TEXT("BCLag="), Lag);
 		const FString Arguments = FString::Printf(
-			TEXT("\"%s\" 127.0.0.1?Cast=bonnie -game -BCGuest -BCSkipTitle -PktLag=%d -PktIncomingLagMin=%d -PktIncomingLagMax=%d -PktLoss=1 -unattended -nosound -nosplash %s -abslog=\"%s\" -ExecCmds=\"Automation RunTests %s;Quit\""),
-			*FPaths::ConvertRelativePathToFull(FPaths::GetProjectFilePath()), Lag, Lag, Lag,
+			TEXT("\"%s\" 127.0.0.1?Cast=%s -game -BCGuest -BCSkipTitle -PktLag=%d -PktIncomingLagMin=%d -PktIncomingLagMax=%d -PktLoss=1 -unattended -nosound -nosplash %s -abslog=\"%s\" -ExecCmds=\"Automation RunTests %s;Quit\""),
+			*FPaths::ConvertRelativePathToFull(FPaths::GetProjectFilePath()), Course == EBCSliceWay::Opening ? TEXT("clyde") : TEXT("bonnie"), Lag, Lag, Lag,
 			FApp::CanEverRender() ? TEXT("-windowed -ResX=960 -ResY=540 -WinX=200 -WinY=300") : TEXT("-nullrhi"),
 			*FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Logs/SliceGuest.log")), *TestName);
 		GuestGame = FPlatformProcess::CreateProc(FPlatformProcess::ExecutablePath(), *Arguments, true, false, false, nullptr, 0, nullptr, nullptr);
@@ -440,6 +440,11 @@ void FBCSliceBot::TickOffer()
 			Say(true, FString::Printf(TEXT("the story begins by itself after %.0f s"), Clock() - Since));
 			const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Mine());
 			Say(Body && Body->GetCastId() == TEXT("bonnie"), TEXT("the player is Bonnie"));
+			if (bTwo)
+			{
+				Say(Taken->Members.Num() > 1, TEXT("the friend who came late is in the story too"));
+				Say(Cast<IBCCharacterInterface>(Taken->FindActor(TEXT("clyde"))) != nullptr, TEXT("there is a Clyde, and the friend plays him"));
+			}
 			Stage = INDEX_NONE;
 			StageSince = Clock();
 			Go(EPhase::Mission);
@@ -1083,7 +1088,7 @@ void FBCSliceBot::PlayRace(const ABCMissionRun& Now)
 	if (!bCompanySeen && Course == EBCSliceWay::Opening && T > 8.0)
 	{
 		bCompanySeen = true;
-		const APawn* Theirs = BCMissionWorld::VehicleOf(Now.FindActor(TEXT("clyde_guest")));
+		const APawn* Theirs = BCMissionWorld::VehicleOf(Now.FindActor(bTwo ? TEXT("clyde") : TEXT("clyde_guest")));
 		Say(Car && Theirs == Car, TEXT("Clyde rides along"));
 	}
 	const FBCMissionMarker* Gate = Now.Markers.FindByPredicate([](const FBCMissionMarker& Marker) { return Marker.Kind == EBCMarkerKind::Gate; });
@@ -1167,6 +1172,22 @@ void FBCSliceBot::PlayEnter(const ABCMissionRun* Now, const FBCStageDef* Def)
 	{
 		Release(EKeys::E);
 		Part = 3;
+	}
+	else if (Part == 3 && bTwo && Course == EBCSliceWay::Opening && T > 5.0 && BCMissionWorld::VehicleOf(Mine()) == Vehicle.Get())
+	{
+		// The friend has no hands of their own in this test.
+		IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Vehicle.Get());
+		int32 Seat = 1;
+		const auto Everybody = World()->GetGameState()->PlayerArray;
+		for (const APlayerState* State : Everybody)
+		{
+			APawn* Person = BCMissionWorld::PersonOf(State);
+			if (Car && Person && Person != Mine() && !BCMissionWorld::VehicleOf(Person))
+			{
+				Car->TryEnter(Person, Seat++);
+			}
+		}
+		Part = 4;
 	}
 	else if (Part == 3 && T > 9.0 && !BCMissionWorld::VehicleOf(Mine()))
 	{
@@ -1762,6 +1783,14 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBCSliceOpeningTest, "BC.Slice.Opening", EAutom
 bool FBCSliceOpeningTest::RunTest(const FString&)
 {
 	return RunSlice(*this, TEXT("BC.Slice.Opening"), EBCSliceWay::Opening, false);
+}
+
+/** The same while a friend comes in through the door in the middle of the first scene, as Clyde. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBCSliceStoryTwoTest, "BC.Slice.StoryTwo", EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+
+bool FBCSliceStoryTwoTest::RunTest(const FString&)
+{
+	return RunSlice(*this, TEXT("BC.Slice.StoryTwo"), EBCSliceWay::Opening, true);
 }
 
 #endif

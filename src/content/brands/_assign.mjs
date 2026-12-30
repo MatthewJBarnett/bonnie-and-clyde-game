@@ -5,6 +5,8 @@
 import fs from 'fs';import path from 'path';import table from './building_names.js';
 const root=path.resolve(import.meta.dirname,'../../..'),data=path.join(root,'unreal/BonnieClyde/Content/Data'),B=JSON.parse(fs.readFileSync(path.join(data,'buildings.json'),'utf8'));
 const read=async f=>(await import('./'+f)).default,brands=(await Promise.all(fs.readdirSync(import.meta.dirname).filter(f=>f.endsWith('.js')&&f[0]!=='_').map(read))).flat().filter(r=>r.record==='brand');
+// A building that carries one of our names in buildings.json also keeps the name the plan gave it, in `plain`.
+for(const b of B)if(b.plain)b.name=b.plain;
 const count={};for(const b of B)count[b.name]=(count[b.name]||0)+1;
 const GENERIC=/^(house|garage|warehouse|barn|farm|cabin|shed|shanty|privy|cotton shed|sod house|prairie dugout|.*\bbarn|.*\bshed|.*\bprivy.*)$/i;
 const pools={};for(const t of table)if(t.record==='building_names')for(const u of t.uses)for(const w of t.towns)(pools[w+':'+u]||=[]).push(t.names)
@@ -17,6 +19,14 @@ for(const b of [...B].sort((a,c)=>a.id<c.id?-1:1)){const own=count[b.name]===1&&
  if(b.use==='privy'&&k%6)continue; // most privies say nothing
  const n=next(t,b.use);if(!n){if(!['privy','shed','ruin','camp','motel','garage','airfield'].includes(b.use))short[t+':'+b.use]=(short[t+':'+b.use]||0)+1;continue}
  out.push({id:b.id,surface:b.use==='shed'||b.use==='privy'?'door':'sign',...n})}
+// Feuds need sight lines: these pairs trade places until they stand opposite each other, or side by side. Nobody loses a name.
+const FEUDS=[["OTT'S HAMBURGERS","THE OTHER OTT'S",'cafe'],["HONEST LEM'S","HONESTER CLEM'S",'parts'],['EASY COME LOANS','EASY GO LOANS','pawn'],['WARM ROOMS','WARMER ROOMS','hotel'],['AFTER THE SHOW','BEFORE THE SHOW','cafe'],['THE BRASS BED','THE FEATHER BED','hotel'],['PIANOS','HEAVE BROS. PIANO MOVING','warehouse'],['SATURDAY NIGHT SOLES','SUNDAY MORNING SOLES','shoes'],['THE CLOSE SHAVE','SHEAR MADNESS','barber'],['KNOCK HOTEL','HOTEL VIEW','hotel']];
+{const by=new Map(B.map(b=>[b.id,b])),fixed=new Set(),mark=['text','sub','brand'];
+ const swap=(p,q)=>{for(const k of mark){const v=p[k];if(q[k]===undefined)delete p[k];else p[k]=q[k];if(v===undefined)delete q[k];else q[k]=v}};
+ for(const[x,y,use]of FEUDS){const row=t=>out.find(o=>o.surface==='sign'&&o.text===t),p=row(x),q=row(y);if(!p||!q)continue;
+  const dist=by.get(p.id).district==='deep_ellum',S=out.filter(o=>{const b=by.get(o.id);return o.surface==='sign'&&b.town==='dallas'&&(b.district==='deep_ellum')===dist&&b.use===use&&!fixed.has(o.id)});let best;
+  for(const s of S)for(const t of S){if(s.id>=t.id)continue;const a=by.get(s.id),b=by.get(t.id),d=Math.hypot(a.x-b.x,a.y-b.y)/100,turn=Math.abs((a.yaw-b.yaw+540)%360-180),face=turn>150&&d<48,side=turn<20&&d<26;const cost=d+(face?0:side?12:400);if(!best||cost<best[0])best=[cost,s,t]}
+  if(!best||best[0]>300)continue;let[,s,t]=best;if(p.id!==s.id){swap(p,s)}const q2=row(y);if(q2.id!==t.id)swap(q2,t);fixed.add(s.id);fixed.add(t.id)}}
 const texts=out.filter(o=>o.surface!=='barn').map(o=>o.text+(o.sub?' / '+o.sub:'')),twice=texts.filter((t,i)=>texts.indexOf(t)!==i);console.log(`${B.length} buildings: ${out.length} named here, ${B.length-out.length} keep their own name or carry none; repeats ${twice.length}`,twice.slice(0,5),'short of names:',short);
 if(process.argv.includes('--write'))fs.writeFileSync(path.join(data,'building_names.json'),JSON.stringify(out,null,1)+'\n');
 if(twice.length||Object.keys(short).length)process.exitCode=1;

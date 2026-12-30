@@ -25,14 +25,14 @@ back('corrigan_table','wages','grim',2,'house:corrigan:short|owing',90,'Seats Si
   ['cheap','Offer two dollars',{money:-2,sympathy:-2,flags:WORSE},[say('nettie: Two. Yes. All right.','nettie: Would you turn it so I need not see the underneath.')]],
   ['go','Say you have no kitchen',{},[say('nettie: No. Nor has anyone. I have asked.')]])],
  'The Corrigans kept the chairs. The table came later, or did not.');
-back('tackett_boots','wages','mixed',2,'house:tackett:short|owing',90,'The Night Shift\'s Boots',['cement_works','west_dallas_store'],{hours:[5,8]},
- [ped('roy','worker','Roy Tackett'),ped('dean','worker','Dean Tackett',n('roy',2,0))],[
+back('nance_boots','wages','mixed',2,'house:nance:short|owing',90,'The Night Shift\'s Boots',['cement_works','west_dallas_store'],{hours:[5,8]},
+ [ped('roy','worker','Elbert Nance'),ped('dean','worker','Dean Nance',n('roy',2,0))],[
  go('roy','Two brothers are sitting on the kerb. One is unlacing, one is lacing up'),
  say('roy: Hold on to that lace, it is the good one.','dean: One pair of boots between us. He has days, I have nights. They are never cold, you can say that for them.','roy: We each had a pair coming. Then somebody relieved the cement works of its cash box, and the works relieved us of our wages.','dean: If those fellows were on fire I would lend them the boots.'),
  ...fork('The boots have CEMENT WORKS burned into the heel, and newspaper in the toe.',
   ['boots','Give them the price of a second pair',{money:-5,sympathy:3,flags:MEND},[say('dean: What will we talk about now?','roy: We will not have to talk. We will each be somewhere.')]],
   ['laugh','Ask who has them on Sundays',{sympathy:1},[say('roy: Whoever is in the state of grace.','dean: So they mostly stand by the door.')]]),stay(1)],
- 'The Tackett brothers wore one pair of boots around the clock for five weeks.');
+ 'The Nance brothers wore one pair of boots around the clock for five weeks.');
 back('maddern_share','wages','mixed',2,'house:maddern:short|owing|gone',90,'One Sixteenth of a Hole',['kilgore_field','kilgore_saloon','kilgore_bank'],DAY,
  [ped('pete','worker','Pete Maddern')],[
  go('pete','A roughneck is trying to pay for a haircut with a printed certificate'),
@@ -141,76 +141,76 @@ back('tolbert_plate','docked','mixed',2,'house:tolbert:short|owing',70,'Blue Pla
  'Ray Tolbert was paid in eggs.');
 
 // ------------------------------------------------------------ somebody who was somebody's
-back('rideau_bearers','death','grim',3,'house:rideau:bereaved',20,'They Were One Short',['gibsland_church','gibsland_cafe'],DAY,
- [ped('deacon','preacher','Deacon Ephraim Hall'),ped('esther','woman_town','Esther Rideau',n('deacon',4,1)),ped('one','farmer','A bearer',n('deacon',-2,2)),ped('two','worker','A bearer',n('deacon',-3,2)),prop('box','crate',n('deacon',-3,0))],[
+back('merriwether_bearers','death','grim',3,'house:merriwether:bereaved',20,'They Were One Short',['gibsland_church','gibsland_cafe'],DAY,
+ [ped('deacon','preacher','Deacon Ephraim Hall'),ped('esther','woman_town','Esther Merriwether',n('deacon',4,1)),ped('one','farmer','A bearer',n('deacon',-2,2)),ped('two','worker','A bearer',n('deacon',-3,2)),prop('box','crate',n('deacon',-3,0))],[
  go('deacon','Five men are standing round a coffin, looking down the road for a sixth'),
- say('deacon: Friend, are you strong? We are one short. It is not far.','deacon: Lucien Rideau. He hauled for the cafe. He was shot, and nobody can tell his wife what for. She keeps asking it politely.','esther: He was never late in his life. So I thought he was late.'),
+ say('deacon: Friend, are you strong? We are one short. It is not far.','deacon: Otis Merriwether. He hauled for the cafe. He was shot, and nobody can tell his wife what for. She keeps asking it politely.','esther: He was never late in his life. So I thought he was late.'),
  ...fork('There is a place at the left side, at the back. The handle has been polished.',
-  ['carry','Take the sixth handle',{sympathy:2},[act('box','Take the handle','Take the sixth handle',3,{onFoot:true}),talk(actAt(n('deacon',30,6),'Set him down','Carry Lucien Rideau to the gate of the churchyard',3,{onFoot:true}),'deacon: Slow. He is not in a hurry now.','one: He owed me a dollar. I would give a hundred to go on being owed it.'),say('esther: Thank you. I do not know you, and you came.','esther: He would have liked your hands. He always said you can tell by the hands.')]],
+  ['carry','Take the sixth handle',{sympathy:2},[act('box','Take the handle','Take the sixth handle',3,{onFoot:true}),talk(actAt(n('deacon',30,6),'Set him down','Carry Otis Merriwether to the gate of the churchyard',3,{onFoot:true}),'deacon: Slow. He is not in a hurry now.','one: He owed me a dollar. I would give a hundred to go on being owed it.'),say('esther: Thank you. I do not know you, and you came.','esther: He would have liked your hands. He always said you can tell by the hands.')]],
   ['money','Give the widow money, and do not say for what',{money:-50,sympathy:1,flags:MEND},[say('esther: That is a great deal. Did you know him?','esther: You are looking at the box, and not at me. So you did know him.')]],
   ['go','Say that you cannot',{},[say('deacon: No. Well. There is always somebody who can\'t.')]]),stay(2)],
- 'Lucien Rideau hauled for the cafe at Gibsland and was never late. They were one short to carry him.');
-back('pruett_cap','death','grim',3,'house:pruett:kin',190,'The Cap Is Too Big',['dallas_station','dallas_paper'],DAY,
- [ped('hal','worker','Hal Pruett')],[
- go('hal','A drayman is backing a cart, and his cap keeps coming down over his eyes'),
- say('hal: Whoa. Whoa! He does not know my voice yet. He stops for me out of manners.','hal: It was my brother Walter\'s cart, and his horse, and this is his hat. He was killed on a street corner in Dallas, by people who were killing somebody else, or nobody. I was laying brick in Tulsa.','hal: The horse goes to his old stops. I let it. That is how I learn who he knew.'),
+ 'Otis Merriwether hauled for the cafe at Gibsland and was never late. They were one short to carry him.');
+back('ames_cap','death','grim',3,'house:ames:kin',190,'The Cap Is Too Big',['dallas_station','dallas_paper'],DAY,
+ [ped('hal','worker','Hal Ames')],[
+ go('hal','A man is backing an ice wagon, and his cap keeps coming down over his eyes'),
+ say('hal: Whoa. Whoa! He does not know my voice yet. He stops for me out of manners.','hal: It was my brother Wendell\'s ice wagon, and his horse, and this is his hat. He was killed on a street corner, by people who were killing somebody else, or nobody. I was laying brick in Tulsa.','hal: The horse goes to his old stops. I let it. That is how I learn who he knew.'),
  ...fork('The horse has walked over, and put its nose into your coat as if there had always been something there.',
-  ['round','Ride the round with him',{sympathy:3},[talk(take('hal','dallas_market','Walk with Hal Pruett and the cart to the market'),'hal: Here he drank coffee. Here he quarrelled about the weight of a stove. Here there is a lady who came out, looked at the hat, and went in again.','hal: I could sew it smaller. I have the needle.')]],
+  ['round','Ride the round with him',{sympathy:3},[talk(take('hal','dallas_market','Walk with Hal Ames and the ice to the market'),'hal: Here he drank coffee. Here he quarrelled about the weight of a block. Here there is a lady who came out, looked at the hat, and went in again.','hal: I could sew it smaller. I have the needle.')]],
   ['feed','Give him money for the horse\'s winter',{money:-30,sympathy:3,flags:MEND},[say('hal: What is it for? You are not on the round.','hal: ...All right. I will not turn it over and look at the other side of it.')]],
-  ['tell','Tell him it was you',{flags:{rip_told:true,...WORSE},heat:1},[say('hal: Say his name.','hal: You do not know it. I told you it a minute ago.','hal: WALTER. Now you go, before I put down these reins.')]]),stay(1)],
- 'Walter Pruett\'s horse still goes to all his stops.');
-back('tackett_pails','death','mixed',3,'house:tackett:bereaved|kin',130,'Forty Dinners',['west_dallas_store','west_dallas_church','barrow_station'],{hours:[10,15]},
- [ped('merle','woman_town','Merle Tackett'),prop('p1','lunch_pail',n('merle',1,0)),prop('p2','lunch_pail',n('merle',1.6,.5))],[
+  ['tell','Tell him it was you',{flags:{rip_told:true,...WORSE},heat:1},[say('hal: Say his name.','hal: You do not know it. I told you it a minute ago.','hal: WENDELL. Now you go, before I put down these reins.')]]),stay(1)],
+ 'Wendell Ames\'s horse still goes to all his stops.');
+back('nance_pails','death','mixed',3,'house:nance:bereaved|kin',130,'Forty Dinners',['west_dallas_store','west_dallas_church','barrow_station'],{hours:[10,15]},
+ [ped('merle','woman_town','Merle Nance'),prop('p1','lunch_pail',n('merle',1,0)),prop('p2','lunch_pail',n('merle',1.6,.5))],[
  go('merle','A woman in black is loading lunch pails on a handcart. There are a great many'),
  say('merle: Forty dinners, eleven cents, and I am the only one who salts. My husband loaded sacks here. He was killed in September, or it feels like September.','merle: The first week I kept packing his pail. I could not stop my hands. So on the Friday I carried it down to the gate and sold it.','merle: That is how a business begins, they tell me. With a surplus.'),
  ...fork('One of the wheels has a wobble, and it is uphill.',
   ['push','Push the cart up to the gate',{sympathy:3,flags:MEND},[talk(take('merle','cement_works','Take the dinners to the cement works',{onFoot:true}),'merle: They never found who did it. I looked at everybody for a month. Now I only look at whether they have eaten.'),on(say('merle: Take one. I always make one too many. I don\'t correct it.'),{items:{sandwich:1}})]],
-  ['buy','Buy twenty and give them to whoever is at the gate',{money:-3,sympathy:3,flags:MEND},[say('merle: They will want to thank somebody. What name shall I...','merle: No. I see. From Roy, then. He would like that, he was never known to buy a round.')]]),stay(1)],
- 'Merle Tackett packed one dinner too many, and made a living of it.');
-back('coker_benefit','death','mixed',2,'house:coker:bereaved|kin',60,'Pass the Hat',['kilgore_saloon','kilgore_field'],EVE,
- [ped('fid','man_town','A man with a fiddle'),ped('hat','woman_town','A girl with a hat',n('fid',3,0)),ped('opal','woman_town','Winnie Coker',n('fid',6,2),{behavior:'sit'})],[
+  ['buy','Buy twenty and give them to whoever is at the gate',{money:-3,sympathy:3,flags:MEND},[say('merle: They will want to thank somebody. What name shall I...','merle: No. I see. From Elbert, then. He would like that, he was never known to buy a round.')]]),stay(1)],
+ 'Merle Nance packed one dinner too many, and made a living of it.');
+back('inman_benefit','death','mixed',2,'house:inman:bereaved|kin',60,'Pass the Hat',['kilgore_saloon','kilgore_field'],EVE,
+ [ped('fid','man_town','A man with a fiddle'),ped('hat','woman_town','A girl with a hat',n('fid',3,0)),ped('opal','woman_town','Winnie Inman',n('fid',6,2),{behavior:'sit'})],[
  go('fid','There is a dance in the road, and nobody at it is smiling'),
- say('hat: It is a benefit. For Winnie Coker, there, with her hands in her lap. Jim laid pipe for eight years and never even fell off anything. Then he stepped out to buy tobacco.','hat: It is a dime to dance, and whatever you like not to.','fid: What did he like? Did anybody ever hear Jim say what he liked?'),
+ say('hat: It is a benefit. For Winnie Inman, there, with her hands in her lap. Walter laid pipe for eight years and never even fell off anything. Then he stepped out to buy tobacco.','hat: It is a dime to dance, and whatever you like not to.','fid: What did he like? Did anybody ever hear Walter say what he liked?'),
  ...fork('The hat comes round to you. It has eight dollars in it, mostly dimes.',
   ['much','Put in a hundred',{money:-100,sympathy:5,flags:MEND},[say('hat: That is a hundred-dollar... Winnie! Winnie, look!','fid: Do not hold it up, girl. Look at their faces. That was not put in to be held up.')]],
-  ['some','Put in what the others put in, and ask Winnie Coker to dance',{money:-1,sympathy:3},[act('opal','Offer her your hand','Ask Winnie Coker',4),say('opal: I do not know this one. Do I? He always hummed it wrong.','opal: Just stand up with me. We need not go anywhere.')]],
+  ['some','Put in what the others put in, and ask Winnie Inman to dance',{money:-1,sympathy:3},[act('opal','Offer her your hand','Ask Winnie Inman',4),say('opal: I do not know this one. Do I? He always whistled it, both parts at once.','opal: Just stand up with me. We need not go anywhere.')]],
   ['none','Pass it on',{sympathy:-2},[say('hat: That is all right, mister. There is no charge for standing there.')]]),stay(3)],
- 'Jim Coker stepped out to buy tobacco. Nobody at the dance could say what tune he liked.');
-back('salinas_photo','death','grim',3,'house:salinas:bereaved|kin',50,'Have You Seen This Man',['west_dallas_scrap','west_dallas_store','hoover_camp'],DAY,
- [ped('ines','woman_town','Ines Salinas')],[
+ 'Walter Inman stepped out to buy tobacco. Nobody at the dance could say what tune he liked.');
+back('quarles_photo','death','grim',3,'house:quarles:bereaved|kin',50,'Have You Seen This Man',['west_dallas_scrap','west_dallas_store','hoover_camp'],DAY,
+ [ped('ines','woman_town','Inez Quarles')],[
  go('ines','A young woman is showing a photograph to everyone who passes'),
- say('ines: Excuse me. This is my brother Beto. Did you see him, the day he was shot? I am asking everybody who was in West Dallas. I have asked two hundred and eleven.','ines: The police wrote four lines. I want five. I want to know if he was going somewhere, or coming back.'),
+ say('ines: Excuse me. This is my brother Lester. Did you see him, the day he was shot? I am asking everybody who was in West Dallas. I have asked two hundred and eleven.','ines: The police wrote four lines. I want five. I want to know if he was going somewhere, or coming back.'),
  ...fork('In the photograph he is laughing at somebody who is just outside it.',
   ['true','Tell her what you saw, and leave out who fired',{sympathy:2},[say('ines: Going somewhere. With his jacket over his shoulder.','ines: Then he was coming to me. He only carried it so when he had been paid, and he was bringing me something.','ines: Two hundred and twelve. Thank you. I can stop.')]],
   ['kind','Tell her he did not know anything about it',{sympathy:2},[say('ines: You are the ninth who said that. It is a kind town.','ines: But you looked at the picture before you said it. The others looked at me.')]],
   ['all','Tell her everything',{heat:1,flags:{rip_told:true,...WORSE}},[say('ines: Write it down. Here, on the back. Your hand is not shaking. Mine is.','ines: So. Five lines. Go away from me.')]]),stay(1)],
- 'Ines Salinas asked two hundred and twelve people. She wanted a fifth line.');
-back('quarles_dog','death','grim',2,'house:quarles:bereaved|kin',40,'A Dog at the Fork',['cattle_ranch','grapevine_store','grapevine_road'],DAY,
+ 'Inez Quarles asked two hundred and twelve people. She wanted a fifth line.');
+back('sallee_dog','death','grim',2,'house:sallee:bereaved|kin',40,'A Dog at the Fork',['cattle_ranch','grapevine_store','grapevine_road'],DAY,
  [ped('boss','farmer','A rider from the Double R'),prop('post','fence_post',n('boss',2,0)),prop('dish','water_trough',n('boss',2.5,1))],[
  go('boss','A rider has got down to put fresh water by a fence post, in the middle of nowhere'),
- say('boss: It is for Newt Quarles\'s dog. She waits here. He rode out by this post one morning, and somebody shot him on the road to town, and nobody can explain it to her.','boss: She goes off a while when folks come. She will be watching us out of that grass.','boss: He had her from a pup. We have tried ham.'),
+ say('boss: It is for Irvin Sallee\'s dog. She waits here. He rode out by this post one morning, and somebody shot him on the road to town, and nobody can explain it to her.','boss: She goes off a while when folks come. She will be watching us out of that grass.','boss: He had her from a pup. We have tried ham.'),
  ...fork('Something the colour of the grass moves, and lies down again.',
   ['sit','Sit down by the post, and wait',{sympathy:3},[actAt(n('boss',3,3),'Sit down','Sit by the fence post for a while, and do not look at her',9),say('boss: Well, look at that. She has come as far as your boot. She never did that for us.','boss: Maybe you smell of somebody she met.')]],
   ['food','Leave something to eat, and money for her keep',{money:-5,sympathy:2,flags:MEND},[say('boss: That will keep her a year. She is not a big dog. She only looks a long way.')]]),stay(2)],
- 'Newt Quarles\'s dog still waits at the fork, and goes home with the last rider.');
-back('womack_cans','death','grim',2,'house:womack:bereaved|kin',150,'Six Cans on a Wall',['joplin_quarry','commerce_mine'],DAY,
- [ped('lee','drifter','Lee Womack',null,{weapon:'revolver'}),prop('wall','crate',n('lee',12,0))],[
+ 'Irvin Sallee\'s dog still waits at the fork, and goes home with the last rider.');
+back('boggs_cans','death','grim',2,'house:boggs:bereaved|kin',150,'Six Cans on a Wall',['joplin_quarry','commerce_mine'],DAY,
+ [ped('lee','drifter','Lee Boggs',null,{weapon:'revolver'}),prop('wall','crate',n('lee',12,0))],[
  go('lee','A young man is shooting at six cans, and the cans are safe',{radius:10}),
- say('lee: Stand back! Stand further back than that.','lee: My brother Ezra was killed. He handled powder nineteen years and it was a man with a pistol. So I bought one. I am going to find him, when I can hit something.','lee: You look as if you know how. What am I doing wrong?'),
+ say('lee: Stand back! Stand further back than that.','lee: My brother Thurman was killed. He handled powder nineteen years and it was a man with a pistol. There is half a porch standing at home. So I bought one. I am going to find him, when I can hit something.','lee: You look as if you know how. What am I doing wrong?'),
  ...fork('He is holding it the way one holds a fish.',
-  ['take','Buy the pistol off him for more than it cost',{money:-30,sympathy:4,flags:MEND},[say('lee: Thirty? I gave eight.','lee: You think I could not do it.','lee: No. Nor do I. Ezra would have laughed till he had to sit down. I will send Mother the thirty.')]],
+  ['take','Buy the pistol off him for more than it cost',{money:-30,sympathy:4,flags:MEND},[say('lee: Thirty? I gave eight.','lee: You think I could not do it.','lee: No. Nor do I. Thurman would have laughed till he had to sit down. I will send Mother the thirty.')]],
   ['teach','Teach him to miss a little less',{sympathy:-1,flags:WORSE},[act('lee','Correct his grip','Show him how it is held',5),say('lee: Hey! Hey, I hit it! Did you see?','lee: Now I know what it feels like. I thought it would feel like something else.')]],
   ['say','Tell him the man he wants is standing in front of him',{heat:1,flags:SAID},[say('lee: ...','lee: I have got one in it. I have. I counted.','lee: Why did you have to have a face?'),stay(2),say('lee: Go on. Walk. I am going to shoot at that can, and I am going to miss it, and you had better be gone when I do.')]])],
- 'Lee Womack had bought a pistol for eight dollars and could not hit a can.');
+ 'Lee Boggs had bought a pistol for eight dollars and could not hit a can.');
 
-back('stroud_keys','death','grim',2,'house:stroud:bereaved|kin',120,'Which Key Is Which',['boise_hotel','boise_store','boise_church'],DAY,
- [ped('nan','woman_town','Nan Stroud'),ped('guest','man_town','A guest without his shoes',n('nan',2,1))],[
+back('whitcomb_keys','death','grim',2,'house:whitcomb:bereaved|kin',120,'Which Key Is Which',['boise_hotel','boise_store','boise_church'],DAY,
+ [ped('nan','woman_town','Nan Whitcomb'),ped('guest','man_town','A guest without his shoes',n('nan',2,1))],[
  go('nan','A woman is trying keys, one after another, in a door that is not locked'),
- say('nan: There are forty. He never wrote down which. I said, Lyman, what if you should be ill? He said, then nobody will steal the spoons.','nan: He was the porter at the Crystal. They shot him by the pump, they were shooting at something. I asked Mrs. Ostrander for his place, and she said, can you carry? I have carried him home from a dance.','guest: Ma\'am, my shoes are in there.'),
+ say('nan: There are forty. He never wrote down which. I said, Edgar, what if you should be ill? He said, then nobody will steal the spoons.','nan: He was the porter at the Crystal. They shot him by the pump, they were shooting at something. I asked Mrs. Ostrander for his place, and she said, can you carry? I have carried him home from a dance.','guest: Ma\'am, my shoes are in there.'),
  ...fork('She holds up the ring. One of the keys has a bit of red thread on it.',
   ['try','Go through the keys with her',{sympathy:3},[act('nan','Try the next one','Try the keys, and let her tell you about each',7),say('nan: That one is the cellar. That is the clock. This one, with the thread, that does not fit anything here.','nan: Oh. That is our own door.')]],
-  ['pay','Give her money, and say Lyman lent it to you',{money:-25,sympathy:2,flags:MEND},[say('nan: He never had twenty-five dollars.','nan: But he would have said so, if he had lent it. He would have said it every day.')]])],
- 'Nan Stroud learned which key was which. One of them was for their own door.');
+  ['pay','Give her money, and say Edgar lent it to you',{money:-25,sympathy:2,flags:MEND},[say('nan: He never had twenty-five dollars.','nan: But he would have said so, if he had lent it. He would have said it every day.')]])],
+ 'Nan Whitcomb learned which key was which. One of them was for their own door.');
 
 // ------------------------------------------------------------ what a kindness did next
 back('drury_shop','gift','warm',3,'house:drury:lifted',70,'Prop. L. Drury',['west_dallas_store','hoover_camp','west_dallas_church'],DAY,
@@ -220,14 +220,14 @@ back('drury_shop','gift','warm',3,'house:drury:lifted',70,'Prop. L. Drury',['wes
  on(act('tub','Hold the ladder','Hold the ladder for the R, the U, the R and the Y',6),{sympathy:3}),
  say('lottie: I would know them again, I said. And here I am talking, and I have not even looked down.','lottie: Oh.','lottie: Your shirts are free. Till one of us is dead. Pass me the brush.')],
  'It began with a wringer and a sign. By the summer Lottie Drury had six women working, and shouted at none of them.');
-back('salinas_truck','gift','warm',2,'house:salinas:lifted',70,'Half a Truck',['west_dallas_scrap','barrow_station'],DAY,
- [ped('beto','worker','Beto Salinas'),car('truck','ford_tt_truck',n('beto',4,0,{snap:'road'}))],[
+back('quarles_truck','gift','warm',2,'house:quarles:lifted',70,'Half a Truck',['west_dallas_scrap','barrow_station'],DAY,
+ [ped('beto','worker','Lester Quarles'),car('truck','ford_tt_truck',n('beto',4,0,{snap:'road'}))],[
  go('beto','A man is polishing a truck that is made of at least three trucks'),
  say('beto: The front is from a hearse. The back is from a chicken farm. In the middle it is love.','beto: You people gave me a hand once, when I had nothing in it. I bought wheels. Then I needed something to put on the wheels.','beto: Now I carry for the whole street, and I do not charge the widows. My sister says that is why I shall never have a third truck. I say, I have only got half of the first.'),
  ...fork('He blows the horn for you. It is a hearse\'s horn. It is very sorry.',
   ['ride','Drive her for him, on her first job',{sympathy:3},[st('steal',{vehicle:'truck',deliver:'cement_works',objective:'Take the truck to the cement works, politely',failIf:[{vehicleDestroyed:'truck'}],failMessage:'She was three trucks. Now she is thirty.'}),say('beto: She likes you! She did not drop anything!')]],
   ['fuel','Pay for her first tank',{money:-3,sympathy:2},[say('beto: A whole tank. She will think it is Christmas, and go off.')]])],
- 'Beto Salinas never charged the widows, and never had a third truck.');
+ 'Lester Quarles never charged the widows, and never had a third truck.');
 back('gaines_lawyer','gift','warm',3,'house:gaines:lifted',90,'He Has Read the Book',['sharecropper_row','huntsville_diner'],DAY,
  [ped('reuben','worker','Reuben Gaines'),ped('law','man_town','Mr. Tilden, attorney',n('reuben',2,1)),ped('mae','farmer','A neighbour',n('reuben',3,3))],[
  go('reuben','Eight people are standing round one small man with a book'),

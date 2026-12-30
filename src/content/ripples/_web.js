@@ -8,7 +8,8 @@ export class Web{
   const at=(l,k)=>l.findIndex(x=>x.key===k),area=k=>at(this.A,k);
   this.place=k=>at(this.P,k);this.house=k=>at(this.H,k);
   this.p=this.P.map(r=>({area:area(r.area),cash:1,owner:0,low:0,due:0,cause:0,hit:-1000,refill:-1000,care:0}));
-  this.h=this.H.map(r=>({area:area(r.area),work:at(this.P,r.work),credit:at(this.P,r.credit),bank:at(this.P,r.bank),purse:1,stage:FINE,since:-1000,cause:0,due:0}));
+  this.h=this.H.map(r=>({area:area(r.area),work:at(this.P,r.work),credit:at(this.P,r.credit),bank:at(this.P,r.bank),purse:1,stage:FINE,since:-1000,cause:0,due:0,died:0}));
+  this.mourned=this.H.map(r=>this.R.some(q=>{const[k,a,b]=q.when.split(':');return k==='house'&&a===r.key&&/bereaved|kin/.test(b)}));
   this.x=this.X.map(()=>({cause:0,since:-1000}));
   this.a=this.A.map(()=>({fear:0,peak:0,robs:0,need:0,blood:0,care:0,bloody:0,careful:0,by:[0,0,0,0]})); // by: the deed that tipped it into fear, need, blood, care
   this.s=this.N.map(()=>-10000);
@@ -36,8 +37,8 @@ export class Web{
   else if(d.kind==='kill'){
    if(a){a.fear=Math.min(1,a.fear+T.fearKill);a.blood=Math.min(1,a.blood+T.bloodKill)}
    if(P&&d.keeper){P.cash=Math.max(0,P.cash-0.4);P.cause=id;P.hit=now;if(!P.due)P.due=now+T.ownerMin+hash(this.seed,id)%(T.ownerMax-T.ownerMin)}
-   if(!d.named){const i=d.house>=0&&this.h[d.house].stage!==BEREAVED?d.house:this.victim(d.area,id);
-    if(i>=0){this.turn(i,BEREAVED,now,id);this.h[i].due=now+T.kinMin+hash(this.seed,id*7+2)%(T.kinMax-T.kinMin)}}}
+   if(!d.named){const i=d.house>=0&&!this.h[d.house].died?d.house:this.victim(d.area,id);
+    if(i>=0){this.h[i].died=1;this.turn(i,BEREAVED,now,id);this.h[i].due=now+T.kinMin+hash(this.seed,id*7+2)%(T.kinMax-T.kinMin)}}}
   else if(d.kind==='gift'||d.kind==='books'){
    if(d.kind==='books')this.h.forEach((h,i)=>{if(h.bank===d.place)this.help(i,0.5,id,now)});
    else{let i=d.house;if(!(i>=0)&&d.area>=0){let least=9;this.h.forEach((h,j)=>{if(h.area===d.area&&h.stage!==BEREAVED&&h.purse<least){least=h.purse;i=j}})}
@@ -47,9 +48,8 @@ export class Web{
   const words=[d.kind,...(d.place>=0?[d.kind+':'+R.key]:[]),...(d.item?[d.kind+':'+d.item]:[])];
   this.X.forEach((r,i)=>{const x=this.x[i];if(r.on.some(w=>words.includes(w))&&(!x.cause||now-x.since>r.steps[r.steps.length-1]+T.quiet)){x.cause=id;x.since=now}});
   return id}
- // Who it was. First somebody whose people the crew has not met yet, so that two killings are never the same story.
- victim(area,id){if(area<0||this.count(area,h=>h.stage===BEREAVED)>=this.T.deadMax)return -1;let free=[];this.h.forEach((h,i)=>{if(h.area===area&&h.stage!==BEREAVED&&h.stage!==KIN&&h.stage!==GONE)free.push(i)});
-  const told=free.filter(i=>this.R.some((r,j)=>{const[k,a,b]=r.when.split(':');return k==='house'&&a===this.H[i].key&&b.split('|').includes('bereaved')&&this.used[j]===undefined}));if(told.length)free=told;
+ // Who it was. Only somebody whose people are known, and whose name is on the list of the dead (src/content/legend/names.js); and nobody dies twice.
+ victim(area,id){if(area<0||this.count(area,h=>h.stage===BEREAVED)>=this.T.deadMax)return -1;const free=[];this.h.forEach((h,i)=>{if(h.area===area&&!h.died&&h.stage!==GONE&&this.mourned[i])free.push(i)});
   return free.length?free[hash(this.seed,id*7+1)%free.length]:-1}
  // What people leave in the till: less where it has happened, a little less where it has happened to others.
  take(i){const p=this.p[i],T=this.T;return Math.max(T.takeLeast,1-T.takePlace*p.care-T.takeTown*this.a[p.area].care)}
@@ -103,11 +103,13 @@ export class Web{
  choose(now,near){const T=this.T;
   if(this.pending>=0){const r=this.R[this.pending];if(now-this.pendingSince>T.waitHours||!this.test(r.when).ok){this.say('drop',{ret:this.pending});this.pending=-1;this.nextAt=this.play+4}return}
   if(this.play<this.nextAt)return;
+  // What the county thinks it is living through: killings, or robberies.
+  let blood=0,care=0;for(const a of this.a){blood+=a.blood;care+=a.care}
   let best=-1,top=0,why=0;
   this.R.forEach((r,i)=>{if(this.used[i]!==undefined||r.kind===this.lastKind)return;const t=this.test(r.when);if(!t.ok||now<t.since)return;const c=this.causes[t.cause];if(!c||now-c.hour<r.after||now-c.hour>T.linkHours)return;
    const far=near(i);if(far>1500)return;
    const kind=Object.keys(this.used).filter(j=>this.R[j].kind===r.kind).length;
-   const v=1+r.link-0.9*kind+(r.when[0]==='h'?1.4:0)+(/^(blood|care):/.test(r.when)?T.moodPull:0)+(t.cause===this.lastCause?-1.5:0)+(r.tone===this.lastTone?-0.7:0)+(far<500?1:0)-(now-c.hour)/T.linkHours+0.6*unit(this.seed,i*31+now);
+   const v=1+r.link-0.9*kind+(r.when[0]==='h'?T.housePull:0)+(r.when.startsWith('blood:')?(blood>=care?T.moodPull:-T.moodPull):r.when.startsWith('care:')?(care>blood?T.moodPull:-T.moodPull):0)+(t.cause===this.lastCause?-1.5:0)+(r.tone===this.lastTone?-0.7:0)+(far<500?1:0)-(now-c.hour)/T.linkHours+0.6*unit(this.seed,i*31+now);
    if(best<0||v>top){top=v;best=i;why=t.cause}});
   if(best>=0){this.pending=best;this.pendingCause=why;this.pendingSince=now;this.say('raise',{ret:best})}else this.nextAt=this.play+3}
  // The scene is over. `met`: they stayed long enough to see what it was about.

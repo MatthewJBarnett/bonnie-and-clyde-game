@@ -37,10 +37,7 @@ def barrel(x, y, z, r=.27, h=.84, tilt=None):
     ps += [prism('z', circ(prof(.97) - .012, 14), h - .055, h - .035, 'oak_y'), cyl((0, 0, .04), 'z', prof(.03) - .01, .02, 'oak_y', 14)]
     for t in (.03, .16, .32, .68, .84, .97): q = prof(t); d = prof(min(1, t + .02)) - prof(max(0, t - .02)); ps.append(lathe([(q - .002, -.017), (q + .002 - d, -.017), (q + .002 + d, .017), (q - .002, .017)], (0, 0, t * h), 'z', 20, 'iron', cap=0))
     m = M.Translation((x, y, z)) @ (tilt or M())
-    for q in ps:
-        q.xf(M()); d = [(m @ a, nd) for a, nd in q.dups]; q.dups = []; me0 = q.me
-        if d: q.dups = [(a @ m.inverted(), nd) for a, nd in d]
-        q.xf(m)
+    [q.xf(m) for q in ps]
     return ps
 def again(ps, *ms):
     """Repeats a group of parts (with their own copies) under each matrix."""
@@ -97,7 +94,7 @@ def truck_moonshine():
     for j in range(25): zz = lerp(top - .03, z + .36, j / 24); rows.append([(lerp(-W + .05, -.06 - .3 * j / 24, i / 40), y1 - .02 + .022 * math.sin(i * .95 + j * .04) * (j / 24) ** .5 + .03 * j / 24, min(zz, z + .30 + (top - z - .35) * max(0, 1 - (abs(lerp(-W + .05, -.06 - .3 * j / 24, i / 40)) / (W - .015)) ** 3.6) ** (1 / 3.6)) - .015 * math.sin(i * .4) * (j > 0) - .12 * (i / 40) * j / 24 ) for i in range(41)])
     grid(rows, 'canvas', ref=(0, 0, 1.5), thick=.003, inner='canvas')
     g = group(lambda: barrel(0, 0, 0)); g0 = [(-.60, .72), (0, .74), (.60, .72), (-.58, 1.34), (.0, 1.36)]; m0 = M.Translation((.60, 1.33, z + .02)); [again([p], *[M.Translation((x - .60, y - 1.33, 0)) @ M.Rotation(i, 4, 'Z') for i, (x, y) in enumerate(g0)]) for p in g]
-    for p in g: d = p.dups; p.xf(m0); p.dups = [(m0 @ a @ m0.inverted(), nd) for a, nd in d]
+    [p.xf(m0) for p in g]
     crate(.62, 1.95, z + .02, rot=.05, fill=1); crate(.60, 1.95, z + .30, rot=-.06, fill=1); crate(.64, 2.36, z + .02, rot=.02, fill=1); crate(.12, 2.38, z + .02, rot=-.04); [jug(x, y, z + .02) for x, y in ((-.72, 2.42), (-.50, 2.50), (-.66, 2.16), (-.42, 2.22), (-.24, 2.02))]; [jug(.02 + i * .2, 2.38, z + .05) for i in range(2)]
     leaf(.42, 1.73, .64, .86, 9, .16, .06); tail(.62, 2.72, .72, 'T 19-407', 'TENN.', yr='32', bg=(170, 160, 128, 255), fg=(28, 34, 52, 255))
     return dict(tags=['truck', 'moonshine', 'runner'], note='Tarpaulin over bows hides barrels, fruit jars and jugs. Extra rear leaves for the load. trunk = tailboard.', zoom=[(.5, 1.5, .35, (0, 2.4, 1.4), .5)])

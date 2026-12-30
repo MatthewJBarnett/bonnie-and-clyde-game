@@ -604,6 +604,17 @@ bool UBCCrowdSubsystem::Evaluate(int32 Person, float AtTime, FBCCrowdSample& Out
 	return Trips.IsValidIndex(Person) && EvaluateTrip(Trips[Person], Residents[Person], AtTime, Out);
 }
 
+bool UBCCrowdSubsystem::GetTripEnds(int32 Person, FVector& OutFrom, FVector& OutTo) const
+{
+	if (!Trips.IsValidIndex(Person) || !Trips[Person].bOut || Trips[Person].Path.Points.Num() < 2)
+	{
+		return false;
+	}
+	OutFrom = Trips[Person].Path.Points[0];
+	OutTo = Trips[Person].Path.Points.Last();
+	return true;
+}
+
 float UBCCrowdSubsystem::GetTripEnd(int32 Person) const
 {
 	const FBCResident& Resident = Residents[Person];

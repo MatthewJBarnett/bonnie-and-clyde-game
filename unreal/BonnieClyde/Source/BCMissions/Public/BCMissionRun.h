@@ -142,6 +142,8 @@ public:
 	int32 GetMissionIndex() const { return Serial; }
 	/** This mission has the place for itself. */
 	bool HoldsPlace(FName Place) const;
+	/** Any machine: the task of the moment is inside this house, so its door is open whatever the hour. */
+	bool LeadsInside(FName Place) const;
 	/** The task of the moment is the robbery of this place, or leads straight up to it. */
 	bool WantsRobbery(FName Place) const;
 
@@ -333,6 +335,10 @@ private:
 	FName GetLeftBehind() const;
 	/** After three failures: done as if it had worked, and everybody stands where it leads. True while it is at it. */
 	bool PassLostStage(double Now);
+	/** The car this hot-wiring is about, by its key, or none. */
+	FName GetWiredCar(const FBCStageDef& Stage) const;
+	/** A picked lock lets everybody in, wherever the house has its doors. */
+	void OpenPicked(const FBCStageDef& Stage);
 	/** The longest distance for a look at something, in metres. */
 	float LookReach = 0.f;
 	/** failIf distance counts only from the moment they have been together. */

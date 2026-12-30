@@ -2316,6 +2316,30 @@ namespace BCMind
 		}
 	}
 
+	void FCore::PlayerPays(FName Who, FName Id)
+	{
+		if (FMind* M = Find(Id))
+		{
+			Like(*M, Who, 12.0);
+		}
+	}
+
+	void FCore::Take(FName Id, FName Place, int32 Cents)
+	{
+		FMind* M = Find(Id);
+		const int32 Index = PlaceIndex(Place);
+		if (IsFree(M) && Index >= 0)
+		{
+			M->Cash -= Cents;
+			M->Has |= Store;
+			M->Job = Index;
+			M->Since = Now;
+			Count(*M, TEXT("shop"), 1);
+			Tell(*M, TEXT("bought_store"), FString(), Place, Cents);
+			Advance(*M);
+		}
+	}
+
 	void FCore::PlayerKills(FName Who, FName Id, bool bKnown)
 	{
 		FMind* M = Find(Id);

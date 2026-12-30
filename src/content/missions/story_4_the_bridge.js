@@ -66,7 +66,12 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
    shot('ozark_cabin',[-13,2.4,18],'ozark_cabin',4,'',{to:[5,0,-4]}),
    shot('@bonnie',[.5,1.6,1.1],'@bonnie',5,`bonnie: The ceiling had fourteen boards. Then it had water in it. Then there was somebody up there writing.`,{near:'ozark_cabin',fov:34,to:[0,.5,0]})],
    {grade:'sepia',music:'sorrow',spawn:[BUCK(F('ozark_cabin',-4,5)),BLANCHE(I('ozark_cabin',2,0),{behavior:'work'}),WD(F('ozark_cabin',4,5))],place:[act('bonnie',I('ozark_cabin',0,-1),null,'sleep')]}),
-  st('minigame',{game:'poem',opts:{theme:'fever',lines:4,scramble:true},objective:'The words will not stay still. Catch them'}),
+  st('collect',{keys:['fw_river','fw_mother','fw_door','fw_shoes','fw_quiet'],timeLimit:70,objective:'Somebody has let the words out. They are up under the roof with the lamp smoke. Catch them, and put them back in order before they get out of the window',music:'sorrow',onFail:{flags:{st_fever_word_lost:true}},spawn:[['fw_river','"river"',-4,2],['fw_mother','"mother"',4,-3],['fw_door','"door"',-3,-4],['fw_shoes','"red shoes"',4,3],['fw_quiet','A word with no letters in it',0,4]].map(([k,l,r,o])=>({...thing(k,'poem_sheet',I('ozark_cabin',r,o),l),quest:true})),say:`bonnie: That one's mine. I had that one when I was nine.
+   Somebody singing: Shall we gather at the-
+   bonnie: Don't say it! I nearly had it!`}),
+  ...branch([['st_fever_word_lost',talk(`bonnie: One got away. Did you see which one it was?
+   Somebody singing: Hush, honey.
+   bonnie: It was an important one. It rhymed with everything.`)]],[talk(`bonnie: River. Mother. Door. My red shoes. And this one hasn't got any letters in it. ...That's the last line, isn't it? You needn't read it to me.`)]),
   use('@blanche','Take her hand','Somebody is singing a hymn, flat',{hold:2,say:`blanche: I only know the alto.
    bonnie: Is it bad?
    blanche: I was brought up not to lie to sick people.
@@ -89,7 +94,7 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
   ...branch([['st_seen_at_finch',[talk(`beat: Evening, Doc. It's my chest. ...Who's that fella?
    finch: That's a very infectious fella. I'd step back. I'd step back into the street.
    beat: He looks like-
-   finch: They all look like that, at the end.`),st('escape',{heatBelow:1,heat:1,objective:'He is counting to ten outside, and then he is going to think. Go out by the alley'})]]],
+   finch: They all look like that, at the end.`),go(B('platte_doctor',4,8),'He is counting to ten on the sidewalk, and then he is going to think. Out by the alley, with the doctor and the bag',{onFoot:true,timeLimit:25,radius:6,onFail:{heat:1.5}})]]],
    [st('survive',{seconds:14,objective:'Do not breathe. Do not knock anything over. There are nine hundred bottles in here',say:`beat: Evening, Doc. It's my chest.
    finch: Castor oil. Two spoons, in front of me.
    beat: For my CHEST?
@@ -132,7 +137,13 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
   st('rescue',{key:'bonnie',at:R('ozark_cabin',12,3),timeLimit:90,objective:'One of you carry her, on the mattress, down to the car. Everybody else keep the lane shut',spawn:[parked('sick_ford','ford_v8_sedan','ozark_cabin',12),law('ridge',R('ozark_cabin',-60,3),{count:2,spread:6,weapon:'rifle'})],say:`blanche: Not by the arms! By the CORNERS!
    bonnie: Is it morning? Who's knocking?
    clyde: Nobody, honey. It's hail.`}),
-  st('escape',{heatBelow:1,objective:'Drive like there is a sleeping child in the back',failIf:[{character:'dead'}]}),
+  use(R('ozark_cabin',18,2),'Put your shoulders to it','They are listening for a motor. So there will not be one. Everybody who can stand, push her to the top of the grade',{hold:4,timeLimit:60,heat:0,music:'tension',onFail:{heat:1.5,flags:{st_motor_heard:true}},say:`wd_jones: She's going. Mr. Clyde, she's going without us!
+   clyde: Get IN, then!`}),
+  st('sneak',{at:on('ozark_cabin','fayetteville_store',.62),inVehicle:true,radius:16,detectors:['bend_a','bend_b'],objective:'Roll. Down the whole side of the mountain in the dark, with no motor and no lamps, like a sleeping child in a cart. Do not touch the brake at the bends, it sings',checkpoint:true,failIf:[{vehicleDestroyed:'sick_ford'}],onFail:{heat:2},spawn:[ped('bend_a','deputy',on('ozark_cabin','fayetteville_store',.28),{name:'Deputy at the first bend',faction:'civilian',behavior:'guard',essential:true}),ped('bend_b','deputy',on('ozark_cabin','fayetteville_store',.5),{name:'Deputy at the second bend',faction:'civilian',behavior:'guard',essential:true})],say:`buck: Tree.
+   clyde: I see it.
+   buck: Other tree.
+   bonnie: ...Are we flying?
+   clyde: Just about.`}),
   cut('',[shot('fayetteville_store',[-12,3,18],'fayetteville_store',5,`Radio announcer: ...Marshal Ira Samms, who had held the post for five weeks and kept a dairy cow...`,{to:[4,0,-4]}),
    shot('@bonnie',[.7,1.4,1.3],'@bonnie',4,`bonnie: Turn it off. I want to hear the car.`,{near:'fayetteville_store',fov:28})])],
  rewards:{money:10,sympathy:-2,fame:4,items:{bandage:2,salve:2},unlock:{flags:{st_nursed:true}}},medals:[{id:'quiet',text:'Nobody saw you come or go',test:'stealth'},{id:'smooth',text:'A smooth ride',test:'vehicleHealth>70'}]}),
@@ -173,10 +184,9 @@ mission(C,'st_21_enid_armory','Too Many Guns','7 July 1933','st_20_burn_salve',{
    ['greedy','Go back for the crates','greed',{st_greedy:true}]]),
   jump('off'),
   label('greed'),st('collect',{keys:['g1','g2'],objective:'Two more. Quick',timeLimit:45,spawn:[thing('g1','satchel',I('enid_armory',-2,-8),'Crate'),thing('g2','vest',I('enid_armory',5,-8),'Steel vests')]}),
-use(on('enid_armory','kansas_grain',.4),'Heave the crates off','The sentry has blown his whistle, and the back springs have gone flat. Somebody unload what you went back for. Everybody else, keep the road shut',{hold:12,heat:2,music:'chase',checkpoint:true,onDone:{sympathy:1,places:{enid_armory:{guarded:true}}},spawn:[parked('guard_truck','truck_flatbed','enid_armory',-20),ped('militia','guard',on('enid_armory','kansas_grain',.33),{name:'Guardsman',count:3,spread:9,behavior:'hostile',weapon:'rifle'})],say:`buck: We stole them. We carried them. We're THROWING THEM AWAY.
+use(on('enid_armory','kansas_grain',.4),'Heave the crates off','The sentry has blown his whistle, and the back springs have gone flat. Somebody unload what you went back for. Everybody else, keep the road shut',{hold:12,heat:1,music:'chase',checkpoint:true,onDone:{sympathy:1,places:{enid_armory:{guarded:true}}},spawn:[parked('guard_truck','truck_flatbed','enid_armory',-20),ped('militia','guard',on('enid_armory','kansas_grain',.33),{name:'Guardsman',count:3,spread:9,behavior:'hostile',weapon:'rifle'})],say:`buck: We stole them. We carried them. We're THROWING THEM AWAY.
    clyde: Lift.
    wd_jones: Mr. Clyde, there's a man in the bushes who'll have to carry them all back.`}),
-  st('escape',{heatBelow:1,objective:'Lighter now. Lose them on the flat'}),
     label('off'),
   go(R('kansas_grain',-30),'Get the load across the plain to the grain elevator',{inVehicle:true,checkpoint:true}),
   cut('',[shot('kansas_grain',[-14,3,20],'kansas_grain',5,`blanche: Forty-six pistols.
@@ -192,17 +202,17 @@ use(on('enid_armory','kansas_grain',.4),'Heave the crates off','The sentry has b
  rewards:{money:0,sympathy:-1,fame:8,items:{vest:1},unlock:{weapons:['bar'],flags:{st_armed:true}}},medals:[{id:'drill',text:'Only a drill: nobody hurt',test:'noKills'},{id:'ghost',text:'In and out unseen',test:'stealth'}],
  news:{headline:'GUARD ARMORY EMPTIED',body:'Sergeant Pettibone told his superiors that the men were "very well drilled". An inquiry has been opened into the padlock.'}}),
 
-mission(C,'st_22_red_crown','The Red Crown','18 July 1933','st_21_enid_armory',{
- blurb:'Two brick cabins, two garages, a locked door between. Five people check in as three and pay in small change.',
- setup:{hour:21,weather:'heat',heat:0,character:'bonnie',teleport:'red_crown',weapons:{colt45:28}},
+mission(C,'st_22_red_crown','The Red Crown','19 July 1933','st_21_enid_armory',{
+ blurb:'Two brick cabins, two garages, a locked door between. Five people who are down in the book as three, and who have never before stayed a second night anywhere.',
+ setup:{hour:19.5,weather:'heat',heat:0,character:'bonnie',teleport:'red_crown',weapons:{colt45:28}},
  stages:[
-  cut('18 July 1933',[
-   shot('red_crown',[-20,4,28],'red_crown',5,`blanche: Three guests. Four dollars. Here you are.
-    clerk: ...That's all in nickels, ma'am.
+  cut('19 July 1933',[
+   shot('red_crown',[-20,4,28],'red_crown',5,`blanche: Another night, please. Three guests. Four dollars. Here you are.
+    clerk: ...That's all in nickels again, ma'am.
     blanche: My husband services the gum machines.`,{to:[8,0,-8],lookUp:2}),
    shot('@blanche',[.8,1.5,1.5],'@blanche',4,`blanche: I ordered five suppers. For three people. I could hear myself doing it.`,{near:'red_crown',fov:30})],
    {music:'tension',spawn:[ped('clerk','man_town',F('red_crown',12,4),{name:'Mr. Houser, the manager',behavior:'work',essential:true}),BLANCHE(F('red_crown',3,6)),BUCK(I('red_crown',3,0),{behavior:'sit'}),WD(I('red_crown',-3,-1),{behavior:'idle'}),parked('rc_ford','ford_v8_sedan','red_crown',4)]}),
-  talk(`bonnie: We always stay one night. That's the rule. One night, Clyde.
+  talk(`bonnie: One night. That's the rule. We've never stayed two anywhere, Clyde, not since Joplin.
    clyde: You can't sit up. We're staying till you can sit up.
    buck: It's got a real shower bath, Bonnie. Dub's been in it an hour. He's grown.`),
   use('@wd_jones','Change the dressing','W.D. has the scissors. Do not look at it',{hold:4,limp:true}),
@@ -212,7 +222,7 @@ mission(C,'st_22_red_crown','The Red Crown','18 July 1933','st_21_enid_armory',{
   label('doc_line'),talk(`wd_jones: The Doc said boil it first.
    bonnie: The Doc said stay in one place three months. What's this, five weeks and nine places?`),
   label('shop'),
-  go('platte_store','Bonnie: you want to see one shop like a person. Walk across to Slim\'s Castle, slowly',{onFoot:true,limp:true,checkpoint:true,hour:11,spawn:[who('slim','Slim Dawkins','man_town',I('platte_store',0,-2),'slim_dawkins'),ped('captain_bax','ranger',I('platte_store',4,2),{name:'Captain Baxter Coyle, Highway Patrol',faction:'civilian',behavior:'sit',essential:true}),thing('gauze','bandage',I('platte_store',-3,-2),'Gauze and tape'),thing('salve2','salve',I('platte_store',-4,-1),'Burn salve')]}),
+  go('platte_store','Bonnie: you want to see one shop like a person. Slim\'s Castle keeps open late. Walk across, slowly',{onFoot:true,limp:true,checkpoint:true,spawn:[who('slim','Slim Dawkins','man_town',I('platte_store',0,-2),'slim_dawkins'),ped('captain_bax','ranger',I('platte_store',4,2),{name:'Captain Baxter Coyle, Highway Patrol',faction:'civilian',behavior:'sit',essential:true}),thing('gauze','bandage',I('platte_store',-3,-2),'Gauze and tape'),thing('salve2','salve',I('platte_store',-4,-1),'Burn salve')]}),
   st('collect',{keys:['gauze','salve2'],objective:'Gauze, tape, salve'}),
   talk(`slim: Somebody hurt, miss?
    bonnie: I spilled a coffee pot.
@@ -235,8 +245,11 @@ mission(C,'st_22_red_crown','The Red Crown','18 July 1933','st_21_enid_armory',{
    bonnie: I waited tables four years. I know what a man looks like when he isn't reading.
    clyde: Dub. Put the car round facing out. Sleep in your boots.`),
   label('night'),
-  swap('clyde',{hour:1,checkpoint:true,weapons:{bar:120}}),
-  cut('One in the morning',[
+  swap('clyde',{checkpoint:true,weapons:{bar:120}}),
+  st('photograph',{at:F('red_crown',12,22),objective:'Somebody ought to sit up. Take the chair by the window, put the lamp out, and watch the forecourt through the crack in the blind',hour:0.8,music:'tension',spawn:[ped('late_a','man_town',F('red_crown',12,22),{name:'Man buying gasoline',behavior:'idle',essential:true}),parked('late_car','plymouth','red_crown',22,{locked:true})],say:`clyde: Fella buying gas. ...That's the third car tonight to buy one gallon.
+   buck: Maybe he's going one gallon away.
+   clyde: They all park facing in, Buck. Nobody that's leaving parks facing in.`}),
+  cut('',[
    shot('red_crown',[-26,8,34],'red_crown',4,'',{to:[6,-3,-6],lookUp:1}),
    shot('@coyle',[.8,1.6,1.8],'@coyle',4,`coyle: You in there! Come out! I need to talk to the boys!
     blanche: The boys aren't here! ...Just a minute! We're dressing!`,{near:'red_crown',fov:34})],
@@ -249,35 +262,34 @@ mission(C,'st_22_red_crown','The Red Crown','18 July 1933','st_21_enid_armory',{
   cut('',[shot('red_crown',[7,1.5,11],'@buck',4,`blanche: BUCK! Somebody help me! He's- there's so much of it- somebody HELP me!`,{fov:34}),
    shot('@clyde',[-.6,1.5,1.3],'@clyde',3,`clyde: Get him up. Get him UP!`,{near:'red_crown',fov:26})],{music:'sorrow',place:[act('buck',F('red_crown',4,4),null,'die_back'),act('blanche',F('red_crown',5,4),'buck','cower')]}),
   st('rescue',{key:'buck',at:R('red_crown',4,2),objective:'Get Buck to the car. Blanche cannot lift him alone',timeLimit:75,checkpoint:true}),
-  st('escape',{heatBelow:1,objective:'Get off the highway and into the hills',failIf:[{vehicleDestroyed:'rc_ford'}],music:'chase'}),
+  st('race',{checkpoints:way('red_crown','dexfield_park',[.16,.32,.48,.64,.8]),laps:1,rivals:[],inVehicle:true,timeLimit:170,checkpoint:true,objective:'Two tyres are gone and the rims are throwing sparks that can be seen from Kansas. Off the highway, by the creek road, wherever it is wet',weather:'rain',failIf:[{vehicleDestroyed:'rc_ford'}],music:'chase',onFail:{heat:2,flags:{st_sparks_seen:true}},say:`wd_jones: They can see us, Mr. Clyde! We're lit up like the FOURTH!
+   bonnie: Water! There's water, go in the water!
+   blanche: Is somebody holding his head? Bonnie, are you holding his head?`}),
+  ...branch([['st_sparks_seen',talk(`bonnie: There's a light on the ridge behind us. It isn't coming. It's only looking.
+   clyde: Then it knows about where. That's enough for them.`)]],[talk(`wd_jones: They went by up top. They went right by.
+   clyde: Nobody say anything. Listen to that. Rain.`)]),
   cut('',[shot('dexfield_park',[-20,3,24],'dexfield_park',5,`blanche: There's glass in my eyes. Is it daylight? Bonnie, is it daylight yet?
     bonnie: Not yet, honey.
     blanche: It feels like daylight.`,{to:[6,0,-5]}),
    shot('@clyde',[.8,1.4,1.5],'@clyde',5,`wd_jones: Mr. Clyde, I can see- I can see INTO him.
-    clyde: Put a hat on it. Put a hat on it, Dub, and don't you tell her.`,{near:'dexfield_park',fov:28})],{music:'sorrow',teleport:'dexfield_park',hour:5})],
+    clyde: Put a hat on it. Put a hat on it, Dub, and don't you tell her.`,{near:'dexfield_park',fov:28})],{music:'sorrow',teleport:'dexfield_park'})],
  rewards:{money:0,sympathy:0,fame:18,items:{bandage:2},unlock:{flags:{st_buck_wounded:true}}},medals:[{id:'coins',text:'Keep the car running',test:'vehicleHealth>70'},{id:'aim',text:'Make the shots count',test:'accuracy>60'}],
  news:{headline:'GANG BLASTS OUT OF TOURIST COURT',body:'Officers with a steel-plated car and shields were driven back when the car\'s own horn was struck and began to blow, which the rest took for the signal to stop.'}}),
 
 mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown',{
- blurb:'Five days in an abandoned amusement park, feeding a dying man fried chicken. On the sixth morning the birds stop.',
- setup:{hour:17,weather:'clear',heat:0,character:'clyde',teleport:'dexfield_park',weapons:{bar:100,colt45:42}},
+ blurb:'Five days in an abandoned amusement park, feeding a dying man fried chicken. It is an hour before light, and there are five clean plates to take back.',
+ setup:{hour:4,weather:'clear',heat:0,character:'clyde',teleport:'dexfield_park',weapons:{bar:100,colt45:42}},
  stages:[
-  cut('23 July 1933',[
+  cut('24 July 1933',[
    shot('dexfield_park',[-24,5,30],'dexfield_park',5,`clyde: There was a dance floor once, and a Ferris wheel. You could still see where the horses went round.`,{to:[9,0,-7]}),
    shot('@buck',[.8,1.2,1.5],'@blanche',5,`buck: Baby, did I leave my boots at the prison?
     blanche: They're on your feet, Daddy.
     buck: Well, that's good service.`,{near:'dexfield_park',fov:30})],
-   {music:'sorrow',spawn:[BUCK(F('dexfield_park',3,8),{behavior:'sit'}),BLANCHE(F('dexfield_park',4,9),{behavior:'sit'}),WD(F('dexfield_park',-5,7),{behavior:'idle'}),parked('park_ford','ford_v8_sedan','dexfield_park',6),parked('park_ford2','ford_v8_b400','dexfield_park',18),prop('fire','campfire',F('dexfield_park',0,10)),thing('water','coca_cola',B('dexfield_park',-12,14),'Bucket at the spring')]}),
-  st('collect',{keys:['water'],objective:'Fetch cold water from the spring for Buck\'s head'}),
+   {music:'sorrow',spawn:[BUCK(F('dexfield_park',3,8),{behavior:'sit'}),BLANCHE(F('dexfield_park',4,9),{behavior:'sit'}),WD(F('dexfield_park',-5,7),{behavior:'idle'}),parked('park_ford','ford_v8_sedan','dexfield_park',6),parked('park_ford2','ford_v8_b400','dexfield_park',18),prop('fire','campfire',F('dexfield_park',0,10)),thing('water','coca_cola',B('dexfield_park',-12,14),'Bucket at the spring'),thing('supper','blue_plate',F('dexfield_park',-3,12),'Five plates, washed in the river')]}),
+  st('collect',{keys:['water'],objective:'It is your turn to sit up. Fetch cold water from the spring for Buck\'s head'}),
   use('@buck','Pour the water','Clean the wound. There is peroxide, and nothing else',{hold:4,say:`buck: You remember the turkeys, Bud? When we stole them turkeys?
    clyde: You told the judge I was the one asleep.
    buck: You WERE the one asleep.`}),
-  go('iowa_farm','Go to the Feller farm road for ice and five suppers',{checkpoint:true,spawn:[ped('feller','farmer',F('iowa_farm',3,5),{name:'Marvin Feller',essential:true}),thing('supper','blue_plate',F('iowa_farm',5,4),'Five chicken dinners, wrapped')]}),
-  talk(`feller: Five dinners, five plates. You'll bring the plates back?
-   clyde: Yes sir.
-   feller: You brought them yesterday. My wife said, whoever they are, they wash up.`,{with:'feller'}),
-  st('collect',{keys:['supper'],objective:'Take the dinners'}),
-  go('dexfield_park','Take the food back before dark',{hour:19.5}),
   jump('promise','st_blanche_promised'),
   talk(`blanche: Bonnie told me in March. Always shooting, she said, go home. I've been thinking how kind that was.
    bonnie: You didn't go.
@@ -286,15 +298,38 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
    bonnie: I know what I said.
    blanche: I'm not angry. I just want you to know that I remember it.`),
   label('ev'),
-  use('@bonnie','Sit up with her','Everyone has a turn to sleep. Nobody is sleeping',{hold:2,hour:23,music:'romance',say:`bonnie: He won't get up again, will he?
+  talk(`bonnie: He won't get up again, will he?
    clyde: Mama has to see him. I promised Mama. If one of us was dying I'd bring him home.
-   bonnie: Then bring him home.`}),
-  st('photograph',{at:F('dexfield_park',-20,24),objective:'Dawn. Something flashed in the trees. Look through the field glasses',hour:5.2,music:'tension',checkpoint:true}),
-  cut('24 July 1933',[
-   shot('dexfield_park',[-40,9,46],'dexfield_park',4,`bonnie: Clyde? The birds have stopped.`,{to:[4,0,-4]}),
-   shot('dexfield_park',[14,1.4,16],'dexfield_park',3,`wd_jones: There's a hundred of them. There's a hundred and they've brought SANDWICHES.`,{fov:44})],{music:'shootout'}),
-  st('defend',{at:F('dexfield_park',2,8),seconds:40,heat:5,objective:'Cover them to the cars',waves:[{delay:1,spawn:[law('dx_a',F('dexfield_park',-28,30),{count:4,spread:10,weapon:'rifle'})]},{delay:18,spawn:[law('dx_b',F('dexfield_park',30,26),{count:3,spread:9,weapon:'shotgun'})]}]}),
-  st('destroy',{keys:['park_ford'],objective:'Both cars are shot to pieces. Fire the tank and use the smoke',checkpoint:true}),
+   bonnie: Then bring him home.
+   clyde: ...I told that farmer I'd have his plates back by breakfast. I can do that one.`),
+  st('collect',{keys:['supper'],objective:'Five clean plates. Take them back to the Feller farm before anybody is up',music:'romance'}),
+  st('sneak',{at:F('iowa_farm',2,3),radius:3.5,onFoot:true,detectors:['farm_dog_man'],objective:'Across the river at the shallow place, and set them on the porch. China rings. Walk like a man with five plates',checkpoint:true,failIf:[{detected:true}],onFail:{flags:{st_plates_rang:true}},spawn:[ped('farm_dog_man','farmer',F('iowa_farm',9,9),{name:'Marvin Feller, with a milk pail',behavior:'work',essential:true})]}),
+  ...branch([['st_plates_rang',talk(`farm_dog_man: You needn't creep. I've been up since three. You brought them back.
+   clyde: I said I would.
+   farm_dog_man: You did say.`,{with:'farm_dog_man'})]],[talk(`farm_dog_man: That's the quietest five plates I ever heard.
+   clyde: ...I didn't want to wake your wife.
+   farm_dog_man: She's awake. We're all awake.`,{with:'farm_dog_man'})]),
+  talk(`farm_dog_man: There was men here in the night, asking for water. A deal of men. I ran out of dippers. They asked had I seen anybody.
+   clyde: What did you say?
+   farm_dog_man: I'm a poor liar. I said I'd seen five plates.
+   farm_dog_man: Son. They're not on the road. They're in your trees.`,{music:'tension'}),
+  st('sneak',{at:B('dexfield_park',-14,20),radius:8,onFoot:true,detectors:['ring_0','ring_1','ring_2','ring_3'],objective:'You are outside the ring, and everyone you have is inside it. Go back in through the backs of a hundred men who are looking the other way',checkpoint:true,failIf:[{detected:true}],onFail:{flags:{st_ring_woke:true}},spawn:[ped('ring','farmer',B('dexfield_park',-14,52),{name:'Posse man',count:4,spread:20,behavior:'guard',faction:'civilian',weapon:'shotgun',essential:true})],say:`ring_0: Pass me one of them sandwiches.
+   ring_1: What's in it?
+   ring_0: Egg. My wife did three dozen. She says is it going to be dangerous. I said there's a hundred of us, Dora.
+   ring_1: I never been to one of these before.`}),
+  ...branch([['st_ring_woke',[
+   cut('',[shot('dexfield_park',[-40,9,46],'dexfield_park',3,`ring_2: Who's that? Who's THAT? That's him! He's BEHIND us!`,{to:[4,0,-4]}),shot('@wd_jones',[.8,1.5,1.6],'@wd_jones',3,`wd_jones: There's a hundred of them, Mr. Clyde! There's a hundred, and they've brought SANDWICHES!`,{near:'dexfield_park',fov:40})],{music:'shootout'}),
+   st('defend',{at:F('dexfield_park',2,8),seconds:34,heat:5,objective:'The whole wood is firing. Cover them to the cars',waves:[{delay:1,spawn:[law('dx_a',F('dexfield_park',-28,30),{count:4,spread:10,weapon:'rifle'})]}]})]]],
+  [talk(`clyde: Dub. Wake up. Don't sit up. Get your boots and don't stand in front of that fire.
+   wd_jones: How many?
+   clyde: All of them.
+   bonnie: ...The birds have stopped, Clyde. Did you notice? They stopped about when you came in.`),
+   st('escort',{key:'buck',at:R('dexfield_park',8,3),timeLimit:80,objective:'Get Buck to the car before the sun clears the trees. No light, no hurry, not a word. Blanche cannot see, so somebody must walk in front of her',checkpoint:true,onFail:{flags:{st_sun_first:true}},say:`buck: Are we going home, Bud?
+   clyde: Yes. Pick up your feet.
+   blanche: Is there a step? Tell me when there's a step.`}),
+   cut('',[shot('dexfield_park',[14,1.4,16],'dexfield_park',4,`blanche: What's that shining?
+    bonnie: ...It's the sun, honey. It's on a whole lot of hats.`,{fov:44}),shot('dexfield_park',[-40,9,46],'dexfield_park',3,'',{to:[4,0,-4]})],{music:'shootout',flash:'gunburst'})]),
+  st('destroy',{keys:['park_ford'],heat:5,objective:'Both cars are shot to pieces before the wheels turn. Fire the tank and use the smoke',checkpoint:true}),
   talk(`buck: Take Blanche. Go on, take her. I'm just going to lie down.
    blanche: I'm not going anywhere, Buck Barrow. I'm holding your hat.
    buck: See, Bud? That's a wife.`),
@@ -307,13 +342,18 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
    buck: Go on and show me.`),
   label('river'),
   st('rescue',{key:'bonnie',at:F('iowa_farm',-10,20),objective:'Carry Bonnie through the water and up through the corn to the Feller farm',checkpoint:true,timeLimit:260,onFoot:true,weather:'fog',music:'chase'}),
-  st('hold_up',{key:'feller2',objective:'A man and his dog in the yard. The pistol has river water in it, but he does not know that',spawn:[ped('feller2','farmer',F('iowa_farm',0,8),{name:'Marvin Feller',behavior:'idle'}),parked('feller_car','plymouth','iowa_farm',6)],failIf:[{dead:'feller2'}]}),
-  talk(`feller: It's you. It's the plates.
+  st('hold_up',{key:'feller2',remove:['farm_dog_man'],objective:'The man with the milk pail is in the yard, looking at the smoke. The pistol has river water in it',spawn:[ped('feller2','farmer',F('iowa_farm',0,8),{name:'Marvin Feller',behavior:'idle'}),parked('feller_car','plymouth','iowa_farm',6)],failIf:[{dead:'feller2'}]}),
+  talk(`feller2: You needn't point that, son. It's dripping.
    clyde: I'm sorry, Mr. Feller. I need your car.
-   feller: Back her out easy. She's all we've got.
-   clyde: I'll leave her where you'll get her.`),
-  st('enter',{vehicle:'feller_car',objective:'Take the Plymouth'}),
-  st('escape',{heatBelow:1,objective:'Drive'}),
+   feller2: Back her out easy. She's all we've got.
+   clyde: I'll leave her where you'll get her.
+   feller2: ...You did bring the plates.`),
+  st('enter',{vehicle:'feller_car',objective:'Take the Plymouth. W.D. has got Bonnie across the back seat'}),
+  st('deliver',{vehicle:'feller_car',at:R('drive_diner',-24,4),heat:3,music:'chase',checkpoint:true,objective:'Get clear, and then keep the one promise there is left to keep. Leave her by the Sixty-Six Diner with the key in, not a scratch on her',failIf:[{vehicleDestroyed:'feller_car'}],failMessage:'It was all they had.',onDone:{sympathy:3},say:`wd_jones: They're all over the road back there.
+   clyde: Then we'll use the corn.
+   bonnie: Mind his paint, Clyde.`}),
+  use('@feller_car','Leave two dollars on the seat','For the gasoline',{hold:1.5,say:`wd_jones: That's all we got, Mr. Clyde.
+   clyde: I know what we've got.`}),
   cut('',[shot('dexfield_park',[6,1.5,10],'@blanche',6,`blanche: Don't die, Daddy. Don't die.
     Photographer: Miss! Over here, miss! Look this way!
     blanche: Is that a gun? I can't see. Is it a gun?`,{fov:32}),
@@ -321,10 +361,10 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
  rewards:{money:0,sympathy:3,fame:14,items:{bandage:1},unlock:{flags:{st_buck_dead:true,gang_buck:false,gang_blanche:false}}},medals:[{id:'carry',text:'Finish in under fifteen minutes',test:'time<900'},{id:'plates',text:'Nobody at the farm hurt',test:'noKills'}],
  epilogue:'Cumie Barrow reached her son before the end. Clyde had not been able to keep the promise himself.'}),
 
-mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','22 November 1933','st_23_dexfield_park',{
+mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','21 November 1933','st_23_dexfield_park',{
  giver:giver('Henry Barrow','farmer','barrow_station','henry_barrow'),
  blurb:'W.D. has gone. Buck is under a stone with room for another name. Clyde has a cake on the back seat, and nobody in Dallas can keep a secret.',
- setup:{hour:15,weather:'cloudy',heat:0,character:'bonnie',teleport:'white_rock'},
+ setup:{hour:17,weather:'cloudy',heat:0,character:'bonnie',teleport:'white_rock'},
  stages:[
   cut('21 November 1933',[
    shot('white_rock',[-14,3,20],'white_rock',5,`Letter: Dear Mr. Clyde. I told them I was tied up the whole time. I hope that is all right. I am seventeen now. W.D.`,{to:[5,0,-4]}),
@@ -346,20 +386,23 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','22 November 1933','st_23_
   label('argue'),talk(`clyde: I missed Buck. I was twelve states away and I read it in a paper with a pie advertisement on the back.
    clyde: She's fifty-nine. She's going to blow out a candle.`),
   label('road'),
-  go(R('west_dallas_store',0),'Over the viaduct before the sergeant finishes his pie. The cake is on Bonnie\'s knees',{inVehicle:true,checkpoint:true,music:'tension',timeLimit:105,onFail:{flags:{st_nine_minutes_up:true},heat:2},say:`bonnie: He'll eat slow. I know him. He used to make one cup last till six.
+  go(R('west_dallas_store',0),'Over the viaduct before the sergeant finishes his pie. The cake is on Bonnie\'s knees',{inVehicle:true,checkpoint:true,music:'tension',timeLimit:105,onFail:{flags:{st_nine_minutes_up:true},heat:1},say:`bonnie: He'll eat slow. I know him. He used to make one cup last till six.
    clyde: Mind the candle.
    bonnie: I'm minding the candle. Mind the STREETCAR.`}),
   ...branch([['st_nine_minutes_up',[talk(`bonnie: He's on the steps, Clyde. He's looking at his watch. He's putting his hat on.
    clyde: He said nine.
-   bonnie: He did. He's blowing the whistle now. ...He's the only one of them I'd have been sorry not to hear it from.`),st('escape',{heatBelow:1,objective:'A fair start is a fair start. Lose them, and keep the cake level',music:'chase'})]]],[talk(`bonnie: Nine minutes. He ordered another coffee. I saw him do it.`)]),
-  go('cotton_gin','Drive out to the gin road',{inVehicle:true,checkpoint:true,hour:18.4}),
+   bonnie: He did. He's blowing the whistle now. ...He's the only one of them I'd have been sorry not to hear it from.`),st('lose',{key:'dun_car',distance:170,objective:'A fair start is a fair start. Lose the sergeant, and keep the cake level',music:'chase',spawn:[parked('dun_car','ford_police','west_dallas_store',-60,{driver:'dun_man'}),ped('dun_man','deputy',R('west_dallas_store',-62,4),{name:'Sgt. Walt Dunning',behavior:'drive',faction:'police',resident:'walt_dunning',essential:true})]})]]],[talk(`bonnie: Nine minutes. He ordered another coffee. I saw him do it.`)]),
+  go('cotton_gin','Drive out to the gin road',{inVehicle:true,checkpoint:true}),
   cut('',[shot('cotton_gin',[-13,2.2,18],'@cumie',5,`cumie: You shouldn't have come.
     clyde: Happy birthday, Mama.
     cumie: You shouldn't have come. Give me that. Is that a candle? Oh, son.`,{fov:36}),
    shot('@henry_b',[1,1.5,1.7],'@henry_b',4,`henry_b: I got the one stone for the both of you. It was cheaper. ...I didn't mean that how it came out.
     clyde: I know it, Pop. What's it say?
     henry_b: Gone but not forgotten. I left you room.`,{near:'cotton_gin',fov:30})],{music:'romance',spawn:[who('cumie','Cumie Barrow','woman_town',R('cotton_gin',-3,4),'cumie_barrow'),who('henry_b','Henry Barrow','farmer',R('cotton_gin',-5,4),'henry_barrow'),who('emma','Emma Parker','woman_town',R('cotton_gin',-1,5),'emma_parker'),parked('fam','ford_model_a','cotton_gin',-12)],place:[act('clyde',R('cotton_gin',0,2),'cumie')]}),
-  use('@cumie','Light the candle','One candle. The wind keeps trying',{hold:3}),
+  use('@cumie','Cup your hands round it','One candle, fifty-nine years, and a wind straight off the cotton. Everybody stand on the wrong side of the cake, quick, before she sees it go out',{hold:5,timeLimit:40,weather:'storm',onFail:{flags:{st_candle_out:true}},say:`cumie: It's lit. Lord. Look at you all, stood round like cows.`}),
+  ...branch([['st_candle_out',talk(`clyde: It went out, Mama. I had it lit.
+   cumie: I saw it. I saw it lit. Light it for me again next year.`)]],[talk(`henry_b: Wish for something.
+   cumie: I've got it. It's stood here holding its hat over my cake.`)]),
   use('@emma','Show Mama you can walk','Emma is looking at your leg. Walk to her',{hold:1,say:`emma: You've got thin again.
    bonnie: It's the exercise.
    emma: Come home and be fat.`}),
@@ -376,20 +419,48 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','22 November 1933','st_23_
   talk(`cumie: Same time tomorrow? Just for an hour.
    bonnie: Clyde. Never the same place twice.
    clyde: ...Just for an hour, Mama.`),
-  go('cotton_gin','The next evening. The same road',{hour:18.6,teleport:'sharecropper_row',inVehicle:true,checkpoint:true,music:'tension',spawn:[parked('cake_ford2','ford_v8_sedan','sharecropper_row',8)],say:`clyde: Something's wrong.
-   bonnie: What?
+  go(R('cotton_gin',70),'Go, before the lamps are lit across the road. One of the windows over there has a curtain that keeps moving',{inVehicle:true,music:'sorrow',say:`bonnie: You said tomorrow.
+   clyde: I know what I said.
+   bonnie: The same place. Clyde, you taught ME that.`})],
+ rewards:{money:5,sympathy:4,fame:2,items:{pie:1},unlock:{flags:{st_birthday_kept:true,gang_wd_jones:false}}},medals:[{id:'family',text:'Harm nobody',test:'noKills'},{id:'cake',text:'Bring the cake through',test:'vehicleHealth>70'}],
+ epilogue:'She asked for an hour. It was the only thing any of them ever knew her to ask for.'}),
+
+mission(C,'st_24b_no_dogs','No Dogs','22 November 1933','st_24_cumies_birthday',{
+ blurb:'Never the same place twice. It is Clyde\'s own rule, and he has broken it, for an hour, for his mother.',
+ setup:{hour:18.5,weather:'clear',heat:0,character:'bonnie',teleport:'sharecropper_row',weapons:{colt45:28,shotgun:12}},
+ stages:[
+  talk(`clyde: It's the same people. It's the same road.
+   bonnie: That's what's wrong with it.
+   clyde: She'll be stood there, Bonnie. She'll be stood there with her hat on whether I come or not.`,{spawn:[parked('cake_ford2','ford_v8_sedan','sharecropper_row',8)]}),
+  go(R('cotton_gin',-110),'Drive to the gin road, and stop short of it',{inVehicle:true,checkpoint:true,music:'tension'}),
+  use(R('cotton_gin',-100,5),'Switch off and listen','Out of the car. Stand in the road. Last night there were frogs, a radio, and every dog on the Row',{hold:5,music:null,say:`bonnie: What is it?
    clyde: No dogs.`}),
+  st('photograph',{at:R('cotton_gin',-10),objective:'Look down the road through the glasses. The mothers\' car is there, with its lamps on. Look at everything that is not the car',spawn:[who('cumie','Cumie Barrow','woman_town',R('cotton_gin',-3,4),'cumie_barrow'),who('emma','Emma Parker','woman_town',R('cotton_gin',-1,5),'emma_parker'),parked('fam','ford_model_a','cotton_gin',-12,{locked:true})]}),
+  pick('Somebody has shut the gin doors, which have not shut since the hinges went. Cumie is standing in her own headlamps, looking up the road.',[
+   ['slow','Go in slowly, with the door open and one foot out','',{st_sowers_slow:true}],
+   ['fast','Go past at sixty. Let her see that you came','',{st_sowers_fast:true}],
+   ['lamps','Flash the lamps twice. If she is free to, she will wave you off','lamps',{st_sowers_lamps:true}]],{timeLimit:30}),
+  jump('in'),
+  label('lamps'),talk(`bonnie: She's put her hand up. She's- she isn't waving. She's holding it out. Like you'd stop a horse.
+   clyde: She knows.
+   bonnie: Then TURN ROUND!
+   clyde: If I turn round here they'll shoot, and she's between.`),
+  label('in'),
+  go(R('cotton_gin',-34),'Drive',{inVehicle:true,radius:12}),
   cut('',[shot('cotton_gin',[-9,1.2,14],'cotton_gin',2.4,`Voice in the dark: HALT!`,{fov:44})],{flash:'gunburst',music:'chase'}),
   swap('clyde'),
-  st('lose',{key:'ambusher_0',distance:220,objective:'Both of you are hit in the legs. Do not stop',heat:4,spawn:[law('ambusher',R('cotton_gin',10,14),{count:4,spread:8,weapon:'thompson',name:'Sheriff\'s man'})],failIf:[{character:'dead'}],say:`bonnie: Your mother's back there!
+  st('lose',{key:'ambusher_0',distance:220,objective:'Both of you are hit in the legs. Do not stop',heat:3,checkpoint:true,spawn:[law('ambusher',R('cotton_gin',10,14),{count:4,spread:8,weapon:'thompson',name:'Sheriff\'s man'})],failIf:[{character:'dead'}],say:`bonnie: Your mother's back there!
    clyde: They're shooting past her! They're shooting PAST her!`}),
   st('steal',{vehicle:'lawyers_car',objective:'The Ford is dying. Flag down the car ahead',spawn:[carOn('lawyers_car','ford_v8_sedan','cotton_gin','huntsville_diner',.4,{locked:false})]}),
-  st('escape',{heatBelow:1,objective:'Get clear'}),
+  st('race',{checkpoints:way('huntsville_diner','juke_joint',[.15,.3,.5,.7,.9]),laps:1,rivals:[],inVehicle:true,timeLimit:190,checkpoint:true,music:'chase',objective:'Three pedals, and two good feet between you. Clyde has the wheel and the clutch. Bonnie has the gas and the brake, with her hand. Get to Pearl\'s',failIf:[{vehicleDestroyed:'lawyers_car'}],onFail:{heat:1},say:`clyde: Gas!
+   bonnie: GAS!
+   clyde: Brake! BRAKE!
+   bonnie: Make up your MIND!`}),
   cut('',[shot('juke_joint',[-11,2,15],'juke_joint',5,`bonnie: Same bullet. Look. It went through your knees and then it came and got mine.
     clyde: We do everything together.
     bonnie: Don't make me laugh, it hurts all the way up.`,{to:[3,0,-3],fov:36}),
    shot('@clyde',[.7,1.4,1.3],'@clyde',5,`clyde: They fired on my mother. I've been running since I was seventeen. I'm through just running.
     clyde: I'm going to open that door.`,{near:'juke_joint',fov:26,to:[0,0,-.2]})],{music:'sorrow'})],
- rewards:{money:5,sympathy:4,fame:10,items:{pie:1},unlock:{flags:{st_vow:true,gang_wd_jones:false}}},medals:[{id:'family',text:'Harm nobody in front of your mother',test:'noKills'},{id:'cake',text:'Finish in under sixteen minutes',test:'time<960'}],
+ rewards:{money:0,sympathy:0,fame:8,items:{bandage:1},unlock:{flags:{st_vow:true}}},medals:[{id:'family',text:'Harm nobody in front of your mother',test:'noKills'},{id:'pedals',text:'Four hands, two feet, one car, still in one piece',test:'vehicleHealth>70'}],
  news:{headline:'SHERIFF\'S TRAP FAILS',body:'Four officers fired more than a hundred rounds at a range of twenty-five yards. "They are not human," said one. Mrs. Barrow and Mrs. Parker, who were standing nearby, asked to be taken home.'}}),
 ];

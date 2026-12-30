@@ -3,7 +3,7 @@ import {branch,F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,ju
 const C='5. The Door';
 const HENRY=(at,x)=>ped('henry_methvin','henry_methvin',at,{name:'Henry Methvin',faction:'gang',behavior:'follow',essential:true,...x}),RAY=(at,x)=>ped('raymond','raymond',at,{name:'Raymond Hamilton',faction:'gang',behavior:'follow',essential:true,...x});
 export default [
-mission(C,'st_25_inner_tube','The Inner Tube','14 January 1934','st_24_cumies_birthday',{
+mission(C,'st_25_inner_tube','The Inner Tube','14 January 1934','st_24b_no_dogs',{
  giver:giver('Mace Kittredge','drifter','huntsville_diner'),
  blurb:'A paroled addict with a message from Raymond, two pistols in a bicycle tube, and the culvert Bonnie counted in the fog.',
  setup:{hour:22,weather:'fog',heat:0,character:'bonnie',teleport:'huntsville_diner',weapons:{colt45:28}},

@@ -152,17 +152,31 @@ def fasten(B, G, k=20):
     """how every point follows the body: a smooth mix of nearby skin, both for moving to another person and for bending"""
     from scipy.spatial import cKDTree
     l = B.l; use = np.unique(B.F[~np.isin(l, (1, 3, 6))]); t = cKDTree(B.p.co[use]); d, i = t.query(G.P, k); w = np.exp(-(d / (d[:, :1] * .9 + .022)) ** 2); w /= w.sum(1, keepdims=True); G.M = sp.csr_matrix((w.ravel(), (np.repeat(np.arange(len(G.P)), k), use[i].ravel())), (len(G.P), len(B.p.co))); G.W = rig.limit(G.M @ B.W); return G
+def clear(Y, L, body, under, gap=.0035, rounds=3, far=.03):
+    """lifts cloth Y over everything already worn: from the nearest skin, straight out, past the outermost layer"""
+    t, N = body[:2]; f, w, c, d = t.near(Y, .14); ok = f >= 0; n = np.zeros_like(Y); n[ok] = nrm((N[t.T[f[ok]]] * w[ok][..., None]).sum(1)); n = nrm(L @ (L @ n) + 1e-9); i = np.where(ok)[0]
+    for r in range(rounds):
+        need = np.zeros(len(Y))
+        for u, UN in under:
+            O = Y[i] + n[i] * far; h, g, uv = u.ray(O, -n[i], far + .05); hit = g >= 0; m = (UN[u.T[np.maximum(g, 0)]].mean(1) * n[i]).sum(1) > .15; need[i] = np.maximum(need[i], np.where(hit & m, far - h + gap, 0))
+        q = need.copy()
+        for _ in range(4): q = np.maximum(L @ q, need)
+        for _ in range(2): q = np.maximum(L @ q, need * .97)
+        Y = Y + n * q[:, None]
+        if need.max() < .001: break
+    return Y
 def dress(G, B, p, body, gap=.003, under=()):
     """the garment on person p. body = (Tree of the skin, normals); under = garments already worn. What is sewn on moves with the cloth it is sewn to"""
     from scipy.spatial import cKDTree
-    X = G.P + G.M @ (p.co - B.p.co); m = G.get('nmain', 0) or len(X); Y = X[:m].copy(); fa = G.F[(G.F < m).all(1)]; L = lap(fa, m)
+    X = G.P + G.M @ (p.co - B.p.co); m = G.get('nmain', 0) or len(X); Y = X[:m].copy(); fa = G.F[(G.F < m).all(1)]; L = lap(fa, m); t, N, g = body[0], body[1], gap
     for r in range(2):
-        for t, N, g in [(body[0], body[1], gap)] + [(u[0], u[1], .0035) for u in under]:
-            f, w, c, d = t.near(Y, .06); ok = f >= 0; n = np.zeros_like(Y); n[ok] = nrm((N[t.T[f[ok]]] * w[ok][..., None]).sum(1)); s = ((Y - c) * n).sum(1); push = np.where(ok & (s < g) & (s > -.05), g - s, 0); q = n * push[:, None]
-            for _ in range(3 if r == 0 else 0): q2 = L @ q; q = np.where((np.linalg.norm(q2, axis=1) > np.linalg.norm(q, axis=1))[:, None], q2, q)
-            Y = Y + q
+        f, w, c, d = t.near(Y, .06); ok = f >= 0; n = np.zeros_like(Y); n[ok] = nrm((N[t.T[f[ok]]] * w[ok][..., None]).sum(1)); s = ((Y - c) * n).sum(1); push = np.where(ok & (s < g) & (s > -.05), g - s, 0); q = n * push[:, None]
+        for _ in range(3 if r == 0 else 0): q2 = L @ q; q = np.where((np.linalg.norm(q2, axis=1) > np.linalg.norm(q, axis=1))[:, None], q2, q)
+        Y = Y + q
+    if under and gap > 0: Y = clear(Y, L, body, under)
     if m == len(X): return Y
-    d, i = cKDTree(G.P[:m]).query(G.P[m:], 4); w = 1 / (d + .002); w /= w.sum(1, keepdims=True); return np.concatenate([Y, X[m:] + ((Y - X[:m])[i] * w[..., None]).sum(1)])
+    d, i = cKDTree(G.P[:m]).query(G.P[m:], 4); w = 1 / (d + .002); w /= w.sum(1, keepdims=True); Z_ = X[m:] + ((Y - X[:m])[i] * w[..., None]).sum(1)
+    return np.concatenate([Y, Z_])
 def rest_on(X, G, shoe):
     """trouser hems lie on the shoe in front instead of cutting through it"""
     from scipy.spatial import cKDTree
@@ -170,5 +184,5 @@ def rest_on(X, G, shoe):
     for s in (1, -1):
         h = hem[X[hem, 0] * s > 0]; 
         if not len(h): continue
-        c = X[h].mean(0); a = np.arctan2(X[h, 0] - c[0], -(X[h, 1] - c[1])); bins = np.linspace(-np.pi, np.pi, 41); k = np.digitize(a, bins) - 1; low = np.array([X[h[k == b]][np.argmin(X[h[k == b], 2])] if (k == b).any() else c for b in range(40)]); t, f, _ = shoe.ray(low * A(1, 1, 0) + A(0, 0, .3), -Z, .3); top = np.where(f < 0, 0, .3 - t); need = np.maximum(top + .006 - low[:, 2], 0); need = np.maximum(need, .012 - low[:, 2]); q = np.r_[need[-4:], need, need[:4]]; q = np.array([q[i:i + 9].max() * .5 + q[i:i + 9].mean() * .5 for i in range(40)]); q = np.maximum(q, need); v = np.where((X[:, 0] * s > 0) & (X[:, 2] < .30))[0]; av = np.arctan2(X[v, 0] - c[0], -(X[v, 1] - c[1])); mid = (bins[1:] + bins[:-1]) / 2; X[v, 2] += np.interp(av, np.r_[mid - 2 * np.pi, mid, mid + 2 * np.pi], np.tile(q, 3)) * ss(.30, .05, X[v, 2])
+        c = X[h].mean(0); a = np.arctan2(X[h, 0] - c[0], -(X[h, 1] - c[1])); bins = np.linspace(-np.pi, np.pi, 41); k = np.digitize(a, bins) - 1; low = np.array([X[h[k == b]][np.argmin(X[h[k == b], 2])] if (k == b).any() else c for b in range(40)]); t, f, _ = shoe.ray(low * A(1, 1, 0) + A(0, 0, .3), -Z, .3); top = np.where(f < 0, 0, .3 - t); need = np.clip(top + .004 - low[:, 2], 0, .020); need = np.maximum(need, .012 - low[:, 2]); q = np.r_[need[-4:], need, need[:4]]; q = np.array([q[i:i + 9].max() * .5 + q[i:i + 9].mean() * .5 for i in range(40)]); q = np.maximum(q, need); v = np.where((X[:, 0] * s > 0) & (X[:, 2] < .30))[0]; av = np.arctan2(X[v, 0] - c[0], -(X[v, 1] - c[1])); mid = (bins[1:] + bins[:-1]) / 2; X[v, 2] += np.interp(av, np.r_[mid - 2 * np.pi, mid, mid + 2 * np.pi], np.tile(q, 3)) * ss(.30, .05, X[v, 2])
     return X

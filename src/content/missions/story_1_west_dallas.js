@@ -92,34 +92,68 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','January 1930',null,{
    bonnie: Was it hard?
    clyde: It was the hardest job I ever pulled.`})]),
   label('weeks'),
-  cut('Three weeks later',[
+  cut('',[
+   shot('parker_house',[8,1.8,12],'parker_house',4,`emma: Bonnie Elizabeth! Who is that?
+    bonnie: Nobody, Mama! He was in Nell's kitchen!
+    emma: Has nobody got a hat?`,{to:[-3,0,-3]}),
+   shot('@bonnie',[.5,1.5,1.2],'@clyde_guest',5,`clyde: I'd like to come again.
+    bonnie: Then come to supper. Walk. Wipe your feet. And if you bring anything, bring something you paid for.
+    clyde: ...I'll have to think what that'd be.`,{near:'parker_house',fov:30,to:[0,0,-.3]})],
+   {music:'romance',teleport:F('parker_house',2,10),spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,1),'emma_parker')],place:[act('bonnie',F('parker_house',2,8),'clyde_guest'),act('clyde_guest',F('parker_house',3,9),'bonnie')]})],
+ rewards:{money:3,sympathy:2,fame:0,items:{},unlock:{flags:{st_met:true}}},medals:[{id:'intact',text:'Don\'t get hurt',test:'noDamage'},{id:'whole_ford',text:'Bring the cars home in one piece',test:'vehicleHealth>70'}],
+ epilogue:'He came to supper. He came to supper for three weeks, and he dried the dishes.'}),
+
+mission(C,'st_01b_good_cup','The Cup on the Drainer','February 1930','st_01_hot_chocolate',{
+ blurb:'There is a boy asleep on the sofa with his boots on, coffee on the stove, and a car on the corner that is not the milkman.',
+ setup:{hour:6.5,weather:'cloudy',heat:0,character:'bonnie',solo:true,disarm:true,teleport:'parker_house'},
+ stages:[
+  cut('February 1930',[
    shot('parker_house',[8,1.8,12],'parker_house',4,`emma: He's asleep on my sofa with his boots on, Bonnie.
     bonnie: He took them off, Mama. Those are his other boots.`,{to:[-3,0,-3]}),
    shot('@emma',[.8,1.5,1.7],'@emma',4,`emma: I like the boy. God help me, he dried the dishes. But there's a car at the corner that's been there since five, and it isn't the milkman.`,{near:'parker_house',fov:34})],
-   {music:'tension',hour:6,teleport:'parker_house',spawn:[who('emma','Emma Parker','woman_town',I('parker_house',1,1),'emma_parker'),who('teller','Capt. Roy Teller','deputy',R('parker_house',30),'roy_teller',{faction:'civilian'}),ped('detective','deputy',F('parker_house',-5,9),{name:'Detective',faction:'civilian',essential:true}),parked('police_car','ford_police','parker_house',34)]}),
-  go({spawn:'teller'},'Meet the detectives at the road before they reach the door',{onFoot:true,radius:4,timeLimit:90}),
+   {music:'tension',spawn:[who('emma','Emma Parker','woman_town',I('parker_house',1,1),'emma_parker'),ped('clyde_guest','clyde',I('parker_house',-2,1),{name:'Clyde Barrow',behavior:'sit',essential:true}),who('teller','Capt. Roy Teller','deputy',R('parker_house',30),'roy_teller',{faction:'civilian'}),ped('detective','deputy',R('parker_house',33),{name:'Detective',faction:'civilian',essential:true}),parked('police_car','ford_police','parker_house',34)],place:[act('bonnie',I('parker_house',2,2),'emma')]}),
+  use('@clyde_guest','Shake him by the boot','Wake him. Quietly. The curtains are thin',{hold:1.2,say:`bonnie: Clyde. There's a car.
+   clyde: What kind?
+   bonnie: The kind with hats in.
+   clyde: ...I'll go out by the window.
+   emma: You will not. They'll take my house apart looking for you, and I've just done the floor.`}),
+  st('collect',{keys:['gd_iron','gd_key','gd_plate'],timeLimit:55,checkpoint:true,objective:'He came for supper with half a garage in his coat. Find it all, before they find the gate',onFail:{flags:{st_tools_found:true}},
+   spawn:[{...thing('gd_iron','crowbar',I('parker_house',-3,2),'Short iron bar, under a cushion'),quest:true},{...thing('gd_key','lockpick',I('parker_house',3,-2),'Three car keys on a hook, next to the apron'),quest:true},{...thing('gd_plate','spare_plates',B('parker_house',2,3),'A licence plate, propping the back gate'),quest:true}],say:`emma: That was holding my GATE shut. I thought it was thoughtful of him.
+   bonnie: Under the hymn books, Mama! Sit on the hymn books!`}),
+  go({spawn:'teller'},'They are getting out. Meet them at the road, before they reach the door',{onFoot:true,radius:4,timeLimit:60,onFail:{flags:{st_teller_at_door:true}}}),
+  ...branch([['st_teller_at_door',talk(`teller: Mrs. Parker. That's a fine smell of coffee. Three cups, I see.
+   emma: I'm thirsty.`)]]),
   pick('Captain Teller tips his hat and does not slow down.',[
    ['lie','"There\'s nobody here but Mama and me."','',{st_lied_teller:true}],
    ['stall','Ask to see the warrant. Read all of it. Out loud','',{st_read_warrant:true}],
    ['shout','"CLYDE! RUN!"','',{st_shouted:true}]]),
-  ...branch([['st_took_car_back',talk(`teller: Somebody took a Model A off Swiss Avenue last month and brought it home with the ashtray emptied. My sergeant thinks that's sweet. I think it's a signature.`)]]),
+  ...branch([['st_lied_teller',talk(`teller: Then whose are the boots, Miss Parker?
+   bonnie: ...I've got big feet.
+   teller: You have not.`)],['st_read_warrant',talk(`bonnie: "...of the County of McLennan, in the matter of one Buick touring car." You've spelled Buick wrong.
+   teller: Have we got all day, miss?
+   bonnie: I have.`)]],[talk(`teller: He isn't running. Look at that. He's standing in your kitchen window, and he's washing something.`)]),
+  ...branch([['st_tools_found',talk(`teller: And what's this under the good lady's cushion? A man could get two years for a cushion like that.
+   emma: It's a poker.
+   teller: You've got a gas stove, Mrs. Parker.`)],['st_took_car_back',talk(`teller: Somebody took a Model A off Swiss Avenue last month and brought it home with the ashtray emptied. My sergeant thinks that's sweet. I think it's a signature.`)]]),
   cut('',[
    shot('parker_house',[-7,1.6,9],'@clyde_guest',4,`teller: Clyde Barrow. Waco wants you, and Denton, and I believe Sherman. You're a popular young man.
     clyde: It's all right, Bonnie. It's only cars.`,{to:[2,0,-1]}),
    shot('@bonnie',[.5,1.5,1.2],'@bonnie',5,`emma: Come inside, baby. Come in out of the cold.
     bonnie: He left his cup on the drainer, Mama. He washed it.`,{near:'parker_house',fov:28,to:[0,0,-.3]}),
    shot('@police_car',[-6,1.5,-8],'@police_car',4,'',{to:[0,3,-4]})],
-   {music:'sorrow',place:[act('clyde_guest',F('parker_house',1,7),'teller','hands_up'),act('bonnie',F('parker_house',0,1),'clyde_guest')]})],
- rewards:{money:3,sympathy:2,fame:0,items:{},unlock:{flags:{st_met:true}}},medals:[{id:'intact',text:'Don\'t get hurt',test:'noDamage'},{id:'whole_ford',text:'Bring the cars home in one piece',test:'vehicleHealth>70'}],
+   {music:'sorrow',place:[act('clyde_guest',F('parker_house',1,7),'teller','hands_up'),act('bonnie',F('parker_house',0,1),'clyde_guest')]}),
+  use(I('parker_house',2,-2),'Put the cup back on its hook','Go in. There is one cup too many in the kitchen',{hold:2})],
+ rewards:{money:0,sympathy:1,fame:0,items:{},unlock:{flags:{st_first_arrest:true}}},medals:[{id:'gentle',text:'Nobody hurt',test:'noKills'}],
  epilogue:'Clyde was moved to the McLennan County jail to stand trial for car theft and burglary. Bonnie visited every day they would let her in.'}),
 
-mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','March 1930','st_01_hot_chocolate',{
+mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','March 1930','st_01b_good_cup',{
  blurb:'Clyde slips a note through the visitors\' mesh: a house, a drawer, a key under the flowerpot. Bonnie has never stolen so much as a hairpin.',
- setup:{hour:14,weather:'rain',heat:0,character:'bonnie',solo:true,disarm:true,teleport:'dallas_court'},
+ setup:{hour:17,weather:'rain',heat:0,character:'bonnie',solo:true,disarm:true,teleport:'dallas_court'},
  stages:[
   cut('March 1930',[
    shot('dallas_court',[-14,7,24],'dallas_court',4,'',{to:[8,-3,-6],lookUp:6}),
-   shot('@jailed',[.6,1.5,1.7],'@jailed',5,`clyde: Two years they gave me. Two, and they've got more counties lined up behind it like a bread queue.
+   shot('@jailed',[.6,1.5,1.7],'@jailed',5,`clyde: Two years they gave me. Two, and they've got more counties lined up behind it like a bread queue. How's your mother's gate?
+    bonnie: Open.
     bonnie: I can wait two years. I've waited longer for a bus.
     clyde: There's a house. The fella's on nights. I drew it. Bonnie, you don't have to so much as read it.`,{near:'dallas_court',fov:32})],
    {music:'sorrow',spawn:[ped('jailed','clyde',I('dallas_court',6,-5),{name:'Clyde Barrow',essential:true}),ped('turnkey','guard',I('dallas_court',2,0),{name:'Turnkey Aldous',behavior:'guard',faction:'civilian',essential:true})],place:[act('bonnie',I('dallas_court',4,-4),'jailed')]}),
@@ -145,8 +179,8 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','March 1930','st_01_hot_
    bonnie: You haven't tasted my mother's crust. Go on, there's a slice cut for you. From this side. Only this side.`,{with:'turnkey'}),
   label('inside'),
   use('@jailed','Pass it through the mesh','Give Clyde the pistol',{hold:2,music:'tension'}),
-  cut('That night',[shot('@jailed',[1.5,1.7,2],'@jailed',4,`clyde: Turnkey? My cellmate's took sick. Real sick. He's gone a colour.`,{near:'dallas_court',fov:36,to:[0,0,-.5]}),
-   shot('dallas_court',[0,12,26],'dallas_court',3,'',{lookUp:4,to:[0,-4,0]})],{hour:19.5,swap:'clyde'}),
+  cut('The evening shift',[shot('@jailed',[1.5,1.7,2],'@jailed',4,`clyde: Turnkey? My cellmate's took sick. Real sick. He's gone a colour.`,{near:'dallas_court',fov:36,to:[0,0,-.5]}),
+   shot('dallas_court',[0,12,26],'dallas_court',3,'',{lookUp:4,to:[0,-4,0]})],{swap:'clyde'}),
   swap('clyde',{objective:'Clyde has the pistol'}),
   st('hold_up',{key:'turnkey',objective:'Aldous has the keys on his belt. Ask for them. Nobody needs to be hurt',teleport:I('dallas_court',6,-5),checkpoint:true,failIf:[{dead:'turnkey'}]}),
   ...branch([['st_gun_pie',talk(`turnkey: I ate round it. God forgive me, she told me which side, and I ate all round it.
@@ -163,36 +197,42 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','March 1930','st_01_hot_
    ['drive','Wave. Drive past him. Floor it','by_car',{st_waved_thrice:true}],
    ['walk','Leave the Ford at his feet and go on in the rain, like two men late for supper','by_foot',{st_walked_out:true}]]),
   label('by_car'),st('lose',{key:'waver_car',distance:160,objective:'He has stopped waving. Lose him',heat:2,spawn:[parked('waver_car','ford_police','dallas_court',-40,{driver:'waver'}),ped('waver','deputy',R('dallas_court',-42,4),{name:'The same policeman',behavior:'drive',faction:'police'})]}),
-  st('escape',{heatBelow:1,objective:'Lose the rest of them'}),jump('yard'),
+  jump('yard'),
   label('by_foot'),st('sneak',{at:F('dallas_station',6,20),onFoot:true,radius:9,detectors:['waver2','beat_a','beat_b'],objective:'Walk to the freight yard. Collars up. Do not run, whatever happens',failIf:[{detected:true}],onFail:{heat:2},spawn:[ped('waver2','deputy',R('dallas_court',-22,5),{name:'The same policeman',behavior:'wander',faction:'civilian'}),ped('beat_a','deputy',R('dallas_paper',0,4),{name:'Patrolman',behavior:'wander',faction:'civilian'}),ped('beat_b','deputy',R('dallas_station',-30,4),{name:'Railway policeman',behavior:'guard',faction:'civilian'})]}),
-  st('escape',{heatBelow:1,objective:'Into the yard, between the cars'}),
   label('yard'),
-  go('dallas_station','Get to the freight yard. The northbound leaves at nine',{say:`clyde: Six days, I figure. Six days and I could be anybody.`}),
-  cut('He lasted a week',[
-   shot('dallas_station',[-16,3,22],'dallas_station',4,`Newspaper: BABY DUMBBELLS CAUGHT. Escaped trio, one of them the size of a choirboy, taken without a shot after passing the same policeman three times.`,{to:[10,0,0]}),
-   shot('dallas_court',[3,1.7,8],'dallas_court',5,`Judge Sloane: Fourteen years at hard labour. The sentences to run one after the other.
-    clyde: Is that all of us together, Judge, or each?`,{fov:34}),
-   shot('eastham_farm',[-40,14,70],'eastham_farm',6,`Letter: Dear Bonnie. They have put me on a farm. I always said I would like the country. Do not wait. Yours, C.
-    Letter: P.S. I would not mind if you did.`,{to:[24,-4,-10],lookUp:3})],{music:'sorrow',swap:'bonnie'})],
+  go(R('dallas_station',-10),'Get to the freight yard, behind Union Terminal'),
+  go(F('dallas_station',18,30),'The northbound freight is moving, and it is getting quicker. Pick a car and run at it',{onFoot:true,radius:9,timeLimit:70,train:{roll:['dallas_station','stringtown_dance']},music:'chase',checkpoint:true,onFail:{flags:{st_missed_freight:true}},say:`Cellmate: The open one! No, that one's got a cow in it!
+   clyde: Get in with the cow!`}),
+  ...branch([['st_missed_freight',talk(`Cellmate: There goes the North.
+   clyde: There's another at midnight.
+   Cellmate: What do we do till midnight?
+   clyde: Not wave at anybody.`)]],[talk(`clyde: Six days, I figure. Six days of this and I could be anybody.
+   Cellmate: That cow's looking at me.`)]),
+  cut('',[
+   shot('dallas_station',[-16,3,22],'dallas_station',4,'',{to:[10,0,0]}),
+   shot('@bonnie',[.6,1.5,1.4],'@bonnie',6,`emma: What are you doing out on the step? It's pouring.
+    bonnie: Listening to a train, Mama.
+    emma: Is it a good one?
+    bonnie: ...I think it's got somebody I know on it.`,{near:'parker_house',fov:30,to:[0,0,-.3]})],{music:'sorrow',swap:'bonnie',teleport:'parker_house',spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,1),'emma_parker')],place:[act('bonnie',F('parker_house',1,2),null,'sit')]})],
  rewards:{money:0,sympathy:0,fame:3,items:{lockpick:1},unlock:{flags:{st_broke_jail:true}}},medals:[{id:'ghost',text:'Never be seen',test:'stealth'},{id:'gentle',text:'Kill nobody',test:'noKills'}],
- epilogue:'Nineteen months at Eastham Prison Farm followed. Clyde never talked about them, except in his sleep.'}),
+ news:{headline:'BABY DUMBBELLS CAUGHT',body:'Three men who broke jail, one of them the size of a choirboy, were taken without a shot in Ohio. On the night of the escape they had passed the same policeman three times, and waved.'},
+ epilogue:'He had one week. The judge gave him fourteen years at hard labour. "Is that all of us together," Clyde asked, "or each?" They sent him to Eastham Prison Farm, and he never talked about it, except in his sleep.'}),
 
-mission(C,'st_03_two_toes_short','Two Toes Short','2 February 1932','st_02_borrowed_pistol',{
- blurb:'A crutch, a parole paper, and an honest job. It lasts almost six weeks.',
- setup:{hour:8.5,weather:'clear',heat:0,character:'clyde',teleport:'barrow_station'},
+mission(C,'st_03_two_toes_short','Two Toes Short','1 March 1932','st_02_borrowed_pistol',{
+ blurb:'A stick, a parole paper four weeks old, and an honest job. Captain Teller has been told about the job.',
+ setup:{hour:15,weather:'clear',heat:0,character:'clyde',teleport:'barrow_station'},
  stages:[
-  cut('2 February 1932',[
-   shot('barrow_station',[-18,3,26],'barrow_station',5,`cumie: Henry. Henry, there's a man coming up the road on a stick.
-    henry_b: That's no man. That's Bud.`,{to:[8,0,-8]}),
-   shot('@clyde',[1,1.5,2.2],'@clyde',4,`cumie: What did they do to your foot?
-    clyde: I did it, Mama. Two toes and an axe. It got me off the cotton line.
-    clyde: Then the parole came through. Six days later. I'd have laughed, but I was standing on it.`,{near:'barrow_station',fov:33}),
-   shot('@bonnie',[-3,1.6,5],'@bonnie',4,`bonnie: I had a speech. I had it all by heart.
-    clyde: Was it good?
-    bonnie: It was wonderful. Come here.`,{near:'barrow_station',fov:36,to:[1,0,-2]})],
+  cut('1 March 1932',[
+   shot('barrow_station',[-18,3,26],'barrow_station',5,`cumie: Four weeks you've been home, and I still look up that road.
+    henry_b: She said, there's a man coming on a stick. I said, that's no man. That's Bud.`,{to:[8,0,-8]}),
+   shot('@clyde',[1,1.5,2.2],'@clyde',4,`cumie: Two toes. With an axe.
+    clyde: It got me off the cotton line, Mama. Then the parole came through, six days later. I'd have laughed, but I was standing on it.`,{near:'barrow_station',fov:33}),
+   shot('@bonnie',[-3,1.6,5],'@bonnie',5,`bonnie: Nineteen months. You wrote, do not wait. And then you wrote, P.S., I would not mind if you did.
+    clyde: Did you have something ready to say?
+    bonnie: I had a speech. I had it all by heart, and you came up that road, and I stood on your bad foot.`,{near:'barrow_station',fov:36,to:[1,0,-2]})],
    {music:'romance',spawn:[who('cumie','Cumie Barrow','woman_town',F('barrow_station',2,2),'cumie_barrow'),who('henry_b','Henry Barrow','farmer',F('barrow_station',-2,2),'henry_barrow')],place:[act('clyde',F('barrow_station',0,6),'cumie'),act('bonnie',F('barrow_station',5,8),'clyde')]}),
   use(F('barrow_station',-5,7),'Pump the gas','Help your father with a customer',{hold:2,spawn:[car('customer','chevrolet_confederate',R('barrow_station',6,3),RH('barrow_station',6))],say:`henry_b: Ten gallons. And smile at the man, he pays cash.`}),
-  st('enter',{vehicle:'glass_truck',objective:'Your first honest job: a load of plate glass for the Commerce Street Garage',spawn:[parked('glass_truck','truck_flatbed','barrow_station',-18)],say:`bonnie: Look at you. A working man. I may faint.
+  st('enter',{vehicle:'glass_truck',objective:'You have an honest job. Take a load of plate glass to the Commerce Street Garage',spawn:[parked('glass_truck','truck_flatbed','barrow_station',-18)],say:`bonnie: Look at you. A working man. I may faint.
    clyde: Get in, before the working man starts limping.`}),
   go(on('barrow_station','dallas_garage',.48),'Take the glass over the viaduct. Gently',{inVehicle:true,checkpoint:true,failIf:[{vehicleDestroyed:'glass_truck'}],say:`bonnie: What's it like? Being out?
    clyde: Loud. Everybody's in a hurry and nobody's carrying anything.
@@ -217,8 +257,7 @@ mission(C,'st_03_two_toes_short','Two Toes Short','2 February 1932','st_02_borro
     foreman: I know it, son. That's the hell of it.`,{near:'dallas_garage',fov:32})],
    {music:'tension',spawn:[who('foreman','Otto Brandt','worker',F('dallas_garage',1,3),'otto_brandt'),who('teller','Capt. Roy Teller','deputy',R('dallas_garage',-24,5),'roy_teller',{faction:'civilian'})]}),
   ...branch([['st_glass_broken',talk(`foreman: And there's four panes in the street. I'm not taking it out of your pay. There isn't going to be any pay, is what I'm telling you.`)]]),
-  st('escape',{heatBelow:1,objective:'Teller\'s boys are across the road again. Walk away, quickly, and do not give them a reason'}),
-  go('dallas_jazz','Meet Bonnie at the Jazz Hall',{hour:20,music:'speakeasy',checkpoint:true}),
+  go('dallas_jazz','Teller\'s boys are still standing across the road. Walk round them, and meet Bonnie at the Jazz Hall. The band is warming up',{music:'speakeasy',checkpoint:true}),
   st('minigame',{game:'sax',opts:{song:'levee_blues',difficulty:1},objective:'The band is a man short. Play something',spawn:[who('lila','Lila Fontaine','woman_town',I('dallas_jazz',0,-3),'lila_fontaine')],say:`lila: Can the little man blow that thing or is he just holding it for a friend?`}),
   cut('',[
    shot('@bonnie',[1.1,1.5,1.7],'@clyde',5,`bonnie: You could do that. For a living.
@@ -229,9 +268,17 @@ mission(C,'st_03_two_toes_short','Two Toes Short','2 February 1932','st_02_borro
     clyde: I only want to hear it.`,{near:'dallas_jazz',fov:30,to:[0,0,-.3]})],{music:'romance'}),
   st('minigame',{game:'hotwire',opts:{difficulty:1},objective:'Hear what a V8 sounds like',spawn:[parked('v8','ford_v8_b400','dallas_jazz',14,{locked:true})]}),
   st('steal',{vehicle:'v8',objective:'Take the Ford'}),
-  st('race',{checkpoints:way('dallas_jazz','love_field',[.2,.4,.6,.8,.97]),laps:1,rivals:[],timeLimit:170,objective:'Open her up on the airfield road',music:'chase',heat:1,failIf:[{vehicleDestroyed:'v8'}],say:`bonnie: Clyde Barrow, you're smiling. I didn't know your face did that!
-   clyde: Listen to it! Hear that? That's nobody ever catching us!`}),
-  st('escape',{heatBelow:1,objective:'Lose the motorcycle cop'}),
+  st('race',{checkpoints:way('dallas_jazz','love_field',[.2,.4,.6,.8,.97]),laps:1,rivals:['motorcycle'],timeLimit:170,objective:'Open her up on the airfield road. There is a motorcycle policeman alongside, and he is looking at the car, not at you',music:'chase',failIf:[{vehicleDestroyed:'v8'}],onFail:{flags:{st_cop_won:true}},say:`bonnie: Clyde Barrow, you're smiling. I didn't know your face did that!
+   Motorcycle officer: IS THAT THE NEW ONE?
+   clyde: YES SIR!
+   Motorcycle officer: WHAT'LL SHE DO?`}),
+  ...branch([['st_cop_won',talk(`Motorcycle officer: That's all? I thought eight cylinders'd be more than that.
+   clyde: I was minding the lady's hair.
+   Motorcycle officer: Whose car is it, son?
+   clyde: ...She's on trial.
+   Motorcycle officer: Well, so will you be. Slow down past the school.`)]],[talk(`clyde: He's gone. He's just gone. He was going flat out, Bonnie, he was lying on the tank, and he got littler.
+   bonnie: He took his cap off to us.
+   clyde: You hear that? That's nobody ever catching us.`)]),
   cut('',[shot('love_field',[10,2,14],'@clyde',6,`bonnie: What now?
     clyde: I know some fellas. One job, two. Enough to set up a garage a long way from Captain Teller.
     bonnie: And then the wedding cake.
@@ -271,36 +318,30 @@ mission(C,'st_04_mule_escape','A Pair of Mules','19 April 1932','st_03_two_toes_
    clyde: Give it the other one.`}),
   st('race',{checkpoints:way('grapevine_store','red_river_bridge',[.38,.46]),laps:1,rivals:[],onFoot:true,timeLimit:110,objective:'It is walking! Keep Raymond\'s other shoe in front of its nose',failIf:[{kills:1}],failMessage:'The deacons have caught up. They are not even out of breath.',onDone:{places:{grapevine_store:{guarded:true}}}}),
   cut('',[
-   shot('grapevine_road',[-10,2,12],'@bonnie',5,`clyde: They've got lanterns on both sides. I can draw them off to the creek. You lie down in the culvert and you don't breathe till morning.
+   shot('grapevine_road',[-10,2,12],'@bonnie',5,`clyde: They've got lanterns on both sides. I can draw them off to the creek. You get along that ditch to the culvert, and you don't breathe.
     bonnie: And then?
     clyde: Then I come back for you.`,{fov:36,to:[2,0,-3]}),
    shot('@bonnie',[.4,1.2,1.3],'@bonnie',4,`bonnie: You'd better.`,{near:'grapevine_road',fov:28})],{music:'sorrow',teleport:'grapevine_road',swap:'bonnie'}),
   swap('bonnie',{checkpoint:true}),
-  st('survive',{seconds:35,objective:'Stay down. Stay still',music:'tension',spawn:[ped('lantern','farmer',F('grapevine_road',8,12),{name:'Posse man',count:3,spread:12,behavior:'wander',faction:'civilian',essential:true})],say:`lantern_0: Check the ditch.
-   lantern_1: It's a girl. Lord, it's a girl with no shoes on.`}),
-  cut('Seven weeks in the county jail',[
-   shot('dallas_court',[5,1.7,9],'dallas_court',4,`bonnie: He didn't come back. He sent word he couldn't. I wrote him four letters and burned three.`,{fov:36,to:[-2,0,-1]}),
-   shot('@emma',[.8,1.5,1.6],'@emma',5,`emma: They'll ask who the boys were. You could be home for supper.
-    bonnie: What's for supper?
-    emma: Don't you be funny with me, Bonnie Elizabeth. Not through a screen.`,{near:'dallas_court',fov:32})],
-   {hour:10,teleport:'dallas_court',spawn:[who('emma','Emma Parker','woman_town',I('dallas_court',-2,3),'emma_parker')]}),
-  st('minigame',{game:'poem',opts:{theme:'waiting',lines:4},objective:'Write something on the back of the jail laundry list',music:'blues'}),
-  pick('The grand jury. "Did those men take you along by force, Miss Parker?"',[
-   ['forced','"I was so frightened, sir." (Cry a little)','',{st_jury_lied:true}],
-   ['silent','"I couldn\'t say who they were. It was dark, and I\'m vain about my eyeglasses."','',{st_jury_wit:true}],
-   ['true','"No sir. I went along for the ride."','',{st_jury_true:true},{sympathy:3,heat:0}]]),
-  go('parker_house','June 17. No bill. Walk home',{checkpoint:true,hour:17,music:'sorrow',say:`bonnie: Dear Clyde. I'm through with you. I mean it, and I'm wearing the blue dress.`}),
-  cut('',[shot('parker_house',[7,1.7,10],'@clyde',5,`clyde: I came back that night. There was a deputy sitting on every fence post. I lay in a field and counted them till sun-up.
-    bonnie: How many?
-    clyde: Fourteen.
-    bonnie: ...You'd better come in. Mama's going to hit you with something.`,{fov:36,to:[-2,0,-2]})],{music:'romance',place:[act('clyde',F('parker_house',2,4),'bonnie'),act('bonnie',F('parker_house',0,9),'clyde')]})],
+  st('sneak',{at:F('grapevine_road',-14,16),radius:4,onFoot:true,detectors:['lantern_0','lantern_1','lantern_2'],objective:'Crawl along the ditch to the culvert. Bare feet are quieter than shoes. It is the first thing to be said for them',music:'tension',failIf:[{detected:true}],onFail:{flags:{st_ditch_seen:true}},spawn:[ped('lantern','farmer',F('grapevine_road',8,12),{name:'Posse man',count:3,spread:14,behavior:'wander',faction:'civilian',essential:true})]}),
+  ...branch([['st_ditch_seen',talk(`lantern_0: Check the ditch.
+   lantern_1: It's a girl. Lord, it's a girl with no shoes on.`)]],[talk(`bonnie: There. Now I only have to not breathe.
+   Deacon's wife: I raised four, child. I know what a held breath sounds like.
+   bonnie: ...
+   Deacon's wife: They'll be back along here directly, with sticks. If I was you I'd come out on my own two feet and have a hand to hold. It looks better. Here, put my shawl on.`,{spawn:[ped('d_wife','woman_town',F('grapevine_road',-16,17),{name:'Deacon\'s wife',essential:true})]})]),
+  pick('There is a creek, and a long dark field, and somebody out in it who said he would come back.',[
+   ['wait','Look at the field once more, and go with them','',{st_looked_back:true}],
+   ['call','Sing out, as if you were calling a dog. "GO ON HOME!"','',{st_called_him_off:true},{sympathy:1}]]),
+  ...branch([['st_called_him_off',talk(`lantern_1: Who are you hollering at?
+   bonnie: Only a stray. He follows me.`)]],[talk(`lantern_1: Lost something?
+   bonnie: Two shoes and a fella.`)])],
  rewards:{money:2,sympathy:3,fame:4,items:{},unlock:{flags:{st_mules:true}}},medals:[{id:'nobody',text:'Harm nobody',test:'noKills'},{id:'unscathed',text:'Take no damage',test:'noDamage'}],
- news:{headline:'BANDITS FLEE ON MULES',body:'Burglars surprised at a Grapevine store last night made off on two mules, which were found this morning eating a deacon\'s lawn. A young woman is held.'}}),
+ news:{headline:'BANDITS FLEE ON MULES',body:'Burglars surprised at a Grapevine store made off on two mules, which were later found eating a deacon\'s lawn. A young woman without shoes is held in the county jail. She has asked for a pencil.'}}),
 
 mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_04_mule_escape',{
  giver:giver('Raymond Hamilton','raymond','wd_camp'),
  blurb:'While Bonnie sat in jail there was one more job. It was supposed to be the easy one.',
- setup:{hour:16,weather:'clear',heat:0,character:'clyde',solo:true,companions:['raymond'],teleport:'wd_camp',weapons:{revolver:18}},
+ setup:{hour:18.5,weather:'clear',heat:0,character:'clyde',solo:true,companions:['raymond'],teleport:'wd_camp',weapons:{revolver:18}},
  stages:[
   talk(`raymond: Old couple. He keeps the safe, she knows the numbers. Sells everything from hams to wedding rings.
    clyde: I know him. I've bought from him. He knew my brother.
@@ -308,7 +349,7 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
    clyde: Nobody shoots a man over guitar strings.
    raymond: Who said shoot?`,{spawn:[ped('frankie','drifter',F('wd_camp',3,4),{name:'Frankie Clause',essential:true}),parked('wait_car','ford_v8_b400','wd_camp',14)]}),
   st('enter',{vehicle:'wait_car',objective:'Get behind the wheel'}),
-  go('grapevine_store','Look the place over first, in daylight',{checkpoint:true,inVehicle:true}),
+  go('grapevine_store','Look the place over first, before he shuts',{checkpoint:true,inVehicle:true}),
   use('@priddy','Buy a set of strings','Go in as a customer. Learn where the safe is',{hold:1,spawn:[ped('priddy','man_town',I('grapevine_store',2,-2),{name:'Walter Priddy',behavior:'work',essential:true}),ped('mrs_priddy','woman_town',I('grapevine_store',-2,-3),{name:'Ada May Priddy',behavior:'work',essential:true})]}),
   talk(`priddy: I know that face. Barrow's boy. How's your brother?
    clyde: Away.
@@ -319,8 +360,9 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
    ['call_off','"He knows me. Let\'s do another place."','',{st_tried_call_off:true}],
    ['go','"Safe\'s in back. In and out. Nobody raises a voice."','',{st_gave_plan:true}]]),
   talk(`raymond: He knows YOU. He doesn't know me. That's why God made cars with drivers in them.`),
-  go(R('grapevine_store',-35),'Ten o\'clock. Wait down the road with the engine running',{hour:22,inVehicle:true,checkpoint:true,music:'tension'}),
-  st('wait',{seconds:14,objective:'Keep the engine running',say:`clyde: Upstairs light. That's him coming down.
+  go(R('grapevine_store',-35),'Raymond will not go in until the old man has gone up to bed. Park down the road, where you can see the upstairs window',{inVehicle:true,checkpoint:true,music:'tension'}),
+  st('wait',{seconds:14,hour:22,objective:'Wait for ten o\'clock. Watch the window. Keep the engine running',say:`clyde: There's his lamp. Going up.
+   clyde: ...There it is again. That's him coming down. They've knocked.
    clyde: Thirty-five cents. He put in two.`}),
   pick('A constable is coming up the street, trying each shop door as he passes. Four doors to go.',[
    ['quiet','Sit still. He may turn at the corner','',{st_sat_still:true}],
@@ -346,15 +388,19 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
    clyde: Is he dead?
    raymond: DRIVE!`),
   label('leave'),
-  st('escape',{heatBelow:1,heat:3,objective:'Get away from Grapevine',music:'chase',checkpoint:true}),
+  st('sneak',{at:R('grapevine_store',-150),inVehicle:true,radius:14,detectors:['porch_a','porch_b','porch_c'],objective:'Every porch in Grapevine has a lamp on it now, and somebody under the lamp. Drive through at twenty miles an hour. A man who hurries is the man who did it',music:'tension',checkpoint:true,failIf:[{detected:true}],onFail:{heat:3,flags:{st_porches_saw:true}},spawn:[ped('porch_a','man_town',R('grapevine_store',-60,9),{name:'Man in a nightshirt',behavior:'guard',essential:true}),ped('porch_b','woman_town',R('grapevine_store',-95,-9),{name:'Woman with a lamp',behavior:'guard',essential:true}),ped('porch_c','farmer',R('grapevine_store',-125,9),{name:'Volunteer fireman',behavior:'guard',essential:true})],say:`raymond: Go FASTER!
+   clyde: Take your hat off. Look sleepy.
+   Woman with a lamp: Did you hear it? Was it the Priddys'?
+   clyde: ...No ma'am. We didn't hear anything.`}),
   ...branch([['st_touched_horn',talk(`raymond: You HONKED! What did you honk for? He jumped and I jumped and it was just, it was in my HAND!
    clyde: There was a constable.
    raymond: There wasn't any constable! I came out and there wasn't anybody!`)]]),
-  st('deliver',{ped:'frankie',at:R('hoover_camp',0,2),objective:'Drop Frankie at the Hooverville. Nobody is talking',onDone:{places:{grapevine_store:{guarded:true,priceFactor:1.2}}},say:`raymond: Forty dollars. And the rings. We can't even fence the rings, they've got names in.
+  st('deliver',{ped:'frankie',at:R('hoover_camp',0,2),objective:'Drop Frankie at the Hooverville. Nobody is talking',onDone:{places:{grapevine_store:{guarded:true,priceFactor:1.2}}},say:`frankie: I'm going to be sick.
+   raymond: Forty dollars. And the rings. We can't even fence the rings, they've got names in.
    clyde: What names?
    raymond: What? I don't know what names.`}),
   ...branch([['st_kind_waitress',talk(`Man by the fire: You're the boy the waitress goes with. At Marco's. She stood between me and a policeman once, over a slice of pie.
-   Man by the fire: There's two cars waiting on the viaduct. Go home by the river. ...What was it you did, son?`)]],[st('sneak',{at:R('west_dallas_scrap',-20,4),inVehicle:true,radius:10,detectors:['viaduct_a','viaduct_b'],objective:'Get home to West Dallas. They will be watching the roads in',failIf:[{detected:true}],onFail:{heat:2},spawn:[ped('viaduct_a','deputy',on('hoover_camp','west_dallas_scrap',.6),{name:'Deputy',behavior:'guard',faction:'civilian'}),ped('viaduct_b','deputy',R('west_dallas_scrap',-45,4),{name:'Deputy',behavior:'guard',faction:'civilian'})]}),st('escape',{heatBelow:1,objective:'Get off the road until they have gone by'})]),
+   Man by the fire: There's two cars waiting on the viaduct. Go home by the river. ...What was it you did, son?`)]],[st('sneak',{at:R('west_dallas_scrap',-20,4),inVehicle:true,radius:10,detectors:['viaduct_a','viaduct_b'],objective:'Get home to West Dallas. They will be watching the roads in',failIf:[{detected:true}],onFail:{flags:{st_river_home:true}},spawn:[ped('viaduct_a','deputy',on('hoover_camp','west_dallas_scrap',.6),{name:'Deputy',behavior:'guard',faction:'civilian'}),ped('viaduct_b','deputy',R('west_dallas_scrap',-45,4),{name:'Deputy',behavior:'guard',faction:'civilian'})]}),...branch([['st_river_home',go(R('west_dallas_scrap',-6,6),'They have put a lamp on you. Leave the car where it is, and go home along the river, on foot, in the water. Water does not keep a track',{onFoot:true,music:'sorrow'})]])]),
   use('west_dallas_scrap','Throw the pistols in the crusher','Get rid of the guns at the scrapyard',{hold:3,music:'sorrow',spawn:[who('tully','Tully Banks','worker',F('west_dallas_scrap',3,3),'tully_banks')],say:`tully: I didn't see that. I didn't see it so hard I may need spectacles.`}),
   cut('',[shot('barrow_station',[4,1.6,7],'@cumie',6,`cumie: The widow picked your picture out of a book, Clyde. They read it on the radio with the hog prices.
     clyde: I was in the car, Mama.
@@ -365,6 +411,69 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
    cumie: ...Don't give me that one, son. I'll carry the rest.`)]])],
  rewards:{money:13,sympathy:-6,fame:10,items:{},unlock:{flags:{st_wanted_murder:true}}},medals:[{id:'clean',text:'Hurt nobody yourself',test:'noKills'},{id:'fast',text:'Get clear in under ten minutes',test:'time<600'}],
  news:{headline:'GRAPEVINE MERCHANT SLAIN AT HIS SAFE',body:'Walter Priddy, 61, who was known to forget what people owed him, was shot dead late Saturday. His widow has named two men from photographs. A reward is offered.'}}),
+
+mission(C,'st_05b_no_bill','Fourteen Glasses','17 June 1932','st_05_guitar_strings',{
+ blurb:'The grand jury will see Bonnie at three. If it lets her go there is a blue dress, a walk home, and a deputy on every fence post, waiting for somebody to come and see her.',
+ setup:{hour:15,weather:'heat',heat:0,character:'bonnie',solo:true,disarm:true,teleport:'dallas_court'},
+ stages:[
+  cut('17 June 1932',[
+   shot('dallas_court',[5,1.7,9],'dallas_court',4,`bonnie: Eight weeks and three days in the county jail. He sent word he couldn't come. I wrote him four letters and burned three.`,{fov:36,to:[-2,0,-1]}),
+   shot('@emma',[.8,1.5,1.6],'@emma',5,`emma: They'll ask who the boys were. You could be home for supper.
+    bonnie: What's for supper?
+    emma: Don't you be funny with me, Bonnie Elizabeth. Not through a screen.`,{near:'dallas_court',fov:32})],
+   {music:'blues',spawn:[who('emma','Emma Parker','woman_town',I('dallas_court',-2,3),'emma_parker')]}),
+  st('minigame',{game:'poem',opts:{theme:'waiting',lines:4},objective:'Ten minutes, and the back of the jail laundry list. Write something',music:'blues'}),
+  pick('The grand jury. "Did those men take you along by force, Miss Parker?"',[
+   ['forced','"I was so frightened, sir." (Cry a little)','',{st_jury_lied:true}],
+   ['silent','"I couldn\'t say who they were. It was dark, and I\'m vain about my eyeglasses."','',{st_jury_wit:true}],
+   ['true','"No sir. I went along for the ride."','',{st_jury_true:true},{sympathy:3}]]),
+  ...branch([['st_jury_true',talk(`Foreman of the jury: ...Miss, are you trying to be indicted?
+   bonnie: No sir. I'm trying to be asked something sensible.
+   Foreman of the jury: No bill. Go home. Put some shoes on.`)],['st_jury_lied',talk(`Foreman of the jury: There, there. No bill. My own girl's about your size.
+   bonnie: Thank you, sir. Could I keep the handkerchief?`)]],[talk(`Foreman of the jury: Where are the eyeglasses now, Miss Parker?
+   bonnie: At home, sir. I'm still vain.
+   Foreman of the jury: No bill.`)]),
+  go(R('parker_house',-24),'No bill. Walk home',{checkpoint:true,music:'sorrow',say:`bonnie: Dear Clyde. I'm through with you. I mean it, and I'm wearing the blue dress.`,spawn:[ped('post_a','deputy',F('parker_house',-9,13),{name:'Deputy on a post',faction:'civilian',behavior:'sit',essential:true}),ped('post_b','deputy',F('parker_house',10,14),{name:'Deputy on the next post',faction:'civilian',behavior:'sit',essential:true}),ped('post_c','deputy',B('parker_house',9,8),{name:'Deputy by the hen house',faction:'civilian',behavior:'guard',essential:true}),ped('bean_clyde','clyde',B('parker_house',-16,34),{name:'Clyde Barrow',behavior:'cower',essential:true}),who('emma','Emma Parker','woman_town',F('parker_house',1,3),'emma_parker')]}),
+  talk(`emma: Don't look round. There's a deputy on every fence post from here to the river. I've counted fourteen. They think he'll come.
+   bonnie: He won't come.
+   emma: He's in Mr. Lusby's beans. He's been lying in Mr. Lusby's beans since breakfast, and it's a hundred and two. I can see his hat from the sink.
+   bonnie: ...I'm through with him, Mama.
+   emma: I know you are. What'll we do about his hat?`,{with:'emma'}),
+  pick('Forty yards of open yard between the beans and the back step, and fourteen men with nothing to look at but it.',[
+   ['lemonade','Lemonade. Nobody watches a yard with his head tipped back','lemonade',{st_lemonade:true},{sympathy:2}],
+   ['sheets','Washing. Every sheet in the house, one line at a time, from the beans to the step','sheets',{st_sheets:true}]]),
+  label('lemonade'),
+  st('collect',{keys:['lemons','jug'],objective:'Lemons from the neighbour\'s step, the big jug from under the sink',spawn:[{...thing('lemons','groceries',F('parker_house',-15,5),'A bag of lemons'),quest:true},{...thing('jug','lemonade',I('parker_house',2,-3),'The jug for church picnics'),quest:true}]}),
+  use('@post_a','Fill his glass','Start at the front gate. They have been out here since six, and nobody has brought them anything',{hold:2,say:`post_a: Miss, I'm supposed to be watching you.
+   bonnie: You can watch me pour.
+   post_a: ...That's real lemons.`}),
+  talk(`post_b: My wife says you're a hussy.
+   bonnie: What do you say?
+   post_b: I say is there any more ice.`,{with:'post_b',objective:'The next post. He has already got his hat off'}),
+  use('@post_c','Fill it to the very top','The one by the hen house is the one who matters. Fill it so full that he has to look at it',{hold:3,say:`post_c: Whoa. Whoa, whoa. Don't move, I'll spill it.
+   emma: Drink from the top, son! Tip your head!`}),jump('cross'),
+  label('sheets'),
+  st('collect',{keys:['ws1','ws2','ws3','ws4'],objective:'Strip every bed in the house, and Mr. Lusby\'s',spawn:['ws1','ws2','ws3','ws4'].map((k,i)=>({...thing(k,'bandage',i<2?I('parker_house',i*3-2,-3):F('parker_house',-14-i,4),['Bonnie\'s sheet, clean','Emma\'s sheet, clean','Mr. Lusby\'s sheet, less clean','Mr. Lusby\'s tablecloth'][i]),quest:true}))}),
+  use(B('parker_house',-13,26),'Peg out the first line','Begin by the beans. Hum something',{hold:2,say:`post_c: You wash at this hour, miss?
+   bonnie: I've been in jail. I've got catching up to do.`}),
+  use(B('parker_house',-7,15),'Peg out the second line','The next line, nearer the house. Something is walking along behind the sheets, and it has a limp',{hold:2,say:`clyde: Bonnie.
+   bonnie: I'm not speaking to you. Mind the pegs.`}),
+  label('cross'),
+  st('escort',{key:'bean_clyde',at:B('parker_house',0,3),timeLimit:50,radius:5,checkpoint:true,music:'tension',objective:'Now. Bring him in by the back step, while they are all looking at something else',failMessage:'Fourteen men have put down fourteen glasses.',onFail:{flags:{st_beans_again:true}},say:`clyde: You look-
+   bonnie: Don't say it. Walk.`}),
+  ...branch([['st_beans_again',[talk(`post_c: Is that a hat? In them beans?
+   emma: It's a scarecrow!
+   post_c: It's looking at me, ma'am.
+   emma: He's a GOOD one!`),go(B('parker_house',-15,32),'He has gone flat again. Then she will have to go to him. Take the bean basket, and take your time',{onFoot:true,radius:4,say:`bonnie: I'm picking beans, Deputy! We eat them!`})]]]),
+  cut('',[shot('parker_house',[7,1.7,10],'@bean_clyde',6,`clyde: I came the first night, too. I lay out there and counted them.
+    bonnie: How many?
+    clyde: Fourteen.
+    bonnie: I counted ceiling boards. I had eight weeks. I got to know them.
+    clyde: I'm sorry, Bonnie.
+    bonnie: ...Mama's going to hit you with something.
+    emma: Hold still, son. It's only the fly swat.`,{fov:36,to:[-2,0,-2]})],{music:'romance',place:[act('bean_clyde',I('parker_house',0,1),'bonnie'),act('bonnie',I('parker_house',1,2),'bean_clyde')]})],
+ rewards:{money:0,sympathy:2,fame:1,items:{},unlock:{flags:{st_no_bill:true}}},medals:[{id:'cool',text:'Nobody hurt',test:'noKills'},{id:'unseen',text:'Never seen by a single post',test:'stealth'}],
+ news:{headline:'PARKER GIRL NO-BILLED',body:'Bonnie Parker, 21, was released on Friday after eight weeks. Fourteen deputies who had been posted at her mother\'s fence reported nothing seen. Several were commended for remaining awake.'}}),
 
 mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_05_guitar_strings',{
  blurb:'Hot night, good fiddle, a jar of corn liquor in a dry county. Bonnie is home with her mother. Clyde and Raymond only stop to listen.',
@@ -410,16 +519,22 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
   st('lose',{key:'hunter_0',distance:110,objective:'The car is dead in a ditch. Go on foot through the brush',checkpoint:true,spawn:[ped('hunter','farmer',R('stringtown_dance',30),{name:'Armed citizen',count:4,spread:10,behavior:'hostile',weapon:'shotgun',faction:'civilian'})]}),
   st('hold_up',{key:'motorist',objective:'Stop the car on the highway',spawn:[ped('motorist','man_town',on('stringtown_dance','state_line_store',.42),{name:'Travelling salesman',behavior:'idle'}),carOn('salesman_car','plymouth','stringtown_dance','state_line_store',.45)],say:`motorist: Take it! Take the car, take the samples! It's only brushes!`}),
   st('enter',{vehicle:'salesman_car',objective:'Take the salesman\'s car'}),
-  go('state_line_store','Cross into Texas',{inVehicle:true,music:'chase'}),
-  st('escape',{heatBelow:1,objective:'Lose the last of them'}),
+  go(R('state_line_store',0),'The telephone is faster than the car. At the line an old man has been rung up, and he is pushing his hay wagon across the road. Be there before it is',{inVehicle:true,music:'chase',timeLimit:62,radius:16,checkpoint:true,onFail:{flags:{st_line_shut:true}},spawn:[ped('hay_man','farmer',R('state_line_store',4,5),{name:'Storekeeper',behavior:'work',essential:true}),carOn('hay_wagon','wagon','state_line_store','stringtown_dance',.04,{locked:true})]}),
+  ...branch([['st_line_shut',[talk(`hay_man: That's far enough! I've got a hay wagon and a flat iron!
+   raymond: I'll shoot him.
+   clyde: You'll sit on your hands. ...Mister, which side's soft?
+   hay_man: What?
+   clyde: Your ditch. Which side's soft?
+   hay_man: The left- now, don't you-`,{with:'hay_man'}),st('race',{checkpoints:[R('state_line_store',-20,14),R('state_line_store',-55,16),R('state_line_store',-90)],laps:1,rivals:[],inVehicle:true,timeLimit:60,objective:'Round him by the right-hand ditch, through his melons, and back up onto the road'})]]],[talk(`hay_man: STOP! In the name of the- of the telephone company!
+   clyde: Heads down.`)]),
   talk(`raymond: He was reaching.
    clyde: He was reaching for his hat.
    raymond: You don't know that!
    clyde: No. I'll be not knowing it a good while.`,{music:'sorrow'}),
-  cut('West Dallas, the same night',[
+  cut('West Dallas',[
    shot('parker_house',[5,1.6,8],'parker_house',4,`Radio announcer: ...a deputy sheriff, father of three, dead at a country dance. Officers seek Clyde Barrow, twenty-two, of West Dallas...`,{to:[-2,0,-2]}),
    shot('@emma',[-.8,1.5,1.6],'@bonnie',4,`emma: Turn that off, baby. Bonnie. You could marry a man who sells brushes.`,{near:'parker_house',fov:32})],
-   {hour:23.5,teleport:'parker_house',swap:'bonnie',spawn:[who('emma','Emma Parker','woman_town',I('parker_house',1,1),'emma_parker')]}),
+   {teleport:'parker_house',swap:'bonnie',spawn:[who('emma','Emma Parker','woman_town',I('parker_house',1,1),'emma_parker')]}),
   swap('bonnie'),
   st('collect',{keys:['case','pad'],objective:'Pack',music:'sorrow',checkpoint:true,spawn:[thing('case','satchel',I('parker_house',-3,-2),'Small brown suitcase'),thing('pad','typewriter',I('parker_house',3,-2),'Notebook and pencils')]}),
   pick('Emma is standing in the doorway in her nightdress.',[

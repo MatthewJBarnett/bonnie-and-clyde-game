@@ -70,7 +70,7 @@ def crop():
     return f
 def men(style, seed=1, recede=0., lift=1., long=1., mess=0.):
     r = np.random.default_rng(seed); out = []; fl = dict(side=comb(4.2), side_r=comb(-4.2), slick=back_(), crop=crop(), bald=comb(0., 1., 1.)).get(style, comb(4.2)); w0 = None
-    if style == 'bald': w0 = lambda P: (above(P) > 0) & (P[:, 2] < 3.6 - 1.2 * ss(0, 6, P[:, 1])) & (P[:, 1] < 10.5)
+    if style == 'bald': w0 = lambda P: (above(P) > 0) & (P[:, 2] < 4.7 - 1.7 * ss(-1, 8, P[:, 1])) & (P[:, 1] < 10.5)
     side = lambda P: ss(6.8, 3.2, P[:, 2]) # short at the sides and the neck
     for layer, (n, lo, w, cell, h) in enumerate(((520, .25, 1.15, (0, 4), .10), (420, .8, 1.0, (0, 4), .34), (420, -.25, .55, (4, 6), .05), (150, .9, .7, (4, 7), .55))):
         if style == 'crop': n = int(n * 1.5)

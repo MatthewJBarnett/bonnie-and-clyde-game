@@ -85,7 +85,11 @@ def occlusion(TP, Q, N, reach=1.4, dirs=72, ground=None, skip=None, pxmin=.012):
 def finish(b, target=160000, dust=.8, mud=1.2, ground=0., reach=1.3, lmin=.03, pxmin=.012, field=None, cavmin=0., ang=38):
     """Builder -> {node: arrays} with masks."""
     keys = {}; nodes = {k: n for k, n in b.nodes.items() if n['f']}; S = {k: soup(n, keys) for k, n in nodes.items()}; area = sum((np.linalg.norm(np.cross(s[0][:, 1] - s[0][:, 0], s[0][:, 2] - s[0][:, 0]), axis=1) / 2).sum() for s in S.values()); base = sum(len(s[0]) for s in S.values()); L = max(lmin, math.sqrt(area * 2 / target) * 1.25); names = list(keys); O = {k: np.array(tuple(n['o'])) for k, n in nodes.items()}
-    S = {k: densify(s, L, max(len(s[0]) * 3, target * 1.5)) for k, s in S.items()}
+    for _ in range(4):
+        D = {k: densify(s, L, max(len(s[0]) * 3, target * 3)) for k, s in S.items()}; n_ = sum(len(s[0]) for s in D.values())
+        if n_ < max(target * 2.2, base * 1.6): break
+        L *= max(1.25, min(2.5, (n_ / (target * 1.8)) ** .7))
+    S = D
     if field: S = {k: warp(s, lambda v, r, k=k: field(v + O[k], r), ang) for k, s in S.items()}
     W = np.concatenate([s[0] + O[k] for k, s in S.items()]); mi = np.concatenate([s[3] for s in S.values()]); thin = np.array([names[i].partition('__')[0] in ('glass', 'window_lit', 'letter') for i in range(len(names))])[mi]; Q = W.reshape(-1, 3); N = np.concatenate([s[1] for s in S.values()]).reshape(-1, 3); Kq, inv = np.unique(np.round(np.c_[Q / min(.004, lmin * .3), N * 6]).astype(np.int32), axis=0, return_inverse=True); inv = inv.ravel(); first = np.zeros(len(Kq), int); first[inv] = np.arange(len(inv)); vis = occlusion(W, Q[first], N[first], reach, ground=ground, skip=thin, pxmin=pxmin)[inv]
     nz = noise3(Q, 1.6 / max(.2, min(1, mud))); g = -9e9 if ground is None else ground; low = 1 - sm(Q[:, 2] + nz * mud * .9, g + mud * .25, g + mud * 1.5); up = sm(N[:, 2], .4, .95); d = np.clip(dust * (low * .75 + up * .55 * (.35 + .65 * sm(vis, .2, .7)) + (1 - sm(vis, .15, .6)) * .25), 0, 1); cav = cavmin + (1 - cavmin) * sm(vis, .02, .92); out = {}; p = 0; nt = 0

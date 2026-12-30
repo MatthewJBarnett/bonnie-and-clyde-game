@@ -35,7 +35,7 @@ BROWX = [.75, 1.3, 2.0, 3.0, 4.0, 4.7, 5.2]; BROWZ = [1.50, 1.62, 1.78, 1.98, 2.
 def brow_line(x, H): return np.interp(x, BROWX, BROWZ) + H['brow_z'] + .16 * H['fem'] + .20 * H['fem'] * ga(x - 3.9, .9), np.interp(x, BROWX, BROWH) * (1 - .42 * H['fem'])
 def hairline(th):
     """height of the edge of the hair at an angle round the head (0 front)"""
-    return np.interp(np.abs(th), np.radians([0, 18, 30, 40, 47, 52, 58, 66, 78, 84, 100, 112, 125, 150, 180]), [7.3, 7.5, 7.1, 5.6, 4.0, 2.6, 1.6, 1.0, -.6, -1.0, 2.2, 1.0, -3.6, -6.4, -7.2])
+    return np.interp(np.abs(th), np.radians([0, 18, 30, 40, 47, 52, 58, 66, 78, 84, 100, 112, 125, 150, 180]), [6.5, 6.75, 6.5, 5.3, 3.9, 2.6, 1.6, 1.0, -.6, -1.0, 2.2, 1.0, -3.6, -6.4, -7.2])
 def paint(H, look, size=2048):
     L = dict(L0); L.update(look); r3_ = lambda a, b, c: np.sqrt(((x - a[0]) / b) ** 2 + ((z - a[2]) / c) ** 2 + ((y - a[1]) / (2 * b)) ** 2); G = ground(size); P, N = G['P'].astype('f4'), G['N']; cov = G['cov']; x = np.abs(P[..., 0]); X = P[..., 0]; y = P[..., 1] - 6.2; z = P[..., 2]; s = int(L['seed']); fe = H['fem']; ag = L['age']; Q = P + s * 17.3; fr = ss(3, 6, y); ear = ss(7.4, 7.9, x + .06 * np.abs(z)) * ss(-4.5, -3.5, z) * ss(4.5, 3.5, z) * ss(-.5, -1.2, y - 0 * x) ; shut = ss(.55, .12, G['open']); nos = shut * ga(r3_((.95, 9.2, -4.9), 1.0, .9), 1) * 2.2; nos = np.clip(nos, 0, 1)
     n1 = fbm(Q * .55, 4, s); n2 = fbm(Q * 2.2, 3, s + 9); n3 = noise3(Q * 9, s + 3); fine = noise3(Q * 26, s + 4)
@@ -58,18 +58,18 @@ def paint(H, look, size=2048):
     C = A(.74, .60, .49) * np.exp(-m[..., None] * mix(A(.51, .80, 1.07), A(.60, .79, .93), dk) - h[..., None] * A(.10, .70, .56) * .92)
     C *= (1 - .10 * under * (1 + L['bags']))[..., None] * mix(np.ones(3), A(.95, .97, 1.03), (.5 * under * (1 - dk))[..., None])
     # ---- hair in the skin
-    hc = A(L['hair']); th = np.arctan2(x, y); by, bh = brow_line(x, H); rc = H.get('recede', 0); hz = hairline(th) + .12 * n2 + rc * (2.6 * ga(np.abs(th) - .55, .33) + 1.2 * ga(th, .5)); hz = np.where((z > 3.0 - 1.2 * ss(0, 6, y + 6.2)) & (L['bald'] > .5), 99, hz); scalp = ss(-.25, 1.1, z - hz + .35 * noise3(np.stack([X * 7, y * 3, z * 2], -1), 44)) * (1 - ear) * (1 - ss(.9, 1.0, 0 * x))
+    hc = A(L['hair']); th = np.arctan2(x, y); by, bh = brow_line(x, H); rc = H.get('recede', 0); hz = hairline(th) + .12 * n2 + rc * (2.6 * ga(np.abs(th) - .55, .33) + 1.2 * ga(th, .5)); hz = np.where((z > 4.6 - 1.7 * ss(-1, 8, y + 6.2)) & (L['bald'] > .5), 99, hz); scalp = ss(-.25, 1.1, z - hz + .35 * noise3(np.stack([X * 7, y * 3, z * 2], -1), 44)) * (1 - ear) * (1 - ss(.9, 1.0, 0 * x))
     st = noise3(np.stack([X * 9 - z * 5, z * 3 + x * 2, y * 3], -1), 41) * .5 + noise3(np.stack([X * 22, z * 6 + x * 5, y * 4], -1), 42) * .5; brow = ss(1.25, .3, np.abs(z - by) / np.maximum(bh, .03) + .35 * st) * (x > .7) * (x < 5.2) * fr * L['brow']
     bl_ = np.interp(x, [0, .9, 1.6, 2.9, 3.5, 4.4, 5.4, 6.2, 6.7], [-5.45, -5.5, -5.75, -6.7, -6.6, -5.4, -4.0, -2.4, -1.5]); beard = ss(.9, -1.3, z - bl_ + .8 * n2 + .5 * n1) * ss(-14.6, -12.8, z) * ss(-.2, .9, y) * (1 - lips) * (1 - .6 * ga(np.hypot(x - 1.5, z + 8.6), .55)) * L['beard'] * (1 - ear); beard *= (lp < 3)
     dots = ss(.33, .14, d1 / (1 + .3 * fine)); d3, _, _ = worley(Q * 15., s + 21); dots2 = ss(.34, .16, d3)
-    C = C * (1 - (beard * (.22 + .34 * L['stubble']))[..., None] * (1 - A(.66, .76, .86) * .62 * (1 - .5 * dk))) ; sd = (beard * L['stubble'] * np.maximum(dots, dots2))[..., None] * .75; hcg = mix(hc, A(.45, .44, .42), L['grey']); C = mix(C, hcg * 1.2, sd)
+    C = C * (1 - (beard * (.22 + .34 * L['stubble']))[..., None] * (1 - A(.66, .76, .86) * .62 * (1 - .5 * dk))) ; sd = (beard * L['stubble'] * np.maximum(dots, dots2))[..., None] * .75 * (1 - .55 * dk * L['grey']); hcg = mix(hc, A(.45, .44, .42), L['grey']); C = mix(C, hcg * 1.2, sd)
     C = mix(C, hcg * 1.1, (brow * .42)[..., None]); C = mix(C, hcg * (.8 + .5 * st[..., None]), (scalp * (.55 + .40 * ss(.2, 1., scalp)) * L['scalp'])[..., None])
     lash = ga((G['eye'] - 7.0) / .5, 1) * (G['eye'] > 0); C = mix(C, hc * .5 + .01, (lash * (.45 + .25 * fe))[..., None])
     C = mix(C, A(.42, .13, .11) * (1 - .35 * dk), (ss(7.4, 8.2, G['eye']))[..., None]) # inside of the lids
     if L['lipstick']: C = mix(C, A(L['lipcol']) * (1 + .15 * n2[..., None]), (lips * (1 - wet * .6) * L['lipstick'])[..., None])
     if L['powder']: C = mix(C, C.mean((0, 1)) * 0 + C * .9 + A(.06, .045, .04), (L['powder'] * (1 - lips) * .6)[..., None]); C = mix(C, C * A(1.03, .80, .80), (L['powder'] * ga(r3((4.4, 7.2, -2.6), 1.6, 1.0), 1) * .7)[..., None])
     C = mix(C, A(.20, .045, .04), (inner * 1.)[..., None]); C *= 1 - .92 * ss(.25, .75, nos)[..., None]; C *= mix(1, A(.52, .36, .33), (shut * .75)[..., None])
-    if L['dirt']: dm = np.clip(ss(-.1, .5, fbm(Q * .8, 4, s + 51)) * .8 + .3 * ss(.3, .7, d2 - d1), 0, 1) * L['dirt'] * (1 - .5 * lid); C = mix(C, A(.12, .085, .055), (dm * .55)[..., None])
+    if L['dirt']: dm = np.clip(.75 * ss(-.15, .6, fbm(Q * .33, 4, s + 51)) + .35 * ss(.0, .5, n2) * ss(.2, -.6, G['open'] - .5) + .30 * np.clip(-n1, 0, 1), 0, 1) * L['dirt'] * (1 - .6 * lid) * (1 - .5 * lips); C = mix(C, A(.085, .068, .052), (dm * .50)[..., None])
     # ---- relief in cm
     por = np.clip(.35 + 1.0 * nose + .8 * nw + .55 * cheek + .25 * chin + .15 * fore, 0, 1.6) * (1 - lips) * (1 - .7 * lid); hgt = -.0085 * por * ss(.36, .05, d1) - .0018 * ss(.10, .0, e2 - e1) * (1 - lips) + .0018 * n3 * (.5 + por) + .0012 * fine + .004 * n2 * ag
     hgt += lips * (1 - wet) * (-.0085 * np.abs(noise3(np.stack([X * 9 + .5 * noise3(Q * 3, 7), z * .9, y * .6], -1), 61)) ** .6 + .002 * n3)

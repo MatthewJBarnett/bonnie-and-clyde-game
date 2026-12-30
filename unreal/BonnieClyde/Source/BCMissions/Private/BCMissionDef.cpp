@@ -205,6 +205,45 @@ namespace
 		Place.Slot = SlotFromWord(Reader.String(TEXT("snap")), Place.Slot);
 		Place.Slot = SlotFromWord(Reader.String(TEXT("level")), Place.Slot);
 		Place.Slot = SlotFromWord(Reader.String(TEXT("layer")), Place.Slot);
+
+		const TArray<TSharedPtr<FJsonValue>> Ref = Reader.Array(TEXT("ref"));
+		FString Kind;
+		FString From;
+		if (Ref.Num() == 4 && Ref[0]->TryGetString(Kind) && Ref[1]->TryGetString(From))
+		{
+			double Last = 0.0;
+			Ref[3]->TryGetNumber(Last);
+			Place.Ref = FName(*From);
+			if (Kind == TEXT("way"))
+			{
+				FString To;
+				Ref[2]->TryGetString(To);
+				Place.RefKind = FBCPlaceDef::ERef::Way;
+				Place.RefTo = FName(*To);
+				Place.Right = static_cast<float>(Last);
+			}
+			else
+			{
+				double First = 0.0;
+				Ref[2]->TryGetNumber(First);
+				Place.RefKind = Kind == TEXT("front") ? FBCPlaceDef::ERef::Front : (Kind == TEXT("back") ? FBCPlaceDef::ERef::Back : FBCPlaceDef::ERef::In);
+				Place.Right = static_cast<float>(First);
+				Place.Out = static_cast<float>(Last);
+			}
+		}
+		const FString Mark = Reader.String(TEXT("mark"));
+		if (!Mark.IsEmpty())
+		{
+			FString Type = Mark;
+			FString Role;
+			if (Mark.Contains(TEXT(":")))
+			{
+				Mark.Split(TEXT(":"), &Type, &Role);
+			}
+			Place.Mark = FName(*Type);
+			Place.MarkRole = Role.IsEmpty() ? NAME_None : FName(*Role);
+		}
+		Place.Door = Reader.Name(TEXT("door"));
 		return Place;
 	}
 
@@ -456,7 +495,9 @@ namespace
 			Spawn.bQuest = Reader.Bool(TEXT("quest"));
 			if (Reader.Has(TEXT("color")))
 			{
-				const uint32 Hex = static_cast<uint32>(Reader.Number(TEXT("color"), 0.0));
+				// A number, or "#5a2a22".
+				FString HexText = Reader.String(TEXT("color"));
+				const uint32 Hex = HexText.RemoveFromStart(TEXT("#")) ? FParse::HexNumber(*HexText) : static_cast<uint32>(Reader.Number(TEXT("color"), 0.0));
 				Spawn.bHasColor = true;
 				Spawn.Color = FColor((Hex >> 16) & 0xFF, (Hex >> 8) & 0xFF, Hex & 0xFF, 255);
 			}
@@ -574,6 +615,17 @@ namespace
 		Stage.bInVehicle = Reader.Bool(TEXT("inVehicle"));
 		Stage.bLimp = Reader.Bool(TEXT("limp"));
 		Stage.bDisarm = Reader.Bool(TEXT("disarm"));
+		Stage.Doors = ReadMap<FName>(Reader, TEXT("doors"), &ToName);
+		if (const TSharedPtr<FJsonObject> Moves = Reader.Child(TEXT("move")))
+		{
+			for (const auto& Pair : Moves->Values)
+			{
+				Stage.Moves.Add(FName(*FString(*Pair.Key)), ReadPlace(Pair.Value, Reader.Where + TEXT(".move"), Problems));
+			}
+		}
+		Stage.CutLine = Reader.Name(TEXT("cuts"));
+		Stage.Across = Reader.Name(TEXT("across"));
+		Stage.Till = Reader.String(TEXT("till"));
 
 		Stage.At = ReadPlace(Reader, TEXT("at"));
 		Stage.Radius = Reader.Float(TEXT("radius"), 0.f);
@@ -813,6 +865,7 @@ namespace
 			Def->Setup.bSolo = Inner.Bool(TEXT("solo"));
 			Def->Setup.bDisarm = Inner.Bool(TEXT("disarm"));
 			Def->Setup.Limp = Inner.Names(TEXT("limp"));
+			Def->Setup.Holds = Inner.Names(TEXT("holds"));
 		}
 		if (const TSharedPtr<FJsonObject> Crew = Reader.Child(TEXT("crew")))
 		{
@@ -993,6 +1046,26 @@ int32 FBCMissionDef::FindLabel(FName Label) const
 	return Stages.IndexOfByPredicate([Label](const FBCStageDef& Stage) { return Stage.Type == EBCStageType::Label && Stage.To == Label; });
 }
 
+const FBCStageDef* FBCMissionDef::FindRobberyAhead(int32 Stage) const
+{
+	for (int32 Index = Stage; Stages.IsValidIndex(Index); ++Index)
+	{
+		switch (Stages[Index].Type)
+		{
+		case EBCStageType::Rob:
+			return &Stages[Index];
+		case EBCStageType::Choice:
+		case EBCStageType::Label:
+		case EBCStageType::Jump:
+		case EBCStageType::Ending:
+			return nullptr;
+		default:
+			break;
+		}
+	}
+	return nullptr;
+}
+
 const FBCSpawnDef* FBCMissionDef::FindSpawn(FName Key) const
 {
 	const FString Text = Key.ToString();
@@ -1129,6 +1202,14 @@ void FBCMissionDef::Check(const TSet<FName>& Locations, const TSet<FName>& Cast,
 		CheckPlace(Index, Stage.At);
 		CheckPlace(Index, Stage.Deliver);
 		CheckPlace(Index, Stage.Teleport);
+		for (const TPair<FName, FBCPlaceDef>& Move : Stage.Moves)
+		{
+			CheckPlace(Index, Move.Value);
+			if (!IsKey(Move.Key))
+			{
+				Problem(Index, TEXT("nothing makes the actor ") + Move.Key.ToString());
+			}
+		}
 		for (const FBCPlaceDef& Place : Stage.Path)
 		{
 			CheckPlace(Index, Place);

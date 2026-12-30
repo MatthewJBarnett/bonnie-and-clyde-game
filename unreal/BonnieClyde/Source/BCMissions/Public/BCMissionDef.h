@@ -20,7 +20,9 @@ enum class EBCPlaceSlot : uint8
 	Inside,
 	Roof,
 	/** Cellar, tunnel, drain, mine. */
-	Below
+	Below,
+	/** A use point or a door of a building: the height is right already, and nothing may be moved. */
+	Mark
 };
 
 struct FBCPlaceDef
@@ -33,6 +35,23 @@ struct FBCPlaceDef
 	/** World centimetres: the point itself, or the offset from the location, actor or anchor. Z is an extra height. */
 	FVector Offset = FVector::ZeroVector;
 	EBCPlaceSlot Slot = EBCPlaceSlot::Open;
+
+	/**
+	 * What the point means. The towns of the game have other lots and roads than the one the data was measured in, so this is looked up first.
+	 * Front, Back, In: from the front door, the back wall or the middle of the building Ref; Right and Out in metres, as seen by somebody in the doorway who looks at the street.
+	 * Way: Right is the share of the trip by road from Ref to RefTo.
+	 */
+	enum class ERef : uint8 { None, Front, Back, In, Way };
+	ERef RefKind = ERef::None;
+	FName Ref;
+	FName RefTo;
+	float Right = 0.f;
+	float Out = 0.f;
+	/** A use point of the building: its type, and its role or item: safe, work:teller, seat:customer. */
+	FName Mark;
+	FName MarkRole;
+	/** A door of the building by kind: back, vault, main. In front of it, outside when it leads outside. */
+	FName Door;
 
 	bool IsSet() const { return Kind != EKind::None; }
 };
@@ -198,6 +217,14 @@ struct FBCStageDef
 	bool bInVehicle = false;
 	bool bLimp = false;
 	bool bDisarm = false;
+	/** "<place>/<kind of door>" to open, shut, locked or unlocked. Put back when the mission is over and nobody is near. */
+	TMap<FName, FName> Doors;
+	/** People who walk to a place when the stage begins. */
+	TMap<FName, FBCPlaceDef> Moves;
+	/** Whoever finishes this stage has cut the telephone line of this place. */
+	FName CutLine;
+	/** A car that stands across the road at the stage's place once it is done. */
+	FName Across;
 
 	// ---- by type
 	FBCPlaceDef At;
@@ -236,6 +263,8 @@ struct FBCStageDef
 	TArray<FBCPlaceDef> Path;
 	/** Dollars. */
 	float MinMoney = 0.f;
+	/** Rob: all of it lies in the open, in the drawers, and the first of them is called this. */
+	FString Till;
 	int32 Laps = 1;
 	TArray<FName> Rivals;
 	FName Game;
@@ -282,6 +311,8 @@ struct FBCSetupDef
 	bool bDisarm = false;
 	/** They walk with a limp and lose no speed. */
 	TArray<FName> Limp;
+	/** Places this mission has for itself: it brings the staff, keeps the shop open by day, and nobody else robs it meanwhile. */
+	TArray<FName> Holds;
 };
 
 /** Where an encounter may happen. */
@@ -355,6 +386,8 @@ struct FBCMissionDef
 		return Other ? *Other : Text;
 	}
 	int32 FindLabel(FName Label) const;
+	/** The robbery that this stage leads up to without a choice in between, or null: aiming at the guard already begins it. */
+	const FBCStageDef* FindRobberyAhead(int32 Stage) const;
 	/** The spawn that makes this key, also Key_3 of a group. Null when nothing does. */
 	const FBCSpawnDef* FindSpawn(FName Key) const;
 	/** Stays with the mission instead of going into the pockets. */

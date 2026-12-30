@@ -10,12 +10,14 @@ const own=id=>{const g=G.GEO?.[id],l=LOC[id]||bad('unknown location '+id);if(g&&
 const frame=h=>({f:[Math.sin(h),Math.cos(h)],r:[-Math.cos(h),Math.sin(h)]});
 const pt=(x,z,o)=>({x:r1(clampW(x)),z:r1(clampW(z)),...o});
 export const facing=id=>own(id).h;
+// ref says what a point means (front door, inside, behind, part of a trip). The Unreal town has other lots, doors and roads than the one these points were measured in,
+// so the game looks ref up there first and falls back on x and z. docs/unreal/missions.md
 // F: near the front door. right/out are as seen by somebody standing in the doorway looking at the street.
-export const F=(id,right=0,out=2)=>{const g=own(id),a=frame(g.h);return pt(g.x+a.r[0]*right+a.f[0]*out,g.z+a.r[1]*right+a.f[1]*out)};
+export const F=(id,right=0,out=2)=>{const g=own(id),a=frame(g.h);return pt(g.x+a.r[0]*right+a.f[0]*out,g.z+a.r[1]*right+a.f[1]*out,{ref:['front',id,right,out]})};
 // I: inside, measured from the middle of the building.
-export const I=(id,right=0,out=0)=>{const g=own(id),a=frame(g.h);return pt(g.l[0]+a.r[0]*right+a.f[0]*out,g.l[1]+a.r[1]*right+a.f[1]*out,{indoor:true})};
+export const I=(id,right=0,out=0)=>{const g=own(id),a=frame(g.h);return pt(g.l[0]+a.r[0]*right+a.f[0]*out,g.l[1]+a.r[1]*right+a.f[1]*out,{indoor:true,ref:['in',id,right,out]})};
 // B: behind the building.
-export const B=(id,right=0,back=6)=>{const g=own(id),a=frame(g.h),d=g.l[3]/2+back;return pt(g.l[0]+a.r[0]*right-a.f[0]*d,g.l[1]+a.r[1]*right-a.f[1]*d)};
+export const B=(id,right=0,back=6)=>{const g=own(id),a=frame(g.h),d=g.l[3]/2+back;return pt(g.l[0]+a.r[0]*right-a.f[0]*d,g.l[1]+a.r[1]*right-a.f[1]*d,{ref:['back',id,right,back]})};
 const along=(id,d)=>{const g=own(id),n=g.r.length-1,t=Math.max(0,Math.min(n-.001,g.i+d/10)),i=Math.floor(t),a=g.r[i],b=g.r[i+1]||a,k=t-i,l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return{x:a[0]+(b[0]-a[0])*k,z:a[1]+(b[1]-a[1])*k,dx:(b[0]-a[0])/l,dz:(b[1]-a[1])/l,w:g.w}};
 // R: on the road outside a place, d metres along it; side = metres off the centre line. RH: heading along the road there.
 export const R=(id,d=0,side=0)=>{const a=along(id,d);return pt(a.x-a.dz*side,a.z+a.dx*side,{snap:'road'})};
@@ -24,7 +26,7 @@ export const RW=id=>own(id).w;
 // way: points along the roads between two places, at the given fractions of the trip.
 export const way=(a,b,at=[.15,.3,.45,.6,.75,.9])=>{WANT.add(a+'>'+b);const A=LOC[a]||bad('unknown location '+a),Z=LOC[b]||bad('unknown location '+b);const p=G.WAYS?.[a+'>'+b],ok=p?.length>1&&Math.hypot(p[0][0]-A.x,p[0][1]-A.z)<320&&Math.hypot(p.at(-1)[0]-Z.x,p.at(-1)[1]-Z.z)<320;const P=ok?p:[[A.x,A.z],[Z.x,Z.z]];
  let T=0;const L=[0];for(let i=1;i<P.length;i++)L.push(T+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
- return at.map(f=>{const s=f*T;let i=1;while(i<P.length-1&&L[i]<s)i++;const k=(s-L[i-1])/((L[i]-L[i-1])||1);return pt(P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k,{snap:'road'})})};
+ return at.map(f=>{const s=f*T;let i=1;while(i<P.length-1&&L[i]<s)i++;const k=(s-L[i-1])/((L[i]-L[i-1])||1);return pt(P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k,{snap:'road',ref:['way',a,b,f]})})};
 export const on=(a,b,f)=>way(a,b,[f])[0];
 
 // Dialogue: one "speaker: text" per line. A line starting with > adds to the line above it for other crews: "> nelson: text", "> any" or "> any: text", "> if party 2", "> if cast clyde".
@@ -59,7 +61,9 @@ export const parked=(key,model,id,d=0,x={})=>{const w=RW(id);return car(key,mode
 export const thing=(key,item,at,label)=>({key,type:'pickup',item,at,label});
 export const prop=(key,p,at)=>({key,type:'prop',prop:p,at});
 export const law=(key,at,x={})=>ped(key,'deputy',at,{faction:'police',behavior:'hostile',weapon:'revolver',...x});
-export const mission=(chapter,id,title,date,after,m)=>({id,title,kind:'story',chapter,theme:'story',date,giver:null,...(m.giver?{}:{auto:true}),requires:{missions:after?[after]:[]},...m});
+// The calendar: day 0 is 1 March 1932. A chapter opens on its own date, so the day is worked out from the card and the two can never disagree. A chapter dated before day 0 (1930) is a remembered prologue, outside the calendar: no afterDay.
+export const dayOf=date=>{const d=/\b\d{1,2} \w+ \d{4}$/.exec(date||''),n=d?Math.round((Date.parse(d[0]+' UTC')-Date.UTC(1932,2,1))/864e5):-1;return n>=0?n:undefined};
+export const mission=(chapter,id,title,date,after,m)=>({id,title,kind:'story',chapter,theme:'story',date,giver:null,...(m.giver?{}:{auto:true}),requires:clean({missions:after?[after]:[],afterDay:dayOf(date)}),...m});
 export const giver=(name,preset,location,resident)=>clean({name,preset,location,resident});
 // A car standing on the road between two places, pointing the way of travel (or back).
 export const carOn=(key,model,a,b,f,x={})=>{const [p,q]=way(a,b,[Math.max(0,f-.02),Math.min(1,f+.02)]);const {flip,...o}=x;return car(key,model,on(a,b,f),Math.round((Math.atan2(q.x-p.x,q.z-p.z)+(flip?Math.PI:0))*1000)/1000,o)};

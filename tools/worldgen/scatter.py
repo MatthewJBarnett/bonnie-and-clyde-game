@@ -1,7 +1,7 @@
 """scatter.json: which models stand for each plant, and what covers the ground in each cover class.
 Model names are those of the art catalogs. A trailing * takes every variant; | separates alternatives, all of them used.
 Ground cover: n per square metre, h scale range, patch 0..1 how clumped, rows spacing in cm for crops."""
-import geo
+
 from cover import COVER, SPECIES
 
 def sp(models, trunk=0, fell=0, cull=0, solid=None, sink=0, tilt=4): return dict(models=models, trunk=trunk, fell=fell, cull=cull, solid=solid or ('trunk' if trunk else 'none'), sink=sink, tilt=tilt)

@@ -6,11 +6,13 @@ const BANK='grapevine_bank',STORE='grapevine_store';
 // The one road out: from the store towards West Dallas.
 const ROAD=on(STORE,'west_dallas',.3);
 const folk=(key,preset,name,at,x={})=>ped(key,preset,at,{name,faction:'civilian',...x});
+// A use point of the building instead of a distance from its middle: safe, work:teller, seat:customer, guard... docs/unreal/missions.md
+const on_=(at,mark)=>({...at,mark});
 
 const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', giver:giver('Knuckles Doyle','gangster','dallas_boxing','knuckles_doyle'),
  requires:{missions:[],flags:{},heatMax:1,afterDay:122}, date:'July 1932',
  blurb:'Grapevine has a bank that opens two hours a week. It has one guard, one clerk, one old safe and one road out. On Mondays the money comes to work in a lunch pail.',
- setup:{hour:8.5,weather:'clear',weapons:{revolver:24}},
+ setup:{hour:8.5,weather:'clear',weapons:{revolver:24},holds:[BANK]},
  stages:[
   talk(`knuckles: You two ever do a bank? I mean on purpose.
    clyde: Filling stations. A grocery.
@@ -22,9 +24,9 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
    knuckles: Look it over first. Ten percent for the tip, and you never met me.`,{with:'knuckles',objective:'Hear about the bank from Knuckles Doyle',spawn:[who('knuckles','Knuckles Doyle','gangster',I('dallas_boxing',0,-2),'knuckles_doyle')]}),
 
   // ---- 1. case it
-  go(R(BANK,-45),'Drive to Grapevine and stop short of the bank',{inVehicle:true,checkpoint:true,music:'town',
-   spawn:[who('frye','Leland Frye','banker',I(BANK,0,-3),'leland_frye',{behavior:'work'}),folk('askew','guard','Dewey Askew',I(BANK,3,1),{behavior:'sit',weapon:'shotgun',faction:'guard',essential:true}),
-    who('abner','Abner Hobbs','man_town',F(STORE,1,2),'abner_hobbs'),folk('loomis','woman_town','Mrs. Loomis',I(BANK,-1,1),{behavior:'idle',essential:true}),parked('broom_car','chevrolet_confederate',STORE,14,{color:'#5a2a22'}),car('hay_wagon','wagon',R(STORE,-30,5),RH(STORE,-30))],
+  go(R(BANK,-45),'Drive to Grapevine and stop short of the bank',{inVehicle:true,checkpoint:true,music:'town',doors:{'grapevine_bank/vault':'open'},
+   spawn:[who('frye','Leland Frye','banker',on_(I(BANK,0,-3),'work:teller'),'leland_frye',{behavior:'work'}),folk('askew','guard','Dewey Askew',on_(I(BANK,3,1),'seat:customer'),{behavior:'sit',weapon:'shotgun',faction:'guard',essential:true}),
+    who('abner','Abner Hobbs','man_town',F(STORE,1,2),'abner_hobbs'),folk('loomis','woman_town','Mrs. Loomis',on_(I(BANK,-1,1),'stand:customer'),{behavior:'idle',essential:true}),parked('broom_car','chevrolet_confederate',STORE,14,{color:'#5a2a22'}),car('hay_wagon','wagon',R(STORE,-30,5),RH(STORE,-30))],
    say:`bonnie: That's the bank? I've had bigger closets.
     clyde: Leave your gun under the seat. We're only looking.`}),
   use('@frye','Open an account with one dollar','Go in as a customer and open an account',{onFoot:true,hold:2,failIf:[{kills:1}],say:`frye: Good morning, is it a deposit? It is? (It's a deposit.) Oh, this is very nice.
@@ -33,7 +35,7 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
     frye: Perfectly. I bring the week's money over from Kilgore myself. No one ever suspects the, um. The arrangement.
     clyde: That your lunch?
     frye: Yes. It says so.`}),
-  st('photograph',{at:I(BANK,0,-5),objective:'Get a good look at the safe behind the counter',say:`bonnie: Handle's worn on one side. Low down. Like something's been kicking it.
+  st('photograph',{at:on_(I(BANK,0,-5),'safe'),objective:'Get a good look at the safe behind the counter',say:`bonnie: Handle's worn on one side. Low down. Like something's been kicking it.
     loomis: He does kick it. Third one from the bottom, and he begs its pardon.`}),
   use('@askew','Pass the time of day','Find out about the guard',{hold:1.5,say:`askew: I'm not asleep.
     clyde: Never said you were.
@@ -48,7 +50,7 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
    ['car','Leave a second car at Dove Road. They will be looking for ours','p_car',{gv_car:true}],
    ['hay','Move that hay wagon to where the road is narrow','p_hay',{gv_hay:true}]]),
   label('p_wire'),
-  use(B(BANK,4,8),'Cut the wire','Cut the telephone wire behind the bank',{hold:4,say:`bonnie: What if somebody needs a doctor?
+  use(B(BANK,4,8),'Cut the wire','Cut the telephone wire behind the bank',{hold:4,cuts:BANK,say:`bonnie: What if somebody needs a doctor?
     clyde: Then we'll be quick.
     abner: (from across the road) Hello? Hello, Cora? ...Well, she's hung up on me. She's never hung up on me.`,onDone:{opinions:{abner_hobbs:-4}}}),
   jump('plan'),
@@ -79,7 +81,7 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
     askew: It is on the floor. I can't reach it from here. That's what I told them when they bought the chair.
     loomis: Is this a robbery? Leland, is this one?
     frye: Yes, Mrs. Loomis. (It's all right. I know this part.)`}),
-  st('rob',{at:BANK,min:340,objective:'Take the money out of the lunch pail',failIf:[{dead:'frye'},{dead:'askew'},{dead:'loomis'}],say:`clyde: Mr. Frye. I'd like your lunch.
+  st('rob',{at:BANK,min:340,till:'Take the lunch pail',objective:'Take the money out of the lunch pail',failIf:[{dead:'frye'},{dead:'askew'},{dead:'loomis'}],say:`clyde: Mr. Frye. I'd like your lunch.
     frye: How did you... (Everyone always knows. I can't understand it.)
     bonnie: Clyde, there's a sandwich.
     frye: Egg.`,onDone:{heat:1.5}}),
@@ -87,7 +89,7 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
    ['safe','Stay for the safe','door_safe'],
    ['leave','Leave it. We have what we came for','box']]),
   label('door_safe'),
-  use(I(BANK,0,-5),'Kick the safe where he shows you','Open the safe. It sticks',{hold:7,failIf:[{dead:'frye'},{dead:'loomis'}],say:`frye: Third rivet from the bottom. Not so hard. No, harder than that.
+  use(on_(I(BANK,0,-5),'safe'),'Kick the safe where he shows you','Open the safe. It sticks',{hold:7,failIf:[{dead:'frye'},{dead:'loomis'}],say:`frye: Third rivet from the bottom. Not so hard. No, harder than that.
     loomis: Say you're sorry to it.
     clyde: I'm not saying sorry to a safe.
     frye: It does help.`,onDone:{money:180,heat:1}}),
@@ -110,7 +112,7 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
    clyde: Hm.
    frye: No. No, of course. I'll just look into it afterwards.`,{with:'frye',objective:'Do not let him think about it'}),
   label('con_ok'),
-  use(I(BANK,0,-5),'Stand and watch him open it','Let Mr. Frye show you the safe',{hold:4,failIf:[{kills:1},{heatAbove:2}],say:`frye: It sticks. One has to... would you turn round, please? I beg its pardon, and I would rather not be watched.
+  use(on_(I(BANK,0,-5),'safe'),'Stand and watch him open it','Let Mr. Frye show you the safe',{hold:4,move:{frye:on_(I(BANK,0,-4),'loot:cash')},failIf:[{kills:1},{heatAbove:2}],say:`frye: It sticks. One has to... would you turn round, please? I beg its pardon, and I would rather not be watched.
     frye: There. That is the float, that is the drawer, that is the pail, and that is everything. Six hundred and ten dollars. And a sandwich.
     bonnie: Mr. Penhallow will take it to Dallas to be counted.
     frye: All of it? They usually leave me the pennies.`}),
@@ -133,9 +135,9 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
    say:`bonnie: There goes his lantern. Round the side. Now he's stopped.
     clyde: What's he doing?
     bonnie: Talking to the building.`}),
-  st('sneak',{at:B(BANK,0,1),detectors:['askew'],objective:'Reach the back door while the guard walks round the front',failIf:[{detected:true}],failMessage:'Askew raised the lantern, and then the street',say:`askew: (to the wall) It's nothing to do with you. You're a good bank. It's them.`}),
-  st('minigame',{game:'lockpick',opts:{difficulty:1,label:'Back door'},objective:'Open the back door'}),
-  st('minigame',{game:'safecrack',opts:{difficulty:2,label:'The old safe'},objective:'Open the safe quietly',checkpoint:true,say:`clyde: Don't kick it. He'll hear.
+  st('sneak',{at:{...B(BANK,0,1),door:'back'},detectors:['askew'],objective:'Reach the back door while the guard walks round the front',failIf:[{detected:true}],failMessage:'Askew raised the lantern, and then the street',say:`askew: (to the wall) It's nothing to do with you. You're a good bank. It's them.`}),
+  st('minigame',{game:'lockpick',at:{...B(BANK,0,1),door:'back'},opts:{difficulty:1,label:'Back door'},objective:'Open the back door'}),
+  st('minigame',{game:'safecrack',at:on_(I(BANK,0,-5),'safe'),doors:{'grapevine_bank/back':'open','grapevine_bank/vault':'open'},opts:{difficulty:2,label:'The old safe'},objective:'Open the safe quietly',checkpoint:true,say:`clyde: Don't kick it. He'll hear.
     bonnie: What does it want, then?
     clyde: Same as anybody. Patience.`}),
   st('wait',{seconds:2,objective:'Empty the safe',say:`bonnie: A hundred and twelve dollars. And a page of footprints, numbered.
@@ -177,7 +179,7 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
       clyde: There's no place to move them to.
       bonnie: Then hold some.`,onDone:{heat:-1.5}})]]],
    [go(ROAD,'Get past the hay wagon',{inVehicle:true,say:`clyde: Through the gap. Mind the paint.`}),
-    use(ROAD,'Pull the wagon across','Close the road behind you',{hold:4,onFoot:true,say:`bonnie: Pull, you ugly thing. Not you, honey.
+    use(ROAD,'Pull the wagon across','Close the road behind you',{hold:4,onFoot:true,across:'hay_wagon',say:`bonnie: Pull, you ugly thing. Not you, honey.
      clyde: That'll hold them till somebody finds the man who owns the mule.`,onDone:{heat:-1.5}}),
     st('enter',{vehicle:'any',objective:'Back in the car'})]),
   // the examiner's trick lasts until Frye checks the form

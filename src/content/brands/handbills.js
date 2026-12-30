@@ -40,5 +40,5 @@ gun_course|dallas|script|-|LADIES' RIFLE & LUNCHEON CIRCLE|Second Thursdays. Las
 choir_split|dallas|roman|-|WE HAVE THE PIANO|Second Church of the First Chance invites the First Church of the Second Chance to come and hear it.|-
 choir_split_two|dallas|roman|-|WE HAVE THE STOOL|First Church of the Second Chance hopes the Second Church's pianist is enjoying standing.|-
 dime_chain|all|typewriter|from=1933-04 before=1934-03|DO NOT BREAK THE CHAIN|A man in Tulsa broke it and his barn is now a different shape. Copy out nine times. Send ten cents to the top name. Cross out the top name. Under no circumstances think about it.|The Good Fortune Dime Club
-baby_swap|dallas|gothic|from=1933-05|TO THE COUPLE IN THE FORD|You left change on the counter for the pie and we ran after you to give it back and you drove off very fast. It was eleven cents. It is in the jar.|Bea Rudd, Eventually Cafe
+pie_change|stringtown|gothic|from=1933-05|TO THE COUPLE IN THE FORD|You left change on the counter for the pie and we ran after you to give it back and you drove off very fast. It was eleven cents. It is in the jar.|Bea Rudd, Eventually Cafe
 `);

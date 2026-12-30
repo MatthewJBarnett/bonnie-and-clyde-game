@@ -15,11 +15,12 @@ ROOT = '/Game/Generated/Missions'
 TEST_MAP = ROOT + '/L_MissionTest'
 
 # ================================================================ the data
-PLACE = 'loc spawn x z dx dy dz indoor side snap level layer'.split()
+PLACE = 'loc spawn x z dx dy dz indoor side snap level layer ref mark door'.split()
 EFFECTS = 'flags money sympathy fame heat opinions opinion places items unlock'.split()
 SPAWN = 'key type preset model prop item at snap heading count spread name label behavior weapon faction resident outfit role driver health essential gender locked quest color'.split()
 STAGE = ('type objective say failIf spawn remove onDone onFail failGoto failMessage teleport music weather grade weapons outfit timeLimit heat hour checkpoint optional onFoot inVehicle limp disarm '
          'at radius stealth title swap flash ambient fade silence with lines prompt vehicle deliver seat item count ped key keys detectors seconds heatBelow distance min max laps rivals '
+         'cuts till across doors move '
          'game hold fuse name to id text path checkpoints opts if train shots place options waves').split()
 MISSION = ('id title date chapter crew theme blurb epilogue kind auto news giver requires setup where weight cooldownHours once minDay spawn stages rewards medals').split()
 TYPES = ('goto cutscene dialogue choice enter steal deliver collect eliminate defend escape lose chase follow escort destroy rob race minigame survive wait interact photograph sneak '
@@ -55,6 +56,9 @@ def check_mission(m, locations, cast, ids, encounter):
                 say(i, 'unknown location ' + at)
             return
         fields(i, 'a place', at, PLACE)
+        ref = at.get('ref')
+        if ref is not None and (not isinstance(ref, list) or len(ref) != 4 or ref[0] not in ('front', 'in', 'back', 'way') or ref[1] not in locations or (ref[0] == 'way' and ref[2] not in locations)):
+            say(i, f'bad ref {ref}')
         if 'loc' in at and at['loc'] not in locations:
             say(i, 'unknown location ' + at['loc'])
         if 'spawn' in at and not is_key(at['spawn']):
@@ -82,8 +86,10 @@ def check_mission(m, locations, cast, ids, encounter):
             say('', 'requires a mission that does not exist: ' + need)
     fields('', 'giver', m.get('giver') or {}, ['name', 'preset', 'resident', 'location'])
     place('', (m.get('giver') or {}).get('location'))
-    fields('', 'setup', m.get('setup') or {}, 'hour weather heat character weapons teleport companions freezeTime solo disarm limp'.split())
+    fields('', 'setup', m.get('setup') or {}, 'hour weather heat character weapons teleport companions freezeTime solo disarm limp holds'.split())
     place('', (m.get('setup') or {}).get('teleport'))
+    for held in (m.get('setup') or {}).get('holds') or []:
+        place('', held)
     fields('', 'requires', m.get('requires') or {}, 'missions flags heatMax afterDay beforeDay active cast'.split())
     effects('', m.get('rewards'))
     spawns('', m.get('spawn'))
@@ -97,6 +103,17 @@ def check_mission(m, locations, cast, ids, encounter):
         fields(i, kind, s, STAGE)
         for k in ('at', 'deliver', 'teleport'):
             place(i, s.get(k))
+        for k, at in (s.get('move') or {}).items():
+            place(i, at)
+            if not is_key(k):
+                say(i, 'nothing makes the actor ' + k)
+        for k, how in (s.get('doors') or {}).items():
+            if k.partition('/')[0] not in locations or not k.partition('/')[2] or how not in ('open', 'shut', 'locked', 'unlocked'):
+                say(i, f'doors: {k} {how}')
+        if s.get('cuts') and s['cuts'] not in locations:
+            say(i, 'unknown location ' + s['cuts'])
+        if not is_key(s.get('across')):
+            say(i, 'nothing makes the actor ' + s['across'])
         for p in (s.get('path') or []) + (s.get('checkpoints') or []):
             place(i, p)
         spawns(i, s.get('spawn'))
@@ -144,6 +161,11 @@ def check_mission(m, locations, cast, ids, encounter):
                 jump(o['goto']) if o.get('goto') else go.add(i + 1)
             go = go or {i + 1}
         else:
+            go.add(i + 1)
+        # Losing can be a turn in the story.
+        if s.get('failGoto'):
+            jump(s['failGoto'])
+        elif 'onFail' in s:
             go.add(i + 1)
         follow.append(go)
     if not stages:

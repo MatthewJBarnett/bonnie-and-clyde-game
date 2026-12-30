@@ -11,8 +11,8 @@ define('steelgrey', tex.steel, color=(.36, .37, .36), rust=.24, dust=.45, rough=
 define('bridgepaint', tex.steel, color=(.24, .27, .24), rust=.26, dust=.45, rough=.62, seed=313, S=2.)
 define('tanksilver', tex.steel, color=(.62, .62, .59), rust=.16, dust=.4, rough=.5, seed=315, S=2.4)
 define('stave', tex.boards, k=8, S=1.2, wood=(.34, .285, .22), dust=.35, seed=317, gap=.004)
-define('fabric_y', tex.cloth, color=(.78, .56, .16), seed=319, S=1.2, weave=160, rough=.55)
-define('fabric_b', tex.cloth, color=(.13, .20, .30), seed=321, S=1.2, weave=160, rough=.55)
+define('fabric_y', tex.cloth, color=(.72, .57, .27), blot=.12, seed=319, S=1.2, weave=160, rough=.55)
+define('fabric_b', tex.cloth, color=(.14, .20, .28), blot=.12, seed=321, S=1.2, weave=160, rough=.55)
 define('rubber', tex.steel, color=(.10, .10, .10), rust=0, dust=.7, rough=.85, seed=323)
 define('leather', tex.steel, color=(.30, .18, .10), rust=0, dust=.3, rough=.6, seed=141)
 define('brick', tex.brick)
@@ -144,9 +144,9 @@ def pumpjack(b):
     for s in (-1, 1): [b.beam((s * .42, y0, .44), (s * .14, .1, 2.75), .09, .09, 'L') for y0 in (-.6, .8)]; b.beam((s * .32, -.32, 1.2), (s * .32, .52, 1.2), .05, .05); b.beam((s * .22, -.12, 2.0), (s * .22, .32, 2.0), .05, .05)
     b.box((0, .1, 2.78), (.42, .3, .06)); b.cyl((-.24, .1, 2.86), (.24, .1, 2.86), .05, seg=12); b.node('walking_beam', (0, .1, 2.86)).beam((0, -2.05, 3.05), (0, 2.35, 3.05), .20, .36, 'I'); b.box((0, .1, 2.88), (.3, .4, .07)); hh = [(math.cos(t) * 2.35, math.sin(t) * 2.35) for t in [pi - .38 + .76 * k / 14 for k in range(15)]]; b.prism([(x + .1, z + .18) for x, z in hh] + [(-1.95, -.25), (-1.95, .45)], (0, .1, 2.86), Y, Z, .13); b.lathe([(.12, -.05), (.16, -.05), (.16, .05), (.12, .05), (.12, -.05)], (0, 2.35, 2.95), X, seg=16)
     b.node('crank', (0, 2.35, 1.1)); [b.prism([(-.14, -.2), (.14, -.2), (.14, .55), (.34, .62), (.38, 1.0), (.2, 1.12), (-.2, 1.12), (-.38, 1.0), (-.34, .62), (-.14, .55)], (s * .52, 2.35, 1.1), Y, -Z, .12) for s in (-1, 1)]; b.cyl((-.6, 2.35, 1.1), (.6, 2.35, 1.1), .06, seg=12); b.node('body'); b.box((0, 2.35, .85), (.75, .8, .85), ch=.08); b.cyl((-.62, 1.65, .9), (-.5, 1.65, .9), .42, seg=30, ch=.02)
-    b.node('pitman', (0, 2.35, .72)); [b.beam((s * .64, 2.35, .72), (s * .64, 2.35, 2.95), .07, .05, up=X) for s in (-1, 1)]; b.cyl((-.68, 2.35, 2.95), (.68, 2.35, 2.95), .04, seg=10); b.node('polished_rod', (0, -2.27, 1.0)); b.mat('rod2').cyl((0, -2.27, .9), (0, -2.27, 2.0), .017, seg=10); b.mat('grey_iron').box((0, -2.27, 2.0), (.36, .08, .07)); [b.cyl((s * .14, -2.27, 2.0), (s * .07, -2.22, 3.0), .010, seg=8) for s in (-1, 1)]
+    b.node('pitman', (0, 2.35, .72)); [b.beam((s * .64, 2.35, .72), (s * .64, 2.35, 2.95), .07, .05, up=X) for s in (-1, 1)]; b.cyl((-.68, 2.35, 2.95), (.68, 2.35, 2.95), .04, seg=10); b.node('polished_rod', (0, -2.27, 1.0)); b.mat('railtop').cyl((0, -2.27, .9), (0, -2.27, 2.0), .017, seg=10); b.mat('grey_iron').box((0, -2.27, 2.0), (.36, .08, .07)); [b.cyl((s * .14, -2.27, 2.0), (s * .07, -2.22, 3.0), .010, seg=8) for s in (-1, 1)]
     b.node('body'); b.lathe([(.16, 0), (.16, .3), (.24, .31), (.24, .37), (.12, .38), (.11, .8), (.15, .82), (.15, .9), (.06, .93), (.05, 1.0)], (0, -2.27, 0), Z, seg=20); b.tube([(0, -2.27, .62), (.4, -2.27, .62), (1.1, -2.27, .55), (1.3, -2.27, .1)], .035); b.lathe([(.09, -.012), (.105, 0), (.09, .012), (.08, 0), (.09, -.012)], (.35, -2.27, .82), Z, seg=18); b.mat('floorwood').box((-1.05, 1.9, .3), (.9, 1.2, .08)); b.mat('redp').box((-1.05, 1.9, .75), (.42, .8, .6), ch=.06); b.mat('grey_iron').cyl((-.78, 1.65, .9), (-.7, 1.65, .9), .2, seg=20); b.cyl((-1.05, 2.1, 1.05), (-1.05, 2.1, 1.7), .035, seg=10); b.col((0, .8, 1.4), (1.2, 4.4, 2.8)); b.col((-1.05, 1.9, .6), (.9, 1.2, 1.))
-define('rod2', tex.bare, seed=341)
+
 def headframe(b):
     """Mine headframe, timber, 17 m, two sheaves, ore bin with chute."""
     H = 15.; m = 'oldwood'; leg = lambda sx, sy, z: V((sx * lerp(2.1, 1.35, z / H), sy * lerp(2.1, 1.2, z / H) + 0, z)); c = [(-1, -1), (1, -1), (1, 1), (-1, 1)]; zs = [.2, 3.2, 6.2, 9.2, 12.2, H]

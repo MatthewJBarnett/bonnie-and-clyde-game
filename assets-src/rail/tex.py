@@ -2,10 +2,10 @@
 Each maker returns (srgb colour HxWx3, roughness, metallic, height in metres, tile size in metres, boards per tile)."""
 import numpy as np
 def noise(n, seed, beta=2., au=1., av=1., lo=0):
-    """Periodic power-law noise, flat histogram 0..1. au/av > 1 stretch it along u/v."""
+    """Periodic power-law noise, flat histogram 0..1. au < 1 (or av > 1): streaks along u; av < 1: streaks along v."""
     r = np.random.default_rng(seed); f = np.fft.fft2(r.standard_normal((n, n)))
     ky = np.fft.fftfreq(n) * n; kx = np.fft.fftfreq(n) * n
-    k = np.sqrt((kx[None, :] * au) ** 2 + (ky[:, None] * av) ** 2); k[0, 0] = 1
+    k = np.sqrt((kx[None, :] * av) ** 2 + (ky[:, None] * au) ** 2); k[0, 0] = 1
     a = k ** (-beta / 2.); a[k < lo] = 0; a[0, 0] = 0
     x = np.real(np.fft.ifft2(f * a)); o = np.empty(n * n); o[np.argsort(x.ravel(), kind='stable')] = np.linspace(0, 1, n * n); return o.reshape(n, n)
 def ss(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
@@ -25,9 +25,9 @@ RUST = C(.36, .2, .12); RUST2 = C(.5, .29, .16); DUST = C(.5, .44, .36)
 def steel(n=512, color=(.16, .16, .165), rust=.12, dust=.35, rough=.5, metal=0., seed=1, S=1.6):
     """Painted plate: orange-peel, chips that rust, dust film."""
     a, b, f, g = noise(n, seed, 2.6), noise(n, seed + 1, 2.), noise(n, seed + 2, .6), noise(n, seed + 3, 2.2, 1.6, 1)
-    c = flat(n, color) * (1 + (a - .5)[..., None] * .22 + (f - .5)[..., None] * .06)
+    c = flat(n, color) * (1 + (a - .5)[..., None] * .13 + (f - .5)[..., None] * .07)
     d = ss(.35, 1, g) * dust; c = mix(c, DUST, d * .55)
-    m = ss(1 - rust, 1 - rust * .72, b * .75 + noise(n, seed + 4, 1.3) * .25 + .06) if rust > 0 else a * 0
+    rust = rust * .55; m = ss(1 - rust, 1 - rust * .72, b * .62 + noise(n, seed + 4, 1.1) * .38 + .06) if rust > 0 else a * 0
     c = mix(c, mix(flat(n, RUST), RUST2, noise(n, seed + 5, 1.2)), m); halo = ss(1 - rust * 1.8, 1 - rust, b * .75 + .2) * .35 * (rust > 0); c = mix(c, RUST * .8, halo * (1 - m))
     r = rough + (a - .5) * .16 + d * .4 + (f - .5) * .08; r = r * (1 - m) + .9 * m
     return c, r, metal * (1 - m), (a - .5) * .0016 + (f - .5) * .0003 - m * .0007 + m * f * .0008, S, 1
@@ -37,7 +37,7 @@ def rusty(n=512, seed=11, S=1.4, bright=1., metal=.25):
     return c, .82 + (f - .5) * .2, np.full((n, n), metal), (b - .5) * .002 + (f - .5) * .0009, S, 1
 def bare(n=256, seed=21, S=.8, color=(.56, .55, .53), rough=.32):
     a, f, l = noise(n, seed, 2.2), noise(n, seed + 1, .8), noise(n, seed + 2, 1., .04, 1.)
-    c = flat(n, color) * (.86 + .22 * a[..., None]); o = ss(.6, .95, noise(n, seed + 3, 2.)) * .6; c = mix(c, C(.2, .16, .12), o)
+    c = flat(n, color) * (.86 + .22 * a[..., None]); o = ss(.55, 1., noise(n, seed + 3, 1.7)) * .3; c = mix(c, C(.2, .16, .12), o)
     return c, rough + (a - .5) * .2 + o * .35 + (l - .5) * .1, 1 - o * .6, (l - .5) * .0002 + (a - .5) * .0006, S, 1
 def boards(n=512, k=8, S=1.2, paint=None, peel=.15, wood=(.42, .37, .31), seed=31, gap=.006, rough=.85, dust=.25, gloss=None, bevel=.0, joint=False, wear=1.):
     """k boards per tile, grain along U. paint: sRGB or None for bare wood."""
@@ -85,9 +85,9 @@ def concrete(n=512, S=2., seed=71, tone=(.58, .56, .52), lines=5):
     y, x = np.mgrid[0:n, 0:n] / n; a, b, f = noise(n, seed, 2.5), noise(n, seed + 1, 1.8), noise(n, seed + 2, .6); st = noise(n, seed + 3, 1.6, 1, .1)
     c = flat(n, tone) * (.78 + .3 * a + .1 * f)[..., None]; c = mix(c, C(.3, .27, .23), ss(.62, 1, st) * .4); p = ss(.965, .985, b); c = mix(c, C(.25, .23, .2), p * .6)
     e = np.abs(((y * lines) % 1) - .5) * 2; ln = ss(.965, .995, e); c = c * (1 - .22 * ln)[..., None]; return c, .86 + (f - .5) * .15, np.zeros((n, n)), (a - .5) * .003 + (f - .5) * .0008 - p * .003 + ln * .0025, S, lines
-def cloth(n=256, S=.6, color=(.2, .25, .19), seed=81, rough=.95, weave=48):
+def cloth(n=256, S=.6, color=(.2, .25, .19), seed=81, rough=.95, weave=48, blot=.4):
     y, x = np.mgrid[0:n, 0:n] / n; a, f = noise(n, seed, 2.4), noise(n, seed + 1, .5); w = np.sin(x * weave * 2 * np.pi) * np.sin(y * weave * 2 * np.pi)
-    c = flat(n, color) * (.75 + .4 * a + .1 * w + .12 * (f - .5))[..., None]; return c, np.full((n, n), rough) - a * .08, np.zeros((n, n)), w * .0004 + (a - .5) * .002, S, 1
+    c = flat(n, color) * (.95 - blot / 2 + blot * a + .1 * w + .12 * (f - .5))[..., None]; return c, np.full((n, n), rough) - a * .08, np.zeros((n, n)), w * .0004 + (a - .5) * .002, S, 1
 def shingle(n=512, rows=8, S=1.6, seed=91, wood=(.4, .35, .3)):
     """Cedar shingles, courses along U (butts toward -V)."""
     r = np.random.default_rng(seed); y, x = np.mgrid[0:n, 0:n] / n; row = (y * rows).astype(int) % rows; fy = (y * rows) % 1; g, l = noise(n, seed, 1.4, 1, .06), noise(n, seed + 1, 2.4); c = flat(n, wood); h = np.zeros((n, n)); tn = np.zeros((n, n)); gp = np.zeros((n, n))

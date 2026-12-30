@@ -25,7 +25,6 @@ def _():
     I = 'iron'; lathe(I, fil([(.05, .70), (.16, .708), (.16, .7115)], .002, 2)[::1], segs=40); lathe(I, catmull([(.10, .085), (.05, .11), (.042, .16), (.058, .20), (.036, .25), (.030, .42), (.036, .58), (.055, .62), (.034, .66), (.05, .70)], 5), segs=40, crease=60)
     for i in range(4):
         with at(rz=45 + 90 * i): bar(I, [(.03, 0, .12), (.12, 0, .115), (.22, 0, .07), (.30, 0, .035), (.335, 0, .02)], .055, .035, .010, smooth=6, scale=[1.1, 1, .8, .75, .9]); lathe(I, [(0, 0), (.03, 0), (.033, .01), (.025, .024), (0, .026)], (.325, 0, 0), 24)
-    r = np.random.default_rng(5); [flatpic('d_ring', .075, .075, (q * cos(a), q * sin(a), .7402), r.uniform(0, 360), back=0) for q, a in ((r.uniform(.1, .4), r.uniform(0, 6.28)) for _ in range(7))]
     col(.95, .95, .03, 0, 0, .71); col(.12, .12, .71); [anchor(f'seat_{i}', .72 * cos(i * pi / 2), .72 * sin(i * pi / 2), 0) for i in range(4)]
 def stool(top='leather_ox', chrome=False, h=.76):
     M = 'chrome' if chrome else 'iron'

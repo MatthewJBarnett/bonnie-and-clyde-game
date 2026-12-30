@@ -210,7 +210,7 @@ class Piece:
             for V, F, UV, C in L: Vs.append(V); Fs.append(F + b); Us.append(UV); Cs.append(C); b += len(V)
             V, F, U, C = np.concatenate(Vs), np.concatenate(Fs), np.concatenate(Us), np.concatenate(Cs); n = np.cross(V[F[:, 2]] - V[F[:, 0]], V[F[:, 3]] - V[F[:, 1]]) / 2; tri = F[:, 2] == F[:, 3]; n[tri] = np.cross(V[F[tri, 1]] - V[F[tri, 0]], V[F[tri, 2]] - V[F[tri, 0]]) / 2
             N = np.zeros_like(V)
-            for k in range(4): w = np.where(tri & (k == 3), 0, 1)[:, None]; [np.add.at(N, F[:, k], n * w)] if 0 else None
+            for k in range(4): w = np.where(tri & (k == 3), 0, 1)[:, None]
             for ax in range(3):
                 for k in range(4): N[:, ax] += np.bincount(F[:, k], n[:, ax] * (~tri | (k < 3)), len(V))
             N /= np.linalg.norm(N, axis=1)[:, None] + 1e-20

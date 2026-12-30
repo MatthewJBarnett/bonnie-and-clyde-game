@@ -10,6 +10,8 @@ $Root = (Get-Location).Path
 $Project = Join-Path $Root 'BonnieClyde.uproject'
 # The real map once it has been built, else the test map.
 $Map = if (Test-Path 'Content\Generated\World\BC_World.umap') { '/Game/Generated/World/BC_World' } else { '/Game/Generated/Sandbox/L_Sandbox' }
+# The test map names the stand-in's game mode, so ours is asked for.
+$Rules = if ($Map -like '*L_Sandbox*') { '?game=/Script/BCOnline.BCOnlineGameMode' } else { '' }
 $Port = 7777
 $places = @($env:UE_ROOT)
 $key = 'HKLM:\SOFTWARE\EpicGames\Unreal Engine\5.8'
@@ -26,14 +28,14 @@ function Start-Player([int]$Number, [string]$Address) {
 	$y = [math]::Floor(($Number - 1) / 3) * 500 + 40
 	$log = Join-Path $Root "Saved\Logs\bc_player_$Number.log"
 	# Every machine delays what it sends by half the round trip. Smaller windows and low quality, so that several fit on one graphics card.
-	$list = @("`"$Project`"", $Address, '-game', '-windowed', '-ResX=800', '-ResY=450', "-WinX=$x", "-WinY=$y", "-PktLag=$([int]($RoundTrip / 2))", "-PktLoss=$Loss", "-port=$Port", '-nosplash', "-abslog=`"$log`"", '-ExecCmds="BC.Graphics 0,r.SetRes 800x450w,stat net"')
+	$list = @("`"$Project`"", $Address, '-game', '-windowed', '-ResX=800', '-ResY=450', "-WinX=$x", "-WinY=$y", "-PktLag=$([int]($RoundTrip / 2))", "-PktLoss=$Loss", "-port=$Port", '-nosplash', '-bcplay', "-abslog=`"$log`"", '-ExecCmds="BC.Graphics 0,r.SetRes 800x450w,stat net"')
 	Write-Host "player ${Number}: $($Cast[$Number - 1])"
 	Start-Process $Editor -ArgumentList $list -PassThru
 }
 $HostLog = Join-Path $Root 'Saved\Logs\bc_player_1.log'
 if (Test-Path $HostLog) { Remove-Item $HostLog }
 try {
-	$HostProcess = Start-Player 1 "$Map`?listen`?Cast=$($Cast[0])"
+	$HostProcess = Start-Player 1 "$Map`?listen$Rules`?Cast=$($Cast[0])"
 	$Processes += $HostProcess
 	if ($Players -gt 1) {
 		Write-Host 'Waiting for the host to open the map'

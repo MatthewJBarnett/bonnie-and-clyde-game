@@ -115,7 +115,7 @@ def cornice(p, style, w=2.5, end=None):
     if end == 'corner': pr = A(prof); p.sweep([(0, .004, 0), (0, 0, 0), (.004, 0, 0)], np.c_[-pr[:, 0], pr[:, 1]], sl, caps=True, ang=25, grime=.15); (style == 'bracket') and None; return
     p.mould(-x, x, prof, sl, caps=True, ang=25, grime=.15)
     if style == 'grand':
-        n = round(w / .4167); p.boxes([(-x + (i + .5) * w / n, -.38, .665) for i in range(n)], [[.17, .44, .11]], sl, .015); p.boxes([(-x + (i + .5) * w / n, -.60, .60 if 0 else .625) for i in range(n)], [[.17, .05, .05]], sl, .01); m = round(w / .104); p.boxes([(-x + (i + .5) * w / m, -.105, .59) for i in range(m)], [[.055, .08, .075]], sl, .003); k = max(1, round(w / 1.25))
+        n = round(w / .4167); p.boxes([(-x + (i + .5) * w / n, -.38, .665) for i in range(n)], [[.17, .44, .11]], sl, .015); p.boxes([(-x + (i + .5) * w / n, -.60, .625) for i in range(n)], [[.17, .05, .05]], sl, .01); m = round(w / .104); p.boxes([(-x + (i + .5) * w / m, -.105, .59) for i in range(m)], [[.055, .08, .075]], sl, .003); k = max(1, round(w / 1.25))
         for i in range(k): c = -x + (i + .5) * w / k; swag(p, c, -.055, .28, .8, sl)
     if style == 'bracket':
         n = round(w / .625)

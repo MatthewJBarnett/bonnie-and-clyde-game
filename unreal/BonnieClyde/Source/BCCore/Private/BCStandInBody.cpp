@@ -66,6 +66,8 @@ void UBCStandInBody::Build(const FLinearColor& HatColour)
 	if (bFigure)
 	{
 		StandToWalk = FindAsset<UBlendSpace>(WalkPath);
+		// Before the mesh: our own animation graph expects our own skeleton.
+		Mesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 		Mesh->SetSkeletalMeshAsset(Figure);
 		if (StandToWalk)
 		{

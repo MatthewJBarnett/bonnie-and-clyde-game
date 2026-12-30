@@ -136,7 +136,7 @@ def _corb(p, x0, x1, z, z1):
     n = round((x1 - x0) / .4167); r = []
     for i in range(n):
         x = x0 + (i + .5) * .4167
-        for k, (w, o) in enumerate(((.10, .02), (.10, .04), (.2, .055), (.2, .066))): stones(p, [(x - w / 2, x + w / 2, z + k * C_ * 1.5 + .004 if 0 else z1 - (4 - k) * C_ + JT / 2, z1 - (3 - k) * C_ - JT / 2)], 'brick_red', out=o, depth=o + .01, nu=3, nv=2)
+        for k, (w, o) in enumerate(((.10, .02), (.10, .04), (.2, .055), (.2, .066))): stones(p, [(x - w / 2, x + w / 2, z1 - (4 - k) * C_ + JT / 2, z1 - (3 - k) * C_ - JT / 2)], 'brick_red', out=o, depth=o + .01, nu=3, nv=2)
 for st in ('plain', 'corbel', 'dentil', 'panel'): piece(f'brick_parapet_{st}', 'parapet', 'brick', style=st)(parapet)
 piece('brick_parapet_plain_h', 'parapet', 'brick', 'half', style='plain', w=1.25)(parapet)
 piece('coping_clay', 'coping', w=2.5)(lambda p, w: (coping(p, w, 0), p.socket('top', 0, 0, .09))); piece('coping_stone', 'coping', w=2.5)(lambda p, w: (coping(p, w, 0, 'stone'), p.socket('top', 0, 0, .11))); piece('coping_clay_h', 'coping', 'half', w=1.25)(lambda p, w: coping(p, w, 0)); piece('coping_stone_h', 'coping', 'half', w=1.25)(lambda p, w: coping(p, w, 0, 'stone'))

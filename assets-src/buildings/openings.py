@@ -15,7 +15,7 @@ def frame(p, x0, x1, z0, z1, y0, y1, st, slot='trim', rail=None, bot=None, top=N
 def lights(p, r, y, cols, rows, slot='trim', w=.020, node=None, d=.028, glass='glass'):
     """Glazing bars and glass."""
     a, b, c, e = r
-    for i in range(1, cols): x = a + (b - a) * i / cols; p.mould(-1, 1, [], slot) if 0 else p.sweep([(x, y, c), (x, y, e)], [(-w / 2, -.004), (-w / 2, .004), (-.004, d / 2), (.004, d / 2), (w / 2, .004), (w / 2, -.004), (.006, -d / 2), (-.006, -d / 2)], slot, up=UPY, caps=False)
+    for i in range(1, cols): x = a + (b - a) * i / cols; p.sweep([(x, y, c), (x, y, e)], [(-w / 2, -.004), (-w / 2, .004), (-.004, d / 2), (.004, d / 2), (w / 2, .004), (w / 2, -.004), (.006, -d / 2), (-.006, -d / 2)], slot, up=UPY, caps=False)
     for i in range(1, rows): z = c + (e - c) * i / rows; p.sweep([(a, y, z), (b, y, z)], [(-w / 2, -.004), (-w / 2, .004), (-.004, d / 2), (.004, d / 2), (w / 2, .004), (w / 2, -.004), (.006, -d / 2), (-.006, -d / 2)], slot, up=UPY, caps=False)
     pane(p, (a - .004, b + .004, c - .004, e + .004), y, node, glass)
 def arc_path(w, z, rise, n=24, y=0., inset=0.):
@@ -28,7 +28,7 @@ def sash_window(p, code='w1', up=(1, 1), lo=(1, 1), arch=None, state='shut', slo
     x = w / 2; prof = [(0, 0), (0, .012), (-.018, .016), (-.03, .010), (-f, .008), (-f, -deep), (0, -deep)]
     if not arch: path = [(-x, 0, 0), (-x, 0, h), (x, 0, h), (x, 0, 0)]
     else: q, _, _ = arc_path(w, H0, rise); path = [(-x, 0, 0), *q, (x, 0, 0)]
-    p.sweep(path, prof, slot, up=UPY, grime=.1); p.sweep([(-x + .001, 0, 0), (x - .001, 0, 0)], [(.0, 0), (.0, 0)], slot) if 0 else None
+    p.sweep(path, prof, slot, up=UPY, grime=.1)
     p.mould(-x + .002, x - .002, [(-deep, 0), (.012, 0), (.018, .006), (.018, .022), (-.01, .034), (-deep, .042)], slot, grime=.25)
     a, b = -x + f, x - f; zb = .036; mid = zb + (H0 - (0 if arch else f) - zb) * .5; top = H0 - (0 if arch == 'round' else f if not arch else .0); lift = dict(shut=0., open=.32, ajar=.09)[state] * min(1., h / 2)
     if arch: p.box(a, b, .004, .07, H0 - .03, H0 + .03, slot, .003, grain=0); top = H0 - .03
@@ -37,7 +37,7 @@ def sash_window(p, code='w1', up=(1, 1), lo=(1, 1), arch=None, state='shut', slo
     for s in (-1, 1): p.box(s * (x - f) - .006, s * (x - f) + .006, .008, .016, zb, top, slot, .001, grain=2)
     p.lathe([(.001, 0), (.014, 0), (.014, .005), (.006, .012), (.016, .02), (.001, .024)], 'brass', 0, .064, mid + .018 + lift, 12)
     if arch == 'seg':
-        q, r, cz = arc_path(w - 2 * f + .002, H0 + .0, rise * .80, y=.02); pts = [tuple(t) for t in q][::-1]; p.poly([(b, .02, H0 + .02), *pts, (a, .02, H0 + .02)][::-1] if 0 else [(a, .02, H0 + .02), (b, .02, H0 + .02), *pts], slot, grain=0)
+        q, r, cz = arc_path(w - 2 * f + .002, H0 + .0, rise * .80, y=.02); pts = [tuple(t) for t in q][::-1]; p.poly([(a, .02, H0 + .02), (b, .02, H0 + .02), *pts], slot, grain=0)
     if arch == 'round':
         q, r, cz = arc_path(w, H0, rise, y=.0, inset=f); R = r; ths = np.linspace(-1, 1, 25) * math.pi / 2; o = p.cur; p.node('window_fan', 0, .031, H0 + .3); k = np.linspace(.0, R + .003, 8); P = np.stack([np.stack([rr * np.sin(ths), .031 + .0004 * np.sin(ths * 7 + rr * 9), H0 + .03 + np.maximum(rr * np.cos(ths) - .03, 0)], 1) for rr in k], 1); p.grid(P, 'glass', flip=True); p.cur = o
         for t in np.linspace(-1, 1, 5)[1:-1] * math.pi / 2: p.bar((.12 * math.sin(t), .031, H0 + .03 + .12 * math.cos(t)), (R * math.sin(t), .031, H0 + R * math.cos(t)), .02, .028, slot, up=UPY)
@@ -129,15 +129,15 @@ def leaf(p, x0, x1, z0, z1, kind, slot='door_paint', t=.045, y=0.):
     elif kind == 'shop': stiles([(z0, z0 + .30), (z1 - .13, z1)]); lights(p, (L, R, z0 + .30, z1 - .13), y + t / 2, 1, 1, slot); p.box(a + .02, b - .02, y - .002, y, z0 + .02, z0 + .24, 'brass', .0005); p.tube([(L - .03, y - .05, z0 + .95), (L + .5 * (R - L), y - .06, z0 + 1.0), (R + .03, y - .05, z0 + .95)], .012, 'brass', 10)
     elif kind == 'bronze':
         z = np.linspace(z0 + .24, z1 - .1, 4); stiles([(z0, z0 + .24)] + [(q - .04, q + .04) for q in z[1:-1]] + [(z1 - .1, z1)]); [panel(L, R, z[i] + (.04 if i else 0), z[i + 1] - (.04 if i < 2 else 0)) for i in range(3)]
-        for i in range(3): p.lathe([(.075, 0), (.075, .012), (.06, .02), (.05, .012), (.03, .012), (.022, .026), (.001, .03)], slot, 0, 0, 0, 20) if 0 else p.at(m, y + .008, (z[i] + z[i + 1]) / 2, R=rotx(90)).lathe([(.075, 0), (.075, .012), (.06, .02), (.05, .012), (.03, .012), (.022, .026), (.001, .03)], slot) or p.stack.pop()
+        for i in range(3): (p.at(m, y + .008, (z[i] + z[i + 1]) / 2, R=rotx(90)).lathe([(.075, 0), (.075, .012), (.06, .02), (.05, .012), (.03, .012), (.022, .026), (.001, .03)], slot) or p.stack.pop())
         [p.bolts([(xx, y - .001, zz) for xx in (a + st / 2, b - st / 2) for zz in np.arange(z0 + .08, z1, .16)], slot, .012, .008)]
     elif kind == 'plank':
         n = max(3, round(w / .15)); q = p.r; u = w / n; p.boxes([(a + (i + .5) * u, y + .012, (z0 + z1) / 2) for i in range(n)], [[u - .004, .024, H]], slot, .002, grain=2)
         for zz in (z0 + .25, z1 - .3): p.box(a + .03, b - .03, y + .024, y + .048, zz - .07, zz + .07, slot, .003, grain=0)
-        p.bar((a + .08, y + .036, z0 + .32), (b - .08, y + .036, z1 - .37), .024, .13, slot, up=UPY) if 0 else p.bar((a + .08, y + .036, z0 + .34), (b - .08, y + .036, z1 - .38), .023, .12, slot, up=(0, 0, 1)); p.bolts([(a + (i + .5) * u + s * .04, y, zz + r) for i in range(n) for s in (-1, 1) for zz in (z0 + .25, z1 - .3) for r in (-.035, .035)], 'iron', .005, .002)
+        p.bar((a + .08, y + .036, z0 + .34), (b - .08, y + .036, z1 - .38), .023, .12, slot, up=(0, 0, 1)); p.bolts([(a + (i + .5) * u + s * .04, y, zz + r) for i in range(n) for s in (-1, 1) for zz in (z0 + .25, z1 - .3) for r in (-.035, .035)], 'iron', .005, .002)
     elif kind == 'steel': p.box(a, b, y, y1, z0, z1, 'iron', .002); p.bolts([(xx, y, zz) for xx in np.arange(a + .04, b, .14) for zz in (z0 + .04, (z0 + z1) / 2, z1 - .04)] + [(xx, y, zz) for xx in (a + .04, b - .04) for zz in np.arange(z0 + .18, z1 - .1, .16)], 'iron', .010, .006)
     elif kind == 'screen':
-        stiles([(z0, z0 + .16), (z0 + .9, z0 + .98), (z1 - .08, z1)]) if 0 else None; s2 = .07; [p.box(q0, q1, y, y + .026, z0, z1, slot, .002, grain=2) for q0, q1 in ((a, a + s2), (b - s2, b))]; [p.box(a + s2, b - s2, y + .0005, y + .0255, u, v, slot, .002, grain=0) for u, v in ((z0, z0 + .16), (z0 + .88, z0 + .95), (z1 - .08, z1))]; zz = np.arange(z0 + .16, z1 - .08, .012); xx = np.arange(a + s2, b - s2, .012); p.boxes(np.c_[np.full(len(zz), m), np.full(len(zz), y + .013), zz], [[w - 2 * s2, .0008, .0008]], 'iron', .0002); p.boxes(np.c_[xx, np.full(len(xx), y + .013), np.full(len(xx), (z0 + z1) / 2)], [[.0008, .0008, H - .24]], 'iron', .0002); p.bar((a + .08, y + .013, z0 + .2), (b - .08, y + .013, z0 + .86), .008, .008, 'iron')
+        None; s2 = .07; [p.box(q0, q1, y, y + .026, z0, z1, slot, .002, grain=2) for q0, q1 in ((a, a + s2), (b - s2, b))]; [p.box(a + s2, b - s2, y + .0005, y + .0255, u, v, slot, .002, grain=0) for u, v in ((z0, z0 + .16), (z0 + .88, z0 + .95), (z1 - .08, z1))]; zz = np.arange(z0 + .16, z1 - .08, .012); xx = np.arange(a + s2, b - s2, .012); p.boxes(np.c_[np.full(len(zz), m), np.full(len(zz), y + .013), zz], [[w - 2 * s2, .0008, .0008]], 'iron', .0002); p.boxes(np.c_[xx, np.full(len(xx), y + .013), np.full(len(xx), (z0 + z1) / 2)], [[.0008, .0008, H - .24]], 'iron', .0002); p.bar((a + .08, y + .013, z0 + .2), (b - .08, y + .013, z0 + .86), .008, .008, 'iron')
 def knob(p, x, y, z, slot='brass', s=1, plate=True):
     if plate: p.box(x - .028, x + .028, y - .004, y, z - .10, z + .09, slot, .003); p.box(x - .004, x + .004, y - .0045, y - .003, z - .07, z - .045, 'dark', .0005)
     p.at(x, y, z, R=rotx(90)).lathe([(.010, 0), (.010, .03), (.016, .036), (.028, .046), (.031, .058), (.025, .07), (.001, .076)], slot, seg=20); p.stack.pop()
@@ -146,7 +146,7 @@ def hinges(p, x, y, z0, z1, slot='iron'):
 def door(p, code='d1', kind='four', slot='door_paint', transom=False, screen=False, trim='trim', knobs='brass', lights_=(1, 1)):
     """Frame plus leaves. y=0 outside of the frame. Leaves are nodes door_l / door_r, hinged at their outer edge, opening inwards (positive turn for door_l, negative for door_r)."""
     w, h = WIN[code]; x = w / 2; f = .045; dbl = code != 'd1'; top = h - f
-    p.sweep([(-x, 0, 0), (-x, 0, h), (x, 0, h), (x, 0, 0)], [(0, 0), (0, .012), (-.02, .016), (-f, .008), (-f, -.16), (0, -.16)], trim, up=UPY, grime=.2); p.sweep([(-x + f, .078, 0), (-x + f, .078, top), (x - f, .078, top), (x - f, .078, 0)], [(0, 0), (0, .014) if 0 else (0, 0), (-.014, 0), (-.014, -.03), (0, -.03)], trim, up=UPY)
+    p.sweep([(-x, 0, 0), (-x, 0, h), (x, 0, h), (x, 0, 0)], [(0, 0), (0, .012), (-.02, .016), (-f, .008), (-f, -.16), (0, -.16)], trim, up=UPY, grime=.2); p.sweep([(-x + f, .078, 0), (-x + f, .078, top), (x - f, .078, top), (x - f, .078, 0)], [(0, 0), (0, 0), (-.014, 0), (-.014, -.03), (0, -.03)], trim, up=UPY)
     p.box(-x + .001, x - .001, -.02, .16, -.01, .02, 'darkwood' if slot != 'bronze' else 'bronze', .005, grain=0, grime=.5); z0 = .024
     if dbl or transom: tz = min(top - .3, 2.2); p.box(-x + f, x - f, .0, .12, tz, tz + .055, trim, .004, grain=0); r = frame(p, -x + f, x - f, tz + .055, top, .03, .065, .035, trim); lights(p, r, .047, 3 if dbl else 2, 1, trim, node='window_transom'); top = tz
     L = [('door_l', -x + f + .003, -.002 if dbl else x - f - .003)] + ([('door_r', .002, x - f - .003)] if dbl else [])
@@ -170,7 +170,7 @@ def garage(p, kind='carriage'):
             if s > 0: p.tube([(b - .06, y, 1.0), (b - .06, y - .05, 1.03), (b - .06, y - .05, 1.15), (b - .06, y, 1.18)], .008, 'iron', 8)
             p.node('body')
     else:                                                                  # one big sliding door on a track
-        p.box(-x - .1, x * 2 + x * .9 if 0 else x + 1.2, -.10, -.02, h + .10, h + .15, 'iron', .003); p.node('door_slide', 0, -.06, 0); slot = 'rawwood' if kind == 'slide' else 'door_paint'; n_ = 12; u = (2 * x + .1) / n_; q = p.r; p.boxes([(-x - .05 + (i + .5) * u, -.055, (h + .02) / 2 + .02) for i in range(n_)], [[u - .005, .025, h + .02]], slot, .002, grain=2)
+        p.box(-x - .1, x + 1.2, -.10, -.02, h + .10, h + .15, 'iron', .003); p.node('door_slide', 0, -.06, 0); slot = 'rawwood' if kind == 'slide' else 'door_paint'; n_ = 12; u = (2 * x + .1) / n_; q = p.r; p.boxes([(-x - .05 + (i + .5) * u, -.055, (h + .02) / 2 + .02) for i in range(n_)], [[u - .005, .025, h + .02]], slot, .002, grain=2)
         for z in (.18, h / 2, h - .15): p.box(-x - .04, x + .04, -.09, -.067, z - .07, z + .07, slot, .003, grain=0); p.bolts([(-x - .05 + (i + .5) * u, -.09, z) for i in range(n_)], 'iron', .008, .004)
         for a, b in ((.25, h / 2 - .07), (h / 2 + .07, h - .22)): p.bar((-x, -.079, a), (x, -.079, b), .022, .13, slot)
         for xx in (-x * .7, x * .7): p.box(xx - .03, xx + .03, -.098, -.09, h - .3, h + .16, 'iron', .002); p.at(xx, -.045, h + .175, R=rotx(90)).lathe([(.001, -.012), (.05, -.012), (.05, -.006), (.04, 0), (.05, .006), (.05, .012), (.001, .012)], 'iron', seg=20); p.stack.pop()
@@ -210,7 +210,7 @@ def entry(p, h=G, style='wood', recess=1.1, slot='door_paint'):
     for s in (-1, 1):
         with (p.at(-x, 0, 0, an) if s < 0 else p.at(di, y, 0, -an)):
             bulkhead(p, 0, L, a, kind, slot=slot); p.box(0, L, -.0, .06, b, b + .06, ms, .003, grain=0); [p.box(q - .03 if q else 0, q + .03 if q == 0 else L, -.008, .06, a + .03, c - .02, ms, .003, grain=2) for q in (0, L)]; nm = 'window_side_' + 'lr'[s > 0]; pane(p, (.03, L - .03, a + .03, b), .03, nm, 'glass', 16); pane(p, (.03, L - .03, b + .06, c - .02), .03, nm + 't', 'glass', 8); p.box(0, L, .06, .5, a - .04, a + .01, 'oakfloor', .003, grain=0)
-        p.poly([(s * x, .012, 0), (s * di, y, 0), (s * di, y, .002), (s * x, .012, .002)], 'dark') if 0 else None
+        None
     p.box(-di - .05, di + .05, y + .08, y + .16, 2.2 + .3 + .05, c, slot, .003, grain=0); f = .05
     p.sweep([(-di, y, 0), (-di, y, c - .02), (di, y, c - .02), (di, y, 0)], [(0, 0), (0, .01), (-f, .01), (-f, -.1), (0, -.1)], ms if style != 'tile' else 'brass', up=UPY); p.box(-di + f, di - f, y, y + .09, 2.2, 2.26, ms, .003, grain=0); pane(p, (-di + f, di - f, 2.26, c - .06), y + .04, 'window_transom', 'glass', 8); p.node('door_l', -di + f + .004, y + .02, 0); leaf(p, -di + f + .004, di - f - .004, .025, 2.195, 'shop', slot, y=y + .02); hinges(p, -di + f, y + .02, .03, 2.2, 'brass'); p.node('body')
     p.at(0, y * .5, c - .02).lathe([(.05, 0), (.05, -.02), (.02, -.03), (.02, -.05)][::-1], 'brass'); p.stack.pop(); p.dome(0, y * .5, c - .12, .06, 'bulb', 16, full=True); band(p, h); p.socket('top', 0, 0, h); p.socket('door', 0, y, 0); p.socket('lamp', 0, y * .5, c - .12); p.ucx(-x, x, 0, .29, c, h)

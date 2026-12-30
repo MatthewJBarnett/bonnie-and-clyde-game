@@ -77,7 +77,7 @@ def wing(b, y0, z0, x0, x1, c, tip=True, m='fabric_y', c0=0., c1=1., ribs=.33, d
         if tip and abs(x1) - abs(x) < .12: continue
         b.tube([V(f(i / n, q / 24)) + V((0, 0, .002 if q < 12 else -.002)) for q in range(0, 25)], .004, seg=6, curve=False)
     for a in (0,) if tip else (0, 1): P = [f(a, q / (k - 1)) for q in range(k)]; b.add(P, [tuple(range(k))] if (a == 0) == (sg < 0) else [tuple(range(k))[::-1]], [[(p[1], p[2]) for p in P]], False)
-define('red_wing', tex.cloth, color=(.55, .11, .07), seed=351, S=1.2, weave=160, rough=.5)
+define('red_wing', tex.cloth, color=(.44, .13, .09), blot=.12, seed=351, S=1.2, weave=160, rough=.5)
 def biplane(b):
     """Open two-seat radial biplane, 9.1 m span, used for crop dusting."""
     zl = .98; fy, fb = 'fabric_y', 'red_wing'; b.dust = .5
@@ -221,7 +221,7 @@ def prison_tower(b):
     b.mat('grey_iron').lathe([(.16, 0), (.18, .05), (.1, .14), (.03, .2), (.02, .7), (0, .72)], (0, 0, z0 + 3.42), Z, seg=16)
     for k in range(4):   # walkway rail
         d, e = (X, Y) if k % 2 == 0 else (Y, X); g = 1 if k < 2 else -1; b.mat('steelgrey'); [b.cyl(d * g * 2.9 + e * t + Z * z0, d * g * 2.9 + e * t + Z * (z0 + 1.05), .022, seg=10) for t in (-2.9, -1.45, 0, 1.45)]; [b.cyl(d * g * 2.9 - e * 2.9 + Z * (z0 + h), d * g * 2.9 + e * 2.9 + Z * (z0 + h), .02, seg=10) for h in (.35, .7, 1.05)]
-    b.node('searchlight', (2.45, -2.45, z0 + 1.35)); o = V((2.45, -2.45, z0 + 1.35)); b.mat('steelgrey').lathe([(0, .44), (.18, .42), (.29, .32), (.32, .2), (.32, -.12), (.345, -.125), (.345, -.16), (.30, -.165)], o, Y, seg=36); b.mat('rod2').lathe([(.29, -.12), (.24, .1), (.12, .24), (0, .28)], o, Y, seg=30); b.mat('lamp').lathe([(0, .02), (.05, .04), (.05, .1), (0, .13)], o, Y, seg=16); b.mat('glass').cyl(o - Y * .165, o - Y * .155, .30, seg=30); b.mat('grey_iron'); [b.beam(o + X * s * .36 - Z * .0, o + X * s * .36 - Z * .4, .03, .05) for s in (-1, 1)]; b.beam(o - X * .36 - Z * .4, o + X * .36 - Z * .4, .05, .03); [b.cyl(o + X * s * .3, o + X * s * .38, .03, seg=12) for s in (-1, 1)]; b.node('body'); b.cyl(o - Z * 1.35, o - Z * .4, .045, seg=14); b.empty('searchlight_beam', o - Y * .2)
+    b.node('searchlight', (2.45, -2.45, z0 + 1.35)); o = V((2.45, -2.45, z0 + 1.35)); b.mat('steelgrey').lathe([(0, .44), (.18, .42), (.29, .32), (.32, .2), (.32, -.12), (.345, -.125), (.345, -.16), (.30, -.165)], o, Y, seg=36); b.mat('railtop').lathe([(.29, -.12), (.24, .1), (.12, .24), (0, .28)], o, Y, seg=30); b.mat('lamp').lathe([(0, .02), (.05, .04), (.05, .1), (0, .13)], o, Y, seg=16); b.mat('glass').cyl(o - Y * .165, o - Y * .155, .30, seg=30); b.mat('grey_iron'); [b.beam(o + X * s * .36 - Z * .0, o + X * s * .36 - Z * .4, .03, .05) for s in (-1, 1)]; b.beam(o - X * .36 - Z * .4, o + X * .36 - Z * .4, .05, .03); [b.cyl(o + X * s * .3, o + X * s * .38, .03, seg=12) for s in (-1, 1)]; b.node('body'); b.cyl(o - Z * 1.35, o - Z * .4, .045, seg=14); b.empty('searchlight_beam', o - Y * .2)
     b.mat('railside'); ladder(b, (0, S - .45, .4), Z, X, -Y, H, W=.42, step=.33); [b.col((s * S, 0, H / 2), (.3, 3.4, H)) for s in (-1, 1)]; b.col((0, S, H / 2), (3.4, .3, H)); [b.col((s * 1.1, -S, H / 2), (1.2, .3, H)) for s in (-1, 1)]; b.col((0, 0, H + .1), (6, 6, .5)); b.empty('anchor_guard', (0, -2.4, z0)); b.empty('light', (0, 0, z0 + 2.3))
 def prison_gate(b):
     """Farm gate: brick piers, timber sign beam, double barred steel gates, wire wings."""

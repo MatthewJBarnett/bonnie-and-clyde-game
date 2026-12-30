@@ -32,7 +32,7 @@ def pediment(p, w):
     p.ucx(-w / 2, w / 2, -.4, .6, 0, rise * .6); p.socket('flag', 0, .3, rise + .3)
 for w in (5, 7.5, 10, 12.5, 15): piece(f'pediment_stone_{int(w * 10):03d}', 'civic', 'hero', meta=dict(width=w), w=w)(pediment)
 def balustrade(p, w=2.5):
-    p.box(-w / 2, w / 2, -.02, .26, 0, .22, 'stone', .01, grime=.4); p.mould(-w / 2, w / 2, [(-.27, 0), (.04, 0), (.06, .03), (.06, .10), (.04, .13), (-.27, .13), (-.29, .10), (-.29, .03)], 'stone', y=0, z=.90, grime=.4); n = round((w - .3) / .23); [p.lathe([(.07, .22), (.07, .27), (.045, .30), (.05, .33), (.082, .44), (.075, .52), (.04, .68), (.045, .72), (.06, .75), (.05, .79), (.07, .82), (.07, .90)], 'stone', -w / 2 + .3 + (i + .5) * (w - .3) / n if 0 else (i - (n - 1) / 2) * .23, .12, 0, 18, grime=.2) for i in range(n)]
+    p.box(-w / 2, w / 2, -.02, .26, 0, .22, 'stone', .01, grime=.4); p.mould(-w / 2, w / 2, [(-.27, 0), (.04, 0), (.06, .03), (.06, .10), (.04, .13), (-.27, .13), (-.29, .10), (-.29, .03)], 'stone', y=0, z=.90, grime=.4); n = round((w - .3) / .23); [p.lathe([(.07, .22), (.07, .27), (.045, .30), (.05, .33), (.082, .44), (.075, .52), (.04, .68), (.045, .72), (.06, .75), (.05, .79), (.07, .82), (.07, .90)], 'stone', (i - (n - 1) / 2) * .23, .12, 0, 18, grime=.2) for i in range(n)]
     for s in (-1, 1): p.box(s * w / 2 - (.15 if s > 0 else 0), s * w / 2 + (0 if s > 0 else .15), -.01, .25, .2, .92, 'stone', .008)
     p.ucx(-w / 2, w / 2, 0, .25, 0, 1.03)
 piece('ashlar_balustrade', 'parapet', 'civic')(balustrade); piece('ashlar_balustrade_h', 'parapet', 'civic', 'half', w=1.25)(balustrade)
@@ -160,7 +160,7 @@ def steeple(p, spire=6.5):
     p.sockets.clear(); p.cols.clear(); p.box(-1.15, 1.15, -1.15, 1.15, 3.66, 3.86, 'trim', .01); z0 = 3.84; q = p.r; n = round(math.hypot(spire, 1.35) / .15)
     for a in range(8):
         an = a * 45; r1 = 1.30; L = math.hypot(spire, r1); tilt = math.degrees(math.atan2(spire, r1))
-        with p.at(*(rotz(an) @ A([0, -r1, 0])), an) if 0 else p.at(0, 0, z0, an):
+        with p.at(0, 0, z0, an):
             with p.at(0, -r1, 0, R=rotx(tilt)):
                 hw = r1 * math.tan(math.pi / 8); C = []
                 for j in range(n):
@@ -180,7 +180,7 @@ def station_canopy(p, w=5., d=5., h=3.0):
     """Drive-under canopy on two brick piers, hipped tile look with neon edge. Origin on the wall, reaches 5 m to -Y."""
     for s in (-1, 1):
         for a in range(4):
-            with p.at(s * (w / 2 - .45), -d + .55, 0, a * 90): stones(p, [(u + .004, v - .004, i * C_ + .004, (i + 1) * C_ - .004) for i in range(45) for u, v in ((-.3125, -.1042), (-.1042, .1042), (.1042, .3125))] if 0 else [(u + .004, v - .004, i * C_ + .004, (i + 1) * C_ - .004) for i in range(42) for u, v in (((-.3125, -.1042), (-.1042, .1042), (.1042, .3125)) if (i + a) % 2 else ((-.3125, -.2083), (-.2083, 0), (0, .2083), (.2083, .3125)))], 'brick_red', out=.3125, depth=.32, nu=3, nv=2, grime=grime_fn(())); 
+            with p.at(s * (w / 2 - .45), -d + .55, 0, a * 90): stones(p, [(u + .004, v - .004, i * C_ + .004, (i + 1) * C_ - .004) for i in range(42) for u, v in (((-.3125, -.1042), (-.1042, .1042), (.1042, .3125)) if (i + a) % 2 else ((-.3125, -.2083), (-.2083, 0), (0, .2083), (.2083, .3125)))], 'brick_red', out=.3125, depth=.32, nu=3, nv=2, grime=grime_fn(())); 
         p.box(s * (w / 2 - .45) - .303, s * (w / 2 - .45) + .303, -d + .55 - .303, -d + .55 + .303, 0, 2.8, 'mortar', .002); p.box(s * (w / 2 - .45) - .36, s * (w / 2 - .45) + .36, -d + .19, -d + .91, 2.8, 2.9, 'concrete', .015); p.box(s * (w / 2 - .45) - .37, s * (w / 2 - .45) + .37, -d + .18, -d + .92, 0, .2, 'concrete', .02, grime=.5); p.ucx(s * (w / 2 - .45) - .33, s * (w / 2 - .45) + .33, -d + .2, -d + .9, 0, h)
     p.box(-w / 2, w / 2, -d, 0, h - .1, h + .12, 'trim', .006, grain=0); n = round(w / .0833); p.boxes([(-w / 2 + (i + .5) * w / n, -d / 2, h - .108) for i in range(n)], [[.080, d - .04, .016]], 'trim', .003, grain=1); p.sweep([(-w / 2, 0, h - .1), (-w / 2, -d, h - .1), (w / 2, -d, h - .1), (w / 2, 0, h - .1)], [(0, 0), (-.03, 0), (-.05, .04), (-.05, .30), (-.09, .33), (-.09, .38), (0, .40)], 'metal_trim', ang=25); z = h + .3
     p.tube([(-w / 2 - .07, 0, h + .12), (-w / 2 - .07, -d - .07, h + .12), (w / 2 + .07, -d - .07, h + .12), (w / 2 + .07, 0, h + .12)], .009, 'neon_red', 8)

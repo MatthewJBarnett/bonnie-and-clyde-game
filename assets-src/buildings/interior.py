@@ -60,7 +60,7 @@ def tin_ceiling(p, w=2.5, d=2.5, tile=.625):
     Z = .012 * np.exp(-((e - .93) / .035) ** 2) + .008 * np.exp(-((e - .80) / .02) ** 2) - .012 * np.exp(-((r - .52) / .06) ** 2) * (1 + .35 * np.cos(a * 16)) - .016 * np.exp(-(r / .24) ** 2) * (1 + .6 * np.cos(a * 8) * np.clip(r * 5, 0, 1)) + .006 * np.exp(-((r - .30) / .03) ** 2) - .010 * np.exp(-((np.hypot(np.abs(U) - .37, np.abs(V) - .37)) / .055) ** 2)
     Z = np.where(e > .985, .010, Z)
     for i in range(n):
-        for j in range(m): x, y = -w / 2 + (i + .5) * tile, -d / 2 + (j + .5) * tile; P = np.stack([x + U * tile, y + V * tile, -Z * -1 * -1 * -1 if 0 else Z - .012], -1); T = M['tin_ceiling']['tile']; p.grid(P, 'tin_ceiling', uv=np.stack([P[..., 0], P[..., 1]], -1) / T, flip=True, col=np.stack([0 * U + .5, np.clip(.55 + 40 * (.012 - Z), .4, 1), 0 * U + .1, 0 * U], -1))
+        for j in range(m): x, y = -w / 2 + (i + .5) * tile, -d / 2 + (j + .5) * tile; P = np.stack([x + U * tile, y + V * tile, Z - .012], -1); T = M['tin_ceiling']['tile']; p.grid(P, 'tin_ceiling', uv=np.stack([P[..., 0], P[..., 1]], -1) / T, flip=True, col=np.stack([0 * U + .5, np.clip(.55 + 40 * (.012 - Z), .4, 1), 0 * U + .1, 0 * U], -1))
 piece('ceiling_tin', 'interior', 'ceiling')(tin_ceiling); piece('ceiling_tin_h', 'interior', 'ceiling', 'half', w=1.25)(tin_ceiling)
 def plaster_ceiling(p, w=2.5, slot='plaster'): X, Y = np.meshgrid(np.linspace(-w / 2, w / 2, 14), np.linspace(-1.25, 1.25, 14), indexing='ij'); p.grid(np.stack([X, Y, .002 * np.sin(X * 2.5) * np.sin(Y * 2.5)], -1), slot, uv=np.stack([X, Y], -1) / 2.5, flip=True, col=np.stack([0 * X + .5, 0 * X + 1, np.clip(.2 + .3 * np.sin(X * 2) * np.sin(Y * 1.6), 0, 1), 0 * X], -1))
 piece('ceiling_plaster', 'interior', 'ceiling')(plaster_ceiling); piece('ceiling_plaster_h', 'interior', 'ceiling', 'half', w=1.25)(plaster_ceiling)
@@ -70,7 +70,7 @@ def coffer(p):
     """Coffered plaster for banks and courts, 2.5 m, 0.35 m deep; beams on the edges (half in each bay)."""
     plaster_ceiling(p)
     for a in (0, 90, 180, 270):
-        with p.at(0, 0, 0, a): p.mould(-1.25, 1.25, [(0, -.35), (.16, -.35), (.16, -.28), (.19, -.25), (.19, -.17), (.24, -.12), (.26, -.06), (.31, -.03), (.31, 0), (0, 0)], 'plaster', y=1.25) if 0 else p.sweep([(-1.25, 1.25, 0), (1.25, 1.25, 0)], [(0, -.35), (-.16, -.35), (-.16, -.28), (-.19, -.25), (-.19, -.17), (-.24, -.12), (-.26, -.06), (-.31, -.03), (-.31, 0), (0, 0)], 'plaster', caps=False)
+        with p.at(0, 0, 0, a): p.sweep([(-1.25, 1.25, 0), (1.25, 1.25, 0)], [(0, -.35), (-.16, -.35), (-.16, -.28), (-.19, -.25), (-.19, -.17), (-.24, -.12), (-.26, -.06), (-.31, -.03), (-.31, 0), (0, 0)], 'plaster', caps=False)
     p.at(0, 0, 0, R=rotx(180)).lathe([(.30, 0), (.30, .02), (.24, .035), (.20, .015), (.12, .02), (.08, .05), (.001, .07)], 'plaster', seg=28, fn=lambda a, z: 1 + .05 * np.cos(a * 12) * (z > .001)); p.stack.pop()
 piece('ceiling_coffer', 'interior', 'ceiling', 'bank')(coffer)
 def floor(p, slot='oakfloor', w=2.5, d=2.5):

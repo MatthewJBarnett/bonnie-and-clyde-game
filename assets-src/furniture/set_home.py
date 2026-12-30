@@ -1,7 +1,7 @@
 from set_goods import *; from set_office import inkwell, candlestick, bookrow; from set_shop import bucket
 def pillow(m, w=.62, d=.42, h=.15, seed=1):
-    W = wob(.010, .14, seed)
-    def f(u, v, s): x, y = 2 * u - 1, 2 * v - 1; e = np.clip(1 - np.abs(x) ** 3.2, 0, 1) ** .5 * np.clip(1 - np.abs(y) ** 3.2, 0, 1) ** .5; cr = .006 * np.sin(x * 14 + y * 5) * (np.abs(y) > .6) * e; return (x * w / 2 * (1 - .06 * (1 - np.abs(y) ** 2) * 0 - .05 * np.abs(y) ** 4), y * d / 2 * (1 - .07 * (1 - np.abs(x) ** 2) * (1 - e)), h / 2 + s * (h / 2 * e + cr) + .002 * s)
+    W = wob(.010, .42, seed)
+    def f(u, v, s): x, y = 2 * u - 1, 2 * v - 1; e = np.clip(1 - np.abs(x) ** 3.2, 0, 1) ** .5 * np.clip(1 - np.abs(y) ** 3.2, 0, 1) ** .5; cr = (.006 * np.exp(-((np.abs(x * y) - .42) / .16) ** 2) * np.sin(x * 9 + y * 13 + seed) - .012 * np.exp(-(((x - .15) / .5) ** 2 + ((y + .1) / .55) ** 2)) + .004 * np.sin(x * 5 - y * 7 + seed)) * e; return (x * w / 2 * (1 - .06 * (1 - np.abs(y) ** 2) * 0 - .05 * np.abs(y) ** 4), y * d / 2 * (1 - .07 * (1 - np.abs(x) ** 2) * (1 - e)), h / 2 + s * (h / 2 * e + cr) + .002 * s)
     with warp(W): surf(m, lambda u, v: f(u, v, 1), 36, 28, w, d); surf(m, lambda u, v: f(u, v, -1), 36, 28, w, d, flip=True)
 def bedding(W, L, z, quilt=True, blanket='wool_grey', made=.85, seed=1, pillows=2, matt='ticking'):
     """Mattress on slats with sheet, blanket or quilt folded back, pillows. Head at +Y."""
@@ -9,11 +9,11 @@ def bedding(W, L, z, quilt=True, blanket='wool_grey', made=.85, seed=1, pillows=
     zt = z + .17; y0, y1 = -L / 2 - .01, L / 2 - .62
     def cov(u, v, off=0., drop=.27, a=y0, b=y1):
         x = (u - .5) * (W + 2 * drop); ex = np.maximum(np.abs(x) - W / 2, 0); y = a + v * (b - a); f = np.clip(ex / drop, 0, 1); body = .030 * np.clip(1 - (x / (W / 2)) ** 2, 0, 1) + .006 * np.sin(x * 11 + y * 7 + seed) + .005 * np.sin(x * 4 - y * 13) + .009 * np.exp(-((x - .15 - .2 * y) / .04) ** 2) + .007 * np.exp(-((x + .25 - .1 * y) / .05) ** 2)
-        side = W / 2 + .014 + off + .035 * f + .016 * np.sin(y * 17 + seed) * f + .008 * np.sin(y * 39) * f; bend = np.clip(ex / .05, 0, 1); return (np.where(ex > 0, np.sign(x) * (W / 2 + (side - W / 2) * np.sin(bend * pi / 2)), x), y + .01 * np.sin(x * 8), zt + off + .008 + np.where(ex > 0, -ex + .02 * (1 - bend) ** 2, body))
-    surf('sheet_white', lambda u, v: cov(u, v, .0, .10, y0 + .02, L / 2 - .02), 40, 50, W + .2, L, two=0)
-    if quilt: surf('x', lambda u, v: cov(u, v, .012), 110, 80, 1, 1, print_=('print', 'quilt')); surf('sheet_white', lambda u, v: cov(u, v, .004), 40, 30, 2, 2, flip=True)
-    else: surf(blanket, lambda u, v: cov(u, v, .010), 110, 80, W + .54, y1 - y0, two=.004)
-    m = 'sheet_white' if not quilt else 'sheet_white'; surf(m, lambda u, v: tuple(q + (0, .0, .016 + .016 * np.sin(v * pi) ** .6)[i] for i, q in enumerate(cov(u, v, .012, .272, y1 - .26, y1 + .02))), 80, 14, W + .54, .3, two=.003)
+        side = W / 2 + .020 + off + .040 * f + .020 * np.sin(y * 15 + seed + np.sin(y * 4)) * f + .006 * np.sin(y * 27) * f * f; bend = np.clip(ex / .05, 0, 1); return (np.where(ex > 0, np.sign(x) * (W / 2 + (side - W / 2) * np.sin(bend * pi / 2)), x), y + .01 * np.sin(x * 8), zt + off + .008 + np.where(ex > 0, -ex + .02 * (1 - bend) ** 2, body))
+    surf('sheet_white', lambda u, v: cov(u, v, .0, .05, y0 + .02, L / 2 - .02), 60, 60, W + .2, L, two=0)
+    if quilt: surf('x', lambda u, v: cov(u, v, .020), 120, 130, 1, 1, print_=('print', 'quilt')); surf('sheet_white', lambda u, v: cov(u, v, .012), 60, 60, 2, 2, flip=True)
+    else: surf(blanket, lambda u, v: cov(u, v, .020), 120, 130, W + .54, y1 - y0, two=.004)
+    m = 'sheet_white' if not quilt else 'sheet_white'; surf(m, lambda u, v: tuple(q + (0, .0, .016 + .016 * np.sin(v * pi) ** .6)[i] for i, q in enumerate(cov(u, v, .022, .272, y1 - .26, y1 + .02))), 120, 20, W + .54, .3, two=.003)
     for i in range(pillows):
         with at((i - (pillows - 1) / 2) * W / pillows * .98, L / 2 - .27, zt + .015, rx=9, rz=(-3 + 6 * i) if pillows > 1 else 2): pillow('sheet_white', min(.62, W / pillows * .95), .42, .15, seed + i)
 @asset('bed_iron', 'bed home hideout hotel farm hero', 'White iron double bed with brass knobs and patchwork quilt; head at the back.', views=((-.8, -1.3, .75), (-.4, -.6, .8, 2.2, -.2, .5, .75)))
@@ -44,7 +44,7 @@ def _():
         for s in (-1, 1): bar(M, [(s * W / 2, y + s * .016, .41), (-s * W / 2 * .95, y + s * .016, 0)], .028, .036, .004, up=(0, 1, 0))
         lathe('steel', [(.010, 0), (.010, .002), (0, .004)], (0, y - .034, .205), 16, rot=(90, 0, 0))
     surf('canvas', lambda u, v: ((u - .5) * (W + .03), (v - .5) * (L - .04), .436 - .05 * np.sin(u * pi) ** .7 * (.7 + .3 * np.sin(v * pi)) + .003 * np.sin(v * 60) * np.abs(2 * u - 1) ** 6), 40, 60, W, L, two=.003)
-    surf('wool_grey', lambda u, v: ((u - .5) * (W - .02) * 1.02, -.93 + v * 1.25 + .01 * np.sin(u * 9), .455 - .035 * np.sin(u * pi) ** .7 + .007 * np.sin(u * 13 + v * 9) + .012 * np.exp(-((u - .4 - .2 * v) / .05) ** 2)), 60, 60, .7, 1.25, two=.005)
+    surf('wool_grey', lambda u, v: ((u - .5) * (W - .02) * 1.02, -.93 + v * 1.25 + .01 * np.sin(u * 9), .462 - .035 * np.sin(u * pi) ** .7 + .007 * np.sin(u * 13 + v * 9) + .012 * np.exp(-((u - .4 - .2 * v) / .05) ** 2)), 60, 60, .7, 1.25, two=.005)
     with at(0, .72, .43, rx=4): pillow('ticking', .56, .34, .11, 3)
     col(W, L, .46); anchor('sleep_l', 0, 0, .46)
 @asset('wardrobe', 'wardrobe home hotel hideout', 'Walnut wardrobe, 1.16 m; doors open (door_l, door_r) on clothes.', views=((-.6, -1.6, .3),))
@@ -61,7 +61,7 @@ def _():
             if s > 0: knob('brass_old', .012, (.035, -D / 2 - .022, 1.0)); escutcheon('brass_old', (.035, -D / 2 - .0222, 1.08))
     tube('steel', [(-W / 2 + .02, .02, 1.72), (W / 2 - .02, .02, 1.72)], .011, 14)
     for i, (m, k) in enumerate((('tweed', 0), ('velvet_blue', 1), ('floral', 2), ('wool_brown', 3))):
-        with at(-.36 + i * .24, .02, 1.61, rz=88 + rnd(-6, 6)): coat(m, k, 1.02 if k != 2 else .92); tube('steel', [(0, 0, .03), (0, 0, .10), (0, .015, .125), (0, .0, .14)], .002, 8, smooth=4)
+        with at(-.36 + i * .24, .02, 1.61, rz=88 + rnd(-6, 6), s=(.66, 1, 1)): coat(m, k, 1.02 if k != 2 else .92); tube('steel', [(0, 0, .03), (0, 0, .10), (0, .015, .125), (0, .0, .14)], .002, 8, smooth=4)
     with at(.30, .0, .15): box('card', (.34, .30, .16), (0, 0, 0), .003)
     for i in range(2):
         with at(-.32 + i * .11, -.1, .15): shoe()
@@ -107,7 +107,7 @@ def ktable(W=1.4, D=.84, H=.76, M='pine_old', leg='pw_cream'):
     n = 5
     for i in range(n): box(M, (W, D / n - .0008, .028), (0, -D / 2 + (i + .5) * D / n, H - .028), .0022 if 0 < i < n - 1 else .006, 'x', step=.05)
     for s in (-1, 1): box(leg, (W - .20, .022, .10), (0, s * (D / 2 - .06), H - .128), .002, 'x'); box(leg, (.022, D - .20, .10), (s * (W / 2 - .06), 0, H - .128), .002, 'y')
-    legs4(lambda: (turned(leg, [(.020, 0), (.030, .03), (.020, .07), (.030, .14), (.038, .34), (.034, .46), (.024, .50), (.036, .53), (.036, .56)], segs=32), box(leg, (.075, .075, H - .588), (0, 0, .56), .004, 'z')), W / 2 - .09, D / 2 - .09); r = np.random.default_rng(3); [flatpic('d_ring', .08, .08, (r.uniform(-.5, .5), r.uniform(-.3, .3), H + .0003), 0, back=0) for _ in range(4)]; flatpic('d_stain', .2, .2, (.2, .1, H + .0003), back=0)
+    legs4(lambda: (turned(leg, [(.020, 0), (.030, .03), (.020, .07), (.030, .14), (.038, .34), (.034, .46), (.024, .50), (.036, .53), (.036, .56)], segs=32), box(leg, (.075, .075, H - .588), (0, 0, .56), .004, 'z')), W / 2 - .09, D / 2 - .09)
     slab_drawer(leg, .42, .085, (0, -D / 2 + .046, H - .12)); knob('porcelain', .014, (0, -D / 2 + .037, H - .078)); col(W, D, .13, 0, 0, H - .13); legs4(lambda: None, 1, 1); [col(.08, .08, H - .13, x * (W / 2 - .09), y * (D / 2 - .09), 0) for x in (-1, 1) for y in (-1, 1)]; anchor('top', 0, 0, H)
 @asset('chair_kitchen', 'chair kitchen home farm hideout', 'Pressed-back kitchen chair with turned spindles.', views=((-.7, -1.5, .5),))
 def _(): kchair()

@@ -1,36 +1,22 @@
-"""Models one tile of a surface as real geometry and records it from straight above. tools/blender.sh assets-src/materials/geo.py <res> <name>...
+"""Models one tile of a surface as real geometry and records it from straight above: /opt/blender/bin/python assets-src/materials/geo.py <res> <name>...
 Each builder in geo_build.py fills the tile [0,W]x[0,W] metres (seen from +Z, image up = +Y); anything that crosses an edge is repeated on the other side.
-Result: .tmp/matgeo/<name>_<res>.npz with z, normal, loc (position inside its own piece, metres), rid (random per piece), part (what it is), obj."""
-import bpy, numpy as np, os, sys, struct, time, zlib
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import kit
-OUT = os.path.join(kit.ROOT, '.tmp', 'matgeo'); os.makedirs(OUT, exist_ok=True)
+Result: .tmp/matgeo/<name>_<res>.npz with z, normal, loc (position inside its own piece, metres), rid (random per piece), part (what it is), obj.
+The recorder is a small depth-buffer renderer (raster.cpp), so this needs no turn in the Blender queue. To look at a tile in Blender:
+tools/blender.sh assets-src/materials/geo.py --blend <name>   writes .tmp/matgeo/<name>.blend"""
+import numpy as np, os, sys, time, zlib, ctypes, subprocess
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+OUT = os.path.join(ROOT, '.tmp', 'matgeo'); os.makedirs(OUT, exist_ok=True)
+SCENE = []      # [mesh, matrices (count, 12), tones (count,)]
 
 def rng(s): return np.random.default_rng(zlib.crc32(str(s).encode()))
-
-def shader():
-    m = bpy.data.materials.get('rec')
-    if m: return m
-    m = bpy.data.materials.new('rec'); m.use_nodes = True; t = m.node_tree; N = t.nodes; L = t.links
-    def aov(name, sock): a = N.new('ShaderNodeOutputAOV'); a.aov_name = name; L.new(sock, a.inputs['Color'])
-    g = N.new('ShaderNodeNewGeometry'); aov('pos', g.outputs['Position']); aov('nrm', g.outputs['Normal'])
-    a = N.new('ShaderNodeAttribute'); a.attribute_name = 'loc'; aov('loc', a.outputs['Vector'])
-    a = N.new('ShaderNodeAttribute'); a.attribute_name = 'ids'; oi = N.new('ShaderNodeObjectInfo'); s = N.new('ShaderNodeSeparateXYZ'); s2 = N.new('ShaderNodeSeparateColor'); c = N.new('ShaderNodeCombineXYZ')
-    L.new(a.outputs['Vector'], s.inputs[0]); L.new(oi.outputs['Color'], s2.inputs[0]); L.new(s.outputs[0], c.inputs[0]); L.new(s.outputs[1], c.inputs[1]); L.new(s2.outputs[0], c.inputs[2]); aov('ids', c.outputs[0])
-    return m
-
+ONE = np.array([[1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]], 'f4')
 def mesh(name, v, f, loc=None, ids=None, link=True, smooth=True):
     """v (n,3), f (m,3|4) numpy arrays; loc (n,3), ids (n,2): piece random, part number."""
-    v = np.asarray(v, 'f4'); f = np.asarray(f, 'i4'); k = f.shape[1]; me = bpy.data.meshes.new(name)
-    me.vertices.add(len(v)); me.vertices.foreach_set('co', v.ravel()); me.loops.add(f.size); me.loops.foreach_set('vertex_index', f.ravel())
-    me.polygons.add(len(f)); me.polygons.foreach_set('loop_start', np.arange(len(f), dtype='i4') * k); me.update(calc_edges=True)
-    if smooth: me.polygons.foreach_set('use_smooth', np.ones(len(f), bool))
-    a = np.zeros((len(v), 3), 'f4'); a[:] = v if loc is None else loc; me.attributes.new('loc', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', a.ravel())
-    b = np.zeros((len(v), 3), 'f4')
-    if ids is not None: b[:, :2] = ids
-    me.attributes.new('ids', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', b.ravel()); me.materials.append(shader())
-    if not link: return me
-    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
+    v = np.ascontiguousarray(v, 'f4'); f = np.asarray(f, 'i4'); f = np.ascontiguousarray(f if f.shape[1] == 3 else np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]])); a = np.zeros((len(v), 4), 'f4'); a[:, :2] = (v if loc is None else np.asarray(loc))[:, :2]
+    if ids is not None: a[:, 2:] = ids
+    m = dict(name=name, v=v, f=f, a=a, r=float(np.linalg.norm(v, axis=1).max()))
+    if link: SCENE.append([m, ONE, np.ones(1, 'f4')])
+    return m
 
 def grid_faces(nu, nv):
     i = np.arange((nu - 1) * (nv - 1)).reshape(nv - 1, nu - 1); a = i + np.arange(nv - 1)[:, None]; return np.stack([a, a + 1, a + nu + 1, a + nu], -1).reshape(-1, 4)
@@ -83,62 +69,73 @@ def tubes(W, paths, rad, sides=8, part=2, name='tubes', flat=1., taper=None):
 
 def scatter(W, protos, pts, name='sc'):
     """Instances prototype meshes. pts: rows (x, y, z, scale, rx, ry, rz, proto, tone 0..1). Repeats over tile edges."""
-    from mathutils import Matrix, Euler, Vector
-    col = bpy.context.scene.collection; rad = [max(v.co.length for v in p.vertices) for p in protos]; n = 0
-    for p in pts:
-        x, y, z, s, rx, ry, rz, k, tone = p; k = int(k); R = rad[k] * s; M = Matrix.LocRotScale(Vector((0, 0, 0)), Euler((rx, ry, rz)), Vector((s, s, s)))
-        for ox in ((0, W) if x - R < 0 else (0, -W) if x + R > W else (0,)):
-            for oy in ((0, W) if y - R < 0 else (0, -W) if y + R > W else (0,)):
-                o = bpy.data.objects.new(name, protos[k]); m = M.copy(); m.translation = (x + ox, y + oy, z); o.matrix_world = m; o.color = (tone, 0, 0, 1); col.objects.link(o); n += 1
-    print('  instances', n, flush=True)
+    q = np.asarray(pts, 'f8'); K = q[:, 7].astype(int); c, sn = np.cos(q[:, 4:7]), np.sin(q[:, 4:7]); o = np.zeros(len(q)); e = o + 1; m3 = lambda *r: np.stack(r, -1).reshape(-1, 3, 3)
+    Rx = m3(e, o, o, o, c[:, 0], -sn[:, 0], o, sn[:, 0], c[:, 0]); Ry = m3(c[:, 1], o, sn[:, 1], o, e, o, -sn[:, 1], o, c[:, 1]); Rz = m3(c[:, 2], -sn[:, 2], o, sn[:, 2], c[:, 2], o, o, o, e); M = (Rz @ Ry @ Rx) * q[:, 3, None, None]; tot = 0
+    for k, p in enumerate(protos):
+        s = np.nonzero(K == k)[0]; R = p['r'] * q[s, 3]; A = []
+        for ox in (-W, 0, W):
+            for oy in (-W, 0, W): x, y = q[s, 0] + ox, q[s, 1] + oy; w = (x + R > 0) & (x - R < W) & (y + R > 0) & (y - R < W); A.append((s[w], x[w], y[w]))
+        j = np.concatenate([a[0] for a in A]); X = np.concatenate([a[1] for a in A]); Y = np.concatenate([a[2] for a in A])
+        if len(j): SCENE.append([p, np.concatenate([M[j].reshape(-1, 9), X[:, None], Y[:, None], q[j, 2:3]], 1).astype('f4'), q[j, 8].astype('f4')]); tot += len(j)
+    print('  instances', tot, flush=True)
 
+_ico = {}
+def icosphere(sub):
+    if sub not in _ico:
+        g = (1 + 5 ** .5) / 2; v = [np.array(p, 'f8') / np.hypot(1, g) for p in ((-1, g, 0), (1, g, 0), (-1, -g, 0), (1, -g, 0), (0, -1, g), (0, 1, g), (0, -1, -g), (0, 1, -g), (g, 0, -1), (g, 0, 1), (-g, 0, -1), (-g, 0, 1))]
+        f = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
+        for _ in range(sub):
+            mid = {}; n = []
+            def half(a, b):
+                k = (min(a, b), max(a, b))
+                if k not in mid: p = v[a] + v[b]; v.append(p / np.linalg.norm(p)); mid[k] = len(v) - 1
+                return mid[k]
+            for a, b, c in f: x, y, z = half(a, b), half(b, c), half(c, a); n += [(a, x, z), (b, y, x), (c, z, y), (x, y, z)]
+            f = n
+        _ico[sub] = np.array(v), np.array(f)
+    return _ico[sub]
 def stone(name, s, sub=4, flat=.7, rough=.22, facets=9, part=1):
     """An angular broken stone: a ball cut by random planes, then roughened. Radius about 1."""
-    import bmesh
-    r = rng(s); b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=sub, radius=1); v = np.array([q.co[:] for q in b.verts]); f = np.array([[q.index for q in p.verts] for p in b.faces]); b.free()
+    r = rng(s); v, f = icosphere(sub)
     d = v / np.linalg.norm(v, axis=1, keepdims=True); R = np.ones(len(d)) * 1.0
     for _ in range(facets):
         n = r.standard_normal(3); n /= np.linalg.norm(n); h = r.uniform(.55, .92); c = d @ n; R = np.minimum(R, np.where(c > .05, h / np.maximum(c, .05), 9))
     K = r.standard_normal((14, 3)) * np.geomspace(2, 14, 14)[:, None]; ph = r.uniform(0, 6.28, 14); R = R * (1 + rough * sum(np.sin(d @ K[i] + ph[i]) / (i + 3) for i in range(14)))
     v = d * R[:, None] * np.array([1, r.uniform(.65, .95), flat]); return mesh(name, v, f, ids=np.array([[r.random(), part]]), link=False)
 
-def read_exr(p):
-    """Uncompressed multi-part scanline float EXR, as written by Blender -> {channel: array}."""
-    b = np.memmap(p, 'u1', 'r'); head = bytes(b[:1 << 16]); i = 8; parts = []; out = {}
-    def cs(q, i): j = q.index(b'\0', i); return q[i:j].decode(), j + 1
-    while head[i]:
-        h = {}
-        while head[i]:
-            k, i = cs(head, i); t, i = cs(head, i); n = struct.unpack_from('<i', head, i)[0]; h[k] = head[i + 4:i + 4 + n]; i += 4 + n
-        i += 1; parts.append(h)
-    i += 1
-    for h in parts: h['off'] = struct.unpack_from('<Q', bytes(b[i:i + 8]))[0]; i += 8 * struct.unpack('<i', h['chunkCount'])[0]
-    for h in parts:
-        x0, y0, x1, y1 = struct.unpack('<4i', h['dataWindow']); w = x1 - x0 + 1; H = y1 - y0 + 1; c = h['channels']; j = 0; ch = []
-        while c[j]: n, e = cs(c, j); assert struct.unpack_from('<i', c, e)[0] == 2, n; ch.append(n); j = e + 16
-        assert h['compression'][0] == 0; rec = 12 + w * 4 * len(ch); a = b[h['off']:h['off'] + rec * H].reshape(H, rec)[:, 12:].reshape(H, len(ch), w * 4)
-        for k, n in enumerate(ch): out[n] = np.ascontiguousarray(a[:, k]).view('<f4').reshape(H, w)
-    return out
-
-def record(name, W, res, spp=12):
-    s = bpy.context.scene; vl = s.view_layers[0]
-    for a in ('pos', 'nrm', 'loc', 'ids'): v = vl.aovs.add(); v.name = a; v.type = 'COLOR'
-    s.cycles.samples = spp; s.cycles.use_adaptive_sampling = False; s.cycles.use_denoising = False; s.cycles.max_bounces = 0; s.cycles.pixel_filter_type = 'BOX'
-    vl.cycles.use_denoising = False; s.render.threads = 3
-    s.render.resolution_x = s.render.resolution_y = res; s.render.resolution_percentage = 100; c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = W; c.clip_end = 50; o = bpy.data.objects.new('c', c); o.location = (W / 2, W / 2, 10); s.collection.objects.link(o); s.camera = o
-    im = s.render.image_settings
-    if hasattr(im, 'media_type'): im.media_type = 'MULTI_LAYER_IMAGE'
-    im.file_format = 'OPEN_EXR_MULTILAYER'; im.color_depth = '32'; im.exr_codec = 'NONE'; f = os.path.join(OUT, name + '.exr'); s.render.filepath = f; t = time.time(); bpy.ops.render.render(write_still=True)
-    e = read_exr(f); os.remove(f)
-    def g(a, c): return next(v for k, v in e.items() if k.endswith(f'{a}.{c}'))
-    c3 = 'XYZ' if any(k.endswith('pos.X') for k in e) else 'RGB'
-    np.savez(os.path.join(OUT, f'{name}_{res}.npz'), W=W, z=g('pos', c3[2]), nx=g('nrm', c3[0]).astype('f2'), ny=g('nrm', c3[1]).astype('f2'), nz=g('nrm', c3[2]).astype('f2'), lx=g('loc', c3[0]), ly=g('loc', c3[1]), rid=g('ids', c3[0]).astype('f2'), part=g('ids', c3[1]).astype('f2'), obj=g('ids', c3[2]).astype('f2'))
-    print('GEO', name, res, 'tris', kit.tris([q for q in s.objects if q.type == 'MESH' and q.name[:2] != 'sc']), f'{time.time() - t:.0f}s', flush=True)
+def lib():
+    c = os.path.join(HERE, 'raster.cpp'); so = os.path.join(ROOT, '.tmp', 'raster.so')
+    if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(c): subprocess.run([os.environ.get('CXX', 'c++'), '-O3', '-march=native', '-ffast-math', '-shared', '-fPIC', '-o', so, c], check=True)
+    return ctypes.CDLL(so)
+def P(a): return a.ctypes.data_as(ctypes.c_void_p)
+def record(name, W, N):
+    L = lib(); t = time.time(); I = ctypes.c_int; F = ctypes.c_float; K = N * N; nt = 0; first = 0; todo = []
+    for m, M, tone in SCENE:
+        if 'n' not in m: m['n'] = np.empty_like(m['v']); L.normals(P(m['v']), I(len(m['v'])), P(m['f']), I(len(m['f'])), P(m['n']))
+        todo.append((m, np.ascontiguousarray(M), tone, first)); first += len(M); nt += len(M) * len(m['f'])
+    z, own, tri, bu, bv = np.empty(K, 'f4'), np.empty(K, 'i4'), np.empty(K, 'i4'), np.empty(K, 'f4'), np.empty(K, 'f4'); Z = np.zeros(K, 'f4'); Nn = np.zeros((K, 3), 'f4'); A = np.zeros((K, 4), 'f4')
+    for k, (ox, oy) in enumerate(((.5, .5), (.375, .125), (.875, .375), (.125, .625), (.625, .875))):      # the middle decides what a pixel is; four others smooth height and normal
+        z[:] = -1e9; own[:] = -1
+        for m, M, tone, f0 in todo: L.draw(P(m['v']), I(len(m['v'])), P(m['f']), I(len(m['f'])), P(M), I(len(M)), I(f0), F(W), I(N), F(ox), F(oy), P(z), P(own), P(tri), P(bu), P(bv))
+        assert (own >= 0).mean() > .9999, f'{(own < 0).sum()} open pixels'; z[own < 0] = 0
+        for m, M, tone, f0 in todo:
+            a = (P(m['f']), P(M), I(len(M)), I(f0), ctypes.c_size_t(K), P(own), P(tri), P(bu), P(bv))
+            if k: L.fetch(P(m['n']), I(3), *a, I(1), P(Nn), I(1))
+            else: L.fetch(P(m['a']), I(4), *a, I(0), P(A), I(0))
+        if k: Z += z * .25
+        else: obj = np.concatenate([q[2] for q in todo])[np.maximum(own, 0)]
+    Nn /= np.linalg.norm(Nn, axis=1, keepdims=True) + 1e-9; q = lambda a, t='f4': a.reshape(N, N).astype(t)
+    np.savez(os.path.join(OUT, f'{name}_{N}.npz'), W=W, z=q(Z), nx=q(Nn[:, 0], 'f2'), ny=q(Nn[:, 1], 'f2'), nz=q(Nn[:, 2], 'f2'), lx=q(A[:, 0]), ly=q(A[:, 1]), rid=q(A[:, 2], 'f2'), part=q(A[:, 3], 'f2'), obj=q(obj, 'f2')); print('GEO', name, N, f'{nt:,} tris {time.time() - t:.0f}s', flush=True)
+def blend(name):
+    import bpy; sys.path.insert(0, os.path.join(HERE, '..', 'lib')); import kit; from mathutils import Matrix; kit.reset()
+    for m, M, tone in SCENE:
+        me = bpy.data.meshes.new(m['name']); me.vertices.add(len(m['v'])); me.vertices.foreach_set('co', m['v'].ravel()); me.loops.add(m['f'].size); me.loops.foreach_set('vertex_index', m['f'].ravel()); me.polygons.add(len(m['f'])); me.polygons.foreach_set('loop_start', np.arange(len(m['f']), dtype='i4') * 3); me.update(calc_edges=True); me.shade_smooth()
+        for q in M: o = bpy.data.objects.new(m['name'], me); r = q[:9].reshape(3, 3); o.matrix_world = Matrix([(*r[0], q[9]), (*r[1], q[10]), (*r[2], q[11]), (0, 0, 0, 1)]); bpy.context.scene.collection.objects.link(o)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, name + '.blend'))
 
 if __name__ == '__main__':
-    import geo_build
-    a = sys.argv[1:]; res = int(a[0])
+    import geo_build, geo; a = sys.argv[1:]
     for n in a[1:]:
-        if os.path.exists(os.path.join(OUT, f'{n}_{res}.npz')): continue
-        try: kit.reset(); W = getattr(geo_build, n)(); record(n, W, res, 6)
+        if a[0] != '--blend' and os.path.exists(os.path.join(OUT, f'{n}_{a[0]}.npz')): continue
+        try: geo.SCENE.clear(); W = getattr(geo_build, n)(); geo.blend(n) if a[0] == '--blend' else geo.record(n, W, int(a[0]))
         except Exception: import traceback; print('FAILED', n); traceback.print_exc()

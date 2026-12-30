@@ -35,7 +35,7 @@ def oilcan(): lathe('copper', catmull([(0, 0), (.05, .001), (.058, .012), (.05, 
 @asset('workbench', 'garage workshop bench hero', 'Heavy workbench 2 m with vise, tools, oil and rags.', views=((-.6, -1.4, .6), (-.4, -1, .7, 2.4, -.4, -.15, .95)), grime=1.4)
 def _():
     M = 'rough'; W, D, H = 2.0, .70, .88; [box(M, (W, .17, .055), (0, -.262 + i * .175, H - .055), .006, 'x', step=.05) for i in range(4)]; [box(M, (.10, .10, H - .055), (x, y, 0), .006, 'z') for x in (-W / 2 + .12, W / 2 - .12) for y in (-D / 2 + .09, D / 2 - .09)]; [box(M, (W - .1, .04, .14), (0, y, H - .20), .004, 'x') for y in (-D / 2 + .06, D / 2 - .06)]; [box(M, (.04, D - .2, .10), (x, 0, .16), .004, 'y') for x in (-W / 2 + .12, W / 2 - .12)]; [box(M, (W - .16, .15, .025), (0, -.2 + i * .16, .26), .004, 'x') for i in range(4)]
-    with at(0, 0, H): benchtop(); flatpic('d_stain', .3, .3, (.3, -.1, .0004), back=0); flatpic('d_scorch', .24, .24, (-.1, .1, .0004), back=0)
+    with at(0, 0, H): benchtop()
     with at(-.5, .0, .285): crate(.46, .32, .24, 'grey')
     with at(.15, .0, .285): lathe('rusty', fil([(0, 0), (.13, 0), (.135, .01), (.135, .30), (.128, .31), (.128, .02), (0, .02)], .004, 3), segs=48)
     with at(.62, .02, .285, rz=20): box('pm_red', (.44, .22, .20), (0, 0, 0), .008, seg=3); box('pm_red', (.445, .225, .012), (0, 0, .14), .003); tube('steel', [(-.06, 0, .20), (-.06, 0, .235), (.06, 0, .235), (.06, 0, .20)], .005, 10, smooth=4)

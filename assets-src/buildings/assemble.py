@@ -69,7 +69,7 @@ def row_building(name, N, M, floors, wall='brick_win_seg_{ab}', win='win_w1_seg'
 def dirt(a, n=4, front=True):
     """Streaks under sills, soot, handbills."""
     fr = [r for r in a.rows if r['rot'] == 0 and 'win' in r['piece'] and r['piece'].startswith(('brick', 'ashlar'))]
-    for r in fr[:: max(1, len(fr) // n)]: a.put(f'decal_streak_{a.r.integers(4)}', r['x'] + a.r.uniform(-.3, .3), r['y'], r['z'] - .6 if 0 else r['z'] + .05)
+    for r in fr[:: max(1, len(fr) // n)]: a.put(f'decal_streak_{a.r.integers(4)}', r['x'] + a.r.uniform(-.3, .3), r['y'], r['z'] + .05)
     return a
 def fire_escape(a, x, levels, y=None):
     y = -a.D / 2 if y is None else y; z = 4.4 + .75
@@ -99,12 +99,12 @@ def gable_house(name, NW, ND, wall='clap', roof='comp', tint=None, front=('w', '
     if chimney: a.put(chimney, W * .18, D * .18, e + .1 + (half - W * .18) * 2 / 3)
     if porch:
         for i, (x, y, rot) in enumerate(R['f'][0]):
-            a.put('porch_deck', x, y, z); a.put('roof_tin_low', x, y - 2.5 - .0, z + 2.62, 0) if 0 else a.put('roof_tin_low', x, y - 2.5, z + 2.62 - .0, 0); a.put('porch_beam', x, y - 2.38, z + 2.36); (front[i] != 'd') and a.put('porch_rail', x, y - 2.38, z)
+            a.put('porch_deck', x, y, z); a.put('roof_tin_low', x, y - 2.5, z + 2.62 - .0, 0); a.put('porch_beam', x, y - 2.38, z + 2.36); (front[i] != 'd') and a.put('porch_rail', x, y - 2.38, z)
             a.put('porch_lattice', x, y - 2.46, z - .02) if front[i] != 'd' else a.put('steps_wood_3', x, y - 2.5, z)
         [a.put('porch_post_turned', -half + .1 + (W - .2) * i / NW, -D / 2 - 2.38, z) for i in range(NW + 1)]
     return a
 # ------------------------------------------------------------------ the named buildings
-def dallas_hardware(): a = row_building('dallas_hardware', 3, 4, 3, ground=['shopfront_win_wood', 'shopfront_recess_wood', 'shopfront_win_wood'], parapet='plain', cornice='bracket', sign=('sign_text_kessler_hardware',), awn=['awning_stripe'] * 3, wall='brick_win_hood', win='win_w1_seg', tint=dict(trim='d9d0b8', door_paint='3d4a3a', metal_trim='6f7a68', canvas='5b6b4a'), sides=''); a.put('blade_loans' if 0 else 'wire_service', 3.4, -a.D / 2, 4.6); a.put('chimney_brick', 2.2, 2.5, a.top); a.put('decal_gold_hardware', -2.5, -a.D / 2 + .02, 1.75); a.put('decal_gold_hardware', 2.5, -a.D / 2 + .02, 1.75); return dirt(a)
+def dallas_hardware(): a = row_building('dallas_hardware', 3, 4, 3, ground=['shopfront_win_wood', 'shopfront_recess_wood', 'shopfront_win_wood'], parapet='plain', cornice='bracket', sign=('sign_text_kessler_hardware',), awn=['awning_stripe'] * 3, wall='brick_win_hood', win='win_w1_seg', tint=dict(trim='d9d0b8', door_paint='3d4a3a', metal_trim='6f7a68', canvas='5b6b4a'), sides=''); a.put('wire_service', 3.4, -a.D / 2, 4.6); a.put('chimney_brick', 2.2, 2.5, a.top); a.put('decal_gold_hardware', -2.5, -a.D / 2 + .02, 1.75); a.put('decal_gold_hardware', 2.5, -a.D / 2 + .02, 1.75); return dirt(a)
 def dallas_drugs():
     a = row_building('dallas_drugs', 5, 5, 4, brick='brick_buff', wall='brick_win_wide', win='win_w3_three', dress='w1', dressing=False, ground=['shopfront_win_prism', 'shopfront_recess_tile', 'shopfront_win_prism', 'shopfront_entry', 'shopfront_win_prism'], parapet='dentil', cornice='grand', belt='belt_terracotta', sign=('sign_text_corner_drug_store', -2.5), tint=dict(trim='cfc6ae', door_paint='5a2f22', metal_trim='a9a08a', canvas='7a3a2c'), room='room_office', awn=[None, None, None, 'awning_stripe', 'awning_stripe'], sides='r'); a.put('blade_drugs', -5.6, -a.D / 2, 7.0); a.put('water_tank', 2.4, 2.0, a.top + .12); a.put('roof_stairhead', -3.0, 3.0, a.top + .12); fire_escape(a, 2.5, 3); a.put('decal_gold_drugs', -5, -a.D / 2 + .02, 1.75); a.put('shingle_notary_public', 4.9, -a.D / 2 - .06, 3.05); return dirt(a, 6)
 def dallas_palace():
@@ -127,7 +127,7 @@ def dallas_bank():
     """First Republic Bank: rusticated base bays, giant Ionic order, entablature, pediment."""
     a = Asm('dallas_bank', None, dict(metal_trim='5b4636', trim='8d8a7c'), 5); N, M = 7, 6; W, D = N * 2.5, M * 2.5; a.W, a.D = W, D; R = ring(W, D); b = .99
     for k, (bays, joints, corner) in R.items():
-        for x, y, rot in bays: a.put('ashlar_plinth', x, y, b - 1.2 if 0 else -.21, rot)
+        for x, y, rot in bays: a.put('ashlar_plinth', x, y, -.21, rot)
         [a.put('ashlar_plinth_seam', x, y, -.21, rot) for x, y, rot in joints]; a.put('ashlar_plinth_corner', *corner[:2], -.21, dict(f=0, r=90, b=180, l=270)[k])
     for lv, z, g in ((0, b, '_g'), (1, b + 4.4, '')):
         for k, (bays, joints, corner) in R.items():
@@ -143,7 +143,7 @@ def dallas_bank():
     [a.put('roof_flat_a', -W / 2 + 1.25 + 2.5 * i, -D / 2 + 1.25 + 2.5 * j, z + 1.4) for i in range(N) for j in range(M)]
     y = -D / 2 - 2.5; n = 4
     for i in range(n): x = -5 + (i + 0) * 10 / 3; a.put('column_ionic_80', x, y + .45, b); a.put('pilaster_stone_80', x, -D / 2, b)
-    for x in (-3.75, -1.25, 1.25, 3.75): a.put('entablature_stone', x, y, z); a.put('steps_wide', x, y - .15, b); a.put('floor_marble', x, y + 1.10, b); a.put('floor_marble', x, y + 1.10 - .0, b) if 0 else None; a.put('ceiling_coffer', x, y + 1.25, z)
+    for x in (-3.75, -1.25, 1.25, 3.75): a.put('entablature_stone', x, y, z); a.put('steps_wide', x, y - .15, b); a.put('floor_marble', x, y + 1.10, b); a.put('ceiling_coffer', x, y + 1.25, z)
     for x in (-5.0 - .3, 5.3): a.put('entablature_stone_h', x - math.copysign(.35, x), y, z)
     for s, rot in ((-1, 270), (1, 90)): a.put('entablature_stone', s * 5.58, y + 1.25, z, rot); a.put('lamp_standard_bronze', s * 5.75, y - .1, b)
     a.put('entablature_stone_corner', -5.58, y, z, 0); a.put('entablature_stone_corner', 5.58, y, z, 90); a.put('pediment_stone_100', 0, y, z + 1.4); a.put('carved_first_republic_bank', 0, y - .035, z + .62); a.put('stone_eagle', 0, -D / 2 + .1, z + 2.43); a.top = z + 1.4; a.put('flag_pole_roof', 0, 2, z + 1.4); return a
@@ -151,11 +151,11 @@ def dallas_hotel():
     a = row_building('dallas_hotel', 4, 5, 5, wall=['brick_win_key', 'brick_win_pair', 'brick_win_pair', 'brick_win_key'], win=['win_w1_31', 'win_w2_11', 'win_w2_11', 'win_w1_31'], ground=['shopfront_win_prism', 'shopfront_entry_pair', 'shopfront_win_prism', 'shopfront_win_prism'], parapet='plain', cornice='grand', belt='belt_stone', tint=dict(trim='e4dcc8', door_paint='4a4038', metal_trim='b9ae94'), dress='w2', sides='r'); a.put('canopy_metal', -1.25, -a.D / 2, 3.32); a.put('blade_hotel', 4.3, -a.D / 2, 9.5); a.put('roofletters_hotel', 0, -a.D / 2 + 1.2, a.top + .15); fire_escape(a, 0, 4); return dirt(a, 6)
 def joplin_saloon(): a = row_building('joplin_saloon', 4, 4, 3, wall='brick_win_round', win='win_w1_round', ground=['shopfront_win_wood', 'shopfront_entry_pair', 'shopfront_win_wood', 'shopfront_win_wood'], parapet='plain', cornice='bracket', sign=('sign_text_house_of_lords', 0), tint=dict(trim='5a3a2c', door_paint='7a2a20', metal_trim='5b4636', canvas='7a3a2c'), awn=['awning_plain'] * 4, sides='l'); a.put('blade_house_of_lords', 4.7, -a.D / 2, 8.0); a.put('pediment_metal', 0, -a.D / 2, a.top + 1.2); a.put('decal_ad_tobacco', -a.W / 2 - .0, 0, 7.4, 270); return dirt(a)
 def joplin_drugs(): a = row_building('joplin_drugs', 3, 4, 2, wall='brick_win_seg_{ab}', win='win_w1_seg_22', ground=['shopfront_win_wood', 'shopfront_recess_wood', 'shopfront_win_wood'], parapet='corbel', cornice=None, sign=('sign_text_main_street_drugs',), tint=dict(trim='e4dcc8', door_paint='3d4a3a', metal_trim='e0d9c6', canvas='3f5566'), awn=['awning_stripe', None, 'awning_stripe']); a.put('blade_drugs', -3.4, -a.D / 2, 6.6); a.put('chimney_brick_wide', 2, 1, a.top); return dirt(a)
-def joplin_white(): a = row_building('joplin_white', 3, 4, 2, brick='brick_white', wall='brick_win_lintel_{ab}', win='win_w1_22', ground=['shopfront_win_wood', 'shopfront_entry', 'shopfront_win_wood'], parapet='plain', cornice='small', sign=('sign_text_vienna_bakery',), tint=dict(trim='4a5a46', door_paint='6b4a2e', metal_trim='4a5a46', canvas='8a6a3a'), awn=['awning_torn', None, 'awning_stripe'], sides='r'); a.put('decal_ad_flour', a.W / 2, -1.5, 6.6, 90); a.put('blade_shoe_shine' if 0 else 'shingle_rooms', -3.2, -a.D / 2, 5.0); return dirt(a)
+def joplin_white(): a = row_building('joplin_white', 3, 4, 2, brick='brick_white', wall='brick_win_lintel_{ab}', win='win_w1_22', ground=['shopfront_win_wood', 'shopfront_entry', 'shopfront_win_wood'], parapet='plain', cornice='small', sign=('sign_text_vienna_bakery',), tint=dict(trim='4a5a46', door_paint='6b4a2e', metal_trim='4a5a46', canvas='8a6a3a'), awn=['awning_torn', None, 'awning_stripe'], sides='r'); a.put('decal_ad_flour', a.W / 2, -1.5, 6.6, 90); a.put('shingle_rooms', -3.2, -a.D / 2, 5.0); return dirt(a)
 def joplin_bank(): 
     a = row_building('joplin_bank', 4, 4, 2, stone=True, wall='ashlar_win_key', win='win_w1_31', ground=['ashlar_rust_win_g_round', 'ashlar_door_d2_g', 'ashlar_rust_win_g_round', 'ashlar_rust_win_g_round'], tint=dict(trim='4a4038', metal_trim='5b4636'), columns=False, belt='belt_stone', sides='r', room='room_office')
     for r in [r for r in a.rows if r['piece'] == 'ashlar_rust_win_g_round']: fit_window(a, r, 'win_w1_round', ['dress_w1_shade_high']); a.put('room44_office', r['x'], r['y'], 0)
-    d = next(r for r in a.rows if r['piece'] == 'ashlar_door_d2_g'); a.at_socket(d, 'door', 'door_d2_bronze'); a.put('carved_miners_state_bank', 0, -a.D / 2 - .001, 4.4 + 3.2 if 0 else 4.1 + .1); a.put('lamp_globe_wall', -2.4, -a.D / 2, 2.6); a.put('lamp_globe_wall', -.1, -a.D / 2, 2.6); a.put('clock_face', 5.0 - .9, -a.D / 2 - .02, 7.6 if 0 else 5.0 - .1); return a
+    d = next(r for r in a.rows if r['piece'] == 'ashlar_door_d2_g'); a.at_socket(d, 'door', 'door_d2_bronze'); a.put('carved_miners_state_bank', 0, -a.D / 2 - .001, 4.1 + .1); a.put('lamp_globe_wall', -2.4, -a.D / 2, 2.6); a.put('lamp_globe_wall', -.1, -a.D / 2, 2.6); a.put('clock_face', 5.0 - .9, -a.D / 2 - .02, 5.0 - .1); return a
 def joplin_hideout():
     """The garage apartment: fieldstone two-car garage below, two stuccoed rooms above, hipped roof, stair at the side."""
     a = Asm('joplin_hideout', None, dict(stucco='c9b393', trim='e4dcc8', door_paint='4a5a46'), 9); N, M = 4, 3; W, D = N * 2.5, M * 2.5; R = ring(W, D); a.W, a.D = W, D
@@ -226,8 +226,8 @@ def courthouse():
             [a.put(f'{fam}_seam{g}', x, y, z, rot) for x, y, rot in joints]; a.put(f'{fam}_corner{g}', *corner[:2], z, dict(f=0, r=90, b=180, l=270)[k])
         [a.put('belt_stone', x, y, b + 4.36, rot) for x, y, rot in bays]; z = b + 11.6; [(a.put('entablature_stone', x, y, z, rot), a.put('ashlar_balustrade', x, y, z + 1.4, rot)) for x, y, rot in bays]; a.put('entablature_stone_corner', *corner[:2], z, dict(f=0, r=90, b=180, l=270)[k]); a.put('stone_urn', *corner[:2], z + 2.4)
     [a.put('roof_flat_a', -W / 2 + 1.25 + 2.5 * i, -D / 2 + 1.25 + 2.5 * j, z + 1.3) for i in range(N) for j in range(M)]
-    for i in range(4): x = -3.75 + 2.5 * i; a.put('column_ionic_68', x, -D / 2 - .95, b + 4.4); a.put('ashlar_rust_corner_g', x - .6, -D / 2 - 1.6, b, 0) if 0 else None
-    for x in (-2.5, 0, 2.5): a.put('entablature_stone', x, -D / 2 - 1.35, b + 11.2 + .4); a.put('steps_wide', x, -D / 2 - 1.8, b); a.put('stucco_arch' if 0 else 'floor_marble', x, -D / 2 - .7, b); a.put('floor_marble', x, -D / 2 - .7, b + 4.4)
+    for i in range(4): x = -3.75 + 2.5 * i; a.put('column_ionic_68', x, -D / 2 - .95, b + 4.4)
+    for x in (-2.5, 0, 2.5): a.put('entablature_stone', x, -D / 2 - 1.35, b + 11.2 + .4); a.put('steps_wide', x, -D / 2 - 1.8, b); a.put('floor_marble', x, -D / 2 - .7, b); a.put('floor_marble', x, -D / 2 - .7, b + 4.4)
     for x in (-3.75, 3.75): a.put('entablature_stone_h', x + math.copysign(.35, x) - math.copysign(.0, x), -D / 2 - 1.35, b + 11.6)
     for i in range(4): x = -3.75 + 2.5 * i; a.put('column_doric_44', x, -D / 2 - .95, b)
     for s, rot in ((-1, 270), (1, 90)): a.put('entablature_stone_h', s * 4.72, -D / 2 - .72, b + 11.6, rot)

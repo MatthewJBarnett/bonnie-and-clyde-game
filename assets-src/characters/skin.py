@@ -6,13 +6,8 @@ def occlusion(n=40):
     """how open each vertex of the neutral refined head is (ears, nostrils, lids), 0..1"""
     f = os.path.join(TMP, 'head_open.npy')
     if os.path.exists(f): return np.load(f)
-    from mathutils.bvhtree import BVHTree; from mathutils import Vector
-    M = head(); P = M.S @ M.P0; N = vnormals(P, M.F2); keep = M.part2 == 0; t = BVHTree.FromPolygons(P.tolist(), M.F2[keep].tolist()); r = np.random.default_rng(1).normal(size=(n, 3)); r = nrm(r); o = np.zeros(len(P))
-    for i in range(len(P)):
-        d = r + N[i] * 1.02; c = 0; p = Vector(P[i] + N[i] * .0004)
-        for q in d:
-            if t.ray_cast(p, Vector(q), .05)[0] is None: c += 1
-        o[i] = c / n
+    from geom import Tree
+    M = head(); P = M.S @ M.P0; o = Tree(P, M.F2[M.part2 == 0]).openness(P, vnormals(P, M.F2), n)
     np.save(f, o); return o
 _G = {}
 def spread(img, cov):
@@ -81,7 +76,7 @@ def paint(H, look, size=2048):
     def crease(d, w, dep): return -dep * ga(d, w) + dep * .45 * ga(np.abs(d) - w * 2.1, w * 1.2)
     wob = .16 * noise3(np.stack([X * .55, z * .3, 0 * X], -1) + s, 71) + .05 * noise3(Q * 2, 72); a1 = ss(.12, .9, ag)
     for i, zz in enumerate((2.95, 3.55, 4.2, 4.9, 5.6)): hgt += crease(z - zz - wob * 1.3 - .10 * np.cos(X * .8 + i) , .035 + .02 * a1, .030 * a1 * (.6 + .5 * noise3(np.stack([X * .5, 0 * X + i * 3.1 + s, 0 * X], -1), 73))) * ss(5.0, 3.4, x) * fr
-    for i, a0 in enumerate((-.75, -.4, -.05, .3, .62)): rx = x - 4.55 - H['eye_x'] + 3.15; rz = z + .05; an = np.arctan2(rz, rx); rr = np.hypot(rx, rz); hgt += crease((an - a0 - .12 * np.sin(rr * 2.2 + i)) * rr, .028, .030 * a1) * ss(.12, .5, rr) * ss(1.9, 1.0, rr) * (rx > 0)
+    for i, a0 in enumerate((-.75, -.4, -.05, .3, .62)): rx = x - 4.55; rz = z + .05; an = np.arctan2(rz, rx); rr = np.hypot(rx, rz); hgt += crease((an - a0 - .12 * np.sin(rr * 2.2 + i)) * rr, .028, .030 * a1) * ss(.12, .5, rr) * ss(1.9, 1.0, rr) * (rx > 0)
     for k, (zz, sl) in enumerate(((-.95, .10), (-1.25, .16), (-1.6, .22))): hgt += crease(z - zz - sl * (x - 3.0) - .06 * (x - 3) ** 2 + .3 * wob, .030, (.020 + .012 * L['bags']) * a1) * ss(1.5, 2.1, x) * ss(4.7, 3.8, x) * fr
     hgt += crease(x - .55 - .06 * (z - 1.9), .045, .035 * a1) * ss(1.1, 1.5, z) * ss(2.9, 2.3, z) * fr
     for zz in (-14.2, -16.1, -17.6): hgt += crease(z - zz - .35 * np.cos(x * .5) - wob, .06, .035 * (.25 + a1)) * ss(-1, 1.5, y)

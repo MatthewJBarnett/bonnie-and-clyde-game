@@ -13,7 +13,7 @@ def asset(name, tags='', notes='', **opt):
     def d(f): ASSETS[name] = (f, tags.split(), notes, opt); return f
     return d
 class S: pass
-def begin(name): S.stack = []; S.parts = []; S.nodes = {'body': (0, 0, 0)}; S.node = 'body'; S.cols = []; S.anch = {}; S.rng = np.random.default_rng(zlib.crc32(name.encode())); S.tone = 0.; S.step = .06; S.seed = None
+def begin(name): S.stack = []; S.parts = []; S.nodes = {'body': (0, 0, 0)}; S.par = {}; S.node = 'body'; S.cols = []; S.anch = {}; S.rng = np.random.default_rng(zlib.crc32(name.encode())); S.tone = 0.; S.step = .06; S.seed = None
 rnd = lambda a=0., b=1.: float(S.rng.uniform(a, b))
 # ---------- frames
 @contextlib.contextmanager
@@ -31,8 +31,9 @@ def warp(fn):
     finally: S.stack.pop()
 @contextlib.contextmanager
 def node(name, pivot=(0, 0, 0)):
-    """Separate mesh in the GLB whose origin is at pivot (asset space)."""
+    """Separate mesh in the GLB whose origin is at pivot (asset space). Nested nodes become children: a dial turns on its door."""
     S.nodes[name] = pivot; o = S.node; S.node = name
+    if o != 'body' and name not in S.par and o != name: S.par[name] = o
     try: yield
     finally: S.node = o
 @contextlib.contextmanager
@@ -322,7 +323,7 @@ def tint(kind, mat, V, N, ao, ed, tone, rt, opt):
     base, wk, vk = dict(wood=(.60, .42, .10), pwood=(.76, .20, .02), metal=(.72, .28, .03), pmetal=(.78, .22, .01), cloth=(.80, .15, .03), leather=(.72, .35, .03), ceramic=(.88, 0, .01), stone=(.85, .08, .02), plain=(.80, .12, .05), print=(.92, 0, .02), decal=(.95, 0, .02)).get(kind, (.8, .1, .03))
     v = base * (1 + vk * rt + tone) * (1 + .05 * n1 * (kind not in ('print', 'decal'))) + wk * wear * base; c = np.repeat(v[:, None], 3, 1); gd = np.clip(.85 * g + foot, 0, .85); c = c * (1 - gd[:, None] * np.array([.72, .80, .88])); c = c * (1 + (rt * vk * .35)[:, None] * np.array([1, 0, -1.2]))
     return np.clip(c, .01, 1).astype(np.float32), wear, np.clip(gd + .25 * up * ao * (.5 + .3 * n1), 0, 1)
-def write_glb(path, name, groups, cols, anch):
+def write_glb(path, name, groups, cols, anch, par={}):
     """groups: {node: (pivot, [(mat, V, N, UV, UV1, C, T)])}. Blender axes are turned to glTF (x, z, -y)."""
     B = bytearray(); bv, ac, me, nd, mt, im, tx = [], [], [], [], [], [], []; mi = {}
     def view(a, tg): 
@@ -349,13 +350,16 @@ def write_glb(path, name, groups, cols, anch):
             else: d['pbrMetallicRoughness'].update(roughnessFactor=q['roughness'], metallicFactor=0)
             if n == 'decal': d['alphaMode'] = 'MASK'; d['alphaCutoff'] = .35
         mt.append(d); mi[n] = len(mt) - 1; return mi[n]
-    turn = lambda a: np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1).astype(np.float32); kids = []
+    idn = {}; turn = lambda a: np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1).astype(np.float32); kids = []
     for node_, (piv, L) in groups.items():
         pr = []
         for mat, V, N, UV, UV1, C, T in L:
             c = np.column_stack([np.clip(C * 255 + .5, 0, 255), np.full(len(C), 255)]).astype(np.uint8); uv = UV.astype(np.float32).copy(); uv[:, 1] = 1 - uv[:, 1]; it = np.uint16 if len(V) < 65535 else np.uint32
             pr.append(dict(attributes=dict(POSITION=acc(turn(V - np.array(piv)), 5126, 'VEC3', 34962, True), NORMAL=acc(turn(N), 5126, 'VEC3', 34962), TEXCOORD_0=acc(uv, 5126, 'VEC2', 34962), TEXCOORD_1=acc((np.clip(UV1, 0, 1) * 65535).astype(np.uint16), 5123, 'VEC2', 34962, norm=True), COLOR_0=acc(c, 5121, 'VEC4', 34962, norm=True)), indices=acc(T.ravel().astype(it), 5123 if it is np.uint16 else 5125, 'SCALAR', 34963), material=material(mat)))
-        me.append(dict(name=f'{name}_{node_}', primitives=pr)); p = piv; nd.append(dict(name=node_, mesh=len(me) - 1, translation=[p[0], p[2], -p[1]])); kids.append(len(nd) - 1)
+        me.append(dict(name=f'{name}_{node_}', primitives=pr)); q = groups[par[node_]][0] if par.get(node_) in groups else (0, 0, 0); p = np.subtract(piv, q); nd.append(dict(name=node_, mesh=len(me) - 1, translation=[float(p[0]), float(p[2]), float(-p[1])])); idn[node_] = len(nd) - 1
+    for n_, i in idn.items():
+        if par.get(n_) in idn: nd[idn[par[n_]]].setdefault('children', []).append(i)
+        else: kids.append(i)
     cnt = {}
     for sx, sy, sz, x, y, z, n_ in cols:
         cnt[n_] = cnt.get(n_, 0) + 1; piv = groups.get(n_, ((0, 0, 0),))[0]; v = np.array([(a * sx / 2, b * sy / 2, c * sz) for a in (-1, 1) for b in (-1, 1) for c in (0, 1)]) + (x, y, z) - np.array(piv); T = np.array([(0, 1, 3), (0, 3, 2), (4, 6, 7), (4, 7, 5), (0, 4, 5), (0, 5, 1), (2, 3, 7), (2, 7, 6), (0, 2, 6), (0, 6, 4), (1, 5, 7), (1, 7, 3)], np.uint16)
@@ -376,7 +380,7 @@ def build(name, preview=True, export=True, keep=False, reset=True):
         L = []
         for m in dict.fromkeys(p['mat'] for p in P if p['node'] == n):
             ps = [p for p in P if p['node'] == n and p['mat'] == m]; o = np.cumsum([0] + [len(p['V']) for p in ps]); V, N, UV = [np.concatenate([p[k] for p in ps]) for k in ('V', 'N', 'UV')]; T = np.concatenate([p['T'] + q for p, q in zip(ps, o)]); A = np.concatenate([np.full((len(p['V']), 2), (p['tone'], p['rt'])) for p in ps]); i, T = weld(V, N, UV, T); L.append([m, V[i], N[i], UV[i], A[i], T])
-        G[n] = L; o = np.cumsum([0] + [len(q[1]) for q in L]); ob.append(('b_' + n, np.concatenate([q[1] for q in L]) + off[n], np.concatenate([q[2] for q in L]), np.concatenate([q[5] + k for q, k in zip(L, o)])))
+        G[n] = L; o = np.cumsum([0] + [len(q[1]) for q in L]); ob.append(('b_' + n, np.concatenate([q[1] for q in L]) + off[n], np.concatenate([q[2] for q in L]), np.concatenate([q[5] + k for q, k in zip(L, o) if q[0] not in ('decal', 'glass', 'window_lit')] or [np.zeros((0, 3), int)])))
     nt = sum(len(q[5]) for L in G.values() for q in L); R = _bake(ob, opt.get('floor', True), 18 if nt > 2e5 else 36); groups = {}; objs = []; allV = np.concatenate([q[1] for L in G.values() for q in L]); lo, hi = allV.min(0), allV.max(0)
     for n in nodes:
         k = 0; out = []
@@ -384,8 +388,8 @@ def build(name, preview=True, export=True, keep=False, reset=True):
         groups[n] = (S.nodes[n], out)
         if preview or keep: o = np.cumsum([0] + [len(q[1]) for q in out]); objs.append(_obj(n, *[np.concatenate([q[i] for q in out]) for i in (1, 2, 3)], np.concatenate([q[6] + k for q, k in zip(out, o)]), np.concatenate([np.full(len(q[6]), i) for i, q in enumerate(out)]), [bmat(q[0]) for q in out], np.concatenate([q[5] for q in out])))
     if export:
-        d = hi - lo; c = S.cols or ([(d[0], d[1], d[2], (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2], 'body')] if opt.get('col', True) else []); os.makedirs(OUT, exist_ok=True); f = os.path.join(OUT, name + '.glb'); write_glb(f, name, groups, c, S.anch)
-        mv = [n for n in nodes if n != 'body']; catalog(dict(name=name, file=f'furniture/{name}.glb', size=[round(float(x), 3) for x in d], tris=int(nt), tags=tags, sockets={k: [round(float(x), 3) for x in p] for k, p in S.anch.items()}, moving={n: [round(float(x), 3) for x in S.nodes[n]] for n in mv}, notes=notes)); print(f'ASSET {name} {nt} tris {np.round(d, 2)} {os.path.getsize(f) // 1024} KB', flush=True)
+        d = hi - lo; c = S.cols or ([(d[0], d[1], d[2], (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2], 'body')] if opt.get('col', True) else []); os.makedirs(OUT, exist_ok=True); f = os.path.join(OUT, name + '.glb'); write_glb(f, name, groups, c, S.anch, S.par)
+        mv = [n for n in nodes if n != 'body']; catalog(dict(name=name, file=f'furniture/{name}.glb', size=[round(float(x), 3) for x in d], tris=int(nt), tags=tags, sockets={k: [round(float(x), 3) for x in p] for k, p in S.anch.items()}, moving={n: dict(pivot=[round(float(x), 3) for x in S.nodes[n]], **({'parent': S.par[n]} if n in S.par else {})) for n in mv}, notes=notes)); print(f'ASSET {name} {nt} tris {np.round(d, 2)} {os.path.getsize(f) // 1024} KB', flush=True)
     if preview: shoot(name, objs, lo, hi, opt.get('views', ((-.7, -1.6, .55),)), opt)
     return (objs, lo, hi) if keep else objs
 def shoot(name, objs, lo, hi, views, opt={}, size=(900, 640), samples=28, room=True, expo=0.):

@@ -205,7 +205,7 @@ def floral(cs, n=5, seed=3, s=.03):
     return f
 
 def job_oak(): wood('w_oak', {'oak': ('8a5526', 'd09a56', {}), 'oak_dark': ('4a2a14', '93603a', {}), 'oak_black': ('1f1410', '45301f', {})}, spacing=.0030, porous=1., flecks=.6, seed=1)
-def job_walnut(): wood('w_fine', {'walnut': ('4a2c1a', '94643f', {}), 'mahogany': ('5a2114', 'a4512c', {}), 'cherry': ('7a3b1e', 'bd7443', {}), 'ebony': ('120d0b', '2c211c', {}), 'maple': ('b98a52', 'e6c48c', dict(grime=.7))}, spacing=.0042, porous=.45, seed=2, gloss=.27, figure=1.2)
+def job_walnut(): wood('w_fine', {'walnut': ('4a2c1a', '94643f', {}), 'mahogany': ('4c2316', '96542f', {}), 'cherry': ('7a3b1e', 'bd7443', {}), 'ebony': ('120d0b', '2c211c', {}), 'maple': ('b98a52', 'e6c48c', dict(grime=.7))}, spacing=.0042, porous=.45, seed=2, gloss=.27, figure=1.2)
 def job_pine(): wood('w_pine', {'pine': ('b27638', 'e9c48a', dict(grime=.9)), 'pine_old': ('7d5632', 'b88c5a', dict(grime=1.))}, spacing=.0040, porous=0., seed=3, gloss=.5, knots=16, figure=1.3)
 def job_rough(): wood('w_rough', {'rough': ('77593a', 'b3946a', dict(grime=1., scr=.3)), 'grey': ('5f574d', 'a59b8b', dict(grime=.8, scr=.3)), 'char': ('16120f', '3a312a', dict(grime=.8, scr=.3))}, spacing=.0042, porous=.1, seed=4, gloss=.74, rough_sawn=1., knots=14)
 def job_pwood(): painted_wood('p_wood', {'pw_cream': ('e6dcc0', 'a9b39a'), 'pw_white': ('ece8dc', 'c9bfa4'), 'pw_green': ('6d8268', 'd3cbb0'), 'pw_dkgreen': ('2f4636', '8f9a80'), 'pw_blue': ('6f8a94', 'd9d2bb'), 'pw_red': ('8a2f22', 'c9a57a'), 'pw_brown': ('5c3d28', 'a98c66'), 'pw_grey': ('8f918b', 'd3cbb0'), 'pw_black': ('25211e', '6d4326')})

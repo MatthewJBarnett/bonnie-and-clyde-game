@@ -88,7 +88,7 @@ def level(c, target, sat=1.):
 class Geo:
     def __init__(s, name):
         n0 = next((q for q in (N, 4096, 2048, 1024, 512) if q >= N and os.path.exists(os.path.join(GEO, f'{name}_{q}.npz'))), N); f = os.path.join(GEO, f'{name}_{n0}.npz')
-        if not os.path.exists(f): import subprocess; subprocess.run([os.path.join(ROOT, 'tools', 'blender.sh'), os.path.join(ROOT, 'assets-src/materials/geo.py'), str(N), name], check=True, stdout=subprocess.DEVNULL)
+        if not os.path.exists(f): import subprocess; subprocess.run([__import__('sys').executable, os.path.join(ROOT, 'assets-src/materials/geo.py'), str(N), name], check=True, stdout=subprocess.DEVNULL)
         d = dict(np.load(f)); global W
         if n0 > N:
             k = n0 // N

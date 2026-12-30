@@ -47,7 +47,7 @@ def neon_board(p, t, color='neon_red'):
     h = .42 if len(t) < 14 else .34; W = len(t) * h * .62 * 1.36 + .4; x, z = W / 2, h / 2 + .16; p.box(-x, x, -.16, 0, -z, z, 'metal_trim', .012); neon_text(p, t, 0, -.161, -h / 2, h, color); B = _round(A([(-x + .06, -z + .06), (-x + .06, z - .06), (x - .06, z - .06), (x - .06, -z + .06), (-x + .06, -z + .06)]), .09); p.tube(np.c_[B[:, 0], np.full(len(B), -.195), B[:, 1]], .008, 'neon_blue' if color == 'neon_red' else 'neon_red', 8, caps=False); p.ucx(-x, x, -.2, 0, -z, z); p.socket('light', 0, -.4, 0)
 def carved(p, t, slot='stone_dark'):
     """Letters for stone and stucco walls. Origin at the middle of the line on the wall."""
-    letters(p, t.replace('U', 'V') if 'COURT' in t else t, 0, 0, -.16, .32, slot, .025, 'book' if 0 else 'serif', .16)
+    letters(p, t.replace('U', 'V') if 'COURT' in t else t, 0, 0, -.16, .32, slot, .025, 'serif', .16)
 def roof_letters(p, t, h=1.3):
     """Sheet-metal letters with bulbs on a frame. Origin on the roof, front to -Y."""
     adv = h * .80; W = adv * len(t); k = h / 6
@@ -73,7 +73,7 @@ for i, t in enumerate(NEON):
     s = slug(t); c = ('neon_red', 'neon_blue', 'neon_gold', 'neon_red', 'neon_green')[zlib.crc32(t.encode()) % 5]; e = INDEX.setdefault(t, {}); e['blade_neon'] = f'blade_{s}'; e['neon'] = f'neon_{s}'; piece(e['blade_neon'], 'sign', 'neon', meta=dict(text=t), t=t, color=c)(blade); piece(e['neon'], 'sign', 'neon', meta=dict(text=t), t=t, color=c)(neon_board)
 for t in ('DISPATCH', 'ON THE AIR', 'HOTEL', 'PALACE'): INDEX[t]['roof'] = f'roofletters_{slug(t)}'; piece(INDEX[t]['roof'], 'sign', 'rooftop', meta=dict(text=t), t=t)(roof_letters)
 for n, c in CELLS.items():
-    def dec(p, c=c): u, v, w, h = c['uv']; W = c['metres']; H = W * h / w; face(p, -W / 2, W / 2, -H if 0 else -H / 2, H / 2, -.010, 'decals', (u, 1 - v - h, w, h))
+    def dec(p, c=c): u, v, w, h = c['uv']; W = c['metres']; H = W * h / w; face(p, -W / 2, W / 2, -H / 2, H / 2, -.010, 'decals', (u, 1 - v - h, w, h))
     piece(f'decal_{n}', 'decal', 'gold' if n.startswith(('gold', 'num')) else 'poster' if n.startswith(('poster', 'bill')) else 'advert' if n.startswith('ad_') else 'dirt', notes='Middle of the picture; float it on the wall')(dec)
 def blank_board(p, w=2.5, h=.6): x, z = w / 2, h / 2; p.box(-x, x, -.05, 0, -z, z, 'trim', .003, grain=0); p.sweep([(-x, -.05, -z), (-x, -.05, z), (x, -.05, z), (x, -.05, -z)], [(-.02, 0), (-.01, .014), (.01, .022), (.02, .014), (.02, -.05), (0, -.05)], 'door_paint', closed=True, up=UPY)
 piece('sign_board', 'sign', notes='Empty 2.5 x 0.6 m board for names that have no sign yet')(blank_board)

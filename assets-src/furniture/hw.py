@@ -91,8 +91,8 @@ def sack(m='burlap', w=.46, d=.28, h=.62, print_=None, full=1., seed=0):
     def prof(v): return np.interp(v, [0, .03, .12, .4, .75, .86, .90, .94, 1], [.60, .86, 1.02, 1.06, .95, .55, .24, .27, .42])
     def f(u, v): a = 2 * pi * u; c, s = np.cos(a), np.sin(a); e = .62; k = prof(v); g = np.clip((v - .7) / .2, 0, 1); q = 1 + .10 * g * np.sin(a * 11 + seed); return (np.sign(c) * np.abs(c) ** e * w / 2 * k * q, np.sign(s) * np.abs(s) ** e * d / 2 * k * q, h * v * (1 - .05 * np.cos(a) * g))
     with warp(lambda P: W2(W(P))):
-        surf(m, f, 84, 34, w * 2.4, h, wrapu=True); tube('rope', [(w * .125 * cos(t / 24 * 2 * pi), d * .13 * sin(t / 24 * 2 * pi), h * .90) for t in range(24)], .005, 8, closed=True)
-        if print_: a0, a1 = -.5 * pi - .72, -.5 * pi + .72; p = lambda u, v: f((a0 + (a1 - a0) * u) / (2 * pi) % 1, .12 + .58 * v); surf('x', lambda u, v: tuple(q * 1.008 for q in p(u, v)), 24, 14, 1, 1, print_=(PRN[print_]['atlas'], print_))
+        surf(m, f, 120, 50, w * 2.4, h, wrapu=True); tube('rope', [(w * .125 * cos(t / 24 * 2 * pi), d * .13 * sin(t / 24 * 2 * pi), h * .90) for t in range(24)], .005, 8, closed=True)
+        if print_: a0, a1 = -.5 * pi - .85, -.5 * pi + .85; p = lambda u, v: f((a0 + (a1 - a0) * u) / (2 * pi) % 1, .12 + .58 * v); surf('x', lambda u, v: tuple(q + o_ for q, o_ in zip(p(u, v), (.004 * np.cos(a0 + (a1 - a0) * u), -.0045, 0))), 60, 40, 1, 1, print_=(PRN[print_]['atlas'], print_))
 def crate(w=.5, d=.32, h=.28, m='pine', stencil=True, slats=3):
     for s in (-1, 1):
         for i in range(2): box(m, (.018, d - .02, h / 2 - .003), (s * (w / 2 - .012), 0, i * h / 2 + .001), .0015, 'y')

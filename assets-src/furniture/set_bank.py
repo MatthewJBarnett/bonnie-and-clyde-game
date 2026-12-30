@@ -3,7 +3,8 @@ from hw import *
 def _():
     W, H, cz, k = 2.9, 2.6, 1.07, 1.08; R = lambda r: r * k
     def sq(u, v): a = 2 * pi * u; c, s = np.cos(a), np.sin(a); q = 1 / np.maximum(np.abs(c), np.abs(s)); X = np.clip(c * q * 1.54, -W / 2, W / 2); Z = np.clip(s * q * 1.54, -cz, H - cz); return (c * R(1.02) * (1 - v) + X * v, 0 * u, cz + s * R(1.02) * (1 - v) + Z * v)
-    surf('pm_vault', sq, 128, 10, 7, .5, wrapu=True, uvp=(0, 2)); box('pm_vault', (W, .5, H), (0, .2505, 0), .004, skip='f')
+    def sq2(u, v): a = 2 * pi * u; c, s = np.cos(a), np.sin(a); q = 1 / np.maximum(np.abs(c), np.abs(s)); return c * R(.80) * (1 - v) + np.clip(c * q * 1.54, -W / 2, W / 2) * v, 0 * u, (cz + s * R(.80)) * (1 - v) + np.clip(cz + s * q * 1.54, 0, H) * v
+    surf('pm_vault', sq, 128, 10, 7, .5, wrapu=True, uvp=(0, 2)); box('pm_vault', (W, .5, H), (0, .2505, 0), .004, skip='fk'); surf('pm_vault', lambda u, v: tuple(np.asarray(q) * k_ + o_ for q, k_, o_ in zip(sq2(u, v), (1, 0, 1), (0, .5, 0))), 128, 10, 7, .5, wrapu=True, uvp=(0, 2), flip=True)
     # riveted cover strips, plinth and cornice
     for s in (-1, 1):
         box('steel_bright', (.14, .035, H - .30), (s * (W / 2 - .07), -.0175, .16), .006); [rivet('steel_bright', .017, (s * (W / 2 - .07 + q * .045), -.035, .24 + i * .155)) for i in range(14) for q in (-1, 1)]

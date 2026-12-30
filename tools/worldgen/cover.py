@@ -42,7 +42,8 @@ def fences(F, H, block):
 
 def make(H, net, rail, rv, L, pad_d, pad_i, road, ditch, rail_d, paths, bridges, m, extra, log):
     """road: metres outside the carriageway and pavement. ditch: depth of the ditch of the nearest road."""
-    n = geo.N; one = lambda w, s, **k: num.fbm(n, 1., geo.HALF, w, s, **k); gz, gx = np.gradient(H); slope = np.hypot(gx, gz).astype(np.float32); del gx, gz; soft = gaussian_filter(slope, 3)
+    n = geo.N; half = lambda a: a.astype(np.float16)                                       # half precision: 25 million samples times forty masks
+    one = lambda w, s, **k: half(num.fbm(n, 1., geo.HALF, w, s, **k)); gz, gx = np.gradient(H); slope = np.hypot(gx, gz).astype(np.float32); del gx, gz; soft = half(gaussian_filter(slope, 3)); slope = half(slope); road, ditch, rail_d, pad_d = map(half, (road, ditch, rail_d, pad_d))
     g = (-geo.HALF + np.arange(n)).astype(np.float32); X, Z = np.broadcast_to(g[None], (n, n)), np.broadcast_to(g[:, None], (n, n))
     RD = np.full((n, n), 1e9, np.float32); RT = np.zeros((3, n, n), np.float32); kinds = {'red': 0, 'brown': 1, 'green': 2, 'bayou': 3}
     for r in rv: c = r['line']; num.stamp(RD, RT, c[:, :2].astype(np.float32), np.stack([c[:, 2], c[:, 3], np.full(len(c), kinds[r['color']])], 1).astype(np.float32), geo.HALF, 1., 75)
@@ -51,7 +52,7 @@ def make(H, net, rail, rv, L, pad_d, pad_i, road, ditch, rail_d, paths, bridges,
     for l in geo.LAKES:
         R = int(max(l['rx'], l['rz']) * 1.35 + 40); i, j = int(l['z'] + geo.HALF), int(l['x'] + geo.HALF); s = np.s_[max(0, i - R):i + R, max(0, j - R):j + R]; e = (terrain.ellipse(l, X[s], Z[s]) - 1) * (l['rx'] + l['rz']) / 2; q = e < (30 if l.get('swamp') else 3); lev[s] = np.where(q, np.maximum(lev[s], l['level']), lev[s]); lk[s] = np.minimum(lk[s], e); colr[s] = np.where(e < 25, kinds[l['color']], colr[s])
         if l.get('swamp'): sw[s] = np.maximum(sw[s], ss(38, 0, e))
-    shore = np.minimum(np.maximum(RD - RT[1], -20) + (RD > 1e8) * 1e3, lk); wet = lev - H; water = (wet > .02) & (shore < 6 + 30 * (sw > 0)); 
+    shore = np.minimum(np.maximum(RD - RT[1], -20) + (RD > 1e8) * 1e3, lk); shore = half(shore); wet = half(np.maximum(lev - H, -99)); lev = half(lev); del lk; water = (wet > .02) & (shore < 6 + 30 * (sw > 0)); 
     td = np.full((n, n), 1e9, np.float32); [num.stamp(td, np.zeros((0, n, n), np.float32), e['pts'][:, :2].astype(np.float32), np.zeros((len(e['pts']), 0), np.float32), geo.HALF, 1., 75) for e in net.edges if e.get('town')]; town = td < 47 + 26 * one(48, 208, octaves=4); del td
     pdist = np.full((n, n), 1e9, np.float32); [num.stamp(pdist, np.zeros((0, n, n), np.float32), p['pts'][:, :2].astype(np.float32), np.zeros((len(p['pts']), 0), np.float32), geo.HALF, 1., 5) for p in paths]
     on_lot = pad_d < .5; taken = (road < 5) | (rail_d < 7) | (shore < 9) | (pad_d < 6) | town | (np.hypot(X - 1565, Z + 1612) < 95) 
@@ -59,11 +60,11 @@ def make(H, net, rail, rv, L, pad_d, pad_i, road, ditch, rail_d, paths, bridges,
     F = fields(H, soft, taken, m, log); crop = np.zeros((n, n), np.uint8); Fence = fences(F, H, ((road < 3.2) | (rail_d < 6) | (shore < 4) | (pad_d < 1.5) | town | (soft > .4)).astype(np.float32))
     for f in F: s = np.s_[int(f['z0'] + geo.HALF) + 1:int(f['z1'] + geo.HALF), int(f['x0'] + geo.HALF) + 1:int(f['x1'] + geo.HALF)]; crop[s] = CV[f['crop']] + (ROWS_EW if f['ew'] else 0)
     crop[(road < 4.5) | (rail_d < 7) | (shore < 7) | (pad_d < 4) | (soft > .22)] = 0; base = crop & 63; log('paint')
-    n1, n2, n3 = one(90, 201, octaves=5), one(26, 202, octaves=4), one(230, 203, octaves=4); clear = ss(-.05, .32, n3 + .35 * n1)
-    farm = base > 0; open_ = farm | on_lot | (road < 2.2) | (rail_d < 5) | water
+    n1, n2, n3 = one(90, 201, octaves=5), one(26, 202, octaves=4), one(230, 203, octaves=4)
+    oak = pine = rip = grove = None; farm = base > 0; open_ = farm | on_lot | (road < 2.2) | (rail_d < 5) | water
     oak = m['ozark'] * ss(-.42, -.08, n3 + .3 * n1); pine = m['east'] * (1 - m['ozark']) * ss(-.38, -.02, n3 * .9 + .35 * n1); rip = ss(34, 6, shore) * (shore > -1) * (1 - .92 * m['dust']) * ss(-.45, .1, n1 + .25); grove = ss(.24, .42, n3 + .25 * n1) * (1 - m['ozark']) * (1 - m['east']) * (1 - m['dust']) * (1 - .6 * m['plains'])
-    for a in (oak, pine, rip, grove): a *= ~open_ * ss(1.5, 7, road) * ss(0, 5, pad_d) * np.where(town, .12, 1)
-    rocky = ss(.62, 1.0, slope + .18 * n2) * np.clip(m['ozark'] + m['west'] + .25, 0, 1); q = np.hypot((X - 1565) / 1.25, Z + 1612) < 84; rocky = np.where(q, .92, rocky); mesa = np.zeros((n, n), np.float32)
+    clear_of = half(~open_ * ss(1.5, 7, road) * ss(0, 5, pad_d) * np.where(town, np.float32(.12), np.float32(1))); oak, pine, rip, grove = (half(a * clear_of) for a in (oak, pine, rip, grove)); del clear_of, open_
+    rocky = ss(.62, 1.0, slope + .18 * n2) * np.clip(m['ozark'] + m['west'] + .25, 0, 1); q = np.hypot((X - 1565) / 1.25, Z + 1612) < 84; rocky = half(np.where(q, np.float32(.92), rocky)); mesa = np.zeros((n, n), np.float32)
     for x, z, r, h in geo.MESAS: mesa = np.maximum(mesa, ss(1.5, .9, np.hypot(X - x, Z - z) / r))
     del RD, RT; W = np.zeros((len(LAYERS), n, n), np.uint16); LI = {k: i for i, k in enumerate(LAYERS)}
     def over(k, a): num.paint(W, LI[k], np.asarray(a, np.float32))

@@ -90,7 +90,7 @@ class Scene:
         for node, me, o, slots in ms:
             names = []
             for q in slots: q2 = (swap or {}).get(M[q].get('group') or q, (swap or {}).get(q, q)) if (swap or {}) else q; q2 = q2 if q2 in M else q; names.append((q2, (tint or {}).get(q2)))
-            k = f'{me.name}|{names}'; m2 = bpy.data.meshes.get(k[:60]) if 0 else s.cache.get(k)
+            k = f'{me.name}|{names}'; m2 = s.cache.get(k)
             if m2 is None:
                 m2 = me.copy(); ix = np.empty(len(me.polygons), 'i4'); me.polygons.foreach_get('material_index', ix); m2.materials.clear()
                 for a, t in names: m2.materials.append(material(a, t, s.night))

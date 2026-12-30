@@ -14,6 +14,9 @@ PORT=7777
 if [ -z "${MAP:-}" ]; then
 	if [ -f Content/Generated/World/BC_World.umap ]; then MAP=/Game/Generated/World/BC_World; else MAP=/Game/Generated/Sandbox/L_Sandbox; fi
 fi
+# The test map names the stand-in's game mode, so ours is asked for. BCSANDBOX=1 keeps the stand-in.
+RULES=""
+case "$MAP" in *L_Sandbox*) [ -n "${BCSANDBOX:-}" ] || RULES="?game=/Script/BCOnline.BCOnlineGameMode" ;; esac
 [ "$PLAYERS" -ge 1 ] && [ "$PLAYERS" -le 6 ] || { echo "1 to 6 players" >&2; exit 2; }
 EDITOR=""
 for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.8" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
@@ -31,14 +34,14 @@ start() { # number, address and options
 	local n=$1 address=$2 column=$(( ($1 - 1) % 3 )) row=$(( ($1 - 1) / 3 ))
 	# Every machine delays what it sends by half the round trip. Smaller windows and low quality, so that several fit on one graphics card.
 	"$EDITOR" "$PROJECT" "$address" -game -windowed -ResX=800 -ResY=450 -WinX=$((column * 810 + 10)) -WinY=$((row * 500 + 40)) \
-		-PktLag=$((ROUNDTRIP / 2)) -PktLoss="$LOSS" -port=$PORT -nosplash -log="bc_player_$n.log" -abslog="$PWD/Saved/Logs/bc_player_$n.log" \
+		-PktLag=$((ROUNDTRIP / 2)) -PktLoss="$LOSS" -port=$PORT -nosplash -bcplay -log="bc_player_$n.log" -abslog="$PWD/Saved/Logs/bc_player_$n.log" \
 		-ExecCmds="BC.Graphics 0,r.SetRes 800x450w,stat net" >/dev/null 2>&1 &
 	PIDS+=($!)
 	echo "player $n: process $!, ${CAST[$((n - 1))]}"
 }
 
 rm -f Saved/Logs/bc_player_1.log
-start 1 "$MAP?listen?Cast=${CAST[0]}"
+start 1 "$MAP?listen$RULES?Cast=${CAST[0]}"
 HOST=${PIDS[0]}
 if [ "$PLAYERS" -gt 1 ]; then
 	echo "Waiting for the host to open the map"

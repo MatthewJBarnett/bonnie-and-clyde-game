@@ -1,6 +1,6 @@
 """Heavyweight steel coach and railway post office / baggage car, both with interiors."""
 from parts import *
-OL = (.155, .185, .125)
+define('backhead', tex.steel, color=(.17, .165, .16), rust=.14, dust=.3, rough=.55, seed=109)
 define('pullman', tex.steel, color=(.16, .195, .135), rust=.08, dust=.38, rough=.42, seed=121, S=2.)
 define('carroof', tex.steel, color=(.17, .165, .16), rust=.15, dust=.6, rough=.7, seed=123, S=2.)
 define('mahog', tex.boards, k=6, S=.9, paint=None, wood=(.33, .17, .09), dust=.05, gap=.002, rough=.38, seed=125, strength=.4)
@@ -65,10 +65,9 @@ def leaf(b, name, hinge, u, w, h, z0, glass=True, key='mahog'):
 def seat(b, x, y, z, w=1.05, f=1):
     """Walkover coach seat for two facing f (-1 = -Y)."""
     b.at(x, y, z); b.mat('plush'); b.box((0, 0, .40), (w, .50, .13), ch=.045); b.push(Matrix.Translation((0, -f * .23, .46)) @ Matrix.Rotation(f * .17, 4, 'X')); b.box((0, 0, .28), (w, .12, .56), ch=.05); [b.mat('mahog').box((0, 0, .575), (w - .1, .07, .03), ch=.012)]; b.mat('nickel').tube([(-w / 2 + .02, 0, .56), (-w / 2 + .05, 0, .61), (-w / 2 + .16, 0, .60)], .010); b.pop()
-    b.mat('mahog').box((0, 0, .315), (w - .02, .48, .05)); b.mat('backhead2')
+    b.mat('mahog').box((0, 0, .315), (w - .02, .48, .05)); b.mat('backhead')
     for s in (-1, 1): b.prism([(-.2, 0), (.2, 0), (.05, .06), (.05, .24), (.18, .30), (-.18, .30), (-.05, .24), (-.05, .06)], (s * (w / 2 - .06), 0, 0), Y, Z, .03); b.box((s * (w / 2 - .01), 0, .58), (.045, .42, .035), ch=.012); b.tube([(s * (w / 2 - .01), .16, .42), (s * (w / 2 - .01), .17, .57)], .013)
     b.pop()
-define('backhead2', tex.steel, color=(.17, .165, .16), rust=.14, dust=.3, rough=.55, seed=109)
 def lampc(b, y, z):
     b.mat('brass').lathe([(.09, 0), (.08, -.03), (.02, -.05), (.018, -.12), (.06, -.14)], (0, y, z), Z, seg=16); b.mat('lamp').lathe([(.06, -.14), (.12, -.20), (.10, -.27), (0, -.31)], (0, y, z), Z, seg=16); b.empty(f'light_{int(round(y * 10)) + 200}', (0, y, z - .3))
 def coach(b):

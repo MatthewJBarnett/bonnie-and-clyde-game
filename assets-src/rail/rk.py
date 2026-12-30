@@ -13,19 +13,19 @@ def lerp(a, b, t): return a + (b - a) * t
 
 # ------------------------------------------------------------------ materials
 DEFS = {}                                      # key -> (maker, kwargs, normal strength)
-META = {}; KINDS = dict(boards='wood', timber='wood', shingle='wood', steel='metal', rusty='metal', bare='metal', corrugated='metal', concrete='stone', brick='stone', gravel='stone', cloth='cloth'); CHIP = dict(wood=(.36, .30, .23), metal=(.30, .17, .10), stone=(.5, .48, .45), cloth=(.5, .46, .38))
+SMALL = set('leather safe_black cream lino mahog mahog2 letter nickel brass rod rod2 bare railtop blackp rubber backhead cabgreen white redp yellowp'.split()); META = {}; KINDS = dict(boards='wood', timber='wood', shingle='wood', steel='metal', rusty='metal', bare='metal', corrugated='metal', concrete='stone', brick='stone', gravel='stone', cloth='cloth'); CHIP = dict(wood=(.36, .30, .23), metal=(.30, .17, .10), stone=(.5, .48, .45), cloth=(.5, .46, .38))
 DUSTL = (.33, .25, .165)
 def define(key, maker, strength=1., name=None, chip=None, grime=1., **kw): DEFS[key] = (maker, kw, strength, name or key, chip, grime)
 def _tex(key):
     """Writes T_<key>_BC/N/ORM.jpg (normal is DirectX, green down) once per recipe."""
-    maker, kw, st, *_ = DEFS[key]; os.makedirs(TEX, exist_ok=True); kw = dict(kw); kw['n'] = max(kw.get('n', 0), 2048) if maker is not tex.cloth else 1024; h0 = hashlib.md5(f'{maker.__name__}{sorted(kw.items())}{st}v3'.encode()).hexdigest(); jf = os.path.join(kit.ROOT, '.tmp', 'rail', key + '.json'); fs = [os.path.join(TEX, f'T_{key}_{x}.jpg') for x in ('BC', 'ORM', 'N')]
+    maker, kw, st, *_ = DEFS[key]; os.makedirs(TEX, exist_ok=True); kw = dict(kw); kw['n'] = 1024 if maker is tex.cloth or key in SMALL else 2048; h0 = hashlib.md5(f'{maker.__name__}{sorted(kw.items())}{st}v4'.encode()).hexdigest(); jf = os.path.join(kit.ROOT, '.tmp', 'rail', key + '.json'); fs = [os.path.join(TEX, f'T_{key}_{x}.jpg') for x in ('BC', 'ORM', 'N')]
     if os.path.exists(jf) and all(map(os.path.exists, fs)):
         d = json.load(open(jf))
         if d['h'] == h0: return fs, d['S'], d['k'], d['avg']
     from PIL import Image
     c, r, m, h, S, k = maker(**kw); n = c.shape[0]; gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * n / S / 2 * st; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * n / S / 2 * st
     N = np.dstack([-gx, gy, np.ones_like(gx)]); N /= np.linalg.norm(N, axis=2, keepdims=True); ones = np.ones((n, n)); lo = (h - h.min()) / (np.ptp(h) + 1e-9)
-    for f, a in zip(fs, (c, np.dstack([np.clip(.55 + lo, 0, 1), np.clip(r, .04, 1) * ones, np.clip(m, 0, 1) * ones]), N * .5 + .5)): Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)[::-1]).save(f, quality=93, subsampling=0)
+    for f, a in zip(fs, (c, np.dstack([np.clip(.55 + lo, 0, 1), np.clip(r, .04, 1) * ones, np.clip(m, 0, 1) * ones]), N * .5 + .5)): Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)[::-1]).save(f, quality=90 if f.endswith('_N.jpg') else 87, subsampling=0 if f.endswith('_N.jpg') else 2)
     d = dict(h=h0, S=S, k=k, avg=[*[float(x) for x in (np.clip(c, 0, 1) ** 2.2).mean((0, 1))], float(np.mean(r)), float(np.mean(m))]); os.makedirs(os.path.dirname(jf), exist_ok=True); json.dump(d, open(jf, 'w')); return fs, S, k, d['avg']
 def mat(key):
     if key in bpy.data.materials: return bpy.data.materials[key]

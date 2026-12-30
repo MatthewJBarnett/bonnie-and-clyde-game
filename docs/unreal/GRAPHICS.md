@@ -39,7 +39,9 @@ Run `import build_all; build_all.run(['materials', 'import_art', 'stage'])`. Fro
 | `first_2.jpg` car | 2 | 1 | 1 | 2 | 1 | 1 | 3 | placeholder car; jagged edges on everything that moves; heads through the roof |
 | `clyde_in_game_face.jpg` | 3 | 1 | 1 | | 3 | 2 | 1 | dead eyes; chalky skin, nothing glows in the ear; angular brim; wide lens from too near |
 | `clyde_in_game_full.jpg` | 3 | 1 | 1 | 2 | 2 | 2 | 2 | hem and pockets crumpled; arms hang like a doll's; feet stand on the ground instead of in it |
-| `ten_faces.jpg` | 3 | 2 | 1 | 1 | 2 | 1 | 1 | see "Faces": drawn planes, one skin colour, rope hair, dry staring eyes |
+| **round seven**, `ten_faces.jpg` 12:00 | 3 | 3 | 2 | 1 | 3 | 2 | 3 | sunlit skin burnt out; blocky edge between sun and shade; hats with facets; eyes lost under brims |
+| **round seven**, `ten_lineup.jpg` | 3 | 3 | 1 | 2 | 2 | 3 | 3 | everybody stands differently now; Blanche is bald at ten steps; bare ground |
+| `ten_faces.jpg` before (10:25) | 3 | 2 | 1 | 1 | 2 | 1 | 1 | see "Faces": drawn planes, one skin colour, rope hair, dry staring eyes |
 | `ten_clothes.jpg` | 3 | 2 | 1 | 2 | 2 | 2 | 3 | clouds like mould on dark cloth (Floyd); stepped shadow on trousers; knees come through three skirts |
 | `ten_lineup.jpg` | 3 | 2 | 1 | 2 | 1 | 2 | 3 | ten silhouettes one knows at once, all standing like tin soldiers |
 | `two_real_characters.jpg` | 3 | 1 | 1 | 2 | 1 | 1 | 3 | undressed bodies on a billiard table |
@@ -55,7 +57,7 @@ Owner, 30 December 2026: "still too cartoonish. I want to approach photorealism.
 | Hair as thick ropes, hard hairline; strands through hats | material: each strip split into 7 hairs, roots and tips at different lengths, light through hair. Scalp hairs under a hat must be cut in the model | `M_BC_HairCards`, done |
 | One colour from ear to chin | material: blood in nose, cheeks, ears; paler forehead; dark lids; blue under the eye; shaved jaw (`Beard`, 0 to 1) | `M_BC_Skin`, done |
 | Lips too red with a cut edge | material: `LipCalm`; full lipstick needs 0 | done |
-| Plastic at half a metre | two sizes of pores that break the gloss, second highlight, oil on nose and forehead, down that lights up at the edge, more light through ears and nose | done |
+| Plastic at half a metre | two sizes of pores that break the gloss, second highlight, oil on nose and forehead, down at the edge, more light through ears and nose | in the engine since round seven |
 | No lines | drawn on the resting head: forehead, brows, corners of the eyes, bags, folds beside the mouth (`Age`, 0 to 1) | done; deep folds need shape |
 | Dry staring eyes | shadow of the upper lid, bright tear line, wet white | `M_BC_Eye`, done |
 | Wide lens from 60 cm | 85 mm from 1.6 m | portrait views, done |
@@ -67,6 +69,23 @@ Zones and lines find the face by the bones `eye_l` and `eye_r` in the GLB (`mate
 **Request P1, new wording, owner of `characters.py`:** in `instance_for`, for every kind: `made = mat.person(kind, folder + '/' + name, textures, colour, files, cast, source.get_name())`, with `files` = the person's GLB files and `cast` = True for `SourceArt/cast`; on an exception keep the simple masters. Optional scalars at the end: `Beard=.6` for Clyde and Floyd, `Age=.9` for Ma Barker, `LipCalm=0` for Blanche. As long as cloth uses the simple master, dust must be multiplied by 0.2 there.
 **Mould:** the stand-in spread dust in clouds of 14 cm at the same strength everywhere. `M_BC_Garment` puts it on shoulders, hats and the lowest 40 cm, as fine as flour; real stains only appear above 0.3.
 **Steps on trousers:** they follow the triangles where light grazes the cloth. `r.Shadow.Virtual.NormalBias=1.5` (default 0.5; Epic: higher values avoid artifacts on surfaces nearly parallel to the light). Not proven: try 0.5, 1.5 and 3 on the same view. If steps stay, the reduced levels are too coarse there (`-BCLod=0` tells).
+
+### After round seven
+People at last: ears let light through, hair is hair, folds beside the mouth, own stances, and the blue band on the horizon is gone. What I see now, and who has it:
+
+| Seen | Done in the materials, not seen yet | For others |
+|---|---|---|
+| Light under the skin ten times too wide | `profile()`: scale .1, .12 for skin, .04 for eyes, as found in the engine | |
+| Sunlit cheeks nearly white | paler than about 0.34 is pulled back; down gives a third of its veil | cast: base colour of the palest faces 15% darker |
+| Blocky edge between sun and shade | less spread at ears and nose. The cause is not proven | local, same view: `r.SSS.Burley.NumSamplesOverride 64`, then `r.SSS.Burley.MinGenerateMipsTileCount 0`, then `r.MegaLights.Allowed 0`. Tell us which one cures it |
+| Wax on St. Clair | second highlight never sharper than 0.24, half the sweat, less oil | cast: roughness picture with pores, not smooth patches |
+| Eyes black under brims | shadow of the lid 0.5 to 0.28, white less grey; test map lifts deep shade (local exposure .72) | BCEnvironment: `LocalExposureShadowContrastScale` .75 by day in `DrawPicture`, .85 at night |
+| Ripples on Nelson's cap | threads finer than a pixel fade out | if they stay, they are in his own picture: cast |
+| Hair gone after a few steps | strips close up when they get thin | `characters.py`: hair, brows and lashes keep at least half of their triangles in all levels. The material cannot bring back what the reduction has removed |
+| Hats with facets | none: this is the mesh | cast: crown and brim one more step of subdivision, smooth normals, thickness at the edge; hats out of the reduction above a quarter of the screen |
+| Gap behind the ear, collars that stand off, stepped hems, Blanche's shoulders | | cast, in this order: ear, shoulders, collars, hems |
+
+`M_BC_Foliage` crashed the editor: usage is now set as a property before anything is joined, and moving plants are built last. If the editor still dies on a master, the next `materials` run leaves that one out, says so, and builds the rest.
 
 ## Audit, by damage to the picture
 **1. Far haze is lit wrongly (every outdoor view).** `r.SupportSkyAtmosphereAffectsHeightFog` gives height fog the mean colour of the sky and no sunlight, so where fog is opaque a dark blue wall stands on the horizon. In the test map 0.8 degrees tall; `ABCEnvironmentRig::DrawFog` (`BCEnvironmentRig.cpp:658`) lets haze reach 600 m up, so there the wall would be about 5 degrees tall. *Done:* `r.SupportExpFogMatchesVolumetricFog=True`, Epic's "Support Exponential Fog Matches Volumetric Fog", so far fog scatters the sun like near fog. *Request E1.*

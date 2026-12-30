@@ -101,8 +101,8 @@ def women(style, seed=1, length=1., wave=.38, mess=.05, part=3.6):
     def fknot(P, t, n):
         x, y, z = P.T; top = ss(4., 8., z) * ss(-2., 5., y); d = nrm(knot - P); over = np.where((part - x) * s > 0, -s, s); return d + np.stack([over * .8 * top, 0 * x, 0 * x], 1)
     fl = fbob if knot is None else fknot; W = lambda P, t: wave * np.sin(P[:, 2] * 1.75 + .9 * np.sin(np.arctan2(P[:, 0], P[:, 1] - 6)) * 2)
-    for layer, (n, lo, w, cell, h) in enumerate(((700, -.05, .62, (0, 3), .15), (560, .15, .52, (1, 5), .60), (360, -.75, .18, (4, 7), .06), (120, .5, .34, (4, 7), .85))):
-        P, a = roots(n, seed + layer, lo, 99 if layer != 2 else .9)
+    for layer, (n, lo, w, cell, h) in enumerate(((700, -.05, .62, (0, 3), .15), (560, .15, .52, (1, 5), .60), (360, -.75, .18, (4, 7), .06), (120, .5, .34, (4, 7), .85), (420, .1, .60, (0, 2), .10))): # the last one closes the parting to a thin line
+        P, a = roots(n, seed + layer, lo, 99 if layer != 2 else .9, 0., None if layer != 4 else (lambda P: (np.abs(P[:, 0] - part) < 3.6) & (P[:, 2] > 5.5) & (P[:, 1] > -3)))
         if knot is None: th = np.abs(np.arctan2(P[:, 0], P[:, 1] - 6.2)); drop = P[:, 2] + (6.0 + 1.2 * (length - 1) * 6); L = np.clip(drop * 1.06 + 2.2 * ss(4, 8, P[:, 2]), 2.0, 22) * r.uniform(.86, 1.02, len(P))
         else: L = np.linalg.norm(knot - P, axis=1) * 1.12 * r.uniform(.9, 1.0, len(P)); L = np.where(L < 1.5, 1.5, L)
         body = 1.45 if knot is None else .95

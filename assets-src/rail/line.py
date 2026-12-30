@@ -30,12 +30,12 @@ def bed(b, L, n=5200, top=-.24, w=3.5, h=.42):
     import mathutils; nz = mathutils.noise.noise
     def z(x, y): a = abs(x); return top - max(0, a - 1.45) * .52 + nz(V((x * 2.5, y * 2.5, 1))) * .03 - (.03 if a < 1.35 else 0)
     b.mat('ballast').grid(lambda u, v: ((u - .5) * 2 * (w - .3), (v - .5) * L, max(z((u - .5) * 2 * (w - .3), (v - .5) * L) - .02, -.95)), 44, int(L * 6), wu=2 * w, wv=L); b.mat('stone')
-    for _ in range(n): x = b.r.uniform(-1, 1); x = x * (w - .35) if b.r.random() < .8 else b.r.uniform(-w, w); y = b.r.uniform(-L / 2 + .03, L / 2 - .03); stone(b, (x, y, max(z(x, y) + b.r.uniform(-.008, .02), -.93)), b.r.uniform(.020, .043))
-def track(b, L=10.): bed(b, L, 6500); ties(b, L, 18); [rail(b, s * (G + .036), -L / 2, L / 2, joint=(s * 2.4)) for s in (-1, 1)]; b.col((0, 0, -.45), (5., L, .55)); [b.col((s * (G + .036), 0, -.08), (.07, L, .16)) for s in (-1, 1)]
+    for _ in range(n): x = b.r.uniform(-1, 1); x = x * (w - .35) if b.r.random() < .8 else b.r.uniform(-w, w); y = b.r.uniform(-L / 2 + .03, L / 2 - .03); stone(b, (x, y, max(z(x, y) + b.r.uniform(-.012, .014), -.93)), b.r.uniform(.016, .036) if b.r.random() < .8 else b.r.uniform(.036, .048))
+def track(b, L=10.): bed(b, L, 15000); ties(b, L, 18); [rail(b, s * (G + .036), -L / 2, L / 2, joint=(s * 2.4)) for s in (-1, 1)]; b.col((0, 0, -.45), (5., L, .55)); [b.col((s * (G + .036), 0, -.08), (.07, L, .16)) for s in (-1, 1)]
 def track_open(b, L=10.): ties(b, L, 22, w=2.75, jitter=.4); [rail(b, s * (G + .036), -L / 2, L / 2, joint=(s * 2.4)) for s in (-1, 1)]; [b.mat('tie').box((s * 1.24, 0, -.13), (.2, L, .13), ch=.012) for s in (-1, 1)]; b.col((0, 0, -.27), (2.7, L, .2))
 def crossing(b):
     """Plank road crossing, 7 m of road, tops level with the rail."""
-    L = 7.2; bed(b, L, 3000); ties(b, L, 13); [rail(b, s * (G + .036), -L / 2, L / 2) for s in (-1, 1)]
+    L = 7.2; bed(b, L, 8000); ties(b, L, 13); [rail(b, s * (G + .036), -L / 2, L / 2) for s in (-1, 1)]
     for x0, x1 in ((-.60, .60), (-1.55, -.82), (.82, 1.55)):
         k = round((x1 - x0) / .24)
         for i in range(k): x = x0 + (i + .5) * (x1 - x0) / k; b.mat('tie').box((x, b.r.uniform(-.06, .06), -.045 + b.r.uniform(-.008, .003)), ((x1 - x0) / k - .012, L - .5, .085), ch=.012); [b.mat('railside').cyl((x + q * .06, y, -.004), (x + q * .06, y, .003), .014, seg=8) for q in (-1, 1) for y in (-2.9, -1, 1, 2.9)]

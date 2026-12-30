@@ -70,5 +70,76 @@
    ]
   }
  },
- "units": "cd/m2; exposure scale is 1 / (1.2 * 2^EV100), as in Unreal"
+ "units": "cd/m2; exposure scale is 1 / (1.2 * 2^EV100), as in Unreal",
+ "golden": {
+  "sun_altitude": 7,
+  "sun_azimuth_from_view": 11,
+  "EV100": 12,
+  "luminance_percentiles_1_10_50_90_99_cd_m2": [
+   1.147,
+   40.522,
+   248.796,
+   8789.009,
+   31961.512
+  ],
+  "mean_log_luminance": 371.657,
+  "points_cd_m2_and_colour": {
+   "road_near": [
+    435.902,
+    [
+     0.758,
+     0.802,
+     1.0
+    ]
+   ],
+   "left_wall": [
+    16.009,
+    [
+     0.299,
+     0.145,
+     1.0
+    ]
+   ],
+   "right_wall": [
+    273.022,
+    [
+     0.952,
+     0.992,
+     1.0
+    ]
+   ],
+   "white_ball": [
+    529.506,
+    [
+     0.889,
+     0.883,
+     1.0
+    ]
+   ],
+   "grey_ball": [
+    127.78,
+    [
+     0.848,
+     0.864,
+     1.0
+    ]
+   ],
+   "sky_12_degrees_up": [
+    11101.139,
+    [
+     1.0,
+     0.884,
+     0.669
+    ]
+   ],
+   "far_end_of_street": [
+    16486.363,
+    [
+     1.0,
+     0.665,
+     0.274
+    ]
+   ]
+  }
+ }
 }

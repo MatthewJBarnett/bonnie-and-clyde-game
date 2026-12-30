@@ -1,0 +1,144 @@
+#pragma once
+
+#include "BCGameFramework.h"
+#include "BCOnlineTypes.h"
+#include "GameplayTagContainer.h"
+#include "BCOnlineGameMode.generated.h"
+
+class ABCOnlineLink;
+struct FBCEvent;
+class UBCOnlineSubsystem;
+class UNetConnection;
+
+/** One place in the crew, as the server knows it. It outlives the connection. */
+struct FBCCrewPlace
+{
+	FString Id;
+	FString Key;
+	FString Name;
+	FString Address;
+	FName CastId;
+	int32 PlayerId = 0;
+	TWeakObjectPtr<APlayerController> Player;
+	TWeakObjectPtr<ABCOnlineLink> Link;
+	/** The character, also while somebody is away and the character module keeps it. */
+	TWeakObjectPtr<APawn> Person;
+	/** How the character module names a waiting character: see IBCPartyInterface::Reclaim. */
+	FString PartyKey;
+	FBCPlayerSave Save;
+	double JoinedAt = 0.0;
+	double AwayUntil = 0.0;
+	double CloseAt = 0.0;
+	double RestoreSince = 0.0;
+	double SeatUntil = 0.0;
+	/** New in the game: until then a place in the moving car of a friend is taken. */
+	double RideUntil = 0.0;
+	bool bHost = false;
+	bool bAway = false;
+	bool bWeakLine = false;
+	/** Leaving on purpose or removed: no place is kept. */
+	bool bLeaves = false;
+	/** Save still has to be put into the world. */
+	bool bRestore = false;
+	/** The save comes from a loaded game: sacks are in it, not lying in the world. */
+	bool bFromFile = false;
+};
+
+/**
+ * The host's side: who may come in, places kept for those who dropped out, saved games, and the copy of the world every guest holds.
+ * Set as the project's game mode by the module at start; see docs/unreal/online.md.
+ */
+UCLASS()
+class BCONLINE_API ABCOnlineGameMode : public ABCGameMode
+{
+	GENERATED_BODY()
+
+public:
+	ABCOnlineGameMode();
+
+	/** The player at the host's own machine, or a guest through the private line. False with a reason in words. */
+	bool ChangeCast(APlayerController* Player, FName CastId, FString& OutProblem);
+	/** The guest said goodbye. */
+	void PlayerLeaves(APlayerController* Player);
+	void Kick(int32 PlayerId, bool bBan);
+	void SetAccess(EBCJoinAccess NewAccess);
+	EBCJoinAccess GetAccess() const { return Access; }
+
+	/** Reads the whole world into the saved game and returns it. */
+	const FBCWorldSave& Capture();
+	bool SaveToDisk();
+	/** Starts the last copy to every guest. */
+	void BeginHandover();
+	void CancelHandover() { bHandover = false; }
+	/** Call until it is true. */
+	bool IsHandoverDone();
+	void SayFarewell(EBCFarewell Kind, const FString& Reason);
+
+	int32 CountGuests() const;
+	int32 CountPlaces() const { return Places.Num(); }
+	const FBCWorldSave& GetSave() const { return Game; }
+	/** For the console. */
+	void Describe(TArray<FString>& Out) const;
+
+	virtual void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
+	virtual void PreLogin(const FString& Options, const FString& Address, const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage) override;
+	virtual void PostLogin(APlayerController* NewPlayer) override;
+	virtual void Logout(AController* Exiting) override;
+	virtual void StartPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+protected:
+	virtual FString InitNewPlayer(APlayerController* NewPlayerController, const FUniqueNetIdRepl& UniqueId, const FString& Options, const FString& Portal = TEXT("")) override;
+	virtual FTransform FindSpawnTransform(const AController* NewPlayer, const AActor* StartSpot) const override;
+	virtual bool IsReturningPlayer(const FString& Options, const FUniqueNetIdRepl& UniqueId) const override;
+
+private:
+	void Watch();
+	void WatchLine(FBCCrewPlace& Place, double Now);
+	void Restore(FBCCrewPlace& Place, double Now);
+	void BringVehicles();
+	void OfferRides();
+	void OnMoneyMoved(const FBCEvent& Event);
+	/** Test maps have no traffic: something to drive, with the keys in it. */
+	void ParkTestCars();
+	void PublishCrew();
+	void SendTickets();
+	void MarkAway(FBCCrewPlace& Place);
+	/** Takes the character from a connection that is dead or replaced, and closes it. */
+	void Detach(FBCCrewPlace& Place);
+	void RemovePlace(int32 Index);
+	void StoreRecord(FBCCrewPlace& Place);
+	FString MakeUniqueName(const FString& Wanted, const FString& Id) const;
+	bool FindSafePlace(const AController* NewPlayer, FTransform& Out) const;
+	int32 FindPlace(const AController* Player) const;
+	int32 FindPlaceById(const FString& Id) const;
+	bool IsBanned(const FString& Id, const FString& Address) const;
+	double Now() const;
+	UBCOnlineSubsystem* GetOnline() const;
+
+	FBCWorldSave Game;
+	FString HostKey;
+	EBCJoinAccess Access = EBCJoinAccess::Solo;
+	bool bStarted = false;
+	bool bHandover = false;
+	bool bKeepOnDisk = false;
+	/** Ids of the crew after a change of host. */
+	TArray<FString> Expected;
+
+	/** A handful, in the order in which they came. */
+	TArray<FBCCrewPlace> Places;
+	TArray<FBCVehicleRecord> WaitingVehicles;
+	TSet<FString> BannedIds;
+	TSet<FString> BannedAddresses;
+	TMap<FString, int32> WrongCodes;
+	FString TicketsSent;
+
+	FTimerHandle WatchTimer;
+	double NextCapture = 0.0;
+	double NextSnapshot = 0.0;
+	double NextAutosave = 0.0;
+	double LastCapture = 0.0;
+	/** Guests who still get the newest copy of the world. */
+	TArray<TWeakObjectPtr<ABCOnlineLink>> CopiesDue;
+	TArray<TPair<FGameplayTag, FDelegateHandle>> CopyListeners;
+};

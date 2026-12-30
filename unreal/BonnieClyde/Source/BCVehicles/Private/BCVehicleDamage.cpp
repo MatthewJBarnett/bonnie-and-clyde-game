@@ -1,0 +1,1149 @@
+// ABCVehicle: bullets, crashes, fire, fuel and heat, people in the way. Server only, except where noted.
+#include "BCVehicle.h"
+
+#include "CollisionQueryParams.h"
+#include "CollisionShape.h"
+#include "BCVehicleHullComponent.h"
+#include "BCVehicleMovementComponent.h"
+#include "BCVehicleSubsystem.h"
+#include "BCVehicleVisualsComponent.h"
+#include "Engine/OverlapResult.h"
+#include "Engine/World.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Kismet/GameplayStatics.h"
+#include "Net/Core/PushModel/PushModel.h"
+
+namespace
+{
+	int16 ToShort(double Value)
+	{
+		return static_cast<int16>(FMath::Clamp(FMath::RoundToInt32(Value), -32000, 32000));
+	}
+
+	EBCPart PaneToPart(int32 Pane)
+	{
+		return static_cast<EBCPart>(static_cast<int32>(EBCPart::GlassFront) + Pane);
+	}
+}
+
+AActor* ABCVehicle::DriverActor() const
+{
+	return GetOccupant(0);
+}
+
+void ABCVehicle::SetFlag(uint16 Flag, bool bOn)
+{
+	const uint16 New = static_cast<uint16>(bOn ? (Condition.Flags | Flag) : (Condition.Flags & ~Flag));
+	if (New != Condition.Flags)
+	{
+		if (HasActorBegunPlay())
+		{
+			WakeNet();
+		}
+		Condition.Flags = New;
+		PushCondition();
+	}
+}
+
+void ABCVehicle::PushCondition()
+{
+	// Awake first: a change made while asleep may be missed.
+	if (HasActorBegunPlay())
+	{
+		WakeNet();
+	}
+	Condition.Health = Health <= 0.f ? 0 : FMath::Max<uint8>(1, BCVehicles::ToByte(Health / 100.f));
+	Condition.Engine = BCVehicles::ToByte(EngineHealth);
+	Condition.Fuel = Fuel <= 0.f ? 0 : FMath::Max<uint8>(1, BCVehicles::ToByte(Fuel));
+	Condition.Heat = BCVehicles::ToByte(Heat);
+	Condition.Dirt = BCVehicles::ToByte(Dirt);
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Condition, this);
+	if (bModelReady)
+	{
+		// The machine that decides gets no OnRep.
+		Visuals->ConditionChanged();
+	}
+}
+
+// ---------------------------------------------------------------------------------------------------------------- switches
+
+void ABCVehicle::SetEngineOn(bool bOn)
+{
+	if (!HasAuthority() || bOn == Condition.Has(BCVehicleFlag::Engine))
+	{
+		return;
+	}
+	if (!bOn)
+	{
+		CrankSeconds = 0.f;
+		SetFlag(BCVehicleFlag::Engine | BCVehicleFlag::Cranking, false);
+		return;
+	}
+	if (IsWrecked() || Fuel <= 0.f || EngineHealth <= 0.02f || Condition.Has(BCVehicleFlag::Cranking))
+	{
+		return;
+	}
+	// The starter turns for a moment; a sick engine needs longer, a Model T is cranked by hand.
+	CrankSeconds = 0.55f + (1.f - EngineHealth) * 1.8f + (GetSpec().bHandCrank ? 0.9f : 0.f);
+	SetFlag(BCVehicleFlag::Cranking, true);
+}
+
+void ABCVehicle::SetLocked(bool bLocked)
+{
+	if (HasAuthority())
+	{
+		SetFlag(BCVehicleFlag::Locked, bLocked);
+	}
+}
+
+void ABCVehicle::SetLights(bool bOn)
+{
+	if (HasAuthority() && !IsWrecked())
+	{
+		SetFlag(BCVehicleFlag::Lights, bOn);
+	}
+}
+
+void ABCVehicle::SetHorn(bool bOn)
+{
+	if (!HasAuthority() || bOn == Condition.Has(BCVehicleFlag::Horn) || (bOn && IsWrecked()))
+	{
+		return;
+	}
+	SetFlag(BCVehicleFlag::Horn, bOn);
+	if (bOn)
+	{
+		Announce(TEXT("BC.Event.Vehicle.Horn"), DriverActor(), this);
+		if (IBCAIService* AI = IBCAIService::Get(this))
+		{
+			FBCAIStimulus Stimulus;
+			Stimulus.Type = EBCAIStimulus::Horn;
+			Stimulus.Position = GetActorLocation();
+			Stimulus.Severity = 0.4f;
+			Stimulus.Source = DriverActor();
+			AI->ReportStimulus(Stimulus);
+		}
+	}
+}
+
+void ABCVehicle::SetSiren(bool bOn)
+{
+	if (HasAuthority() && GetSpec().bSiren && !IsWrecked())
+	{
+		SetFlag(BCVehicleFlag::Siren, bOn);
+	}
+}
+
+void ABCVehicle::SetPaint(FColor Body, FColor Fender)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	Look.Paint = FColor(Body.R, Body.G, Body.B, 255);
+	Look.Fender = Fender.A > 0 ? Fender : Look.Paint;
+	WakeNet();
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Look, this);
+	OnRep_Look();
+	Announce(TEXT("BC.Event.Vehicle.Painted"), nullptr, this);
+}
+
+void ABCVehicle::SetPlate(const FString& Plate)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	Look.Plate = Plate.Left(12).ToUpper();
+	Condition.Missing &= ~BCVehicles::Bit(EBCPart::Plate);
+	PushCondition();
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Look, this);
+	OnRep_Look();
+	Announce(TEXT("BC.Event.Vehicle.Plate"), nullptr, this, FName(*Look.Plate));
+}
+
+float ABCVehicle::AddFuel(float Fraction)
+{
+	if (!HasAuthority() || IsWrecked())
+	{
+		return 0.f;
+	}
+	const float Added = FMath::Clamp(Fraction, 0.f, 1.f - Fuel);
+	Fuel += Added;
+	bFuelTold = false;
+	PushCondition();
+	return Added;
+}
+
+void ABCVehicle::AddWater()
+{
+	if (HasAuthority())
+	{
+		Heat = FMath::Min(Heat, 0.3f);
+		bOverheatTold = false;
+		PushCondition();
+	}
+}
+
+void ABCVehicle::Repair(float Amount, bool bFull)
+{
+	if (!HasAuthority() || IsWrecked())
+	{
+		return;
+	}
+	Health = FMath::Min(100.f, Health + 100.f * FMath::Max(0.f, Amount));
+	EngineHealth = FMath::Min(1.f, EngineHealth + FMath::Max(0.f, Amount));
+	FireSeconds = 0.f;
+	SetFlag(BCVehicleFlag::Burning | BCVehicleFlag::FuelLeak | BCVehicleFlag::WaterLeak, false);
+	if (bFull)
+	{
+		Condition.Flat = 0;
+		Condition.LampsOut = 0;
+		Condition.Glass = 0;
+		Condition.Missing = 0;
+		Condition.Burn = 0;
+		Condition.Open = 0;
+		Holes.Reset();
+		Dents.Reset();
+		NextHole = NextDent = 0;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Holes, this);
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Dents, this);
+		OnRep_Holes();
+		OnRep_Dents();
+	}
+	PushCondition();
+	Announce(TEXT("BC.Event.Vehicle.Repaired"), nullptr, this, NAME_None, Amount);
+}
+
+void ABCVehicle::FixTyre(int32 Wheel)
+{
+	if (HasAuthority() && Wheel >= 0 && Wheel < GetSpec().NumWheels() && !IsWrecked())
+	{
+		Condition.Flat &= static_cast<uint8>(~(1 << Wheel));
+		PushCondition();
+	}
+}
+
+void ABCVehicle::Wash()
+{
+	if (HasAuthority())
+	{
+		Dirt = 0.f;
+		PushCondition();
+	}
+}
+
+void ABCVehicle::Boost(float Power, float Grip, float Seconds)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	BoostFactors = FVector2D(FMath::Clamp(Power, 0.5f, 2.f), FMath::Clamp(Grip, 0.5f, 2.f));
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, BoostFactors, this);
+	BoostEnds = GetWorld()->GetTimeSeconds() + Seconds;
+	SetFlag(BCVehicleFlag::Boosted, Seconds > 0.f);
+}
+
+void ABCVehicle::SetProtected(bool bInProtected)
+{
+	bProtected = bInProtected;
+}
+
+// ---------------------------------------------------------------------------------------------------------------- damage
+
+int32 ABCVehicle::NearestWheel(const FVector& Local, float MaxDistance) const
+{
+	const FBCVehicleSpec& Spec = GetSpec();
+	int32 Best = INDEX_NONE;
+	double BestDistance = FMath::Square(static_cast<double>(MaxDistance));
+	for (int32 i = 0; i < Spec.NumWheels(); ++i)
+	{
+		const double Distance = FVector::DistSquared(Local, Spec.Wheels[i]);
+		if (Distance < BestDistance)
+		{
+			BestDistance = Distance;
+			Best = i;
+		}
+	}
+	return Best;
+}
+
+void ABCVehicle::PopTyre(int32 Wheel, AActor* By)
+{
+	const FBCVehicleSpec& Spec = GetSpec();
+	if (!HasAuthority() || bProtected || Spec.bTractor || Wheel < 0 || Wheel >= Spec.NumWheels() || ((Condition.Flat >> Wheel) & 1))
+	{
+		return;
+	}
+	Condition.Flat |= static_cast<uint8>(1 << Wheel);
+	Movement->SetFlat(Wheel, true);
+	PushCondition();
+	Announce(TEXT("BC.Event.Vehicle.Tyre"), By, this, NAME_None, static_cast<float>(Wheel));
+}
+
+void ABCVehicle::BurstTyreNear(const FVector& Point)
+{
+	PopTyre(NearestWheel(GetActorTransform().InverseTransformPosition(Point), 400.f), nullptr);
+}
+
+void ABCVehicle::AddHole(const FVector& World, const FVector& WorldNormal, EBCPart Part, float Size)
+{
+	const FTransform Space = Visuals->GetPartTransform(Part);
+	const FVector Local = Space.InverseTransformPosition(World);
+	const FVector Normal = Space.InverseTransformVectorNoScale(WorldNormal).GetSafeNormal() * 100.0;
+	FBCBulletHole Hole;
+	Hole.X = ToShort(Local.X * BCVehicles::HoleScale);
+	Hole.Y = ToShort(Local.Y * BCVehicles::HoleScale);
+	Hole.Z = ToShort(Local.Z * BCVehicles::HoleScale);
+	Hole.NX = static_cast<int8>(Normal.X);
+	Hole.NY = static_cast<int8>(Normal.Y);
+	Hole.NZ = static_cast<int8>(Normal.Z);
+	Hole.Part = static_cast<uint8>(Part);
+	Hole.Size = static_cast<uint8>(FMath::Clamp(Size * 10.f, 8.f, 250.f));
+	if (Holes.Num() < BCVehicles::MaxHoles)
+	{
+		Holes.Add(Hole);
+	}
+	else
+	{
+		// Overwriting one entry sends one entry.
+		Holes[NextHole] = Hole;
+		NextHole = (NextHole + 1) % BCVehicles::MaxHoles;
+	}
+	WakeNet();
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Holes, this);
+	OnRep_Holes();
+}
+
+void ABCVehicle::AddDent(const FVector& Local, float Depth, float Radius)
+{
+	FBCDent Dent;
+	Dent.X = ToShort(Local.X);
+	Dent.Y = ToShort(Local.Y);
+	Dent.Z = ToShort(Local.Z);
+	Dent.Depth = static_cast<uint8>(FMath::Clamp(Depth, 1.f, 38.f));
+	Dent.Radius = static_cast<uint8>(FMath::Clamp(Radius, 8.f, 130.f));
+
+	FBCDent* Target = nullptr;
+	for (FBCDent& Old : Dents)
+	{
+		if (FVector::DistSquared(FVector(Old.X, Old.Y, Old.Z), Local) < FMath::Square(static_cast<double>(Old.Radius) * 0.6))
+		{
+			// The same corner again: deeper and wider.
+			Old.Depth = static_cast<uint8>(FMath::Min(38, Old.Depth + Dent.Depth / 2));
+			Old.Radius = static_cast<uint8>(FMath::Min(130, FMath::Max<int32>(Old.Radius, Dent.Radius) + 3));
+			Target = &Old;
+			break;
+		}
+	}
+	if (!Target)
+	{
+		if (Dents.Num() < BCVehicles::MaxDents)
+		{
+			Dents.Add(Dent);
+		}
+		else
+		{
+			int32 Shallow = 0;
+			for (int32 i = 1; i < Dents.Num(); ++i)
+			{
+				Shallow = Dents[i].Depth < Dents[Shallow].Depth ? i : Shallow;
+			}
+			if (Dents[Shallow].Depth > Dent.Depth)
+			{
+				return;
+			}
+			Dents[Shallow] = Dent;
+		}
+	}
+	if (HasActorBegunPlay())
+	{
+		WakeNet();
+	}
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Dents, this);
+	OnRep_Dents();
+}
+
+void ABCVehicle::BreakGlass(int32 Pane, bool bGone, bool bShot)
+{
+	if (Pane < 0 || Pane > 3)
+	{
+		return;
+	}
+	const int32 Now = Condition.GlassState(Pane);
+	const int32 New = bGone ? 2 : FMath::Min(2, Now + 1);
+	if (New <= Now)
+	{
+		return;
+	}
+	Condition.Glass = static_cast<uint8>((Condition.Glass & ~(3 << (Pane * 2))) | (New << (Pane * 2)));
+	PushCondition();
+	if (New == 1 && !bShot)
+	{
+		// Cracked by the jolt: a star somewhere near the middle of the pane.
+		const FBCVehicleSpec& Spec = GetSpec();
+		const FVector Extent = Spec.Cabin.GetExtent();
+		const FVector Outward = Pane == 0 ? FVector(1, 0, 0) : Pane == 1 ? FVector(-1, 0, 0) : Pane == 2 ? FVector(0, -1, 0) : FVector(0, 1, 0);
+		const FBox Glass = Visuals->GetPartBox(PaneToPart(Pane));
+		const FVector Local = Glass.IsValid ? Glass.GetCenter() + FVector(0, 0, FMath::FRandRange(-6.f, 6.f)) : Spec.Cabin.GetCenter() + Outward * Extent;
+		AddHole(GetActorTransform().TransformPosition(Local), GetActorTransform().TransformVectorNoScale(Outward), PaneToPart(Pane), 3.4f);
+	}
+}
+
+void ABCVehicle::BreakLampsNear(const FVector& Local, float Radius)
+{
+	const FBCVehicleSpec& Spec = GetSpec();
+	const FVector Lamp = Spec.LampOffset;
+	const FVector Tail(Spec.Chassis.Min.X + 6.0, 58.0, 80.0);
+	const FVector Points[4] = { FVector(Lamp.X, -Lamp.Y, Lamp.Z), Lamp, FVector(Tail.X, -Tail.Y, Tail.Z), Tail };
+	uint8 Out = Condition.LampsOut;
+	for (int32 i = 0; i < 4; ++i)
+	{
+		if (FVector::DistSquared(Points[i], Local) < FMath::Square(static_cast<double>(Radius)))
+		{
+			Out |= static_cast<uint8>(1 << i);
+		}
+	}
+	if (Out != Condition.LampsOut)
+	{
+		Condition.LampsOut = Out;
+		PushCondition();
+	}
+}
+
+void ABCVehicle::DropPart(EBCPart Part)
+{
+	const uint32 Bit = BCVehicles::Bit(Part);
+	if (Part == EBCPart::Body || (Condition.Missing & Bit) != 0 || !Visuals->HasPart(Part))
+	{
+		return;
+	}
+	Condition.Missing |= Bit;
+	Condition.Open &= ~Bit;
+	PushCondition();
+}
+
+void ABCVehicle::Hurt(float Points, AActor* By, bool bCanKill)
+{
+	if (bProtected || IsWrecked() || Points <= 0.f)
+	{
+		return;
+	}
+	if (By)
+	{
+		LastAttacker = By;
+	}
+	Points *= UBCVehicleSettings::Get().DamageScale;
+	if (Points >= Health && !bCanKill)
+	{
+		// It burns before it goes up, which leaves time to run.
+		Health = 0.5f;
+		SetFire(By);
+		PushCondition();
+		return;
+	}
+	Health = FMath::Max(0.f, Health - Points);
+	PushCondition();
+	if (Health <= 0.f)
+	{
+		Explode(By);
+	}
+}
+
+void ABCVehicle::SetFire(AActor* By)
+{
+	if (bProtected || Condition.Has(BCVehicleFlag::Burning) || IsWrecked())
+	{
+		return;
+	}
+	if (By)
+	{
+		LastAttacker = By;
+	}
+	FireSeconds = 0.01f;
+	SetFlag(BCVehicleFlag::Burning, true);
+	Announce(TEXT("BC.Event.Vehicle.Fire"), LastAttacker.Get(), this);
+}
+
+float ABCVehicle::ReceiveCombatDamage(const FBCDamageInfo& Info)
+{
+	if (!HasAuthority() || bProtected || IsWrecked() || !bModelReady)
+	{
+		return 0.f;
+	}
+	const FBCVehicleSpec& Spec = GetSpec();
+	const float Before = Health;
+	const FVector Local = GetActorTransform().InverseTransformPosition(Info.Location);
+	switch (Info.Kind)
+	{
+	case EBCDamageKind::Bullet:
+	case EBCDamageKind::Pellet:
+		return TakeBullet(Info);
+
+	case EBCDamageKind::Explosion:
+	{
+		const float Points = Info.Amount * 0.85f / FMath::Sqrt(Spec.Armor);
+		if (Info.Amount > 15.f)
+		{
+			const FVector Side = Spec.Chassis.GetClosestPointTo(Local);
+			AddDent(Side, FMath::Clamp(Info.Amount * 0.3f, 5.f, 22.f), 90.f);
+			for (int32 Pane = 0; Pane < 4; ++Pane)
+			{
+				BreakGlass(Pane, Info.Amount > 40.f || FMath::FRand() < 0.5f);
+			}
+			if (Info.Amount > 55.f)
+			{
+				DropPart(Local.X > 0 ? EBCPart::Hood : EBCPart::Trunk);
+				DropPart(Local.Y < 0 ? EBCPart::DoorFL : EBCPart::DoorFR);
+			}
+			BreakLampsNear(Side, 90.f);
+			const FVector Kick = ((GetActorLocation() - Info.Location).GetSafeNormal() + FVector(0, 0, 0.7)) * Info.Amount * 6.0 * FMath::Min(1.0, 1200.0 / Spec.Mass);
+			WakeNet();
+			if (Mode == EBCVehicleMode::Follow)
+			{
+				Impose(FVector(NetState.Velocity) + Kick);
+			}
+			else
+			{
+				SetMode(EBCVehicleMode::Simulate);
+				Hull->AddImpulse(Kick, NAME_None, true);
+			}
+		}
+		Hurt(Points, Info.Instigator, true);
+		break;
+	}
+
+	case EBCDamageKind::Fire:
+		if (FMath::FRand() < 0.25f)
+		{
+			SetFire(Info.Instigator);
+		}
+		Hurt(Info.Amount * 0.5f, Info.Instigator, false);
+		break;
+
+	case EBCDamageKind::Gas:
+	case EBCDamageKind::Fall:
+		return 0.f;
+
+	default:
+	{
+		// Fists, crowbars, boots: a pane when one is in reach, else a small dent.
+		const EBCPart Part = Visuals->FindPart(Info.Component);
+		const FVector OnBody = Spec.Chassis.GetClosestPointTo(Local);
+		if (BCVehicles::IsGlass(Part))
+		{
+			BreakGlass(static_cast<int32>(Part) - static_cast<int32>(EBCPart::GlassFront), true);
+		}
+		else if (Local.Z > Spec.Chassis.Max.Z - 6.0)
+		{
+			BreakGlass(FMath::Abs(Local.Y) > 45.0 ? (Local.Y < 0 ? 2 : 3) : (Local.X > 0 ? 0 : 1), true);
+		}
+		else
+		{
+			AddDent(OnBody, 1.5f, 14.f);
+			BreakLampsNear(OnBody, 24.f);
+		}
+		Hurt(Info.Amount * 0.1f, Info.Instigator, false);
+		break;
+	}
+	}
+	return FMath::Max(0.f, Before - Health);
+}
+
+float ABCVehicle::TakeBullet(const FBCDamageInfo& Info)
+{
+	const FBCVehicleSpec& Spec = GetSpec();
+	const FTransform Pose = GetActorTransform();
+	const float Before = Health;
+	const bool bHeavy = Info.Amount > 38.f;
+	FVector World = Info.Location;
+	FVector Local = Pose.InverseTransformPosition(World);
+	const FVector Direction = Info.Direction.IsNearlyZero() ? -Info.Normal : Info.Direction.GetSafeNormal();
+	const FVector LocalDirection = Pose.InverseTransformVectorNoScale(Direction);
+
+	// The shot was aimed at where the car was on the shooter's screen. Bring a hit that lies outside the body back onto it.
+	const FBox Whole = (Spec.Chassis + Spec.Cabin).ExpandBy(25.0);
+	if (!Whole.IsInside(Local))
+	{
+		Local = Whole.GetClosestPointTo(Local);
+		World = Pose.TransformPosition(Local);
+	}
+
+	EBCPart Part = Visuals->FindPart(Info.Component);
+	int32 Wheel = BCVehicles::IsWheel(Part) ? static_cast<int32>(Part) - static_cast<int32>(EBCPart::WheelFL) : INDEX_NONE;
+	if (Spec.bBike && Wheel >= 2)
+	{
+		Wheel = 1;
+	}
+	if (Wheel == INDEX_NONE && Part == EBCPart::Other)
+	{
+		Wheel = NearestWheel(Local, Spec.RadiusR * 1.05f);
+	}
+	if (Wheel != INDEX_NONE)
+	{
+		if (FMath::FRand() < (Info.Kind == EBCDamageKind::Pellet ? 0.35f : 0.8f))
+		{
+			PopTyre(Wheel, Info.Instigator);
+		}
+		Hurt(Info.Amount * 0.03f, Info.Instigator, false);
+		return Before - Health;
+	}
+
+	const bool bGlass = BCVehicles::IsGlass(Part) || (Part == EBCPart::Other && Spec.Cabin.IsInside(Local) && Local.Z > Spec.Cabin.Min.Z + 6.0);
+	if (bGlass)
+	{
+		const int32 Pane = BCVehicles::IsGlass(Part) ? static_cast<int32>(Part) - static_cast<int32>(EBCPart::GlassFront)
+			: FMath::Abs(LocalDirection.Y) > FMath::Abs(LocalDirection.X) ? (Local.Y < 0 ? 2 : 3) : (LocalDirection.X < 0 ? 0 : 1);
+		BreakGlass(Pane, bHeavy && FMath::FRand() < 0.6f, true);
+		if (Condition.GlassState(Pane) < 2)
+		{
+			AddHole(World, Info.Normal, PaneToPart(Pane), 2.2f);
+		}
+	}
+	else
+	{
+		AddHole(World, Info.Normal, Visuals->HasPart(Part) ? Part : EBCPart::Body, bHeavy ? 2.6f : 1.9f);
+		BreakLampsNear(Local, 15.f);
+		const bool bEngineBay = Local.X > Spec.Engine3D.X - 45.0 && !Spec.bBike;
+		if (bEngineBay)
+		{
+			EngineHealth = FMath::Max(0.f, EngineHealth - Info.Amount * 0.0045f / Spec.Armor);
+			if (FMath::FRand() < 0.16f / Spec.Armor)
+			{
+				SetFlag(BCVehicleFlag::WaterLeak, true);
+			}
+		}
+		else if (Local.X < Spec.Chassis.Min.X + 80.0 && Local.Z < Spec.Chassis.Min.Z + 55.0 && FMath::FRand() < 0.1f / Spec.Armor)
+		{
+			SetFlag(BCVehicleFlag::FuelLeak, true);
+		}
+		if (Spec.bFuelCargo && Local.X < -30.0 && FMath::FRand() < 0.07f)
+		{
+			SetFire(Info.Instigator);
+		}
+	}
+
+	// Rifle rounds go through sheet steel and find whoever sits behind it. Armour plate stops them.
+	if (Spec.Armor <= 1.f)
+	{
+		IBCCombatWorldInterface* Combat = IBCCombatWorldInterface::Get(GetWorld());
+		for (int32 i = 0; i < Seats.Num() && Combat; ++i)
+		{
+			APawn* Pawn = GetOccupant(i);
+			if (!Pawn || Pawn == Info.Instigator || Seats[i].Phase == EBCSeatPhase::Entering)
+			{
+				continue;
+			}
+			const FVector Chest = Spec.Seats[i].Hip + FVector(0, 0, 34);
+			const FVector To = Chest - Local;
+			const double Along = FVector::DotProduct(To, LocalDirection);
+			if (Along < 0.0)
+			{
+				continue;
+			}
+			const FVector Miss = To - LocalDirection * Along;
+			if (Miss.Size2D() < 23.0 && FMath::Abs(Miss.Z) < 42.0)
+			{
+				FBCDamageInfo Through = Info;
+				Through.Amount = Info.Amount * (bGlass ? 0.92f : 0.58f);
+				Through.Part = Miss.Z < -26.0 ? EBCBodyPart::Head : EBCBodyPart::Torso;
+				Through.Location = Pose.TransformPosition(Local + LocalDirection * Along);
+				Through.Normal = -Direction;
+				Through.Component = nullptr;
+				Combat->DealDamage(Pawn, Through);
+				break;
+			}
+		}
+	}
+	Hurt(Info.Amount * 0.15f / Spec.Armor, Info.Instigator, false);
+	return Before - Health;
+}
+
+void ABCVehicle::Explode(AActor* By)
+{
+	if (!HasAuthority() || IsWrecked() || bProtected || !bModelReady)
+	{
+		return;
+	}
+	const FBCVehicleSpec& Spec = GetSpec();
+	AActor* Blame = By ? By : LastAttacker.Get();
+	Health = 0.f;
+	EngineHealth = 0.f;
+	Fuel = 0.f;
+	FireSeconds = 0.f;
+	Condition.Flags = static_cast<uint16>((Condition.Flags & BCVehicleFlag::Stolen) | BCVehicleFlag::Wrecked);
+	Condition.Burn = 255;
+	Condition.Glass = 0xAA;
+	Condition.LampsOut = 15;
+	Condition.Flat = static_cast<uint8>((1 << Spec.NumWheels()) - 1);
+	for (int32 i = 0; i < Spec.NumWheels(); ++i)
+	{
+		Movement->SetFlat(i, true);
+	}
+	EjectAll();
+	for (const EBCPart Part : { EBCPart::Hood, EBCPart::Trunk, FMath::RandBool() ? EBCPart::DoorFL : EBCPart::DoorFR, EBCPart::DoorRL, EBCPart::BumperF, EBCPart::Spare })
+	{
+		if (FMath::FRand() < 0.8f)
+		{
+			DropPart(Part);
+		}
+	}
+	for (int32 i = 0; i < 5; ++i)
+	{
+		const FVector Extent = Spec.Chassis.GetExtent();
+		const FVector Direction = FMath::VRand();
+		AddDent(Spec.Chassis.GetCenter() + FVector(Direction.X * Extent.X, FMath::Sign(Direction.Y) * Extent.Y, Direction.Z * Extent.Z * 0.6), FMath::FRandRange(9.f, 20.f), FMath::FRandRange(60.f, 110.f));
+	}
+	PushCondition();
+
+	if (Mode == EBCVehicleMode::Follow || Mode == EBCVehicleMode::Frozen)
+	{
+		SetMode(EBCVehicleMode::Simulate);
+	}
+	Hull->AddImpulse(FVector(FMath::FRandRange(-120.f, 120.f), FMath::FRandRange(-120.f, 120.f), FMath::Clamp(480000.f / Spec.Mass, 140.f, 460.f)), NAME_None, true);
+	Hull->AddAngularImpulseInRadians(FMath::VRand() * 1.6, NAME_None, true);
+
+	const FVector At = GetActorLocation() + FVector(0, 0, 70);
+	const float Big = Spec.bFuelCargo ? 1.9f : 1.f;
+	Announce(TEXT("BC.Event.Vehicle.Destroyed"), Blame, this, Look.Model);
+	if (IBCCombatWorldInterface* Combat = IBCCombatWorldInterface::Get(GetWorld()))
+	{
+		Combat->Explode(At, 700.f * Big, 130.f * Big, Blame, TEXT("explosion"));
+		Combat->StartFire(At, 260.f * Big, 24.f, Blame);
+	}
+	else
+	{
+		TArray<AActor*> Ignore;
+		Ignore.Add(this);
+		UGameplayStatics::ApplyRadialDamageWithFalloff(this, 130.f * Big, 10.f, At, 150.f * Big, 700.f * Big, 1.f, nullptr, Ignore, this, nullptr);
+	}
+}
+
+// ---------------------------------------------------------------------------------------------------------------- crashes
+
+void ABCVehicle::StruckByTrain(const FVector& DeltaVelocity, AActor* Train)
+{
+	if (!HasAuthority() || !bModelReady)
+	{
+		return;
+	}
+	LastAttacker = Train;
+	if (Mode == EBCVehicleMode::Follow)
+	{
+		Impose(FVector(NetState.Velocity) + DeltaVelocity + FVector(0, 0, 160));
+	}
+	else
+	{
+		SetMode(EBCVehicleMode::Simulate);
+		Hull->SetPhysicsLinearVelocity(DeltaVelocity + FVector(0, 0, 160), true);
+		Hull->AddAngularImpulseInRadians(FVector(0, 0, FMath::FRandRange(-2.f, 2.f)), NAME_None, true);
+		WakeNet();
+	}
+	Crash(DeltaVelocity * 1.4);
+	bCrashValid = false;
+}
+
+void ABCVehicle::WatchForCrash(float DeltaSeconds)
+{
+	// The driver's machine is never asked whether it crashed. A jump in the speed it reports is proof enough.
+	CrashTimer += DeltaSeconds;
+	if (CrashTimer < 0.1f)
+	{
+		return;
+	}
+	const FVector Velocity = Mode == EBCVehicleMode::Follow ? FVector(NetState.Velocity) : GetVelocity();
+	if (bCrashValid && Mode != EBCVehicleMode::Frozen)
+	{
+		const FVector Change = Velocity - CrashVelocity;
+		// Brakes, tyres and gravity can do this much by themselves.
+		// After lost packets one move carries the braking of several, so count the driver's own time between them.
+		const float Reported = Mode == EBCVehicleMode::Follow ? FMath::Clamp((NetState.Time - CrashStamp) * 0.001f, 0.f, 1.5f) : 0.f;
+		const float Natural = 1500.f * FMath::Max(CrashTimer, Reported) + 160.f;
+		const bool bLanding = Change.Z > 0.8 * Change.Size();
+		const float Excess = static_cast<float>(Change.Size()) - Natural - (bLanding ? 420.f : 0.f);
+		if (Excess > 0.f)
+		{
+			Crash(Change.GetSafeNormal() * (Excess + 150.f));
+		}
+	}
+	CrashVelocity = Velocity;
+	CrashStamp = NetState.Time;
+	bCrashValid = true;
+	CrashTimer = 0.f;
+}
+
+void ABCVehicle::Crash(const FVector& DeltaVelocity)
+{
+	const FBCVehicleSpec& Spec = GetSpec();
+	const float Meters = static_cast<float>(DeltaVelocity.Size()) / 100.f;
+	const float Hard = FMath::Max(0.f, Meters - 1.5f);
+	if (Hard <= 0.f || IsWrecked())
+	{
+		return;
+	}
+
+	// The obstacle lies against the change of speed. Support point of the chassis box in that direction, at bumper height.
+	const FVector Towards = GetActorTransform().InverseTransformVectorNoScale(-DeltaVelocity).GetSafeNormal();
+	const FVector Extent = Spec.Chassis.GetExtent();
+	FVector Local = Spec.Chassis.GetCenter();
+	const bool bEnd = FMath::Abs(Towards.X) * Extent.Y > FMath::Abs(Towards.Y) * Extent.X * 0.6;
+	if (bEnd)
+	{
+		Local.X += FMath::Sign(Towards.X) * Extent.X;
+		Local.Y += FMath::Clamp(Towards.Y * 2.2, -0.85, 0.85) * Extent.Y;
+	}
+	else
+	{
+		Local.Y += FMath::Sign(Towards.Y) * Extent.Y;
+		Local.X += FMath::Clamp(Towards.X * 1.6, -0.8, 0.8) * Extent.X;
+	}
+	Local.Z = FMath::Clamp(62.0 + Towards.Z * 70.0, Spec.Chassis.Min.Z, Spec.Cabin.Max.Z);
+
+	// Another car's driver is to blame for hitting us as much as we are for hitting him; remember who was there.
+	AActor* Other = nullptr;
+	const FVector World = GetActorTransform().TransformPosition(Local);
+	if (const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this))
+	{
+		if (const ABCVehicle* Car = Service->FindOther(this, World, 420.f))
+		{
+			Other = Car->GetOccupant(0);
+		}
+	}
+
+	const float Points = FMath::Pow(Hard, 1.3f) * 1.05f / FMath::Sqrt(Spec.Armor);
+	if (Hard > 1.2f && !bProtected)
+	{
+		AddDent(Local, FMath::Clamp(Hard * 1.7f, 2.f, 26.f), FMath::Clamp(32.f + Hard * 4.f, 30.f, 105.f));
+		BreakLampsNear(Local, 34.f + Hard * 5.f);
+	}
+	if (!bProtected)
+	{
+		const bool bFront = bEnd && Towards.X > 0;
+		if (bFront)
+		{
+			EngineHealth = FMath::Max(0.f, EngineHealth - Points * 0.011f);
+			if (Hard > 7.f && FMath::FRand() < 0.5f)
+			{
+				SetFlag(BCVehicleFlag::WaterLeak, true);
+			}
+			if (Hard > 6.f)
+			{
+				Condition.Open |= BCVehicles::Bit(EBCPart::Hood);
+				BreakGlass(0, Hard > 11.f);
+			}
+			if (Hard > 9.f)
+			{
+				DropPart(EBCPart::BumperF);
+			}
+			if (Hard > 14.f)
+			{
+				DropPart(EBCPart::Hood);
+			}
+		}
+		else if (bEnd)
+		{
+			BreakGlass(1, Hard > 11.f && FMath::FRand() < 0.7f);
+			if (Hard > 8.f)
+			{
+				DropPart(EBCPart::BumperR);
+				DropPart(EBCPart::Spare);
+				Condition.Open |= BCVehicles::Bit(EBCPart::Trunk);
+			}
+			if (Hard > 12.f && FMath::FRand() < 0.3f)
+			{
+				SetFlag(BCVehicleFlag::FuelLeak, true);
+			}
+		}
+		else
+		{
+			const bool bLeft = Towards.Y < 0;
+			if (Hard > 4.f)
+			{
+				BreakGlass(bLeft ? 2 : 3, Hard > 8.f);
+			}
+			if (Hard > 10.f)
+			{
+				DropPart(bLeft ? EBCPart::DoorFL : EBCPart::DoorFR);
+			}
+		}
+		if (Hard > 11.f && FMath::FRand() < 0.4f)
+		{
+			PopTyre(NearestWheel(Local, 260.f), Other);
+		}
+	}
+	Hurt(Points, Other, false);
+	Announce(TEXT("BC.Event.Vehicle.Crash"), DriverActor(), this, NAME_None, Meters);
+
+	// People inside; seat belts are thirty years away.
+	const float Threshold = Spec.bBike ? 6.f : 9.f;
+	if (Meters > Threshold)
+	{
+		IBCCombatWorldInterface* Combat = IBCCombatWorldInterface::Get(GetWorld());
+		for (int32 i = 0; i < Seats.Num(); ++i)
+		{
+			APawn* Pawn = GetOccupant(i);
+			if (!Pawn)
+			{
+				continue;
+			}
+			const EBCSeatRole Role = GetSeatRole(i);
+			const bool bOutside = Role == EBCSeatRole::RunningBoard || Role == EBCSeatRole::Cargo;
+			if (Combat && !bProtected)
+			{
+				FBCDamageInfo Hit;
+				Hit.Amount = (Meters - Threshold) * (bOutside || Spec.bBike ? 4.2f : 2.7f);
+				Hit.Kind = EBCDamageKind::Vehicle;
+				Hit.Weapon = TEXT("crash");
+				Hit.Location = Pawn->GetActorLocation();
+				Hit.Direction = (-DeltaVelocity).GetSafeNormal();
+				Hit.Instigator = Other;
+				Combat->DealDamage(Pawn, Hit);
+			}
+			if ((bOutside && Meters > 7.f) || Spec.bBike)
+			{
+				TryExit(Pawn, true);
+			}
+		}
+	}
+}
+
+void ABCVehicle::TickPeople()
+{
+	const FVector Velocity = Mode == EBCVehicleMode::Follow ? FVector(NetState.Velocity) : GetVelocity();
+	const float Speed = static_cast<float>(Velocity.Size());
+	if (Speed < 280.f || Mode == EBCVehicleMode::Frozen)
+	{
+		return;
+	}
+	const double Now = GetWorld()->GetTimeSeconds();
+	for (auto It = RecentlyHit.CreateIterator(); It; ++It)
+	{
+		if (!It.Key().IsValid() || Now - It.Value() > 1.2)
+		{
+			It.RemoveCurrent();
+		}
+	}
+
+	const FBCVehicleSpec& Spec = GetSpec();
+	const FVector Travel = Velocity * 0.1;
+	const FVector Extent = Spec.Chassis.GetExtent() + FVector(12.0 + Travel.Size() * 0.5, 10.0, 25.0);
+	const FVector Centre = GetActorTransform().TransformPosition(Spec.Chassis.GetCenter()) + Travel * 0.5;
+	TArray<FOverlapResult> Found;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCVehiclePeople), false, this);
+	GetWorld()->OverlapMultiByObjectType(Found, Centre, GetActorQuat(), FCollisionObjectQueryParams(ECC_Pawn), FCollisionShape::MakeBox(Extent), Params);
+	for (const FOverlapResult& Result : Found)
+	{
+		APawn* Person = Cast<APawn>(Result.GetActor());
+		if (!Person || Person == this || Person->GetAttachParentActor() != nullptr || FindSeatOf(Person) != INDEX_NONE || RecentlyHit.Contains(Person))
+		{
+			continue;
+		}
+		const FVector Local = GetActorTransform().InverseTransformPosition(Person->GetActorLocation());
+		if (Local.Z > Spec.Chassis.Max.Z + 60.0)
+		{
+			// Standing on it.
+			continue;
+		}
+		const FVector Relative = Velocity - Person->GetVelocity();
+		const FVector ToPerson = (Person->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+		const float Closing = static_cast<float>(FVector::DotProduct(Relative, ToPerson));
+		if (Closing < 220.f)
+		{
+			continue;
+		}
+		RecentlyHit.Add(Person, Now);
+		const float Meters = FMath::Min(static_cast<float>(Relative.Size()), Closing * 1.4f) / 100.f;
+		AActor* Driver = DriverActor();
+
+		// Loud before quiet: the law and the crowd hear of it before the victim may be gone.
+		Announce(TEXT("BC.Event.Vehicle.HitPerson"), Driver, Person, Look.Model, Meters);
+		if (IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person))
+		{
+			if (Meters > 3.5f)
+			{
+				Body->KnockDown((Relative.GetSafeNormal() + FVector(0, 0, 0.35)) * Meters * 70.0, FMath::Clamp(0.8f + Meters * 0.16f, 1.f, 4.f));
+			}
+		}
+		FBCDamageInfo Info;
+		Info.Amount = FMath::Pow(FMath::Max(0.f, Meters - 2.5f), 1.45f) * 3.2f * FMath::Clamp(Spec.Mass / 1200.f, 0.45f, 1.5f);
+		Info.Kind = EBCDamageKind::Vehicle;
+		Info.Weapon = TEXT("vehicle");
+		Info.Location = Person->GetActorLocation();
+		Info.Direction = Relative.GetSafeNormal();
+		Info.Normal = -Info.Direction;
+		Info.Instigator = Driver;
+		if (Info.Amount > 1.f)
+		{
+			if (IBCCombatWorldInterface* Combat = IBCCombatWorldInterface::Get(GetWorld()))
+			{
+				Combat->DealDamage(Person, Info);
+			}
+			else
+			{
+				UGameplayStatics::ApplyDamage(Person, Info.Amount, Driver ? Driver->GetInstigatorController() : nullptr, this, nullptr);
+			}
+		}
+		if (Meters > 8.f && FMath::Abs(Local.Y) < 55.0 && Local.X > 0)
+		{
+			AddDent(FVector(Spec.Chassis.Max.X - 20.0, Local.Y, Spec.Chassis.Max.Z - 8.0), 4.f, 34.f);
+			if (Meters > 13.f)
+			{
+				BreakGlass(0, false);
+			}
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------------------------------------------- every frame
+
+void ABCVehicle::TickServer(float DeltaSeconds)
+{
+	WatchForCrash(DeltaSeconds);
+
+	PeopleTimer += DeltaSeconds;
+	if (PeopleTimer > 0.08f)
+	{
+		PeopleTimer = 0.f;
+		TickPeople();
+	}
+
+	if (CrankSeconds > 0.f)
+	{
+		CrankSeconds -= DeltaSeconds;
+		if (CrankSeconds <= 0.f)
+		{
+			SetFlag(BCVehicleFlag::Cranking, false);
+			SetFlag(BCVehicleFlag::Engine, Fuel > 0.f && !IsWrecked());
+		}
+	}
+
+	if (FireSeconds > 0.f)
+	{
+		FireSeconds += DeltaSeconds;
+		const uint8 Burn = static_cast<uint8>(FMath::Min(140.f, FireSeconds * 20.f));
+		if (Burn > Condition.Burn + 9)
+		{
+			Condition.Burn = Burn;
+			PushCondition();
+		}
+		if (FireSeconds > 6.5f)
+		{
+			Explode(LastAttacker.Get());
+			return;
+		}
+	}
+
+	const float RollOver = static_cast<float>(GetActorUpVector().Z);
+	if (GetSpec().bBike && RollOver < 0.45f && HasOccupants() && Mode != EBCVehicleMode::Frozen)
+	{
+		EjectAll();
+	}
+
+	UpkeepTimer += DeltaSeconds;
+	if (UpkeepTimer >= 0.5f)
+	{
+		TickUpkeep(UpkeepTimer);
+		UpkeepTimer = 0.f;
+	}
+}
+
+void ABCVehicle::TickUpkeep(float DeltaSeconds)
+{
+	const FBCVehicleSpec& Spec = GetSpec();
+	const UBCVehicleSettings& Settings = UBCVehicleSettings::Get();
+	const FBCVehicleCondition Old = Condition;
+	const float Speed = static_cast<float>(FMath::Abs(GetForwardSpeed())) / 100.f;
+	const bool bEngine = Condition.Has(BCVehicleFlag::Engine);
+	const float Load = bEngine ? FMath::Abs(NetState.Throttle) / 100.f : 0.f;
+	const float Rpm = bEngine ? NetState.Rpm / 255.f : 0.f;
+
+	if (Condition.Has(BCVehicleFlag::Boosted) && GetWorld()->GetTimeSeconds() > BoostEnds)
+	{
+		Condition.Flags &= static_cast<uint16>(~BCVehicleFlag::Boosted);
+	}
+
+	// Fuel: litres an hour at a fast idle, and by work done.
+	if (bEngine && !IsWrecked())
+	{
+		const float LitresPerSecond = Spec.Thirst / 100.f * 0.016f * (0.12f + 1.25f * Load * Rpm + 0.3f * Rpm);
+		Fuel -= LitresPerSecond * DeltaSeconds * Settings.FuelScale / Spec.Tank;
+	}
+	if (Condition.Has(BCVehicleFlag::FuelLeak))
+	{
+		Fuel -= DeltaSeconds * 0.0035f;
+	}
+	Fuel = FMath::Max(0.f, Fuel);
+	if (Fuel <= 0.f && bEngine)
+	{
+		Condition.Flags &= static_cast<uint16>(~BCVehicleFlag::Engine);
+		if (!bFuelTold)
+		{
+			bFuelTold = true;
+			Announce(TEXT("BC.Event.Vehicle.OutOfFuel"), DriverActor(), this);
+		}
+	}
+
+	// Heat: work and engine speed against the air through the radiator. Half is a healthy running temperature.
+	const float Rest = 0.12f;
+	float Target = Rest;
+	if (bEngine)
+	{
+		const float Air = 0.35f + FMath::Min(1.f, Speed / 16.f);
+		Target = 0.34f + 0.42f * (0.25f + Load) * (0.4f + 0.8f * Rpm) / Air * Settings.HeatScale;
+		Target += (1.f - EngineHealth) * 0.18f + (Condition.Has(BCVehicleFlag::WaterLeak) ? 0.42f : 0.f);
+	}
+	Heat = FMath::Clamp(FMath::FInterpConstantTo(Heat, Target, DeltaSeconds, bEngine ? 0.012f + (Condition.Has(BCVehicleFlag::WaterLeak) ? 0.014f : 0.f) : 0.006f), 0.f, 1.f);
+	if (bEngine && Heat > 0.94f)
+	{
+		EngineHealth = FMath::Max(0.f, EngineHealth - DeltaSeconds * 0.012f);
+		if (!bOverheatTold)
+		{
+			bOverheatTold = true;
+			Announce(TEXT("BC.Event.Vehicle.Overheated"), DriverActor(), this);
+		}
+	}
+	else if (Heat < 0.7f)
+	{
+		bOverheatTold = false;
+	}
+	if (bEngine && (EngineHealth <= 0.02f || (Heat >= 0.995f && FMath::FRand() < 0.12f)))
+	{
+		Condition.Flags &= static_cast<uint16>(~BCVehicleFlag::Engine);
+	}
+	if (bEngine && EngineHealth < 0.06f && FMath::FRand() < 0.02f)
+	{
+		SetFire(LastAttacker.Get());
+	}
+
+	// Deep water drowns the engine.
+	float SurfaceZ = 0.f;
+	if (const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this))
+	{
+		const FVector EngineAt = GetActorTransform().TransformPosition(Spec.Engine3D);
+		if (Service->GetWaterAt(EngineAt, SurfaceZ) && SurfaceZ > EngineAt.Z)
+		{
+			Condition.Flags &= static_cast<uint16>(~(BCVehicleFlag::Engine | BCVehicleFlag::Cranking | BCVehicleFlag::Burning | BCVehicleFlag::Lights));
+			CrankSeconds = 0.f;
+			FireSeconds = 0.f;
+			EngineHealth = FMath::Max(0.f, EngineHealth - DeltaSeconds * 0.03f);
+			Dirt = FMath::Max(0.f, Dirt - DeltaSeconds * 0.05f);
+		}
+	}
+
+	// Dust and mud, washed off by rain.
+	const BCVehicles::FSurface& Surface = GetShownSurface();
+	const float Rain = WetnessNow;
+	if (Speed > 1.f)
+	{
+		Dirt += DeltaSeconds * Speed * (Surface.Dust * (1.f - Rain) * 0.00022f + Surface.Mud * (0.3f + Rain) * 0.0016f);
+	}
+	Dirt = FMath::Clamp(Dirt - DeltaSeconds * Rain * 0.0012f, 0.f, 1.f);
+
+	// Slow quantities are sent in steps of about two percent, not every half second.
+	auto Moved = [](float Value, uint8 Sent) { return FMath::Abs(Value * 255.f - Sent) >= 5.f; };
+	if (!(Condition == Old) || Moved(Fuel, Old.Fuel) || Moved(Heat, Old.Heat) || Moved(Dirt, Old.Dirt) || Moved(EngineHealth, Old.Engine) || (Fuel <= 0.f && Old.Fuel > 0))
+	{
+		PushCondition();
+	}
+}

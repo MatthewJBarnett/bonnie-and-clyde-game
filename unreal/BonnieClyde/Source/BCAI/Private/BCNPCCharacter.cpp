@@ -1,0 +1,932 @@
+#include "BCNPCCharacter.h"
+
+#include "Animation/AnimSequence.h"
+#include "BCAISettings.h"
+#include "BCAIWorldComponent.h"
+#include "BCBarks.h"
+#include "BCBrainComponent.h"
+#include "BCCollision.h"
+#include "BCCrowdSubsystem.h"
+#include "BCEventSubsystem.h"
+#include "BCGameFramework.h"
+#include "BCGangSubsystem.h"
+#include "BCNPCAnimInstance.h"
+#include "BCNPCController.h"
+#include "BCPeopleSubsystem.h"
+#include "BCPerceptionSubsystem.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerState.h"
+#include "NavigationInvokerComponent.h"
+#include "Net/Core/PushModel/PushModel.h"
+#include "Net/UnrealNetwork.h"
+#include "PhysicsEngine/PhysicsAsset.h"
+
+ABCNPCCharacter::ABCNPCCharacter(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer)
+{
+	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true;
+	SetReplicatingMovement(true);
+	SetNetUpdateFrequency(20.f);
+	SetMinNetUpdateFrequency(3.f);
+	SetNetCullDistanceSquared(FMath::Square(16000.f));
+	NetPriority = 1.5f;
+
+	AIControllerClass = ABCNPCController::StaticClass();
+	AutoPossessAI = EAutoPossessAI::Spawned;
+	bUseControllerRotationYaw = false;
+
+	GetCapsuleComponent()->InitCapsuleSize(32.f, 90.f);
+	GetCapsuleComponent()->SetCollisionProfileName(BCCollision::CharacterCapsule);
+	// Prompts must find people whose body has not been made yet, or has no physics asset.
+	GetCapsuleComponent()->SetCollisionResponseToChannel(BCCollision::Interaction, ECR_Block);
+	GetMesh()->SetCollisionProfileName(BCCollision::CharacterMesh);
+	GetMesh()->SetRelativeLocation(FVector(0.0, 0.0, -90.0));
+	GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
+	GetMesh()->bEnableUpdateRateOptimizations = true;
+
+	UCharacterMovementComponent* Movement = GetCharacterMovement();
+	Movement->bOrientRotationToMovement = true;
+	Movement->RotationRate = FRotator(0.0, 420.0, 0.0);
+	Movement->MaxAcceleration = 1100.f;
+	Movement->BrakingDecelerationWalking = 1300.f;
+	Movement->MaxStepHeight = 45.f;
+	Movement->SetWalkableFloorAngle(48.f);
+	Movement->GetNavAgentPropertiesRef().bCanCrouch = true;
+	Movement->MaxWalkSpeedCrouched = 150.f;
+	Movement->bUseRVOAvoidance = true;
+	Movement->AvoidanceConsiderationRadius = 220.f;
+
+	StandIn = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("StandIn"));
+	StandIn->SetupAttachment(GetCapsuleComponent());
+	StandIn->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	StandIn->SetRelativeScale3D(FVector(0.42, 0.42, 1.74));
+	StandIn->SetVisibility(false);
+
+	NavInvoker = CreateDefaultSubobject<UNavigationInvokerComponent>(TEXT("NavInvoker"));
+	// Each person makes the host build paths this far round them.
+	NavInvoker->SetGenerationRadii(2500.f, 3500.f);
+}
+
+void ABCNPCCharacter::Setup(const FBCAISpawn& Spawn, int32 InCrowdPerson)
+{
+	Spawned = Spawn;
+	Identity.Look = Spawn.Look;
+	Identity.Role = Spawn.Role;
+	Identity.Faction = Spawn.Faction;
+	Identity.Seed = Spawn.Seed != 0 ? Spawn.Seed : FMath::RandRange(1, MAX_int32 - 1);
+	Identity.CrowdPerson = InCrowdPerson;
+	const UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
+	const FBCPersonLook* Look = People ? People->FindLook(Spawn.Look) : nullptr;
+	bFemale = Look && Look->bFemale;
+	Identity.Name = Spawn.Name.IsEmpty() ? BCAI::MakeName(Identity.Seed, bFemale) : Spawn.Name;
+	Identity.Id = Spawn.Id;
+}
+
+void ABCNPCCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	FDoRepLifetimeParams Params;
+	Params.bIsPushBased = true;
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Behavior, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, bAimPose, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Speech, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Ride, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, HeldBy, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Identity, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Taken, Params);
+}
+
+void ABCNPCCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+	if (UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>())
+	{
+		People->Register(this);
+	}
+	if (HasAuthority() || Identity.Seed != 0)
+	{
+		ApplyLook();
+	}
+}
+
+void ABCNPCCharacter::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>())
+	{
+		People->Unregister(this);
+	}
+	Super::EndPlay(Reason);
+}
+
+UBCBrainComponent* ABCNPCCharacter::GetBrain() const
+{
+	const ABCNPCController* Mind = Cast<ABCNPCController>(GetController());
+	return Mind ? Mind->GetBrain() : nullptr;
+}
+
+IBCCombatantInterface* ABCNPCCharacter::GetCombatant() const
+{
+	return IBCCombatantInterface::Get(this);
+}
+
+EBCCondition ABCNPCCharacter::GetCondition() const
+{
+	const IBCCombatantInterface* Combatant = GetCombatant();
+	return Combatant ? Combatant->GetCondition() : EBCCondition::Able;
+}
+
+AActor* ABCNPCCharacter::GetEnemyActor() const
+{
+	const UBCBrainComponent* Brain = GetBrain();
+	return Brain ? Brain->GetEnemy() : nullptr;
+}
+
+bool ABCNPCCharacter::IsAliveAndUp() const
+{
+	const EBCCondition Now = GetCondition();
+	return Now == EBCCondition::Able || Now == EBCCondition::Surrendered;
+}
+
+FName ABCNPCCharacter::GetWeaponId() const
+{
+	const IBCCombatantInterface* Combatant = GetCombatant();
+	return Combatant && !Combatant->GetEquipped().IsNone() ? Combatant->GetEquipped() : Spawned.Weapon;
+}
+
+bool ABCNPCCharacter::IsGunOut() const
+{
+	const IBCCombatantInterface* Combatant = GetCombatant();
+	return Combatant && !Combatant->IsHolstered() && BCAI::FindGun(Combatant->GetEquipped()) != nullptr;
+}
+
+// ---- server: state
+
+void ABCNPCCharacter::SetBehavior(EBCAIBehavior NewBehavior)
+{
+	if (Behavior != NewBehavior)
+	{
+		Behavior = NewBehavior;
+		BehaviorSince = GetWorld()->GetTimeSeconds();
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Behavior, this);
+	}
+}
+
+float ABCNPCCharacter::GetBehaviorAge() const
+{
+	return static_cast<float>(GetWorld()->GetTimeSeconds() - BehaviorSince);
+}
+
+void ABCNPCCharacter::SetAimingPose(bool bInAiming)
+{
+	if (bAimPose != bInAiming)
+	{
+		bAimPose = bInAiming;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, bAimPose, this);
+		// Face the target instead of the way we walk.
+		GetCharacterMovement()->bOrientRotationToMovement = !bInAiming;
+		GetCharacterMovement()->bUseControllerDesiredRotation = bInAiming;
+	}
+}
+
+void ABCNPCCharacter::Say(const FString& Line)
+{
+	if (!HasAuthority() || Line.IsEmpty())
+	{
+		return;
+	}
+	Speech.Line = Line;
+	++Speech.Serial;
+	Speech.Time = static_cast<float>(GetWorld()->GetTimeSeconds());
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Speech, this);
+	ShowSpeech();
+}
+
+void ABCNPCCharacter::OnRep_Speech()
+{
+	ShowSpeech();
+}
+
+void ABCNPCCharacter::ShowSpeech()
+{
+	const AGameStateBase* State = GetWorld()->GetGameState();
+	if (Speech.Serial == ShownSpeech || !State)
+	{
+		return;
+	}
+	ShownSpeech = Speech.Serial;
+	if (State->GetServerWorldTimeSeconds() - Speech.Time > 4.0)
+	{
+		return;
+	}
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		Events->Broadcast(BCAITags::Speech, this, nullptr, GetActorLocation(), Identity.Id, FMath::Clamp(Speech.Line.Len() * 0.065f, 1.2f, 7.f));
+	}
+	if (Behavior != EBCAIBehavior::Combat && FindClip(TEXT("talk")) && ActionClipUntil < GetWorld()->GetTimeSeconds())
+	{
+		ActionClip = TEXT("talk");
+		bActionWholeBody = false;
+		ActionClipUntil = static_cast<float>(GetWorld()->GetTimeSeconds()) + FMath::Clamp(Speech.Line.Len() * 0.065f, 1.2f, 7.f);
+	}
+}
+
+void ABCNPCCharacter::SetHeldBy(APawn* Holder)
+{
+	if (!HasAuthority() || HeldBy == Holder)
+	{
+		return;
+	}
+	if (Holder)
+	{
+		SetVehicle(nullptr, INDEX_NONE);
+		GetCharacterMovement()->StopMovementImmediately();
+		GetCharacterMovement()->SetMovementMode(MOVE_None);
+	}
+	HeldBy = Holder;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, HeldBy, this);
+	ApplyHold();
+	if (!Holder)
+	{
+		GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+	}
+}
+
+void ABCNPCCharacter::ApplyHold()
+{
+	// Held in front of the gun arm. The attachment itself is replicated by the engine; collision is not.
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, HeldBy ? ECR_Ignore : ECR_Block);
+	if (AttachedTo.IsValid() && AttachedTo.Get() != HeldBy)
+	{
+		AttachedTo->MoveIgnoreActorRemove(this);
+	}
+	if (HeldBy)
+	{
+		HeldBy->MoveIgnoreActorAdd(this);
+	}
+	AttachedTo = HeldBy;
+	if (HasAuthority())
+	{
+		if (HeldBy)
+		{
+			AttachToActor(HeldBy, FAttachmentTransformRules::KeepWorldTransform);
+			SetActorRelativeLocation(FVector(58.0, 10.0, 0.0));
+			SetActorRelativeRotation(FRotator::ZeroRotator);
+		}
+		else if (!Ride.Vehicle)
+		{
+			DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+		}
+	}
+}
+
+void ABCNPCCharacter::OnRep_HeldBy()
+{
+	ApplyHold();
+}
+
+void ABCNPCCharacter::SetVehicle(APawn* Vehicle, int32 Seat)
+{
+	if (!HasAuthority() || (Ride.Vehicle == Vehicle && (!Vehicle || Ride.Seat == Seat)))
+	{
+		return;
+	}
+	APawn* Old = Ride.Vehicle;
+	if (IBCAIVehicle* OldCar = Cast<IBCAIVehicle>(Old))
+	{
+		OldCar->SetSeatOccupant(Ride.Seat, nullptr);
+	}
+	Ride.Vehicle = Vehicle;
+	Ride.Seat = static_cast<int8>(Vehicle ? Seat : -1);
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Ride, this);
+	if (Vehicle)
+	{
+		// In a car nobody needs paths, and at 50 km/h they would be built along the whole road.
+		NavInvoker->Deactivate();
+	}
+	else
+	{
+		NavInvoker->Activate();
+	}
+	if (Vehicle)
+	{
+		GetCharacterMovement()->StopMovementImmediately();
+		GetCharacterMovement()->SetMovementMode(MOVE_None);
+		AttachToActor(Vehicle, FAttachmentTransformRules::KeepWorldTransform);
+		if (IBCAIVehicle* Car = Cast<IBCAIVehicle>(Vehicle))
+		{
+			// The seat is the hip point; our origin is the middle of the capsule, at about the same height as standing hips.
+			const FTransform SeatTransform = Car->GetSeatTransform(Seat);
+			SetActorLocationAndRotation(SeatTransform.GetLocation(), SeatTransform.GetRotation());
+			Car->SetSeatOccupant(Seat, this);
+		}
+	}
+	else if (GetAttachParentActor() != Old)
+	{
+		// The vehicle has already put this person on the ground.
+		GetCharacterMovement()->SetMovementMode(MOVE_Falling);
+	}
+	else if (Old)
+	{
+		// Step out on the nearer free side, on the ground.
+		DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+		FVector Extent;
+		FVector Origin;
+		Old->GetActorBounds(true, Origin, Extent);
+		const FVector Side = Old->GetActorRightVector() * (FVector::DotProduct(GetActorLocation() - Old->GetActorLocation(), Old->GetActorRightVector()) >= 0.0 ? 1.0 : -1.0);
+		FVector Place = GetActorLocation() + Side * 130.0;
+		if (GetWorld()->LineTraceTestByChannel(GetActorLocation(), Place, ECC_WorldStatic))
+		{
+			Place = GetActorLocation() - Side * 210.0;
+		}
+		if (const UBCLaneGraphSubsystem* Graph = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>())
+		{
+			Graph->SnapToGround(Place);
+		}
+		Place.Z += GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 4.0;
+		SetActorLocationAndRotation(Place, FRotator(0.0, Side.Rotation().Yaw, 0.0), false, nullptr, ETeleportType::TeleportPhysics);
+		GetCharacterMovement()->SetMovementMode(MOVE_Falling);
+	}
+	ApplyRide();
+}
+
+void ABCNPCCharacter::OnRep_Ride()
+{
+	ApplyRide();
+}
+
+void ABCNPCCharacter::ApplyRide()
+{
+	const bool bRiding = Ride.Vehicle != nullptr;
+	// Bullets still find the body; the capsule must not push the car it sits in.
+	GetCapsuleComponent()->SetCollisionEnabled(bRiding ? ECollisionEnabled::QueryOnly : ECollisionEnabled::QueryAndPhysics);
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, bRiding ? ECR_Ignore : ECR_Block);
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Vehicle, bRiding ? ECR_Ignore : ECR_Block);
+}
+
+// ---- looks
+
+void ABCNPCCharacter::OnRep_Identity()
+{
+	ApplyLook();
+	if (UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>())
+	{
+		People->Register(this);
+	}
+}
+
+void ABCNPCCharacter::ApplyLook()
+{
+	if (bLookApplied || Identity.Seed == 0)
+	{
+		return;
+	}
+	bLookApplied = true;
+	const UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
+	const FBCPersonLook* Look = People ? People->FindLook(Identity.Look) : nullptr;
+	bFemale = Look && Look->bFemale;
+	// The same choice as the crowd makes, so that nobody changes clothes when they become real.
+	const float Height = BCAI::HashRange(static_cast<uint32>(Identity.Seed), 41, 0.95f, 1.05f);
+	if (Look && People->Dress(*GetMesh(), *Look, static_cast<uint32>(Identity.Seed), Clothes))
+	{
+		GetMesh()->SetRelativeRotation(FRotator(0.0, Look->MeshYaw, 0.0));
+		GetMesh()->SetRelativeScale3D(FVector(Height));
+		if (!Look->AnimClass.IsNull())
+		{
+			GetMesh()->SetAnimInstanceClass(Look->AnimClass.LoadSynchronous());
+		}
+		else
+		{
+			for (const TPair<FName, TSoftObjectPtr<UAnimSequence>>& Clip : Look->Clips)
+			{
+				Clips.Add(Clip.Key, Clip.Value.LoadSynchronous());
+			}
+			GetMesh()->SetAnimInstanceClass(UBCNPCAnimInstance::StaticClass());
+		}
+		// The network smoothing of the character needs to know where the mesh belongs.
+		CacheInitialMeshOffset(GetMesh()->GetRelativeLocation(), GetMesh()->GetRelativeRotation());
+	}
+	else
+	{
+		// Solid on every machine, or bullets and eyes would pass through a town that has no bodies yet.
+		StandIn->SetStaticMesh(UBCAISettings::Get().StandInMesh.LoadSynchronous());
+		StandIn->SetVisibility(true);
+		StandIn->SetCollisionProfileName(BCCollision::CharacterMesh);
+	}
+}
+
+UAnimSequence* ABCNPCCharacter::FindClip(FName Clip) const
+{
+	const TObjectPtr<UAnimSequence>* Found = Clips.Find(Clip);
+	return Found ? Found->Get() : nullptr;
+}
+
+// ---- combat component
+
+void ABCNPCCharacter::BindCombat()
+{
+	IBCCombatantInterface* Combatant = GetCombatant();
+	if (!Combatant)
+	{
+		return;
+	}
+	bCombatBound = true;
+	Combatant->OnConditionChanged().AddUObject(this, &ABCNPCCharacter::OnConditionChanged);
+	Combatant->OnCombatAction().AddUObject(this, &ABCNPCCharacter::OnCombatAction);
+	if (HasAuthority())
+	{
+		Combatant->SetMaxHealth(FMath::Max(Spawned.Health, 1.f), true);
+		if (!Spawned.Weapon.IsNone())
+		{
+			const FBCAIGun* Gun = BCAI::FindGun(Spawned.Weapon);
+			Combatant->GiveWeapon(Spawned.Weapon, Gun ? Gun->Magazine * 6 : 1, true);
+			Combatant->SetHolstered(true);
+		}
+	}
+	if (Combatant->GetCondition() != EBCCondition::Able)
+	{
+		OnConditionChanged(Combatant->GetCondition(), nullptr);
+	}
+}
+
+void ABCNPCCharacter::OnConditionChanged(EBCCondition NewCondition, AActor* By)
+{
+	const bool bLimp = NewCondition == EBCCondition::Dead || NewCondition == EBCCondition::KnockedOut;
+	if (bLimp && !Ride.Vehicle)
+	{
+		StartRagdoll();
+	}
+	else if (NewCondition == EBCCondition::Able && bRagdoll)
+	{
+		bRagdoll = false;
+		GetMesh()->SetSimulatePhysics(false);
+		GetMesh()->SetCollisionProfileName(BCCollision::CharacterMesh);
+		GetMesh()->AttachToComponent(GetCapsuleComponent(), FAttachmentTransformRules::KeepWorldTransform);
+		GetMesh()->SetRelativeLocationAndRotation(GetBaseTranslationOffset(), GetBaseRotationOffset());
+		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	}
+	if (!HasAuthority())
+	{
+		return;
+	}
+	if (UBCBrainComponent* Brain = GetBrain())
+	{
+		Brain->OnCondition(NewCondition, By);
+	}
+	if (NewCondition == EBCCondition::Dead)
+	{
+		SetBehavior(EBCAIBehavior::Dead);
+		SetHeldBy(nullptr);
+		SetAimingPose(false);
+		if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+		{
+			Events->Broadcast(BCAITags::Killed, By, this, GetActorLocation(), Identity.Id);
+		}
+		if (Identity.CrowdPerson != INDEX_NONE)
+		{
+			GetWorld()->GetSubsystem<UBCCrowdSubsystem>()->SendAway(Identity.CrowdPerson, 2400.f);
+		}
+		if (UBCGangSubsystem* Gang = GetWorld()->GetSubsystem<UBCGangSubsystem>())
+		{
+			Gang->OnPersonDied(this, By);
+		}
+		if (AController* Mind = GetController())
+		{
+			Mind->UnPossess();
+			Mind->Destroy();
+		}
+		SetNetUpdateFrequency(2.f);
+	}
+}
+
+void ABCNPCCharacter::StartRagdoll()
+{
+	if (bRagdoll)
+	{
+		return;
+	}
+	bRagdoll = true;
+	GetCharacterMovement()->StopMovementImmediately();
+	GetCharacterMovement()->DisableMovement();
+	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Vehicle, ECR_Ignore);
+	if (GetMesh()->GetSkeletalMeshAsset() && GetMesh()->GetPhysicsAsset() && GetNetMode() != NM_DedicatedServer)
+	{
+		GetMesh()->SetCollisionProfileName(TEXT("Ragdoll"));
+		GetMesh()->SetSimulatePhysics(true);
+		GetMesh()->AddImpulse(GetVelocity() * 0.6, NAME_None, true);
+	}
+	else
+	{
+		StandIn->SetRelativeLocationAndRotation(FVector(0.0, 0.0, -72.0), FRotator(90.0, 0.0, 0.0));
+	}
+}
+
+void ABCNPCCharacter::OnCombatAction(EBCCombatAction Action, FName Weapon, float Seconds, int32 Variant)
+{
+	const TCHAR* Clip = nullptr;
+	bActionWholeBody = false;
+	switch (Action)
+	{
+	case EBCCombatAction::Reload:
+	case EBCCombatAction::ReloadRound:
+		Clip = TEXT("reload");
+		break;
+	case EBCCombatAction::MeleeSwing:
+	case EBCCombatAction::MeleeHeavy:
+		Clip = TEXT("punch");
+		break;
+	case EBCCombatAction::HitReact:
+	case EBCCombatAction::Stagger:
+		Clip = TEXT("hit");
+		break;
+	case EBCCombatAction::Throw:
+		Clip = TEXT("throw");
+		break;
+	default:
+		return;
+	}
+	ActionClip = Clip;
+	ActionClipUntil = static_cast<float>(GetWorld()->GetTimeSeconds()) + FMath::Max(Seconds, 0.35f);
+}
+
+// ---- every frame
+
+void ABCNPCCharacter::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!bCombatBound)
+	{
+		BindCombat();
+	}
+	if (HasAuthority() && HeldBy)
+	{
+		const IBCAITarget* Holder = Cast<IBCAITarget>(HeldBy.Get());
+		if (!IsValid(HeldBy) || (Holder && (Holder->IsDowned() || Holder->GetCurrentVehicle())))
+		{
+			// Nobody can hold on to somebody while bleeding or driving.
+			if (UBCBrainComponent* Brain = GetBrain())
+			{
+				Brain->ReleaseHostage(false);
+			}
+			SetHeldBy(nullptr);
+		}
+	}
+	if (HasAuthority() && Ride.Vehicle && !IsValid(Ride.Vehicle))
+	{
+		SetVehicle(nullptr, INDEX_NONE);
+	}
+	if (GetNetMode() != NM_DedicatedServer)
+	{
+		if (bRagdoll && GetMesh()->IsSimulatingPhysics())
+		{
+			// Every machine lets the body fall by itself, but it must come to rest where the server has it, or prompts would float.
+			const FVector Hips = GetMesh()->GetBoneLocation(TEXT("hips"));
+			const FVector Off = GetActorLocation() - Hips;
+			const double Distance = Off.Size2D();
+			if (Distance > 60.0 && Distance < 2000.0)
+			{
+				GetMesh()->AddForce(FVector(Off.X, Off.Y, 0.0) / Distance * FMath::Min((Distance - 60.0) * 12.0, 1400.0), TEXT("hips"), true);
+			}
+		}
+		else
+		{
+			UpdateAnimation(DeltaSeconds);
+		}
+	}
+}
+
+void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
+{
+	UBCNPCAnimInstance* Anim = Cast<UBCNPCAnimInstance>(GetMesh()->GetAnimInstance());
+	if (!Anim || bRagdoll)
+	{
+		return;
+	}
+	const float Speed = static_cast<float>(GetVelocity().Size2D());
+	const bool bCrouch = IsCrouched();
+	const EBCCondition Condition = GetCondition();
+	FName Base = TEXT("idle");
+	float Rate = 1.f;
+	bool bLoop = true;
+	if (Ride.Vehicle)
+	{
+		Base = Ride.Seat == 0 && FindClip(TEXT("drive")) ? TEXT("drive") : TEXT("sit");
+	}
+	else if (Condition == EBCCondition::Dead || Condition == EBCCondition::KnockedOut)
+	{
+		Base = TEXT("death");
+		bLoop = false;
+	}
+	else if (Condition == EBCCondition::Down)
+	{
+		Base = TEXT("down");
+	}
+	else if (Speed > 260.f)
+	{
+		Base = TEXT("run");
+		Rate = FMath::Clamp(Speed / 420.f, 0.75f, 1.35f);
+	}
+	else if (Speed > 12.f)
+	{
+		Base = bCrouch && FindClip(TEXT("crouch_walk")) ? TEXT("crouch_walk") : TEXT("walk");
+		Rate = FMath::Clamp(Speed / 140.f, 0.5f, 1.6f);
+	}
+	else
+	{
+		switch (Behavior)
+		{
+		case EBCAIBehavior::Cower: Base = TEXT("cower"); break;
+		case EBCAIBehavior::Surrender:
+		case EBCAIBehavior::Held: Base = TEXT("hands_up"); break;
+		case EBCAIBehavior::Sit: Base = TEXT("sit"); break;
+		case EBCAIBehavior::Work: Base = TEXT("write"); break;
+		case EBCAIBehavior::Phone: Base = TEXT("phone"); break;
+		case EBCAIBehavior::Gawk:
+		case EBCAIBehavior::Watch: Base = TEXT("look"); break;
+		default: Base = bCrouch ? TEXT("crouch") : TEXT("idle"); break;
+		}
+	}
+	UAnimSequence* Clip = FindClip(Base);
+	Anim->SetBase(Clip ? Clip : FindClip(TEXT("idle")), Rate, bLoop);
+
+	UAnimSequence* Upper = nullptr;
+	bool bUpperLoop = true;
+	const float Now = static_cast<float>(GetWorld()->GetTimeSeconds());
+	if (Now < ActionClipUntil)
+	{
+		Upper = FindClip(ActionClip);
+		bUpperLoop = ActionClip == TEXT("talk");
+	}
+	else if (bAimPose)
+	{
+		const FBCAIGun* Gun = BCAI::FindGun(GetWeaponId());
+		Upper = FindClip(Gun && Gun->bLong ? TEXT("aim_rifle") : TEXT("aim_pistol"));
+	}
+	else if ((Behavior == EBCAIBehavior::Held || Behavior == EBCAIBehavior::Surrender) && Speed > 12.f)
+	{
+		Upper = FindClip(TEXT("hands_up"));
+	}
+	Anim->SetUpper(Upper, bUpperLoop);
+}
+
+// ---- commands
+
+void ABCNPCCharacter::CommandMove(const FVector& Destination, bool bRun, TFunction<void(bool)> OnDone)
+{
+	if (UBCBrainComponent* Brain = GetBrain())
+	{
+		Brain->CommandMove(Destination, bRun, MoveTemp(OnDone));
+	}
+	else if (OnDone)
+	{
+		OnDone(false);
+	}
+}
+
+void ABCNPCCharacter::CommandBehavior(EBCAIBehavior InBehavior, AActor* Focus)
+{
+	if (UBCBrainComponent* Brain = GetBrain())
+	{
+		Brain->CommandBehavior(InBehavior, Focus);
+	}
+}
+
+void ABCNPCCharacter::SetCommandSoft()
+{
+	if (UBCBrainComponent* Mine = GetBrain())
+	{
+		Mine->SetCommandSoft();
+	}
+}
+
+void ABCNPCCharacter::ReleaseCommand()
+{
+	if (UBCBrainComponent* Brain = GetBrain())
+	{
+		Brain->ReleaseCommand();
+	}
+}
+
+void ABCNPCCharacter::SetEnemy(AActor* Enemy)
+{
+	if (UBCBrainComponent* Brain = GetBrain())
+	{
+		Brain->Provoke(Enemy);
+	}
+}
+
+// ---- what a player can do with this person
+
+bool ABCNPCCharacter::MayAct(const APawn* By) const
+{
+	const IBCCombatantInterface* Combatant = By ? IBCCombatantInterface::Get(By) : nullptr;
+	return By && By != this && (!Combatant || Combatant->GetCondition() == EBCCondition::Able) && FVector::DistSquared(By->GetActorLocation(), GetActorLocation()) < FMath::Square(330.0);
+}
+
+void ABCNPCCharacter::GetActions(const APawn* By, TArray<FName>& OutActions) const
+{
+	OutActions.Reset();
+	if (!MayAct(By) || Ride.Vehicle)
+	{
+		return;
+	}
+	const EBCCondition Condition = GetCondition();
+	if (Condition == EBCCondition::Down)
+	{
+		if (IsGang())
+		{
+			OutActions.Add(TEXT("revive"));
+		}
+		return;
+	}
+	if (Condition == EBCCondition::Dead || Condition == EBCCondition::KnockedOut)
+	{
+		if (!(Taken & 2))
+		{
+			OutActions.Add(TEXT("loot"));
+		}
+		return;
+	}
+	if (HeldBy)
+	{
+		if (HeldBy == By)
+		{
+			OutActions.Add(TEXT("release"));
+		}
+		return;
+	}
+	if (Behavior == EBCAIBehavior::Surrender)
+	{
+		if (!(Taken & 1))
+		{
+			OutActions.Add(TEXT("rob"));
+		}
+		OutActions.Add(TEXT("hostage"));
+		OutActions.Add(TEXT("order_quiet"));
+		OutActions.Add(TEXT("send_away"));
+		return;
+	}
+	if (Behavior != EBCAIBehavior::Combat && Behavior != EBCAIBehavior::Flee && Behavior != EBCAIBehavior::Cower && Behavior != EBCAIBehavior::Phone)
+	{
+		OutActions.Add(TEXT("talk"));
+		if (!(Taken & 4) && Identity.Look.ToString().Contains(TEXT("hobo")))
+		{
+			OutActions.Add(TEXT("give"));
+		}
+	}
+}
+
+void ABCNPCCharacter::MarkTaken(uint8 Bits)
+{
+	Taken |= Bits;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Taken, this);
+}
+
+bool ABCNPCCharacter::DoAction(FName Action, APawn* By)
+{
+	TArray<FName> Allowed;
+	GetActions(By, Allowed);
+	UBCEventSubsystem* Events = UBCEventSubsystem::Get(this);
+	if (!HasAuthority() || !Events || !Allowed.Contains(Action))
+	{
+		return false;
+	}
+	ABCPlayerState* Player = By->GetPlayerState<ABCPlayerState>();
+	UBCBrainComponent* Brain = GetBrain();
+	UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
+	// In cents. Richer people carry more; the dead of the Depression carry little.
+	const uint32 Purse = BCAI::Hash(static_cast<uint32>(Identity.Seed), 71);
+	const FString Look = Identity.Look.ToString();
+	const int32 Rich = Look.Contains(TEXT("banker")) || Look.Contains(TEXT("gangster")) ? 3400 : Look.Contains(TEXT("hobo")) ? 40 : Look.Contains(TEXT("farmer")) || Look.Contains(TEXT("worker")) ? 420 : 850;
+	const int32 Cents = 15 + static_cast<int32>(Purse % static_cast<uint32>(Rich));
+
+	if (Action == TEXT("talk") && Brain)
+	{
+		Brain->OnTalkedTo(By);
+		return true;
+	}
+	if (Action == TEXT("rob") || Action == TEXT("loot"))
+	{
+		const bool bLoot = Action == TEXT("loot");
+		if (!(Taken & 1) && Player)
+		{
+			Player->AddMoney(Cents);
+		}
+		MarkTaken(bLoot ? 3 : 1);
+		if (bLoot)
+		{
+			IBCCombatantInterface* Mine = GetCombatant();
+			IBCCombatantInterface* Theirs = IBCCombatantInterface::Get(By);
+			const FBCAIGun* Gun = BCAI::FindGun(Spawned.Weapon);
+			if (Mine && Theirs && Gun && Mine->TakeWeapon(Spawned.Weapon))
+			{
+				Theirs->GiveWeapon(Spawned.Weapon, Gun->Magazine * 2, false);
+			}
+			Events->Broadcast(BCAITags::Looted, By, this, GetActorLocation(), Identity.Id, static_cast<float>(Cents));
+		}
+		else
+		{
+			Say(BCBarks::Pick(this, TEXT("robbed")));
+			Events->Broadcast(BCAITags::Robbed, By, this, GetActorLocation(), Identity.Id, static_cast<float>(Cents));
+			if (Perception)
+			{
+				Perception->ReportCrime(TEXT("mugging"), By, this, GetActorLocation(), 0.6f);
+			}
+			if (Brain)
+			{
+				Brain->AddGrudge();
+			}
+		}
+		return true;
+	}
+	if (Action == TEXT("hostage") && Brain)
+	{
+		return Brain->TakeHostage(By);
+	}
+	if (Action == TEXT("release") && Brain)
+	{
+		Brain->ReleaseHostage(true);
+		return true;
+	}
+	if (Action == TEXT("send_away") && Brain)
+	{
+		Brain->SendAway(By);
+		return true;
+	}
+	if (Action == TEXT("order_quiet") && Brain)
+	{
+		Brain->OrderQuiet(By);
+		return true;
+	}
+	if (Action == TEXT("give") && Player && Player->AddMoney(-100))
+	{
+		MarkTaken(4);
+		Say(BCBarks::Pick(this, TEXT("thanks")));
+		Events->Broadcast(BCAITags::Gift, By, this, GetActorLocation(), Identity.Id, 100.f);
+		if (Brain)
+		{
+			Brain->AddThanks();
+		}
+		return true;
+	}
+	if (Action == TEXT("revive"))
+	{
+		if (IBCCombatantInterface* Combatant = GetCombatant())
+		{
+			Combatant->Revive(45.f);
+			if (UBCGangSubsystem* Gang = GetWorld()->GetSubsystem<UBCGangSubsystem>())
+			{
+				Gang->AddLoyalty(Identity.Id, 8.f);
+			}
+			return true;
+		}
+	}
+	return false;
+}
+
+// ---- the law
+
+bool ABCNPCCharacter::CanWitness() const
+{
+	return IsAliveAndUp() && !HeldBy && Behavior != EBCAIBehavior::Surrender && !IsGang();
+}
+
+float ABCNPCCharacter::GetWitnessNerve() const
+{
+	const UBCBrainComponent* Brain = GetBrain();
+	return Brain ? Brain->GetWitnessNerve() : 0.4f;
+}
+
+bool ABCNPCCharacter::RunToPhone(const FVector& Location)
+{
+	UBCBrainComponent* Brain = GetBrain();
+	return Brain && Brain->RunToPhone(Location);
+}
+
+void ABCNPCCharacter::OnWitnessEvent(EBCWitnessEvent Event)
+{
+	if (UBCBrainComponent* Brain = GetBrain())
+	{
+		Brain->OnWitnessEvent(Event);
+	}
+}
+
+FBCLawBody ABCNPCCharacter::GetLawBody() const
+{
+	FBCLawBody Body;
+	const EBCCondition Condition = GetCondition();
+	Body.bAlive = Condition != EBCCondition::Dead;
+	Body.bDown = Condition == EBCCondition::Down || Condition == EBCCondition::KnockedOut;
+	Body.bCrouching = IsCrouched();
+	Body.bWeaponOut = IsGunOut();
+	return Body;
+}

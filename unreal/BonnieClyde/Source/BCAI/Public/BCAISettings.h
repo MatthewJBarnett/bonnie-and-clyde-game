@@ -1,0 +1,147 @@
+#pragma once
+
+#include "Engine/DataAsset.h"
+#include "Engine/DeveloperSettings.h"
+#include "BCAISettings.generated.h"
+
+class UBCModelAsset;
+class UAnimBankData;
+class UAnimInstance;
+class UAnimSequence;
+class UMaterialInterface;
+class USkeletalMesh;
+class UStateTree;
+class UStaticMesh;
+
+/** The order of the animations in every crowd animation bank. */
+UENUM(BlueprintType)
+enum class EBCCrowdClip : uint8 { Idle, Walk, Run, Talk, Look, Count UMETA(Hidden) };
+
+/** Every crowd clip is in the bank this many times, each starting at another moment, so that a street does not march in step. */
+constexpr int32 BCCrowdVariants = 4;
+
+/** One set of clothes on one body. */
+USTRUCT(BlueprintType)
+struct FBCPersonDress
+{
+	GENERATED_BODY()
+
+	/** Skinned pieces on the shared skeleton. The first one leads: body, then head, hair, coat, trousers, hat. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TArray<TSoftObjectPtr<USkeletalMesh>> Pieces;
+	/** One per piece. Items: EBCCrowdClip times BCCrowdVariants. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TArray<TSoftObjectPtr<UAnimBankData>> CrowdAnims;
+	/** Material slots of skin that lies under these clothes. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TArray<FName> HiddenSlots;
+};
+
+/** One kind of person: bodies, clothes and movements. Filled by Content/Python/bc/ai.py. */
+USTRUCT(BlueprintType)
+struct FBCPersonLook
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") FName Id;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") bool bFemale = false;
+	/** One is picked by the person's seed. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TArray<FBCPersonDress> Dresses;
+	/** Leave empty for the built-in blend of the clips below. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TSoftClassPtr<UAnimInstance> AnimClass;
+	/** idle walk run crouch crouch_walk aim_pistol aim_rifle reload cower hands_up sit drive talk look write carry phone wave down death */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TMap<FName, TSoftObjectPtr<UAnimSequence>> Clips;
+	/** Share of the crowd in the city, small towns and countryside. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") FVector CrowdShare = FVector(1, 1, 1);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") float MeshYaw = -90.f;
+};
+
+/** One vehicle as traffic uses it before it becomes a real one. */
+USTRUCT(BlueprintType)
+struct FBCTrafficModel
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") FName Id;
+	/** The whole car but for the wheels in one mesh, made by bc/ai.py: cheap enough for a street full. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TSoftObjectPtr<UStaticMesh> Body;
+	/** Used in parts when there is no merged body. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TSoftObjectPtr<UBCModelAsset> Parts;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TSoftObjectPtr<UStaticMesh> Wheel;
+	/** Wheel centres from the vehicle's origin on the ground: front left, front right, rear left, rear right. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TArray<FVector> Wheels;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") float WheelRadius = 36.f;
+	/** Half the length, width and height in cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") FVector HalfSize = FVector(200, 80, 85);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") FVector DriverSeat = FVector(-20, -38, 62);
+	/** Factory colours. The real vehicle gets the same one. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TArray<FColor> Paints;
+	/** Times the driver's wish to go fast. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") float Pace = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") float TopSpeed = 2400.f;
+	/** How common in the city, small towns and countryside. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") FVector Share = FVector(1, 1, 1);
+};
+
+UCLASS(BlueprintType)
+class BCAI_API UBCPopulationAsset : public UDataAsset
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Population") TArray<FBCPersonLook> Looks;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Population") TArray<FBCTrafficModel> Vehicles;
+	/** Draws nothing: for HiddenSlots. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Population") TSoftObjectPtr<UMaterialInterface> Nothing;
+	int32 FindLook(FName Id) const;
+	int32 FindVehicle(FName Id) const;
+};
+
+/** Tuning. Project settings, Game, Bonnie and Clyde AI; saved in DefaultGame.ini. */
+UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Bonnie and Clyde AI"))
+class BCAI_API UBCAISettings : public UDeveloperSettings
+{
+	GENERATED_BODY()
+
+public:
+	virtual FName GetCategoryName() const override { return TEXT("Game"); }
+	static const UBCAISettings& Get() { return *GetDefault<UBCAISettings>(); }
+
+	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UBCPopulationAsset> Population = TSoftObjectPtr<UBCPopulationAsset>(FSoftObjectPath(TEXT("/Game/Generated/AI/DA_Population.DA_Population")));
+	/** Folder of the trees ST_Civilian, ST_Clerk, ST_Guard, ST_Police, ST_Gunman and ST_Companion. Without them the same rules run in code. */
+	UPROPERTY(Config, EditAnywhere, Category = "Assets") FString StateTreeFolder = TEXT("/Game/Generated/AI");
+	/** Shown when a look has no body yet. */
+	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UStaticMesh> StandInMesh = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Cylinder.Cylinder")));
+	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UStaticMesh> StandInCar = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Cube.Cube")));
+
+	/** People per kilometre of pavement who live there; the hour decides how many are out. */
+	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float CityPeoplePerKm = 150.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float TownPeoplePerKm = 60.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float CountryPeoplePerKm = 1.5f;
+	UPROPERTY(Config, EditAnywhere, Category = "Crowd") int32 MaxPeople = 4200;
+	/** Passers-by within this distance of a player on foot become full characters. */
+	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float PromoteRadius = 1700.f;
+	/** And go back to the crowd beyond this one. */
+	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float DemoteRadius = 2600.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float DrawDistance = 28000.f;
+	/** Full characters from the crowd: around one player, and in the whole world. */
+	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 PromotedPerPlayer = 14;
+	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 PromotedTotal = 66;
+	/** Characters of every kind the server will run before it refuses optional ones. */
+	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 CharactersTotal = 110;
+	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 SightTracesPerFrame = 48;
+	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 CoverSearchesPerFrame = 2;
+	/** Longest time the whole AI module may use for planning in a server frame. */
+	UPROPERTY(Config, EditAnywhere, Category = "Budget") float PlanMilliseconds = 1.0f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Traffic") int32 CarsPerPlayer = 30;
+	UPROPERTY(Config, EditAnywhere, Category = "Traffic") int32 CarsTotal = 130;
+	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float CarSpawnMin = 14000.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float CarSpawnMax = 32000.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float CarForget = 42000.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float ParkedDrawDistance = 16000.f;
+	/** Metres of kerb per parked car in the city; towns use twice this. */
+	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float ParkedSpacing = 26.f;
+	/** Chance of trouble per car and minute of driving. */
+	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float BreakdownPerMinute = 0.006f;
+
+	/** How many may shoot at one player at the same time. */
+	UPROPERTY(Config, EditAnywhere, Category = "Combat") int32 ShootersPerTarget = 4;
+};

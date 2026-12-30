@@ -1,0 +1,435 @@
+#include "SBCPage.h"
+
+#include "BCInputSubsystem.h"
+#include "BCUISubsystem.h"
+#include "Brushes/SlateNoResource.h"
+#include "Framework/Application/SlateApplication.h"
+#include "InputCoreTypes.h"
+#include "Styling/SlateTypes.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScrollBox.h"
+#include "Widgets/Layout/SSpacer.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/SNullWidget.h"
+#include "Widgets/SOverlay.h"
+#include "Widgets/Text/STextBlock.h"
+
+// ---------------------------------------------------------------- button
+
+void SBCButton::Construct(const FArguments& Args)
+{
+	Press = Args._Press;
+	Lit = Args._Lit;
+	Look = Args._Look;
+	bOn = Args._On;
+
+	static const FButtonStyle& Bare = *new FButtonStyle(FButtonStyle().SetNormal(FSlateNoResource()).SetHovered(FSlateNoResource()).SetPressed(FSlateNoResource())
+		.SetNormalPadding(FMargin(0.f)).SetPressedPadding(FMargin(0.f, 1.f, 0.f, -1.f)));
+	SButton::Construct(SButton::FArguments()
+		.ButtonStyle(&Bare)
+		.ContentPadding(FMargin(0.f))
+		.HAlign(HAlign_Fill)
+		.VAlign(VAlign_Fill)
+		.OnClicked(this, &SBCButton::Pressed)
+		[
+			SNew(SBorder)
+			.BorderImage(BCStyle::Brush(TEXT("block")))
+			.BorderBackgroundColor(this, &SBCButton::GetBack)
+			.Padding(Args._Padding)
+			.VAlign(VAlign_Center)
+			[
+				Args._Content.Widget
+			]
+		]);
+}
+
+FReply SBCButton::Pressed()
+{
+	// The page may be rebuilt by this, and this button with it.
+	const TFunction<void()> Run = Press;
+	if (Run)
+	{
+		Run();
+	}
+	return FReply::Handled();
+}
+
+FSlateColor SBCButton::GetBack() const
+{
+	const bool bLit = IsEnabled() && (IsHovered() || HasAnyUserFocus().IsSet());
+	switch (Look)
+	{
+	case EBCButton::Block:
+		return FSlateColor(!IsEnabled() ? FLinearColor(0.20f, 0.17f, 0.13f, 0.7f) : bLit ? FLinearColor(0.60f, 0.06f, 0.03f) : BCStyle::Red);
+	case EBCButton::Dark:
+		return FSlateColor(bLit ? FLinearColor(0.45f, 0.20f, 0.03f, 0.85f) : bOn ? FLinearColor(0.20f, 0.10f, 0.03f, 0.8f) : FLinearColor(0.f, 0.f, 0.f, 0.f));
+	default:
+		return FSlateColor(bLit ? FLinearColor(0.70f, 0.36f, 0.05f, 0.62f) : bOn ? FLinearColor(0.30f, 0.17f, 0.05f, 0.30f) : FLinearColor(0.f, 0.f, 0.f, 0.f));
+	}
+}
+
+FReply SBCButton::OnFocusReceived(const FGeometry& MyGeometry, const FFocusEvent& InFocusEvent)
+{
+	if (Lit)
+	{
+		Lit();
+	}
+	return SButton::OnFocusReceived(MyGeometry, InFocusEvent);
+}
+
+void SBCButton::OnMouseEnter(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
+{
+	SButton::OnMouseEnter(MyGeometry, MouseEvent);
+	// Not when the button came to a pointer at rest: somebody is using the keys.
+	if (Lit && IsEnabled() && !BCStyle::V2(MouseEvent.GetCursorDelta()).IsNearlyZero())
+	{
+		Lit();
+	}
+}
+
+// ---------------------------------------------------------------- focus box
+
+void SBCFocusBox::SetContent(const TSharedRef<SWidget>& NewContent)
+{
+	Inside = NewContent;
+	ChildSlot
+	[
+		NewContent
+	];
+}
+
+FReply SBCFocusBox::OnFocusReceived(const FGeometry& MyGeometry, const FFocusEvent& InFocusEvent)
+{
+	const TSharedPtr<SWidget> Page = Inside.Pin();
+	if (Page.IsValid() && Page->SupportsKeyboardFocus())
+	{
+		return FReply::Handled().SetUserFocus(Page.ToSharedRef(), InFocusEvent.GetCause());
+	}
+	return FReply::Handled();
+}
+
+// ---------------------------------------------------------------- page
+
+void SBCPage::Construct(const FArguments& Args, UBCUISubsystem& InOwner, EBCUIPage InKind)
+{
+	Owner = &InOwner;
+	Kind = InKind;
+	Prepare();
+	Rebuild();
+}
+
+void SBCPage::Rebuild()
+{
+	if (!Owner.IsValid())
+	{
+		return;
+	}
+	const bool bHadFocus = HasAnyUserFocus().IsSet() || HasFocusedDescendants();
+	Buttons.Reset();
+	Order.Reset();
+	bRebuildSoon = false;
+	// The old page lets go first: some pages put the same widget into the new one.
+	ChildSlot
+	[
+		SNullWidget::NullWidget
+	];
+	ChildSlot
+	[
+		Build()
+	];
+	// The new widgets have no place on the screen until they were laid out.
+	bFocusSoon |= bHadFocus;
+}
+
+TSharedPtr<SWidget> SBCPage::FindFocus() const
+{
+	if (const TWeakPtr<SWidget>* Found = Buttons.Find(LastKey))
+	{
+		const TSharedPtr<SWidget> Widget = Found->Pin();
+		if (Widget.IsValid() && Widget->IsEnabled())
+		{
+			return Widget;
+		}
+	}
+	for (const FName Key : Order)
+	{
+		const TSharedPtr<SWidget> Widget = Buttons.FindRef(Key).Pin();
+		if (Widget.IsValid() && Widget->IsEnabled())
+		{
+			return Widget;
+		}
+	}
+	return nullptr;
+}
+
+FReply SBCPage::OnFocusReceived(const FGeometry& MyGeometry, const FFocusEvent& InFocusEvent)
+{
+	bFocusSoon = true;
+	return FReply::Handled();
+}
+
+void SBCPage::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
+{
+	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
+	if (!Owner.IsValid())
+	{
+		return;
+	}
+	Refresh(InDeltaTime);
+	// Not between pressing and letting go: the button under the pointer would be a new one, and the click lost.
+	if (bRebuildSoon && FSlateApplication::Get().GetPressedMouseButtons().IsEmpty())
+	{
+		Rebuild();
+	}
+	else if (bFocusSoon)
+	{
+		bFocusSoon = false;
+		const TSharedPtr<SWidget> Target = FindFocus();
+		if (Target.IsValid())
+		{
+			FSlateApplication::Get().SetAllUserFocus(Target, EFocusCause::SetDirectly);
+		}
+	}
+}
+
+FReply SBCPage::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)
+{
+	const FKey Key = InKeyEvent.GetKey();
+	if (Key == EKeys::Escape || Key == EKeys::Gamepad_FaceButton_Right || Key == EKeys::BackSpace || Key == EKeys::Gamepad_Special_Right)
+	{
+		if (!InKeyEvent.IsRepeat())
+		{
+			Back();
+		}
+		return FReply::Handled();
+	}
+	if (Key == EKeys::PageUp || Key == EKeys::Gamepad_LeftShoulder)
+	{
+		Step(-1);
+		return FReply::Handled();
+	}
+	if (Key == EKeys::PageDown || Key == EKeys::Gamepad_RightShoulder)
+	{
+		Step(1);
+		return FReply::Handled();
+	}
+	// The key that opened the page closes it.
+	const FName Opener = Kind == EBCUIPage::Map ? BCInput::Map : Kind == EBCUIPage::Journal ? BCInput::Journal : Kind == EBCUIPage::Photo ? BCInput::PhotoMode : NAME_None;
+	const UBCInputSubsystem* Keys = !Opener.IsNone() && UI() ? UBCInputSubsystem::Get(UI()->GetController()) : nullptr;
+	if (Keys && !InKeyEvent.IsRepeat() && Keys->GetKey(Opener, Key.IsGamepadKey()) == Key)
+	{
+		Back();
+		return FReply::Handled();
+	}
+	return SCompoundWidget::OnKeyDown(MyGeometry, InKeyEvent);
+}
+
+void SBCPage::Back()
+{
+	if (UI())
+	{
+		UI()->PlaySound(TEXT("ui_back"));
+		UI()->PageClosed(Kind);
+	}
+}
+
+TSharedRef<SWidget> SBCPage::Words(const FString& Text, EFace Face, float Size, const FLinearColor& Colour, ETextJustify::Type Justify, bool bWrap)
+{
+	return SNew(STextBlock)
+		.Text(FText::FromString(Text))
+		.Font(BCStyle::Font(Face, Size))
+		.ColorAndOpacity(FSlateColor(Colour))
+		.Justification(Justify)
+		.AutoWrapText(bWrap);
+}
+
+TSharedRef<SWidget> SBCPage::LiveWords(TFunction<FString()> Text, EFace Face, float Size, const FLinearColor& Colour, ETextJustify::Type Justify, bool bWrap)
+{
+	return SNew(STextBlock)
+		.Text_Lambda([Ask = MoveTemp(Text)]() { return FText::FromString(Ask()); })
+		.Font(BCStyle::Font(Face, Size))
+		.ColorAndOpacity(FSlateColor(Colour))
+		.Justification(Justify)
+		.AutoWrapText(bWrap);
+}
+
+TSharedRef<SWidget> SBCPage::Picture(FName Name, float Width, float Height, const FLinearColor& Tint)
+{
+	return SNew(SBox).WidthOverride(Width).HeightOverride(Height)
+		[
+			SNew(SImage).Image(BCStyle::Brush(Name)).ColorAndOpacity(FSlateColor(Tint))
+		];
+}
+
+TSharedRef<SWidget> SBCPage::Rule(bool bDouble, const FLinearColor& Colour)
+{
+	const TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			SNew(SBox).HeightOverride(bDouble ? 3.f : 1.5f)[ SNew(SImage).Image(BCStyle::Solid()).ColorAndOpacity(FSlateColor(Colour)) ]
+		];
+	if (bDouble)
+	{
+		Lines->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)
+		[
+			SNew(SBox).HeightOverride(1.f)[ SNew(SImage).Image(BCStyle::Solid()).ColorAndOpacity(FSlateColor(Colour)) ]
+		];
+	}
+	return Lines;
+}
+
+TSharedRef<SWidget> SBCPage::Button(FName Key, const TSharedRef<SWidget>& Content, TFunction<void()> Press, bool bEnabled, EBCButton Look, TFunction<void()> Lit, bool bOn)
+{
+	const TWeakObjectPtr<UBCUISubsystem> WeakUI = Owner;
+	const TWeakPtr<SWidget> WeakPage = AsWeak();
+	TSharedRef<SBCButton> Made = SNew(SBCButton)
+		.Look(Look)
+		.On(bOn)
+		.IsEnabled(bEnabled)
+		.Press([WeakUI, Run = MoveTemp(Press)]()
+		{
+			if (WeakUI.IsValid() && Run)
+			{
+				WeakUI->PlaySound(TEXT("ui_click"));
+				Run();
+			}
+		})
+		.Lit([this, WeakPage, Key, Notice = MoveTemp(Lit)]()
+		{
+			if (!WeakPage.IsValid())
+			{
+				return;
+			}
+			if (LastKey != Key)
+			{
+				LastKey = Key;
+				if (UI())
+				{
+					UI()->PlaySound(TEXT("ui_hover"));
+				}
+			}
+			if (Notice)
+			{
+				Notice();
+			}
+		})
+		[
+			Content
+		];
+	Buttons.Add(Key, Made);
+	Order.Add(Key);
+	return Made;
+}
+
+TSharedRef<SWidget> SBCPage::TextButton(FName Key, const FString& Label, TFunction<void()> Press, bool bEnabled, EBCButton Look, float Size)
+{
+	const FLinearColor Colour = Look == EBCButton::Line ? (bEnabled ? BCStyle::Ink : BCStyle::Faded) : BCStyle::Cream;
+	return Button(Key, Words(Label, Look == EBCButton::Line ? EFace::Text : EFace::Bold, Size, Colour, Look == EBCButton::Block ? ETextJustify::Center : ETextJustify::Left), MoveTemp(Press), bEnabled, Look);
+}
+
+TSharedRef<SWidget> SBCPage::KeyHint(FName InputAction, const FString& Label) const
+{
+	const FString Key = UI() ? UI()->GetKeyLabel(InputAction) : FString();
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+		[
+			SNew(SBorder).BorderImage(BCStyle::Brush(TEXT("key_wide"))).Padding(FMargin(13.f, 6.f))
+			[
+				Words(Key, EFace::Bold, 10.f)
+			]
+		]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(7.f, 0.f, 22.f, 0.f)
+		[
+			Words(Label, EFace::Text, 12.f, BCStyle::Faded)
+		];
+}
+
+TSharedRef<SWidget> SBCPage::Tabs(const TArray<FString>& Names, int32 Now, TFunction<void(int32)> Pick)
+{
+	const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+	for (int32 Index = 0; Index < Names.Num(); ++Index)
+	{
+		Row->AddSlot().AutoWidth().Padding(0.f, 0.f, 4.f, 0.f)
+		[
+			Button(FName(*(TEXT("tab") + FString::FromInt(Index))), Words(Names[Index], Index == Now ? EFace::Bold : EFace::Text, 14.f), [Pick, Index]() { Pick(Index); }, true, EBCButton::Line, nullptr, Index == Now)
+		];
+	}
+	return Row;
+}
+
+TSharedRef<SScrollBox> SBCPage::Scroll()
+{
+	return SNew(SScrollBox)
+		.ScrollWhenFocusChanges(EScrollWhenFocusChanges::AnimatedScroll)
+		.NavigationDestination(EDescendantScrollDestination::IntoView);
+}
+
+TSharedRef<SWidget> SBCPage::Sheet(float Width, float Height, const FString& Title, const FString& Sub, const TSharedRef<SWidget>& Body, const TSharedRef<SWidget>& Footer, FName PaperName) const
+{
+	const TSharedRef<SVerticalBox> Column = SNew(SVerticalBox);
+	if (!Title.IsEmpty())
+	{
+		Column->AddSlot().AutoHeight()
+		[
+			Words(Title, EFace::Head, 34.f)
+		];
+		if (!Sub.IsEmpty())
+		{
+			Column->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)
+			[
+				Words(Sub, EFace::Text, 13.f, BCStyle::Faded, ETextJustify::Left, true)
+			];
+		}
+		Column->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 12.f)
+		[
+			Rule(true)
+		];
+	}
+	Column->AddSlot().FillHeight(1.f)
+	[
+		Body
+	];
+	if (Footer != SNullWidget::NullWidget)
+	{
+		Column->AddSlot().AutoHeight().Padding(0.f, 12.f, 0.f, 0.f)
+		[
+			Footer
+		];
+	}
+	return SNew(SOverlay)
+		+ SOverlay::Slot()
+		[
+			SNew(SImage).Image(BCStyle::Solid()).ColorAndOpacity(FSlateColor(FLinearColor(0.f, 0.f, 0.f, 0.55f)))
+		]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+		[
+			SNew(SBox).MaxDesiredWidth(Width).MaxDesiredHeight(Height).MinDesiredWidth(Width).MinDesiredHeight(Height)
+			[
+				SNew(SBorder).BorderImage(BCStyle::Brush(PaperName)).Padding(FMargin(62.f, 52.f))
+				[
+					Column
+				]
+			]
+		];
+}
+
+TSharedRef<SBCPage> BCPages::Make(EBCUIPage Page, UBCUISubsystem& Owner)
+{
+	TSharedPtr<SBCPage> Made = MakeFront(Page, Owner);
+	if (!Made.IsValid())
+	{
+		Made = MakeGame(Page, Owner);
+	}
+	if (!Made.IsValid())
+	{
+		Made = MakeSettings(Page, Owner);
+	}
+	if (!Made.IsValid())
+	{
+		Made = MakePhoto(Page, Owner);
+	}
+	checkf(Made.IsValid(), TEXT("No page %d"), static_cast<int32>(Page));
+	return Made.ToSharedRef();
+}

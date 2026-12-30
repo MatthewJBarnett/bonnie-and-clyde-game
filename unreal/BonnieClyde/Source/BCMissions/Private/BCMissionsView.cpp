@@ -1,0 +1,877 @@
+// What this machine shows and hears of missions. Everything is read from replicated state, so somebody who has just joined sees the same.
+
+#include "BCMissionsComponent.h"
+
+#include "BCEventSubsystem.h"
+#include "BCGameFramework.h"
+#include "BCInputSubsystem.h"
+#include "BCMissionCrew.h"
+#include "BCMissionPlayerComponent.h"
+#include "BCMissionProp.h"
+#include "BCMissionRun.h"
+#include "BCMissionSettings.h"
+#include "BCMissionWorld.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
+#include "Engine/World.h"
+#include "GameFramework/GameStateBase.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "Interfaces/BCAudioInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
+
+namespace
+{
+	const FName ActionUse = TEXT("mission.use");
+	const FName ActionOffer = TEXT("mission.offer");
+
+	FString Dollars(int64 Cents)
+	{
+		const TCHAR* Sign = Cents < 0 ? TEXT("-") : TEXT("");
+		const int64 Value = FMath::Abs(Cents);
+		return Value % 100 == 0 ? FString::Printf(TEXT("%s$%lld"), Sign, Value / 100) : FString::Printf(TEXT("%s$%lld.%02lld"), Sign, Value / 100, Value % 100);
+	}
+
+	FString ClockText(float Seconds)
+	{
+		const int32 Whole = FMath::Max(0, FMath::RoundToInt32(Seconds));
+		return FString::Printf(TEXT("%d:%02d"), Whole / 60, Whole % 60);
+	}
+
+	FName MarkerIcon(EBCMarkerKind Kind)
+	{
+		switch (Kind)
+		{
+		case EBCMarkerKind::Person: return TEXT("person");
+		case EBCMarkerKind::Vehicle: return TEXT("car");
+		case EBCMarkerKind::Pickup: return TEXT("loot");
+		case EBCMarkerKind::Danger: return TEXT("danger");
+		default: return TEXT("objective");
+		}
+	}
+
+	APlayerState* StateOf(const APlayerController* Player)
+	{
+		return Player ? Player->PlayerState.Get() : nullptr;
+	}
+}
+
+bool UBCMissionsComponent::IsPairPlaying() const
+{
+	TArray<FName> Party;
+	if (const AGameStateBase* State = GetWorld()->GetGameState())
+	{
+		for (const APlayerState* Player : State->PlayerArray)
+		{
+			const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
+			if (Member && !Member->IsInactive() && !Member->CastId.IsNone())
+			{
+				Party.AddUnique(Member->CastId);
+			}
+		}
+	}
+	if (Party.Num() == 1)
+	{
+		TArray<APawn*> Partners;
+		BCMissionWorld::GetPartners(GetWorld(), Partners);
+		for (const APawn* Partner : Partners)
+		{
+			const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Partner);
+			if (Person && !Person->GetCastId().IsNone())
+			{
+				Party.AddUnique(Person->GetCastId());
+			}
+		}
+	}
+	return BCMissionCrew::IsPair(Party);
+}
+
+APlayerController* UBCMissionsComponent::GetLocalPlayer() const
+{
+	if (GetNetMode() == NM_DedicatedServer)
+	{
+		return nullptr;
+	}
+	APlayerController* Player = GetWorld()->GetFirstPlayerController();
+	return Player && Player->IsLocalController() ? Player : nullptr;
+}
+
+UBCMissionPlayerComponent* UBCMissionsComponent::GetPlayerComponent(const APlayerController* Player) const
+{
+	return UBCMissionPlayerComponent::Get(Player);
+}
+
+bool UBCMissionsComponent::IsLocalMember(const ABCMissionRun* Run) const
+{
+	const APlayerController* Player = GetLocalPlayer();
+	return Player && Run && Run->IsMember(Player->PlayerState);
+}
+
+bool UBCMissionsComponent::GetMissionView(const APlayerState* Player, FBCMissionView& Out) const
+{
+	const ABCMissionRun* Run = FindRunOf(Player);
+	const FBCMissionDef* Def = Run ? Run->GetDef() : nullptr;
+	if (!Def)
+	{
+		return false;
+	}
+	const FBCStageDef* Stage = Run->GetStage();
+	Out.Id = Def->Id;
+	Out.Title = Run->Words(Def->Title);
+	Out.StageType = Stage ? FBCStageDef::TypeName(Stage->Type) : NAME_None;
+	Out.Objective = Run->GetObjectiveText();
+	Out.Music = Run->Music;
+	Out.bStory = Def->bStory;
+	Out.bEncounter = Def->bEncounter;
+	Out.bInCutscene = Run->IsViewer(Player);
+	return true;
+}
+
+// ---------------------------------------------------------------- news from the runs
+
+void UBCMissionsComponent::OnRunPhase(ABCMissionRun* Run, bool bFirst)
+{
+	const FBCMissionDef* Def = Run->GetDef();
+	const APlayerController* Player = GetLocalPlayer();
+	if (!Def || !Player)
+	{
+		return;
+	}
+	UBCUIServiceBase* UI = UBCUIServiceBase::Get(Player);
+	if (!IsLocalMember(Run))
+	{
+		return;
+	}
+	LocalOffer = NAME_None;
+	switch (Run->Phase)
+	{
+	case EBCRunPhase::Playing:
+		if (bFirst && !Def->bEncounter && Run->StageIndex <= 0)
+		{
+			Raise(TEXT("BC.Event.MissionFX.Sting"), TEXT("start"), 0.f, Run);
+			if (UI)
+			{
+				UI->ShowTitleCard(Run->Words(Def->Title), Def->Date, 4.5f);
+			}
+		}
+		break;
+	case EBCRunPhase::Failed:
+		Raise(TEXT("BC.Event.MissionFX.Sting"), TEXT("failed"), 0.f, Run);
+		break;
+	case EBCRunPhase::Passed:
+		Raise(TEXT("BC.Event.MissionFX.Sting"), TEXT("passed"), 0.f, Run);
+		break;
+	case EBCRunPhase::Over:
+		if (UI)
+		{
+			UI->ClearSubtitles();
+			if (Def->bEncounter && !Run->Result.Text.IsEmpty())
+			{
+				UI->ShowToast(Run->Result.Text, Run->Result.Medals > 0 || Run->Result.Cents >= 0 ? EBCUITone::Plain : EBCUITone::Bad);
+			}
+		}
+		break;
+	default:
+		break;
+	}
+}
+
+void UBCMissionsComponent::OnRunStage(ABCMissionRun* Run, bool bFirst)
+{
+	const FBCStageDef* Stage = Run->GetStage();
+	if (!bFirst && Stage && IsLocalMember(Run) && !Stage->Objective.IsEmpty())
+	{
+		Raise(TEXT("BC.Event.MissionFX.Sting"), Stage->Type == EBCStageType::Choice ? TEXT("vote") : TEXT("stage"), 0.f, Run);
+	}
+}
+
+void UBCMissionsComponent::OnRunSpeech(ABCMissionRun* Run)
+{
+	UBCUIServiceBase* UI = UBCUIServiceBase::Get(GetLocalPlayer());
+	const FBCMissionSpeech& Speech = Run->Speech;
+	if (Speech.Text.IsEmpty())
+	{
+		if (UI && Speech.Serial != 0)
+		{
+			UI->ClearSubtitles();
+		}
+		return;
+	}
+	const float Left = Speech.Start + Speech.Duration - Run->GetServerTime();
+	if (Left < 0.4f)
+	{
+		// Said before we came in.
+		return;
+	}
+	if (UI)
+	{
+		UI->ShowSubtitle(Speech.Name, Speech.Text, FMath::Min(Left, Speech.Duration), Speech.Actor);
+	}
+	if (UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(this))
+	{
+		// With the words, so that a recording can be found; it also moves the mouth.
+		Audio->Speak(Speech.Actor, Speech.Text, Speech.Speaker);
+	}
+	else
+	{
+		Raise(TEXT("BC.Event.MissionFX.Line"), Speech.Speaker, Left, Speech.Actor, Speech.Actor ? Speech.Actor->GetActorLocation() : FVector::ZeroVector);
+	}
+}
+
+// ---------------------------------------------------------------- prompts on people and cars
+
+void UBCMissionsComponent::AddOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const
+{
+	const APlayerState* Player = Target.Actor ? BCMissionWorld::PlayerOf(By) : nullptr;
+	if (!Player)
+	{
+		return;
+	}
+	for (const ABCMissionRun* Run : Runs)
+	{
+		const FBCMissionUse* Use = IsValid(Run) && Run->Phase == EBCRunPhase::Playing && Run->IsMember(Player) ? Run->FindUse(Target.Actor) : nullptr;
+		if (Use)
+		{
+			FBCInteractOption Option;
+			Option.Action = ActionUse;
+			Option.Label = FText::FromString(Use->Label);
+			Option.Hold = Use->Hold;
+			Option.Range = Use->Range;
+			Option.Payload = Run->Serial;
+			Option.Clip = TEXT("use");
+			Option.Order = -20;
+			Out.Insert(Option, 0);
+		}
+	}
+	const ABCMissionRun* Mine = FindRunOf(Player);
+	const FBCMissionDef* MineDef = Mine ? Mine->GetDef() : nullptr;
+	const FBCMissionOffer* Offer = Offers.FindByPredicate([&Target](const FBCMissionOffer& Item) { return Item.Giver && Item.Giver == Target.Actor; });
+	const FBCMissionDef* Def = Offer && (!MineDef || MineDef->bEncounter) ? GetLibrary().Find(Offer->Id) : nullptr;
+	if (Def)
+	{
+		FBCInteractOption Option;
+		Option.Action = ActionOffer;
+		Option.Label = FText::FromString(FString::Printf(TEXT("Ask about work: %s"), *Def->Title));
+		Option.Refusal = FText::FromString(Offer->Refusal);
+		Option.Range = 280.f;
+		Option.Order = -15;
+		Out.Insert(Option, 0);
+	}
+}
+
+bool UBCMissionsComponent::RunAction(const FBCInteractTarget& Target, APawn* By, FName Action, int32 Payload, FText& OutMessage, bool& bOutWorked)
+{
+	bOutWorked = false;
+	const APlayerState* Player = BCMissionWorld::PlayerOf(By);
+	if (Action == ActionUse)
+	{
+		for (ABCMissionRun* Run : GetRuns())
+		{
+			if (Run->Serial == Payload && Run->IsMember(Player) && Run->FindUse(Target.Actor))
+			{
+				Run->HandleUse(Target.Actor, By);
+				bOutWorked = true;
+				break;
+			}
+		}
+		return true;
+	}
+	if (Action == ActionOffer)
+	{
+		const FBCMissionOffer* Offer = Offers.FindByPredicate([&Target](const FBCMissionOffer& Item) { return Item.Giver && Item.Giver == Target.Actor; });
+		UBCMissionPlayerComponent* Component = Player ? GetPlayerComponent(Player->GetPlayerController()) : nullptr;
+		if (Offer && Component)
+		{
+			Component->ClientOffer(Offer->Id);
+			bOutWorked = true;
+		}
+		return true;
+	}
+	return false;
+}
+
+// ---------------------------------------------------------------- the interface
+
+void UBCMissionsComponent::GetUIPrompts(const APlayerController* Player, TArray<FBCUIPrompt>& Out) const
+{
+	const APlayerState* State = StateOf(Player);
+	const ABCMissionRun* Run = FindRunOf(State);
+	const FBCStageDef* Stage = Run ? Run->GetStage() : nullptr;
+	if (!Stage || Run->SkipSerial == 0)
+	{
+		return;
+	}
+	const bool bScene = Stage->Type == EBCStageType::Cutscene && Run->IsViewer(State);
+	const bool bTalk = Stage->Type == EBCStageType::Dialogue;
+	if (bScene || bTalk)
+	{
+		FBCUIPrompt& Prompt = Out.AddDefaulted_GetRef();
+		Prompt.InputAction = bScene ? BCInput::MenuAccept : BCInput::Jump;
+		const bool bMine = Run->SkipVotes.Contains(State);
+		Prompt.Text = bMine ? TEXT("Waiting for the others") : (bScene ? TEXT("Skip") : TEXT("Go on"));
+		const int32 Voters = bScene ? Run->Scene.Viewers.Num() : Run->Members.Num();
+		if (Voters > 1 && Run->SkipVotes.Num() > 0)
+		{
+			Prompt.Detail = FString::Printf(TEXT("%d of %d"), Run->SkipVotes.Num(), Voters / 2 + 1);
+		}
+		Prompt.bEnabled = !bMine;
+		Prompt.Priority = -5;
+	}
+}
+
+bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUIObjective& Out) const
+{
+	const APlayerState* State = StateOf(Player);
+	const ABCMissionRun* Run = FindRunOf(State);
+	const FBCMissionDef* Def = Run ? Run->GetDef() : nullptr;
+	const FBCStageDef* Stage = Run ? Run->GetStage() : nullptr;
+	if (!Def || !Stage || Run->Phase != EBCRunPhase::Playing)
+	{
+		return false;
+	}
+	const FString Text = Run->GetObjectiveText();
+	if (Text.IsEmpty() || Run->IsViewer(State))
+	{
+		return false;
+	}
+	Out.Title = Run->Words(Def->Title);
+	Out.Text = Text;
+	Out.Count = Run->Count;
+	Out.Needed = Run->Needed;
+	Out.TimeLeft = Run->GetTimeLeft();
+	if (Run->Meter <= 200)
+	{
+		Out.Meter = Run->Meter / 200.f;
+		Out.MeterLabel = Run->MeterLabel;
+		Out.bMeterIsDanger = Run->MeterLabel == TEXT("Seen") || Run->MeterLabel == TEXT("Suspicion");
+	}
+	if (Stage->bOptional)
+	{
+		Out.Extra.Add(TEXT("Optional"));
+	}
+	const ABCPlayerState* Me = Cast<ABCPlayerState>(State);
+	if (Run->Members.Num() > 1 && !Run->Star.IsNone() && Me && Me->CastId == Run->Star)
+	{
+		Out.Extra.Add(TEXT("This part is yours"));
+	}
+	return true;
+}
+
+void UBCMissionsComponent::GetUIMarkers(const APlayerController* Player, TArray<FBCUIMarker>& Out) const
+{
+	const APlayerState* State = StateOf(Player);
+	const ABCMissionRun* Run = FindRunOf(State);
+	const FBCMissionDef* MineDef = Run ? Run->GetDef() : nullptr;
+	if (Run && Run->Phase == EBCRunPhase::Playing)
+	{
+		for (int32 Index = 0; Index < Run->Markers.Num(); ++Index)
+		{
+			const FBCMissionMarker& Marker = Run->Markers[Index];
+			FBCUIMarker& Item = Out.AddDefaulted_GetRef();
+			Item.Id = FName(*FString::Printf(TEXT("run%d_%d_%d"), Run->Serial, Run->StageIndex, Index));
+			Item.Kind = MarkerIcon(Marker.Kind);
+			Item.Position = Marker.Position;
+			Item.Actor = Marker.Actor;
+			Item.Radius = Marker.Radius > 14 ? Marker.Radius * 100.f : 0.f;
+			Item.Label = Marker.Label;
+			Item.bInWorld = true;
+			Item.bEdge = Marker.Kind != EBCMarkerKind::Danger;
+		}
+	}
+	if (MineDef && !MineDef->bEncounter)
+	{
+		return;
+	}
+	for (const FBCMissionOffer& Offer : Offers)
+	{
+		const FBCMissionDef* Def = GetLibrary().Find(Offer.Id);
+		if (!Def)
+		{
+			continue;
+		}
+		FBCUIMarker& Item = Out.AddDefaulted_GetRef();
+		Item.Id = Offer.Id;
+		Item.Kind = Def->bStory ? TEXT("mission_story") : TEXT("mission_side");
+		Item.Position = Offer.Position;
+		Item.Actor = Offer.Giver;
+		Item.Label = Def->Title;
+		Item.bInWorld = Offer.Giver != nullptr || Def->bStory || Tracked == Offer.Id;
+		Item.bEdge = Def->bStory || Tracked == Offer.Id;
+	}
+}
+
+FString UBCMissionsComponent::MedalText(const FBCMissionDef& Def, int32 Index) const
+{
+	const FBCMissionRecord* Record = FindRecord(Def.Id);
+	return FString::Printf(TEXT("%s%s"), *Def.Medals[Index].Text, Record && (Record->Medals & (1 << Index)) ? TEXT(" (won)") : TEXT(""));
+}
+
+void UBCMissionsComponent::GetUIJournal(const APlayerController* Player, TArray<FBCUIJournalEntry>& Out) const
+{
+	const ABCMissionRun* Run = FindRunOf(StateOf(Player));
+	for (const TSharedPtr<FBCMissionDef>& Def : GetLibrary().GetMissions())
+	{
+		const FBCMissionRecord* Record = FindRecord(Def->Id);
+		const bool bActive = Run && Run->MissionId == Def->Id;
+		const FBCMissionOffer* Offer = Offers.FindByPredicate([&Def](const FBCMissionOffer& Item) { return Item.Id == Def->Id; });
+		const ABCGameState* Calendar = GetWorld()->GetGameState<ABCGameState>();
+		// Everything is ready for it but the date. Chapters always, other work a month ahead.
+		const bool bEarly = !Record && !bActive && Calendar && Def->AfterDay > Calendar->Day && (Def->bStory || Def->AfterDay - Calendar->Day <= 30) && HasGrounds(*Def);
+		if (!Record && !bActive && !Offer && Next.Id != Def->Id && !bEarly)
+		{
+			continue;
+		}
+		FBCUIJournalEntry& Entry = Out.AddDefaulted_GetRef();
+		Entry.Id = Def->Id;
+		Entry.Kind = Def->bStory ? EBCUIJournalKind::Story : EBCUIJournalKind::Side;
+		Entry.State = bActive ? EBCUIJournalState::Active : (Record ? EBCUIJournalState::Done : EBCUIJournalState::Open);
+		Entry.Title = Def->Title;
+		Entry.Date = Def->Date;
+		Entry.Body = Def->Blurb;
+		if (bEarly)
+		{
+			const FDateTime Opens = FDateTime(1932, 3, 1) + FTimespan::FromDays(Def->AfterDay);
+			static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
+			Entry.Body = FString::Printf(TEXT("Opens on %d %s %d. A hideout is a good place to wait for it."), Opens.GetDay(), Months[Opens.GetMonth() - 1], Opens.GetYear());
+		}
+		else if (!Record && !bActive && Def->Setup.Hour >= 0.f)
+		{
+			Entry.Body += FString::Printf(TEXT("\n\nBest around %s."), *BCMissionWorld::HourText(Def->Setup.Hour));
+		}
+		if (Record)
+		{
+			FString Closing = Def->Epilogue;
+			if (!Record->Ending.IsNone())
+			{
+				for (const FBCStageDef& Stage : Def->Stages)
+				{
+					if (Stage.Type == EBCStageType::Ending && Stage.EndingId == Record->Ending)
+					{
+						Closing = Stage.EndingText;
+					}
+				}
+			}
+			if (!Closing.IsEmpty())
+			{
+				Entry.Body += TEXT("\n\n") + Closing;
+			}
+		}
+		Entry.LocationId = Def->GiverAt.Kind == FBCPlaceDef::EKind::Location ? Def->GiverAt.Id : NAME_None;
+		Entry.bTracked = Tracked == Def->Id || bActive;
+		for (int32 Index = 0; Index < Def->Medals.Num(); ++Index)
+		{
+			Entry.Medals.Add(MedalText(*Def, Index));
+		}
+	}
+	const TArray<FBCCollectibleDef>& All = GetLibrary().GetCollectibles();
+	for (int32 Index = 0; Index < All.Num(); ++Index)
+	{
+		if (IsFound(Index))
+		{
+			FBCUIJournalEntry& Entry = Out.AddDefaulted_GetRef();
+			Entry.Id = All[Index].Id;
+			Entry.Kind = EBCUIJournalKind::Paper;
+			Entry.State = EBCUIJournalState::Done;
+			Entry.Title = All[Index].Title;
+			Entry.Date = BCMissionWorld::NiceName(All[Index].Set);
+			Entry.Body = All[Index].Text;
+		}
+	}
+}
+
+bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMission& Out) const
+{
+	const APlayerState* State = StateOf(Player);
+	if (!State)
+	{
+		return false;
+	}
+	const ABCMissionRun* Run = FindRunOf(State);
+	const FBCMissionDef* Def = Run ? Run->GetDef() : nullptr;
+
+	// ---- how it went
+	if (Def && !Def->bEncounter && Run->Phase == EBCRunPhase::Passed && !SeenResults.Contains(Run->Serial))
+	{
+		Out.Id = Def->Id;
+		Out.Title = Run->Words(Def->Title);
+		Out.Date = Def->Date;
+		Out.Text = Run->Result.Text;
+		Out.bFinished = true;
+		for (int32 Index = 0; Index < Def->Medals.Num(); ++Index)
+		{
+			FBCUIMedal& Medal = Out.Medals.AddDefaulted_GetRef();
+			Medal.Text = Def->Medals[Index].Text;
+			Medal.bWon = (Run->Result.Medals & (1 << Index)) != 0;
+		}
+		Out.LineNames.Add(TEXT("Cash"));
+		Out.LineValues.Add(Dollars(Run->Result.Cents));
+		Out.LineNames.Add(TEXT("Time"));
+		Out.LineValues.Add(ClockText(Run->Result.Seconds));
+		Out.LineNames.Add(TEXT("Dead"));
+		Out.LineValues.Add(FString::FromInt(Run->Result.Kills));
+		Out.Revision = Run->Serial;
+		return true;
+	}
+	if (Def && !Def->bEncounter && Run->Phase == EBCRunPhase::Failed)
+	{
+		Out.Id = Def->Id;
+		Out.Title = Run->Words(Def->Title);
+		Out.Date = Def->Date;
+		Out.Text = Run->Result.Text;
+		Out.bFailed = true;
+		int32 Votes = 0;
+		for (const FBCMissionVote& Vote : Run->Ballot.Votes)
+		{
+			Votes += Vote.Option == 0 ? 1 : 0;
+			Out.bCanAnswer &= Vote.Player != State;
+			if (Vote.Option == 0 && Vote.Player)
+			{
+				Out.Ready.Add(Vote.Player->GetPlayerId());
+			}
+		}
+		if (Run->Members.Num() > 1)
+		{
+			Out.LineNames.Add(TEXT("Try again"));
+			Out.LineValues.Add(FString::Printf(TEXT("%d of %d"), Votes, Run->Members.Num()));
+			if (Run->Ballot.End > 0.f)
+			{
+				Out.LineNames.Add(TEXT("Decided in"));
+				Out.LineValues.Add(ClockText(Run->Ballot.End - Run->GetServerTime()));
+			}
+		}
+		Out.Revision = Run->Ballot.Serial * 16 + Run->Ballot.Votes.Num();
+		return true;
+	}
+	if (Def && !Def->bEncounter)
+	{
+		return false;
+	}
+
+	// ---- work offered by the person in front of the player
+	const FBCMissionOffer* Offer = LocalOffer.IsNone() ? nullptr : Offers.FindByPredicate([this](const FBCMissionOffer& Item) { return Item.Id == LocalOffer; });
+	const FBCMissionDef* Offered = Offer ? GetLibrary().Find(Offer->Id) : nullptr;
+	if (Offered)
+	{
+		Out.Id = Offered->Id;
+		const bool bPair = IsPairPlaying();
+		Out.Title = Offered->Words(Offered->Title, bPair);
+		Out.Date = Offered->Date;
+		Out.Giver = Offered->GiverName;
+		Out.Text = Offered->Words(Offered->Blurb, bPair);
+		if (!Offer->Refusal.IsEmpty())
+		{
+			Out.Text += TEXT("\n\n") + Offer->Refusal;
+			Out.bCanAnswer = false;
+		}
+		for (int32 Index = 0; Index < Offered->Medals.Num(); ++Index)
+		{
+			FBCUIMedal& Medal = Out.Medals.AddDefaulted_GetRef();
+			Medal.Text = Offered->Medals[Index].Text;
+		}
+		if (Offer->Refusal.IsEmpty() && !IsMissionHour(*Offered))
+		{
+			Out.Text += FString::Printf(TEXT("\n\nNot now. Come back around %s, or wait here until then."), *BCMissionWorld::HourText(Offered->Setup.Hour));
+			Out.LineNames.Add(TEXT("If you accept"));
+			Out.LineValues.Add(TEXT("you wait here"));
+		}
+		if (Offered->Rewards.Money > 0.0)
+		{
+			Out.LineNames.Add(TEXT("Pay"));
+			Out.LineValues.Add(Dollars(FMath::RoundToInt64(Offered->Rewards.Money * 100.0)));
+		}
+		return true;
+	}
+
+	// ---- the next chapter
+	const FBCMissionDef* Chapter = Next.Id.IsNone() || AnsweredChapter == Next.Id || Done.IsEmpty() ? nullptr : GetLibrary().Find(Next.Id);
+	if (Chapter)
+	{
+		const float Left = Next.Start - static_cast<float>(GetWorld()->GetGameState()->GetServerWorldTimeSeconds());
+		Out.Id = Chapter->Id;
+		const bool bPair = IsPairPlaying();
+		Out.Title = Chapter->Words(Chapter->Title, bPair);
+		Out.Date = Chapter->Date;
+		Out.Text = Chapter->Words(Chapter->Blurb, bPair);
+		if (IsMissionHour(*Chapter))
+		{
+			Out.LineNames.Add(TEXT("Begins in"));
+			Out.LineValues.Add(ClockText(Left));
+		}
+		else
+		{
+			Out.LineNames.Add(TEXT("Begins around"));
+			Out.LineValues.Add(BCMissionWorld::HourText(Chapter->Setup.Hour));
+			Out.Text += TEXT("\n\nSay yes to wait for the hour. Everybody has to agree.");
+		}
+		Out.bCanAnswer = !Next.Later.Contains(State);
+		Out.Revision = FMath::CeilToInt32(Left / 5.f);
+		return true;
+	}
+
+	// ---- friends at work
+	for (const ABCMissionRun* Other : Runs)
+	{
+		const FBCMissionDef* OtherDef = IsValid(Other) && Other->Phase == EBCRunPhase::Playing && !Other->IsMember(State) && !AnsweredInvites.Contains(Other->Serial) ? Other->GetDef() : nullptr;
+		if (OtherDef && !OtherDef->bEncounter)
+		{
+			Out.Id = OtherDef->Id;
+			Out.Title = OtherDef->Title;
+			Out.Date = OtherDef->Date;
+			Out.Giver = Other->Leader ? Other->Leader->GetPlayerName() : FString();
+			Out.Text = TEXT("Your friends are in the middle of this. There is room for one more.");
+			Out.Revision = Other->Serial;
+			return true;
+		}
+	}
+	return false;
+}
+
+bool UBCMissionsComponent::GetUIChoice(const APlayerController* Player, FBCUIChoice& Out) const
+{
+	const APlayerState* State = StateOf(Player);
+	const ABCMissionRun* Run = FindRunOf(State);
+	if (State && !WaitCall.Mission.IsNone() && !WaitCall.Agreed.Contains(State))
+	{
+		const AGameStateBase* Game = GetWorld()->GetGameState();
+		Out.Id = FName(*FString::Printf(TEXT("wait_%d"), WaitCall.Serial));
+		Out.Question = FString::Printf(TEXT("%s wants to wait until %s. Let the time pass for everybody?"), WaitCall.By ? *WaitCall.By->GetPlayerName() : TEXT("Somebody"), *BCMissionWorld::HourText(WaitCall.Hour));
+		Out.Options = { TEXT("Let it pass"), TEXT("Not now") };
+		Out.TimeLeft = Game ? FMath::Max(0.f, WaitCall.End - static_cast<float>(Game->GetServerWorldTimeSeconds())) : -1.f;
+		Out.bCanAnswer = true;
+		Out.Revision = WaitCall.Serial;
+		return true;
+	}
+	if (!Run || Run->Phase != EBCRunPhase::Playing || (Run->Ballot.Kind != EBCBallotKind::Choice && Run->Ballot.Kind != EBCBallotKind::Wait))
+	{
+		return false;
+	}
+	const FBCMissionBallot& Ballot = Run->Ballot;
+	Out.Id = FName(*FString::Printf(TEXT("mission_%d_%d"), Run->Serial, Ballot.Serial));
+	Out.Question = Ballot.Question;
+	Out.Options = Ballot.Options;
+	Out.TimeLeft = Ballot.End > 0.f ? FMath::Max(0.f, Ballot.End - Run->GetServerTime()) : -1.f;
+	int32 Mine = INDEX_NONE;
+	int32 Sum = 0;
+	if (Run->Members.Num() > 1)
+	{
+		Out.Votes.Init(0, Ballot.Options.Num());
+		for (const FBCMissionVote& Vote : Ballot.Votes)
+		{
+			if (Out.Votes.IsValidIndex(Vote.Option))
+			{
+				++Out.Votes[Vote.Option];
+				Sum = Sum * 7 + Vote.Option + 1;
+			}
+			Mine = Vote.Player == State ? Vote.Option : Mine;
+		}
+	}
+	// A vote may be changed until everybody has decided.
+	Out.bCanAnswer = true;
+	Out.Speaker = Mine != INDEX_NONE ? FString::Printf(TEXT("You chose %d"), Mine + 1) : FString();
+	Out.Revision = Ballot.Serial * 1000 + Sum % 1000;
+	return true;
+}
+
+bool UBCMissionsComponent::RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount)
+{
+	const APlayerState* State = StateOf(Player);
+	UBCMissionPlayerComponent* Component = GetPlayerComponent(Player);
+	if (!State || !Component)
+	{
+		return false;
+	}
+	const ABCMissionRun* Run = FindRunOf(State);
+	if (Action == TEXT("choice.pick") && Id.ToString().StartsWith(TEXT("wait_")))
+	{
+		Component->ServerWait(WaitCall.Serial, Amount == 0);
+		return true;
+	}
+	if (Action == TEXT("choice.pick"))
+	{
+		if (!Run || (Run->Ballot.Kind != EBCBallotKind::Choice && Run->Ballot.Kind != EBCBallotKind::Wait) || Id != FName(*FString::Printf(TEXT("mission_%d_%d"), Run->Serial, Run->Ballot.Serial)))
+		{
+			return false;
+		}
+		Component->ServerVote(Run->Serial, Run->Ballot.Serial, static_cast<uint8>(FMath::Clamp(Amount, 0, 255)));
+		return true;
+	}
+	if (Action == TEXT("journal.track"))
+	{
+		if (!GetLibrary().Find(Id))
+		{
+			return false;
+		}
+		Tracked = Tracked == Id ? FName() : Id;
+		return true;
+	}
+	if (!Action.ToString().StartsWith(TEXT("mission.")) || !GetLibrary().Find(Id))
+	{
+		return false;
+	}
+
+	if (Run && Run->MissionId == Id)
+	{
+		if (Run->Phase == EBCRunPhase::Failed && (Action == TEXT("mission.retry") || Action == TEXT("mission.quit")))
+		{
+			Component->ServerVote(Run->Serial, Run->Ballot.Serial, Action == TEXT("mission.retry") ? 0 : 1);
+		}
+		else if (Action == TEXT("mission.quit"))
+		{
+			Component->ServerLeave(Run->Serial);
+		}
+		else if (Action == TEXT("mission.continue") || Action == TEXT("mission.accept") || Action == TEXT("mission.decline"))
+		{
+			SeenResults.Add(Run->Serial);
+			Component->ServerSkip(Run->Serial, 0);
+		}
+		return true;
+	}
+
+	const bool bYes = Action == TEXT("mission.accept");
+	if (LocalOffer == Id)
+	{
+		LocalOffer = NAME_None;
+		if (bYes)
+		{
+			Component->ServerAccept(Id);
+		}
+		return true;
+	}
+	if (Next.Id == Id)
+	{
+		AnsweredChapter = Id;
+		Component->ServerChapter(bYes);
+		return true;
+	}
+	for (const ABCMissionRun* Other : Runs)
+	{
+		if (IsValid(Other) && Other->MissionId == Id && !Other->IsMember(State))
+		{
+			AnsweredInvites.Add(Other->Serial);
+			if (bYes)
+			{
+				Component->ServerJoin(Other->Serial);
+			}
+			return true;
+		}
+	}
+	return true;
+}
+
+// ---------------------------------------------------------------- collectibles on this machine
+
+void UBCMissionsComponent::OnRep_Found()
+{
+	const TArray<FBCCollectibleDef>& All = GetLibrary().GetCollectibles();
+	if (bFoundKnown)
+	{
+		for (int32 Index = 0; Index < All.Num(); ++Index)
+		{
+			const bool bBefore = ShownFound.IsValidIndex(Index / 8) && (ShownFound[Index / 8] & (1 << (Index % 8))) != 0;
+			if (!bBefore && IsFound(Index))
+			{
+				Raise(TEXT("BC.Event.Mission.Collectible"), All[Index].Id, 0.f);
+				if (UBCUIServiceBase* UI = UBCUIServiceBase::Get(GetLocalPlayer()))
+				{
+					int32 InSet = 0;
+					int32 Have = 0;
+					for (int32 Other = 0; Other < All.Num(); ++Other)
+					{
+						InSet += All[Other].Set == All[Index].Set ? 1 : 0;
+						Have += All[Other].Set == All[Index].Set && IsFound(Other) ? 1 : 0;
+					}
+					UI->ShowToast(FString::Printf(TEXT("%s  (%s, %d of %d)"), *All[Index].Title, *BCMissionWorld::NiceName(All[Index].Set), Have, InSet), EBCUITone::Good, TEXT("loot"));
+				}
+			}
+		}
+	}
+	// What was found before we came in is no news.
+	bFoundKnown = true;
+	ShownFound = Found;
+}
+
+void UBCMissionsComponent::UpdateLocalCollectibles()
+{
+	const APlayerController* Player = GetLocalPlayer();
+	const APawn* Person = BCMissionWorld::PersonOf(StateOf(Player));
+	const TArray<FBCCollectibleDef>& All = GetLibrary().GetCollectibles();
+	if (!Person || All.IsEmpty() || (Found.IsEmpty() && !IsServer()))
+	{
+		return;
+	}
+	const FVector Eye = Person->GetActorLocation();
+	const double Now = GetWorld()->GetTimeSeconds();
+	for (int32 Index = 0; Index < All.Num(); ++Index)
+	{
+		const TObjectPtr<AStaticMeshActor>* Shown = LocalCollectibles.Find(Index);
+		if (IsFound(Index))
+		{
+			if (Shown && IsValid(*Shown))
+			{
+				(*Shown)->Destroy();
+			}
+			LocalCollectibles.Remove(Index);
+			continue;
+		}
+		if (!Shown)
+		{
+			FVector Where = BCMissionWorld::PlaceToWorld(GetWorld(), All[Index].At, FVector::ZeroVector);
+			if (FVector::DistSquared2D(Where, Eye) > FMath::Square(7000.0))
+			{
+				continue;
+			}
+			float Yaw = 0.f;
+			if (!BCMissionWorld::Ground(GetWorld(), Where, All[Index].At.Slot, Yaw, false))
+			{
+				continue;
+			}
+			const UBCMissionLook* Looks = UBCMissionSettings::Get().Look.LoadSynchronous();
+			UStaticMesh* Mesh = nullptr;
+			if (Looks)
+			{
+				const TSoftObjectPtr<UStaticMesh>* Found3D = Looks->Things.Find(All[Index].Set);
+				Mesh = Found3D ? Found3D->LoadSynchronous() : Looks->AnyItem.LoadSynchronous();
+			}
+			if (!Mesh)
+			{
+				Mesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+			}
+			FActorSpawnParameters Parameters;
+			Parameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			Parameters.ObjectFlags |= RF_Transient;
+			AStaticMeshActor* Actor = GetWorld()->SpawnActor<AStaticMeshActor>(AStaticMeshActor::StaticClass(), FTransform(FRotator(0.0, Index * 47.0, 0.0), Where + FVector(0.0, 0.0, 2.0)), Parameters);
+			if (Actor)
+			{
+				// Only on this machine: the server knows the place from the same file.
+				Actor->SetReplicates(false);
+				Actor->SetMobility(EComponentMobility::Movable);
+				Actor->GetStaticMeshComponent()->SetStaticMesh(Mesh);
+				Actor->GetStaticMeshComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				LocalCollectibles.Add(Index, Actor);
+			}
+			continue;
+		}
+		AStaticMeshActor* Actor = *Shown;
+		if (!IsValid(Actor))
+		{
+			LocalCollectibles.Remove(Index);
+			continue;
+		}
+		const double Distance = FVector::Dist2D(Actor->GetActorLocation(), Eye);
+		if (Distance > 9000.0)
+		{
+			Actor->Destroy();
+			LocalCollectibles.Remove(Index);
+		}
+		else if (Distance < 170.0 && FMath::Abs(Actor->GetActorLocation().Z - Eye.Z) < 200.0 && !BCMissionWorld::VehicleOf(Person) && Now >= NextPickup)
+		{
+			// Walked up to it: the server has the last word.
+			NextPickup = Now + 1.0;
+			if (UBCMissionPlayerComponent* Component = GetPlayerComponent(Player))
+			{
+				Component->ServerCollect(Index);
+			}
+		}
+	}
+}

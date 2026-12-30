@@ -1,0 +1,1907 @@
+#include "BCUISubsystem.h"
+
+#include "BCCoreTags.h"
+#include "BCDataSubsystem.h"
+#include "BCEventSubsystem.h"
+#include "BCGameFramework.h"
+#include "BCInputSubsystem.h"
+#include "BCLog.h"
+#include "BCUISettings.h"
+#include "BCUIStyle.h"
+#include "BCUIWidgets.h"
+#include "Blueprint/WidgetLayoutLibrary.h"
+#include "Camera/PlayerCameraManager.h"
+#include "CommonInputSubsystem.h"
+#include "Dom/JsonObject.h"
+#include "Engine/GameInstance.h"
+#include "Engine/LocalPlayer.h"
+#include "Engine/NetDriver.h"
+#include "Engine/World.h"
+#include "EnhancedInputComponent.h"
+#include "Framework/Application/SlateApplication.h"
+#include "GameFramework/PlayerController.h"
+#include "InputActionValue.h"
+#include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCAudioInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCLifeInterface.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/App.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "SBCHud.h"
+#include "Subsystems/GameInstanceSubsystem.h"
+#include "Subsystems/WorldSubsystem.h"
+#include "UObject/UObjectIterator.h"
+
+namespace
+{
+	const FName UISource(TEXT("UI"));
+	const FName WheelSource(TEXT("WeaponWheel"));
+
+	constexpr float PingLife = 8.f;
+	constexpr double OverheardRange = 2600.0;
+
+	/** The mapping used for both the eyes and the ears: a full circle, clockwise from straight ahead. */
+	float SideOf(const FVector& From, float ViewYaw, const FVector& What)
+	{
+		const FVector D = What - From;
+		return FMath::FindDeltaAngleDegrees(ViewYaw, static_cast<float>(FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X))));
+	}
+}
+
+// ---------------------------------------------------------------- life
+
+void UBCUISubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+	if (IsRunningDedicatedServer() || !FSlateApplication::IsInitialized())
+	{
+		return;
+	}
+	TickHandle = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UBCUISubsystem::Tick), 0.f);
+}
+
+void UBCUISubsystem::Deinitialize()
+{
+	FTSTicker::GetCoreTicker().RemoveTicker(TickHandle);
+	Detach();
+	Super::Deinitialize();
+}
+
+APlayerController* UBCUISubsystem::GetController() const
+{
+	const ULocalPlayer* Local = GetLocalPlayer();
+	return Local ? Local->PlayerController.Get() : nullptr;
+}
+
+UWorld* UBCUISubsystem::GetPlayWorld() const
+{
+	const APlayerController* Controller = GetController();
+	return Controller ? Controller->GetWorld() : nullptr;
+}
+
+APlayerState* UBCUISubsystem::GetLocalState() const
+{
+	const APlayerController* Controller = GetController();
+	return Controller ? Controller->PlayerState.Get() : nullptr;
+}
+
+APawn* UBCUISubsystem::GetPerson() const
+{
+	APlayerController* Controller = GetController();
+	if (const IBCPlayerInterface* Player = Cast<IBCPlayerInterface>(Controller))
+	{
+		if (APawn* Person = Player->GetPlayerCharacter())
+		{
+			return Person;
+		}
+	}
+	return Controller ? ToRawPtr(Controller->GetPawn()) : nullptr;
+}
+
+UBCOnlineServiceBase* UBCUISubsystem::GetOnline() const
+{
+	return UBCOnlineServiceBase::Get(GetPlayWorld());
+}
+
+bool UBCUISubsystem::Tick(float DeltaTime)
+{
+	APlayerController* Controller = GetController();
+	UWorld* World = Controller ? Controller->GetWorld() : nullptr;
+	const bool bUsable = World && World->IsGameWorld() && World->HasBegunPlay() && !World->bIsTearingDown && Controller->IsLocalController();
+	if (!bUsable)
+	{
+		Detach();
+		return true;
+	}
+	if (Bound.Get() != Controller || BoundWorld.Get() != World || !Layout)
+	{
+		Detach();
+		AttachTo(Controller);
+	}
+	if (!bInputBound && Controller->InputComponent)
+	{
+		BindInput(Controller);
+	}
+	if (!Map.IsValid() && MapLoading.IsValid() && MapLoading.IsReady())
+	{
+		Map = MapLoading.Get();
+		MapLoading = TFuture<TSharedPtr<FBCMapData>>();
+	}
+	if (const UCommonInputSubsystem* Input = UCommonInputSubsystem::Get(GetLocalPlayer()))
+	{
+		bGamepad = Input->GetCurrentInputType() == ECommonInputType::Gamepad;
+	}
+
+	ProviderWait -= DeltaTime;
+	if (ProviderWait <= 0.f)
+	{
+		ProviderWait = 1.f;
+		FindProviders();
+	}
+	PollWait -= DeltaTime;
+	if (PollWait <= 0.f)
+	{
+		PollWait = 0.1f;
+		Poll();
+		PollPages();
+	}
+	Gather(DeltaTime);
+	UpdateTimers(DeltaTime);
+	UpdateCrewNews();
+	OfferPages();
+	UpdatePause();
+	return true;
+}
+
+void UBCUISubsystem::AttachTo(APlayerController* Controller)
+{
+	UWorld* World = Controller->GetWorld();
+	Bound = Controller;
+	BoundWorld = World;
+	bInputBound = false;
+
+	if (!Map.IsValid() && !MapLoading.IsValid())
+	{
+		BCStyle::Preload();
+		MapLoading = FBCMapData::Load(UBCDataSubsystem::Get(World));
+	}
+	UBCUISettings::Get()->Apply(World);
+
+	Layout = CreateWidget<UBCRootLayout>(Controller, UBCRootLayout::StaticClass());
+	if (Layout)
+	{
+		Layout->Setup(this);
+		Layout->AddToPlayerScreen(100);
+	}
+
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(World))
+	{
+		const auto Listen = [this, Events](const TCHAR* Name, void (UBCUISubsystem::*Handler)(const FBCEvent&))
+		{
+			// A tag that does not exist belongs to a module that is not in this build.
+			const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(Name, false);
+			if (Tag.IsValid())
+			{
+				EventHandles.Emplace(Tag, Events->Listen(Tag, FBCEventDelegate::FDelegate::CreateUObject(this, Handler)));
+			}
+		};
+		Listen(TEXT("BC.Event.AI.Speech"), &UBCUISubsystem::OnSpeech);
+		Listen(TEXT("BC.Event.Player.MoneyChanged"), &UBCUISubsystem::OnMoney);
+		Listen(TEXT("BC.Event.CombatFX.Shot"), &UBCUISubsystem::OnLoudNoise);
+		Listen(TEXT("BC.Event.CombatFX.Explosion"), &UBCUISubsystem::OnLoudNoise);
+	}
+	if (UBCOnlineServiceBase* Online = GetOnline())
+	{
+		OnlineSource = Online;
+		OnlineHandle = Online->OnNotice.AddUObject(this, &UBCUISubsystem::OnOnlineNotice);
+		// Thrown out, or the host ended it: back to the first page, which says why.
+		if (bTitleDone && Online->GetState() == EBCOnlineState::Offline && !Online->GetError().IsEmpty())
+		{
+			bTitleDone = false;
+			bTitleShown = false;
+		}
+	}
+	ProviderWait = PollWait = RouteWait = PlaceWait = 0.f;
+}
+
+void UBCUISubsystem::Detach()
+{
+	if (!Bound.IsValid() && !BoundWorld.IsValid() && !Layout)
+	{
+		return;
+	}
+	if (Hud.bWheel)
+	{
+		CloseWheel(false);
+	}
+	if (UWorld* World = BoundWorld.Get())
+	{
+		if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(World))
+		{
+			for (const TPair<FGameplayTag, FDelegateHandle>& Pair : EventHandles)
+			{
+				Events->StopListening(Pair.Key, Pair.Value);
+			}
+		}
+		if (bPausedByUs)
+		{
+			UGameplayStatics::SetGamePaused(World, false);
+		}
+	}
+	bPausedByUs = false;
+	EventHandles.Reset();
+	if (UBCOnlineServiceBase* Online = OnlineSource.Get())
+	{
+		Online->OnNotice.Remove(OnlineHandle);
+	}
+	BindCombat(nullptr);
+	PromptSource.Reset();
+	OnlineSource.Reset();
+
+	Pages.Reset();
+	if (Layout)
+	{
+		Layout->RemoveFromParent();
+		Layout = nullptr;
+	}
+	Bound.Reset();
+	BoundWorld.Reset();
+	bInputBound = false;
+	Providers.Reset();
+	ProviderPrompts.Reset();
+	SourcePrompts.Reset();
+	MarkerActors.Reset();
+	SmoothPlaces.Reset();
+	KnownCrew.Reset();
+	ShoutsSeen.Reset();
+	PingsSeen.Reset();
+	bCrewKnown = false;
+	bTitleShown = false;
+	Subtitles.Reset();
+	Hiders.Reset();
+	bPhoto = false;
+	bMission = bChoice = bShop = false;
+	MissionShown = ChoiceShown = ShopShown = NAME_None;
+	LastTown = NAME_None;
+	LastMoney = -1;
+	LastObjective.Reset();
+	FadeTarget = 0.f;
+	Hud = FBCHudData();
+}
+
+// ---------------------------------------------------------------- keys
+
+void UBCUISubsystem::BindInput(APlayerController* Controller)
+{
+	bInputBound = true;
+	UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(Controller->InputComponent);
+	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(Controller);
+	if (!Input || !Keys)
+	{
+		UE_LOG(LogBC, Error, TEXT("UI: the player controller has no Enhanced Input component, so no page can be opened with a key."));
+		return;
+	}
+	Keys->SetContextActive(GetLocalPlayer(), BCInput::ContextCommon, true);
+
+	Input->BindAction(Keys->GetAction(BCInput::Menu), ETriggerEvent::Started, this, &UBCUISubsystem::OnMenuKey);
+	Input->BindAction(Keys->GetAction(BCInput::Map), ETriggerEvent::Started, this, &UBCUISubsystem::OnMapKey);
+	Input->BindAction(Keys->GetAction(BCInput::Journal), ETriggerEvent::Started, this, &UBCUISubsystem::OnJournalKey);
+	Input->BindAction(Keys->GetAction(BCInput::PhotoMode), ETriggerEvent::Started, this, &UBCUISubsystem::OnPhotoKey);
+	Input->BindAction(Keys->GetAction(BCInput::Ping), ETriggerEvent::Started, this, &UBCUISubsystem::OnPingKey);
+	Input->BindAction(Keys->GetAction(BCInput::PushToTalk), ETriggerEvent::Started, this, &UBCUISubsystem::OnTalkStart);
+	Input->BindAction(Keys->GetAction(BCInput::PushToTalk), ETriggerEvent::Completed, this, &UBCUISubsystem::OnTalkStop);
+	Input->BindAction(Keys->GetAction(BCInput::PushToTalk), ETriggerEvent::Canceled, this, &UBCUISubsystem::OnTalkStop);
+	Input->BindAction(Keys->GetAction(BCInput::WeaponWheel), ETriggerEvent::Started, this, &UBCUISubsystem::OnWheelStart);
+	Input->BindAction(Keys->GetAction(BCInput::WeaponWheel), ETriggerEvent::Completed, this, &UBCUISubsystem::OnWheelStop);
+	Input->BindAction(Keys->GetAction(BCInput::WeaponWheel), ETriggerEvent::Canceled, this, &UBCUISubsystem::OnWheelStop);
+	Input->BindAction(Keys->GetAction(BCInput::Look), ETriggerEvent::Triggered, this, &UBCUISubsystem::OnWheelLook);
+	Input->BindAction(Keys->GetAction(BCInput::NextWeapon), ETriggerEvent::Started, this, &UBCUISubsystem::OnWheelNext);
+	Input->BindAction(Keys->GetAction(BCInput::PreviousWeapon), ETriggerEvent::Started, this, &UBCUISubsystem::OnWheelPrevious);
+}
+
+bool UBCUISubsystem::CanUseGameKeys() const
+{
+	return Pages.IsEmpty() && Hiders.IsEmpty() && bTitleDone;
+}
+
+void UBCUISubsystem::OnMenuKey()
+{
+	if (Hud.bWheel)
+	{
+		CloseWheel(false);
+	}
+	else if (Pages.IsEmpty())
+	{
+		// Also during a cutscene: the settings must always be within reach.
+		OpenPage(EBCUIPage::Pause);
+	}
+}
+
+void UBCUISubsystem::OnMapKey()
+{
+	if (CanUseGameKeys())
+	{
+		OpenPage(EBCUIPage::Map);
+	}
+}
+
+void UBCUISubsystem::OnJournalKey()
+{
+	if (CanUseGameKeys())
+	{
+		OpenPage(EBCUIPage::Journal);
+	}
+}
+
+void UBCUISubsystem::OnPhotoKey()
+{
+	if (CanUseGameKeys() && GetPerson())
+	{
+		OpenPage(EBCUIPage::Photo);
+	}
+}
+
+void UBCUISubsystem::OnTalkStart()
+{
+	if (UBCOnlineServiceBase* Online = GetOnline())
+	{
+		Online->SetTalking(true);
+	}
+}
+
+void UBCUISubsystem::OnTalkStop()
+{
+	if (UBCOnlineServiceBase* Online = GetOnline())
+	{
+		Online->SetTalking(false);
+	}
+}
+
+void UBCUISubsystem::OnPingKey()
+{
+	const APlayerController* Controller = GetController();
+	UWorld* World = GetPlayWorld();
+	if (!CanUseGameKeys() || !Controller || !World)
+	{
+		return;
+	}
+	FVector From;
+	FRotator View;
+	Controller->GetPlayerViewPoint(From, View);
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(BCPing), false, GetPerson());
+	if (Controller->GetPawn())
+	{
+		Query.AddIgnoredActor(ToRawPtr(Controller->GetPawn()));
+	}
+	FHitResult Hit;
+	if (!World->LineTraceSingleByChannel(Hit, From, From + View.Vector() * 60000.0, ECC_Visibility, Query))
+	{
+		return;
+	}
+	const AActor* What = Hit.GetActor();
+	EBCPing Kind = EBCPing::Look;
+	if (What)
+	{
+		if (Cast<IBCVehicleInterface>(What))
+		{
+			Kind = EBCPing::Car;
+		}
+		else if (Cast<IBCBagInterface>(What))
+		{
+			Kind = EBCPing::Loot;
+		}
+		else if (const IBCAIPerson* Somebody = Cast<IBCAIPerson>(What))
+		{
+			Kind = Somebody->GetFaction() == EBCAIFaction::Police || Somebody->GetFaction() == EBCAIFaction::Ranger || Somebody->GetFaction() == EBCAIFaction::Guard ? EBCPing::Danger : EBCPing::Look;
+		}
+	}
+	Ping(Kind, Hit.ImpactPoint);
+}
+
+void UBCUISubsystem::Ping(EBCPing Kind, const FVector& Position)
+{
+	if (UBCCrewComponent* Crew = UBCCrewComponent::Get(GetLocalState()))
+	{
+		Crew->RequestPing(Kind, Position);
+	}
+}
+
+void UBCUISubsystem::Shout(uint8 Line)
+{
+	if (UBCCrewComponent* Crew = UBCCrewComponent::Get(GetLocalState()))
+	{
+		Crew->RequestShout(Line);
+	}
+}
+
+// ---------------------------------------------------------------- weapon wheel
+
+void UBCUISubsystem::OnWheelStart()
+{
+	if (Hud.bWheel)
+	{
+		CloseWheel(true);
+	}
+	else if (CanUseGameKeys() && Hud.Condition == EBCCondition::Able)
+	{
+		OpenWheel();
+	}
+}
+
+void UBCUISubsystem::OnWheelStop()
+{
+	if (Hud.bWheel && GetSetting(TEXT("input.wheel_toggle"), 0.f) < 0.5f)
+	{
+		CloseWheel(true);
+	}
+}
+
+void UBCUISubsystem::GatherWheel()
+{
+	for (TArray<FBCWheelItem>& Place : Hud.Wheel)
+	{
+		Place.Reset();
+	}
+	const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(GetPerson());
+	if (!Combatant)
+	{
+		return;
+	}
+	TArray<FBCLoadoutEntry> Owned;
+	Combatant->GetLoadout(Owned);
+	const FName Fists(TEXT("fists"));
+	if (!Owned.ContainsByPredicate([Fists](const FBCLoadoutEntry& Entry) { return Entry.Weapon == Fists; }))
+	{
+		FBCLoadoutEntry& Hands = Owned.InsertDefaulted_GetRef(0);
+		Hands.Weapon = Fists;
+	}
+	for (const FBCLoadoutEntry& Entry : Owned)
+	{
+		FBCWheelItem& Item = Hud.Wheel[FMath::Clamp(BCWeapons::WheelPlace(Entry.Weapon), 0, 7)].AddDefaulted_GetRef();
+		Item.Weapon = Entry.Weapon;
+		Item.Clip = Entry.Clip;
+		Item.Reserve = Entry.Reserve;
+	}
+}
+
+void UBCUISubsystem::OpenWheel()
+{
+	const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(GetPerson());
+	if (!Combatant)
+	{
+		return;
+	}
+	GatherWheel();
+	const FName Now = Combatant->IsHolstered() ? FName(TEXT("fists")) : Combatant->GetEquipped();
+	for (int32 Place = 0; Place < 8; ++Place)
+	{
+		Hud.WheelItem[Place] = 0;
+		for (int32 Item = 0; Item < Hud.Wheel[Place].Num(); ++Item)
+		{
+			if (Hud.Wheel[Place][Item].Weapon == Now)
+			{
+				Hud.WheelPlace = Place;
+				Hud.WheelItem[Place] = Item;
+			}
+		}
+	}
+	WheelAim = FVector2f::ZeroVector;
+	Hud.bWheel = true;
+	if (IBCPlayerInterface* Player = Cast<IBCPlayerInterface>(GetController()))
+	{
+		Player->SetInputBlocked(WheelSource, true);
+		bWheelBlocks = true;
+	}
+	PlaySound(TEXT("ui_hover"));
+}
+
+void UBCUISubsystem::CloseWheel(bool bChoose)
+{
+	Hud.bWheel = false;
+	if (bWheelBlocks)
+	{
+		bWheelBlocks = false;
+		if (IBCPlayerInterface* Player = Cast<IBCPlayerInterface>(Bound.Get()))
+		{
+			Player->SetInputBlocked(WheelSource, false);
+		}
+	}
+	const TArray<FBCWheelItem>& Items = Hud.Wheel[Hud.WheelPlace];
+	IBCCombatantInterface* Combatant = bChoose ? IBCCombatantInterface::Get(GetPerson()) : nullptr;
+	if (Combatant && Items.IsValidIndex(Hud.WheelItem[Hud.WheelPlace]))
+	{
+		const FName Weapon = Items[Hud.WheelItem[Hud.WheelPlace]].Weapon;
+		Combatant->SelectWeapon(Weapon);
+		Combatant->SetHolstered(Weapon == TEXT("fists"));
+		PlaySound(TEXT("ui_click"));
+	}
+}
+
+void UBCUISubsystem::OnWheelLook(const FInputActionValue& Value)
+{
+	if (!Hud.bWheel)
+	{
+		return;
+	}
+	const FVector2D Input = Value.Get<FVector2D>();
+	// Up on the screen: a mouse moved away from the body and a stick pushed forward are both positive Y.
+	const FVector2f Move(static_cast<float>(Input.X), static_cast<float>(-Input.Y));
+	if (bGamepad)
+	{
+		WheelAim = Move.Size() > 0.45f ? Move : WheelAim;
+	}
+	else
+	{
+		WheelAim += Move * 0.06f;
+		if (WheelAim.Size() > 1.f)
+		{
+			WheelAim = WheelAim.GetSafeNormal();
+		}
+	}
+	if (WheelAim.Size() > 0.4f)
+	{
+		const float Angle = FMath::RadiansToDegrees(FMath::Atan2(WheelAim.X, -WheelAim.Y));
+		const int32 Place = (FMath::RoundToInt32(Angle / 45.f) + 8) % 8;
+		if (Place != Hud.WheelPlace)
+		{
+			Hud.WheelPlace = Place;
+			PlaySound(TEXT("ui_hover"));
+		}
+	}
+}
+
+void UBCUISubsystem::OnWheelNext()
+{
+	if (Hud.bWheel && Hud.Wheel[Hud.WheelPlace].Num() > 1)
+	{
+		Hud.WheelItem[Hud.WheelPlace] = (Hud.WheelItem[Hud.WheelPlace] + 1) % Hud.Wheel[Hud.WheelPlace].Num();
+		PlaySound(TEXT("ui_hover"));
+	}
+}
+
+void UBCUISubsystem::OnWheelPrevious()
+{
+	if (Hud.bWheel && Hud.Wheel[Hud.WheelPlace].Num() > 1)
+	{
+		const int32 Num = Hud.Wheel[Hud.WheelPlace].Num();
+		Hud.WheelItem[Hud.WheelPlace] = (Hud.WheelItem[Hud.WheelPlace] + Num - 1) % Num;
+		PlaySound(TEXT("ui_hover"));
+	}
+}
+
+// ---------------------------------------------------------------- asking the modules
+
+void UBCUISubsystem::FindProviders()
+{
+	Providers.Reset();
+	const auto Add = [this](UObject* Object)
+	{
+		if (IsValid(Object) && Object->GetClass()->ImplementsInterface(UBCUIProvider::StaticClass()))
+		{
+			Providers.AddUnique(Object);
+		}
+	};
+	const auto AddActor = [&Add](AActor* Actor)
+	{
+		if (IsValid(Actor))
+		{
+			Add(Actor);
+			for (UActorComponent* Component : Actor->GetComponents())
+			{
+				Add(Component);
+			}
+		}
+	};
+	UWorld* World = GetPlayWorld();
+	if (!World)
+	{
+		return;
+	}
+	AddActor(World->GetGameState());
+	AddActor(GetController());
+	AddActor(GetLocalState());
+	AddActor(GetPerson());
+	if (GetController()->GetPawn() != GetPerson())
+	{
+		AddActor(GetController()->GetPawn());
+	}
+	for (TObjectIterator<UWorldSubsystem> It; It; ++It)
+	{
+		if (!It->IsTemplate() && It->GetWorld() == World)
+		{
+			Add(*It);
+		}
+	}
+	for (TObjectIterator<UGameInstanceSubsystem> It; It; ++It)
+	{
+		if (!It->IsTemplate() && It->GetOuter() == World->GetGameInstance())
+		{
+			Add(*It);
+		}
+	}
+}
+
+bool UBCUISubsystem::VisitProviders(TFunctionRef<bool(IBCUIProvider&)> Visit) const
+{
+	// Copied: an action may open a page or travel, and that asks for providers again.
+	const TArray<TWeakObjectPtr<UObject>> List = Providers;
+	for (const TWeakObjectPtr<UObject>& Item : List)
+	{
+		if (IBCUIProvider* Provider = Cast<IBCUIProvider>(Item.Get()))
+		{
+			if (Visit(*Provider))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+bool UBCUISubsystem::RunAction(FName Action, FName Id, int32 Amount)
+{
+	APlayerController* Controller = GetController();
+	const bool bTaken = Controller && VisitProviders([Controller, Action, Id, Amount](IBCUIProvider& Provider) { return Provider.RunUIAction(Controller, Action, Id, Amount); });
+	if (!bTaken)
+	{
+		UE_LOG(LogBC, Verbose, TEXT("UI: nobody took the action %s %s"), *Action.ToString(), *Id.ToString());
+	}
+	return bTaken;
+}
+
+void UBCUISubsystem::Poll()
+{
+	const APlayerController* Controller = GetController();
+	ProviderPrompts.Reset();
+	SourcePrompts.Reset();
+	TArray<FBCUIMarker> Markers;
+	VisitProviders([this, Controller, &Markers](IBCUIProvider& Provider)
+	{
+		// The one with the live prompt is read every frame in GatherPrompt; from here only what it adds: stand up, put down.
+		Provider.GetUIPrompts(Controller, PromptSource.IsValid() && Cast<UObject>(&Provider) == PromptSource.Get() ? SourcePrompts : ProviderPrompts);
+		Provider.GetUIMarkers(Controller, Markers);
+		return false;
+	});
+	ProviderPrompts.StableSort([](const FBCUIPrompt& A, const FBCUIPrompt& B) { return A.Priority > B.Priority; });
+
+	// Actors are kept as weak references: this data is not seen by the garbage collector.
+	MarkerActors.Reset();
+	for (FBCUIMarker& Marker : Markers)
+	{
+		MarkerActors.Add(Marker.Actor.Get());
+		if (Marker.Actor)
+		{
+			Marker.Position = Marker.Actor->GetActorLocation();
+		}
+		Marker.Actor = nullptr;
+	}
+	Hud.Markers = MoveTemp(Markers);
+
+	FBCUIObjective Objective;
+	Hud.bObjective = VisitProviders([Controller, &Objective](IBCUIProvider& Provider) { return Provider.GetUIObjective(Controller, Objective); });
+	if (Hud.bObjective && Objective.Text != LastObjective)
+	{
+		LastObjective = Objective.Text;
+		Hud.ObjectiveShown = 6.f;
+		PlaySound(TEXT("ui_note"));
+	}
+	if (!Hud.bObjective)
+	{
+		LastObjective.Reset();
+	}
+	Hud.Objective = MoveTemp(Objective);
+}
+
+void UBCUISubsystem::PollPages()
+{
+	const APlayerController* Controller = GetController();
+
+	FBCUIChoice NewChoice;
+	bChoice = VisitProviders([Controller, &NewChoice](IBCUIProvider& Provider) { return Provider.GetUIChoice(Controller, NewChoice); });
+	Choice = MoveTemp(NewChoice);
+	const bool bChoiceOpen = Pages.ContainsByPredicate([](const FOpenPage& Open) { return Open.Page == EBCUIPage::Choice; });
+	if (!bChoice)
+	{
+		ChoiceShown = NAME_None;
+		if (bChoiceOpen)
+		{
+			ClosePage(EBCUIPage::Choice);
+		}
+	}
+	else if (!bChoiceOpen && Pages.IsEmpty() && bTitleDone)
+	{
+		// A new question opens by itself. One that was put away comes back after a while.
+		if (ChoiceShown != Choice.Id || ChoiceAgain <= 0.f)
+		{
+			ChoiceShown = Choice.Id;
+			ChoiceAgain = 20.f;
+			OpenPage(EBCUIPage::Choice);
+		}
+	}
+	else if (bChoiceOpen)
+	{
+		ChoiceShown = Choice.Id;
+		ChoiceAgain = 20.f;
+	}
+
+	FBCUIShop NewShop;
+	bShop = VisitProviders([Controller, &NewShop](IBCUIProvider& Provider) { return Provider.GetUIShop(Controller, NewShop); });
+	Shop = MoveTemp(NewShop);
+	if (!bShop)
+	{
+		if (!ShopShown.IsNone())
+		{
+			ClosePage(EBCUIPage::Shop);
+		}
+		ShopShown = NAME_None;
+	}
+	else if (ShopShown != Shop.Id && Pages.IsEmpty() && bTitleDone)
+	{
+		ShopShown = Shop.Id;
+		OpenPage(EBCUIPage::Shop);
+	}
+
+	FBCUIMission NewMission;
+	bMission = VisitProviders([Controller, &NewMission](IBCUIProvider& Provider) { return Provider.GetUIMission(Controller, NewMission); });
+	Mission = MoveTemp(NewMission);
+	const uint8 Phase = !bMission ? 0 : Mission.bFailed ? 3 : Mission.bFinished ? 2 : 1;
+	if (Phase == 1 && GetPage() == EBCUIPage::Briefing)
+	{
+		// Opened by hand from the notice page: seen is seen.
+		MissionShown = Mission.Id;
+		MissionShownPhase = Phase;
+	}
+	if (Phase == 0)
+	{
+		if (MissionShownPhase != 0)
+		{
+			ClosePage(EBCUIPage::Briefing);
+			ClosePage(EBCUIPage::Result);
+		}
+		MissionShown = NAME_None;
+		MissionShownPhase = 0;
+	}
+	else if ((MissionShown != Mission.Id || MissionShownPhase != Phase) && bTitleDone && (Pages.IsEmpty() || MissionShownPhase != 0))
+	{
+		// An offer never takes the keys away from somebody who drives, fights or runs. It waits, and stands on the notice page.
+		if (Phase == 1 && (Hud.bInCar || Hud.Heat > 0.05f || !Hud.bHolstered || SinceBodyChange < 6.f || Hud.Condition != EBCCondition::Able))
+		{
+			if (MissionTold != Mission.Id)
+			{
+				MissionTold = Mission.Id;
+				ShowToast(TEXT("Work: ") + Mission.Title + TEXT(". Look at the notice page [") + GetKeyLabel(BCInput::Menu) + TEXT("]."), EBCUITone::Plain, TEXT("mission_side"), TEXT("offer"));
+			}
+			return;
+		}
+		MissionShown = Mission.Id;
+		MissionShownPhase = Phase;
+		ClosePage(EBCUIPage::Briefing);
+		ClosePage(EBCUIPage::Result);
+		OpenPage(Phase == 1 ? EBCUIPage::Briefing : EBCUIPage::Result);
+	}
+}
+
+void UBCUISubsystem::OfferPages()
+{
+	UWorld* World = GetPlayWorld();
+	if (!bTitleDone)
+	{
+		// Test sessions in the editor and machines that have already joined somebody go straight into the world.
+		// -BCSkipTitle, or -bcplay: no title, and no page to choose a character either.
+		const bool bSkip = World->IsPlayInEditor() || FParse::Param(FCommandLine::Get(), TEXT("BCSkipTitle")) || FParse::Param(FCommandLine::Get(), TEXT("bcplay"));
+		if (World->GetNetMode() == NM_Client || bSkip)
+		{
+			bTitleDone = true;
+			bCastOffered |= bSkip;
+		}
+		else if (!bTitleShown)
+		{
+			bTitleShown = true;
+			OpenPage(EBCUIPage::Title);
+		}
+	}
+	const UBCOnlineServiceBase* Online = GetOnline();
+	const bool bSettled = !Online || Online->GetState() == EBCOnlineState::Offline || Online->GetState() == EBCOnlineState::Hosting || Online->GetState() == EBCOnlineState::Joined;
+	if (bTitleDone && !bCastOffered && Pages.IsEmpty() && bSettled && Hud.Crew.Num() > 0 && GetPerson())
+	{
+		bCastOffered = true;
+		OpenPage(EBCUIPage::Cast);
+	}
+}
+
+void UBCUISubsystem::EnterGame()
+{
+	bTitleDone = true;
+	bCastOffered = false;
+	if (UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(GetPlayWorld()))
+	{
+		Audio->SetMusic(NAME_None);
+	}
+	ClosePage(EBCUIPage::None);
+}
+
+void UBCUISubsystem::LeaveGame()
+{
+	if (UBCOnlineServiceBase* Online = GetOnline())
+	{
+		Online->Leave();
+	}
+	else
+	{
+		RunAction(TEXT("online.leave"));
+	}
+	bTitleDone = false;
+	bTitleShown = false;
+	ClosePage(EBCUIPage::None);
+}
+
+// ---------------------------------------------------------------- pages
+
+void UBCUISubsystem::OpenPage(EBCUIPage Page)
+{
+	if (!Layout || Page == EBCUIPage::None)
+	{
+		return;
+	}
+	if (Hud.bWheel)
+	{
+		CloseWheel(false);
+	}
+	const int32 Already = Pages.IndexOfByPredicate([Page](const FOpenPage& Open) { return Open.Page == Page; });
+	if (Already != INDEX_NONE)
+	{
+		CloseDownTo(Already + 1);
+		return;
+	}
+	if (UBCPageWidget* Widget = Layout->PushPage(Page))
+	{
+		FOpenPage& Open = Pages.AddDefaulted_GetRef();
+		Open.Page = Page;
+		Open.Widget = Widget;
+		PlaySound(TEXT("paper"));
+		PagesChanged();
+	}
+}
+
+void UBCUISubsystem::CloseDownTo(int32 Count)
+{
+	if (Pages.Num() <= Count)
+	{
+		return;
+	}
+	while (Pages.Num() > Count)
+	{
+		// Taken off the list first: closing calls back into this class.
+		const FOpenPage Open = Pages.Pop();
+		if (UBCPageWidget* Widget = Open.Widget.Get())
+		{
+			Widget->DeactivateWidget();
+		}
+	}
+	PagesChanged();
+}
+
+void UBCUISubsystem::ClosePage(EBCUIPage Page)
+{
+	if (Page == EBCUIPage::None)
+	{
+		CloseDownTo(0);
+		return;
+	}
+	const int32 Index = Pages.IndexOfByPredicate([Page](const FOpenPage& Open) { return Open.Page == Page; });
+	if (Index != INDEX_NONE)
+	{
+		CloseDownTo(Index);
+	}
+}
+
+EBCUIPage UBCUISubsystem::GetPage() const
+{
+	return Pages.IsEmpty() ? EBCUIPage::None : Pages.Last().Page;
+}
+
+void UBCUISubsystem::PageClosed(EBCUIPage Page)
+{
+	switch (Page)
+	{
+	case EBCUIPage::Title:
+		// There is nothing behind it.
+		return;
+	case EBCUIPage::Shop:
+		RunAction(TEXT("shop.close"), Shop.Id);
+		break;
+	case EBCUIPage::Choice:
+		// Walked away: a conversation ends, a question of a mission comes back later. No answer is sent.
+		if (IBCLifePlayerInterface* Life = IBCLifePlayerInterface::Get(GetLocalState()); Life && !Life->GetTalk().Resident.IsNone())
+		{
+			Life->RequestEndTalk();
+		}
+		RunAction(TEXT("choice.leave"), Choice.Id);
+		ChoiceAgain = 20.f;
+		break;
+	case EBCUIPage::Briefing:
+		RunAction(TEXT("mission.decline"), Mission.Id);
+		break;
+	case EBCUIPage::Result:
+		if (Mission.bFailed)
+		{
+			return;
+		}
+		RunAction(TEXT("mission.continue"), Mission.Id);
+		break;
+	default:
+		break;
+	}
+	ClosePage(Page);
+}
+
+void UBCUISubsystem::PagesChanged()
+{
+	const bool bOpen = !Pages.IsEmpty();
+	if (APlayerController* Controller = GetController())
+	{
+		Controller->SetShowMouseCursor(bOpen);
+		if (IBCPlayerInterface* Player = Cast<IBCPlayerInterface>(Controller))
+		{
+			Player->SetInputBlocked(UISource, bOpen);
+		}
+	}
+	if (UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(GetPlayWorld()))
+	{
+		const EBCUIPage Top = GetPage();
+		Audio->SetMixState(EBCMixState::Menu, UISource, bOpen && Top != EBCUIPage::Choice && Top != EBCUIPage::Photo);
+		if (Top == EBCUIPage::Title)
+		{
+			Audio->SetMusic(TEXT("menu"));
+		}
+	}
+	OnPageChanged.Broadcast(GetPage());
+}
+
+bool UBCUISubsystem::IsAlone() const
+{
+	const UWorld* World = GetPlayWorld();
+	const AGameStateBase* State = World ? World->GetGameState() : nullptr;
+	if (!State || World->GetNetMode() == NM_Client || State->PlayerArray.Num() > 1)
+	{
+		return false;
+	}
+	const UNetDriver* Driver = World->GetNetDriver();
+	return !Driver || Driver->ClientConnections.Num() == 0;
+}
+
+void UBCUISubsystem::UpdatePause()
+{
+	// Never in a shared world. Somebody who is on the way in ends the pause at once.
+	UWorld* World = GetPlayWorld();
+	const bool bWant = bTitleDone && !Pages.IsEmpty() && GetPage() != EBCUIPage::Choice && GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f && IsAlone();
+	if (bWant != bPausedByUs)
+	{
+		bPausedByUs = bWant;
+		UGameplayStatics::SetGamePaused(World, bWant);
+	}
+}
+
+// ---------------------------------------------------------------- what the modules tell us
+
+void UBCUISubsystem::ShowToast(const FString& Text, EBCUITone Tone, FName Icon, FName Key)
+{
+	if (Text.IsEmpty())
+	{
+		return;
+	}
+	FBCToast* Toast = Key.IsNone() ? nullptr : Toasts.FindByPredicate([Key](const FBCToast& Item) { return Item.Key == Key; });
+	if (Toast)
+	{
+		Toast->Age = FMath::Min(Toast->Age, 0.18f);
+	}
+	else
+	{
+		if (Toasts.Num() >= 5)
+		{
+			Toasts.RemoveAt(0);
+		}
+		Toast = &Toasts.AddDefaulted_GetRef();
+	}
+	Toast->Text = Text;
+	Toast->Tone = Tone;
+	Toast->Icon = Icon;
+	Toast->Key = Key;
+	Toast->Life = (3.5f + 0.045f * Text.Len()) * GetSetting(TEXT("subtitles.time"), 100.f) / 100.f;
+	PlaySound(TEXT("ui_note"));
+}
+
+void UBCUISubsystem::ShowTitleCard(const FString& Title, const FString& Sub, float Seconds)
+{
+	Hud.TitleText = Title;
+	Hud.TitleSub = Sub;
+	Hud.TitleAge = 0.f;
+	Hud.TitleLife = Seconds;
+}
+
+void UBCUISubsystem::ShowSubtitle(const FString& Speaker, const FString& Text, float Seconds, const AActor* SpeakerActor)
+{
+	AddSubtitle(Speaker, Text, Seconds, SpeakerActor, false);
+}
+
+void UBCUISubsystem::AddSubtitle(const FString& Speaker, const FString& Text, float Seconds, const AActor* Actor, bool bAmbient)
+{
+	if (Text.IsEmpty())
+	{
+		return;
+	}
+	if (Seconds <= 0.f)
+	{
+		Seconds = 1.2f + 0.055f * Text.Len();
+		Seconds *= GetSetting(TEXT("subtitles.time"), 100.f) / 100.f;
+	}
+	// One line of the story at a time, and at most two overheard ones.
+	if (!bAmbient)
+	{
+		Subtitles.RemoveAll([](const FBCSubtitleLine& Line) { return !Line.bAmbient; });
+	}
+	else
+	{
+		Subtitles.RemoveAll([Actor](const FBCSubtitleLine& Line) { return Line.bAmbient && Line.Actor.Get() == Actor; });
+		int32 Count = 0;
+		for (const FBCSubtitleLine& Line : Subtitles)
+		{
+			Count += Line.bAmbient ? 1 : 0;
+		}
+		if (Count >= 2)
+		{
+			Subtitles.RemoveAt(Subtitles.IndexOfByPredicate([](const FBCSubtitleLine& Line) { return Line.bAmbient; }));
+		}
+	}
+	FBCSubtitleLine Line;
+	Line.Speaker = Speaker;
+	Line.Text = Text;
+	Line.Actor = Actor;
+	Line.Left = Seconds;
+	Line.bAmbient = bAmbient;
+	// Overheard lines stand above the story.
+	if (bAmbient)
+	{
+		Subtitles.Insert(MoveTemp(Line), 0);
+	}
+	else
+	{
+		Subtitles.Add(MoveTemp(Line));
+	}
+}
+
+void UBCUISubsystem::ClearSubtitles()
+{
+	Subtitles.Reset();
+}
+
+void UBCUISubsystem::ShowHint(FName Id, const FString& Text, float Seconds, bool bAgain)
+{
+	UBCUISettings* Settings = UBCUISettings::Get();
+	if (GetSetting(TEXT("hud.hints"), 1.f) < 0.5f || (!bAgain && Settings->WasHintSeen(Id)))
+	{
+		return;
+	}
+	Settings->MarkHintSeen(Id);
+	FString Result;
+	int32 From = 0;
+	while (From < Text.Len())
+	{
+		const int32 Open = Text.Find(TEXT("{"), ESearchCase::CaseSensitive, ESearchDir::FromStart, From);
+		const int32 Close = Open == INDEX_NONE ? INDEX_NONE : Text.Find(TEXT("}"), ESearchCase::CaseSensitive, ESearchDir::FromStart, Open);
+		if (Close == INDEX_NONE)
+		{
+			Result += Text.Mid(From);
+			break;
+		}
+		Result += Text.Mid(From, Open - From) + TEXT("[") + GetKeyLabel(FName(*Text.Mid(Open + 1, Close - Open - 1))) + TEXT("]");
+		From = Close + 1;
+	}
+	Hud.Hint = Result;
+	Hud.HintAge = 0.f;
+	Hud.HintLife = Seconds * GetSetting(TEXT("subtitles.time"), 100.f) / 100.f;
+	PlaySound(TEXT("ui_note"));
+}
+
+void UBCUISubsystem::SetHudHidden(FName Source, bool bHidden, bool bLetterbox)
+{
+	if (bHidden)
+	{
+		Hiders.Add(Source, bLetterbox);
+	}
+	else
+	{
+		Hiders.Remove(Source);
+	}
+}
+
+void UBCUISubsystem::SetFade(float Target, float Seconds)
+{
+	FadeTarget = FMath::Clamp(Target, 0.f, 1.f);
+	FadeRate = 1.f / FMath::Max(Seconds, 0.001f);
+}
+
+void UBCUISubsystem::SetWaypoint(const FVector& Position)
+{
+	if (UBCCrewComponent* Crew = UBCCrewComponent::Get(GetLocalState()))
+	{
+		Crew->RequestWaypoint(true, Position);
+	}
+	RouteWait = 0.3f;
+}
+
+void UBCUISubsystem::ClearWaypoint()
+{
+	if (UBCCrewComponent* Crew = UBCCrewComponent::Get(GetLocalState()))
+	{
+		Crew->RequestWaypoint(false, FVector::ZeroVector);
+	}
+	Hud.Route.Reset();
+	RouteWait = 0.3f;
+}
+
+bool UBCUISubsystem::GetWaypoint(FVector& OutPosition) const
+{
+	const UBCCrewComponent* Crew = UBCCrewComponent::Get(GetLocalState());
+	return Crew && Crew->GetWaypoint(OutPosition);
+}
+
+float UBCUISubsystem::GetSetting(FName Key, float Default) const
+{
+	return UBCUISettings::Get()->GetValue(Key, Default);
+}
+
+void UBCUISubsystem::SettingsChanged()
+{
+	UBCUISettings::Get()->Apply(GetPlayWorld());
+	OnSettingsChanged.Broadcast();
+}
+
+void UBCUISubsystem::PlaySound(FName Sound) const
+{
+	if (UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(GetPlayWorld()))
+	{
+		if (Audio->HasSound(Sound))
+		{
+			Audio->PlayFlat(Sound);
+		}
+	}
+}
+
+FString UBCUISubsystem::GetCastName(FName CastId) const
+{
+	UBCDataSubsystem* Data = UBCDataSubsystem::Get(GetPlayWorld());
+	const TSharedPtr<FJsonObject> Entry = Data && !CastId.IsNone() ? Data->FindEntry(TEXT("cast"), CastId) : nullptr;
+	FString Name;
+	return Entry.IsValid() && Entry->TryGetStringField(TEXT("name"), Name) ? Name : FString();
+}
+
+FString UBCUISubsystem::GetKeyLabel(const FKey& Key)
+{
+	static const TMap<FKey, FString> Short = {
+		{ EKeys::Gamepad_FaceButton_Bottom, TEXT("A") }, { EKeys::Gamepad_FaceButton_Right, TEXT("B") }, { EKeys::Gamepad_FaceButton_Left, TEXT("X") }, { EKeys::Gamepad_FaceButton_Top, TEXT("Y") },
+		{ EKeys::Gamepad_LeftShoulder, TEXT("LB") }, { EKeys::Gamepad_RightShoulder, TEXT("RB") }, { EKeys::Gamepad_LeftTrigger, TEXT("LT") }, { EKeys::Gamepad_RightTrigger, TEXT("RT") },
+		{ EKeys::Gamepad_LeftTriggerAxis, TEXT("LT") }, { EKeys::Gamepad_RightTriggerAxis, TEXT("RT") }, { EKeys::Gamepad_LeftThumbstick, TEXT("L3") }, { EKeys::Gamepad_RightThumbstick, TEXT("R3") },
+		{ EKeys::Gamepad_DPad_Up, TEXT("\u2191") }, { EKeys::Gamepad_DPad_Down, TEXT("\u2193") }, { EKeys::Gamepad_DPad_Left, TEXT("\u2190") }, { EKeys::Gamepad_DPad_Right, TEXT("\u2192") },
+		{ EKeys::Gamepad_Special_Right, TEXT("Menu") }, { EKeys::Gamepad_Special_Left, TEXT("View") }, { EKeys::Gamepad_Left2D, TEXT("L") }, { EKeys::Gamepad_Right2D, TEXT("R") },
+		{ EKeys::LeftMouseButton, TEXT("Left click") }, { EKeys::RightMouseButton, TEXT("Right click") }, { EKeys::MiddleMouseButton, TEXT("Middle click") }, { EKeys::Mouse2D, TEXT("Mouse") },
+		{ EKeys::MouseScrollUp, TEXT("Wheel up") }, { EKeys::MouseScrollDown, TEXT("Wheel down") }, { EKeys::Escape, TEXT("Esc") }, { EKeys::SpaceBar, TEXT("Space") },
+		{ EKeys::LeftShift, TEXT("Shift") }, { EKeys::LeftControl, TEXT("Ctrl") }, { EKeys::LeftAlt, TEXT("Alt") }, { EKeys::CapsLock, TEXT("Caps") },
+		{ EKeys::Up, TEXT("\u2191") }, { EKeys::Down, TEXT("\u2193") }, { EKeys::Left, TEXT("\u2190") }, { EKeys::Right, TEXT("\u2192") } };
+	if (const FString* Found = Short.Find(Key))
+	{
+		return *Found;
+	}
+	return Key.IsValid() ? Key.GetDisplayName(false).ToString() : FString(TEXT("?"));
+}
+
+FString UBCUISubsystem::GetKeyLabel(FName InputAction) const
+{
+	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(GetPlayWorld());
+	if (!Keys)
+	{
+		return TEXT("?");
+	}
+	FKey Key = Keys->GetKey(InputAction, bGamepad);
+	if (!Key.IsValid())
+	{
+		Key = Keys->GetKey(InputAction, !bGamepad);
+	}
+	return GetKeyLabel(Key);
+}
+
+// ---------------------------------------------------------------- events
+
+void UBCUISubsystem::OnHit(bool bKilled, bool bHead, bool bVehicle)
+{
+	Hud.HitAge = 0.f;
+	Hud.bHitKill = bKilled;
+	Hud.bHitHead = bHead;
+}
+
+void UBCUISubsystem::OnHurt(FVector From, float Amount)
+{
+	if (Hud.Hurts.Num() >= 6)
+	{
+		Hud.Hurts.RemoveAt(0);
+	}
+	FBCHurtMark& Mark = Hud.Hurts.AddDefaulted_GetRef();
+	Mark.From = From;
+	Mark.Strength = FMath::Clamp(0.45f + Amount / 40.f, 0.45f, 1.f);
+	SinceBodyChange = 0.f;
+}
+
+void UBCUISubsystem::OnOnlineNotice(const FString& Text, bool bBad)
+{
+	ShowToast(Text, bBad ? EBCUITone::Bad : EBCUITone::Plain, TEXT("phone"), NAME_None);
+}
+
+void UBCUISubsystem::OnSpeech(const FBCEvent& Event)
+{
+	const IBCAIPerson* Person = Cast<IBCAIPerson>(Event.Instigator.Get());
+	if (Person && GetSetting(TEXT("subtitles.ambient"), 1.f) > 0.5f && FVector::DistSquared(Event.Instigator->GetActorLocation(), Hud.Place) < FMath::Square(OverheardRange))
+	{
+		AddSubtitle(Person->GetPersonName(), Person->GetLastLine(), 0.f, Event.Instigator.Get(), true);
+	}
+}
+
+void UBCUISubsystem::OnMoney(const FBCEvent& Event)
+{
+	if (Event.Instigator && Event.Instigator.Get() == GetLocalState())
+	{
+		// Several payments in a row are shown as one sum.
+		Hud.MoneyChange = (Hud.MoneyShown > 1.f ? Hud.MoneyChange : 0) + static_cast<int64>(FMath::RoundToDouble(Event.Amount));
+		Hud.MoneyShown = 5.f;
+	}
+}
+
+void UBCUISubsystem::OnLoudNoise(const FBCEvent& Event)
+{
+	const double Distance = FVector::Dist(Event.Position, Hud.Place);
+	const bool bShot = Event.Id.GetTagName().ToString().EndsWith(TEXT("Shot"));
+	if (GetSetting(TEXT("access.sound_signs"), 0.f) < 0.5f || Distance < 250.0 || Distance > (bShot ? 15000.0 : 40000.0))
+	{
+		return;
+	}
+	// One sign for each direction
+	const float Side = SideOf(Hud.Place, Hud.ViewYaw, Event.Position);
+	for (FBCSoundSign& Sign : Hud.Sounds)
+	{
+		if (FMath::Abs(FMath::FindDeltaAngleDegrees(SideOf(Hud.Place, Hud.ViewYaw, Sign.From), Side)) < 18.f)
+		{
+			Sign.Age = 0.f;
+			return;
+		}
+	}
+	FBCSoundSign& Sign = Hud.Sounds.AddDefaulted_GetRef();
+	Sign.From = Event.Position;
+	Sign.Icon = bShot ? TEXT("i_gun") : TEXT("i_danger");
+}
+
+void UBCUISubsystem::BindCombat(APawn* Person)
+{
+	IBCCombatantInterface* New = IBCCombatantInterface::Get(Person);
+	UActorComponent* Component = Cast<UActorComponent>(New);
+	if (Component == CombatSource.Get() && Component)
+	{
+		return;
+	}
+	if (IBCCombatantInterface* Old = Cast<IBCCombatantInterface>(CombatSource.Get()))
+	{
+		Old->OnHitConfirmed().Remove(HitHandle);
+		Old->OnHurt().Remove(HurtHandle);
+	}
+	CombatSource = Component;
+	if (New)
+	{
+		HitHandle = New->OnHitConfirmed().AddUObject(this, &UBCUISubsystem::OnHit);
+		HurtHandle = New->OnHurt().AddUObject(this, &UBCUISubsystem::OnHurt);
+	}
+}
+
+// ---------------------------------------------------------------- every frame
+
+void UBCUISubsystem::Gather(float DeltaTime)
+{
+	APlayerController* Controller = GetController();
+	UWorld* World = GetPlayWorld();
+	APawn* Person = GetPerson();
+	Hud.bPlaying = Person != nullptr && bTitleDone;
+	Hud.Time = static_cast<float>(FMath::Fmod(FPlatformTime::Seconds(), 1000.0));
+
+	bool bLetterbox = false;
+	for (const TPair<FName, bool>& Hider : Hiders)
+	{
+		bLetterbox |= Hider.Value;
+	}
+	Hud.bHidden = !Hiders.IsEmpty() || bPhoto || (!Pages.IsEmpty() && GetPage() != EBCUIPage::Choice);
+	Hud.Letterbox = FMath::FInterpConstantTo(Hud.Letterbox, bLetterbox ? 1.f : 0.f, DeltaTime, 2.5f);
+	Hud.Fade = FMath::FInterpConstantTo(Hud.Fade, FadeTarget, DeltaTime, FadeRate);
+
+	FVector ViewPlace;
+	FRotator View;
+	Controller->GetPlayerViewPoint(ViewPlace, View);
+	Hud.ViewYaw = static_cast<float>(View.Yaw);
+	Hud.VerticalFov = 50.f;
+	if (Controller->PlayerCameraManager)
+	{
+		// The camera's angle is horizontal
+		const FVector2D Screen = UWidgetLayoutLibrary::GetViewportSize(Controller);
+		const double Half = FMath::Tan(FMath::DegreesToRadians(FMath::Clamp(Controller->PlayerCameraManager->GetFOVAngle(), 5.f, 170.f) * 0.5));
+		if (Screen.X > 1.0)
+		{
+			Hud.VerticalFov = static_cast<float>(FMath::RadiansToDegrees(2.0 * FMath::Atan(Half * Screen.Y / Screen.X)));
+		}
+	}
+
+	BindCombat(Person);
+	if (Person)
+	{
+		Hud.Place = Person->GetActorLocation();
+		if (const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person))
+		{
+			Hud.Stamina = Body->GetStaminaFraction();
+			Hud.Breath = Body->GetBreathFraction();
+			Hud.BleedOut = Body->GetBleedOutFraction();
+			Hud.Revive = Body->GetReviveFraction();
+			AActor* Seat = Body->GetSeat().Vehicle;
+			const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Seat);
+			Hud.bInCar = Car != nullptr;
+			Hud.bDriving = Hud.bInCar && Body->GetSeat().Pose == EBCSeatPose::Drive;
+			if (Car)
+			{
+				Hud.Car = FBCVehicleReadout();
+				Car->GetReadout(Hud.Car);
+				Hud.Place = Seat->GetActorLocation();
+				const UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(World);
+				Hud.Station = Audio ? Audio->GetStationName(Seat) : FString();
+			}
+		}
+		if (const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person))
+		{
+			const float Health = Combatant->GetMaxHealth() > 0.f ? Combatant->GetHealth() / Combatant->GetMaxHealth() : 1.f;
+			if (!FMath::IsNearlyEqual(Health, Hud.Health, 0.002f))
+			{
+				SinceBodyChange = 0.f;
+			}
+			Hud.Health = FMath::Clamp(Health, 0.f, 1.f);
+			Hud.Condition = Combatant->GetCondition();
+			Hud.bBeingHeld = Combatant->IsBeingHeld();
+			Hud.Weapon = Combatant->GetEquipped();
+			Hud.bHolstered = Combatant->IsHolstered();
+			Hud.bAiming = Combatant->IsAimingWeapon();
+			Hud.bReloading = Combatant->IsReloading();
+			Hud.Clip = Combatant->GetClip();
+			Hud.Reserve = Combatant->GetReserve();
+			Hud.Spread = Combatant->GetSpreadDegrees();
+			Hud.Suppression = Combatant->GetSuppression();
+			if (Hud.Weapon != LastWeapon || Hud.Clip != LastClip)
+			{
+				LastWeapon = Hud.Weapon;
+				LastClip = Hud.Clip;
+				SinceWeaponChange = 0.f;
+			}
+		}
+	}
+
+	const APlayerState* State = GetLocalState();
+	if (const IBCLawInterface* Law = IBCLawInterface::Get(World))
+	{
+		Hud.Heat = State ? Law->GetHeat(State) : 0.f;
+		Hud.Hunter = Law->GetHunterStage();
+		Hud.Custody = State ? Law->GetCustody(State) : EBCCustody::Free;
+		Hud.bWanted = Law->IsWanted(Person);
+	}
+	if (const ABCPlayerState* Player = Cast<ABCPlayerState>(State))
+	{
+		Hud.Money = Player->Money;
+	}
+
+	SinceBodyChange += DeltaTime;
+	SinceWeaponChange += DeltaTime;
+	const bool bCalm = GetSetting(TEXT("hud.calm"), 1.f) > 0.5f;
+	const bool bBody = !bCalm || SinceBodyChange < 5.f || Hud.Health < 0.6f || Hud.Stamina < 0.97f || Hud.Breath < 0.99f || !Hud.bHolstered;
+	const bool bWeapon = !bCalm || SinceWeaponChange < 3.f || !Hud.bHolstered;
+	Hud.HealthShown = FMath::FInterpConstantTo(Hud.HealthShown, bBody ? 1.f : 0.f, DeltaTime, 4.f);
+	Hud.WeaponShown = FMath::FInterpConstantTo(Hud.WeaponShown, bWeapon ? 1.f : 0.f, DeltaTime, 4.f);
+	if (Hud.bWheel)
+	{
+		Hud.MoneyShown = FMath::Max(Hud.MoneyShown, 1.f);
+		if (Hud.Condition != EBCCondition::Able)
+		{
+			CloseWheel(false);
+		}
+	}
+
+	// Smooth between two answers of the modules
+	for (int32 Index = 0; Index < Hud.Markers.Num() && Index < MarkerActors.Num(); ++Index)
+	{
+		if (const AActor* Actor = MarkerActors[Index].Get())
+		{
+			Hud.Markers[Index].Position = Actor->GetActorLocation();
+		}
+	}
+
+	GatherCrew();
+	GatherPrompt();
+	GatherSigns();
+	RouteWait -= DeltaTime;
+	if (RouteWait <= 0.f)
+	{
+		RouteWait = 1.f;
+		GatherRoute();
+	}
+	UpdatePlaceName(DeltaTime);
+}
+
+void UBCUISubsystem::GatherCrew()
+{
+	UWorld* World = GetPlayWorld();
+	const AGameStateBase* State = World->GetGameState();
+	const APlayerState* Me = GetLocalState();
+	Hud.Crew.Reset();
+	Hud.Pings.Reset();
+	if (!State)
+	{
+		return;
+	}
+	const float ServerNow = static_cast<float>(State->GetServerWorldTimeSeconds());
+
+	TArray<FBCCrewMember> Members;
+	if (const UBCOnlineServiceBase* Online = GetOnline())
+	{
+		Online->GetCrew(Members);
+	}
+	// Without the online module, or in its first moments, the player states say enough.
+	for (const APlayerState* Player : State->PlayerArray)
+	{
+		if (Player && !Player->IsInactive() && !Members.ContainsByPredicate([Player](const FBCCrewMember& Member) { return Member.PlayerId == Player->GetPlayerId(); }))
+		{
+			FBCCrewMember& Member = Members.AddDefaulted_GetRef();
+			Member.PlayerId = Player->GetPlayerId();
+			Member.PlayerState = const_cast<APlayerState*>(Player);
+			Member.Name = Player->GetPlayerName();
+			if (const ABCPlayerState* Ours = Cast<ABCPlayerState>(Player))
+			{
+				Member.CastId = Ours->CastId;
+			}
+		}
+	}
+
+	const IBCLawInterface* Law = IBCLawInterface::Get(World);
+	const float DeltaTime = static_cast<float>(FMath::Min(FApp::GetDeltaTime(), 0.1));
+	for (const FBCCrewMember& Member : Members)
+	{
+		FBCCrewView& One = Hud.Crew.AddDefaulted_GetRef();
+		One.PlayerId = Member.PlayerId;
+		One.Name = Member.Name;
+		One.CastId = Member.CastId;
+		One.bHost = Member.bHost;
+		One.bAway = Member.bAway;
+		One.AwayLeft = FMath::Max(0.f, Member.AwayUntil - ServerNow);
+		One.bWeakLine = Member.bWeakLine;
+		One.bTalking = Member.bTalking;
+		if (const FVector* Known = SmoothPlaces.Find(Member.PlayerId))
+		{
+			One.bHasPlace = true;
+			One.Place = *Known;
+		}
+		APlayerState* Player = Member.PlayerState;
+		if (!IsValid(Player))
+		{
+			continue;
+		}
+		One.Player = Player;
+		One.bLocal = Player == Me;
+		One.Ping = FMath::RoundToInt32(Player->GetPingInMilliseconds());
+		if (const ABCPlayerState* Ours = Cast<ABCPlayerState>(Player))
+		{
+			One.Money = Ours->Money;
+			One.CastId = Ours->CastId.IsNone() ? One.CastId : Ours->CastId;
+		}
+		if (Law)
+		{
+			One.Heat = Law->GetHeat(Player);
+			One.Custody = Law->GetCustody(Player);
+		}
+
+		APawn* Person = One.bLocal ? GetPerson() : nullptr;
+		const UBCCrewComponent* Crew = UBCCrewComponent::Get(Player);
+		if (Crew)
+		{
+			One.Slot = Crew->GetSlot();
+			One.bWaypoint = Crew->GetWaypoint(One.Waypoint);
+			Person = Person ? Person : Crew->GetPerson();
+			if (Crew->HasPlace())
+			{
+				One.bHasPlace = true;
+				One.Place = Crew->GetPlace();
+				One.Yaw = Crew->GetPlaceYaw();
+			}
+			const FBCPingRep& Pointed = Crew->GetPing();
+			const float Age = ServerNow - Pointed.Time;
+			if (Pointed.Time > 0.f && Age < PingLife)
+			{
+				FBCPingView& Mark = Hud.Pings.AddDefaulted_GetRef();
+				Mark.Position = Pointed.Position;
+				Mark.Kind = Pointed.Kind;
+				Mark.Slot = One.Slot;
+				Mark.Age = FMath::Max(0.f, Age);
+				float& Seen = PingsSeen.FindOrAdd(Member.PlayerId);
+				if (Seen != Pointed.Time)
+				{
+					Seen = Pointed.Time;
+					PlaySound(TEXT("ui_note"));
+				}
+			}
+			const FBCShoutRep& Shouted = Crew->GetShout();
+			float& Heard = ShoutsSeen.FindOrAdd(Member.PlayerId);
+			if (Shouted.Time > 0.f && Heard != Shouted.Time)
+			{
+				Heard = Shouted.Time;
+				if (ServerNow - Shouted.Time < 6.f && UBCCrewComponent::Lines().IsValidIndex(Shouted.Line))
+				{
+					ShowToast(One.Name + TEXT(": ") + UBCCrewComponent::Lines()[Shouted.Line], EBCUITone::Plain, TEXT("phone"), FName(TEXT("shout"), Member.PlayerId));
+				}
+			}
+		}
+		if (IsValid(Person))
+		{
+			// The body is smoother than the twice-a-second place, unless it was left behind: somebody in a car too far away to exist here.
+			const FVector Body = Person->GetActorLocation();
+			if (One.bLocal || !One.bHasPlace || FVector::DistSquared2D(Body, One.Place) < FMath::Square(4500.0))
+			{
+				One.bHasPlace = true;
+				One.Place = One.bLocal ? Hud.Place : Body;
+				One.Yaw = static_cast<float>(Person->GetActorRotation().Yaw);
+			}
+			if (const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person))
+			{
+				One.Health = Combatant->GetMaxHealth() > 0.f ? FMath::Clamp(Combatant->GetHealth() / Combatant->GetMaxHealth(), 0.f, 1.f) : 1.f;
+				One.Condition = Combatant->GetCondition();
+			}
+			if (const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person))
+			{
+				One.BleedOut = Character->GetBleedOutFraction();
+				One.Revive = Character->GetReviveFraction();
+				One.bInCar = Character->GetSeat().Vehicle != nullptr;
+			}
+		}
+		if (One.bHasPlace)
+		{
+			FVector& Smooth = SmoothPlaces.FindOrAdd(Member.PlayerId, One.Place);
+			Smooth = One.bLocal || FVector::DistSquared(Smooth, One.Place) > FMath::Square(8000.0) ? One.Place : FMath::VInterpTo(Smooth, One.Place, DeltaTime, 8.f);
+			One.Place = Smooth;
+		}
+	}
+	Hud.Crew.Sort([](const FBCCrewView& A, const FBCCrewView& B) { return A.Slot != B.Slot ? A.Slot < B.Slot : A.PlayerId < B.PlayerId; });
+}
+
+void UBCUISubsystem::GatherPrompt()
+{
+	Hud.Prompts.Reset();
+	Hud.PromptName.Reset();
+	Hud.bPromptAt = false;
+	APlayerController* Controller = GetController();
+
+	if (!PromptSource.IsValid())
+	{
+		if (IBCPromptInterface* Found = BCInteract::Find<IBCPromptInterface>(Controller))
+		{
+			// Its notices arrive as toasts already.
+			PromptSource = Cast<UObject>(Found);
+		}
+	}
+	if (const IBCPromptInterface* Source = Cast<IBCPromptInterface>(PromptSource.Get()))
+	{
+		TArray<AActor*> Carried;
+		Source->GetCarried(Carried);
+		Hud.Bags = Carried.Num();
+
+		const FBCPromptView& Seen = Source->GetPrompt();
+		if (Seen.bListOpen)
+		{
+			// The list is a page of its own.
+			return;
+		}
+		if (!Seen.Target.IsValidTarget() || Seen.Options.IsEmpty())
+		{
+			Hud.Prompts.Append(SourcePrompts);
+		}
+		else
+		{
+			Hud.PromptName = Seen.Name.ToString();
+			FVector2D Screen;
+			Hud.bPromptAt = UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(Controller, Seen.Location, Screen, false);
+			Hud.PromptScreen = BCStyle::V2(Screen);
+			if (Seen.Options.Num() > 2)
+			{
+				FBCUIPrompt& More = Hud.Prompts.AddDefaulted_GetRef();
+				More.Text = FString::Printf(TEXT("%s and %d more"), *Seen.Options[0].Label.ToString(), Seen.Options.Num() - 1);
+				More.Progress = Seen.Holding != INDEX_NONE ? Seen.Progress : -1.f;
+			}
+			else
+			{
+				for (int32 Index = 0; Index < Seen.Options.Num(); ++Index)
+				{
+					const FBCInteractOption& Option = Seen.Options[Index];
+					FBCUIPrompt& Prompt = Hud.Prompts.AddDefaulted_GetRef();
+					Prompt.Text = Option.Label.ToString();
+					Prompt.Detail = Option.Refusal.ToString();
+					Prompt.bEnabled = Option.Refusal.IsEmpty();
+					Prompt.bHold = Option.Hold > 0.f && GetSetting(TEXT("input.interact_tap"), 0.f) < 0.5f;
+					Prompt.bCrime = Option.bCrime;
+					Prompt.Progress = Seen.Holding == Index ? Seen.Progress : -1.f;
+				}
+			}
+		}
+	}
+	Hud.Prompts.Append(ProviderPrompts);
+}
+
+void UBCUISubsystem::AddSign(const FVector& World, FName Icon, const FString& Text, const FString& Sub, const FLinearColor& Colour, bool bEdge, float Alpha, float Bar)
+{
+	const APlayerController* Controller = GetController();
+	const FVector2f Screen = BCStyle::V2(UWidgetLayoutLibrary::GetViewportSize(GetController())) / FMath::Max(0.01f, UWidgetLayoutLibrary::GetViewportScale(GetController()));
+	constexpr float Border = 70.f;
+
+	FBCWorldSign Sign;
+	Sign.Icon = Icon;
+	Sign.Text = Text;
+	Sign.Sub = Sub;
+	Sign.Colour = Colour;
+	Sign.Alpha = Alpha;
+	Sign.Bar = Bar;
+
+	FVector ViewPlace;
+	FRotator View;
+	Controller->GetPlayerViewPoint(ViewPlace, View);
+	const FVector Local = View.UnrotateVector(World - ViewPlace);
+	FVector2D Spot;
+	if (Local.X > 10.0 && UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(GetController(), World, Spot, false))
+	{
+		Sign.Screen = BCStyle::V2(Spot);
+		if (Sign.Screen.X > Border && Sign.Screen.Y > Border && Sign.Screen.X < Screen.X - Border && Sign.Screen.Y < Screen.Y - Border)
+		{
+			Hud.Signs.Add(Sign);
+			return;
+		}
+	}
+	if (!bEdge)
+	{
+		return;
+	}
+	// On an oval just inside the screen, on the side one has to turn to
+	FVector2f Way(static_cast<float>(Local.Y), static_cast<float>(-Local.Z));
+	if (Local.X < 0.0)
+	{
+		Way.Y = FMath::Max(Way.Y, 0.f) + static_cast<float>(-Local.X) * 0.35f;
+	}
+	Way = Way.GetSafeNormal();
+	if (Way.IsNearlyZero())
+	{
+		Way = FVector2f(0.f, 1.f);
+	}
+	Sign.bEdge = true;
+	Sign.Angle = FMath::RadiansToDegrees(FMath::Atan2(Way.X, -Way.Y));
+	Sign.Screen = Screen * 0.5f + FVector2f(Way.X * (Screen.X * 0.5f - Border - 30.f), Way.Y * (Screen.Y * 0.5f - Border - 30.f));
+	Hud.Signs.Add(Sign);
+}
+
+void UBCUISubsystem::GatherSigns()
+{
+	Hud.Signs.Reset();
+	if (!Hud.bPlaying || Hud.bHidden)
+	{
+		return;
+	}
+	const float Names = GetSetting(TEXT("hud.names"), 2.f);
+	for (const FBCCrewView& Member : Hud.Crew)
+	{
+		const FLinearColor Colour = BCStyle::CrewColour(Member.Slot);
+		const bool bDown = Member.Condition == EBCCondition::Down;
+		if (Member.bLocal || !Member.bHasPlace || (Names < 0.5f && !bDown))
+		{
+			continue;
+		}
+		const double Distance = FVector::Dist(Member.Place, Hud.Place);
+		if (Names < 1.5f && Distance > 6000.0 && !bDown)
+		{
+			continue;
+		}
+		// Close friends need no arrow. The names fade behind the sights.
+		const float Alpha = (Hud.bAiming ? 0.35f : 1.f) * (Member.bAway ? 0.5f : 1.f);
+		AddSign(Member.Place + FVector(0.0, 0.0, Member.bInCar ? 150.0 : 115.0), bDown ? FName(TEXT("i_down")) : NAME_None, Member.Name, Distance > 2500.0 ? BCStyle::Distance(Distance) : FString(),
+			Colour, bDown || Distance > 2500.0, Alpha, bDown ? (Member.Revive > 0.f ? Member.Revive : Member.BleedOut) : Member.Health < 0.99f ? Member.Health : -1.f);
+	}
+	for (const FBCUIMarker& Marker : Hud.Markers)
+	{
+		if (Marker.bInWorld)
+		{
+			const FName Icon(*(TEXT("i_") + Marker.Kind.ToString()));
+			const double Distance = FVector::Dist(Marker.Position, Hud.Place);
+			AddSign(Marker.Position + FVector(0.0, 0.0, 130.0), BCStyle::HasPicture(Icon) ? Icon : FName(TEXT("i_objective")), Marker.Label, Distance > 1500.0 ? BCStyle::Distance(Distance) : FString(),
+				FLinearColor(0.95f, 0.55f, 0.16f), Marker.bEdge, Hud.bAiming ? 0.45f : 1.f, -1.f);
+		}
+	}
+	FVector Flag;
+	if (GetWaypoint(Flag))
+	{
+		// The map does not know heights: at the height of the eyes far away, on the ground close by.
+		Flag.Z = Hud.Place.Z + 100.0;
+		AddSign(Flag, TEXT("i_waypoint"), FString(), BCStyle::Distance(FVector::Dist2D(Flag, Hud.Place)), FLinearColor(0.95f, 0.86f, 0.62f), false, 0.8f, -1.f);
+	}
+	static const FName PingIcons[] = { TEXT("i_ping"), TEXT("i_danger"), TEXT("i_loot"), TEXT("i_car") };
+	for (const FBCPingView& Mark : Hud.Pings)
+	{
+		AddSign(Mark.Position + FVector(0.0, 0.0, 40.0), PingIcons[FMath::Clamp(static_cast<int32>(Mark.Kind), 0, 3)], FString(), BCStyle::Distance(FVector::Dist(Mark.Position, Hud.Place)),
+			BCStyle::CrewColour(Mark.Slot), true, FMath::Clamp((PingLife - Mark.Age) / 1.5f, 0.f, 1.f), -1.f);
+	}
+}
+
+void UBCUISubsystem::GatherRoute()
+{
+	Hud.Route.Reset();
+	FVector Goal;
+	bool bGoal = GetWaypoint(Goal);
+	if (bGoal && FVector::Dist2D(Goal, Hud.Place) < (Hud.bInCar ? 2500.0 : 1200.0))
+	{
+		ClearWaypoint();
+		bGoal = false;
+	}
+	if (!bGoal)
+	{
+		if (const FBCUIMarker* Marker = Hud.Markers.FindByPredicate([](const FBCUIMarker& Item) { return Item.Kind == TEXT("objective"); }))
+		{
+			Goal = Marker->Position;
+			bGoal = true;
+		}
+	}
+	if (!bGoal || GetSetting(TEXT("map.route"), 1.f) < 0.5f || FVector::Dist2D(Goal, Hud.Place) < 6000.0)
+	{
+		return;
+	}
+	TArray<FVector> Path;
+	UWorld* World = GetPlayWorld();
+	const UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(World);
+	bool bFound = Vehicles && Vehicles->FindRoute(Hud.Place, Goal, Path);
+	if (!bFound || Path.Num() < 2)
+	{
+		Path.Reset();
+		const IBCAIService* People = IBCAIService::Get(World);
+		bFound = People && People->FindRoadRoute(Hud.Place, Goal, Path);
+	}
+	if (bFound && Path.Num() > 1)
+	{
+		Hud.Route.Reserve(Path.Num());
+		for (const FVector& Point : Path)
+		{
+			Hud.Route.Add(FBCMapData::FromWorld(Point));
+		}
+	}
+}
+
+void UBCUISubsystem::UpdatePlaceName(float DeltaTime)
+{
+	Hud.PlaceAge += DeltaTime;
+	PlaceWait -= DeltaTime;
+	if (PlaceWait > 0.f)
+	{
+		return;
+	}
+	PlaceWait = 1.f;
+	const ABCGameState* State = GetPlayWorld()->GetGameState<ABCGameState>();
+	if (State)
+	{
+		const FDateTime Date = State->GetDate();
+		static const TCHAR* Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
+		Hud.ClockText = FString::Printf(TEXT("%d %s %d, %d:%02d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth(), 1, 12) - 1], Date.GetYear(), Date.GetHour(), Date.GetMinute() / 5 * 5);
+	}
+	if (!Map.IsValid() || !Hud.bPlaying)
+	{
+		return;
+	}
+	const FVector2f Here = FBCMapData::FromWorld(Hud.Place);
+	Hud.Street = Map->FindStreet(Here);
+	const FBCMapPlace* Town = Map->FindTown(Here);
+	const FName Now = Town ? Town->Id : NAME_None;
+	if (Now != LastTown)
+	{
+		// The first place after arriving in the world counts as well.
+		LastTown = Now;
+		if (Town)
+		{
+			Hud.PlaceName = Town->Name;
+			const IBCLawInterface* Law = IBCLawInterface::Get(GetPlayWorld());
+			const FString Region = Law ? FName::NameToDisplayString(Law->GetRegion(Hud.Place).ToString(), false) : FString();
+			Hud.PlaceSub = Region.IsEmpty() || Region == TEXT("None") ? Hud.ClockText : Region + TEXT(".  ") + Hud.ClockText;
+			Hud.PlaceAge = 0.f;
+		}
+	}
+}
+
+void UBCUISubsystem::UpdateTimers(float DeltaTime)
+{
+	Hud.HitAge += DeltaTime;
+	Hud.ObjectiveShown = FMath::Max(0.f, Hud.ObjectiveShown - DeltaTime);
+	Hud.MoneyShown = FMath::Max(0.f, Hud.MoneyShown - DeltaTime);
+	ChoiceAgain -= DeltaTime;
+	for (FBCHurtMark& Hurt : Hud.Hurts)
+	{
+		Hurt.Age += DeltaTime;
+	}
+	Hud.Hurts.RemoveAll([](const FBCHurtMark& Hurt) { return Hurt.Age > 1.6f; });
+	for (FBCSoundSign& Sound : Hud.Sounds)
+	{
+		Sound.Age += DeltaTime;
+	}
+	Hud.Sounds.RemoveAll([](const FBCSoundSign& Sound) { return Sound.Age > 1.2f; });
+
+	if (Hud.TitleLife > 0.f)
+	{
+		Hud.TitleAge += DeltaTime;
+		if (Hud.TitleAge > Hud.TitleLife)
+		{
+			Hud.TitleLife = 0.f;
+		}
+	}
+	// Notes wait while a page covers them.
+	if (!Hud.bHidden)
+	{
+		for (FBCToast& Toast : Toasts)
+		{
+			Toast.Age += DeltaTime;
+		}
+		Toasts.RemoveAll([](const FBCToast& Toast) { return Toast.Age > Toast.Life; });
+		if (Hud.HintLife > 0.f)
+		{
+			Hud.HintAge += DeltaTime;
+			if (Hud.HintAge > Hud.HintLife)
+			{
+				Hud.HintLife = 0.f;
+			}
+		}
+	}
+	for (FBCSubtitleLine& Line : Subtitles)
+	{
+		Line.Left -= DeltaTime;
+		Line.Side = 0.f;
+		if (const AActor* Actor = Line.Actor.Get())
+		{
+			const float Side = SideOf(Hud.Place, Hud.ViewYaw, Actor->GetActorLocation());
+			Line.Side = FMath::Abs(Side) > 48.f ? FMath::Sign(Side) : 0.f;
+		}
+	}
+	Subtitles.RemoveAll([](const FBCSubtitleLine& Line) { return Line.Left <= 0.f; });
+}
+
+void UBCUISubsystem::UpdateCrewNews()
+{
+	TMap<int32, FString> Now;
+	for (const FBCCrewView& Member : Hud.Crew)
+	{
+		Now.Add(Member.PlayerId, Member.Name);
+	}
+	if (bCrewKnown)
+	{
+		for (const TPair<int32, FString>& Pair : Now)
+		{
+			if (!KnownCrew.Contains(Pair.Key))
+			{
+				ShowToast(Pair.Value + TEXT(" is here."), EBCUITone::Good, TEXT("person"), NAME_None);
+			}
+		}
+		for (const TPair<int32, FString>& Pair : KnownCrew)
+		{
+			if (!Now.Contains(Pair.Key))
+			{
+				ShowToast(Pair.Value + TEXT(" has gone."), EBCUITone::Plain, TEXT("person"), NAME_None);
+				SmoothPlaces.Remove(Pair.Key);
+			}
+		}
+	}
+	bCrewKnown = bCrewKnown || Now.Num() > 0;
+	KnownCrew = MoveTemp(Now);
+}

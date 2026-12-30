@@ -1,0 +1,82 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Camera/PlayerCameraManager.h"
+#include "BCPlayerCameraManager.generated.h"
+
+class ABCCharacter;
+
+/** Third person over the shoulder, aiming, cover, cars, first person, and the sweep from one character to the other. Local only. */
+UCLASS()
+class BCCHARACTER_API ABCPlayerCameraManager : public APlayerCameraManager
+{
+	GENERATED_BODY()
+
+public:
+	ABCPlayerCameraManager();
+
+	void ToggleFirstPerson() { bFirstPerson = !bFirstPerson; }
+	bool IsFirstPerson() const { return bFirstPerson; }
+	void SwapShoulder() { Side = -Side; }
+	void SetLookBack(bool bLook) { bLookBack = bLook; }
+	/** The player moved the camera: a car's camera leaves it alone for a while. */
+	void NoteLookInput() { SinceLook = 0.f; }
+	void AddRecoil(float Pitch, float Yaw);
+	/** 0 to 1. */
+	void AddShake(float Strength) { Shake = FMath::Min(1.f, Shake + Strength); }
+	/** 1 without zoom. The player controller slows the mouse by it. */
+	float GetZoomFactor() const { return FMath::Clamp((Lens - FovOffset) / BaseFov, 0.2f, 1.2f); }
+	void SetFovOffset(float Degrees) { FovOffset = FMath::Clamp(Degrees, -20.f, 30.f); }
+	bool IsSweeping() const { return SweepLength > 0.f; }
+
+	virtual void UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime) override;
+
+protected:
+	UPROPERTY(EditDefaultsOnly, Category = "BC") float Distance = 335.f;
+	UPROPERTY(EditDefaultsOnly, Category = "BC") float AimDistance = 165.f;
+	UPROPERTY(EditDefaultsOnly, Category = "BC") float Shoulder = 42.f;
+	UPROPERTY(EditDefaultsOnly, Category = "BC") float AimShoulder = 56.f;
+	/** Horizontal, degrees. */
+	UPROPERTY(EditDefaultsOnly, Category = "BC") float BaseFov = 82.f;
+	/** From the settings page: degrees more or less than the lens above. */
+	float FovOffset = 0.f;
+	UPROPERTY(EditDefaultsOnly, Category = "BC") float AimFov = 62.f;
+	UPROPERTY(EditDefaultsOnly, Category = "BC") float SprintFov = 89.f;
+	UPROPERTY(EditDefaultsOnly, Category = "BC") float FirstPersonFov = 92.f;
+
+private:
+	ABCCharacter* FindPerson(const AActor* Target) const;
+	void ThirdPerson(ABCCharacter& Person, float DeltaTime, FMinimalViewInfo& View);
+	void FirstPerson(ABCCharacter& Person, float DeltaTime, FMinimalViewInfo& View);
+	void Vehicle(ABCCharacter& Person, AActor& Car, float DeltaTime, FMinimalViewInfo& View);
+	/** How far a small ball gets from A towards B, 0 to 1. */
+	float Clear(const FVector& A, const FVector& B, float Radius, const ABCCharacter& Person) const;
+	void Sweep(float DeltaTime, FMinimalViewInfo& View);
+
+	TWeakObjectPtr<ABCCharacter> LastPerson;
+	bool bFirstPerson = false;
+	bool bLookBack = false;
+	bool bHeadHidden = false;
+	bool bFresh = true;
+	bool bWasInCar = false;
+	float Side = 1.f;
+
+	FVector Pivot = FVector::ZeroVector;
+	float PivotHeight = 62.f;
+	float SideNow = 42.f;
+	float DistanceNow = 335.f;
+	float Aim = 0.f;
+	float Sprint = 0.f;
+	float Lens = 82.f;
+	float SinceLook = 10.f;
+	float Bob = 0.f;
+
+	FVector2D Recoil = FVector2D::ZeroVector;
+	float Shake = 0.f;
+	float Clock = 0.f;
+
+	FMinimalViewInfo SweepFrom;
+	float SweepTime = 0.f;
+	float SweepLength = 0.f;
+	float SweepHeight = 0.f;
+};

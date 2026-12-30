@@ -1,0 +1,43 @@
+{
+ "_about": "Instances of the master materials that belong to no model. Written to /Game/Generated/Materials/Instances/MI_<name>. Colours are 'rrggbb' as seen on screen, or three numbers of light. Parameters: docs/unreal/core.md. A name the master does not know stops the build.",
+ "instances": [
+  {"name": "Paint_Black", "parent": "CarPaint", "phys": "Metal", "vectors": {"PaintColor": "14161a"}, "scalars": {"UsePaintColor": 1, "Gloss": 0.9, "SunFade": 0.45}},
+  {"name": "Paint_WashingtonBlue", "parent": "CarPaint", "phys": "Metal", "vectors": {"PaintColor": "1f2a44"}, "scalars": {"UsePaintColor": 1}},
+  {"name": "Paint_CordobaTan", "parent": "CarPaint", "phys": "Metal", "vectors": {"PaintColor": "8f7a58"}, "scalars": {"UsePaintColor": 1}},
+  {"name": "Paint_VineyardGreen", "parent": "CarPaint", "phys": "Metal", "vectors": {"PaintColor": "2c3a2a"}, "scalars": {"UsePaintColor": 1}},
+  {"name": "Paint_Maroon", "parent": "CarPaint", "phys": "Metal", "vectors": {"PaintColor": "4a1a1c"}, "scalars": {"UsePaintColor": 1}},
+  {"name": "Paint_Wreck", "parent": "CarPaint", "phys": "Metal", "vectors": {"PaintColor": "5a5148"}, "scalars": {"UsePaintColor": 1, "Gloss": 0.15, "SunFade": 1, "Scratches": 0.95, "Dust": 0.45}},
+
+  {"name": "Chrome", "parent": "Surface", "phys": "Metal", "vectors": {"Tint": [0.62, 0.62, 0.63]}, "textures": {"ORM": "/Game/Generated/Textures/Core/T_BC_UnitORM"}, "scalars": {"RoughnessScale": 0.08, "MetalScale": 1, "Macro": 0.1, "Grime": 0.3, "Streaks": 0.1, "Porous": 0, "Grain": 0.05}},
+  {"name": "Nickel_Worn", "parent": "Surface", "phys": "Metal", "vectors": {"Tint": [0.58, 0.53, 0.46]}, "textures": {"ORM": "/Game/Generated/Textures/Core/T_BC_UnitORM"}, "scalars": {"RoughnessScale": 0.26, "MetalScale": 1, "Grime": 0.5, "Porous": 0}},
+  {"name": "Brass", "parent": "Surface", "phys": "Metal", "vectors": {"Tint": [0.78, 0.55, 0.25]}, "textures": {"ORM": "/Game/Generated/Textures/Core/T_BC_UnitORM"}, "scalars": {"RoughnessScale": 0.3, "MetalScale": 1, "Grime": 0.5, "Porous": 0}},
+  {"name": "Steel_Blued", "parent": "Surface", "phys": "Metal", "vectors": {"Tint": [0.055, 0.06, 0.07]}, "textures": {"ORM": "/Game/Generated/Textures/Core/T_BC_UnitORM"}, "scalars": {"RoughnessScale": 0.32, "MetalScale": 1, "Grime": 0.2, "Streaks": 0, "Dust": 0, "Porous": 0}},
+  {"name": "Iron_Cast", "parent": "Surface", "phys": "Metal", "vectors": {"Tint": [0.05, 0.047, 0.043]}, "textures": {"ORM": "/Game/Generated/Textures/Core/T_BC_UnitORM"}, "scalars": {"RoughnessScale": 0.62, "MetalScale": 0.3, "Grain": 0.9}},
+  {"name": "Rust", "parent": "Surface", "phys": "Metal", "vectors": {"Tint": [0.17, 0.055, 0.018]}, "textures": {"ORM": "/Game/Generated/Textures/Core/T_BC_UnitORM"}, "scalars": {"RoughnessScale": 0.92, "MetalScale": 0, "Macro": 1, "Grain": 1, "Grime": 0.5}},
+  {"name": "Rubber", "parent": "Surface", "phys": "Rubber", "vectors": {"Tint": [0.016, 0.015, 0.014]}, "textures": {"ORM": "/Game/Generated/Textures/Core/T_BC_UnitORM"}, "scalars": {"RoughnessScale": 0.75, "MetalScale": 0, "Dust": 0.3, "Splash": 30, "Porous": 0.1}},
+  {"name": "Leather_Brown", "parent": "Surface", "phys": "Leather", "vectors": {"Tint": [0.09, 0.042, 0.02]}, "textures": {"ORM": "/Game/Generated/Textures/Core/T_BC_UnitORM"}, "scalars": {"RoughnessScale": 0.48, "MetalScale": 0, "Grain": 0.8, "Macro": 0.6}},
+
+  {"name": "Glass_Window", "parent": "Glass", "phys": "Glass", "scalars": {"GlassDirt": 0.35}},
+  {"name": "Glass_Clean", "parent": "Glass", "phys": "Glass", "scalars": {"GlassDirt": 0.06, "Smears": 0.2}},
+  {"name": "Glass_Filthy", "parent": "Glass", "phys": "Glass", "scalars": {"GlassDirt": 1.0, "Smears": 1.0}},
+  {"name": "Glass_Whiskey", "parent": "Glass", "phys": "Glass", "vectors": {"GlassColor": [0.75, 0.36, 0.08]}, "scalars": {"GlassDirt": 0.05, "Smears": 0.3}},
+  {"name": "Room_Homes", "parent": "RoomWindow", "phys": "Glass", "scalars": {"LitShare": 0.55, "Curtains": 1, "Nits": 260}},
+  {"name": "Room_Offices", "parent": "RoomWindow", "phys": "Glass", "vectors": {"LampColor": [1, 0.72, 0.45]}, "scalars": {"LitShare": 0.25, "Curtains": 0.2, "Nits": 520, "RoomDepth": 1.8}},
+
+  {"name": "Bulb", "parent": "Surface", "phys": "Glass", "switches": {"Glows": true}, "vectors": {"EmissiveColor": [1, 0.66, 0.34]}, "scalars": {"Nits": 9000, "FollowNight": 1}},
+  {"name": "Bulb_Switched", "parent": "Surface", "phys": "Glass", "switches": {"Glows": true}, "vectors": {"EmissiveColor": [1, 0.66, 0.34]}, "scalars": {"Nits": 9000}},
+  {"name": "Neon_Red", "parent": "Surface", "phys": "Glass", "switches": {"Glows": true}, "vectors": {"EmissiveColor": [1, 0.045, 0.012]}, "scalars": {"Nits": 1800, "FollowNight": 1}},
+  {"name": "Neon_Blue", "parent": "Surface", "phys": "Glass", "switches": {"Glows": true}, "vectors": {"EmissiveColor": [0.06, 0.22, 1]}, "scalars": {"Nits": 1400, "FollowNight": 1}},
+  {"name": "Neon_Green", "parent": "Surface", "phys": "Glass", "switches": {"Glows": true}, "vectors": {"EmissiveColor": [0.05, 1, 0.16]}, "scalars": {"Nits": 1500, "FollowNight": 1}},
+  {"name": "Neon_Gold", "parent": "Surface", "phys": "Glass", "switches": {"Glows": true}, "vectors": {"EmissiveColor": [1, 0.36, 0.04]}, "scalars": {"Nits": 1700, "FollowNight": 1}},
+
+  {"name": "Wool_Charcoal", "parent": "Cloth", "phys": "Cloth", "vectors": {"Tint": "3a3a3e"}, "scalars": {"Fuzz": 0.6, "Threads": 700}},
+  {"name": "Wool_Brown", "parent": "Cloth", "phys": "Cloth", "vectors": {"Tint": "5a4433"}, "scalars": {"Fuzz": 0.6, "Threads": 700}},
+  {"name": "Cotton_White", "parent": "Cloth", "phys": "Cloth", "vectors": {"Tint": "d9d2c2"}, "scalars": {"Fuzz": 0.15, "Threads": 1400}},
+  {"name": "Denim", "parent": "Cloth", "phys": "Cloth", "vectors": {"Tint": "34425e"}, "scalars": {"Fuzz": 0.25, "Threads": 800, "Faded": 0.7}},
+  {"name": "Burlap", "parent": "Cloth", "phys": "Cloth", "vectors": {"Tint": "9c7f55"}, "scalars": {"Fuzz": 0.5, "Threads": 180, "WeaveDepth": 1}},
+
+  {"name": "Decal_Oil", "parent": "Decal", "vectors": {"Tint": [0.012, 0.01, 0.009]}, "textures": {"ORM": "/Game/Generated/Textures/Core/T_BC_UnitORM", "OpacityMask": "/Game/Generated/Textures/Core/T_BC_Masks1"}, "scalars": {"RoughnessScale": 0.14, "Wear": 0.45}},
+  {"name": "Decal_Mud", "parent": "Decal", "vectors": {"Tint": [0.1, 0.065, 0.04]}, "textures": {"ORM": "/Game/Generated/Textures/Core/T_BC_UnitORM", "OpacityMask": "/Game/Generated/Textures/Core/T_BC_Masks1", "Normal": "/Game/Generated/Textures/Core/T_BC_GrainN"}, "scalars": {"RoughnessScale": 0.85, "Wear": 0.35}}
+ ]
+}

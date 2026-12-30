@@ -1,0 +1,534 @@
+#include "BCVehicleSubsystem.h"
+
+#include "BCDataSubsystem.h"
+#include "BCTestMap.h"
+#include "BCTrain.h"
+#include "BCVehicle.h"
+#include "BCVehicleAIController.h"
+#include "BCVehicleEffects.h"
+#include "BCVehicleUserComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "Interfaces/BCCharacterInterface.h"
+
+UBCVehicleSubsystem* UBCVehicleSubsystem::Get(const UObject* WorldContext)
+{
+	const UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
+	return World ? World->GetSubsystem<UBCVehicleSubsystem>() : nullptr;
+}
+
+bool UBCVehicleSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
+{
+	return WorldType == EWorldType::Game || WorldType == EWorldType::PIE;
+}
+
+TStatId UBCVehicleSubsystem::GetStatId() const
+{
+	RETURN_QUICK_DECLARE_CYCLE_STAT(UBCVehicleSubsystem, STATGROUP_Tickables);
+}
+
+void UBCVehicleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
+{
+	Super::OnWorldBeginPlay(InWorld);
+	const UGameInstance* Game = InWorld.GetGameInstance();
+	if (!BCTestMap::Is(&InWorld))
+	{
+		Roads.Load(Game ? Game->GetSubsystem<UBCDataSubsystem>() : nullptr);
+	}
+
+	if (UClass* Water = UBCVehicleSettings::Get().WaterProviderClass.TryLoadClass<UWorldSubsystem>())
+	{
+		UWorldSubsystem* Found = InWorld.GetSubsystemBase(Water);
+		WaterProvider = Found && Found->Implements<UBCWaterProviderInterface>() ? Found : nullptr;
+	}
+
+	FActorSpawnParameters Params;
+	Params.ObjectFlags = RF_Transient;
+	if (InWorld.GetNetMode() != NM_DedicatedServer)
+	{
+		Effects = InWorld.SpawnActor<ABCVehicleEffects>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
+	}
+	bReady = true;
+	if (InWorld.GetNetMode() != NM_Client && UBCVehicleSettings::Get().bRunTrains)
+	{
+		SpawnTrains();
+	}
+}
+
+void UBCVehicleSubsystem::Deinitialize()
+{
+	Vehicles.Reset();
+	Trains.Reset();
+	Effects = nullptr;
+	WaterProvider = nullptr;
+	Super::Deinitialize();
+}
+
+FString UBCVehicleSubsystem::WriteSave() const
+{
+	FString Text;
+	for (const TWeakObjectPtr<ABCTrain>& Train : Trains)
+	{
+		if (Train.IsValid())
+		{
+			Text += Train->WriteRecord() + TEXT(";");
+		}
+	}
+	return Text;
+}
+
+void UBCVehicleSubsystem::ReadSave(const FString& Text, int32 Version)
+{
+	TArray<FString> Records;
+	Text.ParseIntoArray(Records, TEXT(";"));
+	for (const FString& Record : Records)
+	{
+		for (const TWeakObjectPtr<ABCTrain>& Train : Trains)
+		{
+			if (Train.IsValid() && Train->ReadRecord(Record))
+			{
+				break;
+			}
+		}
+	}
+}
+
+void UBCVehicleSubsystem::SpawnTrains()
+{
+	const TArray<FBCRailLine>& Rails = Roads.GetRails();
+	const int32 Count = UBCVehicleSettings::Get().TrainCars;
+	for (int32 i = 0; i < Rails.Num(); ++i)
+	{
+		ABCTrain* Train = GetWorld()->SpawnActorDeferred<ABCTrain>(ABCTrain::StaticClass(), FTransform::Identity, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+		if (Train)
+		{
+			// The main line carries a mixed passenger train, the spurs freight.
+			Train->InitTrain(i, i == 0, Count, 1932 + i * 31);
+			Train->FinishSpawning(FTransform::Identity);
+		}
+	}
+}
+
+void UBCVehicleSubsystem::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+	UWorld* World = GetWorld();
+	if (!bReady || !World)
+	{
+		return;
+	}
+	const bool bServer = World->GetNetMode() != NM_Client;
+
+	Players.Reset();
+	for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+	{
+		const APlayerController* Player = It->Get();
+		if (!Player)
+		{
+			continue;
+		}
+		if (const APawn* Pawn = Player->GetPawn())
+		{
+			Players.Add(Pawn->GetActorLocation());
+		}
+		if (Player->IsLocalController() && Player->PlayerCameraManager)
+		{
+			ViewLocation = Player->PlayerCameraManager->GetCameraLocation();
+		}
+	}
+
+	Movers.Reset();
+	Vehicles.RemoveAllSwap([](const TWeakObjectPtr<ABCVehicle>& Vehicle) { return !Vehicle.IsValid(); });
+	for (const TWeakObjectPtr<ABCVehicle>& Weak : Vehicles)
+	{
+		const ABCVehicle* Vehicle = Weak.Get();
+		if (Vehicle && (bServer || Vehicle->IsLocallyDriven()))
+		{
+			const FVector Velocity = Vehicle->GetVelocity();
+			if (Velocity.SizeSquared() > FMath::Square(90.0))
+			{
+				Movers.Add({ Vehicle->GetActorLocation(), Velocity, Vehicle });
+			}
+		}
+	}
+	if (bServer)
+	{
+		for (const TWeakObjectPtr<ABCTrain>& Weak : Trains)
+		{
+			const ABCTrain* Train = Weak.Get();
+			if (Train && FMath::Abs(Train->GetTrainSpeed()) > 50.f)
+			{
+				const FTransform Front = Train->GetCarTransform(0);
+				Movers.Add({ Front.GetLocation(), Front.GetUnitAxis(EAxis::X) * Train->GetTrainSpeed(), Train });
+			}
+		}
+	}
+
+	SlowTimer -= DeltaTime;
+	if (SlowTimer <= 0.f)
+	{
+		SlowTimer = 0.4f;
+		if (bServer)
+		{
+			GiveUserComponents();
+		}
+		// Shadows from headlamps are dear: the two nearest lit cars get them.
+		ShadowCars[0] = nullptr;
+		ShadowCars[1] = nullptr;
+		double Best[2] = { FMath::Square(6000.0), FMath::Square(6000.0) };
+		for (const TWeakObjectPtr<ABCVehicle>& Weak : Vehicles)
+		{
+			const ABCVehicle* Vehicle = Weak.Get();
+			if (!Vehicle || !Vehicle->GetCondition().Has(BCVehicleFlag::Lights))
+			{
+				continue;
+			}
+			const double Distance = FVector::DistSquared(Vehicle->GetActorLocation(), ViewLocation);
+			if (Distance < Best[0])
+			{
+				Best[1] = Best[0];
+				ShadowCars[1] = ShadowCars[0];
+				Best[0] = Distance;
+				ShadowCars[0] = Vehicle;
+			}
+			else if (Distance < Best[1])
+			{
+				Best[1] = Distance;
+				ShadowCars[1] = Vehicle;
+			}
+		}
+	}
+}
+
+void UBCVehicleSubsystem::GiveUserComponents()
+{
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		APlayerController* Player = It->Get();
+		if (Player && !Player->FindComponentByClass<UBCVehicleUserComponent>())
+		{
+			UBCVehicleUserComponent* User = NewObject<UBCVehicleUserComponent>(Player, TEXT("VehicleUser"));
+			User->SetIsReplicated(true);
+			Player->AddInstanceComponent(User);
+			User->RegisterComponent();
+		}
+	}
+}
+
+void UBCVehicleSubsystem::Register(ABCVehicle* Vehicle)
+{
+	Vehicles.AddUnique(Vehicle);
+}
+
+void UBCVehicleSubsystem::Unregister(ABCVehicle* Vehicle)
+{
+	Vehicles.RemoveSwap(Vehicle);
+}
+
+void UBCVehicleSubsystem::RegisterTrain(ABCTrain* Train)
+{
+	Trains.AddUnique(Train);
+}
+
+void UBCVehicleSubsystem::UnregisterTrain(ABCTrain* Train)
+{
+	Trains.RemoveSwap(Train);
+}
+
+bool UBCVehicleSubsystem::IsThreatened(const ABCVehicle& Vehicle) const
+{
+	const FVector Here = Vehicle.GetActorLocation();
+	for (const FMover& Mover : Movers)
+	{
+		if (Mover.Actor.Get() == &Vehicle)
+		{
+			continue;
+		}
+		// Anywhere the other will be within the next second, plus the length of two cars.
+		const FVector Near = FMath::ClosestPointOnSegment(Here, Mover.Location, Mover.Location + Mover.Velocity);
+		if (FVector::DistSquared(Near, Here) < FMath::Square(900.0))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool UBCVehicleSubsystem::IsPlayerWithin(const FVector& Location, float Distance) const
+{
+	return Players.ContainsByPredicate([&](const FVector& Player) { return FVector::DistSquared2D(Player, Location) < FMath::Square(static_cast<double>(Distance)); });
+}
+
+const ABCVehicle* UBCVehicleSubsystem::FindOther(const ABCVehicle* Self, const FVector& Location, float Radius) const
+{
+	const ABCVehicle* Best = nullptr;
+	double BestDistance = FMath::Square(static_cast<double>(Radius));
+	for (const TWeakObjectPtr<ABCVehicle>& Weak : Vehicles)
+	{
+		const ABCVehicle* Vehicle = Weak.Get();
+		if (Vehicle && Vehicle != Self)
+		{
+			const double Distance = FVector::DistSquared(Vehicle->GetActorLocation(), Location);
+			if (Distance < BestDistance)
+			{
+				BestDistance = Distance;
+				Best = Vehicle;
+			}
+		}
+	}
+	return Best;
+}
+
+bool UBCVehicleSubsystem::GetWaterAt(const FVector& Location, float& OutSurfaceZ) const
+{
+	const IBCWaterProviderInterface* Water = Cast<IBCWaterProviderInterface>(WaterProvider.Get());
+	FVector Current = FVector::ZeroVector;
+	return Water && Water->GetWaterAt(Location, OutSurfaceZ, Current);
+}
+
+float UBCVehicleSubsystem::GetViewDistance(const FVector& Location) const
+{
+	return static_cast<float>(FVector::Dist(Location, ViewLocation));
+}
+
+bool UBCVehicleSubsystem::MayCastLampShadows(const ABCVehicle* Vehicle) const
+{
+	return ShadowCars[0].Get() == Vehicle || ShadowCars[1].Get() == Vehicle;
+}
+
+ABCVehicle* UBCVehicleSubsystem::FindVehicleOf(const APawn* Pawn)
+{
+	const UBCVehicleSubsystem* Service = Get(Pawn);
+	if (Service && Pawn)
+	{
+		for (const TWeakObjectPtr<ABCVehicle>& Weak : Service->Vehicles)
+		{
+			ABCVehicle* Vehicle = Weak.Get();
+			if (Vehicle && Vehicle->FindSeatOf(Pawn) != INDEX_NONE)
+			{
+				return Vehicle;
+			}
+		}
+	}
+	return nullptr;
+}
+
+// ---------------------------------------------------------------------------------------------------------------- service
+
+APawn* UBCVehicleSubsystem::SpawnVehicle(const FBCVehicleSpawn& Spawn)
+{
+	UWorld* World = GetWorld();
+	if (!World || World->GetNetMode() == NM_Client)
+	{
+		return nullptr;
+	}
+	FTransform Pose = Spawn.Transform;
+	Pose.SetScale3D(FVector::OneVector);
+	Pose.AddToTranslation(FVector(0, 0, 12));
+	ABCVehicle* Vehicle = World->SpawnActorDeferred<ABCVehicle>(ABCVehicle::StaticClass(), Pose, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+	if (Vehicle)
+	{
+		Vehicle->InitVehicle(Spawn);
+		Vehicle->FinishSpawning(Pose);
+	}
+	return Vehicle;
+}
+
+APawn* UBCVehicleSubsystem::RestoreVehicle(const FBCVehicleRecord& Record)
+{
+	UWorld* World = GetWorld();
+	if (!World || World->GetNetMode() == NM_Client || Record.Model.IsNone())
+	{
+		return nullptr;
+	}
+	FTransform Pose = Record.Transform;
+	Pose.SetScale3D(FVector::OneVector);
+	Pose.AddToTranslation(FVector(0, 0, 8));
+	ABCVehicle* Vehicle = World->SpawnActorDeferred<ABCVehicle>(ABCVehicle::StaticClass(), Pose, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+	if (Vehicle)
+	{
+		Vehicle->InitFromRecord(Record);
+		Vehicle->FinishSpawning(Pose);
+	}
+	return Vehicle;
+}
+
+APawn* UBCVehicleSubsystem::FindVehicle(const FVector& Location, float Radius) const
+{
+	ABCVehicle* Best = nullptr;
+	double BestDistance = Radius;
+	for (const TWeakObjectPtr<ABCVehicle>& Weak : Vehicles)
+	{
+		ABCVehicle* Vehicle = Weak.Get();
+		if (!Vehicle || Vehicle->IsWrecked() || Vehicle->GetSeats().IsEmpty())
+		{
+			continue;
+		}
+		const FVector Local = Vehicle->GetActorTransform().InverseTransformPosition(Location);
+		const double Distance = FVector::Dist2D(Local, Vehicle->GetSpec().Chassis.GetClosestPointTo(Local));
+		if (Distance < BestDistance && FMath::Abs(Local.Z) < 350.0)
+		{
+			BestDistance = Distance;
+			Best = Vehicle;
+		}
+	}
+	return Best;
+}
+
+void UBCVehicleSubsystem::GetVehicles(TArray<APawn*>& Out) const
+{
+	for (const TWeakObjectPtr<ABCVehicle>& Weak : Vehicles)
+	{
+		if (ABCVehicle* Vehicle = Weak.Get())
+		{
+			Out.Add(Vehicle);
+		}
+	}
+}
+
+void UBCVehicleSubsystem::GetTrains(TArray<AActor*>& Out) const
+{
+	for (const TWeakObjectPtr<ABCTrain>& Weak : Trains)
+	{
+		if (ABCTrain* Train = Weak.Get())
+		{
+			Out.Add(Train);
+		}
+	}
+}
+
+void UBCVehicleSubsystem::GetModels(TArray<FName>& Out) const
+{
+	for (const FBCVehicleSpec& Spec : FBCVehicleSpec::All())
+	{
+		Out.Add(Spec.Id);
+	}
+}
+
+int32 UBCVehicleSubsystem::GetValue(FName Model) const
+{
+	return FBCVehicleSpec::Exists(Model) ? FBCVehicleSpec::Find(Model).Value : 0;
+}
+
+bool UBCVehicleSubsystem::FindRoute(const FVector& From, const FVector& To, TArray<FVector>& Out) const
+{
+	return Roads.FindRoute(From, To, Out);
+}
+
+void UBCVehicleSubsystem::RequestEnter(APawn* Vehicle, int32 Seat)
+{
+	UBCVehicleUserComponent* User = UBCVehicleUserComponent::GetLocal(GetWorld());
+	if (User && Vehicle)
+	{
+		const APlayerController* Player = Cast<APlayerController>(User->GetOwner());
+		IBCCharacterInterface* Person = Player && !Player->HasAuthority() ? Cast<IBCCharacterInterface>(Player->GetPawn()) : nullptr;
+		if (Person)
+		{
+			// The arm reaches for the handle while the server is asked; its own clip replaces this one.
+			Person->PlayClip(TEXT("pickup"), true, false, 1.f);
+		}
+		User->ServerEnter(Cast<ABCVehicle>(Vehicle), static_cast<uint8>(FMath::Clamp(Seat, 0, 255)));
+	}
+}
+
+void UBCVehicleSubsystem::RequestExit()
+{
+	if (UBCVehicleUserComponent* User = UBCVehicleUserComponent::GetLocal(GetWorld()))
+	{
+		User->ServerExit();
+	}
+}
+
+void UBCVehicleSubsystem::RequestSeat(int32 Seat)
+{
+	if (UBCVehicleUserComponent* User = UBCVehicleUserComponent::GetLocal(GetWorld()))
+	{
+		User->ServerSeat(static_cast<uint8>(FMath::Clamp(Seat, 0, 255)));
+	}
+}
+
+void UBCVehicleSubsystem::SetLocalDriveInput(float Throttle, float Brake, float Steer, bool bHandbrake)
+{
+	if (UBCVehicleUserComponent* User = UBCVehicleUserComponent::GetLocal(GetWorld()))
+	{
+		FBCDriveInput Input;
+		Input.Throttle = FMath::Clamp(Throttle, -1.f, 1.f);
+		Input.Brake = FMath::Clamp(Brake, 0.f, 1.f);
+		Input.Steer = FMath::Clamp(Steer, -1.f, 1.f);
+		Input.bHandbrake = bHandbrake;
+		User->Override(Input);
+	}
+}
+
+void UBCVehicleSubsystem::RequestTrain(AActor* Train, float Regulator, bool bWhistle)
+{
+	if (UBCVehicleUserComponent* User = UBCVehicleUserComponent::GetLocal(GetWorld()))
+	{
+		User->ServerTrain(Cast<ABCTrain>(Train), static_cast<int8>(FMath::RoundToInt32(FMath::Clamp(Regulator, -1.f, 1.f) * 100.f)), bWhistle);
+	}
+}
+
+ABCVehicleAIController* UBCVehicleSubsystem::GetDriverFor(APawn* Vehicle) const
+{
+	ABCVehicle* Car = Cast<ABCVehicle>(Vehicle);
+	const APawn* Driver = Car && Car->HasAuthority() ? Car->GetOccupant(0) : nullptr;
+	if (!Driver || Driver->IsPlayerControlled())
+	{
+		return nullptr;
+	}
+	if (ABCVehicleAIController* Existing = Cast<ABCVehicleAIController>(Car->GetController()))
+	{
+		return Existing;
+	}
+	if (Car->GetController())
+	{
+		// Somebody else's computer driver holds it.
+		return nullptr;
+	}
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	ABCVehicleAIController* Controller = GetWorld()->SpawnActor<ABCVehicleAIController>(Car->GetActorLocation(), Car->GetActorRotation(), Params);
+	if (Controller)
+	{
+		Controller->Possess(Car);
+	}
+	return Controller;
+}
+
+bool UBCVehicleSubsystem::DriveAlong(APawn* Vehicle, const TArray<FVector>& Path, float Speed, bool bAggressive, bool bLoop)
+{
+	ABCVehicleAIController* Driver = Path.IsEmpty() ? nullptr : GetDriverFor(Vehicle);
+	if (!Driver)
+	{
+		return false;
+	}
+	if (Path.Num() == 1)
+	{
+		Driver->DriveTo(Path[0], Speed, bAggressive);
+	}
+	else
+	{
+		Driver->DriveAlong(Path, Speed, bAggressive, bLoop);
+	}
+	return true;
+}
+
+bool UBCVehicleSubsystem::Chase(APawn* Vehicle, AActor* Target, float Speed)
+{
+	ABCVehicleAIController* Driver = Target ? GetDriverFor(Vehicle) : nullptr;
+	if (Driver)
+	{
+		Driver->Chase(Target, Speed);
+	}
+	return Driver != nullptr;
+}
+
+void UBCVehicleSubsystem::StopDriving(APawn* Vehicle)
+{
+	if (ABCVehicleAIController* Driver = Vehicle ? Cast<ABCVehicleAIController>(Vehicle->GetController()) : nullptr)
+	{
+		Driver->StopDriving(false);
+	}
+}

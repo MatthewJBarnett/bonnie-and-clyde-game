@@ -1,0 +1,47 @@
+#pragma once
+
+#include "BCAITypes.h"
+#include "Subsystems/WorldSubsystem.h"
+#include "BCStaffSubsystem.generated.h"
+
+class ABCNPCCharacter;
+struct FBCBuildingInfo;
+struct FBCBuildingMarker;
+
+/**
+ * Fills open buildings near players with the people who belong there: clerks and tellers at the counter, guards at the door, customers in the seats.
+ * They come before a player can see in and go when everybody has left. Named residents keep their own places (BCLife). Server only.
+ */
+UCLASS()
+class BCAI_API UBCStaffSubsystem : public UTickableWorldSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
+	virtual void Tick(float DeltaTime) override;
+	virtual TStatId GetStatId() const override;
+
+private:
+	struct FStaffed
+	{
+		TArray<TWeakObjectPtr<ABCNPCCharacter>> People;
+		bool bTrouble = false;
+	};
+	struct FPending
+	{
+		FName Building;
+		FName Marker;
+		bool bGuest = false;
+	};
+
+	void Plan(const FBCBuildingInfo& Building);
+	bool Place(const FPending& Item);
+	bool IsWatched(const FVector& Position) const;
+
+	TMap<FName, FStaffed> Staffed;
+	/** After a robbery or a death nobody works there for a while. */
+	TMap<FName, float> ClosedUntil;
+	TArray<FPending> Pending;
+	float Timer = 0.f;
+};

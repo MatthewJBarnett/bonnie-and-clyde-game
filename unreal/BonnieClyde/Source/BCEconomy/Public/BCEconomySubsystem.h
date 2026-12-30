@@ -1,0 +1,211 @@
+#pragma once
+
+#include "BCTypes.h"
+#include "CoreMinimal.h"
+#include "GameFramework/Pawn.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCVehiclesInterface.h"
+#include "GameplayTagContainer.h"
+#include "BCEconomySubsystem.generated.h"
+
+class ABCPlayerState;
+class FJsonObject;
+class UBCEconomyStateComponent;
+class UBCRobberySubsystem;
+class UBCWalletComponent;
+struct FBCCounterSession;
+struct FBCHideout;
+struct FBCTakeProfile;
+struct FBCTrade;
+
+BCECONOMY_API DECLARE_LOG_CATEGORY_EXTERN(LogBCEconomy, Log, All);
+
+/** One entry of a job's share-out. Kept after the robbery, because sacks may be opened days later. */
+struct FBCShare
+{
+	/** Shares belong to characters: no two players have the same one, and it survives a reconnection. */
+	FName CastId;
+	int32 Percent = 0;
+};
+
+/** What lies in the stash of a hideout. Shared by the crew. Server only; whoever opens it is sent the list. */
+struct FBCStash
+{
+	int64 Cents = 0;
+	/** Day the rent is due again; 0 when nothing is owed for the place. */
+	int32 PaidUntil = 0;
+	TArray<FBCItemStack> Items;
+	TArray<FBCLoadoutEntry> Guns;
+	TArray<FBCVehicleRecord> Cars;
+};
+
+/**
+ * Shops, pockets, hideouts and sharing out. On clients it only offers prompts; all changes happen on the server, in one call each: checked
+ * completely, then done completely. Nothing waits for an answer in between, so a lost connection cannot leave half a deal or copy anything.
+ */
+UCLASS()
+class BCECONOMY_API UBCEconomySubsystem : public UTickableWorldSubsystem, public IBCInteractionProviderInterface
+{
+	GENERATED_BODY()
+
+public:
+	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
+	virtual void Deinitialize() override;
+	virtual void Tick(float DeltaTime) override;
+	virtual TStatId GetStatId() const override;
+
+	// ---- IBCInteractionProviderInterface
+	virtual void AddOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const override;
+	virtual bool RunAction(const FBCInteractTarget& Target, APawn* By, FName Action, int32 Payload, FText& OutMessage, bool& bOutWorked) override;
+
+	bool IsServer() const;
+	UBCEconomyStateComponent* GetState() const;
+	UBCRobberySubsystem* GetRobbery() const;
+	UBCInteractionServiceBase* GetThings() const;
+	double GetGameHours() const;
+	static UBCWalletComponent* WalletOf(const AActor* PawnOrPlayer);
+	/** The person of a player, also while they sit in a car. */
+	static APawn* PersonOf(const APlayerState* Player);
+	/** Null for people the computer plays. */
+	static ABCPlayerState* PlayerOf(const AActor* PawnOrPlayer);
+	static FName CastOf(const AActor* PawnOrPlayer);
+	static float Style(const APawn* Pawn, const TCHAR* Key);
+	void Raise(const FGameplayTag& Tag, AActor* Instigator, AActor* Target, const FVector& Where, FName Name, float Amount) const;
+
+	// ---- Any machine
+	bool IsPlaceOpen(const FBCPlace& Place) const;
+	/** Price factor of a place for this player. */
+	float GetPriceFactor(const FBCPlace& Place, const APawn* By) const;
+	bool IsHideout(FName Place) const;
+	/** 0 Sunday to 6. */
+	int32 GetWeekday() const;
+	int32 GetToday() const;
+	bool IsPayday(const FBCTakeProfile& Profile) const;
+	/** The story has given it to the crew. */
+	bool IsHideoutFree(const FBCHideout& House) const;
+
+	// ---- Server: pockets
+	/** Items, guns and thrown weapons. False when it does not fit. */
+	bool Give(ABCPlayerState* Player, FName Item, int32 Count);
+	bool TakeFrom(ABCPlayerState* Player, FName Item, int32 Count);
+	int32 Count(const ABCPlayerState* Player, FName Item) const;
+	bool UseItem(UBCWalletComponent& Wallet, FName Item, FString& OutText);
+	bool HandOver(UBCWalletComponent& From, APlayerState* To, FName Item, int32 Count, FString& OutText);
+	bool HandMoney(UBCWalletComponent& From, APlayerState* To, int64 Cents, FString& OutText);
+
+	// ---- Server: counters
+	void BuildCounter(const UBCWalletComponent& Wallet, const FBCCounterSession& Session, FBCCounterView& Out) const;
+	bool RunRow(UBCWalletComponent& Wallet, const FBCCounterRow& Row, int32 Count, FString& OutText, int64& OutCents);
+	/** Everybody who looks at this counter gets it anew. */
+	void RefreshPlace(FName Place);
+	void OpenCounter(APawn* By, FName Kind, FName Place, const FVector& Location, AActor* Person);
+
+	// ---- Server: jobs and shares
+	int32 NewJob(const TArray<FBCShare>& Shares);
+	void SetJobShares(int32 Job, const TArray<FBCShare>& Shares);
+	/** Opens a sack and pays everybody their part, also those who are away. */
+	bool SplitBag(AActor* Bag, APawn* By, FString& OutText);
+	void Pay(FName CastId, int64 Cents, const FString& Why);
+
+	void GiveSafehouse(FName Place);
+	/** Sets the bits of a mark until some days have passed. Saved. */
+	void UseMark(uint32 Fixture, uint8 Bits, float Days);
+	void ClaimStaff(FName Place) { ClaimedStaff.Add(Place); }
+
+	// ---- Save
+	void WriteTo(FJsonObject& Root) const;
+	void ReadFrom(const FJsonObject& Root);
+	void WritePlayer(const ABCPlayerState& Player, FJsonObject& Root) const;
+	void ReadPlayer(ABCPlayerState& Player, const FJsonObject& Root);
+
+private:
+	struct FShelfState
+	{
+		int32 Day = -1;
+		TMap<FName, int32> Sold;
+		/** Cents paid out today, by line of what they buy. */
+		TMap<int32, int64> Spent;
+	};
+	struct FListener
+	{
+		FGameplayTag Tag;
+		FDelegateHandle Handle;
+	};
+
+	void Listen(const TCHAR* Tag, void (UBCEconomySubsystem::*Function)(const FBCEvent&));
+	void OnRespawned(const FBCEvent& Event);
+	void OnDamage(const FBCEvent& Event);
+	void OnDay(const FBCEvent& Event);
+	void OnUnlocked(const FBCEvent& Event);
+	void ServerPlayers();
+	void ServerStaff();
+	void ServerSleep();
+	void Wake(UBCWalletComponent& Wallet, bool bRested);
+	void Sleep(UBCWalletComponent& Wallet, FName Place);
+	bool IsBusinessMark(const FBCMark& Mark, const FBCPlace& Place) const;
+	const FBCPlace* PlaceOfMark(int32 Building) const;
+	void LendPockets();
+	void CollectRent();
+	/** Once a day: does the law look into one of the hideouts? */
+	void PlanRaid();
+	void TickRaid();
+	/** Nobody is at home. They take what they find. */
+	void SearchHideout(FName Place);
+	void TellEverybody(const FString& Text, bool bUrgent) const;
+
+	// Prompts
+	void AddMarkOptions(const FBCMark& Mark, const FBCPlace& Place, const APawn* By, TArray<FBCInteractOption>& Out) const;
+	void AddDoorOptions(const FBCDoorInfo& Door, const FBCPlace& Place, const APawn* By, TArray<FBCInteractOption>& Out) const;
+	void AddActorOptions(AActor* Actor, const APawn* By, TArray<FBCInteractOption>& Out) const;
+	bool RunMark(const FBCMark& Mark, const FBCPlace& Place, APawn* By, UBCWalletComponent& Wallet, FName Action, FText& OutMessage);
+	bool RunDoor(const FBCDoorInfo& Door, const FBCPlace& Place, APawn* By, UBCWalletComponent& Wallet, FName Action, FText& OutMessage);
+	bool RunActor(AActor* Actor, APawn* By, UBCWalletComponent& Wallet, FName Action, FText& OutMessage);
+	void SearchMark(const FBCMark& Mark, const FBCPlace& Place, APawn* By, UBCWalletComponent& Wallet, FText& OutMessage);
+	bool PickLock(const FBCDoorInfo& Door, const FBCPlace& Place, APawn* By, UBCWalletComponent& Wallet, FText& OutMessage);
+
+	// Counters
+	void ShopRows(const FBCPlace& Place, const UBCWalletComponent& Wallet, const APawn* By, TArray<FBCCounterRow>& Out) const;
+	void HideoutRows(const FBCPlace& Place, const UBCWalletComponent& Wallet, const APawn* By, TArray<FBCCounterRow>& Out) const;
+	void GiftRows(const UBCWalletComponent& Wallet, const APawn* By, const AActor* Person, TArray<FBCCounterRow>& Out) const;
+	void GoodsRows(const FBCPlace& Place, const FBCTrade& Trade, const UBCWalletComponent& Wallet, const APawn* By, TArray<FBCCounterRow>& Out) const;
+	/** The best line of a shop for this item: index, or -1. */
+	int32 FindBuyer(const FBCTrade& Trade, FName Item) const;
+	/** Cents a line still has today; negative for no limit. */
+	int64 GetCashLeft(FName Place, const FBCTrade& Trade, int32 Line) const;
+	bool RunShopRow(UBCWalletComponent& Wallet, const FBCPlace& Place, APawn* By, const FBCCounterRow& Row, const FString& Verb, FName What, int32 Count, FString& OutText, int64& OutCents);
+	bool RunHideoutRow(UBCWalletComponent& Wallet, const FBCPlace& Place, APawn* By, const FBCCounterRow& Row, const FString& Verb, FName What, int32 Count, FString& OutText, int64& OutCents);
+	bool RunGiftRow(UBCWalletComponent& Wallet, APawn* By, const FBCCounterRow& Row, const FString& Verb, FName What, int32 Count, FString& OutText, int64& OutCents);
+	/** The nearest car nobody else sits in, or null. */
+	APawn* FindCar(const FVector& Near, float Radius, const APawn* By) const;
+	/** Why this car is not By's to sell, paint or hide: a friend who is here drove it last. Empty when it is. */
+	FString GetOtherDriver(const APawn* Vehicle, const APawn* By) const;
+	int32 GetStock(FName Place, FName Item, int32 Full) const;
+	float GetPocketLimit(const APawn* By) const;
+	void StoreCar(UBCWalletComponent& Wallet, FName Place, APawn* By, bool& bOutWorked, FString& OutText);
+	void TakeCar(UBCWalletComponent& Wallet, FName Place, APawn* By, int32 Index, bool& bOutWorked, FString& OutText);
+	int32 GetGarageSize(FName Place) const;
+
+	TArray<FListener> Listeners;
+	TMap<FName, FShelfState> Shelves;
+	TMap<FName, FBCStash> Stashes;
+	TMap<int32, TArray<FBCShare>> Jobs;
+	/** Cents that wait for somebody who is not here. */
+	TMap<FName, int64> OwedTo;
+	int32 LastJob = 0;
+	/** Drawers and safes that are not as they were, and the day on which they are again. */
+	TMap<uint32, int32> Used;
+	TSet<FName> ClaimedStaff;
+	/** World time until which nobody new is put into a place. */
+	TMap<FName, double> StaffedUntil;
+	FRandomStream Random;
+
+	float PlayersIn = 0.f;
+	float StaffIn = 2.f;
+	bool bLent = false;
+
+	/** The hideout they are on the way to, and the world time at which they are there. */
+	FName RaidPlace;
+	double RaidAt = 0.0;
+};

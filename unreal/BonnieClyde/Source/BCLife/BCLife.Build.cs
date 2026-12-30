@@ -5,6 +5,8 @@ public class BCLife : ModuleRules
 	public BCLife(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "GameplayTags", "BCCore" });
+		SetupIrisSupport(Target);
+		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "GameplayTags", "NetCore", "DeveloperSettings", "BCCore" });
+		PrivateDependencyModuleNames.AddRange(new[] { "Json", "NavigationSystem" });
 	}
 }

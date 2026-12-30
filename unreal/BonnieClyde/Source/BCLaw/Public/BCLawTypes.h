@@ -1,0 +1,210 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/NetSerialization.h"
+#include "Interfaces/BCLawInterface.h"
+#include "BCLawTypes.generated.h"
+
+class APlayerState;
+
+BCLAW_API DECLARE_LOG_CATEGORY_EXTERN(LogBCLaw, Log, All);
+
+/** Centimetres in a metre. Tables below are in metres. */
+inline constexpr float BCMetre = 100.f;
+
+UENUM(BlueprintType)
+enum class EBCLawAgency : uint8
+{
+	Marshal,
+	Deputy,
+	State,
+	Ranger,
+	Posse,
+	Guard,
+	/** Frank Hamer and the men he picked. */
+	Hunter
+};
+
+/** What each agency brings. */
+struct FBCAgencySpec
+{
+	EBCLawAgency Agency = EBCLawAgency::Marshal;
+	FName Id;
+	const TCHAR* Name = TEXT("");
+	float Health = 80.f;
+	/** 0 .. 1, for the shared combat brain. */
+	float Skill = 0.4f;
+	float Bravery = 0.6f;
+	/** Car model of docs/unreal/vehicles.md and person look of the population asset. */
+	FName Car;
+	FName Look;
+	/** Share of health at which most of them give up or run. */
+	float Nerve = 0.3f;
+	/** Top speed against 34 m/s. */
+	float Drive = 0.8f;
+	int32 Men = 2;
+	TArray<FName> Weapons;
+	/** Turns back at the state line. */
+	bool bStopsAtLine = true;
+	bool bPlainCar = false;
+	bool bArmour = false;
+	/** Takes money. */
+	bool bBribable = false;
+};
+
+/** What a crime costs. Stars, metres, seconds, dollars. */
+struct FBCCrimeSpec
+{
+	FName Id;
+	const TCHAR* Title = TEXT("Offence");
+	/** More of this alone never takes you past this many stars. */
+	float Cap = 2.f;
+	float Add = 0.5f;
+	/** The least it leaves you with once reported. */
+	float Floor = 0.f;
+	/** How far it can be seen. Loud crimes are also heard within 60% of it. */
+	float Radius = 30.f;
+	bool bLoud = false;
+	/** Seconds until an alarm wire rings, if the place has a phone. 0 for none. */
+	float Alarm = 0.f;
+	int32 Bounty = 0;
+	float Federal = 0.f;
+	/** Officers may shoot on sight afterwards. */
+	bool bViolent = false;
+	/** What people think of it, -1 .. 1. */
+	float Sympathy = -0.1f;
+};
+
+namespace BCLawTables
+{
+	BCLAW_API const FBCAgencySpec& GetAgency(EBCLawAgency InAgency);
+	BCLAW_API bool FindAgency(FName Id, EBCLawAgency& Out);
+	/** Resolves synonyms. Unknown names count as vandalism. */
+	BCLAW_API const FBCCrimeSpec& GetCrime(FName Id);
+	/** Cars to have on the road at each whole star, in order of dispatch. */
+	BCLAW_API const TArray<EBCLawAgency>& GetResponse(int32 Stars);
+	/** Multiplier from cast.json for a law key: policeWarning, bribeCost, jailTime, detection, witnessReports, sympathyGain. */
+	BCLAW_API float CastMod(const UObject* WorldContext, FName CastId, const TCHAR* Key);
+	/** State at a world position. */
+	BCLAW_API FName GetRegion(const FVector& Location);
+	BCLAW_API FString GetRegionName(FName InRegion);
+}
+
+/** One thing done by one person in an incident. */
+struct FBCOffence
+{
+	float Heat = 0.f;
+	float Floor = 0.f;
+	float Cap = 1.f;
+	float Bounty = 0.f;
+	float Federal = 0.f;
+	float Involvement = 1.f;
+	bool bViolent = false;
+	FName Worst;
+	float WorstAdd = 0.f;
+	TMap<FName, int32> Counts;
+	/** Set for help: who was helped. */
+	FName Helped;
+};
+
+/** Everything the law knows about one person. Server only. Belongs to the outlaw, not the connection, so it survives a reconnect. */
+struct FBCOutlaw
+{
+	FName Id;
+	bool bPlayer = false;
+	TWeakObjectPtr<APlayerState> PlayerState;
+	TWeakObjectPtr<APawn> Pawn;
+
+	float Personal = 0.f;
+	int32 CrewId = 0;
+	float Involvement = 0.f;
+	/** Effective heat at the last refresh: changes in it start and end pursuits. */
+	float Shown = 0.f;
+	bool bEvaded = false;
+	float Peak = 0.f;
+	float Bounty = 0.f;
+	float Federal = 0.f;
+	bool bLethal = false;
+	TMap<FName, int32> Tally;
+
+	FBCLawBulletin Bulletin;
+	double BulletinDay = 0.0;
+	TMap<FName, FVector2D> Memory; // state -> (heat, day)
+
+	bool bSeen = false;
+	double SeenTime = -1.0e9;
+	double FirstSeen = 0.0;
+	float Recognition = 0.f;
+	FVector LastSeen = FVector::ZeroVector;
+	FVector LastVelocity = FVector::ZeroVector;
+	double PursuitStart = 0.0;
+	double DispatchAt = 0.0;
+	double NextUnitAt = 0.0;
+	double NextBlockAt = 0.0;
+	double LastShot = -1.0e9;
+
+	bool bSearching = false;
+	FVector ZoneCentre = FVector::ZeroVector;
+	FVector ZoneDrift = FVector::ZeroVector;
+	float ZoneDriftTime = 0.f;
+	float ZoneRadius = 0.f;
+	float ZoneMax = 0.f;
+	float SearchTime = 0.f;
+	float SearchNeed = 1.f;
+	bool bInsideZone = false;
+
+	FName Region;
+	FName RegionNext;
+	float RegionTimer = 0.f;
+
+	EBCCustody Custody = EBCCustody::Free;
+	TWeakObjectPtr<APawn> Captor;
+	float ArrestProgress = 0.f;
+	double ArrestTouched = 0.0;
+	double HeldSince = 0.0;
+	bool bChoiceMade = false;
+	bool bGaveUp = false;
+	double GaveUpAt = 0.0;
+	double SafeUntil = 0.0;
+
+	FName JailId;
+	/** Where the cell is and which door shuts it. */
+	FVector CellPlace = FVector::ZeroVector;
+	uint32 CellDoor = 0;
+	float SentenceLeft = 0.f;
+	int32 Fine = 0;
+	int32 PinsSet = 0;
+	float PinProgress = 0.f;
+	bool bPicking = false;
+	float RoundIn = 20.f;
+	double LastBribe = -1.0e9;
+
+	/** Seconds at the wheel with a wanted passenger while officers watch. */
+	float SharedCarTime = 0.f;
+	double NextSighting = 0.0;
+	FName HauntAt;
+	float HauntTime = 0.f;
+	bool bHauntNoted = false;
+	int32 RoadSquare = INDEX_NONE;
+	FName LastPlate;
+	int32 Arrests = 0;
+	int32 Bribes = 0;
+	int32 Escapes = 0;
+	int32 OfficersKilled = 0;
+	int32 CiviliansKilled = 0;
+
+	APawn* GetPawn() const { return Pawn.Get(); }
+	/** Reasons for which the law leaves this one alone: a cutscene of their own. */
+	TSet<FName> SuppressedBy;
+
+	/** A player whose connection is lost, or who is in a scene. Nobody hunts or arrests them meanwhile. */
+	bool IsAway() const { return SuppressedBy.Num() > 0 || (bPlayer && !PlayerState.IsValid()); }
+};
+
+/** People the law has seen working together. Their shared heat follows each member in proportion to what they were seen doing. */
+struct FBCCrewFile
+{
+	int32 Id = 0;
+	float Heat = 0.f;
+	TArray<FName> Members;
+};

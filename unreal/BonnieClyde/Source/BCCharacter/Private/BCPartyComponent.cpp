@@ -1,0 +1,521 @@
+#include "BCPartyComponent.h"
+
+#include "AIController.h"
+#include "BCCharacter.h"
+#include "BCCharacterSettings.h"
+#include "BCCharacterTags.h"
+#include "BCDataSubsystem.h"
+#include "BCEventSubsystem.h"
+#include "BCGameFramework.h"
+#include "BCLog.h"
+#include "BCPartnerController.h"
+#include "BCPlayerController.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerState.h"
+#include "EngineUtils.h"
+#include "Interfaces/BCVehiclesInterface.h"
+
+UBCPartyComponent::UBCPartyComponent()
+{
+	PrimaryComponentTick.bCanEverTick = true;
+	// Nothing of it is replicated state, but clients find it through the game state to read the party.
+	SetIsReplicatedByDefault(true);
+}
+
+UBCPartyComponent* UBCPartyComponent::Get(const UObject* WorldContext)
+{
+	const UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
+	const AGameStateBase* State = World ? World->GetGameState() : nullptr;
+	return State ? State->FindComponentByClass<UBCPartyComponent>() : nullptr;
+}
+
+FString UBCPartyComponent::MakeKey(const AController* Player)
+{
+	const APlayerState* State = Player ? Player->PlayerState : nullptr;
+	if (!State)
+	{
+		return FString();
+	}
+	if (State->GetUniqueId().IsValid())
+	{
+		return State->GetUniqueId().ToString();
+	}
+	// A name alone could be anybody's.
+	const APlayerController* Remote = Cast<APlayerController>(Player);
+	return Remote ? const_cast<APlayerController*>(Remote)->GetPlayerNetworkAddress() + TEXT("/") + State->GetPlayerName() : FString();
+}
+
+int32 UBCPartyComponent::CountPlayers() const
+{
+	int32 Count = 0;
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		const ABCPlayerController* Player = Cast<ABCPlayerController>(It->Get());
+		Count += Player && Player->GetHomeCharacter() ? 1 : 0;
+	}
+	return Count;
+}
+
+ABCPlayerController* UBCPartyComponent::FindOnlyPlayer() const
+{
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		ABCPlayerController* Player = Cast<ABCPlayerController>(It->Get());
+		if (Player && Player->GetHomeCharacter())
+		{
+			return Player;
+		}
+	}
+	return nullptr;
+}
+
+void UBCPartyComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	if (!GetOwner() || !GetOwner()->HasAuthority())
+	{
+		return;
+	}
+
+	// Set up outside of OnPossess, because it may possess somebody else.
+	if (NewPlayers.Num() > 0)
+	{
+		TArray<TWeakObjectPtr<ABCPlayerController>> Now = MoveTemp(NewPlayers);
+		NewPlayers.Reset();
+		for (const TWeakObjectPtr<ABCPlayerController>& Player : Now)
+		{
+			if (Player.IsValid())
+			{
+				SetUpNewPlayer(Player.Get());
+			}
+		}
+	}
+
+	CheckTimer += DeltaTime;
+	if (CheckTimer < 0.5f)
+	{
+		return;
+	}
+	CheckTimer = 0.f;
+	const double Time = GetWorld()->GetTimeSeconds();
+	for (int32 Index = Held.Num() - 1; Index >= 0; --Index)
+	{
+		if (Time > Held[Index].Until || !Held[Index].Person.IsValid())
+		{
+			if (ABCGameMode* Mode = GetWorld()->GetAuthGameMode<ABCGameMode>())
+			{
+				Mode->ReleaseCast(Held[Index].CastId);
+			}
+			ABCCharacter* Person = Held[Index].Person.Get();
+			Held.RemoveAt(Index);
+			Dismiss(Person);
+		}
+	}
+	UpdatePartner();
+}
+
+// ---------------------------------------------------------------- joining
+
+void UBCPartyComponent::OnPlayerPossessed(ABCPlayerController* Player, ABCCharacter* Person)
+{
+	if (Player && Person && Person->GetLook().CastId.IsNone())
+	{
+		NewPlayers.AddUnique(Player);
+	}
+}
+
+void UBCPartyComponent::SetUpNewPlayer(ABCPlayerController* Player)
+{
+	ABCCharacter* Fresh = Player->GetHomeCharacter();
+	ABCPlayerState* State = Player->GetPlayerState<ABCPlayerState>();
+	if (!Fresh || !State)
+	{
+		return;
+	}
+	if (Reclaim(Player, MakeKey(Player)))
+	{
+		return;
+	}
+
+	FName CastId = State->CastId;
+	if (CastId.IsNone())
+	{
+		CastId = FreeCast(TEXT("clyde"), NAME_None);
+		State->SetCastId(CastId);
+	}
+
+	// The computer's partner is exactly who the guest wants to be: step into him where he stands.
+	if (Partner && Partner->GetLook().CastId == CastId && Partner->GetCondition() == EBCCondition::Able)
+	{
+		ABCCharacter* Person = Partner;
+		TakeMind(Person);
+		Partner = nullptr;
+		Player->Possess(Person);
+		Fresh->Destroy();
+		return;
+	}
+	Fresh->SetPlayerSide(true);
+	Fresh->SetCast(CastId);
+	// The ground here may still be loading on the guest's machine.
+	Fresh->TeleportCharacter(Fresh->GetActorLocation(), Fresh->GetActorRotation());
+}
+
+FName UBCPartyComponent::FreeCast(FName Wish, FName Not) const
+{
+	const ABCGameMode* Mode = GetWorld()->GetAuthGameMode<ABCGameMode>();
+	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
+	if (!Mode || !Data)
+	{
+		return Wish;
+	}
+	if (Wish != Not && Mode->IsCastFree(Wish))
+	{
+		return Wish;
+	}
+	for (const FName Id : Data->GetCastIds())
+	{
+		if (Id != Not && Mode->IsCastFree(Id))
+		{
+			return Id;
+		}
+	}
+	return NAME_None;
+}
+
+void UBCPartyComponent::ChangeCast(ABCPlayerController* Player, FName CastId)
+{
+	ABCGameMode* Mode = GetWorld()->GetAuthGameMode<ABCGameMode>();
+	ABCCharacter* Person = Player ? Player->GetHomeCharacter() : nullptr;
+	ABCPlayerState* State = Player ? Player->GetPlayerState<ABCPlayerState>() : nullptr;
+	if (!Mode || !Person || !State || State->CastId == CastId || Person->GetCondition() != EBCCondition::Able)
+	{
+		return;
+	}
+	if (Partner && Partner->GetLook().CastId == CastId)
+	{
+		SwitchToPartner(Player);
+		return;
+	}
+	if (Mode->RequestCast(State, CastId))
+	{
+		Person->SetCast(CastId);
+	}
+}
+
+// ---------------------------------------------------------------- the partner
+
+void UBCPartyComponent::UpdatePartner()
+{
+	ABCPlayerController* Only = CountPlayers() == 1 && Held.Num() == 0 ? FindOnlyPlayer() : nullptr;
+	if (!Only)
+	{
+		if (Partner)
+		{
+			ABCCharacter* Leaving = Partner;
+			Partner = nullptr;
+			Dismiss(Leaving);
+		}
+		return;
+	}
+	ABCCharacter* Leader = Only->GetHomeCharacter();
+	if (Partner || Leader->GetLook().CastId.IsNone() || Leader->IsHeldForGround() || Leader->GetCondition() != EBCCondition::Able)
+	{
+		return;
+	}
+	const FName Wish = UBCCharacterSettings::Get().SoloPartner;
+	const FName Mine = Leader->GetLook().CastId;
+	Partner = SpawnPartner(Leader, FreeCast(Wish == Mine ? FName(TEXT("clyde")) : Wish, Mine));
+}
+
+ABCCharacter* UBCPartyComponent::SpawnPartner(ABCCharacter* Leader, FName CastId)
+{
+	if (CastId.IsNone())
+	{
+		return nullptr;
+	}
+	const FVector Behind = Leader->GetActorLocation() - Leader->GetActorForwardVector() * 170.0 + Leader->GetActorRightVector() * 110.0 + FVector(0.0, 0.0, 10.0);
+	FActorSpawnParameters Parameters;
+	Parameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+	ABCCharacter* Person = GetWorld()->SpawnActor<ABCCharacter>(Leader->GetClass(), Behind, FRotator(0.0, Leader->GetActorRotation().Yaw, 0.0), Parameters);
+	if (Person)
+	{
+		Person->SetPlayerSide(true);
+		Person->SetCast(CastId);
+		GiveMind(Person, Leader);
+	}
+	return Person;
+}
+
+void UBCPartyComponent::GiveMind(ABCCharacter* Person, APawn* Leader)
+{
+	UClass* Class = UBCCharacterSettings::Get().PartnerControllerClass.TryLoadClass<AAIController>();
+	if (!Class || !Class->ImplementsInterface(UBCPartnerBrain::StaticClass()))
+	{
+		Class = ABCPartnerController::StaticClass();
+	}
+	FActorSpawnParameters Parameters;
+	Parameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	Parameters.ObjectFlags |= RF_Transient;
+	AAIController* Mind = GetWorld()->SpawnActor<AAIController>(Class, Person->GetActorLocation(), Person->GetActorRotation(), Parameters);
+	if (!Mind)
+	{
+		UE_LOG(LogBC, Error, TEXT("Could not make a controller for the partner."));
+		return;
+	}
+	Mind->Possess(Person);
+	if (IBCPartnerBrain* Brain = Cast<IBCPartnerBrain>(Mind))
+	{
+		Brain->SetLeader(Leader);
+	}
+}
+
+void UBCPartyComponent::TakeMind(ABCCharacter* Person)
+{
+	AAIController* Mind = Person ? Cast<AAIController>(Person->GetController()) : nullptr;
+	if (Mind)
+	{
+		Mind->UnPossess();
+		Mind->Destroy();
+	}
+	if (IBCCombatantInterface* Combatant = Person ? Person->GetCombatant() : nullptr)
+	{
+		Combatant->StopAttack();
+	}
+}
+
+void UBCPartyComponent::Dismiss(ABCCharacter* Person)
+{
+	if (!Person)
+	{
+		return;
+	}
+	TakeMind(Person);
+	Person->LeaveVehicleForLaw();
+	Person->Destroy();
+}
+
+void UBCPartyComponent::SwitchToPartner(ABCPlayerController* Player)
+{
+	ABCCharacter* Old = Player ? Player->GetHomeCharacter() : nullptr;
+	ABCCharacter* New = Partner;
+	ABCPlayerState* State = Player ? Player->GetPlayerState<ABCPlayerState>() : nullptr;
+	if (!Old || !New || !State || New->GetCondition() != EBCCondition::Able || Old->IsHeldForGround() || New->IsHeldForGround()
+		|| Old->GetCondition() == EBCCondition::Dead || Old->IsDrivingVehicle() || New->IsDrivingVehicle())
+	{
+		return;
+	}
+	TakeMind(New);
+	// Taken at once, so that no other place in the code ever sees two people with one name.
+	State->SetCastId(New->GetLook().CastId);
+	Player->Possess(New);
+	Partner = Old;
+	GiveMind(Old, New);
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		Events->Broadcast(BCCharacterTags::Switched, Old, New, New->GetActorLocation(), New->GetLook().CastId);
+	}
+}
+
+void UBCPartyComponent::OrderPartner(ABCCharacter* By, EBCPartnerOrder Order, const FVector& Place)
+{
+	if (!Partner || !By || Partner == By)
+	{
+		return;
+	}
+	if (IBCPartnerBrain* Brain = Cast<IBCPartnerBrain>(Partner->GetController()))
+	{
+		Brain->GiveOrder(Order, Place);
+		if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+		{
+			static const FName Names[] = { TEXT("follow"), TEXT("wait"), TEXT("cover"), TEXT("fight"), TEXT("go") };
+			Events->Broadcast(BCCharacterTags::Order, By, Partner, Place, Names[FMath::Min<int32>(static_cast<int32>(Order), UE_ARRAY_COUNT(Names) - 1)]);
+		}
+	}
+}
+
+// ---------------------------------------------------------------- leaving and returning
+
+void UBCPartyComponent::HoldForReturn(ABCPlayerController* Player, ABCCharacter* Person)
+{
+	if (!Person || GetWorld()->bIsTearingDown)
+	{
+		return;
+	}
+	FHeld Entry;
+	Entry.Key = MakeKey(Player);
+	Entry.Person = Person;
+	Entry.CastId = Person->GetLook().CastId;
+	Entry.Until = GetWorld()->GetTimeSeconds() + UBCCharacterSettings::Get().ReconnectSeconds;
+	if (Entry.Key.IsEmpty() || Entry.CastId.IsNone())
+	{
+		Dismiss(Person);
+		return;
+	}
+	if (ABCGameMode* Mode = GetWorld()->GetAuthGameMode<ABCGameMode>())
+	{
+		Mode->ReserveCast(Entry.CastId);
+	}
+	if (IBCCombatantInterface* Combatant = Person->GetCombatant())
+	{
+		// Nobody dies of a bad connection.
+		Combatant->SetDamageTakenScale(TEXT("away"), 0.f);
+	}
+	Held.Add(Entry);
+
+	// Meanwhile he stays with the nearest friend.
+	APawn* Friend = nullptr;
+	double Best = MAX_dbl;
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		const ABCPlayerController* Other = Cast<ABCPlayerController>(It->Get());
+		ABCCharacter* Theirs = Other && Other != Player ? Other->GetHomeCharacter() : nullptr;
+		const double Distance = Theirs ? FVector::DistSquared(Theirs->GetActorLocation(), Person->GetActorLocation()) : MAX_dbl;
+		if (Distance < Best)
+		{
+			Best = Distance;
+			Friend = Theirs;
+		}
+	}
+	GiveMind(Person, Friend);
+}
+
+bool UBCPartyComponent::Reclaim(AController* Player, const FString& Key)
+{
+	ABCPlayerController* Ours = Cast<ABCPlayerController>(Player);
+	const int32 Index = Key.IsEmpty() ? INDEX_NONE : Held.IndexOfByPredicate([&Key](const FHeld& Entry) { return Entry.Key == Key && Entry.Person.IsValid(); });
+	if (!Ours || Index == INDEX_NONE)
+	{
+		return false;
+	}
+	ABCCharacter* Person = Held[Index].Person.Get();
+	const FName CastId = Held[Index].CastId;
+	Held.RemoveAt(Index);
+
+	TakeMind(Person);
+	if (IBCCombatantInterface* Combatant = Person->GetCombatant())
+	{
+		Combatant->SetDamageTakenScale(TEXT("away"), 1.f);
+	}
+	ABCGameMode* Mode = GetWorld()->GetAuthGameMode<ABCGameMode>();
+	if (Mode)
+	{
+		Mode->ReleaseCast(CastId);
+	}
+	ABCPlayerState* State = Ours->GetPlayerState<ABCPlayerState>();
+	if (State && (!Mode || !Mode->RequestCast(State, CastId)))
+	{
+		State->SetCastId(CastId);
+	}
+	ABCCharacter* Fresh = Ours->GetHomeCharacter();
+	Ours->Possess(Person);
+	if (Fresh && Fresh != Person)
+	{
+		Fresh->Destroy();
+	}
+	if (!Person->GetSeat().Vehicle)
+	{
+		// Their machine has to load this part of the map first.
+		Person->TeleportCharacter(Person->GetActorLocation(), Person->GetActorRotation());
+	}
+	return true;
+}
+
+bool UBCPartyComponent::IsHeld(const FString& Key) const
+{
+	return !Key.IsEmpty() && Held.ContainsByPredicate([&Key](const FHeld& Entry) { return Entry.Key == Key && Entry.Person.IsValid(); });
+}
+
+void UBCPartyComponent::ExtendHold(const FString& Key, float Seconds)
+{
+	for (FHeld& Entry : Held)
+	{
+		if (!Key.IsEmpty() && Entry.Key == Key)
+		{
+			Entry.Until = FMath::Max(Entry.Until, GetWorld()->GetTimeSeconds() + static_cast<double>(Seconds));
+		}
+	}
+}
+
+// ---------------------------------------------------------------- death
+
+void UBCPartyComponent::Respawn(APawn* Pawn, bool bCustody)
+{
+	ABCCharacter* Person = Cast<ABCCharacter>(Pawn);
+	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
+	if (!Person || !GetOwner()->HasAuthority())
+	{
+		return;
+	}
+
+	FVector Place = Person->GetActorLocation();
+	FName LocationId;
+	if (Person == Partner)
+	{
+		// The partner limps back to the player rather than waiting in another town.
+		if (const ABCPlayerController* Only = FindOnlyPlayer())
+		{
+			Place = Only->GetHomeCharacter()->GetActorLocation() - Only->GetHomeCharacter()->GetActorForwardVector() * 900.0;
+		}
+	}
+	else if (Data)
+	{
+		const FBCLocation* Best = nullptr;
+		if (bCustody)
+		{
+			Best = Data->FindNearestLocation(Place, TEXT("police"));
+		}
+		else
+		{
+			const FBCLocation* Hospital = Data->FindNearestLocation(Place, TEXT("hospital"));
+			const FBCLocation* Doctor = Data->FindNearestLocation(Place, TEXT("doctor"));
+			Best = !Hospital ? Doctor : !Doctor ? Hospital
+				: FVector::DistSquaredXY(Hospital->Position, Place) < FVector::DistSquaredXY(Doctor->Position, Place) ? Hospital : Doctor;
+		}
+		if (Best)
+		{
+			// In front of the building, everybody a step apart.
+			const int32 Number = FMath::Max(0, Data->GetCastIds().IndexOfByKey(Person->GetLook().CastId));
+			Place = Best->Position + FRotator(0.0, Number * 36.0, 0.0).Vector() * 1400.0;
+			LocationId = Best->Id;
+		}
+	}
+
+	Person->RestoreForRespawn();
+	Person->TeleportCharacter(Place, Person->GetActorRotation());
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		Events->Broadcast(BCCharacterTags::Respawned, nullptr, Person, Place, LocationId, bCustody ? 1.f : 0.f);
+	}
+}
+
+// ---------------------------------------------------------------- reading
+
+void UBCPartyComponent::GetParty(TArray<APawn*>& Out) const
+{
+	Out.Reset();
+	for (TActorIterator<ABCCharacter> It(GetWorld()); It; ++It)
+	{
+		if (It->IsPlayerSide())
+		{
+			Out.Add(*It);
+		}
+	}
+}
+
+APawn* UBCPartyComponent::GetPartner() const
+{
+	if (Partner)
+	{
+		return Partner;
+	}
+	// On clients: the one on our side without a player.
+	for (TActorIterator<ABCCharacter> It(GetWorld()); It; ++It)
+	{
+		if (It->IsPlayerSide() && !It->GetPlayerState() && !It->GetSeat().Vehicle)
+		{
+			return *It;
+		}
+	}
+	return nullptr;
+}

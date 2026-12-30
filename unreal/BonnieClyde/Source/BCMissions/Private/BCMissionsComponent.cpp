@@ -1,0 +1,1864 @@
+// What the server keeps: offers, givers, the next chapter, effects, clean-up, saves. What this machine shows is in BCMissionsView.cpp.
+
+#include "BCMissionsComponent.h"
+
+#include "BCDataSubsystem.h"
+#include "BCEncounterDirector.h"
+#include "BCEventSubsystem.h"
+#include "BCGameFramework.h"
+#include "BCLog.h"
+#include "BCMissionPlayerComponent.h"
+#include "BCMissionRun.h"
+#include "BCMissionSettings.h"
+#include "BCMissionWorld.h"
+#include "BCTestMap.h"
+#include "Dom/JsonObject.h"
+#include "Dom/JsonValue.h"
+#include "Engine/StaticMeshActor.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCLifeInterface.h"
+#include "Interfaces/BCVehiclesInterface.h"
+#include "Net/UnrealNetwork.h"
+#include "Policies/CondensedJsonPrintPolicy.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "Serialization/JsonWriter.h"
+
+namespace
+{
+	const FName GiverReason = TEXT("mission_giver");
+	constexpr double GiverWake = 9000.0;
+	constexpr double GiverSleep = 15000.0;
+}
+
+UBCMissionsComponent::UBCMissionsComponent()
+{
+	PrimaryComponentTick.bCanEverTick = true;
+	PrimaryComponentTick.TickInterval = 0.2f;
+	SetIsReplicatedByDefault(true);
+}
+
+UBCMissionsComponent* UBCMissionsComponent::Get(const UObject* WorldContext)
+{
+	const UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
+	const AGameStateBase* State = World ? World->GetGameState() : nullptr;
+	return State ? State->FindComponentByClass<UBCMissionsComponent>() : nullptr;
+}
+
+const FBCMissionLibrary& UBCMissionsComponent::GetLibrary() const
+{
+	if (!Library.IsValid())
+	{
+		UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
+		const TSharedPtr<FBCMissionLibrary> New = MakeShared<FBCMissionLibrary>();
+		if (!Data)
+		{
+			// Too early: answer with nothing and try again next time.
+			static const FBCMissionLibrary Empty;
+			return Empty;
+		}
+		New->Load([Data](FName Bucket) { return Data->GetBucket(Bucket); });
+		Library = New;
+	}
+	return *Library;
+}
+
+void UBCMissionsComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	// Changes a few times a minute at most.
+	DOREPLIFETIME(UBCMissionsComponent, Done);
+	DOREPLIFETIME(UBCMissionsComponent, Offers);
+	DOREPLIFETIME(UBCMissionsComponent, Next);
+	DOREPLIFETIME(UBCMissionsComponent, WaitCall);
+	DOREPLIFETIME(UBCMissionsComponent, Fame);
+	DOREPLIFETIME(UBCMissionsComponent, Sympathy);
+	DOREPLIFETIME(UBCMissionsComponent, Found);
+}
+
+bool UBCMissionsComponent::IsServer() const
+{
+	return GetOwner() && GetOwner()->HasAuthority();
+}
+
+void UBCMissionsComponent::BeginPlay()
+{
+	Super::BeginPlay();
+	GetLibrary();
+	if (UBCInteractionServiceBase* Interaction = UBCInteractionServiceBase::Get(this))
+	{
+		Interaction->RegisterProvider(this);
+	}
+	// Runs that arrived before the game state did.
+	for (TActorIterator<ABCMissionRun> It(GetWorld()); It; ++It)
+	{
+		RegisterRun(*It);
+		It->Refresh();
+	}
+	const bool bSlice = BCTestMap::IsSlice(GetWorld());
+	if (bSlice)
+	{
+		// Its marker is on the screen from the first moment.
+		Tracked = BCTestMap::GetSliceMission();
+	}
+	if (!IsServer())
+	{
+		return;
+	}
+	const FBCMissionDef* Only = bSlice ? GetLibrary().Find(BCTestMap::GetSliceMission()) : nullptr;
+	if (ABCGameState* State = Only ? GetWorld()->GetGameState<ABCGameState>() : nullptr)
+	{
+		// A Monday on which it can be had, a week late because the first one for Grapevine is the Fourth of July, at the hour it is written for.
+		const int32 First = FMath::Max(Only->AfterDay, 0) + 7;
+		State->SetClock(First + (6 - First % 7 + 7) % 7, Only->Setup.Hour >= 0.f ? Only->Setup.Hour : 9.f);
+		UE_LOG(LogBC, Display, TEXT("Slice: %s is offered by %s. The marker shows where."), *Only->Id.ToString(), *Only->GiverName);
+	}
+	Found.SetNumZeroed(FMath::DivideAndRoundUp(GetLibrary().GetCollectibles().Num(), 8));
+	Encounters = MakeShared<FBCEncounterDirector>(*this);
+	ChapterReady = GetWorld()->GetTimeSeconds() + UBCMissionSettings::Get().FirstSeconds;
+	Listen(TEXT("BC.Event.Combat"));
+	Listen(TEXT("BC.Event.Character"));
+	Listen(TEXT("BC.Event.Robbery"));
+	Listen(TEXT("BC.Event.Interaction"));
+	Listen(TEXT("BC.Event.Player.Left"));
+}
+
+void UBCMissionsComponent::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		for (const TPair<FGameplayTag, FDelegateHandle>& Pair : Listening)
+		{
+			Events->StopListening(Pair.Key, Pair.Value);
+		}
+	}
+	Listening.Reset();
+	if (UBCInteractionServiceBase* Interaction = UBCInteractionServiceBase::Get(this))
+	{
+		Interaction->UnregisterProvider(this);
+	}
+	Super::EndPlay(Reason);
+}
+
+void UBCMissionsComponent::Listen(const TCHAR* TagName)
+{
+	UBCEventSubsystem* Events = UBCEventSubsystem::Get(this);
+	const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(TagName, false);
+	if (Events && Tag.IsValid())
+	{
+		Listening.Emplace(Tag, Events->Listen(Tag, FBCEventDelegate::FDelegate::CreateUObject(this, &UBCMissionsComponent::OnEvent)));
+	}
+}
+
+void UBCMissionsComponent::Raise(const TCHAR* TagName, FName Name, float Amount, AActor* Instigator, const FVector& Position) const
+{
+	const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(TagName, false);
+	UBCEventSubsystem* Events = UBCEventSubsystem::Get(this);
+	if (Events && Tag.IsValid())
+	{
+		Events->Broadcast(Tag, Instigator, nullptr, Position, Name, Amount);
+	}
+}
+
+void UBCMissionsComponent::OnEvent(const FBCEvent& Event)
+{
+	if (Event.Id.GetTagName() == TEXT("BC.Event.Player.Left"))
+	{
+		if (APlayerState* Player = Cast<APlayerState>(Event.Instigator))
+		{
+			for (ABCMissionRun* Run : GetRuns())
+			{
+				Run->RemoveMember(Player);
+			}
+		}
+		return;
+	}
+	// A copy: what happens may end a run.
+	for (ABCMissionRun* Run : GetRuns())
+	{
+		if (IsValid(Run))
+		{
+			Run->HandleEvent(Event);
+		}
+	}
+}
+
+void UBCMissionsComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (IsServer() && Now >= NextSecond)
+	{
+		NextSecond = Now + 1.0;
+		ServerSecond();
+	}
+	if (GetNetMode() != NM_DedicatedServer && Now >= NextLocal)
+	{
+		if (Next.Id.IsNone())
+		{
+			// Asked again the next time a chapter is due.
+			AnsweredChapter = NAME_None;
+		}
+		NextLocal = Now + 0.4;
+		UpdateLocalCollectibles();
+	}
+}
+
+// ---------------------------------------------------------------- runs
+
+const TArray<ABCMissionRun*> UBCMissionsComponent::GetRuns() const
+{
+	TArray<ABCMissionRun*> Result;
+	for (ABCMissionRun* Run : Runs)
+	{
+		if (IsValid(Run))
+		{
+			Result.Add(Run);
+		}
+	}
+	return Result;
+}
+
+void UBCMissionsComponent::RegisterRun(ABCMissionRun* Run)
+{
+	Runs.AddUnique(Run);
+}
+
+void UBCMissionsComponent::UnregisterRun(ABCMissionRun* Run)
+{
+	Runs.Remove(Run);
+}
+
+ABCMissionRun* UBCMissionsComponent::FindRunOf(const APlayerState* Player) const
+{
+	ABCMissionRun* Encounter = nullptr;
+	for (ABCMissionRun* Run : Runs)
+	{
+		if (IsValid(Run) && !Run->IsOver() && Run->IsMember(Player))
+		{
+			const FBCMissionDef* Def = Run->GetDef();
+			if (Def && !Def->bEncounter)
+			{
+				return Run;
+			}
+			Encounter = Run;
+		}
+	}
+	return Encounter;
+}
+
+bool UBCMissionsComponent::IsRunning(FName Mission) const
+{
+	return Runs.ContainsByPredicate([Mission](const ABCMissionRun* Run) { return IsValid(Run) && !Run->IsOver() && Run->MissionId == Mission; });
+}
+
+bool UBCMissionsComponent::IsMissionActor(const AActor* Actor) const
+{
+	if (!Actor)
+	{
+		return false;
+	}
+	for (const ABCMissionRun* Run : Runs)
+	{
+		if (IsValid(Run) && Run->Owns(Actor))
+		{
+			return true;
+		}
+	}
+	return Givers.ContainsByPredicate([Actor](const FGiver& Giver) { return Giver.Actor == Actor; }) || Leftovers.ContainsByPredicate([Actor](const FLeftover& Item) { return Item.Actor == Actor; });
+}
+
+bool UBCMissionsComponent::HoldsPlace(FName Place) const
+{
+	return Runs.ContainsByPredicate([Place](const ABCMissionRun* Run) { return IsValid(Run) && Run->HoldsPlace(Place); });
+}
+
+bool UBCMissionsComponent::KeepsOpen(FName Place) const
+{
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	return State && State->Hour >= 7.f && State->Hour < 20.f && HoldsPlace(Place);
+}
+
+bool UBCMissionsComponent::WantsRobbery(FName Place) const
+{
+	return Runs.ContainsByPredicate([Place](const ABCMissionRun* Run) { return IsValid(Run) && Run->WantsRobbery(Place); });
+}
+
+ABCMissionRun* UBCMissionsComponent::StartRun(const FBCMissionDef& Def, APlayerState* Starter, const TArray<APlayerState*>& Crew, const FVector& Anchor, const FBCMissionCheckpoint* Saved)
+{
+	if (!IsServer() || !Starter || IsRunning(Def.Id))
+	{
+		return nullptr;
+	}
+	// An encounter gives way to a mission.
+	for (APlayerState* Player : Crew)
+	{
+		if (ABCMissionRun* Old = FindRunOf(Player))
+		{
+			const FBCMissionDef* OldDef = Old->GetDef();
+			if (OldDef && OldDef->bEncounter && !Def.bEncounter)
+			{
+				if (Old->Members.Num() > 1)
+				{
+					Old->RemoveMember(Player);
+				}
+				else
+				{
+					Old->GiveUp();
+				}
+			}
+			else
+			{
+				return nullptr;
+			}
+		}
+	}
+	ReleaseGivers(Def.Id);
+	FActorSpawnParameters Parameters;
+	Parameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	ABCMissionRun* Run = GetWorld()->SpawnActor<ABCMissionRun>(ABCMissionRun::StaticClass(), FTransform::Identity, Parameters);
+	if (Run)
+	{
+		Run->Begin(this, Def, ++LastSerial, Starter, Crew, Anchor, Saved);
+		UpdateOffers();
+	}
+	return Run;
+}
+
+bool UBCMissionsComponent::StartMission(FName MissionId, APlayerState* By)
+{
+	const FBCMissionDef* Def = GetLibrary().Find(MissionId);
+	const APawn* Person = BCMissionWorld::PersonOf(By);
+	FString Refusal;
+	if (!IsServer() || !Def || !Person || !IsAvailable(*Def, By, Refusal) || !Refusal.IsEmpty())
+	{
+		return false;
+	}
+	const ABCMissionRun* Mine = FindRunOf(By);
+	const FBCMissionDef* MineDef = Mine ? Mine->GetDef() : nullptr;
+	if (MineDef && !MineDef->bEncounter)
+	{
+		return false;
+	}
+	int32 Running = 0;
+	bool bStoryRuns = false;
+	for (const ABCMissionRun* Run : Runs)
+	{
+		const FBCMissionDef* Other = IsValid(Run) && !Run->IsOver() ? Run->GetDef() : nullptr;
+		Running += Other && !Other->bEncounter ? 1 : 0;
+		bStoryRuns |= Other && Other->bStory;
+	}
+	if (Running >= UBCMissionSettings::Get().MaxMissions || (Def->bStory && bStoryRuns))
+	{
+		return false;
+	}
+
+	TArray<APlayerState*> Crew = { By };
+	for (APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
+	{
+		const APawn* Friend = Player && Player != By && !Player->IsInactive() ? BCMissionWorld::PersonOf(Player) : nullptr;
+		const ABCMissionRun* Theirs = Friend ? FindRunOf(Player) : nullptr;
+		const FBCMissionDef* TheirDef = Theirs ? Theirs->GetDef() : nullptr;
+		if (!Friend || (TheirDef && !TheirDef->bEncounter))
+		{
+			continue;
+		}
+		// Nobody is pulled out of a chase, a cell or their own blood. They are invited, and can follow.
+		const IBCLawInterface* Law = IBCLawInterface::Get(this);
+		if (!BCMissionWorld::IsAble(Friend) || BCMissionWorld::HeatOf(Player) >= 1.f || (Law && Law->GetCustody(Player) != EBCCustody::Free))
+		{
+			continue;
+		}
+		// The story belongs to everybody; other work to those who are there.
+		if (Def->bStory || FVector::Dist(Friend->GetActorLocation(), Person->GetActorLocation()) < UBCMissionSettings::Get().StartRadius * 100.0)
+		{
+			Crew.Add(Player);
+		}
+	}
+	return StartRun(*Def, By, Crew, Person->GetActorLocation()) != nullptr;
+}
+
+bool UBCMissionsComponent::JoinRun(APlayerState* Player, int32 Serial)
+{
+	const ABCMissionRun* Old = FindRunOf(Player);
+	for (ABCMissionRun* Run : GetRuns())
+	{
+		if (Run->Serial == Serial && Run != Old && !Run->IsOver())
+		{
+			if (Old)
+			{
+				const FBCMissionDef* OldDef = Old->GetDef();
+				if (!OldDef || !OldDef->bEncounter)
+				{
+					return false;
+				}
+				const_cast<ABCMissionRun*>(Old)->RemoveMember(Player);
+			}
+			return Run->AddMember(Player);
+		}
+	}
+	return false;
+}
+
+bool UBCMissionsComponent::ClaimWorld(ABCMissionRun* Run)
+{
+	if (WorldOwner.IsValid() && WorldOwner != Run && !WorldOwner->IsOver())
+	{
+		return false;
+	}
+	WorldOwner = Run;
+	return true;
+}
+
+void UBCMissionsComponent::ReleaseWorld(ABCMissionRun* Run)
+{
+	if (WorldOwner == Run)
+	{
+		WorldOwner.Reset();
+	}
+}
+
+void UBCMissionsComponent::OnCheckpoint(ABCMissionRun* Run)
+{
+	// ExportSave asks the run for it; nothing to keep here. Only encounters are not worth remembering.
+	UE_LOG(LogBC, Verbose, TEXT("%s: checkpoint at stage %d"), *Run->MissionId.ToString(), Run->GetCheckpoint().Stage);
+}
+
+void UBCMissionsComponent::OnRunOver(ABCMissionRun* Run, bool bPassed)
+{
+	const FBCMissionDef* Def = Run->GetDef();
+	if (Def && Def->bEncounter && Encounters.IsValid())
+	{
+		Encounters->OnOver(*Run, bPassed);
+	}
+	else
+	{
+		ChapterReady = GetWorld()->GetTimeSeconds() + 12.0;
+		if (Def && !bPassed && Def->bStory)
+		{
+			// Given up: no nagging.
+			Postponed = Def->Id;
+			PostponedUntil = GetWorld()->GetTimeSeconds() + UBCMissionSettings::Get().PostponeSeconds;
+		}
+	}
+	UpdateOffers();
+}
+
+void UBCMissionsComponent::OweWeapons(const FBCOwedWeapons& Weapons)
+{
+	OwedWeapons.Add(Weapons);
+	PayWeapons();
+}
+
+void UBCMissionsComponent::PayWeapons()
+{
+	for (int32 Index = OwedWeapons.Num() - 1; Index >= 0; --Index)
+	{
+		const FBCOwedWeapons& Owed = OwedWeapons[Index];
+		IBCCombatantInterface* Combatant = nullptr;
+		for (TActorIterator<APawn> It(GetWorld()); It && !Combatant; ++It)
+		{
+			const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(*It);
+			if (!Person || !Person->IsPlayerSide() || Person->GetCastId() != Owed.CastId)
+			{
+				continue;
+			}
+			const APlayerState* Player = BCMissionWorld::PlayerOf(*It);
+			const ABCMissionRun* Run = Player ? FindRunOf(Player) : nullptr;
+			if (!Run || !Run->IsDisarmed())
+			{
+				Combatant = IBCCombatantInterface::Get(*It);
+			}
+		}
+		if (!Combatant)
+		{
+			continue;
+		}
+		// What they found meanwhile stays with them.
+		TArray<FBCLoadoutEntry> Loadout = Owed.Loadout;
+		TArray<FBCLoadoutEntry> Extra;
+		Combatant->GetLoadout(Extra);
+		for (const FBCLoadoutEntry& Entry : Extra)
+		{
+			FBCLoadoutEntry* Same = Loadout.FindByPredicate([&Entry](const FBCLoadoutEntry& Item) { return Item.Weapon == Entry.Weapon; });
+			if (Same)
+			{
+				Same->Reserve += Entry.Clip + Entry.Reserve;
+			}
+			else
+			{
+				Loadout.Add(Entry);
+			}
+		}
+		Combatant->SetLoadout(Loadout, Owed.Equipped);
+		OwedWeapons.RemoveAt(Index);
+	}
+}
+
+// ---------------------------------------------------------------- what missions change
+
+const FBCMissionRecord* UBCMissionsComponent::FindRecord(FName Id) const
+{
+	return Done.FindByPredicate([Id](const FBCMissionRecord& Record) { return Record.Id == Id; });
+}
+
+void UBCMissionsComponent::RecordDone(const FBCMissionDef& Def, FName Ending, uint8 Medals, float Seconds, APlayerState* Leader)
+{
+	if (Def.bEncounter)
+	{
+		return;
+	}
+	FBCMissionRecord* Record = Done.FindByPredicate([&Def](const FBCMissionRecord& Item) { return Item.Id == Def.Id; });
+	if (!Record)
+	{
+		Record = &Done.AddDefaulted_GetRef();
+		Record->Id = Def.Id;
+	}
+	Record->Ending = Ending;
+	Record->Medals |= Medals;
+	const uint16 Time = static_cast<uint16>(FMath::Clamp(Seconds, 1.f, 65535.f));
+	Record->BestSeconds = Record->BestSeconds == 0 ? Time : FMath::Min(Record->BestSeconds, Time);
+}
+
+int32 UBCMissionsComponent::ApplyEffects(const FBCEffectsDef& Effects, const TArray<TObjectPtr<APlayerState>>& Members, APlayerState* Leader)
+{
+	if (!IsServer())
+	{
+		return 0;
+	}
+	for (const TPair<FName, FString>& Pair : Effects.Flags)
+	{
+		SetFlag(Pair.Key, Pair.Value);
+	}
+	AddFame(Effects.Fame);
+	AddSympathy(Effects.Sympathy);
+
+	const int32 Heads = FMath::Max(1, Members.Num());
+	const double Factor = (1.0 + UBCMissionSettings::Get().ShareBonus * (Heads - 1)) / Heads;
+	const int64 Each = FMath::RoundToInt64(Effects.Money * 100.0 * (Effects.Money >= 0.0 ? Factor : 1.0 / Heads));
+	int32 Turn = 0;
+	for (APlayerState* Player : Members)
+	{
+		if (ABCPlayerState* Member = Cast<ABCPlayerState>(Player))
+		{
+			if (!Member->AddMoney(Each) && Each < 0)
+			{
+				// Not enough: everything they have.
+				Member->AddMoney(-Member->Money);
+			}
+		}
+		if (Effects.Heat != 0.f)
+		{
+			BCMissionWorld::SetHeat(Player, FMath::Clamp(BCMissionWorld::HeatOf(Player) + Effects.Heat, 0.f, 5.f));
+		}
+		if (IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(BCMissionWorld::PersonOf(Player)))
+		{
+			for (const FName Weapon : Effects.Weapons)
+			{
+				Combatant->GiveWeapon(Weapon, Weapon == TEXT("dynamite") || Weapon == TEXT("molotov") || Weapon == TEXT("tear_gas") ? 3 : 60, false);
+			}
+		}
+	}
+	for (const TPair<FName, int32>& Pair : Effects.Items)
+	{
+		// Handed round one by one.
+		for (int32 Index = 0; Members.Num() > 0 && Index < FMath::Min(Pair.Value, 50); ++Index)
+		{
+			BCMissionWorld::ChangeItem(Members[Turn++ % Members.Num()], Pair.Key, 1);
+		}
+	}
+	if (IBCLifeInterface* Life = IBCLifeInterface::Get(this))
+	{
+		for (const TPair<FName, float>& Pair : Effects.Opinions)
+		{
+			for (const APlayerState* Player : Members)
+			{
+				const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
+				if (Member)
+				{
+					Life->AddOpinion(Pair.Key, Member->CastId, Pair.Value);
+				}
+			}
+		}
+	}
+	for (const TPair<FName, TMap<FName, float>>& Pair : Effects.Places)
+	{
+		BCMissionWorld::ChangePlace(GetWorld(), Pair.Key, Pair.Value);
+	}
+	for (const FName Safehouse : Effects.Safehouses)
+	{
+		if (IBCEconomyInterface* Economy = IBCEconomyInterface::Get(this))
+		{
+			Economy->GiveSafehouse(Safehouse);
+		}
+		Raise(TEXT("BC.Event.Mission.Unlocked"), Safehouse, 0.f, Leader);
+	}
+	const APawn* Person = BCMissionWorld::PersonOf(Leader);
+	for (const FName Model : Effects.Vehicles)
+	{
+		UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this);
+		if (Vehicles && Person)
+		{
+			// It stands at the kerb, with the keys in it.
+			FVector Where = Person->GetActorLocation() + Person->GetActorRightVector() * 900.0;
+			float Yaw = 0.f;
+			BCMissionWorld::Ground(GetWorld(), Where, EBCPlaceSlot::Road, Yaw, true);
+			FBCVehicleSpawn Spawn;
+			Spawn.Model = Model;
+			Spawn.Transform = FTransform(FRotator(0.0, Yaw, 0.0), Where + FVector(0.0, 0.0, 30.0));
+			Spawn.Owner = TEXT("player");
+			Spawn.Fuel = 1.f;
+			Vehicles->SpawnVehicle(Spawn);
+		}
+		Raise(TEXT("BC.Event.Mission.Unlocked"), Model, 1.f, Leader);
+	}
+	return static_cast<int32>(FMath::Clamp<int64>(Each, -100000000, 100000000));
+}
+
+void UBCMissionsComponent::SetFlag(FName Flag, const FString& Value)
+{
+	if (!IsServer() || Flag.IsNone())
+	{
+		return;
+	}
+	if (Value.IsEmpty() || Value == TEXT("false"))
+	{
+		Flags.Remove(Flag);
+	}
+	else
+	{
+		Flags.Add(Flag, Value);
+	}
+}
+
+bool UBCMissionsComponent::IsFlagOn(FName Flag, const FString& Wanted) const
+{
+	const FString Value = Flags.FindRef(Flag);
+	const bool bOn = !Value.IsEmpty() && Value != TEXT("0");
+	if (Wanted.IsEmpty() || Wanted == TEXT("true"))
+	{
+		return bOn;
+	}
+	return Wanted == TEXT("false") ? !bOn : Value == Wanted;
+}
+
+void UBCMissionsComponent::AddFame(float Points)
+{
+	if (IsServer() && Points != 0.f)
+	{
+		Fame = FMath::Clamp(Fame + Points, 0.f, 100.f);
+		SendMood();
+	}
+}
+
+void UBCMissionsComponent::AddSympathy(float Points)
+{
+	if (IsServer() && Points != 0.f)
+	{
+		Sympathy = FMath::Clamp(Sympathy + Points, 0.f, 100.f);
+		SendMood();
+	}
+}
+
+void UBCMissionsComponent::SendMood()
+{
+	IBCAIService* AI = IBCAIService::Get(this);
+	const AGameStateBase* State = GetWorld()->GetGameState();
+	if (!AI || !State)
+	{
+		return;
+	}
+	float Heat = 0.f;
+	for (const APlayerState* Player : State->PlayerArray)
+	{
+		Heat = FMath::Max(Heat, BCMissionWorld::HeatOf(Player));
+	}
+	AI->SetPublicMood(Fame / 100.f, Sympathy / 100.f, FMath::CeilToInt32(Heat));
+}
+
+void UBCMissionsComponent::SetEncountersBlocked(FName Source, bool bBlocked)
+{
+	if (bBlocked)
+	{
+		EncounterBlocks.Add(Source);
+	}
+	else
+	{
+		EncounterBlocks.Remove(Source);
+	}
+}
+
+// ---------------------------------------------------------------- once a second
+
+void UBCMissionsComponent::ServerSecond()
+{
+	AddPlayerComponents();
+	UpdateCrews();
+	UpdateLeftovers();
+	UpdateOffers();
+	UpdateGivers();
+	UpdateChapter();
+	UpdateWait();
+	PayWeapons();
+	// A crew that is spread out goes on living while a chapter waits; a mission takes over from an encounter anyway.
+	if (EncounterBlocks.IsEmpty() && !BCTestMap::IsSlice(GetWorld()) && (Next.Id.IsNone() || BCMissionWorld::CountPlayers(GetWorld()) > 1))
+	{
+		Encounters->Update();
+	}
+}
+
+void UBCMissionsComponent::AddPlayerComponents()
+{
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		APlayerController* Player = It->Get();
+		if (Player && !Player->FindComponentByClass<UBCMissionPlayerComponent>())
+		{
+			UBCMissionPlayerComponent* Component = NewObject<UBCMissionPlayerComponent>(Player, TEXT("MissionPlayer"));
+			Component->RegisterComponent();
+		}
+	}
+}
+
+void UBCMissionsComponent::UpdateCrews()
+{
+	const AGameStateBase* State = GetWorld()->GetGameState();
+	for (APlayerState* Player : State->PlayerArray)
+	{
+		const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
+		if (!Member || Member->IsInactive() || !BCMissionWorld::PersonOf(Member))
+		{
+			continue;
+		}
+		const bool bNew = !KnownPlayers.Contains(TWeakObjectPtr<APlayerState>(Player));
+		if (bNew)
+		{
+			KnownPlayers.Add(TWeakObjectPtr<APlayerState>(Player));
+		}
+		if (FindRunOf(Player))
+		{
+			continue;
+		}
+		for (ABCMissionRun* Run : GetRuns())
+		{
+			const FBCMissionDef* Def = Run->GetDef();
+			if (!Def || Run->IsOver())
+			{
+				continue;
+			}
+			// Back after a lost line, or new in the game: straight into the work that is going on beside them.
+			const APawn* Person = BCMissionWorld::PersonOf(Player);
+			bool bBesideFriend = false;
+			for (const APlayerState* Other : Run->Members)
+			{
+				const APawn* Friend = BCMissionWorld::PersonOf(Other);
+				bBesideFriend |= Friend && Person && FVector::Dist(Friend->GetActorLocation(), Person->GetActorLocation()) < 8000.0;
+			}
+			if (Run->WantsBack(Member->CastId) || (bNew && !Def->bEncounter && (Def->bStory || bBesideFriend)))
+			{
+				Run->AddMember(Player);
+				break;
+			}
+		}
+	}
+
+	for (int32 Index = Resuming.Num() - 1; Index >= 0; --Index)
+	{
+		const FBCMissionDef* Def = GetLibrary().Find(Resuming[Index].Id);
+		const double Waited = GetWorld()->GetTimeSeconds() - Resuming[Index].Since;
+		// The crew it belongs to. If none of them comes back the story goes on with whoever is here, and other work is dropped.
+		const bool bAnybody = Resuming[Index].Crew.IsEmpty() || Waited > 90.0;
+		TArray<APlayerState*> Crew;
+		for (APlayerState* Player : State->PlayerArray)
+		{
+			const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
+			if (Member && !Member->IsInactive() && BCMissionWorld::PersonOf(Player) && (bAnybody || Resuming[Index].Crew.Contains(Member->CastId)))
+			{
+				Crew.Add(Player);
+			}
+		}
+		if (!Def || (Waited > 90.0 && !Def->bStory))
+		{
+			Resuming.RemoveAt(Index);
+		}
+		else if (Crew.Num() > 0)
+		{
+			const TSharedPtr<FBCMissionCheckpoint> Saved = Resuming[Index].Point;
+			Resuming.RemoveAt(Index);
+			StartRun(*Def, Crew[0], Crew, BCMissionWorld::PersonOf(Crew[0])->GetActorLocation(), Saved.Get());
+		}
+	}
+}
+
+void UBCMissionsComponent::AddLeftover(AActor* Actor)
+{
+	if (Actor && !Leftovers.ContainsByPredicate([Actor](const FLeftover& Item) { return Item.Actor == Actor; }))
+	{
+		FLeftover& Item = Leftovers.AddDefaulted_GetRef();
+		Item.Actor = Actor;
+		Item.Since = GetWorld()->GetTimeSeconds();
+	}
+}
+
+void UBCMissionsComponent::UpdateLeftovers()
+{
+	const UBCMissionSettings& Settings = UBCMissionSettings::Get();
+	const double Now = GetWorld()->GetTimeSeconds();
+	for (int32 Index = Leftovers.Num() - 1; Index >= 0; --Index)
+	{
+		AActor* Actor = Leftovers[Index].Actor.Get();
+		if (!Actor)
+		{
+			Leftovers.RemoveAt(Index);
+			continue;
+		}
+		if (const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Actor))
+		{
+			bool bUsed = false;
+			for (int32 Seat = 0; Seat < Car->GetNumSeats(); ++Seat)
+			{
+				bUsed |= BCMissionWorld::PlayerOf(Car->GetOccupant(Seat)) != nullptr;
+			}
+			if (bUsed)
+			{
+				// A player drives it: it is theirs now.
+				Leftovers.RemoveAt(Index);
+				continue;
+			}
+		}
+		const double Distance = BCMissionWorld::DistanceToPlayers(GetWorld(), Actor->GetActorLocation());
+		const bool bFar = Distance > Settings.CleanDistance * 100.0 && !BCMissionWorld::IsSeen(GetWorld(), Actor->GetActorLocation());
+		const bool bOld = Now - Leftovers[Index].Since > Settings.CleanSeconds && Distance > 2500.0 && !BCMissionWorld::IsSeen(GetWorld(), Actor->GetActorLocation());
+		if (bFar || bOld)
+		{
+			if (const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Actor))
+			{
+				// People inside go with it.
+				for (int32 Seat = 0; Seat < Car->GetNumSeats(); ++Seat)
+				{
+					if (APawn* Rider = Car->GetOccupant(Seat))
+					{
+						Rider->Destroy();
+					}
+				}
+			}
+			Leftovers.RemoveAt(Index);
+			Actor->Destroy();
+		}
+	}
+}
+
+// ---------------------------------------------------------------- offers
+
+bool UBCMissionsComponent::IsStillHere(const FBCMissionDef& Def) const
+{
+	// Work with one of the gang does not lapse with the calendar while that person is alive in this playthrough. It ends with the chapter in which they are lost.
+	static const TPair<const TCHAR*, const TCHAR*> LostIn[] = {
+		TPair<const TCHAR*, const TCHAR*>(TEXT("sm_gang_ray_"), TEXT("st_10_red_beans")),
+		TPair<const TCHAR*, const TCHAR*>(TEXT("sm_gang_wd_"), TEXT("st_24_cumies_birthday")),
+		TPair<const TCHAR*, const TCHAR*>(TEXT("sm_gang_buck_"), TEXT("st_23_dexfield_park")),
+		TPair<const TCHAR*, const TCHAR*>(TEXT("sm_gang_blanche_"), TEXT("st_23_dexfield_park")),
+		TPair<const TCHAR*, const TCHAR*>(TEXT("sm_gang_third_july"), TEXT("st_23_dexfield_park")) };
+	const FString Id = Def.Id.ToString();
+	for (const TPair<const TCHAR*, const TCHAR*>& Entry : LostIn)
+	{
+		if (Id.StartsWith(Entry.Key))
+		{
+			return !IsMissionDone(Entry.Value);
+		}
+	}
+	return false;
+}
+
+bool UBCMissionsComponent::IsMissionHour(const FBCMissionDef& Def) const
+{
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	return Def.bEncounter || Def.Setup.Hour < 0.f || !State || FMath::Abs(BCMissionWorld::HoursApart(State->Hour, Def.Setup.Hour)) <= 3.f;
+}
+
+int32 UBCMissionsComponent::GetNextStoryDay() const
+{
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	int32 Best = INDEX_NONE;
+	for (const TSharedPtr<FBCMissionDef>& Def : GetLibrary().GetMissions())
+	{
+		if (State && Def->bStory && !IsMissionDone(Def->Id) && Def->AfterDay > State->Day && HasGrounds(*Def) && (Best == INDEX_NONE || Def->AfterDay < Best))
+		{
+			Best = Def->AfterDay;
+		}
+	}
+	return Best;
+}
+
+bool UBCMissionsComponent::HasGrounds(const FBCMissionDef& Def) const
+{
+	for (const FName Mission : Def.NeedMissions)
+	{
+		if (!IsMissionDone(Mission))
+		{
+			return false;
+		}
+	}
+	for (const TPair<FName, FString>& Pair : Def.NeedFlags)
+	{
+		if (!IsFlagOn(Pair.Key, Pair.Value))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+void UBCMissionsComponent::CallWait(FName Mission, APlayerState* By)
+{
+	const FBCMissionDef* Def = GetLibrary().Find(Mission);
+	const AGameStateBase* State = GetWorld()->GetGameState();
+	if (!Def || !By || !State || !WaitCall.Mission.IsNone())
+	{
+		return;
+	}
+	WaitCall = FBCWaitCall();
+	WaitCall.Mission = Mission;
+	WaitCall.Hour = Def->Setup.Hour;
+	WaitCall.Serial = static_cast<uint16>(++LastSerial);
+	WaitCall.By = By;
+	WaitCall.Agreed.Add(By);
+	WaitCall.End = static_cast<float>(State->GetServerWorldTimeSeconds()) + 30.f;
+	UpdateWait();
+}
+
+void UBCMissionsComponent::AnswerWait(APlayerState* Player, int32 Serial, bool bAgree)
+{
+	if (WaitCall.Mission.IsNone() || Serial != WaitCall.Serial || !Player)
+	{
+		return;
+	}
+	if (!bAgree)
+	{
+		// One who is busy is enough: it is their day as well.
+		WaitCall = FBCWaitCall();
+		return;
+	}
+	WaitCall.Agreed.AddUnique(Player);
+	UpdateWait();
+}
+
+void UBCMissionsComponent::UpdateWait()
+{
+	const AGameStateBase* State = GetWorld()->GetGameState();
+	if (WaitCall.Mission.IsNone() || !State)
+	{
+		return;
+	}
+	bool bAll = true;
+	for (const APlayerState* Player : State->PlayerArray)
+	{
+		bAll &= !Player || Player->IsInactive() || !BCMissionWorld::PersonOf(Player) || WaitCall.Agreed.Contains(Player);
+	}
+	if (bAll)
+	{
+		const FBCWaitCall Call = WaitCall;
+		WaitCall = FBCWaitCall();
+		if (const FBCMissionDef* Def = GetLibrary().Find(Call.Mission); Def && !IsMissionHour(*Def))
+		{
+			BCMissionWorld::PassTimeTo(GetWorld(), Call.Hour);
+		}
+		StartMission(Call.Mission, Call.By);
+	}
+	else if (State->GetServerWorldTimeSeconds() > WaitCall.End || !IsValid(WaitCall.By))
+	{
+		WaitCall = FBCWaitCall();
+	}
+}
+
+bool UBCMissionsComponent::IsAvailable(const FBCMissionDef& Def, const APlayerState* For, FString& OutRefusal) const
+{
+	OutRefusal.Reset();
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	if ((!Def.bEncounter && IsMissionDone(Def.Id)) || IsRunning(Def.Id) || !State)
+	{
+		return false;
+	}
+	for (const FName Mission : Def.NeedMissions)
+	{
+		if (!IsMissionDone(Mission))
+		{
+			return false;
+		}
+	}
+	for (const TPair<FName, FString>& Pair : Def.NeedFlags)
+	{
+		if (!IsFlagOn(Pair.Key, Pair.Value))
+		{
+			return false;
+		}
+	}
+	if ((Def.AfterDay >= 0 && State->Day < Def.AfterDay) || (Def.BeforeDay >= 0 && State->Day > Def.BeforeDay && !IsStillHere(Def)))
+	{
+		return false;
+	}
+	float Heat = 0.f;
+	int32 Players = 0;
+	bool bWanted = Def.NeedCast.IsEmpty();
+	for (const APlayerState* Player : State->PlayerArray)
+	{
+		if (Player && !Player->IsInactive())
+		{
+			++Players;
+			Heat = FMath::Max(Heat, BCMissionWorld::HeatOf(Player));
+			const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
+			bWanted |= Member && Def.NeedCast.Contains(Member->CastId);
+		}
+	}
+	if (For && Players > 1)
+	{
+		Heat = BCMissionWorld::HeatOf(For);
+	}
+	if (!bWanted && Players == 1)
+	{
+		TArray<APawn*> Partners;
+		BCMissionWorld::GetPartners(GetWorld(), Partners);
+		for (const APawn* Partner : Partners)
+		{
+			const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Partner);
+			bWanted |= Person && Def.NeedCast.Contains(Person->GetCastId());
+		}
+	}
+	if (!bWanted)
+	{
+		OutRefusal = FString::Printf(TEXT("This is a matter for %s."), *BCMissionWorld::NiceName(Def.NeedCast[0]));
+	}
+	else if (Def.HeatMax >= 0.f && Heat > Def.HeatMax)
+	{
+		OutRefusal = TEXT("Not with the law on your heels.");
+	}
+	else if (!Def.NeedCharacter.IsNone() && Players == 1 && For)
+	{
+		const ABCPlayerState* Player = Cast<ABCPlayerState>(For);
+		if (Player && Player->CastId != Def.NeedCharacter)
+		{
+			OutRefusal = FString::Printf(TEXT("They want to talk to %s."), *BCMissionWorld::NiceName(Def.NeedCharacter));
+		}
+	}
+	return true;
+}
+
+FVector UBCMissionsComponent::GiverPlace(const FBCMissionDef& Def) const
+{
+	if (Def.bHasGiver && Def.GiverAt.IsSet())
+	{
+		return BCMissionWorld::PlaceToWorld(GetWorld(), Def.GiverAt, FVector::ZeroVector);
+	}
+	if (Def.Setup.Teleport.IsSet())
+	{
+		return BCMissionWorld::PlaceToWorld(GetWorld(), Def.Setup.Teleport, FVector::ZeroVector);
+	}
+	for (const FBCStageDef& Stage : Def.Stages)
+	{
+		if (Stage.At.Kind == FBCPlaceDef::EKind::Location || Stage.At.Kind == FBCPlaceDef::EKind::Point)
+		{
+			return BCMissionWorld::PlaceToWorld(GetWorld(), Stage.At, FVector::ZeroVector);
+		}
+	}
+	return FVector::ZeroVector;
+}
+
+AActor* UBCMissionsComponent::FindGiver(FName Mission) const
+{
+	const FGiver* Giver = Givers.FindByPredicate([Mission](const FGiver& Item) { return Item.Mission == Mission; });
+	return Giver ? Giver->Actor.Get() : nullptr;
+}
+
+void UBCMissionsComponent::UpdateOffers()
+{
+	TArray<FBCMissionOffer> New;
+	TSet<FName> Busy;
+	const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
+	// The story first, then the side missions in the order of the files.
+	TArray<const FBCMissionDef*> Ordered;
+	for (const bool bStory : { true, false })
+	{
+		for (const TSharedPtr<FBCMissionDef>& Def : GetLibrary().GetMissions())
+		{
+			if (Def->bStory == bStory)
+			{
+				Ordered.Add(Def.Get());
+			}
+		}
+	}
+	const FName SliceMission = BCTestMap::IsSlice(GetWorld()) ? BCTestMap::GetSliceMission() : NAME_None;
+	for (const FBCMissionDef* Def : Ordered)
+	{
+		if (!SliceMission.IsNone() && Def->Id != SliceMission)
+		{
+			continue;
+		}
+		FString Refusal;
+		const bool bWaiting = Def->bAuto && Def->Id == Postponed;
+		if ((!Def->bHasGiver && !bWaiting) || !IsAvailable(*Def, nullptr, Refusal))
+		{
+			continue;
+		}
+		// One matter at a time with each person.
+		const FName Who = !Def->GiverResident.IsNone() ? Def->GiverResident : FName(*Def->GiverName);
+		if (Def->bHasGiver)
+		{
+			if (Busy.Contains(Who) || (Life && !Def->GiverResident.IsNone() && Life->IsResidentDead(Def->GiverResident)))
+			{
+				continue;
+			}
+			Busy.Add(Who);
+		}
+		FBCMissionOffer& Offer = New.AddDefaulted_GetRef();
+		Offer.Id = Def->Id;
+		Offer.Refusal = Refusal;
+		Offer.Giver = FindGiver(Def->Id);
+		Offer.Position = Offer.Giver ? Offer.Giver->GetActorLocation() : GiverPlace(*Def);
+	}
+	bool bSame = New.Num() == Offers.Num();
+	for (int32 Index = 0; bSame && Index < New.Num(); ++Index)
+	{
+		const FBCMissionOffer& Old = Offers[Index];
+		bSame = Old.Id == New[Index].Id && Old.Giver == New[Index].Giver && Old.Refusal == New[Index].Refusal && FVector::DistSquared(Old.Position, New[Index].Position) < FMath::Square(200.0);
+	}
+	if (!bSame)
+	{
+		Offers = MoveTemp(New);
+	}
+}
+
+void UBCMissionsComponent::ReleaseGiver(FGiver& Giver)
+{
+	AActor* Actor = Giver.Actor.Get();
+	if (!Giver.Resident.IsNone())
+	{
+		if (IBCLifeInterface* Life = IBCLifeInterface::Get(this))
+		{
+			if (Actor)
+			{
+				if (IBCAIPerson* Mind = Cast<IBCAIPerson>(Actor))
+				{
+					Mind->ReleaseCommand();
+				}
+			}
+			Life->ReturnResident(Giver.Resident, GiverReason);
+		}
+	}
+	else if (Actor)
+	{
+		if (BCMissionWorld::IsSeen(GetWorld(), Actor->GetActorLocation()))
+		{
+			AddLeftover(Actor);
+		}
+		else
+		{
+			Actor->Destroy();
+		}
+	}
+	Giver.Actor.Reset();
+}
+
+void UBCMissionsComponent::ReleaseGivers(FName Mission)
+{
+	for (int32 Index = Givers.Num() - 1; Index >= 0; --Index)
+	{
+		if (Givers[Index].Mission == Mission)
+		{
+			// The mission brings its own people: a stranger would stand there twice.
+			if (Givers[Index].Resident.IsNone() && Givers[Index].Actor.IsValid())
+			{
+				Givers[Index].Actor->Destroy();
+			}
+			else
+			{
+				ReleaseGiver(Givers[Index]);
+			}
+			Givers.RemoveAt(Index);
+		}
+	}
+}
+
+void UBCMissionsComponent::UpdateGivers()
+{
+	for (int32 Index = Givers.Num() - 1; Index >= 0; --Index)
+	{
+		FGiver& Giver = Givers[Index];
+		const bool bOffered = Offers.ContainsByPredicate([&Giver](const FBCMissionOffer& Offer) { return Offer.Id == Giver.Mission; });
+		const AActor* Actor = Giver.Actor.Get();
+		if (!bOffered || !Actor || BCMissionWorld::IsDead(Actor) || BCMissionWorld::DistanceToPlayers(GetWorld(), Actor->GetActorLocation()) > GiverSleep)
+		{
+			ReleaseGiver(Giver);
+			Givers.RemoveAt(Index);
+		}
+	}
+	int32 Made = 0;
+	for (const FBCMissionOffer& Offer : Offers)
+	{
+		const FBCMissionDef* Def = GetLibrary().Find(Offer.Id);
+		if (Made > 0 || !Def || !Def->bHasGiver || FindGiver(Offer.Id))
+		{
+			continue;
+		}
+		FVector Where = GiverPlace(*Def);
+		if (BCMissionWorld::DistanceToPlayers(GetWorld(), Where) > GiverWake)
+		{
+			continue;
+		}
+		float Yaw = 0.f;
+		if (!BCMissionWorld::Ground(GetWorld(), Where, Def->GiverAt.Slot, Yaw, false))
+		{
+			continue;
+		}
+		Where = BCMissionWorld::FreeSpot(GetWorld(), Where, nullptr);
+		FGiver Giver;
+		Giver.Mission = Def->Id;
+		IBCLifeInterface* Life = IBCLifeInterface::Get(this);
+		if (Life && !Def->GiverResident.IsNone() && Life->IsResident(Def->GiverResident))
+		{
+			APawn* Resident = Life->BorrowResident(Def->GiverResident, GiverReason, FTransform(FRotator(0.0, Yaw, 0.0), Where));
+			if (!Resident)
+			{
+				continue;
+			}
+			Giver.Resident = Def->GiverResident;
+			Giver.Actor = Resident;
+			if (FVector::Dist2D(Resident->GetActorLocation(), Where) > 1500.0)
+			{
+				if (IBCAIPerson* Mind = Cast<IBCAIPerson>(Resident))
+				{
+					Mind->CommandMove(Where, false, TFunction<void(bool)>());
+				}
+			}
+		}
+		else if (IBCAIService* AI = IBCAIService::Get(this))
+		{
+			FBCAISpawn Spawn;
+			Spawn.Transform = FTransform(FRotator(0.0, Yaw, 0.0), Where);
+			Spawn.Look = Def->GiverPreset;
+			Spawn.Name = Def->GiverName;
+			Spawn.Id = FName(*(TEXT("giver_") + Def->Id.ToString()));
+			Spawn.Seed = static_cast<int32>(GetTypeHash(Def->GiverName) & 0x7fffffff) | 1;
+			Spawn.bEssential = true;
+			Giver.Actor = AI->SpawnNPC(Spawn);
+		}
+		if (Giver.Actor.IsValid())
+		{
+			Givers.Add(Giver);
+			++Made;
+		}
+	}
+	if (Made > 0)
+	{
+		UpdateOffers();
+	}
+}
+
+bool UBCMissionsComponent::AcceptOffer(APlayerState* Player, FName Id)
+{
+	const FBCMissionOffer* Offer = Offers.FindByPredicate([Id](const FBCMissionOffer& Item) { return Item.Id == Id; });
+	const APawn* Person = BCMissionWorld::PersonOf(Player);
+	if (!Offer || !Person || !Offer->Refusal.IsEmpty() || !BCMissionWorld::IsAble(Person))
+	{
+		return false;
+	}
+	// The one who gives it, or the place where a postponed chapter waits.
+	const double Reach = Offer->Giver ? 800.0 : 2500.0;
+	const FVector Where = Offer->Giver ? Offer->Giver->GetActorLocation() : FVector(Offer->Position);
+	if (FVector::Dist2D(Person->GetActorLocation(), Where) > Reach)
+	{
+		return false;
+	}
+	const FBCMissionDef* Def = GetLibrary().Find(Id);
+	if (Def && !IsMissionHour(*Def))
+	{
+		// Too early or too late. They said they would wait here: with others on the server everybody has to agree.
+		CallWait(Id, Player);
+		return true;
+	}
+	return StartMission(Id, Player);
+}
+
+void UBCMissionsComponent::UpdateChapter()
+{
+	if (BCTestMap::IsSlice(GetWorld()))
+	{
+		// The story needs the whole country.
+		return;
+	}
+	const double Now = GetWorld()->GetTimeSeconds();
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	APlayerState* First = nullptr;
+	int32 Present = 0;
+	int32 Calm = 0;
+	bool bStoryRuns = false;
+	for (APlayerState* Player : State->PlayerArray)
+	{
+		const APawn* Person = Player && !Player->IsInactive() ? BCMissionWorld::PersonOf(Player) : nullptr;
+		if (!Person)
+		{
+			continue;
+		}
+		++Present;
+		const ABCMissionRun* Run = FindRunOf(Player);
+		const FBCMissionDef* RunDef = Run ? Run->GetDef() : nullptr;
+		bStoryRuns |= RunDef && RunDef->bStory;
+		if (BCMissionWorld::IsAble(Person) && BCMissionWorld::HeatOf(Player) < 1.f && !Run)
+		{
+			++Calm;
+			First = First ? First : Player;
+		}
+	}
+	// Half of them is enough: with six people in six places somebody is always in trouble.
+	const bool bCalm = Resuming.IsEmpty() && !bStoryRuns && Calm > 0 && Calm * 2 >= Present;
+
+	if (!Next.Id.IsNone())
+	{
+		const FBCMissionDef* Def = GetLibrary().Find(Next.Id);
+		FString Refusal;
+		if (!Def || !bCalm || !First || !IsAvailable(*Def, First, Refusal))
+		{
+			// Something came up. It waits for quieter times.
+			Next = FBCNextChapter();
+			ChapterReady = Now + 30.0;
+			return;
+		}
+		int32 Later = 0;
+		int32 Players = 0;
+		for (const APlayerState* Player : State->PlayerArray)
+		{
+			Players += Player && !Player->IsInactive() ? 1 : 0;
+			Later += Next.Later.Contains(Player) ? 1 : 0;
+		}
+		if (Later * 2 >= Players && Later > 0)
+		{
+			Postponed = Next.Id;
+			PostponedUntil = Now + UBCMissionSettings::Get().PostponeSeconds;
+			Next = FBCNextChapter();
+			UpdateOffers();
+			return;
+		}
+		if (State->GetServerWorldTimeSeconds() >= Next.Start)
+		{
+			const FName Id = Next.Id;
+			const bool bAllReady = Next.Ready.Num() >= Players;
+			Next = FBCNextChapter();
+			Postponed = NAME_None;
+			// The very first scene opens the game, whatever the clock says.
+			if (!IsMissionHour(*Def) && !Done.IsEmpty())
+			{
+				if (!bAllReady)
+				{
+					// Nobody wants to wait for the hour. It comes back when the hour has come, or after a while.
+					Postponed = Id;
+					PostponedUntil = Now + UBCMissionSettings::Get().PostponeSeconds;
+					bPostponedForHour = true;
+					UpdateOffers();
+					return;
+				}
+				BCMissionWorld::PassTimeTo(GetWorld(), Def->Setup.Hour);
+			}
+			if (!StartMission(Id, First))
+			{
+				ChapterReady = Now + 30.0;
+			}
+		}
+		return;
+	}
+	if (!bCalm || !First || Now < ChapterReady)
+	{
+		return;
+	}
+	for (const TSharedPtr<FBCMissionDef>& Def : GetLibrary().GetMissions())
+	{
+		FString Refusal;
+		const bool bHourCame = bPostponedForHour && IsMissionHour(*Def);
+		if (!Def->bAuto || (Def->Id == Postponed && Now < PostponedUntil && !bHourCame) || !IsAvailable(*Def, First, Refusal) || !Refusal.IsEmpty())
+		{
+			continue;
+		}
+		bPostponedForHour = false;
+		Next.Id = Def->Id;
+		Next.Later.Reset();
+		Next.Ready.Reset();
+		// The very first scene is the beginning of the game: nobody has to be asked.
+		Next.Start = static_cast<float>(State->GetServerWorldTimeSeconds()) + (Done.IsEmpty() ? 1.f : UBCMissionSettings::Get().ChainSeconds);
+		return;
+	}
+}
+
+void UBCMissionsComponent::AnswerChapter(APlayerState* Player, bool bNow)
+{
+	if (Next.Id.IsNone() || !Player)
+	{
+		return;
+	}
+	if (bNow)
+	{
+		Next.Later.Remove(Player);
+		Next.Ready.AddUnique(Player);
+		// Only when everybody has said so; otherwise the time runs on.
+		bool bAll = true;
+		for (const APlayerState* Other : GetWorld()->GetGameState()->PlayerArray)
+		{
+			bAll &= !Other || Other->IsInactive() || !BCMissionWorld::PersonOf(Other) || Next.Ready.Contains(Other);
+		}
+		if (bAll)
+		{
+			Next.Start = static_cast<float>(GetWorld()->GetGameState()->GetServerWorldTimeSeconds());
+		}
+	}
+	else
+	{
+		Next.Ready.Remove(Player);
+		Next.Later.AddUnique(Player);
+	}
+}
+
+// ---------------------------------------------------------------- collectibles
+
+void UBCMissionsComponent::MarkFound(int32 Index)
+{
+	if (!Found.IsValidIndex(Index / 8))
+	{
+		Found.SetNumZeroed(Index / 8 + 1);
+	}
+	Found[Index / 8] |= static_cast<uint8>(1 << (Index % 8));
+}
+
+void UBCMissionsComponent::Collect(APlayerState* Player, int32 Index)
+{
+	const TArray<FBCCollectibleDef>& All = GetLibrary().GetCollectibles();
+	const APawn* Person = BCMissionWorld::PersonOf(Player);
+	if (!Person || !All.IsValidIndex(Index) || IsFound(Index))
+	{
+		return;
+	}
+	const FBCCollectibleDef& Def = All[Index];
+	FVector Where = BCMissionWorld::PlaceToWorld(GetWorld(), Def.At, FVector::ZeroVector);
+	float Yaw = 0.f;
+	BCMissionWorld::Ground(GetWorld(), Where, Def.At.Slot, Yaw, false);
+	if (FVector::Dist2D(Person->GetActorLocation(), Where) > 450.0 || FMath::Abs(Person->GetActorLocation().Z - Where.Z) > 600.0)
+	{
+		return;
+	}
+	MarkFound(Index);
+	const TArray<TObjectPtr<APlayerState>> Finder = { Player };
+	ApplyEffects(Def.Reward, Finder, Player);
+
+	// The last one of a set is worth something to everybody.
+	bool bWhole = true;
+	int32 Size = 0;
+	for (int32 Other = 0; Other < All.Num(); ++Other)
+	{
+		if (All[Other].Set == Def.Set)
+		{
+			++Size;
+			bWhole &= IsFound(Other);
+		}
+	}
+	if (bWhole)
+	{
+		FBCEffectsDef Prize;
+		Prize.Money = Size * 6.0;
+		Prize.Fame = 3.f;
+		Prize.Sympathy = 4.f;
+		Prize.Flags.Add(FName(*(TEXT("set_") + Def.Set.ToString())), TEXT("true"));
+		TArray<TObjectPtr<APlayerState>> Everybody;
+		for (APlayerState* Friend : GetWorld()->GetGameState()->PlayerArray)
+		{
+			if (Friend && !Friend->IsInactive())
+			{
+				Everybody.Add(Friend);
+			}
+		}
+		ApplyEffects(Prize, Everybody, Player);
+	}
+	OnRep_Found();
+}
+
+// ---------------------------------------------------------------- saves
+
+FString UBCMissionsComponent::ExportSave() const
+{
+	const TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
+
+	FBCEffectsDef FlagsOnly;
+	FlagsOnly.Flags = Flags;
+	Root->SetObjectField(TEXT("state"), FlagsOnly.ToJson());
+	Root->SetNumberField(TEXT("fame"), Fame);
+	Root->SetNumberField(TEXT("sympathy"), Sympathy);
+	Root->SetStringField(TEXT("postponed"), Postponed.ToString());
+
+	TArray<TSharedPtr<FJsonValue>> DoneValues;
+	for (const FBCMissionRecord& Record : Done)
+	{
+		const TSharedRef<FJsonObject> Object = MakeShared<FJsonObject>();
+		Object->SetStringField(TEXT("id"), Record.Id.ToString());
+		Object->SetStringField(TEXT("ending"), Record.Ending.ToString());
+		Object->SetNumberField(TEXT("medals"), Record.Medals);
+		Object->SetNumberField(TEXT("best"), Record.BestSeconds);
+		DoneValues.Add(MakeShared<FJsonValueObject>(Object));
+	}
+	Root->SetArrayField(TEXT("done"), DoneValues);
+
+	// By name: the next version may have more of them.
+	TArray<TSharedPtr<FJsonValue>> FoundValues;
+	const TArray<FBCCollectibleDef>& All = GetLibrary().GetCollectibles();
+	for (int32 Index = 0; Index < All.Num(); ++Index)
+	{
+		if (IsFound(Index))
+		{
+			FoundValues.Add(MakeShared<FJsonValueString>(All[Index].Id.ToString()));
+		}
+	}
+	Root->SetArrayField(TEXT("found"), FoundValues);
+
+	if (Encounters.IsValid())
+	{
+		const TSharedRef<FJsonObject> Met = MakeShared<FJsonObject>();
+		TArray<FName> Keys;
+		Encounters->Last.GetKeys(Keys);
+		Keys.Sort(FNameLexicalLess());
+		for (const FName Key : Keys)
+		{
+			Met->SetNumberField(Key.ToString(), FMath::RoundToDouble(Encounters->Last[Key]));
+		}
+		Root->SetObjectField(TEXT("encounters"), Met);
+	}
+
+	TArray<FBCOwedWeapons> Owed = OwedWeapons;
+	for (const ABCMissionRun* Run : Runs)
+	{
+		if (IsValid(Run))
+		{
+			Run->GetTakenWeapons(Owed);
+		}
+	}
+	TArray<TSharedPtr<FJsonValue>> OwedValues;
+	for (const FBCOwedWeapons& Weapons : Owed)
+	{
+		const TSharedRef<FJsonObject> Object = MakeShared<FJsonObject>();
+		Object->SetStringField(TEXT("cast"), Weapons.CastId.ToString());
+		Object->SetStringField(TEXT("equipped"), Weapons.Equipped.ToString());
+		TArray<TSharedPtr<FJsonValue>> Guns;
+		for (const FBCLoadoutEntry& Gun : Weapons.Loadout)
+		{
+			const TSharedRef<FJsonObject> GunObject = MakeShared<FJsonObject>();
+			GunObject->SetStringField(TEXT("id"), Gun.Weapon.ToString());
+			GunObject->SetNumberField(TEXT("clip"), Gun.Clip);
+			GunObject->SetNumberField(TEXT("reserve"), Gun.Reserve);
+			GunObject->SetNumberField(TEXT("mods"), Gun.Mods);
+			Guns.Add(MakeShared<FJsonValueObject>(GunObject));
+		}
+		Object->SetArrayField(TEXT("guns"), Guns);
+		OwedValues.Add(MakeShared<FJsonValueObject>(Object));
+	}
+	Root->SetArrayField(TEXT("owed"), OwedValues);
+
+	TArray<TSharedPtr<FJsonValue>> RunValues;
+	for (const ABCMissionRun* Run : Runs)
+	{
+		const FBCMissionDef* Def = IsValid(Run) && !Run->IsOver() && Run->Phase != EBCRunPhase::Passed ? Run->GetDef() : nullptr;
+		if (!Def || Def->bEncounter || !Run->GetCheckpoint().bValid)
+		{
+			continue;
+		}
+		const FBCMissionCheckpoint& Point = Run->GetCheckpoint();
+		const TSharedRef<FJsonObject> Object = MakeShared<FJsonObject>();
+		Object->SetStringField(TEXT("id"), Def->Id.ToString());
+		Object->SetNumberField(TEXT("stage"), Point.Stage);
+		// If the files change between versions the number may point elsewhere: then the mission starts again.
+		Object->SetNumberField(TEXT("stages"), Def->Stages.Num());
+		Object->SetObjectField(TEXT("pending"), Point.Pending.ToJson());
+		Object->SetStringField(TEXT("ending"), Point.Ending.ToString());
+		Object->SetStringField(TEXT("endingText"), Point.EndingText);
+		Object->SetStringField(TEXT("music"), Point.Music.ToString());
+		Object->SetStringField(TEXT("grade"), Point.Grade.ToString());
+		Object->SetStringField(TEXT("weather"), Point.Weather.ToString());
+		Object->SetNumberField(TEXT("seconds"), FMath::RoundToFloat(Point.Seconds));
+		Object->SetNumberField(TEXT("kills"), Point.Kills);
+		Object->SetBoolField(TEXT("hurt"), Point.bHurt);
+		Object->SetBoolField(TEXT("detected"), Point.bDetected);
+		Object->SetNumberField(TEXT("heat"), Point.Heat);
+		FBCEffectsDef Carried;
+		Carried.Items = Point.Carried;
+		Object->SetObjectField(TEXT("carried"), Carried.ToJson());
+		TArray<TSharedPtr<FJsonValue>> SlotValues;
+		for (const FBCMissionSlot& Slot : Point.Slots)
+		{
+			const TSharedRef<FJsonObject> SlotObject = MakeShared<FJsonObject>();
+			SlotObject->SetStringField(TEXT("key"), Slot.Key.ToString());
+			SlotObject->SetNumberField(TEXT("state"), static_cast<int32>(Slot.State));
+			SlotObject->SetNumberField(TEXT("x"), FMath::RoundToDouble(Slot.Place.X));
+			SlotObject->SetNumberField(TEXT("y"), FMath::RoundToDouble(Slot.Place.Y));
+			SlotObject->SetNumberField(TEXT("z"), FMath::RoundToDouble(Slot.Place.Z));
+			SlotObject->SetNumberField(TEXT("yaw"), FMath::RoundToFloat(Slot.Yaw));
+			SlotObject->SetBoolField(TEXT("exact"), Slot.bExact);
+			SlotValues.Add(MakeShared<FJsonValueObject>(SlotObject));
+		}
+		Object->SetArrayField(TEXT("slots"), SlotValues);
+		TArray<TSharedPtr<FJsonValue>> CrewValues;
+		for (const FBCMissionCheckpoint::FPerson& Person : Point.People)
+		{
+			CrewValues.Add(MakeShared<FJsonValueString>(Person.CastId.ToString()));
+		}
+		Object->SetArrayField(TEXT("crew"), CrewValues);
+		const TSharedRef<FJsonObject> DoorValues = MakeShared<FJsonObject>();
+		TArray<FName> DoorKeys;
+		Point.Doors.GetKeys(DoorKeys);
+		DoorKeys.Sort(FNameLexicalLess());
+		for (const FName Door : DoorKeys)
+		{
+			DoorValues->SetStringField(Door.ToString(), Point.Doors[Door].ToString());
+		}
+		Object->SetObjectField(TEXT("doors"), DoorValues);
+		Object->SetBoolField(TEXT("robbed"), Point.bRobbed);
+		RunValues.Add(MakeShared<FJsonValueObject>(Object));
+	}
+	Root->SetArrayField(TEXT("runs"), RunValues);
+
+	FString Text;
+	const TSharedRef<TJsonWriter<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>> Writer = TJsonWriterFactory<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>::Create(&Text);
+	FJsonSerializer::Serialize(Root, Writer);
+	return Text;
+}
+
+bool UBCMissionsComponent::ImportSave(const FString& Json)
+{
+	TSharedPtr<FJsonObject> Root;
+	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Json);
+	if (!IsServer() || !FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid())
+	{
+		return false;
+	}
+	for (ABCMissionRun* Run : GetRuns())
+	{
+		Run->GiveUp();
+	}
+	auto NameOf = [](const TSharedPtr<FJsonObject>& Object, const TCHAR* Field)
+	{
+		FString Text;
+		Object->TryGetStringField(Field, Text);
+		return Text.IsEmpty() ? FName() : FName(*Text);
+	};
+	auto NumberOf = [](const TSharedPtr<FJsonObject>& Object, const TCHAR* Field, double Default)
+	{
+		double Number = Default;
+		Object->TryGetNumberField(Field, Number);
+		return Number;
+	};
+	auto FlagOf = [](const TSharedPtr<FJsonObject>& Object, const TCHAR* Field)
+	{
+		bool bValue = false;
+		Object->TryGetBoolField(Field, bValue);
+		return bValue;
+	};
+
+	const TSharedPtr<FJsonObject>* Child = nullptr;
+	Flags.Reset();
+	if (Root->TryGetObjectField(TEXT("state"), Child))
+	{
+		Flags = FBCEffectsDef::FromJson(*Child).Flags;
+	}
+	Fame = static_cast<float>(FMath::Clamp(NumberOf(Root, TEXT("fame"), 0.0), 0.0, 100.0));
+	Sympathy = static_cast<float>(FMath::Clamp(NumberOf(Root, TEXT("sympathy"), 20.0), 0.0, 100.0));
+	Postponed = NameOf(Root, TEXT("postponed"));
+	PostponedUntil = Postponed.IsNone() ? 0.0 : GetWorld()->GetTimeSeconds() + UBCMissionSettings::Get().PostponeSeconds;
+	Next = FBCNextChapter();
+
+	Done.Reset();
+	const TArray<TSharedPtr<FJsonValue>>* Values = nullptr;
+	if (Root->TryGetArrayField(TEXT("done"), Values))
+	{
+		for (const TSharedPtr<FJsonValue>& Value : *Values)
+		{
+			const TSharedPtr<FJsonObject>* Object = nullptr;
+			if (Value.IsValid() && Value->TryGetObject(Object))
+			{
+				FBCMissionRecord& Record = Done.AddDefaulted_GetRef();
+				Record.Id = NameOf(*Object, TEXT("id"));
+				Record.Ending = NameOf(*Object, TEXT("ending"));
+				Record.Medals = static_cast<uint8>(NumberOf(*Object, TEXT("medals"), 0.0));
+				Record.BestSeconds = static_cast<uint16>(NumberOf(*Object, TEXT("best"), 0.0));
+			}
+		}
+	}
+
+	Found.Reset();
+	const TArray<FBCCollectibleDef>& All = GetLibrary().GetCollectibles();
+	Found.SetNumZeroed(FMath::DivideAndRoundUp(All.Num(), 8));
+	if (Root->TryGetArrayField(TEXT("found"), Values))
+	{
+		for (const TSharedPtr<FJsonValue>& Value : *Values)
+		{
+			FString Text;
+			const int32 Index = Value.IsValid() && Value->TryGetString(Text) ? All.IndexOfByPredicate([&Text](const FBCCollectibleDef& Def) { return Def.Id == FName(*Text); }) : INDEX_NONE;
+			if (Index != INDEX_NONE)
+			{
+				MarkFound(Index);
+			}
+		}
+	}
+	bFoundKnown = false;
+	OnRep_Found();
+
+	if (Encounters.IsValid() && Root->TryGetObjectField(TEXT("encounters"), Child))
+	{
+		Encounters->Last.Reset();
+		for (const auto& Pair : (*Child)->Values)
+		{
+			double Hour = 0.0;
+			if (Pair.Value.IsValid() && Pair.Value->TryGetNumber(Hour))
+			{
+				Encounters->Last.Add(FName(*FString(*Pair.Key)), Hour);
+			}
+		}
+	}
+
+	OwedWeapons.Reset();
+	if (Root->TryGetArrayField(TEXT("owed"), Values))
+	{
+		for (const TSharedPtr<FJsonValue>& Value : *Values)
+		{
+			const TSharedPtr<FJsonObject>* Object = nullptr;
+			const TArray<TSharedPtr<FJsonValue>>* Guns = nullptr;
+			if (!Value.IsValid() || !Value->TryGetObject(Object) || !(*Object)->TryGetArrayField(TEXT("guns"), Guns))
+			{
+				continue;
+			}
+			FBCOwedWeapons& Owed = OwedWeapons.AddDefaulted_GetRef();
+			Owed.CastId = NameOf(*Object, TEXT("cast"));
+			Owed.Equipped = NameOf(*Object, TEXT("equipped"));
+			for (const TSharedPtr<FJsonValue>& Gun : *Guns)
+			{
+				const TSharedPtr<FJsonObject>* GunObject = nullptr;
+				if (Gun.IsValid() && Gun->TryGetObject(GunObject))
+				{
+					FBCLoadoutEntry& Entry = Owed.Loadout.AddDefaulted_GetRef();
+					Entry.Weapon = NameOf(*GunObject, TEXT("id"));
+					Entry.Clip = static_cast<int32>(NumberOf(*GunObject, TEXT("clip"), 0.0));
+					Entry.Reserve = static_cast<int32>(NumberOf(*GunObject, TEXT("reserve"), 0.0));
+					Entry.Mods = static_cast<int32>(NumberOf(*GunObject, TEXT("mods"), 0.0));
+				}
+			}
+		}
+	}
+
+	Resuming.Reset();
+	TArray<TSharedPtr<FJsonObject>> SavedRuns;
+	if (Root->TryGetArrayField(TEXT("runs"), Values))
+	{
+		for (const TSharedPtr<FJsonValue>& Value : *Values)
+		{
+			const TSharedPtr<FJsonObject>* Object = nullptr;
+			if (Value.IsValid() && Value->TryGetObject(Object))
+			{
+				SavedRuns.Add(*Object);
+			}
+		}
+	}
+	else if (Root->TryGetObjectField(TEXT("run"), Child))
+	{
+		// Written before there could be two.
+		SavedRuns.Add(*Child);
+	}
+	for (const TSharedPtr<FJsonObject>& Run : SavedRuns)
+	{
+		const FBCMissionDef* Def = GetLibrary().Find(NameOf(Run, TEXT("id")));
+		const int32 Stage = static_cast<int32>(NumberOf(Run, TEXT("stage"), 0.0));
+		if (Def && static_cast<int32>(NumberOf(Run, TEXT("stages"), 0.0)) == Def->Stages.Num() && Def->Stages.IsValidIndex(Stage))
+		{
+			const TSharedPtr<FBCMissionCheckpoint> Point = MakeShared<FBCMissionCheckpoint>();
+			Point->bValid = true;
+			Point->Stage = Stage;
+			const TSharedPtr<FJsonObject>* Part = nullptr;
+			if (Run->TryGetObjectField(TEXT("pending"), Part))
+			{
+				Point->Pending = FBCEffectsDef::FromJson(*Part);
+			}
+			if (Run->TryGetObjectField(TEXT("carried"), Part))
+			{
+				Point->Carried = FBCEffectsDef::FromJson(*Part).Items;
+			}
+			if (Run->TryGetObjectField(TEXT("doors"), Part))
+			{
+				for (const auto& Pair : (*Part)->Values)
+				{
+					FString What;
+					if (Pair.Value.IsValid() && Pair.Value->TryGetString(What))
+					{
+						Point->Doors.Add(FName(*FString(*Pair.Key)), FName(*What));
+					}
+				}
+			}
+			Point->Ending = NameOf(Run, TEXT("ending"));
+			Run->TryGetStringField(TEXT("endingText"), Point->EndingText);
+			Point->Music = NameOf(Run, TEXT("music"));
+			Point->Grade = NameOf(Run, TEXT("grade"));
+			Point->Weather = NameOf(Run, TEXT("weather"));
+			Point->Seconds = static_cast<float>(NumberOf(Run, TEXT("seconds"), 0.0));
+			Point->Kills = static_cast<int32>(NumberOf(Run, TEXT("kills"), 0.0));
+			Point->bHurt = FlagOf(Run, TEXT("hurt"));
+			Point->bRobbed = FlagOf(Run, TEXT("robbed"));
+			Point->bDetected = FlagOf(Run, TEXT("detected"));
+			Point->Heat = static_cast<float>(NumberOf(Run, TEXT("heat"), 0.0));
+			if (Run->TryGetArrayField(TEXT("slots"), Values))
+			{
+				for (const TSharedPtr<FJsonValue>& Value : *Values)
+				{
+					const TSharedPtr<FJsonObject>* Object = nullptr;
+					if (!Value.IsValid() || !Value->TryGetObject(Object))
+					{
+						continue;
+					}
+					FBCMissionSlot Slot;
+					Slot.Key = NameOf(*Object, TEXT("key"));
+					Slot.Def = Def->FindSpawn(Slot.Key);
+					if (!Slot.Def && !Def->Setup.Companions.Contains(Slot.Key))
+					{
+						continue;
+					}
+					Slot.State = static_cast<FBCMissionSlot::EState>(FMath::Clamp(static_cast<int32>(NumberOf(*Object, TEXT("state"), 0.0)), 0, 3));
+					if (Slot.State == FBCMissionSlot::EState::Live)
+					{
+						// Somebody played this person: the run finds out who does now.
+						Slot.bPlayed = true;
+					}
+					Slot.Place = FVector(NumberOf(*Object, TEXT("x"), 0.0), NumberOf(*Object, TEXT("y"), 0.0), NumberOf(*Object, TEXT("z"), 0.0));
+					Slot.Yaw = static_cast<float>(NumberOf(*Object, TEXT("yaw"), 0.0));
+					Slot.bExact = FlagOf(*Object, TEXT("exact"));
+					Slot.Resident = Slot.Def ? Slot.Def->Resident : NAME_None;
+					Slot.Surface = Slot.Def ? Slot.Def->At.Slot : EBCPlaceSlot::Open;
+					Slot.bHostile = Slot.Def && Slot.Def->Behavior == TEXT("hostile");
+					Point->Slots.Add(MoveTemp(Slot));
+				}
+			}
+			FResuming& Waiting = Resuming.AddDefaulted_GetRef();
+			if (Run->TryGetArrayField(TEXT("crew"), Values))
+			{
+				for (const TSharedPtr<FJsonValue>& Value : *Values)
+				{
+					FString Text;
+					if (Value.IsValid() && Value->TryGetString(Text))
+					{
+						Waiting.Crew.Add(FName(*Text));
+					}
+				}
+			}
+			Waiting.Id = Def->Id;
+			Waiting.Point = Point;
+			Waiting.Since = GetWorld()->GetTimeSeconds();
+		}
+	}
+	ChapterReady = GetWorld()->GetTimeSeconds() + 20.0;
+	SendMood();
+	return true;
+}

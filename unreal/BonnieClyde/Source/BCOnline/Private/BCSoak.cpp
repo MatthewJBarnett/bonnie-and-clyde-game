@@ -1,0 +1,224 @@
+#include "BCSoak.h"
+
+#include "BCGameFramework.h"
+#include "BCLog.h"
+#include "BCOnlineSubsystem.h"
+#include "BCWorldSave.h"
+#include "Engine/Engine.h"
+#include "Engine/NetConnection.h"
+#include "Engine/NetDriver.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "GenericPlatform/GenericPlatformMisc.h"
+#include "HAL/PlatformMisc.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Parse.h"
+
+TSharedPtr<FBCSoak> FBCSoak::Create(UBCOnlineSubsystem& Online)
+{
+#if UE_BUILD_SHIPPING
+	return nullptr;
+#else
+	const TCHAR* Line = FCommandLine::Get();
+	if (GIsEditor || !(FParse::Param(Line, TEXT("BCHost")) || FCString::Stristr(Line, TEXT("-BCHost=")) || FCString::Stristr(Line, TEXT("-BCJoin=")) || FParse::Param(Line, TEXT("BCBot"))))
+	{
+		return nullptr;
+	}
+	const TSharedPtr<FBCSoak> Soak = MakeShareable(new FBCSoak(Online));
+	Soak->bHost = FParse::Value(Line, TEXT("-BCHost="), Soak->HostSave) || FParse::Param(Line, TEXT("BCHost"));
+	Soak->bBot = FParse::Param(Line, TEXT("BCBot"));
+	FParse::Value(Line, TEXT("-BCJoin="), Soak->JoinTarget);
+	FParse::Value(Line, TEXT("-BCAccess="), Soak->Access);
+	FParse::Value(Line, TEXT("-BCDropAt="), Soak->DropAt);
+	FParse::Value(Line, TEXT("-BCDropFor="), Soak->DropFor);
+	FParse::Value(Line, TEXT("-BCLeaveAt="), Soak->LeaveAt);
+	FParse::Value(Line, TEXT("-BCCrashAt="), Soak->CrashAt);
+	FParse::Value(Line, TEXT("-BCQuitAt="), Soak->QuitAt);
+	FParse::Value(Line, TEXT("-BCOrders="), Soak->Orders, false);
+	FString Name;
+	if (FParse::Value(Line, TEXT("-BCName="), Name))
+	{
+		Online.SetPlayerName(Name);
+	}
+	FString Net;
+	if (FParse::Value(Line, TEXT("-BCNet="), Net, false))
+	{
+		TArray<FString> Parts;
+		Net.ParseIntoArray(Parts, TEXT(","));
+		Soak->Net.X = Parts.Num() > 0 ? FCString::Atoi(*Parts[0]) : 0;
+		Soak->Net.Y = Parts.Num() > 1 ? FCString::Atoi(*Parts[1]) : 0;
+		Soak->Net.Z = Parts.Num() > 2 ? FCString::Atoi(*Parts[2]) : 0;
+	}
+	return Soak;
+#endif
+}
+
+void FBCSoak::Tick(float DeltaSeconds)
+{
+	Time += DeltaSeconds;
+	WorstFrame = FMath::Max(WorstFrame, DeltaSeconds);
+	// The world behind the title needs a moment.
+	if (!bStarted && Time > 3.0 && Online.GetWorld() && Online.GetWorld()->HasBegunPlay())
+	{
+		bStarted = true;
+		if (bHost)
+		{
+			Online.StartGame(HostSave, static_cast<EBCJoinAccess>(FMath::Clamp(Access, 0, 3)));
+		}
+		else if (!JoinTarget.IsEmpty())
+		{
+			Online.Join(JoinTarget);
+		}
+	}
+	if (LeaveAt > 0.f && Time > LeaveAt)
+	{
+		LeaveAt = -1.f;
+		UE_LOG(LogBC, Log, TEXT("BCSOAK leaving"));
+		Online.Leave();
+	}
+	if (CrashAt > 0.f && Time > CrashAt)
+	{
+		UE_LOG(LogBC, Log, TEXT("BCSOAK crashing"));
+		GLog->Flush();
+		FPlatformMisc::RequestExit(true);
+	}
+	if (QuitAt > 0.f && Time > QuitAt)
+	{
+		QuitAt = -1.f;
+		UE_LOG(LogBC, Log, TEXT("BCSOAK finished"));
+		FPlatformMisc::RequestExit(false);
+	}
+
+	if (!Orders.IsEmpty() && Time > NextOrders)
+	{
+		NextOrders = Time + 1.0;
+		ReadOrders();
+	}
+
+	// Every world has a new connection, so say it again and again.
+	const bool bDead = DropAt > 0.f && Time > DropAt && Time < DropAt + DropFor;
+	if (Time > NextNet || bDead != bDropped)
+	{
+		NextNet = Time + 1.0;
+		bDropped = bDead;
+		SpoilLine(Net.X, bDead ? 100 : Net.Y, Net.Z);
+	}
+	if (bBot)
+	{
+		Drive(DeltaSeconds);
+	}
+	if (Time > NextReport)
+	{
+		NextReport = Time + 5.0;
+		Report();
+	}
+}
+
+void FBCSoak::ReadOrders()
+{
+	TArray<FString> Lines;
+	if (!FFileHelper::LoadFileToStringArray(Lines, *Orders))
+	{
+		return;
+	}
+	Lines.RemoveAll([](const FString& Order) { return Order.TrimStartAndEnd().IsEmpty(); });
+	for (; OrdersDone < Lines.Num(); ++OrdersDone)
+	{
+		const FString Order = Lines[OrdersDone].TrimStartAndEnd();
+		UE_LOG(LogBC, Log, TEXT("BCSOAK order: %s"), *Order);
+		if (Order.StartsWith(TEXT("drop")))
+		{
+			DropAt = static_cast<float>(Time);
+			DropFor = FMath::Max(1.f, FCString::Atof(*Order.RightChop(4)));
+		}
+		else if (GEngine)
+		{
+			GEngine->Exec(Online.GetWorld(), *Order);
+		}
+	}
+}
+
+void FBCSoak::SpoilLine(int32 Lag, int32 Loss, int32 Jitter)
+{
+#if DO_ENABLE_NET_TEST
+	const UWorld* World = Online.GetWorld();
+	if (UNetDriver* Driver = World ? World->GetNetDriver() : nullptr)
+	{
+		FPacketSimulationSettings Settings;
+		Settings.PktLag = Lag;
+		Settings.PktLoss = Loss;
+		Settings.PktLagVariance = Jitter;
+		Driver->SetPacketSimulationSettings(Settings);
+	}
+#endif
+}
+
+void FBCSoak::Drive(float DeltaSeconds)
+{
+	const UWorld* World = Online.GetWorld();
+	APlayerController* Player = World ? World->GetFirstPlayerController() : nullptr;
+	APawn* Pawn = Player ? ToRawPtr(Player->GetPawn()) : nullptr;
+	if (!Pawn)
+	{
+		LastPawn.Reset();
+		return;
+	}
+	if (Time > NextTurn)
+	{
+		NextTurn = Time + FMath::FRandRange(1.5, 5.0);
+		Heading = FRotator(0.0, FMath::FRandRange(-180.0, 180.0), 0.0);
+	}
+	Pawn->AddMovementInput(Heading.Vector(), 1.f);
+	Player->SetControlRotation(FMath::RInterpTo(Player->GetControlRotation(), Heading, DeltaSeconds, 2.f));
+
+	const FVector Location = Pawn->GetActorLocation();
+	const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Pawn);
+	const bool bSeated = Person && Person->GetSeat().Vehicle;
+	if (LastPawn.Get() == Pawn && !bSeated)
+	{
+		// Falling is honest movement; look at the ground plane. 12 m/s is twice the fastest runner.
+		const double Moved = FVector::Dist2D(Location, LastLocation);
+		if (Moved > 60.0 + 1200.0 * DeltaSeconds && Moved < 100000.0)
+		{
+			++Jumps;
+			Longest = FMath::Max(Longest, Moved);
+		}
+	}
+	LastPawn = Pawn;
+	LastLocation = Location;
+}
+
+void FBCSoak::Report()
+{
+	const UWorld* World = Online.GetWorld();
+	const APlayerController* Player = World ? World->GetFirstPlayerController() : nullptr;
+	const ABCPlayerState* State = Player ? Player->GetPlayerState<ABCPlayerState>() : nullptr;
+	const APawn* Pawn = Player ? ToRawPtr(Player->GetPawn()) : nullptr;
+	UNetDriver* Driver = World ? World->GetNetDriver() : nullptr;
+	int32 In = 0;
+	int32 Out = 0;
+	if (Driver)
+	{
+		In = Driver->InBytesPerSecond;
+		Out = Driver->OutBytesPerSecond;
+	}
+	TArray<FBCCrewMember> Crew;
+	Online.GetCrew(Crew);
+	int32 Away = 0;
+	int32 Bodies = 0;
+	for (const FBCCrewMember& Member : Crew)
+	{
+		Away += Member.bAway ? 1 : 0;
+		Bodies += BCSave::GetPerson(Member.PlayerState) ? 1 : 0;
+	}
+	const FVector Location = Pawn ? Pawn->GetActorLocation() : FVector::ZeroVector;
+	UE_LOG(LogBC, Display, TEXT("BCSOAK {\"t\":%.1f,\"state\":%d,\"code\":\"%s\",\"generation\":%d,\"crew\":%d,\"away\":%d,\"bodies\":%d,\"ping\":%.0f,\"in\":%d,\"out\":%d,\"silence\":%.2f,\"jumps\":%d,\"longest\":%.0f,\"worstframe\":%.3f,\"copy\":%d,\"cast\":\"%s\",\"money\":%lld,\"x\":%.0f,\"y\":%.0f,\"z\":%.0f}"),
+		Time, static_cast<int32>(Online.GetState()), *Online.GetCode(), Online.GetTicket().Generation, Crew.Num(), Away, Bodies, State ? State->GetPingInMilliseconds() : 0.f, In, Out, Online.GetSilence(),
+		Jumps, Longest, WorstFrame, Online.GetCopySections(), State ? *State->CastId.ToString() : TEXT(""), State ? State->Money : 0LL, Location.X, Location.Y, Location.Z);
+	Jumps = 0;
+	Longest = 0.0;
+	WorstFrame = 0.f;
+}

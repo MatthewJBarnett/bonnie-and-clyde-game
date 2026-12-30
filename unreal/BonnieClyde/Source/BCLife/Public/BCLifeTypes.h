@@ -1,0 +1,78 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Interfaces/BCLifeInterface.h"
+#include "Logging/LogMacros.h"
+#include "BCLifeTypes.generated.h"
+
+DECLARE_LOG_CATEGORY_EXTERN(LogBCLife, Log, All);
+
+/** What the public knows about something that happened. The papers and the radio on every machine make their stories from this. */
+USTRUCT()
+struct FBCPublicFact
+{
+	GENERATED_BODY()
+
+	UPROPERTY() int32 Id = 0;
+	UPROPERTY() EBCDeed Deed = EBCDeed::Story;
+	/** Cast ids of the people who were recognised. Empty when nobody knows who it was. */
+	UPROPERTY() TArray<FName> Names;
+	/** How many people did it, whether they were recognised or not. */
+	UPROPERTY() uint8 Doers = 1;
+	UPROPERTY() FName Place;
+	/** Town whose paper prints it first. */
+	UPROPERTY() FName Town;
+	/** Resident it happened to. */
+	UPROPERTY() FName Victim;
+	/** Total game hours since 1 March 1932. */
+	UPROPERTY() float Hours = 0.f;
+	/** Total game hours at which the radio has it. */
+	UPROPERTY() float AirHours = 0.f;
+	/** The day it is printed; -1 while it is only on the radio. */
+	UPROPERTY() int32 PrintDay = -1;
+	/** Cents, or a number of people. */
+	UPROPERTY() int32 Amount = 0;
+	UPROPERTY() uint8 Importance = 0;
+	UPROPERTY() FName Mission;
+	/** A more exact word for the event, as in news.json: vault_blown, mortgages_burned, car_theft, place_shut. */
+	UPROPERTY() FName Detail;
+	/** In a dust storm. */
+	UPROPERTY() bool bDust = false;
+	/** Only for stories written by other systems. */
+	UPROPERTY() FString Headline;
+	UPROPERTY() FString Body;
+};
+
+/** A place to sit, work or sleep, as the builder of the interiors tells it. */
+struct FBCLifeSpot
+{
+	FName Activity;
+	FTransform Transform;
+};
+
+namespace BCLife
+{
+	inline uint32 Hash(uint32 A, uint32 B = 0x9E3779B9u)
+	{
+		uint32 H = A * 0x85EBCA6Bu ^ (B + 0x9E3779B9u + (A << 6) + (A >> 2));
+		H ^= H >> 15;
+		H *= 0x2C1B3C6Du;
+		H ^= H >> 12;
+		H *= 0x297A2D39u;
+		H ^= H >> 15;
+		return H;
+	}
+	inline float Hash01(uint32 A, uint32 B = 0x9E3779B9u) { return static_cast<float>(Hash(A, B) & 0xFFFFFF) / 16777216.f; }
+	/** The same for a name on every machine and in every run, which GetTypeHash(FName) is not. */
+	BCLIFE_API uint32 HashName(FName Name);
+
+	/** "Clyde Barrow", from cast.json; the id with capitals if it is not there. */
+	BCLIFE_API FString CastName(const UObject* WorldContext, FName CastId);
+	BCLIFE_API FString PlaceName(const UObject* WorldContext, FName PlaceId);
+	/** The four towns with a newspaper: dallas, joplin, gibsland, boise_city. */
+	BCLIFE_API FName PaperTownAt(const UObject* WorldContext, const FVector& Position);
+	BCLIFE_API FString PaperName(FName PaperTown);
+	/** Cents as "$12" or "$3.50". */
+	BCLIFE_API FString Money(int32 Cents);
+	BCLIFE_API double TotalHours(const UObject* WorldContext);
+}

@@ -1,0 +1,549 @@
+#include "BCPeopleSubsystem.h"
+
+#include "BCBrainComponent.h"
+#include "BCCrowdSubsystem.h"
+#include "BCGangSubsystem.h"
+#include "BCNPCCharacter.h"
+#include "BCNPCController.h"
+#include "BCPopulationBubble.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/AssetManager.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/StreamableManager.h"
+#include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerState.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Materials/MaterialInterface.h"
+#include "TimerManager.h"
+
+bool UBCPeopleSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
+{
+	return WorldType == EWorldType::Game || WorldType == EWorldType::PIE;
+}
+
+TStatId UBCPeopleSubsystem::GetStatId() const
+{
+	RETURN_QUICK_DECLARE_CYCLE_STAT(UBCPeopleSubsystem, STATGROUP_Tickables);
+}
+
+void UBCPeopleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
+{
+	Super::OnWorldBeginPlay(InWorld);
+	const UBCPopulationAsset* Asset = GetPopulation();
+	TArray<FSoftObjectPath> Paths;
+	const auto Want = [&Paths](const FSoftObjectPath& Path)
+	{
+		if (!Path.IsNull())
+		{
+			Paths.AddUnique(Path);
+		}
+	};
+	const bool bScreen = InWorld.GetNetMode() != NM_DedicatedServer;
+	for (const FBCPersonLook& Look : Asset->Looks)
+	{
+		for (const FBCPersonDress& Clothes : Look.Dresses)
+		{
+			for (const TSoftObjectPtr<USkeletalMesh>& Piece : Clothes.Pieces) { Want(Piece.ToSoftObjectPath()); }
+			for (const TSoftObjectPtr<UAnimBankData>& Bank : Clothes.CrowdAnims) { if (bScreen) { Want(Bank.ToSoftObjectPath()); } }
+		}
+		for (const TPair<FName, TSoftObjectPtr<UAnimSequence>>& Clip : Look.Clips) { Want(Clip.Value.ToSoftObjectPath()); }
+		Want(Look.AnimClass.ToSoftObjectPath());
+	}
+	for (const FBCTrafficModel& Car : Asset->Vehicles)
+	{
+		Want(Car.Body.ToSoftObjectPath());
+		// The parts are only drawn when there is no merged body.
+		if (Car.Body.IsNull())
+		{
+			Want(Car.Parts.ToSoftObjectPath());
+		}
+		Want(Car.Wheel.ToSoftObjectPath());
+	}
+	Want(Asset->Nothing.ToSoftObjectPath());
+	Want(UBCAISettings::Get().StandInMesh.ToSoftObjectPath());
+	Want(UBCAISettings::Get().StandInCar.ToSoftObjectPath());
+	if (Paths.Num() > 0)
+	{
+		Wardrobe = UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths, FStreamableDelegate());
+	}
+}
+
+void UBCPeopleSubsystem::Deinitialize()
+{
+	if (Wardrobe.IsValid())
+	{
+		Wardrobe->ReleaseHandle();
+		Wardrobe.Reset();
+	}
+	Super::Deinitialize();
+}
+
+// ---- looks
+
+UBCPopulationAsset* UBCPeopleSubsystem::GetPopulation() const
+{
+	if (!Population)
+	{
+		Population = UBCAISettings::Get().Population.LoadSynchronous();
+	}
+	if (!Population)
+	{
+		// The names are the contract; the bodies come with the asset.
+		Population = NewObject<UBCPopulationAsset>(const_cast<UBCPeopleSubsystem*>(this));
+		const auto Look = [this](const TCHAR* Id, bool bFemale, const FVector& Share)
+		{
+			FBCPersonLook& Entry = Population->Looks.AddDefaulted_GetRef();
+			Entry.Id = Id;
+			Entry.bFemale = bFemale;
+			Entry.CrowdShare = Share;
+		};
+		Look(TEXT("man_town"), false, FVector(6, 4, 1));
+		Look(TEXT("woman_town"), true, FVector(6, 4, 1));
+		Look(TEXT("worker"), false, FVector(3, 2, 1));
+		Look(TEXT("farmer"), false, FVector(0.5, 3, 5));
+		Look(TEXT("woman_country"), true, FVector(0.5, 3, 4));
+		Look(TEXT("hobo"), false, FVector(0.7, 0.6, 1));
+		Look(TEXT("banker"), false, FVector(1, 0.3, 0));
+		Look(TEXT("waitress"), true, FVector(0.4, 0.3, 0));
+		Look(TEXT("preacher"), false, FVector(0.2, 0.2, 0.1));
+		Look(TEXT("guard"), false, FVector::ZeroVector);
+		Look(TEXT("deputy"), false, FVector::ZeroVector);
+		Look(TEXT("police"), false, FVector::ZeroVector);
+		Look(TEXT("ranger"), false, FVector::ZeroVector);
+		Look(TEXT("hamer"), false, FVector::ZeroVector);
+		Look(TEXT("gangster"), false, FVector::ZeroVector);
+		Look(TEXT("moonshiner"), false, FVector::ZeroVector);
+		Look(TEXT("doctor"), false, FVector::ZeroVector);
+
+		const auto Car = [this](const TCHAR* Id, float Pace, float TopSpeed, const FVector& Half, const FVector& Share, std::initializer_list<uint32> Paints)
+		{
+			FBCTrafficModel& Entry = Population->Vehicles.AddDefaulted_GetRef();
+			Entry.Id = Id;
+			Entry.Pace = Pace;
+			Entry.TopSpeed = TopSpeed;
+			Entry.HalfSize = Half;
+			Entry.Share = Share;
+			for (const uint32 Paint : Paints)
+			{
+				Entry.Paints.Add(FColor(static_cast<uint8>(Paint >> 16), static_cast<uint8>(Paint >> 8), static_cast<uint8>(Paint)));
+			}
+		};
+		Car(TEXT("ford_model_t"), 0.72f, 1500.f, FVector(165, 85, 95), FVector(3, 6, 7), {0x0d0d0e, 0x111110});
+		Car(TEXT("ford_model_a"), 0.95f, 2200.f, FVector(191, 88, 92), FVector(6, 5, 4), {0x33402f, 0x1c2338, 0x4b3b2b, 0x141414, 0x5d5a4c});
+		Car(TEXT("chevrolet_confederate"), 0.98f, 2300.f, FVector(197, 88, 87), FVector(4, 2, 1), {0x6e5a3f, 0x2b3f56, 0x3f2520, 0x55604a});
+		Car(TEXT("plymouth"), 1.0f, 2400.f, FVector(208, 89, 83), FVector(3, 1.5, 1), {0x5a1c22, 0x274034, 0x23304d, 0x6c6858});
+		Car(TEXT("ford_v8_sedan"), 1.08f, 2600.f, FVector(204, 90, 86), FVector(2, 1, 0.6), {0xa58f66, 0x1b1c1f, 0x26364a, 0x43151a, 0x2f3c30});
+		Car(TEXT("wagon"), 0.92f, 2200.f, FVector(195, 88, 92), FVector(1, 1.2, 1.5), {0x4a3a26, 0x23301f});
+		Car(TEXT("packard"), 1.05f, 2600.f, FVector(265, 99, 94), FVector(1, 0.2, 0.1), {0x0f1013, 0x1b2338, 0x32120f, 0x2b2f28});
+		Car(TEXT("buick_roadster"), 1.1f, 2700.f, FVector(217, 93, 75), FVector(1, 0.4, 0.3), {0xcfc19a, 0x6d1d1c, 0x2c4a45, 0xb5a36c});
+		Car(TEXT("truck_flatbed"), 0.82f, 1700.f, FVector(260, 94, 99), FVector(2, 2, 3), {0x3c4a38, 0x5a2a1c, 0x2f3b4c, 0x6b6552});
+		Car(TEXT("truck_mail"), 0.85f, 1600.f, FVector(258, 94, 99), FVector(0.6, 0.4, 0.3), {0x2f3a26});
+		Car(TEXT("truck_oil"), 0.78f, 1600.f, FVector(260, 94, 99), FVector(0.5, 0.4, 1), {0x8a1c14, 0x1f4a2e});
+		Car(TEXT("bus"), 0.86f, 1700.f, FVector(375, 111, 125), FVector(0.8, 0.1, 0.4), {0x23456b, 0x6a231c, 0x2d5038});
+		// The 1920s: with the Model T about half of what drives by, as in 1932. The same numbers as in BCVehicles1920sTraffic.inl and bc/ai.py.
+		Car(TEXT("ford_tt_truck"), 0.62f, 1107.f, FVector(234, 89, 97), FVector(0.4f, 2.2f, 4.5f), {0x15171a, 0x2c3a2e, 0x3a2018, 0x24303a});
+		Car(TEXT("dodge_touring"), 0.84f, 1845.f, FVector(205, 82, 92), FVector(1.5f, 3, 4), {0x23282b, 0x2f3a2c, 0x33251c, 0x3d3a33});
+		Car(TEXT("chevrolet_superior"), 0.86f, 1804.f, FVector(192, 82, 91), FVector(3, 4, 3), {0x2d4a5a, 0x3d4a35, 0x5a2a22, 0x55504a, 0x1a1b1d});
+		Car(TEXT("essex_coach"), 0.9f, 2050.f, FVector(195, 82, 93), FVector(4, 3, 1.5f), {0x4a5238, 0x26364a, 0x4a2420, 0x4d463c, 0x17181a});
+		Car(TEXT("mack_ac"), 0.55f, 1025.f, FVector(282, 104, 122), FVector(1.2f, 0.4f, 0.5f), {0x2a3d2c, 0x1f2c3c, 0x5a2018, 0x4b4a3e});
+		Car(TEXT("studebaker_commander"), 1.f, 2600.f, FVector(215, 82, 92), FVector(2.4f, 1.4f, 0.6f), {0x3b1f22, 0x1f2f3c, 0x2c3a2c, 0x4f473a, 0x141517});
+		Car(TEXT("cadillac_341"), 1.02f, 2600.f, FVector(246, 86, 92), FVector(1.1f, 0.25f, 0.1f), {0x1d3328, 0x121315, 0x2a1518, 0x1c2536, 0x4a4438});
+		Car(TEXT("packard_roadster"), 1.1f, 2600.f, FVector(234, 86, 77), FVector(0.6f, 0.15f, 0.1f), {0xb7a77c, 0x7d1f1a, 0x25364a, 0x1c1d20, 0x6f7a66});
+	}
+	return Population;
+}
+
+const FBCPersonLook* UBCPeopleSubsystem::FindLook(FName Id) const
+{
+	const UBCPopulationAsset* Asset = GetPopulation();
+	int32 Index = Asset->FindLook(Id);
+	if (Index == INDEX_NONE && Id == TEXT("hamer"))
+	{
+		// Until he has a body of his own he looks like any Ranger, not like a passer-by.
+		Index = Asset->FindLook(TEXT("ranger"));
+	}
+	if (Index == INDEX_NONE)
+	{
+		Index = Asset->FindLook(TEXT("man_town"));
+	}
+	return Asset->Looks.IsValidIndex(Index) ? &Asset->Looks[Index] : nullptr;
+}
+
+void UBCPeopleSubsystem::HideCovered(USkinnedMeshComponent& Mesh, const FBCPersonDress& Dress) const
+{
+	UMaterialInterface* Nothing = Dress.HiddenSlots.Num() ? GetPopulation()->Nothing.LoadSynchronous() : nullptr;
+	for (const FName Slot : Dress.HiddenSlots)
+	{
+		const int32 Index = Nothing ? Mesh.GetMaterialIndex(Slot) : INDEX_NONE;
+		if (Index != INDEX_NONE)
+		{
+			Mesh.SetMaterial(Index, Nothing);
+		}
+	}
+}
+
+bool UBCPeopleSubsystem::Dress(USkeletalMeshComponent& Leader, const FBCPersonLook& Look, uint32 Seed, TArray<TObjectPtr<USkeletalMeshComponent>>& Followers) const
+{
+	for (const TObjectPtr<USkeletalMeshComponent>& Old : Followers)
+	{
+		if (Old)
+		{
+			Old->DestroyComponent();
+		}
+	}
+	Followers.Reset();
+	const FBCPersonDress* Clothes = Look.Dresses.Num() ? &Look.Dresses[Seed % Look.Dresses.Num()] : nullptr;
+	USkeletalMesh* First = Clothes && Clothes->Pieces.Num() ? Clothes->Pieces[0].LoadSynchronous() : nullptr;
+	Leader.EmptyOverrideMaterials();
+	Leader.SetSkeletalMeshAsset(First);
+	if (!First)
+	{
+		return false;
+	}
+	const auto Tint = [Seed](USkeletalMeshComponent& Mesh)
+	{
+		// Slot 0 is dirt on every person; 16 to 19 colour the clothes of townspeople.
+		Mesh.SetCustomPrimitiveDataFloat(0, BCAI::HashRange(Seed, 63, 0.05f, 0.45f));
+		for (int32 Index = 0; Index < 4; ++Index)
+		{
+			Mesh.SetCustomPrimitiveDataFloat(16 + Index, BCAI::Hash01(Seed, 61 + Index));
+		}
+	};
+	HideCovered(Leader, *Clothes);
+	Tint(Leader);
+	for (int32 Index = 1; Index < Clothes->Pieces.Num(); ++Index)
+	{
+		USkeletalMesh* Mesh = Clothes->Pieces[Index].LoadSynchronous();
+		if (!Mesh)
+		{
+			continue;
+		}
+		USkeletalMeshComponent* Piece = NewObject<USkeletalMeshComponent>(Leader.GetOwner());
+		Piece->SetupAttachment(&Leader);
+		Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Piece->SetSkeletalMeshAsset(Mesh);
+		Piece->SetLeaderPoseComponent(&Leader);
+		Piece->bUseBoundsFromLeaderPoseComponent = true;
+		Piece->RegisterComponent();
+		HideCovered(*Piece, *Clothes);
+		Tint(*Piece);
+		Followers.Add(Piece);
+	}
+	return true;
+}
+
+// ---- the list
+
+void UBCPeopleSubsystem::Register(ABCNPCCharacter* Person)
+{
+	People.AddUnique(Person);
+	if (Person->GetCrowdPerson() != INDEX_NONE)
+	{
+		ByPerson.Add(Person->GetCrowdPerson(), Person);
+	}
+}
+
+void UBCPeopleSubsystem::Unregister(ABCNPCCharacter* Person)
+{
+	People.RemoveSwap(Person);
+	const TWeakObjectPtr<ABCNPCCharacter>* Found = ByPerson.Find(Person->GetCrowdPerson());
+	if (Found && (Found->Get() == Person || !Found->IsValid()))
+	{
+		ByPerson.Remove(Person->GetCrowdPerson());
+	}
+}
+
+ABCNPCCharacter* UBCPeopleSubsystem::FindByPerson(int32 CrowdPerson) const
+{
+	const TWeakObjectPtr<ABCNPCCharacter>* Found = ByPerson.Find(CrowdPerson);
+	return Found ? Found->Get() : nullptr;
+}
+
+ABCNPCCharacter* UBCPeopleSubsystem::FindById(FName Id) const
+{
+	for (const TWeakObjectPtr<ABCNPCCharacter>& Person : People)
+	{
+		if (Person.IsValid() && Person->GetPersonId() == Id)
+		{
+			return Person.Get();
+		}
+	}
+	return nullptr;
+}
+
+void UBCPeopleSubsystem::FindNear(const FVector& Position, float Radius, TArray<ABCNPCCharacter*>& Out) const
+{
+	Out.Reset();
+	for (const TWeakObjectPtr<ABCNPCCharacter>& Person : People)
+	{
+		if (Person.IsValid() && FVector::DistSquared(Person->GetActorLocation(), Position) < FMath::Square(static_cast<double>(Radius)))
+		{
+			Out.Add(Person.Get());
+		}
+	}
+}
+
+int32 UBCPeopleSubsystem::CountFromCrowd() const
+{
+	return ByPerson.Num();
+}
+
+int32 UBCPeopleSubsystem::CountFromCrowdNear(const FVector& Position, float Radius) const
+{
+	int32 Count = 0;
+	for (const TPair<int32, TWeakObjectPtr<ABCNPCCharacter>>& Pair : ByPerson)
+	{
+		Count += Pair.Value.IsValid() && FVector::DistSquared(Pair.Value->GetActorLocation(), Position) < FMath::Square(static_cast<double>(Radius)) ? 1 : 0;
+	}
+	return Count;
+}
+
+bool UBCPeopleSubsystem::HasRoom() const
+{
+	return People.Num() < UBCAISettings::Get().CharactersTotal;
+}
+
+// ---- making people
+
+ABCNPCCharacter* UBCPeopleSubsystem::Spawn(const FBCAISpawn& Spawn)
+{
+	return SpawnFromCrowd(Spawn, INDEX_NONE, FVector::ZeroVector);
+}
+
+ABCNPCCharacter* UBCPeopleSubsystem::SpawnFromCrowd(const FBCAISpawn& Spawn, int32 CrowdPerson, const FVector& Velocity)
+{
+	if (GetWorld()->GetNetMode() == NM_Client)
+	{
+		return nullptr;
+	}
+	// The transform stands on the ground; the character's origin is in its middle.
+	FTransform Transform(FRotator(0.0, Spawn.Transform.Rotator().Yaw, 0.0), Spawn.Transform.GetLocation() + FVector(0.0, 0.0, 92.0));
+	ABCNPCCharacter* Person = GetWorld()->SpawnActorDeferred<ABCNPCCharacter>(ABCNPCCharacter::StaticClass(), Transform, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
+	if (!Person)
+	{
+		return nullptr;
+	}
+	Person->Setup(Spawn, CrowdPerson);
+	Person->FinishSpawning(Transform);
+	Person->GetCharacterMovement()->Velocity = Velocity;
+	if (UBCBrainComponent* Brain = Person->GetBrain())
+	{
+		Brain->Start(Spawn);
+	}
+	if (Spawn.Role == EBCAIRole::Companion)
+	{
+		if (UBCGangSubsystem* Gang = GetWorld()->GetSubsystem<UBCGangSubsystem>())
+		{
+			Gang->Join(Person, Cast<APawn>(Spawn.Leader));
+		}
+	}
+	return Person;
+}
+
+// ---- players
+
+bool UBCPeopleSubsystem::IsCrew(const AActor* Actor)
+{
+	if (const IBCAIPerson* Person = Cast<IBCAIPerson>(Actor))
+	{
+		return Person->GetFaction() == EBCAIFaction::Gang;
+	}
+	if (const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Actor))
+	{
+		return Character->IsPlayerSide();
+	}
+	const APawn* Pawn = Cast<APawn>(Actor);
+	return Pawn && Pawn->IsPlayerControlled();
+}
+
+void UBCPeopleSubsystem::GatherPlayers()
+{
+	if (PlayersFrame == GFrameCounter)
+	{
+		return;
+	}
+	PlayersFrame = GFrameCounter;
+	Players.Reset();
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		APlayerController* Controller = It->Get();
+		if (!Controller)
+		{
+			continue;
+		}
+		FBCAIPlayer Player;
+		Player.Controller = Controller;
+		Player.State = Controller->PlayerState;
+		const IBCPlayerInterface* PlayerInterface = Cast<IBCPlayerInterface>(Controller);
+		Player.Character = PlayerInterface ? PlayerInterface->GetPlayerCharacter() : ToRawPtr(Controller->GetPawn());
+		if (!Player.Character)
+		{
+			continue;
+		}
+		if (const IBCAITarget* Target = Cast<IBCAITarget>(Player.Character))
+		{
+			Player.bGunOut = Target->IsGunOut();
+			Player.bAiming = Target->IsAiming();
+			Player.bMasked = Target->IsMasked();
+			Player.bDisguised = Target->IsDisguised();
+			Player.bDown = Target->IsDowned();
+			Player.bCrouching = Target->IsCrouching();
+			Player.Vehicle = Target->GetCurrentVehicle();
+		}
+		else if (const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Player.Character))
+		{
+			Player.bGunOut = !Combatant->IsHolstered() && BCAI::FindGun(Combatant->GetEquipped());
+			Player.bAiming = Combatant->IsAimingWeapon();
+			Player.bDown = Combatant->GetCondition() != EBCCondition::Able;
+		}
+		const AActor* Moving = Player.Vehicle ? Player.Vehicle : Player.Character;
+		Player.Position = Moving->GetActorLocation();
+		Player.Velocity = Moving->GetVelocity();
+		if (const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Player.Character))
+		{
+			Character->GetAimRay(Player.Eye, Player.AimDirection);
+		}
+		else
+		{
+			Player.Eye = Player.Character->GetPawnViewLocation();
+			Player.AimDirection = Player.Character->GetBaseAimRotation().Vector();
+		}
+		Players.Add(Player);
+	}
+}
+
+void UBCPeopleSubsystem::GetPlayers(TArray<FBCAIPlayer>& Out)
+{
+	GatherPlayers();
+	Out = Players;
+}
+
+bool UBCPeopleSubsystem::FindNearestPlayer(const FVector& Position, FBCAIPlayer& Out)
+{
+	GatherPlayers();
+	double Best = TNumericLimits<double>::Max();
+	for (const FBCAIPlayer& Player : Players)
+	{
+		const double Squared = FVector::DistSquared(Player.Position, Position);
+		if (Squared < Best)
+		{
+			Best = Squared;
+			Out = Player;
+		}
+	}
+	return Best < TNumericLimits<double>::Max();
+}
+
+// ---- housekeeping
+
+void UBCPeopleSubsystem::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+	if (GetWorld()->GetNetMode() == NM_Client || !GetWorld()->HasBegunPlay())
+	{
+		return;
+	}
+	KeepBubbles();
+	TidyTimer -= DeltaTime;
+	if (TidyTimer <= 0.f)
+	{
+		TidyTimer = 0.5f;
+		Tidy();
+	}
+}
+
+void UBCPeopleSubsystem::KeepBubbles()
+{
+	for (auto It = Bubbles.CreateIterator(); It; ++It)
+	{
+		if (!IsValid(It.Key()) || !IsValid(It.Value()))
+		{
+			if (IsValid(It.Value()))
+			{
+				It.Value()->Destroy();
+			}
+			It.RemoveCurrent();
+		}
+	}
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		APlayerController* Controller = It->Get();
+		if (Controller && !Bubbles.Contains(Controller))
+		{
+			FActorSpawnParameters Parameters;
+			Parameters.Owner = Controller;
+			Parameters.ObjectFlags |= RF_Transient;
+			if (ABCPopulationBubble* Bubble = GetWorld()->SpawnActor<ABCPopulationBubble>(Parameters))
+			{
+				Bubbles.Add(Controller, Bubble);
+			}
+		}
+	}
+}
+
+void UBCPeopleSubsystem::Tidy()
+{
+	GatherPlayers();
+	const UBCAISettings& Settings = UBCAISettings::Get();
+	UBCCrowdSubsystem* Crowd = GetWorld()->GetSubsystem<UBCCrowdSubsystem>();
+	TArray<ABCNPCCharacter*> Leaving;
+	for (int32 Index = People.Num() - 1; Index >= 0; --Index)
+	{
+		ABCNPCCharacter* Person = People[Index].Get();
+		if (!Person)
+		{
+			People.RemoveAtSwap(Index);
+			continue;
+		}
+		double Nearest = TNumericLimits<double>::Max();
+		for (const FBCAIPlayer& Player : Players)
+		{
+			Nearest = FMath::Min(Nearest, FVector::Dist(Player.Position, Person->GetActorLocation()));
+		}
+		// Far from everybody, movement may be coarser.
+		Person->GetCharacterMovement()->SetComponentTickInterval(Nearest > 9000.0 ? 0.1f : Nearest > 4500.0 ? 0.033f : 0.f);
+
+		const EBCCondition Condition = Person->GetCondition();
+		if (Condition == EBCCondition::Dead)
+		{
+			// The dead lie where they fell for a while: four minutes, or one once everybody has gone.
+			const float Age = Person->GetBehaviorAge();
+			if ((Age > 240.f && Nearest > 2500.0) || (Age > 60.f && Nearest > 6000.0))
+			{
+				Leaving.Add(Person);
+			}
+			continue;
+		}
+		if (Person->GetSpawn().bPersistent || Person->GetHeldBy() || Person->GetRide() || Condition != EBCCondition::Able)
+		{
+			continue;
+		}
+		const UBCBrainComponent* Brain = Person->GetBrain();
+		const bool bCalm = !Brain || Brain->IsCalm();
+		if (Person->GetCrowdPerson() != INDEX_NONE)
+		{
+			if ((bCalm && Nearest > Settings.DemoteRadius) || Nearest > 11000.0 || (Brain && Brain->HasGoneInside()))
+			{
+				Leaving.Add(Person);
+			}
+		}
+		else if (Nearest > (bCalm ? 9000.0 : 16000.0))
+		{
+			Leaving.Add(Person);
+		}
+	}
+	for (ABCNPCCharacter* Person : Leaving)
+	{
+		if (Person->GetCrowdPerson() != INDEX_NONE && Person->GetCondition() != EBCCondition::Dead)
+		{
+			Crowd->Demote(Person);
+		}
+		else
+		{
+			Person->Destroy();
+		}
+	}
+}

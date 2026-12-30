@@ -1,8 +1,12 @@
-"""The test map: a small yard with things to walk on, through, under and around. Real sizes, engine shapes, no art.
+"""The test map: a small yard with things to walk on, through, under and around, at real sizes. The shapes are the engine's; surfaces, plants and the
+land around them are ours as soon as they are imported (bc/stage.py). Pictures of every round are taken here, see docs/unreal/GRAPHICS.md.
 
-Data axes as everywhere: X north, Y east, centimetres. The player starts at the south end looking north.
+Data axes as everywhere: X north, Y east, centimetres. The player starts at the south end looking north. Automatic tests know the places of the
+platform, the ramp and the shop: do not move them, and put nothing solid between them.
 """
 import unreal
+
+from bc import stage
 
 FOLDER = '/Game/Generated/Sandbox'
 MAP = FOLDER + '/L_Sandbox'
@@ -17,27 +21,22 @@ COLOURS = {
 }
 
 
+# Our surfaces for the same names. The first that exists is used, see stage.tiled.
+SURFACES = {
+    'Dirt': dict(layers=('dirt_road red_clay', 'soil_brown gravel', 'gravel dirt_road'), scalars={'Macro': .9, 'Dust': .15}, phys='Dirt'),
+    'Concrete': dict(layers=('concrete_sidewalk concrete_board',), box=True, scalars={'Grime': .3, 'Dust': .1, 'EdgeRadius': 1.2}, phys='Stone'),
+    'Brick': dict(layers=('brick_red',), box=True, scalars={'Grime': .25, 'Streaks': .4, 'Splash': 45., 'EdgeRadius': .5}, phys='Brick'),
+    'Wood': dict(layers=('planks_weathered boardwalk',), box=True, scalars={'Grime': .2, 'EdgeRadius': .6}, phys='Wood'),
+}
+
+
 def _materials():
-    parent = unreal.load_asset(SHAPES + 'BasicShapeMaterial')
-    tools = unreal.AssetToolsHelpers.get_asset_tools()
-    result = {}
-    for name, (r, g, b, rough) in COLOURS.items():
-        path = f'{FOLDER}/MI_{name}'
-        if unreal.EditorAssetLibrary.does_asset_exist(path):
-            instance = unreal.load_asset(path)
-        else:
-            instance = tools.create_asset('MI_' + name, FOLDER, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-        edit = unreal.MaterialEditingLibrary
-        edit.set_material_instance_parent(instance, parent)
-        edit.set_material_instance_vector_parameter_value(instance, 'Color', unreal.LinearColor(r, g, b, 1))
-        edit.set_material_instance_scalar_parameter_value(instance, 'Roughness', rough)
-        edit.update_material_instance(instance)
-        unreal.EditorAssetLibrary.save_loaded_asset(instance)
-        result[name] = instance
-    return result
+    return {name: stage.tiled(f'{FOLDER}/MI_{name}', SURFACES[name]['layers'], colour, **{k: v for k, v in SURFACES[name].items() if k != 'layers'}) if name in SURFACES else stage.plain(f'{FOLDER}/MI_{name}', colour)
+            for name, colour in COLOURS.items()}
 
 
-def build():
+def build(weather=False):
+    """weather: no lights of its own; ABCEnvironmentRig stands in the map, and its tag tells the game to run BCEnvironment here."""
     materials = _materials()
     world = unreal.EditorLoadingAndSavingUtils.new_blank_map(False)
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -85,16 +84,31 @@ def build():
     for index in range(4):
         shape(f'Post {index + 1}', 'Wood', (22, 22, 420), (-100 + 350 * index, -180, 0), mesh='Cylinder')
 
-    # Mid-morning sun in real units, sky, haze.
-    sun = spawn(unreal.DirectionalLight, 'Sun', (0, 0, 1000), pitch=-38, yaw=-140)
-    sun.light_component.set_editor_properties({
-        'mobility': unreal.ComponentMobility.MOVABLE, 'intensity': 75000.0, 'atmosphere_sun_light': True, 'light_source_angle': 0.53})
-    spawn(unreal.SkyAtmosphere, 'Sky')
-    spawn(unreal.VolumetricCloud, 'Clouds')
-    sky = spawn(unreal.SkyLight, 'Sky light', (0, 0, 1000))
-    sky.light_component.set_editor_properties({'mobility': unreal.ComponentMobility.MOVABLE, 'real_time_capture': True})
-    haze = spawn(unreal.ExponentialHeightFog, 'Haze')
-    haze.component.set_editor_property('fog_density', 0.008)
+    def attempt(what, run):
+        """The yard is needed for testing even when its scenery fails."""
+        try:
+            run()
+        except Exception as e:
+            unreal.log_warning(f'sandbox: {what}: {e}')
+
+    def place(cls, name, at=(0, 0, 0), yaw=0, pitch=0):
+        return spawn(cls, name, at, pitch, yaw)
+
+    def land():
+        mesh = stage.far_land(FOLDER)
+        far = place(unreal.StaticMeshActor, 'Far land')
+        far.static_mesh_component.set_static_mesh(mesh)
+        far.static_mesh_component.set_collision_profile_name('NoCollision')
+    attempt('far land', land)
+    # Free for walking, driving and the row of ten people that BC.Sandbox.Lineup photographs.
+    attempt('plants', lambda: stage.plants(place, [(-1500, -900, 2300, 1500), (-7600, -5600, -4600, -2400)]))
+    attempt('chart', lambda: stage.chart(place, FOLDER, (1290, -1310)))
+
+    if weather:
+        rig = place(unreal.BCEnvironmentRig, 'Environment')
+        rig.set_editor_property('tags', [unreal.Name('BCWeather')])
+    else:
+        stage.light(place)
 
     # One place for each of the six players.
     for index in range(6):

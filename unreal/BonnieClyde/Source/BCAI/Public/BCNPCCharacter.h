@@ -1,0 +1,184 @@
+#pragma once
+
+#include "BCAITypes.h"
+#include "GameFramework/Character.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCLawInterface.h"
+#include "BCNPCCharacter.generated.h"
+
+class ABCNPCController;
+class UAnimSequence;
+class UBCBrainComponent;
+class UBCNPCAnimInstance;
+class UNavigationInvokerComponent;
+class UStaticMeshComponent;
+
+/** Who this person is. Sent once. */
+USTRUCT(BlueprintType)
+struct FBCNPCIdentity
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "AI") FName Id;
+	UPROPERTY(BlueprintReadOnly, Category = "AI") FString Name;
+	UPROPERTY(BlueprintReadOnly, Category = "AI") FName Look;
+	UPROPERTY(BlueprintReadOnly, Category = "AI") int32 Seed = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "AI") EBCAIRole Role = EBCAIRole::Civilian;
+	UPROPERTY(BlueprintReadOnly, Category = "AI") EBCAIFaction Faction = EBCAIFaction::Civilian;
+	/** Index in the crowd plan, or -1. */
+	UPROPERTY(BlueprintReadOnly, Category = "AI") int32 CrowdPerson = INDEX_NONE;
+};
+
+USTRUCT()
+struct FBCNPCSpeech
+{
+	GENERATED_BODY()
+
+	UPROPERTY() FString Line;
+	UPROPERTY() uint8 Serial = 0;
+	/** Server world time: a line heard late is not spoken again. */
+	UPROPERTY() float Time = -100.f;
+};
+
+USTRUCT()
+struct FBCNPCRide
+{
+	GENERATED_BODY()
+
+	UPROPERTY() TObjectPtr<APawn> Vehicle = nullptr;
+	UPROPERTY() int8 Seat = -1;
+};
+
+/**
+ * Any person who is not a player: passer-by, clerk, guard, gunman, gang member. Moves with ordinary character movement on the server and is smoothed
+ * elsewhere. Health, weapons and wounds belong to the component that BCCombat adds to every character; thinking to UBCBrainComponent on the server.
+ */
+UCLASS()
+class BCAI_API ABCNPCCharacter : public ACharacter, public IBCAIPerson, public IBCAITarget, public IBCCombatPawnInterface, public IBCLawWitnessInterface, public IBCLawSuspectInterface
+{
+	GENERATED_BODY()
+
+public:
+	explicit ABCNPCCharacter(const FObjectInitializer& ObjectInitializer);
+
+	/** Server, before FinishSpawning. */
+	void Setup(const FBCAISpawn& Spawn, int32 InCrowdPerson);
+
+	const FBCNPCIdentity& GetIdentity() const { return Identity; }
+	const FBCAISpawn& GetSpawn() const { return Spawned; }
+	int32 GetCrowdPerson() const { return Identity.CrowdPerson; }
+	virtual bool IsFemale() const override { return bFemale; }
+	/** Server. Null once dead. */
+	UBCBrainComponent* GetBrain() const;
+	IBCCombatantInterface* GetCombatant() const;
+	EBCCondition GetCondition() const;
+	bool IsGang() const { return Identity.Faction == EBCAIFaction::Gang; }
+	APawn* GetRide() const { return Ride.Vehicle; }
+	int32 GetRideSeat() const { return Ride.Seat; }
+
+	/** Server. */
+	void SetBehavior(EBCAIBehavior NewBehavior);
+	void SetHeldBy(APawn* Holder);
+	APawn* GetHeldBy() const { return HeldBy; }
+	/** Server. Seconds since the behaviour last changed. */
+	float GetBehaviorAge() const;
+	void SetAimingPose(bool bInAiming);
+
+	// ---- IBCAIPerson
+	virtual EBCAIBehavior GetBehavior() const override { return Behavior; }
+	virtual EBCAIFaction GetFaction() const override { return Identity.Faction; }
+	virtual EBCAIRole GetAIRole() const override { return Identity.Role; }
+	virtual FName GetPersonId() const override { return Identity.Id; }
+	virtual FString GetPersonName() const override { return Identity.Name; }
+	virtual bool IsAliveAndUp() const override;
+	virtual FName GetWeaponId() const override;
+	virtual void CommandMove(const FVector& Destination, bool bRun, TFunction<void(bool)> OnDone) override;
+	virtual void CommandBehavior(EBCAIBehavior InBehavior, AActor* Focus) override;
+	virtual void ReleaseCommand() override;
+	virtual void SetCommandSoft() override;
+	virtual void SetEnemy(AActor* Enemy) override;
+	virtual AActor* GetEnemyActor() const override;
+	virtual void GetActions(const APawn* By, TArray<FName>& OutActions) const override;
+	virtual bool DoAction(FName Action, APawn* By) override;
+	virtual void Say(const FString& Line) override;
+	virtual FString GetLastLine() const override { return Speech.Line; }
+	virtual void SetVehicle(APawn* Vehicle, int32 Seat) override;
+
+	// ---- IBCAITarget
+	virtual bool IsGunOut() const override;
+	virtual bool IsAiming() const override { return bAimPose; }
+	virtual bool IsDowned() const override { return GetCondition() == EBCCondition::Down; }
+	virtual bool IsCrouching() const override { return IsCrouched(); }
+	virtual APawn* GetCurrentVehicle() const override { return Ride.Vehicle; }
+
+	// ---- IBCCombatPawnInterface
+	virtual AActor* GetSeatVehicle() const override { return Ride.Vehicle; }
+	virtual bool IsDrivingVehicle() const override { return Ride.Vehicle && Ride.Seat == 0; }
+	virtual FName GetCombatCastId() const override { return IsGang() ? Identity.Id : NAME_None; }
+
+	// ---- IBCLawWitnessInterface
+	virtual bool CanWitness() const override;
+	virtual bool IsLawman() const override { return Identity.Faction == EBCAIFaction::Police || Identity.Faction == EBCAIFaction::Ranger || Identity.Faction == EBCAIFaction::Guard; }
+	virtual float GetWitnessNerve() const override;
+	virtual bool RunToPhone(const FVector& Location) override;
+	virtual void OnWitnessEvent(EBCWitnessEvent Event) override;
+
+	// ---- IBCLawSuspectInterface: companions are wanted too
+	virtual FName GetOutlawId() const override { return IsGang() ? Identity.Id : NAME_None; }
+	virtual FBCLawBody GetLawBody() const override;
+	virtual AActor* GetLawVehicle() const override { return Ride.Vehicle; }
+	virtual void LeaveVehicleForLaw() override { SetVehicle(nullptr, INDEX_NONE); }
+
+	// ---- AActor
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+	virtual void Tick(float DeltaSeconds) override;
+
+protected:
+	UFUNCTION() void OnRep_Identity();
+	UFUNCTION() void OnRep_Speech();
+	UFUNCTION() void OnRep_Ride();
+	UFUNCTION() void OnRep_HeldBy();
+
+	UPROPERTY(ReplicatedUsing = OnRep_Identity) FBCNPCIdentity Identity;
+	UPROPERTY(Replicated) EBCAIBehavior Behavior = EBCAIBehavior::Idle;
+	UPROPERTY(Replicated) bool bAimPose = false;
+	UPROPERTY(ReplicatedUsing = OnRep_Speech) FBCNPCSpeech Speech;
+	UPROPERTY(ReplicatedUsing = OnRep_Ride) FBCNPCRide Ride;
+	/** 1 robbed, 2 looted, 4 given a dollar. */
+	UPROPERTY(Replicated) uint8 Taken = 0;
+	UPROPERTY(ReplicatedUsing = OnRep_HeldBy) TObjectPtr<APawn> HeldBy;
+
+private:
+	void ApplyLook();
+	void ApplyRide();
+	void ApplyHold();
+	void BindCombat();
+	void OnConditionChanged(EBCCondition NewCondition, AActor* By);
+	void OnCombatAction(EBCCombatAction Action, FName Weapon, float Seconds, int32 Variant);
+	void ShowSpeech();
+	void UpdateAnimation(float DeltaSeconds);
+	UAnimSequence* FindClip(FName Clip) const;
+	void StartRagdoll();
+	void MarkTaken(uint8 Bits);
+	bool MayAct(const APawn* By) const;
+
+	UPROPERTY(VisibleAnywhere, Category = "AI") TObjectPtr<UStaticMeshComponent> StandIn;
+	UPROPERTY(VisibleAnywhere, Category = "AI") TObjectPtr<UNavigationInvokerComponent> NavInvoker;
+	UPROPERTY(Transient) TMap<FName, TObjectPtr<UAnimSequence>> Clips;
+	/** Head, hair, coat, hat: they follow the pose of the body. */
+	UPROPERTY(Transient) TArray<TObjectPtr<USkeletalMeshComponent>> Clothes;
+
+	UPROPERTY(Transient) FBCAISpawn Spawned;
+	bool bFemale = false;
+	bool bCombatBound = false;
+	bool bLookApplied = false;
+	bool bRagdoll = false;
+	float ActionClipUntil = 0.f;
+	FName ActionClip;
+	bool bActionWholeBody = false;
+	double BehaviorSince = 0.0;
+	uint8 ShownSpeech = 0;
+	TWeakObjectPtr<APawn> AttachedTo;
+};

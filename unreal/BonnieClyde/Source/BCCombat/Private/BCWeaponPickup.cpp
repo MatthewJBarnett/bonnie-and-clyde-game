@@ -1,0 +1,167 @@
+#include "BCWeaponPickup.h"
+
+#include "BCCollision.h"
+#include "BCCombatComponent.h"
+#include "BCCombatFXSubsystem.h"
+#include "BCCombatVisuals.h"
+#include "BCWeaponTypes.h"
+#include "Components/SphereComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/Pawn.h"
+#include "Net/UnrealNetwork.h"
+
+ABCWeaponPickup::ABCWeaponPickup()
+{
+	PrimaryActorTick.bCanEverTick = false;
+	bReplicates = true;
+	SetNetUpdateFrequency(5.f);
+	SetMinNetUpdateFrequency(1.f);
+	SetNetCullDistanceSquared(FMath::Square(9000.f));
+	NetDormancy = DORM_DormantAll;
+
+	Touch = CreateDefaultSubobject<USphereComponent>(TEXT("Touch"));
+	Touch->InitSphereRadius(70.f);
+	Touch->SetCollisionProfileName(FName(BCCollision::PickupProfile));
+	Touch->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	Touch->SetCollisionResponseToAllChannels(ECR_Ignore);
+	Touch->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+	Touch->SetCollisionResponseToChannel(BCCollision::Interaction, ECR_Block);
+	Touch->SetGenerateOverlapEvents(true);
+	SetRootComponent(Touch);
+	Model = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Model"));
+	Model->SetupAttachment(Touch);
+	Model->SetCollisionProfileName(FName(BCCollision::PickupProfile));
+	Model->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	// Lying on its side.
+	Model->SetRelativeRotation(FRotator(0.f, 0.f, 90.f));
+}
+
+void ABCWeaponPickup::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME_CONDITION(ABCWeaponPickup, Weapon, COND_InitialOnly);
+}
+
+ABCWeaponPickup* ABCWeaponPickup::Drop(UWorld* World, uint8 InWeapon, uint8 InMods, int32 InClip, int32 InLoose, const FVector& Location, float Yaw)
+{
+	if (!World || World->GetNetMode() == NM_Client || InWeapon == FBCWeapons::Fists)
+	{
+		return nullptr;
+	}
+	FVector Ground = Location;
+	FHitResult Hit;
+	if (World->LineTraceSingleByChannel(Hit, Location + FVector(0.0, 0.0, 40.0), Location - FVector(0.0, 0.0, 1000.0), ECC_Visibility, FCollisionQueryParams(FName(TEXT("BCDrop")), false)))
+	{
+		Ground = Hit.ImpactPoint + FVector(0.0, 0.0, 2.5);
+	}
+	const FTransform At(FRotator(0.f, Yaw + FMath::FRandRange(-70.f, 70.f), 0.f), Ground);
+	ABCWeaponPickup* Made = World->SpawnActorDeferred<ABCWeaponPickup>(StaticClass(), At, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+	if (Made)
+	{
+		Made->Weapon = InWeapon;
+		Made->Mods = InMods;
+		Made->Clip = InClip;
+		Made->Loose = InLoose;
+		Made->FinishSpawning(At);
+		Made->SetLifeSpan(300.f);
+	}
+	return Made;
+}
+
+bool ABCWeaponPickup::TakeNearest(UBCCombatComponent* Taker)
+{
+	const AActor* Person = Taker ? Taker->GetOwner() : nullptr;
+	if (!Person || !Person->HasAuthority())
+	{
+		return false;
+	}
+	ABCWeaponPickup* Best = nullptr;
+	double BestDistance = FMath::Square(230.0);
+	for (TActorIterator<ABCWeaponPickup> It(Person->GetWorld()); It; ++It)
+	{
+		const double Distance = FVector::DistSquared(It->GetActorLocation(), Taker->GetFeet());
+		if (Distance < BestDistance)
+		{
+			BestDistance = Distance;
+			Best = *It;
+		}
+	}
+	return Best && Best->GiveTo(Taker, false);
+}
+
+bool ABCWeaponPickup::GiveTo(UBCCombatComponent* Taker, bool bOnlyAmmo)
+{
+	// Two people may reach for it in one frame: the second finds nothing.
+	if (!HasAuthority() || IsActorBeingDestroyed() || !Taker || !Taker->CanAct() || !Taker->PickUp(Weapon, Mods, Clip, Loose, bOnlyAmmo))
+	{
+		return false;
+	}
+	Destroy();
+	return true;
+}
+
+void ABCWeaponPickup::GetInteractOptions(const APawn* By, TArray<FBCInteractOption>& Out) const
+{
+	FBCInteractOption& Option = Out.AddDefaulted_GetRef();
+	Option.Action = FName(TEXT("take_weapon"));
+	Option.Label = FText::Format(NSLOCTEXT("BCCombat", "TakeWeapon", "Take {0}"), GetInteractName());
+	Option.Range = 230.f;
+}
+
+FText ABCWeaponPickup::GetInteractName() const
+{
+	return FText::FromString(FBCWeapons::Get(Weapon).Name);
+}
+
+bool ABCWeaponPickup::OnInteract(APawn* By, FName Action, int32 Payload, FText& OutMessage)
+{
+	if (Action != FName(TEXT("take_weapon")) || !By)
+	{
+		return false;
+	}
+	return GiveTo(By->FindComponentByClass<UBCCombatComponent>(), false);
+}
+
+FName ABCWeaponPickup::GetWeaponId() const
+{
+	return FBCWeapons::Get(Weapon).Id;
+}
+
+void ABCWeaponPickup::BeginPlay()
+{
+	Super::BeginPlay();
+	ShowModel();
+	if (HasAuthority())
+	{
+		Touch->OnComponentBeginOverlap.AddDynamic(this, &ABCWeaponPickup::OnTouched);
+	}
+}
+
+void ABCWeaponPickup::OnRep_Weapon()
+{
+	ShowModel();
+}
+
+void ABCWeaponPickup::ShowModel()
+{
+	const UBCCombatFXSubsystem* FX = UBCCombatFXSubsystem::Get(this);
+	const UBCCombatVisuals* Visuals = FX ? FX->GetVisuals() : nullptr;
+	const TObjectPtr<UStaticMesh>* Found = Visuals ? Visuals->WeaponMeshes.Find(GetWeaponId()) : nullptr;
+	if (Found && *Found)
+	{
+		Model->SetStaticMesh(*Found);
+		Pieces.Show(Model, Visuals, GetWeaponId());
+	}
+}
+
+void ABCWeaponPickup::OnTouched(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	UBCCombatComponent* Taker = OtherActor ? OtherActor->FindComponentByClass<UBCCombatComponent>() : nullptr;
+	if (Taker && Taker->IsPlayerSide())
+	{
+		GiveTo(Taker, true);
+	}
+}

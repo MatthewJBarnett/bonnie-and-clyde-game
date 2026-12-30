@@ -1,0 +1,186 @@
+#pragma once
+
+#include "BCAITypes.h"
+#include "BCLaneGraph.h"
+#include "Subsystems/WorldSubsystem.h"
+#include "BCTrafficSubsystem.generated.h"
+
+class ABCNPCCharacter;
+class ABCPopulationBubble;
+class ABCTrafficVisual;
+class UBCPopulationAsset;
+struct FBCAIPlayer;
+
+/** A car as it is now on this machine, whoever worked it out. */
+struct FBCCarView
+{
+	int32 Key = 0;
+	int32 Model = 0;
+	uint8 Paint = 0;
+	uint8 Flags = 0;
+	bool bParked = false;
+	float Speed = 0.f;
+	/** On the road surface, X forward. */
+	FTransform Transform;
+};
+
+/**
+ * Cars that drive by. The server drives them along the lane graph with a few numbers each; every player is sent the ones nearby and
+ * draws them locally. As soon as somebody could touch, stop, steal or shoot one, it becomes a real vehicle with a real driver.
+ */
+UCLASS()
+class BCAI_API UBCTrafficSubsystem : public UTickableWorldSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
+	virtual void Tick(float DeltaTime) override;
+	virtual TStatId GetStatId() const override;
+
+	void SetWeather(float InRain, float InDust) { Rain = InRain; Dust = InDust; }
+	void CloseRoad(const FVector& Position, float Radius, float Seconds);
+	/** Shots and blasts: drivers put their foot down. */
+	void Frighten(const FVector& Position, float Radius);
+
+	void GetTraffic(const FVector& Position, float Radius, TArray<FBCAITrafficCar>& Out) const;
+
+	/** Paint with alpha 0 lets the vehicle module choose. */
+	APawn* SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver, FColor Paint = FColor(0, 0, 0, 0));
+	bool DriveTo(APawn* Vehicle, const FVector& Destination, AActor* Chase, float Speed, bool bSiren);
+	void StopDriving(APawn* Vehicle);
+
+private:
+	enum class EMode : uint8 { Drive, PullOver, Broken };
+
+	/** Server. */
+	struct FCar
+	{
+		uint16 Id = 0;
+		int32 Model = 0;
+		uint8 Paint = 0;
+		uint32 Seed = 0;
+		int32 Lane = INDEX_NONE;
+		int32 NextLane = INDEX_NONE;
+		float Distance = 0.f;
+		float Speed = 0.f;
+		float Lateral = 0.f;
+		float HalfLength = 210.f;
+		/** This driver's own idea of the speed limit. */
+		float Pace = 1.f;
+		float TopSpeed = 2400.f;
+		EMode Mode = EMode::Drive;
+		float ModeUntil = 0.f;
+		float ScaredUntil = 0.f;
+		float StoppedFor = 0.f;
+		float HornUntil = 0.f;
+		int32 Reserved = INDEX_NONE;	// junction
+		uint8 Flags = 0;
+		float ObstacleGap = 1.0e6f;
+		float Wet = 0.f;
+		float Soil = 0.f;
+	};
+	/** Server: the computer at the wheel of a real vehicle. */
+	struct FDriver
+	{
+		TWeakObjectPtr<APawn> Vehicle;
+		TWeakObjectPtr<ABCNPCCharacter> Person;
+		TWeakObjectPtr<AActor> Chase;
+		FVector Destination = FVector::ZeroVector;
+		TArray<int32> Route;
+		int32 Step = 0;
+		float Speed = 1200.f;
+		float NextPlan = 0.f;
+		float StuckFor = 0.f;
+		float ReverseUntil = 0.f;
+		bool bSiren = false;
+		/** Came from the ambient traffic and may return to it. */
+		bool bAmbient = false;
+		bool bArrived = false;
+	};
+	struct FClosure
+	{
+		FVector Position;
+		float Radius;
+		float Until;
+	};
+	struct FReservation
+	{
+		uint16 Car;
+		int32 Turn;
+	};
+	struct FObstacle
+	{
+		FVector Position;
+		FVector Velocity;
+		float Radius;
+		const AActor* Actor;
+	};
+
+	bool IsServer() const;
+	float Now() const;
+
+	// Server
+	void ReadWeather(const TArray<FBCAIPlayer>& Players);
+	void Populate(const TArray<FBCAIPlayer>& Players);
+	bool AddCar(int32 Lane, float Distance);
+	void RemoveCar(int32 Index);
+	void Drive(float DeltaTime);
+	int32 ChooseNext(const FCar& Car) const;
+	bool MayCross(FCar& Car);
+	bool TurnsConflict(int32 A, int32 B);
+	void Release(FCar& Car);
+	void GatherObstacles();
+	float FindGap(const FVector& Position, const FVector& Direction, float HalfLength, float Reach, const AActor* Self) const;
+	bool IsClosed(int32 Lane) const;
+	void MakeReal(const TArray<FBCAIPlayer>& Players);
+	bool WantsReal(const FBCAIPlayer& Player, const FVector& Position, const FVector& Direction, float CarSpeed) const;
+	void PromoteCar(int32 Index);
+	void PromoteParked(int32 Spot);
+	void ReturnParked(const TArray<FBCAIPlayer>& Players);
+	void UpdateDrivers(float DeltaTime);
+	void SendCars(const TArray<FBCAIPlayer>& Players);
+	float GetDensity(const FVector& Position) const;
+
+	// Everywhere there is a screen
+	void GatherViews(TArray<FBCCarView>& Out);
+	void UpdateVisuals(float DeltaTime);
+	void PoseOnLane(int32 Lane, int32 NextLane, float Distance, float Lateral, float HalfLength, FTransform& Out) const;
+	static bool Extrapolate(const TArray<FBCLane>& Lanes, int32& Lane, int32& NextLane, float& Distance);
+
+	UBCPopulationAsset* GetAsset() const;
+	const UBCLaneGraphSubsystem* GetGraph() const;
+
+	UPROPERTY(Transient) TMap<int32, TObjectPtr<ABCTrafficVisual>> Visuals;
+	UPROPERTY(Transient) TArray<TObjectPtr<ABCTrafficVisual>> Pool;
+
+	/** What was drawn last. */
+	TArray<FBCCarView> Shown;
+	TArray<FCar> Cars;
+	TArray<FDriver> Drivers;
+	TArray<FClosure> Closures;
+	TArray<FObstacle> Obstacles;
+	TMap<int32, TArray<FReservation>> Junctions;
+	TMap<uint64, bool> Conflicts;
+	/** Parking spots whose car is real now. */
+	TMap<int32, TWeakObjectPtr<APawn>> RealParked;
+	TMap<int32, float> TakenUntil;
+	TArray<int32> NearParking;
+	/** Server: parking spots within reach of any player, looked up twice a second. */
+	TArray<int32> WatchedParking;
+	float WatchedTimer = 0.f;
+	TWeakObjectPtr<ABCPopulationBubble> LocalBubble;
+	uint16 NextId = 1;
+	float SpawnTimer = 0.f;
+	float ObstacleTimer = 0.f;
+	float RealTimer = 0.f;
+	float SendTimer = 0.f;
+	float ParkingTimer = 0.f;
+	float DriverTimer = 0.f;
+	float DriverElapsed = 0.f;
+	float Rain = 0.f;
+	float Dust = 0.f;
+	float WeatherTimer = 0.f;
+	bool bNight = false;
+	bool bFirstFill = true;
+};

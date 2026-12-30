@@ -1,0 +1,72 @@
+#include "BCEditorLibrary.h"
+
+#include "Engine/EngineTypes.h"
+#include "Engine/Texture2D.h"
+#include "ImageCore.h"
+#include "MaterialExpressionIO.h"
+#include "Materials/MaterialExpression.h"
+#include "PhysicalMaterials/PhysicalMaterial.h"
+
+void UBCEditorLibrary::SetSurfaceType(UPhysicalMaterial* Material, int32 Surface)
+{
+	if (Material && Surface >= 0 && Surface < SurfaceType_Max)
+	{
+		Material->Modify();
+		Material->SurfaceType = static_cast<EPhysicalSurface>(Surface);
+		Material->MarkPackageDirty();
+	}
+}
+
+bool UBCEditorLibrary::ConnectPins(UMaterialExpression* From, int32 Output, UMaterialExpression* To, int32 Input)
+{
+	if (!From || !To || Input < 0 || !From->GetOutputs().IsValidIndex(Output))
+	{
+		return false;
+	}
+	FExpressionInput* Pin = To->GetInput(Input);
+	if (!Pin)
+	{
+		return false;
+	}
+	To->Modify();
+	Pin->Connect(Output, From);
+	return true;
+}
+
+TArray<FString> UBCEditorLibrary::GetInputPins(UMaterialExpression* Node)
+{
+	TArray<FString> Names;
+	for (int32 Index = 0; Node && Index < 256 && Node->GetInput(Index); ++Index)
+	{
+		const FName Name = Node->GetInputName(Index);
+		Names.Add(Name.IsNone() ? FString() : Name.ToString());
+	}
+	return Names;
+}
+
+FLinearColor UBCEditorLibrary::GetAverageColor(UTexture2D* Texture)
+{
+	FImage Image;
+	if (!Texture || !Texture->Source.IsValid() || !Texture->Source.GetMipImage(Image, 0))
+	{
+		return FLinearColor(0.05f, 0.05f, 0.05f);
+	}
+	Image.ChangeFormat(ERawImageFormat::RGBA32F, EGammaSpace::Linear);
+	const TArrayView64<const FLinearColor> Pixels = Image.AsRGBA32F();
+	double Red = 0.0, Green = 0.0, Blue = 0.0;
+	int64 Count = 0;
+	// Every 37th pixel is plenty for a mean, and not a divisor of any picture's width.
+	for (int64 Index = 0; Index < Pixels.Num(); Index += 37)
+	{
+		const FLinearColor& Pixel = Pixels[Index];
+		if (Pixel.R + Pixel.G + Pixel.B > 0.003f)
+		{
+			Red += Pixel.R;
+			Green += Pixel.G;
+			Blue += Pixel.B;
+			++Count;
+		}
+	}
+	const double Scale = Count > 0 ? 1.0 / Count : 0.0;
+	return FLinearColor(static_cast<float>(Red * Scale), static_cast<float>(Green * Scale), static_cast<float>(Blue * Scale));
+}

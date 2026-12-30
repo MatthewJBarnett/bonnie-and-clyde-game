@@ -1,0 +1,953 @@
+#include "BCPerceptionSubsystem.h"
+
+#include "BCAISettings.h"
+#include "BCBrainComponent.h"
+#include "BCCollision.h"
+#include "BCCrowdSubsystem.h"
+#include "BCDataSubsystem.h"
+#include "BCEventSubsystem.h"
+#include "BCGameFramework.h"
+#include "BCLaneGraph.h"
+#include "BCNPCCharacter.h"
+#include "BCPeopleSubsystem.h"
+#include "BCTrafficSubsystem.h"
+#include "Dom/JsonObject.h"
+#include "Dom/JsonValue.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/Character.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCEnvironmentInterface.h"
+#include "Interfaces/BCLawInterface.h"
+
+bool UBCPerceptionSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
+{
+	return WorldType == EWorldType::Game || WorldType == EWorldType::PIE;
+}
+
+TStatId UBCPerceptionSubsystem::GetStatId() const
+{
+	RETURN_QUICK_DECLARE_CYCLE_STAT(UBCPerceptionSubsystem, STATGROUP_Tickables);
+}
+
+bool UBCPerceptionSubsystem::IsServer() const
+{
+	return GetWorld()->GetNetMode() != NM_Client;
+}
+
+void UBCPerceptionSubsystem::OnWorldBeginPlay(UWorld& InWorld)
+{
+	Super::OnWorldBeginPlay(InWorld);
+	UBCEventSubsystem* Events = UBCEventSubsystem::Get(&InWorld);
+	if (!IsServer() || !Events)
+	{
+		return;
+	}
+	const FGameplayTag Combat = FGameplayTag::RequestGameplayTag(TEXT("BC.Event.Combat"), false);
+	const FGameplayTag Vehicle = FGameplayTag::RequestGameplayTag(TEXT("BC.Event.Vehicle"), false);
+	if (Combat.IsValid())
+	{
+		CombatHandle = Events->Listen(Combat, FBCEventDelegate::FDelegate::CreateUObject(this, &UBCPerceptionSubsystem::OnGameEvent));
+	}
+	if (Vehicle.IsValid())
+	{
+		VehicleHandle = Events->Listen(Vehicle, FBCEventDelegate::FDelegate::CreateUObject(this, &UBCPerceptionSubsystem::OnGameEvent));
+	}
+}
+
+void UBCPerceptionSubsystem::Deinitialize()
+{
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		if (CombatHandle.IsValid())
+		{
+			Events->StopListening(FGameplayTag::RequestGameplayTag(TEXT("BC.Event.Combat"), false), CombatHandle);
+		}
+		if (VehicleHandle.IsValid())
+		{
+			Events->StopListening(FGameplayTag::RequestGameplayTag(TEXT("BC.Event.Vehicle"), false), VehicleHandle);
+		}
+	}
+	Super::Deinitialize();
+}
+
+void UBCPerceptionSubsystem::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+	if (!IsServer() || !GetWorld()->HasBegunPlay())
+	{
+		return;
+	}
+	const UBCAISettings& Settings = UBCAISettings::Get();
+	TracesLeft = Settings.SightTracesPerFrame;
+
+	for (int32 Count = 0; Count < Settings.CoverSearchesPerFrame && CoverQueue.Num() > 0; ++Count)
+	{
+		const TWeakObjectPtr<UBCBrainComponent> Brain = CoverQueue[0];
+		CoverQueue.RemoveAt(0);
+		if (Brain.IsValid())
+		{
+			Brain->SearchCover();
+		}
+	}
+	if ((ThreatTimer -= DeltaTime) <= 0.f)
+	{
+		ThreatTimer = 0.2f;
+		UpdateThreats();
+	}
+	if ((RecogniseTimer -= DeltaTime) <= 0.f)
+	{
+		RecogniseTimer = 0.25f;
+		UpdateRecognition();
+	}
+	if ((CarTimer -= DeltaTime) <= 0.f)
+	{
+		CarTimer = 0.1f;
+		UpdateCars();
+	}
+	if ((TidyTimer -= DeltaTime) <= 0.f)
+	{
+		TidyTimer = 2.f;
+		const float Now = static_cast<float>(GetWorld()->GetTimeSeconds());
+		for (auto It = Sights.CreateIterator(); It; ++It)
+		{
+			if (Now - It.Value().Time > 3.f)
+			{
+				It.RemoveCurrent();
+			}
+		}
+		for (auto It = LastNoise.CreateIterator(); It; ++It)
+		{
+			if (!It.Key().IsValid())
+			{
+				It.RemoveCurrent();
+			}
+		}
+		Attackers.RemoveAllSwap([Now](const FAttacker& Attacker) { return !Attacker.Person.IsValid() || !Attacker.Target.IsValid() || Now - Attacker.Seen > 4.f; });
+		Spoken.RemoveAllSwap([Now](const FSpoken& Line) { return Now - Line.Time > 4.f; });
+	}
+}
+
+// ---- sight
+
+float UBCPerceptionSubsystem::GetHour() const
+{
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	return State ? State->Hour : 12.f;
+}
+
+float UBCPerceptionSubsystem::GetVisibility(const FVector& Position) const
+{
+	if (const IBCEnvironmentInterface* Environment = IBCEnvironmentInterface::Get(this))
+	{
+		// Streets have lamps: nobody is as blind there as on the open road.
+		const float Light = IBCEnvironmentInterface::GetSightInLight(Environment->GetOutdoorLux(Position));
+		return FMath::Clamp(Environment->SampleWeather(Position).Visibility * FMath::Max(Light, 0.3f), 0.06f, 1.f);
+	}
+	const float Hour = GetHour();
+	const float Daylight = FMath::Clamp(FMath::Min(Hour - 5.f, 21.f - Hour) / 1.5f, 0.f, 1.f);
+	return WeatherVisibility * FMath::Lerp(0.42f, 1.f, Daylight);
+}
+
+static FVector EyesOf(const AActor* Actor)
+{
+	const APawn* Pawn = Cast<APawn>(Actor);
+	return Pawn ? Pawn->GetPawnViewLocation() : Actor->GetActorLocation() + FVector(0.0, 0.0, 100.0);
+}
+
+bool UBCPerceptionSubsystem::CanSeePoint(const AActor* Viewer, const FVector& Point, float Range, float MinDot)
+{
+	if (!Viewer || !IsServer())
+	{
+		return false;
+	}
+	const FVector Eye = EyesOf(Viewer);
+	const FVector Way = Point - Eye;
+	const double Distance = Way.Size();
+	if (Distance > Range || (Distance > 220.0 && FVector::DotProduct(Way / Distance, Viewer->GetActorForwardVector()) < MinDot))
+	{
+		return false;
+	}
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCSight), true, Viewer);
+	return !GetWorld()->LineTraceTestByChannel(Eye, Point, BCCollision::Sight, Params);
+}
+
+bool UBCPerceptionSubsystem::CanSee(const AActor* Viewer, const AActor* Target, float Range, float MinDot)
+{
+	// Hidden: in a house or under a bed, or taken out of a scene by a mission.
+	if (!Viewer || !Target || !IsServer() || Target->IsHidden())
+	{
+		return false;
+	}
+	const FVector Eye = EyesOf(Viewer);
+	const FVector Point = EyesOf(Target) - FVector(0.0, 0.0, 25.0);
+	const FVector Way = Point - Eye;
+	const double Distance = Way.Size();
+	if (Distance > Range || (Distance > 220.0 && FVector::DotProduct(Way / Distance, Viewer->GetActorForwardVector()) < MinDot))
+	{
+		return false;
+	}
+	// Two people see each other or they do not, so a pair shares one answer.
+	const uint32 A = Viewer->GetUniqueID();
+	const uint32 B = Target->GetUniqueID();
+	const uint64 Key = (static_cast<uint64>(FMath::Min(A, B)) << 32) | FMath::Max(A, B);
+	const float Now = static_cast<float>(GetWorld()->GetTimeSeconds());
+	FSight& Sight = Sights.FindOrAdd(Key);
+	const float Age = Now - Sight.Time;
+	const float Fresh = Distance < 1500.0 ? 0.12f : Distance < 5000.0 ? 0.22f : 0.4f;
+	if (Age < Fresh || (TracesLeft <= 0 && Age < 1.f))
+	{
+		return Sight.bVisible;
+	}
+	--TracesLeft;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCSight), true, Viewer);
+	Params.AddIgnoredActor(Target);
+	const auto IgnoreCompany = [&Params](const AActor* Actor)
+	{
+		if (const IBCAITarget* Someone = Cast<IBCAITarget>(Actor))
+		{
+			if (Someone->GetCurrentVehicle())
+			{
+				Params.AddIgnoredActor(Someone->GetCurrentVehicle());
+			}
+		}
+		if (const AActor* Parent = Actor->GetAttachParentActor())
+		{
+			Params.AddIgnoredActor(Parent);
+		}
+	};
+	IgnoreCompany(Viewer);
+	IgnoreCompany(Target);
+	Sight.Time = Now;
+	Sight.bVisible = !GetWorld()->LineTraceTestByChannel(Eye, Point, BCCollision::Sight, Params);
+	if (!Sight.bVisible && Distance < 6000.0)
+	{
+		// The head may be hidden and the chest not, or the other way round.
+		Sight.bVisible = !GetWorld()->LineTraceTestByChannel(Eye, Point - FVector(0.0, 0.0, 45.0), BCCollision::Sight, Params);
+	}
+	return Sight.bVisible;
+}
+
+void UBCPerceptionSubsystem::GatherPeople(const FVector& Position, float Radius, int32 Max, TArray<AActor*>& Out)
+{
+	if (!IsServer())
+	{
+		return;
+	}
+	TArray<ABCNPCCharacter*> Near;
+	GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNear(Position, Radius, Near);
+	for (ABCNPCCharacter* Person : Near)
+	{
+		Out.Add(Person);
+	}
+	if (Near.Num() < Max)
+	{
+		TArray<APawn*> Fresh;
+		GetWorld()->GetSubsystem<UBCCrowdSubsystem>()->PromoteInRadius(Position, Radius, FMath::Min(Max - Near.Num(), 6), Fresh);
+		for (APawn* Pawn : Fresh)
+		{
+			Out.Add(Pawn);
+		}
+	}
+}
+
+void UBCPerceptionSubsystem::GetWitnesses(const FVector& Position, float Radius, int32 Max, const AActor* Suspect, TArray<AActor*>& Out)
+{
+	if (!IsServer())
+	{
+		return;
+	}
+	TArray<ABCNPCCharacter*> Near;
+	UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
+	People->FindNear(Position, Radius, Near);
+	if (Near.Num() < Max)
+	{
+		// Passers-by further off can see too. The nearest few become real people.
+		TArray<APawn*> Fresh;
+		GetWorld()->GetSubsystem<UBCCrowdSubsystem>()->PromoteInRadius(Position, Radius, FMath::Min(Max - Near.Num(), 6), Fresh);
+		for (APawn* Pawn : Fresh)
+		{
+			Near.Add(CastChecked<ABCNPCCharacter>(Pawn));
+		}
+	}
+	const FVector Chest = Position + FVector(0.0, 0.0, 60.0);
+	for (ABCNPCCharacter* Person : Near)
+	{
+		if (Out.Num() >= Max)
+		{
+			return;
+		}
+		if (Person == Suspect || Person->IsGang() || !Person->CanWitness())
+		{
+			continue;
+		}
+		const float Range = Radius * FMath::Max(GetVisibility(Position), 0.4f);
+		const bool bSees = Suspect ? CanSee(Person, Suspect, Range, -0.4f) : CanSeePoint(Person, Chest, Range, -0.4f);
+		if (bSees || FVector::Dist(Person->GetActorLocation(), Position) < 700.0)
+		{
+			Out.AddUnique(Person);
+		}
+	}
+}
+
+// ---- what happened
+
+void UBCPerceptionSubsystem::OnGameEvent(const FBCEvent& Event)
+{
+	const FName Tag = Event.Id.GetTagName();
+	const auto Person = [](AActor* Actor) { return Cast<ABCNPCCharacter>(Actor); };
+	const auto BrainOf = [](ABCNPCCharacter* Someone) { return Someone ? Someone->GetBrain() : nullptr; };
+	FBCAIStimulus Stimulus;
+	Stimulus.Position = Event.Position;
+	Stimulus.Source = Event.Instigator;
+	Stimulus.Victim = Event.Target;
+	if (Stimulus.Position.IsNearlyZero())
+	{
+		const AActor* Where = Event.Target ? Event.Target.Get() : Event.Instigator.Get();
+		Stimulus.Position = Where ? Where->GetActorLocation() : FVector::ZeroVector;
+	}
+
+	if (Tag == TEXT("BC.Event.Combat.Shot"))
+	{
+		Stimulus.Type = EBCAIStimulus::Gunshot;
+		Stimulus.Radius = FMath::Clamp(Event.Amount * 100.f, 0.f, 12000.f);
+		Stimulus.Crime = TEXT("gunfire");
+		if (Stimulus.Radius > 1200.f)
+		{
+			ReportStimulus(Stimulus);
+		}
+	}
+	else if (Tag == TEXT("BC.Event.Combat.Explosion"))
+	{
+		Stimulus.Type = EBCAIStimulus::Explosion;
+		Stimulus.Radius = FMath::Max(9000.f, Event.Amount * 1200.f);
+		Stimulus.Severity = 1.5f;
+		Stimulus.Crime = TEXT("explosion");
+		ReportStimulus(Stimulus);
+	}
+	else if (Tag == TEXT("BC.Event.Combat.Fire"))
+	{
+		Stimulus.Type = EBCAIStimulus::Fire;
+		Stimulus.Radius = 2500.f;
+		Stimulus.Severity = 0.7f;
+		ReportStimulus(Stimulus);
+	}
+	else if (Tag == TEXT("BC.Event.Combat.Broken"))
+	{
+		Stimulus.Type = EBCAIStimulus::Noise;
+		Stimulus.Radius = 2200.f;
+		Stimulus.Severity = 0.4f;
+		ReportStimulus(Stimulus);
+	}
+	else if (Tag == TEXT("BC.Event.Combat.Damage"))
+	{
+		if (UBCBrainComponent* Brain = BrainOf(Person(Event.Target)))
+		{
+			Brain->OnHurt(Event.Instigator, Event.Amount);
+		}
+	}
+	else if (Tag == TEXT("BC.Event.Combat.Death") || Tag == TEXT("BC.Event.Combat.KnockedOut"))
+	{
+		Stimulus.Type = EBCAIStimulus::Body;
+		Stimulus.Radius = 2200.f;
+		Stimulus.Crime = TEXT("murder");
+		ReportStimulus(Stimulus);
+		// The death of a comrade shakes the others and is told.
+		if (const ABCNPCCharacter* Fallen = Person(Event.Target))
+		{
+			TArray<ABCNPCCharacter*> Near;
+			GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNear(Stimulus.Position, 3000.f, Near);
+			TMap<FString, FString> Words;
+			Words.Add(TEXT("{victim}"), Fallen->GetPersonName());
+			for (ABCNPCCharacter* Friend : Near)
+			{
+				if (Friend != Fallen && Friend->GetFaction() == Fallen->GetFaction() && Friend->GetFaction() != EBCAIFaction::Civilian && Friend->GetBrain())
+				{
+					Friend->GetBrain()->Say(TEXT("mandown"), 0.6f, Words);
+				}
+			}
+		}
+	}
+	else if (Tag == TEXT("BC.Event.Combat.Threatened"))
+	{
+		if (UBCBrainComponent* Brain = BrainOf(Person(Event.Target)))
+		{
+			Brain->OnThreatened(Cast<APawn>(Event.Instigator));
+		}
+	}
+	else if (Tag == TEXT("BC.Event.Vehicle.Crash") && Event.Amount > 5.f)
+	{
+		Stimulus.Type = EBCAIStimulus::Noise;
+		Stimulus.Radius = FMath::Clamp(Event.Amount * 250.f, 1500.f, 5000.f);
+		Stimulus.Severity = 0.4f;
+		ReportStimulus(Stimulus);
+	}
+	else if (Tag == TEXT("BC.Event.Vehicle.HitPerson"))
+	{
+		if (UBCBrainComponent* Brain = BrainOf(Person(Event.Target)))
+		{
+			Brain->OnHurt(Event.Instigator, Event.Amount * 4.f);
+		}
+	}
+}
+
+void UBCPerceptionSubsystem::ReportStimulus(const FBCAIStimulus& Original)
+{
+	if (!IsServer())
+	{
+		return;
+	}
+	FBCAIStimulus Stimulus = Original;
+	const float Now = static_cast<float>(GetWorld()->GetTimeSeconds());
+	const bool bGunfire = Stimulus.Type == EBCAIStimulus::Gunshot || Stimulus.Type == EBCAIStimulus::Explosion;
+	if (bGunfire && Stimulus.Source)
+	{
+		float& Last = LastNoise.FindOrAdd(Stimulus.Source.Get(), -100.f);
+		if (Now - Last < 0.5f && Stimulus.Type == EBCAIStimulus::Gunshot)
+		{
+			return;
+		}
+		Last = Now;
+	}
+	if (Stimulus.Radius <= 0.f)
+	{
+		static const float Usual[] = {7500.f, 9000.f, 1400.f, 2000.f, 1500.f, 1100.f, 1600.f, 2500.f};
+		Stimulus.Radius = Usual[static_cast<int32>(Stimulus.Type)];
+	}
+	Stimulus.Severity = FMath::Clamp(Stimulus.Severity, 0.1f, 1.5f);
+
+	// Some outlaws frighten a street more than others.
+	if (const IBCAITarget* Source = Cast<IBCAITarget>(Stimulus.Source.Get()))
+	{
+		if (bGunfire)
+		{
+			Stimulus.Severity *= FMath::Clamp(Source->GetCastMod(TEXT("crowdPanic")), 0.5f, 2.f);
+		}
+	}
+
+	TArray<ABCNPCCharacter*> Near;
+	GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNear(Stimulus.Position, Stimulus.Radius, Near);
+	for (ABCNPCCharacter* Person : Near)
+	{
+		UBCBrainComponent* Brain = Person->GetBrain();
+		if (!Brain || Person == Stimulus.Source || Person == Stimulus.Victim)
+		{
+			continue;
+		}
+		const float Distance = static_cast<float>(FVector::Dist(Person->GetActorLocation(), Stimulus.Position));
+		const bool bSeen = Stimulus.Source ? CanSee(Person, Stimulus.Source, 7000.f, -0.6f) : Distance < 3000.f;
+		Brain->OnStimulus(Stimulus, Distance, bSeen);
+	}
+	if (bGunfire)
+	{
+		GetWorld()->GetSubsystem<UBCCrowdSubsystem>()->Frighten(Stimulus.Position, FMath::Min(Stimulus.Radius, 9000.f), Stimulus.Severity);
+		GetWorld()->GetSubsystem<UBCTrafficSubsystem>()->Frighten(Stimulus.Position, FMath::Min(Stimulus.Radius * 0.6f, 4500.f));
+	}
+	else if (Stimulus.Type == EBCAIStimulus::Fire || Stimulus.Type == EBCAIStimulus::Body)
+	{
+		GetWorld()->GetSubsystem<UBCCrowdSubsystem>()->Frighten(Stimulus.Position, 1300.f, 0.3f);
+	}
+}
+
+void UBCPerceptionSubsystem::ReportCrime(FName Crime, AActor* Offender, AActor* Victim, const FVector& Position, float Severity)
+{
+	if (!IsServer())
+	{
+		return;
+	}
+	if (IBCLawInterface* Law = IBCLawInterface::Get(this))
+	{
+		FBCCrimeReport Report;
+		Report.Crime = Crime;
+		Report.Offender = Offender;
+		Report.Victim = Victim;
+		Report.Location = Position;
+		Report.Severity = Severity;
+		Law->ReportCrime(Report);
+	}
+	else if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		Events->Broadcast(BCAITags::Report, Offender, Victim, Position, Crime, Severity);
+	}
+	if (Crime == TEXT("recognised"))
+	{
+		if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+		{
+			Events->Broadcast(BCAITags::Recognised, Offender, nullptr, Position, NAME_None, Severity);
+		}
+	}
+}
+
+void UBCPerceptionSubsystem::AlarmSquad(ABCNPCCharacter* Person, AActor* Attacker)
+{
+	TArray<ABCNPCCharacter*> Near;
+	GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNear(Person->GetActorLocation(), 3200.f, Near);
+	for (ABCNPCCharacter* Friend : Near)
+	{
+		if (Friend != Person && Friend->GetFaction() == Person->GetFaction() && Friend->GetBrain())
+		{
+			Friend->GetBrain()->HearOf(Attacker, Attacker->GetActorLocation());
+		}
+	}
+}
+
+void UBCPerceptionSubsystem::ShareEnemy(ABCNPCCharacter* Person, AActor* Enemy)
+{
+	TArray<ABCNPCCharacter*> Near;
+	GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNear(Person->GetActorLocation(), 4500.f, Near);
+	for (ABCNPCCharacter* Friend : Near)
+	{
+		if (Friend != Person && Friend->GetFaction() == Person->GetFaction() && Friend->GetFaction() != EBCAIFaction::Civilian && Friend->GetBrain() && Friend->GetBrain()->GetEnemy() == Enemy)
+		{
+			Friend->GetBrain()->HearOf(Enemy, Enemy->GetActorLocation());
+		}
+	}
+}
+
+void UBCPerceptionSubsystem::HoldCrowd(ABCNPCCharacter* Keeper, float Radius)
+{
+	TArray<ABCNPCCharacter*> Near;
+	GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNear(Keeper->GetActorLocation(), Radius, Near);
+	for (ABCNPCCharacter* Person : Near)
+	{
+		UBCBrainComponent* Brain = Person->GetBrain();
+		if (Brain && (Person->GetAIRole() == EBCAIRole::Civilian || Person->GetAIRole() == EBCAIRole::Clerk) && Person->GetBehavior() != EBCAIBehavior::Held && CanSee(Keeper, Person, Radius, -1.f))
+		{
+			if (Person->GetBehavior() == EBCAIBehavior::Surrender || Person->GetBehavior() == EBCAIBehavior::Cower)
+			{
+				Brain->OrderQuiet(Keeper);
+			}
+			else
+			{
+				Brain->OnThreatened(Keeper);
+			}
+		}
+	}
+}
+
+// ---- guns and faces
+
+void UBCPerceptionSubsystem::UpdateThreats()
+{
+	TArray<FBCAIPlayer> Players;
+	UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
+	People->GetPlayers(Players);
+	for (const FBCAIPlayer& Player : Players)
+	{
+		if (!Player.bGunOut || Player.bDown)
+		{
+			continue;
+		}
+		TArray<ABCNPCCharacter*> Near;
+		People->FindNear(Player.Position, 1100.f, Near);
+		for (ABCNPCCharacter* Person : Near)
+		{
+			UBCBrainComponent* Brain = Person->GetBrain();
+			if (!Brain || Person->IsGang())
+			{
+				continue;
+			}
+			const FVector Way = (Person->GetActorLocation() - Player.Eye).GetSafeNormal();
+			if (Player.bAiming && FVector::DotProduct(Way, Player.AimDirection) > 0.975)
+			{
+				if (FVector::Dist(Person->GetActorLocation(), Player.Position) < 900.0)
+				{
+					Brain->OnThreatened(Player.Character);
+				}
+			}
+			else if (Person->GetFaction() == EBCAIFaction::Civilian && Brain->IsCalm() && FMath::FRand() < 0.35f && CanSee(Person, Player.Character, 1100.f, 0.1f))
+			{
+				// A gun in the hand empties the pavement even before it is raised.
+				FBCAIStimulus Gun;
+				Gun.Type = EBCAIStimulus::WeaponDrawn;
+				Gun.Position = Player.Position;
+				Gun.Radius = 1100.f;
+				Gun.Severity = Brain->GetSympathy() > 0.62f && !Player.bAiming ? 0.2f : 0.9f;
+				Gun.Source = Player.Character;
+				Gun.Crime = TEXT("armed_man");
+				Brain->Say(TEXT("scared_gun"), 0.4f);
+				Brain->OnStimulus(Gun, static_cast<float>(FVector::Dist(Person->GetActorLocation(), Player.Position)), true);
+			}
+		}
+	}
+}
+
+void UBCPerceptionSubsystem::UpdateRecognition()
+{
+	TArray<FBCAIPlayer> Players;
+	UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
+	People->GetPlayers(Players);
+	for (const FBCAIPlayer& Player : Players)
+	{
+		if (Player.bDown || !Player.Character)
+		{
+			continue;
+		}
+		const float Heat = GetHeat(Player.Character);
+		const float Known = FMath::Clamp(FMath::Max(Fame, 0.1f) * 0.75f + Heat * 0.06f, 0.f, 1.f);
+		TArray<ABCNPCCharacter*> Near;
+		People->FindNear(Player.Position, Player.Vehicle ? 700.f : 1200.f, Near);
+		for (ABCNPCCharacter* Person : Near)
+		{
+			UBCBrainComponent* Brain = Person->GetBrain();
+			if (!Brain || Person->GetFaction() != EBCAIFaction::Civilian || !Brain->IsCalm() || Brain->HasSeen(Player.Character))
+			{
+				continue;
+			}
+			const float Distance = static_cast<float>(FVector::Dist(Person->GetActorLocation(), Player.Position));
+			const float Chance = Known * (1.f - Distance / 1500.f) * (Player.bMasked ? 0.05f : Player.bDisguised ? 0.2f : 1.f) * 0.16f;
+			if (Player.bMasked && FMath::FRand() < 0.03f && CanSee(Person, Player.Character, 1200.f, 0.3f))
+			{
+				Brain->Say(TEXT("mask"));
+			}
+			else if (FMath::FRand() < Chance && CanSee(Person, Player.Character, 1200.f, 0.5f))
+			{
+				Brain->RecognisedOutlaw(Player.Character, Fame, GetPublicSympathy(Player.Position));
+			}
+		}
+	}
+}
+
+void UBCPerceptionSubsystem::UpdateCars()
+{
+	TArray<FBCAIPlayer> Players;
+	UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
+	People->GetPlayers(Players);
+	for (const FBCAIPlayer& Player : Players)
+	{
+		const double Speed = Player.Vehicle ? Player.Velocity.Size2D() : 0.0;
+		if (Speed < 400.0)
+		{
+			continue;
+		}
+		const FVector Way = Player.Velocity.GetSafeNormal2D();
+		const FVector Side(-Way.Y, Way.X, 0.0);
+		TArray<ABCNPCCharacter*> Near;
+		People->FindNear(Player.Position + Way * Speed * 0.6, static_cast<float>(Speed * 0.6 + 300.0), Near);
+		for (ABCNPCCharacter* Person : Near)
+		{
+			const FVector To = Person->GetActorLocation() - Player.Position;
+			const double Along = FVector::DotProduct(To, Way);
+			const double Across = FVector::DotProduct(To, Side);
+			if (Along > 0.0 && Along < Speed * 1.1 + 200.0 && FMath::Abs(Across) < 190.0 && !Person->IsGang() && Person->GetBrain())
+			{
+				Person->GetBrain()->Dodge(Side * (Across >= 0.0 ? 1.0 : -1.0));
+			}
+		}
+	}
+}
+
+bool UBCPerceptionSubsystem::IsAimedAt(const ABCNPCCharacter* Person)
+{
+	TArray<FBCAIPlayer> Players;
+	GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPlayers(Players);
+	for (const FBCAIPlayer& Player : Players)
+	{
+		if (Player.bAiming && Player.bGunOut && FVector::Dist(Player.Eye, Person->GetActorLocation()) < 1800.0
+			&& FVector::DotProduct((Person->GetActorLocation() - Player.Eye).GetSafeNormal(), Player.AimDirection) > 0.985)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+int32 UBCPerceptionSubsystem::CountGunsNear(const FVector& Position, float Radius)
+{
+	int32 Count = 0;
+	TArray<FBCAIPlayer> Players;
+	UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
+	People->GetPlayers(Players);
+	for (const FBCAIPlayer& Player : Players)
+	{
+		Count += Player.bGunOut && FVector::Dist(Player.Position, Position) < Radius ? 1 : 0;
+	}
+	TArray<ABCNPCCharacter*> Near;
+	People->FindNear(Position, Radius, Near);
+	for (const ABCNPCCharacter* Person : Near)
+	{
+		Count += Person->IsGang() && Person->IsGunOut() ? 1 : 0;
+	}
+	return Count;
+}
+
+// ---- the fight as a whole
+
+bool UBCPerceptionSubsystem::IsLaw(const AActor* Actor)
+{
+	const IBCLawWitnessInterface* Witness = Cast<IBCLawWitnessInterface>(Actor);
+	return Witness && Witness->IsLawman();
+}
+
+void UBCPerceptionSubsystem::GetFighters(const FVector& Position, float Radius, TArray<AActor*>& Out)
+{
+	const double Squared = FMath::Square(static_cast<double>(Radius));
+	// Players, partners, officers of the law module and our own people are all characters.
+	for (TActorIterator<ACharacter> It(GetWorld()); It; ++It)
+	{
+		ACharacter* Character = *It;
+		if (FVector::DistSquared(Character->GetActorLocation(), Position) > Squared)
+		{
+			continue;
+		}
+		const ABCNPCCharacter* Person = Cast<ABCNPCCharacter>(Character);
+		if (Person ? Person->GetFaction() != EBCAIFaction::Civilian || Person->GetBehavior() == EBCAIBehavior::Combat : UBCPeopleSubsystem::IsCrew(Character) || IsLaw(Character))
+		{
+			Out.Add(Character);
+		}
+	}
+}
+
+UBCPerceptionSubsystem::FAttacker* UBCPerceptionSubsystem::FindAttacker(const ABCNPCCharacter* Person)
+{
+	return Attackers.FindByPredicate([Person](const FAttacker& Attacker) { return Attacker.Person.Get() == Person; });
+}
+
+int32 UBCPerceptionSubsystem::CountAttackers(const AActor* Target) const
+{
+	int32 Count = 0;
+	for (const FAttacker& Attacker : Attackers)
+	{
+		Count += Target && Attacker.Target.Get() == Target ? 1 : 0;
+	}
+	return Count;
+}
+
+bool UBCPerceptionSubsystem::MayShoot(ABCNPCCharacter* Person, AActor* Target)
+{
+	const float Now = static_cast<float>(GetWorld()->GetTimeSeconds());
+	FAttacker* Mine = FindAttacker(Person);
+	if (!Mine)
+	{
+		Mine = &Attackers.AddDefaulted_GetRef();
+		Mine->Person = Person;
+	}
+	if (Mine->Target.Get() != Target)
+	{
+		Mine->Target = Target;
+		Mine->TurnUntil = 0.f;
+	}
+	Mine->Seen = Now;
+	if (!UBCPeopleSubsystem::IsCrew(Target) || Now < Mine->TurnUntil)
+	{
+		return true;
+	}
+	if (Now < Mine->WaitUntil)
+	{
+		return false;
+	}
+	int32 Shooting = 0;
+	for (const FAttacker& Other : Attackers)
+	{
+		Shooting += Other.Target.Get() == Target && Now < Other.TurnUntil ? 1 : 0;
+	}
+	if (Shooting >= UBCAISettings::Get().ShootersPerTarget + CountAttackers(Target) / 5)
+	{
+		return false;
+	}
+	Mine->TurnUntil = Now + FMath::FRandRange(1.8f, 3.6f);
+	Mine->WaitUntil = Mine->TurnUntil + FMath::FRandRange(0.3f, 1.2f);
+	return true;
+}
+
+void UBCPerceptionSubsystem::StopAttacking(ABCNPCCharacter* Person)
+{
+	Attackers.RemoveAllSwap([Person](const FAttacker& Attacker) { return Attacker.Person.Get() == Person; });
+}
+
+bool UBCPerceptionSubsystem::ClaimFlank(ABCNPCCharacter* Person, AActor* Target)
+{
+	int32 Flanking = 0;
+	for (const FAttacker& Attacker : Attackers)
+	{
+		Flanking += Attacker.Target.Get() == Target && Attacker.bFlanks ? 1 : 0;
+	}
+	FAttacker* Mine = FindAttacker(Person);
+	if (!Mine || Flanking >= CountAttackers(Target) / 3)
+	{
+		return false;
+	}
+	Mine->bFlanks = true;
+	return true;
+}
+
+void UBCPerceptionSubsystem::ReleaseFlank(ABCNPCCharacter* Person)
+{
+	if (FAttacker* Mine = FindAttacker(Person))
+	{
+		Mine->bFlanks = false;
+	}
+}
+
+void UBCPerceptionSubsystem::QueueCoverSearch(UBCBrainComponent* Brain)
+{
+	CoverQueue.AddUnique(Brain);
+}
+
+bool UBCPerceptionSubsystem::IsCoverTaken(const ABCNPCCharacter* Person, const FVector& Place) const
+{
+	for (const FAttacker& Attacker : Attackers)
+	{
+		const ABCNPCCharacter* Other = Attacker.Person.Get();
+		if (Other && Other != Person && FVector::DistSquared2D(Other->GetActorLocation(), Place) < FMath::Square(150.0))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool UBCPerceptionSubsystem::IsHostageInTheWay(const ABCNPCCharacter* Shooter, const AActor* Target) const
+{
+	if (Shooter->GetFaction() == EBCAIFaction::Criminal || Shooter->IsGang())
+	{
+		return false;
+	}
+	for (const TWeakObjectPtr<ABCNPCCharacter>& Person : GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPeople())
+	{
+		if (Person.IsValid() && Person->GetHeldBy() == Target)
+		{
+			// The body covers the front of the outlaw; from the side or the back there is a shot.
+			const FVector ToShooter = (Shooter->GetActorLocation() - Target->GetActorLocation()).GetSafeNormal2D();
+			return FVector::DotProduct(ToShooter, Target->GetActorForwardVector()) > 0.15;
+		}
+	}
+	return false;
+}
+
+// ---- the public
+
+void UBCPerceptionSubsystem::SetPublicMood(float InFame, float InSympathy, int32 InHeat)
+{
+	Fame = FMath::Clamp(InFame, 0.f, 1.f);
+	Sympathy = FMath::Clamp(InSympathy, 0.f, 1.f);
+	MoodHeat = FMath::Clamp(InHeat, 0, 5);
+}
+
+float UBCPerceptionSubsystem::GetHeat(const AActor* Outlaw) const
+{
+	const IBCLawInterface* Law = IBCLawInterface::Get(this);
+	if (!Law)
+	{
+		return static_cast<float>(MoodHeat);
+	}
+	// A player's own body has no player state while its controller drives a car, so look it up from the player's side.
+	TArray<FBCAIPlayer> Players;
+	GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPlayers(Players);
+	float Highest = 0.f;
+	for (const FBCAIPlayer& Player : Players)
+	{
+		const float Heat = Player.State ? Law->GetHeat(Player.State) : 0.f;
+		if (Outlaw && Player.Character == Outlaw)
+		{
+			return Heat;
+		}
+		Highest = FMath::Max(Highest, Heat);
+	}
+	return !Outlaw ? Highest : Law->IsWanted(Outlaw) ? FMath::Max(Highest, 1.f) : 0.f;
+}
+
+float UBCPerceptionSubsystem::GetPublicSympathy(const FVector& Position) const
+{
+	const IBCLawInterface* Law = IBCLawInterface::Get(this);
+	const UBCLaneGraphSubsystem* Graph = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>();
+	FBCAIPlayer Player;
+	if (Law && Graph && Graph->GetTowns().Num() && GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(Position, Player))
+	{
+		const ABCPlayerState* State = Cast<ABCPlayerState>(Player.State);
+		if (State)
+		{
+			return FMath::Clamp(Sympathy + 0.45f * Law->GetOpinion(State->CastId, Graph->GetTowns()[Graph->FindTown(Position)].Id), 0.f, 1.f);
+		}
+	}
+	return Sympathy;
+}
+
+FString UBCPerceptionSubsystem::GetOutlawName(const AActor* Outlaw) const
+{
+	if (const IBCAIPerson* Person = Cast<IBCAIPerson>(Outlaw))
+	{
+		return Person->GetPersonName();
+	}
+	FName CastId;
+	if (const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Outlaw))
+	{
+		CastId = Character->GetCastId();
+	}
+	const UGameInstance* GameInstance = GetWorld()->GetGameInstance();
+	UBCDataSubsystem* Data = GameInstance ? GameInstance->GetSubsystem<UBCDataSubsystem>() : nullptr;
+	if (Data && !CastId.IsNone())
+	{
+		for (const TSharedPtr<FJsonValue>& Value : Data->GetBucket(TEXT("cast")))
+		{
+			const TSharedPtr<FJsonObject> Object = Value.IsValid() ? Value->AsObject() : nullptr;
+			FString Id;
+			FString Name;
+			if (Object.IsValid() && Object->TryGetStringField(TEXT("id"), Id) && FName(*Id) == CastId && Object->TryGetStringField(TEXT("name"), Name))
+			{
+				return Name;
+			}
+		}
+	}
+	return TEXT("that outlaw");
+}
+
+FString UBCPerceptionSubsystem::GetTownName(const FVector& Position) const
+{
+	const UBCLaneGraphSubsystem* Graph = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>();
+	const UGameInstance* GameInstance = GetWorld()->GetGameInstance();
+	const UBCDataSubsystem* Data = GameInstance ? GameInstance->GetSubsystem<UBCDataSubsystem>() : nullptr;
+	const FBCLocation* Town = Data && Graph && Graph->GetTowns().Num() ? Data->FindLocation(Graph->GetTowns()[Graph->FindTown(Position)].Id) : nullptr;
+	return Town ? Town->Name : FString(TEXT("these parts"));
+}
+
+int32 UBCPerceptionSubsystem::CountLaw(const FVector& Position, float Radius, FVector& OutNearest) const
+{
+	int32 Count = 0;
+	double Best = FMath::Square(static_cast<double>(Radius));
+	for (TActorIterator<ACharacter> It(GetWorld()); It; ++It)
+	{
+		const double Squared = FVector::DistSquared(It->GetActorLocation(), Position);
+		if (Squared < FMath::Square(static_cast<double>(Radius)) && IsLaw(*It))
+		{
+			++Count;
+			if (Squared < Best)
+			{
+				Best = Squared;
+				OutNearest = It->GetActorLocation();
+			}
+		}
+	}
+	return Count;
+}
+
+FString UBCPerceptionSubsystem::GetCompass(const FVector& From, const FVector& To)
+{
+	// X is north, Y is east.
+	static const TCHAR* Names[] = {TEXT("north"), TEXT("northeast"), TEXT("east"), TEXT("southeast"), TEXT("south"), TEXT("southwest"), TEXT("west"), TEXT("northwest")};
+	const double Degrees = FMath::RadiansToDegrees(FMath::Atan2(To.Y - From.Y, To.X - From.X));
+	return Names[((FMath::RoundToInt32(Degrees / 45.0) % 8) + 8) % 8];
+}
+
+bool UBCPerceptionSubsystem::MaySpeak(const ABCNPCCharacter* Person)
+{
+	const float Now = static_cast<float>(GetWorld()->GetTimeSeconds());
+	const FVector Position = Person->GetActorLocation();
+	for (const FSpoken& Line : Spoken)
+	{
+		// Two voices at once within earshot are a conversation, four are noise.
+		if (Now - Line.Time < 1.6f && FVector::DistSquared(Line.Position, Position) < FMath::Square(1400.0))
+		{
+			return false;
+		}
+	}
+	FBCAIPlayer Player;
+	if (!GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(Position, Player) || FVector::Dist(Player.Position, Position) > 5000.0)
+	{
+		return false;
+	}
+	Spoken.Add({Position, Now});
+	return true;
+}

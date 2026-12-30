@@ -1,3 +1,15 @@
+#include "BCGameFramework.h"
+#include "Components/ActorComponent.h"
 #include "Modules/ModuleManager.h"
+#include "UObject/SoftObjectPath.h"
 
-IMPLEMENT_MODULE(FDefaultModuleImpl, BCLaw);
+class FBCLawModule : public FDefaultModuleImpl
+{
+public:
+	virtual void StartupModule() override
+	{
+		ABCGameState::RegisterService(TSoftClassPtr<UActorComponent>(FSoftObjectPath(TEXT("/Script/BCLaw.BCLawStateComponent"))));
+	}
+};
+
+IMPLEMENT_MODULE(FBCLawModule, BCLaw);

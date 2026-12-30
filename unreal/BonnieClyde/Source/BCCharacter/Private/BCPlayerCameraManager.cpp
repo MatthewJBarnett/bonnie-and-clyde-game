@@ -1,0 +1,324 @@
+#include "BCPlayerCameraManager.h"
+
+#include "BCAppearanceComponent.h"
+#include "BCCharacter.h"
+#include "BCPlayerController.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/World.h"
+
+namespace
+{
+	const FName CameraHeadBone(TEXT("head"));
+
+	float Follow(float Rate, float DeltaTime)
+	{
+		return 1.f - FMath::Exp(-Rate * DeltaTime);
+	}
+}
+
+ABCPlayerCameraManager::ABCPlayerCameraManager()
+{
+	DefaultFOV = 82.f;
+	ViewPitchMin = -72.f;
+	ViewPitchMax = 68.f;
+}
+
+void ABCPlayerCameraManager::AddRecoil(float Pitch, float Yaw)
+{
+	Recoil += FVector2D(Pitch, Yaw);
+}
+
+ABCCharacter* ABCPlayerCameraManager::FindPerson(const AActor* Target) const
+{
+	if (const ABCCharacter* Person = Cast<ABCCharacter>(Target))
+	{
+		return const_cast<ABCCharacter*>(Person);
+	}
+	// While driving, the view target is the car.
+	const ABCPlayerController* Player = Cast<ABCPlayerController>(GetOwningPlayerController());
+	ABCCharacter* Home = Player ? Player->GetHomeCharacter() : nullptr;
+	return Home && Target && Home->GetSeat().Vehicle == Target ? Home : nullptr;
+}
+
+float ABCPlayerCameraManager::Clear(const FVector& A, const FVector& B, float Radius, const ABCCharacter& Person) const
+{
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCCamera), false, &Person);
+	if (const AActor* Car = Person.GetSeat().Vehicle)
+	{
+		Params.AddIgnoredActor(Car);
+	}
+	FHitResult Hit;
+	if (GetWorld()->SweepSingleByChannel(Hit, A, B, FQuat::Identity, ECC_Camera, FCollisionShape::MakeSphere(Radius), Params))
+	{
+		return Hit.bStartPenetrating ? 0.f : Hit.Time;
+	}
+	return 1.f;
+}
+
+void ABCPlayerCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime)
+{
+	ABCCharacter* Person = FindPerson(OutVT.Target);
+	if (!Person)
+	{
+		Super::UpdateViewTarget(OutVT, DeltaTime);
+		return;
+	}
+
+	// Another character: start from where the camera was.
+	if (LastPerson.Get() != Person)
+	{
+		if (LastPerson.IsValid())
+		{
+			LastPerson->GetAppearance()->SetFirstPerson(false);
+			bHeadHidden = false;
+			const float Far = static_cast<float>(FVector::Distance(LastPerson->GetActorLocation(), Person->GetActorLocation()));
+			SweepFrom = GetCameraCacheView();
+			SweepTime = 0.f;
+			SweepLength = FMath::Clamp(0.8f + Far / 30000.f, 0.8f, 3.2f);
+			SweepHeight = Far < 1500.f ? 0.f : FMath::Clamp(Far * 0.3f, 300.f, 14000.f);
+			if (PCOwner)
+			{
+				PCOwner->SetControlRotation(FRotator(-6.f, Person->GetActorRotation().Yaw, 0.f));
+			}
+		}
+		LastPerson = Person;
+		bFresh = true;
+	}
+
+	SinceLook += DeltaTime;
+	Clock += DeltaTime;
+	FMinimalViewInfo View;
+	View.FOV = BaseFov + FovOffset;
+	View.bConstrainAspectRatio = false;
+	AActor* Car = Person->GetSeat().Vehicle;
+	if (bWasInCar != (Car != nullptr))
+	{
+		bWasInCar = Car != nullptr;
+		if (!bFresh)
+		{
+			SweepFrom = GetCameraCacheView();
+			SweepTime = 0.f;
+			SweepLength = 0.6f;
+			SweepHeight = 0.f;
+		}
+		bFresh = true;
+	}
+
+	const bool bFirst = bFirstPerson && !Person->IsDowned() && !Person->IsRagdoll() && Person->GetCondition() == EBCCondition::Able && !IsSweeping();
+	if (bFirst)
+	{
+		FirstPerson(*Person, DeltaTime, View);
+	}
+	else if (Car)
+	{
+		Vehicle(*Person, *Car, DeltaTime, View);
+	}
+	else
+	{
+		ThirdPerson(*Person, DeltaTime, View);
+	}
+	// Also when the wall behind leaves no room for the camera.
+	const bool bHide = bFirst || (!Car && DistanceNow < 55.f && !IsSweeping());
+	if (bHide != bHeadHidden)
+	{
+		bHeadHidden = bHide;
+		Person->GetAppearance()->SetFirstPerson(bHide);
+	}
+	Lens = View.FOV;
+
+	// Recoil settles by itself; shaking is noise that dies away.
+	Recoil *= FMath::Exp(-7.f * DeltaTime);
+	Shake = FMath::Max(0.f, Shake - DeltaTime * 1.7f);
+	const float Power = Shake * Shake;
+	View.Rotation.Pitch += Recoil.X + Power * 3.2f * FMath::PerlinNoise1D(Clock * 21.f);
+	View.Rotation.Yaw += Recoil.Y + Power * 3.2f * FMath::PerlinNoise1D(Clock * 23.f + 100.f);
+	View.Rotation.Roll += Power * 2.4f * FMath::PerlinNoise1D(Clock * 19.f + 200.f);
+
+	Sweep(DeltaTime, View);
+	bFresh = false;
+
+	View.PerspectiveNearClipPlane = bFirst ? 6.f : -1.f;
+	OutVT.POV = View;
+	ApplyCameraModifiers(DeltaTime, OutVT.POV);
+	SetActorLocationAndRotation(OutVT.POV.Location, OutVT.POV.Rotation, false);
+	UpdateCameraLensEffects(OutVT);
+}
+
+void ABCPlayerCameraManager::ThirdPerson(ABCCharacter& Person, float DeltaTime, FMinimalViewInfo& View)
+{
+	const UBCCharacterMovement& Movement = *Person.GetBCMovement();
+	const FRotator Control = PCOwner ? PCOwner->GetControlRotation() : Person.GetActorRotation();
+	const bool bAiming = Movement.bWantsAim && !Person.IsDowned();
+	const bool bSwim = Movement.IsBCMode(EBCMoveMode::Swim);
+	const bool bCover = Movement.IsBCMode(EBCMoveMode::Cover);
+
+	Aim = FMath::Lerp(Aim, bAiming ? 1.f : 0.f, Follow(bAiming ? 14.f : 10.f, DeltaTime));
+	Sprint = FMath::Lerp(Sprint, Movement.State.bSprinting ? 1.f : 0.f, Follow(4.f, DeltaTime));
+
+	// In cover the camera looks past the open side.
+	if (bCover)
+	{
+		const FVector WallRight = FVector::CrossProduct(Movement.State.Normal, FVector::UpVector);
+		const float Facing = FVector::DotProduct(Control.Vector(), -Movement.State.Normal) > -0.2 ? 1.f : -1.f;
+		if (!WallRight.IsNearlyZero())
+		{
+			Side = Movement.State.CoverSide * Facing;
+		}
+	}
+
+	// Feet do not jerk the camera when the capsule shrinks.
+	const float Half = Person.GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	const float Eye = Person.IsDowned() || Person.IsRagdoll() ? 70.f : bSwim ? 155.f : Person.bIsCrouched ? 112.f : 152.f;
+	PivotHeight = bFresh ? Eye : FMath::Lerp(PivotHeight, Eye, Follow(9.f, DeltaTime));
+	const FVector Base = Person.IsRagdoll() ? Person.GetMesh()->GetBoneLocation(TEXT("hips")) - FVector(0.f, 0.f, 20.f) : Person.GetMesh()->GetComponentLocation();
+	const FVector Want = (Person.IsRagdoll() ? Base : Person.GetActorLocation() - FVector(0.f, 0.f, Half)) + FVector(0.f, 0.f, PivotHeight);
+	if (bFresh || FVector::DistSquared(Pivot, Want) > FMath::Square(300.0))
+	{
+		Pivot = Want;
+	}
+	const float Flat = Follow(FMath::Lerp(17.f, 26.f, Aim), DeltaTime);
+	Pivot.X = FMath::Lerp(Pivot.X, Want.X, static_cast<double>(Flat));
+	Pivot.Y = FMath::Lerp(Pivot.Y, Want.Y, static_cast<double>(Flat));
+	Pivot.Z = FMath::Lerp(Pivot.Z, Want.Z, static_cast<double>(Follow(11.f, DeltaTime)));
+
+	FRotator Rotation = Control;
+	if (bLookBack && !bAiming)
+	{
+		Rotation.Yaw += 180.f;
+	}
+	if (Person.IsDowned() || Person.IsRagdoll())
+	{
+		Rotation.Pitch = FMath::Min(FRotator::NormalizeAxis(Rotation.Pitch), -30.0);
+	}
+	const FVector Forward = Rotation.Vector();
+	const FVector Right = FRotationMatrix(FRotator(0.f, Rotation.Yaw, 0.f)).GetUnitAxis(EAxis::Y);
+
+	SideNow = FMath::Lerp(SideNow, FMath::Lerp(Shoulder, AimShoulder, Aim) * Side, Follow(9.f, DeltaTime));
+	FVector Arm = Pivot + Right * SideNow + FVector(0.f, 0.f, 6.f + 6.f * Aim);
+	Arm = FMath::Lerp(Pivot, Arm, static_cast<double>(Clear(Pivot, Arm, 14.f, Person)));
+
+	const IBCCombatantInterface* Combatant = Person.GetCombatant();
+	const float Zoom = Combatant ? FMath::Max(1.f, Combatant->GetAimZoom()) : 1.f;
+	float Length = FMath::Lerp(Distance + 70.f * Sprint + (bCover ? 35.f : 0.f) + (Person.IsDowned() ? 90.f : 0.f), AimDistance, Aim);
+	const float Pitch = static_cast<float>(FRotator::NormalizeAxis(Rotation.Pitch));
+	if (Pitch > 6.f && !bAiming)
+	{
+		// Looking up from close to the ground
+		Length *= 1.f - 0.35f * FMath::Clamp(Pitch / 57.f, 0.f, 1.f);
+	}
+	const float Free = Length * Clear(Arm, Arm - Forward * Length, 13.f, Person);
+	// In at once, out gently.
+	DistanceNow = bFresh || Free < DistanceNow ? FMath::Max(Free, 12.f) : FMath::Lerp(DistanceNow, Free, Follow(5.f, DeltaTime));
+
+	View.Location = Arm - Forward * DistanceNow;
+	View.Rotation = Rotation;
+	View.FOV = FMath::Lerp(BaseFov + FovOffset + (SprintFov - BaseFov) * Sprint, AimFov / Zoom, Aim);
+}
+
+void ABCPlayerCameraManager::FirstPerson(ABCCharacter& Person, float DeltaTime, FMinimalViewInfo& View)
+{
+	const UBCCharacterMovement& Movement = *Person.GetBCMovement();
+	const FRotator Control = PCOwner ? PCOwner->GetControlRotation() : Person.GetActorRotation();
+	const bool bAiming = Person.IsAimingNow();
+	Aim = FMath::Lerp(Aim, bAiming ? 1.f : 0.f, Follow(12.f, DeltaTime));
+
+	const FVector HeadAt = Person.GetMesh()->GetSocketLocation(CameraHeadBone);
+	const FVector Yaw = FRotator(0.f, Control.Yaw, 0.f).Vector();
+	FVector Want = HeadAt + FVector(0.f, 0.f, 9.f) + Yaw * 13.f;
+	if (!Person.GetSeat().Vehicle && Movement.GetBCMode() == EBCMoveMode::None)
+	{
+		// The head of the animation swings more than eyes notice: take only a third of it.
+		FVector Calm = Person.GetPawnViewLocation() + Yaw * 15.f;
+		Want = FMath::Lerp(Calm, Want, 0.33);
+	}
+	const FVector Neck = HeadAt - Yaw * 4.f;
+	Want = FMath::Lerp(Neck, Want, static_cast<double>(Clear(Neck, Want, 7.f, Person)));
+
+	FRotator Rotation = Control;
+	if (bLookBack)
+	{
+		Rotation.Yaw += 160.f;
+	}
+	const IBCCombatantInterface* Combatant = Person.GetCombatant();
+	const float Zoom = Combatant ? FMath::Max(1.f, Combatant->GetAimZoom()) : 1.f;
+	View.Location = Want;
+	View.Rotation = Rotation;
+	View.FOV = FMath::Lerp(FirstPersonFov + FovOffset, AimFov * 1.05f / Zoom, Aim);
+	Pivot = Person.GetActorLocation();
+	DistanceNow = 60.f;
+}
+
+void ABCPlayerCameraManager::Vehicle(ABCCharacter& Person, AActor& Car, float DeltaTime, FMinimalViewInfo& View)
+{
+	FVector Centre, Extent;
+	Car.GetActorBounds(true, Centre, Extent);
+	const FVector Velocity = Car.GetVelocity();
+	const float Speed = static_cast<float>(Velocity.Size());
+	const float Size = FMath::Clamp(static_cast<float>(FMath::Max(Extent.X, Extent.Y)), 90.f, 450.f);
+	const bool bAiming = Person.IsAimingNow();
+	Aim = FMath::Lerp(Aim, bAiming ? 1.f : 0.f, Follow(10.f, DeltaTime));
+
+	// Hands off the mouse: swing round behind the car.
+	if (PCOwner && SinceLook > 1.1f && Speed > 350.f && !bAiming && !bLookBack)
+	{
+		const bool bReverse = FVector::DotProduct(Velocity, Car.GetActorForwardVector()) < -100.0;
+		const FRotator Behind(FMath::Clamp(static_cast<float>(FRotator::NormalizeAxis(Car.GetActorRotation().Pitch)) * 0.6f - 9.f, -30.f, 15.f), Car.GetActorRotation().Yaw + (bReverse ? 180.f : 0.f), 0.f);
+		PCOwner->SetControlRotation(FMath::RInterpTo(PCOwner->GetControlRotation(), Behind, DeltaTime, FMath::GetMappedRangeValueClamped(FVector2f(350.f, 2200.f), FVector2f(0.8f, 2.8f), Speed)));
+	}
+
+	FRotator Rotation = PCOwner ? PCOwner->GetControlRotation() : Car.GetActorRotation();
+	if (bLookBack)
+	{
+		Rotation.Yaw += 180.f;
+	}
+	const FVector Forward = Rotation.Vector();
+	const FVector Right = FRotationMatrix(FRotator(0.f, Rotation.Yaw, 0.f)).GetUnitAxis(EAxis::Y);
+
+	// Sits on the car, not on its shaking body: height is smoothed, the plane follows exactly.
+	const FVector Seat = Person.GetActorLocation() + FVector(0.f, 0.f, 62.f);
+	const FVector Roof(Car.GetActorLocation().X, Car.GetActorLocation().Y, Centre.Z + Extent.Z * 0.55);
+	const FVector Want = FMath::Lerp(Roof, Seat + Right * 48.f, static_cast<double>(Aim));
+	if (bFresh)
+	{
+		Pivot = Want;
+	}
+	Pivot.X = Want.X;
+	Pivot.Y = Want.Y;
+	Pivot.Z = FMath::Lerp(Pivot.Z, Want.Z, static_cast<double>(Follow(9.f, DeltaTime)));
+
+	const float Length = FMath::Lerp(Size * 1.75f + 190.f + FMath::Clamp(Speed * 0.03f, 0.f, 120.f), 240.f, Aim);
+	const float Free = Length * Clear(Pivot, Pivot - Forward * Length + FVector(0.f, 0.f, 25.f), 20.f, Person);
+	DistanceNow = bFresh || Free < DistanceNow ? FMath::Max(Free, 60.f) : FMath::Lerp(DistanceNow, Free, Follow(3.5f, DeltaTime));
+
+	View.Location = Pivot - Forward * DistanceNow + FVector(0.f, 0.f, 25.f);
+	View.Rotation = Rotation;
+	View.FOV = FMath::Lerp(BaseFov + FovOffset + FMath::Clamp((Speed - 1200.f) * 0.006f, 0.f, 10.f), AimFov, Aim);
+	SideNow = 0.f;
+}
+
+void ABCPlayerCameraManager::Sweep(float DeltaTime, FMinimalViewInfo& View)
+{
+	if (SweepLength <= 0.f)
+	{
+		return;
+	}
+	SweepTime += DeltaTime;
+	const float A = FMath::Clamp(SweepTime / SweepLength, 0.f, 1.f);
+	if (A >= 1.f)
+	{
+		SweepLength = 0.f;
+		return;
+	}
+	const float Eased = FMath::InterpEaseInOut(0.f, 1.f, A, 2.6f);
+	const float Arc = FMath::Sin(A * UE_PI);
+	View.Location = FMath::Lerp(SweepFrom.Location, View.Location, static_cast<double>(Eased)) + FVector(0.f, 0.f, Arc * SweepHeight);
+
+	FRotator Rotation = FQuat::Slerp(SweepFrom.Rotation.Quaternion(), View.Rotation.Quaternion(), Eased).Rotator();
+	// Looks down on the country while it flies over it.
+	const float Down = Arc * FMath::Clamp(SweepHeight / 3000.f, 0.f, 1.f);
+	Rotation.Pitch = FMath::Lerp(FRotator::NormalizeAxis(Rotation.Pitch), -62.0, static_cast<double>(Down));
+	Rotation.Roll = 0.f;
+	View.Rotation = Rotation;
+	View.FOV = FMath::Lerp(SweepFrom.FOV, View.FOV, Eased) - Down * 14.f;
+}

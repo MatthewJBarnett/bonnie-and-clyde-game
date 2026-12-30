@@ -1,0 +1,284 @@
+#pragma once
+
+#include "BCAITypes.h"
+#include "Components/ActorComponent.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCLawInterface.h"
+#include "SmartObjectRuntime.h"
+#include "BCBrainComponent.generated.h"
+
+class ABCNPCCharacter;
+class ABCNPCController;
+
+/** What a person bases a decision on. State Trees test these. */
+UENUM(BlueprintType)
+enum class EBCFact : uint8
+{
+	Down,
+	Held,
+	/** A mission is directing this person. */
+	Commanded,
+	Riding,
+	Surrendering,
+	/** Has an enemy and the nerve to fight. */
+	WillFight,
+	Cowering,
+	Phoning,
+	Panicked,
+	/** Heard or saw something worth a look. */
+	Alerted,
+	Curious,
+	Talking,
+	FriendDown,
+	/** An outlaw nearby has given up. */
+	CanArrest,
+	/** Told to stay or to watch the crowd. */
+	Ordered,
+	HasSeat,
+	HasPost,
+	Always,
+	Count UMETA(Hidden)
+};
+
+/** The first row whose fact is true decides. Content/Python/bc/ai.py builds the State Trees from the same rows. */
+struct FBCDecisionRow
+{
+	EBCFact Fact;
+	EBCAIBehavior Behavior;
+};
+
+/** Where a fighter is in the plan. */
+enum class EBCTactic : uint8 { Think, ToCover, InCover, Open, Advance, Flank, Retreat, Hunt };
+
+struct FBCCoverSpot
+{
+	FVector Position = FVector::ZeroVector;
+	/** Low cover is shot over; at a corner the person steps out to this side: -1 or 1. */
+	int8 Side = 0;
+	bool bLow = false;
+	bool bValid = false;
+};
+
+/** Decides and acts for one person. Exists on the server only. */
+UCLASS()
+class BCAI_API UBCBrainComponent : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:
+	UBCBrainComponent();
+
+	static TConstArrayView<FBCDecisionRow> GetTable(EBCAIRole Role);
+	static FString GetTreeName(EBCAIRole Role);
+
+	void SetPerson(ABCNPCCharacter* InPerson);
+	void Start(const FBCAISpawn& Spawn);
+	ABCNPCCharacter* GetPerson() const { return Person.Get(); }
+
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+
+	// ---- for the State Tree
+	bool HasFact(EBCFact Fact) const { return (Facts & (1u << static_cast<uint8>(Fact))) != 0; }
+	void BeginBehavior(EBCAIBehavior Next);
+
+	// ---- from the world
+	/** Somebody means this person harm, or a mission says so. */
+	void Provoke(AActor* Attacker);
+	/** Saw or heard something. Distance in cm; bSeen when it was in view. */
+	void OnStimulus(const FBCAIStimulus& Stimulus, float Distance, bool bSeen);
+	/** A gun is pointed at this person from close by. */
+	void OnThreatened(APawn* By);
+	void OnHurt(AActor* By, float Amount);
+	void OnCondition(EBCCondition Condition, AActor* By);
+	void OnMoveDone(bool bSuccess);
+	/** A friend shares where an enemy is. */
+	void HearOf(AActor* Attacker, const FVector& Where);
+	void Dodge(const FVector& Direction);
+	void RecognisedOutlaw(APawn* Outlaw, float Fame, float Sympathy);
+	void OnTalkedTo(APawn* By);
+	bool TakeHostage(APawn* By);
+	void ReleaseHostage(bool bKindly);
+	void SendAway(APawn* By);
+	void OrderQuiet(APawn* By);
+	void AddGrudge() { Sympathy -= 0.6f; }
+	void AddThanks() { Sympathy += 0.4f; }
+	/** Sits down here, for this many seconds. */
+	void SitAt(const FTransform& Seat, float Seconds);
+	bool RunToPhone(const FVector& Location);
+	void OnWitnessEvent(EBCWitnessEvent Event);
+	float GetWitnessNerve() const;
+	void SearchCover();
+
+	// ---- commands
+	void CommandMove(const FVector& Destination, bool bRun, TFunction<void(bool)> OnDone);
+	void CommandBehavior(EBCAIBehavior InBehavior, AActor* Focus);
+	void ReleaseCommand();
+	void SetCommandSoft() { bSoftCommand = bCommanded; }
+	void SetOrder(EBCAIOrder InOrder, AActor* Target, const FVector& Position);
+	void SetLeader(APawn* InLeader, int32 InSlot);
+	APawn* GetLeader() const { return Leader.Get(); }
+
+	bool IsCalm() const;
+	bool HasGoneInside() const { return bGoneInside; }
+	AActor* GetEnemy() const { return Enemy.Get(); }
+	const FVector& GetEnemyLastSeen() const { return LastSeen; }
+	bool SeesEnemy() const { return bSeesEnemy; }
+	float GetSympathy() const;
+	float GetNosiness() const { return Nosiness; }
+	float GetBravery() const { return Bravery; }
+	bool HasSeen(const AActor* Outlaw) const { return Seen.Contains(Outlaw); }
+	void Say(FName Event, float Chance = 1.f, const TMap<FString, FString>& Words = TMap<FString, FString>());
+
+private:
+	void Think(float DeltaTime);
+	void GatherFacts();
+	EBCAIBehavior Choose() const;
+	void TickBehavior(float DeltaTime);
+	/** The behaviour that really runs: a command may stand for any of them. */
+	EBCAIBehavior Effective() const;
+	void EndBehavior(EBCAIBehavior Old);
+
+	void TickStroll(float DeltaTime);
+	void TickWork(float DeltaTime);
+	void TickSit(float DeltaTime);
+	void TickTalk(float DeltaTime);
+	void TickGawk(float DeltaTime);
+	void TickFlee(float DeltaTime);
+	void TickPhone(float DeltaTime);
+	void TickSurrender(float DeltaTime);
+	void TickGuard(float DeltaTime);
+	void TickInvestigate(float DeltaTime);
+	void TickFollow(float DeltaTime);
+	void TickRide(float DeltaTime);
+	void TickRevive(float DeltaTime);
+	void TickArrest(float DeltaTime);
+	void TickMoveTo(float DeltaTime);
+	void FindSeat();
+	void LeaveSeat();
+	void SmallLife();
+
+	void StartCombat();
+	void EndCombat();
+	void TickCombat(float DeltaTime);
+	void WatchEnemy(float DeltaTime);
+	bool FindEnemy();
+	void Attack();
+	void AskForCover();
+	bool StartFlank();
+	void StartRetreat();
+	void GiveUp(AActor* To);
+	float GetNerve() const;
+	bool IsEnemy(const AActor* Other) const;
+
+	bool Go(const FVector& Where, float Speed, float Accept = 60.f);
+	void Halt();
+	void FaceActor(const AActor* Other);
+	void FacePoint(const FVector& Point);
+	void ClearFacing();
+	void TurnTo(float Yaw, float DeltaTime);
+	void SetSpeed(float Speed);
+	IBCCombatantInterface* GetCombatant() const;
+	ABCNPCController* GetMind() const;
+	float Now() const;
+	float DistanceTo(const FVector& Point) const;
+
+	TWeakObjectPtr<ABCNPCCharacter> Person;
+	TWeakObjectPtr<AActor> Enemy;
+	TWeakObjectPtr<AActor> Fright;	// who or what to run from
+	TWeakObjectPtr<APawn> Leader;
+	TWeakObjectPtr<APawn> TalkPartner;
+	TWeakObjectPtr<AActor> ArrestTarget;
+	TWeakObjectPtr<AActor> CommandFocus;
+	TWeakObjectPtr<AActor> OrderTarget;
+	TWeakObjectPtr<APawn> FriendInNeed;
+	TSet<TWeakObjectPtr<const AActor>> Seen;
+	TSet<TWeakObjectPtr<const AActor>> Grudges;
+
+	EBCAIRole Role = EBCAIRole::Civilian;
+	EBCAIBehavior Current = EBCAIBehavior::Idle;
+	uint32 Facts = 0;
+	bool bHasTree = false;
+	bool bStarted = false;
+	float ThinkTimer = 0.f;
+	float ThinkElapsed = 0.f;
+	float BehaviorTime = 0.f;
+	int32 Stage = 0;
+	float StageTime = 0.f;
+	bool bMoving = false;
+	bool bArrived = false;
+
+	// Character
+	float Bravery = 0.4f;
+	float Skill = 0.35f;
+	float Nosiness = 0.5f;
+	float Sympathy = 0.f;
+	float HomeRadius = 0.f;
+	FVector Home = FVector::ZeroVector;
+	float HomeYaw = 0.f;
+
+	// Feelings, as world times at which they end
+	float PanicUntil = 0.f;
+	float CowerUntil = 0.f;
+	float GawkUntil = 0.f;
+	float AlertUntil = 0.f;
+	float TalkUntil = 0.f;
+	float DodgeUntil = 0.f;
+	float CalmSince = 0.f;
+	float NextSmallLife = 0.f;
+	float NextThreatRoll = 0.f;
+	FVector FrightPosition = FVector::ZeroVector;
+	FVector AlertPosition = FVector::ZeroVector;
+	FVector DodgeDirection = FVector::ZeroVector;
+	bool bPhoning = false;
+	FVector PhoneLocation = FVector::ZeroVector;
+	bool bSurrendering = false;
+	bool bQuiet = false;	// told to lie still
+	bool bGoneInside = false;
+	float GoInsideBy = 0.f;
+	int32 Talks = 0;
+	float Awareness = 0.f;
+	int32 Challenges = 0;
+	float NextChallenge = 0.f;
+
+	// Commands and orders
+	bool bCommanded = false;
+	/** Ends at the first shot. */
+	bool bSoftCommand = false;
+	void DropSoftCommand();
+	bool bCommandRun = false;
+	EBCAIBehavior CommandType = EBCAIBehavior::MoveTo;
+	FVector CommandPosition = FVector::ZeroVector;
+	TFunction<void(bool)> CommandDone;
+	EBCAIOrder Order = EBCAIOrder::Follow;
+	FVector OrderPosition = FVector::ZeroVector;
+	int32 Slot = 0;
+
+	// Fighting
+	EBCTactic Tactic = EBCTactic::Think;
+	FBCCoverSpot Cover;
+	bool bSeesEnemy = false;
+	bool bCoverAsked = false;
+	bool bPeeking = false;
+	FVector LastSeen = FVector::ZeroVector;
+	float LastSeenTime = -100.f;
+	float SeenFor = 0.f;
+	float ReactAt = 0.f;
+	float TacticUntil = 0.f;
+	float PeekUntil = 0.f;
+	float NoCoverUntil = 0.f;
+	float RetreatAgain = 0.f;
+	float FightFear = 0.f;
+	float NextEnemySearch = 0.f;
+	float NextFlankRoll = 0.f;
+	int32 Hunts = 0;
+	bool bToldLost = false;
+
+	bool bHasSeat = false;
+	/** The seat came from the building plan... */
+	FName SeatMarker;
+	/** ...or from a smart object somebody placed by hand. */
+	FSmartObjectClaimHandle SeatClaim;
+	FTransform SeatTransform;
+	float SeatFor = 0.f;
+	float NextSeatSearch = 0.f;
+};

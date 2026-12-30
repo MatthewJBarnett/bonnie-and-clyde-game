@@ -1,0 +1,63 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Animation/AnimInstance.h"
+#include "Animation/PoseSnapshot.h"
+#include "Templates/SharedPointer.h"
+#include "BCAnimInstance.generated.h"
+
+class ABCCharacter;
+class UBCAnimSet;
+struct FBCAnimFrame;
+
+/**
+ * Drives the body of every ABCCharacter. The graph is C++ (BCAnimGraph.cpp): motion matching or blended clips for movement, slots
+ * "DefaultSlot" and "UpperBody" for actions, then feet, aim, gaze, hands, hits and gait. Without any clips it computes a complete walk and
+ * the seat, swim, climb and cover poses, so people always move.
+ */
+UCLASS(Transient, NotBlueprintable)
+class BCCHARACTER_API UBCAnimInstance : public UAnimInstance
+{
+	GENERATED_BODY()
+
+public:
+	UBCAnimInstance();
+
+	const UBCAnimSet* FindAnimSet() const;
+	const FBCAnimFrame& GetFrame() const { return *Frame; }
+
+	/** From is the way the blow travels, in actor space. */
+	void NotifyHit(const FVector& From, float Amount);
+	void NotifyLanded(float FallSpeed);
+	void NotifyGotUp();
+	FPoseSnapshot& EditRagdollPose() { return RagdollPose; }
+	/** Copies the pose once after NotifyGotUp. */
+	bool TakeRagdollPose(FPoseSnapshot& Out);
+
+	virtual void NativeInitializeAnimation() override;
+	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
+
+protected:
+	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override;
+	virtual void DestroyAnimInstanceProxy(FAnimInstanceProxy* InProxy) override;
+
+private:
+	void TraceFeet(const ABCCharacter& Person, float DeltaSeconds);
+	void FindHandTargets(const ABCCharacter& Person);
+	void FindGaze(const ABCCharacter& Person, float DeltaSeconds);
+	void ReportSteps(ABCCharacter& Person);
+
+	TSharedPtr<FBCAnimFrame> Frame;
+	FPoseSnapshot RagdollPose;
+	bool bNewRagdollPose = false;
+	float GetUpTime = 0.f;
+	float LandDip = 0.f;
+	float Recoil = 0.f;
+	FVector2D HitLean = FVector2D::ZeroVector;
+	FVector2D HitSpeed = FVector2D::ZeroVector;
+	FVector LastVelocity = FVector::ZeroVector;
+	FName FootSurface[2];
+	int32 SeenSteps[2] = { 0, 0 };
+	TWeakObjectPtr<AActor> CuriousAbout;
+	float NextLookAround = 0.f;
+};

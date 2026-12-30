@@ -1,0 +1,1386 @@
+#include "BCAudioSubsystem.h"
+
+#include "BCAudioLog.h"
+#include "BCAudioParts.h"
+#include "BCAudioPlayerComponent.h"
+#include "BCAudioWorldComponent.h"
+#include "BCEventSubsystem.h"
+#include "BCGameFramework.h"
+#include "BCSpokenLine.h"
+#include "Components/AudioComponent.h"
+#include "Components/SceneComponent.h"
+#include "Engine/World.h"
+#include "GameFramework/Actor.h"
+#include "GameFramework/GameStateBase.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCUIInterface.h"
+#include "Interfaces/BCVehiclesInterface.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/ReverbEffect.h"
+#include "Sound/SoundAttenuation.h"
+#include "Sound/SoundBase.h"
+#include "Sound/SoundClass.h"
+#include "Sound/SoundMix.h"
+
+namespace
+{
+	constexpr float SpeedOfSound = 343.f;
+	const TCHAR* const BusNames[] = { TEXT("master"), TEXT("music"), TEXT("effects"), TEXT("ambience"), TEXT("voice"), TEXT("interface"), TEXT("radio"), TEXT("chat") };
+	const TCHAR* const SettingNames[] = { TEXT("audio.master"), TEXT("audio.music"), TEXT("audio.effects"), TEXT("audio.ambience"), TEXT("audio.voices"), TEXT("audio.effects"), TEXT("audio.radio"), TEXT("audio.friends") };
+	const TCHAR* const StateNames[] = { TEXT("menu"), TEXT("cutscene"), TEXT("focus"), TEXT("underwater"), TEXT("concussed") };
+	static_assert(UE_ARRAY_COUNT(BusNames) == static_cast<int32>(EBCVolume::Count), "One name per bus");
+	static_assert(UE_ARRAY_COUNT(SettingNames) == static_cast<int32>(EBCVolume::Count), "One setting per bus");
+	static_assert(UE_ARRAY_COUNT(StateNames) == static_cast<int32>(EBCMixState::Count), "One name per state");
+
+	/** What a surface sounds like. Takes the combat module's words, and SurfaceType8 as the character module sends it. */
+	FName Material(FName Surface)
+	{
+		static const TCHAR* const Physical[] = { TEXT("dirt"), TEXT("dirt"), TEXT("sand"), TEXT("grass"), TEXT("asphalt"), TEXT("stone"), TEXT("brick"), TEXT("plaster"), TEXT("wood"), TEXT("metal"), TEXT("glass"),
+			TEXT("rubber"), TEXT("cloth"), TEXT("hay"), TEXT("foliage"), TEXT("paper"), TEXT("water"), TEXT("flesh"), TEXT("mud"), TEXT("gravel"), TEXT("leather") };
+		FString Text = Surface.ToString();
+		if (Text.RemoveFromStart(TEXT("SurfaceType")))
+		{
+			Text.RemoveFromStart(TEXT("_"));
+			const int32 Number = FCString::Atoi(*Text);
+			return FName(Physical[Number > 0 && Number < static_cast<int32>(UE_ARRAY_COUNT(Physical)) ? Number : 0]);
+		}
+		return Surface;
+	}
+
+	FName StepSound(FName Matter, bool bIndoors, bool bWet)
+	{
+		static const TMap<FName, FName> Map = { { TEXT("dirt"), TEXT("step_dirt") }, { TEXT("sand"), TEXT("step_sand") }, { TEXT("grass"), TEXT("step_grass") }, { TEXT("asphalt"), TEXT("step_stone") }, { TEXT("stone"), TEXT("step_stone") },
+			{ TEXT("brick"), TEXT("step_stone") }, { TEXT("plaster"), TEXT("step_stone") }, { TEXT("wood"), TEXT("step_wood") }, { TEXT("metal"), TEXT("step_metal") }, { TEXT("glass"), TEXT("step_gravel") }, { TEXT("rubber"), TEXT("step_carpet") },
+			{ TEXT("cloth"), TEXT("step_carpet") }, { TEXT("leather"), TEXT("step_carpet") }, { TEXT("hay"), TEXT("step_hay") }, { TEXT("foliage"), TEXT("step_leaves") }, { TEXT("paper"), TEXT("step_leaves") }, { TEXT("water"), TEXT("step_water") },
+			{ TEXT("mud"), TEXT("step_mud") }, { TEXT("gravel"), TEXT("step_gravel") } };
+		const FName* Found = Map.Find(Matter);
+		FName Sound = Found ? *Found : FName(TEXT("step_dirt"));
+		if (Sound == TEXT("step_wood") && !bIndoors)
+		{
+			Sound = TEXT("step_porch");
+		}
+		else if (Sound == TEXT("step_stone") && bIndoors)
+		{
+			Sound = TEXT("step_tile");
+		}
+		else if (bWet && (Sound == TEXT("step_dirt") || Sound == TEXT("step_grass")))
+		{
+			Sound = TEXT("step_mud");
+		}
+		return Sound;
+	}
+
+	FName ImpactSound(FName Matter)
+	{
+		static const TMap<FName, FName> Map = { { TEXT("asphalt"), TEXT("impact_stone") }, { TEXT("stone"), TEXT("impact_stone") }, { TEXT("brick"), TEXT("impact_stone") }, { TEXT("plaster"), TEXT("impact_stone") }, { TEXT("gravel"), TEXT("impact_stone") },
+			{ TEXT("wood"), TEXT("impact_wood") }, { TEXT("paper"), TEXT("impact_wood") }, { TEXT("metal"), TEXT("impact_metal") }, { TEXT("glass"), TEXT("impact_glass") }, { TEXT("water"), TEXT("impact_water") }, { TEXT("flesh"), TEXT("impact_flesh") } };
+		const FName* Found = Map.Find(Matter);
+		return Found ? *Found : FName(TEXT("impact_dirt"));
+	}
+
+	bool IsFemale(const AActor* Who)
+	{
+		const IBCAIPerson* Known = Cast<IBCAIPerson>(Who);
+		if (Known && Known->IsFemale())
+		{
+			return true;
+		}
+		static const TSet<FString> Names = { TEXT("bonnie"), TEXT("blanche"), TEXT("ma"), TEXT("st"), TEXT("stephanie"), TEXT("queenie"), TEXT("opal"), TEXT("lila"), TEXT("emma"), TEXT("cumie"), TEXT("nell"), TEXT("ada"), TEXT("ruby"), TEXT("rosa"), TEXT("ivy"), TEXT("sister"),
+			TEXT("hattie"), TEXT("june"), TEXT("granny"), TEXT("irene"), TEXT("pearl"), TEXT("mabel"), TEXT("edna"), TEXT("viola"), TEXT("bessie"), TEXT("lottie"), TEXT("della"), TEXT("myrtle"), TEXT("velma"), TEXT("ora"), TEXT("lula"), TEXT("thelma"), TEXT("inez"),
+			TEXT("beulah"), TEXT("gladys"), TEXT("jewel"), TEXT("eula"), TEXT("leona"), TEXT("estelle"), TEXT("mrs."), TEXT("mrs"), TEXT("miss") };
+		FString Name;
+		if (const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Who))
+		{
+			Name = Character->GetCastId().ToString();
+		}
+		if (const IBCAIPerson* Someone = Cast<IBCAIPerson>(Who))
+		{
+			Name = Someone->GetPersonName();
+		}
+		FString First, Rest;
+		Name.ReplaceInline(TEXT("_"), TEXT(" "));
+		if (!Name.Split(TEXT(" "), &First, &Rest))
+		{
+			First = Name;
+		}
+		return Names.Contains(First.ToLower());
+	}
+
+	FVector PlaceOf(const FBCEvent& Event)
+	{
+		if (Event.Position.IsNearlyZero())
+		{
+			const AActor* Actor = Event.Instigator ? Event.Instigator.Get() : Event.Target.Get();
+			return Actor ? Actor->GetActorLocation() : FVector::ZeroVector;
+		}
+		return Event.Position;
+	}
+}
+
+// ---------------------------------------------------------------- loops
+
+void FBCLoopVoice::Stop(float Fade)
+{
+	if (UAudioComponent* Voice = Component.Get())
+	{
+		Voice->bAutoDestroy = true;
+		if (Voice->IsPlaying())
+		{
+			Voice->FadeOut(FMath::Max(Fade, 0.02f), 0.f);
+		}
+		else
+		{
+			Voice->DestroyComponent();
+		}
+	}
+	Component.Reset();
+	Sound = NAME_None;
+	Quiet = 0.f;
+}
+
+void FBCLoopVoice::Drive(UBCAudioSubsystem& Audio, const FBCDrive& How)
+{
+	const FBCSoundEntry* Entry = How.Sound.IsNone() ? nullptr : Audio.Find(How.Sound);
+	const FName Shape = How.Shape.IsNone() && Entry ? Entry->Shape : How.Shape;
+	const bool bHeard = Entry && Entry->Takes.Num() > 0 && How.Volume > 0.004f && (!How.At || Audio.GetMetres(*How.At) < UBCAudioSubsystem::GetReach(Shape));
+	if (!bHeard)
+	{
+		// Keeps the voice a moment: most silences are short
+		Quiet += Audio.GetWorld()->GetDeltaSeconds();
+		if (UAudioComponent* Voice = Component.Get())
+		{
+			if (Quiet > 0.8f || !Entry)
+			{
+				Stop(0.15f);
+			}
+			else
+			{
+				Voice->SetVolumeMultiplier(0.f);
+			}
+		}
+		return;
+	}
+	Quiet = 0.f;
+
+	UAudioComponent* Voice = Component.Get();
+	const bool bPlacedNow = How.At != nullptr;
+	if (Voice && (Sound != How.Sound || bPlaced != bPlacedNow))
+	{
+		Stop(0.25f);
+		Voice = nullptr;
+	}
+	const float Volume = How.Volume * Entry->Volume;
+	const float Pitch = FMath::Clamp(How.Pitch, 0.1f, 4.f);
+	if (!Voice)
+	{
+		// A finished single sound is not started again: the caller changes the name for the next one
+		if (Sound == How.Sound && !Entry->bLoop)
+		{
+			return;
+		}
+		if (!Entry->bLoop && How.From >= Entry->Seconds - 0.05f)
+		{
+			Sound = How.Sound;
+			return;
+		}
+		Voice = Audio.MakeVoice(*Entry, Entry->Takes[0], How.At, How.Shape, How.Bus, false);
+		if (!Voice)
+		{
+			return;
+		}
+		Component = Voice;
+		Sound = How.Sound;
+		bPlaced = bPlacedNow;
+		Voice->SetPitchMultiplier(Pitch);
+		Voice->SetVolumeMultiplier(Volume);
+		const float From = Entry->bLoop && Entry->Seconds > 0.1f ? FMath::Fmod(FMath::Max(How.From, 0.f), Entry->Seconds) : FMath::Max(How.From, 0.f);
+		Voice->FadeIn(How.From > 0.f ? 0.12f : 0.25f, 1.f, From);
+	}
+	else
+	{
+		Voice->SetVolumeMultiplier(Volume);
+		Voice->SetPitchMultiplier(Pitch);
+		if (Entry->bLoop && !Voice->IsPlaying())
+		{
+			// Pushed out by something more important a moment ago
+			Voice->Play(Entry->Seconds > 0.1f ? FMath::Fmod(FMath::Max(How.From, 0.f), Entry->Seconds) : 0.f);
+		}
+	}
+	if (How.At)
+	{
+		Voice->SetWorldLocation(Audio.Place(*How.At));
+	}
+	Voice->SetLowPassFilterEnabled(How.LowPass > 0.f);
+	if (How.LowPass > 0.f)
+	{
+		Voice->SetLowPassFilterFrequency(How.LowPass);
+	}
+}
+
+// ---------------------------------------------------------------- life
+
+bool UBCAudioSubsystem::ShouldCreateSubsystem(UObject* Outer) const
+{
+	return !IsRunningDedicatedServer() && Super::ShouldCreateSubsystem(Outer);
+}
+
+bool UBCAudioSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
+{
+	return WorldType == EWorldType::Game || WorldType == EWorldType::PIE;
+}
+
+TStatId UBCAudioSubsystem::GetStatId() const
+{
+	RETURN_QUICK_DECLARE_CYCLE_STAT(UBCAudioSubsystem, STATGROUP_Tickables);
+}
+
+void UBCAudioSubsystem::OnWorldBeginPlay(UWorld& InWorld)
+{
+	Super::OnWorldBeginPlay(InWorld);
+	// A dedicated server started from the editor shares the process with the players
+	if (InWorld.GetNetMode() == NM_DedicatedServer)
+	{
+		return;
+	}
+	Bank = UBCAudioSettings::Get().Bank.LoadSynchronous();
+	if (!Bank)
+	{
+		UE_LOG(LogBCAudio, Warning, TEXT("No audio bank. Run Content/Python/build_all.py in the editor; until then there is no sound."));
+		return;
+	}
+	FActorSpawnParameters Params;
+	Params.ObjectFlags |= RF_Transient;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	Rig = InWorld.SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, Params);
+	if (!Rig)
+	{
+		return;
+	}
+
+	for (float& Ray : Rays)
+	{
+		Ray = 6000.f;
+	}
+	for (int32 At = 0; At < static_cast<int32>(EBCVolume::Count); ++At)
+	{
+		Volumes[At] = 1.f;
+		Applied[At] = -1.f;
+	}
+	if (Bank->FaderMix)
+	{
+		UGameplayStatics::PushSoundMixModifier(this, Bank->FaderMix);
+	}
+
+	Cars = MakeShared<FBCAudioCars>();
+	Ambience = MakeShared<FBCAudioAmbience>();
+	Music = MakeShared<FBCAudioMusic>();
+	Radio = MakeShared<FBCAudioRadio>();
+	Chat = MakeShared<FBCAudioChat>();
+
+	Listen(TEXT("BC.Event.CombatFX"), &UBCAudioSubsystem::OnCombat);
+	Listen(TEXT("BC.Event.CharacterFX"), &UBCAudioSubsystem::OnCharacter);
+	Listen(TEXT("BC.Event.VehicleFX"), &UBCAudioSubsystem::OnVehicle);
+	Listen(TEXT("BC.Event.Train.Whistle"), &UBCAudioSubsystem::OnVehicle);
+	Listen(TEXT("BC.Event.AI.Speech"), &UBCAudioSubsystem::OnSpeech);
+	Listen(TEXT("BC.Event.BuildingFX.Door"), &UBCAudioSubsystem::OnWorldEvent);
+	Listen(TEXT("BC.Event.Weather.Thunder"), &UBCAudioSubsystem::OnWorldEvent);
+	Listen(TEXT("BC.Event.InteractionFX"), &UBCAudioSubsystem::OnWorldEvent);
+	Listen(TEXT("BC.Event.Time.Hour"), &UBCAudioSubsystem::OnWorldEvent);
+	Listen(TEXT("BC.Event.Player.MoneyChanged"), &UBCAudioSubsystem::OnWorldEvent);
+	Listen(TEXT("BC.Event.Mission.Collectible"), &UBCAudioSubsystem::OnMission);
+	Listen(TEXT("BC.Event.MissionFX"), &UBCAudioSubsystem::OnMission);
+	bReady = true;
+}
+
+void UBCAudioSubsystem::Deinitialize()
+{
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		for (const TPair<FGameplayTag, FDelegateHandle>& Handle : Handles)
+		{
+			Events->StopListening(Handle.Key, Handle.Value);
+		}
+	}
+	Handles.Reset();
+	if (bReady && Bank)
+	{
+		for (int32 At = 0; At < static_cast<int32>(EBCMixState::Count); ++At)
+		{
+			const TObjectPtr<USoundMix>* Mix = Bank->States.Find(FName(StateNames[At]));
+			if (bMixPushed[At] && Mix && *Mix)
+			{
+				UGameplayStatics::PopSoundMixModifier(this, *Mix);
+			}
+		}
+		if (Bank->FaderMix)
+		{
+			UGameplayStatics::PopSoundMixModifier(this, Bank->FaderMix);
+		}
+	}
+	bReady = false;
+	Cars.Reset();
+	Ambience.Reset();
+	Music.Reset();
+	Radio.Reset();
+	Chat.Reset();
+	Super::Deinitialize();
+}
+
+void UBCAudioSubsystem::Listen(const TCHAR* Tag, void (UBCAudioSubsystem::*Handler)(const FBCEvent&))
+{
+	UBCEventSubsystem* Events = UBCEventSubsystem::Get(this);
+	const FGameplayTag Found = FGameplayTag::RequestGameplayTag(FName(Tag), false);
+	if (Events && Found.IsValid())
+	{
+		Handles.Emplace(Found, Events->Listen(Found, FBCEventDelegate::FDelegate::CreateUObject(this, Handler)));
+	}
+}
+
+void UBCAudioSubsystem::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+	if (!bReady || !Rig || !GetPlayer())
+	{
+		return;
+	}
+	UpdateContext(DeltaTime);
+	UpdateSpace(DeltaTime);
+	UpdateQueue();
+	UpdateLoops();
+	UpdateBody(DeltaTime);
+	Cars->Update(*this, DeltaTime);
+	Ambience->Update(*this, DeltaTime);
+	Radio->Update(*this, DeltaTime);
+	Music->Update(*this, DeltaTime);
+	Chat->Update(*this, DeltaTime);
+	UpdateMix(DeltaTime);
+}
+
+// ---------------------------------------------------------------- small answers
+
+const FBCSoundEntry* UBCAudioSubsystem::Find(FName Sound) const
+{
+	return Bank ? Bank->Find(Sound) : nullptr;
+}
+
+float UBCAudioSubsystem::GetReach(FName Shape)
+{
+	// Metres, as in assets-src/audio/catalog.mjs
+	static const TMap<FName, float> Reach = { { TEXT("tiny"), 25.f }, { TEXT("small"), 60.f }, { TEXT("medium"), 130.f }, { TEXT("large"), 350.f }, { TEXT("huge"), 900.f }, { TEXT("vast"), 2600.f }, { TEXT("sky"), 9000.f } };
+	const float* Found = Reach.Find(Shape);
+	return Found ? *Found : 130.f;
+}
+
+APlayerController* UBCAudioSubsystem::GetPlayer() const
+{
+	return GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
+}
+
+UBCAudioWorldComponent* UBCAudioSubsystem::GetWorldPart() const
+{
+	const AGameStateBase* State = GetWorld() ? GetWorld()->GetGameState() : nullptr;
+	return State ? State->FindComponentByClass<UBCAudioWorldComponent>() : nullptr;
+}
+
+float UBCAudioSubsystem::GetServerTime() const
+{
+	const AGameStateBase* State = GetWorld() ? GetWorld()->GetGameState() : nullptr;
+	return State ? static_cast<float>(State->GetServerWorldTimeSeconds()) : 0.f;
+}
+
+bool UBCAudioSubsystem::IsRadioHeard() const
+{
+	return Radio && Radio->IsHeard();
+}
+
+bool UBCAudioSubsystem::IsBandHeard() const
+{
+	return Ambience && Ambience->IsBandHeard();
+}
+
+float UBCAudioSubsystem::GetSetting(const TCHAR* Key, float Default) const
+{
+	const UBCUIServiceBase* UI = UBCUIServiceBase::Get(this);
+	return UI ? UI->GetSetting(FName(Key), Default) : Default;
+}
+
+FVector UBCAudioSubsystem::Place(const FVector& At) const
+{
+	return bMono ? Ears.Location + Ears.Front * FVector::Dist(At, Ears.Location) : At;
+}
+
+float UBCAudioSubsystem::GetDoppler(const FVector& At, const FVector& Velocity) const
+{
+	const FVector Way = At - Ears.Location;
+	const double Distance = Way.Size();
+	if (Distance < 200.0)
+	{
+		return 1.f;
+	}
+	const float Away = static_cast<float>(FVector::DotProduct(Velocity - Ears.Velocity, Way) / Distance) * 0.01f;
+	return SpeedOfSound / (SpeedOfSound + FMath::Clamp(Away, -80.f, 80.f));
+}
+
+// ---------------------------------------------------------------- single sounds
+
+UAudioComponent* UBCAudioSubsystem::MakeVoice(const FBCSoundEntry& Entry, USoundBase* Source, const FVector* At, FName Shape, FName Bus, bool bOnce)
+{
+	if (!Source || !Rig || !Bank)
+	{
+		return nullptr;
+	}
+	const FName UsedShape = Shape.IsNone() ? Entry.Shape : Shape;
+	UAudioComponent* Voice = NewObject<UAudioComponent>(Rig);
+	Voice->bAutoActivate = false;
+	Voice->bAutoDestroy = bOnce;
+	Voice->bStopWhenOwnerDestroyed = true;
+	Voice->bAllowSpatialization = At != nullptr;
+	Voice->bIsUISound = Entry.Bus == TEXT("interface") || Entry.Bus == TEXT("music");
+	Voice->bOverridePriority = true;
+	Voice->Priority = FMath::Clamp(Entry.Priority * 10.f, 1.f, 100.f);
+	if (At)
+	{
+		if (const TObjectPtr<USoundAttenuation>* Found = Bank->Shapes.Find(UsedShape))
+		{
+			Voice->AttenuationSettings = *Found;
+		}
+	}
+	if (const TObjectPtr<USoundClass>* Found = Bank->Classes.Find(Bus.IsNone() ? Entry.Bus : Bus))
+	{
+		Voice->SoundClassOverride = *Found;
+	}
+	Voice->SetSound(Source);
+	Voice->RegisterComponentWithWorld(GetWorld());
+	if (At)
+	{
+		Voice->SetWorldLocation(Place(*At));
+	}
+	return Voice;
+}
+
+void UBCAudioSubsystem::Start(const FBCSoundEntry& Entry, const FVector* At, float Volume, float Pitch, float LowPass)
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	FRunning& State = Running.FindOrAdd(Entry.Id);
+	if (Entry.Takes.IsEmpty() || Now - State.Last < Entry.Gap)
+	{
+		return;
+	}
+	State.Voices.RemoveAll([](const TWeakObjectPtr<UAudioComponent>& Voice) { return !Voice.IsValid() || !Voice->IsPlaying(); });
+	if (State.Voices.Num() >= FMath::Max(1, Entry.Limit))
+	{
+		State.Voices[0]->FadeOut(0.04f, 0.f);
+		State.Voices.RemoveAt(0);
+	}
+	int32 Take = 0;
+	if (Entry.Takes.Num() > 1)
+	{
+		Take = FMath::RandRange(0, Entry.Takes.Num() - 2);
+		Take += Take >= State.LastTake && State.LastTake != INDEX_NONE ? 1 : 0;
+	}
+	UAudioComponent* Voice = MakeVoice(Entry, Entry.Takes[Take], At, NAME_None, NAME_None, true);
+	if (!Voice)
+	{
+		return;
+	}
+	State.Last = Now;
+	State.LastTake = Take;
+	State.Voices.Add(Voice);
+	Voice->SetVolumeMultiplier(FMath::Clamp(Volume, 0.f, 3.f) * Entry.Volume);
+	Voice->SetPitchMultiplier(FMath::Clamp(Pitch * (1.f + FMath::FRandRange(-Entry.PitchSpread, Entry.PitchSpread)), 0.1f, 4.f));
+	if (LowPass > 0.f)
+	{
+		Voice->SetLowPassFilterEnabled(true);
+		Voice->SetLowPassFilterFrequency(LowPass);
+	}
+	Voice->Play();
+	if (Entry.Duck > 0.f && At)
+	{
+		const float Near = 1.f - GetMetres(*At) / 60.f;
+		if (Near > 0.f)
+		{
+			Duck(Entry.Duck * Near * FMath::Min(Volume, 1.f), 0.45f);
+		}
+	}
+}
+
+void UBCAudioSubsystem::Emit(FName Sound, const FVector& At, float Volume, float Pitch, float Delay, AActor* Follow, float LowPass)
+{
+	const FBCSoundEntry* Entry = Find(Sound);
+	if (!Entry || Volume <= 0.005f)
+	{
+		return;
+	}
+	const float Metres = GetMetres(At);
+	if (Metres > GetReach(Entry->Shape))
+	{
+		return;
+	}
+	if (Entry->bDelayed)
+	{
+		Delay += Metres / SpeedOfSound;
+	}
+	if (Delay < 0.03f)
+	{
+		Start(*Entry, &At, Volume, Pitch, LowPass);
+		return;
+	}
+	if (Pending.Num() < 400)
+	{
+		FPending& Item = Pending.AddDefaulted_GetRef();
+		Item.Time = GetWorld()->GetTimeSeconds() + Delay;
+		Item.Sound = Sound;
+		Item.At = At;
+		Item.Follow = Follow;
+		Item.bFollow = Follow != nullptr;
+		Item.Volume = Volume;
+		Item.Pitch = Pitch;
+		Item.LowPass = LowPass;
+	}
+}
+
+void UBCAudioSubsystem::EmitFlat(FName Sound, float Volume, float Pitch, float Delay)
+{
+	const FBCSoundEntry* Entry = Find(Sound);
+	if (!Entry || Volume <= 0.005f)
+	{
+		return;
+	}
+	if (Delay < 0.03f)
+	{
+		Start(*Entry, nullptr, Volume, Pitch, 0.f);
+	}
+	else if (Pending.Num() < 400)
+	{
+		FPending& Item = Pending.AddDefaulted_GetRef();
+		Item.Time = GetWorld()->GetTimeSeconds() + Delay;
+		Item.Sound = Sound;
+		Item.bFlat = true;
+		Item.Volume = Volume;
+		Item.Pitch = Pitch;
+	}
+}
+
+void UBCAudioSubsystem::UpdateQueue()
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	for (int32 At = Pending.Num() - 1; At >= 0; --At)
+	{
+		if (Pending[At].Time > Now)
+		{
+			continue;
+		}
+		const FPending Item = Pending[At];
+		Pending.RemoveAtSwap(At);
+		const FBCSoundEntry* Entry = Find(Item.Sound);
+		const AActor* Follow = Item.Follow.Get();
+		// Late by more than a moment (a hitch, a pause): better not at all
+		if (!Entry || (Item.bFollow && !Follow) || Now - Item.Time > 0.5)
+		{
+			continue;
+		}
+		const FVector Where = Follow ? Follow->GetActorLocation() + FVector(0.0, 0.0, 60.0) : Item.At;
+		Start(*Entry, Item.bFlat ? nullptr : &Where, Item.Volume, Item.Pitch, Item.LowPass);
+	}
+}
+
+bool UBCAudioSubsystem::HasSound(FName Sound) const
+{
+	return Find(Sound) != nullptr;
+}
+
+void UBCAudioSubsystem::PlayAt(FName Sound, const FVector& Location, float Volume, float Pitch)
+{
+	if (bReady)
+	{
+		Emit(Sound, Location, Volume, Pitch);
+	}
+}
+
+void UBCAudioSubsystem::PlayFlat(FName Sound, float Volume, float Pitch)
+{
+	if (bReady)
+	{
+		EmitFlat(Sound, Volume, Pitch);
+	}
+}
+
+int32 UBCAudioSubsystem::StartLoop(FName Sound, USceneComponent* Attach, float Volume, float Pitch)
+{
+	if (!bReady || !Find(Sound))
+	{
+		return 0;
+	}
+	const int32 Handle = NextLoop++;
+	FLoop& Loop = Loops.Add(Handle);
+	Loop.Sound = Sound;
+	Loop.Attach = Attach;
+	Loop.bAttached = Attach != nullptr;
+	Loop.Volume = Volume;
+	Loop.Pitch = Pitch;
+	return Handle;
+}
+
+void UBCAudioSubsystem::SetLoop(int32 Handle, float Volume, float Pitch)
+{
+	if (FLoop* Loop = Loops.Find(Handle))
+	{
+		Loop->Volume = Volume;
+		Loop->Pitch = Pitch;
+	}
+}
+
+void UBCAudioSubsystem::StopLoop(int32 Handle, float FadeSeconds)
+{
+	if (FLoop* Loop = Loops.Find(Handle))
+	{
+		Loop->Voice.Stop(FadeSeconds);
+		Loops.Remove(Handle);
+	}
+}
+
+void UBCAudioSubsystem::UpdateLoops()
+{
+	for (auto It = Loops.CreateIterator(); It; ++It)
+	{
+		FLoop& Loop = It.Value();
+		const USceneComponent* Attach = Loop.Attach.Get();
+		if (Loop.bAttached && !Attach)
+		{
+			Loop.Voice.Stop(0.2f);
+			It.RemoveCurrent();
+			continue;
+		}
+		const FVector Where = Attach ? Attach->GetComponentLocation() : FVector::ZeroVector;
+		FBCDrive How;
+		How.Sound = Loop.Sound;
+		How.At = Attach ? &Where : nullptr;
+		How.Volume = Loop.Volume;
+		How.Pitch = Loop.Pitch;
+		Loop.Voice.Drive(*this, How);
+	}
+}
+
+// ---------------------------------------------------------------- speech
+
+float UBCAudioSubsystem::Speak(AActor* Speaker, const FString& Line, FName SpeakerId)
+{
+	const float Seconds = BCSpokenLine::GetSeconds(Line);
+	if (!bReady || Line.IsEmpty())
+	{
+		return Seconds;
+	}
+	const FVector Where = Speaker ? Speaker->GetActorLocation() + FVector(0.0, 0.0, 60.0) : Ears.Location;
+	if (Speaker && GetMetres(Where) > 60.f)
+	{
+		return Seconds;
+	}
+	if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Speaker))
+	{
+		Character->Speak(Seconds);
+	}
+	SpeechDuck = FMath::Max(SpeechDuck, Seconds);
+
+	const FName Recording = BCSpokenLine::GetRecordingName(Line);
+	if (const FBCSoundEntry* Entry = Find(Recording))
+	{
+		if (Speaker)
+		{
+			Emit(Recording, Where, 1.f, 1.f, 0.f, Speaker);
+		}
+		else
+		{
+			EmitFlat(Recording);
+		}
+		return Entry->Seconds;
+	}
+	if (!UBCAudioSettings::Get().bMurmur)
+	{
+		return Seconds;
+	}
+	// One person says one thing at a time
+	const uint32 Key = Speaker ? Speaker->GetUniqueID() : 0u;
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (SpeakingUntil.FindRef(Key) > Now)
+	{
+		Pending.RemoveAll([Speaker](const FPending& Item) { return Item.bFollow && Item.Follow.Get() == Speaker && Item.Sound.ToString().StartsWith(TEXT("syl_")); });
+	}
+	SpeakingUntil.Add(Key, Now + Seconds);
+	if (SpeakingUntil.Num() > 64)
+	{
+		for (auto It = SpeakingUntil.CreateIterator(); It; ++It)
+		{
+			if (It.Value() < Now)
+			{
+				It.RemoveCurrent();
+			}
+		}
+	}
+
+	const FString Who = SpeakerId.IsNone() ? (Speaker ? Speaker->GetName() : FString(TEXT("narrator"))) : SpeakerId.ToString();
+	const uint32 Hash = BCSpokenLine::Hash(Who);
+	const TCHAR* Kind = IsFemale(Speaker) ? TEXT("f") : Hash % 5 == 0 ? TEXT("o") : Hash % 4 == 0 ? TEXT("l") : TEXT("m");
+	const float Tone = 0.93f + 0.01f * static_cast<float>(Hash % 15);
+	TArray<BCSpokenLine::FSyllable> Syllables;
+	BCSpokenLine::Split(Line, Syllables);
+	for (const BCSpokenLine::FSyllable& Syllable : Syllables)
+	{
+		const FName Sound(*FString::Printf(TEXT("syl_%s_%d"), Kind, Syllable.Vowel));
+		if (Speaker)
+		{
+			Emit(Sound, Where, Syllable.Volume, Tone * Syllable.Pitch, Syllable.Time + 0.04f, Speaker);
+		}
+		else
+		{
+			EmitFlat(Sound, Syllable.Volume * 0.7f, Tone * Syllable.Pitch, Syllable.Time + 0.04f);
+		}
+	}
+	return Seconds;
+}
+
+void UBCAudioSubsystem::OnSpeech(const FBCEvent& Event)
+{
+	AActor* Speaker = Event.Instigator;
+	if (const IBCAIPerson* Someone = Cast<IBCAIPerson>(Speaker))
+	{
+		Speak(Speaker, Someone->GetLastLine(), Someone->GetPersonId());
+	}
+	else if (Speaker)
+	{
+		// The law sends its shouts as the name of the event
+		Speak(Speaker, Event.Name.ToString(), NAME_None);
+	}
+}
+
+// ---------------------------------------------------------------- guns
+
+void UBCAudioSubsystem::Shot(const FVector& At, FName Weapon)
+{
+	const FName Near(*(TEXT("gun_") + Weapon.ToString()));
+	if (!Find(Near))
+	{
+		return;
+	}
+	const FName Middle(*(TEXT("mid_") + Weapon.ToString()));
+	const bool bHeavy = Weapon == TEXT("rifle") || Weapon == TEXT("bar") || Weapon == TEXT("shotgun") || Weapon == TEXT("sawed_off");
+	const bool bFast = Weapon == TEXT("bar") || Weapon == TEXT("thompson");
+	const float Metres = GetMetres(At);
+
+	// Three recordings of the same shot, crossfaded by distance
+	Emit(Near, At, Metres < 70.f ? 1.f : FMath::Clamp(1.f - (Metres - 70.f) / 130.f, 0.f, 1.f));
+	Emit(Middle, At, FMath::Clamp((Metres - 60.f) / 70.f, 0.f, 1.f) * FMath::Clamp(1.f - (Metres - 450.f) / 350.f, 0.f, 1.f));
+	Emit(bHeavy ? TEXT("far_heavy") : TEXT("far_light"), At, FMath::Clamp((Metres - 280.f) / 220.f, 0.f, 1.f), bHeavy ? 1.f : 1.1f);
+
+	// What the place around the ears gives back
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (Metres < 260.f && Now - LastTail > (bFast ? 0.16 : 0.05))
+	{
+		LastTail = Now;
+		const FName Tail = Space.Name == TEXT("hall") || Space.Name == TEXT("cave") ? FName(TEXT("tail_hall")) : Space.Inside > 0.5f ? FName(TEXT("tail_room")) : Space.Name == TEXT("street") ? FName(TEXT("tail_town"))
+			: Space.Name == TEXT("woods") ? FName(TEXT("tail_woods")) : Space.Name == TEXT("hills") ? FName(TEXT("tail_hills")) : FName(TEXT("tail_open"));
+		Emit(Tail, At, bHeavy ? 1.f : 0.7f);
+	}
+	if (Metres < 14.f && Weapon != TEXT("revolver") && Weapon != TEXT("sawed_off"))
+	{
+		Emit(TEXT("shell_casing"), At - FVector(0.0, 0.0, 120.0), 1.f, 1.f, FMath::FRandRange(0.38f, 0.58f));
+	}
+	if (Metres < 40.f && (Weapon == TEXT("shotgun") || Weapon == TEXT("rifle")))
+	{
+		Emit(Weapon == TEXT("shotgun") ? TEXT("pump") : TEXT("bolt"), At, 1.f, 1.f, Weapon == TEXT("shotgun") ? 0.3f : 0.4f);
+	}
+	if (Metres < 200.f)
+	{
+		Gunfire = FMath::Min(Gunfire + (Metres < 60.f ? 1.f : 0.5f), 12.f);
+	}
+	if (Metres < 6.f)
+	{
+		Concuss((Space.Inside > 0.5f ? 0.16f : 0.06f) * (bHeavy ? 1.3f : 0.8f));
+	}
+}
+
+void UBCAudioSubsystem::Blast(const FVector& At, float RadiusMetres)
+{
+	// A bursting car is told by combat and by the car
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (Now - LastBlastTime < 0.35 && FVector::DistSquared(At, LastBlast) < FMath::Square(600.0))
+	{
+		return;
+	}
+	LastBlast = At;
+	LastBlastTime = Now;
+	const float Metres = GetMetres(At);
+	const float Size = FMath::Clamp(RadiusMetres / 7.f, 0.45f, 1.5f);
+	Emit(RadiusMetres < 3.2f ? TEXT("explosion_small") : TEXT("explosion"), At, Size * FMath::Clamp(1.f - (Metres - 150.f) / 250.f, 0.f, 1.f));
+	Emit(TEXT("explosion_far"), At, Size * FMath::Clamp((Metres - 100.f) / 250.f, 0.f, 1.f));
+	Emit(TEXT("debris"), At, 1.f, 1.f, 0.45f);
+	if (Space.Name == TEXT("hills"))
+	{
+		Emit(TEXT("tail_hills"), At, 2.f);
+	}
+	const float Hurt = 1.f - Metres / FMath::Max(RadiusMetres * 4.f, 1.f);
+	if (Hurt > 0.f)
+	{
+		Concuss(Hurt);
+	}
+	Gunfire = FMath::Min(Gunfire + 3.f, 12.f);
+}
+
+void UBCAudioSubsystem::Action(AActor* Who, FName Weapon, int32 Which, const FVector& At)
+{
+	const TCHAR* Sex = IsFemale(Who) ? TEXT("f") : TEXT("m");
+	const auto Voice = [&](const TCHAR* Kind, float Volume = 1.f, float Delay = 0.f)
+	{
+		const float Tone = 0.92f + 0.01f * static_cast<float>((Who ? BCSpokenLine::Hash(Who->GetName()) : 7u) % 17);
+		Emit(FName(*FString::Printf(TEXT("%s_%s"), Kind, Sex)), At, Volume, Tone, Delay, Who);
+	};
+	switch (static_cast<EBCCombatAction>(FMath::Clamp(Which, 0, 255)))
+	{
+	case EBCCombatAction::DryFire:
+		Emit(TEXT("gun_dry"), At);
+		break;
+	case EBCCombatAction::Reload:
+		Emit(Weapon == TEXT("revolver") ? TEXT("reload_revolver") : Weapon == TEXT("shotgun") || Weapon == TEXT("sawed_off") ? TEXT("reload_shell") : Weapon == TEXT("rifle") ? TEXT("bolt") : TEXT("reload_mag"), At);
+		break;
+	case EBCCombatAction::ReloadRound:
+		Emit(TEXT("reload_shell"), At);
+		break;
+	case EBCCombatAction::Equip:
+		Emit(TEXT("weapon_draw"), At);
+		break;
+	case EBCCombatAction::MeleeSwing:
+		Emit(TEXT("whoosh"), At);
+		break;
+	case EBCCombatAction::MeleeHeavy:
+		Emit(TEXT("whoosh"), At, 1.3f, 0.85f);
+		Voice(TEXT("effort"));
+		break;
+	case EBCCombatAction::Takedown:
+		Emit(TEXT("punch"), At);
+		Emit(TEXT("body_fall"), At, 1.f, 1.f, 0.7f);
+		break;
+	case EBCCombatAction::Block:
+	case EBCCombatAction::Parry:
+		Emit(TEXT("bat_hit"), At, 0.5f);
+		break;
+	case EBCCombatAction::Throw:
+		Emit(TEXT("whoosh"), At, 1.f, 0.9f);
+		Voice(TEXT("effort"), 0.7f);
+		break;
+	case EBCCombatAction::GrappleStart:
+	case EBCCombatAction::Held:
+		Emit(TEXT("cloth"), At, 1.6f);
+		Voice(TEXT("gasp"));
+		break;
+	case EBCCombatAction::GrappleChoke:
+	case EBCCombatAction::GrappleShove:
+		Emit(TEXT("cloth"), At, 1.6f);
+		Voice(TEXT("effort"));
+		break;
+	case EBCCombatAction::HitReact:
+		Voice(TEXT("hurt"));
+		break;
+	case EBCCombatAction::Stagger:
+		Voice(TEXT("hurt"), 1.2f);
+		Emit(TEXT("scuff"), At);
+		break;
+	case EBCCombatAction::Surrender:
+		Voice(TEXT("gasp"), 0.8f);
+		break;
+	case EBCCombatAction::KnockedOut:
+	case EBCCombatAction::Down:
+		Voice(TEXT("hurt"), 1.2f);
+		Emit(TEXT("body_fall"), At, 1.f, 1.f, 0.5f);
+		break;
+	case EBCCombatAction::Death:
+		Voice(TEXT("die"));
+		Emit(TEXT("body_fall"), At, 1.f, 1.f, 0.7f);
+		break;
+	case EBCCombatAction::Recover:
+		Voice(TEXT("effort"), 0.7f);
+		break;
+	default:
+		break;
+	}
+}
+
+void UBCAudioSubsystem::OnCombat(const FBCEvent& Event)
+{
+	const FName Tag = Event.Id.GetTagName();
+	const FVector At = PlaceOf(Event);
+	if (Tag == TEXT("BC.Event.CombatFX.Shot"))
+	{
+		Shot(At, Event.Name);
+	}
+	else if (Tag == TEXT("BC.Event.CombatFX.Impact"))
+	{
+		const FName Matter = Material(Event.Name);
+		const float Strength = FMath::Clamp(Event.Amount <= 0.f ? 1.f : Event.Amount, 0.3f, 1.3f);
+		Emit(ImpactSound(Matter), At, Strength);
+		if ((Matter == TEXT("metal") || Matter == TEXT("stone") || Matter == TEXT("asphalt")) && FMath::FRand() < 0.3f)
+		{
+			Emit(TEXT("ricochet"), At, Strength);
+		}
+	}
+	else if (Tag == TEXT("BC.Event.CombatFX.Whiz"))
+	{
+		// Rifle bullets are faster than sound and crack; the others hiss past
+		const bool bCrack = Event.Name == TEXT("rifle") || Event.Name == TEXT("bar");
+		Emit(bCrack ? TEXT("bullet_crack") : TEXT("bullet_whiz"), At, FMath::Clamp(Event.Amount, 0.2f, 1.f));
+	}
+	else if (Tag == TEXT("BC.Event.CombatFX.Explosion"))
+	{
+		Blast(At, Event.Amount);
+	}
+	else if (Tag == TEXT("BC.Event.CombatFX.Break"))
+	{
+		Emit(Event.Name == TEXT("glass") ? TEXT("glass_break") : Event.Name == TEXT("wood") ? TEXT("crate_break") : TEXT("debris"), At);
+	}
+	else if (Tag == TEXT("BC.Event.CombatFX.Action"))
+	{
+		Action(Event.Instigator, Event.Name, FMath::RoundToInt32(Event.Amount), At);
+	}
+}
+
+// ---------------------------------------------------------------- people, cars, doors
+
+void UBCAudioSubsystem::Step(const FBCEvent& Event)
+{
+	const FVector At = PlaceOf(Event);
+	if (GetMetres(At) > 25.f)
+	{
+		return;
+	}
+	const bool bMe = Event.Instigator && Event.Instigator.Get() == Person.Get();
+	const float Loud = FMath::Clamp(Event.Amount, 0.05f, 1.5f) * (bMe ? 0.75f : 1.f);
+	Emit(StepSound(Material(Event.Name), Space.Inside > 0.5f, Weather.Wetness > 0.6f), At, 0.5f + 1.2f * Loud);
+	if (Event.Amount > 0.7f && FMath::FRand() < 0.25f)
+	{
+		Emit(TEXT("cloth"), At + FVector(0.0, 0.0, 90.0), 0.5f);
+	}
+	else if (FMath::FRand() < 0.06f)
+	{
+		Emit(TEXT("scuff"), At);
+	}
+}
+
+void UBCAudioSubsystem::OnCharacter(const FBCEvent& Event)
+{
+	const FName Tag = Event.Id.GetTagName();
+	if (Tag == TEXT("BC.Event.CharacterFX.Footstep"))
+	{
+		Step(Event);
+	}
+	else if (Tag == TEXT("BC.Event.CharacterFX.Land"))
+	{
+		Emit(TEXT("land"), PlaceOf(Event), FMath::Clamp(Event.Amount / 6.f, 0.3f, 1.6f));
+		if (Event.Amount > 7.f)
+		{
+			Emit(TEXT("body_fall"), PlaceOf(Event), FMath::Clamp(Event.Amount / 10.f, 0.5f, 1.4f), 1.f, 0.05f);
+		}
+	}
+	else if (Tag == TEXT("BC.Event.CharacterFX.Splash"))
+	{
+		Emit(Event.Amount > 0.4f ? TEXT("splash") : TEXT("step_water"), PlaceOf(Event), FMath::Clamp(Event.Amount * 1.5f, 0.3f, 1.3f));
+	}
+}
+
+void UBCAudioSubsystem::OnVehicle(const FBCEvent& Event)
+{
+	const FName Tag = Event.Id.GetTagName();
+	const FVector At = Event.Position.IsNearlyZero() && Event.Target ? Event.Target->GetActorLocation() : Event.Position;
+	const float Strength = FMath::Clamp(Event.Amount, 0.f, 1.f);
+	if (Tag == TEXT("BC.Event.VehicleFX.Impact"))
+	{
+		if (Event.Name == TEXT("tyre"))
+		{
+			Emit(TEXT("tyre_pop"), At);
+		}
+		else if (Event.Name == TEXT("glass"))
+		{
+			Emit(TEXT("glass_break"), At, 0.5f + 0.7f * Strength);
+		}
+		else
+		{
+			Emit(Strength < 0.3f ? TEXT("crash_light") : Strength < 0.65f ? TEXT("crash_medium") : TEXT("crash_heavy"), At, 0.4f + 0.8f * Strength);
+			if (Strength > 0.45f && Event.Target && Event.Target.Get() == Vehicle.Get())
+			{
+				Concuss((Strength - 0.4f) * 0.6f);
+			}
+		}
+	}
+	else if (Tag == TEXT("BC.Event.VehicleFX.Door"))
+	{
+		Emit(Event.Amount > 0.5f ? TEXT("door_open") : TEXT("door_close"), At);
+	}
+	else if (Tag == TEXT("BC.Event.VehicleFX.Part"))
+	{
+		Emit(TEXT("crash_light"), At, 0.7f, 1.15f);
+	}
+	else if (Tag == TEXT("BC.Event.VehicleFX.Explosion"))
+	{
+		Blast(At, 7.f);
+	}
+	else if (Tag == TEXT("BC.Event.Train.Whistle"))
+	{
+		Emit(TEXT("train_whistle"), At);
+	}
+}
+
+void UBCAudioSubsystem::OnWorldEvent(const FBCEvent& Event)
+{
+	const FName Tag = Event.Id.GetTagName();
+	if (Tag == TEXT("BC.Event.Weather.Thunder"))
+	{
+		// It arrives now: the environment module has already let it travel
+		const float Metres = Event.Amount * 0.01f;
+		const FBCSoundEntry* Entry = Find(Metres < 1100.f ? TEXT("thunder") : TEXT("thunder_far"));
+		if (Entry)
+		{
+			Start(*Entry, &Event.Position, FMath::Clamp(1.2f - Metres / 9000.f, 0.25f, 1.2f), 1.f, Space.Inside > 0.5f ? 900.f : 0.f);
+		}
+		if (Metres < 250.f)
+		{
+			Duck(0.5f, 1.5f);
+		}
+	}
+	else if (Tag == TEXT("BC.Event.BuildingFX.Door"))
+	{
+		// Name says what happened to it, Amount how strong the lock is: 1 to 3, where 3 is a cell or a vault.
+		const FVector At = PlaceOf(Event);
+		const bool bIron = Event.Amount >= 2.5f;
+		if (Event.Name == TEXT("open"))
+		{
+			Emit(bIron ? TEXT("jail_door") : TEXT("wood_door_open"), At);
+		}
+		else if (Event.Name == TEXT("close"))
+		{
+			Emit(bIron ? TEXT("jail_door") : TEXT("wood_door_close"), At);
+		}
+		else if (Event.Name == TEXT("break") || Event.Name == TEXT("kick"))
+		{
+			Emit(TEXT("door_kick"), At);
+		}
+		else if (Event.Name == TEXT("lock") || Event.Name == TEXT("rattle"))
+		{
+			Emit(TEXT("wood_door_close"), At, 0.35f, 1.5f);
+		}
+	}
+	else if (Tag == TEXT("BC.Event.InteractionFX.Bag"))
+	{
+		Emit(Event.Amount > 0.5f ? TEXT("bag_grab") : TEXT("bag_drop"), PlaceOf(Event));
+	}
+	else if (Tag == TEXT("BC.Event.Time.Hour"))
+	{
+		Ambience->Strike(*this, FMath::RoundToInt32(Event.Amount));
+	}
+	else if (Tag == TEXT("BC.Event.Player.MoneyChanged"))
+	{
+		const APlayerController* Player = GetPlayer();
+		if (Player && Player->PlayerState && Event.Instigator.Get() == Player->PlayerState.Get())
+		{
+			EmitFlat(Event.Amount < 0.f ? TEXT("cash_register") : Event.Amount >= 2000.f ? TEXT("money") : TEXT("coins"), 0.6f);
+		}
+	}
+}
+
+void UBCAudioSubsystem::OnMission(const FBCEvent& Event)
+{
+	const FName Tag = Event.Id.GetTagName();
+	if (Tag == TEXT("BC.Event.MissionFX.Music"))
+	{
+		Music->SetMission(Event.Name == TEXT("none") ? FName() : Event.Name);
+	}
+	else if (Tag == TEXT("BC.Event.MissionFX.Sting"))
+	{
+		if (Event.Name == TEXT("stage") || Event.Name == TEXT("vote"))
+		{
+			EmitFlat(TEXT("ui_note"));
+		}
+		else
+		{
+			PlaySting(Event.Name == TEXT("start") ? FName(TEXT("chapter")) : Event.Name);
+		}
+	}
+	else if (Tag == TEXT("BC.Event.MissionFX.Line"))
+	{
+		// Only the length is known here, so the murmur is made for a line of that length
+		const int32 Words = FMath::Clamp(FMath::RoundToInt32(Event.Amount * 2.6f), 1, 60);
+		FString Line;
+		for (int32 Word = 0; Word < Words; ++Word)
+		{
+			Line += Word % 7 == 6 ? TEXT("along, ") : Word % 3 == 0 ? TEXT("over ") : Word % 3 == 1 ? TEXT("the ") : TEXT("road ");
+		}
+		Speak(Event.Instigator, Line, Event.Name);
+	}
+	else if (Tag == TEXT("BC.Event.MissionFX.Flash"))
+	{
+		const FVector At = Event.Position.IsNearlyZero() ? Ears.Location + Ears.Front * 800.0 : Event.Position;
+		if (Event.Name == TEXT("gunshot"))
+		{
+			Shot(At, TEXT("revolver"));
+		}
+		else if (Event.Name == TEXT("gunburst"))
+		{
+			for (int32 Round = 0; Round < 7; ++Round)
+			{
+				Emit(TEXT("gun_thompson"), At, 1.f, 1.f, 0.09f * static_cast<float>(Round));
+			}
+			Emit(TEXT("tail_town"), At, 1.f, 1.f, 0.6f);
+		}
+		else if (Event.Name == TEXT("crash"))
+		{
+			Emit(TEXT("crash_heavy"), At);
+		}
+	}
+	else if (Tag == TEXT("BC.Event.MissionFX.Ambience"))
+	{
+		Ambience->SetScene(Event.Name == TEXT("none") ? FName() : Event.Name);
+	}
+	else if (Tag == TEXT("BC.Event.Mission.Collectible"))
+	{
+		PlaySting(TEXT("discovery"));
+	}
+}
+
+// ---------------------------------------------------------------- what is around
+
+void UBCAudioSubsystem::UpdateContext(float DeltaTime)
+{
+	const APlayerController* Player = GetPlayer();
+	FVector Location, Front, Right;
+	Player->GetAudioListenerPosition(Location, Front, Right);
+	if (DeltaTime > 0.001f)
+	{
+		const FVector Velocity = (Location - Ears.Location) / DeltaTime;
+		// A cut of the camera is not a movement
+		Ears.Velocity = Velocity.SizeSquared() < FMath::Square(9000.0) ? FMath::VInterpTo(Ears.Velocity, Velocity, DeltaTime, 8.f) : FVector::ZeroVector;
+	}
+	Ears.Location = Location;
+	Ears.Front = Front;
+	Ears.Right = Right;
+
+	Person = UBCAudioPlayerComponent::GetPerson(Player);
+	Vehicle = UBCAudioPlayerComponent::GetVehicle(Player);
+	if (const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>())
+	{
+		Hour = State->Hour;
+		const FDateTime Date = State->GetDate();
+		Month = Date.GetMonth();
+		bSunday = Date.GetDayOfWeek() == EDayOfWeek::Sunday;
+	}
+	if (const IBCEnvironmentInterface* Environment = IBCEnvironmentInterface::Get(this))
+	{
+		Weather = Environment->SampleWeather(Location);
+		bNight = Environment->IsNight();
+	}
+	else
+	{
+		bNight = Hour < 6.f || Hour > 20.5f;
+	}
+	Gunfire = FMath::Max(0.f, Gunfire - DeltaTime * 0.8f);
+
+	// The settings page, twice a second
+	SettingsIn -= DeltaTime;
+	if (SettingsIn <= 0.f)
+	{
+		SettingsIn = 0.5f;
+		if (const UBCUIServiceBase* UI = UBCUIServiceBase::Get(this))
+		{
+			for (int32 At = 0; At < static_cast<int32>(EBCVolume::Count); ++At)
+			{
+				const float Percent = UI->GetSetting(FName(SettingNames[At]), -1.f);
+				if (Percent >= 0.f)
+				{
+					Volumes[At] = FMath::Clamp(Percent * 0.01f, 0.f, 1.f);
+				}
+			}
+			bRing = UI->GetSetting(TEXT("audio.ring"), 1.f) > 0.5f;
+			bMono = UI->GetSetting(TEXT("audio.mono"), 0.f) > 0.5f;
+			SetMixState(EBCMixState::Menu, TEXT("page"), UI->GetPage() != EBCUIPage::None);
+		}
+	}
+}
+
+void UBCAudioSubsystem::UpdateBody(float DeltaTime)
+{
+	const AActor* Me = Person.Get();
+	float Fear = 0.f;
+	if (const IBCCombatantInterface* Body = IBCCombatantInterface::Get(Me))
+	{
+		const float Health = Body->GetHealth() / FMath::Max(1.f, Body->GetMaxHealth());
+		Fear = Body->GetCondition() == EBCCondition::Down ? 1.f : Body->GetCondition() == EBCCondition::Able ? FMath::Clamp((0.3f - Health) / 0.25f, 0.f, 1.f) : 0.f;
+	}
+	FBCDrive Beat;
+	Beat.Sound = TEXT("heartbeat");
+	Beat.Volume = Fear;
+	Beat.Pitch = 0.9f + 0.35f * Fear;
+	Heart.Drive(*this, Beat);
+
+	FBCDrive Under;
+	Under.Sound = TEXT("amb_under_water");
+	Under.Volume = Space.bUnderwater ? 1.4f : 0.f;
+	Water.Drive(*this, Under);
+	SetMixState(EBCMixState::Underwater, TEXT("water"), Space.bUnderwater);
+
+	Concussion = FMath::Max(0.f, Concussion - DeltaTime * 0.22f);
+	SetMixState(EBCMixState::Concussed, TEXT("blast"), Concussion > 0.3f);
+}
+
+void UBCAudioSubsystem::Concuss(float Strength)
+{
+	const float Before = Concussion;
+	Concussion = FMath::Clamp(FMath::Max(Concussion + Strength * 0.3f, Strength), 0.f, 1.f);
+	if (bRing && Before < 0.4f && Concussion >= 0.4f)
+	{
+		EmitFlat(TEXT("tinnitus"), Concussion, 1.f, 0.25f);
+	}
+}
+
+// ---------------------------------------------------------------- the mix
+
+void UBCAudioSubsystem::Duck(float Amount, float Seconds, bool bMusicToo)
+{
+	DuckNow = FMath::Max(DuckNow, FMath::Clamp(Amount, 0.f, 0.9f));
+	if (bMusicToo)
+	{
+		DuckMusic = FMath::Max(DuckMusic, FMath::Clamp(Amount * 0.7f, 0.f, 0.8f));
+	}
+	DuckFall = 1.f / FMath::Max(Seconds, 0.05f);
+}
+
+void UBCAudioSubsystem::UpdateMix(float DeltaTime)
+{
+	DuckNow = FMath::Max(0.f, DuckNow - DeltaTime * DuckFall);
+	DuckMusic = FMath::Max(0.f, DuckMusic - DeltaTime * DuckFall * 0.6f);
+	SpeechDuck = FMath::Max(0.f, SpeechDuck - DeltaTime);
+	const bool bTalk = SpeechDuck > 0.f || (Chat && Chat->IsAnyoneTalking());
+	const bool bMenu = IsMixState(EBCMixState::Menu);
+	const bool bScene = IsMixState(EBCMixState::Cutscene);
+	const bool bFocus = IsMixState(EBCMixState::Focus);
+
+	float Goal[static_cast<int32>(EBCVolume::Count)];
+	for (int32 At = 0; At < static_cast<int32>(EBCVolume::Count); ++At)
+	{
+		// Faders in the ear's own steps: half way sounds half as loud
+		Goal[At] = FMath::Pow(Volumes[At], 1.6f);
+	}
+	const auto Scale = [&Goal](EBCVolume Bus, float By) { Goal[static_cast<int32>(Bus)] *= By; };
+	Scale(EBCVolume::Music, (1.f - DuckMusic) * (bTalk ? 0.62f : 1.f) * (bFocus ? 0.25f : 1.f));
+	Scale(EBCVolume::Radio, (1.f - DuckMusic) * (bTalk ? 0.55f : 1.f) * (bMenu ? 0.5f : 1.f) * (bFocus ? 0.3f : 1.f));
+	Scale(EBCVolume::Ambience, (1.f - DuckNow) * (bTalk ? 0.8f : 1.f) * (bMenu ? 0.4f : 1.f) * (bFocus ? 0.35f : 1.f));
+	Scale(EBCVolume::Effects, (bMenu ? 0.45f : 1.f) * (bScene ? 0.85f : 1.f));
+	Scale(EBCVolume::Voice, (1.f - 0.4f * DuckNow) * (bMenu ? 0.6f : 1.f));
+
+	if (!Bank->FaderMix)
+	{
+		return;
+	}
+	for (int32 At = 0; At < static_cast<int32>(EBCVolume::Chat); ++At)
+	{
+		const TObjectPtr<USoundClass>* Class = Bank->Classes.Find(FName(BusNames[At]));
+		if (Class && *Class && FMath::Abs(Goal[At] - Applied[At]) > 0.012f)
+		{
+			const bool bDown = Goal[At] < Applied[At];
+			Applied[At] = Goal[At];
+			// The master is the parent of the others and must not be counted twice: each class carries only its own share
+			UGameplayStatics::SetSoundMixClassOverride(this, Bank->FaderMix, *Class, Goal[At], 1.f, bDown ? 0.04f : 0.15f, At == 0);
+		}
+	}
+}
+
+void UBCAudioSubsystem::SetMixState(EBCMixState State, FName Source, bool bOn)
+{
+	const int32 At = static_cast<int32>(State);
+	if (State == EBCMixState::Count)
+	{
+		return;
+	}
+	if (bOn)
+	{
+		MixSources[At].Add(Source);
+	}
+	else
+	{
+		MixSources[At].Remove(Source);
+	}
+	const bool bWant = !MixSources[At].IsEmpty();
+	if (bWant == bMixPushed[At] || !bReady)
+	{
+		return;
+	}
+	bMixPushed[At] = bWant;
+	if (const TObjectPtr<USoundMix>* Mix = Bank->States.Find(FName(StateNames[At])))
+	{
+		if (*Mix && bWant)
+		{
+			UGameplayStatics::PushSoundMixModifier(this, *Mix);
+		}
+		else if (*Mix)
+		{
+			UGameplayStatics::PopSoundMixModifier(this, *Mix);
+		}
+	}
+	if (State == EBCMixState::Focus)
+	{
+		EmitFlat(bWant ? TEXT("focus_on") : TEXT("focus_off"));
+	}
+}
+
+void UBCAudioSubsystem::SetVolume(EBCVolume Bus, float Volume)
+{
+	if (Bus != EBCVolume::Count)
+	{
+		Volumes[static_cast<int32>(Bus)] = FMath::Clamp(Volume, 0.f, 1.f);
+	}
+}
+
+float UBCAudioSubsystem::GetVolume(EBCVolume Bus) const
+{
+	return bReady && Bus != EBCVolume::Count ? Volumes[static_cast<int32>(Bus)] : 1.f;
+}
+
+void UBCAudioSubsystem::SetMusic(FName Mood)
+{
+	if (Music)
+	{
+		Music->SetLocal(Mood);
+	}
+}
+
+void UBCAudioSubsystem::PlaySting(FName Sting)
+{
+	const FName Sound(*(TEXT("sting_") + Sting.ToString()));
+	if (bReady && Find(Sound))
+	{
+		EmitFlat(Sound);
+		DuckMusic = FMath::Max(DuckMusic, 0.8f);
+		DuckFall = 0.35f;
+	}
+}
+
+// ---------------------------------------------------------------- radio and chat
+
+void UBCAudioSubsystem::RequestNextStation()
+{
+	const APlayerController* Player = GetPlayer();
+	if (UBCAudioPlayerComponent* Component = Player ? Player->FindComponentByClass<UBCAudioPlayerComponent>() : nullptr)
+	{
+		Component->ServerNextStation();
+	}
+}
+
+FString UBCAudioSubsystem::GetStationName(const AActor* InVehicle) const
+{
+	const UBCAudioWorldComponent* World = GetWorldPart();
+	const FBCStationEntry* Station = World && Bank ? Bank->FindStation(World->GetVehicleStation(InVehicle)) : nullptr;
+	return Station ? Station->Name : FString();
+}
+
+float UBCAudioSubsystem::GetChatLevel(const APlayerState* Speaker) const
+{
+	return Chat ? Chat->GetLevel(Speaker) : 0.f;
+}

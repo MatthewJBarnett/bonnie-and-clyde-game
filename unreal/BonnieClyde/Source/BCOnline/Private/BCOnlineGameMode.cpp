@@ -1,0 +1,1223 @@
+#include "BCOnlineGameMode.h"
+
+#include "BCDataSubsystem.h"
+#include "BCEventSubsystem.h"
+#include "BCLog.h"
+#include "BCOnlineLink.h"
+#include "BCOnlineSettings.h"
+#include "BCOnlineStateComponent.h"
+#include "BCOnlineSubsystem.h"
+#include "BCTestMap.h"
+#include "Components/CapsuleComponent.h"
+#include "Engine/HitResult.h"
+#include "Engine/NetConnection.h"
+#include "Engine/NetDriver.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/GameSession.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerStart.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCVehiclesInterface.h"
+#include "Interfaces/BCWorldGenInterface.h"
+#include "Kismet/GameplayStatics.h"
+#include "TimerManager.h"
+
+namespace
+{
+	constexpr float WatchSeconds = 0.25f;
+	/** Beyond the grace, for a character the character module still keeps. */
+	constexpr double LongestWait = 180.0;
+	constexpr int32 MaxWrongCodes = 10;
+	/** After these the crew's copy of the world should not stay old for long. */
+	const TCHAR* const CopySoonAfter[] = { TEXT("BC.Event.Player.MoneyChanged"), TEXT("BC.Event.Mission.Passed") };
+
+	IBCPartyInterface* GetParty(const UWorld* World)
+	{
+		const AGameStateBase* State = World ? World->GetGameState() : nullptr;
+		return State ? Cast<IBCPartyInterface>(State->FindComponentByInterface(UBCPartyInterface::StaticClass())) : nullptr;
+	}
+
+	/** The rule documented at IBCPartyInterface::Reclaim. */
+	FString MakePartyKey(const APlayerState* State)
+	{
+		if (!State)
+		{
+			return FString();
+		}
+		return State->GetUniqueId().IsValid() ? State->GetUniqueId().ToString() : State->GetPlayerName();
+	}
+
+	void Announce(const UObject* WorldContext, const TCHAR* Tag, const FBCCrewPlace& Place)
+	{
+		if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(WorldContext))
+		{
+			APlayerController* Player = Place.Player.Get();
+			Events->Broadcast(FGameplayTag::RequestGameplayTag(Tag, false), Player ? Player->PlayerState.Get() : nullptr, Place.Person.Get(), FVector::ZeroVector, Place.CastId);
+		}
+	}
+
+	bool IsPrivateAddress(const FString& Address)
+	{
+		return Address.IsEmpty() || Address.StartsWith(TEXT("127.")) || Address.StartsWith(TEXT("EOS")) || Address.StartsWith(TEXT("::1"));
+	}
+}
+
+ABCOnlineGameMode::ABCOnlineGameMode()
+{
+	bUseSeamlessTravel = false;
+}
+
+UBCOnlineSubsystem* ABCOnlineGameMode::GetOnline() const
+{
+	return UBCOnlineSubsystem::Get(this);
+}
+
+double ABCOnlineGameMode::Now() const
+{
+	return GetWorld()->GetTimeSeconds();
+}
+
+int32 ABCOnlineGameMode::FindPlace(const AController* Player) const
+{
+	return Player ? Places.IndexOfByPredicate([Player](const FBCCrewPlace& Place) { return Place.Player.Get() == Player; }) : INDEX_NONE;
+}
+
+int32 ABCOnlineGameMode::FindPlaceById(const FString& Id) const
+{
+	return Id.IsEmpty() ? INDEX_NONE : Places.IndexOfByPredicate([&Id](const FBCCrewPlace& Place) { return Place.Id == Id; });
+}
+
+int32 ABCOnlineGameMode::CountGuests() const
+{
+	int32 Count = 0;
+	for (const FBCCrewPlace& Place : Places)
+	{
+		Count += !Place.bHost && !Place.bAway ? 1 : 0;
+	}
+	return Count;
+}
+
+bool ABCOnlineGameMode::IsBanned(const FString& Id, const FString& Address) const
+{
+	return (!Id.IsEmpty() && BannedIds.Contains(Id)) || (!IsPrivateAddress(Address) && BannedAddresses.Contains(Address));
+}
+
+// ---------------------------------------------------------------- starting
+
+void ABCOnlineGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
+{
+	Super::InitGame(MapName, Options, ErrorMessage);
+
+	FBCHostPlan Plan;
+	UBCOnlineSubsystem* Online = GetOnline();
+	if (Online && Online->TakePlan(Plan))
+	{
+		Game = MoveTemp(Plan.Save);
+		Access = Plan.Access;
+		HostKey = Plan.HostKey;
+		Expected = MoveTemp(Plan.Expected);
+		bKeepOnDisk = true;
+	}
+	else
+	{
+		// Opened directly: Play in the editor, Scripts/play.sh, a dedicated server, or the title screen.
+		Game = FBCWorldSave();
+		Game.GameId = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+		Game.Code = BCOnline::MakeCode();
+		Game.Secret = BCOnline::MakeKey();
+		// Play in the editor does not write "listen" into the address, but the world knows already what it is going to be.
+		Access = UGameplayStatics::HasOption(Options, TEXT("listen")) || GetNetMode() != NM_Standalone ? EBCJoinAccess::Local : EBCJoinAccess::Solo;
+		// The world behind the title screen is nobody's game, and a test map is no story to go on with.
+		bKeepOnDisk = Access != EBCJoinAccess::Solo && !BCTestMap::Is(GetWorld()) && !BCTestMap::IsSlice(GetWorld());
+	}
+}
+
+void ABCOnlineGameMode::StartPlay()
+{
+	Super::StartPlay();
+	if (Game.Sections.Num() > 0)
+	{
+		BCSave::ApplyWorld(GetWorld(), Game, WaitingVehicles);
+	}
+	const UBCOnlineSettings& Settings = UBCOnlineSettings::Get();
+	// After a change of host the crew is on its way: their places and characters are theirs.
+	for (const FString& Id : Expected)
+	{
+		FBCPlayerSave Saved;
+		if (Places.Num() < MaxPlayers && FindPlaceById(Id) == INDEX_NONE && BCSave::ReadPlayer(Game, Id, Saved) && IsCastFree(Saved.CastId))
+		{
+			FBCCrewPlace& Place = Places.AddDefaulted_GetRef();
+			Place.Id = Id;
+			Place.Name = MakeUniqueName(Saved.Name, Id);
+			Place.CastId = Saved.CastId;
+			Place.Save = Saved;
+			Place.PlayerId = GameSession ? GameSession->GetNextPlayerID() : 1000 + Places.Num();
+			Place.bFromFile = true;
+			MarkAway(Place);
+		}
+	}
+	Expected.Reset();
+	bStarted = true;
+	LastCapture = Now();
+	NextCapture = Now() + 3.0;
+	NextSnapshot = Now() + 5.0;
+	NextAutosave = Now() + Settings.AutosaveSeconds;
+	SetAccess(Access);
+	GetWorldTimerManager().SetTimer(WatchTimer, this, &ABCOnlineGameMode::Watch, WatchSeconds, true);
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		for (const TCHAR* Name : CopySoonAfter)
+		{
+			const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(Name, false);
+			if (Tag.IsValid())
+			{
+				CopyListeners.Emplace(Tag, Events->Listen(Tag, FBCEventDelegate::FDelegate::CreateUObject(this, &ABCOnlineGameMode::OnMoneyMoved)));
+			}
+		}
+	}
+	if (UBCOnlineSubsystem* Online = GetOnline())
+	{
+		Online->HostIsReady(this);
+	}
+	if (BCTestMap::Is(GetWorld()) || BCTestMap::IsSlice(GetWorld()))
+	{
+		FTimerHandle Once;
+		GetWorldTimerManager().SetTimer(Once, this, &ABCOnlineGameMode::ParkTestCars, 1.f, false);
+	}
+}
+
+void ABCOnlineGameMode::OnMoneyMoved(const FBCEvent& Event)
+{
+	// Soon, but never more often than every three seconds: a copy costs the host a few milliseconds.
+	NextSnapshot = FMath::Min(NextSnapshot, FMath::Max(Now() + 1.0, LastCapture + 3.0));
+}
+
+void ABCOnlineGameMode::ParkTestCars()
+{
+	UWorld* World = GetWorld();
+	UBCVehicleServiceBase* Service = UBCVehicleServiceBase::Get(this);
+	TArray<APawn*> Already;
+	if (Service)
+	{
+		Service->GetVehicles(Already);
+	}
+	TActorIterator<APlayerStart> Start(World);
+	if (!Service || !Already.IsEmpty() || !Start)
+	{
+		return;
+	}
+	const FVector Middle = Start->GetActorLocation();
+	const TCHAR* const Models[] = { TEXT("ford_v8_b400"), TEXT("ford_model_a"), TEXT("ford_v8_roadster") };
+	int32 Next = 0;
+	// Rings around the start, first where the player looks. The first three places with level ground and nothing in the way.
+	for (int32 Step = 0; Step < 36 && Next < UE_ARRAY_COUNT(Models); ++Step)
+	{
+		const double Side = (Step % 2 == 0 ? 1.0 : -1.0) * 30.0 * ((Step % 12 + 1) / 2);
+		const FRotator Way(0.0, Start->GetActorRotation().Yaw + Side, 0.0);
+		const FVector Around = Middle + Way.Vector() * (700.0 + 450.0 * (Step / 12));
+		FHitResult Ground;
+		if (!World->LineTraceSingleByChannel(Ground, Around + FVector(0.0, 0.0, 300.0), Around - FVector(0.0, 0.0, 600.0), ECC_WorldStatic) || Ground.ImpactNormal.Z < 0.97)
+		{
+			continue;
+		}
+		const FRotator Facing(0.0, Way.Yaw + 90.0, 0.0);
+		if (World->OverlapBlockingTestByChannel(Ground.ImpactPoint + FVector(0.0, 0.0, 125.0), Facing.Quaternion(), ECC_Vehicle, FCollisionShape::MakeBox(FVector(290.0, 130.0, 100.0))))
+		{
+			continue;
+		}
+		FBCVehicleSpawn Car;
+		Car.Model = Models[Next];
+		Car.Transform = FTransform(Facing, Ground.ImpactPoint);
+		Car.Owner = TEXT("player");
+		Car.bKeys = true;
+		Car.Fuel = 1.f;
+		if (Service->SpawnVehicle(Car))
+		{
+			++Next;
+		}
+	}
+	UE_LOG(LogBC, Log, TEXT("Test map: %d cars parked near the start."), Next);
+}
+
+void ABCOnlineGameMode::SetAccess(EBCJoinAccess NewAccess)
+{
+	Access = NewAccess;
+	if (UBCOnlineStateComponent* State = UBCOnlineStateComponent::Get(this))
+	{
+		State->SetGame(Access == EBCJoinAccess::Solo ? FString() : Game.Code, Access);
+	}
+}
+
+// ---------------------------------------------------------------- the door
+
+bool ABCOnlineGameMode::IsReturningPlayer(const FString& Options, const FUniqueNetIdRepl& UniqueId) const
+{
+	return FindPlaceById(BCOnline::HashKey(UGameplayStatics::ParseOption(Options, TEXT("BCKey")))) != INDEX_NONE;
+}
+
+void ABCOnlineGameMode::PreLogin(const FString& Options, const FString& Address, const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage)
+{
+	const FString Id = BCOnline::HashKey(UGameplayStatics::ParseOption(Options, TEXT("BCKey")));
+	const FString Version = UGameplayStatics::ParseOption(Options, TEXT("BCVer"));
+	if (IsBanned(Id, Address))
+	{
+		ErrorMessage = TEXT("The host does not want you in this game.");
+		return;
+	}
+	if (!Version.IsEmpty() && Version != BCOnline::GetVersion())
+	{
+		ErrorMessage = FString::Printf(TEXT("You and the host have different versions of the game. Yours is %s, the host has %s. Update both and try again."), *Version.Left(40), *BCOnline::GetVersion());
+		return;
+	}
+	if (bHandover || !bStarted)
+	{
+		ErrorMessage = TEXT("The host is busy. Try again in a moment.");
+		return;
+	}
+	// Somebody who has a character in this saved game does not need the code again.
+	const bool bKnown = IsReturningPlayer(Options, UniqueId) || (Access != EBCJoinAccess::Solo && !Id.IsEmpty() && Game.Sections.Contains(BCSave::PlayerSection(Id)));
+	if (!bKnown)
+	{
+		if (Access == EBCJoinAccess::Solo)
+		{
+			ErrorMessage = TEXT("This game is private right now. Ask the host to open it.");
+			return;
+		}
+		const bool bNeedsCode = Access == EBCJoinAccess::Invited || (Access == EBCJoinAccess::Friends && !Address.StartsWith(TEXT("EOS")));
+		if (bNeedsCode && BCOnline::CleanCode(UGameplayStatics::ParseOption(Options, TEXT("BCCode"))) != Game.Code)
+		{
+			int32& Wrong = WrongCodes.FindOrAdd(Address);
+			ErrorMessage = ++Wrong > MaxWrongCodes ? TEXT("Too many wrong codes. Ask the host for a new game code.") : TEXT("That is not the code of this game. Ask the host for it.");
+			return;
+		}
+		if (const int32* Wrong = WrongCodes.Find(Address); Wrong && *Wrong > MaxWrongCodes)
+		{
+			ErrorMessage = TEXT("Too many wrong codes. Ask the host for a new game code.");
+			return;
+		}
+	}
+	const int32 Kept = FindPlaceById(Id);
+	if (Kept != INDEX_NONE && Places[Kept].bAway)
+	{
+		// Their line is back, but loading the map takes a while: do not give the place away meanwhile.
+		Places[Kept].AwayUntil = FMath::Max(Places[Kept].AwayUntil, Now() + 60.0);
+		if (IBCPartyInterface* Party = GetParty(GetWorld()))
+		{
+			Party->ExtendHold(Places[Kept].PartyKey, 60.f);
+		}
+	}
+	Super::PreLogin(Options, Address, UniqueId, ErrorMessage);
+}
+
+FString ABCOnlineGameMode::MakeUniqueName(const FString& Wanted, const FString& Id) const
+{
+	const FString Base = Wanted.IsEmpty() ? FString(TEXT("Outlaw")) : Wanted;
+	FString Name = Base;
+	for (int32 Number = 2; Places.ContainsByPredicate([&](const FBCCrewPlace& Place) { return Place.Id != Id && Place.Name == Name; }); ++Number)
+	{
+		Name = FString::Printf(TEXT("%s %d"), *Base.Left(13), Number);
+	}
+	return Name;
+}
+
+FString ABCOnlineGameMode::InitNewPlayer(APlayerController* NewPlayerController, const FUniqueNetIdRepl& UniqueId, const FString& Options, const FString& Portal)
+{
+	const bool bHost = NewPlayerController && Places.IsEmpty() && GetNetMode() != NM_DedicatedServer;
+	FString Key = UGameplayStatics::ParseOption(Options, TEXT("BCKey"));
+	if (bHost && Key.IsEmpty())
+	{
+		Key = HostKey;
+	}
+	if (Key.Len() < 32 || Key.Len() > 64)
+	{
+		Key = BCOnline::MakeKey();
+	}
+	const FString Id = BCOnline::HashKey(Key);
+
+	int32 Index = FindPlaceById(Id);
+	if (Index == INDEX_NONE && UniqueId.IsValid())
+	{
+		// The character module gives a waiting character to whoever shows this id, and without an account service anybody can write any id.
+		const FString Account = UniqueId.ToString();
+		if (Places.ContainsByPredicate([&Account](const FBCCrewPlace& Place) { return Place.bAway && Place.PartyKey == Account; }))
+		{
+			return TEXT("The place of this computer is still being kept from before. Try again in a minute.");
+		}
+	}
+	if (Index != INDEX_NONE)
+	{
+		if (Places[Index].Player.IsValid())
+		{
+			// The old connection has not noticed yet that it is dead.
+			Detach(Places[Index]);
+		}
+		// Ours again; taken back below before anybody else can ask.
+		ReleaseCast(Places[Index].CastId);
+	}
+	else if (Places.Num() >= MaxPlayers)
+	{
+		// Two people can pass the check at the door in the same moment.
+		return TEXT("This game already has six players.");
+	}
+
+	const FString Error = Super::InitNewPlayer(NewPlayerController, UniqueId, Options, Portal);
+	ABCPlayerState* State = NewPlayerController ? NewPlayerController->GetPlayerState<ABCPlayerState>() : nullptr;
+	if (!Error.IsEmpty() || !State)
+	{
+		if (Index != INDEX_NONE)
+		{
+			ReserveCast(Places[Index].CastId);
+		}
+		return Error;
+	}
+
+	const bool bReturning = Index != INDEX_NONE;
+	if (!bReturning)
+	{
+		Index = Places.AddDefaulted();
+		Places[Index].Id = Id;
+		Places[Index].JoinedAt = Now();
+		Places[Index].PlayerId = State->GetPlayerId();
+	}
+	FBCCrewPlace& Place = Places[Index];
+	Place.Key = Key;
+	Place.Player = NewPlayerController;
+	Place.bHost = bHost;
+	Place.bLeaves = false;
+	Place.CloseAt = 0.0;
+
+	FString Wanted = BCOnline::DecodeName(UGameplayStatics::ParseOption(Options, TEXT("BCName")));
+	if (Wanted.IsEmpty())
+	{
+		Wanted = BCOnline::CleanName(State->GetPlayerName());
+	}
+
+	bool bHasSave = bReturning;
+	if (bReturning)
+	{
+		// One number for one person, however often the line drops.
+		State->SetPlayerId(Place.PlayerId);
+		// The character module finds waiting characters by name when there is no account.
+		Wanted = Place.Name;
+	}
+	else if (BCSave::ReadPlayer(Game, Id, Place.Save))
+	{
+		bHasSave = true;
+		Place.bFromFile = true;
+	}
+	Place.Name = MakeUniqueName(Wanted, Id);
+	Place.Save.Name = Place.Name;
+	ChangeName(NewPlayerController, Place.Name, false);
+
+	if (bHasSave)
+	{
+		const FName Before = bReturning ? Place.CastId : Place.Save.CastId;
+		RequestCast(State, Before);
+		// A friend may play their old character by now; the body has to be the one they got.
+		Place.Save.CastId = State->CastId;
+		State->SetMoney(Place.Save.Money);
+		Place.bRestore = true;
+		Place.RestoreSince = Now();
+	}
+	Place.CastId = State->CastId;
+	return Error;
+}
+
+void ABCOnlineGameMode::PostLogin(APlayerController* NewPlayer)
+{
+	const int32 Index = FindPlace(NewPlayer);
+	if (Index != INDEX_NONE)
+	{
+		Places[Index].bAway = false;
+		Places[Index].JoinedAt = Now();
+		Places[Index].RideUntil = Places[Index].bRestore ? 0.0 : Now() + 8.0;
+		if (UNetConnection* Line = NewPlayer->GetNetConnection())
+		{
+			Places[Index].Address = Line->LowLevelGetRemoteAddress(false);
+			FActorSpawnParameters Parameters;
+			Parameters.Owner = NewPlayer;
+			Parameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			Parameters.ObjectFlags |= RF_Transient;
+			Places[Index].Link = GetWorld()->SpawnActor<ABCOnlineLink>(ABCOnlineLink::StaticClass(), FTransform::Identity, Parameters);
+			UE_LOG(LogBC, Log, TEXT("Online: %s joined from %s as %s."), *Places[Index].Name, *Places[Index].Address, *Places[Index].CastId.ToString());
+		}
+	}
+	Super::PostLogin(NewPlayer);
+	if (bStarted)
+	{
+		PublishCrew();
+	}
+}
+
+// ---------------------------------------------------------------- arriving in the world
+
+FTransform ABCOnlineGameMode::FindSpawnTransform(const AController* NewPlayer, const AActor* StartSpot) const
+{
+	const int32 Index = FindPlace(NewPlayer);
+	if (Index != INDEX_NONE && Places[Index].bRestore && Places[Index].Save.bHasBody)
+	{
+		const APawn* Waiting = Places[Index].Person.Get();
+		const FTransform Before = Waiting ? Waiting->GetActorTransform() : Places[Index].Save.Body.Transform;
+		return FTransform(FRotator(0.0, Before.Rotator().Yaw, 0.0), Before.GetLocation() + FVector(0.0, 0.0, 10.0));
+	}
+	FTransform Safe;
+	return FindSafePlace(NewPlayer, Safe) ? Safe : Super::FindSpawnTransform(NewPlayer, StartSpot);
+}
+
+bool ABCOnlineGameMode::FindSafePlace(const AController* NewPlayer, FTransform& Out) const
+{
+	struct FFriend
+	{
+		const APawn* Person = nullptr;
+		float Danger = 0.f;
+	};
+	const UWorld* World = GetWorld();
+	const IBCLawInterface* Law = IBCLawInterface::Get(World);
+	TArray<FFriend, TInlineAllocator<8>> Friends;
+	for (const FBCCrewPlace& Place : Places)
+	{
+		const APlayerController* Player = Place.Player.Get();
+		const APawn* Person = Player && Player != NewPlayer ? BCSave::GetPerson(Player->PlayerState) : nullptr;
+		if (!Person)
+		{
+			continue;
+		}
+		FFriend& Friend = Friends.AddDefaulted_GetRef();
+		Friend.Person = Person;
+		Friend.Danger = Law ? Law->GetHeat(Player->PlayerState) : 0.f;
+		Friend.Danger += static_cast<float>(Person->GetVelocity().Size()) / 1000.f;
+		const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person);
+		if (Combatant && Combatant->GetCondition() != EBCCondition::Able)
+		{
+			Friend.Danger += 3.f;
+		}
+		const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person);
+		if (Character && Character->GetSeat().Vehicle)
+		{
+			Friend.Danger += 0.5f;
+		}
+	}
+	Friends.Sort([](const FFriend& A, const FFriend& B) { return A.Danger < B.Danger; });
+
+	float HalfHeight = 92.f;
+	float Radius = 35.f;
+	if (const ACharacter* Default = DefaultPawnClass ? Cast<ACharacter>(DefaultPawnClass->GetDefaultObject()) : nullptr)
+	{
+		HalfHeight = Default->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+		Radius = Default->GetCapsuleComponent()->GetScaledCapsuleRadius();
+	}
+	const FCollisionShape Shape = FCollisionShape::MakeCapsule(Radius, HalfHeight);
+	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World);
+
+	for (const FFriend& Friend : Friends)
+	{
+		const bool bDanger = Friend.Danger >= 1.f;
+		const FVector Center = Friend.Person->GetActorLocation();
+		FCollisionQueryParams Query(SCENE_QUERY_STAT(BCSafeSpawn), false, Friend.Person);
+		// In a quiet moment right beside the friend and in the same room. In a fight some way off, first where the friend cannot be seen from.
+		for (int32 Pass = 0; Pass < 2; ++Pass)
+		{
+			for (int32 Step = 0; Step < 24; ++Step)
+			{
+				const double Distance = bDanger ? 2200.0 + 900.0 * (Step / 8) : 180.0 + 130.0 * (Step / 8);
+				const double Yaw = Friend.Person->GetActorRotation().Yaw + 180.0 + 45.0 * Step;
+				const FVector Around = Center + FRotator(0.0, Yaw, 0.0).Vector() * Distance;
+				const double Reach = bDanger ? 1500.0 : 160.0;
+				FHitResult Ground;
+				if (!World->LineTraceSingleByChannel(Ground, Around + FVector(0.0, 0.0, Reach), Around - FVector(0.0, 0.0, Reach + 250.0), ECC_WorldStatic, Query) || Ground.ImpactNormal.Z < 0.75)
+				{
+					continue;
+				}
+				FBCWaterSample Water;
+				if (Map && Map->GetWater(Ground.ImpactPoint, Water) && Water.SurfaceZ > Ground.ImpactPoint.Z + 60.0)
+				{
+					continue;
+				}
+				const FVector Spot = Ground.ImpactPoint + FVector(0.0, 0.0, HalfHeight + 4.0);
+				if (World->OverlapBlockingTestByChannel(Spot, FQuat::Identity, ECC_Pawn, Shape, Query))
+				{
+					continue;
+				}
+				FHitResult Between;
+				const bool bHidden = World->LineTraceSingleByChannel(Between, Center + FVector(0.0, 0.0, 50.0), Spot + FVector(0.0, 0.0, 50.0), ECC_Visibility, Query);
+				if (Pass == 0 && bHidden != bDanger)
+				{
+					continue;
+				}
+				Out = FTransform(FRotator(0.0, (Center - Spot).Rotation().Yaw, 0.0), Spot);
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+void ABCOnlineGameMode::Restore(FBCCrewPlace& Place, double Time)
+{
+	APlayerController* Player = Place.Player.Get();
+	ABCPlayerState* State = Player ? Player->GetPlayerState<ABCPlayerState>() : nullptr;
+	APawn* Person = BCSave::GetPerson(State);
+	if (!Person)
+	{
+		return;
+	}
+	const double Waited = Time - Place.RestoreSince;
+
+	// 1. The same body, if it is still standing there.
+	if (!Place.PartyKey.IsEmpty())
+	{
+		APawn* Before = Place.Person.Get();
+		IBCPartyInterface* Party = GetParty(GetWorld());
+		if (Before && Before != Person && Party)
+		{
+			// The character module looks by itself in its next tick; ask only when it did not recognise the player.
+			if (Waited < 0.4)
+			{
+				return;
+			}
+			Party->Reclaim(Player, Place.PartyKey);
+			Person = BCSave::GetPerson(State);
+		}
+		const bool bSame = Before && Before == Person;
+		Place.PartyKey.Reset();
+		if (bSame)
+		{
+			Place.bRestore = false;
+			Place.CastId = State->CastId;
+			BCSave::ApplyExtras(State, Place.Save);
+			Announce(this, TEXT("BC.Event.Online.Back"), Place);
+			return;
+		}
+	}
+
+	// 2. A new body, made to look and stand like the old one. Its weapons come from another module within a frame or two.
+	const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person);
+	const bool bReady = IBCCombatantInterface::Get(Person) && Character && !Character->GetCastId().IsNone();
+	if (!bReady && Waited < 4.0)
+	{
+		return;
+	}
+	Place.Person = Person;
+	Place.bRestore = false;
+	BCSave::ApplyBody(Person, Place.Save, true, Place.bFromFile);
+	BCSave::ApplyExtras(State, Place.Save);
+	Place.SeatUntil = Place.Save.Plate.IsEmpty() ? 0.0 : Time + 30.0;
+	Place.bFromFile = false;
+	Announce(this, TEXT("BC.Event.Online.Back"), Place);
+}
+
+void ABCOnlineGameMode::BringVehicles()
+{
+	UBCVehicleServiceBase* Service = UBCVehicleServiceBase::Get(this);
+	if (!Service)
+	{
+		return;
+	}
+	const UWorld* World = GetWorld();
+	for (int32 Index = WaitingVehicles.Num() - 1; Index >= 0; --Index)
+	{
+		const FVector Location = WaitingVehicles[Index].Transform.GetLocation();
+		const bool bNear = Places.ContainsByPredicate([&Location](const FBCCrewPlace& Place)
+		{
+			const APawn* Person = Place.Person.Get();
+			return Person && FVector::DistSquared2D(Person->GetActorLocation(), Location) < FMath::Square(25000.0);
+		});
+		FHitResult Ground;
+		if (bNear && World->LineTraceSingleByChannel(Ground, Location + FVector(0.0, 0.0, 200.0), Location - FVector(0.0, 0.0, 400.0), ECC_WorldStatic))
+		{
+			const FBCVehicleRecord Record = WaitingVehicles[Index];
+			WaitingVehicles.RemoveAt(Index);
+			Service->RestoreVehicle(Record);
+			// One each time: building a car takes a moment.
+			break;
+		}
+	}
+
+	// Back into the seat, if nobody else has taken it.
+	TArray<APawn*> Vehicles;
+	for (FBCCrewPlace& Place : Places)
+	{
+		APawn* Person = Place.Person.Get();
+		if (Place.SeatUntil <= 0.0 || Place.bRestore || !Person)
+		{
+			continue;
+		}
+		if (Now() > Place.SeatUntil)
+		{
+			Place.SeatUntil = 0.0;
+			continue;
+		}
+		if (Vehicles.IsEmpty())
+		{
+			Service->GetVehicles(Vehicles);
+		}
+		for (APawn* Vehicle : Vehicles)
+		{
+			const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Vehicle);
+			FBCVehicleReadout Readout;
+			if (Car)
+			{
+				Car->GetReadout(Readout);
+			}
+			if (!Car || Readout.Plate != Place.Save.Plate)
+			{
+				continue;
+			}
+			const int32 Seat = Place.Save.Seat;
+			IBCLawVehicleInterface* Seats = BCLaw::Find<IBCLawVehicleInterface>(Vehicle);
+			if (Seats && Seat >= 0 && Seat < Car->GetNumSeats() && !Car->GetOccupant(Seat) && FVector::DistSquared(Vehicle->GetActorLocation(), Person->GetActorLocation()) < FMath::Square(3000.0))
+			{
+				Seats->SeatLawPawn(Person, Seat);
+			}
+			Place.SeatUntil = 0.0;
+			break;
+		}
+	}
+}
+
+void ABCOnlineGameMode::OfferRides()
+{
+	for (FBCCrewPlace& Place : Places)
+	{
+		if (Place.RideUntil <= 0.0 || Place.bAway)
+		{
+			continue;
+		}
+		const APlayerController* Player = Place.Player.Get();
+		APawn* Person = Player ? BCSave::GetPerson(Player->PlayerState) : nullptr;
+		const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person);
+		if (Now() > Place.RideUntil || (Character && Character->GetSeat().Vehicle))
+		{
+			Place.RideUntil = 0.0;
+			continue;
+		}
+		if (!Character || Character->GetCastId().IsNone())
+		{
+			continue;
+		}
+		for (const FBCCrewPlace& Friend : Places)
+		{
+			const IBCCharacterInterface* Driver = &Friend != &Place ? Cast<IBCCharacterInterface>(Friend.Person.Get()) : nullptr;
+			AActor* Vehicle = Driver ? Driver->GetSeat().Vehicle.Get() : nullptr;
+			const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Vehicle);
+			IBCLawVehicleInterface* Seats = Vehicle ? BCLaw::Find<IBCLawVehicleInterface>(Vehicle) : nullptr;
+			if (!Car || !Seats || Vehicle->GetVelocity().SizeSquared() < FMath::Square(500.0))
+			{
+				continue;
+			}
+			// A car that is gone in two seconds: the newcomer sits in it.
+			for (int32 Seat = 1; Seat < Car->GetNumSeats(); ++Seat)
+			{
+				if (!Car->GetOccupant(Seat) && Seats->SeatLawPawn(Person, Seat))
+				{
+					Place.RideUntil = 0.0;
+					break;
+				}
+			}
+			if (Place.RideUntil <= 0.0)
+			{
+				break;
+			}
+		}
+	}
+}
+
+// ---------------------------------------------------------------- leaving
+
+void ABCOnlineGameMode::StoreRecord(FBCCrewPlace& Place)
+{
+	const APlayerController* Player = Place.Player.Get();
+	const ABCPlayerState* State = Player ? Player->GetPlayerState<ABCPlayerState>() : nullptr;
+	if (Place.bRestore)
+	{
+		// Not back in the world yet: what we have is better than what we see.
+		return;
+	}
+	if (State)
+	{
+		if (APawn* Person = BCSave::GetPerson(State))
+		{
+			Place.Person = Person;
+		}
+		Place.CastId = State->CastId;
+	}
+	APawn* Person = Place.Person.Get();
+	if (!Person && Place.bAway && !Place.bFromFile)
+	{
+		// The character has been taken out of the world, and its sacks were left there.
+		Place.Save.Bags.Reset();
+		Place.Save.Plate.Reset();
+	}
+	BCSave::CapturePlayer(State, Person, Place.Save);
+	Place.Save.CastId = Place.CastId;
+	Place.Save.Name = Place.Name;
+}
+
+void ABCOnlineGameMode::Detach(FBCCrewPlace& Place)
+{
+	APlayerController* Player = Place.Player.Get();
+	if (!Player)
+	{
+		return;
+	}
+	StoreRecord(Place);
+	Place.PartyKey = MakePartyKey(Player->PlayerState);
+	if (Cast<IBCPlayerInterface>(Player))
+	{
+		// The character module's controller keeps the character for its return instead of destroying it.
+		Player->PawnLeavingGame();
+	}
+	else if (Player->GetPawn())
+	{
+		Player->GetPawn()->Destroy();
+	}
+	if (ABCPlayerState* State = Player->GetPlayerState<ABCPlayerState>())
+	{
+		State->SetCastId(NAME_None);
+	}
+	if (ABCOnlineLink* Link = Place.Link.Get())
+	{
+		Link->Destroy();
+	}
+	Place.Player.Reset();
+	MarkAway(Place);
+	if (UNetConnection* Line = Player->GetNetConnection())
+	{
+		Line->Close();
+	}
+}
+
+void ABCOnlineGameMode::MarkAway(FBCCrewPlace& Place)
+{
+	Place.bAway = true;
+	Place.bWeakLine = false;
+	Place.AwayUntil = Now() + UBCOnlineSettings::Get().GraceSeconds;
+	ReserveCast(Place.CastId);
+	if (bStarted)
+	{
+		UE_LOG(LogBC, Log, TEXT("Online: %s lost the connection."), *Place.Name);
+		Announce(this, TEXT("BC.Event.Online.Away"), Place);
+	}
+}
+
+void ABCOnlineGameMode::PlayerLeaves(APlayerController* Player)
+{
+	const int32 Index = FindPlace(Player);
+	if (Index != INDEX_NONE && !Places[Index].bHost)
+	{
+		StoreRecord(Places[Index]);
+		Places[Index].bLeaves = true;
+		Places[Index].CloseAt = Now() + 1.0;
+	}
+}
+
+void ABCOnlineGameMode::Kick(int32 PlayerId, bool bBan)
+{
+	FBCCrewPlace* Place = Places.FindByPredicate([PlayerId](const FBCCrewPlace& One) { return One.PlayerId == PlayerId; });
+	if (!Place || Place->bHost)
+	{
+		return;
+	}
+	if (bBan)
+	{
+		BannedIds.Add(Place->Id);
+		if (!IsPrivateAddress(Place->Address))
+		{
+			BannedAddresses.Add(Place->Address);
+		}
+	}
+	StoreRecord(*Place);
+	Place->bLeaves = true;
+	// The message needs a moment before the line is cut.
+	Place->CloseAt = Now() + 0.5;
+	if (Place->Link.IsValid())
+	{
+		Place->Link->ClientFarewell(EBCFarewell::Kicked, TEXT("The host removed you from the game."));
+	}
+}
+
+void ABCOnlineGameMode::Logout(AController* Exiting)
+{
+	const int32 Index = FindPlace(Exiting);
+	const UWorld* World = GetWorld();
+	if (Index != INDEX_NONE && World && !World->bIsTearingDown && !Places[Index].bHost)
+	{
+		FBCCrewPlace& Place = Places[Index];
+		// The controller has let go of its character already; the last record is at most a second old.
+		if (const ABCPlayerState* State = Exiting->GetPlayerState<ABCPlayerState>())
+		{
+			Place.CastId = State->CastId;
+			if (!Place.bRestore)
+			{
+				// Money and pockets of the same moment, or a thing given away just now would exist twice.
+				BCSave::CapturePlayer(State, nullptr, Place.Save);
+			}
+		}
+		Place.PartyKey = MakePartyKey(Exiting->PlayerState);
+		if (ABCOnlineLink* Link = Place.Link.Get())
+		{
+			Link->Destroy();
+		}
+		Place.Player.Reset();
+		if (!Place.bLeaves)
+		{
+			MarkAway(Place);
+		}
+	}
+	Super::Logout(Exiting);
+}
+
+void ABCOnlineGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		for (const TPair<FGameplayTag, FDelegateHandle>& Listener : CopyListeners)
+		{
+			Events->StopListening(Listener.Key, Listener.Value);
+		}
+	}
+	CopyListeners.Reset();
+	// Actors are already going, so the last capture is what counts; it is at most ten seconds old.
+	if (bStarted && !bHandover)
+	{
+		SaveToDisk();
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+void ABCOnlineGameMode::RemovePlace(int32 Index)
+{
+	FBCCrewPlace Place = Places[Index];
+	Places.RemoveAt(Index);
+	if (APawn* Person = Place.Person.Get())
+	{
+		if (UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this))
+		{
+			// The loot stays with the crew.
+			Things->DropEverything(Person);
+		}
+		if (AController* Mind = Person->GetController())
+		{
+			Mind->UnPossess();
+			if (!Mind->IsPlayerController())
+			{
+				Mind->Destroy();
+			}
+		}
+		if (const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person))
+		{
+			if (IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Character->GetSeat().Vehicle.Get()))
+			{
+				Car->TryExit(Person, true);
+			}
+		}
+		Person->Destroy();
+	}
+	if (!Place.bFromFile)
+	{
+		// Somebody who never came back after a change of host still has the sacks in the record: they were not put into the world.
+		Place.Save.Bags.Reset();
+	}
+	Place.Save.Plate.Reset();
+	Place.Save.Seat = INDEX_NONE;
+	BCSave::WritePlayer(Game, Place.Id, Place.Save);
+	ReleaseCast(Place.CastId);
+	UE_LOG(LogBC, Log, TEXT("Online: the place of %s is free again."), *Place.Name);
+	Announce(this, TEXT("BC.Event.Online.Gone"), Place);
+}
+
+// ---------------------------------------------------------------- four times a second
+
+void ABCOnlineGameMode::WatchLine(FBCCrewPlace& Place, double Time)
+{
+	APlayerController* Player = Place.Player.Get();
+	UNetConnection* Line = Player ? Player->GetNetConnection() : nullptr;
+	const UNetDriver* Driver = Line ? Line->GetDriver() : nullptr;
+	if (!Driver)
+	{
+		Place.bWeakLine = false;
+		return;
+	}
+	const UBCOnlineSettings& Settings = UBCOnlineSettings::Get();
+	const double Silence = Driver->GetElapsedTime() - Line->LastReceiveTime;
+	Place.bWeakLine = Silence > Settings.WeakSeconds || (Player->PlayerState && Player->PlayerState->GetPingInMilliseconds() > 350.f);
+	if (Silence > (Time - Place.JoinedAt < 30.0 ? Settings.LostSecondsWhileLoading : Settings.LostSeconds))
+	{
+		Detach(Place);
+	}
+}
+
+void ABCOnlineGameMode::Watch()
+{
+	const double Time = Now();
+	const UBCOnlineSettings& Settings = UBCOnlineSettings::Get();
+	if (Time >= NextCapture)
+	{
+		NextCapture = Time + 1.0;
+		for (FBCCrewPlace& Place : Places)
+		{
+			StoreRecord(Place);
+		}
+	}
+	for (FBCCrewPlace& Place : Places)
+	{
+		if (Place.bRestore && !Place.bAway)
+		{
+			Restore(Place, Time);
+		}
+		if (!Place.bHost && !Place.bAway)
+		{
+			WatchLine(Place, Time);
+		}
+	}
+	for (int32 Index = Places.Num() - 1; Index >= 0; --Index)
+	{
+		FBCCrewPlace& Place = Places[Index];
+		if (Place.bLeaves)
+		{
+			APlayerController* Player = Place.Player.Get();
+			if (Player && Time >= Place.CloseAt)
+			{
+				Place.CloseAt = Time + 5.0;
+				if (UNetConnection* Line = Player->GetNetConnection())
+				{
+					Line->Close();
+				}
+			}
+			else if (!Player)
+			{
+				RemovePlace(Index);
+			}
+			continue;
+		}
+		if (Place.bAway)
+		{
+			// The character module may give the reservation back before we do.
+			ReserveCast(Place.CastId);
+			if (Time > Place.AwayUntil && (!Place.Person.IsValid() || Time > Place.AwayUntil + LongestWait))
+			{
+				RemovePlace(Index);
+			}
+		}
+	}
+	BringVehicles();
+	OfferRides();
+	PublishCrew();
+
+	if (Time >= NextSnapshot && !bHandover)
+	{
+		NextSnapshot = Time + Settings.SnapshotSeconds;
+		Capture();
+		CopiesDue.Reset();
+		for (const FBCCrewPlace& Place : Places)
+		{
+			if (Place.Link.IsValid())
+			{
+				CopiesDue.Add(Place.Link);
+			}
+		}
+		if (Time >= NextAutosave)
+		{
+			NextAutosave = Time + Settings.AutosaveSeconds;
+			SaveToDisk();
+		}
+	}
+	else if (!CopiesDue.IsEmpty() && !bHandover)
+	{
+		// One guest each time: comparing and packing takes a few milliseconds.
+		const TWeakObjectPtr<ABCOnlineLink> Due = CopiesDue.Pop();
+		if (Due.IsValid())
+		{
+			Due->SendSave(Game);
+		}
+	}
+}
+
+void ABCOnlineGameMode::PublishCrew()
+{
+	const UBCOnlineSubsystem* Online = GetOnline();
+	TArray<FBCCrewMember> Crew;
+	for (FBCCrewPlace& Place : Places)
+	{
+		FBCCrewMember& Member = Crew.AddDefaulted_GetRef();
+		const APlayerController* Player = Place.Player.Get();
+		const ABCPlayerState* State = Player ? Player->GetPlayerState<ABCPlayerState>() : nullptr;
+		if (State && !Place.bRestore)
+		{
+			Place.CastId = State->CastId;
+		}
+		Member.PlayerId = Place.PlayerId;
+		Member.Name = Place.Name;
+		Member.CastId = Place.CastId;
+		Member.PlayerState = Player ? Player->PlayerState.Get() : nullptr;
+		Member.bHost = Place.bHost;
+		Member.bAway = Place.bAway;
+		Member.AwayUntil = Place.bAway ? static_cast<float>(Place.AwayUntil) : 0.f;
+		Member.bWeakLine = Place.bWeakLine;
+		Member.bTalking = Place.bHost ? Online && Online->IsTalking() : Place.Link.IsValid() && Place.Link->WantsToTalk();
+	}
+	if (UBCOnlineStateComponent* State = UBCOnlineStateComponent::Get(this))
+	{
+		State->SetCrew(Crew);
+	}
+	SendTickets();
+}
+
+void ABCOnlineGameMode::SendTickets()
+{
+	FBCTicket Ticket;
+	Ticket.GameId = Game.GameId;
+	Ticket.Code = Game.Code;
+	Ticket.Secret = Game.Secret;
+	Ticket.Generation = Game.Generation;
+	FString Sign = Game.GameId;
+	for (const FBCCrewPlace& Place : Places)
+	{
+		if (Place.bHost)
+		{
+			Ticket.Host.Id = Place.Id;
+			Ticket.Host.PlayerId = Place.PlayerId;
+		}
+		if (!Place.bHost && !Place.bAway && !Place.bLeaves && Place.Link.IsValid())
+		{
+			FBCHeir& Heir = Ticket.Heirs.AddDefaulted_GetRef();
+			Heir.Id = Place.Id;
+			Heir.PlayerId = Place.PlayerId;
+			Heir.Address = Place.Address.StartsWith(TEXT("EOS")) ? FString() : Place.Address;
+			Sign += FString::Printf(TEXT("|%d:%u"), Place.PlayerId, Place.Link->GetUniqueID());
+		}
+	}
+	if (Sign == TicketsSent)
+	{
+		return;
+	}
+	TicketsSent = Sign;
+	for (const FBCCrewPlace& Place : Places)
+	{
+		if (Place.Link.IsValid() && !Place.bLeaves && !Place.bAway)
+		{
+			Ticket.Key = Place.Key;
+			Place.Link->ClientTicket(Ticket);
+		}
+	}
+}
+
+bool ABCOnlineGameMode::ChangeCast(APlayerController* Player, FName CastId, FString& OutProblem)
+{
+	ABCPlayerState* State = Player ? Player->GetPlayerState<ABCPlayerState>() : nullptr;
+	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
+	if (!State || !Data || !Data->GetCastIds().Contains(CastId))
+	{
+		OutProblem = TEXT("There is no such character.");
+		return false;
+	}
+	if (State->CastId == CastId)
+	{
+		return true;
+	}
+	if (!IsCastFree(CastId, State))
+	{
+		OutProblem = TEXT("Somebody in the crew already plays that character.");
+		return false;
+	}
+	if (IBCPlayerInterface* Human = Cast<IBCPlayerInterface>(Player))
+	{
+		// Changes the body as well.
+		Human->RequestCast(CastId);
+	}
+	else
+	{
+		RequestCast(State, CastId);
+	}
+	if (State->CastId != CastId)
+	{
+		OutProblem = TEXT("Not now. Try again when you are back on your feet.");
+		return false;
+	}
+	PublishCrew();
+	return true;
+}
+
+// ---------------------------------------------------------------- saving and handing over
+
+const FBCWorldSave& ABCOnlineGameMode::Capture()
+{
+	if (!bStarted)
+	{
+		return Game;
+	}
+	for (FBCCrewPlace& Place : Places)
+	{
+		StoreRecord(Place);
+		BCSave::WritePlayer(Game, Place.Id, Place.Save);
+		Game.Players.AddUnique(Place.Name);
+	}
+	BCSave::CaptureWorld(GetWorld(), WaitingVehicles, Game);
+	Game.Title = BCSave::Describe(GetWorld());
+	Game.SavedAt = FDateTime::UtcNow().ToUnixTimestamp();
+	Game.Seconds += FMath::Max(0.0, Now() - LastCapture);
+	LastCapture = Now();
+	return Game;
+}
+
+bool ABCOnlineGameMode::SaveToDisk()
+{
+	const UBCOnlineSubsystem* Online = GetOnline();
+	return Online && bKeepOnDisk && Game.Sections.Num() > 0 && BCSave::WriteFile(Online->GetSavePath(Game.GameId), Game);
+}
+
+void ABCOnlineGameMode::BeginHandover()
+{
+	Capture();
+	bHandover = true;
+	for (const FBCCrewPlace& Place : Places)
+	{
+		if (Place.Link.IsValid())
+		{
+			Place.Link->SetHurry(true);
+			Place.Link->SendSave(Game);
+		}
+	}
+}
+
+bool ABCOnlineGameMode::IsHandoverDone()
+{
+	for (const FBCCrewPlace& Place : Places)
+	{
+		if (Place.Link.IsValid() && !Place.Link->IsSendingSave())
+		{
+			// An ordinary copy may have been on its way when the handover began. Sends nothing when the guest has it all.
+			Place.Link->SendSave(Game);
+		}
+	}
+	return !Places.ContainsByPredicate([](const FBCCrewPlace& Place) { return !Place.bAway && Place.Link.IsValid() && Place.Link->IsSendingSave(); });
+}
+
+void ABCOnlineGameMode::SayFarewell(EBCFarewell Kind, const FString& Reason)
+{
+	for (const FBCCrewPlace& Place : Places)
+	{
+		if (Place.Link.IsValid())
+		{
+			Place.Link->ClientFarewell(Kind, Reason);
+		}
+	}
+}
+
+void ABCOnlineGameMode::Describe(TArray<FString>& Out) const
+{
+	Out.Add(FString::Printf(TEXT("Game %s, code %s, host number %d, access %d, %d cars waiting"), *Game.GameId, *Game.Code, Game.Generation, static_cast<int32>(Access), WaitingVehicles.Num()));
+	for (const FBCCrewPlace& Place : Places)
+	{
+		const APlayerController* Player = Place.Player.Get();
+		const UNetConnection* Line = Player ? Player->GetNetConnection() : nullptr;
+		Out.Add(FString::Printf(TEXT("  %d %-16s %-10s %s%s ping %.0f ms, out %d B/s, in %d B/s"), Place.PlayerId, *Place.Name, *Place.CastId.ToString(),
+			Place.bHost ? TEXT("host") : *Place.Address, Place.bAway ? TEXT(" AWAY") : Place.bWeakLine ? TEXT(" weak") : TEXT(""),
+			Player && Player->PlayerState ? Player->PlayerState->GetPingInMilliseconds() : 0.f, Line ? Line->OutBytesPerSecond : 0, Line ? Line->InBytesPerSecond : 0));
+	}
+}

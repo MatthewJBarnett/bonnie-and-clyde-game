@@ -1,0 +1,279 @@
+#pragma once
+
+#include "BCTypes.h"
+#include "UObject/Interface.h"
+#include "BCCharacterInterface.generated.h"
+
+class AActor;
+class AController;
+class APawn;
+class UPrimitiveComponent;
+class USceneComponent;
+class USkeletalMeshComponent;
+
+/**
+ * Everything other modules need from people and players. Implemented by BCCharacter. Get it with Cast<IBCCharacterInterface>(Actor).
+ * Health, wounds, conditions and weapons are combat's: IBCCombatantInterface::Get(Actor) in BCCombatInterface.h.
+ */
+
+/** How the upper body holds what is in the hands. */
+UENUM(BlueprintType)
+enum class EBCHoldStance : uint8
+{
+	None,
+	Pistol,
+	/** Rifle, shotgun, BAR, Thompson: stock at the shoulder when aiming. */
+	LongGun,
+	Melee,
+	Thrown,
+	/** One heavy thing in both arms: crate, body, money bags. */
+	Carry
+};
+
+UENUM(BlueprintType)
+enum class EBCSeatPose : uint8
+{
+	Drive,
+	Passenger,
+	/** Leaning out of the window to shoot. */
+	LeanOut,
+	Chair,
+	Motorcycle,
+	Horse
+};
+
+UENUM(BlueprintType)
+enum class EBCEmotion : uint8
+{
+	Neutral,
+	Happy,
+	Angry,
+	Afraid,
+	Pain,
+	Sad,
+	Determined,
+	Surprised
+};
+
+UENUM(BlueprintType)
+enum class EBCPartnerOrder : uint8
+{
+	Follow,
+	Wait,
+	TakeCover,
+	/** Use weapons freely. */
+	Fight,
+	/** Go to the place in the order. */
+	GoTo
+};
+
+/** A place to sit. Replicated in full on the character, so late joiners see it. */
+USTRUCT(BlueprintType)
+struct BCCORE_API FBCSeat
+{
+	GENERATED_BODY()
+
+	/** Null when standing. */
+	UPROPERTY(BlueprintReadWrite) TObjectPtr<AActor> Vehicle = nullptr;
+	/** Component the person is attached to. It must exist on every machine (default subobject or net addressable). Null means the root. */
+	UPROPERTY(BlueprintReadWrite) TObjectPtr<USceneComponent> Attach = nullptr;
+	/** The socket sits at the hip point, X forward. */
+	UPROPERTY(BlueprintReadWrite) FName Socket;
+	UPROPERTY(BlueprintReadWrite) FVector_NetQuantize10 Offset = FVector_NetQuantize10(ForceInitToZero);
+	UPROPERTY(BlueprintReadWrite) uint8 Index = 0;
+	UPROPERTY(BlueprintReadWrite) EBCSeatPose Pose = EBCSeatPose::Passenger;
+
+	bool operator==(const FBCSeat& Other) const
+	{
+		return Vehicle == Other.Vehicle && Attach == Other.Attach && Socket == Other.Socket && Offset == Other.Offset && Index == Other.Index && Pose == Other.Pose;
+	}
+	bool operator!=(const FBCSeat& Other) const { return !(*this == Other); }
+};
+
+/** What the save system keeps about a person. */
+USTRUCT(BlueprintType)
+struct BCCORE_API FBCCharacterRecord
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, SaveGame) FName CastId;
+	UPROPERTY(BlueprintReadWrite, SaveGame) FName Outfit;
+	UPROPERTY(BlueprintReadWrite, SaveGame) FName Hat;
+	UPROPERTY(BlueprintReadWrite, SaveGame) FName Mask;
+	UPROPERTY(BlueprintReadWrite, SaveGame) FTransform Transform;
+	UPROPERTY(BlueprintReadWrite, SaveGame) float Health = 100.f;
+};
+
+UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))
+class UBCCharacterInterface : public UInterface
+{
+	GENERATED_BODY()
+};
+
+/** Functions marked Server do nothing on clients. */
+class IBCCharacterInterface
+{
+	GENERATED_BODY()
+
+public:
+	// Read anywhere
+	/** 0 to 1. Only right for the owner and the server. */
+	virtual float GetStaminaFraction() const = 0;
+	/** 0 to 1; below 1 only under water. Only right for the owner and the server. */
+	virtual float GetBreathFraction() const = 0;
+	/** 0 to 1 while down: how much time is left. 1 otherwise. */
+	virtual float GetBleedOutFraction() const = 0;
+	/** 0 to 1 while somebody is reviving this person. */
+	virtual float GetReviveFraction() const = 0;
+	/** Cast id or resident id; none for passers-by. */
+	virtual FName GetCastId() const = 0;
+	/** Play style multiplier from cast.json, for example "vehicleGrip". 1 when there is none. */
+	virtual float GetStyleMod(FName Key) const = 0;
+	/** One of the up to six humans, or the partner of a solo player. */
+	virtual bool IsPlayerSide() const = 0;
+	virtual bool IsAimingNow() const = 0;
+	virtual bool IsInCover() const = 0;
+	virtual bool IsSprintingNow() const = 0;
+	virtual bool IsMasked() const = 0;
+	virtual const FBCSeat& GetSeat() const = 0;
+	virtual EBCHoldStance GetHoldStance() const = 0;
+	/** Where shots start and point: the camera for the local player, the replicated view for everybody else. */
+	virtual void GetAimRay(FVector& OutOrigin, FVector& OutDirection) const = 0;
+	/** Metres at which steps can be heard now. */
+	virtual float GetNoiseRadius() const = 0;
+	virtual USkeletalMeshComponent* GetBodyMesh() const = 0;
+
+	// Server
+	/** Starts (or, with false, stops) getting this person back on their feet. By must stay close; it takes a few seconds. */
+	virtual void SetRevivedBy(APawn* By, bool bReviving) = 0;
+	/** Falls over as a ragdoll and gets up after Seconds. */
+	virtual void KnockDown(const FVector& ImpulseNs, float Seconds) = 0;
+	virtual void EnterSeat(const FBCSeat& Seat) = 0;
+	/** Leaves the seat and stands at Location if there is room, else at the nearest free spot. */
+	virtual void LeaveSeat(const FVector& Location, const FRotator& Rotation) = 0;
+	virtual void SetHoldStance(EBCHoldStance Stance) = 0;
+	virtual void SetOutfit(FName Outfit) = 0;
+	virtual void SetHat(FName Hat) = 0;
+	virtual void SetMask(FName Mask, bool bOn) = 0;
+	/** Multiplies ground speed until set back to 1. Each Source has its own value. */
+	virtual void SetSpeedScale(FName Source, float Scale) = 0;
+	/** No walking while any Source holds a lock (cutscene, tied up, dialogue). */
+	virtual void SetMovementLocked(FName Source, bool bLocked) = 0;
+	/** Plays a clip from the animation set for everyone, late joiners included if it loops. */
+	virtual void PlayClip(FName Clip, bool bUpperBody, bool bLoop, float Rate) = 0;
+	/** As PlayClip, with a root motion clip that is warped so that it ends at Target. The clip needs a Motion Warping window called "Target". */
+	virtual void PlayWarpedClip(FName Clip, const FTransform& Target, float Rate) = 0;
+	virtual void StopClip(FName Clip) = 0;
+	virtual void SetEmotion(EBCEmotion Emotion) = 0;
+	/** Walks with a limp and loses no speed. */
+	virtual void SetLimp(bool bOn) {}
+	/** Head and eyes follow this actor; null returns them to normal. */
+	virtual void SetGazeTarget(AActor* Target) = 0;
+	/** Moves the person anywhere on the map and holds them until the ground there has loaded. */
+	virtual void TeleportCharacter(const FVector& Location, const FRotator& Rotation) = 0;
+	virtual void WriteRecord(FBCCharacterRecord& OutRecord) const = 0;
+	virtual void ReadRecord(const FBCCharacterRecord& Record) = 0;
+
+	// Cosmetic, on each machine
+	/** The left hand holds this component (fore grip of a gun, crate handle). Null lets go. */
+	virtual void SetLeftHandGrip(USceneComponent* Grip, FName Socket) = 0;
+	/** Extra kick of the arms and shoulders, 0 to 1. */
+	virtual void AddRecoilPose(float Strength) = 0;
+	/** Opens the mouth for this long. */
+	virtual void Speak(float Seconds) = 0;
+};
+
+UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))
+class UBCPlayerInterface : public UInterface
+{
+	GENERATED_BODY()
+};
+
+/** Implemented by the player controller. */
+class IBCPlayerInterface
+{
+	GENERATED_BODY()
+
+public:
+	/** The person this player is, also while the controller possesses a car. */
+	virtual APawn* GetPlayerCharacter() const = 0;
+	/** Local. Menus and cutscenes: the character ignores input while any Source blocks it. */
+	virtual void SetInputBlocked(FName Source, bool bBlocked) = 0;
+	/** Local. Degrees; recovers by itself. */
+	virtual void AddCameraRecoil(float Pitch, float Yaw) = 0;
+	/** Local. 0 to 1. */
+	virtual void AddCameraShake(float Strength) = 0;
+	/** Local. Cutscenes: look through this actor or its camera component; null returns with a blend. */
+	virtual void SetCameraOverride(AActor* ViewActor, float BlendSeconds) = 0;
+	/** Local. */
+	virtual bool IsFirstPerson() const = 0;
+	/** Asks the server to become another member of the cast. */
+	virtual void RequestCast(FName CastId) = 0;
+	/** Asks the server to swap with the partner. */
+	virtual void RequestSwitchCharacter() = 0;
+};
+
+UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))
+class UBCPartnerBrain : public UInterface
+{
+	GENERATED_BODY()
+};
+
+/** Implemented by the AIController that plays the partner. Server only. BCCharacter has a complete one; set PartnerControllerClass in DefaultBCCharacter.ini to replace it. */
+class IBCPartnerBrain
+{
+	GENERATED_BODY()
+
+public:
+	virtual void SetLeader(APawn* Leader) = 0;
+	virtual void GiveOrder(EBCPartnerOrder Order, const FVector& Place) = 0;
+	virtual EBCPartnerOrder GetOrder() const = 0;
+};
+
+UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))
+class UBCPartyInterface : public UInterface
+{
+	GENERATED_BODY()
+};
+
+/** The players and their characters. Implemented by a component on the game state. Server only unless it says otherwise. */
+class IBCPartyInterface
+{
+	GENERATED_BODY()
+
+public:
+	/** Any machine: the characters of all players and the partner. */
+	virtual void GetParty(TArray<APawn*>& Out) const = 0;
+	/** The computer-controlled partner, or null. */
+	virtual APawn* GetPartner() const = 0;
+	/** Healthy again at the nearest doctor, or at the nearest police station after an arrest. */
+	virtual void Respawn(APawn* Person, bool bCustody) = 0;
+	/**
+	 * Reconnecting: gives a waiting character back. Key is the player's unique net id as text; without one it is "<network address>/<player name>".
+	 * It happens by itself for a player who joins with the same key.
+	 */
+	virtual bool Reclaim(AController* Player, const FString& Key) = 0;
+	/** A character waits for this key, so its player may enter a full game. */
+	virtual bool IsHeld(const FString& Key) const = 0;
+	/** They are on the way back in: keep the character for at least so many more seconds. */
+	virtual void ExtendHold(const FString& Key, float Seconds) = 0;
+};
+
+UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))
+class UBCWaterProviderInterface : public UInterface
+{
+	GENERATED_BODY()
+};
+
+/**
+ * Implemented by a UWorldSubsystem that knows where rivers and lakes are. Its class path goes into Config/DefaultBCCharacter.ini.
+ * It must give the same answer on the server and on clients, from data and not from what has streamed in.
+ */
+class IBCWaterProviderInterface
+{
+	GENERATED_BODY()
+
+public:
+	/** True when Location is above or in water. Heights in world centimetres, current in cm/s. */
+	virtual bool GetWaterAt(const FVector& Location, float& OutSurfaceZ, FVector& OutCurrent) const = 0;
+};

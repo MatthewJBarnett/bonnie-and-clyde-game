@@ -1,0 +1,711 @@
+// ABCVehicle: who simulates, moves over the network, history and dormancy.
+#include "BCVehicle.h"
+
+#include "CollisionQueryParams.h"
+#include "CollisionShape.h"
+#include "BCVehicleHullComponent.h"
+#include "BCVehicleMovementComponent.h"
+#include "BCVehicleSubsystem.h"
+#include "BCVehicleUserComponent.h"
+#include "ChaosVehicleWheel.h"
+#include "Components/BoxComponent.h"
+#include "Engine/World.h"
+#include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerController.h"
+#include "Net/Core/PushModel/PushModel.h"
+
+namespace
+{
+	constexpr int32 HistorySize = 48;
+	constexpr int32 MaxSamples = 32;
+
+	int8 BCToHundredths(float Value)
+	{
+		return static_cast<int8>(FMath::RoundToInt32(FMath::Clamp(Value, -1.f, 1.f) * 100.f));
+	}
+}
+
+uint32 ABCVehicle::ClockMs() const
+{
+	return static_cast<uint32>(GetWorld()->GetTimeSeconds() * 1000.0);
+}
+
+bool ABCVehicle::IsLocallyDriven() const
+{
+	if (Seats.IsEmpty() || Seats[0].Phase != EBCSeatPhase::Seated || !IsValid(Seats[0].Occupant))
+	{
+		return false;
+	}
+	const APlayerController* Player = Cast<APlayerController>(Seats[0].Occupant->GetController());
+	return Player && Player->IsLocalController();
+}
+
+bool ABCVehicle::HasRemoteHumanDriver() const
+{
+	if (Seats.IsEmpty() || Seats[0].Phase != EBCSeatPhase::Seated || !IsValid(Seats[0].Occupant))
+	{
+		return false;
+	}
+	const APlayerController* Player = Cast<APlayerController>(Seats[0].Occupant->GetController());
+	return Player && !Player->IsLocalController();
+}
+
+bool ABCVehicle::HasOccupants() const
+{
+	return Seats.ContainsByPredicate([](const FBCSeatState& Seat) { return Seat.Occupant != nullptr; });
+}
+
+bool ABCVehicle::WantsPhysicsWhileParked() const
+{
+	const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
+	if (!Service)
+	{
+		return true;
+	}
+	const FVector Here = GetActorLocation();
+	if (!Service->IsPlayerWithin(Here, UBCVehicleSettings::Get().FreezeDistance))
+	{
+		return false;
+	}
+	if (Mode == EBCVehicleMode::Frozen)
+	{
+		// Never let go of a car whose road has not streamed in: it would fall out of the world.
+		if (!bSettled || Service->IsThreatened(*this))
+		{
+			FHitResult Ground;
+			FCollisionQueryParams Params(SCENE_QUERY_STAT(BCVehicleGround), false, this);
+			return GetWorld()->LineTraceSingleByObjectType(Ground, Here + FVector(0, 0, 120), Here - FVector(0, 0, 400), FCollisionObjectQueryParams(ECC_WorldStatic), Params);
+		}
+		return false;
+	}
+	return RestTimer < 3.f || Service->IsThreatened(*this);
+}
+
+void ABCVehicle::UpdateMode()
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	ModeTimer += GetWorld()->GetDeltaSeconds();
+	EBCVehicleMode Want = EBCVehicleMode::Simulate;
+
+	if (HasAuthority())
+	{
+		if (HasRemoteHumanDriver())
+		{
+			const bool bHeard = bMovesThisEpoch && Now - LastMoveTime < UBCVehicleSettings::Get().DriverTimeout;
+			Want = bHeard ? EBCVehicleMode::Follow : EBCVehicleMode::Simulate;
+			if (!bHeard && Mode == EBCVehicleMode::Follow)
+			{
+				// The line went quiet: carry on from the last known place. The new epoch makes the driver take over from there.
+				bMovesThisEpoch = false;
+				NetState.Epoch++;
+				MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, NetState, this);
+			}
+		}
+		else if (!HasOccupants() && !WantsPhysicsWhileParked())
+		{
+			Want = EBCVehicleMode::Frozen;
+		}
+	}
+	else if (!IsLocallyDriven())
+	{
+		// A car without a human driver that our own car is about to hit gets real physics here for a moment, so that it gives way at once.
+		const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
+		const APawn* Driver = GetOccupant(0);
+		const bool bHumanDriver = Driver && Driver->IsPlayerControlled();
+		const bool bShove = !bHumanDriver && Service && (Service->IsThreatened(*this) || Now < ShoveUntil) && !(Mode == EBCVehicleMode::Simulate && ModeTimer > 3.f);
+		Want = bShove ? EBCVehicleMode::Simulate : EBCVehicleMode::Follow;
+	}
+
+	if (Want != Mode)
+	{
+		SetMode(Want);
+		if (Want == EBCVehicleMode::Simulate && !HasAuthority() && IsLocallyDriven())
+		{
+			LocalEpoch = NetState.Epoch;
+			bEpochKnown = true;
+			SnapTo(NetState, true);
+		}
+	}
+	else if (Mode == EBCVehicleMode::Simulate && !HasAuthority() && IsLocallyDriven() && !bEpochKnown)
+	{
+		// We were shoving this car and are now its driver.
+		LocalEpoch = NetState.Epoch;
+		bEpochKnown = true;
+		SnapTo(NetState, true);
+	}
+	if (!IsLocallyDriven())
+	{
+		bEpochKnown = false;
+	}
+}
+
+void ABCVehicle::SetMode(EBCVehicleMode NewMode)
+{
+	if (NewMode == Mode)
+	{
+		return;
+	}
+	const FVector Velocity = GetVelocity();
+	const FVector Spin = Mode == EBCVehicleMode::Simulate ? Hull->GetPhysicsAngularVelocityInRadians() : FollowSpin;
+	Mode = NewMode;
+	ModeTimer = 0.f;
+	bCrashValid = false;
+
+	if (NewMode == EBCVehicleMode::Simulate)
+	{
+		Hull->SetSimulatePhysics(true);
+		Movement->SetSimulated(true);
+		Hull->SetPhysicsLinearVelocity(Velocity);
+		Hull->SetPhysicsAngularVelocityInRadians(Spin);
+	}
+	else
+	{
+		Movement->SetSimulated(false);
+		Hull->SetSimulatePhysics(false);
+		FollowVelocity = NewMode == EBCVehicleMode::Follow ? Velocity : FVector::ZeroVector;
+		FollowSpin = NewMode == EBCVehicleMode::Follow ? Spin : FVector::ZeroVector;
+		Track.Reset();
+		bClockSet = false;
+		if (NewMode == EBCVehicleMode::Follow && NetState.Time != 0)
+		{
+			PushSample(NetState);
+		}
+	}
+	ShellLow->ComponentVelocity = Velocity;
+	ShellCabin->ComponentVelocity = Velocity;
+}
+
+void ABCVehicle::HideJump(const FTransform& Before)
+{
+	const FTransform Relative = Before.GetRelativeTransform(GetActorTransform());
+	if (Relative.GetLocation().SizeSquared() > FMath::Square(400.0))
+	{
+		return;
+	}
+	ErrorOffset = Relative.GetLocation();
+	ErrorRotation = Relative.GetRotation();
+	bErrorShown = true;
+	VisualRoot->SetRelativeLocationAndRotation(ErrorOffset, ErrorRotation);
+}
+
+void ABCVehicle::SnapTo(const FBCVehicleMove& Move, bool bSmooth)
+{
+	const FTransform Before = VisualRoot->GetComponentTransform();
+	SetActorLocationAndRotation(FVector(Move.Location), Move.GetRotation(), false, nullptr, ETeleportType::TeleportPhysics);
+	FollowVelocity = FVector(Move.Velocity);
+	FollowSpin = Move.GetSpin();
+	if (Mode == EBCVehicleMode::Simulate)
+	{
+		Hull->SetPhysicsLinearVelocity(FollowVelocity);
+		Hull->SetPhysicsAngularVelocityInRadians(FollowSpin);
+	}
+	bCrashValid = false;
+	if (bSmooth)
+	{
+		HideJump(Before);
+	}
+}
+
+void ABCVehicle::TickSimulate(float DeltaSeconds)
+{
+	const FBCVehicleSpec& Spec = GetSpec();
+	const double Now = GetWorld()->GetTimeSeconds();
+	const APawn* Driver = GetOccupant(0);
+	const bool bLocal = IsLocallyDriven();
+
+	FBCDriveInput Input;
+	// Nobody at the wheel: a standing car is braked, a rolling one runs on until it finds something.
+	Input.bHandbrake = FMath::Abs(GetForwardSpeed()) < 250.f;
+	Input.Brake = Input.bHandbrake ? 0.f : 0.12f;
+	if (bLocal)
+	{
+		Input = DriverInput;
+	}
+	else if (HasAuthority() && Driver && GetSeatPhase(0) == EBCSeatPhase::Seated)
+	{
+		if (HasRemoteHumanDriver())
+		{
+			// Waiting for the driver's machine: roll on, wheels straight.
+			Input.bHandbrake = false;
+			Input.Brake = Now - LastMoveTime > 3.0 ? 0.5f : 0.f;
+		}
+		else if (Now - ComputerInputTime < 1.0)
+		{
+			Input = ComputerInput;
+		}
+	}
+	else if (!HasAuthority() && NetState.Throttle != 0)
+	{
+		Input.bHandbrake = false;
+		Input.Throttle = NetState.Throttle / 100.f;
+		Input.Steer = NetState.Steer / 100.f;
+	}
+	const IBCCombatantInterface* Fighter = IBCCombatantInterface::Get(Driver);
+	if (Fighter && Fighter->GetCondition() != EBCCondition::Able && GetSeatPhase(0) == EBCSeatPhase::Seated)
+	{
+		// Slumped over the wheel.
+		Input = FBCDriveInput();
+		Input.Throttle = Fighter->GetCondition() == EBCCondition::Dead ? 0.2f : 0.f;
+		Input.Steer = 0.12f;
+	}
+
+	const bool bEngine = Condition.Has(BCVehicleFlag::Engine) && !IsWrecked() && Condition.Fuel > 0;
+	const bool bBoost = Condition.Has(BCVehicleFlag::Boosted);
+	const float Hot = Condition.Heat / 255.f;
+	float Power = bEngine ? 0.35f + 0.65f * Condition.Engine / 255.f : 0.f;
+	Power *= Hot > 0.85f ? FMath::GetMappedRangeValueClamped(FVector2f(0.85f, 1.f), FVector2f(1.f, 0.45f), Hot) : 1.f;
+	Power *= FMath::Square(StyleMod(Driver, TEXT("vehicleSpeed"))) * (bBoost ? static_cast<float>(BoostFactors.X) : 1.f);
+	if (!bEngine)
+	{
+		// Without an engine a negative throttle is only the brake pedal.
+		Input.Brake = FMath::Max(Input.Brake, -Input.Throttle);
+		Input.Throttle = 0.f;
+	}
+	Movement->SetGripFactors(StyleMod(Driver, TEXT("vehicleGrip")) * (bBoost ? static_cast<float>(BoostFactors.Y) : 1.f) * IceGrip, WetnessNow);
+	Movement->SetPower(Power);
+	Movement->SetDrive(Input.Throttle, Input.Brake, Input.Steer, Input.bHandbrake);
+	Movement->TickRoad(DeltaSeconds);
+
+	UChaosVehicleWheel* Front = Movement->Wheels.IsValidIndex(0) ? Movement->Wheels[0].Get() : nullptr;
+	ShownSteer = Front ? FMath::Clamp(Front->GetSteerAngle() / FMath::Max(1.f, Spec.SteerDegrees), -1.f, 1.f) : Input.Steer;
+	ShownThrottle = Input.Throttle;
+	ShownRpm = bEngine ? FMath::Clamp(Movement->GetRpm() / Spec.MaxRpm, Spec.IdleRpm / Spec.MaxRpm, 1.f) : 0.f;
+	ShownGear = Movement->GetCurrentGear();
+	ShownSkid = Movement->GetSkid();
+	ShownSurface = BCVehicles::SurfaceIndex(Movement->GetSurface());
+
+	const FVector Velocity = GetVelocity();
+	ShellLow->ComponentVelocity = Velocity;
+	ShellCabin->ComponentVelocity = Velocity;
+
+	if (!HasAuthority() && !bLocal)
+	{
+		// Shoved: hold on to our own version while it still moves, then return to the server's.
+		if (Velocity.SizeSquared() > FMath::Square(40.0))
+		{
+			ShoveUntil = Now + 0.5;
+		}
+		return;
+	}
+	Publish(DeltaSeconds);
+}
+
+void ABCVehicle::FillMove(FBCVehicleMove& Out) const
+{
+	Out.Time = FMath::Max(1u, ClockMs());
+	Out.Location = GetActorLocation();
+	Out.SetRotation(GetActorQuat());
+	Out.Velocity = GetVelocity();
+	Out.SetSpin(Mode == EBCVehicleMode::Simulate ? Hull->GetPhysicsAngularVelocityInRadians() : FollowSpin);
+	Out.Steer = BCToHundredths(ShownSteer);
+	Out.Throttle = BCToHundredths(ShownThrottle);
+	const FBCDriveInput& Input = IsLocallyDriven() ? DriverInput : ComputerInput;
+	Out.Brake = HasOccupants() ? BCVehicles::ToByte(FMath::Max(Input.Brake, Input.bHandbrake ? 1.f : -Input.Throttle)) : 0;
+	Out.Gear = static_cast<int8>(FMath::Clamp(ShownGear, -1, 8));
+	Out.Rpm = BCVehicles::ToByte(ShownRpm);
+	Out.Skid = BCVehicles::ToByte(ShownSkid);
+	Out.Surface = ShownSurface;
+	Out.Bits = Input.bHandbrake ? 1 : 0;
+}
+
+void ABCVehicle::Publish(float DeltaSeconds)
+{
+	const UBCVehicleSettings& Settings = UBCVehicleSettings::Get();
+	const APawn* Driver = GetOccupant(0);
+	const bool bDriven = Driver != nullptr;
+	// Positions are interpolated with their speeds, so half the rate looks the same for a computer driver.
+	const float Rate = !bDriven ? 12.f : Driver->IsPlayerControlled() ? Settings.MovesPerSecond : Settings.MovesPerSecond * 0.5f;
+	PublishTimer += DeltaSeconds;
+	if (PublishTimer < 1.f / FMath::Max(1.f, Rate))
+	{
+		return;
+	}
+	PublishTimer = 0.f;
+
+	FBCVehicleMove Move;
+	FillMove(Move);
+	if (HasAuthority())
+	{
+		if (!bDriven && GetVelocity().SizeSquared() < 25.0)
+		{
+			Move.Bits |= 2;
+			Move.Velocity = FVector_NetQuantize(ForceInitToZero);
+			Move.SetSpin(FVector::ZeroVector);
+			if (NetState.IsResting() && FVector::DistSquared(FVector(NetState.Location), FVector(Move.Location)) < 1.0)
+			{
+				return;
+			}
+		}
+		Move.Epoch = NetState.Epoch;
+		NetState = Move;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, NetState, this);
+	}
+	else if (bEpochKnown)
+	{
+		Move.Epoch = LocalEpoch;
+		if (UBCVehicleUserComponent* User = UBCVehicleUserComponent::GetLocal(GetWorld()))
+		{
+			User->ServerMove(this, Move);
+		}
+	}
+}
+
+void ABCVehicle::OnRep_NetState()
+{
+	if (HasAuthority() || !HasActorBegunPlay())
+	{
+		return;
+	}
+	if (Mode == EBCVehicleMode::Simulate && IsLocallyDriven())
+	{
+		if (bEpochKnown && NetState.Epoch != LocalEpoch)
+		{
+			// The server took the car over or put it right.
+			LocalEpoch = NetState.Epoch;
+			SnapTo(NetState, true);
+		}
+		return;
+	}
+	if (Mode == EBCVehicleMode::Follow)
+	{
+		PushSample(NetState);
+	}
+}
+
+void ABCVehicle::PushSample(const FBCVehicleMove& Move)
+{
+	if (Track.Num() > 0)
+	{
+		const FBCVehicleMove& Last = Track.Last();
+		if (Last.Epoch != Move.Epoch || ((Last.Bits ^ Move.Bits) & 4) != 0)
+		{
+			// Another machine's clock from here on. Keep one sample at the shown place so that the car glides over.
+			Track.Reset();
+			bClockSet = false;
+		}
+		else if (Move.Time <= Last.Time)
+		{
+			return;
+		}
+	}
+	const double Target = Move.Time * 0.001 - GetWorld()->GetTimeSeconds();
+	if (!bClockSet || FMath::Abs(Target - ClockOffset) > 0.5)
+	{
+		const FTransform Before = VisualRoot->GetComponentTransform();
+		ClockOffset = Target;
+		bClockSet = true;
+		if (Track.IsEmpty() && Mode == EBCVehicleMode::Follow && FollowVelocity.SizeSquared() < 100.0)
+		{
+			SetActorLocationAndRotation(FVector(Move.Location), Move.GetRotation(), false, nullptr, ETeleportType::TeleportPhysics);
+			HideJump(Before);
+		}
+	}
+	else
+	{
+		// Follows the quickest packets; the interpolation delay covers the slower ones.
+		ClockOffset += (Target - ClockOffset) * (Target > ClockOffset ? 0.2 : 0.02);
+	}
+	if (Track.Num() >= MaxSamples)
+	{
+		Track.RemoveAt(0);
+	}
+	Track.Add(Move);
+}
+
+void ABCVehicle::TickFollow(float DeltaSeconds)
+{
+	ShellLow->ComponentVelocity = FollowVelocity;
+	ShellCabin->ComponentVelocity = FollowVelocity;
+	Hull->ComponentVelocity = FollowVelocity;
+	if (Track.IsEmpty())
+	{
+		return;
+	}
+
+	const UBCVehicleSettings& Settings = UBCVehicleSettings::Get();
+	// A host looks at the car as well and wants it smooth; a server without a screen wants it fresh.
+	const double Delay = GetNetMode() == NM_DedicatedServer ? 0.04 : HasAuthority() ? 0.07 : static_cast<double>(Settings.InterpolationDelay);
+	const double Time = GetWorld()->GetTimeSeconds() + ClockOffset - Delay;
+	int32 Next = INDEX_NONE;
+	for (int32 i = 0; i < Track.Num(); ++i)
+	{
+		if (Track[i].Time * 0.001 > Time)
+		{
+			Next = i;
+			break;
+		}
+	}
+
+	FVector Location;
+	FQuat Rotation;
+	const FBCVehicleMove* Shown = nullptr;
+	if (Next == INDEX_NONE)
+	{
+		// Nothing newer: carry on for a moment, then wait.
+		const FBCVehicleMove& Last = Track.Last();
+		const double Ahead = FMath::Clamp(Time - Last.Time * 0.001, 0.0, static_cast<double>(Settings.MaxExtrapolation));
+		const FVector Velocity(Last.Velocity);
+		Location = FVector(Last.Location) + Velocity * Ahead;
+		const FVector Spin = Last.GetSpin();
+		Rotation = (FQuat(Spin.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector), Spin.Size() * Ahead) * Last.GetRotation()).GetNormalized();
+		FollowVelocity = Ahead >= Settings.MaxExtrapolation ? FVector::ZeroVector : Velocity;
+		FollowSpin = Spin;
+		Shown = &Last;
+	}
+	else if (Next == 0)
+	{
+		const FBCVehicleMove& First = Track[0];
+		Location = FMath::VInterpTo(GetActorLocation(), FVector(First.Location), DeltaSeconds, 12.f);
+		Rotation = FMath::QInterpTo(GetActorQuat(), First.GetRotation(), DeltaSeconds, 12.f);
+		FollowVelocity = FVector(First.Velocity);
+		FollowSpin = First.GetSpin();
+		Shown = &First;
+	}
+	else
+	{
+		const FBCVehicleMove& A = Track[Next - 1];
+		const FBCVehicleMove& B = Track[Next];
+		const double Span = FMath::Max(0.001, (B.Time - A.Time) * 0.001);
+		const double Alpha = FMath::Clamp((Time - A.Time * 0.001) / Span, 0.0, 1.0);
+		Location = FMath::CubicInterp(FVector(A.Location), FVector(A.Velocity) * Span, FVector(B.Location), FVector(B.Velocity) * Span, Alpha);
+		Rotation = FQuat::Slerp(A.GetRotation(), B.GetRotation(), Alpha);
+		FollowVelocity = FMath::Lerp(FVector(A.Velocity), FVector(B.Velocity), Alpha);
+		FollowSpin = FMath::Lerp(A.GetSpin(), B.GetSpin(), Alpha);
+		Shown = &B;
+		if (Next > 2)
+		{
+			Track.RemoveAt(0, Next - 2);
+			Shown = &Track[2];
+		}
+	}
+
+	// A plain move, not a teleport: the kinematic body then has the right speed when it hits something.
+	SetActorLocationAndRotation(Location, Rotation, false, nullptr, ETeleportType::None);
+
+	const float Smooth = FMath::Min(1.f, DeltaSeconds * 14.f);
+	ShownSteer = FMath::Lerp(ShownSteer, Shown->Steer / 100.f, Smooth);
+	ShownThrottle = FMath::Lerp(ShownThrottle, Shown->Throttle / 100.f, Smooth);
+	ShownRpm = FMath::Lerp(ShownRpm, Shown->Rpm / 255.f, Smooth);
+	ShownSkid = FMath::Lerp(ShownSkid, Shown->Skid / 255.f, Smooth);
+	ShownGear = Shown->Gear;
+	ShownSurface = Shown->Surface;
+}
+
+bool ABCVehicle::IsMoveAllowed(const FBCVehicleMove& Move, double Now, bool& bOutIgnore)
+{
+	bOutIgnore = false;
+	const FVector From(NetState.Location);
+	const FVector To(Move.Location);
+	const FVector OldVelocity(NetState.Velocity);
+	const FVector NewVelocity(Move.Velocity);
+	if (To.ContainsNaN() || NewVelocity.ContainsNaN())
+	{
+		return false;
+	}
+	if (bMovesThisEpoch && Move.Time <= NetState.Time)
+	{
+		bOutIgnore = true;
+		return false;
+	}
+
+	const FBCVehicleSpec& Spec = GetSpec();
+	const APawn* Driver = GetOccupant(0);
+	const float Boost = Condition.Has(BCVehicleFlag::Boosted) ? static_cast<float>(BoostFactors.X) : 1.f;
+	// Downhill and with a push a car can beat its top speed, but not by much.
+	const float MaxSpeed = Spec.TopSpeed * StyleMod(Driver, TEXT("vehicleSpeed")) * FMath::Max(1.f, Boost) * 1.3f + 500.f;
+	const float Since = static_cast<float>(FMath::Clamp(Now - LastMoveTime, 0.0, 1.0));
+
+	// Distance is paid from an allowance that fills with the server's own clock, so speeding up the clock of the client buys nothing.
+	Allowance = FMath::Min(Allowance + MaxSpeed * Since, MaxSpeed * 0.6f + 300.f);
+	const FVector Step = To - From;
+	const float Distance = static_cast<float>(Step.Size2D());
+	if (Distance > Allowance || FMath::Abs(Step.Z) > 4000.f * Since + 900.f || NewVelocity.Size2D() > MaxSpeed || FMath::Abs(NewVelocity.Z) > 6000.0)
+	{
+		return false;
+	}
+
+	// Speed has to come from the engine, a slope or a shove.
+	const float Gain = static_cast<float>(NewVelocity.Size() - OldVelocity.Size());
+	const float Seconds = FMath::Clamp(bMovesThisEpoch ? (Move.Time - NetState.Time) * 0.001f : Since, 0.01f, 0.5f);
+	const bool bOdd = Gain > 1500.f * Seconds + 420.f;
+	const bool bCoasting = !Condition.Has(BCVehicleFlag::Engine) && Gain > 160.f && Step.Z > -0.02 * Distance && OldVelocity.SizeSquared() > 90000.0;
+	Strikes = bOdd || bCoasting ? Strikes + 1 : FMath::Max(0, Strikes - 1);
+	if (Strikes > 6)
+	{
+		Strikes = 0;
+		return false;
+	}
+
+	// Not through walls.
+	if (Distance > 20.f)
+	{
+		const FVector Lift = FVector::UpVector * (Spec.Chassis.Max.Z + 15.0);
+		FHitResult Hit;
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(BCVehicleMove), false, this);
+		if (GetWorld()->SweepSingleByObjectType(Hit, From + Lift, To + Lift, FQuat::Identity, FCollisionObjectQueryParams(ECC_WorldStatic), FCollisionShape::MakeSphere(18.f), Params) && !Hit.bStartPenetrating)
+		{
+			return false;
+		}
+	}
+	Allowance -= Distance;
+	return true;
+}
+
+void ABCVehicle::ReceiveMove(const APawn* From, const FBCVehicleMove& Move)
+{
+	if (!HasAuthority() || !From || GetOccupant(0) != From || !HasRemoteHumanDriver() || !bModelReady)
+	{
+		return;
+	}
+	if (Move.Epoch != NetState.Epoch)
+	{
+		return;
+	}
+	const double Now = GetWorld()->GetTimeSeconds();
+	bool bIgnore = false;
+	if (!IsMoveAllowed(Move, Now, bIgnore))
+	{
+		if (!bIgnore)
+		{
+			UE_LOG(LogBCVehicles, Verbose, TEXT("%s: move refused"), *GetName());
+			Correct();
+		}
+		return;
+	}
+
+	NetState = Move;
+	NetState.Steer = FMath::Clamp<int8>(Move.Steer, -100, 100);
+	NetState.Throttle = FMath::Clamp<int8>(Move.Throttle, -100, 100);
+	NetState.Gear = FMath::Clamp<int8>(Move.Gear, -1, 8);
+	NetState.Bits = static_cast<uint8>((Move.Bits & 1) | 4);
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, NetState, this);
+	LastMoveTime = Now;
+	bMovesThisEpoch = true;
+	if (Mode == EBCVehicleMode::Follow)
+	{
+		PushSample(NetState);
+	}
+}
+
+void ABCVehicle::Correct()
+{
+	NetState.Epoch++;
+	NetState.Time = FMath::Max(1u, ClockMs());
+	NetState.Bits = 0;
+	const FVector Slowed = FVector(NetState.Velocity) * 0.5;
+	NetState.Velocity = Slowed;
+	NetState.SetSpin(FVector::ZeroVector);
+	bMovesThisEpoch = false;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, NetState, this);
+	ForceNetUpdate();
+	// The server drives on from the last good place until the driver has caught up.
+	SetMode(EBCVehicleMode::Simulate);
+	SnapTo(NetState, true);
+}
+
+void ABCVehicle::Impose(const FVector& Velocity)
+{
+	NetState.Epoch++;
+	NetState.Time = FMath::Max(1u, ClockMs());
+	NetState.Bits = 0;
+	NetState.Velocity = Velocity;
+	bMovesThisEpoch = false;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, NetState, this);
+	ForceNetUpdate();
+	SetMode(EBCVehicleMode::Simulate);
+	SnapTo(NetState, true);
+}
+
+void ABCVehicle::RecordHistory()
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (History.Num() > 0)
+	{
+		const FHistory& Last = History[(HistoryHead + History.Num() - 1) % History.Num()];
+		const bool bStill = Last.Pose.Equals(GetActorTransform(), 0.1);
+		if (Now - Last.Time < 0.014 || (bStill && Now - Last.Time < 0.25))
+		{
+			return;
+		}
+	}
+	FHistory Entry;
+	Entry.Time = Now;
+	Entry.Pose = GetActorTransform();
+	if (History.Num() < HistorySize)
+	{
+		History.Add(Entry);
+		HistoryHead = 0;
+	}
+	else
+	{
+		History[HistoryHead] = Entry;
+		HistoryHead = (HistoryHead + 1) % HistorySize;
+	}
+}
+
+FTransform ABCVehicle::GetTransformAt(double WorldSeconds) const
+{
+	const FHistory* After = nullptr;
+	for (int32 i = History.Num() - 1; i >= 0; --i)
+	{
+		const FHistory& Entry = History[(HistoryHead + i) % History.Num()];
+		if (Entry.Time <= WorldSeconds)
+		{
+			if (!After)
+			{
+				return Entry.Pose;
+			}
+			FTransform Out;
+			Out.Blend(Entry.Pose, After->Pose, static_cast<float>((WorldSeconds - Entry.Time) / FMath::Max(0.0001, After->Time - Entry.Time)));
+			return Out;
+		}
+		After = &Entry;
+	}
+	return After ? After->Pose : GetActorTransform();
+}
+
+void ABCVehicle::WakeNet()
+{
+	RestTimer = FMath::Min(RestTimer, 2.f);
+	if (NetDormancy > DORM_Awake)
+	{
+		SetNetDormancy(DORM_Awake);
+	}
+}
+
+void ABCVehicle::TickDormancy(float DeltaSeconds)
+{
+	const bool bNoise = Condition.Has(BCVehicleFlag::Engine | BCVehicleFlag::Horn | BCVehicleFlag::Siren | BCVehicleFlag::Burning | BCVehicleFlag::Cranking);
+	const bool bBusySeat = Seats.ContainsByPredicate([](const FBCSeatState& Seat) { return Seat.Phase != EBCSeatPhase::Free; });
+	const bool bMoving = Mode != EBCVehicleMode::Frozen && GetVelocity().SizeSquared() > 25.0;
+	if (bBusySeat || bMoving)
+	{
+		RestTimer = 0.f;
+		if (NetDormancy > DORM_Awake)
+		{
+			SetNetDormancy(DORM_Awake);
+		}
+		return;
+	}
+	RestTimer += DeltaSeconds;
+	if (RestTimer > 2.5f && Mode == EBCVehicleMode::Simulate)
+	{
+		bSettled = true;
+	}
+	if (RestTimer > 5.f && !bNoise && NetDormancy == DORM_Awake)
+	{
+		// The last state is sent before the channel sleeps. Any change wakes it again.
+		if (!NetState.IsResting())
+		{
+			FBCVehicleMove Rest;
+			FillMove(Rest);
+			Rest.Epoch = NetState.Epoch;
+			Rest.Velocity = FVector_NetQuantize(ForceInitToZero);
+			Rest.SetSpin(FVector::ZeroVector);
+			Rest.Bits |= 2;
+			NetState = Rest;
+			MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, NetState, this);
+		}
+		SetNetDormancy(DORM_DormantAll);
+	}
+}

@@ -1,0 +1,812 @@
+#include "BCInteractorComponent.h"
+
+#include "BCCarryActors.h"
+#include "BCCollision.h"
+#include "BCInputSubsystem.h"
+#include "BCInteractionSubsystem.h"
+#include "Engine/OverlapResult.h"
+#include "Engine/World.h"
+#include "EnhancedInputComponent.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "InputAction.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCVehiclesInterface.h"
+
+namespace
+{
+	/** Longer than this is a hold. */
+	constexpr float TapSeconds = 0.22f;
+	/** Centimetres of forgiveness on the server for where the client saw everybody. */
+	constexpr float LagSlack = 130.f;
+	constexpr float SearchRadius = 300.f;
+}
+
+UBCInteractorComponent::UBCInteractorComponent()
+{
+	PrimaryComponentTick.bCanEverTick = true;
+	SetIsReplicatedByDefault(true);
+}
+
+APlayerController* UBCInteractorComponent::GetController() const
+{
+	return Cast<APlayerController>(GetOwner());
+}
+
+APawn* UBCInteractorComponent::GetPerson() const
+{
+	return UBCInteractionSubsystem::GetPerson(GetController());
+}
+
+UBCInteractionSubsystem* UBCInteractorComponent::GetService() const
+{
+	return GetWorld() ? GetWorld()->GetSubsystem<UBCInteractionSubsystem>() : nullptr;
+}
+
+bool UBCInteractorComponent::IsOnChair() const
+{
+	const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(GetPerson());
+	return Person && Cast<ABCSeatAnchor>(Person->GetSeat().Vehicle.Get()) != nullptr;
+}
+
+void UBCInteractorComponent::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (HoldSerial != 0)
+	{
+		Finish(false, FText::GetEmpty());
+	}
+	APlayerController* Controller = GetController();
+	if (Controller && Controller->IsLocalController())
+	{
+		SetListOpen(false);
+		if (Controller->InputComponent)
+		{
+			Controller->InputComponent->ClearBindingsForObject(this);
+		}
+	}
+	Super::EndPlay(Reason);
+}
+
+void UBCInteractorComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	APlayerController* Controller = GetController();
+	if (!Controller)
+	{
+		return;
+	}
+	if (GetOwner()->HasAuthority())
+	{
+		ServerTick(DeltaTime);
+	}
+	if (!Controller->IsLocalController())
+	{
+		return;
+	}
+
+	BindInput();
+	if ((ScanIn -= DeltaTime) <= 0.f)
+	{
+		ScanIn = 0.08f;
+		Scan();
+	}
+
+	if (WhistleTrain.IsValid() && (WhistleTime -= DeltaTime) <= 0.f)
+	{
+		if (UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this))
+		{
+			Vehicles->RequestTrain(WhistleTrain.Get(), Regulator, false);
+		}
+		WhistleTrain = nullptr;
+	}
+	if (View.bListOpen && (ListTime += DeltaTime) > 0.4f)
+	{
+		// Closed with the page's own key.
+		const UBCUIServiceBase* UI = UBCUIServiceBase::Get(Controller);
+		if (!UI || UI->GetPage() != EBCUIPage::Choice)
+		{
+			View.bListOpen = false;
+		}
+	}
+	if (Pending != 0)
+	{
+		// A lost answer must not block the key for ever.
+		PendingTime += DeltaTime;
+		const float Longest = View.Options.IsValidIndex(View.Holding) ? View.Options[View.Holding].Hold + 4.f : 4.f;
+		if (PendingTime > Longest)
+		{
+			Pending = 0;
+			View.Holding = INDEX_NONE;
+			bLatched = false;
+		}
+	}
+	if (View.Options.IsValidIndex(View.Holding))
+	{
+		const float Needed = FMath::Max(0.05f, View.Options[View.Holding].Hold);
+		View.Progress = FMath::Min(1.f, View.Progress + DeltaTime / Needed);
+	}
+	else if (bKeyDown && !bKeySpent)
+	{
+		KeyTime += DeltaTime;
+		if (KeyTime >= TapSeconds)
+		{
+			const int32 Index = FindOption(true);
+			if (Index != INDEX_NONE)
+			{
+				bKeySpent = true;
+				Begin(Index);
+			}
+			else if (View.Options.IsEmpty() && KeyTime > 0.45f)
+			{
+				// Nothing in front of you: let go of what you carry. Looking up throws it.
+				bKeySpent = true;
+				TArray<AActor*> Carried;
+				GetCarried(Carried);
+				if (!Carried.IsEmpty() || (GetService() && GetService()->FindBodyOn(GetPerson())))
+				{
+					RequestDrop(FRotator::NormalizeAxis(Controller->GetControlRotation().Pitch) > 8.f);
+				}
+			}
+		}
+	}
+}
+
+// ---------------------------------------------------------------- local: input
+
+void UBCInteractorComponent::BindInput()
+{
+	APlayerController* Controller = GetController();
+	if (bBound || !Controller->InputComponent)
+	{
+		return;
+	}
+	UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(Controller->InputComponent);
+	const UBCInputSubsystem* Actions = UBCInputSubsystem::Get(this);
+	if (!Input || !Actions)
+	{
+		return;
+	}
+	bBound = true;
+	if (const UInputAction* Action = Actions->GetAction(BCInput::Interact))
+	{
+		Input->BindAction(Action, ETriggerEvent::Started, this, &UBCInteractorComponent::OnPress);
+		Input->BindAction(Action, ETriggerEvent::Completed, this, &UBCInteractorComponent::OnRelease);
+		Input->BindAction(Action, ETriggerEvent::Canceled, this, &UBCInteractorComponent::OnRelease);
+	}
+}
+
+int32 UBCInteractorComponent::FindOption(bool bHold) const
+{
+	const int32 Count = View.Options.Num();
+	if (Count == 1)
+	{
+		return (View.Options[0].Hold > 0.f) == bHold ? 0 : INDEX_NONE;
+	}
+	if (Count == 2 && (View.Options[0].Hold > 0.f) != (View.Options[1].Hold > 0.f))
+	{
+		return (View.Options[0].Hold > 0.f) == bHold ? 0 : 1;
+	}
+	return INDEX_NONE;
+}
+
+void UBCInteractorComponent::OnPress()
+{
+	bKeyDown = true;
+	bKeySpent = false;
+	KeyTime = 0.f;
+	if (View.bListOpen)
+	{
+		bKeySpent = true; // the page has the word
+	}
+	else if (IsOnChair())
+	{
+		bKeySpent = true;
+		ServerStandUp();
+	}
+	else if (bLatched && Pending != 0)
+	{
+		// The second tap lets go.
+		bKeySpent = true;
+		bLatched = false;
+		ServerRelease(Pending);
+		Pending = 0;
+		View.Holding = INDEX_NONE;
+		View.Progress = 0.f;
+	}
+	else if (const UBCUIServiceBase* UI = UBCUIServiceBase::Get(GetController()); UI && !View.Options.IsEmpty() && UI->GetSetting(TEXT("input.interact_tap"), 0.f) > 0.5f)
+	{
+		// For hands that cannot hold a key: one tap starts, and the bar fills by itself.
+		bKeySpent = true;
+		if (View.Options.Num() > 1)
+		{
+			SetListOpen(true);
+		}
+		else
+		{
+			bLatched = View.Options[0].Hold > 0.f;
+			Begin(0);
+		}
+	}
+	else if (const int32 Tap = FindOption(false); Tap != INDEX_NONE && FindOption(true) == INDEX_NONE)
+	{
+		// Only a tap is possible, so there is nothing to wait for.
+		bKeySpent = true;
+		Begin(Tap);
+	}
+}
+
+void UBCInteractorComponent::OnRelease()
+{
+	const bool bTap = bKeyDown && !bKeySpent && KeyTime < TapSeconds;
+	bKeyDown = false;
+	if (View.Holding != INDEX_NONE && !bLatched)
+	{
+		// A full bar waits for the server, which is half a round trip behind.
+		if (View.Progress < 1.f && Pending != 0)
+		{
+			ServerRelease(Pending);
+			StopClip(ShownClip);
+			ShownClip = NAME_None;
+			Pending = 0;
+			View.Holding = INDEX_NONE;
+			View.Progress = 0.f;
+		}
+		return;
+	}
+	if (!bTap)
+	{
+		return;
+	}
+	const int32 Index = FindOption(false);
+	if (Index != INDEX_NONE)
+	{
+		Begin(Index);
+	}
+	else if (View.Options.Num() > 1)
+	{
+		SetListOpen(true);
+	}
+}
+
+void UBCInteractorComponent::SetListOpen(bool bOpen)
+{
+	if (View.bListOpen == bOpen)
+	{
+		return;
+	}
+	UBCUIServiceBase* UI = UBCUIServiceBase::Get(GetController());
+	if (bOpen && !UI)
+	{
+		// Nobody can show a list: do the first thing on it.
+		const int32 First = View.Options.IndexOfByPredicate([](const FBCInteractOption& Option) { return Option.Refusal.IsEmpty(); });
+		if (First != INDEX_NONE)
+		{
+			bLatched = View.Options[First].Hold > 0.f;
+			Begin(First);
+		}
+		return;
+	}
+	View.bListOpen = bOpen;
+	View.Selected = 0;
+	ListTime = 0.f;
+	++Revision;
+	if (UI && bOpen)
+	{
+		UI->OpenPage(EBCUIPage::Choice);
+	}
+	else if (UI && UI->GetPage() == EBCUIPage::Choice)
+	{
+		UI->ClosePage(EBCUIPage::Choice);
+	}
+}
+
+void UBCInteractorComponent::Tell(const FText& Text, bool bBad)
+{
+	Notice.Broadcast(Text, bBad);
+	if (UBCUIServiceBase* UI = UBCUIServiceBase::Get(GetController()))
+	{
+		UI->ShowToast(Text.ToString(), bBad ? EBCUITone::Bad : EBCUITone::Plain, NAME_None, TEXT("interaction"));
+	}
+}
+
+void UBCInteractorComponent::GetUIPrompts(const APlayerController* Player, TArray<FBCUIPrompt>& Out) const
+{
+	if (Player != GetController())
+	{
+		return;
+	}
+	if (IsOnChair())
+	{
+		FBCUIPrompt& Stand = Out.AddDefaulted_GetRef();
+		Stand.Text = TEXT("Stand up");
+		return;
+	}
+	if (View.bListOpen)
+	{
+		return;
+	}
+	const auto Show = [&](const FBCInteractOption& Option, bool bHoldingThis)
+	{
+		FBCUIPrompt& Prompt = Out.AddDefaulted_GetRef();
+		Prompt.Text = Option.Label.ToString();
+		Prompt.Detail = Option.Refusal.IsEmpty() ? View.Name.ToString() : Option.Refusal.ToString();
+		Prompt.bHold = Option.Hold > 0.f;
+		Prompt.bEnabled = Option.Refusal.IsEmpty();
+		Prompt.bCrime = Option.bCrime;
+		Prompt.Priority = 10 - Out.Num();
+		Prompt.Progress = bHoldingThis ? View.Progress : -1.f;
+	};
+	if (View.Options.IsValidIndex(View.Holding))
+	{
+		Show(View.Options[View.Holding], true);
+	}
+	else if (View.Options.Num() == 1 || FindOption(true) != INDEX_NONE)
+	{
+		for (const FBCInteractOption& Option : View.Options)
+		{
+			Show(Option, false);
+		}
+	}
+	else if (!View.Options.IsEmpty())
+	{
+		FBCUIPrompt& More = Out.AddDefaulted_GetRef();
+		More.Text = View.Name.IsEmpty() ? View.Options[0].Label.ToString() + TEXT(" ...") : View.Name.ToString();
+		More.Detail = FString::JoinBy(View.Options, TEXT(", "), [](const FBCInteractOption& Option) { return Option.Label.ToString(); });
+		More.Priority = 10;
+	}
+	else
+	{
+		TArray<AActor*> Carried;
+		GetCarried(Carried);
+		if (!Carried.IsEmpty() || (GetService() && GetService()->FindBodyOn(GetPerson())))
+		{
+			FBCUIPrompt& Drop = Out.AddDefaulted_GetRef();
+			Drop.Text = TEXT("Put down");
+			Drop.Detail = TEXT("Look up to throw");
+			Drop.bHold = true;
+			Drop.Priority = -10;
+		}
+	}
+}
+
+bool UBCInteractorComponent::GetUIChoice(const APlayerController* Player, FBCUIChoice& Out) const
+{
+	if (!View.bListOpen || Player != GetController())
+	{
+		return false;
+	}
+	Out.Id = TEXT("interact");
+	Out.Question = View.Name.ToString();
+	for (const FBCInteractOption& Option : View.Options)
+	{
+		Out.Options.Add(Option.Refusal.IsEmpty() ? Option.Label.ToString() : FString::Printf(TEXT("%s (%s)"), *Option.Label.ToString(), *Option.Refusal.ToString()));
+	}
+	Out.Revision = Revision;
+	return true;
+}
+
+bool UBCInteractorComponent::RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount)
+{
+	if (Action != TEXT("choice.pick") || Id != TEXT("interact") || Player != GetController())
+	{
+		return false;
+	}
+	if (View.bListOpen)
+	{
+		ChooseOption(Amount);
+	}
+	return true;
+}
+
+void UBCInteractorComponent::ChooseOption(int32 Index)
+{
+	if (!View.Options.IsValidIndex(Index))
+	{
+		return;
+	}
+	SetListOpen(false);
+	bLatched = View.Options[Index].Hold > 0.f;
+	Begin(Index);
+}
+
+void UBCInteractorComponent::Begin(int32 Index)
+{
+	if (!View.Options.IsValidIndex(Index) || Pending != 0)
+	{
+		return;
+	}
+	const FBCInteractOption& Option = View.Options[Index];
+	if (!Option.Refusal.IsEmpty())
+	{
+		bLatched = false;
+		Tell(Option.Refusal, true);
+		return;
+	}
+	if (Option.Action == TEXT("enter_vehicle"))
+	{
+		// The vehicle module has its own request, with its own checks.
+		if (UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this))
+		{
+			Vehicles->RequestEnter(Cast<APawn>(View.Target.Actor.Get()), Option.Payload);
+		}
+		return;
+	}
+	if (Option.Action == TEXT("open_door") || Option.Action == TEXT("close_door"))
+	{
+		if (const UBCInteractionSubsystem* Service = GetService())
+		{
+			Service->PredictDoor(View.Target.Fixture, GetPerson());
+		}
+	}
+	if (Option.Action == TEXT("train") || Option.Action == TEXT("train_whistle"))
+	{
+		if (UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this))
+		{
+			const bool bWhistle = Option.Action == TEXT("train_whistle");
+			Regulator = bWhistle ? Regulator : static_cast<float>(Option.Payload);
+			Vehicles->RequestTrain(View.Target.Actor, Regulator, bWhistle);
+			WhistleTrain = bWhistle ? View.Target.Actor.Get() : nullptr;
+			WhistleTime = 1.4f;
+		}
+		bLatched = false;
+		return;
+	}
+	Pending = ++NextSerial;
+	PendingTime = 0.f;
+	View.Progress = 0.f;
+	View.Holding = Option.Hold > 0.f ? Index : INDEX_NONE;
+	if (!GetOwner()->HasAuthority())
+	{
+		ShownClip = Option.Clip;
+		StartClip(Option.Clip, Option.Hold > 0.f);
+	}
+	ServerUse(View.Target, Option.Action, Option.Payload, Pending);
+}
+
+void UBCInteractorComponent::ClientDone_Implementation(uint32 Serial, bool bWorked, const FText& Message)
+{
+	if (!Message.IsEmpty())
+	{
+		Tell(Message, !bWorked);
+	}
+	if (Serial == Pending)
+	{
+		if (!bWorked)
+		{
+			StopClip(ShownClip);
+		}
+		ShownClip = NAME_None;
+		Pending = 0;
+		View.Holding = INDEX_NONE;
+		View.Progress = 0.f;
+		bLatched = false;
+		ScanIn = 0.f;
+	}
+}
+
+void UBCInteractorComponent::ClientNotice_Implementation(const FText& Text, bool bBad)
+{
+	Tell(Text, bBad);
+}
+
+void UBCInteractorComponent::GetCarried(TArray<AActor*>& Out) const
+{
+	Out.Reset();
+	if (const UBCInteractionSubsystem* Service = GetService())
+	{
+		Service->GetCarried(GetPerson(), Out);
+	}
+}
+
+void UBCInteractorComponent::RequestDrop(bool bThrow)
+{
+	if (const APlayerController* Controller = GetController())
+	{
+		ServerDrop(bThrow, FVector_NetQuantizeNormal(Controller->GetControlRotation().Vector()));
+	}
+}
+
+// ---------------------------------------------------------------- local: what is in front of me
+
+void UBCInteractorComponent::Scan()
+{
+	const APawn* Person = GetPerson();
+	const UBCInteractionSubsystem* Service = GetService();
+	const APlayerController* Controller = GetController();
+	const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person);
+	const FBCInteractTarget Before = View.Target;
+
+	FBCInteractTarget Best;
+	TArray<FBCInteractOption> BestOptions;
+	FVector BestLocation = FVector::ZeroVector;
+	FText BestName;
+
+	if (Person && Service && !(Character && Character->GetSeat().Vehicle) && Service->CanUse(Person))
+	{
+		FVector ViewLocation;
+		FRotator ViewRotation;
+		Controller->GetPlayerViewPoint(ViewLocation, ViewRotation);
+		const FVector Look = ViewRotation.Vector();
+		const FVector Body = Person->GetActorLocation();
+
+		struct FCandidate
+		{
+			FBCInteractTarget Target;
+			double Score = 0.0;
+		};
+		TArray<FCandidate> Candidates;
+		const auto Consider = [&](const FBCInteractTarget& Target)
+		{
+			FVector Location;
+			FText Name;
+			if (!Service->DescribeTarget(Target, Person, Location, Name))
+			{
+				return;
+			}
+			const double Distance = FVector::Dist2D(Location, Body);
+			const double Facing = FVector::DotProduct((Location - ViewLocation).GetSafeNormal(), Look);
+			// Beside your feet is fine without looking; everything else must be in view.
+			if (Facing < (Distance < 80.0 ? 0.2 : 0.6))
+			{
+				return;
+			}
+			FCandidate& Candidate = Candidates.AddDefaulted_GetRef();
+			Candidate.Target = Target;
+			// What was chosen before stays chosen when two are equally good.
+			Candidate.Score = Distance / 250.0 + (1.0 - Facing) * 4.0 - (Target == Before ? 0.12 : 0.0);
+		};
+
+		TArray<FOverlapResult> Overlaps;
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(BCInteractScan), false, Person);
+		GetWorld()->OverlapMultiByChannel(Overlaps, Body, FQuat::Identity, BCCollision::Interaction, FCollisionShape::MakeSphere(SearchRadius), Params);
+		TSet<const AActor*> Seen;
+		for (const FOverlapResult& Overlap : Overlaps)
+		{
+			AActor* Actor = Overlap.GetActor();
+			bool bKnown = false;
+			Seen.Add(Actor, &bKnown);
+			if (Actor && !bKnown && Actor != Person)
+			{
+				FBCInteractTarget Target;
+				Target.Actor = Actor;
+				Consider(Target);
+			}
+		}
+		TArray<uint32> Fixtures;
+		Service->GetFixturesNear(Body, SearchRadius, Fixtures);
+		for (const uint32 Fixture : Fixtures)
+		{
+			FBCInteractTarget Target;
+			Target.Fixture = Fixture;
+			Consider(Target);
+		}
+		Candidates.Sort([](const FCandidate& A, const FCandidate& B) { return A.Score < B.Score; });
+
+		for (const FCandidate& Candidate : Candidates)
+		{
+			TArray<FBCInteractOption> Options;
+			Service->BuildOptions(Candidate.Target, Person, Options);
+			Options.RemoveAll([&](const FBCInteractOption& Option) { return !Service->CanReach(Candidate.Target, Person, Option.Range, 0.f); });
+			if (!Options.IsEmpty())
+			{
+				Best = Candidate.Target;
+				BestOptions = MoveTemp(Options);
+				Service->DescribeTarget(Best, Person, BestLocation, BestName);
+				break;
+			}
+		}
+	}
+
+	if (Pending != 0 && View.Holding != INDEX_NONE)
+	{
+		// The server decides whether a hold goes on; the prompt stays with it meanwhile.
+		if (Service)
+		{
+			Service->DescribeTarget(View.Target, Person, View.Location, View.Name);
+		}
+		return;
+	}
+	if (Best != Before && View.bListOpen)
+	{
+		SetListOpen(false);
+	}
+	if (View.bListOpen && Best == Before)
+	{
+		return; // the lines must not move under the finger; the server checks the choice anyway
+	}
+	View.Target = Best;
+	View.Options = MoveTemp(BestOptions);
+	View.Location = BestLocation;
+	View.Name = BestName;
+	View.Holding = INDEX_NONE;
+	View.Progress = 0.f;
+	View.Selected = FMath::Clamp(View.Selected, 0, FMath::Max(0, View.Options.Num() - 1));
+	if (View.Options.IsEmpty() && View.bListOpen)
+	{
+		SetListOpen(false);
+	}
+}
+
+// ---------------------------------------------------------------- server
+
+bool UBCInteractorComponent::FindValid(const FBCInteractTarget& Target, FName Action, int32 Payload, float Slack, FBCInteractOption& Out, FText& OutRefusal) const
+{
+	const APawn* Person = GetPerson();
+	const UBCInteractionSubsystem* Service = GetService();
+	const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person);
+	if (!Person || !Service || !Target.IsValidTarget() || (Character && Character->GetSeat().Vehicle))
+	{
+		return false;
+	}
+	TArray<FBCInteractOption> Options;
+	Service->BuildOptions(Target, Person, Options);
+	const FBCInteractOption* Found = Options.FindByPredicate([Action, Payload](const FBCInteractOption& Option) { return Option.Action == Action && Option.Payload == Payload; });
+	if (!Found || !Service->CanReach(Target, Person, Found->Range, Slack))
+	{
+		return false;
+	}
+	if (!Found->Refusal.IsEmpty())
+	{
+		// The server can know a reason that the client did not.
+		OutRefusal = Found->Refusal;
+		return false;
+	}
+	Out = *Found;
+	return true;
+}
+
+void UBCInteractorComponent::StartClip(FName Clip, bool bLoop) const
+{
+	if (IBCCharacterInterface* Person = Clip.IsNone() ? nullptr : Cast<IBCCharacterInterface>(GetPerson()))
+	{
+		Person->PlayClip(Clip, true, bLoop, 1.f);
+	}
+}
+
+void UBCInteractorComponent::StopClip(FName Clip) const
+{
+	if (IBCCharacterInterface* Person = Clip.IsNone() ? nullptr : Cast<IBCCharacterInterface>(GetPerson()))
+	{
+		Person->StopClip(Clip);
+	}
+}
+
+void UBCInteractorComponent::ServerUse_Implementation(FBCInteractTarget Target, FName Action, int32 Payload, uint32 Serial)
+{
+	// Ten a second is more than anybody can press.
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (Now - RateWindow > 1.0)
+	{
+		RateWindow = Now;
+		RateCount = 0;
+	}
+	if (Serial <= LastSerial || ++RateCount > 10)
+	{
+		ClientDone(Serial, false, FText::GetEmpty());
+		return;
+	}
+	LastSerial = Serial;
+	if (HoldSerial != 0)
+	{
+		Finish(false, FText::GetEmpty());
+	}
+	if (Target.Fixture != 0)
+	{
+		Target.Actor = nullptr;
+	}
+	UBCInteractionSubsystem* Service = GetService();
+	FBCInteractOption Option;
+	FText Message;
+	if (!Service || !FindValid(Target, Action, Payload, LagSlack, Option, Message))
+	{
+		ClientDone(Serial, false, Message);
+		return;
+	}
+	if (Option.Hold > 0.f)
+	{
+		HoldTarget = Target;
+		HoldOption = Option;
+		HoldSerial = Serial;
+		HoldTime = 0.f;
+		HoldCheck = 0.f;
+		StartClip(Option.Clip, true);
+		Service->HoldChanged(Target, GetPerson(), Action, true);
+		return;
+	}
+	StartClip(Option.Clip, false);
+	const bool bWorked = Service->Run(Target, GetPerson(), Option, Message);
+	ClientDone(Serial, bWorked, Message);
+}
+
+void UBCInteractorComponent::ServerRelease_Implementation(uint32 Serial)
+{
+	if (HoldSerial != 0 && HoldSerial == Serial)
+	{
+		Finish(false, FText::GetEmpty());
+	}
+}
+
+void UBCInteractorComponent::Finish(bool bWorked, const FText& Message)
+{
+	const uint32 Serial = HoldSerial;
+	HoldSerial = 0;
+	StopClip(HoldOption.Clip);
+	if (UBCInteractionSubsystem* Service = GetService())
+	{
+		Service->HoldChanged(HoldTarget, GetPerson(), HoldOption.Action, false);
+	}
+	HoldTarget = FBCInteractTarget();
+	ClientDone(Serial, bWorked, Message);
+}
+
+void UBCInteractorComponent::ServerTick(float DeltaTime)
+{
+	if (HoldSerial == 0)
+	{
+		return;
+	}
+	HoldTime += DeltaTime;
+	const bool bDone = HoldTime >= HoldOption.Hold;
+	if (!bDone && (HoldCheck -= DeltaTime) > 0.f)
+	{
+		return;
+	}
+	HoldCheck = 0.1f;
+	FBCInteractOption Now;
+	FText Refusal;
+	if (!FindValid(HoldTarget, HoldOption.Action, HoldOption.Payload, LagSlack, Now, Refusal))
+	{
+		Finish(false, Refusal);
+		return;
+	}
+	if (bDone)
+	{
+		const FBCInteractTarget Target = HoldTarget;
+		FText Message;
+		UBCInteractionSubsystem* Service = GetService();
+		const bool bWorked = Service && Service->Run(Target, GetPerson(), Now, Message);
+		Finish(bWorked, Message);
+	}
+}
+
+void UBCInteractorComponent::ServerDrop_Implementation(bool bThrow, FVector_NetQuantizeNormal Direction)
+{
+	APawn* Person = GetPerson();
+	UBCInteractionSubsystem* Service = GetService();
+	if (!Person || !Service)
+	{
+		return;
+	}
+	if (Service->FindBodyOn(Person))
+	{
+		Service->CarryPerson(Person, nullptr);
+		return;
+	}
+	TArray<AActor*> Carried;
+	Service->GetCarried(Person, Carried);
+	ABCBag* Last = nullptr;
+	for (AActor* Thing : Carried)
+	{
+		ABCBag* Bag = Cast<ABCBag>(Thing);
+		if (Bag && (!Last || Bag->GetSlot() > Last->GetSlot()))
+		{
+			Last = Bag;
+		}
+	}
+	if (Last)
+	{
+		const FVector Way = FVector(Direction.X, Direction.Y, 0.f).GetSafeNormal();
+		Last->DropBag(Way * (bThrow ? 900.f : 130.f));
+	}
+}
+
+void UBCInteractorComponent::ServerStandUp_Implementation()
+{
+	APawn* Person = GetPerson();
+	IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person);
+	const ABCSeatAnchor* Anchor = Character ? Cast<ABCSeatAnchor>(Character->GetSeat().Vehicle.Get()) : nullptr;
+	if (Anchor)
+	{
+		Character->LeaveSeat(Anchor->GetActorLocation() + Anchor->GetActorForwardVector() * 55.f + FVector(0.f, 0.f, 50.f), Anchor->GetActorRotation());
+	}
+}

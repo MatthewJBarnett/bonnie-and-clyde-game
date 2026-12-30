@@ -1,0 +1,252 @@
+#pragma once
+
+#include "BCMissionDef.h"
+#include "BCMissionTypes.h"
+#include "BCTypes.h"
+#include "Components/ActorComponent.h"
+#include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
+#include "Interfaces/BCOnlineInterface.h"
+#include "Interfaces/BCUIInterface.h"
+#include "GameplayTagContainer.h"
+#include "BCMissionsComponent.generated.h"
+
+class ABCMissionRun;
+class APlayerController;
+class APlayerState;
+class AStaticMeshActor;
+class FBCEncounterDirector;
+class UBCMissionPlayerComponent;
+struct FBCMissionCheckpoint;
+
+/** The next chapter, waiting to begin by itself. */
+USTRUCT()
+struct FBCNextChapter
+{
+	GENERATED_BODY()
+
+	UPROPERTY() FName Id;
+	/** Server time at which it begins. */
+	UPROPERTY() float Start = 0.f;
+	/** Players who want to do something else first. */
+	UPROPERTY() TArray<TObjectPtr<APlayerState>> Later;
+	/** Players who said "now". With everybody in it the chapter begins at once. */
+	UPROPERTY() TArray<TObjectPtr<APlayerState>> Ready;
+};
+
+/** Somebody has asked for time to pass until a mission can begin. All players have to agree, because it is everybody's clock. */
+USTRUCT()
+struct FBCWaitCall
+{
+	GENERATED_BODY()
+
+	UPROPERTY() FName Mission;
+	UPROPERTY() float Hour = 0.f;
+	UPROPERTY() uint16 Serial = 0;
+	UPROPERTY() TObjectPtr<APlayerState> By = nullptr;
+	UPROPERTY() TArray<TObjectPtr<APlayerState>> Agreed;
+	/** Server time. */
+	UPROPERTY() float End = 0.f;
+};
+
+/**
+ * Missions, encounters and collectibles for the whole game, on the game state. The server decides what can be had, starts and ends runs, and keeps what the
+ * story remembers; every machine shows the player at its keyboard what they are part of.
+ */
+UCLASS()
+class BCMISSIONS_API UBCMissionsComponent : public UActorComponent, public IBCMissionsInterface, public IBCUIProvider, public IBCSaveable, public IBCInteractionProviderInterface
+{
+	GENERATED_BODY()
+
+public:
+	UBCMissionsComponent();
+
+	static UBCMissionsComponent* Get(const UObject* WorldContext);
+	const FBCMissionLibrary& GetLibrary() const;
+	const TArray<ABCMissionRun*> GetRuns() const;
+	/** The mission this player is in, or else the encounter. */
+	ABCMissionRun* FindRunOf(const APlayerState* Player) const;
+	const TArray<FBCMissionOffer>& GetOffers() const { return Offers; }
+	const FBCMissionRecord* FindRecord(FName Id) const;
+	bool IsServer() const;
+
+	// ---- Runs report here, on every machine
+	void RegisterRun(ABCMissionRun* Run);
+	void UnregisterRun(ABCMissionRun* Run);
+	bool IsLocalMember(const ABCMissionRun* Run) const;
+	void OnRunPhase(ABCMissionRun* Run, bool bFirst);
+	void OnRunStage(ABCMissionRun* Run, bool bFirst);
+	void OnRunSpeech(ABCMissionRun* Run);
+
+	// ---- Server, for runs
+	/** One run at a time may turn the clock and the weather. */
+	bool ClaimWorld(ABCMissionRun* Run);
+	void ReleaseWorld(ABCMissionRun* Run);
+	/** Pays and books. Returns the cents each member received. */
+	int32 ApplyEffects(const FBCEffectsDef& Effects, const TArray<TObjectPtr<APlayerState>>& Members, APlayerState* Leader);
+	void RecordDone(const FBCMissionDef& Def, FName Ending, uint8 Medals, float Seconds, APlayerState* Leader);
+	void OnCheckpoint(ABCMissionRun* Run);
+	void OnRunOver(ABCMissionRun* Run, bool bPassed);
+	/** Gives guns back to this character as soon as there is a body with free hands. */
+	void OweWeapons(const FBCOwedWeapons& Weapons);
+	/** Cleaned up when nobody is near. */
+	void AddLeftover(AActor* Actor);
+	ABCMissionRun* StartRun(const FBCMissionDef& Def, APlayerState* Starter, const TArray<APlayerState*>& Crew, const FVector& Anchor, const FBCMissionCheckpoint* Saved = nullptr);
+	/** Requirements, except those that can change within minutes: Refusal tells about these. */
+	bool IsAvailable(const FBCMissionDef& Def, const APlayerState* For, FString& OutRefusal) const;
+
+	// ---- Server, from players
+	void AnswerChapter(APlayerState* Player, bool bNow);
+	bool JoinRun(APlayerState* Player, int32 Serial);
+	void Collect(APlayerState* Player, int32 Index);
+	/** Accepting the work of somebody who stands in front of the player. */
+	bool AcceptOffer(APlayerState* Player, FName Id);
+	/** Within three hours of the hour the mission is written for. Any machine. */
+	bool IsMissionHour(const FBCMissionDef& Def) const;
+	void AnswerWait(APlayerState* Player, int32 Serial, bool bAgree);
+	virtual int32 GetNextStoryDay() const override;
+
+	// ---- Local
+	void ShowOffer(FName Id) { LocalOffer = Id; }
+	/** Exactly Clyde and Bonnie are here, a computer partner included: they read the texts as they were written. */
+	bool IsPairPlaying() const;
+
+	// ---- IBCMissionsInterface
+	virtual bool GetMissionView(const APlayerState* Player, FBCMissionView& Out) const override;
+	virtual bool IsMissionDone(FName MissionId) const override { return FindRecord(MissionId) != nullptr; }
+	virtual float GetFame() const override { return Fame; }
+	virtual float GetSympathy() const override { return Sympathy; }
+	virtual bool IsMissionActor(const AActor* Actor) const override;
+	virtual bool HoldsPlace(FName Place) const override;
+	virtual bool KeepsOpen(FName Place) const override;
+	virtual bool WantsRobbery(FName Place) const override;
+	virtual bool StartMission(FName MissionId, APlayerState* By) override;
+	virtual void AddFame(float Points) override;
+	virtual void AddSympathy(float Points) override;
+	virtual void SetFlag(FName Flag, const FString& Value) override;
+	virtual FString GetFlag(FName Flag) const override { return Flags.FindRef(Flag); }
+	virtual void SetEncountersBlocked(FName Source, bool bBlocked) override;
+	virtual FString ExportSave() const override;
+	virtual bool ImportSave(const FString& Json) override;
+
+	// ---- IBCSaveable
+	virtual FName GetSaveName() const override { return TEXT("missions"); }
+	virtual FString WriteSave() const override { return ExportSave(); }
+	virtual void ReadSave(const FString& Text, int32 Version) override { ImportSave(Text); }
+
+	// ---- IBCInteractionProviderInterface
+	virtual void AddOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const override;
+	virtual bool RunAction(const FBCInteractTarget& Target, APawn* By, FName Action, int32 Payload, FText& OutMessage, bool& bOutWorked) override;
+
+	// ---- IBCUIProvider
+	virtual void GetUIPrompts(const APlayerController* Player, TArray<FBCUIPrompt>& Out) const override;
+	virtual bool GetUIObjective(const APlayerController* Player, FBCUIObjective& Out) const override;
+	virtual void GetUIMarkers(const APlayerController* Player, TArray<FBCUIMarker>& Out) const override;
+	virtual void GetUIJournal(const APlayerController* Player, TArray<FBCUIJournalEntry>& Out) const override;
+	virtual bool GetUIMission(const APlayerController* Player, FBCUIMission& Out) const override;
+	virtual bool GetUIChoice(const APlayerController* Player, FBCUIChoice& Out) const override;
+	virtual bool RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount) override;
+
+	// ---- UActorComponent
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+
+protected:
+	UFUNCTION() void OnRep_Found();
+
+	UPROPERTY(Replicated) TArray<FBCMissionRecord> Done;
+	UPROPERTY(Replicated) TArray<FBCMissionOffer> Offers;
+	UPROPERTY(Replicated) FBCNextChapter Next;
+	UPROPERTY(Replicated) FBCWaitCall WaitCall;
+	UPROPERTY(Replicated) float Fame = 0.f;
+	UPROPERTY(Replicated) float Sympathy = 20.f;
+	/** One bit per collectible, in the order of the library. */
+	UPROPERTY(ReplicatedUsing = OnRep_Found) TArray<uint8> Found;
+
+private:
+	struct FLeftover
+	{
+		TWeakObjectPtr<AActor> Actor;
+		double Since = 0.0;
+	};
+	/** A person waiting with work. */
+	struct FGiver
+	{
+		FName Mission;
+		TWeakObjectPtr<AActor> Actor;
+		FName Resident;
+	};
+
+	void Listen(const TCHAR* Tag);
+	void OnEvent(const FBCEvent& Event);
+	void ServerSecond();
+	void UpdateOffers();
+	void UpdateGivers();
+	void UpdateChapter();
+	void UpdateLeftovers();
+	void UpdateCrews();
+	void AddPlayerComponents();
+	void SendMood();
+	void ReleaseGiver(FGiver& Giver);
+	void ReleaseGivers(FName Mission);
+	AActor* FindGiver(FName Mission) const;
+	FVector GiverPlace(const FBCMissionDef& Def) const;
+	bool IsFlagOn(FName Flag, const FString& Wanted) const;
+	bool IsRunning(FName Mission) const;
+	bool IsFound(int32 Index) const { return Found.IsValidIndex(Index / 8) && (Found[Index / 8] & (1 << (Index % 8))) != 0; }
+	void MarkFound(int32 Index);
+	void UpdateLocalCollectibles();
+	APlayerController* GetLocalPlayer() const;
+	UBCMissionPlayerComponent* GetPlayerComponent(const APlayerController* Player) const;
+	void Raise(const TCHAR* Tag, FName Name, float Amount, AActor* Instigator = nullptr, const FVector& Position = FVector::ZeroVector) const;
+	FString MedalText(const FBCMissionDef& Def, int32 Index) const;
+
+	UPROPERTY(Transient) TArray<TObjectPtr<ABCMissionRun>> Runs;
+	UPROPERTY(Transient) TMap<int32, TObjectPtr<AStaticMeshActor>> LocalCollectibles;
+
+	mutable TSharedPtr<FBCMissionLibrary> Library;
+	TSharedPtr<FBCEncounterDirector> Encounters;
+	TArray<TPair<FGameplayTag, FDelegateHandle>> Listening;
+
+	TMap<FName, FString> Flags;
+	TWeakObjectPtr<ABCMissionRun> WorldOwner;
+	TArray<FLeftover> Leftovers;
+	TArray<FGiver> Givers;
+	TSet<FName> EncounterBlocks;
+	int32 LastSerial = 0;
+	double NextSecond = 0.0;
+	double ChapterReady = 0.0;
+	FName Postponed;
+	double PostponedUntil = 0.0;
+	bool bPostponedForHour = false;
+	void CallWait(FName Mission, APlayerState* By);
+	void UpdateWait();
+	/** Missions and flags it needs are there; only the day may be missing. */
+	bool HasGrounds(const FBCMissionDef& Def) const;
+	bool IsStillHere(const FBCMissionDef& Def) const;
+	/** A run to continue once somebody of its crew is in the world. */
+	struct FResuming
+	{
+		FName Id;
+		TSharedPtr<FBCMissionCheckpoint> Point;
+		TArray<FName> Crew;
+		double Since = 0.0;
+	};
+	TArray<FResuming> Resuming;
+	TArray<FBCOwedWeapons> OwedWeapons;
+	void PayWeapons();
+	TSet<TWeakObjectPtr<APlayerState>> KnownPlayers;
+
+	// Local
+	FName LocalOffer;
+	FName Tracked;
+	TSet<int32> AnsweredInvites;
+	TSet<int32> SeenResults;
+	FName AnsweredChapter;
+	TArray<uint8> ShownFound;
+	bool bFoundKnown = false;
+	double NextLocal = 0.0;
+	double NextPickup = 0.0;
+};

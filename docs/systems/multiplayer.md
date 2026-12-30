@@ -9,6 +9,11 @@ One player is Clyde, the other Bonnie, each on their own computer. Solo play is 
 Press **O**, choose Host a game, and send the code or link. `npm run dev` has no co-op server; use the command above.
 To play over the internet, run the server on a public machine or behind a tunnel. A dropped player has about 45 seconds to come back.
 
+## Direction: one connected world, up to six players
+Everyone in a game shares one continuous map: no separate levels, instances or loading screens, for robberies too. Players may stand together or be in different
+states. What one player does to the world (a car stolen, a guard shot, a bank robbed, a road blocked) is true for all of them.
+Each player picks one of the ten characters in the playable cast; no two pick the same one. **The code below is still the two-player version.**
+
 ## How it works
 - The server serves the game and passes messages between the two players. It has no game logic and no dependencies.
 - Each player's game decides that player's own position, health and death. The host's game decides time, weather and money.

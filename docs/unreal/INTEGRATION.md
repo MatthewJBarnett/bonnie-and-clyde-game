@@ -366,3 +366,12 @@ int32 Step(const FPiece& Piece) const   // 0 whole, 1 hurt, 2 ruined
 - [x] BCAI: traffic sees real vehicles in their true length, width and heading (`IBCAIVehicle::GetFootprint`) and goes round a standing one when the other lane is free: an empty car at once, a player at the wheel after 5 s, a computer after 12 s, one across the road after 25 s, never where a road is closed. To test: a car left at the kerb and in the lane, a bus, a truck across, a roadblock.
 - [ ] Build computer: build the slices again (`bc/slice.py`). Their ground lay 16 to 20 cm under the roads of `network.json`, because the road meshes of the real map were missing; moving cars floated. Now it rises to the road.
 - [ ] Build computer, once the present import of townspeople is through: take the new scripts, run `characters` (each townsperson becomes one mesh), then `bc/ai.py`. Try it first with two or three people in `SourceArt/characters`. What to look for: `people.md`, "One mesh in the game". Then the test "off: people" of `performance.md` again.
+
+## After the first pictures of Grapevine, 30 December 2026, 20:40 UTC
+New ground, lots, houses, names and brand placements: `Content/Data/World`, `buildings.json`, `building_names.json` and `brand_placements.json` belong together. The maps have to be built again (`Scripts/world.sh`, step `slice`). Nothing of it has been seen in the engine.
+- **The grey boxes in the street are parked cars, the grey pillars people**: `StandInCar` and `StandInMesh` of `BCAISettings`, a cube and a cylinder, used when `DA_Population` has no model. The step `ai` (after `vehicles` and `characters`) puts the real ones there. They do not come from the map.
+- **The pictures show `L_Grapevine`, which had no street furniture at all**: `populate` left it out for a list of lots. Done now.
+- [ ] **Slice engineer**: the slice paints walks and streets on its ground; the real ones are meshes with kerbs and slabs (`BCWorldBuilder.set_region`, `build_roads`). Until then `BC_Grapevine` is the better place for pictures of the street.
+- [ ] **Brands art**: 67 mailboxes and about 45 new shop names (`@ all` in `building_names.js`) are not drawn yet; `assets-src/brands` has to run once more.
+- [ ] **AI**: goods on the walk leave 0.9 m or more to pass. Watch whether people get stuck.
+- [ ] **Contributor 2**: `world_report.txt` now has a line "water, the plugin's own Absorption". Please send it with a picture of the river. `WATER=sheets ONLY=water Scripts/world.sh` shows the river without the plugin.

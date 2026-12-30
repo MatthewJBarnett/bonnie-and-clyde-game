@@ -71,6 +71,8 @@ Little endian: `"BCZ1"`, then int32 width, height, bytes per sample, filter, raw
 3. `network.py`: roads find the cheapest way over the eroded land, join where they meet, never on a bridge; then one least-squares problem gives all roads a common, limited grade. Highways at most 7.5%, dirt 14%, rail 2.2%.
    Afterwards `towns.level` levels the lots once more, because cutting the streets bends them.
 4. `towns.py`: named places first, at the coordinates of `locations.js` (a lot may move a few metres; missions should use the lot), then streets fill with lots, then a site every 100 to 170 m along country roads.
+   `CORE` lists the business block of each small town: shops wall to wall at the walk, trades dealt like cards; houses with gardens stand further out. `towns.surface` stretches one ground over a whole town, so that yards, walks and walls meet.
+   `houses.py` asks the building plan where walls and doors will be: no grass under floors, bare earth along walls, a trodden path to every door.
 5. `under.py` tunnels and portals, `cover.py` fields, fences, paint, plants, `export.py`.
 
 # In Unreal

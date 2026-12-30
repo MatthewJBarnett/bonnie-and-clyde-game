@@ -249,3 +249,7 @@ How to build the map: `docs/unreal/build-the-world.md`.
 - [x] Felled plants: BCOnline saves and restores them already (`BCWorldSave.cpp`).
 - [ ] **BCEnvironment**: look at the sky in `BC_Grapevine`, a map without World Partition under `/Game/Generated/World/`, so it counts as the real world: people and missions of places outside of the square have no ground.
 - [ ] **Look director**: `look.py` could know `BC_Grapevine` as a fourth place.
+
+## Nature, 11:36 UTC
+- 122 models (26 trees, plants, rocks, logs) are made: render job 4 plus the other scripts of `assets-src/nature`. Weak: leaves angular within 2 m, thin pine and cypress crowns, yellow flowers render apricot, three old trees over 600,000 triangles.
+- [ ] Seasonal and fallen variants.

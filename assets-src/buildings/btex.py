@@ -102,7 +102,7 @@ def paintwood():
     save('paintwood', c, ring * .00012 + fib * .00005 + brush * .00005 + (1 - chip) * .00035 - al * .00018, .5 + .1 * u01(lo) + .32 * chip + .12 * near, tile=1.2, alpha=1 - chip * .95)
 def paintwood_new():
     """The same wood, kept up: city shopfronts and sashes."""
-    ring, fib, mid = _grain('pn'); brush = noise('nb', .7, 60, 900, .03, 1); lo = noise('nl', 1.8, 1, 60); cn = noise('nc', 1.2, 8, 700, .4, 1) + .4 * fib; chip = sm(2.55, 2.65, cn); p = mul(flat('e8e4db'), .975 + .018 * brush + .02 * lo); p = mix(p, C('a89c86'), sm(.9, 2.5, noise('nd', 1.6, 2, 200)) * .3)
+    ring, fib, mid = _grain('pn'); brush = noise('nb', .7, 60, 900, .03, 1); lo = noise('nl', 1.8, 1, 60); cn = noise('nc', 1.2, 8, 700, .4, 1) + .4 * fib; chip = sm(2.75, 2.85, cn); p = mul(flat('e8e4db'), .975 + .018 * brush + .02 * lo); p = mix(p, C('a89c86'), sm(.9, 2.5, noise('nd', 1.6, 2, 200)) * .3)
     c = mix(p, mix(flat('9a8a74'), C('5f5141'), ring), chip); save('paintwood_new', c, ring * .00005 + brush * .00005 + (1 - chip) * .0003, .38 + .1 * u01(lo) + .4 * chip, tile=1.2, alpha=1 - chip * .95, size=1024)
 def rawwood():
     """Weathered, silvered, checked barn boards. Tile 1.6 m, grain along x."""
@@ -112,7 +112,7 @@ def rawwood():
 def oakfloor():
     """Varnished oak and pine for floors and millwork, worn. Tintable is off. Tile 1.6 m, grain along x."""
     ring, fib, mid = _grain('ok', 1.2); lo = noise('ol', 1.8, 1, 40); pore = sm(1.3, 2.2, noise('op', .5, 100, 1024, .03, 1)); worn = sm(.5, 1.9, noise('ow', 1.6, 2, 120, .6, 1)); scr = cracks('os', 60, step=.02, length=.25, width=.4, branch=0)
-    c = mix(flat('8f5f36'), C('5e3a1f'), np.clip(.5 * ring + .16 * fib + .2, 0, 1)); c = mul(c, .95 + .08 * mid); c = mix(c, C('2a1a10'), pore * .6); c = mix(c, C('8a7259'), worn * .42); c = mix(c, C('c0a27c'), scr * .3); c = mix(c, C('33241a'), sm(1.2, 2.6, lo) * .4)
+    c = mix(flat('856443'), C('553b28'), np.clip(.5 * ring + .16 * fib + .2, 0, 1)); c = mul(c, .95 + .08 * mid); c = mix(c, C('2a1a10'), pore * .6); c = mix(c, C('8a7259'), worn * .42); c = mix(c, C('c0a27c'), scr * .3); c = mix(c, C('33241a'), sm(1.2, 2.6, lo) * .4)
     save('oakfloor', c, -pore * .00025 + ring * .00004 - scr * .0001, .34 + .36 * worn + .1 * pore, tile=1.6)
 def plaster():
     """Interior lime plaster, painted, with trowel marks, hairlines, damp. Tintable. Tile 2.5 m."""

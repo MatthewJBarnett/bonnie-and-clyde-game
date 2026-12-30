@@ -135,7 +135,11 @@ class Assets:
         row = self.slots.get(slot)
         if slot.startswith('atlas:'):
             # A page of signs, see "Signs" in docs/unreal/performance.md.
-            out = mat.load('%s/Materials/MI_Signs_%s' % (OWN, slot.partition(':')[2]))
+            page = slot.partition(':')[2]
+            out = mat.load('%s/Materials/MI_Signs_%s' % (OWN, page))
+            if out is None:
+                from bc import brands
+                out = brands.material(page)
         elif slot in GLASS or slot in SHINING or (row and not row.get('base_color')):
             out = self.painted(slot, tint)
         elif row:

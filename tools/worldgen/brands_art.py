@@ -79,8 +79,10 @@ def fill(b, text, style, x, y, w, h, ink=1, **kw):
 
 def opaque(key, text, surface, w, h, small=''):
     k = seed(key)
-    ink = INKS[surface][k % len(INKS[surface])]
-    style = LETTERS[surface][(k >> 5) % len(LETTERS[surface])]
+    # The same painter every time: a sign that changes its words keeps its colours.
+    same = seed(key.partition('#')[0] + key.rpartition('.')[2])
+    ink = INKS[surface][same % len(INKS[surface])]
+    style = LETTERS[surface][(same >> 5) % len(LETTERS[surface])]
     if len(text) > 70 and style in ('egyptian', 'gothic', 'showcard'):
         style = 'condensed' if surface not in ('window_card', 'handbill') else 'hand'
     b = D.Board(w, h, 3, 0)

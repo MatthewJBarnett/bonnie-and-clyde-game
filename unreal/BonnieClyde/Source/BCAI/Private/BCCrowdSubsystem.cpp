@@ -17,6 +17,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformTime.h"
 #include "Interfaces/BCEnvironmentInterface.h"
+#include "Interfaces/BCRippleInterface.h"
 #include "MassArchetypeTypes.h"
 #include "MassEntityManager.h"
 #include "MassEntitySubsystem.h"
@@ -343,6 +344,13 @@ float UBCCrowdSubsystem::GetActivityWanted(int32 Town, float Hour) const
 	Activity *= 1.f - 0.92f * Soil;
 	Activity *= 1.f - 0.35f * Chill;
 	Activity *= 1.f - 0.85f * (Fear.IsValidIndex(Town) ? Fear[Town] : 0.f);
+	FBCRippleMood Mood;
+	const IBCRippleInterface* Ripples = !bCountry && (Hour > 19.f || Hour < 6.f) ? IBCRippleInterface::Get(this) : nullptr;
+	if (Ripples && Ripples->GetMood(Towns[Town].Center, Mood))
+	{
+		// Where people have been killed lately, only those who must are out after dark.
+		Activity *= 1.f - 0.67f * FMath::Clamp(Mood.Blood, 0.f, 1.f);
+	}
 	return FMath::Clamp(Activity, 0.f, 0.95f);
 }
 

@@ -6,6 +6,7 @@ The shared universe behind every sign, tin, poster, billboard and scribble. Text
 Run it after any change here or in `buildings.json`. `_lint.mjs` fails on broken references, names other content already uses, real brands, repeated lines, and jokes in the solemn places.
 
 ## Tone
+- **Clear first, silly second** (Matthew, 30 December 2026: "Ads should be clear, understandable, just a bit silly"). Somebody driving past at 40 miles an hour must know at once what is sold and get the joke without thinking. One joke an ad. If a line needs explaining, a second reading, or knowledge of another sign, change it. "Nobody for Assessor" was his example of a bad one.
 - **A straight face.** Whoever made the sign believes it. Never draw a wink, "ha ha" lettering or a cartoon where a real 1932 painter would have painted a proud ham.
 - Laugh at power, greed, advertising, quacks, pomposity, human nature. Never at being poor, race, disability, tragedy; no slurs; no children as the butt.
 - **No jokes** at Sailes Road, on Dove Road, at Forty Steps, or on graves the story grieves for. Records noted "no joke" are drawn plainly. After 1 April 1934 several signs stop joking (`bonny_blade`, `ready_when`, `sure_pane`). Keep that: it is the point.

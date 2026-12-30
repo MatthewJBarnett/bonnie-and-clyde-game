@@ -38,9 +38,15 @@ def trace(sdf, O, D, start=14., it=60):
     return O + D * t[:, None]
 # ---------------------------------------------------------------- noise
 import ctypes as _ct, os as _os, subprocess as _sub
+def _cc(c, so):
+    """compiles with cc (gcc, or clang on a Mac), tuned for this processor where that is known"""
+    t = f'{so}.{_os.getpid()}'
+    for tune in (['-march=native'], ['-mcpu=native'], []):
+        if _sub.call(['cc', '-O3', '-ffast-math', *tune, '-shared', '-fPIC', c, '-o', t, '-lm', '-lpthread'], stderr=None if not tune else _sub.DEVNULL) == 0: _os.replace(t, so); return
+    raise SystemExit('no working C compiler: install one that answers to cc (on a Mac: xcode-select --install)')
 def clib(name, *extra):
     d = _os.path.dirname(_os.path.abspath(__file__)); t = _os.path.join(d, '..', '..', '.tmp'); _os.makedirs(t, exist_ok=True); so = _os.path.join(t, name + '.so'); c = _os.path.join(d, name + '.c')
-    if not _os.path.exists(so) or _os.path.getmtime(so) < _os.path.getmtime(c): _sub.check_call(['gcc', '-O3', '-ffast-math', '-march=native', '-shared', '-fPIC', c, '-o', so, '-lm', '-lpthread'])
+    if not _os.path.exists(so) or _os.path.getmtime(so) < _os.path.getmtime(c): _cc(c, so)
     return _ct.CDLL(so)
 _N = clib('noise'); _f = _ct.POINTER(_ct.c_float)
 def noise3(P, s=0): p = np.ascontiguousarray(P, 'f4'); o = np.empty(p.shape[:-1], 'f4'); _N.noise(p.ctypes.data_as(_f), _ct.c_long(o.size), int(s), o.ctypes.data_as(_f)); return o

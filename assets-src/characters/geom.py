@@ -3,7 +3,7 @@ import ctypes as ct, os, subprocess, numpy as np
 D_ = os.path.dirname(os.path.abspath(__file__)); fp = ct.POINTER(ct.c_float); ip = ct.POINTER(ct.c_int)
 def _lib():
     t = os.path.join(D_, '..', '..', '.tmp', 'people'); os.makedirs(t, exist_ok=True); so = os.path.join(t, 'geom.so'); c = os.path.join(D_, 'geom.c')
-    if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(c): subprocess.check_call(['cc', '-O3', '-ffast-math', '-shared', '-fPIC', c, '-o', so, '-lm'])
+    if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(c): t = f'{so}.{os.getpid()}'; subprocess.check_call(['cc', '-O3', '-ffast-math', '-shared', '-fPIC', c, '-o', t, '-lm']); os.replace(t, so)
     l = ct.CDLL(so); l.tree_new.restype = ct.c_void_p; return l
 _L = _lib(); f4 = lambda a: np.ascontiguousarray(a, 'f4'); i4 = lambda a: np.ascontiguousarray(a, 'i4'); F = lambda a: a.ctypes.data_as(fp); I = lambda a: a.ctypes.data_as(ip)
 def tris(Q): Q = np.asarray(Q); return Q if Q.shape[1] == 3 else np.concatenate([Q[:, [0, 1, 2]], Q[:, [0, 2, 3]]])

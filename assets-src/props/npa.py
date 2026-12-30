@@ -163,7 +163,7 @@ def tidy(spec): return (spec[0], {k: v for k, v in spec[1].items() if k in ('col
 def surface(spec):
     spec = tidy(spec); key = f'{spec[0]}_{seedof(spec) & 0xffff:04x}'
     if key in DEFS: return key
-    p = dict(spec[1]); p['seed'] = seedof(spec) % 9973; fs = [os.path.join(TEX, f'T_{key}_{x}.jpg') for x in ('BC', 'ORM', 'N')]; jf = os.path.join(TMP, 'tex', key + '.json'); ver = 'p5'
+    p = dict(spec[1]); p['seed'] = seedof(spec) % 9973; fs = [os.path.join(TEX, f'T_{key}_{x}.jpg') for x in ('BC', 'ORM', 'N')]; jf = os.path.join(TMP, 'tex', key + '.json'); ver = 'p6'
     if os.path.exists(jf) and all(map(os.path.exists, fs)) and json.load(open(jf))['v'] == ver: d = json.load(open(jf))
     else:
         c, r, m, h, S, _k = ptex.KIND[spec[0]](p, 1024); st = 1.; avg = writemaps(fs, c, r, m, h, S / 1024, S / 1024); d = dict(v=ver, S=S, avg=avg); os.makedirs(os.path.dirname(jf), exist_ok=True); json.dump(d, open(jf, 'w'))
@@ -174,7 +174,7 @@ def writemaps(fs, c, r, m, h, px, py):
     return [*[float(x) for x in (np.clip(c, 0, 1) ** 2.2).mean((0, 1))], float(np.mean(r)), float(np.mean(m))]
 def decal(a, spec, items):
     """One picture holding the base surface with the lettering worn into it. items: [(uv list, physical scale)] in art space. -> key, (u0, v0, w, h)"""
-    im = spec[1]['img']; art = np.asarray(im, 'f4') / 255; U = np.array([p for u, _ in items for p in u]); lo = np.maximum(U.min(0), -4); hi = np.minimum(U.max(0), 5); sx = np.median([q[0] for _, q in items]); sy = np.median([q[1] for _, q in items]); w, h = hi - lo; W, H_ = w * sx, h * sy; dens = min(im.size[0] / sx, 4096 / max(W, H_), 2400); nx, ny = [max(64, int(round(d * dens / 4) * 4)) for d in (W, H_)]
+    im = spec[1]['img']; art = np.asarray(im, 'f4') / 255; U = np.array([p for u, _ in items for p in u]); lo = np.maximum(U.min(0), -4); hi = np.minimum(U.max(0), 5); sx, sy = np.sqrt(np.maximum(np.linalg.lstsq(np.concatenate([q[0] for _, q in items]), np.concatenate([q[1] for _, q in items]), rcond=None)[0], 1e-4)); w, h = hi - lo; W, H_ = w * sx, h * sy; dens = min(im.size[0] / sx, 4096 / max(W, H_), 2400); nx, ny = [max(64, int(round(d * dens / 4) * 4)) for d in (W, H_)]
     b = tidy(spec); p = dict(b[1]); p['seed'] = seedof(b) % 9973 + a.seed; n = 2048; c, r, m, hh, S, _ = ptex.KIND[b[0]](p, n); keep = tex.LAST; yy, xx = np.mgrid[0:ny, 0:nx]; X = xx / nx * W; Y = yy / ny * H_; i = (Y / S * n).astype(int) % n, (X / S * n).astype(int) % n; C_, R_, M_, h_, K = c[i], r[i], m[i], hh[i], keep[i]
     u = lo[0] + (xx + .5) / nx * w; v = lo[1] + (yy + .5) / ny * h; inside = (u >= 0) & (u < 1) & (v >= 0) & (v < 1); ax = np.clip(u * im.size[0], 0, im.size[0] - 1).astype(int); ay = np.clip((1 - v) * im.size[1], 0, im.size[1] - 1).astype(int); t = art[ay, ax]; al = t[..., 3] * inside; g = tex.noise(1024, a.seed + 77, 1.5); f = tex.noise(1024, a.seed + 78, .9); j = (yy * 1024 // max(nx, ny)) % 1024, (xx * 1024 // max(nx, ny)) % 1024; full = (art[..., 3] > .98).mean() > .9
     wear = tex.ss(.90, .72, .6 * g[j] + .4 * f[j]) if not full else tex.ss(1.02, .86, .55 * g[j] + .45 * f[j]); k = (al * K * (.35 + .62 * wear))[..., None] if b[0] in ('wood', 'cloth') else (al * K * (.55 + .42 * wear))[..., None]
@@ -215,9 +215,9 @@ def finish(a, tags, notes, col, views, chunks, floor):
             if any(x is None for x in uv): continue
             uv = np.array(uv, float); sp = p['mats'][p['mi'][fi]]
             if not (isinstance(sp, tuple) and sp[1].get('img') is not None) or uv.max(0).min() < -.3 or uv.min(0).max() > 1.3: continue
-            e = np.roll(Q, -1, 0) - Q; d = np.roll(uv, -1, 0) - uv; L = np.linalg.norm(e, axis=1); A = np.c_[d[:, 0] ** 2, d[:, 1] ** 2]; s2 = np.linalg.lstsq(A, L ** 2, rcond=None)[0]; s2 = np.sqrt(np.maximum(s2, 1e-8)); fuv[pi_, fi] = uv; dec.setdefault(id(sp[1]['img']), [sp, []])[1].append((uv.tolist(), s2, np.ptp(uv[:, 0]) * np.ptp(uv[:, 1])))
+            e = np.roll(Q, -1, 0) - Q; d = np.roll(uv, -1, 0) - uv; L = np.linalg.norm(e, axis=1); A = np.c_[d[:, 0] ** 2, d[:, 1] ** 2]; s2 = (A, L ** 2); fuv[pi_, fi] = uv; dec.setdefault(id(sp[1]['img']), [sp, []])[1].append((uv.tolist(), s2, np.ptp(uv[:, 0]) * np.ptp(uv[:, 1])))
     done = {}
-    for k, (sp, it) in dec.items(): big = max(x[2] for x in it); done[k] = decal(a, sp, [(u, s) for u, s, ar in it if ar > big * .2] or [(u, s) for u, s, _ in it]) if 1 else 0; key, (u0, v0, w, h) = done[k]; al = np.array([q for u, _, _ in it for q in u])
+    for k, (sp, it) in dec.items(): big = max(x[2] for x in it); done[k] = decal(a, sp, [(u, s) for u, s, _ in it]) if 1 else 0; key, (u0, v0, w, h) = done[k]; al = np.array([q for u, _, _ in it for q in u])
     for pi_, p in enumerate(a.parts):
         c = p['chunk']; k = nm(c); nd = nodes.setdefault(k, dict(o=(0, 0, 0), v=[], f=[], uv=[], m=[], c=[], sm=[], parent=None)); b0 = len(nd['v']); nd['v'] += [tuple(x) for x in p['P']]; tc = p['tc']; o = p['o']
         for fi, f in enumerate(p['f']):

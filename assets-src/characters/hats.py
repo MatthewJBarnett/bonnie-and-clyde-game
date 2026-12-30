@@ -67,7 +67,7 @@ def scarf(kind='head', bulge=1.):
     return _done(ps, -99 if kind != 'cloche' else 3.0, .1 if kind != 'cloche' else .35, kind, line=(2.0 if kind in ('head', 'turban', 'bonnet') else 3.0))
 def fit(J, R):
     """places a hat on a person's refined head R: scaled by the breadth and length of the skull, not bent"""
-    R0 = binder_head(); top_ = lambda X: X[(R0[:, 2] > head().eyec[2] + .045)]; a, b = top_(R0), top_(R); lo0, hi0, lo1, hi1 = a.min(0), a.max(0), b.min(0), b.max(0); s = (hi1 - lo1) / (hi0 - lo0); s[2] = (s[0] + s[1]) / 2; e = head().eyec; c0 = A(0, (lo0[1] + hi0[1]) / 2, hi0[2]); c1 = A((lo1[0] + hi1[0]) / 2, (lo1[1] + hi1[1]) / 2, hi1[2]); return (J.P - c0) * s + c1
+    R0 = binder_head(); top_ = lambda X: X[(R0[:, 2] > head().eyec[2] + .045)]; a, b = top_(R0), top_(R); lo0, hi0, lo1, hi1 = a.min(0), a.max(0), b.min(0), b.max(0); s = (hi1 - lo1) / (hi0 - lo0); s[2] = (s[0] + s[1]) / 2; s = s * A(1.022, 1.022, 1); e = head().eyec; c0 = A(0, (lo0[1] + hi0[1]) / 2, hi0[2]); c1 = A((lo1[0] + hi1[0]) / 2, (lo1[1] + hi1[1]) / 2, hi1[2]); return (J.P - c0) * s + c1
 def binder_head(): import binder; return binder.tree()[0]
 def tuck(D, R, parts, J):
     """hair that would come through the hat goes"""

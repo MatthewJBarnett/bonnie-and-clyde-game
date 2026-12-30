@@ -87,7 +87,7 @@ void bake(long nt,const float*uv,const float*at,int k,int W,int H,float*o,unsign
 def _bakelib():
     import ctypes, subprocess
     c = os.path.join(TMP, 'texbake.c'); so = os.path.join(TMP, 'texbake.so')
-    if not os.path.exists(so) or open(c).read() != _RC: open(c, 'w').write(_RC); subprocess.check_call(['cc', '-O3', '-shared', '-fPIC', c, '-o', so, '-lm'])
+    if not os.path.exists(so) or open(c).read() != _RC: open(c, 'w').write(_RC); t = f'{so}.{os.getpid()}'; subprocess.check_call(['cc', '-O3', '-shared', '-fPIC', c, '-o', t, '-lm']); os.replace(t, so)
     return ctypes.CDLL(so)
 def texels(F, cuv, at, size):
     """draws per-vertex (n,k) or per-corner (faces,4,k) values into a (size,size,k) picture; returns it and the coverage"""

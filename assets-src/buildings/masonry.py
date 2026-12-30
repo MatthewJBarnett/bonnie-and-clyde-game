@@ -56,7 +56,7 @@ def _arch_cut(rects, h, ring):
             if b - h.x1 > .03: out.append((h.x1, b, c, d))
             continue
         if c >= h.cz + R or d <= h.z0: out.append((a, b, c, d)); continue
-        q = R * R - (zm - h.cz) ** 2; half = math.sqrt(q) if q > 0 else 0; half = min(half, h.w / 2 + ring) if h.arch == 'round' or zm < h.z1 else half
+        q = R * R - (zm - h.cz) ** 2; half = math.sqrt(q) if q > 0 else 0; half = min(half, h.w / 2 + ring) if h.arch == 'round' or zm < h.z1 - 1e-6 else min(half, h.w / 2 + (min((c + d) / 2, h.cz + (h.R + ring) * math.cos(math.asin(min(1, h.w / 2 / h.R)))) - h.z1) * math.tan(math.asin(min(1, h.w / 2 / h.R))) + .008)
         xl, xr = h.x - half, h.x + half
         if b <= xl or a >= xr or half == 0: out.append((a, b, c, d)); continue
         if xl - a > .025: out.append((a, xl, c, d))

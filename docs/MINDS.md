@@ -3,16 +3,16 @@ Written, not compiled in Unreal. The thinking half is plain C++ and **does run h
 
 **The rule for the player:** some of the people in this world are doing what you do, or the opposite, for reasons of their own. They were at it before you came, they go on when you leave, and nobody announces it.
 
-## Two lives it made (nobody wrote these)
-**Pike Lomax, seed 1, no players.** 28 March: comes in on a coal truck. "One bank, done properly, and I never have to be clever again." Buys an old car for $38. 1 April: with Birch Nolan, the Miners State Bank, $660; somebody there describes him well. 24 April: with Hollis Quade, the Kilgore bank. That was the one bank. Now he wants the road to California. 26 April: he buys drinks for the whole House of Lords, and they all see the roll. 29 April: the law asks for him by name. 30 April: shot dead at the House of Lords, four days short of the road.
-**Dale and Ray Gandy, seed 2, an earlier tuning.** Two brothers who copy the couple in the newspaper. 10 and 25 March: Grapevine General Store, $27 and $23. 26 March: Dale tells Ray not to sleep at home. 27 March: Ray is dead; Dale stands at the back at the funeral. He writes to the paper twice more, then stops buying it. Forty days honest. A ring, wrapped twice. 11 June: Lupe Ortega says yes.
+## Lives it made (nobody wrote these; 120 days, no players)
+**Pike Lomax, seed 1.** 28 March: comes in on a coal truck. "One bank, done properly, and I never have to be clever again." 1 April: with Birch Nolan, the Miners State Bank, $660; somebody there describes him well. 24 April: with Hollis Quade, the Kilgore bank, $462; described again. That was his one bank, and now he wants the road to California. The next day they are waiting for him: 41 days. He comes out with $360 and the same shoes, buys drinks for the whole House of Lords, where they all see the roll, and two weeks later folds up the map.
+**Dale Gandy, seed 2.** With his brother Ray he copies the couple in the newspaper. Two groceries in March, $27 and $25. Then the Kilgore bank, $990; in Ray's story a man dies there who had only come in to pay. The paper prints Dale's letter with one word cut. On 1 April he stops buying it. Forty days honest. A ring, wrapped twice. 1 June: Lupe Ortega says yes. A stall, and a store with his own name on the glass, from the bank they never robbed.
 
 **Three more, and what other seeds did with the same people**
 | | |
 |---|---|
-| Grady Fenn, laid off, three children, leaves every morning with the lunch pail so that the street will not know | Seed 1: strips a car with 14 cents in his pocket, joins Ray Gandy, is caught, gives Ray's name for a softer bed, ends with a market stall. Seed 2: steals, two jails, says that was enough, tires of counting honest days. Seed 3: stands an hour in front of the cinema and goes home; three weeks later he does it; then forty honest days and Cora Pritchard |
-| Lucas Harmon, whose brother was shot for a pay envelope | Which of the hard men did it differs by seed, and one in four who "know" name the wrong one. Seeds 1 to 7: he tells the police between 14 March and 28 April, twice about Hollis Quade, else Ned Carrow. In seed 1 he then founds a town watch, and the lantern meets a safe-breaker coming out of the jeweller's |
-| Hetty Lowe, waitress, two suitors | Seeds 1 and 2: Edwin Pryor, who brings his own spoon. An earlier run: she waited, and it was the night porter with the speech he had practised on horses |
+| Grady Fenn, laid off, three to feed, leaves every morning with the lunch pail so that the street will not know | Seed 1: steals with 14 cents in his pocket, joins Ray Gandy, is caught, gives Ray's name for a softer bed. Seed 2: two jails, says that was enough, tires of counting honest days. Seed 3: stands an hour in front of the cinema and goes home; three weeks later he does it; then forty honest days, and he walks Cora Pritchard home |
+| Lucas Harmon, whose brother was shot for a pay envelope | Who did it differs by seed, and two of the seven who "know" name the wrong man. Seeds 1 to 7: he goes to the police between 14 March and 28 April, five times about Ned Carrow, twice about Hollis Quade. In seed 1 he then puts a watch on the street |
+| Hetty Lowe, waitress, two suitors | Seeds 1 and 2: Edwin Pryor, who brings his own spoon, and the desk she trained for. After that one wants a roll of money in her pocket, the other her name on a shop, and neither gets it |
 
 ## One mind
 | Part | What it is |
@@ -41,7 +41,7 @@ The chance is what the trade says, corrected by what happened to **them**: three
 ## How they touch the world and the crew
 | They do | You notice |
 |---|---|
-| rob a bank, a shop, a safe | the till is emptier, the place shut and guarded, a story in the paper, and somebody who says "Eleven cups of coffee I had in that place, and then you walk in" |
+| rob a bank, a shop, a safe | the till is empty for you too, the place shut and guarded, a story in the paper, and somebody who says "Eleven cups of coffee I had in that place, and then you walk in" |
 | case it | a man buying string, one piece at a time; in his coat a pencil plan with the guard's hours |
 | are not seen | the paper puts somebody's name on it: another crook's, or, if you are famous, **yours** |
 | you are not seen | the police call on one of them about it, and he remembers |
@@ -49,7 +49,7 @@ The chance is what the trade says, corrected by what happened to **them**: three
 | hear that you have money | a stranger in the evening: "I hear you had a good week" |
 | like you, or not | "Don't sleep where you slept last night", or a tip to the office that looks after that street |
 
-Players can also pass on a place they have cased, sell somebody, rob them, give money. Twenty dollars at the right moment turns about one criminal in three (`turned`): with a kind player eleven reform in 120 days, with a loud one two.
+Players can also pass on a place they have cased, sell somebody, rob them, give money. Twenty dollars at the right moment turns about one criminal in three (`turned`): with a kind player 10 reform in 120 days, with a loud one 2.
 **Legible.** Strangers get a cover story that fits (`cover:`), friends the truth (`say:`), and two partners in earshot speak of the real plan (`hear:`).
 
 ## Nobody knows what has not reached them
@@ -60,7 +60,12 @@ Players can also pass on a place they have cased, sell somebody, rob them, give 
 | the paper | the next morning, three in four of the town, two in five elsewhere |
 | **the word** | whose work a player's deed was, only when `IBCWordInterface::TownKnows` says their town has it. `IBCRecordInterface` tells the core that a till is empty, never whom to blame |
 
-What minds do goes back the same way: a note to the office that looks after the street and to the talk of the town, naming whom the people there *think* it was (`Suspect` for a criminal, `Names` with `bWrong` for a player who gets the blame). A tip about a player is a `Sighting` of where they really saw them, at most a day old.
+**What minds do goes back the same way.**
+1. The deed is written into the record like the crew's (`WriteDeed`: bank, shop, safe, truck, car, wallet, beating, killing), with the ids of the minds as `Doers`. So Ripples empties the till, docks the wages and lets families grieve (`bOthers`: none of it is laid at the crew's door).
+2. One note goes to one place: the office that looks after the street, by telephone; with the wire down an hour and a half later; for a safe opened by night when the shop opens. It names whom people there *think* it was: nobody, a criminal (`Suspect`), or a famous player who was in bed (`Names`, `bWrong`).
+3. Everything after that is `BCWord`: wires, mail, gossip. A paper prints a story only once the note lies on **its** desk, with the name that stands on that copy. Cut the wire or take the page, and Joplin never reads of it.
+
+A tip about a player is a `Sighting` of where they really saw them, at most a day old. Beatings, hijacked trucks and robbed wallets are recorded, but these people do not go to the police with them.
 Also applied: BCAI's passers-by and street police now go by the word (`UpdateRecognition`, `OfficeKnows`, `SawCrimeOf`).
 
 ## Three levels, one mind
@@ -81,12 +86,12 @@ While somebody has a body near players, **no roll kills or arrests them** (`bLiv
 **Numbers, 120 days, six seeds for each kind of player**
 | Players | Criminals free | Banks | Shops | Safes | Arrests | Dead | Reformed | Blamed wrongly | Beaten to it | Tills, all together, never below |
 |---|---|---|---|---|---|---|---|---|---|---|
-| none | 10 to 19 | 1.8 | 3.0 | 13 | 17 | 0.5 | 4 | 0.2 | 6 | 88% |
-| quiet | 10 to 20 | 2.2 | 2.7 | 11 | 13 | 0 | 2 | 2.0 | 8 | 85% |
-| loud | 7 to 18 | 1.8 | 2.2 | 10 | 15 | 0.7 | 2 | 3.0 | 12 | 77% |
-| kind | 11 to 20 | 2.2 | 3.2 | 13 | 14 | 0.3 | 11 | 2.7 | 8 | 88% |
-| rough on people | 9 to 19 | 2.0 | 2.5 | 12 | 19 | 3.7 | 3 | 0.3 | 7 | 86% |
-Of about 105 goals settled, 46 to 50 are reached and 58 to 63 given up. Over 700 and 800 days nothing runs dry or away (10 to 22 criminals).
+| none | 10 to 19 | 2 | 2.8 | 13 | 16 | 0.3 | 4 | 0.2 | 6 | 88% |
+| quiet | 10 to 20 | 2.2 | 2.7 | 10 | 13 | 0 | 2 | 2.3 | 8 | 85% |
+| loud | 7 to 18 | 1.8 | 2.2 | 10 | 15 | 0.7 | 2 | 3 | 12 | 77% |
+| kind | 11 to 20 | 2.2 | 3.2 | 13 | 14 | 0.3 | 10 | 2.7 | 8 | 88% |
+| rough on people | 9 to 19 | 2 | 2.5 | 12 | 19 | 3.7 | 3 | 0.3 | 7 | 86% |
+On average 45 to 50 goals are reached and 58 to 63 given up. Two worlds of 800 days with loud players ran neither dry nor away (10 to 22 criminals).
 **Weak points.** After a few months many people arrive at the same handful of quiet goals (the mare at the fairground above all); more ambitions in `ambitions.js` are the cure and need no code. Player styles in the simulation are rough guesses. Everything about bodies, scenes and talk is unplayed.
 
 ## Files
@@ -108,7 +113,7 @@ Of about 105 goals settled, 46 to 50 are reached and 58 to 63 given up. Over 700
 - Measured outside Unreal on a loaded four-core machine: 500 turns a game day, 2 to 4 microseconds each, one in a thousand above 60. A game day is 24 minutes, so this does not show in a frame. After sleeping, at most 0.15 ms a frame until it has caught up; no bodies are made meanwhile.
 - Estimate for the bodies: at most 22, four looks a second, one route a step: under 0.1 ms, besides what BCAI people cost.
 - Guests get people, lines and papers as always, and their own conversation (about 500 B a line). Late joiners need nothing else.
-- Save: 50 KB late in the game, far above the 8 KB we aim for; rewritten once a game hour. Plans are not saved: everybody makes up their mind again.
+- Save: 50 KB late in the game, far above the 8 KB we aim for; rewritten once a game hour. Plans are not saved: everybody makes up their mind again. A report that has not reached an office when the game ends is lost.
 - Deterministic from seed and events in the core. What bodies do near players is an event like any other.
 
 ## Check when compiling

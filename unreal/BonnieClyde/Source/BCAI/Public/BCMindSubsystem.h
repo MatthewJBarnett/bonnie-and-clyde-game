@@ -4,6 +4,7 @@
 #include "GameplayTagContainer.h"
 #include "Interfaces/BCMindInterface.h"
 #include "Interfaces/BCOnlineInterface.h"
+#include "Interfaces/BCWordInterface.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "BCMindSubsystem.generated.h"
 
@@ -50,6 +51,24 @@ struct FBCMindBody
 	/** Whoever they are going up to, and why. */
 	FName Player;
 	FName Purpose;
+};
+
+/** Something on its way from a street to an office, and from there perhaps to a paper. */
+struct FBCMindReport
+{
+	FBCWordNote Note;
+	/** Which of the lines paper:<kind>. */
+	FName Kind;
+	/** Whom they think it was: a mind, a cast id, or none. */
+	FName Named;
+	FString Dead;
+	int32 Cents = 0;
+	/** When somebody finds it or gets to a telephone; and since when it is on its way. */
+	double Due = 0.0;
+	double Since = 0.0;
+	/** The note, once the office has it. */
+	int32 Id = 0;
+	uint8 Printed = 0;
 };
 
 struct FBCMindTalk
@@ -141,6 +160,12 @@ private:
 	void HourPassed();
 	void OnRobbery(const BCMind::FMind& Mind, const TArray<FName>& With, const BCMind::FPlace& Place, const BCMind::FMethod& How, int32 Cents, bool bSeen, FName Blamed);
 	void OnNews(const BCMind::FNews& News);
+	void OnTale(const BCMind::FMind& Mind, const BCMind::FEntry& Entry);
+	/** Writes a true deed into IBCRecordInterface. Returns its id, or 0. */
+	int32 Record(EBCDeed Kind, const TArray<FName>& Doers, FName Place, const FVector& Where, int32 Cents, FName How, FName Detail = NAME_None, const FString& Dead = FString(), FName Victim = NAME_None);
+	void Tell(FBCMindReport& Report, FName Place, bool bFoundLater);
+	void StepReports();
+	void Print(const FBCMindReport& Report, FName PaperTown, const FString& Name);
 	int32 MeetPlayer(const BCMind::FMind& Mind, FName What, FName CastId);
 	bool IsCast(FName Id) const { return CastIds.Contains(Id); }
 
@@ -189,6 +214,10 @@ private:
 	/** Robberies by minds: they are not the crew's, but the tills are the same. */
 	TMap<FName, double> RobbedAt;
 	TSet<FName> CastIds;
+	/** Not saved: what has not reached an office when the game ends is forgotten; what has, BCLife keeps. */
+	TArray<FBCMindReport> Reports;
+	bool bPlayerDeed = false;
+	double LastHijack = -1.0e6;
 	/** Deeds of players that have been told to the core. */
 	int32 LastDeed = 0;
 

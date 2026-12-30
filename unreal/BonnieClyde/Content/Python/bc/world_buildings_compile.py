@@ -457,7 +457,7 @@ def export(data):
                    lamps=s.get('lamps', 'home'), power=s.get('power', True), wear=round(s.get('wear', 0.3), 2))
         if b.loc:
             row['loc'] = b.loc
-        for key in ('owner', 'hours'):
+        for key in ('owner', 'hours', 'plain', 'brand'):
             if s.get(key):
                 row[key] = s[key]
         for key in ('boarded', 'phone_line'):

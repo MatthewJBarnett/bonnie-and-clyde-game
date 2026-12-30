@@ -75,9 +75,9 @@ void UBCMindSubsystem::StartUp()
 	Listen(TEXT("BC.Event.Robbery.Done"), &UBCMindSubsystem::OnRobbed);
 	Listen(TEXT("BC.Event.Life"), &UBCMindSubsystem::OnLife);
 	Listen(TEXT("BC.Event.Economy.Gift"), &UBCMindSubsystem::OnLife);
-	if (IBCRecordInterface* Record = IBCRecordInterface::Get(this))
+	if (IBCRecordInterface* Book = IBCRecordInterface::Get(this))
 	{
-		DeedHandle = Record->OnDeed().AddUObject(this, &UBCMindSubsystem::OnDeed);
+		DeedHandle = Book->OnDeed().AddUObject(this, &UBCMindSubsystem::OnDeed);
 		DeedSource = State->FindComponentByInterface(UBCRecordInterface::StaticClass());
 	}
 	if (IBCRippleInterface* Ripples = IBCRippleInterface::Get(this))
@@ -94,12 +94,15 @@ void UBCMindSubsystem::Begin(uint32 Seed, double AtHours)
 	Core.MeetPlayer = nullptr;
 	Core.OnRobbery = nullptr;
 	Core.OnNews = nullptr;
+	Core.OnTale = nullptr;
 	Core.Init(Seed, &Content, AtHours);
 	AddPeople();
 	Core.IsHeld = [this](FName Place) { return IsHeld(Place); };
 	Core.MeetPlayer = [this](const BCMind::FMind& Mind, FName What, FName CastId) { return MeetPlayer(Mind, What, CastId); };
 	Core.OnRobbery = [this](const BCMind::FMind& Mind, const TArray<FName>& With, const BCMind::FPlace& Place, const BCMind::FMethod& How, int32 Cents, bool bSeen, FName Blamed) { OnRobbery(Mind, With, Place, How, Cents, bSeen, Blamed); };
 	Core.OnNews = [this](const BCMind::FNews& News) { OnNews(News); };
+	Core.OnTale = [this](const BCMind::FMind& Mind, const BCMind::FEntry& Entry) { OnTale(Mind, Entry); };
+	Reports.Reset();
 	StandIns.Reset();
 	Generations.Reset();
 	RobbedAt.Reset();
@@ -120,9 +123,9 @@ void UBCMindSubsystem::Deinitialize()
 		}
 	}
 	Handles.Reset();
-	if (IBCRecordInterface* Record = Cast<IBCRecordInterface>(DeedSource.Get()))
+	if (IBCRecordInterface* Book = Cast<IBCRecordInterface>(DeedSource.Get()))
 	{
-		Record->OnDeed().Remove(DeedHandle);
+		Book->OnDeed().Remove(DeedHandle);
 	}
 	if (IBCRippleInterface* Ripples = Cast<IBCRippleInterface>(RippleSource.Get()))
 	{
@@ -229,6 +232,7 @@ void UBCMindSubsystem::HourPassed()
 			}
 		}
 	}
+	StepReports();
 	if (bWhole)
 	{
 		OnRipples();
@@ -423,7 +427,8 @@ void UBCMindSubsystem::OnRipples()
 		{
 			Core.PlayerKills(NAME_None, Before, false);
 		}
-		const FName New(*FString::Printf(TEXT("after_%s_%d"), *Id.ToString(), Next.Generation));
+		// The id is the one of Ripples: after_<resident>_<generation>.
+		const FName New = Next.Id.IsNone() ? FName(*FString::Printf(TEXT("after_%s_%d"), *Id.ToString(), Next.Generation)) : Next.Id;
 		Core.StandIn(Id, New, Next.Name, Next.bFemale, 24 + static_cast<int32>(BCMind::HashOf(static_cast<uint32>(Next.Seed), 3) % 34u));
 		Generations.Add(Id, Next.Generation);
 		StandIns.Add(Id, New);
@@ -434,13 +439,14 @@ void UBCMindSubsystem::OnRipples()
 
 void UBCMindSubsystem::OnDeed(int32 Id, bool bNew)
 {
-	const IBCRecordInterface* Record = IBCRecordInterface::Get(this);
-	const FBCDeedRecord* Deed = Record && bReady ? Record->FindDeed(Id) : nullptr;
+	const IBCRecordInterface* Book = IBCRecordInterface::Get(this);
+	const FBCDeedRecord* Deed = Book && bReady ? Book->FindDeed(Id) : nullptr;
 	if (!Deed || !bNew || Id <= LastDeed || Deed->Doers.IsEmpty() || !IsCast(Deed->Doers[0]))
 	{
 		return;
 	}
 	LastDeed = Id;
+	bPlayerDeed = true;
 	// The deed is real, so the till is empty and the dead are dead. Whose work it was, nobody hears from here: that comes with the word (HourPassed).
 	const FName Who = Deed->Doers[0];
 	switch (Deed->Deed)
@@ -462,6 +468,7 @@ void UBCMindSubsystem::OnDeed(int32 Id, bool bNew)
 		break;
 	default: break;
 	}
+	bPlayerDeed = false;
 }
 
 void UBCMindSubsystem::OnPeople(const FBCEvent& Event)
@@ -590,33 +597,26 @@ void UBCMindSubsystem::OnRobbery(const BCMind::FMind& Mind, const TArray<FName>&
 		}
 		Life->GuardPlace(Place.Id, bBank ? 96.f : 48.f);
 	}
-	if (IBCWordInterface* Word = IBCWordInterface::Get(this))
+	TArray<FName> Doers = {Mind.Id};
+	Doers.Append(With);
+	int32 Deed = 0;
+	if (Cents > 0)
 	{
-		// What the law and the town get is what people there could say: a name when somebody saw a face, the wrong one when they only think so, else nothing.
-		FBCWordNote Note;
-		Note.Kind = EBCWordKind::Report;
-		Note.Crime = bBank ? TEXT("bank_robbery") : bGuns ? TEXT("robbery") : TEXT("burglary");
-		Note.Place = Place.Id;
-		Note.Position = Where;
-		Note.Hours = static_cast<float>(Core.GetNow());
-		Note.Who = TEXT("the people who work there");
-		Note.Stars = bBank ? 2.5f : bGuns ? 1.5f : 0.8f;
-		Note.Weight = bBank ? 1.6f : 0.7f;
-		Note.Trust = static_cast<uint8>(bSeen ? 90 : Blamed.IsNone() ? 100 : 45);
-		if (IsCast(Blamed))
-		{
-			// The paper has to put somebody's name on it.
-			Note.Names.Add(Blamed);
-			Note.bWrong = true;
-		}
-		else if (!Blamed.IsNone())
-		{
-			Note.Suspect = Core.NameOf(Blamed.ToString());
-			Note.bWrong = Blamed != Mind.Id;
-		}
-		Word->Learn(Note, Word->OfficeAt(Where), EBCWordChannel::Call);
-		Word->Learn(Note, FName(*(TEXT("town_") + Word->TownAt(Where).ToString())), EBCWordChannel::Talk);
+		Deed = Record(bBank ? EBCDeed::BankRobbery : EBCDeed::Robbery, Doers, Place.Id, Where, Cents, bGuns ? FName(TEXT("door")) : FName(TEXT("dark")));
 	}
+	// What is told is what people there could say: a name when somebody saw a face, the wrong one when they only think so, else nothing.
+	FBCMindReport Report;
+	Report.Kind = Cents > 0 ? (bBank ? TEXT("bank") : bGuns ? TEXT("robbery") : TEXT("burglary")) : bGuns ? TEXT("robbery_failed") : TEXT("burglary_failed");
+	Report.Named = Blamed;
+	Report.Cents = Cents;
+	Report.Note.Crime = bBank ? TEXT("bank_robbery") : bGuns ? TEXT("robbery") : TEXT("burglary");
+	Report.Note.Deed = Deed;
+	Report.Note.Truth = Doers;
+	Report.Note.bWrong = !Blamed.IsNone() && !Doers.Contains(Blamed);
+	Report.Note.Stars = bBank ? 2.5f : bGuns ? 1.5f : 0.8f;
+	Report.Note.Weight = bBank ? 1.6f : 0.7f;
+	Report.Note.Trust = static_cast<uint8>(bSeen ? 90 : Blamed.IsNone() ? 100 : 45);
+	Tell(Report, Place.Id, !bGuns);
 	// Somebody hears the shots and sees them run, if the street is there.
 	if (FBCMindBody* Body = FindBody(Mind.Id))
 	{
@@ -647,43 +647,208 @@ void UBCMindSubsystem::OnRobbery(const BCMind::FMind& Mind, const TArray<FName>&
 	}
 }
 
-void UBCMindSubsystem::OnNews(const BCMind::FNews& News)
+int32 UBCMindSubsystem::Record(EBCDeed Kind, const TArray<FName>& Doers, FName Place, const FVector& Where, int32 Cents, FName How, FName Detail, const FString& Dead, FName Victim)
+{
+	// True things go into the record like the crew's: tills stay empty, families miss their wages, the dead are missed. Who did it stays between the record and nobody.
+	IBCRecordInterface* Book = IBCRecordInterface::Get(this);
+	if (!Book)
+	{
+		return 0;
+	}
+	FBCDeedRecord Deed;
+	Deed.Deed = Kind;
+	Deed.Detail = Detail;
+	if (!How.IsNone())
+	{
+		Deed.How.Add(How);
+	}
+	Deed.Doers = Doers;
+	Deed.Victim = Victim;
+	if (!Dead.IsEmpty())
+	{
+		Deed.Dead.Add(Dead);
+	}
+	Deed.Cents = Cents;
+	Deed.Place = Place;
+	const BCMind::FPlace* At = Core.FindPlace(Place);
+	const BCMind::FPlace* Town = At ? Core.FindPlace(At->Town) : nullptr;
+	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
+	const FBCLocation* Middle = Town && Data ? Data->FindLocation(Town->Id) : nullptr;
+	Deed.Town = Middle && FVector::DistSquared2D(Middle->Position, Where) < FMath::Square(Middle->Radius * 1.15) ? Middle->Id : FName();
+	Deed.Position = Where;
+	Deed.Hours = static_cast<float>(Core.GetNow());
+	return Book->WriteDeed(Deed);
+}
+
+void UBCMindSubsystem::Tell(FBCMindReport& Report, FName Place, bool bFoundLater)
+{
+	const BCMind::FPlace* At = Core.FindPlace(Place);
+	if (!At)
+	{
+		return;
+	}
+	FBCWordNote& Note = Report.Note;
+	Note.Kind = EBCWordKind::Report;
+	Note.Place = Place;
+	Note.Position = FVector(-At->Z * 100.0, At->X * 100.0, 0.0);
+	Note.Hours = static_cast<float>(Core.GetNow());
+	Note.Who = Note.Who.IsEmpty() ? FString(TEXT("the people who work there")) : Note.Who;
+	if (IsCast(Report.Named))
+	{
+		// Somebody had to have done it.
+		Note.Names.Add(Report.Named);
+	}
+	else if (!Report.Named.IsNone())
+	{
+		Note.Suspect = Core.NameOf(Report.Named.ToString());
+	}
+	// A till emptied at night is found when the shop opens; with the wire down somebody has to walk.
+	const IBCLawInterface* Law = IBCLawInterface::Get(this);
+	const double Now = Core.GetNow();
+	const double Hour = FMath::Fmod(Now, 24.0);
+	Report.Since = Now;
+	Report.Due = bFoundLater ? Now + (Hour < 8.0 ? 8.0 - Hour : 32.0 - Hour) : !Law || Law->IsPhoneWorking(Place) ? Now + .1 : Now + 1.5;
+	Reports.Add(Report);
+}
+
+void UBCMindSubsystem::StepReports()
+{
+	static const TCHAR* const Papers[] = {TEXT("dallas"), TEXT("joplin"), TEXT("gibsland"), TEXT("boise_city")};
+	static const TCHAR* const Desks[] = {TEXT("paper_dallas"), TEXT("paper_joplin"), TEXT("paper_gibsland"), TEXT("paper_boise")};
+	const double Now = Core.GetNow();
+	Reports.RemoveAll([Now](const FBCMindReport& Report) { return Now - Report.Since > 240.0; });
+	IBCWordInterface* Word = IBCWordInterface::Get(this);
+	if (!Reports.Num())
+	{
+		return;
+	}
+	for (FBCMindReport& Report : Reports)
+	{
+		if (Report.Id == 0 && Now >= Report.Due)
+		{
+			// To the office that looks after the street, and nowhere else. The rest is wires, mail, gossip and presses, and can be stopped like any other.
+			Report.Id = Word ? Word->Learn(Report.Note, Word->OfficeAt(Report.Note.Position), EBCWordChannel::Call) : 0;
+			if (Report.Id == 0)
+			{
+				// No system of word: the papers have it, as before.
+				Print(Report, NAME_None, Report.Named.IsNone() ? FString() : Core.NameOf(Report.Named.ToString()));
+				Report.Since = -1.0e6;
+			}
+		}
+	}
+	for (int32 Index = 0; Word && Index < UE_ARRAY_COUNT(Desks); ++Index)
+	{
+		TArray<FBCWordNote> File;
+		Word->GetFile(Desks[Index], File);
+		for (FBCMindReport& Report : Reports)
+		{
+			if (Report.Id == 0 || (Report.Printed & (1 << Index)))
+			{
+				continue;
+			}
+			// A paper prints what lies on its own desk, with the name that stands there, right or wrong.
+			const FBCWordNote* Has = File.FindByPredicate([&Report](const FBCWordNote& Note) { return Note.Id == Report.Id || Note.Parent == Report.Id || (Report.Note.Deed > 0 && Note.Deed == Report.Note.Deed); });
+			if (Has)
+			{
+				Report.Printed |= static_cast<uint8>(1 << Index);
+				Print(Report, Papers[Index], Has->Names.Num() ? Core.NameOf(Has->Names[0].ToString()) : Has->Suspect);
+			}
+		}
+	}
+}
+
+void UBCMindSubsystem::Print(const FBCMindReport& Report, FName PaperTown, const FString& Name)
 {
 	IBCLifeInterface* Life = IBCLifeInterface::Get(this);
-	const BCMind::FMind* Who = Core.Find(News.Who);
-	// Deeds of players are printed by BCLife, from what the paper has learned. Small arrests are not news.
-	if (!Life || (IsCast(News.Who) && News.Kind != TEXT("bank") && News.Kind != TEXT("robbery") && News.Kind != TEXT("burglary")) || (News.Kind == TEXT("arrest") && News.M < 20) || (News.Kind == TEXT("letter") && Who && Core.Get(*Who, TEXT("ink")) > 2))
+	FString Kind = Report.Kind.ToString();
+	const FString Unknown = TEXT("paper:") + Kind + TEXT("_unknown");
+	if (Name.IsEmpty() && Lines.Contains(FName(*Unknown)))
 	{
-		return;
+		Kind += TEXT("_unknown");
 	}
-	if (!Who && !RobbedAt.Contains(News.Place))
-	{
-		return;
-	}
-	const double* Robbed = RobbedAt.Find(News.Place);
-	if (!Who && Core.GetNow() - *Robbed > 1.0)
-	{
-		return;
-	}
-	const FString Kind = News.Kind.ToString();
-	const FString Text = Line(FName(*(TEXT("paper:") + Kind + (News.Who.IsNone() ? TEXT("_unknown") : TEXT("")))), static_cast<uint32>(News.Id));
 	FString Headline;
 	FString Body;
-	if (!Text.Split(TEXT(" / "), &Headline, &Body))
+	if (!Life || !Line(FName(*(TEXT("paper:") + Kind)), static_cast<uint32>(FMath::FloorToInt32(Report.Note.Hours))).Split(TEXT(" / "), &Headline, &Body))
 	{
 		return;
 	}
-	const auto Print = [this, &News](const FString& From)
+	const BCMind::FPlace* Place = Core.FindPlace(Report.Note.Place);
+	const auto Fit = [&Report, &Name, Place](const FString& From)
 	{
-		const BCMind::FPlace* Place = Core.FindPlace(News.Place);
-		const FString Name = Core.NameOf(News.Who.IsNone() ? FString() : News.Who.ToString());
-		return From.Replace(TEXT("{d}"), *News.Dead, ESearchCase::CaseSensitive).Replace(TEXT("{m}"), *BCMind::Money(News.M), ESearchCase::CaseSensitive).Replace(TEXT("{a}"), *Name, ESearchCase::CaseSensitive).Replace(TEXT("{A}"), *Name, ESearchCase::CaseSensitive)
+		const FString Who = Name.IsEmpty() ? FString(TEXT("somebody nobody knew")) : Name;
+		return From.Replace(TEXT("{d}"), *Report.Dead, ESearchCase::CaseSensitive).Replace(TEXT("{m}"), *BCMind::Money(Report.Cents), ESearchCase::CaseSensitive).Replace(TEXT("{a}"), *Who, ESearchCase::CaseSensitive).Replace(TEXT("{A}"), *Who, ESearchCase::CaseSensitive)
 			.Replace(TEXT("{P}"), Place ? *Place->Name : TEXT("the County Jail"), ESearchCase::CaseSensitive);
 	};
-	const BCMind::FPlace* At = Core.FindPlace(News.Place);
-	const int32 Weight = News.Kind == TEXT("bank") ? 72 : News.Kind == TEXT("killing") || News.Kind == TEXT("shot") ? 66 : News.Kind == TEXT("arrest") ? 40 : 34;
-	// The papers are printed in four towns; West Dallas reads the Dallas one.
-	Life->PublishStory(Print(Headline), Print(Body), !At || Weight >= 66 ? FName() : At->Town == TEXT("west_dallas") ? FName(TEXT("dallas")) : At->Town, Weight);
+	const FName Sort = Report.Kind;
+	const int32 Weight = Sort == TEXT("bank") ? 72 : Sort == TEXT("killing") || Sort == TEXT("shot") ? 66 : Sort == TEXT("arrest") ? 40 : 34;
+	Life->PublishStory(Fit(Headline), Fit(Body), PaperTown, Weight);
+}
+
+void UBCMindSubsystem::OnNews(const BCMind::FNews& News)
+{
+	// Robberies come through OnRobbery, with everything that belongs to them. What players do is told by BCLife.
+	const BCMind::FMind* Who = Core.Find(News.Who);
+	if (bPlayerDeed || !Who)
+	{
+		return;
+	}
+	FBCMindReport Report;
+	Report.Kind = News.Kind;
+	Report.Named = News.Who;
+	Report.Dead = News.Dead;
+	Report.Cents = News.M;
+	// A word the legend has no rule for: nobody makes a song about it.
+	Report.Note.Crime = TEXT("notice");
+	Report.Note.Who = TEXT("the desk sergeant");
+	Report.Note.Weight = 0.5f;
+	const BCMind::FPlace* Place = Core.FindPlace(News.Place);
+	const FVector Where = Place ? FVector(-Place->Z * 100.0, Place->X * 100.0, 0.0) : FVector::ZeroVector;
+	if (News.Kind == TEXT("killing"))
+	{
+		Report.Note.Deed = Record(EBCDeed::Murder, {News.Who}, News.Place, Where, 0, NAME_None, NAME_None, News.Dead);
+		Report.Note.Truth = {News.Who};
+		Report.Note.Crime = TEXT("murder");
+		Report.Note.Who = TEXT("the people who were there");
+		Report.Note.Stars = 3.f;
+		Report.Note.Weight = 1.8f;
+	}
+	else if (News.Kind == TEXT("shot"))
+	{
+		// Shot by whom? Officers and players are written down by others.
+		const FName By = Who->Log.Num() ? FName(*Who->Log.Last().Other) : FName();
+		if (const BCMind::FMind* Killer = Core.Find(By))
+		{
+			Report.Note.Deed = Record(EBCDeed::Murder, {Killer->Id}, News.Place, Where, 0, NAME_None, NAME_None, News.Dead);
+			Report.Note.Truth = {Killer->Id};
+		}
+	}
+	else if (News.Kind != TEXT("letter") && (News.Kind != TEXT("arrest") || News.M < 20))
+	{
+		return;
+	}
+	Tell(Report, News.Place, false);
+}
+
+void UBCMindSubsystem::OnTale(const BCMind::FMind& Mind, const BCMind::FEntry& Entry)
+{
+	// Smaller wrongs. They are true, so they are written down; whether anybody goes to the police about them is another matter, and these people do not.
+	const bool bHijack = Entry.Id == TEXT("hijack");
+	const EBCDeed Kind = bHijack ? EBCDeed::Robbery : Entry.Id == TEXT("beat") ? EBCDeed::Assault : EBCDeed::Mugging;
+	if (!bHijack && Entry.Id != TEXT("beat") && Entry.Id != TEXT("held_up") && Entry.Id != TEXT("stole_car"))
+	{
+		return;
+	}
+	if (bHijack && Core.GetNow() - LastHijack < 1.0)
+	{
+		// The second man tells the same story.
+		return;
+	}
+	LastHijack = bHijack ? Core.GetNow() : LastHijack;
+	double X = 0.0;
+	double Z = 0.0;
+	Core.Where(Mind, Core.GetNow(), X, Z);
+	const BCMind::FMind* Other = Core.Find(FName(*Entry.Other));
+	Record(Kind, {Mind.Id}, Entry.Place, FVector(-Z * 100.0, X * 100.0, 0.0), Entry.Id == TEXT("beat") ? 0 : Entry.M, NAME_None, bHijack ? FName(TEXT("hijack")) : Entry.Id == TEXT("stole_car") ? FName(TEXT("car_theft")) : FName(), FString(), Other && Other->bResident ? Other->Id : FName());
 }
 
 int32 UBCMindSubsystem::MeetPlayer(const BCMind::FMind& Mind, FName What, FName CastId)

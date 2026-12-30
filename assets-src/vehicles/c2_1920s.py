@@ -302,7 +302,11 @@ class Yard(cars.Parts):
     """Cars whose spec names a builder are put together by that function instead of the standard car."""
     def build(c, extras=()):
         b = c.sp.get('builder')
-        if not b: return super().build(extras)
+        if not b:
+            super().build([f for f in extras if isinstance(f, str)])
+            for f in extras:
+                if callable(f): c.m.sym = False; c.m.at('body'); f(c)  # my own extras are functions; the library knows only names
+            return c.m
         b(c); return c.m
 cars.Parts = Yard
 _material = cars.material

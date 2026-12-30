@@ -9,7 +9,7 @@ def below_z(z): return lambda P: z - P[:, 2]
 def sleeve_to(B, t0): return lambda P: np.where(np.abs(P[:, 0]) > .19 * B.k, (t0 - arm(B, P)[0]) * .5, .1)
 def armhole(B, t0=-.030):
     """a round hole: just inside the point of the shoulder, down to a little below the armpit; the side of the body stays"""
-    def f(P): t, a, r, L = arm(B, P); u, v = (t0 - t) * L, r - .098 * B.k; return np.where(np.abs(P[:, 0]) > .08 * B.k, smax(u, v, .03), .1)
+    def f(P): t, a, r, L = arm(B, P); u, v = (t0 - t) * L, r - .098 * B.k; return np.where(np.abs(P[:, 0]) > .08 * B.k, np.maximum(u, v) + np.maximum(.03 - np.abs(u - v), 0) ** 2 / .12, .1)
     return f
 def wool(L): return (.95, .45, L)
 def slack(B, arms=1.03, body=1.02):
@@ -209,7 +209,7 @@ def _sleeve_buttons(G, B):
 def dress(kind='day', sleeve='short', long_=.62, collar_='flat', belt=True, full=.012, buttons=6, flare=.30, neck='round', apron=None, tie=None):
     """bodice, waist seam and a skirt cut wide enough to fall in folds"""
     B = ref('female'); k = B.k; t0 = dict(short=.27, elbow=.47, long=.985, puff=.24, none=.05)[sleeve]; zw = B.waist + .015 * k; fl = flare; rows = int(round(long_ / .02)); vee = neck == 'vee'
-    B, G = panel('female', t0, zw, full, .020 if sleeve == 'puff' else .013, drop=-.010, scoop=.080 if vee else .020, rows=rows, flare=lambda d: .035 * ss(0, .18, d) + fl * .5 * d, sleeveless=sleeve == 'none', smooth=26); w = edge_w(G, lambda P: is_neck(B)(P) | ((np.abs(P[:, 0]) > .15 * k) & (arm(B, P)[2] < .11) & (P[:, 2] > (B.hip - .1 if sleeve == 'long' else zw + .05)))); w[np.abs(G.P[:, 2] - zw) < .006] = 1
+    B, G = panel('female', t0, zw, full, .020 if sleeve == 'puff' else .013, drop=-.010, scoop=.080 if vee else .020, rows=rows, flare=lambda d: .035 * ss(0, .18, d) + fl * .5 * d, sleeveless=sleeve == 'none', smooth=26, fit=1.1); w = edge_w(G, lambda P: is_neck(B)(P) | ((np.abs(P[:, 0]) > .15 * k) & (arm(B, P)[2] < .11) & (P[:, 2] > (B.hip - .1 if sleeve == 'long' else zw + .05)))); w[np.abs(G.P[:, 2] - zw) < .006] = 1
     if sleeve == 'none': b = np.unique(bound(G.F, 0)); w[b[G.P[b, 2] > zw + .05]] = 1
     settle(B, G, w, slack(B, 1.03, .985), gap=.005, steps=150, K=(.95, .22, .05)); even_hem(G, G.rows); grain(B, G, 'top'); ps = []; zt = neck_ring(G, B)[0](np.array([0.]))[0][2]
     if collar_ == 'flat': ps += collar(G, B, .004, .055, .070, gap=.10, spread=.012, kind=1, out=.004)
@@ -230,7 +230,7 @@ def skirt(long_=.64, flare=.22):
 def apron(sex='female', bib=True, long_=.50, kind='house', half=False):
     """laid over a dress: bib, skirt, strings"""
     k = ref(sex).k
-    if sex == 'female': B = ref(sex); _, S = panel(sex, .10, B.waist + .015 * k, full=.024, smooth=40, rows=34, flare=lambda d: .045 * ss(0, .16, d) + .20 * d)
+    if sex == 'female': B = ref(sex); _, S = panel(sex, .10, B.waist + .015 * k, full=.018, smooth=40, fit=1.0, rows=34, flare=lambda d: .045 * ss(0, .16, d) + .20 * d)
     else: B = ref(sex); _, S = panel(sex, .10, B.hip, full=.030, smooth=60, rows=30, flare=lambda d: .02 + .05 * d)
     zw = B.waist + .02 * k; wv = lambda u, v: (0 * u, -.045 * (2 * u - 1) ** 2 * 0); nu = 31; u, v = np.meshgrid(np.linspace(-1, 1, nu), np.linspace(0, 1, 26)); ww = mix(.125, .205, v ** .7) * k; X = ww * u; ZZ = zw - long_ * k * v + .05 * k * ss(.75, 1, v) * np.abs(u) ** 4; fold = .0035 * np.sin(u * 14 + .6 * np.sin(v * 3)) * ss(.05, .6, v); M = grid(face_on(S, X, ZZ, (.010 + fold).ravel()), nu, 26, 0, thick=.0014, name='main'); c, n = None, None; ps = [band(S, B, zw - .018, zw + .018, .011, 0, name='strings')]
     if bib: ps.append(patch(S, -.105 * k, .105 * k, zw + .01, B.pl['chest'][2] + .13 * k, 0, off=.009, nu=13, nv=13, name='bib', shape=lambda u, v: (-(u - .5) * .03 * v, 0 * u))); ps += straps(S, B, B.pl['chest'][2] + .125 * k, zw, .085 * k, .05, .028, 0, True, .009, clip=None)

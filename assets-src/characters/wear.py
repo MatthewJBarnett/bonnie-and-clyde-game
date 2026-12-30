@@ -61,9 +61,11 @@ def outfit(D, size=1024, ao=True):
     J = None
     if D.get('hat'): hfn, hkw, hspec = D['hat'][:3]; J = getattr(hats, hfn)(**hkw); JP = hats.fit(J, R); H_ = hats.tuck(D, R, H_, J)
     f, u, l = islands(); skinF = f[np.isin(l, (0, 2, 4, 5, 7, 8))]; bN = vnormals(p.co, f); bt = Tree(p.co, skinF); blt = Tree(p.co, f[np.isin(l, (0, 2, 4, 7)) | (np.isin(l, (5, 8)) & (p.co[f][:, :, 2].min(1) > .095 * p.height / 1.75))]); worn = []; out = []
-    for g in D.get('wear', []):
+    wr = list(D.get('wear', [])); vest = [g for g in wr if g[1].get('kind') == 'waistcoat']; top1 = next((k for k, g in enumerate(wr) if g[0] == 'jacket' and g not in vest), None)
+    if vest and top1 is not None and wr.index(vest[0]) > top1: wr.remove(vest[0]); wr.insert(top1, vest[0]) # a waistcoat goes under the jacket
+    for g in wr:
         fn, kw, specs = g[:3]; opt = g[3] if len(g) > 3 else {}; G = getattr(gm if hasattr(gm, fn) else sh, fn)(**kw); B = ref(G.sex); under = [(t, n) for _, _, t, n, _, _, f_ in worn if not opt.get('free') and f_ != 'shoes']; X = G.P + G.M @ (p.co - B.p.co)
-        X = dress(G, B, p, (blt if fn != 'shoes' else bt, bN), opt.get('gap', .003 if fn != 'shoes' else -.05), under if fn != 'shoes' else (), .20 if kw.get('kind') in ('coat', 'lab', 'tails') or fn == 'apron' else .06, cap=.008 if kw.get('kind') == 'waistcoat' else .022)
+        X = dress(G, B, p, (blt if fn != 'shoes' else bt, bN), opt.get('gap', .003 if fn != 'shoes' else -.05), under if fn != 'shoes' else (), .20 if kw.get('kind') in ('coat', 'lab', 'tails') or fn == 'apron' else .06)
         if fn in ('apron', 'suspenders', 'gunbelt') and under: X = hug(X, (bt, bN), under)
         if opt.get('tuck'): zt = p.bones['spine'][1][2] + (B.waist - B.pl['spine'][2]) + .02; fi, w, c, d = bt.near(X, .2); n = nrm((bN[bt.T[fi]] * w[..., None]).sum(1)); k = ss(zt + .03, zt - .01, X[:, 2]) * (np.abs(X[:, 0]) < .26); X = mix(X, c + n * .003, k[:, None])
         sho = [w[2] for w in worn if w[6] == 'shoes']

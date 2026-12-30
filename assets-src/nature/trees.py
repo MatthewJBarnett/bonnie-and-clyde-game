@@ -135,7 +135,7 @@ def cottonwood(rng, v):
     A = crown(rng, {'young': 550, 'mature': 2300, 'old': 3300}[v], (0, 0, H * .58), (W, W * .9, H * .43), {'young': 20, 'mature': 54, 'old': 74}[v], .11, .4, lambda p: p[:, 2] > H * .2, low=-.85); pos, par = tree(rng, tr, A, .32, 3, .55, (0, 0, .12), .28)
     S = finish(pos, par, .0055, R, 2.2, 2, .15, .5, rng, .35); hb = height('bark_cottonwood'); w = skin(S, .026 if v != 'old' else .034, 1.1, hb, .045 * min(1, R / .4), rootflare(.45, .5, 5), .035, dr=.1)
     L = [leafmesh(SH['cottonwood'], (.08, .26, .6), True, .10, rng.uniform(-.05, .15), cell=c, W=.98) for c in range(4)] + [fan(SH['cottonwood'], .98, c, .1, .08, (.16, .55)) for c in range(4)] * 3; T = [spray(rng, L, .36, 15, (.085, .125), (35, 85), .5, .55, 3, r=.0028, cluster=1.4, pet=.55, bend=-.3) for _ in range(12)]
-    D = [dia(1.05, c, .3, .08, .1) for c in range(4)]; far = [spray(rng, D, .4, 21, (.09, .135), (35, 85), .5, .55, 3, r=.0028, cluster=1.3, pet=.55, bend=-.3, lite=True) for _ in range(14)]
+    D = [dia(1.0, c, .19, .08, .1) for c in range(4)]; far = [spray(rng, D, .4, 21, (.09, .135), (35, 85), .5, .55, 3, r=.0028, cluster=1.3, pet=.55, bend=-.3, lite=True) for _ in range(14)]
     f, q = foliate(rng, S, T_(T), .0105, {'young': 750, 'mature': 5600, 'old': 6600}[v], (.9, 1.3), .45, .05, far=T_(far), znear=6.5); parts = [w, f] + ([roots(rng, R * 1.4, 6, 2., 0, 1.1, hb)] if v != 'young' else []); return join(parts), ['bark_cottonwood', 'young_grey', 'leaf_cottonwood'], S, 'broadleaf riverside'
 def pecan(rng, v):
     H, W, R = {'mature': (17, 5.8, .36), 'old': (21, 8, .55)}[v]; fork = H * .2; tr = [(trunkline(rng, (0, 0, -.3), (0, 0, fork), 11, .1), -1)]; nl = 4

@@ -260,16 +260,33 @@ void UBCTrafficSubsystem::Populate(const TArray<FBCAIPlayer>& Players)
 		}
 	}
 
+	// Friends who are together share their cars; for every separate place there is an equal part of the total.
+	int32 Areas = 0;
+	for (int32 Index = 0; Index < Players.Num(); ++Index)
+	{
+		bool bApart = true;
+		for (int32 Other = 0; Other < Index; ++Other)
+		{
+			bApart &= FVector::DistSquared2D(Players[Index].Position, Players[Other].Position) > FMath::Square(static_cast<double>(Settings.CarSpawnMax));
+		}
+		Areas += bApart ? 1 : 0;
+	}
+	const int32 Share = FMath::Min(Settings.CarsPerPlayer, Settings.CarsTotal / FMath::Max(1, Areas));
+
 	int32 Fresh = 0;
 	const int32 MaxFresh = bFirstFill ? 200 : 4;
 	for (const FBCAIPlayer& Player : Players)
 	{
+		if (Cars.Num() >= Settings.CarsTotal || Fresh >= MaxFresh)
+		{
+			break;
+		}
 		int32 Near = 0;
 		for (const FCar& Car : Cars)
 		{
 			Near += FVector::DistSquared2D(Graph->GetLanes()[Car.Lane].Path.At(Car.Distance), Player.Position) < FMath::Square(static_cast<double>(Settings.CarSpawnMax)) ? 1 : 0;
 		}
-		const int32 Wanted = FMath::RoundToInt32(Settings.CarsPerPlayer * GetDensity(Player.Position));
+		const int32 Wanted = FMath::RoundToInt32(Share * GetDensity(Player.Position));
 		if (Near >= Wanted)
 		{
 			continue;

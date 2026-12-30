@@ -41,6 +41,25 @@ Marks 1 to 5: hook, set piece, doing and deciding, rising pressure, surprise, pr
 **Still not good enough.** *Whorls and Loops* has too many stops. *The Dollar Posse*, *Costs* and one road of *Bayou* still end in "hold for N seconds". Many missions still close with "lose the police". Tails on foot go at 1.4 m/s: two were cut from over 500 m to about 140 m; anyone writing `follow` should count 85 m a minute.
 New in the rules: `failGoto` (see `docs/unreal/INTEGRATION.md`).
 
+## Second pass (lead mission director, 30 December 2026)
+Only `side_bounty.js` and `side_law.js`; nothing of contributor 2 was touched.
+- *Whorls and Loops*, 3 to 4: three stops fewer. All ten fingers are taken in the barber's chair, and the card overtakes the captain to Hot Springs on the nine-forty, the same evening.
+- *Costs*: the judge reads his oath while walking to the pickers through the gin riders. *Bayou*: ring the bell until the whole parish stands behind the Tolberts; then walk round the church at the sheriff's own speed.
+- *Paid in Full* ends by passing Hamer on the road with one finger lifted off the wheel. *Belle Rive* ends with six sheriffs arresting one another. *The Capture* turns the projector on the captain.
+
+Sameness, over all 128 missions of the swarm (`node tools/mission-stats.mjs --mine --endings`; a mission counts once per kind, whichever road leads there):
+| | Before | After |
+|---|---|---|
+| Climax is "lose the police" | 45% | 2% |
+| "Lose the police" anywhere | 57% | 6% |
+| Climax is "hold N seconds" or a defence | 10% | 9% |
+| Defence of two waves or more, anywhere | 15% | 9% |
+| Held buttons with nothing at stake | 14% | 14% (210 of 1486, now 208 of 1520) |
+| Missions with `stage.hour` | 35 | 9, each a real wait |
+| Most common climax | lose the police, 45% | bring somebody somewhere, 19% |
+
+Still weak: *The Dollar Posse* still has two sieges. *Three Stories* begins with three drives in a row.
+
 ---
 # For contributor 2: advice, mission by mission
 These are the best written of all the files and you own them, so nothing was changed. Four general remarks.

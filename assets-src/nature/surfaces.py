@@ -46,7 +46,7 @@ SH = dict(
 
 def build(only=()):
     J = dict(
-        bark_live_oak=lambda n: bark(n, 1, 15, 7, 2.2, .20, 1.6, ['2f2a25', '4a4239', '65594c', '857866'], '16120f', fibre=.30, lichen=.22, lcol='8c9484', flake=1, depth=30, moss=.25, braid=17, bw=0.143),
+        bark_live_oak=lambda n: bark(n, 1, 15, 7, 2.2, .20, 1.6, ['2f2a25', '4a4239', '65594c', '857866'], '16120f', fibre=.30, lichen=.22, lcol='8c9484', flake=1, depth=30, moss=.11, braid=17, bw=0.143),
         bark_post_oak=lambda n: bark(n, 2, 9, 4, 2.0, .24, 1.8, ['3f3830', '62584c', '857a6b', 'a3988a'], '1d1813', fibre=.35, flake=2, lichen=.18, depth=34, braid=11, bw=0.156),
         bark_cottonwood=lambda n: bark(n, 3, 7, 2, 1.7, .34, 1.5, ['4b443b', '736a5d', '9a9182', 'bab2a4'], '2a231c', fib=(60, 4), braid=8, bw=.10, fibre=.45, lichen=.10, depth=44),
         bark_loblolly=lambda n: bark(n, 4, 10, 6, 2.6, .10, 1.7, ['4a3a31', '6a5447', '84705f', '9b8b7d'], '2c2019', fib=(40, 20), fibre=.18, flake=4, lichen=.10, depth=32, hue=.7, fur=.72),

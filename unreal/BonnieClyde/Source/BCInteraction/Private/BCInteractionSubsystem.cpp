@@ -1,5 +1,6 @@
 #include "BCInteractionSubsystem.h"
 
+#include "Async/Async.h"
 #include "BCCarryActors.h"
 #include "BCCollision.h"
 #include "BCDataSubsystem.h"
@@ -25,6 +26,10 @@
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 
 DEFINE_LOG_CATEGORY(LogBCInteraction);
 
@@ -151,14 +156,26 @@ void UBCInteractionSubsystem::Tick(float DeltaTime)
 
 // ---------------------------------------------------------------- buildings
 
-void UBCInteractionSubsystem::LoadPlaces()
+/** On a worker thread while the world loads: nothing in here may touch an object of the engine. The file has 600,000 values, and is forgotten again at the end. */
+static FBCPlaceTables ReadPlaces(const FString& Path)
 {
-	UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
-	if (!Data)
+	FBCPlaceTables Out;
+	TArray<TSharedPtr<FJsonValue>> Rows;
 	{
-		return;
+		FString Text;
+		if (!FFileHelper::LoadFileToString(Text, *Path))
+		{
+			UE_LOG(LogBCInteraction, Warning, TEXT("No data file %s"), *Path);
+			return Out;
+		}
+		const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
+		if (!FJsonSerializer::Deserialize(Reader, Rows))
+		{
+			UE_LOG(LogBCInteraction, Error, TEXT("Bad JSON in %s: %s"), *Path, *Reader->GetErrorMessage());
+			return Out;
+		}
 	}
-	const TArray<TSharedPtr<FJsonValue>>& Rows = Data->GetBucket(TEXT("buildings"));
+	TArray<FBCPlace>& Places = Out.Places;
 	Places.Reserve(Rows.Num());
 	const auto Name = [](const TSharedPtr<FJsonObject>& Object, const TCHAR* Key)
 	{
@@ -176,9 +193,9 @@ void UBCInteractionSubsystem::LoadPlaces()
 		bool bValue = false;
 		return Object->TryGetBoolField(Key, bValue) && bValue;
 	};
-	const auto List = [](const TSharedPtr<FJsonObject>& Object, const TCHAR* Key, TArray<TSharedPtr<FJsonObject>>& Out)
+	const auto List = [](const TSharedPtr<FJsonObject>& Object, const TCHAR* Key, TArray<TSharedPtr<FJsonObject>>& Found)
 	{
-		Out.Reset();
+		Found.Reset();
 		const TArray<TSharedPtr<FJsonValue>>* Values = nullptr;
 		if (Object->TryGetArrayField(Key, Values) && Values)
 		{
@@ -186,7 +203,7 @@ void UBCInteractionSubsystem::LoadPlaces()
 			{
 				const TSharedPtr<FJsonObject>* Entry = nullptr;
 				// Rows that are no objects keep their place, so that numbers mean the same on every machine.
-				Out.Add(Value.IsValid() && Value->TryGetObject(Entry) && Entry ? *Entry : TSharedPtr<FJsonObject>(MakeShared<FJsonObject>()));
+				Found.Add(Value.IsValid() && Value->TryGetObject(Entry) && Entry ? *Entry : TSharedPtr<FJsonObject>(MakeShared<FJsonObject>()));
 			}
 		}
 	};
@@ -266,8 +283,8 @@ void UBCInteractionSubsystem::LoadPlaces()
 			Mark.Yaw = static_cast<float>(FRotator::NormalizeAxis(Place.Transform.Rotator().Yaw + Number(Part, TEXT("r"))));
 		}
 
-		PlaceIds.FindOrAdd(Place.BuildingId, Index);
-		PlaceIds.FindOrAdd(Place.Id, Index);
+		Out.PlaceIds.FindOrAdd(Place.BuildingId, Index);
+		Out.PlaceIds.FindOrAdd(Place.Id, Index);
 		// Yards reach a few metres past the walls.
 		const double Reach = Place.HalfSize.Size() + 1500.0;
 		const FVector Centre = Place.Transform.GetLocation();
@@ -277,12 +294,37 @@ void UBCInteractionSubsystem::LoadPlaces()
 		{
 			for (int32 Y = Low.Y; Y <= High.Y; ++Y)
 			{
-				Grid.FindOrAdd(FIntPoint(X, Y)).Add(Index);
+				Out.Grid.FindOrAdd(FIntPoint(X, Y)).Add(Index);
 			}
 		}
 	}
+	return Out;
+}
+
+void UBCInteractionSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+	if (GetWorld() && GetWorld()->IsGameWorld())
+	{
+		const FString Path = FPaths::ProjectContentDir() / TEXT("Data/buildings.json");
+		Reading = Async(EAsyncExecution::ThreadPool, [Path]() { return ReadPlaces(Path); });
+	}
+}
+
+void UBCInteractionSubsystem::LoadPlaces()
+{
+	if (!Reading.IsValid())
+	{
+		return;
+	}
+	// Normally finished long ago: loading the map takes longer.
+	FBCPlaceTables Tables = Reading.Consume();
+	Places = MoveTemp(Tables.Places);
+	PlaceIds = MoveTemp(Tables.PlaceIds);
+	Grid = MoveTemp(Tables.Grid);
 	UE_LOG(LogBCInteraction, Log, TEXT("%d buildings with doors and use points"), Places.Num());
 }
+
 
 const FBCPlace* UBCInteractionSubsystem::FindPlace(FName Id) const
 {

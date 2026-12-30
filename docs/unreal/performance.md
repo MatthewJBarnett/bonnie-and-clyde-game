@@ -129,6 +129,21 @@ If Ultra has room to spare, in this order: share drawn 62 to 67%, `r.Lumen.Refle
 ## 6. Network on the host
 About 40 KB/s for each guest in a chase, 200 KB/s for five. The processor is the limit: 110 people, 20 to 35 cars, five views; budget 1.5 ms. Replicated doors loaded in Dallas fell from 4,570 to 2,640.
 
+**Do six players cost six times as much?** Checked in the code, not measured.
+
+| Host work | With six places |
+|---|---|
+| People with a body | one total: 110 before optional ones are refused, 66 from the crowd, 38 staff, 26 officers. The crowd part is now shared equally; before, the fifth and sixth player got what was left |
+| Traffic | one total of 130, shared equally between separate places; no search for lanes when it is full |
+| Near bodies of houses, sight traces, planning, cover, routes | one budget per frame for all |
+| Bones for hits | grows: 60 m round each player, 150 m only round one who aims. Poses are recorded only with guests |
+| Paths | grows with the people, 35 m each instead of 65, none in cars; built on worker threads |
+| Parking places | one list for all, twice a second |
+| Law, life, robberies | loops over pawns at 1 to 5 times a second, so with the people, not the players |
+| Plants to bump into | **grows, without a budget**: open for the terrain author |
+| Loaded world, memory | **grows**: six surroundings on the host. The reason for 24 GB or more |
+| Cars with players | sent to all guests at any distance: at most six, about 30 updates a second each |
+
 ## 7. Measuring, ten minutes
 Needs `BC_World`, built with the new buildings. Use a `-game` window or a packaged build: the editor costs several ms and keeps its own graphics settings.
 1. Start alone as host. Charger in, other programs closed, window as large as the screen.

@@ -29,7 +29,7 @@ def tex_mat(name, tile, tint=(1, 1, 1), wet=False, rough=1.):
     bw = N.new('ShaderNodeRGBToBW'); L.new(mul.outputs[2], bw.inputs[0]); L.new(bw.outputs[0], nm.inputs['Height']); col, ro = mul.outputs[2], sep.outputs[1]
     if wet:  # water fills the low places: darker, smooth, flat
         nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = .45; nz.inputs['Detail'].default_value = 5; L.new(co.outputs['Object'], nz.inputs['Vector'])
-        rm = N.new('ShaderNodeMapRange'); rm.interpolation_type = 'SMOOTHSTEP'; rm.inputs[1].default_value = .47; rm.inputs[2].default_value = .56; L.new(nz.outputs[0], rm.inputs[0])
+        rm = N.new('ShaderNodeMapRange'); rm.interpolation_type = 'SMOOTHSTEP'; rm.inputs[1].default_value = .51; rm.inputs[2].default_value = .59; L.new(nz.outputs[0], rm.inputs[0])
         d = N.new('ShaderNodeMix'); d.data_type = 'RGBA'; d.blend_type = 'MULTIPLY'; d.inputs[0].default_value = 1; L.new(col, d.inputs[6]); d.inputs[7].default_value = (.42, .42, .44, 1); col = d.outputs[2]
         r = N.new('ShaderNodeMix'); L.new(rm.outputs[0], r.inputs[0]); r.inputs[2].default_value = .22; r.inputs[3].default_value = .03; ro = r.outputs[0]
         s = N.new('ShaderNodeMath'); s.operation = 'MULTIPLY_ADD'; L.new(rm.outputs[0], s.inputs[0]); s.inputs[1].default_value = -.33; s.inputs[2].default_value = .35; L.new(s.outputs[0], nm.inputs['Strength'])
@@ -201,6 +201,6 @@ def render(name):
     r = {'sun_altitude': alt, 'sun_azimuth_from_view': az, 'EV100': ev, 'luminance_percentiles_1_10_50_90_99_cd_m2': [round(float(v), 3) for v in pc], 'mean_log_luminance': round(float(np.exp(np.log(Y + 1e-4).mean())), 3),
          'points_cd_m2_and_colour': {'road_near': at((-1.5, 6, 0)), 'left_wall': at((-9.2, 24, 4.25)), 'right_wall': at((9.2, 24, 4.25)), 'white_ball': at((1.65, 4.03, .32), 2), 'grey_ball': at((2.1, 4.03, .32), 2), 'sky_12_degrees_up': at((0, 97.5, 22.9)), 'sky_horizon': at((0, 1500, 60))}}
     f = os.path.join(OUT, 'values.json'); d = json.load(open(f)) if os.path.exists(f) else {}; d[name] = r; d['units'] = 'cd/m2; exposure scale is 1 / (1.2 * 2^EV100), as in Unreal'; json.dump(d, open(f, 'w'), indent=1)
-    vs = s.view_settings; vs.view_transform = 'AgX'; vs.look = 'AgX - Medium High Contrast' if name != 'night' else 'AgX - Base Contrast'; vs.exposure = math.log2(LM / (1.2 * 2 ** ev)); s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.quality = 92; s.render.image_settings.color_mode = 'RGB'
+    vs = s.view_settings; vs.view_transform = 'AgX'; vs.look = 'AgX - Medium High Contrast' if name != 'night' else 'AgX - Base Contrast'; vs.exposure = math.log2(LM / (1.2 * 2 ** ev)); vs.use_white_balance = True; vs.white_balance_temperature = 4700 if name == 'night' else 6500; s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.quality = 92; s.render.image_settings.color_mode = 'RGB'
     p = os.path.join(TMP if FAST else OUT, name + '.jpg'); im.save_render(p, scene=s); print('WROTE', p, json.dumps(r['points_cd_m2_and_colour']))
 for n in [a for a in sys.argv[1:] if a in SHOTS]: scene(n); render(n)

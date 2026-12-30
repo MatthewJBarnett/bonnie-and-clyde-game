@@ -1,6 +1,6 @@
 """People, hands, clothes, beasts, machines and scenery for the printed matter, as strong poster shapes. A head is 100 units tall, centred on 0,0."""
 from print_kit import *
-def head(c, x, y, k, skin='skin', hair='soot', style='slick', turn=0, brow=0, eyes='open', mouth='smile', nose=1, mou=None, beard=None, jowl=0, chin=0, hat=None, hatc='slate', hatb='soot', old=0, r=0, ear=True, neck=True, specs=False, lips=None, fx=False, cheek=.35, wide=1., teeth=None, hy=0):
+def head(c, x, y, k, skin='skin', hair='soot', style='slick', turn=0, brow=0, eyes='open', mouth='smile', nose=1, mou=None, beard=None, jowl=0, chin=0, hat=None, hatc='slate', hatb='soot', old=0, r=0, ear=True, neck=False, specs=False, lips=None, fx=False, cheek=.35, wide=1., teeth=None, hy=0):
     """turn -1..1 looks left..right; brow >0 raised, <0 stern; jowl, chin widen and lengthen."""
     S, H = dk(skin, .32), lt(skin, .45); I = dk(skin, .78); L = lips or dk(mix(skin, 'vermilion', .55), .15); t = turn * 9; J = 27 + jowl * 9; Q = 50 + chin * 12
     with c.at(x, y, k, r, fx) as c:
@@ -76,13 +76,14 @@ def hats(c, hat, col, band='soot', t=0, y=0):
         elif hat == 'cloche': c.shape('-41,-8! -42,-40 -26,-64 0,-68 26,-64 42,-40 41,-8! 34,-20 0,-27 -34,-20', col, s, h, d=(-5, -4), b=3); c.fill('-41,-12! -42,-24 0,-36 42,-24 41,-12! 0,-24', band)
         elif hat == 'crown': c.shape('-34,-34! -42,-70! -20,-50! 0,-80! 20,-50! 42,-70! 34,-34! 0,-40', 'gilt', dk('gilt'), lt('gilt', .6)); [c.fill(ell(u, v, 3.4), 'vermilion') for u, v in ((-42, -71), (0, -81), (42, -71))]
         elif hat == 'beret': c.shape('-40,-30! -52,-46 -30,-64 4,-66 38,-56 40,-34! 0,-40', col, s, h, d=(-4, -4), b=2.5); c.line('2,-66 4,-72', col, 3)
-        elif hat == 'helmet': c.shape('-40,6! -40,-40 -22,-62 0,-65 22,-62 40,-40 40,6! 32,-18 20,-34 -20,-34 -32,-18', col, s, h, d=(-5, -4), b=3); [c.shape(ell(g * 14, -46, 12, 9), 'sky', 'cobalt', 'white', b=2) or c.line(ell(g * 14, -46, 12, 9), 'gilt', 2.4) for g in (-1, 1)]
+        elif hat == 'helmet': c.shape('-40,6! -40,-40 -22,-62 0,-65 22,-62 40,-40 40,6! 32,-18 20,-34 -20,-34 -32,-18', col, s, h, d=(-5, -4), b=3); [c.shape(ell(g * 14, -46, 12, 9), 'sky', 'cobalt', 'white', b=2) and c.line(ell(g * 14, -46, 12, 9), 'gilt', 2.4) for g in (-1, 1)]
         elif hat == 'sheet': pass
-def bust(c, x, y, k, coat='slate', shirt='white', tie='vermilion', kind='suit', w=1., r=0, lapel=None):
+def bust(c, x, y, k, coat='slate', shirt='white', tie='vermilion', kind='suit', w=1., r=0, lapel=None, skin='skin'):
     """Shoulders under a head of the same x, y, k."""
     s, h = dk(coat, .38), lt(coat, .18); W = 78 * w
     with c.at(x, y, k, r) as c:
-        if kind == 'gown': c.shape('-20,62 20,62 40,72 62,92 66,190! -66,190! -62,92 -40,72', 'skin', dk('skin', .3), d=(-8, -4), b=5); c.shape('-62,118! -30,122 0,132 30,122 62,118! 74,190! -74,190!', coat, s, h, d=(-9, -4), b=5); c.line('-52,116! -34,76', coat, 5); c.line('52,116! 34,76', coat, 5); return
+        c.shape('-17,14! 17,14! 18,60 22,84! -22,84! -18,60', skin, dk(skin, .34), d=(-9, -9), b=3)
+        if kind == 'gown': c.shape('-20,62 20,62 40,72 62,92 66,190! -66,190! -62,92 -40,72', skin, dk(skin, .3), d=(-8, -4), b=5); c.shape('-62,118! -30,122 0,132 30,122 62,118! 74,190! -74,190!', coat, s, h, d=(-9, -4), b=5); c.line('-52,116! -34,76', coat, 5); c.line('52,116! 34,76', coat, 5); return
         c.shape(f'-24,60! 24,60! {W * .72},76 {W},104 {W * 1.07},190! {-W * 1.07},190! {-W},104 {-W * .72},76', coat, s, h, d=(-10, -5), b=5)
         if kind in ('suit', 'tux', 'white', 'uniform', 'ermine'):
             c.fill('-20,58! 20,58! 13,82! 0,132! -13,82!', shirt); c.soft('4,60! 20,58! 13,82! 3,126!', dk(shirt, .25), 2)
@@ -93,7 +94,7 @@ def bust(c, x, y, k, coat='slate', shirt='white', tie='vermilion', kind='suit', 
             c.fill(ell(0, 158, 3), s)
         elif kind == 'apron': c.fill('-20,58! 20,58! 13,80! -13,80!', dk(coat, .15)); c.shape('-34,96! 34,96! 54,190! -54,190!', shirt, dk(shirt, .25), b=3); [c.line(f'{g * 33},97 {g * 24},64', shirt, 6) for g in (-1, 1)]
         elif kind == 'overall': c.shape('-34,104! 34,104! 48,190! -48,190!', tie, dk(tie), lt(tie), b=3); [c.line(f'{g * 30},108 {g * 32},70', tie, 8) for g in (-1, 1)]; [c.shape(ell(g * 29, 110, 4), 'gilt', dk('gilt')) for g in (-1, 1)]; [c.shape(f'{g * 19},57! {g * 26},66! {g * 11},82! 0,68!', dk(coat, .12), s) for g in (-1, 1)]
-        elif kind == 'dress': c.shape('-22,60! 22,60! 0,98!', 'skin', dk('skin', .3), d=(-5, -4), b=2); [c.shape(f'{g * 21},56! {g * 34},72! {g * 24},92! 0,104!', shirt, dk(shirt, .2), b=1.5) for g in (-1, 1)]
+        elif kind == 'dress': c.shape('-22,60! 22,60! 0,98!', skin, dk(skin, .3), d=(-5, -4), b=2); [c.shape(f'{g * 21},56! {g * 34},72! {g * 24},92! 0,104!', shirt, dk(shirt, .2), b=1.5) for g in (-1, 1)]
 def hand(c, x, y, k=1, r=0, pose='point', skin='skin', cuff=None, sleeve=None, fx=False, ln=True):
     """A right hand, wrist at 0,0, reaching to +x, about 100 long. cuff/sleeve colours draw an arm back to -x."""
     S, H, I = dk(skin, .3), lt(skin, .4), dk(skin, .62)
@@ -141,19 +142,19 @@ def pig(c, col='salmon', face=True): # front three-quarter bust
 def goose(c, sleep=True):
     c.shape('-52,14 -34,-14 -4,-20 26,-14 58,-24! 48,6 28,24 -8,30 -38,26', 'white', '#a9b3bd', None, d=(-4, -7), b=5); c.shape('-22,-2 6,-14 34,-10 50,-16! 34,8 6,14 -16,10', '#e9e8e2', '#9aa5b0', 'white', d=(-3, -4), b=3)
     for i in range(4): c.line(f'{-8 + i * 11},{7 - i} {4 + i * 11},{4 - i * 2} {12 + i * 10},{-6 - i * 2}', '#8b97a3', 1.2)
-    c.shape(limb('-38,10 -58,-6 -52,-30 -34,-34 -20,-26', [26, 17, 14, 15, 15]), 'white', '#a9b3bd', None, d=(-3, -4), b=3); c.shape('-20,-33! -4,-23 -2,-17 -20,-20!', 'orange', dk('orange')); c.line('-27,-28 -22,-26 -18,-28', 'soot', 1.8)
+    c.shape(limb('-36,8 -50,-6 -44,-24 -30,-28 -18,-24', [28, 20, 17, 18, 17]), 'white', '#a9b3bd', None, d=(-3, -4), b=3); c.shape('-18,-32! 2,-20 2,-13 -18,-17!', 'orange', dk('orange')); c.line('-27,-27 -22,-25 -18,-27', 'soot', 1.8)
 def hen(c, col='vermilion', look='down'):
     c.shape('-60,-40! -42,-20 -24,-14 0,-20 16,-40 34,-46 42,-30 40,0 26,26 -4,36 -32,26 -48,2', col, dk(col, .4), lt(col, .3), d=(-6, -6), b=5); [c.shape(f'{-56 + i * 5},{-38 - i * 9}! {-30 + i * 3},{-22 - i * 3} {-26 + i * 5},{-6} {-46 + i * 4},{-14 - i * 3}', dk(col, .12 + .1 * i), dk(col, .5), b=2) for i in range(3)]
     c.shape('-26,-6 2,-12 20,0 6,18 -16,16! -30,8', dk(col, .15), dk(col, .55), lt(col, .3), d=(-3, -4), b=3)
     with c.at(38, -44, 1, 38 if look == 'down' else 0) as c:
         c.shape(ell(0, 0, 15, 13), col, dk(col), lt(col)); c.shape('-8,-10! -12,-26 -4,-20 0,-30 5,-20 12,-24 9,-8!', '#a3150f', None, 'vermilion'); c.shape('13,-3! 27,2! 13,6!', 'lemon', dk('lemon')); c.shape('8,8 14,18 8,24 4,14', '#a3150f'); c.fill(ell(4, -3, 5.4), 'white'); c.fill(ell(6, -2, 2.4), 'soot')
-    [c.line(f'{g * 9 - 4},34 {g * 9 - 4},50', 'mustard', 3) or c.line(f'{g * 9 - 13},53! {g * 9 - 4},49! {g * 9 + 6},53!', 'mustard', 2.6) for g in (-1, 1)]
+    [c.line(f'{g * 9 - 4},34 {g * 9 - 4},50', 'mustard', 3) and c.line(f'{g * 9 - 13},53! {g * 9 - 4},49! {g * 9 + 6},53!', 'mustard', 2.6) for g in (-1, 1)]
 def mule_rear(c, col='tobacco'):
     for g in (-1, 1): c.shape(limb(f'{g * 24},10 {g * 26},50 {g * 23},76 {g * 25},108', [34, 22, 12, 15]), col, dk(col, .5), lt(col, .25), d=(-4, 0), b=3); c.shape(f'{g * 25 - 9},106! {g * 25 + 9},106! {g * 25 + 12},122! {g * 25 - 12},122!', 'soot', None, 'slate')
     c.shape('0,-52 34,-44 48,-14 44,22 24,38 0,30 -24,38 -44,22 -48,-14 -34,-44', col, dk(col, .5), lt(col, .35), d=(-8, -6), b=6); c.soft('-2,-30! 2,-30! 5,34! -5,34!', dk(col, .6), 3); c.shape(limb('0,-44 -3,0 4,38 -8,78', [10, 9, 12, 16]), dk(col, .35), dk(col, .7), lt(col, .1), b=2); c.shape(limb('-6,56 -9,80 -3,100', [16, 20, 4]), 'soot', None, 'slate')
     with c.at(30, -62, .9, 8) as c: # looking back over its hip
         for g in (-1, 1): c.shape(f'{g * 8},-20! {g * 12},-50 {g * 22},-72! {g * 27},-48 {g * 18},-16!', col, dk(col, .5), lt(col, .2)); c.fill(f'{g * 13},-24 {g * 18},-46 {g * 21},-60 {g * 21},-40', dk(col, .45))
-        c.shape('-20,-20 0,-28 20,-20 20,0 13,28 0,38 -13,28 -20,0', col, dk(col, .5), lt(col, .3), d=(-5, -4), b=4); c.shape('-13,20 0,16 13,20 14,34 0,42 -14,34', '#d8c4a0', dk('#d8c4a0')); [c.fill(ell(g * 6, 29, 2.4, 3), 'soot') for g in (-1, 1)]; [c.fill(ell(g * 13, -4, 4, 3), 'white') or c.fill(ell(g * 13 - 2, -4, 2.3), 'soot') or c.line(f'{g * 13 - 6},-7 {g * 13 + 6},-7', 'soot', 2) for g in (-1, 1)]
+        c.shape('-20,-20 0,-28 20,-20 20,0 13,28 0,38 -13,28 -20,0', col, dk(col, .5), lt(col, .3), d=(-5, -4), b=4); c.shape('-13,20 0,16 13,20 14,34 0,42 -14,34', '#d8c4a0', dk('#d8c4a0')); [c.fill(ell(g * 6, 29, 2.4, 3), 'soot') for g in (-1, 1)]; [c.fill(ell(g * 13, -4, 4, 3), 'white') and c.fill(ell(g * 13 - 2, -4, 2.3), 'soot') and c.line(f'{g * 13 - 6},-7 {g * 13 + 6},-7', 'soot', 2) for g in (-1, 1)]
 def dog(c, col='tobacco', hat=None, paw=False, star_=False):
     """A patient dog, seated, from the front; head at about 0,-40."""
     w = 'cream'
@@ -173,7 +174,7 @@ def cow(c, col='white', patch='soot', eyes='closed'):
     for g in (-1, 1): (c.line(f'{g * 15 - 6},-8 {g * 15},-4 {g * 15 + 6},-8', 'tin' if g < 0 else 'soot', 2.4) if eyes == 'closed' else (c.fill(ell(g * 15, -8, 5, 4), 'white'), c.fill(ell(g * 15 + 2, -8, 2.6), 'soot')))
 def horse(c, col='chocolate'):
     for g in (-1, 1): c.shape(f'{g * 6},-52! {g * 14},-76 {g * 20},-50!', col, dk(col))
-    c.shape('-20,-52 0,-58 20,-52 22,-28 14,20 16,36 0,46 -16,36 -14,20 -22,-28', col, dk(col, .5), lt(col, .3), d=(-6, -2), b=4); c.fill('0,-46 5,-30 3,10 0,18 -3,10 -5,-30', 'cream'); [c.fill(ell(g * 14, -26, 3.6, 4), 'soot') or c.fill(ell(g * 14 - 1, -27, 1), 'white') or c.fill(ell(g * 8, 32, 2.6, 3.6), 'soot') for g in (-1, 1)]; c.shape('-9,-60 0,-66 9,-60 6,-40 0,-30 -7,-42', 'soot')
+    c.shape('-20,-52 0,-58 20,-52 22,-28 14,20 16,36 0,46 -16,36 -14,20 -22,-28', col, dk(col, .5), lt(col, .3), d=(-6, -2), b=4); c.fill('0,-46 5,-30 3,10 0,18 -3,10 -5,-30', 'cream'); [c.fill(ell(g * 14, -26, 3.6, 4), 'soot') and c.fill(ell(g * 14 - 1, -27, 1), 'white') and c.fill(ell(g * 8, 32, 2.6, 3.6), 'soot') for g in (-1, 1)]; c.shape('-9,-60 0,-66 9,-60 6,-40 0,-30 -7,-42', 'soot')
 def lizard(c, col='sage', up=False):
     if up:
         c.shape(limb('4,40 26,46 46,34 58,40', [16, 12, 7, 2]), col, dk(col), lt(col)); c.shape(limb('0,42 -4,14 2,-14', [28, 26, 18]), col, dk(col, .5), lt(col, .3), b=3); c.fill('-9,40 -10,14 -4,-8 2,12 0,38', 'cream', .8); c.shape('-6,-16 -14,-30 0,-42 16,-38 34,-26 30,-18 10,-14', col, dk(col, .5), lt(col, .3), b=2.5); c.line('8,-20 20,-20 31,-24', 'soot', 1.4); c.fill(ell(8, -34, 5), 'lemon'); c.fill(ell(9, -34, 1.4, 4), 'soot')
@@ -181,14 +182,14 @@ def lizard(c, col='sage', up=False):
         c.shape(limb('-6,4 -20,12 -28,-2', [8, 7, 6]), col, dk(col)); c.shape(limb('6,0 22,4 32,-6', [8, 7, 6]), col, dk(col))
     else:
         c.shape(limb('30,14 52,10 72,16 84,8', [14, 9, 5, 2]), col, dk(col), lt(col)); c.shape(limb('-34,12 0,8 34,14', [18, 28, 16]), col, dk(col, .5), None, b=3); c.fill('-32,5 0,-5 30,8 0,12', 'cream', .85); c.shape('-30,2 -48,2 -66,14 -60,22 -36,22', col, dk(col), lt(col), b=2); c.line('-50,8! -44,14!', 'soot', 1.8); c.line('-44,8! -50,14!', 'soot', 1.8); c.shape(limb('-62,17 -72,22 -70,28', [4, 3, 2]), 'vermilion')
-        for x in (-18, 20): [c.shape(limb(f'{x + g * 4},2 {x + g * 10},-12 {x + g * 4},-22', [8, 6, 5]), col, dk(col), lt(col)) or [c.line(f'{x + g * 4},-22 {x + g * 4 + i * 5},-30', col, 2) for i in (-1, 0, 1)] for g in (-1, 1)]
+        for x in (-18, 20): [c.shape(limb(f'{x + g * 4},2 {x + g * 10},-12 {x + g * 4},-22', [8, 6, 5]), col, dk(col), lt(col)) and [c.line(f'{x + g * 4},-22 {x + g * 4 + i * 5},-30', col, 2) for i in (-1, 0, 1)] for g in (-1, 1)]
 def steer(c, col='rust'):
     c.shape('-60,-20 -30,-34 20,-30 52,-26 60,-4 54,18 20,22 -30,20 -58,10', col, dk(col, .5), lt(col, .3), d=(-5, -6), b=5)
     for x, a in ((-50, -14), (-34, -2), (38, 6), (50, 18)): c.shape(limb(f'{x},10 {x + a * .4},34 {x + a},56', [18, 11, 8]), col, dk(col, .5), lt(col, .2)); c.fill(box(x + a - 5, 54, 11, 7, 2), 'soot')
     with c.at(-72, -18, .62, -18) as c: cow(c, col, 'cream', 'open')
     c.shape(limb('58,-14 76,-26 82,-6 76,14', [6, 4, 4, 7]), col, dk(col))
 def gopher(c):
-    col = 'tobacco'; c.shape('-24,60! -28,10 -22,-20 0,-34 22,-20 28,10 24,60!', col, dk(col, .45), lt(col, .3), d=(-6, -4), b=5); c.fill('-13,56 -15,18 0,2 15,18 13,56', 'cream'); [c.shape(ell(g * 17, -32, 6), col, dk(col)) for g in (-1, 1)]; c.soft(ell(0, -4, 18, 8), 'cream', 4); [c.fill(ell(g * 9, -16, 3.6, 4.4), 'soot') or c.fill(ell(g * 9 - 1, -17.5, 1.2), 'white') for g in (-1, 1)]; c.shape(ell(0, -7, 4.5, 3.4), 'soot'); c.fill(box(-5, 0, 4.6, 9, 1), 'white'); c.fill(box(.4, 0, 4.6, 9, 1), 'white'); c.line('-10,-1 0,1 10,-1', dk(col, .6), 1.4)
+    col = 'tobacco'; c.shape('-24,60! -28,10 -22,-20 0,-34 22,-20 28,10 24,60!', col, dk(col, .45), lt(col, .3), d=(-6, -4), b=5); c.fill('-13,56 -15,18 0,2 15,18 13,56', 'cream'); [c.shape(ell(g * 17, -32, 6), col, dk(col)) for g in (-1, 1)]; c.soft(ell(0, -4, 18, 8), 'cream', 4); [c.fill(ell(g * 9, -16, 3.6, 4.4), 'soot') and c.fill(ell(g * 9 - 1, -17.5, 1.2), 'white') for g in (-1, 1)]; c.shape(ell(0, -7, 4.5, 3.4), 'soot'); c.fill(box(-5, 0, 4.6, 9, 1), 'white'); c.fill(box(.4, 0, 4.6, 9, 1), 'white'); c.line('-10,-1 0,1 10,-1', dk(col, .6), 1.4)
 # ------------------------------------------------------------------ machines and things
 def wheel(c, x, y, r, col='cream', spokes=12, tyre='#191614'):
     c.fill(ell(x, y, r), tyre); c.line(ell(x, y, r * .92), '#4a453f', r * .04); c.fill(ell(x, y, r * .66), dk(col, .55)); [c.line(poly([(x, y), (x + r * .64 * math.cos(6.283 * i / spokes), y + r * .64 * math.sin(6.283 * i / spokes))]), col, r * .07) for i in range(spokes)]; c.line(ell(x, y, r * .64), col, r * .09); c.shape(ell(x, y, r * .2), col, dk(col), lt(col), d=(-r * .05, -r * .05), b=r * .04)

@@ -201,6 +201,9 @@ def engrave(im, pitch=7, c='soot', ang=35, wob=.5, cross=True, gamma=1., s=3):
 def halftone(im, pitch=6, c='soot', ang=45, gamma=.9):
     L = np.clip(lum(im) ** gamma * .96 + .02, 0, 1); h, w = L.shape; v, u = np.mgrid[0:h, 0:w].astype(np.float32); a = math.radians(ang); x = (u * math.cos(a) + v * math.sin(a)) * math.pi / pitch; y = (v * math.cos(a) - u * math.sin(a)) * math.pi / pitch; t = (np.cos(x * 2) + np.cos(y * 2)) / 4 + .5; return ink(ss(-.12, .12, t - L), c)
 def _paint(x, m, c, k=1.): c = INK.get(c, c); q = np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], np.float32); m = (m * k)[..., None]; x[..., :3] = x[..., :3] * (1 - m) + q * m
+def litho(im, n=7, g=1., s=1):
+    """Soft shading turned into the grain of a litho stone: few tones, broken by crayon texture."""
+    a = np.asarray(im.convert('RGB')).astype(np.float32); h, w = a.shape[:2]; q = 255 / n; z = (np.random.default_rng(s).random((h, w)).astype(np.float32) + np.clip(noise(h, w, 4, s) * .28 + .5, 0, 1)) / 2; L = a @ np.array([.3, .59, .11], np.float32); t = (np.floor(L / q + (z - .5) * 1.5 * g + .5) * q - L) * .62; return Image.fromarray(np.clip(a + t[..., None], 0, 255).astype(np.uint8))
 def print_wear(im, s=0, paper='#efe4c8', fade=.12, grain=.05, stain=.3, folds=0, miss=1.5, crease=.4, edge=.5, dirt=.2):
     """Ink on paper that has hung up a while: plates out of register, thin ink, yellowed edges, folds, water marks."""
     s = seed(s); r = np.random.default_rng(s); im = im.convert('RGBA'); bg = Image.new('RGBA', im.size, paper); bg.alpha_composite(im); x = np.asarray(bg).astype(np.float32); h, w = x.shape[:2]; P = x[..., :3]; pp = np.array([int(paper[i:i + 2], 16) for i in (1, 3, 5)], np.float32)

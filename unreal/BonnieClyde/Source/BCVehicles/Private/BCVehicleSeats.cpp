@@ -13,6 +13,9 @@
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
+#if UE_WITH_IRIS
+#include "Net/Iris/ReplicationSystem/ReplicationSystemUtil.h"
+#endif
 
 namespace
 {
@@ -226,10 +229,41 @@ void ABCVehicle::SetPhase(int32 Seat, EBCSeatPhase Phase)
 	Seats[Seat].Since = ServerNow();
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Seats, this);
 	WakeNet();
-	// Players are relevant to each other everywhere, so their car should be seen from as far as possible. Iris allows at most 1.5 km.
-	const bool bPlayer = Seats.ContainsByPredicate([](const FBCSeatState& Item) { return IsHuman(Item.Occupant); });
-	SetNetCullDistanceSquared(FMath::Square(bPlayer ? 150000.f : UBCVehicleSettings::Get().CullDistance));
+	FollowRiders();
 	ForceNetUpdate();
+}
+
+void ABCVehicle::FollowRiders()
+{
+	// Players are relevant to each other everywhere, and somebody who sits in a car that does not exist on a guest's machine would stay
+	// behind in the road there. Iris cannot see further than 1.5 km, so the car goes wherever its riders go: it is sent as their dependent.
+	TArray<TWeakObjectPtr<APawn>> Now;
+	for (const FBCSeatState& Item : Seats)
+	{
+		if (IsValid(Item.Occupant) && Item.Occupant->bAlwaysRelevant)
+		{
+			Now.AddUnique(TWeakObjectPtr<APawn>(Item.Occupant.Get()));
+		}
+	}
+#if UE_WITH_IRIS
+	for (const TWeakObjectPtr<APawn>& Rider : Riders)
+	{
+		if (Rider.IsValid() && !Now.Contains(Rider))
+		{
+			UE::Net::FReplicationSystemUtil::RemoveDependentActor(Rider.Get(), this);
+		}
+	}
+	for (const TWeakObjectPtr<APawn>& Rider : Now)
+	{
+		if (!Riders.Contains(Rider))
+		{
+			UE::Net::FReplicationSystemUtil::AddDependentActor(Rider.Get(), this);
+		}
+	}
+#endif
+	// As far as the distance filter goes, for the moment in which a rider gets out.
+	SetNetCullDistanceSquared(FMath::Square(Now.Num() > 0 ? 150000.f : UBCVehicleSettings::Get().CullDistance));
+	Riders = MoveTemp(Now);
 }
 
 bool ABCVehicle::CanUse(const APawn* Pawn) const

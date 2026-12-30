@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Async/Future.h"
 #include "CollisionQueryParams.h"
 #include "CoreMinimal.h"
 #include "Interfaces/BCInteractionInterface.h"
@@ -17,6 +18,15 @@ class UStaticMeshComponent;
 
 BCINTERACTION_API DECLARE_LOG_CATEGORY_EXTERN(LogBCInteraction, Log, All);
 
+/** What is read from buildings.json. */
+struct FBCPlaceTables
+{
+	TArray<FBCPlace> Places;
+	TMap<FName, int32> PlaceIds;
+	/** Squares of 50 m. */
+	TMap<FIntPoint, TArray<int32>> Grid;
+};
+
 /** The one implementation of the service: building data, doors, what can be done with a target, and carrying. Runs on every machine. */
 UCLASS()
 class BCINTERACTION_API UBCInteractionSubsystem : public UBCInteractionServiceBase
@@ -25,6 +35,7 @@ class BCINTERACTION_API UBCInteractionSubsystem : public UBCInteractionServiceBa
 
 public:
 	// ---- UWorldSubsystem
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 	virtual void Deinitialize() override;
 	virtual void Tick(float DeltaTime) override;
@@ -113,6 +124,8 @@ private:
 	const FBCPlace* PlaceOf(uint32 Fixture) const;
 	ABCSeatAnchor* FindSeat(uint32 Fixture) const;
 
+	/** Begun when the world is made, picked up when play begins. */
+	TFuture<FBCPlaceTables> Reading;
 	TArray<FBCPlace> Places;
 	TMap<FName, int32> PlaceIds;
 	/** Squares of 50 m. */

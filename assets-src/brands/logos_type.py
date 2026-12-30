@@ -358,7 +358,7 @@ def line(text, style='gothic', track=0., **over):
         sl = S.get('slant', 0); f = lambda P: np.c_[P[:, 0] + x + sl * P[:, 1], P[:, 1] + dy]; out.append(([f(p) for p in pos], [f(p) for p in neg])); prev = ('g', R, x); xr = x + max(np.max(R), w * .3); x = xr
     lo = min((p[:, 1].min() for g in out for p in g[0]), default=0); hi = max((p[:, 1].max() for g in out for p in g[0]), default=1); w = max((p[:, 0].max() for g in out for p in g[0]), default=.1); return Line(out, w, lo, hi)
 def _script(text, style, track, thick=None, thin=None, slant=None, **_):
-    sp = style == 'spencerian'; thick = thick or (.105 if sp else .135); thin = thin or (.022 if sp else .06); slant = slant if slant is not None else (.62 if sp else .36); x = 0.; out = []; wide = 1.12 if sp else 1.
+    sp = style == 'spencerian'; thick = thick or (.125 if sp else .155); thin = thin or (.032 if sp else .07); slant = slant if slant is not None else (.62 if sp else .36); x = 0.; out = []; wide = 1.12 if sp else 1.
     prev = ''
     for i, c in enumerate(text):
         if c == ' ': x += .34; prev = ''; continue

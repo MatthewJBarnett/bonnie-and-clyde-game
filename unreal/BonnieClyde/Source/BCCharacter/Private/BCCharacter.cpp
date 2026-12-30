@@ -1352,6 +1352,11 @@ void ABCCharacter::ResolveSeat()
 		ActiveSeat = Seat;
 		return;
 	}
+	if (bSeatApplied && !HasAuthority() && Seat == FBCSeat())
+	{
+		// The car vanished here while they sat in it, and they got out before it came back: nothing changed that would have told us.
+		ApplySeat();
+	}
 	AActor* Parent = GetAttachParentActor();
 	const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(Parent);
 	const int32 Index = Vehicle ? Vehicle->FindSeatOf(this) : INDEX_NONE;

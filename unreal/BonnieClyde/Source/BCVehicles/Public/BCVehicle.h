@@ -214,6 +214,8 @@ private:
 	void ClearSeat(int32 Seat, bool bAnimate);
 	void EjectAll();
 	void SetPhase(int32 Seat, EBCSeatPhase Phase);
+	/** Server: guests who are told about a rider are told about this car. */
+	void FollowRiders();
 	void TakeWheel(APawn* Pawn);
 	float ServerNow() const;
 	static float StyleMod(const APawn* Pawn, FName Key);
@@ -237,6 +239,9 @@ private:
 	int32 NearestWheel(const FVector& Local, float MaxDistance) const;
 	AActor* DriverActor() const;
 	void Announce(const TCHAR* Tag, AActor* Who, AActor* What, FName Name = NAME_None, float Amount = 0.f) const;
+
+	/** Server: people who are relevant everywhere and sit here, and so take the car along. */
+	TArray<TWeakObjectPtr<APawn>> Riders;
 
 	bool bModelReady = false;
 	FName BuiltModel;

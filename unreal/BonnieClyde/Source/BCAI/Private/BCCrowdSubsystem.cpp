@@ -992,6 +992,8 @@ void UBCCrowdSubsystem::UpdatePromotions()
 	TArray<FBCAIPlayer> Players;
 	People->GetPlayers(Players);
 	int32 Total = People->CountFromCrowd();
+	// With six players the total is less than six full shares: everybody gets the same, not the first ones everything.
+	const int32 Share = FMath::Min(Settings.PromotedPerPlayer, Settings.PromotedTotal / FMath::Max(1, Players.Num()));
 	for (const FBCAIPlayer& Player : Players)
 	{
 		// Look ahead of a moving player.
@@ -1004,7 +1006,7 @@ void UBCCrowdSubsystem::UpdatePromotions()
 		int32 Spawned = 0;
 		for (const int32 Person : Near)
 		{
-			if (Mine >= Settings.PromotedPerPlayer || Total >= Settings.PromotedTotal || Spawned >= 3 || !People->HasRoom())
+			if (Mine >= Share || Total >= Settings.PromotedTotal || Spawned >= 3 || !People->HasRoom())
 			{
 				break;
 			}

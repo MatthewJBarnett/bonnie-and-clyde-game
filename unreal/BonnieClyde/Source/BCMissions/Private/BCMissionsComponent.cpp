@@ -116,8 +116,8 @@ void UBCMissionsComponent::BeginPlay()
 	const FBCMissionDef* Only = bSlice ? GetLibrary().Find(BCTestMap::GetSliceMission()) : nullptr;
 	if (ABCGameState* State = Only ? GetWorld()->GetGameState<ABCGameState>() : nullptr)
 	{
-		// A Monday on which it can be had, at the hour it is written for.
-		const int32 First = FMath::Max(Only->AfterDay, 0);
+		// A Monday on which it can be had, a week late because the first one for Grapevine is the Fourth of July, at the hour it is written for.
+		const int32 First = FMath::Max(Only->AfterDay, 0) + 7;
 		State->SetClock(First + (6 - First % 7 + 7) % 7, Only->Setup.Hour >= 0.f ? Only->Setup.Hour : 9.f);
 		UE_LOG(LogBC, Display, TEXT("Slice: %s is offered by %s. The marker shows where."), *Only->Id.ToString(), *Only->GiverName);
 	}

@@ -19,12 +19,17 @@ def hexc(h): h = h.lstrip('#'); return A([int(h[i:i + 2], 16) for i in (0, 2, 4)
 def lum(c): return float(c @ [.3, .59, .11])
 def inks(colors):
     """Six inks from the two or three of the brand."""
-    c = [hexc(x) for x in colors]; g, l = c[0], c[1]; a = c[2] if len(c) > 2 else g * .42 + l * .58
-    if len(c) > 2 and abs(lum(a) - lum(g)) < 22: a = a * .7 + l * .3
+    c = [hexc(x) for x in colors]; g, l = c[0], c[1]
+    for _ in range(14):  # these two inks would not be readable together: darken one, lighten the other
+        if abs(lum(g) - lum(l)) >= 92: break
+        if lum(l) > lum(g): l = l + (255 - l) * .12; g = g * .95
+        else: l = l * .88; g = g + (255 - g) * .06
+    a = c[2] if len(c) > 2 else g * .42 + l * .58
+    if len(c) > 2 and abs(lum(a) - lum(g)) < 34: a = a * .7 + l * .3
     return [g, l, a, g * .52, g * .55 + l * .45]
 PICS = {}
 class Board:
-    def __init__(s, w, h, ss=3, ink=9): s.w, s.h, s.ss = w, h, ss; s.im = Image.new('L', (w * ss, h * ss), ink); s.d = ImageDraw.Draw(s.im)
+    def __init__(s, w, h, ss=3, ink=9): s.w, s.h, s.ss = w, h, ss; s.pale = False; s.im = Image.new('L', (w * ss, h * ss), ink); s.d = ImageDraw.Draw(s.im)
     def poly(s, P, ink): s.d.polygon([(float(x) * s.ss, float(y) * s.ss) for x, y in P], fill=ink)
     def stroke(s, Q, W, ink, closed=False, round_=True):
         Q = A(Q, float); W = np.full(len(Q), W) if np.isscalar(W) else W
@@ -80,6 +85,7 @@ class Board:
                 elif '>' in r: a, b = r.split('>'); sw2.update({int(i): sw.get(int(j), int(j)) for i, j in zip(a, b)})
                 else: rot = math.radians(float(r))
             z = sz / 100; ca, sa = math.cos(rot) * z, math.sin(rot) * z; L = A([[ca * fl, -sa, 0], [sa * fl, ca, 0], [0, 0, 1.]]); L[:2, 2] = A([x, y]) - L[:2, :2] @ [50, 50]
+            if s.pale and name + '_l' in PICS: name += '_l'
             if name not in PICS: raise KeyError('picture ' + name)
             return s.pic(PICS[name], M @ L, sw2)
         o, ink = c[0], int(c[1]); ink = sw.get(ink, ink); q = c[2:].split(); tr = lambda P: A(P, float) @ M[:, :2].T + M[:, 2]; pts = lambda v: [[float(z) for z in p.split(',')] for p in v]

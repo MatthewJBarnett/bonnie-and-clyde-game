@@ -231,9 +231,9 @@ void FBCEconomyContent::Load(UBCDataSubsystem& Data)
 		{
 			const auto Stacks = [&Row](const TCHAR* Key, TArray<FBCItemStack>& Out)
 			{
-				if (const FJsonObject* Items = JChild(Row, Key))
+				if (const FJsonObject* Parts = JChild(Row, Key))
 				{
-					for (const auto& Pair : Items->Values)
+					for (const auto& Pair : Parts->Values)
 					{
 						double Amount = 0.0;
 						if (Pair.Value.IsValid() && Pair.Value->TryGetNumber(Amount) && Amount >= 1.0)

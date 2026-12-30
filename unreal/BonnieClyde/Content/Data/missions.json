@@ -30755,7 +30755,8 @@
     },
     "prompt": "Lie down behind the windmill",
     "hold": 2,
-    "objective": "Wait for whoever comes after dark"
+    "hour": 19.5,
+    "objective": "Whoever it is comes after dark. Lie up and wait for them"
    },
    {
     "type": "sneak",
@@ -36478,7 +36479,7 @@
    {
     "type": "survive",
     "seconds": 20,
-    "objective": "Four of you, one stove and a dead man in the yard. Wait for morning",
+    "objective": "Four of you, one stove and a dead man in the yard. Wait for the wind to drop",
     "weather": "duststorm",
     "say": [
      [
@@ -36588,9 +36589,9 @@
     "lines": [
      [
       "bonnie",
-      "A man knocked on that door again, the night we found him. We stood still, too.",
+      "A man knocked on that door again, tonight. We stood still, too.",
       {
-       "any": "A man knocked on that door again, that night. We stood still, too."
+       "any": "A man knocked on that door again, tonight. We stood still, too."
       }
      ],
      [
@@ -37194,6 +37195,7 @@
    {
     "type": "wait",
     "seconds": 4,
+    "hour": 20.5,
     "objective": "Wait for dark",
     "onDone": {
      "sympathy": 0
@@ -38904,7 +38906,8 @@
    {
     "type": "wait",
     "seconds": 5,
-    "objective": "Wait for dark",
+    "hour": 20.3,
+    "objective": "Stand in the row with the straw men, and wait for dark",
     "say": [
      [
       "clyde",
@@ -40904,6 +40907,9 @@
    "location": "wd_camp"
   },
   "requires": {
+   "flags": {
+    "st_eastham_plan": false
+   },
    "afterDay": 153,
    "beforeDay": 245,
    "heatMax": 2,
@@ -42585,6 +42591,9 @@
    "missions": [
     "st_13_full_pardon"
    ],
+   "flags": {
+    "st_joplin": false
+   },
    "afterDay": 386,
    "beforeDay": 408,
    "heatMax": 2,
@@ -43246,6 +43255,9 @@
    "missions": [
     "st_13_full_pardon"
    ],
+   "flags": {
+    "st_joplin": false
+   },
    "afterDay": 386,
    "beforeDay": 408,
    "heatMax": 1,
@@ -43945,8 +43957,11 @@
    "missions": [
     "st_16_thirteenth_of_april"
    ],
+   "flags": {
+    "st_buck_wounded": false
+   },
    "afterDay": 412,
-   "beforeDay": 508,
+   "beforeDay": 503,
    "heatMax": 2,
    "cast": [
     "clyde",
@@ -44938,8 +44953,11 @@
    "missions": [
     "st_16_thirteenth_of_april"
    ],
+   "flags": {
+    "st_buck_wounded": false
+   },
    "afterDay": 425,
-   "beforeDay": 508,
+   "beforeDay": 503,
    "heatMax": 2,
    "cast": [
     "clyde",
@@ -45920,8 +45938,11 @@
    "missions": [
     "st_16_thirteenth_of_april"
    ],
+   "flags": {
+    "st_buck_wounded": false
+   },
    "afterDay": 435,
-   "beforeDay": 508,
+   "beforeDay": 503,
    "heatMax": 2,
    "cast": [
     "clyde",
@@ -46665,8 +46686,11 @@
     "sm_gang_blanche_snowball",
     "st_19_wellington"
    ],
+   "flags": {
+    "st_buck_wounded": false
+   },
    "afterDay": 480,
-   "beforeDay": 508,
+   "beforeDay": 503,
    "heatMax": 2,
    "cast": [
     "clyde",
@@ -51471,7 +51495,7 @@
    ]
   },
   "setup": {
-   "hour": 8,
+   "hour": 11,
    "weather": "heat"
   },
   "stages": [
@@ -52174,6 +52198,31 @@
    {
     "type": "switch",
     "to": "clyde"
+   },
+   {
+    "type": "wait",
+    "objective": "Haul sacks with the other Smiths until the lamps go out in the gin office",
+    "seconds": 12,
+    "hour": 20.8,
+    "music": "sorrow",
+    "say": [
+     [
+      "Mr. Smith, picker",
+      "Don't fill it so full. They only bring a bigger one."
+     ],
+     [
+      "clyde",
+      "Which Smith are you?",
+      {
+       "any": true,
+       "as": "smith"
+      }
+     ],
+     [
+      "Mr. Smith, picker",
+      "I'm the one from March."
+     ]
+    ]
    },
    {
     "type": "sneak",
@@ -55773,9 +55822,7 @@
       "Give me that crowbar, honey. You've got a hem."
      ]
     ],
-    "onDone": {
-     "heat": 0
-    }
+    "heat": 0
    },
    {
     "type": "jump",
@@ -55966,10 +56013,12 @@
    "missions": [
     "st_20_burn_salve"
    ],
-   "flags": {},
+   "flags": {
+    "st_buck_wounded": false
+   },
    "heatMax": 1,
    "afterDay": 479,
-   "beforeDay": 508,
+   "beforeDay": 503,
    "cast": [
     "clyde"
    ]
@@ -56922,7 +56971,7 @@
    },
    {
     "type": "wait",
-    "objective": "Wait for morning",
+    "objective": "Sit with her until the fever turns",
     "seconds": 15,
     "music": "romance",
     "weather": "fog"
@@ -56948,7 +56997,7 @@
      ],
      [
       "clyde",
-      "You could have finished us, Sergeant. One word, all night. There's a road down there."
+      "You could have finished us, Sergeant. One word, all that time. There's a road down there."
      ],
      [
       "walt_dunning",
@@ -81888,7 +81937,7 @@
     },
     "radius": 9,
     "onFoot": true,
-    "objective": "Sundown. Follow the bugle down to the Riverbank Hooverville",
+    "objective": "There is the bugle. Follow it down to the Riverbank Hooverville",
     "checkpoint": true,
     "spawn": [
      {
@@ -88590,7 +88639,7 @@
    },
    {
     "type": "cutscene",
-    "title": "The fourth day",
+    "title": "Ennis Fontenot rises",
     "shots": [
      {
       "cam": {
@@ -89899,10 +89948,7 @@
        }
       }
      ]
-    ],
-    "onDone": {
-     "heat": 0
-    }
+    ]
    },
    {
     "type": "jump",
@@ -89950,6 +89996,7 @@
     "at": "west_dallas_church",
     "radius": 12,
     "objective": "Find the camp people at Eagle Ford Chapel",
+    "heat": 0,
     "music": "sorrow",
     "spawn": [
      {
@@ -129026,7 +129073,7 @@
      ],
      [
       "purvis",
-      "...I'd do my very best, Miss Parker."
+      "...I'd do my very best, Miss Parker. And if a family asks me to keep the lid down, I keep it down. You'd be surprised. Nobody ever asks an undertaker twice."
      ],
      [
       "clyde",
@@ -141560,6 +141607,10 @@
      ],
      [
       "boyle",
+      "I've been a policeman thirty years. You know which ones got clean away? The dull ones. The ones who never wrote to anybody."
+     ],
+     [
+      "boyle",
       "You do that well."
      ],
      [
@@ -141887,11 +141938,19 @@
      ],
      [
       "clyde",
+      "What'd he ask you?"
+     ],
+     [
+      "tully",
+      "One thing. He asked had I ever seen you walk anywhere."
+     ],
+     [
+      "clyde",
       "What'd you tell him?"
      ],
      [
       "tully",
-      "Nothing. He thanked me for it."
+      "I said I never had. He thanked me for it."
      ]
     ]
    },
@@ -142722,6 +142781,102 @@
     "objective": "Five words, one verse. Finish it, then give it to Mama"
    },
    {
+    "type": "jump",
+    "to": "_b70_0",
+    "if": {
+     "flag": "st_lied_emma"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b70_end"
+   },
+   {
+    "type": "label",
+    "name": "_b70_0"
+   },
+   {
+    "type": "choice",
+    "prompt": "She has never said another word about Houston, and the company that did not exist. It is a lovely evening. It would be a pity to spoil it.",
+    "options": [
+     {
+      "id": "leave_it",
+      "text": "Leave it lie. Give her the poem",
+      "effects": {
+       "flags": {
+        "st_houston_left": true
+       }
+      }
+     },
+     {
+      "id": "truth_now",
+      "text": "\"I knew, Mama. When I took the good coat. I knew what it was, and I looked you in the face and said cosmetics.\"",
+      "effects": {
+       "flags": {
+        "st_emma_truth": true
+       },
+       "sympathy": -3
+      }
+     }
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b69_0",
+    "if": {
+     "flag": "st_emma_truth"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b69_end"
+   },
+   {
+    "type": "label",
+    "name": "_b69_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "emma",
+      "You might have let me have tonight."
+     ],
+     [
+      "bonnie",
+      "I know it."
+     ],
+     [
+      "emma",
+      "I sat by that telephone a week, Bonnie. I had the operator looking for a building."
+     ],
+     [
+      "bonnie",
+      "I know it, Mama. I won't do it again. Whatever it is, from now on, I'll tell you. Even if I can't say it."
+     ],
+     [
+      "emma",
+      "...I'm going to sit in the car a while."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b69_end"
+   },
+   {
+    "type": "label",
+    "name": "_b69_end"
+   },
+   {
+    "type": "jump",
+    "to": "_b70_end"
+   },
+   {
+    "type": "label",
+    "name": "_b70_end"
+   },
+   {
     "type": "interact",
     "key": "emma",
     "prompt": "Give Mama the poem",
@@ -142823,6 +142978,13 @@
     ]
    },
    {
+    "type": "jump",
+    "to": "_b71_0",
+    "if": {
+     "flag": "st_emma_truth"
+    }
+   },
+   {
     "type": "minigame",
     "game": "sax",
     "opts": {
@@ -142831,6 +142993,35 @@
     },
     "objective": "Henry has brought the old saxophone. One tune",
     "music": "romance"
+   },
+   {
+    "type": "jump",
+    "to": "_b71_end"
+   },
+   {
+    "type": "label",
+    "name": "_b71_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "henry_b",
+      "I brought the old saxophone, son. I thought we might have a tune."
+     ],
+     [
+      "clyde",
+      "Not tonight, Pop. She's only just stopped."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b71_end"
+   },
+   {
+    "type": "label",
+    "name": "_b71_end"
    },
    {
     "type": "goto",
@@ -143317,7 +143508,7 @@
    },
    {
     "type": "jump",
-    "to": "_b69_0",
+    "to": "_b72_0",
     "if": {
      "flag": "st_wheel_swam"
     }
@@ -143333,11 +143524,11 @@
    },
    {
     "type": "jump",
-    "to": "_b69_end"
+    "to": "_b72_end"
    },
    {
     "type": "label",
-    "name": "_b69_0"
+    "name": "_b72_0"
    },
    {
     "type": "dialogue",
@@ -143362,11 +143553,11 @@
    },
    {
     "type": "jump",
-    "to": "_b69_end"
+    "to": "_b72_end"
    },
    {
     "type": "label",
-    "name": "_b69_end"
+    "name": "_b72_end"
    },
    {
     "type": "switch",
@@ -143476,7 +143667,7 @@
    },
    {
     "type": "jump",
-    "to": "_b70_0",
+    "to": "_b73_0",
     "if": {
      "flag": "st_roof_leaks"
     }
@@ -143504,11 +143695,11 @@
    },
    {
     "type": "jump",
-    "to": "_b70_end"
+    "to": "_b73_end"
    },
    {
     "type": "label",
-    "name": "_b70_0"
+    "name": "_b73_0"
    },
    {
     "type": "collect",
@@ -143644,11 +143835,11 @@
    },
    {
     "type": "jump",
-    "to": "_b70_end"
+    "to": "_b73_end"
    },
    {
     "type": "label",
-    "name": "_b70_end"
+    "name": "_b73_end"
    },
    {
     "type": "goto",
@@ -144021,7 +144212,7 @@
    },
    {
     "type": "jump",
-    "to": "_b71_0",
+    "to": "_b74_0",
     "if": {
      "flag": "st_henry_welcomed"
     }
@@ -144038,11 +144229,11 @@
    },
    {
     "type": "jump",
-    "to": "_b71_end"
+    "to": "_b74_end"
    },
    {
     "type": "label",
-    "name": "_b71_0"
+    "name": "_b74_0"
    },
    {
     "type": "dialogue",
@@ -144056,11 +144247,11 @@
    },
    {
     "type": "jump",
-    "to": "_b71_end"
+    "to": "_b74_end"
    },
    {
     "type": "label",
-    "name": "_b71_end"
+    "name": "_b74_end"
    },
    {
     "type": "race",
@@ -144177,7 +144368,7 @@
    },
    {
     "type": "jump",
-    "to": "_b72_0",
+    "to": "_b75_0",
     "if": {
      "flag": "st_back_for_buck"
     }
@@ -144201,11 +144392,11 @@
    },
    {
     "type": "jump",
-    "to": "_b72_end"
+    "to": "_b75_end"
    },
    {
     "type": "label",
-    "name": "_b72_0"
+    "name": "_b75_0"
    },
    {
     "type": "dialogue",
@@ -144226,11 +144417,11 @@
    },
    {
     "type": "jump",
-    "to": "_b72_end"
+    "to": "_b75_end"
    },
    {
     "type": "label",
-    "name": "_b72_end"
+    "name": "_b75_end"
    },
    {
     "type": "label",
@@ -144393,18 +144584,18 @@
    },
    {
     "type": "jump",
-    "to": "_b73_0",
+    "to": "_b76_0",
     "if": {
      "flag": "st_took_decoy"
     }
    },
    {
     "type": "jump",
-    "to": "_b73_end"
+    "to": "_b76_end"
    },
    {
     "type": "label",
-    "name": "_b73_0"
+    "name": "_b76_0"
    },
    {
     "type": "dialogue",
@@ -144429,11 +144620,11 @@
    },
    {
     "type": "jump",
-    "to": "_b73_end"
+    "to": "_b76_end"
    },
    {
     "type": "label",
-    "name": "_b73_end"
+    "name": "_b76_end"
    },
    {
     "type": "interact",
@@ -144500,7 +144691,7 @@
    },
    {
     "type": "jump",
-    "to": "_b74_0",
+    "to": "_b77_0",
     "if": {
      "flag": "st_roof_leaks"
     }
@@ -144520,11 +144711,11 @@
    },
    {
     "type": "jump",
-    "to": "_b74_end"
+    "to": "_b77_end"
    },
    {
     "type": "label",
-    "name": "_b74_0"
+    "name": "_b77_0"
    },
    {
     "type": "dialogue",
@@ -144541,11 +144732,424 @@
    },
    {
     "type": "jump",
-    "to": "_b74_end"
+    "to": "_b77_end"
    },
    {
     "type": "label",
-    "name": "_b74_end"
+    "name": "_b77_end"
+   },
+   {
+    "type": "jump",
+    "to": "gate_1",
+    "if": {
+     "flag": "st_kind_waitress"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "no_knock"
+   },
+   {
+    "type": "label",
+    "name": "gate_1"
+   },
+   {
+    "type": "jump",
+    "to": "gate_2",
+    "if": {
+     "flag": "st_told_emma"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "gate_2",
+    "if": {
+     "flag": "st_emma_truth"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "no_knock"
+   },
+   {
+    "type": "label",
+    "name": "gate_2"
+   },
+   {
+    "type": "jump",
+    "to": "gate_3",
+    "if": {
+     "flag": "st_returned_rattle"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "no_knock"
+   },
+   {
+    "type": "label",
+    "name": "gate_3"
+   },
+   {
+    "type": "jump",
+    "to": "gate_4",
+    "if": {
+     "flag": "st_blanche_told"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "gate_4",
+    "if": {
+     "flag": "st_read_blanche"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "no_knock"
+   },
+   {
+    "type": "label",
+    "name": "gate_4"
+   },
+   {
+    "type": "jump",
+    "to": "gate_5",
+    "if": {
+     "flag": "st_burned_negatives"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "no_knock"
+   },
+   {
+    "type": "label",
+    "name": "gate_5"
+   },
+   {
+    "type": "jump",
+    "to": "gate_6",
+    "if": {
+     "flag": "st_undertaker_paid"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "no_knock"
+   },
+   {
+    "type": "label",
+    "name": "gate_6"
+   },
+   {
+    "type": "jump",
+    "to": "gate_7",
+    "if": {
+     "flag": "st_cory_gentle"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "no_knock"
+   },
+   {
+    "type": "label",
+    "name": "gate_7"
+   },
+   {
+    "type": "jump",
+    "to": "gate_8",
+    "if": {
+     "flag": "st_henry_welcomed"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "no_knock"
+   },
+   {
+    "type": "label",
+    "name": "gate_8"
+   },
+   {
+    "type": "jump",
+    "to": "no_knock",
+    "if": {
+     "flag": "st_hamer_knew"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "no_knock",
+    "if": {
+     "flag": "st_took_decoy"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "gate_9",
+    "if": {
+     "flag": "st_hat_off"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "no_knock"
+   },
+   {
+    "type": "label",
+    "name": "gate_9"
+   },
+   {
+    "type": "jump",
+    "to": "gate_10",
+    "if": {
+     "flag": "st_warned_clyde"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "no_knock"
+   },
+   {
+    "type": "label",
+    "name": "gate_10"
+   },
+   {
+    "type": "cutscene",
+    "shots": [
+     {
+      "cam": {
+       "at": {
+        "x": 1458,
+        "z": 1718,
+        "ref": [
+         "front",
+         "cole_house",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        7,
+        1.7,
+        10
+       ],
+       "look": {
+        "spawn": "ava_n"
+       },
+       "fov": 34
+      },
+      "dur": 5,
+      "lines": [
+       [
+        "ava_n",
+        "I won't come in."
+       ],
+       [
+        "bonnie",
+        "Mrs. Methvin? You're wet through."
+       ],
+       [
+        "ava_n",
+        "I got as far as your gate, and I turned round, and I got as far as the road, and I turned round."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "ava_n"
+       },
+       "from": [
+        -0.7,
+        1.5,
+        1.4
+       ],
+       "look": {
+        "spawn": "ava_n"
+       },
+       "fov": 28,
+       "move": [
+        0,
+        0,
+        -0.2
+       ]
+      },
+      "dur": 7,
+      "lines": [
+       [
+        "ava_n",
+        "My boy said you never asked his name. In that fog. He said you only said, everybody goes. ...Did you tell your mother that you'd be home some time?"
+       ],
+       [
+        "clyde",
+        "Yes ma'am."
+       ],
+       [
+        "ava_n",
+        "So did he. That's all it is. That's all it ever was."
+       ]
+      ]
+     }
+    ],
+    "music": "tension",
+    "weather": "rain",
+    "spawn": [
+     {
+      "key": "ava_n",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": 1458,
+       "z": 1723,
+       "ref": [
+        "front",
+        "cole_house",
+        0,
+        4
+       ]
+      },
+      "behavior": "idle",
+      "name": "Ava Methvin",
+      "resident": "ava_methvin",
+      "essential": true
+     }
+    ],
+    "place": [
+     {
+      "key": "ava_n",
+      "at": {
+       "x": 1458,
+       "z": 1723,
+       "ref": [
+        "front",
+        "cole_house",
+        0,
+        4
+       ]
+      },
+      "face": {
+       "spawn": "bonnie"
+      }
+     },
+     {
+      "key": "bonnie",
+      "at": {
+       "x": 1458,
+       "z": 1720,
+       "ref": [
+        "front",
+        "cole_house",
+        0,
+        1
+       ]
+      },
+      "face": {
+       "spawn": "ava_n"
+      }
+     }
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "She is looking at the front left wheel of the tan Ford, and not at you. \"I wouldn't come Wednesday,\" she says, \"if it was me.\"",
+    "options": [
+     {
+      "id": "thank",
+      "text": "\"It's kind of you to walk so far, ma'am. Mind the step, it's new.\" Let her go home",
+      "effects": {
+       "flags": {
+        "st_ava_came": true
+       }
+      }
+     },
+     {
+      "id": "ask",
+      "text": "Bring her a chair. Ask her nothing. Wait",
+      "effects": {
+       "flags": {
+        "st_ava_came": true,
+        "st_way_out": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b78_0",
+    "if": {
+     "flag": "st_way_out"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ava_n",
+      "No. Well. I said it. Nobody can say I never said it."
+     ],
+     [
+      "clyde",
+      "What did she mean?"
+     ],
+     [
+      "bonnie",
+      "...She meant what she said."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b78_end"
+   },
+   {
+    "type": "label",
+    "name": "_b78_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ava_n",
+      "There's six of them. They go up in the pines tonight, and they'll lie there till you come. He's to have the wheel off, and you're to stop, because you always do."
+     ],
+     [
+      "clyde",
+      "And if we don't come?"
+     ],
+     [
+      "ava_n",
+      "Then they'll know that somebody walked over here in the rain. It isn't you they'd hang for it."
+     ],
+     [
+      "bonnie",
+      "Drink that. It's the good cup. ...What's the law going to do to you if we do come, and it all goes just the way they want it?"
+     ],
+     [
+      "ava_n",
+      "Why, nothing."
+     ],
+     [
+      "bonnie",
+      "Clyde. Come outside a minute."
+     ]
+    ],
+    "with": "ava_n"
+   },
+   {
+    "type": "jump",
+    "to": "_b78_end"
+   },
+   {
+    "type": "label",
+    "name": "_b78_end"
+   },
+   {
+    "type": "label",
+    "name": "no_knock"
    },
    {
     "type": "cutscene",
@@ -144649,6 +145253,10 @@
    "missions": [
     "st_32_black_lake"
    ],
+   "flags": {
+    "st_way_out": false,
+    "st_ford_gone": false
+   },
    "afterDay": 813
   },
   "blurb": "Wednesday.",
@@ -145185,25 +145793,25 @@
    },
    {
     "type": "jump",
-    "to": "_b75_0",
+    "to": "_b79_0",
     "if": {
      "flag": "st_kept_quiet"
     }
    },
    {
     "type": "jump",
-    "to": "_b75_1",
+    "to": "_b79_1",
     "if": {
      "flag": "st_warned_clyde"
     }
    },
    {
     "type": "jump",
-    "to": "_b75_end"
+    "to": "_b79_end"
    },
    {
     "type": "label",
-    "name": "_b75_0"
+    "name": "_b79_0"
    },
    {
     "type": "dialogue",
@@ -145228,11 +145836,11 @@
    },
    {
     "type": "jump",
-    "to": "_b75_end"
+    "to": "_b79_end"
    },
    {
     "type": "label",
-    "name": "_b75_1"
+    "name": "_b79_1"
    },
    {
     "type": "dialogue",
@@ -145261,11 +145869,55 @@
    },
    {
     "type": "jump",
-    "to": "_b75_end"
+    "to": "_b79_end"
    },
    {
     "type": "label",
-    "name": "_b75_end"
+    "name": "_b79_end"
+   },
+   {
+    "type": "jump",
+    "to": "_b80_0",
+    "if": {
+     "flag": "st_ava_came"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b80_end"
+   },
+   {
+    "type": "label",
+    "name": "_b80_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "She said not to come."
+     ],
+     [
+      "clyde",
+      "I know what she said."
+     ],
+     [
+      "bonnie",
+      "Even if?"
+     ],
+     [
+      "clyde",
+      "There's a boy stood in that road. ...It might be only a wheel."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b80_end"
+   },
+   {
+    "type": "label",
+    "name": "_b80_end"
    },
    {
     "type": "jump",
@@ -145787,25 +146439,25 @@
    },
    {
     "type": "jump",
-    "to": "_b76_0",
+    "to": "_b81_0",
     "if": {
      "flag": "st_wore_red"
     }
    },
    {
     "type": "jump",
-    "to": "_b76_1",
+    "to": "_b81_1",
     "if": {
      "flag": "st_wore_blue"
     }
    },
    {
     "type": "jump",
-    "to": "_b76_end"
+    "to": "_b81_end"
    },
    {
     "type": "label",
-    "name": "_b76_0"
+    "name": "_b81_0"
    },
    {
     "type": "dialogue",
@@ -145818,11 +146470,11 @@
    },
    {
     "type": "jump",
-    "to": "_b76_end"
+    "to": "_b81_end"
    },
    {
     "type": "label",
-    "name": "_b76_1"
+    "name": "_b81_1"
    },
    {
     "type": "dialogue",
@@ -145835,11 +146487,11 @@
    },
    {
     "type": "jump",
-    "to": "_b76_end"
+    "to": "_b81_end"
    },
    {
     "type": "label",
-    "name": "_b76_end"
+    "name": "_b81_end"
    },
    {
     "type": "jump",
@@ -145950,32 +146602,32 @@
    },
    {
     "type": "jump",
-    "to": "_b77_0",
+    "to": "_b82_0",
     "if": {
      "flag": "st_tell_laugh"
     }
    },
    {
     "type": "jump",
-    "to": "_b77_1",
+    "to": "_b82_1",
     "if": {
      "flag": "st_tell_mother"
     }
    },
    {
     "type": "jump",
-    "to": "_b77_2",
+    "to": "_b82_2",
     "if": {
      "flag": "st_tell_cigar"
     }
    },
    {
     "type": "jump",
-    "to": "_b77_end"
+    "to": "_b82_end"
    },
    {
     "type": "label",
-    "name": "_b77_0"
+    "name": "_b82_0"
    },
    {
     "type": "dialogue",
@@ -145988,11 +146640,11 @@
    },
    {
     "type": "jump",
-    "to": "_b77_end"
+    "to": "_b82_end"
    },
    {
     "type": "label",
-    "name": "_b77_1"
+    "name": "_b82_1"
    },
    {
     "type": "dialogue",
@@ -146005,11 +146657,11 @@
    },
    {
     "type": "jump",
-    "to": "_b77_end"
+    "to": "_b82_end"
    },
    {
     "type": "label",
-    "name": "_b77_2"
+    "name": "_b82_2"
    },
    {
     "type": "dialogue",
@@ -146022,11 +146674,11 @@
    },
    {
     "type": "jump",
-    "to": "_b77_end"
+    "to": "_b82_end"
    },
    {
     "type": "label",
-    "name": "_b77_end"
+    "name": "_b82_end"
    },
    {
     "type": "jump",
@@ -146435,6 +147087,49 @@
    {
     "type": "label",
     "name": "fin"
+   },
+   {
+    "type": "jump",
+    "to": "_b83_0",
+    "if": {
+     "flag": "st_ava_came"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Mrs. Ava Methvin told the inquest that she had walked as far as the gate of the Cole house on the Monday night, in the rain, and stood there some time, and gone home again. She was not asked why."
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "_b83_end"
+   },
+   {
+    "type": "label",
+    "name": "_b83_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Mrs. Ava Methvin told the inquest that she had walked over to the Cole house on the Monday night, in the rain, and had been given a kind answer. She was not asked what she had said."
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "_b83_end"
+   },
+   {
+    "type": "label",
+    "name": "_b83_end"
    }
   ],
   "rewards": {
@@ -146460,5 +147155,3794 @@
    "headline": "BARROW AND PARKER SLAIN IN LOUISIANA",
    "body": "Two years, thirteen graves. Six officers waited two nights in the pines at Sailes. A half-eaten sandwich was found on the seat."
   }
+ },
+ {
+  "id": "st_34_the_wheel",
+  "title": "What They Drive",
+  "kind": "story",
+  "chapter": "6. The Net",
+  "theme": "story",
+  "date": "22 May 1934",
+  "giver": null,
+  "auto": true,
+  "requires": {
+   "missions": [
+    "st_32_black_lake"
+   ],
+   "flags": {
+    "st_way_out": true
+   },
+   "afterDay": 812
+  },
+  "blurb": "They cannot stay away on Wednesday, or Ivy Methvin hangs for it. They cannot come. Bonnie has been thinking about what it is that Frank Hamer always asks.",
+  "setup": {
+   "hour": 21,
+   "weather": "cloudy",
+   "heat": 0,
+   "character": "bonnie",
+   "disarm": true,
+   "teleport": "cole_house"
+  },
+  "stages": [
+   {
+    "type": "cutscene",
+    "title": "22 May 1934",
+    "shots": [
+     {
+      "cam": {
+       "at": {
+        "x": 1458,
+        "z": 1718,
+        "ref": [
+         "front",
+         "cole_house",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        12,
+        2.6,
+        17
+       ],
+       "look": {
+        "x": 1458,
+        "z": 1718,
+        "ref": [
+         "front",
+         "cole_house",
+         0,
+         -1
+        ],
+        "dy": 2
+       },
+       "fov": 42,
+       "move": [
+        -4,
+        0,
+        -4
+       ]
+      },
+      "dur": 5,
+      "lines": [
+       [
+        "clyde",
+        "If we don't come, it was Ava told us. If we do come, we're dead by breakfast."
+       ],
+       [
+        "bonnie",
+        "What does he always ask? That man. What's the first thing he ever asks anybody?"
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "clyde"
+       },
+       "from": [
+        -0.7,
+        1.5,
+        1.4
+       ],
+       "look": {
+        "spawn": "clyde"
+       },
+       "fov": 28,
+       "move": [
+        0,
+        0,
+        -0.2
+       ]
+      },
+      "dur": 5,
+      "lines": [
+       [
+        "clyde",
+        "What do they drive."
+       ],
+       [
+        "bonnie",
+        "He's never once asked what we look like, honey. ...So let him have what we drive."
+       ]
+      ]
+     }
+    ],
+    "music": "tension",
+    "spawn": [
+     {
+      "key": "tan_ford",
+      "type": "vehicle",
+      "model": "ford_v8_sedan",
+      "at": {
+       "x": 1466,
+       "z": 1729.6,
+       "snap": "road"
+      },
+      "heading": 1.571,
+      "color": 12167562
+     }
+    ],
+    "place": [
+     {
+      "key": "clyde",
+      "at": {
+       "x": 1457,
+       "z": 1722,
+       "ref": [
+        "front",
+        "cole_house",
+        1,
+        3
+       ]
+      },
+      "face": {
+       "spawn": "bonnie"
+      }
+     },
+     {
+      "key": "bonnie",
+      "at": {
+       "x": 1459,
+       "z": 1722,
+       "ref": [
+        "front",
+        "cole_house",
+        -1,
+        3
+       ]
+      },
+      "face": {
+       "spawn": "clyde"
+      }
+     }
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1470,
+     "z": 1495,
+     "snap": "road"
+    },
+    "objective": "There is one man who has to be asked, and he has to be asked in person. Drive to Gibsland with the lamps out",
+    "radius": 14,
+    "inVehicle": true,
+    "checkpoint": true
+   },
+   {
+    "type": "sneak",
+    "at": {
+     "x": 1526,
+     "z": 1458,
+     "ref": [
+      "back",
+      "gibsland_store",
+      4,
+      6
+     ]
+    },
+    "radius": 4,
+    "onFoot": true,
+    "limp": true,
+    "detectors": [
+     "night_a",
+     "night_b",
+     "night_c"
+    ],
+    "timeLimit": 150,
+    "music": "tension",
+    "checkpoint": true,
+    "objective": "Mr. Purvis lives behind the feed store, over his work. Three strangers are playing cards on the hotel porch, and none of them is looking at his cards",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "onFail": {
+     "flags": {
+      "st_way_out": false
+     }
+    },
+    "spawn": [
+     {
+      "key": "night_a",
+      "type": "ped",
+      "preset": "man_town",
+      "at": {
+       "x": 1544,
+       "z": 1496,
+       "ref": [
+        "front",
+        "gibsland_store",
+        -14,
+        9
+       ]
+      },
+      "behavior": "guard",
+      "name": "Stranger with a hand of cards",
+      "essential": true
+     },
+     {
+      "key": "night_b",
+      "type": "ped",
+      "preset": "man_town",
+      "at": {
+       "x": 1517,
+       "z": 1495,
+       "ref": [
+        "front",
+        "gibsland_store",
+        13,
+        8
+       ]
+      },
+      "behavior": "wander",
+      "name": "Stranger, stretching his legs",
+      "essential": true
+     },
+     {
+      "key": "night_c",
+      "type": "ped",
+      "preset": "man_town",
+      "at": {
+       "x": 1539,
+       "z": 1454,
+       "ref": [
+        "back",
+        "gibsland_store",
+        -9,
+        10
+       ]
+      },
+      "behavior": "wander",
+      "name": "Stranger with a new fishing pole",
+      "essential": true
+     },
+     {
+      "key": "purvis_n",
+      "type": "ped",
+      "preset": "banker",
+      "at": {
+       "x": 1525,
+       "z": 1457,
+       "ref": [
+        "back",
+        "gibsland_store",
+        5,
+        7
+       ]
+      },
+      "behavior": "idle",
+      "name": "Dell Purvis, undertaker",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "ask",
+    "if": {
+     "flag": "st_way_out"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "too_late"
+   },
+   {
+    "type": "label",
+    "name": "ask"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "purvis_n",
+      "Miss Parker. I... You said not to rush."
+     ],
+     [
+      "bonnie",
+      "I've come to ask you to keep a lid down."
+     ],
+     [
+      "purvis_n",
+      "Whose?"
+     ],
+     [
+      "clyde",
+      "Ours. There won't be a lot in there, Mr. Purvis. There'll be what they find."
+     ],
+     [
+      "purvis_n",
+      "I won't put a man in the ground under another man's name. I won't do that for anyone."
+     ],
+     [
+      "bonnie",
+      "No. There won't be any man."
+     ],
+     [
+      "purvis_n",
+      "...What I'm asked to look at, I'll look at. What I'm asked to say, I'll say the once. \"Not fit to be seen, and the families want it closed.\" There isn't a lie in it."
+     ],
+     [
+      "purvis_n",
+      "He gave me five dollars. We never spent it. Sophie put it in the Bible, at Ruth."
+     ]
+    ],
+    "with": "purvis_n"
+   },
+   {
+    "type": "goto",
+    "at": "gibsland_church",
+    "objective": "Sister Odessa is sitting up at Mount Zion. She does not seem to be waiting for anybody",
+    "radius": 5,
+    "checkpoint": true,
+    "spawn": [
+     {
+      "key": "odessa",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": 1509,
+       "z": 1387,
+       "ref": [
+        "front",
+        "gibsland_church",
+        3,
+        4
+       ]
+      },
+      "behavior": "idle",
+      "name": "Sister Odessa",
+      "resident": "sister_odessa",
+      "essential": true
+     },
+     {
+      "key": "choir_truck",
+      "type": "vehicle",
+      "model": "truck_flatbed",
+      "at": {
+       "x": 1524,
+       "z": 1393.6,
+       "snap": "road"
+      },
+      "heading": 1.571,
+      "color": 3099194,
+      "locked": true
+     }
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "odessa",
+      "Two suits of clothes. They were my second husband's, and mine. They've been to a great many funerals, and nobody ever looked at them once."
+     ],
+     [
+      "bonnie",
+      "What do we owe you?"
+     ],
+     [
+      "odessa",
+      "I've got a truck going to Shreveport Wednesday, with robes in it. It goes by the bayou camp about ten, and it stops, because the radiator's bad. I'm not asking you a thing. What are you fixing to be?"
+     ],
+     [
+      "clyde",
+      "Nobody, ma'am."
+     ],
+     [
+      "odessa",
+      "That's hard work, son. Folks think it's just laying down. You'll have to get up and do it every day."
+     ]
+    ],
+    "with": "odessa"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1677.6,
+     "z": 1775.6,
+     "snap": "road",
+     "ref": [
+      "way",
+      "gibsland_cafe",
+      "ambush_site",
+      0.7
+     ]
+    },
+    "objective": "The Sailes road, from the top. Coast the last half mile",
+    "radius": 14,
+    "inVehicle": true,
+    "checkpoint": true
+   },
+   {
+    "type": "switch",
+    "to": "clyde"
+   },
+   {
+    "type": "photograph",
+    "at": {
+     "x": 1721,
+     "z": 1947,
+     "snap": "road"
+    },
+    "timeLimit": 90,
+    "objective": "Six men are lying along the bank for the second night, and the mosquitoes are bad. Somebody slaps his neck. Look for the end of a cigar",
+    "music": null,
+    "onFail": {
+     "flags": {
+      "st_count_wrong": true
+     }
+    },
+    "spawn": [
+     {
+      "key": "hamer",
+      "type": "ped",
+      "preset": "hamer",
+      "at": {
+       "x": 1723,
+       "z": 1961,
+       "snap": "road"
+      },
+      "behavior": "guard",
+      "name": "Frank Hamer",
+      "faction": "civilian",
+      "essential": true
+     },
+     {
+      "key": "bank",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": 1727,
+       "z": 1961,
+       "snap": "road"
+      },
+      "behavior": "guard",
+      "name": "Man in the pines",
+      "count": 5,
+      "spread": 12,
+      "faction": "civilian",
+      "essential": true
+     }
+    ],
+    "say": [
+     [
+      "bank_0",
+      "What if they don't come?"
+     ],
+     [
+      "hamer",
+      "Then we'll have been bitten."
+     ],
+     [
+      "bank_1",
+      "They say she's only little."
+     ],
+     [
+      "hamer",
+      "...Keep your voice down."
+     ]
+    ]
+   },
+   {
+    "type": "race",
+    "checkpoints": [
+     {
+      "x": 1683.1,
+      "z": 1795.5,
+      "snap": "road",
+      "ref": [
+       "way",
+       "gibsland_cafe",
+       "ambush_site",
+       0.74
+      ]
+     },
+     {
+      "x": 1691.4,
+      "z": 1825.4,
+      "snap": "road",
+      "ref": [
+       "way",
+       "gibsland_cafe",
+       "ambush_site",
+       0.8
+      ]
+     },
+     {
+      "x": 1699.7,
+      "z": 1855.3,
+      "snap": "road",
+      "ref": [
+       "way",
+       "gibsland_cafe",
+       "ambush_site",
+       0.86
+      ]
+     }
+    ],
+    "laps": 1,
+    "rivals": [],
+    "onFoot": true,
+    "timeLimit": 75,
+    "checkpoint": true,
+    "music": "tension",
+    "objective": "Walk the grade, in the ditch, in your socks. Where does it bend? Where would a car go, if nobody was telling it? Be back out of there before the moon is",
+    "onFail": {
+     "flags": {
+      "st_way_out": false
+     }
+    },
+    "say": [
+     [
+      "clyde",
+      "It's straight as a pew from the big pine. Then there's the truck. Then it drops, and there's the bayou."
+     ],
+     [
+      "bonnie",
+      "How deep?"
+     ],
+     [
+      "clyde",
+      "Nobody ever got a mule back out of it."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "count",
+    "if": {
+     "flag": "st_way_out"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "too_late"
+   },
+   {
+    "type": "label",
+    "name": "count"
+   },
+   {
+    "type": "jump",
+    "to": "_b84_0",
+    "if": {
+     "flag": "st_count_wrong"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "Six. And one of them hasn't moved in an hour."
+     ],
+     [
+      "clyde",
+      "That's him."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b84_end"
+   },
+   {
+    "type": "label",
+    "name": "_b84_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "Five."
+     ],
+     [
+      "clyde",
+      "She said six."
+     ],
+     [
+      "bonnie",
+      "Then there's one of them who doesn't slap."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b84_end"
+   },
+   {
+    "type": "label",
+    "name": "_b84_end"
+   },
+   {
+    "type": "goto",
+    "at": "cole_house",
+    "objective": "Home, while there is one",
+    "radius": 14,
+    "inVehicle": true,
+    "checkpoint": true
+   },
+   {
+    "type": "switch",
+    "to": "bonnie"
+   },
+   {
+    "type": "collect",
+    "keys": [
+     "lv_sax",
+     "lv_poems",
+     "lv_guns",
+     "lv_hat",
+     "lv_camera"
+    ],
+    "objective": "Hamer will open that car, or what is left of it, and he counts things. Everything that is you has to be in it. Carry it out",
+    "music": "sorrow",
+    "spawn": [
+     {
+      "key": "lv_sax",
+      "type": "pickup",
+      "item": "saxophone_alto",
+      "at": {
+       "x": 1461,
+       "z": 1703,
+       "indoor": true,
+       "ref": [
+        "in",
+        "cole_house",
+        -3,
+        -2
+       ]
+      },
+      "label": "The saxophone",
+      "quest": true
+     },
+     {
+      "key": "lv_poems",
+      "type": "pickup",
+      "item": "notebook",
+      "at": {
+       "x": 1455,
+       "z": 1704,
+       "indoor": true,
+       "ref": [
+        "in",
+        "cole_house",
+        3,
+        -1
+       ]
+      },
+      "label": "The poems. All of them",
+      "quest": true
+     },
+     {
+      "key": "lv_guns",
+      "type": "pickup",
+      "item": "bar",
+      "at": {
+       "x": 1462,
+       "z": 1708,
+       "indoor": true,
+       "ref": [
+        "in",
+        "cole_house",
+        -4,
+        3
+       ]
+      },
+      "label": "Every gun in the house",
+      "quest": true
+     },
+     {
+      "key": "lv_hat",
+      "type": "pickup",
+      "item": "fedora",
+      "at": {
+       "x": 1456,
+       "z": 1721,
+       "ref": [
+        "front",
+        "cole_house",
+        2,
+        2
+       ]
+      },
+      "label": "His hat. There is a birthday written inside it",
+      "quest": true
+     },
+     {
+      "key": "lv_camera",
+      "type": "pickup",
+      "item": "camera",
+      "at": {
+       "x": 1456,
+       "z": 1708,
+       "indoor": true,
+       "ref": [
+        "in",
+        "cole_house",
+        2,
+        3
+       ]
+      },
+      "label": "The Kodak",
+      "quest": true
+     }
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b85_0",
+    "if": {
+     "flag": "st_gift_shoes"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "And the typewriter. She'd never leave that."
+     ],
+     [
+      "clyde",
+      "You keep saying \"she\"."
+     ],
+     [
+      "bonnie",
+      "I'm practising."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b85_end"
+   },
+   {
+    "type": "label",
+    "name": "_b85_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "And the red shoes. She'd never leave those. She'd be buried in those."
+     ],
+     [
+      "clyde",
+      "You keep saying \"she\"."
+     ],
+     [
+      "bonnie",
+      "I'm practising."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b85_end"
+   },
+   {
+    "type": "label",
+    "name": "_b85_end"
+   },
+   {
+    "type": "choice",
+    "prompt": "It is all on the back seat. One thing is so small that nobody could ever miss it.",
+    "options": [
+     {
+      "id": "one_poem",
+      "text": "Keep back one poem",
+      "goto": "held",
+      "effects": {
+       "flags": {
+        "st_held_back": true
+       }
+      }
+     },
+     {
+      "id": "reed",
+      "text": "Keep back the reed of the saxophone",
+      "goto": "held",
+      "effects": {
+       "flags": {
+        "st_held_back": true
+       }
+      }
+     },
+     {
+      "id": "nothing",
+      "text": "Shut the door of the car",
+      "goto": "shut",
+      "effects": {
+       "flags": {}
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "held"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "He writes down what we eat, Bonnie. He knows the rabbit. You think he won't know what's not there?"
+     ],
+     [
+      "bonnie",
+      "It's four lines."
+     ],
+     [
+      "clyde",
+      "I know it. I know what it is."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "He is holding the car door open.",
+    "options": [
+     {
+      "id": "back",
+      "text": "Put it back",
+      "goto": "shut",
+      "effects": {
+       "flags": {
+        "st_held_back": false
+       }
+      }
+     },
+     {
+      "id": "keep",
+      "text": "\"No. Not all of it. I can't be nobody at all.\"",
+      "goto": "cannot",
+      "effects": {
+       "flags": {
+        "st_way_out": false
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "cannot"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "...No. All right."
+     ],
+     [
+      "bonnie",
+      "I'm sorry."
+     ],
+     [
+      "clyde",
+      "I'm not. I'd have missed you."
+     ],
+     [
+      "bonnie",
+      "What'll we do Wednesday?"
+     ],
+     [
+      "clyde",
+      "Go and see about that boy. It might be only a wheel."
+     ]
+    ],
+    "music": "romance"
+   },
+   {
+    "type": "jump",
+    "to": "end"
+   },
+   {
+    "type": "label",
+    "name": "shut"
+   },
+   {
+    "type": "interact",
+    "key": "tan_ford",
+    "prompt": "Put a hand on the hood",
+    "objective": "She has never let him down. Say so",
+    "hold": 3,
+    "music": "sorrow",
+    "say": [
+     [
+      "clyde",
+      "Twenty-three hundred miles, when I got her. She's never been sick a day."
+     ],
+     [
+      "bonnie",
+      "Say goodbye to the lady."
+     ],
+     [
+      "clyde",
+      "...I don't know how to go anywhere, Bonnie. Without one. I never have."
+     ],
+     [
+      "bonnie",
+      "You walked up to my front door once."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end"
+   },
+   {
+    "type": "label",
+    "name": "too_late"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "That's a man with a lamp. That's three men with a lamp. Get down."
+     ],
+     [
+      "bonnie",
+      "Did they see?"
+     ],
+     [
+      "clyde",
+      "They saw somebody. It'll be all over town by breakfast that somebody was about. ...That's it, then. It only worked if nobody was thinking."
+     ],
+     [
+      "bonnie",
+      "What'll we do?"
+     ],
+     [
+      "clyde",
+      "Go and see about that boy. It might be only a wheel."
+     ]
+    ],
+    "music": "sorrow"
+   },
+   {
+    "type": "label",
+    "name": "end"
+   }
+  ],
+  "rewards": {
+   "money": 0,
+   "sympathy": 0,
+   "fame": 0,
+   "items": {},
+   "unlock": {
+    "flags": {
+     "st_tuesday": true
+    }
+   }
+  },
+  "medals": [
+   {
+    "id": "none",
+    "text": "Nobody hurt",
+    "test": "noKills"
+   }
+  ],
+  "epilogue": "The coffee can stayed on the shelf. The shelf was level."
+ },
+ {
+  "id": "st_35_sixteen_seconds",
+  "title": "Sixteen Seconds",
+  "kind": "story",
+  "chapter": "6. The Net",
+  "theme": "story",
+  "date": "23 May 1934",
+  "giver": null,
+  "auto": true,
+  "requires": {
+   "missions": [
+    "st_34_the_wheel"
+   ],
+   "flags": {
+    "st_way_out": true
+   },
+   "afterDay": 813
+  },
+  "blurb": "Wednesday. They have to be seen at breakfast, and never again.",
+  "setup": {
+   "hour": 6.5,
+   "weather": "fog",
+   "heat": 0,
+   "character": "bonnie",
+   "disarm": true,
+   "teleport": "cole_house"
+  },
+  "stages": [
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "Coats. Hats. Something to hold them up."
+     ],
+     [
+      "bonnie",
+      "What do you use for a Clyde?"
+     ],
+     [
+      "clyde",
+      "Not much of anything. A sack of chaff and a bad temper."
+     ]
+    ],
+    "music": "tension",
+    "spawn": [
+     {
+      "key": "tan_ford",
+      "type": "vehicle",
+      "model": "ford_v8_sedan",
+      "at": {
+       "x": 1466,
+       "z": 1729.6,
+       "snap": "road"
+      },
+      "heading": 1.571,
+      "color": 12167562
+     }
+    ]
+   },
+   {
+    "type": "collect",
+    "keys": [
+     "sf_chaff",
+     "sf_broom",
+     "sf_coat",
+     "sf_dress",
+     "sf_gas",
+     "sf_rope"
+    ],
+    "timeLimit": 140,
+    "checkpoint": true,
+    "objective": "Two people to be made, out of what a farm has lying about, before the fog lifts off the yard and anybody on the road can see you doing it",
+    "onFail": {
+     "flags": {
+      "st_way_out": false
+     }
+    },
+    "spawn": [
+     {
+      "key": "sf_chaff",
+      "type": "pickup",
+      "item": "horse_oats",
+      "at": {
+       "x": 1468,
+       "z": 1684,
+       "ref": [
+        "back",
+        "cole_house",
+        -10,
+        12
+       ]
+      },
+      "label": "Two sacks of chaff",
+      "quest": true
+     },
+     {
+      "key": "sf_broom",
+      "type": "pickup",
+      "item": "rope",
+      "at": {
+       "x": 1450,
+       "z": 1688,
+       "ref": [
+        "back",
+        "cole_house",
+        8,
+        8
+       ]
+      },
+      "label": "The broom, for a backbone",
+      "quest": true
+     },
+     {
+      "key": "sf_coat",
+      "type": "pickup",
+      "item": "suit",
+      "at": {
+       "x": 1461,
+       "z": 1706,
+       "indoor": true,
+       "ref": [
+        "in",
+        "cole_house",
+        -3,
+        1
+       ]
+      },
+      "label": "His good coat",
+      "quest": true
+     },
+     {
+      "key": "sf_dress",
+      "type": "pickup",
+      "item": "dress_red",
+      "at": {
+       "x": 1455,
+       "z": 1707,
+       "indoor": true,
+       "ref": [
+        "in",
+        "cole_house",
+        3,
+        2
+       ]
+      },
+      "label": "Her good dress",
+      "quest": true
+     },
+     {
+      "key": "sf_gas",
+      "type": "pickup",
+      "item": "jerrycan",
+      "at": {
+       "x": 1480,
+       "z": 1735,
+       "snap": "road"
+      },
+      "label": "Ten gallons, and a rag",
+      "quest": true
+     },
+     {
+      "key": "sf_rope",
+      "type": "pickup",
+      "item": "twine",
+      "at": {
+       "x": 1458,
+       "z": 1676,
+       "ref": [
+        "back",
+        "cole_house",
+        0,
+        20
+       ]
+      },
+      "label": "The clothes-line",
+      "quest": true
+     }
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "made",
+    "if": {
+     "flag": "st_way_out"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "lost"
+   },
+   {
+    "type": "label",
+    "name": "made"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "Her hat's crooked."
+     ],
+     [
+      "clyde",
+      "Leave it. It's always crooked."
+     ],
+     [
+      "bonnie",
+      "...They look so young."
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": "gibsland_cafe",
+    "objective": "Put a blanket over them. Go and have breakfast, so that somebody can say you did",
+    "radius": 14,
+    "inVehicle": true,
+    "checkpoint": true,
+    "weather": "clear",
+    "spawn": [
+     {
+      "key": "rosa",
+      "type": "ped",
+      "preset": "waitress",
+      "at": {
+       "x": 1581,
+       "z": 1425,
+       "indoor": true,
+       "ref": [
+        "in",
+        "gibsland_cafe",
+        0,
+        -2
+       ]
+      },
+      "behavior": "work",
+      "name": "Rosa Canfield",
+      "resident": "rosa_canfield",
+      "essential": true
+     },
+     {
+      "key": "counter_man",
+      "type": "ped",
+      "preset": "man_town",
+      "at": {
+       "x": 1584,
+       "z": 1429,
+       "indoor": true,
+       "ref": [
+        "in",
+        "gibsland_cafe",
+        -3,
+        2
+       ]
+      },
+      "behavior": "sit",
+      "name": "Man with a new fishing pole",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "buy",
+    "item": "sandwich",
+    "count": 2,
+    "at": "gibsland_cafe",
+    "objective": "Two sandwiches, to go. Let him get a good look",
+    "say": [
+     [
+      "rosa",
+      "Fried bologna's fresh. You two are out early."
+     ],
+     [
+      "bonnie",
+      "We're meeting somebody."
+     ],
+     [
+      "rosa",
+      "Will I see you tomorrow?"
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Rosa is waiting for an answer, with her pencil behind her ear. The man at the counter has stopped chewing.",
+    "options": [
+     {
+      "id": "sure",
+      "text": "\"Same as always.\"",
+      "effects": {
+       "flags": {
+        "st_rosa_same": true
+       }
+      }
+     },
+     {
+      "id": "bye",
+      "text": "Take her hand over the counter. \"You've been good to us, Rosa.\"",
+      "goto": "rosa_knows",
+      "effects": {
+       "flags": {}
+      }
+     },
+     {
+      "id": "tip",
+      "text": "Say nothing. Leave her the whole dollar, and the thirty cents",
+      "effects": {
+       "flags": {
+        "st_rosa_tip": true
+       }
+      }
+     }
+    ],
+    "timeLimit": 14
+   },
+   {
+    "type": "jump",
+    "to": "hill"
+   },
+   {
+    "type": "label",
+    "name": "rosa_knows"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "rosa",
+      "Honey, that sounds like a goodbye."
+     ],
+     [
+      "counter_man",
+      "...You folks going somewhere?"
+     ],
+     [
+      "clyde",
+      "Only to work."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "hill"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1666.6,
+     "z": 1735.8,
+     "snap": "road",
+     "ref": [
+      "way",
+      "gibsland_cafe",
+      "ambush_site",
+      0.62
+     ]
+    },
+    "objective": "The Sailes road. Stop short of the big pine, where the bank hides you",
+    "radius": 14,
+    "inVehicle": true,
+    "checkpoint": true,
+    "music": null
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "Ivy's to get under that truck when he hears me. If he's slow, I can't stop her. I can't stop her for anybody."
+     ],
+     [
+      "bonnie",
+      "Then somebody's got to be where they can see him."
+     ],
+     [
+      "clyde",
+      "You can't run, Bonnie."
+     ],
+     [
+      "bonnie",
+      "I'm not going to run. I'm going to lie down in some leaves and whistle. I've got one good leg, and I can whistle on either."
+     ]
+    ]
+   },
+   {
+    "type": "sneak",
+    "at": {
+     "x": 1693,
+     "z": 1964,
+     "snap": "road"
+    },
+    "radius": 4,
+    "onFoot": true,
+    "limp": true,
+    "detectors": [
+     "hamer",
+     "bank_0",
+     "bank_1",
+     "bank_2",
+     "bank_3",
+     "bank_4"
+    ],
+    "timeLimit": 210,
+    "checkpoint": true,
+    "music": "tension",
+    "objective": "Go round behind six men who have not slept for two nights, on one leg, over dry pine needles, to where you can see Ivy's boots. When a truck passes on the road, move. When it is quiet, be a log",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "onFail": {
+     "flags": {
+      "st_way_out": false
+     }
+    },
+    "spawn": [
+     {
+      "key": "ivy",
+      "type": "ped",
+      "preset": "farmer",
+      "at": {
+       "x": 1715,
+       "z": 1951,
+       "snap": "road"
+      },
+      "behavior": "scripted",
+      "name": "Ivy Methvin",
+      "resident": "ivy_methvin",
+      "essential": true
+     },
+     {
+      "key": "ivy_truck",
+      "type": "vehicle",
+      "model": "truck_flatbed",
+      "at": {
+       "x": 1719,
+       "z": 1949.6,
+       "snap": "road"
+      },
+      "heading": 1.571,
+      "locked": true
+     },
+     {
+      "key": "hamer",
+      "type": "ped",
+      "preset": "hamer",
+      "at": {
+       "x": 1723,
+       "z": 1961,
+       "snap": "road"
+      },
+      "behavior": "guard",
+      "name": "Frank Hamer",
+      "faction": "civilian",
+      "essential": true
+     },
+     {
+      "key": "bank",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": 1727,
+       "z": 1961,
+       "snap": "road"
+      },
+      "behavior": "guard",
+      "name": "Man in the pines",
+      "count": 5,
+      "spread": 14,
+      "faction": "civilian",
+      "essential": true
+     }
+    ],
+    "say": [
+     [
+      "bank_2",
+      "What was that?"
+     ],
+     [
+      "hamer",
+      "Armadillo."
+     ],
+     [
+      "bank_2",
+      "Sounded like it had a limp."
+     ],
+     [
+      "hamer",
+      "..."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "placed",
+    "if": {
+     "flag": "st_way_out"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "lost"
+   },
+   {
+    "type": "label",
+    "name": "placed"
+   },
+   {
+    "type": "photograph",
+    "key": "log_truck",
+    "timeLimit": 45,
+    "objective": "Something is coming up the road from the other side. It is not anybody. It is a man with a load of pulpwood and his boy beside him",
+    "onFail": {
+     "flags": {
+      "st_way_out": false
+     }
+    },
+    "spawn": [
+     {
+      "key": "log_truck",
+      "type": "vehicle",
+      "model": "truck_flatbed",
+      "at": {
+       "x": 1702.4,
+       "z": 1865.2,
+       "snap": "road",
+       "ref": [
+        "way",
+        "ambush_site",
+        "gibsland_cafe",
+        0.12
+       ]
+      },
+      "heading": 0.27,
+      "driver": "log_man"
+     },
+     {
+      "key": "log_man",
+      "type": "ped",
+      "preset": "worker",
+      "at": {
+       "x": 1703.8,
+       "z": 1870.2,
+       "snap": "road",
+       "ref": [
+        "way",
+        "ambush_site",
+        "gibsland_cafe",
+        0.11
+       ]
+      },
+      "behavior": "drive",
+      "name": "Log hauler",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "see",
+    "if": {
+     "flag": "st_way_out"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "lost"
+   },
+   {
+    "type": "label",
+    "name": "see"
+   },
+   {
+    "type": "choice",
+    "prompt": "One whistle, and Clyde lets her go. Ivy has seen the logs too, and has stood up. The six rifles have come up together, and are waiting to see what it is.",
+    "options": [
+     {
+      "id": "now",
+      "text": "Whistle now, while they are all looking the wrong way",
+      "goto": "too_soon",
+      "effects": {
+       "flags": {
+        "st_way_out": false
+       }
+      }
+     },
+     {
+      "id": "pass",
+      "text": "Wait until the boy has gone by. Wait until Ivy is down on his knees again",
+      "goto": "clear",
+      "effects": {
+       "flags": {}
+      }
+     },
+     {
+      "id": "call",
+      "text": "Call out to the driver",
+      "goto": "too_soon",
+      "effects": {
+       "flags": {
+        "st_way_out": false
+       }
+      }
+     }
+    ],
+    "timeLimit": 9
+   },
+   {
+    "type": "label",
+    "name": "too_soon"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "(The whistle does not come. There is a child on that truck, eating an apple.)"
+     ],
+     [
+      "bonnie",
+      "...I can't. I can't do it with him there."
+     ],
+     [
+      "clyde",
+      "(Far off.) Bonnie? Was that it?"
+     ],
+     [
+      "hamer",
+      "Hold still. Somebody's on the hill."
+     ]
+    ],
+    "music": "sorrow"
+   },
+   {
+    "type": "jump",
+    "to": "lost"
+   },
+   {
+    "type": "label",
+    "name": "clear"
+   },
+   {
+    "type": "switch",
+    "to": "clyde",
+    "checkpoint": true
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 1672.1,
+     "z": 1755.7,
+     "snap": "road",
+     "ref": [
+      "way",
+      "gibsland_cafe",
+      "ambush_site",
+      0.66
+     ]
+    },
+    "prompt": "Tie the wheel. Pull out the hand throttle. Light the rag",
+    "hold": 4,
+    "timeLimit": 16,
+    "music": null,
+    "objective": "One whistle. It is a very bad bobwhite. Three things to do, in the right order, and she is already rolling",
+    "onFail": {
+     "flags": {
+      "st_way_out": false
+     }
+    },
+    "say": [
+     [
+      "clyde",
+      "Go on, then, lady. Straight as you can."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "rolling",
+    "if": {
+     "flag": "st_way_out"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "lost"
+   },
+   {
+    "type": "label",
+    "name": "rolling"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1677.6,
+     "z": 1775.6,
+     "snap": "road",
+     "ref": [
+      "way",
+      "gibsland_cafe",
+      "ambush_site",
+      0.7
+     ]
+    },
+    "objective": "Off the running board, into the ditch, and flat, before the big pine",
+    "radius": 7,
+    "onFoot": true,
+    "timeLimit": 12,
+    "failMessage": "He could not let go of the wheel."
+   },
+   {
+    "type": "cutscene",
+    "shots": [
+     {
+      "cam": {
+       "at": {
+        "x": 1719,
+        "z": 1938,
+        "ref": [
+         "front",
+         "ambush_site",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        18,
+        2.2,
+        24
+       ],
+       "look": {
+        "spawn": "ivy"
+       },
+       "fov": 34
+      },
+      "dur": 4,
+      "lines": [
+       [
+        "ivy",
+        "(He looks up. He sees two hats behind the glass. He goes down under his truck with his arms over his head, and he is crying.)"
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "x": 1719,
+        "z": 1938,
+        "ref": [
+         "front",
+         "ambush_site",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        0,
+        14,
+        30
+       ],
+       "look": {
+        "x": 1719,
+        "z": 1938,
+        "ref": [
+         "front",
+         "ambush_site",
+         0,
+         -1
+        ],
+        "dy": 16
+       },
+       "fov": 42,
+       "move": [
+        0,
+        10,
+        6
+       ]
+      },
+      "dur": 5,
+      "lines": []
+     }
+    ],
+    "ambient": "birds",
+    "music": null
+   },
+   {
+    "type": "cutscene",
+    "shots": [
+     {
+      "cam": {
+       "at": {
+        "x": 1719,
+        "z": 1938,
+        "ref": [
+         "front",
+         "ambush_site",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        0,
+        40,
+        50
+       ],
+       "look": {
+        "x": 1719,
+        "z": 1938,
+        "ref": [
+         "front",
+         "ambush_site",
+         0,
+         -1
+        ],
+        "dy": 30
+       },
+       "fov": 42,
+       "move": [
+        0,
+        22,
+        14
+       ]
+      },
+      "dur": 7,
+      "lines": []
+     }
+    ],
+    "flash": "white",
+    "fade": "white",
+    "silence": true
+   },
+   {
+    "type": "cutscene",
+    "shots": [
+     {
+      "cam": {
+       "at": {
+        "x": 1719,
+        "z": 1938,
+        "ref": [
+         "front",
+         "ambush_site",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        -9,
+        2.4,
+        -11
+       ],
+       "look": {
+        "x": 1719,
+        "z": 1938,
+        "ref": [
+         "front",
+         "ambush_site",
+         0,
+         -1
+        ]
+       },
+       "fov": 40,
+       "move": [
+        -2,
+        0,
+        -4
+       ]
+      },
+      "dur": 6,
+      "lines": [
+       [
+        "bank_1",
+        "She's still going! She's still ROLLING!"
+       ],
+       [
+        "bank_3",
+        "Look at it burn. Lord God, look at it burn."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "bonnie"
+       },
+       "from": [
+        -0.5,
+        0.8,
+        1.1
+       ],
+       "look": {
+        "spawn": "bonnie"
+       },
+       "fov": 26,
+       "move": [
+        0,
+        0,
+        -0.1
+       ]
+      },
+      "dur": 6,
+      "lines": [
+       [
+        "bonnie",
+        "Sixteen. I counted. I thought I ought to."
+       ],
+       [
+        "bonnie",
+        "...That was my good hat."
+       ]
+      ]
+     }
+    ],
+    "music": null
+   },
+   {
+    "type": "sneak",
+    "at": {
+     "x": 1649,
+     "z": 1981,
+     "snap": "road"
+    },
+    "radius": 6,
+    "onFoot": true,
+    "limp": true,
+    "timeLimit": 170,
+    "detectors": [
+     "hamer",
+     "bank_0",
+     "bank_1",
+     "bank_2",
+     "bank_3",
+     "bank_4"
+    ],
+    "checkpoint": true,
+    "music": "tension",
+    "weather": "fog",
+    "objective": "The guns are going off in the fire by themselves, and six men are lying on their faces. All but one. He is standing up, and he is not looking at the car. Get to the water while there is smoke",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "\"Mr. Barrow,\" said somebody quietly, among the trees. \"Miss Parker.\"",
+    "say": [
+     [
+      "hamer",
+      "Where was the other fella? The one who runs back for people."
+     ],
+     [
+      "bank_0",
+      "What, sir?"
+     ],
+     [
+      "hamer",
+      "Nothing. Keep your head down."
+     ]
+    ]
+   },
+   {
+    "type": "rescue",
+    "key": "bonnie",
+    "at": "bayou_camp",
+    "onFoot": true,
+    "timeLimit": 420,
+    "checkpoint": true,
+    "music": "sorrow",
+    "objective": "Two miles of black water, and she cannot walk it. Carry her. Leave the sandwiches",
+    "failMessage": "They have put dogs on the bank.",
+    "say": [
+     [
+      "bonnie",
+      "What state are we in?"
+     ],
+     [
+      "clyde",
+      "Louisiana. Up to here."
+     ],
+     [
+      "bonnie",
+      "Did you leave your shoes in it?"
+     ],
+     [
+      "clyde",
+      "I left everything in it. I've got socks."
+     ],
+     [
+      "bonnie",
+      "They're good socks."
+     ]
+    ]
+   },
+   {
+    "type": "survive",
+    "seconds": 45,
+    "objective": "Under eleven choir robes, on a flat truck, with a bad radiator. Somebody has stopped it. Do not cough, and do not get up",
+    "music": null,
+    "checkpoint": true,
+    "failIf": [
+     {
+      "distance": {
+       "key": "odessa",
+       "m": 9
+      }
+     }
+    ],
+    "failMessage": "A robe sat up.",
+    "teleport": "bayou_camp",
+    "spawn": [
+     {
+      "key": "odessa",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": 1970,
+       "z": 1345,
+       "snap": "road"
+      },
+      "behavior": "idle",
+      "name": "Sister Odessa",
+      "resident": "sister_odessa",
+      "essential": true
+     },
+     {
+      "key": "kern",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": 1973,
+       "z": 1345,
+       "snap": "road"
+      },
+      "behavior": "idle",
+      "name": "Sheriff Amos Kern",
+      "resident": "amos_kern",
+      "essential": true,
+      "faction": "civilian"
+     },
+     {
+      "key": "choir_truck",
+      "type": "vehicle",
+      "model": "truck_flatbed",
+      "at": {
+       "x": 1969,
+       "z": 1344.6,
+       "snap": "road"
+      },
+      "heading": 1.571,
+      "color": 3099194,
+      "locked": true
+     }
+    ],
+    "say": [
+     [
+      "kern",
+      "You'll want to go round, Sister. There's a thing back there not fit to look at."
+     ],
+     [
+      "odessa",
+      "Was it quick?"
+     ],
+     [
+      "kern",
+      "Sixteen seconds. ...They'd had their breakfast. She'd her hat on. I don't believe I'll eat today."
+     ],
+     [
+      "odessa",
+      "Then I'll sing something, Sheriff, if it's all the same to you. For whoever wants it."
+     ],
+     [
+      "kern",
+      "Your robes are dripping."
+     ],
+     [
+      "odessa",
+      "They're clean."
+     ],
+     [
+      "kern",
+      "...Go on, then. Go on home."
+     ]
+    ]
+   },
+   {
+    "type": "cutscene",
+    "shots": [
+     {
+      "cam": {
+       "at": {
+        "x": 1719,
+        "z": 1938,
+        "ref": [
+         "front",
+         "ambush_site",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        7,
+        1.7,
+        10
+       ],
+       "look": {
+        "spawn": "hamer_e"
+       },
+       "fov": 30,
+       "move": [
+        -1,
+        0,
+        -2
+       ]
+      },
+      "dur": 7,
+      "lines": [
+       [
+        "Reporter",
+        "Captain Hamer! Where are the bodies?"
+       ],
+       [
+        "hamer_e",
+        "In the bayou. In the car."
+       ],
+       [
+        "Reporter",
+        "Did you see them?"
+       ],
+       [
+        "hamer_e",
+        "I saw what they drove."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "hamer_e"
+       },
+       "from": [
+        -0.7,
+        1.6,
+        1.5
+       ],
+       "look": {
+        "spawn": "hamer_e"
+       },
+       "fov": 26,
+       "move": [
+        0,
+        0,
+        -0.2
+       ]
+      },
+      "dur": 7,
+      "lines": [
+       [
+        "kern_e",
+        "We got the saxophone up. And the notebook, what's left. Two shoes of his, on the floor, by the pedals."
+       ],
+       [
+        "hamer_e",
+        "Laced?"
+       ],
+       [
+        "kern_e",
+        "...Yes. Laced. Why?"
+       ],
+       [
+        "hamer_e",
+        "No reason. He drove in his socks."
+       ]
+      ]
+     }
+    ],
+    "grade": "noir",
+    "music": "tension",
+    "teleport": "ambush_site",
+    "spawn": [
+     {
+      "key": "hamer_e",
+      "type": "ped",
+      "preset": "hamer",
+      "at": {
+       "x": 1717,
+       "z": 1950,
+       "snap": "road"
+      },
+      "behavior": "idle",
+      "name": "Frank Hamer",
+      "faction": "civilian",
+      "essential": true
+     },
+     {
+      "key": "kern_e",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": 1720,
+       "z": 1951,
+       "snap": "road"
+      },
+      "behavior": "idle",
+      "name": "Sheriff Amos Kern",
+      "resident": "amos_kern",
+      "essential": true,
+      "faction": "civilian"
+     }
+    ]
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 1482,
+     "z": 1394,
+     "snap": "road"
+    },
+    "prompt": "Say it out loud",
+    "objective": "Dark. A ditch by the Shreveport road. There is something they have not yet done",
+    "hold": 3,
+    "grade": "color",
+    "teleport": {
+     "x": 1480,
+     "z": 1395,
+     "snap": "road"
+    },
+    "music": "sorrow",
+    "onDone": {
+     "flags": {
+      "st_ford_gone": true
+     }
+    },
+    "say": [
+     [
+      "bonnie",
+      "Say who you are."
+     ],
+     [
+      "clyde",
+      "I don't know yet."
+     ],
+     [
+      "bonnie",
+      "No. That's right. That's just right."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end"
+   },
+   {
+    "type": "label",
+    "name": "lost"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "It's gone eight. They'll be awake, all of them. They're looking right at it."
+     ],
+     [
+      "bonnie",
+      "Then we'll have to go and be us."
+     ],
+     [
+      "clyde",
+      "You could stop here. You could stop here, and I'd go and see about the boy."
+     ],
+     [
+      "bonnie",
+      "Move over."
+     ],
+     [
+      "clyde",
+      "Bonnie-"
+     ],
+     [
+      "bonnie",
+      "I know what's in it. Move over."
+     ]
+    ],
+    "music": "sorrow"
+   },
+   {
+    "type": "label",
+    "name": "end"
+   }
+  ],
+  "rewards": {
+   "money": 0,
+   "sympathy": 0,
+   "fame": 0,
+   "items": {},
+   "unlock": {
+    "flags": {
+     "st_wednesday": true
+    }
+   }
+  },
+  "medals": [
+   {
+    "id": "none",
+    "text": "Nobody hurt, on either side of the road",
+    "test": "noKills"
+   },
+   {
+    "id": "leaves",
+    "text": "Only an armadillo",
+    "test": "stealth"
+   }
+  ]
+ },
+ {
+  "id": "st_36_red_beans_again",
+  "title": "Wherever You Can Walk To",
+  "kind": "story",
+  "chapter": "6. The Net",
+  "theme": "story",
+  "date": "26 May 1934",
+  "giver": null,
+  "auto": true,
+  "requires": {
+   "missions": [
+    "st_35_sixteen_seconds"
+   ],
+   "flags": {
+    "st_way_out": true,
+    "st_ford_gone": true
+   },
+   "afterDay": 816
+  },
+  "blurb": "Twenty thousand people have come to Dallas to look at two shut boxes. The only freight north goes from behind Union Terminal, and the only way there goes past Emma's gate.",
+  "setup": {
+   "hour": 15,
+   "weather": "heat",
+   "heat": 0,
+   "character": "bonnie",
+   "disarm": true,
+   "teleport": "hoover_camp"
+  },
+  "stages": [
+   {
+    "type": "cutscene",
+    "title": "26 May 1934",
+    "shots": [
+     {
+      "cam": {
+       "at": {
+        "x": -480,
+        "z": 1023,
+        "ref": [
+         "front",
+         "hoover_camp",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        12,
+        2.4,
+        18
+       ],
+       "look": {
+        "x": -480,
+        "z": 1023,
+        "ref": [
+         "front",
+         "hoover_camp",
+         0,
+         -1
+        ]
+       },
+       "fov": 42,
+       "move": [
+        -4,
+        0,
+        -4
+       ]
+      },
+      "dur": 5,
+      "lines": [
+       [
+        "Newsboy",
+        "Death car lost in bayou! Undertaker's oath! \"Not fit to be seen\"! Get your picture of the cigar girl!"
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "pie_man"
+       },
+       "from": [
+        -0.9,
+        1.5,
+        1.7
+       ],
+       "look": {
+        "spawn": "pie_man"
+       },
+       "fov": 32
+      },
+      "dur": 7,
+      "lines": [
+       [
+        "pie_man",
+        "The five-ten, behind the Terminal. It slows for the bad switch. I've ridden it nine times. You go up on the left foot."
+       ],
+       [
+        "pie_man",
+        "You won't recall me. There was a slice of pie."
+       ],
+       [
+        "bonnie",
+        "Apple."
+       ],
+       [
+        "pie_man",
+        "Apple. ...I never did know what to say to you."
+       ]
+      ]
+     }
+    ],
+    "music": "blues",
+    "outfit": {
+     "clyde": "work_clothes",
+     "bonnie": "cotton_dress_old"
+    },
+    "spawn": [
+     {
+      "key": "pie_man",
+      "type": "ped",
+      "preset": "hobo",
+      "at": {
+       "x": -482,
+       "z": 1029,
+       "ref": [
+        "front",
+        "hoover_camp",
+        2,
+        5
+       ]
+      },
+      "behavior": "idle",
+      "name": "Man by the fire",
+      "essential": true
+     },
+     {
+      "key": "beans_pot",
+      "type": "pickup",
+      "item": "red_beans",
+      "at": {
+       "x": -477,
+       "z": 1031,
+       "ref": [
+        "front",
+        "hoover_camp",
+        -3,
+        7
+       ]
+      },
+      "label": "A pot of red beans, with a cloth on it",
+      "quest": true
+     }
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "We could go round by the cement works."
+     ],
+     [
+      "pie_man",
+      "They've a man at the cement works. They've a man everywhere there's a way round. There's nobody looking at the front. The whole town's in the front."
+     ],
+     [
+      "bonnie",
+      "He'll be there. He'll be sat in that gray car with the window down. \"They always go home.\""
+     ],
+     [
+      "clyde",
+      "Then we don't go home. We go past it."
+     ],
+     [
+      "bonnie",
+      "...Mama doesn't know, Clyde."
+     ]
+    ]
+   },
+   {
+    "type": "collect",
+    "keys": [
+     "beans_pot"
+    ],
+    "objective": "There are other people in that street today with a covered dish. Take the pot"
+   },
+   {
+    "type": "sneak",
+    "at": {
+     "x": -708,
+     "z": 718,
+     "ref": [
+      "back",
+      "parker_house",
+      3,
+      5
+     ]
+    },
+    "radius": 3.5,
+    "onFoot": true,
+    "detectors": [
+     "st_det",
+     "st_opal",
+     "st_teller"
+    ],
+    "timeLimit": 260,
+    "checkpoint": true,
+    "music": "tension",
+    "objective": "Up the back lane, with your head down, like the hired girl from the church. Set it on the step. Do not knock. Do not look in at the window",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "\"I know that walk,\" somebody said.",
+    "spawn": [
+     {
+      "key": "st_det",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": -696,
+       "z": 714,
+       "ref": [
+        "back",
+        "parker_house",
+        -9,
+        9
+       ]
+      },
+      "behavior": "guard",
+      "name": "Detective, off his feet",
+      "faction": "civilian",
+      "essential": true
+     },
+     {
+      "key": "st_opal",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": -697,
+       "z": 755,
+       "ref": [
+        "front",
+        "parker_house",
+        -8,
+        9
+       ]
+      },
+      "behavior": "wander",
+      "name": "Opal Reeves",
+      "resident": "opal_reeves",
+      "essential": true
+     },
+     {
+      "key": "st_teller",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": -725,
+       "z": 758,
+       "snap": "road"
+      },
+      "behavior": "wander",
+      "name": "Capt. Roy Teller",
+      "resident": "roy_teller",
+      "essential": true,
+      "faction": "civilian"
+     },
+     {
+      "key": "mourn",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": -709,
+       "z": 760,
+       "ref": [
+        "front",
+        "parker_house",
+        4,
+        14
+       ]
+      },
+      "behavior": "idle",
+      "name": "Somebody come to look",
+      "count": 7,
+      "spread": 14
+     },
+     {
+      "key": "emma",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": -705,
+       "z": 748,
+       "ref": [
+        "front",
+        "parker_house",
+        0,
+        2
+       ]
+      },
+      "behavior": "idle",
+      "name": "Emma Parker",
+      "resident": "emma_parker",
+      "essential": true
+     },
+     {
+      "key": "cumie",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": -707,
+       "z": 749,
+       "ref": [
+        "front",
+        "parker_house",
+        2,
+        3
+       ]
+      },
+      "behavior": "idle",
+      "name": "Cumie Barrow",
+      "resident": "cumie_barrow",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "plant",
+    "item": "red_beans",
+    "at": {
+     "x": -707,
+     "z": 720,
+     "ref": [
+      "back",
+      "parker_house",
+      2,
+      3
+     ]
+    },
+    "objective": "Set it down. Quietly. The third board is the loud one"
+   },
+   {
+    "type": "race",
+    "checkpoints": [
+     {
+      "x": -661,
+      "z": 758,
+      "snap": "road"
+     },
+     {
+      "x": -681,
+      "z": 759,
+      "snap": "road"
+     }
+    ],
+    "laps": 1,
+    "rivals": [],
+    "onFoot": true,
+    "limp": false,
+    "timeLimit": 80,
+    "checkpoint": true,
+    "objective": "Into the street, in among the people. He looks for a limp, and he looks for two. Walk apart. Put the bad foot down as if it were the other one",
+    "failMessage": "The door of the gray car has opened.",
+    "spawn": [
+     {
+      "key": "hamer",
+      "type": "ped",
+      "preset": "hamer",
+      "at": {
+       "x": -699,
+       "z": 749,
+       "snap": "road"
+      },
+      "behavior": "sit",
+      "name": "Frank Hamer",
+      "faction": "civilian",
+      "essential": true
+     },
+     {
+      "key": "gray_car",
+      "type": "vehicle",
+      "model": "ford_v8_sedan",
+      "at": {
+       "x": -701,
+       "z": 751.4,
+       "snap": "road"
+      },
+      "heading": 1.571,
+      "color": 7172210,
+      "locked": true
+     },
+     {
+      "key": "hawker",
+      "type": "ped",
+      "preset": "man_town",
+      "at": {
+       "x": -675,
+       "z": 760,
+       "snap": "road"
+      },
+      "behavior": "work",
+      "name": "Man selling pieces of a car",
+      "essential": true
+     },
+     {
+      "key": "dunning",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": -687,
+       "z": 756,
+       "snap": "road"
+      },
+      "behavior": "work",
+      "name": "Sgt. Walt Dunning",
+      "resident": "walt_dunning",
+      "essential": true,
+      "faction": "civilian"
+     }
+    ],
+    "say": [
+     [
+      "hawker",
+      "Genuine glass from the death car! Ten cents! That's her blood on it, miss!"
+     ],
+     [
+      "bonnie",
+      "...Is it?"
+     ],
+     [
+      "hawker",
+      "Would I lie to you?"
+     ]
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "dunning",
+      "Keep to the walk, please. Keep to the..."
+     ],
+     [
+      "dunning",
+      "Go home before dark, miss. That's the only advice I..."
+     ],
+     [
+      "dunning",
+      "No. I beg your pardon. I took you for somebody. Not home. Move along."
+     ]
+    ],
+    "with": "dunning"
+   },
+   {
+    "type": "choice",
+    "prompt": "Ten steps to the gate. Emma is on the porch, in the good coat, in that heat. She is looking straight at you, the way you look at a street.",
+    "options": [
+     {
+      "id": "turn",
+      "text": "Turn your head",
+      "goto": "turned",
+      "effects": {
+       "flags": {
+        "st_turned_head": true,
+        "st_story_complete": true
+       }
+      }
+     },
+     {
+      "id": "walk",
+      "text": "Walk",
+      "goto": "walked",
+      "effects": {
+       "flags": {
+        "st_walked_past": true
+       }
+      }
+     }
+    ],
+    "timeLimit": 12,
+    "music": null
+   },
+   {
+    "type": "label",
+    "name": "walked"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -727,
+     "z": 759,
+     "snap": "road"
+    },
+    "onFoot": true,
+    "radius": 4,
+    "timeLimit": 40,
+    "checkpoint": true,
+    "music": null,
+    "objective": "Walk. Whatever you hear, walk",
+    "failMessage": "She stopped. She only stopped for a second.",
+    "say": [
+     [
+      "emma",
+      "Cumie. Come here. There's a pot on my back step, and I never put it there."
+     ],
+     [
+      "cumie",
+      "What's in it?"
+     ],
+     [
+      "emma",
+      "You look."
+     ],
+     [
+      "cumie",
+      "..."
+     ],
+     [
+      "cumie",
+      "HENRY! HENRY BARROW! I BELIEVE I'LL PUT ON SOME RED BEANS!"
+     ],
+     [
+      "Somebody come to look",
+      "Listen to her. She's gone out of her mind, poor soul."
+     ],
+     [
+      "emma",
+      "(Laughing, or something like it.) Yes. Yes, I expect she has."
+     ]
+    ]
+   },
+   {
+    "type": "cutscene",
+    "shots": [
+     {
+      "cam": {
+       "at": {
+        "spawn": "hamer"
+       },
+       "from": [
+        -1,
+        1.5,
+        1.9
+       ],
+       "look": {
+        "spawn": "hamer"
+       },
+       "fov": 28,
+       "move": [
+        0,
+        0,
+        -0.2
+       ]
+      },
+      "dur": 7,
+      "lines": [
+       [
+        "Somebody come to look",
+        "They never came, then? Not even like this? I heard they always came home."
+       ],
+       [
+        "hamer",
+        "Yes."
+       ],
+       [
+        "hamer",
+        "That's how I'll know."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "clyde"
+       },
+       "from": [
+        -0.7,
+        1.5,
+        1.4
+       ],
+       "look": {
+        "spawn": "bonnie"
+       },
+       "fov": 28
+      },
+      "dur": 6,
+      "lines": [
+       [
+        "clyde",
+        "Don't turn round."
+       ],
+       [
+        "bonnie",
+        "I'm not."
+       ],
+       [
+        "clyde",
+        "You're crying."
+       ],
+       [
+        "bonnie",
+        "I'm walking, aren't I?"
+       ]
+      ]
+     }
+    ],
+    "music": "sorrow",
+    "teleport": "dallas_boxing"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -105,
+     "z": 894,
+     "ref": [
+      "front",
+      "dallas_station",
+      18,
+      30
+     ]
+    },
+    "objective": "The five-ten. It slows for the bad switch, and that is all it does. On the left foot",
+    "radius": 7,
+    "onFoot": true,
+    "timeLimit": 150,
+    "train": {
+     "roll": [
+      "dallas_station",
+      "stringtown_dance"
+     ]
+    },
+    "music": "chase",
+    "checkpoint": true,
+    "failMessage": "There is another at midnight. There are two detectives on it.",
+    "say": [
+     [
+      "clyde",
+      "Give me your hand."
+     ],
+     [
+      "bonnie",
+      "I've got two!"
+     ],
+     [
+      "clyde",
+      "Give me the both of them!"
+     ]
+    ]
+   },
+   {
+    "type": "cutscene",
+    "shots": [
+     {
+      "cam": {
+       "at": {
+        "x": -87,
+        "z": 863,
+        "ref": [
+         "front",
+         "dallas_station",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        16,
+        3,
+        22
+       ],
+       "look": {
+        "x": -87,
+        "z": 863,
+        "ref": [
+         "front",
+         "dallas_station",
+         0,
+         -1
+        ]
+       },
+       "fov": 42,
+       "move": [
+        10,
+        6,
+        10
+       ]
+      },
+      "dur": 6,
+      "lines": [
+       [
+        "bonnie",
+        "Which way's this one go?"
+       ],
+       [
+        "clyde",
+        "I didn't ask."
+       ],
+       [
+        "bonnie",
+        "What'll you miss?"
+       ],
+       [
+        "clyde",
+        "Everybody. ...What'll you?"
+       ],
+       [
+        "bonnie",
+        "Being asked."
+       ]
+      ]
+     }
+    ],
+    "music": "romance"
+   },
+   {
+    "type": "jump",
+    "to": "end"
+   },
+   {
+    "type": "label",
+    "name": "turned"
+   },
+   {
+    "type": "cutscene",
+    "shots": [
+     {
+      "cam": {
+       "at": {
+        "spawn": "emma"
+       },
+       "from": [
+        -0.7,
+        1.5,
+        1.5
+       ],
+       "look": {
+        "spawn": "emma"
+       },
+       "fov": 26
+      },
+      "dur": 4,
+      "lines": [
+       [
+        "emma",
+        "Bonnie?"
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "hamer"
+       },
+       "from": [
+        -1,
+        1.6,
+        1.8
+       ],
+       "look": {
+        "spawn": "hamer"
+       },
+       "fov": 28,
+       "move": [
+        0,
+        0,
+        -0.2
+       ]
+      },
+      "dur": 7,
+      "lines": [
+       [
+        "hamer",
+        "Miss Parker. Mr. Barrow. I'd take it kindly if you'd let your mother go inside."
+       ],
+       [
+        "bonnie",
+        "Could I have a minute?"
+       ],
+       [
+        "hamer",
+        "Yes ma'am. You can have a minute."
+       ]
+      ]
+     }
+    ],
+    "music": "sorrow"
+   },
+   {
+    "type": "ending",
+    "id": "the_porch",
+    "text": "They were tried in the fall, under their own names. Texas had never before put a woman in the chair, and there were letters about it, for and against. Bonnie Parker was twenty-four and Clyde Barrow was twenty-six. Emma had her at home for one night first, in the front room. Captain Hamer had asked it of the Governor. He gave no reason. He had written on a card once that they always went home."
+   },
+   {
+    "type": "label",
+    "name": "end"
+   }
+  ],
+  "rewards": {
+   "money": 0,
+   "sympathy": 0,
+   "fame": 0,
+   "items": {},
+   "unlock": {
+    "flags": {}
+   }
+  },
+  "medals": [
+   {
+    "id": "none",
+    "text": "Nobody hurt",
+    "test": "noKills"
+   }
+  ]
+ },
+ {
+  "id": "st_37_two_cups",
+  "title": "Two Cups",
+  "kind": "story",
+  "chapter": "6. The Net",
+  "theme": "story",
+  "date": "Another spring",
+  "giver": null,
+  "auto": true,
+  "requires": {
+   "missions": [
+    "st_36_red_beans_again"
+   ],
+   "flags": {
+    "st_walked_past": true
+   }
+  },
+  "blurb": "A lunch counter with six stools, on a road that goes to a lake. There is a garage next door. It has three bays, and no name on the sign.",
+  "setup": {
+   "hour": 9,
+   "weather": "rain",
+   "heat": 0,
+   "character": "bonnie",
+   "disarm": true,
+   "teleport": "state_line_store"
+  },
+  "stages": [
+   {
+    "type": "cutscene",
+    "shots": [
+     {
+      "cam": {
+       "at": {
+        "x": 330,
+        "z": -227,
+        "ref": [
+         "front",
+         "state_line_store",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        14,
+        3,
+        20
+       ],
+       "look": {
+        "x": 330,
+        "z": -227,
+        "ref": [
+         "front",
+         "state_line_store",
+         0,
+         -1
+        ]
+       },
+       "fov": 42,
+       "move": [
+        -5,
+        0,
+        -5
+       ]
+      },
+      "dur": 6,
+      "lines": [
+       [
+        "bonnie",
+        "People ask what it's short for. I say it isn't short for anything."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "bonnie"
+       },
+       "from": [
+        -0.9,
+        1.5,
+        1.7
+       ],
+       "look": {
+        "spawn": "bonnie"
+       },
+       "fov": 32
+      },
+      "dur": 5,
+      "lines": [
+       [
+        "bonnie",
+        "I can hold six tables in my head. We've only got the four."
+       ]
+      ]
+     }
+    ],
+    "music": "blues",
+    "outfit": {
+     "bonnie": "cotton_dress_old",
+     "clyde": "boiler_suit"
+    },
+    "spawn": [
+     {
+      "key": "trooper",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": 328,
+       "z": -239,
+       "indoor": true,
+       "ref": [
+        "in",
+        "state_line_store",
+        2,
+        1
+       ]
+      },
+      "behavior": "sit",
+      "name": "State trooper, on his dinner",
+      "faction": "civilian",
+      "essential": true
+     },
+     {
+      "key": "salesman",
+      "type": "ped",
+      "preset": "man_town",
+      "at": {
+       "x": 331,
+       "z": -238,
+       "indoor": true,
+       "ref": [
+        "in",
+        "state_line_store",
+        -1,
+        2
+       ]
+      },
+      "behavior": "sit",
+      "name": "Man who travels in brushes",
+      "essential": true
+     },
+     {
+      "key": "boy",
+      "type": "ped",
+      "preset": "drifter",
+      "at": {
+       "x": 333,
+       "z": -237,
+       "indoor": true,
+       "ref": [
+        "in",
+        "state_line_store",
+        -3,
+        3
+       ]
+      },
+      "behavior": "sit",
+      "name": "Boy by the window",
+      "essential": true
+     },
+     {
+      "key": "pot2",
+      "type": "pickup",
+      "item": "coffee_tin",
+      "at": {
+       "x": 330,
+       "z": -242,
+       "indoor": true,
+       "ref": [
+        "in",
+        "state_line_store",
+        0,
+        -2
+       ]
+      },
+      "label": "Coffee pot",
+      "quest": true
+     }
+    ],
+    "place": [
+     {
+      "key": "bonnie",
+      "at": {
+       "x": 330,
+       "z": -241,
+       "indoor": true,
+       "ref": [
+        "in",
+        "state_line_store",
+        0,
+        -1
+       ]
+      },
+      "face": {
+       "spawn": "trooper"
+      }
+     }
+    ]
+   },
+   {
+    "type": "collect",
+    "keys": [
+     "pot2"
+    ],
+    "objective": "The breakfast rush. There are three of them. Get the pot"
+   },
+   {
+    "type": "interact",
+    "key": "trooper",
+    "prompt": "Fill his cup",
+    "objective": "See to the policeman",
+    "hold": 1.2,
+    "say": [
+     [
+      "trooper",
+      "You ever been in pictures, ma'am?"
+     ],
+     [
+      "bonnie",
+      "No."
+     ]
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Radio announcer",
+      "...thirteen years ago this week, when the most vicious pair in the history of crime met their end in a Louisiana bayou..."
+     ],
+     [
+      "salesman",
+      "My brother-in-law saw that car. She smoked cigars, you know. Big black ones. She'd laugh while she did it."
+     ],
+     [
+      "trooper",
+      "That so?"
+     ],
+     [
+      "salesman",
+      "Ask anybody. You'd have been about the age, ma'am. You remember her?"
+     ]
+    ],
+    "with": "salesman"
+   },
+   {
+    "type": "choice",
+    "prompt": "He is holding out his cup. It is only a cup.",
+    "options": [
+     {
+      "id": "no",
+      "text": "\"No.\"",
+      "effects": {
+       "flags": {
+        "st_said_no": true
+       }
+      }
+     },
+     {
+      "id": "before",
+      "text": "\"That was before my time. Do you want cream?\"",
+      "effects": {
+       "flags": {
+        "st_said_cream": true
+       }
+      }
+     },
+     {
+      "id": "pour",
+      "text": "Pour",
+      "effects": {
+       "flags": {
+        "st_said_nothing": true
+       }
+      }
+     }
+    ],
+    "timeLimit": 20
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "salesman",
+      "Well. Nobody misses them."
+     ],
+     [
+      "trooper",
+      "Nine of them were policemen. My training sergeant came up with one, down in Joplin. Farmer. He took the badge to pay his taxes."
+     ],
+     [
+      "bonnie",
+      "...Wiley Dunmore."
+     ],
+     [
+      "trooper",
+      "How's that?"
+     ],
+     [
+      "bonnie",
+      "It was in the paper."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 333,
+     "z": -243,
+     "indoor": true,
+     "ref": [
+      "in",
+      "state_line_store",
+      -3,
+      -3
+     ]
+    },
+    "prompt": "Seal thirteen envelopes",
+    "objective": "Friday. There is a tin under the counter, and thirteen envelopes with no name on the back. They go in thirteen different mailboxes. It is not enough. It was never going to be",
+    "hold": 3,
+    "music": "sorrow",
+    "say": [
+     [
+      "bonnie",
+      "Edna. Mrs. Cobb. Mrs. Jessup. Miss Tolland, she's married now, he was nice about it. Mrs. Priddy puts hers in the church box. She told a newspaper that she knew just who it was from, and it could go on coming."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "The boy by the window has been counting the same seven cents for an hour. Now there is a slice of pie inside his coat, and the trooper is looking at the empty plate.",
+    "options": [
+     {
+      "id": "pay",
+      "text": "\"That one's mine, Officer. I bought it for him.\"",
+      "effects": {
+       "flags": {}
+      }
+     },
+     {
+      "id": "cup",
+      "text": "Bring the boy a cup of something, to go with it",
+      "effects": {
+       "flags": {}
+      }
+     }
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "boy",
+      "...Why'd you do that?"
+     ],
+     [
+      "bonnie",
+      "You'd better have it hot. Which way are you headed?"
+     ],
+     [
+      "boy",
+      "I don't know. Home, I guess."
+     ],
+     [
+      "bonnie",
+      "Can you?"
+     ],
+     [
+      "boy",
+      "Can I what?"
+     ],
+     [
+      "bonnie",
+      "Go home."
+     ],
+     [
+      "boy",
+      "...Yes ma'am. I guess I can."
+     ],
+     [
+      "bonnie",
+      "Then there's a bus at noon."
+     ]
+    ],
+    "with": "boy"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 316,
+     "z": -218,
+     "ref": [
+      "front",
+      "state_line_store",
+      14,
+      8
+     ]
+    },
+    "objective": "Take him his coffee. He will be on his back under something",
+    "radius": 5,
+    "onFoot": true,
+    "music": "romance",
+    "spawn": [
+     {
+      "key": "old_truck",
+      "type": "vehicle",
+      "model": "ford_model_t",
+      "at": {
+       "x": 344,
+       "z": -215.4,
+       "snap": "road"
+      },
+      "heading": 1.571,
+      "locked": true
+     },
+     {
+      "key": "leaf",
+      "type": "pickup",
+      "item": "groceries",
+      "at": {
+       "x": 320,
+       "z": -212,
+       "ref": [
+        "front",
+        "state_line_store",
+        10,
+        14
+       ]
+      },
+      "label": "A head of lettuce, on the gatepost",
+      "quest": true
+     }
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "What's that say, on the radio?"
+     ],
+     [
+      "bonnie",
+      "Somebody died."
+     ],
+     [
+      "clyde",
+      "Anybody we know?"
+     ],
+     [
+      "bonnie",
+      "I don't believe we did."
+     ]
+    ]
+   },
+   {
+    "type": "collect",
+    "keys": [
+     "leaf"
+    ],
+    "objective": "There is something on the gatepost that was not there when you opened up",
+    "music": null
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "That's a lettuce."
+     ],
+     [
+      "bonnie",
+      "Yes."
+     ],
+     [
+      "clyde",
+      "Who'd leave a lettuce?"
+     ],
+     [
+      "bonnie",
+      "...Somebody with a gray car, I should think. Somebody who was passing. He'd have been retired some time."
+     ],
+     [
+      "clyde",
+      "How long do you reckon he's known?"
+     ],
+     [
+      "bonnie",
+      "He was hired to make it stop, honey. And it stopped."
+     ],
+     [
+      "clyde",
+      "...Do we go?"
+     ],
+     [
+      "bonnie",
+      "Where? It's Friday. There's eleven for lunch."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 330,
+     "z": -243,
+     "indoor": true,
+     "ref": [
+      "in",
+      "state_line_store",
+      0,
+      -3
+     ]
+    },
+    "prompt": "Stir the chocolate",
+    "objective": "It has come on to rain. Make something hot",
+    "hold": 3,
+    "music": "romance"
+   },
+   {
+    "type": "cutscene",
+    "shots": [
+     {
+      "cam": {
+       "at": {
+        "spawn": "clyde"
+       },
+       "from": [
+        0.4,
+        1.55,
+        2.1
+       ],
+       "look": {
+        "spawn": "clyde"
+       },
+       "fov": 32,
+       "move": [
+        0,
+        0,
+        -0.4
+       ]
+      },
+      "dur": 5,
+      "lines": [
+       [
+        "bonnie",
+        "Wipe your feet."
+       ],
+       [
+        "clyde",
+        "It smells like Christmas in here."
+       ],
+       [
+        "bonnie",
+        "Shut the door, then."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "x": 330,
+        "z": -227,
+        "ref": [
+         "front",
+         "state_line_store",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        10,
+        2.4,
+        15
+       ],
+       "look": {
+        "x": 330,
+        "z": -227,
+        "ref": [
+         "front",
+         "state_line_store",
+         0,
+         -1
+        ],
+        "dy": 2
+       },
+       "fov": 36,
+       "move": [
+        8,
+        3,
+        12
+       ]
+      },
+      "dur": 9,
+      "lines": []
+     }
+    ],
+    "place": [
+     {
+      "key": "clyde",
+      "at": {
+       "x": 331,
+       "z": -240,
+       "indoor": true,
+       "ref": [
+        "in",
+        "state_line_store",
+        -1,
+        0
+       ]
+      },
+      "face": {
+       "spawn": "bonnie"
+      }
+     },
+     {
+      "key": "bonnie",
+      "at": {
+       "x": 330,
+       "z": -243,
+       "indoor": true,
+       "ref": [
+        "in",
+        "state_line_store",
+        0,
+        -3
+       ]
+      },
+      "face": {
+       "spawn": "clyde"
+      }
+     }
+    ]
+   },
+   {
+    "type": "ending",
+    "id": "nobody",
+    "text": "Emma Parker died in 1944, and Cumie Barrow in 1942. Two people read of it in a newspaper, a week late, a long way off. Nine peace officers and several civilians had been killed by the gang, and nothing that was ever done afterwards came to as much as one of them. There are two graves in Dallas, on opposite sides of the river, with very little in them. Nobody has written any poems. The garage does a fair price on hubs."
+   }
+  ],
+  "rewards": {
+   "money": 0,
+   "sympathy": 0,
+   "fame": 0,
+   "items": {},
+   "unlock": {
+    "flags": {
+     "st_story_complete": true,
+     "st_nobody": true
+    }
+   }
+  },
+  "medals": [
+   {
+    "id": "quiet",
+    "text": "Nothing happened today",
+    "test": "noKills"
+   }
+  ],
+  "epilogue": "The story is over. The roads are still there: you can go on driving them, in any year before this one."
  }
 ]

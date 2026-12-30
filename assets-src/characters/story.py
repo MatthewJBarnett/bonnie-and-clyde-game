@@ -173,6 +173,7 @@ def resident(id):
     if has('pale fierce', 'pale odd', 'pale of the sky'): L['iris'] = 'grey'
     if has('crimson lipstick'): L.update(lipstick=1., lipcol=(.34, .015, .02))
     # things worn and carried on the head
+    ex[:] = [x for x in ex if not (isinstance(x, tuple) and x[0] == 'specs')] # only who is written with glasses wears them
     if has('spectacles', 'glasses', 'pince-nez', 'cat-eye', 'loupe on'): k = 'pince' if has('pince') else 'half' if has('half-moon', 'low on the nose', 'reading glasses') else 'cat' if has('cat-eye') else 'round'; ex[:] = [x for x in ex if not (isinstance(x, tuple) and x[0] == 'specs')]; ex.append(('specs', dict(kind=k, slide=.5 if has('low on') else 0.)))
     if has('goggles') and not has('goggle marks'): ex.append(('goggles', dict(up=.062)))
     if has('pencil behind each ear', 'pencil behind'): ex += [('pencil', dict(side=1)), ('pencil', dict(side=-1))]
@@ -181,7 +182,8 @@ def resident(id):
     if has('pearls'): ex.append('pearls') if 'pearls' not in ex else None
     if has('visor', 'eyeshade'): ex.append('visor') if 'visor' not in ex else None
     hat = D.get('hat'); f_ = lambda i: felt(FELTS[i]); r = rng_of(id + 'hat')
-    if has('straw boater'): hat = ('hat', dict(kind='boater', crown=7.5, brim=5.6), STRAW)
+    if has('black straw'): hat = ('hat', dict(kind='straw', brim=6., crown=9., seed=1), {0: ('straw', (.03, .03, .032)), 1: ('cotton', (.01, .01, .01))})
+    elif has('straw boater'): hat = ('hat', dict(kind='boater', crown=7.5, brim=5.6), STRAW)
     elif has('straw hat', 'garden hat', 'sun hat', 'canvas hat'): hat = ('hat', dict(kind='straw', brim=8.5, crown=9.5, seed=sd, soft=.5), STRAW)
     elif has('white hat'): hat = ('hat', dict(kind='western', crown=12., brim=8.5), felt(((.44, .41, .35), (.52, .49, .43))))
     elif has('grey hat'): hat = ('hat', dict(kind='western', crown=11., brim=6.8, curl=.5), f_(0))

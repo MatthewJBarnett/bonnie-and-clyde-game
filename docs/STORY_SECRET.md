@@ -1,0 +1,48 @@
+# The fourth ending (spoilers)
+Asked for by Matthew: Bonnie and Clyde can live past 23 May 1934, and it is hard. Nothing in the game, no trophy and no journal entry says that it exists. Do not mention it in texts, trailers, achievements or loading tips.
+Files: `story_7_the_other_road.js`, the hidden check near the end of `st_32_black_lake`. Tool: `node tools/secret-ending.mjs` reads the conditions out of the missions, lists where each is set, and plays random games. `lint-missions.mjs` fails if no road leads there or if 2% of random games get in.
+
+## What happens
+On Monday night Ava Methvin, Henry's mother, walks through the rain to the Cole house and says that she would not come on Wednesday. If they stay away, Ivy hangs for warning them. So they send what Hamer always asks about: the car. Two straw people in their clothes roll down the Sailes road. The guns on the back seat go off in the fire, so nobody goes near until it is under the bayou. The dead are two sacks of chaff.
+**What it costs:** the Ford, the guns, the saxophone, every poem, their names, being asked about, and both mothers. On Saturday they walk past Emma's gate through the crowd that has come to see their own funeral, hear Cumie shout across the street that she is putting on some RED BEANS, and may not turn their heads. Thirteen years later Bonnie pours coffee for a policeman while a man tells her that Bonnie Parker smoked cigars. She may not correct him.
+**What people believe:** the papers: shot, burned, drowned, two shut coffins. Mr. Purvis says once, truthfully, "Not fit to be seen, and the families want it closed." No body is ever claimed, and nobody dies for them.
+**Hamer:** two laced shoes by the pedals, and Barrow drove in his socks. He says nothing. He sits outside Emma's gate, because they always go home, and they do not come. "That's how I'll know." He was hired to make it stop, and it stopped. Years later there is a head of lettuce on the gatepost.
+**The dead** are not made lighter: a trooper names Wiley Dunmore, and thirteen envelopes go out on Fridays. "It is not enough. It was never going to be."
+
+## The door: all twelve, checked as they put up the shelf
+| # | Needs | Where | Why it is needed | Hint |
+|---|---|---|---|---|
+| 1 | `st_kind_waitress` | st_01: cover for the man with the pie | he knows the freight trains, and remembers | he speaks up again in st_05 |
+| 2 | `st_told_emma`, or `st_emma_truth` | st_06: the truth; or late, st_31 | Emma has to understand a pot of beans, and keep it | Houston, in st_10 |
+| 3 | `st_returned_rattle` | st_11: drive back with it | people who can take back what they stole and leave with nothing; W.D. says nothing about Louisiana | he hears the rattle in st_20 |
+| 4 | `st_blanche_told`, or `st_read_blanche` | st_13: "Go home."; or late, st_24: read her letter aloud | Blanche will be asked, and has been told the truth | "I want you to know that I remember it" |
+| 5 | `st_burned_negatives` | st_17: burn them, instead of a poem or an interview | no clear picture of her face, and the first time she chose not to be known | Boyle, st_30: the dull ones got away |
+| 6 | `st_undertaker_paid` | st_18: a lit farmhouse and five dollars | Purvis keeps the lid down | he says so in the car |
+| 7 | `st_cory_gentle` | st_19: tied where they will be found | lawmen who will not swear to more than they saw | "Then he'll be no help" |
+| 8 | `st_henry_welcomed` | st_26: "Everybody goes." | the reason Ava comes | she quotes it |
+| 9 | not `st_hamer_knew` | st_28: follow the gray car unnoticed (skill) | otherwise he expects tricks | the open car door |
+| 10 | `st_hat_off` | st_30: wait, hat in hand | stopping for the dead when it costs time | the miners |
+| 11 | not `st_took_decoy` | st_31: do **not** lead the seven cars away | the kindest-looking choice shows Hamer the tan Ford | "That was foolish." "No." |
+| 12 | `st_warned_clyde` | st_32: tell him about the four fishermen | they cannot do this with a secret between them | "She told me too", st_33 |
+
+Two can be repaired, late, and at a price. 2: Emma's last evening is spoiled and there is no tune. 4: Blanche's letter has to be heard. Everything else closes for good. Always choosing the kindest answer does **not** get in: 5 and 11 go against it.
+Then, at the door: give Ava a chair and ask her nothing.
+
+## The four chapters
+| Chapter | Hard because | If it goes wrong |
+|---|---|---|
+| `st_34_the_wheel` 22 May | a town full of strangers, counting six men in the dark, walking the grade; then everything loved goes in the car. Keeping one poem back, twice, ends it | back to `st_33_sailes_road`: "It might be only a wheel" |
+| `st_35_sixteen_seconds` 23 May | behind six rifles on one leg; not whistling while a child is on the road (if nobody answers, she whistles too soon); three things in sixteen seconds | before the car rolls: back to `st_33`. After it: the checkpoint |
+| `st_36_red_beans_again` 26 May | Emma's back step, a street with Hamer in it, and one choice that turns her head if nobody answers | turning round is a fifth, short, sad ending, `the_porch`: tried and executed. Death again, one year later |
+| `st_37_two_cups` outside the calendar | nothing. It is a morning | |
+
+There is no fight in them, and no way to win one: everybody is disarmed. Any party can play: whoever is not Clyde or Bonnie carries, watches, counts and distracts, and the characters nobody plays are played by the computer. The lines are written for the two, like the rest of the story.
+
+## What a normal player may notice
+After the ordinary ending, page nine of the newspaper: Mrs. Ava Methvin had walked as far as their gate on the Monday night, in the rain, stood there some time, and gone home again. She was not asked why.
+
+## Numbers (30 December 2026)
+Random answers with 35% of losable tasks lost: the door opens in 0.09% of 100,000 games, none finished it. Always the most sympathetic answer: never opens. With the right answers and no lost task a road exists, 39 chapters long (the tool walks it).
+
+## Not proven
+Nobody has played it. To watch in play: the walk behind the posse, whether six pairs of eyes leave a gap, 41 m on foot in 12 s after the car rolls, and whether a player understands the Emma step without being told.

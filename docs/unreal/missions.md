@@ -52,6 +52,11 @@ The shot data gives place, offset, travel and vertical angle. The camera is 24.8
 - A minigame lost twice lets the story go on and sets `<mission>_lost_<game>`.
 - An `optional` stage can be skipped by vote and never fails by time.
 - `onFail`, `failGoto`: a lost stage books `onFail` instead of `onDone` and goes on at the label, or with the next stage. The checkpoint moves there. Everybody down still fails. An optional stage that runs out or is voted off counts as lost.
+- **Meaning instead of metres.** `ref` is written by the helpers of `_story_kit.js` (front, back, in, way) and lets the game find the place in the real building or on the real road when the old point is close by. `mark:'work:teller'` names a marker of the building, `door:'back'` a door. Setup: `holds:[place]` keeps a place for the mission (open from 7 to 20 h, no other staff, no other robbery). Stages: `doors:{'place/back':'open|shut|locked|unlocked'}`, `move:{who:place}`, `cuts:place` (telephone line), `across:key` (this car is pulled over the road), `till:'text'` (the whole take lies in the drawers, and what the first is called).
+- **Bank missions need none of these** (`FBCMissionDef::Understand`): people who work stand at the teller's place, "in, five metres back" is the safe, `lockpick` after a point behind the bank is its back door, "Cut the ... wire" cuts the line, a car left on a road and used there again is pulled across it.
+- People with the same name in one mission are one person, also under another key. Whoever appears in a room with players comes in by the door. Whoever explains a safe or a door walks over to it.
+- A `choice` with `timeLimit` and `failGoto`: no answer in time goes there.
+- Trying again resets doors, drawers and sacks, unless the robbery was finished before the checkpoint.
 - "Any crew" lines (third item of a line), `crew` text, `requires.cast`, `setup.limp`: `BCMissionCrew`. The server decides once per line, so all hear the same.
 - Finishing a set of collectibles pays 6 dollars per piece to everybody and sets `set_<name>`.
 

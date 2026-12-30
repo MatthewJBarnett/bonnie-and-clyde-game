@@ -50,7 +50,7 @@ class Map:
         self.outdoor = collections.defaultdict(list)
         self.used_ground = collections.defaultdict(list)
         self.notes, self.count = [], collections.Counter()
-        self.spots = set()
+        self.spots, self.undrawn = set(), set()
         self.solemn = []
         for place, dx, dy, r in SOLEMN:
             l = self.w.places[place]
@@ -67,6 +67,9 @@ class Map:
     def put(self, art, at, w, h, kind, layer, town, b=None, d=0.4, apart=APART, pitch=0.0, roll=0.0, read=True, group=None, plain=False):
         """at = x, y, z, yaw of the middle of the back; w, h in metres, d in centimetres. False when a copy is near or the place is one of grief."""
         x, y, z, yaw = at
+        if art not in self.art.all:
+            self.undrawn.add(art)
+            return False
         if (self.grave(x, y) and not plain) or (apart and not self.alone(art, x, y, apart)):
             return False
         self.by_art[art].append((x, y))
@@ -89,6 +92,9 @@ class Map:
         out = []
         for when, art in states:
             s = dict(when=when)
+            if art and art not in self.art.all:
+                self.undrawn.add(art)
+                art = None
             if art:
                 m = self.art[art]['m']
                 k = min(w / m[0], h / m[1])
@@ -246,7 +252,7 @@ def outside(m, b):
                 for out in (0.35, 0.1, 0.8):
                     x, y = lot['x'] + c[0] * (lot['d'] / 2 + out) - c[1] * v, lot['y'] + c[1] * (lot['d'] / 2 + out) + c[0] * v
                     if m.clear_ground(x, y, 0.45, False):
-                        m.put('gate:' + named['gate'], m.standing(x, y, lot['yaw'], 1.25, 0.23, 0.75, town, thick=0.06), 1.25, 0.23, 'gate', SMALL, town, b, apart=0)
+                        'gate:' + named['gate'] in m.art.all and m.put('gate:' + named['gate'], m.standing(x, y, lot['yaw'], 1.25, 0.23, 0.75, town, thick=0.06), 1.25, 0.23, 'gate', SMALL, town, b, apart=0)
                         break
                 else:
                     continue
@@ -375,38 +381,50 @@ def windows(m, b, use, name, rnd, town, region):
         s = films(m, at[0], at[1])
         if s:
             m.spot('film_window_' + b.id, s, at, 0.6, 0.9, 'film', STREET, town, b)
-    goods = dict(grocery='can carton', general='can carton soda', drugs='bottle carton', feed='can', hardware='can', bakery='carton', parts='can', butcher='can', cafe='soda').get(use)
+    goods = dict(grocery='can carton', general='can carton bottle', drugs='bottle carton tin', feed='can', hardware='can tin', bakery='carton', parts='can', butcher='can', cafe='bottle', bar='packet').get(use)
     if goods:
         pyramid(m, b, q['y'] + 0.45, hd - 0.42, 0.61, b.yaw, goods.split(), rnd, town, 4 if use in ('grocery', 'general', 'drugs') else 3, STREET)
 
 
-SHAPE = {'carton': (0.13, 0.18, 0.05), 'can': (0.083, 0.115, 0.083), 'soda': (0.07, 0.07, 0.07), 'bottle': (0.064, 0.1, 0.064)}
+# form of the label: width, height, depth of the thing in metres, round?
+FORM = {'carton': (0.13, 0.18, 0.05, None), 'packet': (0.08, 0.115, 0.025, None), 'tin': (0.12, 0.086, 0.03, None), 'can': (0.084, 0.11, 0.084, 'tin'), 'bottle': (0.064, 0.066, 0.064, 'bottle')}
+
+
+def form(m, art):
+    return m.art[art]['form'].rstrip('0123456789')
 
 
 def label(m, forms, x, y, rnd, town, apart=0.0):
-    own = [a for a in m.labels if m.art[a]['form'].rstrip('0123456789') in forms and m.fits_here(a, town)] or [a for a in m.labels if m.art[a]['form'].rstrip('0123456789') in forms]
+    own = [a for a in m.labels if form(m, a) in forms and m.fits_here(a, town)] or [a for a in m.labels if form(m, a) in forms]
     return m.choose(own, x, y, rnd, apart) if own else None
 
 
+def ware(m, art, x, y, z, yaw, town, b, layer):
+    """One tin, bottle or packet that stands at x, y, z. The label of a can goes all the way round: the customer sees its first half."""
+    w, h, d, round_ = FORM[form(m, art)]
+    row = dict(a=art, x=x, y=y, z=z + h / 2 + (0.05 if round_ == 'bottle' else 0.0), yaw=yaw % 360, w=w, h=h, d=d, k='goods', l=layer, t=town, b=b.id, p=0.0, r=0.0)
+    if round_:
+        row['g'] = round_
+    if round_ == 'tin':
+        u0, v0, u1, v1 = m.art[art]['rect']
+        row['cut'] = (u0, v0, (u0 + u1) / 2, v1)
+    m.rows.append(row)
+    m.count['goods'] += 1
+
+
 def pyramid(m, b, yb, xb, z, yaw, forms, rnd, town, base, layer):
-    """Tins or packets of one brand in a stack: what every grocer of the time built on Monday."""
+    """Tins or packets of one brand in a stack: what every grocer of the time built on Monday. Bottles stand in a row."""
     x, y = b.world(xb, yb)
     art = label(m, forms, x, y, rnd, b.lot['town'], 14.0)
     if not art:
         return
     m.by_art[art].append((x, y))
-    w, h = m.art[art]['m']
-    round_ = not m.art[art]['form'].startswith('carton')
-    if round_ and w > 0.2:
-        # The label goes round the tin; the front half is what the customer sees.
-        w = w / math.pi
-    deep = w * 0.9 if round_ else 0.05
+    w, h, d, round_ = FORM[form(m, art)]
     c, s = turned(yaw)
-    for row in range(base):
+    for row in range(base if round_ != 'bottle' else 1):
         for i in range(base - row):
             v = (i - (base - row - 1) / 2) * (w + 0.012)
-            m.rows.append(dict(a=art, x=x - s * v, y=y + c * v, z=b.z + b.plinth + z + h * (row + 0.5) + 0.002 * row, yaw=(yaw + rnd.uniform(-5, 5)) % 360, w=w, h=h, d=deep, k='goods', l=layer, t=town, b=b.id, p=0.0, r=0.0, **({'g': 'tin'} if round_ else {})))
-            m.count['goods'] += 1
+            ware(m, art, x - s * v, y + c * v, b.z + b.plinth + z + (h + 0.002) * row, yaw + rnd.uniform(-5, 5), town, b, layer)
 
 
 def barn(m, b, walls, named, rnd, town):
@@ -1424,9 +1442,10 @@ def interiors(m):
                 elif n == 'shelf_wall':
                     for q in range(3):
                         x, y, z, yaw = world(i, 0.12, -0.32 + 0.27 * q, 0.41, rnd.uniform(-12, 12))
-                        a = label(m, ['can', 'carton'] if q else ['carton'], x, y, rnd, b.lot['town'], 6)
+                        a = label(m, (['can'], ['carton', 'packet'], ['bottle', 'tin'])[(q + rnd.randrange(3)) % 3], x, y, rnd, b.lot['town'], 6)
                         if a and rnd.random() < (0.9 if not lonely else 0.3):
-                            tin(m, a, (x, y, z, yaw), town, b)
+                            m.by_art[a].append((x, y))
+                            ware(m, a, x, y, z, yaw, town, b, INSIDE)
                 elif n == 'pew' and rnd.random() < 0.5:
                     x, y, z, yaw = world(i, 0.0, rnd.uniform(-0.7, 0.7), 0.462, rnd.uniform(-70, 70))
                     a = one(m.art.names('fan:'), x, y, 0)
@@ -1472,17 +1491,6 @@ def near_item(room, i, dy, r):
     """Something else stands on this part of the counter."""
     ox, oy = rot(0.1, dy, i['r'])
     return any(o is not i and o['z'] > i['z'] + 0.5 and math.hypot(o['x'] - i['x'] - ox, o['y'] - i['y'] - oy) < r for o in room.items)
-
-
-def tin(m, a, at, town, b):
-    w, h = m.art[a]['m']
-    round_ = not m.art[a]['form'].startswith('carton')
-    if round_ and w > 0.2:
-        w = w / math.pi
-    x, y, z, yaw = at
-    m.by_art[a].append((x, y))
-    m.rows.append(dict(a=a, x=x, y=y, z=z + h / 2, yaw=yaw, w=w, h=h, d=w * 0.9 if round_ else 0.05, k='goods', l=INSIDE, t=town, b=b.id, p=0.0, r=0.0, **({'g': 'tin'} if round_ else {})))
-    m.count['goods'] += 1
 
 
 # ---------------------------------------------------------------- nothing without something to read
@@ -1742,11 +1750,10 @@ def props_signs(m):
                     dx, dy = rot(-0.2, q * 0.86, p['yaw'])
                     m.put(a, (p['x'] + dx, p['y'] + dy, p['z'] + 0.95, p['yaw'] + 90 * q), 0.7, 0.35, 'door', SMALL, town, apart=0, d=0.3)
         elif p['n'] in ('market_stall', 'crate_stack', 'crate') and rnd.random() < 0.7:
-            a = label(m, ['crate'], p['x'], p['y'], rnd, town, 9)
+            a = m.choose([q for q in m.art.names('logo:') if m.brand[q[5:]]['group'] in ('drink', 'table', 'home', 'farm', 'remedy', 'smoke', 'motor') and m.fits_here(q, town)], p['x'], p['y'], rnd, 30)
             if a:
                 out = {'market_stall': 0.78, 'crate_stack': 0.52, 'crate': 0.36}[p['n']]
-                w, h = m.art[a]['m']
-                m.put(a, (p['x'] + c * out, p['y'] + s * out, p['z'] + (0.55 if p['n'] == 'market_stall' else 0.3), p['yaw']), w * 1.5, h * 1.5, 'crate', SMALL, town, apart=0, d=0.3)
+                m.put(a, (p['x'] + c * out, p['y'] + s * out, p['z'] + (0.55 if p['n'] == 'market_stall' else 0.3), p['yaw']), 0.32, 0.32, 'crate', SMALL, town, apart=0, d=0.3)
 
 
 # ---------------------------------------------------------------- the whole thing

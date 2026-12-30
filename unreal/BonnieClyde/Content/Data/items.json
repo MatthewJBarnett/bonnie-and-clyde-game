@@ -9996,6 +9996,122 @@
   "desc": "Eight exposures. In this country everyone gets their picture taken once too often."
  },
  {
+  "id": "film_exposed",
+  "name": "Roll of film, exposed",
+  "kind": "tool",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.04,
+  "stack": 12,
+  "effect": {
+   "film": 1
+  },
+  "tags": [
+   "numbered"
+  ],
+  "legal": "quiet",
+  "icon": "i_tool",
+  "shape": "roll",
+  "desc": "Wound off, licked shut, and nobody knows yet what is on it. Neither will you, until somebody has stood in the dark with it."
+ },
+ {
+  "id": "photo_negatives",
+  "name": "Strip of negatives",
+  "kind": "tool",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.02,
+  "stack": 12,
+  "effect": {
+   "film": 2
+  },
+  "tags": [
+   "numbered"
+  ],
+  "legal": "quiet",
+  "icon": "i_tool",
+  "shape": "envelope",
+  "desc": "Black faces, white shadows. Whoever has these can make as many of the others as they like."
+ },
+ {
+  "id": "photo_print",
+  "name": "Photograph",
+  "kind": "tool",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.01,
+  "stack": 60,
+  "effect": {
+   "film": 3
+  },
+  "tags": [
+   "numbered"
+  ],
+  "legal": "quiet",
+  "icon": "i_tool",
+  "shape": "paper",
+  "desc": "Two and a half inches by four and a quarter, with a white edge. Written on the back in pencil: nothing, yet."
+ },
+ {
+  "id": "darkroom_outfit",
+  "name": "Home developing outfit",
+  "kind": "tool",
+  "price": 1.65,
+  "sell": 0.55,
+  "weight": 1.6,
+  "stack": 1,
+  "effect": {
+   "darkroom": 1
+  },
+  "tags": [
+   "drug"
+  ],
+  "legal": "open",
+  "icon": "i_tool",
+  "shape": "box",
+  "desc": "Three trays, a ruby lamp, a clip for the drying. The booklet shows a father and son doing it in the bath, delighted."
+ },
+ {
+  "id": "darkroom_chemicals",
+  "name": "Tubes of developer and hypo",
+  "kind": "tool",
+  "price": 0.25,
+  "sell": 0.05,
+  "weight": 0.3,
+  "stack": 4,
+  "effect": {
+   "darkroom": 1
+  },
+  "tags": [
+   "drug"
+  ],
+  "legal": "open",
+  "icon": "i_tool",
+  "shape": "small_box",
+  "desc": "Enough for one roll. Smells of vinegar and pennies, and turns the fingernails brown, which a sheriff who reads may notice."
+ },
+ {
+  "id": "ear_cotton",
+  "name": "Cotton for the ears",
+  "kind": "tool",
+  "price": 0.05,
+  "sell": 0.01,
+  "weight": 0.01,
+  "stack": 2,
+  "effect": {
+   "tool": "ears",
+   "power": 0.5
+  },
+  "tags": [
+   "drug",
+   "counter"
+  ],
+  "legal": "open",
+  "icon": "i_tool",
+  "shape": "small_box",
+  "desc": "Two plugs. Makes a gun a slammed door, and a warning a mumble."
+ },
+ {
   "id": "field_glasses",
   "name": "Field glasses",
   "kind": "tool",

@@ -1,0 +1,384 @@
+[
+ {
+  "id": "developer__",
+  "kind": "developer",
+  "use": "drugs",
+  "hours": 0,
+  "price": 0.45,
+  "print": 0.04,
+  "note": "Eastman finishing, in by ten and out by five. Done in the back, by whoever is not selling ice cream."
+ },
+ {
+  "id": "developer_dallas_paper",
+  "kind": "developer",
+  "place": "dallas_paper",
+  "keeper": "opal_reeves",
+  "hours": 3,
+  "price": 1.5,
+  "print": 0.1,
+  "note": "The Dispatch has a real darkroom, and takes portraits on slow days. What goes through it is seen by people whose trade it is to look."
+ },
+ {
+  "id": "developer_platte_doctor",
+  "kind": "developer",
+  "place": "platte_doctor",
+  "keeper": "hollis_finch",
+  "hours": 4,
+  "price": 0.75,
+  "print": 0.05,
+  "trust": 15,
+  "note": "Doc Finch does his own X-ray plates in the back, after dark. Nothing he sees there is what he ever saw."
+ },
+ {
+  "id": "developer_dallas_hospital",
+  "kind": "developer",
+  "place": "dallas_hospital",
+  "keeper": "irene_voss",
+  "hours": 3,
+  "price": 0,
+  "print": 0,
+  "trust": 30,
+  "note": "The X-ray room in the cellar has a red lamp, a tap and a bolt on the inside."
+ },
+ {
+  "id": "developer_gibsland_store",
+  "kind": "developer",
+  "place": "gibsland_store",
+  "keeper": "lucille_broussard",
+  "hours": 60,
+  "price": 0.4,
+  "print": 0.04,
+  "mail": 1,
+  "note": "Goes to Shreveport by post and comes back by post. It is opened at least once on the way, over a kettle."
+ },
+ {
+  "id": "developer_boise_store",
+  "kind": "developer",
+  "place": "boise_store",
+  "keeper": "hattie_yoder",
+  "hours": 60,
+  "price": 0.4,
+  "print": 0.04,
+  "mail": 1,
+  "note": "Goes off with Tuesday's mail. Hattie puts it in the drawer with the other people's babies and does not look, or says so."
+ },
+ {
+  "id": "nature_lawful",
+  "kind": "nature",
+  "trait": "lawful",
+  "call": 0.45,
+  "talk": 0,
+  "keep": 0
+ },
+ {
+  "id": "nature_honest",
+  "kind": "nature",
+  "trait": "honest",
+  "call": 0.2,
+  "talk": 0,
+  "keep": -0.2
+ },
+ {
+  "id": "nature_timid",
+  "kind": "nature",
+  "trait": "timid",
+  "call": 0.15,
+  "talk": 0.05,
+  "keep": 0
+ },
+ {
+  "id": "nature_coward",
+  "kind": "nature",
+  "trait": "coward",
+  "call": 0.15,
+  "talk": 0.1,
+  "keep": 0
+ },
+ {
+  "id": "nature_pious",
+  "kind": "nature",
+  "trait": "pious",
+  "call": 0.1,
+  "talk": 0.05,
+  "keep": -0.1
+ },
+ {
+  "id": "nature_proud",
+  "kind": "nature",
+  "trait": "proud",
+  "call": 0.05,
+  "talk": 0,
+  "keep": 0.05
+ },
+ {
+  "id": "nature_gossip",
+  "kind": "nature",
+  "trait": "gossip",
+  "call": 0,
+  "talk": 0.55,
+  "keep": 0.05
+ },
+ {
+  "id": "nature_nosy",
+  "kind": "nature",
+  "trait": "nosy",
+  "call": 0,
+  "talk": 0.25,
+  "keep": 0.15
+ },
+ {
+  "id": "nature_talkative",
+  "kind": "nature",
+  "trait": "talkative",
+  "call": 0,
+  "talk": 0.4,
+  "keep": 0
+ },
+ {
+  "id": "nature_greedy",
+  "kind": "nature",
+  "trait": "greedy",
+  "call": -0.05,
+  "talk": 0,
+  "keep": 0.4
+ },
+ {
+  "id": "nature_crooked",
+  "kind": "nature",
+  "trait": "crooked",
+  "call": -0.4,
+  "talk": 0,
+  "keep": 0.3
+ },
+ {
+  "id": "nature_poor",
+  "kind": "nature",
+  "trait": "poor",
+  "call": -0.1,
+  "talk": 0,
+  "keep": 0.1
+ },
+ {
+  "id": "nature_secretive",
+  "kind": "nature",
+  "trait": "secretive",
+  "call": -0.2,
+  "talk": -0.35,
+  "keep": 0
+ },
+ {
+  "id": "nature_loyal",
+  "kind": "nature",
+  "trait": "loyal",
+  "call": -0.25,
+  "talk": -0.2,
+  "keep": -0.15
+ },
+ {
+  "id": "nature_kind",
+  "kind": "nature",
+  "trait": "kind",
+  "call": -0.15,
+  "talk": 0,
+  "keep": -0.15
+ },
+ {
+  "id": "nature_generous",
+  "kind": "nature",
+  "trait": "generous",
+  "call": -0.1,
+  "talk": 0,
+  "keep": -0.15
+ },
+ {
+  "id": "nature_brave",
+  "kind": "nature",
+  "trait": "brave",
+  "call": -0.05,
+  "talk": 0,
+  "keep": 0
+ },
+ {
+  "id": "nature_bitter",
+  "kind": "nature",
+  "trait": "bitter",
+  "call": 0.05,
+  "talk": 0.1,
+  "keep": 0.05
+ },
+ {
+  "id": "line_taken",
+  "kind": "line",
+  "event": "taken",
+  "texts": [
+   "Eight on the roll. Any name for the envelope? Any at all.",
+   "That'll be tomorrow, or today if the boy turns up.",
+   "Write what you like on the ticket. People do.",
+   "We don't look at them. We only count them."
+  ]
+ },
+ {
+  "id": "line_wait",
+  "kind": "line",
+  "event": "wait",
+  "texts": [
+   "Still hanging up to dry. You can't hurry it, it isn't toast.",
+   "Not yet. They're in the wash.",
+   "The boy's got them. He's careful, so he's slow."
+  ]
+ },
+ {
+  "id": "line_ready",
+  "kind": "line",
+  "event": "ready",
+  "texts": [
+   "Here you are. That one of the car is lovely.",
+   "All eight came out. Somebody in your family has a steady hand.",
+   "There. I put them in face down.",
+   "Two were a little dark. So was the night, I expect."
+  ]
+ },
+ {
+  "id": "line_nervous",
+  "kind": "line",
+  "event": "nervous",
+  "texts": [
+   "They're... not quite dry. Why don't you sit down? Have a soda. It's on the house. Sit down.",
+   "Oh! It's you. Your pictures. Yes. I'll be right back with your pictures. Don't go.",
+   "Would you look at that, I've lost the ticket. It won't take ten minutes. Will you wait ten minutes?"
+  ]
+ },
+ {
+  "id": "line_seized",
+  "kind": "line",
+  "event": "seized",
+  "texts": [
+   "Two men had them. With a paper. I'm sorry. I've got the empty envelope, if you want it.",
+   "They're gone, folks. County took them. If I were you I'd be gone too."
+  ]
+ },
+ {
+  "id": "line_short",
+  "kind": "line",
+  "event": "short",
+  "texts": [
+   "Seven came out. You can count them if you like. Seven's a good number.",
+   "One of them stuck to the drum. It happens."
+  ]
+ },
+ {
+  "id": "line_caught",
+  "kind": "line",
+  "event": "caught",
+  "texts": [
+   "All right! All right, here. It was only going to be the one. They pay twenty dollars, do you know what twenty dollars is?",
+   "I was keeping it safe for you. Here. Look how safe it is."
+  ]
+ },
+ {
+  "id": "line_quiet",
+  "kind": "line",
+  "event": "quiet",
+  "texts": [
+   "I'd keep these somewhere else than on you. I didn't say anything. Good afternoon.",
+   "Nice-looking bunch. I've already forgotten them."
+  ]
+ },
+ {
+  "id": "line_trust",
+  "kind": "line",
+  "event": "trust",
+  "texts": [
+   "Give it here. And stand outside, you're letting the light in.",
+   "I'll do it tonight. You weren't here, and neither was it."
+  ]
+ },
+ {
+  "id": "line_refuse",
+  "kind": "line",
+  "event": "refuse",
+  "texts": [
+   "I do my own plates in there. I don't do strangers'.",
+   "Not for somebody I know as little as I know you."
+  ]
+ },
+ {
+  "id": "line_bystander",
+  "kind": "line",
+  "event": "bystander",
+  "texts": [
+   "Hold it! Oh, that's a beauty!",
+   "Stand still a second! ...Got them!",
+   "Nobody'll believe me. Hold it!"
+  ]
+ },
+ {
+  "id": "line_sold",
+  "kind": "line",
+  "event": "sold",
+  "texts": [
+   "Give it here, I'm not running. Here. It's only a picture.",
+   "Two dollars? It's yours. My wife says I waste film anyway."
+  ]
+ },
+ {
+  "id": "line_pays",
+  "kind": "line",
+  "event": "pays",
+  "texts": [
+   "Where did you... How much? No. How much for all of them?",
+   "Put that away. Put it AWAY. Here. Now I never saw you, and you never saw him."
+  ]
+ },
+ {
+  "id": "line_dares",
+  "kind": "line",
+  "event": "dares",
+  "texts": [
+   "Print it. Go on. I've been married to her for thirty years, there's nothing you can tell her.",
+   "You're trying to frighten me with a photograph? Sheriff's got a telephone, friend, and so have I."
+  ]
+ },
+ {
+  "id": "news_evidence_0",
+  "kind": "news",
+  "event": "evidence",
+  "headline": "POLICE DEVELOP FILM: IT IS {WHO}",
+  "body": "The roll was no longer than a man's thumb. Officers who came by it at {found} had it developed overnight, and this morning {who} looked back at them out of the tray, taken at {place}. Every office in four states will have a print by the end of the week. \"We have been hunting a description,\" said one of them. \"Now we are hunting a face.\""
+ },
+ {
+  "id": "news_evidence_1",
+  "kind": "news",
+  "event": "evidence",
+  "headline": "{WHO}, AS THEY SEE THEMSELVES",
+  "body": "They took these themselves, and for fun. The pictures come from a roll of film which the police found at {found}. They show {who} at {place}, and nobody had asked them to smile. Mothers are requested to look closely, and then to look at whoever has rented the room upstairs."
+ },
+ {
+  "id": "news_sold_2",
+  "kind": "news",
+  "event": "sold",
+  "headline": "OUR READER HAD IT ALL THE TIME",
+  "body": "A photograph has come to this paper from a person who handles a great many and does not usually look. This one shows {who} at {place}. The person asks for no thanks, and was given twenty dollars."
+ },
+ {
+  "id": "news_sent_3",
+  "kind": "news",
+  "event": "sent",
+  "headline": "{WHO} SEND US THEIR LIKENESS",
+  "body": "It came in the ordinary mail with three cents on it, and a note that this one was better than the last. We print it for the public safety. The editor has been asked by the public's daughters whether there will be others."
+ },
+ {
+  "id": "news_bystander_4",
+  "kind": "news",
+  "event": "bystander",
+  "headline": "MAN WITH A BOX CAMERA STOOD STILL WHEN OTHERS RAN",
+  "body": "He was trying it out on his wife. Behind the wife, somewhat out of focus, is {who}, leaving {place} in a hurry. \"I only pressed it,\" he says. The wife came out very well, too."
+ },
+ {
+  "id": "news_evidence_blank_5",
+  "kind": "news",
+  "event": "evidence_blank",
+  "headline": "FILM FOUND; SHOWS A DOG",
+  "body": "Four officers and a chemist worked until morning on a roll of film from {found}. It shows a dog, a fence, half of somebody's hat, and the dog again. The inquiry goes on."
+ }
+]

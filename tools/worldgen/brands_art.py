@@ -31,10 +31,6 @@ INKS = dict(
 LETTERS = dict(board=('gothic', 'egyptian', 'condensed'), banner=('condensed', 'gothic'), enamel=('gothic',), stone=('roman',), billboard=('gothic',), boards=('gothic',), church_board=('gothic',), window_card=('showcard', 'gothic', 'hand'), card=('typewriter', 'hand'), handbill=('egyptian', 'gothic', 'hand'), poster=('condensed', 'gothic', 'egyptian'), paper=('typewriter', 'roman'), tin=('gothic',), label=('gothic',), mailbox=('hand',))
 # Family and size in metres by surface.
 SIZE = dict(board=('notice', 1.7, .85), banner=('plate', 5.0, .94), enamel=('notice', .8, .4), stone=('notice', 1.0, .5), billboard=('notice', 6.1, 3.05), boards=('plate', 1.6, .3), church_board=('notice', 1.6, .8), window_card=('notice', .56, .28), card=('notice', .36, .18), handbill=('bill', .22, .31), poster=('bill', .5, .7), paper=('notice', .3, .15), tin=('notice', .5, .25), label=('notice', .3, .15), mailbox=('notice', .5, .25), marks=('scrawl', 1.2, .6), ghost=('scrawl', 4.4, 2.2))
-SAY = {  # What is painted where the bible describes more than it quotes. None: nothing hangs there.
-    ('ott', 5): ["OTTS'"], ('last_first', 2): ['I WILL MEET HIM AT NOON HALF WAY.'], ('last_first', 3): ['UNDER NEW MANAGEMENT.'], ('almost_beer', 4): ['AT LAST', 'WHAT KEPT YOU'], ('second_largest', 1): ['ACCEPT NO SUBSTITUTES.'], ('second_largest', 4): ['THE LARGEST.'], ('mabry', 1): ['ROAD 0. PUMP 0. SCHOOL 0. HANDSHAKES 412.'],
-    ('mabry', 3): ['A HANDLE CAME.'], ('mabry', 5): ['PUT IN BY US. C. AND THEM, SINGLETON ROW. DRINK.'], ('hole', 4): ['PURVIS CLODFELTER, WHO NEVER LOOKED BACK.'], ('senator_cat', 3): ['VOTE FOR SENATOR'], ('bonny_blade', 1): None, ('bonny_blade', 4): None, ('ready_when', 3): None, ('hope_field', 1): ['BY WHOM'],
-    ('hope_field', 3): ['YES IT IS REAL. YOU MAY TOUCH ONE.'], ('chain', 4): ['ONE DIME, UNCLAIMED.'], ('lem_clem', 4): ["AUNT RHODA'S. ONE PRICE. NO TALKING."], ('gassaway_speech', 4): ['AND FINALLY,'], ('topsoils_season', 4): ['RAINED OFF.'], ('react_fire', 0): None}
 # Steps that a drawn billboard, poster or shop sign shows already.
 DRAWN = {'prosperity': 'billboard', 'radium': 'billboard'}
 
@@ -65,7 +61,10 @@ def rows_of(text, wide, tall, letter=.62):
 def spoken(text):
     """What a painter paints: no stage directions."""
     text = re.sub(r'\([^)]*\)?', ' ', text)
-    text = re.sub(r'^\s*(Chalk|Pencil[^:]*|Statue base):', '', text)
+    head, colon, rest = text.partition(':')
+    if colon and re.search(r'[a-z]{2}', head) and not re.search(r'[a-z]{2}', rest):
+        # "Chalk: ...", "A real pump, with a tin plate: ..." say where it stands; the capitals are the paint.
+        text = rest
     return re.sub(r'\s+', ' ', text).strip(' .,') + ('.' if text.strip().endswith('.') else '')
 
 
@@ -166,10 +165,8 @@ def jobs():
             for i, s in enumerate(r['steps']):
                 if DRAWN.get(name) == s['surface']:
                     continue
-                say = SAY.get((name, i), 0)
-                if say is None:
-                    continue
-                parts = say or [q for q in (spoken(t) for t in s['text'].split(' / ')) if q]
+                # A step that is only described, in brackets, leaves its place empty.
+                parts = [q for q in (spoken(t) for t in s['text'].split(' / ')) if q]
                 fam, mw, mh = SIZE[s['surface']]
                 for j, t in enumerate(parts):
                     key = '%s#%d.%d' % (rid, i, j)

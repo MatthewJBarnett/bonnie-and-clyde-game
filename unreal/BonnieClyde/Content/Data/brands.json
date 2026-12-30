@@ -2389,7 +2389,7 @@
     "brand": "slack_sally"
    },
    {
-    "text": "HALVORSEN & MOODY HATS",
+    "text": "HALVORSEN & MOODY HATTERS",
     "brand": "hats_off"
    },
    {
@@ -20273,7 +20273,7 @@
  {
   "id": "hats_off",
   "record": "brand",
-  "name": "Halvorsen & Moody Hats",
+  "name": "Halvorsen & Moody Hatters",
   "kind": "clothes",
   "group": "shop",
   "town": "dallas",

@@ -12,7 +12,8 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 GAME = os.path.join(ROOT, 'unreal', 'BonnieClyde')
 DATA = os.path.join(GAME, 'Content', 'Data')
 ART = os.path.join(GAME, 'SourceArt', 'brands')
-sys.path.insert(0, os.path.join(GAME, 'Content', 'Python', 'bc'))
+# Last, because bc has a brands.py of its own.
+sys.path.append(os.path.join(GAME, 'Content', 'Python', 'bc'))
 import world_buildings_compile as compile_  # noqa: E402
 import world_buildings_lots as lots_  # noqa: E402
 import world_buildings_pieces as pieces_  # noqa: E402

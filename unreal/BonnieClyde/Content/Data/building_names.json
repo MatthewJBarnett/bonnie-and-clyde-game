@@ -1542,9 +1542,7 @@
  {
   "id": "dallas_akard_street_052",
   "surface": "sign",
-  "text": "BEDBUG KILLERS",
-  "sub": "SHH",
-  "brand": "bed_bug"
+  "text": "PICKLES BY THE BARREL"
  },
  {
   "id": "dallas_cadiz_street_001",
@@ -1803,7 +1801,7 @@
  {
   "id": "dallas_commerce_street_022",
   "surface": "sign",
-  "text": "HALVORSEN & MOODY HATS",
+  "text": "HALVORSEN & MOODY HATTERS",
   "brand": "hats_off"
  },
  {
@@ -2580,8 +2578,8 @@
  {
   "id": "dallas_elm_street_033",
   "surface": "sign",
-  "text": "WARM ROOMS",
-  "sub": "HOTEL"
+  "text": "THE SHORT STAY HOTEL",
+  "sub": "BY THE HOUR"
  },
  {
   "id": "dallas_elm_street_034",
@@ -2691,7 +2689,8 @@
  {
   "id": "dallas_elm_street_054",
   "surface": "sign",
-  "text": "THE BRASS BED HOTEL"
+  "text": "HOTEL UPSTAIRS",
+  "sub": "JAZZ DOWNSTAIRS"
  },
  {
   "id": "dallas_elm_street_055",
@@ -2702,8 +2701,7 @@
  {
   "id": "dallas_elm_street_056",
   "surface": "sign",
-  "text": "THE FEATHER BED HOTEL",
-  "sub": "ACHOO"
+  "text": "HOTEL MONTROSE"
  },
  {
   "id": "dallas_elm_street_057",
@@ -2839,8 +2837,8 @@
  {
   "id": "dallas_ervay_street_017",
   "surface": "sign",
-  "text": "WARMER ROOMS",
-  "sub": "HOTEL. TWO CENTS MORE"
+  "text": "HOTEL SLEEPLESS",
+  "sub": "NEXT TO THE TRAINS"
  },
  {
   "id": "dallas_ervay_street_018",
@@ -3099,13 +3097,13 @@
  {
   "id": "dallas_good_street_024",
   "surface": "sign",
-  "text": "HOTEL UPSTAIRS",
-  "sub": "JAZZ DOWNSTAIRS"
+  "text": "THE BRASS BED HOTEL"
  },
  {
   "id": "dallas_good_street_025",
   "surface": "sign",
-  "text": "HOTEL MONTROSE"
+  "text": "THE FEATHER BED HOTEL",
+  "sub": "ACHOO"
  },
  {
   "id": "dallas_good_street_026",
@@ -4010,8 +4008,9 @@
  {
   "id": "dallas_houston_street_019",
   "surface": "sign",
-  "text": "PIANOS",
-  "sub": "REAL ONES"
+  "text": "BEDBUG KILLERS",
+  "sub": "SHH",
+  "brand": "bed_bug"
  },
  {
   "id": "dallas_houston_street_020",
@@ -4360,7 +4359,8 @@
  {
   "id": "dallas_pacific_avenue_005",
   "surface": "sign",
-  "text": "PICKLES BY THE BARREL"
+  "text": "PIANOS",
+  "sub": "REAL ONES"
  },
  {
   "id": "dallas_pacific_avenue_006",
@@ -4485,14 +4485,14 @@
  {
   "id": "dallas_pearl_street_007",
   "surface": "sign",
-  "text": "THE SHORT STAY HOTEL",
-  "sub": "BY THE HOUR"
+  "text": "WARM ROOMS",
+  "sub": "HOTEL"
  },
  {
   "id": "dallas_pearl_street_008",
   "surface": "sign",
-  "text": "HOTEL SLEEPLESS",
-  "sub": "NEXT TO THE TRAINS"
+  "text": "WARMER ROOMS",
+  "sub": "HOTEL. TWO CENTS MORE"
  },
  {
   "id": "dallas_pearl_street_009",

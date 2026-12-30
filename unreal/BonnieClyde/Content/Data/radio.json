@@ -3164,11 +3164,7 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Nine throats in ten recommend Throatsman. The tenth was called, and could not be reached."
-   ],
-   [
-    "Prentiss Vane",
-    "Not a cough in the first carton. I am told that people do not ask about the second."
+    "Nine out of ten throats say yes to Throatsman. We telephoned the tenth. It could not talk."
    ]
   ],
   "when": {
@@ -3184,7 +3180,7 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Eight throats in ten recommend Throatsman. Listeners may recall a larger figure. So does the ninth throat. He is no longer with the company."
+    "Eight out of ten throats say yes to Throatsman. Yes, it was nine last month. Please do not write in."
    ]
   ],
   "when": {
@@ -3201,11 +3197,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "The Last National Bank of Dallas. There have been others."
+    "The Last National Bank of Dallas is open today. That is the whole advertisement. They are very proud of it."
    ],
    [
     "Prentiss Vane",
-    "The directors have asked me to say that there is no cause for alarm. They have asked me to say it twice. There is no cause for alarm."
+    "Oh. There is a second page. \"Please don't all come at once.\""
    ]
   ],
   "when": {
@@ -3217,15 +3213,15 @@
   "station": "wdt",
   "kind": "ad",
   "genre": "advert",
-  "title": "A Word From Honest Lem",
+  "title": "Honest Lem and Honester Clem",
   "lines": [
    [
     "Prentiss Vane",
-    "Honest Lem's Used Motors, on Lamar Avenue. Every car sold as it stands. Those that do not stand are cheaper."
+    "Honest Lem's Used Cars. Every car has most of its wheels."
    ],
    [
     "Prentiss Vane",
-    "This announcement was paid for by Lem. The next one was paid for by his cousin. It reads, in full, \"Ask Lem about the fire.\""
+    "The next minute was bought by his cousin Clem, across the street. \"Our cars have brakes. Ask about his.\""
    ]
   ],
   "when": {
@@ -3241,7 +3237,7 @@
   "lines": [
    [
     "Dorothea Hume-Pryor",
-    "Ladies, after the biscuits, the sack. Golden Acre comes in six prints, and washes into a very decent shirt. My own dressmaker could not tell. My own dressmaker has stopped coming."
+    "Golden Acre Flour! First you eat the flour. Then you wear the sack."
    ],
    [
     "Ted Mackey",
@@ -3259,11 +3255,11 @@
   "lines": [
    [
     "Lucius Bright",
-    "This half hour is brought to you by Whizzbang Cola. The bang comes later."
+    "This half hour is brought to you by Whizzbang Cola. One sip and your hat is gone."
    ],
    [
     "Lucius Bright",
-    "It is also brought to you by Glee. Both gentlemen paid. Both gentlemen are standing in the hall, not looking at each other. I'd call that a duet."
+    "It is also brought to you by Glee, with nine spoons of sugar in every bottle. Both gentlemen are standing in the hall. They are not speaking."
    ]
   ],
   "when": {}
@@ -3273,15 +3269,15 @@
   "station": "elm",
   "kind": "ad",
   "genre": "advert",
-  "title": "Slumbereze Mattress and Tonic",
+  "title": "Slumbereze Mattresses",
   "lines": [
    [
     "Mr. Dudley",
-    "The Slumbereze mattress. Take the tonic, lie down, and by the time you have read the label"
+    "Slumbereze. The mattress so soft that you'll miss work. I am lying on one now, and I can tell you that it"
    ],
    [
     "Lucius Bright",
-    "Mr. Dudley has had the tonic. We'll have a slow one while somebody moves his feet."
+    "Mr. Dudley has gone to sleep. That's the best advertisement we've had all week."
    ]
   ],
   "when": {
@@ -3300,7 +3296,7 @@
   "lines": [
    [
     "Hap Purdom",
-    "Saturday at the Opera House, Ferdie Klopp, the Yodeling Banker, formerly vice-president. He lost it all, folks, and he says that's the high note."
+    "Saturday night at the Opera House: Ferdie Klopp, the Yodeling Banker! He lost your money. Now he sings."
    ],
    [
     "Hap Purdom",
@@ -3314,19 +3310,19 @@
   "station": "lead",
   "kind": "ad",
   "genre": "advert",
-  "title": "The World's Second Largest Ball",
+  "title": "The World's Second Largest Ball of String",
   "lines": [
    [
     "Josie Kemp",
-    "I've a call here from a Mr. Frame, on the highway, who would like it said that his is the second largest ball of something in the world."
+    "Mr. Frame is on the line, Hap. He says to come and see the world's second largest ball of string."
    ],
    [
     "Hap Purdom",
-    "Of what, Josie?"
+    "Who has the largest?"
    ],
    [
     "Josie Kemp",
-    "He says he can't say till Slim says."
+    "He says we don't talk about him."
    ]
   ],
   "when": {
@@ -3338,11 +3334,11 @@
   "station": "lead",
   "kind": "ad",
   "genre": "advert",
-  "title": "Almost, the Near Beer",
+  "title": "Almost Beer",
   "lines": [
    [
     "Hap Purdom",
-    "Are you thirsty? Almost! That's its name, folks. Almost. The brewery has been sorry since 1919, and it's printed that on the cap."
+    "Are you thirsty? Have an Almost Beer! It looks like beer, it pours like beer, and you'll be sober and sorry by nine o'clock."
    ]
   ],
   "when": {
@@ -3354,11 +3350,11 @@
   "station": "lead",
   "kind": "ad",
   "genre": "advert",
-  "title": "A Name Is Changed",
+  "title": "Beer at Last",
   "lines": [
    [
     "Ruby Lamar",
-    "The brewery on Main has asked me to read their new advertisement. It's two words. \"At last.\" I've read it to the room three times, and I'm being asked for it again."
+    "This is Ruby Lamar, reading for the brewery on Main Street. The whole advertisement says \"Beer at last!\" They've asked me to read it again, and I'd be glad to. Beer at last!"
    ]
   ],
   "when": {
@@ -3375,11 +3371,11 @@
   "lines": [
    [
     "Hobart Crail",
-    "Friends, do you find it hard to read in bed? Keep a Ray-O-Health jar by you. It glows from within. After six weeks, so may the reader."
+    "Friends, get that healthy glow! Drink Ray-O-Health radium water and you'll never need a lamp again!"
    ],
    [
     "Sparks Delgado",
-    "Mr. Crail, the gentleman who brought this in left his gloves. They are lead."
+    "Mr. Crail, the man who brought the bottles in left his gloves here. They're made of lead."
    ]
   ],
   "when": {
@@ -3395,7 +3391,7 @@
   "lines": [
    [
     "Hobart Crail",
-    "Ray-O-Health is under new management. The old management felt wonderful. We have a letter here to say how wonderful, up to the Tuesday."
+    "Ray-O-Health is under new management! The old manager felt wonderful, right up to Tuesday."
    ]
   ],
   "when": {
@@ -3407,19 +3403,19 @@
   "station": "border",
   "kind": "ad",
   "genre": "advert",
-  "title": "The Kidney-of-the-Month Club",
+  "title": "Kidney-of-the-Month Pills",
   "lines": [
    [
     "Hobart Crail",
-    "Never run out of something to take! A different complaint, by post, every four weeks. June is the spleen."
+    "Never run out of something to take! We mail you a new pill every month. June is for your spleen."
    ],
    [
     "Dr. Purcell",
-    "It is a very nice spleen."
+    "What is in July?"
    ],
    [
     "Hobart Crail",
-    "You may cancel at any time by registered letter, in person."
+    "That's a surprise, Doctor."
    ]
   ],
   "when": {}
@@ -3429,11 +3425,11 @@
   "station": "border",
   "kind": "ad",
   "genre": "advert",
-  "title": "Captain Muirhead's Sea-Type Fish",
+  "title": "Captain Muirhead's Canned Fish",
   "lines": [
    [
     "Colonel Tarrant",
-    "Captain Muirhead's fish! From the waters of Kansas! I have met the Captain, men, and I looked him in the eye, and I looked the fish in the eye, and I will vouch for the Captain!"
+    "Captain Muirhead's canned fish! Fresh from the seas of Kansas! I asked the Captain if he had ever seen the sea. He saluted, and he left the room!"
    ]
   ],
   "when": {}
@@ -3447,7 +3443,7 @@
   "lines": [
    [
     "Hattie Yoder",
-    "Mr. Noah on Main Street has umbrellas. He has had them since 1930. He says any day now."
+    "Mr. Noah on Main Street is selling umbrellas at half price. It has not rained for a year."
    ],
    [
     "Clem Yoder",
@@ -3455,7 +3451,7 @@
    ],
    [
     "Hattie Yoder",
-    "He did. He keeps it in the good cupboard, in case."
+    "He did. He uses it to keep the dust off his soup."
    ]
   ],
   "when": {}
@@ -3469,7 +3465,7 @@
   "lines": [
    [
     "Horace Pell",
-    "A fellow came to sell me a Boltaway lightning rod. \"One for every gable,\" he says, \"and one for the wife's mother.\" I told him that we have not had a cloud since April. He says that's how you know it works."
+    "A man sold me a Boltaway lightning rod. I told him we haven't had a cloud since April. \"You see?\" he says. \"It's working already.\""
    ]
   ],
   "when": {}
@@ -3479,15 +3475,15 @@
   "station": "bayou",
   "kind": "ad",
   "genre": "advert",
-  "title": "The Harmonizing Hubble Sisters",
+  "title": "The Singing Hubble Sisters",
   "lines": [
    [
     "Lucille Broussard",
-    "The Hubble Sisters are at the schoolhouse Friday, three voices and two dressing rooms. Two of them get along. I am not to say which two, and it has cost me something not to."
+    "The Hubble Sisters sing at the schoolhouse on Friday. Three sisters, one song. They came in three cars. Two of them still speak, and I promised not to say which two."
    ],
    [
     "Widow Pettigrew",
-    "It's the short one!"
+    "The tall one's not speaking to the other two!"
    ]
   ],
   "when": {}
@@ -3497,11 +3493,15 @@
   "station": "bayou",
   "kind": "ad",
   "genre": "advert",
-  "title": "The Box-in-Time Plan",
+  "title": "The Box-in-Time Funeral Plan",
   "lines": [
    [
     "Harmon Hale",
-    "A dollar down, and you down later. That is the wording of the company. I have asked them if they would reconsider the wording. They have sent me a calendar."
+    "The Box-in-Time plan. Pay now, die later. If you miss a payment, they keep the lid."
+   ],
+   [
+    "Harmon Hale",
+    "I am only the man who reads it out."
    ]
   ],
   "when": {}

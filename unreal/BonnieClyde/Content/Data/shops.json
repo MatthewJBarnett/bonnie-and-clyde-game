@@ -1391,6 +1391,10 @@
    {
     "item": "camera_film",
     "count": 6
+   },
+   {
+    "item": "darkroom_chemicals",
+    "count": 2
    }
   ],
   "buys": [],
@@ -10041,6 +10045,18 @@
     "count": 8
    },
    {
+    "item": "darkroom_outfit",
+    "count": 1
+   },
+   {
+    "item": "darkroom_chemicals",
+    "count": 3
+   },
+   {
+    "item": "ear_cotton",
+    "count": 6
+   },
+   {
     "item": "spectacles",
     "count": 2
    },
@@ -15917,6 +15933,18 @@
    {
     "item": "camera",
     "count": 1
+   },
+   {
+    "item": "darkroom_outfit",
+    "count": 1
+   },
+   {
+    "item": "darkroom_chemicals",
+    "count": 4
+   },
+   {
+    "item": "ear_cotton",
+    "count": 6
    },
    {
     "item": "lipstick",

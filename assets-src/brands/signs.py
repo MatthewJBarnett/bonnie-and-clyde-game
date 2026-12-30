@@ -129,7 +129,7 @@ def draw_ghost(e, w=1024, h=1024):
     Y, X = np.mgrid[0:h, 0:w]; row = (Y % 26.7) < 3.4; head = ((X + (np.floor(Y / 26.7) % 2) * 41) % 82) < 3.4; al = al * np.where(row | head, .45, 1); return Image.fromarray(np.dstack([np.clip(c, 0, 255), quant(al * 255)]).astype('uint8'))
 # ---- neon
 GAS = dict(red='#ff4a1c', blue='#4aa8ff', gold='#ffb02e', green='#4dff9a', rose='#ff6fa8', white='#dfe9ff'); GCOL = dict(neon='red')
-FAIL = dict(gold_lung=['G', 'LEAF', 'OLD LUNGS'], radiant_subscription=['DIA', '', 'RANT'], tooth_fairway=['LESS', '', 'PAIN PURDY'], economy_arms=['E', 'OMY', 'CON ARMS'], derrick_arms=['EL', '', 'HOT GUSHER'], jolt_cola=['WHIZZ', '', 'BANG'], hats_off=['T', '', 'HATERS'], slumbereze=['S', 'EZE', 'LUMBER'], star_of_nowhere=['GAS', '', 'LAST CHANCE'], drowse_agency=['E', '', 'DROWS'], throatsman=['THR', 'SMAN', 'OAT'], ott_west=['THE ', '', 'OTHER OTT\'S'])
+FAIL = dict(gold_lung=['G', 'LEAF', 'OLD LUNGS'], radiant_subscription=['DIA', '', 'RANT TEMPLE'], tooth_fairway=['LESS', '', 'PAIN PURDY'], economy_arms=['E', 'OMY', 'CON ARMS'], derrick_arms=['EL', '', 'HOT GUSHER'], jolt_cola=['WHIZZ', '', 'BANG'], hats_off=['T', '', 'HATERS'], slumbereze=['S', 'EZE', 'LUMBER'], star_of_nowhere=['GAS', '', 'LAST CHANCE'], drowse_agency=['E', '', 'DROWS'], throatsman=['THR', 'SMAN', 'OAT'], ott_west=['THE ', '', 'OTHER OTT\'S'])
 def tubes(text, st, x, y, w, h):
     """Centre lines of the glass for a line of letters, fitted to a box. [(letter index, polyline)]"""
     o = []; cx = 0.
@@ -226,7 +226,7 @@ def jobs():
         if i not in L.MARKS or L.MARKS[i][1] == ['.']: continue
         k = key(i); e = lambda t: dict(bent(b, k), text=t); full = ' '.join(short(b)).upper()
         for a in b['appears']:
-            if a == 'board': add('boards', i, dict(e(short(b)[0].upper() if len(full) > 26 else full), sub=pick(b, 40, k).upper(), wear=.45)); add('painted', i, J['boards'][i])
+            if a == 'board': add('boards', i, dict(e(short(b)[0].upper() if len(full) > 26 else full), sub=short(b)[1].upper() if len(full) > 26 and len(short(b)) == 2 else pick(b, 40, k).upper(), wear=.45)  # what they sell comes before the joke); add('painted', i, J['boards'][i])
             if a == 'gilt': add('window', i, dict(e(short(b)[0].upper()), sub=(short(b) + [''])[1].upper() or pick(b, 34, k).upper()))
             if a in ('enamel', 'ghost', 'neon'): add(a, i, e(''))
             if a == 'barn': add('barn', i, e('')); k % 6 == 0 and add('roof', i, dict(e(''), k=k + 1))

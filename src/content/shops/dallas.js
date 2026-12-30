@@ -37,7 +37,7 @@ $ Coffee is hot. The questions are free.
 
 dallas_paper|newspaper|opal_reeves|7-22|sun|1
 $ Dispatch. If it's news, talk. If it's a correction, there's a form.
-+ newspaper*60 detective_magazine*6 notebook*6 camera_film*6
++ newspaper*60 detective_magazine*6 notebook*6 camera_film*6 darkroom_chemicals*2
 * newspaper_ad newspaper_letter file_room portrait
 ! till=14-40 office=90-240 alarm=85 guards=0 customers=3 armed=0 hard=2 cooldown=14 severity=1.4 fame=4 bounty=25 sympathy=-3 table=office items=1-2
 

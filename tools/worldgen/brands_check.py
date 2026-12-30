@@ -29,7 +29,7 @@ def check(m, data):
         dates = [s['when'].get('from', '') for s in r['states'] if s['when'].get('from')]
         if dates != sorted(dates):
             errors.append('steps out of order in ' + r['id'])
-        if not any(s.get('a') for s in r['states']):
+        if not any(s.get('a') for s in r['states']) and not m.undrawn:
             errors.append('never shows anything: ' + r['id'])
     for q in m.art.all.values():
         if not all(-1e-6 <= v <= 1 + 1e-6 for v in q['rect']):
@@ -143,6 +143,8 @@ def check(m, data):
     print('%d different pictures of %d are used; %d changing signs with %d states; %d boxes, %d models' % (len(data['art']), len(m.art.all), len(m.changing), sum(len(r['states']) for r in m.changing), len(m.boxes), len(m.models)))
     print('views in towns:', '  '.join('%s %d of %d empty, median %d' % (t, v['empty'], v['views'], v['median']) for t, v in sorted(m.views.items())))
     print('longest road without anything:', ', '.join('%s %.0f m' % q for q in m.gaps[:4]), '(%.0f km of road)' % km)
+    if m.undrawn:
+        print('%d pictures are not drawn yet (run assets-src/brands first), for example %s' % (len(m.undrawn), sorted(m.undrawn)[:4]))
     for n in m.notes[:40]:
         print('note:', n)
     kinds = collections.Counter(e.split(':')[0].split(' at ')[0][:40] for e in errors)

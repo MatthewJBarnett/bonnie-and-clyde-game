@@ -12,6 +12,8 @@ namespace BCMind
 		FString Tenth(double X) { return FString::Printf(TEXT("%.1f"), X); }
 		int32 Mille(double X) { return Fl(X * 1000.0 + .5); }
 
+		int32 Up(double X) { return -Fl(-X); }
+
 		FString Short(int32 X)
 		{
 			TCHAR Text[12];
@@ -168,18 +170,19 @@ namespace BCMind
 			FString Text;
 			for (int32 K = 0; K < AllCount; ++K)
 			{
-				const int32 D = Fl(((K < TraitCount ? M.T[K] : M.S[K - TraitCount]) - M.First[K]) * 25.0 + .5);
+				// Two letters for each that has moved by a tenth or more: which, and how far.
+				const int32 D = FMath::Min(12, FMath::Max(-12, Fl(((K < TraitCount ? M.T[K] : M.S[K - TraitCount]) - M.First[K]) * 12.5 + .5)));
 				if (D)
 				{
-					Text += (Text.IsEmpty() ? TEXT("") : TEXT(",")) + Short(K) + TEXT(":") + Short(D);
+					Text += Short(K) + Short(D + 13);
 				}
 			}
 			Field(Body, TEXT("t"), Text);
 			Field(Body, TEXT("h"), Fl(M.Heat * 10.0 + .5) ? Short(Fl(M.Heat * 10.0 + .5)) : FString());
 			const double When = M.State == EState::Jail ? M.JailUntil : M.State == EState::Gone ? M.BackAt : M.QuietUntil;
-			Field(Body, TEXT("u"), When > Now ? Short(Fl(When) + 1) : FString());
-			Field(Body, TEXT("l"), Trim(Words.Put(M.Love) + TEXT(":") + Words.Put(M.Spouse) + TEXT(":") + Words.Put(M.Foe) + TEXT(":") + (Now < M.AllyUntil ? Words.Put(M.Ally) + TEXT(":") + Short(Fl(M.AllyUntil) + 1) : FString())));
-			Field(Body, TEXT("q"), Trim((M.Mood != EMood::None ? Short(static_cast<int32>(M.Mood)) : FString()) + TEXT(":") + (M.RestUntil > Now ? Short(Fl(M.RestUntil / 24.0) + 1) : FString())));
+			Field(Body, TEXT("u"), When > Now ? Short(Up(When)) : FString());
+			Field(Body, TEXT("l"), Trim(Words.Put(M.Love) + TEXT(":") + Words.Put(M.Spouse) + TEXT(":") + Words.Put(M.Foe) + TEXT(":") + (Now < M.AllyUntil ? Words.Put(M.Ally) + TEXT(":") + Short(Up(M.AllyUntil)) : FString())));
+			Field(Body, TEXT("q"), Trim((M.Mood != EMood::None ? Short(static_cast<int32>(M.Mood)) : FString()) + TEXT(":") + (M.RestUntil > Now ? Short(Up(M.RestUntil / 24.0)) : FString())));
 			Text = FString();
 			for (const FName Id : M.Crew)
 			{
@@ -220,7 +223,7 @@ namespace BCMind
 			Field(Body, TEXT("y"), Sorted(Keys, Texts));
 			Field(Body, TEXT("n"), Customers);
 			Texts.Reset();
-			// Friends, enemies, partners, and whatever a player has done; at most the six that matter most.
+			// Friends, enemies, partners, and whatever a player has done; at most the four that matter most.
 			TArray<FFeeling> Hearts;
 			for (const FFeeling& F : M.Feel)
 			{
@@ -230,7 +233,7 @@ namespace BCMind
 				Is.Id = F.Id;
 				Is.V = Fl(F.V / 5.0 + .5);
 				const double Off = FMath::Abs(Is.V * 5.0 - (First ? First->V : 0.0));
-				if (Off >= (bClose ? 10.0 : M.bBound ? 60.0 : 35.0))
+				if (Off >= (bClose ? 10.0 : M.bBound ? 200.0 : 45.0))
 				{
 					const double Weight = Off + (bClose ? 100.0 : 0.0);
 					int32 At = 0;
@@ -242,7 +245,7 @@ namespace BCMind
 					Hearts.Insert(Is, At);
 				}
 			}
-			for (int32 Index = 0; Index < Hearts.Num() && Index < 6; ++Index)
+			for (int32 Index = 0; Index < Hearts.Num() && Index < 4; ++Index)
 			{
 				Put(Hearts[Index].Id.ToString(), Words.Put(Hearts[Index].Id) + TEXT(":") + Short(Fl(Feels(M, Hearts[Index].Id) / 5.0 + .5)));
 			}
@@ -272,7 +275,7 @@ namespace BCMind
 			{
 				if (U.Until > Now)
 				{
-					Text += (Text.IsEmpty() ? TEXT("") : TEXT(",")) + Short(static_cast<int32>(U.K)) + TEXT(":") + Words.Put(U.Who) + TEXT(":") + Short(Fl(U.Worth * 10.0 + .5)) + TEXT(":") + Short(Fl(U.Until) + 1);
+					Text += (Text.IsEmpty() ? TEXT("") : TEXT(",")) + Short(static_cast<int32>(U.K)) + TEXT(":") + Words.Put(U.Who) + TEXT(":") + Short(Fl(U.Worth * 10.0 + .5)) + TEXT(":") + Short(Up(U.Until));
 				}
 			}
 			Field(Body, TEXT("g"), Text);
@@ -285,13 +288,16 @@ namespace BCMind
 			Text = FString();
 			for (const FChapter& X : M.Did)
 			{
-				// Goals they have had: which, and in which month.
-				Text += (Text.IsEmpty() ? TEXT("") : TEXT(",")) + Words.Put(Content->Ambitions[X.Ambition].Id) + TEXT(":") + Short(Fl(X.Hours / 720.0));
+				// Goals they have had: one letter for the month, then which. After 18 months it may be the same again.
+				if (Content->Ambitions[X.Ambition].Id != TEXT("content") && Fl(Now / 720.0) - Fl(X.Hours / 720.0) <= 18)
+				{
+					Text += (Text.IsEmpty() ? TEXT("") : TEXT(",")) + Short(Fl(X.Hours / 720.0) % 36) + Words.Put(Content->Ambitions[X.Ambition].Id);
+				}
 			}
 			Field(Body, TEXT("d"), Text);
-			// Three memories, four for those of whom somebody may ask why: dealings with players first, then what weighed most. Told in the order in which it happened.
+			// One memory, two for criminals, four for residents of whom somebody may ask why: dealings with players first, then what weighed most. Told in the order in which it happened.
 			TArray<int32> Best;
-			const int32 Most = M.bBound ? 1 : M.bResident && (M.State != EState::Free || M.Side == ESide::Crook) ? 4 : 3;
+			const int32 Most = M.bBound ? 1 : M.bResident && (M.State != EState::Free || M.Side == ESide::Crook) ? 4 : M.Side == ESide::Crook ? 2 : 1;
 			while (Best.Num() < Most)
 			{
 				int32 Chosen = -1;
@@ -493,21 +499,23 @@ namespace BCMind
 					When = Long(Text);
 					continue;
 				}
+				if (Letter == 't')
+				{
+					for (int32 At = 0; At + 1 < Text.Len(); At += 2)
+					{
+						const int32 K = Long(Text.Mid(At, 1));
+						if (K < AllCount)
+						{
+							(K < TraitCount ? M.T[K] : M.S[K - TraitCount]) = M.First[K] + (Long(Text.Mid(At + 1, 1)) - 13) / 12.5;
+						}
+					}
+					continue;
+				}
 				for (const FString& Item : Items(Text))
 				{
 					FReader X(Words, Item, TEXT(":"));
 					switch (Letter)
 					{
-					case 't':
-					{
-						const int32 K = X.Int();
-						const double By = X.Int() / 25.0;
-						if (K >= 0 && K < AllCount)
-						{
-							(K < TraitCount ? M.T[K] : M.S[K - TraitCount]) = M.First[K] + By;
-						}
-						break;
-					}
 					case 'l':
 						M.Love = X.Name();
 						M.Spouse = X.Name();
@@ -599,8 +607,8 @@ namespace BCMind
 					case 'd':
 					{
 						FChapter& Past = M.Did.AddDefaulted_GetRef();
-						Past.Ambition = AmbitionIndex(X.Name());
-						Past.Hours = X.Int() * 720.0;
+						Past.Ambition = AmbitionIndex(FName(*Words.Get(Item.Mid(1))));
+						Past.Hours = Long(Item.Left(1)) * 720.0;
 						break;
 					}
 					case 's':

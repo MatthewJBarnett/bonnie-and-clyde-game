@@ -49,7 +49,7 @@ drugs|drugs|-|8-21|-|1
 $ Is it for you, or is it for a friend? It's generally for a friend.
 $ Fountain's on the left. What ails you's on the right.
 $ Sign the book, please. Any name you can spell twice.
-+ bandage*8 bandage_roll*8 sticking_plaster*8 salve*5 petroleum_jelly*10 boric_acid*4 aspirin*10 cough_syrup*5 cough_drops*12 sulphur_ointment*3 liniment*4 patent_tonic*6 smelling_salts*3 quinine*4 laudanum*2 hot_water_bottle*2 thermometer*2 splint_set*2 crutch*1 whiskey*4 camera_film*6 camera*1 lipstick*6 face_powder*4 perfume*2 hair_dye*3 lighter*2 soap_bar*12 chocolates*4 cigarettes*12 cigar*8 malted_milk*20 ice_cream_cone*24 coca_cola*24 stamps*4 postcard*12 movie_magazine*6 detective_magazine*4 newspaper*20
++ bandage*8 bandage_roll*8 sticking_plaster*8 salve*5 petroleum_jelly*10 boric_acid*4 aspirin*10 cough_syrup*5 cough_drops*12 sulphur_ointment*3 liniment*4 patent_tonic*6 smelling_salts*3 quinine*4 laudanum*2 hot_water_bottle*2 thermometer*2 splint_set*2 crutch*1 whiskey*4 camera_film*6 camera*1 darkroom_outfit*1 darkroom_chemicals*4 ear_cotton*6 lipstick*6 face_powder*4 perfume*2 hair_dye*3 lighter*2 soap_bar*12 chocolates*4 cigarettes*12 cigar*8 malted_milk*20 ice_cream_cone*24 coca_cola*24 stamps*4 postcard*12 movie_magazine*6 detective_magazine*4 newspaper*20
 * phone_local phone_long letter
 ! till=12-38 office=20-70 alarm=100 guards=0 customers=3 armed=0 hard=1 cooldown=6 severity=1.3 fame=1 bounty=15 sympathy=-3 shelf=medicine
 

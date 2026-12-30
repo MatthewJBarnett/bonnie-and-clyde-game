@@ -1991,6 +1991,30 @@ namespace BCMind
 	/** Once a day, before anybody is up. */
 	void FCore::World(int32 ToDay)
 	{
+		// It was the Depression: every ten days it finds somebody.
+		if (ToDay % 10 == 4)
+		{
+			TArray<FMind*> Those;
+			for (const TUniquePtr<FMind>& M : Minds)
+			{
+				if (M->bResident && M->State == EState::Free && !M->bBound && !M->bNeeded)
+				{
+					Those.Add(M.Get());
+				}
+			}
+			if (Those.Num())
+			{
+				FMind& M = *Those[Fl(Hash01(Seed, 7000u + ToDay) * Those.Num())];
+				M.Cash = FMath::Min(M.Cash, -600 - 200 * M.Mouths);
+				Drift(M, Conscience, -.12);
+				Tell(M, TEXT("trouble"));
+				Chapter(M, EMood::Poor);
+				if (!M.Go)
+				{
+					M.Plan.Reset();
+				}
+			}
+		}
 		CountStrays();
 		for (FPlace& P : Places)
 		{

@@ -15,6 +15,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCHearingInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCWordInterface.h"
 
@@ -372,7 +373,8 @@ void FBCLawWitnesses::Record(const FBCCrimeSpec& Crime, FBCOutlaw& Offender, AAc
 	{
 		const bool bVictim = Person == Victim;
 		const bool bSees = bVictim || Sees(Person, Pawn, Crime.Radius);
-		const bool bHears = Crime.bLoud && FVector::Dist(Person->GetActorLocation(), Where) < Crime.Radius * 60.0;
+		const IBCHearingInterface* Hearing = Crime.bLoud ? IBCHearingInterface::Get(Law.GetWorld()) : nullptr;
+		const bool bHears = Crime.bLoud && FVector::Dist(Person->GetActorLocation(), Where) < Crime.Radius * 60.0 && (!Hearing || Hearing->CanHear(Person));
 		if (UBCLawSubsystem::IsLaw(Person))
 		{
 			if (bSees)
@@ -483,6 +485,11 @@ void FBCLawWitnesses::Recruit(FBCLawIncident& Incident, AActor* Person, const TM
 	Teller.Actor = Person;
 	Teller.Location = Person->GetActorLocation();
 	Teller.Timer = FMath::FRandRange(1.2f, 2.6f);
+	if (const IBCHearingInterface* Hearing = IBCHearingInterface::Get(Law.GetWorld()))
+	{
+		// Whoever cannot hear the operator waits until they can.
+		Teller.Timer += 14.f * Hearing->GetDeafness(Person);
+	}
 	Teller.Seen = Seen;
 	Notify(Teller, EBCWitnessEvent::Shocked);
 }

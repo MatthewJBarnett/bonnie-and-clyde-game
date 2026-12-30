@@ -25,6 +25,7 @@
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCHearingInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/App.h"
@@ -1073,7 +1074,13 @@ void UBCUISubsystem::AddSubtitle(const FString& Speaker, const FString& Text, fl
 	}
 	FBCSubtitleLine Line;
 	Line.Speaker = Speaker;
-	Line.Text = Text;
+	// Whoever reads along knows as much as whoever listens: after a shot beside the head the line has gaps. Scenes are always whole.
+	bool bScene = false;
+	for (const TPair<FName, bool>& Hider : Hiders)
+	{
+		bScene |= Hider.Value;
+	}
+	Line.Text = bScene ? Text : BCHearing::Broken(Text, GetDeafness() * (Actor && FVector::DistSquared(Actor->GetActorLocation(), Hud.Place) < FMath::Square(180.0) ? 0.75f : 1.f));
 	Line.Actor = Actor;
 	Line.Left = Seconds;
 	Line.bAmbient = bAmbient;
@@ -1273,8 +1280,19 @@ void UBCUISubsystem::OnMoney(const FBCEvent& Event)
 	}
 }
 
+float UBCUISubsystem::GetDeafness() const
+{
+	const IBCHearingInterface* Hearing = IBCHearingInterface::Get(GetPlayWorld());
+	const IBCPlayerInterface* Me = Hearing ? Cast<IBCPlayerInterface>(GetController()) : nullptr;
+	return Me ? Hearing->GetDeafness(Me->GetPlayerCharacter()) * FMath::Clamp(GetSetting(TEXT("access.deafness"), 100.f) * 0.01f, 0.f, 1.f) : 0.f;
+}
+
 void UBCUISubsystem::OnLoudNoise(const FBCEvent& Event)
 {
+	if (GetDeafness() > 0.75f)
+	{
+		return;
+	}
 	const double Distance = FVector::Dist(Event.Position, Hud.Place);
 	const bool bShot = Event.Id.GetTagName().ToString().EndsWith(TEXT("Shot"));
 	if (GetSetting(TEXT("access.sound_signs"), 0.f) < 0.5f || Distance < 250.0 || Distance > (bShot ? 15000.0 : 40000.0))

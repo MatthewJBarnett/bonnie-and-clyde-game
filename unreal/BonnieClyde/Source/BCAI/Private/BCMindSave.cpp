@@ -1,45 +1,330 @@
 #include "BCMindCore.h"
 #include "BCMindUtil.h"
 
-// The save text: one line for the world, one for each place that was robbed, one for each person. Fields are split by |, lists by a comma, parts by a colon.
-// Plans are not saved: everybody makes up their mind again, from what they are, have and know.
+// The save text: one line for the world, one of words, one for each place that was robbed, one for each person. Everybody is first made again from the content and the
+// seed, strangers too; a line holds only what has become of them since. Fields are split by |, each begins with its letter; lists by a comma, parts by a colon.
+// Whole numbers are written in base 36, ids as their number in the line of words. Plans, small feelings and small memories are not saved: people make up their minds again.
 
 namespace BCMind
 {
 	namespace
 	{
-		FString IdText(FName Name) { return Name.IsNone() ? FString() : Name.ToString(); }
 		FString Tenth(double X) { return FString::Printf(TEXT("%.1f"), X); }
 		int32 Mille(double X) { return Fl(X * 1000.0 + .5); }
 
-		/** Reads the fields of a line one after the other. A missing one is empty. */
+		FString Short(int32 X)
+		{
+			TCHAR Text[12];
+			int32 At = 11;
+			Text[At] = 0;
+			int64 Left = X < 0 ? -static_cast<int64>(X) : static_cast<int64>(X);
+			do
+			{
+				const int32 Digit = static_cast<int32>(Left % 36);
+				Text[--At] = static_cast<TCHAR>(Digit < 10 ? '0' + Digit : 'a' + Digit - 10);
+				Left /= 36;
+			}
+			while (Left > 0);
+			if (X < 0)
+			{
+				Text[--At] = '-';
+			}
+			return FString(&Text[At]);
+		}
+
+		int32 Long(const FString& Text)
+		{
+			int32 Out = 0;
+			const bool bLess = Text.Len() > 0 && Text[0] == '-';
+			for (int32 Index = bLess ? 1 : 0; Index < Text.Len(); ++Index)
+			{
+				const TCHAR C = Text[Index];
+				Out = Out * 36 + (C >= 'a' && C <= 'z' ? C - 'a' + 10 : C >= '0' && C <= '9' ? C - '0' : 0);
+			}
+			return bLess ? -Out : Out;
+		}
+
+		/** Every id once, in the order of first use. */
+		struct FWords
+		{
+			TArray<FString> All;
+			TMap<FString, int32> By;
+
+			FString Put(const FString& Word)
+			{
+				if (Word.IsEmpty())
+				{
+					return FString();
+				}
+				if (const int32* Found = By.Find(Word))
+				{
+					return Short(*Found);
+				}
+				const int32 New = All.Add(Word);
+				By.Add(Word, New);
+				return Short(New);
+			}
+			FString Put(FName Name) { return Name.IsNone() ? FString() : Put(Name.ToString()); }
+			FString Get(const FString& Number) const { const int32 Index = Number.IsEmpty() ? -1 : Long(Number); return All.IsValidIndex(Index) ? All[Index] : FString(); }
+		};
+
+		/** Reads the parts of a text one after the other. A missing one is empty. */
 		struct FReader
 		{
+			const FWords& Words;
 			TArray<FString> Parts;
 			int32 At = 0;
 
-			FReader(const FString& Line, const TCHAR* By) { Line.ParseIntoArray(Parts, By, false); }
-			FString Str() { return Parts.IsValidIndex(At) ? Parts[At++] : FString(); }
+			FReader(const FWords& InWords, const FString& Text, const TCHAR* By) : Words(InWords) { Text.ParseIntoArray(Parts, By, false); }
+			FString Raw() { return Parts.IsValidIndex(At) ? Parts[At++] : FString(); }
+			FString Str() { return Words.Get(Raw()); }
 			FName Name() { const FString S = Str(); return S.IsEmpty() ? FName() : FName(*S); }
-			int32 Int() { const FString S = Str(); return FCString::Atoi(*S); }
-			double Num() { const FString S = Str(); return FCString::Atod(*S); }
-			/** A list field, cut into its members. */
-			TArray<FString> List()
-			{
-				TArray<FString> Out;
-				const FString S = Str();
-				if (!S.IsEmpty())
-				{
-					S.ParseIntoArray(Out, TEXT(","), true);
-				}
-				return Out;
-			}
+			int32 Int() { return Long(Raw()); }
+			double Num() { const FString S = Raw(); return FCString::Atod(*S); }
 		};
+
+		TArray<FString> Items(const FString& Text)
+		{
+			TArray<FString> Out;
+			Text.ParseIntoArray(Out, TEXT(","), true);
+			return Out;
+		}
+
+		/** Without the empty parts at its end. */
+		FString Trim(FString Text)
+		{
+			while (Text.Len() > 0 && Text[Text.Len() - 1] == ':')
+			{
+				Text = Text.Left(Text.Len() - 1);
+			}
+			return Text;
+		}
+
+		void Field(FString& Out, const TCHAR* Letter, const FString& Text)
+		{
+			if (!Text.IsEmpty())
+			{
+				Out += FString(TEXT("|")) + Letter + Text;
+			}
+		}
+
+		/** What is in one order now and in another after loading is written in the order of the alphabet. */
+		FString Sorted(TArray<FString>& Keys, const TMap<FString, FString>& Texts)
+		{
+			FString Out;
+			while (Keys.Num())
+			{
+				int32 Least = 0;
+				for (int32 Index = 1; Index < Keys.Num(); ++Index)
+				{
+					Least = FCString::Strcmp(*Keys[Index], *Keys[Least]) < 0 ? Index : Least;
+				}
+				Out += (Out.IsEmpty() ? FString() : FString(TEXT(","))) + *Texts.Find(Keys[Least]);
+				Keys.RemoveAt(Least);
+			}
+			return Out;
+		}
+
+		const TCHAR* const Kept[] = {TEXT("route"), TEXT("runners"), TEXT("shop")};
 	}
 
 	FString FCore::Save() const
 	{
-		FString Out = FString::Printf(TEXT("minds1|%u|%s|%d|%d|%d|%d|%d|%s|%s|%s|%s|%s|%s|"), Seed, *Tenth(Now), NextNews, DayDone, MadeUp, Tills, Election, *Tenth(LastBank), *Tenth(LastBlood), *Tenth(LastTurn), *Tenth(LastNew), *Tenth(LastLeft), *Tenth(LastTruck));
+		FWords Words;
+		FString Body;
+		const auto IsPlayer = [this](FName Id) { return !Id.IsNone() && !Find(Id); };
+		for (const FPlace& P : Places)
+		{
+			if (P.Cap && P.Last > -1.0e8 && Now - P.Last < 1440.0)
+			{
+				Body += TEXT("\nP|") + Words.Put(P.Id) + TEXT("|") + Trim(Short(P.Cash) + TEXT(":") + Short(Fl(P.Last)) + TEXT(":") + Words.Put(P.LastBy) + TEXT(":") + Short(P.Times) + TEXT(":") + (P.GuardUntil > Now ? Short(Fl(P.GuardUntil)) : FString()) + TEXT(":")
+					+ (P.ShutUntil > Now ? Short(Fl(P.ShutUntil)) : FString()));
+			}
+		}
+		for (const TUniquePtr<FMind>& Entry : Minds)
+		{
+			const FMind& M = *Entry;
+			const bool bOver = M.State == EState::Dead || (M.State == EState::Gone && M.BackAt <= 0.0);
+			if (M.State == EState::Waiting || (M.Made && M.State == EState::Gone && bOver))
+			{
+				continue;
+			}
+			Body += TEXT("\nM|") + Words.Put(M.Id) + TEXT("|");
+			// What cannot be made again: who a stranger is.
+			if (M.Made == 1)
+			{
+				Body += M.bBornCrook ? TEXT("1:1") : TEXT("1");
+			}
+			else if (M.Made)
+			{
+				Body += Trim(Short(M.Made) + TEXT(":") + Words.Put(M.Name) + TEXT(":") + (M.bFemale ? TEXT("1") : TEXT("")) + TEXT(":") + Short(M.Age) + TEXT(":") + (M.Made == 3 ? Words.Put(M.Of) : Words.Put(M.Look) + TEXT(":") + Words.Put(Places[M.Home].Id)));
+			}
+			Body += TEXT("|") + Short(static_cast<int32>(M.State) + 8 * static_cast<int32>(M.Side) + 32 * (M.bNamed ? 1 : 0) + 64 * (M.bBlood ? 1 : 0) + 128 * (M.bBound ? 1 : 0) + 256 * (M.bNeeded ? 1 : 0));
+			if (bOver)
+			{
+				continue;
+			}
+			Body += TEXT(":") + Short(Fl(M.Cash / 100.0)) + TEXT(":") + Short(M.Has) + TEXT(":") + Words.Put(AmbitionOf(M).Id) + TEXT(":") + Short(M.Step) + TEXT(":") + Short(Fl(M.Since / 24.0));
+			FString Text;
+			for (int32 K = 0; K < AllCount; ++K)
+			{
+				const int32 D = Fl(((K < TraitCount ? M.T[K] : M.S[K - TraitCount]) - M.First[K]) * 25.0 + .5);
+				if (D)
+				{
+					Text += (Text.IsEmpty() ? TEXT("") : TEXT(",")) + Short(K) + TEXT(":") + Short(D);
+				}
+			}
+			Field(Body, TEXT("t"), Text);
+			Field(Body, TEXT("h"), Fl(M.Heat * 10.0 + .5) ? Short(Fl(M.Heat * 10.0 + .5)) : FString());
+			const double When = M.State == EState::Jail ? M.JailUntil : M.State == EState::Gone ? M.BackAt : M.QuietUntil;
+			Field(Body, TEXT("u"), When > Now ? Short(Fl(When) + 1) : FString());
+			Field(Body, TEXT("l"), Trim(Words.Put(M.Love) + TEXT(":") + Words.Put(M.Spouse) + TEXT(":") + Words.Put(M.Foe) + TEXT(":") + (Now < M.AllyUntil ? Words.Put(M.Ally) + TEXT(":") + Short(Fl(M.AllyUntil) + 1) : FString())));
+			Field(Body, TEXT("q"), Trim((M.Mood != EMood::None ? Short(static_cast<int32>(M.Mood)) : FString()) + TEXT(":") + (M.RestUntil > Now ? Short(Fl(M.RestUntil / 24.0) + 1) : FString())));
+			Text = FString();
+			for (const FName Id : M.Crew)
+			{
+				Text += (Text.IsEmpty() ? TEXT("") : TEXT(",")) + Words.Put(Id);
+			}
+			Field(Body, TEXT("c"), Text);
+
+			TArray<FString> Keys;
+			TMap<FString, FString> Texts;
+			const auto Put = [&Keys, &Texts](const FString& Key, const FString& Value)
+			{
+				Keys.Add(Key);
+				Texts.Add(Key, Value);
+			};
+			// Of what they have counted only what still counts: for the present goal, and for a trade.
+			FString Customers;
+			for (const FTally& X : M.Tally)
+			{
+				const FString Key = X.K.ToString();
+				if (Key.StartsWith(TEXT("at:")))
+				{
+					if (Get(M, TEXT("route")) > 0)
+					{
+						Put(Key, Words.Put(Key.Mid(3)));
+					}
+				}
+			}
+			Customers = Sorted(Keys, Texts);
+			Texts.Reset();
+			for (const FTally& X : M.Tally)
+			{
+				const FString Key = X.K.ToString();
+				if (X.N && !Key.StartsWith(TEXT("at:")) && (Key == Kept[0] || Key == Kept[1] || Key == Kept[2] || AmbitionOf(M).Steps.ContainsByPredicate([&X](const FWant& W) { return W.T == EWant::Tally && W.K == X.K; })))
+				{
+					Put(Key, Words.Put(Key) + TEXT(":") + Short(X.N));
+				}
+			}
+			Field(Body, TEXT("y"), Sorted(Keys, Texts));
+			Field(Body, TEXT("n"), Customers);
+			Texts.Reset();
+			// Friends, enemies, partners, and whatever a player has done; at most the six that matter most.
+			TArray<FFeeling> Hearts;
+			for (const FFeeling& F : M.Feel)
+			{
+				const FFeeling* First = M.FeltFirst.FindByPredicate([&F](const FFeeling& X) { return X.Id == F.Id; });
+				const bool bClose = M.Crew.Contains(F.Id) || F.Id == M.Spouse || F.Id == M.Love || IsPlayer(F.Id);
+				FFeeling Is;
+				Is.Id = F.Id;
+				Is.V = Fl(F.V / 5.0 + .5);
+				const double Off = FMath::Abs(Is.V * 5.0 - (First ? First->V : 0.0));
+				if (Off >= (bClose ? 10.0 : M.bBound ? 60.0 : 35.0))
+				{
+					const double Weight = Off + (bClose ? 100.0 : 0.0);
+					int32 At = 0;
+					while (At < Hearts.Num() && (Hearts[At].V > Weight || (Hearts[At].V == Weight && FCString::Strcmp(*Hearts[At].Id.ToString(), *F.Id.ToString()) < 0)))
+					{
+						++At;
+					}
+					Is.V = Weight;
+					Hearts.Insert(Is, At);
+				}
+			}
+			for (int32 Index = 0; Index < Hearts.Num() && Index < 6; ++Index)
+			{
+				Put(Hearts[Index].Id.ToString(), Words.Put(Hearts[Index].Id) + TEXT(":") + Short(Fl(Feels(M, Hearts[Index].Id) / 5.0 + .5)));
+			}
+			Field(Body, TEXT("e"), Sorted(Keys, Texts));
+			Texts.Reset();
+			for (const FBelief& B : M.Known)
+			{
+				// Everybody hears the papers again; what they have seen, what they were told about a killing, and what they know of players stays.
+				const bool bKeep = B.K == EKnow::Killer ? !B.From.IsNone() : Now - B.At < 480.0 && ((B.K == EKnow::Till && B.Sure >= .6) || (B.K == EKnow::Crook && B.Sure >= .9 && IsPlayer(B.About)) || (B.K == EKnow::Job && B.Who == Word::Me));
+				if (bKeep)
+				{
+					Put(Short(static_cast<int32>(B.K)) + B.About.ToString(), Trim(Short(static_cast<int32>(B.K)) + TEXT(":") + Words.Put(B.About) + TEXT(":") + Short(Fl(B.Sure * 10.0 + .5)) + TEXT(":") + Short(Fl(B.At)) + TEXT(":") + (B.Val ? Short(Fl(B.Val / 100.0)) : FString()) + TEXT(":") + Words.Put(B.Who) + TEXT(":") + Words.Put(B.K == EKnow::Killer ? B.From : FName())));
+				}
+			}
+			Field(Body, TEXT("k"), Sorted(Keys, Texts));
+			Texts.Reset();
+			for (const FTry& X : M.Tries)
+			{
+				if (X.Bad >= 1.0)
+				{
+					Put(Methods[X.Method].Id.ToString(), Words.Put(Methods[X.Method].Id) + TEXT(":") + Short(Fl(X.N)) + TEXT(":") + Short(Fl(X.Bad)) + TEXT(":") + Short(Fl(X.Last / 24.0)));
+				}
+			}
+			Field(Body, TEXT("r"), Sorted(Keys, Texts));
+			Text = FString();
+			for (const FUrge& U : M.Urges)
+			{
+				if (U.Until > Now)
+				{
+					Text += (Text.IsEmpty() ? TEXT("") : TEXT(",")) + Short(static_cast<int32>(U.K)) + TEXT(":") + Words.Put(U.Who) + TEXT(":") + Short(Fl(U.Worth * 10.0 + .5)) + TEXT(":") + Short(Fl(U.Until) + 1);
+				}
+			}
+			Field(Body, TEXT("g"), Text);
+			Text = FString();
+			for (const FDebt& X : M.Owes)
+			{
+				Text += (Text.IsEmpty() ? TEXT("") : TEXT(",")) + Words.Put(X.Who) + TEXT(":") + Short(X.Cents) + TEXT(":") + Short(Fl(X.Due));
+			}
+			Field(Body, TEXT("o"), Text);
+			Text = FString();
+			for (const FChapter& X : M.Did)
+			{
+				// Goals they have had: which, and in which month.
+				Text += (Text.IsEmpty() ? TEXT("") : TEXT(",")) + Words.Put(Content->Ambitions[X.Ambition].Id) + TEXT(":") + Short(Fl(X.Hours / 720.0));
+			}
+			Field(Body, TEXT("d"), Text);
+			// Three memories, four for those of whom somebody may ask why: dealings with players first, then what weighed most. Told in the order in which it happened.
+			TArray<int32> Best;
+			const int32 Most = M.bBound ? 1 : M.bResident && (M.State != EState::Free || M.Side == ESide::Crook) ? 4 : 3;
+			while (Best.Num() < Most)
+			{
+				int32 Chosen = -1;
+				double High = M.bBound ? 100.0 : 49.0;
+				for (int32 Index = 0; Index < M.Log.Num(); ++Index)
+				{
+					const FEntry& E = M.Log[Index];
+					const double Weight = E.Weight + (Now - E.Hours < 336.0 && !E.Other.IsEmpty() && E.Other[0] != '~' && IsPlayer(FName(*E.Other)) ? 100.0 : 0.0) + (E.Id == TEXT("first_crime") || (E.Id == TEXT("partner") && M.bResident) ? 40.0 : 0.0) + E.Hours * .001;
+					if (Weight > High && !Best.Contains(Index))
+					{
+						High = Weight;
+						Chosen = Index;
+					}
+				}
+				if (Chosen < 0)
+				{
+					break;
+				}
+				Best.Add(Chosen);
+			}
+			Text = FString();
+			for (int32 Index = 0; Index < M.Log.Num(); ++Index)
+			{
+				const FEntry& E = M.Log[Index];
+				if (Best.Contains(Index))
+				{
+					Text += (Text.IsEmpty() ? TEXT("") : TEXT(",")) + Trim(Short(Fl(E.Hours)) + TEXT(":") + Words.Put(E.Id) + TEXT(":") + Words.Put(E.Other) + TEXT(":") + Words.Put(E.Place) + TEXT(":") + (E.M ? Short(E.M) : FString()) + TEXT(":") + Words.Put(E.Ambition) + TEXT(":") + (E.Extra ? Short(E.Extra) : FString()));
+				}
+			}
+			Field(Body, TEXT("s"), Text);
+		}
+
+		FString Out = FString::Printf(TEXT("minds2|%u|%s|%d|%d|%d|%d|%d|%s|%s|%s|%s|%s|%s|"), Seed, *Tenth(Now), NextNews, DayDone, MadeUp, Tills, Election, *Tenth(LastBank), *Tenth(LastBlood), *Tenth(LastTurn), *Tenth(LastNew), *Tenth(LastLeft), *Tenth(LastTruck));
 		for (const TCHAR* Town : Word::Towns)
 		{
 			Out += FString::Printf(TEXT("%d,"), Mille(GetWatch(Town)));
@@ -47,180 +332,103 @@ namespace BCMind
 		Out += TEXT("|");
 		for (const FFeeling& F : Fame)
 		{
-			Out += FString::Printf(TEXT("%s:%d,"), *F.Id.ToString(), Mille(F.V));
+			Out += Words.Put(F.Id) + FString::Printf(TEXT(":%d,"), Mille(F.V));
 		}
-		for (const FPlace& P : Places)
+		Out += TEXT("\n");
+		for (int32 Index = 0; Index < Words.All.Num(); ++Index)
 		{
-			if (P.Cap && P.Last > -1.0e8 && Now - P.Last < 1440.0)
-			{
-				Out += FString::Printf(TEXT("\nP|%s|%d|%s|%s|%d|%s|%s"), *P.Id.ToString(), P.Cash, *Tenth(P.Last), *IdText(P.LastBy), P.Times, *Tenth(P.GuardUntil), *Tenth(P.ShutUntil));
-			}
+			Out += (Index ? TEXT(",") : TEXT("")) + Words.All[Index];
 		}
-		for (const TUniquePtr<FMind>& Entry : Minds)
-		{
-			const FMind& M = *Entry;
-			if (M.State == EState::Waiting || (M.Made && M.State == EState::Gone))
-			{
-				continue;
-			}
-			Out += TEXT("\nM|") + M.Id.ToString() + TEXT("|");
-			if (M.Made)
-			{
-				Out += FString::Printf(TEXT("%d:%s:%s:%d:%d:%s:%s:%s:%d"), M.Made, *M.Name, *IdText(M.Look), M.bFemale ? 1 : 0, M.Age, *Places[M.Home].Id.ToString(), M.Haunt >= 0 ? *Places[M.Haunt].Id.ToString() : TEXT(""), M.Job >= 0 ? *Places[M.Job].Id.ToString() : TEXT(""), (M.bBound ? 1 : 0) + (M.bResident ? 2 : 0));
-			}
-			Out += FString::Printf(TEXT("|%d|%d|%u|%d|%s|%d|%d|%d|%d|%s|%d|%d|%d|"), static_cast<int32>(M.State), static_cast<int32>(M.Side), M.Rolls, M.Plans, *Tenth(M.State == EState::Jail ? M.JailUntil : M.QuietUntil), M.Cash, M.Has, Mille(M.Heat),
-				M.bNamed ? 1 : 0, *AmbitionOf(M).Id.ToString(), M.Step, M.Stall, M.Day);
-			for (int32 K = 0; K < TraitCount; ++K)
-			{
-				Out += FString::Printf(TEXT("%d,"), Mille(M.T[K]));
-			}
-			for (int32 K = 0; K < SkillCount; ++K)
-			{
-				Out += FString::Printf(TEXT("%d,"), Mille(M.S[K]));
-			}
-			Out += FString::Printf(TEXT("|%s:%s:%s:%d:%s:%s|"), *IdText(M.Love), *IdText(M.Spouse), *IdText(M.Foe), M.bBlood ? 1 : 0, *IdText(M.Ally), *Tenth(M.AllyUntil));
-			for (const FName Id : M.Crew)
-			{
-				Out += Id.ToString() + TEXT(",");
-			}
-			Out += TEXT("|");
-			for (const FTally& X : M.Tally)
-			{
-				// "at:<place>" has a colon of its own.
-				Out += FString::Printf(TEXT("%s=%d,"), *X.K.ToString(), X.N);
-			}
-			Out += TEXT("|");
-			for (const FFeeling& F : M.Feel)
-			{
-				const FFeeling* First = M.FeltFirst.FindByPredicate([&F](const FFeeling& X) { return X.Id == F.Id; });
-				// Acquaintance is not worth a line; friends, enemies and whatever a player has done are.
-				if (FMath::Abs(F.V - (First ? First->V : 0.0)) >= (M.bBound ? 40.0 : 24.0))
-				{
-					Out += FString::Printf(TEXT("%s:%d,"), *F.Id.ToString(), Fl(F.V + .5));
-				}
-			}
-			Out += TEXT("|");
-			for (const FBelief& B : M.Known)
-			{
-				const bool bKeep = B.K == EKnow::Killer || (B.K == EKnow::Till && B.Sure >= .6) || (B.K == EKnow::Crook && B.Sure >= .9) || (B.K == EKnow::Job && B.Who == Word::Me);
-				if (bKeep && (B.K == EKnow::Killer || Now - B.At < 480.0))
-				{
-					// The dead man of a belief about a killing is a name, not an id: it may hold a space, never a colon.
-					Out += FString::Printf(TEXT("%d:%s:%s:%d:%d:%s,"), static_cast<int32>(B.K), *B.About.ToString(), *IdText(B.Who), B.Val, Mille(B.Sure), *Tenth(B.At));
-				}
-			}
-			Out += TEXT("|");
-			for (const FTry& X : M.Tries)
-			{
-				if (X.Bad <= 0.0 && Now - X.Last > 480.0)
-				{
-					continue;
-				}
-				Out += FString::Printf(TEXT("%s:%d:%d:%s,"), *Methods[X.Method].Id.ToString(), Fl(X.N), Fl(X.Bad + .5), *Tenth(X.Last));
-			}
-			Out += TEXT("|");
-			for (const FUrge& U : M.Urges)
-			{
-				Out += FString::Printf(TEXT("%d:%s:%d:%s,"), static_cast<int32>(U.K), *IdText(U.Who), Mille(U.Worth), *Tenth(U.Until));
-			}
-			Out += TEXT("|");
-			for (const FDebt& X : M.Owes)
-			{
-				Out += FString::Printf(TEXT("%s:%d:%s,"), *X.Who.ToString(), X.Cents, *Tenth(X.Due));
-			}
-			Out += TEXT("|");
-			for (int32 Index = 0; Index < M.Log.Num(); ++Index)
-			{
-				const FEntry& E = M.Log[Index];
-				if (M.bBound ? Index >= M.Log.Num() - 1 : E.Weight >= 70 || Index >= M.Log.Num() - 3)
-				{
-					Out += FString::Printf(TEXT("%d:%s:%s:%s:%d:%s:%d,"), Fl(E.Hours), *E.Id.ToString(), *E.Other, *IdText(E.Place), E.M, *IdText(E.Ambition), E.Extra);
-				}
-			}
-		}
-		return Out;
+		return Out + Body;
 	}
 
 	bool FCore::Load(const FString& Saved)
 	{
 		TArray<FString> Lines;
-		Saved.ParseIntoArray(Lines, TEXT("\n"), true);
-		if (!Lines.Num() || Lines[0].Left(7) != TEXT("minds1|"))
+		Saved.ParseIntoArray(Lines, TEXT("\n"), false);
+		if (Lines.Num() < 2 || Lines[0].Left(7) != TEXT("minds2|"))
 		{
 			return false;
 		}
-		FReader Head(Lines[0], TEXT("|"));
-		Head.At = 2;
-		Now = Head.Num();
-		NextNews = Head.Int();
-		DayDone = Head.Int();
-		MadeUp = Head.Int();
-		Tills = Head.Int();
-		Election = Head.Int();
-		LastBank = Head.Num();
-		LastBlood = Head.Num();
-		LastTurn = Head.Num();
-		LastNew = Head.Num();
-		LastLeft = Head.Num();
-		LastTruck = Head.Num();
-		const TArray<FString> Watches = Head.List();
+		FWords Words;
+		Words.All = Items(Lines[1]);
+		TArray<FString> Head;
+		Lines[0].ParseIntoArray(Head, TEXT("|"), false);
+		const auto Number = [&Head](int32 Index) { return Head.IsValidIndex(Index) ? FCString::Atod(*Head[Index]) : 0.0; };
+		Now = Number(2);
+		NextNews = Fl(Number(3));
+		DayDone = Fl(Number(4));
+		Tills = Fl(Number(6));
+		Election = Fl(Number(7));
+		LastBank = Number(8);
+		LastBlood = Number(9);
+		LastTurn = Number(10);
+		LastNew = Number(11);
+		LastLeft = Number(12);
+		LastTruck = Number(13);
+		const TArray<FString> Watches = Items(Head.IsValidIndex(14) ? Head[14] : FString());
 		for (int32 Index = 0; Index < Watches.Num() && Index < 5; ++Index)
 		{
 			Watch.Add(Word::Towns[Index], FCString::Atoi(*Watches[Index]) / 1000.0);
 		}
 		Fame.Reset();
-		for (const FString& Item : Head.List())
+		for (const FString& Item : Items(Head.IsValidIndex(15) ? Head[15] : FString()))
 		{
-			FReader R(Item, TEXT(":"));
+			FReader R(Words, Item, TEXT(":"));
 			FFeeling& F = Fame.AddDefaulted_GetRef();
 			F.Id = R.Name();
-			F.V = R.Int() / 1000.0;
+			F.V = R.Num() / 1000.0;
 		}
-		for (int32 Line = 1; Line < Lines.Num(); ++Line)
+		const int32 Today = Fl(Now / 24.0);
+		for (int32 Line = 2; Line < Lines.Num(); ++Line)
 		{
-			FReader R(Lines[Line], TEXT("|"));
-			const FString Sort = R.Str();
-			if (Sort == TEXT("P"))
+			FReader R(Words, Lines[Line], TEXT("|"));
+			const FString Kind = R.Raw();
+			if (Kind == TEXT("P"))
 			{
 				const int32 Index = PlaceIndex(R.Name());
 				if (Index >= 0)
 				{
+					FReader X(Words, R.Raw(), TEXT(":"));
 					FPlace& P = Places[Index];
-					P.Cash = R.Int();
-					P.Last = R.Num();
-					P.LastBy = R.Name();
-					P.Times = R.Int();
-					P.GuardUntil = R.Num();
-					P.ShutUntil = R.Num();
+					P.Cash = X.Int();
+					P.Last = X.Int();
+					P.LastBy = X.Name();
+					P.Times = X.Int();
+					P.GuardUntil = X.Int();
+					P.ShutUntil = X.Int();
 				}
 				continue;
 			}
 			const FName Id = R.Name();
-			const FString New = R.Str();
+			const FString New = R.Raw();
 			FMind* Found = Find(Id);
 			if (!Found && !New.IsEmpty())
 			{
-				FReader N(New, TEXT(":"));
-				FSeed From;
-				From.Id = Id;
-				From.Made = N.Int();
-				From.Name = N.Str();
-				From.Look = N.Name();
-				From.bFemale = N.Int() != 0;
-				From.Age = N.Int();
-				From.HomePlace = N.Name();
-				From.Haunt = N.Name();
-				From.Job = N.Name();
-				const int32 Kind = N.Int();
-				From.bBound = (Kind & 1) != 0;
-				From.bResident = (Kind & 2) != 0;
-				if (const FPlace* Home = FindPlace(From.HomePlace))
+				FReader N(Words, New, TEXT(":"));
+				const int32 Made = N.Int();
+				if (Made == 1)
 				{
-					From.HomeX = Home->X;
-					From.HomeZ = Home->Z;
+					// new_<number>: the number is all it takes.
+					MadeUp = FCString::Atoi(*Id.ToString().Mid(4)) - 1;
+					Found = &Stranger(1, N.Int() != 0);
 				}
-				From.Ambition = TEXT("content");
-				Found = &Add(From);
+				else
+				{
+					const FString Name = N.Str();
+					const bool bFemale = N.Int() != 0;
+					const int32 Age = N.Int();
+					const FName Other = N.Name();
+					if (Made == 3)
+					{
+						StandIn(Other, Id, Name, bFemale, Age);
+						Found = Find(Id);
+					}
+					else
+					{
+						Found = MeetStranger(Id, Name, bFemale, Age, Other, N.Name());
+					}
+				}
 			}
 			if (!Found)
 			{
@@ -228,116 +436,14 @@ namespace BCMind
 				continue;
 			}
 			FMind& M = *Found;
-			M.State = static_cast<EState>(FMath::Min(4, FMath::Max(0, R.Int())));
-			M.Side = static_cast<ESide>(FMath::Min(3, FMath::Max(0, R.Int())));
-			M.Rolls = static_cast<uint32>(R.Num());
-			M.Plans = R.Int();
-			const double When = R.Num();
-			M.Cash = R.Int();
-			M.Has = R.Int();
-			M.Heat = R.Int() / 1000.0;
-			M.bNamed = R.Int() != 0;
-			M.Ambition = AmbitionIndex(R.Name());
-			M.Step = R.Int();
-			if (!AmbitionOf(M).Steps.IsValidIndex(M.Step))
-			{
-				M.Step = 0;
-			}
-			M.Stall = R.Int();
-			M.Day = R.Int();
-			const TArray<FString> Numbers = R.List();
-			for (int32 K = 0; K < Numbers.Num() && K < static_cast<int32>(TraitCount) + static_cast<int32>(SkillCount); ++K)
-			{
-				(K < TraitCount ? M.T[K] : M.S[K - TraitCount]) = FCString::Atoi(*Numbers[K]) / 1000.0;
-			}
-			{
-				FReader Heart(R.Str(), TEXT(":"));
-				M.Love = Heart.Name();
-				M.Spouse = Heart.Name();
-				M.Foe = Heart.Name();
-				M.bBlood = Heart.Int() != 0;
-				M.Ally = Heart.Name();
-				M.AllyUntil = Heart.Num();
-			}
-			M.Crew.Reset();
-			for (const FString& Item : R.List())
-			{
-				M.Crew.Add(FName(*Item));
-			}
-			M.Tally.Reset();
-			for (const FString& Item : R.List())
-			{
-				FReader X(Item, TEXT("="));
-				const FName K = X.Name();
-				Count(M, K, X.Int());
-			}
-			for (const FString& Item : R.List())
-			{
-				FReader X(Item, TEXT(":"));
-				const FName About = X.Name();
-				Like(M, About, X.Int() - Feels(M, About));
-			}
-			M.Known.Reset();
-			for (const FString& Item : R.List())
-			{
-				FReader X(Item, TEXT(":"));
-				FBelief& B = M.Known.AddDefaulted_GetRef();
-				B.K = static_cast<EKnow>(FMath::Min(7, FMath::Max(0, X.Int())));
-				B.About = X.Name();
-				B.Who = X.Name();
-				B.Val = X.Int();
-				B.Sure = X.Int() / 1000.0;
-				B.At = X.Num();
-			}
-			M.Tries.Reset();
-			for (const FString& Item : R.List())
-			{
-				FReader X(Item, TEXT(":"));
-				const FName Method = X.Name();
-				const int32 Index = Methods.IndexOfByPredicate([Method](const FMethod& D) { return D.Id == Method; });
-				if (Index != INDEX_NONE)
-				{
-					FTry& Try = M.Tries.AddDefaulted_GetRef();
-					Try.Method = Index;
-					Try.N = X.Int();
-					Try.Bad = X.Int();
-					Try.Last = X.Num();
-				}
-			}
-			M.Urges.Reset();
-			for (const FString& Item : R.List())
-			{
-				FReader X(Item, TEXT(":"));
-				FUrge& U = M.Urges.AddDefaulted_GetRef();
-				U.K = static_cast<EWant>(FMath::Min(11, FMath::Max(0, X.Int())));
-				U.Who = X.Name();
-				U.Worth = X.Int() / 1000.0;
-				U.Until = X.Num();
-			}
-			M.Owes.Reset();
-			for (const FString& Item : R.List())
-			{
-				FReader X(Item, TEXT(":"));
-				FDebt& Debt = M.Owes.AddDefaulted_GetRef();
-				Debt.Who = X.Name();
-				Debt.Cents = X.Int();
-				Debt.Due = X.Num();
-			}
-			M.Log.Reset();
-			for (const FString& Item : R.List())
-			{
-				FReader X(Item, TEXT(":"));
-				FEntry& E = M.Log.AddDefaulted_GetRef();
-				E.Hours = X.Num();
-				E.Id = X.Name();
-				E.Other = X.Str();
-				E.Place = X.Name();
-				E.M = X.Int();
-				E.Ambition = X.Name();
-				E.Extra = X.Int();
-				const FTale* Tale = Content->Tales.Find(E.Id);
-				E.Weight = Tale ? Tale->Weight : 10;
-			}
+			FReader First(Words, R.Raw(), TEXT(":"));
+			const int32 Bits = First.Int();
+			M.State = static_cast<EState>(FMath::Min(4, Bits & 7));
+			M.Side = static_cast<ESide>((Bits >> 3) & 3);
+			M.bNamed = (Bits & 32) != 0;
+			M.bBlood = (Bits & 64) != 0;
+			M.bBound = (Bits & 128) != 0;
+			M.bNeeded = (Bits & 256) != 0;
 			M.Plan.Reset();
 			M.Go = 0;
 			M.At = -1;
@@ -345,11 +451,187 @@ namespace BCMind
 			M.PX = M.FromX = M.X;
 			M.PZ = M.FromZ = M.Z;
 			M.Start = M.Arrive = Now;
+			M.Day = Today;
+			M.Rolls = HashOf(M.Seed, static_cast<uint32>(Fl(Now))) % 100000u;
+			if (!M.Made)
+			{
+				// Birthdays since the first of March 1932.
+				for (int32 D = 1; D <= Today; ++D)
+				{
+					M.Age += D % 365 == M.Born ? 1 : 0;
+				}
+			}
+			if (First.At >= First.Parts.Num())
+			{
+				continue;
+			}
+			M.Cash = First.Int() * 100;
+			M.Has = First.Int();
+			M.Ambition = AmbitionIndex(First.Name());
+			M.Step = First.Int();
+			if (!AmbitionOf(M).Steps.IsValidIndex(M.Step))
+			{
+				M.Step = 0;
+			}
+			M.Since = First.Int() * 24.0;
+			M.Tally.Reset();
+			M.Crew.Reset();
+			M.Log.Reset();
+			M.Love = M.Spouse = M.Foe = NAME_None;
+			double When = 0.0;
+			for (; R.At < R.Parts.Num(); ++R.At)
+			{
+				const FString Text = R.Parts[R.At].Mid(1);
+				const TCHAR Letter = R.Parts[R.At].Len() ? R.Parts[R.At][0] : ' ';
+				if (Letter == 'h')
+				{
+					M.Heat = Long(Text) / 10.0;
+					continue;
+				}
+				if (Letter == 'u')
+				{
+					When = Long(Text);
+					continue;
+				}
+				for (const FString& Item : Items(Text))
+				{
+					FReader X(Words, Item, TEXT(":"));
+					switch (Letter)
+					{
+					case 't':
+					{
+						const int32 K = X.Int();
+						const double By = X.Int() / 25.0;
+						if (K >= 0 && K < AllCount)
+						{
+							(K < TraitCount ? M.T[K] : M.S[K - TraitCount]) = M.First[K] + By;
+						}
+						break;
+					}
+					case 'l':
+						M.Love = X.Name();
+						M.Spouse = X.Name();
+						M.Foe = X.Name();
+						M.Ally = X.Name();
+						M.AllyUntil = X.Int();
+						break;
+					case 'q':
+						M.Mood = static_cast<EMood>(FMath::Min(7, FMath::Max(0, X.Int())));
+						M.RestUntil = X.Int() * 24.0;
+						break;
+					case 'c':
+						M.Crew.Add(X.Name());
+						break;
+					case 'y':
+					{
+						const FName K = X.Name();
+						Count(M, K, X.Int());
+						break;
+					}
+					case 'n':
+						Count(M, FName(*(FString(TEXT("at:")) + X.Str())), 1);
+						break;
+					case 'e':
+					{
+						const FName About = X.Name();
+						const double V = X.Int() * 5.0;
+						if (FFeeling* F = M.Feel.FindByPredicate([About](const FFeeling& Y) { return Y.Id == About; }))
+						{
+							F->V = V;
+						}
+						else
+						{
+							FFeeling& Fresh = M.Feel.AddDefaulted_GetRef();
+							Fresh.Id = About;
+							Fresh.V = V;
+						}
+						break;
+					}
+					case 'k':
+					{
+						FBelief B;
+						B.K = static_cast<EKnow>(FMath::Min(7, FMath::Max(0, X.Int())));
+						B.About = X.Name();
+						B.Sure = X.Int() / 10.0;
+						B.At = X.Int();
+						B.Val = X.Int() * 100;
+						B.Who = X.Name();
+						B.From = X.Name();
+						M.Known.RemoveAll([&B](const FBelief& Y) { return Y.K == B.K && Y.About == B.About; });
+						if (M.Known.Num() >= 14)
+						{
+							M.Known.RemoveAt(0);
+						}
+						M.Known.Add(B);
+						break;
+					}
+					case 'r':
+					{
+						const FName Method = X.Name();
+						const int32 Index = Methods.IndexOfByPredicate([Method](const FMethod& D) { return D.Id == Method; });
+						if (Index != INDEX_NONE)
+						{
+							FTry& Try = M.Tries.AddDefaulted_GetRef();
+							Try.Method = Index;
+							Try.N = X.Int();
+							Try.Bad = X.Int();
+							Try.Last = X.Int() * 24.0;
+						}
+						break;
+					}
+					case 'g':
+					{
+						FUrge& U = M.Urges.AddDefaulted_GetRef();
+						U.K = static_cast<EWant>(FMath::Min(11, FMath::Max(0, X.Int())));
+						U.Who = X.Name();
+						U.Worth = X.Int() / 10.0;
+						U.Until = X.Int();
+						break;
+					}
+					case 'o':
+					{
+						FDebt& Debt = M.Owes.AddDefaulted_GetRef();
+						Debt.Who = X.Name();
+						Debt.Cents = X.Int();
+						Debt.Due = X.Int();
+						break;
+					}
+					case 'd':
+					{
+						FChapter& Past = M.Did.AddDefaulted_GetRef();
+						Past.Ambition = AmbitionIndex(X.Name());
+						Past.Hours = X.Int() * 720.0;
+						break;
+					}
+					case 's':
+					{
+						FEntry& E = M.Log.AddDefaulted_GetRef();
+						E.Hours = X.Int();
+						E.Id = X.Name();
+						E.Other = X.Str();
+						E.Place = X.Name();
+						E.M = X.Int();
+						E.Ambition = X.Name();
+						E.Extra = X.Int();
+						const FTale* Tale = Content->Tales.Find(E.Id);
+						E.Weight = Tale ? Tale->Weight : 10;
+						break;
+					}
+					default:
+						break;
+					}
+				}
+			}
 			M.JailUntil = M.State == EState::Jail ? When : 0.0;
-			M.QuietUntil = M.State == EState::Jail ? 0.0 : When;
+			M.BackAt = M.State == EState::Gone ? When : 0.0;
+			M.QuietUntil = M.State == EState::Free ? When : 0.0;
 			// Not all in the same second.
-			M.Until = M.State == EState::Jail ? When : Now + Hash01(M.Seed, M.Rolls) * 1.5;
+			M.Until = M.State == EState::Free ? Now + Hash01(M.Seed, M.Rolls) * 1.5 : When;
 		}
+		// Making strangers again has counted, killed and told; the first line has the last word.
+		MadeUp = Fl(Number(5));
+		LastBlood = Number(9);
+		CountStrays();
 		return true;
 	}
 }

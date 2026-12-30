@@ -17,6 +17,7 @@
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCHearingInterface.h"
 #include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Kismet/GameplayStatics.h"
@@ -1199,7 +1200,7 @@ void UBCAudioSubsystem::UpdateContext(float DeltaTime)
 					Volumes[At] = FMath::Clamp(Percent * 0.01f, 0.f, 1.f);
 				}
 			}
-			bRing = UI->GetSetting(TEXT("audio.ring"), 1.f) > 0.5f;
+			RingLevel = FMath::Clamp(UI->GetSetting(TEXT("audio.ringing"), 40.f) * 0.01f, 0.f, 1.f);
 			bMono = UI->GetSetting(TEXT("audio.mono"), 0.f) > 0.5f;
 			SetMixState(EBCMixState::Menu, TEXT("page"), UI->GetPage() != EBCUIPage::None);
 		}
@@ -1228,17 +1229,24 @@ void UBCAudioSubsystem::UpdateBody(float DeltaTime)
 	SetMixState(EBCMixState::Underwater, TEXT("water"), Space.bUnderwater);
 
 	Concussion = FMath::Max(0.f, Concussion - DeltaTime * 0.22f);
-	SetMixState(EBCMixState::Concussed, TEXT("blast"), Concussion > 0.3f);
+	// What stays when the dizziness is over: the server decides how deaf this person is, the settings page how much of it is heard here.
+	const IBCHearingInterface* Hearing = IBCHearingInterface::Get(this);
+	const float Share = FMath::Clamp(GetSetting(TEXT("access.deafness"), 100.f) * 0.01f, 0.f, 1.f);
+	Deafness = FMath::FInterpTo(Deafness, Hearing ? Hearing->GetDeafness(Me) * Share : 0.f, DeltaTime, 9.f);
+	SetMixState(EBCMixState::Concussed, TEXT("blast"), FMath::Max(Concussion * Share, Deafness) > 0.3f);
+	const float Ringing = Hearing ? Hearing->GetRinging(Me) : 0.f;
+	RingIn -= DeltaTime;
+	if (RingLevel > 0.01f && Ringing > 0.2f && RingIn <= 0.f)
+	{
+		// The tone lasts four seconds and fades. It comes in waves, softer each time, and is never louder than speech.
+		RingIn = 3.1f;
+		EmitFlat(TEXT("tinnitus"), FMath::Min(Ringing, 0.8f) * RingLevel);
+	}
 }
 
 void UBCAudioSubsystem::Concuss(float Strength)
 {
-	const float Before = Concussion;
 	Concussion = FMath::Clamp(FMath::Max(Concussion + Strength * 0.3f, Strength), 0.f, 1.f);
-	if (bRing && Before < 0.4f && Concussion >= 0.4f)
-	{
-		EmitFlat(TEXT("tinnitus"), Concussion, 1.f, 0.25f);
-	}
 }
 
 // ---------------------------------------------------------------- the mix
@@ -1275,6 +1283,15 @@ void UBCAudioSubsystem::UpdateMix(float DeltaTime)
 	Scale(EBCVolume::Ambience, (1.f - DuckNow) * (bTalk ? 0.8f : 1.f) * (bMenu ? 0.4f : 1.f) * (bFocus ? 0.35f : 1.f));
 	Scale(EBCVolume::Effects, (bMenu ? 0.45f : 1.f) * (bScene ? 0.85f : 1.f));
 	Scale(EBCVolume::Voice, (1.f - 0.4f * DuckNow) * (bMenu ? 0.6f : 1.f));
+	if (Deafness > 0.02f && !bScene)
+	{
+		// The world goes, high tones first (that is the mix "concussed"). One's own heart and the ringing are effects, so those keep a little.
+		Scale(EBCVolume::Effects, 1.f - 0.7f * Deafness);
+		Scale(EBCVolume::Ambience, 1.f - 0.92f * Deafness);
+		Scale(EBCVolume::Voice, 1.f - 0.85f * Deafness);
+		Scale(EBCVolume::Radio, 1.f - 0.9f * Deafness);
+		Scale(EBCVolume::Music, 1.f - 0.6f * Deafness);
+	}
 
 	if (!Bank->FaderMix)
 	{

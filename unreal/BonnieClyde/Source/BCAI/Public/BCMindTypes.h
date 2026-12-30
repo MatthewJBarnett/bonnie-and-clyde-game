@@ -134,6 +134,8 @@ namespace BCMind
 		double At = 0.0;
 	};
 
+	constexpr int32 AllCount = static_cast<int32>(TraitCount) + static_cast<int32>(SkillCount);
+
 	struct FFeeling { FName Id; double V = 0.0; };
 	struct FTally { FName K; int32 N = 0; };
 	struct FChapter { int32 Ambition = 0; double Hours = 0.0; };
@@ -207,7 +209,7 @@ namespace BCMind
 		/** As the content has it, so that only what changed is saved. */
 		TArray<FFeeling> FeltFirst;
 		/** Traits, then skills, as this game began for them; for the same reason. */
-		double First[TraitCount + SkillCount] = {};
+		double First[int32(TraitCount) + int32(SkillCount)] = {};
 		TArray<FBelief> Known;
 		TArray<FTry> Tries;
 		TArray<FName> Crew;

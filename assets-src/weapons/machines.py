@@ -3,8 +3,8 @@ import sys, math, os
 sys.path.insert(0, os.path.dirname(__file__))
 from wkit import *
 import art
-def enamel(): return bpy.data.materials.get('enamel') or mat('enamel', (.010, .010, .011), (.018, .017, .016), rough=.17, var=20, scratch=.45, dust=.22, dirt=.6, wear='#6e675c', wear_amt=.5, wear_metal=.8, wear_rough=.45, edge=.9, smudge=.16, ao=.008)
-def bakelite(): return bpy.data.materials.get('bakelite') or mat('bakelite', (.014, .011, .009), (.028, .02, .014), rough=.22, dust=.15, scratch=.3, smudge=.16, dirt=.5, wear='#3a3028', wear_metal=0., wear_amt=.3)
+def enamel(): return bpy.data.materials.get('enamel') or mat('enamel', (.010, .010, .011), (.018, .017, .016), rough=.14, var=20, scratch=.4, dust=.16, dirt=.5, wear='#6e675c', wear_amt=.5, wear_metal=.8, wear_rough=.45, edge=.9, smudge=.09, ao=.006, wspot=.35)
+def bakelite(): return bpy.data.materials.get('bakelite') or mat('bakelite', (.014, .011, .009), (.028, .02, .014), rough=.2, dust=.1, scratch=.3, smudge=.1, wspot=.3, dirt=.5, wear='#3a3028', wear_metal=0., wear_amt=.3)
 def tilt(objs, M): [transform(o, M) for o in (objs if isinstance(objs, list) else [objs])]; return objs
 def dome(r, h, mat, o, axis='z', n=40, **k): return lathe(cr([(0, r), (h * .55, r * .86), (h * .9, r * .5), (h, 0)], 4), mat, o, axis, n=n, **k)
 
@@ -12,7 +12,7 @@ def telephone():
     start((0, 0, 0)); E = enamel(); B = bakelite(); N = nickel(); BR = brass(); D = dark(); FT = mat('felt', '#2c3a2a', rough=1., dust=.2); cyl(0, 3, 62, FT, axis='z', n=96)
     lathe([(3, 63), (4, 66), (9, 67), (12, 66), (13, 65)], N, axis='z', n=128); lathe(cr([(13, 64), (20, 63.6), (28, 60), (36, 52), (44, 40), (52, 28), (62, 20), (78, 15.6), (96, 14)], 6), E, axis='z', n=128)
     # dial housing leaning back on the base
-    M = Matrix.Translation(Vector(P(0, 40, 50))) @ Matrix.Rotation(.62, 4, 'X'); dl = [lathe(cr([(-34, 30), (-16, 35), (-4, 39), (2, 40)], 4) + [(5, 40), (6, 39), (6, 37.4), (4.6, 36.6), (4.6, 0)], E, n=96)]
+    M = Matrix.Translation(Vector(P(0, 36, 54))) @ Matrix.Rotation(-.8, 4, 'X'); dl = [lathe(cr([(-34, 30), (-16, 35), (-4, 39), (2, 40)], 4) + [(5, 40), (6, 39), (6, 37.4), (4.6, 36.6), (4.6, 0)], E, n=96)]
     i = art.Image.new('RGB', (1024, 1024), (226, 220, 200)); d = art.ImageDraw.Draw(i); c = 512; L3 = ['', '', 'ABC', 'DEF', 'GHI', 'JKL', 'MN', 'PRS', 'TUV', 'WXY']
     for k in range(10): a = math.radians(60 - 28.5 * k); n_ = (k + 1) % 10; x, y = c + 344 * math.cos(a), c - 344 * math.sin(a); d.text((x, y + (18 if 1 < n_ else 0)), str(n_), (20, 18, 16), art.ft(art.SAN, 92 if n_ > 1 else 116), anchor='mm'); d.text((x, y - 48), L3[n_] if n_ > 1 else '', (130, 24, 18), art.ft(art.SAN, 40), anchor='mm')
     DP = mat('dialplate', '#e4dcc4', rough=.25, image=art.save(art.age(i, 5, .2, (250, 244, 226), .15), 'phonedial'), multiply=True, dust=.05, dirt=.7, scratch=.3); dl.append(lathe([(4.7, 36.4), (4.8, 36), (4.8, 0)], DP, n=96, proj=planar(-36.4, 36.4, -36.4, 36.4)))
@@ -24,17 +24,17 @@ def telephone():
     tilt(dl, M)
     # stem, switch hook and the transmitter on its ball joint
     lathe(cr([(94, 14.6), (100, 15), (108, 13), (150, 11.6), (214, 11), (222, 12.6)], 5), E, axis='z', n=80); lathe([(92, 14.4), (93, 16), (98, 16), (99, 14.6)], N, axis='z', n=80); lathe([(220, 12.6), (221, 14), (228, 14), (229, 12), (236, 11), (240, 0)], N, axis='z', n=80); cut(ob(PARTS[-3]), box((-10, 0, 196), (16, 9, 22), D, keep=False))
-    fuse([sweep(cr([(-6, 0, 197), (-20, 0, 197), (-32, 0, 198), (-40, 0, 200)], 5), 3.2, N), sweep(cr([(-46, 21, 206), (-45, 20, 199), (-40, 12, 197), (-38, 0, 198), (-40, -12, 197), (-45, -20, 199), (-46, -21, 206)], 7), 2.7, N)], .32, 3, 9000, node='hook')
-    J = Matrix.Translation(Vector(P(0, 8, 262))) @ Matrix.Rotation(.12, 4, 'X'); T = [lathe(cr([(-27, 0), (-26, 14), (-20, 24), (-8, 30), (4, 31)], 5) + [(6, 32.6), (11, 32.6), (12, 31.4), (12.6, 28)], E, n=112), lathe([(5, 32.6), (5.4, 33.4), (10.4, 33.4), (11, 32.6)], N, n=112), lathe(cr([(12, 27), (13.4, 20), (20, 14.4), (30, 17), (42, 25), (50, 31)], 7) + [(51.4, 32), (52, 31.4)] + cr([(51, 30), (43, 23.4), (31, 15.2), (22, 12.4), (18, 12), (18, 0)], 5), B, n=112), sweep([(-9, -10, -18), (-9, -10, -30)], 4, N) if 0 else cyl(-12, 12, 5.6, N, (0, -8, -30), 'x')]
+    fuse([sweep(cr([(-6, 0, 197), (-20, 0, 197), (-32, 0, 198), (-40, 0, 200)], 5), 3.2, N), sweep(cr([(-74, 19, 207), (-70, 19, 201), (-56, 18.6, 198), (-44, 14, 197), (-38, 0, 198), (-44, -14, 197), (-56, -18.6, 198), (-70, -19, 201), (-74, -19, 207)], 7), 2.7, N)], .32, 3, 9000, node='hook')
+    J = Matrix.Translation(Vector(P(0, 8, 262))) @ Matrix.Rotation(-.1, 4, 'X'); T = [lathe(cr([(-27, 0), (-26, 14), (-20, 24), (-8, 30), (4, 31)], 5) + [(6, 32.6), (11, 32.6), (12, 31.4), (12.6, 28)], E, n=112), lathe([(5, 32.6), (5.4, 33.4), (10.4, 33.4), (11, 32.6)], N, n=112), lathe(cr([(12, 27), (13.4, 20), (20, 14.4), (30, 17), (42, 25), (50, 31)], 7) + [(51.4, 32), (52, 31.4)] + cr([(51, 30), (43, 23.4), (31, 15.2), (22, 12.4), (18, 12), (18, 0)], 5), B, n=112), sweep([(-9, -10, -18), (-9, -10, -30)], 4, N) if 0 else cyl(-12, 12, 5.6, N, (0, -8, -30), 'x')]
     for r_, k in ((3.6, 6), (7.4, 12)): T += [cyl(17.9, 18.5, .95, D, (r_ * math.cos(a), 0, r_ * math.sin(a)), n=12, small=True) for a in [q * 2 * PI / k for q in range(k)]]
     for a in (.8, 2.4, 3.9, 5.5): T.append(lathe([(11.8, 2), (12.8, 1.8), (13.2, 0)], N, (29.6 * math.cos(a), 0, 29.6 * math.sin(a)), n=20, small=True))
     T.append(plate(cr([(-14, -24), (-2, -24), (-3, -38), (-13, -38)], 3, True), 5, N, x=8.6, bevel=1)); T.append(plate(cr([(-14, -24), (-2, -24), (-3, -38), (-13, -38)], 3, True), 5, N, x=-8.6, bevel=1)); tilt(T, J)
     # receiver hanging in the fork
     Rr = [lathe(cr([(-32, 10.5), (-20, 11.4), (20, 12.6), (52, 14.2), (62, 16)], 6) + cr([(66, 21), (72, 27), (80, 29.6), (88, 29.8), (92, 28), (93.4, 24)], 5) + cr([(92, 20), (88, 10), (86, 4)], 3) + [(80, 3.6), (80, 0)], B, axis='z', n=96, node='receiver'), lathe([(-34, 0), (-34, 9), (-32, 10.8), (-26, 11.4), (-25, 11)], B, axis='z', node='receiver'), lathe([(60, 16.6), (61, 17.6), (64, 18.4), (65, 18)], N, axis='z', node='receiver', n=80)]
-    tilt(Rr, Matrix.Translation(Vector(P(-46, 0, 196 + 24))) @ Matrix.Rotation(PI, 4, 'X') @ Matrix.Translation((0, 0, -.034))); CD = mat('cord', '#3b2a1c', '#5a4430', rough=.92, var=600, contrast=(.45, .55), weave=.9, bump=.4, dust=.25, dirt=.8)
-    rope(cr([(-46, 0, 288), (-48, -4, 300), (-60, -16, 300), (-74, -26, 250), (-82, -34, 160), (-80, -44, 70), (-70, -58, 14), (-50, -72, 4), (-24, -76, 5), (0, -66, 8), (0, -58, 12)], 12), 2.5, CD, strands=3, lay=3) if 0 else rope(cr([(-46, 0, 236 + 20), (-46, -2, 266), (-56, -14, 270), (-76, -26, 236), (-86, -36, 150), (-84, -48, 64), (-72, -62, 10), (-48, -76, 3.4), (-22, -76, 4), (-4, -68, 8), (0, -58, 12)], 12), 2.5, CD, strands=3, lay=3); rope(cr([(6, -60, 11), (12, -76, 4), (30, -96, 3), (70, -98, 3), (92, -66, 3), (112, -56, 3), (136, -76, 3)], 12), 2.7, CD, strands=3, lay=3); [lathe([(-60, 5), (-66, 5), (-68, 4), (-68, 2)], BR, (x, 0, 12), small=True) for x in (0, 6)]
-    COL[:] = [((0, 0, 30), (134, 134, 60)), ((0, 10, 180), (70, 90, 240)), ((-46, 0, 200), (62, 62, 140))]
-    finish('telephone', 4096, {'dial': (0, 40, 50), 'receiver': (-46, 0, 200), 'hook': (0, 0, 197)}, {'mouth': (0, 60, 256), 'cord': (136, -76, 3)}, tags=['prop', 'phone', 'interactive'], notes='Candlestick telephone with dial. receiver lifts off, hook rises 0.25 rad, dial turns about its own axis, tilted 35 degrees.', views=((-.7, -1, .4), (1, -.9, .5)), px=(900, 1100), zoom=[((0, 45, 55), 55, (-.4, -1, .8)), ((-10, 20, 255), 65, (-.8, -1, .35))])
+    tilt(Rr, Matrix.Translation(Vector(P(-58, 0, 137)))); CD = mat('cord', '#3b2a1c', '#5a4430', rough=.92, var=600, contrast=(.45, .55), weave=.9, bump=.4, dust=.25, dirt=.8)
+    rope(cr([(-58, 0, 106), (-58, -2, 90), (-62, -10, 66), (-76, -24, 36), (-90, -44, 8), (-80, -66, 3.4), (-50, -80, 3.4), (-20, -76, 4), (-4, -68, 8), (0, -58, 12)], 12), 2.5, CD, strands=3, lay=3); rope(cr([(6, -60, 11), (12, -76, 4), (30, -96, 3), (70, -98, 3), (92, -66, 3), (112, -56, 3), (136, -76, 3)], 12), 2.7, CD, strands=3, lay=3); [lathe([(-60, 5), (-66, 5), (-68, 4), (-68, 2)], BR, (x, 0, 12), small=True) for x in (0, 6)]
+    COL[:] = [((0, 0, 30), (134, 134, 60)), ((0, 10, 180), (70, 90, 240)), ((-58, 0, 165), (62, 62, 130))]
+    finish('telephone', 4096, {'dial': (0, 36, 54), 'receiver': (-58, 0, 200), 'hook': (0, 0, 197)}, {'mouth': (0, 60, 256), 'cord': (136, -76, 3)}, tags=['prop', 'phone', 'interactive'], notes='Candlestick telephone with dial. receiver lifts off, hook rises 0.25 rad, dial turns about its own axis, tilted 45 degrees.', views=((-.7, -1, .4), (1, -.9, .5)), px=(900, 1100), zoom=[((0, 45, 55), 55, (-.4, -1, .8)), ((-10, 20, 255), 65, (-.8, -1, .35))])
 
 def camera():
     # folding roll film camera, open. lens forward, standing upright
@@ -69,7 +69,7 @@ def camera():
     lathe([(W / 2, 9), (W / 2 + 1.6, 9), (W / 2 + 2, 8), (W / 2 + 2, 3), (W / 2 + 4, 3)], N, (0, 0, 24), 'x', n=64); fuse([lathe([(W / 2 + 3, 3.4), (W / 2 + 8, 3)], N, (0, 0, 24), 'x'), box((W / 2 + 9, 0, 24), (7, 2.4, 17), N, bevel=1, rot=.4)], .28, 3, 4000); [lathe([(W / 2, 8), (W / 2 + 1, 7.8), (W / 2 + 1.4, 6)], N, (0, 0, zc + 62), 'x', n=48)]
     ST = leather(); sweep(cr([(-W / 2 - .6, 0, zc + 48), (-W / 2 - 7, 0, zc + 42), (-W / 2 - 13, 0, zc + 10), (-W / 2 - 13, 0, zc - 12), (-W / 2 - 7, 0, zc - 44), (-W / 2 - .6, 0, zc - 50)], 8), 1, ST, flat=None, n=12) if 0 else None
     p = cr([(-W / 2, zc + 52), (-W / 2 - 6, zc + 45), (-W / 2 - 11, zc + 12), (-W / 2 - 11, zc - 12), (-W / 2 - 6, zc - 45), (-W / 2, zc - 52)], 8); V = [(x + a, f, z) for x, z in p for a, f in ((-1, -7), (-1, 7), (1, 7), (1, -7))]; m = len(p); add(V, [(j * 4 + i, j * 4 + (i + 1) % 4, (j + 1) * 4 + (i + 1) % 4, (j + 1) * 4 + i) for j in range(m - 1) for i in range(4)] + [(0, 1, 2, 3), tuple(range(m * 4 - 4, m * 4))], ST, bevel=.6, seg=3); [box((-W / 2 - .8, 0, zc + s * 50), (2, 17, 8), N, bevel=.8) for s in (1, -1)]
-    lathe([(17, 3.4), (19, 3.2), (19.6, 0)], N, (0, 0, zc + 73), n=32); stamp('PRAIRIE', (0, 140, zb - 30), 4, brass(), [bd], d=(0, -1, 0))
+    lathe([(17, 3.4), (19, 3.2), (19.6, 0)], N, (0, 0, zc + 73), n=32); stamp('PRAIRIE', (0, 50, 13), 4.5, brass(), [bd], d=(0, -1, 0))
     COL[:] = [((0, 0, zc), (W + 8, T + 4, H)), ((0, 70, zc - 15), (76, 120, 100))]
     finish('camera', 4096, {}, {'lens': (0, 116, zl), 'eye': (20, 90, zl + 60), 'hand_r': (-W / 2 - 6, 0, zc)}, tags=['prop', 'camera', 'loot'], notes='Folding roll film camera, opened. Leather bellows, nickel standard.', views=((-.8, -1, .35), (1, -.7, .4)), px=(1000, 1000), zoom=[((0, 100, zl), 45, (-.4, -1, .25)), ((0, 60, zl), 70, (-1, -.2, .5))])
 
@@ -134,9 +134,9 @@ def typewriter():
         p = plate(pr, 9, E, x=s * 138, bevel=2.4, seg=5); cut(p, plate(cr([(70, 60), (66, 120), (40, 160), (-20, 164), (-110, 164), (-138, 140), (-140, 60), (-120, 40), (40, 40)], 6, True), 40, D, x=s * 138, keep=False)); p['bevel'] = .8
         plate(cr([(72, 58), (68, 121), (41, 162), (-20, 166), (-111, 166), (-140, 141), (-142, 59), (-121, 38), (41, 38)], 6, True), 1, E, x=s * 134.6); [lathe([(0, 9), (1, 11), (9, 11), (11, 9)], RB, (s * 132, f, 0), 'z') for f in (150, -140)]
         seam([(s * 160, f, z) for f, z in cr([(166, 24), (128, 40), (100, 52), (88, 74), (80, 116), (70, 156), (44, 180), (-140, 180), (-158, 160), (-160, 24), (0, 20)], 7, True)], p, (-s, 0, 0), GD, .3)
-    box((0, -164, 96), (268, 6, 164), E, bevel=2); box((0, 172, 17), (276, 9, 15), E, bevel=2.4, seg=4); box((0, 0, 14), (268, 330, 4), E, bevel=1); sl = plate([(166, 18), (90, 44), (90, 47), (166, 21)], 266, E)
+    box((0, -164, 96), (268, 6, 164), E, bevel=2); rail = box((0, 172, 17), (276, 9, 15), E, bevel=2.4, seg=4); box((0, 0, 14), (268, 330, 4), E, bevel=1); sl = plate([(166, 18), (90, 44), (90, 47), (166, 21)], 266, E)
     # front plate with the type basket opening, lettering in gold
-    a = [(-134, 58), (134, 58), (134, 150), (110, 154), (100, 150)] + [(100 * math.cos(t), 150 - 62 * math.sin(t)) for t in [i * PI / 40 for i in range(1, 40)]] + [(-100, 150), (-110, 154), (-134, 150)]; fp = prism(a, 88, 92, E, 'f', bevel=1.2); stamp('WHITCOMB', (0, 200, 74), 15, GD, fp, d=(0, -1, 0), lift=.06, font=art.SERB); [stamp(t, (x, 200, 100), 7, GD, fp, d=(0, -1, 0), lift=.06, font=art.SERI) for t, x in (('Standard', -112), ('No. 6', 113))]
+    a = [(-134, 58), (134, 58), (134, 150), (110, 154), (100, 150)] + [(100 * math.cos(t), 150 - 62 * math.sin(t)) for t in [i * PI / 40 for i in range(1, 40)]] + [(-100, 150), (-110, 154), (-134, 150)]; fp = prism(a, 88, 92, E, 'f', bevel=1.2); stamp('WHITCOMB', (0, 192, 17), 8, GD, rail, d=(0, -1, 0), lift=.06, font=art.SERB); [stamp(t, (x, 120, 118), 7, GD, fp, d=(0, -1, 0), lift=.06, font=art.SERI) for t, x in (('Standard', -112), ('No. 6', 113))]
     seam([(103.5 * math.cos(t), 200, 150 - 65.5 * math.sin(t)) for t in [i * PI / 40 for i in range(1, 40)]], fp, (0, -1, 0), GD, .3)
     # type basket: 42 bars fanned from the segment
     sg = prism([(66 * math.cos(t), 146 - 56 * math.sin(t)) for t in [i * PI / 40 for i in range(41)]] + [(40 * math.cos(t), 146 - 32 * math.sin(t)) for t in [PI - i * PI / 40 for i in range(41)]], 2, 12, B, 'f', bevel=.6)
@@ -151,7 +151,7 @@ def typewriter():
     # keys: four stepped rows, nickel rims, printed legends
     KEY = mat('keytop', '#e3dcc6', '#d6cdb2', rough=.12, dust=.05, dirt=.7, smudge=.14, scratch=.2); LG = mat('legend', '#17130f', rough=.3, dust=.03); rows = ['234567890-', 'QWERTYUIOP', 'ASDFGHJKL;', 'ZXCVBNM,./']; k = 0
     def key(x, f, z, t, r=7.4, mt=None):
-        nonlocal k; lathe([(-3.4, 5), (-3, r - .6), (-1.6, r + .5), (.8, r + .5), (1.5, r), (1.4, r - .7)], N, (x, f, z), 'z', n=48, node='keys'); kt = lathe([(.8, r - .5), (1.3, r - 1.4), (1.4, r - 3), (1.1, 0)], mt or KEY, (x, f, z), 'z', n=40, node='keys'); 
+        nonlocal k; lathe([(-3.4, 5), (-3, r - .6), (-1.6, r + .5), (.8, r + .5), (1.5, r), (1.4, r - .7), (.4, r - .8)], N, (x, f, z), 'z', n=48, node='keys'); kt = lathe([(.8, r - .5), (1.3, r - 1.4), (1.4, r - 3), (1.1, 0)], mt or KEY, (x, f, z), 'z', n=40, node='keys'); 
         if t: stamp(t, (x, f, z + 20), 8.4 if len(t) == 1 else 3., LG, kt, d=(0, 0, -1), up=(0, -1, 0), node='keys', lift=.05)
         a = plate([(f - .9, z - 3), (f + .9, z - 3), (f + 1.4, z - 14), (90, 60 + (z - 56) * .25), (90, 54 + (z - 56) * .25), (f - 2, z - 18)], 1.5, ST, x=x, node='keys', small=True); k += 1
     for j, row in enumerate(rows):

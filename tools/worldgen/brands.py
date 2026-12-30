@@ -578,6 +578,16 @@ def board_states(m, bid):
     return states
 
 
+def wrong_side(m, x, y, hx, hy):
+    """Near a fork another road may be nearer, and its drivers would have the board on their left."""
+    from brands_check import nearest_road
+    near = nearest_road(m, x, y)
+    if not near:
+        return True
+    k = 1 if near[1] * hx + near[2] * hy > 0 else -1
+    return abs(near[1] * hx + near[2] * hy) < 0.6 or (-near[2] * (x - near[3]) + near[1] * (y - near[4])) * k < 0
+
+
 def find_board_spot(m, path, start, stop, taken, want=0, gap=75.0):
     """The best place for a board between two distances (in steps of the path): open, seen from afar, right side."""
     best = None
@@ -591,6 +601,8 @@ def find_board_spot(m, path, start, stop, taken, want=0, gap=75.0):
                 continue
             hx, hy = p[3], p[4]
             z = m.w.height(x, y)
+            if wrong_side(m, x, y, hx, hy):
+                continue
             slope = max(abs(m.w.height(x - hy * q, y + hx * q) - z) for q in (-3, 3))
             view = in_view(m, x, y, z + 1.4, hx, hy)
             if slope > 1.1 or not view or abs(z - p[2]) > 3.0:
@@ -1084,7 +1096,7 @@ def churches(m):
                     m.spot(name, states, at, 1.5, 1.0, 'church_board', STREET, lot['town'], b, d=1.0, rotate=7)
                     if run:
                         # The quarrel about the piano hangs below.
-                        m.spot(name + '_piano', run, (at[0], at[1], at[2] - 0.62, at[3]), 0.6, 0.3, 'running', STREET, lot['town'], b)
+                        m.spot(name + '_piano', run, (at[0], at[1], at[2] - 0.66, at[3]), 0.56, 0.28, 'running', STREET, lot['town'], b)
                     ok = True
                     break
             if ok:
@@ -1542,7 +1554,7 @@ def fill_streets(m):
 
 def fill_once(m, again):
     """Where a view has nothing to read, the lamp posts and telegraph poles get plates and handbills, and corners a sign on a post."""
-    posts = [p for p in m.w.props if p['n'] in ('street_lamp', 'telegraph_pole')]
+    posts = [p for p in m.w.props if p['n'] in ('street_lamp', 'telegraph_pole') and not on_road(m, p['x'], p['y'])]
     cells = collections.defaultdict(list)
     for p in posts:
         cells[int(p['x'] // 40), int(p['y'] // 40)].append(p)
@@ -1609,7 +1621,7 @@ def fill_once(m, again):
     return empty
 
 
-def on_road(m, x, y):
+def on_road(m, x, y, margin=0.35):
     """On a carriageway."""
     i, j = int(x // 40), int(y // 40)
     for a in (-1, 0, 1):
@@ -1617,7 +1629,7 @@ def on_road(m, x, y):
             for p, q, _, e in m.w.seg.get((i + a, j + c), ()):
                 dx, dy = q[0] - p[0], q[1] - p[1]
                 t = max(0.0, min(1.0, ((x - p[0]) * dx + (y - p[1]) * dy) / (dx * dx + dy * dy or 1)))
-                if math.hypot(x - p[0] - dx * t, y - p[1] - dy * t) < e['half'] + 0.35:
+                if math.hypot(x - p[0] - dx * t, y - p[1] - dy * t) < e['half'] + margin:
                     return True
     return False
 

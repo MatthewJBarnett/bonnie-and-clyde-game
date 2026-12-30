@@ -44,7 +44,7 @@ def box(c, s, mat, rot=0, **k):
     """rot turns the box in the f-z plane (radians)."""
     ca, sa = math.cos(rot), math.sin(rot); h = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
     return plate([(c[1] + a * s[1] / 2 * ca - b * s[2] / 2 * sa, c[2] + a * s[1] / 2 * sa + b * s[2] / 2 * ca) for a, b in h], s[0], mat, x=c[0], **k)
-def lathe(prof, mat, o=(0, 0, 0), axis='f', n=64, closed=False, phase=0, arc=2 * PI, **k):
+def lathe(prof, mat, o=(0, 0, 0), axis='f', n=64, closed=False, phase=0, arc=2 * PI, cap=True, **k):
     """prof: [(t, r)]. Turned around the axis through o. closed: the profile is a loop (tube)."""
     v = []; m = len(prof)
     for t, r in prof:
@@ -52,7 +52,7 @@ def lathe(prof, mat, o=(0, 0, 0), axis='f', n=64, closed=False, phase=0, arc=2 *
             a = phase + arc * i / n; c, s = math.cos(a) * r, math.sin(a) * r
             v.append({'f': (o[0] + c, o[1] + t, o[2] + s), 'z': (o[0] + c, o[1] + s, o[2] + t), 'x': (o[0] + t, o[1] + c, o[2] + s)}[axis])
     fs = [(j * n + i, j * n + (i + 1) % n, ((j + 1) % m) * n + (i + 1) % n, ((j + 1) % m) * n + i) for j in range(m if closed else m - 1) for i in range(n)]
-    if not closed:
+    if not closed and cap:
         for j in (0, m - 1):
             if prof[j][1] > 1e-6: fs.append([j * n + i for i in range(n)])
     return add(v, [f for f in fs], mat, **k)
@@ -244,7 +244,7 @@ class G:
 def lin(h):
     c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]; return tuple(x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c)
 def mat(name, c1, c2=None, rough=.5, metal=0., rvar=.12, var=30, stretch=(1, 1, 1), contrast=(.35, .65), wear=None, wear_amt=.5, wear_rough=.35, wear_metal=1., edge=.8,
-        dirt=.7, dust=.12, scratch=0., spots=None, spot_amt=.0, bump=.0, bump_scale=900, bump_stretch=(1, 1, 1), image=None, height=None, himp=.6, wood=0., ao=.006, checker=None, multiply=False, off=0., weave=0, smudge=.0):
+        dirt=.7, dust=.12, scratch=0., spots=None, spot_amt=.0, bump=.0, bump_scale=900, bump_stretch=(1, 1, 1), image=None, height=None, himp=.6, wood=0., ao=.006, checker=None, multiply=False, off=0., weave=0, smudge=.0, wspot=1.):
     """Layered procedural surface: two-tone base, scratches, worn edges, spots (rust or stains), grime in corners, dust on top."""
     if name in SOCK: return bpy.data.materials[name]
     g = G(name); c1 = lin(c1) if isinstance(c1, str) else c1; c2 = lin(c2) if isinstance(c2, str) else (c2 or c1)
@@ -263,7 +263,7 @@ def mat(name, c1, c2=None, rough=.5, metal=0., rvar=.12, var=30, stretch=(1, 1, 
     if smudge:   # finger grease and handling: broad soft patches of different gloss
         sm = g.step(g.noise(38, (1, 1, 1), 5, .6, 21, 1.5), .42, .62); R = g.math('ADD', R, g.math('MULTIPLY', sm, smudge)); R = g.math('ADD', R, g.math('MULTIPLY', g.step(g.noise(650, (1, 1, 1), 3, .6, 23), .5, .7), smudge * .35))
     if wear:
-        e = spm.outputs[1]; e = g.math('MULTIPLY', e, g.step(A, .55, .9)); e = g.math('ADD', e, g.math('MULTIPLY', g.math('SUBTRACT', g.noise(160, (1, 1, 1), 6, .7, 4), .62), 1.6))
+        e = spm.outputs[1]; e = g.math('MULTIPLY', e, g.step(A, .55, .9)); e = g.math('ADD', e, g.math('MULTIPLY', g.math('SUBTRACT', g.noise(160, (1, 1, 1), 6, .7, 4), .62), 1.6 * wspot))
         for zx, zf, zz, zr, za in ZONES:   # places that hands, holsters and tables polish
             ds = g.n('VectorMath', {0: g.n('NewGeometry').outputs['Position'], 1: P(zx, zf, zz)}, operation='DISTANCE').outputs['Value']; near = g.math('SUBTRACT', 1, g.step(ds, zr * .0004, zr * .001)); e = g.math('ADD', e, g.math('MULTIPLY', near, g.math('MULTIPLY', g.noise(75, (1, 1, 1), 8, .7, 31), za * 1.15)))
         w = g.math('MULTIPLY', g.step(e, .12, .62), wear_amt * 1.4, clamp=True); col = g.mix(w, col, lin(wear)); R = g.lerp(w, R, wear_rough); M = g.lerp(w, M, wear_metal) if metal != wear_metal else M
@@ -278,7 +278,7 @@ def mat(name, c1, c2=None, rough=.5, metal=0., rvar=.12, var=30, stretch=(1, 1, 
         d = g.math('ADD', g.math('MULTIPLY', g.math('MULTIPLY', g.math('ADD', q[0], q[1]), q[2]), .25), .5); hs.append((d, .5)); col = g.mix(g.math('MULTIPLY', g.step(d, .5, .1), .4), col, tuple(x * .3 for x in c1))
     gr = g.math('MULTIPLY', g.math('SUBTRACT', 1, g.step(A, .25, .95)), dirt); col = g.mix(gr, col, tuple(.05 * x + y for x, y in zip(c1, (.012, .009, .006)))); R = g.lerp(g.math('MULTIPLY', gr, .7), R, .8)
     if dust:
-        nz = g.n('SeparateXYZ', {0: g.n('NewGeometry').outputs['Normal']}).outputs[2]; du = g.math('MULTIPLY', g.math('MULTIPLY', g.math('ADD', g.math('MULTIPLY', g.step(nz, .2, 1), .7), .3), g.step(g.noise(45, (1, 1, 1), 7, .7, 15), .35, .75)), dust); col = g.mix(du, col, lin('#a08a68')); R = g.lerp(du, R, .95); M = g.lerp(du, M, 0.)
+        nz = g.n('SeparateXYZ', {0: g.n('NewGeometry').outputs['Normal']}).outputs[2]; du = g.math('MULTIPLY', g.math('MULTIPLY', g.math('ADD', g.math('MULTIPLY', g.step(nz, .3, 1), .85), .1), g.math('MULTIPLY', g.step(g.noise(45, (1, 1, 1), 7, .7, 15), .3, .8), g.step(g.noise(900, (1, 1, 1), 4, .7, 16), .3, .62))), dust); col = g.mix(du, col, lin('#a08a68')); R = g.lerp(du, R, .95); M = g.lerp(du, M, 0.)
     nrm = None
     if height:
         uv = g.n('UVMap', uv_map='src').outputs[0]; hi = g.n('TexImage', {'Vector': uv}, image=bpy.data.images.load(height), extension='EXTEND').outputs[0]; hs.append((hi, himp))

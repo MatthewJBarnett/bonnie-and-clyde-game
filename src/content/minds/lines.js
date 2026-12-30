@@ -11,6 +11,7 @@ next_rich|58|With money in the drawer {n} could not leave it alone. {w}
 next_poor|58|There was nothing left to be proud with. {w} / {n} took the first thing that would hold. {w}
 quiet|22|Things were quiet for {n} for a season
 changed|64|{n} dropped what {he} was doing, from one day to the next
+trouble|74|The bank called the note on {n}'s house. Thirty days / {n} had the doctor in the house for eleven nights, and then the bill / There was a fire at {n}'s, a small one, on the wrong side of the stove. Nothing was insured
 fined|60|The jail was full. {n} paid {m} and was sent home
 came_back|84|{n} came home. California was full / One evening there was a light at {n}'s again. {He} had seen an ocean, and it was wet
 widowed|90|{a} is dead. {n} kept the second cup on the hook

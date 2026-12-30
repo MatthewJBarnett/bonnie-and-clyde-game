@@ -10,7 +10,7 @@ from brands import PLAIN, SOLEMN_ROADS, on_road, reading, street_points, turned
 from brands_kit import ART, REGION, ROOT, inside, lots_, quad
 
 # These hang in twos on purpose, or lie in heaps.
-MANY = {'goods', 'card', 'globe', 'boat', 'door', 'tank', 'react', 'matchbook', 'note', 'privy', 'shed', 'mailbox', 'crate', 'film', 'election', 'running', 'bracket'}
+MANY = {'goods', 'card', 'globe', 'boat', 'door', 'tank', 'react', 'matchbook', 'note', 'privy', 'shed', 'mailbox', 'crate', 'film', 'election', 'running', 'bracket', 'find'}
 FREE = {'billboard', 'rhyme', 'field_sign'}
 FLAT = {'matchbook', 'fan', 'card', 'note'}
 
@@ -60,7 +60,7 @@ def check(m, data):
             if r['z'] < b.roof + 0.4 and r['z'] > b.z - 0.5 and inside(b.quad(-0.05, porch=False), x, y) and r['k'] not in ('gilt', 'window_card', 'roof') and not (r['k'] == 'film' and str(r.get('id', '')).startswith('film_window')) and r['k'] != 'find':
                 errors.append('inside %s: %s' % (b.id, label(r)))
         if r['k'] in FREE or ('b' not in r and r['k'] in ('enamel', 'election', 'film', 'place_name') and r['l'] == 'street'):
-            if on_road(m, r['x'], r['y']):
+            if on_road(m, r['x'], r['y'], 0.05):
                 errors.append('on the road: %s at %.0f %.0f' % (label(r), r['x'], r['y']))
         if r['k'] in ('billboard', 'rhyme', 'field_sign') and r['t'] == 'country':
             near = nearest_road(m, r['x'], r['y'])
@@ -336,6 +336,13 @@ def streets(m, path):
     line = Image.new('RGB', (wide, strip[0].height), (40, 36, 32))
     for i, q in enumerate(strip):
         line.paste(q, (int(i * wide / len(strip)), 0))
+    row.append(line)
+    # The wall with most paper on it, close to.
+    walls = collections.Counter((r.get('b'), round(r['yaw'])) for r in m.rows + m.changing if r['l'] == 'street' and r['k'] in ('film', 'election', 'bill', 'enamel', 'ghost') and r.get('b'))
+    line = Image.new('RGB', (wide, 416), (40, 36, 32))
+    for i, ((bid, yaw), _) in enumerate(walls.most_common(3)):
+        r = next(r for r in m.rows + m.changing if r.get('b') == bid and round(r['yaw']) == yaw and r['k'] in ('film', 'election', 'bill'))
+        line.paste(elevation(m, pages, r['x'], r['y'], r['yaw'], 7.6, 4.8, s=86, back=4.0), (i * (wide // 3 + 4), 0))
     row.append(line)
     im = Image.new('RGB', (wide, sum(r.height + 8 for r in row)), (40, 36, 32))
     y = 0

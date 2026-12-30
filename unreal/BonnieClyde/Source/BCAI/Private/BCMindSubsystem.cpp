@@ -1013,7 +1013,7 @@ void UBCMindSubsystem::ReadSave(const FString& Text, int32 Version)
 	FString Head;
 	FString Lives;
 	TArray<FString> Fields;
-	if (!bReady || !Text.Split(TEXT("\t"), &Head, &Lives) || !Lives.StartsWith(TEXT("minds1|")))
+	if (!bReady || !Text.Split(TEXT("\t"), &Head, &Lives) || !Lives.StartsWith(TEXT("minds2|")))
 	{
 		return;
 	}

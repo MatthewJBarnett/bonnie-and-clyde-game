@@ -139,6 +139,7 @@ public:
 	bool IsNight() const { return bNight; }
 	/** Shots heard lately, fading; and how long ago the last one was. */
 	float GetGunfire() const { return Gunfire; }
+	float GetDeafness() const { return Deafness; }
 	bool IsMixState(EBCMixState State) const { return !MixSources[static_cast<int32>(State)].IsEmpty(); }
 	bool IsRadioHeard() const;
 	bool IsBandHeard() const;
@@ -238,9 +239,12 @@ private:
 	float DuckMusic = 0.f;
 	float DuckFall = 1.f;
 	float Concussion = 0.f;
+	/** 0 hears everything to 1 hears nothing, gliding after IBCHearingInterface. */
+	float Deafness = 0.f;
+	float RingIn = 0.f;
+	float RingLevel = 0.4f;
 	float SpeechDuck = 0.f;
 	float SettingsIn = 0.f;
-	bool bRing = true;
 	bool bMono = false;
 	bool bReady = false;
 	FBCLoopVoice Heart;

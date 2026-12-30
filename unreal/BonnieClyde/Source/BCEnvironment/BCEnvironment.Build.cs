@@ -6,7 +6,7 @@ public class BCEnvironment : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "GameplayTags", "DeveloperSettings", "NetCore", "BCCore" });
-		PrivateDependencyModuleNames.AddRange(new[] { "PhysicsCore", "MeshDescription", "StaticMeshDescription" });
+		PrivateDependencyModuleNames.AddRange(new[] { "Json", "JsonUtilities", "PhysicsCore", "MeshDescription", "StaticMeshDescription" });
 		SetupIrisSupport(Target);
 	}
 }

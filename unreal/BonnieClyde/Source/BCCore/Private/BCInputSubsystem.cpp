@@ -47,6 +47,7 @@ namespace
 			{ CameraMode, TEXT(""), ContextCommon, EPush::Button, EKeys::V, false },
 			{ SwitchCharacter, TEXT(""), ContextCommon, EPush::Button, EKeys::Tab, false },
 			{ SwitchCharacter, TEXT(""), ContextCommon, EPush::Button, EKeys::Gamepad_DPad_Down, true },
+			{ CoverEars, TEXT(""), ContextCommon, EPush::Button, EKeys::K, false },
 			// On foot
 			{ BCInput::Move, TEXT(".Forward"), ContextFoot, EPush::Up, EKeys::W, false },
 			{ BCInput::Move, TEXT(".Back"), ContextFoot, EPush::Down, EKeys::S, false },

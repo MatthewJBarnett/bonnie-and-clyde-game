@@ -24,6 +24,7 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "Interfaces/BCUIInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialParameterCollection.h"
@@ -304,6 +305,9 @@ void ABCEnvironmentRig::ApplyQuality()
 	Clouds->MarkRenderStateDirty();
 	SunLight->bCastCloudShadows = Quality.bCloudShadows;
 	SunLight->MarkRenderStateDirty();
+	// The shadows of a flash cost a full set of shadow maps in one frame.
+	const UBCGameUserSettings* User = UBCGameUserSettings::Get();
+	FlashLight->SetCastShadows(!User || User->GetPreset() >= EBCGraphicsPreset::High);
 	Fog->SetVolumetricFogDistance(Quality.FogDistance * 100.f);
 
 	FPostProcessSettings& Settings = Picture->Settings;
@@ -806,9 +810,16 @@ void ABCEnvironmentRig::DrawFrontVolume(UStaticMeshComponent* Mesh, UMaterialIns
 
 	// Inside the front the fog component takes over; both at once would count the same soil twice.
 	const double Inside = Look == 2 ? 0.0 : Front->Strength(Scene.Camera.X / 100.0, Scene.Camera.Y / 100.0);
+	const double Shown = 1.0 - Smooth(0.35, 0.98, Inside);
+	if (Shown < 0.01)
+	{
+		// Nothing would be seen, and every pixel would still be marched.
+		Mesh->SetVisibility(false);
+		return;
+	}
 	Material->SetVectorParameterValue(TEXT("Edge"), FLinearColor(static_cast<float>(X), static_cast<float>(Y), static_cast<float>(Front->DirX), static_cast<float>(Front->DirY)));
 	Material->SetVectorParameterValue(TEXT("Size"), FLinearColor(static_cast<float>(HalfWidth), static_cast<float>(Depth), static_cast<float>(Height), static_cast<float>(Ground)));
-	Material->SetVectorParameterValue(TEXT("Look"), FLinearColor(static_cast<float>(Look), static_cast<float>(Power), static_cast<float>(FMath::Clamp(Tuning->GetQuality().FrontSteps, 8, 96)), static_cast<float>(1.0 - Smooth(0.35, 0.98, Inside))));
+	Material->SetVectorParameterValue(TEXT("Look"), FLinearColor(static_cast<float>(Look), static_cast<float>(Power), static_cast<float>(FMath::Clamp(Tuning->GetQuality().FrontSteps, 8, 96)), static_cast<float>(Shown)));
 	Material->SetVectorParameterValue(TEXT("SunColour"), SunColour * static_cast<float>(SunLux));
 	Material->SetVectorParameterValue(TEXT("SkyColour"), FLinearColor(0.80f, 0.93f, 1.15f) * static_cast<float>(SkyNits));
 }
@@ -933,14 +944,15 @@ void ABCEnvironmentRig::DrawShelter(const FScene& Scene)
 	if (!ShelterMap || !World || !World->IsGameWorld())
 	{
 		// The editor has no map of roofs: everything counts as open sky.
-		SetVector(TEXT("Shelter"), FLinearColor(0.f, 0.f, 0.f, 0.f));
+		SetShelter(FLinearColor(0.f, 0.f, 0.f, 0.f));
 		return;
 	}
 	const FBCAir& Air = Scene.Weather.Air;
-	const bool bMatters = Air[EBCAir::Rain] + Air[EBCAir::Snowfall] > 0.02 || Scene.Wet + Scene.Snow + Scene.Dust > 0.02;
+	// Roofs do not move; what changes under rain is parked cars and open doors.
+	const bool bFalling = Air[EBCAir::Rain] + Air[EBCAir::Snowfall] > 0.02;
 	ShelterAge += Scene.DeltaSeconds;
-	const bool bMoved = FMath::Square(Scene.Camera.X - ShelterCentre.X) + FMath::Square(Scene.Camera.Y - ShelterCentre.Y) > FMath::Square(1800.0) || FMath::Abs(Scene.Camera.Z - ShelterCentre.Z) > 4000.0;
-	if (bMatters && (bMoved || ShelterAge > 5.f))
+	const bool bMoved = FMath::Square(Scene.Camera.X - ShelterCentre.X) + FMath::Square(Scene.Camera.Y - ShelterCentre.Y) > FMath::Square(3500.0) || FMath::Abs(Scene.Camera.Z - ShelterCentre.Z) > 4000.0;
+	if (bMoved || ShelterAge > (bFalling ? 5.f : 30.f))
 	{
 		// Whole pixels, so that edges do not crawl.
 		const double Pixel = ShelterSize / FMath::Max(1, ShelterMap->SizeX);
@@ -951,7 +963,16 @@ void ABCEnvironmentRig::DrawShelter(const FScene& Scene)
 		ShelterView->SetWorldLocationAndRotation(ShelterCentre + FVector(0.0, 0.0, ShelterHeight), FRotator(-90.0, 0.0, 0.0));
 		ShelterView->CaptureScene();
 	}
-	SetVector(TEXT("Shelter"), FLinearColor(static_cast<float>(ShelterCentre.X / 100.0), static_cast<float>(ShelterCentre.Y / 100.0), static_cast<float>((ShelterCentre.Z + ShelterHeight) / 100.0), bMatters ? static_cast<float>(ShelterSize / 100.0) : 0.f));
+	SetShelter(FLinearColor(static_cast<float>(ShelterCentre.X / 100.0), static_cast<float>(ShelterCentre.Y / 100.0), static_cast<float>((ShelterCentre.Z + ShelterHeight) / 100.0), static_cast<float>(ShelterSize / 100.0)));
+}
+
+void ABCEnvironmentRig::SetShelter(const FLinearColor& Value)
+{
+	SetVector(TEXT("Shelter"), Value);
+	if (UMaterialParameterCollectionInstance* Collection = Surfaces && GetWorld() ? GetWorld()->GetParameterCollectionInstance(Surfaces) : nullptr)
+	{
+		Collection->SetVectorParameterValue(TEXT("Shelter"), Value);
+	}
 }
 
 // ---------------------------------------------------------------- lightning
@@ -1029,6 +1050,12 @@ void ABCEnvironmentRig::DrawFlashes(const FScene& Scene)
 	FVector From = FVector::UpVector;
 	FVector Place = FVector::ZeroVector;
 	const double Time = GetWorld() ? static_cast<double>(GetWorld()->GetTimeSeconds()) : 0.0;
+	double Ease = 1.0;
+	if (Flashes.Num() > 0)
+	{
+		const UBCUIServiceBase* UI = UBCUIServiceBase::Get(GetWorld()->GetFirstPlayerController());
+		Ease = FMath::Clamp((UI ? UI->GetSetting(TEXT("access.flash"), 100.f) : 100.f) * 0.01, 0.0, 1.0);
+	}
 	for (int32 Index = Flashes.Num() - 1; Index >= 0; --Index)
 	{
 		const FFlash& Flash = Flashes[Index];
@@ -1040,8 +1067,9 @@ void ABCEnvironmentRig::DrawFlashes(const FScene& Scene)
 		}
 		// Two to four return strokes down the same channel, each a few hundredths of a second.
 		const uint32 Seed = static_cast<uint32>(Flash.Strike.Seed);
-		double Stroke = FMath::Exp(-Age / 0.045);
-		for (uint32 Again = 1; Again < 4; ++Again)
+		double Stroke = Ease < 0.99 ? FMath::Sin(UE_DOUBLE_PI * Age / Flash.Length) : FMath::Exp(-Age / 0.045);
+		// People whom flicker can hurt get one soft swell instead.
+		for (uint32 Again = 1; Again < (Ease < 0.99 ? 1u : 4u); ++Again)
 		{
 			const double At = Flash.Length * 0.85 * BCClimate::Dice(Seed, Again, 21);
 			if (Age >= At)
@@ -1052,7 +1080,7 @@ void ABCEnvironmentRig::DrawFlashes(const FScene& Scene)
 		const FVector Middle = Flash.Strike.bToGround ? Flash.Strike.Position + FVector(0.0, 0.0, 45000.0) : Flash.Strike.Position;
 		const double Kilometres = FMath::Max(0.25, FVector::Dist(Middle, Scene.Camera) / 100000.0);
 		// A flash sends about 80 lux seconds to a place one kilometre away. Inside a cloud most of it stays there.
-		const double Lux = FMath::Min(30000.0, 1500.0 / (Kilometres * Kilometres)) * Stroke * (Flash.Strike.bToGround ? 1.0 : 0.3);
+		const double Lux = FMath::Min(30000.0, 1500.0 / (Kilometres * Kilometres)) * Stroke * Ease * (Flash.Strike.bToGround ? 1.0 : 0.3);
 		if (Lux > Best)
 		{
 			Best = Lux;
@@ -1061,7 +1089,7 @@ void ABCEnvironmentRig::DrawFlashes(const FScene& Scene)
 		}
 		if (Flash.Strike.bToGround)
 		{
-			BoltLight = FMath::Max(BoltLight, Stroke);
+			BoltLight = FMath::Max(BoltLight, Stroke * Ease);
 		}
 	}
 	const double Seen = FMath::Exp(-2.0 * Scene.Weather.Air[EBCAir::Dust]);

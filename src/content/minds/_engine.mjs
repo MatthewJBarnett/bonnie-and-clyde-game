@@ -298,6 +298,8 @@ export class Minds{
   // Weeks without getting anywhere: that was that.
   if(!m.bound&&!m.go&&this.now-m.since>24*(14+38*m.t[5])&&this.ambs[m.amb].id!=='content'&&m.step<this.ambs[m.amb].steps.length)this.giveUp(m)}
  world(d){ // once a day, before anybody is up
+  // It was the Depression: every ten days it finds somebody.
+  if(d%10===4){const c=this.minds.filter(m=>m.resident&&m.st===FREE&&!m.bound&&!m.needed);if(c.length){const m=c[fl(h01(this.seed,7000+d)*c.length)];m.cash=Math.min(m.cash,-600-200*m.mouths);this.drift(m,'conscience',-.12);this.tell(m,'trouble');this.chapter(m,'poor');if(!m.go)m.plan=[]}}
   this.strays=this.minds.filter(m=>m.resident&&m.side==='crook'&&m.st!==DEAD).length;
   for(const p of this.places){if(p.cap){p.cash=Math.min(p.cap,p.cash+p.fill);if(this.now-p.last>1440)p.times=0}}
   for(const t of TOWNS)if(this.watch[t]>0){this.watch[t]=Math.max(0,this.watch[t]-.12)}

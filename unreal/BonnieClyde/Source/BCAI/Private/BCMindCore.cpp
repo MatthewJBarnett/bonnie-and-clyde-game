@@ -325,7 +325,7 @@ namespace BCMind
 		{
 			M.S[K] = Clamp(From.Skills[K] + (Hash01(H, 30 + K) - .5) * .1, .02, .98);
 		}
-		for (int32 K = 0; K < TraitCount + SkillCount; ++K)
+		for (int32 K = 0; K < int32(TraitCount) + int32(SkillCount); ++K)
 		{
 			M.First[K] = K < TraitCount ? M.T[K] : M.S[K - TraitCount];
 		}

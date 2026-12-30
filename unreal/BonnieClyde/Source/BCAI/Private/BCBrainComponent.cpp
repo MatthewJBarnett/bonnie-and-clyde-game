@@ -16,6 +16,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCHearingInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Navigation/PathFollowingComponent.h"
 #include "NavigationSystem.h"
@@ -1257,6 +1258,15 @@ void UBCBrainComponent::OnStimulus(const FBCAIStimulus& Stimulus, float Distance
 	{
 		return;
 	}
+	if (!bSeen && Stimulus.Type != EBCAIStimulus::Body && Stimulus.Type != EBCAIStimulus::Fire)
+	{
+		// Ringing ears hear no steps, no horn, no glass and no shot round the corner.
+		const IBCHearingInterface* Hearing = IBCHearingInterface::Get(this);
+		if (Hearing && !Hearing->CanHear(Person.Get()))
+		{
+			return;
+		}
+	}
 	AActor* Source = Stimulus.Source;
 	if (Source && bSeen && (Stimulus.Type == EBCAIStimulus::Gunshot || Stimulus.Type == EBCAIStimulus::Crime || Stimulus.Type == EBCAIStimulus::Explosion))
 	{
@@ -1488,7 +1498,8 @@ void UBCBrainComponent::TickGuard(float DeltaTime)
 		}
 		else if (const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Player.Character))
 		{
-			const float Noise = Character->GetNoiseRadius() * 100.f;
+			const IBCHearingInterface* Hearing = IBCHearingInterface::Get(this);
+			const float Noise = Character->GetNoiseRadius() * 100.f * (Hearing ? 1.f - Hearing->GetDeafness(Person.Get()) : 1.f);
 			Rate = Distance < Noise ? 0.45f * (1.f - Distance / Noise) : 0.f;
 		}
 		if (Rate > Gain)

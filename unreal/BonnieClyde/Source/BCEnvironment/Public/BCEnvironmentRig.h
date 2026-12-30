@@ -96,6 +96,8 @@ private:
 	void OnGraphicsChanged();
 	void SetVector(FName Name, const FLinearColor& Value);
 	void SetScalar(FName Name, double Value);
+	/** For our own materials and the core's masters. */
+	void SetShelter(const FLinearColor& Value);
 
 	UPROPERTY(VisibleAnywhere, Category = "Environment") TObjectPtr<USceneComponent> Base;
 	UPROPERTY(VisibleAnywhere, Category = "Environment") TObjectPtr<UDirectionalLightComponent> SunLight;

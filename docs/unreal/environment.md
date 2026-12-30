@@ -25,11 +25,11 @@ Written, not compiled. Covers `Source/BCEnvironment`, `Interfaces/BCEnvironmentI
 | Audio | Events below; `Rain Storm Wind Dust Snowfall` for beds; `IsSheltered` (one trace) to muffle rain |
 | Missions | `SetWeather(Kind, Seconds, Place, bInstant)`, `ClearWeather`, `SkipToHour`, `StrikeLightning` |
 | Interface, radio | `GetForecast`, `GetFronts`, `GetTornado`, `GetSunTimes` |
-| Saving, new host | `WriteRecord`, `ReadRecord`. Restore the clock first, then this |
+| Saving, new host | Nothing to call: `IBCSaveable` ("environment"), after the clock. `WriteRecord` and `ReadRecord` for other uses |
 
 Events (`UBCEventSubsystem`): `BC.Event.Weather.Changed`, `.Warning`, `.Lightning`, `.Thunder`; comments in the tag file. `Thunder` already waits for the speed of sound: play it at once. The server passes the mean weather of all players to `IBCAIService::SetWeather` and `IBCCombatWorldInterface::SetWeather` every 2 s.
 
-**Materials.** The rig writes `MPC_BC_World` (the core's masters) and its own `MPC_Environment`: scalars `Seconds CloudBase Wetness Puddles Rain Snowfall SnowCover SettledDust DustInAir CloudCover Storm Night`; vectors `Wind` (x, y, m/s), `Sun` and `Moon` (direction, lux), `Shelter` (centre x, y, camera height, size, in metres). `MF_Weather` adds soil, water, puddles with rings, and snow, and keeps everything under a roof dry through `RT_Shelter`. Use either the wetness inside the core's masters **or** `MF_Weather`, never both: it would darken twice. The core's masters have no snow and no shelter map yet, see "Others must provide".
+**Materials.** The rig writes `MPC_BC_World` (the core's masters) and its own `MPC_Environment`: scalars `Seconds CloudBase Wetness Puddles Rain Snowfall SnowCover SettledDust DustInAir CloudCover Storm Night`; vectors `Wind` (x, y, m/s), `Sun` and `Moon` (direction, lux), `Shelter` (centre x, y, camera height, size, in metres). `MF_Weather` adds soil, water, puddles with rings, and snow, and keeps everything under a roof dry through `RT_Shelter`. The core's masters do water themselves and read `RT_Shelter`; `MF_Weather` is for materials that are not made from them. Never both: it would darken twice.
 
 ## Network
 Replicated, push model, on the game state: `Seed`, `Forced` (weather of a mission), `Strikes` (at most 4 scripted flashes) and three grids of 12 x 12 bytes: wetness, snow, settled dust (cells of 420 m, 51 steps, at most every 2 s). No RPCs, so a client can change nothing.
@@ -38,7 +38,7 @@ Replicated, push model, on the game state: `Seed`, `Forced` (weather of a missio
 - **Agreement**: machines differ by the error of the estimated server time, about 50 ms, which is 1 m of a front. Grip is read by the driver's machine; the server reads the same function for its checks.
 - **Clock**: planned fronts follow the game clock and stop with it (time scale 0). Forced weather follows server seconds and does not.
 - **Dedicated server**: no rig, no lamps.
-- **Hosting moves**: the new host needs `FBCEnvironmentRecord` and the clock.
+- **Hosting moves**: the weather travels as a save section, about 2 KB, changed only when the ground or a mission's weather changes.
 
 ## Pictures to aim for
 `docs/unreal/reference/`, made by `assets-src/environment/reference.py` in Cycles with the same units; luminances at marked points are in `values.json`. The street is a stand-in: compare light, not models.
@@ -142,13 +142,13 @@ Written from memory; the documentation site could not be opened, only searched.
 4. Join in progress inside a storm: wall, wet ground, snow, cloud cover right in the first second, no replay of old flashes.
 5. Six clients spread over the map: different weather each; `stat net` stays under 200 B/s for this component.
 6. `BC.TimeScale 3600` for a year: no stuck fronts, seasons turn, no hitch above 20 ms except on jumps.
-7. Disconnect and return, then save and load, during forced weather: it goes on for the time that was left.
-8. Drive into the wall at 100 km/h: no pop where fog takes over, no rain or soil indoors, lamps come on.
-9. Profile at sunset in Dallas in the rain: High within 16.6 ms on an RTX 4070 at 1440p. Suspects in order: shadow depths, clouds, front volume.
+7. Setting "Bright flashes" below 100: one soft swell instead of flicker.
+8. Disconnect and return, then save and load, during forced weather: it goes on for the time that was left.
+9. Drive into the wall at 100 km/h: no pop where fog takes over, no rain or soil indoors, lamps come on.
+10. Profile at sunset in Dallas in the rain: High within 16.6 ms on an RTX 4070 at 1440p. Suspects in order: shadow depths, clouds, front volume.
 
 ## Others must provide
-- **Materials (core)**: snow and the shelter map in the masters, either by calling `MF_Weather` in place of their own wetness or by reading `Shelter`, `RT_Shelter` and `SnowCover` from `/Game/Generated/Environment`.
+- **Materials (core)**: snow in the masters. Read `SnowCover` from `MPC_Environment`; `SURFACE` in `environment_shaders.py` shows a way.
 - **World**: call `populate(ctx)` of `bc/environment.py`; the actor carries the tag `BCGenerated:environment`.
 - **Buildings**: real wall thickness, roofs that block rays from above.
-- **Online**: carry `FBCEnvironmentRecord` in saves and when the host changes.
 - **Audio**: rain, wind, dust roar, thunder near and far (nearer than 1.5 km cracks, farther rolls), twister.

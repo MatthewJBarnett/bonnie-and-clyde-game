@@ -358,6 +358,8 @@ private:
 	void OnSpeech(const FBCEvent& Event);
 	void OnMoney(const FBCEvent& Event);
 	void OnLoudNoise(const FBCEvent& Event);
+	/** 0 to 1, with the share chosen on the settings page. */
+	float GetDeafness() const;
 
 	UPROPERTY(Transient) TObjectPtr<UBCRootLayout> Layout;
 

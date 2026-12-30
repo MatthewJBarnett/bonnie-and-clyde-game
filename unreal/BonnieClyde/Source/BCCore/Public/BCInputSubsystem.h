@@ -22,6 +22,8 @@ namespace BCInput
 	inline const FName Ping = TEXT("Ping");
 	inline const FName CameraMode = TEXT("CameraMode");
 	inline const FName SwitchCharacter = TEXT("SwitchCharacter");
+	/** Hands over the ears while it is held. */
+	inline const FName CoverEars = TEXT("CoverEars");
 	// On foot
 	inline const FName Move = TEXT("Move");
 	inline const FName Walk = TEXT("Walk");

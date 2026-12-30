@@ -15,6 +15,7 @@
 #include "EngineUtils.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCHearingInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLegendInterface.h"
 #include "Interfaces/BCMinigamesInterface.h"
@@ -1719,10 +1720,16 @@ void UBCRobberySubsystem::Shout(APawn* By)
 	}
 	Join(*Robbery, By);
 	const float Force = 34.f * UBCEconomySubsystem::Style(By, TEXT("crowdControl")) * (RoleOf(*Robbery, By) == EBCHeistRole::Crowd ? 1.25f : 1.f);
+	const IBCHearingInterface* Hearing = IBCHearingInterface::Get(this);
 	for (FBCRobbedPerson& Person : Robbery->People)
 	{
 		const APawn* Pawn = Person.Pawn.Get();
 		const double Distance = Pawn ? FVector::Dist(Pawn->GetActorLocation(), By->GetActorLocation()) : 1.e9;
+		if (Pawn && Hearing && !Hearing->CanHear(Pawn))
+		{
+			// Somebody fired beside their head. They see a mouth move, and go on with whatever they were doing.
+			continue;
+		}
 		if (Distance < 1300.0 && Person.Mood != EBCRobbedMood::Fighting && Person.Mood != EBCRobbedMood::Gone)
 		{
 			Person.Fear = FMath::Clamp(Person.Fear + Force * static_cast<float>(1.0 - Distance / 1600.0), 0.f, 100.f);

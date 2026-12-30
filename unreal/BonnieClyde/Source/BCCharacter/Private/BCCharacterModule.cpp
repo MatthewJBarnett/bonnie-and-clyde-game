@@ -11,6 +11,7 @@ public:
 	virtual void StartupModule() override
 	{
 		ABCGameState::RegisterService(TSoftClassPtr<UActorComponent>(FSoftObjectPath(TEXT("/Script/BCCharacter.BCPartyComponent"))));
+		ABCGameState::RegisterService(TSoftClassPtr<UActorComponent>(FSoftObjectPath(TEXT("/Script/BCCharacter.BCHearingComponent"))));
 
 		// Without an entry in DefaultGame.ini, and before build_all.py has made the Blueprint, the game still starts with these classes.
 		// The game mode reads its config after this event, so an entry there wins.

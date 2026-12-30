@@ -4,6 +4,8 @@
   "id": "want:wheels",
   "key": "wheels",
   "drive": 0.8,
+  "sort": "crook",
+  "late": false,
   "then": [
    "flash",
    "big_job",
@@ -30,6 +32,8 @@
   "id": "want:flash",
   "key": "flash",
   "drive": 0.55,
+  "sort": "money",
+  "late": false,
   "then": [
    "presses",
    "big_job",
@@ -57,6 +61,8 @@
   "id": "want:county",
   "key": "county",
   "drive": 1,
+  "sort": "crook",
+  "late": true,
   "then": [
    "boss",
    "river_run",
@@ -107,6 +113,8 @@
   "id": "want:safe_man",
   "key": "safe_man",
   "drive": 0.9,
+  "sort": "crook",
+  "late": true,
   "then": [
    "quiet_end",
    "dallas_box"
@@ -147,6 +155,8 @@
   "id": "want:quiet_end",
   "key": "quiet_end",
   "drive": 0.8,
+  "sort": "money",
+  "late": false,
   "then": [
    "garden",
    "sea",
@@ -181,6 +191,8 @@
   "id": "want:headlines",
   "key": "headlines",
   "drive": 1,
+  "sort": "crook",
+  "late": true,
   "then": [
    "big_job",
    "old_song",
@@ -230,6 +242,8 @@
   "id": "want:big_job",
   "key": "big_job",
   "drive": 0.85,
+  "sort": "crook",
+  "late": false,
   "then": [
    "quiet_end",
    "dallas_box",
@@ -265,6 +279,8 @@
   "id": "want:badge",
   "key": "badge",
   "drive": 0.8,
+  "sort": "crook",
+  "late": true,
   "then": [
    "west",
    "quiet_end"
@@ -305,6 +321,8 @@
   "id": "want:respectable",
   "key": "respectable",
   "drive": 0.8,
+  "sort": "money",
+  "late": true,
   "then": [
    "presses",
    "photographs",
@@ -339,6 +357,8 @@
   "id": "want:numbers",
   "key": "numbers",
   "drive": 0.9,
+  "sort": "crook",
+  "late": true,
   "then": [
    "presses",
    "respectable",
@@ -381,6 +401,8 @@
   "id": "want:garage_king",
   "key": "garage_king",
   "drive": 0.8,
+  "sort": "money",
+  "late": true,
   "then": [
    "river_run",
    "shopkeeper",
@@ -422,6 +444,8 @@
   "id": "want:straight",
   "key": "straight",
   "drive": 0.9,
+  "sort": "own",
+  "late": true,
   "then": [
    "send_home",
    "shopkeeper",
@@ -457,6 +481,8 @@
   "id": "want:shopkeeper",
   "key": "shopkeeper",
   "drive": 0.8,
+  "sort": "money",
+  "late": false,
   "then": [
    "sweetheart",
    "feed_street",
@@ -499,6 +525,8 @@
   "id": "want:sweetheart",
   "key": "sweetheart",
   "drive": 0.75,
+  "sort": "own",
+  "late": false,
   "then": [
    "shopkeeper",
    "marathon",
@@ -541,6 +569,8 @@
   "id": "want:choir",
   "key": "choir",
   "drive": 0.7,
+  "sort": "give",
+  "late": false,
   "then": [
    "feed_street",
    "content"
@@ -581,6 +611,8 @@
   "id": "want:office",
   "key": "office",
   "drive": 0.85,
+  "sort": "stage",
+  "late": false,
   "then": [
    "content",
    "column_man"
@@ -621,6 +653,8 @@
   "id": "want:west",
   "key": "west",
   "drive": 0.8,
+  "sort": "money",
+  "late": false,
   "then": [
    "content"
   ],
@@ -660,6 +694,8 @@
   "id": "want:brother",
   "key": "brother",
   "drive": 1,
+  "sort": "own",
+  "late": true,
   "then": [
    "content",
    "watch"
@@ -700,6 +736,8 @@
   "id": "want:watch",
   "key": "watch",
   "drive": 0.8,
+  "sort": "give",
+  "late": false,
   "then": [
    "content",
    "office"
@@ -732,6 +770,8 @@
   "id": "want:column_man",
   "key": "column_man",
   "drive": 0.8,
+  "sort": "stage",
+  "late": false,
   "then": [
    "content",
    "office"
@@ -764,6 +804,8 @@
   "id": "want:typist",
   "key": "typist",
   "drive": 0.7,
+  "sort": "stage",
+  "late": false,
   "then": [
    "sweetheart",
    "marathon",
@@ -806,6 +848,8 @@
   "id": "want:feed_street",
   "key": "feed_street",
   "drive": 0.75,
+  "sort": "give",
+  "late": false,
   "then": [
    "content",
    "choir"
@@ -838,6 +882,8 @@
   "id": "want:keep_house",
   "key": "keep_house",
   "drive": 0.8,
+  "sort": "own",
+  "late": false,
   "then": [
    "send_home",
    "shopkeeper",
@@ -881,6 +927,8 @@
   "id": "want:settle_up",
   "key": "settle_up",
   "drive": 0.8,
+  "sort": "own",
+  "late": false,
   "then": [
    "keep_house",
    "homestead",
@@ -923,6 +971,8 @@
   "id": "want:homestead",
   "key": "homestead",
   "drive": 0.95,
+  "sort": "own",
+  "late": false,
   "then": [
    "content",
    "choir"
@@ -963,6 +1013,8 @@
   "id": "want:send_home",
   "key": "send_home",
   "drive": 0.85,
+  "sort": "give",
+  "late": false,
   "then": [
    "keep_house",
    "west",
@@ -996,6 +1048,8 @@
   "id": "want:racer",
   "key": "racer",
   "drive": 0.85,
+  "sort": "stage",
+  "late": false,
   "then": [
    "racer2",
    "shopkeeper",
@@ -1029,6 +1083,8 @@
   "id": "want:racer2",
   "key": "racer2",
   "drive": 0.7,
+  "sort": "stage",
+  "late": true,
   "then": [
    "shopkeeper",
    "content"
@@ -1053,6 +1109,8 @@
   "id": "want:marathon",
   "key": "marathon",
   "drive": 0.85,
+  "sort": "stage",
+  "late": false,
   "then": [
    "sweetheart",
    "shopkeeper",
@@ -1086,6 +1144,8 @@
   "id": "want:content",
   "key": "content",
   "drive": 0.3,
+  "sort": "own",
+  "late": true,
   "then": [
    "homestead",
    "racer",
@@ -1273,6 +1333,27 @@
   "key": "changed",
   "weight": 64,
   "text": "{n} dropped what {he} was doing, from one day to the next"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:trouble",
+  "key": "trouble",
+  "weight": 74,
+  "text": "The bank called the note on {n}'s house. Thirty days / {n} had the doctor in the house for eleven nights, and then the bill / There was a fire at {n}'s, a small one, on the wrong side of the stove. Nothing was insured"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:fined",
+  "key": "fined",
+  "weight": 60,
+  "text": "The jail was full. {n} paid {m} and was sent home"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:came_back",
+  "key": "came_back",
+  "weight": 84,
+  "text": "{n} came home. California was full / One evening there was a light at {n}'s again. {He} had seen an ocean, and it was wet"
  },
  {
   "kind": "tale",
@@ -1488,7 +1569,7 @@
   "kind": "tale",
   "id": "tale:next",
   "key": "next",
-  "weight": 46,
+  "weight": 56,
   "text": "Then {n} began to talk about something else. {w} / It was not long before {n} wanted the next thing. {w} / By then {n} had started saying: {w} / And that might have been all, but {n} could not sit still. {w}"
  },
  {
@@ -3588,6 +3669,97 @@
   "id": "talk:news",
   "lines": [
    "What have you heard?"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "talk:gone",
+  "lines": [
+   "What became of {n}?"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:poor",
+  "lines": [
+   "{n} had nothing left. Nothing. You could have asked in any store. And then the till was right there."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:crew",
+  "lines": [
+   "It was {a} who talked {n} into it. {n} never could say no to a person who had a plan."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:greed",
+  "lines": [
+   "Nobody was hungry in that house. {n} wanted a bigger one, that is all."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:mistake",
+  "lines": [
+   "They have got the wrong one, if you ask me. {n} never took so much as a match."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:grief",
+  "lines": [
+   "After {a} died there was too much room in that house. So {n} went."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:love",
+  "lines": [
+   "{a} said no. {n} was very polite about it, and then there was a suitcase."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:fright",
+  "lines": [
+   "{n} had been frightened. You would go too, if you woke up at every car."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:dream",
+  "lines": [
+   "{n} had talked about California since the spring. We all thought it was only talk."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:ask_jail",
+  "lines": [
+   "In jail, the paper says. Why? Ask {a}. {a} would know."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:ask_gone",
+  "lines": [
+   "Packed up and went. Ask {a}. They were close."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:nobody_jail",
+  "lines": [
+   "In jail, the paper says. The paper does not say why, and neither do I."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:nobody_gone",
+  "lines": [
+   "Gone. There was a light on Monday, and on Tuesday there was not."
   ]
  },
  {
@@ -10275,6 +10447,8 @@
   "id": "want:house",
   "key": "house",
   "drive": 0.85,
+  "sort": "own",
+  "late": false,
   "then": [
    "garden",
    "bees",
@@ -10317,6 +10491,8 @@
   "id": "want:cradle",
   "key": "cradle",
   "drive": 0.8,
+  "sort": "give",
+  "late": false,
   "then": [
    "house",
    "class_night",
@@ -10359,6 +10535,8 @@
   "id": "want:garden",
   "key": "garden",
   "drive": 0.6,
+  "sort": "own",
+  "late": false,
   "then": [
    "bees",
    "pie_prize",
@@ -10392,6 +10570,8 @@
   "id": "want:bees",
   "key": "bees",
   "drive": 0.6,
+  "sort": "own",
+  "late": false,
   "then": [
    "pie_prize",
    "hand_over",
@@ -10425,6 +10605,8 @@
   "id": "want:headstone",
   "key": "headstone",
   "drive": 0.95,
+  "sort": "give",
+  "late": true,
   "then": [
    "band",
    "memoir",
@@ -10458,6 +10640,8 @@
   "id": "want:will",
   "key": "will",
   "drive": 0.7,
+  "sort": "own",
+  "late": false,
   "then": [
    "hand_over",
    "far_town",
@@ -10491,6 +10675,8 @@
   "id": "want:far_town",
   "key": "far_town",
   "drive": 0.85,
+  "sort": "own",
+  "late": false,
   "then": [
    "shopkeeper",
    "correspondence",
@@ -10533,6 +10719,8 @@
   "id": "want:sea",
   "key": "sea",
   "drive": 0.8,
+  "sort": "own",
+  "late": false,
   "then": [
    "memoir",
    "photographs",
@@ -10566,6 +10754,8 @@
   "id": "want:memoir",
   "key": "memoir",
   "drive": 0.6,
+  "sort": "own",
+  "late": false,
   "then": [
    "class_night",
    "content"
@@ -10598,6 +10788,8 @@
   "id": "want:hand_over",
   "key": "hand_over",
   "drive": 0.75,
+  "sort": "give",
+  "late": false,
   "then": [
    "garden",
    "memoir",
@@ -10631,6 +10823,8 @@
   "id": "want:correspondence",
   "key": "correspondence",
   "drive": 0.75,
+  "sort": "money",
+  "late": false,
   "then": [
    "photographs",
    "co_op",
@@ -10673,6 +10867,8 @@
   "id": "want:cell_debt",
   "key": "cell_debt",
   "drive": 0.8,
+  "sort": "give",
+  "late": true,
   "then": [
    "far_town",
    "straight",
@@ -10706,6 +10902,8 @@
   "id": "want:class_night",
   "key": "class_night",
   "drive": 0.7,
+  "sort": "give",
+  "late": false,
   "then": [
    "co_op",
    "memoir",
@@ -10739,6 +10937,8 @@
   "id": "want:band",
   "key": "band",
   "drive": 0.7,
+  "sort": "stage",
+  "late": false,
   "then": [
    "radio_voice",
    "content"
@@ -10771,6 +10971,8 @@
   "id": "want:radio_voice",
   "key": "radio_voice",
   "drive": 0.7,
+  "sort": "stage",
+  "late": false,
   "then": [
    "band",
    "photographs",
@@ -10804,6 +11006,8 @@
   "id": "want:photographs",
   "key": "photographs",
   "drive": 0.7,
+  "sort": "stage",
+  "late": false,
   "then": [
    "shopkeeper",
    "memoir",
@@ -10845,6 +11049,8 @@
   "id": "want:bell",
   "key": "bell",
   "drive": 0.7,
+  "sort": "give",
+  "late": false,
   "then": [
    "choir",
    "office",
@@ -10878,6 +11084,8 @@
   "id": "want:pie_prize",
   "key": "pie_prize",
   "drive": 0.6,
+  "sort": "stage",
+  "late": false,
   "then": [
    "garden",
    "shopkeeper",
@@ -10911,6 +11119,8 @@
   "id": "want:co_op",
   "key": "co_op",
   "drive": 0.8,
+  "sort": "give",
+  "late": false,
   "then": [
    "office",
    "class_night",
@@ -10952,6 +11162,8 @@
   "id": "want:mill_shift",
   "key": "mill_shift",
   "drive": 0.7,
+  "sort": "money",
+  "late": false,
   "then": [
    "settle_up",
    "co_op",
@@ -10986,6 +11198,8 @@
   "id": "want:boss",
   "key": "boss",
   "drive": 0.9,
+  "sort": "crook",
+  "late": false,
   "then": [
    "office",
    "respectable",
@@ -11027,6 +11241,8 @@
   "id": "want:dallas_box",
   "key": "dallas_box",
   "drive": 0.9,
+  "sort": "crook",
+  "late": false,
   "then": [
    "quiet_end",
    "sea",
@@ -11068,6 +11284,8 @@
   "id": "want:river_run",
   "key": "river_run",
   "drive": 0.9,
+  "sort": "crook",
+  "late": false,
   "then": [
    "county",
    "respectable",
@@ -11109,6 +11327,8 @@
   "id": "want:presses",
   "key": "presses",
   "drive": 0.85,
+  "sort": "crook",
+  "late": false,
   "then": [
    "quiet_end",
    "far_town",
@@ -11150,6 +11370,8 @@
   "id": "want:old_song",
   "key": "old_song",
   "drive": 0.7,
+  "sort": "stage",
+  "late": true,
   "then": [
    "headlines2",
    "memoir",
@@ -11183,6 +11405,8 @@
   "id": "want:headlines2",
   "key": "headlines2",
   "drive": 0.8,
+  "sort": "crook",
+  "late": true,
   "then": [
    "quiet_end",
    "far_town"

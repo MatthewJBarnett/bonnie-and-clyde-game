@@ -1343,7 +1343,10 @@ def brand_board(o, kind, hd, hw, first, p):
         o.box('atlas:painted_%d' % item['page'], 0, 0, 0, 0.004, wide * scale, tall * scale, about=(x, 0, z), c=None, shadow=False)
     else:
         x += p if p and first < 4 else 0.02
-        z = first - 0.57 if first > 4 else first - 0.43 if first > 3.3 and not p else first + 0.57
+        # Above the shop windows, below those of the next storey.
+        low = first <= 4
+        scale = min(scale, 1.0) if low else scale
+        z = first - 0.57 if not low else first - 0.26 if first > 3.3 and not p else first + 0.45
         if spec.get('canopy'):
             z = first + 0.6
         w, h = wide * scale, tall * scale

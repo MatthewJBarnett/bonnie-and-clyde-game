@@ -378,6 +378,9 @@ void FBCAudioChat::Update(UBCAudioSubsystem& Audio, float DeltaTime)
 				Pan = static_cast<float>(FVector::DotProduct((Mouth - Ears.Location).GetSafeNormal(), Ears.Right)) * FMath::Clamp((Metres - 1.f) / 4.f, 0.f, 0.8f);
 			}
 		}
+		// Ringing ears do not hear friends either, however well the line works.
+		Goal *= 1.f - 0.88f * Audio.GetDeafness();
+		Wall = FMath::Max(Wall, Audio.GetDeafness());
 		Friend->Gain = FMath::Lerp(Friend->Gain, Goal, 0.35f);
 		Friend->Muffle = FMath::Lerp(Friend->Muffle, Wall, 0.35f);
 

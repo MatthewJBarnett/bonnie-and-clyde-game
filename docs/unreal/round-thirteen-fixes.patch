@@ -1,0 +1,128 @@
+diff --git a/unreal/BonnieClyde/Content/Python/bc/ai.py b/unreal/BonnieClyde/Content/Python/bc/ai.py
+index c0c40037..f6189605 100644
+--- a/unreal/BonnieClyde/Content/Python/bc/ai.py
++++ b/unreal/BonnieClyde/Content/Python/bc/ai.py
+@@ -284,18 +284,32 @@ def allow_crowd(base):
+         warn('%s: %s (%s)' % (base.get_name(), ', '.join(wanted), error))
+ 
+ 
++def blend_of(material):
++    """The blend mode a material really has: its own, or that of the material it comes from."""
++    while isinstance(material, unreal.MaterialInstance):
++        own = prop(material, 'base_property_overrides')
++        if own and prop(own, 'override_blend_mode', False):
++            return prop(own, 'blend_mode')
++        material = prop(material, 'parent')
++    return prop(material, 'blend_mode') if material else None
++
++
+ def allow_instancing(mesh):
+     """The materials of a mesh that is drawn hundreds of times, and Nanite for it where the engine has that."""
++    solid = True
+     for slot in prop(mesh, 'materials') or []:
+         material = prop(slot, 'material_interface')
+         base = material.get_base_material() if material else None
+         path = base.get_path_name() if base else ''
++        # Nanite cannot draw what one can see through: the game stops in LumenSceneCardCapture.cpp.
++        if material and blend_of(material) not in (unreal.BlendMode.BLEND_OPAQUE, unreal.BlendMode.BLEND_MASKED):
++            solid = False
+         # What belongs to a player alone stays as it is, even when somebody else wears it.
+         if path.startswith('/Game/') and not any('/Characters/%s/' % who in path for who in PLAYABLE):
+             allow_crowd(base)
+     nanite = prop(mesh, 'nanite_settings')
+-    if nanite and not prop(nanite, 'enabled', False):
+-        set_props(nanite, enabled=True)
++    if nanite and prop(nanite, 'enabled', False) != solid:
++        set_props(nanite, enabled=solid)
+         set_props(mesh, nanite_settings=nanite)
+         LIB.save_loaded_asset(mesh)
+ 
+diff --git a/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractorComponent.cpp b/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractorComponent.cpp
+index 01b470ed..243eeba6 100644
+--- a/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractorComponent.cpp
++++ b/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractorComponent.cpp
+@@ -611,11 +611,20 @@ void UBCInteractorComponent::Scan()
+ 			TArray<FBCInteractOption> Options;
+ 			Service->BuildOptions(Candidate.Target, Person, Options);
+ 			Options.RemoveAll([&](const FBCInteractOption& Option) { return !Service->CanReach(Candidate.Target, Person, Option.Range, 0.f); });
+-			if (!Options.IsEmpty())
++			if (Options.IsEmpty())
++			{
++				continue;
++			}
++			// Handing something to a friend who stands close (order 9) steps back when something the job needs (below 0) is in view as well.
++			const bool bFirst = BestOptions.IsEmpty();
++			if (bFirst || Options[0].Order < 0)
+ 			{
+ 				Best = Candidate.Target;
+ 				BestOptions = MoveTemp(Options);
+ 				Service->DescribeTarget(Best, Person, BestLocation, BestName);
++			}
++			if (BestOptions[0].Order < 9)
++			{
+ 				break;
+ 			}
+ 		}
+diff --git a/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp b/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp
+index 1c56c527..1e5bae94 100644
+--- a/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp
++++ b/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp
+@@ -127,7 +127,8 @@ UWorld* FBCSliceBot::World() const
+ double FBCSliceBot::Clock() const
+ {
+ 	const UWorld* Here = World();
+-	return Here ? Here->GetTimeSeconds() : 0.0;
++	// A page pauses the game of a single player, and the test has to go on to close it.
++	return Here ? Here->GetUnpausedTimeSeconds() : 0.0;
+ }
+ 
+ APlayerController* FBCSliceBot::Player() const
+@@ -254,6 +255,17 @@ void FBCSliceBot::TapPage(const FKey& Key) const
+ 	}
+ }
+ 
++void FBCSliceBot::CloseWrongPage() const
++{
++	// E may have opened something else than the mission wanted. An open page would swallow every key from then on.
++	const TSharedPtr<SWindow> Window = FSlateApplication::IsInitialized() && GEngine->GameViewport ? GEngine->GameViewport->GetWindow() : nullptr;
++	if (Window.IsValid() && FindTopPage(Window.ToSharedRef(), 0).IsValid())
++	{
++		UE_LOG(LogBC, Display, TEXT("Slice: a page was open that nobody asked for, closed. %s"), *Seen);
++		TapPage(EKeys::Escape);
++	}
++}
++
+ bool FBCSliceBot::UseKey(double T, double From, bool bHold, double Seconds)
+ {
+ 	if (Part == 1 && T > From)
+@@ -764,6 +776,10 @@ void FBCSliceBot::TickMission()
+ void FBCSliceBot::CloseStep()
+ {
+ 	ReleaseAll();
++	if (Stage != INDEX_NONE && bHelped)
++	{
++		CloseWrongPage();
++	}
+ 	if (Stage != INDEX_NONE)
+ 	{
+ 		Say(!bHelped, bHelped ? Name + TEXT("  [") + Doubt + TEXT("]") : Name);
+@@ -1097,6 +1113,7 @@ void FBCSliceBot::PlayUse(const ABCMissionRun& Now, const FBCStageDef& Def)
+ 	else if (Part == 3 && T > 5.0 + Hold)
+ 	{
+ 		Doubt = TEXT("E did nothing, ") + Seen;
++		CloseWrongPage();
+ 		++Tries;
+ 		Part = 0;
+ 	}
+diff --git a/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.h b/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.h
+index 1e84c874..b87baf93 100644
+--- a/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.h
++++ b/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.h
+@@ -61,6 +61,7 @@ private:
+ 	void ReleaseAll();
+ 	/** Keys for a page. Without a window nothing has the focus, so the page is found and given it. */
+ 	void TapPage(const FKey& Key) const;
++	void CloseWrongPage() const;
+ 	/** Held long enough to count as a hold, or only tapped, whichever the thing in front asks for. True when the key is up again. */
+ 	bool UseKey(double T, double From, bool bHold, double Seconds);
+ 	/** The first seconds in a driven car: waits for the engine, then W. True when that is done. */

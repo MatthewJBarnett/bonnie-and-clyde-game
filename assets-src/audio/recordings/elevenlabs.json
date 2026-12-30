@@ -1,0 +1,164 @@
+{
+ "source": "ElevenLabs, model eleven_v4, 30 December 2026",
+ "note": "The .wav files are the chosen take through onAir() in speech.mjs, levelled to 0.24. takes/ holds both clean takes.",
+ "voices": {
+  "news": {
+   "voice_id": "QMJTqaMXmGnG8TCm8WQG",
+   "name": "Clyde - Vintage Male Radio Announcer"
+  },
+  "farm": {
+   "voice_id": "Zww7Vk68Pv9fU5HAxzk9",
+   "name": "Earl - Rugged & Weathered Texas Cowboy"
+  },
+  "border": {
+   "voice_id": "0CMJAmlZa2gMxKuJObfG",
+   "name": "Money Mike"
+  },
+  "preacher": {
+   "voice_id": "a4BsmeT8RITKlxlCY9PO",
+   "name": "Brother Wayne Hudson"
+  },
+  "kitchen": {
+   "voice_id": "y8scxIGL4oC3598KmBOX",
+   "name": "Rain - Warm Southern Storyteller"
+  },
+  "police": {
+   "voice_id": "0GKwxxcRYcg0OlQ1l822",
+   "name": "David - Texan"
+  },
+  "drama": {
+   "voice_id": "c8zEhpI2eh8cxYXcpC8r",
+   "name": "Tino - Deep Damaged Noir Narrator"
+  }
+ },
+ "clips": {
+  "say_border_oil": {
+   "voice": "border",
+   "take": 1,
+   "generations": [
+    "Enqix7OIlmwRvYsCvekb",
+    "BpV7JbjLsfuhZSFosTTd"
+   ]
+  },
+  "say_border_station": {
+   "voice": "border",
+   "take": 2,
+   "generations": [
+    "uGMYFaclFOC2UEKy4G4u",
+    "gENsbFqEyz1f7lYIVe7M"
+   ]
+  },
+  "say_border_tonic": {
+   "voice": "border",
+   "take": 1,
+   "generations": [
+    "PEWikNTZSz9sDuQ6pSuz",
+    "IJsTWzRNCTSUhxpCTCEe"
+   ]
+  },
+  "say_bulletin_blizzard": {
+   "voice": "news",
+   "take": 1,
+   "generations": [
+    "iqlkHCA5xlggLrVPFkbE",
+    "WyAaFovuVbWqQT6uISHl"
+   ]
+  },
+  "say_bulletin_chase": {
+   "voice": "news",
+   "take": 2,
+   "generations": [
+    "18Ftw82F40QNV0ZX1A2D",
+    "zk8gvxqbdQ2pNnFSNThW"
+   ]
+  },
+  "say_bulletin_help": {
+   "voice": "news",
+   "take": 1,
+   "generations": [
+    "yYgxuTnLvnuA20svBBh7",
+    "WBKq8d07wWyHMqX13EQH"
+   ]
+  },
+  "say_bulletin_quiet": {
+   "voice": "news",
+   "take": 1,
+   "generations": [
+    "w6z1Q8LxbkWwD0xKsZtO",
+    "D2uCpZfcEUnSFxqxBRia"
+   ]
+  },
+  "say_bulletin_robbery": {
+   "voice": "news",
+   "take": 1,
+   "generations": [
+    "jifPoZPJ69Azx5rYCYi2",
+    "SlbICtwTxvFZsIVLS19H"
+   ]
+  },
+  "say_drama": {
+   "voice": "drama",
+   "take": 1,
+   "generations": [
+    "DUARPlNWoMbSFO1bQhlv",
+    "hnAqQ8q9XGH7C0YfTX13"
+   ]
+  },
+  "say_farm_prices": {
+   "voice": "farm",
+   "take": 1,
+   "generations": [
+    "vUZSNOoZ8pTDtqqheGN4",
+    "UiDvT1Ox77OMzyL71H34"
+   ]
+  },
+  "say_kitchen": {
+   "voice": "kitchen",
+   "take": 1,
+   "generations": [
+    "3ZgTTQzfDZKwLibtbA6n",
+    "risxogZ13tjOHGYmWxFp"
+   ]
+  },
+  "say_news_town": {
+   "voice": "news",
+   "take": 1,
+   "generations": [
+    "dZ9oPe1gzGAcsBbwXLc1",
+    "wkEwd1bThBusPpExngVr"
+   ]
+  },
+  "say_news_weather": {
+   "voice": "news",
+   "take": 1,
+   "generations": [
+    "j1tKrYWGjbsM9HK6L4b6",
+    "4IbVZdNiG7Tuh0AWgePq"
+   ]
+  },
+  "say_police_call": {
+   "voice": "police",
+   "take": 1,
+   "generations": [
+    "xjYOOiy17QF70xvhL65F",
+    "fhTiWnBwHpbrek78U4mS"
+   ]
+  },
+  "say_preacher": {
+   "voice": "preacher",
+   "take": 1,
+   "generations": [
+    "Vhil1UOaQHbL8nL0XKhs",
+    "dVAPWHXvv856wMY0tyXs"
+   ]
+  },
+  "say_station": {
+   "voice": "news",
+   "take": 1,
+   "generations": [
+    "TgwTOdcyVDEzD99I04Sw",
+    "jXHsMUO3B3IXHzaOnHsl"
+   ]
+  }
+ }
+}

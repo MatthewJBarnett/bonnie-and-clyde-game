@@ -20,7 +20,8 @@ As always: read a script before its first run, and run only scripts from this re
 | 6 | ready, needed before the town can be built | `tools/blender.sh assets-src/buildings/btex.py`, then `tools/blender.sh assets-src/buildings/build.py` | The building kit, about 1,360 pieces that `buildings.json` is assembled from. Its author may still refine pieces; run it again later |
 | 7 | ready | `tools/blender.sh assets-src/furniture/build.py --nopreview` (first `surf.py` and `art.py` in the same folder) | Furniture, about 180 pieces |
 | 8 | ready | `tools/blender.sh assets-src/law/build.py` and `tools/blender.sh assets-src/life/build.py` | Telephone box, police barrier, nail board, wreath, reward bill, lamp. Never run before: look at the previews |
-| 9 | soon | weapons, props, people | Listed when their authors finish |
+| 9 | ready, high value | `tools/blender.sh assets-src/cast/cast.py all final`, then the editor script `bc/characters.py` | The ten playable characters, about an hour or less in all. Try `TEX=.25 ... clyde final` first |
+| 10 | soon | weapons, props, townspeople | Listed when their authors finish |
 
 Start with 1. If it works, 3 and 4 help most: the cloud machine is overloaded and has built few of them. Several can run side by side on your computer; `flock` does not exist on a Mac, so nothing queues them.
 A few scripts compile a small C or C++ helper with `g++`, `gcc` or `cc`; the Xcode command line tools provide these. If one fails, paste the message here.

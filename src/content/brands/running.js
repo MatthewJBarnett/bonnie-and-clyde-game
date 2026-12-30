@@ -49,7 +49,7 @@ export default running(`
 [from=1932-11-09] banner @ dallas_court : HE LOST. He has asked for five minutes to say so.
 [from=1933-05] window_card @ dallas_court : We regret that the hall is still in use.
 [from=1934-04] banner @ dallas_court : AND FINALLY, (the rest of the banner is on the next building)
-== second_largest | Second Largest | Two men, two balls, two miles, no women in the matter at all.
+== second_largest | Second Largest | Two men, two balls, and two miles of road between them.
 [-] board @ red_crown : THE WORLD'S SECOND LARGEST BALL OF SOMETHING. We tried.
 [from=1932-10] board @ platte_store : ACCEPT NO SUBSTITUTES. (New string is visible.)
 [from=1933-05] board @ red_crown : ONLY JUST SECOND.
@@ -102,13 +102,13 @@ export default running(`
 [-] banner @ dallas_garage : HONEST LEM'S / HONESTER CLEM'S
 [from=1932-08] banner @ dallas_garage : HONESTER THAN CLEM'S / ASK LEM ABOUT THE FIRE
 [from=1933-04] banner @ dallas_garage : HONESTEST / ASK LEM ABOUT AUNT RHODA
-[from=1933-09] banner @ dallas_garage : I NEVER TOUCHED AUNT RHODA'S BUICK / HE NEVER SAID IT WAS A BUICK
+[from=1933-09] banner @ dallas_garage : I NEVER TOUCHED AUNT RHODA'S MORTIMER / HE NEVER SAID IT WAS A MORTIMER
 [from=1934-03] window_card @ dallas_garage : Both lots closed. A lady named Rhoda has bought them. AUNT RHODA'S. ONE PRICE. NO TALKING.
 == widow_lane | The Widow Who Writes the Rhymes | The author of the rhyming boards starts slipping her own life into them.
 [-] boards @ stringtown_dance : THESE RHYMES ARE DONE / BY WIDOW LANE
 [from=1932-10] boards @ stringtown_dance : A MR. BECK / WROTE IN TO SAY / THAT "HAT" AND "FLAT" / HAD MADE HIS DAY
 [from=1933-05] boards @ stringtown_dance : DEAR MR. BECK / ABOUT THURSDAY WEEK / I'M SIXTY-TWO / MY STAIRS CREAK
-[from=1933-10] boards @ stringtown_dance : SO DO MY KNEES / SAID MR. BECK / HE OILED THE STAIR / SHE KISSED HIS CHEEK
+[from=1933-10] boards @ stringtown_dance : SO DO MY KNEES / SAID MR. BECK / HE OILED THE STAIR / SHE KISSED HIS NECK
 [from=1934-04] boards @ stringtown_dance : THESE RHYMES ARE DONE / BY MRS. BECK / HE HOLDS THE LADDER / I HOLD THE CHECK
 == salesman_storm | The Man With the Vacuum Cleaner | He demonstrated in Boise City on the wrong afternoon.
 [-] handbill @ boise_hotel : FREE DEMONSTRATION OF THE VACU-MAID, 2 O'CLOCK
@@ -147,4 +147,10 @@ export default running(`
 [from=1932-09] marks @ boise_store : Pencil on the tin: BY WHOM
 [from=1933-06] tin @ boise_store : DRY LAND DOCTOR'S SEED. Buy one, plant one, say something kind to it.
 [from=1934-05-15] board @ enid_armory : (At a field gate, hand-lettered:) YES IT IS REAL. YOU MAY TOUCH ONE.
+== whistling | Please Don't | Miss Thurlow's one-woman society against whistling, and the man who whistles at every plate.
+[-] enamel @ all_towns : AMERICAN SOCIETY FOR THE PREVENTION OF WHISTLING. PLEASE DON'T.
+[from=1932-10] enamel @ all_towns : PLEASE DON'T. (Chalk: a bar of music.)
+[from=1933-04] enamel @ all_towns : PLEASE DON'T. THIS MEANS YOU, WITH THE BROWN HAT.
+[from=1933-10] enamel @ all_towns : IF YOU MUST, IT IS A B FLAT.
+[from=1934-04] enamel @ all_towns : SOCIETY FOR THE IMPROVEMENT OF WHISTLING. L. Thurlow, soprano. A. Hatt, brown hat.
 `);

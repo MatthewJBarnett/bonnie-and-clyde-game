@@ -97,6 +97,7 @@ public:
 	virtual void ReleaseCommand() override;
 	virtual void SetCommandSoft() override;
 	virtual void SetEnemy(AActor* Enemy) override;
+	virtual AActor* GetEnemyActor() const override;
 	virtual void GetActions(const APawn* By, TArray<FName>& OutActions) const override;
 	virtual bool DoAction(FName Action, APawn* By) override;
 	virtual void Say(const FString& Line) override;

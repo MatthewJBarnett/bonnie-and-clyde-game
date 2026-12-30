@@ -244,6 +244,10 @@ namespace
 			Place.MarkRole = Role.IsEmpty() ? NAME_None : FName(*Role);
 		}
 		Place.Door = Reader.Name(TEXT("door"));
+		if (!Place.Mark.IsNone() || !Place.Door.IsNone())
+		{
+			Place.Slot = EBCPlaceSlot::Mark;
+		}
 		return Place;
 	}
 

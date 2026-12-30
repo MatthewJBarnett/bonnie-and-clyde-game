@@ -103,7 +103,7 @@ def women(style, seed=1, length=1., wave=.38, mess=.05, part=3.6):
         P, a = roots(n, seed + layer, lo, 99 if layer != 2 else 1.4)
         if knot is None: th = np.abs(np.arctan2(P[:, 0], P[:, 1] - 6.2)); drop = P[:, 2] + (6.0 + 1.2 * (length - 1) * 6); L = np.clip(drop * 1.06 + 2.2 * ss(4, 8, P[:, 2]), 2.0, 22) * r.uniform(.86, 1.02, len(P))
         else: L = np.linalg.norm(knot - P, axis=1) * 1.12 * r.uniform(.9, 1.0, len(P)); L = np.where(L < 1.5, 1.5, L)
-        body = 1.35 if knot is None else .55
+        body = 1.45 if knot is None else .95
         def off(t, P, h=h, a=a): return .05 + (ss(0, 2., a) * .7 + .3) * (.25 + h * .7 + body * ss(0, .55, t) * (.5 + .5 * h) * (1 if knot is not None else ss(-9.5, -5.5, P[:, 2]) * .85 + .15)) + np.maximum(W(P, t), -.2) * ss(.02, .2, t) * (1 if knot is None else .5)
         C = lines(P, fl, L, 9 if knot is None else 7, off, r, mess); out.append((C, w * r.uniform(.8, 1.2, len(P)), r.integers(*cell, len(P))))
     if knot is not None: # the knot itself: strands wound round

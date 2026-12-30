@@ -1826,6 +1826,20 @@ void UBCBrainComponent::CommandBehavior(EBCAIBehavior InBehavior, AActor* Focus)
 		Fright = Focus;
 		TalkPartner = Cast<APawn>(Focus);
 	}
+	if (InBehavior == EBCAIBehavior::Sit)
+	{
+		// On the nearest chair, or where they are when there is none.
+		FTransform Place(FRotator(0.0, Person->GetActorRotation().Yaw, 0.0), Person->GetActorLocation() - FVector(0.0, 0.0, 90.0));
+		FBCBuildingMarker Marker;
+		UBCBuildingService* Buildings = UBCBuildingService::Get(this);
+		if (Buildings && Buildings->FindNearestMarker(Person->GetActorLocation(), TEXT("seat"), 350.f, Marker) && Buildings->ReserveMarker(Marker.Id, Person.Get()))
+		{
+			SeatMarker = Marker.Id;
+			Place = Marker.Transform;
+			Place.AddToTranslation(FVector(0.0, 0.0, -45.0));
+		}
+		SitAt(Place, 1.0e6f);
+	}
 	if (InBehavior == EBCAIBehavior::Surrender)
 	{
 		bSurrendering = true;
@@ -1869,6 +1883,10 @@ void UBCBrainComponent::ReleaseCommand()
 	if (CommandType == EBCAIBehavior::Cower && Person.IsValid())
 	{
 		Person->UnCrouch();
+	}
+	if (CommandType == EBCAIBehavior::Sit)
+	{
+		LeaveSeat();
 	}
 	Home = Person.IsValid() ? Person->GetActorLocation() : Home;
 	CommandFocus = nullptr;

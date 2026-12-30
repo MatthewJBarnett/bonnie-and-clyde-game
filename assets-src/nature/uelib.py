@@ -306,8 +306,11 @@ def write(name, x, mats, ucx=(), extra=None):
     j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); f = os.path.join(OUT, name + '.glb'); open(f, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(j) + len(buf)) + struct.pack('<I4s', len(j), b'JSON') + j + struct.pack('<I4s', len(buf), b'BIN\0') + bytes(buf)); return f
 def cache(name, x, mats, info=None): np.savez(os.path.join(CACHE, name + '.npz'), p=x.p.astype('f4'), n=x.n.astype('f4'), u=x.u.astype('f4'), c=x.c.astype('f4'), f=x.f.astype('i4'), m=x.m.astype('i4'), mats=np.array(mats)); return x
 def cached(name): d = np.load(os.path.join(CACHE, name + '.npz')); return M(*[d[k] for k in 'pnucfm']), [str(v) for v in d['mats']]
+def wind(x):
+    """Triangles must face the way their vertex normals point, or single sided wood is culled and two sided leaves shade black."""
+    a, b, c = (x.p[x.f[:, i]] for i in range(3)); bad = np.einsum('ij,ij->i', np.cross(b - a, c - a), x.n[x.f].sum(1)) < 0; x.f[bad] = x.f[bad][:, ::-1]; print('  flipped', int(bad.sum()), 'of', len(bad)); return x
 def record(name, x, tags, notes, mats, ucx=(), sockets=None, build=''):
-    cache(name, x, mats)
+    x = wind(x); cache(name, x, mats)
     f = write(name, x, mats, ucx, sockets); d = x.p.max(0) - x.p.min(0); c = os.path.join(OUT, 'catalog.json'); L = {e['name']: e for e in (json.load(open(c)) if os.path.exists(c) else [])}
     L[name] = dict(name=name, file=f'nature/{name}.glb', size=[round(float(v), 2) for v in d], tris=x.tris, tags=tags.split(), sockets=sorted(sockets) if sockets else [], materials=list(mats), translucency={m: f'nature/textures/{MATS[m]["tex"]}_T.jpg' for m in mats if os.path.exists(os.path.join(TEX, MATS[m]['tex'] + '_T.jpg'))}, notes=notes, build=build)
     open(c, 'w').write('[\n' + ',\n'.join(json.dumps(L[k]) for k in sorted(L)) + '\n]\n'); print('WROTE', name, os.path.getsize(f) // 1024, 'KB', x.tris, 'tris', [round(float(v), 1) for v in d], flush=True)

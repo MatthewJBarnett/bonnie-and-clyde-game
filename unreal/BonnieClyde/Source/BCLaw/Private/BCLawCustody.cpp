@@ -85,6 +85,7 @@ void FBCLawCustody::Take(FBCOutlaw& Outlaw, APawn* Officer)
 		Man->Order(EBCManTask::Hold, FVector::ZeroVector, Outlaw.Pawn.Get());
 	}
 	UBCLawSubsystem::LetSpeak(Officer, Outlaw.Shown >= 3.f ? TEXT("You have led us a dance. Turn around.") : TEXT("Hands behind your back. You're coming with me."));
+	Law.Raise(TEXT("BC.Event.Law.Arrested"), Officer, Outlaw.GetPawn(), Outlaw.LastSeen, Outlaw.Id, Outlaw.Shown);
 	Law.Say(FString(), TEXT("In handcuffs. A friend could still pull you loose."), Outlaw.Id);
 }
 

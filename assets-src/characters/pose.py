@@ -1,0 +1,10 @@
+"""Builds people, stands them in a moment of a clip and keeps the result in .tmp/people/cast, so that Blender only has to render.
+    python pose.py <size> <id>[:clip[:seconds]] .."""
+import sys, pickle; from lineup import *
+def store(i, size, name='idle', t=0.):
+    D = describe(i); ps = posed(outfit(D, size), D, name, t); f = os.path.join(TMP, 'cast', i + '.pkl'); os.makedirs(os.path.dirname(f), exist_ok=True); W = rig.names()
+    for q in ps: q.pop('W', None); q.pop('morph', None); q.pop('bind', None)
+    h = rig.world(rig.places(D['person']), *_l(name, t, D)); H = D['person'].bones['head'][1]; pickle.dump(dict(id=i, name=D.get('name', i), parts=ps, height=D['person'].height, head=h['head'][1] + (h['head'][0] @ rig.axes()['head'].T) @ (eye_place(D['person'], 1)[0] * A(0, 1, 1) - H), preset=D['preset'], age=D['age']), open(f, 'wb')); print('kept', i, round(D['person'].height, 2), flush=True)
+def _l(name, t, D): l, mv = CL(name, t); return l, mv * D['person'].height / 1.75
+if __name__ == '__main__':
+    for a in sys.argv[2:]: b = a.split(':'); store(b[0], int(sys.argv[1]), b[1] if len(b) > 1 else 'idle', float(b[2]) if len(b) > 2 else 0.)

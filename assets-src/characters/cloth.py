@@ -10,7 +10,7 @@ def ref(sex):
     """the average body the clothes are cut on"""
     p = base.person(dict(SEX[sex]), {}, TALL[sex]); f, u, l = islands(); B = Bag(p=p, pl=rig.places(p), W=rig.weights(p), F=f, l=l); B.N = vnormals(p.co, f); keep = ~np.isin(l, (1, 3, 6)); X = p.co.copy(); w = np.zeros(len(X)); j = B.pl; w[np.unique(f[l == 2])] = 1; w *= ss(j['neck'][2] - .05, j['neck'][2] - .12, X[:, 2]) * ss(j['spine'][2] - .25, j['spine'][2] - .1, X[:, 2]) * (np.abs(X[:, 0]) < .16); Ls = lap(f, len(X))
     for _ in range(30): X += (Ls @ X - X) * w[:, None] * .6
-    n0 = vnormals(X, f); X += n0 * np.maximum(((p.co - X) * n0).sum(1), 0)[:, None] * .9; B.N = vnormals(X, f); B.tree = Tree(X, f[keep]); B.legs = Tree(X, f[keep & ~np.isin(l, (5, 8))]); h = p.height / 1.75; B.k = h; B.sex = sex; j = B.pl; B.waist = j['spine'][2] + .015 * h; B.hip = j['upper_leg_l'][2] + .012 * h; B.neck = j['neck']; B.crotch = j['upper_leg_l'][2] - .085 * h; return B
+    n0 = vnormals(X, f); X += n0 * np.maximum(((p.co - X) * n0).sum(1), 0)[:, None] * .9; B.N = vnormals(X, f); B.tree = Tree(X, f[keep]); B.legs = Tree(X, f[keep & (~np.isin(l, (5, 8)) | (p.co[f][:, :, 2].min(1) > .095 * p.height / 1.75))]); h = p.height / 1.75; B.k = h; B.sex = sex; j = B.pl; B.waist = j['spine'][2] + .015 * h; B.hip = j['upper_leg_l'][2] + .012 * h; B.neck = j['neck']; B.crotch = j['upper_leg_l'][2] - .085 * h; return B
 def arm(B, P):
     """0 at the shoulder joint, 1 at the wrist, along the nearer arm; and the turn round it"""
     P = np.asarray(P); s = np.where(P[:, 0] > 0, 1, -1); q = P * np.stack([s, 0 * s + 1, 0 * s + 1], 1); a, e, w = (B.pl[n] for n in ('upper_arm_l', 'lower_arm_l', 'hand_l')); L1, L2 = np.linalg.norm(e - a), np.linalg.norm(w - e); d1, d2 = nrm(e - a), nrm(w - e); t1 = (q - a) @ d1; t2 = (q - e) @ d2; up = t2 < 0; m = nrm(d1 + d2); fore = (q - e) @ m > 0; t = np.where(fore, L1 + t2, t1) / (L1 + L2); c = np.where(fore[:, None], e + t2[:, None] * d2, a + t1[:, None] * d1); d = np.where(fore[:, None], d2, d1); r = q - c; x = nrm(np.cross(d, A(0, -1, 0))); y = np.cross(d, x); return t, np.arctan2((r * y).sum(1), (r * x).sum(1)), np.linalg.norm(r, axis=1), L1 + L2
@@ -142,17 +142,24 @@ def pack(pieces, pad=.8):
     for q, (x, y) in zip(it, pos): lo = q.uv.reshape(-1, 2).min(0); q.uvn = (q.uv - lo + A(x, y) + pad / 2) / side
     for q in bt: q.uvn = (q.uv + A(*pos[-1]) + 1.5) / side
     return side
+def orient(B, ps):
+    """turns every sewn-on piece so that its outside faces away from the body"""
+    for q in ps:
+        N = vnormals(q.P, q.F); f, w, c, d = B.tree.near(q.P, .4); ok = f >= 0; n = nrm((B.N[B.tree.T[f[ok]]] * w[ok][..., None]).sum(1)); 
+        if q.name in ('cuff', 'turnup', 'knot', 'holster', 'grip', 'scarf'): n = nrm(q.P - q.P.mean(0))[ok] if q.name != 'scarf' or np.ptp(q.P[:, 1]) > .06 else n
+        if (N[ok] * n).sum() < 0: q.F, q.uv, q.st = q.F[:, ::-1], q.uv[:, ::-1], q.st[:, ::-1]
+    return ps
 def join(pieces):
     """all pieces as one: P F uv st kind hem part"""
     side = pack(pieces); n = 0; o = Bag(P=[], F=[], uv=[], st=[], kind=[], hem=[], part=[])
     for q in pieces: o.P.append(q.P); o.F.append(q.F + n); n += len(q.P); o.uv.append(q.uvn); o.st.append(q.st); o.kind.append(np.full(len(q.F), q.get('kind', 0))); o.hem.append(q.hem); o.part.append(q.part if 'part' in q else np.full(len(q.F), 9))
     o = Bag({k: np.concatenate(v) for k, v in o.items()}); o.side = side; o.uvn = o.uv; o.nmain = len(pieces[0].P) if len(pieces[0].P) > 1500 else 0; return o
 # ---------------------------------------------------------------- from the average body to a person
-def fasten(B, G, k=20):
+def fasten(B, G, k=20, legs=False):
     """how every point follows the body: a smooth mix of nearby skin, both for moving to another person and for bending"""
     from scipy.spatial import cKDTree
-    l = B.l; use = np.unique(B.F[~np.isin(l, (1, 3, 6))]); t = cKDTree(B.p.co[use]); d, i = t.query(G.P, k); w = np.exp(-(d / (d[:, :1] * .9 + .022)) ** 2); w /= w.sum(1, keepdims=True); G.M = sp.csr_matrix((w.ravel(), (np.repeat(np.arange(len(G.P)), k), use[i].ravel())), (len(G.P), len(B.p.co))); G.W = rig.limit(G.M @ B.W); return G
-def clear(Y, L, body, under, gap=.0035, rounds=3, far=.03):
+    l = B.l; use = np.unique(B.F[~np.isin(l, (1, 3, 6, 5, 8) if legs else (1, 3, 6))]); t = cKDTree(B.p.co[use]); d, i = t.query(G.P, k); w = np.exp(-(d / (d[:, :1] * .9 + .022)) ** 2); w /= w.sum(1, keepdims=True); G.M = sp.csr_matrix((w.ravel(), (np.repeat(np.arange(len(G.P)), k), use[i].ravel())), (len(G.P), len(B.p.co))); G.W = rig.limit(G.M @ B.W); return G
+def clear(Y, L, body, under, gap=.0035, rounds=3, far=.055):
     """lifts cloth Y over everything already worn: from the nearest skin, straight out, past the outermost layer"""
     t, N = body[:2]; f, w, c, d = t.near(Y, .14); ok = f >= 0; n = np.zeros_like(Y); n[ok] = nrm((N[t.T[f[ok]]] * w[ok][..., None]).sum(1)); n = nrm(L @ (L @ n) + 1e-9); i = np.where(ok)[0]
     for r in range(rounds):
@@ -165,12 +172,12 @@ def clear(Y, L, body, under, gap=.0035, rounds=3, far=.03):
         Y = Y + n * q[:, None]
         if need.max() < .001: break
     return Y
-def dress(G, B, p, body, gap=.003, under=()):
+def dress(G, B, p, body, gap=.003, under=(), reach=.06):
     """the garment on person p. body = (Tree of the skin, normals); under = garments already worn. What is sewn on moves with the cloth it is sewn to"""
     from scipy.spatial import cKDTree
     X = G.P + G.M @ (p.co - B.p.co); m = G.get('nmain', 0) or len(X); Y = X[:m].copy(); fa = G.F[(G.F < m).all(1)]; L = lap(fa, m); t, N, g = body[0], body[1], gap
     for r in range(2):
-        f, w, c, d = t.near(Y, .06); ok = f >= 0; n = np.zeros_like(Y); n[ok] = nrm((N[t.T[f[ok]]] * w[ok][..., None]).sum(1)); s = ((Y - c) * n).sum(1); push = np.where(ok & (s < g) & (s > -.05), g - s, 0); q = n * push[:, None]
+        f, w, c, d = t.near(Y, reach); ok = f >= 0; n = np.zeros_like(Y); n[ok] = nrm((N[t.T[f[ok]]] * w[ok][..., None]).sum(1)); s = ((Y - c) * n).sum(1); push = np.where(ok & (s < g) & (s > -reach * .85), g - s, 0); q = n * push[:, None]
         for _ in range(3 if r == 0 else 0): q2 = L @ q; q = np.where((np.linalg.norm(q2, axis=1) > np.linalg.norm(q, axis=1))[:, None], q2, q)
         Y = Y + q
     if under and gap > 0: Y = clear(Y, L, body, under)

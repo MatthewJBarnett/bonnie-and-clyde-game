@@ -85,6 +85,8 @@ ABCCharacter::ABCCharacter(const FObjectInitializer& ObjectInitializer)
 	Body->bEnableUpdateRateOptimizations = true;
 	Body->SetCollisionProfileName(BCCollision::CharacterMesh);
 	GetCapsuleComponent()->SetCollisionProfileName(BCCollision::CharacterCapsule);
+	// Friends can be helped up and handed things also while their body is only a stand-in.
+	GetCapsuleComponent()->SetCollisionResponseToChannel(BCCollision::Interaction, ECR_Block);
 
 	Appearance = CreateDefaultSubobject<UBCAppearanceComponent>(TEXT("Appearance"));
 	Face = CreateDefaultSubobject<UBCFaceComponent>(TEXT("Face"));

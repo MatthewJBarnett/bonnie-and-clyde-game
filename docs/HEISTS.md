@@ -45,6 +45,8 @@ All six are written in `src/content/missions/side_banks.js`, each with three way
 | **Sundries** | `joplin_bank` | February 1933 | The police chief eats lunch in the bank, and his sister is the teller. Run for the state line | What the mine company skims, or the wages too |
 | **The Morning the Banks Opened** | `dallas_bank` | 13 March 1933 | The end of the real bank holiday. Two floors, a time lock, guards, and three hundred people putting their money back. Opens when the other five are done | The depositors' cash |
 
+After the directors' review (`docs/missions/review_hunters.md`) the robberies themselves became things to do: answering Mrs. Loomis while the safe clicks behind you, paying the line by name against the clock, three questions from the police chief over lunch, a rope with a deputy on the other end, and four trolleys before the lock closes. A poor answer changes the story instead of ending it (`failGoto`).
+
 They fit the finished missions: Crane's vault has been empty since June 1932, and he never sees Bonnie's face before `sm_dustbowl_crane`. Mr. Frye remembers in Kilgore how you left Grapevine.
 Fair play pays less every time, and earns sympathy instead. Nobody is ever rewarded for hurting someone.
 

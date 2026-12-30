@@ -3,6 +3,7 @@
 #include "BCLawTypes.h"
 #include "Components/ActorComponent.h"
 #include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCUIInterface.h"
 #include "BCLawStateComponent.generated.h"
 
 class UBCLawPlayerComponent;
@@ -10,7 +11,7 @@ class UBCLawSubsystem;
 
 /** What the law shares with everyone, on the game state: dead lines, people running to telephones, town verdicts, Hamer, and the service other modules call. */
 UCLASS()
-class BCLAW_API UBCLawStateComponent : public UActorComponent, public IBCLawInterface, public IBCInteractionProviderInterface
+class BCLAW_API UBCLawStateComponent : public UActorComponent, public IBCLawInterface, public IBCInteractionProviderInterface, public IBCUIProvider
 {
 	GENERATED_BODY()
 
@@ -74,6 +75,12 @@ public:
 	virtual void AddOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const override;
 	virtual bool RunAction(const FBCInteractTarget& Target, APawn* By, FName Action, int32 Payload, FText& OutMessage, bool& bOutWorked) override;
 
+	// ---- IBCUIProvider (BCLawView.cpp): search areas, people running to a telephone, and the questions of somebody in cuffs or behind bars
+	virtual void GetUIPrompts(const APlayerController* Player, TArray<FBCUIPrompt>& Out) const override;
+	virtual void GetUIMarkers(const APlayerController* Player, TArray<FBCUIMarker>& Out) const override;
+	virtual bool GetUIChoice(const APlayerController* Player, FBCUIChoice& Out) const override;
+	virtual bool RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount) override;
+
 protected:
 	UFUNCTION() void OnRep_Any();
 	UFUNCTION() void OnRep_Notices();
@@ -82,5 +89,7 @@ private:
 	UBCLawSubsystem* GetServer() const;
 	/** The player whose character this is, on any machine. */
 	const UBCLawPlayerComponent* FindPlayer(const AActor* Character) const;
+	/** This machine: the dispatcher, the turnkey and so on, in words. */
+	void ShowNotice(const FBCLawNotice& Notice) const;
 	int32 LastNoticeId = 0;
 };

@@ -6,7 +6,7 @@ throats_doctor|gold_lung|dallas>kilgore_field|MY DOCTOR SMOKES THEM|He is a doct
 wife_whizz|jolt_cola|dallas>stringtown_dance|THERE IT GOES|Whizzbang. The Bang Comes Later.|A man looking pleased, his hat forty feet up|-
 grin_one|glee_cola|dallas>stringtown_dance|(a grin, and no words)|He just had a Whizzbang, didn't he? Glee.|A grin eighteen feet wide, placed to look at the Whizzbang board opposite|[from=1933-05] (somebody has blacked out one tooth)
 gulp_board|gulp|joplin>commerce_mine|YOU ARE THIRSTY|GULP. A drink.|A bottle. The bottle is all there is|-
-look_tired|night_riders_life|dallas>grapevine_store|YOU LOOK TIRED|Sundown Life. We only mention it.|A driver, seen through a windscreen, drawn to look like whoever is looking|-
+look_tired|night_riders_life|west_dallas>grapevine_store|YOU LOOK TIRED|Sundown Life. We only mention it.|A driver, seen through a windscreen, drawn to look like whoever is looking|-
 restful_view|goodnight_ladies|dallas>white_rock|SLOW DOWN. WE HAVE ROOM.|Restful Acres. Exit on your right, and only on your right.|A sunset, a lawn, one flag from the golf course|-
 swift_curve|swift_quietly|dallas>huntsville_diner|BAD CURVE AHEAD. GOOD PARKING BEHIND.|Swift & Quigley. Thirty minutes or the next one is half price.|A lily, and a road bending out of the frame|-
 last_gas|star_of_nowhere|enid_armory>boise_city|LAST GAS FOR 60 MILES|Vern has been to look.|An arrow and a lizard on its back|[from=1933-08] LAST GAS FOR 60 MILES. THE OTHER SIGN IS LYING

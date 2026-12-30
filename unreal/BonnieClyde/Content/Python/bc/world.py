@@ -41,6 +41,7 @@ LAYERED = dict(
     MineRock=dict(a='limestone_rubble cracked_earth', b='cinders', c='mud', b_amount=0., c_amount=.35, a_tint=(.6, .56, .52), phys='Stone'),
     MineFloor=dict(a='gravel dirt_road', b='mud', c='mud', b_amount=0., c_amount=.9, a_tint=(.62, .58, .54), phys='Gravel'),
     DrainFloor=dict(a='concrete_board concrete_sidewalk', b='mud', c='mud', b_amount=0., c_amount=.8, a_tint=(.6, .58, .52), phys='Mud'),
+    Bank=dict(a='grass_dry grass_green', b='grass_dry', c='grass_dry', b_amount=0., c_amount=0., phys='Grass'),
     Horizon=dict(a='grass_dry', b='grass_green forest_leaves', c='forest_leaves', b_amount=.5, c_amount=0., size=9000., phys='Grass'),
 )
 # Surface: texture coordinates are metres, so the tiling is one over the size of the picture.

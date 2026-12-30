@@ -773,6 +773,29 @@ namespace BCStructures
 				const FVector Edge = Right * (Half + 150.0);
 				Writer.Face(Center - Edge + Lift, Center + Edge + Lift, Center + Edge + Far + Lift, Center - Edge + Far + Lift, FVector::UpVector, Floor, FLinearColor(0.f, 0.6f, 0.f, 0.f));
 				Writer.Face(Center - Edge + Far + Lift, Center + Edge + Far + Lift, Center + Edge + Far * 1.25 - Lift * 5.0, Center - Edge + Far * 1.25 - Lift * 5.0, FVector::UpVector, Floor, FLinearColor(0.f, 0.6f, 0.f, 0.f));
+
+				// It is also cut away for some metres behind the headwall. Earth over the bore, on the height of the landscape round it.
+				const TSharedRef<const FBCWorldData, ESPMode::ThreadSafe> Data = FBCWorldData::Get();
+				constexpr int32 EarthRows = 15;
+				constexpr int32 EarthColumns = 15;
+				const double Side = Half + 280.0;
+				int32 FirstEarth = INDEX_NONE;
+				for (int32 Row = 0; Row < EarthRows; ++Row)
+				{
+					const double Back = 700.0 * Row / (EarthRows - 1);
+					for (int32 Column = 0; Column < EarthColumns; ++Column)
+					{
+						const double U = FMath::Lerp(-Side, Side, static_cast<double>(Column) / (EarthColumns - 1));
+						// The first metre and a half was dug out for the approach: take the height from behind it.
+						const FVector From = Center - Out * FMath::Max(Back, 160.0) + Right * U;
+						const FVector At = Center - Out * Back + Right * U;
+						const bool bRim = Row == EarthRows - 1 || Column == 0 || Column == EarthColumns - 1;
+						const double Z = FMath::Max(static_cast<double>(Data->HeightAt(From.X, From.Y)) + (bRim ? -12.0 : 5.0), FMath::Abs(U) < Half + 60.0 ? Center.Z + Height + 12.0 : -1.e9);
+						const int32 New = Writer.Vertex(FVector(At.X, At.Y, Z), FVector2D(U, Back) * 0.01);
+						FirstEarth = FirstEarth == INDEX_NONE ? New : FirstEarth;
+					}
+				}
+				Writer.Sheet(FirstEarth, EarthRows, EarthColumns, FVector::UpVector, bDrain ? FName(TEXT("Bank")) : FName(TEXT("MineRock")));
 			}
 			if (bOpen && Portal.Type != TEXT("cave_mouth"))
 			{

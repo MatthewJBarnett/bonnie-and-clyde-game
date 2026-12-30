@@ -13,6 +13,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCEnvironmentInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
@@ -80,6 +81,162 @@ namespace
 			}
 		}
 		return Best;
+	}
+
+	/** A door of a building by its kind, and where somebody stands who wants to open it. */
+	const FBCDoorInfo* FindDoorOf(const UWorld* World, FName Building, FName Kind)
+	{
+		const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World);
+		const FBCPlace* Place = Things ? Things->FindPlace(Building) : nullptr;
+		return Place ? Place->Doors.FindByPredicate([Kind](const FBCDoorInfo& Door) { return Kind == TEXT("main") ? Door.bMain : Door.Kind == Kind; }) : nullptr;
+	}
+
+	FVector InFrontOf(const FBCDoorInfo& Door, const FBCBuildingInfo& Building)
+	{
+		// Outside of a street or yard door; for a door between two rooms the side towards the street.
+		const double Side = Door.bAlongY ? Door.Local.X : Door.Local.Y;
+		const double Sign = Door.bOutside ? (Side >= 0.0 ? 1.0 : -1.0) : 1.0;
+		const FVector Away = Door.bAlongY ? FVector(Sign, 0.0, 0.0) : FVector(0.0, Sign, 0.0);
+		return Building.Transform.TransformPositionNoScale(Door.Local + Away * 110.0);
+	}
+
+	/** The use point a place asks for: safe, work:teller, seat:customer. Role or item, whichever fits. Null when the building has none. */
+	bool FindMarkOf(const UBCBuildingService& Buildings, FName Building, const FBCPlaceDef& Place, FBCBuildingMarker& Out)
+	{
+		TArray<FBCBuildingMarker> Marks;
+		Buildings.GetMarkers(Building, Place.Mark, Marks);
+		for (const bool bStrict : { true, false })
+		{
+			for (const FBCBuildingMarker& Mark : Marks)
+			{
+				if (!bStrict || Place.MarkRole.IsNone() || Mark.Role == Place.MarkRole || Mark.Item == Place.MarkRole)
+				{
+					Out = Mark;
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** Rooms where nobody should be put by accident: the data was measured in houses with other rooms. */
+	bool IsBackRoom(FName Kind)
+	{
+		static const TSet<FName> Kinds = { TEXT("vault"), TEXT("closet"), TEXT("cell"), TEXT("stair"), TEXT("hidden"), TEXT("privy"), TEXT("tunnel"), TEXT("records") };
+		return Kinds.Contains(Kind);
+	}
+
+	/** Keeps a point in building space out of vaults and closets, and out of walls: into the room behind the front door instead. */
+	void MoveIntoRoom(const FBCBuildingInfo& Building, FVector& Local)
+	{
+		const auto RoomAt = [&Building](const FVector& Point) -> const FBCBuildingRoom*
+		{
+			return Building.Rooms.FindByPredicate([&Point](const FBCBuildingRoom& Room)
+			{
+				return Room.Level == 0 && Room.Bounds.IsValid && Point.X >= Room.Bounds.Min.X && Point.X <= Room.Bounds.Max.X && Point.Y >= Room.Bounds.Min.Y && Point.Y <= Room.Bounds.Max.Y;
+			});
+		};
+		const FBCBuildingRoom* Room = RoomAt(Local);
+		if (!Room || IsBackRoom(Room->Kind))
+		{
+			const FTransform Door = Building.Entrance.GetRelativeTransform(Building.Transform);
+			const FBCBuildingRoom* Front = RoomAt(Door.GetLocation() + Door.GetUnitAxis(EAxis::X) * 250.0);
+			Room = Front ? Front : Room;
+		}
+		if (!Room)
+		{
+			return;
+		}
+		const FVector Extent = Room->Bounds.GetExtent();
+		const double X = FMath::Min(80.0, Extent.X);
+		const double Y = FMath::Min(80.0, Extent.Y);
+		Local.X = FMath::Clamp(Local.X, Room->Bounds.Min.X + X, Room->Bounds.Max.X - X);
+		Local.Y = FMath::Clamp(Local.Y, Room->Bounds.Min.Y + Y, Room->Bounds.Max.Y - Y);
+	}
+
+	/** Where a place is in this town, by what it means. False: use the measured point. */
+	bool FromMeaning(const UWorld* World, const FBCPlaceDef& Place, FVector& Out)
+	{
+		const UBCBuildingService* Buildings = UBCBuildingService::Get(World);
+		const FName Id = Place.Ref.IsNone() ? (Place.Kind == FBCPlaceDef::EKind::Location ? Place.Id : NAME_None) : Place.Ref;
+		if (Place.RefKind == FBCPlaceDef::ERef::Way)
+		{
+			const UBCDataSubsystem* Data = UBCDataSubsystem::Get(World);
+			const FBCLocation* From = Data ? Data->FindLocation(Place.Ref) : nullptr;
+			const FBCLocation* To = Data ? Data->FindLocation(Place.RefTo) : nullptr;
+			TArray<FVector> Route;
+			if (!From || !To || !BCMissionWorld::FindRoute(World, From->Position, To->Position, Route))
+			{
+				return false;
+			}
+			double Length = 0.0;
+			for (int32 Index = 1; Index < Route.Num(); ++Index)
+			{
+				Length += FVector::Dist2D(Route[Index - 1], Route[Index]);
+			}
+			double Left = Length * FMath::Clamp(static_cast<double>(Place.Right), 0.0, 1.0);
+			for (int32 Index = 1; Index < Route.Num(); ++Index)
+			{
+				const double Step = FVector::Dist2D(Route[Index - 1], Route[Index]);
+				if (Left <= Step || Index == Route.Num() - 1)
+				{
+					Out = FMath::Lerp(Route[Index - 1], Route[Index], Step > 1.0 ? FMath::Clamp(Left / Step, 0.0, 1.0) : 0.0);
+					return true;
+				}
+				Left -= Step;
+			}
+			return false;
+		}
+		const FBCBuildingInfo* Building = Buildings && !Id.IsNone() ? Buildings->FindBuilding(Id) : nullptr;
+		if (!Building)
+		{
+			return false;
+		}
+		if (!Place.Mark.IsNone())
+		{
+			FBCBuildingMarker Mark;
+			if (!FindMarkOf(*Buildings, Id, Place, Mark))
+			{
+				return false;
+			}
+			// Seats and beds are at the height of the seat.
+			Out = Mark.Transform.GetLocation() - FVector(0.0, 0.0, Mark.Type == TEXT("seat") || Mark.Type == TEXT("bed") ? 45.0 : 0.0);
+			return true;
+		}
+		if (!Place.Door.IsNone())
+		{
+			if (const FBCDoorInfo* Door = FindDoorOf(World, Id, Place.Door))
+			{
+				Out = InFrontOf(*Door, *Building);
+				return true;
+			}
+			return false;
+		}
+		// Far from the house the measured point is as good, and does not depend on which way the house looks.
+		constexpr float Near = 15.f;
+		if (Place.RefKind == FBCPlaceDef::ERef::None || FMath::Abs(Place.Right) > Near || FMath::Abs(Place.Out) > Near)
+		{
+			return false;
+		}
+		const FVector Street = Building->Transform.GetUnitAxis(EAxis::X);
+		const FVector RightOf = Building->Transform.GetUnitAxis(EAxis::Y);
+		switch (Place.RefKind)
+		{
+		case FBCPlaceDef::ERef::Front:
+		{
+			// The entrance point is 1.1 m outside the door and looks in.
+			const FVector Outward = -Building->Entrance.GetUnitAxis(EAxis::X);
+			const FVector Side = -Building->Entrance.GetUnitAxis(EAxis::Y);
+			Out = Building->Entrance.GetLocation() + Outward * (Place.Out * 100.0 - 110.0) + Side * Place.Right * 100.0;
+			return true;
+		}
+		case FBCPlaceDef::ERef::Back:
+			Out = Building->Transform.GetLocation() - Street * (Building->Size.X * 0.5 + Place.Out * 100.0) + RightOf * Place.Right * 100.0;
+			return true;
+		default:
+			Out = Building->Transform.GetLocation() + Street * Place.Out * 100.0 + RightOf * Place.Right * 100.0;
+			return true;
+		}
 	}
 }
 
@@ -263,6 +420,11 @@ void BCMissionWorld::GetPartners(const UWorld* World, TArray<APawn*>& Out)
 
 FVector BCMissionWorld::PlaceToWorld(const UWorld* World, const FBCPlaceDef& Place, const FVector& Anchor)
 {
+	FVector Meant;
+	if (FromMeaning(World, Place, Meant))
+	{
+		return Meant;
+	}
 	switch (Place.Kind)
 	{
 	case FBCPlaceDef::EKind::Point:
@@ -303,11 +465,44 @@ bool BCMissionWorld::Ground(const UWorld* World, FVector& InOut, EBCPlaceSlot Sl
 	const bool bMap = Map && Map->IsReady();
 	const UBCBuildingService* Buildings = UBCBuildingService::Get(World);
 
+	if (Slot == EBCPlaceSlot::Mark)
+	{
+		const FBCBuildingInfo* Building = FindFootprint(World, InOut, 200.0);
+		const double Floor = Building ? Building->Transform.GetLocation().Z : InOut.Z;
+		if (Building && FMath::Abs(InOut.Z - Floor) < 1500.0)
+		{
+			if (bSetYaw)
+			{
+				// People look the way the use point does.
+				TArray<FBCBuildingMarker> Marks;
+				Buildings->GetMarkers(Building->Id, NAME_None, Marks);
+				for (const FBCBuildingMarker& Mark : Marks)
+				{
+					if (FVector::DistSquared2D(Mark.Transform.GetLocation(), InOut) < FMath::Square(5.0))
+					{
+						Yaw = static_cast<float>(Mark.Transform.Rotator().Yaw);
+						break;
+					}
+				}
+			}
+			FVector Hit;
+			if (FindFloor(World, InOut, InOut.Z + 90.0, InOut.Z - 160.0, Hit))
+			{
+				InOut = Hit;
+				return true;
+			}
+			return false;
+		}
+		// This town has no such use point: somewhere in the same house.
+		Slot = EBCPlaceSlot::Inside;
+	}
 	if (Slot == EBCPlaceSlot::Road)
 	{
 		FBCRoadPoint Road;
 		FTransform Lane;
-		if (bMap && Map->FindNearestRoad(InOut, 3000.f, Road))
+		// The data was measured on older roads: the nearest one may be a good way off.
+		constexpr float RoadReach = 30000.f;
+		if (bMap && Map->FindNearestRoad(InOut, RoadReach, Road))
 		{
 			const FVector Along = Road.Direction.GetSafeNormal2D();
 			const FVector Right(-Along.Y, Along.X, 0.0);
@@ -322,7 +517,7 @@ bool BCMissionWorld::Ground(const UWorld* World, FVector& InOut, EBCPlaceSlot Sl
 		}
 		else if (const IBCAIService* AI = IBCAIService::Get(World))
 		{
-			if (AI->FindRoadPoint(InOut, 3000.f, Lane))
+			if (AI->FindRoadPoint(InOut, RoadReach, Lane))
 			{
 				InOut = Lane.GetLocation();
 				if (bSetYaw)
@@ -392,6 +587,10 @@ bool BCMissionWorld::Ground(const UWorld* World, FVector& InOut, EBCPlaceSlot Sl
 			Local.X = FMath::Clamp(Local.X, -X, X);
 			Local.Y = FMath::Clamp(Local.Y, -Y, Y);
 			Local.Z = Slot == EBCPlaceSlot::Roof ? Building->Size.Z : 0.0;
+			if (Slot == EBCPlaceSlot::Inside)
+			{
+				MoveIntoRoom(*Building, Local);
+			}
 			InOut = Building->Transform.TransformPositionNoScale(Local);
 			FVector Hit;
 			const double Above = Slot == EBCPlaceSlot::Roof ? 400.0 : 130.0;

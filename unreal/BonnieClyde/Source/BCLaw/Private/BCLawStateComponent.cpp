@@ -85,6 +85,7 @@ void UBCLawStateComponent::OnRep_Notices()
 		{
 			LastNoticeId = Notice.Id;
 			OnNotice.Broadcast(Notice);
+			ShowNotice(Notice);
 		}
 	}
 }

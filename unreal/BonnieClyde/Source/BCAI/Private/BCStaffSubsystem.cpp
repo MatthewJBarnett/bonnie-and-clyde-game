@@ -7,6 +7,7 @@
 #include "Engine/World.h"
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCLifeInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 
 namespace
 {
@@ -82,6 +83,12 @@ void UBCStaffSubsystem::Plan(const FBCBuildingInfo& Building)
 	UBCBuildingService* Buildings = UBCBuildingService::Get(this);
 	const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
 	const FName Place = Building.Location.IsNone() ? Building.Id : Building.Location;
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	if (Missions && Missions->HoldsPlace(Place))
+	{
+		// The mission has brought everybody who should be here.
+		return;
+	}
 	FBCPlaceState State;
 	if (Life && Life->GetPlaceState(Place, State) && (State.bShut || State.bBurnt))
 	{

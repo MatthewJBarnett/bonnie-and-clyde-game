@@ -27,7 +27,7 @@ cr_cousin|creek|Third Cousin Creek|ozark_still|Runs in, out of and around the Fi
 cr_mind|creek|Changed Its Mind|shreveport_docks|The old river channel.
 cr_quiet|creek|Tell Nobody Spring|ozark_cabin|It is on two maps.
 cr_moss|bayou|Bayou Pardon|bayou_camp|You will say it when you step in it.
-cr_gator|bayou|Count Your Toes|bayou_camp|Remy says it is only a name. Remy has nine.
+cr_gator|bayou|Count Your Toes|bayou_camp|Remy says it is only a name. Remy wears boots.
 pt_kiss|hill|Radiator Hill|hot_springs|Every car stops at the top, steaming, with a view.
 pt_lover|hill|Out of Gas Point|white_rock|Eleven cars a night, all of them full.
 pt_devil|hill|Devil's Footstool|joplin_quarry|The Devil's Armchair fell in, in 1928.
@@ -37,7 +37,7 @@ rn_bar|ranch|The Lazy Payment|cattle_ranch|Neighbour to the Double R, and to the
 rn_rocking|ranch|Bar Nothing|cattle_ranch|It was the Bar None until the bank came.
 rn_wife|ranch|The Broken Arrow, Mended|pritchard_farm|She mended it.
 rn_two|ranch|The Two Left|dust_farm|Two cows. Then one left.
-rn_uturn|ranch|Wrong Turn Ranch|grapevine_road|They meant to go to Oregon.
+rn_uturn|ranch|Wrong Turn Ranch|grapevine_store|They meant to go to Oregon.
 rn_goat|farm|Upper Goat, Lower Goat|fayetteville_store|The goats go where they like.
 fm_debt|farm|Paid For|iowa_farm|The proudest gatepost in the county.
 fm_half|farm|Half Section, Half Hearted|kansas_racetrack|The second half was painted on by his brother.

@@ -32,6 +32,7 @@
 #include "GameplayEffect.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
@@ -1508,6 +1509,17 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 	{
 		// Six outlaws against a town: they take what a film hero takes.
 		Amount *= bBullet ? (Info.Kind == EBCDamageKind::Pellet ? 0.42f : 0.36f) : Info.Kind == EBCDamageKind::Explosion ? 0.55f : 1.f;
+	}
+	if (bPlayer && bBullet)
+	{
+		// Standing beside a wanted friend is no crime: an officer's stray bullet stings, and rarely more.
+		const IBCAIPerson* Shooter = Cast<IBCAIPerson>(Info.Instigator);
+		const bool bLaw = Shooter && Shooter->GetEnemyActor() != GetOwner() && (Shooter->GetFaction() == EBCAIFaction::Police || Shooter->GetFaction() == EBCAIFaction::Ranger);
+		const IBCLawInterface* Law = bLaw ? IBCLawInterface::Get(this) : nullptr;
+		if (Law && !Law->IsWanted(GetOwner()))
+		{
+			Amount *= 0.2f;
+		}
 	}
 	if (Info.Part == EBCBodyPart::Torso && (bBullet || bBlow))
 	{

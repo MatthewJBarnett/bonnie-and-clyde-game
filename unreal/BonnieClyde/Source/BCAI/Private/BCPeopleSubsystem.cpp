@@ -59,6 +59,7 @@ UBCPopulationAsset* UBCPeopleSubsystem::GetPopulation() const
 		Look(TEXT("deputy"), false, FVector::ZeroVector);
 		Look(TEXT("police"), false, FVector::ZeroVector);
 		Look(TEXT("ranger"), false, FVector::ZeroVector);
+		Look(TEXT("hamer"), false, FVector::ZeroVector);
 		Look(TEXT("gangster"), false, FVector::ZeroVector);
 		Look(TEXT("moonshiner"), false, FVector::ZeroVector);
 		Look(TEXT("doctor"), false, FVector::ZeroVector);
@@ -96,6 +97,11 @@ const FBCPersonLook* UBCPeopleSubsystem::FindLook(FName Id) const
 {
 	const UBCPopulationAsset* Asset = GetPopulation();
 	int32 Index = Asset->FindLook(Id);
+	if (Index == INDEX_NONE && Id == TEXT("hamer"))
+	{
+		// Until he has a body of his own he looks like any Ranger, not like a passer-by.
+		Index = Asset->FindLook(TEXT("ranger"));
+	}
 	if (Index == INDEX_NONE)
 	{
 		Index = Asset->FindLook(TEXT("man_town"));

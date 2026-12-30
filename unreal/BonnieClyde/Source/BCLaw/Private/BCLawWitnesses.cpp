@@ -289,7 +289,7 @@ void FBCLawWitnesses::GatherPeople(const FVector& Where, float Metres, TArray<AA
 
 bool FBCLawWitnesses::Sees(const AActor* Witness, const AActor* Offender, float Metres) const
 {
-	if (!Witness || !Offender)
+	if (!Witness || !Offender || Offender->IsHidden())
 	{
 		return false;
 	}

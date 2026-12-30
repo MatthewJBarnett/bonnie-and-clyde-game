@@ -10,13 +10,14 @@ MORPHS = {  # the nine shapes BCFaceComponent uses
  'blink': {X + 'eye-left-closure': 1, X + 'eye-right-closure': 1}, 'smile': {X + 'mouth-corner-puller': .85, X + 'mouth-elevation': .12, X + 'eye-left-slit': .25, X + 'eye-right-slit': .25},
  'frown': {X + 'mouth-depression': .8, X + 'eyebrows-left-inner-up': .25, X + 'eyebrows-right-inner-up': .25}, 'brow_up': {X + 'eyebrows-left-up': .9, X + 'eyebrows-right-up': .9},
  'brow_down': {X + 'eyebrows-left-down': 1, X + 'eyebrows-right-down': 1, X + 'nose-compression': .3}, 'eyes_wide': {X + 'eye-left-opened-up': .9, X + 'eye-right-opened-up': .9},
- 'jaw_open': {X + 'mouth-open': 1}, 'lips_round': {X + 'mouth-pursing': .7, X + 'mouth-protusion': .4}, 'lips_wide': {X + 'mouth-retraction': .8, X + 'mouth-part-later': .4}}
+ 'jaw_open': {X + 'mouth-open': .72}, 'lips_round': {X + 'mouth-pursing': .7, X + 'mouth-protusion': .4}, 'lips_wide': {X + 'mouth-retraction': .8, X + 'mouth-part-later': .4}}
 
 def linear_delta(p, names):
     d = sum(base.target(n) * w for n, w in names.items()) * p.k; return np.stack([d[:, 0], -d[:, 2], d[:, 1]], 1)
 
 # ---------------------------------------------------------------- landmarks and paint masks, one value per base vertex
 def landmarks(p):
+    """finds eyes, nose, mouth, chin, ears and the loops round lips and lids"""
     F, TF = p.G['body']; par = np.arange(len(p.T))
     def find(a):
         while par[a] != a: par[a] = par[par[a]]; a = par[a]
@@ -85,20 +86,21 @@ class NT:
         for a, v in k.items(): s.set(s.b.inputs[a.replace('_', ' ')], v)
         return s.m
 
-def skin(name, tone=(.50, .285, .195), stubble=(.055, .048, .045), beard=.5, sun=.35, face=True):
+def skin(name, tone=(.50, .285, .195), stubble=(.055, .048, .045), beard=.5, sun=.35, face=True, lips=None, hairc=None):
     """tone: linear colour of the cheek. Pores, fine creases, blotches, capillaries, shaved beard, lips; oil on nose and forehead."""
     s = NT(name); lip, red, brd, lid = s.attr('mA'); sc, oil, inner, ear = s.attr('mB'); T = np.array(tone); t = lambda *k: tuple(np.clip(T * k, 0, 1))
-    c = s.mix(s.ramp(s.noise(28, 4), .30, .70), t(.90, .86, .80), t(1.06, 1.06, 1.05)); c = s.mix(s.mul(s.ramp(s.noise(95, 4, .6), .42, .72), .40), c, t(1.0, .78, .70))
-    c = s.mix(s.mul(s.ramp(s.noise(420, 3, .6), .5, .75), .28), c, t(.86, .74, .66)); c = s.mix(s.mul(red, s.ramp(s.noise(60, 4), .15, .7, .40, .85)), c, t(1.04, .70, .62))
+    c = s.mix(s.ramp(s.noise(28, 4), .30, .70), t(.84, .78, .70), t(1.08, 1.07, 1.05)); c = s.mix(s.mul(s.ramp(s.noise(95, 4, .6), .42, .70), .55), c, t(1.0, .72, .62))
+    c = s.mix(s.mul(s.ramp(s.noise(420, 3, .6), .5, .72), .42), c, t(.86, .74, .66)); c = s.mix(s.mul(red, s.ramp(s.noise(60, 4), .15, .7, .40, .85)), c, t(1.04, .70, .62))
     c = s.mix(s.mul(lid, .55), c, t(.74, .55, .52)) if face else s.mix(s.mul(lid, .9), c, t(1.22, 1.02, .98)); fk = s.mul(s.ramp(s.voro(210), .16, .08), s.ramp(s.noise(35, 2), .52, .66)); c = s.mix(s.mul(fk, sun), c, t(.60, .42, .32))
     mole = s.mul(s.ramp(s.voro(38), .055, .035), s.ramp(s.noise(17, 1), .60, .64)); c = s.mix(s.mul(mole, .75), c, t(.30, .18, .14))
+    spot = s.mul(s.ramp(s.voro(75), .10, .05), s.ramp(s.noise(23, 1), .57, .61)); c = s.mix(s.mul(spot, .45), c, t(1.0, .52, .44))  # a few small blemishes
     hs = s.voro(1500); hair = s.ramp(hs, .42, .16); sb = s.mul(brd, beard); c = s.mix(s.mul(sb, .55), c, t(.66, .70, .76)); c = s.mix(s.mul(s.mul(sb, hair), .75), c, stubble)
-    c = s.mix(s.mul(sc, .82), c, tuple(np.array(stubble) * .9)); lipc = s.mix(s.ramp(s.noise(260, 3, .6, (1, .3, .3)), .3, .7), t(.88, .47, .44), t(.72, .33, .31)); c = s.mix(s.mul(s.ramp(lip, .15, .85), .72), c, lipc); c = s.mix(inner, c, (.22, .045, .04))
-    rough = s.add(s.ramp(s.noise(160, 3), .3, .7, .44, .56), s.mul(oil, -.12)); rough = s.add(rough, s.mul(lip, -.09)); rough = s.mix(inner, rough, .18); rough = rough if face else s.mix(lid, rough, .28)
+    c = s.mix(s.mul(sc, .82), c, tuple(np.array(hairc or stubble) * .9)); lipc = s.mix(s.ramp(s.noise(260, 3, .6, (1, .3, .3)), .3, .7), t(.88, .47, .44), t(.72, .33, .31)); c = s.mix(s.mul(s.ramp(lip, .15, .85), .72), c, lipc); c = s.mix(s.mul(s.ramp(lip, .45, .80), .88), c, lips) if lips else c; c = s.mix(inner, c, (.22, .045, .04))
+    rough = s.add(s.ramp(s.noise(160, 3), .3, .7, .43, .62), s.mul(oil, -.12)); rough = s.add(rough, s.mul(lip, -.09)); rough = s.mix(inner, rough, .18); rough = rough if face else s.mix(lid, rough, .28)
     pore = s.ramp(s.voro(1150), .05, .42); fine = s.voro(1700, (1, 1.5, .8), 'DISTANCE_TO_EDGE'); fine = s.ramp(fine, 0, .10); mid = s.noise(700, 3, .6); crease = s.noise(520, 2, .5, (1.6, 1.6, .22)) if not face else s.noise(150, 3, .6, (.5, .5, 2.2))
     h = s.add(s.add(s.mul(pore, .42), s.mul(fine, .20)), s.add(s.mul(mid, .55), s.mul(crease, .45))); lips = s.add(s.mul(s.noise(420, 2, .5, (1.6, .25, .25)), 1.7), .0); h = s.mix(lip, h, lips); h = s.add(h, s.mul(s.mul(sb, hair), .35))
-    c = s.mix(s.mul(s.ramp(pore, .75, .05), .30), c, t(.70, .52, .46)); c = s.mix(s.mul(s.ramp(fine, .5, 0), .10), c, t(.72, .58, .52)); bump = s.n('Bump', 0, Strength=1., Distance=.0008, Height=h)
-    return s.put(Base_Color=c, Roughness=rough, Normal=bump, Specular_IOR_Level=.42, Subsurface_Weight=1., Subsurface_Radius=(1., .42, .25), Subsurface_Scale=.0019 if face else .0016)
+    c = s.mix(s.mul(s.ramp(pore, .75, .05), .45), c, t(.70, .52, .46)); c = s.mix(s.mul(s.ramp(fine, .5, 0), .10), c, t(.72, .58, .52)); bump = s.n('Bump', 0, Strength=1., Distance=.0013, Height=h)
+    return s.put(Base_Color=c, Roughness=rough, Normal=bump, Specular_IOR_Level=.42, Subsurface_Weight=1., Subsurface_Radius=(1., .42, .25), Subsurface_Scale=.0012 if face else .0011)
 
 # ---------------------------------------------------------------- mesh building with weights and expressions
 def set_attr(me, name, data):
@@ -162,6 +164,20 @@ def image(name, arr, srgb=True):
     if srgb: c = np.clip(a[..., :3], 0, 1); a[..., :3] = np.where(c <= .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055)
     else: im.colorspace_settings.name = 'Non-Color'
     im.pixels.foreach_set(a.ravel()); im.pack(); return im
+
+def plain(name, c, rough=.55, **k):
+    """one colour, but as a small picture: the game's materials are fed by pictures"""
+    if bpy.data.materials.get(name): return bpy.data.materials[name]
+    s = NT(name); rng = np.random.default_rng(3); a = np.ones((16, 16, 4)); a[..., :3] = np.array(c) * rng.uniform(.80, 1.2, (16, 16, 1)); t = s.t.nodes.new('ShaderNodeTexImage'); t.image = image(name + '_color', a); s.put(Base_Color=t.outputs[0], Roughness=rough, **k); return s.m
+
+def mouth(p):
+    """teeth, gums and tongue. The lower ones hang on the jaw and follow the open mouth"""
+    out = []; gum = np.array([.42, .115, .105])
+    for g, bone, name in (('helper-upper-teeth', 'head', 'teeth'), ('helper-lower-teeth', 'jaw', 'teeth'), ('helper-tongue', 'jaw', 'tongue')):
+        F, TF = p.G[g]; ids = np.unique([i for f in F for i in f]); mp = {int(a): i for i, a in enumerate(ids)}; c = p.co[ids]; o = kit.mesh('mouth_' + g[7:], c.tolist(), [[mp[i] for i in f] for f in F]); me = o.data; me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.array([p.T[i] for f in TF for i in f], 'f4').ravel()); set_attr(me, 'rest', c); d = linear_delta(p, MORPHS['jaw_open']); d = np.tile(d[np.unique(np.array(p.G['helper-lower-teeth'][0]))].mean(0) * .92, (len(ids), 1)) if name == 'tongue' else d[ids]; rest = c  # the tongue goes down with the jaw
+        c0, r0 = ((.60, .52, .39), .16) if name == 'teeth' else (tuple(gum), .28)
+        o.data.materials.append(plain(name, c0, r0)); add_weights(o, {bone: np.ones(len(ids))}); keys(o, rest, {'jaw_open': rest + d}); me.shade_smooth(); out.append(o)
+    return out
 
 def eyes(p, col='brown', look=(0, 0)):
     out = []; n = 40; R = .0139; IR = .0060; m = NT('eye_ball'); m.put(Base_Color=m.n('TexImage', 0, dict(image=image('eye_' + col, eyeball_tex(col)))), Roughness=.10, Specular_IOR_Level=.5, Subsurface_Weight=.15, Subsurface_Radius=(.6, .3, .2), Subsurface_Scale=.002)
@@ -256,6 +272,13 @@ def hair_material(name, root=(.020, .012, .008), tip=(.060, .034, .020), rough=.
     for _ in range(34):
         c = rng.uniform(6, w - 6); bend = rng.normal(0, 9) * y ** 2 + rng.normal(0, 3) * np.sin(y * rng.uniform(3, 7)); half = rng.uniform(1.5, 3.1) * (1 - .55 * y ** 3); end = rng.uniform(.80, 1.02); a = np.clip(half + .5 - np.abs(x - c - bend), 0, 1) * (y < end); S = np.where(a > .4, rng.uniform(.55, 1.45), S); A = np.maximum(A, a)
     col = (np.array(root) + (np.array(tip) - np.array(root)) * (.25 + .75 * y)[..., None]) * np.maximum(S, .55)[..., None]; im = image(name, np.concatenate([col, A[..., None]], 2)); s = NT(name); t = s.t.nodes.new('ShaderNodeTexImage'); t.image = im; s.put(Base_Color=t.outputs[0], Alpha=t.outputs[1], Roughness=rough, Specular_IOR_Level=.36); s.m.surface_render_method = 'DITHERED'; return s.m
+
+def moustache(p, surf, mat, dens=520, seed=11):
+    """a thin pencil line along the upper lip, parted in the middle"""
+    rng = np.random.default_rng(seed); m, w = p.L['mouth'], p.L['mouthw']; top = p.co[p.lipring == 7]; top = top[top[:, 2] > m[2]]; o = np.argsort(top[:, 0]); n = dens; t = rng.uniform(.07, 1.0, n) * rng.choice([-1, 1], n); x = t * w * .98; z = np.interp(x, top[o, 0], top[o, 2]) + .0022 + rng.uniform(0, 1, n) * .0034 * (1 - .45 * np.abs(t)); R = surf.ray(x, z); D = np.stack([np.sign(t) * (.75 + .2 * np.abs(t)), 0 * t, -.62 + 0 * t], 1) + rng.normal(0, .12, (n, 3)); L = rng.uniform(.0035, .0058, n); T, B = surf.bary(R); tt = np.linspace(0, 1, 5)
+    def mk(co):
+        r = surf.at(co, T, B); v = co[surf.tri[T]]; N = nrm(np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0])); d = nrm(D - N * (D * N).sum(1, keepdims=True)); P = r[:, None] + d[:, None] * tt[None, :, None] * L[:, None, None] + N[:, None] * (.0002 + .0007 * np.sin(np.pi * tt * .9))[None, :, None]; return ribbons(P, N, np.array([1, 1, .9, .7, .2])[None] * .00016 * np.ones((len(P), 1)))
+    return strand_object('hair_brows_lip', mk(p.co), mat, {'head': np.ones(n * 10)}, {k: mk(p.co + linear_delta(p, v)) for k, v in MORPHS.items()})
 
 def groom(name, p, surf, mat, plan, n=9000, steps=9, width=.0017, seed=2, wild=.0):
     """plan(root, normal, rng) -> direction field f(point, normal, root)->(n,3), length, volume (metres), all vectorised. Strands are combed along the scalp."""

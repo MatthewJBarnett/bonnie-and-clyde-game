@@ -62,6 +62,12 @@ public:
 	virtual float GetSympathy() const = 0;
 	/** True while a mission keeps this actor for itself: do not clean it up, sell it or send it home. Right on the server only. */
 	virtual bool IsMissionActor(const AActor* Actor) const = 0;
+	/** A running mission has this place (a location id) for itself: it brings the people who work there. */
+	virtual bool HoldsPlace(FName Place) const { return false; }
+	/** Such a place lets customers in from seven in the morning to eight in the evening, whatever the sign on the door says. */
+	virtual bool KeepsOpen(FName Place) const { return false; }
+	/** The mission is at, or leads straight up to, the moment when this place is robbed. Until then a place it holds cannot be robbed. */
+	virtual bool WantsRobbery(FName Place) const { return false; }
 
 	// ---- Server
 	/** Starts it for By and the friends close to them. False when it is not available now. */

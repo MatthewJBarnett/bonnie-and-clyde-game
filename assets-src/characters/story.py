@@ -108,9 +108,10 @@ def waitress(r, D): c = pick(r, [('cotton', (.17, .30, .27)), ('cotton', (.42, .
 def nurse(r, D): D['wear'] = [('dress', dict(sleeve='long', long_=.70, collar_='high', flare=.26), {0: ('cotton', (.62, .62, .59)), 1: ('cotton', (.66, .66, .63)), 2: PEARLB, 3: STEEL}), _shoes_f(r, WHITEL, True), ('apron', dict(bib=True, long_=.58), {0: ('cotton', (.66, .66, .63))})]; D['hair'] = women_hair(r, D); D['hat'] = ('cap', dict(kind='nurse'), {0: ('cotton', (.66, .66, .63)), 1: ('cotton', (.02, .03, .09))}); D['look']['stocking'] = (.6, .58, .54); D['grime'] = .02; D['wearing'] = .1
 @preset
 def hamer(r, D): _suit(r, D, SUITS[3], vest=1., kind='suit', hat=0, shoe=BROWNL); D['hat'] = ('hat', dict(kind='western', crown=11., brim=6.8, curl=.5), felt(FELTS[0]))
+AGES = dict(police=(23, 56), deputy=(24, 60), sheriff=(38, 64), ranger=(26, 58), guard=(24, 60), gangster=(23, 52), waitress=(18, 50), nurse=(21, 55), hobo=(34, 74), banker=(36, 70), preacher=(34, 72), miner=(20, 56), worker=(18, 62), man_town=(20, 74), woman_town=(19, 72), farmer=(22, 74), woman_country=(20, 76))
 WOMEN = ('woman_town', 'woman_country', 'waitress', 'nurse', 'well_off_woman')
 def describe(id, preset='man_town', sex=None, age=None, seed=None, **k):
-    sex = sex or ('female' if preset in WOMEN else 'male'); D = stranger(seed or id, sex, age, **k); D['id'] = id; D['preset'] = preset; PRESETS[preset](rng_of(str(seed or id) + 'clothes'), D); return D
+    sex = sex or ('female' if preset in WOMEN else 'male'); lo, hi = AGES.get(preset, (20, 78)); age = age or int(np.clip(rng_of(str(seed or id) + 'age').normal((lo + hi) / 2, (hi - lo) / 4), lo, hi)); D = stranger(seed or id, sex, age, **k); D['id'] = id; D['preset'] = preset; PRESETS[preset](rng_of(str(seed or id) + 'clothes'), D); return D
 # ---- the named ones
 def records():
     o = {}

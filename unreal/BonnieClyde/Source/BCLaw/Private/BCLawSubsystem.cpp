@@ -848,7 +848,8 @@ float UBCLawSubsystem::Match(const FBCOutlaw& Outlaw) const
 bool UBCLawSubsystem::CanSee(const AActor* Observer, const FBCOutlaw& Outlaw) const
 {
 	const APawn* Pawn = Outlaw.Pawn.Get();
-	if (!IsValid(Observer) || !Pawn)
+	// Hidden: under a bed, in a wardrobe, or taken out of a scene by a mission.
+	if (!IsValid(Observer) || !Pawn || Pawn->IsHidden())
 	{
 		return false;
 	}

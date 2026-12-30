@@ -127,7 +127,7 @@ def run_l(t, T): return _gait(t, T, 3.10, .38, .12, yaw=90, bob=.024, lean=5, ar
 def run_r(t, T): return _gait(t, T, 3.10, .38, .12, yaw=-90, bob=.024, lean=5, arm=.09, off=.30, strike=2, turn=-42, twist=5, width=.10)
 @clip(.58, speed=6.00)
 def sprint(t, T): return _gait(t, T, 6.00, .27, .24, bob=.034, sway=.010, lean=17, arm=.24, off=.62, strike=0, twist=13, width=.045)
-LOW = dict(low=.30, bob=.010, sway=.02, lean=14, elbow=.34, off=.34, strike=6, twist=4, width=.13)
+LOW = dict(low=.30, bob=.010, sway=.02, lean=11, elbow=.62, off=.34, strike=6, twist=4, width=.13)
 @clip(1.10, speed=1.50)
 def crouch_walk(t, T): return _gait(t, T, 1.50, .62, .055, arm=.10, **LOW)
 @clip(1.10, speed=1.20)

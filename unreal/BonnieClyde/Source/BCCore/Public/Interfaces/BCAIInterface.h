@@ -125,6 +125,8 @@ public:
 	/** For errands: the command that was given last ends by itself when there are shots, a gun in the face or a wound, and the person decides alone. OnDone gets false. */
 	virtual void SetCommandSoft() {}
 	virtual void SetEnemy(AActor* Enemy) = 0;
+	/** Server. Whom they are fighting, or null. */
+	virtual AActor* GetEnemyActor() const { return nullptr; }
 	/** Ids of what By may do to this person now: talk, rob, hostage, release, send_away, revive, loot, give, order_quiet. */
 	virtual void GetActions(const APawn* By, TArray<FName>& OutActions) const = 0;
 	/** Runs one of those on the server, checking distance and state again. */

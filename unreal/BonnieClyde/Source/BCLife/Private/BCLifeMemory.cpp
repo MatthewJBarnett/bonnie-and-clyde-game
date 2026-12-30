@@ -1069,7 +1069,8 @@ void UBCLifeSubsystem::OnLaw(const FBCEvent& Event)
 	{
 		TellStory(TEXT("reward"), Event.Name, Event.Position, FMath::RoundToInt32(Event.Amount) * 100, 35);
 	}
-	else if (Leaf == TEXT("Arrested") || Leaf == TEXT("Jailed"))
+	// Cuffs alone are no story: half of them get loose again.
+	else if (Leaf == TEXT("Jailed"))
 	{
 		const FName Who = CastOf(Event.Target).IsNone() ? (CastOf(Event.Instigator).IsNone() ? Event.Name : CastOf(Event.Instigator)) : CastOf(Event.Target);
 		AddFact(EBCDeed::Arrest, { Who }, true, NearestPlace(Event.Position, 6000.f), NAME_None, Event.Position, 0, 1.f, true);

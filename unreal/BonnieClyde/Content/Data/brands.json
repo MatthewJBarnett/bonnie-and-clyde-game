@@ -89,7 +89,7 @@
   "record": "billboard",
   "brand": "night_riders_life",
   "road": [
-   "dallas",
+   "west_dallas",
    "grapevine_store"
   ],
   "headline": "YOU LOOK TIRED",
@@ -1046,6 +1046,4582 @@
   "small": "He won't get the chance. Tattletale Burglar Alarms.",
   "art": "A burglar with a finger to his lips and a bell with its finger pointing",
   "later": []
+ },
+ {
+  "id": "names:dallas_cafe",
+  "record": "building_names",
+  "towns": [
+   "dallas"
+  ],
+  "uses": [
+   "cafe"
+  ],
+  "names": [
+   {
+    "text": "OTT'S HAMBURGERS",
+    "sub": "KEEP RIGHT",
+    "brand": "ott_east"
+   },
+   {
+    "text": "THE OTHER OTT'S",
+    "sub": "THE HONEST ONE",
+    "brand": "ott_west"
+   },
+   {
+    "text": "BLUE MONDAY TEA ROOM",
+    "sub": "OPEN TUESDAYS",
+    "brand": "blue_monday"
+   },
+   {
+    "text": "THE SQUARE MEAL",
+    "sub": "ROUND PLATES"
+   },
+   {
+    "text": "CRUMB'S CAFE"
+   },
+   {
+    "text": "THE GREASY SPOONBILL"
+   },
+   {
+    "text": "EGGS & MR. BACON",
+    "sub": "F. BACON, PROP."
+   },
+   {
+    "text": "THE LAST BISCUIT"
+   },
+   {
+    "text": "HASH & HYMNS",
+    "sub": "CLOSED SUNDAY A.M."
+   },
+   {
+    "text": "PERK UP COFFEE"
+   },
+   {
+    "text": "SIT DOWN CAFE"
+   },
+   {
+    "text": "STAND UP LUNCH",
+    "sub": "NO SEATS"
+   },
+   {
+    "text": "THE CROOKED TABLE",
+    "sub": "FOLD A MATCHBOOK"
+   },
+   {
+    "text": "WAFFLE & SONS"
+   },
+   {
+    "text": "THE GRAVY BOAT"
+   },
+   {
+    "text": "MAJORITY OF HAM"
+   },
+   {
+    "text": "THE POLITE CHILI",
+    "sub": "ASK FOR RUDE"
+   },
+   {
+    "text": "FORK IT OVER"
+   },
+   {
+    "text": "HOT PLATE HARRY'S"
+   },
+   {
+    "text": "SECOND CUP",
+    "sub": "FIRST ONE'S PRACTICE"
+   },
+   {
+    "text": "THE NICKEL SANDWICH",
+    "sub": "NOW 6c"
+   },
+   {
+    "text": "THE BOTTOMLESS CUP",
+    "sub": "ONE REFILL"
+   },
+   {
+    "text": "DUNKER'S"
+   },
+   {
+    "text": "AUNT PATIENCE LUNCH",
+    "sub": "WAIT TO BE SEATED"
+   },
+   {
+    "text": "THE OVER EASY"
+   },
+   {
+    "text": "COLD SHOULDER ROOM",
+    "sub": "HAM & POTATO SALAD"
+   },
+   {
+    "text": "THE SOUP QUESTION"
+   },
+   {
+    "text": "NOONAN'S AT NOON"
+   },
+   {
+    "text": "MIDNIGHT NOONAN'S",
+    "sub": "SAME NOONAN"
+   },
+   {
+    "text": "DOUBLE YOLK CAFE"
+   },
+   {
+    "text": "THE TOAST OF ELM ST."
+   },
+   {
+    "text": "PIE EYE PIE"
+   },
+   {
+    "text": "THE STEAK-OUT",
+    "sub": "POLICE WELCOME"
+   },
+   {
+    "text": "ALIBI LUNCH ROOM"
+   },
+   {
+    "text": "COURTHOUSE CHOP HOUSE",
+    "sub": "SENTENCES & SAUSAGE"
+   },
+   {
+    "text": "BAILIFF'S GRILL"
+   },
+   {
+    "text": "THE DEVILED EGG",
+    "sub": "UNDER NEW DEACON"
+   },
+   {
+    "text": "UNCLE SLAW'S"
+   },
+   {
+    "text": "THE LIMA BEAN"
+   },
+   {
+    "text": "COFFEE, PROBABLY"
+   },
+   {
+    "text": "THE BURNT END"
+   },
+   {
+    "text": "MRS. PRYOR'S PRIOR PLATE"
+   },
+   {
+    "text": "EAT AT ED'S",
+    "sub": "ED DOES"
+   },
+   {
+    "text": "ED'S EX-WIFE'S",
+    "sub": "BETTER"
+   },
+   {
+    "text": "THE RED PEPPER"
+   },
+   {
+    "text": "THE SALT"
+   },
+   {
+    "text": "HEAVENLY HASH"
+   },
+   {
+    "text": "GOOD ENOUGH GRILL"
+   }
+  ]
+ },
+ {
+  "id": "names:deep_ellum_cafe",
+  "record": "building_names",
+  "towns": [
+   "deep_ellum"
+  ],
+  "uses": [
+   "cafe"
+  ],
+  "names": [
+   {
+    "text": "SISTER LOU'S SMOTHERED"
+   },
+   {
+    "text": "THE UPPER CRUST",
+    "sub": "PIES"
+   },
+   {
+    "text": "HATTIE MAE'S",
+    "sub": "SAY GRACE OR SAY WHEN"
+   },
+   {
+    "text": "THE SECOND HELPING"
+   },
+   {
+    "text": "GOLDEN RULE GRILL"
+   },
+   {
+    "text": "MIDNIGHT TRAIN CAFE",
+    "sub": "PORTERS EAT FIRST"
+   },
+   {
+    "text": "BIG SIX BARBECUE"
+   },
+   {
+    "text": "THE LONG TABLE"
+   },
+   {
+    "text": "CORNBREAD & CO."
+   },
+   {
+    "text": "CATFISH CATHEDRAL",
+    "sub": "SERVICE FRIDAY"
+   },
+   {
+    "text": "SWEET POTATO JACKSON'S"
+   },
+   {
+    "text": "THE OLIVE STREET PLATE"
+   },
+   {
+    "text": "EUNICE COOKS",
+    "sub": "AND EUNICE KNOWS IT"
+   },
+   {
+    "text": "RIBS BY PROFESSOR"
+   },
+   {
+    "text": "AFTER THE SHOW"
+   },
+   {
+    "text": "BEFORE THE SHOW",
+    "sub": "SAME KITCHEN"
+   },
+   {
+    "text": "TWO SISTERS & A STOVE"
+   },
+   {
+    "text": "SMOKE RING"
+   },
+   {
+    "text": "MORNING GLORY CAFE"
+   },
+   {
+    "text": "HOT WATER CORNBREAD"
+   },
+   {
+    "text": "THE WELL-SEASONED"
+   },
+   {
+    "text": "ALL NIGHT ALMA'S"
+   },
+   {
+    "text": "PEACH COBBLER HALL"
+   },
+   {
+    "text": "THE BACK PEW",
+    "sub": "LATECOMERS FED"
+   },
+   {
+    "text": "GUMBO TO GO"
+   }
+  ]
+ },
+ {
+  "id": "names:dallas_deep_ellum_office",
+  "record": "building_names",
+  "towns": [
+   "dallas",
+   "deep_ellum"
+  ],
+  "uses": [
+   "office"
+  ],
+  "names": [
+   {
+    "text": "REASONABLE DOUBT & SONS",
+    "sub": "ATTORNEYS"
+   },
+   {
+    "text": "QUIBBLE & QUIBBLE",
+    "sub": "ATTORNEYS"
+   },
+   {
+    "text": "QUIBBLE",
+    "sub": "FORMERLY OF QUIBBLE & QUIBBLE"
+   },
+   {
+    "text": "ALL-BUT ACCIDENT",
+    "sub": "CASUALTY",
+    "brand": "all_but"
+   },
+   {
+    "text": "DROWSE DETECTIVE AGENCY",
+    "sub": "WE NOD",
+    "brand": "drowse_agency"
+   },
+   {
+    "text": "MRS. ORPINGTON",
+    "sub": "INQUIRIES & KNITTING",
+    "brand": "keyhole_kate"
+   },
+   {
+    "text": "DODGSON INCOME TAX",
+    "sub": "GONE TO LUNCH",
+    "brand": "tax_dodgson"
+   },
+   {
+    "text": "BUREAU OF BEING SEEN",
+    "brand": "poor_farm_board"
+   },
+   {
+    "text": "HEART & HAND",
+    "sub": "DALLAS BRANCH, SINGLE"
+   },
+   {
+    "text": "PEERLESS SCHOOL OF DETECTION",
+    "sub": "YOU FOUND IT",
+    "brand": "sleuth_school"
+   },
+   {
+    "text": "BLACKWELL NIGHT LAW",
+    "sub": "USE BACK STAIRS",
+    "brand": "law_night"
+   },
+   {
+    "text": "LIEN, MEAN & DUNN"
+   },
+   {
+    "text": "COTTON FUTURES",
+    "sub": "PASTS ALSO"
+   },
+   {
+    "text": "COTTON BROKERS",
+    "sub": "BROKER THAN MOST"
+   },
+   {
+    "text": "WAITE & SEE",
+    "sub": "INVESTMENTS"
+   },
+   {
+    "text": "LOST DEEDS FOUND"
+   },
+   {
+    "text": "FOUND DEEDS LOST"
+   },
+   {
+    "text": "NOTARY",
+    "sub": "I SAW THAT"
+   },
+   {
+    "text": "HOPE INVESTMENT CO."
+   },
+   {
+    "text": "FORMER HOPE INVESTMENT CO."
+   },
+   {
+    "text": "SEYMOUR BILLS, C.P.A."
+   },
+   {
+    "text": "PATENT ATTORNEY",
+    "sub": "I THOUGHT OF IT FIRST"
+   },
+   {
+    "text": "EMPLOYMENT AGENCY",
+    "sub": "NOTHING TODAY"
+   },
+   {
+    "text": "TYPING",
+    "sub": "FAST OR CORRECT"
+   },
+   {
+    "text": "STENOGRAPHERS' POOL",
+    "sub": "NO SWIMMING"
+   },
+   {
+    "text": "IMPORT & EXPORT",
+    "sub": "ONE AT A TIME"
+   },
+   {
+    "text": "GENERAL AGENT",
+    "sub": "VERY GENERAL"
+   },
+   {
+    "text": "RECEIVERS IN BANKRUPTCY",
+    "sub": "RING TWICE"
+   },
+   {
+    "text": "LAWFUL REWARD BUREAU",
+    "brand": "bounty_mail"
+   },
+   {
+    "text": "UNION OF NON-JOINERS"
+   },
+   {
+    "text": "TITLE & GUESSWORK CO."
+   },
+   {
+    "text": "MAPS",
+    "sub": "YOU ARE HERE",
+    "brand": "lost_maps"
+   },
+   {
+    "text": "ACTUARY",
+    "sub": "I WOULD NOT KNOW HOW LONG"
+   },
+   {
+    "text": "DR. PURDY",
+    "sub": "PAINLESS TO HIM",
+    "brand": "tooth_fairway"
+   },
+   {
+    "text": "DR. GUSTAFSON",
+    "sub": "UPSTAIRS FROM PURDY",
+    "brand": "gentle_gus"
+   },
+   {
+    "text": "HINDSIGHT OPTICAL",
+    "brand": "tru_view_eyes"
+   },
+   {
+    "text": "FOOT DOCTOR",
+    "sub": "STAIRS, SORRY"
+   },
+   {
+    "text": "STOCKS & BONDS",
+    "sub": "WALLPAPER GRADE"
+   },
+   {
+    "text": "COLLECTIONS",
+    "sub": "WE ARE OUTSIDE"
+   },
+   {
+    "text": "ADVERTISING",
+    "sub": "YOU READ THIS"
+   },
+   {
+    "text": "THIRSTY VOTERS' LEAGUE",
+    "brand": "wet_league"
+   },
+   {
+    "text": "GASSAWAY HEADQUARTERS",
+    "sub": "LISTENING BY SHIFTS",
+    "brand": "gassaway"
+   },
+   {
+    "text": "SWINDELL FOR TREASURER",
+    "sub": "HONESTLY",
+    "brand": "elmer_swindell"
+   },
+   {
+    "text": "LONE PRAIRIE COACH OFFICE",
+    "brand": "longhorn_coach"
+   },
+   {
+    "text": "T.T. & E. CLAIMS",
+    "sub": "TAKE A CHAIR, TAKE A BOOK",
+    "brand": "tt_and_e"
+   },
+   {
+    "text": "PUBLIC STENOGRAPHER",
+    "sub": "I DID NOT HEAR THAT"
+   },
+   {
+    "text": "COAL OFFICE"
+   },
+   {
+    "text": "REAL ESTATE",
+    "sub": "REALLY"
+   },
+   {
+    "text": "REALTOR",
+    "sub": "MORE REALLY"
+   },
+   {
+    "text": "DAUGHTERS OF SOMEBODY",
+    "brand": "daughters_of"
+   },
+   {
+    "text": "THIRD MORTGAGES"
+   },
+   {
+    "text": "BUSINESS COLLEGE",
+    "sub": "IN RECEIVERSHIP"
+   },
+   {
+    "text": "PIANO TUNER",
+    "sub": "RING IN A"
+   },
+   {
+    "text": "HANDWRITING EXPERT",
+    "sub": "SIGNED, SOMEBODY"
+   },
+   {
+    "text": "TRANSLATOR",
+    "sub": "YES, SI, JA"
+   },
+   {
+    "text": "CONFIDENTIAL PRINTING",
+    "sub": "ASK ANYBODY"
+   },
+   {
+    "text": "LEFT LUGGAGE CLAIMS",
+    "brand": "lost_property"
+   },
+   {
+    "text": "SOCIETY AGAINST WHISTLING",
+    "brand": "egg_society"
+   },
+   {
+    "text": "ELEVATOR INSPECTOR",
+    "sub": "1ST FLOOR"
+   },
+   {
+    "text": "PARTY LINE TELEPHONE CO.",
+    "sub": "WE HEARD",
+    "brand": "party_line"
+   },
+   {
+    "text": "BOTTLING BROKER"
+   },
+   {
+    "text": "WHOLESALE BUTTONS"
+   },
+   {
+    "text": "RETAIL BUTTON",
+    "sub": "ONE LEFT"
+   },
+   {
+    "text": "FIRE INSURANCE",
+    "sub": "SMOKING PERMITTED"
+   },
+   {
+    "text": "NIGHT WATCHMEN BY THE HOUR",
+    "sub": "NAPS EXTRA"
+   },
+   {
+    "text": "SMALL CLAIMS, LARGE LAWYER"
+   },
+   {
+    "text": "COURIER ANNEX"
+   },
+   {
+    "text": "EXPERT WITNESSES",
+    "sub": "BOTH SIDES"
+   },
+   {
+    "text": "TROMBONIST",
+    "sub": "BY APPOINTMENT"
+   }
+  ]
+ },
+ {
+  "id": "names:dallas_warehouse",
+  "record": "building_names",
+  "towns": [
+   "dallas"
+  ],
+  "uses": [
+   "warehouse"
+  ],
+  "names": [
+   {
+    "text": "HEAVE BROS. PIANO MOVING",
+    "sub": "WE DROPPED ONE",
+    "brand": "piano_movers"
+   },
+   {
+    "text": "PIANOS",
+    "sub": "(BEDBUGS)",
+    "brand": "bed_bug"
+   },
+   {
+    "text": "LEFT LUGGAGE AUCTION",
+    "brand": "lost_property"
+   },
+   {
+    "text": "POLAR BEAR ICE & COAL",
+    "brand": "ice_man"
+   },
+   {
+    "text": "WHIZZBANG BOTTLING",
+    "brand": "jolt_cola"
+   },
+   {
+    "text": "GLEE SYRUP DEPOT",
+    "brand": "glee_cola"
+   },
+   {
+    "text": "GRIPWELL TIRE DEPOT",
+    "brand": "gripwell"
+   },
+   {
+    "text": "EVERROUND RUBBER",
+    "brand": "everround"
+   },
+   {
+    "text": "GOLDEN ACRE FLOUR",
+    "brand": "golden_acre"
+   },
+   {
+    "text": "TRINITY PACKING",
+    "sub": "LORDLY LARD",
+    "brand": "lard_have"
+   },
+   {
+    "text": "SLUMBEREZE",
+    "sub": "QUIET PLEASE",
+    "brand": "slumbereze"
+   },
+   {
+    "text": "IMPREGNA SAFES",
+    "sub": "PLEASE ASK",
+    "brand": "strongroom_safe"
+   },
+   {
+    "text": "FROSTMASTER DISTRIBUTORS",
+    "brand": "electric_cool"
+   },
+   {
+    "text": "CONTRITION SOAP DEPOT",
+    "brand": "nice_and_clean"
+   },
+   {
+    "text": "BULLDOGGER OVERALLS",
+    "brand": "overalls"
+   },
+   {
+    "text": "COVER-UP PAINT WORKS",
+    "brand": "cover_up_paint"
+   },
+   {
+    "text": "LINDENMEYER BOTTLING",
+    "sub": "FORMERLY BREWING",
+    "brand": "near_miss"
+   },
+   {
+    "text": "SWEETWATER CANDY",
+    "brand": "hard_times_choc"
+   },
+   {
+    "text": "CLARION HORNS",
+    "sub": "TESTING 2 P.M.",
+    "brand": "toots"
+   },
+   {
+    "text": "SAWYER, RUDD & HATCH",
+    "brand": "cinch_catalog"
+   },
+   {
+    "text": "CORK & BUNG WHOLESALE"
+   },
+   {
+    "text": "NAILS BY THE TON"
+   },
+   {
+    "text": "FEATHERS BY THE TON",
+    "sub": "SAME TON"
+   },
+   {
+    "text": "FRAGILE & SONS",
+    "sub": "HAULING"
+   },
+   {
+    "text": "THIS SIDE UP STORAGE"
+   },
+   {
+    "text": "THAT SIDE UP STORAGE"
+   },
+   {
+    "text": "TWINE"
+   },
+   {
+    "text": "ROPE",
+    "sub": "SEE TWINE"
+   },
+   {
+    "text": "ODD LOTS"
+   },
+   {
+    "text": "EVEN LOTS"
+   },
+   {
+    "text": "HIDES, WOOL & REMORSE"
+   },
+   {
+    "text": "ONIONS",
+    "sub": "DON'T CRY"
+   },
+   {
+    "text": "BANANAS",
+    "sub": "MIND THE SPIDER"
+   },
+   {
+    "text": "LONE STAR GLASS",
+    "sub": "CAREFUL"
+   },
+   {
+    "text": "HAMMER HANDLES ONLY"
+   },
+   {
+    "text": "HAMMER HEADS ONLY"
+   },
+   {
+    "text": "BROOM CORN DEPOT"
+   },
+   {
+    "text": "COTTON",
+    "sub": "SOFT GOODS"
+   },
+   {
+    "text": "HARD GOODS"
+   },
+   {
+    "text": "ANVILS",
+    "sub": "FREE DELIVERY IF YOU CATCH"
+   },
+   {
+    "text": "PICKLE BROKERS"
+   },
+   {
+    "text": "EXCELSIOR & PACKING"
+   },
+   {
+    "text": "LAMP BLACK CO."
+   },
+   {
+    "text": "HAY",
+    "sub": "NO SMOKING"
+   },
+   {
+    "text": "SUGAR",
+    "sub": "DON'T ASK HOW MUCH"
+   },
+   {
+    "text": "YEAST",
+    "sub": "RISING FIRM"
+   },
+   {
+    "text": "BONDED STORAGE",
+    "sub": "LOOSELY"
+   },
+   {
+    "text": "SOUTHERN SAWDUST"
+   },
+   {
+    "text": "WAX FRUIT WHOLESALE"
+   },
+   {
+    "text": "UMBRELLA FRAMES"
+   },
+   {
+    "text": "COFFINS",
+    "sub": "FLAT PACKED"
+   },
+   {
+    "text": "PAPER BAGS",
+    "sub": "BLOWN UP DAILY"
+   },
+   {
+    "text": "LINOLEUM"
+   },
+   {
+    "text": "TROPHIES",
+    "sub": "SECONDS"
+   },
+   {
+    "text": "MOLASSES",
+    "sub": "SLOW FREIGHT"
+   },
+   {
+    "text": "SCALES",
+    "sub": "WAIT"
+   },
+   {
+    "text": "IRON & STEEL & BRASS & CO."
+   },
+   {
+    "text": "SURPLUS SHORTAGES"
+   },
+   {
+    "text": "COAT HANGERS"
+   },
+   {
+    "text": "BARRELS",
+    "sub": "EMPTY, OFFICER"
+   },
+   {
+    "text": "BATHTUBS",
+    "sub": "GIN NOT INCLUDED"
+   },
+   {
+    "text": "PRICKETT BARBED WIRE",
+    "sub": "DO NOT LEAN",
+    "brand": "barbwire_co"
+   },
+   {
+    "text": "UNCLE FERD'S DEPOT",
+    "sub": "DON'T ASK",
+    "brand": "uncle_ferd"
+   }
+  ]
+ },
+ {
+  "id": "names:dallas_shoes",
+  "record": "building_names",
+  "towns": [
+   "dallas"
+  ],
+  "uses": [
+   "shoes"
+  ],
+  "names": [
+   {
+    "text": "SHOE ME THE WAY"
+   },
+   {
+    "text": "SOLE SURVIVOR SHOES"
+   },
+   {
+    "text": "HEEL, THEN"
+   },
+   {
+    "text": "LEFT & WRIGHT"
+   },
+   {
+    "text": "THE TONGUE TWISTER"
+   },
+   {
+    "text": "WELL HEELED",
+    "sub": "FORMERLY"
+   },
+   {
+    "text": "DOWN AT HEEL",
+    "sub": "REPAIRS"
+   },
+   {
+    "text": "BUNION'S END"
+   },
+   {
+    "text": "TWO LEFT FEET",
+    "sub": "DANCE SHOES"
+   },
+   {
+    "text": "COBBLER",
+    "sub": "ALSO PEACH"
+   },
+   {
+    "text": "THE TIGHT FIT"
+   },
+   {
+    "text": "ROOMY'S"
+   },
+   {
+    "text": "BROGUE'S GALLERY"
+   },
+   {
+    "text": "LACES OUT"
+   },
+   {
+    "text": "THE SQUEAK SHOP"
+   },
+   {
+    "text": "TOE THE LINE BOOTS"
+   },
+   {
+    "text": "ARCH ENEMY",
+    "sub": "FOOT SUPPORTS"
+   },
+   {
+    "text": "WALKER & RUNNER"
+   },
+   {
+    "text": "STANDING FEET",
+    "sub": "CLERKS' SHOES"
+   },
+   {
+    "text": "THE OTHER SHOE",
+    "sub": "IT DROPPED"
+   },
+   {
+    "text": "BOOTLICK & SONS",
+    "sub": "SHINES"
+   },
+   {
+    "text": "CALF & KIDD"
+   },
+   {
+    "text": "PATENT LEATHER",
+    "sub": "PENDING"
+   },
+   {
+    "text": "HALF SOLE, WHOLE HEART"
+   },
+   {
+    "text": "THE BAREFOOT CONTRACTOR"
+   },
+   {
+    "text": "BLISTER & SONS"
+   },
+   {
+    "text": "INSTEP WITH THE TIMES"
+   },
+   {
+    "text": "GOOD FOOT FORWARD"
+   },
+   {
+    "text": "PUMPS",
+    "sub": "NOT GASOLINE"
+   },
+   {
+    "text": "SHOE HORN CORNER"
+   },
+   {
+    "text": "THE LAST SHOP",
+    "sub": "LASTS MADE"
+   },
+   {
+    "text": "OXFORD EDUCATED"
+   },
+   {
+    "text": "SLIPPER & FALL"
+   }
+  ]
+ },
+ {
+  "id": "names:deep_ellum_shoes",
+  "record": "building_names",
+  "towns": [
+   "deep_ellum"
+  ],
+  "uses": [
+   "shoes"
+  ],
+  "names": [
+   {
+    "text": "HIGH GLOSS",
+    "sub": "GOVERNORS & GENTLEMEN"
+   },
+   {
+    "text": "STEPPIN' OUT"
+   },
+   {
+    "text": "THE DANCING SHOE"
+   },
+   {
+    "text": "TWO-TONE TOMMY'S"
+   },
+   {
+    "text": "FEET FIRST",
+    "sub": "LIVE CUSTOMERS"
+   },
+   {
+    "text": "SATURDAY NIGHT SOLES"
+   },
+   {
+    "text": "SUNDAY MORNING SOLES"
+   },
+   {
+    "text": "SPIT & IMAGE"
+   },
+   {
+    "text": "THE GLIDE"
+   },
+   {
+    "text": "HARDWOOD",
+    "sub": "TAPS FITTED"
+   },
+   {
+    "text": "THE PORTER'S REST",
+    "sub": "14 HOURS STANDING"
+   },
+   {
+    "text": "POLISH IS A CALLING"
+   },
+   {
+    "text": "NEW HEELS, OLD FRIENDS"
+   },
+   {
+    "text": "WALK LIKE MONEY"
+   },
+   {
+    "text": "MISTER BUFF"
+   },
+   {
+    "text": "OXBLOOD & CORDOVAN"
+   },
+   {
+    "text": "THE SHOE DOCTOR",
+    "sub": "HE IS IN"
+   },
+   {
+    "text": "TAKE A LOAD OFF"
+   }
+  ]
+ },
+ {
+  "id": "names:dallas_hotel_lobby",
+  "record": "building_names",
+  "towns": [
+   "dallas"
+  ],
+  "uses": [
+   "hotel",
+   "lobby"
+  ],
+  "names": [
+   {
+    "text": "HOTEL SPLENDIDE",
+    "sub": "FORMERLY BETTER",
+    "brand": "hotel_splendide"
+   },
+   {
+    "text": "THE ECONOMY ARMS",
+    "sub": "AND LEGS",
+    "brand": "economy_arms"
+   },
+   {
+    "text": "HOTEL PLAZA",
+    "sub": "NO PLAZA"
+   },
+   {
+    "text": "THE ROYAL WEDGE"
+   },
+   {
+    "text": "HOTEL REGRET",
+    "sub": "NO REFUNDS"
+   },
+   {
+    "text": "THE NEW SAVOYARD",
+    "sub": "BUILT 1888"
+   },
+   {
+    "text": "HOTEL OKAY"
+   },
+   {
+    "text": "THE TRAVELER'S SIGH"
+   },
+   {
+    "text": "HOTEL ANONYMOUS",
+    "sub": "YOUR NAME HERE"
+   },
+   {
+    "text": "MRS. BANNISTER'S ROOMS",
+    "sub": "MIND THE BANNISTER"
+   },
+   {
+    "text": "THE GRAND-ISH"
+   },
+   {
+    "text": "WARM ROOMS"
+   },
+   {
+    "text": "WARMER ROOMS",
+    "sub": "NEXT TO WARM ROOMS"
+   },
+   {
+    "text": "HOTEL MAGNOLIA",
+    "sub": "ONE MAGNOLIA"
+   },
+   {
+    "text": "THE GRAND UNION",
+    "sub": "JACKS"
+   },
+   {
+    "text": "HOTEL TEXAS, SMALL"
+   },
+   {
+    "text": "KNOCK HOTEL"
+   },
+   {
+    "text": "HOTEL VIEW",
+    "sub": "OF HOTEL KNOCK"
+   },
+   {
+    "text": "THE SAMPLE CASE"
+   },
+   {
+    "text": "HOTEL PENDING"
+   },
+   {
+    "text": "ROOMS",
+    "sub": "SOME WITH WALLS"
+   },
+   {
+    "text": "THE LONG STAY",
+    "sub": "SEE JUDGE"
+   },
+   {
+    "text": "THE SHORT STAY",
+    "sub": "SEE CLERK"
+   },
+   {
+    "text": "HOTEL REPOSE",
+    "sub": "BAND NIGHTLY"
+   },
+   {
+    "text": "THE CONVENTION",
+    "sub": "SORRY"
+   },
+   {
+    "text": "TRANSIENT ARMS"
+   },
+   {
+    "text": "BEDS 50c",
+    "sub": "PILLOWS ARE EXTRA"
+   },
+   {
+    "text": "HOTEL LAMPLIGHT"
+   }
+  ]
+ },
+ {
+  "id": "names:deep_ellum_hotel_lobby",
+  "record": "building_names",
+  "towns": [
+   "deep_ellum"
+  ],
+  "uses": [
+   "hotel",
+   "lobby"
+  ],
+  "names": [
+   {
+    "text": "THE PORTER HOUSE HOTEL",
+    "sub": "MEN OF THE LINE"
+   },
+   {
+    "text": "HOTEL AVALON"
+   },
+   {
+    "text": "THE NIGHT & DAY"
+   },
+   {
+    "text": "HOTEL BLUE NOTE",
+    "sub": "REHEARSAL UNTIL 4"
+   },
+   {
+    "text": "HOTEL HUSH",
+    "sub": "NO REHEARSAL AT ALL"
+   },
+   {
+    "text": "THE TRAVELING BAND"
+   },
+   {
+    "text": "HOTEL ENCORE"
+   },
+   {
+    "text": "MISS IDA'S ROOMS",
+    "sub": "MISS IDA IS AWAKE"
+   },
+   {
+    "text": "THE GOOD KEY"
+   },
+   {
+    "text": "SUITCASE & SLIPPERS"
+   },
+   {
+    "text": "HOTEL TUXEDO"
+   },
+   {
+    "text": "THE BRASS BED"
+   },
+   {
+    "text": "THE FEATHER BED",
+    "sub": "ACROSS FROM THE BRASS"
+   },
+   {
+    "text": "HOTEL SUNRISE",
+    "sub": "CHECKOUT AT NOON, SURELY"
+   },
+   {
+    "text": "THE QUIET FLOOR"
+   },
+   {
+    "text": "DRUMMERS IN THE CELLAR",
+    "sub": "ROOMS ABOVE"
+   },
+   {
+    "text": "HOTEL MONTROSE"
+   },
+   {
+    "text": "THE RESERVED TABLE"
+   },
+   {
+    "text": "HOTEL CADENZA"
+   },
+   {
+    "text": "THE GOLDEN SLIPPER ROOMS"
+   },
+   {
+    "text": "HOTEL BACK TOMORROW"
+   },
+   {
+    "text": "PULLMAN REST",
+    "sub": "BEDS STAND STILL"
+   },
+   {
+    "text": "THE LINEN CLOSET"
+   },
+   {
+    "text": "HOTEL LUCILLE",
+    "sub": "SHE SAID YES"
+   },
+   {
+    "text": "TWELVE BAR HOTEL",
+    "sub": "NO BAR"
+   },
+   {
+    "text": "HOTEL WELCOME",
+    "sub": "IT MEANS YOU"
+   },
+   {
+    "text": "THE CLEAN SHEET"
+   },
+   {
+    "text": "THE STAGE DOOR"
+   },
+   {
+    "text": "HOTEL EVENING"
+   },
+   {
+    "text": "HOTEL HARMONY",
+    "sub": "TWO OWNERS"
+   },
+   {
+    "text": "THE TOP STAIR"
+   },
+   {
+    "text": "HOTEL REPRISE"
+   }
+  ]
+ },
+ {
+  "id": "names:dallas_tailor",
+  "record": "building_names",
+  "towns": [
+   "dallas"
+  ],
+  "uses": [
+   "tailor"
+  ],
+  "names": [
+   {
+    "text": "MR. DAPPER",
+    "sub": "TWO-PANTS SUITS",
+    "brand": "mr_dapper"
+   },
+   {
+    "text": "MADAME YVETTE",
+    "sub": "FOUNDATIONS",
+    "brand": "corsetry"
+   },
+   {
+    "text": "SLACK SALLY'S",
+    "sub": "POCKETS!",
+    "brand": "slack_sally"
+   },
+   {
+    "text": "HALVORSEN & MOODY HATTERS",
+    "brand": "hats_off"
+   },
+   {
+    "text": "SEW WHAT"
+   },
+   {
+    "text": "A STITCH IN TIMES",
+    "sub": "LIKE THESE"
+   },
+   {
+    "text": "NEEDLES & PINNE"
+   },
+   {
+    "text": "SUIT YOURSELF"
+   },
+   {
+    "text": "HEMMING & HAWING"
+   },
+   {
+    "text": "THE CUFF LINK"
+   },
+   {
+    "text": "LAPEL & SON"
+   },
+   {
+    "text": "SEAM & BUTTON"
+   },
+   {
+    "text": "PRESSED FOR TIME"
+   },
+   {
+    "text": "THE LOOSE THREAD"
+   },
+   {
+    "text": "TAKEN IN",
+    "sub": "OR LET OUT"
+   },
+   {
+    "text": "TAILS, YOU WIN"
+   },
+   {
+    "text": "THE TROUSER EXCHANGE"
+   },
+   {
+    "text": "VESTED INTERESTS"
+   },
+   {
+    "text": "INVISIBLE MENDER",
+    "sub": "I AM HERE"
+   },
+   {
+    "text": "MOTHS BEATEN"
+   },
+   {
+    "text": "CLEAN BREAST LAUNDERERS"
+   },
+   {
+    "text": "THE STARCH"
+   },
+   {
+    "text": "THE INSIDE LEG"
+   },
+   {
+    "text": "BUTTON, BUTTON"
+   },
+   {
+    "text": "BLACK TIE, WHITE LIES",
+    "sub": "RENTALS"
+   },
+   {
+    "text": "THE SLEEVE",
+    "sub": "ASK WHAT'S UP IT"
+   },
+   {
+    "text": "WAIST NOT"
+   },
+   {
+    "text": "TURNED COLLARS",
+    "sub": "TURNED CUFFS"
+   }
+  ]
+ },
+ {
+  "id": "names:deep_ellum_tailor",
+  "record": "building_names",
+  "towns": [
+   "deep_ellum"
+  ],
+  "uses": [
+   "tailor"
+  ],
+  "names": [
+   {
+    "text": "SHARP AS A TACK TAILORS"
+   },
+   {
+    "text": "THE CREASE"
+   },
+   {
+    "text": "ZACHARY'S DRAPE"
+   },
+   {
+    "text": "SUNDAY SUIT",
+    "sub": "READY SATURDAY"
+   },
+   {
+    "text": "LADY & THREAD"
+   }
+  ]
+ },
+ {
+  "id": "names:dallas_radio",
+  "record": "building_names",
+  "towns": [
+   "dallas"
+  ],
+  "uses": [
+   "radio"
+  ],
+  "names": [
+   {
+    "text": "STATIC & SONS"
+   },
+   {
+    "text": "THE TALKING FURNITURE CO."
+   },
+   {
+    "text": "HUM RADIO",
+    "sub": "WE FIX THAT"
+   },
+   {
+    "text": "WIRELESS, MOSTLY WIRE"
+   },
+   {
+    "text": "THE TUNING KNOB"
+   },
+   {
+    "text": "PIANOS",
+    "sub": "(THE REAL ONES)"
+   },
+   {
+    "text": "ONE-MAN BAND SUPPLY"
+   },
+   {
+    "text": "THE FLAT B"
+   }
+  ]
+ },
+ {
+  "id": "names:deep_ellum_radio",
+  "record": "building_names",
+  "towns": [
+   "deep_ellum"
+  ],
+  "uses": [
+   "radio"
+  ],
+  "names": [
+   {
+    "text": "RECORDS BY THE POUND"
+   },
+   {
+    "text": "THE OTHER SIDE",
+    "sub": "FLIP IT"
+   },
+   {
+    "text": "HORN OF PLENTY"
+   },
+   {
+    "text": "STRINGS & THINGS"
+   },
+   {
+    "text": "NEEDLE & GROOVE"
+   },
+   {
+    "text": "SHEET MUSIC",
+    "sub": "HUM IT TO ME"
+   },
+   {
+    "text": "THE BENT NOTE"
+   },
+   {
+    "text": "HIGH C MUSIC"
+   },
+   {
+    "text": "LOW DOWN RECORDS"
+   },
+   {
+    "text": "TUBES & TROUBLE"
+   },
+   {
+    "text": "GUITARS",
+    "sub": "PLAY SOMETHING ELSE"
+   },
+   {
+    "text": "THE EIGHT BARS"
+   },
+   {
+    "text": "DRUMS",
+    "sub": "SORRY, NEIGHBORS"
+   },
+   {
+    "text": "REED & RIGHT"
+   },
+   {
+    "text": "THE PICK-UP"
+   },
+   {
+    "text": "SAXOPHONES",
+    "sub": "ONE VISITED SUNDAYS"
+   },
+   {
+    "text": "ROLLS FOR PIANOS"
+   },
+   {
+    "text": "THE GOOD EAR"
+   }
+  ]
+ },
+ {
+  "id": "names:dallas_pool",
+  "record": "building_names",
+  "towns": [
+   "dallas"
+  ],
+  "uses": [
+   "pool"
+  ],
+  "names": [
+   {
+    "text": "CUE & EH"
+   },
+   {
+    "text": "EIGHT BALL IN THE CORNER"
+   },
+   {
+    "text": "THE SCRATCH"
+   },
+   {
+    "text": "CHALK IT UP"
+   },
+   {
+    "text": "THE RACK"
+   }
+  ]
+ },
+ {
+  "id": "names:deep_ellum_pool",
+  "record": "building_names",
+  "towns": [
+   "deep_ellum"
+  ],
+  "uses": [
+   "pool"
+  ],
+  "names": [
+   {
+    "text": "THE LONG GREEN"
+   },
+   {
+    "text": "SIDE POCKET SOCIAL CLUB"
+   },
+   {
+    "text": "BANK SHOT",
+    "sub": "NO DEPOSITS"
+   },
+   {
+    "text": "THE BREAK",
+    "sub": "GET ONE"
+   },
+   {
+    "text": "CALL IT CLUB"
+   },
+   {
+    "text": "ONE MORE GAME"
+   },
+   {
+    "text": "ONE MORE GAME ANNEX"
+   },
+   {
+    "text": "THE CUE LINE"
+   },
+   {
+    "text": "NINE IN THE SIDE"
+   },
+   {
+    "text": "CORNER OF LUCK"
+   },
+   {
+    "text": "RACK 'EM ROSCOE"
+   },
+   {
+    "text": "THE QUIET STROKE",
+    "sub": "NO SINGING"
+   },
+   {
+    "text": "DOMINO ACADEMY",
+    "sub": "SLAM GENTLY"
+   },
+   {
+    "text": "DOUBLE SIX"
+   },
+   {
+    "text": "THE BONEYARD",
+    "sub": "DOMINOES"
+   },
+   {
+    "text": "GENTLEMAN'S CUSHION"
+   },
+   {
+    "text": "THE STRAIGHT SHOT"
+   },
+   {
+    "text": "KISS SHOT"
+   },
+   {
+    "text": "ENGLISH SPOKEN",
+    "sub": "AND PUT ON THE BALL"
+   },
+   {
+    "text": "TABLE FOUR",
+    "sub": "IT LEANS"
+   },
+   {
+    "text": "BEHIND THE EIGHT"
+   },
+   {
+    "text": "THE SEVEN SMOOTH TABLES"
+   },
+   {
+    "text": "HUSTLE & SONS"
+   },
+   {
+    "text": "THE LEVEL TABLE"
+   }
+  ]
+ },
+ {
+  "id": "names:dallas_deep_ellum_pawn",
+  "record": "building_names",
+  "towns": [
+   "dallas",
+   "deep_ellum"
+  ],
+  "uses": [
+   "pawn"
+  ],
+  "names": [
+   {
+    "text": "EASY COME LOANS"
+   },
+   {
+    "text": "EASY GO LOANS",
+    "sub": "NEXT DOOR"
+   },
+   {
+    "text": "UNCLE'S",
+    "sub": "EVERYBODY'S"
+   },
+   {
+    "text": "YOUR WATCH, SIR"
+   },
+   {
+    "text": "THE THREE BRASS BALLS"
+   },
+   {
+    "text": "HOCK & SPIEL"
+   },
+   {
+    "text": "BACK BY FRIDAY"
+   },
+   {
+    "text": "NEVER BACK",
+    "sub": "BARGAINS"
+   },
+   {
+    "text": "HER RING",
+    "sub": "HIS TIME"
+   },
+   {
+    "text": "LAST RESORT",
+    "sub": "SEA VIEW NO"
+   },
+   {
+    "text": "THE SECOND FIDDLE",
+    "sub": "$4"
+   },
+   {
+    "text": "FRIENDLY NEIGHBOR LOANS",
+    "sub": "THIS WEEK",
+    "brand": "friendly_neighbor"
+   },
+   {
+    "text": "TICKET & HOPE"
+   },
+   {
+    "text": "GRANDFATHER'S CLOCK, YOUR LOAN"
+   },
+   {
+    "text": "HALF OF WHAT IT'S WORTH"
+   },
+   {
+    "text": "A QUARTER, THEN"
+   },
+   {
+    "text": "THE WAITING ROOM",
+    "sub": "FOR THINGS"
+   },
+   {
+    "text": "SOMEBODY'S TROMBONE"
+   },
+   {
+    "text": "SAFEKEEPING",
+    "sub": "WITH INTEREST"
+   }
+  ]
+ },
+ {
+  "id": "names:dallas_barber",
+  "record": "building_names",
+  "towns": [
+   "dallas"
+  ],
+  "uses": [
+   "barber"
+  ],
+  "names": [
+   {
+    "text": "THE CLOSE SHAVE",
+    "sub": "YOU'RE STILL HERE",
+    "brand": "close_shave"
+   },
+   {
+    "text": "SHEAR MADNESS"
+   },
+   {
+    "text": "COMB OVER HERE"
+   }
+  ]
+ },
+ {
+  "id": "names:deep_ellum_barber",
+  "record": "building_names",
+  "towns": [
+   "deep_ellum"
+  ],
+  "uses": [
+   "barber"
+  ],
+  "names": [
+   {
+    "text": "A LITTLE OFF THE TRUTH"
+   },
+   {
+    "text": "THE HOT TOWEL"
+   },
+   {
+    "text": "NEXT!",
+    "sub": "YES, YOU"
+   },
+   {
+    "text": "FADE & FABLE"
+   },
+   {
+    "text": "THE BARBER'S OPINION"
+   },
+   {
+    "text": "THE RAZOR'S MANNERS"
+   },
+   {
+    "text": "TWO CHAIRS, NO WAITING",
+    "sub": "ONE BARBER"
+   },
+   {
+    "text": "PARTED FRIENDS",
+    "sub": "LEFT OR RIGHT"
+   },
+   {
+    "text": "HAIR TODAY"
+   },
+   {
+    "text": "THE LONG STORY",
+    "sub": "THE SHORT BACK & SIDES"
+   },
+   {
+    "text": "THE CORRECT VERSION"
+   },
+   {
+    "text": "MUSTACHE & SONS"
+   },
+   {
+    "text": "CLIPPER SHIP"
+   },
+   {
+    "text": "THE LAST WORD"
+   },
+   {
+    "text": "BAY RUM & BASEBALL",
+    "sub": "NIGHTCAPS HQ",
+    "brand": "elm_giants"
+   },
+   {
+    "text": "SIT STILL"
+   }
+  ]
+ },
+ {
+  "id": "names:dallas_parts",
+  "record": "building_names",
+  "towns": [
+   "dallas"
+  ],
+  "uses": [
+   "parts"
+  ],
+  "names": [
+   {
+    "text": "HONEST LEM'S",
+    "sub": "LIKE THAT WHEN WE GOT IT",
+    "brand": "flivver_king"
+   },
+   {
+    "text": "HONESTER CLEM'S",
+    "sub": "ASK ABOUT LEM",
+    "brand": "cousin_clem"
+   },
+   {
+    "text": "SURE-PANE GLASS",
+    "sub": "SEE IT COMING",
+    "brand": "bulletproof_glass"
+   },
+   {
+    "text": "CLARION HORNS RETAIL",
+    "brand": "toots"
+   },
+   {
+    "text": "NUTS, BOLTS & NERVES"
+   },
+   {
+    "text": "THE FLAT TIRE"
+   },
+   {
+    "text": "THE SPARE"
+   },
+   {
+    "text": "USED TO BE A BUS"
+   },
+   {
+    "text": "PARTS OF THINGS"
+   },
+   {
+    "text": "SPARKS PLUG'S"
+   },
+   {
+    "text": "CLUTCHERS"
+   },
+   {
+    "text": "RADIATORS",
+    "sub": "LEAKS ADDED"
+   },
+   {
+    "text": "BRAKES",
+    "sub": "STOP HERE"
+   },
+   {
+    "text": "NO BRAKES",
+    "sub": "COME IN"
+   },
+   {
+    "text": "WHO'S FENDER"
+   },
+   {
+    "text": "HUBCAPS",
+    "sub": "POSSIBLY YOURS"
+   },
+   {
+    "text": "AXLE & GREASE"
+   },
+   {
+    "text": "THE DIPSTICK"
+   },
+   {
+    "text": "WHEELS",
+    "sub": "TAKE FOUR"
+   },
+   {
+    "text": "BATTERIES",
+    "sub": "SHOCKING PRICES"
+   },
+   {
+    "text": "TOP DOWN CANVAS"
+   },
+   {
+    "text": "REVERSE GEARS A SPECIALTY"
+   },
+   {
+    "text": "CRANK'S",
+    "sub": "MR. CRANK, PROP."
+   },
+   {
+    "text": "SOMETHING RATTLES"
+   },
+   {
+    "text": "MUFFLERS",
+    "sub": "WHAT?"
+   },
+   {
+    "text": "ANOTHER MAN'S FORD"
+   }
+  ]
+ },
+ {
+  "id": "names:dallas_drugs",
+  "record": "building_names",
+  "towns": [
+   "dallas"
+  ],
+  "uses": [
+   "drugs"
+  ],
+  "names": [
+   {
+    "text": "PILL & PILLAR"
+   },
+   {
+    "text": "WORTHY'S",
+    "sub": "OLD SENATOR SOLD HERE",
+    "brand": "old_senator"
+   },
+   {
+    "text": "THE MORTAR & PESTLE & MORE"
+   },
+   {
+    "text": "ASK DR. FIZZ",
+    "sub": "SODAS"
+   },
+   {
+    "text": "REMEDIES",
+    "sub": "WITH CHERRY ON TOP"
+   },
+   {
+    "text": "RELIEF AT LAST DRUGS"
+   },
+   {
+    "text": "COUGH & CO."
+   },
+   {
+    "text": "THE SPOONFUL"
+   },
+   {
+    "text": "NEXT TO CURED"
+   },
+   {
+    "text": "WHAT AILS YOU"
+   },
+   {
+    "text": "THE SAME AGAIN",
+    "sub": "PRESCRIPTIONS"
+   },
+   {
+    "text": "MOTHER'S ORDERS PHARMACY"
+   },
+   {
+    "text": "ONE EVERY FOUR HOURS"
+   },
+   {
+    "text": "DR. GOODNIGHT'S",
+    "sub": "OPEN ALL NIGHT"
+   },
+   {
+    "text": "COMMERCE CORN PLASTER",
+    "brand": "bunion_brothers"
+   },
+   {
+    "text": "SQUILL'S SQUILLS"
+   },
+   {
+    "text": "LEECHES",
+    "sub": "RETIRED"
+   },
+   {
+    "text": "THE LITTLE BROWN BOTTLE"
+   },
+   {
+    "text": "TAKE WITH FOOD",
+    "sub": "LUNCH COUNTER"
+   },
+   {
+    "text": "THE GREEN GLOBE"
+   },
+   {
+    "text": "SHAKE WELL DRUGS"
+   }
+  ]
+ },
+ {
+  "id": "names:deep_ellum_drugs",
+  "record": "building_names",
+  "towns": [
+   "deep_ellum"
+  ],
+  "uses": [
+   "drugs"
+  ],
+  "names": [
+   {
+    "text": "THE GOOD MEDICINE"
+   },
+   {
+    "text": "NIGHT BELL PHARMACY",
+    "sub": "DR. IS AWAKE"
+   },
+   {
+    "text": "HONEY & LEMON DRUGS"
+   },
+   {
+    "text": "NO MIRACLES PHARMACY",
+    "sub": "JUST MEDICINE"
+   }
+  ]
+ },
+ {
+  "id": "names:dallas_grocery",
+  "record": "building_names",
+  "towns": [
+   "dallas"
+  ],
+  "uses": [
+   "grocery"
+  ],
+  "names": [
+   {
+    "text": "NOTHING OVER A DOLLAR",
+    "brand": "nothing_over"
+   },
+   {
+    "text": "CASH & COURTESY"
+   },
+   {
+    "text": "THE BRUISED PEACH",
+    "sub": "HALF PRICE"
+   },
+   {
+    "text": "WEIGH & PAY"
+   },
+   {
+    "text": "THUMB'S GROCERY",
+    "sub": "OFF THE SCALE"
+   },
+   {
+    "text": "THE FULL SACK"
+   },
+   {
+    "text": "HALF A SACK",
+    "sub": "SAME OWNER, 1932"
+   },
+   {
+    "text": "TIN & TWINE"
+   },
+   {
+    "text": "PEAS & QUARRELS"
+   },
+   {
+    "text": "THE OPEN CRATE"
+   },
+   {
+    "text": "GREEN'S GREENS"
+   },
+   {
+    "text": "BROWN'S EGGS",
+    "sub": "WHITE ALSO"
+   }
+  ]
+ },
+ {
+  "id": "names:deep_ellum_grocery",
+  "record": "building_names",
+  "towns": [
+   "deep_ellum"
+  ],
+  "uses": [
+   "grocery"
+  ],
+  "names": [
+   {
+    "text": "NEIGHBOR'S PANTRY"
+   },
+   {
+    "text": "PAY ME FRIDAY GROCERY"
+   },
+   {
+    "text": "THE SUGAR BOWL"
+   },
+   {
+    "text": "BUSHEL & A PECK"
+   }
+  ]
+ },
+ {
+  "id": "names:dallas_laundry_bakery",
+  "record": "building_names",
+  "towns": [
+   "dallas"
+  ],
+  "uses": [
+   "laundry",
+   "bakery"
+  ],
+  "names": [
+   {
+    "text": "THE DOUGH ALSO RISES"
+   },
+   {
+    "text": "YESTERDAY'S BREAD",
+    "sub": "TODAY"
+   },
+   {
+    "text": "CRUST & TRUST"
+   },
+   {
+    "text": "LOAFER'S"
+   }
+  ]
+ },
+ {
+  "id": "names:deep_ellum_laundry",
+  "record": "building_names",
+  "towns": [
+   "deep_ellum"
+  ],
+  "uses": [
+   "laundry"
+  ],
+  "names": [
+   {
+    "text": "CLEANER THAN THE BOSS'S"
+   },
+   {
+    "text": "THE IRON WILL"
+   },
+   {
+    "text": "COMES OUT IN THE WASH"
+   },
+   {
+    "text": "STEAM & ESTEEM"
+   },
+   {
+    "text": "MRS. SUDDS",
+    "sub": "HER REAL NAME"
+   },
+   {
+    "text": "THE LAST BUTTON"
+   },
+   {
+    "text": "HOT WATER LAUNDRY",
+    "sub": "WE ARE ALWAYS IN IT"
+   },
+   {
+    "text": "FOLDED BY FOUR"
+   },
+   {
+    "text": "THE SHIRT TAIL"
+   },
+   {
+    "text": "SOAP & HOPE"
+   },
+   {
+    "text": "HANG IT ALL"
+   },
+   {
+    "text": "THE LINEN LADIES"
+   },
+   {
+    "text": "NO STARCH IN CHOIR ROBES"
+   },
+   {
+    "text": "WRINGER'S"
+   }
+  ]
+ },
+ {
+  "id": "names:dallas_feed",
+  "record": "building_names",
+  "towns": [
+   "dallas"
+  ],
+  "uses": [
+   "feed"
+  ],
+  "names": [
+   {
+    "text": "THE EARLY BIRD FEEDS"
+   },
+   {
+    "text": "AMBITION MASH DEALER",
+    "brand": "hen_ambition"
+   },
+   {
+    "text": "OATS & ENDS"
+   },
+   {
+    "text": "HAY THERE"
+   },
+   {
+    "text": "THE NOSE BAG"
+   },
+   {
+    "text": "SEEDS",
+    "sub": "RESULTS MAY ALARM",
+    "brand": "seed_catalog"
+   },
+   {
+    "text": "CHICKEN FEED",
+    "sub": "LITERALLY"
+   },
+   {
+    "text": "MULE'S OPINION FEED"
+   },
+   {
+    "text": "BRAN NEW"
+   },
+   {
+    "text": "BUCKET & BALE"
+   },
+   {
+    "text": "PECK'S",
+    "sub": "BY THE BUSHEL"
+   },
+   {
+    "text": "THE SALT LICK"
+   },
+   {
+    "text": "GRIST & GRAIN"
+   },
+   {
+    "text": "CLUCK & SONS"
+   },
+   {
+    "text": "EASY DOES IT FEED",
+    "brand": "contented_hen"
+   }
+  ]
+ },
+ {
+  "id": "names:dallas_dry",
+  "record": "building_names",
+  "towns": [
+   "dallas"
+  ],
+  "uses": [
+   "dry"
+  ],
+  "names": [
+   {
+    "text": "FARQUHAR'S",
+    "sub": "GLOVES ON",
+    "brand": "farquhars"
+   },
+   {
+    "text": "UNDER FARQUHAR'S",
+    "sub": "MIND YOUR HEAD",
+    "brand": "bargain_basement"
+   },
+   {
+    "text": "TICKER TAPE REMNANTS",
+    "brand": "wall_street_barber"
+   },
+   {
+    "text": "YARD & A HALF"
+   },
+   {
+    "text": "BOLT'S FABRICS"
+   },
+   {
+    "text": "THE PLAIN GINGHAM"
+   },
+   {
+    "text": "NOTIONS",
+    "sub": "GOOD ONES"
+   },
+   {
+    "text": "RIBBON, REVISED"
+   },
+   {
+    "text": "LACE & DOUBT"
+   },
+   {
+    "text": "WOOL PULLED",
+    "sub": "OVER ANY EYES"
+   },
+   {
+    "text": "THE SPOOL"
+   },
+   {
+    "text": "SILK, PERHAPS"
+   },
+   {
+    "text": "WHITE SALE",
+    "sub": "SLIGHTLY GREY"
+   }
+  ]
+ },
+ {
+  "id": "names:dallas_hardware_butcher",
+  "record": "building_names",
+  "towns": [
+   "dallas"
+  ],
+  "uses": [
+   "hardware",
+   "butcher"
+  ],
+  "names": [
+   {
+    "text": "SCREWS LOOSE"
+   },
+   {
+    "text": "CLAW & HAMMER"
+   },
+   {
+    "text": "HOLD THIS HARDWARE"
+   },
+   {
+    "text": "TOOLS",
+    "sub": "LENT ONCE"
+   },
+   {
+    "text": "NAILED IT"
+   },
+   {
+    "text": "CHOPS, SIR"
+   },
+   {
+    "text": "MEAT ME HERE"
+   },
+   {
+    "text": "HAM'S MEATS",
+    "sub": "MR. HAM"
+   },
+   {
+    "text": "THE TENDER PART"
+   },
+   {
+    "text": "LINKS & PATTY"
+   }
+  ]
+ },
+ {
+  "id": "names:dallas_jeweler_undertaker",
+  "record": "building_names",
+  "towns": [
+   "dallas"
+  ],
+  "uses": [
+   "jeweler",
+   "undertaker"
+  ],
+  "names": [
+   {
+    "text": "PASTE & CARRETTE",
+    "sub": "JEWELERS"
+   },
+   {
+    "text": "SHE'LL KNOW JEWELERS"
+   },
+   {
+    "text": "TIME ON YOUR HANDS",
+    "sub": "WATCHES"
+   }
+  ]
+ },
+ {
+  "id": "names:deep_ellum_undertaker",
+  "record": "building_names",
+  "towns": [
+   "deep_ellum"
+  ],
+  "uses": [
+   "undertaker"
+  ],
+  "names": [
+   {
+    "text": "THE HOMEGOING",
+    "sub": "DONE RIGHT"
+   },
+   {
+    "text": "LADIES' BURIAL SOCIETY",
+    "sub": "AND CAKE"
+   },
+   {
+    "text": "SWEET CHARIOT MOTOR HEARSE"
+   }
+  ]
+ },
+ {
+  "id": "names:deep_ellum_bar",
+  "record": "building_names",
+  "towns": [
+   "deep_ellum"
+  ],
+  "uses": [
+   "bar"
+  ],
+  "names": [
+   {
+    "text": "THE BLUE HOUR"
+   },
+   {
+    "text": "SOFT DRINKS",
+    "sub": "SAID SOFTLY"
+   },
+   {
+    "text": "THE BACK TABLE"
+   },
+   {
+    "text": "LAST CHORUS"
+   },
+   {
+    "text": "THE GINGER JAR"
+   },
+   {
+    "text": "NEAR BEER",
+    "sub": "NEARER"
+   },
+   {
+    "text": "TEA, HE SAID"
+   }
+  ]
+ },
+ {
+  "id": "names:joplin_hardware",
+  "record": "building_names",
+  "towns": [
+   "joplin"
+  ],
+  "uses": [
+   "hardware"
+  ],
+  "names": [
+   {
+    "text": "STRIKES-ANYWHERE DEPOT",
+    "brand": "strike_nowhere"
+   },
+   {
+    "text": "TATTLETALE ALARMS",
+    "brand": "burglar_alarm"
+   },
+   {
+    "text": "PICKS",
+    "sub": "TAKE YOUR"
+   },
+   {
+    "text": "SHOVEL & SONS"
+   },
+   {
+    "text": "THE LAMP & WICK"
+   },
+   {
+    "text": "CARBIDE CORNER",
+    "sub": "SMELL US"
+   },
+   {
+    "text": "DIGGERS' SUPPLY"
+   },
+   {
+    "text": "ROPE",
+    "sub": "NEW, WE PROMISE"
+   },
+   {
+    "text": "HARD HATS, SOFT HEARTS"
+   },
+   {
+    "text": "BUCKETS"
+   },
+   {
+    "text": "BETTER BUCKETS",
+    "sub": "ACROSS FROM BUCKETS"
+   },
+   {
+    "text": "HANDLE WITH CARE",
+    "sub": "HANDLES"
+   },
+   {
+    "text": "THE DULL AXE",
+    "sub": "SHARPENING"
+   },
+   {
+    "text": "GALENA GENERAL HARDWARE"
+   },
+   {
+    "text": "TRI-STATE POWDER AGENT",
+    "sub": "FRANK TALK",
+    "brand": "tri_state_powder"
+   },
+   {
+    "text": "PIPE & FITTER"
+   },
+   {
+    "text": "HINGE & BRACKET"
+   },
+   {
+    "text": "THE LEVEL HEAD",
+    "sub": "LEVELS"
+   },
+   {
+    "text": "WEDGE & MAUL"
+   },
+   {
+    "text": "TIN ROOF TIBBS"
+   },
+   {
+    "text": "SCREEN DOORS",
+    "sub": "SLAM TESTED"
+   },
+   {
+    "text": "LOCKS",
+    "sub": "KEYS EXTRA"
+   },
+   {
+    "text": "THE BENT NAIL",
+    "sub": "STRAIGHTENED"
+   },
+   {
+    "text": "WHEELBARROW KING"
+   }
+  ]
+ },
+ {
+  "id": "names:joplin_pool",
+  "record": "building_names",
+  "towns": [
+   "joplin"
+  ],
+  "uses": [
+   "pool"
+  ],
+  "names": [
+   {
+    "text": "THE CAGE",
+    "sub": "GOING DOWN"
+   },
+   {
+    "text": "SHAFT NO. 9 BILLIARDS"
+   },
+   {
+    "text": "THE LOW POCKET"
+   },
+   {
+    "text": "NIGHT SHIFT POOL"
+   },
+   {
+    "text": "DAY SHIFT POOL",
+    "sub": "SAME ROOM"
+   },
+   {
+    "text": "THE LEAD BALL"
+   },
+   {
+    "text": "ZINC OR SWIM"
+   },
+   {
+    "text": "KORNER POCKET"
+   },
+   {
+    "text": "TILTED TABLES",
+    "sub": "STEEP STREET"
+   },
+   {
+    "text": "THE UPHILL SHOT"
+   },
+   {
+    "text": "CHALK DUST ONLY"
+   },
+   {
+    "text": "THE HERONRY",
+    "sub": "MEMBERS",
+    "brand": "herons"
+   },
+   {
+    "text": "WHISTLE BLOWS BILLIARDS"
+   },
+   {
+    "text": "THE CUE PIT"
+   },
+   {
+    "text": "HALF-SHIFT CLUBROOM",
+    "brand": "galenas"
+   },
+   {
+    "text": "TWO BITS A RACK"
+   },
+   {
+    "text": "BREAK TIME"
+   },
+   {
+    "text": "THE CAVE-IN",
+    "sub": "PRICES"
+   },
+   {
+    "text": "BIG CUE KOVACS"
+   },
+   {
+    "text": "LITTLE CUE KOVACS"
+   },
+   {
+    "text": "THE SMOOTH VEIN"
+   },
+   {
+    "text": "POCKETS FULL"
+   },
+   {
+    "text": "STRIPES & SOLIDS",
+    "sub": "TIME SERVED"
+   },
+   {
+    "text": "CORNER DOMINO"
+   },
+   {
+    "text": "ACCORDION SOCIETY",
+    "sub": "PLEASE DO",
+    "brand": "polka_dots"
+   },
+   {
+    "text": "GREEN CLOTH SICK FUND",
+    "sub": "TUESDAYS"
+   }
+  ]
+ },
+ {
+  "id": "names:joplin_cafe",
+  "record": "building_names",
+  "towns": [
+   "joplin"
+  ],
+  "uses": [
+   "cafe"
+  ],
+  "names": [
+   {
+    "text": "MOTHER DIDN'T COOK LIKE THIS",
+    "brand": "eat_here"
+   },
+   {
+    "text": "THE FULL PAIL",
+    "sub": "MINERS' LUNCHES"
+   },
+   {
+    "text": "UP TOP CAFE"
+   },
+   {
+    "text": "DAYLIGHT DINER"
+   },
+   {
+    "text": "PIEROGI & PROSPECTS"
+   },
+   {
+    "text": "HARD ROCK CAKES"
+   },
+   {
+    "text": "THE THIRD HELPING"
+   },
+   {
+    "text": "SAUSAGE & SENTIMENT"
+   },
+   {
+    "text": "THE EARLY WHISTLE"
+   },
+   {
+    "text": "GOULASH, GENTLEMEN"
+   },
+   {
+    "text": "THE BRICK HILL GRILL",
+    "sub": "SIT, YOU CLIMBED"
+   },
+   {
+    "text": "HILL OF BEANS"
+   },
+   {
+    "text": "THE ZINC COUNTER"
+   },
+   {
+    "text": "CHILI BY THE SHAFT"
+   },
+   {
+    "text": "THE LUNCH BUCKET"
+   },
+   {
+    "text": "DUMPLING HEIGHTS"
+   },
+   {
+    "text": "THE SOOT & SPOON"
+   },
+   {
+    "text": "COFFEE",
+    "sub": "PETE'S KIND",
+    "brand": "percolator_pete"
+   },
+   {
+    "text": "THE LAST PASTY"
+   },
+   {
+    "text": "TWO EGGS LOOKING UP"
+   },
+   {
+    "text": "THE DEPOT HAM"
+   },
+   {
+    "text": "NO HAROLD'S",
+    "sub": "HAROLD QUIT"
+   },
+   {
+    "text": "GRAVY HILL"
+   }
+  ]
+ },
+ {
+  "id": "names:joplin_bar",
+  "record": "building_names",
+  "towns": [
+   "joplin"
+  ],
+  "uses": [
+   "bar"
+  ],
+  "names": [
+   {
+    "text": "KESSEL BROS. TAP",
+    "sub": "ALMOST",
+    "brand": "almost"
+   },
+   {
+    "text": "THE DRY WELL",
+    "sub": "IT ISN'T"
+   },
+   {
+    "text": "THE THIRSTY LAMP"
+   },
+   {
+    "text": "SHIFT'S END"
+   },
+   {
+    "text": "FIRST WHISTLE"
+   },
+   {
+    "text": "LAST WHISTLE"
+   },
+   {
+    "text": "THE OTHER HOUSE OF LORDS",
+    "sub": "COMMONS"
+   },
+   {
+    "text": "THE LOWER HOUSE"
+   },
+   {
+    "text": "ICE CREAM PARLOR",
+    "sub": "KNOCK TWICE"
+   },
+   {
+    "text": "SODA",
+    "sub": "WINK"
+   },
+   {
+    "text": "THE BENT ELBOW"
+   },
+   {
+    "text": "THE STRAIGHT ELBOW",
+    "sub": "TEETOTAL"
+   },
+   {
+    "text": "UNCLE'S FUNERAL",
+    "sub": "EVERY NIGHT"
+   },
+   {
+    "text": "TEA ROOM FOR MEN"
+   },
+   {
+    "text": "THE BRASS RAIL"
+   },
+   {
+    "text": "THE PAYDAY"
+   },
+   {
+    "text": "THE DAY AFTER"
+   },
+   {
+    "text": "RUDDER'S",
+    "sub": "NOWHERE NEAR WATER"
+   },
+   {
+    "text": "THE CANARY",
+    "sub": "STILL SINGING"
+   },
+   {
+    "text": "THE TOP HAT & LAMP"
+   },
+   {
+    "text": "MAGGIE'S IGNORANCE"
+   },
+   {
+    "text": "THE QUIET PINT",
+    "sub": "POLKA 9 P.M."
+   },
+   {
+    "text": "BEHIND THE BARBER"
+   },
+   {
+    "text": "THE CELLAR DOOR"
+   },
+   {
+    "text": "THE MULE'S EAR"
+   },
+   {
+    "text": "ALDERMAN'S REST"
+   },
+   {
+    "text": "THE GOOD EXCUSE"
+   },
+   {
+    "text": "THE BETTER EXCUSE"
+   },
+   {
+    "text": "SWORN OFF",
+    "sub": "BACK MONDAY"
+   },
+   {
+    "text": "NOT A SALOON"
+   }
+  ]
+ },
+ {
+  "id": "names:joplin_hotel",
+  "record": "building_names",
+  "towns": [
+   "joplin"
+  ],
+  "uses": [
+   "hotel"
+  ],
+  "names": [
+   {
+    "text": "THE DRUMMER'S REST",
+    "sub": "SAMPLE ROOMS",
+    "brand": "drummers_rest"
+   },
+   {
+    "text": "HOTEL GALENA"
+   },
+   {
+    "text": "THE LEVEL FLOOR HOTEL",
+    "sub": "ONLY ONE"
+   },
+   {
+    "text": "HOTEL UPHILL"
+   },
+   {
+    "text": "HOTEL DOWNHILL",
+    "sub": "CHECKOUT BY ROLLING"
+   },
+   {
+    "text": "THE BOARD & BORED"
+   },
+   {
+    "text": "HOTEL OZARK VIEW",
+    "sub": "OF THE OTHER HOTEL"
+   },
+   {
+    "text": "ROOMS",
+    "sub": "BOOTS OFF"
+   },
+   {
+    "text": "ROOMS",
+    "sub": "BOOTS ON"
+   },
+   {
+    "text": "THE WIDOW BROCK'S"
+   },
+   {
+    "text": "HOTEL MODERN",
+    "sub": "1896"
+   },
+   {
+    "text": "HOT BEDS",
+    "sub": "NIGHT SHIFT"
+   },
+   {
+    "text": "COOL BEDS",
+    "sub": "DAY SHIFT"
+   },
+   {
+    "text": "HOTEL LEANING"
+   },
+   {
+    "text": "THE KEY UNDER THE MAT"
+   },
+   {
+    "text": "HOTEL SIXTY-SIX & A HALF"
+   },
+   {
+    "text": "THE CLEAN MINER"
+   },
+   {
+    "text": "HOTEL CONTINENTAL",
+    "sub": "BREAKFAST ISN'T"
+   },
+   {
+    "text": "THE EXTRA BLANKET"
+   }
+  ]
+ },
+ {
+  "id": "names:joplin_dry",
+  "record": "building_names",
+  "towns": [
+   "joplin"
+  ],
+  "uses": [
+   "dry"
+  ],
+  "names": [
+   {
+    "text": "THE FIVE & DIMMER",
+    "brand": "five_and_dimmer"
+   },
+   {
+    "text": "CALICO & CO."
+   },
+   {
+    "text": "THE REMNANT"
+   },
+   {
+    "text": "SUNDAY HATS, MONDAY PRICES"
+   },
+   {
+    "text": "BUTTONS FOR THE COMPANY STORE",
+    "sub": "HALF PRICE"
+   },
+   {
+    "text": "PLAIN & PURL"
+   },
+   {
+    "text": "OVERALL SUCCESS",
+    "brand": "overalls"
+   },
+   {
+    "text": "THE LONG UNDERWEAR",
+    "sub": "SHORT ALSO"
+   },
+   {
+    "text": "GLOVES",
+    "sub": "BOTH HANDS"
+   },
+   {
+    "text": "GINGHAM STYLE SHOP"
+   },
+   {
+    "text": "APRON STRINGS"
+   },
+   {
+    "text": "THE WINTER COAT",
+    "sub": "SAME ONE"
+   },
+   {
+    "text": "THREADBARE'S",
+    "sub": "MR. THREADBARE"
+   },
+   {
+    "text": "FLANNEL & FOSTER"
+   },
+   {
+    "text": "HATS BY MOTHER"
+   },
+   {
+    "text": "PETTICOAT JUNCTURE"
+   },
+   {
+    "text": "LINENS",
+    "sub": "SEVENTH WEDDING FREE"
+   },
+   {
+    "text": "SOCKS",
+    "sub": "IN PAIRS IF POSSIBLE"
+   },
+   {
+    "text": "THE GOOD TABLECLOTH"
+   },
+   {
+    "text": "BLANKET STATEMENT"
+   },
+   {
+    "text": "BIG & TALL & OTTO"
+   },
+   {
+    "text": "OILCLOTH"
+   },
+   {
+    "text": "CURTAINS FOR YOU"
+   },
+   {
+    "text": "VELVET, ONCE"
+   }
+  ]
+ },
+ {
+  "id": "names:joplin_office",
+  "record": "building_names",
+  "towns": [
+   "joplin"
+  ],
+  "uses": [
+   "office"
+  ],
+  "names": [
+   {
+    "text": "COMMITTEE ABOUT THE HOLE",
+    "brand": "hole_committee"
+   },
+   {
+    "text": "HEART & HAND MATRIMONIAL",
+    "brand": "lonely_hearts"
+   },
+   {
+    "text": "PROVIDENCE & PRUDENCE",
+    "brand": "act_of_god"
+   },
+   {
+    "text": "PRIZE CONTEST CORP.",
+    "sub": "YOU LOST",
+    "brand": "prize_contest"
+   },
+   {
+    "text": "MINE SURVEYOR",
+    "sub": "THERE IS NO HOLE"
+   },
+   {
+    "text": "ASSAYER",
+    "sub": "IT'S ROCK"
+   },
+   {
+    "text": "CLODFELTER RE-ELECTION",
+    "brand": "mayor_boom"
+   },
+   {
+    "text": "PENNYWISE CHRISTMAS CLUB",
+    "brand": "penny_wise"
+   }
+  ]
+ },
+ {
+  "id": "names:joplin_shoes_barber",
+  "record": "building_names",
+  "towns": [
+   "joplin"
+  ],
+  "uses": [
+   "shoes",
+   "barber"
+  ],
+  "names": [
+   {
+    "text": "SHOE ENOUGH",
+    "brand": "shoe_enough"
+   },
+   {
+    "text": "STEEP STREET BOOTS"
+   },
+   {
+    "text": "UPHILL HEELS"
+   },
+   {
+    "text": "HOBNAIL & SON"
+   },
+   {
+    "text": "SWEENEY (NO RELATION)",
+    "brand": "sweeney_no"
+   },
+   {
+    "text": "LASTING IMPRESSIONS",
+    "brand": "permanent_wave"
+   },
+   {
+    "text": "SHORT BACK & ASIDES"
+   },
+   {
+    "text": "LAMP BLACK & LATHER"
+   }
+  ]
+ },
+ {
+  "id": "names:joplin_tailor_grocery_butcher",
+  "record": "building_names",
+  "towns": [
+   "joplin"
+  ],
+  "uses": [
+   "tailor",
+   "grocery",
+   "butcher"
+  ],
+  "names": [
+   {
+    "text": "BENZINE BROS.",
+    "sub": "CLEANING & FIREWORKS",
+    "brand": "hitch_hikers"
+   },
+   {
+    "text": "PATCHES"
+   },
+   {
+    "text": "THE SHINY ELBOW"
+   },
+   {
+    "text": "LOVETT BAKERY & PIES",
+    "sub": "IT IS BEEF",
+    "brand": "lovett_pies"
+   },
+   {
+    "text": "TWO SISTERS' PICKLES",
+    "brand": "sour_sister"
+   },
+   {
+    "text": "COMPANY SCRIP REFUSED",
+    "sub": "GROCERY"
+   },
+   {
+    "text": "POTATOES & POLITICS"
+   },
+   {
+    "text": "HEDWIG'S HAMS"
+   },
+   {
+    "text": "THE HONEST SAUSAGE"
+   }
+  ]
+ },
+ {
+  "id": "names:boise_city_parts",
+  "record": "building_names",
+  "towns": [
+   "boise_city"
+  ],
+  "uses": [
+   "parts"
+  ],
+  "names": [
+   {
+    "text": "P.P. & P.B. FREIGHT",
+    "sub": "BEYOND UNDER REVIEW",
+    "brand": "panhandle_dep"
+   },
+   {
+    "text": "TIRES",
+    "sub": "DIG HERE"
+   },
+   {
+    "text": "ONE WINDSCREEN"
+   },
+   {
+    "text": "AIR FILTERS",
+    "sub": "PLEASE"
+   },
+   {
+    "text": "THE BURIED PLOW"
+   },
+   {
+    "text": "PARTS",
+    "sub": "SAND REMOVED"
+   },
+   {
+    "text": "GOGGLES & GASKETS"
+   },
+   {
+    "text": "TRACTOR DOCTOR"
+   },
+   {
+    "text": "TRACTOR UNDERTAKER",
+    "sub": "SAME MAN"
+   },
+   {
+    "text": "WINDMILL PARTS",
+    "sub": "NO SHORTAGE"
+   },
+   {
+    "text": "WHEEL BEARINGS",
+    "sub": "PRE-GROUND"
+   },
+   {
+    "text": "THE LAST FAN BELT"
+   },
+   {
+    "text": "FENDERS FOUND"
+   },
+   {
+    "text": "JACKS",
+    "sub": "AND QUEENS UPSTAIRS"
+   },
+   {
+    "text": "PRICKETT WIRE",
+    "sub": "ONE FOOT SHOWING",
+    "brand": "barbwire_co"
+   },
+   {
+    "text": "BULLOCK & STEED",
+    "sub": "PAYMENTS HERE",
+    "brand": "easy_tractor"
+   },
+   {
+    "text": "RADIATORS",
+    "sub": "BRING WATER"
+   },
+   {
+    "text": "STARTS SOMETIMES"
+   }
+  ]
+ },
+ {
+  "id": "names:boise_city_office",
+  "record": "building_names",
+  "towns": [
+   "boise_city"
+  ],
+  "uses": [
+   "office"
+  ],
+  "names": [
+   {
+    "text": "CIMARRON COUNTY OPTIMIST",
+    "sub": "RAIN EXPECTED",
+    "brand": "boise_optimist"
+   },
+   {
+    "text": "REGRETFULLY YOURS, PRINTERS",
+    "brand": "regretfully"
+   },
+   {
+    "text": "HOMESTEAD, HEARTH & LIEN",
+    "brand": "home_and_dry"
+   },
+   {
+    "text": "FARMERS' REASONABLE HOPE",
+    "brand": "crop_hail"
+   },
+   {
+    "text": "RAIN CANNON",
+    "sub": "PAY FIRST",
+    "brand": "rain_maker"
+   },
+   {
+    "text": "LEAGUE FOR CONTINUED DROUGHT",
+    "brand": "dry_league"
+   },
+   {
+    "text": "FOLDING CHAIR TEMPLE NO. 1",
+    "brand": "folding_chair"
+   },
+   {
+    "text": "ABSTRACTS",
+    "sub": "VERY"
+   },
+   {
+    "text": "LAND OFFICE",
+    "sub": "PASSING THE WINDOW NOW"
+   },
+   {
+    "text": "NOTARY",
+    "sub": "WIPE THE STAMP"
+   },
+   {
+    "text": "RAILROAD TICKETS WEST"
+   },
+   {
+    "text": "RAILROAD TICKETS BACK"
+   },
+   {
+    "text": "ASSESSOR",
+    "sub": "NOBODY"
+   },
+   {
+    "text": "DUST-NO-MORE",
+    "sub": "A. G. BICKLE",
+    "brand": "dust_no_more"
+   },
+   {
+    "text": "SURVEYOR",
+    "sub": "IT MOVED"
+   }
+  ]
+ },
+ {
+  "id": "names:boise_city_barber",
+  "record": "building_names",
+  "towns": [
+   "boise_city"
+  ],
+  "uses": [
+   "barber"
+  ],
+  "names": [
+   {
+    "text": "SHAVE & SWEEP"
+   },
+   {
+    "text": "GRIT & RAZOR"
+   },
+   {
+    "text": "HAIRCUT",
+    "sub": "OR IS THAT DUST"
+   },
+   {
+    "text": "BARBER",
+    "sub": "SHAMPOO TWICE"
+   },
+   {
+    "text": "THE WIND PARTED IT"
+   },
+   {
+    "text": "TOWELS",
+    "sub": "BROWN ONLY"
+   },
+   {
+    "text": "NO CUTTING IN STORMS"
+   }
+  ]
+ },
+ {
+  "id": "names:boise_city_grocery_general_feed",
+  "record": "building_names",
+  "towns": [
+   "boise_city"
+  ],
+  "uses": [
+   "grocery",
+   "general",
+   "feed"
+  ],
+  "names": [
+   {
+    "text": "NOAH & CO. UMBRELLAS",
+    "sub": "ANY DAY NOW",
+    "brand": "noah_umbrellas"
+   },
+   {
+    "text": "TINS ONLY",
+    "sub": "WE LEARNED"
+   },
+   {
+    "text": "THE COVERED BARREL"
+   },
+   {
+    "text": "BEANS & SO ON"
+   },
+   {
+    "text": "EGGS",
+    "sub": "NO COMMENT FROM HENS"
+   },
+   {
+    "text": "DRY LAND DOCTOR",
+    "sub": "SEED",
+    "brand": "hope_seed"
+   },
+   {
+    "text": "FEED",
+    "sub": "WHILE IT LASTS"
+   },
+   {
+    "text": "THISTLE HAY",
+    "sub": "COWS DISAGREE"
+   },
+   {
+    "text": "HOPE & OATS"
+   }
+  ]
+ },
+ {
+  "id": "names:boise_city_cafe_pool_hardware",
+  "record": "building_names",
+  "towns": [
+   "boise_city"
+  ],
+  "uses": [
+   "cafe",
+   "pool",
+   "hardware"
+  ],
+  "names": [
+   {
+    "text": "THE GRIT CAFE",
+    "sub": "PLATES FACE DOWN",
+    "brand": "dust_diner"
+   },
+   {
+    "text": "LID ON COFFEE"
+   },
+   {
+    "text": "THE CLOTH-COVERED PIE"
+   },
+   {
+    "text": "TOPSOILS CLUBROOM",
+    "sub": "AWAY",
+    "brand": "topsoils"
+   },
+   {
+    "text": "THE DRIFTING CUE"
+   },
+   {
+    "text": "EIGHT BALL",
+    "sub": "BROWN"
+   },
+   {
+    "text": "SHOVELS"
+   },
+   {
+    "text": "WET SHEET & NAIL",
+    "sub": "HARDWARE"
+   }
+  ]
+ },
+ {
+  "id": "names:gibsland_feed",
+  "record": "building_names",
+  "towns": [
+   "gibsland"
+  ],
+  "uses": [
+   "feed"
+  ],
+  "names": [
+   {
+    "text": "CYPRESS KNEES BOARDING",
+    "sub": "& FEED",
+    "brand": "bayou_rest"
+   },
+   {
+    "text": "MOSS & MEAL"
+   },
+   {
+    "text": "THE PORCH",
+    "sub": "FEED SOLD INSIDE"
+   },
+   {
+    "text": "EASY-OUT TOWING",
+    "sub": "& MULE FEED",
+    "brand": "tolliver_bait"
+   },
+   {
+    "text": "CHICKENS",
+    "sub": "ACQUAINTED"
+   },
+   {
+    "text": "THE GATE POST"
+   },
+   {
+    "text": "CRAWFISH & CORN"
+   },
+   {
+    "text": "BOAT, BAIT & BALE"
+   },
+   {
+    "text": "HOG HEAVEN FEEDS"
+   },
+   {
+    "text": "LIARS' PORCH",
+    "sub": "BAIT",
+    "brand": "liars_club"
+   },
+   {
+    "text": "THIBAUT FEED"
+   },
+   {
+    "text": "THE OTHER THIBAUT",
+    "sub": "FEED"
+   },
+   {
+    "text": "GULLIBLE LURES",
+    "brand": "fishing_lure"
+   },
+   {
+    "text": "COW CANDY"
+   },
+   {
+    "text": "PINE KNOT FEED & NEWS"
+   },
+   {
+    "text": "ROOSTER'S EXCUSE"
+   }
+  ]
+ },
+ {
+  "id": "names:gibsland_cafe_dry",
+  "record": "building_names",
+  "towns": [
+   "gibsland"
+  ],
+  "uses": [
+   "cafe",
+   "dry"
+  ],
+  "names": [
+   {
+    "text": "THE TAIL END",
+    "sub": "ASK AFTER",
+    "brand": "gator_grill"
+   },
+   {
+    "text": "SUPPER AT SOMEBODY'S"
+   },
+   {
+    "text": "PIE & PARTICULARS"
+   },
+   {
+    "text": "HATS",
+    "sub": "THREE LADIES PASSED"
+   },
+   {
+    "text": "THE SUNDAY GLOVE"
+   },
+   {
+    "text": "MOURNING & MORNING WEAR"
+   },
+   {
+    "text": "CALICO & CONVERSATION"
+   }
+  ]
+ },
+ {
+  "id": "names:gibsland_grocery_parts",
+  "record": "building_names",
+  "towns": [
+   "gibsland"
+  ],
+  "uses": [
+   "grocery",
+   "parts"
+  ],
+  "names": [
+   {
+    "text": "PARISH PANTRY"
+   },
+   {
+    "text": "DUPREE'S DRY GOODS & UPPERS"
+   },
+   {
+    "text": "ICE, SHINE NOT"
+   },
+   {
+    "text": "TIRES",
+    "sub": "& PIROGUES"
+   },
+   {
+    "text": "HALF A TRUCK"
+   },
+   {
+    "text": "MUD CHAINS"
+   }
+  ]
+ },
+ {
+  "id": "names:kilgore_hardware",
+  "record": "building_names",
+  "towns": [
+   "kilgore"
+  ],
+  "uses": [
+   "hardware"
+  ],
+  "names": [
+   {
+    "text": "SEEP & SONS",
+    "sub": "IF IT ROLLS",
+    "brand": "seep_and_sons"
+   },
+   {
+    "text": "NITRO BOB",
+    "sub": "STAND BACK",
+    "brand": "soup_to_nuts"
+   },
+   {
+    "text": "PIPE"
+   },
+   {
+    "text": "BENT PIPE",
+    "sub": "NO QUESTIONS",
+    "brand": "gusher_every_day"
+   },
+   {
+    "text": "DRILL BITS & PIECES"
+   },
+   {
+    "text": "THE DOODLEBUG",
+    "sub": "FINDS OIL"
+   },
+   {
+    "text": "BOOT SCRAPERS"
+   },
+   {
+    "text": "ROUGHNECK SUPPLY"
+   },
+   {
+    "text": "WHALE-SIZE WRENCHES"
+   },
+   {
+    "text": "MUD",
+    "sub": "BUYING"
+   },
+   {
+    "text": "MUD",
+    "sub": "SELLING"
+   },
+   {
+    "text": "CHAINS & TONGS"
+   }
+  ]
+ },
+ {
+  "id": "names:kilgore_hotel",
+  "record": "building_names",
+  "towns": [
+   "kilgore"
+  ],
+  "uses": [
+   "hotel"
+  ],
+  "names": [
+   {
+    "text": "HOTEL GUSHER",
+    "sub": "RUNNING MUD",
+    "brand": "derrick_arms"
+   },
+   {
+    "text": "COTS"
+   },
+   {
+    "text": "CHAIRS TO SLEEP IN",
+    "sub": "40c"
+   },
+   {
+    "text": "TENT NO. 6 ANNEX"
+   },
+   {
+    "text": "THE BOOM & BOARD"
+   },
+   {
+    "text": "HOTEL OVERNIGHT MILLIONAIRE"
+   },
+   {
+    "text": "HOTEL MORNING AFTER"
+   }
+  ]
+ },
+ {
+  "id": "names:kilgore_cafe",
+  "record": "building_names",
+  "towns": [
+   "kilgore"
+  ],
+  "uses": [
+   "cafe"
+  ],
+  "names": [
+   {
+    "text": "THE THREE SHIFTS",
+    "sub": "STILL WARM",
+    "brand": "boomtown_beds"
+   },
+   {
+    "text": "CRUDE CAFE"
+   },
+   {
+    "text": "THE HAMBURGER WELL"
+   },
+   {
+    "text": "EAT FAST"
+   },
+   {
+    "text": "STEAK BY THE BARREL"
+   },
+   {
+    "text": "BLACK GOLD",
+    "sub": "COFFEE"
+   },
+   {
+    "text": "ONE MORE FOOT-LONG"
+   }
+  ]
+ },
+ {
+  "id": "names:kilgore_bar_grocery",
+  "record": "building_names",
+  "towns": [
+   "kilgore"
+  ],
+  "uses": [
+   "bar",
+   "grocery"
+  ],
+  "names": [
+   {
+    "text": "THE WILDCAT'S MILK"
+   },
+   {
+    "text": "HOPEFUL HANK'S",
+    "brand": "duster_number_four"
+   },
+   {
+    "text": "THE DEEP HOLE"
+   },
+   {
+    "text": "DERRICK'S",
+    "sub": "DERRICK, PROP."
+   },
+   {
+    "text": "BEANS $1",
+    "sub": "BOOM PRICES"
+   },
+   {
+    "text": "WATER 10c, OIL FREE"
+   },
+   {
+    "text": "EGGS LIKE GOLD"
+   }
+  ]
+ },
+ {
+  "id": "names:kilgore_tailor_dry_pool",
+  "record": "building_names",
+  "towns": [
+   "kilgore"
+  ],
+  "uses": [
+   "tailor",
+   "dry",
+   "pool"
+  ],
+  "names": [
+   {
+    "text": "MARATHON HALL",
+    "sub": "STILL DANCING",
+    "brand": "marathon_joy"
+   },
+   {
+    "text": "WHITE SHIRTS",
+    "sub": "OPTIMISTS"
+   },
+   {
+    "text": "SILK HATS, MUDDY BOOTS"
+   },
+   {
+    "text": "THE SLANT",
+    "sub": "SO IS THE TABLE",
+    "brand": "kilgore_slants"
+   },
+   {
+    "text": "LADIES' WEAR",
+    "sub": "ONE LADY"
+   },
+   {
+    "text": "SUITS FOR NEW MILLIONAIRES"
+   },
+   {
+    "text": "SUITS BOUGHT BACK"
+   }
+  ]
+ },
+ {
+  "id": "names:grapevine_parts",
+  "record": "building_names",
+  "towns": [
+   "grapevine"
+  ],
+  "uses": [
+   "parts"
+  ],
+  "names": [
+   {
+    "text": "WHITE MULE",
+    "sub": "STAND ASIDE",
+    "brand": "white_mule_gas"
+   },
+   {
+    "text": "VINE STREET TIRE"
+   },
+   {
+    "text": "THE ONLY PUMP"
+   },
+   {
+    "text": "HOOD UP"
+   },
+   {
+    "text": "FARM TRUCK HOSPITAL"
+   },
+   {
+    "text": "HEARD IT RATTLE"
+   },
+   {
+    "text": "THE GRAPEVINE CARBURETOR"
+   }
+  ]
+ },
+ {
+  "id": "names:grapevine_barber_office",
+  "record": "building_names",
+  "towns": [
+   "grapevine"
+  ],
+  "uses": [
+   "barber",
+   "office"
+  ],
+  "names": [
+   {
+    "text": "HE TOLD ME",
+    "sub": "BARBER"
+   },
+   {
+    "text": "SHE TOLD HIM",
+    "sub": "BEAUTY & BARBER"
+   },
+   {
+    "text": "HAIR SAY"
+   },
+   {
+    "text": "THE GRAPEVINE GRAPEVINE",
+    "brand": "grapevine_whisper"
+   },
+   {
+    "text": "NOTARY",
+    "sub": "I WON'T TELL"
+   },
+   {
+    "text": "EXCHANGE",
+    "sub": "ELEVEN EARS",
+    "brand": "party_line"
+   }
+  ]
+ },
+ {
+  "id": "names:grapevine_grocery_general",
+  "record": "building_names",
+  "towns": [
+   "grapevine"
+  ],
+  "uses": [
+   "grocery",
+   "general"
+  ],
+  "names": [
+   {
+    "text": "SOUR GRAPES GROCERY"
+   },
+   {
+    "text": "THE GOSSIP COUNTER"
+   },
+   {
+    "text": "RAISIN HOPES"
+   }
+  ]
+ },
+ {
+  "id": "names:stringtown_barber_parts",
+  "record": "building_names",
+  "towns": [
+   "stringtown"
+  ],
+  "uses": [
+   "barber",
+   "parts"
+  ],
+  "names": [
+   {
+    "text": "STRINGTOWN STUBBLE"
+   },
+   {
+    "text": "CLIPPED"
+   },
+   {
+    "text": "SHAVE BEFORE COURT"
+   },
+   {
+    "text": "SHERIFF RUDGE",
+    "sub": "VOTE HERE",
+    "brand": "sheriff_rudge"
+   },
+   {
+    "text": "EVENTUALLY GARAGE"
+   },
+   {
+    "text": "WAIT FOR THE TRAIN TIRES"
+   }
+  ]
+ },
+ {
+  "id": "names:stringtown_cafe",
+  "record": "building_names",
+  "towns": [
+   "stringtown"
+  ],
+  "uses": [
+   "cafe"
+  ],
+  "names": [
+   {
+    "text": "THE EVENTUALLY CAFE",
+    "sub": "IT'S COMING",
+    "brand": "eventually_cafe"
+   }
+  ]
+ },
+ {
+  "id": "names:country_warehouse",
+  "record": "building_names",
+  "towns": [
+   "country"
+  ],
+  "uses": [
+   "warehouse"
+  ],
+  "names": [
+   {
+    "text": "BALES",
+    "sub": "SLEEPER INSIDE, KNOCK"
+   },
+   {
+    "text": "COTTON",
+    "sub": "PICKED BY SOMEBODY"
+   },
+   {
+    "text": "SEED CAKE"
+   },
+   {
+    "text": "SPARE GIN"
+   },
+   {
+    "text": "ICE",
+    "sub": "HURRY"
+   },
+   {
+    "text": "TURPENTINE"
+   },
+   {
+    "text": "PEANUTS",
+    "sub": "GUARDED"
+   },
+   {
+    "text": "HIDES",
+    "sub": "UPWIND"
+   },
+   {
+    "text": "WHEAT 1931",
+    "sub": "OFFERS"
+   },
+   {
+    "text": "EMPTY"
+   }
+  ]
+ },
+ {
+  "id": "names:country_office",
+  "record": "building_names",
+  "towns": [
+   "country"
+  ],
+  "uses": [
+   "office"
+  ],
+  "names": [
+   {
+    "text": "WEIGHMASTER",
+    "sub": "I SAW YOUR FOOT"
+   },
+   {
+    "text": "TOLL",
+    "sub": "OR TALK"
+   },
+   {
+    "text": "LAND AGENT",
+    "sub": "BY THE OCEAN",
+    "brand": "sunny_sands"
+   }
+  ]
+ },
+ {
+  "id": "names:country_airfield_garage_church",
+  "record": "building_names",
+  "towns": [
+   "country"
+  ],
+  "uses": [
+   "airfield",
+   "garage",
+   "church"
+  ],
+  "names": [
+   {
+    "text": "UP-AND-DOWN AIR SERVICE",
+    "sub": "BOTH",
+    "brand": "air_mail"
+   },
+   {
+    "text": "PARACHUTES",
+    "sub": "NEVER RETURNED"
+   },
+   {
+    "text": "MULE & MOTOR"
+   },
+   {
+    "text": "PLAIN AND PATIENT MEETING",
+    "brand": "quiet_friends"
+   },
+   {
+    "text": "SHOAL CREEK IMMERSION",
+    "sub": "ALL THE WAY",
+    "brand": "river_baptizers"
+   },
+   {
+    "text": "WINDSOCKS",
+    "sub": "SINGLES"
+   }
+  ]
+ },
+ {
+  "id": "names:all_shed",
+  "record": "building_names",
+  "towns": [
+   "all"
+  ],
+  "uses": [
+   "shed"
+  ],
+  "names": [
+   {
+    "text": "KEEP OUT",
+    "sub": "DOG THINKS IT IS HIS"
+   },
+   {
+    "text": "TOOLS",
+    "sub": "LENT TO WALTER"
+   },
+   {
+    "text": "KEEP OUT",
+    "sub": "THAT MEANS HENRY"
+   },
+   {
+    "text": "BEES"
+   },
+   {
+    "text": "NOT BEES"
+   },
+   {
+    "text": "HENS",
+    "sub": "14"
+   },
+   {
+    "text": "HENS",
+    "sub": "13 (FOX)"
+   },
+   {
+    "text": "PAINT",
+    "sub": "WET SINCE 1929"
+   },
+   {
+    "text": "HIS"
+   },
+   {
+    "text": "HERS",
+    "sub": "LOCKED"
+   },
+   {
+    "text": "COAL",
+    "sub": "HA"
+   },
+   {
+    "text": "RABBITS",
+    "sub": "MORE LATER"
+   },
+   {
+    "text": "NOTHING WORTH IT IN HERE"
+   },
+   {
+    "text": "IT IS JUST A SHED"
+   },
+   {
+    "text": "BOAT",
+    "sub": "NO RIVER"
+   },
+   {
+    "text": "BAND PRACTICE"
+   },
+   {
+    "text": "GOAT",
+    "sub": "LATCH IT, HE CAN COUNT"
+   },
+   {
+    "text": "ODDS"
+   },
+   {
+    "text": "ENDS"
+   },
+   {
+    "text": "WORKSHOP",
+    "sub": "HE IS NAPPING"
+   },
+   {
+    "text": "WASHING",
+    "sub": "TUESDAYS"
+   },
+   {
+    "text": "ONIONS & ACCORDION"
+   },
+   {
+    "text": "CHURCH FANS, WINTER"
+   },
+   {
+    "text": "A FORD, SOME DAY"
+   },
+   {
+    "text": "NAILS, STRAIGHT"
+   },
+   {
+    "text": "NAILS, NOT"
+   },
+   {
+    "text": "FATHER'S INVENTIONS",
+    "sub": "STAND CLEAR"
+   },
+   {
+    "text": "LUMBER FOR A PORCH",
+    "sub": "1928"
+   },
+   {
+    "text": "WE KNOW IT LEANS"
+   },
+   {
+    "text": "PIGEONS",
+    "sub": "RACING"
+   },
+   {
+    "text": "PIGEONS",
+    "sub": "LOSERS"
+   },
+   {
+    "text": "DO NOT OPEN",
+    "sub": "PICKLES"
+   },
+   {
+    "text": "MOONFLOWERS"
+   },
+   {
+    "text": "KINDLING",
+    "sub": "WAS A PIANO"
+   },
+   {
+    "text": "IRON",
+    "sub": "TULLY KEEP OFF"
+   },
+   {
+    "text": "ELECTION SIGNS",
+    "sub": "BOTH SIDES"
+   },
+   {
+    "text": "HAY, UNSLEPT IN"
+   },
+   {
+    "text": "ICE CREAM CHURN",
+    "sub": "SHARE"
+   },
+   {
+    "text": "EMPTY JARS, HONEST"
+   },
+   {
+    "text": "THE LODGE POLE"
+   },
+   {
+    "text": "OUR OTHER ROOM"
+   },
+   {
+    "text": "HE SAID HE'D FIX IT"
+   },
+   {
+    "text": "HE FIXED IT"
+   },
+   {
+    "text": "SPARE GATE"
+   },
+   {
+    "text": "SEED POTATOES",
+    "sub": "COUNTED"
+   },
+   {
+    "text": "SOMEBODY'S TUBA"
+   },
+   {
+    "text": "SLEDS"
+   },
+   {
+    "text": "GHOST",
+    "sub": "SO SHE SAYS"
+   },
+   {
+    "text": "LADDER",
+    "sub": "RETURN IT, OTIS"
+   },
+   {
+    "text": "HARNESS, NO HORSE"
+   },
+   {
+    "text": "TOMATOES, ALLEGEDLY"
+   },
+   {
+    "text": "CHRISTMAS",
+    "sub": "DO NOT LOOK"
+   },
+   {
+    "text": "MOTHER'S TRUNKS"
+   },
+   {
+    "text": "TWO CATS & A SHOVEL"
+   },
+   {
+    "text": "NEARLY A GARAGE"
+   },
+   {
+    "text": "LEAK",
+    "sub": "BRING BUCKET"
+   },
+   {
+    "text": "KITES"
+   },
+   {
+    "text": "LANTERNS"
+   },
+   {
+    "text": "PUMP",
+    "sub": "PRIME IT, PRAY"
+   },
+   {
+    "text": "SQUIRREL'S SHED"
+   },
+   {
+    "text": "BROOMS"
+   },
+   {
+    "text": "ASHES"
+   },
+   {
+    "text": "BUTTER",
+    "sub": "CLOSE DOOR"
+   },
+   {
+    "text": "TURNIPS",
+    "sub": "TAKE SOME"
+   },
+   {
+    "text": "NO TURNIPS LEFT, THANK YOU"
+   },
+   {
+    "text": "ANVIL",
+    "sub": "GOOD LUCK"
+   },
+   {
+    "text": "COOL ROOM",
+    "sub": "IT ISN'T"
+   },
+   {
+    "text": "WAGON, WIDOWED"
+   },
+   {
+    "text": "THE GOOD CHAIR"
+   },
+   {
+    "text": "FISHING",
+    "sub": "GONE"
+   },
+   {
+    "text": "CORN",
+    "sub": "THE EATING KIND"
+   },
+   {
+    "text": "QUIET PLEASE",
+    "sub": "HEN SITTING"
+   },
+   {
+    "text": "OLD SIGNS"
+   },
+   {
+    "text": "WHO TOOK THE SAW"
+   },
+   {
+    "text": "SAW",
+    "sub": "I TOOK IT, LOVE, MOTHER"
+   },
+   {
+    "text": "STILL",
+    "sub": "(LIFE, WITH FRUIT)"
+   }
+  ]
+ },
+ {
+  "id": "names:all_privy",
+  "record": "building_names",
+  "towns": [
+   "all"
+  ],
+  "uses": [
+   "privy"
+  ],
+  "names": [
+   {
+    "text": "CONGRESS"
+   },
+   {
+    "text": "SENATE CHAMBER"
+   },
+   {
+    "text": "THE LIBRARY"
+   },
+   {
+    "text": "THE STOCK EXCHANGE"
+   },
+   {
+    "text": "ROOM WITH BATH",
+    "sub": "NO BATH"
+   },
+   {
+    "text": "HOTEL REPOSE"
+   },
+   {
+    "text": "COUNTY SEAT NO. 2"
+   },
+   {
+    "text": "READING ROOM",
+    "sub": "CATALOGUE ONLY"
+   },
+   {
+    "text": "THE THRONE OF SPAIN"
+   },
+   {
+    "text": "OCCUPIED",
+    "sub": "BY WASPS"
+   },
+   {
+    "text": "HEAD OFFICE"
+   },
+   {
+    "text": "THE SECOND MORTGAGE"
+   },
+   {
+    "text": "WHISTLE IF YOU MUST"
+   },
+   {
+    "text": "SOLO FLIGHTS"
+   },
+   {
+    "text": "BOARD MEETING"
+   },
+   {
+    "text": "THE ONE WARM SEAT"
+   },
+   {
+    "text": "THE COLD TRUTH"
+   },
+   {
+    "text": "DEPOSITS ONLY"
+   },
+   {
+    "text": "PLEASE CLOSE LID",
+    "sub": "GOAT"
+   },
+   {
+    "text": "MOONLIGHT SERENADE"
+   },
+   {
+    "text": "KNOCK, FRIEND"
+   },
+   {
+    "text": "HALF WAY HOUSE"
+   },
+   {
+    "text": "THE LONG RUN"
+   },
+   {
+    "text": "GONE THINKING"
+   }
+  ]
+ },
+ {
+  "id": "names:households",
+  "record": "households",
+  "surnames": [
+   "Abernathy",
+   "Akin",
+   "Alcorn",
+   "Applewhite",
+   "Arbuckle",
+   "Ashlock",
+   "Babcock",
+   "Ballew",
+   "Barksdale",
+   "Beasley",
+   "Bigelow",
+   "Birdsong",
+   "Blackstock",
+   "Blankenship",
+   "Boatwright",
+   "Bodine",
+   "Bohannon",
+   "Braswell",
+   "Breedlove",
+   "Bridwell",
+   "Buckalew",
+   "Bullard",
+   "Burkhalter",
+   "Butterworth",
+   "Calloway",
+   "Cantrell",
+   "Cardwell",
+   "Castleberry",
+   "Chisum",
+   "Clinkscales",
+   "Cobb",
+   "Coffey",
+   "Colquitt",
+   "Copeland",
+   "Crabtree",
+   "Crenshaw",
+   "Culpepper",
+   "Daggett",
+   "Dalrymple",
+   "Darby",
+   "Deadmon",
+   "Dilbeck",
+   "Doggett",
+   "Drinkwater",
+   "Duckworth",
+   "Dupree",
+   "Eastep",
+   "Eubanks",
+   "Fairchild",
+   "Fassbender",
+   "Featherston",
+   "Fikes",
+   "Fincher",
+   "Flowers",
+   "Fogleman",
+   "Fuqua",
+   "Gaither",
+   "Gandy",
+   "Gentry",
+   "Gillespie",
+   "Goforth",
+   "Goodlett",
+   "Goolsby",
+   "Grubbs",
+   "Gunter",
+   "Hackney",
+   "Halfacre",
+   "Hambrick",
+   "Hargis",
+   "Hatfield",
+   "Heffelfinger",
+   "Higginbotham",
+   "Hightower",
+   "Hogg",
+   "Honeycutt",
+   "Huckaby",
+   "Hudspeth",
+   "Isbell",
+   "Jernigan",
+   "Jolly",
+   "Kettle",
+   "Killebrew",
+   "Kirkendall",
+   "Ladd",
+   "Lamkin",
+   "Ledbetter",
+   "Liggett",
+   "Littlejohn",
+   "Livesay",
+   "Lovelady",
+   "Lyday",
+   "Maddux",
+   "Makepeace",
+   "Mapes",
+   "Mayhew",
+   "McAnally",
+   "McSwain",
+   "Merriman",
+   "Moody",
+   "Mullinax",
+   "Musgrove",
+   "Neatherlin",
+   "Nettles",
+   "Oglesby",
+   "Outlaw",
+   "Overstreet",
+   "Pannell",
+   "Parrish",
+   "Peavy",
+   "Peebles",
+   "Pennypacker",
+   "Pettigrew",
+   "Phipps",
+   "Pickle",
+   "Pinkston",
+   "Plunkett",
+   "Poindexter",
+   "Popejoy",
+   "Prather",
+   "Puckett",
+   "Quattlebaum",
+   "Quick",
+   "Rainwater",
+   "Raspberry",
+   "Redfearn",
+   "Rhodes",
+   "Ricketts",
+   "Roebuck",
+   "Rosenquist",
+   "Rucker",
+   "Sandifer",
+   "Scoggins",
+   "Seagraves",
+   "Shackelford",
+   "Shoemake",
+   "Skaggs",
+   "Smallwood",
+   "Snodgrass",
+   "Spradlin",
+   "Stallcup",
+   "Standifer",
+   "Starnes",
+   "Stillwell",
+   "Strickland",
+   "Stringfellow",
+   "Sudduth",
+   "Swearingen",
+   "Swindle",
+   "Tackett",
+   "Teagarden",
+   "Thigpen",
+   "Threadgill",
+   "Tidwell",
+   "Toliver",
+   "Treadaway",
+   "Trickett",
+   "Turnipseed",
+   "Twitty",
+   "Umphress",
+   "Upchurch",
+   "Vandergriff",
+   "Vickery",
+   "Waddell",
+   "Wagstaff",
+   "Weatherford",
+   "Whisenhunt",
+   "Whitfield",
+   "Wigginton",
+   "Winkle",
+   "Witherspoon",
+   "Womack",
+   "Yancey",
+   "Yarbrough",
+   "Younger",
+   "Zachary",
+   "Zimmerhanzel"
+  ],
+  "gates": [
+   "BEWARE OF DOG. (He is shy.)",
+   "NO SALESMEN. NO PREACHERS. EGGS 15c.",
+   "COME IN, IT'S OPEN. IT WON'T SHUT.",
+   "WE GAVE. TWICE.",
+   "THE DOG IS FINE. BEWARE OF ESTHER.",
+   "PIANO LESSONS. PIANO FOR SALE.",
+   "WIPE FEET. BOTH.",
+   "SWEET CORN. TAKE WHAT YOU NEED, LEAVE WHAT YOU HAVE.",
+   "NOT THE HOUSE YOU WANT. HE IS NEXT DOOR.",
+   "HE IS NOT HERE. NEXT DOOR.",
+   "WE ARE BOTH NEXT DOOR.",
+   "KNOCK LOUD. GRANDPA. NOT DEAF, PROUD.",
+   "IRONING. ADVICE.",
+   "FORTUNES TOLD, FENCES MENDED.",
+   "IF YOU ARE FROM THE BANK, THE GATE STICKS.",
+   "IF YOU ARE FROM THE CHURCH, SO DID WE.",
+   "QUILTS. ASK TO SEE THE GOOD ONE.",
+   "THIS HOUSE PROTECTED BY A SIGN.",
+   "PUPPIES. PLEASE.",
+   "ROOM TO LET. SINGS IN BATH: 10c OFF.",
+   "TEETOTAL HOUSEHOLD. BACK STEPS FOR DELIVERIES.",
+   "ROSES. LOOK ALL YOU LIKE.",
+   "HAIRCUTS BY A MAN WHO SHEARED SHEEP.",
+   "TUBA LESSONS. SORRY.",
+   "WELCOME. WE MEAN IT ABOUT THE FEET.",
+   "HONK IF YOU ARE THE ICE MAN. DON'T IF YOU'RE NOT.",
+   "VACANCY AT TABLE, SUNDAYS.",
+   "WASHING TAKEN IN. STORIES ALSO.",
+   "GONE FISHING. SO HAS THE BOSS. SAME BOAT.",
+   "RETURNED BOOKS HERE. ESPECIALLY YOU, MR. PLUNKETT.",
+   "NOTICE: ROOSTER IS WRONG ABOUT THE TIME.",
+   "SHOES HEELED, HATS TURNED, HUSBANDS FED.",
+   "OUR BOY MADE THIS SIGN.",
+   "OUR OTHER BOY MADE THIS ONE BETTER.",
+   "MIND THE STEP. WE NEVER GOT ROUND TO IT.",
+   "THERE IS NO STEP.",
+   "SOUP AT FIVE. BRING A SPOON AND ONE THING.",
+   "NO VACU-MAID.",
+   "HE WHO SLAMS THIS GATE PAINTS THIS GATE.",
+   "PAINTED BY OTIS."
+  ]
  },
  {
   "id": "church_board:sc_back",
@@ -9237,7 +13813,7 @@
   "at": [
    "bayou_camp"
   ],
-  "why": "Remy says it is only a name. Remy has nine."
+  "why": "Remy says it is only a name. Remy wears boots."
  },
  {
   "id": "place_name:pt_kiss",
@@ -9335,7 +13911,7 @@
   "kind": "ranch",
   "name": "Wrong Turn Ranch",
   "at": [
-   "grapevine_road"
+   "grapevine_store"
   ],
   "why": "They meant to go to Oregon."
  },
@@ -11775,7 +16351,7 @@
   "id": "running:second_largest",
   "record": "running",
   "title": "Second Largest",
-  "about": "Two men, two balls, two miles, no women in the matter at all.",
+  "about": "Two men, two balls, and two miles of road between them.",
   "steps": [
    {
     "when": {},
@@ -12271,7 +16847,7 @@
     "at": [
      "dallas_garage"
     ],
-    "text": "I NEVER TOUCHED AUNT RHODA'S BUICK / HE NEVER SAID IT WAS A BUICK"
+    "text": "I NEVER TOUCHED AUNT RHODA'S MORTIMER / HE NEVER SAID IT WAS A MORTIMER"
    },
    {
     "when": {
@@ -12327,7 +16903,7 @@
     "at": [
      "stringtown_dance"
     ],
-    "text": "SO DO MY KNEES / SAID MR. BECK / HE OILED THE STAIR / SHE KISSED HIS CHEEK"
+    "text": "SO DO MY KNEES / SAID MR. BECK / HE OILED THE STAIR / SHE KISSED HIS NECK"
    },
    {
     "when": {
@@ -12691,6 +17267,62 @@
      "enid_armory"
     ],
     "text": "(At a field gate, hand-lettered:) YES IT IS REAL. YOU MAY TOUCH ONE."
+   }
+  ]
+ },
+ {
+  "id": "running:whistling",
+  "record": "running",
+  "title": "Please Don't",
+  "about": "Miss Thurlow's one-woman society against whistling, and the man who whistles at every plate.",
+  "steps": [
+   {
+    "when": {},
+    "surface": "enamel",
+    "at": [
+     "all_towns"
+    ],
+    "text": "AMERICAN SOCIETY FOR THE PREVENTION OF WHISTLING. PLEASE DON'T."
+   },
+   {
+    "when": {
+     "from": "1932-10"
+    },
+    "surface": "enamel",
+    "at": [
+     "all_towns"
+    ],
+    "text": "PLEASE DON'T. (Chalk: a bar of music.)"
+   },
+   {
+    "when": {
+     "from": "1933-04"
+    },
+    "surface": "enamel",
+    "at": [
+     "all_towns"
+    ],
+    "text": "PLEASE DON'T. THIS MEANS YOU, WITH THE BROWN HAT."
+   },
+   {
+    "when": {
+     "from": "1933-10"
+    },
+    "surface": "enamel",
+    "at": [
+     "all_towns"
+    ],
+    "text": "IF YOU MUST, IT IS A B FLAT."
+   },
+   {
+    "when": {
+     "from": "1934-04"
+    },
+    "surface": "enamel",
+    "at": [
+     "all_towns"
+    ],
+    "text": "SOCIETY FOR THE IMPROVEMENT OF WHISTLING. L. Thurlow, soprano. A. Hatt, brown hat."
    }
   ]
  },

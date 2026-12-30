@@ -60,16 +60,16 @@ def outfit(D, size=1024, ao=True):
     for h in D.get('hair', []): H_.append(hair.grow(D, R, h, name='hair' if h[0] != 'beard' else 'beard', col=h[2] if len(h) > 2 else None))
     J = None
     if D.get('hat'): hfn, hkw, hspec = D['hat'][:3]; J = getattr(hats, hfn)(**hkw); JP = hats.fit(J, R); H_ = hats.tuck(D, R, H_, J)
-    f, u, l = islands(); skinF = f[np.isin(l, (0, 2, 4, 5, 7, 8))]; bN = vnormals(p.co, f); bt = Tree(p.co, skinF); blt = Tree(p.co, f[np.isin(l, (0, 2, 4, 7))]); worn = []; out = []
+    f, u, l = islands(); skinF = f[np.isin(l, (0, 2, 4, 5, 7, 8))]; bN = vnormals(p.co, f); bt = Tree(p.co, skinF); blt = Tree(p.co, f[np.isin(l, (0, 2, 4, 7)) | (np.isin(l, (5, 8)) & (p.co[f][:, :, 2].min(1) > .095 * p.height / 1.75))]); worn = []; out = []
     for g in D.get('wear', []):
         fn, kw, specs = g[:3]; opt = g[3] if len(g) > 3 else {}; G = getattr(gm if hasattr(gm, fn) else sh, fn)(**kw); B = ref(G.sex); under = [(t, n) for _, _, t, n, _, _, f_ in worn if not opt.get('free') and f_ != 'shoes']; X = G.P + G.M @ (p.co - B.p.co)
-        X = dress(G, B, p, (blt if fn != 'shoes' else bt, bN), opt.get('gap', .003 if fn != 'shoes' else -.05), under if fn != 'shoes' else ())
+        X = dress(G, B, p, (blt if fn != 'shoes' else bt, bN), opt.get('gap', .003 if fn != 'shoes' else -.05), under if fn != 'shoes' else (), .20 if kw.get('kind') in ('coat', 'lab', 'tails') or fn == 'apron' else .06)
         if opt.get('tuck'): zt = p.bones['spine'][1][2] + (B.waist - B.pl['spine'][2]) + .02; fi, w, c, d = bt.near(X, .2); n = nrm((bN[bt.T[fi]] * w[..., None]).sum(1)); k = ss(zt + .03, zt - .01, X[:, 2]) * (np.abs(X[:, 0]) < .26); X = mix(X, c + n * .003, k[:, None])
         sho = [w[2] for w in worn if w[6] == 'shoes']
         if fn in ('trousers', 'overalls') and sho and not opt.get('boots'): X = rest_on(X, G, sho[0])
         worn.append((g, G, Tree(X, G.F), vnormals(X, G.F), X, opt, fn))
     for k, (g, G, t, N, X, opt, fn) in enumerate(worn): # what lies under later layers goes
-        later = [w[2] for w in worn[k + 1:] if w[6] not in ('shoes', 'suspenders', 'gunbelt')]; hid = _hidden(X, N, later, .05) if later and fn != 'shoes' else np.zeros(len(X), bool); keep = _keep(G.F, hid, len(X)) if hid.any() else np.ones(len(G.F), bool)
+        later = [w[2] for w in worn[k + 1:] if w[6] not in ('shoes', 'suspenders', 'gunbelt')]; hid = _hidden(X, N, later, .07, -.022) if later and fn != 'shoes' else np.zeros(len(X), bool); keep = _keep(G.F, hid, len(X)) if hid.any() else np.ones(len(G.F), bool)
         if fn == 'shoes': tr = [w[2] for w in worn if w[6] in ('trousers', 'overalls')]; hid = _hidden(X, N, tr, .06) if tr else hid; keep = _keep(G.F, hid, len(X), 1) if hid.any() else keep
         out.append((g, G, X, N, keep, opt, fn))
     S = flesh(); hid = _hidden(p.co, bN, [w[2] for w in worn], .10, -.022); top_ = max([o[1].get('top', 0) for o in out if o[6] == 'shoes'] + [0]); keepb = _keep(S.F, hid, len(p.co), 1)

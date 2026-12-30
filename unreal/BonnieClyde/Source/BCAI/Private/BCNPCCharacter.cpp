@@ -45,6 +45,8 @@ ABCNPCCharacter::ABCNPCCharacter(const FObjectInitializer& ObjectInitializer)
 
 	GetCapsuleComponent()->InitCapsuleSize(32.f, 90.f);
 	GetCapsuleComponent()->SetCollisionProfileName(BCCollision::CharacterCapsule);
+	// Prompts must find people whose body has not been made yet, or has no physics asset.
+	GetCapsuleComponent()->SetCollisionResponseToChannel(BCCollision::Interaction, ECR_Block);
 	GetMesh()->SetCollisionProfileName(BCCollision::CharacterMesh);
 	GetMesh()->SetRelativeLocation(FVector(0.0, 0.0, -90.0));
 	GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
@@ -138,6 +140,12 @@ EBCCondition ABCNPCCharacter::GetCondition() const
 {
 	const IBCCombatantInterface* Combatant = GetCombatant();
 	return Combatant ? Combatant->GetCondition() : EBCCondition::Able;
+}
+
+AActor* ABCNPCCharacter::GetEnemyActor() const
+{
+	const UBCBrainComponent* Brain = GetBrain();
+	return Brain ? Brain->GetEnemy() : nullptr;
 }
 
 bool ABCNPCCharacter::IsAliveAndUp() const
@@ -395,10 +403,12 @@ void ABCNPCCharacter::ApplyLook()
 		// The network smoothing of the character needs to know where the mesh belongs.
 		CacheInitialMeshOffset(GetMesh()->GetRelativeLocation(), GetMesh()->GetRelativeRotation());
 	}
-	else if (GetNetMode() != NM_DedicatedServer)
+	else
 	{
+		// Solid on every machine, or bullets and eyes would pass through a town that has no bodies yet.
 		StandIn->SetStaticMesh(UBCAISettings::Get().StandInMesh.LoadSynchronous());
 		StandIn->SetVisibility(true);
+		StandIn->SetCollisionProfileName(BCCollision::CharacterMesh);
 	}
 }
 

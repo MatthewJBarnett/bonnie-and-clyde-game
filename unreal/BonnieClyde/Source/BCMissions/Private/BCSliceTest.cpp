@@ -1292,8 +1292,9 @@ void FBCSliceBot::TickCell()
 		}
 		NextPart();
 	}
-	else if (Part == 3 && T > 2.0)
+	else if (Part == 3 && T > 28.0)
 	{
+		// The friend has been searched and questioned by now.
 		const FBCPlace* House = Things->FindPlaceAt(There, 200.f);
 		const FBCDoorInfo* Cell = nullptr;
 		for (int32 Index = 0; House && Index < House->Doors.Num(); ++Index)
@@ -1341,6 +1342,8 @@ void FBCSliceBot::TickPrison()
 		return;
 	}
 	const EBCCustody Custody = Law->GetCustody(Me);
+	const IBCLawPlayerInterface* File = Cast<IBCLawPlayerInterface>(Me->FindComponentByInterface(UBCLawPlayerInterface::StaticClass()));
+	const FBCJailState Jail = File ? File->GetJail() : FBCJailState();
 	const double T = Clock() - Since;
 	if (T > 180.0)
 	{
@@ -1379,13 +1382,49 @@ void FBCSliceBot::TickPrison()
 		Say(FMath::Abs(Body->GetVelocity().Z) < 10.0, TEXT("stands in a cell"));
 		NextPart();
 	}
-	else if (Part == 5 && Custody == EBCCustody::Free)
+	else if (Part == 5 && (Jail.Step == EBCBookStep::Question || T > 12.0))
+	{
+		Say(Jail.Step == EBCBookStep::Question, TEXT("is searched, photographed, fingerprinted and asked: ") + Jail.Words);
+		// "Say nothing"
+		TapPage(EKeys::One);
+		NextPart();
+	}
+	else if (Part == 6 && T > 2.5)
+	{
+		Say(Jail.Step == EBCBookStep::Cell, TEXT("one answer ends the questions: ") + Jail.Words);
+		Seen = Jail.Words;
+		// "Talk to the next cell"
+		TapPage(EKeys::Two);
+		NextPart();
+	}
+	else if (Part == 7 && T > 2.0)
+	{
+		Say(Jail.Words != Seen, TEXT("has company in the cell: ") + Jail.Words);
+		// "Up to the window"
+		TapPage(EKeys::Three);
+		NextPart();
+	}
+	else if (Part == 8 && T > 1.5)
+	{
+		if (!Jail.bWindow)
+		{
+			// The neighbour has something to sell, and the window is one row lower.
+			TapPage(EKeys::Four);
+		}
+		NextPart();
+	}
+	else if (Part == 9 && T > 1.5)
+	{
+		Say(Jail.bWindow, TEXT("sees the street from the window"));
+		NextPart();
+	}
+	else if (Part == 10 && Custody == EBCCustody::Free)
 	{
 		Say(true, TEXT("is free again"));
 		Start = Body->GetActorLocation();
 		NextPart();
 	}
-	else if (Part == 6 && T > 1.0)
+	else if (Part == 11 && T > 1.0)
 	{
 		Press(EKeys::S);
 		if (T > 3.0)

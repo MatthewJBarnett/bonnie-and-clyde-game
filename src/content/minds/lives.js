@@ -45,25 +45,25 @@ fern_ottley|shopkeeper|48|bound
 cricket_malloy|wheels|52|bound
 grace_brown|watch|38|
 ola_benton|shopkeeper|61|tally=mended:1
-earl_dunaway|west|12|
+earl_dunaway|racer|12|
 isaiah_booker|office|5|bound tally=votes:11
 mae_caldwell|west|4|bound
 calvin_tate|shopkeeper|19|bound
-dixie_rowe|west|27|bound
+dixie_rowe|marathon|27|bound
 leland_frye|sweetheart|34|bound love=dot_kimball
-cora_pritchard|keep_house|7|
+cora_pritchard|racer|7|
 augusta_bell|content|3|bound
 birdie_malone|feed_street|17|bound
 pearl_washington|content|85|bound
 nell_ortega|feed_street|20|bound
 lupe_ortega|keep_house|6|mouths=2
-tomas_ortega|west|14|
+tomas_ortega|send_home|14|
 tully_banks|wheels|75|bound
 wiley_tubbs|settle_up|8|bound
 mick_dolan|content|29|bound
 ida_moon|typist|1|
 jeb_moon|flash|1|bound
-mags_holloway|wheels|24|bound
+mags_holloway|content|24|bound
 lou_holloway|shopkeeper|38|bound
 eli_greer|feed_street|9|bound
 zeke_malloy|choir|11|bound

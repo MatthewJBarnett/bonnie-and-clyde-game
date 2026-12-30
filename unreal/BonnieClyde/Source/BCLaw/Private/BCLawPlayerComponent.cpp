@@ -3,9 +3,13 @@
 #include "BCLawCustody.h"
 #include "BCLawDirector.h"
 #include "BCLawSubsystem.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
+#include "Interfaces/BCCharacterInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 
@@ -69,8 +73,54 @@ bool UBCLawPlayerComponent::Allow()
 	return ++AllowCount <= 8;
 }
 
+void UBCLawPlayerComponent::ShowWindow()
+{
+	const APlayerState* Mine = Cast<APlayerState>(GetOwner());
+	APlayerController* Player = Mine ? Mine->GetPlayerController() : nullptr;
+	if (!Player || !Player->IsLocalController())
+	{
+		return;
+	}
+	IBCPlayerInterface* View = Cast<IBCPlayerInterface>(Player);
+	const bool bWanted = Custody == EBCCustody::Jailed && Jail.bWindow;
+	if (!View || bWanted == (WindowView != nullptr))
+	{
+		return;
+	}
+	if (bWanted)
+	{
+		// On this machine only: nobody else has to know where somebody looks.
+		FActorSpawnParameters Spawn;
+		Spawn.ObjectFlags |= RF_Transient;
+		Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		WindowView = GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform(FRotator(4.0, Jail.WindowYaw, 0.0), FVector(Jail.WindowAt)), Spawn);
+		if (WindowView)
+		{
+			WindowView->GetCameraComponent()->SetFieldOfView(70.f);
+			View->SetCameraOverride(WindowView, 0.35f);
+		}
+	}
+	else
+	{
+		View->SetCameraOverride(nullptr, 0.25f);
+		WindowView->SetLifeSpan(1.f);
+		WindowView = nullptr;
+	}
+}
+
+void UBCLawPlayerComponent::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (WindowView)
+	{
+		WindowView->Destroy();
+		WindowView = nullptr;
+	}
+	Super::EndPlay(Reason);
+}
+
 void UBCLawPlayerComponent::OnRep_Any()
 {
+	ShowWindow();
 	OnChanged.Broadcast();
 }
 
@@ -150,6 +200,10 @@ void UBCLawPlayerComponent::Publish(UBCLawSubsystem& Law, const FBCOutlaw& Outla
 	BCLAW_PUBLISH(GreasePrice, Law.Custody().GreasePrice(Outlaw));
 	BCLAW_PUBLISH(CellDoor, Outlaw.CellDoor);
 	BCLAW_PUBLISH(Custody, Outlaw.Custody);
+	if (Custody != EBCCustody::Jailed)
+	{
+		ShowWindow();
+	}
 
 	// How near the law is, by ear.
 	uint8 NewNear = 0;
@@ -216,12 +270,14 @@ void UBCLawPlayerComponent::Publish(UBCLawSubsystem& Law, const FBCOutlaw& Outla
 	FBCJailState NewJail;
 	Law.Custody().FillJail(Outlaw, NewJail);
 	const bool bJailSame = NewJail.JailId == Jail.JailId && NewJail.Fine == Jail.Fine && NewJail.TurnkeyPrice == Jail.TurnkeyPrice && NewJail.PinsSet == Jail.PinsSet && NewJail.PinProgress == Jail.PinProgress
-		&& NewJail.bPicking == Jail.bPicking && FMath::Abs(NewJail.ReleaseTime - Jail.ReleaseTime) < 0.5f && FMath::Abs(NewJail.NextRound - Jail.NextRound) < 0.5f;
+		&& NewJail.Step == Jail.Step && NewJail.Words == Jail.Words && NewJail.Truth == Jail.Truth && NewJail.Lie == Jail.Lie && NewJail.Friend == Jail.Friend && NewJail.bOffer == Jail.bOffer && NewJail.bWindow == Jail.bWindow
+		&& NewJail.bWatched == Jail.bWatched && NewJail.bPicking == Jail.bPicking && FMath::Abs(NewJail.ReleaseTime - Jail.ReleaseTime) < 0.5f && FMath::Abs(NewJail.NextRound - Jail.NextRound) < 0.5f;
 	if (!bJailSame)
 	{
 		Jail = NewJail;
 		MARK_PROPERTY_DIRTY_FROM_NAME(UBCLawPlayerComponent, Jail, this);
 		bAny = true;
+		ShowWindow();
 	}
 	if (bAny)
 	{

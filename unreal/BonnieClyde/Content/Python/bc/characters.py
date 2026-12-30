@@ -209,8 +209,9 @@ def build_master(name, kind):
     MEL.delete_all_material_expressions(material)
     set_props(material, used_with_skeletal_mesh=True, used_with_morph_targets=True, used_with_clothing=True, two_sided=kind != 'skin')
     g = Graph(material)
-    white = LIB.load_asset('/Engine/EngineResources/WhiteSquareTexture')
-    flat = LIB.load_asset('/Engine/EngineMaterials/DefaultNormal')
+    # By object path: the asset registry of a commandlet does not know the engine's own content.
+    white = unreal.load_object(None, '/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture')
+    flat = unreal.load_object(None, '/Engine/EngineMaterials/DefaultNormal.DefaultNormal')
 
     base = g.node(unreal.MaterialExpressionTextureSampleParameter2D, parameter_name='BaseColor', texture=white)
     normal = g.node(unreal.MaterialExpressionTextureSampleParameter2D, parameter_name='Normal', texture=flat, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
@@ -218,7 +219,7 @@ def build_master(name, kind):
     tint = g.node(unreal.MaterialExpressionVectorParameter, parameter_name='Tint', default_value=unreal.LinearColor(1, 1, 1, 1))
     colour = g.math(unreal.MaterialExpressionMultiply, base, tint, outputs=('RGB', ''))
 
-    dirt, blood, wet, pallor = (g.scalar(*row) for row in (('Dirt', 0, 0.12), ('Blood', 1), ('Wet', 2), ('Pallor', 3)))
+    dirt, blood, wet, pallor = (g.scalar(*row) for row in (('Dirt', 0, 0.04), ('Blood', 1), ('Wet', 2), ('Pallor', 3)))
 
     # Uneven in the space of the resting body, so that it stays on the cloth when the person moves.
     # Known per vertex only, so an interpolator carries it to the pixels.
@@ -396,8 +397,20 @@ def dress(mesh, folder, masters):
         LIB.save_loaded_asset(mesh)
 
 
+def steps_of(mesh):
+    """Share of the triangles at levels 1, 2 and 3. The reduction takes thin hairs first, so a mesh with brows or lashes stays whole until the face is
+    a few pixels wide; hats keep their round brim while they are near."""
+    names = [str(slot.get_editor_property('material_slot_name')).lower() for slot in mesh.get_editor_property('materials')]
+    names += [slot.get_editor_property('material_interface').get_name().lower() for slot in mesh.get_editor_property('materials') if slot.get_editor_property('material_interface')]
+    if any(word in name for name in names for word in ('brow', 'lash')):
+        return [1.0, 1.0, 0.15]
+    if re.search(r'(^|_)(hat|cap|fedora|cloche|beret|boater)(_|$)', mesh.get_name().lower()):
+        return [1.0, 0.6, 0.2]
+    return [0.5, 0.25, 0.1]
+
+
 def thin_out(mesh):
-    """Lighter versions for people farther away: 50, 25 and 10 percent at half, a quarter and a tenth of the screen."""
+    """Lighter versions for people farther away: 50, 25 and 10 percent at half, a quarter and a tenth of the screen. See steps_of."""
     editor = unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem) if hasattr(unreal, 'SkeletalMeshEditorSubsystem') else None
     if not editor or editor.get_lod_count(mesh) > 1:
         return
@@ -406,7 +419,7 @@ def thin_out(mesh):
             warn('no lighter versions for ' + mesh.get_name())
             return
         # The steps lie in LODInfo, which Python does not offer.
-        if unreal.BCCharacterTools.set_lod_steps(mesh, [0.5, 0.25, 0.1], [0.5, 0.25, 0.1]):
+        if unreal.BCCharacterTools.set_lod_steps(mesh, steps_of(mesh), [0.5, 0.25, 0.1]):
             editor.regenerate_lod(mesh, 4, True)
         log('%s: %s vertices' % (mesh.get_name(), ' '.join(str(editor.get_num_verts(mesh, level)) for level in range(editor.get_lod_count(mesh)))))
     except Exception as error:  # noqa: BLE001  the engine's own steps stay

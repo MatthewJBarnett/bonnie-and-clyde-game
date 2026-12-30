@@ -16,7 +16,8 @@ def iris_tex(col='brown', seed=1, size=1024, age=.3):
     fib = .5 + .5 * f1 + .30 * f2; C = mix(inner, outer, ss(.42, .75, k + .10 * f1)[..., None]) * (.55 + .85 * fib)[..., None]; C *= (1 - .45 * ss(.14, .02, f3) * ss(.45, .6, k) * ss(.95, .8, k))[..., None]; C *= (1 + .5 * ga(k - .50 - .03 * f1, .05))[..., None]; C *= (1 - .75 * ss(.80, 1.0, k + .03 * f1))[..., None]; C = mix(C, A(.004, .004, .004), ss(pu + .02, pu - .02, k + .012 * f2)[..., None])
     P = np.stack([np.sin(np.minimum(ph, 3)) * np.cos(a), np.cos(ph), np.sin(np.minimum(ph, 3)) * np.sin(a)], -1) * 1.2; ve = 0
     for i, fq in enumerate((1.6, 3.2)): q = noise3(P * A(1.3, 2.4, 2.8) * fq + .5 * fbm(P * 3 * fq, 2, seed + 7)[..., None], seed + 20 + i); ve = ve + ss(.045, .0, np.abs(q)) * (.7 if i == 0 else .5)
-    ve *= ss(.72, 1.25, ph) * (.45 + .3 * age); S = A(.52, .465, .41) * (1 - .10 * ss(.8, 1.35, ph))[..., None] * mix(np.ones(3), A(1, .93, .84), age * .8); S = mix(S, A(.42, .06, .045), np.clip(ve, 0, .8)[..., None]); S = mix(S, S * A(1, .80, .76), ss(.9, 1.35, ph)[..., None])
+    ve *= ss(.72, 1.25, ph) * (.45 + .3 * age); S = A(.44, .385, .33) * (1 - .10 * ss(.8, 1.35, ph))[..., None] * mix(np.ones(3), A(1, .93, .84), age * .8); S = mix(S, A(.42, .06, .045), np.clip(ve, 0, .8)[..., None]); S = mix(S, S * A(1, .80, .76), ss(.9, 1.35, ph)[..., None])
+    S = S * (1 - .50 * ss(.10, .62, (v * 2 * 1.35 * RT + .10 * u * u) / RT) - .12 * ss(-.2, -.75, v * 2 * 1.35))[..., None]; C = C * (1 - .45 * ss(.05, .52, v * 2 * 1.35 * 1.2))[..., None] # the lid throws a shadow on the eye
     return np.where(k[..., None] > 5, S, mix(C, S, ss(.95, 1.07, k)[..., None])).astype('f4')
 def strips(root, d, L, w, curl, seg=4, taper=1., N=None):
     """thin ribbons. root (n,3), d first direction, L length, w width, curl (n,3) is added along the way; N = facing"""

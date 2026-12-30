@@ -81,7 +81,8 @@ export default [rec('tuning','web',{
  // fear of a district, 0 to 1
  fearRob:0.10,fearKill:0.16,fearKeep:0.86,fearHigh:0.5,fearLow:0.12,needHigh:2,
  // returns: minutes of play between two, hours one waits for the players to come by, hours after which nobody would see the link
- firstMinutes:35,pauseMin:60,pauseMax:115,waitHours:22,linkHours:1080,
- // floors: hours a need may be unmet, fewest people to talk to in a district, hours between two refilled safes, hours before a safe can be refilled
- floorHours:3,people:3,standMin:72,standMax:144,standFast:12,robEvery:96,robAfter:84,priceCap:125}),
+ firstMinutes:30,pauseMin:50,pauseMax:100,waitHours:12,linkHours:1080,
+ // floors: hours a need may be unmet, fewest people to talk to in a district, hours between two refilled safes, hours before a safe can be refilled,
+ // share of a district that may be shut at once, and the hours a door stays shut before that counts
+ floorHours:3,people:3,standMin:72,standMax:144,standFast:4,robEvery:60,robAfter:36,darkMost:0.5,darkHours:12,priceCap:125}),
 ...AREAS,...PLACES,...HOUSES,...TRACES,...SITUATIONS];

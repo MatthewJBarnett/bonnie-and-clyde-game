@@ -1,52 +1,53 @@
 // How it is told, and what is said. Format: _kit.js. tale: id|weight 0..100|text.  Weight 60 and more is a turning point and is kept for good.
 import {tales,talks} from './_kit.js';
 export default [...tales(`
-start|50|{n} wanted one thing: {w}
+start|50|{n} told a friend what {he} wanted. {w} / {n} had it all planned. {w} / Ask {n}, late enough in the evening, and {he} would say it. {w}
+next|46|Then {n} began to talk about something else. {w} / It was not long before {n} wanted the next thing. {w} / By then {n} had started saying: {w} / And that might have been all, but {n} could not sit still. {w}
 won|90|{n} {w}
 gave_up|80|{n} {w}
-first_crime|85|{n} had never taken a thing in {his} life. {p}, {m}. {He} had {b} left in {his} pocket that morning
+first_crime|85|{n} had never taken a thing in {his} life. That morning {he} had {b} left, and {p} was right there
 tempted|45|{n} stood in front of {p} for an hour, thinking about it, and went home
 stayed|62|{n} turned {a} down, and told {him2} why
 work|5|{n} worked a week for {m}
 bought_gun|45|{n} bought a gun, and said it was for snakes
 bought_tools|30|{n} bought a drill and two bits at {p}
-bought_car|55|{n} bought an old car for {m}, and it started
+bought_car|40|{n} bought an old car for {m}, and it started
 bought_motor|70|{n} counted out {m} on the hood of a car at {p}
 bought_truck|60|{n} bought a truck with plain sides
 bought_still|45|{n} had a copper still delivered as a boiler
 bought_ring|60|{n} bought a ring at {p}. The jeweller wrapped it twice
 bought_stall|60|{n} rented a stall at {p}
-bought_store|80|{n} signed a lease at {p} for {m}
+bought_store|80|{n} signed the lease at {p} and paid {m} down
 stole_car|45|{n} left {p} in a car that belonged to somebody else
-cased|20|{n} had coffee across from {p} three days running, and counted the people going in
+cased|20|{n} had coffee across from {p} three days running, and counted the people going in / {n} bought string at {p}, one piece at a time, and looked at the ceiling / {n} learned when the lights go out at {p}
 partner|60|{n} and {a} shook hands on it at {p}
 refused|35|{n} asked {a} to come in on something. {a} said no
 lift|12|{n} had a good week at {p}: {m}
-con|40|{n} sold a gentleman at {p} something that does not exist, for {m}
-strip|30|{n} moved a car through {p} before breakfast: {m}
+con|24|{n} sold a gentleman at {p} something that does not exist, for {m} / {n} let a gentleman at {p} be clever for an hour. It cost him {m}
+strip|24|{n} moved a car through {p} before breakfast: {m} / Somebody's Ford went into {p} whole and came out in boxes. {n} made {m}
 hijack|65|{n} stopped a truck of {a}'s on the road by {p}, and drove it away: {m}
 hijacked|65|{n} lost a truck and its load near {p}. It cost {him} {m}
 rob_store|55|{n} robbed {p} of {m}
-rob_store_with|58|{n} and {a} robbed {p} of {m}
+rob_store_with|58|{n} and {a} robbed {p} of {m} / {n} went into {p} with {a}, and they came out {m} to the good
 burgled|45|{n} was in and out of {p} by night: {m}
 safe|66|{n} opened the safe at {p} without waking the cat: {m}
 bank|88|{n} and {a} robbed {p} of {m}
 bank_player|90|{n} robbed {p} with {a}. {His} share was {m}
 beaten|55|{n} had {p} all worked out. {a} had been there first
 beaten_unknown|45|{n} had {p} all worked out. Somebody had been there the day before
-called_off|18|{n} drove past {p} twice. Too many hats inside. Not today
+called_off|19|{n} went past {p} twice. Too many hats inside. Not today
 empty|30|{n} got into {p}, and there was nothing there but receipts
 slipped|45|It went wrong at {p}. {n} got out by the back with nothing
 seen|40|Somebody at {p} gave a good description of {n}
 hurt|55|{n} was shot in the shoulder at {p}, and told the doctor it was a fence
 bystander|82|A man died at {p}: {a}, who had only come in to pay. {n} has not said his name aloud
 killed|100|{n} was shot dead at {p}. {b}
-arrested|78|{n} was arrested at {p}: {m2} days
+arrested|78|{n} was arrested at {p}: {m2} days / They were waiting for {n} at {p}. {m2} days
 arrested_long|86|{n} was arrested at {p}, and will not be out for years
 talked|60|{a} talked, in jail. {n} heard it from the grocer
 talked_self|50|{n} gave them {a}'s name, for a softer bed
-released|62|{n} walked out of jail with {m} and the same shoes
-reformed|72|{n} came out and said that was enough. Nobody believed {him}
+released|62|{n} walked out of jail with {m} and the same shoes / {n} got out. Nobody had come to meet {him}. {m} in the envelope
+reformed|72|{n} said that was enough, and nobody believed {him} / {n} looked at the road both ways, and went to ask for work
 split|58|{n} and {a} fell out over the shares at {p}
 cheated|60|{a} said it was {m}. {n} read in the paper that it was twice that
 left_crew|52|{n} told {a} that {he} was done
@@ -64,8 +65,8 @@ customer|22|{p} buys from {n} now
 envelope|24|{n} found nothing at {p}. It cost them {m}
 ink|50|{n} wrote to the newspaper, and signed it
 ink_print|64|They printed the letter from {n}. One word was cut
-borrowed|34|{n} borrowed {m} from {a}, till Friday week
-repaid|48|{n} paid {a} back. All of it, and a cigar
+borrowed|28|{n} borrowed {m} from {a}, till Friday week / {a} lent {n} {m} without being asked twice
+repaid|34|{n} paid {a} back. All of it, and a cigar / {n} put {m} on {a}'s table and would not sit down
 unpaid|44|{n} never paid {a} back, and started crossing the street
 met_love|30|{n} walked {a} home
 jilted|64|{a} told {n}, kindly, that it was somebody else
@@ -74,7 +75,7 @@ married|84|{n} and {a} were married at {p}. It rained, and they said that was lu
 love_jailed|66|{a} was arrested. {n} had not known. Then {he} had
 singer|20|{n} talked {a} into singing
 votes|15|{n} shook hands at {p} until they stopped looking surprised
-supper|22|{n} gave a supper at {p}. They came for the beans, and some of them stayed for the talk
+supper|16|{n} gave a supper at {p}. They came for the beans, and some of them stayed for the talk
 elected|90|{n} won the seat on the county board by {m2} votes
 defeated|80|{a} won the seat. {n} lost it by {m2} votes
 clue|46|{a} told {n} something about that night, and asked not to be thanked
@@ -107,10 +108,18 @@ sold_by|64|Somebody told the police where to find {n}
 warned|58|{n} told {a} not to sleep at home
 warned_by|56|{a} told {n} not to sleep at home, and was right
 friend_dead|62|{a} is dead. {n} went to the funeral and stood at the back
-arrived|60|{n} got off the train
+arrived|60|{n} got off the train / {n} came in on a coal truck, and stayed
 west|92|{n} sold what would not fit and drove west with {m}
 retired|90|{n} did one last thing for {m}, and never did another
 stall_robbed|50|Somebody robbed the store. {n} opened again on the Monday
+bought_land|85|{n} paid {m} at {p} for forty acres, and walked out to look at the gate
+sent|18|{n} sent a money order home from {p}
+trained|16|{n} was at {p} before light, with a mare on a rope
+race|74|{n}'s mare came in first at {p}, and it was worth {m}
+race_lost|34|{n}'s mare came in fourth. {He} said she was thinking
+rehearsed|14|{n} danced until {p} put the chairs up
+marathon|80|{n} was one of two people still standing at {p}. {m}, and a cup
+marathon_lost|44|{n} fell asleep standing up at {p}, in the twenty-sixth hour
 first_day|40|{n} did a day's honest work
 relapsed|78|{n} had been straight for {m2} days
 `),...talks(`
@@ -246,7 +255,7 @@ Somebody brought me a silver tea set. I didn't ask. He didn't say. We had tea.
 > cover:trade_goods
 Second-hand. Everything's second-hand, friend, even the news.
 > say:hire_runner
-I want a boy who can count. No, not a boy, somebody grown, with a slow walk.
+I want somebody who can count, with a slow walk and an honest hat.
 > say:take_bets
 Four hundred numbers, and I haven't written one down.
 > cover:take_bets
@@ -287,6 +296,18 @@ It's only soup. If you call it charity she won't take it, so I say I made too mu
 If I do the step, he'll see the door. If I do the door, he'll see the roof.
 > say:leave_for_good
 We go Thursday. If you want a stove, there's a stove.
+> say:send_money
+Fifteen dollars, and a line to say I'm eating well.
+> say:train_horse
+She'll go for you if you don't ask her. If you ask her, she wants to know why.
+> say:run_race
+Two to win. On her. I know what she looks like.
+> say:rehearse
+You lean, and I sleep. Then I lean, and you sleep. That's the whole art of it.
+> say:marathon
+Hour nineteen. Don't make me laugh.
+> say:buy_land
+I'm going to go in there and buy my own gate.
 > say:talk_it_out
 I'm going to go and say it to his face. The polite version.
 > say:beat_him

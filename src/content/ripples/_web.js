@@ -15,7 +15,7 @@ export class Web{
   this.stands=[];     // {who, gen, due}: who takes over from the dead
   this.causes={};     // deed id -> {hour, kind, place, area}
   this.used={};       // return -> hour
-  this.nextId=1;this.play=0;this.nextAt=this.T.firstMinutes;this.pending=-1;this.pendingSince=0;this.lastKind='';this.lastCause=0;this.lastTone='';
+  this.nextId=1;this.play=0;this.nextAt=this.T.firstMinutes;this.pending=-1;this.pendingSince=0;this.pendingCause=0;this.lastKind='';this.lastCause=0;this.lastTone='';
   this.news=[];       // what the outside has to do: {what, ...}, emptied by whoever asks
  }
  say(what,o){this.news.push({what,...o})}
@@ -72,6 +72,8 @@ export class Web{
   this.a.forEach((a,i)=>{a.fear*=T.fearKeep;if(a.fear>=T.fearHigh&&!a.peak){a.peak=1;this.say('guards',{area:i,on:true})}
    else if(a.fear<T.fearLow&&a.peak){a.peak=0;this.say('guards',{area:i,on:false});this.deed({kind:'guard',area:i,place:-1,house:-1,cents:0,hour:now})}
    const need=this.count(i,h=>h.stage===OWING||h.stage===GONE||h.stage===BEREAVED);if(need>=T.needHigh&&!a.need){a.need=1;this.say('relief',{area:i,on:true})}else if(!need&&a.need){a.need=0;this.say('relief',{area:i,on:false})}});
+  const held=new Set([this.pendingCause,...this.h.map(h=>h.cause),...this.x.map(x=>x.cause),...this.p.map(p=>p.cause)]);
+  for(const id in this.causes)if(!held.has(+id)&&now-this.causes[id].hour>T.quiet)delete this.causes[id];
   this.N.forEach((n,i)=>{if(now-this.s[i]>=n.hours&&this.holds(n.when,now)){this.s[i]=now;this.say('news',{situation:i})}})}
  // ---- conditions, in words
  test(when){const[k,a,b]=when.split(':');const none={ok:false,cause:0,since:0};
@@ -87,18 +89,19 @@ export class Web{
  choose(now,near){const T=this.T;
   if(this.pending>=0){const r=this.R[this.pending];if(now-this.pendingSince>T.waitHours||!this.test(r.when).ok){this.say('drop',{ret:this.pending});this.pending=-1;this.nextAt=this.play+4}return}
   if(this.play<this.nextAt)return;
-  let best=-1,top=0;
+  let best=-1,top=0,why=0;
   this.R.forEach((r,i)=>{if(this.used[i]!==undefined||r.kind===this.lastKind)return;const t=this.test(r.when);if(!t.ok||now<t.since)return;const c=this.causes[t.cause];if(!c||now-c.hour<r.after||now-c.hour>T.linkHours)return;
    const far=near(i);if(far>1500)return;
-   const v=1+r.link+(t.cause===this.lastCause?-1.5:0)+(r.tone===this.lastTone?-0.7:0)+(far<500?1:0)-(now-c.hour)/T.linkHours+0.6*unit(this.seed,i*31+now);
-   if(v>top){top=v;best=i}});
-  if(best>=0){this.pending=best;this.pendingSince=now;this.say('raise',{ret:best})}else this.nextAt=this.play+3}
+   const kind=Object.keys(this.used).filter(j=>this.R[j].kind===r.kind).length;
+   const v=1+r.link-0.9*kind+(r.when[0]==='h'?1.4:0)+(t.cause===this.lastCause?-1.5:0)+(r.tone===this.lastTone?-0.7:0)+(far<500?1:0)-(now-c.hour)/T.linkHours+0.6*unit(this.seed,i*31+now);
+   if(best<0||v>top){top=v;best=i;why=t.cause}});
+  if(best>=0){this.pending=best;this.pendingCause=why;this.pendingSince=now;this.say('raise',{ret:best})}else this.nextAt=this.play+3}
  // The scene is over. `met`: they stayed long enough to see what it was about.
- returned(i,now,met,mended,worse){const T=this.T,r=this.R[i],t=this.test(r.when);this.say('drop',{ret:i});if(this.pending===i)this.pending=-1;
+ returned(i,now,met,mended,worse){const T=this.T,r=this.R[i],cause=this.pending===i?this.pendingCause:this.test(r.when).cause;this.say('drop',{ret:i});if(this.pending===i)this.pending=-1;
   if(!met){this.nextAt=this.play+20;return}
-  this.used[i]=now;this.lastKind=r.kind;this.lastTone=r.tone;this.lastCause=t.cause;this.nextAt=this.play+T.pauseMin+hash(this.seed,i*13+now)%(T.pauseMax-T.pauseMin);
+  this.used[i]=now;this.lastKind=r.kind;this.lastTone=r.tone;this.lastCause=cause;this.nextAt=this.play+T.pauseMin+hash(this.seed,i*13+now)%(T.pauseMax-T.pauseMin);
   const h=r.when.startsWith('house:')?this.house(r.when.split(':')[1]):-1;
-  if(h>=0&&mended)this.help(h,0.5,t.cause,now);if(h>=0&&worse)this.pinch(h,0.3,t.cause)}
+  if(h>=0&&mended)this.help(h,0.5,cause,now);if(h>=0&&worse)this.pinch(h,0.3,cause)}
  // ---- the dead and who comes after them
  died(who,now,area,left){const old=this.stands.find(s=>s.who===who),T=this.T,due=now+(left<T.people?T.standFast:T.standMin+hash(this.seed,now*3+this.stands.length)%(T.standMax-T.standMin));
   if(old){old.gen++;old.due=due}else this.stands.push({who,area,gen:1,due})}
@@ -108,7 +111,11 @@ export class Web{
     if(!cheap&&!L.every(i=>view[i].shut))continue;
     let best=-1,old=-1;for(const i of L){const age=now-this.p[i].hit;if(age>=T.floorHours&&age>old){old=age;best=i}}
     if(best>=0){this.say('restore',{place:best});view[best].shut=false;view[best].price=100;if(this.p[best].cash<T.fresh)this.p[best].cash=T.fresh}}
-   let value=0;const last=Math.max(...A.places.map(k=>this.p[this.place(k)].refill));let pick=-1,most=-1;
-   for(const k of A.places){const i=this.place(k),v=this.P[i].value;if(!v)continue;if(!view[i].shut&&view[i].full<=now)value+=v;else if(v>=A.minRob&&v<=1000&&now-this.p[i].hit>=T.robAfter){const s=v>400?unit(this.seed,i+now)*0.5:unit(this.seed,i+now);if(s>most){most=s;pick=i}}}
+   let value=0;const last=Math.max(...A.places.map(k=>this.p[this.place(k)].refill));let pick=-1,most=0;
+   // Something modest: enough to be worth the trouble, never the big safe again.
+   let dark=0,oldest=-1,age=-1;
+   for(const k of A.places){const i=this.place(k),v=this.P[i].value;if(view[i].shut){dark++;if(now-this.p[i].hit>age){age=now-this.p[i].hit;oldest=i}}
+    if(!v)continue;if(!view[i].shut&&view[i].full<=now)value+=v;else if(v>=A.minRob&&now-this.p[i].hit>=T.robAfter){const s=unit(this.seed,i+now)-v/A.minRob/2;if(pick<0||s>most){most=s;pick=i}}}
+   if(dark>A.places.length*T.darkMost&&age>=T.darkHours){this.say('restore',{place:oldest});view[oldest].shut=false}
    if(value<A.minRob&&pick>=0&&now-last>=T.robEvery){this.p[pick].refill=now;this.say('refill',{place:pick});view[pick].full=now;view[pick].shut=false}})}
 }

@@ -68,6 +68,10 @@ def back_():
 def crop():
     def f(P, t, n): x, y, z = P.T; fr = ss(6, 9, z) ; return np.stack([.22 * x * fr, 1.0 * fr * ss(-2, 4, y) - .35 * (1 - fr), -1.0 * (1 - fr) - .2], 1)
     return f
+def fly(out, n, seed, recede=0., w0=None, H=1.):
+    """single hairs that stand off the head, and the down along the hairline"""
+    r = np.random.default_rng(seed + 91); P, a = roots(n, seed + 31, .2, 99, recede, w0); d0 = r.normal(size=(len(P), 3)); L = 2.4 * r.uniform(.6, 1.6, len(P)); h = r.uniform(.25, 1.1, len(P)) * H; out.append((lines(P, lambda P, t, n: A(.0, -.8, -.45) + d0 * .75, L, 4, lambda t, P: .05 + h * np.sin(np.pi * np.clip(t * .75 + .05, 0, 1)), r, .3), .16 * np.ones(len(P)), np.full(len(P), 6)))
+    P, a = roots(n, seed + 47, -.55, .25, recede, w0); d0 = r.normal(size=(len(P), 3)); out.append((lines(P, lambda P, t, n: np.stack([.5 * np.sign(P[:, 0]), -1. + 0 * P[:, 0], -.3 + 0 * P[:, 0]], 1) + d0 * .5, 1.1 * r.uniform(.5, 1.4, len(P)), 3, lambda t, P: .03 + .10 * t, r, .2), .22 * np.ones(len(P)), r.integers(4, 7, len(P)))); return out
 def men(style, seed=1, recede=0., lift=1., long=1., mess=0.):
     r = np.random.default_rng(seed); out = []; fl = dict(side=comb(4.2), side_r=comb(-4.2), slick=back_(), crop=crop(), bald=comb(0., 1., 1.)).get(style, comb(4.2)); w0 = None
     if style == 'bald': w0 = lambda P: (above(P) > 0) & (P[:, 2] < 4.7 - 1.7 * ss(-1, 8, P[:, 1])) & (P[:, 1] < 10.5)
@@ -81,7 +85,7 @@ def men(style, seed=1, recede=0., lift=1., long=1., mess=0.):
         L *= mix(.55, 1, ss(.1, 1.6, a)); H = lift * mix(1.0, .35, sd) * (ss(0, 2.2, a) * .75 + .25)
         def off(t, P, H=H, h=h): return .03 + H * (h + .55 * np.sin(np.pi * np.clip(t * .9 + .06, 0, 1)) ** .8 * (.6 + h)) * (1 - .35 * t)
         C = lines(P, fl, L, 5, off, r, .10 + mess); out.append((C, w * r.uniform(.75, 1.2, len(P)) * mix(1, .8, sd), r.integers(*cell, len(P))))
-    return out
+    return fly(out, 170 if style != 'bald' else 90, seed, recede, w0, .8 + mess)
 def curls(seed=1, recede=0., h=.45, w0=None, size=1.):
     """close, tight natural curls"""
     r = np.random.default_rng(seed); out = []
@@ -106,6 +110,7 @@ def women(style, seed=1, length=1., wave=.38, mess=.05, part=3.6):
         body = 1.45 if knot is None else .95
         def off(t, P, h=h, a=a): return .05 + (ss(0, 2., a) * .7 + .3) * (.25 + h * .7 + body * ss(0, .55, t) * (.5 + .5 * h) * (1 if knot is not None else ss(-9.5, -5.5, P[:, 2]) * .85 + .15)) + np.maximum(W(P, t), -.2) * ss(.02, .2, t) * (1 if knot is None else .5)
         C = lines(P, fl, L, 9 if knot is None else 7, off, r, mess); out.append((C, w * r.uniform(.8, 1.2, len(P)), r.integers(*cell, len(P))))
+    fly(out, 190, seed)
     if knot is not None: # the knot itself: strands wound round
         big = dict(bun=(2.5, 1.7), roll=(1.5, 1.2), high=(2.3, 1.7), pony=(1.1, .9), crown=(1.2, 1.))[style]; n = 130; t = np.linspace(0, 1, 8)[None]; k0 = onto(knot[None], np.array([big[1] * .75]))[0]; ax = upright(k0[None])[0]; e1 = nrm(np.cross(ax, A(0, 0, 1))) ; e2 = np.cross(ax, e1); a0 = r.uniform(0, 6.28, (n, 1)); tb = r.uniform(-1.4, 1.6, (n, 1)); an = a0 + t * r.uniform(1.2, 2.4, (n, 1)); tb = tb + .5 * t * r.normal(size=(n, 1)); R = big[0] * (.55 + .45 * np.cos(tb)); h = big[1] * np.sin(tb); wide = 2.2 if style == 'roll' else 1.
         C = k0 + (np.cos(an) * R * wide)[..., None] * e1 + (np.sin(an) * R * (1 if style != 'roll' else .85))[..., None] * e2 + h[..., None] * ax; N = nrm(C - k0 + ax * .3); out.append((C, .9 * r.uniform(.7, 1.2, n), r.integers(0, 4, n), N))

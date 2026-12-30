@@ -13,10 +13,10 @@ dutch_ambler|Dutch Ambler|gangster|38|m|home:dallas:west|dallas_speakeasy|crook|
 lyman_ost|Lyman Ost|man_town|52|m|home:dallas:north|dallas_cafe|crook|5 5 4 4 4 9 1|9 1 3 3|60|safe_man|has=tools
 # A clock repairer whose clocks are always ready a day early. Has opened thirty-one boxes and been in the paper for none of them.
 
-ray_gandy|Ray Gandy|farmer|23|m|home:grapevine_store|grapevine_store|crook|7 6 3 4 9 2 8|2 5 6 4|11|headlines|crew=dale_gandy feel=dale_gandy:80
+ray_gandy|Ray Gandy|farmer|23|m|grapevine_store|grapevine_store|crook|7 6 3 4 9 2 8|2 5 6 4|11|headlines|crew=dale_gandy feel=dale_gandy:80
 # Cuts the two of them out of the newspaper and keeps them in a cigar box. Practises the hat.
 
-dale_gandy|Dale Gandy|farmer|20|m|home:grapevine_store|grapevine_store|crook|4 3 6 7 3 4 4|3 6 7 3|9|headlines|crew=ray_gandy feel=ray_gandy:75
+dale_gandy|Dale Gandy|farmer|20|m|grapevine_store|grapevine_store|crook|4 3 6 7 3 4 4|3 6 7 3|9|headlines|crew=ray_gandy feel=ray_gandy:75
 # Better shot than his brother and would rather nobody knew. Said yes to this in a hayloft and has been meaning to bring it up since.
 
 vernon_sayles|Deputy Vernon Sayles|deputy|41|m|home:joplin:east|joplin_saloon|law|5 9 2 3 7 6 4|2 6 5 6|140|badge|has=gun,car job=joplin_police
@@ -49,7 +49,7 @@ tess_rowan|Tess Rowan|woman_town|27|f|home:joplin:south|joplin_saloon|crook|8 6 
 amos_dray|Amos Dray|hobo|58|m|hoover_camp|dallas_market|crook|3 3 5 6 2 7 7|7 1 2 5|2|quiet_end|tally=mended:1
 # The oldest pickpocket in Texas. His hands have started to shake, and he has told the young ones it is a technique.
 
-willa_strand|Willa Strand|woman_town|35|f|boise_hotel|boise_store|crook|6 5 5 5 6 6 3|7 3 5 5|9|west|has=tools feel=silas_crane:-60
+willa_strand|Willa Strand|woman_town|35|f|boise_hotel|boise_store|crook|6 5 4 5 6 6 3|7 3 5 5|9|homestead|has=tools feel=silas_crane:-60
 # Used to own the farm that the bank's calendar has a picture of. Has been learning about locks, out of a library book.
 
 // ---- they come later, when there is room
@@ -71,7 +71,7 @@ silvan_teach|Silvan Teach|man_town|47|m|home:joplin:north|platte_doctor|crook|4 
 roy_sample|Roy Sample|farmer|28|m|boise_hotel|boise_store|crook|6 5 5 5 6 3 5|2 6 7 3|5|big_job|day=60 has=car
 # His father shook hands on a loan. Roy was holding the hat.
 
-belle_crane_ott|Belle Ott|woman_town|50|f|juke_joint|juke_joint|crook|5 6 5 6 5 7 5|3 2 3 8|28|numbers|day=70
+belle_ott|Belle Ott|woman_town|50|f|juke_joint|juke_joint|crook|5 6 5 6 5 7 5|3 2 3 8|28|numbers|day=70
 # Has run a boarding house, a laundry and a raffle, and says it was always the raffle.
 
 cal_weems|Cal Weems|drifter|31|m|gibsland_store|gibsland_cafe|crook|7 6 3 4 6 3 5|4 6 7 4|6|garage_king|day=80
@@ -117,7 +117,7 @@ nan_talley|Nan Talley|woman_town|33|f|relief_camp|relief_camp|citizen|6 2 7 8 6 
 grady_fenn|Grady Fenn|worker|40|m|home:west_dallas:east|west_dallas_store|citizen|5 4 5 5 6 3 5|4 4 5 4|1|keep_house|mouths=3
 # Laid off from the cement works in February. Goes out every morning at the same time with the lunch pail, so the street will not know.
 
-lottie_gray|Lottie Gray|woman_town|24|f|home:gibsland:east|gibsland_church|citizen|5 3 6 6 5 5 6|3 1 4 7|8|west|job=gibsland_cafe
+lottie_gray|Lottie Gray|woman_town|24|f|home:gibsland:east|gibsland_church|citizen|5 3 6 6 5 5 6|3 1 4 7|8|marathon|job=gibsland_cafe
 # Has a postcard of the Pacific over the sink. It was sent to somebody else.
 
 simon_ackley|Simon Ackley|man_town|56|m|home:boise_city:north|boise_store|citizen|3 3 8 6 4 8 3|5 1 3 4|18|settle_up|job=kansas_grain

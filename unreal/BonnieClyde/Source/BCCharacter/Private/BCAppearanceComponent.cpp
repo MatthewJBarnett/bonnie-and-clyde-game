@@ -459,7 +459,7 @@ void UBCAppearanceComponent::UpdateSurface(float DeltaTime)
 	const float Wounds = Combatant ? FMath::Clamp(Combatant->GetWoundLevel(), 0.f, 1.f) : 0.f;
 	Wet = Person->GetBCMovement()->IsBCMode(EBCMoveMode::Swim) ? 1.f : FMath::Max(0.f, Wet - DeltaTime / 150.f);
 
-	SetData(0, 0.12f + 0.45f * Wounds + (Person->IsDowned() ? 0.25f : 0.f));
+	SetData(0, 0.04f + 0.45f * Wounds + (Person->IsDowned() ? 0.25f : 0.f));
 	SetData(1, Wounds);
 	SetData(2, Wet);
 	SetData(3, Person->IsDowned() ? 0.7f : Wounds * 0.5f);

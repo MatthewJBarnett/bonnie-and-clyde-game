@@ -10,4 +10,5 @@ if __name__ == '__main__':
         e = eye_place(D['person'], 1)[0] * A(0, 0, 1)
         for q in ps + H: q['P'] = q['P'] + A(k * 2., 0, 0); parts.append(q)
         vs.append((yaw, 2, A(k * 2., -.06, e[2] - .012), .155)); print(i, D['age'], D['origin'], flush=True)
+    if '-d' in sys.argv: glance(sys.argv[1], parts, [(v[0], 1, v[2], .150) for v in vs], (0, 0, 0), 1, size=(560, 700), spp=16, lens=85, sky=.62, key=.80, bg=(.34, .36, .37), keydir=(-1.1, 1.5, 2.2)); sys.exit()
     glance(sys.argv[1], parts, vs, (0, 0, 0), 1, size=(300, 380), spp=8)

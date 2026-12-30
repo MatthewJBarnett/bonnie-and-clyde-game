@@ -23,8 +23,8 @@ def brick_red():
     G = begin('brick_red', 0, 'brick'); col, b, g, g1, g2, mid = _brick_col(G, ['6b3526', '7c4130', '8d4c36', '9a5a41', 'a86c4e'], 'a39a88'); col, k = _soot(col, G, .16)
     col = tone(mix(col, '6b5a48', .10 + .10 * u(mid)), 1); save(level(col, .135, .88), .90 - .07 * b * u(g1) + .03 * g - .02 * k, detail=(.00010 * g + .00014 * g2 * b), reach=.02, tags=['wall', 'exterior', 'brick'], phys='brick', notes='Common bond, hand-made face brick, 218 x 67 mm module')
 def brick_sooty():
-    G = begin('brick_sooty', 0, 'brick_rough'); col, b, g, g1, g2, mid = _brick_col(G, ['5b2f24', '6d3a2c', '7d4836', '8a563f'], '857b6c', efflo=.22); col, k = _soot(col, G, .62)
-    save(level(col, .062, .85), .93 - .05 * b * u(g1) + .03 * g - .06 * k, detail=(.00013 * g + .00018 * g2 * b), reach=.02, tags=['wall', 'exterior', 'brick', 'industrial'], phys='brick', notes='Spalled wall beside the railway, coal soot with rain-washed streaks')
+    G = begin('brick_sooty', 0, 'brick_rough'); col, b, g, g1, g2, mid = _brick_col(G, ['5b2f24', '6d3a2c', '7d4836', '8a563f'], '857b6c', efflo=.22); col, k = _soot(col, G, .80)
+    save(level(col, .050, .62), .93 - .05 * b * u(g1) + .03 * g - .06 * k, detail=(.00013 * g + .00018 * g2 * b), reach=.02, tags=['wall', 'exterior', 'brick', 'industrial'], phys='brick', notes='Spalled wall beside the railway, coal soot with rain-washed streaks')
 def brick_buff():
     G = begin('brick_buff', 0, 'brick_pressed'); col, b, g, g1, g2, mid = _brick_col(G, ['a98a63', 'b79a72', 'c2a67e', 'b08f6b', 'cbb28c'], '9a9080', efflo=.05); col, k = _soot(col, G, .20)
     sp, _ = dots('mang', .005, .0004, .0013, .5); col = tone(col, 1 - .6 * sp * b); save(level(col, .27), .84 - .08 * b + .03 * g, detail=(.00006 * g + .00007 * g2 * b), reach=.015, tags=['wall', 'exterior', 'brick', 'downtown'], phys='brick', notes='Pressed buff face brick with thin joints')

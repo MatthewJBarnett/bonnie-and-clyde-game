@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/NetSerialization.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "BCLawTypes.generated.h"
 
@@ -107,6 +108,34 @@ struct FBCOffence
 	FName Helped;
 };
 
+/** One arrest from the search to the way out. Server only. */
+struct FBCLawBooking
+{
+	EBCBookStep Step = EBCBookStep::Cell;
+	/** Seconds of this step. */
+	float Left = 0.f;
+	FString Words;
+	FString Officer;
+	FBCLawLook Look;
+	float Stars = 1.f;
+	/** What the search came to, in words, and the room where it lies now. */
+	FString Taken;
+	FString Room;
+	/** Guns nobody can object to: back at the desk for whoever leaves by the front door. */
+	TArray<FBCItemStack> Property;
+	/** Told by what was in the pockets. */
+	FName FoundPlace;
+	bool bKnown = false;
+	FName TruePlace;
+	FName FalsePlace;
+	FName Friend;
+	int32 Talks = 0;
+	bool bOffer = false;
+	bool bBlade = false;
+	bool bWindow = false;
+	double LastCall = -1.0e9;
+};
+
 /** Everything the law knows about one person. Server only. Belongs to the outlaw, not the connection, so it survives a reconnect. */
 struct FBCOutlaw
 {
@@ -178,6 +207,7 @@ struct FBCOutlaw
 	bool bPicking = false;
 	float RoundIn = 20.f;
 	double LastBribe = -1.0e9;
+	FBCLawBooking Booking;
 
 	/** Seconds at the wheel with a wanted passenger while officers watch. */
 	float SharedCarTime = 0.f;

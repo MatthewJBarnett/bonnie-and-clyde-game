@@ -301,6 +301,7 @@ FBCBodyShape FBCBodyShape::Mix(const FBCBodyShape& A, const FBCBodyShape& B, flo
 		Out.FootPitch[Side] = FMath::Lerp(A.FootPitch[Side], B.FootPitch[Side], Alpha);
 		Out.Hand[Side] = FMath::Lerp(A.Hand[Side], B.Hand[Side], Alpha);
 	}
+	Out.ToesOut = FMath::Lerp(A.ToesOut, B.ToesOut, Alpha);
 	Out.SpinePitch = FMath::Lerp(A.SpinePitch, B.SpinePitch, Alpha);
 	Out.SpineTwist = FMath::Lerp(A.SpineTwist, B.SpineTwist, Alpha);
 	Out.SpineSide = FMath::Lerp(A.SpineSide, B.SpineSide, Alpha);
@@ -647,8 +648,12 @@ FBCBodyShape FBCLocomotionNode::Shape(const FBCPoseEdit& Reference) const
 		const float Stance = FMath::Lerp(0.62f, 0.26f, FMath::Pow(Run, 0.6f));
 		const float Stride = Stance * CycleLength() * Move;
 		const float Rest = 1.f - Move;
-		const float Shift = FMath::PerlinNoise1D(Clock * 0.13f + Frame->Seed * 3.f) * 1.6f * Rest * (bLow ? 0.3f : 1.f);
-		const float Weight = FMath::Clamp(Shift, -1.f, 1.f);
+		// Everybody has a leg to stand on, and shifts now and then.
+		const float Leaning = Odd >= 0.f ? 1.f : -1.f;
+		const float Weight = Leaning * (0.72f + 0.28f * FMath::PerlinNoise1D(Clock * 0.13f + Frame->Seed * 3.f)) * Rest * (bLow ? 0.3f : 1.f);
+		// The models are made with their legs apart. Ankles 20 cm apart when standing, under the hips when walking, almost on one line when running.
+		const float Width = bLow ? 14.f : FMath::Lerp(10.f, FMath::Lerp(6.5f, 4.f, Run), Move);
+		S.ToesOut = 9.f * Rest;
 		const float Lift = FMath::Lerp(11.f, 34.f, Run) * Move;
 		const FVector Way = Frame->Speed > 5.f ? (F * Frame->LocalVelocity.X + R * Frame->LocalVelocity.Y).GetSafeNormal() : F;
 		const float Bob = FMath::Cos(Phase * 4.f * UE_PI) * FMath::Lerp(1.6f, 4.5f, Run) * Move;
@@ -656,7 +661,7 @@ FBCBodyShape FBCLocomotionNode::Shape(const FBCPoseEdit& Reference) const
 		S.Hips.Z -= (bLow ? Leg * 0.36f : FMath::Lerp(1.5f, 7.f, Run)) + Bob - Breath * 0.25f;
 		S.Hips += R * (FMath::Sin(Phase * 2.f * UE_PI) * -1.8f * Move);
 		// Standing: the weight wanders from one leg to the other, the hip on that side rises, the shoulders balance.
-		S.Hips += R * (Weight * 4.2f) - UpAxis * (FMath::Abs(Weight) * 1.f) + F * (0.6f * FMath::PerlinNoise1D(Clock * 0.21f + Frame->Seed) * Rest);
+		S.Hips += R * (Weight * 4.8f) - UpAxis * (FMath::Abs(Weight) * 1.f) + F * (0.6f * FMath::PerlinNoise1D(Clock * 0.21f + Frame->Seed) * Rest);
 		S.HipsTurn = Around(UpAxis, FMath::Cos(Phase * 2.f * UE_PI) * 5.f * Move + Odd * 3.f * Rest) * Around(F, Weight * 3.2f);
 		S.SpineSide = Weight * 3.5f;
 		S.SpinePitch = FMath::Lerp(1.f, 13.f, Run) + (bLow ? 24.f : 0.f) + Breath * 0.6f;
@@ -664,9 +669,11 @@ FBCBodyShape FBCLocomotionNode::Shape(const FBCPoseEdit& Reference) const
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
 			const FVector P = Step(Phase + (Side == 0 ? 0.f : 0.5f), Stance);
-			S.Foot[Side] += Way * (P.X * Stride) + UpAxis * (P.Y * Lift) - R * (SideSign[Side] * 3.f * Move);
+			S.Foot[Side] += R * (SideSign[Side] * Width - static_cast<float>(FVector::DotProduct(FootRef[Side] - HipsRef, R)));
+			S.Foot[Side] += Way * (P.X * Stride) + UpAxis * (P.Y * Lift);
 			S.FootPitch[Side] = static_cast<float>(P.Z) * FMath::Lerp(18.f, 38.f, Run) * Move;
-			S.Foot[Side] += (F * ((Side == 0 ? 2.5f : -2.5f) * Odd) + R * (SideSign[Side] * (1.2f + Odd))) * Rest;
+			// The leg without weight stands a little ahead, its knee loose.
+			S.Foot[Side] += F * ((SideSign[Side] * Leaning > 0.f ? -2.f : 5.5f) * Rest);
 			if (bLow && Frame->Speed < 10.f)
 			{
 				S.Foot[Side] += F * (Side == 0 ? 22.f : -14.f);
@@ -808,8 +815,8 @@ void FBCLocomotionNode::EvaluateShape(FPoseContext& Output)
 
 	Edit.Reach(UpperLegL, LowerLegL, FootL, S.Foot[0], F, 1.f);
 	Edit.Reach(UpperLegR, LowerLegR, FootR, S.Foot[1], F, 1.f);
-	Edit.SetRotation(FootL, Around(R, -S.FootPitch[0]) * FootTurn[0]);
-	Edit.SetRotation(FootR, Around(R, -S.FootPitch[1]) * FootTurn[1]);
+	Edit.SetRotation(FootL, Around(R, -S.FootPitch[0]) * Around(UpAxis, -S.ToesOut) * FootTurn[0]);
+	Edit.SetRotation(FootR, Around(R, -S.FootPitch[1]) * Around(UpAxis, S.ToesOut) * FootTurn[1]);
 
 	// Elbows point back and a little out. The hand follows the forearm, so its own rotation goes with it.
 	for (int32 Hand = 0; Hand < 2; ++Hand)

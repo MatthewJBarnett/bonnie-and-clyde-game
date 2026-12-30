@@ -122,7 +122,7 @@ def ballast():
     scatter(W, P, pts, 'sc'); return W
 def cobbles():
     """Rounded river stones set in sand."""
-    W = 2.4; P = [stone(f'c{i}', f'c{i}', 5, .7, .10, 3) for i in range(10)]; h = noise2('ch', 512, 1.6, 2); ground(W, 1000, lambda u, v: samp(h, u, v) * .003 - .006); r = rng('cob'); n = 24; pts = []
+    W = 2.4; P = [stone(f'c{i}', f'c{i}', 5, .7, .028, 3) for i in range(10)]; h = noise2('ch', 512, 1.6, 2); ground(W, 1000, lambda u, v: samp(h, u, v) * .003 - .006); r = rng('cob'); n = 24; pts = []
     for j in range(n):
         for i in range(n): pts.append((((i + .5 * (j % 2) + r.normal(0, .07)) / n % 1) * W, ((j + .5 + r.normal(0, .07)) / n % 1) * W, -.022 + r.normal(0, .003), r.uniform(.054, .070), r.normal(0, .15), r.normal(0, .15), r.uniform(0, 6.28), r.integers(10), r.random()))
     pts += _place('cobs', W, 5000, (-.006, -.002), (.002, .007), 10, 1.8); scatter(W, P, pts, 'sc'); return W

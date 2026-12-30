@@ -201,6 +201,7 @@ def resident(id):
     elif has("man's hat", 'hat pushed', 'one good hat', 'hat turning', 'hats?band', 'new hat'): hat = hat or ('hat', dict(kind='felt', brim=6.2, crown=10.), f_(sd))
     elif has('bald', 'hair', 'bob', 'bun', 'plait', 'hairnet', 'curls', 'beehive', 'headset', 'ponytail', 'finger-wave', 'brow like') or pr in ('banker', 'clerk'): hat = hat if pr in ('waitress', 'nurse', 'police', 'sheriff') else None
     D['hat'] = hat
+    if hat and not fem: L['hatline'] = .8 # a pale forehead under the hat of an outdoor man
     # a few clothes named in the text
     w = D['wear']; top = next((i for i, x in enumerate(w) if x[0] == 'jacket' and x[1].get('kind') != 'waistcoat'), None)
     def jacket(kind, s, **k): j = ('jacket', dict(sex=q['sex'], kind=kind, **k), cloth(s, k.pop('b', HORN) if 'b' in k else HORN)); w[top:top + 1] = [j] if top is not None else (w.append(j) or [])

@@ -1869,6 +1869,16 @@ FString UBCLawSubsystem::ExportSave() const
 			Entry->SetStringField(TEXT("jail"), Outlaw.JailId.ToString());
 			Entry->SetNumberField(TEXT("sentence"), Outlaw.SentenceLeft);
 			Entry->SetNumberField(TEXT("fine"), Outlaw.Fine);
+			// The questions are over after loading. What lies at the desk is still theirs.
+			TArray<TSharedPtr<FJsonValue>> Property;
+			for (const FBCItemStack& Thing : Outlaw.Booking.Property)
+			{
+				const TSharedRef<FJsonObject> Kept = MakeShared<FJsonObject>();
+				Kept->SetStringField(TEXT("i"), Thing.Item.ToString());
+				Kept->SetNumberField(TEXT("n"), Thing.Count);
+				Property.Add(MakeShared<FJsonValueObject>(Kept));
+			}
+			Entry->SetArrayField(TEXT("property"), Property);
 		}
 		const TSharedRef<FJsonObject> Memory = MakeShared<FJsonObject>();
 		for (const TPair<FName, FVector2D>& Region : Outlaw.Memory)
@@ -1952,6 +1962,22 @@ bool UBCLawSubsystem::ImportSave(const FString& Json)
 				Outlaw.JailId = FName(*JailId);
 				Outlaw.SentenceLeft = Entry->TryGetNumberField(TEXT("sentence"), Number) ? static_cast<float>(Number) : 30.f;
 				Outlaw.Fine = Entry->TryGetNumberField(TEXT("fine"), Number) ? static_cast<int32>(Number) : 2500;
+				Outlaw.Booking = FBCLawBooking();
+				const TArray<TSharedPtr<FJsonValue>>* Property = nullptr;
+				if (Entry->TryGetArrayField(TEXT("property"), Property))
+				{
+					for (const TSharedPtr<FJsonValue>& Thing : *Property)
+					{
+						const TSharedPtr<FJsonObject> Kept = Thing.IsValid() ? Thing->AsObject() : nullptr;
+						FString Item;
+						if (Kept.IsValid() && Kept->TryGetStringField(TEXT("i"), Item) && Kept->TryGetNumberField(TEXT("n"), Number))
+						{
+							FBCItemStack& Stack = Outlaw.Booking.Property.AddDefaulted_GetRef();
+							Stack.Item = FName(*Item);
+							Stack.Count = FMath::Clamp(static_cast<int32>(Number), 1, 1000);
+						}
+					}
+				}
 				Outlaw.Custody = EBCCustody::Jailed;
 				Jail->Reattach(Outlaw);
 			}

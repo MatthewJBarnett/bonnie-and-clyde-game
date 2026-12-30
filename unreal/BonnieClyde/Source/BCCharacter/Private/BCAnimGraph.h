@@ -207,6 +207,8 @@ struct FBCBodyShape
 	/** Degrees, toes up. */
 	float FootPitch[2] = { 0.f, 0.f };
 	FVector Hand[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	/** Degrees the toes point outwards. */
+	float ToesOut = 0.f;
 	/** Degrees, forward. */
 	float SpinePitch = 0.f;
 	/** Degrees, chest against hips. */

@@ -4,6 +4,7 @@
 
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
+#include "BCLog.h"
 #include "BCMissionProp.h"
 #include "BCMissionSettings.h"
 #include "BCMissionWorld.h"

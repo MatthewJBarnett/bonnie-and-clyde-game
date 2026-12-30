@@ -1,6 +1,38 @@
 # Integration list
 Things one module needs from another, gathered from the authors' reports. Fix them once the module's author has finished; tick with the commit.
 
+## Still open, sorted on 30 December 2026, 23:45 UTC
+All open boxes of this page were checked against `main` and stand only here now. What is not here is done or no longer wanted.
+
+**1. A player of the Grapevine game meets it in the first hour**
+- [x] No hideout: only the story gives the back room at the Star, and the town game has no story, so nobody could sleep, store or change there. It is theirs from the start now (`UBCEconomySubsystem::ServerPlayers`). Not compiled.
+- [x] Whoever died as Clyde, Bonnie, Blanche, Buck or St. Clair woke up inside the walls of the Dallas hospital, which is larger than the circle around its middle. Now before its front door (`UBCPartyComponent::Respawn`). Not compiled.
+- [ ] Build computer: `slice` again. The floor then rises to the road, so that moving cars stand on it, and the new start on Main Street has its ground.
+- [ ] Build computer: the 14 named people who live or work here, if `characters` has not made them yet: `abner_hobbs cecil_monroe cumie_barrow frank_hamer henry_barrow irene_voss knuckles_doyle lila_fontaine mabel_dunning nell_ortega opal_reeves roy_teller wade_corley walt_dunning`. Knuckles gives the first job, Abner keeps the store.
+- [ ] Look once, in a picture or by hand: signs readable and not mirrored on all sides of a house (the front of the bank is right), on roofs and flat on tables; people pass goods on the walk and do not get stuck; doors of safes and wardrobes do not let anybody through.
+- [ ] Slice engineer: walks and streets are painted on the ground, without kerbs. Only looks.
+- [ ] Contributor 2, `world_report.txt`, line "water": please send it with a picture of the river, which was black.
+
+**2. The whole map or the story needs it**
+- [ ] BCWorldGen `StepNear`: `bc.Building.NearBudgetMs` 0.7 instead of 1.5, before Dallas is measured.
+- [x] (600 m it is) `bc/world.py`: `LOADING_RANGE` is 60000 (600 m); section 10 of `performance.md` calculates with 800 m and says "left at 800". One of the two is wrong: world integrator and performance engineer.
+- [ ] After `Scripts/perf_passes.sh`, `DefaultBCEnvironment.ini`, Ultra: `GatherQuality`, `SceneLightingQuality`, `SceneDetail` 1.5 to 1.0, `ReflectionBounces` 2 to 1, `r.SkyLight.RealTimeReflectionCapture.TimeSlice.SkyCloudCubeFacePerFrame=2`. About 1 ms.
+- [ ] Measure: 178 pages of signs up to 4096 (22 MB each at full size), 4900 components. If memory is short, `max_size=2048` in `brands.material` for `print` pages.
+- [ ] Mules or horses: `st_04` has two to lead (today a run on foot, which works), `wagon` needs two at its tongue, and its driver a clip with reins.
+- [ ] Seats of `bus` and `wagon`: from the sockets, never looked at.
+- [ ] Named townspeople of the other towns: 103 of 117.
+
+**3. Later**
+- [ ] Voice between friends (`BC_ENGINE_VOICE`), off until tried on two computers. Then `SetSpeakerMix` muffles for the deafened.
+- [ ] Vehicle materials: torn paint. Alpha of the vertex colour, 1 = sound: `torn = saturate((1 - A) * 1.25 - 0.55 * noise - 0.16)`, primer first, then bare steel (roughness 0.42, metal), in `CarPaint` and `Surface`.
+- [ ] Vehicle art: the bench of `plymouth` (`cars_specs.py`, .25) is 15 cm too near to the wheel: about .40, then `Front` in `BCVehicleFit.inl` from -45.5 to -50.5.
+- [ ] BCVehicles: names on the doors of vans and trucks (`fleet.doors`), on train cabs (`fleet.trains`) and boxcars.
+- [ ] BCCharacter: the hat id `none` is Unreal's empty name and gives the default hat. Nothing asks for a bare head yet; use the word `bare` when it does.
+- [ ] BCAudio: a loop for the ringing ears, a graded filter for `concussed`.
+- [ ] Clips: `count`, `sketch`, `lean`, `cover_ears`, `ears_ring`, `cuffed_walk`, `cuffed_sit`, reading and writing at a desk. Until then others stand in.
+- [ ] Models: `photo_print`, `film_exposed`, `darkroom_outfit`, a file, a black notebook; wreath, reward bill, lamp (`assets-src/life/build.py` has never run); what `python3 world_buildings_pieces.py` still lists as boxes, `roof_None` and two signs of the kit.
+- [ ] Art review: vault, teller cage, coats, food, bottles; places of boat names, letter boxes and crate ends (`YARD`); seasonal and fallen trees; cut-down BAR, rifle telescope, horse harness, stone eagle, hip caps.
+
 ## Content that no code reads yet
 - [x] BCMissions `BCMissionDef.cpp`: encounters use `where.near`, `hours`, `weather`, `months` (see `src/content/encounters/_kit.js`). `Fits` and `FindAnchor` must honour them. Scale enemies with the number of players.
 - [x] BCMissions `ReadLines`, `QueueLines`: read the third item of a line, `crew.text`, `requires.cast` and `setup.limp` ("Any crew" in `docs/ARCHITECTURE.md`). Port `crewLine` from `_story_kit.js`; resolve on the server, once per line, so that all players hear the same. Until then Clyde and Bonnie speak in every party.
@@ -31,9 +63,8 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 **Vehicles** (finished)
 - [x] BCAudio plays engines from `GetReadout`, `VehicleFX` events and the AI's `GetTraffic`. BCInteraction: train cab prompt (`RequestTrain`), fuel, water, repair. BCWorldGen: `network.json` with rail and stations. **Fuel and repair are services of the economy.**
 **AI** (finished)
-- [ ] (World done: `build_navigation` in `bc/world.py`.) Art: `DA_Body_<look>`, hats, clips. Economy, orders and voices are done; the art is open.
+- [x] (87 general townspeople and the ten are in the game; the named ones are on the list at the top.) (World done: `build_navigation` in `bc/world.py`.) Art: `DA_Body_<look>`, hats, clips. Economy, orders and voices are done; the art is open.
 **Audio** (finished)
-- [ ] Voice between friends: the transport is ready behind `BC_ENGINE_VOICE`, off until it has been tried on two computers. Law and mission lines are done.
 **Online** (finished)
 - [x] (All that keep state.) `IBCSaveable` in Environment, Interaction and Minigames if they keep state.
 **UI** (running): colour slot and waypoint survive a reconnect; ignore clearing an empty waypoint.
@@ -56,13 +87,11 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 ## Fifth batch, 09:06 UTC: Buildings and interiors finished (1,708 buildings, 1,153 enterable)
 - [x] Terrain: after any change to `lots.json` run `world_buildings_check.py --write`, then `node src/content/brands/_assign.mjs --write`, then `tools/worldgen/agree.py`. Done for the final 1,483 lots: 1,736 buildings, 0 problems.
 - [x] (Opened through the marks; the doors of safes are part of the art.) Economy, Interaction: safes and registers are static models with markers; opening them needs actors.
-- [ ] Art: lamps, side tables, stoves, fences and poles are still boxes, `python3 world_buildings_pieces.py` lists them.
-- [ ] Performance: about 0.9 million instances, unmeasured on the build computer.
+- [x] (Measured in Grapevine, 27 to 40 pictures a second; Dallas is in `performance.md`, section 10.) Performance: about 0.9 million instances, unmeasured on the build computer.
 
 ## Sixth batch, 09:10 UTC: Life finished
 - [x] BCLaw and BCCharacter treat `IsHidden()` as out of sight, or hiding fails. BCLaw raises `BC.Event.Law.Arrested` or `Jailed`.
 - [x] BCAI: a soft command, so that people under orders still react to gunfire. Events for unused stories: `train_robbery`, `sighting`, `reward`, `gang_member_lost`. **`train_robbery` stays unused: no train can be robbed outside missions.**
-- [ ] Art: `tools/blender.sh assets-src/life/build.py` (wreath, reward bill, lamp) has never run.
 
 ## Mission review, 09:15 UTC: one new stage field
 - [x] BCMissions, any stage: `onFail:{flags,sympathy,money,heat,opinions}` (the same effects as `onDone`). When the task is lost (time is up, a `failIf` comes true, the quarry gets away, the person to protect dies) or an `optional` task is skipped or runs out, book these effects **instead of `onDone`** and go on with the next stage, no failure screen. The next stages read the flag with `jump if`. Not when the whole party is down: that fails as before. One place: at the top of `Fail()`, and where optional stages close in `ServerTick`. **Ignored, it does no harm**: the task is tried again as today, the flag stays unset, and only the branch for losing is never seen. `BCMissionDef.cpp` and `missions.py` (`STAGE` list) must know the name. `tools/lint-missions.mjs` already walks both ways.
@@ -88,13 +117,11 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 
 ## Story missions, 09:50 UTC: nothing new in the format
 - [x] The story uses `onFail` in about twenty places and `failGoto` once (`st_27`, being seen in the vault turns the con into a robbery).
-- [ ] AI, Art: `st_04` needs two mules to walk beside or ride. Today it is a run on foot with a prompt at a place, which works without them. The vehicle `wagon` is now the two-horse farm wagon, but there is no mule or horse to draw it.
 - [x] (They make room at a walk.) `st_30`: the miners in the lane should stay where they are when a car creeps up, and step aside slowly.
 
 ## Seventh batch, 09:38 UTC: Law and furniture finished
 - [x] (Models are render jobs.) BCLaw: open items with the slice engineer. `assets-src/law/build.py` (telephone box, barrier, nail board) and `assets-src/life/build.py` have never run.
-- [ ] `import_art.py`: furniture GLBs share external textures (`_about` in `SourceArt/furniture/materials.json`): one material per name, multiplied by vertex colour. Doors of safes, cabinets and wardrobes need collision.
-- [ ] Art review: vault, teller cage and the final furniture set in Cycles; coats, food and bottles are simple.
+- [x] (Imported, 184 pieces, by the tables in `materials.json`. Whether doors of cabinets need collision: list at the top.) `import_art.py`: furniture GLBs share external textures (`_about` in `SourceArt/furniture/materials.json`): one material per name, multiplied by vertex colour. Doors of safes, cabinets and wardrobes need collision.
 
 ## Eighth batch, 09:52 UTC: brands
 - [x] `world_buildings_design.py` still uses its old names; `Content/Data/building_names.json` has 1,379 business names without repeats. The brands team wires it in its last step, together with signs and placements.
@@ -119,9 +146,8 @@ From `docs/unreal/performance.md`, by expected gain. The buildings, the crowd, t
 - [x] **BCInteraction `BCCarryActors.cpp`, `ABCSeatAnchor`**: the same for a player on a chair, further away than 80 m: they stand there instead of sitting. `AddDependentActor` in the same way, low priority.
 - [x] **BCLaw `BCLawSubsystem.cpp`, `ExportSave`**: `federal`, `sentence` and the numbers of `memory` fade all the time and are written with 17 digits, so the section is new for every guest every 10 s. `FMath::RoundToDouble(X * 100.0) / 100.0` for each.
 - [x] (Read through: what fades is rounded; trains move and are new each time.) **Every module with `WriteSave`**: no number that changes by itself with every second, and round what fades. Things that change hands with money or items belong in `HoldsThings` (`BCWorldSave.cpp`), so that they are read in the same moment as the pockets.
-- [ ] **BCEnvironment, after `Scripts/perf_passes.sh` has run** (`performance.md`, section 8): in the Ultra row `GatherQuality`, `SceneLightingQuality`, `SceneDetail` 1.5 to 1.0 (about 1 ms, slightly more unrest in dark rooms), `ReflectionBounces` 2 to 1 (without effect on a Mac below Cinematic, where hits are not lit), and `r.SkyLight.RealTimeReflectionCapture.TimeSlice.SkyCloudCubeFacePerFrame=2`.
-- [ ] **`bc/characters.py` or `bc/ai.py`, townspeople: one skinned mesh per dress** instead of 8 to 15 pieces, with levels at 50, 20 and 7 percent (`performance.md`, section 9). A full character costs 0.8 ms of the frame today; this is the largest single saving outdoors. The ten players keep their pieces.
-- [ ] **BCWorldGen `BCFoliageManager.cpp`, `UpdatePlants`**: a limit for the plants of one `BuildOne` (about 400 instances), so that the time limit can work, and 1.5 budgets instead of 4 once the first ten seconds are over.
+- [x] (In `characters.py`; works on the build computer.) **`bc/characters.py` or `bc/ai.py`, townspeople: one skinned mesh per dress** instead of 8 to 15 pieces, with levels at 50, 20 and 7 percent (`performance.md`, section 9). A full character costs 0.8 ms of the frame today; this is the largest single saving outdoors. The ten players keep their pieces.
+- [x] (400 plants a piece, 1.5 budgets after ten seconds.) **BCWorldGen `BCFoliageManager.cpp`, `UpdatePlants`**: a limit for the plants of one `BuildOne` (about 400 instances), so that the time limit can work, and 1.5 budgets instead of 4 once the first ten seconds are over.
 
 For authors who are still working:
 - [x] **BCWorldGen `BCFoliageManager.cpp`, `UpdateCollision`**: builds every missing tile of every player in one frame, several tiles at once when a car crosses a line. With six cars on the road that is six hitches in one. At most two new tiles a call and player, nearest first; call it every 0.1 s. Keep the first call after a teleport complete.
@@ -136,7 +162,6 @@ For authors who are still working:
 - [x] (More than 20 lots now share components like a town; models that are listed but not imported become boxes instead of nothing.) **Buildings**: `world_buildings.populate(None, ids)` with a list of lots is used by `slice.py`. Please keep it working for a map without World Partition.
 - [x] (A rule, not a task.) **Terrain**: `slice.py` lays decks where a road of `network.json` is more than half a metre above `height.bcz`. If the real map gets bridge meshes, tell `slice.py` their names.
 - [x] (The rig appears in every game world without one.) **Environment**: rig, sun and sky must appear on `/Game/Generated/Slice/` too; it is not a test map (`BCTestMap::Is` is false there, `IsSlice` true).
-- [ ] **Art**: two horses or mules at the tongue of `wagon` (`hitch_l`, `hitch_r`); the wagon itself exists and can be driven.
 
 ## Friendly fire, 10:15 UTC
 - [x] (Done: switch on the crew page for the host, saved as `combat`. Shot by a friend: down, revivable by anybody, cannot be hit again. Missions count neither the hit nor the death; the law already ignored outlaws hurting each other; a mission fails only when nobody of it can stand.) Slice engineer, BCUI and BCOnline: friends can shoot each other now, on by default. Please give the host a switch in the game settings (`IBCCombatWorldInterface::SetFriendlyFire`), saved with the game, and make sure that being shot by a friend ends in being down and revivable, that no mission counts it as murder of a civilian, and that a friend's death never locks a mission.
@@ -146,7 +171,7 @@ For authors who are still working:
 - [x] (Not needed: the record keeps the booking.) What was taken lies as a sack in the station (`FBCBagContents::Source` = the station). If the record should follow it, listen to `BC.Event.Interaction.BagTaken` with that name.
 
 ## Animation finished, 10:36 UTC
-- [ ] Build computer: `tools/blender.sh assets-src/cast/anim.py build`, then the test list in `docs/unreal/character.md` (import, gun in the hand, cars with two players, a downed player dragged while somebody joins).
+- [x] (Clips are on `art-clips`; the test list is part of the car and bank tests.) Build computer: `tools/blender.sh assets-src/cast/anim.py build`, then the test list in `docs/unreal/character.md` (import, gun in the hand, cars with two players, a downed player dragged while somebody joins).
 - [x] Slice engineer: `UBCAudioSubsystem::Speak` calls `SpeakLine(Line, Seconds)`; marks on the screen for a downed friend who calls or points.
 
 ## Ripples (`docs/RIPPLES.md`), 30 December 2026
@@ -200,12 +225,10 @@ Works in part without all of this. Each item removes a place where somebody stil
 **BCCombat**
 - [x] Essential residents have 1000 health while they have a body and are knocked out once they have lost 70; nothing hurts them while they lie there. Done in BCLife, BCCombat unchanged.
 **Animation engineer, art**
-- [ ] A file and a small black notebook as props; reading at a desk; writing at a counter. The figures of One Last Look are stand-in bodies.
 **Whoever compiles**
 - [x] (In the build.) New in BCLife: `BCRecordComponent`, `BCLegendBook`, `BCWord`, `BCLegend`, `BCLegendStateComponent`, `BCLegendPlayerComponent`, `BCLegendLook`, `BCLegendPoster` (needs `Slate`, `SlateCore`), `BCLegendDev`, four tags in `life.ini`, two services in `BCLifeModule.cpp`. New virtuals in `BCLawInterface.h`: `HearRumour`, `Misdirect`. BCCore, BCLife and BCLaw belong together: take all three or none, and `Content/Data/legend.json`. Run the step `life` for `M_BC_Poster`.
 **Open in BCLife**
 - [x] `SetPriceFactor(Place, Source, Factor)` for Ripples.
-
 
 ## Minds (`docs/MINDS.md`), 30 December 2026
 Works without all of this; each item removes a seam. Header: `Interfaces/BCMindInterface.h`, server only; a null `Get` means: as today.
@@ -226,12 +249,8 @@ Works without all of this; each item removes a seam. Header: `Interfaces/BCMindI
 **Ripples**
 - [x] (Done, for places without a resident at the counter.) **Before a new owner is invented for a place**: `const FName Heir = Minds->FindHeir(Place);` and if there is one, his name from `GetMind` instead, and `TakePlace(Place, Heir)`. Routes and gangs of dead criminals are inherited inside the minds already.
 **Art, animation**
-- [ ] Clips `count` (bills, on the hood of a car), `sketch` (pencil on a folded paper), `lean` (at a wall, watching a door). Until then `write`, `look` and a spoken line say it.
 **Whoever compiles**
 - [x] (In the build.) New in BCAI: `BCMind*`; no change to Build.cs, module start, tags or ini files. The core compiles outside Unreal (`tools/minds-check.sh`); see "Check when compiling" in `docs/MINDS.md`.
-
-## Portrait stage, 11:35 UTC
-- [ ] `UBCAppearanceComponent`: the hat id `none` is Unreal's empty name and gives the default hat. Use another word, for example `bare`. (An unknown cast id is written to the log now.)
 
 ## Surfaces and signs, 10:50 UTC
 - 101 surfaces at 4096 and 30 decals are made (`assets-src/materials/build.py 4096 all`, render job 5). Weak: bark, pine most; large stains repeat over big areas.
@@ -252,12 +271,9 @@ How to build the map: `docs/unreal/build-the-world.md`.
 - [x] The ground was closed over the stairs of all 47 cellars, the vault of the Dallas bank among them. Buildings list the squares to open (`cut` in `buildings.json`), with a paved strip outside where a square crosses the wall.
 - [x] 33 shallow lots, five in a row in Deep Ellum, held nothing but a bin. They have houses.
 - [x] Felled plants: BCOnline saves and restores them already (`BCWorldSave.cpp`).
-- [ ] **BCEnvironment**: look at the sky in `BC_Grapevine`, a map without World Partition under `/Game/Generated/World/`, so it counts as the real world: people and missions of places outside of the square have no ground.
-- [ ] **Look director**: `look.py` could know `BC_Grapevine` as a fourth place.
 
 ## Nature, 11:36 UTC
 - 122 models (26 trees, plants, rocks, logs) are made: render job 4 plus the other scripts of `assets-src/nature`. Weak: leaves angular within 2 m, thin pine and cypress crowns, yellow flowers render apricot, three old trees over 600,000 triangles.
-- [ ] Seasonal and fallen variants.
 
 ## Brands on the map, 11:50 UTC (`docs/unreal/brands.md`)
 The map works without any of this: every changing sign then shows its first text for ever, or nothing when it begins empty.
@@ -268,34 +284,23 @@ The map works without any of this: every changing sign then shows its first text
 - [x] `build_all.py`: `brands` before `world` in `ORDER` (it works without: pages are made when first asked, and it runs last). `bc/world.py` finds `brands.populate` by itself in the stages `all` and `grapevine`.
 - [x] Neon: components tagged `BCNeon.Fails` (letters that go out: PAIN PURDY) and `BCNeon.Blinks` (borders) in the group `neon`. `ABCBuildingPart` lights them with the bars; a flicker of 0.1 s now and then for the first and 1 Hz for the second is missing.
 - [x] (`GetPress`: three advertisements, the notice, the strip.) BCUI newspaper page: two to four pictures of `press[paper].ads` by the number of the day, the strip on daily papers, `notice` when it has a state that holds.
-- [ ] BCVehicles: a mesh decal `door:*` on both doors of vans and trucks, by region (`fleet.doors`); trains: name on the cab (`fleet.trains`), brands on boxcars.
-- [ ] Performance to measure: 178 pages of up to 4096 (22 MB each at full size, streamed), 4900 components, 31,000 flat boxes, 8600 pieces of neon glass. If memory is short, `max_size=2048` in `brands.material` for `print` pages.
 **Look at once it runs**
-- [ ] Readable, not mirrored, on all four sides of a house, on roofs (pitch 56) and flat on tables (pitch 90).
-- [ ] Boat names, letter boxes, crate ends and truck doors are placed by the sizes in `YARD`; models that arrive later may need a few centimetres.
 
 ## Film and hearing, 12:00 UTC (`docs/unreal/film-and-hearing.md`)
 Small edits were made in BCAudio, BCUI, BCEconomy, BCLaw (`BCLawBooking`, `BCLawWitnesses`), BCAI (`BCBrainComponent`) and `BCInputSubsystem` (key K, `CoverEars`). BCLife was left alone.
-- [ ] **Art, clips**: `cover_ears` (upper body, loop), `ears_ring` (shake of the head, finger in the ear, 1.5 s). A model for `photo_print`, `film_exposed`, `darkroom_outfit`.
 - [x] **BCLife**: deaf witnesses remember no voice, deaf people shout "WHAT?".
 - [x] **BCAI**: guards and officers who cannot hear watch more closely.
-- [ ] **BCAudio**: the ringing is `tinnitus` (4 s) started again every 3.1 s; a loop of its own would be smoother. The mix `concussed` is on or off; a graded filter would be better.
 - [x] (45 s later, once nobody of them is within 90 m; whoever holds the house for four minutes keeps it.) **BCEconomy**: after a raid with somebody at home nobody searches the house. If the crew flees, call `SearchHideout`, so that pictures left behind in a hurry are found.
 - [x] (Decided: bells and steam do not deafen.) **BCInteraction**: other loud things (bank bell beside the ear, steam) can call `IBCHearingInterface::Bang`.
 - [x] **BCUI**: number and first words of a caption beside "Photograph" in the pocket: `IBCFilmInterface::Describe`. The page for keys needs a name for `CoverEars`.
-- [ ] **Voice**: `IBCVoiceTransport::SetSpeakerMix` gets the muffling of deafened listeners; it does nothing until voice is switched on.
-
-## Clips still wished for, 12:16 UTC
-- [ ] Townspeople artist: `cuffed_walk` and `cuffed_sit` (hands behind the back); until then hands up while walking and a plain sit.
 
 ## Props, trains and the final building kit, 13:40 UTC
 - 130 props and rail models, 1,403 building pieces, 20 assembled houses. Branches `art-buildings` (new version), `art-props`, `art-rail`. Pictures: `docs/unreal/shots/art/street_*.jpg`.
-- [ ] `import_art.py`: these GLBs hold no pictures: materials from each `materials.json` (`_formula`, vertex colour masks).
-- [ ] Look director: `M_BC_Kit` needs a random number per instance added to vertex red, or bricks repeat.
-- [ ] The kit has no `roof_None` and lacks two signs which `world_buildings_pieces.py` asks for.
+- [x] (1,401 pieces of buildings and 109 props are imported.) `import_art.py`: these GLBs hold no pictures: materials from each `materials.json` (`_formula`, vertex colour masks).
+- [x] (`Rand` in `kit()`.) Look director: `M_BC_Kit` needs a random number per instance added to vertex red, or bricks repeat.
 - [x] The carved letters of the new bank name are built (`carved_merchants_optimists_bank`).
 - [x] The big bank is now lettered "Merchants & Optimists Bank" (`src/content/brands/money.js`).
-- [ ] The words "First Republic" remain in `src/data/locations.js`, `src/content` (missions, residents, radio, ripples, items, brands), `src/systems/life/defaults.js` and `assets-src/weapons/loot.py`: the owners of the texts replace them in one go, then `node tools/export-data.mjs`.
+- [x] (Only the frozen browser file `src/systems/life/defaults.js` still has them; nothing exports it.) The words "First Republic" remain in `src/data/locations.js`, `src/content` (missions, residents, radio, ripples, items, brands), `src/systems/life/defaults.js` and `assets-src/weapons/loot.py`: the owners of the texts replace them in one go, then `node tools/export-data.mjs`.
 - Weak: hip caps, stone eagle, shops dark at night, ballast, straight timber.
 
 ## Weather and the rest, 30 December 2026
@@ -304,9 +309,8 @@ Small edits were made in BCAudio, BCUI, BCEconomy, BCLaw (`BCLawBooking`, `BCLaw
 - [x] **Snow and storm dust in `bc/materials.py`**: every master with the shared weather answers `SnowCover` and `Dust` of `MPC_BC_World`, which the rig writes: joints and ruts first, then sheets; driven off where wheels run; grass bends; nothing under roofs; off at zero. Soil shows above `Dust` 0.33. A broom: `Dirt` -1 on an object. Not on people yet.
 
 ## All art jobs finished, 18:20 UTC
-- [ ] First import of vehicles, guns, furniture, plants, props, rail and buildings; each artist's weak spots are in the reports above and in the catalogues.
-- [ ] In work: vehicle damage and lighter levels; grip of the BAR and parts of the lever rifle.
-- [ ] Later: cut-down BAR, rifle telescope, seasonal trees, horse harness, stone eagle, hip caps.
+- [x] (Round eleven.) First import of vehicles, guns, furniture, plants, props, rail and buildings; each artist's weak spots are in the reports above and in the catalogues.
+- [x] (Damage and levels are made and in the code; all guns are final.) In work: vehicle damage and lighter levels; grip of the BAR and parts of the lever rifle.
 
 ## Vehicle damage
 Art is made by `assets-src/vehicles/{glbio,simplify,lods,bullets,damage}.py` out of the finished GLB of **any** car whose nodes are named as in `docs/BLENDER.md`; contributor 2's cars need no change, only the same command. Order: build the car, then `tools/blender.sh assets-src/vehicles/damage.py <car,car|all>` (it makes the lighter versions first). Plain numpy and Pillow, about 5 minutes and 100 to 250 MB a car. Look at it with `damage_view.py <car> front2,death,burnt,red_mud`. Nothing here has been imported into Unreal yet. Weak: `_far3` shows cracks and facets when seen close; the grille of some cars is a dark opening in the distance; a fully ruined car has more triangles than a whole one; the cloth top of the burnt Model T is still there.
@@ -352,35 +356,24 @@ int32 Step(const FPiece& Piece) const   // 0 whole, 1 hurt, 2 ruined
 - [x] Thrown parts (`ThrowPart`) take the mesh they had, so a crumpled fender falls off crumpled. This works by itself once the meshes are swapped.
 
 ### What the materials must do (`bc/import_art.py`, `bc/materials.py`)
-- [ ] **Torn paint**: alpha of the vertex colour, 1 = sound, lower = bent or scraped. In `CarPaint` and `Surface`: `torn = saturate((1 - A) * 1.25 - 0.55 * noise - 0.16)`, primer first, then bare steel (roughness 0.42, metal). Red, green and blue are 1.
 - [x] **Dirt of a place**: the catalog row has `dirt`; import it as `masks` and give it to `CarPaint` and `Surface` of vehicles, read with **UV1**. `amount = smoothstep(0, mud ? 0.42 : 0.85, dot(tex, place) * (0.3 + 0.95 * Dirt) - 0.1 + fine noise)`. `Dirt` stays the existing channel; `place` is one more number of custom data (slots 34 and 35 are free): 0 red mud, 1 white dust, 2 bayou, 3 winter, taken from the region and season in which the dirt was collected. Colours, linear, dark to light: red (.235 .072 .030) (.33 .125 .062); dust (.40 .335 .25) (.55 .475 .37); bayou (.040 .034 .024) (.115 .098 .070); winter (.12 .108 .092) (.31 .29 .26). Mud is thick: also bend the normal.
 - [x] `bend_art` skips `_wheel_`; let it also skip `_burnt`, `_far` and `bullet_holes`.
 - [x] `catalog_cars.json` writes `SourceArt/vehicles/x.glb` and `paint_mask`, but the importer looks for `vehicles/x.glb` and `mask`: rows of the ten cars are not found, so they lose their mean paint colour. The rows of `_lite` and `_far` are right.
 
 ## Vehicles after round eleven
-- [ ] Build computer: run `bc/ai.py` again. `wagon` left the motor traffic, and the old population asset still has it.
-- [ ] Contributor 2: proposal for `BC.Sandbox.Cars` in `vehicles.md`. Please look at the seats of `bus` and `wagon`: they come from the sockets of the models.
-- [ ] Vehicle art: `plymouth` in `cars_specs.py` has its bench at .25, 15 cm nearer to the wheel than its sister the Ford sedan (.44). Move it to about .40, then set `Front` in `BCVehicleFit.inl` from -45.5 (between the two) to -50.5.
+- [x] (The step has run since; it runs again with every list.) Build computer: run `bc/ai.py` again. `wagon` left the motor traffic, and the old population asset still has it.
 - [x] `drive_high` is played for drivers whose hips are 112 cm or more above the ground (`BCHighSeat`: `mack_ac`, tractor, `wagon`); not compiled. Import the clip from `art-clips`, then run `characters` and `bc/ai.py`.
-- [ ] The driver of `wagon` (hip at 174 cm, no steering wheel) wants a clip with reins.
 - [x] BCAI: the bus in traffic had its box 170 cm too far forward. `FBCTrafficModel::Base` now holds the middle of each car; `bc/ai.py` fills it from the model.
 - [x] BCAI: traffic sees real vehicles in their true length, width and heading (`IBCAIVehicle::GetFootprint`) and goes round a standing one when the other lane is free: an empty car at once, a player at the wheel after 5 s, a computer after 12 s, one across the road after 25 s, never where a road is closed. To test: a car left at the kerb and in the lane, a bus, a truck across, a roadblock.
-- [ ] Build computer: build the slices again (`bc/slice.py`). Their ground lay 16 to 20 cm under the roads of `network.json`, because the road meshes of the real map were missing; moving cars floated. Now it rises to the road.
-- [ ] Build computer, once the present import of townspeople is through: take the new scripts, run `characters` (each townsperson becomes one mesh), then `bc/ai.py`. Try it first with two or three people in `SourceArt/characters`. What to look for: `people.md`, "One mesh in the game". Then the test "off: people" of `performance.md` again.
+- [x] (One mesh a person works, with the corrections of 23:08 UTC.) Build computer, once the present import of townspeople is through: take the new scripts, run `characters` (each townsperson becomes one mesh), then `bc/ai.py`. Try it first with two or three people in `SourceArt/characters`. What to look for: `people.md`, "One mesh in the game". Then the test "off: people" of `performance.md` again.
 
 ## After the first pictures of Grapevine, 30 December 2026, 20:40 UTC
 New ground, lots, houses, names and brand placements: `Content/Data/World`, `buildings.json`, `building_names.json` and `brand_placements.json` belong together. The maps have to be built again (`Scripts/world.sh`, step `slice`). Nothing of it has been seen in the engine.
 - **The grey boxes in the street are parked cars, the grey pillars people**: `StandInCar` and `StandInMesh` of `BCAISettings`, a cube and a cylinder, used when `DA_Population` has no model. The step `ai` (after `vehicles` and `characters`) puts the real ones there. They do not come from the map.
 - **The pictures show `L_Grapevine`, which had no street furniture at all**: `populate` left it out for a list of lots. Done now.
-- [ ] **Slice engineer**: the slice paints walks and streets on its ground; the real ones are meshes with kerbs and slabs (`BCWorldBuilder.set_region`, `build_roads`). Until then `BC_Grapevine` is the better place for pictures of the street.
 - [x] **Brands art**: the missing mailboxes and shop names are drawn (`SourceArt/brands/signs`), placements made again, nothing undrawn. The `@ all` names were reworded so that each says its trade.
-- [ ] **AI**: goods on the walk leave 0.9 m or more to pass. Watch whether people get stuck.
-- [ ] **Contributor 2**: `world_report.txt` now has a line "water, the plugin's own Absorption". Please send it with a picture of the river. `WATER=sheets ONLY=water Scripts/world.sh` shows the river without the plugin.
 
 ## Performance engineer, 30 December, 22:00 UTC: for the whole map
-- [ ] **BCWorldGen `BCFoliageManager.cpp`, `UpdatePlants`**: limit the plants of one step. One `BuildOne` cannot be stopped in the middle, and after loading four budgets are allowed in one frame. Likely among the long frames while driving.
-- [ ] **BCWorldGen `UBCBuildingSubsystem::StepNear`**: `bc.Building.NearBudgetMs` 0.7 instead of 1.5.
-- [ ] `bc/world.py`: keep `LOADING_RANGE` at 800 m. 600 m would save 2 percent of Dallas.
 - BCMissions: nothing.
 
 ## Falling through the ground (for the owner of BCCharacter)

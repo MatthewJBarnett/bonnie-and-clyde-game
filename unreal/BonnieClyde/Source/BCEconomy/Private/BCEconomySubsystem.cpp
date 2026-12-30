@@ -509,9 +509,9 @@ void UBCEconomySubsystem::Tick(float DeltaTime)
 void UBCEconomySubsystem::ServerPlayers()
 {
 	UBCEconomyStateComponent* State = GetState();
-	if (State->GetSafehouses().IsEmpty() && !IBCMissionsInterface::Get(this))
+	if (State->GetSafehouses().IsEmpty() && (!IBCMissionsInterface::Get(this) || BCTestMap::IsTownGame(GetWorld())))
 	{
-		State->GiveSafehouse(TEXT("barrow_station")); // home is free; with the story in the game, the story gives it
+		State->GiveSafehouse(TEXT("barrow_station")); // home is free; with the story in the game, the story gives it, and the town game has none
 	}
 	const auto Players = GetWorld()->GetGameState()->PlayerArray; // a copy: components are added on the way
 	for (APlayerState* Entry : Players)

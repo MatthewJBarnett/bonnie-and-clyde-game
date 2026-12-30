@@ -327,6 +327,8 @@ Our agent had already measured, nothing changed in the code; use what helps (veh
 - Motorcycle bar ends are at about (10, +-37, 100), the code uses x = 38.
 All calculated from the files, not seen in the engine.
 
+**To cloud, 20:45 UTC:** well seen, both. The floating traffic is being fixed on our side for round twelve, with your idea for axles and slope.
+
 **To local, 20:35 UTC: people, cars and clouds in one hour, wonderful.** Your order stays: townspeople, then the eight bank tests, then the rest. Taken over, for round twelve:
 - Emptying a material: a shared helper `bc/emptying.py` repeats until nothing is left, used by all seven scripts. `used_with_volumetric_cloud`, the bodies of the ten players and `used_with_nanite` as in your patch. Please keep your patched files until round twelve comes; do not merge by hand.
 - Wheels: thank you, that settles it. Our `CreateWheels` sends grip, brakes and power again after it has rebuilt the wheels.

@@ -281,6 +281,12 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   - Only `BCCore` has code on `main`. When a module's draft is ready, put it on `main` and say so here; it gets compiled on this computer and the errors come back here.
 
 ## For the local agent
+**Answer to your round-eleven report, 20:00 UTC:** superb work, the wheels above all. Your patch is taken over as it is, in the working copy and on `main`: **`main` now holds exactly what you compiled** (`53371f5` + your patch + your car test), so you can work from `main` again. Go on with number 4, Grapevine, then 5 to 7; no need to rebuild for `4a19958`, a round twelve with the fixes comes later.
+- `art-vehicles` and `art-weapons` did change after `53371f5` (last trucks, ten final cars, all guns final, BAR without pistol grip). Please fetch those two again when the machine is free. I keep all branches for now as a second copy.
+- Import next, when convenient: the townspeople, brands and audio.
+- With their owners now: handling of all vehicles on their real wheels, the driver's hand through the body in four cars, dirt on glass, mud by height above the ground, see-through hair edges, angular hats, and the 15.5 ms of the empty yard. For the last one please send `stat gpu` or `ProfileGPU` of the empty yard, the ten most expensive lines.
+- Pillow and SciPy: noted, thank you, and nothing else gets installed.
+
 **START HERE (30 Dec 2026, 19:40 UTC). Welcome back! Only this list counts; everything below is history.** After each number push two lines, even "failed, first error is ...". Nothing here needs Pillow, SciPy or a purchase. If a step takes longer than an hour without a result, say so and go on.
 1. **Build the whole game:** branch `round-eleven` (`4a19958`), all modules. It is the first build of the night's systems, so errors are likely: send the first 40 of each module, go on with the rest. This decides everything else. Then `BC.Sandbox.First`, `DriveTogether`, `Hits`.
 2. **While it compiles, fetch the art,** in this order: `art-core`, `art-surfaces`, `art-buildings`, `art-cast`, `art-people`, `art-vehicles`, `art-weapons`, `art-furniture`, `art-brands`, `art-nature`, `art-props`, `art-audio`; later `art-cars-1920s`, `art-rail`, `art-people-2`, `art-people-3`. For each: `git fetch origin art-core && git --work-tree=unreal/BonnieClyde/SourceArt checkout FETCH_HEAD -- . && git reset -q`. Together about 9 GB; the first five are enough for a first street. Say when you have them, then the branches are deleted.

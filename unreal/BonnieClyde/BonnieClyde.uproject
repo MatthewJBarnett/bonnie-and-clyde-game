@@ -85,6 +85,11 @@
       "LoadingPhase": "Default"
     },
     {
+      "Name": "BCSandbox",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    },
+    {
       "Name": "BCEditor",
       "Type": "Editor",
       "LoadingPhase": "PostEngineInit"

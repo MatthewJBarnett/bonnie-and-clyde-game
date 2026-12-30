@@ -6,7 +6,7 @@ import traceback
 import unreal
 
 sys.path.insert(0, os.path.dirname(__file__))
-ORDER = ['import_art', 'materials', 'environment', 'characters', 'vehicles', 'combat', 'interaction', 'ai', 'audio', 'ui', 'world', 'missions']
+ORDER = ['sandbox', 'import_art', 'materials', 'environment', 'characters', 'vehicles', 'combat', 'interaction', 'ai', 'audio', 'ui', 'world', 'missions']
 
 failed = []
 for name in ORDER:

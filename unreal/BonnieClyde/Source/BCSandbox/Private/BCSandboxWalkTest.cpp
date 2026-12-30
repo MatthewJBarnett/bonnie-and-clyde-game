@@ -95,8 +95,7 @@ bool FBCSandboxWalkTest::RunTest(const FString&)
 		State->FrameStart = GFrameCounter;
 		// Unreal does not update the pose of bodies that are not drawn.
 		State->Body()->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
-		State->Player()->SetControlRotation(FRotator(-10.f, 0.f, 0.f));
-		State->Start = State->At();
+		State->Place(FVector(-700.f, 0.f, 0.f), 0.f);
 		State->Press(EKeys::W);
 	});
 	Then(1.2f, [this, State]

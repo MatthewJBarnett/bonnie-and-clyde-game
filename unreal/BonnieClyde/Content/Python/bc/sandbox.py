@@ -96,7 +96,9 @@ def build():
     haze = spawn(unreal.ExponentialHeightFog, 'Haze')
     haze.component.set_editor_property('fog_density', 0.008)
 
-    spawn(unreal.PlayerStart, 'Player start', (-700, 0, 100))
+    # One place for each of the six players.
+    for index in range(6):
+        spawn(unreal.PlayerStart, f'Player start {index + 1}', (-700 - 150 * (index // 3), 150 * (index % 3 - 1), 100))
 
     game_mode = unreal.load_class(None, '/Script/BCSandbox.BCSandboxGameMode')
     world.get_world_settings().set_editor_property('default_game_mode', game_mode)

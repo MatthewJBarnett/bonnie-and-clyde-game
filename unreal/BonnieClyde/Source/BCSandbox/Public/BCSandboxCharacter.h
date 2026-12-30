@@ -2,6 +2,7 @@
 
 #include "BCGameFramework.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "BCSandboxCharacter.generated.h"
 
 class UBlendSpace;
@@ -11,9 +12,28 @@ class UInputMappingContext;
 class USpringArmComponent;
 struct FInputActionValue;
 
+/** Walking and running that the player's own computer and the host work out the same way: the wish to run travels with every move. */
+UCLASS()
+class BCSANDBOX_API UBCSandboxMovement : public UCharacterMovementComponent
+{
+	GENERATED_BODY()
+
+public:
+	bool bWantsToRun = false;
+	/** How often the host has moved this computer's own player back since the start. Stays near zero when both agree. */
+	int32 Corrections = 0;
+
+	virtual float GetMaxSpeed() const override;
+	virtual void UpdateFromCompressedFlags(uint8 Flags) override;
+	virtual FNetworkPredictionData_Client* GetPredictionData_Client() const override;
+	virtual void OnClientCorrectionReceived(FNetworkPredictionData_Client_Character& ClientData, float TimeStamp, FVector NewLocation, FVector NewVelocity,
+		FMovementBaseInterfaceData* NewMovementBaseInterfaceData, FName NewBaseBoneName, bool bHasBase, bool bBaseRelativePosition, uint8 ServerMovementMode,
+		FVector ServerGravityDirection) override;
+};
+
 /**
  * A stand-in person for the test map: walks, runs, jumps and looks around. Borrows a body and animations from the engine's own content.
- * Replaced by BCCharacter. Sprinting is not predicted over the network yet, so this is for one player.
+ * Replaced by BCCharacter.
  */
 UCLASS()
 class BCSANDBOX_API ABCSandboxCharacter : public ACharacter
@@ -21,13 +41,14 @@ class BCSANDBOX_API ABCSandboxCharacter : public ACharacter
 	GENERATED_BODY()
 
 public:
-	ABCSandboxCharacter();
+	explicit ABCSandboxCharacter(const FObjectInitializer& ObjectInitializer);
 
 	/** Centimetres per second: a brisk walk and a run. */
 	static constexpr float WalkSpeed = 170.f;
 	static constexpr float RunSpeed = 480.f;
 
 	UCameraComponent* GetCamera() const { return Camera; }
+	UBCSandboxMovement* GetSandboxMovement() const { return CastChecked<UBCSandboxMovement>(GetCharacterMovement()); }
 
 	virtual void Tick(float DeltaSeconds) override;
 

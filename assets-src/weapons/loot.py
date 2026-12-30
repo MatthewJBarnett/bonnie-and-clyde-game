@@ -79,12 +79,12 @@ def cash_loose():
 def coins():
     start((0, 0, 0)); SV = mat('silver', (.62, .6, .56), (.44, .42, .38), rough=.26, metal=1., scratch=.6, dust=.03, dirt=1.2, wear='#e4dfd2', wear_amt=.5, edge=.3, ao=.002, smudge=.12); r = np.random.default_rng(8); st = mat('relief', (.55, .53, .49), (.36, .34, .3), rough=.3, metal=1., dirt=1.2, dust=.02, ao=.002)
     def coin(M, k):
-        pr = [(0, 0), (.25, 14.6), (.3, 16.2), (0, 17), (0, 18.6), (.3, 19)]; pr = pr + [(2.6 - z, q) for z, q in reversed(pr)]; os_ = [lathe(pr, SV, axis='z', n=120, sharp=25)]
-        for i in range(13): a = i * 2 * PI / 13; os_.append(prism([(math.cos(a + j * PI / 5) * (1 if j % 2 else .45) * .9 + 14.8 * math.cos(a), math.sin(a + j * PI / 5) * (1 if j % 2 else .45) * .9 + 14.8 * math.sin(a)) for j in range(10)], 2.2, 2.55, st, 'z', small=True))
+        pr = [(.36, 0), (.36, 14.6), (.32, 16.4), (0, 17), (0, 18.6), (.3, 19)]; pr = pr + [(2.6 - z, q) for z, q in reversed(pr)]; os_ = [lathe(pr, SV, axis='z', n=120, sharp=25)]
+        for i in range(13): a = i * 2 * PI / 13; os_.append(prism([(math.cos(a + j * PI / 5) * (1 if j % 2 else .45) * 1.1 + 14.8 * math.cos(a), math.sin(a + j * PI / 5) * (1 if j % 2 else .45) * .9 + 14.8 * math.sin(a)) for j in range(10)], 2.15, 2.5, st, 'z', small=True))
         q = [(math.sin(j_ * PI / 5) * (8.4 if j_ % 2 == 0 else 3.4), math.cos(j_ * PI / 5) * (8.4 if j_ % 2 == 0 else 3.4)) for j_ in range(10)]
-        os_.append(add([(x, f, 2.2) for x, f in q] + [(0, 0, 3.05)], [(j_, (j_ + 1) % 10, 10) for j_ in range(10)], st, solid=False, sharp=5))        # faceted star
+        os_.append(add([(x, f, 2.2) for x, f in q] + [(0, 0, 2.8)], [(j_, (j_ + 1) % 10, 10) for j_ in range(10)], st, solid=False, sharp=5))        # faceted star
         if os_[-1].data.polygons[0].normal.z < 0: os_[-1].data.flip_normals()
-        base = os_[0]; os_ += [stamp(ch, (math.sin(a) * 11.6, -math.cos(a) * 11.6, 6), 3., st, base, d=(0, 0, -1), up=(math.sin(a), -math.cos(a), 0), lift=.12) for ch, a in zip('ONE DOLLAR 1922 ', [i_ * 2 * PI / 16 for i_ in range(16)]) if ch != ' ']
+        base = os_[0]; os_ += [stamp(ch, (math.sin(a) * 11.6, -math.cos(a) * 11.6, 6), 3., st, base, d=(0, 0, -1), up=(math.sin(a), -math.cos(a), 0), lift=.16) for ch, a in zip('ONE DOLLAR 1922 ', [i_ * 2 * PI / 16 for i_ in range(16)]) if ch != ' ']
         for o in os_: transform(o, M)
     for i in range(9): coin(place(r.normal(0, .6), r.normal(0, .6), i * 2.62, r.random() * 6), i)
     for i in range(5): coin(place(46 + r.normal(0, .6), -8 + r.normal(0, .6), i * 2.62, r.random() * 6), i)

@@ -177,6 +177,20 @@ struct FBCHideout
 	FString Text;
 	/** Free for the crew once this mission is done. */
 	FName Mission;
+	/** Chance a week that the law looks in, 0 to 1. */
+	float Raid = 0.1f;
+};
+
+/** Something made by hand. */
+struct FBCRecipe
+{
+	FName Id;
+	FString Name;
+	FString Text;
+	TArray<FBCItemStack> Uses;
+	TArray<FBCItemStack> Makes;
+	/** any camp stove bench still */
+	FName Where;
 };
 
 struct FBCUpgrade
@@ -226,6 +240,7 @@ namespace BCEconomyTables
 	BCECONOMY_API void RollLoot(const UObject* WorldContext, FName Table, int32 Count, FRandomStream& Random, TArray<FBCItemStack>& Out, int64* OutCents);
 	BCECONOMY_API const TArray<FBCHideout>& GetHideouts(const UObject* WorldContext);
 	BCECONOMY_API const TArray<FBCUpgrade>& GetUpgrades(const UObject* WorldContext);
+	BCECONOMY_API const TArray<FBCRecipe>& GetRecipes(const UObject* WorldContext);
 	BCECONOMY_API const FBCOutfitOffer* FindOutfit(const UObject* WorldContext, FName Id);
 	BCECONOMY_API const TArray<FBCPaintOffer>& GetPaints();
 	BCECONOMY_API const TCHAR* PickRumour(int32 Seed);

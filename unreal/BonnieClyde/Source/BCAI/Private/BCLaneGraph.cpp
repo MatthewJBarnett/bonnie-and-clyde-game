@@ -5,6 +5,7 @@
 #include "BCAITypes.h"
 #include "BCDataSubsystem.h"
 #include "BCTestMap.h"
+#include "BCWorldFile.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/GameInstance.h"
@@ -237,18 +238,7 @@ static EBCDoorKind DoorKindFor(const FString& Type)
 
 static TSharedPtr<FJsonObject> LoadWorldFile(const TCHAR* Name)
 {
-	FString Text;
-	TSharedPtr<FJsonObject> Object;
-	const FString Path = FPaths::ProjectContentDir() / TEXT("Data/World") / Name;
-	if (FFileHelper::LoadFileToString(Text, *Path))
-	{
-		const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
-		if (!FJsonSerializer::Deserialize(Reader, Object))
-		{
-			UE_LOG(LogBCAI, Error, TEXT("Bad JSON in %s: %s"), *Path, *Reader->GetErrorMessage());
-		}
-	}
-	return Object;
+	return BCReadWorldFile(Name);
 }
 
 static bool ReadPoint(const TSharedPtr<FJsonValue>& Value, FVector& Out)

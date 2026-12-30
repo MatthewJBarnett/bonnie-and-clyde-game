@@ -119,7 +119,8 @@ void UBCVehicleMovementComponent::Configure(const FBCVehicleSpec& InSpec)
 		{
 			Setup.WheelClass = UBCVehicleWheelRear::StaticClass();
 		}
-		Setup.BoneName = NAME_None;
+		// The hull is no skeletal mesh, but 5.8 refuses to make a vehicle whose wheels have no bone name.
+		Setup.BoneName = FName(TEXT("wheel"), WheelSetups.Num() + 1);
 		Setup.AdditionalOffset = InSpec.Wheels[i];
 		WheelSetups.Add(Setup);
 	}
@@ -213,6 +214,12 @@ void UBCVehicleMovementComponent::SetDrive(float Throttle, float Brake, float St
 	if (!HasValidPhysicsState())
 	{
 		return;
+	}
+	// A parked car sleeps, and the engine wakes only skeletal meshes by itself.
+	const bool bWanted = FMath::Abs(Throttle) > 0.01f || Brake > 0.01f || FMath::Abs(Steer) > 0.01f;
+	if (bWanted && UpdatedPrimitive && !UpdatedPrimitive->IsAnyRigidBodyAwake())
+	{
+		UpdatedPrimitive->WakeAllRigidBodies();
 	}
 	// To Chaos a brake held at a standstill means reverse. Only a negative throttle may do that; a plain brake becomes the handbrake.
 	const bool bStanding = Brake > 0.05f && Throttle >= 0.f && GetForwardSpeed() < 60.f;

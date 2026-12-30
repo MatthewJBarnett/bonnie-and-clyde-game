@@ -871,7 +871,7 @@ const dime={
    orrin_maddox: You two. I'm going to walk to that telephone, and it's a long way, because I have a bad hip.
      > any: You. I'm going to walk to that telephone, and it's a long way, because I have a bad hip.`,{onDone:{heat:2,places:{joplin_hideout:{guarded:false,boarded:true}}}}),
   st('destroy','Pull down the sign, the turnstile and the rope. Edna Dunmore\'s neighbors have been standing across the road for a month, and now they have come over to help',{keys:['ds_sign','ds_rope'],music:'sorrow',spawn:[prop('ds_sign','crate',front('joplin_hideout',-4,6)),prop('ds_rope','fence',front('joplin_hideout',4,7)),ped('nb','woman_town','Neighbor from across the road',road('joplin_hideout',10,6),'idle',{count:5,spread:7})],say:`nb_0: I've looked at that rope out of my kitchen since April.
-    nb_1: Give me that crowbar, honey. You've got a hem.`,onDone:{heat:0}}),
+    nb_1: Give me that crowbar, honey. You've got a hem.`,heat:0}),
   jump('hat'),
   label('run'),
   st('hold_up','Announce that the museum is closing',{key:'stubbs_night',say:`clyde: Final tour, Deputy. We've added something.

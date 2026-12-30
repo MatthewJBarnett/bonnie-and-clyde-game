@@ -71,7 +71,8 @@ ABCNPCCharacter::ABCNPCCharacter(const FObjectInitializer& ObjectInitializer)
 	StandIn->SetVisibility(false);
 
 	NavInvoker = CreateDefaultSubobject<UNavigationInvokerComponent>(TEXT("NavInvoker"));
-	NavInvoker->SetGenerationRadii(4500.f, 6500.f);
+	// Each person makes the host build paths this far round them.
+	NavInvoker->SetGenerationRadii(2500.f, 3500.f);
 }
 
 void ABCNPCCharacter::Setup(const FBCAISpawn& Spawn, int32 InCrowdPerson)
@@ -305,6 +306,15 @@ void ABCNPCCharacter::SetVehicle(APawn* Vehicle, int32 Seat)
 	Ride.Vehicle = Vehicle;
 	Ride.Seat = static_cast<int8>(Vehicle ? Seat : -1);
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Ride, this);
+	if (Vehicle)
+	{
+		// In a car nobody needs paths, and at 50 km/h they would be built along the whole road.
+		NavInvoker->Deactivate();
+	}
+	else
+	{
+		NavInvoker->Activate();
+	}
 	if (Vehicle)
 	{
 		GetCharacterMovement()->StopMovementImmediately();

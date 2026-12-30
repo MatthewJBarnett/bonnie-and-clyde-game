@@ -11,6 +11,7 @@ class APlayerController;
 class APlayerState;
 class USkeletalMeshComponent;
 class USkinnedMeshComponent;
+struct FStreamableHandle;
 
 /** What the AI needs to know about one human player. Gathered once a frame on the server. */
 struct FBCAIPlayer
@@ -40,6 +41,8 @@ class BCAI_API UBCPeopleSubsystem : public UTickableWorldSubsystem
 
 public:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
+	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
+	virtual void Deinitialize() override;
 	virtual void Tick(float DeltaTime) override;
 	virtual TStatId GetStatId() const override;
 
@@ -82,5 +85,7 @@ private:
 	TMap<int32, TWeakObjectPtr<ABCNPCCharacter>> ByPerson;
 	TArray<FBCAIPlayer> Players;
 	uint64 PlayersFrame = 0;
+	/** Bodies, clothes, clips and cars of the whole population: held in memory, so that nobody waits for the disk when a stranger comes round the corner. */
+	TSharedPtr<FStreamableHandle> Wardrobe;
 	float TidyTimer = 0.f;
 };

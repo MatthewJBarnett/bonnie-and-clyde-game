@@ -319,7 +319,7 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
   pick('She is looking at the front left wheel of the tan Ford, and not at you. "I wouldn\'t come Wednesday," she says, "if it was me."',[
    ['thank','"It\'s kind of you to walk so far, ma\'am. Mind the step, it\'s new." Let her go home','',{st_ava_came:true}],
    ['ask','Bring her a chair. Ask her nothing. Wait','',{st_ava_came:true,st_way_out:true}]]),
-  ...branch([['st_way_out',talk(`ava_n: There's six of them. They've been lying up there since last night. He's to have the wheel off, and you're to stop, because you always do.
+  ...branch([['st_way_out',talk(`ava_n: There's six of them. They go up in the pines tonight, and they'll lie there till you come. He's to have the wheel off, and you're to stop, because you always do.
    clyde: And if we don't come?
    ava_n: Then they'll know that somebody walked over here in the rain. It isn't you they'd hang for it.
    bonnie: Drink that. It's the good cup. ...What's the law going to do to you if we do come, and it all goes just the way they want it?

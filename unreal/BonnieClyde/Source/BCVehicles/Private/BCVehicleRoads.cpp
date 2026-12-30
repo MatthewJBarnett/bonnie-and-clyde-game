@@ -3,6 +3,7 @@
 #include "Algo/BinarySearch.h"
 #include "BCDataSubsystem.h"
 #include "BCVehicleTypes.h"
+#include "BCWorldFile.h"
 #include "Dom/JsonObject.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -107,17 +108,10 @@ void FBCVehicleRoads::AddEdge(FEdge&& Edge)
 
 bool FBCVehicleRoads::LoadNetwork()
 {
-	FString Text;
-	const FString Path = FPaths::ProjectContentDir() / TEXT("Data/World/network.json");
-	if (!FFileHelper::LoadFileToString(Text, *Path, FFileHelper::EHashOptions::None, FILEREAD_Silent))
+	const TSharedPtr<FJsonObject> Root = BCReadWorldFile(TEXT("network.json"));
+	if (!Root.IsValid())
 	{
-		UE_LOG(LogBCVehicles, Warning, TEXT("No %s: vehicles use straight lines between places, and there are no trains"), *Path);
-		return false;
-	}
-	TSharedPtr<FJsonObject> Root;
-	if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) || !Root.IsValid())
-	{
-		UE_LOG(LogBCVehicles, Error, TEXT("Bad JSON in %s"), *Path);
+		UE_LOG(LogBCVehicles, Warning, TEXT("No Content/Data/World/network.json: vehicles use straight lines between places, and there are no trains"));
 		return false;
 	}
 

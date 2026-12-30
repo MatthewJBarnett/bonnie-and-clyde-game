@@ -7,6 +7,7 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCRobberySubsystem.h"
+#include "BCTestMap.h"
 #include "BCWalletComponent.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -337,6 +338,7 @@ void UBCEconomySubsystem::Tick(float DeltaTime)
 		ServerPlayers();
 		ServerSleep();
 		LendPockets();
+		TickRaid();
 	}
 	if ((StaffIn -= DeltaTime) <= 0.f)
 	{
@@ -739,6 +741,142 @@ void UBCEconomySubsystem::OnDay(const FBCEvent& Event)
 		}
 	}
 	CollectRent();
+	PlanRaid();
+}
+
+void UBCEconomySubsystem::TellEverybody(const FString& Text, bool bUrgent) const
+{
+	UBCInteractionServiceBase* Things = GetThings();
+	for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
+	{
+		if (APawn* Person = Things ? PersonOf(Player) : nullptr)
+		{
+			Things->Notify(Person, FText::FromString(Text), bUrgent);
+		}
+	}
+}
+
+void UBCEconomySubsystem::PlanRaid()
+{
+	const IBCLawInterface* Law = IBCLawInterface::Get(this);
+	if (!Law || !RaidPlace.IsNone() || BCTestMap::IsSlice(GetWorld()))
+	{
+		return;
+	}
+	// Never into the middle of a mission, and rarely when nobody is looking for the crew.
+	float Heat = 0.f;
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
+	{
+		FBCMissionView View;
+		if (Missions && Missions->GetMissionView(Player, View))
+		{
+			return;
+		}
+		Heat = FMath::Max(Heat, Law->GetHeat(Player));
+	}
+	for (const FBCSafehouse& House : GetState()->GetSafehouses())
+	{
+		const FBCHideout* Offer = BCEconomyTables::GetHideouts(this).FindByPredicate([&House](const FBCHideout& Other) { return Other.Place == House.Place; });
+		const float Chance = (Offer ? Offer->Raid : 0.1f) / 7.f * (0.4f + 0.4f * FMath::Min(Heat, 5.f));
+		if (Random.FRand() >= Chance)
+		{
+			continue;
+		}
+		RaidPlace = House.Place;
+		RaidAt = GetWorld()->GetTimeSeconds();
+		if (House.Upgrades & BCHideoutBits::Lookout)
+		{
+			RaidAt += 45.0;
+			TellEverybody(TEXT("The dog at the hideout is barking. Two cars on the road"), true);
+		}
+		else if (House.Upgrades & BCHideoutBits::Radio)
+		{
+			RaidAt += 20.0;
+			TellEverybody(TEXT("Police band: they are going to look at the hideout"), true);
+		}
+		return;
+	}
+}
+
+void UBCEconomySubsystem::TickRaid()
+{
+	if (RaidPlace.IsNone() || GetWorld()->GetTimeSeconds() < RaidAt)
+	{
+		return;
+	}
+	const FName Name = RaidPlace;
+	RaidPlace = NAME_None;
+	const UBCInteractionServiceBase* Things = GetThings();
+	const FBCPlace* Place = Things ? Things->FindPlace(Name) : nullptr;
+	if (!Place || !GetState()->FindSafehouse(Name))
+	{
+		return;
+	}
+	const FVector Door = Place->GetDoorLocation();
+	for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
+	{
+		const APawn* Person = PersonOf(Player);
+		if (Person && FVector::DistSquared(Person->GetActorLocation(), Door) < FMath::Square(12000.0))
+		{
+			// Somebody is at home: then it is a fight or a flight, and what they find is decided by that.
+			if (IBCLawInterface* Law = IBCLawInterface::Get(this))
+			{
+				Law->SpawnPolice(TEXT("deputy"), Door, 2);
+				TellEverybody(FString::Printf(TEXT("Raid on %s!"), *Place->Name), true);
+			}
+			return;
+		}
+	}
+	SearchHideout(Name);
+}
+
+void UBCEconomySubsystem::SearchHideout(FName Name)
+{
+	const FBCSafehouse* House = GetState()->FindSafehouse(Name);
+	FBCStash* Stash = Stashes.Find(Name);
+	const FBCPlace* Place = GetThings()->FindPlace(Name);
+	if (!House || !Place)
+	{
+		return;
+	}
+	int64 Cents = 0;
+	int32 Guns = 0;
+	int32 Cars = 0;
+	if (Stash)
+	{
+		// The false floor hides money and guns. Cars stand where cars stand, unless the garage is covered.
+		if (!(House->Upgrades & BCHideoutBits::Floor))
+		{
+			Cents = Stash->Cents / 2;
+			Stash->Cents -= Cents;
+			Guns = (Stash->Guns.Num() + 1) / 2;
+			Stash->Guns.SetNum(Stash->Guns.Num() - Guns);
+		}
+		if (!(House->Upgrades & BCHideoutBits::Garage) && Stash->Cars.Num() > 0)
+		{
+			Cars = 1;
+			Stash->Cars.Pop();
+			if (FBCSafehouse* Changed = GetState()->EditSafehouse(Name))
+			{
+				Changed->Cars = static_cast<uint8>(FMath::Min(255, Stash->Cars.Num()));
+				GetState()->MarkSafehouses();
+			}
+		}
+	}
+	FString Text = FString::Printf(TEXT("The law has searched %s"), *Place->Name);
+	if (Cents == 0 && Guns == 0 && Cars == 0)
+	{
+		Text += TEXT(" and found nothing");
+	}
+	else
+	{
+		Text += TEXT(". Gone: ") + BCEconomyTables::Money(Cents);
+		Text += Guns > 0 ? FString::Printf(TEXT(", %d guns"), Guns) : FString();
+		Text += Cars > 0 ? FString(TEXT(", a car")) : FString();
+	}
+	TellEverybody(Text, false);
+	RefreshPlace(Name);
 }
 
 void UBCEconomySubsystem::OnUnlocked(const FBCEvent& Event)

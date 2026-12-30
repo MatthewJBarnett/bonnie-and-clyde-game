@@ -18,6 +18,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Interfaces/BCBuildingInterface.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
@@ -350,6 +351,22 @@ void ABCDestructible::FindSource()
 		return;
 	}
 	bSourceHidden = false;
+	if (Kind == EBCBreakKind::Window)
+	{
+		// Panes have bodies only near players, so a distant guest finds them through the buildings instead of an overlap.
+		if (const UBCBuildingService* Buildings = UBCBuildingService::Get(this))
+		{
+			int32 Item = INDEX_NONE;
+			UInstancedStaticMeshComponent* Pane = Buildings->FindPiece(GetActorLocation(), FName(TEXT("BCBreak.Window")), Item);
+			if (Pane && Pane->GetInstanceTransform(Item, SourceTransform, true))
+			{
+				SourceItem = Item;
+				Source = Pane;
+				SetSourceHidden(true);
+				return;
+			}
+		}
+	}
 	TArray<FOverlapResult> Overlaps;
 	FCollisionObjectQueryParams Objects;
 	Objects.AddObjectTypesToQuery(ECC_WorldStatic);

@@ -270,6 +270,14 @@ FString UBCEconomyStateComponent::WriteSave() const
 		List.Add(MakeShared<FJsonValueObject>(Entry));
 	}
 	Root->SetArrayField(TEXT("houses"), List);
+	if (!Plan.Place.IsNone())
+	{
+		// Roles and shares are agreed anew: who sits at the table may be somebody else.
+		Root->SetStringField(TEXT("plan"), Plan.Place.ToString());
+		Root->SetNumberField(TEXT("chosen"), Plan.Chosen);
+	}
+	const UBCRobberySubsystem* Robbery = GetWorld()->GetSubsystem<UBCRobberySubsystem>();
+	Root->SetBoolField(TEXT("bribed"), Robbery && Robbery->IsBribed());
 	if (Economy)
 	{
 		Economy->WriteTo(*Root);
@@ -330,6 +338,19 @@ void UBCEconomyStateComponent::ReadSave(const FString& Text, int32 Version)
 	if (UBCEconomySubsystem* Economy = GetWorld()->GetSubsystem<UBCEconomySubsystem>())
 	{
 		Economy->ReadFrom(*Root);
+	}
+	FString Planned;
+	if (Root->TryGetStringField(TEXT("plan"), Planned) && !Planned.IsEmpty())
+	{
+		Plan.Place = FName(*Planned);
+		Plan.Chosen = static_cast<uint8>(Number(Root, TEXT("chosen")));
+		MarkPlan();
+	}
+	bool bPaid = false;
+	UBCRobberySubsystem* Robbery = GetWorld()->GetSubsystem<UBCRobberySubsystem>();
+	if (Robbery && Root->TryGetBoolField(TEXT("bribed"), bPaid) && bPaid)
+	{
+		Robbery->SetBribed();
 	}
 	MarkNotes();
 	MarkSafehouses();

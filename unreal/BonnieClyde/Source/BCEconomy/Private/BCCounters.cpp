@@ -792,6 +792,36 @@ void UBCEconomySubsystem::HideoutRows(const FBCPlace& Place, const UBCWalletComp
 	{
 		NewRow(Out, TEXT("dress"), TEXT("wounds"), TEXT("House"), TEXT("Dress the wounds"), TEXT("From the medicine shelf."), 0);
 	}
+	for (const FBCRecipe& Recipe : BCEconomyTables::GetRecipes(this))
+	{
+		// Only what they have at least one part for, or the list would be a cookery book.
+		if (Recipe.Where == TEXT("still") || (Recipe.Where == TEXT("bench") && !(House->Upgrades & BCHideoutBits::Bench)))
+		{
+			continue;
+		}
+		bool bAny = false;
+		FString Missing;
+		FString Needs;
+		for (const FBCItemStack& Part : Recipe.Uses)
+		{
+			const int32 Have = Count(Player, Part.Item);
+			const FString Name = BCEconomyTables::GetName(this, Part.Item);
+			bAny |= Have > 0;
+			Needs += FString::Printf(TEXT("%s%d %s"), Needs.IsEmpty() ? TEXT("") : TEXT(", "), Part.Count, *Name);
+			if (Have < Part.Count && Missing.IsEmpty())
+			{
+				Missing = FString::Printf(TEXT("You need %d %s"), Part.Count, *Name);
+			}
+		}
+		if (bAny)
+		{
+			FBCCounterRow& Row = NewRow(Out, TEXT("make"), Recipe.Id, TEXT("Make"), Recipe.Name, FString::Printf(TEXT("%s Takes %s."), *Recipe.Text, *Needs), 0);
+			Row.Picture = Recipe.Makes[0].Item;
+			Row.Owned = Count(Player, Recipe.Makes[0].Item);
+			Row.Stock = 1;
+			Row.Refusal = Missing;
+		}
+	}
 	const TArray<FBCUpgrade>& Upgrades = BCEconomyTables::GetUpgrades(this);
 	for (int32 Index = 0; Index < Upgrades.Num(); ++Index)
 	{
@@ -951,6 +981,49 @@ bool UBCEconomySubsystem::RunHideoutRow(UBCWalletComponent& Wallet, const FBCPla
 		bool bWorked = false;
 		TakeCar(Wallet, Place.Id, By, FCString::Atoi(*What.ToString()), bWorked, OutText);
 		return bWorked;
+	}
+	if (Verb == TEXT("make"))
+	{
+		const FBCRecipe* Recipe = BCEconomyTables::GetRecipes(this).FindByPredicate([What](const FBCRecipe& Other) { return Other.Id == What; });
+		if (!Recipe || !Row.Refusal.IsEmpty())
+		{
+			return false;
+		}
+		TArray<FBCItemStack> Taken;
+		const auto GiveBack = [this, Player](const TArray<FBCItemStack>& Stacks)
+		{
+			for (const FBCItemStack& Stack : Stacks)
+			{
+				Give(Player, Stack.Item, Stack.Count);
+			}
+		};
+		for (const FBCItemStack& Part : Recipe->Uses)
+		{
+			if (!TakeFrom(Player, Part.Item, Part.Count))
+			{
+				GiveBack(Taken);
+				return false;
+			}
+			Taken.Add(Part);
+		}
+		TArray<FBCItemStack> Made;
+		for (const FBCItemStack& Thing : Recipe->Makes)
+		{
+			if (!Give(Player, Thing.Item, Thing.Count))
+			{
+				// All or nothing.
+				for (const FBCItemStack& Back : Made)
+				{
+					TakeFrom(Player, Back.Item, Back.Count);
+				}
+				GiveBack(Taken);
+				OutText = TEXT("Your pockets are full");
+				return false;
+			}
+			Made.Add(Thing);
+		}
+		OutText = Recipe->Name;
+		return true;
 	}
 	if (Verb == TEXT("up"))
 	{

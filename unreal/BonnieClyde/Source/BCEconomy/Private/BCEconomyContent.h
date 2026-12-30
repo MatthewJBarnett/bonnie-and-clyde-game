@@ -38,6 +38,7 @@ struct FBCEconomyContent
 	TMap<FName, FBCLootTable> Loot;
 	TArray<FBCHideout> Hideouts;
 	TArray<FBCUpgrade> Upgrades;
+	TArray<FBCRecipe> Recipes;
 	TArray<FBCOutfitOffer> Outfits;
 	/** Buildings without a record of their own use that of another. */
 	TMap<FName, FName> Alias;

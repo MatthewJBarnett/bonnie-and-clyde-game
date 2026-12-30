@@ -116,6 +116,9 @@ for(const[file,m]of all){if(m.kind!=='side'||!want(file,m))continue;const need=m
    if(L.length&&!out.length&&s.type==='dialogue')no.add(`${W}: nobody has anything to say at stage ${i}`)}}
  for(const e of no)errors.push(`${m.id}  ${e}`);for(const w of dull)warnings.push(`${m.id}  ${w}`)}
 
+// ---- the fourth ending: it can be reached, every game reaches some ending, and hardly anybody gets there by accident (tools/secret-ending.mjs lists and explains)
+if(!filter||'st_'.startsWith(filter)||filter.startsWith('st')){const{check}=await import('./secret-ending.mjs');const e=await check({runs:20000});errors.push(...e.bad);console.log(`secret ending: ${e.road?'can be reached':'CANNOT be reached'}, door open in ${(100*e.random.open).toFixed(2)}% and won in ${(100*e.random.won).toFixed(2)}% of 20000 random games`)}
+
 // ---- the same thing said twice, in different missions
 const grams=new Map(),people=new Map(),numbers={};
 for(const[f,m]of all){const T=[...m.stages.flatMap(s=>lines(s).map(l=>l[1])),m.news?.body,m.epilogue,m.blurb].filter(Boolean);

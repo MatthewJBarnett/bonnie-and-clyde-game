@@ -3,7 +3,7 @@ from core import *; import math
 IR = .59
 def eyeball(R=1.2, n=32):
     """cm, y forward. rings from the pupil outwards. front = +y. Two shells: the inner white with a sunk iris, and the clear cornea"""
-    a = np.linspace(0, 2 * np.pi, n + 1)[:-1]; ca, sa = np.cos(a), np.sin(a); ph = np.r_[np.linspace(0, IR / R, 9) ** 1., np.linspace(IR / R, np.pi, 20)[1:]]; ph[0] = 1e-3; r = np.sin(ph) * R; y = np.cos(ph) * R
+    a = np.linspace(0, 2 * np.pi, n + 1)[:-1]; ca, sa = np.cos(a), np.sin(a); ph = np.r_[np.linspace(0, IR / R, 9) ** 1., np.linspace(IR / R, 2.0, 13)[1:]]; ph[0] = 1e-3; r = np.sin(ph) * R; y = np.cos(ph) * R
     yl = math.cos(math.asin(IR / R)) * R; k = r[:9] / IR; yi = y.copy(); yi[:9] = yl - .055 + .055 * ss(.80, 1.0, k) - .02 * (1 - k); P = np.concatenate([np.stack([ca * q, 0 * a + w, sa * q], 1) for q, w in zip(r, yi)]); m = len(r); F = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(m - 1) for j in range(n)]
     uvr = np.minimum(ph / 1.35, 1) * .5; uv = np.concatenate([np.stack([.5 + ca * u, .5 + sa * u], 1) for u in uvr])
     pc = np.linspace(1e-3, .62, 14); rc = np.sin(pc) * (R + .012); yc = np.cos(pc) * (R + .012) + .10 * ss(.55 * 1.2 / R, .12, pc) ; Pc = np.concatenate([np.stack([ca * q, 0 * a + w, sa * q], 1) for q, w in zip(rc, yc)]); Fc = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(13) for j in range(n)]

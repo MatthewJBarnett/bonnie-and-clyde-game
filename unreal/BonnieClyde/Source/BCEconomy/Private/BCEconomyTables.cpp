@@ -496,6 +496,11 @@ namespace BCEconomyTables
 		}
 	}
 
+	const TArray<FBCRecipe>& GetRecipes(const UObject* WorldContext)
+	{
+		return FBCEconomyContent::Get(WorldContext).Recipes;
+	}
+
 	const TArray<FBCHideout>& GetHideouts(const UObject* WorldContext)
 	{
 		const FBCEconomyContent& Content = FBCEconomyContent::Get(WorldContext);

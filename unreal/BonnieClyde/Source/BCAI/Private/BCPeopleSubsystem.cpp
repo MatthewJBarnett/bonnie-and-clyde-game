@@ -7,7 +7,9 @@
 #include "BCNPCController.h"
 #include "BCPopulationBubble.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/AssetManager.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/StreamableManager.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
@@ -25,6 +27,58 @@ bool UBCPeopleSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) 
 TStatId UBCPeopleSubsystem::GetStatId() const
 {
 	RETURN_QUICK_DECLARE_CYCLE_STAT(UBCPeopleSubsystem, STATGROUP_Tickables);
+}
+
+void UBCPeopleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
+{
+	Super::OnWorldBeginPlay(InWorld);
+	const UBCPopulationAsset* Asset = GetPopulation();
+	TArray<FSoftObjectPath> Paths;
+	const auto Want = [&Paths](const FSoftObjectPath& Path)
+	{
+		if (!Path.IsNull())
+		{
+			Paths.AddUnique(Path);
+		}
+	};
+	const bool bScreen = InWorld.GetNetMode() != NM_DedicatedServer;
+	for (const FBCPersonLook& Look : Asset->Looks)
+	{
+		for (const FBCPersonDress& Clothes : Look.Dresses)
+		{
+			for (const TSoftObjectPtr<USkeletalMesh>& Piece : Clothes.Pieces) { Want(Piece.ToSoftObjectPath()); }
+			for (const TSoftObjectPtr<UAnimBankData>& Bank : Clothes.CrowdAnims) { if (bScreen) { Want(Bank.ToSoftObjectPath()); } }
+		}
+		for (const TPair<FName, TSoftObjectPtr<UAnimSequence>>& Clip : Look.Clips) { Want(Clip.Value.ToSoftObjectPath()); }
+		Want(Look.AnimClass.ToSoftObjectPath());
+	}
+	for (const FBCTrafficModel& Car : Asset->Vehicles)
+	{
+		Want(Car.Body.ToSoftObjectPath());
+		// The parts are only drawn when there is no merged body.
+		if (Car.Body.IsNull())
+		{
+			Want(Car.Parts.ToSoftObjectPath());
+		}
+		Want(Car.Wheel.ToSoftObjectPath());
+	}
+	Want(Asset->Nothing.ToSoftObjectPath());
+	Want(UBCAISettings::Get().StandInMesh.ToSoftObjectPath());
+	Want(UBCAISettings::Get().StandInCar.ToSoftObjectPath());
+	if (Paths.Num() > 0)
+	{
+		Wardrobe = UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths, FStreamableDelegate());
+	}
+}
+
+void UBCPeopleSubsystem::Deinitialize()
+{
+	if (Wardrobe.IsValid())
+	{
+		Wardrobe->ReleaseHandle();
+		Wardrobe.Reset();
+	}
+	Super::Deinitialize();
 }
 
 // ---- looks

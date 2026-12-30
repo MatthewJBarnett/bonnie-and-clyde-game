@@ -426,10 +426,10 @@ void UBCCombatFXSubsystem::UpdatePool(EBCParticle Kind, float DeltaTime, const F
 			Mesh->SetCustomDataValue(Index, 3, P.Age, false);
 			Mesh->SetCustomDataValue(Index, 4, P.Color.R, false);
 			Mesh->SetCustomDataValue(Index, 5, P.Color.G, false);
-			Mesh->SetCustomDataValue(Index, 6, P.Color.B, false);
+			// The last number of the last one sends everything to the renderer. Rebuilding the whole component each frame is not needed.
+			Mesh->SetCustomDataValue(Index, 6, P.Color.B, Index == Wanted - 1);
 		}
 	}
-	Mesh->MarkRenderStateDirty();
 }
 
 void UBCCombatFXSubsystem::Flash(const FVector& Location, float Candela, float Radius, float Seconds, const FLinearColor& Color, int32 Key)

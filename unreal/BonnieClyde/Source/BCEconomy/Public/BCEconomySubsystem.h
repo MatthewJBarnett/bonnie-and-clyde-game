@@ -148,6 +148,12 @@ private:
 	const FBCPlace* PlaceOfMark(int32 Building) const;
 	void LendPockets();
 	void CollectRent();
+	/** Once a day: does the law look into one of the hideouts? */
+	void PlanRaid();
+	void TickRaid();
+	/** Nobody is at home. They take what they find. */
+	void SearchHideout(FName Place);
+	void TellEverybody(const FString& Text, bool bUrgent) const;
 
 	// Prompts
 	void AddMarkOptions(const FBCMark& Mark, const FBCPlace& Place, const APawn* By, TArray<FBCInteractOption>& Out) const;
@@ -198,4 +204,8 @@ private:
 	float PlayersIn = 0.f;
 	float StaffIn = 2.f;
 	bool bLent = false;
+
+	/** The hideout they are on the way to, and the world time at which they are there. */
+	FName RaidPlace;
+	double RaidAt = 0.0;
 };

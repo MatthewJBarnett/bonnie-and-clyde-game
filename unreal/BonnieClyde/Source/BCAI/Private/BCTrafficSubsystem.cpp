@@ -793,14 +793,32 @@ void UBCTrafficSubsystem::MakeReal(const TArray<FBCAIPlayer>& Players)
 	}
 	const UBCAIWorldComponent* Shared = UBCAIWorldComponent::Get(this);
 	const TArray<FBCParkingSpot>& Parking = GetGraph()->GetParking();
+	// Called ten times a second.
+	if ((WatchedTimer -= 0.1f) <= 0.f)
+	{
+		WatchedTimer = 0.5f;
+		WatchedParking.Reset();
+		for (int32 Spot = 0; Spot < Parking.Num(); ++Spot)
+		{
+			const FVector Place = Parking[Spot].Transform.GetLocation();
+			if (Players.ContainsByPredicate([&Place](const FBCAIPlayer& Player) { return FVector::DistSquared2D(Place, Player.Position) < FMath::Square(12500.0); }))
+			{
+				WatchedParking.Add(Spot);
+			}
+		}
+	}
 	for (const FBCAIPlayer& Player : Players)
 	{
 		if (Budget <= 0 || !Shared)
 		{
 			return;
 		}
-		for (int32 Spot = 0; Spot < Parking.Num() && Budget > 0; ++Spot)
+		for (const int32 Spot : WatchedParking)
 		{
+			if (Budget <= 0)
+			{
+				break;
+			}
 			const FVector Position = Parking[Spot].Transform.GetLocation();
 			if (FVector::DistSquared2D(Position, Player.Position) < FMath::Square(9000.0) && !Shared->IsParkingTaken(Spot) && WantsReal(Player, Position, Parking[Spot].Transform.GetUnitAxis(EAxis::X), 0.f))
 			{

@@ -147,6 +147,7 @@ public:
 	uint8 GetReadySetups(FName Place) const;
 	/** The fixer paid the captain. */
 	void SetBribed();
+	bool IsBribed() const { return bBribed; }
 
 private:
 	UBCEconomySubsystem* GetEconomy() const;

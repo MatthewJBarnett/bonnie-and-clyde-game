@@ -226,9 +226,9 @@ void ABCVehicle::SetPhase(int32 Seat, EBCSeatPhase Phase)
 	Seats[Seat].Since = ServerNow();
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Seats, this);
 	WakeNet();
-	// Players are relevant to each other everywhere, so the car they sit in has to be as well: the map is 6.3 km across.
+	// Players are relevant to each other everywhere, so their car should be seen from as far as possible. Iris allows at most 1.5 km.
 	const bool bPlayer = Seats.ContainsByPredicate([](const FBCSeatState& Item) { return IsHuman(Item.Occupant); });
-	SetNetCullDistanceSquared(FMath::Square(bPlayer ? 700000.f : UBCVehicleSettings::Get().CullDistance));
+	SetNetCullDistanceSquared(FMath::Square(bPlayer ? 150000.f : UBCVehicleSettings::Get().CullDistance));
 	ForceNetUpdate();
 }
 

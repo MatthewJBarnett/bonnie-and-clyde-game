@@ -7,7 +7,10 @@ def neckline(B, drop=0., scoop=0.):
 def above_z(z): return lambda P: P[:, 2] - z
 def below_z(z): return lambda P: z - P[:, 2]
 def sleeve_to(B, t0): return lambda P: np.where(np.abs(P[:, 0]) > .19 * B.k, (t0 - arm(B, P)[0]) * .5, .1)
-def armhole(B, t0=.045): return lambda P: np.where(np.abs(P[:, 0]) > .10 * B.k, (.02 * B.k + t0 - arm(B, P)[0]) * .5 + .0 * P[:, 2], .1)
+def armhole(B, t0=-.030):
+    """a round hole: just inside the point of the shoulder, down to a little below the armpit; the side of the body stays"""
+    def f(P): t, a, r, L = arm(B, P); u, v = (t0 - t) * L, r - .098 * B.k; return np.where(np.abs(P[:, 0]) > .08 * B.k, smax(u, v, .03), .1)
+    return f
 def wool(L): return (.95, .45, L)
 def slack(B, arms=1.03, body=1.02):
     ax = nrm(B.pl['hand_l'] - B.pl['upper_arm_l'])
@@ -214,7 +217,7 @@ def dress(kind='day', sleeve='short', long_=.62, collar_='flat', belt=True, full
     if collar_ == 'high': ps += collar(G, B, .035, .012, .012, gap=.05, spread=0, kind=1)
     if collar_ == 'bow': ps += collar(G, B, .004, .020, .020, gap=.10, spread=.01, kind=1); q = bowtie(G, B); ps += q
     if buttons: ps += placket(G, B, zw + .015, zt - .008, .026, 0, buttons=buttons, br=.0058, off=.0026)
-    if sleeve in ('short', 'elbow', 'puff'): ps += cuffs(G, B, t0 - .05, t0 + .012, .003, 1 if collar_ == 'flat' else 0, btn=False)
+    if sleeve in ('short', 'elbow', 'puff'): ps += cuffs(G, B, t0 - .05, t0 + .012, .0085, 1 if collar_ == 'flat' else 0, btn=False)
     if sleeve == 'long': ps += cuffs(G, B, .92, 1.0, .003, 1 if collar_ in ('flat', 'high') else 0)
     ps.append(band(G, B, zw - .016, zw + .016, .005, 1 if belt == 'sash' else 0, name='belt')); 
     if belt is True: ps += buckle(G, zw, 2, .042, .034, .011)

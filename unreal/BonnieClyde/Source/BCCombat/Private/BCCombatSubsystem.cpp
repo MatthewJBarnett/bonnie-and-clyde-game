@@ -214,8 +214,18 @@ void UBCCombatSubsystem::Tick(float DeltaTime)
 	NextRecord = Time + 1.0 / 45.0;
 	const double Oldest = Time - MaxRewind - 0.1;
 
-	// A game without guests never looks back.
-	if (World->GetNetMode() != NM_Standalone)
+	// A game without guests never looks back. Playing alone is a listen server too, so count the guests and not the mode.
+	bool bGuests = false;
+	for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+	{
+		const APlayerController* Controller = It->Get();
+		bGuests |= Controller && !Controller->IsLocalController();
+	}
+	if (!bGuests && Poses.Num() > 0)
+	{
+		Poses.Reset();
+	}
+	if (bGuests)
 	{
 		for (const TWeakObjectPtr<UBCCombatComponent>& Weak : People)
 		{
@@ -254,7 +264,7 @@ void UBCCombatSubsystem::Tick(float DeltaTime)
 
 	if (Time > NextTidy)
 	{
-		NextTidy = Time + 1.0;
+		NextTidy = Time + 0.25;
 		People.RemoveAllSwap([](const TWeakObjectPtr<UBCCombatComponent>& Weak) { return !Weak.IsValid(); });
 		for (auto It = Poses.CreateIterator(); It; ++It)
 		{
@@ -263,14 +273,22 @@ void UBCCombatSubsystem::Tick(float DeltaTime)
 				It.RemoveCurrent();
 			}
 		}
-		// Bones only move on the server for people a player could be shooting at.
-		TArray<FVector> Eyes;
+		for (auto It = Rigid.CreateIterator(); It; ++It)
+		{
+			if (!It.Key().IsValid())
+			{
+				It.RemoveCurrent();
+			}
+		}
+		// Bones only move on the server for people a player could be shooting at: close by, or further off for somebody who takes aim.
+		TArray<TPair<FVector, double>, TInlineAllocator<8>> Eyes;
 		for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
 		{
 			const APlayerController* Controller = It->Get();
 			if (Controller && Controller->GetPawn())
 			{
-				Eyes.Add(Controller->GetPawn()->GetActorLocation());
+				const IBCCombatantInterface* Shooter = IBCCombatantInterface::Get(Controller->GetPawn());
+				Eyes.Emplace(Controller->GetPawn()->GetActorLocation(), FMath::Square(Shooter && Shooter->IsAimingWeapon() ? 15000.0 : 6000.0));
 			}
 		}
 		for (const TWeakObjectPtr<UBCCombatComponent>& Weak : People)
@@ -282,7 +300,7 @@ void UBCCombatSubsystem::Tick(float DeltaTime)
 				continue;
 			}
 			const FVector Location = Character->GetActorLocation();
-			const bool bNear = Eyes.ContainsByPredicate([&Location](const FVector& Eye) { return FVector::DistSquared(Eye, Location) < FMath::Square(15000.0); });
+			const bool bNear = Eyes.ContainsByPredicate([&Location](const TPair<FVector, double>& Eye) { return FVector::DistSquared(Eye.Key, Location) < Eye.Value; });
 			Mesh->VisibilityBasedAnimTickOption = bNear ? EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones : EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
 		}
 	}

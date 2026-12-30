@@ -166,6 +166,9 @@ private:
 	TMap<int32, TWeakObjectPtr<APawn>> RealParked;
 	TMap<int32, float> TakenUntil;
 	TArray<int32> NearParking;
+	/** Server: parking spots within reach of any player, looked up twice a second. */
+	TArray<int32> WatchedParking;
+	float WatchedTimer = 0.f;
 	TWeakObjectPtr<ABCPopulationBubble> LocalBubble;
 	uint16 NextId = 1;
 	float SpawnTimer = 0.f;

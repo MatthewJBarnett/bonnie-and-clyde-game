@@ -220,10 +220,39 @@ void FBCEconomyContent::Load(UBCDataSubsystem& Data)
 			House.Price = JCents(Row, TEXT("deposit")) + House.Rent;
 			House.Text = JText(Row, TEXT("desc"));
 			House.Mission = JName(Row, TEXT("unlock"));
+			House.Raid = static_cast<float>(FMath::Clamp(JNumber(Row, TEXT("raid"), 0.1), 0.0, 1.0));
 			// Rooms that are friendship or a mission and not a matter of money come through GiveSafehouse.
 			if (!House.Place.IsNone() && (House.Price > 0 || !House.Mission.IsNone()))
 			{
 				Hideouts.Add(House);
+			}
+		}
+		else if (Record == TEXT("recipe"))
+		{
+			const auto Stacks = [&Row](const TCHAR* Key, TArray<FBCItemStack>& Out)
+			{
+				if (const FJsonObject* Items = JChild(Row, Key))
+				{
+					for (const auto& Pair : Items->Values)
+					{
+						double Amount = 0.0;
+						if (Pair.Value.IsValid() && Pair.Value->TryGetNumber(Amount) && Amount >= 1.0)
+						{
+							BCEconomyTables::AddStack(Out, FName(*FString(*Pair.Key)), FMath::RoundToInt32(Amount));
+						}
+					}
+				}
+			};
+			FBCRecipe Recipe;
+			Recipe.Id = Id;
+			Recipe.Name = JText(Row, TEXT("name"));
+			Recipe.Text = JText(Row, TEXT("desc"));
+			Recipe.Where = JName(Row, TEXT("where"));
+			Stacks(TEXT("uses"), Recipe.Uses);
+			Stacks(TEXT("makes"), Recipe.Makes);
+			if (Recipe.Uses.Num() > 0 && Recipe.Makes.Num() > 0)
+			{
+				Recipes.Add(MoveTemp(Recipe));
 			}
 		}
 		else if (Record == TEXT("balance") && Id == TEXT("buildings"))

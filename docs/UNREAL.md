@@ -67,7 +67,7 @@ Every module may depend on `BCCore`. Depending on another gameplay module needs 
 ## Realism rules (binding)
 Lumen with hardware ray tracing, Nanite on every opaque static mesh, Virtual Shadow Maps, MegaLights, Substrate materials, TSR, volumetric clouds and fog, strand hair, physically measured light units and exposure. Metric scale. Targets: the Mac rules above, and 60 fps at 1440p with TSR on an RTX 4070 at High.
 Judge against photographs of the period, never against other games. Every surface has history: dirt, wear, repair, sun-fade.
-Assets are ours, made in Blender (`docs/BLENDER.md`), plus the approved MakeHuman exception in `docs/ASSETS.md`. Do not use Fab, Megascans or MetaHuman content unless Matthew approves it.
+Assets are ours, made in Blender (`docs/BLENDER.md`), plus the approved MakeHuman exception in `docs/ASSETS.md`. Do not use Fab, Megascans or MetaHuman content unless Matthew or contributor 2 approves it.
 
 ## Coordinates
 Data: metres, +x east, +z south. Unreal: centimetres, X north, Y east, Z up, so `X = -z * 100`, `Y = x * 100`. The exporter writes these as `ux`, `uy`.

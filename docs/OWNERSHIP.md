@@ -31,9 +31,10 @@ Status is one of: not started, in progress (name the branch), on main.
 1. Before starting, fetch and read this table and the open branches and pull requests. Work that is not pushed is invisible to the other side.
 2. To take something unclaimed, change its row and push that one-line commit first.
 3. Push a branch on the first day of work and put its name in the Status column. Update the row when it reaches main.
-4. To hand an area over, both leads agree, then the row changes. An untouched row is not free to take without asking.
+4. Contributor 2 may take any area by changing its row. The swarm then stops work there.
 
 ## Agreed
+- **Contributor 2 does not need Matthew's approval for anything in this project** (Matthew, 30 December 2026): design, engine, assets, ownership, merging to `main`. Older notes that say "both leads agree" or "unless Matthew approves" no longer hold them back.
 - **The game moved to Unreal Engine 5.8** (Matthew, 30 December 2026). Priorities: graphics realism, then seamless multiplayer. See `docs/UNREAL.md`. Notes below that mention `src/systems` describe the frozen browser version.
 - Matthew approved MakeHuman's CC0 base body, face shapes, eyes and skeleton for the ten playable characters only. Terms: `docs/ASSETS.md`.
 - The world is one dense 4.4 km map: `docs/WORLD.md`. Fifteen towns became one city and a few small towns.

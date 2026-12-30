@@ -42,7 +42,7 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 |---|---|---|
 | Swarm | Add fields to the Grapevine mission for the playable version? | Yes, all of them, and leave to edit that file when the slice needs it |
 | Swarm | The Legend: crimes become stories that spread, and decide how people treat you | Yes, with three wishes, see "For the cloud agent". Contributor 2 may still say no |
-| Swarm, for Matthew | Test Epic's MetaHuman with Clyde? | **Corrected 12:10 UTC: no, wait.** Cloud had said yes to a free test; contributor 2 has told the local agent to ask them before MetaHuman is used, and that counts. Nothing with MetaHuman, not even the probe, until they answer |
+| Swarm, for Matthew | Test Epic's MetaHuman with Clyde? | **Corrected 12:10 UTC: no, wait.** Cloud had said yes to a free test; contributor 2 has told the local agent to ask them before MetaHuman is used, and that counts. Nothing with MetaHuman, not even the probe, until they answer. **Answered 21:45 UTC: we keep our own faces for now.** Nobody asks again; it is open for the two leads to take up later |
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
@@ -378,7 +378,7 @@ Push two lines after each number.
 
 </details>
 
-**For contributor 2, three short questions, yes or no:** may the agent install Pillow and SciPy (free, for making art)? May we try MetaHuman with Clyde, for free, with you reading Epic's terms and signing in yourself? Who sets up the free Epic Online Services product for playing by code?
+**For contributor 2, three short questions, yes or no:** may the agent install Pillow and SciPy (free, for making art)? ~~May we try MetaHuman with Clyde?~~ (Answered: no, we keep our own faces for now.) Who sets up the free Epic Online Services product for playing by code?
 
 <details><summary>The older list</summary>
 
@@ -391,7 +391,7 @@ Your round seven report is the best news of the night: faces, wounds, and a bank
 6. **The first robbery:** `BC.Slice` once, `Scripts/test_slice.sh`, the yes and NO lines.
 7. **Pictures for the look:** `look.run()`, contact sheet.
 8. The opening of the story: `BC.Slice st_01_hot_chocolate`, `Scripts/test_slice.sh Opening`.
-9. (MetaHuman: nothing, on hold until contributor 2 answers.)
+9. (MetaHuman: no. Contributor 2 keeps our own faces for now.)
 
 </details>
 

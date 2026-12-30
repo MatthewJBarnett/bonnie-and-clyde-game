@@ -9,6 +9,7 @@ Names inside the files are described in docs/unreal/character.md. Safe to run ag
 import json
 import os
 import re
+import time
 import unreal
 
 from bc import emptying, people_glb
@@ -53,7 +54,7 @@ def get_or_create(name, folder, cls, factory):
 
 # ---------------------------------------------------------------- import
 
-def pipeline(skeleton, only_animation, physics):
+def pipeline(skeleton, only_animation, physics, one=False):
     pipe = unreal.InterchangeGenericAssetsPipeline()
     pipe.set_editor_property('reimport_strategy', unreal.ReimportStrategyFlags.APPLY_NO_PROPERTIES)
     common = pipe.get_editor_property('common_skeletal_meshes_and_animations_properties')
@@ -63,12 +64,16 @@ def pipeline(skeleton, only_animation, physics):
     mesh = pipe.get_editor_property('mesh_pipeline')
     keep_apart = {}
     for name, kind in (('skeletal', 'InterchangeCombineSkeletalMeshesBehavior'), ('static', 'InterchangeCombineStaticMeshesBehavior')):
-        behaviour = getattr(getattr(unreal, kind, None), 'DO_NOT_COMBINE', None)
-        keep_apart['combine_%s_meshes%s' % (name, '_behavior' if behaviour is not None else '')] = False if behaviour is None else behaviour
+        join = one and name == 'skeletal'
+        behaviour = getattr(getattr(unreal, kind, None), 'BY_SKELETON' if join else 'DO_NOT_COMBINE', None)
+        keep_apart['combine_%s_meshes%s' % (name, '_behavior' if behaviour is not None else '')] = join if behaviour is None else behaviour
     set_props(mesh, **keep_apart, import_skeletal_meshes=not only_animation, create_physics_asset=physics, import_morph_targets=True)
     animation = pipe.get_editor_property('animation_pipeline')
     set_props(animation, import_animations=True)
     return pipe
+
+
+ONE = ' one mesh'  # at the end of the stamp; raise it to 'one mesh 2' to import townspeople again
 
 
 def ready_levels(path):
@@ -77,9 +82,18 @@ def ready_levels(path):
     return found if os.path.basename(path) == 'body.glb' and os.path.basename(os.path.dirname(os.path.dirname(path))) == 'characters' and all(map(os.path.exists, found)) else []
 
 
+# Townspeople are one skinned mesh each, with two lighter levels: a dozen meshes a person were the largest single cost outdoors. The ten players keep
+# their pieces. False brings the pieces back at the next run.
+ONE_MESH = True
+
+
+def is_one(path):
+    return ONE_MESH and bool(ready_levels(path))
+
+
 def stamp_of(path):
     newest = max([os.path.getmtime(path)] + [os.path.getmtime(level) for level in ready_levels(path)])
-    return '%s v%d' % (newest, people_glb.VERSION if path.lower().endswith('.glb') and os.sep + 'anim' + os.sep not in path else 0)
+    return '%s v%d' % (newest, people_glb.VERSION if path.lower().endswith('.glb') and os.sep + 'anim' + os.sep not in path else 0) + (ONE if is_one(path) else '')
 
 
 def prepared(path, folder, cast):
@@ -104,22 +118,89 @@ def import_file(path, folder, skeleton=None, only_animation=False, cast=False):
     marker = folder + '|' + os.path.basename(path)
     if STAMPS.get(marker) == stamp and LIB.does_directory_exist(folder):
         return False
+    if is_one(path):
+        if import_one(path, folder, skeleton):
+            STAMPS[marker] = stamp
+            LIB.save_directory(folder, only_if_is_dirty=False, recursive=True)
+            save_stamps()  # hundreds of people: whoever is done stays done when something stops
+            return True
+        warn('could not import ' + path)
+        return False
     if not only_animation:
         path = prepared(path, folder, cast)
+    if run_import(path, folder, pipeline(skeleton, only_animation, not only_animation and os.path.basename(folder) == 'default')):
+        STAMPS[marker] = stamp
+        return True
+    warn('could not import ' + path)
+    return False
+
+
+def run_import(path, folder, pipe):
     manager = unreal.InterchangeManager.get_interchange_manager_scripted()
     data = unreal.InterchangeManager.create_source_data(path)
     parameters = unreal.ImportAssetParameters()
     parameters.set_editor_property('is_automated', True)
     parameters.set_editor_property('replace_existing', True)
     try:
-        parameters.set_editor_property('override_pipelines', [unreal.SoftObjectPath(pipeline(skeleton, only_animation, not only_animation and os.path.basename(folder) == 'default').get_path_name())])
+        parameters.set_editor_property('override_pipelines', [unreal.SoftObjectPath(pipe.get_path_name())])
     except Exception as error:  # noqa: BLE001
         warn('using the default import settings (%s)' % error)
-    if manager.import_asset(folder, data, parameters):
-        STAMPS[marker] = stamp
-        return True
-    warn('could not import ' + path)
-    return False
+    return bool(manager.import_asset(folder, data, parameters))
+
+
+# Folders of people whose materials and pictures are from the same file and stay: only the mesh is made anew.
+DRESSED = set()
+
+
+def import_one(path, folder, skeleton):
+    """One mesh for the whole person. Whoever was imported in pieces before keeps materials and pictures, which take most of the time."""
+    start = time.time()
+    place = os.path.join(os.path.dirname(stamp_file()), 'BCPeople', os.path.basename(folder))
+    os.makedirs(place, exist_ok=True)
+    target, one = os.path.join(place, os.path.basename(path)), folder + '/One'
+    ok = False
+    if folder in DRESSED:
+        slots = people_glb.joined(path, target, pictures=False)
+        ok = run_import(target, one, pipeline(skeleton, False, False, True)) and take_materials(folder, one)
+        if not ok:
+            warn('%s: the old materials do not fit, everything is imported again' % os.path.basename(folder))
+            LIB.delete_directory(one)
+    if not ok:
+        slots = people_glb.joined(path, target)
+        ok = run_import(target, folder, pipeline(skeleton, False, False, True))
+    if ok:
+        count = len(assets_in(folder, unreal.SkeletalMesh))
+        (log if count == 1 else warn)('%s: %d skinned mesh%s, %d slots, %.0f s' % (os.path.basename(folder), count, '' if count == 1 else 'es INSTEAD OF ONE', slots, time.time() - start))
+    return ok
+
+
+def take_materials(folder, one):
+    """Gives the one mesh the materials that its person already has. False when one is missing."""
+    meshes = assets_in(one, unreal.SkeletalMesh)
+    if len(meshes) != 1:
+        return False
+    there = {}
+    for path in LIB.list_assets(folder, recursive=True, include_folder=False):
+        if not str(path).startswith(one + '/') and class_of(path) in ('Material', 'MaterialInstanceConstant'):
+            there[str(path).rsplit('.', 1)[-1].lower()] = path
+    slots = list(meshes[0].get_editor_property('materials'))
+    left = []
+    for slot in slots:
+        source = slot.get_editor_property('material_interface')
+        names = [re.sub(r'\W', '_', name.lower()) for name in (str(slot.get_editor_property('material_slot_name')), source.get_name() if source else '')]
+        if any(name.startswith(people_glb.PLAIN) for name in names):
+            continue
+        known = next((there[key] for name in names for key in ('mi_' + name, name) if key in there), None)
+        if not known:
+            return False
+        slot.set_editor_property('material_interface', LIB.load_asset(known))
+        if source:
+            left.append(source.get_path_name())
+    meshes[0].set_editor_property('materials', slots)
+    LIB.save_loaded_asset(meshes[0])
+    for path in left:
+        LIB.delete_asset(path)
+    return True
 
 
 STAMPS = {}
@@ -134,9 +215,15 @@ def forget_old(files, folder):
     markers = {folder + '|' + os.path.basename(path): stamp_of(path) for path in files}
     if not LIB.does_directory_exist(folder) or all(STAMPS.get(marker) == stamp for marker, stamp in markers.items()):
         return
+    # The same files as before, only in pieces: materials and pictures can stay.
+    pieces = all(is_one(path) for path in files) and all(STAMPS.get(marker) == stamp[:-len(ONE)] for marker, stamp in markers.items())
+    if pieces:
+        DRESSED.add(folder)
     for marker in markers:
         STAMPS.pop(marker, None)
     for path in LIB.list_assets(folder, recursive=True, include_folder=False):
+        if pieces and class_of(path) not in ('SkeletalMesh', 'PhysicsAsset'):
+            continue
         if class_of(path) != 'Skeleton' and not isinstance(LIB.load_asset(path), unreal.Skeleton) and not LIB.delete_asset(path):
             warn('could not delete the old ' + str(path))
 
@@ -488,6 +575,10 @@ def ready_hat(mesh):
         warn('%s stays as imported (%s)' % (mesh.get_name(), error))
 
 
+# What a townsperson of one mesh is called here, whatever name the importer gave.
+PERSON = 'person'
+# Their two levels, for the whole height: from about 4 m and from about 17 m at 90 degrees.
+PERSON_SCREEN = [0.45, 0.11]
 # Screen sizes (1 = as tall as the picture) from which levels 1, 2 and 3 are shown. The engine's own steps make 50, 25 and 12 percent.
 SCREEN = [0.75, 0.35, 0.14]
 
@@ -496,6 +587,8 @@ def steps_of(mesh, name):
     """What the engine's own steps would spoil: None for no lighter versions at all, [] for the engine's own, else the share of the level before."""
     if name.startswith(('hair', 'facehair')):
         return None  # thinned by people_glb.py; the reduction removes thin things first
+    if name == PERSON:
+        return [0.6, 0.5, 0.4]  # gently: the hair is in it, and the reduction removes thin things first
     names = [str(slot.get_editor_property('material_slot_name')).lower() for slot in mesh.get_editor_property('materials')]
     if any(word in slot for slot in names for word in ('brow', 'lash')):
         return [1.0, 1.0, 0.15]  # townspeople: brows and lashes are still part of the head
@@ -510,6 +603,12 @@ def steps_of(mesh, name):
 READY = {'works': True}
 
 
+def squares_of(level):
+    """The colours of the full person that belongs to a lighter level."""
+    who = os.path.basename(os.path.dirname(level))
+    return people_glb.plain_names(people_glb.Glb(os.path.join(source_root(), 'characters', who, 'body.glb')))
+
+
 def import_levels(editor, mesh, name, files):
     """Takes the two ready-made levels of one part. False when that did not work, and the mesh is as it was."""
     materials = list(mesh.get_editor_property('materials'))
@@ -518,7 +617,10 @@ def import_levels(editor, mesh, name, files):
     for level, source in enumerate(files, 1):
         part = os.path.join(os.path.dirname(stamp_file()), 'BCPeople', 'lod%d.glb' % level)
         os.makedirs(os.path.dirname(part), exist_ok=True)
-        ok = ok and people_glb.single(source, name, part) and editor.import_lod(mesh, level, part) == level
+        if ONE_MESH:
+            people_glb.joined(source, part, squares_of(source))  # the same slots as the full person
+        ok = ok and (name == PERSON or people_glb.single(part if ONE_MESH else source, name, part))
+        ok = ok and editor.import_lod(mesh, level, part) == level
     ok = ok and editor.get_lod_count(mesh) == 3 and editor.get_num_verts(mesh, 2) <= editor.get_num_verts(mesh, 1) < before
     # The files have no pictures. Whatever the import did to the materials, each slot gets back what it had, by name.
     ours = {str(slot.get_editor_property('material_slot_name')): slot.get_editor_property('material_interface') for slot in materials}
@@ -529,7 +631,7 @@ def import_levels(editor, mesh, name, files):
             slot.set_editor_property('material_interface', kept)
     mesh.set_editor_property('materials', slots)
     if ok:
-        unreal.BCCharacterTools.set_lod_steps(mesh, [], [0.5, 0.17], False)
+        unreal.BCCharacterTools.set_lod_steps(mesh, [], PERSON_SCREEN if name == PERSON else [0.5, 0.17], False)
     return ok
 
 
@@ -558,7 +660,7 @@ def thin_out(mesh, name, files=()):
             warn('no lighter versions for ' + mesh.get_name())
             return
         # The steps lie in LODInfo, which Python does not offer.
-        if unreal.BCCharacterTools.set_lod_steps(mesh, steps, SCREEN, name.startswith('head')) and steps:
+        if unreal.BCCharacterTools.set_lod_steps(mesh, steps, SCREEN, name == PERSON or name.startswith('head')) and steps:
             editor.regenerate_lod(mesh, 4, True)
         log('%s: %s vertices' % (mesh.get_name(), ' '.join(str(editor.get_num_verts(mesh, level)) for level in range(editor.get_lod_count(mesh)))))
     except Exception as error:  # noqa: BLE001  the engine's own steps stay
@@ -646,7 +748,8 @@ def keep_sizes(skeleton, sequences, everybody):
         hips = {}
     near = sorted((person for person in hips if person in everybody), key=lambda person: abs(hips[person] - CLIP_HIPS))
     for person in near[:1] + ['default']:
-        mesh = next((mesh for mesh in assets_in(ROOT + '/' + person, unreal.SkeletalMesh) if part_name(mesh, person).startswith('body')), None)
+        meshes = assets_in(ROOT + '/' + person, unreal.SkeletalMesh)
+        mesh = next((mesh for mesh in meshes if len(meshes) == 1 or part_name(mesh, person).startswith('body')), None)
         if mesh:
             break
     else:
@@ -707,14 +810,15 @@ def build_body(person, folder, anim_set, masters, who):
     if not skinned:
         warn(person + ' has no skinned mesh')
         return None
+    one = len(skinned) == 1 and any(map(is_one, who['files']))
     for mesh in skinned:
         dress(mesh, folder, masters, who)
-        thin_out(mesh, part_name(mesh, person), next((levels for levels in map(ready_levels, who['files']) if levels), ()))
+        thin_out(mesh, PERSON if one else part_name(mesh, person), next((levels for levels in map(ready_levels, who['files']) if levels), ()))
 
     body = head = hair = None
     outfits, masks, hats, levels, always = {}, {}, {}, {}, []
     for mesh in skinned:
-        name = part_name(mesh, person)
+        name = PERSON if one else part_name(mesh, person)
         match = re.match(r'(outfit|mask)_([a-z0-9]+)', name)
         if match and match.group(1) == 'outfit':
             outfits.setdefault(match.group(2), []).append(mesh)
@@ -804,6 +908,8 @@ def build():
         for path in files:
             if import_file(path, folder, skeleton, cast=person in cast):
                 fresh.add(person)
+                if len(fresh) % 10 == 0:
+                    unreal.SystemLibrary.collect_garbage()
         if skeleton is None:
             meshes = assets_in(folder, unreal.SkeletalMesh)
             if meshes:
@@ -853,7 +959,8 @@ def build():
             LIB.save_asset(ROOT + '/DA_Body_default')
     # Everything the importer made: skeletons, physics assets, textures and untouched materials too. Without them people have no skeleton after a restart.
     for person in sorted(fresh):
-        LIB.save_directory(ROOT + '/' + person if person else clips, only_if_is_dirty=False, recursive=True)
+        done = any(map(is_one, everybody.get(person, ())))  # saved when they were imported
+        LIB.save_directory(ROOT + '/' + person if person else clips, only_if_is_dirty=done, recursive=True)
     LIB.save_directory(ROOT, only_if_is_dirty=True, recursive=True)
     save_stamps()
     log('%d people, %d of them new or changed' % (len(made), len(fresh - {''})))

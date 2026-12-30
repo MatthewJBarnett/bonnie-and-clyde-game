@@ -211,12 +211,29 @@ def residents():
             if re.sub(r'_\d+$', '', row['id']) not in LOOKS and LIB.does_asset_exist('%s/DA_Body_%s' % (PEOPLE, row['id']))}
 
 
+def bank_name(mesh):
+    folders = mesh.get_path_name().split('/Characters/')[-1].split('/')
+    own = re.sub(r'^SK_', '', mesh.get_name())
+    return '%s_%s' % (folders[0], own) if len(folders) > 1 and not own.startswith(folders[0]) else own
+
+
+def forget_banks(looks):
+    """Takes away what an earlier run made for meshes that nobody wears any more."""
+    used = {str(bank.get_name())[4:] for entry in looks for dress in prop(entry, 'dresses') or [] for bank in prop(dress, 'crowd_anims') or [] if bank}
+    old = [path for path in LIB.list_assets(ROOT + '/Crowd', recursive=False, include_folder=False) if re.sub(r'^(ABD|AB)_', '', str(path).rsplit('.', 1)[-1]) not in used] if used and LIB.does_directory_exist(ROOT + '/Crowd') else []
+    for path in sorted(old, key=lambda path: '/ABD_' not in str(path)):
+        LIB.delete_asset(path)
+    if old:
+        log('%d old crowd banks taken away' % len(old))
+
+
 def crowd_bank(mesh, clips):
     """AnimBank and AnimBankData for one skinned mesh: what lets the graphics card animate hundreds of copies. None when clips are missing."""
     wanted = [(clips.get(name) or clips.get('idle'), rate) for name, rate in CROWD]
     if not mesh or not clips.get('walk') or any(sequence is None for sequence, _ in wanted):
         return None
-    name = re.sub(r'^SK_', '', mesh.get_name())
+    # With the name of the person: every person's mesh may be called the same.
+    name = bank_name(mesh)
     folder = ROOT + '/Crowd'
     try:
         bank = create('AB_' + name, folder, unreal.AnimBank)
@@ -408,10 +425,12 @@ def build():
     LIB.make_directory(ROOT)
     nothing = nothing_material()
     population = data_asset('DA_Population', ROOT, unreal.BCPopulationAsset)
-    population.set_editor_property('looks', build_looks())
+    looks = build_looks()
+    population.set_editor_property('looks', looks)
     population.set_editor_property('vehicles', build_vehicles())
     population.set_editor_property('nothing', nothing)
     LIB.save_loaded_asset(population)
+    forget_banks(looks)
 
     trees = unreal.BCAIAssetBuilder.build_state_trees(ROOT)
     log('State Trees: ' + (', '.join(path.rsplit('/', 1)[-1] for path in trees) or 'none; the same rules run in code'))

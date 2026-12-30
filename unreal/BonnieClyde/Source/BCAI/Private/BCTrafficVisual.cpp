@@ -13,6 +13,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/HitResult.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -242,8 +243,36 @@ void ABCTrafficVisual::Move(const FBCCarView& View, float DeltaTime, double Dist
 	Pitch = FMath::FInterpTo(Pitch, Acceleration * 0.004f, DeltaTime, 4.f);
 	Bounce += View.Speed * DeltaTime * 0.011f;
 	const float Shake = FMath::Min(View.Speed / 1500.f, 1.f);
-	const FQuat Rotation = bFirst ? Target.GetRotation() : FMath::QInterpTo(GetActorQuat(), Target.GetRotation(), DeltaTime, 9.f);
-	SetActorLocationAndRotation(Place + Offset + FVector(0.0, 0.0, Half.Z), Rotation, false, nullptr, bFirst ? ETeleportType::TeleportPhysics : ETeleportType::None);
+
+	// Lanes are straight between points up to 19 metres apart, the road is not. Near the eye the axles look for it five times a second, from just above the lane: a bridge stays a bridge.
+	const FVector Along = Target.GetUnitAxis(EAxis::X);
+	const double Axle = Half.X * 0.6;
+	GroundTimer -= DeltaTime;
+	if (DistanceToEye > 7000.0)
+	{
+		GroundFound[0] = GroundFound[1] = 0.0;
+	}
+	else if (bFirst || GroundTimer <= 0.f)
+	{
+		GroundTimer = 0.2f + 0.01f * static_cast<float>(View.Key % 5);
+		for (int32 Index = 0; Index < 2; ++Index)
+		{
+			const FVector Point = Place + Offset + Along * (Index == 0 ? Axle : -Axle);
+			FHitResult Hit;
+			const FCollisionQueryParams Params(SCENE_QUERY_STAT(BCTrafficAxle), false, this);
+			const bool bHit = GetWorld()->LineTraceSingleByObjectType(Hit, Point + FVector(0.0, 0.0, 80.0), Point - FVector(0.0, 0.0, 150.0), FCollisionObjectQueryParams(ECC_WorldStatic), Params);
+			GroundFound[Index] = bHit && !Hit.bStartPenetrating && Hit.ImpactNormal.Z > 0.7 ? Hit.ImpactPoint.Z - Point.Z : 0.0;
+		}
+	}
+	for (int32 Index = 0; Index < 2; ++Index)
+	{
+		GroundShown[Index] = bFirst ? GroundFound[Index] : FMath::FInterpTo(GroundShown[Index], GroundFound[Index], static_cast<double>(DeltaTime), 8.0);
+	}
+	const double Rise = (GroundShown[0] + GroundShown[1]) * 0.5;
+	const double Slope = FMath::RadiansToDegrees(FMath::Atan2(GroundShown[0] - GroundShown[1], FMath::Max(Axle * 2.0, 1.0)));
+	const FQuat Wanted = Target.GetRotation() * FQuat(FRotator(Slope, 0.0, 0.0));
+	const FQuat Rotation = bFirst ? Wanted : FMath::QInterpTo(GetActorQuat(), Wanted, DeltaTime, 9.f);
+	SetActorLocationAndRotation(Place + Offset + FVector(0.0, 0.0, Half.Z + Rise), Rotation, false, nullptr, bFirst ? ETeleportType::TeleportPhysics : ETeleportType::None);
 	if (!bStandIn)
 	{
 		Body->SetRelativeRotation(FRotator(Pitch + FMath::Sin(Bounce * 2.3f) * 0.25f * Shake, 0.0, FMath::Sin(Bounce * 1.7f + 1.f) * 0.45f * Shake));

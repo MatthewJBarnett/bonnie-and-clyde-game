@@ -1390,6 +1390,12 @@
   "brand": "mr_dapper"
  },
  {
+  "id": "dallas_akard_street_023",
+  "surface": "sign",
+  "text": "THE EARLY LOAF BAKERY",
+  "sub": "WE ARE UP AT 3"
+ },
+ {
   "id": "dallas_akard_street_024",
   "surface": "sign",
   "text": "THE SOUP QUESTION",
@@ -1512,8 +1518,8 @@
  {
   "id": "dallas_akard_street_043",
   "surface": "sign",
-  "text": "THE EARLY LOAF BAKERY",
-  "sub": "WE ARE UP AT 3"
+  "text": "YESTERDAY'S BREAD",
+  "sub": "BAKERY"
  },
  {
   "id": "dallas_akard_street_044",
@@ -2748,8 +2754,7 @@
  {
   "id": "dallas_ervay_street_001",
   "surface": "mailbox",
-  "text": "S. N. CARDWELL",
-  "gate": "IF YOU ARE FROM THE BANK, NOBODY LIVES HERE."
+  "text": "S. N. CARDWELL"
  },
  {
   "id": "dallas_ervay_street_001.garage",
@@ -2789,13 +2794,13 @@
  {
   "id": "dallas_ervay_street_006",
   "surface": "mailbox",
-  "text": "B. N. DRINKWATER"
+  "text": "B. N. DRINKWATER",
+  "gate": "IF YOU ARE FROM THE BANK, NOBODY LIVES HERE."
  },
  {
   "id": "dallas_ervay_street_007",
   "surface": "mailbox",
-  "text": "R. S. TIDWELL",
-  "gate": "IF YOU ARE FROM THE CHURCH, WE WERE ILL."
+  "text": "R. S. TIDWELL"
  },
  {
   "id": "dallas_ervay_street_007.garage",
@@ -2838,7 +2843,8 @@
  {
   "id": "dallas_ervay_street_013",
   "surface": "mailbox",
-  "text": "V. B. PEEBLES"
+  "text": "V. B. PEEBLES",
+  "gate": "IF YOU ARE FROM THE CHURCH, WE WERE ILL."
  },
  {
   "id": "dallas_ervay_street_014",
@@ -2999,13 +3005,13 @@
  {
   "id": "dallas_good_street_001",
   "surface": "mailbox",
-  "text": "S. J. MCSWAIN"
+  "text": "S. J. MCSWAIN",
+  "gate": "QUILTS FOR SALE. DON'T SIT ON THEM."
  },
  {
   "id": "dallas_good_street_002",
   "surface": "mailbox",
-  "text": "T. S. QUICK",
-  "gate": "QUILTS FOR SALE. DON'T SIT ON THEM."
+  "text": "T. S. QUICK"
  },
  {
   "id": "dallas_good_street_003",
@@ -3312,8 +3318,7 @@
  {
   "id": "dallas_griffin_street_002",
   "surface": "mailbox",
-  "text": "N. T. PICKLE",
-  "gate": "THIS HOUSE IS PROTECTED BY THIS SIGN."
+  "text": "N. T. PICKLE"
  },
  {
   "id": "dallas_griffin_street_003",
@@ -3355,7 +3360,8 @@
  {
   "id": "dallas_griffin_street_007",
   "surface": "mailbox",
-  "text": "O. F. SPRADLIN"
+  "text": "O. F. SPRADLIN",
+  "gate": "THIS HOUSE IS PROTECTED BY THIS SIGN."
  },
  {
   "id": "dallas_griffin_street_007.garage",
@@ -3404,13 +3410,13 @@
  {
   "id": "dallas_griffin_street_012",
   "surface": "mailbox",
-  "text": "V. A. BLACKSTOCK"
+  "text": "V. A. BLACKSTOCK",
+  "gate": "FREE PUPPIES. PLEASE. PLEASE."
  },
  {
   "id": "dallas_griffin_street_013",
   "surface": "mailbox",
-  "text": "E. S. JOLLY",
-  "gate": "FREE PUPPIES. PLEASE. PLEASE."
+  "text": "E. S. JOLLY"
  },
  {
   "id": "dallas_griffin_street_014",
@@ -3608,7 +3614,8 @@
  {
   "id": "dallas_hall_street_005",
   "surface": "mailbox",
-  "text": "M. L. MAYHEW"
+  "text": "M. L. MAYHEW",
+  "gate": "ROOM TO RENT. NO TUBAS."
  },
  {
   "id": "dallas_hall_street_005.garage",
@@ -3660,8 +3667,7 @@
  {
   "id": "dallas_hall_street_011",
   "surface": "mailbox",
-  "text": "H. E. FUQUA",
-  "gate": "ROOM TO RENT. NO TUBAS."
+  "text": "H. E. FUQUA"
  },
  {
   "id": "dallas_hall_street_012",
@@ -3701,7 +3707,8 @@
  {
   "id": "dallas_harwood_street_007",
   "surface": "mailbox",
-  "text": "H. O. KILLEBREW"
+  "text": "H. O. KILLEBREW",
+  "gate": "NO LIQUOR HERE. DELIVERIES AT THE BACK."
  },
  {
   "id": "dallas_harwood_street_008",
@@ -3775,8 +3782,7 @@
  {
   "id": "dallas_harwood_street_020",
   "surface": "sign",
-  "text": "YESTERDAY'S BREAD",
-  "sub": "BAKERY"
+  "text": "CRUST & TRUST BAKERY"
  },
  {
   "id": "dallas_harwood_street_021",
@@ -3919,7 +3925,8 @@
  {
   "id": "dallas_houston_street_002",
   "surface": "mailbox",
-  "text": "L. S. RICKETTS"
+  "text": "L. S. RICKETTS",
+  "gate": "ROSES. LOOK, DON'T PICK."
  },
  {
   "id": "dallas_houston_street_002.garage",
@@ -4640,13 +4647,13 @@
  {
   "id": "dallas_ross_avenue_004",
   "surface": "mailbox",
-  "text": "S. J. MAYHEW"
+  "text": "S. J. MAYHEW",
+  "gate": "HAIRCUTS BY A MAN WHO SHEARS SHEEP."
  },
  {
   "id": "dallas_ross_avenue_005",
   "surface": "mailbox",
-  "text": "D. E. VICKERY",
-  "gate": "NO LIQUOR HERE. DELIVERIES AT THE BACK."
+  "text": "D. E. VICKERY"
  },
  {
   "id": "dallas_swiss_avenue_001",
@@ -4688,13 +4695,13 @@
  {
   "id": "dallas_swiss_avenue_006",
   "surface": "mailbox",
-  "text": "O. W. ABERNATHY"
+  "text": "O. W. ABERNATHY",
+  "gate": "TUBA LESSONS. SORRY, EVERYBODY."
  },
  {
   "id": "dallas_swiss_avenue_007",
   "surface": "mailbox",
-  "text": "A. R. HAMBRICK",
-  "gate": "ROSES. LOOK, DON'T PICK."
+  "text": "A. R. HAMBRICK"
  },
  {
   "id": "dallas_young_street_001",
@@ -5005,8 +5012,7 @@
  {
   "id": "gibsland_main_street_001",
   "surface": "mailbox",
-  "text": "N. D. TOLIVER",
-  "gate": "HAIRCUTS BY A MAN WHO SHEARS SHEEP."
+  "text": "N. D. TOLIVER"
  },
  {
   "id": "gibsland_main_street_002",
@@ -5072,8 +5078,7 @@
  {
   "id": "gibsland_main_street_012",
   "surface": "sign",
-  "text": "HERE UNTIL NOON",
-  "sub": "INSURANCE"
+  "text": "CHOP CHOP MEATS"
  },
  {
   "id": "gibsland_main_street_013",
@@ -5150,13 +5155,13 @@
  {
   "id": "gibsland_main_street_025",
   "surface": "mailbox",
-  "text": "G. M. RASPBERRY"
+  "text": "G. M. RASPBERRY",
+  "gate": "WELCOME. TAKE OFF YOUR SHOES."
  },
  {
   "id": "gibsland_pine_street_001",
   "surface": "mailbox",
-  "text": "R. M. CULPEPPER",
-  "gate": "TUBA LESSONS. SORRY, EVERYBODY."
+  "text": "R. M. CULPEPPER"
  },
  {
   "id": "gibsland_pine_street_001.privy",
@@ -5196,13 +5201,13 @@
  {
   "id": "grapevine_dooley_street_002",
   "surface": "mailbox",
-  "text": "R. C. LAMKIN"
+  "text": "R. C. LAMKIN",
+  "gate": "ICE MAN, HONK. EVERYBODY ELSE, DON'T."
  },
  {
   "id": "grapevine_dooley_street_003",
   "surface": "mailbox",
-  "text": "B. V. THREADGILL",
-  "gate": "WELCOME. TAKE OFF YOUR SHOES."
+  "text": "B. V. THREADGILL"
  },
  {
   "id": "grapevine_main_street_001",
@@ -5212,13 +5217,14 @@
  {
   "id": "grapevine_main_street_002",
   "surface": "sign",
-  "text": "GRAPES & GRAIN",
-  "sub": "ANIMAL FEED"
+  "text": "UPPER CRUST, LOWER PRICES",
+  "sub": "BAKERY"
  },
  {
   "id": "grapevine_main_street_003",
   "surface": "sign",
-  "text": "HEN SCRATCH CHICKEN FEED"
+  "text": "GRAPES & GRAIN",
+  "sub": "ANIMAL FEED"
  },
  {
   "id": "grapevine_main_street_004",
@@ -5254,7 +5260,8 @@
  {
   "id": "grapevine_main_street_009",
   "surface": "sign",
-  "text": "VINE STREET TIRES"
+  "text": "NO BALONEY",
+  "sub": "EXCEPT THURSDAYS"
  },
  {
   "id": "grapevine_main_street_010",
@@ -5289,13 +5296,12 @@
  {
   "id": "grapevine_main_street_015",
   "surface": "sign",
-  "text": "HAIRCUTS & SECRETS",
-  "sub": "BARBER"
+  "text": "LOAF ALL DAY BAKERY"
  },
  {
   "id": "grapevine_main_street_016",
   "surface": "sign",
-  "text": "THE HUNGRY MULE FEED CO."
+  "text": "HEN SCRATCH CHICKEN FEED"
  },
  {
   "id": "grapevine_main_street_017",
@@ -5306,13 +5312,12 @@
  {
   "id": "grapevine_main_street_018",
   "surface": "mailbox",
-  "text": "O. G. BOHANNON",
-  "gate": "ICE MAN, HONK. EVERYBODY ELSE, DON'T."
+  "text": "O. G. BOHANNON"
  },
  {
   "id": "grapevine_main_street_019",
   "surface": "sign",
-  "text": "THE ONLY GAS PUMP"
+  "text": "VINE STREET TIRES"
  },
  {
   "id": "grapevine_main_street_020",
@@ -5330,8 +5335,8 @@
  {
   "id": "grapevine_main_street_022",
   "surface": "sign",
-  "text": "WHAT'S THAT RATTLE?",
-  "sub": "CAR REPAIR"
+  "text": "THE MISSING LINK",
+  "sub": "SAUSAGE"
  },
  {
   "id": "grapevine_main_street_023",
@@ -5351,13 +5356,13 @@
  {
   "id": "hoover_camp.shanty11",
   "surface": "mailbox",
-  "text": "P. M. NEATHERLIN"
+  "text": "P. M. NEATHERLIN",
+  "gate": "SUNDAY DINNER. ONE EMPTY CHAIR. YOURS?"
  },
  {
   "id": "hoover_camp.shanty12",
   "surface": "mailbox",
-  "text": "O. D. HUDSPETH",
-  "gate": "SUNDAY DINNER. ONE EMPTY CHAIR. YOURS?"
+  "text": "O. D. HUDSPETH"
  },
  {
   "id": "hoover_camp.shanty2",
@@ -5397,7 +5402,8 @@
  {
   "id": "hoover_camp.shanty9",
   "surface": "mailbox",
-  "text": "N. O. EASTEP"
+  "text": "N. O. EASTEP",
+  "gate": "WASHING DONE. GOSSIP INCLUDED."
  },
  {
   "id": "huntsville_diner.privy",
@@ -5451,8 +5457,7 @@
  {
   "id": "joplin_broadway_005",
   "surface": "mailbox",
-  "text": "J. V. TEAGARDEN",
-  "gate": "WASHING DONE. GOSSIP INCLUDED."
+  "text": "J. V. TEAGARDEN"
  },
  {
   "id": "joplin_broadway_005.garage",
@@ -5493,13 +5498,13 @@
  {
   "id": "joplin_broadway_010",
   "surface": "mailbox",
-  "text": "A. O. ZIMMERHANZEL"
+  "text": "A. O. ZIMMERHANZEL",
+  "gate": "GONE FISHING. DON'T TELL MY BOSS."
  },
  {
   "id": "joplin_broadway_011",
   "surface": "mailbox",
-  "text": "O. T. PEAVY",
-  "gate": "GONE FISHING. DON'T TELL MY BOSS."
+  "text": "O. T. PEAVY"
  },
  {
   "id": "joplin_broadway_012",
@@ -5539,13 +5544,13 @@
  {
   "id": "joplin_depot_street_002",
   "surface": "mailbox",
-  "text": "E. C. PLUNKETT"
+  "text": "E. C. PLUNKETT",
+  "gate": "GIVE BACK MY BOOKS, MR. PLUNKETT."
  },
  {
   "id": "joplin_depot_street_003",
   "surface": "mailbox",
-  "text": "T. G. FAIRCHILD",
-  "gate": "GIVE BACK MY BOOKS, MR. PLUNKETT."
+  "text": "T. G. FAIRCHILD"
  },
  {
   "id": "joplin_depot_street_004",
@@ -5591,8 +5596,7 @@
  {
   "id": "joplin_depot_street_010",
   "surface": "mailbox",
-  "text": "G. O. PHIPPS",
-  "gate": "THE ROOSTER IS WRONG ABOUT THE TIME."
+  "text": "G. O. PHIPPS"
  },
  {
   "id": "joplin_depot_street_011",
@@ -5632,7 +5636,8 @@
  {
   "id": "joplin_depot_street_015",
   "surface": "mailbox",
-  "text": "A. N. MCANALLY"
+  "text": "A. N. MCANALLY",
+  "gate": "THE ROOSTER IS WRONG ABOUT THE TIME."
  },
  {
   "id": "joplin_depot_street_015.garage",
@@ -5679,13 +5684,13 @@
  {
   "id": "joplin_depot_street_021",
   "surface": "mailbox",
-  "text": "E. G. CALLOWAY"
+  "text": "E. G. CALLOWAY",
+  "gate": "SHOES FIXED. HATS FIXED. HUSBANDS, NO."
  },
  {
   "id": "joplin_depot_street_022",
   "surface": "mailbox",
-  "text": "E. P. FASSBENDER",
-  "gate": "SHOES FIXED. HATS FIXED. HUSBANDS, NO."
+  "text": "E. P. FASSBENDER"
  },
  {
   "id": "joplin_depot_street_023",
@@ -5895,8 +5900,7 @@
  {
   "id": "joplin_kentucky_avenue_001",
   "surface": "mailbox",
-  "text": "P. M. BRIDWELL",
-  "gate": "OUR BOY MADE THIS SIGN."
+  "text": "P. M. BRIDWELL"
  },
  {
   "id": "joplin_kentucky_avenue_002",
@@ -5936,13 +5940,13 @@
  {
   "id": "joplin_kentucky_avenue_007",
   "surface": "mailbox",
-  "text": "S. F. HATFIELD"
+  "text": "S. F. HATFIELD",
+  "gate": "OUR BOY MADE THIS SIGN."
  },
  {
   "id": "joplin_kentucky_avenue_008",
   "surface": "mailbox",
-  "text": "C. B. SMALLWOOD",
-  "gate": "OUR OTHER BOY MADE A BETTER ONE."
+  "text": "C. B. SMALLWOOD"
  },
  {
   "id": "joplin_kentucky_avenue_009",
@@ -5983,13 +5987,13 @@
  {
   "id": "joplin_kentucky_avenue_014",
   "surface": "mailbox",
-  "text": "B. N. FLOWERS"
+  "text": "B. N. FLOWERS",
+  "gate": "OUR OTHER BOY MADE A BETTER ONE."
  },
  {
   "id": "joplin_kentucky_avenue_015",
   "surface": "mailbox",
-  "text": "P. S. WADDELL",
-  "gate": "MIND THE STEP. HE NEVER FIXED IT."
+  "text": "P. S. WADDELL"
  },
  {
   "id": "joplin_main_cross_001",
@@ -6706,13 +6710,13 @@
  {
   "id": "joplin_seventh_street_006",
   "surface": "mailbox",
-  "text": "F. B. GENTRY"
+  "text": "F. B. GENTRY",
+  "gate": "MIND THE STEP. HE NEVER FIXED IT."
  },
  {
   "id": "joplin_seventh_street_007",
   "surface": "mailbox",
-  "text": "O. V. RHODES",
-  "gate": "TRESPASSERS WILL BE GIVEN CHORES."
+  "text": "O. V. RHODES"
  },
  {
   "id": "joplin_seventh_street_008",
@@ -6752,13 +6756,13 @@
  {
   "id": "joplin_virginia_avenue_001",
   "surface": "mailbox",
-  "text": "V. R. STRINGFELLOW"
+  "text": "V. R. STRINGFELLOW",
+  "gate": "TRESPASSERS WILL BE GIVEN CHORES."
  },
  {
   "id": "joplin_virginia_avenue_002",
   "surface": "mailbox",
-  "text": "V. C. WITHERSPOON",
-  "gate": "SOUP AT FIVE. BRING A SPOON."
+  "text": "V. C. WITHERSPOON"
  },
  {
   "id": "joplin_virginia_avenue_002.garage",
@@ -6800,13 +6804,13 @@
  {
   "id": "joplin_virginia_avenue_008",
   "surface": "mailbox",
-  "text": "A. V. DRINKWATER"
+  "text": "A. V. DRINKWATER",
+  "gate": "SOUP AT FIVE. BRING A SPOON."
  },
  {
   "id": "joplin_virginia_avenue_009",
   "surface": "mailbox",
-  "text": "O. D. UPCHURCH",
-  "gate": "NO VACUUM CLEANERS. WE SAID NO."
+  "text": "O. D. UPCHURCH"
  },
  {
   "id": "joplin_virginia_avenue_010",
@@ -6964,7 +6968,8 @@
  {
   "id": "kilgore_main_street_003",
   "surface": "sign",
-  "text": "CHOP CHOP MEATS"
+  "text": "CLEAVER'S",
+  "sub": "YES, REALLY"
  },
  {
   "id": "kilgore_main_street_004",
@@ -7002,8 +7007,8 @@
  {
   "id": "kilgore_main_street_010",
   "surface": "sign",
-  "text": "LAND SOLD",
-  "sub": "LAND BOUGHT BACK"
+  "text": "HERE UNTIL NOON",
+  "sub": "INSURANCE"
  },
  {
   "id": "kilgore_main_street_011",
@@ -7025,8 +7030,8 @@
  {
   "id": "kilgore_main_street_014",
   "surface": "sign",
-  "text": "DEWEY PAYNE",
-  "sub": "INSURANCE"
+  "text": "LAND SOLD",
+  "sub": "LAND BOUGHT BACK"
  },
  {
   "id": "kilgore_main_street_015",
@@ -7156,8 +7161,7 @@
  {
   "id": "stringtown_highway_69_003",
   "surface": "sign",
-  "text": "BRAN NEW FEED",
-  "sub": "OLD PRICES"
+  "text": "THE HUNGRY MULE FEED CO."
  },
  {
   "id": "stringtown_highway_69_004",
@@ -7167,8 +7171,7 @@
  {
   "id": "stringtown_highway_69_005",
   "surface": "mailbox",
-  "text": "G. A. HIGHTOWER",
-  "gate": "SLAM THIS GATE AND YOU PAINT IT."
+  "text": "G. A. HIGHTOWER"
  },
  {
   "id": "stringtown_highway_69_006",
@@ -7184,8 +7187,8 @@
  {
   "id": "stringtown_highway_69_008",
   "surface": "sign",
-  "text": "CHAFF & SON",
-  "sub": "GRAIN"
+  "text": "BRAN NEW FEED",
+  "sub": "OLD PRICES"
  },
  {
   "id": "stringtown_highway_69_009",
@@ -7213,18 +7216,20 @@
  {
   "id": "stringtown_highway_69_013",
   "surface": "mailbox",
-  "text": "H. L. TRICKETT"
+  "text": "H. L. TRICKETT",
+  "gate": "NO VACUUM CLEANERS. WE SAID NO."
  },
  {
   "id": "stringtown_highway_69_014",
   "surface": "sign",
-  "text": "LAST STRAW FEED STORE"
+  "text": "CHAFF & SON",
+  "sub": "GRAIN"
  },
  {
   "id": "stringtown_highway_69_015",
   "surface": "sign",
-  "text": "COUNTY PAPERS",
-  "sub": "SIGN ANYWHERE"
+  "text": "DEWEY PAYNE",
+  "sub": "INSURANCE"
  },
  {
   "id": "stringtown_highway_69_016",
@@ -7260,13 +7265,13 @@
  {
   "id": "west_dallas_bayonne_street_003",
   "surface": "mailbox",
-  "text": "D. L. HOGG"
+  "text": "D. L. HOGG",
+  "gate": "SLAM THIS GATE AND YOU PAINT IT."
  },
  {
   "id": "west_dallas_bayonne_street_004",
   "surface": "mailbox",
-  "text": "M. G. SWINDLE",
-  "gate": "GOAT IS LOOSE. HOLD YOUR HAT."
+  "text": "M. G. SWINDLE"
  },
  {
   "id": "west_dallas_bayonne_street_005",
@@ -7306,7 +7311,8 @@
  {
   "id": "west_dallas_bayonne_street_010",
   "surface": "mailbox",
-  "text": "J. S. GANDY"
+  "text": "J. S. GANDY",
+  "gate": "GOAT IS LOOSE. HOLD YOUR HAT."
  },
  {
   "id": "west_dallas_bayonne_street_011",

@@ -78,7 +78,7 @@ class Heights:
         self.width, self.height, size, delta, raw, packed = struct.unpack('<6i', data[4:28])
         if data[:4] != b'BCZ1' or size != 2 or self.width != GRID:
             raise RuntimeError('height.bcz is not what it was')
-        self.bytes, self.delta, self.rows = zlib.decompress(data[28:28 + packed]), delta == 1, {}
+        self.bytes, self.delta, self.rows, self.road = zlib.decompress(data[28:28 + packed]), delta == 1, {}, {}
 
     def row(self, y):
         if y not in self.rows:
@@ -90,8 +90,36 @@ class Heights:
         return self.rows[y]
 
     def at(self, ix, iy):
-        """Centimetres, at a point of the map's own one metre grid."""
-        return self.row(min(max(iy, 0), self.height - 1))[min(max(ix, 0), self.width - 1)] * 100.0 / 256.0
+        """Centimetres, at a point of the map's own one metre grid: the road where there is one, else the land."""
+        road = self.road.get((ix, iy))
+        return road if road is not None else self.row(min(max(iy, 0), self.height - 1))[min(max(ix, 0), self.width - 1)] * 100.0 / 256.0
+
+    def pave(self, plan):
+        """The land lies 16 to 20 cm under the roads of network.json, to make room for the road meshes of BCRoadBuilder. A slice has none, so its ground itself rises to the road:
+        the height of the network in the middle, seven centimetres less at the edges. Lanes, traffic and the law reckon with that height."""
+        found = {}
+        for e in plan.roads.edges:
+            half = e['half']
+            for a, b in zip(e['pts'], e['pts'][1:]):
+                low = [math.ceil((min(a[k], b[k]) - half - ORIGIN) / 100) for k in (0, 1)]
+                high = [int((max(a[k], b[k]) + half - ORIGIN) / 100) for k in (0, 1)]
+                if high[0] < plan.x0 or low[0] > plan.x1 or high[1] < plan.y0 or low[1] > plan.y1:
+                    continue
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                size = dx * dx + dy * dy
+                if size < 1:
+                    continue
+                for ix in range(low[0], high[0] + 1):
+                    for iy in range(low[1], high[1] + 1):
+                        x, y = ORIGIN + ix * 100 - a[0], ORIGIN + iy * 100 - a[1]
+                        t = min(max((x * dx + y * dy) / size, 0), 1)
+                        away = math.hypot(x - t * dx, y - t * dy)
+                        if away <= half:
+                            z = a[2] + (b[2] - a[2]) * t - 7.0 * (away / half) ** 2
+                            if z > found.get((ix, iy), -1e9):
+                                found[ix, iy] = z
+        # Bridges stay in the air: they get a deck.
+        self.road = {key: z for key, z in found.items() if abs(z - self.at(*key)) < 50}
 
     def near(self, x, y):
         u, v = min(max((x - ORIGIN) / 100, 0), GRID - 1.001), min(max((y - ORIGIN) / 100, 0), GRID - 1.001)
@@ -337,12 +365,7 @@ def ground(heights, painted, tx, ty, step=STEP, lines=None):
     x, y = ORIGIN + (tx + TILE / 2) * 100, ORIGIN + (ty + TILE / 2) * 100
     sheet, known = Sheet(x, y, round(heights.near(x, y))), {}
 
-    lines = lines or {}
-
-    def at(ix, iy):
-        """The land, and on it the crown of the road: six centimetres in the middle, nothing at the edges."""
-        u, half = lines.get((ix, iy), FAR)
-        return heights.at(ix, iy) + (6.0 * (1 - (u / half) ** 2) if half < 100 and abs(u) < half else 0.0)
+    lines, at = lines or {}, heights.at
 
     def height(ix, iy):
         # On the seam to a coarser neighbour the points in between lie on its edge, or there would be cracks.
@@ -355,8 +378,7 @@ def ground(heights, painted, tx, ty, step=STEP, lines=None):
     def corner(name, ix, iy):
         key = name, ix, iy
         if key not in known:
-            shape = at if step == 1 else heights.at  # a coarse tile knows the road only at its own corners
-            gx, gy = shape(ix - 1, iy) - shape(ix + 1, iy), shape(ix, iy - 1) - shape(ix, iy + 1)
+            gx, gy = at(ix - 1, iy) - at(ix + 1, iy), at(ix, iy - 1) - at(ix, iy + 1)
             size = math.sqrt(gx * gx + gy * gy + 40000.0)
             known[key] = sheet.vertex(name, ORIGIN + ix * 100, ORIGIN + iy * 100, height(ix, iy), (gx / size, gy / size, 200.0 / size), lines.get((ix, iy), FAR))
         return known[key]
@@ -498,7 +520,7 @@ def lay_ground(plan, heights, spawn, slots):
     try:
         lines, finely = beside(plan), beside(plan, 1)
     except Exception as e:
-        warn(f'roads have no ruts and no crown: {e}')
+        warn(f'roads have no ruts: {e}')
     with unreal.ScopedSlowTask(len(plan.tiles), 'Laying the ground of the slice') as task:
         task.make_dialog(True)
         for tx, ty in plan.tiles:
@@ -628,6 +650,8 @@ def build_stage(stage):
 
     plan = Plan(stage)
     heights = attempt('height map', Heights) or Rough(read('World', 'network.json'))
+    if isinstance(heights, Heights):
+        attempt('height of the roads', lambda: heights.pave(plan))
     for text in attempt('check', lambda: check(plan, heights), []):
         warn(text)
 
@@ -675,6 +699,7 @@ if __name__ == '__main__' and not unreal:
     for name_ in STAGES:
         p = Plan(name_)
         print(f'{name_}: {len(p.tiles)} tiles, {len(p.fine)} of them fine, {len(p.cellars)} cellars, {len(p.lots)} lots, start {[round(v) for v in p.start]}, roads: ' + ', '.join(sorted({e["name"] for e in p.ways})))
+        h.pave(p)
         for q in check(p, h):
             print('PROBLEM', q)
             bad += 1

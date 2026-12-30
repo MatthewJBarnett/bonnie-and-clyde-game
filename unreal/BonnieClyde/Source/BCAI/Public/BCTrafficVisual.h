@@ -61,6 +61,10 @@ private:
 	float Pitch = 0.f;
 	float Bounce = 0.f;
 	float RetiredFor = 0.f;
+	/** The ground under the front and the rear axle against the lane there: found, and shown. */
+	double GroundFound[2] = { 0.0, 0.0 };
+	double GroundShown[2] = { 0.0, 0.0 };
+	float GroundTimer = 0.f;
 	FVector Offset = FVector::ZeroVector;
 	FVector LastTarget = FVector::ZeroVector;
 };

@@ -255,12 +255,12 @@ def body(car, parts=True):
         if roof > 1.45: d = d + dent(P, (.18, (front + back) / 2 + .45, roof), (.55, .75, .28), (0, 0, -.085), 99, .5) + folds(P, .24, 101) * (.014 * ss(P[:, 2], belt + .1, roof))[:, None]
         return d
     if not parts: return one, two
-    nog = Part('body', p.at, [q for q in p.prims if q.mat != 'glass']); gl = [q for q in p.prims if q.mat == 'glass']; a, b = bend(nog, one, 'body_d1', .017), bend(nog, two, 'body_d2', .017)
-    for q in b.prims: # the cloth of the roof lies on the steel, not in it
+    nog = Part('body', p.at, [q for q in p.prims if q.mat != 'glass']); gl = [q for q in p.prims if q.mat == 'glass']; a, b = bend(nog, one, 'body_d1', .017) if parts != 2 else None, bend(nog, two, 'body_d2', .017) if parts != 1 else None
+    for q in b.prims if b else (): # the cloth of the roof lies on the steel, not in it
         if q.mat == 'trim': k = (q.P[:, 2] > roof - .16) & (q.N[:, 2] > .3); q.P[k] += q.N[k] * .007
     if gl:
-        g = pane(Part('body', p.at, gl), 151); a.prims += [q.copy() for q in gl]; b.prims += next((x.prims for x in g if x.name.endswith('_d2')), [])
-    return [a, b]
+        g = pane(Part('body', p.at, gl), 151); a and a.prims.extend(q.copy() for q in gl); b and b.prims.extend(next((x.prims for x in g if x.name.endswith('_d2')), []))
+    return [x for x in (a, b) if x]
 def boil(car):
     """Boiled over: a thin skin over the front of the shell, the grille and the hood sides with the marks of rusty water. Texture from the front."""
     zs = [box(v)[1][2] for k, v in car.parts.items() if k.startswith('hood') and v.prims]; ys = [box(v)[0][1] for k, v in car.parts.items() if k.startswith('hood') and v.prims]
@@ -342,7 +342,7 @@ def burnt(car, full):
             r = q.keep(m); r.mat = 'burnt_dark' if (q.mat in ('trim', 'cabin') and k in ('body', 'interior', 'engine')) or hi[2] < .5 else 'burnt'; keep.append(r)
         if not keep: continue
         b = bend(Part(k, p.at, join(keep)), warp, k, .05, None); b.prims = [flat_uv(q) for q in b.prims]; b.parent = p.parent; out.append(b)
-    seats = [v for n, v in sorted(full.empties.items()) if n.startswith('seat')][:8]; sp = [s for v in seats if v[2] > .6 and 'interior' in car.parts for s in springs(v, rng)]; bd = next((p for p in out if p.name == 'body'), None)
+    seats = [v for n, v in sorted(full.empties.items()) if n.startswith('seat')][:8]; sp = [s for v in seats if v[2] > .6 and any(k.startswith('door') for k in car.parts) for s in springs(v, rng)]; bd = next((p for p in out if p.name == 'body'), None)
     if sp and bd: bd.prims += join(sp)
     for p in out:
         for q in p.prims: q.C = None; q.V = None
@@ -376,7 +376,7 @@ def make(car):
         elif k.startswith('wheel_'): go(wheel, p)
     h = [P[k] for k in ('hood', 'hood_l', 'hood_r') if k in P and P[k].prims]
     if h: go(hood, h, 'hood')
-    go(body, car); go(boil, car); import lods; jobs.sort(key=lambda j: j[0] is not body); return [p for l in lods.pmap(run, jobs) for p in l if p.prims]
+    go(body, car, 2); go(body, car, 1); go(boil, car); import lods; jobs.sort(key=lambda j: j[0] is not body); return [p for l in lods.pmap(run, jobs) for p in l if p.prims]
 def materials(): f = burnt_textures(); return dict(BL.mats(), **f, decal_boil=dict(bc=boil_texture(), rough=.88, alpha='MASK'))
 def row(car, f, parts, notes, src):
     r = {k: v for k, v in (src or {}).items() if k in ('paint_color', 'default_paint', 'mask')}; r.update(name=os.path.splitext(os.path.basename(f))[0], file='vehicles/' + os.path.basename(f), tris=int(sum(p.tris for p in parts)), nodes=sorted(p.name for p in parts), tags=['damage'], build=f'tools/blender.sh assets-src/vehicles/damage.py {car}', notes=notes); return r
@@ -391,7 +391,7 @@ def one_car(name):
 
 # ================================================================ states for the pictures: what the game would show
 ALL = 'fender_fl fender_fr fender_rl fender_rr door_fl door_fr door_rl door_rr hood hood_l hood_r bumper_f bumper_r board_l board_r lamp_l lamp_r tail_l tail_r body'.split()
-STATES = {'clean': {}, 'lite': {}, 'front1': dict(fender_fl=1, bumper_f='1', lamp_l=1, hood=1, hood_l=1, hood_r=1, glass_front=1, body=1), 'front2': dict(fender_fl=2, fender_fr=1, bumper_f=2, lamp_l=2, lamp_r=1, hood=2, hood_l=2, hood_r=2, glass_front=2, body=2, wheel_fl=1, boil=1),
+STATES = {'clean': {}, 'lite': {}, 'front1': dict(fender_fl=1, bumper_f='1', lamp_l=1, hood=1, hood_l=1, hood_r=1, glass_front=1, body=1), 'front2': dict(fender_fl=2, fender_fr=1, bumper_f=2, lamp_l=2, lamp_r=2, hood=2, hood_l=2, hood_r=2, glass_front=2, body=2, wheel_fl=1, boil=1),
           'side1': dict(door_fl=1, door_rl=1, board_l=1, body=1, wheel_rl=1, glass_l=1, fender_rl=1), 'side2': dict(door_fl=2, door_rl=1, board_l=2, body=2, wheel_fl=2, wheel_rl=1, glass_l=2, fender_rl=2, fender_fl=2, lamp_l=1, glass_front=1), 'boil': dict(boil=1, hood=0), 'death': dict(holes=150, wheel_fl=1, wheel_rl=1, glass_front=1, glass_l=2, glass_rear=1, lamp_l=1, fender_fl=1), 'burnt': 'burnt',
           'red_mud': dict(place='red_mud'), 'white_dust': dict(place='white_dust'), 'bayou_mud': dict(place='bayou_mud'), 'winter_dirt': dict(place='winter_dirt'), 'far1': 'far1', 'far2': 'far2', 'far3': 'far3', 'full': 'full'}
 def shoot_holes(parts, n, seed=3):

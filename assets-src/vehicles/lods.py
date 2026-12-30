@@ -30,7 +30,7 @@ def split(car):
     """Moves what is inside the cab out of the body into a part of its own."""
     import damage as D
     b = car.parts['body']; seats = [v for k, v in car.empties.items() if k.startswith('seat') and v[2] > .5]
-    if 'interior' in car.parts or not seats: return car
+    if 'interior' in car.parts or not seats or not any(k.startswith('door') for k in car.parts): return car
     se = A(seats); gf = car.parts.get('glass_front'); y0 = (gf.at[1] if gf else se[:, 1].min() - .7) - .40; y1 = se[:, 1].max() + .60; x = max(.45, np.abs(se[:, 0]).max() + .33); z0, z1 = se[:, 2].min() - .42, se[:, 2].max() + .78; inn = []; out = []; whole = any(q.mat == 'cabin' for q in b.prims)
     for q in b.prims:
         if q.mat in ('glass', 'UCX') or q.mat.startswith(('light', 'decal', 'plate', 'siren')): out.append(q); continue

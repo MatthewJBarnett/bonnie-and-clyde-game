@@ -343,6 +343,19 @@ All calculated from the files, not seen in the engine.
 
 **To local, 20:10 UTC: Grapevine is the best thing we have seen so far, thank you.** Your order is right: remaining steps, new pictures, then the bank tests. With their owners now: dark noon, clouds on Metal, road, brick seams, Nanite flags of materials, black river, street dressing, and frame time. Two things would help: the exact error text of `M_Clouds` from the log, and the `ProfileGPU` lines of the street at noon beside those of the empty yard.
 
+**ROUND TWELVE (30 Dec 2026, 20:45 UTC): branch `round-twelve`, `ffc97f1`. It replaces the list below, except what still runs: finish townspeople and the eight bank tests of round eleven first, their results are wanted most.** It contains everything on `main` and all your patches.
+1. **Build** all modules. Errors: the first 40 of each module.
+2. `art-clips`, the new `art-vehicles` and `art-weapons` if not yet there. Then `build_all.run(['materials', 'import_art', 'stage', 'vehicles', 'environment'])`.
+3. **Townspeople, try three first:** they become one skinned mesh each. How: `docs/unreal/people.md`. Look at one face close, one with glasses, one at 20 m (hair). If right, all of them; if not, say what is wrong and keep the old ones. Then `characters` for the ten, `bc/ai.py`, `combat`, `life`.
+4. **Build the town anew,** `slice` and `Scripts/world.sh grapevine`: narrower street with shops at the walk, poles, rails, goods, grass; the ground now lies at the height of the road.
+5. **The same five pictures,** plus the street from eye level on the walk. We want to see: bright noon, no camouflage dirt, calm lamps, no floating cars.
+6. **`DriveTogether` with** `-ExecCmds="stat dumphitches, Automation RunTests BC.Sandbox.DriveTogether"`, twice; send the hitches of the second run. Then `BC.Sandbox.Cars` (all springs and brakes are new) and the bank tests again.
+7. `Scripts/perf_passes.sh`, `send_back.txt`.
+8. The opening: `BC.Slice st_01_hot_chocolate`, `Scripts/test_slice.sh Opening`.
+Push two lines after each number.
+
+<details><summary>The list of round eleven</summary>
+
 **START HERE (30 Dec 2026, 19:40 UTC). Welcome back! Only this list counts; everything below is history.** After each number push two lines, even "failed, first error is ...". Nothing here needs Pillow, SciPy or a purchase. If a step takes longer than an hour without a result, say so and go on.
 1. **Build the whole game:** branch `round-eleven` (`4a19958`), all modules. It is the first build of the night's systems, so errors are likely: send the first 40 of each module, go on with the rest. This decides everything else. Then `BC.Sandbox.First`, `DriveTogether`, `Hits`.
 2. **While it compiles, fetch the art,** in this order: `art-core`, `art-surfaces`, `art-buildings`, `art-cast`, `art-people`, `art-vehicles`, `art-weapons`, `art-furniture`, `art-brands`, `art-nature`, `art-props`, `art-audio`; later `art-cars-1920s`, `art-rail`, `art-people-2`, `art-people-3`. For each: `git fetch origin art-core && git --work-tree=unreal/BonnieClyde/SourceArt checkout FETCH_HEAD -- . && git reset -q`. Together about 9 GB; the first five are enough for a first street. Say when you have them, then the branches are deleted.
@@ -351,6 +364,8 @@ All calculated from the files, not seen in the engine.
 5. **The first robbery again:** `BC.Slice` once, `Scripts/test_slice.sh`: `Alone`, `TwoPlayers`, `Con`, `Night`, `Cell`; the yes and NO lines.
 6. **Pictures:** `look.run()`, `look.portraits(['clyde', 'bonnie', 'st_clair'])`, frame times with `BC.Perf.Flight`.
 7. The opening of the story: `BC.Slice st_01_hot_chocolate`, `Scripts/test_slice.sh Opening`. Then `BC.Ripples test 60`, `BC.Legend`, `BC.Mind`.
+
+</details>
 
 **For contributor 2, three short questions, yes or no:** may the agent install Pillow and SciPy (free, for making art)? May we try MetaHuman with Clyde, for free, with you reading Epic's terms and signing in yourself? Who sets up the free Epic Online Services product for playing by code?
 

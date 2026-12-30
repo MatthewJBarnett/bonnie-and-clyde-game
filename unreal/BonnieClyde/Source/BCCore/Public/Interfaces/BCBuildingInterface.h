@@ -7,6 +7,8 @@
 #include "UObject/Interface.h"
 #include "BCBuildingInterface.generated.h"
 
+class UInstancedStaticMeshComponent;
+
 /**
  * One use of a spot in or around a building. The type says what it is for:
  * counter register safe loot stash alarm phone vault      economy, robberies
@@ -158,6 +160,12 @@ public:
 	virtual bool IsOpen(FName BuildingId) const PURE_VIRTUAL(UBCBuildingService::IsOpen, return false;);
 	/** The actor implementing IBCDoorInterface, or null while that part of the map is not loaded here. */
 	virtual AActor* GetDoor(FName BuildingId, int32 Index) const PURE_VIRTUAL(UBCBuildingService::GetDoor, return nullptr;);
+
+	/**
+	 * The piece of a wall with this component tag (BCBreak.Window) whose middle is at Location, solid or not: bodies of panes exist only near
+	 * players, so a physics query may find nothing. Null when that part of the map is not loaded.
+	 */
+	virtual UInstancedStaticMeshComponent* FindPiece(const FVector& Location, FName Tag, int32& OutItem) const { OutItem = INDEX_NONE; return nullptr; }
 
 	// ---- Server
 	/** One person per marker. False when somebody else has it. Released by itself when By is gone. */

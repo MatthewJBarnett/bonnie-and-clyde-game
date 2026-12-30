@@ -37,8 +37,12 @@ def mat(key):
         if 'alpha' in kw: b.inputs['Alpha'].default_value = kw['alpha']; m.surface_render_method = 'BLENDED'
         if 'emit' in kw: b.inputs['Emission Color'].default_value = (*kw['emit'][:3], 1); b.inputs['Emission Strength'].default_value = kw['emit'][3]
         return m
-    fs, S, k, avg = _tex(base); META[key] = (S, k); m = kit.material(key); nt = m.node_tree; b = kit.principled(m); L = nt.links; kd = KINDS[maker.__name__]; chip = chip or CHIP[kd]; tl = tint or (1, 1, 1)
+    fs, S, k, avg = _tex(base); META[key] = (S, k); m = kit.material(key); kd = KINDS[maker.__name__]; chip = chip or CHIP[kd]; tl = tint or (1, 1, 1)
     m['avg'] = [a * t for a, t in zip(avg[:3], tl)] + avg[3:]; m['entry'] = json.dumps({'base_color': f'textures/T_{base}_BC.jpg', 'normal': f'textures/T_{base}_N.jpg', 'orm': f'textures/T_{base}_ORM.jpg', 'size_m': [S, S], 'kind': kd, 'tint': list(tl), 'chip': list(chip), 'grime': grime})
+    return graph(m, fs, tint, chip, grime)
+def graph(m, fs, tint, chip, grime, layer='Col'):
+    """The master material: the same steps as _formula in materials.json."""
+    nt = m.node_tree; b = kit.principled(m); L = nt.links
     def n(t, *i, **q):
         x = nt.nodes.new('ShaderNode' + t); [setattr(x, a, c) for a, c in q.items()]
         for j, v in enumerate(i):
@@ -52,7 +56,7 @@ def mat(key):
     def noi(sc, d, scale=(1, 1, 1)): x = n('TexNoise', n('VectorMath', n('NewGeometry').outputs['Position'], scale, operation='MULTIPLY').outputs[0]); x.inputs['Scale'].default_value = sc; x.inputs['Detail'].default_value = d; return x.outputs[0]
     def im(f, cs): x = n('TexImage'); x.image = bpy.data.images.load(f, check_existing=True); x.image.colorspace_settings.name = cs; return x.outputs[0]
     grey = lambda v: n('CombineColor', v, v, v).outputs[0]
-    vc = n('VertexColor', layer_name='Col'); sp = n('SeparateColor', vc.outputs[0]).outputs; rnd, cav, gr = sp[0], sp[1], sp[2]; ew = vc.outputs[1]; c = im(fs[0], 'sRGB'); o = n('SeparateColor', im(fs[1], 'Non-Color')).outputs
+    vc = n('VertexColor', layer_name=layer); sp = n('SeparateColor', vc.outputs[0]).outputs; rnd, cav, gr = sp[0], sp[1], sp[2]; ew = vc.outputs[1]; c = im(fs[0], 'sRGB'); o = n('SeparateColor', im(fs[1], 'Non-Color')).outputs
     if tint: c = mx(1., c, (*tl, 1), 'MULTIPLY')
     big = noi(.8, 5.); streak = noi(1.4, 5., (4., 4., .28)); fine = noi(9., 5.); var = ma('MULTIPLY', ma('ADD', .84, ma('MULTIPLY', .32, rnd)), smo(big, .3, .7, .82, 1.1)); c = mx(1., c, grey(var), 'MULTIPLY')
     wm = ma('MULTIPLY', ew, smo(fine, .40, .58)); c = mx(ma('MULTIPLY', wm, .6), c, (*chip, 1)); stk = ma('MULTIPLY', smo(streak, .52, .74), .55 * grime, ); c = mx(stk, c, mx(1., c, (.40, .30, .21, 1), 'MULTIPLY'))

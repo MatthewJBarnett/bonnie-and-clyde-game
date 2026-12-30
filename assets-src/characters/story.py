@@ -122,14 +122,14 @@ SURN = dict(italian='Bellini', mexican='Ortega Delgado', german='Brandt Feller V
 FEET = dict(four=1.93, three=1.905, six=1.98)
 def resident(id):
     """a named person, from the line that starts with @"""
-    q = records()[id]; t = q['text'].lower(); has = lambda *w: any(re.search(r'\b' + x, t) for x in w); org = 'black' if re.match(r'black,', t) else next((k for k, v in SURN.items() if q['name'].split()[-1] in v.split()), None) or str(rng_of(id + 'o').choice(['british', 'british', 'irish', 'german']))
+    q = records()[id]; t = q['text'].lower(); has = lambda *w: any(re.search(r'\b' + x + (r'(s|d|ed)?\b' if x[-1].isalpha() else ''), t) for x in w); org = 'black' if re.match(r'black,', t) else next((k for k, v in SURN.items() if q['name'].split()[-1] in v.split()), None) or str(rng_of(id + 'o').choice(['british', 'british', 'irish', 'german']))
     W = M_ = None; T = None
     if has('heavy', 'broad', 'stout', 'round', 'vast', 'thick', 'pear', 'plump', 'cracker-barrel', 'barrel', 'square', 'enormous', 'gone soft', 'corseted', 'statuesque'): W = .84 if has('vast', 'pear', 'stout', 'enormous', 'cracker', 'round,', 'round and') else .72
-    if has('thin', 'lean', 'gaunt', 'wiry', 'wire-thin', 'pin-thin', 'hollow', 'skinny', 'slight', 'spare', 'bird', 'gangling', 'rangy', 'lanky', 'bent', 'tiny', 'rawboned', 'long,', 'thin as'): W = .20 if has('gaunt', 'pin-thin', 'wire-thin', 'hollow', 'skinny', 'lath', 'bird') else .30
+    if has('thin', 'lean', 'gaunt', 'wiry', 'wire-thin', 'pin-thin', 'hollow', 'skinny', 'slight', 'spare', 'bird-boned', 'gangling', 'rangy', 'lanky', 'bent', 'tiny', 'rawboned', 'long,', 'thin as'): W = .20 if has('gaunt', 'pin-thin', 'wire-thin', 'hollow', 'skinny', 'lath', 'bird-boned') else .30
     if has('forearms', 'strong', 'big-shouldered', 'vast', 'enormous', 'barrel', 'powerful', 'square hands', 'broad'): M_ = .82
     fem = q['sex'] == 'female'
     if has('tall', 'long,', 'magnificent', 'statuesque'): T = 1.74 if fem else 1.87
-    if has('small', 'tiny', 'bird', 'little', 'bent', 'slight', 'square little', 'stooped'): T = 1.51 if fem else 1.65
+    if has('small', 'tiny', 'bird-boned', 'little', 'bent', 'slight', 'square little', 'stooped'): T = 1.51 if fem else 1.65
     m = re.search(r'six foot (three|four|six)', t); T = FEET[m[1]] if m else T
     if 'five foot one' in t: T = 1.55
     D = stranger('resident:' + id, q['sex'], q['age'], org, W, M_, T); D['id'] = id; D['name'] = q['name']; pr = q['preset']
@@ -150,22 +150,22 @@ def resident(id):
     hs = [h for h in D['hair'] if h[0] == 'beard']; body = [h for h in D['hair'] if h[0] != 'beard']; sd = int(rng_of(id).integers(5)); L['bald'] = 0.
     if has('bald') : L['bald'] = 1.; body = [('men', dict(style='bald', seed=sd))]
     if has('bob', 'cropped', 'finger-wave', 'curls'): body = [('women', dict(style='bob', length=.72 if has('cropped', 'sharp') else .95, wave=.55 if has('wave', 'curls') else .12, seed=sd))] if fem and org != 'black' else body
-    if has('bun', 'scraped back', 'knot'): body = [('women', dict(style='bun', wave=.05, seed=sd))]
-    if has('plaits pinned', 'plait'): body = [('women', dict(style='crown', wave=.06, seed=sd))]
-    if has('ponytail', 'tied in'): body = [('women', dict(style='pony', wave=.1, seed=sd))]
-    if has('beehive'): body = [('women', dict(style='high', wave=.15, seed=sd))]
+    if fem and has('bun', 'scraped back', 'knot'): body = [('women', dict(style='bun', wave=.05, seed=sd))]
+    if fem and has('plaits pinned', 'plait'): body = [('women', dict(style='crown', wave=.06, seed=sd))]
+    if fem and has('ponytail', 'tied in'): body = [('women', dict(style='pony', wave=.1, seed=sd))]
+    if fem and has('beehive'): body = [('women', dict(style='high', wave=.15, seed=sd))]
     if not fem:
-        hs = [] if not has('beard', 'moustache', 'goatee') else [('beard', dict(kind='prophet' if has("prophet's beard") else 'full' if has('beard') else 'goatee' if has('goatee') else 'handlebar' if has('waxe') else 'brush' if has('yard brush') else 'moustache', seed=sd))]
+        hs = [] if not has('beard', 'moustache', 'goatee') else [('beard', dict(kind='prophet' if has("prophet's beard") else 'full' if has('beard') else 'goatee' if has('goatee') else 'handlebar' if has('waxes') else 'brush' if has('yard brush') else 'moustache', seed=sd))]
         if has('chin stubble', 'frost'): L.update(stubble=1., beard=1., grey=.9)
         if org == 'black' and not has('bald'): body = [('curls', dict(seed=sd, h=.3, recede=round(min(D['recede'], 1.), 1)))]
     elif org == 'black' and not has('bun', 'bob'): body = [('women', dict(style='bun', wave=.45, seed=sd, mess=.12))]
     D['hair'] = body + hs
     if has('no eyebrows', 'singed eyebrows', 'burnt eyebrows'): L['brow'] = .12
     if has('freckled'): L['freckle'] = .9
-    if has('sunburn', 'sun-cured', 'weathered', 'leathery', 'sun-peeled'): L.update(sun=1.1, hem=1.45)
+    if has('sunburnt', 'sunburn', 'sun-cured', 'weathered', 'leathery', 'sun-peeled'): L.update(sun=1.1, hem=1.45)
     if has('tired'): L['bags'] = 1.; D['shape']['eyes/{}-eye-bag'] = .8
     if has('hollow'): D['shape']['cheek/{}-cheek-volume'] = -.9
-    if has('jug-eared', 'cauliflower'): D['shape']['ears/{}-ear-wing'] = .95; D['shape']['ears/{}-ear-scale'] = .7
+    if has('jug-eared', 'cauliflower ear'): D['shape']['ears/{}-ear-wing'] = .95; D['shape']['ears/{}-ear-scale'] = .7
     if has('broken nose'): D['shape'].update({'nose/nose-hump': .7, 'nose/nose-width2': .8, 'asym/asym-nose-1-l': .9, 'nose/nose-width1': .6})
     if has('strong-jawed', "brother's jaw"): D['shape'].update({'chin/chin-width': .7, 'chin/chin-bones': .7, 'chin/chin-prominent': .4})
     if has('dimple'): D['shape']['mouth/mouth-dimples'] = .8

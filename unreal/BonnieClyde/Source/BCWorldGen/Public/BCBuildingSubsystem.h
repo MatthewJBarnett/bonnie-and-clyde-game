@@ -9,6 +9,7 @@
 #include "BCBuildingSubsystem.generated.h"
 
 class ABCBuildingPart;
+class UInstancedStaticMeshComponent;
 struct FBCBuildingTable;
 
 /** A door that is not as it was on the first day. */
@@ -47,6 +48,7 @@ public:
 	virtual bool ReserveMarker(FName MarkerId, AActor* By) override;
 	virtual void ReleaseMarker(FName MarkerId, const AActor* By) override;
 	virtual void SetLocked(FName BuildingId, bool bLocked) override;
+	virtual UInstancedStaticMeshComponent* FindPiece(const FVector& Location, FName Tag, int32& OutItem) const override;
 	virtual FString ExportSave() const override;
 	virtual bool ImportSave(const FString& Text) override;
 
@@ -62,7 +64,26 @@ public:
 	/** A business outside its hours, or boarded up. Homes are left unlocked, as people did. */
 	bool IsShutForCustomers(FName BuildingId) const;
 
+	/** Pieces round this point stay solid for a while, however far the players are. */
+	void WakeAt(const FVector& Location);
+
 private:
+	/** The pieces of one part that are solid only close to players. */
+	struct FNearSet
+	{
+		TWeakObjectPtr<ABCBuildingPart> Part;
+		FBox Bounds = FBox(ForceInit);
+		TArray<TWeakObjectPtr<UInstancedStaticMeshComponent>> Pieces;
+		TArray<FName> Profiles;
+		/** So many of Pieces have their bodies. */
+		int32 Awake = 0;
+		/** World seconds. */
+		double KeepUntil = 0.0;
+		double Distance = 0.0;
+	};
+
+	/** Gives bodies to what players are near or aim at, a little in each step, and takes them away behind them. */
+	void StepNear();
 	/** Waits for the file if somebody asks before it has been read. */
 	const FBCBuildingTable& Table() const;
 	TArray<ABCBuildingDoor*> LoadedDoors(FName BuildingId) const;
@@ -75,11 +96,15 @@ private:
 	mutable TSharedPtr<FBCBuildingTable, ESPMode::ThreadSafe> Loaded;
 	mutable TFuture<TSharedPtr<FBCBuildingTable, ESPMode::ThreadSafe>> Loading;
 
-	UPROPERTY(Transient) TSet<TObjectPtr<ABCBuildingPart>> Parts;
+	UPROPERTY(Transient) TArray<TObjectPtr<ABCBuildingPart>> Parts;
+	int32 LookCursor = 0;
+	int32 LookStep = 0;
+	TArray<FNearSet> NearSets;
 	TMap<FName, TMap<int32, TWeakObjectPtr<ABCBuildingDoor>>> Doors;
 	TMap<FName, TMap<int32, FBCKeptDoor>> KeptDoors;
 	/** For outside doors that have no record of their own. */
 	TMap<FName, bool> KeptLocks;
 	TMap<FName, TWeakObjectPtr<AActor>> Reserved;
 	FTimerHandle LookTimer;
+	FTimerHandle NearTimer;
 };

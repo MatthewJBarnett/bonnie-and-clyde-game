@@ -5,12 +5,17 @@
 #include "BCGameFramework.h"
 #include "BCLog.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "HAL/PlatformTime.h"
+#include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -23,6 +28,28 @@ static TAutoConsoleVariable<int32> CVarBCShadowedLamps(
 	-1,
 	TEXT("How many lamps in and around buildings cast shadows, nearest first. -1: all of them with MegaLights, 6 without."),
 	ECVF_Scalability);
+
+static TAutoConsoleVariable<float> CVarBCNearBodies(
+	TEXT("bc.Building.NearBodies"),
+	80.f,
+	TEXT("Metres round every player within which window panes and the walls of closed houses are solid piece by piece. Further away one box stands for a closed house."));
+
+static TAutoConsoleVariable<float> CVarBCNearBudget(
+	TEXT("bc.Building.NearBudgetMs"),
+	1.5f,
+	TEXT("Milliseconds for giving bodies to pieces, twenty times a second."));
+
+namespace
+{
+	/** Bodies go away this much further out than they came. */
+	constexpr double GNearSlack = 3000.0;
+	/** An aimed gun reaches this far. */
+	constexpr double GAimReach = 35000.0;
+	constexpr int32 GMostAimed = 3;
+	constexpr double GAwakeSeconds = 20.0;
+	/** The parts are looked after in this many steps, each part twice a second. */
+	constexpr int32 GLookSteps = 10;
+}
 
 /** Content/Data/buildings.json, read once. */
 struct FBCBuildingTable
@@ -292,7 +319,8 @@ const FBCBuildingTable& UBCBuildingSubsystem::Table() const
 void UBCBuildingSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
-	InWorld.GetTimerManager().SetTimer(LookTimer, this, &UBCBuildingSubsystem::Look, 0.5f, true, 0.1f);
+	InWorld.GetTimerManager().SetTimer(LookTimer, this, &UBCBuildingSubsystem::Look, 0.5f / GLookSteps, true, 0.1f);
+	InWorld.GetTimerManager().SetTimer(NearTimer, this, &UBCBuildingSubsystem::StepNear, 0.05f, true, 0.05f);
 }
 
 float UBCBuildingSubsystem::GetHour() const
@@ -309,7 +337,8 @@ void UBCBuildingSubsystem::Look()
 	{
 		return;
 	}
-	if (World->GetNetMode() != NM_Client)
+	LookStep = (LookStep + 1) % GLookSteps;
+	if (LookStep == 0 && World->GetNetMode() != NM_Client)
 	{
 		for (auto It = Reserved.CreateIterator(); It; ++It)
 		{
@@ -324,14 +353,19 @@ void UBCBuildingSubsystem::Look()
 		return;
 	}
 	const float Hour = GetHour();
-	for (ABCBuildingPart* Part : Parts)
+	const int32 Count = FMath::DivideAndRoundUp(Parts.Num(), GLookSteps);
+	for (int32 Step = 0; Step < Count; ++Step)
 	{
-		if (IsValid(Part))
+		LookCursor = LookCursor + 1 < Parts.Num() ? LookCursor + 1 : 0;
+		if (ABCBuildingPart* Part = Parts[LookCursor]; IsValid(Part))
 		{
 			ApplyTo(*Part, Hour, false);
 		}
 	}
-	BudgetShadows();
+	if (LookStep == 0)
+	{
+		BudgetShadows();
+	}
 }
 
 void UBCBuildingSubsystem::ApplyTo(ABCBuildingPart& Part, float Hour, bool bForce) const
@@ -355,8 +389,10 @@ void UBCBuildingSubsystem::BudgetShadows() const
 	if (Budget < 0)
 	{
 		const IConsoleVariable* Project = IConsoleManager::Get().FindConsoleVariable(TEXT("r.MegaLights.EnableForProject"));
-		const IConsoleVariable* Allow = IConsoleManager::Get().FindConsoleVariable(TEXT("r.MegaLights.Allow"));
-		const bool bMegaLights = Project && Project->GetInt() != 0 && (!Allow || Allow->GetInt() != 0);
+		// Both spellings, as in UBCGameUserSettings. When neither exists nobody can say that they are on.
+		const IConsoleVariable* Allow = IConsoleManager::Get().FindConsoleVariable(TEXT("r.MegaLights.Allowed"));
+		Allow = Allow ? Allow : IConsoleManager::Get().FindConsoleVariable(TEXT("r.MegaLights.Allow"));
+		const bool bMegaLights = Project && Project->GetInt() != 0 && Allow && Allow->GetInt() != 0;
 		Budget = bMegaLights ? MAX_int32 : 6;
 	}
 	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
@@ -564,7 +600,24 @@ bool UBCBuildingSubsystem::IsShutForCustomers(FName BuildingId) const
 // ---------------------------------------------------------------- parts and doors
 void UBCBuildingSubsystem::AddPart(ABCBuildingPart* Part)
 {
-	Parts.Add(Part);
+	Parts.AddUnique(Part);
+	FNearSet Near;
+	TInlineComponentArray<UInstancedStaticMeshComponent*> Pieces(Part);
+	for (UInstancedStaticMeshComponent* Piece : Pieces)
+	{
+		const FName Profile = ABCBuildingPart::GetNearProfile(Piece);
+		if (!Profile.IsNone())
+		{
+			Near.Pieces.Add(Piece);
+			Near.Profiles.Add(Profile);
+			Near.Bounds += Piece->Bounds.GetBox();
+		}
+	}
+	if (Near.Pieces.Num() > 0)
+	{
+		Near.Part = Part;
+		NearSets.Add(MoveTemp(Near));
+	}
 	if (GetWorld()->GetNetMode() != NM_DedicatedServer)
 	{
 		ApplyTo(*Part, GetHour(), true);
@@ -573,7 +626,155 @@ void UBCBuildingSubsystem::AddPart(ABCBuildingPart* Part)
 
 void UBCBuildingSubsystem::RemovePart(ABCBuildingPart* Part)
 {
-	Parts.Remove(Part);
+	Parts.RemoveSwap(Part);
+	NearSets.RemoveAllSwap([Part](const FNearSet& Set) { return !Set.Part.IsValid() || Set.Part.Get() == Part; });
+}
+
+// ---------------------------------------------------------------- what is solid only close by
+void UBCBuildingSubsystem::StepNear()
+{
+	const UWorld* World = GetWorld();
+	if (!World || NearSets.Num() == 0)
+	{
+		return;
+	}
+	// The host does this for everybody, a guest for itself: people and cars are predicted against the same walls that way.
+	TArray<FVector, TInlineAllocator<8>> Players;
+	TArray<TPair<FVector, FVector>, TInlineAllocator<8>> Aims;
+	for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+	{
+		const APlayerController* Controller = It->Get();
+		const APawn* Pawn = Controller ? ToRawPtr(Controller->GetPawn()) : nullptr;
+		if (!Pawn)
+		{
+			continue;
+		}
+		Players.Add(Pawn->GetActorLocation());
+		const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Pawn);
+		if (Combatant && Combatant->IsAimingWeapon())
+		{
+			FVector Eye;
+			FRotator View;
+			Controller->GetPlayerViewPoint(Eye, View);
+			Aims.Emplace(Eye, Eye + View.Vector() * GAimReach);
+		}
+	}
+
+	const double Now = World->GetTimeSeconds();
+	const double Reach = FMath::Clamp(static_cast<double>(CVarBCNearBodies.GetValueOnGameThread()), 20.0, 400.0) * 100.0;
+	for (FNearSet& Set : NearSets)
+	{
+		Set.Distance = TNumericLimits<double>::Max();
+		for (const FVector& Player : Players)
+		{
+			Set.Distance = FMath::Min(Set.Distance, FMath::Sqrt(Set.Bounds.ComputeSquaredDistanceToPoint(Player)));
+		}
+	}
+	for (const TPair<FVector, FVector>& Aim : Aims)
+	{
+		// The first few houses along the barrel. Those behind are hidden by them.
+		TArray<TPair<double, int32>, TInlineAllocator<32>> Hit;
+		for (int32 Index = 0; Index < NearSets.Num(); ++Index)
+		{
+			if (NearSets[Index].Distance > Reach && FMath::LineBoxIntersection(NearSets[Index].Bounds, Aim.Key, Aim.Value, Aim.Value - Aim.Key))
+			{
+				Hit.Emplace(NearSets[Index].Bounds.ComputeSquaredDistanceToPoint(Aim.Key), Index);
+			}
+		}
+		Hit.Sort([](const TPair<double, int32>& A, const TPair<double, int32>& B) { return A.Key < B.Key; });
+		for (int32 Rank = 0; Rank < FMath::Min(Hit.Num(), GMostAimed); ++Rank)
+		{
+			NearSets[Hit[Rank].Value].KeepUntil = Now + GAwakeSeconds;
+		}
+	}
+
+	const double Start = FPlatformTime::Seconds();
+	const double Budget = FMath::Max(0.1, static_cast<double>(CVarBCNearBudget.GetValueOnGameThread())) * 0.001;
+	const auto HasTime = [Start, Budget]() { return FPlatformTime::Seconds() - Start < Budget; };
+	const auto Change = [](FNearSet& Set, int32 Index, bool bSolid)
+	{
+		if (UInstancedStaticMeshComponent* Piece = Set.Pieces[Index].Get())
+		{
+			if (bSolid)
+			{
+				Piece->SetCollisionProfileName(Set.Profiles[Index]);
+			}
+			else
+			{
+				Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			}
+			Piece->RecreatePhysicsState();
+		}
+	};
+	// Nearest first. At least one component in each step, or a large one would never get its turn.
+	bool bAny = false;
+	while (!bAny || HasTime())
+	{
+		FNearSet* Next = nullptr;
+		for (FNearSet& Set : NearSets)
+		{
+			if (Set.Awake < Set.Pieces.Num() && (Set.Distance < Reach || Now < Set.KeepUntil) && (!Next || Set.Distance < Next->Distance))
+			{
+				Next = &Set;
+			}
+		}
+		if (!Next)
+		{
+			break;
+		}
+		Change(*Next, Next->Awake++, true);
+		bAny = true;
+	}
+	for (FNearSet& Set : NearSets)
+	{
+		while (Set.Awake > 0 && Set.Distance > Reach + GNearSlack && Now >= Set.KeepUntil && HasTime())
+		{
+			Change(Set, --Set.Awake, false);
+		}
+	}
+}
+
+void UBCBuildingSubsystem::WakeAt(const FVector& Location)
+{
+	const UWorld* World = GetWorld();
+	for (FNearSet& Set : NearSets)
+	{
+		if (World && Set.Bounds.ExpandBy(100.0).IsInside(Location))
+		{
+			Set.KeepUntil = World->GetTimeSeconds() + GAwakeSeconds;
+		}
+	}
+}
+
+UInstancedStaticMeshComponent* UBCBuildingSubsystem::FindPiece(const FVector& Location, FName Tag, int32& OutItem) const
+{
+	OutItem = INDEX_NONE;
+	for (const FNearSet& Set : NearSets)
+	{
+		if (!Set.Bounds.ExpandBy(50.0).IsInside(Location))
+		{
+			continue;
+		}
+		for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& Weak : Set.Pieces)
+		{
+			UInstancedStaticMeshComponent* Piece = Weak.Get();
+			if (!Piece || !Piece->GetStaticMesh() || !Piece->ComponentHasTag(Tag) || !Piece->Bounds.GetBox().ExpandBy(50.0).IsInside(Location))
+			{
+				continue;
+			}
+			const FVector Middle = Piece->GetStaticMesh()->GetBounds().Origin;
+			for (int32 Item = 0; Item < Piece->GetInstanceCount(); ++Item)
+			{
+				FTransform At;
+				if (Piece->GetInstanceTransform(Item, At, true) && FVector::DistSquared(At.TransformPosition(Middle), Location) < 16.0)
+				{
+					OutItem = Item;
+					return Piece;
+				}
+			}
+		}
+	}
+	return nullptr;
 }
 
 void UBCBuildingSubsystem::AddDoor(ABCBuildingDoor* Door)

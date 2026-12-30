@@ -83,7 +83,7 @@ def surface(name, kind, axles, dirty=1., col=(.5, .5, .5), img=None, **k):
         fade = g.nz.ss(.2, 1.) * .5 + n1 * .25; c = g.mix(fade * k.get('fade', .35), col, tuple(v * .55 + .10 for v in col)); c = g.mul(c, .93 + n2 * .13); edge = g.point.ss(.54, .60)
         if img: # lettering or stripes placed in panel coordinates
             f, u0, u1, v0, v1 = img; fl = g.x.ss(-.001, .001); u = (g.u - u0) / (u1 - u0); u = g.mixf(fl, u, 1 - u) if k.get('flip', True) else u; q = g.com(u, (g.v - v0) / (v1 - v0)); w = g.noise(28, 5).ss(.30, .42); c = g.mix(g.img(f, q, alpha=True) * w * .94, c, g.img(f, q))
-        chip = (g.noise(46, 4).ss(.70, .735) * (edge * .8 + (1 - g.z.ss(.35, .8)) * .55 + .06) + edge * n3.ss(.52, .60) * .5 * k.get('wear', 1)).clip(); c = g.mix(chip.ss(.25, .5), c, g.mix(g.noise(90), (.20, .075, .03), (.24, .20, .17)))
+        chip = (g.noise(46, 4).ss(.70, .735) * (edge * .55 * k.get('wear', 1) + (1 - g.z.ss(.35, .8)) * .55 + .06) + edge * n3.ss(.52, .60) * .5 * k.get('wear', 1)).clip(); c = g.mix(chip.ss(.25, .5), c, g.mix(g.noise(90), (.20, .075, .03), (.24, .20, .17)))
         scr = g.noise((22, 90, 300), 2).ss(.70, .74) * .35; r = .13 + n1 * .06 + n3 * .05 + scr * .3 + fade * .16 * k.get('fade', .35) + chip * .5 + k.get('rough', 0.); h = g.noise(5.5, 1) * .9 + g.noise(420, 1) * .012 - chip * .25
         return m, finish(g, c, r, 0., dust, mud, h, .0011)
     if kind in ('chrome', 'nickel', 'steel', 'alu', 'brass'):
@@ -216,7 +216,7 @@ def bake(B, mats, atlases, sizes, name, outdir, samples=1, tex=True):
         col = run('col', S_, samples, True); orm = run('orm', S_, samples, False); nor = run('normal', S_, samples, False); ao = ao[..., 0]
         for t, q, L, ns in tmpn: [t.links.new(q.outputs['AO'], k) for k in L]; [t.nodes.remove(n) for n in ns]
         ao = np.asarray(Image.fromarray((ao * 255).astype('u1')).filter(ImageFilter.GaussianBlur(1)).resize((S_, S_), Image.BICUBIC), 'f') / 255; dust = orm[..., 0].copy(); orm[..., 0] = ao; f = {}
-        def sv(a, tag, ext, **q): p = os.path.join(outdir, f'T_{name}_{at}_{tag}.{ext}'); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype('u1')).save(p, **q); f[tag] = p
+        def sv(a, tag, ext, **q): p = os.path.join(outdir if tag == 'MASK' else TMP, f'T_{name}_{at}_{tag}.{ext}'); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype('u1')).save(p, **q); f[tag] = p
         sv(col, 'BC', 'jpg', quality=94, subsampling=0); sv(orm, 'ORM', 'jpg', quality=93, subsampling=0); sv(nor, 'N', 'png')
         if at == 'paint': pm = np.zeros_like(col); pm[..., 0] = paint_mask(cs, S_); pm[..., 1] = dust; pm[..., 2] = np.clip((orm[..., 1] - .35) * 2, 0, 1); sv(pm, 'MASK', 'jpg', quality=90)
         final[at] = image_material(at, f); bpy.data.objects.remove(o); bpy.data.objects.remove(occ); print('BAKED', at, S_, time.strftime('%T'), flush=True)
@@ -261,7 +261,7 @@ def studio(sun=(.9, 0, -.7), power=3.2):
     try: s.view_settings.look = 'AgX - Medium High Contrast'
     except TypeError: pass
     return made
-def shoot(name, views, size=(900, 600), samples=24, ev=0.):
+def shoot(name, views, size=(900, 600), samples=16, ev=0.):
     """views: {tag: (camera, target, lens)}."""
     import mathutils
     s = bpy.context.scene; s.cycles.samples = samples; s.cycles.use_denoising = True; s.render.resolution_x, s.render.resolution_y = size; s.view_settings.exposure = ev; c = bpy.data.objects.get('cam_') or bpy.data.objects.new('cam_', bpy.data.cameras.new('cam_'))

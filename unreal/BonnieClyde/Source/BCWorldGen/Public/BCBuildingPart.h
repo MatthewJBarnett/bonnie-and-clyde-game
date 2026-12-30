@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "BCBuildingPart.generated.h"
 
+class UActorComponent;
 class UInstancedStaticMeshComponent;
 class UMaterialInterface;
 class UPointLightComponent;
@@ -52,6 +53,13 @@ struct BCWORLDGEN_API FBCPieceOptions
 	/** Centimetres; 0 = never culled by distance. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Building") float CullDistance = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Building") bool bCastShadow = true;
+	/** Solid only while a player is near or aims at it. Everything else about the piece is always there. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Building") bool bNearOnly = false;
+	/** An unseen box that stands for a whole closed house. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Building") bool bHull = false;
+	/** Numbers for the material, PieceFloats for each piece, one piece after the other: colours, places on a page of signs. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Building") int32 PieceFloats = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Building") TArray<float> PieceData;
 };
 
 USTRUCT()
@@ -94,6 +102,16 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Building")
 	void AddLamp(FVector Location, float Lumens, float Kelvin, float Reach, EBCLampHabit LampHabit, bool bDark, float Shift);
 
+	/** Editor scripts: a World Partition grid for interiors in the open map, or new numbers for the one that is there. False when this engine or map has no such thing. */
+	UFUNCTION(BlueprintCallable, Category = "Building")
+	static bool MakeInteriorGrid(FName GridName, int32 CellSize, int32 LoadingRange);
+
+	/** The profile a near-only piece gets when it wakes, or none for other components. */
+	static FName GetNearProfile(const UActorComponent* Component);
+
+	/** A shot at the plain body of a closed house from far away: its real walls and panes wake, and the next shot breaks the glass. */
+	virtual float TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
+
 	/** Every machine with a screen: switches lamps and windows for this hour. Cheap when nothing changes. */
 	void ApplyHour(float Hour, float OpenHour, float CloseHour, bool bForce);
 	/** Every machine: what the place has been through. */
@@ -116,6 +134,8 @@ private:
 	UPROPERTY(Transient) TArray<TObjectPtr<UInstancedStaticMeshComponent>> Grouped;
 	/** Their groups, same order. */
 	TArray<FName> GroupNames;
+	/** 0 to 3 for the fake rooms lit0 to lit3, -1 for other groups. */
+	TArray<int8> GroupRooms;
 	bool bPlaceShut = false;
 	bool bPlaceBurnt = false;
 	bool bPlaceBoarded = false;

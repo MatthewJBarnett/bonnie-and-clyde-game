@@ -152,6 +152,8 @@ private:
 	TArray<FMassEntityHandle> Entities;
 	/** Copies of the entity state for lookups by person. */
 	TArray<FBCCrowdSample> Current;
+	/** Crowd time at which each person was last worked out: those far from every player only now and then. */
+	TArray<float> WorkedOutAt;
 	TArray<FInstance> Instances;
 	TArray<FBatch> Batches;
 	TMap<FIntPoint, int32> BatchOf;

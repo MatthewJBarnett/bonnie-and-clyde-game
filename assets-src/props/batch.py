@@ -12,7 +12,7 @@ while time.time() < end:
             for m in ('tex', 'rk', 'parts', 'freight', 'line', 'loco', 'passenger', 'structures', 'big', 'build', 'stage'): sys.modules.pop(m, None)
             sys.argv = ['build.py'] + a[1:]; import build; build.main()
         else:
-            for m in ('plib', 'pmat', 'stage'): sys.modules.pop(m, None)
+            for m in ('plib', 'pmat', 'stage', 'rk', 'build'): sys.modules.pop(m, None)
             sys.argv = [a[0] + '.py'] + a[1:]; runpy.run_path(os.path.join(H, a[0] + '.py'), run_name='__main__')
     except SystemExit as e: print('exit', e.code) if e.code else None
     except BaseException: traceback.print_exc()

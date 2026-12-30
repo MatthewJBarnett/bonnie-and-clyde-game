@@ -25,7 +25,16 @@ CELL = 64
 # Named places keep their own, because they can burn or be boarded up.
 POOL = 128
 # Centimetres. Furniture behind glass cannot be made out from further away.
-CULL = {'interior': 9000.0, 'small': 4500.0, 'yard': 26000.0, 'shell': 0.0}
+CULL = {'interior': 9000.0, 'small': 4500.0, 'yard': 26000.0, 'shell': 0.0, 'inner': 0.0}
+# Panes cannot be drawn by Nanite. Beyond this the dark room behind them looks the same.
+GLASS_CULL = 18000.0
+# Interiors, their doors and lamps have a grid of their own in World Partition. Residents get bodies up to 175 m from a player and need floors there.
+INTERIOR_GRID, INTERIOR_CELL, INTERIOR_RANGE = 'Interior', 12800, 20000
+# Pieces whose bodies come and go with the players are gathered in smaller squares. Metres.
+NEAR_POOL = 64
+# Colours of a piece as numbers of the instance instead of a material for each: slot -> place among the numbers. The masters need the
+# switch InstanceTint (docs/unreal/INTEGRATION.md, Performance). Until they have it, each colour is a material of its own as before.
+TINT_SLOT = dict(siding=0, trim=1, metal_trim=1, stucco=2, door_paint=3, canvas=4, curtain=5)
 # What shines. Their lamps are switched by ABCBuildingPart, not by the night of the material collection.
 SHINING = {'window_lit', 'bulb', 'shade', 'neon_red', 'neon_blue', 'neon_gold', 'neon_green', 'glass_amber', 'stained'}
 GLASS = {'glass', 'glass_prism', 'glass_amber'}
@@ -57,6 +66,21 @@ class Assets:
                 self.slots = json.load(f).get('slots', {})
         self.cube = self._box()
         self.plain = mat.load(CUBE)
+        # Does the master take colours from the instance?
+        self.by_instance = {}
+        for name in ('Kit', 'Layered'):
+            try:
+                self.by_instance[name] = 'InstanceTint' in {str(n) for n in unreal.MaterialEditingLibrary.get_static_switch_parameter_names(mat.master(name))}
+            except RuntimeError:
+                self.by_instance[name] = False
+
+    def instance_box(self, slot, tint):
+        """True when a box of this surface gets its colour from the instance."""
+        row = self.slots.get(slot)
+        return bool(tint and self.by_instance['Layered'] and row and row.get('base_color') and slot not in GLASS and slot not in SHINING)
+
+    def instance_slot(self, slot):
+        return self.by_instance['Kit'] and slot in TINT_SLOT and slot in self.slots and slot not in SHINING
 
     def _box(self):
         """A one-metre box with Nanite and a simple collision."""
@@ -94,14 +118,20 @@ class Assets:
             self.models[name] = parts
         return self.models[name]
 
-    def tiled(self, slot, tint=None):
+    def tiled(self, slot, tint=None, instanced=False):
         """A material for boxes: the kit's surface laid on in world space, so that any size of box has the right grain."""
-        key = ('tiled', slot, tint)
+        shared = instanced and self.instance_box(slot, tint)
+        key = ('tiled', slot, 'instance' if shared else tint)
         if key in self.made:
             return self.made[key]
+        if shared:
+            tint = None
         out = None
         row = self.slots.get(slot)
-        if slot in GLASS or slot in SHINING or (row and not row.get('base_color')):
+        if slot.startswith('atlas:'):
+            # A page of signs, see "Signs" in docs/unreal/performance.md.
+            out = mat.load('%s/Materials/MI_Signs_%s' % (OWN, slot.partition(':')[2]))
+        elif slot in GLASS or slot in SHINING or (row and not row.get('base_color')):
             out = self.painted(slot, tint)
         elif row:
             textures = {}
@@ -112,12 +142,12 @@ class Assets:
                         textures[parameter] = t
             colour = tint or row.get('tint') or row.get('tint_all') or (row.get('palette') or [None])[0]
             size = float(row.get('metres_per_tile') or 1.0) * 100.0
-            path = '%s/Materials/MI_Tiled_%s%s' % (OWN, slot, '_' + tint if tint else '')
+            path = '%s/Materials/MI_Tiled_%s%s' % (OWN, slot, '_instance' if shared else '_' + tint if tint else '')
             vectors = {l + ' Tile': (size, 0.0, 1.0) for l in 'ABC'}
-            if colour:
+            if colour and not shared:
                 vectors.update({l + ' Tint': colour for l in 'ABC'})
             try:
-                out = mat.instance(path, 'Layered', vectors=vectors, textures={'%s %s' % (l, k): v for l in 'ABC' for k, v in textures.items()}, phys=PHYSICAL.get(slot, 'Wood'))
+                out = mat.instance(path, 'Layered', vectors=vectors, scalars={'TintSlot': 0.0} if shared else None, switches={'InstanceTint': True} if shared else None, textures={'%s %s' % (l, k): v for l in 'ABC' for k, v in textures.items()}, phys=PHYSICAL.get(slot, 'Wood'))
             except RuntimeError as e:
                 unreal.log_warning('world_buildings: %s: %s' % (slot, e))
         elif slot == 'dirt':
@@ -129,6 +159,7 @@ class Assets:
 
     def painted(self, slot, tint=None):
         """The kit's own material for a slot, in another colour, or with its lamp under our control."""
+        shared = tint is True
         key = ('painted', slot, tint)
         if key in self.made:
             return self.made[key]
@@ -136,27 +167,32 @@ class Assets:
         out = base
         if base and (tint or slot in SHINING):
             row = self.slots.get(slot, {})
-            path = '%s/Materials/MI_%s%s' % (OWN, slot, '_' + tint if tint else '_lamp')
-            vectors, scalars = {}, {}
-            if tint:
+            path = '%s/Materials/MI_%s%s' % (OWN, slot, '_instance' if shared else '_' + tint if tint else '_lamp')
+            vectors, scalars, switches = {}, {}, {}
+            if shared:
+                switches = {'InstanceTint': True, 'InstanceTintAll': bool(row.get('tint_all'))}
+                scalars['TintSlot'] = float(TINT_SLOT[slot])
+            elif tint:
                 vectors['TintAll' if row.get('tint_all') else 'Tint'] = tint
             if slot in SHINING:
                 scalars['FollowNight'] = 0.0
             try:
-                out = mat.instance(path, base, scalars=scalars, vectors=vectors)
+                out = mat.instance(path, base, scalars=scalars, vectors=vectors, switches=switches)
             except RuntimeError as e:
                 unreal.log_warning('world_buildings: %s: %s' % (slot, e))
                 out = base
         self.made[key] = out
         return out
 
-    def overrides(self, mesh, swap, tint):
+    def overrides(self, mesh, swap, tint, instanced=False):
         """Materials for a component of this mesh: one entry per slot, None where the mesh keeps its own."""
         out, any_ = [], False
         for s in mesh.get_editor_property('static_materials'):
             slot = str(s.get_editor_property('material_slot_name'))
             wanted = (swap or {}).get(slot, slot)
             colour = (tint or {}).get(wanted) if isinstance(tint, dict) else None
+            if instanced and colour and self.instance_slot(wanted):
+                colour = True
             m = self.painted(wanted, colour) if wanted != slot or colour or wanted in SHINING else None
             any_ = any_ or m is not None
             out.append(m)
@@ -171,26 +207,49 @@ def _transform(x, y, z, yaw=0.0, pitch=0.0, roll=0.0, s=(1.0, 1.0, 1.0)):
     return unreal.Transform(location=unreal.Vector(x * 100.0, y * 100.0, z * 100.0), rotation=unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw), scale=unreal.Vector(*s))
 
 
+def packed(tint):
+    """A colour 'rrggbb' as one number, exact in a float; 0 = none."""
+    return float(int(tint, 16) + 1) if tint else 0.0
+
+
+def colours(tint):
+    out = [0.0] * (max(TINT_SLOT.values()) + 1)
+    for slot, value in (tint if isinstance(tint, dict) else {}).items():
+        if slot in TINT_SLOT and value and (slot != 'metal_trim' or not tint.get('trim')):
+            out[TINT_SLOT[slot]] = packed(value)
+    return out
+
+
 class Batch:
     """Gathers the pieces of one actor by mesh and material, then adds one instanced component for each."""
 
     def __init__(self, assets):
         self.assets, self.groups, self.base = assets, {}, None
 
-    def _put(self, mesh, materials, group, collision, tags, cull, shadow, transform):
-        key = (mesh.get_path_name(), tuple(m.get_path_name() if m else '' for m in materials), group or '', collision or '', tags, cull, shadow)
+    def _put(self, mesh, materials, group, collision, tags, cull, shadow, transform, body='', data=()):
+        key = (mesh.get_path_name(), tuple(m.get_path_name() if m else '' for m in materials), group or '', collision or '', tags, cull, shadow, body, len(data))
         if key not in self.groups:
-            self.groups[key] = (mesh, materials, [])
+            self.groups[key] = (mesh, materials, [], [])
+        self.groups[key][3].extend(data)
         self.groups[key][2].append(unreal.MathLibrary.compose_transforms(transform, self.base) if self.base else transform)
 
-    def add(self, r, skip_doors=False):
+    def add(self, r, skip_doors=False, panes=None):
+        """panes: a batch for the parts whose bodies come and go with the players; None keeps them here."""
         layer = r['layer']
+        body = r.get('b') or ''
         at = _transform(r['x'], r['y'], r['z'], r.get('yaw', 0.0), r.get('pitch', 0.0), r.get('roll', 0.0), r['s'])
         if r['m'] == 'box':
             glass = r['mat'] in GLASS
-            m = self.assets.tiled(r['mat'], r.get('tint'))
+            hull = body == 'hull'
+            m = None if hull else self.assets.tiled(r['mat'], r.get('tint'), True)
+            # Numbers of this piece: its colour, then whatever the row brings (the place on a page of signs).
+            extra = [float(v) for v in r.get('data') or ()]
+            data = [packed(r.get('tint'))] if self.assets.instance_box(r['mat'], r.get('tint')) else [0.0] if extra else []
             cull = CULL['small'] if layer == 'interior' and max(r['s']) < 0.8 else CULL[layer]
-            self._put(self.assets.plain if glass else self.assets.cube, [m], None if r.get('g') in ('glass',) else r.get('g'), r.get('c'), ('BCBreak.Window',) if glass and r.get('c') else (), cull, r.get('shadow', True) and not glass, at)
+            if glass and layer == 'shell':
+                cull = GLASS_CULL
+            to = panes if panes is not None and body == 'near' else self
+            to._put(self.assets.plain if glass else self.assets.cube, [] if hull else [m], None if r.get('g') in ('glass',) else r.get('g'), r.get('c'), ('BCBreak.Window',) if glass and r.get('c') else (), cull, r.get('shadow', True) and not glass, at, body, data + extra)
             return
         name = r['m'].partition(':')[2]
         size = (self.assets.catalog.rows.get(name) or {}).get('size') or [1, 1, 1]
@@ -199,20 +258,28 @@ class Batch:
             if skip_doors and top.startswith('door'):
                 continue
             where = unreal.MathLibrary.compose_transforms(rest, at)
-            materials = self.assets.overrides(mesh, r.get('swap'), r.get('tint'))
+            materials = self.assets.overrides(mesh, r.get('swap'), r.get('tint'), True)
             pane = clear and top.startswith('window')
             # Sashes and their glass: the glass stops people until it breaks, the wood never does.
             collision = 'BCGlass' if pane else None if clear or top.startswith('window') else r.get('c')
-            self._put(mesh, materials, r.get('g'), collision, ('BCBreak.Window',) if pane else ('BCBreak.Crate',) if name in ('crate', 'barrel') and r.get('c') else (), cull, r.get('shadow', True) and not clear, where)
+            how = 'near' if pane and layer != 'interior' else body if collision else ''
+            to = panes if panes is not None and how == 'near' else self
+            data = colours(r.get('tint')) if any(m and m.get_name().endswith('_instance') for m in materials) else []
+            to._put(mesh, materials, r.get('g'), collision, ('BCBreak.Window',) if pane else ('BCBreak.Crate',) if name in ('crate', 'barrel') and r.get('c') else (), min(cull or GLASS_CULL, GLASS_CULL) if clear else cull, r.get('shadow', True) and not clear, where, how, data)
 
     def build(self, part):
-        for (_, _, group, collision, tags, cull, shadow), (mesh, materials, transforms) in sorted(self.groups.items(), key=lambda q: q[0]):
+        for (_, _, group, collision, tags, cull, shadow, body, floats), (mesh, materials, transforms, data) in sorted(self.groups.items(), key=lambda q: q[0]):
             o = unreal.BCPieceOptions()
             o.set_editor_property('group', group or 'None')
             o.set_editor_property('collision', collision or 'None')
             o.set_editor_property('tags', [unreal.Name(t) for t in tags])
             o.set_editor_property('cull_distance', cull)
             o.set_editor_property('cast_shadow', shadow)
+            o.set_editor_property('near_only', body == 'near')
+            o.set_editor_property('hull', body == 'hull')
+            if floats:
+                o.set_editor_property('piece_floats', floats)
+                o.set_editor_property('piece_data', data)
             part.add_pieces(mesh, transforms, o, materials)
         return len(self.groups)
 
@@ -231,19 +298,25 @@ class Builder:
         self.count = dict(parts=0, doors=0, lamps=0, instances=0, components=0)
         self.pools = {}
         self.pooling = True
+        # Naming a grid that does not exist would leave the actors out of the game.
+        self.grid = unreal.BCBuildingPart.make_interior_grid(INTERIOR_GRID, INTERIOR_CELL, INTERIOR_RANGE)
+        if not self.grid:
+            unreal.log_warning('world_buildings: no grid of their own for interiors, they load as far as the houses. By hand: World Settings, Runtime Settings, a partition called "%s"' % INTERIOR_GRID)
 
-    def spawn(self, cls, at, label, folder):
+    def spawn(self, cls, at, label, folder, indoors=False):
         actor = self.actors.spawn_actor_from_class(cls, at.translation, at.rotation.rotator())
         actor.set_actor_label(label, False)
         actor.set_folder_path('%s/%s' % (FOLDER, folder))
         actor.set_editor_property('tags', [unreal.Name(TAG)])
         actor.set_editor_property('is_spatially_loaded', True)
+        if indoors and self.grid:
+            actor.set_editor_property('runtime_grid', INTERIOR_GRID)
         return actor
 
     def part(self, rows, lamps, at, label, folder, layer, building=None, lamp_habit='home', boarded=False, skip_doors=()):
         if not rows and not lamps:
             return None
-        actor = self.spawn(unreal.BCBuildingPart, at, label, folder)
+        actor = self.spawn(unreal.BCBuildingPart, at, label, folder, layer == 'INTERIOR')
         actor.set_editor_property('layer', getattr(unreal.BCBuildingLayer, layer))
         actor.set_editor_property('building_id', building or 'None')
         actor.set_editor_property('habit', habit(lamp_habit))
@@ -262,7 +335,7 @@ class Builder:
     def door(self, b, d, at, folder):
         """The moving leaves of one door. Its frame goes back to the caller as a piece of the shell."""
         place = unreal.MathLibrary.compose_transforms(_transform(d['x'], d['y'], d['z'], d['yaw']), at)
-        actor = self.spawn(unreal.BCBuildingDoor, place, 'Door_%s_%d' % (b.id, d['i']), folder)
+        actor = self.spawn(unreal.BCBuildingDoor, place, 'Door_%s_%d' % (b.id, d['i']), folder, not d['outside'])
         s = unreal.BCDoorSetup()
         for key, value in (('building', b.id), ('index', d['i']), ('kind', d['kind']), ('room_a', d['a'] or 'None'), ('room_b', d['b'] or 'None'), ('width', d['w'] * 100.0), ('height', d['h'] * 100.0), ('lock_level', d['lock']), ('locked', d['locked']), ('outside', d['outside']), ('slides', d['slides'])):
             s.set_editor_property(key, value)
@@ -305,10 +378,12 @@ class Builder:
         return dict(m=('kit:' if area == 'buildings' else 'art:') + name, x=x, y=y, z=z, yaw=yaw, s=d['scale'], c=world_buildings_pieces.SOLID, layer='shell', g=None, tint=d['tint'], doorway=True)
 
     def pool(self, b, layer):
-        """The shared batch for the square a building stands in, ready to take pieces of this building."""
-        key = (layer, int(b.x // POOL), int(b.y // POOL))
+        """The shared batch for the square a building stands in, ready to take pieces of this building. Layer 'near': what is only solid close by."""
+        size = NEAR_POOL if layer == 'near' else POOL
+        layer = 'interior' if layer == 'inner' else layer
+        key = (layer, int(b.x // size), int(b.y // size))
         if key not in self.pools:
-            self.pools[key] = (Batch(self.assets), ((key[1] + 0.5) * POOL, (key[2] + 0.5) * POOL, b.z), b.lot['town'] or 'country')
+            self.pools[key] = (Batch(self.assets), ((key[1] + 0.5) * size, (key[2] + 0.5) * size, b.z), b.lot['town'] or 'country')
         batch, (x, y, z), _ = self.pools[key]
         batch.base = _transform(b.x - x, b.y - y, b.z + b.plinth - z, b.yaw)
         return batch
@@ -316,7 +391,9 @@ class Builder:
     def finish(self):
         """Makes the actors of the shared batches."""
         for (layer, i, j), (batch, at, town) in sorted(self.pools.items()):
-            actor = self.spawn(unreal.BCBuildingPart, _transform(*at), 'Town_%s_%d_%d' % (layer, i, j), town)
+            if not batch.groups:
+                continue
+            actor = self.spawn(unreal.BCBuildingPart, _transform(*at), 'Town_%s_%d_%d' % (layer, i, j), town, layer == 'interior')
             actor.set_editor_property('layer', unreal.BCBuildingLayer.INTERIOR if layer == 'interior' else unreal.BCBuildingLayer.SHELL)
             self.count['components'] += batch.build(actor)
             self.count['parts'] += 1
@@ -332,10 +409,13 @@ class Builder:
         lamps_as = b.spec.get('lamps', 'home')
         shell = [r for r in rows if r['layer'] == 'shell']
         batch_rows = shell
+        inner_frames = []
         for d in doors:
             f = self.frame(d)
-            if f:
+            if f and d['outside']:
                 batch_rows.append(f)
+            elif f:
+                inner_frames.append(dict(f, layer='inner'))
         rnd = world_buildings_lots.seeded('lamps', b.id)
         for l in b.lights:
             l['shift'] = round(rnd.random(), 3)
@@ -343,11 +423,11 @@ class Builder:
 
         def still(r):
             return bool(r.get('doorway')) or r['m'].partition(':')[2] in moving
-        inner = [r for r in rows if r['layer'] == 'interior']
+        inner = [r for r in rows if r['layer'] in ('interior', 'inner')] + inner_frames
         if self.pooling and not b.lot['loc']:
             for r in batch_rows + inner:
                 if not r.get('g'):
-                    self.pool(b, r['layer']).add(r, skip_doors=still(r))
+                    self.pool(b, r['layer']).add(r, skip_doors=still(r), panes=self.pool(b, 'near'))
                     self.count['instances'] += 1
             # Boards that will never be needed stay out of the map.
             batch_rows = [r for r in batch_rows if r.get('g') and (r['g'] != 'boards' or b.spec.get('boarded'))]

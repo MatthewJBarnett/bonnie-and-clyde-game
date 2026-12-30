@@ -1568,9 +1568,8 @@ def assemble(b, cat):
         n = len(o.rows)
         inside(o, thick)
         for r in o.rows[n:]:
-            # What nobody can bump into is only needed close by.
-            if r['c'] is None:
-                r['layer'] = 'interior'
+            # What nobody can bump into is only needed close by. Floors and partitions are loaded with the furniture but not hidden before it.
+            r['layer'] = 'interior' if r['c'] is None else 'inner'
         for level in [f for f in b.plan.floors if f.rooms and f.rooms[0].kind == 'solid']:
             o.box('concrete', -b.plan.d / 2 + 0.3, -b.plan.w / 2 + 0.3, level.z - 0.25, b.plan.d / 2 - 0.3, b.plan.w / 2 - 0.3, level.z)
         furniture(o)
@@ -1579,7 +1578,39 @@ def assemble(b, cat):
             o.box('concrete', -b.plan.d / 2 + 0.3, -b.plan.w / 2 + 0.3, f.z - 0.2, b.plan.d / 2 - 0.3, b.plan.w / 2 - 0.3, f.z)
     roof(o, tint, swap, thick)
     front(o, tint, swap)
+    bodies(o)
     return o.rows, door_rows(o, tint)
+
+
+# Metres. Higher than this nobody reaches a cornice or a sign from the street.
+REACH = 4.0
+# The plain body of a closed house stands this far behind its real walls, so that near players always meet the real ones first.
+HULL_INSET = 0.35
+
+
+def bodies(o):
+    """Decides which pieces are solid all the time. Every piece used to be, 411,000 bodies in Dallas (docs/unreal/performance.md).
+
+    b='near': the body exists only while a player is near or aims at it (UBCBuildingSubsystem). Window panes, and all of a house nobody can enter.
+    b='hull': one unseen box that stops people, cars and bullets at a closed house at any distance.
+    Rows without b are solid as c says. Panes of kit windows are found by the builder: it makes them 'near' by itself."""
+    b, plan = o.b, o.b.plan
+    hd, hw = plan.d / 2, plan.w / 2
+    for r in o.rows:
+        name = r['m'].partition(':')[2]
+        if name.startswith(('win_', 'factory_')):
+            # The pane stops people; the frame round it is too thin to matter.
+            r['c'] = None
+        if r.get('c') is None or r['layer'] not in ('shell', 'inner') or r.get('g') == 'boards':
+            continue
+        beyond = abs(r['x']) > hd + 0.1 or abs(r['y']) > hw + 0.1
+        if (r['c'] == 'BCGlass' and r['layer'] == 'shell') or (not b.enter and (not beyond or r['z'] > REACH)) or (beyond and r['z'] > REACH):
+            r['b'] = 'near'
+    if not b.enter and plan.top > 1.0:
+        deep = 1.45 if any('recess' in r['m'] for r in o.rows) else HULL_INSET
+        o.box('hull', -hd + HULL_INSET, -hw + HULL_INSET, -b.plinth - 0.3, hd - deep, hw - HULL_INSET, plan.top - 0.3, shadow=False)
+        if o.rows[-1]['mat'] == 'hull':
+            o.rows[-1]['b'] = 'hull'
 
 
 if __name__ == '__main__':

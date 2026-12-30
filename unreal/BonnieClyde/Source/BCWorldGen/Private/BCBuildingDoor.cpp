@@ -95,6 +95,8 @@ void ABCBuildingDoor::AddLeaf(UStaticMesh* Mesh, const FTransform& ClosedAt, FVe
 	Component->SetCollisionProfileName(FName(BCCollision::Building));
 	// People open doors by walking up to them, so paths go through closed ones.
 	Component->SetCanEverAffectNavigation(false);
+	// A door in the street is seen from the other end of it, one between two rooms is not.
+	Component->SetCullDistance(Setup.bOutside ? 30000.f : 9000.f);
 	AddInstanceComponent(Component);
 	Component->RegisterComponent();
 

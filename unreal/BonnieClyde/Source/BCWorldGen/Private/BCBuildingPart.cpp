@@ -5,12 +5,24 @@
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/DamageEvents.h"
+#include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInterface.h"
+#include "UObject/UnrealType.h"
+#if WITH_EDITOR
+#include "Editor.h"
+#include "WorldPartition/WorldPartition.h"
+#include "WorldPartition/WorldPartitionRuntimeHash.h"
+#endif
 
 namespace
 {
 	const TCHAR* const GGroupPrefix = TEXT("BCGroup.");
+	/** Followed by the collision profile that the pieces have while a player is near. */
+	const TCHAR* const GNearPrefix = TEXT("BCNear.");
+	/** Furniture that is hidden this close needs no place in ray tracing and distance fields either. Centimetres. */
+	constexpr float GSmallThings = 4600.f;
 	/** Custom primitive data of the master materials, see docs/unreal/core.md. */
 	constexpr int32 GDataSheltered = 0;
 	constexpr int32 GDataDirt = 1;
@@ -68,7 +80,7 @@ UInstancedStaticMeshComponent* ABCBuildingPart::AddPieces(UStaticMesh* Mesh, con
 			Component->SetMaterial(Slot, Materials[Slot]);
 		}
 	}
-	if (Options.Collision.IsNone())
+	if (Options.Collision.IsNone() || Options.bNearOnly)
 	{
 		Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
@@ -76,11 +88,24 @@ UInstancedStaticMeshComponent* ABCBuildingPart::AddPieces(UStaticMesh* Mesh, con
 	{
 		Component->SetCollisionProfileName(Options.Collision);
 	}
-	Component->SetCanEverAffectNavigation(!Options.Collision.IsNone() && !bChanges);
-	Component->SetCastShadow(Options.bCastShadow);
+	// Paths must not change when bodies come and go: they go round the plain body of a closed house.
+	Component->SetCanEverAffectNavigation(!Options.Collision.IsNone() && !bChanges && !Options.bNearOnly);
+	Component->SetCastShadow(Options.bCastShadow && !Options.bHull);
+	if (Options.bHull)
+	{
+		Component->SetVisibility(false);
+		Component->SetHiddenInGame(true);
+		Component->SetVisibleInRayTracing(false);
+		Component->bAffectDistanceFieldLighting = false;
+	}
 	if (Options.CullDistance > 0.f)
 	{
 		Component->SetCullDistances(FMath::RoundToInt32(Options.CullDistance * 0.85f), FMath::RoundToInt32(Options.CullDistance));
+	}
+	if (Options.CullDistance > 0.f && Options.CullDistance < GSmallThings)
+	{
+		Component->SetVisibleInRayTracing(false);
+		Component->bAffectDistanceFieldLighting = false;
 	}
 	if (Layer == EBCBuildingLayer::Interior)
 	{
@@ -91,9 +116,23 @@ UInstancedStaticMeshComponent* ABCBuildingPart::AddPieces(UStaticMesh* Mesh, con
 	{
 		Component->ComponentTags.Add(FName(*(FString(GGroupPrefix) + Options.Group.ToString())));
 	}
+	if (Options.bNearOnly && !Options.Collision.IsNone())
+	{
+		Component->ComponentTags.Add(FName(*(FString(GNearPrefix) + Options.Collision.ToString())));
+	}
+	const int32 Floats = Options.PieceFloats;
+	const bool bData = Floats > 0 && Options.PieceData.Num() == Floats * Transforms.Num();
+	if (bData)
+	{
+		Component->SetNumCustomDataFloats(Floats);
+	}
 	AddInstanceComponent(Component);
 	Component->RegisterComponent();
 	Component->AddInstances(Transforms, false, false);
+	for (int32 Piece = 0; bData && Piece < Transforms.Num(); ++Piece)
+	{
+		Component->SetCustomData(Piece, MakeArrayView(Options.PieceData.GetData() + Piece * Floats, Floats), Piece == Transforms.Num() - 1);
+	}
 	return Component;
 }
 
@@ -111,8 +150,10 @@ void ABCBuildingPart::AddLamp(FVector Location, float Lumens, float Kelvin, floa
 	Light->SetAttenuationRadius(Reach);
 	Light->SetSourceRadius(3.f);
 	// A lamp in a room is lost in its window long before it could be seen from further away than this.
-	Light->MaxDrawDistance = Layer == EBCBuildingLayer::Yard ? 16000.f : 7000.f;
-	Light->MaxDistanceFadeRange = 1500.f;
+	// Rooms without a window, and cellars, can only be seen from inside. Upstairs one sees a ceiling and no more.
+	const bool bUnseen = bDark || Location.Z < 0.0;
+	Light->MaxDrawDistance = Layer == EBCBuildingLayer::Yard ? 16000.f : bUnseen ? 2500.f : Location.Z > 360.0 ? 4000.f : 7000.f;
+	Light->MaxDistanceFadeRange = bUnseen ? 500.f : 1500.f;
 	AddInstanceComponent(Light);
 	Light->RegisterComponent();
 
@@ -164,6 +205,8 @@ void ABCBuildingPart::BeginPlay()
 		{
 			Grouped.Add(Component);
 			GroupNames.Add(Group);
+			const FString Text = Group.ToString();
+			GroupRooms.Add(Text.StartsWith(TEXT("lit")) ? static_cast<int8>(FMath::Clamp(FCString::Atoi(*Text.RightChop(3)), 0, 3)) : static_cast<int8>(-1));
 		}
 	}
 	GroupLit.Init(false, Grouped.Num());
@@ -189,6 +232,8 @@ void ABCBuildingPart::SetGroupLight(UInstancedStaticMeshComponent* Component, bo
 
 void ABCBuildingPart::ApplyHour(float Hour, float OpenHour, float CloseHour, bool bForce)
 {
+	static const FName Glow(TEXT("glow"));
+	static const FName Neon(TEXT("neon"));
 	const bool bDead = bPlaceBurnt || bPlaceBoarded;
 	for (const FBCBuildingLamp& Lamp : Lamps)
 	{
@@ -210,19 +255,19 @@ void ABCBuildingPart::ApplyHour(float Hour, float OpenHour, float CloseHour, boo
 		{
 			continue;
 		}
-		const FString Group = GroupNames[Index].ToString();
+		const FName Group = GroupNames[Index];
 		bool bOn = false;
-		if (Group.StartsWith(TEXT("lit")))
+		if (GroupRooms[Index] >= 0)
 		{
-			const float Shift = (FCString::Atoi(*Group.RightChop(3)) + 0.5f) / 4.f;
+			const float Shift = (GroupRooms[Index] + 0.5f) / 4.f;
 			// Fake rooms: at most about half of the windows of a house at any time.
 			bOn = Shift < 0.9f && IsLampOn(Habit, Hour, OpenHour, CloseHour, false, Shift);
 		}
-		else if (Group == TEXT("glow"))
+		else if (Group == Glow)
 		{
 			bOn = IsLampOn(Habit, Hour, OpenHour, CloseHour, false, 0.1f);
 		}
-		else if (Group == TEXT("neon"))
+		else if (Group == Neon)
 		{
 			bOn = (Hour > 17.f || Hour < 6.f) && (OpenHour < 0.f || BCBetween(Hour, OpenHour, CloseHour + 0.5f));
 		}
@@ -269,4 +314,93 @@ void ABCBuildingPart::ApplyPlace(bool bNowBoarded, bool bShut, bool bBurnt)
 			Component->SetCustomPrimitiveDataFloat(GDataDirt, bBurnt ? 1.f : 0.f);
 		}
 	}
+}
+
+FName ABCBuildingPart::GetNearProfile(const UActorComponent* Component)
+{
+	for (const FName& Tag : Component->ComponentTags)
+	{
+		const FString Text = Tag.ToString();
+		if (Text.StartsWith(GNearPrefix))
+		{
+			return FName(*Text.RightChop(FCString::Strlen(GNearPrefix)));
+		}
+	}
+	return NAME_None;
+}
+
+float ABCBuildingPart::TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
+{
+	if (DamageEvent.IsOfType(FPointDamageEvent::ClassID))
+	{
+		if (UBCBuildingSubsystem* Buildings = GetWorld() ? GetWorld()->GetSubsystem<UBCBuildingSubsystem>() : nullptr)
+		{
+			Buildings->WakeAt(static_cast<const FPointDamageEvent&>(DamageEvent).HitInfo.ImpactPoint);
+		}
+	}
+	return Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+}
+
+// ---------------------------------------------------------------- the grid of the interiors, editor only
+bool ABCBuildingPart::MakeInteriorGrid(FName GridName, int32 CellSize, int32 LoadingRange)
+{
+#if WITH_EDITOR
+	UWorld* World = GEditor ? GEditor->GetEditorWorldContext().World() : nullptr;
+	UWorldPartition* Partition = World ? World->GetWorldPartition() : nullptr;
+	UObject* Hash = Partition ? Partition->RuntimeHash.Get() : nullptr;
+	// Everything by name: the list is there in the runtime hash set, which new maps use, and not in the older spatial hash.
+	const FArrayProperty* List = Hash ? FindFProperty<FArrayProperty>(Hash->GetClass(), TEXT("RuntimePartitions")) : nullptr;
+	const FStructProperty* Row = List ? CastField<FStructProperty>(List->Inner) : nullptr;
+	const FNameProperty* RowName = Row ? FindFProperty<FNameProperty>(Row->Struct, TEXT("Name")) : nullptr;
+	const FObjectPropertyBase* RowLayer = Row ? FindFProperty<FObjectPropertyBase>(Row->Struct, TEXT("MainLayer")) : nullptr;
+	const FObjectPropertyBase* RowClass = Row ? FindFProperty<FObjectPropertyBase>(Row->Struct, TEXT("Class")) : nullptr;
+	UClass* GridClass = FindObject<UClass>(nullptr, TEXT("/Script/Engine.RuntimePartitionLHGrid"));
+	if (!RowName || !RowLayer || !RowClass || !GridClass)
+	{
+		return false;
+	}
+	Hash->Modify();
+	FScriptArrayHelper Rows(List, List->ContainerPtrToValuePtr<void>(Hash));
+	int32 Found = INDEX_NONE;
+	for (int32 Index = 0; Index < Rows.Num(); ++Index)
+	{
+		if (RowName->GetPropertyValue_InContainer(Rows.GetRawPtr(Index)) == GridName)
+		{
+			Found = Index;
+		}
+	}
+	if (Found == INDEX_NONE)
+	{
+		Found = Rows.AddValue();
+		RowName->SetPropertyValue_InContainer(Rows.GetRawPtr(Found), GridName);
+	}
+	void* Data = Rows.GetRawPtr(Found);
+	UObject* Grid = RowLayer->GetObjectPropertyValue_InContainer(Data);
+	if (!Grid)
+	{
+		Grid = NewObject<UObject>(Hash, GridClass, NAME_None, RF_Transactional);
+		RowClass->SetObjectPropertyValue_InContainer(Data, GridClass);
+		RowLayer->SetObjectPropertyValue_InContainer(Data, Grid);
+	}
+	bool bSized = false;
+	bool bRanged = false;
+	if (const FNameProperty* Name = FindFProperty<FNameProperty>(Grid->GetClass(), TEXT("Name")))
+	{
+		Name->SetPropertyValue_InContainer(Grid, GridName);
+	}
+	if (const FNumericProperty* Size = FindFProperty<FNumericProperty>(Grid->GetClass(), TEXT("CellSize")))
+	{
+		Size->SetIntPropertyValue(Size->ContainerPtrToValuePtr<void>(Grid), static_cast<int64>(CellSize));
+		bSized = true;
+	}
+	if (const FNumericProperty* Range = FindFProperty<FNumericProperty>(Grid->GetClass(), TEXT("LoadingRange")))
+	{
+		Range->SetIntPropertyValue(Range->ContainerPtrToValuePtr<void>(Grid), static_cast<int64>(LoadingRange));
+		bRanged = true;
+	}
+	Partition->MarkPackageDirty();
+	return bSized && bRanged;
+#else
+	return false;
+#endif
 }

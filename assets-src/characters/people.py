@@ -4,10 +4,10 @@ H0 = dict(brow_z=0., fem=0.)
 def part(name, P, F, mat, uv=None, N=None, **k): return dict(name=name, P=np.asarray(P), F=np.asarray(F), mat=mat, uv=uv, N=N, **k)
 def face(D, size=2048):
     """the whole head without hair: skin, eyes, lashes, brows. D: a description. Returns parts"""
-    M = head(); p = D['person'] if 'person' in D else base.person(D['build'], D.get('shape', {}), D.get('tall'), D.get('edit')); D['person'] = p; R = M.S @ p.co[M.ids]; D['R'] = R; C = R[:M.n]; fem = float(D['build'].get('sex') == 'female'); H = dict(H0, fem=fem, **{k: v for k, v in D.items() if k in ('brow_z', 'recede')}); L = dict(L0); L.update(D['look']); o = []; i = D['id']
+    M = head(); p = D['person'] if 'person' in D else base.person(D['build'], D.get('shape', {}), D.get('tall'), D.get('edit')); D['person'] = p; R = M.S @ p.co[M.ids]; D['R'] = R; Fl, Ul, fx = light(); RN = vnormals(R, M.F2); R = R.copy(); R[fx[:, 0]] = (R[fx[:, 1]] + R[fx[:, 2]]) / 2; C = R[:M.n]; fem = float(D['build'].get('sex') == 'female'); H = dict(H0, fem=fem, **{k: v for k, v in D.items() if k in ('brow_z', 'recede')}); L = dict(L0); L.update(D['look']); o = []; i = D['id']
     tx = paint(H, L, size); ao = mix(.35, 1, ss(.1, .75, ground(size)['open'])); dark = (TONE[L['tone']] if isinstance(L['tone'], str) else L['tone']) > 1.6
-    o.append(part('head', R, M.F2, dict(name='skin_head_' + i, rgb=tx['rgb'], nrm=tx['nrm'], rough=tx['rough'], ao=ao, sss=.05 if dark else .12, spec=.42), layout(), vnormals(R, M.F2)))
-    ey = dict(name='eye_' + i, rgb=iris_tex(L.get('iris', 'brown'), L['seed'], 768, L['age']), r=.3, spec=.4); wet = dict(name='eye_wet', col=(1, 1, 1), r=.03, spec=.9, alpha1=.07); hc = A(L['hair']); la = dict(name='lash_' + i, col=tuple(hc * .35 + .003), r=.6)
+    o.append(part('head', R, Fl, dict(name='skin_head_' + i, rgb=tx['rgb'], nrm=tx['nrm'], rough=tx['rough'], ao=ao, sss=.05 if dark else .12, spec=.42), Ul, RN))
+    R = D['R']; ey = dict(name='eye_' + i, rgb=iris_tex(L.get('iris', 'brown'), L['seed'], 768, L['age']), r=.3, spec=.4); wet = dict(name='eye_wet', col=(1, 1, 1), r=.03, spec=.9, alpha1=.07); hc = A(L['hair']); la = dict(name='lash_' + i, col=tuple(hc * .35 + .003), r=.6)
     for s, n in ((1, 'l'), (-1, 'r')):
         c, Re = eye_place(p, s); P, F, uv, Pc, Fc = eyeball(Re); gz = D.get('gaze', (0, 0)); ca, sa = math.cos(gz[0] + .015 * s), math.sin(gz[0] + .015 * s); q = lambda X: (X * A(1, -1, 1) @ np.array([[ca, sa, 0], [-sa, ca, 0], [0, 0, 1]])) * .01 + c
         o += [part('eye_' + n, q(P), F[:, ::-1], ey, uv), part('eyewet_' + n, q(Pc), Fc[:, ::-1], wet)]

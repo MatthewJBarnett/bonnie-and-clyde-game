@@ -37,6 +37,14 @@ def head():
     M.inmouth = np.unique(M.F[M.part == 1]); M.insock = np.unique(M.F[M.part > 1])
     p = base.person(dict(NEUTRAL), {}, 1.75); M.P0 = p.co[M.ids]; q = p.co[np.unique(p.G['helper-l-eye'][0])]; M.eyec = (q.min(0) + q.max(0)) / 2; M.k = p.k
     return M
+@once
+def light():
+    """the head the game gets: the face refined, the rest as the base has it. Returns quads over the refined points, which refined quads they stand for, and seams to straighten"""
+    M = head(); m = len(M.F); c = to_cm(M.P0)[M.F].mean(1); fine = (M.part == 0) & (c[:, 1] > 5.5) & (c[:, 2] > -12.) & (c[:, 2] < 7.5); fine = np.where(M.part > 0, False, fine); F2 = M.F2.reshape(4, m, 4).transpose(1, 0, 2); uv = layout().reshape(4, m, 4, 2).transpose(1, 0, 2, 3); a = F2[fine].reshape(-1, 4); ua = uv[fine].reshape(-1, 4, 2); b = M.F[~fine]; ub = np.stack([uv[~fine][:, i, 0] for i in range(4)], 1)
+    ea = {}; 
+    for q in F2[fine]:
+        for i in range(4): ea[int(q[i, 1])] = (int(q[i, 0]), int(q[(i + 1) % 4, 0])) # middle of each edge -> its ends
+    eb = {tuple(sorted(e)) for e in edges(b).tolist()}; fix = np.array([(k, *v) for k, v in ea.items() if tuple(sorted(v)) in eb]); return np.concatenate([a, b]), np.concatenate([ua, ub]), fix
 def to_cm(P): c = head().eyec; P = np.asarray(P, 'f8'); return np.stack([P[..., 0], -P[..., 1], P[..., 2] - c[2]], -1) * 100
 WX, WY, CY = 1.15, 1.35, -.40
 def adj(F, n): e = np.sort(edges(F), 1); e = np.unique(e, axis=0); return e

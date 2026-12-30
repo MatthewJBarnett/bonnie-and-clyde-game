@@ -64,23 +64,23 @@ def shingles_asphalt():
 # ---------- bark: x goes round the trunk, y up it
 def _bark(name, size, px, ratio, gap, depth, cols, target, net=1., plate=0., steps=.0, fibre=1., breaks=.5, lichen=.15, notes='', furrow='2a1f18', soft=.55):
     """Bark splits as the trunk swells. net: interlacing furrows, following the zero lines of two stretched noises. plate: closed plates (pines). steps: thin layers that break away. breaks: cross cracks."""
-    begin(name, size); s = fb('s', .6, .006); m = fb('m', 1.6, .3, .006); sw = fb('sw', 1.6, px * .8, .003); wx = px * .05 * sw + px * .30 * fb('wx', 2.2, px * 8, px * 1.5, ay=2); wy = px * .06 * fb('wy', 1.6, px, .003)
+    begin(name, size); s = fb('s', .6, .006); m = fb('m', 1.6, .3, .006); sw = fb('sw', 1.9, px * .8, .004); wx = px * .045 * sw + px * .30 * fb('wx', 2.2, px * 8, px * 1.5, ay=2); wy = px * .06 * fb('wy', 1.9, px, .004)
     e = np.full((mtl.N, mtl.N), 9., 'f4'); q = fb('q', 1.6, px * 6, px * 1.2, ay=ratio) * .3 + .5
     if net:
         for k in range(2): n = fb(f'n{k}', .4, px * 3.2, px * 1.15, ay=ratio); e = np.minimum(e, np.abs(n) * (.62 if k == 0 else .9))
         e = warp(e, wx, wy)
     if plate:
-        a, b, q = cells('p', px * 1.6, .95, ay=ratio); e2 = warp((b - a) / (px * 1.6), wx, wy) * 1.1 + .45 * sm(.1, 1.1, fb('mg', 1.7, px * 6, px * .7, ay=1.5)); q = warp(q, wx, wy); e = np.minimum(e, e2)
+        a, b, q = cells('p', px * 1.6, .95, ay=ratio); e2 = warp((b - a) / (px * 1.6), wx, wy) * 1.1 + .22 * sm(.3, 1.3, fb('mg', 1.7, px * 6, px * .7, ay=1.5)); q = warp(q, wx, wy); e = np.minimum(e, e2)
         a, b, q3 = cells('pp', px * .8, 1., ay=ratio * .8); f3 = warp((b - a) / (px * .8), wx, wy); q3 = warp(q3, wx, wy); flk = np.floor(q3 * 4) / 4; crk = np.exp(-f3 / .05)
     else: flk = crk = 0
     fb1 = fb('f', 1., px * .5, .0010, ay=7); prof = sm(gap * .55, gap * .55 + soft, e + (.035 if net else .010) * fb1); br = np.exp(-np.abs(fb('br', .6, px * 1.6, px * .5, ax=1.7) + .2 * sw) / .07) * sm(-.2, .7, fb('bm', 1.4, px * 4, px)) * breaks; round_ = prof ** .62
     h = depth * (.80 * round_ + .10 * (q - .5) * prof + .035 * fb1 * fibre * (.35 + prof) - .22 * br * prof + .05 * fb('lm', 1.5, px * 1.5, .004, ay=2) * prof); edge = 0
     if steps: lay = (fb('l', 1.7, px * 1.7, .003, ay=1.7) * .8 + q * 2.4) * 1.5; st = np.floor(lay); fr = lay - st; edge = np.exp(-fr / .07) * prof; h = h + prof * steps * (st * .5 + .45 * sm(0, .10, fr))
-    h = h + prof * (flk * .0060 - crk * .0022) + .00014 * s; t = np.clip(.12 * flk + .26 + .36 * round_ + .09 * fb1 + (q - .5) * .16 + .10 * m + .10 * sw * (plate > 0) - .22 * br, 0, 1); c = ramp(t, *cols); c = tone(c, 1 + .09 * s - .30 * edge - .22 * crk * prof); c = mix(c, furrow, sm(gap * .55 + .20, gap * .55 - .02, e) * .5)
+    h = h + prof * (flk * .0060 - crk * .0022) + .00014 * s; t = np.clip(.20 * flk + .20 + .36 * round_ + .09 * min(1, fibre) * fb1 + (q - .5) * .16 + .10 * m + .10 * sw * (plate > 0) - .22 * br, 0, 1); c = ramp(t, *cols); c = tone(c, 1 + .09 * s - .38 * edge - .30 * crk * prof); c = mix(c, furrow, sm(gap * .55 + .20, gap * .55 - .02, e) * .5)
     if lichen: li = sm(.9, 1.5, .6 * fb('li', 1.2, .08, .002) + .75 * fb('lj', 1.7, size, .12)) * prof; c = mix(c, tone(ramp(u(fb('lc', 1., .02)), (0, '6f7a64'), (1, 'a9ad95')), 1), np.clip(li * lichen * 3, 0, .8))
     save(level(c, target), .93 + .03 * s, h=h, reach=depth * 2, tags=['bark', 'tree'], phys='wood', notes=notes + '; x goes round the trunk')
 def bark_oak(): _bark('bark_oak', 1., .034, 3.6, .22, .017, ((0, '2f2720'), (.3, '574c41'), (.6, '7a6e60'), (1, '9c9080')), .12, breaks=1., fibre=.7, lichen=.16, notes='Post oak: long blocky ridges')
-def bark_pine(): _bark('bark_pine', 1.2, .052, 2.1, .05, .014, ((0, '3a251a'), (.3, '64442f'), (.6, '866750'), (1, 'a68c74')), .15, net=0, plate=1., steps=.0030, fibre=.5, breaks=.1, lichen=.05, soft=.20, notes='Loblolly pine: broad scaly plates', furrow='4a3024')
+def bark_pine(): _bark('bark_pine', 1.2, .052, 2.1, .05, .014, ((0, '3a251a'), (.3, '64442f'), (.6, '866750'), (1, 'a68c74')), .15, net=0, plate=1., steps=.0034, fibre=.18, breaks=.1, lichen=.05, soft=.20, notes='Loblolly pine: broad scaly plates', furrow='4a3024')
 def bark_cottonwood(): _bark('bark_cottonwood', 1.2, .048, 5., .34, .030, ((0, '35302a'), (.3, '665e53'), (.6, '8d8474'), (1, 'b0a694')), .17, breaks=.45, fibre=.7, lichen=.10, notes='Cottonwood: deep interlacing ridges')
 def bark_elm(): _bark('bark_elm', 1., .027, 4., .20, .012, ((0, '352c25'), (.3, '5c5046'), (.6, '7c7063'), (1, '9a8f81')), .13, steps=.0008, breaks=.6, lichen=.14, notes='American elm')
 def bark_mesquite(): _bark('bark_mesquite', .8, .017, 6., .26, .010, ((0, '2a1c15'), (.3, '4d382b'), (.6, '6b5241'), (1, '8b7462')), .085, steps=.0008, fibre=2.2, breaks=.2, lichen=.06, notes='Mesquite: shaggy dark strips')

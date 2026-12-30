@@ -56,6 +56,8 @@ public:
 private:
 	void StorePreset(EBCGraphicsPreset NewPreset);
 	void ApplyFeatures() const;
+	/** Texture, Nanite and shadow pools of a Mac, whose processor and graphics share one memory. */
+	void ApplyMacPools() const;
 
 	UPROPERTY(Config) EBCGraphicsPreset Preset = EBCGraphicsPreset::High;
 	/** False until the first start has chosen a preset. */

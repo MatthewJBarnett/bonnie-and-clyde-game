@@ -134,7 +134,8 @@ def keg(p, r, h, open_=False, m='oak_dark'):
     with at(*p):
         for i in range(n):
             with opts(tone=rnd(-.15, .1)): surf(m, lambda u, v, a=2 * pi * i / n: (pr(v) * np.cos(a + (u - .5) * 2 * pi / n * .982), pr(v) * np.sin(a + (u - .5) * 2 * pi / n * .982), v * h), 4, 14, 2 * pi * r / n, h)
-        lathe(m, [(pr(1.), h), (pr(1.) - .004, h + .002), (pr(1.) - .022, h + .002), (pr(1.) - .024, h - .035)] + ([(pr(.5) - .03, h * .5), (pr(0.) - .03, .02), (0, .02)] if open_ else [(0, h - .035)]), segs=n * 3)
+        lathe(m, [(pr(1.), h), (pr(1.) - .004, h + .002), (pr(1.) - .022, h + .002), (pr(1.) - .024, h - .035)] + ([(pr(.5) - .03, h * .5), (pr(0.) - .03, .02), (0, .02)] if open_ else [(pr(1.) - .05, h - .035)]), segs=n * 3)
+        if not open_: disc(None, float(pr(1.)) - .02, (0, 0, h - .0345), mat=m, segs=n * 3)
         for v in (.04, .22, .74, .92): q0, q1 = float(pr(v)), float(pr(v + .035 / h)); lathe('rusty', [(q0 + .0005, v * h), (q0 + .0035, v * h + .002), (q1 + .0035, v * h + .035), (q1 + .0005, v * h + .037)], segs=n * 3)
 asset('keg_whiskey', 'barrel still bar cellar', 'Oak whisky barrel, upright.')(lambda: (keg((0, 0, 0), .29, .82), lathe('cork', [(.02, .40), (.022, .30)], (0, 0, 0), 12) if 0 else None))
 @asset('keg_rack', 'barrel still bar cellar warehouse', 'Three barrels lying on a rack with a tap.', views=((-.7, -1.4, .4),))

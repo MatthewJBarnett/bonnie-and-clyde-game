@@ -293,6 +293,7 @@ void UBCCrowdSubsystem::Populate()
 	const int32 Number = Residents.Num();
 	Trips.SetNum(Number);
 	Current.SetNum(Number);
+	WorkedOutAt.Init(-1.f, Number);
 	Instances.SetNum(Number);
 	Hidden.Init(false, Number);
 	HideAt.Init(-1.f, Number);
@@ -621,7 +622,24 @@ void UBCCrowdSubsystem::MoveEntities(float DeltaTime)
 	FMassEntityManager& Manager = Mass->GetMutableEntityManager();
 	FMassExecutionContext Execution = Manager.CreateExecutionContext(DeltaTime);
 	const float Now = GetTime();
-	Query->ForEachEntityChunk(Execution, [this, Now, DeltaTime](FMassExecutionContext& Context)
+	// Where somebody may look: every player on the host, the own camera on a guest's machine.
+	TArray<FVector, TInlineAllocator<8>> Eyes;
+	if (IsServer())
+	{
+		TArray<FBCAIPlayer> Players;
+		GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPlayers(Players);
+		for (const FBCAIPlayer& Player : Players)
+		{
+			Eyes.Add(Player.Position);
+		}
+	}
+	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+	if (Viewer && Viewer->IsLocalController() && Viewer->PlayerCameraManager)
+	{
+		Eyes.Add(Viewer->PlayerCameraManager->GetCameraLocation());
+	}
+	const double Watched = FMath::Square(UBCAISettings::Get().DrawDistance + 7000.0);
+	Query->ForEachEntityChunk(Execution, [this, Now, DeltaTime, &Eyes, Watched](FMassExecutionContext& Context)
 	{
 		const TConstArrayView<FBCCrowdPersonFragment> People = Context.GetFragmentView<FBCCrowdPersonFragment>();
 		const TArrayView<FBCCrowdMotionFragment> Motions = Context.GetMutableFragmentView<FBCCrowdMotionFragment>();
@@ -630,6 +648,15 @@ void UBCCrowdSubsystem::MoveEntities(float DeltaTime)
 			const int32 Person = People[Index].Person;
 			FBCCrowdMotionFragment& Motion = Motions[Index];
 			FBCCrowdSample& Sample = Current[Person];
+			// Nobody sees them, so nobody misses the steps between: far from every player one frame in sixteen will do. Whoever is indoors costs
+			// nothing anyway, and must be back in the very frame in which a full character turns into a passer-by again.
+			const bool bFar = Sample.bVisible && !Eyes.ContainsByPredicate([&Sample, Watched](const FVector& Eye) { return FVector::DistSquared2D(Eye, Sample.Position) < Watched; });
+			if (bFar && !Hidden[Person] && ((Frame + static_cast<uint32>(Person)) & 15u) != 0u)
+			{
+				continue;
+			}
+			const float StepTime = WorkedOutAt[Person] >= 0.f ? FMath::Clamp(Now - WorkedOutAt[Person], DeltaTime, 1.f) : DeltaTime;
+			WorkedOutAt[Person] = Now;
 			const bool bWasVisible = Motion.bVisible;
 			const FVector Before = Motion.Position;
 			EvaluateTrip(Trips[Person], Residents[Person], Now, Sample);
@@ -643,7 +670,7 @@ void UBCCrowdSubsystem::MoveEntities(float DeltaTime)
 				{
 					// A scare that arrived late, or a corrected clock, is caught up with at a run and not by a jump.
 					const FVector Step = Sample.Position - Before;
-					const double Reach = FMath::Max(Sample.Speed * 1.6, 260.0) * DeltaTime + 1.0;
+					const double Reach = FMath::Max(Sample.Speed * 1.6, 260.0) * StepTime + 1.0;
 					const double Length = Step.Size2D();
 					if (Length > Reach)
 					{
@@ -655,7 +682,7 @@ void UBCCrowdSubsystem::MoveEntities(float DeltaTime)
 					Motion.bGroundKnown = false;
 					Motion.NextGroundCheck = 0.f;
 				}
-				Motion.Yaw = bWasVisible ? FMath::FInterpTo(Motion.Yaw, Motion.Yaw + FMath::FindDeltaAngleDegrees(Motion.Yaw, Sample.Yaw), DeltaTime, 7.f) : Sample.Yaw;
+				Motion.Yaw = bWasVisible ? FMath::FInterpTo(Motion.Yaw, Motion.Yaw + FMath::FindDeltaAngleDegrees(Motion.Yaw, Sample.Yaw), StepTime, 7.f) : Sample.Yaw;
 				Motion.Position = Sample.Position;
 				if (Motion.bGroundKnown)
 				{

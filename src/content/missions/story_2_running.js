@@ -14,8 +14,11 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
    {music:'town',teleport:'dust_farm',spawn:[who('nettie','Aunt Nettie','woman_town',F('dust_farm',2,3),null),parked('aunt_car','ford_v8_b400','boise_store',12)],place:[act('bonnie',F('dust_farm',0,5),'nettie'),act('clyde',F('dust_farm',-2,6),'nettie')]}),
   st('buy',{teleport:'boise_store',item:'groceries',count:1,at:'boise_store',objective:'Buy sugar and ice at the Cimarron Mercantile',spawn:[who('hattie','Hattie Yoder','woman_town',I('boise_store',0,-2),'hattie_yoder')],say:`hattie: Out of town plates. We don't get many who come IN.`}),
   st('enter',{vehicle:'aunt_car',objective:'Get the ice back before it is water'}),
-  go('dust_farm','Drive out to Aunt Nettie\'s farm',{inVehicle:true,timeLimit:240,checkpoint:true,say:`clyde: Newlyweds.
+  go('dust_farm','Drive out to Aunt Nettie\'s farm. It is a hundred and four, and it is dripping on the seat',{inVehicle:true,timeLimit:150,checkpoint:true,onFail:{flags:{st_ice_melted:true}},say:`clyde: Newlyweds.
    bonnie: She asked. It was that or Presbyterians.`}),
+  ...branch([['st_ice_melted',talk(`nettie: That's not ice. That's a wet sack.
+   clyde: It was ice in town, ma'am.
+   nettie: So was my wedding cake. There's a lump left here the size of a hymn book. Crank fast.`)]]),
   st('minigame',{game:'arm_wrestle',opts:{opponent:'The ice cream freezer',difficulty:1},objective:'Crank the freezer. It fights back'}),
   cut('',[shot('@nance',[-3,1.6,6],'@nance',4,`nance: Morning, folks. Whose V8 is that? She's a beauty. I only ask because there's a fella in Dallas asking too.`,{near:'dust_farm',fov:36,to:[1.4,0,-1.5]}),
    shot('@bonnie',[.7,1.5,1.5],'@bonnie',4,`bonnie: The boys are getting dressed, Deputy. Won't you have some ice cream while you wait?`,{near:'dust_farm',fov:30})],
@@ -94,14 +97,39 @@ mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
     clyde: Then you'd better let him get the door.`,{to:[8,0,-8],lookUp:4})],{spawn:[ped('matron','woman_town',I('hot_springs',0,-3),{name:'Matron Fairweather',behavior:'work',essential:true}),ped('colonel','banker',I('hot_springs',-4,1),{name:'Colonel Beauregard Hale',behavior:'sit',essential:true})]}),
   pick('The matron looks at the dust on your hem. "And you are?"',[
    ['actress','"Miss Vivian Lamarr, of the pictures. I\'m travelling quietly."','',{st_vivian:true}],
-   ['bride','"Mrs. Jack Sale. We\'re on our honeymoon and he\'s run us through every puddle in Arkansas."','',{}],
-   ['honest','"Dirty. And I can pay."','',{},{sympathy:2,money:-1}]]),
+   ['bride','"Mrs. Jack Sale. We\'re on our honeymoon and he\'s run us through every puddle in Arkansas."','',{st_honeymoon:true}],
+   ['honest','"Dirty. And I can pay."','',{st_paid_bath:true},{sympathy:2,money:-1}]]),
   st('wait',{seconds:12,objective:'Hot water. As much as you like',music:'romance',hour:16.5,say:`bonnie: If I'm not out by Christmas, leave a wreath.`}),
   st('minigame',{game:'poker',opts:{stake:5,opponent:'Colonel Hale',difficulty:1},objective:'The Colonel in the lounge thinks ladies cannot play poker'}),
   talk(`colonel: You've cleaned me out, my dear, and I believe I enjoyed it. You put me in mind of that Parker girl in the newspapers.
    bonnie: I hear she's taller.
    colonel: I hear she smokes cigars.
    bonnie: People will say anything.`,{with:'colonel'}),
+  ...branch([['st_vivian',[talk(`matron: Miss Lamarr! They're all in the music room. I took the liberty.
+   bonnie: Of what?
+   matron: Of announcing you.
+   bonnie: Clyde. Get your saxophone. I'm going to recite, and I don't know what.`),
+  st('minigame',{game:'sax',opts:{song:'sheets_and_sky',tempo:66},objective:'Forty guests in wicker chairs. Cover for Miss Lamarr until she thinks of a second verse'}),
+  talk(`colonel: Brava! I saw you in "The Desert Bride"!
+   bonnie: Did you? ...What was I like?`)]],
+   ['st_honeymoon',[talk(`Hotel photographer: Hold that, Mrs. Sale! Lovely! That's for the bridal page!
+   clyde: What bridal page?
+   Hotel photographer: The Sentinel's. Saturday. Your people will be so surprised.`),
+  st('collect',{keys:['plate_glass'],objective:'He has left the plate on the desk and gone for a carbon. Get it before Saturday does',timeLimit:45,onFail:{flags:{st_bridal_page:true},fame:4},spawn:[{...thing('plate_glass','camera_film',I('hot_springs',4,4),'Photographic plate, still wet'),quest:true}]})]]],
+   [talk(`Laundress: Sit down, honey. Nobody pays to come round the back, and nobody has to be anybody here, either.
+   bonnie: That's the nicest thing anyone's said to me since August.
+   Laundress: There's a house detective gone to look at your car. Your dress is dry. I'd use the coal door.`),
+  go(B('hot_springs',-6,8),'Out by the coal door, in a clean dress',{onFoot:true})]),
+  jump('dressed','st_paid_bath'),
+  cut('',[shot('@matron',[.8,1.5,1.7],'@matron',5,`bonnie: Where's my dress?
+    matron: In the wash, madam. We could not tell what colour it was meant to be.
+    bonnie: Clyde. That man by the desk is looking at a piece of paper, and then he's looking at you.`,{near:'hot_springs',fov:32})],{music:'tension',spawn:[ped('teasdale','guard',I('hot_springs',2,5),{name:'Mr. Teasdale, house detective',behavior:'wander',faction:'civilian'})]}),
+  st('collect',{keys:['wet_dress'],objective:'Wanted in three states, in two bathrobes. The dress is on the line behind the boiler house',checkpoint:true,spawn:[{...thing('wet_dress','bandana',B('hot_springs',6,8),'The one clean dress, still wet'),quest:true}]}),
+  st('sneak',{at:R('hot_springs',14,4),detectors:['teasdale'],radius:8,objective:'Get to the car. Slippers do not run',failIf:[{detected:true}],onFail:{flags:{st_robe_run:true},heat:1}}),
+  ...branch([['st_robe_run',[talk(`teasdale: Those robes are the property of the establishment!
+   bonnie: SEND US THE BILL!`),st('escape',{heatBelow:1,objective:'The fastest bathrobes in Arkansas',music:'chase'})]]],[talk(`clyde: All the jobs they say I've done, and I never had a getaway with a draught like this one.
+   bonnie: Don't look back. I'm changing.`)]),
+  label('dressed'),
   st('escort',{key:'clyde',at:'stringtown_dance',objective:'Clyde has one more place to stop. He will not say where',hour:20,inVehicle:true,checkpoint:true,say:`clyde: Not here. I thought I could, but not here.
    bonnie: Is this the place?
    clyde: That's where he stood.
@@ -138,9 +166,11 @@ mission(C,'st_09_cotton_rows','The Cotton Rows','November 1932','st_08_birthday'
    ['water','Take the boy the water','water',{st_gave_water:true}],
    ['sack','Keep picking. Put your own cotton in his sack','cotton',{st_gave_cotton:true}]]),
   label('water'),st('collect',{keys:['water'],objective:'Take the captain\'s water tin'}),
-  st('sneak',{at:{spawn:'fell_boy'},detectors:['capn'],objective:'Get it to him along the row without being seen'}),
+  st('sneak',{at:{spawn:'fell_boy'},detectors:['capn'],objective:'Get it to him along the row without being seen',failIf:[{detected:true}],onFail:{flags:{st_took_the_bat:true}}}),
   use('@fell_boy','Hold his head up','Give him the water',{hold:2,say:`fell_boy: You'll get the bat for that.
-   clyde: I'll get it for something.`}),jump('night'),
+   clyde: I'll get it for something.`}),
+  ...branch([['st_took_the_bat',cut('',[shot('@capn',[1.2,1.6,2.4],'@capn',5,`capn: Barrow. Leave that where it is and walk over here. Slow. I want them all to have time to look up.`,{near:'eastham_farm',fov:32}),shot('eastham_farm',[-30,12,50],'eastham_farm',4,`old_aubrey: Look at his hat, son. Just look at his hat.`,{lookUp:1})],{flash:'white',music:'sorrow'})]]),
+  jump('night'),
   label('cotton'),use('@fell_boy','Fill his sack','Tip your cotton into his',{hold:3,say:`fell_boy: That's yours.
    clyde: It's the State of Texas's. We're only moving it about.`}),
   label('night'),
@@ -286,7 +316,8 @@ mission(C,'st_12_red_lamp','The Lamp in the Window','6 January 1933','st_11_chri
   label('trap'),
   cut('',[shot('west_dallas_store',[4,1.6,7],'@nell',3.5,`nell: DON'T COME IN! CLYDE, DON'T-`,{fov:30,to:[-1,0,-1]}),
    shot('west_dallas_store',[-10,2,12],'west_dallas_store',3,'',{fov:40})],{flash:'gunshot',music:'shootout',spawn:[who('nell','Nell Ortega','woman_town',I('west_dallas_store',1,2),'nell_ortega',{behavior:'cower'}),law('trap',F('west_dallas_store',10,8),{count:3,spread:6,name:'Deputy'})]}),
-  st('survive',{seconds:30,objective:'It is a trap. Stay alive and work towards the river',heat:3,failIf:[{dead:'nell'}]}),
+  ...branch([['st_lamp_alley',st('survive',{seconds:18,objective:'It is a trap, and you are behind it. Stay alive and work towards the river',heat:3,failIf:[{dead:'nell'}]})]],
+   [st('survive',{seconds:38,objective:'It is a trap, and you are standing on its front step. Stay alive and work towards the river',heat:3,failIf:[{dead:'nell'}],spawn:[law('porch_law',F('west_dallas_store',-10,10),{count:2,spread:4,weapon:'shotgun'})]})]),
   st('sneak',{at:F('parker_house',10,18),detectors:['trap_0','trap_1','trap_2'],objective:'Get into the fog between the houses',checkpoint:true}),
   swap('bonnie',{objective:'Bonnie has heard the shots'}),
   st('enter',{vehicle:'block_car',objective:'Take the wheel, Bonnie',teleport:'west_dallas_church',say:`wd_jones: He said keep circling!

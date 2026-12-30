@@ -2,7 +2,7 @@
 import numpy as np
 from scipy.spatial import cKDTree
 import geo, num, network
-from num import ss, hash01
+from num import ss
 
 class Rects:
     def __init__(s): s.r = []
@@ -57,7 +57,6 @@ def build(H, net, rail, rv, levees, log):
     L = Lots(H, net, rail, rv, levees); by = {}
     for e in net.edges:
         if e.get('town'): by.setdefault((e['town'], e['name']), []).append(e)
-    late = []
     for id, l in geo.LOC.items():                                         # 1. named places in towns, on their proper street
         t = network.in_town(id)
         if l['type'] == 'town' or not t: continue

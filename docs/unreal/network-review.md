@@ -166,7 +166,7 @@ The same assumption in smaller form: `IBCAIService::SetPublicMood` takes one hea
 | 14 (fixed) | `BCVehicleDamage.cpp` `StruckByTrain` 704 | A car driven by a client takes damage but does not move | In Follow mode: set `NetState.Velocity` to the new speed, call the epoch part of `Correct()` without halving the speed, then crash. Do the same for explosions |
 | 15 (fixed) | `BCVehicleNet.cpp` `TickFollow` 423 | The host follows remote cars 40 ms behind with moves every 33 ms: any jitter means guessing | 0.07 on a listen server, 0.04 on a dedicated one |
 | 16 (fixed) | `BCDestructible.cpp` `Smash` 446 | The server cuts glass from an exact point, clients from one rounded to a millimetre: now and then a shard or its collision differs | Round first: `FMath::RoundToDouble(x * 10.0) / 10.0` for each coordinate of `Blow.Point` |
-| 17 (combat and `SetFlag` fixed; `PushCondition` still writes its numbers before `WakeNet()`) | `BCDestructible.cpp` 451 and 471 | Dormancy is flushed after the change. The old replication system may then not see the change | `FlushNetDormancy()` first, then change, then mark dirty. `BCLawPhoneBox::SetCut` does it right. The same order matters in `BCVehicle` `PushCondition`: call `WakeNet()` before `Condition` is written |
+| 17 (fixed) | `BCDestructible.cpp` 451 and 471 | Dormancy is flushed after the change. The old replication system may then not see the change | `FlushNetDormancy()` first, then change, then mark dirty. `BCLawPhoneBox::SetCut` does it right. The same order matters in `BCVehicle` `PushCondition`: call `WakeNet()` before `Condition` is written |
 | 18 (fixed) | `BCThrownItem.cpp` `MakeGhost` 73 | The thrower's stick jumps back about 1.5 m at 100 ms when the real one takes over | Do not swap: hide the real one from the thrower (`SetOwnerNoSee`) until it rests, and let the ghost fly until then |
 | 19 (fixed) | `BCCharacter.cpp` `SetRevivedBy` 478, `TickDown` 419 | If the helper disconnects, the time they spent is not given back and the friend may die at once | In `TickDown`: if `Down.ReviveEnd > 0` and `!IsValid(Down.Reviver)`, add `Now - Down.ReviveStart` to `Down.End`, zero the revive fields, mark dirty |
 | 20 (fixed) | `BCLawSubsystem.cpp` `TakeMoney` 1392 | Changes `Money` directly, so the host's own money display hears nothing | `return Player->AddMoney(-Cents)` and keep the event |
@@ -256,13 +256,13 @@ Set `BC.Net 50 1 10` on both ends (100 ms, 2% loss). Two clients first, then six
 # Second round
 30 December 2026, 08:47 to 09:00 UTC. `BCOnline`, `BCEconomy`, `BCInteraction` and `BCMinigames` nearly whole; `BCMissions` (server, component, encounters, scenes); `BCUI`'s crew component; the user component, subsystem, trains and effects of `BCVehicles`; traffic and gang of `BCAI`; of `BCLife` talking, hiding and the player component; of `BCEnvironment` the component.
 **By reading only.** Not read, or only searched: `BCSessionService` (Epic sessions), `BCLanBeacon`, `BCSoak`; `BCLife` residents, memory, press, scenes and saving; `BCHeistPlan`, the first part of `BCCounters`; `BCMissionWorld`, `BCMissionCinema`, `BCMissionsView`, `BCMissionRunActors`, half of the mission tasks; `BCEnvironmentRig`, `BCClimate`; the fishing, photograph, saxophone and poem games; the lane graph; drawing code.
-Line numbers move; search for the function. Fixes are for the integrator unless marked fixed. Code below is written, not compiled.
+Line numbers move; search for the function. Fixes are for the integrator unless marked fixed. Code below is written, not compiled. **Integrator, 09:30 UTC: everything marked fixed is written and checked by reading and with stand-in headers, not compiled.** Open: 21 (BCEnvironment).
 
 **Verdict.** Transactions, late joining and request checks are good: two people never get the same drawer, sack or last item, and forged ids, amounts and distances are refused. The weak side is **what happens to things when a line or the host is lost**: money can double or vanish, guns can be lost, and a chase stops dead when its driver drops.
 
 ## Breaks the game for somebody
 
-### 1. A guest whose own line fails for 15 seconds becomes host of a second game
+### 1. A guest whose own line fails for 15 seconds becomes host of a second game (fixed; also: an internet session cannot be asked yet, only a direct line or the local network. The mirrored case (the host's own line fails) is open)
 `BCOnlineSubsystem.cpp` `TickRecovery` 1279. The first heir cannot tell "the host is gone" from "my router restarted": 8 s of silence, 5 s of trying, 1.5 s of waiting, then `TakeOver`. With two players that is every longer drop of the guest. When the line is back after 45 s the guest sits alone in a copy with the **same code and a higher generation number**. Nobody brings the two together, new friends who type the code land in the copy (`FindGame` prefers the higher number), and in the real game the character disappears after a minute.
 Fix, two parts. First, be slower when there was no goodbye:
 ```cpp
@@ -299,7 +299,7 @@ if (bBlindTakeover && State == EBCOnlineState::Hosting && GetMode())
 ```
 `FindGame` returns the highest generation, so the filter must name the old one exactly, as above. For internet games search the session in the same place. The mirrored case, a **host** whose line fails while the guests go on, needs the same look for `Generation + 1`, but as a question to the player and not by itself.
 
-### 2. The driver drops, and the passengers are stuck in the chase for a minute
+### 2. The driver drops, and the passengers are stuck in the chase for a minute (fixed; the prompt "Take the wheel" is open)
 `BCVehicleSeats.cpp` 299 and `TrySwitchSeat` 597. The computer keeps the body of the lost player in the driver's seat but cannot drive (`ABCPartnerController::HandleCar` only gets in and out). The car rolls to a stop, and nobody may take the wheel, because "partners and gang keep their seat". With two passengers and police behind, that is the end.
 Fix, at the top of `TrySwitchSeat`, after `From` is known:
 ```cpp
@@ -327,11 +327,11 @@ SitDown(Free, Victim);
 ```
 and put the rest (`TryExit`, carjack report) into the `else`. Show "Take the wheel" to passengers while the driver is away: `FBCCrewMember::bAway` says so.
 
-### 3. Host takeover pays again for the last ten seconds
+### 3. Host takeover pays again for the last ten seconds (fixed)
 `BCWorldSave.cpp` `FreshenFromClientWorld` 844 writes each player's **newest** money into a world copy that is up to ten seconds old. Whatever was sold, shared out, bought or rewarded in between exists twice or not at all: the sack is there again and its money is in the pocket; the mission is open again and its reward is paid; the bought gun is gone and so is the price.
 Fix: delete that line. Place, clothes and cars may be fresh, because nothing is counted there. To make the loss small, take a new copy soon after money has moved: in `ABCOnlineGameMode::StartPlay` listen to `BC.Event.Player.MoneyChanged` and `BC.Event.Mission.Passed` and set `NextSnapshot = FMath::Min(NextSnapshot, Now() + 1.0)`.
 
-### 4. A robbery in progress gives the whole vault again after a change of host or a loaded save
+### 4. A robbery in progress gives the whole vault again after a change of host or a loaded save (fixed)
 `BCEconomyStateComponent.cpp` `WriteSave` 214. The sacks, the emptied drawers and the open door are saved, the robbery is not. `ClosedUntil` is only set in `Finish`. The new host sees a bank that was never robbed, with a locked safe and all loads in it. So quitting in the vault and loading doubles the take.
 Fix, until a running robbery is saved: write the note as if the job had ended. In `WriteSave`, before the loop over `Notes`:
 ```cpp
@@ -359,11 +359,11 @@ for (const FBCRobberyView& View : Robberies)
 ```
 and loop over `Written`. A mission's bank still opens, because `PrepareRobbery` forces it.
 
-### 5. A lost line, a goodbye or a change of host in a "no guns" stage takes the guns for good
+### 5. A lost line, a goodbye or a change of host in a "no guns" stage takes the guns for good (fixed; the guns wait on the missions component, also in the save)
 `BCMissionRunServer.cpp` `SetDisarmed` 1494 and `RemoveMember`. The guns wait in `TakenWeapons`. They are given back only to people who are members at that moment. Whoever left, or was away when the stage ended, never gets them; and the saved record meanwhile says "no weapons", so a new host does not have them either.
 Fix: a function `ReturnWeapons(FName CastId, APawn* Person)` with the body of the `else if` branch, called (a) as now, (b) in `RemoveMember` with `Cast<APawn>(FindBodyOf(CastId))`, which looks through all `IBCCharacterInterface` pawns on the players' side and not only members, (c) in `Finish` for every entry that is left. For the change of host: add `TArray<FBCMissionTaken> Taken` (cast id, loadout, equipped) to the checkpoint, write it into the `run` object of `ExportSave` with `FJsonObjectConverter`, and fill `TakenWeapons` and `bDisarmed` from it in `Begin` when `Saved` is set.
 
-### 6. After a dropped line you are out of the side mission
+### 6. After a dropped line you are out of the side mission (fixed)
 `RemoveMember` 1276 remembers who left by `CastId`. But `ABCOnlineGameMode::Detach` (702), the usual way a line is lost, has already set the cast id to none when `Player.Left` is raised. `WantsBack` then never matches. The story takes everybody new anyway; a side mission only takes you back within 80 m of a friend.
 Fix in `ABCMissionRun`: `TMap<TWeakObjectPtr<APlayerState>, FName> CastOf;`. In `ServerTick`, for each member with a cast id, `CastOf.Add(Player, CastId)`. In `RemoveMember` and where dead members are pruned: `const FName Who = CastOf.FindRef(Player); if (!Who.IsNone()) { LostMembers.Add(Who); }`.
 
@@ -377,7 +377,7 @@ Smaller: chips of somebody who left mid-hand no longer vanish when another sits 
 
 ## Felt often
 
-### 8. Nothing moves for a whole round trip when you use something
+### 8. Nothing moves for a whole round trip when you use something (fixed; lights and talking still wait for the server)
 Holds show their bar at once and doors are predicted, which is right. But the hand reaches for the till, the door handle of the car or the sack only when the server's clip arrives.
 
 | Action | First thing you see or hear at 100 ms | Now |
@@ -414,23 +414,23 @@ if (!bFresh && !ClipRep.Clip.IsNone() && !ClipRep.bWarp && ClipRep.Clip == Predi
 Then in `UBCInteractorComponent::Begin`, before `ServerUse`, call `StartClip(Option.Clip, Option.Hold > 0.f)` when the owner has no authority. In `ClientDone` with `bWorked` false, and in `OnRelease`, stop it: `StopClip` needs the same local branch (`Montage_Stop(0.2f)`). For cars play the reach of the arm (`pickup`) in `UBCVehicleSubsystem::RequestEnter`; the warped clip replaces it.
 Horn: sound it from `bHornHeld` for the local driver. Ping and waypoint: in `RequestPing` and `RequestWaypoint` also write the local value when `!GetOwner()->HasAuthority()`; the server's replaces it.
 
-### 9. Two quick clicks buy two
+### 9. Two quick clicks buy two (fixed)
 `BCWalletComponent.cpp` `RequestDeal` 154. The page changes one round trip after the click, so people click again, and each click is a valid deal with a number of its own.
 Fix: `FName WaitingRow; double WaitingSince = -10.0;`. In `RequestDeal`: `if (WaitingRow == Row && GetWorld()->GetTimeSeconds() - WaitingSince < 1.5) { return; }`, then set both. In `ClientReceipt_Implementation`: `if (WaitingRow == Row) { WaitingRow = NAME_None; }`. The page can grey the row out meanwhile.
 
-### 10. One impatient player starts the chapter for six
+### 10. One impatient player starts the chapter for six (fixed)
 `BCMissionsComponent.cpp` `AnswerChapter` 1132: the first "Now" sets the start to this moment if nobody has said "Later" yet. Everybody is teleported out of whatever they are doing. `StartMission` then takes in the whole crew, wherever they are.
 Fix: collect them. `TArray<TObjectPtr<APlayerState>> Ready;` in `FBCNextChapter`; start at once only when every present player is in it. Otherwise the 45 s run on, as now.
 
-### 11. One wanted player stops the story for everybody
+### 11. One wanted player stops the story for everybody (fixed)
 `UpdateChapter` 1058: `bCalm` asks that **all** players are able, without heat and in no mission. With six people in six places somebody always is in trouble; the next chapter never comes, and while one is waiting (`Next.Id`) no encounter starts for anybody.
 Fix: count. Start when at least half of the players are calm and the others are not in a story mission; those in trouble get the invitation that exists already (`JoinRun`) instead of being pulled in. In `StartMission` add to the crew only who is calm: heat below 1, able, custody free. Drop `Next.Id.IsNone()` from the test in `ServerSecond`, and skip only groups who are within 60 m of the giver.
 
-### 12. A mission of two moves the sun for six
+### 12. A mission of two moves the sun for six (fixed; missions no longer touch the clock at all)
 `BCMissionRunServer.cpp` 50. The first mission owns clock and weather, also when only two of six play it: noon becomes midnight in front of the others, shops close, and `freezeTime` stops the day for all.
 Fix: `bOwnsWorld = !Def->bEncounter && Members.Num() == CountPresentPlayers() && Owning->ClaimWorld(this);`. For the rest the mission plays at the hour it is, like the second mission today. Where a scene needs the night, give its viewers a local hour through the camera's grade, not through the game state.
 
-### 13. Newcomers know nothing of the robbery they join, and carry its money for nothing
+### 13. Newcomers know nothing of the robbery they join, and carry its money for nothing (fixed)
 What A sees on joining B in the middle of a robbery: the sacks with their markers, the hostage in B's arm, open drawers, safe, police, cars and heat are all state and all there. **A can help at once.** Three things are missing:
 - The objective, countdown and "They know!" show only to people in `Crew`, and A is taken in only when inside the building (`BCRobberySubsystem.cpp` `Join`). In `BCWalletComponent.cpp` 489 also accept a robbery whose door is within 150 m of the player.
 - Whoever takes a sack in the street is not in the crew and gets no share. Listen to `BC.Event.Interaction.BagTaken` (server) beside `OnThreat` and call `Join(*Find(Event.Name), By)` when that robbery runs.
@@ -439,21 +439,21 @@ What A sees on joining B in the middle of a robbery: the sacks with their marker
 ## Felt sometimes
 | # | Where | What happens | Fix |
 |---|---|---|---|
-| 14 | `BCOnlineGameMode.cpp` 391 and `BCWorldSave.cpp` `ApplyBody` | Somebody returns after 90 s and a friend plays their character now: the state says "Raymond", the body becomes a second Clyde | After `RequestCast(State, Before);` add `Place.Save.CastId = State->CastId;` |
-| 15 | `BCOnlineGameMode.cpp` `PreLogin` 200 ff. | The line is back after 45 s, but loading the map takes 30: the grace of 60 s ends on the way, the body is gone and the sacks lie there | For a known place in `PreLogin`: `AwayUntil = FMath::Max(AwayUntil, Now() + 60.0)`, and an `ExtendHold(Key, Seconds)` in `IBCPartyInterface`, because `Held.Until` runs separately |
-| 16 | `Config/DefaultGame.ini` `MaxPlayers=6` | In a full game the engine's own count includes the dead line of the player who returns: "Server full" until the host has noticed (8 s) | `MaxPlayers=7` for `AGameSession`; `ABCGameMode` and `InitNewPlayer` keep the limit of six |
-| 17 | `BCOnlineGameMode.cpp` `Logout` 778 | Money is written fresh, pockets are up to a second old: give a thing away, close the game, and both have it | Before `Place.Save.Money = ...`: `BCSave::CapturePlayer(State, nullptr, Place.Save);` |
-| 18 | `BCMissionRunServer.cpp` `Restore` 1020 | Sell or garage your own car during a mission, fail, try again: the car is back and the money stays. The same with a gun put into the stash | `if (!Old) { continue; }` before the record is used; for guns take `stash` and `putgun` out of hideouts while `IsMissionActor` or a running mission holds the player |
-| 19 | `BCMissionsComponent.cpp` 1312 | Two missions run, the host goes: only the first is in the save (`break`) | Write an array `runs` and resume each; read the old `run` too |
-| 20 | `TeleportMembers` 1387 | A story stage takes people out of a cell (then the law calls it a jailbreak) | Skip members whose `GetCustody` is not `Free`; they are invited again when they are out |
+| 14 (fixed) | `BCOnlineGameMode.cpp` 391 and `BCWorldSave.cpp` `ApplyBody` | Somebody returns after 90 s and a friend plays their character now: the state says "Raymond", the body becomes a second Clyde | After `RequestCast(State, Before);` add `Place.Save.CastId = State->CastId;` |
+| 15 (fixed) | `BCOnlineGameMode.cpp` `PreLogin` 200 ff. | The line is back after 45 s, but loading the map takes 30: the grace of 60 s ends on the way, the body is gone and the sacks lie there | For a known place in `PreLogin`: `AwayUntil = FMath::Max(AwayUntil, Now() + 60.0)`, and an `ExtendHold(Key, Seconds)` in `IBCPartyInterface`, because `Held.Until` runs separately |
+| 16 (fixed) | `Config/DefaultGame.ini` `MaxPlayers=6` | In a full game the engine's own count includes the dead line of the player who returns: "Server full" until the host has noticed (8 s) | `MaxPlayers=7` for `AGameSession`; `ABCGameMode` and `InitNewPlayer` keep the limit of six |
+| 17 (fixed) | `BCOnlineGameMode.cpp` `Logout` 778 | Money is written fresh, pockets are up to a second old: give a thing away, close the game, and both have it | Before `Place.Save.Money = ...`: `BCSave::CapturePlayer(State, nullptr, Place.Save);` |
+| 18 (fixed) | `BCMissionRunServer.cpp` `Restore` 1020 | Sell or garage your own car during a mission, fail, try again: the car is back and the money stays. The same with a gun put into the stash | `if (!Old) { continue; }` before the record is used; for guns take `stash` and `putgun` out of hideouts while `IsMissionActor` or a running mission holds the player |
+| 19 (fixed) | `BCMissionsComponent.cpp` 1312 | Two missions run, the host goes: only the first is in the save (`break`) | Write an array `runs` and resume each; read the old `run` too |
+| 20 (fixed) | `TeleportMembers` 1387 | A story stage takes people out of a cell (then the law calls it a jailbreak) | Skip members whose `GetCustody` is not `Free`; they are invited again when they are out |
 | 21 | `BCEnvironmentComponent.cpp` 495 | `WriteRecord` and `ReadRecord` exist and nobody calls them: a new host has another seed, so the storm is gone in one frame, with wet roads and snow | Implement `IBCSaveable` ("environment", version 1): `WriteSave` returns the record through `FJsonObjectConverter::UStructToJsonObjectString`, `ReadSave` reads it. Round `ForcedSecondsLeft` to 30 s, or the text changes every time |
-| 22 | `BCTrain.cpp` | Trains start again at the first station when the host changes: whoever rode one stands on the track, or falls | `IBCSaveable` for `UBCVehicleSubsystem`: per train place, speed goal, heading, next station, duty. Riders: save car number and offset, place them after the train |
-| 23 | `BCGangSubsystem.cpp` 251 | After a minute's absence your companion follows a friend and no longer obeys you | Keep `FName LeaderCast` in `FMember`, set in `Join`; each second, when a player with that cast is present and is not the leader, give the companion back |
-| 24 | `BCPartyComponent.cpp` 362, 398, `BCMissionRunServer.cpp` `LockViewers` | One number for "cannot be hurt", set by three owners: a scene that ends makes the body of an absent friend vulnerable; a return in the middle of a scene makes you vulnerable in it | `SetDamageTakenScale(FName Source, float)` with a small map, the smallest counts |
-| 25 | `BCWalletComponent` | A room paid for is forgotten after a reconnect | Write `RoomPlace` and `RoomUntil` in `WritePlayer` |
-| 26 | `BCOnlineGameMode.cpp` 931 | Every ten seconds, in one frame: everything to text, compared and compressed once per guest. Guessed at 10 to 30 ms on the host, a hitch for all six | One guest per tick of `Watch`; run `Pack` for `SendSave` and `WriteFile` in `Async(EAsyncExecution::ThreadPool, ...)` on a copy. Measure first |
-| 27 | `BCCounters.cpp` `sell_car`, `paint`, `store` | `FindCar` takes the nearest empty car within 26 m of the door: also your friend's | Name the last driver in the vehicle (`LastDriver` cast id) and refuse with "That is Raymond's" when that player is here |
-| 28 | Alarm bell | `BC.Event.Robbery.Alarm` is raised on the server only, and no sound listens to it yet. When one does, only the host will hear it | Play the bell from `GetRobberies()`: `Alarm` is `Bell` and `bAlarmKnown` |
+| 22 (fixed) | `BCTrain.cpp` | Trains start again at the first station when the host changes: whoever rode one stands on the track, or falls | `IBCSaveable` for `UBCVehicleSubsystem`: per train place, speed goal, heading, next station, duty. Riders: save car number and offset, place them after the train |
+| 23 (fixed) | `BCGangSubsystem.cpp` 251 | After a minute's absence your companion follows a friend and no longer obeys you | Keep `FName LeaderCast` in `FMember`, set in `Join`; each second, when a player with that cast is present and is not the leader, give the companion back |
+| 24 (fixed) | `BCPartyComponent.cpp` 362, 398, `BCMissionRunServer.cpp` `LockViewers` | One number for "cannot be hurt", set by three owners: a scene that ends makes the body of an absent friend vulnerable; a return in the middle of a scene makes you vulnerable in it | `SetDamageTakenScale(FName Source, float)` with a small map, the smallest counts |
+| 25 (fixed) | `BCWalletComponent` | A room paid for is forgotten after a reconnect | Write `RoomPlace` and `RoomUntil` in `WritePlayer` |
+| 26 (fixed) | `BCOnlineGameMode.cpp` 931 | Every ten seconds, in one frame: everything to text, compared and compressed once per guest. Guessed at 10 to 30 ms on the host, a hitch for all six | One guest per tick of `Watch`; run `Pack` for `SendSave` and `WriteFile` in `Async(EAsyncExecution::ThreadPool, ...)` on a copy. Measure first |
+| 27 (fixed) | `BCCounters.cpp` `sell_car`, `paint`, `store` | `FindCar` takes the nearest empty car within 26 m of the door: also your friend's | Name the last driver in the vehicle (`LastDriver` cast id) and refuse with "That is Raymond's" when that player is here |
+| 28 (fixed) | Alarm bell | `BC.Event.Robbery.Alarm` is raised on the server only, and no sound listens to it yet. When one does, only the host will hear it | Play the bell from `GetRobberies()`: `Alarm` is `Bell` and `bAlarmKnown` |
 
 ## The six scenarios
 1. **Joining in the middle of a bank robbery**: works. See 13 for what is missing.

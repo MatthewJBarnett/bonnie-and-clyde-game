@@ -16,6 +16,9 @@ Any `bc/<name>.py` with a `build()` runs; those not named in `ORDER` run last.
 
 **Iris** needs its plugin in `BonnieClyde.uproject` (there) and `SetupIrisSupport(Target);` in the `Build.cs` of each module with replicated structs or arrays. To rule Iris out as the cause of a fault: `net.Iris.UseIrisReplication=0`.
 
+## Test maps
+Any map outside `/Game/Generated/World/` is a test map (`BCTestMap::Is`): modules that need the map data stay away (`ServicesOffOnTestMap` in `DefaultGame.ini`), three cars are parked at the start, nothing is saved. `BC.TestMap.Everything 1` turns that off. `BC.First [players] [ms] [loss]` plays our own characters in the sandbox; see `first-playable.md`. `-BCSkipTitle` skips title and character page.
+
 ## Interface
 - **Input**: `UBCInputSubsystem::Get(this)->GetAction(BCInput::Sprint)`, `SetContextActive(LocalPlayer, BCInput::ContextVehicle, true)`. All actions, contexts and default keys are the table in `BCInputSubsystem.cpp`; no assets. `GetBindings`, `SetKey` (swaps with the action that had the key), `ResetKeys` are for the controls screen; `GetKey` for prompts.
 - **Collision**: channels and profiles in `BCCollision.h`, surfaces in `BCSurface`; both mirror `DefaultEngine.ini`. Physical materials: `/Game/Generated/Materials/Physical/PM_<surface>`.

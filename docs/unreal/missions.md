@@ -17,7 +17,7 @@ Written, not compiled. The data (`missions.json`, `encounters.json`, `collectibl
 `GetMissionView`, `IsMissionDone`, `StartMission`, `SetFlag`, `AddFame`, `AddSympathy`, `IsMissionActor`, `SetEncountersBlocked`. The interface asks the component as an `IBCUIProvider`; the save system as an `IBCSaveable` called `missions`. Events: `Config/Tags/missions.ini`.
 
 ## Playing together
-- Who starts a story mission takes everybody along; a side mission takes friends within 60 m. The others get an invitation. Somebody new in the game joins the story, or work beside them, at once. Two missions can run; only the first may turn the clock and the weather.
+- Who starts a story mission takes everybody along; a side mission takes friends within 60 m. The others get an invitation. Somebody new in the game joins the story, or work beside them, at once. Two missions can run. A mission brings its own weather only when everybody on the server is in it.
 - Any member can meet a goal. `switch` and `setup.character` change the body only when one person plays alone; together the player with that character sees "This part is yours". Characters nobody plays stand in for scenes.
 - A person in the data who is played by a member is that player: no copy is made. If they leave, the computer takes over.
 - Choices: everybody votes. The rest has 15 s after the first vote, 45 s at most. Ties go to whoever began the mission. Scenes and lines are skipped when more than half of the viewers want it.
@@ -25,6 +25,15 @@ Written, not compiled. The data (`missions.json`, `encounters.json`, `collectibl
 - Hostile groups and waves grow by 22% per member above the first. Each member gets the reward x (1 + 0.6 (n - 1)) / n.
 - Money, flags, opinions and things are booked when the mission is passed, so trying again pays nothing twice. In encounters each choice stands also when the crew walks away.
 - Whoever loses the connection is in again when they return with the same character. An empty run waits 75 s.
+
+## Time and dates
+No mission, stage, checkpoint or retry touches the clock or the calendar; `freezeTime` is ignored. Days pass by playing, waiting and resting only.
+- `setup.hour`: the mission can begin within three hours either side. Otherwise the briefing names the hour, and accepting means waiting there. With others on the server all of them are asked (30 s), one no is enough. The very first scene begins at any hour.
+- A chapter that is due at the wrong hour begins when all say "now" (then the time passes), or comes back when its hour has come.
+- `stage.hour`: more than an hour away, the crew votes "Wait" or "Go on now". With other players busy elsewhere it goes on at once at the present hour. A retry does not ask again.
+- `requires.afterDay`: the journal shows the opening day: chapters always, other work a month ahead.
+- `requires.beforeDay` does not end work with Raymond, W.D., Buck or Blanche before the chapter in which they are lost: `IsStillHere` in `BCMissionsComponent.cpp`. New gang missions need the same id prefix or a new row.
+- Beds in hideouts (`BCEconomy`): until morning, for a week, until there is news (`GetNextStoryDay`). Everybody has to lie down; the shortest rest anybody chose counts. It works only once the chapters have `requires.afterDay`.
 
 ## Server and network
 The server decides everything; members' requests are checked for membership, distance, state and number of the question, and limited to 12 a second. No multicasts: phase, stage, members, markers, prompts, counters, timer, line, question, scene and result are replicated properties, so a late joiner has all of it. Lines carry their start time: one that is nearly over is not repeated.
@@ -42,6 +51,8 @@ The shot data gives place, offset, travel and vertical angle. The camera is 24.8
 - `follow.min` below 5: a guide, who waits. Otherwise a tail that may notice you.
 - A minigame lost twice lets the story go on and sets `<mission>_lost_<game>`.
 - An `optional` stage can be skipped by vote and never fails by time.
+- `onFail`, `failGoto`: a lost stage books `onFail` instead of `onDone` and goes on at the label, or with the next stage. The checkpoint moves there. Everybody down still fails. An optional stage that runs out or is voted off counts as lost.
+- "Any crew" lines (third item of a line), `crew` text, `requires.cast`, `setup.limp`: `BCMissionCrew`. The server decides once per line, so all hear the same.
 - Finishing a set of collectibles pays 6 dollars per piece to everybody and sets `set_<name>`.
 
 ## Tuning
@@ -66,5 +77,4 @@ Project Settings, BC Missions (`UBCMissionSettings`): all numbers above, encount
 ## Needs from others
 - BCAI: looks for `clyde bonnie buck blanche wd_jones raymond henry_methvin hamer`; `CommandMove` must reach places on roofs, in cellars and tunnels, or give up.
 - BCCharacter: clips `talk use pickup hands_up sit sleep dance cower crawl run die_back`.
-- BCEconomy: `priceFactor` of a place has no owner yet; missions store it nowhere.
 - Art: a booth, sandbags, haystack, organ and lion cage worthy of close-ups. The script makes plain ones.

@@ -26,14 +26,16 @@ class Net:
         return best
     def split(s, e, k):
         """Node on an edge near point k, never on a bridge; ends are reused when close."""
-        if len(s.water): d = np.array([(np.hypot(*(s.water[:, :2] - p[:2]).T) - s.water[:, 2]).min() for p in e['pts']]); dry = np.nonzero(d > 16)[0]; k = int(dry[np.abs(dry - k).argmin()]) if len(dry) else k
+        if k <= 3: return e['a']
+        if k >= len(e['pts']) - 4: return e['b']
+        if len(s.water): d = np.array([(np.hypot(*(s.water[:, :2] - p[:2]).T) - s.water[:, 2]).min() for p in e['pts']]); dry = np.nonzero(d > 42)[0]; k = int(dry[np.abs(dry - k).argmin()]) if len(dry) else k
         if k <= 3: return e['a']
         if k >= len(e['pts']) - 4: return e['b']
         x, z = e['pts'][k, :2]; n = len(s.nodes); s.nodes.append(dict(x=x, z=z)); f = dict(e); f['pts'] = e['pts'][k:].copy(); f['a'] = n; s.edges.append(f); e['pts'] = e['pts'][:k + 1].copy(); e['b'] = n; return n
 
 def streets(net):
     for t, S in geo.STREETS.items():
-        V = S['v']; Hh = S['h']; rng = np.random.default_rng(len(t) * 131)
+        V = S['v']; Hh = S['h']
         for hz, L, O in ((0, V, Hh), (1, Hh, V)):
             for name, c, a, b, cls in L:
                 cuts = {a, b} | {o[1] for o in O if min(a, b) - 3 <= o[1] <= max(a, b) + 3 and o[2] - 3 <= c <= o[3] + 3}; cuts = sorted(cuts); cuts = [q for i, q in enumerate(cuts) if i == 0 or q - cuts[i - 1] > 4]
@@ -97,7 +99,7 @@ def build(H, rv, log):
         q = geo.VIA_TOWN.get(q, q); q = in_town(q) or q
         if q in geo.STREETS: return [(gt, q) for gt in geo.GATES[q]]
         return [(acc[q], None)]
-    links = [tuple(l) for l in geo.WORLD['roads']] + list(geo.EXTRA_LINKS) + [(a, b, k) for a, b, k in geo.EXITS]; rank = dict(highway=0, road=1, dirt=2); links = sorted(links, key=lambda l: rank[l[2]]); used = {}
+    links = [tuple(l) for l in geo.WORLD['roads'] if tuple(l[:2]) not in geo.COVERED_LINKS] + list(geo.EXTRA_LINKS) + [(a, b, k) for a, b, k in geo.EXITS]; rank = dict(highway=0, road=1, dirt=2); links = sorted(links, key=lambda l: rank[l[2]]); used = {}
     for a, b, kind in links:
         ea, eb = ends(a), ends(b); via = geo.VIA.get((a, b)) or (geo.VIA.get((b, a)) or [])[::-1]; mid0 = via[0] if via else np.mean([e[0] for e in eb], 0); mid1 = via[-1] if via else np.mean([e[0] for e in ea], 0)
         pick = lambda E, m, o: min(E, key=lambda e: np.hypot(e[0][0] - m[0], e[0][1] - m[1]) + 25 * used.get(tuple(e[0]), 0))[0]; pa, pb = pick(ea, mid0, 0), pick(eb, mid1, 0)
@@ -186,7 +188,7 @@ def crossings_of(pts, rv, extra=4):
     return out
 
 def elevate(H, net, rail, rv, log):
-    bridges = []; nr = 0; ch = []; keys = list(rail); joint = {}
+    bridges = []; nr = 0; ch = []; keys = list(rail)
     for id in keys:                                                       # railways first: gentle grades
         r = rail[id]; a = nr; b = nr + 1; nr += 2; pin = {}
         for i, j, rr, lev, hw in crossings_of(r['pts'], rv, 6):

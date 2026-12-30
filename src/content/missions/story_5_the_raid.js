@@ -65,8 +65,15 @@ mission(C,'st_26_the_door','That Door','16 January 1934','st_25_inner_tube',{
   use('@raid_ford','Lean on the horn','They cannot see the road. Let them hear it',{hold:8,teleport:R('eastham_culvert',-52,3),say:`bonnie: Come on. Come on. Come ON, you sons of-
    raymond: BONNIE! Keep blowing! Where ARE you?`}),
   swap('clyde'),
-  talk(`raymond: Four of us. And this is Henry.
-   henry_methvin: Sir.
+  talk(`raymond: Four of us! Go! There was a fifth, he went down in the ditch. LEAVE him, he's nobody!
+   Voice in the fog: Hey! HEY! I can't see the horn! Which way's the HORN?
+   clyde: ...Bonnie. Keep blowing it.`),
+  st('rescue',{key:'henry_methvin',at:R('eastham_culvert',-52,3),timeLimit:100,checkpoint:true,music:'shootout',objective:'Go back into the fog for a voice. The horn is your only way home',failMessage:'The fog closed, and nobody ever learned his name.',spawn:[HENRY(R('eastham_culvert',22,8),{behavior:'cower'}),ped('fogman','guard',R('eastham_culvert',44,5),{count:3,spread:12,name:'Mounted guard',weapon:'shotgun',behavior:'hostile'})],say:`clyde: Keep talking, boy! Don't stop talking!
+   henry_methvin: What'll I SAY?
+   clyde: Anything! Say your prayers!
+   henry_methvin: I only know the one for supper!`}),
+  talk(`clyde: Come on. Up. Mind the wire.
+   henry_methvin: You came back. Sir. You came BACK.
    clyde: I can't carry five.
    Mace Kittredge: Nobody said five! It was to be Raymond and nobody!
    henry_methvin: I can ride in the trunk, Mr. Barrow. I don't mind it. I've been in worse.`),
@@ -103,13 +110,34 @@ mission(C,'st_27_shares','Shares','27 February 1934','st_26_the_door',{
   st('photograph',{at:I('kilgore_bank',0,-5),objective:'The vault, the guard, the back door. Six tables in your head'}),
   talk(`rusk: Little lady, that vault door's older than I am and it closes about as well. I told 'em. I got four thousand dollars of payroll in there and a hinge a child could kick.
    bonnie: Isn't that a worry.`,{with:'rusk'}),
-  swap('clyde',{hour:12,checkpoint:true}),
+  pick('Two ways to use what she has in her head.',[
+   ['hinge','"Henry kicks the hinge. Four minutes, and very loud."','loud',{st_kilgore_loud:true}],
+   ['quiet','"Leave the guard to me. Ten minutes, and nobody ever raises his voice."','quiet',{st_kilgore_quiet:true}]]),
+  label('quiet'),
+  use('@bguard','Drop your purse','Noon. Tip out two dollars in nickels, all over the marble, at the feet of the guard',{hold:3,hour:12,checkpoint:true,music:'tension',say:`bguard: Allow me, miss.
+   bonnie: Oh, you're a lamb. There's some gone under the bench. There's one gone under YOU.`}),
+  swap('clyde'),
+  st('sneak',{at:I('kilgore_bank',0,-5),detectors:['teller'],radius:3,objective:'Along the wall, behind the counter and in at the vault, while everybody is looking for nickels',failIf:[{detected:true}],failGoto:'drawers',say:`henry_methvin: That lady's found eleven of them, Mr. Barrow.
+   clyde: Good for her. Walk.`}),
+  st('minigame',{game:'safecrack',opts:{difficulty:2},objective:'The hinge a child could kick. Do not kick it. Ease it',onDone:{money:600}}),
+  talk(`teller: Is somebody... Sir? Sir, you can't be behind the-
+   clyde: Just leaving.
+   raymond: Tell them who it was! Go on! Raymond HAMILTON! H, A, M-
+   clyde: Raymond.
+   raymond: Nobody'd have KNOWN!`),
+  jump('street'),
+  label('loud'),swap('clyde',{hour:12,checkpoint:true}),
   use(B('kilgore_bank',5,4),'Cut the telephone wire','Bonnie says the line comes down the back wall',{hold:2}),
-  st('rob',{at:'kilgore_bank',min:600,objective:'Four minutes, by the clock over the door',timeLimit:240,music:'shootout',say:`raymond: Nobody gets hurt, folks! It's not YOUR money! ...Is it anybody's money?
+  label('drawers'),
+  st('rob',{at:'kilgore_bank',min:600,objective:'Now it is a robbery. Four minutes, by the clock over the door',timeLimit:240,music:'shootout',onFail:{flags:{st_overstayed:true},heat:3},say:`raymond: Nobody gets hurt, folks! It's not YOUR money! ...Is it anybody's money?
    henry_methvin: That lady's crying, Mr. Barrow.
    clyde: Give her back her purse, Henry.`}),
-  st('enter',{vehicle:'bank_ford',objective:'Out! Bonnie has the engine running'}),
-  st('lose',{key:'oil_cops',distance:200,objective:'Through the derricks. Mind the pipes',music:'chase',spawn:[parked('oil_cops','ford_police','kilgore_bank',-40,{driver:'oil_cop'}),ped('oil_cop','deputy',R('kilgore_bank',-42,4),{behavior:'drive',faction:'police'})]}),
+  label('street'),
+  st('enter',{vehicle:'bank_ford',objective:'Out! Bonnie has the engine running',onDone:{places:{kilgore_bank:{guarded:true}},opinions:{jack_rusk:-4}}}),
+  st('lose',{key:'oil_cops',distance:200,heat:2,objective:'Through the derricks. Mind the pipes. Watch the road, and watch the mirror',music:'chase',spawn:[parked('oil_cops','ford_police','kilgore_bank',-40,{driver:'oil_cop'}),ped('oil_cop','deputy',R('kilgore_bank',-42,4),{behavior:'drive',faction:'police'})],say:`raymond: Two for them, one for me- I'm COUNTING, that's all! It helps me to count!
+   bonnie: You've got one hand on the bag and one in your coat, Raymond.
+   raymond: It's COLD!
+   clyde: Nobody touch that mirror.`}),
   st('escape',{heatBelow:1,objective:'Lose them'}),
   cut('',[shot('white_rock',[-9,1.8,13],'@clyde',4,`clyde: Nobody move the mirror. I had it just right.`,{fov:36}),
    shot('@raymond',[.7,1.5,1.4],'@raymond',5,`clyde: Six hundred dollars, Raymond. It went into your coat about a mile past the pumping station.
@@ -120,16 +148,20 @@ mission(C,'st_27_shares','Shares','27 February 1934','st_26_the_door',{
   label('hard'),st('minigame',{game:'arm_wrestle',opts:{opponent:'Raymond',difficulty:2,brawl:true},objective:'He swings first'}),
   talk(`raymond: You think you're a general! You're a chicken thief with a machine gun!
    clyde: And you're a boy in a hat. Go on home, Raymond.
-   raymond: You'll be reading about me!
-   clyde: I expect I will.`),jump('gone'),
+raymond: You'll be reading about me!
+   clyde: I expect I will.
+   mary2: I've telephoned, Ray. From the boathouse. I told them which lake.
+   raymond: ...MARY! I'm still STANDING here!`),
+  st('escape',{heatBelow:1,heat:2,objective:'Every car in Dallas County is on its way to White Rock Lake. Round the water and out',music:'chase',onDone:{places:{white_rock:{guarded:true}}}}),jump('gone'),
   label('soft'),talk(`raymond: That's it? You're not going to hit me?
    clyde: I got you out. I said I would and I did. I don't owe you anything now, and it feels fine.
-   raymond: ...I'd have come for you, you know.
+   raymond: ...Go out by the east road. Mary's been in that boathouse a long while, and there's a telephone in it.
+   raymond: I'd have come for you, you know.
    clyde: No you wouldn't.
    raymond: No. But I'd have felt terrible.`),
+  st('steal',{vehicle:'ray_car',objective:'He has no car. Find him one, and make it a silly one, or he will never go',spawn:[parked('ray_car','buick_roadster','dallas_mansion',12,{locked:true})]}),
+  st('deliver',{vehicle:'ray_car',at:R('dallas_garage',10,3),objective:'Leave it for him on Commerce Street, with a tank of gasoline'}),
   label('gone'),
-  st('steal',{vehicle:'ray_car',objective:'Raymond needs a car to leave in. Find him one, or he will never go',spawn:[parked('ray_car','buick_roadster','dallas_mansion',12,{locked:true})]}),
-  st('deliver',{vehicle:'ray_car',at:R('dallas_garage',10,3),objective:'Leave it for him on Commerce Street'}),
   talk(`henry_methvin: Am I in or out, sir?
    bonnie: You're in, Henry. God help you. Eat something.
    henry_methvin: My daddy's got a place in Louisiana. Nobody ever goes there. You could rest.`)],
@@ -158,9 +190,12 @@ mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
    clyde: How'd he know about the rabbit?
    henry_methvin: What's it say on the back?
    bonnie: "They always go home."`),
-  st('follow',{key:'gray_ford',path:way('cattle_ranch','red_river_bridge',[.2,.4,.6,.8,.95]),min:40,max:170,objective:'That is his car on the ridge road. Now you follow him for once',inVehicle:true,music:'tension',spawn:[carOn('gray_ford','ford_v8_sedan','cattle_ranch','red_river_bridge',.12,{color:0x6d7072,driver:'hamer_d'}),ped('hamer_d','hamer',on('cattle_ranch','red_river_bridge',.1),{name:'Frank Hamer',faction:'civilian',behavior:'drive',essential:true})],failIf:[{distance:{key:'gray_ford',m:420}}]}),
+  st('follow',{key:'gray_ford',path:way('cattle_ranch','red_river_bridge',[.2,.4,.6,.8,.95]),min:40,max:170,objective:'That is his car on the ridge road. Now you follow him for once',inVehicle:true,music:'tension',onFail:{flags:{st_hamer_knew:true}},spawn:[carOn('gray_ford','ford_v8_sedan','cattle_ranch','red_river_bridge',.12,{color:0x6d7072,driver:'hamer_d'}),ped('hamer_d','hamer',on('cattle_ranch','red_river_bridge',.1),{name:'Frank Hamer',faction:'civilian',behavior:'drive',essential:true})]}),
   st('sneak',{at:R('red_river_bridge',-14,3),detectors:['hamer_w'],objective:'He has stopped to look at the wreck of your Ford. Get to his car',spawn:[ped('hamer_w','hamer',F('red_river_bridge',4,18),{name:'Frank Hamer',faction:'civilian',behavior:'idle',essential:true}),thing('file','road_map',R('red_river_bridge',-14,2),'A map with a circle drawn on it')],checkpoint:true}),
   st('collect',{keys:['file'],objective:'Look at what is on the seat'}),
+  ...branch([['st_hamer_knew',talk(`henry_methvin: The door was open, Mr. Barrow. He'd rolled the window down for us.
+   clyde: He knew we were behind him.
+   bonnie: Then he WANTS us to look at it. Oh, I don't like him, Clyde. I don't like how polite he is.`)]]),
   talk(`clyde: It's a circle. Dallas, Joplin, Louisiana. Every date we ever went through. He's got it going round like a clock.
    bonnie: Then he knows where the hand's going next.
    clyde: Unless somebody moves the clock.`),
@@ -202,7 +237,9 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
   st('buy',{item:'flowers',count:1,at:'grapevine_store',objective:'Lilies for Mama. There is a new name over the shop door at Grapevine',spawn:[ped('mrs_priddy','woman_town',I('grapevine_store',0,-2),{name:'Mrs. Priddy',behavior:'work',essential:true})]}),
   ...branch([['st_went_in',talk(`clyde: I'll stop in the car.
    bonnie: She hasn't got her glasses, honey. She won't know you.
-   clyde: I'd know her.`)]],[talk(`clyde: I'll stop in the car. I stopped in the car last time.`)]),
+   clyde: I'd know her.`)],['st_touched_horn',talk(`clyde: I'll stop in the car. I stopped in the car last time.
+   bonnie: You've got your hand on the wheel like it's hot.
+   clyde: I'm only keeping it off the horn.`)]],[talk(`clyde: I'll stop in the car. I stopped in the car last time.`)]),
   talk(`mrs_priddy: I kept it on, with Mr. Hobbs to lift things. Walter would have. That's fifteen cents.
    bonnie: They're lovely.
    mrs_priddy: They're for the living. I tell everybody that. You look tired, dear. Have you far to go?`,{with:'mrs_priddy'}),

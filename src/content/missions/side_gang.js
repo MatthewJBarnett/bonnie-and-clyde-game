@@ -8,12 +8,15 @@
 //  gang_otis_free gang_sutter_book                         Otis Lamb, and the warden's list of informers
 //  gang_letter_read gang_vail_fooled                       the tabernacle at Boise City
 //  gang_last_dance gang_ray_kept gang_ray_gone gang_saw_hamer gang_henry_asked gang_henry_wrote
+//  gang_mama_heard gang_dunning_cat                        W.D. walked behind his mother, all the way home
+//  gang_blanche_screamed gang_tablecloth                   what Blanche did with the word "hysterical"
+//  gang_porch gang_hamer_nod                               the picture from the farmer's porch; Hamer has seen the car, and does not hurry
 //  loyal_wd_jones loyal_buck loyal_blanche loyal_raymond loyal_henry_methvin
 // Positions are taken in the frame of each building (right, out to the street) through the story kit, so they follow the lots and roads of the live map.
 // Hints for the runner: level ('cellar'|'drain'|'tunnel'|'back'|'top') is the floor meant; snap:'road' is a point on the carriageway; quest:true keeps a
 // story object out of the inventory. Spawning a key that already exists moves that actor: it never makes a second one.
 import {LOC} from '../../data/locations.js';
-import {F as front,I as middle,B as behind,R as onRoad,RH as roadHeading,withCrew} from './_story_kit.js';
+import {F as front,I as middle,B as behind,R as onRoad,RH as roadHeading,withCrew,L} from './_story_kit.js';
 
 const YARD=new Set(['camp','mine','house','roadside','ranch','ruin','cave']); // open ground: measured from the middle of the lot
 const cap=(v,m)=>Math.max(-m,Math.min(m,v));
@@ -30,6 +33,7 @@ const road=(loc,d,side=0)=>onRoad(loc,d,side);
 const talk=(lines,more)=>({type:'dialogue',lines,...more});
 const label=name=>({type:'label',name});
 const jump=(to,flag)=>flag?{type:'jump',to,if:{flag}}:{type:'jump',to};
+const tail=(key,preset,name,loc,d,more)=>ped(key,preset,name,onRoad(loc,d,4),'idle',more);
 const medal=(id,text,test)=>({id,text,test});
 const quick=(min)=>medal('quick',`Finish inside ${min} minutes`,`time<${min*60}`);
 const clean=medal('clean','Nobody is killed','noKills');
@@ -151,10 +155,28 @@ export default withCrew([
     ['bonnie','W.D.',{any:true}],
     ['moses','I have been sweeping this same floor for two hours so I could watch that alley. I am a barber. I hear things. I would prefer not to hear a shot.'],
    ],{with:'moses',spawn:[who('moses',inside('dallas_barber',2,-2),'work'),who('sol',inside('dallas_pawn',2,-4),'sit'),who('dunning',inside('dallas_pawn',-2,2),'sit',{weapon:'revolver',faction:'police'})]}),
+  { type:'choice', prompt:'Sol Adler, a sergeant and a coffee pot are sitting on top of W.D. How do you get to him?', options:[
+    {id:'hatch',text:'By the alley and the coal hatch, the way he went',goto:'hatch'},
+    {id:'shop',text:'By the front door, with something to pawn and an honest face',goto:'shop'} ]},
+  label('hatch'),
    { type:'sneak', at:near('dallas_pawn',4,-14), detectors:['dunning','sol','beat'], checkpoint:true, objective:"Reach the coal hatch in the alley behind Sol Adler's pawn shop",
      spawn:[ped('beat','deputy','Beat patrolman',near('dallas_pawn',-8,-14),'wander',{weapon:'revolver',faction:'police'})],
      say:[['moses','Mind the third ash can. It talks.']] },
    { type:'minigame', game:'lockpick', opts:{difficulty:2,at:near('dallas_pawn',4,-14)}, objective:'Pick the padlock on the coal hatch, quietly' },
+  jump('below'),
+  label('shop'),
+  { type:'goto', at:'dallas_pawn', radius:6, onFoot:true, checkpoint:true, objective:"Go in at the front of Sol Adler's shop, and be a customer",
+    spawn:[ped('beat','deputy','Beat patrolman',near('dallas_pawn',-8,-14),'wander',{weapon:'revolver',faction:'police'})] },
+  talk(L(`sol: We are closed. What have you got?
+clyde: A watch. It was my uncle's.
+> any
+> dillinger: A watch. A fellow gave it to me. He didn't know he did.
+sol: This is a very bad watch. Your uncle should be ashamed. Walt, don't look at my board, I know where the pieces are.
+> any: This is a very bad watch. Somebody ought to be ashamed. Walt, don't look at my board, I know where the pieces are.
+dunning: I was looking at the customer.
+sol: He is a strong young man, and my stove is going out. You. The coal is in the cellar, the stairs are there. Take your time. It is very dark, and I would not want anybody to be frightened.
+> any: And my stove is going out. You look strong. The coal is in the cellar, the stairs are there. Take your time. It is very dark, and I would not want anybody to be frightened.`),{with:'sol'}),
+  label('below'),
    { type:'goto', at:cellar('dallas_pawn',0,3), radius:5, onFoot:true, stealth:true, objective:'Climb down into the cellar',
      spawn:[ped('wd_jones','wd_jones','W.D. Jones',cellar('dallas_pawn',-2,-2),'cower',{faction:'gang',essential:true})] },
    talk([
@@ -166,15 +188,39 @@ export default withCrew([
     ['wd_jones','I know it. I just wanted to see it wasn\'t here.'],
    ],{with:'wd_jones'}),
    { type:'interact', at:cellar('dallas_pawn',3,-3), prompt:"Look up Jones in Sol's ledger", hold:3, checkpoint:true, objective:"Search the shelves for Sol's old ledgers" },
-   talk([
+  talk([
     ['bonnie','"December, 1923. Jones, Mrs. One silver watch, not running. Loan, six dollars."',{any:true,st_clair:'Here. "December, 1923. Jones, Mrs. One silver watch, not running. Loan, six dollars." He writes a fair hand.'}],
     ['bonnie','"January. Five cents. February. Five cents." Oh, Clyde. It goes on. There\'s one every month.',{any:'"January. Five cents. February. Five cents." It goes on. There\'s one every month.',bonnie:'"January. Five cents. February. Five cents." Oh, {other}. It goes on. There\'s one every month.',st_clair:'"January. Five cents. February. Five cents." It goes on down the page. One every month. I took pennies off people for ten years. I never saw a column like that.'}],
     ['clyde','How many?',{any:true,floyd:'How many of them is there?',if:{party:2}}],
-    ['bonnie','A hundred and eight. She\'s been walking across that viaduct for nine years with a nickel in her glove.',{any:true}],
+   ['bonnie','A hundred and seven. She\'s been walking across that viaduct for nine years with a nickel in her glove.',{any:true}],
     ['wd_jones','She told me she went to see a lady about sewing.'],
-    ['bonnie','She owes him sixty cents. And the watch is right here behind the book, wrapped up. He has it running.',{any:true,st_clair:'She owes him sixty cents. And here\'s the watch behind the book, wrapped in flannel. He\'s had it mended.'}],
-   ],{with:'wd_jones'}),
-   { type:'choice', prompt:'Twelve nickels are left to pay. Upstairs, the sergeant asks for another cup.', options:[
+  ],{with:'wd_jones'}),
+  { type:'survive', seconds:44, checkpoint:true, music:null, weather:'rain', objective:'The shop bell. Somebody has come in, over your heads. Keep still, and keep W.D. still', failIf:[{distance:{key:'wd_jones',m:9}}],
+    spawn:[ped('mama','woman_town','Mrs. Jones',inside('dallas_pawn',0,0),'idle',{essential:true})],
+    say:L(`sol: Mrs. Jones! In this rain. The month has four Tuesdays, you could pick a dry one.
+mama: I said the last Tuesday, Mr. Adler.
+wd_jones: (Whispers.) That's Mama. That's my mama up there.
+sol: Sit. Get warm. Walt will move his feet.
+mama: I will stand, thank you. I am wet, and it is a clean chair. There.
+sol: Five cents. A hundred and eight.
+mama: I can count, Mr. Adler. It gets lighter to carry, every time. Good night to you both.`) },
+  { type:'sneak', at:cellar('dallas_pawn',-4,4), radius:2.5, detectors:['dunning'], timeLimit:24, checkpoint:true, music:'tension', objective:'The sergeant is coming down for the coal. Get W.D. behind the heap', failIf:[{detected:true}], onFail:{flags:{gang_dunning_cat:true}},
+    spawn:[who('dunning',cellar('dallas_pawn',4,-1),'wander',{weapon:'revolver',faction:'police'})],
+    say:[['dunning','(On the stairs.) That lady has no soles on her shoes, Sol. I could hear it.']] },
+  jump('cat','gang_dunning_cat'),
+  jump('ours'),
+  label('cat'),
+  talk(L(`dunning: ...
+sol: (From above.) Walt? Did you find the coal?
+dunning: I found a cat, Sol.
+sol: I have no cat.
+dunning: Then I did not find one.
+dunning: Son. That was four miles, there and back, with a nickel. I would think about that, if I were a cat.`),{with:'dunning',spawn:[who('dunning',cellar('dallas_pawn',1,1),'idle',{weapon:'revolver',faction:'civilian'})]}),
+  label('ours'),
+  talk([
+   ['bonnie','She owes him sixty cents. And the watch is right here behind the book, wrapped up. He has it running.',{any:true,st_clair:'She owes him sixty cents. And here\'s the watch behind the book, wrapped in flannel. He\'s had it mended.'}],
+  ],{with:'wd_jones',spawn:[who('dunning',inside('dallas_pawn',-2,2),'sit',{weapon:'revolver',faction:'police'})]}),
+   { type:'choice', prompt:'Twelve nickels are left to pay. Upstairs, the sergeant has gone back to his coffee.', options:[
      {id:'leave',text:'Put sixty cents in the ledger and leave the watch for his mother to collect.',goto:'leave',effects:{flags:{gang_wd_paid:true},money:-1,sympathy:4}},
      {id:'front',text:'Send W.D. up the stairs to pay it himself, like a customer.',goto:'front',effects:{flags:{gang_wd_paid:true},money:-1,sympathy:4}},
      {id:'take',text:'It is his father\'s watch. Take it and go.',goto:'take',effects:{flags:{gang_wd_took:true},sympathy:-2}} ]},
@@ -189,7 +235,7 @@ export default withCrew([
    talk([
     ['sol','We are closed. Also, I have only the one staircase, and nobody went down it.'],
     ['wd_jones','I come to pay on a watch, sir. Jones. Sixty cents.'],
-    ['sol','Jones. You have her chin. You know, five years ago I told her, take it, Mrs. Jones, enough. She would not speak to me for a month. She said it was a debt, not a favor.'],
+    ['sol','Jones. You have her chin. She went out by that door two minutes ago. You know, five years ago I told her, take it, Mrs. Jones, enough. She would not speak to me for a month. She said it was a debt, not a favor.'],
     ['dunning','Evening, Mr. Barrow. I thought that was your hat.',{any:'Evening, {name}. I thought that was your hat.'}],
     ['clyde','Sergeant.',{any:true,dillinger:'Sergeant. Nice night for it.'}],
     ['dunning','I am off duty and I have half a cup of coffee. I am a slow drinker. I would say four minutes. After that I will notice I am a policeman.'],
@@ -202,14 +248,31 @@ export default withCrew([
    { type:'lose', key:'beat', distance:90, checkpoint:true, heat:1, music:'chase', objective:'The hatch slammed. Shake off the patrolman', failIf:dies('wd_jones'),
      say:[['wd_jones','It\'s ticking, Mr. Clyde. I can feel it ticking.',{any:'It\'s ticking, {name}. I can feel it ticking.'}]] },
 
-   label('drain'),
-   { type:'escort', key:'wd_jones', at:drain('hoover_camp',46,-24), checkpoint:true, objective:'Bring W.D. to the river. The storm drain comes out below the Hooverville', failIf:dies('wd_jones'),
+  label('drain'),
+  { type:'escort', key:'wd_jones', at:onRoad('barrow_station',40,3), checkpoint:true, music:null, objective:'W.D. wants to catch up with her. She will be over the viaduct by now', failIf:dies('wd_jones'),
      say:[['wd_jones','You reckon a man can be from under a bridge?'],['bonnie','A man can be from anywhere. It\'s where he gets to.',{any:true,floyd:'You can be from anyplace, son. I\'m from a ditch in Georgia, if you go back.'}],['wd_jones','We haven\'t got to anywhere yet.'],['clyde','Watch your feet, Deacon.',{any:true}]] },
-   { type:'escort', key:'wd_jones', at:'wd_camp', checkpoint:true, objective:"Take W.D. to his mother's lamp at the Trinity River Camp",
-     spawn:[ped('mama','woman_town','Mrs. Jones',near('wd_camp',6,-5),'sit',{essential:true})] },
-   jump('mama_took','gang_wd_took'),
+  { type:'follow', key:'mama', path:[onRoad('barrow_station',-30,4),near('wd_camp',24,14),near('wd_camp',6,-5)], min:6, max:48, checkpoint:true, weather:'rain', objective:'She will not take a ride from anybody. Walk behind her, the way she has walked it for nine years', onFail:{flags:{gang_mama_heard:true}},
+    spawn:[tail('mama','woman_town','Mrs. Jones','barrow_station',14,{essential:true})],
+    say:L(`wd_jones: She told me she got a ride.
+clyde: How far is it?
+> any
+wd_jones: Two miles there. I never thought about the back.
+bonnie: Four miles, a hundred and eight times. That's Oklahoma City and back, W.D. On foot.
+> any
+wd_jones: For a watch that don't run.
+clyde: It runs now.
+> any
+wd_jones: I keep going to carry something for her. She isn't carrying anything.`) },
+  jump('heard','gang_mama_heard'),
+  jump('lamp'),
+  label('heard'),
+  talk(L(`mama: I can hear you, W.D. You drag the left one. You have since you were three.
+mama: Come up here and walk beside me like a person. Your friends may come too. They walk like people who owe money.`),{with:'mama'}),
+  { type:'escort', key:'mama', at:near('wd_camp',6,-5), objective:'Walk her home' },
+  label('lamp'),
+  jump('mama_took','gang_wd_took'),
    talk([
-    ['mama','Mr. Adler sent a boy running. He says come Friday and bring no nickel. What did you do, W.D.?'],
+    ['mama','Mr. Adler\'s boy ran past me on the bridge. He says come Friday and bring no nickel. What did you do, W.D.?'],
     ['wd_jones','Nothing, Mama. Somebody paid it.'],
     ['mama','Then somebody has robbed me of the last twelve. I had wanted to put them down myself.'],
     ['mama','Come here. You have coal to the ears. You can wear it Sundays. You wind it at night and you do not overwind it.'],
@@ -429,7 +492,10 @@ export default withCrew([
    { type:'sneak', at:near('joplin_hideout',-19,-3), detectors:['post'], checkpoint:true, objective:'Slip round to the back step without being seen' },
    { type:'interact', at:near('joplin_hideout',-20,-4), prompt:'Pick up the little red collar', hold:2, objective:'Look around the back step',
      say:[['blanche','It\'s not broken. Somebody unbuckled it. You don\'t unbuckle a dead dog.']] },
-   jump('maddox','gang_maddox_square'),
+  { type:'interact', key:'gawker_0', prompt:'"How much for the tablecloth?"', hold:1, optional:true, timeLimit:60, objective:"One of the sightseers is selling Blanche's good tablecloth", onDone:{flags:{gang_tablecloth:true},money:-1}, onFail:{flags:{gang_no_tablecloth:true}},
+    say:L(`gawker_0: One dollar, lady. Off the bandits' own table. See that? Genuine forty-five.
+blanche: That's a cigarette. That's my husband, and a pair of eights. Give it here.`) },
+  jump('maddox','gang_maddox_square'),
    { type:'sneak', at:inside('joplin_police',2,4), detectors:['desk','night'], checkpoint:true, objective:'Get into the evidence room at the Joplin Police Station',
      spawn:[ped('desk','deputy','Desk sergeant',inside('joplin_police',-3,-3),'sit',{weapon:'revolver',faction:'police'}),ped('night','deputy','Night officer',near('joplin_police',18,6),'wander',{weapon:'revolver',faction:'police'})] },
    { type:'interact', at:inside('joplin_police',3,5), prompt:'Read the evidence cards', hold:3, objective:'Find the card for the garage apartment',
@@ -455,6 +521,13 @@ export default withCrew([
     ['ada','I know he does. We\'re on the Book of Ruth.'],
     ['bonnie','Blanche. He\'s heard you. He\'s scratching at the door.',{any:true}],
    ],{with:'ada'}),
+  jump('cloth','gang_tablecloth'),
+  jump('door'),
+  label('cloth'),
+  talk(L(`ada: That's my tablecloth you're holding. No. It's yours. It was on my table.
+blanche: It's for you. I ironed it on my knee. There's a burn in it.
+ada: ...I had a dish that stood on that burn.`),{with:'ada'}),
+  label('door'),
    { type:'choice', prompt:'He is on the other side of the door. So is Mrs. Pruitt.', options:[
      {id:'take',text:'He is Blanche\'s dog. Ask Mrs. Pruitt to open the door.',goto:'take',effects:{flags:{gang_dog_home:true},sympathy:-1}},
      {id:'leave',text:'Pass the collar under the door, and go.',goto:'leave',effects:{flags:{gang_dog_ada:true},sympathy:3}},
@@ -476,21 +549,50 @@ export default withCrew([
     ['blanche','The movie magazines. Do the voices.'],
    ],{with:'ada',checkpoint:true}),
    label('road'),
-   talk([
+  { type:'dialogue', lines:[
     ['clyde','Man in the brown Ford. He\'s been reading the same newspaper since we parked, and it\'s dark.',{any:true,dillinger:'Fellow in the brown Ford. Same page of the same paper since we parked, and it\'s dark out.'}],
     ['blanche','He followed me. Everybody knew I\'d come back for the dog. Everybody but you three.',{any:'He followed me. Everybody knew I\'d come back for the dog. Everybody but you.'}],
     ['slocum','Mrs. Barrow! Vern Slocum. There\'s a man in Kansas City paying two hundred dollars for you, and he said you\'d be the easy one!'],
-   ],{with:'blanche'}),
-   jump('old_friend','gang_met_slocum'),
+  ], spawn:[ped('slocum','drifter','Vern Slocum',near('platte_doctor',12,2),'idle',{weapon:'rifle',faction:'criminal',essential:true}),ped('corner','deputy','Joplin officer',near('platte_doctor',34,2),'guard',{count:2,spread:3,weapon:'revolver',faction:'police'})]},
+  { type:'choice', prompt:'Slocum has a rifle under his newspaper. There are two policemen on the corner. Blanche is looking at them, and then at Slocum, and breathing in.', checkpoint:true, options:[
+    {id:'scream',text:'"Hold my purse," says Blanche.',goto:'scream',effects:{flags:{gang_blanche_screamed:true}}},
+    {id:'run',text:'Get her to the car, quick',goto:'run'} ]},
+  label('scream'),
+  talk(L(`blanche: HELP! POLICE! Oh, help! He's got a GUN! He says he's CLYDE BARROW!
+slocum: What? No! No, I'm not him, I'm... ma'am! I COLLECT them!
+corner_0: Drop it, Barrow! Drop it! Hands up!
+clyde: ...He doesn't look a thing like me.
+> any: He doesn't look a thing like him.
+blanche: Hush. I'm hysterical.`)),
+  { type:'sneak', at:road('platte_doctor',-46), radius:7, detectors:['corner_0','corner_1'], timeLimit:70, checkpoint:true, music:'tension', objective:'All the police on Main Street are sitting on Vern Slocum. Walk away. Do not run, and do not look pleased', failIf:[{detected:true}], onFail:{flags:{gang_blanche_chased:true},heat:1.5} },
+  jump('hot','gang_blanche_chased'),
+  { type:'enter', vehicle:'any', objective:'Get to a car' },
+  jump('diner'),
+  label('hot'),
+  { type:'escape', heatBelow:1, checkpoint:true, music:'chase', objective:'One of them has counted again. Lose the Joplin police', say:L(`corner_1: Sarge! If that's Barrow, who's THAT?`) },
+  jump('diner'),
+  label('run'),
+  jump('old_friend','gang_met_slocum'),
    jump('drive'),
    label('old_friend'),
    talk([['slocum','And Barrow! I owe you for April! I had six badges made!',{any:'And you! I owe you for April! I had six badges made!'}],['clyde','You\'re holding up traffic, Vern.',{any:true}]],{with:'blanche'}),
    label('drive'),
-   { type:'enter', vehicle:'any', objective:'Get to a car', music:'chase' },
+  { type:'enter', vehicle:'any', objective:'Get to a car', music:'chase', spawn:[ped('slocum','drifter','Vern Slocum',near('platte_doctor',26,2),'drive',{weapon:'rifle',faction:'criminal'}),car('slocum_car','ford_v8_sedan','platte_doctor',45,{color:'#54483a',driver:'slocum'})] },
    { type:'lose', key:'slocum_car', distance:220, checkpoint:true, objective:'Lose the bounty man on the Joplin hills',
      say:[['clyde','Blanche, get your head down.',{any:true}],['blanche','I won\'t. Left, Clyde. LEFT. There\'s a coal wagon across the bottom of this one, I used to walk him here.',{any:'I won\'t. Left, {other}. LEFT. There\'s a coal wagon across the bottom of this one, I used to walk him here.'}],['bonnie','She\'s good at this.',{any:true,nelson:'Who taught HER? She\'s good!'}],['blanche','The easy one! Did you hear him?']] },
+  label('diner'),
    { type:'goto', at:'drive_diner', radius:16, objective:'Drive back to the Sixty-Six Diner' },
-   jump('withdog','gang_dog_home'),
+  jump('loud','gang_blanche_screamed'),
+  jump('who'),
+  label('loud'),
+  talk(L(`clyde: I've been shot at in six states, and I was never that scared.
+> any: I have been shot at in a good many places, and I was never that scared.
+blanche: They wrote that I screamed. So I thought, well, they have paid for it. They may as well hear it.
+bonnie: Where did you learn to do that?
+> any
+blanche: Calling the dog.`),{with:'blanche'}),
+  label('who'),
+  jump('withdog','gang_dog_home'),
    talk([
     ['blanche','He knew my voice. That\'s all I wanted, was if he knew my voice.'],
     ['bonnie','You want a piece of pie, honey?',{any:true,floyd:'You want a piece of pie? I generally find it helps some.'}],
@@ -541,9 +643,10 @@ export default withCrew([
      {id:'quiet',text:'Finish the supper. Then walk him into the storm drain as if to wash the plates.',goto:'quiet',effects:{}},
      {id:'fight',text:'Turn the table over and make a stand with the camp behind you.',goto:'fight',effects:{heat:1}} ]},
    label('quiet'),
-   { type:'sneak', at:drain('hoover_camp',46,-24), detectors:['boots_0','boots_1'], checkpoint:true, objective:'Stroll to the mouth of the storm drain without alarming the watchers', failIf:dies('otis'),
+   { type:'sneak', at:drain('hoover_camp',46,-24), detectors:['boots_0','boots_1'], checkpoint:true, objective:'Stroll to the mouth of the storm drain without alarming the watchers', failIf:[{detected:true}], onFail:{flags:{gang_otis_rumbled:true},heat:1},
      say:[['otis','Talk about something. Talk like we\'re talking.'],['buck','That\'s a fine drain, Otis.'],['otis','You always were a poor liar. That\'s why I liked you.']] },
-   jump('drain'),
+  jump('fight','gang_otis_rumbled'),
+  jump('drain'),
    label('fight'),
    { type:'defend', key:'otis', seconds:60, checkpoint:true, music:'shootout', objective:"Protect Otis from the warden's men", failIf:dies('otis'),
      waves:[{delay:1,spawn:[ped('farm_a','guard','Prison farm guard',near('hoover_camp',-34,-26),'hostile',{count:3,spread:8,weapon:'revolver',faction:'guard'})]},{delay:28,spawn:[ped('farm_b','guard','Prison farm guard',near('hoover_camp',30,34),'hostile',{count:3,spread:8,weapon:'shotgun',faction:'guard'})]}],
@@ -895,10 +998,41 @@ export default withCrew([
     ['ray','I didn\'t come to that market for Doyle, Clyde. I came to see if I could. I couldn\'t. I wish you\'d put that in your poem, Bonnie.',{any:'I didn\'t come to that market for Doyle. I came to see if I could. I couldn\'t. I wish somebody\'d put that in a poem.',bonnie:'I didn\'t come to that market for Doyle. I came to see if I could. I couldn\'t. I wish you\'d put that in your poem, Bonnie.'}],
     ['bonnie','It doesn\'t rhyme with anything, Ray.',{any:true}],
    ],{with:'ray'}),
-   label('teller'),
-   { type:'destroy', keys:['wiretap'], checkpoint:true, heat:2, music:'chase', objective:"One of Teller's cars has been listening. Wreck it before it can follow",
-     spawn:[car('wiretap','hudson_police','dallas_market',-45,{color:'#15181c'})] },
-   { type:'escape', heatBelow:1, objective:'Get out of the city',
+  label('teller'),
+  talk(L(`ray: He'll still come, you know. Teller. Friday, noon. Him and nine men, behind the cabbages.
+clyde: Then we'll be someplace else Friday noon.
+> any
+ray: That's what a wanted man does. I want to see his face.
+bonnie: What does Captain Teller love best in this world?
+> any
+ray: That automobile. He washes it himself. He won't let the city boys touch it.
+clyde: ...Where does he park?
+> any
+> nelson: Oh, I like this. Where's he park it?`),{with:'ray'}),
+  { type:'goto', at:road('dallas_market',-80), radius:16, hour:11.9, checkpoint:true, music:'tension', objective:'Friday, six minutes to twelve. Come to the Farmers Market by the back way',
+    spawn:[ped('cabbage','deputy','Man with a cabbage',near('dallas_market',4,3),'guard',{count:5,spread:11,weapon:'revolver',faction:'police'}),ped('teller','deputy','Capt. Roy Teller',near('dallas_market',0,2),'guard',{weapon:'revolver',faction:'police',resident:'roy_teller',essential:true}),
+     car('wiretap','hudson_police','dallas_market',-45,{color:'#15181c',locked:true})],
+    say:L(`ray: Look at them. That one's bought four cabbages.
+bonnie: That one's bought the same one twice.
+> any`) },
+  { type:'sneak', at:{spawn:'wiretap'}, radius:4, detectors:['cabbage','teller'], checkpoint:true, objective:"They are all watching the front. Captain Teller's own car is at the kerb behind them. Get to it", failIf:[{detected:true}], onFail:{flags:{gang_market_loud:true},heat:2} },
+  { type:'minigame', game:'hotwire', opts:{difficulty:2,vehicle:'wiretap'}, objective:'Start it, quietly' },
+  { type:'steal', vehicle:'wiretap', deliver:road('dallas_station',12), checkpoint:true, heat:1, music:'chase', objective:'Park it across the fire hydrant outside Union Terminal, where Sergeant Dunning has his beat', failIf:[{vehicleDestroyed:'wiretap'}],
+    spawn:[ped('dunning','deputy','Sgt. Walt Dunning',near('dallas_station',6,2),'idle',{weapon:'revolver',faction:'civilian',resident:'walt_dunning',essential:true})],
+    say:L(`ray: Can I blow the siren?
+clyde: No.
+> any
+ray: Once.
+clyde: ...Once.
+> any
+teller: That's my CAR! That is my own CAR! Put down those cabbages!`) },
+  { type:'interact', at:{spawn:'wiretap'}, prompt:'Leave a note on the seat', hold:2, checkpoint:true, objective:'Leave him a note',
+    say:L(`ray: What'll I put?
+bonnie: "Waited till noon. Where were you?"
+> any
+ray: And I'll sign it. "Raymond Hamilton." There. That's the first time I ever signed my name to a thing I really did.
+dunning: Obstructing a hydrant. That is one dollar. I do not care whose it is, I only write down the number.`) },
+  { type:'escape', heatBelow:1, heat:2.5, checkpoint:true, music:'chase', objective:'Get out of the city, with Raymond on the running board, waving',
      say:[['ray','You see that? Three police cars! For me!'],['bonnie','For us, Ray.',{any:true,kelly:'For US, Raymond! ...Oh, let him have it.'}],['ray','...Let me have it till the bridge.']] },
   ],
   rewards:{money:120,sympathy:1,fame:4,items:{whiskey:1,cigar:2},unlock:{flags:{loyal_raymond:true}}},
@@ -987,8 +1121,23 @@ export default withCrew([
      spawn:[ped('gray','hamer','Man in the gray hat',near('gibsland_cafe',3,2),'idle',{weapon:'rifle',faction:'ranger',essential:true}),who('rosa',inside('gibsland_cafe',2,-3),'work')] },
    { type:'photograph', key:'gray', objective:'Photograph the man in the gray hat', failIf:[{detected:true}],
      say:[['rosa','More coffee, Captain?'],['bonnie','That\'s the hat, Clyde. That\'s him. He ought to be chasing our lettuce across two states.',{any:'That\'s the hat. That\'s him. He ought to be chasing our lettuce across two states.',bonnie:'That\'s the hat, {other}. That\'s him. He ought to be chasing our lettuce across two states.'}]], onDone:{flags:{gang_saw_hamer:true}} },
-   { type:'follow', key:'gray_car', min:30, max:150, spawn:[ped('gray','hamer','Man in the gray hat',road('gibsland_cafe',14,3),'drive',{weapon:'rifle',faction:'ranger',essential:true}),car('gray_car','ford_v8_sedan','gibsland_cafe',14,{color:'#2b2d30',driver:'gray'})], path:['gibsland_cafe','gibsland_church','methvin_farm','ambush_site'], checkpoint:true, music:'tension', objective:'He is leaving. Keep his car in sight and see which road he likes', failIf:[{heatAbove:2.5},{distance:{key:'gray_car',m:260}}],
+   { type:'follow', key:'gray_car', min:30, max:150, spawn:[ped('gray','hamer','Man in the gray hat',road('gibsland_cafe',14,3),'drive',{weapon:'rifle',faction:'ranger',essential:true}),car('gray_car','ford_v8_sedan','gibsland_cafe',14,{color:'#2b2d30',driver:'gray'})], path:['gibsland_cafe','gibsland_church','methvin_farm','ambush_site'], checkpoint:true, music:'tension', objective:'He is leaving. Keep his car in sight and see which road he likes', failIf:[{heatAbove:2.5},{distance:{key:'gray_car',m:260}}], onFail:{flags:{gang_hamer_nod:true}},
      say:[['clyde','He\'s not hurrying. He\'s stopped at that rise. He\'s getting out. He\'s just standing there.',{any:true,nelson:'He\'s not hurrying. He\'s stopped on that rise. He\'s getting out. What\'s he DOING? He\'s just standing there.'}],['bonnie','What is he looking at?',{any:true,if:{party:2}}],['clyde','Nothing. Pine trees. It\'s only a road.',{any:true}]] },
+  jump('nod','gang_hamer_nod'),
+  jump('back_home'),
+  label('nod'),
+  { type:'dialogue', checkpoint:true, music:null, lines:L(`clyde: He's stopped. He's looking at us in his mirror.
+> any
+bonnie: What's he doing?
+> any
+> if party 2
+clyde: He touched his hat.
+> any
+bonnie: Why isn't he turning round? Why wouldn't he chase us?
+> any: Why isn't he turning round? He could chase us. Why wouldn't he?
+clyde: Because he's not in any hurry.
+> any`) },
+  label('back_home'),
    { type:'goto', at:'cole_house', radius:16, checkpoint:true, objective:'Go back to the empty Cole house' },
    talk([
     ['henry_methvin','Mama said to thank you for the fish.'],
@@ -1038,9 +1187,38 @@ export default withCrew([
     ['bonnie','The farmer up the hill told the newspapers it was me.',{any:'The farmer up the hill told the newspapers it was Bonnie.',bonnie:'The farmer up the hill told the newspapers it was me.'}],
     ['henry','I know. I seen it. I seen it and I was glad, Miss Bonnie. God forgive me. I thought, well, then it\'s not me.',{any:'I know. I seen it. I seen it and I was glad. God forgive me. I thought, well, then it\'s not me.'}],
    ],{with:'henry'}),
-   { type:'choice', prompt:'Opal Reeves would print a signed statement. It would clear Bonnie of this one, and hang Henry.', options:[
+  { type:'choice', prompt:'Opal Reeves would print a signed statement. It would clear Bonnie of this one, and hang Henry. The farmer who says he saw her laugh lives up that hill.', options:[
      {id:'write',text:'Ask him to write it down.',goto:'write',effects:{flags:{gang_henry_wrote:true},sympathy:3}},
+   {id:'porch',text:'Go up and stand on the farmer\'s porch, and see what he saw.',goto:'porch',effects:{flags:{gang_porch:true},sympathy:4}},
      {id:'leave',text:'"They\'ll hang whichever of us they catch, Henry. Get in the car."',goto:'leave',effects:{flags:{gang_henry_spared:true}}} ]},
+
+  label('porch'),
+  { type:'goto', at:near('pritchard_farm',4,7), radius:7, onFoot:true, checkpoint:true, objective:'Climb the hill to the farmhouse porch', music:'tension',
+    spawn:[ped('witness','farmer','The farmer on the hill',near('pritchard_farm',3,5),'sit',{essential:true})],
+    say:[['henry','What\'ll I say to him?'],['clyde','Nothing. You\'re good at that.',{any:true}]] },
+  talk(L(`witness: You'll be from the papers. You are the ninth this week. There's a chair.
+bonnie: We'd like to hear about the girl.
+> any
+witness: Well. She stood over them. And then she... They had me show how she laughed, with a man holding up the lamp. They gave me two dollars, and I did it again.
+henry: Did she laugh, mister?
+witness: I heard motorcycles. Then I heard it. I was shelling peas. My wife says I never got up till after.
+witness: You go and tell that to a man with a camera, when he's come all the way from Kansas City.`),{with:'witness',checkpoint:true}),
+  { type:'photograph', at:{x:-812,z:-46}, checkpoint:true, objective:"Stand by his chair, and photograph Dove Road from the porch",
+    say:L(`henry: That's trees.
+bonnie: That's trees, and a barn, and a hill.
+> any
+clyde: You couldn't see that road from here if you were stood on the chimney.
+> any
+witness: ...No. I never said that you could. Nobody asked me that one.`) },
+  { type:'goto', at:'dallas_paper', radius:8, checkpoint:true, heat:2, objective:'Take the plate to Opal Reeves. Every road into Dallas is being watched', music:'chase',
+    spawn:[who('opal',inside('dallas_paper',2,-4),'work')] },
+  talk(L(`opal: It's a picture of some trees.
+bonnie: It's what he saw.
+> any
+opal: Oh. ...Oh, that's good. That's worse than anything I could write. That clears her of the laughing. It doesn't say who did it.
+henry: It was me did it, ma'am.
+opal: I have a very poor left ear, son. I'm going to print the trees. Page nine, under the hog prices, if my editor's drunk enough. Miss Tolland takes the Dispatch. I looked.`),{with:'opal'}),
+  jump('away'),
 
    label('write'),
    { type:'interact', at:'grapevine_store', prompt:'Buy a pencil and hold the paper flat', hold:4, checkpoint:true, objective:"Go to the step of Grapevine General Store" },

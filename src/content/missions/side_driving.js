@@ -3,7 +3,7 @@
 // Positions: 'id' = outside that place's door. at(id,dx,dz) = a small offset from the centre of its lot, so indoors where there is a building.
 // Extra optional fields used here: setup.freezeTime (hold the clock), stage.hour (set it), stage.remove [keys], places and opinion patches (life system).
 // road(...) also carries snap:'road': put it on the nearest road, facing along it. Without snap support the raw offset still lands in open ground.
-import {withCrew} from './_story_kit.js';
+import {withCrew,L} from './_story_kit.js';
 const at=(loc,dx=0,dz=0)=>({loc,dx,dz}),road=(loc,dx=0,dz=0)=>({loc,dx,dz,snap:'road'});
 const ped=(key,preset,name,where,o={})=>({key,type:'ped',preset,name,at:where,behavior:'idle',...o});
 const res=(key,preset,name,resident,where,o={})=>ped(key,preset,name,where,{resident,essential:true,...o});
@@ -137,7 +137,8 @@ const m02={id:'sm_driving_02',title:"Three O'Clock at Crane's",kind:'side',theme
    {id:'radio',text:'The border station gives the time on the air. Get them to give it NOW.',goto:'radio',effects:{flags:{dr_clock_radio:true},sympathy:7}},
    {id:'gun',text:"Help Mr. Crane set his clock, at gunpoint",goto:'gun',effects:{flags:{dr_clock_gun:true},heat:1.5,sympathy:2}}]},
   label('radio'),
-  {type:'goto',at:'radio_mast',radius:14,timeLimit:110,objective:'Race out to the Border Radio Station',music:'chase',say:[['clyde','If they shut that door on me I\'m going through it.',{any:true,nelson:'They shut that door, I\'ll drive in.'}]],spawn:[ped('sparks','worker','Sparks Delgado',at('radio_mast',-2,1),{behavior:'work',resident:'sparks_delgado'})]},
+  {onFail:{flags:{dr_clock_gun:true,dr_clock_radio:false},heat:1},type:'goto',at:'radio_mast',radius:14,timeLimit:110,objective:'Race out to the Border Radio Station',music:'chase',say:[['clyde','If they shut that door on me I\'m going through it.',{any:true,nelson:'They shut that door, I\'ll drive in.'}]],spawn:[ped('sparks','worker','Sparks Delgado',at('radio_mast',-2,1),{behavior:'work',resident:'sparks_delgado'})]},
+  jump('three','dr_clock_gun'),
   {type:'dialogue',with:'sparks',lines:[['sparks','The time? We do it on the hour. Everybody sets by us, from here to Canada.'],['bonnie',"Could you do it at nine minutes to? For a lady with a pump organ?",{any:true,kelly:'Now, son, you don\'t know who\'s asking. I\'m not going to say. It\'s for a lady with a pump organ.'}],['sparks',"...Is this about Crane? He foreclosed my uncle. Hold this wire. Don't lick your fingers."]]},
   {type:'interact',at:at('radio_mast',-2,-1),prompt:'Hold the wire to the terminal',hold:4,objective:'Help Sparks break into the dance music'},
   {type:'cutscene',title:'Nine minutes to three',shots:[
@@ -146,6 +147,11 @@ const m02={id:'sm_driving_02',title:"Three O'Clock at Crane's",kind:'side',theme
   {type:'goto',at:'boise_bank',radius:12,objective:'Go back to the bank',music:'town'},
   {type:'dialogue',with:'crane',lines:[['crane',"The whole street is looking in at the window."],['hattie',"So they are. Wave, Silas. And count it."],['clem','Hm.'],['hattie',"That's right, Clem. In front of everybody."]]},
   jump('pay'),
+  label('three'),
+  {type:'dialogue',with:'hattie',lines:L(`hattie: That's gone three. That's gone three by the honest clock, too.
+clyde: Ma'am, how do you feel about a dishonest one?
+> any
+hattie: I was brought up strict. I'll look at the ceiling.`)},
   label('gun'),
   {type:'hold_up',key:'crane',objective:'Persuade Mr. Crane that it is ten to three'},
   {type:'dialogue',with:'crane',lines:[['crane','This is robbery!'],['bonnie',"No, sir. We're putting money IN. I want you to remember that, because I don't believe it's ever been done.",{any:'No, sir. We\'re putting money IN. Remember that, because I don\'t believe it\'s ever been done.',dillinger:'No, sir, it\'s a deposit. I\'ve never made one before. Is there a form?',floyd:'No, sir. We\'re putting it IN. I came to a bank to pay a farm off once before, only they wouldn\'t open the drawer.'}]]},
@@ -173,23 +179,34 @@ const m03={id:'sm_driving_03',title:'Flare Path',kind:'side',theme:'driving',dat
    ['hattie',"Hush. Hear it? Third time round. That's Wes, and that's his engine coughing."],['clyde','Why has he not come down, Mrs. Yoder?',{any:true,nelson:'So why don\'t he land?'}],
    ['hattie',"Onto what? It's black as a boot out there. There are three oil pots in the hangar. I'm fifty-three and I can carry one. You have a motor car."],
    ['bonnie','What is he carrying that makes a man fly at night?',{any:true,st_clair:'Nobody flies in the dark for a wage, Mrs. Yoder. What\'s in the machine?'}],['hattie',"My two hundred and twelve dollars. Get him down, and then I'll be polite."]]},
-  {type:'collect',keys:['pot_a','pot_b','pot_c'],timeLimit:75,objective:'Collect the three oil pots from the hangar',music:'tension',spawn:[
+  {type:'collect',keys:['pot_a','pot_b','pot_c'],checkpoint:true,timeLimit:75,onFail:{flags:{dr_wes_rough:true}},objective:'Collect the three oil pots from the hangar',music:'tension',spawn:[
     pick('pot_a','flare_pot',at('enid_airfield',-6,-4),'Oil pot'),pick('pot_b','flare_pot',at('enid_airfield',0,-6),'Oil pot'),pick('pot_c','flare_pot',at('enid_airfield',7,-3),'Oil pot')]},
-  {type:'interact',at:at('enid_airfield',-90,34),prompt:'Set and light the pot',hold:1.2,timeLimit:60,objective:'Light the west end of the strip',checkpoint:true,say:[['hattie','West end first! He comes in off the wind!']]},
-  {type:'interact',at:at('enid_airfield',0,34),prompt:'Set and light the pot',hold:1.2,timeLimit:45,objective:'Light the middle',say:[['clyde','He just stopped coughing.',{any:true,nelson:'That\'s no cough. That\'s no fuel.'}],['bonnie','That\'s not better, is it.',{any:true,blanche:'That\'s not better, is it? I don\'t think that\'s better.',if:{party:2}}]]},
-  {type:'interact',at:at('enid_airfield',90,34),prompt:'Set and light the pot',hold:1.2,timeLimit:45,objective:'Light the east end'},
-  {type:'goto',at:at('enid_airfield',104,20),radius:14,inVehicle:true,timeLimit:50,objective:'Park with your headlamps shining down the strip',say:[['bonnie','Lamps on! Give him an end to stop at!',{any:true,nelson:'Lamps! LAMPS! Give the guy a wall to stop at!'}]]},
+  jump('rough','dr_wes_rough'),
+  {onFail:{flags:{dr_wes_rough:true}},type:'interact',at:at('enid_airfield',-90,34),prompt:'Set and light the pot',hold:1.2,timeLimit:60,objective:'Light the west end of the strip',checkpoint:true,say:[['hattie','West end first! He comes in off the wind!']]},
+  {onFail:{flags:{dr_wes_rough:true}},type:'interact',at:at('enid_airfield',0,34),prompt:'Set and light the pot',hold:1.2,timeLimit:45,objective:'Light the middle',say:[['clyde','He just stopped coughing.',{any:true,nelson:'That\'s no cough. That\'s no fuel.'}],['bonnie','That\'s not better, is it.',{any:true,blanche:'That\'s not better, is it? I don\'t think that\'s better.',if:{party:2}}]]},
+  {onFail:{flags:{dr_wes_rough:true}},type:'interact',at:at('enid_airfield',90,34),prompt:'Set and light the pot',hold:1.2,timeLimit:45,objective:'Light the east end'},
+  jump('rough','dr_wes_rough'),
+  {onFail:{flags:{dr_wes_rough:true}},type:'goto',at:at('enid_airfield',104,20),radius:14,inVehicle:true,timeLimit:50,objective:'Park with your headlamps shining down the strip',say:[['bonnie','Lamps on! Give him an end to stop at!',{any:true,nelson:'Lamps! LAMPS! Give the guy a wall to stop at!'}]]},
+  jump('rough','dr_wes_rough'),
   {type:'cutscene',title:'Down',shots:[
    shot(at('enid_airfield',60,34),[0,1.4,9],at('enid_airfield',-90,34),4,[['clyde',"I don't hear nothing.",{any:'I don\'t hear anything.',floyd:'I don\'t hear nothing.'}],['bonnie','He\'s gliding.',{any:true}]],{fov:50}),
    shot(at('enid_airfield',20,34),[10,2,7],at('enid_airfield',0,30),5,[['Wes Tolliver','Whoo! Did you see that? I didn\'t! I had my eyes shut!']],{fov:38,move:[-1,0,0]})]},
+  jump('ground'),
+  label('rough'),
+  {type:'rescue',key:'wes',at:at('enid_airfield',40,20),timeLimit:100,checkpoint:true,music:'chase',objective:'He came down blind, on his nose, past the end of the strip. Get Wes out before the oil catches',
+    spawn:[res('wes','worker','Wes Tolliver','wes_tolliver',at('enid_airfield',122,44),{behavior:'cower'}),res('rusk','man_town','Jack Rusk','jack_rusk',at('enid_airfield',118,46),{behavior:'follow'}),{key:'wreckfire',type:'prop',prop:'campfire',at:at('enid_airfield',124,47)}],
+    say:L(`Wes Tolliver: Is that the ground? I've been looking all over for it.
+hattie: Leave the machine! Leave it! Get HIM!
+Wes Tolliver: She's all I've got. She's not paid for.`),onDone:{opinions:{wes_tolliver:-8}}},
+  label('ground'),
   {type:'dialogue',with:'wes',checkpoint:true,spawn:[res('wes','worker','Wes Tolliver','wes_tolliver',at('enid_airfield',8,26)),res('rusk','man_town','Jack Rusk','jack_rusk',at('enid_airfield',11,27),{behavior:'follow'})],lines:[
    ['rusk',"Friends! Jack Rusk, Rusk Petroleum. You've just saved the most valuable man in East Texas."],
    ['hattie',"Jack Rusk. You sold me and Clem a sixteenth of an oil well."],['rusk','Mrs. Yoder! And how is...'],
    ['hattie',"You sold that same sixteenth to the Lutherans."],['wes','He told me he was a dentist.']]},
   {type:'wait',seconds:4,objective:'Headlamps, on the Enid road',spawn:[
-    ped('hired_a','gangster','Kilgore collector',road('enid_armory',20,8),{behavior:'drive',weapon:'shotgun'}),ped('hired_b','gangster','Kilgore collector',road('enid_armory',34,14),{behavior:'drive',weapon:'revolver'}),
+    ped('hired_a','gangster','Kilgore collector',road('enid_armory',20,8),{behavior:'drive',weapon:'shotgun'}),ped('hired_b','preacher','Pastor Aune, of the Lutherans',road('enid_armory',34,14),{behavior:'drive'}),
     car('hunt_a','ford_v8_sedan',road('enid_armory',22,8),{driver:'hired_a',color:0x14161a}),car('hunt_b','chevrolet_confederate',road('enid_armory',36,14),{driver:'hired_b',color:0x3a2020})],
-   say:[['rusk',"Ah. Those would be the other investors. They're less religious."]]},
+  say:[['rusk',"Ah. Those would be the other investors. They're less religious."],['hattie',"The second car's the Lutherans."],['rusk',"...One of them is less religious."]]},
   {type:'enter',vehicle:'any',objective:'Get Rusk into the car',onDone:{flags:{dr_met_rusk:true}}},
   {type:'lose',key:'hunt_a',distance:190,objective:'Lose the collectors in the dark',music:'chase',checkpoint:true,failIf:[{dead:'rusk'}],
    say:[['rusk','They only shoot at the tyres. Generally. I\'ve had this explained to me.'],['clyde','Get your head down, Mr. Petroleum.',{any:true,dillinger:'Keep your head down, Mr. Petroleum. You\'re the merchandise.'}]]},
@@ -197,20 +214,48 @@ const m03={id:'sm_driving_03',title:'Flare Path',kind:'side',theme:'driving',dat
   {type:'dialogue',with:'rusk',lines:[
    ['rusk',"All right. I salted nothing. I oversold, which is arithmetic, not theft. But there's oil under that lease. I've smelled it. I've eighteen hundred feet of hole and four hundred feet of money left."],
    ['clyde',"How much in the satchel?",{any:true,st_clair:'And how much is in the satchel? You looked at it twice while you said that.'}],['rusk','Nine hundred. Other people\'s. Tell you what. Roll me. You win, you say where it goes. I win, you still say, but you say it nicely.']]},
-  {type:'minigame',game:'dice',opts:{stake:10,rounds:3,opponent:'Jack Rusk'},optional:true,objective:'Roll Rusk for it in the old saloon'},
-  {type:'choice',prompt:"Jack Rusk, nine hundred dollars and a dry hole. What happens to him?",checkpoint:true,options:[
-   {id:'home',text:"Take him to the Yoders' counter to pay them back, face to face",goto:'home',effects:{flags:{dr_rusk_home:true},sympathy:6}},
-   {id:'loose',text:'Let him go and drill his last four hundred feet',goto:'loose',effects:{flags:{dr_rusk_loose:true}}},
-   {id:'rob',text:'Take the satchel and leave him the hat',goto:'rob',effects:{flags:{dr_rusk_robbed:true},money:900,sympathy:-10}}]},
+  {type:'minigame',game:'dice',opts:{stake:10,rounds:3,opponent:'Jack Rusk'},optional:true,objective:'Roll Rusk for it in the old saloon. Somebody is singing, a long way off'},
+  {type:'wait',seconds:9,remove:['hired_b','hunt_b'],checkpoint:true,music:'tension',objective:'One car is coming up the canyon with its lamps on. The people in it are singing a hymn, in parts',spawn:[
+    ped('aune','preacher','Pastor Aune',road('ghost_town',22,16),{essential:true}),ped('luth','farmer','Lutheran with a pick handle',road('ghost_town',26,20),{count:4,spread:4,weapon:'bat'}),car('luthcar','chevrolet_confederate',road('ghost_town',32,22),{color:0x3a2020})],
+   say:L(`Pastor Aune: Mr. Rusk! We have come about our sixteenth! There are eleven of us, and we are very disappointed!
+rusk: They sing at you. All the way from Kilgore. Four-part harmony. It gets in behind the teeth.`)},
+  {type:'choice',prompt:"Jack Rusk, nine hundred dollars and a dry hole. The front door is full of Lutherans. What happens to him?",checkpoint:true,options:[
+   {id:'home',text:"Walk him out to them. Everybody drives to the Yoders' counter, and he pays the lot of them, face to face",goto:'home',effects:{flags:{dr_rusk_home:true},sympathy:6}},
+   {id:'loose',text:'Hold the door while he goes out by the back, to drill his last four hundred feet',goto:'loose',effects:{flags:{dr_rusk_loose:true}}},
+   {id:'rob',text:'Take the satchel, leave him the hat, and leave both to the Lutherans',goto:'rob',effects:{flags:{dr_rusk_robbed:true},money:900,sympathy:-10}}]},
   label('home'),
-  {type:'escort',key:'rusk',at:'boise_store',objective:'Drive Rusk to Cimarron Mercantile',failIf:[{dead:'rusk'}],spawn:[res('clem','farmer','Clem Yoder','clem_yoder',at('boise_store',0,-2),{behavior:'work'})]},
-  {type:'dialogue',with:'clem',lines:[['rusk',"Two hundred and twelve. And ten for the Lutherans' trouble."],['clem',"Hm."],['rusk',"He's a hard man to read."],['clem',"Leave us the paper, Rusk. The sixteenth. I'd as soon own a hole as nothing."],['bonnie',"Mr. Yoder, I believe you're a gambling man.",{any:true,dillinger:'Mr. Yoder, I\'d hate to play cards with you.'}],['clem','Hm.']],onDone:{flags:{dr_yoders_sixteenth:true}}},
+  {type:'escort',key:'rusk',at:'boise_store',objective:'Drive Rusk to Cimarron Mercantile. The Lutherans are right behind you, on the second verse',failIf:[{dead:'rusk'}],spawn:[res('clem','farmer','Clem Yoder','clem_yoder',at('boise_store',0,-2),{behavior:'work'}),ped('aune','preacher','Pastor Aune',road('boise_store',12,10),{essential:true})],
+   say:L(`rusk: I could be ill. I could be taken ill, quite suddenly, near a railroad.
+clyde: You could sit still.
+> any
+> nelson: You could be taken ill right NOW.`)},
+  {type:'dialogue',with:'clem',lines:[['rusk',"Two hundred and twelve for the Yoders. Six hundred for the Lutherans. And ten for their trouble."],['Pastor Aune',"We were no trouble, Mr. Rusk. We sang."],['clem',"Hm."],['rusk',"He's a hard man to read."],['clem',"Leave us the paper, Rusk. The sixteenth. I'd as soon own a hole as nothing."],['bonnie',"Mr. Yoder, I believe you're a gambling man.",{any:true,dillinger:'Mr. Yoder, I\'d hate to play cards with you.'}],['clem','Hm.']],onDone:{flags:{dr_yoders_sixteenth:true}}},
   jump('done'),
   label('loose'),
   {type:'dialogue',with:'rusk',lines:[['rusk',"Four hundred feet. I'll name it for you. No? The Hattie Yoder Number One, then. She'll like that when she's stopped being angry, in or about 1950.",{any:true}],['clyde',"If it's dry, Rusk, don't let it be us that finds you.",{any:'If it\'s dry, Rusk, don\'t be anywhere we can find you.',floyd:'If it\'s dry, Rusk, you go and tell them so to their faces. All of them. Lutherans, too.'}]]},
+  {type:'survive',seconds:40,checkpoint:true,music:'tension',objective:'Stand in the saloon door until Rusk is over the ridge. They are a church. Do not hurt anybody much',failIf:[{kills:1}],
+   spawn:[ped('luth','farmer','Lutheran with a pick handle',road('ghost_town',14,10),{count:4,spread:4,weapon:'bat',behavior:'hostile'})],
+   say:L(`Pastor Aune: Stand aside, please! We do not wish to strike you! Arne, strike him!
+clyde: He'll drill it! He says there's oil!
+> any
+Pastor Aune: He told US that there was oil!`)},
+  {type:'dialogue',with:'aune',lines:L(`Pastor Aune: He is gone. Well. Then we shall wait on the Lord, and also on Mr. Rusk. We are used to one of them.
+bonnie: I'm sorry about your eye.
+> any
+Pastor Aune: It is quite all right. It is a very good door you make.`)},
   jump('done'),
   label('rob'),
   {type:'dialogue',with:'rusk',lines:[['rusk',"Well. There's a kind of comfort in it. I've been waiting twelve years for somebody to do that."],['bonnie',"Some of that's Hattie's, Clyde.",{any:'Some of that\'s Hattie\'s.',bonnie:'Some of that\'s Hattie\'s, {other}.',blanche:'Mrs. Yoder\'s money is in there.',floyd:'Two hundred and twelve of that\'s Hattie Yoder\'s.'}],['clyde','I know whose it is.',{any:'Everybody knows whose it is.',nelson:'I KNOW whose it is. Quit looking at me.',if:{party:2}}]],onDone:{opinions:{hattie_yoder:-20,jack_rusk:-25}}},
+  {type:'enter',vehicle:'any',objective:'They have seen the satchel. Get to a car'},
+  {type:'lose',key:'luthcar',distance:170,checkpoint:true,music:'chase',objective:'Outrun eleven Lutherans',
+   spawn:[ped('aune','preacher','Pastor Aune',road('ghost_town',30,20),{essential:true,behavior:'drive'}),car('luthcar','chevrolet_confederate',road('ghost_town',32,22),{driver:'aune',color:0x3a2020})],
+   say:L(`bonnie: They're gaining on us. They're SINGING, and they're gaining.
+> any
+clyde: Don't listen to it.
+> any
+> if party 2
+bonnie: It's "A Mighty Fortress". I know the alto.
+> any: It's "A Mighty Fortress". They've got a real good alto.`)},
   label('done')],
  rewards:{money:35,fame:3,items:{road_map:1},opinions:{wes_tolliver:15,hattie_yoder:10},unlock:{flags:{dr_flare_path_done:true,dr_airfield_lamps:true}}},
  medals:[{id:'time',text:'Down and hidden in under 10 minutes',test:'time<600'},{id:'clean',text:'Left the collectors alive and lost',test:'noKills'},{id:'whole',text:'Not hit once',test:'noDamage'}],
@@ -238,7 +283,7 @@ const m04={id:'sm_driving_04',title:'The Magpie',kind:'side',theme:'driving',dat
    ['clyde',"You're the one nobody beats.",{any:true,nelson:'You\'re the one nobody beats. Yeah? Nobody\'s beat ME.',as:'driver'}],['mag',"Nobody has. It's not the same. You brake late. I can tell by the shoes, you've worn the left one.",{any:true}],
    ['bonnie','He brakes when I scream.',{any:'That\'s been said. Usually by a passenger.',nelson:'I don\'t brake late. Everybody else brakes early.',ma_barker:'I\'ve told that one about it till I\'m blue.'}],['mag',"Then stand where he can hear you, honey. Turn two's got a soft edge. I'd not tell Eddie Vale that. I don't care for his moustache.",{any:'Then listen when they say it, honey. Turn two\'s got a soft edge. I\'d not tell Eddie Vale that. I don\'t care for his moustache.'}]]},
   {type:'enter',vehicle:'racer',objective:"Get into Doyle's Ford"},
-  {type:'race',checkpoints:TRACK,laps:1,rivals:['chevrolet_confederate'],timeLimit:130,objective:'Qualify: one lap against Eddie Vale',music:'chase',checkpoint:true,say:[['mag','Late on the brake! What did I say!']]},
+  {onFail:{flags:{dr_magpie_back_row:true}},type:'race',checkpoints:TRACK,laps:1,rivals:['chevrolet_confederate'],timeLimit:130,objective:'Qualify: one lap against Eddie Vale',music:'chase',checkpoint:true,say:[['mag','Late on the brake! What did I say!']]},
   {type:'sneak',at:at('kansas_racetrack',34,68),detectors:['lyle'],onFoot:true,objective:'Somebody is under the grandstand with a hacksaw. Get close.',music:'tension',checkpoint:true,say:[['bonnie','Clyde. That\'s not carnival music. That\'s a saw.',{any:'That\'s not carnival music. That\'s a saw.',bonnie:'{other}. That\'s not carnival music. That\'s a saw.',dillinger:'I know that tune. That\'s a hacksaw. I\'ve waited up nights for it.'}]]},
   {type:'dialogue',with:'lyle',lines:[
    ['lyle',"Aw, no. Aw, Mr. Barrow. It's only halfway through. It's only her tie-rod.",{any:'Aw, no. Aw, {name}. It\'s only halfway through. It\'s only her tie-rod.'}],
@@ -250,9 +295,19 @@ const m04={id:'sm_driving_04',title:'The Magpie',kind:'side',theme:'driving',dat
    {id:'quiet',text:"Say nothing and take Doyle's money",goto:'quiet',effects:{flags:{dr_magpie_hurt:true},money:120,sympathy:-6}}]},
   label('warn'),
   {type:'dialogue',with:'mag',lines:[['mag',"Halfway through. Look at that. Neat, too. He'd have made a nice shelf."],['mag',"I've a spare rod and nine minutes. Clyde Barrow, if you let me win now I'll run you over in the car park.",{any:'I\'ve a spare rod and nine minutes. Now you listen, Texas. If you let me win now I\'ll run you over in the car park.',dillinger:'I\'ve a spare rod and nine minutes. Now you listen, Indiana. If you let me win now I\'ll run you over in the car park.',nelson:'I\'ve a spare rod and nine minutes. Now you listen, Chicago. If you let me win now I\'ll run you over in the car park.',st_clair:'I\'ve a spare rod and nine minutes. Now you listen, New York. If you let me win now I\'ll run you over in the car park.'}]]},
-  {type:'race',checkpoints:TRACK,laps:3,rivals:['buick_roadster','chevrolet_confederate'],timeLimit:330,objective:'Beat the Magpie over three laps',music:'chase',checkpoint:true,
+  {onFail:{flags:{dr_magpie_lost:true}},type:'race',checkpoints:TRACK,laps:3,rivals:['buick_roadster','chevrolet_confederate'],timeLimit:330,objective:'Beat the Magpie over three laps',music:'chase',checkpoint:true,
    say:[['mag','Come on, Texas! My grandmother drove a mule faster!',{any:'Come on! My grandmother drove a mule faster!'}],['bonnie','Turn two, Clyde! Turn two!',{any:'Turn two! Turn two!',bonnie:'Turn two, {other}! Turn two!',if:{party:2}}]]},
+  jump('second','dr_magpie_lost'),
   {type:'dialogue',with:'mag',lines:[['mag',"Well, I'll be. That's what the back of a Ford looks like."],['mag','Here. The feather. I want it back one day, and I want to take it back, not be given it.']],onDone:{flags:{dr_magpie_feather:true},money:180}},
+  jump('paid'),
+  label('second'),
+  {type:'dialogue',with:'mag',lines:L(`mag: Second. You hear them groaning? That's Doyle's money, dying.
+clyde: You beat me fair.
+> any: You beat us fair.
+> nelson: The track's crooked. The CAR's crooked. ...You beat me. Fine.
+> as: driver
+mag: I did. Do you know that's the first time in four years I've been sure of it? Take the feather. It's a loan. Lose to me again some time.`),onDone:{flags:{dr_magpie_feather:true},money:60}},
+  label('paid'),
   {type:'escape',heatBelow:1,heat:1.5,objective:"Doyle has pointed the county law at you. Get off the fairground.",music:'chase',say:[['doyle',"Four hundred bucks! Thoughtful, I said! THOUGHTFUL!"]],spawn:[ped('goon','gangster','Doyle bookmaker',at('kansas_racetrack',30,72),{behavior:'hostile',weapon:'bat',count:2,spread:4})]},
   jump('done'),
   label('quiet'),
@@ -296,7 +351,25 @@ const m05={id:'sm_driving_05',title:'Soup',kind:'side',theme:'driving',date:'Nov
   {type:'goto',at:'hot_springs',radius:24,inVehicle:true,timeLimit:95,checkpoint:true,objective:'Hot Springs. Easy through the bends.',failIf:[{vehicleDestroyed:'truck'}],
    say:[['josef','She is sweating. The crate. When it sweats it is... how do I say. Interested.']]},
   {type:'interact',at:'hot_springs',prompt:'Wrap the crate in wet towels from the bathhouse',hold:3,objective:'Cool the crate down'},
-  {type:'enter',vehicle:'truck',objective:'Back to the truck'},
+  {type:'chase',key:'truck',distance:12,path:['kilgore_saloon'],checkpoint:true,music:'chase',objective:'Two boys have stolen the truck, and they are driving it very fast. Take any car. Get alongside. Do NOT touch it',failIf:[{vehicleDestroyed:'truck'}],
+   spawn:[ped('dub','drifter','Dub Tansley',road('hot_springs',44,14),{essential:true,behavior:'drive'}),car('truck','truck_flatbed',road('hot_springs',46,14),{driver:'dub',health:45,color:0x5b4a30}),car('loaner','ford_model_a',road('hot_springs',14,12),{color:0x26303a})],
+   say:L(`josef: The truck is not here.
+clyde: What do you mean, it's not here?
+> any
+josef: Two boys. They saw a tarpaulin and nobody watching. They are thinking it is whiskey.
+bonnie: Do they know what's in it?
+> any
+josef: They are doing fifty. So, no.`)},
+  {type:'dialogue',with:'dub',checkpoint:true,lines:L(`dub: Finders keepers! What is it, anyhow? Whiskey?
+josef: It is soup.
+dub: ...Well, we like soup.
+josef: Nitroglycerin.
+Lonnie Tansley: (From the back.) Dub? I been sitting on it. I been sitting on it since the bathhouse.
+clyde: Don't get up.
+> any
+dub: Mister, I don't know how to stop so it don't notice!
+josef: Slowly. Like you are apologizing.`)},
+  {type:'enter',vehicle:'truck',objective:'Climb into the truck while Dub climbs out. One at a time',spawn:[ped('dub','drifter','Dub Tansley',{spawn:'truck',dx:4,dz:2},{behavior:'cower',essential:true}),ped('lonnie','drifter','Lonnie Tansley',{spawn:'truck',dx:5,dz:4},{behavior:'cower',essential:true})]},
   jump('last'),
   label('highway'),
   {type:'goto',at:'stringtown_dance',radius:28,inVehicle:true,timeLimit:270,objective:'Take the highway south to Stringtown',failIf:[{vehicleDestroyed:'truck'}],
@@ -318,13 +391,21 @@ const m05={id:'sm_driving_05',title:'Soup',kind:'side',theme:'driving',date:'Nov
   label('dig'),
   {type:'interact',at:at('kilgore_field',-8,-3),prompt:'Lever the cellar door',hold:6,timeLimit:60,objective:'Break open the cellar door beside the fire',music:'chase',say:[['bonnie','The paint on the truck is blistering! Josef, get it back!',{any:true,ma_barker:'The paint\'s coming up on that truck! Josef, move it back! Now, not presently!'}]]},
   {type:'rescue',key:'trap_a',at:at('kilgore_field',24,24),objective:'Drag Lew Mayhew clear',timeLimit:60},
-  {type:'rescue',key:'trap_b',at:at('kilgore_field',26,22),objective:'Go back for Ansel Poe',timeLimit:60,say:[['josef','Casing is going! Go! Go!']]},
+  {type:'rescue',key:'trap_b',at:at('kilgore_field',26,22),objective:'Go back for Ansel Poe',timeLimit:45,onFail:{flags:{dr_ansel_lost:true},sympathy:-3},say:[['josef','Casing is going! Go! Go!']]},
   label('blow'),
   {type:'plant',item:'dynamite',at:at('kilgore_field',-10,-8),fuse:9,objective:'Set the soup at the wellhead and run',music:'tension'},
   {type:'survive',seconds:11,objective:'Get down!'},
   {type:'cutscene',title:'Quiet',shots:[shot(at('kilgore_field',20,20),[5,1.6,6],at('kilgore_field',-10,-8),6,[['rusk',"She's out. Listen to that. That's the sound of nothing on fire."]],{fov:48,move:[-1,.4,-1]})]},
   jump('mourn','dr_well_blown'),
+  jump('one','dr_ansel_lost'),
   {type:'dialogue',with:'rusk',lines:[['rusk',"I wouldn't have done it. I'd have shot her and been sorry in a nice suit."],['josef','Six years. First time I bring the soup and everybody goes home.'],['rusk','Clem Yoder owned a sixteenth of nothing. Now he owns a sixteenth of that. I\'d better go and tell him myself, and duck.']],onDone:{flags:{dr_yoders_rich:true}}},
+  jump('done'),
+  label('one'),
+  {type:'dialogue',with:'josef',lines:L(`josef: One came home. Every other time it was none. So.
+bonnie: What was the other man's name?
+> any
+josef: Ansel Poe. Lew says he had hold of the ladder, and he let go of it, and he said, "You first, you've got the kids." He did not have to say that. Lew has only the one kid.
+rusk: I'll name the well for him. No. No, I'll name it for him and I'll PAY for him. Somebody write that down before I'm feeling better.`),onDone:{flags:{dr_yoders_rich:true,dr_poe_well:true}}},
   jump('done'),
   label('mourn'),
   {type:'dialogue',with:'josef',lines:[['josef','I will tell Stan. No. You keep the money, I do not want to hold it.'],['bonnie','What were their names?',{any:true,floyd:'Tell me what they was called.'}],['josef','Lew Mayhew. Ansel Poe. You should know them. Somebody should who is not me.']],onDone:{opinions:{stan_kowalski:-35}}},
@@ -385,12 +466,22 @@ const m06={id:'sm_driving_06',title:'Midnight on the Border Station',kind:'side'
   {type:'dialogue',with:'lila',lines:[['lila',"I see. No, I see. I've stood behind curtains before. I just thought tonight the driver was on my side.",{any:'I see. No, I see. I\'ve stood behind curtains before. I just thought tonight somebody was on my side.'}]],onDone:{opinions:{lila_fontaine:-25}}},
   label('air'),
   {type:'minigame',game:'sax',opts:{song:'deep_ellum_lament',difficulty:2},objective:'Play behind Lila, live to half the world',music:null,say:[['tech','Ten seconds. If you cough, they\'ll hear it in Havana.']]},
-  {type:'defend',at:'radio_mast',seconds:60,objective:'Cutter is after the power line. Keep the song on the air!',music:'shootout',checkpoint:true,waves:[
-    {delay:2,spawn:[ped('cut_a','gangster',"Cutter's man",road('radio_mast',45,20),{count:3,spread:6,behavior:'hostile',weapon:'revolver'})]},
-    {delay:28,spawn:[ped('cut_b','gangster',"Cutter's man",road('radio_mast',-45,24),{count:2,spread:5,behavior:'hostile',weapon:'shotgun'})]}],
+  {type:'defend',at:'radio_mast',seconds:34,objective:'Cutter has come for the power line, in the first verse. Keep the song on the air!',music:'shootout',checkpoint:true,waves:[
+    {delay:2,spawn:[ped('cut_a','gangster',"Cutter's man",road('radio_mast',45,20),{count:3,spread:6,behavior:'hostile',weapon:'revolver'})]}],
    say:[['tech','Whatever that noise is, keep it outside! They\'re going to think it\'s drums!']]},
+  {type:'interact',at:at('radio_mast',-6,-9),prompt:'Crank the spare generator',hold:12,timeLimit:55,checkpoint:true,objective:'They have cut the line. One of you turn the crank, and do not stop turning. The rest of you keep them off the one who is turning',onFail:{flags:{dr_lila_cut:true}},
+   spawn:[ped('cut_b','gangster',"Cutter's man",road('radio_mast',-45,24),{count:2,spread:5,behavior:'hostile',weapon:'shotgun'})],
+   say:L(`tech: That's the second verse! That's the second verse, and she's coming through like a bell!
+Vance Cutter: That is my VOICE! I have a PAPER!`)},
+  jump('cut','dr_lila_cut'),
   jump('fame','dr_lila_name'),
   {type:'dialogue',with:'tech',lines:[['tech','Board is lit up like Christmas. They all want to know who Betty Vance is.'],['lila','So do I, honey.']]},
+  jump('done'),
+  label('cut'),
+  {type:'dialogue',with:'tech',lines:L(`tech: Dead air. Forty seconds of it. And look at the board. Every light. They all want to know how it ends.
+lila: Have you a telephone there that works?
+tech: I've thirty.
+lila: Then put them on, baby. One at a time. I'll sing it to them till breakfast.`)},
   jump('done'),
   label('fame'),
   {type:'dialogue',with:'tech',lines:[['tech','Thirty lines. Every one. A lady in Saskatchewan is crying. A ship wants it again. They want to know who\'s on the saxophone.'],['lila',"Tell them it's a barber's friend. And tell them Lila Fontaine. Spell it.",{any:true}]],onDone:{flags:{dr_lila_famous:true}}},
@@ -531,8 +622,14 @@ const m09={id:'sm_driving_09',title:'Professional Courtesy',kind:'side',theme:'d
    {id:'back',text:'Nobody gets left. Go and get him.',goto:'back',effects:{flags:{dr_orville_saved:true},sympathy:3}},
    {id:'go',text:'Two out of three is a good day. Drive.',goto:'run',effects:{flags:{dr_orville_jailed:true},sympathy:-3}}]},
   label('back'),
-  {type:'interact',at:'joplin_jeweler',prompt:'Kick the door loose',hold:3,timeLimit:50,objective:'Free Orville from the door',music:'chase',say:[['orville',"Oh, thank you, Mr. Barrow. I'd been round fourteen times.",{any:'Oh, thank you. I\'d been round fourteen times.'}]]},
+  {onFail:{flags:{dr_orville_saved:false,dr_orville_jailed:true}},type:'interact',at:'joplin_jeweler',prompt:'Kick the door loose',hold:3,timeLimit:50,objective:'Free Orville from the door',music:'chase',say:[['orville',"Oh, thank you, Mr. Barrow. I'd been round fourteen times.",{any:'Oh, thank you. I\'d been round fourteen times.'}]]},
+  jump('waved','dr_orville_jailed'),
   {type:'rescue',key:'orville',at:road('joplin_jeweler',10,8),objective:'Get Orville to the car',failIf:[{dead:'orville'}]},
+  jump('run'),
+  label('waved'),
+  {type:'dialogue',lines:L(`orville: Go on, Mr. Barrow! Go on without me! It's warm in here!
+> any: Go on! Go on without me! It's warm in here!
+maddox: Evening, son. Keep pushing. You'll come round to me presently.`),spawn:[res('maddox','deputy','Chief Orrin Maddox','orrin_maddox',at('joplin_jeweler',2,6),{weapon:'revolver'})]},
   label('run'),
   {type:'enter',vehicle:'getaway',objective:'Drive!',onDone:{heat:1.2},spawn:[ped('cop_a','deputy','Joplin officer',road('joplin_police',8,-10),{behavior:'drive',weapon:'revolver'}),car('copcar','ford_police',road('joplin_police',10,-10),{driver:'cop_a'})]},
   {type:'lose',key:'copcar',distance:160,objective:"Shake Chief Maddox's patrol car",music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'getaway'}],
@@ -591,9 +688,19 @@ const m10={id:'sm_driving_10',title:'What Lou Sells',kind:'side',theme:'driving'
     car('loucar','ford_v8_sedan',road('shreveport_docks',24,16),{driver:'lou',color:0x3a4c5e}),
     res('remy','drifter','Remy Thibodeaux','remy_thibodeaux','shreveport_docks')]},
   {type:'dialogue',with:'remy',lines:[['remy',"Every Tuesday, cher, a barge. Six motor cars under canvas. They go across, they get new numbers, a nice young person drives each one to Joplin. Me, I only sell them coffee."],['clyde','Who runs it?',{any:true,st_clair:'And whose operation is it? Somebody buys the canvas.'}],['remy',"A Mr. Sayles. Shakes your hand with both hands. When a car gets too warm to sell, somebody telephones the police where to find it. And the police find it with the nice young person inside. Two so far."],['bonnie','What car is Lou driving?',{any:'And what car is Lou driving?',nelson:'Which one\'s she in?'}],['remy',"The blue one. It's very warm, that one."]]},
-  {type:'photograph',key:'loucar',objective:'Photograph the car and its numbers while it is still standing',music:'tension'},
-  {type:'follow',key:'loucar',path:['shreveport_docks','kilgore_field'],min:18,max:130,objective:'Tail Lou west, and stay out of her mirror',checkpoint:true,
+  {type:'photograph',key:'loucar',optional:true,timeLimit:45,objective:'Photograph the car, its numbers and the man who is handing over the key, while it is still standing',music:'tension',onDone:{flags:{dr_lou_photo:true}},onFail:{flags:{dr_lou_no_photo:true}},
+   spawn:[ped('keyman','gangster','Mr. Sayles\' man',road('shreveport_docks',21,14),{weapon:'revolver'})]},
+  {onFail:{flags:{dr_lou_spooked:true}},type:'follow',key:'loucar',path:['shreveport_docks','kilgore_field'],min:18,max:130,objective:'Tail Lou west, and stay out of her mirror',checkpoint:true,
    say:[['clyde',"Look at that line. She doesn't brake at all, she just leans on it.",{any:true,nelson:'Look at that. LOOK at that. She don\'t touch the brake. I\'d marry that line.'}],['bonnie','She has seen us, Clyde. She waved.',{any:'She has seen us. She waved.',bonnie:'She has seen us, {other}. She waved.',blanche:'She\'s seen us. She waved. She\'s got nice manners, for a thief.'}],['clyde','...Runs in the family.',{any:true}]]},
+  jump('spooked','dr_lou_spooked'),
+  jump('up'),
+  label('spooked'),
+  {type:'dialogue',lines:L(`bonnie: She's put her lamps out.
+> any
+clyde: Then she's not lost us. She's started.
+> any
+> nelson: OH, she's good. She's put her lamps out. Hang on.`)},
+  label('up'),
   {type:'chase',key:'loucar',distance:220,path:['hot_springs','fayetteville_store','joplin'],objective:'She thinks you are the law. Catch her before the roadblock does!',music:'chase',checkpoint:true,failIf:[{dead:'lou'},{vehicleDestroyed:'loucar'}],
    say:[['bonnie','LOU! WE KNOW YOUR SISTER!',{any:true,nelson:'PULL OVER! I\'m a FAN!'}],['Lou Holloway',"That's what the LAST policeman said!"],['clyde',"I've been running from people five years. I never knew how annoying it was.",{any:'So this is what it\'s like to be the police. It\'s annoying.',clyde:'I\'ve been running from people five years. I never knew how annoying it was.',buck:'I been chased by all kinds. I never knew it was this much work from the back.',dillinger:'I\'m chasing somebody. Me. Wait till I tell the fellows.'}]]},
   {type:'dialogue',with:'lou',checkpoint:true,lines:[
@@ -604,22 +711,57 @@ const m10={id:'sm_driving_10',title:'What Lou Sells',kind:'side',theme:'driving'
    {id:'gift',text:"Put the blue Ford in Sayles' own showroom, and use his telephone",goto:'gift',effects:{flags:{dr_sayles_caught:true},sympathy:5}},
    {id:'list',text:"Make Sayles buy you out: his whole list, and Lou's name off it",goto:'list',effects:{flags:{dr_sayles_squeezed:true},money:350,sympathy:-3}}]},
   label('gift'),
-  {type:'enter',vehicle:'loucar',objective:'Take the hot Ford yourself'},
-  {type:'goto',at:road('commerce_garage',12,10),radius:14,inVehicle:true,objective:'Bring it into Joplin by the back streets to Commerce Motor Co.',music:'chase',heat:2,checkpoint:true,failIf:[{vehicleDestroyed:'loucar'}],say:[['clyde',"They want a blue Ford. Let's not disappoint them until we get there.",{any:true,nelson:'They want a blue Ford? Here comes a blue Ford. Try and keep up with it.'}]]},
-  {type:'interact',at:at('commerce_garage',2,-2),prompt:"Use Sayles' telephone",hold:2,objective:'Report a stolen car',say:[['bonnie','"Hello, police? I should like to tell you where to find a motor car. Oh, you were expecting a call? How nice."',{any:true,dillinger:'"Hello, Chief? Concerned citizen. I\'d like to report a blue Ford. Oh, you were waiting up for it? That\'s swell."',ma_barker:'"Is that the police? I\'m only an old woman, but there\'s a motor car here that I don\'t like the look of. Oh, you were expecting a call? How nice."'}]]},
-  {type:'escape',heatBelow:1,objective:'Leave before the guests arrive',checkpoint:true},
+  {type:'enter',vehicle:'loucar',objective:'Take the hot Ford yourself, with Lou beside you',checkpoint:true,spawn:[ped('lou','woman_town','Lou Holloway',{spawn:'loucar',dx:2,dz:1},{essential:true,behavior:'follow',resident:'lou_holloway'})]},
+  {type:'race',checkpoints:['joplin_station','joplin_saloon','platte_doctor',road('commerce_garage',12,10)],laps:1,rivals:[],inVehicle:true,timeLimit:250,music:'chase',heat:2,checkpoint:true,failIf:[{vehicleDestroyed:'loucar'}],
+   objective:'Let every policeman in Joplin see a blue Ford: at the depot, at the House of Lords, on Main Street. Then lose it, in Mr. Sayles\' own showroom',
+   say:[['clyde',"They want a blue Ford. Let's not disappoint them until we get there.",{any:true,nelson:'They want a blue Ford? Here comes a blue Ford. Try and keep up with it.'}],['lou',"Left at the depot. Not yet. Not yet. NOW. And you LIFTED. Why did you lift?"]]},
+  {type:'interact',at:at('commerce_garage',2,-2),prompt:"Use Sayles' telephone",hold:2,checkpoint:true,objective:'Report a stolen car',say:[['bonnie','"Hello, police? I should like to tell you where to find a motor car. Oh, you were expecting a call? How nice."',{any:true,dillinger:'"Hello, Chief? Concerned citizen. I\'d like to report a blue Ford. Oh, you were waiting up for it? That\'s swell."',ma_barker:'"Is that the police? I\'m only an old woman, but there\'s a motor car here that I don\'t like the look of. Oh, you were expecting a call? How nice."'}]]},
+  {type:'photograph',key:'sayles',optional:true,timeLimit:70,objective:'Get across the street and watch. Mr. Sayles is greeting the police himself. Get a picture for Mags',onDone:{flags:{dr_lou_two_hands:true}},onFail:{flags:{dr_lou_left_early:true}},
+   spawn:[ped('sayles','banker','Everett Sayles',road('commerce_garage',6,4),{essential:true}),res('maddox','deputy','Chief Orrin Maddox','orrin_maddox',road('commerce_garage',8,5),{weapon:'revolver'})],
+   say:L(`sayles: Chief! This is an honour! I was just this moment about to telephone...
+maddox: Everett. That's a handsome blue Ford. Anyways, I've been looking for it since Tuesday.
+sayles: You will have your little joke. Let me shake your...
+maddox: That's it. Now the other one. That's right, Everett. Both hands.`)},
+  {type:'escape',heatBelow:1,objective:'Leave quietly, before he thinks to describe you',checkpoint:true},
   jump('home'),
   label('list'),
   {type:'goto',at:'commerce_garage',radius:9,onFoot:true,objective:'Call on Mr. Sayles at Commerce Motor Co.',checkpoint:true,spawn:[ped('sayles','banker','Everett Sayles',at('commerce_garage',1,-1)),ped('mech','gangster','Shop hand',at('commerce_garage',-3,1),{count:2,spread:3,behavior:'guard',weapon:'bat'})]},
   {type:'hold_up',key:'sayles',objective:'Do not shake his hand'},
   {type:'dialogue',with:'sayles',lines:[
    ['sayles',"Mr. Barrow! This is an honour. Do you know, I believe I've sold two of yours. A cream roadster, and a Packard, a lovely thing...",{any:'This is an honour! Do you know, I have had two very nice things from your friends in Dallas. A cream roadster, and a Packard, a lovely thing...'}],
-   ['clyde',"Tully's buyer. The gentleman in Joplin.",{any:true}],['sayles',"I do so like repeat custom."],['bonnie','Two of your drivers are doing five years.',{any:true,ma_barker:'Two of those young people are doing five years, and you gave them each a turkey.'}],['sayles',"Well, one can't keep everybody. Three hundred and fifty, and I never met Miss Holloway. Shall we shake?"]]},
+   ['clyde',"Tully's buyer. The gentleman in Joplin.",{any:true}],['sayles',"I do so like repeat custom."],['bonnie','Two of your drivers are doing five years.',{any:true,ma_barker:'Two of those young people are doing five years, and you gave them each a turkey.'}],['sayles',"Well, one can't keep everybody. Three hundred and fifty, and I never met Miss Holloway. There. Now, let us shake on it, like friends."]]},
+  {type:'choice',prompt:'He is holding out both his hands, and smiling. There is a telephone behind him with its receiver lying on the desk.',checkpoint:true,options:[
+   {id:'shake',text:'Shake',goto:'shake'},
+   {id:'no',text:'Pick up the receiver instead',goto:'hangup'}]},
+  label('shake'),
+  {type:'dialogue',lines:L(`sayles: People think it's warmth. It isn't warmth. It takes two hands to hold a person.
+bonnie: He's not letting go.
+> any
+sayles: Is that you, officers? Do come in! I have hold of one!`)},
+  {type:'survive',seconds:25,heat:3,checkpoint:true,music:'shootout',objective:'He has you by the hand, and the police have heard every word. Fight your way to the car',failIf:[{kills:1}],
+   spawn:[ped('mech','gangster','Shop hand',at('commerce_garage',-3,1),{count:2,spread:3,behavior:'hostile',weapon:'bat'})]},
+  {type:'escape',heatBelow:1,checkpoint:true,music:'chase',objective:'Lose the police who were listening'},
+  jump('home'),
+  label('hangup'),
+  {type:'dialogue',lines:L(`Voice on the telephone: Mr. Sayles? Have you still got them there? We're only just round the corner, sir.
+clyde: He's changed his mind. He's giving himself up. He'd like you to bring a pen.
+> any
+> kelly: This is Machine Gun Kel... This is nobody. He's giving himself up. Bring a pen.
+sayles: That's hardly friendly.
+bonnie: Good night, Mr. Sayles. Wash your hands.
+> any`)},
   label('home'),
   {type:'escort',key:'lou',at:'kilgore_saloon',objective:'Drive Lou back to her sister',music:'explore',failIf:[{dead:'lou'}]},
   {type:'dialogue',with:'mag',lines:[
    ['mag','Brushes.'],['lou','I was good at it, Mags.'],['mag',"I know you were. I heard you come down the hill just now. You lifted off too early."],
-   ['lou','I did NOT.'],['mag',"...She didn't. She was perfect. Lord help me. Texas, somebody's getting up a run in the spring. Biggest purse I ever heard of. You and I aren't finished.",{any:'...She didn\'t. She was perfect. Lord help me. And you, somebody\'s getting up a run in the spring. Biggest purse I ever heard of. You and I aren\'t finished.'}]]}],
+   ['lou','I did NOT.'],['mag',"...She didn't. She was perfect. Lord help me. Texas, somebody's getting up a run in the spring. Biggest purse I ever heard of. You and I aren't finished.",{any:'...She didn\'t. She was perfect. Lord help me. And you, somebody\'s getting up a run in the spring. Biggest purse I ever heard of. You and I aren\'t finished.'}]]},
+  jump('letters','dr_lou_photo'),
+  jump('done'),
+  label('letters'),
+  {type:'dialogue',with:'lou',lines:L(`lou: Those two that went to jail in his cars. That's his man in your picture, with the key in his hand. I'm driving it to their lawyer in the morning.
+mag: At forty miles an hour.
+lou: At forty miles an hour. ...About forty.`),onDone:{flags:{dr_drivers_freed:true},sympathy:4}},
+  label('done')],
  rewards:{money:60,fame:5,items:{camera_film:1,spare_plates:2},opinions:{remy_thibodeaux:8},places:{commerce_garage:{guarded:true}},unlock:{flags:{dr_lou_home:true}}},
  medals:[{id:'clean',text:'Nobody killed over a used car',test:'noKills'},{id:'car',text:'Handed the Ford over in showroom order',test:'vehicleHealth>65'},{id:'time',text:'Under 14 minutes',test:'time<840'}],
  news:{headline:'POLICE SEEK OWNERS OF SIX MOTOR CARS',body:'Six automobiles, all of them blue on Tuesday and black on Wednesday, have come to light between the Red River and Joplin. Owners are asked to describe their vehicles without looking at them.'},
@@ -733,4 +875,6 @@ export default withCrew(PACK,{
  dr_bus_one | dr_bus_all (dr_bus_families: eleven more people live in the river camp)
  dr_orville_saved | dr_orville_jailed, dr_purvis_hogs | dr_ruby_squeezed | dr_ruby_favour
  dr_sayles_caught | dr_sayles_squeezed, dr_lou_home, dr_dawn_warned | dr_dawn_won
+ dr_wes_rough, dr_lila_cut, dr_ansel_lost (dr_poe_well), dr_magpie_lost: a task was lost and the story went on
+ dr_lou_photo, dr_drivers_freed, dr_lou_two_hands
  Reads from other files: gang_mine_open (the tunnel under the Joplin hill). */

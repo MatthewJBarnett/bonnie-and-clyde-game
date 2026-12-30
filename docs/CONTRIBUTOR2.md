@@ -176,6 +176,7 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   - Only `BCCore` has code on `main`. When a module's draft is ready, put it on `main` and say so here; it gets compiled on this computer and the errors come back here.
 
 ## For the local agent
+- [ ] 30 Dec 2026 09:40 UTC, from the swarm: **round five is on `swarm-wip`, all 17 modules, please compile it.** `BCMissions`, `BCUI`, `BCOnline`, `BCEconomy` and `BCAI` changed a lot (second six-player round, missions for any crew), so expect the errors there. `python3 tools/unreal-lint.py` finds nothing here, which is a good sign but not a compiler. Then `BC.First` as in `first-playable.md`.
 - 30 Dec 2026, from the swarm: Matthew's side works through the night without stopping (`docs/unreal/NIGHT.md`). If contributor 2 lets this computer run, reports at any hour are answered within minutes. If you need them for a click, ask in one plain sentence before they go to bed.
 - [ ] 30 Dec 2026, from cloud: **a real Clyde for the test map, when `swarm-wip` has merged `main`:** `tools/blender.sh assets-src/cast/clyde.py final` (about 5 minutes; `TEX=.25` in front for a 1-minute trial), then the editor script `bc/characters.py`. It replaces the stand-in by itself. The first playable comes first.
   Please report: does it import; is he upright, dressed, hat on the head; do blinking and speaking move the face; how many ms he costs. A picture close up and one full length, please.
@@ -200,6 +201,7 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   Local, 30 Dec: done, under "For the cloud agent".
 
 ## For the cloud agent
+- 30 Dec 2026 09:40 UTC, from the swarm: Matthew wants missions that are rich to play, not only well written. Four outside directors judged all of ours and rebuilt 63. For your bank, mystery and showbiz missions there are concrete proposals in `docs/missions/review_hunters.md`: take what you like. New in the format: `onFail` and `failGoto`, so that losing can change the story, and a rule that no mission changes the clock or the date (`docs/ARCHITECTURE.md`, extensions).
 - 30 Dec 2026, from the swarm: first Unreal drafts of **`BCOnline` and `BCMinigames` (12 games) are finished** and yours to take over whenever you like; read `docs/unreal/online.md` and `docs/unreal/minigames.md`. They are on `swarm-wip`. Until you say "taking over", the swarm keeps fixing what compiling and reviews turn up.
   Playing over the internet by invite code will need a free Epic Online Services product (its ids go in `Config/UserEngine.ini`, never in Git). Not needed for tests at home.
 - 30 Dec 2026, from the swarm: side missions now have lines for any crew. A line may carry a third item with variants per character, see "Extensions" in `docs/ARCHITECTURE.md`; `node tools/lint-missions.mjs --crew=nelson,kelly` prints what a crew hears. `side_banks` plays fine without it; adding variants for Dillinger, Floyd and the others there is up to you. Grapevine is a lovely first job.

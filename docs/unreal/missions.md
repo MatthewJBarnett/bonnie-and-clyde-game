@@ -21,6 +21,16 @@ Written, not compiled. The data (`missions.json`, `encounters.json`, `collectibl
 - One of the known faces who speaks during a task on the move comes along by themselves (`BringCompany`), and is fetched for a scene when left more than 60 m behind.
 - Several pickups inside a house stand on tables, in front of its `seat` marks.
 - More members than seats: another car is parked behind the one the task names (`ParkSpareCars`).
+- `failIf` distance counts from the moment they have been together, at the latest after about 20 s and the way there. A teleport that lands outside the circle fails nobody.
+- Looking at something works from 40 m; from up to 180 m when that is where the crew stands on foot when the task begins (a roof, a rise, a road). `radius` on `photograph` sets it by hand.
+- A time limit is never shorter than the way: 17 m/s by road, 4.2 m/s on foot, plus 8 s (`AllowTime`, logged).
+- No car within 150 m and the next task is a drive: the last car of the crew stands on the road beside them, else a Ford (`EnsureCar`).
+- The car that has to be delivered is wrecked: failed, not stuck.
+- Hot-wiring is about the car of the next `steal` or `enter`, or `opts.vehicle`: marker, somebody within 3.5 m, then the game. A picked lock opens the outer doors of its house, never the vault.
+- A house the task leads into is open at any hour (`LeadsInside`), except while its lock is the task.
+- Somebody to be fetched right after a teleport stays where they were and waits.
+- `lose` with `failIf` detected: the other one knows nothing and must not.
+- The same task failed three times: the crew may also vote "Go past this part". Choices on the way stay theirs.
 - A giver or a person who is dead is followed by their stand-in (`IBCRippleInterface`): offer, name, looks, first words. A chapter of the story never waits for one. Encounters that need a `rip_` flag are chosen before all others.
 
 ## Playing together
@@ -66,6 +76,25 @@ The shot data gives place, offset, travel and vertical angle. The camera is 24.8
 - Trying again resets doors, drawers and sacks, unless the robbery was finished before the checkpoint.
 - "Any crew" lines (third item of a line), `crew` text, `requires.cast`, `setup.limp`: `BCMissionCrew`. The server decides once per line, so all hear the same.
 - Finishing a set of collectibles pays 6 dollars per piece to everybody and sets `set_<name>`.
+
+## What does not exist yet
+Every mission is meant to be playable to the end without these; the words then promise more than the screen shows. Sorted by missions gained. Counted by reading names and tasks, so a number may be off by one or two.
+| Missing | Kind | Missions | Until then |
+|---|---|---|---|
+| Papers and small objects of their own: `registered_mail` stands for many things, about 60 other items have only a general shape | model | 30 and more | letter, book, box, bag, bottle |
+| Henry Methvin | person | 8 | a passer-by |
+| Raymond Hamilton | person | 7 | a passer-by |
+| Dog that runs, sits and barks | animal | 7 | spoken of, not seen |
+| Hay wagon with a team | model | 5 | the station wagon `wagon` |
+| Carrying somebody: the clips `carry` and `carry_walk` exist, no code uses them in a rescue | code | 4 (37 have a rescue) | the person walks along |
+| Hens; cattle | animals | 4; 4 | one hen to pick up; nothing |
+| Camera on three legs; film projector | models | 3; 3 | a crate; nothing |
+| Boat to sit in | vehicle | 3 | along the bank on foot |
+| Horse with rider (`ride_horse` exists) | animal | 3 | a guard on foot |
+| Mule to lead and ride | animal | 2 | a rope, and a walk |
+| Coffin; piano to play; candle that burns down | models | 2 each | nothing |
+| Aeroplane | vehicle | 2 | nothing |
+| Fist fight as a game (`opts.brawl`) | code | 1 | arm wrestling |
 
 ## Tuning
 Project Settings, BC Missions (`UBCMissionSettings`): all numbers above, encounter waits (5 to 11 minutes), stealth, line length. Pace of runaways, races and tails: `BCMissionRunStages.cpp`.

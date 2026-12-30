@@ -15,7 +15,8 @@ Every game is one replicated actor (`ABCMinigameSession`) at one place in the sh
 | Race | Gates in the open world, by car or on foot, laps, three rivals; `blind` holds the road unseen |
 | Shooting gallery | Real weapons at bottles, tin ducks, balloons or plates; own loadout comes back untouched |
 | Fishing | Cast, strike when the float dives, lean against the run, reel. Fish depend on the place |
-| Photography | Frame, focus with a split-image rangefinder, flash powder at night, six plates |
+| Photography | Frame, focus with a split-image rangefinder, flash powder at night, six plates; for pleasure with your own camera and film (`film-and-hearing.md`) |
+| Developing | Ruby lamp, three trays, stop at the right moment |
 | Saxophone | Bend the pitch along the melody and leave the rests empty. Four tunes of ours; friends sit in |
 | Poem | Choose words for sense and rhyme with what was written before, or learn a given text. Nine themes, our own words |
 

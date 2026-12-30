@@ -191,7 +191,7 @@ Works in part without all of this. Each item removes a place where somebody stil
 - [x] (Also `GetOutlawName`: "that stranger" where the town has not heard.) **`BCPerceptionSubsystem.cpp`, `UpdateRecognition`**: replace `Known` by `const IBCWordInterface* Word = IBCWordInterface::Get(this); const IBCLegendInterface* Legend = IBCLegendInterface::Get(this); const FName CastId = Cast<IBCCharacterInterface>(Player.Character) ? Cast<IBCCharacterInterface>(Player.Character)->GetCastId() : NAME_None; const float Known = !Word || !Legend ? OldKnown : Word->TownKnows(Word->TownAt(Player.Position), CastId) ? FMath::Clamp(0.05f + 0.8f * Legend->GetFaceKnown(CastId), 0.f, 1.f) : 0.f;`. Passers-by recognise people today in towns that have never heard of them.
 - [x] (`OfficeKnows`, or `SawCrimeOf`: he watched it.) **`BCBrainCombat.cpp`, two uses of `GetHeat(...) >= 1`**: a policeman of the street attacks whoever has stars anywhere. Ask also `Word->OfficeStars(Word->OfficeAt(Person->GetActorLocation()), CastId) > 0.f`, or that he saw it himself.
 - [x] Couriers stop at gunpoint and give up the pouch: done in BCLife (`StepCouriers`).
-- [ ] **BCAI, `UpdateDrivers`**: a driver swings out round a car across the road after 2.5 s. For a county car (`ford_police`) without `Chase`, wait 8 s instead, so that a roadblock by players works.
+- [x] **BCAI, `UpdateDrivers`**: a driver swings out round a car across the road after 2.5 s. For a county car (`ford_police`) without `Chase`, wait 8 s instead, so that a roadblock by players works.
 **BCCombat**
 - [x] Essential residents have 1000 health while they have a body and are knocked out once they have lost 70; nothing hurts them while they lie there. Done in BCLife, BCCombat unchanged.
 **Animation engineer, art**
@@ -206,17 +206,17 @@ Works in part without all of this. Each item removes a place where somebody stil
 Works without all of this; each item removes a seam. Header: `Interfaces/BCMindInterface.h`, server only; a null `Get` means: as today.
 **Slice engineer**
 - [ ] **BCEconomy `BCRobberySubsystem.cpp`, `Start`** (nice to have): the money is right already, through the record and `GetTakeFactor`. But a place robbed by others stays as calm as ever: when `IBCMindInterface::GetHoursSinceRobbed(Place)` lies between 0 and 72, one more guard and 15 more fear.
-- [ ] **BCLaw `BCLawCustody`**: officers may put handcuffs on people who are no outlaws: a person of `BCAI` with faction `Criminal` who has surrendered. Then `IBCMindInterface::Get(this)->Arrested(Person)` and take the body away. Until then officers shoot it out with them or lose them.
+- [x] (By the author of the minds, `UBCLawSubsystem::OnArrestEvent`.) **BCLaw**: officers put handcuffs on a person of `BCAI` with faction `Criminal` who has surrendered or is down, and is in no mission. The prisoner is held and gone after 25 seconds; nobody walks him to a car yet.
 - [ ] **BCLaw `SpawnPolice(Agency, Near, Cars)`** is called after a hold-up by a mind near players. The men look for wanted players. Please let them walk to `Near` and look round when nobody there is wanted.
 - [ ] **BCInteraction**: searching the trunk or glove box of a car whose driver is a mind: `GetBelongings(Driver)` is a line of text (a pencil plan of a bank, a ring in newspaper). Tools as things in the trunk need props.
-- [ ] **BCOnline**: section `minds` is about 50 KB late in the game and changes once a game hour. Send it compressed, and to guests at most every five minutes.
+- [ ] **BCOnline**: section `minds` is 12 to 20 KB and changes once a game hour. Send it compressed, and to guests at most every five minutes.
 **BCLife (information)**
 - [x] **`Offer` and `Choose` in `BCLifeTalk.cpp`**: before `bye`: `if (const IBCMindInterface* Minds = IBCMindInterface::Get(this)) { Minds->AddTalkOptions(Person.Id, Player.State, Opinion, NewTalk.Options); }`; in `Choose`, before the other options: `if (IBCMindInterface* Minds = IBCMindInterface::Get(this); Minds && Minds->ChooseTalkOption(Person.Id, Player.State, Option, Opinion, Answer)) { Offer(*Resident, Player, Answer); return; }`. Without it residents have goals, but nobody can ask about them.
 - [x] (In `Plan`.) **`RowFor` or `Plan` in `BCLifeResidents.cpp`**: `GetErrand(Person.Id, Place, Do, Until)` true: the resident is there, doing that, until then, instead of the row. Today `BCAI` borrows them (reason `mind`) only near players, so their record says one place and their body stands in another.
 - [x] **Needed: `FBCLegend::Count` in `BCLegend.cpp`** adds every deed with a doer to the truth of `gang`, and its dead to the crew's list. The record now holds deeds of minds too (`Doers` = mind ids). After `const bool bNew = ...`: treat a deed whose first doer is not in `UBCDataSubsystem::GetCastIds()` like the case after loading (remember `Cents`, `Dead`, `bSeen`, then `continue`). Until then "What they say, and what happened" blames the crew for the dead of others. In `OnTownHears`, leave ids that are no cast ids out of `Tale.Doers`, but keep `Tale.Count`.
 - [x] **`FBCWord::Reason`** may put an invented wrong man over a `Suspect` that is already there: skip it when `Suspect` is not empty.
 - [x] (Desk, posters, rumours; a wrong name is cleared on all copies after two days.) **`FBCWordNote::Suspect`** carries the names of criminals who are not of the crew. Please print it in statements, on the desk and in talk as it is, and let `Expose` clear a wrong one.
-- [ ] **BCAI, minds:** residents can go now. In `BCMindCore`/`BCMindDeeds` take away the conditions on `bResident` that keep them from breaking the law, jail and leaving (keep `bBound`), in the node engine too. BCLife reads the state by itself (`GetMind`: `jail`, `gone`, `free`) and does the rest: empty chair, a stranger at the till, a few lines in the local paper, the journal, the way home. For a journey: `IBCLifeInterface::SetAway(Id, Hours, "visit")`.
+- [x] (Done; whoever a mission still names stays, at most five away at once.) **BCAI, minds:** residents can go now. In `BCMindCore`/`BCMindDeeds` take away the conditions on `bResident` that keep them from breaking the law, jail and leaving (keep `bBound`), in the node engine too. BCLife reads the state by itself (`GetMind`: `jail`, `gone`, `free`) and does the rest: empty chair, a stranger at the till, a few lines in the local paper, the journal, the way home. For a journey: `IBCLifeInterface::SetAway(Id, Hours, "visit")`.
 - [x] A way to send a resident away for days (`SetAway(Id, Hours, Why)`): then residents too could go to jail or to California. Until then they break no law and never leave.
 **Ripples**
 - [x] (Done, for places without a resident at the counter.) **Before a new owner is invented for a place**: `const FName Heir = Minds->FindHeir(Place);` and if there is one, his name from `GetMind` instead, and `TakePlace(Place, Heir)`. Routes and gangs of dead criminals are inherited inside the minds already.
@@ -268,3 +268,14 @@ The map works without any of this: every changing sign then shows its first text
 **Look at once it runs**
 - [ ] Readable, not mirrored, on all four sides of a house, on roofs (pitch 56) and flat on tables (pitch 90).
 - [ ] Boat names, letter boxes, crate ends and truck doors are placed by the sizes in `YARD`; models that arrive later may need a few centimetres.
+
+## Film and hearing, 12:00 UTC (`docs/unreal/film-and-hearing.md`)
+Small edits were made in BCAudio, BCUI, BCEconomy, BCLaw (`BCLawBooking`, `BCLawWitnesses`), BCAI (`BCBrainComponent`) and `BCInputSubsystem` (key K, `CoverEars`). BCLife was left alone.
+- [ ] **Art, clips**: `cover_ears` (upper body, loop), `ears_ring` (shake of the head, finger in the ear, 1.5 s). A model for `photo_print`, `film_exposed`, `darkroom_outfit`; a paper material for the card on the wall.
+- [ ] **BCLife**: `TalkTo` could ask `IBCHearingInterface::Get(this)->CanHear(Person)` and answer "WHAT?" for guests, who are offered the talk because they do not know. What a witness tells (`One Last Look`) could leave out speech when they were deaf.
+- [ ] **BCAI**: people with ringing ears speak too loudly and answer "What?"; officers who cannot hear could look round more often.
+- [ ] **BCAudio**: the ringing is `tinnitus` (4 s) started again every 3.1 s; a loop of its own would be smoother. The mix `concussed` is on or off; a graded filter would be better.
+- [ ] **BCEconomy**: after a raid with somebody at home nobody searches the house. If the crew flees, call `SearchHideout`, so that pictures left behind in a hurry are found.
+- [ ] **BCInteraction**: other loud things (bank bell beside the ear, steam) can call `IBCHearingInterface::Bang`.
+- [ ] **BCUI**: number and first words of a caption beside "Photograph" in the pocket: `IBCFilmInterface::Describe`. The page for keys needs a name for `CoverEars`.
+- [ ] **Voice**: `IBCVoiceTransport::SetSpeakerMix` gets the muffling of deafened listeners; it does nothing until voice is switched on.

@@ -108,8 +108,8 @@ piece('pier_corner_g', 'pier', 'corner', 'brick', h=G, notes='Wraps an outside c
 def quoin(p, h):
     n = round(h / .4)
     for i in range(n):
-        a, b = (.42, .26) if i % 2 else (.26, .42); z = i * .4; id = p.r.random(); r = [(-.047, a, z + .006, z + .394)]; g = grime_fn((), True); stones(p, r, 'stone', out=.05, depth=.05, nu=6, nv=6, arris=.02, rough=.0015, grime=g, ids=A([id]))
-        stones(p, [(-b, .047, z + .006, z + .394)], 'stone', out=.05, depth=.05, nu=6, nv=6, arris=.02, rough=.0015, ids=A([id]), M_=np.c_[A([[0, 1., 0], [-1., 0, 0], [0, 0, 1.]]), [0, 0, 0]][None])
+        a, b = (.42, .26) if i % 2 else (.26, .42); z = i * .4; id = p.r.random(); r = [(-.075, a, z + .006, z + .394)]; g = grime_fn((), True); stones(p, r, 'stone', out=.078, depth=.08, nu=6, nv=6, arris=.02, rough=.0015, grime=g, ids=A([id]))
+        stones(p, [(-b, .075, z + .006, z + .394)], 'stone', out=.078, depth=.08, nu=6, nv=6, arris=.02, rough=.0015, ids=A([id]), M_=np.c_[A([[0, 1., 0], [-1., 0, 0], [0, 0, 1.]]), [0, 0, 0]][None])
     p.socket('top', 0, 0, h)
 piece('quoin', 'pier', 'corner', 'stone', h=F_)(quoin); piece('quoin_g', 'pier', 'corner', 'stone', h=G)(quoin); piece('quoin_house', 'pier', 'corner', 'stone', h=H_)(quoin)
 

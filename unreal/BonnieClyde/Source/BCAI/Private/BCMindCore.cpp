@@ -1193,11 +1193,12 @@ namespace BCMind
 		}
 		const uint32 Goals = static_cast<uint32>(M.Did.Num());
 		const bool bCrook = M.Side == ESide::Crook;
-		if (Old.Id != TEXT("content") && !bNow && Hash01(M.Seed, 3000u + Goals) < (bCrook ? .4 : .62))
+		const bool bLost = M.Step < Old.Steps.Num();
+		if (Old.Id != TEXT("content") && !bNow && Hash01(M.Seed, 3000u + Goals) < (bLost ? .75 : bCrook ? .4 : .62))
 		{
 			// Between two goals most people have a quiet season.
 			Turn(M, TEXT("content"));
-			M.RestUntil = Now + 24.0 * (12.0 + (bCrook ? 30.0 : 80.0) * Hash01(M.Seed, 3100u + Goals) * (.5 + M.T[Patience]));
+			M.RestUntil = Now + 24.0 * (12.0 + (bCrook && !bLost ? 30.0 : 80.0) * Hash01(M.Seed, 3100u + Goals) * (.5 + M.T[Patience]));
 			return;
 		}
 		FName Id;
@@ -1330,7 +1331,7 @@ namespace BCMind
 		if (A.Id != TEXT("content") && A.Id != TEXT("sweetheart"))
 		{
 			Tell(M, TEXT("won"), FString(), NAME_None, M.Cash, A.Id);
-			if (M.Cash > 30000 && M.Mood == EMood::None)
+			if (M.Cash > 30000 && M.Mood == EMood::None && !M.Log.ContainsByPredicate([](const FEntry& E) { return E.Id == TEXT("next_rich"); }))
 			{
 				M.Mood = EMood::Rich;
 			}

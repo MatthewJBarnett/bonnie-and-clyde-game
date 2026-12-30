@@ -1983,7 +1983,7 @@ namespace BCMind
 			M.Plan.Reset();
 		}
 		// Weeks without getting anywhere: that was that.
-		if (!M.bBound && !M.Go && Now - M.Since > 24.0 * (14.0 + 38.0 * M.T[Patience]) && !Is(M, TEXT("content")) && AmbitionOf(M).Steps.IsValidIndex(M.Step))
+		if (!M.bBound && !M.Go && Now - M.Since > 24.0 * (26.0 + 54.0 * M.T[Patience]) && !Is(M, TEXT("content")) && AmbitionOf(M).Steps.IsValidIndex(M.Step))
 		{
 			GiveUp(M);
 		}
@@ -1998,7 +1998,7 @@ namespace BCMind
 			TArray<FMind*> Those;
 			for (const TUniquePtr<FMind>& M : Minds)
 			{
-				if (M->bResident && M->State == EState::Free && !M->bBound && !M->bNeeded)
+				if (M->bResident && M->State == EState::Free && !M->bBound && !M->bNeeded && !M->Log.ContainsByPredicate([](const FEntry& E) { return E.Id == TEXT("trouble"); }))
 				{
 					Those.Add(M.Get());
 				}
@@ -2724,7 +2724,7 @@ namespace BCMind
 		const FMind* Other = Find(FName(*E.Other));
 		const FPlace* P = FindPlace(E.Place);
 		const bool bOwn = E.Id == TEXT("won") || E.Id == TEXT("gave_up") || E.Id == TEXT("start") || E.Id.ToString().StartsWith(TEXT("next"));
-		Out = Out.Replace(TEXT("{b}"), E.Id == TEXT("killed") ? TEXT("{He} never got what {he} was after") : *Money(E.Extra));
+		Out = Out.Replace(TEXT("{b}"), E.Id == TEXT("killed") ? TEXT("{He} never got what {he} was after") : E.Extra > 0 ? *Money(E.Extra) : TEXT("nothing"));
 		if (bOwn)
 		{
 			Out = Out.Replace(TEXT("{w}"), *(E.Id == TEXT("won") ? A.Win : E.Id == TEXT("gave_up") ? A.Lose : TEXT("\"") + A.Tell + TEXT("\"")));

@@ -31,11 +31,19 @@ def truck_flatbed():
     return dict(tags=['truck', 'farm'], note='Stake bed with hay, feed sacks and a milk can. trunk = rear gate, hinged at the deck.', views=VIEWS)
 truck_flatbed.paint = (.055, .085, .06)
 if __name__ == '__main__':
-    import trucks2, trucks3, traceback
-    ALL = {'truck_flatbed': truck_flatbed, **trucks2.ALL, **trucks3.ALL}; a = sys.argv[1:]; fin = 'final' in a; names = [n for n in a if n in ALL] or list(ALL); geo = 'geo' in a
-    for n in names:
+    import trucks2, trucks3, traceback, time
+    ALL = {'truck_flatbed': truck_flatbed, **trucks2.ALL, **trucks3.ALL}; a = sys.argv[1:]; t0 = time.time()
+    def make(n, a):
         try:
-            fn = ALL[n]; reset(fn.paint, getattr(fn, 'dirt', 1.)); d = fn(); print('=====', n)
-            if geo: print('tris', sum(len(arrays(p)[1]) * (1 + len(p.dups)) for p in PARTS)); continue
-            finish(n, fn.paint, fin, d.get('views'), d.get('size', 4096), d.get('note', ''), d.get('tags', ()), zoom=d.get('zoom', ()), hulls=d.get('hulls', 6))
+            fn = ALL[n]; reset(fn.paint, getattr(fn, 'dirt', 1.)); d = fn(); print('=====', n, flush=True)
+            if 'geo' in a: print('tris', sum(len(arrays(p)[1]) * (1 + len(p.dups)) for p in PARTS)); return
+            finish(n, fn.paint, 'final' in a, d.get('views'), d.get('size', 4096), d.get('note', ''), d.get('tags', ()), zoom=d.get('zoom', ()), hulls=d.get('hulls', 6))
         except Exception: traceback.print_exc(limit=-6)
+        print('JOB', n, round(time.time() - t0), 's', flush=True)
+    for n in [n for n in a if n in ALL] or list(ALL): make(n, a)
+    # while the slot is ours, take waiting lines from a job file ("name final"), for a limited time
+    J = os.path.join(kit.ROOT, '.tmp', 'trucks_jobs.txt')
+    while 'jobs' in a and time.time() - t0 < 2400 and os.path.exists(J):
+        L = [l for l in open(J).read().split('\n') if l.strip()]
+        if not L: break
+        open(J, 'w').write('\n'.join(L[1:])); w = L[0].split(); make(w[0], w[1:])

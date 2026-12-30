@@ -122,7 +122,7 @@ export class Minds{
  chapter(m,k){const rank=['poor','rich','age','jail','wed','fright','grief'];if(m.st!==FREE||m.bound&&k!=='grief'&&k!=='wed')return;if(m.mood&&rank.indexOf(k)<rank.indexOf(m.mood))return;m.mood=k;if(m.bound)return;if(this.ambs[m.amb].id==='content')m.rest=Math.min(m.rest,this.now+72);else if((k==='grief'||k==='fright')&&this.roll(m)<.55-.35*m.t[5]){this.tell(m,'changed');this.drift(m,'nerve',-.02);this.next(m,m.amb,true)}}
  // The next thing somebody wants: out of what has happened first, then what follows from the last goal. Not the same again, unless it is long ago. Between two of them most people have a quiet season.
  next(m,from,now=false){const a=this.ambs[from],long=id=>m.did.some(d=>d.i===this.amb[id].i&&this.now-d.h<24*540);m.did.push({i:from,h:this.now});if(m.did.length>14)m.did.shift();let id='';
-  if(a.id!=='content'&&!now&&h01(m.seed,3000+m.did.length)<(m.side==='crook'?.4:.62)){this.take(m,'content');m.rest=this.now+24*(12+(m.side==='crook'?30:80)*h01(m.seed,3100+m.did.length)*(.5+m.t[5]));return}
+  if(a.id!=='content'&&!now&&h01(m.seed,3000+m.did.length)<(m.step<a.steps.length?.75:m.side==='crook'?.4:.62)){this.take(m,'content');m.rest=this.now+24*(12+(m.side==='crook'&&m.step>=a.steps.length?30:80)*h01(m.seed,3100+m.did.length)*(.5+m.t[5]));return}
   let best=-1;const look=(list,w)=>{for(const t of list){if(t===a.id||t==='content'||long(t)||!this.fits(m,t))continue;const v=w+h01(m.seed,name32(t)+m.did.length*7)+this.leaning(m,this.amb[t].sort);if(v>best){best=v;id=t}}};
   if(m.mood)look(this.chapters[m.mood],1);if(!id){look(a.then,.3);look(this.amb.content.then,0);look(this.ambs.filter(x=>!x.late).map(x=>x.id),-.4)}
   if(!id){this.take(m,'content');m.rest=this.now+24*60;return}
@@ -131,7 +131,7 @@ export class Minds{
  leaning(m,k){const t=m.t,c=m.side==='crook'||m.side==='fence';switch(k){case'money':return.9*(t[1]-.5)+(c?.3:0);case'give':return.9*((t[3]+t[2])*.5-.5)-(c?.7:0);case'stage':return.9*((t[4]+t[6])*.5-.5)-(c?.3:0);case'crook':return c?1.1:-9}return.9*(t[5]-.5)-(c?.4:0)}
  take(m,id){m.amb=this.amb[id].i;m.step=0;m.stall=0;m.since=this.now;if(id==='straight'||id==='content')this.quit(m);m.plan=[];for(const s of this.amb[id].steps)if(s.want.t==='tally')m.tally=m.tally.filter(x=>x.k!==s.want.k);if(id==='sweetheart'){m.love=this.sweet(m);if(this.feel(m,m.love)<20)this.like(m,m.love,25)}}
  giveUp(m){const from=m.amb;this.tell(m,'gave_up',{x:this.ambs[from].id});this.drift(m,'pride',-.05);this.next(m,from)}
- advance(m){const a=this.ambs[m.amb];if(a.id==='content'&&!m.bound){if(this.now>=m.rest)this.next(m,m.amb);return}while(m.step<a.steps.length&&this.metStep(m,a.steps[m.step].want)){m.step++;m.plan=[];m.stall=0;m.since=this.now}if(m.step>=a.steps.length){if(m.bound){m.step=a.steps.length-1;if(a.steps[m.step].want.t==='tally')this.count(m,a.steps[m.step].want.k,-this.get(m,a.steps[m.step].want.k));return}if(a.id!=='content'&&a.id!=='sweetheart'){this.tell(m,'won',{x:a.id,m:m.cash});if(m.cash>30000&&!m.mood)m.mood='rich'}this.next(m,m.amb)}}
+ advance(m){const a=this.ambs[m.amb];if(a.id==='content'&&!m.bound){if(this.now>=m.rest)this.next(m,m.amb);return}while(m.step<a.steps.length&&this.metStep(m,a.steps[m.step].want)){m.step++;m.plan=[];m.stall=0;m.since=this.now}if(m.step>=a.steps.length){if(m.bound){m.step=a.steps.length-1;if(a.steps[m.step].want.t==='tally')this.count(m,a.steps[m.step].want.k,-this.get(m,a.steps[m.step].want.k));return}if(a.id!=='content'&&a.id!=='sweetheart'){this.tell(m,'won',{x:a.id,m:m.cash});if(m.cash>30000&&!m.mood&&!m.log.some(e=>e.id==='next_rich'))m.mood='rich'}this.next(m,m.amb)}}
  metStep(m,w){if(w.t==='even')return m.foe==='done';return this.met(m,w)}
  // ---- doing
  window(d){return d.when==='day'?[8,17]:d.when==='evening'?[18,22]:d.when==='night'?[22,28]:[0,24]}
@@ -296,10 +296,10 @@ export class Minds{
   if(!m.bound&&m.side==='citizen')this.drift(m,'conscience',m.cash<0?-.012*(1+m.mouths):m.cash>1500?.003:0);if(!this.mayTurn()&&m.side==='citizen'&&m.t[2]<.3)m.t[2]=.3;
   if(m.side==='crook'&&this.ambs[m.amb].id==='straight'&&this.get(m,'straight')>=40)m.side='citizen';if(m.nplan%3===0&&!m.go)m.plan=[];
   // Weeks without getting anywhere: that was that.
-  if(!m.bound&&!m.go&&this.now-m.since>24*(14+38*m.t[5])&&this.ambs[m.amb].id!=='content'&&m.step<this.ambs[m.amb].steps.length)this.giveUp(m)}
+  if(!m.bound&&!m.go&&this.now-m.since>24*(26+54*m.t[5])&&this.ambs[m.amb].id!=='content'&&m.step<this.ambs[m.amb].steps.length)this.giveUp(m)}
  world(d){ // once a day, before anybody is up
   // It was the Depression: every ten days it finds somebody.
-  if(d%10===4){const c=this.minds.filter(m=>m.resident&&m.st===FREE&&!m.bound&&!m.needed);if(c.length){const m=c[fl(h01(this.seed,7000+d)*c.length)];m.cash=Math.min(m.cash,-600-200*m.mouths);this.drift(m,'conscience',-.12);this.tell(m,'trouble');this.chapter(m,'poor');if(!m.go)m.plan=[]}}
+  if(d%10===4){const c=this.minds.filter(m=>m.resident&&m.st===FREE&&!m.bound&&!m.needed&&!m.log.some(e=>e.id==='trouble'));if(c.length){const m=c[fl(h01(this.seed,7000+d)*c.length)];m.cash=Math.min(m.cash,-600-200*m.mouths);this.drift(m,'conscience',-.12);this.tell(m,'trouble');this.chapter(m,'poor');if(!m.go)m.plan=[]}}
   this.strays=this.minds.filter(m=>m.resident&&m.side==='crook'&&m.st!==DEAD).length;
   for(const p of this.places){if(p.cap){p.cash=Math.min(p.cap,p.cash+p.fill);if(this.now-p.last>1440)p.times=0}}
   for(const t of TOWNS)if(this.watch[t]>0){this.watch[t]=Math.max(0,this.watch[t]-.12)}
@@ -343,5 +343,5 @@ export class Minds{
  // ---- reading
  text(m,e){const t=this.tales[e.id]?.text||e.id,nm=id=>!id?'Somebody':id[0]==='~'?id.slice(1):this.byId[id]?.name||id.split('_').map(w=>w[0].toUpperCase()+w.slice(1)).join(' '),he=m.g==='f'?['she','her','her']:['he','his','him'],a=this.byId[e.a],money=c=>'$'+(c<2000&&c%100?(c/100).toFixed(2):Math.round(c/100)),A=this.amb[e.x]||this.ambs[m.amb];
   const love=nm(m.love||m.spouse||'').replace('Somebody','someone'),fill=s=>s.replace(/\{(\w+)\}/g,(_,k)=>({n:m.name,a:nm(e.a),p:this.pl[e.p]?.name||'home',m:money(e.m),m2:e.m,he:he[0],his:he[1],him:he[2],He:he[0][0].toUpperCase()+he[0].slice(1),His:he[1][0].toUpperCase()+he[1].slice(1),him2:a?(a.g==='f'?'her':'him'):'them',he2:a?(a.g==='f'?'she':'he'):'they'}[k]??_));
-  const v=t.split(' / ');let s=v[hash(m.seed,fl(e.h))%v.length].replace('{b}',e.id==='killed'?fill(A.lose[0]?`{He} never got what {he} was after`:''):money(+e.x||0));if(e.id==='won')s=s.replace('{w}',A.win);if(e.id==='gave_up')s=s.replace('{w}',A.lose);if(e.id==='start'||e.id.startsWith('next'))s=s.replace('{w}','"'+A.tell+'"');if(e.id==='won'||e.id==='gave_up'||e.id==='start'||e.id.startsWith('next'))s=s.replaceAll('{a}',m.lost||love);return fill(s).replace(/([^.!?"])$/,'$1.')}
+  const v=t.split(' / ');let s=v[hash(m.seed,fl(e.h))%v.length].replace('{b}',e.id==='killed'?fill(A.lose[0]?`{He} never got what {he} was after`:''):+e.x>0?money(+e.x):'nothing');if(e.id==='won')s=s.replace('{w}',A.win);if(e.id==='gave_up')s=s.replace('{w}',A.lose);if(e.id==='start'||e.id.startsWith('next'))s=s.replace('{w}','"'+A.tell+'"');if(e.id==='won'||e.id==='gave_up'||e.id==='start'||e.id.startsWith('next'))s=s.replaceAll('{a}',m.lost||love);return fill(s).replace(/([^.!?"])$/,'$1.')}
 }

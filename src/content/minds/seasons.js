@@ -3,12 +3,12 @@ import {ambitions} from './_kit.js';
 export default ambitions(`
 house|.85|garden bees band content|cash:15000 lot;tally:boards:5 frame;tally:boards:12 roof
 say Do you know anything about chimneys?
-tell Two rooms and a porch. She can have the porch any colour that is on sale.
+tell Two rooms and a porch. The porch can be any colour that is on sale.
 win slept under a roof with {his} own nails in it
 lose sold the boards to a man with a barn
 
 cradle|.8 give|house class_night garden content|tally:stitched:3 blankets;cash:8000 doctor;tally:stitched:7 ready
-say We are expecting company. In the spring.
+say We are expecting company. Very small company.
 tell I have been painting a very small chair. I keep going in to look at it.
 win was up all night, and told everybody on the street what it weighed
 lose put the small chair in the attic. Nobody asked
@@ -16,7 +16,7 @@ lose put the small chair in the attic. Nobody asked
 garden|.6|bees pie_prize content|tally:dug:4 dug;tally:dug:10 beans
 say It is not the soil. I am told it is never the soil.
 tell One row of beans that I did not have to buy. The rest can be dust.
-win ate {his} own beans in September, and said they tasted of September
+win ate {his} own beans, every one of them, and said they tasted of rain
 lose let the wind have the garden
 
 bees|.6|pie_prize hand_over content|tally:hives:3 one;tally:hives:7 honey
@@ -135,7 +135,7 @@ lose folded the drawings very small, and burned them
 
 river_run|.9 crook|county respectable sea|have:car car;tally:crossings:4 crossings;cash:30000 paid
 say Catfish.
-tell It comes over in the fog, and I am only a man with a boat. There is no law against fog.
+tell It comes over in the fog, and I only happen to own a boat. There is no law against fog.
 win brought forty loads across, and never got {his} feet wet
 lose let the river keep the boat
 

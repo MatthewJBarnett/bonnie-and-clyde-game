@@ -13,7 +13,13 @@ class Asm:
         x, y, z, a = get(row['piece']).sockets[sock]; c, n = math.cos(math.radians(row['rot'])), math.sin(math.radians(row['rot'])); return s.put(piece, row['x'] + c * x - n * y, row['y'] + n * x + c * y, row['z'] + z, row['rot'] + a, **k)
     def add(s, o, x=0, y=0, z=0, rot=0):
         c, n = math.cos(math.radians(rot)), math.sin(math.radians(rot)); s.rows += [{**r, 'x': x + c * r['x'] - n * r['y'], 'y': y + n * r['x'] + c * r['y'], 'z': z + r['z'], 'rot': (r['rot'] + rot) % 360} for r in o.rows]; return s
-    def save(s, notes=''): os.makedirs(OUTD, exist_ok=True); json.dump(dict(name=s.name, notes=notes, pieces=[{k: v for k, v in r.items() if v or k in ('piece', 'x', 'y', 'z', 'rot')} for r in s.rows]), open(f'{OUTD}/{s.name}.json', 'w'), separators=(',', ':'))
+    def rooms(s):
+        """Two full rooms cannot share a corner: the one on the side becomes a nook."""
+        F = [r for r in s.rows if r['piece'].startswith('room') and r['rot'] in (0, 180) and not r['piece'].startswith('roof')]
+        for r in s.rows:
+            if r['piece'].startswith(('room_', 'room30_', 'room44_')) and r['rot'] in (90, 270) and any(abs(q['z'] - r['z']) < .1 and math.hypot(q['x'] - r['x'], q['y'] - r['y']) < 2.3 for q in F): r['piece'] = 'nook' + r['piece'].split('_')[0][4:]
+        return s
+    def save(s, notes=''): s.rooms(); os.makedirs(OUTD, exist_ok=True); json.dump(dict(name=s.name, notes=notes, pieces=[{k: v for k, v in r.items() if v or k in ('piece', 'x', 'y', 'z', 'rot')} for r in s.rows]), open(f'{OUTD}/{s.name}.json', 'w'), separators=(',', ':'))
 def ring(W, D):
     """(side, bay centres, joints, corner) of a W x D footprint."""
     out = {}
@@ -255,14 +261,14 @@ def street_joplin():
 ALL = [street_dallas, street_joplin, dallas_hardware, dallas_drugs, dallas_palace, dallas_dry_goods, dallas_bank, dallas_hotel, joplin_saloon, joplin_drugs, joplin_white, joplin_bank, joplin_hideout, tourist_court, church, depot, courthouse, farm_house, shotgun_house, shack_house]
 def scene(which, night=False):
     from bscene import Scene
-    S = Scene(night=night); T = lambda a, x=0, y=0, z=0, rot=0: [S.put(get(r['piece']), r['x'], r['y'], r['z'], r['rot'], r['swap'], r['tint']) for r in Asm('t').add(a, x, y, z, rot).rows]
+    S = Scene(night=night); T = lambda a, x=0, y=0, z=0, rot=0: [S.put(get(r['piece']), r['x'], r['y'], r['z'], r['rot'], r['swap'], r['tint']) for r in Asm('t').add(a.rooms(), x, y, z, rot).rows]
     def street(L, z=0): walk(S, L)
     return S, T
 def walk(S, x0, x1, y0=-4.2, z=0., road='tar', slot='concrete'):
     """Sidewalk slabs, granite kerb and roadway for test pictures."""
     p = Piece(f'walk{x0}{x1}{y0}{z}'); n = round((x1 - x0) / 1.5); r = p.r; p.boxes([(x0 + (i + .5) * 1.5, y0 + .3 + (j + .5) * (-y0 - .3) / 3, z - .1 + r.normal(0, .003)) for i in range(n) for j in range(3)], [[1.492, (-y0 - .3) / 3 - .008, .2]], slot, .008, grime=.4 * r.random(n * 3)); m = round((x1 - x0) / 1.8); p.boxes([(x0 + (i + .5) * (x1 - x0) / m, y0 + .15, z - .1) for i in range(m)], [[(x1 - x0) / m - .008, .29, .2 + .01]], 'stone_dark', .015); u = M[road]['tile']; p.add([(x0 - 40, y0 - 16, z - .15), (x1 + 40, y0 - 16, z - .15), (x1 + 40, y0, z - .15), (x0 - 40, y0, z - .15)], [[0, 1, 2, 3]], [[((x0 - 40) / u, (y0 - 16) / u), ((x1 + 40) / u, (y0 - 16) / u), ((x1 + 40) / u, y0 / u), ((x0 - 40) / u, y0 / u)]], road); S.put(p)
 def shots(which, views):
-    n = which.endswith('n'); w = which.rstrip('n'); S, T = scene(w, n)
+    n = which.endswith('_night'); w = which.removesuffix('_night'); S, T = scene(w, n)
     def V(name, *a, **k): (not views or name in views) and S.shot(f'{which}_{name}', *a, **k)
     if w == 'dallas':
         x = 0; B = [dallas_dry_goods(), dallas_hardware(), dallas_drugs(), dallas_palace(), dallas_hotel()]

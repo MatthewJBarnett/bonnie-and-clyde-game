@@ -16,7 +16,7 @@ Check after any change to missions, encounters, residents, items or shops:
 | `price` `sell` | new in a shop; what an ordinary buyer gives. 0 = not for sale, worth nothing |
 | `weight` `stack` | per piece; most one person carries. Fish (tag `by_pound`): price, sell and weight are per pound, count = pounds |
 | `effect` | see below, or null |
-| `tags` | what shops buy by, and `counter staple spoils`-like hints. `hot` = traceable, `bulky` = needs a car or truck, `trade` = meant to be moved for profit, `keep` = cannot be dropped or sold |
+| `tags` | what shops buy by, and `counter staple spoils`-like hints. `hot` = traceable, `bulky` = needs a car or truck, `trade` = meant to be moved for profit, `keep` = cannot be dropped or sold, `numbered` = told apart by a number at the end of the id (`photo_print_123`), all share this row |
 | `legal` | `open`; `quiet` = only sold where it is in stock, ask first; `illegal` = also evidence if searched |
 | `from` `until` | exists only from or until that day (3.2 beer, near beer) |
 | `later` | `[{from, price?, sell?, desc?}]`, the last one reached wins (repeal, gold at $35) |

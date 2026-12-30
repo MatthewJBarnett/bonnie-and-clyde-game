@@ -95,7 +95,7 @@ def ridge(p, kind, w=2.5, hip=False):
         p.box(x0, x0 + L, -.10, .10, .0, .05, 'mortar', .01)
     elif kind in ('comp', 'green', 'cedar'):
         n = round(L / .13); e = L / n
-        for s in (-1, 1): p.boxes([(x0 + (i + .5) * e, s * .062, .028 - .062 * math.tan(math.radians(an)) + (.002 * i % .004)) for i in range(n)], [[e * 1.7, .14, .006 if kind != 'cedar' else .012]], sl, .001, R=np.stack([rotx(-s * an) @ roty(1.8) for i in range(n)]), grain=None if kind != 'cedar' else 0)
+        for s in (-1, 1): p.boxes([(x0 + (i + .5) * e, s * .062, .020 - .062 * math.tan(math.radians(an)) + (.002 * i % .004)) for i in range(n)], [[e * 1.7, .125, .005 if kind != 'cedar' else .012]], sl, .001, R=np.stack([rotx(-s * an) @ roty(1.8) for i in range(n)]), grain=None if kind != 'cedar' else 0)
     else:
         X = np.linspace(x0, x0 + L, 9); pr = [(-.16, -.16 * math.tan(math.radians(an)) + .035), (-.02, .035), (-.012, .05), (.012, .05), (.02, .035), (.16, -.16 * math.tan(math.radians(an)) + .035)]; p.grid(np.stack([np.stack([X, np.full(9, a), np.full(9, b)], 1) for a, b in pr[::1]], 1), sl, col=[.5, 1, .2, 0], back=True)
     p.stack.pop()

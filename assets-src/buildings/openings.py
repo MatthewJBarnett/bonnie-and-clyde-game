@@ -234,6 +234,10 @@ def iron_column(p, h=G):
     for q in np.linspace(-.075, .075, 5): p.tube([(q, -.040, .62), (q, -.040, c - .25)], .009, 'metal_trim', 8)
     p.mould(-.14, .14, [(0, 0), (.02, 0), (.05, .04), (.05, .08), (.03, .10), (0, .10)], 'metal_trim', y=-.04, z=c - .12); p.box(-.13, .13, -.05, .19, c + .1, h, 'metal_trim', .006); p.at(0, -.05, (c + h) / 2, R=rotx(90)).lathe([(.08, 0), (.08, .015), (.05, .025), (.03, .015), (.018, .035), (.001, .04)], 'metal_trim'); p.stack.pop(); p.socket('top', 0, 0, h); p.ucx(-.13, .13, -.06, .2, 0, h)
 piece('shopfront_column', 'shopfront', 'filler', h=G)(iron_column); piece('shop36_column', 'shopfront', 'filler', h=F_)(iron_column)
+def nook(p, h=F_):
+    """For the side window of a corner bay, where a full room would stand in front of the other window: 0.6 m deep, drawn curtain in the dark."""
+    p.poly([(-1.2, .6, 0), (1.2, .6, 0), (1.2, .6, h - .25), (-1.2, .6, h - .25)], 'dark'); u = np.linspace(-1.15, 1.15, 90); v = np.linspace(0, 1, 6); U, Vv = np.meshgrid(u, v, indexing='ij'); p.grid(np.stack([U, .52 + .025 * np.sin(U * 34 + .5 * np.sin(U * 5)), .3 + Vv * (h - .75)], -1), 'curtain')
+for h, n in ((F_, 'nook'), (H_, 'nook30'), (G, 'nook44')): piece(n, 'room', 'corner', meta=dict(height=h), h=h, notes='Instead of room_* on ONE of the two sides of a corner')(nook)
 # ------------------------------------------------------------------ rooms behind windows that nobody enters
 def room(p, kind, h=F_, d=2.6):
     """Shallow lit room, one bay wide: the view through a window is real."""

@@ -347,7 +347,7 @@ void UBCHearingComponent::Strain(APawn* Person, float Decibels)
 	FStrain& Mine = Strains.FindOrAdd(Person);
 	const float Before = BCHearing::LevelAt(Mine.ClearAt, Time);
 	// Many small bangs add up, but never to what one great one does: a pistol in the open ends at a few seconds, however often it is fired.
-	const float Most = FMath::Min(1.f, 0.08f + 2.2f * Dose);
+	const float Most = FMath::Min(1.f, 0.08f + 1.7f * Dose);
 	const float After = FMath::Max(Before, FMath::Min(Most, FMath::Max(Before, Dose) + 0.35f * FMath::Min(Before, Dose)));
 	if (Time - Mine.BangAt > 0.3)
 	{

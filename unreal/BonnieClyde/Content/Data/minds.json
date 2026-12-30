@@ -1857,7 +1857,7 @@
   "id": "tale:arrested_long",
   "key": "arrested_long",
   "weight": 86,
-  "text": "{n} was arrested at {p}, and will not be out for years"
+  "text": "{n} was arrested at {p}, and will not be out this year"
  },
  {
   "kind": "tale",
@@ -10482,7 +10482,7 @@
    }
   ],
   "say": "Do you know anything about chimneys?",
-  "tell": "Two rooms and a porch. She can have the porch any colour that is on sale.",
+  "tell": "Two rooms and a porch. The porch can be any colour that is on sale.",
   "win": "slept under a roof with {his} own nails in it",
   "lose": "sold the boards to a man with a barn"
  },
@@ -10525,7 +10525,7 @@
     "done": "ready"
    }
   ],
-  "say": "We are expecting company. In the spring.",
+  "say": "We are expecting company. Very small company.",
   "tell": "I have been painting a very small chair. I keep going in to look at it.",
   "win": "was up all night, and told everybody on the street what it weighed",
   "lose": "put the small chair in the attic. Nobody asked"
@@ -10562,7 +10562,7 @@
   ],
   "say": "It is not the soil. I am told it is never the soil.",
   "tell": "One row of beans that I did not have to buy. The rest can be dust.",
-  "win": "ate {his} own beans in September, and said they tasted of September",
+  "win": "ate {his} own beans, every one of them, and said they tasted of rain",
   "lose": "let the wind have the garden"
  },
  {
@@ -11318,7 +11318,7 @@
    }
   ],
   "say": "Catfish.",
-  "tell": "It comes over in the fog, and I am only a man with a boat. There is no law against fog.",
+  "tell": "It comes over in the fog, and I only happen to own a boat. There is no law against fog.",
   "win": "brought forty loads across, and never got {his} feet wet",
   "lose": "let the river keep the boat"
  },

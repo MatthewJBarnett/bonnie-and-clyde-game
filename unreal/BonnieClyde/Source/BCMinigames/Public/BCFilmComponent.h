@@ -85,6 +85,8 @@ public:
 	const FString& GetStamp() const { return Stamp; }
 	static FString NameOf(const UObject* WorldContext, FName Person);
 	static constexpr int32 Exposures = 8;
+	/** For the console. Server. */
+	FString Report(bool bHurry);
 
 	static const TCHAR* const FilmItem;
 	static const TCHAR* const NegativeItem;

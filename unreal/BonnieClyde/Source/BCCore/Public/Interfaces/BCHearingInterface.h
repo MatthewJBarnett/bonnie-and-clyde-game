@@ -44,6 +44,10 @@ namespace BCHearing
 		{
 			return Line;
 		}
+		if (Level >= 0.95f)
+		{
+			return TEXT("...");
+		}
 		const float Lost = FMath::Clamp((Level - 0.05f) / 0.9f, 0.f, 1.f);
 		TArray<FString> Words;
 		Line.ParseIntoArray(Words, TEXT(" "));

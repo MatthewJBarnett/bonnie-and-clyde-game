@@ -272,7 +272,18 @@ UBCFilmPlayerComponent* UBCFilmComponent::HandsOf(const APlayerState* Player) co
 bool UBCFilmComponent::Give(ABCPlayerState* Player, FName Item, int32 Count) const
 {
 	IBCEconomyInterface* Economy = IBCEconomyInterface::Get(this);
-	return Economy && Player && Economy->GiveItem(Player, Item, Count);
+	if (!Economy || !Player)
+	{
+		return false;
+	}
+	if (Economy->GiveItem(Player, Item, Count))
+	{
+		return true;
+	}
+	// Full pockets. It lies at their feet, and nothing is lost.
+	UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+	const APawn* Person = UBCMinigamePlayerComponent::GetPerson(Player);
+	return Things && Person && Things->SpawnPickup(TEXT("film_dropped"), Item, Count, Person->GetActorLocation() - FVector(0.0, 0.0, 70.0), FText::FromString(TEXT("Something for your pocket"))) != nullptr;
 }
 
 bool UBCFilmComponent::Take(ABCPlayerState* Player, FName Item, int32 Count) const
@@ -638,6 +649,45 @@ void UBCFilmComponent::ReadSave(const FString& Text, int32 Version)
 	{
 		Show(Placed);
 	}
+}
+
+FString UBCFilmComponent::Report(bool bHurry)
+{
+	const float Now = Hours();
+	FString Text = FString::Printf(TEXT("%d rolls, %d orders, %d with the law, %d stories, %d lying or hanging, %d snapshots by others\n"), Archive.Rolls.Num(), Orders.Num(), Archive.Evidence.Num(), Archive.News.Num(), Archive.Placed.Num(), Snappers.Num());
+	for (const FBCFilmRoll& Roll : Archive.Rolls)
+	{
+		Text += FString::Printf(TEXT("roll %d by %s, %d taken%s, fog %d\n"), Roll.Id, *Roll.By.ToString(), Roll.Frames.Num(), Roll.bDeveloped ? TEXT(", developed") : TEXT(""), static_cast<int32>(Roll.Fog));
+		for (int32 Frame = 0; Frame < Roll.Frames.Num(); ++Frame)
+		{
+			Text += FString::Printf(TEXT("  %d: %d%% %s\n"), Frame, Roll.Quality(Frame), *Describe(BCFilm::Numbered(PrintItem, Roll.Id * 10 + Frame)));
+		}
+	}
+	static const TCHAR* const Clerks[] = { TEXT("not seen"), TEXT("quiet"), TEXT("telephoned"), TEXT("kept one"), TEXT("talked") };
+	for (FBCFilmOrder& Order : Orders)
+	{
+		if (bHurry)
+		{
+			Order.SeenAt = FMath::Min(Order.SeenAt, Now);
+			Order.ReadyAt = FMath::Min(Order.ReadyAt, Now);
+			Order.ComesAt = FMath::Min(Order.ComesAt, Now + 1.f);
+		}
+		Text += FString::Printf(TEXT("order: roll %d at %s, ready in %.1f h, clerk %s%s\n"), Order.Roll, *Order.Place.ToString(), Order.ReadyAt - Now, Clerks[static_cast<int32>(Order.Clerk)], Order.bSeized ? TEXT(", taken by the law") : TEXT(""));
+	}
+	for (FBCFilmEvidence& Thing : Archive.Evidence)
+	{
+		Thing.Due = bHurry ? FMath::Min(Thing.Due, Now) : Thing.Due;
+		Text += FString::Printf(TEXT("law: %s, known in %.1f h%s\n"), *Thing.Item.ToString(), Thing.Due - Now, Thing.bInSack ? TEXT(", in a sack") : TEXT(""));
+	}
+	for (FBCFilmSnapper& One : Snappers)
+	{
+		One.Due = bHurry ? FMath::Min(One.Due, Now) : One.Due;
+	}
+	if (bHurry)
+	{
+		MarkOrders();
+	}
+	return Text;
 }
 
 // ---------------------------------------------------------------- once a second

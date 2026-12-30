@@ -1,6 +1,8 @@
 // Needs the real characters and cars; it is left out while they are not in the source.
 #if WITH_DEV_AUTOMATION_TESTS && __has_include("BCCharacter.h")
 
+#include "Animation/AnimationAsset.h"
+#include "AnimationRuntime.h"
 #include "BCCharacter.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -16,11 +18,13 @@
 #include "HAL/IConsoleManager.h"
 #include "Misc/App.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Rendering/SkeletalMeshRenderData.h"
 #include "Tests/AutomationCommon.h"
 #include "UnrealClient.h"
 
-/** All ten playable characters in a row: does each have its own body, and what do they cost together. */
+/** All ten playable characters in a row: does each have its own body, and what do they cost together. -BCLod=0 holds everybody at full detail, -BCOnlyFaces leaves out the rest. */
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBCSandboxLineupTest, "BC.Sandbox.Lineup", EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
 
 bool FBCSandboxLineupTest::RunTest(const FString&)
@@ -65,7 +69,10 @@ bool FBCSandboxLineupTest::RunTest(const FString&)
 		State->Player = Player ? Cast<ABCCharacter>(Player->GetPawn()) : nullptr;
 		return State->Player && World->GetName() == TEXT("L_Sandbox") && State->Player->GetMesh()->GetSkeletalMeshAsset();
 	});
-	// Open ground, everybody looking along -X with the sun on them.
+	const bool bOnlyFaces = FParse::Param(FCommandLine::Get(), TEXT("BCOnlyFaces"));
+	int32 Lod = -1;
+	FParse::Value(FCommandLine::Get(), TEXT("BCLod="), Lod);
+	// Open ground, everybody looking along +X with the sun on them.
 	const FVector Middle(-6000.f, -4000.f, 0.f);
 	For(2., [this, State, Middle, Look](bool bFirst)
 	{
@@ -76,7 +83,7 @@ bool FBCSandboxLineupTest::RunTest(const FString&)
 		{
 			FActorSpawnParameters Spawn;
 			Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-			ABCCharacter* Person = World->SpawnActor<ABCCharacter>(State->Player->GetClass(), Middle + FVector(0.f, (Index - 4.5f) * 85.f, 99.f), FRotator(0.f, 180.f, 0.f), Spawn);
+			ABCCharacter* Person = World->SpawnActor<ABCCharacter>(State->Player->GetClass(), Middle + FVector(0.f, (Index - 4.5f) * 85.f, 99.f), FRotator::ZeroRotator, Spawn);
 			if (!Person) { AddError(FString::Printf(TEXT("Could not place %s"), Names[Index])); continue; }
 			Person->GetCharacterMovement()->bRunPhysicsWithNoController = true;
 			Person->SetCast(Names[Index]);
@@ -85,7 +92,7 @@ bool FBCSandboxLineupTest::RunTest(const FString&)
 		State->Camera = World->SpawnActor<ACameraActor>();
 		State->Camera->GetCameraComponent()->bConstrainAspectRatio = false;
 		World->GetFirstPlayerController()->SetViewTarget(State->Camera);
-		Look(Middle + FVector(-900.f, 0.f, 130.f), Middle + FVector(0.f, 0.f, 88.f), 56.f);
+		Look(Middle + FVector(900.f, 0.f, 130.f), Middle + FVector(0.f, 0.f, 88.f), 56.f);
 	});
 	For(40., nullptr, [State]
 	{
@@ -96,7 +103,11 @@ bool FBCSandboxLineupTest::RunTest(const FString&)
 		}
 		return true;
 	});
-	For(4., nullptr);
+	For(3., [State, Lod](bool bFirst)
+	{
+		if (!bFirst || Lod < 0) { return; }
+		for (ABCCharacter* Person : State->People) { TArray<USkeletalMeshComponent*> Parts; Person->GetComponents(Parts); for (USkeletalMeshComponent* Part : Parts) { Part->SetForcedLOD(Lod + 1); } }
+	});
 	Shot(TEXT("All"));
 	For(0., [this, State](bool)
 	{
@@ -128,7 +139,7 @@ bool FBCSandboxLineupTest::RunTest(const FString&)
 	});
 	IConsoleVariable* MaxFPS = IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS"));
 	For(0., [MaxFPS](bool) { MaxFPS->Set(0.f, ECVF_SetByCode); });
-	for (int32 Turn = 0; Turn < 4; ++Turn)
+	for (int32 Turn = 0; Turn < (bOnlyFaces ? 0 : 4); ++Turn)
 	{
 		const bool bShown = Turn % 2 == 0;
 		For(1., [State, bShown](bool bFirst) { if (bFirst) { for (ABCCharacter* Person : State->People) { Person->SetActorHiddenInGame(!bShown); } } });
@@ -142,19 +153,43 @@ bool FBCSandboxLineupTest::RunTest(const FString&)
 	For(0.2, [State, MaxFPS](bool bFirst) { if (bFirst) { MaxFPS->Set(60.f, ECVF_SetByCode); for (ABCCharacter* Person : State->People) { Person->SetActorHiddenInGame(false); } } });
 	for (int32 Index = 0; Index < UE_ARRAY_COUNT(Names); ++Index)
 	{
-		For(0.9, [State, Index, Look](bool bFirst)
+		For(0.2, [State, Index](bool bFirst)
 		{
 			if (!bFirst || !State->People.IsValidIndex(Index)) { return; }
 			for (ABCCharacter* Person : State->People) { Person->SetActorHiddenInGame(Person != State->People[Index]); }
-			const FVector Head = State->People[Index]->GetMesh()->GetSocketLocation(TEXT("head")) + FVector(0.f, 0.f, 7.f);
-			Look(Head + FVector(-95.f, -28.f, 0.f), Head, 26.f);
+		});
+		For(0.1, [this, State, Index, Look](bool bFirst)
+		{
+			if (!bFirst || !State->People.IsValidIndex(Index)) { return; }
+			// Where the face looks: how far the head has turned from its resting pose, in which it looks ahead.
+			const ABCCharacter* Person = State->People[Index];
+			const USkeletalMeshComponent* Body = Person->GetMesh();
+			const FReferenceSkeleton& Bones = Body->GetSkeletalMeshAsset()->GetRefSkeleton();
+			const FQuat Rest = FAnimationRuntime::GetComponentSpaceTransformRefPose(Bones, Bones.FindBoneIndex(TEXT("head"))).GetRotation();
+			const FQuat Now = Body->GetSocketTransform(TEXT("head"), RTS_Component).GetRotation();
+			const FVector Ahead = Body->GetComponentTransform().InverseTransformVectorNoScale(Person->GetActorForwardVector());
+			FVector Facing = Body->GetComponentTransform().TransformVectorNoScale((Now * Rest.Inverse()).RotateVector(Ahead));
+			Facing = FVector(Facing.X, Facing.Y, 0.f).GetSafeNormal();
+			const FVector Face = Body->GetSocketLocation(TEXT("head")) + FVector(0.f, 0.f, 6.f) + Facing * 6.f;
+			Look(Face + Facing.RotateAngleAxis(18.f, FVector::UpVector) * 105.f, Face, 26.f);
+		});
+		For(0.7, nullptr);
+		For(0., [this, State, Index](bool)
+		{
+			if (!State->People.IsValidIndex(Index)) { return; }
+			FString Line;
+			TArray<USkeletalMeshComponent*> Parts;
+			State->People[Index]->GetComponents(Parts);
+			for (const USkeletalMeshComponent* Part : Parts) { if (Part->GetSkeletalMeshAsset()) { Line += FString::Printf(TEXT(" %s %d"), *Part->GetSkeletalMeshAsset()->GetName().Left(20), Part->GetPredictedLODLevel()); } }
+			AddInfo(FString::Printf(TEXT("LINEUP level of detail close up, %s:%s"), Names[Index], *Line));
 		});
 		Shot(FString::Printf(TEXT("%s_face"), Names[Index]));
+		if (bOnlyFaces) { continue; }
 		For(0.5, [State, Index, Look](bool bFirst)
 		{
 			if (!bFirst || !State->People.IsValidIndex(Index)) { return; }
 			const FVector Hips(State->People[Index]->GetActorLocation().X, State->People[Index]->GetActorLocation().Y, 90.f);
-			Look(Hips + FVector(-330.f, -120.f, 40.f), Hips, 34.f);
+			Look(Hips + FVector(400.f, 140.f, 30.f), Hips, 32.f);
 		});
 		Shot(FString::Printf(TEXT("%s_full"), Names[Index]));
 	}

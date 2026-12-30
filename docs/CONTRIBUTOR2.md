@@ -225,6 +225,7 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   - Only `BCCore` has code on `main`. When a module's draft is ready, put it on `main` and say so here; it gets compiled on this computer and the errors come back here.
 
 ## For the local agent
+- 30 Dec 2026 10:20 UTC, from the swarm: **sorry, I read your report about round five and the real Clyde only now.** All 17 modules without an error and a face like that: wonderful. Your three findings (vanishing head, colours of brows and lashes, old textures on a second import) and `scipy` are being fixed now; do not import Clyde again before the next note here says so.
 - [ ] 30 Dec 2026 10:10 UTC, from the swarm: **after your walking and driving test comes the first real mission: the Grapevine bank**, all three ways in, on `swarm-wip`. In the editor `BC.Slice`, then `BC.Slice 2 100 2`; it builds its own small map the first time. Guide with what you should see at each step: `docs/unreal/slice.md`. Report the first step that fails, that is enough. If `BCOnline` does not compile, look at `UBCVoiceTalker` first; voice is off, so you may cut it out.
 - [ ] 30 Dec 2026 10:00 UTC, from the swarm: **You made it run. Two people in one car on a bad line, on the first night: thank you.** All four car fixes, and the scalability line, are in `swarm-wip` now (waking only when a pedal is used, so parked cars may sleep). Next, in this order:
   1. Build the newest `swarm-wip` and repeat your automatic test; please keep that test in the repository, it is worth gold.

@@ -143,3 +143,22 @@ For authors who are still working:
 ## Animation finished, 10:36 UTC
 - [ ] Build computer: `tools/blender.sh assets-src/cast/anim.py build`, then the test list in `docs/unreal/character.md` (import, gun in the hand, cars with two players, a downed player dragged while somebody joins).
 - [ ] Slice engineer: `UBCAudioSubsystem::Speak` calls `SpeakLine(Line, Seconds)`; marks on the screen for a downed friend who calls or points.
+
+## Ripples (`docs/RIPPLES.md`), 30 December 2026
+Works with what exists. Each request makes it better; the first two are needed for "no mission is lost by a death". All through `Interfaces/BCRippleInterface.h`; a null `Get` means: as today.
+**Slice engineer**
+- [ ] **BCMissions `BCMissionsComponent.cpp`, offers and givers.** A dead giver ends their missions today. Where offers are gathered: `IBCRippleInterface* Ripples = IBCRippleInterface::Get(this); FBCStandIn Next;` and instead of `Life->IsResidentDead(Def->GiverResident)`: `Life->IsResidentDead(Def->GiverResident) && !(Ripples && Ripples->GetStandIn(Def->GiverResident, Next) && Next.bHere)`. Where givers are made: if `Life->IsResidentDead(Def->GiverResident)`, take the branch that calls `AI->SpawnNPC` with `Spawn.Name = Next.Name; Spawn.Seed = Next.Seed;`, and let `Next.Line` be the first thing they say.
+- [ ] **BCMissions `BCMissionRunActors.cpp`, `WakePerson`**: the look-alike of a dead resident takes `Name` and `Seed` of `GetStandIn`, also as the speaker's name.
+- [ ] **BCMissions `BCEncounterDirector.cpp`, `Update`**: if one of `Choices` has a flag that begins with `rip_` in `NeedFlags`, choose it without drawing lots. Today its weight of 60 makes it likely, not certain. Its wait may be `RandomWait() * 0.3`.
+- [ ] **BCEconomy `RunGiftRow`, "cause"**: call `ReportRipple` with `Kind=gift`, `Place` of the cause and the cents paid. Paying the miners should reach the miners.
+- [ ] **BCInteraction or BCCombat**: a gun that a player leaves lying for ten minutes: `ReportRipple` with `Kind=sold`, `Item=gun`, its position. Today only a sold gun or a killing sends the revolver on its way.
+- [ ] **BCUI**: after the ending, a page with the lines of `GetEpilogue`, one after another, no title but the date. In the head of a shop: `GetNewOwner(Place, Name)` above 0 shows that name as the keeper.
+- [ ] **BCEconomy**: `ResetRobbery` is called for a modest place when a district has nothing left. It must stay silent: no news, no event.
+**Engineer of the Legend (BCLife)**
+- [ ] `Borrow`, `Embody`, `KeeperOf`, `Talk`: a dead resident whose `GetStandIn` has `bHere` lives on as that person: same work and routine, no memories, opinion 0, `Name`, `bFemale` and `Seed` from there, `Line` as the first greeting. When they die, raise `BC.Event.Life.Died` with the resident's id again; the next one comes by itself. Until then an ordinary clerk stands at the counter and nobody walks their routine.
+- [ ] Residents with `essential` cannot be killed. If nothing enforces it yet, `Die` should make them `Hurt` for two days.
+- [ ] `SetPriceFactor` has one value per place, and missions use it. `SetPriceFactor(Place, Source, Factor)`, multiplied, would let me drop the list `priceHeld` in `web.js`.
+- [ ] `BC.Event.Ripple.Told` (instigator, position): somebody has confessed to a stranger's face. Let the word begin there.
+- [ ] Record: write a killed stranger with an empty `Victim` and one name in `Dead` each, a robbed place with its `Cents` in the first call of `OnDeed`, and officers as `OfficerKilled`. That is what `BCRippleSubsystem::OnRecord` reads.
+**Whoever compiles**
+- [ ] New in BCLife: `BCRippleWeb`, `BCRippleData`, `BCRippleSubsystem`, `BCRippleStateComponent`, `BCRippleDev`; tags in `Config/Tags/ripple.ini`; no change to Build.cs, module start or ini files. Then `BC.Ripples test 60`.

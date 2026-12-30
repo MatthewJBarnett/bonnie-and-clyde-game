@@ -11449,6 +11449,7603 @@
   "rewards": {}
  },
  {
+  "id": "enc_rip_hruska_road",
+  "title": "A Lift as Far as the Highway",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "missouri",
+    "oklahoma"
+   ],
+   "near": [
+    "red_crown",
+    "commerce_mine",
+    "joplin",
+    "dexfield_park"
+   ]
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_hruska_road": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "anton",
+    "type": "ped",
+    "preset": "worker",
+    "name": "Anton Hruska",
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "anton",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 9,
+    "objective": "A man is walking with a rolled mattress on his back"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "anton",
+      "You are stopping? For me? People do not stop for a mattress."
+     ],
+     [
+      "anton",
+      "I look for the road to the south. I had a house. Now I have the part of it you sleep on."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "He puts the mattress down very carefully, as if somebody were in it.",
+    "options": [
+     {
+      "id": "ride",
+      "text": "Give him a lift",
+      "goto": "ride_48",
+      "effects": {
+       "sympathy": 3,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "pay",
+      "text": "Put money in the mattress when he is not looking",
+      "goto": "pay_48",
+      "effects": {
+       "money": -40,
+       "sympathy": 4,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "tell",
+      "text": "Tell him whose guns they were",
+      "goto": "tell_48",
+      "effects": {
+       "sympathy": -1,
+       "flags": {
+        "rip_told": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "ride_48"
+   },
+   {
+    "type": "escort",
+    "key": "anton",
+    "at": "drive_diner",
+    "objective": "Take Anton Hruska down the road",
+    "failIf": [
+     {
+      "dead": "anton"
+     }
+    ],
+    "say": [
+     [
+      "anton",
+      "Eleven years I was in the lead mine at Joplin. I was never sick on a Friday."
+     ],
+     [
+      "anton",
+      "Then one Friday the pay is gone. Men with guns, in and out, five minutes. Nobody is hurt, says the company. Everybody clap."
+     ],
+     [
+      "anton",
+      "The store wants its money. The landlord wants his money. The company says, go and ask the robbers."
+     ],
+     [
+      "anton",
+      "My wife took the clock to her sister. She said it is only the clock that is going. The next day she went to see how it was."
+     ]
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "anton",
+      "Here is good. You are quiet people. I talk, and you look at the road."
+     ],
+     [
+      "anton",
+      "If I met them I would not hit them. I would ask what they bought."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_48"
+   },
+   {
+    "type": "label",
+    "name": "pay_48"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "anton",
+      "It is heavier. You put something in it?"
+     ],
+     [
+      "anton",
+      "No. Do not tell me. If you tell me I must say no, and I am too tired to say no."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_48"
+   },
+   {
+    "type": "label",
+    "name": "tell_48"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "anton",
+      "..."
+     ],
+     [
+      "anton",
+      "I thought you would be bigger."
+     ],
+     [
+      "anton",
+      "The blue house after the depot. It has a step I made. When you go by there, you wipe your feet."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_48"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_garrity_table",
+  "title": "Seats Six",
+  "weight": 60,
+  "where": {
+   "kind": "town",
+   "regions": [
+    "missouri"
+   ],
+   "near": [
+    "joplin_station",
+    "joplin_saloon",
+    "commerce_garage"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_garrity_table": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "nettie",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Nettie Garrity",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "table",
+    "type": "prop",
+    "prop": "crate",
+    "at": {
+     "spawn": "nettie",
+     "dx": 1.5,
+     "dz": 0
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "nettie",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A woman is selling a kitchen table at the kerb"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "nettie",
+      "Four dollars. It seats six. It has seated nine."
+     ],
+     [
+      "nettie",
+      "Tom runs the hoist at the mine. They were held up on pay day, and the company is paying what it lost out of what it owes. That is how they put it. I had to have it said twice."
+     ],
+     [
+      "nettie",
+      "Leave the chairs. I still believe in the chairs."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Under the edge somebody has cut five heights and five names, and the last is quite new.",
+    "options": [
+     {
+      "id": "buy",
+      "text": "Buy the table, and leave it where it is",
+      "goto": "buy_49",
+      "effects": {
+       "money": -10,
+       "sympathy": 3,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "cheap",
+      "text": "Offer two dollars",
+      "goto": "cheap_49",
+      "effects": {
+       "money": -2,
+       "sympathy": -2,
+       "flags": {
+        "rip_worse": true
+       }
+      }
+     },
+     {
+      "id": "go",
+      "text": "Say you have no kitchen",
+      "goto": "go_49",
+      "effects": {}
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "buy_49"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "nettie",
+      "You have forgotten your table."
+     ],
+     [
+      "nettie",
+      "Oh. Oh, I see. Well, then it is your table, and we are minding it, and you will come and eat at it. I am not asking."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_49"
+   },
+   {
+    "type": "label",
+    "name": "cheap_49"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "nettie",
+      "Two. Yes. All right."
+     ],
+     [
+      "nettie",
+      "Would you turn it so I need not see the underneath."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_49"
+   },
+   {
+    "type": "label",
+    "name": "go_49"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "nettie",
+      "No. Nor has anyone. I have asked."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_49"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_tackett_boots",
+  "title": "The Night Shift's Boots",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "texas"
+   ],
+   "near": [
+    "cement_works",
+    "west_dallas_store"
+   ],
+   "hours": [
+    5,
+    8
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_tackett_boots": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "roy",
+    "type": "ped",
+    "preset": "worker",
+    "name": "Roy Tackett",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "dean",
+    "type": "ped",
+    "preset": "worker",
+    "name": "Dean Tackett",
+    "at": {
+     "spawn": "roy",
+     "dx": 2,
+     "dz": 0
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "roy",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "Two brothers are sitting on the kerb. One is unlacing, one is lacing up"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "roy",
+      "Hold on to that lace, it is the good one."
+     ],
+     [
+      "dean",
+      "One pair of boots between us. He has days, I have nights. They are never cold, you can say that for them."
+     ],
+     [
+      "roy",
+      "We each had a pair coming. Then somebody relieved the cement works of its cash box, and the works relieved us of our wages."
+     ],
+     [
+      "dean",
+      "If those fellows were on fire I would lend them the boots."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "The boots have CEMENT WORKS burned into the heel, and newspaper in the toe.",
+    "options": [
+     {
+      "id": "boots",
+      "text": "Give them the price of a second pair",
+      "goto": "boots_50",
+      "effects": {
+       "money": -5,
+       "sympathy": 3,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "laugh",
+      "text": "Ask who has them on Sundays",
+      "goto": "laugh_50",
+      "effects": {
+       "sympathy": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "boots_50"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "dean",
+      "What will we talk about now?"
+     ],
+     [
+      "roy",
+      "We will not have to talk. We will each be somewhere."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_50"
+   },
+   {
+    "type": "label",
+    "name": "laugh_50"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "roy",
+      "Whoever is in the state of grace."
+     ],
+     [
+      "dean",
+      "So they mostly stand by the door."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_50"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_maddern_share",
+  "title": "One Sixteenth of a Hole",
+  "weight": 60,
+  "where": {
+   "kind": "road",
+   "regions": [
+    "texas"
+   ],
+   "near": [
+    "kilgore_field",
+    "kilgore_saloon",
+    "kilgore_bank"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_maddern_share": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "pete",
+    "type": "ped",
+    "preset": "worker",
+    "name": "Pete Maddern",
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "pete",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A roughneck is trying to pay for a haircut with a printed certificate"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "pete",
+      "It is worth forty dollars! It says so on it. There is an eagle."
+     ],
+     [
+      "pete",
+      "The field had its pay taken on the road, or out of the box, they tell it both ways. So we were paid in oil. Oil that is down there. We have only to go and get it."
+     ],
+     [
+      "pete",
+      "I have asked for a sandwich in three places and been wished luck in all three."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "He holds the certificate up to the light, for you to admire the eagle.",
+    "options": [
+     {
+      "id": "buy",
+      "text": "Buy his share for ten dollars",
+      "goto": "buy_51",
+      "effects": {
+       "money": -10,
+       "sympathy": 2,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "eat",
+      "text": "Buy him the sandwich",
+      "goto": "eat_51",
+      "effects": {
+       "money": -1,
+       "sympathy": 2
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "buy_51"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "pete",
+      "Sold! You are in petroleum now. How does it feel?"
+     ],
+     [
+      "pete",
+      "That is how it feels, yes. It goes off after a sandwich."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_51"
+   },
+   {
+    "type": "label",
+    "name": "eat_51"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "pete",
+      "I will remember this when I am rich. I will send a car."
+     ],
+     [
+      "pete",
+      "Not for you to keep. To come to lunch in."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_51"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_fontenot_saw",
+  "title": "Nine Fingers' Worth",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "louisiana"
+   ],
+   "near": [
+    "lumber_mill",
+    "gibsland_store"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_fontenot_saw": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "alcide",
+    "type": "ped",
+    "preset": "worker",
+    "name": "Alcide Fontenot",
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "alcide",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A sawyer with a bandaged hand is sitting on a log, looking at the mill"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "alcide",
+      "They let the second man go. After the robbery. The one who stands across from you and says, Alcide, your sleeve."
+     ],
+     [
+      "alcide",
+      "So nobody said it."
+     ],
+     [
+      "alcide",
+      "It is only the small finger. I never used it but for tea, and I don't take tea."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "The saw starts up behind him. He puts his good hand over the other one.",
+    "options": [
+     {
+      "id": "doc",
+      "text": "Pay for a doctor to look at it",
+      "goto": "doc_52",
+      "effects": {
+       "money": -8,
+       "sympathy": 3,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "mill",
+      "text": "Go and tell the foreman to hire the second man back",
+      "goto": "mill_52",
+      "effects": {
+       "sympathy": 2,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "doc_52"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "alcide",
+      "The foreman sewed it. He sews sacks. It is a neat job, it only wants to be a sack."
+     ],
+     [
+      "alcide",
+      "Thank you. My wife will ask who you were. I will say, somebody's family."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_52"
+   },
+   {
+    "type": "label",
+    "name": "mill_52"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "spawn": "alcide",
+     "dx": -9,
+     "dz": 4
+    },
+    "prompt": "Speak to the foreman through the door",
+    "objective": "Have a word at the mill door",
+    "hold": 4
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "alcide",
+      "What did you say to him? He has gone the colour of pine."
+     ],
+     [
+      "alcide",
+      "He says Batiste can start tomorrow. He says please."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_52"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_hruska_settled",
+  "title": "Only Wood",
+  "weight": 60,
+  "where": {
+   "kind": "road",
+   "regions": [
+    "texas",
+    "louisiana"
+   ],
+   "near": [
+    "kilgore_field",
+    "kilgore_saloon",
+    "lumber_mill"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_hruska_settled": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "anton",
+    "type": "ped",
+    "preset": "worker",
+    "name": "Anton Hruska",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "vera",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Vera Hruska",
+    "at": {
+     "spawn": "anton",
+     "dx": 2,
+     "dz": 1
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "anton",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A couple is nailing up a door that has no house behind it yet"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "anton",
+      "First the door. Then you know where to stand."
+     ],
+     [
+      "vera",
+      "We were robbed out of Joplin. That is how he says it, as if they had come for us with a cart."
+     ],
+     [
+      "anton",
+      "There the dust is lead. Here it is only wood. I cough, and then it stops. You understand? It stops."
+     ],
+     [
+      "vera",
+      "He wants to send them a card. I say he may, when he has the address."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "key": "anton",
+    "prompt": "Hold the door straight",
+    "objective": "Hold the door while he puts in the last hinge",
+    "hold": 5,
+    "onDone": {
+     "sympathy": 3,
+     "items": {
+      "pie": 1
+     }
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "anton",
+      "Good. It is a little crooked. So nobody will steal it."
+     ]
+    ]
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_ashlock_auction",
+  "title": "Going for a Penny",
+  "weight": 60,
+  "where": {
+   "kind": "road",
+   "regions": [
+    "texas"
+   ],
+   "near": [
+    "grapevine_store",
+    "grapevine_bank",
+    "cattle_ranch"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_ashlock_auction": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "clerk",
+    "type": "ped",
+    "preset": "man_town",
+    "name": "Mr. Loomis, auctioneer",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "dwight",
+    "type": "ped",
+    "preset": "farmer",
+    "name": "Dwight Ashlock",
+    "at": {
+     "spawn": "clerk",
+     "dx": 5,
+     "dz": 0
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "one",
+    "type": "ped",
+    "preset": "farmer",
+    "name": "A neighbour with a rope",
+    "at": {
+     "spawn": "clerk",
+     "dx": 4,
+     "dz": 4
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "two",
+    "type": "ped",
+    "preset": "farmer",
+    "name": "A neighbour with folded arms",
+    "at": {
+     "spawn": "clerk",
+     "dx": 6,
+     "dz": 4
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "buyer",
+    "type": "ped",
+    "preset": "banker",
+    "name": "A man from the city",
+    "at": {
+     "spawn": "clerk",
+     "dx": 9,
+     "dz": 2
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "plough",
+    "type": "prop",
+    "prop": "crate",
+    "at": {
+     "spawn": "clerk",
+     "dx": 1,
+     "dz": 2
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "clerk",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A farm is being sold off in the road, very quietly"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clerk",
+      "One plough. One team of mules. What am I bid?"
+     ],
+     [
+      "one",
+      "A penny."
+     ],
+     [
+      "clerk",
+      "Gentlemen. The Grapevine bank was robbed, the bank has called in its paper, and I have a wife. What am I bid?"
+     ],
+     [
+      "two",
+      "He has bid a penny. I heard it plain."
+     ],
+     [
+      "buyer",
+      "Fifteen dollars."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "It goes so still that you can hear the rope being passed from one hand to the other.",
+    "options": [
+     {
+      "id": "stand",
+      "text": "Go and stand very close to the man from the city",
+      "goto": "stand_53",
+      "effects": {
+       "sympathy": 4,
+       "fame": 1,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "bid",
+      "text": "Bid two hundred dollars, and give it all back to Ashlock",
+      "goto": "bid_53",
+      "effects": {
+       "money": -200,
+       "sympathy": 6,
+       "fame": 1,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "leave",
+      "text": "Walk on",
+      "goto": "leave_53",
+      "effects": {
+       "sympathy": -1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "stand_53"
+   },
+   {
+    "type": "interact",
+    "key": "buyer",
+    "prompt": "Stand beside him",
+    "objective": "Stand beside the man from the city",
+    "hold": 3
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "buyer",
+      "On reflection I have no use for mules."
+     ],
+     [
+      "clerk",
+      "Sold. For a penny. And the house, two cents, God forgive me."
+     ],
+     [
+      "dwight",
+      "That is all my money that was not in the bank. Take it back, neighbours, and come in. There is a chair again."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_53"
+   },
+   {
+    "type": "label",
+    "name": "bid_53"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clerk",
+      "Two hundred! From the... from whom?"
+     ],
+     [
+      "dwight",
+      "I don't know you."
+     ],
+     [
+      "dwight",
+      "There was nineteen years in that bank, and it went out of the door in a sack. And you walk up the same road and put it in my hand. I do not know what to do with my face."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_53"
+   },
+   {
+    "type": "label",
+    "name": "leave_53"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "buyer",
+      "Fifteen dollars. Anyone? Anyone at all?"
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_53"
+   },
+   {
+    "type": "wait",
+    "seconds": 2
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_haskew_jar",
+  "title": "The Bank of Haskew",
+  "weight": 60,
+  "where": {
+   "kind": "town",
+   "regions": [
+    "louisiana"
+   ],
+   "near": [
+    "gibsland_store",
+    "gibsland_church",
+    "gibsland_bank"
+   ],
+   "hours": [
+    20,
+    24
+   ],
+   "night": true
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_haskew_jar": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "orrin",
+    "type": "ped",
+    "preset": "farmer",
+    "name": "Orrin Haskew",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "lamp",
+    "type": "prop",
+    "prop": "lantern",
+    "at": {
+     "spawn": "orrin",
+     "dx": 1,
+     "dz": 0
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "orrin",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A man is digging by lantern light. He has dug several holes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "orrin",
+      "Don't shoot. It's only money."
+     ],
+     [
+      "orrin",
+      "I had it in the parish bank, and the bank was robbed. So I drew out what was left and put it in a jar. I buried it last week so nobody would know where it is."
+     ],
+     [
+      "orrin",
+      "And I have done that part very well."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "There are nine holes. He looks at the tenth place without much hope.",
+    "options": [
+     {
+      "id": "dig",
+      "text": "Dig where he has not dug",
+      "goto": "dig_54",
+      "effects": {
+       "sympathy": 3,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "keep",
+      "text": "Find it, and keep it",
+      "goto": "keep_54",
+      "effects": {
+       "money": 19,
+       "sympathy": -4,
+       "flags": {
+        "rip_worse": true
+       }
+      }
+     },
+     {
+      "id": "bank",
+      "text": "Tell him to put it back in the bank",
+      "goto": "bank_54",
+      "effects": {
+       "sympathy": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "dig_54"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "spawn": "orrin",
+     "dx": 5,
+     "dz": 3
+    },
+    "prompt": "Dig",
+    "objective": "Dig by the fence post, where the grass is newer",
+    "hold": 6
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "orrin",
+      "You looked at the grass! I never thought to look at the grass."
+     ],
+     [
+      "orrin",
+      "Nineteen dollars, and a button. That is all there. The button is mine."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_54"
+   },
+   {
+    "type": "label",
+    "name": "keep_54"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "spawn": "orrin",
+     "dx": 5,
+     "dz": 3
+    },
+    "prompt": "Dig quietly",
+    "objective": "Dig by the fence post, on the dark side",
+    "hold": 6
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "orrin",
+      "Anything over there?"
+     ],
+     [
+      "orrin",
+      "No. Well. It must be very well buried."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_54"
+   },
+   {
+    "type": "label",
+    "name": "bank_54"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "orrin",
+      "You are not from here, or you are from the bank."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_54"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_vance_apples",
+  "title": "Third Window",
+  "weight": 60,
+  "where": {
+   "kind": "town",
+   "regions": [
+    "texas"
+   ],
+   "near": [
+    "dallas_court",
+    "dallas_bank",
+    "dallas_cafe"
+   ],
+   "hours": [
+    9,
+    17
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_vance_apples": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "ted",
+    "type": "ped",
+    "preset": "man_town",
+    "name": "Theodore Vance",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "box",
+    "type": "prop",
+    "prop": "crate",
+    "at": {
+     "spawn": "ted",
+     "dx": 1,
+     "dz": 0
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "ted",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A man in a very good collar is selling apples off a crate, sorted by size"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ted",
+      "Five cents. I can change a twenty, if you like. I could change it in four ways without looking."
+     ],
+     [
+      "ted",
+      "First Republic, third window, fourteen years. A gentleman put a gun through the bars and I gave him the drawer. It is in the rules. You give them the drawer."
+     ],
+     [
+      "ted",
+      "Afterwards they asked why I had been so quick. I said, I am quick. That was the wrong answer."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "He counts your nickel, faces it, and lays it with the others, all heads up.",
+    "options": [
+     {
+      "id": "letter",
+      "text": "Write to the bank that he never opened his mouth",
+      "goto": "letter_55",
+      "effects": {
+       "sympathy": 3,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "buy",
+      "text": "Buy the whole crate",
+      "goto": "buy_55",
+      "effects": {
+       "money": -3,
+       "sympathy": 2,
+       "items": {
+        "apple": 3
+       },
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "go",
+      "text": "Take the apple and go",
+      "goto": "go_55",
+      "effects": {
+       "items": {
+        "apple": 1
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "letter_55"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "spawn": "ted",
+     "dx": 1,
+     "dz": 0.5
+    },
+    "prompt": "Write it on the crate",
+    "objective": "Write a letter to First Republic, and sign it so they will believe it",
+    "hold": 5
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ted",
+      "But this says... you were... Is this your name?"
+     ],
+     [
+      "ted",
+      "It is a very clear hand."
+     ],
+     [
+      "ted",
+      "I ought to call somebody. I find I am folding it up instead. Take an apple. Take a large one."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_55"
+   },
+   {
+    "type": "label",
+    "name": "buy_55"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ted",
+      "Sixty-one apples, three dollars and five cents. You gave me three. No, let it stand! Let one thing not balance."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_55"
+   },
+   {
+    "type": "label",
+    "name": "go_55"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ted",
+      "Next, please."
+     ],
+     [
+      "ted",
+      "Force of habit."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_55"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_unger_truck",
+  "title": "What You Leave Out",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "oklahoma"
+   ],
+   "near": [
+    "boise_store",
+    "kansas_grain",
+    "boise_bank",
+    "relief_camp"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_unger_truck": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "peter",
+    "type": "ped",
+    "preset": "farmer",
+    "name": "Peter Unger",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "lise",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Lise Unger",
+    "at": {
+     "spawn": "peter",
+     "dx": 2,
+     "dz": 2
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "truck",
+    "type": "vehicle",
+    "model": "ford_model_t",
+    "at": {
+     "spawn": "peter",
+     "dx": 4,
+     "dz": 0,
+     "snap": "road"
+    }
+   },
+   {
+    "key": "organ",
+    "type": "prop",
+    "prop": "pump_organ",
+    "at": {
+     "spawn": "peter",
+     "dx": -3,
+     "dz": 1
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "peter",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A family's whole house is on one truck, except for an organ"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "peter",
+      "It is forty pounds too much, and we have weighed everything else."
+     ],
+     [
+      "lise",
+      "We stayed for the wind. We stayed for the grasshoppers. Then the bank at Boise was robbed, and it was not even a big robbery, they say. It was only ours."
+     ],
+     [
+      "lise",
+      "My mother carried that organ from Odessa on a ship. I will not say goodbye to it. It is only an organ. You say it, Peter."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "He opens the lid, plays one chord, badly, and shuts it.",
+    "options": [
+     {
+      "id": "tie",
+      "text": "Lash it on behind the cab and give them money for a spring",
+      "goto": "tie_56",
+      "effects": {
+       "money": -25,
+       "sympathy": 4,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "church",
+      "text": "Promise to take it to the tabernacle",
+      "goto": "church_56",
+      "effects": {
+       "sympathy": 2
+      }
+     },
+     {
+      "id": "stay",
+      "text": "Give them the wheat price of a whole year, to stay",
+      "goto": "stay_56",
+      "effects": {
+       "money": -150,
+       "sympathy": 6,
+       "fame": 1,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "tie_56"
+   },
+   {
+    "type": "interact",
+    "key": "organ",
+    "prompt": "Lift the organ",
+    "objective": "Take one end of it",
+    "hold": 6
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "lise",
+      "If we break an axle in Arizona I shall think of you."
+     ],
+     [
+      "lise",
+      "I shall think of you kindly, and then I shall think of the axle."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_56"
+   },
+   {
+    "type": "label",
+    "name": "church_56"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "peter",
+      "So somebody will sing at it."
+     ],
+     [
+      "lise",
+      "Tell them the F sticks. Tell them it always stuck. It is not from the dust."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_56"
+   },
+   {
+    "type": "label",
+    "name": "stay_56"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "peter",
+      "..."
+     ],
+     [
+      "lise",
+      "Take the truck round, Peter. No. Do not ask them. Take it round before they think."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_56"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_kessler_buttons",
+  "title": "Four Hundred Buttons",
+  "weight": 60,
+  "where": {
+   "kind": "town",
+   "regions": [
+    "texas"
+   ],
+   "near": [
+    "dallas_tailor",
+    "dallas_station"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_kessler_buttons": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "edna",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Edna Kessler",
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "edna",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A woman on a bench is sewing the buttons back on a gentleman's coat. He is still in his shirt, waiting"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "edna",
+      "A nickel a button. Titche's cannot pay me and I cannot pay the bank. No, that is wrong. The bank cannot pay ME. I had two hundred and six dollars in it, on the day it was robbed."
+     ],
+     [
+      "edna",
+      "So I counted what else I had. I have four hundred buttons."
+     ],
+     [
+      "edna",
+      "You have one coming off. There, on the left. You draw something out from under there very often."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "She has already threaded the needle.",
+    "options": [
+     {
+      "id": "sew",
+      "text": "Sit down, and let her",
+      "goto": "sew_57",
+      "effects": {
+       "money": -0.05,
+       "sympathy": 2
+      }
+     },
+     {
+      "id": "all",
+      "text": "Buy all four hundred",
+      "goto": "all_57",
+      "effects": {
+       "money": -20,
+       "sympathy": 3,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "sew_57"
+   },
+   {
+    "type": "interact",
+    "key": "edna",
+    "prompt": "Hold still",
+    "objective": "Hold still while she sews it on",
+    "hold": 5
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "edna",
+      "That is thread for a sail. It will be there when the coat is gone."
+     ],
+     [
+      "edna",
+      "Whatever it is you keep in there, I should think about keeping it somewhere else."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_57"
+   },
+   {
+    "type": "label",
+    "name": "all_57"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "edna",
+      "What will you do with four hundred buttons?"
+     ],
+     [
+      "edna",
+      "You do not know. Nobody ever bought anything from me like that. It is as good as flowers."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_57"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_strand_watched",
+  "title": "An Inside Job",
+  "weight": 60,
+  "where": {
+   "kind": "town",
+   "regions": [
+    "missouri"
+   ],
+   "near": [
+    "joplin_jeweler",
+    "joplin_police",
+    "joplin_bank"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_strand_watched": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "ida",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Ida Strand",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "cop",
+    "type": "ped",
+    "preset": "deputy",
+    "name": "Officer Beal",
+    "at": {
+     "spawn": "ida",
+     "dx": 14,
+     "dz": 3
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "ida",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A woman is walking very fast, and a policeman is walking at exactly the same speed"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ida",
+      "Do not look round. Is he still there? He has flat feet, I can hear him being patient."
+     ],
+     [
+      "ida",
+      "I keep the books at the jeweller's. It was robbed, and they knew which drawer. So somebody told them which drawer. So it was the one who can count."
+     ],
+     [
+      "ida",
+      "I have been followed to the butcher, to the dentist and to choir."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "She knows which drawer it was. So, as it happens, do you.",
+    "options": [
+     {
+      "id": "tell",
+      "text": "Tell the policeman how it was done, as something you heard",
+      "goto": "tell_58",
+      "effects": {
+       "sympathy": 2,
+       "heat": 0.5,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "walk",
+      "text": "Walk between them for a while",
+      "goto": "walk_58",
+      "effects": {
+       "sympathy": 1
+      }
+     },
+     {
+      "id": "guess",
+      "text": "Tell her which drawer it was",
+      "goto": "guess_58",
+      "effects": {
+       "sympathy": -1,
+       "flags": {
+        "rip_told": true,
+        "rip_worse": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "tell_58"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "cop",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "Go and have a word with Officer Beal"
+   },
+   {
+    "type": "interact",
+    "key": "cop",
+    "prompt": "Say what you heard",
+    "objective": "Tell him where the robbers stood to see the drawer",
+    "hold": 4
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "cop",
+      "From the street? Through the glass, in the mirror? Well, I will be... Then I can go home."
+     ],
+     [
+      "cop",
+      "How did you come to hear that, exactly?"
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "ida",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "Go back to Ida Strand"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ida",
+      "He tipped his hat. He has never once tipped his hat."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_58"
+   },
+   {
+    "type": "label",
+    "name": "walk_58"
+   },
+   {
+    "type": "escort",
+    "key": "ida",
+    "at": "platte_doctor",
+    "objective": "See Ida Strand to the drugstore",
+    "failIf": [
+     {
+      "dead": "ida"
+     }
+    ],
+    "onFoot": true,
+    "say": [
+     [
+      "ida",
+      "If they ever catch those people I shall want five minutes, and the ledger."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_58"
+   },
+   {
+    "type": "label",
+    "name": "guess_58"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ida",
+      "Yes. The second from the..."
+     ],
+     [
+      "ida",
+      "I never said which."
+     ],
+     [
+      "ida",
+      "Would you go now, please. I am going to stand here and count to five hundred, and I want you to be a long way off by the end of it. I count quickly."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_58"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_boatright_ledger",
+  "title": "Seventy-Five Cents a Week",
+  "weight": 60,
+  "where": {
+   "kind": "town",
+   "regions": [
+    "texas"
+   ],
+   "near": [
+    "dallas_hotel",
+    "dallas_paper"
+   ],
+   "hours": [
+    19,
+    24
+   ]
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_boatright_ledger": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "homer",
+    "type": "ped",
+    "preset": "man_town",
+    "name": "Homer Boatright",
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "homer",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A night clerk is eating supper out of his hat, behind the hotel"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "homer",
+      "The dining room is for guests. The hat is for staff."
+     ],
+     [
+      "homer",
+      "I am paying back a robbery. Not mine, you understand. I was present. They take seventy-five cents a week, and by my arithmetic I shall be honest again in the spring of 1935."
+     ],
+     [
+      "homer",
+      "One of them said \"thank you\". I have thought about that more than about the gun."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "He has a little book. It has one column.",
+    "options": [
+     {
+      "id": "pay",
+      "text": "Pay off the whole column",
+      "goto": "pay_59",
+      "effects": {
+       "money": -60,
+       "sympathy": 4,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "share",
+      "text": "Sit down and share your supper",
+      "goto": "share_59",
+      "effects": {
+       "sympathy": 2
+      }
+     },
+     {
+      "id": "book",
+      "text": "Tear out the page",
+      "goto": "book_59",
+      "effects": {
+       "sympathy": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "pay_59"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "homer",
+      "All of it? But then I am... what day is it? I am free on a Tuesday."
+     ],
+     [
+      "homer",
+      "Thank you. ...You said that just the way he did."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_59"
+   },
+   {
+    "type": "label",
+    "name": "share_59"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "homer",
+      "Is that ham? I had forgotten the look of ham. It is so sure of itself."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_59"
+   },
+   {
+    "type": "label",
+    "name": "book_59"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "homer",
+      "They have a copy. They always have a copy. But that was very nice to watch."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_59"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_landry_guard",
+  "title": "He Costs Two of Us",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "louisiana"
+   ],
+   "near": [
+    "shreveport_docks",
+    "gibsland_cafe"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_landry_guard": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "theo",
+    "type": "ped",
+    "preset": "worker",
+    "name": "Theo Landry",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "guard",
+    "type": "ped",
+    "preset": "guard",
+    "name": "The new guard",
+    "at": {
+     "spawn": "theo",
+     "dx": 12,
+     "dz": 4
+    },
+    "behavior": "idle",
+    "faction": "civilian",
+    "weapon": "shotgun"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "theo",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "Dockers are standing about, and one man with a shotgun is sitting in the only chair"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "theo",
+      "That is Mr. Tibbs. He guards the shed, since the robbery. He costs three dollars a day, so there are two of us at home, taking turns."
+     ],
+     [
+      "theo",
+      "He has not been awake yet. We had a meeting about waking him, and it was put off."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Mr. Tibbs's shotgun is leaning against the wall, a good yard from his hand.",
+    "options": [
+     {
+      "id": "prank",
+      "text": "Unload it, and put the shells in his hat",
+      "goto": "prank_60",
+      "effects": {
+       "sympathy": 3,
+       "fame": 1,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "work",
+      "text": "Do an hour's work in the empty place",
+      "goto": "work_60",
+      "effects": {
+       "money": 1,
+       "sympathy": 2
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "prank_60"
+   },
+   {
+    "type": "interact",
+    "key": "guard",
+    "prompt": "Empty the shotgun",
+    "objective": "Take the shells without waking Mr. Tibbs",
+    "hold": 5
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "guard",
+      "What? Who? I was resting my eyes on it!"
+     ],
+     [
+      "theo",
+      "There now, Mr. Tibbs. If the foreman should hear. And if he should not, then maybe there is chairs enough for everybody."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_60"
+   },
+   {
+    "type": "label",
+    "name": "work_60"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "spawn": "theo",
+     "dx": -6,
+     "dz": 3
+    },
+    "prompt": "Lift sacks",
+    "objective": "Carry sacks beside Theo Landry",
+    "hold": 8
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "theo",
+      "You have carried sacks before. You carry them like you were leaving with them."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_60"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_tolbert_plate",
+  "title": "Blue Plate, No Plate",
+  "weight": 60,
+  "where": {
+   "kind": "road",
+   "regions": [
+    "oklahoma"
+   ],
+   "near": [
+    "drive_diner",
+    "state_line_store"
+   ]
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_tolbert_plate": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "ray",
+    "type": "ped",
+    "preset": "man_town",
+    "name": "Ray Tolbert",
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "ray",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A fry cook is flagging down cars with a spatula"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ray",
+      "Eat with us! We have eggs. We had also a till, but we do not talk about the till."
+     ],
+     [
+      "ray",
+      "She can't pay me this month, so I am paid in eggs. I have eaten eggs every way God allows, and one I am not proud of."
+     ],
+     [
+      "ray",
+      "If I can bring in six cars she can buy bread. You are the first one that slowed down."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Behind him somebody has chalked on the board: PLEASE.",
+    "options": [
+     {
+      "id": "eat",
+      "text": "Eat until the board can be wiped",
+      "goto": "eat_61",
+      "effects": {
+       "money": -6,
+       "sympathy": 2,
+       "items": {
+        "blue_plate": 2
+       },
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "flag",
+      "text": "Stand in the road and help him flag",
+      "goto": "flag_61",
+      "effects": {
+       "sympathy": 2,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "eat_61"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ray",
+      "Two, three, FOUR plates! Would you like some eggs with that?"
+     ],
+     [
+      "ray",
+      "It was a joke. It was not much of a joke. I have been alone with them."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_61"
+   },
+   {
+    "type": "label",
+    "name": "flag_61"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "spawn": "ray",
+     "dx": 6,
+     "dz": 0,
+     "snap": "road"
+    },
+    "prompt": "Wave",
+    "objective": "Stop a car. Without a gun",
+    "hold": 6
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ray",
+      "How did you make him stop so quick? He looked at you and he put his hands on the roof."
+     ],
+     [
+      "ray",
+      "Anyhow, he is having the steak."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_61"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_rideau_bearers",
+  "title": "They Were One Short",
+  "weight": 60,
+  "where": {
+   "kind": "town",
+   "regions": [
+    "louisiana"
+   ],
+   "near": [
+    "gibsland_church",
+    "gibsland_cafe"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_rideau_bearers": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "deacon",
+    "type": "ped",
+    "preset": "preacher",
+    "name": "Deacon Ephraim Hall",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "esther",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Esther Rideau",
+    "at": {
+     "spawn": "deacon",
+     "dx": 4,
+     "dz": 1
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "one",
+    "type": "ped",
+    "preset": "farmer",
+    "name": "A bearer",
+    "at": {
+     "spawn": "deacon",
+     "dx": -2,
+     "dz": 2
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "two",
+    "type": "ped",
+    "preset": "worker",
+    "name": "A bearer",
+    "at": {
+     "spawn": "deacon",
+     "dx": -3,
+     "dz": 2
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "box",
+    "type": "prop",
+    "prop": "crate",
+    "at": {
+     "spawn": "deacon",
+     "dx": -3,
+     "dz": 0
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "deacon",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "Five men are standing round a coffin, looking down the road for a sixth"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "deacon",
+      "Friend, are you strong? We are one short. It is not far."
+     ],
+     [
+      "deacon",
+      "Lucien Rideau. He hauled for the cafe. He was shot, and nobody can tell his wife what for. She keeps asking it politely."
+     ],
+     [
+      "esther",
+      "He was never late in his life. So I thought he was late."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "There is a place at the left side, at the back. The handle has been polished.",
+    "options": [
+     {
+      "id": "carry",
+      "text": "Take the sixth handle",
+      "goto": "carry_62",
+      "effects": {
+       "sympathy": 2
+      }
+     },
+     {
+      "id": "money",
+      "text": "Give the widow money, and do not say for what",
+      "goto": "money_62",
+      "effects": {
+       "money": -50,
+       "sympathy": 1,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "go",
+      "text": "Say that you cannot",
+      "goto": "go_62",
+      "effects": {}
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "carry_62"
+   },
+   {
+    "type": "interact",
+    "key": "box",
+    "prompt": "Take the handle",
+    "objective": "Take the sixth handle",
+    "hold": 3,
+    "onFoot": true
+   },
+   {
+    "type": "interact",
+    "at": {
+     "spawn": "deacon",
+     "dx": 30,
+     "dz": 6
+    },
+    "prompt": "Set him down",
+    "objective": "Carry Lucien Rideau to the gate of the churchyard",
+    "hold": 3,
+    "onFoot": true,
+    "say": [
+     [
+      "deacon",
+      "Slow. He is not in a hurry now."
+     ],
+     [
+      "one",
+      "He owed me a dollar. I would give a hundred to go on being owed it."
+     ]
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "esther",
+      "Thank you. I do not know you, and you came."
+     ],
+     [
+      "esther",
+      "He would have liked your hands. He always said you can tell by the hands."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_62"
+   },
+   {
+    "type": "label",
+    "name": "money_62"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "esther",
+      "That is a great deal. Did you know him?"
+     ],
+     [
+      "esther",
+      "You are looking at the box, and not at me. So you did know him."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_62"
+   },
+   {
+    "type": "label",
+    "name": "go_62"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "deacon",
+      "No. Well. There is always somebody who can't."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_62"
+   },
+   {
+    "type": "wait",
+    "seconds": 2
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_pruett_cap",
+  "title": "The Cap Is Too Big",
+  "weight": 60,
+  "where": {
+   "kind": "town",
+   "regions": [
+    "texas"
+   ],
+   "near": [
+    "dallas_station",
+    "dallas_paper"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_pruett_cap": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "hal",
+    "type": "ped",
+    "preset": "worker",
+    "name": "Hal Pruett",
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "hal",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A drayman is backing a cart, and his cap keeps coming down over his eyes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "hal",
+      "Whoa. Whoa! He does not know my voice yet. He stops for me out of manners."
+     ],
+     [
+      "hal",
+      "It was my brother Walter's cart, and his horse, and this is his hat. He was killed on a street corner in Dallas, by people who were killing somebody else, or nobody. I was laying brick in Tulsa."
+     ],
+     [
+      "hal",
+      "The horse goes to his old stops. I let it. That is how I learn who he knew."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "The horse has walked over, and put its nose into your coat as if there had always been something there.",
+    "options": [
+     {
+      "id": "round",
+      "text": "Ride the round with him",
+      "goto": "round_63",
+      "effects": {
+       "sympathy": 3
+      }
+     },
+     {
+      "id": "feed",
+      "text": "Give him money for the horse's winter",
+      "goto": "feed_63",
+      "effects": {
+       "money": -30,
+       "sympathy": 3,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "tell",
+      "text": "Tell him it was you",
+      "goto": "tell_63",
+      "effects": {
+       "flags": {
+        "rip_told": true,
+        "rip_worse": true
+       },
+       "heat": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "round_63"
+   },
+   {
+    "type": "escort",
+    "key": "hal",
+    "at": "dallas_market",
+    "objective": "Walk with Hal Pruett and the cart to the market",
+    "failIf": [
+     {
+      "dead": "hal"
+     }
+    ],
+    "say": [
+     [
+      "hal",
+      "Here he drank coffee. Here he quarrelled about the weight of a stove. Here there is a lady who came out, looked at the hat, and went in again."
+     ],
+     [
+      "hal",
+      "I could sew it smaller. I have the needle."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_63"
+   },
+   {
+    "type": "label",
+    "name": "feed_63"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "hal",
+      "What is it for? You are not on the round."
+     ],
+     [
+      "hal",
+      "...All right. I will not turn it over and look at the other side of it."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_63"
+   },
+   {
+    "type": "label",
+    "name": "tell_63"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "hal",
+      "Say his name."
+     ],
+     [
+      "hal",
+      "You do not know it. I told you it a minute ago."
+     ],
+     [
+      "hal",
+      "WALTER. Now you go, before I put down these reins."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_63"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_tackett_pails",
+  "title": "Forty Dinners",
+  "weight": 60,
+  "where": {
+   "kind": "town",
+   "regions": [
+    "texas"
+   ],
+   "near": [
+    "west_dallas_store",
+    "west_dallas_church",
+    "barrow_station"
+   ],
+   "hours": [
+    10,
+    15
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_tackett_pails": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "merle",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Merle Tackett",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "p1",
+    "type": "prop",
+    "prop": "lunch_pail",
+    "at": {
+     "spawn": "merle",
+     "dx": 1,
+     "dz": 0
+    }
+   },
+   {
+    "key": "p2",
+    "type": "prop",
+    "prop": "lunch_pail",
+    "at": {
+     "spawn": "merle",
+     "dx": 1.6,
+     "dz": 0.5
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "merle",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A woman in black is loading lunch pails on a handcart. There are a great many"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "merle",
+      "Forty dinners, eleven cents, and I am the only one who salts. My husband loaded sacks here. He was killed in September, or it feels like September."
+     ],
+     [
+      "merle",
+      "The first week I kept packing his pail. I could not stop my hands. So on the Friday I carried it down to the gate and sold it."
+     ],
+     [
+      "merle",
+      "That is how a business begins, they tell me. With a surplus."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "One of the wheels has a wobble, and it is uphill.",
+    "options": [
+     {
+      "id": "push",
+      "text": "Push the cart up to the gate",
+      "goto": "push_64",
+      "effects": {
+       "sympathy": 3,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "buy",
+      "text": "Buy twenty and give them to whoever is at the gate",
+      "goto": "buy_64",
+      "effects": {
+       "money": -3,
+       "sympathy": 3,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "push_64"
+   },
+   {
+    "type": "escort",
+    "key": "merle",
+    "at": "cement_works",
+    "objective": "Take the dinners to the cement works",
+    "failIf": [
+     {
+      "dead": "merle"
+     }
+    ],
+    "onFoot": true,
+    "say": [
+     [
+      "merle",
+      "They never found who did it. I looked at everybody for a month. Now I only look at whether they have eaten."
+     ]
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "merle",
+      "Take one. I always make one too many. I don't correct it."
+     ]
+    ],
+    "onDone": {
+     "items": {
+      "sandwich": 1
+     }
+    }
+   },
+   {
+    "type": "jump",
+    "to": "end_64"
+   },
+   {
+    "type": "label",
+    "name": "buy_64"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "merle",
+      "They will want to thank somebody. What name shall I..."
+     ],
+     [
+      "merle",
+      "No. I see. From Roy, then. He would like that, he was never known to buy a round."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_64"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_coker_benefit",
+  "title": "Pass the Hat",
+  "weight": 60,
+  "where": {
+   "kind": "road",
+   "regions": [
+    "texas"
+   ],
+   "near": [
+    "kilgore_saloon",
+    "kilgore_field"
+   ],
+   "hours": [
+    17,
+    24
+   ]
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_coker_benefit": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "fid",
+    "type": "ped",
+    "preset": "man_town",
+    "name": "A man with a fiddle",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "hat",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "A girl with a hat",
+    "at": {
+     "spawn": "fid",
+     "dx": 3,
+     "dz": 0
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "opal",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Winnie Coker",
+    "at": {
+     "spawn": "fid",
+     "dx": 6,
+     "dz": 2
+    },
+    "behavior": "sit",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "fid",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "There is a dance in the road, and nobody at it is smiling"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "hat",
+      "It is a benefit. For Winnie Coker, there, with her hands in her lap. Jim laid pipe for eight years and never even fell off anything. Then he stepped out to buy tobacco."
+     ],
+     [
+      "hat",
+      "It is a dime to dance, and whatever you like not to."
+     ],
+     [
+      "fid",
+      "What did he like? Did anybody ever hear Jim say what he liked?"
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "The hat comes round to you. It has eight dollars in it, mostly dimes.",
+    "options": [
+     {
+      "id": "much",
+      "text": "Put in a hundred",
+      "goto": "much_65",
+      "effects": {
+       "money": -100,
+       "sympathy": 5,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "some",
+      "text": "Put in what the others put in, and ask Winnie Coker to dance",
+      "goto": "some_65",
+      "effects": {
+       "money": -1,
+       "sympathy": 3
+      }
+     },
+     {
+      "id": "none",
+      "text": "Pass it on",
+      "goto": "none_65",
+      "effects": {
+       "sympathy": -2
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "much_65"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "hat",
+      "That is a hundred-dollar... Winnie! Winnie, look!"
+     ],
+     [
+      "fid",
+      "Do not hold it up, girl. Look at their faces. That was not put in to be held up."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_65"
+   },
+   {
+    "type": "label",
+    "name": "some_65"
+   },
+   {
+    "type": "interact",
+    "key": "opal",
+    "prompt": "Offer her your hand",
+    "objective": "Ask Winnie Coker",
+    "hold": 4
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "opal",
+      "I do not know this one. Do I? He always hummed it wrong."
+     ],
+     [
+      "opal",
+      "Just stand up with me. We need not go anywhere."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_65"
+   },
+   {
+    "type": "label",
+    "name": "none_65"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "hat",
+      "That is all right, mister. There is no charge for standing there."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_65"
+   },
+   {
+    "type": "wait",
+    "seconds": 3
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_salinas_photo",
+  "title": "Have You Seen This Man",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "texas"
+   ],
+   "near": [
+    "west_dallas_scrap",
+    "west_dallas_store",
+    "hoover_camp"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_salinas_photo": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "ines",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Ines Salinas",
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "ines",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A young woman is showing a photograph to everyone who passes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ines",
+      "Excuse me. This is my brother Beto. Did you see him, the day he was shot? I am asking everybody who was in West Dallas. I have asked two hundred and eleven."
+     ],
+     [
+      "ines",
+      "The police wrote four lines. I want five. I want to know if he was going somewhere, or coming back."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "In the photograph he is laughing at somebody who is just outside it.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Tell her what you saw, and leave out who fired",
+      "goto": "true_66",
+      "effects": {
+       "sympathy": 2
+      }
+     },
+     {
+      "id": "kind",
+      "text": "Tell her he did not know anything about it",
+      "goto": "kind_66",
+      "effects": {
+       "sympathy": 2
+      }
+     },
+     {
+      "id": "all",
+      "text": "Tell her everything",
+      "goto": "all_66",
+      "effects": {
+       "heat": 1,
+       "flags": {
+        "rip_told": true,
+        "rip_worse": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "true_66"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ines",
+      "Going somewhere. With his jacket over his shoulder."
+     ],
+     [
+      "ines",
+      "Then he was coming to me. He only carried it so when he had been paid, and he was bringing me something."
+     ],
+     [
+      "ines",
+      "Two hundred and twelve. Thank you. I can stop."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_66"
+   },
+   {
+    "type": "label",
+    "name": "kind_66"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ines",
+      "You are the ninth who said that. It is a kind town."
+     ],
+     [
+      "ines",
+      "But you looked at the picture before you said it. The others looked at me."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_66"
+   },
+   {
+    "type": "label",
+    "name": "all_66"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ines",
+      "Write it down. Here, on the back. Your hand is not shaking. Mine is."
+     ],
+     [
+      "ines",
+      "So. Five lines. Go away from me."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_66"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_quarles_dog",
+  "title": "A Dog at the Fork",
+  "weight": 60,
+  "where": {
+   "kind": "road",
+   "regions": [
+    "texas"
+   ],
+   "near": [
+    "cattle_ranch",
+    "grapevine_store",
+    "grapevine_road"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_quarles_dog": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "boss",
+    "type": "ped",
+    "preset": "farmer",
+    "name": "A rider from the Double R",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "post",
+    "type": "prop",
+    "prop": "fence_post",
+    "at": {
+     "spawn": "boss",
+     "dx": 2,
+     "dz": 0
+    }
+   },
+   {
+    "key": "dish",
+    "type": "prop",
+    "prop": "water_trough",
+    "at": {
+     "spawn": "boss",
+     "dx": 2.5,
+     "dz": 1
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "boss",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A rider has got down to put fresh water by a fence post, in the middle of nowhere"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "boss",
+      "It is for Newt Quarles's dog. She waits here. He rode out by this post one morning, and somebody shot him on the road to town, and nobody can explain it to her."
+     ],
+     [
+      "boss",
+      "She goes off a while when folks come. She will be watching us out of that grass."
+     ],
+     [
+      "boss",
+      "He had her from a pup. We have tried ham."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Something the colour of the grass moves, and lies down again.",
+    "options": [
+     {
+      "id": "sit",
+      "text": "Sit down by the post, and wait",
+      "goto": "sit_67",
+      "effects": {
+       "sympathy": 3
+      }
+     },
+     {
+      "id": "food",
+      "text": "Leave something to eat, and money for her keep",
+      "goto": "food_67",
+      "effects": {
+       "money": -5,
+       "sympathy": 2,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "sit_67"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "spawn": "boss",
+     "dx": 3,
+     "dz": 3
+    },
+    "prompt": "Sit down",
+    "objective": "Sit by the fence post for a while, and do not look at her",
+    "hold": 9
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "boss",
+      "Well, look at that. She has come as far as your boot. She never did that for us."
+     ],
+     [
+      "boss",
+      "Maybe you smell of somebody she met."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_67"
+   },
+   {
+    "type": "label",
+    "name": "food_67"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "boss",
+      "That will keep her a year. She is not a big dog. She only looks a long way."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_67"
+   },
+   {
+    "type": "wait",
+    "seconds": 2
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_womack_cans",
+  "title": "Six Cans on a Wall",
+  "weight": 60,
+  "where": {
+   "kind": "road",
+   "regions": [
+    "missouri"
+   ],
+   "near": [
+    "joplin_quarry",
+    "commerce_mine"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_womack_cans": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "lee",
+    "type": "ped",
+    "preset": "drifter",
+    "name": "Lee Womack",
+    "behavior": "idle",
+    "faction": "civilian",
+    "weapon": "revolver"
+   },
+   {
+    "key": "wall",
+    "type": "prop",
+    "prop": "crate",
+    "at": {
+     "spawn": "lee",
+     "dx": 12,
+     "dz": 0
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "lee",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 10,
+    "objective": "A young man is shooting at six cans, and the cans are safe"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "lee",
+      "Stand back! Stand further back than that."
+     ],
+     [
+      "lee",
+      "My brother Ezra was killed. He handled powder nineteen years and it was a man with a pistol. So I bought one. I am going to find him, when I can hit something."
+     ],
+     [
+      "lee",
+      "You look as if you know how. What am I doing wrong?"
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "He is holding it the way one holds a fish.",
+    "options": [
+     {
+      "id": "take",
+      "text": "Buy the pistol off him for more than it cost",
+      "goto": "take_68",
+      "effects": {
+       "money": -30,
+       "sympathy": 4,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "teach",
+      "text": "Teach him to miss a little less",
+      "goto": "teach_68",
+      "effects": {
+       "sympathy": -1,
+       "flags": {
+        "rip_worse": true
+       }
+      }
+     },
+     {
+      "id": "say",
+      "text": "Tell him the man he wants is standing in front of him",
+      "goto": "say_68",
+      "effects": {
+       "heat": 1,
+       "flags": {
+        "rip_told": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "take_68"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "lee",
+      "Thirty? I gave eight."
+     ],
+     [
+      "lee",
+      "You think I could not do it."
+     ],
+     [
+      "lee",
+      "No. Nor do I. Ezra would have laughed till he had to sit down. I will send Mother the thirty."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_68"
+   },
+   {
+    "type": "label",
+    "name": "teach_68"
+   },
+   {
+    "type": "interact",
+    "key": "lee",
+    "prompt": "Correct his grip",
+    "objective": "Show him how it is held",
+    "hold": 5
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "lee",
+      "Hey! Hey, I hit it! Did you see?"
+     ],
+     [
+      "lee",
+      "Now I know what it feels like. I thought it would feel like something else."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_68"
+   },
+   {
+    "type": "label",
+    "name": "say_68"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "lee",
+      "..."
+     ],
+     [
+      "lee",
+      "I have got one in it. I have. I counted."
+     ],
+     [
+      "lee",
+      "Why did you have to have a face?"
+     ]
+    ]
+   },
+   {
+    "type": "wait",
+    "seconds": 2
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "lee",
+      "Go on. Walk. I am going to shoot at that can, and I am going to miss it, and you had better be gone when I do."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_68"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_stroud_keys",
+  "title": "Which Key Is Which",
+  "weight": 60,
+  "where": {
+   "kind": "town",
+   "regions": [
+    "oklahoma"
+   ],
+   "near": [
+    "boise_hotel",
+    "boise_store",
+    "boise_church"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_stroud_keys": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "nan",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Nan Stroud",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "guest",
+    "type": "ped",
+    "preset": "man_town",
+    "name": "A guest without his shoes",
+    "at": {
+     "spawn": "nan",
+     "dx": 2,
+     "dz": 1
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "nan",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A woman is trying keys, one after another, in a door that is not locked"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "nan",
+      "There are forty. He never wrote down which. I said, Lyman, what if you should be ill? He said, then nobody will steal the spoons."
+     ],
+     [
+      "nan",
+      "He was the porter at the Crystal. They shot him by the pump, they were shooting at something. I asked Mrs. Ostrander for his place, and she said, can you carry? I have carried him home from a dance."
+     ],
+     [
+      "guest",
+      "Ma'am, my shoes are in there."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "She holds up the ring. One of the keys has a bit of red thread on it.",
+    "options": [
+     {
+      "id": "try",
+      "text": "Go through the keys with her",
+      "goto": "try_69",
+      "effects": {
+       "sympathy": 3
+      }
+     },
+     {
+      "id": "pay",
+      "text": "Give her money, and say Lyman lent it to you",
+      "goto": "pay_69",
+      "effects": {
+       "money": -25,
+       "sympathy": 2,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "try_69"
+   },
+   {
+    "type": "interact",
+    "key": "nan",
+    "prompt": "Try the next one",
+    "objective": "Try the keys, and let her tell you about each",
+    "hold": 7
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "nan",
+      "That one is the cellar. That is the clock. This one, with the thread, that does not fit anything here."
+     ],
+     [
+      "nan",
+      "Oh. That is our own door."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_69"
+   },
+   {
+    "type": "label",
+    "name": "pay_69"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "nan",
+      "He never had twenty-five dollars."
+     ],
+     [
+      "nan",
+      "But he would have said so, if he had lent it. He would have said it every day."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_69"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_drury_shop",
+  "title": "Prop. L. Drury",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "texas"
+   ],
+   "near": [
+    "west_dallas_store",
+    "hoover_camp",
+    "west_dallas_church"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_drury_shop": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "lottie",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Lottie Drury",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "tub",
+    "type": "prop",
+    "prop": "barrel",
+    "at": {
+     "spawn": "lottie",
+     "dx": 1.5,
+     "dz": 0
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "lottie",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A woman on a ladder is painting a very large letter D"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "lottie",
+      "Is it straight? Don't say yes to be nice."
+     ],
+     [
+      "lottie",
+      "Somebody gave me money, the way you give somebody a light. I had a tub on my shoulder at the time. I went home and sat and looked at it for a whole evening. And then I thought, that is a wringer. That is a wringer and a sign."
+     ],
+     [
+      "lottie",
+      "I have two women working for me. TWO. I shouted at one, Tuesday. It was wonderful. I said sorry after."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "key": "tub",
+    "prompt": "Hold the ladder",
+    "objective": "Hold the ladder for the R, the U, the R and the Y",
+    "hold": 6,
+    "onDone": {
+     "sympathy": 3
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "lottie",
+      "I would know them again, I said. And here I am talking, and I have not even looked down."
+     ],
+     [
+      "lottie",
+      "Oh."
+     ],
+     [
+      "lottie",
+      "Your shirts are free. Till one of us is dead. Pass me the brush."
+     ]
+    ]
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_salinas_truck",
+  "title": "Half a Truck",
+  "weight": 60,
+  "where": {
+   "kind": "town",
+   "regions": [
+    "texas"
+   ],
+   "near": [
+    "west_dallas_scrap",
+    "barrow_station"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_salinas_truck": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "beto",
+    "type": "ped",
+    "preset": "worker",
+    "name": "Beto Salinas",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "truck",
+    "type": "vehicle",
+    "model": "ford_tt_truck",
+    "at": {
+     "spawn": "beto",
+     "dx": 4,
+     "dz": 0,
+     "snap": "road"
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "beto",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A man is polishing a truck that is made of at least three trucks"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "beto",
+      "The front is from a hearse. The back is from a chicken farm. In the middle it is love."
+     ],
+     [
+      "beto",
+      "You people gave me a hand once, when I had nothing in it. I bought wheels. Then I needed something to put on the wheels."
+     ],
+     [
+      "beto",
+      "Now I carry for the whole street, and I do not charge the widows. My sister says that is why I shall never have a third truck. I say, I have only got half of the first."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "He blows the horn for you. It is a hearse's horn. It is very sorry.",
+    "options": [
+     {
+      "id": "ride",
+      "text": "Drive her for him, on her first job",
+      "goto": "ride_70",
+      "effects": {
+       "sympathy": 3
+      }
+     },
+     {
+      "id": "fuel",
+      "text": "Pay for her first tank",
+      "goto": "fuel_70",
+      "effects": {
+       "money": -3,
+       "sympathy": 2
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "ride_70"
+   },
+   {
+    "type": "steal",
+    "vehicle": "truck",
+    "deliver": "cement_works",
+    "objective": "Take the truck to the cement works, politely",
+    "failIf": [
+     {
+      "vehicleDestroyed": "truck"
+     }
+    ],
+    "failMessage": "She was three trucks. Now she is thirty."
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "beto",
+      "She likes you! She did not drop anything!"
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_70"
+   },
+   {
+    "type": "label",
+    "name": "fuel_70"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "beto",
+      "A whole tank. She will think it is Christmas, and go off."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_70"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_gaines_lawyer",
+  "title": "He Has Read the Book",
+  "weight": 60,
+  "where": {
+   "kind": "road",
+   "regions": [
+    "texas"
+   ],
+   "near": [
+    "sharecropper_row",
+    "huntsville_diner"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_gaines_lawyer": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "reuben",
+    "type": "ped",
+    "preset": "worker",
+    "name": "Reuben Gaines",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "law",
+    "type": "ped",
+    "preset": "man_town",
+    "name": "Mr. Tilden, attorney",
+    "at": {
+     "spawn": "reuben",
+     "dx": 2,
+     "dz": 1
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "mae",
+    "type": "ped",
+    "preset": "farmer",
+    "name": "A neighbour",
+    "at": {
+     "spawn": "reuben",
+     "dx": 3,
+     "dz": 3
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "reuben",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "Eight people are standing round one small man with a book"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "reuben",
+      "Good day. I weigh at the gin. I have written down two weights for every bale for six years: theirs, and the one it was."
+     ],
+     [
+      "reuben",
+      "I had no use for it. A book like that is only a way to be sorry in order. Then somebody left us money, and we all sat down and voted, and we bought HIM."
+     ],
+     [
+      "law",
+      "Rented. I am rented by the day. But I have read the book, and I have not enjoyed anything so much since law school."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "The attorney is looking at the gin the way a man looks at a dinner.",
+    "options": [
+     {
+      "id": "walk",
+      "text": "Walk down to the gin with them",
+      "goto": "walk_71",
+      "effects": {
+       "sympathy": 4,
+       "fame": 1
+      }
+     },
+     {
+      "id": "pay",
+      "text": "Pay for another week of him",
+      "goto": "pay_71",
+      "effects": {
+       "money": -35,
+       "sympathy": 4
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "walk_71"
+   },
+   {
+    "type": "escort",
+    "key": "law",
+    "at": "cotton_gin",
+    "objective": "Walk with Mr. Tilden to the gin",
+    "failIf": [
+     {
+      "dead": "law"
+     }
+    ],
+    "onFoot": true,
+    "say": [
+     [
+      "law",
+      "You need not say anything. It is only that there are eight of them, and one always feels it more when there are nine."
+     ]
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "reuben",
+      "They have opened the door. They have never opened that door. We always went round."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_71"
+   },
+   {
+    "type": "label",
+    "name": "pay_71"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "law",
+      "A week! I could get as far as 1929 in a week!"
+     ],
+     [
+      "reuben",
+      "Take your hat, Mr. Tilden. We are going in at the front."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_71"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_unger_seed",
+  "title": "It Is Green",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "oklahoma"
+   ],
+   "near": [
+    "kansas_grain",
+    "boise_store",
+    "relief_camp"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_unger_seed": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "peter",
+    "type": "ped",
+    "preset": "farmer",
+    "name": "Peter Unger",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "lise",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Lise Unger",
+    "at": {
+     "spawn": "peter",
+     "dx": 2,
+     "dz": 1
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "post",
+    "type": "prop",
+    "prop": "scarecrow",
+    "at": {
+     "spawn": "peter",
+     "dx": 5,
+     "dz": 3
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "peter",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "Two people are standing at a fence, looking hard at the ground"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "lise",
+      "Do you see it? Tell him you see it. He thinks it is his eyes."
+     ],
+     [
+      "peter",
+      "With what you people gave us I bought rye, not wheat. Everybody laughed. Rye! For the wind to eat! And it has held the ground. You see? There. It is only so high. But it is holding."
+     ],
+     [
+      "peter",
+      "Four neighbours have been to look. They did not laugh, they asked where I got the seed."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "at": {
+     "spawn": "peter",
+     "dx": 4,
+     "dz": 2
+    },
+    "prompt": "Kneel down and look",
+    "objective": "Get down on your knees and look along it",
+    "hold": 4,
+    "onDone": {
+     "sympathy": 3
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "lise",
+      "He goes out at night and holds the lantern to it. I said, Peter, let it sleep."
+     ],
+     [
+      "lise",
+      "Here. It is last year's bread, so to speak. It is all the bread there is. Eat."
+     ]
+    ]
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_hruska_bread",
+  "title": "What Goes Round",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "missouri"
+   ],
+   "near": [
+    "joplin",
+    "joplin_saloon",
+    "red_crown"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_hruska_bread": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "vera",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Vera Hruska",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "kid",
+    "type": "ped",
+    "preset": "drifter",
+    "name": "A traveller",
+    "at": {
+     "spawn": "vera",
+     "dx": 1.5,
+     "dz": 1
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "b",
+    "type": "prop",
+    "prop": "crate",
+    "at": {
+     "spawn": "vera",
+     "dx": 1,
+     "dz": 0
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "vera",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A woman is handing out bread to people who have got off a freight train"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "vera",
+      "One each, and one for the pocket. No, no, the pocket is a rule."
+     ],
+     [
+      "vera",
+      "We had a bad time, and somebody helped us. A stranger, into the hand, and gone! You cannot give it back to a stranger. So Anton says, it must be given on. He is a philosopher since he has eaten."
+     ],
+     [
+      "kid",
+      "Ma'am, is there a sermon with it?"
+     ],
+     [
+      "vera",
+      "There is a sermon if you do not take it."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "She has already put a loaf under your arm.",
+    "options": [
+     {
+      "id": "cut",
+      "text": "Cut bread for a while",
+      "goto": "cut_72",
+      "effects": {
+       "sympathy": 3
+      }
+     },
+     {
+      "id": "flour",
+      "text": "Pay for tomorrow's flour",
+      "goto": "flour_72",
+      "effects": {
+       "money": -6,
+       "sympathy": 3
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "cut_72"
+   },
+   {
+    "type": "interact",
+    "key": "b",
+    "prompt": "Cut bread",
+    "objective": "Cut loaves until the crate is empty",
+    "hold": 7
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "vera",
+      "You cut too thick. Good. That is how it should be cut, by somebody who is not paying."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_72"
+   },
+   {
+    "type": "label",
+    "name": "flour_72"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "vera",
+      "Now it is your turn to go away before I thank you. Go, go!"
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_72"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_beasley_bath",
+  "title": "With a Clean Towel",
+  "weight": 60,
+  "where": {
+   "kind": "road",
+   "regions": [
+    "arkansas"
+   ],
+   "near": [
+    "hot_springs",
+    "fayetteville_store"
+   ],
+   "hours": [
+    8,
+    20
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_beasley_bath": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "clara",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Clara Beasley",
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "clara",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A woman with an armful of towels is counting the people on the road"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clara",
+      "I have been looking out for you for a week. I iron better when I am looking out for somebody."
+     ],
+     [
+      "clara",
+      "You gave me something when I needed it, and I never said. I sent my sister to the eye doctor. She has seen me now. She says I have got old, and she is so pleased about it."
+     ]
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clara",
+      "These are for you. They are the good ones, with the hotel's name picked out. It took me two nights. If anybody asks, you were always clean."
+     ]
+    ],
+    "onDone": {
+     "sympathy": 3,
+     "items": {
+      "salve": 1,
+      "bandage": 1
+     }
+    }
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_weems_wheel",
+  "title": "One Turn for Nothing",
+  "weight": 60,
+  "where": {
+   "kind": "road",
+   "regions": [
+    "oklahoma"
+   ],
+   "near": [
+    "kansas_racetrack",
+    "kansas_grain"
+   ],
+   "hours": [
+    10,
+    23
+   ]
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_weems_wheel": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "carl",
+    "type": "ped",
+    "preset": "worker",
+    "name": "Carl Weems",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "wheel",
+    "type": "prop",
+    "prop": "water_trough",
+    "at": {
+     "spawn": "carl",
+     "dx": 2,
+     "dz": 0
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "carl",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A fairground hand is running after you with grease up to his elbows"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "carl",
+      "Wait! Wait. You will not remember. You helped us out, a while back, and you did not stay to be told what it was for."
+     ],
+     [
+      "carl",
+      "It was for a bearing. The big wheel had stood since June. No wheel, no fair, no wages, not for any of us. It was eleven dollars, and nobody had it at the same time."
+     ],
+     [
+      "carl",
+      "She goes round. You can see Kansas. I have kept a seat."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "key": "wheel",
+    "prompt": "Grease the bearing with him",
+    "objective": "Give him a hand with the grease first",
+    "hold": 5,
+    "onDone": {
+     "sympathy": 3,
+     "items": {
+      "coca_cola": 2
+     }
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "carl",
+      "Up you get. If she stops at the top, that is not the bearing. That is me. I thought you would like to look."
+     ]
+    ]
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_watch_wrist",
+  "title": "Eleven Minutes Slow",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "texas",
+    "missouri"
+   ],
+   "near": [
+    "dallas_boxing",
+    "dallas_speakeasy",
+    "joplin_saloon",
+    "kilgore_saloon",
+    "juke_joint"
+   ],
+   "hours": [
+    17,
+    24
+   ]
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_watch_wrist": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "sport",
+    "type": "ped",
+    "preset": "gangster",
+    "name": "A man with a new watch",
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "sport",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A man keeps taking out his watch so that somebody will ask him the time"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "sport",
+      "Nineteen minutes to. Solid gold. Well, gold. A beauty, isn't she? She was my grandfather's."
+     ],
+     [
+      "sport",
+      "Look inside the lid: E.W., 1911. That's him. Edgar... W-something. He was a railroad man."
+     ],
+     [
+      "sport",
+      "Runs eleven minutes slow. I would not have it touched. That is HIS eleven minutes."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "You have seen those letters before, and it was not on his grandfather.",
+    "options": [
+     {
+      "id": "buy",
+      "text": "Buy it off him",
+      "goto": "buy_73",
+      "effects": {
+       "money": -25,
+       "sympathy": 1,
+       "items": {
+        "gold_watch": 1
+       }
+      }
+     },
+     {
+      "id": "ask",
+      "text": "Ask what the E was for, once more",
+      "goto": "ask_73",
+      "effects": {
+       "sympathy": 1
+      }
+     },
+     {
+      "id": "tell",
+      "text": "Tell him the right time",
+      "goto": "tell_73",
+      "effects": {}
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "buy_73"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "sport",
+      "Twenty-five? For Grandfather?"
+     ],
+     [
+      "sport",
+      "Done. He was not that sort of railroad man."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_73"
+   },
+   {
+    "type": "label",
+    "name": "ask_73"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "sport",
+      "Edwin. Edmund. What are you, a policeman?"
+     ],
+     [
+      "sport",
+      "Eleven dollars, all right? In a pawnshop! But when I hold it I feel like somebody's grandson. Leave me that."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_73"
+   },
+   {
+    "type": "label",
+    "name": "tell_73"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "sport",
+      "Is it? Is it so late?"
+     ],
+     [
+      "sport",
+      "She has never been late. I expect it is everybody else."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_73"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_watch_owner",
+  "title": "Two Men and One Watch",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "texas",
+    "missouri",
+    "oklahoma"
+   ],
+   "near": [
+    "dallas_station",
+    "joplin_station",
+    "drive_diner",
+    "dallas_pawn"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_watch_owner": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "emil",
+    "type": "ped",
+    "preset": "worker",
+    "name": "Emil Wendt",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "sport",
+    "type": "ped",
+    "preset": "gangster",
+    "name": "The man with the watch",
+    "at": {
+     "spawn": "emil",
+     "dx": 1.2,
+     "dz": 0
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "emil",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "Two men are holding one watch, and neither is letting go"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "emil",
+      "Look inside! It says E.W.! I am E.W.! I have been E.W. for fifty years!"
+     ],
+     [
+      "sport",
+      "So was my grandfather!"
+     ],
+     [
+      "emil",
+      "Thirty years on the railroad they gave me that, and somebody put a gun in my ribs, and now I meet it on the platform going by on another man!"
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "They have both turned to look at you, because somebody has to be asked.",
+    "options": [
+     {
+      "id": "emil",
+      "text": "Say you know for certain that it is his",
+      "goto": "emil_74",
+      "effects": {
+       "sympathy": 3
+      }
+     },
+     {
+      "id": "pay",
+      "text": "Pay the other man what he gave for it",
+      "goto": "pay_74",
+      "effects": {
+       "money": -11,
+       "sympathy": 3
+      }
+     },
+     {
+      "id": "walk",
+      "text": "Say it has nothing to do with you",
+      "goto": "walk_74",
+      "effects": {
+       "sympathy": -1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "emil_74"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "sport",
+      "And how would you know?"
+     ],
+     [
+      "sport",
+      "...Oh. I see how you would. Take it, Grandpa. I was never here."
+     ],
+     [
+      "emil",
+      "It is slow. It was never slow. What have you all been doing with it?"
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_74"
+   },
+   {
+    "type": "label",
+    "name": "pay_74"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "sport",
+      "Eleven dollars. Then nobody is out of pocket."
+     ],
+     [
+      "emil",
+      "Nobody? I have been asking strangers the time since March."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_74"
+   },
+   {
+    "type": "label",
+    "name": "walk_74"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "emil",
+      "No. It never has. I have noticed that."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_74"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_gun_boy",
+  "title": "The One with the Chipped Grip",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "oklahoma",
+    "texas",
+    "missouri"
+   ],
+   "near": [
+    "drive_diner",
+    "stringtown_jail",
+    "grapevine_store",
+    "joplin_police"
+   ]
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_gun_boy": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "dep",
+    "type": "ped",
+    "preset": "deputy",
+    "name": "Deputy Ransome",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "boy",
+    "type": "ped",
+    "preset": "drifter",
+    "name": "Arlen Moody",
+    "at": {
+     "spawn": "dep",
+     "dx": 2,
+     "dz": 0
+    },
+    "behavior": "surrender",
+    "faction": "civilian"
+   },
+   {
+    "key": "d",
+    "type": "vehicle",
+    "model": "ford_police",
+    "at": {
+     "spawn": "dep",
+     "dx": 5,
+     "dz": 0,
+     "snap": "road"
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "dep",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A deputy is writing down a revolver, and a young man is standing with his hands on a car"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "dep",
+      "Chip out of the grip, left side. Same gun. That gun killed a man, son, and you were asleep on it."
+     ],
+     [
+      "boy",
+      "I bought it! Off a fellow at a dance, for three dollars! I only wanted to look as if I had one!"
+     ],
+     [
+      "dep",
+      "They all bought it at a dance. That must be some dance."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "You know that chip. You know what made it.",
+    "options": [
+     {
+      "id": "swap",
+      "text": "Tell the deputy the right day, and that the boy was somewhere else",
+      "goto": "swap_75",
+      "effects": {
+       "sympathy": 3,
+       "heat": 0.5,
+       "flags": {
+        "rip_told": true
+       }
+      }
+     },
+     {
+      "id": "draw",
+      "text": "Take the boy off his hands",
+      "goto": "draw_75",
+      "effects": {
+       "sympathy": 1,
+       "heat": 2,
+       "fame": 1
+      }
+     },
+     {
+      "id": "go",
+      "text": "Drive on",
+      "goto": "go_75",
+      "effects": {
+       "sympathy": -2
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "swap_75"
+   },
+   {
+    "type": "interact",
+    "key": "dep",
+    "prompt": "Talk to the deputy",
+    "objective": "Say where the boy was",
+    "hold": 4
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "dep",
+      "You would swear to that? In front of Judge Sloane, with your name?"
+     ],
+     [
+      "dep",
+      "No. I did not think so. ...I will tell you what I will do. I will go and look at my tyre for a minute."
+     ],
+     [
+      "boy",
+      "I am never going to a dance again."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_75"
+   },
+   {
+    "type": "label",
+    "name": "draw_75"
+   },
+   {
+    "type": "hold_up",
+    "key": "dep",
+    "objective": "Disarm the deputy"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "boy",
+      "Who ARE you?"
+     ],
+     [
+      "boy",
+      "No, don't! Don't tell me! It will only turn out I had you off a fellow."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_75"
+   },
+   {
+    "type": "label",
+    "name": "go_75"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "boy",
+      "Ask them! Ask THEM, they look as if they know about guns!"
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_75"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_coat_son",
+  "title": "It Is a Good Coat",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "texas",
+    "oklahoma",
+    "missouri"
+   ],
+   "near": [
+    "dallas_station",
+    "drive_diner",
+    "grapevine_store",
+    "joplin_station"
+   ]
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_coat_son": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "tim",
+    "type": "ped",
+    "preset": "drifter",
+    "name": "Tim Alder",
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "tim",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A young man is waiting for a lift, in an overcoat a size too large"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "tim",
+      "Which way are you going? I am for the camp at the forest. Six months, planting trees. A dollar a day, and boots."
+     ],
+     [
+      "tim",
+      "It is my father's coat. Somebody gave it him, right off their own back, in the cold. He slept in it all that winter. I think it is why there is still a him."
+     ],
+     [
+      "tim",
+      "He said, you are going where it is colder. And he took it off. He had to be asked twice to let go of the sleeve."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "You know that tear by the pocket. It has been mended, by somebody who took their time.",
+    "options": [
+     {
+      "id": "ride",
+      "text": "Give him a lift",
+      "goto": "ride_76",
+      "effects": {
+       "sympathy": 3
+      }
+     },
+     {
+      "id": "gloves",
+      "text": "Give him what you have in your pockets as well",
+      "goto": "gloves_76",
+      "effects": {
+       "money": -10,
+       "sympathy": 3
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "ride_76"
+   },
+   {
+    "type": "escort",
+    "key": "tim",
+    "at": "state_line_store",
+    "objective": "Take Tim Alder as far as the state line",
+    "failIf": [
+     {
+      "dead": "tim"
+     }
+    ],
+    "say": [
+     [
+      "tim",
+      "There was a ticket stub in the pocket, from a picture house in Dallas. We made up who they were. My sister says a lady in the pictures. Dad says, no, somebody who had been cold."
+     ],
+     [
+      "tim",
+      "I am to give it on, when I am done with it. That is the arrangement."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_76"
+   },
+   {
+    "type": "label",
+    "name": "gloves_76"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "tim",
+      "Say, do you do this a lot?"
+     ],
+     [
+      "tim",
+      "You look at that coat as if you knew it."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_76"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_car_doctor",
+  "title": "The Doctor Is Walking",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "missouri",
+    "texas",
+    "oklahoma",
+    "louisiana"
+   ],
+   "near": [
+    "joplin",
+    "west_dallas_church",
+    "drive_diner",
+    "kilgore_field",
+    "gibsland_store",
+    "boise_store",
+    "grapevine_store"
+   ],
+   "hours": [
+    18,
+    6
+   ]
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_car_doctor": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "doc",
+    "type": "ped",
+    "preset": "doctor",
+    "name": "Dr. Amy Lindgren",
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "doc",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "Somebody with a black bag is walking along the road in the dark, nearly running"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "doc",
+      "Are you going on? You are going on now. I am a doctor. My car was stolen, and I have a woman four miles off who is having twins, or thinks so."
+     ],
+     [
+      "doc",
+      "I left it for ten minutes with the engine warm. I leave it so on purpose. I expect they were glad."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "She has already opened your door.",
+    "options": [
+     {
+      "id": "drive",
+      "text": "Drive her, as fast as it will go",
+      "goto": "drive_77",
+      "effects": {
+       "sympathy": 4,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "give",
+      "text": "Give her your car",
+      "goto": "give_77",
+      "effects": {
+       "sympathy": 5,
+       "fame": 1
+      }
+     },
+     {
+      "id": "no",
+      "text": "Say that you are not going that way",
+      "goto": "no_77",
+      "effects": {
+       "sympathy": -3
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "drive_77"
+   },
+   {
+    "type": "escort",
+    "key": "doc",
+    "at": "red_river_bridge",
+    "objective": "Get Dr. Lindgren to the bridge road. She is holding on to the dashboard",
+    "failIf": [
+     {
+      "dead": "doc"
+     }
+    ],
+    "timeLimit": 420,
+    "failMessage": "She got out, and ran the last mile.",
+    "say": [
+     [
+      "doc",
+      "I thought I drove fast!"
+     ],
+     [
+      "doc",
+      "If you see a black Ford with a blanket in the back, that is mine. There were four hot-water bottles in it. Who steals four hot-water bottles?"
+     ]
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "doc",
+      "That lamp there. She has put a lamp out. Good girl."
+     ],
+     [
+      "doc",
+      "You drive as if somebody were always behind you. Bless you for it."
+     ]
+    ],
+    "onDone": {
+     "items": {
+      "bandage": 2
+     }
+    }
+   },
+   {
+    "type": "jump",
+    "to": "end_77"
+   },
+   {
+    "type": "label",
+    "name": "give_77"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "doc",
+      "Give me your... And what will YOU do?"
+     ],
+     [
+      "doc",
+      "Yes. I see. That is more or less what I have been doing. Good night!"
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_77"
+   },
+   {
+    "type": "label",
+    "name": "no_77"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "doc",
+      "Then get out of my road."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_77"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_medicine_nurse",
+  "title": "Half of Everything",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "texas",
+    "missouri",
+    "oklahoma"
+   ],
+   "near": [
+    "dallas_hospital",
+    "platte_doctor",
+    "relief_camp",
+    "hoover_camp"
+   ]
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_medicine_nurse": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "nurse",
+    "type": "ped",
+    "preset": "waitress",
+    "name": "Nurse Colley",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "box",
+    "type": "prop",
+    "prop": "crate",
+    "at": {
+     "spawn": "nurse",
+     "dx": 1,
+     "dz": 0
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "nurse",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A nurse is breaking tablets in half with a butter knife"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "nurse",
+      "Do not joggle me. Half for the leg, half for the chest. The chest will not know."
+     ],
+     [
+      "nurse",
+      "The cupboard was robbed. I do not even mind the money. They took the morphine, and there is a man on the second floor who fell off a derrick, and he has asked me very nicely, every hour, what time it is."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "She has written a list on her cuff. Most of it is crossed out.",
+    "options": [
+     {
+      "id": "money",
+      "text": "Pay to fill the cupboard again",
+      "goto": "money_78",
+      "effects": {
+       "money": -45,
+       "sympathy": 4,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "give",
+      "text": "Give her the bandages you have",
+      "goto": "give_78",
+      "effects": {
+       "sympathy": 2
+      }
+     },
+     {
+      "id": "sit",
+      "text": "Go and sit with the man on the second floor",
+      "goto": "sit_78",
+      "effects": {
+       "sympathy": 3
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "money_78"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "nurse",
+      "Forty-five. That is all of it but the ether."
+     ],
+     [
+      "nurse",
+      "He will sleep. I will tell him it is half past nine, and he will be asleep. What an odd thing to buy somebody."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_78"
+   },
+   {
+    "type": "label",
+    "name": "give_78"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "nurse",
+      "These are ours. That is our stamp."
+     ],
+     [
+      "nurse",
+      "I am not going to ask. I have eleven people to turn over."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_78"
+   },
+   {
+    "type": "label",
+    "name": "sit_78"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "spawn": "nurse",
+     "dx": 4,
+     "dz": 3
+    },
+    "prompt": "Tell him the time",
+    "objective": "Sit under his window and tell him the time",
+    "hold": 8
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "nurse",
+      "He says you told him about driving at night. He says to go on."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_78"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_bill_waitress",
+  "title": "Her Tip",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "oklahoma",
+    "texas",
+    "louisiana"
+   ],
+   "near": [
+    "drive_diner",
+    "dallas_cafe",
+    "gibsland_cafe",
+    "huntsville_diner"
+   ],
+   "hours": [
+    7,
+    21
+   ]
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_bill_waitress": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "may",
+    "type": "ped",
+    "preset": "waitress",
+    "name": "May Dollar",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "man",
+    "type": "ped",
+    "preset": "man_town",
+    "name": "A man with a printed list",
+    "at": {
+     "spawn": "may",
+     "dx": 2.5,
+     "dz": 1
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "may",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A waitress is crying with rage at a five-dollar bill"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "may",
+      "He LEFT it. It was a tip. I have never had a five-dollar tip, and he says it is evidence."
+     ],
+     [
+      "man",
+      "The number is on the list, miss. It came out of a bank in a sack. I must ask who gave it you."
+     ],
+     [
+      "may",
+      "A nice man! He had the pie! You people had better not be nice to me, if this is what it is!"
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "You have one or two just like it on you.",
+    "options": [
+     {
+      "id": "swap",
+      "text": "Give her a clean five for it",
+      "goto": "swap_79",
+      "effects": {
+       "money": -5,
+       "sympathy": 3
+      }
+     },
+     {
+      "id": "list",
+      "text": "Ask the man whether you might see his list",
+      "goto": "list_79",
+      "effects": {
+       "sympathy": 1,
+       "heat": 0.5
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "swap_79"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "may",
+      "Is this one all right? Hold it up. Read him the number."
+     ],
+     [
+      "man",
+      "It is not on my list."
+     ],
+     [
+      "may",
+      "Then I am going to SPEND it. Before I put this apron on again."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_79"
+   },
+   {
+    "type": "label",
+    "name": "list_79"
+   },
+   {
+    "type": "interact",
+    "key": "man",
+    "prompt": "Read the list",
+    "objective": "Look at the numbers",
+    "hold": 3
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "man",
+      "There are four hundred. They are turning up all over. It is wonderful, how far a robbery gets. That one bought a hat, and a burial, and a goat."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_79"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_plate_bell",
+  "title": "They Were Saving for a Bell",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "louisiana",
+    "texas",
+    "oklahoma"
+   ],
+   "near": [
+    "gibsland_church",
+    "west_dallas_church",
+    "boise_church",
+    "revival_tent"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_plate_bell": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "sis",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "A lady of the church",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "ringer",
+    "type": "ped",
+    "preset": "farmer",
+    "name": "A man with a frying pan",
+    "at": {
+     "spawn": "sis",
+     "dx": 2,
+     "dz": 0
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "sis",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A man is calling people to church with a frying pan"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "sis",
+      "Harder, Willard. Mrs. Loftis is deaf on this side."
+     ],
+     [
+      "sis",
+      "We had thirty-one dollars toward a bell. It was taken out of the box. I do not say stolen. I say borrowed by somebody who did not know the word."
+     ],
+     [
+      "ringer",
+      "I had got quite fond of the idea of a bell."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "It is a very flat sort of note, and people are coming all the same.",
+    "options": [
+     {
+      "id": "bell",
+      "text": "Put a bell in the box",
+      "goto": "bell_80",
+      "effects": {
+       "money": -60,
+       "sympathy": 5,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     },
+     {
+      "id": "ring",
+      "text": "Take a turn at the frying pan",
+      "goto": "ring_80",
+      "effects": {
+       "sympathy": 2
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "bell_80"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "sis",
+      "That is sixty. That is a bell and a rope!"
+     ],
+     [
+      "sis",
+      "We shall want to put a name on it. ...No? Then we shall put, From One Who Knew the Word."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_80"
+   },
+   {
+    "type": "label",
+    "name": "ring_80"
+   },
+   {
+    "type": "interact",
+    "key": "ringer",
+    "prompt": "Ring",
+    "objective": "Ring for the ten o'clock",
+    "hold": 5
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ringer",
+      "You hit it like you meant it. I think that brought in the Baptists."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_80"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_ledger_mailbox",
+  "title": "Whose Name Is on It",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "oklahoma",
+    "texas",
+    "louisiana",
+    "missouri"
+   ],
+   "near": [
+    "boise_city",
+    "kansas_grain",
+    "boise_bank",
+    "grapevine_bank",
+    "gibsland_bank",
+    "joplin_bank",
+    "kilgore_bank"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_ledger_mailbox": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "old",
+    "type": "ped",
+    "preset": "farmer",
+    "name": "A farmer with a paint pot",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "wife",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "His wife",
+    "at": {
+     "spawn": "old",
+     "dx": 2,
+     "dz": 0
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "old",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A farmer is painting a mailbox, and standing back, and painting it again"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "old",
+      "Does it want a full stop after it?"
+     ],
+     [
+      "wife",
+      "He has done it three times. It was only ever on the bank's book, whose place this is. And somebody burned the book!"
+     ],
+     [
+      "wife",
+      "They came out from town to tell us we still owed. They were ever so polite. They asked had we any idea how much."
+     ],
+     [
+      "old",
+      "I said I would have to look it up."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "key": "old",
+    "prompt": "Give your opinion",
+    "objective": "Stand back, and look at the name with him",
+    "hold": 4,
+    "onDone": {
+     "sympathy": 4,
+     "items": {
+      "pie": 1
+     }
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "old",
+      "Leave it. Let it run a little. That way they can see it is wet."
+     ]
+    ]
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_hostage_tale",
+  "title": "The Way He Tells It",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "texas",
+    "missouri",
+    "louisiana",
+    "oklahoma"
+   ],
+   "near": [
+    "dallas_barber",
+    "dallas_cafe",
+    "joplin_saloon",
+    "grapevine_store",
+    "gibsland_cafe",
+    "drive_diner",
+    "kilgore_saloon"
+   ],
+   "hours": [
+    9,
+    22
+   ]
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_hostage_tale": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "ern",
+    "type": "ped",
+    "preset": "man_town",
+    "name": "Ernest Pickard",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "a",
+    "type": "ped",
+    "preset": "man_town",
+    "name": "A listener",
+    "at": {
+     "spawn": "ern",
+     "dx": 2,
+     "dz": 1
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "b",
+    "type": "ped",
+    "preset": "worker",
+    "name": "Another listener",
+    "at": {
+     "spawn": "ern",
+     "dx": 2,
+     "dz": -1
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "c",
+    "type": "ped",
+    "preset": "farmer",
+    "name": "A third",
+    "at": {
+     "spawn": "ern",
+     "dx": 3,
+     "dz": 0
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "ern",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A small man is telling a story to a ring of people, and doing all the voices"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ern",
+      "And there I was with my hands up, and I looked him in the eye, and I said, \"Sir, you will have to go THROUGH me!\""
+     ],
+     [
+      "a",
+      "Last week you gave him cigarettes."
+     ],
+     [
+      "ern",
+      "That was after! And they let me go at a crossroads, with a dollar for the bus, and he said, \"Pickard, you are a brave man.\""
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "He has seen you over their heads. He has gone the colour of paper, and he is still holding his arms out.",
+    "options": [
+     {
+      "id": "yes",
+      "text": "Say that you heard it happened just like that",
+      "goto": "yes_81",
+      "effects": {
+       "sympathy": 4,
+       "fame": 1
+      }
+     },
+     {
+      "id": "wink",
+      "text": "Ask what became of the dollar",
+      "goto": "wink_81",
+      "effects": {
+       "sympathy": 3
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "yes_81"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "b",
+      "There! They heard it too!"
+     ],
+     [
+      "ern",
+      "...Yes. Yes! Just like that."
+     ],
+     [
+      "ern",
+      "He was quite tall, as I recall. Handsome. Everybody was very well behaved."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_81"
+   },
+   {
+    "type": "label",
+    "name": "wink_81"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ern",
+      "I framed it."
+     ],
+     [
+      "c",
+      "He did, too. It is over the stove. His wife dusts it."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_81"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_basket_plate",
+  "title": "Somebody's Pie Plate",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "texas",
+    "missouri",
+    "oklahoma",
+    "louisiana"
+   ],
+   "near": [
+    "hoover_camp",
+    "west_dallas_store",
+    "joplin",
+    "boise_store",
+    "gibsland_store",
+    "huntsville_diner",
+    "drive_diner"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_basket_plate": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "ma",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Hester Lyle",
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "ma",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A woman is carrying a clean plate from door to door"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ma",
+      "Is this yours? Is it anybody's? I have asked at eleven houses."
+     ],
+     [
+      "ma",
+      "Somebody left us food, when we had come down to salt. It was in this. I cannot eat off another woman's plate and not take it back. I have lain awake about it."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "It is a plain tin plate, with a dent. It came from a store, for nothing, with the groceries.",
+    "options": [
+     {
+      "id": "mine",
+      "text": "Say that it is yours",
+      "goto": "mine_82",
+      "effects": {
+       "sympathy": 3,
+       "items": {
+        "pie": 1
+       }
+      }
+     },
+     {
+      "id": "keep",
+      "text": "Say that it is hers now",
+      "goto": "keep_82",
+      "effects": {
+       "sympathy": 2
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "mine_82"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ma",
+      "Oh, thank God. Here. I could not bring it back empty, so there is a pie on it. That is how it is done."
+     ],
+     [
+      "ma",
+      "Now you will have to bring ME the plate."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_82"
+   },
+   {
+    "type": "label",
+    "name": "keep_82"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ma",
+      "Mine? Then I shall have to put something in it for somebody."
+     ],
+     [
+      "ma",
+      "Oh, that is sly. That is very sly."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_82"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_owner_dallas",
+  "title": "Under New Management",
+  "weight": 60,
+  "where": {
+   "kind": "town",
+   "regions": [
+    "texas"
+   ],
+   "near": [
+    "dallas_market",
+    "dallas_cafe",
+    "dallas_guns",
+    "dallas_garage"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_owner_dallas": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "new",
+    "type": "ped",
+    "preset": "man_town",
+    "name": "Leopold Fisk",
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "new",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A man is scraping one name off a window and holding another ready"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "new",
+      "Good morning! Fisk. Leopold Fisk, of nowhere in particular. I have bought a shop! I have bought it for a third of what it is worth, on account of robbers."
+     ],
+     [
+      "new",
+      "The last man could not sleep. So he sold it to me, and he sleeps in Galveston. My wife asked, \"Leopold, and what if they come back?\" I said, \"Rosalind, they never go to the same place twice.\""
+     ],
+     [
+      "new",
+      "You have gone quiet. DO they?"
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "He has a very new bell on the door, and very little on the shelves.",
+    "options": [
+     {
+      "id": "luck",
+      "text": "Tell him they will not come to him",
+      "goto": "luck_83",
+      "effects": {
+       "sympathy": 3,
+       "fame": 1
+      }
+     },
+     {
+      "id": "advice",
+      "text": "Tell him where to keep the money",
+      "goto": "advice_83",
+      "effects": {
+       "sympathy": 2
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "luck_83"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "new",
+      "You say it as if you had asked them."
+     ],
+     [
+      "new",
+      "Then I will put the good cups in the window."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_83"
+   },
+   {
+    "type": "label",
+    "name": "advice_83"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "new",
+      "In the flour? Not the tea? But everyone would look in the... Oh! You ARE in the insurance line!"
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_83"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_owner_joplin",
+  "title": "The Widow's Counter",
+  "weight": 60,
+  "where": {
+   "kind": "town",
+   "regions": [
+    "missouri"
+   ],
+   "near": [
+    "joplin_station",
+    "platte_doctor",
+    "commerce_garage"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_owner_joplin": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "ola",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Bertha Nagle",
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "ola",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A woman is carrying a cash register along the street in her arms"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ola",
+      "Mind. It bites. It is the one thing they left, and they only left it because it was open."
+     ],
+     [
+      "ola",
+      "It was my cousin's business. After the trouble he said, \"Bertha, I am done.\" I had been nineteen years a widow and nobody had ever asked me if I was done. So I said, \"Give me the key.\""
+     ],
+     [
+      "ola",
+      "I have put in a bell, a bench and a shotgun. The bench is for customers."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "She is not young, and it is a heavy thing.",
+    "options": [
+     {
+      "id": "carry",
+      "text": "Carry it for her",
+      "goto": "carry_84",
+      "effects": {
+       "sympathy": 3
+      }
+     },
+     {
+      "id": "wish",
+      "text": "Wish her a quiet year",
+      "goto": "wish_84",
+      "effects": {
+       "sympathy": 2
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "carry_84"
+   },
+   {
+    "type": "escort",
+    "key": "ola",
+    "at": "platte_store",
+    "objective": "Carry the register for Bertha Nagle",
+    "failIf": [
+     {
+      "dead": "ola"
+     }
+    ],
+    "say": [
+     [
+      "ola",
+      "You have a nice way of holding it. As if you had done it before."
+     ]
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ola",
+      "Down there. Thank you. You get the first sale, and you pay full price, and that is how I shall know it is a business."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_84"
+   },
+   {
+    "type": "label",
+    "name": "wish_84"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "ola",
+      "Quiet! I have HAD quiet."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_84"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_insurance_man",
+  "title": "Forty Cents a Week",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "oklahoma",
+    "texas",
+    "missouri",
+    "louisiana"
+   ],
+   "near": [
+    "drive_diner",
+    "state_line_store",
+    "grapevine_store",
+    "joplin",
+    "dallas_hotel",
+    "gibsland_store",
+    "boise_hotel",
+    "kilgore_bank"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_insurance_man": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "agent",
+    "type": "ped",
+    "preset": "man_town",
+    "name": "Mr. J. Alvah Prine",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "c",
+    "type": "vehicle",
+    "model": "essex_coach",
+    "at": {
+     "spawn": "agent",
+     "dx": 4,
+     "dz": 0,
+     "snap": "road"
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "agent",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A man in a straw hat is changing a tyre and whistling"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "agent",
+      "Prine, Midland Surety. Robbery, burglary, larceny from the person. Forty cents a week! I sold eleven before lunch. I tell you, this is God's own country."
+     ],
+     [
+      "agent",
+      "A year ago I sold hail. You cannot depend on hail. But these people, whoever they are! So regular! I have put them in a chart."
+     ],
+     [
+      "agent",
+      "Look at that line. If they keep it up until June I can marry."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "It is a beautiful chart. You are in red.",
+    "options": [
+     {
+      "id": "buy",
+      "text": "Buy a policy",
+      "goto": "buy_85",
+      "effects": {
+       "money": -0.4,
+       "sympathy": 1
+      }
+     },
+     {
+      "id": "chart",
+      "text": "Tell him that the third one was not them",
+      "goto": "chart_85",
+      "effects": {
+       "sympathy": 1,
+       "fame": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "buy_85"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "agent",
+      "And the name? \"Smith.\" Everybody on this road is a Smith. You would think it would lower the risk."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_85"
+   },
+   {
+    "type": "label",
+    "name": "chart_85"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "agent",
+      "Not them? The feed store? But then the curve is... why, then it is steeper!"
+     ],
+     [
+      "agent",
+      "Friend, you have given me a honeymoon."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_85"
+   },
+   {
+    "type": "wait",
+    "seconds": 1
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_guard_laidoff",
+  "title": "Nothing Happened",
+  "weight": 60,
+  "where": {
+   "regions": [
+    "texas",
+    "missouri",
+    "louisiana",
+    "oklahoma"
+   ],
+   "near": [
+    "dallas_hotel",
+    "joplin_station",
+    "gibsland_store",
+    "boise_store",
+    "kilgore_saloon",
+    "grapevine_store",
+    "drive_diner"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_guard_laidoff": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "g",
+    "type": "ped",
+    "preset": "drifter",
+    "name": "Virgil Amos",
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "g",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A big man is sitting on his suitcase, with a peaked cap in his hands"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "g",
+      "I was a guard. Outside a store. They took on six of us, after all that shooting, and it was the best job I ever had. I had a chair."
+     ],
+     [
+      "g",
+      "And then nothing happened. Week after week. I guarded it so well they let me go."
+     ],
+     [
+      "g",
+      "I do not wish anybody harm. But if somebody could see their way to rob a feed store. Just a small one."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "He looks at you with great goodwill, and no idea at all.",
+    "options": [
+     {
+      "id": "job",
+      "text": "Find him something else: tell him who is hiring",
+      "goto": "job_86",
+      "effects": {
+       "sympathy": 3
+      }
+     },
+     {
+      "id": "dollar",
+      "text": "Give him five dollars and say it is from the management",
+      "goto": "dollar_86",
+      "effects": {
+       "money": -5,
+       "sympathy": 2
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "job_86"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "g",
+      "Night man at the ice plant? Is there a chair?"
+     ],
+     [
+      "g",
+      "God bless you. If I ever do meet those people I will tell them about you."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_86"
+   },
+   {
+    "type": "label",
+    "name": "dollar_86"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "g",
+      "Severance! I have heard of that."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_86"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_committee",
+  "title": "The Committee Drills",
+  "weight": 60,
+  "where": {
+   "kind": "town",
+   "regions": [
+    "missouri"
+   ],
+   "near": [
+    "joplin_station",
+    "joplin_police",
+    "commerce_garage",
+    "platte_doctor"
+   ],
+   "hours": [
+    17,
+    24
+   ]
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_committee": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "cap",
+    "type": "ped",
+    "preset": "banker",
+    "name": "Captain Orville Trask, notary",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "m1",
+    "type": "ped",
+    "preset": "man_town",
+    "name": "A dentist",
+    "at": {
+     "spawn": "cap",
+     "dx": 3,
+     "dz": 1
+    },
+    "behavior": "idle",
+    "faction": "civilian",
+    "weapon": "shotgun"
+   },
+   {
+    "key": "m2",
+    "type": "ped",
+    "preset": "man_town",
+    "name": "A pastry cook",
+    "at": {
+     "spawn": "cap",
+     "dx": 4,
+     "dz": 1
+    },
+    "behavior": "idle",
+    "faction": "civilian",
+    "weapon": "shotgun"
+   },
+   {
+    "key": "m3",
+    "type": "ped",
+    "preset": "farmer",
+    "name": "A man in slippers",
+    "at": {
+     "spawn": "cap",
+     "dx": 5,
+     "dz": 1
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "cap",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "Four citizens are drilling under a street lamp. They have two shotguns"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "cap",
+      "Halt! Who goes there? No, you say it, Milton, it is your turn."
+     ],
+     [
+      "m1",
+      "Good evening. We are the committee. It is on account of the outrages. Have you seen anything?"
+     ],
+     [
+      "m2",
+      "If we do see them, Orville, what is it we do? I have asked it before."
+     ],
+     [
+      "cap",
+      "We form a line!"
+     ],
+     [
+      "m3",
+      "I have to be home by ten."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "They have formed the line. It is across the only way out of town, and you are on the wrong side of it.",
+    "options": [
+     {
+      "id": "inspect",
+      "text": "Inspect them",
+      "goto": "inspect_87",
+      "effects": {
+       "sympathy": 3,
+       "fame": 1
+      }
+     },
+     {
+      "id": "cakes",
+      "text": "Ask the pastry cook to bring something next time",
+      "goto": "cakes_87",
+      "effects": {
+       "sympathy": 2
+      }
+     },
+     {
+      "id": "home",
+      "text": "Tell them to go home before they are hurt",
+      "goto": "home_87",
+      "effects": {
+       "sympathy": 2
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "inspect_87"
+   },
+   {
+    "type": "interact",
+    "key": "cap",
+    "prompt": "Walk down the line",
+    "objective": "Look them up and down, slowly",
+    "hold": 5
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "cap",
+      "From the Governor? Tonight? Nobody told me! Milton, your button!"
+     ],
+     [
+      "m2",
+      "I think that went well. Did it? What did they look like?"
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_87"
+   },
+   {
+    "type": "label",
+    "name": "cakes_87"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "m2",
+      "You know, I SAID that. I said, we could be a committee with cakes."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_87"
+   },
+   {
+    "type": "label",
+    "name": "home_87"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "m1",
+      "That is what my wife says. She is a better shot, too."
+     ],
+     [
+      "cap",
+      "...Fall out. Quietly."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_87"
+   }
+  ],
+  "rewards": {}
+ },
+ {
   "id": "enc_bride_flat",
   "title": "Something Borrowed",
   "weight": 3,
@@ -11566,7 +19163,7 @@
      {
       "id": "church",
       "text": "Mend it, and say everybody is frightened that morning",
-      "goto": "church_48",
+      "goto": "church_88",
       "effects": {
        "sympathy": 1,
        "flags": {
@@ -11577,7 +19174,7 @@
      {
       "id": "depot",
       "text": "Take her to the train",
-      "goto": "depot_48",
+      "goto": "depot_88",
       "effects": {
        "sympathy": 2,
        "flags": {
@@ -11588,7 +19185,7 @@
      {
       "id": "keys",
       "text": "Give her the tyre kit and let her choose alone",
-      "goto": "keys_48",
+      "goto": "keys_88",
       "effects": {
        "sympathy": 1,
        "flags": {
@@ -11600,7 +19197,7 @@
    },
    {
     "type": "label",
-    "name": "church_48"
+    "name": "church_88"
    },
    {
     "type": "interact",
@@ -11624,11 +19221,11 @@
    },
    {
     "type": "jump",
-    "to": "end_48"
+    "to": "end_88"
    },
    {
     "type": "label",
-    "name": "depot_48"
+    "name": "depot_88"
    },
    {
     "type": "escort",
@@ -11662,11 +19259,11 @@
    },
    {
     "type": "jump",
-    "to": "end_48"
+    "to": "end_88"
    },
    {
     "type": "label",
-    "name": "keys_48"
+    "name": "keys_88"
    },
    {
     "type": "dialogue",
@@ -11683,7 +19280,7 @@
    },
    {
     "type": "label",
-    "name": "end_48"
+    "name": "end_88"
    }
   ],
   "rewards": {}
@@ -11894,7 +19491,7 @@
      {
       "id": "water",
       "text": "Fill the radiator",
-      "goto": "water_49",
+      "goto": "water_89",
       "effects": {
        "sympathy": 2
       }
@@ -11902,7 +19499,7 @@
      {
       "id": "money",
       "text": "Press ten dollars on them",
-      "goto": "money_49",
+      "goto": "money_89",
       "effects": {
        "money": -10,
        "sympathy": 4
@@ -11911,7 +19508,7 @@
      {
       "id": "clock",
       "text": "Buy the clock for twenty. Leave it with them",
-      "goto": "clock_49",
+      "goto": "clock_89",
       "effects": {
        "money": -20,
        "sympathy": 5,
@@ -11924,7 +19521,7 @@
    },
    {
     "type": "label",
-    "name": "water_49"
+    "name": "water_89"
    },
    {
     "type": "interact",
@@ -11948,11 +19545,11 @@
    },
    {
     "type": "jump",
-    "to": "end_49"
+    "to": "end_89"
    },
    {
     "type": "label",
-    "name": "money_49"
+    "name": "money_89"
    },
    {
     "type": "dialogue",
@@ -11969,11 +19566,11 @@
    },
    {
     "type": "jump",
-    "to": "end_49"
+    "to": "end_89"
    },
    {
     "type": "label",
-    "name": "clock_49"
+    "name": "clock_89"
    },
    {
     "type": "dialogue",
@@ -11994,7 +19591,7 @@
    },
    {
     "type": "label",
-    "name": "end_49"
+    "name": "end_89"
    },
    {
     "type": "dialogue",
@@ -12106,18 +19703,18 @@
    },
    {
     "type": "jump",
-    "to": "yes_50",
+    "to": "yes_90",
     "if": {
      "flag": "enc_haskell_clock"
     }
    },
    {
     "type": "jump",
-    "to": "done_50"
+    "to": "done_90"
    },
    {
     "type": "label",
-    "name": "yes_50"
+    "name": "yes_90"
    },
    {
     "type": "dialogue",
@@ -12130,7 +19727,7 @@
    },
    {
     "type": "label",
-    "name": "done_50"
+    "name": "done_90"
    },
    {
     "type": "choice",
@@ -12139,7 +19736,7 @@
      {
       "id": "camp",
       "text": "Lead them to June Hadley's relief camp",
-      "goto": "camp_51",
+      "goto": "camp_91",
       "effects": {
        "sympathy": 3,
        "flags": {
@@ -12150,7 +19747,7 @@
      {
       "id": "nora",
       "text": "Send them to the diner. Nora Lyle needs a dishwasher",
-      "goto": "nora_51",
+      "goto": "nora_91",
       "effects": {
        "sympathy": 2,
        "opinion": {
@@ -12164,7 +19761,7 @@
      {
       "id": "fifty",
       "text": "Give them the fifty dollars",
-      "goto": "fifty_51",
+      "goto": "fifty_91",
       "effects": {
        "money": -50,
        "sympathy": 6,
@@ -12177,7 +19774,7 @@
    },
    {
     "type": "label",
-    "name": "camp_51"
+    "name": "camp_91"
    },
    {
     "type": "goto",
@@ -12202,11 +19799,11 @@
    },
    {
     "type": "jump",
-    "to": "end_51"
+    "to": "end_91"
    },
    {
     "type": "label",
-    "name": "nora_51"
+    "name": "nora_91"
    },
    {
     "type": "dialogue",
@@ -12219,11 +19816,11 @@
    },
    {
     "type": "jump",
-    "to": "end_51"
+    "to": "end_91"
    },
    {
     "type": "label",
-    "name": "fifty_51"
+    "name": "fifty_91"
    },
    {
     "type": "dialogue",
@@ -12240,7 +19837,7 @@
    },
    {
     "type": "label",
-    "name": "end_51"
+    "name": "end_91"
    }
   ],
   "rewards": {}
@@ -12434,7 +20031,7 @@
      {
       "id": "write",
       "text": "Write him a line",
-      "goto": "write_52",
+      "goto": "write_92",
       "effects": {
        "flags": {
         "enc_sign_verse": true
@@ -12444,7 +20041,7 @@
      {
       "id": "truth",
       "text": "Tell him to paint what is in the bottle",
-      "goto": "truth_52",
+      "goto": "truth_92",
       "effects": {
        "flags": {
         "enc_sign_truth": true
@@ -12455,7 +20052,7 @@
    },
    {
     "type": "label",
-    "name": "write_52"
+    "name": "write_92"
    },
    {
     "type": "minigame",
@@ -12481,11 +20078,11 @@
    },
    {
     "type": "jump",
-    "to": "end_52"
+    "to": "end_92"
    },
    {
     "type": "label",
-    "name": "truth_52"
+    "name": "truth_92"
    },
    {
     "type": "dialogue",
@@ -12506,7 +20103,7 @@
    },
    {
     "type": "label",
-    "name": "end_52"
+    "name": "end_92"
    },
    {
     "type": "interact",
@@ -12591,7 +20188,7 @@
    },
    {
     "type": "jump",
-    "to": "yes_53",
+    "to": "yes_93",
     "if": {
      "flag": "enc_sign_truth"
     }
@@ -12611,11 +20208,11 @@
    },
    {
     "type": "jump",
-    "to": "done_53"
+    "to": "done_93"
    },
    {
     "type": "label",
-    "name": "yes_53"
+    "name": "yes_93"
    },
    {
     "type": "dialogue",
@@ -12632,7 +20229,7 @@
    },
    {
     "type": "label",
-    "name": "done_53"
+    "name": "done_93"
    },
    {
     "type": "dialogue",
@@ -12917,7 +20514,7 @@
      {
       "id": "jar",
       "text": "Take a jar for the trouble",
-      "goto": "jar_54",
+      "goto": "jar_94",
       "effects": {
        "items": {
         "moonshine": 2
@@ -12927,7 +20524,7 @@
      {
       "id": "story",
       "text": "Ride along and swear to the goose",
-      "goto": "story_54",
+      "goto": "story_94",
       "effects": {
        "opinion": {
         "hob_fitch": 10,
@@ -12940,7 +20537,7 @@
    },
    {
     "type": "label",
-    "name": "jar_54"
+    "name": "jar_94"
    },
    {
     "type": "dialogue",
@@ -12953,11 +20550,11 @@
    },
    {
     "type": "jump",
-    "to": "end_54"
+    "to": "end_94"
    },
    {
     "type": "label",
-    "name": "story_54"
+    "name": "story_94"
    },
    {
     "type": "escort",
@@ -12987,7 +20584,7 @@
    },
    {
     "type": "label",
-    "name": "end_54"
+    "name": "end_94"
    }
   ],
   "rewards": {}
@@ -13088,7 +20685,7 @@
      {
       "id": "home",
       "text": "Take the pistol and send them home",
-      "goto": "home_55",
+      "goto": "home_95",
       "effects": {
        "sympathy": 3,
        "flags": {
@@ -13099,7 +20696,7 @@
      {
       "id": "lesson",
       "text": "Tell them what it is really like",
-      "goto": "lesson_55",
+      "goto": "lesson_95",
       "effects": {
        "sympathy": 2,
        "flags": {
@@ -13110,7 +20707,7 @@
      {
       "id": "name",
       "text": "Let them keep the name",
-      "goto": "name_55",
+      "goto": "name_95",
       "effects": {
        "fame": 2,
        "heat": -1,
@@ -13123,7 +20720,7 @@
    },
    {
     "type": "label",
-    "name": "home_55"
+    "name": "home_95"
    },
    {
     "type": "hold_up",
@@ -13149,11 +20746,11 @@
    },
    {
     "type": "jump",
-    "to": "end_55"
+    "to": "end_95"
    },
    {
     "type": "label",
-    "name": "lesson_55"
+    "name": "lesson_95"
    },
    {
     "type": "interact",
@@ -13181,11 +20778,11 @@
    },
    {
     "type": "jump",
-    "to": "end_55"
+    "to": "end_95"
    },
    {
     "type": "label",
-    "name": "name_55"
+    "name": "name_95"
    },
    {
     "type": "dialogue",
@@ -13202,7 +20799,7 @@
    },
    {
     "type": "label",
-    "name": "end_55"
+    "name": "end_95"
    }
   ],
   "rewards": {}
@@ -13377,7 +20974,7 @@
      {
       "id": "fare",
       "text": "Give her the money to get home",
-      "goto": "fare_56",
+      "goto": "fare_96",
       "effects": {
        "money": -25,
        "sympathy": 1
@@ -13386,7 +20983,7 @@
      {
       "id": "drive",
       "text": "Drive her to the train",
-      "goto": "drive_56",
+      "goto": "drive_96",
       "effects": {
        "sympathy": 2
       }
@@ -13395,7 +20992,7 @@
    },
    {
     "type": "label",
-    "name": "fare_56"
+    "name": "fare_96"
    },
    {
     "type": "dialogue",
@@ -13408,11 +21005,11 @@
    },
    {
     "type": "jump",
-    "to": "end_56"
+    "to": "end_96"
    },
    {
     "type": "label",
-    "name": "drive_56"
+    "name": "drive_96"
    },
    {
     "type": "escort",
@@ -13442,7 +21039,7 @@
    },
    {
     "type": "label",
-    "name": "end_56"
+    "name": "end_96"
    }
   ],
   "rewards": {}
@@ -13544,7 +21141,7 @@
      {
       "id": "stand",
       "text": "Stand where he can see you",
-      "goto": "stand_57",
+      "goto": "stand_97",
       "effects": {
        "fame": 1,
        "money": 12
@@ -13553,7 +21150,7 @@
      {
       "id": "sign",
       "text": "Autograph the hats. Half the takings",
-      "goto": "sign_57",
+      "goto": "sign_97",
       "effects": {
        "fame": 3,
        "money": 30,
@@ -13563,7 +21160,7 @@
      {
       "id": "buy",
       "text": "Buy the cigar",
-      "goto": "buy_57",
+      "goto": "buy_97",
       "effects": {
        "money": -1,
        "sympathy": 1,
@@ -13576,7 +21173,7 @@
    },
    {
     "type": "label",
-    "name": "stand_57"
+    "name": "stand_97"
    },
    {
     "type": "dialogue",
@@ -13597,11 +21194,11 @@
    },
    {
     "type": "jump",
-    "to": "end_57"
+    "to": "end_97"
    },
    {
     "type": "label",
-    "name": "sign_57"
+    "name": "sign_97"
    },
    {
     "type": "interact",
@@ -13621,11 +21218,11 @@
    },
    {
     "type": "jump",
-    "to": "end_57"
+    "to": "end_97"
    },
    {
     "type": "label",
-    "name": "buy_57"
+    "name": "buy_97"
    },
    {
     "type": "dialogue",
@@ -13638,7 +21235,7 @@
    },
    {
     "type": "label",
-    "name": "end_57"
+    "name": "end_97"
    }
   ],
   "rewards": {}
@@ -13800,7 +21397,7 @@
      {
       "id": "go",
       "text": "Tell him to take the lamp and go home",
-      "goto": "go_58",
+      "goto": "go_98",
       "effects": {
        "sympathy": 2,
        "flags": {
@@ -13811,7 +21408,7 @@
      {
       "id": "pay",
       "text": "Ask how much the note is, and pay it",
-      "goto": "pay_58",
+      "goto": "pay_98",
       "effects": {
        "money": -40,
        "sympathy": 5,
@@ -13823,7 +21420,7 @@
      {
       "id": "tie",
       "text": "Tie him to the stump for the morning",
-      "goto": "tie_58",
+      "goto": "tie_98",
       "effects": {
        "sympathy": -1
       }
@@ -13832,7 +21429,7 @@
    },
    {
     "type": "label",
-    "name": "go_58"
+    "name": "go_98"
    },
    {
     "type": "dialogue",
@@ -13845,11 +21442,11 @@
    },
    {
     "type": "jump",
-    "to": "end_58"
+    "to": "end_98"
    },
    {
     "type": "label",
-    "name": "pay_58"
+    "name": "pay_98"
    },
    {
     "type": "dialogue",
@@ -13862,11 +21459,11 @@
    },
    {
     "type": "jump",
-    "to": "end_58"
+    "to": "end_98"
    },
    {
     "type": "label",
-    "name": "tie_58"
+    "name": "tie_98"
    },
    {
     "type": "interact",
@@ -13886,7 +21483,7 @@
    },
    {
     "type": "label",
-    "name": "end_58"
+    "name": "end_98"
    }
   ],
   "rewards": {}
@@ -14074,7 +21671,7 @@
      {
       "id": "leave",
       "text": "Put the cup back exactly as it was",
-      "goto": "leave_59",
+      "goto": "leave_99",
       "effects": {
        "flags": {
         "enc_hamer_cup": true
@@ -14084,7 +21681,7 @@
      {
       "id": "note",
       "text": "Leave him something in it",
-      "goto": "note_59",
+      "goto": "note_99",
       "effects": {
        "fame": 1,
        "flags": {
@@ -14095,7 +21692,7 @@
      {
       "id": "trail",
       "text": "Drag a branch over your own tracks and go",
-      "goto": "trail_59",
+      "goto": "trail_99",
       "effects": {
        "heat": -1
       }
@@ -14104,7 +21701,7 @@
    },
    {
     "type": "label",
-    "name": "leave_59"
+    "name": "leave_99"
    },
    {
     "type": "interact",
@@ -14115,11 +21712,11 @@
    },
    {
     "type": "jump",
-    "to": "end_59"
+    "to": "end_99"
    },
    {
     "type": "label",
-    "name": "note_59"
+    "name": "note_99"
    },
    {
     "type": "interact",
@@ -14130,11 +21727,11 @@
    },
    {
     "type": "jump",
-    "to": "end_59"
+    "to": "end_99"
    },
    {
     "type": "label",
-    "name": "trail_59"
+    "name": "trail_99"
    },
    {
     "type": "interact",
@@ -14145,7 +21742,7 @@
    },
    {
     "type": "label",
-    "name": "end_59"
+    "name": "end_99"
    }
   ],
   "rewards": {}
@@ -14327,7 +21924,7 @@
      {
       "id": "test",
       "text": "Make him drink one",
-      "goto": "test_60",
+      "goto": "test_100",
       "effects": {
        "sympathy": 2,
        "flags": {
@@ -14338,7 +21935,7 @@
      {
       "id": "pitch",
       "text": "Join in, and take a cut",
-      "goto": "pitch_60",
+      "goto": "pitch_100",
       "effects": {
        "money": 18,
        "sympathy": -2
@@ -14347,7 +21944,7 @@
      {
       "id": "walk",
       "text": "Buy the wife's bottle off her for a dollar",
-      "goto": "walk_60",
+      "goto": "walk_100",
       "effects": {
        "money": -1,
        "sympathy": 1
@@ -14357,7 +21954,7 @@
    },
    {
     "type": "label",
-    "name": "test_60"
+    "name": "test_100"
    },
    {
     "type": "hold_up",
@@ -14383,11 +21980,11 @@
    },
    {
     "type": "jump",
-    "to": "end_60"
+    "to": "end_100"
    },
    {
     "type": "label",
-    "name": "pitch_60"
+    "name": "pitch_100"
    },
    {
     "type": "interact",
@@ -14407,11 +22004,11 @@
    },
    {
     "type": "jump",
-    "to": "end_60"
+    "to": "end_100"
    },
    {
     "type": "label",
-    "name": "walk_60"
+    "name": "walk_100"
    },
    {
     "type": "dialogue",
@@ -14424,7 +22021,7 @@
    },
    {
     "type": "label",
-    "name": "end_60"
+    "name": "end_100"
    }
   ],
   "rewards": {}
@@ -14521,7 +22118,7 @@
      {
       "id": "quit",
       "text": "Tell him to hand in the keys",
-      "goto": "quit_61",
+      "goto": "quit_101",
       "effects": {
        "sympathy": 1,
        "flags": {
@@ -14532,7 +22129,7 @@
      {
       "id": "water",
       "text": "Tell him to carry a bucket tomorrow, and be seen doing it",
-      "goto": "water_61",
+      "goto": "water_101",
       "effects": {
        "sympathy": 2,
        "flags": {
@@ -14543,7 +22140,7 @@
      {
       "id": "out",
       "text": "Put him out here, in the dark",
-      "goto": "out_61",
+      "goto": "out_101",
       "effects": {
        "sympathy": -1
       }
@@ -14552,7 +22149,7 @@
    },
    {
     "type": "label",
-    "name": "quit_61"
+    "name": "quit_101"
    },
    {
     "type": "dialogue",
@@ -14569,11 +22166,11 @@
    },
    {
     "type": "jump",
-    "to": "end_61"
+    "to": "end_101"
    },
    {
     "type": "label",
-    "name": "water_61"
+    "name": "water_101"
    },
    {
     "type": "dialogue",
@@ -14590,11 +22187,11 @@
    },
    {
     "type": "jump",
-    "to": "end_61"
+    "to": "end_101"
    },
    {
     "type": "label",
-    "name": "out_61"
+    "name": "out_101"
    },
    {
     "type": "dialogue",
@@ -14607,7 +22204,7 @@
    },
    {
     "type": "label",
-    "name": "end_61"
+    "name": "end_101"
    }
   ],
   "rewards": {}
@@ -14762,7 +22359,7 @@
      {
       "id": "pie",
       "text": "Buy him the whole pie",
-      "goto": "pie_62",
+      "goto": "pie_102",
       "effects": {
        "money": -1,
        "sympathy": 2,
@@ -14774,7 +22371,7 @@
      {
       "id": "name",
       "text": "Ask the name of the man behind the hog lot",
-      "goto": "name_62",
+      "goto": "name_102",
       "effects": {
        "sympathy": 1,
        "opinion": {
@@ -14789,7 +22386,7 @@
      {
       "id": "job",
       "text": "Tell him who hires without asking for the paper",
-      "goto": "job_62",
+      "goto": "job_102",
       "effects": {
        "sympathy": 2,
        "flags": {
@@ -14801,7 +22398,7 @@
    },
    {
     "type": "label",
-    "name": "pie_62"
+    "name": "pie_102"
    },
    {
     "type": "dialogue",
@@ -14818,11 +22415,11 @@
    },
    {
     "type": "jump",
-    "to": "end_62"
+    "to": "end_102"
    },
    {
     "type": "label",
-    "name": "name_62"
+    "name": "name_102"
    },
    {
     "type": "dialogue",
@@ -14839,11 +22436,11 @@
    },
    {
     "type": "jump",
-    "to": "end_62"
+    "to": "end_102"
    },
    {
     "type": "label",
-    "name": "job_62"
+    "name": "job_102"
    },
    {
     "type": "dialogue",
@@ -14860,7 +22457,7 @@
    },
    {
     "type": "label",
-    "name": "end_62"
+    "name": "end_102"
    }
   ],
   "rewards": {}
@@ -15040,7 +22637,7 @@
      {
       "id": "drive",
       "text": "Put him under the back seat",
-      "goto": "drive_63",
+      "goto": "drive_103",
       "effects": {
        "heat": 1,
        "sympathy": 3,
@@ -15052,7 +22649,7 @@
      {
       "id": "pepper",
       "text": "Lay a false trail to the river",
-      "goto": "pepper_63",
+      "goto": "pepper_103",
       "effects": {
        "sympathy": 3,
        "opinion": {
@@ -15063,7 +22660,7 @@
      {
       "id": "shoot",
       "text": "Meet the riders on the road",
-      "goto": "shoot_63",
+      "goto": "shoot_103",
       "effects": {
        "heat": 2,
        "sympathy": 1,
@@ -15076,7 +22673,7 @@
    },
    {
     "type": "label",
-    "name": "drive_63"
+    "name": "drive_103"
    },
    {
     "type": "escort",
@@ -15106,11 +22703,11 @@
    },
    {
     "type": "jump",
-    "to": "end_63"
+    "to": "end_103"
    },
    {
     "type": "label",
-    "name": "pepper_63"
+    "name": "pepper_103"
    },
    {
     "type": "interact",
@@ -15140,11 +22737,11 @@
    },
    {
     "type": "jump",
-    "to": "end_63"
+    "to": "end_103"
    },
    {
     "type": "label",
-    "name": "shoot_63"
+    "name": "shoot_103"
    },
    {
     "type": "eliminate",
@@ -15199,7 +22796,7 @@
    },
    {
     "type": "label",
-    "name": "end_63"
+    "name": "end_103"
    }
   ],
   "rewards": {}
@@ -15315,7 +22912,7 @@
      {
       "id": "stand",
       "text": "Get on the scale yourselves, one by one, and call it out",
-      "goto": "stand_64",
+      "goto": "stand_104",
       "effects": {
        "sympathy": 3,
        "opinion": {
@@ -15328,7 +22925,7 @@
      {
       "id": "weight",
       "text": "Find what is under the platform",
-      "goto": "weight_64",
+      "goto": "weight_104",
       "effects": {
        "opinion": {
         "isaiah_booker": 8,
@@ -15343,7 +22940,7 @@
      {
       "id": "owner",
       "text": "Go in and put Royce Caldwell on it",
-      "goto": "owner_64",
+      "goto": "owner_104",
       "effects": {
        "heat": 1,
        "opinion": {
@@ -15357,7 +22954,7 @@
    },
    {
     "type": "label",
-    "name": "stand_64"
+    "name": "stand_104"
    },
    {
     "type": "interact",
@@ -15381,11 +22978,11 @@
    },
    {
     "type": "jump",
-    "to": "end_64"
+    "to": "end_104"
    },
    {
     "type": "label",
-    "name": "weight_64"
+    "name": "weight_104"
    },
    {
     "type": "sneak",
@@ -15432,11 +23029,11 @@
    },
    {
     "type": "jump",
-    "to": "end_64"
+    "to": "end_104"
    },
    {
     "type": "label",
-    "name": "owner_64"
+    "name": "owner_104"
    },
    {
     "type": "dialogue",
@@ -15453,7 +23050,7 @@
    },
    {
     "type": "label",
-    "name": "end_64"
+    "name": "end_104"
    }
   ],
   "rewards": {}
@@ -15750,7 +23347,7 @@
      {
       "id": "buy",
       "text": "Take her money, and buy it for her at the same pump",
-      "goto": "buy_65",
+      "goto": "buy_105",
       "effects": {
        "sympathy": 2
       }
@@ -15758,7 +23355,7 @@
      {
       "id": "man",
       "text": "Bring the man from the pump to serve her himself",
-      "goto": "man_65",
+      "goto": "man_105",
       "effects": {
        "sympathy": 3,
        "heat": 1
@@ -15767,7 +23364,7 @@
      {
       "id": "tow",
       "text": "Tow them to Pearl's behind the car",
-      "goto": "tow_65",
+      "goto": "tow_105",
       "effects": {
        "sympathy": 3,
        "opinion": {
@@ -15780,7 +23377,7 @@
    },
    {
     "type": "label",
-    "name": "buy_65"
+    "name": "buy_105"
    },
    {
     "type": "goto",
@@ -15813,11 +23410,11 @@
    },
    {
     "type": "jump",
-    "to": "end_65"
+    "to": "end_105"
    },
    {
     "type": "label",
-    "name": "man_65"
+    "name": "man_105"
    },
    {
     "type": "goto",
@@ -15879,11 +23476,11 @@
    },
    {
     "type": "jump",
-    "to": "end_65"
+    "to": "end_105"
    },
    {
     "type": "label",
-    "name": "tow_65"
+    "name": "tow_105"
    },
    {
     "type": "escort",
@@ -15917,7 +23514,7 @@
    },
    {
     "type": "label",
-    "name": "end_65"
+    "name": "end_105"
    }
   ],
   "rewards": {}
@@ -16004,7 +23601,7 @@
      {
       "id": "banking",
       "text": "\"Banking\"",
-      "goto": "banking_66",
+      "goto": "banking_106",
       "effects": {
        "fame": 1,
        "flags": {
@@ -16015,7 +23612,7 @@
      {
       "id": "travel",
       "text": "\"Travelling\"",
-      "goto": "travel_66",
+      "goto": "travel_106",
       "effects": {
        "flags": {
         "enc_calico_citizen": true
@@ -16025,7 +23622,7 @@
      {
       "id": "deceased",
       "text": "\"Deceased\"",
-      "goto": "deceased_66",
+      "goto": "deceased_106",
       "effects": {
        "heat": -1,
        "flags": {
@@ -16037,7 +23634,7 @@
    },
    {
     "type": "label",
-    "name": "banking_66"
+    "name": "banking_106"
    },
    {
     "type": "dialogue",
@@ -16054,11 +23651,11 @@
    },
    {
     "type": "jump",
-    "to": "end_66"
+    "to": "end_106"
    },
    {
     "type": "label",
-    "name": "travel_66"
+    "name": "travel_106"
    },
    {
     "type": "dialogue",
@@ -16075,11 +23672,11 @@
    },
    {
     "type": "jump",
-    "to": "end_66"
+    "to": "end_106"
    },
    {
     "type": "label",
-    "name": "deceased_66"
+    "name": "deceased_106"
    },
    {
     "type": "dialogue",
@@ -16096,7 +23693,7 @@
    },
    {
     "type": "label",
-    "name": "end_66"
+    "name": "end_106"
    },
    {
     "type": "dialogue",
@@ -16200,7 +23797,7 @@
      {
       "id": "read",
       "text": "Read it",
-      "goto": "read_67",
+      "goto": "read_107",
       "effects": {
        "heat": -1
       }
@@ -16208,7 +23805,7 @@
      {
       "id": "answer",
       "text": "Answer it, as householders",
-      "goto": "answer_67",
+      "goto": "answer_107",
       "effects": {
        "heat": -1,
        "fame": 1
@@ -16218,7 +23815,7 @@
    },
    {
     "type": "label",
-    "name": "read_67"
+    "name": "read_107"
    },
    {
     "type": "dialogue",
@@ -16231,11 +23828,11 @@
    },
    {
     "type": "jump",
-    "to": "end_67"
+    "to": "end_107"
    },
    {
     "type": "label",
-    "name": "answer_67"
+    "name": "answer_107"
    },
    {
     "type": "interact",
@@ -16255,7 +23852,7 @@
    },
    {
     "type": "label",
-    "name": "end_67"
+    "name": "end_107"
    }
   ],
   "rewards": {}
@@ -16363,7 +23960,7 @@
      {
       "id": "flowers",
       "text": "Pick something she likes to sit on",
-      "goto": "flowers_68",
+      "goto": "flowers_108",
       "effects": {
        "opinion": {
         "augusta_bell": 14
@@ -16373,7 +23970,7 @@
      {
       "id": "bow",
       "text": "Walk up, and stand aside for her",
-      "goto": "bow_68",
+      "goto": "bow_108",
       "effects": {
        "fame": 2,
        "opinion": {
@@ -16384,7 +23981,7 @@
      {
       "id": "meat",
       "text": "Buy the driver's sausages",
-      "goto": "meat_68",
+      "goto": "meat_108",
       "effects": {
        "money": -3,
        "opinion": {
@@ -16396,7 +23993,7 @@
    },
    {
     "type": "label",
-    "name": "flowers_68"
+    "name": "flowers_108"
    },
    {
     "type": "interact",
@@ -16416,11 +24013,11 @@
    },
    {
     "type": "jump",
-    "to": "end_68"
+    "to": "end_108"
    },
    {
     "type": "label",
-    "name": "bow_68"
+    "name": "bow_108"
    },
    {
     "type": "goto",
@@ -16444,11 +24041,11 @@
    },
    {
     "type": "jump",
-    "to": "end_68"
+    "to": "end_108"
    },
    {
     "type": "label",
-    "name": "meat_68"
+    "name": "meat_108"
    },
    {
     "type": "interact",
@@ -16468,7 +24065,7 @@
    },
    {
     "type": "label",
-    "name": "end_68"
+    "name": "end_108"
    }
   ],
   "rewards": {}
@@ -16573,7 +24170,7 @@
      {
       "id": "cut",
       "text": "Cut the bank's wire",
-      "goto": "cut_69",
+      "goto": "cut_109",
       "effects": {
        "heat": 1,
        "sympathy": 2,
@@ -16586,7 +24183,7 @@
      {
       "id": "turn",
       "text": "Turn them to the gate by hand",
-      "goto": "turn_69",
+      "goto": "turn_109",
       "effects": {
        "sympathy": 2,
        "opinion": {
@@ -16598,7 +24195,7 @@
    },
    {
     "type": "label",
-    "name": "cut_69"
+    "name": "cut_109"
    },
    {
     "type": "interact",
@@ -16622,11 +24219,11 @@
    },
    {
     "type": "jump",
-    "to": "end_69"
+    "to": "end_109"
    },
    {
     "type": "label",
-    "name": "turn_69"
+    "name": "turn_109"
    },
    {
     "type": "survive",
@@ -16662,7 +24259,7 @@
    },
    {
     "type": "label",
-    "name": "end_69"
+    "name": "end_109"
    },
    {
     "type": "dialogue",
@@ -16837,7 +24434,7 @@
      {
       "id": "watch",
       "text": "Make him the bridge's night watchman",
-      "goto": "watch_70",
+      "goto": "watch_110",
       "effects": {
        "sympathy": 3,
        "opinion": {
@@ -16851,7 +24448,7 @@
      {
       "id": "truck",
       "text": "Put his truck in the river",
-      "goto": "truck_70",
+      "goto": "truck_110",
       "effects": {
        "sympathy": 1,
        "opinion": {
@@ -16862,7 +24459,7 @@
      {
       "id": "law",
       "text": "Tie him to the sign for the sheriff",
-      "goto": "law_70",
+      "goto": "law_110",
       "effects": {
        "sympathy": 1,
        "opinion": {
@@ -16874,7 +24471,7 @@
    },
    {
     "type": "label",
-    "name": "watch_70"
+    "name": "watch_110"
    },
    {
     "type": "dialogue",
@@ -16895,11 +24492,11 @@
    },
    {
     "type": "jump",
-    "to": "end_70"
+    "to": "end_110"
    },
    {
     "type": "label",
-    "name": "truck_70"
+    "name": "truck_110"
    },
    {
     "type": "interact",
@@ -16919,11 +24516,11 @@
    },
    {
     "type": "jump",
-    "to": "end_70"
+    "to": "end_110"
    },
    {
     "type": "label",
-    "name": "law_70"
+    "name": "law_110"
    },
    {
     "type": "interact",
@@ -16943,7 +24540,7 @@
    },
    {
     "type": "label",
-    "name": "end_70"
+    "name": "end_110"
    }
   ],
   "rewards": {}
@@ -17027,7 +24624,7 @@
      {
       "id": "ticket",
       "text": "Buy the ticket off him for a dollar",
-      "goto": "ticket_71",
+      "goto": "ticket_111",
       "effects": {
        "money": -1,
        "opinion": {
@@ -17038,7 +24635,7 @@
      {
       "id": "dance",
       "text": "Dance with him yourself",
-      "goto": "dance_71",
+      "goto": "dance_111",
       "effects": {
        "fame": 1,
        "opinion": {
@@ -17049,7 +24646,7 @@
      {
       "id": "fight",
       "text": "Tell him the dance is over",
-      "goto": "fight_71",
+      "goto": "fight_111",
       "effects": {
        "opinion": {
         "dixie_rowe": 4
@@ -17060,7 +24657,7 @@
    },
    {
     "type": "label",
-    "name": "ticket_71"
+    "name": "ticket_111"
    },
    {
     "type": "dialogue",
@@ -17081,11 +24678,11 @@
    },
    {
     "type": "jump",
-    "to": "end_71"
+    "to": "end_111"
    },
    {
     "type": "label",
-    "name": "dance_71"
+    "name": "dance_111"
    },
    {
     "type": "interact",
@@ -17109,11 +24706,11 @@
    },
    {
     "type": "jump",
-    "to": "end_71"
+    "to": "end_111"
    },
    {
     "type": "label",
-    "name": "fight_71"
+    "name": "fight_111"
    },
    {
     "type": "hold_up",
@@ -17131,7 +24728,7 @@
    },
    {
     "type": "label",
-    "name": "end_71"
+    "name": "end_111"
    },
    {
     "type": "escort",
@@ -17232,7 +24829,7 @@
      {
       "id": "drive",
       "text": "Get him out of it",
-      "goto": "drive_72",
+      "goto": "drive_112",
       "effects": {
        "money": 20,
        "opinion": {
@@ -17245,7 +24842,7 @@
      {
       "id": "face",
       "text": "Turn him round to face them",
-      "goto": "face_72",
+      "goto": "face_112",
       "effects": {
        "sympathy": 2,
        "opinion": {
@@ -17261,7 +24858,7 @@
      {
       "id": "sell",
       "text": "Buy a sixteenth. Everybody else has",
-      "goto": "sell_72",
+      "goto": "sell_112",
       "effects": {
        "money": -16,
        "flags": {
@@ -17276,7 +24873,7 @@
    },
    {
     "type": "label",
-    "name": "drive_72"
+    "name": "drive_112"
    },
    {
     "type": "escort",
@@ -17306,11 +24903,11 @@
    },
    {
     "type": "jump",
-    "to": "end_72"
+    "to": "end_112"
    },
    {
     "type": "label",
-    "name": "face_72"
+    "name": "face_112"
    },
    {
     "type": "dialogue",
@@ -17339,11 +24936,11 @@
    },
    {
     "type": "jump",
-    "to": "end_72"
+    "to": "end_112"
    },
    {
     "type": "label",
-    "name": "sell_72"
+    "name": "sell_112"
    },
    {
     "type": "dialogue",
@@ -17366,7 +24963,7 @@
    },
    {
     "type": "label",
-    "name": "end_72"
+    "name": "end_112"
    }
   ],
   "rewards": {}
@@ -17449,7 +25046,7 @@
      {
       "id": "rob",
       "text": "Take the pail",
-      "goto": "rob_73",
+      "goto": "rob_113",
       "effects": {
        "money": 140,
        "heat": 2,
@@ -17466,7 +25063,7 @@
      {
       "id": "lift",
       "text": "Drive him to the bank with it",
-      "goto": "lift_73",
+      "goto": "lift_113",
       "effects": {
        "opinion": {
         "leland_frye": 18
@@ -17480,7 +25077,7 @@
      {
       "id": "paint",
       "text": "Tell him nobody paints LUNCH on a lunch pail",
-      "goto": "paint_73",
+      "goto": "paint_113",
       "effects": {
        "opinion": {
         "leland_frye": 8
@@ -17491,7 +25088,7 @@
    },
    {
     "type": "label",
-    "name": "rob_73"
+    "name": "rob_113"
    },
    {
     "type": "hold_up",
@@ -17513,11 +25110,11 @@
    },
    {
     "type": "jump",
-    "to": "end_73"
+    "to": "end_113"
    },
    {
     "type": "label",
-    "name": "lift_73"
+    "name": "lift_113"
    },
    {
     "type": "escort",
@@ -17551,11 +25148,11 @@
    },
    {
     "type": "jump",
-    "to": "end_73"
+    "to": "end_113"
    },
    {
     "type": "label",
-    "name": "paint_73"
+    "name": "paint_113"
    },
    {
     "type": "dialogue",
@@ -17576,7 +25173,7 @@
    },
    {
     "type": "label",
-    "name": "end_73"
+    "name": "end_113"
    }
   ],
   "rewards": {}
@@ -17735,7 +25332,7 @@
      {
       "id": "wink",
       "text": "Say, very softly, \"Good night, Miss Tull\"",
-      "goto": "wink_74",
+      "goto": "wink_114",
       "effects": {
        "opinion": {
         "vesper_tull": 14
@@ -17748,7 +25345,7 @@
      {
       "id": "shout",
       "text": "Shout it into the trumpet, like everybody else",
-      "goto": "shout_74",
+      "goto": "shout_114",
       "effects": {
        "opinion": {
         "vesper_tull": 6
@@ -17759,7 +25356,7 @@
    },
    {
     "type": "label",
-    "name": "wink_74"
+    "name": "wink_114"
    },
    {
     "type": "dialogue",
@@ -17780,11 +25377,11 @@
    },
    {
     "type": "jump",
-    "to": "end_74"
+    "to": "end_114"
    },
    {
     "type": "label",
-    "name": "shout_74"
+    "name": "shout_114"
    },
    {
     "type": "dialogue",
@@ -17797,7 +25394,7 @@
    },
    {
     "type": "label",
-    "name": "end_74"
+    "name": "end_114"
    },
    {
     "type": "wait",
@@ -17890,7 +25487,7 @@
      {
       "id": "say",
       "text": "Say you are sorry",
-      "goto": "say_75",
+      "goto": "say_115",
       "effects": {
        "opinion": {
         "abner_hobbs": 4
@@ -17901,7 +25498,7 @@
      {
       "id": "two",
       "text": "Put down two cents",
-      "goto": "two_75",
+      "goto": "two_115",
       "effects": {
        "money": -0.02
       }
@@ -17909,14 +25506,14 @@
      {
       "id": "go",
       "text": "Go",
-      "goto": "go_75",
+      "goto": "go_115",
       "effects": {}
      }
     ]
    },
    {
     "type": "label",
-    "name": "say_75"
+    "name": "say_115"
    },
    {
     "type": "dialogue",
@@ -17933,11 +25530,11 @@
    },
    {
     "type": "jump",
-    "to": "end_75"
+    "to": "end_115"
    },
    {
     "type": "label",
-    "name": "two_75"
+    "name": "two_115"
    },
    {
     "type": "dialogue",
@@ -17954,11 +25551,11 @@
    },
    {
     "type": "jump",
-    "to": "end_75"
+    "to": "end_115"
    },
    {
     "type": "label",
-    "name": "go_75"
+    "name": "go_115"
    },
    {
     "type": "dialogue",
@@ -17971,7 +25568,7 @@
    },
    {
     "type": "label",
-    "name": "end_75"
+    "name": "end_115"
    }
   ],
   "rewards": {}

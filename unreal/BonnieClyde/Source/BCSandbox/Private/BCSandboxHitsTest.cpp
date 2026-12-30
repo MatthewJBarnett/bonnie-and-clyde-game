@@ -125,8 +125,10 @@ bool FBCSandboxHitsTest::RunTest(const FString&)
 		// 3. Somebody shoots back.
 		Place(1200.f, EBCAIRole::Gunman, EBCAIFaction::Criminal, TEXT("revolver"), true);
 		Tell(TEXT("before the gunman shoots"));
+		// Counted from here: a partner may end the fight while we look on.
+		Step(0., [State] { State->Before = Arms(Mine())->GetHealth(); });
 		for (int32 Look = 0; Look < 4; ++Look) { Step(1., nullptr); Tell(FString::Printf(TEXT("gunman after %d s"), Look + 1)); }
-		Step(15., [State] { State->Before = Arms(Mine())->GetHealth(); }, [State] { return Arms(Mine())->GetHealth() < State->Before; }, TEXT("the gunman hits us"));
+		Step(15., nullptr, [State] { return Arms(Mine())->GetHealth() < State->Before; }, TEXT("the gunman hits us"));
 		Shot(TEXT("Gunman"));
 		Tell(TEXT("after the first hit"));
 		Step(12., nullptr, [] { return Arms(Mine())->GetCondition() != EBCCondition::Able; });

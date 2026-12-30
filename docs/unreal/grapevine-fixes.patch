@@ -1,0 +1,58 @@
+--- a/unreal/BonnieClyde/Content/Python/bc/environment.py
++++ b/unreal/BonnieClyde/Content/Python/bc/environment.py
+@@ -95,7 +95,12 @@
+         if self.function:
+             MEL.delete_all_material_expressions_in_function(target)
+         else:
+-            MEL.delete_all_material_expressions(target)
++            # The engine skips every other node in one pass; a second output for clouds then stops the material.
++            while MEL.get_num_material_expressions(target):
++                before = MEL.get_num_material_expressions(target)
++                MEL.delete_all_material_expressions(target)
++                if MEL.get_num_material_expressions(target) == before:
++                    break
+ 
+     def node(self, name, **values):
+         cls = getattr(unreal, 'MaterialExpression' + name)
+@@ -267,7 +272,7 @@
+ 
+ 
+ def clouds(noise):
+-    g = material('M_Clouds', domain=unreal.MaterialDomain.MD_VOLUME, blend=unreal.BlendMode.BLEND_ADDITIVE)
++    g = material('M_Clouds', domain=unreal.MaterialDomain.MD_VOLUME, blend=unreal.BlendMode.BLEND_ADDITIVE, used_with_volumetric_cloud=True)
+     cloud = g.code('CLOUD', {'Pcm': g.position(), 'Cover': g.shared('CloudCover'), 'Storm': g.shared('Storm'), 'Base': g.shared('CloudBase'), 'Drift': g.shared('CloudDrift'), 'FA': g.shared('CloudFrontA'), 'FAS': g.shared('CloudFrontASize'),
+                              'FB': g.shared('CloudFrontB'), 'FBS': g.shared('CloudFrontBSize'), 'Flash': g.shared('Flash'), 'Noise': g.texture(noise)})
+     g.out(g.node('Constant3Vector', constant=unreal.LinearColor(.985, .985, .985, 1)), MP.MP_BASE_COLOR)
+--- a/unreal/BonnieClyde/Content/Python/bc/ai.py
++++ b/unreal/BonnieClyde/Content/Python/bc/ai.py
+@@ -241,6 +241,9 @@
+     except Exception as error:  # noqa: BLE001
+         warn('no crowd animation for %s (%s)' % (mesh.get_name(), error))
+         return None
++
++
++PLAYABLE = ('clyde', 'bonnie', 'buck', 'blanche', 'dillinger', 'nelson', 'floyd', 'kelly', 'st_clair', 'ma_barker')
+ 
+ 
+ def allow_instancing(mesh):
+@@ -287,7 +290,8 @@
+                 for mesh in pieces:
+                     key = mesh.get_path_name()
+                     if key not in banks:
+-                        allow_instancing(mesh)
++                        if key.split('/Characters/')[-1].split('/')[0] not in PLAYABLE:  # borrowed bodies of players stay as they are
++                            allow_instancing(mesh)
+                         banks[key] = crowd_bank(mesh, clips)
+                     anims.append(banks[key])
+             set_props(dress, pieces=pieces, crowd_anims=anims, hidden_slots=hidden)
+--- a/unreal/BonnieClyde/Content/Python/bc/characters.py
++++ b/unreal/BonnieClyde/Content/Python/bc/characters.py
+@@ -402,7 +402,7 @@
+     base = source.get_base_material()
+     if not base or not base.get_path_name().startswith('/Game/'):
+         return
+-    wanted = [mark for mark in ('used_with_skeletal_mesh', 'used_with_morph_targets') if not base.get_editor_property(mark)]
++    wanted = [mark for mark in ('used_with_skeletal_mesh', 'used_with_morph_targets', 'used_with_nanite') if not base.get_editor_property(mark)]
+     if wanted:
+         set_props(base, **{mark: True for mark in wanted})
+         MEL.recompile_material(base)

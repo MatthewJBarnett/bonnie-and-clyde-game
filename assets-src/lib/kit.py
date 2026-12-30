@@ -6,9 +6,21 @@ def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
     s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = 24; s.cycles.use_denoising = True
-    s.render.threads_mode = 'FIXED'; s.render.threads = 2
+    s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('BC_THREADS', 2))
+    if s.render.threads == 0 or os.environ.get('BC_THREADS') == '0': s.render.threads_mode = 'AUTO'
+    use_gpu(s)
     w = bpy.data.worlds.new('World'); s.world = w
     return s
+
+def use_gpu(s):
+    """BC_GPU=METAL (or OPTIX, CUDA, HIP) renders on the graphics chip. Does nothing when it is not set or not there."""
+    kind = os.environ.get('BC_GPU')
+    if not kind: return
+    try:
+        c = bpy.context.preferences.addons['cycles'].preferences; c.compute_device_type = kind; c.get_devices()
+        for d in c.devices: d.use = d.type == kind
+        if any(d.use for d in c.devices): s.cycles.device = 'GPU'
+    except Exception as e: print('No GPU:', e)
 
 def material(name, color=(.5, .5, .5), rough=.7, metal=0., **inputs):
     """Plain PBR material (color is linear RGB). Reuse by name; add image textures on the Principled node for detail."""

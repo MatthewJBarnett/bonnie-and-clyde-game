@@ -12,3 +12,8 @@ unreal/**/.vs/
 # Unreal writes these itself
 unreal/**/Build/Mac/*.PackageVersionCounter
 unreal/**/Build/Mac/Resources/Sandbox.NoNet.entitlements
+# Models and textures are built on each computer from assets-src (docs/RENDER_JOBS.md); only their lists are kept here.
+unreal/BonnieClyde/SourceArt/**
+!unreal/BonnieClyde/SourceArt/**/
+!unreal/BonnieClyde/SourceArt/**/*.json
+!unreal/BonnieClyde/SourceArt/**/*.md

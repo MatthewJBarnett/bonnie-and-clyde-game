@@ -39,9 +39,34 @@ Run `import build_all; build_all.run(['materials', 'import_art', 'stage'])`. The
 | `first_2.jpg` car | 2 | 1 | 1 | 2 | 1 | 1 | 3 | placeholder car; jagged edges on everything that moves; heads through the roof |
 | `clyde_in_game_face.jpg` | 3 | 1 | 1 | | 3 | 2 | 1 | dead eyes; chalky skin, nothing glows in the ear; angular brim; wide lens from too near |
 | `clyde_in_game_full.jpg` | 3 | 1 | 1 | 2 | 2 | 2 | 2 | hem and pockets crumpled; arms hang like a doll's; feet stand on the ground instead of in it |
+| `ten_faces.jpg` | 3 | 2 | 1 | 1 | 2 | 1 | 1 | see "Faces": drawn planes, one skin colour, rope hair, dry staring eyes |
+| `ten_clothes.jpg` | 3 | 2 | 1 | 2 | 2 | 2 | 3 | clouds like mould on dark cloth (Floyd); stepped shadow on trousers; knees come through three skirts |
+| `ten_lineup.jpg` | 3 | 2 | 1 | 2 | 1 | 2 | 3 | ten silhouettes one knows at once, all standing like tin soldiers |
 | `two_real_characters.jpg` | 3 | 1 | 1 | 2 | 1 | 1 | 3 | undressed bodies on a billiard table |
 
 What already holds up: direction and hardness of the sun, clouds above 15 degrees, pores of the skin, wool at two metres. Next rounds add one row a view of `look.json`; the column "photo" of `views.json` is the measure for a 5.
+
+## Faces: from drawn to photographed
+Owner, 30 December 2026: "still too cartoonish. I want to approach photorealism." The pictures were taken with the simple stand-in material.
+
+| What says "drawing" | Who can cure it | State |
+|---|---|---|
+| Smooth planes: no fat under the eye, no tendons, straight nose, same skull | **shape only**, cast artist. The biggest single cause | open |
+| Hair as thick ropes, hard hairline; strands through hats | material: each strip split into 7 hairs, roots and tips at different lengths, light through hair. Scalp hairs under a hat must be cut in the model | `M_BC_HairCards`, done |
+| One colour from ear to chin | material: blood in nose, cheeks, ears; paler forehead; dark lids; blue under the eye; shaved jaw (`Beard`, 0 to 1) | `M_BC_Skin`, done |
+| Lips too red with a cut edge | material: `LipCalm`; full lipstick needs 0 | done |
+| Plastic at half a metre | two sizes of pores that break the gloss, second highlight, oil on nose and forehead, down that lights up at the edge, more light through ears and nose | done |
+| No lines | drawn on the resting head: forehead, brows, corners of the eyes, bags, folds beside the mouth (`Age`, 0 to 1) | done; deep folds need shape |
+| Dry staring eyes | shadow of the upper lid, bright tear line, wet white | `M_BC_Eye`, done |
+| Wide lens from 60 cm | 85 mm from 1.6 m | portrait views, done |
+
+Zones and lines find the face by the bones `eye_l` and `eye_r` in the GLB (`materials.face_place`). Their places were checked by drawing them on the head of `hank_dillard` with a small program, not in Unreal. **Expected: the material takes these faces from 1 to about 2. A 4 needs new shapes.** Townspeople already have painted zones and lines, so they get a weaker dose.
+
+**Portrait stage:** `look.portraits(['clyde', 'floyd'])`, or `look.py faces clyde floyd` in a terminal. Test map, bare head if the hat is a piece of its own, 85 mm, 1.6 m, in open shade (EV 12, fixed), noon sun at 62 degrees (EV 14.7, fixed) and beside a door (automatic until the first picture shows the right number for `ev`). A page puts all persons side by side. Any body called `DA_Body_<id>` can stand there. Compare faces with these pictures only.
+
+**Request P1, new wording, owner of `characters.py`:** in `instance_for`, for every kind: `made = mat.person(kind, folder + '/' + name, textures, colour, files, cast, source.get_name())`, with `files` = the person's GLB files and `cast` = True for `SourceArt/cast`; on an exception keep the simple masters. Optional scalars at the end: `Beard=.6` for Clyde and Floyd, `Age=.9` for Ma Barker, `LipCalm=0` for Blanche. As long as cloth uses the simple master, dust must be multiplied by 0.2 there.
+**Mould:** the stand-in spread dust in clouds of 14 cm at the same strength everywhere. `M_BC_Garment` puts it on shoulders, hats and the lowest 40 cm, as fine as flour; real stains only appear above 0.3.
+**Steps on trousers:** they follow the triangles where light grazes the cloth. `r.Shadow.Virtual.NormalBias=1.5` (default 0.5; Epic: higher values avoid artifacts on surfaces nearly parallel to the light). Not proven: try 0.5, 1.5 and 3 on the same view. If steps stay, the reduced levels are too coarse there (`-BCLod=0` tells).
 
 ## Audit, by damage to the picture
 **1. Far haze is lit wrongly (every outdoor view).** `r.SupportSkyAtmosphereAffectsHeightFog` gives height fog the mean colour of the sky and no sunlight, so where fog is opaque a dark blue wall stands on the horizon. In the test map 0.8 degrees tall; `ABCEnvironmentRig::DrawFog` (`BCEnvironmentRig.cpp:658`) lets haze reach 600 m up, so there the wall would be about 5 degrees tall. *Done:* `r.SupportExpFogMatchesVolumetricFog=True`, Epic's "Support Exponential Fog Matches Volumetric Fog", so far fog scatters the sun like near fog. *Request E1.*
@@ -62,7 +87,7 @@ What already holds up: direction and hardness of the sun, clouds above 15 degree
 ## Requests
 **E1, BCEnvironment author, `BCEnvironmentRig.cpp` `DrawFog`.** With the new fog setting `FogInscatteringColor` is ignored, so storms lose their glow. After `SetFogInscatteringColor(...)` add `Fog->SetVolumetricFogEmissive(FLinearColor(0.80f, 0.50f, 0.27f) * Glow * static_cast<float>(Rest));` (emission is a density: per metre times extinction; check at noon in `street_dust`, factor uncertain). Then compare the horizon at 13 h, `rise+0.35` and `set-0.5`. If it is still dark, `HeightFogContribution` of the atmosphere is the next thing to look at.
 **S1, slice engineer, `slice.py`. Done, all four, each part may fail alone. Cellars have no ground over them now.** 1. In `build()`: `from bc import stage`, `slots = attempt('surfaces', lambda: stage.slice_materials(FOLDER)) or attempt('colours', materials, {})`. 2. After `attempt('ground', ...)`: `attempt('scenery', lambda: stage.slice_scenery(plan, heights, spawn, FOLDER))`: coarse land, horizon, all trees and grass of the real map. 3. `STEP = 1` for tiles within 60 m of Main Street, so that ruts can exist. 4. `ORDER` in `build_all.py`: run `slice` after `environment`.
-**P1, owner of `characters.py`.** Skin: `from bc import materials as mat`, then for `kind == 'skin'` `mat.instance(path, 'Skin', textures={'BaseColor':..., 'Normal':..., 'ORM':...}, vectors={'Tint':...})` instead of `build_master`; parameters and custom data have the same names and places (0 dirt, 1 blood, 2 wet, 3 pallor, wounds from 4). Eyes: `kind_of` returns `'eye'` for `eye` but not `eyelash`; master `Eye`, texture `BaseColor`, `IrisRadius` = radius of the iris in the eye's UV, `LidShade` 0.5.
+**P1, owner of `characters.py`.** See "Faces".
 **P2, cast and people artists.** A thin wet strip along each lower lid (roughness 0.05), and lashes that cast shadows. Ears and nose wings must be closed and thin: light only passes through real thickness.
 **P3, cast.** Hat brims were visibly angular in the old Clyde; `wardrobe.py` now uses 96 steps. If the next picture still shows corners, the reduction in `thin_out` is to blame: keep the hat out of it at screen size above 0.25.
 **P4, animation.** Nobody stands on two straight legs. Weight on one hip, 2 to 4 cm between shoulders, thumbs somewhere: three idles a person before any new walking style.
@@ -112,6 +137,8 @@ What already holds up: direction and hardness of the sun, clouds above 15 degree
 ## Check when compiling
 - Not in Epic's documentation, so uncertain: `r.EyeAdaptation.CachedLightingPreExposure`; the exact variable behind the fog setting (the name comes from the tooltip of `ExponentialHeightFogComponent`). The names of light, sky, fog and picture properties in `stage.py` were compared with Epic's 5.8 Python pages.
 - `Transform` from instance to world must keep the scale. If rounded edges are absurdly wide or missing, it does not: then pass the scale as instance numbers in `box_space`.
+- `PreSkinnedNormal` through an interpolator in `M_BC_Garment`; `Transform` is not needed there.
+- Hair: if roots are thin and tips thick, `RootAt` is the wrong way round for that workshop (`materials.person`).
 - `PreSkinnedPosition` in `M_BC_Cloth`, which curtains (static, Nanite) use too. If it fails there, build a second master with `skinned=False`.
 - Ground sheets of the slice have no vertex colours. If only one surface shows, the importer gives black: set white there.
 - `BCLook.cpp`: `FImageView`, `SaveImageByExtension`, `OnScreenshotCaptured` as in Epic's 5.8 pages. BCCore now lists `ImageCore`.

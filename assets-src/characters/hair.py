@@ -39,7 +39,7 @@ def strands(size=1024, seed=4):
         for i in range((24, 21, 18, 13, 10, 7, 3, 9)[c]):
             x0 = rng.uniform(.07, .93); fan = (x0 - .5) * rng.uniform(-.35, .15); x = x0 + fan * v ** 1.8 + rng.normal(0, .035) * v ** 2 + rng.normal(0, .018) * np.sin(v * rng.uniform(3, 9) + rng.uniform(0, 6)) * v
             if c == 7: x = .5 + (x0 - .5) * .6 + rng.uniform(.10, .24) * np.sin(v * 6.28 * rng.uniform(4.5, 7.) + rng.uniform(0, 6.28))
-            half = rng.uniform(1.5, 3.1) * size / 1024 * (1 - .55 * v ** 2.2); end = rng.uniform(.55, 1.03); beg = rng.uniform(0, .10) if c < 5 else rng.uniform(0, .05); s = rng.uniform(.70, 1.30) * tone[c]; z = rng.random(); a = ss(beg - .02, beg + .03, v) * (v < end); px = c * cw + np.clip(x, .02, .98) * cw
+            half = rng.uniform(1.5, 3.1) * size / 1024 * (1 - .55 * v ** 2.2); end = rng.uniform(.55, 1.03); beg = rng.uniform(-.02, .03); s = rng.uniform(.70, 1.30) * tone[c]; z = rng.random(); a = ss(beg - .02, beg + .03, v) * (v < end); px = c * cw + np.clip(x, .02, .98) * cw
             for o in range(-5, 6):
                 xi = np.round(px).astype(int) + o; e = (xi - px) / half; m = np.clip((half + .5 - np.abs(xi - px)), 0, 1) * a; ok = (xi >= c * cw) & (xi < (c + 1) * cw) & (m > .02); Y, X = y[ok], xi[ok]; al[Y, X] = np.maximum(al[Y, X], m[ok]); top = (z > dz[Y, X]) & (m[ok] > .4); Y2, X2 = Y[top], X[top]; sh[Y2, X2] = s * (1 - .30 * np.abs(e[ok][top])) * (.72 + .40 * v[Y2]); nx[Y2, X2] = np.clip(e[ok][top], -1, 1); dz[Y2, X2] = z
     i = distance_transform_edt(sh == 0, return_distances=False, return_indices=True); sh = sh[i[0], i[1]]; nx = nx[i[0], i[1]] * .75; return sh, al, np.dstack([nx, 0 * nx, np.sqrt(1 - nx ** 2)]).astype('f4')
@@ -50,10 +50,9 @@ def hair_mat(i, col, grey=0., r=.44):
 def _scalp(n=26000, seed=2):
     """points spread evenly over the head, with the height over the hairline"""
     rng = np.random.default_rng(seed); d = nrm(rng.normal(size=(n * 3, 3))); d = d[d[:, 2] > -.9]; P = onto(CEN + d, np.zeros(len(d))); return P
-def above(P, recede=0.):
-    x = np.abs(P[:, 0]); th = np.arctan2(x, P[:, 1] - 6.2); return P[:, 2] - hairline(th) - recede * (2.6 * ga(th - .55, .33) + 1.2 * ga(th, .5))
-def roots(n, seed, lo=0., hi=99., recede=0., where=None):
-    P = _scalp(); a = above(P, recede); rr = np.random.default_rng(seed + 5); m = (a > lo + rr.uniform(-.10, 1.05, len(P)) ** 1) & (a < hi)
+def above(P, recede=0., fem=0.): return P[:, 2] - edge(P, recede, fem)
+def roots(n, seed, lo=0., hi=99., recede=0., where=None, fem=0.):
+    P = _scalp(); a = above(P, recede, fem); rr = np.random.default_rng(seed + 5); m = (a > lo + rr.uniform(-.25 - .9 * min(recede, 1.2), 1.25 + .6 * min(recede, 1.2), len(P))) & (a < hi)
     if where is not None: m &= where(P)
     P, a = P[m], a[m]; r = np.random.default_rng(seed); i = r.permutation(len(P))[:n]; return P[i], a[i]
 # ---------------------------------------------------------------- styles: each gives [(centre lines, widths, cells)]
@@ -68,10 +67,10 @@ def back_():
 def crop():
     def f(P, t, n): x, y, z = P.T; fr = ss(6, 9, z) ; return np.stack([.22 * x * fr, 1.0 * fr * ss(-2, 4, y) - .35 * (1 - fr), -1.0 * (1 - fr) - .2], 1)
     return f
-def fly(out, n, seed, recede=0., w0=None, H=1.):
+def fly(out, n, seed, recede=0., w0=None, H=1., fem=0.):
     """single hairs that stand off the head, and the down along the hairline"""
-    r = np.random.default_rng(seed + 91); P, a = roots(n, seed + 31, .2, 99, recede, w0); d0 = r.normal(size=(len(P), 3)); L = 2.4 * r.uniform(.6, 1.6, len(P)); h = r.uniform(.25, 1.1, len(P)) * H; out.append((lines(P, lambda P, t, n: A(.0, -.8, -.45) + d0 * .75, L, 4, lambda t, P: .05 + h * np.sin(np.pi * np.clip(t * .75 + .05, 0, 1)), r, .3), .16 * np.ones(len(P)), np.full(len(P), 6)))
-    P, a = roots(n, seed + 47, -.55, .25, recede, w0); d0 = r.normal(size=(len(P), 3)); out.append((lines(P, lambda P, t, n: np.stack([.5 * np.sign(P[:, 0]), -1. + 0 * P[:, 0], -.3 + 0 * P[:, 0]], 1) + d0 * .5, 1.1 * r.uniform(.5, 1.4, len(P)), 3, lambda t, P: .03 + .10 * t, r, .2), .022 * r.uniform(.7, 1.3, len(P)), r.integers(0, 3, len(P)))); return out
+    r = np.random.default_rng(seed + 91); P, a = roots(n, seed + 31, .2, 99, recede, w0, fem); d0 = r.normal(size=(len(P), 3)); L = 2.4 * r.uniform(.6, 1.6, len(P)); h = r.uniform(.25, 1.1, len(P)) * H; out.append((lines(P, lambda P, t, n: A(.0, -.8, -.45) + d0 * .75, L, 4, lambda t, P: .05 + h * np.sin(np.pi * np.clip(t * .75 + .05, 0, 1)), r, .3), .16 * np.ones(len(P)), np.full(len(P), 6)))
+    P, a = roots(n, seed + 47, -.55, .25, recede, w0, fem); d0 = r.normal(size=(len(P), 3)); out.append((lines(P, lambda P, t, n: np.stack([.5 * np.sign(P[:, 0]), -1. + 0 * P[:, 0], -.3 + 0 * P[:, 0]], 1) + d0 * .5, 1.1 * r.uniform(.5, 1.4, len(P)), 3, lambda t, P: .03 + .10 * t, r, .2), .022 * r.uniform(.7, 1.3, len(P)), r.integers(0, 3, len(P)))); return out
 def men(style, seed=1, recede=0., lift=1., long=1., mess=0.):
     r = np.random.default_rng(seed); out = []; fl = dict(side=comb(4.2), side_r=comb(-4.2), slick=back_(), crop=crop(), bald=comb(0., 1., 1.)).get(style, comb(4.2)); w0 = None
     if style == 'bald': w0 = lambda P: (above(P) > -.3) & (P[:, 2] < 4.7 - 1.7 * ss(-1, 8, P[:, 1]) + .5 * np.sin(P[:, 0] * 9)) & (P[:, 1] < 10.5)
@@ -93,22 +92,29 @@ def curls(seed=1, recede=0., h=.45, w0=None, size=1.):
         out.append((lines(P, flow, L, 3, lambda t, P, H=H: .03 + H * (.35 + .75 * np.sin(np.pi * np.clip(t * .8 + .1, 0, 1))), r, .1), .26 * size * r.uniform(.6, 1.4, m), np.where(r.random(m) < .72, 7, r.integers(4, 7, m))))
     return out
 def women(style, seed=1, length=1., wave=.38, mess=.05, part=3.6):
-    """bob: finger waves to the jaw. bun: drawn back into a knot. roll: waved top, rolled at the neck. pony, plait, crown"""
+    """bob: finger waves to the jaw. bun: waved over the ears into a knot. roll: waved top, rolled at the neck. pony, plait, crown"""
     r = np.random.default_rng(seed); out = []; s = np.sign(part)
-    knot = {'bun': A(0, -5.4, -.5), 'roll': A(0, -4.6, -5.4), 'high': A(0, -2.8, 9.6), 'pony': A(0, -5.4, 3.2), 'crown': A(0, -5.0, 1.)}.get(style)
+    knot = {'bun': A(0, -5.4, -.5), 'roll': A(0, -4.6, -5.4), 'high': A(0, -2.8, 9.6), 'pony': A(0, -5.4, 3.2), 'crown': A(0, -5.0, 1.)}.get(style); parted = style != 'high'
+    phase = lambda P: P[:, 2] * 1.55 + .9 * np.sin(np.arctan2(P[:, 0], P[:, 1] - 6) * 2) + .5 * np.abs(P[:, 0]) * ss(4, 8, P[:, 2])
+    def bend(P, n, d): # the S of a finger wave, along the skin; and combed away from the face
+        a = above(P, 0., 1.); m = (ss(1.3, -.2, a) * ss(.5, 3.5, P[:, 1]))[:, None]; x = P[:, 0]; sg = np.where((part - x) * s > 0, s, -s) if parted else np.sign(x); sg = np.where(np.abs(x) > 4.5, np.sign(x), sg); g = nrm(np.stack([sg * .9 * ss(8, 5, np.abs(x)), -1.1 + 0 * x, .95 + 0 * x], 1)); return mix(d + (1.25 * wave * np.cos(phase(P)))[:, None] * np.cross(n, d), g, m)
     def fbob(P, t, n):
-        x, y, z = P.T; top = ss(3.5, 7.8, z); over = np.where((part - x) * s > 0, -s, s); return np.stack([over * 1.3 * top + np.sign(x) * .12 * (1 - top), -.42 * (1 - top) * ss(-3, 6, y) - .18 * top + .35 * ss(-3.5, -7, z) * ss(-4, 2, y), -1.15 * (1 - top) - .12 * top], 1)
+        x, y, z = P.T; top = ss(3.5, 7.8, z); over = np.where((part - x) * s > 0, -s, s); return bend(P, n, nrm(np.stack([over * 1.3 * top + np.sign(x) * .12 * (1 - top), -.42 * (1 - top) * ss(-3, 6, y) - .18 * top + .35 * ss(-3.5, -7, z) * ss(-4, 2, y), -1.15 * (1 - top) - .12 * top], 1)))
     def fknot(P, t, n):
-        x, y, z = P.T; top = ss(4., 8., z) * ss(-2., 5., y); d = nrm(knot - P); over = np.where((part - x) * s > 0, -s, s); return d + np.stack([over * .8 * top, 0 * x, 0 * x], 1)
-    fl = fbob if knot is None else fknot; W = lambda P, t: wave * np.sin(P[:, 2] * 1.75 + .9 * np.sin(np.arctan2(P[:, 0], P[:, 1] - 6)) * 2)
-    for layer, (n, lo, w, cell, h) in enumerate(((700, -.05, .62, (0, 3), .15), (560, .15, .52, (1, 5), .60), (360, -.75, .18, (4, 7), .06), (120, .5, .34, (4, 7), .85), (420, .1, .60, (0, 2), .10))): # the last one closes the parting to a thin line
-        P, a = roots(n, seed + layer, lo, 99 if layer != 2 else .9, 0., None if layer != 4 else (lambda P: (np.abs(P[:, 0] - part) < 3.6) & (P[:, 2] > 5.5) & (P[:, 1] > -3)))
-        if knot is None: th = np.abs(np.arctan2(P[:, 0], P[:, 1] - 6.2)); drop = P[:, 2] + (6.0 + 1.2 * (length - 1) * 6); L = np.clip(drop * 1.06 + 2.2 * ss(4, 8, P[:, 2]), 2.0, 22) * r.uniform(.86, 1.02, len(P))
-        else: L = np.linalg.norm(knot - P, axis=1) * 1.12 * r.uniform(.9, 1.0, len(P)); L = np.where(L < 1.5, 1.5, L)
-        body = 1.45 if knot is None else .95
-        def off(t, P, h=h, a=a): return .05 + (ss(0, 2., a) * .7 + .3) * (.25 + h * .7 + body * ss(0, .55, t) * (.5 + .5 * h) * (1 if knot is not None else ss(-9.5, -5.5, P[:, 2]) * .85 + .15)) + np.maximum(W(P, t), -.2) * ss(.02, .2, t) * (1 if knot is None else .5)
-        C = lines(P, fl, L, (8 if knot is None else 6) if layer != 2 else 4, off, r, mess); out.append((C, w * r.uniform(.8, 1.2, len(P)), r.integers(*cell, len(P))))
-    fly(out, 190, seed)
+        x, y, z = P.T; top = ss(4., 8., z) * ss(-2., 5., y); d = nrm(knot - P); over = np.where((part - x) * s > 0, -s, s); dip = ss(1, 6, y) * ss(8.5, 4., z) * (style in ('bun', 'roll')); return bend(P, n, nrm(d + np.stack([over * (.9 * top if parted else 0 * x), 0 * x, -.55 * dip], 1)))
+    fl = fbob if knot is None else fknot; W = lambda P, t: .85 * wave * np.sin(phase(P))
+    line = lambda P: (np.abs(P[:, 0] - part) < 1.5) & (P[:, 2] > 5.) & (P[:, 1] > -3) # both sides of the parting
+    front = lambda P: P[:, 1] > 3.
+    for layer, (n, lo, w, cell, h, hi, where) in enumerate(((620, -.05, .60, (0, 3), .15, 99, None), (470, .15, .50, (1, 5), .60, 99, None), (420, -.95, .15, (4, 7), .06, .8, None), (110, .5, .34, (4, 7), .85, 99, None), (260 if parted else 0, .0, .42, (0, 3), .08, 99, line), (330, -.35, .34, (0, 5), .12, 1.5, front))):
+        if not n: continue
+        P, a = roots(n, seed + layer, lo, hi, 0., where, 1.)
+        if knot is None: drop = P[:, 2] + (6.0 + 1.2 * (length - 1) * 6); L = np.clip(drop * 1.06 + 2.2 * ss(4, 8, P[:, 2]), 2.0, 22) * r.uniform(.88, 1.02, len(P))
+        else: L = np.linalg.norm(knot - P, axis=1) * 1.14 * r.uniform(.9, 1.0, len(P)); L = np.where(L < 1.5, 1.5, L)
+        if layer == 2: L = L * .45
+        body = 1.55 if knot is None else 1.25
+        def off(t, P, h=h, a=a): return .045 + (ss(-.3, 2., a) * .75 + .25) * (.18 + h * .7 + body * ss(0, .5, t) * (.5 + .5 * h) * (1 - .45 * ss(.8, 1., t)) * (1 if knot is not None else ss(-9.5, -5.5, P[:, 2]) * .85 + .15)) + np.maximum(W(P, t), -.25) * ss(.02, .2, t) * (1 if knot is None else .7)
+        C = lines(P, fl, L, 4 if layer == 2 else (9 if knot is None else 7), off, r, mess); out.append((C, w * r.uniform(.8, 1.2, len(P)), r.integers(*cell, len(P))))
+    fly(out, 170, seed, fem=1.)
     if knot is not None: # the knot itself: strands wound round
         big = dict(bun=(2.5, 1.7), roll=(1.5, 1.2), high=(2.3, 1.7), pony=(1.1, .9), crown=(1.2, 1.))[style]; n = 230; t = np.linspace(0, 1, 7)[None]; k0 = onto(knot[None], np.array([big[1] * .75]))[0]; ax = upright(k0[None])[0]; e1 = nrm(np.cross(ax, A(0, 0, 1))) ; e2 = np.cross(ax, e1); a0 = r.uniform(0, 6.28, (n, 1)); tb = r.uniform(-1.4, 1.6, (n, 1)); an = a0 + t * r.uniform(1.2, 2.4, (n, 1)); tb = tb + .5 * t * r.normal(size=(n, 1)); R = big[0] * (.55 + .45 * np.cos(tb)); h = big[1] * np.sin(tb); wide = 2.2 if style == 'roll' else 1.
         C = k0 + (np.cos(an) * R * wide)[..., None] * e1 + (np.sin(an) * R * (1 if style != 'roll' else .85))[..., None] * e2 + h[..., None] * ax; N = nrm(C - k0 + ax * .3); out.append((C, .50 * r.uniform(.6, 1.3, n), r.integers(0, 5, n), N))

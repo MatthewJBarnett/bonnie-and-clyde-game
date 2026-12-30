@@ -44,10 +44,11 @@ No Blender is needed: Python 3 with `numpy scipy pillow` and a C compiler called
 
 ### Not done or not checked
 - Never opened in Unreal or Blender. `glbview.py <name> <id> walk .25 smile` reads the finished files back with bones, a clip and an expression on them; that works.
-- Cycles portraits: `docs/unreal/shots/art/people_portraits_2.jpg` (Moses Tate, Dell Harker, Emma Parker, Raymond Hamilton; before Emma's parting was filled and blue eyes were toned down). Full figures in Cycles: `people_figures_1.jpg` (Dell Harker, Emma Parker). The older pictures come from `quick.c`, our own preview renderer.
-- Not opened in Unreal yet. Hip movement in the clips must be scaled to each person's hip height, as `character.md` says; otherwise short people float by up to 13 cm.
+- Cycles pictures: `docs/unreal/shots/art/people_portraits_3.jpg` and `people_figures_2.jpg` (Emma Parker, a waitress, a townswoman, Granny Fitch, W.D. Jones, Raymond Hamilton, Moses Tate, Dell Harker), `people_falls_1.jpg` (the two death clips, own renderer). Older pictures show older states.
+- **For the importer:** every row of `anim/clips.json` has `hips`, the hip height in cm of the man the clip was made for (94.1); every person in `catalog.json` has `hips`, their own. The way of the bone `hips` in a clip must be multiplied by person / clip. Without it short people float, by up to 13 cm.
+- `death_front`, `death_back`, `down` and `sleep` go through `clips.grounded`: the trunk rests on the ground, feet, knees and hands are lifted one by one.
 - All 204 people were built at 1024 on 30 December without a failure, 53,000 to 60,000 triangles. Only a part of them was looked at. The full set at 2048 has not been run.
-- Weak spots: hairlines are jagged from close by, above all the widow's peak on women; tight curls; women's brows are thin drawn lines; jacket collars stand off the neck; trousers without a crease still bunch at the shin; stripes bend at the shoulder; vests and hems in extreme poses.
+- Weak spots: single locks at the front hairline look cut out from close by; tight curls; women in their forties still look a little young; a thin dark line inside open jacket fronts; stripes bend and break up at the shoulder; vests and hems in extreme poses.
 - `LOOPS` in `bc/characters.py` goes by name. It should use `loop` from `clips.json`: `sweep dig hammer wipe cover_ears` and others are not in its list.
 
 ## Between body and clothes

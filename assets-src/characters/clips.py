@@ -201,13 +201,13 @@ def hands_up(t, T): b = breathe(t, T, 2); p = Pose((0, .01, -.014), rx(-1)); p.t
 def cower(t, T): s = .003 * math.sin(2 * math.pi * 14 * t / T); b = breathe(t, T, 3); p = Pose((s, .10, -.50 - .004 * b), rx(26)); p.trunk(rx(24), rx(22 + b), look=rx(42)); p.foot('_l', (.13, -.10), 24, 14, pole=(.4, -1, .3)); p.foot('_r', (-.13, .04), 40, -12, pole=(-.4, -1, .3)); H = p.P['head']; [p.hand(k, H + A(.085 * m + s, -.05, .115), (.75 * m, -.9, -.4), D=grip(k, A(-.45 * m, .75, .35), A(-.2 * m, .5, .8)), curl=28) for k, m in S2]; return p
 def _lie(face, s=0., b=0.):
     """on the ground: face 1 = on the back, -1 = on the front"""
-    if face > 0: p = Pose((.02, .10, -.815), rz(6) @ rx(-88)); p.trunk(rx(-2) @ ry(4), rx(3 + b) @ ry(3), look=rz(24) @ rx(-84) @ rz(18))
+    if face > 0: p = Pose((.02, .10, -.838), rz(6) @ rx(-88)); p.trunk(rx(-3) @ ry(4), rx(-3 + b) @ ry(3), look=rz(24) @ rx(-97) @ rz(18))
     else: p = Pose((.0, -.10, -.80), rz(-7) @ rx(86)); p.trunk(rx(2) @ ry(-4), rx(2 + b), look=rz(-14) @ rx(76) @ rz(52))
     return p
 def _corpse(p, face, arms=True):
     h = p.P['hips']; z = .075
     if face > 0: p.leg('_l', h + A(.16, -.80, -h[2] + .07), rz(24) @ rx(-52), pole=(.5, 0, 1)); p.leg('_r', h + A(-.24, -.62, -h[2] + .07), rz(-36) @ rx(-44), pole=(-.9, 0, .7)); p.hand('_l', A(.46, p.P['chest'][1] + .02, .045), (.3, -.6, .4), D=grip('_l', A(.9, .2, -.05), A(.1, .8, .2)), curl=30); p.hand('_r', A(-.30, h[1] - .02, .05), (-1, .4, .4), D=grip('_r', A(-.2, -1, 0), A(1, 0, .3)), curl=34)
-    else: p.leg('_l', h + A(.13, .82, -h[2] + .085), rz(14) @ rx(146), pole=(.4, 0, -1)); p.leg('_r', h + A(-.26, .66, -h[2] + .085), rz(-24) @ rx(146), pole=(-1, 0, -.4)); p.hand('_l', A(.34, p.P['head'][1] - .10, .04), (1, .3, .2), D=grip('_l', A(-.3, -1, 0), A(-1, .2, 0)), curl=26); p.hand('_r', A(-.33, h[1] - .10, .05), (-1, -.3, .3), D=grip('_r', A(-.1, 1, 0), A(-1, 0, .2)), curl=32)
+    else: p.leg('_l', h + A(.13, .82, -h[2] + .085), rz(14) @ rx(146), pole=(1, 0, -.12)); p.leg('_r', h + A(-.26, .66, -h[2] + .085), rz(-24) @ rx(146), pole=(-1, 0, -.08)); p.hand('_l', A(.34, p.P['head'][1] - .10, .04), (1, .3, .2), D=grip('_l', A(-.3, -1, 0), A(-1, .2, 0)), curl=26); p.hand('_r', A(-.33, h[1] - .10, .05), (-1, -.3, .3), D=grip('_r', A(-.1, 1, 0), A(-1, 0, .2)), curl=32)
     return p
 def _blend(a, b, w):
     """between two poses: the hips' way, turns the short way round"""
@@ -454,7 +454,48 @@ def ears_ring(t, T):
 ALIAS = dict(die_back='death_back', die_front='death_front', death='death_back', point='point_', aim='aim_pistol', shrug_='shrug', talk_2='shrug') # the same clip under the other names the code uses
 for a_, b_ in ALIAS.items(): CLIPS.setdefault(a_, CLIPS[b_])
 OUT = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'characters', 'anim')
-def frames(n): c = CLIPS[n]; N = max(2, int(round(c['sec'] * FPS))); return [(i / N * c['sec'], c['fn'](i / N * c['sec'] if not (c['loop'] and i == N) else 0., c['sec'])) for i in range(N + 1)]
+def frames(n):
+    c = CLIPS[n]; N = max(2, int(round(c['sec'] * FPS))); g = grounded if ALIAS.get(n, n) in ONGROUND else (lambda p: p); return [(i / N * c['sec'], g(c['fn'](i / N * c['sec'] if not (c['loop'] and i == N) else 0., c['sec']))) for i in range(N + 1)]
+ONGROUND = ('death_front', 'death_back', 'down', 'sleep')
+def _parts():
+    """skin points by what they hang on"""
+    r = body(); W = weights(r.p)[r.p.bodyv]; k = np.array(names())[W.argmax(1)]; g = lambda *w: np.isin(k, w) ; o = dict(trunk=g('hips', 'spine', 'chest', 'neck', 'head', 'shoulder_l', 'shoulder_r'))
+    for s_ in ('_l', '_r'): o['foot' + s_] = g('foot' + s_, 'toe' + s_); o['shin' + s_] = g('lower_leg' + s_, 'upper_leg' + s_); o['hand' + s_] = np.array([(x.startswith(('hand', 'finger', 'thumb')) and x.endswith(s_)) for x in k])
+    return W, r.p.co[r.p.bodyv], o
+_PARTS = []
+def grounded(p, gap=.008):
+    """nothing goes under the ground: hips rise for the trunk only, feet, knees and hands are lifted one by one through their joints"""
+    if not _PARTS: _PARTS.append(_parts())
+    W, P, G = _PARTS[0]; r = body(); X = r.X; o, at = p.done(); o = dict(o); at = np.array(at, float); R = {}
+    def spread(): 
+        for n, q in table(): R[n] = o[n] if q is None else R[q] @ o[n]
+    def low(m): l = {n: (X[n] if q is None else X[q].T @ X[n]).T @ o[n] for n, q in table()}; return bend(P[m], W[m], r.o, world(r.o, l, at - r.o['hips']))[:, 2].min()
+    def chain_(a, b, c, dz, turn=0.):
+        """moves the end of a limb up by dz, or turns its middle joint round the line from end to end"""
+        spread(); q = Pose(at - r.o['hips'], R['hips'] @ X['hips'].T)
+        for n, par in table(): q.D[n] = R[n] @ X[n].T; q._pos(n)
+        e = q.P[c] + A(0, 0, dz); ax = nrm(e - q.P[a]); mid = q.P[b] - (q.P[a] + q.P[c]) / 2; pole = mid - ax * (mid @ ax); pole = pole if np.linalg.norm(pole) > .004 else q.D[a] @ FWD
+        pole = rot(ax, turn) @ nrm(pole); q._ik(a, b, c, e, pole); par = dict(table()); nx = {n: q.D[n] @ X[n] for n in (a, b)}; nx[c] = R[c]
+        o[a] = R[par[a]].T @ nx[a]; o[b] = nx[a].T @ nx[b]; o[c] = nx[b].T @ nx[c]
+    at[2] += max(gap - low(G['trunk']), 0)
+    for s_, m in S2:
+        for _ in range(3):
+            d = gap - low(G['foot' + s_])
+            if d > .001: chain_('upper_leg' + s_, 'lower_leg' + s_, 'foot' + s_, d)
+        if low(G['shin' + s_]) < gap - .004:
+            keep = dict(o); best = None
+            for t in range(4, 124, 4):
+                for sg in (1, -1):
+                    o.clear(); o.update(keep); chain_('upper_leg' + s_, 'lower_leg' + s_, 'foot' + s_, 0., t * sg); v = low(G['shin' + s_])
+                    if best is None or v > best[0] + .001: best = (v, dict(o))
+                    if v >= gap - .004: break
+                else: continue
+                break
+            o.clear(); o.update(best[1])
+        for _ in range(3):
+            d = gap - low(G['hand' + s_])
+            if d > .001: chain_('upper_arm' + s_, 'lower_arm' + s_, 'hand' + s_, d)
+    return Baked(o, at)
 def main(which=None):
     from glb import Glb, quat, C
     os.makedirs(OUT, exist_ok=True); info = {}; pl = body().o; p = body().p; f = np.array(p.G['body'][0])
@@ -468,7 +509,7 @@ def main(which=None):
             for i in range(1, len(q)):
                 if q[i] @ q[i - 1] < 0: q[i] = -q[i]
             qs[b] = q
-        qs = {b: q for b, q in qs.items() if b not in ('weapon', 'hat')}; ids_ = np.unique(f[:400]); mp = np.full(len(p.co), 0); mp[ids_] = np.arange(len(ids_)); F0 = mp[f[:400]]; G.mesh('rig_marker', [(p.co[ids_], np.tile(A(0, 0, 1.), (len(ids_), 1)), F0, None, dict(name='marker'), weights(p)[ids_], {})], skin=sk); G.clip(n, T, qs, np.array(hips)); G.save(os.path.join(OUT, n + '.glb')); info[n] = dict(speed=round(c['speed'] * 100), cycles=c['cycles'], seconds=round(c['sec'], 3), loop=c['loop'], **({'root': True} if c['root'] else {}))
+        qs = {b: q for b, q in qs.items() if b not in ('weapon', 'hat')}; ids_ = np.unique(f[:400]); mp = np.full(len(p.co), 0); mp[ids_] = np.arange(len(ids_)); F0 = mp[f[:400]]; G.mesh('rig_marker', [(p.co[ids_], np.tile(A(0, 0, 1.), (len(ids_), 1)), F0, None, dict(name='marker'), weights(p)[ids_], {})], skin=sk); G.clip(n, T, qs, np.array(hips)); G.save(os.path.join(OUT, n + '.glb')); info[n] = dict(speed=round(c['speed'] * 100), cycles=c['cycles'], seconds=round(c['sec'], 3), loop=c['loop'], hips=round(float(pl['hips'][2]) * 100, 1), **({'root': True} if c['root'] else {}))
     if which is None: json.dump(info, open(os.path.join(OUT, 'clips.json'), 'w'), indent=0); print(len(info), 'clips in', os.path.relpath(OUT, ROOT))
 def slide(n):
     """how far a planted foot slips over the ground, cm; the lowest point of the feet, cm"""

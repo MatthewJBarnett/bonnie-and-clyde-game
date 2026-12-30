@@ -51,7 +51,7 @@ def _hidden(P, N, trees, far=.045, start=-.002):
     return h
 def _whole(F, hid, share=.55):
     """straps, pockets and buttons that are mostly covered go altogether"""
-    n = len(hid); e = edges(F); _, c = connected_components(sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)), directed=False); k = np.bincount(c); h = np.bincount(c, weights=hid.astype('f8')); return hid | ((h / np.maximum(k, 1) > share)[c] & (k[c] < 1500))
+    n = len(hid); e = edges(F); _, c = connected_components(sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)), directed=False); k = np.bincount(c); h = np.bincount(c, weights=hid.astype('f8')); return hid | ((h / np.maximum(k, 1) > np.where(k > 150, .97, share))[c] & (k[c] < 1500))
 def _keep(F, hid, n, grow=2):
     """faces to keep: a margin of hidden points round everything visible stays"""
     vis = ~hid
@@ -67,7 +67,7 @@ def outfit(D, size=1024, ao=True):
     wr = list(D.get('wear', [])); vest = [g for g in wr if g[1].get('kind') == 'waistcoat']; top1 = next((k for k, g in enumerate(wr) if g[0] == 'jacket' and g not in vest), None)
     if vest and top1 is not None and wr.index(vest[0]) > top1: wr.remove(vest[0]); wr.insert(top1, vest[0]) # a waistcoat goes under the jacket
     for g in wr:
-        fn, kw, specs = g[:3]; opt = g[3] if len(g) > 3 else {}; G = getattr(gm if hasattr(gm, fn) else sh, fn)(**kw); B = ref(G.sex); under = [(t, n) for _, _, t, n, _, _, f_ in worn if not opt.get('free') and f_ != 'shoes']; X = G.P + G.M @ (p.co - B.p.co)
+        fn, kw, specs = g[:3]; opt = g[3] if len(g) > 3 else {}; kw = dict(kw, crease=False) if fn == 'trousers' and D.get('wearing', 0) > .62 else kw; G = getattr(gm if hasattr(gm, fn) else sh, fn)(**kw); B = ref(G.sex); under = [(t, n) for _, _, t, n, _, _, f_ in worn if not opt.get('free') and f_ != 'shoes']; X = G.P + G.M @ (p.co - B.p.co)
         X = dress(G, B, p, (blt if fn != 'shoes' else bt, bN), opt.get('gap', .003 if fn != 'shoes' else -.05), under if fn != 'shoes' else (), .20 if kw.get('kind') in ('coat', 'lab', 'tails') or fn == 'apron' else .06)
         if fn in ('apron', 'suspenders', 'gunbelt') and under: X = hug(X, (bt, bN), under)
         if opt.get('tuck'): zt = p.bones['spine'][1][2] + (B.waist - B.pl['spine'][2]) + .02; fi, w, c, d = bt.near(X, .2); n = nrm((bN[bt.T[fi]] * w[..., None]).sum(1)); k = ss(zt + .03, zt - .01, X[:, 2]) * (np.abs(X[:, 0]) < .26); X = mix(X, c + n * .003, k[:, None])

@@ -25,7 +25,7 @@ def men_hair(r, D, slick=.3):
     if age > 44 and r.random() < .28: L['bald'] = 1.; return [('men', dict(style='bald', seed=int(r.integers(4))))]
     st = str(r.choice(['side', 'side_r', 'slick', 'crop'], p=[.38, .24, slick, .38 - slick])); return [('men', dict(style=st, seed=int(r.integers(5)), recede=round(min(D['recede'], 1.6), 1), lift=float(r.choice([.8, 1., 1.3])), long=float(r.choice([.85, 1., 1.15])), mess=float(r.choice([.02, .1, .25]))))]
 def women_hair(r, D):
-    if D['age'] > 55: return [('women', dict(style=str(r.choice(['bun', 'crown', 'high'])), seed=int(r.integers(4)), wave=.12))]
+    if D['age'] > 55: return [('women', dict(style=str(r.choice(['bun', 'bun', 'crown', 'high'])), seed=int(r.integers(4)), wave=.22))]
     st = str(r.choice(['bob', 'roll', 'bun'], p=[.55, .27, .18])); return [('women', dict(style=st, seed=int(r.integers(5)), length=float(r.choice([.8, .95, 1.1])), wave=float(r.choice([.25, .4, .5])), part=float(r.choice([3.6, -3.6, 2.]))))]
 def face_hair(r, D, p=.25):
     if D['age'] > 26 and r.random() < p: return [('beard', dict(kind=str(r.choice(['moustache', 'brush', 'handlebar', 'moustache'])), seed=int(r.integers(4))))]

@@ -59,7 +59,7 @@ def write(i, size=1024, d=None):
             mk = tuple(MORPHS) if lv < 2 and (k == 'head' or k == 'hair' and any(q['name'] == 'beard' for q in g[k])) else ()
             if o: tr[k] = G.mesh(k, o, mk, sk)
         f = os.path.join(OUT, i, 'body.glb') if lv == 0 else os.path.join(OUT + '_lod', i, f'lod{lv}.glb'); kb = G.save(f) // 1024; sizes[lv] = (tr, kb)
-    tr, kb = sizes[0]; r = dict(id=i, name=D.get('name'), preset=D['preset'], sex=D['sex'], age=D['age'], tall=round(p.height, 3), origin=D['origin'], tris=tr, total=sum(tr.values()), lod1=sum(sizes[1][0].values()), lod2=sum(sizes[2][0].values()), kb=kb, clothes=[w[0] + (':' + w[1]['kind'] if 'kind' in w[1] else '') for w in D['wear']], hat=(D['hat'][1].get('kind') if D.get('hat') else None)); print('BUILT', i, r['total'], r['lod1'], r['lod2'], 'tris', kb, 'KB', round(time.time() - t), 's', flush=True); return r
+    tr, kb = sizes[0]; r = dict(id=i, name=D.get('name'), preset=D['preset'], sex=D['sex'], age=D['age'], tall=round(p.height, 3), hips=round(float(p.bones['hips'][1][2]) * 100, 1), origin=D['origin'], tris=tr, total=sum(tr.values()), lod1=sum(sizes[1][0].values()), lod2=sum(sizes[2][0].values()), kb=kb, clothes=[w[0] + (':' + w[1]['kind'] if 'kind' in w[1] else '') for w in D['wear']], hat=(D['hat'][1].get('kind') if D.get('hat') else None)); print('BUILT', i, r['total'], r['lod1'], r['lod2'], 'tris', kb, 'KB', round(time.time() - t), 's', flush=True); return r
 def _merge(pr):
     """parts with the same material become one"""
     o = {}

@@ -24,7 +24,7 @@ Written, not compiled. The data (`missions.json`, `encounters.json`, `collectibl
 - `failIf` distance counts from the moment they have been together, at the latest after about 20 s and the way there. A teleport that lands outside the circle fails nobody.
 - Looking at something works from 40 m; from up to 180 m when that is where the crew stands on foot when the task begins (a roof, a rise, a road). `radius` on `photograph` sets it by hand.
 - A time limit is never shorter than the way: 17 m/s by road, 4.2 m/s on foot, plus 8 s (`AllowTime`, logged).
-- No car within 150 m and the next task is a drive: the last car of the crew stands on the road beside them, else a Ford (`EnsureCar`).
+- No car within 150 m and the next task is a drive: the last car of the crew stands on the road beside them, else a Ford (`EnsureCar`). Not when the task says "any car", nor on the way to a `steal` or `enter any`: there the taking is the task.
 - The car that has to be delivered is wrecked: failed, not stuck.
 - Hot-wiring is about the car of the next `steal` or `enter`, or `opts.vehicle`: marker, somebody within 3.5 m, then the game. A picked lock opens the outer doors of its house, never the vault.
 - A house the task leads into is open at any hour (`LeadsInside`), except while its lock is the task.

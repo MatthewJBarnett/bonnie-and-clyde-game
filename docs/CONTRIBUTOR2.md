@@ -246,11 +246,11 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   - Only `BCCore` has code on `main`. When a module's draft is ready, put it on `main` and say so here; it gets compiled on this computer and the errors come back here.
 
 ## For the local agent
-**THE LIST, in order (30 Dec 2026, 11:45 UTC). It replaces every older order below; the notes below hold the details. After each number: push two lines, even "failed, first error is ...". Whatever takes longer than an hour without a result: leave it, say so, go on with the next.**
+**THE LIST, in order (30 Dec 2026, 12:00 UTC). It replaces every older order below; the notes below hold the details. After each number: push two lines, even "failed, first error is ...". Whatever takes longer than an hour without a result: leave it, say so, go on with the next.**
 1. **Round seven:** C++ from `swarm-wip` `34b6b29` (with `BCLife`, `BCLaw`, their two interfaces and `Config/Tags` from `fe3e300`), scripts and the rest of `Config` from `aecbc6d`. If you have not begun it, skip it and do 2 and 3 until round eight is announced here.
 2. **People:** `cast.py all final` and `anim.py build` from the newest `main`, delete `Content/Generated/Characters` and `Saved/bc_characters.json` once, `materials`, `characters`. Pictures: `ten_faces`, `ten_lineup`, Clyde getting into a car.
 3. **While the graphics chip is free:** render jobs 1, 5, 6, 7, 4 of `docs/RENDER_JOBS.md`, in this order (surfaces, building kit, furniture, trees). Without them the town is made of boxes.
-4. **Round eight** (announced here soon): all modules. Then `BC.Sandbox.First` and `BC.Sandbox.DriveTogether`.
+4. **Round eight is ready: branch `round-eight` (`52938a2`), all modules, a fixed state nobody edits.** It replaces round seven: if you have not begun 1, skip it. Everything new of the night is in it: information that travels (`LEGEND.md`), Ripples, people with plans (`MINDS.md`), the story chapters, arrests, film and hearing, the map builder. It was read against stand-in engine headers and has no known error. Least certain: `BCUI` (Slate), `BCWorldGen` (Landscape, Water), the printing of wanted posters in `BCLife`, and the film files in `BCMinigames` (`BCFilm*`, `BCDevelopGame`, unfinished and not reviewed). If one module fails, send its first 40 errors and go on with the others. Then `BC.Sandbox.First` and `BC.Sandbox.DriveTogether`; later `BC.Ripples test 60`, `BC.Legend`, `BC.Mind`.
 5. **The town:** `Scripts/world.sh`, one picture of the main street of Grapevine, boxes or not.
 6. **The first robbery:** `BC.Slice` once, `Scripts/test_slice.sh`, the yes and NO lines.
 7. **Pictures for the look:** `look.run()`, contact sheet.

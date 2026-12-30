@@ -169,7 +169,7 @@ Works in part without all of this. Each item removes a place where somebody stil
 - [x] BCEconomy, `BCRobberySubsystem.cpp`: people behind a counter know a name (`GetNerves`, only at a hold-up without a mask).
 - [x] BCEconomy, `PlanRaid`: only a house that is on paper at the local office is raided, then three times as likely.
 - [x] BCEconomy: refusals and prices by stars ask `IsKnownHere` first; the wardrobe does not ask at all.
-- [ ] **BCMissions, `BCMissionsComponent.cpp`, `SendMood`**: it overwrites the mood BCLaw has set from the legend. Add `#include "Interfaces/BCLegendInterface.h"` and replace the last line, `AI->SetPublicMood(Fame / 100.f, Sympathy / 100.f, FMath::CeilToInt32(Heat));`, by:
+- [x] **BCMissions, `BCMissionsComponent.cpp`, `SendMood`**: it overwrites the mood BCLaw has set from the legend. Add `#include "Interfaces/BCLegendInterface.h"` and replace the last line, `AI->SetPublicMood(Fame / 100.f, Sympathy / 100.f, FMath::CeilToInt32(Heat));`, by:
   ```cpp
   float Known = Fame / 100.f;
   float Warm = Sympathy / 100.f;
@@ -191,7 +191,7 @@ Works in part without all of this. Each item removes a place where somebody stil
 - [x] (Also `GetOutlawName`: "that stranger" where the town has not heard.) **`BCPerceptionSubsystem.cpp`, `UpdateRecognition`**: replace `Known` by `const IBCWordInterface* Word = IBCWordInterface::Get(this); const IBCLegendInterface* Legend = IBCLegendInterface::Get(this); const FName CastId = Cast<IBCCharacterInterface>(Player.Character) ? Cast<IBCCharacterInterface>(Player.Character)->GetCastId() : NAME_None; const float Known = !Word || !Legend ? OldKnown : Word->TownKnows(Word->TownAt(Player.Position), CastId) ? FMath::Clamp(0.05f + 0.8f * Legend->GetFaceKnown(CastId), 0.f, 1.f) : 0.f;`. Passers-by recognise people today in towns that have never heard of them.
 - [x] (`OfficeKnows`, or `SawCrimeOf`: he watched it.) **`BCBrainCombat.cpp`, two uses of `GetHeat(...) >= 1`**: a policeman of the street attacks whoever has stars anywhere. Ask also `Word->OfficeStars(Word->OfficeAt(Person->GetActorLocation()), CastId) > 0.f`, or that he saw it himself.
 - [x] Couriers stop at gunpoint and give up the pouch: done in BCLife (`StepCouriers`).
-- [ ] **BCAI, `UpdateDrivers`**: a driver swings out round a car across the road after 2.5 s. For a county car (`ford_police`) without `Chase`, wait 8 s instead, so that a roadblock by players works.
+- [x] **BCAI, `UpdateDrivers`**: a driver swings out round a car across the road after 2.5 s. For a county car (`ford_police`) without `Chase`, wait 8 s instead, so that a roadblock by players works.
 **BCCombat**
 - [x] Essential residents have 1000 health while they have a body and are knocked out once they have lost 70; nothing hurts them while they lie there. Done in BCLife, BCCombat unchanged.
 **Animation engineer, art**
@@ -206,17 +206,17 @@ Works in part without all of this. Each item removes a place where somebody stil
 Works without all of this; each item removes a seam. Header: `Interfaces/BCMindInterface.h`, server only; a null `Get` means: as today.
 **Slice engineer**
 - [ ] **BCEconomy `BCRobberySubsystem.cpp`, `Start`** (nice to have): the money is right already, through the record and `GetTakeFactor`. But a place robbed by others stays as calm as ever: when `IBCMindInterface::GetHoursSinceRobbed(Place)` lies between 0 and 72, one more guard and 15 more fear.
-- [ ] **BCLaw `BCLawCustody`**: officers may put handcuffs on people who are no outlaws: a person of `BCAI` with faction `Criminal` who has surrendered. Then `IBCMindInterface::Get(this)->Arrested(Person)` and take the body away. Until then officers shoot it out with them or lose them.
+- [x] (By the author of the minds, `UBCLawSubsystem::OnArrestEvent`.) **BCLaw**: officers put handcuffs on a person of `BCAI` with faction `Criminal` who has surrendered or is down, and is in no mission. The prisoner is held and gone after 25 seconds; nobody walks him to a car yet.
 - [ ] **BCLaw `SpawnPolice(Agency, Near, Cars)`** is called after a hold-up by a mind near players. The men look for wanted players. Please let them walk to `Near` and look round when nobody there is wanted.
 - [ ] **BCInteraction**: searching the trunk or glove box of a car whose driver is a mind: `GetBelongings(Driver)` is a line of text (a pencil plan of a bank, a ring in newspaper). Tools as things in the trunk need props.
-- [ ] **BCOnline**: section `minds` is about 50 KB late in the game and changes once a game hour. Send it compressed, and to guests at most every five minutes.
+- [ ] **BCOnline**: section `minds` is 12 to 20 KB and changes once a game hour. Send it compressed, and to guests at most every five minutes.
 **BCLife (information)**
 - [x] **`Offer` and `Choose` in `BCLifeTalk.cpp`**: before `bye`: `if (const IBCMindInterface* Minds = IBCMindInterface::Get(this)) { Minds->AddTalkOptions(Person.Id, Player.State, Opinion, NewTalk.Options); }`; in `Choose`, before the other options: `if (IBCMindInterface* Minds = IBCMindInterface::Get(this); Minds && Minds->ChooseTalkOption(Person.Id, Player.State, Option, Opinion, Answer)) { Offer(*Resident, Player, Answer); return; }`. Without it residents have goals, but nobody can ask about them.
 - [x] (In `Plan`.) **`RowFor` or `Plan` in `BCLifeResidents.cpp`**: `GetErrand(Person.Id, Place, Do, Until)` true: the resident is there, doing that, until then, instead of the row. Today `BCAI` borrows them (reason `mind`) only near players, so their record says one place and their body stands in another.
 - [x] **Needed: `FBCLegend::Count` in `BCLegend.cpp`** adds every deed with a doer to the truth of `gang`, and its dead to the crew's list. The record now holds deeds of minds too (`Doers` = mind ids). After `const bool bNew = ...`: treat a deed whose first doer is not in `UBCDataSubsystem::GetCastIds()` like the case after loading (remember `Cents`, `Dead`, `bSeen`, then `continue`). Until then "What they say, and what happened" blames the crew for the dead of others. In `OnTownHears`, leave ids that are no cast ids out of `Tale.Doers`, but keep `Tale.Count`.
 - [x] **`FBCWord::Reason`** may put an invented wrong man over a `Suspect` that is already there: skip it when `Suspect` is not empty.
 - [x] (Desk, posters, rumours; a wrong name is cleared on all copies after two days.) **`FBCWordNote::Suspect`** carries the names of criminals who are not of the crew. Please print it in statements, on the desk and in talk as it is, and let `Expose` clear a wrong one.
-- [ ] **BCAI, minds:** residents can go now. In `BCMindCore`/`BCMindDeeds` take away the conditions on `bResident` that keep them from breaking the law, jail and leaving (keep `bBound`), in the node engine too. BCLife reads the state by itself (`GetMind`: `jail`, `gone`, `free`) and does the rest: empty chair, a stranger at the till, a few lines in the local paper, the journal, the way home. For a journey: `IBCLifeInterface::SetAway(Id, Hours, "visit")`.
+- [x] (Done; whoever a mission still names stays, at most five away at once.) **BCAI, minds:** residents can go now. In `BCMindCore`/`BCMindDeeds` take away the conditions on `bResident` that keep them from breaking the law, jail and leaving (keep `bBound`), in the node engine too. BCLife reads the state by itself (`GetMind`: `jail`, `gone`, `free`) and does the rest: empty chair, a stranger at the till, a few lines in the local paper, the journal, the way home. For a journey: `IBCLifeInterface::SetAway(Id, Hours, "visit")`.
 - [x] A way to send a resident away for days (`SetAway(Id, Hours, Why)`): then residents too could go to jail or to California. Until then they break no law and never leave.
 **Ripples**
 - [x] (Done, for places without a resident at the counter.) **Before a new owner is invented for a place**: `const FName Heir = Minds->FindHeir(Place);` and if there is one, his name from `GetMind` instead, and `TakePlace(Place, Heir)`. Routes and gangs of dead criminals are inherited inside the minds already.
@@ -230,7 +230,7 @@ Works without all of this; each item removes a seam. Header: `Interfaces/BCMindI
 
 ## Surfaces and signs, 10:50 UTC
 - 101 surfaces at 4096 and 30 decals are made (`assets-src/materials/build.py 4096 all`, render job 5). Weak: bark, pine most; large stains repeat over big areas.
-- [ ] Signs: `world_buildings_design.py` and `world_buildings_pieces.py` read `building_names.json` and `signs.json` (last step of the brands team).
+- [x] Signs: `world_buildings_design.py` and `world_buildings_pieces.py` read `building_names.json` and `signs.json`. See Brands below.
 - [ ] Posters and labels are lettered with downloaded open fonts (`assets-src/brands/print_fonts`), against the rule that everything is made by us. Matthew has been asked. They are not on `main`.
 
 ## Ripples, second round: less money about, and nobody twice
@@ -253,3 +253,29 @@ How to build the map: `docs/unreal/build-the-world.md`.
 ## Nature, 11:36 UTC
 - 122 models (26 trees, plants, rocks, logs) are made: render job 4 plus the other scripts of `assets-src/nature`. Weak: leaves angular within 2 m, thin pine and cypress crowns, yellow flowers render apricot, three old trees over 600,000 triangles.
 - [ ] Seasonal and fallen variants.
+
+## Brands on the map, 11:50 UTC (`docs/unreal/brands.md`)
+The map works without any of this: every changing sign then shows its first text for ever, or nothing when it begins empty.
+**Integrator**
+- [ ] **Changing signs, new `UBCSignSubsystem` in BCLife** (world subsystem, every machine with a screen, no replication: calendar and public facts are the same everywhere). Read `changing` and `months` from `Content/Data/brand_placements.json`. In the map each sign is one `UInstancedStaticMeshComponent` with one instance, tagged `BCSign.<id>`, on an `ABCBuildingPart` tagged `BCGenerated:brands`; the calendar leaves of a cell are one component tagged `BCSign.month`. When a cell loads (or in `ABCBuildingPart::BeginPlay`), at the turn of each game day and on `BC.Event.Life.News`, find the state that holds and call: `SetMaterial(0, MI_Signs_<page>)`, `SetCustomData(0, {0, u0, v0, u1, v1}, true)`, `UpdateInstanceTransform` when `w h` differ (scale = d, w, h in metres), `SetVisibility(false)` for a state without `a`. Load materials with `TSoftObjectPtr`, path `/Game/Generated/World/Buildings/Materials/MI_Signs_<page>`.
+- [ ] Conditions: `deed` with `at` and `count` needs a public counter by deed and place in `UBCLifeStateComponent` (robbery, bank_robbery, vault_blown, arson, escape), kept in the save and for late joiners. Count a deed when the town knows of it, as the papers do. If somebody died in the fire of a shop, leave `react_fire_<place>` empty: no joke there.
+- [ ] Cooking: add `/Game/Generated/World/Buildings/Materials` to `DirectoriesToAlwaysCook`; states that do not show at the start are named only by text.
+- [ ] `build_all.py`: `brands` before `world` in `ORDER` (it works without: pages are made when first asked, and it runs last). `bc/world.py` finds `brands.populate` by itself in the stages `all` and `grapevine`.
+- [ ] Neon: components tagged `BCNeon.Fails` (letters that go out: PAIN PURDY) and `BCNeon.Blinks` (borders) in the group `neon`. `ABCBuildingPart` lights them with the bars; a flicker of 0.1 s now and then for the first and 1 Hz for the second is missing.
+- [ ] BCUI newspaper page: two to four pictures of `press[paper].ads` by the number of the day, the strip on daily papers, `notice` when it has a state that holds.
+- [ ] BCVehicles: a mesh decal `door:*` on both doors of vans and trucks, by region (`fleet.doors`); trains: name on the cab (`fleet.trains`), brands on boxcars.
+- [ ] Performance to measure: 178 pages of up to 4096 (22 MB each at full size, streamed), 4900 components, 31,000 flat boxes, 8600 pieces of neon glass. If memory is short, `max_size=2048` in `brands.material` for `print` pages.
+**Look at once it runs**
+- [ ] Readable, not mirrored, on all four sides of a house, on roofs (pitch 56) and flat on tables (pitch 90).
+- [ ] Boat names, letter boxes, crate ends and truck doors are placed by the sizes in `YARD`; models that arrive later may need a few centimetres.
+
+## Film and hearing, 12:00 UTC (`docs/unreal/film-and-hearing.md`)
+Small edits were made in BCAudio, BCUI, BCEconomy, BCLaw (`BCLawBooking`, `BCLawWitnesses`), BCAI (`BCBrainComponent`) and `BCInputSubsystem` (key K, `CoverEars`). BCLife was left alone.
+- [ ] **Art, clips**: `cover_ears` (upper body, loop), `ears_ring` (shake of the head, finger in the ear, 1.5 s). A model for `photo_print`, `film_exposed`, `darkroom_outfit`; a paper material for the card on the wall.
+- [ ] **BCLife**: `TalkTo` could ask `IBCHearingInterface::Get(this)->CanHear(Person)` and answer "WHAT?" for guests, who are offered the talk because they do not know. What a witness tells (`One Last Look`) could leave out speech when they were deaf.
+- [ ] **BCAI**: people with ringing ears speak too loudly and answer "What?"; officers who cannot hear could look round more often.
+- [ ] **BCAudio**: the ringing is `tinnitus` (4 s) started again every 3.1 s; a loop of its own would be smoother. The mix `concussed` is on or off; a graded filter would be better.
+- [ ] **BCEconomy**: after a raid with somebody at home nobody searches the house. If the crew flees, call `SearchHideout`, so that pictures left behind in a hurry are found.
+- [ ] **BCInteraction**: other loud things (bank bell beside the ear, steam) can call `IBCHearingInterface::Bang`.
+- [ ] **BCUI**: number and first words of a caption beside "Photograph" in the pocket: `IBCFilmInterface::Describe`. The page for keys needs a name for `CoverEars`.
+- [ ] **Voice**: `IBCVoiceTransport::SetSpeakerMix` gets the muffling of deafened listeners; it does nothing until voice is switched on.

@@ -228,7 +228,7 @@ class Build:
                 B = np.zeros(U.shape + (3,)); B[..., i] = U; B[..., j] = W; B[..., ax] = sg * h[ax]; I = np.clip(B, -(h - b), h - b); n = unit(B - I); P = I + n * b
                 if taper: P = P.copy(); f = (P[..., 2] / h[2] + 1) / 2; P[..., 0] *= 1 + (taper[0] - 1) * f; P[..., 1] *= 1 + (taper[1] - 1) * f
                 s.grid(P @ M.T + A(c, float), st, N=n @ M.T, uv=np.stack([U + h[i], W + h[j]], 2), key=key and key + f'{ax}')
-    def cushion(s, c, size, r, st, M=None, puff=.012, pleats=None, pd=.008, lines=(), res=.012, sag=.0, seed=1, top=2, bend=None, welt=None):
+    def cushion(s, c, size, r, st, M=None, puff=.012, pleats=None, pd=.011, lines=(), res=.012, sag=.0, seed=1, top=2, bend=None, welt=None):
         """Upholstery: rounded, padded box. pleats: number of channels across x on the face `top` and the front; lines: seams at x."""
         h = A(size, float) / 2; r = min(r, h.min() * .98); M = np.eye(3) if M is None else A(M)
         def line(hh, rs): e = hh - r; m = max(3, int(2 * e / rs)); t = np.tan(np.linspace(0, math.pi / 4, 6)) * r; return np.concatenate([-e - t[::-1], np.linspace(-e, e, m)[1:-1], e + t])

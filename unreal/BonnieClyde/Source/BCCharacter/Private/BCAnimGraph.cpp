@@ -684,7 +684,7 @@ FBCBodyShape FBCLocomotionNode::Shape(const FBCPoseEdit& Reference) const
 			S.Hand[Side] = Shoulder + UpAxis * (S.Hips.Z - HipsRef.Z)
 				+ F * (FMath::Lerp(6.f, 20.f, Run) + Swing * FMath::Lerp(20.f, 32.f, Run) + S.SpinePitch * 0.7f)
 				- UpAxis * (FMath::Lerp(53.f, 27.f, Run) - Swing * FMath::Lerp(3.f, 14.f, Run) - (bLow ? 6.f : 0.f))
-				+ R * (SideSign[Side] * FMath::Lerp(6.f, 2.f, Run));
+				+ R * (SideSign[Side] * FMath::Lerp(3.f, 2.f, Run));
 		}
 		break;
 	}

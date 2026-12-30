@@ -81,8 +81,8 @@ def run():
             sx = (math.copysign(1, q['x']), 0) if q['ax'] == 'y' else (0, math.copysign(1, q['y'])); px, py = turn(q['x'] + sx[0] * 90, q['y'] + sx[1] * 90, b['yaw']); x, y = b['x'] + px, b['y'] + py; g = at(x, y); w = walks.near(x, y); own = roads.near(x, y)
             if w[0] < 0 and own[0] > 0: g = max(g, w[2] + 16)
             elif own[0] <= 0: g = max(g, own[2])
-            s = b['z'] + q['z'] - g; steps.append(s); lim = 45 if b['id'] not in RAISED else 200
-            if s > max(lim, b['z'] - lot['pos'][2] + 35) or s < -12: stairs.append((s, '%s door %d (%s)' % (b['id'], q['i'], q['k'])))
+            s = b['z'] + q['z'] - g; steps.append(s)      # world_buildings_pieces.py builds steps down to the ground, at most 2.4 m
+            if s > 240 or s < -12: stairs.append((s, '%s door %d (%s)' % (b['id'], q['i'], q['k'])))
     bad += ['%s: the ground comes %.0f cm through its floor' % (i, t) for t, i in sorted(poke, reverse=True)]
     bad += ['%s: step of %d cm' % (i, s) for s, i in sorted(stairs, key=lambda q: -abs(q[0]))]
     for l in L:
@@ -116,5 +116,4 @@ def run():
     print('%d problems, %d notes' % (len(bad), len(soft))); return len(bad)
 
 
-RAISED = set()
 if __name__ == '__main__': sys.exit(1 if run() else 0)

@@ -7,7 +7,7 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 - [x] BCMissions, BCInteraction: quest items from `items.json` (`pickups` list) must not go into pockets. Give a reward for completing a collectible set.
 - [x] BCEconomy: read `items.json` and `shops.json` as in `docs/unreal/content-items.md`.
 - [x] BCAI `BCBarks.cpp`: read `base` and `when` so that `gossip.dallas` and other suffixed events speak; add the `clerk` role; speak the ten playable characters' lines. **Players speak through `BCCrewVoice`.**
-- [ ] (Radio done, see `audio.md`; several papers per town open.) BCAudio, BCUI, BCLife: radio schedule and newspapers from `radio.json`, `news.json`; several papers per town. Rules at the top of each `_kit.js`.
+- [ ] (Radio done, see `audio.md`; several papers per town are in BCLife.) BCAudio, BCUI, BCLife: radio schedule and newspapers from `radio.json`, `news.json`; several papers per town. Rules at the top of each `_kit.js`.
 - [x] BCLife: `docs/unreal/life-review.md`. Implement `SetItemAccess` (added to the interface with an empty default): favours use the economy's pockets. **Not needed: BCLife asks the economy itself.**
 
 ## Network
@@ -43,7 +43,7 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 ## Third batch, 08:45 UTC: Interaction, Economy, UI, Missions finished
 - [ ] BCWorldGen: doors through `IBCDoorInterface`, opening safes. BCCombat: planted dynamite raises `BC.Event.Combat.Explosion`. `build_all.py`: drop steps without a script (`economy`).
 - [ ] BCMinigames and BCInteraction both read Interact: poker, pool and piano need one prompt.
-- [ ] BCEconomy still lacks: mob visits, dated events, causes, food spoiling, four upgrades. Raids, recipes, saved plan, bribe and running robbery are done.
+- [ ] BCEconomy still lacks: mob visits, food spoiling. Raids, recipes, saved plan, bribe and running robbery are done.
 - [ ] BCUI: BCCharacter reads `camera.*` and `input.*` settings and must not fight CommonUI over the input mode; `input.aim_assist` and `access.flash` in BCCombat and BCEnvironment; `input.interact_tap` in BCInteraction. BCLaw sends officer lines as text, not `FName`.
 - [x] BCMissions: read "Any crew" lines (`crewLine`); set `priceFactor`; looks for the gang and Hamer in BCAI. **Looks for the gang and Hamer are art.**
 
@@ -81,7 +81,7 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 - BCWorldGen: component tags `BCBreak.*` on windows and crates; `NavMeshBoundsVolume` over the map; rails and stations in `network.json`.
 - Missions data: chapters need `requires.afterDay`, or "until there is news" has nothing to wait for and the journal shows no days.
 - Epic Online Services and voice stay off until two players have run.
-- BCEconomy: mob visits, dated events, causes, spoiling, four upgrades.
+- BCEconomy: mob visits, spoiling.
 - BCInteraction: doors break through BCCombat; safes and registers of the interiors need actors; one prompt where a poker table and a shop overlap.
 - BCCharacter: input mode is set by BCCharacter and by CommonUI; watch for a stuck mouse after closing a page. `characters.py`: use the core masters.
 - BCVehicles: "Take the wheel" prompt while the driver is away.
@@ -134,4 +134,8 @@ For authors who are still working:
 - [ ] **Art**: a hay wagon that can be towed or driven; `wagon` is a station wagon.
 
 ## Friendly fire, 10:15 UTC
-- [ ] Slice engineer, BCUI and BCOnline: friends can shoot each other now, on by default. Please give the host a switch in the game settings (`IBCCombatWorldInterface::SetFriendlyFire`), saved with the game, and make sure that being shot by a friend ends in being down and revivable, that no mission counts it as murder of a civilian, and that a friend's death never locks a mission.
+- [x] (Done: switch on the crew page for the host, saved as `combat`. Shot by a friend: down, revivable by anybody, cannot be hit again. Missions count neither the hit nor the death; the law already ignored outlaws hurting each other; a mission fails only when nobody of it can stand.) Slice engineer, BCUI and BCOnline: friends can shoot each other now, on by default. Please give the host a switch in the game settings (`IBCCombatWorldInterface::SetFriendlyFire`), saved with the game, and make sure that being shot by a friend ends in being down and revivable, that no mission counts it as murder of a civilian, and that a friend's death never locks a mission.
+
+## Booking, for the engineer of the Legend
+- [ ] `BCLawBooking.cpp` calls `IBCWordInterface::Book` once per arrest and reads `OfficeAt`, `OfficeNames` and `GetFile` for the question and the cell. All of it does nothing while the component is missing. Please give `FBCWordNote::Who` and `Place` for reports; the question is made of them.
+- [ ] What was taken lies as a sack in the station (`FBCBagContents::Source` = the station). If the record should follow it, listen to `BC.Event.Interaction.BagTaken` with that name.

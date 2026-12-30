@@ -16,7 +16,9 @@ class UBCEconomyStateComponent;
 class UBCRobberySubsystem;
 class UBCWalletComponent;
 struct FBCCounterSession;
+struct FBCDatedEvent;
 struct FBCHideout;
+struct FBCItemDef;
 struct FBCTakeProfile;
 struct FBCTrade;
 
@@ -78,6 +80,10 @@ public:
 	bool IsPlaceOpen(const FBCPlace& Place) const;
 	/** Price factor of a place for this player. */
 	float GetPriceFactor(const FBCPlace& Place, const APawn* By) const;
+	/** What the season, the weather and Washington do to the price of this at this place today. Item may be null for services. */
+	float GetEventFactor(const FBCPlace& Place, const FBCItemDef* Item) const;
+	/** Factor on what they pay here today; 0 when they no longer take this. */
+	float GetBuyFactor(const FBCPlace& Place, FName Item) const;
 	bool IsHideout(FName Place) const;
 	/** 0 Sunday to 6. */
 	int32 GetWeekday() const;
@@ -154,6 +160,10 @@ private:
 	/** Nobody is at home. They take what they find. */
 	void SearchHideout(FName Place);
 	void TellEverybody(const FString& Text, bool bUrgent) const;
+	/** Is it that time, and does it count at this place? bOther: only its weather is missing. */
+	bool IsEventOn(const FBCDatedEvent& Event, const FBCPlace& Place, bool& bOther) const;
+	/** Piano, telephone. */
+	bool UseHouse(UBCWalletComponent& Wallet, const FBCPlace& Place, APawn* By, FName What, FString& OutText);
 
 	// Prompts
 	void AddMarkOptions(const FBCMark& Mark, const FBCPlace& Place, const APawn* By, TArray<FBCInteractOption>& Out) const;
@@ -208,4 +218,11 @@ private:
 	/** The hideout they are on the way to, and the world time at which they are there. */
 	FName RaidPlace;
 	double RaidAt = 0.0;
+	/** Whoever went out by the back, and until when nobody has seen it. */
+	TArray<TWeakObjectPtr<const APlayerState>> OutBack;
+	double OutBackUntil = 0.0;
+	/** Cents given to each cause so far. */
+	TMap<FName, int32> Given;
+	/** The day on which somebody last played in each house. */
+	TMap<FName, int32> Played;
 };

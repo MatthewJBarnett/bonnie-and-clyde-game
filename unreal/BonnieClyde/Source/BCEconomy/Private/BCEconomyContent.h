@@ -39,6 +39,8 @@ struct FBCEconomyContent
 	TArray<FBCHideout> Hideouts;
 	TArray<FBCUpgrade> Upgrades;
 	TArray<FBCRecipe> Recipes;
+	TArray<FBCDatedEvent> Events;
+	TArray<FBCCause> Causes;
 	TArray<FBCOutfitOffer> Outfits;
 	/** Buildings without a record of their own use that of another. */
 	TMap<FName, FName> Alias;

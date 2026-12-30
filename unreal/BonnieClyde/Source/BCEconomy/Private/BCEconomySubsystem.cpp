@@ -17,7 +17,10 @@
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCBuildingInterface.h"
+#include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCMinigamesInterface.h"
@@ -220,6 +223,14 @@ bool UBCEconomySubsystem::IsPlaceOpen(const FBCPlace& Place) const
 	{
 		return false;
 	}
+	for (const FBCDatedEvent& Event : BCEconomyTables::GetEvents(this))
+	{
+		bool bOther = false;
+		if (Event.Closes.Contains(Place.Use) && IsEventOn(Event, Place, bOther))
+		{
+			return false;
+		}
+	}
 	const FBCTrade* Trade = BCEconomyTables::FindTrade(this, Place);
 	if (Trade && (Trade->ClosedDays & (1 << GetWeekday())))
 	{
@@ -315,6 +326,149 @@ float UBCEconomySubsystem::GetPriceFactor(const FBCPlace& Place, const APawn* By
 	const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
 	const float Town = Life && !Place.LocationId.IsNone() ? Life->GetPriceFactor(Place.LocationId) : 1.f;
 	return FMath::Clamp(Town * UBCEconomySettings::Get().PriceScale * Style(By, TEXT("prices")), 0.2f, 5.f);
+}
+
+bool UBCEconomySubsystem::IsEventOn(const FBCDatedEvent& Event, const FBCPlace& Place, bool& bOther) const
+{
+	bOther = false;
+	const ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();
+	if (!Game || (Event.Places.Num() > 0 && !Event.Places.Contains(Place.Id)) || Event.Except.Contains(Place.Id))
+	{
+		return false;
+	}
+	if (Event.Regions.Num() > 0 || Event.ExceptRegions.Num() > 0)
+	{
+		const IBCLawInterface* Law = IBCLawInterface::Get(this);
+		const FName Region = Law ? Law->GetRegion(Place.Transform.GetLocation()) : FName();
+		if ((Event.Regions.Num() > 0 && !Event.Regions.Contains(Region)) || Event.ExceptRegions.Contains(Region))
+		{
+			return false;
+		}
+	}
+	FString Word = Event.From;
+	if (Word.RemoveFromStart(TEXT("weather:")))
+	{
+		const IBCEnvironmentInterface* Sky = IBCEnvironmentInterface::Get(this);
+		const EBCWeather Kind = Sky ? Sky->SampleWeather(Place.Transform.GetLocation()).Kind : EBCWeather::Clear;
+		const bool bThere = Word == TEXT("rain") ? Kind == EBCWeather::Rain || Kind == EBCWeather::Storm : Word == TEXT("duststorm") && Kind == EBCWeather::DustStorm;
+		bOther = !bThere;
+		return bThere;
+	}
+	if (Word.RemoveFromStart(TEXT("weekday:")))
+	{
+		return FCString::Atoi(*Word) == GetWeekday();
+	}
+	const FDateTime Date = Game->GetDate();
+	const FString Day = FString::Printf(TEXT("%02d-%02d"), Date.GetMonth(), Date.GetDay());
+	if (Word.Len() == 5)
+	{
+		// Every year, perhaps over New Year.
+		const bool bAfter = Day.Compare(Word) >= 0;
+		const bool bBefore = Event.Until.IsEmpty() || Day.Compare(Event.Until) <= 0;
+		return Event.Until.IsEmpty() || Word.Compare(Event.Until) <= 0 ? bAfter && bBefore : bAfter || bBefore;
+	}
+	const FString Today = FString::Printf(TEXT("%04d-"), Date.GetYear()) + Day;
+	return !Word.IsEmpty() && Today.Compare(Word) >= 0 && (Event.Until.IsEmpty() || Today.Compare(Event.Until) <= 0);
+}
+
+float UBCEconomySubsystem::GetEventFactor(const FBCPlace& Place, const FBCItemDef* Item) const
+{
+	float Factor = 1.f;
+	for (const FBCDatedEvent& Event : BCEconomyTables::GetEvents(this))
+	{
+		bool bOther = false;
+		const bool bOn = (Event.Price.Num() > 0 || Event.Otherwise.Num() > 0) && IsEventOn(Event, Place, bOther);
+		if (!bOn && !bOther)
+		{
+			continue;
+		}
+		for (const TPair<FName, float>& Pair : bOn ? Event.Price : Event.Otherwise)
+		{
+			if (Pair.Key == TEXT("all") || (Item && (Pair.Key == Item->Id || Pair.Key == Item->KindName || Item->Tags.Contains(Pair.Key))))
+			{
+				Factor *= Pair.Value;
+			}
+		}
+	}
+	return FMath::Clamp(Factor, 0.4f, 2.5f);
+}
+
+float UBCEconomySubsystem::GetBuyFactor(const FBCPlace& Place, FName Item) const
+{
+	float Factor = 1.f;
+	for (const FBCDatedEvent& Event : BCEconomyTables::GetEvents(this))
+	{
+		bool bOther = false;
+		const TArray<FName>* Refused = Event.Refuses.Find(Item);
+		if ((Event.BuyCash == 1.f && !Refused) || !IsEventOn(Event, Place, bOther))
+		{
+			continue;
+		}
+		if (Refused && Refused->Contains(Place.Use))
+		{
+			return 0.f;
+		}
+		Factor *= Event.BuyCash;
+	}
+	return Factor;
+}
+
+bool UBCEconomySubsystem::UseHouse(UBCWalletComponent& Wallet, const FBCPlace& Place, APawn* By, FName What, FString& OutText)
+{
+	const FBCSafehouse* House = GetState()->FindSafehouse(Place.Id);
+	if (!House)
+	{
+		return false;
+	}
+	if (What == TEXT("piano") && (House->Upgrades & BCHideoutBits::Piano))
+	{
+		// Everybody in the room is better for it, once a day.
+		if (IBCAudioWorldInterface* Sounds = IBCAudioWorldInterface::Get(this))
+		{
+			Sounds->StartWorldSound(FName(*(TEXT("piano_") + Place.Id.ToString())), TEXT("mus_romance"), By->GetActorLocation(), nullptr, 75.f, 0.8f);
+		}
+		OutText = TEXT("Two keys stick. Nobody minds");
+		int32& Last = Played.FindOrAdd(Place.Id, -1);
+		if (Last != GetToday())
+		{
+			Last = GetToday();
+			for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
+			{
+				APawn* Person = PersonOf(Player);
+				IBCCombatantInterface* Combatant = Person && Place.Contains(Person->GetActorLocation(), 100.f) ? IBCCombatantInterface::Get(Person) : nullptr;
+				if (Combatant)
+				{
+					Combatant->Heal(25.f);
+				}
+			}
+		}
+		return true;
+	}
+	if (What == TEXT("telephone") && (House->Upgrades & BCHideoutBits::Telephone))
+	{
+		// "Red beans" is all right to eat. The family reads you what came over the wireless about you, and nothing it cannot know.
+		if (!Wallet.GetPlayer()->AddMoney(-5))
+		{
+			OutText = TEXT("You do not have a nickel");
+			return false;
+		}
+		const IBCLawPlayerInterface* File = IBCLawPlayerInterface::Get(Wallet.GetPlayer());
+		const FBCLawBulletin* Told = File ? &File->GetBulletin() : nullptr;
+		if (Told && Told->Cars.Num() > 0 && !Told->Cars[0].Plate.IsNone())
+		{
+			OutText = FString::Printf(TEXT("\"No beans today.\" They read out the plate %s on the wireless"), *Told->Cars[0].Plate.ToString());
+		}
+		else if (Told && Told->bFace)
+		{
+			OutText = TEXT("\"No beans today.\" They have a description of you");
+		}
+		else
+		{
+			OutText = TEXT("\"Red beans on the stove.\" Nobody has asked for you");
+		}
+		return true;
+	}
+	return false;
 }
 
 bool UBCEconomySubsystem::IsHideout(FName Place) const
@@ -778,7 +932,7 @@ void UBCEconomySubsystem::PlanRaid()
 	for (const FBCSafehouse& House : GetState()->GetSafehouses())
 	{
 		const FBCHideout* Offer = BCEconomyTables::GetHideouts(this).FindByPredicate([&House](const FBCHideout& Other) { return Other.Place == House.Place; });
-		const float Chance = (Offer ? Offer->Raid : 0.1f) / 7.f * (0.4f + 0.4f * FMath::Min(Heat, 5.f));
+		const float Chance = FMath::Max(0.01f, (Offer ? Offer->Raid : 0.1f) - ((House.Upgrades & BCHideoutBits::Curtains) ? 0.05f : 0.f)) / 7.f * (0.4f + 0.4f * FMath::Min(Heat, 5.f));
 		if (Random.FRand() >= Chance)
 		{
 			continue;
@@ -801,6 +955,20 @@ void UBCEconomySubsystem::PlanRaid()
 
 void UBCEconomySubsystem::TickRaid()
 {
+	if (OutBack.Num() > 0 && GetWorld()->GetTimeSeconds() > OutBackUntil)
+	{
+		if (IBCLawInterface* Law = IBCLawInterface::Get(this))
+		{
+			for (const TWeakObjectPtr<const APlayerState>& Player : OutBack)
+			{
+				if (Player.IsValid())
+				{
+					Law->SetSuppressed(TEXT("backdoor"), false, Player.Get());
+				}
+			}
+		}
+		OutBack.Reset();
+	}
 	if (RaidPlace.IsNone() || GetWorld()->GetTimeSeconds() < RaidAt)
 	{
 		return;
@@ -823,6 +991,22 @@ void UBCEconomySubsystem::TickRaid()
 			if (IBCLawInterface* Law = IBCLawInterface::Get(this))
 			{
 				Law->SpawnPolice(TEXT("deputy"), Door, 2);
+				const FBCSafehouse* House = GetState()->FindSafehouse(Name);
+				if (House && (House->Upgrades & BCHideoutBits::BackDoor) && OutBack.IsEmpty())
+				{
+					// A window, a plank and a path through the trees: twelve seconds in which nobody has seen who was inside.
+					OutBackUntil = GetWorld()->GetTimeSeconds() + 12.0;
+					for (const APlayerState* Inside : GetWorld()->GetGameState()->PlayerArray)
+					{
+						const APawn* Guest = PersonOf(Inside);
+						if (Guest && Place->Contains(Guest->GetActorLocation(), 200.f))
+						{
+							Law->SetSuppressed(TEXT("backdoor"), true, Inside);
+							OutBack.Add(Inside);
+						}
+					}
+					TellEverybody(TEXT("Out by the back, now! They have not seen you"), true);
+				}
 				TellEverybody(FString::Printf(TEXT("Raid on %s!"), *Place->Name), true);
 			}
 			return;
@@ -2052,10 +2236,29 @@ void UBCEconomySubsystem::WriteTo(FJsonObject& Root) const
 		}
 	}
 	Root.SetArrayField(TEXT("used"), List);
+	const TSharedRef<FJsonObject> Causes = MakeShared<FJsonObject>();
+	for (const TPair<FName, int32>& Pair : Given)
+	{
+		Causes->SetNumberField(Pair.Key.ToString(), Pair.Value);
+	}
+	Root.SetObjectField(TEXT("causes"), Causes);
 }
 
 void UBCEconomySubsystem::ReadFrom(const FJsonObject& Root)
 {
+	Given.Reset();
+	const TSharedPtr<FJsonObject>* Causes = nullptr;
+	if (Root.TryGetObjectField(TEXT("causes"), Causes))
+	{
+		for (const auto& Pair : (*Causes)->Values)
+		{
+			double Cents = 0.0;
+			if (Pair.Value.IsValid() && Pair.Value->TryGetNumber(Cents))
+			{
+				Given.Add(FName(*FString(*Pair.Key)), static_cast<int32>(FMath::Clamp(Cents, 0.0, 1.0e9)));
+			}
+		}
+	}
 	Stashes.Reset();
 	ForEachObject(Root, TEXT("stashes"), [this](const FJsonObject& Entry)
 	{

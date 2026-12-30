@@ -495,3 +495,23 @@ As the first in line, all three columns after 15 s are finding 1 instead.
 - `UBCMinigameServiceComponent` implements four interfaces now; `ForEachSaveable` in `BCWorldSave.cpp` finds it on the game state.
 - Finding 2: `EnterSeat` directly after `ClearSeat` for somebody who already has a seat in the same car. It returns early only when the seat is identical.
 - Finding 8: `PlayLocal` on the owner while a server clip still runs.
+
+# Third round: everything new since the reviews, read for six players
+Read, not run. Modules: BCMissions, BCEconomy, BCInteraction, BCUI, BCOnline, BCMinigames, and custody in BCLaw.
+
+| # | Found | Now |
+|---|---|---|
+| 1 | A mission robbery started again after a change of host: drawers full and the old sacks still there, money twice | the job number of a mission's robbery is saved |
+| 2 | A running robbery was lost with the host | saved and resumed; the crew has a minute to be there |
+| 3 | Sacks that dropped at the arrest were taken by whoever stood there | the search moves them to the station in the same call |
+| 4 | Guns taken at an arrest inside a mission would exist twice after a retry | not taken there |
+| 5 | Somebody who dropped out while hidden by the back door would never be hunted again | taken back when they return |
+| 6 | Hits on friends improved the accuracy on the result page, and shooting a friend outside of the mission counted as a kill | neither counts |
+| 7 | Late: a robbery's first drawer had no name for a guest who joined | `Till` is in the replicated view |
+
+**Joining late** needs nothing new: radio (`OnAir`), jail, doors, robbery, question and markers are properties. **Drops**: the clock of a sentence and of the booking stands still; a vote nobody else gave runs out; a car set across the road is an ordinary car.
+
+**Bandwidth, estimates**: radio 6 entries of about 20 bytes, each once a minute or so. Jail, to the prisoner only: a line of text at each step, then under 40 bytes a second while the lock is worked. Friendly fire one bit. Robbery view as before. Nothing sends every frame.
+
+**Left open**: with six in one town and three robberies at once the view array is compared five times a second on the host, unmeasured. A cell's camera shows what is loaded around the prisoner, which is the same station.
+

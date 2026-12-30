@@ -1,6 +1,7 @@
 #include "BCCharacterTools.h"
 
 #include "Engine/SkeletalMesh.h"
+#include "Engine/SkinnedAssetCommon.h"
 #include "UObject/UnrealType.h"
 
 bool UBCCharacterTools::SetLodSteps(USkeletalMesh* Mesh, const TArray<float>& Shares, const TArray<float>& ScreenSizes)

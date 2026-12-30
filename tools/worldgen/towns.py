@@ -157,10 +157,11 @@ def level(H, net, rail, L, log):
         for i in k: v = B[i] - A[i]; t = np.clip(((x - A[i, 0]) * v[0] + (z - A[i, 1]) * v[1]) / max(1e-6, v @ v), 0, 1); out &= np.hypot(x - A[i, 0] - v[0] * t, z - A[i, 1] - v[1] * t) > W[i]
         return out
     for l in L.lots:
-        if l['kind'] in ('quarry', 'cave', 'lake', 'camp', 'docks') and l['town'] == 'country': continue
+        if l['kind'] in ('cave', 'lake'): continue
+        rough = l['kind'] in ('quarry', 'camp', 'docks') and l['town'] == 'country'      # keeps its hollows and its shore, but no soil above the floors
         r = np.hypot(l['w'], l['d']) / 2 + 3; i0, i1 = max(0, int(l['z'] - r + geo.HALF)), min(geo.N, int(l['z'] + r + geo.HALF) + 2); j0, j1 = max(0, int(l['x'] - r + geo.HALF)), min(geo.N, int(l['x'] + r + geo.HALF) + 2)
         z, x = np.mgrid[i0:i1, j0:j1].astype(float) - geo.HALF; f = np.cos(l['a']), np.sin(l['a']); out = np.maximum(np.abs((x - l['x']) * f[0] + (z - l['z']) * f[1]) - l['d'] / 2, np.abs(-(x - l['x']) * f[1] + (z - l['z']) * f[0]) - l['w'] / 2)
         ring = l['town'] != 'country' and (l.get('location') or l['zone'] in ('commercial', 'warehouse', 'civic')); m = np.nonzero(out < (1.43 if ring else 0)); ok = free(x[m], z[m], (l['x'], l['z']), r); q = m[0][ok] + i0, m[1][ok] + j0; o = out[m][ok]; y = l['y'] - .03; own = o < 0; k = q[0][own], q[1][own]
-        g = np.clip(H[k], y - .6 * np.clip(1. + o[own], 0, 1), y).astype(H.dtype); by = float(np.abs(g - H[k]).max(initial=0)); far += [(round(by, 1), l['id'])] if by > 1.5 else []; H[k] = g; low.append((q[0], q[1], y))
+        g = np.clip(H[k], y - (3. if rough else 0.) - .6 * np.clip(1. + o[own], 0, 1), y).astype(H.dtype); by = float(np.abs(g - H[k]).max(initial=0)); far += [(round(by, 1), l['id'])] if by > 1.5 else []; H[k] = g; low.append((q[0], q[1], y))
     for i, j, y in low: H[i, j] = np.minimum(H[i, j], np.float32(y))
     log('lots levelled again, most: %s' % sorted(far, reverse=True)[:12])

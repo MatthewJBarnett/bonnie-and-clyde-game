@@ -638,27 +638,52 @@ def profile(name, albedo, distance, tint):
     return p
 
 
-def skin():
-    """Faces and hands. Textures and Tint as in characters.py; the numbers of the object are those of UBCAppearanceComponent."""
-    p = profile('SP_BC_Skin', (.91, .55, .43), 1.2, (1., .37, .2))
-    g = Graph('Skin', subsurface_profile=p)
+def body_space(g):
+    """A person at rest: place in centimetres with its derivatives, and three wounds. PreSkinnedPosition is known per vertex only, so an interpolator carries it."""
     g.person = True
-    uv = g.uv()
-    wounds = {}
+    rest = g.one('VertexInterpolator', g.node('PreSkinnedPosition'))
+    out = dict(Rest=rest, RestX=g.one('DDX', rest), RestY=g.one('DDY', rest))
     for i in range(3):
         w = g.vector(f'Wound{i}', (0, 0, 0, 0), 'Per object')
         g.set(w, use_custom_primitive_data=True, primitive_data_index=4 + 4 * i)
-        wounds[f'Wound{i}'] = g.append(w, (w, 'A'))
+        out[f'Wound{i}'] = g.append(w, (w, 'A'))
+    return out
+
+
+def skin():
+    """Faces and hands. The numbers of the object are those of UBCAppearanceComponent. Eyes says where the face is, see face_place(); without it there are no zones and lines."""
+    p = profile('SP_BC_Skin', (.91, .55, .43), 1.2, (1., .37, .2))
+    g = Graph('Skin', subsurface_profile=p)
+    rest = body_space(g)
+    uv = g.uv()
     bc = g.sample('BaseColor', 'White', 'color', uv)
     orm = g.sample('ORM', 'DefaultORM', 'masks', uv)
     n = scaled_normal(g, g.sample('Normal', 'FlatN', 'normal', uv))
+    eyes = g.vector('Eyes', (0, 0, 0, 0), 'Face')
     k = g.code('Skin', Tex=bc, Tint=g.vector('Tint'), RoughIn=g.one('Saturate', g.math('Multiply', (orm, 'G'), g.scalar('RoughnessScale', 1.))), AO=(orm, 'R'), N=n, UV=uv, UVX=g.one('DDX', uv), UVY=g.one('DDY', uv),
-               PoresN=g.texture('PoresNormal', 'SkinN', 'normal', 'Shared'), Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), PoreTile=g.scalar('PoreTiling', 14., 'Skin'), PoreDepth=g.scalar('PoreDepth', .45, 'Skin'),
-               Pallor=g.data('Pallor'), Rest=g.one('VertexInterpolator', g.node('PreSkinnedPosition')), **wounds, Sweat=g.scalar('Sweat', .35, 'Skin'), Dirt=g.math('Add', g.data('Dirt'), g.scalar('SkinDirt', .08, 'Skin')), Blood=g.data('Blood'), Wetness=g.data('Soaked'), DirtColor=g.world('DustColor'), Distance=g.node('PixelDepth'))
+               PoresN=g.texture('PoresNormal', 'SkinN', 'normal', 'Shared'), Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), PoreTile=g.scalar('PoreTiling', 14., 'Skin'), PoreDepth=g.scalar('PoreDepth', .45, 'Skin'), **rest,
+               Eyes=g.append(eyes, (eyes, 'A')), Zones=g.scalar('Zones', .6, 'Face'), Age=g.scalar('Age', .4, 'Face'), Beard=g.scalar('Beard', 0., 'Face'), LipCalm=g.scalar('LipCalm', .6, 'Face'), Fuzz=g.scalar('PeachFuzz', .14, 'Skin'),
+               Pallor=g.data('Pallor'), Sweat=g.scalar('Sweat', .35, 'Skin'), Dirt=g.math('Add', g.data('Dirt'), g.scalar('SkinDirt', .02, 'Skin')), Blood=g.data('Blood'), Wetness=g.data('Soaked'), DirtColor=g.world('DustColor'), Distance=g.node('PixelDepth'))
     slab = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_DIFFUSION, subsurface_profile=p),
                        DiffuseAlbedo=k, F0=(k, 'OutF0'), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SecondRoughness=(k, 'OutRough2'), SecondRoughnessWeight=g.scalar('Oil', .4, 'Skin'),
-                       SSSMFPScale=g.scalar('Translucence', 1., 'Skin'), FuzzAmount=g.scalar('PeachFuzz', .06, 'Skin'), FuzzColor=g.constant((.6, .5, .42)), FuzzRoughness=g.constant(.6))
+                       SSSMFPScale=g.math('Multiply', (k, 'OutThin'), g.scalar('Translucence', 1., 'Skin')), FuzzAmount=(k, 'OutFuzz'), FuzzColor=g.math('Multiply', k, 1.35), FuzzRoughness=g.constant(.55))
     g.finish(slab, ao=(k, 'OutAO'), usage=('SKELETAL_MESH', 'MORPH_TARGETS'))
+
+
+def garment():
+    """What people wear. Cloth stays the master for curtains, awnings and everything else that nobody has on."""
+    g = Graph('Garment', two_sided=True)
+    rest = body_space(g)
+    uv = g.uv()
+    bc = g.sample('BaseColor', 'White', 'color', uv)
+    orm = g.sample('ORM', 'DefaultORM', 'masks', uv)
+    n = scaled_normal(g, g.sample('Normal', 'FlatN', 'normal', uv))
+    up = g.one('ComponentMask', g.one('VertexInterpolator', g.node('PreSkinnedNormal')), r=False, g=False, b=True, a=False)
+    k = g.code('Garment', Tex=bc, Tint=g.vector('Tint'), RoughIn=(orm, 'G'), AO=(orm, 'R'), N=n, UV=uv, UVX=g.one('DDX', uv), UVY=g.one('DDY', uv), Weave=g.texture('Weave', 'Weave', 'masks', 'Shared'), WeaveN=g.texture('WeaveNormal', 'WeaveN', 'normal', 'Shared'),
+               Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Threads=g.scalar('Threads', 900., 'Cloth'), WeaveDepth=g.scalar('WeaveDepth', .3, 'Cloth'), Fuzz=g.scalar('Fuzz', .3, 'Cloth'), Distance=g.node('PixelDepth'), **rest, RestUp=up,
+               Dirt=g.data('Dirt'), Blood=g.data('Blood'), Wetness=g.data('Soaked'), DirtColor=g.world('DustColor'))
+    slab = g.substrate('SlabBSDF', DiffuseAlbedo=k, F0=(k, 'OutF0'), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), FuzzAmount=(k, 'OutFuzz'), FuzzColor=g.math('Multiply', k, g.scalar('FuzzBrightness', 1.5, 'Cloth')), FuzzRoughness=g.scalar('FuzzRoughness', .55, 'Cloth'))
+    g.finish(slab, ao=(k, 'OutAO'), usage=('SKELETAL_MESH', 'MORPH_TARGETS', 'CLOTHING'))
 
 
 def eye():
@@ -667,7 +692,7 @@ def eye():
     uv = g.uv(None)
     view = g.one('Transform', g.node('CameraVectorWS'), transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_TANGENT)
     k = g.code('Eye', Tex=g.texture('BaseColor', 'White', 'color'), UV=uv, UVX=g.one('DDX', uv), UVY=g.one('DDY', uv), ViewT=view, IrisRadius=g.scalar('IrisRadius', .16, 'Eye'), IrisDepth=g.scalar('IrisDepth', .05, 'Eye'),
-               PupilScale=g.scalar('PupilScale', 1., 'Eye'), Limbus=g.scalar('Limbus', .12, 'Eye'), IrisTint=g.vector('IrisTint', (1, 1, 1), 'Eye'), ScleraTint=g.vector('ScleraTint', (.86, .8, .76), 'Eye'), LidShade=g.scalar('LidShade', .5, 'Eye'))
+               PupilScale=g.scalar('PupilScale', 1., 'Eye'), Limbus=g.scalar('Limbus', .12, 'Eye'), IrisTint=g.vector('IrisTint', (1, 1, 1), 'Eye'), ScleraTint=g.vector('ScleraTint', (.86, .8, .76), 'Eye'), LidShade=g.scalar('LidShade', .5, 'Eye'), TearLine=g.scalar('TearLine', .8, 'Eye'), TearAt=g.scalar('TearAt', .95, 'Eye'))
     slab = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_DIFFUSION, subsurface_profile=p),
                        DiffuseAlbedo=k, F0=(k, 'OutF0'), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SSSMFPScale=g.math('Subtract', 1., (k, 'OutIris')))
     g.finish(slab, usage=('SKELETAL_MESH', 'MORPH_TARGETS'))
@@ -678,12 +703,13 @@ def hair_cards():
     uv = g.uv()
     bc = g.sample('BaseColor', 'White', 'color', uv)
     orm = g.sample('ORM', 'DefaultORM', 'masks', uv)
-    tint = g.math('Multiply', bc, g.vector('Tint'))
-    random = g.math('Add', .82, g.math('Multiply', (g.sample('Strands', 'Masks2', 'masks', uv, 'Shared'), 'G'), .36))
-    base = g.math('Multiply', g.math('Multiply', tint, random), g.math('Add', .35, g.math('Multiply', (orm, 'R'), .65)))
-    slab = g.substrate('HairBSDF', optional=('Backlit', 'Tangent'), BaseColor=base, Scatter=g.scalar('Scatter', .35, 'Hair'), Specular=g.scalar('Shine', .5, 'Hair'),
-                       Roughness=g.one('Saturate', g.math('Multiply', (orm, 'G'), g.scalar('RoughnessScale', .75))), Backlit=g.scalar('Backlit', .6, 'Hair'), Tangent=g.vector('StrandDirection', (0, 1, 0), 'Hair'))
-    g.finish(slab, mask=g.math('Multiply', (bc, 'A'), g.scalar('Density', 1.15, 'Hair')), usage=('SKELETAL_MESH', 'MORPH_TARGETS', 'STATIC_MESH', 'HAIR_STRANDS'))
+    names = [str(x) for x in MEL.get_material_expression_output_names(bc)]
+    k = g.code('Strand', Tex=(bc, 'RGBA') if 'RGBA' in names else g.append(bc, (bc, 'A')), Tint=g.vector('Tint'), UV=uv, UVX=g.one('DDX', uv), UVY=g.one('DDY', uv), Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'),
+               Strips=g.scalar('Strips', 1., 'Hair'), Hairs=g.scalar('Hairs', 7., 'Hair'), RootAt=g.scalar('RootAt', 1., 'Hair'), RootFade=g.scalar('RootFade', .12, 'Hair'), Density=g.scalar('Density', 1.15, 'Hair'))
+    base = g.math('Multiply', k, g.math('Add', .35, g.math('Multiply', (orm, 'R'), .65)))
+    slab = g.substrate('HairBSDF', optional=('Backlit', 'Tangent'), BaseColor=base, Scatter=g.one('Saturate', g.math('Multiply', (k, 'OutScatter'), g.scalar('Scatter', .45, 'Hair'))), Specular=g.scalar('Shine', .5, 'Hair'),
+                       Roughness=g.one('Saturate', g.math('Multiply', (k, 'OutRough'), g.math('Multiply', (orm, 'G'), g.scalar('RoughnessScale', .75)))), Backlit=g.scalar('Backlit', .8, 'Hair'), Tangent=g.vector('StrandDirection', (0, 1, 0), 'Hair'))
+    g.finish(slab, mask=(k, 'OutAlpha'), usage=('SKELETAL_MESH', 'MORPH_TARGETS', 'STATIC_MESH', 'HAIR_STRANDS'))
 
 
 def hair_strands():
@@ -814,6 +840,67 @@ def sign_page(page, color_texture, orm_texture=None, painted=False, wear=None, t
                     scalars={'Wear': wear if wear is not None else .55 if painted else .35, 'PageTexels': texels}, phys='Brick' if painted else 'Metal')
 
 
+def face_place(files):
+    """Where the face is on the resting body: x, y, z between the pupils and half their distance, in Unreal centimetres, from the bones eye_l and eye_r of a person's GLB files.
+    None when they are not there or not where eyes can be."""
+    for file in [files] if isinstance(files, str) else files:
+        try:
+            with open(file, 'rb') as f:
+                size = int.from_bytes(f.read(20)[12:16], 'little')
+                nodes = json.loads(f.read(size)).get('nodes', [])
+        except (OSError, ValueError):
+            continue
+        above = {c: i for i, n in enumerate(nodes) for c in n.get('children', ())}
+
+        def move(node, p):
+            if 'matrix' in node:
+                m = node['matrix']
+                return [m[r] * p[0] + m[4 + r] * p[1] + m[8 + r] * p[2] + m[12 + r] for r in range(3)]
+            p = [a * b for a, b in zip(p, node.get('scale', (1, 1, 1)))]
+            x, y, z, w = node.get('rotation', (0, 0, 0, 1))
+            t = [2 * (y * p[2] - z * p[1]), 2 * (z * p[0] - x * p[2]), 2 * (x * p[1] - y * p[0])]
+            p = [p[0] + w * t[0] + y * t[2] - z * t[1], p[1] + w * t[1] + z * t[0] - x * t[2], p[2] + w * t[2] + x * t[1] - y * t[0]]
+            return [a + b for a, b in zip(p, node.get('translation', (0, 0, 0)))]
+        found = {}
+        for i, node in enumerate(nodes):
+            if node.get('name') in ('eye_l', 'eye_r') and 'mesh' not in node:
+                p, at = [0., 0., 0.], i
+                while at is not None:
+                    p, at = move(nodes[at], p), above.get(at)
+                # glTF is Y up with the face towards +Z; the importer makes Z up with the face towards +Y.
+                found[node['name']] = (p[0] * 100, p[2] * 100, p[1] * 100)
+        if len(found) == 2:
+            a, b = found.values()
+            half = abs(a[0] - b[0]) / 2
+            if 2. < half < 4.5 and 80 < a[2] < 215:
+                return ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, half)
+    return None
+
+
+def person(kind, path, textures, colour=None, files=(), cast=False, name='', **more):
+    """The material of one part of a person, for characters.py. kind: skin, eye, hair, cloth. name: the material's own name, which tells brows and lashes from hair, beards and wool from silk.
+    files: the person's GLB files. cast: made by assets-src/cast, whose hair and eyes are laid out differently from those of assets-src/characters. more: scalars that win."""
+    word, scalars, vectors = name.lower(), {}, {}
+    if colour:
+        vectors['Tint'] = (colour.r, colour.g, colour.b) if hasattr(colour, 'r') else colour
+    if kind == 'skin':
+        at = face_place(files)
+        if at and ('body' not in word or 'head' in word):
+            vectors['Eyes'] = at
+    elif kind == 'eye':
+        textures = {k: v for k, v in textures.items() if k == 'BaseColor'}
+        vectors, scalars = {}, {'IrisRadius': .145 if cast else .16}
+    elif kind == 'hair':
+        textures = {k: v for k, v in textures.items() if k != 'Normal'}
+        fine = any(w in word for w in ('brow', 'lash', 'lip', 'moustache', 'stubble'))
+        # Brows and lashes are single hairs already.
+        scalars = dict(Strips=1. if cast or fine else 8., Hairs=1. if fine else 7., RootAt=1. if cast else 0., RootFade=0. if fine else .12, Density=1. if fine else 1.15)
+    elif kind == 'cloth':
+        scalars = dict(Fuzz=.05, FuzzRoughness=.4) if any(w in word for w in ('silk', 'tie', 'band', 'ribbon')) else dict(Fuzz=.5) if any(w in word for w in ('felt', 'wool', 'fur', 'coat', 'jacket')) else {}
+    scalars.update(more)
+    return instance(path, {'skin': 'Skin', 'eye': 'Eye', 'hair': 'HairCards', 'cloth': 'Garment'}[kind], textures=textures, scalars=scalars, vectors=vectors)
+
+
 def describe(name):
     m = master(name)
     for title, names in (('scalars', MEL.get_scalar_parameter_names(m)), ('vectors', MEL.get_vector_parameter_names(m)), ('textures', MEL.get_texture_parameter_names(m)), ('switches', MEL.get_static_switch_parameter_names(m))):
@@ -875,8 +962,8 @@ def table():
 
 
 MASTERS = [surface, lambda: surface('SurfaceMasked', masked=True, two_sided=True), lambda: surface('SurfaceSkinned', skinned=True, two_sided=True), kit, layered_mesh, landscape, car_paint, glass, room_window,
-           cloth, lambda: cloth('ClothMasked', masked=True), skin, eye, hair_cards, hair_strands, foliage, lambda: foliage('FoliageMasked', masked=True), bark, decal, signs, lambda: signs('SignsPainted', masked=True)]
-NAMES = ('Surface', 'SurfaceMasked', 'SurfaceSkinned', 'Kit', 'Layered', 'Landscape', 'CarPaint', 'Glass', 'RoomWindow', 'Cloth', 'ClothMasked', 'Skin', 'Eye', 'HairCards', 'HairStrands', 'Foliage', 'FoliageMasked', 'Bark', 'Decal', 'Signs', 'SignsPainted')
+           cloth, lambda: cloth('ClothMasked', masked=True), skin, garment, eye, hair_cards, hair_strands, foliage, lambda: foliage('FoliageMasked', masked=True), bark, decal, signs, lambda: signs('SignsPainted', masked=True)]
+NAMES = ('Surface', 'SurfaceMasked', 'SurfaceSkinned', 'Kit', 'Layered', 'Landscape', 'CarPaint', 'Glass', 'RoomWindow', 'Cloth', 'ClothMasked', 'Skin', 'Garment', 'Eye', 'HairCards', 'HairStrands', 'Foliage', 'FoliageMasked', 'Bark', 'Decal', 'Signs', 'SignsPainted')
 
 
 def build():

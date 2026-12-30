@@ -32,7 +32,7 @@ rob_store_with|58|{n} and {a} robbed {p} of {m} / {n} went into {p} with {a}, an
 burgled|45|{n} was in and out of {p} by night: {m}
 safe|66|{n} opened the safe at {p} without waking the cat: {m}
 bank|88|{n} and {a} robbed {p} of {m}
-bank_player|90|{n} robbed {p} with {a}. {His} share was {m}
+bank_player|90|{n} was in on {p} with {a}. {His} share was {m}
 beaten|55|{n} had {p} all worked out. {a} had been there first
 beaten_unknown|45|{n} had {p} all worked out. Somebody had been there the day before
 called_off|19|{n} went past {p} twice. Too many hats inside. Not today
@@ -94,6 +94,7 @@ fed|12|{n} took a plate next door
 kindness|68|{a} gave {n} {m} and did not wait to be thanked
 turned|76|Because of that, {n} put the gun in the river
 friend_player|58|{n} told {a} something for nothing
+stood_up|56|{n} waited outside {p} for {a}, in a clean shirt
 proposal|60|{n} asked {a} to come in on a job
 player_tip|52|{a} told {n} about {p}
 robbed_by|60|{a} robbed {p}, where {n} works

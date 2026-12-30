@@ -313,7 +313,7 @@ void UBCEconomyStateComponent::ReadSave(const FString& Text, int32 Version)
 			{
 				FBCSafehouse& House = Safehouses.AddDefaulted_GetRef();
 				House.Place = FName(*Id);
-				House.Upgrades = static_cast<uint8>(Number(*Entry, TEXT("up")));
+				House.Upgrades = static_cast<int32>(FMath::Clamp(Number(*Entry, TEXT("up")), 0.0, 65535.0));
 			}
 		}
 	}

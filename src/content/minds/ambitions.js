@@ -176,7 +176,7 @@ tell You sleep on each other's shoulder, an hour each. First prize would buy a s
 win was still on the floor when the band stopped, after thirty hours
 lose gave the shoes away
 
-content|.3||tally:mended:4 mended
+content|.3|homestead racer flash shopkeeper west watch|tally:mended:4 mended
 say I have what I need. It took some doing.
 tell I got what I was after. Funny thing, you still have to get up in the morning.
 win had nothing {he} wanted that could be bought

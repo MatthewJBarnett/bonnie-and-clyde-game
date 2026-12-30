@@ -28,7 +28,7 @@ export function run(style,{days=DAYS,after=60,ripples=true,seed=7,log}={}){
    if(log)log(now,n,w)}w.news=[]};
  const view=now=>w.P.map((p,i)=>({shut:shut(i,now),price:price(i,now),full:life[i].full}));
  const rob=(i,now,fire)=>{const l=life[i],R=w.P[i],v=R.value*Math.max(.4,now-l.last<1080?.85**l.level:1)*(1+.1*(S.hands-1))*(.7+.6*rnd());l.level=Math.min(3,(now-l.last<720?l.level:0)+1);l.last=now;l.full=now+R.cooldown*24;l.robbed=l.robbed.filter(h=>now-h<240);l.robbed.push(now);
-   l.shut=Math.max(l.shut,now+(S.kill>1?10:5));if(S.kill>1||l.robbed.length>1)l.board=Math.max(l.board,now+14);if(l.robbed.length>=3&&!R.bank)l.shut=l.board=now+336;l.guard=now+120;out.income+=v;out.robs++;w.deed({kind:R.bank?'bank':'rob',area:w.p[i].area,place:i,house:-1,cents:v*100,hour:now})};
+   l.shut=Math.max(l.shut,now+(S.kill>1?10:5));if(S.kill>1||l.robbed.length>1)l.board=Math.max(l.board,now+14);if(l.robbed.length>=3&&!R.bank)l.shut=l.board=now+336;l.guard=now+120;out.income+=v;out.robs++;w.deed({kind:R.bank?'bank':'rob',area:w.p[i].area,place:i,house:-1,cents:Math.round(v*100),hour:now})};
  for(let day=0;day<days+after;day++){const calm=day>=days;
   for(let hour=0;hour<24;hour++){const now=(day+200)*24+hour,awake=hour>=7;
    if(ripples&&hour===4){w.day(now);drain(now)}
@@ -41,7 +41,7 @@ export function run(style,{days=DAYS,after=60,ripples=true,seed=7,log}={}){
         if(ripples)w.died(v.id,now,a,left);if(v.work>=0){life[v.work].shut=Math.max(life[v.work].shut,now+60);}w.deed({kind:'kill',named:true,keeper:v.work>=0,area:a,place:v.work,house:-1,cents:0,hour:now})}}
       for(let k=part(S.crowd*share);k>0;k--){out.killed++;w.deed({kind:'kill',area:a,place:-1,house:-1,cents:0,hour:now})}
       for(let k=part(S.fire*share);k>0;k--){const i=mine[Math.floor(rnd()*mine.length)];life[i].burnt=now+504;w.deed({kind:'fire',area:a,place:i,house:-1,cents:0,hour:now})}
-      for(const [k,cents,item] of [['mug',600],['car',0],['gift',500],['food',250,'food'],['coat',700,'wear'],['free',0],['books',0]])for(let q=part(S[k]*share);q>0;q--){const bank=mine.find(i=>w.P[i].bank);if(k==='books'&&bank===undefined)continue;w.deed({kind:item?'gift':k,area:a,place:k==='books'?bank:-1,house:-1,cents:cents*(1+rnd()*2),hour:now,item})}}}
+      for(const [k,cents,item] of [['mug',600],['car',0],['gift',500],['food',250,'food'],['coat',700,'wear'],['free',0],['books',0]])for(let q=part(S[k]*share);q>0;q--){const bank=mine.find(i=>w.P[i].bank);if(k==='books'&&bank===undefined)continue;w.deed({kind:item?'gift':k,area:a,place:k==='books'?bank:-1,house:-1,cents:Math.round(cents*(1+rnd()*2)),hour:now,item})}}}
     if(ripples){if(w.pending>=0&&near[w.pending].includes(where)&&rnd()<.12){const i=w.pending,r=w.R[i],c=w.causes[w.pendingCause];out.met.push({day:day+1,play:Math.round(w.play),id:r.key,kind:r.kind,tone:r.tone,age:Math.round((now-c.hour)/24*10)/10,link:r.link});w.returned(i,now,true,rnd()<S.mend,false)}
      w.choose(now,i=>near[i].includes(where)?300:2000)}
    }
@@ -54,6 +54,22 @@ export function run(style,{days=DAYS,after=60,ripples=true,seed=7,log}={}){
   }}
  const need=m=>m.giver?.resident;out.blocked=MIS.filter(m=>need(m)&&people.some(p=>p.id===need(m)&&!p.alive&&!(ripples&&w.stands.some(s=>s.who===p.id&&s.due<1e8)))).length;out.gone=people.filter(p=>!p.alive).length;out.w=w;return out}
 const avg=a=>a.reduce((x,y)=>x+y,0)/Math.max(1,a.length),pad=(s,n)=>String(s).padEnd(n);
+// --parity=<file> writes every step of three runs, with what came of it, for a C++ program that feeds BCRippleWeb.cpp the same and compares (docs/RIPPLES.md, "Proof")
+export const KIND=['','rob','bank','fire','kill','mug','car','sold','gift','books','free','guard'],WHEN=['never','house','trace','owner','fear','need'];
+export const parity=(style,seed)=>{const L=[],p=(...a)=>L.push(a.join(' ')),w0=new Web(RECORDS,seed),ix=k=>w0.place(k),b=x=>x?1:0;
+ const when=s=>{const[k,a,c]=s.split(':'),i=k==='house'?w0.house(a):k==='trace'?w0.X.findIndex(x=>x.key===a):w0.A.findIndex(x=>x.key===a);return[WHEN.indexOf(k),i,k==='house'?c.split('|').reduce((m,x)=>m|1<<STAGES.indexOf(x),0):0,k==='trace'?c-1:0].join(' ')};
+ for(const k in w0.T)if(typeof w0.T[k]==='number')p('T',k,w0.T[k]);
+ for(const a of w0.A)p('A',a.key,a.minRob,a.places.length,...a.places.map(ix),...['food','fuel','doctor','guns'].flatMap(n=>[a.needs[n].length,...a.needs[n].map(ix)]));
+ w0.P.forEach((r,i)=>p('P',r.key,w0.p[i].area,r.value,b(r.bank),b(r.insured),b(r.payroll)));w0.H.forEach((r,i)=>{const h=w0.h[i];p('H',r.key,h.area,h.work,h.credit,h.bank,b(r.thin))});
+ for(const x of w0.X)p('X',x.key,x.on.length,...x.on.map(o=>{const[k,q]=o.split(':');return KIND.indexOf(k)+' '+(q||'-')}),x.steps.length,...x.steps);
+ for(const r of w0.R)p('R',r.key,r.kind,r.tone,r.link,r.after,when(r.when));for(const n of w0.N)p('N',n.key,n.hours,when(n.when));p('start',seed);
+ const P=Web.prototype,keep={},wrap=(n,f)=>{keep[n]=P[n];let deep=false;P[n]=function(...a){if(this.inside)return keep[n].apply(this,a);f(this,...a);this.inside=true;const had=this.news.length,r=keep[n].apply(this,a);this.inside=false;
+   p('orders'+this.news.slice(had).map(o=>' '+o.what+':'+(o.house??o.place??o.area??o.situation??o.ret)+':'+(o.what==='house'?o.stage:o.what==='owner'?o.owner:'on' in o?b(o.on):0)).join(''));return r}};
+ wrap('deed',(w,d)=>p('act',KIND.indexOf(d.kind),d.area,d.place,d.house,d.cents,d.hour,d.item||'-',b(d.named),b(d.keeper)));wrap('day',(w,n)=>p('day',n));
+ wrap('choose',(w,n,f)=>{p('play',w.play);p('choose',n,...w.R.map((_,i)=>f(i)))});wrap('returned',(w,i,n,m,g,x)=>{p('play',w.play);p('returned',i,n,b(m),b(g),b(x))});wrap('died',(w,q,n,a,l)=>p('died',q,n,a,l));
+ wrap('floors',(w,n,v)=>p('floors',n,...v.flatMap(x=>[b(x.shut),x.price,x.full])));
+ const o=run(style,{seed,days:60,after:30});Object.assign(P,keep);p('end',...o.w.h.map(h=>h.purse),...o.w.p.map(q=>q.cash));return L.join('\n')+'\n'};
+if(arg('parity','')){for(const [i,s] of ['normal','robber','six_worst'].entries())fs.writeFileSync(arg('parity','')+i,parity(s,11+i));process.exit(0)}
 if(process.argv[1]===new URL(import.meta.url).pathname&&!process.argv.includes('--quiet')){let bad=0;
  for(const style in STYLES){if(ONLY&&ONLY!==style)continue;const o=run(style),b=run(style,{ripples:false,after:0}),k={};for(const m of o.met.filter(m=>m.day<=DAYS))k[m.kind]=(k[m.kind]||0)+1;const met=o.met.filter(m=>m.day<=DAYS);
   console.log(`\n== ${style}: ${o.robs} robberies, $${Math.round(o.income)} (without Ripples $${Math.round(b.income)}), ${o.killed} killed, ${o.gone} of 107 residents dead, ${o.owners} new owners, ${o.restored} floors held, ${o.refilled} safes refilled, ${o.news} notices`);

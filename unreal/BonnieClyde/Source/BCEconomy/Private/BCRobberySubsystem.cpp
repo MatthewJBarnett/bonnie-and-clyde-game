@@ -719,12 +719,32 @@ void UBCRobberySubsystem::WriteTo(FJsonObject& Root) const
 		List.Add(MakeShared<FJsonValueObject>(Entry));
 	}
 	Root.SetArrayField(TEXT("running"), List);
+	// Without these a mission that starts again after a change of host would fill the drawers and leave the old sacks lying about.
+	const TSharedRef<FJsonObject> OfMissions = MakeShared<FJsonObject>();
+	for (const TPair<FName, int32>& Pair : OrderedJobs)
+	{
+		OfMissions->SetNumberField(Pair.Key.ToString(), Pair.Value);
+	}
+	Root.SetObjectField(TEXT("ordered"), OfMissions);
 }
 
 void UBCRobberySubsystem::ReadFrom(const FJsonObject& Root)
 {
 	Active.Reset();
 	bDirty = true;
+	OrderedJobs.Reset();
+	const TSharedPtr<FJsonObject>* OfMissions = nullptr;
+	if (Root.TryGetObjectField(TEXT("ordered"), OfMissions))
+	{
+		for (const auto& Pair : (*OfMissions)->Values)
+		{
+			double Job = 0.0;
+			if (Pair.Value.IsValid() && Pair.Value->TryGetNumber(Job))
+			{
+				OrderedJobs.Add(FName(*FString(*Pair.Key)), static_cast<int32>(Job));
+			}
+		}
+	}
 	const UBCInteractionServiceBase* Things = GetThings();
 	const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
 	if (Things && Root.TryGetArrayField(TEXT("running"), List))

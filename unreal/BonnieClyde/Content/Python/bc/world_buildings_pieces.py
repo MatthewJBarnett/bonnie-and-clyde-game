@@ -1093,11 +1093,14 @@ def front(o, tint, swap):
         if 'out' not in (d['a'], d['b']):
             continue
         side = d['side']
+        # Down to the real ground, which falls away behind houses on a slope. A pavement in front hides the difference.
+        ph = d['fall'] if d.get('fall', 0) > b.plinth + 0.2 else b.plinth
         n = int(math.ceil(ph / 0.19)) - 1
         wide = d['w'] / 2 + (0.35 if d['kind'] not in ('garage', 'barn', 'dock') else 0.0)
         out = p if side == 'f' else 0.0
         if d['kind'] in ('garage', 'barn', 'dock'):
             # A ramp for wheels.
+            ph = min(ph, max(b.plinth, 0.8))
             run = max(0.6, ph * 5)
             x, y = along(plan, side, d['y'] if side in 'fb' else d['x'], out + run / 2)
             o.box('concrete', 0, 0, 0, math.hypot(run, ph), d['w'] + 0.3, 0.12, about=(x, y, -ph / 2 - 0.05), yaw=SIDE_YAW[side], pitch=-math.degrees(math.atan2(ph, run)))
@@ -1120,6 +1123,7 @@ def front(o, tint, swap):
             x, y = along(plan, side, d['y'] if side in 'fb' else d['x'], out + 0.12)
             dx, dy = (0.24, wide * 2) if side in 'fb' else (wide * 2, 0.24)
             o.box('stone', x - dx / 2, y - dy / 2, -ph - 0.4, x + dx / 2, y + dy / 2, -0.01)
+    ph = b.plinth
     if spec.get('awning') and first > 3.3:
         for bay in plan.bays:
             if bay['side'] == 'f' and bay['level'] == 0 and not bay['half']:

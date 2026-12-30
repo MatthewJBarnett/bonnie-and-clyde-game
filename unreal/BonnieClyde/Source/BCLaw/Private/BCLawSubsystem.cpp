@@ -240,6 +240,11 @@ void UBCLawSubsystem::RefreshRoster()
 			}
 		}
 		Outlaw.bPlayer = true;
+		if (Outlaw.PlayerState.Get() != PlayerState)
+		{
+			// Whoever dropped out on the way through the back door is no longer on that way. Nobody else could take this back.
+			Outlaw.SuppressedBy.Remove(TEXT("backdoor"));
+		}
 		Outlaw.PlayerState = PlayerState;
 		// The person, also while the controller possesses a car.
 		APawn* Pawn = Player->GetPawn();

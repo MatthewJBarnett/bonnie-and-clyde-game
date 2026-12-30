@@ -346,11 +346,17 @@ bool UBCCombatComponent::FireNow(const FVector& Origin, const FVector& Direction
 	{
 		return false;
 	}
+	if (static_cast<int16>(NextShotId - AckedShot) < 0)
+	{
+		// Somebody else counted before us.
+		NextShotId = AckedShot;
+	}
 	++NextShotId;
 	if (IsServer())
 	{
 		--Slots[Slot].Clip;
 		AckedShot = NextShotId;
+		MARK_PROPERTY_DIRTY_FROM_NAME(UBCCombatComponent, AckedShot, this);
 		MarkSlots();
 		Shoot(Weapon, Index, NextShotId, Origin, Direction, Spread, -1.0);
 		return true;
@@ -1010,6 +1016,10 @@ void UBCCombatComponent::EndThrow(bool bCancelled)
 		return;
 	}
 	const float Held = static_cast<float>(Now() - ThrowStart);
+	if (static_cast<int16>(NextShotId - AckedShot) < 0)
+	{
+		NextShotId = AckedShot;
+	}
 	FVector Origin;
 	FBCThrowRequest Request;
 	Request.Direction = GetAimDirection(Origin);

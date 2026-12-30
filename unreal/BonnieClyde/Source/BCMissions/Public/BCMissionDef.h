@@ -220,8 +220,8 @@ struct FBCStageDef
 	int32 Laps = 1;
 	TArray<FName> Rivals;
 	FName Game;
-	/** The opts object as text, for the minigame. */
-	FString GameOptions;
+	/** The opts object, for the minigames module. May be null. */
+	TSharedPtr<FJsonObject> GameOptions;
 	float Hold = 1.5f;
 	float Fuse = 0.f;
 	/** Character of a switch, label of a jump, name of a label. */

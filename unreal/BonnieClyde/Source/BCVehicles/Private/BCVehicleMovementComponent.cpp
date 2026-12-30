@@ -332,26 +332,6 @@ void UBCVehicleMovementComponent::TickRoad(float DeltaSeconds)
 	}
 }
 
-bool UBCVehicleMovementComponent::IsWheelSliding(int32 Wheel) const
-{
-	if (!bSimulated || !Wheels.IsValidIndex(Wheel))
-	{
-		return false;
-	}
-	const FWheelStatus& Status = GetWheelState(Wheel);
-	return Status.bInContact && ((Status.bIsSkidding && Status.SkidMagnitude > 120.f) || (Status.bIsSlipping && Status.SlipMagnitude > 150.f));
-}
-
-bool UBCVehicleMovementComponent::IsWheelOnGround(int32 Wheel) const
-{
-	return bSimulated && Wheels.IsValidIndex(Wheel) && GetWheelState(Wheel).bInContact;
-}
-
-float UBCVehicleMovementComponent::GetSpringOffset(int32 Wheel) const
-{
-	return bSimulated && Wheels.IsValidIndex(Wheel) && Wheels[Wheel] ? Wheels[Wheel]->GetSuspensionOffset() : 0.f;
-}
-
 float UBCVehicleMovementComponent::GetRpm() const
 {
 	return bSimulated ? GetEngineRotationSpeed() : 0.f;

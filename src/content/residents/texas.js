@@ -6,7 +6,7 @@ isaiah_booker|Isaiah Booker|farmer|49|m|sharecropper_row|sharecropper_row|brave 
 ~ .88 .85 Schoolteacher's patience. Repeats a question until it is answered.
 # Halves farmer, lay reader, secretary of a union that meets in a barn and calls itself a Bible class. Asks what the scale says. Has been burned out once and rebuilt with the same nails.
 * 0-4 home sleep; 4-5 home read; 5-12 home plow; 12-13 home eat; 13-18 home plow; 18-19 home porch; 19-21 home read; 21-24 home sleep; 8-13 west_dallas_church read sun; 19-22 west_dallas_church talk wed; 9-11 cotton_gin haul sat
-& mae_caldwell taught her to read, she taught him to sew 65; royce_caldwell asks him what the scale says -65; moses_tate cousin by marriage 60; eli_greer his roof, their meeting 65; cecil_monroe sends him the papers 50; amory_sloane dismissed his case -40; stan_kowalski writes to him about dues 50; della_bright reads her letters aloud at meetings 45; cole_sutter works the next field with chained men -60
+& mae_caldwell she hears things, he writes them down 65; royce_caldwell asks him what the scale says -65; moses_tate cousin by marriage 60; eli_greer his roof, their meeting 65; cecil_monroe sends him the papers 50; amory_sloane dismissed his case -40; stan_kowalski writes to him about dues 50; della_bright reads her letters aloud at meetings 45; cole_sutter works the next field with chained men -60
 g Evening. We are only a Bible class. Come in, we are on arithmetic.
 g What does the scale say? That is all we ever ask.
 w Sit, please. You are the only guest I have who does not want me to sign something.
@@ -32,8 +32,8 @@ mae_caldwell|Mae Caldwell|woman_town|39|f|sharecropper_row|cotton_gin|poor loyal
 @ Black, slight, headscarf the blue of old bottles, broom always in hand, needles stuck in her collar.
 ~ .95 .95 Speaks low, then says the one thing you cannot answer.
 # Sweeps the gin office, where they talk over her head as if she were a chair. Shares a surname with the gin, for reasons everybody's grandmother knew.
-* 0-4 home sleep; 4-5 home cook; 5-7 home haul; 7-12 work sweep; 12-13 home eat; 13-17 work sweep; 17-19 home sew; 19-20 home read; 20-24 home sleep; 8-13 west_dallas_church sing sun; 10-12 dallas_market sell fri
-& isaiah_booker letters for stitches 65; royce_caldwell sweeps his floor, knows his blood -40; alma_reed cousin 60; bessie_tate sells her the okra 55; dell_harker met him on the road once, gave him cotton seed 25; pearl_washington quilts for her 45
+* 0-4 home sleep; 4-5 home cook; 5-7 home haul; 7-12 work sweep; 12-13 home eat; 13-17 work sweep; 17-19 home sew; 19-20 home porch; 20-24 home sleep; 8-13 west_dallas_church sing sun; 10-12 dallas_market sell fri
+& isaiah_booker the only one who asks her twice 65; royce_caldwell sweeps his floor, knows his blood -40; alma_reed cousin 60; bessie_tate sells her the okra 55; dell_harker met him on the road once, gave him cotton seed 25; pearl_washington quilts for her 45
 g He weighs my cotton with his thumb on the scale. It is a heavy thumb.
 g You are standing on what I just swept.
 w You came round the back. You are learning.
@@ -85,7 +85,7 @@ jack_rusk|Jack Rusk|man_town|40|m|kilgore_field|kilgore_field|greedy brave proud
 ~ 1 1.2 Tent-show salesman, says your name three times.
 # Rusk Petroleum: one derrick, one mule and two hundred and twelve shareholders in a sixteenth each. Honestly believes in the next four hundred feet.
 * 0-1 kilgore_saloon play; 1-6 home sleep; 6-12 work drill; 12-13 work eat; 13-18 work talk; 18-19 kilgore_bank talk; 19-24 kilgore_saloon drink; 10-14 boise_hotel sell fri; 9-12 home sleep sun
-& calvin_tate owes him wages 15; clem_yoder sold him a sixteenth 20; hattie_yoder hides from her -5; harlan_whitlock wouldn't lend -35; dixie_rowe owes her for a hundred dances 40; stan_kowalski sent soup when it burned 55; leland_frye plays him at poker 20; orpha_teel hired her to find oil, she found water 25; ellis_grover his boy shoots wells here 20
+& calvin_tate owes him wages 15; clem_yoder sold him a sixteenth 20; hattie_yoder hides from her -5; harlan_whitlock wouldn't lend -35; dixie_rowe owes her for a hundred dances 40; stan_kowalski union man, wants a scale, wants a word 15; leland_frye plays him at poker 20; orpha_teel hired her to find oil, she found water 25; ellis_grover his boy shoots wells here 20
 g Friend! You have the face of a man about to own part of something!
 g Two dry holes and one that sang. All it takes is one that sings.
 w You, I'll tell the truth. Come over here by the noise.
@@ -190,7 +190,7 @@ abner_hobbs|Abner Hobbs|man_town|64|m|grapevine_store|grapevine_store|gossip cau
 ~ .9 .8 Porch-talk, no story under ten minutes.
 # Keeps the Grapevine General Store at the fork of four roads and knows which way everyone turned.
 * 0-5 home sleep; 5-6 home sweep; 6-12 work serve; 12-14 work talk; 14-19 work serve; 19-21 home porch; 21-24 home sleep; 8-10 grapevine_bank talk mon; 9-12 home pray sun
-& cora_pritchard trades her eggs, sweet on her 45; royce_caldwell holds his money, wishes he didn't 10; ellis_grover wholesale 35; leland_frye branch keys 30; hank_dillard beef and grievances 40; walt_dunning told him about Easter, no one else 40; nell_ortega sends her what he can't sell 30
+& cora_pritchard trades her eggs, sweet on her 45; royce_caldwell holds his money, wishes he didn't 10; ellis_grover wholesale 35; leland_frye branch keys 30; hank_dillard beef and grievances 40; walt_dunning old confidences 40; nell_ortega sends her what he can't sell 30
 g Sit a spell. Don't mind Judith, she's counting the money.
 g You'll be wanting the river road. Or you'll be wanting folks to think so.
 w Whatever you left here, I didn't find it. It's behind the lamp oil.
@@ -203,14 +203,15 @@ h Too hot to whittle. I just look at the stick.
 d There goes Dalhart again. I had kin in Dalhart. I expect that's him.
 x You ought to be ashamed. You scared Judith off the lay.
 t Judith left you an egg. She don't do that. I do that, but I let her think it.
-k Easter Sunday, I heard it. From this chair. I thought it was a car backfiring. I went on thinking so just as long as I could.
+k [1934-04] Easter Sunday, I heard it. From this chair. I thought it was a car backfiring. I went on thinking so just as long as I could.
 p Down the cellar, there's a tunnel goes to the well house. It's mostly dug. I got to talking.
 q Man brings me a flour sack every October and says "that's flour". It clinks.
 > royce_caldwell Royce Caldwell buys his cigars from me one at a time, and he's stopped taking the match.
 > cora_pritchard The widow Pritchard brings the eggs in herself. She could send the boy. I've noticed she don't send the boy.
 ! robbery grapevine_store search:grapevine_store | One flour sack on the bottom shelf has a red stitch. It holds the season's money from the Caldwell gin, in silver.
-! lore overhear:grapevine_store | At Easter, two young patrolmen stopped at Abner's for soda pop, twenty minutes before Dove Road. He has the bottles on the high shelf and will not take the two-cent deposit on them.
-? item coca_cola 2 | Ice man came and the soda man didn't. If you had a couple of Coca-Colas, there's two bottles on that shelf I'd like not to have to look at the back of. | I'll put them right in front. There. ...I'm obliged to you.
+! lore overhear:grapevine_store | [1934-04] At Easter, two young patrolmen stopped at Abner's for soda pop, twenty minutes before Dove Road. He has the bottles on the high shelf and will not take the two-cent deposit on them.
+? item coca_cola 2 | [1934-04] Ice man came and the soda man didn't. If you had a couple of Coca-Colas, there's two bottles on that shelf I'd like not to have to look at the back of. | I'll put them right in front. There. ...I'm obliged to you.
+k He used to sit on that barrel there. Nobody's sat on it today. I seen three people go to, and not.
 
 cora_pritchard|Cora Pritchard|woman_town|43|f|pritchard_farm|pritchard_farm|brave honest poor stubborn
 @ Rawboned, man's boots, a bandaged-looking garden hat, left hand scarred from a stove door.
@@ -232,18 +233,20 @@ x I pulled strangers out of that river for nothing. I never till now went throug
 t The boards on that bridge. That was you. I drove over it in my good shoes and back again.
 k Lay him in the barn, it's cool. I'll sit with him. Somebody ought to.
 p Under the bridge there's a ledge you can't see from the road. I found a car up there once. With the people in it still arguing.
-q A car went in, that night in June. I got two of them out. I tell people two.
+q [1933-06] A car went in, that night in June. I got two of them out. I tell people two.
 > hank_dillard Hank Dillard thinks a creek belongs to whoever shouts at it.
 > abner_hobbs Abner Hobbs has been about to ask me something since the armistice.
-! lore trust:40 | Three. I got three out of that car. The third was hurt bad and he asked me not to say. He's a decent hand with a plough. He lives over the barn, and I don't know whose he was, and I don't want to.
+! lore trust:40 | [1933-06] Three. I got three out of that car. The third was hurt bad and he asked me not to say. He's a decent hand with a plough. He lives over the barn, and I don't know whose he was, and I don't want to.
 ? item rope 1 | My good rope's in the river, tied to a Chevrolet. I've people to pull out and nothing to pull with. | That'd hold a church. Stand back, there's a dentist down there.
+q County says there's no money for a sign. I know what the county paid for its new spittoons. I've seen the bill.
+! lore trust:30 | I painted a sign myself. BRIDGE OUT. Somebody takes it down. I've put up four. I sat up Thursday to see who, and it was the man with the tow truck.
 
 hank_dillard|Hank Dillard|farmer|58|m|cattle_ranch|cattle_ranch|proud brave stubborn lawful
 @ Bow-legged, moustache like a yard brush, a silver belt buckle worn smooth, one good hat for bad news.
 ~ .72 .8 Rumbles. Pauses where other men would curse.
 # Double R Ranch, forty years, down from nine hundred head to sixty-two. Shoots at strangers in order of how far off they are.
 * 0-4 home sleep; 4-5 home eat; 5-12 work rope; 12-13 home eat; 13-19 work rope; 19-21 home porch; 21-24 home sleep; 10-13 kansas_racetrack watch sat; 18-23 home play fri
-& augusta_bell came to shoot the lion, stayed to supper 45; wes_tolliver taught him to ride 35; cora_pritchard water rights -15; june_hadley won't admit she was right 20; royce_caldwell poker 20; ellis_grover his father's shotgun 45; silas_crane has seen his land map with his own name on it -65; abner_hobbs tells him nothing, hears everything 35; dell_harker offered him work, got told no 40
+& augusta_bell fifty dollars on her lion's head 5; wes_tolliver taught him to ride 35; cora_pritchard water rights -15; june_hadley her camp is on his water -5; royce_caldwell poker 20; ellis_grover his father's shotgun 45; silas_crane has seen his land map with his own name on it -65; abner_hobbs tells him nothing, hears everything 35; dell_harker offered him work, got told no 40
 g Shut the gate. Whatever else you do in life, shut the gate.
 g State your business from there. I hear fine and I shoot better.
 w Get down off that road and eat something. You look like last year's calf.
@@ -261,18 +264,19 @@ p Line shack, past the third windmill. There's beans in it. I'm riding the other
 q There's a map in that bank with a red line round my house. I saw it upside down. I can read upside down. Nobody ever asks.
 + sm_dustbowl_lion That lion's put on forty pounds. So has Augusta. I'd not tell either one.
 + sm_dustbowl_green I rode up to that camp with nine men and I rode back with my hat in my hand. It does a man no harm, once.
-> augusta_bell She put her head in its mouth, to show me. I had soup on my spoon. I've never been able to finish that soup.
+> augusta_bell [sm_dustbowl_lion] She put her head in its mouth, to show me. I had soup on my spoon. I've never been able to finish that soup.
 > silas_crane Crane came out here in those shoes, picked up a handful of my land, and wiped his hand.
 ! robbery cattle_ranch trust:45 | Cattle money's in the house over Friday night. I tell you so you'll know I'm sat on it, with the shotgun, playing cards.
 ! lore search:cattle_ranch | In the tack room, a brand that is not the Double R: "J+H", never used. It was cast for a son's wedding in 1918. The telegram is wrapped around the handle.
 ? item salve 1 | Mare's got a wire cut and she's worth more than I am. A tin of salve. | She'll do. She leaned on me. She doesn't do that. Fool animal.
+> augusta_bell There's a woman in Calico, in a red coat, feeding a lion. On what? That's all I ask. On WHAT?
 
 augusta_bell|Augusta Bell|woman_town|61|f|ghost_town|ghost_town|proud brave kind talkative
 @ Frogged scarlet jacket, whip-straight, crimson lipstick, three fingers on the right hand, a scent of lion.
 ~ .84 .9 Ringmaster's contralto, every sentence has a drum roll in it.
 # "Captain" Augusta Bell of the bankrupt Bell and Bannerman circus. Mayor of Old Calico, population two, one of whom is a twenty-two-year-old lioness named Duchess.
-* 0-6 home sleep; 6-8 home cook; 8-10 home train; 10-12 home sweep; 12-13 home eat; 13-16 home rest; 16-18 home train; 18-20 home cook; 20-22 home porch; 22-24 home sleep; 15-20 cattle_ranch eat sun; 13-19 kansas_racetrack talk sat
-& hank_dillard he brings the bones himself 50; roscoe_finn her old outside talker, stole her band organ 20; cora_pritchard a mule changed hands 40; wes_tolliver was shot out of her cannon once 45; minna_vogel water, Tuesdays 40; hazel_quinn wants her for the calliope 25; orpha_teel plays cards with her, both cheat 40
+* 0-6 home sleep; 6-8 home cook; 8-10 home train; 10-12 home sweep; 12-13 home eat; 13-16 home rest; 16-18 home train; 18-20 home cook; 20-22 home porch; 22-24 home sleep; 15-18 relief_camp talk sun; 13-19 kansas_racetrack talk sat
+& hank_dillard wants Duchess for a rug 5; roscoe_finn her old outside talker, stole her band organ 20; cora_pritchard a mule changed hands 40; wes_tolliver was shot out of her cannon once 45; minna_vogel water, Tuesdays 40; hazel_quinn wants her for the calliope 25; orpha_teel plays cards with her, both cheat 40
 g Captain Augusta Bell. I have put my head in a lion's mouth four thousand times. Mind the step.
 g Welcome to Calico! The opera house is on your left. Most of it is also on your right.
 w She has not stood up for company since Tulsa. She stood up when she heard your motor.
@@ -289,10 +293,11 @@ k I lost a boy off the high wire in Wichita. One does the second show. I have ne
 p Behind the lion, darlings. I have never known a policeman to look behind the lion.
 q Four thousand times. The three fingers were not the lion's doing. One doesn't correct people.
 + sm_dustbowl_lion We had our parade. It was brief. She waved. Well. She yawned with great charity.
-> hank_dillard Mr. Dillard takes his hat off to the lion, now. He thinks I do not see.
+> hank_dillard [sm_dustbowl_lion] Mr. Dillard takes his hat off to the lion, now. He thinks I do not see.
 > roscoe_finn Roscoe Finn could sell a two-headed calf to a one-headed man. He has my organ, the brute.
 ! stash ghost_town+-16,24 $40 trust:35 | There's a gold-paint tub under the old ticket wagon. The last night's gate. I could not bring myself to pay it to the creditors, nor to spend it.
 ? item flowers 1 | It's Duchess's birthday. One used to give her a horse. Flowers will do, she likes to sit on them. | Look at that! She has crushed every one! She adores you!
+> hank_dillard Mr. Dillard has put fifty dollars on my leading lady. In Tulsa she was insured for nine thousand.
 
 cole_sutter|Warden Cole Sutter|guard|55|m|eastham_farm|eastham_farm|proud lawful greedy crooked
 @ Pressed khaki in a mud country, silver watch chain, spotless boots a convict cleans twice daily, no eyebrows to speak of.
@@ -338,10 +343,10 @@ r Bottoms road floods first. You'll be here till Thursday. I hope you like chill
 h I fried an egg on the step for a photograph. Then I sold it.
 x Took my tip jar. There's girls I'd have cried over that for. I'm just going to spit in your coffee till I die.
 t That's pie. No, there's no check. No, it's not pity, it's rhubarb.
-k That boy ate here at eleven. Eggs, soft. He showed me a picture of his girl.
+k That boy ate here at noon. Eggs, soft. He showed me a picture of his girl.
 p Law's coming in for supper. You go out through the pantry with a mop, and you mop all the way to your car.
 q Free plate for every man who walks out of that place. I've got enough plates left over to open a hotel.
-+ sm_gang_buck_supper That boy with the cornbread hands is cooking for me Thursdays. The warden had seconds. He doesn't know whose they were.
++ sm_gang_buck_supper A warden signed a parole in my front booth. He had seconds first. I've kept the pen.
 > cole_sutter He folds his napkin. He's the only man who comes in here and folds his napkin, and I burn it.
 > ned_ferris Ned Ferris has asked me to marry him nine Aprils running. I told him the tenth is when I get the good dishes.
 ! blackmail about:cole_sutter trust:35 | I give every freed man his first plate. The State says thirty-one got out last year. I served twenty. You tell me where eleven hungry men went without passing my door.

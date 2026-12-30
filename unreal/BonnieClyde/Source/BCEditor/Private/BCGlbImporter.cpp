@@ -985,10 +985,12 @@ namespace BCGlb
 			FString Name = StripCopyNumber(Nodes[Collision].Name).Mid(4);
 			for (int32 Attempt = 0; Attempt < 2; ++Attempt)
 			{
+				// Also written as UCX_<model>_<part>_01.
+				const FString Short = Name.StartsWith(Options.Model + TEXT("_")) ? Name.RightChop(Options.Model.Len() + 1) : Name;
 				for (int32 Index = 0; Index < Parts.Num(); ++Index)
 				{
 					const FString Node = StripCopyNumber(Nodes[Parts[Index].Node].Name);
-					if (Name == Node || Name == Parts[Index].Name.ToString())
+					if (Name == Node || Short == Node || Short == Parts[Index].Name.ToString())
 					{
 						return Index;
 					}

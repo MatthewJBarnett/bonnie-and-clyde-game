@@ -11,19 +11,20 @@ DEFINE_LOG_CATEGORY(LogBCLaw);
 
 namespace BCLawTables
 {
-	static FBCAgencySpec MakeAgency(EBCLawAgency InAgency, const TCHAR* Id, const TCHAR* Name, float Health, float Cone, float Run, float Nerve, float Drive, int32 Men, TArray<FName> Weapons)
+	static FBCAgencySpec MakeAgency(EBCLawAgency InAgency, const TCHAR* Id, const TCHAR* Name, float Health, float Skill, float Bravery, float Nerve, float Drive, int32 Men, const TCHAR* Car, const TCHAR* Look)
 	{
 		FBCAgencySpec Spec;
 		Spec.Agency = InAgency;
 		Spec.Id = FName(Id);
 		Spec.Name = Name;
 		Spec.Health = Health;
-		Spec.AimCone = Cone;
-		Spec.RunSpeed = Run;
+		Spec.Skill = Skill;
+		Spec.Bravery = Bravery;
 		Spec.Nerve = Nerve;
 		Spec.Drive = Drive;
 		Spec.Men = Men;
-		Spec.Weapons = MoveTemp(Weapons);
+		Spec.Car = FName(Car);
+		Spec.Look = FName(Look);
 		return Spec;
 	}
 
@@ -32,13 +33,21 @@ namespace BCLawTables
 		static const TArray<FBCAgencySpec> Table = []()
 		{
 			TArray<FBCAgencySpec> Out;
-			Out.Add(MakeAgency(EBCLawAgency::Marshal, TEXT("marshal"), TEXT("Town marshal"), 80.f, 0.078f, 4.6f, 0.35f, 0.80f, 2, { "revolver" }));
-			Out.Add(MakeAgency(EBCLawAgency::Deputy, TEXT("deputy"), TEXT("County deputy"), 95.f, 0.062f, 4.9f, 0.25f, 0.92f, 2, { "revolver", "shotgun" }));
-			Out.Add(MakeAgency(EBCLawAgency::State, TEXT("state"), TEXT("State policeman"), 110.f, 0.050f, 5.1f, 0.15f, 1.02f, 2, { "shotgun", "colt45", "rifle" }));
-			Out.Add(MakeAgency(EBCLawAgency::Ranger, TEXT("ranger"), TEXT("Ranger"), 140.f, 0.036f, 5.2f, 0.f, 1.04f, 2, { "bar", "rifle" }));
-			Out.Add(MakeAgency(EBCLawAgency::Posse, TEXT("posse"), TEXT("Posse man"), 75.f, 0.082f, 4.5f, 0.45f, 0.95f, 4, { "shotgun", "rifle", "shotgun" }));
-			Out.Add(MakeAgency(EBCLawAgency::Guard, TEXT("guard"), TEXT("National Guardsman"), 120.f, 0.044f, 4.8f, 0.05f, 0.90f, 3, { "rifle", "thompson", "rifle" }));
-			Out.Add(MakeAgency(EBCLawAgency::Hunter, TEXT("hunter"), TEXT("Special officer"), 160.f, 0.030f, 5.0f, 0.f, 1.04f, 3, { "rifle", "bar", "shotgun" }));
+			//                                                                                       health  skill  brave  nerve  drive  men
+			Out.Add(MakeAgency(EBCLawAgency::Marshal, TEXT("marshal"), TEXT("Town marshal"), 80.f, 0.25f, 0.45f, 0.35f, 0.80f, 2, TEXT("ford_model_a"), TEXT("deputy")));
+			Out.Add(MakeAgency(EBCLawAgency::Deputy, TEXT("deputy"), TEXT("County deputy"), 95.f, 0.38f, 0.6f, 0.25f, 0.92f, 2, TEXT("ford_police"), TEXT("deputy")));
+			Out.Add(MakeAgency(EBCLawAgency::State, TEXT("state"), TEXT("State policeman"), 110.f, 0.5f, 0.75f, 0.15f, 1.02f, 2, TEXT("hudson_police"), TEXT("deputy")));
+			Out.Add(MakeAgency(EBCLawAgency::Ranger, TEXT("ranger"), TEXT("Ranger"), 140.f, 0.7f, 0.95f, 0.f, 1.04f, 2, TEXT("ford_v8_sedan"), TEXT("ranger")));
+			Out.Add(MakeAgency(EBCLawAgency::Posse, TEXT("posse"), TEXT("Posse man"), 75.f, 0.22f, 0.4f, 0.45f, 0.95f, 4, TEXT("truck_flatbed"), TEXT("farmer")));
+			Out.Add(MakeAgency(EBCLawAgency::Guard, TEXT("guard"), TEXT("National Guardsman"), 120.f, 0.58f, 0.85f, 0.05f, 0.90f, 3, TEXT("bank_car"), TEXT("guard")));
+			Out.Add(MakeAgency(EBCLawAgency::Hunter, TEXT("hunter"), TEXT("Special officer"), 160.f, 0.8f, 1.f, 0.f, 1.04f, 3, TEXT("ford_v8_sedan"), TEXT("ranger")));
+			Out[0].Weapons = { FName(TEXT("revolver")) };
+			Out[1].Weapons = { FName(TEXT("revolver")), FName(TEXT("shotgun")) };
+			Out[2].Weapons = { FName(TEXT("shotgun")), FName(TEXT("colt45")), FName(TEXT("rifle")) };
+			Out[3].Weapons = { FName(TEXT("bar")), FName(TEXT("rifle")) };
+			Out[4].Weapons = { FName(TEXT("shotgun")), FName(TEXT("rifle")), FName(TEXT("shotgun")) };
+			Out[5].Weapons = { FName(TEXT("rifle")), FName(TEXT("thompson")), FName(TEXT("rifle")) };
+			Out[6].Weapons = { FName(TEXT("rifle")), FName(TEXT("bar")), FName(TEXT("shotgun")) };
 			Out[0].bBribable = true;
 			Out[1].bBribable = true;
 			Out[3].bPlainCar = true;
@@ -72,42 +81,6 @@ namespace BCLawTables
 		return false;
 	}
 
-	static FBCGunSpec MakeGun(const TCHAR* Id, int32 BurstMin, int32 BurstMax, float Gap, float RestMin, float RestMax, float Range, float Best, float Damage, int32 Pellets = 1)
-	{
-		FBCGunSpec Gun;
-		Gun.Id = FName(Id);
-		Gun.BurstMin = BurstMin;
-		Gun.BurstMax = BurstMax;
-		Gun.Gap = Gap;
-		Gun.RestMin = RestMin;
-		Gun.RestMax = RestMax;
-		Gun.Range = Range;
-		Gun.BestRange = Best;
-		Gun.Damage = Damage;
-		Gun.Pellets = Pellets;
-		return Gun;
-	}
-
-	const FBCGunSpec& GetGun(FName Weapon)
-	{
-		static const TArray<FBCGunSpec> Table = {
-			MakeGun(TEXT("revolver"), 1, 3, 0.42f, 1.3f, 2.4f, 32.f, 16.f, 12.f),
-			MakeGun(TEXT("colt45"), 2, 3, 0.30f, 1.2f, 2.2f, 34.f, 17.f, 12.f),
-			MakeGun(TEXT("shotgun"), 1, 1, 0.90f, 1.5f, 2.4f, 26.f, 11.f, 7.f, 7),
-			MakeGun(TEXT("rifle"), 1, 2, 1.15f, 1.4f, 2.6f, 85.f, 32.f, 26.f),
-			MakeGun(TEXT("bar"), 3, 6, 0.13f, 2.1f, 3.4f, 80.f, 30.f, 16.f),
-			MakeGun(TEXT("thompson"), 4, 8, 0.09f, 1.8f, 3.0f, 45.f, 18.f, 9.f)
-		};
-		for (const FBCGunSpec& Spec : Table)
-		{
-			if (Spec.Id == Weapon)
-			{
-				return Spec;
-			}
-		}
-		return Table[0];
-	}
-
 	struct FCrimeRow
 	{
 		const TCHAR* Id;
@@ -135,6 +108,7 @@ namespace BCLawTables
 			{ TEXT("sabotage"), TEXT("Cutting telephone lines"), 2.f, 0.6f, 0.f, 24.f, false, 0.f, 0, 0.f, false, 0.f },
 			{ TEXT("moonshine"), TEXT("Violation of the Volstead Act"), 2.f, 0.6f, 0.f, 20.f, false, 0.f, 0, 1.f, false, 0.1f },
 			{ TEXT("theft"), TEXT("Petty theft"), 1.6f, 0.5f, 0.f, 24.f, false, 0.f, 0, 0.f, false, -0.1f },
+			{ TEXT("mugging"), TEXT("Robbery on the street"), 2.2f, 0.8f, 0.f, 28.f, false, 0.f, 15, 0.f, false, -0.3f },
 			{ TEXT("burglary"), TEXT("Burglary"), 2.5f, 0.9f, 0.f, 30.f, false, 0.f, 10, 0.f, false, -0.1f },
 			{ TEXT("bribery"), TEXT("Offering a bribe"), 1.8f, 0.5f, 0.f, 8.f, false, 0.f, 0, 0.f, false, 0.f },
 			{ TEXT("assault"), TEXT("Assault"), 2.4f, 0.8f, 0.f, 32.f, false, 0.f, 0, 0.f, false, -0.25f },
@@ -184,7 +158,8 @@ namespace BCLawTables
 			{ "threat", "brandish" }, { "steal_car", "car_theft" }, { "vehicle_theft", "car_theft" }, { "hitrun", "hit_and_run" }, { "fire", "arson" },
 			{ "dynamite", "explosion" }, { "armory_robbery", "armory" }, { "armoury", "armory" }, { "kidnapping", "kidnap" }, { "break_in", "burglary" },
 			{ "safecrack", "burglary" }, { "pickpocket", "theft" }, { "shoplifting", "theft" }, { "property_damage", "vandalism" }, { "cut_phone", "sabotage" },
-			{ "bootlegging", "moonshine" }, { "escape", "jailbreak" }, { "reckless", "speeding" }
+			{ "bootlegging", "moonshine" }, { "hostage", "kidnap" }, { "recognised", "suspicion" }, { "armed_man", "brandish" }, { "armed_robbery", "robbery" }, { "report", "suspicion" },
+			{ "carjacking", "carjack" }, { "run_over", "hit_and_run" }, { "escape", "jailbreak" }, { "reckless", "speeding" }
 		};
 		const FName* Real = Synonyms.Find(Id);
 		if (const FBCCrimeSpec* Found = Table.Find(Real ? *Real : Id))

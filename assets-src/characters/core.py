@@ -23,7 +23,7 @@ def ecap(p, a, b, ra, rb, up):
     """capsule with elliptic section: ra,rb = (width along side axis, width along up axis)"""
     a, b, up = A(a), A(b), A(up); d = b - a; L = np.linalg.norm(d); d = d / L; s = nrm(np.cross(d, up)); u = np.cross(s, d); q = p - a; t = q @ d; tc = np.clip(t, 0, L); w = tc / L
     rs = mix(ra[0], rb[0], w); ru = mix(ra[1], rb[1], w); m = np.minimum(rs, ru); e = t - tc; x = q @ s / rs; y = q @ u / ru; z = e / m; k0 = np.sqrt(x * x + y * y + z * z); k1 = np.sqrt((x / rs) ** 2 + (y / ru) ** 2 + (z / m) ** 2); return k0 * (k0 - 1) / np.maximum(k1, 1e-9)
-def smin(a, b, k): h = np.maximum(k - np.abs(a - b), 0) / k; return np.minimum(a, b) - h * h * h * k / 6
+def smin(a, b, k): h = np.maximum(k - np.abs(a - b), 0) / k; return np.minimum(a, b) - h * h * k / 4
 def smax(a, b, k): return -smin(-a, -b, k)
 def grad(sdf, P, e=.02):
     n = len(P); k = A([[1, -1, -1], [-1, -1, 1], [-1, 1, -1], [1, 1, 1]]); Q = (P[None] + e * k[:, None]).reshape(-1, 3); d = sdf(Q).reshape(4, n); return nrm(np.einsum('kn,kj->nj', d, k))

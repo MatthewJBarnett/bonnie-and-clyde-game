@@ -8,7 +8,6 @@
 #include "Interfaces/BCVehiclesInterface.h"
 #include "BCVehicle.generated.h"
 
-class UBCVehicleArt;
 class UBCVehicleHullComponent;
 class UBCVehicleMovementComponent;
 class UBCVehicleVisualsComponent;

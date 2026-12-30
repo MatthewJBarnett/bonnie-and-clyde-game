@@ -22,7 +22,7 @@ export const IDS={
  ada_pruitt:['Ada Pruitt','woman_town','joplin_hideout'],stan_kowalski:['Big Stan Kowalski','worker','commerce_mine'],josef_nowak:['Little Josef Nowak','worker','joplin_quarry'],orrin_maddox:['Chief Orrin Maddox','deputy','joplin_police'],effie_maddox:['Effie Maddox','woman_town','joplin_bank'],
  ruby_lamar:['Ruby Lamar','woman_town','joplin_saloon'],hollis_finch:['Doc Hollis Finch','doctor','platte_doctor'],josie_kemp:['Josie Kemp','woman_town','joplin_station'],septimus_clore:['Septimus Clore','banker','joplin_jeweler'],hiram_stokes:['Hiram Stokes','worker','commerce_garage'],
  viola_crabtree:['Viola Crabtree','woman_town','red_crown'],slim_dawkins:['Slim Dawkins','man_town','platte_store'],granny_fitch:['Granny Fitch','moonshiner','ozark_still'],hob_fitch:['Hob Fitch','farmer','ozark_still'],nora_lyle:['Nora Lyle','waitress','drive_diner'],dot_kimball:['Dot Kimball','waitress','drive_diner'],
- fern_ottley:['Fern Ottley','waitress','platte_store'],cricket_malloy:['Cricket Malloy','woman_town','drive_diner'],zeke_malloy:['Zeke Malloy','farmer','stringtown_dance'],orval_stubbs:['Orval Stubbs','deputy','stringtown_jail'],otto_feller:['Otto Feller','farmer','iowa_farm'],oma_feller:['Oma Feller','woman_town','iowa_farm'],
+ fern_ottley:['Fern Ottley','waitress','drive_diner'],cricket_malloy:['Cricket Malloy','woman_town','drive_diner'],zeke_malloy:['Zeke Malloy','farmer','stringtown_dance'],orval_stubbs:['Orval Stubbs','deputy','stringtown_jail'],otto_feller:['Otto Feller','farmer','iowa_farm'],oma_feller:['Oma Feller','woman_town','iowa_farm'],
  wilbur_teague:['Wilbur Teague','farmer','iowa_farm'],grace_brown:['Grace Brown','woman_town','fayetteville_store'],ola_benton:['Ola Benton','woman_town','hot_springs'],
  // Boise City and the plains
  clem_yoder:['Clem Yoder','man_town','boise_store'],hattie_yoder:['Hattie Yoder','woman_town','boise_store'],silas_crane:['Mr. Silas Crane','banker','boise_bank'],prudence_tuttle:['Prudence Tuttle','woman_town','boise_bank'],josiah_pike:['Brother Josiah Pike','preacher','boise_church'],
@@ -30,5 +30,5 @@ export const IDS={
  minna_vogel:['Minna Vogel','woman_town','dust_farm'],orpha_teel:['Orpha Teel','woman_town','relief_camp'],adele_winslow:['Adele Winslow','woman_town','boise_church'],horace_pell:['Horace Pell','farmer','boise_hotel'],lena_ostrander:['Lena Ostrander','woman_town','boise_hotel'],
  sparks_delgado:['Sparks Delgado','worker','radio_mast'],maud_ketchum:['Maud Ketchum','woman_town','radio_mast'],roscoe_finn:['Roscoe Finn','man_town','kansas_racetrack'],
  // On the road
- frank_hamer:['Frank Hamer','hamer','dallas_police'], wade_corley:['Wade Corley','ranger','love_field'],
+ frank_hamer:['Frank Hamer','hamer','dallas_police'], wade_corley:['Wade Corley','ranger','love_field'],homer_stiles:['Homer Stiles','guard','enid_armory'],earl_dunaway:['Earl Dunaway','worker','state_line_store'],arlo_finney:['Arlo Finney','man_town','dallas_speakeasy'],
 };

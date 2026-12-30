@@ -40,7 +40,7 @@ def boxcar(b):
         gab = [(-x, 0), (x, 0), (0, .3)]; b.prism(gab, (0, q * (h - .025), zt), X, Z, .05, keep=1); b.mat('carsteel')
         for u in (-.45, .45): b.beam((u, q * (h + .04), z0 - .1), (u, q * (h + .04), zt + .1), .09, .09, 'I', up=Y, keep=1)
         for u in (-1, 1): b.beam((u * (x - .02), q * (h + .02), z0), (u * (x - .02), q * (h + .02), zt), .09, .09, 'L', up=Y * -q)
-        b.beam((-x, q * (h + .05), z0 - .1), (x, q * (h + .05), z0 - .1), .1, .26, 'C', keep=1); b.text('46218', (0, q * (h + .002), zt - .55), X * -q, Z, .18); ladder(b, (q * (x - .33), q * (h + .02), z0 + .15), Z, X, Y * q, 2.3)
+        [b.box((u * (x + .01), q * (h - .02), z0 + H / 2), (.09, .09, H), keep=1) for u in (-1, 1)]; b.beam((-x, q * (h + .05), z0 - .1), (x, q * (h + .05), z0 - .1), .1, .26, 'C', keep=1); b.text('46218', (0, q * (h + .002), zt - .55), X * -q, Z, .18); ladder(b, (q * (x - .33), q * (h + .02), z0 + .15), Z, X, Y * q, 2.3)
     y = h + .13; b.mat('under', (.6, .5, .45)); b.cyl((-.68, y, z0 - .2), (-.68, y, zt + .62), .017, seg=6); brakewheel(b, (-.68, y, zt + .62), Z); b.box((-.68, y, zt - .55), (.4, .28, .035)); b.beam((-.68, y - .1, z0 + .1), (-.68, y - .1, z0 + .1001), .05) if False else None
     # roof: outside metal sheets with seams, running board
     def slope(s): b.mat('carsteel', (.8, .8, .8)).push(Matrix.Translation((0, 0, zt + .31)) @ Matrix.Rotation(s * .2155, 4, 'Y')); b.box((s * .7, 0, -.0), (1.44, L + .12, .028), keep=True); [b.box((s * .7, -h + (i + .5) * L / 14, .026), (1.44, .04, .034)) for i in range(14)]; b.pop()

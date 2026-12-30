@@ -1,5 +1,5 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bscene import *; from bk import *; import walls
+from bscene import *; from bk import *; import allpieces
 bad = []
 import traceback, time
 for n in REG:

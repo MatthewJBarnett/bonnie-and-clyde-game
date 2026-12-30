@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Components/ActorComponent.h"
+#include "Engine/NetSerialization.h"
+#include "GameplayTagContainer.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Net/Serialization/FastArraySerializer.h"
 #include "BCCombatWorldComponent.generated.h"

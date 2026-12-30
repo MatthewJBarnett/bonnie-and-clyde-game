@@ -1,0 +1,74 @@
+#pragma once
+
+#include "GameFramework/Actor.h"
+#include "BCVehicleEffects.generated.h"
+
+class UBCVehicleEffectsAsset;
+class UInstancedStaticMeshComponent;
+
+/** Smoke, fire, dust, sparks and tyre tracks of every vehicle on this machine, in four draw calls. Local, never replicated; made by UBCVehicleSubsystem. */
+UCLASS(NotPlaceable, Transient)
+class BCVEHICLES_API ABCVehicleEffects : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	ABCVehicleEffects();
+
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+
+	/** A soft cloud that grows from Size to EndSize (cm across) and fades. Rise is its upward acceleration. */
+	void Smoke(const FVector& Location, const FVector& Velocity, const FLinearColor& Color, float Opacity, float Size, float EndSize, float Life, float Rise);
+	void Flame(const FVector& Location, const FVector& Velocity, float Size, float Life);
+	/** Falling solid bits. Glow makes sparks of them. */
+	void Bits(const FVector& Location, const FVector& Velocity, float Spread, const FLinearColor& Color, float Size, int32 Count, float Life, float Glow);
+	/** One stretch of tyre mark from A to B on the ground. */
+	void Mark(const FVector& A, const FVector& B, const FVector& Normal, float Width, float Strength, float Mud);
+	void Explosion(const FVector& Location, float Scale);
+
+	const UBCVehicleEffectsAsset* GetAsset() const { return Asset; }
+
+private:
+	struct FParticle
+	{
+		FVector Location = FVector::ZeroVector;
+		FVector Velocity = FVector::ZeroVector;
+		FLinearColor Color = FLinearColor::White;
+		float Opacity = 0.f;
+		float Size = 0.f;
+		float EndSize = 0.f;
+		float Age = 0.f;
+		/** 0 is free. */
+		float Life = 0.f;
+		float Rise = 0.f;
+		float Seed = 0.f;
+		FQuat Spin = FQuat::Identity;
+	};
+
+	struct FPool
+	{
+		TArray<FParticle> Items;
+		TArray<FTransform> Poses;
+		int32 Next = 0;
+		int32 Alive = 0;
+	};
+
+	UInstancedStaticMeshComponent* MakeComponent(const TCHAR* Name, int32 CustomFloats);
+	void Fill(UInstancedStaticMeshComponent* Component, FPool& Pool, int32 Count);
+	FParticle& Take(FPool& Pool);
+	void TickClouds(UInstancedStaticMeshComponent* Component, FPool& Pool, float DeltaSeconds, const FVector& Eye, bool bFlame);
+	void TickBits(float DeltaSeconds);
+
+	UPROPERTY(Transient) TObjectPtr<UBCVehicleEffectsAsset> Asset;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> SmokeMesh;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> FlameMesh;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> BitsMesh;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> TrackMesh;
+
+	FPool SmokePool;
+	FPool FlamePool;
+	FPool BitsPool;
+	int32 NextTrack = 0;
+	int32 TrackCount = 0;
+};

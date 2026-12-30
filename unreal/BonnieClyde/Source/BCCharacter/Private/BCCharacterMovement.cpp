@@ -244,6 +244,7 @@ UBCCharacterMovement::UBCCharacterMovement()
 	bUseControllerDesiredRotation = false;
 	RotationRate = FRotator(0.f, 540.f, 0.f);
 
+	bRunPhysicsWithNoController = true;
 	Mass = 78.f;
 	bEnablePhysicsInteraction = true;
 	PushForceFactor = 90000.f;

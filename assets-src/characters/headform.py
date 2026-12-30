@@ -32,13 +32,14 @@ def head_sdf(H, nose=True):
         Y = y - (H['chin_f'] - .12 * fe) * ss(-8.3, -10.3, z) * ss(4, 8, y) - (H['brow'] - .42 * fe) * ga(z - 1.9, 1.15) * ss(4.5, 8, y) * ss(5.6, 3.5, x) - H['fore'] * ss(1.5, 5, z) * ss(2, 8, y) - .18 * fe * ga(z - 4.6, 2.0) * ss(5, 9, y) - H['mouth_f'] * ga(z + 7.3, 2.4) * ss(4.5, 9, y) * ss(4.5, 2, x)
         Xc = X * (1 + (1 / (H['chin_w'] * (1 - .13 * fe)) - 1) * ss(-8.8, -10.6, z) * ss(4, 8, y))
         rho = np.hypot(Xc, Y); d = (rho - loft_r(Xc, Y, zc)) * .93
-        d = smax(d, z - 7.0, 2.2); d = smax(d, (-.6 - y) - .9 * (z + 2.5), 1.5)
-        jb = (-11.95 + .55 * (8.8 - y) - .012 * (8.8 - y) ** 2 + H['chin_z'] * ss(0, 7, y) - .42 * fat - .35 * H['jowl'] * ga(y - 4.5, 2.5)); d = smax(d, (jb - z) * .86, 1.35 + .7 * fat)
-        cw, ch, cd = H['cran_w'], H['cran_h'], H['cran_d']
-        c = ell(q, (0, 1.4, 4.2), (7.05 * cw, 8.35 + H['fore'], 7.35 * ch)); c = smin(c, ell(q, (0, -2.6, 3.2), (7.75 * cw, 7.5 * cd, 8.15 * ch)), 1.8); c = smin(c, ell(q, (0, -5.6, -.2), (5.9 * cw, 4.1 * cd, 4.3)), 2.0); d = smin(d, c, 1.6)
+        d = smax(d, (-.6 - y) - .9 * (z + 2.5), 1.2)
+        jb = (-11.95 + .55 * (8.8 - y) - .012 * (8.8 - y) ** 2 + H['chin_z'] * ss(0, 7, y) - .42 * fat - .35 * H['jowl'] * ga(y - 4.5, 2.5)); d = smax(d, (jb - z) * .86, 1.5 + .7 * fat)
+        cw, ch, cd = H['cran_w'], H['cran_h'], H['cran_d']; v = (q - A(0, -.1, 2.9)) / A(7.62 * cw, 1, 8.7 * ch); yy = v[:, 1]; v[:, 1] = np.where(yy > 0, yy / (9.85 + H['fore']), yy / (9.75 * cd)); v[:, 0] /= 1 - .085 * ss(-3, 8, y) + .02 * ss(-1, -4, y)
+        e = 2.28; k0 = (np.abs(v) ** e).sum(1) ** (1 / e) + 1e-9; c = (k0 - 1) / k0 * np.linalg.norm(q - A(0, -.1, 2.9), axis=1); d = mix(d, c, ss(3.0, 7.0, z)); d = smin(d, smax(c, 2.5 - z, 2.), 1.0)
+        d = smin(d, ell(q, (0, -5.4, -.4), (5.8 * cw, 4.3 * cd, 4.2)), 1.6)
         n = H['neck'] * (1 - .155 * fe); nk = ecap(q, (0, -1.5, -5), (0, -2.9, -21), (5.6 * n + .5 * fat, 5.75 * n + .5 * fat), (5.95 * n + .5 * fat, 5.9 * n + .4 * fat), (0, 1, 0))
         nk = smin(nk, cap(q, (5.6, -2.2, -4.6), (1.1, 3.0 * n - .4, -20.5), .85, .75), 1.7); nk = smin(nk, cap(q, (2.6, -6.4, -4), (4.4, -7.2, -19), 1.7, 2.2), 2.0)
-        nk = smin(nk, ell(q, (0, 3.75 * n, -14.6), (.95, 1.0 - .55 * fe, 1.4)), 1.1); d = smin(d, nk, 1.5)
+        nk = smin(nk, ell(q, (0, 3.55 * n, -14.7), (.8, .95 - .55 * fe, 1.5)), 1.6); d = smin(d, nk, 1.5)
         if fat > 0: d = smin(d, ell(q, (0, 4.3, -11.2 + H['chin_z']), (3.6, 3.6, 1.2 + .9 * fat)), 1.5)
         m = H['malar'] + .16 * fe; d -= m * ga(np.linalg.norm((q - A(4.2, 7.3, -2.3)) / A(1.5, 1.5, 1.05), axis=1), 1.) - (H['cheek'] + .25 * fat - .06 + .10 * fe) * ga(np.linalg.norm((q - A(4.5, 6.2, -5.2)) / A(1.7, 2.3, 1.9), axis=1), 1.) * -1 * -1
         d += H['temple'] * ga(np.linalg.norm((q - A(6.1, 4.6, 2.6)) / A(1.4, 2, 1.7), axis=1), 1.) + (H['socket'] - .04 * fe) * ga(np.linalg.norm((q - A(2.6, 8.4, .75)) / A(1.9, 1.6, .75), axis=1), 1.)

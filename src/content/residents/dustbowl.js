@@ -2,7 +2,7 @@
 import {residents} from './_kit.js';
 export default residents(`
 clem_yoder|Clem Yoder|man_town|56|m|boise_store|boise_store|kind poor loyal honest
-@ Stooped, sleeve bands, tin "Special Posse" badge under his apron, spectacles with a cracked left lens full of dust.
+@ Stooped, sleeve bands, a pencil behind each ear, spectacles with a cracked left lens full of dust.
 ~ .98 .9 Gentle Plains tenor, apologises for prices.
 # Cimarron Mercantile, built by his father. Has bought a sixteenth of an oil well, a rainmaker and a tin badge, in that order. Hattie has forgiven two of them.
 * 0-6 home sleep; 6-12 work serve; 12-13 work eat; 13-18 work serve; 18-19 work sweep; 19-21 home porch; 21-24 home sleep; 9-12 boise_church pray sun; 12-14 kansas_grain talk wed
@@ -11,7 +11,7 @@ g Shut the door quick. Quick!
 g Shelves are half dust. The other half is beans.
 w There's a jar of plums under the counter with your name on it. Well, it says "plums".
 c I've a wife and a shotgun, and I'm the gentler of the three.
-m Swept out eleven dustpans. Weighed it, once. It was more than I sold.
+m Swept out fourteen dustpans. Weighed it, once. It was more than I sold.
 n Hattie says come to bed. I'm just listening to see if it's stopped.
 o Three pounds of flour and one of Baca County. I sieve it twice.
 r Is that... Hattie. HATTIE. Come out here. Never mind your shoes.
@@ -20,15 +20,16 @@ h Chickens are laying hard-boiled.
 s At least it's white. That's all I ask. Just once in a while, let it be white.
 x I'd have given you the beans, son. I'd have been glad to.
 t I put your picture under the counter. Right side up, unlike the one in the post office.
-k I sent off for a badge once. I thought it'd be exciting. I don't think I knew what the word was for.
+k [sm_bounty_dollar_posse] I sent off for a badge once. I thought it'd be exciting. I don't think I knew what the word was for.
 p Deputy's having a cough drop out front. He'll have two if I ask about his wife. Go on.
-q I bought something and I've not told Hattie. No, not the well. No, not the rain.
+q I bought something, and I've not told Hattie. No, not the well. Never mind about the well.
 + sm_dustbowl_rain Two hundred dollars, and it didn't rain. But we all stood out there together looking up. I don't know. I'd nearly do it again.
 + sm_robbery_house The house contents are all here. She put the clock back where it was. It's wrong, and I'm leaving it.
 > silas_crane Crane came in and bought a pencil. He wanted to see me ring it up.
 > dell_harker I sweep up a few cans that "got dented". I keep a hammer back there for it.
 ! lore trust:35 | I've been paying on a burial plot. Two, side by side, under the one elm. Three dollars a month. I'd like to be let stay in this town one way or the other. Don't tell Hattie, she'd want to know why it wasn't the light bill.
 ? money 30 | Crane wants thirty dollars by Monday or he takes the store. My father built the store. | He looked at every bill for a flaw. I never enjoyed a silence so much.
+k I closed the store an hour. I didn't know him. It just seemed like somebody should shut something.
 
 hattie_yoder|Hattie Yoder|woman_town|53|f|boise_store|boise_store|kind brave gossip stubborn
 @ Square little woman, flour-sack mask pushed up on her brow like a bonnet, a wooden spoon that has been used on a deputy.
@@ -88,6 +89,7 @@ q Everyone in this county believes I eat well. I have had soup at that hotel sin
 ! blackmail about:harlan_whitlock trust:45 | There is no money in my bank. It went to Harlan Whitlock in Dallas, a farm at a time. I have the receipts. I had rather hoped somebody would steal those.
 ! lore search:boise_hotel | In Crane's night table: a child's slate, with "SILAS" written on it in a schoolmarm's hand, and under it in a boy's, "thank you miss hattie".
 ? item sandwich 2 | I find that I have been to a committee supper and neglected to eat. Something plain. I should not wish it known. | You will understand that I cannot give you a receipt. ...Is there mustard on that? How extraordinary.
+^ sm_dustbowl_crane | boise_hotel | relief_camp | 0-6 home sleep; 6-8 home eat; 8-12 boise_city walk; 12-13 work eat; 13-17 work write; 17-18 boise_church sit; 18-20 home eat; 20-24 home sleep; 9-12 boise_church sing sun
 
 prudence_tuttle|Prudence Tuttle|woman_town|29|f|boise_hotel|boise_bank|timid honest nosy secretive
 @ Neat, colourless on purpose, three pencils, a cardigan buttoned one wrong, inkstained at the lip.
@@ -110,18 +112,19 @@ t There's four dollars over in the drawer. There's never been anything over. I w
 k I had a column for him. I've had to rule it off.
 p Mr. Crane's gone for the deputy, and I've accidentally locked the front door and I can't seem to find the... You go. Out the back.
 q Miss Winslow made her nines with a straight leg. These have a curl.
-+ sm_dustbowl_crane They asked me to run it till a new man comes. I've had the windows open for a WEEK.
++ sm_dustbowl_crane There are boards on the windows and nobody has asked me for the key. I go in and add things up. They come to nothing, and it is SO restful.
 > adele_winslow She left her good umbrella. Nobody goes to Mexico and leaves a good umbrella. Well. Perhaps to Mexico.
 > silas_crane I saw him put his soup in his pocket. The roll, I mean. It wasn't his roll.
 ! blackmail about:silas_crane trust:30 | Someone's paid up every month and been written down as short. Forty-three farms. I've made a list. I keep it in with the cat.
 ? letter sparks_delgado | It's a request. For the late programme. It's only a song title. He'll know who... no, he won't know. That's rather the point. | He played it twice? He said it was for "the lady with the pencils"? Oh. Oh dear. How does he know about the pencils?
+^ sm_dustbowl_crane | boise_hotel | boise_store | 0-6 home sleep; 6-7 home eat; 7-8 boise_church sit; 8-12 work write; 12-13 work eat; 13-16 work serve; 16-18 relief_camp write; 18-22 home listen; 22-24 home sleep; 9-12 boise_church sing sun
 
 josiah_pike|Brother Josiah Pike|preacher|49|m|boise_church|boise_church|pious proud brave kind
 @ Prophet's beard, black coat bleached green by the sun, voice arrives before he does, big raw kitchen-burned hands.
 ~ .74 .95 Thunder and brimstone, and an ordinary shy man underneath.
 # The Prairie Tabernacle's preacher. Rails at drink, dust and dancing by day. By night feeds a cellar full of the foreclosed on terrible soup.
 * 0-3 home sleep; 3-4 home cook; 4-6 home sleep; 6-8 home pray; 8-12 boise_city preach; 12-14 relief_camp eat; 14-17 home cook; 17-19 home preach; 19-21 home sing; 21-24 home sleep; 9-13 home preach sun; 14-17 kansas_racetrack preach sat
-& silas_crane front pew, on purpose 25; adele_winslow hides her, fears her opinion of soup 60; june_hadley argues with her 35; hattie_yoder corrects his scripture 50; wes_tolliver sinner, punctual 35; eli_greer debated him once, lost, enjoyed it 40; roscoe_finn preaches at his ticket booth -10; maud_ketchum listens to the cookery, privately 30; minna_vogel buried her husband 45; lena_ostrander organist, until the organ 40
+& silas_crane front pew, on purpose 25; adele_winslow hides her, fears her opinion of soup 60; june_hadley argues with her 35; hattie_yoder corrects his scripture 50; wes_tolliver sinner, punctual 35; eli_greer debated him once, lost, enjoyed it 40; roscoe_finn preaches at his ticket booth -10; maud_ketchum listens to the cookery, privately 30; minna_vogel buried her husband 45; lena_ostrander contralto, overrules him 40
 g The sky went black at noon, and still they ask me for a sign!
 g Repent! ...Good morning.
 w Come down, come down. There is soup. I ought to warn you about the soup.
@@ -149,7 +152,7 @@ june_hadley|June Hadley|doctor|27|f|relief_camp|relief_camp|kind brave poor stub
 ~ 1.06 1.05 Cheerful the way a tourniquet is tight.
 # County relief nurse for three hundred people in sixty tents, on a budget for forty. Trained by Voss at Parkland. Has turned down Dallas twice and Wes Tolliver not quite once.
 * 0-5 home sleep; 5-12 work heal; 12-13 boise_store shop; 13-16 work heal; 16-17 work eat; 17-20 work heal; 20-22 home write; 22-24 home sleep; 19-21 enid_airfield talk sat; 9-11 boise_church sit sun
-& irene_voss taught her 80; wes_tolliver knows the sound of his engine 65; mary_beecham worst cough, best company 60; hattie_yoder kitchen general 70; josiah_pike argues with him, eats with him 40; hank_dillard he owes her camp an apology 15; ida_moon letters about nursing 45; orpha_teel puts her to bed, she gets up 50; prudence_tuttle writes the letters home 45; lon_beecham fetches water unasked 50; ola_benton sends her sulphur soap 40
+& irene_voss taught her 80; wes_tolliver knows the sound of his engine 65; mary_beecham worst cough, best company 60; hattie_yoder kitchen general 70; josiah_pike argues with him, eats with him 40; hank_dillard his fence, her camp, their argument 0; ida_moon letters about nursing 45; orpha_teel puts her to bed, she gets up 50; prudence_tuttle writes the letters home 45; lon_beecham fetches water unasked 50; ola_benton sends her sulphur soap 40
 g Dust pneumonia. Half the tent. Wash your hands or go away.
 g Are you sick, useful, or in the way?
 w Hold her head. That's it. You've got good hands, for whatever it is you do with them.
@@ -206,7 +209,7 @@ dell_harker|Dell Harker|farmer|45|m|dust_farm|boise_city|poor bitter brave proud
 ~ .78 .8 Flat as the land.
 # Last man on his section. Digs his own fence out every morning and sits outside Crane's window every noon so that Crane will have to see him.
 * 0-5 home sleep; 5-10 home dig; 10-12 boise_bank sit; 12-13 boise_store eat; 13-15 boise_city sit; 15-19 home dig; 19-21 home sit; 21-24 home sleep; 9-12 boise_church sit sun
-& silas_crane enemy -90; clem_yoder friend, dents his cans on purpose 60; minna_vogel next place over, checks her lamp 55; hank_dillard offered him work 25; nora_lyle told her about the truck 45; mae_caldwell gave him a sack of seed 40; orpha_teel walked his land and cried 35
+& silas_crane enemy -90; clem_yoder friend, dents his cans on purpose 60; minna_vogel next place over, checks her lamp 55; hank_dillard offered him work 25; nora_lyle coffee on Fridays, eight words 45; mae_caldwell gave him a sack of seed 40; orpha_teel walked his land and cried 35
 g I planted three times. It came up three times. It left three times.
 g You lost? So's this.
 w There's a stove, and there's a floor. I dug it out for company. That'd be you.
@@ -232,7 +235,7 @@ q Wind brings things up. A plough. A doll. There's a bit of truck out there, I b
 lon_beecham|Deputy Lon Beecham|deputy|34|m|home:boise_city:north|boise_city|lawful kind honest poor
 @ Jug-eared, sunburnt, goggles on his hat, star held on with a safety pin, always patting his pockets.
 ~ 1 .95 Earnest Cimarron twang, "say" at the start of everything.
-# The whole of the law in Cimarron County, plus dog-catcher. Unpaid since spring. Owes his wife's life to two people whose picture he used to carry.
+# The whole of the law in Cimarron County, plus dog-catcher. Unpaid since spring. Carries a picture of two people he hopes he never meets.
 * 0-6 home sleep; 6-8 home cook; 8-12 work walk; 12-13 boise_store eat; 13-15 relief_camp talk; 15-18 work walk; 18-20 relief_camp sit; 20-22 boise_city walk; 22-24 home sleep; 9-12 boise_church sing sun; 9-12 kansas_racetrack walk sat
 & mary_beecham wife 95; june_hadley hauls water for her 65; clem_yoder cough drops on credit 45; silas_crane has to serve his papers, hates it -20; orrin_maddox a letter a month, no answer 15; cora_pritchard pulled his car out 45; prudence_tuttle telephones him about nothing 35; roscoe_finn confiscates his dice monthly 15; frank_hamer telegraphed him, got a postcard 5
 g Say, have we met? I've got a paper in here someplace...
@@ -249,12 +252,13 @@ x It'd be me that has to come after you. That's what I'd like you to picture. It
 t You two are the darnedest criminals.
 k I'll have to write that one down properly. I don't have a joke for the form.
 p I got a wire that says to stop you. I've written back asking how. That ought to take a week.
-q I had a picture in my pocket. I don't know where it's got to. It's windy here.
+q I got a paper here says who I'm to look for. I keep it folded. You look a sight more tired than the paper.
 + sm_dustbowl_serum Mary's sitting up. She asked for an EGG. I went all the way to the Double R for that egg.
 > mary_beecham Mary says that if I'm shot she'll kill me. I said, that's not how it works, and she said, try me.
-> silas_crane I've put eleven families out on the road for that man. I helped them load. I don't know that that makes it better.
+> silas_crane I've put eight families out on the road for that man. I helped them load. I don't know that that makes it better.
 ! lore trust:40 | I haven't been paid since April. I told Mary I had. I've been selling my things. I'm down to the badge and the gun, and I don't believe the badge'd fetch much.
 ? item cigarettes 1 | I promised a prisoner a smoke before I came out, and that's yesterday. He's only in for singing. | He says you're a gentleman. He's sharing it with the goat.
++ sm_dustbowl_serum I had a picture in my pocket. I don't know where it's got to. It's windy here.
 
 mary_beecham|Mary Beecham|woman_town|30|f|home:boise_city:north|relief_camp|kind brave honest talkative
 @ Thin as a lath, bright-cheeked, quilt round her shoulders, laughs and pays for it in coughing.
@@ -397,7 +401,7 @@ lena_ostrander|Lena Ostrander|woman_town|47|f|boise_hotel|boise_hotel|proud nosy
 ~ .85 .9 Rich contralto, theatrical sighs, a bark for bad tenants.
 # The Crystal Hotel: twenty-two rooms, five guests, and a chandelier she washes every Friday, crystal by crystal, in case.
 * 0-6 home sleep; 6-8 home cook; 8-11 work wash; 11-13 work cook; 13-14 boise_store shop; 14-17 work sew; 17-20 work serve; 20-23 work play; 23-24 home sleep; 9-12 boise_church play sun; 14-17 work wash fri
-& silas_crane room six, says he's eaten 20; wes_tolliver room nine, three weeks behind 45; prudence_tuttle room four, walks at night 40; horace_pell cuts him off at ten 35; hattie_yoder choir war 40; josiah_pike lent him her organ 40; jack_rusk room twelve, left by the window -35; viola_crabtree sister-in-law, trade secrets 45
+& silas_crane room six, says he's eaten 20; wes_tolliver room nine, three weeks behind 45; prudence_tuttle room four, walks at night 40; horace_pell cuts him off at ten 35; hattie_yoder choir war 40; josiah_pike sings louder than he preaches 40; jack_rusk room twelve, left by the window -35; viola_crabtree sister-in-law, trade secrets 45
 g Welcome to the Crystal. There's a chandelier. Do look at the chandelier.
 g A room? With a view? Of what, my dear?
 w Room eleven. The lock works and the floor doesn't squeak, and nobody's ever stayed there. You understand.
@@ -424,7 +428,7 @@ sparks_delgado|Sparks Delgado|worker|28|m|radio_mast|radio_mast|nosy brave hones
 ~ 1.04 1.25 Rapid, delighted, talks in call signs.
 # Engineer, janitor and the entire night staff of a hundred-thousand-watt station. Has heard Havana, Winnipeg and, one night in March, a police channel he has been taking notes on ever since.
 * 0-3 work talk; 3-10 home sleep; 10-12 work wrench; 12-13 home eat; 13-18 work wrench; 18-24 work talk; 10-14 home sleep sun; 14-17 relief_camp wrench sat
-& maud_ketchum she feeds him, he doesn't ask 45; prudence_tuttle the lady with the pencils 65; lila_fontaine put her on the air 55; josie_kemp talks to her down the wire 50; silas_crane foreclosed his uncle -60; wes_tolliver navigates by his mast 40; hollis_finch chess by short wave 30
+& maud_ketchum she feeds him, he doesn't ask 45; prudence_tuttle the lady with the pencils 65; lila_fontaine plays her one record till it is grey 55; josie_kemp talks to her down the wire 50; silas_crane foreclosed his uncle -60; wes_tolliver navigates by his mast 40; hollis_finch chess by short wave 30
 g Testing. You're coming in loud and slightly criminal.
 g Don't touch that. Or that. If your hair stands up, step back.
 w You want the police band? It's between the hymns and the hog prices. Here.
@@ -498,4 +502,30 @@ q That organ plays one tune I never put in it. Third of every month. She trained
 > mags_holloway I banned the Magpie for ramming. She sent the ban back, corrected.
 ! robbery kansas_racetrack trust:25 | Race day, the gate's in the calf. The other head. It unscrews. I'm telling you because I want somebody to appreciate it.
 ? item groceries 1 | Sixty relief-camp kids are coming Saturday on a free pass, and I've got nothing to feed them but a promise. And don't say I asked. I've a bad name to keep up. | Hot dogs! I told them they were stolen. They ate twice as many.
+
+homer_stiles|Homer Stiles|guard|62|m|enid_armory|enid_armory|lawful proud drunk honest
+@ Bugler's cheeks, puttees, a Rough Rider hat with a bite out of it, medals on a nightshirt after nine.
+~ .8 .9 Parade-ground bark that loses the thread and salutes its way out.
+# Armory sergeant at Enid. Counts four hundred rifles every evening and has had the wrong number since August. Would rather face a cavalry charge than the paperwork.
+* 0-5 home sleep; 5-6 work sweep; 6-12 work guard; 12-13 work eat; 13-17 work guard; 17-18 work write; 18-21 enid_airfield drink; 21-24 home sleep; 10-14 boise_church sit sun; 13-18 kansas_racetrack watch sat
+& wes_tolliver lies about wars with him 50; otto_brandt served beside him, nearly 45; roscoe_finn the shooting gallery owes him a goose 30; hank_dillard cavalry talk 45; knuckles_doyle bought him drinks, asked about locks 10; lena_ostrander writes her sonnets, signs them "A Soldier" 60; june_hadley she takes his army blankets, he sees nothing 45
+g Halt! Who goes... oh, it's daylight. Good morning.
+g State your business to the hat. The hat outranks me.
+w At ease. That's not an order, that's a chair.
+c I have four hundred rifles and one of me. I'll thank you to do the sum.
+m Reveille! I play it to the prairie dogs. They stand up.
+n I heard that. I'm not asleep. I'm guarding with my eyes shut.
+o Three ninety-six, three ninety-seven... it wants to be four hundred. It never is.
+r In Cuba it rained like this and we called it breakfast.
+d Muzzles down! Bolts wrapped! And somebody wrap the sergeant!
+h You could fry a shako.
+x On my watch. I'd kept that watch since nineteen and eight.
+t I've mentioned you in dispatches. There's nobody to dispatch them to. But you're mentioned.
+k I've a list in my hat of the ones I knew. I've had to buy a bigger hat.
+p There's a lorry full of boys coming for you. They're nineteen, and they don't know which end's which. Don't you hurt my boys. Go out by the latrines.
+q A lock is only a suggestion with a spring in it. I told them so in writing.
+> wes_tolliver Tolliver tells it that he bugled at Cantigny. I was at Cantigny. There was a boy with a bugle. By God, there was.
+! robbery enid_armory trust:35 | Saturday evenings they all go to see the flying, and I'm left with the keys and a bottle. I'm telling you as a warning. It keeps me awake.
+! lore search:enid_armory | The missing rifles were never stolen. Homer lent four of them to farmers to keep the coyotes off, got them back as four sacks of potatoes, and sent the potatoes to the relief camp.
+? letter lena_ostrander | It's a sonnet. It wants to go under the door of the Crystal Hotel. If she's behind the door, you never saw a hat. | She sang it? To the CHANDELIER? ...Did it scan?
 `);

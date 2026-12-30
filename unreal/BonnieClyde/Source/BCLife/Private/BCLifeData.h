@@ -21,10 +21,12 @@ struct FBCResidentSpot
 	FName Place;
 	/** Centimetres from the middle of the place. */
 	FVector Offset = FVector::ZeroVector;
-	/** An ordinary house in a town, not a named place. */
+	/** An ordinary house in the town called Place, near Offset. */
 	bool bHouse = false;
-	/** Filled when a lot was found for it. */
-	int32 Lot = INDEX_NONE;
+	/** The building or lot that was found for it: FBCLifeData::GiveHouses. */
+	FName House;
+
+	FName GetId() const { return bHouse && !House.IsNone() ? House : Place; }
 };
 
 /** How somebody lives. It changes after some missions. */
@@ -127,27 +129,6 @@ struct FBCResidentData
 	bool HasCar() const { return Traits.Need < 0.6f && Age < 72; }
 };
 
-/** What the world generator knows about the ground a building stands on. */
-struct FBCLifeLot
-{
-	FName Id;
-	FName Location;
-	FName Town;
-	FName Zone;
-	FVector Position = FVector::ZeroVector;
-	FVector Front = FVector::ZeroVector;
-	float Yaw = 0.f;
-	float Width = 1000.f;
-	float Depth = 1000.f;
-	float Walk = 0.f;
-};
-
-struct FBCLifeSpot
-{
-	FName Activity;
-	FTransform Transform;
-};
-
 /** Everything that is read from files, the same on every machine. */
 class FBCLifeData
 {
@@ -158,21 +139,17 @@ public:
 	const FBCResidentData* Find(FName Id) const;
 	const FBCResidentSecret* FindSecret(FName Id) const;
 	const TArray<const FBCResidentSecret*>& GetSecrets() const { return Secrets; }
-	const FBCLifeLot* LotOf(FName Place) const;
-	const FBCLifeLot* GetLot(int32 Index) const { return Lots.IsValidIndex(Index) ? &Lots[Index] : nullptr; }
-	/** A pavement in this town, or null without lots. */
-	const FBCLifeLot* StreetLot(FName Town, uint32 Seed) const;
+	/** Picks an ordinary house for everybody who has no named home. Does nothing until the map is known, and nothing the second time. */
+	void GiveHouses(const UObject* WorldContext);
+	/** Residents whose home this building is. */
+	void FindLivingAt(FName Building, TArray<const FBCResidentData*>& Out) const;
 
 private:
 	bool ReadResident(const FJsonObject& Json, FBCResidentData& Out) const;
 	void ReadLife(const FJsonObject& Json, FBCResidentLife& Out) const;
-	void ReadLots();
-	void GiveHouse(FBCResidentSpot& Spot, const UBCDataSubsystem& Data, TSet<int32>& Taken) const;
 
 	TArray<TSharedPtr<FBCResidentData>> Residents;
 	TMap<FName, const FBCResidentData*> ById;
 	TArray<const FBCResidentSecret*> Secrets;
-	TArray<FBCLifeLot> Lots;
-	TMap<FName, int32> LotByPlace;
-	TMap<FName, TArray<int32>> StreetLots;
+	bool bHousesGiven = false;
 };

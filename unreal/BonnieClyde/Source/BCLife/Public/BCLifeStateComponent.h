@@ -1,0 +1,98 @@
+#pragma once
+
+#include "BCLifeTypes.h"
+#include "Components/ActorComponent.h"
+#include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCUIInterface.h"
+#include "BCLifeStateComponent.generated.h"
+
+class FBCLifeData;
+class UBCLifeSubsystem;
+
+/** What everybody may know about the residents and their places, on the game state, and the service other modules call. */
+UCLASS()
+class BCLIFE_API UBCLifeStateComponent : public UActorComponent, public IBCLifeInterface, public IBCInteractionProviderInterface, public IBCUIProvider
+{
+	GENERATED_BODY()
+
+public:
+	UBCLifeStateComponent();
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+
+	/** Read from files the first time it is asked for. */
+	const FBCLifeData& GetData() const;
+	const TArray<FBCPlaceState>& GetPlaces() const { return Places; }
+
+	// ---- Server
+	void SetPlaces(const TArray<FBCPlaceState>& NewPlaces);
+	void SetFacts(const TArray<FBCPublicFact>& NewFacts);
+	void SetDead(const TArray<FName>& NewDead);
+	/** Residents whose life has changed after a mission, as "resident>mission". */
+	void SetMoved(const TArray<FName>& NewMoved);
+
+	/** The papers a fact appears in, as text. */
+	FBCNewsStory Compose(const FBCPublicFact& Fact, FName PaperTown) const;
+	FString ComposeRadio(const FBCPublicFact& Fact) const;
+
+	// ---- IBCLifeInterface
+	virtual FBCLifeChanged& OnWorldChanged() override { return WorldChanged; }
+	virtual bool GetPlaceState(FName PlaceId, FBCPlaceState& Out) const override;
+	virtual bool IsPlaceOpen(FName PlaceId) const override;
+	virtual float GetPriceFactor(FName PlaceId) const override;
+	virtual bool IsResident(FName ResidentId) const override;
+	virtual bool IsResidentDead(FName ResidentId) const override;
+	virtual FString GetResidentName(FName ResidentId) const override;
+	virtual APawn* FindResident(FName ResidentId) const override;
+	virtual FName GetKeeper(FName PlaceId) const override;
+	virtual FString GetSecretText(FName SecretId) const override;
+	virtual void GetNews(FName PaperTown, int32 Max, TArray<FBCNewsStory>& Out) const override;
+	virtual void GetRadioLines(int32 Max, TArray<FString>& Out) const override;
+	virtual bool TalkTo(APawn* Person, APawn* By) override;
+	virtual APawn* BorrowResident(FName ResidentId, FName Reason, const FTransform& At) override;
+	virtual void ReturnResident(FName ResidentId, FName Reason) override;
+	virtual float GetOpinion(FName ResidentId, FName CastId) const override;
+	virtual void AddOpinion(FName ResidentId, FName CastId, float Delta) override;
+	virtual void ReportDeed(const FBCDeedReport& Report) override;
+	virtual void NotifyLodging(const APlayerState* Player, FName PlaceId) override;
+	virtual void NotifyMissionDone(FName MissionId, FName CastId) override;
+	virtual void ShutPlace(FName PlaceId, float Hours) override;
+	virtual void BoardPlace(FName PlaceId, float Hours) override;
+	virtual void GuardPlace(FName PlaceId, float Hours) override;
+	virtual void BurnPlace(FName PlaceId, float Hours) override;
+	virtual void RestorePlace(FName PlaceId) override;
+	virtual void PublishStory(const FString& Headline, const FString& Body, FName PaperTown, int32 Importance) override;
+	virtual void SetWeather(float Rain, float Dust, float Cold, float Heat, float Fog) override;
+	virtual void SetItemAccess(TFunction<int32(const APlayerState*, FName)> Count, TFunction<bool(APlayerState*, FName, int32)> Change) override;
+	virtual FString ExportSave() const override;
+	virtual bool ImportSave(const FString& Json) override;
+
+	// ---- IBCInteractionProviderInterface: talk to a resident instead of a stranger, knock at a home
+	virtual void AddOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const override;
+	virtual bool RunAction(const FBCInteractTarget& Target, APawn* By, FName Action, int32 Payload, FText& OutMessage, bool& bOutWorked) override;
+
+	// ---- IBCUIProvider
+	virtual void GetUIArticles(const APlayerController* Player, TArray<FBCUIArticle>& Out) const override;
+
+protected:
+	UFUNCTION() void OnRep_Places(const TArray<FBCPlaceState>& OldPlaces);
+	UFUNCTION() void OnRep_Facts();
+	UFUNCTION() void OnRep_People();
+
+private:
+	/** The simulation, on the server once it has started; else null. */
+	UBCLifeSubsystem* GetServer() const;
+	void AnnounceFacts();
+	double Now() const;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Places) TArray<FBCPlaceState> Places;
+	UPROPERTY(ReplicatedUsing = OnRep_Facts) TArray<FBCPublicFact> Facts;
+	UPROPERTY(ReplicatedUsing = OnRep_People) TArray<FName> Dead;
+	UPROPERTY(ReplicatedUsing = OnRep_People) TArray<FName> Moved;
+
+	mutable TSharedPtr<FBCLifeData> Data;
+	FBCLifeChanged WorldChanged;
+	int32 LastFactAnnounced = 0;
+	int32 LastDayAnnounced = -1;
+};

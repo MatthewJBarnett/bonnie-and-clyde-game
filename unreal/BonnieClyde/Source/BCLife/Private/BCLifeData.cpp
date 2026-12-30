@@ -4,10 +4,8 @@
 #include "BCDataSubsystem.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
-#include "Misc/FileHelper.h"
-#include "Misc/Paths.h"
-#include "Serialization/JsonReader.h"
-#include "Serialization/JsonSerializer.h"
+#include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCWorldGenInterface.h"
 
 namespace
 {
@@ -98,16 +96,6 @@ namespace
 			Out.Place = FName(*Text);
 		}
 	}
-
-	FVector ReadVector(const FJsonObject& Json, const TCHAR* Field)
-	{
-		const TArray<TSharedPtr<FJsonValue>>* Array = nullptr;
-		if (Json.TryGetArrayField(Field, Array) && Array->Num() >= 3)
-		{
-			return FVector((*Array)[0]->AsNumber(), (*Array)[1]->AsNumber(), (*Array)[2]->AsNumber());
-		}
-		return FVector::ZeroVector;
-	}
 }
 
 bool FBCResidentData::IsLawman() const
@@ -123,9 +111,7 @@ void FBCLifeData::Load(UBCDataSubsystem& Data)
 	Residents.Reset();
 	ById.Reset();
 	Secrets.Reset();
-	ReadLots();
-
-	TSet<int32> TakenHouses;
+	bHousesGiven = false;
 	for (const TSharedPtr<FJsonValue>& Value : Data.GetBucket(TEXT("residents")))
 	{
 		const TSharedPtr<FJsonObject>* Json = nullptr;
@@ -138,11 +124,6 @@ void FBCLifeData::Load(UBCDataSubsystem& Data)
 		{
 			UE_LOG(LogBCLife, Error, TEXT("residents.json: bad or repeated entry %s"), *Resident->Id.ToString());
 			continue;
-		}
-		GiveHouse(Resident->Life.Home, Data, TakenHouses);
-		for (TPair<FName, FBCResidentLife>& Later : Resident->After)
-		{
-			GiveHouse(Later.Value.Home, Data, TakenHouses);
 		}
 		Residents.Add(Resident);
 		ById.Add(Resident->Id, Resident.Get());
@@ -161,7 +142,7 @@ void FBCLifeData::Load(UBCDataSubsystem& Data)
 			}
 		}
 	}
-	UE_LOG(LogBCLife, Log, TEXT("%d residents, %d secrets, %d lots."), Residents.Num(), Secrets.Num(), Lots.Num());
+	UE_LOG(LogBCLife, Log, TEXT("%d residents, %d secrets."), Residents.Num(), Secrets.Num());
 }
 
 const FBCResidentData* FBCLifeData::Find(FName Id) const
@@ -174,18 +155,6 @@ const FBCResidentSecret* FBCLifeData::FindSecret(FName Id) const
 {
 	const FBCResidentSecret* const* Found = Secrets.FindByPredicate([Id](const FBCResidentSecret* Secret) { return Secret->Id == Id; });
 	return Found ? *Found : nullptr;
-}
-
-const FBCLifeLot* FBCLifeData::LotOf(FName Place) const
-{
-	const int32* Found = LotByPlace.Find(Place);
-	return Found ? &Lots[*Found] : nullptr;
-}
-
-const FBCLifeLot* FBCLifeData::StreetLot(FName Town, uint32 Seed) const
-{
-	const TArray<int32>* Found = StreetLots.Find(Town);
-	return Found && Found->Num() > 0 ? &Lots[(*Found)[Seed % static_cast<uint32>(Found->Num())]] : nullptr;
 }
 
 void FBCLifeData::ReadLife(const FJsonObject& Json, FBCResidentLife& Out) const
@@ -358,83 +327,103 @@ bool FBCLifeData::ReadResident(const FJsonObject& Json, FBCResidentData& Out) co
 	return true;
 }
 
-void FBCLifeData::ReadLots()
+void FBCLifeData::GiveHouses(const UObject* WorldContext)
 {
-	Lots.Reset();
-	LotByPlace.Reset();
-	StreetLots.Reset();
-	// Written by tools/worldgen. Not a list, so the data subsystem cannot read it.
-	const FString Path = FPaths::ProjectContentDir() / TEXT("Data/World/lots.json");
-	FString Text;
-	if (!FFileHelper::LoadFileToString(Text, *Path))
+	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(WorldContext);
+	if (bHousesGiven || !Data)
 	{
-		UE_LOG(LogBCLife, Warning, TEXT("No %s: doors and houses are guessed."), *Path);
 		return;
 	}
-	TSharedPtr<FJsonObject> Root;
-	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
-	const TArray<TSharedPtr<FJsonValue>>* Array = nullptr;
-	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid() || !Root->TryGetArrayField(TEXT("lots"), Array))
+	struct FHouse
 	{
-		UE_LOG(LogBCLife, Error, TEXT("Bad JSON in %s"), *Path);
+		FName Id;
+		FName Town;
+		FVector Position;
+	};
+	TArray<FHouse> Houses;
+	if (const UBCInteractionServiceBase* Buildings = UBCInteractionServiceBase::Get(WorldContext))
+	{
+		for (const FBCPlace& Building : Buildings->GetPlaces())
+		{
+			if (Building.LocationId.IsNone() && (Building.Use == TEXT("home") || Building.Use == TEXT("house") || Building.Use == TEXT("shack")))
+			{
+				Houses.Add({ Building.Id, Building.Town, Building.Transform.GetLocation() });
+			}
+		}
+	}
+	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(WorldContext);
+	if (Houses.Num() == 0 && Map && Map->IsReady())
+	{
+		for (const FBCLot& Lot : Map->GetLots())
+		{
+			if (Lot.Location.IsNone() && (Lot.Zone == TEXT("residential") || Lot.Zone == TEXT("shack")))
+			{
+				Houses.Add({ Lot.Id, Lot.Town, Lot.Position });
+			}
+		}
+	}
+	if (Houses.Num() == 0)
+	{
 		return;
 	}
-	Lots.Reserve(Array->Num());
-	for (const TSharedPtr<FJsonValue>& Value : *Array)
+	bHousesGiven = true;
+	// The same order and the same files on every machine give the same houses.
+	TSet<FName> Taken;
+	const auto Give = [&](FBCResidentSpot& Spot)
 	{
-		const TSharedPtr<FJsonObject>* Json = nullptr;
-		if (!Value.IsValid() || !Value->TryGetObject(Json))
+		const FBCLocation* Town = Spot.bHouse ? Data->FindLocation(Spot.Place) : nullptr;
+		if (!Town)
 		{
-			continue;
+			return;
 		}
-		FBCLifeLot Lot;
-		Lot.Id = ReadName(**Json, TEXT("id"));
-		Lot.Location = ReadName(**Json, TEXT("location"));
-		Lot.Town = ReadName(**Json, TEXT("town"));
-		Lot.Zone = ReadName(**Json, TEXT("zone"));
-		Lot.Position = ReadVector(**Json, TEXT("pos"));
-		Lot.Yaw = static_cast<float>(ReadNumber(**Json, TEXT("yaw"), 0.0));
-		Lot.Width = static_cast<float>(FMath::Max(300.0, ReadNumber(**Json, TEXT("w"), 1000.0)));
-		Lot.Depth = static_cast<float>(FMath::Max(300.0, ReadNumber(**Json, TEXT("d"), 1000.0)));
-		Lot.Walk = static_cast<float>(ReadNumber(**Json, TEXT("walk"), 0.0));
-		Lot.Front = (*Json)->HasTypedField<EJson::Array>(TEXT("front")) ? ReadVector(**Json, TEXT("front")) : Lot.Position + FRotator(0.0, Lot.Yaw, 0.0).Vector() * Lot.Depth * 0.5;
-		const int32 Index = Lots.Add(Lot);
-		if (!Lot.Location.IsNone() && !LotByPlace.Contains(Lot.Location))
+		const FVector Wanted = Town->Position + Spot.Offset;
+		double Best = FMath::Square(40000.0);
+		for (const FHouse& House : Houses)
 		{
-			LotByPlace.Add(Lot.Location, Index);
+			const double Distance = FVector::DistSquared2D(House.Position, Wanted);
+			if (House.Town == Spot.Place && Distance < Best && !Taken.Contains(House.Id))
+			{
+				Best = Distance;
+				Spot.House = House.Id;
+			}
 		}
-		if (Lot.Walk > 0.f && !Lot.Town.IsNone())
+		if (!Spot.House.IsNone())
 		{
-			StreetLots.FindOrAdd(Lot.Town).Add(Index);
+			Taken.Add(Spot.House);
+		}
+	};
+	for (const TSharedPtr<FBCResidentData>& Resident : Residents)
+	{
+		Give(Resident->Life.Home);
+		for (TPair<FName, FBCResidentLife>& Later : Resident->After)
+		{
+			Give(Later.Value.Home);
+		}
+	}
+	// Husbands and wives share a roof.
+	for (const TSharedPtr<FBCResidentData>& Resident : Residents)
+	{
+		for (const TPair<FName, FBCResidentRelation>& Relation : Resident->Relations)
+		{
+			if (Relation.Value.Kind.Contains(TEXT("husband")) || Relation.Value.Kind.Contains(TEXT("wife")))
+			{
+				const FBCResidentData* Partner = Find(Relation.Key);
+				if (Partner && Partner->Life.Home.bHouse && Resident->Life.Home.bHouse && Partner->Life.Home.Place == Resident->Life.Home.Place && Partner->Relations.Contains(Resident->Id))
+				{
+					Resident->Life.Home.House = Resident->Id.LexicalLess(Partner->Id) ? Resident->Life.Home.House : Partner->Life.Home.House;
+				}
+			}
 		}
 	}
 }
 
-void FBCLifeData::GiveHouse(FBCResidentSpot& Spot, const UBCDataSubsystem& Data, TSet<int32>& Taken) const
+void FBCLifeData::FindLivingAt(FName Building, TArray<const FBCResidentData*>& Out) const
 {
-	const FBCLocation* Town = Spot.bHouse ? Data.FindLocation(Spot.Place) : nullptr;
-	if (!Town)
+	for (const TSharedPtr<FBCResidentData>& Resident : Residents)
 	{
-		return;
-	}
-	const FVector Wanted = Town->Position + Spot.Offset;
-	double Best = FMath::Square(30000.0);
-	for (int32 Index = 0; Index < Lots.Num(); ++Index)
-	{
-		const FBCLifeLot& Lot = Lots[Index];
-		if (Lot.Town != Spot.Place || !Lot.Location.IsNone() || Taken.Contains(Index) || (Lot.Zone != TEXT("residential") && Lot.Zone != TEXT("shack")))
+		if (!Building.IsNone() && Resident->Life.Home.GetId() == Building)
 		{
-			continue;
+			Out.Add(Resident.Get());
 		}
-		const double Distance = FVector::DistSquared2D(Lot.Position, Wanted);
-		if (Distance < Best)
-		{
-			Best = Distance;
-			Spot.Lot = Index;
-		}
-	}
-	if (Spot.Lot != INDEX_NONE)
-	{
-		Taken.Add(Spot.Lot);
 	}
 }

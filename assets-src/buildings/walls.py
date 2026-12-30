@@ -77,7 +77,6 @@ def brick_strip(p, x0, x1, z0, z1, out, slot='brick_red'):
         while t < x1 - .02: e.append(t); t += U_
         e.append(x1); z = (c * C_ + JT / 2, (c + 1) * C_ - JT / 2); R += [(a + (JT / 2 if a > x0 else .001), b - (JT / 2 if b < x1 else .001), *z) for a, b in zip(e, e[1:])]; S.append((.004, out, *z))
     stones(p, R, slot, out=out, nu=4, nv=3, rough=.0007, tilt=.004, grime=g); n = len(S)
-    stones(p, [(-b, -a, c, d) for a, b, c, d in S], slot, depth=.02, nu=2, nv=2, M_=np.tile(np.c_[A([[0, 1., 0], [1., 0, 0], [0, 0, 1.]]) * A([[1, 1, 1], [1, 1, 1], [1, 1, 1]]), [0, 0, 0]], (0, 1, 1))) if 0 else None
     for x, s in ((x0, -1), (x1, 1)):
         Rm = A([[0, -s, 0], [s, 0, 0], [0, 0, 1.]]); q = [((-b, -a, c, d) if s > 0 else (a, b, c, d)) for a, b, c, d in S]; stones(p, q, slot, depth=.02, nu=2, nv=2, M_=np.tile(np.c_[Rm, [x, 0, 0]], (n, 1, 1)))
         xx = x - s * .009; k = [(xx, -out + .009, z0), (xx, .02, z0), (xx, .02, z1), (xx, -out + .009, z1)]; _bgm(p, k if s > 0 else k[::-1])
@@ -164,7 +163,7 @@ def ash_win(p, code='w1', z0=.8, h=F_, arch=None, frame=True, key=False, door=Fa
         if key: keystone(p, 0, q.z1 - .02, .3, .06, 'stone')
     W(p, code, 0, q, 'door' if door else 'win'); 
 aw = lambda n, *t, **k: piece(n, 'wall', 'ashlar', *t, **k)(ash_win)
-piece('ashlar_wall', 'wall', 'ashlar')(ashlar); piece('ashlar_wall_g', 'wall', 'ashlar', 'ground', h=G)(ashlar); piece('ashlar_wall_h', 'wall', 'ashlar', 'half', w=1.25)(lambda p, w: ashlar(p, w)) if 0 else None
+piece('ashlar_wall', 'wall', 'ashlar')(ashlar); piece('ashlar_wall_g', 'wall', 'ashlar', 'ground', h=G)(ashlar)
 aw('ashlar_win', 'window'); aw('ashlar_win_key', 'window', key=True); aw('ashlar_win_g', 'window', 'ground', h=G, z0=1.2, key=True); aw('ashlar_win_round_g', 'window', 'ground', h=G, z0=1.2, code='w1', arch='round', rust=True, key=True); aw('ashlar_door_g', 'door', 'ground', h=G, z0=0, code='d2', door=True, key=True)
 piece('ashlar_rust_g', 'wall', 'ashlar', 'ground', 'rusticated', h=G, rust=True)(ashlar)
 def plinth(p, w=2.5, h=1.2):
@@ -263,11 +262,11 @@ def casing(p, q, door=False, slot='trim', w=.11):
     if not door: p.mould(a - w - .03, b + w + .03, [(-.12, -.045), (.062, -.045), (.066, -.04), (.066, -.012), (.06, -.008), (-.12, .004)], slot, z=z0, grime=.15); p.box(a - w, b + w, -.03, 0, z0 - .14, z0 - .046, slot, .003, grain=0)
 cl = lambda n, *t, **k: piece(n, 'wall', 'clapboard', *t, **k)(clap)
 for v in 'ab': cl(f'clap_wall_{v}')
-cl('clap_wall_h', 'half', w=1.25); cl('clap_win_a', 'window', code='w4'); cl('clap_win_b', 'window', code='w4'); cl('clap_win_pair', 'window', codes=[('w4', -.5), ('w4', .5)]); cl('clap_door', 'door', code='d1', door=True); cl('clap_door_d2', 'door', code='d2', door=True); cl('clap_base', 'foundation', h=.6, notes='skirting') if 0 else None
+cl('clap_wall_h', 'half', w=1.25); cl('clap_win_a', 'window', code='w4'); cl('clap_win_b', 'window', code='w4'); cl('clap_win_pair', 'window', codes=[('w4', -.5), ('w4', .5)]); cl('clap_door', 'door', code='d1', door=True); cl('clap_door_d2', 'door', code='d2', door=True)
 for w in (5, 7.5, 10): cl(f'clap_gable_{int(w * 10):03d}', 'gable', h=w / 2 / 1.5, gable=(w / 2, w / 2 / 1.5), notes=f'Gable triangle for a {w} m wide house, 8 in 12')
 def clap_corner(p, h=H_): p.box(-.036, .085, -.036, 0, -.0, h, 'trim', .003, grain=2, grime=.1); p.box(-.036, 0, 0., .085, 0, h, 'trim', .003, grain=2, grime=.1); p.box(-.01, .04, -.001, .04, 0, h, 'rawwood', .001); p.socket('top', 0, 0, h)
 piece('clap_corner', 'filler', 'clapboard')(clap_corner)
-piece('clap_frieze', 'trim', 'clapboard', notes='Board under the eaves, hangs from z=0')(lambda p: (p.box(-1.25, 1.25, -.03, 0, -.22, 0, 'trim', .002, grain=0, id if 0 else None) if 0 else p.box(-1.25, 1.25, -.03, .01, -.22, 0, 'trim', .002, grain=0), p.mould(-1.25, 1.25, [(0, -.07), (.036, -.07), (.045, -.05), (.07, -.03), (.08, -.01), (.08, 0), (0, 0)], 'trim')))
+piece('clap_frieze', 'trim', 'clapboard', notes='Board under the eaves, hangs from z=0')(lambda p: (p.box(-1.25, 1.25, -.03, .01, -.22, 0, 'trim', .002, grain=0), p.mould(-1.25, 1.25, [(0, -.07), (.036, -.07), (.045, -.05), (.07, -.03), (.08, -.01), (.08, 0), (0, 0)], 'trim')))
 def shingle_wall(p, gable):
     """Cedar shingled gable."""
     B = []; q = p.r; e = .14

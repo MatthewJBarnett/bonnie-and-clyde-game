@@ -1,13 +1,13 @@
 from headform import *
-XF = [0, .30, .62, .95, 1.30, 1.72, 2.2, 2.7, 3.2, 3.7, 4.2, 4.7]; THF = [math.atan2(x, 9.0) for x in XF] + [math.radians(a) for a in (32, 37, 42.5, 48.5, 55, 62, 69, 76, 82, 87, 92, 97, 102, 108, 115, 123, 132, 141, 150, 160, 170, 180)]
+XF = [0, .30, .62, .95, 1.30, 1.72, 2.2, 2.7, 3.2, 3.7, 4.2, 4.7]; THF = [math.atan2(x, 9.0) for x in XF] + [math.radians(a) for a in (32, 37, 42.5, 48.5, 55, 62, 69, 76, 82, 87, 92, 97, 102, 108, 115, 123, 132, 141, 150, 157, 164.5, 172, 180)]
 HALF = len(THF) - 1; NC = 2 * HALF; THETA = np.array(THF + [2 * math.pi - t for t in THF[-2:0:-1]])
 # rows: front height z, back height z, axis forward, slope of the ray at the front and back (degrees)
-RK = [(-20.5, -19.0, -2.6, 0, 0), (-18.6, -17, -2.4, 0, 0), (-17, -15.2, -2.2, 0, 0), (-15.6, -13.6, -2, 0, 0), (-14.4, -12.1, -1.6, 0, 0), (-13.2, -10.8, -1, -6, 0), (-11.0, -9.6, .5, -35, 0), (-10.3, -8.5, 2.2, -52, 0), (-9.8, -7.6, 3.6, -55, 0), (-9.8, -6.8, 4.0, -40, 0), (-10.4, -6.1, 3.2, -15, 0)]
+RK = [(-20.5, -19.0, -2.6, 0, 0), (-18.6, -17, -2.4, 0, 0), (-17, -15.2, -2.2, 0, 0), (-15.6, -13.6, -2, 0, 0), (-14.4, -12.1, -1.2, 0, 0), (-13.3, -10.9, .4, -14, 0), (-11.6, -9.7, 2.6, -48, 0), (-10.7, -8.6, 3.4, -44, 0), (-10.6, -7.6, 3.5, -31, 0), (-10.6, -6.7, 3.4, -21, 0), (-10.75, -6.05, 3.0, -11, 0)]
 ZF = [-10.95, -10.45, -9.95, -9.5, -9.1, -8.65, -8.2, -7.75, -7.3, -6.85, -6.4, -5.95, -5.5, -5.1, -4.72, -4.34, -3.95, -3.5, -3.05, -2.55, -2.05, -1.6, -1.2, -.8, -.4, 0, .4, .8, 1.2, 1.62, 2.1, 2.65, 3.3, 4.1, 5.0]
 RK += [(z, mix(-5.5, 5.2, (i / (len(ZF) - 1))), mix(1.8, 0, min(1, i / 8)), 0, 0) for i, z in enumerate(ZF)]
 RK += [(5.1, 5.3, 0, 8, 6), (5.0, 5.2, 0, 20, 16), (4.8, 5.0, -.3, 33, 27), (4.6, 4.8, -.6, 45, 38)]
 RK = A(RK); NR = len(RK); ROW = lambda z: 11 + ZF.index(z)
-EYE_B = (4, 11, ROW(-1.2), ROW(1.62)); MOUTH_B = (-8, 8, ROW(-9.5), ROW(-5.5)); EAR_B = (21, 27, ROW(-4.72), ROW(1.2)) # columns i0..i1, rows j0..j1
+EYE_B = (4, 11, ROW(-1.2), ROW(1.62)); MOUTH_B = (-8, 8, ROW(-9.5), ROW(-5.1)); EAR_B = (20, 26, ROW(-4.72), ROW(1.2)) # columns i0..i1, rows j0..j1
 KE, KM, KA = 9, 11, 13
 class HeadTopo:
     def __init__(s):
@@ -33,7 +33,7 @@ def eye_rings(H, sdf, outer):
     i0, i1, j0, j1 = EYE_B; a, b = i1 - i0, j1 - j0; k = np.arange(n) # angle: bottom row first
     ang = np.empty(n)
     # corners of the eye sit half way up the sides: lateral at k=a+b/2, medial at k=2a+3b/2
-    kl, km = a + b * .43, 2 * a + b * 1.57; hl = (kl - (km - n)); hu = km - kl
+    kl, km = a + 3, 2 * a + b + 4; hl = (kl - (km - n)); hu = km - kl
     s = np.where((k > kl) & (k < km), 1 - (k - kl) / hu, 0.); lowr = ~((k > kl) & (k < km)); kk = np.where(k >= km, k - n, k); s = np.where(lowr, (kk - (km - n)) / hl, s) # 0 medial .. 1 lateral
     s = .5 - .5 * np.cos(np.pi * (.12 + .76 * s)) ; s = (s - s.min()) / (s.max() - s.min()); dx = mix(-W * 1.02, W * .98, s); u = np.abs(2 * s - 1); arch = np.where(lowr, lo * (1 - np.abs(2 * s - 1.12).clip(0, 1) ** 2.3), up * (1 - np.abs(2 * s - .94).clip(0, 1) ** 2.2)); arch = np.where((s < .001) | (s > .999), 0, arch)
     line = ti * (dx / W) - .06; sgn = np.where(lowr, -1., 1.); amp = (1 - u ** 2.6)
@@ -110,7 +110,7 @@ def build(H, sub=1, relaxit=30, detail=True):
     P[T.crown[1:-1, 1:-1].ravel()] = np.nan; k = len(T.crown) - 1; g = np.linspace(-1, 1, k + 1); u, v = np.meshgrid(g, g); rad = np.maximum(np.abs(u), np.abs(v)); an = np.arctan2(v, u); ln = np.hypot(u, v) + 1e-9; dv = np.stack([u, v], -1) / ln[..., None] * rad[..., None]
     # square to disc: rows of the crown run from front (v=-1) ... orientation taken from the boundary itself
     bd = P[T.crown]; cc = A(0, -1.2, 4.6); ring = np.concatenate([T.crown[0, :-1], T.crown[:-1, -1], T.crown[-1, :0:-1], T.crown[:0:-1, 0]]); rp = P[ring] - cc; el0 = np.arctan2(rp[:, 2], np.hypot(rp[:, 0], rp[:, 1])); az = np.unwrap(np.arctan2(rp[:, 0], rp[:, 1])); 
-    ku = np.concatenate([np.stack([g[:-1], -np.ones(k)], 1), np.stack([np.ones(k), g[:-1]], 1), np.stack([g[:0:-1], np.ones(k)], 1), np.stack([-np.ones(k), g[:0:-1]], 1)]); ka = np.unwrap(np.arctan2(ku[:, 1], ku[:, 0])); q = np.unwrap(np.r_[an.ravel()]) if False else an.ravel(); q = (q - ka[0]) % (2 * np.pi) + ka[0]
+    ku = np.concatenate([np.stack([g[:-1], -np.ones(k)], 1), np.stack([np.ones(k), g[:-1]], 1), np.stack([g[:0:-1], np.ones(k)], 1), np.stack([-np.ones(k), g[:0:-1]], 1)]); ka = np.unwrap(np.arctan2(ku[:, 1], ku[:, 0])); q = an.ravel(); q = (q - ka[0]) % (2 * np.pi) + ka[0]
     azz = np.interp(q, np.r_[ka, ka[0] + 2 * np.pi], np.r_[az, az[0] + np.sign(az[-1] - az[0]) * 2 * np.pi]); e0 = np.interp(q, np.r_[ka, ka[0] + 2 * np.pi], np.r_[el0, el0[0]]); el = np.pi / 2 - (np.pi / 2 - e0) * rad.ravel(); d = np.stack([np.sin(azz) * np.cos(el), np.cos(azz) * np.cos(el), np.sin(el)], 1); cp = trace(sdf0, np.tile(cc, (len(d), 1)), d, 14.); ci = T.crown.copy(); inn = np.zeros(ci.shape, bool); inn[1:-1, 1:-1] = True; P[ci[inn]] = cp.reshape(k + 1, k + 1, 3)[inn]
     info = {}; mir = A(-1, 1, 1)
     # let the grid settle on the surface first

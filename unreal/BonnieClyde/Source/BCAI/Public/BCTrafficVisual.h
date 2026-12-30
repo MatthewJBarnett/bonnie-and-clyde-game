@@ -1,0 +1,50 @@
+#pragma once
+
+#include "GameFramework/Actor.h"
+#include "BCTrafficVisual.generated.h"
+
+class UBoxComponent;
+class UBCPopulationAsset;
+class USkeletalMeshComponent;
+class USpotLightComponent;
+class UStaticMeshComponent;
+struct FBCCarView;
+
+/** The picture of a traffic or parked car on this machine. Never replicated; solid, so that people and cars do not pass through it. */
+UCLASS(NotPlaceable, Transient)
+class BCAI_API ABCTrafficVisual : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	ABCTrafficVisual();
+
+	/** Takes the shape of a model. Cheap when it already has it. */
+	void Dress(const FBCCarView& View, const UBCPopulationAsset& Asset);
+	void Move(const FBCCarView& View, float DeltaTime, double DistanceToEye, bool bFirst);
+	/** Not solid at once, gone a moment later: by then the real vehicle has arrived. */
+	void Retire();
+	bool IsRetired() const { return RetiredFor > 0.4f; }
+	void AgeRetired(float DeltaTime) { RetiredFor += DeltaTime; }
+	void Reuse();
+
+private:
+	UPROPERTY() TObjectPtr<UBoxComponent> Solid;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Body;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Wheels;
+	UPROPERTY() TObjectPtr<USkeletalMeshComponent> Driver;
+	UPROPERTY() TObjectPtr<USpotLightComponent> Lamps;
+
+	int32 Model = INDEX_NONE;
+	int32 Paint = INDEX_NONE;
+	bool bStandIn = false;
+	bool bParked = false;
+	float WheelRadius = 36.f;
+	float WheelTurn = 0.f;
+	float LastSpeed = 0.f;
+	float Pitch = 0.f;
+	float Bounce = 0.f;
+	float RetiredFor = 0.f;
+	FVector Offset = FVector::ZeroVector;
+	FVector LastTarget = FVector::ZeroVector;
+};

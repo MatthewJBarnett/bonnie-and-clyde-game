@@ -14,7 +14,7 @@ Blender 5.3 runs as a Python module, without a window. Scripts are the source of
 - **Budgets**: hero car or locomotive 0.5 to 2M triangles, other cars 200k to 600k, gun 60k to 150k, building 150k to 800k made from instanced modular pieces, furniture 10k to 80k, tree 100k to 600k (Nanite foliage, real leaf shapes), prop 5k to 60k. Skinned people about 60k for the body and clothes with a 2 step LOD chain, morph targets for the face.
 - **Textures**: hero 4096, normal 2048, prop 1024. Sets: base color, normal (DirectX, green down), packed occlusion-roughness-metal; masks for paint, dirt, wear. Prefer shared tileable surfaces with masks to unique textures.
 - **Collision**: simple boxes or convex pieces named `UCX_<mesh>_01`.
-- **Repository size**: scripts are the source. Outputs go in plain Git, every file under 50 MB and the total under 1.5 GB, committed once when finished, not at every step; a model that is large and quick to rebuild may be left out and listed in its catalog with `"build": "<command>"`.
+- **Repository size**: scripts are the source and the only thing stored in Git, with the catalogs. Every model and texture must be rebuildable by one command, listed in `docs/RENDER_JOBS.md` by the lead; the Unreal build computer (M5 Max, Metal) builds the full-quality set. Here, build at reduced size to judge the look. Scripts must run on macOS too: no fixed Linux paths, `BC_GPU` and `BC_THREADS` respected through `kit.reset`.
 - **Machine**: 4 shared CPU cores, no GPU. `tools/blender.sh` queues you. Cycles only (EEVEE does not work here). Keep previews at 900x600, 24 samples.
 
 ## Node names the game relies on

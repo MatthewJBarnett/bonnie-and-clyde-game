@@ -157,7 +157,7 @@ struct BCCORE_API FBCLifeAcquaintance
 
 	UPROPERTY(BlueprintReadOnly, Category = "Life") FName Resident;
 	/** -100 hates to 100 would die for you. */
-	UPROPERTY(BlueprintReadOnly, Category = "Life") int8 Opinion = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Life") int32 Opinion = 0;
 	/** Has asked for something and is still waiting. */
 	UPROPERTY(BlueprintReadOnly, Category = "Life") bool bFavourOpen = false;
 	UPROPERTY(BlueprintReadOnly, Category = "Life") bool bFavourDone = false;
@@ -218,13 +218,10 @@ public:
 	virtual const TArray<FBCLifeSecret>& GetSecrets() const = 0;
 	/** The resident who is hiding this player, or none. */
 	virtual FName GetHiddenBy() const = 0;
-	/** There is something to look for within reach: show a Search prompt that calls RequestSearch. */
-	virtual bool CanSearchHere() const = 0;
 
 	virtual void RequestTalk(APawn* Person) = 0;
 	virtual void RequestOption(FName Option) = 0;
 	virtual void RequestEndTalk() = 0;
-	virtual void RequestSearch() = 0;
 	/** Come out of hiding. */
 	virtual void RequestComeOut() = 0;
 };
@@ -263,6 +260,8 @@ public:
 	virtual FString GetResidentName(FName ResidentId) const = 0;
 	/** Their body if they are near enough to have one on this machine. */
 	virtual APawn* FindResident(FName ResidentId) const = 0;
+	/** The living resident who works there now, so that nobody else stands behind that counter. None: put an ordinary clerk there. */
+	virtual FName GetKeeper(FName PlaceId) const = 0;
 	virtual FString GetSecretText(FName SecretId) const = 0;
 	/** Stories of the last days, newest day first and most important first. PaperTown: dallas, joplin, gibsland, boise_city, or none for all. */
 	virtual void GetNews(FName PaperTown, int32 Max, TArray<FBCNewsStory>& Out) const = 0;
@@ -295,8 +294,6 @@ public:
 	virtual void BurnPlace(FName PlaceId, float Hours) = 0;
 	/** Somebody paid for the repairs, or a mission wants it whole. */
 	virtual void RestorePlace(FName PlaceId) = 0;
-	/** Whoever builds the interiors: a seat, a counter, a bed. Activity: sit work sleep talk cook drink pray ... Z on the floor, facing the way the person looks. */
-	virtual void RegisterSpot(FName PlaceId, FName Activity, const FTransform& Spot) = 0;
 
 	// ---- Server: other systems
 	/** Paper: the town of the newspaper, or none for all. Importance 0 to 100. */

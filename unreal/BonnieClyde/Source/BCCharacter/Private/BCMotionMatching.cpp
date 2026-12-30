@@ -25,7 +25,11 @@ namespace
 			{
 				History.CollectedBones.Add(FBoneReference(FName(Bone)));
 			}
-			Matching.BlendTime = 0.25f;
+			// Private in 5.8, but still an editable property of the node.
+			if (const FFloatProperty* BlendTime = FindFProperty<FFloatProperty>(FAnimNode_MotionMatching::StaticStruct(), TEXT("BlendTime")))
+			{
+				BlendTime->SetPropertyValue_InContainer(&Matching, 0.25f);
+			}
 		}
 
 		virtual FAnimNode_Base* LinkHistory(FAnimNode_Base* Child) override

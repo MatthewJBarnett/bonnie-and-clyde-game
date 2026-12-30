@@ -106,6 +106,12 @@ Stage types (`type`): `goto{at,radius,inVehicle?,onFoot?,stealth?}` `cutscene{sh
 `eliminate{keys:[]}` `defend{key|at,seconds,waves:[{delay,spawn}]}` `escape{heatBelow:1}` `lose{key,distance}` `chase{key,distance,path:[at..]}` `follow{key,path,min,max}` `escort{key,at}` `destroy{keys:[]}` `rob{at,min?}` `race{checkpoints:[at],laps,rivals:[model],timeLimit}` `minigame{game,opts}` `survive{seconds}` `wait{seconds}` `interact{at|key,prompt,hold}` `photograph{at|key}` `sneak{at,detectors:[keys]}` `hold_up{key}` `rescue{key,at}` `buy{item}` `plant{item,at,fuse}` `switch{to}` `label{name}` `jump{to,if?:{flag}}` `ending{id,text}`.
 failIf: `{dead:key}|{vehicleDestroyed:key}|{heatAbove:n}|{distance:{key,m}}|{detected:true}|{kills:n}|{character:'dead'}`.
 Speakers: 'clyde','bonnie', a gang preset id, a spawn key, or a display name.
+**Extensions used by the finished missions** (the runner in Unreal must honour them; a missing one must never block a mission):
+- Positions: `snap:'road'`, `side:'front'|'back'|'in'|'road'`, `layer` or `level`: roof cellar back mine drain tunnel top, `indoor:true`. Trust these over `dx,dz`, and move spawns out of walls and water.
+- Stages: `hour`, `teleport`, `grade`, `place`, `remove:[keys]`, `train:{stop}` or `{roll:[from,to]}`, `failMessage`, `onFoot` on races. `setup.freezeTime`. See also `docs/STORY.md` (`swap`, `solo`, `disarm`).
+- Effects, `onDone` and `rewards`: `opinions` or `opinion` `{resident:n}`, `places:{location:patch}`.
+- `resident:'<id>'` on a spawn or giver uses the living person. Spawning a key again moves that actor. Pickups with `quest:true` stay out of the inventory but count for `deliver`.
+- `jump.if` is `{flag:'name'}`. `requires` also has `beforeDay`; days are real days since 1 March 1932, up to about 770, so the story moves the calendar. Choices the players cannot pay for are blocked. Losing a minigame never fails a story mission.
 ### encounters
 `{ id, title, weight, where:{surface?,kind:'road'|'town'|'wild'|'camp',regions?,night?}, minDay?, cooldownHours, once?, spawn:[...], stages:[...same as missions, short...], rewards }`
 ### collectibles

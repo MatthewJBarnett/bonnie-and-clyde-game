@@ -42,7 +42,7 @@ c I've buried better than you. Get off my drive.
 m The Lord gives us the morning and the hens give us the rest.
 n Hush. Every car that slows down out there, I stop breathing.
 r Roof leaks in four places. I've got it so the drips come down in tune.
-h I washed eleven sheets and they dried before I got to the end of the line.
+h I washed a dozen sheets and they dried before I got to the end of the line.
 d That's Oklahoma on my clean washing.
 x They'll say it was you no matter. So I would thank you to make it not be.
 t The Lord sees what you did. I saw it too, and I'm nearer.
@@ -77,12 +77,13 @@ x Hm.
 t Somebody fixed that fence. I looked at it a good while.
 k Hm. I knowed him. He bought two dollars' worth, every Friday.
 p Three of 'em, back of the church. One's asleep.
-q That old Model T round back ain't run in six years. Law's looked at it twice. Ain't looked in it.
+q That old Model T round back ain't run in years. Law's looked at it twice. Ain't looked in it.
 y Your ma's awake. She's always awake. ...You need a tyre?
 > tully_banks Tully'd sell you your own hat. But he brought his own ladder when the roof went.
 > cumie_barrow She's the one with the words. I just hold the lamp.
 ! stash barrow_station+-7,-9 $28 trust:30 | Under the seat of that dead Model T there's some money. It's for the boys. I s'pose you're near enough.
 ? item tyre_kit 1 | Been patching the patches. A tyre kit, if you come across one. | That'll keep two families rolling. Three, if they lean.
+> emma_parker Miz Parker walks by of a Wednesday. Don't say nothing. Neither do I. It's right companionable.
 
 eli_greer|Pastor Eli Greer|preacher|51|m|west_dallas_church|west_dallas_church|pious kind brave honest
 @ Black, tall, shiny-elbowed suit, one shoe resoled with tyre rubber, a carpenter's hands.
@@ -348,39 +349,39 @@ q I meet the 10:05, every day. No, nobody's on it. That is what I go to check.
 ? item flashlight 1 | A camp of three hundred souls and the night watch carries a candle in a can. An electric torch, sir, would be progress. | Observe! One long, two short: all clear. I could weep. I shall not, there is a rule.
 
 mags_holloway|Mags "Magpie" Holloway|woman_town|33|f|hoover_camp|white_rock|proud brave stubborn kind
-@ Leather coat, cropped black hair with a white streak, a black feather pinned to her collar, a walking stick she points with.
+@ Leather coat, cropped black hair with a white streak, a black feather pinned to her collar, a spanner she points with.
 ~ .88 1.1 Smoke and gravel, calls everyone by the wrong state.
-# Never lost at the County Fairground until somebody sawed her tie-rod. Lives in a lean-to with a workbench, a cot and one trophy she uses for screws.
+# Has never been beaten at the County Fairground, and lives in a lean-to with a workbench, a cot and one trophy she uses for screws. The winnings go into engines, and into a sister she thinks sells brushes.
 * 0-7 home sleep; 7-12 home wrench; 12-13 dallas_cafe eat; 13-17 work wrench; 17-19 west_dallas_scrap wrench; 19-23 home drink; 23-24 home sleep; 10-18 kansas_racetrack wrench sat; 20-24 kilgore_saloon drink fri
-& lou_holloway sister 95; knuckles_doyle he cost her a knee -45; otto_brandt built her engine 65; irene_voss put the knee together 50; tully_banks parts and proposals 30; roscoe_finn banned her, begged her back 10; cap_purdy ignores his noise rules 35; cricket_malloy taught her to brake 50; opal_reeves is owed an apology for the obituary 25
+& lou_holloway sister 95; knuckles_doyle takes bets against her, loses them 5; otto_brandt built her engine 65; irene_voss set her collarbone, twice 45; tully_banks parts and proposals 30; roscoe_finn banned her, begged her back 20; cap_purdy ignores his noise rules 35; cricket_malloy taught her to brake 50; opal_reeves printed her picture with her eyes shut 25
 g That yours? You've worn the left shoe. You brake like you're apologising.
 g Don't step on the feather.
 w Texas! Sit. Not there, that's the sad chair.
-c I walk on this stick and I hit people with it. I haven't decided about you.
-m Cold engine, cold coffee, cold knee. Give us all ten minutes.
+c I hit people with this. It's a half-inch drive. I haven't decided about you.
+m Cold engine, cold coffee, cold fingers. Give us all ten minutes.
 n Hear that? Way off, past the gin. That's a flathead with a bad valve, and he's scared of the dark.
 o Pass me the seven-sixteenths. That's the half. That's a spoon. Get out of here.
 r Rain's the only honest judge there is. Money can't buy you grip.
 h Vapour lock. Stand there and look at it till it's sorry.
 d You drive into that and you'll come out with no paint and no opinions.
-x Took my tool roll. That's twelve years. I'd sooner you took the other knee.
+x Took my tool roll. That's twelve years. I'd sooner you'd taken a wheel off with me in it.
 t All right. That's one you did me. I'll lose you a race sometime. No I won't.
 k I hit a man once. Track accident. It was, too. I can tell you what was on his radio.
 p Law's on the levee road and they can't corner. Take the river track and lift off by the elm, not after.
 q Ask me why the best driver in Texas lives in a hen coop, sometime. Not today.
-+ sm_driving_04 You told me about that rod when you could have kept your mouth shut. That's why you're allowed in here.
++ sm_driving_04 There's a gap in the fence at turn two, and I go and stand by it. I like to know what everything weighs.
 + sm_driving_11 I'm teaching it now. Lou's first lesson was Monday. She corrected me twice.
 > lou_holloway My sister says she sells brushes. There's not a brush in that house. I've looked.
-> knuckles_doyle Doyle sends money. I send it back. It's the longest conversation I've had with a man in years.
-! lore trust:40 | I'm blind in the left, mostly. Since the crash. Nobody knows, not Lou, not Otto. Why d'you think I only ever pass on the right?
+> knuckles_doyle Doyle's bet against me nine times. You'd think a man would take the hint. He's started looking at me like a man with a tenth idea.
+! lore trust:40 | I'm blind in the left, mostly. Two years now. Nobody knows, not Lou, not Otto. Why d'you think I only ever pass on the right?
 ? item tyre_kit 1 | I've four bald tyres and a race. A tyre kit, Texas. I'd ask Tully, but he'd get down on one knee, and then who'd get him up? | You beauty. That's two more laps out of rubber God had given up on.
 
 lou_holloway|Lou Holloway|woman_town|24|f|hoover_camp|shreveport_docks|brave loyal secretive proud
 @ Same black hair as her sister, no streak, sample case of brushes held like a shield, goggle marks she powders over.
 ~ 1.12 1.15 Bright saleswoman's chirp that drops an octave when she forgets.
-# Tells her sister she sells brushes. Runs whisky off the Red River on Tuesdays for a man she doesn't like, and pays it all to a hospital.
-* 0-4 home sleep; 4-8 home sleep; 8-11 dallas sell; 11-12 dallas_hospital talk; 12-13 dallas_cafe eat; 13-17 west_dallas sell; 17-19 home cook; 19-22 home wrench; 22-24 home sleep; 18-24 work drive tue; 0-5 shreveport_docks drive wed
-& mags_holloway sister 95; irene_voss knows it isn't brushes 45; remy_thibodeaux taught her the river road 45; lupe_ortega does her gloves 35; cricket_malloy rivals, friends, rivals 45; cap_purdy signals her in 35; jeb_moon bought his samples off her 15
+# Tells her sister she sells brushes. Runs whisky off the Red River on Tuesdays for a man she is beginning not to like, and saves for a garage with both their names over the door.
+* 0-4 home sleep; 4-8 home sleep; 8-11 dallas sell; 11-12 dallas_garage talk; 12-13 dallas_cafe eat; 13-17 west_dallas sell; 17-19 home cook; 19-22 home wrench; 22-24 home sleep; 18-24 work drive tue; 0-5 shreveport_docks drive wed
+& mags_holloway sister 95; irene_voss stitched her hand, asked nothing 45; remy_thibodeaux taught her the river road 45; lupe_ortega does her gloves 35; cricket_malloy rivals, friends, rivals 45; cap_purdy signals her in 35; jeb_moon bought his samples off her 15
 g Good morning, madam! Is your home troubled by... Oh. It's only you.
 g Horsehair or hog bristle? Say hog. I've run out of horse.
 w I can't sell you a brush. I'd never forgive myself. They're awful.
@@ -389,7 +390,7 @@ m Six doors, six slams. It's good for the wrists.
 n Kill your lamps at the gin and you can see by the water. ...So I've been told. By a customer.
 r It's Tuesday, and it's raining, and I sell brushes. Wish me luck with my brushes.
 h Nobody wants a doorstep demonstration at a hundred degrees. Three people let me in just to have me fan them.
-x That was hospital money. You didn't know. How could you know? That's the point of it.
+x That was the garage money. You didn't know. How could you know? That's the point of it.
 t Mags said you were better than you look. She doesn't give those out.
 k I met him once. He bought a brush. He was the only one who did.
 p Get in, get down, and hold on. I'll do the talking and the driving, and if I scream it's for show.
@@ -397,6 +398,6 @@ q Tuesdays I visit an aunt. If Mags asks. She's a very demanding aunt.
 + sm_driving_10 Four days I sold brushes for real. I frightened a horse and a Methodist.
 > mags_holloway Mags can tell who's driving a car by the sound of it, a mile off. So I drive like somebody else. It's exhausting.
 > cricket_malloy Cricket Malloy says nobody's ever caught her. I've caught her twice. I waved.
-! lore overhear:dallas_hospital | Every Wednesday morning Lou Holloway pays eleven dollars in wet bills against her sister's knee. The clerk lets them dry on the radiator and never writes down who.
+! lore overhear:dallas_garage | Lou Holloway has put forty dollars down with Otto Brandt on the empty lot next to the garage. The sign is painted already, face to the wall: HOLLOWAY & HOLLOWAY.
 ? item cigarettes 1 | There's a fellow at the river gate who can't see a thing while he's lighting a cigarette. I've been buying him matches and nothing to use them on. | He smokes slowly, too, bless him. Four minutes. That's three barrels.
 `);

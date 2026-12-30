@@ -18,6 +18,8 @@ public:
 	void Tick(float DeltaTime);
 	/** Every tick, for plans in motion. */
 	void Run(float DeltaTime);
+	/** The raid on Eastham, or anything else that makes the Governor send for him. */
+	void Begin();
 	void NoteCrime(const FBCOutlaw& Outlaw, const FBCCrimeSpec& Crime);
 	void NoteCrossing(const FBCOutlaw& Outlaw);
 	void NoteEscape(const FBCOutlaw& Outlaw);
@@ -41,6 +43,7 @@ private:
 	struct FHabits
 	{
 		TMap<FName, FHabit> Places;
+		/** 200 m squares of map driven through, by number: the same roads over and over stand out. */
 		TMap<int32, float> Roads;
 	};
 	struct FHaunt
@@ -64,15 +67,18 @@ private:
 	void MoveMade(EMove Move, double RestDays);
 	void SpringAmbush();
 	static bool TopPlace(const FHabits& Habits, FName& OutPlace, float& OutCount);
+	static int32 SquareOf(const FVector& Where);
+	void Hint(FName About, const TCHAR* First, const TCHAR* Second);
 
 	UBCLawSubsystem& Law;
 	bool bOn = false;
-	bool bDone = false;
 	int32 Stage = 0;
 	float Closeness = 0.f;
 	double WoundedUntilDay = 0.0;
 	double NextMoveDay = 0.0;
 	double CoolUntil = 0.0;
+	double NextSighting = 0.0;
+	bool bMetThem = false;
 	double LastDay = -1.0;
 	EMove LastMove = EMove::None;
 	TMap<FName, FHabits> Files;
@@ -91,4 +97,5 @@ private:
 	float RaidFor = 0.f;
 	bool bRaidHinted = false;
 	bool bRaidSprung = false;
+	float PlanIn = 5.f;
 };

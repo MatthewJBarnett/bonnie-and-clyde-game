@@ -1,7 +1,6 @@
 #include "BCVehicle.h"
 
 #include "BCEventSubsystem.h"
-#include "BCVehicleArt.h"
 #include "BCVehicleHullComponent.h"
 #include "BCVehicleMovementComponent.h"
 #include "BCVehicleSubsystem.h"

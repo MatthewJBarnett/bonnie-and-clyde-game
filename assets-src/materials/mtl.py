@@ -134,11 +134,15 @@ def save(col, rough, metal=0., detail=None, h=None, ao=None, reach=.03, alpha=No
     ao = occlusion(H, reach) if ao is None else ao; rough = np.clip(np.broadcast_to(np.asarray(rough, 'f4'), (N, N)), .03, 1); metal = np.clip(np.broadcast_to(np.asarray(metal, 'f4'), (N, N)), 0, 1)
     col = np.clip(col, 0.004, .9); s = np.where(col <= .0031308, col * 12.92, 1.055 * col ** (1 / 2.4) - .055); dit = np.random.default_rng(1).random((N, N, 1), 'f4')
     to8 = lambda a: np.clip(a * 255 + dit, 0, 255).astype('u1'); size = 0
-    def jpg(a, x, q): Image.fromarray(a).save(f + x, quality=q, subsampling=0)
-    if alpha is None: jpg(to8(s), '_basecolor.jpg', 91)
+    def jpg(a, x, q, mb):
+        cap = mb * 1e6 * (N / FULL) ** 2 * (1 if N == FULL else 2); im = Image.fromarray(a)
+        for k in (q, q - 5, q - 10, q - 15, q - 20, q - 26):      # the finest quality that fits the size budget
+            im.save(f + x, quality=k, subsampling=0)
+            if os.path.getsize(f + x) <= cap: break
+    if alpha is None: jpg(to8(s), '_basecolor.jpg', 93, 6)
     else: Image.fromarray(np.dstack([to8(s), (np.clip(alpha, 0, 1) * 255 + .5).astype('u1')])).save(f + '_basecolor.png', compress_level=7)
-    jpg(to8(n * .5 + .5 - .5 / 255), '_normal.jpg', 91); jpg(to8(np.stack([ao, rough, metal], -1) - .3 / 255), '_orm.jpg', 88)
-    lo, hi = float(np.quantile(H, .0005)), float(np.quantile(H, .9995)); hs = small(H, min(N, 2048)); _png16(np.rint((hs - lo) / max(hi - lo, 1e-9) * 1023) / 1023, f + '_height.png')
+    jpg(to8(n * .5 + .5 - .5 / 255), '_normal.jpg', 93, 6.5); jpg(to8(np.stack([ao, rough, metal], -1) - .3 / 255), '_orm.jpg', 88, 3.5)
+    lo, hi = float(np.quantile(H, .0005)), float(np.quantile(H, .9995)); hs = small(H, min(N, 2048 if hi - lo > .004 else 1024)); _png16(np.rint((hs - lo) / max(hi - lo, 1e-9) * 511) / 511, f + '_height.png')
     files = sorted(x for x in os.listdir(os.path.join(d, NAME))); size = sum(os.path.getsize(os.path.join(d, NAME, x)) for x in files)
     L = lum(col); info = dict(name=NAME, size_m=[round(W, 4), round(W, 4)], res=N, height_m=round(hi - lo, 5), height_zero=round(float((np.median(H) - lo) / max(hi - lo, 1e-9)), 3), albedo_mean=[round(float(v), 4) for v in col.reshape(-1, 3).mean(0)], luminance=round(float(L.mean()), 4), roughness_mean=round(float(rough.mean()), 3), roughness_range=[round(float(v), 3) for v in np.quantile(rough, [.02, .98])], metallic_mean=round(float(metal.mean()), 3),
         phys=phys, tags=list(tags), notes=notes, mb=round(size / 1e6, 1), maps={x[len(NAME) + 1:].split('.')[0]: f'{NAME}/{x}' for x in files}); json.dump(info, open(f + '.json', 'w'), indent=1)

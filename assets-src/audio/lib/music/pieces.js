@@ -1,4 +1,4 @@
-// The score. All tunes are original except the hymn 'Amazing Grace' (New Britain, 1829, public domain).
+// Moved from the browser prototype (src/systems/audio/music). The score. All tunes are original except the hymn 'Amazing Grace' (New Britain, 1829, public domain).
 // THEME ("Trail's End") is Bonnie and Clyde's motif: minor in menu, sorrow, shootout and finale, major in explore and romance.
 import * as P from './parts.js';import {pcNear,above,near,voicing} from './theory.js';
 const {at,lead,harmonyBelow,boomChuck,roll,fingerpick,arpeggio,pad,walk,stride,pianoTune,chunk,swingKit,backbeat,snareDrive,solo,tremolo}=P;

@@ -4,8 +4,8 @@ import bpy, math, os, json, numpy as np, kit
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from cars_mesh import A, sstep, lerp
 TMP = os.path.join(kit.ROOT, '.tmp', 'cars'); os.makedirs(TMP, exist_ok=True)
-FD = '/usr/share/fonts/truetype/liberation/Liberation'
-def font(n, s): return ImageFont.truetype(FD + {'serif': 'Serif-Bold', 'sans': 'Sans-Bold', 'narrow': 'SansNarrow-Bold', 'ital': 'Serif-BoldItalic', 'thin': 'SansNarrow-Regular'}[n] + '.ttf', int(s))
+FD = '/usr/share/fonts/truetype/'
+def font(n, s): return ImageFont.truetype(FD + {'serif': 'liberation/LiberationSerif-Bold', 'sans': 'liberation/LiberationSans-Bold', 'narrow': 'crosextra/Carlito-Bold', 'ital': 'liberation/LiberationSerif-BoldItalic', 'thin': 'crosextra/Carlito-Regular'}[n] + '.ttf', int(s))
 def lin(h): c = [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255]; return tuple(v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in c)
 DUST = (.33, .235, .15); MUD = (.115, .072, .042); RUST = (.17, .055, .018)
 

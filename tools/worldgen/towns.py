@@ -116,7 +116,7 @@ def roadside(L, net, log):
             k = int(np.searchsorted(s, at)); x, z = q[k, :2]; ks = RURAL[geo.region(x, z)].split(); kind = ks[int(rng.integers(len(ks)))]; w, d, f = RSIZE.get(kind, (22, 20, 1)); sd = rng.choice([-1., 1.]); at += rng.uniform(90, 170)
             if max(abs(x), abs(z)) > geo.PLAY - 20: continue
             for side in (sd, -sd):
-                v = nn[k] * side; c = q[k, :2] + v * (e['half'] + d / 2 + (3 if min(w, d) < 11 else rng.uniform(9, 26))); a = np.arctan2(-v[1], -v[0])
+                v = nn[k] * side; c = q[k, :2] + v * (e['half'] + d / 2 + (5.5 if min(w, d) < 11 else rng.uniform(9, 26))); a = np.arctan2(-v[1], -v[0])
                 if min(np.hypot(*(b - c)) for b in big) < (45 if min(w, d) < 11 else 85) or L.blocked(c, a, w, d, 3): continue
                 g = num.sample(L.H, c[0] + np.array([-.5, .5, .5, -.5, 0]) * w, c[1] + np.array([-.5, -.5, .5, .5, 0]) * d, geo.HALF)
                 if np.ptp(g) > .24 * max(w, d) + .5: continue

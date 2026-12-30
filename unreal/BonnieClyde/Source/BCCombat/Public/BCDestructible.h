@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BCFracture.h"
+#include "Engine/NetSerialization.h"
 #include "GameFramework/Actor.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "BCDestructible.generated.h"

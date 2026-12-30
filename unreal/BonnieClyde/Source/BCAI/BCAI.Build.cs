@@ -13,12 +13,12 @@ public class BCAI : ModuleRules
 		});
 		PrivateDependencyModuleNames.AddRange(new[]
 		{
-			"Json", "PhysicsCore", "ZoneGraph", "ChaosVehiclesCore", "ChaosVehicles"
+			"Json", "ZoneGraph"
 		});
 		if (Target.bBuildEditor)
 		{
 			// Only the State Tree builder, inside WITH_EDITOR.
-			PrivateDependencyModuleNames.AddRange(new[] { "UnrealEd", "StateTreeEditorModule", "PropertyBindingUtils" });
+			PrivateDependencyModuleNames.AddRange(new[] { "UnrealEd", "AssetRegistry", "StateTreeEditorModule", "PropertyBindingUtils" });
 		}
 	}
 }

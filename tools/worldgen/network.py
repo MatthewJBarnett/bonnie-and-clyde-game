@@ -50,7 +50,7 @@ def access(id):
     l = geo.LOC[id]
     if id in geo.NO_LOT: return (l['x'], l['z']), None
     w, d, _ = size(id); to = [m for a, b, _ in list(geo.WORLD['roads']) + geo.EXTRA_LINKS for m in ((b,) if a == id else (a,) if b == id else ())]; v = np.zeros(2)
-    for m in to: q = geo.LOC[m] if isinstance(m, str) else dict(x=m[0], z=m[1]); u = np.array([q['x'] - l['x'], q['z'] - l['z']]); v += u / (np.linalg.norm(u) + 1)
+    for m in to: q = (geo.LOC.get(m) or dict(zip('xz', geo.GATES[m][0]))) if isinstance(m, str) else dict(x=m[0], z=m[1]); u = np.array([q['x'] - l['x'], q['z'] - l['z']]); v += u / (np.linalg.norm(u) + 1)
     v = v / (np.linalg.norm(v) + 1e-6) if np.linalg.norm(v) > .15 else np.array([0, 1.]); a = np.arctan2(v[1], v[0]); a = np.round(a / (np.pi / 12)) * np.pi / 12
     if l['type'] in ('airfield', 'racetrack', 'prison'): a = np.round(a / (np.pi / 2)) * np.pi / 2
     f = np.array([np.cos(a), np.sin(a)]); r = d / 2 + 8; return (l['x'] + f[0] * r, l['z'] + f[1] * r), a

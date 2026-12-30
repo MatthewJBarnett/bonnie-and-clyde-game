@@ -7,5 +7,6 @@ public class BCCombat : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "GameplayTags", "GameplayTasks", "GameplayAbilities", "NetCore", "BCCore" });
 		PrivateDependencyModuleNames.AddRange(new[] { "Json", "PhysicsCore", "Niagara", "GeometryCore", "GeometryFramework" });
+		SetupIrisSupport(Target);
 	}
 }

@@ -23,7 +23,7 @@ namespace BCVehicles
 {
 	constexpr int32 MaxSeats = 12;
 	constexpr int32 MaxHoles = 48;
-	constexpr int32 MaxDents = 7;
+	constexpr int32 MaxDents = 6;
 	constexpr int32 NumParts = static_cast<int32>(EBCPart::Count);
 
 	/** Bullet holes are stored in eighths of a centimetre. */

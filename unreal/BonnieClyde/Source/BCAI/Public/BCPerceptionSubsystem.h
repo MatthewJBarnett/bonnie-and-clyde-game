@@ -1,0 +1,119 @@
+#pragma once
+
+#include "BCAITypes.h"
+#include "BCTypes.h"
+#include "Subsystems/WorldSubsystem.h"
+#include "BCPerceptionSubsystem.generated.h"
+
+class ABCNPCCharacter;
+class UBCBrainComponent;
+
+/**
+ * What everybody sees and hears, worked out once and shared: sight lines with a budget and a memory, sounds and crimes, faces known from the papers,
+ * who is shooting at whom. Works on the server only; on clients every question is answered with nothing.
+ */
+UCLASS()
+class BCAI_API UBCPerceptionSubsystem : public UTickableWorldSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
+	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
+	virtual void Deinitialize() override;
+	virtual void Tick(float DeltaTime) override;
+	virtual TStatId GetStatId() const override;
+
+	// ---- sight
+	/** MinDot is the cosine of half the field of view: 0.35 is a normal person, -1 sees all round. */
+	bool CanSee(const AActor* Viewer, const AActor* Target, float Range, float MinDot);
+	bool CanSeePoint(const AActor* Viewer, const FVector& Point, float Range, float MinDot);
+	void GetWitnesses(const FVector& Position, float Radius, int32 Max, const AActor* Suspect, TArray<AActor*>& Out);
+	float GetVisibility() const;
+	void SetVisibility(float Value) { WeatherVisibility = FMath::Clamp(Value, 0.1f, 1.f); }
+
+	// ---- sound and trouble
+	void ReportStimulus(const FBCAIStimulus& Stimulus);
+	/** Hands it to the law module, or raises the event when there is none. */
+	void ReportCrime(FName Crime, AActor* Offender, AActor* Victim, const FVector& Position, float Severity);
+	/** Friends of a wounded person join in. */
+	void AlarmSquad(ABCNPCCharacter* Person, AActor* Attacker);
+	void ShareEnemy(ABCNPCCharacter* Person, AActor* Enemy);
+	/** Keeps frightened people near a guard of theirs on the floor. */
+	void HoldCrowd(ABCNPCCharacter* Keeper, float Radius);
+
+	// ---- the fight as a whole
+	void GetFighters(const FVector& Position, float Radius, TArray<AActor*>& Out);
+	int32 CountAttackers(const AActor* Target) const;
+	/** Only a few may shoot at one person at the same time; the turn passes on every few seconds. */
+	bool MayShoot(ABCNPCCharacter* Person, AActor* Target);
+	void StopAttacking(ABCNPCCharacter* Person);
+	bool ClaimFlank(ABCNPCCharacter* Person, AActor* Target);
+	void ReleaseFlank(ABCNPCCharacter* Person);
+	void QueueCoverSearch(UBCBrainComponent* Brain);
+	bool IsCoverTaken(const ABCNPCCharacter* Person, const FVector& Place) const;
+	bool IsHostageInTheWay(const ABCNPCCharacter* Shooter, const AActor* Target) const;
+	bool IsAimedAt(const ABCNPCCharacter* Person);
+	int32 CountGunsNear(const FVector& Position, float Radius);
+
+	// ---- the public
+	void SetPublicMood(float InFame, float InSympathy, int32 InHeat);
+	/** Of this outlaw, or the highest of all when null. */
+	float GetHeat(const AActor* Outlaw) const;
+	float GetPublicSympathy(const FVector& Position) const;
+	FString GetOutlawName(const AActor* Outlaw) const;
+	FString GetTownName(const FVector& Position) const;
+	int32 CountLaw(const FVector& Position, float Radius, FVector& OutNearest) const;
+	static FString GetCompass(const FVector& From, const FVector& To);
+	float GetHour() const;
+	/** False when somebody close by has just spoken. */
+	bool MaySpeak(const ABCNPCCharacter* Person);
+
+private:
+	void OnGameEvent(const FBCEvent& Event);
+	void UpdateThreats();
+	void UpdateRecognition();
+	void UpdateCars();
+	bool IsServer() const;
+	static bool IsLaw(const AActor* Actor);
+
+	struct FSight
+	{
+		bool bVisible = false;
+		float Time = -100.f;
+	};
+	struct FAttacker
+	{
+		TWeakObjectPtr<ABCNPCCharacter> Person;
+		TWeakObjectPtr<AActor> Target;
+		float Seen = 0.f;		// last time it asked
+		float TurnUntil = 0.f;	// may shoot until then
+		float WaitUntil = 0.f;
+		bool bFlanks = false;
+	};
+	struct FSpoken
+	{
+		FVector Position;
+		float Time;
+	};
+
+	FAttacker* FindAttacker(const ABCNPCCharacter* Person);
+
+	TMap<uint64, FSight> Sights;
+	TArray<FAttacker> Attackers;
+	TArray<TWeakObjectPtr<UBCBrainComponent>> CoverQueue;
+	TArray<FSpoken> Spoken;
+	FDelegateHandle CombatHandle;
+	FDelegateHandle VehicleHandle;
+	int32 TracesLeft = 0;
+	float ThreatTimer = 0.f;
+	float RecogniseTimer = 0.f;
+	float CarTimer = 0.f;
+	float TidyTimer = 0.f;
+	float WeatherVisibility = 1.f;
+	float Fame = 0.f;
+	float Sympathy = 0.5f;
+	int32 MoodHeat = 0;
+	/** The last shot of each person, so that a burst is one noise. */
+	TMap<TWeakObjectPtr<AActor>, float> LastNoise;
+};

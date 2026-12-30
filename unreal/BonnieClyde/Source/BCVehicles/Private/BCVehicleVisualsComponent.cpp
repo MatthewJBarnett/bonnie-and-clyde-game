@@ -1,0 +1,976 @@
+#include "BCVehicleVisualsComponent.h"
+
+#include "BCCollision.h"
+#include "BCEventSubsystem.h"
+#include "BCModelAsset.h"
+#include "BCVehicle.h"
+#include "BCVehicleEffects.h"
+#include "BCVehicleEffectsAsset.h"
+#include "BCVehicleHullComponent.h"
+#include "BCVehicleMovementComponent.h"
+#include "BCVehicleSubsystem.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Components/SpotLightComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Engine/AssetManager.h"
+#include "Engine/CollisionProfile.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
+#include "Engine/StreamableManager.h"
+#include "Engine/World.h"
+#include "Materials/MaterialInterface.h"
+#include "Misc/PackageName.h"
+
+namespace
+{
+	/** Floats of the car materials, in the order bc/vehicles.py reads them. */
+	namespace Slot
+	{
+		constexpr int32 Paint = 0;
+		constexpr int32 Fender = 3;
+		constexpr int32 Dirt = 6;
+		constexpr int32 Burn = 7;
+		constexpr int32 Dents = 8;
+		constexpr int32 Glow = 32;
+		constexpr int32 Crack = 33;
+		constexpr int32 Wet = 34;
+	}
+
+	constexpr int32 GlassGone = 2;
+
+	/** door_fl_glass, glass_front, windscreen... to one of the four panes. */
+	int32 PaneFromName(const FString& Name)
+	{
+		const EBCPart Part = BCVehicles::PartFromName(Name.Replace(TEXT("_glass"), TEXT("")));
+		if (BCVehicles::IsGlass(Part))
+		{
+			return static_cast<int32>(Part) - static_cast<int32>(EBCPart::GlassFront);
+		}
+		if (!Name.Contains(TEXT("glass")))
+		{
+			return INDEX_NONE;
+		}
+		if (Part == EBCPart::DoorFL || Part == EBCPart::DoorRL)
+		{
+			return 2;
+		}
+		if (Part == EBCPart::DoorFR || Part == EBCPart::DoorRR)
+		{
+			return 3;
+		}
+		return Part == EBCPart::Trunk ? 1 : INDEX_NONE;
+	}
+
+	UStaticMesh* EngineMesh(const TCHAR* Path)
+	{
+		return LoadObject<UStaticMesh>(nullptr, Path);
+	}
+}
+
+UBCVehicleVisualsComponent::UBCVehicleVisualsComponent()
+{
+	// Ticked by the vehicle, after it has moved.
+	PrimaryComponentTick.bCanEverTick = false;
+	SetIsReplicatedByDefault(false);
+}
+
+ABCVehicle* UBCVehicleVisualsComponent::GetVehicle() const
+{
+	return CastChecked<ABCVehicle>(GetOwner());
+}
+
+ABCVehicleEffects* UBCVehicleVisualsComponent::GetEffects() const
+{
+	UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
+	return Service ? Service->GetEffects() : nullptr;
+}
+
+void UBCVehicleVisualsComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (Loading.IsValid())
+	{
+		Loading->CancelHandle();
+		Loading.Reset();
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+// ---------------------------------------------------------------------------------------------------------------- parts
+
+void UBCVehicleVisualsComponent::ClearParts()
+{
+	for (TPair<uint8, TObjectPtr<UInstancedStaticMeshComponent>>& Pair : HoleMeshes)
+	{
+		if (Pair.Value)
+		{
+			Pair.Value->DestroyComponent();
+		}
+	}
+	HoleMeshes.Reset();
+	if (PlateText)
+	{
+		PlateText->DestroyComponent();
+		PlateText = nullptr;
+	}
+	for (int32 i = Meshes.Num() - 1; i >= 0; --i)
+	{
+		if (Meshes[i])
+		{
+			Meshes[i]->DestroyComponent();
+		}
+	}
+	Meshes.Reset();
+	Pieces.Reset();
+}
+
+void UBCVehicleVisualsComponent::Build()
+{
+	ABCVehicle* Vehicle = GetVehicle();
+	const FName Model = Vehicle->GetLook().Model;
+	bLive = false;
+	LoadedModel = Model;
+	if (Loading.IsValid())
+	{
+		Loading->CancelHandle();
+		Loading.Reset();
+	}
+
+	const FSoftObjectPath Path = UBCModelAsset::MakePath(TEXT("vehicles"), Model.ToString());
+	if (const UBCModelAsset* Ready = Cast<UBCModelAsset>(Path.ResolveObject()))
+	{
+		BuildFromArt(*Ready);
+		Refresh();
+		return;
+	}
+	BuildStandIn();
+	Refresh();
+	if (!FPackageName::DoesPackageExist(Path.GetLongPackageName()))
+	{
+		return;
+	}
+	TWeakObjectPtr<UBCVehicleVisualsComponent> Weak(this);
+	Loading = UAssetManager::GetStreamableManager().RequestAsyncLoad(Path, FStreamableDelegate::CreateLambda([Weak, Path, Model]()
+	{
+		UBCVehicleVisualsComponent* This = Weak.Get();
+		const UBCModelAsset* Art = Cast<UBCModelAsset>(Path.ResolveObject());
+		if (This && Art && This->LoadedModel == Model && This->IsRegistered())
+		{
+			This->bLive = false;
+			This->BuildFromArt(*Art);
+			This->Refresh();
+		}
+	}));
+}
+
+void UBCVehicleVisualsComponent::BuildFromArt(const UBCModelAsset& Art)
+{
+	ClearParts();
+	ABCVehicle* Vehicle = GetVehicle();
+	const TMap<FName, UStaticMeshComponent*> Made = Art.CreateComponents(Vehicle, Vehicle->GetVisualRoot(), UCollisionProfile::NoCollision_ProfileName);
+	for (const FBCModelPart& Part : Art.Parts)
+	{
+		if (UStaticMeshComponent* const* Mesh = Made.Find(Part.Name))
+		{
+			AddPiece(*Mesh, Part.Name);
+		}
+	}
+}
+
+void UBCVehicleVisualsComponent::BuildStandIn()
+{
+	ClearParts();
+	ABCVehicle* Vehicle = GetVehicle();
+	const FBCVehicleSpec& Spec = Vehicle->GetSpec();
+	UStaticMesh* Cube = EngineMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	UStaticMesh* Cylinder = EngineMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	const ABCVehicleEffects* Effects = GetEffects();
+	UMaterialInterface* Surface = Effects && Effects->GetAsset() ? Effects->GetAsset()->StandIn.Get() : nullptr;
+
+	auto Add = [&](FName Name, UStaticMesh* Mesh, const FTransform& Pose)
+	{
+		UStaticMeshComponent* Component = NewObject<UStaticMeshComponent>(Vehicle, MakeUniqueObjectName(Vehicle, UStaticMeshComponent::StaticClass(), Name));
+		Component->SetStaticMesh(Mesh);
+		Component->SetMobility(EComponentMobility::Movable);
+		Component->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+		Component->SetRelativeTransform(Pose);
+		if (Surface)
+		{
+			Component->SetMaterial(0, Surface);
+		}
+		Component->SetupAttachment(Vehicle->GetVisualRoot());
+		Component->RegisterComponent();
+		AddPiece(Component, Name);
+	};
+	auto AddBox = [&](FName Name, const FBox& Box)
+	{
+		Add(Name, Cube, FTransform(FQuat::Identity, Box.GetCenter(), Box.GetSize() / 100.0));
+	};
+	const double Bonnet = Spec.Cabin.Max.X;
+	AddBox(TEXT("body"), FBox(FVector(Spec.Chassis.Min.X, Spec.Chassis.Min.Y + 14.0, Spec.Chassis.Min.Z), FVector(Bonnet, Spec.Chassis.Max.Y - 14.0, Spec.Chassis.Max.Z)));
+	AddBox(TEXT("roof"), Spec.Cabin);
+	AddBox(TEXT("hood"), FBox(FVector(Bonnet, -32.0, Spec.Chassis.Min.Z + 12.0), FVector(Spec.LampOffset.X - 6.0, 32.0, Spec.Chassis.Max.Z - 4.0)));
+	for (int32 i = 0; i < Spec.NumWheels(); ++i)
+	{
+		const EBCPart Part = static_cast<EBCPart>(static_cast<int32>(EBCPart::WheelFL) + (Spec.bBike && i == 1 ? 2 : i));
+		const double Size = Spec.Radius(i) / 50.0;
+		Add(BCVehicles::PartName(Part), Cylinder, FTransform(FQuat(FVector::ForwardVector, UE_HALF_PI), Spec.Wheels[i], FVector(Size, Size, Spec.WheelWidth / 100.0)));
+	}
+	if (!Spec.bBike)
+	{
+		for (int32 Side = -1; Side <= 1; Side += 2)
+		{
+			AddBox(Side < 0 ? TEXT("lamp_l") : TEXT("lamp_r"), FBox::BuildAABB(FVector(Spec.LampOffset.X, Spec.LampOffset.Y * Side, Spec.LampOffset.Z), FVector(9.0, 11.0, 11.0)));
+		}
+	}
+}
+
+void UBCVehicleVisualsComponent::AddPiece(UStaticMeshComponent* Mesh, FName Name)
+{
+	if (!Mesh)
+	{
+		return;
+	}
+	const FString Text = Name.ToString();
+	FPiece Piece;
+	Piece.Mesh = Mesh;
+	Piece.Part = BCVehicles::PartFromName(Text);
+	Piece.Pane = PaneFromName(Text);
+	Piece.Rest = Mesh->GetRelativeTransform();
+	Piece.InCar = Mesh->GetComponentTransform().GetRelativeTransform(GetVehicle()->GetVisualRoot()->GetComponentTransform());
+
+	// The origin of a door is its hinge. The body of the door lies behind a front hinge and before a rear one.
+	const FVector Centre = Mesh->GetStaticMesh() ? Mesh->GetStaticMesh()->GetBounds().Origin : FVector::ZeroVector;
+	if (BCVehicles::IsDoor(Piece.Part))
+	{
+		const bool bLeft = Piece.Part == EBCPart::DoorFL || Piece.Part == EBCPart::DoorRL;
+		Piece.Swing = (bLeft ? 66.f : -66.f) * (Centre.X < 0.0 ? 1.f : -1.f);
+	}
+	else if (Piece.Part == EBCPart::Hood)
+	{
+		Piece.Swing = Centre.X >= 0.0 ? 42.f : -42.f;
+	}
+	else if (Piece.Part == EBCPart::Trunk)
+	{
+		Piece.Swing = Centre.X <= 0.0 ? -55.f : 55.f;
+	}
+	SetCollision(*Mesh);
+	Mesh->SetReceivesDecals(false);
+	Meshes.Add(Mesh);
+	Pieces.Add(Piece);
+}
+
+void UBCVehicleVisualsComponent::SetCollision(UStaticMeshComponent& Mesh) const
+{
+	// Bullets, eyes, prompts and thrown things meet the real shape. Physics and walking people meet the simple boxes instead.
+	Mesh.SetCollisionEnabled(Mesh.GetStaticMesh() ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+	Mesh.SetCollisionObjectType(ECC_Vehicle);
+	Mesh.SetCollisionResponseToAllChannels(ECR_Ignore);
+	Mesh.SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	Mesh.SetCollisionResponseToChannel(BCCollision::Weapon, ECR_Block);
+	Mesh.SetCollisionResponseToChannel(BCCollision::Interaction, ECR_Block);
+	Mesh.SetCollisionResponseToChannel(BCCollision::Sight, ECR_Block);
+	Mesh.SetCollisionResponseToChannel(BCCollision::Projectile, ECR_Block);
+	Mesh.SetGenerateOverlapEvents(false);
+	Mesh.SetCanEverAffectNavigation(false);
+}
+
+const UBCVehicleVisualsComponent::FPiece* UBCVehicleVisualsComponent::FindMain(EBCPart Part) const
+{
+	return Pieces.FindByPredicate([Part](const FPiece& Piece) { return Piece.Part == Part && Piece.Mesh.IsValid(); });
+}
+
+EBCPart UBCVehicleVisualsComponent::FindPart(const UActorComponent* Component) const
+{
+	const FPiece* Piece = Component ? Pieces.FindByPredicate([Component](const FPiece& Item) { return Item.Mesh.Get() == Component; }) : nullptr;
+	if (!Piece)
+	{
+		return EBCPart::Other;
+	}
+	return Piece->Pane != INDEX_NONE ? static_cast<EBCPart>(static_cast<int32>(EBCPart::GlassFront) + Piece->Pane) : Piece->Part;
+}
+
+bool UBCVehicleVisualsComponent::HasPart(EBCPart Part) const
+{
+	return FindMain(Part) != nullptr;
+}
+
+FTransform UBCVehicleVisualsComponent::GetPartTransform(EBCPart Part) const
+{
+	const FPiece* Piece = FindMain(Part);
+	FTransform Pose = Piece ? Piece->Mesh->GetComponentTransform() : GetOwner()->GetActorTransform();
+	// Sizes stay in centimetres whatever the scale of a stand-in.
+	Pose.SetScale3D(FVector::OneVector);
+	return Pose;
+}
+
+// ---------------------------------------------------------------------------------------------------------------- state
+
+void UBCVehicleVisualsComponent::Refresh()
+{
+	bLive = false;
+	ConditionChanged();
+	PushPaint();
+	RefreshDents();
+	RefreshHoles();
+
+	const ABCVehicle* Vehicle = GetVehicle();
+	const FPiece* Plate = FindMain(EBCPart::Plate);
+	if (Plate && GetNetMode() != NM_DedicatedServer)
+	{
+		if (!PlateText)
+		{
+			PlateText = NewObject<UTextRenderComponent>(GetOwner(), NAME_None, RF_Transient);
+			PlateText->SetMobility(EComponentMobility::Movable);
+			PlateText->SetupAttachment(Plate->Mesh.Get());
+			PlateText->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			PlateText->SetHorizontalAlignment(EHTA_Center);
+			PlateText->SetVerticalAlignment(EVRTA_TextCenter);
+			PlateText->SetWorldSize(9.5f);
+			PlateText->SetCastShadow(false);
+			// The plate looks backwards when it hangs at the tail, as the law asks.
+			const FBox Box = Plate->Mesh->GetStaticMesh() ? Plate->Mesh->GetStaticMesh()->GetBoundingBox() : FBox(FVector(-1), FVector(1));
+			const bool bRear = Plate->InCar.GetLocation().X + Box.GetCenter().X < 0.0;
+			PlateText->SetRelativeLocation(FVector(bRear ? Box.Min.X - 0.15 : Box.Max.X + 0.15, Box.GetCenter().Y, Box.GetCenter().Z));
+			PlateText->SetRelativeRotation(FRotator(0.0, bRear ? 180.0 : 0.0, 0.0));
+			PlateText->RegisterComponent();
+		}
+		PlateText->SetText(FText::FromString(Vehicle->GetLook().Plate));
+		PlateText->SetTextRenderColor(FColor(226, 214, 170));
+	}
+	bLive = true;
+}
+
+void UBCVehicleVisualsComponent::PushPaint()
+{
+	const ABCVehicle* Vehicle = GetVehicle();
+	const FLinearColor Paint(Vehicle->GetLook().Paint);
+	const FLinearColor Fender(Vehicle->GetLook().Fender);
+	const FBCVehicleCondition& State = Vehicle->GetCondition();
+	const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
+	for (const FPiece& Piece : Pieces)
+	{
+		UStaticMeshComponent* Mesh = Piece.Mesh.Get();
+		if (!Mesh)
+		{
+			continue;
+		}
+		Mesh->SetCustomPrimitiveDataVector3(Slot::Paint, FVector(Paint.R, Paint.G, Paint.B));
+		Mesh->SetCustomPrimitiveDataVector3(Slot::Fender, FVector(Fender.R, Fender.G, Fender.B));
+		Mesh->SetCustomPrimitiveDataFloat(Slot::Dirt, State.Dirt / 255.f);
+		Mesh->SetCustomPrimitiveDataFloat(Slot::Burn, State.Burn / 255.f);
+		Mesh->SetCustomPrimitiveDataFloat(Slot::Crack, Piece.Pane != INDEX_NONE && State.GlassState(Piece.Pane) == 1 ? 1.f : 0.f);
+		Mesh->SetCustomPrimitiveDataFloat(Slot::Wet, Service ? Service->GetWetness() : 0.f);
+	}
+}
+
+void UBCVehicleVisualsComponent::RefreshDents()
+{
+	const TArray<FBCDent>& Dents = GetVehicle()->GetDents();
+	TArray<float> Data;
+	for (const FPiece& Piece : Pieces)
+	{
+		UStaticMeshComponent* Mesh = Piece.Mesh.Get();
+		if (!Mesh || BCVehicles::IsWheel(Piece.Part))
+		{
+			continue;
+		}
+		Data.Init(0.f, BCVehicles::MaxDents * 4);
+		for (int32 i = 0; i < FMath::Min(Dents.Num(), BCVehicles::MaxDents); ++i)
+		{
+			// Each part bends in its own space: a dented door stays dented when it opens.
+			const FVector Local = Piece.InCar.InverseTransformPosition(FVector(Dents[i].X, Dents[i].Y, Dents[i].Z));
+			Data[i * 4] = static_cast<float>(Local.X);
+			Data[i * 4 + 1] = static_cast<float>(Local.Y);
+			Data[i * 4 + 2] = static_cast<float>(Local.Z);
+			// Radius in whole centimetres, depth behind the point: 20 cm deep is 0.40.
+			Data[i * 4 + 3] = Dents[i].Radius + FMath::Min(Dents[i].Depth, static_cast<uint8>(45)) / 50.f;
+		}
+		Mesh->SetCustomPrimitiveDataFloatArray(Slot::Dents, Data);
+	}
+}
+
+void UBCVehicleVisualsComponent::RefreshHoles()
+{
+	if (GetNetMode() == NM_DedicatedServer)
+	{
+		return;
+	}
+	for (TPair<uint8, TObjectPtr<UInstancedStaticMeshComponent>>& Pair : HoleMeshes)
+	{
+		if (Pair.Value)
+		{
+			Pair.Value->ClearInstances();
+		}
+	}
+	const ABCVehicleEffects* Effects = GetEffects();
+	UMaterialInterface* Surface = Effects && Effects->GetAsset() ? Effects->GetAsset()->BulletHole.Get() : nullptr;
+	if (!Surface)
+	{
+		return;
+	}
+	for (const FBCBulletHole& Hole : GetVehicle()->GetHoles())
+	{
+		EBCPart Part = static_cast<EBCPart>(FMath::Min<int32>(Hole.Part, BCVehicles::NumParts - 1));
+		if (BCVehicles::IsGlass(Part) && GetVehicle()->GetCondition().GlassState(static_cast<int32>(Part) - static_cast<int32>(EBCPart::GlassFront)) == GlassGone)
+		{
+			continue;
+		}
+		const FPiece* Piece = FindMain(Part);
+		TObjectPtr<UInstancedStaticMeshComponent>& Holes = HoleMeshes.FindOrAdd(static_cast<uint8>(Part));
+		if (!Holes)
+		{
+			USceneComponent* Parent = Piece ? static_cast<USceneComponent*>(Piece->Mesh.Get()) : GetVehicle()->GetVisualRoot();
+			Holes = NewObject<UInstancedStaticMeshComponent>(GetOwner(), NAME_None, RF_Transient);
+			Holes->SetStaticMesh(EngineMesh(TEXT("/Engine/BasicShapes/Plane.Plane")));
+			Holes->SetMobility(EComponentMobility::Movable);
+			Holes->SetupAttachment(Parent);
+			// The hole keeps its size on scaled stand-ins.
+			Holes->SetUsingAbsoluteScale(true);
+			Holes->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Holes->SetCastShadow(false);
+			Holes->SetMaterial(0, Surface);
+			Holes->RegisterComponent();
+		}
+		const FVector Normal = FVector(Hole.NX, Hole.NY, Hole.NZ).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+		const FVector At = FVector(Hole.X, Hole.Y, Hole.Z) / BCVehicles::HoleScale + Normal * 0.15;
+		// Same turn on every machine: it comes from the position.
+		const double Turn = (Hole.X * 7 + Hole.Y * 13 + Hole.Z * 29) % 360;
+		const FQuat Rotation = FRotationMatrix::MakeFromZ(Normal).ToQuat() * FQuat(FVector::UpVector, FMath::DegreesToRadians(Turn));
+		// The torn paint around the hole is about three times as wide as the bullet.
+		Holes->AddInstance(FTransform(Rotation, At, FVector(Hole.Size * 0.1 * 3.2 / 100.0)), false);
+	}
+}
+
+void UBCVehicleVisualsComponent::ConditionChanged()
+{
+	ABCVehicle* Vehicle = GetVehicle();
+	const FBCVehicleCondition Old = Shown;
+	Shown = Vehicle->GetCondition();
+	ABCVehicleEffects* Effects = bLive && GetNetMode() != NM_DedicatedServer ? GetEffects() : nullptr;
+	UBCEventSubsystem* Events = Effects ? GetWorld()->GetSubsystem<UBCEventSubsystem>() : nullptr;
+	const FVector Velocity = Vehicle->GetVelocity();
+	auto Sound = [&](const TCHAR* Tag, FName Name, const FVector& At, float Amount)
+	{
+		if (!Events)
+		{
+			return;
+		}
+		FBCEvent Event;
+		Event.Id = FGameplayTag::RequestGameplayTag(FName(Tag), false);
+		Event.Target = Vehicle;
+		Event.Position = At;
+		Event.Name = Name;
+		Event.Amount = Amount;
+		if (Event.Id.IsValid())
+		{
+			Events->Broadcast(Event);
+		}
+	};
+
+	for (const FPiece& Piece : Pieces)
+	{
+		UStaticMeshComponent* Mesh = Piece.Mesh.Get();
+		if (!Mesh)
+		{
+			continue;
+		}
+		const uint32 Bit = BCVehicles::Bit(Piece.Part);
+		const bool bMissing = Piece.Part != EBCPart::Other && Piece.Part != EBCPart::Body && (Shown.Missing & Bit) != 0;
+		const bool bPaneGone = Piece.Pane != INDEX_NONE && Shown.GlassState(Piece.Pane) == GlassGone;
+		if (bMissing && (Old.Missing & Bit) == 0 && Effects)
+		{
+			ThrowPart(Piece);
+			Sound(TEXT("BC.Event.VehicleFX.Part"), BCVehicles::PartName(Piece.Part), Mesh->GetComponentLocation(), 1.f);
+		}
+		if (bPaneGone && Old.GlassState(Piece.Pane) != GlassGone && Effects)
+		{
+			const FVector At = Mesh->Bounds.Origin;
+			Effects->Bits(At, Velocity * 0.6, 170.f, FLinearColor(0.35f, 0.42f, 0.4f), 1.6f, 26, 1.1f, 0.f);
+			Sound(TEXT("BC.Event.VehicleFX.Impact"), TEXT("glass"), At, 1.f);
+		}
+		// Glass that belongs to a lost door goes with it.
+		const USceneComponent* Parent = Mesh->GetAttachParent();
+		const bool bParentLost = Pieces.ContainsByPredicate([&](const FPiece& Item) { return Item.Mesh.Get() == Parent && Item.Part != EBCPart::Body && Item.Part != EBCPart::Other && (Shown.Missing & BCVehicles::Bit(Item.Part)) != 0; });
+		const bool bShow = !bMissing && !bPaneGone && !bParentLost;
+		if (Mesh->IsVisible() != bShow)
+		{
+			Mesh->SetVisibility(bShow, false);
+			Mesh->SetCollisionEnabled(bShow && Mesh->GetStaticMesh() ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+		}
+	}
+	for (const TPair<uint8, TObjectPtr<UInstancedStaticMeshComponent>>& Pair : HoleMeshes)
+	{
+		const EBCPart Part = static_cast<EBCPart>(Pair.Key);
+		const bool bGone = (Part != EBCPart::Body && (Shown.Missing & BCVehicles::Bit(Part)) != 0) || (BCVehicles::IsGlass(Part) && Shown.GlassState(static_cast<int32>(Part) - static_cast<int32>(EBCPart::GlassFront)) == GlassGone);
+		if (Pair.Value)
+		{
+			Pair.Value->SetVisibility(!bGone);
+		}
+	}
+	if (PlateText)
+	{
+		PlateText->SetVisibility((Shown.Missing & BCVehicles::Bit(EBCPart::Plate)) == 0);
+	}
+
+	if (Effects)
+	{
+		const uint8 Popped = static_cast<uint8>(Shown.Flat & ~Old.Flat);
+		for (int32 i = 0; i < Vehicle->GetSpec().NumWheels(); ++i)
+		{
+			if ((Popped >> i) & 1)
+			{
+				const FVector At = Vehicle->GetActorTransform().TransformPosition(Vehicle->GetSpec().Wheels[i]);
+				Effects->Smoke(At, FVector(0, 0, 60), FLinearColor(0.3f, 0.26f, 0.2f), 0.4f, 25.f, 110.f, 0.8f, 20.f);
+				Effects->Bits(At, Velocity * 0.5, 260.f, FLinearColor(0.015f, 0.015f, 0.015f), 2.5f, 8, 0.9f, 0.f);
+				Sound(TEXT("BC.Event.VehicleFX.Impact"), TEXT("tyre"), At, 1.f);
+			}
+		}
+		for (const EBCPart Door : { EBCPart::DoorFL, EBCPart::DoorFR, EBCPart::DoorRL, EBCPart::DoorRR })
+		{
+			const uint32 Bit = BCVehicles::Bit(Door);
+			if (((Shown.Open ^ Old.Open) & Bit) != 0)
+			{
+				Sound(TEXT("BC.Event.VehicleFX.Door"), BCVehicles::PartName(Door), GetPartTransform(Door).GetLocation(), (Shown.Open & Bit) != 0 ? 1.f : 0.f);
+			}
+		}
+		if (Shown.Has(BCVehicleFlag::Wrecked) && !Old.Has(BCVehicleFlag::Wrecked))
+		{
+			BurntSeconds = 0.01f;
+			Effects->Explosion(Vehicle->GetActorLocation() + FVector(0, 0, 70), Vehicle->GetSpec().bFuelCargo ? 1.7f : 1.f);
+			Sound(TEXT("BC.Event.VehicleFX.Explosion"), Vehicle->GetSpec().Id, Vehicle->GetActorLocation(), 1.f);
+		}
+		if (Shown.Health + 6 < Old.Health)
+		{
+			Sound(TEXT("BC.Event.VehicleFX.Impact"), TEXT("metal"), Vehicle->GetActorLocation(), FMath::Clamp((Old.Health - Shown.Health) / 60.f, 0.1f, 1.f));
+		}
+	}
+	if (Shown.Dirt != Old.Dirt || Shown.Burn != Old.Burn || Shown.Glass != Old.Glass || Shown.Missing != Old.Missing)
+	{
+		PushPaint();
+	}
+}
+
+void UBCVehicleVisualsComponent::ThrowPart(const FPiece& Piece)
+{
+	// Scenery for this machine alone; that the part is missing is what everybody agrees on.
+	UStaticMeshComponent* From = Piece.Mesh.Get();
+	const ABCVehicle* Vehicle = GetVehicle();
+	if (!From || !From->GetStaticMesh() || Piece.Pane != INDEX_NONE)
+	{
+		return;
+	}
+	FActorSpawnParameters Params;
+	Params.ObjectFlags = RF_Transient;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	const FTransform Pose = From->GetComponentTransform();
+	AStaticMeshActor* Part = GetWorld()->SpawnActor<AStaticMeshActor>(Pose.GetLocation(), Pose.Rotator(), Params);
+	if (!Part)
+	{
+		return;
+	}
+	Part->SetReplicates(false);
+	Part->SetMobility(EComponentMobility::Movable);
+	Part->SetLifeSpan(60.f);
+	UStaticMeshComponent* Mesh = Part->GetStaticMeshComponent();
+	Mesh->SetStaticMesh(From->GetStaticMesh());
+	Mesh->SetWorldScale3D(Pose.GetScale3D());
+	for (int32 i = 0; i < From->GetNumMaterials(); ++i)
+	{
+		Mesh->SetMaterial(i, From->GetMaterial(i));
+	}
+	const FLinearColor Paint(Vehicle->GetLook().Paint);
+	Mesh->SetCustomPrimitiveDataVector3(Slot::Paint, FVector(Paint.R, Paint.G, Paint.B));
+	Mesh->SetCustomPrimitiveDataFloat(Slot::Dirt, Shown.Dirt / 255.f);
+	Mesh->SetCustomPrimitiveDataFloat(Slot::Burn, Shown.Burn / 255.f);
+	Mesh->SetCollisionProfileName(BCCollision::DebrisProfile);
+	Mesh->SetSimulatePhysics(true);
+	const FVector Away = (Mesh->Bounds.Origin - Vehicle->GetActorLocation()).GetSafeNormal();
+	Mesh->SetPhysicsLinearVelocity(Vehicle->GetVelocity() * 0.8 + Away * 160.0 + FVector(0, 0, 220.0));
+	Mesh->SetPhysicsAngularVelocityInRadians(FMath::VRand() * 5.0);
+}
+
+// ---------------------------------------------------------------------------------------------------------------- every frame
+
+void UBCVehicleVisualsComponent::TickVisuals(float DeltaSeconds)
+{
+	TickLids(DeltaSeconds);
+	if (GetNetMode() == NM_DedicatedServer)
+	{
+		return;
+	}
+	const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
+	const float Distance = Service ? Service->GetViewDistance(GetOwner()->GetActorLocation()) : 0.f;
+	if (Distance > 40000.f)
+	{
+		return;
+	}
+	TickWheels(DeltaSeconds, Distance);
+	TickLamps(DeltaSeconds, Distance);
+	if (Distance < 16000.f)
+	{
+		TickEffects(DeltaSeconds, Distance);
+	}
+}
+
+void UBCVehicleVisualsComponent::TickWheels(float DeltaSeconds, float Distance)
+{
+	const ABCVehicle* Vehicle = GetVehicle();
+	const FBCVehicleSpec& Spec = Vehicle->GetSpec();
+	const float Speed = Vehicle->GetForwardSpeed();
+	const bool bStill = Vehicle->GetMode() == EBCVehicleMode::Frozen;
+	const FTransform Pose = Vehicle->GetActorTransform();
+	const float Skid = Vehicle->GetShownSkid();
+	const bool bLocked = (Vehicle->GetNetState().Bits & 1) != 0 && Skid > 0.25f;
+	const bool bTrace = Distance < 7000.f && (!bStill || WheelContact[0].IsZero());
+
+	for (int32 i = 0; i < FMath::Min(Spec.NumWheels(), 4); ++i)
+	{
+		const bool bFlat = ((Shown.Flat >> i) & 1) != 0;
+		const float Radius = Spec.Radius(i) * (bFlat ? 0.82f : 1.f);
+		const FVector Rest = Spec.Wheels[i];
+		if (bTrace)
+		{
+			// Every machine finds the ground under its own wheels, so other people's cars ride the bumps as well.
+			FHitResult Hit;
+			FCollisionQueryParams Params(SCENE_QUERY_STAT(BCWheel), false, Vehicle);
+			const FVector Top = Pose.TransformPosition(Rest + FVector(0, 0, 22));
+			const FVector Bottom = Pose.TransformPosition(Rest - FVector(0, 0, Spec.Radius(i) + 20.0));
+			bWheelGround[i] = GetWorld()->LineTraceSingleByObjectType(Hit, Top, Bottom, FCollisionObjectQueryParams(ECC_WorldStatic), Params);
+			float Wanted = -9.f;
+			if (bWheelGround[i])
+			{
+				WheelContact[i] = Hit.ImpactPoint;
+				WheelNormal[i] = Hit.ImpactNormal;
+				Wanted = static_cast<float>(Pose.InverseTransformPosition(Hit.ImpactPoint).Z) + Radius - static_cast<float>(Rest.Z);
+			}
+			WheelLift[i] = FMath::FInterpTo(WheelLift[i], FMath::Clamp(Wanted, -12.f, 11.f), DeltaSeconds, 26.f);
+		}
+		else if (Distance >= 7000.f)
+		{
+			bWheelGround[i] = false;
+			WheelLift[i] = bFlat ? -Spec.Radius(i) * 0.18f : 0.f;
+		}
+
+		const bool bRear = !Spec.IsFront(i);
+		float Turning = Speed / Radius;
+		if (bRear && bLocked)
+		{
+			Turning = 0.f;
+		}
+		else if (bRear && Skid > 0.3f && Vehicle->GetShownThrottle() > 0.6f)
+		{
+			Turning += Skid * 22.f;
+		}
+		WheelSpin[i] = FMath::Fmod(WheelSpin[i] + Turning * DeltaSeconds, UE_TWO_PI);
+
+		const EBCPart Part = static_cast<EBCPart>(static_cast<int32>(EBCPart::WheelFL) + (Spec.bBike && i == 1 ? 2 : i));
+		const FPiece* Piece = FindMain(Part);
+		if (!Piece || bStill && !bTrace)
+		{
+			continue;
+		}
+		const float Steer = Spec.IsFront(i) ? Vehicle->GetShownSteer() * Spec.SteerDegrees : 0.f;
+		const FQuat Rotation = FQuat(FVector::UpVector, FMath::DegreesToRadians(Steer)) * FQuat(FVector::RightVector, WheelSpin[i]) * Piece->Rest.GetRotation();
+		Piece->Mesh->SetRelativeLocationAndRotation(Piece->Rest.GetLocation() + FVector(0, 0, WheelLift[i]), Rotation);
+	}
+
+	if (const FPiece* Wheel = FindMain(EBCPart::SteeringWheel))
+	{
+		// The column leans towards the driver.
+		const FVector Column = Spec.bBike ? FVector(-0.36, 0, 0.93) : FVector(-0.53, 0, 0.85);
+		const float Turns = Spec.bBike ? Spec.SteerDegrees : 210.f;
+		Wheel->Mesh->SetRelativeRotation(FQuat(Column.GetSafeNormal(), FMath::DegreesToRadians(Vehicle->GetShownSteer() * Turns)) * Wheel->Rest.GetRotation());
+	}
+}
+
+void UBCVehicleVisualsComponent::TickLids(float DeltaSeconds)
+{
+	for (FPiece& Piece : Pieces)
+	{
+		if (Piece.Swing == 0.f || !Piece.Mesh.IsValid())
+		{
+			continue;
+		}
+		const float Wanted = (Shown.Open & BCVehicles::Bit(Piece.Part)) != 0 ? 1.f : 0.f;
+		if (FMath::IsNearlyEqual(Piece.Open, Wanted, 0.002f))
+		{
+			continue;
+		}
+		Piece.Open = FMath::FInterpTo(Piece.Open, Wanted, DeltaSeconds, 7.f);
+		const float Angle = FMath::DegreesToRadians(Piece.Swing * Piece.Open);
+		// Doors turn about the upright hinge; a positive swing of a lid lifts its front.
+		const FQuat Turn = BCVehicles::IsDoor(Piece.Part) ? FQuat(FVector::UpVector, Angle) : FQuat(FVector::RightVector, -Angle);
+		Piece.Mesh->SetRelativeRotation(Turn * Piece.Rest.GetRotation());
+	}
+}
+
+void UBCVehicleVisualsComponent::TickLamps(float DeltaSeconds, float Distance)
+{
+	const ABCVehicle* Vehicle = GetVehicle();
+	const FBCVehicleSpec& Spec = Vehicle->GetSpec();
+	const bool bOn = Shown.Has(BCVehicleFlag::Lights) && !Shown.Has(BCVehicleFlag::Wrecked);
+	// Six-volt lamps on a generator: they brighten and dim with the engine.
+	const float Volts = Shown.Has(BCVehicleFlag::Engine) ? FMath::Clamp(0.72f + Vehicle->GetShownRpm01() * 0.5f, 0.7f, 1.05f) : 0.62f;
+	Glow = FMath::FInterpTo(Glow, bOn ? Volts : 0.f, DeltaSeconds, 11.f);
+	const bool bBraking = Vehicle->HasOccupants() && Vehicle->GetNetState().Brake > 60 && !Shown.Has(BCVehicleFlag::Wrecked);
+	TailGlow = FMath::FInterpTo(TailGlow, (bOn ? 0.35f : 0.f) + (bBraking ? 0.65f : 0.f), DeltaSeconds, 16.f);
+
+	for (const FPiece& Piece : Pieces)
+	{
+		int32 Lamp = INDEX_NONE;
+		switch (Piece.Part)
+		{
+		case EBCPart::LampL: Lamp = 0; break;
+		case EBCPart::LampR: Lamp = 1; break;
+		case EBCPart::TailL: Lamp = 2; break;
+		case EBCPart::TailR: Lamp = 3; break;
+		default: break;
+		}
+		if (Lamp == INDEX_NONE || !Piece.Mesh.IsValid())
+		{
+			// Lenses modelled into the body light up as one.
+			if (Piece.Part == EBCPart::Body && Piece.Mesh.IsValid())
+			{
+				Piece.Mesh->SetCustomPrimitiveDataFloat(Slot::Glow, (Shown.LampsOut & 3) == 3 ? 0.f : Glow);
+			}
+			continue;
+		}
+		const bool bOut = ((Shown.LampsOut >> Lamp) & 1) != 0;
+		Piece.Mesh->SetCustomPrimitiveDataFloat(Slot::Glow, bOut ? 0.f : Lamp < 2 ? Glow : TailGlow);
+	}
+
+	const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
+	const bool bWantLights = Glow > 0.02f && Distance < 14000.f;
+	if (bWantLights && HeadLights.IsEmpty())
+	{
+		const int32 Count = Spec.bBike ? 1 : 2;
+		for (int32 i = 0; i < Count; ++i)
+		{
+			USpotLightComponent* Light = NewObject<USpotLightComponent>(GetOwner(), NAME_None, RF_Transient);
+			Light->SetMobility(EComponentMobility::Movable);
+			Light->SetupAttachment(Vehicle->GetVisualRoot());
+			const float Side = Spec.bBike ? 0.f : i == 0 ? -1.f : 1.f;
+			// Just before the glass, aimed a little down and outwards, as badly as they were in 1932.
+			Light->SetRelativeLocationAndRotation(FVector(Spec.LampOffset.X + 14.0, Spec.LampOffset.Y * Side, Spec.LampOffset.Z), FRotator(-3.2, Side * 1.6, 0.0));
+			Light->SetIntensityUnits(ELightUnits::Candelas);
+			Light->SetIntensity(0.f);
+			Light->SetAttenuationRadius(7500.f);
+			Light->SetInnerConeAngle(7.f);
+			Light->SetOuterConeAngle(27.f);
+			Light->SetSourceRadius(9.f);
+			Light->SetUseTemperature(true);
+			Light->SetTemperature(2650.f);
+			Light->SetCastShadows(false);
+			Light->VolumetricScatteringIntensity = 1.6f;
+			Light->RegisterComponent();
+			HeadLights.Add(Light);
+		}
+	}
+	for (int32 i = 0; i < HeadLights.Num(); ++i)
+	{
+		if (USpotLightComponent* Light = HeadLights[i])
+		{
+			const bool bOut = ((Shown.LampsOut >> i) & 1) != 0;
+			const bool bShow = bWantLights && !bOut;
+			if (Light->IsVisible() != bShow)
+			{
+				Light->SetVisibility(bShow);
+			}
+			if (bShow)
+			{
+				Light->SetIntensity(9000.f * Glow * Glow);
+				const bool bShadow = Service && Service->MayCastLampShadows(Vehicle);
+				if (Light->CastShadows != bShadow)
+				{
+					Light->SetCastShadows(bShadow);
+				}
+			}
+		}
+	}
+
+	const bool bTail = TailGlow > 0.02f && Distance < 5000.f && (Shown.LampsOut & 12) != 12;
+	if (bTail && !TailLight)
+	{
+		TailLight = NewObject<UPointLightComponent>(GetOwner(), NAME_None, RF_Transient);
+		TailLight->SetMobility(EComponentMobility::Movable);
+		TailLight->SetupAttachment(Vehicle->GetVisualRoot());
+		TailLight->SetRelativeLocation(FVector(Spec.Chassis.Min.X - 14.0, 0.0, 78.0));
+		TailLight->SetIntensityUnits(ELightUnits::Candelas);
+		TailLight->SetAttenuationRadius(420.f);
+		TailLight->SetLightColor(FLinearColor(1.f, 0.05f, 0.015f));
+		TailLight->SetCastShadows(false);
+		TailLight->RegisterComponent();
+	}
+	if (TailLight)
+	{
+		TailLight->SetVisibility(bTail);
+		TailLight->SetIntensity(7.f * TailGlow);
+	}
+}
+
+void UBCVehicleVisualsComponent::TickEffects(float DeltaSeconds, float Distance)
+{
+	ABCVehicleEffects* Effects = GetEffects();
+	if (!Effects)
+	{
+		return;
+	}
+	const ABCVehicle* Vehicle = GetVehicle();
+	const FBCVehicleSpec& Spec = Vehicle->GetSpec();
+	const FTransform Pose = Vehicle->GetActorTransform();
+	const FVector Velocity = Vehicle->GetVelocity();
+	const float Speed = static_cast<float>(Velocity.Size());
+	const float Detail = Distance < 5000.f ? 1.f : 0.45f;
+	const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
+	const float Wet = Service ? Service->GetWetness() : 0.f;
+
+	// Collects fractions of a puff over frames; returns how many are due.
+	auto Due = [&](int32 Kind, float PerSecond)
+	{
+		EffectDebt[Kind] = FMath::Min(EffectDebt[Kind] + PerSecond * Detail * DeltaSeconds, 5.f);
+		const int32 Count = FMath::FloorToInt32(EffectDebt[Kind]);
+		EffectDebt[Kind] -= Count;
+		return Count;
+	};
+
+	const FVector Bay = Pose.TransformPosition(Spec.Engine3D);
+	const bool bEngine = Shown.Has(BCVehicleFlag::Engine);
+	if (bEngine || Shown.Has(BCVehicleFlag::Cranking))
+	{
+		const float Load = FMath::Abs(Vehicle->GetShownThrottle());
+		const float Worn = 1.f - Shown.Engine / 255.f;
+		const FVector Pipe = Pose.TransformPosition(Spec.Exhaust);
+		const FVector Back = Spec.bTractor ? FVector::UpVector : -Pose.GetUnitAxis(EAxis::X);
+		for (int32 i = Due(0, 3.f + 9.f * Load + 7.f * Worn); i > 0; --i)
+		{
+			// Blue-grey oil smoke: more of it when the engine is tired.
+			Effects->Smoke(Pipe, Velocity * 0.3 + Back * (110.f + 160.f * Load) + FMath::VRand() * 14.0, FMath::Lerp(FLinearColor(0.3f, 0.31f, 0.34f), FLinearColor(0.07f, 0.07f, 0.075f), Worn), 0.06f + 0.12f * Load * (0.4f + Worn) + 0.2f * Worn, 7.f, 70.f + 60.f * Worn, 1.1f, 24.f);
+		}
+	}
+
+	const float Heat = Shown.Heat / 255.f;
+	if (Heat > 0.82f || (Shown.Has(BCVehicleFlag::WaterLeak) && bEngine))
+	{
+		for (int32 i = Due(1, 8.f + 26.f * FMath::Max(0.f, Heat - 0.8f)); i > 0; --i)
+		{
+			Effects->Smoke(Bay + FMath::VRand() * 24.0 + FVector(20, 0, 14), Velocity * 0.62 + FVector(0, 0, 130), FLinearColor(0.8f, 0.82f, 0.84f), 0.3f, 22.f, 150.f, 1.5f, 60.f);
+		}
+	}
+	if (!Shown.Has(BCVehicleFlag::Wrecked) && Shown.Engine < 95 && bEngine)
+	{
+		const float Bad = 1.f - Shown.Engine / 95.f;
+		for (int32 i = Due(2, 5.f + 14.f * Bad); i > 0; --i)
+		{
+			Effects->Smoke(Bay + FMath::VRand() * 18.0, Velocity * 0.6 + FVector(0, 0, 95), FMath::Lerp(FLinearColor(0.2f, 0.2f, 0.2f), FLinearColor(0.02f, 0.02f, 0.02f), Bad), 0.25f + 0.4f * Bad, 26.f, 190.f, 2.2f, 45.f);
+		}
+	}
+
+	const bool bBurning = Shown.Has(BCVehicleFlag::Burning);
+	if (BurntSeconds > 0.f)
+	{
+		BurntSeconds += DeltaSeconds;
+	}
+	const bool bWreckFire = BurntSeconds > 0.f && BurntSeconds < 40.f;
+	if (bBurning || bWreckFire)
+	{
+		const float Strength = bBurning ? 0.4f + 0.6f * FMath::Min(1.f, Shown.Burn / 130.f) : FMath::Clamp(1.2f - BurntSeconds / 40.f, 0.15f, 1.f);
+		for (int32 i = Due(3, 40.f * Strength); i > 0; --i)
+		{
+			const FVector Spread = bWreckFire ? FVector(FMath::FRandRange(-0.75f, 0.6f) * Spec.Chassis.Max.X, FMath::FRandRange(-0.7f, 0.7f) * Spec.Chassis.Max.Y, FMath::FRandRange(55.f, 120.f)) : Spec.Engine3D + FVector(FMath::FRandRange(-40.f, 40.f), FMath::FRandRange(-32.f, 32.f), 12.0);
+			const FVector At = Pose.TransformPosition(Spread);
+			Effects->Flame(At, Velocity * 0.75 + FVector(0, 0, 130), FMath::FRandRange(45.f, 105.f) * (0.5f + 0.7f * Strength), FMath::FRandRange(0.35f, 0.7f));
+			if (i % 2 == 0)
+			{
+				Effects->Smoke(At + FVector(0, 0, 60), Velocity * 0.55 + FVector(0, 0, 170), FLinearColor(0.018f, 0.017f, 0.016f), 0.62f * Strength, 55.f, 330.f, 3.4f, 70.f);
+			}
+		}
+	}
+
+	// Wheels: dust behind a car on a dry road, mud thrown up on a wet one, and what they leave behind.
+	const BCVehicles::FSurface& Surface = Vehicle->GetShownSurface();
+	const float Skid = Vehicle->GetShownSkid();
+	const float Dry = 1.f - Wet;
+	const float Mud = FMath::Clamp(Surface.Mud * (0.35f + Wet) * 1.4f, 0.f, 1.f);
+	const float Pace = FMath::Clamp((Speed - 180.f) / 1500.f, 0.f, 1.3f);
+	if (Pace > 0.f && Vehicle->GetMode() != EBCVehicleMode::Frozen)
+	{
+		const float Dust = Surface.Dust * Dry * (Pace + Skid * 0.8f);
+		if (Dust > 0.02f)
+		{
+			for (int32 i = Due(4, 34.f * Dust); i > 0; --i)
+			{
+				const int32 Wheel = FMath::RandRange(Spec.NumWheels() / 2, Spec.NumWheels() - 1);
+				const FVector At = Pose.TransformPosition(Spec.Wheels[Wheel] - FVector(30.0, 0.0, Spec.Radius(Wheel) - 8.0));
+				const FLinearColor Color = Surface.Name == TEXT("sand") ? FLinearColor(0.42f, 0.29f, 0.17f) : Surface.Name == TEXT("gravel") ? FLinearColor(0.34f, 0.31f, 0.27f) : FLinearColor(0.31f, 0.22f, 0.14f);
+				Effects->Smoke(At, Velocity * 0.22 + FMath::VRand() * 60.0 + FVector(0, 0, 45), Color, FMath::Clamp(0.12f + 0.3f * Dust, 0.f, 0.5f), 45.f, 230.f + 260.f * Pace, 2.2f + 1.6f * Pace, 9.f);
+			}
+		}
+		else if (Mud > 0.1f || Wet > 0.5f)
+		{
+			for (int32 i = Due(5, 16.f * Pace); i > 0; --i)
+			{
+				const int32 Wheel = FMath::RandRange(Spec.NumWheels() / 2, Spec.NumWheels() - 1);
+				const FVector At = Pose.TransformPosition(Spec.Wheels[Wheel] - FVector(Spec.Radius(Wheel) * 0.8, 0.0, 10.0));
+				if (Mud > 0.1f)
+				{
+					Effects->Bits(At, Velocity * 0.35 - Pose.GetUnitAxis(EAxis::X) * 180.0 + FVector(0, 0, 190), 130.f, FLinearColor(0.055f, 0.036f, 0.022f), 2.2f, 2 + FMath::RoundToInt32(4.f * Mud), 0.7f, 0.f);
+				}
+				else
+				{
+					Effects->Smoke(At, Velocity * 0.35 + FVector(0, 0, 70), FLinearColor(0.55f, 0.57f, 0.6f), 0.13f, 24.f, 150.f, 0.7f, -30.f);
+				}
+			}
+		}
+		if (Skid > 0.45f && Surface.Dust < 0.05f && Wet < 0.4f && Speed > 400.f)
+		{
+			// Rubber smoke on a hard road.
+			for (int32 i = Due(4, 16.f * Skid); i > 0; --i)
+			{
+				const int32 Wheel = FMath::RandRange(Spec.NumWheels() / 2, Spec.NumWheels() - 1);
+				Effects->Smoke(Pose.TransformPosition(Spec.Wheels[Wheel] - FVector(0, 0, Spec.Radius(Wheel) - 5.0)), Velocity * 0.2 + FVector(0, 0, 40), FLinearColor(0.5f, 0.5f, 0.5f), 0.16f * Skid, 25.f, 170.f, 1.3f, 22.f);
+			}
+		}
+	}
+
+	if (Distance > 7000.f)
+	{
+		return;
+	}
+	for (int32 i = 0; i < FMath::Min(Spec.NumWheels(), 4); ++i)
+	{
+		const bool bFlat = ((Shown.Flat >> i) & 1) != 0;
+		const float Rubber = FMath::Max(Skid > 0.3f ? Skid : 0.f, bFlat ? 0.4f : 0.f) * (Surface.Dust < 0.05f ? 1.f : 0.5f);
+		const float Strength = FMath::Max(Rubber, FMath::Max(Mud, Surface.Dust * 0.35f));
+		if (!bWheelGround[i] || Strength < 0.12f || Speed < 60.f)
+		{
+			bMarking[i] = false;
+			continue;
+		}
+		if (!bMarking[i])
+		{
+			bMarking[i] = true;
+			LastMark[i] = WheelContact[i];
+			continue;
+		}
+		const double Length = FVector::Dist(LastMark[i], WheelContact[i]);
+		// Longer pieces at speed keep the count down.
+		if (Length > 34.0 + Speed * 0.03)
+		{
+			Effects->Mark(LastMark[i], WheelContact[i], WheelNormal[i], Spec.WheelWidth * (bFlat ? 1.25f : 1.f), Strength, Rubber > Mud && Surface.Dust < 0.05f ? 0.f : 1.f);
+			LastMark[i] = WheelContact[i];
+		}
+	}
+	if ((Shown.Flat != 0) && Speed > 500.f && Surface.Dust < 0.05f && FMath::FRand() < DeltaSeconds * 12.f)
+	{
+		// The rim on the road.
+		for (int32 i = 0; i < FMath::Min(Spec.NumWheels(), 4); ++i)
+		{
+			if (((Shown.Flat >> i) & 1) != 0 && bWheelGround[i])
+			{
+				Effects->Bits(WheelContact[i] + FVector(0, 0, 3), Velocity * 0.4 + FVector(0, 0, 70), 150.f, FLinearColor(1.f, 0.5f, 0.12f), 0.9f, 4, 0.4f, 18.f);
+			}
+		}
+	}
+}

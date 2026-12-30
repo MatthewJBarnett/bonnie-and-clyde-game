@@ -21,10 +21,8 @@ def wheelset(b, y, z, R=.419, axle=.07, spoke=0, half=.98):
 def wheel_nodes(b, ys, z=.419, R=.419, prefix='wheel_', parent=None, i0=1, **k):
     for i, y in enumerate(ys): b.node(f'{prefix}{i + i0}', (0, y, z), parent); wheelset(b, y, z, R, **k)
 def spring(b, x, y, z0, z1, r=.055, n=5):
-    if b.level: b.cyl((x, y, z0), (x, y, z1), r, seg=8, keep=1); return
-    p = []; h = (z1 - z0) / n
-    for i in range(n): p += [(r * .72, z0 + h * i), (r, z0 + h * (i + .28)), (r, z0 + h * (i + .62)), (r * .72, z0 + h * (i + .98))]
-    b.lathe(p, (x, y, 0), Z, seg=8)
+    k = 10; b.tube([(x + r * .8 * math.cos(2 * pi * i / k), y + r * .8 * math.sin(2 * pi * i / k), z0 + (z1 - z0) * i / (n * k)) for i in range(n * k + 1)], r * .24, seg=6, curve=False)
+    b.cyl((x, y, z0 - .015), (x, y, z0 + .012), r * 1.1, seg=10); b.cyl((x, y, z1 - .012), (x, y, z1 + .015), r * 1.1, seg=10)
 def truck(b, y0, name, wb=1.676, parent=None):
     """Cast side-frame freight truck, 33 inch wheels."""
     b.node(name, (0, y0, .75), parent).mat('under', DK); w = wb / 2; b.at(0, y0, 0)
@@ -45,7 +43,7 @@ def truck(b, y0, name, wb=1.676, parent=None):
 def coupler(b, y, s, z=.84):
     """Knuckle coupler with draft gear, sticking out in direction s along Y; pulling face at y."""
     b.mat('under', DK); f = lambda d: y - s * d
-    b.box((0, f(.42), z), (.14, .5, .16), ch=.02); b.box((0, f(.2), z), (.26, .14, .24), ch=.04)
+    b.box((0, f(.42), z), (.14, .5, .16), ch=.03); b.box((0, f(.215), z), (.24, .11, .23), ch=.045); b.cyl((s * .1, f(.09), z - .16), (s * .1, f(.09), z + .17), .024, seg=8); b.cyl((s * .1, f(.09), z + .165), (s * .1, f(.09), z + .185), .038, seg=8)
     b.prism([(-.17, .0), (-.17, .26), (.02, .26), (.02, .16), (-.06, .13), (-.09, .02)] if s > 0 else [(.17, 0), (.17, -.26), (-.02, -.26), (-.02, -.16), (.06, -.13), (.09, -.02)], (0, f(.18), z), X, Y, .23)
     b.prism([(.03, .26), (.17, .22), (.17, .05), (.09, .05), (.07, .15), (.03, .18)] if s > 0 else [(-.03, -.26), (-.17, -.22), (-.17, -.05), (-.09, -.05), (-.07, -.15), (-.03, -.18)], (0, f(.24), z), X, Y, .28)
     b.tube([(-.12, f(.2), z + .1), (-.12, f(.2), z + .22), (-.5, f(.24), z + .2), (-1.1, f(.24), z + .16), (-1.15, f(.24), z - .02)], .012)

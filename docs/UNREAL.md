@@ -5,6 +5,13 @@ missions and residents, exported by `node tools/export-data.mjs`. `docs/WORLD.md
 
 > **Swarm agents:** the jobs *economy and interaction, missions and cutscenes, residents and places, interface, environment and lighting, sound, townspeople* are being built by TEAM B. If your job is one of these and your instructions do not say you are in TEAM B, change nothing and finish at once with "covered by team B".
 
+## Learned from real builds on 5.8.2 (keep to these)
+- Blueprint-visible properties cannot be `int8` or `uint16`: use `int32`, `uint8`, or leave the property out of Blueprint.
+- Qualify names from `BCInput` and other small namespaces (`BCInput::Move`): short names clash with engine ones.
+- Include `GameplayTagContainer.h` wherever `FGameplayTag` appears. Never rely on another header.
+- Do not touch private members of engine nodes; go through a setter or the property system.
+- A header that names a class which is not written yet stops every module. Write the class, even if small, before you mention it.
+
 ## Who leads the build
 **Contributor 2 leads the Unreal build: compiling, fixing, integration, engine settings and what to build next.** Where they and the cloud swarm disagree, they decide.
 - The swarm (Matthew's cloud session) keeps writing first drafts of code, art and story, and pushes them to `main`. It cannot compile.

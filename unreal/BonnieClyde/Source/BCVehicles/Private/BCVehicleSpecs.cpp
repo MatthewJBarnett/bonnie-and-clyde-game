@@ -354,6 +354,15 @@ EBCPart BCVehicles::PartFromName(const FString& Name)
 			return static_cast<EBCPart>(i);
 		}
 	}
+	// The motorcycle's two wheels sit in the slots of the left front and left rear.
+	if (Lower == TEXT("wheel_f") || Lower == TEXT("wheel_front"))
+	{
+		return EBCPart::WheelFL;
+	}
+	if (Lower == TEXT("wheel_r") || Lower == TEXT("wheel_rear"))
+	{
+		return EBCPart::WheelRL;
+	}
 	return EBCPart::Other;
 }
 

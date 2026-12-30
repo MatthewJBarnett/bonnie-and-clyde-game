@@ -455,3 +455,45 @@ def closeup(name, zoom):
         o.data.materials.clear(); studio(f'wp_{name}_z{i}', [o], (1000, 667), (v,)); bpy.data.objects.remove(o)
 def run(table, argv):
     for n in (argv or list(table)): table[n]()
+
+# ---------------------------------------------------------------- soft things
+def cloth_strand(path, r, mat, folds=5, amp=.35, twist=1.2, n=48, taper=None, seed=1, fine=6, **k):
+    """A rag or bunched cloth pulled through a hole: a tube whose section is pleated and twists along its length."""
+    rng = np.random.default_rng(seed); a1, a2 = rng.random(2) * 6.28; p = [Vector(q) for q in cr(path, fine)]; m = len(p); v = []; prev = None
+    for j in range(m):
+        t = (p[min(j + 1, m - 1)] - p[max(j - 1, 0)]).normalized(); s = prev if prev else Vector((1, 0, .01)); s = (s - t * s.dot(t)).normalized(); prev = s; u = t.cross(s); q = j / (m - 1); R = r * (float(np.interp(q, [i / (len(taper) - 1) for i in range(len(taper))], taper)) if taper else 1)
+        for i in range(n):
+            a = 2 * PI * i / n; w = a + twist * q * 2; d = 1 + amp * (abs(math.sin(w * folds / 2 + a1 + 2 * math.sin(q * 5))) * 2 - 1) * .8 + amp * .5 * math.sin(w * (folds + 2) + a2 + q * 7); v.append(tuple(p[j] + (s * math.cos(a) + u * math.sin(a)) * R * d))
+    fs = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(m - 1) for i in range(n)] + [list(range(n)), list(range((m - 1) * n, m * n))]
+    return add(v, fs, mat, **k)
+def rope(path, r, mat, strands=3, lay=4.2, n=10, closed=False, **k):
+    """Laid cord: strands twisted round the path. lay: turns pitch in radii."""
+    p = [Vector(q) for q in path]; out = []; L = [0]
+    for a, b in zip(p, p[1:]): L.append(L[-1] + (b - a).length)
+    N = max(8, int(L[-1] / (r * .55))); prev = None; fr = []
+    for j in range(N + 1):
+        d = L[-1] * j / N; i = max(0, min(len(p) - 2, next((q - 1 for q in range(1, len(L)) if L[q] >= d), len(p) - 2))); f = (d - L[i]) / max(1e-6, L[i + 1] - L[i]); c = p[i].lerp(p[i + 1], f); t = (p[min(i + 2, len(p) - 1)] - p[max(0, i - 1)]).normalized()
+        s = prev if prev else (Vector((1, 0, 0)) if abs(t.x) < .8 else Vector((0, 0, 1))); s = (s - t * s.dot(t)).normalized(); prev = s; fr.append((c, s, t.cross(s), d))
+    for q in range(strands): out.append(sweep([tuple(c + (s * math.cos(d / (r * lay) + q * 2 * PI / strands) + u * math.sin(d / (r * lay) + q * 2 * PI / strands)) * r * .5) for c, s, u, d in fr], r * .56, mat, n=n, **k))
+    return out
+def settle(o, frames=40, pressure=0, mass=.3, stiff=12, bend=.4, floor=True, pins=None, shrink=0, quality=6, collide=()):
+    """Short cloth simulation; keeps the result. pins: function(x,f,z mm)->weight 0..1."""
+    s = bpy.context.scene; s.frame_start = 1; s.frame_end = frames; s.gravity = (0, 0, -9.81)
+    if pins:
+        g = o.vertex_groups.new(name='pin')
+        for v in o.data.vertices:
+            w = pins(v.co.x * 1000 + OFF[0], -v.co.y * 1000 + OFF[1], v.co.z * 1000 + OFF[2])
+            if w > 0: g.add([v.index], w, 'REPLACE')
+    cols = list(collide)
+    if floor: fl = kit.mesh('settle_', [(-2, -2, 0), (2, -2, 0), (2, 2, 0), (-2, 2, 0)], [(0, 1, 2, 3)]); fl.location.z = P(0, 0, 0)[2]; cols.append(fl)
+    for c in cols: c.modifiers.new('c', 'COLLISION'); c.collision.thickness_outer = .0015; c.collision.cloth_friction = 20
+    m = o.modifiers.new('cl', 'CLOTH'); c = m.settings; c.quality = quality; c.mass = mass; c.tension_stiffness = c.compression_stiffness = stiff; c.shear_stiffness = stiff * .4; c.bending_stiffness = bend; c.air_damping = 2; c.shrink_min = shrink
+    if pins: c.vertex_group_mass = 'pin'
+    if pressure: c.use_pressure = True; c.uniform_pressure_force = pressure
+    m.collision_settings.distance_min = .0012; m.collision_settings.use_self_collision = True; m.collision_settings.self_distance_min = .0012; m.point_cache.frame_start = 1; m.point_cache.frame_end = frames
+    for f in range(1, frames + 1): s.frame_set(f)
+    kit.apply_modifiers(o); s.frame_set(1)
+    if floor: bpy.data.objects.remove(fl)
+    return o
+def glass(name='glass_clear', color=(.75, .82, .78), alpha=.22, **k): return clear(name, color, alpha, .05, **k)
+def paper(name, image, tone=.85, **k): return mat(name, '#e8dfc8', '#ddd0b4', rough=.78, var=60, image=image, multiply=True, dust=.08, dirt=.4, bump=.04, bump_scale=1800, **k)

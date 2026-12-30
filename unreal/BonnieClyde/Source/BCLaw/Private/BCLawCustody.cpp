@@ -129,6 +129,7 @@ void FBCLawCustody::Choose(FBCOutlaw& Outlaw, EBCArrestChoice Choice)
 	}
 	else if (Choice == EBCArrestChoice::TearLoose)
 	{
+		// Whoever takes a beating well is hard to hold on to.
 		const float Stamina = 1.f / FMath::Max(0.4f, Law.Mod(Outlaw, TEXT("damageTaken")));
 		const float Odds = FMath::Clamp(0.55f - Outlaw.Shown * 0.10f + (Stamina - 1.f) * 0.3f, 0.1f, 0.8f);
 		if (FMath::FRand() < Odds)

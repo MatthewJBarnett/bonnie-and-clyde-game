@@ -221,14 +221,7 @@ void UBCCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-	// The player's controller reaches this machine after the person does.
-	if (UAbilitySystemComponent* System = GetAbilities())
-	{
-		if (GetOwningPlayer() && System->AbilityActorInfo.IsValid() && !System->AbilityActorInfo->PlayerController.IsValid())
-		{
-			System->RefreshAbilityActorInfo();
-		}
-	}
+	WatchOwner();
 
 	const FBCWeaponDef Weapon = GetWeapon();
 	if (Now() - LastShot > Weapon.Rate * 0.8)
@@ -252,6 +245,39 @@ void UBCCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 	{
 		UpdateModels();
 		ShowBurning(DeltaTime);
+	}
+}
+
+void UBCCombatComponent::WatchOwner()
+{
+	APlayerController* Player = GetOwningPlayer();
+	UAbilitySystemComponent* System = GetAbilities();
+	// The controller reaches a client after the person does, and it can change later.
+	if (Player && System && System->AbilityActorInfo.IsValid() && System->AbilityActorInfo->PlayerController.Get() != Player)
+	{
+		System->RefreshAbilityActorInfo();
+	}
+	if (LastPlayer.Get() == Player)
+	{
+		return;
+	}
+	LastPlayer = Player;
+	if (!IsLocal() && !IsServer())
+	{
+		return;
+	}
+	// A new pair of hands starts with nothing pressed.
+	bTrigger = false;
+	bThrowing = false;
+	Pending.Reset();
+	PredictedEquip = INDEX_NONE;
+	Ai = FAiState();
+	SetInputBit(BCStateBit::Aiming, false);
+	SetInputBit(BCStateBit::Blind, false);
+	SetInputBit(BCStateBit::Blocking, false);
+	if (IsServer() && Player && !IsLocal())
+	{
+		ClientSetHolstered(HasBit(BCStateBit::Holstered));
 	}
 }
 
@@ -824,11 +850,6 @@ void UBCCombatComponent::OnRep_Equipped()
 		PredictedEquip = INDEX_NONE;
 	}
 	Reload.bActive = Reload.bActive && Reload.Weapon == EquippedIndex();
-}
-
-void UBCCombatComponent::OnRep_Stowed()
-{
-	// UpdateModels notices the change; nothing else depends on it.
 }
 
 void UBCCombatComponent::Holster(bool bOn)

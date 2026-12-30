@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/NetSerialization.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "BCWeaponTypes.generated.h"
 

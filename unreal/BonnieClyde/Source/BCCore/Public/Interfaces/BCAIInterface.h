@@ -147,7 +147,7 @@ class UBCAIVehicle : public UInterface
 	GENERATED_BODY()
 };
 
-/** Optional, for vehicles computers can drive. A Chaos vehicle without it is driven through its movement component. */
+/** For vehicles computers can drive. */
 class IBCAIVehicle
 {
 	GENERATED_BODY()
@@ -211,7 +211,7 @@ public:
 	virtual bool FindRoadPoint(const FVector& Near, float MaxDistance, FTransform& OutTransform) const = 0;
 	/** Any machine. */
 	virtual bool FindRoadRoute(const FVector& From, const FVector& To, TArray<FVector>& OutPoints) const = 0;
-	/** Traffic turns back here. Seconds 0 opens it again. */
+	/** Traffic stops short of this place and new cars take other roads. Seconds 0 opens it again. */
 	virtual void CloseRoad(const FVector& Position, float Radius, float Seconds) = 0;
 	virtual APawn* SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver) = 0;
 	/** The computer drives Vehicle to a place, or after Chase. Speed in cm/s. */

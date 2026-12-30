@@ -533,7 +533,7 @@ def finish(name, paint, final=False, views=None, size=4096, note='', tags=(), zo
     views = views or VIEWS; raws = [arrays(p) for p in PARTS]; wm = M.Rotation(pi, 4, 'Z'); allit = raws + [xform(raws[i], m) for i, p in enumerate(PARTS) for m, _ in p.dups]
     whe = [xform(xform(xform(raws[i], md), M.Translation(-PIV[src])), M.Translation(pos) @ (wm if dst[-1] == 'r' else M())) for dst, src, pos in WHEELS for i, p in enumerate(PARTS) if p.node == src for md in [M()] + [q for q, _ in p.dups]]
     get = lambda n: bpy.data.materials[n]; n0 = sum(len(a[1]) for a in allit) + sum(len(a[1]) for a in whe); print('PARTS', len(PARTS), 'TRIS', n0)
-    if not final: shots(name + '_draft', [applyall(build('draft', allit + whe, get))], list(views) + list(zoom)); return
+    if not final: shots(name + '_draft', [applyall(build('draft', allit + whe, get))], list(views) + list(zoom), size=(750, 500), samples=14); return
     s = bpy.context.scene; s.render.threads = 3; isflat = lambda m: m.startswith(FLAT); keep = [np.array([not isflat(m) for m in a[2]]) for a in raws]; items = []; pid = []
     for i, (a, k) in enumerate(zip(raws, keep)):
         if k.any(): items.append((a[0], a[1][k], a[2][k], a[3][k])); pid += [i] * int(k.sum())

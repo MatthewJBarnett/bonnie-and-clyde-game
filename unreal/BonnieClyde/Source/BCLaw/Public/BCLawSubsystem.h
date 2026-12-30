@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BCLawTypes.h"
+#include "GameplayTagContainer.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "BCLawSubsystem.generated.h"
 
@@ -68,6 +69,8 @@ public:
 	/** A report has got through. Only the people somebody actually saw are named in it. */
 	void ApplyReport(FBCLawIncident& Incident, const TMap<FName, FBCLawLook>& Named, ABCLawOfficer* DirectWitness, const FString& Via);
 	void AddFederal(FBCOutlaw& Outlaw, float Amount);
+	/** Act on changed heat at once instead of within a fifth of a second. */
+	void RefreshNow() { RefreshHeat(); }
 	static int32 FederalStars(const FBCOutlaw& Outlaw);
 
 	// ---- Being seen and searched for

@@ -7,9 +7,11 @@
 
 class ABCThrownItem;
 class ACharacter;
+class AController;
 class APlayerController;
 class UAbilitySystemComponent;
 class UBCCombatSubsystem;
+class UDamageType;
 class USceneComponent;
 class UStaticMeshComponent;
 struct FBCPose;
@@ -141,7 +143,6 @@ protected:
 	UFUNCTION(Client, Unreliable) void ClientAction(EBCCombatAction Action, float Duration, uint8 Variant);
 
 	UFUNCTION() void OnRep_Equipped();
-	UFUNCTION() void OnRep_Stowed();
 	UFUNCTION() void OnRep_Condition();
 	UFUNCTION() void OnRep_Echo();
 	UFUNCTION() void OnRep_Action();
@@ -207,6 +208,7 @@ private:
 	void ApplyHealth(bool bHeal, float Amount);
 	bool HasEndlessAmmo() const { return !IsPlayerSide(); }
 
+	void WatchOwner();
 	void TickTrigger();
 	void FireLocal();
 	/** Traces every pellet, shows what this machine sees, and on the server deals the damage. */
@@ -236,7 +238,7 @@ private:
 	// ---- Replicated to all
 	UPROPERTY(ReplicatedUsing = OnRep_Equipped) uint8 Equipped = 0;
 	/** The long gun on the back; 0 for none. */
-	UPROPERTY(ReplicatedUsing = OnRep_Stowed) uint8 Stowed = 0;
+	UPROPERTY(Replicated) uint8 Stowed = 0;
 	UPROPERTY(ReplicatedUsing = OnRep_Condition) EBCCondition Condition = EBCCondition::Able;
 	UPROPERTY(Replicated) uint16 WoundBits = 0;
 	UPROPERTY(Replicated) TObjectPtr<AActor> GrapplePartner = nullptr;
@@ -291,6 +293,8 @@ private:
 	uint8 EchoSeen = 0;
 	uint8 ActionSeen = 0;
 	double Born = 0.0;
+	/** Who steered this person last: partners change hands, and people reconnect. */
+	TWeakObjectPtr<APlayerController> LastPlayer;
 
 	// ---- Server
 	bool bEverArmed = false;

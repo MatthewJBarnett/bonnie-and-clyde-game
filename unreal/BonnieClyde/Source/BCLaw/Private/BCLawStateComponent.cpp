@@ -3,6 +3,7 @@
 #include "BCDataSubsystem.h"
 #include "BCLawCourts.h"
 #include "BCLawDirector.h"
+#include "BCLawHunter.h"
 #include "BCLawPlayerComponent.h"
 #include "BCLawSubsystem.h"
 #include "BCLawWitnesses.h"
@@ -160,6 +161,10 @@ void UBCLawStateComponent::SpreadRumour(FName OutlawId, FName Deed, float Sympat
 	if (UBCLawSubsystem* Law = GetServer())
 	{
 		Law->Courts().Spread(OutlawId, Deed, FMath::Clamp(Sympathy, -1.f, 1.f), FMath::Clamp(Weight, 0.f, 3.f), Where);
+		if (Deed == TEXT("eastham_raid"))
+		{
+			Law->Hunter().Begin();
+		}
 	}
 }
 

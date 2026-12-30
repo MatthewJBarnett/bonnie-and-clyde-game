@@ -36,9 +36,6 @@ public:
 	const BCVehicles::FSurface& GetSurface() const { return BCVehicles::SurfaceAt(SurfaceUnder); }
 	/** 0 to 1: how much the tyres slide. */
 	float GetSkid() const { return Skid; }
-	bool IsWheelSliding(int32 Wheel) const;
-	bool IsWheelOnGround(int32 Wheel) const;
-	float GetSpringOffset(int32 Wheel) const;
 	float GetRpm() const;
 
 	virtual bool ShouldCreatePhysicsState() const override;

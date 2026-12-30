@@ -1,7 +1,6 @@
 // ABCVehicle: bullets, crashes, fire, fuel and heat, people in the way. Server only, except where noted.
 #include "BCVehicle.h"
 
-#include "BCVehicleArt.h"
 #include "BCVehicleHullComponent.h"
 #include "BCVehicleMovementComponent.h"
 #include "BCVehicleSubsystem.h"
@@ -553,7 +552,7 @@ float ABCVehicle::TakeBullet(const FBCDamageInfo& Info)
 	int32 Wheel = BCVehicles::IsWheel(Part) ? static_cast<int32>(Part) - static_cast<int32>(EBCPart::WheelFL) : INDEX_NONE;
 	if (Spec.bBike && Wheel >= 2)
 	{
-		Wheel -= 2;
+		Wheel = 1;
 	}
 	if (Wheel == INDEX_NONE && Part == EBCPart::Other)
 	{

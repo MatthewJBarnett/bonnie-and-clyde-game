@@ -1,0 +1,505 @@
+#include "BCBuildingDoor.h"
+
+#include "BCBuildingSubsystem.h"
+#include "BCCollision.h"
+#include "BCEventSubsystem.h"
+#include "Components/BoxComponent.h"
+#include "Components/PrimitiveComponent.h"
+#include "Components/SceneComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/OverlapResult.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "GameplayTagContainer.h"
+#include "Net/Core/PushModel/PushModel.h"
+#include "Net/UnrealNetwork.h"
+#include "TimerManager.h"
+
+namespace
+{
+	/** From closed to open. */
+	constexpr float GSwingSeconds = 0.55f;
+	constexpr float GVaultSeconds = 2.8f;
+	constexpr float GOpenDegrees = 98.f;
+	/** Further than any reach the interaction module allows, plus the lag of a runner. */
+	constexpr float GMaxReach = 450.f;
+
+	float BCDoorHealth(int32 LockLevel)
+	{
+		return LockLevel >= 3 ? 2400.f : LockLevel == 2 ? 700.f : 260.f;
+	}
+}
+
+ABCBuildingDoor::ABCBuildingDoor()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false;
+	bReplicates = true;
+	SetReplicatingMovement(false);
+	// It is in everybody's map as it was on the first day. Nothing needs sending until it changes.
+	NetDormancy = DORM_Initial;
+	SetNetUpdateFrequency(10.f);
+	SetMinNetUpdateFrequency(1.f);
+	SetNetCullDistanceSquared(FMath::Square(15000.f));
+
+	USceneComponent* Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	SetRootComponent(Root);
+	Sensor = CreateDefaultSubobject<UBoxComponent>(TEXT("Sensor"));
+	Sensor->SetupAttachment(Root);
+	Sensor->SetBoxExtent(FVector(110.f, 60.f, 100.f));
+	Sensor->SetRelativeLocation(FVector(0.f, 0.f, 100.f));
+	Sensor->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Sensor->SetCollisionObjectType(ECC_WorldDynamic);
+	Sensor->SetCollisionResponseToAllChannels(ECR_Ignore);
+	Sensor->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+	Sensor->SetGenerateOverlapEvents(true);
+	Sensor->SetCanEverAffectNavigation(false);
+}
+
+void ABCBuildingDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	FDoRepLifetimeParams Params;
+	Params.bIsPushBased = true;
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCBuildingDoor, State, Params);
+}
+
+void ABCBuildingDoor::SetupDoor(const FBCDoorSetup& NewSetup)
+{
+	Modify();
+	Setup = NewSetup;
+	State.bLocked = NewSetup.bLocked;
+	Sensor->SetBoxExtent(FVector(110.f, NewSetup.Width * 0.5f + 25.f, 100.f));
+}
+
+void ABCBuildingDoor::AddLeaf(UStaticMesh* Mesh, const FTransform& ClosedAt, float HingeSide)
+{
+	if (!Mesh)
+	{
+		return;
+	}
+	Modify();
+	UStaticMeshComponent* Component = NewObject<UStaticMeshComponent>(this, NAME_None, RF_Transactional);
+	Component->SetMobility(EComponentMobility::Movable);
+	Component->SetupAttachment(GetRootComponent());
+	Component->SetStaticMesh(Mesh);
+	Component->SetRelativeTransform(ClosedAt);
+	Component->SetCollisionProfileName(FName(BCCollision::Building));
+	// People open doors by walking up to them, so paths go through closed ones.
+	Component->SetCanEverAffectNavigation(false);
+	AddInstanceComponent(Component);
+	Component->RegisterComponent();
+
+	FBCDoorLeaf& Leaf = Leaves.AddDefaulted_GetRef();
+	Leaf.Mesh = Component;
+	Leaf.Closed = ClosedAt;
+	Leaf.Side = HingeSide >= 0.f ? 1.f : -1.f;
+}
+
+void ABCBuildingDoor::BeginPlay()
+{
+	Super::BeginPlay();
+	Health = BCDoorHealth(Setup.LockLevel);
+	if (UBCBuildingSubsystem* Buildings = GetWorld()->GetSubsystem<UBCBuildingSubsystem>())
+	{
+		Buildings->AddDoor(this);
+		FBCDoorState Kept;
+		if (HasAuthority() && Buildings->RecallDoor(Setup.Building, Setup.Index, Setup.bOutside, Setup.bLocked, Kept) && !(Kept == State))
+		{
+			// This cell was unloaded, or a save was loaded: the door is as it was left.
+			FlushNetDormancy();
+			State = Kept;
+			MARK_PROPERTY_DIRTY_FROM_NAME(ABCBuildingDoor, State, this);
+		}
+	}
+	if (HasAuthority())
+	{
+		Sensor->OnComponentBeginOverlap.AddDynamic(this, &ABCBuildingDoor::OnSensorBegin);
+		Sensor->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	}
+	MoveTo(State.Pose, true);
+}
+
+void ABCBuildingDoor::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	GetWorldTimerManager().ClearTimer(PredictionTimer);
+	GetWorldTimerManager().ClearTimer(CloseTimer);
+	if (UBCBuildingSubsystem* Buildings = GetWorld() ? GetWorld()->GetSubsystem<UBCBuildingSubsystem>() : nullptr)
+	{
+		Buildings->RemoveDoor(this);
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+// ---------------------------------------------------------------- questions
+bool ABCBuildingDoor::IsDoorOpen() const
+{
+	return ShownPose != EBCDoorPose::Closed;
+}
+
+bool ABCBuildingDoor::IsDoorLocked() const
+{
+	if (State.Pose != EBCDoorPose::Closed)
+	{
+		return false;
+	}
+	if (State.bLocked)
+	{
+		return true;
+	}
+	const UBCBuildingSubsystem* Buildings = GetWorld() ? GetWorld()->GetSubsystem<UBCBuildingSubsystem>() : nullptr;
+	return Setup.bOutside && Buildings && Buildings->IsShutForCustomers(Setup.Building);
+}
+
+FName ABCBuildingDoor::GetRoomBehind(const FVector& From) const
+{
+	return FVector::DotProduct(From - GetActorLocation(), GetActorForwardVector()) > 0.f ? Setup.RoomA : Setup.RoomB;
+}
+
+FVector ABCBuildingDoor::GetHandlePosition(const FVector& From) const
+{
+	const float Side = Leaves.Num() > 0 ? Leaves[0].Side : 1.f;
+	const float Near = FVector::DotProduct(From - GetActorLocation(), GetActorForwardVector()) > 0.f ? 6.f : -6.f;
+	// The handle is opposite the hinge; the middle for a pair of leaves.
+	const float Along = Setup.Width > 150.f ? 0.f : Side * (Setup.Width * 0.5f - 8.f);
+	return GetActorTransform().TransformPosition(FVector(Near, Along, 98.f));
+}
+
+EBCDoorPose ABCBuildingDoor::OpenAwayFrom(const AActor* By) const
+{
+	return By && FVector::DotProduct(By->GetActorLocation() - GetActorLocation(), GetActorForwardVector()) > 0.f ? EBCDoorPose::OpenA : EBCDoorPose::OpenB;
+}
+
+// ---------------------------------------------------------------- server
+void ABCBuildingDoor::ChangeState(const FBCDoorState& NewState, AActor* By, FName What)
+{
+	if (!HasAuthority() || State == NewState)
+	{
+		return;
+	}
+	// Wakes the sleeping channel for one update, then sleeps on.
+	FlushNetDormancy();
+	State = NewState;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCBuildingDoor, State, this);
+	ForceNetUpdate();
+	if (UBCBuildingSubsystem* Buildings = GetWorld()->GetSubsystem<UBCBuildingSubsystem>())
+	{
+		Buildings->KeepDoor(Setup.Building, Setup.Index, State);
+	}
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		static const FGameplayTag Changed = FGameplayTag::RequestGameplayTag(FName(TEXT("BC.Event.Building.DoorUsed")), false);
+		Events->Broadcast(Changed, By, this, GetActorLocation(), What, static_cast<float>(Setup.Index));
+	}
+	OnRep_State();
+}
+
+bool ABCBuildingDoor::UseDoor(AActor* By)
+{
+	if (!HasAuthority() || State.Pose == EBCDoorPose::Broken)
+	{
+		return false;
+	}
+	if (By && FVector::DistSquared(By->GetActorLocation(), GetActorLocation()) > FMath::Square(GMaxReach))
+	{
+		return false;
+	}
+	FBCDoorState Next = State;
+	if (State.Pose == EBCDoorPose::Closed)
+	{
+		if (IsDoorLocked())
+		{
+			// From inside, everybody can leave: only a real lock holds people in.
+			const bool bLeaving = Setup.bOutside && !State.bLocked && By && !GetRoomBehind(By->GetActorLocation()).IsNone() == false;
+			if (!bLeaving)
+			{
+				return false;
+			}
+		}
+		Next.Pose = OpenAwayFrom(By);
+	}
+	else
+	{
+		Next.Pose = EBCDoorPose::Closed;
+	}
+	GetWorldTimerManager().ClearTimer(CloseTimer);
+	ChangeState(Next, By, Next.Pose == EBCDoorPose::Closed ? FName(TEXT("close")) : FName(TEXT("open")));
+	return true;
+}
+
+void ABCBuildingDoor::SetDoorLocked(bool bLocked)
+{
+	if (!HasAuthority() || State.Pose == EBCDoorPose::Broken)
+	{
+		return;
+	}
+	FBCDoorState Next = State;
+	Next.bLocked = bLocked;
+	if (bLocked)
+	{
+		Next.Pose = EBCDoorPose::Closed;
+	}
+	ChangeState(Next, nullptr, bLocked ? FName(TEXT("lock")) : FName(TEXT("unlock")));
+}
+
+void ABCBuildingDoor::UnlockDoor(AActor* By, bool bOpen)
+{
+	if (!HasAuthority() || State.Pose == EBCDoorPose::Broken)
+	{
+		return;
+	}
+	FBCDoorState Next = State;
+	Next.bLocked = false;
+	if (bOpen && Next.Pose == EBCDoorPose::Closed)
+	{
+		Next.Pose = OpenAwayFrom(By);
+	}
+	ChangeState(Next, By, FName(TEXT("unlock")));
+}
+
+bool ABCBuildingDoor::KickDoor(AActor* By, float Strength)
+{
+	if (!HasAuthority() || State.Pose != EBCDoorPose::Closed || IsStrong() || Setup.bSlides)
+	{
+		return false;
+	}
+	if (By && FVector::DistSquared(By->GetActorLocation(), GetActorLocation()) > FMath::Square(GMaxReach))
+	{
+		return false;
+	}
+	// An ordinary lock gives after one or two good kicks, a stout one after five or six.
+	Health -= FMath::Lerp(90.f, 200.f, FMath::Clamp(Strength, 0.f, 1.f));
+	FBCDoorState Next = State;
+	if (!IsDoorLocked())
+	{
+		Next.Pose = OpenAwayFrom(By);
+	}
+	else if (Health <= BCDoorHealth(Setup.LockLevel) * 0.35f)
+	{
+		Next.Pose = EBCDoorPose::Broken;
+		Next.bLocked = false;
+	}
+	else
+	{
+		return false;
+	}
+	ChangeState(Next, By, FName(TEXT("kick")));
+	return true;
+}
+
+float ABCBuildingDoor::ReceiveCombatDamage(const FBCDamageInfo& Info)
+{
+	if (!HasAuthority() || Info.Amount <= 0.f || State.Pose == EBCDoorPose::Broken)
+	{
+		return 0.f;
+	}
+	// Steel shrugs off everything but dynamite.
+	const bool bBlast = Info.Kind == EBCDamageKind::Explosion;
+	const float Amount = IsStrong() ? (bBlast ? Info.Amount * 6.f : 0.f) : Info.Amount;
+	Health -= Amount;
+	if (Health > 0.f)
+	{
+		return Amount;
+	}
+	FBCDoorState Next = State;
+	Next.bLocked = false;
+	Next.Pose = IsStrong() ? OpenAwayFrom(Info.Instigator) : EBCDoorPose::Broken;
+	Health = BCDoorHealth(Setup.LockLevel);
+	ChangeState(Next, Info.Instigator, FName(TEXT("break")));
+	return Amount;
+}
+
+void ABCBuildingDoor::OnSensorBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	const APawn* Person = Cast<APawn>(OtherActor);
+	if (!Person || Person->IsPlayerControlled() || !Person->GetController() || State.Pose != EBCDoorPose::Closed || State.bLocked || Setup.LockLevel >= 3)
+	{
+		return;
+	}
+	FBCDoorState Next = State;
+	Next.Pose = OpenAwayFrom(Person);
+	ChangeState(Next, OtherActor, FName(TEXT("open")));
+	GetWorldTimerManager().SetTimer(CloseTimer, this, &ABCBuildingDoor::CloseAfterPeople, 3.f, true);
+}
+
+void ABCBuildingDoor::CloseAfterPeople()
+{
+	if (State.Pose == EBCDoorPose::Broken || State.Pose == EBCDoorPose::Closed)
+	{
+		GetWorldTimerManager().ClearTimer(CloseTimer);
+		return;
+	}
+	TArray<AActor*> People;
+	Sensor->GetOverlappingActors(People, APawn::StaticClass());
+	if (People.Num() == 0)
+	{
+		GetWorldTimerManager().ClearTimer(CloseTimer);
+		FBCDoorState Next = State;
+		Next.Pose = EBCDoorPose::Closed;
+		ChangeState(Next, nullptr, FName(TEXT("close")));
+	}
+}
+
+// ---------------------------------------------------------------- every machine
+void ABCBuildingDoor::OnRep_State()
+{
+	const bool bWasPredicting = bPredicting;
+	bPredicting = false;
+	if (!HasActorBegunPlay())
+	{
+		return; // BeginPlay shows the state at once: for a late joiner nothing swings.
+	}
+	GetWorldTimerManager().ClearTimer(PredictionTimer);
+	if (ShownPose != State.Pose)
+	{
+		MoveTo(State.Pose, false);
+		Announce(State.Pose == EBCDoorPose::Closed ? FName(TEXT("close")) : State.Pose == EBCDoorPose::Broken ? FName(TEXT("break")) : FName(TEXT("open")), nullptr);
+	}
+	else if (!bWasPredicting)
+	{
+		Announce(FName(TEXT("lock")), nullptr);
+	}
+}
+
+void ABCBuildingDoor::PredictUse(const AActor* By)
+{
+	if (HasAuthority() || State.Pose == EBCDoorPose::Broken || bPredicting)
+	{
+		return;
+	}
+	if (IsDoorLocked())
+	{
+		Announce(FName(TEXT("rattle")), nullptr);
+		return;
+	}
+	bPredicting = true;
+	const EBCDoorPose Pose = State.Pose == EBCDoorPose::Closed ? OpenAwayFrom(By) : EBCDoorPose::Closed;
+	MoveTo(Pose, false);
+	Announce(Pose == EBCDoorPose::Closed ? FName(TEXT("close")) : FName(TEXT("open")), nullptr);
+	GetWorldTimerManager().SetTimer(PredictionTimer, this, &ABCBuildingDoor::EndPrediction, 1.f, false);
+}
+
+void ABCBuildingDoor::EndPrediction()
+{
+	bPredicting = false;
+	if (ShownPose != State.Pose)
+	{
+		MoveTo(State.Pose, false);
+	}
+}
+
+void ABCBuildingDoor::MoveTo(EBCDoorPose Pose, bool bInstant)
+{
+	ShownPose = Pose;
+	Target = Pose == EBCDoorPose::Closed ? 0.f : Pose == EBCDoorPose::OpenA && !Setup.bSlides ? -1.f : 1.f;
+	if (bInstant)
+	{
+		Swing = Target;
+		PlaceLeaves();
+		SetPawnsBlocked(Pose != EBCDoorPose::Broken);
+		return;
+	}
+	// A moving door pushes nobody: people walk through it until it stands still.
+	SetPawnsBlocked(false);
+	SetActorTickEnabled(true);
+}
+
+void ABCBuildingDoor::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (Swing != Target)
+	{
+		Swing = FMath::FInterpConstantTo(Swing, Target, DeltaSeconds, 1.f / (IsStrong() ? GVaultSeconds : GSwingSeconds));
+		PlaceLeaves();
+		return;
+	}
+	if (ShownPose == EBCDoorPose::Broken)
+	{
+		SetActorTickEnabled(false);
+	}
+	else if (!IsAnyoneInTheWay())
+	{
+		SetPawnsBlocked(true);
+		SetActorTickEnabled(false);
+	}
+}
+
+void ABCBuildingDoor::PlaceLeaves()
+{
+	const float Eased = FMath::Sign(Swing) * FMath::InterpEaseInOut(0.f, 1.f, FMath::Abs(Swing), 1.8f);
+	for (const FBCDoorLeaf& Leaf : Leaves)
+	{
+		if (!Leaf.Mesh)
+		{
+			continue;
+		}
+		FTransform At = Leaf.Closed;
+		if (Setup.bSlides)
+		{
+			// Along the wall, a hand's breadth in front of it.
+			At.AddToTranslation(FVector(-14.f * FMath::Abs(Eased), -Leaf.Side * Setup.Width * 0.95f * FMath::Abs(Eased), 0.f));
+		}
+		else
+		{
+			// Leaf at low Y with its panel towards +Y: a negative yaw brings the panel to +X, room B.
+			FRotator Turn(0.f, -Leaf.Side * GOpenDegrees * Eased, 0.f);
+			if (ShownPose == EBCDoorPose::Broken)
+			{
+				Turn.Roll = Leaf.Side * 7.f * FMath::Abs(Eased);
+			}
+			At.SetRotation(Turn.Quaternion() * Leaf.Closed.GetRotation());
+		}
+		Leaf.Mesh->SetRelativeTransform(At);
+	}
+}
+
+void ABCBuildingDoor::SetPawnsBlocked(bool bBlocked)
+{
+	if (bPawnsBlocked == bBlocked)
+	{
+		return;
+	}
+	bPawnsBlocked = bBlocked;
+	for (const FBCDoorLeaf& Leaf : Leaves)
+	{
+		if (Leaf.Mesh)
+		{
+			Leaf.Mesh->SetCollisionResponseToChannel(ECC_Pawn, bBlocked ? ECR_Block : ECR_Ignore);
+		}
+	}
+}
+
+bool ABCBuildingDoor::IsAnyoneInTheWay() const
+{
+	FCollisionObjectQueryParams Pawns;
+	Pawns.AddObjectTypesToQuery(ECC_Pawn);
+	FCollisionQueryParams Params(FName(TEXT("BCDoor")), false, this);
+	for (const FBCDoorLeaf& Leaf : Leaves)
+	{
+		if (!Leaf.Mesh)
+		{
+			continue;
+		}
+		const FBox Box = Leaf.Mesh->CalcBounds(FTransform::Identity).GetBox();
+		const FTransform At = Leaf.Mesh->GetComponentTransform();
+		if (GetWorld()->OverlapAnyTestByObjectType(At.TransformPosition(Box.GetCenter()), At.GetRotation(), Pawns, FCollisionShape::MakeBox(Box.GetExtent() * At.GetScale3D().GetAbs()), Params))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+void ABCBuildingDoor::Announce(FName What, AActor* By) const
+{
+	if (GetNetMode() == NM_DedicatedServer)
+	{
+		return;
+	}
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		static const FGameplayTag Sound = FGameplayTag::RequestGameplayTag(FName(TEXT("BC.Event.BuildingFX.Door")), false);
+		Events->Broadcast(Sound, By, const_cast<ABCBuildingDoor*>(this), GetActorLocation(), What, static_cast<float>(Setup.LockLevel));
+	}
+}

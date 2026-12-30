@@ -212,12 +212,47 @@ void ABCOnlineGameMode::ParkTestCars()
 		Service->GetVehicles(Already);
 	}
 	TActorIterator<APlayerStart> Start(World);
-	if (!Service || !Already.IsEmpty() || !Start)
+	if (!Service || !Start)
 	{
 		return;
 	}
 	FTransform Begin = Start->GetActorTransform();
-	FindTownStart(Begin);
+	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World);
+	FBCRoadPoint Street;
+	if (Game.Sections.IsEmpty() && FindTownStart(Begin) && Map->FindNearestRoad(Begin.GetLocation(), 2000.f, Street))
+	{
+		// Two cars of their own at the curb beside them, the way the traffic goes on that side. The first seats four.
+		const FVector Along = Street.Direction.GetSafeNormal2D();
+		const FVector Right(-Along.Y, Along.X, 0.0);
+		const double Side = FVector::DotProduct(Begin.GetLocation() - Street.Position, Right) >= 0.0 ? 1.0 : -1.0;
+		int32 Parked = 0;
+		for (const double Way : { 450.0, -450.0, 1100.0, -1100.0, 1750.0, -1750.0, 2400.0 })
+		{
+			const FVector Curb = Street.Position + Along * Way + Right * Side * FMath::Max(0.0, Street.HalfWidth - 125.0);
+			const FQuat Turn = (Along * Side).ToOrientationQuat();
+			FHitResult Floor;
+			if (Parked < 2 && World->LineTraceSingleByChannel(Floor, Curb + FVector(0.0, 0.0, 250.0), Curb - FVector(0.0, 0.0, 400.0), ECC_WorldStatic) && Floor.ImpactNormal.Z > 0.9
+				&& !World->OverlapBlockingTestByChannel(Floor.ImpactPoint + FVector(0.0, 0.0, 130.0), Turn, ECC_Vehicle, FCollisionShape::MakeBox(FVector(260.0, 100.0, 90.0))))
+			{
+				FBCVehicleSpawn Own;
+				Own.Model = Parked == 0 ? TEXT("ford_v8_b400") : TEXT("ford_model_a");
+				Own.Transform = FTransform(Turn, Floor.ImpactPoint);
+				Own.Owner = TEXT("player");
+				Own.bKeys = true;
+				Own.Fuel = 1.f;
+				Parked += Service->SpawnVehicle(Own) ? 1 : 0;
+			}
+		}
+		UE_LOG(LogBC, Log, TEXT("New game: %d cars at the curb."), Parked);
+		if (Parked > 0)
+		{
+			return;
+		}
+	}
+	if (!Already.IsEmpty())
+	{
+		return;
+	}
 	const FVector Middle = Begin.GetLocation();
 	const TCHAR* const Models[] = { TEXT("ford_v8_b400"), TEXT("ford_model_a"), TEXT("ford_v8_roadster") };
 	int32 Next = 0;

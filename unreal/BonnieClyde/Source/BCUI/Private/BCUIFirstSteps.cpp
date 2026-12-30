@@ -1,9 +1,12 @@
 // What teaches the game: a line at the moment it is needed, once, and never to somebody who already does it. And the marks of friends who call for help.
 
+#include "BCDataSubsystem.h"
 #include "BCInputSubsystem.h"
+#include "BCTestMap.h"
 #include "BCUISettings.h"
 #include "BCUISubsystem.h"
 #include "CollisionQueryParams.h"
+#include "CoreGlobals.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -25,6 +28,10 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	First.AtPrompt = Hud.Prompts.Num() > 0 ? First.AtPrompt + DeltaTime : 0.f;
 	First.AtWheel = Hud.bDriving ? First.AtWheel + DeltaTime : 0.f;
 	First.Free = Hud.bObjective || bMission || Hud.Heat > 0.05f ? 0.f : First.Free + DeltaTime;
+	if (Hud.HintLife <= 0.f && SayWhereWorkIs())
+	{
+		return;
+	}
 	if (First.Rest > 0.f || Hud.HintLife > 0.f)
 	{
 		return;
@@ -134,6 +141,57 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 			return;
 		}
 	}
+}
+
+bool UBCUISubsystem::SayWhereWorkIs()
+{
+	const UWorld* World = GetPlayWorld();
+	if (!BCTestMap::IsTownGame(World) || GIsAutomationTesting)
+	{
+		return false;
+	}
+	if (First.Told.Get() != World)
+	{
+		First.Told = World;
+		First.Lines = 0;
+	}
+	if (First.Lines >= 2 || bMission || Hud.bObjective || Hud.Heat > 0.05f)
+	{
+		return false;
+	}
+	if (First.Lines == 0)
+	{
+		const FName Job = BCTestMap::GetSliceMission(World);
+		const FBCUIMarker* Offer = Hud.Markers.FindByPredicate([Job](const FBCUIMarker& Item) { return Item.Id == Job; });
+		if (!Offer)
+		{
+			// Not known here yet, or done long ago.
+			return false;
+		}
+		FVector Flag;
+		if (!GetWaypoint(Flag))
+		{
+			SetWaypoint(Offer->Position);
+		}
+		// Whoever comes back to a saved game elsewhere needs no introduction to the bank.
+		const UBCDataSubsystem* Data = UBCDataSubsystem::Get(World);
+		const FBCLocation* Bank = Data ? Data->FindLocation(TEXT("grapevine_bank")) : nullptr;
+		const bool bAtBank = Bank && FVector::Dist2D(Bank->Position, Hud.Place) < 12000.0;
+		First.Lines = bAtBank ? 1 : 2;
+		PutHint(TEXT("town_work"), bAtBank ? TEXT("Across the street: the Home Bank of Grapevine. Knuckles Doyle has a plan for it, if you want one. Trinity Boxing Gym, the marked road.")
+			: TEXT("Knuckles Doyle has work for you. Trinity Boxing Gym, the marked road."), 9.f);
+	}
+	else
+	{
+		First.Lines = 2;
+		if (Hud.bInCar)
+		{
+			return false;
+		}
+		PutHint(TEXT("town_car"), TEXT("The Ford at the curb is yours, with room for friends. Stand at its door, {Interact} gets in. {Map} opens the map."), 8.f);
+	}
+	First.Rest = 12.f;
+	return true;
 }
 
 bool UBCUISubsystem::IsWithinSenses(const AActor* Friend, double Earshot) const

@@ -95,23 +95,23 @@ struct BCCORE_API FBCDamageInfo
 	GENERATED_BODY()
 
 	/** Health points against a person with 100. */
-	UPROPERTY(BlueprintReadWrite) float Amount = 0.f;
-	UPROPERTY(BlueprintReadWrite) EBCDamageKind Kind = EBCDamageKind::Bullet;
-	UPROPERTY(BlueprintReadWrite) EBCBodyPart Part = EBCBodyPart::Torso;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") float Amount = 0.f;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") EBCDamageKind Kind = EBCDamageKind::Bullet;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") EBCBodyPart Part = EBCBodyPart::Torso;
 	/** Weapon id such as "thompson"; "fire" or "explosion" for the rest. */
-	UPROPERTY(BlueprintReadWrite) FName Weapon;
-	UPROPERTY(BlueprintReadWrite) FName Bone;
-	UPROPERTY(BlueprintReadWrite) FVector Location = FVector::ZeroVector;
-	UPROPERTY(BlueprintReadWrite) FVector Normal = FVector::UpVector;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") FName Weapon;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") FName Bone;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") FVector Location = FVector::ZeroVector;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") FVector Normal = FVector::UpVector;
 	/** The way the force travels. */
-	UPROPERTY(BlueprintReadWrite) FVector Direction = FVector::ForwardVector;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") FVector Direction = FVector::ForwardVector;
 	/** Centimetres from the source. */
-	UPROPERTY(BlueprintReadWrite) float Distance = 0.f;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") float Distance = 0.f;
 	/** Knocks out instead of killing. */
-	UPROPERTY(BlueprintReadWrite) bool bNonLethal = false;
-	UPROPERTY(BlueprintReadWrite) TObjectPtr<AActor> Instigator = nullptr;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") bool bNonLethal = false;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") TObjectPtr<AActor> Instigator = nullptr;
 	/** Which component was hit, for cars and buildings. */
-	UPROPERTY(BlueprintReadWrite) TObjectPtr<UActorComponent> Component = nullptr;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") TObjectPtr<UActorComponent> Component = nullptr;
 };
 
 /** One weapon a person owns. Used for saving, reconnecting, shops and hand-overs. */
@@ -120,13 +120,13 @@ struct BCCORE_API FBCLoadoutEntry
 {
 	GENERATED_BODY()
 
-	UPROPERTY(BlueprintReadWrite) FName Weapon;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") FName Weapon;
 	/** Rounds in the gun, or how many of a thrown weapon. */
-	UPROPERTY(BlueprintReadWrite) int32 Clip = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") int32 Clip = 0;
 	/** Loose rounds of this gun's calibre. Guns of the same calibre share them. */
-	UPROPERTY(BlueprintReadWrite) int32 Reserve = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") int32 Reserve = 0;
 	/** Bit mask of fitted parts, see docs/unreal/combat.md. */
-	UPROPERTY(BlueprintReadWrite) int32 Mods = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") int32 Mods = 0;
 };
 
 /** Cover as the character module sees it. */
@@ -135,13 +135,13 @@ struct BCCORE_API FBCCoverInfo
 {
 	GENERATED_BODY()
 
-	UPROPERTY(BlueprintReadWrite) bool bInCover = false;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") bool bInCover = false;
 	/** Low enough to shoot over. */
-	UPROPERTY(BlueprintReadWrite) bool bLow = false;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") bool bLow = false;
 	/** Points from the cover towards the person. */
-	UPROPERTY(BlueprintReadWrite) FVector Normal = FVector::ZeroVector;
-	UPROPERTY(BlueprintReadWrite) bool bOpenLeft = false;
-	UPROPERTY(BlueprintReadWrite) bool bOpenRight = false;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") FVector Normal = FVector::ZeroVector;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") bool bOpenLeft = false;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat") bool bOpenRight = false;
 };
 
 /** Action, weapon id, seconds it lasts, variant (combination step). */
@@ -188,6 +188,8 @@ public:
 	/** Put the gun away: shops and streets react to a drawn one. */
 	virtual void SetHolstered(bool bHolstered) = 0;
 	virtual void RequestDropWeapon() = 0;
+	/** Take the nearest gun from the ground. Ammunition for guns already owned is picked up by walking over it. */
+	virtual void RequestPickUpWeapon() = 0;
 	/** Local gamepad players: pass the look input for this frame in degrees, get back what to apply. */
 	virtual FRotator ApplyAimAssist(const FRotator& Look, float DeltaSeconds) = 0;
 

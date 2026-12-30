@@ -1,0 +1,1788 @@
+#include "BCBrainComponent.h"
+
+#include "BCAISettings.h"
+#include "BCBarks.h"
+#include "BCCrowdSubsystem.h"
+#include "BCEventSubsystem.h"
+#include "BCGangSubsystem.h"
+#include "BCLaneGraph.h"
+#include "BCNPCCharacter.h"
+#include "BCNPCController.h"
+#include "BCPeopleSubsystem.h"
+#include "BCPerceptionSubsystem.h"
+#include "Engine/HitResult.h"
+#include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "NavigationSystem.h"
+#include "SmartObjectRequestTypes.h"
+#include "SmartObjectSubsystem.h"
+
+// ---- who decides what
+
+TConstArrayView<FBCDecisionRow> UBCBrainComponent::GetTable(EBCAIRole InRole)
+{
+	using F = EBCFact;
+	using B = EBCAIBehavior;
+	static const FBCDecisionRow Civilian[] = {
+		{F::Down, B::Down}, {F::Held, B::Held}, {F::Commanded, B::MoveTo}, {F::Surrendering, B::Surrender}, {F::WillFight, B::Combat}, {F::Riding, B::Ride},
+		{F::Cowering, B::Cower}, {F::Phoning, B::Phone}, {F::Panicked, B::Flee}, {F::Talking, B::Talk}, {F::Curious, B::Gawk}, {F::HasSeat, B::Sit}, {F::HasPost, B::Work}, {F::Always, B::Stroll}};
+	static const FBCDecisionRow Clerk[] = {
+		{F::Down, B::Down}, {F::Held, B::Held}, {F::Commanded, B::MoveTo}, {F::Surrendering, B::Surrender}, {F::WillFight, B::Combat},
+		{F::Phoning, B::Phone}, {F::Cowering, B::Cower}, {F::Panicked, B::Flee}, {F::Talking, B::Talk}, {F::Always, B::Work}};
+	static const FBCDecisionRow Guard[] = {
+		{F::Down, B::Down}, {F::Held, B::Held}, {F::Commanded, B::MoveTo}, {F::Surrendering, B::Surrender}, {F::WillFight, B::Combat}, {F::Riding, B::Ride},
+		{F::Panicked, B::Flee}, {F::Alerted, B::Investigate}, {F::Talking, B::Talk}, {F::Always, B::Guard}};
+	static const FBCDecisionRow Police[] = {
+		{F::Down, B::Down}, {F::Held, B::Held}, {F::Commanded, B::MoveTo}, {F::Surrendering, B::Surrender}, {F::WillFight, B::Combat}, {F::CanArrest, B::Arrest}, {F::Riding, B::Ride},
+		{F::Alerted, B::Investigate}, {F::Talking, B::Talk}, {F::Always, B::Guard}};
+	static const FBCDecisionRow Companion[] = {
+		{F::Down, B::Down}, {F::Held, B::Held}, {F::Commanded, B::MoveTo}, {F::Surrendering, B::Surrender}, {F::Riding, B::Ride}, {F::FriendDown, B::Revive}, {F::WillFight, B::Combat},
+		{F::Talking, B::Talk}, {F::Ordered, B::Guard}, {F::Always, B::Follow}};
+	switch (InRole)
+	{
+	case EBCAIRole::Clerk: return Clerk;
+	case EBCAIRole::Guard:
+	case EBCAIRole::Gunman: return Guard;
+	case EBCAIRole::Police: return Police;
+	case EBCAIRole::Companion: return Companion;
+	default: return Civilian;
+	}
+}
+
+FString UBCBrainComponent::GetTreeName(EBCAIRole InRole)
+{
+	switch (InRole)
+	{
+	case EBCAIRole::Clerk: return TEXT("ST_Clerk");
+	case EBCAIRole::Guard: return TEXT("ST_Guard");
+	case EBCAIRole::Police: return TEXT("ST_Police");
+	case EBCAIRole::Gunman: return TEXT("ST_Gunman");
+	case EBCAIRole::Companion: return TEXT("ST_Companion");
+	default: return TEXT("ST_Civilian");
+	}
+}
+
+UBCBrainComponent::UBCBrainComponent()
+{
+	PrimaryComponentTick.bCanEverTick = true;
+	PrimaryComponentTick.TickGroup = TG_PrePhysics;
+}
+
+ABCNPCController* UBCBrainComponent::GetMind() const
+{
+	return Cast<ABCNPCController>(GetOwner());
+}
+
+IBCCombatantInterface* UBCBrainComponent::GetCombatant() const
+{
+	return Person.IsValid() ? Person->GetCombatant() : nullptr;
+}
+
+float UBCBrainComponent::Now() const
+{
+	return static_cast<float>(GetWorld()->GetTimeSeconds());
+}
+
+float UBCBrainComponent::DistanceTo(const FVector& Point) const
+{
+	return Person.IsValid() ? static_cast<float>(FVector::Dist2D(Person->GetActorLocation(), Point)) : 0.f;
+}
+
+void UBCBrainComponent::SetPerson(ABCNPCCharacter* InPerson)
+{
+	if (!InPerson)
+	{
+		LeaveSeat();
+		if (CommandDone)
+		{
+			TFunction<void(bool)> Done = MoveTemp(CommandDone);
+			CommandDone = nullptr;
+			Done(false);
+		}
+	}
+	Person = InPerson;
+}
+
+void UBCBrainComponent::Start(const FBCAISpawn& Spawn)
+{
+	if (!Person.IsValid())
+	{
+		return;
+	}
+	const uint32 Seed = static_cast<uint32>(Person->GetIdentity().Seed);
+	Role = Spawn.Role;
+	const bool bTrained = Role == EBCAIRole::Police || Role == EBCAIRole::Guard || Role == EBCAIRole::Gunman;
+	Bravery = Spawn.Bravery >= 0.f ? Spawn.Bravery : FMath::Clamp((Role == EBCAIRole::Companion ? 0.8f : bTrained ? 0.62f : 0.32f) + BCAI::HashRange(Seed, 81, -0.18f, 0.18f), 0.f, 1.f);
+	Skill = Spawn.Skill >= 0.f ? Spawn.Skill : FMath::Clamp((Spawn.Faction == EBCAIFaction::Ranger ? 0.75f : Role == EBCAIRole::Companion ? 0.6f : bTrained ? 0.45f : 0.22f) + BCAI::HashRange(Seed, 82, -0.1f, 0.1f), 0.f, 1.f);
+	Nosiness = BCAI::Hash01(Seed, 83);
+	Sympathy = BCAI::HashRange(Seed, 84, -0.3f, 0.3f);
+	HomeRadius = Spawn.HomeRadius;
+	Home = Person->GetActorLocation();
+	HomeYaw = static_cast<float>(Person->GetActorRotation().Yaw);
+	NextSmallLife = Now() + FMath::FRandRange(4.f, 25.f);
+	NextSeatSearch = Now() + FMath::FRandRange(5.f, 60.f);
+	bStarted = true;
+	bHasTree = GetMind() && GetMind()->StartTree(GetTreeName(Role));
+	GatherFacts();
+	if (!bHasTree)
+	{
+		BeginBehavior(Choose());
+	}
+	if (Spawn.Enemy)
+	{
+		Provoke(Spawn.Enemy);
+	}
+}
+
+// ---- the loop
+
+void UBCBrainComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	if (!Person.IsValid() || !bStarted)
+	{
+		return;
+	}
+	ThinkTimer -= DeltaTime;
+	ThinkElapsed += DeltaTime;
+	if (ThinkTimer <= 0.f)
+	{
+		Think(ThinkElapsed);
+		ThinkElapsed = 0.f;
+		const float Pause = Current == EBCAIBehavior::Combat ? 0.12f : IsCalm() ? 0.35f : 0.2f;
+		ThinkTimer = Pause * FMath::FRandRange(0.85f, 1.15f);
+	}
+	if (!Person.IsValid())
+	{
+		return;
+	}
+	if (Now() < DodgeUntil && !Person->GetRide() && !Person->GetHeldBy())
+	{
+		SetSpeed(560.f);
+		Person->AddMovementInput(DodgeDirection, 1.f);
+	}
+	else if (Effective() == EBCAIBehavior::Stroll)
+	{
+		TickStroll(DeltaTime);
+	}
+}
+
+void UBCBrainComponent::Think(float DeltaTime)
+{
+	GatherFacts();
+	const EBCAIBehavior Wanted = Choose();
+	if (Wanted != Current)
+	{
+		if (bHasTree)
+		{
+			// The tree looks at the same facts and may, in the hands of a designer, choose something else.
+			GetMind()->SendRethink();
+		}
+		else
+		{
+			BeginBehavior(Wanted);
+		}
+	}
+	BehaviorTime += DeltaTime;
+	StageTime += DeltaTime;
+	TickBehavior(DeltaTime);
+}
+
+void UBCBrainComponent::GatherFacts()
+{
+	const auto Set = [this](EBCFact Fact, bool bTrue)
+	{
+		const uint32 Bit = 1u << static_cast<uint8>(Fact);
+		Facts = bTrue ? Facts | Bit : Facts & ~Bit;
+	};
+	const float Time = Now();
+	const EBCCondition Condition = Person->GetCondition();
+	if (Enemy.IsValid())
+	{
+		const IBCCombatantInterface* Theirs = IBCCombatantInterface::Get(Enemy.Get());
+		const EBCCondition Other = Theirs ? Theirs->GetCondition() : EBCCondition::Able;
+		if (Other != EBCCondition::Able)
+		{
+			if (Other == EBCCondition::Dead && Current == EBCAIBehavior::Combat)
+			{
+				Say(TEXT("kill"), 0.35f);
+			}
+			ArrestTarget = Other == EBCCondition::Dead ? nullptr : Enemy.Get();
+			Enemy = nullptr;
+			FindEnemy();
+		}
+	}
+	const bool bArmed = !Person->GetWeaponId().IsNone();
+	Set(EBCFact::Down, Condition == EBCCondition::Down || Condition == EBCCondition::KnockedOut || Condition == EBCCondition::Dead);
+	Set(EBCFact::Held, Person->GetHeldBy() != nullptr);
+	Set(EBCFact::Commanded, bCommanded);
+	Set(EBCFact::Riding, Person->GetRide() != nullptr);
+	Set(EBCFact::Surrendering, bSurrendering);
+	Set(EBCFact::WillFight, Enemy.IsValid() && (Role != EBCAIRole::Civilian && Role != EBCAIRole::Clerk ? true : bArmed || Bravery > 0.5f) && !(Role == EBCAIRole::Companion && Order == EBCAIOrder::StandDown));
+	Set(EBCFact::Cowering, Time < CowerUntil || bQuiet);
+	Set(EBCFact::Phoning, bPhoning);
+	Set(EBCFact::Panicked, Time < PanicUntil);
+	Set(EBCFact::Alerted, Time < AlertUntil);
+	Set(EBCFact::Curious, Time < GawkUntil);
+	Set(EBCFact::Talking, Time < TalkUntil && TalkPartner.IsValid());
+	Set(EBCFact::CanArrest, ArrestTarget.IsValid());
+	Set(EBCFact::Ordered, Order == EBCAIOrder::Hold || Order == EBCAIOrder::WatchCrowd || Order == EBCAIOrder::CoverMe);
+	Set(EBCFact::HasSeat, SeatClaim.IsValid());
+	Set(EBCFact::HasPost, Role == EBCAIRole::Clerk || (Role == EBCAIRole::Civilian && Person->GetSpawn().bPersistent && HomeRadius <= 0.f));
+	Set(EBCFact::Always, true);
+
+	FriendInNeed = nullptr;
+	if (Role == EBCAIRole::Companion)
+	{
+		// The leader first, then anyone of the gang who is bleeding close by.
+		TArray<AActor*> Friends;
+		if (Leader.IsValid())
+		{
+			Friends.Add(Leader.Get());
+		}
+		TArray<ABCNPCCharacter*> Near;
+		GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNear(Person->GetActorLocation(), 3000.f, Near);
+		for (ABCNPCCharacter* Other : Near)
+		{
+			if (Other != Person.Get() && Other->IsGang())
+			{
+				Friends.Add(Other);
+			}
+		}
+		for (AActor* Friend : Friends)
+		{
+			const IBCCombatantInterface* Theirs = IBCCombatantInterface::Get(Friend);
+			if (Theirs && Theirs->GetCondition() == EBCCondition::Down && DistanceTo(Friend->GetActorLocation()) < 4500.f)
+			{
+				FriendInNeed = Cast<APawn>(Friend);
+				break;
+			}
+		}
+	}
+	Set(EBCFact::FriendDown, FriendInNeed.IsValid());
+}
+
+EBCAIBehavior UBCBrainComponent::Choose() const
+{
+	for (const FBCDecisionRow& Row : GetTable(Role))
+	{
+		if (HasFact(Row.Fact))
+		{
+			return Row.Behavior;
+		}
+	}
+	return EBCAIBehavior::Idle;
+}
+
+EBCAIBehavior UBCBrainComponent::Effective() const
+{
+	return Current == EBCAIBehavior::MoveTo && bCommanded ? CommandType : Current;
+}
+
+bool UBCBrainComponent::IsCalm() const
+{
+	switch (Current)
+	{
+	case EBCAIBehavior::Idle:
+	case EBCAIBehavior::Stroll:
+	case EBCAIBehavior::Work:
+	case EBCAIBehavior::Sit:
+	case EBCAIBehavior::Talk:
+	case EBCAIBehavior::Gawk:
+	case EBCAIBehavior::Guard:
+	case EBCAIBehavior::Follow:
+		return true;
+	default:
+		return false;
+	}
+}
+
+void UBCBrainComponent::EndBehavior(EBCAIBehavior Old)
+{
+	switch (Old)
+	{
+	case EBCAIBehavior::Combat:
+		EndCombat();
+		break;
+	case EBCAIBehavior::Sit:
+		LeaveSeat();
+		break;
+	case EBCAIBehavior::Cower:
+		Person->UnCrouch();
+		break;
+	case EBCAIBehavior::Revive:
+		if (IBCCharacterInterface* Friend = Cast<IBCCharacterInterface>(FriendInNeed.Get()))
+		{
+			Friend->SetRevivedBy(Person.Get(), false);
+		}
+		Person->UnCrouch();
+		break;
+	default:
+		break;
+	}
+}
+
+void UBCBrainComponent::BeginBehavior(EBCAIBehavior Next)
+{
+	if (!Person.IsValid())
+	{
+		return;
+	}
+	EndBehavior(Current);
+	Halt();
+	ClearFacing();
+	Current = Next;
+	BehaviorTime = 0.f;
+	Stage = 0;
+	StageTime = 0.f;
+	Person->SetBehavior(Effective());
+
+	switch (Effective())
+	{
+	case EBCAIBehavior::Flee:
+		Say(TEXT("flee"), 0.4f);
+		break;
+	case EBCAIBehavior::Cower:
+		Person->Crouch();
+		Say(TEXT("cower"), 0.6f);
+		break;
+	case EBCAIBehavior::Phone:
+		Say(TEXT("phone"), 0.8f);
+		break;
+	case EBCAIBehavior::Gawk:
+		Say(TEXT("gawk"), 0.35f);
+		break;
+	case EBCAIBehavior::Combat:
+		StartCombat();
+		break;
+	default:
+		break;
+	}
+}
+
+void UBCBrainComponent::TickBehavior(float DeltaTime)
+{
+	switch (Effective())
+	{
+	case EBCAIBehavior::Work: TickWork(DeltaTime); break;
+	case EBCAIBehavior::Sit: TickSit(DeltaTime); break;
+	case EBCAIBehavior::Talk: TickTalk(DeltaTime); break;
+	case EBCAIBehavior::Gawk:
+	case EBCAIBehavior::Watch: TickGawk(DeltaTime); break;
+	case EBCAIBehavior::Flee: TickFlee(DeltaTime); break;
+	case EBCAIBehavior::Phone: TickPhone(DeltaTime); break;
+	case EBCAIBehavior::Surrender: TickSurrender(DeltaTime); break;
+	case EBCAIBehavior::Guard: TickGuard(DeltaTime); break;
+	case EBCAIBehavior::Investigate: TickInvestigate(DeltaTime); break;
+	case EBCAIBehavior::Follow: TickFollow(DeltaTime); break;
+	case EBCAIBehavior::Ride: TickRide(DeltaTime); break;
+	case EBCAIBehavior::Revive: TickRevive(DeltaTime); break;
+	case EBCAIBehavior::Arrest: TickArrest(DeltaTime); break;
+	case EBCAIBehavior::MoveTo: TickMoveTo(DeltaTime); break;
+	case EBCAIBehavior::Combat: TickCombat(DeltaTime); break;
+	case EBCAIBehavior::Stroll:
+	case EBCAIBehavior::Idle: SmallLife(); break;
+	default: break;
+	}
+}
+
+// ---- moving
+
+void UBCBrainComponent::SetSpeed(float Speed)
+{
+	const IBCCombatantInterface* Combatant = GetCombatant();
+	Person->GetCharacterMovement()->MaxWalkSpeed = Speed * (Combatant ? FMath::Clamp(Combatant->GetMoveScale(), 0.2f, 1.f) : 1.f);
+}
+
+bool UBCBrainComponent::Go(const FVector& Where, float Speed, float Accept)
+{
+	ABCNPCController* Mind = GetMind();
+	if (!Mind || Person->GetRide() || Person->GetHeldBy())
+	{
+		return false;
+	}
+	SetSpeed(Speed);
+	EPathFollowingRequestResult::Type Result = Mind->MoveToLocation(Where, Accept, true, true, true, true, nullptr, true);
+	if (Result == EPathFollowingRequestResult::Failed)
+	{
+		// The ground here has no navigation yet: walk straight at it, stepping over kerbs and sliding along walls.
+		Result = Mind->MoveToLocation(Where, Accept, true, false, false, true, nullptr, true);
+	}
+	bMoving = Result == EPathFollowingRequestResult::RequestSuccessful;
+	bArrived = Result == EPathFollowingRequestResult::AlreadyAtGoal;
+	return Result != EPathFollowingRequestResult::Failed;
+}
+
+void UBCBrainComponent::OnMoveDone(bool bSuccess)
+{
+	bMoving = false;
+	bArrived = bSuccess;
+}
+
+void UBCBrainComponent::Halt()
+{
+	if (ABCNPCController* Mind = GetMind())
+	{
+		Mind->StopMovement();
+	}
+	bMoving = false;
+	bArrived = false;
+}
+
+void UBCBrainComponent::FaceActor(const AActor* Other)
+{
+	if (ABCNPCController* Mind = GetMind())
+	{
+		Mind->SetFocus(const_cast<AActor*>(Other), EAIFocusPriority::Gameplay);
+	}
+	Person->GetCharacterMovement()->bOrientRotationToMovement = false;
+	Person->GetCharacterMovement()->bUseControllerDesiredRotation = true;
+}
+
+void UBCBrainComponent::FacePoint(const FVector& Point)
+{
+	if (ABCNPCController* Mind = GetMind())
+	{
+		Mind->SetFocalPoint(Point, EAIFocusPriority::Gameplay);
+	}
+	Person->GetCharacterMovement()->bOrientRotationToMovement = false;
+	Person->GetCharacterMovement()->bUseControllerDesiredRotation = true;
+}
+
+void UBCBrainComponent::ClearFacing()
+{
+	if (ABCNPCController* Mind = GetMind())
+	{
+		Mind->ClearFocus(EAIFocusPriority::Gameplay);
+	}
+	Person->GetCharacterMovement()->bOrientRotationToMovement = true;
+	Person->GetCharacterMovement()->bUseControllerDesiredRotation = false;
+	Person->SetAimingPose(false);
+}
+
+void UBCBrainComponent::TurnTo(float Yaw, float DeltaTime)
+{
+	const FRotator Rotation = Person->GetActorRotation();
+	Person->SetActorRotation(FRotator(0.0, FMath::FInterpTo(Rotation.Yaw, Rotation.Yaw + FMath::FindDeltaAngleDegrees(Rotation.Yaw, static_cast<double>(Yaw)), DeltaTime, 5.f), 0.0));
+}
+
+void UBCBrainComponent::Say(FName Event, float Chance, const TMap<FString, FString>& Words)
+{
+	if (Person.IsValid() && FMath::FRand() < Chance && GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->MaySpeak(Person.Get()))
+	{
+		Person->Say(BCBarks::Pick(Person.Get(), Event, Words));
+	}
+}
+
+// ---- calm life
+
+void UBCBrainComponent::SmallLife()
+{
+	if (Now() < NextSmallLife)
+	{
+		if (Now() > NextSeatSearch)
+		{
+			NextSeatSearch = Now() + FMath::FRandRange(40.f, 120.f);
+			FindSeat();
+		}
+		return;
+	}
+	NextSmallLife = Now() + FMath::FRandRange(12.f, 40.f);
+	FBCAIPlayer Player;
+	if (GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(Person->GetActorLocation(), Player) && DistanceTo(Player.Position) < 800.f && !Player.Vehicle)
+	{
+		const float Hour = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->GetHour();
+		if (Person->GetIdentity().Look == TEXT("hobo"))
+		{
+			Say(TEXT("beg"), 0.7f);
+		}
+		else if (Person->GetIdentity().Look == TEXT("preacher"))
+		{
+			Say(TEXT("preach"), 0.7f);
+		}
+		else
+		{
+			Say(Hour > 20.f || Hour < 5.f ? TEXT("greet_night") : TEXT("greet"), 0.35f);
+		}
+	}
+}
+
+void UBCBrainComponent::TickStroll(float DeltaTime)
+{
+	const int32 CrowdPerson = Person->GetCrowdPerson();
+	if (CrowdPerson != INDEX_NONE)
+	{
+		// The crowd plan goes on; walking along with it makes the way back into the crowd invisible.
+		UBCCrowdSubsystem* Crowd = GetWorld()->GetSubsystem<UBCCrowdSubsystem>();
+		FBCCrowdSample Here;
+		if (!Crowd->Evaluate(CrowdPerson, Crowd->GetTime(), Here))
+		{
+			bGoneInside = true;
+			return;
+		}
+		FBCCrowdSample Ahead;
+		if (!Crowd->Evaluate(CrowdPerson, Crowd->GetTime() + 0.8f, Ahead))
+		{
+			Ahead = Here;
+		}
+		const float Behind = DistanceTo(Here.Position);
+		if (Behind > 700.f)
+		{
+			// Frightened off or shoved away: take a real path back.
+			if (!bMoving)
+			{
+				Go(Ahead.Position, 210.f, 100.f);
+			}
+			return;
+		}
+		if (bMoving)
+		{
+			Halt();
+		}
+		const FVector Way = (Ahead.Position - Person->GetActorLocation()) * FVector(1.0, 1.0, 0.0);
+		const double Length = Way.Size();
+		if (Here.Speed <= 0.f && Length < 45.0)
+		{
+			TurnTo(Here.Yaw, DeltaTime);
+			return;
+		}
+		SetSpeed(FMath::Clamp(static_cast<float>(Length / 0.8), 60.f, 260.f));
+		Person->AddMovementInput(Way / FMath::Max(Length, 1.0), 1.f);
+		return;
+	}
+	// Everybody else keeps within reach of home.
+	StageTime += DeltaTime;
+	if (bMoving || HomeRadius <= 0.f)
+	{
+		return;
+	}
+	if (Stage == 0)
+	{
+		Stage = 1;
+		StageTime = -FMath::FRandRange(1.f, 9.f);
+	}
+	if (StageTime > 0.f)
+	{
+		Stage = 0;
+		FNavLocation Place;
+		const UNavigationSystemV1* Navigation = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+		if (Navigation && Navigation->GetRandomReachablePointInRadius(Home, HomeRadius, Place))
+		{
+			Go(Place.Location, FMath::FRandRange(115.f, 150.f));
+		}
+		else
+		{
+			const FVector2D Offset = FMath::RandPointInCircle(HomeRadius);
+			Go(Home + FVector(Offset.X, Offset.Y, 0.0), 130.f);
+		}
+	}
+}
+
+void UBCBrainComponent::TickWork(float DeltaTime)
+{
+	SmallLife();
+	if (Stage == 0)
+	{
+		if (DistanceTo(Home) > 90.f)
+		{
+			if (!bMoving && !Go(Home, 140.f, 30.f))
+			{
+				Stage = 1;
+			}
+			return;
+		}
+		Stage = 1;
+		StageTime = 0.f;
+	}
+	TurnTo(HomeYaw, DeltaTime);
+	if (HomeRadius > 60.f && StageTime > 14.f)
+	{
+		// To the shelf or the back of the shop, and back.
+		const FVector2D Offset = FMath::RandPointInCircle(HomeRadius);
+		Go(Home + FVector(Offset.X, Offset.Y, 0.0), 130.f, 40.f);
+		Stage = 2;
+		StageTime = 0.f;
+	}
+	if (Stage == 2 && (!bMoving || StageTime > 9.f) && StageTime > 5.f)
+	{
+		Stage = 0;
+	}
+}
+
+void UBCBrainComponent::FindSeat()
+{
+	USmartObjectSubsystem* Objects = USmartObjectSubsystem::GetCurrent(GetWorld());
+	if (!Objects || Role != EBCAIRole::Civilian || Person->GetCrowdPerson() != INDEX_NONE || SeatClaim.IsValid() || Nosiness > 0.6f)
+	{
+		return;
+	}
+	FSmartObjectRequest Request;
+	Request.QueryBox = FBox::BuildAABB(Person->GetActorLocation(), FVector(FMath::Max(HomeRadius, 900.f), FMath::Max(HomeRadius, 900.f), 250.0));
+	const FSmartObjectRequestResult Found = Objects->FindSmartObject(Request, FConstStructView());
+	if (!Found.IsValid())
+	{
+		return;
+	}
+	const TOptional<FTransform> Place = Objects->GetSlotTransform(Found);
+	if (Place.IsSet())
+	{
+		SeatClaim = Objects->MarkSlotAsClaimed(Found.SlotHandle, ESmartObjectClaimPriority::Normal, FConstStructView());
+		SeatTransform = Place.GetValue();
+	}
+}
+
+void UBCBrainComponent::LeaveSeat()
+{
+	if (SeatClaim.IsValid())
+	{
+		if (USmartObjectSubsystem* Objects = USmartObjectSubsystem::GetCurrent(GetWorld()))
+		{
+			Objects->MarkSlotAsFree(SeatClaim);
+		}
+		SeatClaim.Invalidate();
+	}
+}
+
+void UBCBrainComponent::TickSit(float DeltaTime)
+{
+	if (Stage == 0)
+	{
+		if (!bMoving && StageTime < 1.f)
+		{
+			Go(SeatTransform.GetLocation(), 135.f, 35.f);
+		}
+		else if (!bMoving && (bArrived || DistanceTo(SeatTransform.GetLocation()) < 90.f))
+		{
+			Stage = 1;
+			StageTime = 0.f;
+		}
+		else if (StageTime > 25.f)
+		{
+			LeaveSeat();
+		}
+		return;
+	}
+	TurnTo(static_cast<float>(SeatTransform.Rotator().Yaw), DeltaTime);
+	if (StageTime > 40.f + Nosiness * 100.f)
+	{
+		LeaveSeat();
+	}
+}
+
+void UBCBrainComponent::OnTalkedTo(APawn* By)
+{
+	TalkPartner = By;
+	TalkUntil = Now() + 7.f;
+	++Talks;
+	UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
+	TMap<FString, FString> Words;
+	Words.Add(TEXT("{o}"), Perception->GetOutlawName(By));
+	Words.Add(TEXT("{town}"), Perception->GetTownName(Person->GetActorLocation()));
+	const float Warm = GetSympathy();
+	if (Role != EBCAIRole::Civilian && Role != EBCAIRole::Clerk)
+	{
+		Person->Say(BCBarks::Pick(Person.Get(), Role == EBCAIRole::Companion ? TEXT("idle") : TEXT("greet"), Words));
+		return;
+	}
+	FName Event = TEXT("gossip");
+	if (Warm < 0.3f)
+	{
+		Event = TEXT("greet_cold");
+	}
+	else if (Talks == 1)
+	{
+		Event = HasSeen(By) && Warm > 0.55f ? TEXT("greet_warm") : TEXT("greet");
+	}
+	else if (Talks == 2)
+	{
+		FVector Where;
+		const int32 Lawmen = Perception->CountLaw(Person->GetActorLocation(), 16000.f, Where);
+		Words.Add(TEXT("{n}"), Lawmen > 1 ? FString::FromInt(Lawmen) : TEXT("one or two"));
+		Words.Add(TEXT("{dir}"), UBCPerceptionSubsystem::GetCompass(Person->GetActorLocation(), Where));
+		Event = Lawmen > 0 ? TEXT("tip_law") : TEXT("tip_clear");
+	}
+	else if (Talks > 6)
+	{
+		Event = TEXT("bye");
+		TalkUntil = Now() + 1.5f;
+	}
+	Person->Say(BCBarks::Pick(Person.Get(), Event, Words));
+}
+
+void UBCBrainComponent::TickTalk(float DeltaTime)
+{
+	if (TalkPartner.IsValid())
+	{
+		FaceActor(TalkPartner.Get());
+		if (DistanceTo(TalkPartner->GetActorLocation()) > 450.f)
+		{
+			TalkUntil = 0.f;
+		}
+	}
+}
+
+void UBCBrainComponent::TickGawk(float DeltaTime)
+{
+	if (Stage == 0)
+	{
+		if (CommandFocus.IsValid() && bCommanded)
+		{
+			FaceActor(CommandFocus.Get());
+		}
+		else
+		{
+			FacePoint(AlertPosition);
+		}
+		if (StageTime > 1.4f && Nosiness > 0.6f && !bCommanded && DistanceTo(AlertPosition) > 2500.f)
+		{
+			// The nosy ones go and see, but not too close.
+			Stage = 1;
+			ClearFacing();
+			const FVector Back = (Person->GetActorLocation() - AlertPosition).GetSafeNormal2D();
+			Go(AlertPosition + Back * 1400.0, 160.f, 200.f);
+			GawkUntil = Now() + 12.f;
+		}
+	}
+	else if (!bMoving)
+	{
+		FacePoint(AlertPosition);
+	}
+}
+
+// ---- fear
+
+void UBCBrainComponent::TickFlee(float DeltaTime)
+{
+	if (Fright.IsValid())
+	{
+		FrightPosition = Fright->GetActorLocation();
+	}
+	const FVector Here = Person->GetActorLocation();
+	const float Distance = DistanceTo(FrightPosition);
+	const float Speed = 400.f + Bravery * 60.f + Nosiness * 60.f;
+	if (Stage == 0)
+	{
+		Stage = 1;
+		StageTime = 0.f;
+		// The nearest door that does not lie towards the danger, else simply away.
+		const UBCLaneGraphSubsystem* Graph = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>();
+		const FVector Away = (Here - FrightPosition).GetSafeNormal2D();
+		const int32 Door = Graph && Person->GetCrowdPerson() != INDEX_NONE ? Graph->FindNearestDoor(Here + Away * 1500.0, 4500.f) : INDEX_NONE;
+		if (Door != INDEX_NONE && FVector::DotProduct(Graph->GetDoors()[Door].Position - Here, Away) > -200.0 && Go(Graph->GetDoors()[Door].Position, Speed, 120.f))
+		{
+			Stage = 2;
+			return;
+		}
+	}
+	if (Stage == 2)
+	{
+		if (bArrived || (!bMoving && StageTime > 1.f) || StageTime > 25.f)
+		{
+			if (Distance > 1200.f && StageTime < 25.f)
+			{
+				bGoneInside = true;
+			}
+			else
+			{
+				Stage = 1;
+			}
+		}
+		return;
+	}
+	if (!bMoving || StageTime > 5.f)
+	{
+		StageTime = 0.f;
+		if (Distance > 6000.f)
+		{
+			PanicUntil = FMath::Min(PanicUntil, Now() + 1.5f);
+			Say(TEXT("calm"), 0.4f);
+			return;
+		}
+		// Try a fan of directions and take the clearest one.
+		const FVector Away = (Here - FrightPosition).GetSafeNormal2D();
+		double Best = -1.0e9;
+		FVector Goal = Here + Away * 2500.0;
+		for (const double Turn : {0.0, 30.0, -30.0, 60.0, -60.0, 90.0, -90.0})
+		{
+			const FVector Direction = Away.RotateAngleAxis(Turn + FMath::FRandRange(-8.0, 8.0), FVector::UpVector);
+			FHitResult Hit;
+			FCollisionQueryParams Params(SCENE_QUERY_STAT(BCFlee), false, Person.Get());
+			const bool bBlocked = GetWorld()->LineTraceSingleByChannel(Hit, Here, Here + Direction * 1200.0, ECC_WorldStatic, Params);
+			const double Score = (bBlocked ? Hit.Distance : 1200.0) - FMath::Abs(Turn) * 6.0;
+			if (Score > Best)
+			{
+				Best = Score;
+				Goal = Here + Direction * FMath::FRandRange(1900.0, 3200.0);
+			}
+		}
+		Go(Goal, Speed, 150.f);
+	}
+}
+
+bool UBCBrainComponent::RunToPhone(const FVector& Location)
+{
+	if (!Person->IsAliveAndUp() || Person->GetHeldBy() || bSurrendering || bCommanded || bQuiet || Role == EBCAIRole::Companion)
+	{
+		return false;
+	}
+	bPhoning = true;
+	PhoneLocation = Location;
+	CowerUntil = 0.f;
+	return true;
+}
+
+void UBCBrainComponent::TickPhone(float DeltaTime)
+{
+	if (Stage == 0)
+	{
+		if (!bMoving && StageTime < 1.f)
+		{
+			if (!Go(PhoneLocation, 440.f, 110.f))
+			{
+				bPhoning = false;
+			}
+		}
+		else if (!bMoving && DistanceTo(PhoneLocation) < 260.f)
+		{
+			Stage = 1;
+			StageTime = 0.f;
+			FacePoint(PhoneLocation);
+			Say(TEXT("phone_talk"));
+		}
+		else if (!bMoving || StageTime > 90.f)
+		{
+			bPhoning = false;	// No way there.
+		}
+		return;
+	}
+	if (StageTime > 9.f)
+	{
+		// The law module tells us when it has heard enough. Without it the call simply ends.
+		if (!IBCLawInterface::Get(this))
+		{
+			if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+			{
+				Events->Broadcast(BCAITags::Report, Fright.Get(), Person.Get(), FrightPosition, TEXT("report"), 1.f);
+			}
+		}
+		bPhoning = false;
+		PanicUntil = Now() + 8.f;
+	}
+}
+
+void UBCBrainComponent::OnWitnessEvent(EBCWitnessEvent Event)
+{
+	switch (Event)
+	{
+	case EBCWitnessEvent::Shocked:
+		AlertPosition = FrightPosition;
+		GawkUntil = Now() + 1.2f;
+		break;
+	case EBCWitnessEvent::Dialling:
+		Say(TEXT("phone_talk"));
+		break;
+	case EBCWitnessEvent::LineDead:
+		Say(TEXT("phone_dead"));
+		bPhoning = false;
+		PanicUntil = Now() + 12.f;
+		break;
+	case EBCWitnessEvent::Reported:
+		bPhoning = false;
+		PanicUntil = Now() + 8.f;
+		break;
+	case EBCWitnessEvent::Silenced:
+		bPhoning = false;
+		bQuiet = true;
+		CowerUntil = Now() + 60.f;
+		break;
+	default:
+		break;
+	}
+}
+
+float UBCBrainComponent::GetWitnessNerve() const
+{
+	return FMath::Clamp(Nosiness * 0.6f + Bravery * 0.4f - (GetSympathy() - 0.5f) * 0.7f, 0.f, 1.f);
+}
+
+float UBCBrainComponent::GetSympathy() const
+{
+	return FMath::Clamp(GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->GetPublicSympathy(Person.IsValid() ? Person->GetActorLocation() : FVector::ZeroVector) + Sympathy, 0.f, 1.f);
+}
+
+void UBCBrainComponent::OnThreatened(APawn* By)
+{
+	if (!By || bCommanded || bSurrendering || Role == EBCAIRole::Companion || Person->GetHeldBy() || !Person->IsAliveAndUp() || Now() < NextThreatRoll || Current == EBCAIBehavior::Combat)
+	{
+		return;
+	}
+	NextThreatRoll = Now() + 2.5f;
+	Fright = By;
+	FrightPosition = By->GetActorLocation();
+	const bool bArmed = BCAI::FindGun(Person->GetWeaponId()) != nullptr;
+	float Fight = 0.f;
+	float Run = 0.12f;
+	switch (Role)
+	{
+	case EBCAIRole::Civilian:
+	case EBCAIRole::Clerk:
+		Fight = bArmed ? Bravery * 0.45f : Bravery > 0.75f ? 0.12f : 0.f;
+		Run = Role == EBCAIRole::Clerk ? 0.05f : 0.14f + 0.12f * (1.f - Bravery);
+		break;
+	case EBCAIRole::Guard:
+		Fight = 0.25f + Bravery * 0.4f;
+		break;
+	default:
+		Fight = 0.55f + Bravery * 0.4f;
+		break;
+	}
+	// Several guns settle an argument, and some outlaws command a room better than others.
+	const IBCAITarget* Target = Cast<IBCAITarget>(By);
+	const float Control = Target ? FMath::Max(Target->GetCastMod(TEXT("crowdControl")), 0.2f) : 1.f;
+	const int32 Guns = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->CountGunsNear(Person->GetActorLocation(), 1400.f);
+	Fight *= (Guns > 1 ? 0.65f : 1.f) / Control;
+	Run *= (GetSympathy() > 0.6f ? 0.4f : 1.f) / Control;
+	const float Roll = FMath::FRand();
+	if (Roll < Fight)
+	{
+		Say(TEXT("fight"));
+		Provoke(By);
+	}
+	else if (Roll < Fight + Run && DistanceTo(By->GetActorLocation()) > 350.f)
+	{
+		PanicUntil = Now() + 14.f;
+	}
+	else if (Role == EBCAIRole::Civilian && FMath::FRand() < 0.12f)
+	{
+		CowerUntil = Now() + FMath::FRandRange(8.f, 16.f);
+	}
+	else
+	{
+		GiveUp(By);
+	}
+	ThinkTimer = 0.f;
+}
+
+void UBCBrainComponent::GiveUp(AActor* To)
+{
+	if (bSurrendering)
+	{
+		return;
+	}
+	bSurrendering = true;
+	CalmSince = Now();
+	Fright = To;
+	Say(Role == EBCAIRole::Civilian || Role == EBCAIRole::Clerk ? TEXT("plead") : TEXT("surrender"));
+	if (IBCCombatantInterface* Combatant = GetCombatant())
+	{
+		if (Combatant->GetCondition() == EBCCondition::Able)
+		{
+			Combatant->Surrender(To);
+		}
+	}
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		Events->Broadcast(BCAITags::Surrender, To, Person.Get(), Person->GetActorLocation(), Person->GetPersonId());
+	}
+}
+
+void UBCBrainComponent::TickSurrender(float DeltaTime)
+{
+	FBCAIPlayer Player;
+	const bool bPlayer = GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(Person->GetActorLocation(), Player);
+	const float Distance = bPlayer ? DistanceTo(Player.Position) : 1.0e6f;
+	if (bPlayer && Distance < 1400.f)
+	{
+		FaceActor(Player.Character);
+		if (Player.bGunOut)
+		{
+			CalmSince = Now();
+		}
+	}
+	const float Patience = Distance < 1400.f ? 14.f : 6.f;
+	if (Now() - CalmSince > Patience && !bCommanded)
+	{
+		bSurrendering = false;
+		if (IBCCombatantInterface* Combatant = GetCombatant())
+		{
+			Combatant->EndSurrender();
+		}
+		PanicUntil = Now() + 15.f;
+	}
+}
+
+bool UBCBrainComponent::TakeHostage(APawn* By)
+{
+	if (!By || !bSurrendering || Person->GetHeldBy())
+	{
+		return false;
+	}
+	// One hostage to an outlaw.
+	for (const TWeakObjectPtr<ABCNPCCharacter>& Other : GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPeople())
+	{
+		if (Other.IsValid() && Other->GetHeldBy() == By)
+		{
+			return false;
+		}
+	}
+	Halt();
+	Person->SetHeldBy(By);
+	Say(TEXT("hostage"));
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		Events->Broadcast(BCAITags::Hostage, By, Person.Get(), Person->GetActorLocation(), Person->GetPersonId());
+	}
+	GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->ReportCrime(TEXT("hostage"), By, Person.Get(), Person->GetActorLocation(), 1.f);
+	ThinkTimer = 0.f;
+	return true;
+}
+
+void UBCBrainComponent::ReleaseHostage(bool bKindly)
+{
+	APawn* Holder = Person->GetHeldBy();
+	if (!Holder)
+	{
+		return;
+	}
+	Person->SetHeldBy(nullptr);
+	bSurrendering = false;
+	if (IBCCombatantInterface* Combatant = GetCombatant())
+	{
+		Combatant->EndSurrender();
+	}
+	Fright = Holder;
+	PanicUntil = Now() + 18.f;
+	if (bKindly)
+	{
+		Say(TEXT("released"));
+		Sympathy += 0.2f;
+	}
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		Events->Broadcast(BCAITags::HostageReleased, Holder, Person.Get(), Person->GetActorLocation(), Person->GetPersonId(), bKindly ? 1.f : 0.f);
+	}
+}
+
+void UBCBrainComponent::SendAway(APawn* By)
+{
+	bSurrendering = false;
+	bQuiet = false;
+	if (IBCCombatantInterface* Combatant = GetCombatant())
+	{
+		Combatant->EndSurrender();
+	}
+	Fright = By;
+	PanicUntil = Now() + 20.f;
+}
+
+void UBCBrainComponent::OrderQuiet(APawn* By)
+{
+	bSurrendering = false;
+	if (IBCCombatantInterface* Combatant = GetCombatant())
+	{
+		Combatant->EndSurrender();
+	}
+	Fright = By;
+	bQuiet = true;
+	CowerUntil = Now() + 45.f;
+}
+
+void UBCBrainComponent::Dodge(const FVector& Direction)
+{
+	if (Now() > DodgeUntil + 1.5f && Person.IsValid() && !Person->GetRide() && !Person->GetHeldBy())
+	{
+		DodgeDirection = Direction.GetSafeNormal2D();
+		DodgeUntil = Now() + 0.65f;
+		Say(TEXT("nearmiss"), 0.6f);
+	}
+}
+
+void UBCBrainComponent::RecognisedOutlaw(APawn* Outlaw, float Fame, float PublicSympathy)
+{
+	Seen.Add(Outlaw);
+	UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
+	TMap<FString, FString> Words;
+	Words.Add(TEXT("{o}"), Perception->GetOutlawName(Outlaw));
+	Words.Add(TEXT("{town}"), Perception->GetTownName(Person->GetActorLocation()));
+	const float Warm = FMath::Clamp(PublicSympathy + Sympathy, 0.f, 1.f);
+	AlertPosition = Outlaw->GetActorLocation();
+	if (Warm > 0.56f)
+	{
+		FVector Where;
+		const int32 Lawmen = Perception->CountLaw(Person->GetActorLocation(), 13000.f, Where);
+		if (Lawmen > 0)
+		{
+			Words.Add(TEXT("{n}"), Lawmen > 1 ? FString::FromInt(Lawmen) : TEXT("A couple of"));
+			Words.Add(TEXT("{dir}"), UBCPerceptionSubsystem::GetCompass(Person->GetActorLocation(), Where));
+			Say(TEXT("warn"), 1.f, Words);
+		}
+		else
+		{
+			Say(TEXT("cheer"), 1.f, Words);
+		}
+		GawkUntil = Now() + 4.f;
+		return;
+	}
+	Say(TEXT("recognise"), 1.f, Words);
+	GawkUntil = Now() + 3.f;
+	if (Warm < 0.4f && Nosiness > 0.45f)
+	{
+		Fright = Outlaw;
+		FrightPosition = AlertPosition;
+		// The law module picks the telephone and, if need be, this person to run to it.
+		Perception->ReportCrime(TEXT("recognised"), Outlaw, nullptr, Person->GetActorLocation(), 0.4f + Fame * 0.4f);
+	}
+}
+
+// ---- hearing and seeing
+
+void UBCBrainComponent::OnStimulus(const FBCAIStimulus& Stimulus, float Distance, bool bSeen)
+{
+	if (!bStarted || !Person->IsAliveAndUp() || bCommanded || bSurrendering || bQuiet || Person->GetHeldBy())
+	{
+		return;
+	}
+	AActor* Source = Stimulus.Source;
+	const bool bGunfire = Stimulus.Type == EBCAIStimulus::Gunshot || Stimulus.Type == EBCAIStimulus::Explosion;
+	if (Role != EBCAIRole::Civilian && Role != EBCAIRole::Clerk)
+	{
+		if (Source && IsEnemy(Source) && Stimulus.Type != EBCAIStimulus::Noise && (bSeen || Distance < 1400.f))
+		{
+			Provoke(Source);
+			return;
+		}
+		if (Current == EBCAIBehavior::Combat)
+		{
+			if (Source && Source == Enemy.Get() && !bSeesEnemy)
+			{
+				LastSeen = Stimulus.Position;
+				LastSeenTime = Now();
+			}
+			return;
+		}
+		if (Role != EBCAIRole::Companion && Stimulus.Type != EBCAIStimulus::Horn && Current != EBCAIBehavior::Investigate)
+		{
+			AlertPosition = Stimulus.Position;
+			AlertUntil = Now() + 25.f;
+			Awareness = FMath::Max(Awareness, 0.5f);
+			Say(TEXT("gawk"), 0.7f);
+		}
+		return;
+	}
+
+	if (Stimulus.Type == EBCAIStimulus::Horn)
+	{
+		return;
+	}
+	const float Radius = FMath::Max(Stimulus.Radius, 1.f);
+	const float Fear = Stimulus.Severity * (1.f - Distance / Radius) + (Stimulus.Type == EBCAIStimulus::Explosion ? 0.4f : 0.f);
+	FrightPosition = Stimulus.Position;
+	Fright = Source;
+	if (Stimulus.Type == EBCAIStimulus::Noise)
+	{
+		if (Distance < 1200.f || FMath::FRand() < 0.25f)
+		{
+			AlertPosition = Stimulus.Position;
+			GawkUntil = Now() + 3.f;
+		}
+		return;
+	}
+	if (Stimulus.Type == EBCAIStimulus::Body)
+	{
+		if (Distance < 1400.f && (bSeen || Distance < 400.f) && IsCalm())
+		{
+			Say(TEXT("body"), 0.5f);
+			PanicUntil = Now() + 12.f;
+		}
+		return;
+	}
+	// One of the brave, armed ones joins in.
+	if (Source && BCAI::FindGun(Person->GetWeaponId()) && Bravery > 0.55f && Distance < 2600.f && GetSympathy() < 0.45f && IsEnemy(Source) && FMath::FRand() < 0.6f)
+	{
+		Say(TEXT("fight"));
+		Provoke(Source);
+		return;
+	}
+	if (Current == EBCAIBehavior::Flee || Current == EBCAIBehavior::Phone)
+	{
+		PanicUntil = FMath::Max(PanicUntil, Now() + 10.f);
+		if (Distance < 1800.f && StageTime > 2.f)
+		{
+			Stage = 1;
+			StageTime = 100.f;	// choose a new way at once
+		}
+		return;
+	}
+	if (Distance < 900.f && bGunfire && FMath::FRand() < 0.55f - Bravery * 0.35f)
+	{
+		CowerUntil = Now() + FMath::FRandRange(8.f, 16.f);
+	}
+	else if (Distance < Radius * 0.55f || Fear > 0.45f)
+	{
+		PanicUntil = Now() + FMath::FRandRange(12.f, 20.f);
+	}
+	else
+	{
+		AlertPosition = Stimulus.Position;
+		GawkUntil = Now() + FMath::FRandRange(3.f, 8.f);
+	}
+	ThinkTimer = FMath::Min(ThinkTimer, FMath::FRandRange(0.05f, 0.35f));
+}
+
+void UBCBrainComponent::OnHurt(AActor* By, float Amount)
+{
+	if (!bStarted || !Person->IsAliveAndUp())
+	{
+		return;
+	}
+	FightFear += Amount * 0.004f;
+	if (Current == EBCAIBehavior::Combat)
+	{
+		Say(TEXT("hurt"), 0.35f);
+		if (Tactic == EBCTactic::InCover)
+		{
+			bPeeking = false;
+			PeekUntil = Now() + FMath::FRandRange(1.f, 2.4f);
+		}
+	}
+	if (!By || By == Person.Get())
+	{
+		PanicUntil = Now() + 8.f;
+		return;
+	}
+	if (Role == EBCAIRole::Companion && UBCPeopleSubsystem::IsCrew(By))
+	{
+		if (UBCGangSubsystem* Gang = GetWorld()->GetSubsystem<UBCGangSubsystem>())
+		{
+			Gang->AddLoyalty(Person->GetPersonId(), -Amount * 0.25f);
+		}
+		return;
+	}
+	bSurrendering = false;
+	if (Role == EBCAIRole::Civilian || Role == EBCAIRole::Clerk)
+	{
+		AddGrudge();
+		Fright = By;
+		FrightPosition = By->GetActorLocation();
+		if (BCAI::FindGun(Person->GetWeaponId()) ? Bravery > 0.3f : Bravery > 0.7f && Amount < 15.f)
+		{
+			Provoke(By);
+		}
+		else
+		{
+			CowerUntil = Bravery < 0.15f ? Now() + 12.f : 0.f;
+			PanicUntil = Now() + 18.f;
+		}
+		return;
+	}
+	Provoke(By);
+	GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->AlarmSquad(Person.Get(), By);
+}
+
+void UBCBrainComponent::OnCondition(EBCCondition Condition, AActor* By)
+{
+	if (Condition == EBCCondition::Surrendered && !bSurrendering)
+	{
+		bSurrendering = true;
+		CalmSince = Now();
+		Fright = By;
+	}
+	else if (Condition == EBCCondition::Able && bSurrendering && !Person->GetHeldBy())
+	{
+		bSurrendering = false;
+	}
+	else if (Condition == EBCCondition::Down)
+	{
+		Say(TEXT("down"));
+		if (Person->IsGang())
+		{
+			if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+			{
+				Events->Broadcast(BCAITags::GangDown, By, Person.Get(), Person->GetActorLocation(), Person->GetPersonId());
+			}
+		}
+	}
+	ThinkTimer = 0.f;
+}
+
+// ---- standing watch
+
+void UBCBrainComponent::TickGuard(float DeltaTime)
+{
+	UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
+	const FVector Post = Role == EBCAIRole::Companion ? OrderPosition : Home;
+	if (DistanceTo(Post) > FMath::Max(HomeRadius, 150.f) + 80.f)
+	{
+		if (!bMoving)
+		{
+			Go(Post, Role == EBCAIRole::Companion ? 330.f : 140.f, 80.f);
+		}
+	}
+	else if (!bMoving)
+	{
+		if (HomeRadius > 200.f && StageTime > 7.f + Nosiness * 8.f)
+		{
+			StageTime = 0.f;
+			const FVector2D Offset = FMath::RandPointInCircle(HomeRadius);
+			Go(Post + FVector(Offset.X, Offset.Y, 0.0), 118.f, 60.f);
+		}
+		else if (Role != EBCAIRole::Companion && HomeRadius <= 200.f)
+		{
+			TurnTo(HomeYaw + 25.f * FMath::Sin(Now() * 0.21f + Nosiness * 6.f), DeltaTime);
+		}
+	}
+	if (Role == EBCAIRole::Companion)
+	{
+		if (Order == EBCAIOrder::WatchCrowd)
+		{
+			// Keep the room on the floor: people near this gun stay down.
+			if (IBCCombatantInterface* Combatant = GetCombatant())
+			{
+				Combatant->SetHolstered(false);
+			}
+			Person->SetAimingPose(true);
+			Perception->HoldCrowd(Person.Get(), 1300.f);
+		}
+		return;
+	}
+
+	// Suspicion grows while a trespasser is in view, faster close up, and fades again.
+	TArray<FBCAIPlayer> Players;
+	GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPlayers(Players);
+	const FBCAIPlayer* Suspect = nullptr;
+	float Gain = 0.f;
+	for (const FBCAIPlayer& Player : Players)
+	{
+		const float Distance = DistanceTo(Player.Position);
+		if (!Player.Character || Player.bDown || Distance > 4200.f)
+		{
+			continue;
+		}
+		const IBCAITarget* Target = Cast<IBCAITarget>(Player.Character);
+		const float Detection = Target ? Target->GetCastMod(TEXT("detection")) : 1.f;
+		const float Visible = (Player.bCrouching ? 0.55f : 1.f) * Perception->GetVisibility() * Detection;
+		float Rate = 0.f;
+		if (Perception->CanSee(Person.Get(), Player.Character, 800.f + 3400.f * Visible, 0.4f))
+		{
+			Rate = FMath::Clamp(1.7f * (1.f - Distance / 4600.f) * Visible + (Distance < 600.f ? 1.4f : 0.f), 0.12f, 3.f);
+		}
+		else if (const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Player.Character))
+		{
+			const float Noise = Character->GetNoiseRadius() * 100.f;
+			Rate = Distance < Noise ? 0.45f * (1.f - Distance / Noise) : 0.f;
+		}
+		if (Rate > Gain)
+		{
+			Gain = Rate;
+			Suspect = &Player;
+		}
+	}
+	const bool bHostile = Suspect && (IsEnemy(Suspect->Character) || (Suspect->bGunOut && Role != EBCAIRole::Gunman) || Role == EBCAIRole::Gunman);
+	const bool bInside = Suspect && HomeRadius > 0.f && FVector::Dist2D(Suspect->Position, Home) < HomeRadius + 500.f;
+	Awareness = FMath::Clamp(Awareness + (Suspect && (bHostile || bInside) ? Gain * 0.8f : -0.12f) * DeltaTime, 0.f, 1.f);
+	if (Awareness < 1.f || !Suspect)
+	{
+		return;
+	}
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		Events->Broadcast(BCAITags::Alert, Suspect->Character, Person.Get(), Person->GetActorLocation(), Person->GetPersonId());
+	}
+	if (bHostile && Role != EBCAIRole::Gunman)
+	{
+		Provoke(Suspect->Character);
+	}
+	else if (Now() > NextChallenge)
+	{
+		// Two warnings, then it is trespass.
+		NextChallenge = Now() + 9.f;
+		Awareness = 0.45f;
+		FaceActor(Suspect->Character);
+		Say(TEXT("challenge"));
+		if (++Challenges > 2 && bInside)
+		{
+			Provoke(Suspect->Character);
+		}
+	}
+}
+
+void UBCBrainComponent::TickInvestigate(float DeltaTime)
+{
+	if (Stage == 0)
+	{
+		Stage = 1;
+		if (IBCCombatantInterface* Combatant = GetCombatant())
+		{
+			Combatant->SetHolstered(false);
+		}
+		Go(AlertPosition, 230.f, 250.f);
+		return;
+	}
+	if (FindEnemy())
+	{
+		return;
+	}
+	if (!bMoving && StageTime > 3.f)
+	{
+		if (++Stage > 5)
+		{
+			AlertUntil = 0.f;
+			Say(TEXT("lost"), 0.4f);
+			if (IBCCombatantInterface* Combatant = GetCombatant())
+			{
+				Combatant->SetHolstered(true);
+			}
+			return;
+		}
+		StageTime = 0.f;
+		AlertUntil = FMath::Max(AlertUntil, Now() + 8.f);
+		const FVector2D Offset = FMath::RandPointInCircle(700.f);
+		Go(AlertPosition + FVector(Offset.X, Offset.Y, 0.0), 170.f, 80.f);
+	}
+}
+
+void UBCBrainComponent::TickArrest(float DeltaTime)
+{
+	AActor* Outlaw = ArrestTarget.Get();
+	const IBCCombatantInterface* Theirs = Outlaw ? IBCCombatantInterface::Get(Outlaw) : nullptr;
+	if (!Theirs || Theirs->GetCondition() == EBCCondition::Dead || Theirs->GetCondition() == EBCCondition::Able || BehaviorTime > 40.f)
+	{
+		ArrestTarget = nullptr;
+		return;
+	}
+	FaceActor(Outlaw);
+	Person->SetAimingPose(true);
+	if (DistanceTo(Outlaw->GetActorLocation()) > 180.f)
+	{
+		if (!bMoving)
+		{
+			Go(Outlaw->GetActorLocation(), 220.f, 130.f);
+		}
+	}
+	else if (Stage == 0)
+	{
+		Stage = 1;
+		if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+		{
+			Events->Broadcast(BCAITags::Arrest, Outlaw, Person.Get(), Person->GetActorLocation(), Person->GetPersonId());
+		}
+	}
+}
+
+// ---- gang
+
+void UBCBrainComponent::SetLeader(APawn* InLeader, int32 InSlot)
+{
+	Leader = InLeader;
+	Slot = InSlot;
+}
+
+void UBCBrainComponent::SetOrder(EBCAIOrder InOrder, AActor* Target, const FVector& Position)
+{
+	Order = InOrder;
+	OrderTarget = Target;
+	OrderPosition = Position.IsNearlyZero() ? Person->GetActorLocation() : Position;
+	switch (InOrder)
+	{
+	case EBCAIOrder::Attack:
+		Say(TEXT("attack"));
+		if (Target)
+		{
+			Provoke(Target);
+		}
+		Order = EBCAIOrder::Follow;
+		break;
+	case EBCAIOrder::Hold:
+	case EBCAIOrder::WatchCrowd:
+		Say(InOrder == EBCAIOrder::Hold ? TEXT("hold") : TEXT("robbery"));
+		break;
+	case EBCAIOrder::CoverMe:
+		Say(TEXT("cover_fire"));
+		break;
+	case EBCAIOrder::StandDown:
+		Enemy = nullptr;
+		Say(TEXT("follow"));
+		break;
+	case EBCAIOrder::GetIn:
+		Say(TEXT("getin"));
+		break;
+	case EBCAIOrder::GetOut:
+		Person->SetVehicle(nullptr, INDEX_NONE);
+		break;
+	default:
+		Say(TEXT("follow"));
+		break;
+	}
+	ThinkTimer = 0.f;
+}
+
+void UBCBrainComponent::TickFollow(float DeltaTime)
+{
+	APawn* Boss = Leader.Get();
+	if (!Boss)
+	{
+		return;
+	}
+	const IBCAITarget* Target = Cast<IBCAITarget>(Boss);
+	APawn* Car = Target ? Target->GetCurrentVehicle() : nullptr;
+	if (Order == EBCAIOrder::GetIn && !Car && OrderTarget.IsValid())
+	{
+		Car = Cast<APawn>(OrderTarget.Get());
+	}
+	if (Car && Order != EBCAIOrder::GetOut)
+	{
+		const IBCAIVehicle* Seats = Cast<IBCAIVehicle>(Car);
+		const int32 Seat = Seats ? Seats->FindFreeSeat(false) : INDEX_NONE;
+		const float Distance = DistanceTo(Car->GetActorLocation());
+		if (Seat != INDEX_NONE && Distance < 340.f && Car->GetVelocity().Size() < 350.0)
+		{
+			Person->SetVehicle(Car, Seat);
+			return;
+		}
+		if (Seat != INDEX_NONE && Distance < 6000.f)
+		{
+			if (!bMoving || StageTime > 0.8f)
+			{
+				StageTime = 0.f;
+				Go(Seats->GetSeatTransform(Seat).GetLocation(), 520.f, 130.f);
+			}
+			return;
+		}
+	}
+	// A loose wedge behind the leader, turned the way the leader goes.
+	const double Angle = Slot % 2 ? 140.0 : -140.0;
+	const FVector Spot = Boss->GetActorLocation() + FRotator(0.0, Boss->GetActorRotation().Yaw + Angle, 0.0).Vector() * (190.0 + 130.0 * (Slot / 2));
+	const float Distance = DistanceTo(Spot);
+	if (Distance > 12000.f || (Distance > 5000.f && StageTime > 40.f && !bMoving))
+	{
+		// Left behind for good reasons or bad ones: come back unseen.
+		TArray<FBCAIPlayer> Players;
+		GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPlayers(Players);
+		bool bWatched = false;
+		const FVector Behind = Boss->GetActorLocation() - Boss->GetActorForwardVector() * 1600.0;
+		for (const FBCAIPlayer& Player : Players)
+		{
+			bWatched |= FVector::DotProduct((Behind - Player.Eye).GetSafeNormal(), Player.AimDirection) > 0.2 && FVector::Dist(Behind, Player.Eye) < 6000.0;
+		}
+		FNavLocation Place;
+		const UNavigationSystemV1* Navigation = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+		if (!bWatched && !Car && Navigation && Navigation->ProjectPointToNavigation(Behind, Place, FVector(400.0, 400.0, 400.0)))
+		{
+			Person->SetActorLocation(Place.Location + FVector(0.0, 0.0, 95.0), false, nullptr, ETeleportType::TeleportPhysics);
+		}
+		return;
+	}
+	if (Boss->IsA<ACharacter>() && CastChecked<ACharacter>(Boss)->IsCrouched())
+	{
+		Person->Crouch();
+	}
+	else
+	{
+		Person->UnCrouch();
+	}
+	if (Distance > (bMoving ? 90.f : 260.f))
+	{
+		if (!bMoving || StageTime > 0.6f)
+		{
+			StageTime = 0.f;
+			const float Pace = static_cast<float>(Boss->GetVelocity().Size2D());
+			Go(Spot, FMath::Clamp(FMath::Max(Pace * 1.08f, Distance * 0.75f), 140.f, 600.f), 70.f);
+		}
+	}
+	else if (!bMoving)
+	{
+		SmallLife();
+		if (BehaviorTime > 90.f && FMath::FRand() < 0.004f)
+		{
+			Say(TEXT("idle"));
+		}
+	}
+}
+
+void UBCBrainComponent::TickRide(float DeltaTime)
+{
+	APawn* Car = Person->GetRide();
+	if (!Car)
+	{
+		return;
+	}
+	if (Role == EBCAIRole::Companion)
+	{
+		const IBCAITarget* Boss = Cast<IBCAITarget>(Leader.Get());
+		const bool bBossOut = Boss && !Boss->GetCurrentVehicle() && Order != EBCAIOrder::GetIn;
+		if ((bBossOut || Order == EBCAIOrder::GetOut) && Car->GetVelocity().Size() < 250.0)
+		{
+			if (Order == EBCAIOrder::GetOut)
+			{
+				Order = EBCAIOrder::Follow;
+			}
+			Person->SetVehicle(nullptr, INDEX_NONE);
+			return;
+		}
+		if (Boss && Boss->GetCurrentVehicle() && Order == EBCAIOrder::GetIn)
+		{
+			Order = EBCAIOrder::Follow;
+		}
+	}
+	// Passengers shoot; whoever drives, drives.
+	if (Person->GetRideSeat() != 0 && Enemy.IsValid())
+	{
+		WatchEnemy(DeltaTime);
+		if (bSeesEnemy)
+		{
+			Attack();
+		}
+		else if (Now() - LastSeenTime > 12.f)
+		{
+			Enemy = nullptr;
+			Person->SetAimingPose(false);
+		}
+	}
+	else if (Role != EBCAIRole::Civilian && Now() > NextEnemySearch)
+	{
+		NextEnemySearch = Now() + 0.8f;
+		FindEnemy();
+	}
+}
+
+void UBCBrainComponent::TickRevive(float DeltaTime)
+{
+	APawn* Friend = FriendInNeed.Get();
+	if (!Friend)
+	{
+		return;
+	}
+	if (DistanceTo(Friend->GetActorLocation()) > 150.f)
+	{
+		if (!bMoving || StageTime > 1.f)
+		{
+			StageTime = 0.f;
+			Go(Friend->GetActorLocation(), 520.f, 90.f);
+		}
+		Stage = 0;
+		return;
+	}
+	if (Stage == 0)
+	{
+		Stage = 1;
+		StageTime = 0.f;
+		Halt();
+		FaceActor(Friend);
+		Person->Crouch();
+		if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Friend))
+		{
+			Character->SetRevivedBy(Person.Get(), true);
+		}
+	}
+	else if (StageTime > 4.5f && !Cast<IBCCharacterInterface>(Friend))
+	{
+		if (IBCCombatantInterface* Theirs = IBCCombatantInterface::Get(Friend))
+		{
+			Theirs->Revive(45.f);
+		}
+		Person->UnCrouch();
+	}
+}
+
+// ---- commands
+
+void UBCBrainComponent::CommandMove(const FVector& Destination, bool bRun, TFunction<void(bool)> OnDone)
+{
+	ReleaseCommand();
+	bCommanded = true;
+	bCommandRun = bRun;
+	CommandType = EBCAIBehavior::MoveTo;
+	CommandPosition = Destination;
+	CommandDone = MoveTemp(OnDone);
+	if (Current == EBCAIBehavior::MoveTo)
+	{
+		BeginBehavior(EBCAIBehavior::MoveTo);
+	}
+	ThinkTimer = 0.f;
+}
+
+void UBCBrainComponent::CommandBehavior(EBCAIBehavior InBehavior, AActor* Focus)
+{
+	if (InBehavior == EBCAIBehavior::Combat)
+	{
+		ReleaseCommand();
+		Provoke(Focus);
+		return;
+	}
+	ReleaseCommand();
+	bCommanded = true;
+	CommandType = InBehavior;
+	CommandFocus = Focus;
+	if (Focus)
+	{
+		AlertPosition = Focus->GetActorLocation();
+		Fright = Focus;
+		TalkPartner = Cast<APawn>(Focus);
+	}
+	if (InBehavior == EBCAIBehavior::Surrender)
+	{
+		bSurrendering = true;
+		if (IBCCombatantInterface* Combatant = GetCombatant())
+		{
+			Combatant->Surrender(Focus);
+		}
+	}
+	if (Current == EBCAIBehavior::MoveTo)
+	{
+		BeginBehavior(EBCAIBehavior::MoveTo);
+	}
+	ThinkTimer = 0.f;
+}
+
+void UBCBrainComponent::ReleaseCommand()
+{
+	if (!bCommanded)
+	{
+		return;
+	}
+	bCommanded = false;
+	if (CommandType == EBCAIBehavior::Surrender)
+	{
+		bSurrendering = false;
+		if (IBCCombatantInterface* Combatant = GetCombatant())
+		{
+			Combatant->EndSurrender();
+		}
+	}
+	if (CommandType == EBCAIBehavior::Cower && Person.IsValid())
+	{
+		Person->UnCrouch();
+	}
+	Home = Person.IsValid() ? Person->GetActorLocation() : Home;
+	CommandFocus = nullptr;
+	if (CommandDone)
+	{
+		TFunction<void(bool)> Done = MoveTemp(CommandDone);
+		CommandDone = nullptr;
+		Done(false);
+	}
+}
+
+void UBCBrainComponent::TickMoveTo(float DeltaTime)
+{
+	const float Distance = DistanceTo(CommandPosition);
+	const bool bThere = Distance < 110.f;
+	if (!bThere && !bMoving && Stage < 8)
+	{
+		// A few tries: doors open, people move out of the way.
+		if (Stage == 0 || StageTime > 0.7f)
+		{
+			++Stage;
+			StageTime = 0.f;
+			Go(CommandPosition, bCommandRun ? 430.f : 145.f, 60.f);
+		}
+		return;
+	}
+	if ((bThere || Stage >= 8) && CommandDone)
+	{
+		TFunction<void(bool)> Done = MoveTemp(CommandDone);
+		CommandDone = nullptr;
+		Done(bThere);
+	}
+}

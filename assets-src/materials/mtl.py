@@ -36,12 +36,13 @@ def warp(img, dx, dy):
     """Shifts a picture by dx, dy metres."""
     p = np.arange(N, dtype='f4'); k = N / W; return samp(img, p[None] + dx * k, p[:, None] - dy * k)
 def cells(key, size, jit=.9, ax=1., ay=1.):
-    """Repeating cell pattern. Returns distance to the nearest and second nearest point (metres) and a random number per cell."""
+    """Repeating cell pattern. Returns distance to the nearest and second nearest point (metres, measured
+    across the cell when ax or ay stretches it) and a random number per cell."""
     nx = max(2, round(W / size / ax)); ny = max(2, round(W / size / ay)); r = rng(key); ox = r.random((ny, nx), 'f4') * jit + (1 - jit) / 2; oy = r.random((ny, nx), 'f4') * jit + (1 - jit) / 2; rid = r.random((ny, nx), 'f4')
     X, Y = np.meshgrid((np.arange(N, dtype='f4') + .5) / N * nx, (np.arange(N, dtype='f4') + .5) / N * ny); i = X.astype('i4'); j = Y.astype('i4'); a = np.full((N, N), 9., 'f4'); b = a.copy(); d = np.zeros((N, N), 'f4')
     for dj in (-1, 0, 1):
         for di in (-1, 0, 1):
-            ii = (i + di) % nx; jj = (j + dj) % ny; q = np.hypot((i + di + ox[jj, ii] - X) * (W / nx / size) , (j + dj + oy[jj, ii] - Y) * (W / ny / size)); m = q < a; b = np.where(m, a, np.minimum(b, q)); d = np.where(m, rid[jj, ii], d); a = np.where(m, q, a)
+            ii = (i + di) % nx; jj = (j + dj) % ny; q = np.hypot((i + di + ox[jj, ii] - X) * (W / nx / size / ax), (j + dj + oy[jj, ii] - Y) * (W / ny / size / ay)); m = q < a; b = np.where(m, a, np.minimum(b, q)); d = np.where(m, rid[jj, ii], d); a = np.where(m, q, a)
     return a * size, b * size, d
 def dots(key, size, rmin, rmax, keep=1., soft=.25):
     """Scattered round marks, 0..1, sizes in metres."""

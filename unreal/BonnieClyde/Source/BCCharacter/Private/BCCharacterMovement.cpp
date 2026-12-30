@@ -2,6 +2,7 @@
 
 #include "BCCharacter.h"
 #include "BCCharacterSettings.h"
+#include "BCCollision.h"
 #include "BCPlayStyle.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
@@ -529,10 +530,10 @@ void UBCCharacterMovement::UpdateCharacterStateAfterMovement(float DeltaSeconds)
 	}
 }
 
-bool UBCCharacterMovement::TraceSolid(const FVector& Start, const FVector& End, FHitResult& OutHit) const
+bool UBCCharacterMovement::TraceSolid(const FVector& Start, const FVector& End, FHitResult& OutHit, ECollisionChannel Channel) const
 {
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCMovement), false, CharacterOwner);
-	if (!GetWorld()->LineTraceSingleByChannel(OutHit, Start, End, ECC_Pawn, Params))
+	if (!GetWorld()->LineTraceSingleByChannel(OutHit, Start, End, Channel, Params))
 	{
 		return false;
 	}
@@ -574,7 +575,7 @@ bool UBCCharacterMovement::FindTraverse(FTraversePlan& Out) const
 	{
 		FHitResult Hit;
 		const FVector Start = Feet + Up * Height;
-		if (TraceSolid(Start, Start + Forward * Reach, Hit) && FMath::Abs(Hit.ImpactNormal.Z) < 0.45f && !Hit.bStartPenetrating && (!bFound || Hit.Distance < Wall.Distance))
+		if (TraceSolid(Start, Start + Forward * Reach, Hit, BCCollision::Climb) && FMath::Abs(Hit.ImpactNormal.Z) < 0.45f && !Hit.bStartPenetrating && (!bFound || Hit.Distance < Wall.Distance))
 		{
 			Wall = Hit;
 			bFound = true;
@@ -604,7 +605,7 @@ bool UBCCharacterMovement::FindTraverse(FTraversePlan& Out) const
 	FHitResult Top;
 	const FVector Lip = Wall.ImpactPoint + Forward * 26.f;
 	const float Highest = IsBCMode(EBCMoveMode::Swim) ? 200.f : ClimbHeight;
-	if (!TraceSolid(FVector(Lip.X, Lip.Y, Feet.Z + Highest + 12.f), FVector(Lip.X, Lip.Y, Feet.Z + 30.f), Top) || Top.bStartPenetrating || Top.ImpactNormal.Z < 0.6f)
+	if (!TraceSolid(FVector(Lip.X, Lip.Y, Feet.Z + Highest + 12.f), FVector(Lip.X, Lip.Y, Feet.Z + 30.f), Top, BCCollision::Climb) || Top.bStartPenetrating || Top.ImpactNormal.Z < 0.6f)
 	{
 		return false;
 	}
@@ -741,7 +742,7 @@ bool UBCCharacterMovement::FindCover(FVector& OutNormal, FVector& OutPosition) c
 	{
 		const FVector Direction = Want.RotateAngleAxis(Index * 30.f, FVector::UpVector);
 		FHitResult Hit;
-		if (!TraceSolid(Start, Start + Direction * (CoverReach + Radius), Hit) || Hit.bStartPenetrating || FMath::Abs(Hit.ImpactNormal.Z) > 0.35f)
+		if (!TraceSolid(Start, Start + Direction * (CoverReach + Radius), Hit, BCCollision::Climb) || Hit.bStartPenetrating || FMath::Abs(Hit.ImpactNormal.Z) > 0.35f)
 		{
 			continue;
 		}
@@ -752,7 +753,7 @@ bool UBCCharacterMovement::FindCover(FVector& OutNormal, FVector& OutPosition) c
 		// High enough to hide a crouching person
 		FHitResult Upper;
 		const FVector UpperStart = Feet + FVector(0.f, 0.f, 82.f);
-		if (!TraceSolid(UpperStart, UpperStart + Direction * (CoverReach + Radius), Upper))
+		if (!TraceSolid(UpperStart, UpperStart + Direction * (CoverReach + Radius), Upper, BCCollision::Climb))
 		{
 			continue;
 		}

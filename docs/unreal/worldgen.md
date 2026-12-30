@@ -11,7 +11,7 @@ Written, not compiled. This page covers `Terrain* Road* Water* Foliage* World*`,
 | `structures.json` | bridges, culverts, levees, tunnels (storm drain, mine), crossings, lakes |
 | `height.bcz` | ground height at 1 m, 5041 x 5041, 16 bit. Metres above datum = value / 256 |
 | `weight_<layer>.bcz` | landscape paint layers, 1 m, 8 bit |
-| `cover.bcz` | what grows or lies there, 2 m, one class per cell |
+| `cover.bcz` | what grows or lies there, 1 m, one class per cell; the class names are listed in `scatter.json` |
 | `trees.bin` | every tree, bush and large rock: species, position, yaw, scale |
 | `scatter.json` | species table and ground-cover mixes per cover class |
 | `horizon.bcz` | coarse height out to 40 km for the distant land |

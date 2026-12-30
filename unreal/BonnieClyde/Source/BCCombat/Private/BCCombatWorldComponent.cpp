@@ -1,6 +1,7 @@
 #include "BCCombatWorldComponent.h"
 
 #include "BCBallistics.h"
+#include "BCCollision.h"
 #include "BCCombatComponent.h"
 #include "BCCombatFXSubsystem.h"
 #include "BCCombatSubsystem.h"
@@ -230,6 +231,7 @@ void UBCCombatWorldComponent::Detonate(const FPendingBlast& Blast)
 	Objects.AddObjectTypesToQuery(ECC_WorldStatic);
 	Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
 	Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
+	Objects.AddObjectTypesToQuery(BCCollision::Projectile);
 	Objects.AddObjectTypesToQuery(ECC_Vehicle);
 	Objects.AddObjectTypesToQuery(ECC_Destructible);
 	Objects.AddObjectTypesToQuery(ECC_Pawn);
@@ -501,6 +503,7 @@ void UBCCombatWorldComponent::ServerStep(double Time)
 		FCollisionObjectQueryParams Objects;
 		Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
 		Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
+	Objects.AddObjectTypesToQuery(BCCollision::Projectile);
 		Objects.AddObjectTypesToQuery(ECC_Vehicle);
 		GetWorld()->OverlapMultiByObjectType(Overlaps, Hazard.Location, FQuat::Identity, Objects, FCollisionShape::MakeSphere(Radius), FCollisionQueryParams(FName(TEXT("BCFireArea")), false));
 		TSet<AActor*> Seen;
@@ -565,7 +568,7 @@ void UBCCombatWorldComponent::Spread(int32 Index, double Time)
 		Params.bReturnFaceIndex = true;
 		const FVector Low = From + FVector(0.f, 0.f, 60.f);
 		// A wooden wall in the way burns; otherwise look at the ground beyond.
-		bool bFound = GetWorld()->LineTraceSingleByChannel(Hit, Low, FVector(Aim.X, Aim.Y, Low.Z), ECC_Visibility, Params);
+		bool bFound = GetWorld()->LineTraceSingleByChannel(Hit, Low, FVector(Aim.X, Aim.Y, Low.Z), BCCollision::Weapon, Params);
 		if (!bFound)
 		{
 			bFound = GetWorld()->LineTraceSingleByChannel(Hit, Aim + FVector(0.f, 0.f, 160.f), Aim - FVector(0.f, 0.f, 160.f), ECC_Visibility, Params);

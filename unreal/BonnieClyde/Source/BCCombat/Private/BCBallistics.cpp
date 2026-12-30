@@ -1,5 +1,6 @@
 #include "BCBallistics.h"
 
+#include "BCCollision.h"
 #include "BCCombatComponent.h"
 #include "BCCombatSubsystem.h"
 #include "BCDestructible.h"
@@ -109,6 +110,24 @@ EBCSurface FBCBallistics::Classify(const FHitResult& Hit)
 	if (const ABCDestructible* Breakable = Cast<ABCDestructible>(Hit.GetActor()))
 	{
 		return Breakable->GetKind() == EBCBreakKind::Window ? EBCSurface::Glass : Breakable->GetKind() == EBCBreakKind::Wall ? EBCSurface::Brick : EBCSurface::Wood;
+	}
+
+	// The project's physical surfaces come first, in the order of BCSurface in BCCollision.h.
+	if (const UPhysicalMaterial* Physical = Hit.PhysMaterial.Get())
+	{
+		const int32 Type = static_cast<int32>(Physical->SurfaceType.GetValue());
+		if (Type >= 1 && Type <= static_cast<int32>(EBCSurface::Count))
+		{
+			return static_cast<EBCSurface>(Type - 1);
+		}
+		if (Type == static_cast<int32>(BCSurface::Mud) || Type == static_cast<int32>(BCSurface::Gravel))
+		{
+			return EBCSurface::Dirt;
+		}
+		if (Type == static_cast<int32>(BCSurface::Leather))
+		{
+			return EBCSurface::Cloth;
+		}
 	}
 
 	const UObject* Sources[2] = { nullptr, nullptr };

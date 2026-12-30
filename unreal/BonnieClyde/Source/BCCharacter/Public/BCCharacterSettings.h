@@ -11,10 +11,6 @@ class BCCHARACTER_API UBCCharacterSettings : public UDeveloperSettings
 	GENERATED_BODY()
 
 public:
-	/** Falls back to ABCPlayerCharacter when the generated Blueprint does not exist yet. */
-	UPROPERTY(config, EditAnywhere, Category = "Classes", meta = (MetaClass = "/Script/BCCharacter.BCPlayerCharacter"))
-	FSoftClassPath PlayerCharacterClass;
-
 	/** An AAIController that also implements IBCPartnerBrain. Empty uses ABCPartnerController. */
 	UPROPERTY(config, EditAnywhere, Category = "Classes", meta = (MetaClass = "/Script/AIModule.AIController"))
 	FSoftClassPath PartnerControllerClass;
@@ -26,10 +22,6 @@ public:
 	/** Extra components for every player character, added under the same name on every machine. */
 	UPROPERTY(config, EditAnywhere, Category = "Classes", meta = (MetaClass = "/Script/Engine.ActorComponent"))
 	TArray<FSoftClassPath> ExtraComponents;
-
-	/** Where a new game starts if the map has no player start. A location id. */
-	UPROPERTY(config, EditAnywhere, Category = "Players")
-	FName FirstSpawnLocation = TEXT("barrow_station");
 
 	/** Who rides along when one person plays, unless that person picked this one; then it is Clyde. */
 	UPROPERTY(config, EditAnywhere, Category = "Players")
@@ -45,13 +37,9 @@ public:
 	UPROPERTY(config, EditAnywhere, Category = "Players")
 	float ReconnectSeconds = 30.f;
 
-	/** Which way the imported people face in their own space, in degrees. docs/BLENDER.md: the importer turns the front to +X, so 0. */
+	/** Turns the mesh so that it faces the way the actor does, in degrees. docs/BLENDER.md: the importer turns the front to +X, so 0. */
 	UPROPERTY(config, EditAnywhere, Category = "Body")
 	float MeshYaw = 0.f;
-
-	/** Strand hair is only used at view distance quality this high and above; cards below. */
-	UPROPERTY(config, EditAnywhere, Category = "Body")
-	int32 StrandHairMinQuality = 2;
 
 	static const UBCCharacterSettings& Get() { return *GetDefault<UBCCharacterSettings>(); }
 };

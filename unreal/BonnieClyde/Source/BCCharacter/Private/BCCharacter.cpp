@@ -7,9 +7,10 @@
 #include "BCAppearanceComponent.h"
 #include "BCCharacterSettings.h"
 #include "BCCharacterTags.h"
+#include "BCCollision.h"
 #include "BCEventSubsystem.h"
 #include "BCFaceComponent.h"
-#include "BCPartySubsystem.h"
+#include "BCPartyComponent.h"
 #include "BCPlayerController.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
@@ -79,8 +80,8 @@ ABCCharacter::ABCCharacter(const FObjectInitializer& ObjectInitializer)
 	Body->SetAnimInstanceClass(UBCAnimInstance::StaticClass());
 	Body->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenNotRendered;
 	Body->bEnableUpdateRateOptimizations = true;
-	Body->SetCastShadow(true);
-	Body->bCastDynamicShadow = true;
+	Body->SetCollisionProfileName(BCCollision::CharacterMesh);
+	GetCapsuleComponent()->SetCollisionProfileName(BCCollision::CharacterCapsule);
 
 	Appearance = CreateDefaultSubobject<UBCAppearanceComponent>(TEXT("Appearance"));
 	Face = CreateDefaultSubobject<UBCFaceComponent>(TEXT("Face"));
@@ -167,17 +168,9 @@ float ABCCharacter::GetServerTime() const
 
 void ABCCharacter::RaiseEvent(const FGameplayTag& Tag, AActor* EventInstigator, AActor* Target, FName Name, float Amount) const
 {
-	UBCEventSubsystem* Events = GetWorld() ? GetWorld()->GetSubsystem<UBCEventSubsystem>() : nullptr;
-	if (Events)
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
 	{
-		FBCEvent Event;
-		Event.Id = Tag;
-		Event.Instigator = EventInstigator;
-		Event.Target = Target;
-		Event.Position = GetActorLocation();
-		Event.Name = Name;
-		Event.Amount = Amount;
-		Events->Broadcast(Event);
+		Events->Broadcast(Tag, EventInstigator, Target, GetActorLocation(), Name, Amount);
 	}
 }
 
@@ -425,9 +418,9 @@ void ABCCharacter::TickDown()
 		if (DeadTime > 4.f)
 		{
 			bRespawnAsked = true;
-			if (UBCPartySubsystem* Party = GetWorld()->GetSubsystem<UBCPartySubsystem>())
+			if (UBCPartyComponent* Party = UBCPartyComponent::Get(this))
 			{
-				Party->RespawnPerson(this, false);
+				Party->Respawn(this, false);
 			}
 		}
 		return;
@@ -882,7 +875,7 @@ void ABCCharacter::StopRagdoll()
 	Body->SetSimulatePhysics(false);
 	Body->SetAllBodiesSimulatePhysics(false);
 	Body->SetPhysicsBlendWeight(0.f);
-	Body->SetCollisionProfileName(TEXT("CharacterMesh"));
+	Body->SetCollisionProfileName(BCCollision::CharacterMesh);
 	Body->AttachToComponent(GetCapsuleComponent(), FAttachmentTransformRules::SnapToTargetNotIncludingScale);
 	FVector Home = Default->GetMesh()->GetRelativeLocation();
 	if (bIsCrouched)
@@ -950,7 +943,7 @@ void ABCCharacter::TickHitPhysics(float DeltaSeconds)
 	{
 		Body->SetAllBodiesBelowPhysicsBlendWeight(SpineBone, 0.f, false, false);
 		Body->SetAllBodiesBelowSimulatePhysics(SpineBone, false, false);
-		Body->SetCollisionProfileName(TEXT("CharacterMesh"));
+		Body->SetCollisionProfileName(BCCollision::CharacterMesh);
 	}
 }
 
@@ -1595,6 +1588,68 @@ void ABCCharacter::GetAimRay(FVector& OutOrigin, FVector& OutDirection) const
 	OutDirection = GetViewDirection().Vector();
 }
 
+FBCLawLook ABCCharacter::GetLawLook() const
+{
+	FBCLawLook Out;
+	Out.Outfit = Look.Outfit;
+	Out.bMasked = Look.bMaskOn;
+	return Out;
+}
+
+FBCLawBody ABCCharacter::GetLawBody() const
+{
+	FBCLawBody Out;
+	Out.bAlive = Condition != EBCCondition::Dead;
+	Out.bDown = Condition == EBCCondition::Down;
+	Out.bCrouching = bIsCrouched;
+	Out.bWeaponOut = IsGunOut();
+	Out.Visibility = IsInCover() ? 0.45f : bIsCrouched ? 0.7f : 1.f;
+	Out.Visibility = FMath::Clamp(Out.Visibility * GetStyleMod(TEXT("detection")), 0.f, 1.f);
+	return Out;
+}
+
+void ABCCharacter::LeaveVehicleForLaw()
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	if (Seat.Vehicle)
+	{
+		LeaveSeat(GetActorLocation() + GetActorRightVector() * 150.f, GetActorRotation());
+	}
+	else if (IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(ActiveSeat.Vehicle.Get()))
+	{
+		Vehicle->TryExit(this, true);
+	}
+}
+
+void ABCCharacter::OnCustodyChanged(EBCCustody Custody)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	const bool bFree = Custody == EBCCustody::Free;
+	if (IBCCombatantInterface* Combatant = GetCombatant())
+	{
+		Combatant->StopAttack();
+		if (!bFree)
+		{
+			Combatant->SetHolstered(true);
+		}
+	}
+	SetMovementLocked(TEXT("custody"), Custody == EBCCustody::Held);
+	if (Custody == EBCCustody::Held)
+	{
+		PlayClip(TEXT("cuffed"), true, true, 1.f);
+	}
+	else
+	{
+		StopClip(TEXT("cuffed"));
+	}
+}
+
 float ABCCharacter::GetNoiseRadius() const
 {
 	if (ActiveSeat.Vehicle || Condition == EBCCondition::Dead)
@@ -1608,16 +1663,9 @@ float ABCCharacter::GetNoiseRadius() const
 
 void ABCCharacter::OnFootstep(bool bLeft, const FVector& Location, float Loudness, FName Surface)
 {
-	UBCEventSubsystem* Events = GetWorld()->GetSubsystem<UBCEventSubsystem>();
-	if (Events)
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
 	{
-		FBCEvent Event;
-		Event.Id = BCCharacterTags::Footstep;
-		Event.Instigator = this;
-		Event.Position = Location;
-		Event.Name = Surface;
-		Event.Amount = Loudness * GetStyleMod(TEXT("noise"));
-		Events->Broadcast(Event);
+		Events->Broadcast(BCCharacterTags::Footstep, this, nullptr, Location, Surface, Loudness * GetStyleMod(TEXT("noise")));
 	}
 }
 

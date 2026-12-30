@@ -131,4 +131,5 @@ def colt45():
     finish('colt45', 4096, {'slide': (0, 0, 0), 'barrel': (0, 0, 0), 'magazine': (0, -25, -62), 'hammer': (0, -56, -12), 'trigger': (0, 14, -30)}, {'muzzle': (0, 139, 0), 'eject': (-12, 18, 6), 'hand_l': (0, -22, -80)}, tags=['weapon', 'gun', 'pistol'],
            notes='.45 service automatic. Slide travels 45 mm along +Y (backwards); magazine drops along the grip rake, 18 degrees.', views=((-1, -.25, .28), (1, -.8, .5)), zoom=[((0, 0, -20), 75, (-1, -.35, .4)), ((0, -30, -35), 75, (1, .7, .5)), ((0, 110, -5), 45, (-.8, -1, .4))])
 
-run(dict(revolver=revolver, colt45=colt45), sys.argv[1:])
+ALL = dict(revolver=revolver, colt45=colt45)
+if __name__ == '__main__': run(ALL, sys.argv[1:])

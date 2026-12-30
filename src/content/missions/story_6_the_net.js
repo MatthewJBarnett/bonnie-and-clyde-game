@@ -151,7 +151,7 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
     ivy_c: And nobody'd know it was us.
     hamer: Everybody will know it was you, Mr. Methvin.`,{fov:34}),
    shot('@ivy_c',[.8,1.4,1.5],'@ivy_c',5,`ivy_c: He fixed my truck. This morning. He got down in the dirt in his good trousers.
-    ivy_c: He's my boy, Sheriff. Henry's my BOY.`,{near:'gibsland_church',fov:28,to:[0,0,-.2]})],{grade:'noir',hour:0.5,music:'tension',spawn:[ped('hamer','hamer',F('gibsland_church',0,4),{name:'Frank Hamer',faction:'civilian',essential:true}),who('kern','Sheriff Amos Kern','deputy',F('gibsland_church',3,4),'amos_kern',{faction:'civilian'}),ped('ivy_c','farmer',F('gibsland_church',-2,5),{name:'Ivy Methvin',essential:true})]}),
+    ivy_c: He's my boy, Sheriff. Henry's my BOY.`,{near:'gibsland_church',fov:28,to:[0,0,-.2]})],{grade:'noir',hour:0.5,teleport:'gibsland_church',music:'tension',spawn:[ped('hamer','hamer',F('gibsland_church',0,4),{name:'Frank Hamer',faction:'civilian',essential:true}),who('kern','Sheriff Amos Kern','deputy',F('gibsland_church',3,4),'amos_kern',{faction:'civilian'}),ped('ivy_c','farmer',F('gibsland_church',-2,5),{name:'Ivy Methvin',essential:true})]}),
   swap('bonnie',{grade:'color',hour:10,checkpoint:true}),
   go('gibsland_cafe','Go into Gibsland for coffee and the papers',{limp:true,spawn:[who('rosa','Rosa Canfield','waitress',I('gibsland_cafe',0,-2),'rosa_canfield',{behavior:'work'}),who('odessa','Sister Odessa','woman_town',F('gibsland_cafe',6,5),'sister_odessa')]}),
   st('buy',{item:'coffee',count:2,at:'gibsland_cafe',objective:'Two coffees',say:`rosa: You're the lady from the Cole place. With the husband who tips.`}),
@@ -288,7 +288,7 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
   cut('Afterwards',[
    shot('gibsland_store',[-14,3,20],'gibsland_store',6,`Newspaper: It was over in sixteen seconds. By noon there were ten thousand people in a village of two thousand. They took the glass. They took the shells out of the trees.`,{to:[6,0,-4]}),
    shot('@purvis',[.8,1.5,1.6],'@purvis',6,`purvis: They telephoned for help from the next parish and I said I would come. I'd met her. I don't believe I told them that.
-    purvis: She'd asked me to do her hair.`,{near:'gibsland_store',fov:28})],{music:'sorrow',grade:'newsreel',hour:16,spawn:[ped('purvis','banker',F('gibsland_store',2,4),{name:'Dell Purvis, undertaker',essential:true})]}),
+    purvis: She'd asked me to do her hair.`,{near:'gibsland_store',fov:28})],{music:'sorrow',grade:'newsreel',hour:16,teleport:'gibsland_store',spawn:[ped('purvis','banker',F('gibsland_store',2,4),{name:'Dell Purvis, undertaker',essential:true})]}),
   ...branch([['st_wore_red',talk(`purvis: It was a red dress. You could tell it had been her good one.`)],['st_wore_blue',talk(`purvis: It was a blue dress, an old one. It had been let out and taken in. Somebody'd been careful of it.`)]]),
   jump('ub','st_undertaker_paid'),talk(`purvis: They put us out on a bridge in the rain, that time. I was sore about it for a year. I did her hair the best I knew.`),jump('hm'),
   label('ub'),talk(`purvis: He gave us five dollars for the fare. Sophie never would spend it. It's in the Bible.`),
@@ -296,16 +296,16 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
   cut('',[shot('ambush_site',[-7,1.7,10],'@hamer_e',7,`Reporter: Captain Hamer! How does it feel?
     hamer_e: I hated to bust the cap on a woman.
     Reporter: Is that all?
-    hamer_e: I'd read her poems.`,{fov:30,to:[1,0,-2]})],{grade:'noir',spawn:[ped('hamer_e','hamer',R('ambush_site',-2,3),{name:'Frank Hamer',faction:'civilian',essential:true})]}),
+    hamer_e: I'd read her poems.`,{fov:30,to:[1,0,-2]})],{grade:'noir',teleport:'ambush_site',spawn:[ped('hamer_e','hamer',R('ambush_site',-2,3),{name:'Frank Hamer',faction:'civilian',essential:true})]}),
   ...branch([['st_tell_laugh',talk(`Newspaper: Chief Percy Boyle, asked again if he had anything to add, said: "Only what I said before. She told me she never laughed. I believed her. You can print that as often as you like."`)],['st_tell_mother',talk(`Emma Parker: That police chief came to see me. He took his hat off at the gate. He said, she's eating, Mrs. Parker. He'd promised to tell me, and he was a month late, and he told me anyway.`)],['st_tell_cigar',talk(`Newspaper: Chief Percy Boyle wishes it known, once more, that she did not smoke cigars.`)]]),
   jump('b_together','st_burial_together'),jump('b_joke','st_burial_joke'),
-  cut('Dallas, 26 May 1934',[shot('parker_house',[-13,3,19],'@emma',8,`emma: She said, wherever you can walk to. I walk there Sundays. It's a mile and a quarter.`,{to:[4,0,-4],fov:34})],{grade:'color',hour:10,spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,3),'emma_parker')]}),jump('blanche'),
+  cut('Dallas, 26 May 1934',[shot('parker_house',[-13,3,19],'@emma',8,`emma: She said, wherever you can walk to. I walk there Sundays. It's a mile and a quarter.`,{to:[4,0,-4],fov:34})],{grade:'color',hour:10,teleport:'parker_house',spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,3),'emma_parker')]}),jump('blanche'),
   label('b_together'),cut('Dallas, 26 May 1934',[shot('parker_house',[-13,3,19],'@emma',8,`emma: She asked me to lay her with him. I heard her ask. I want it written down that I heard her.
-    emma: He had her two years. Look what he did with them. He can't have her any more.`,{to:[4,0,-4],fov:34})],{grade:'color',hour:10,spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,3),'emma_parker')]}),jump('blanche'),
-  label('b_joke'),cut('Dallas, 26 May 1934',[shot('parker_house',[-13,3,19],'@emma',8,`emma: There's a filling station across the road from the gate. I didn't choose it for that. I got all the way home before I thought of it, and then I had to sit down on the step.`,{to:[4,0,-4],fov:34})],{grade:'color',hour:10,spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,3),'emma_parker')]}),
+    emma: He had her two years. Look what he did with them. He can't have her any more.`,{to:[4,0,-4],fov:34})],{grade:'color',hour:10,teleport:'parker_house',spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,3),'emma_parker')]}),jump('blanche'),
+  label('b_joke'),cut('Dallas, 26 May 1934',[shot('parker_house',[-13,3,19],'@emma',8,`emma: There's a filling station across the road from the gate. I didn't choose it for that. I got all the way home before I thought of it, and then I had to sit down on the step.`,{to:[4,0,-4],fov:34})],{grade:'color',hour:10,teleport:'parker_house',spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,3),'emma_parker')]}),
   label('blanche'),
   cut('',[shot('barrow_station',[-11,2.4,16],'@cumie',6,`cumie: Henry had the stone finished. There was just room.`,{fov:34}),
-   shot('eastham_farm',[-30,6,40],'eastham_farm',7,`Letter: Dear Mother Barrow. They let me hear it on the radio. I sat down and dealt the cards. Red ten on the black jack. I don't know why I'm telling you. Blanche.`,{to:[10,0,-8],lookUp:4})],{music:'sorrow',spawn:[who('cumie','Cumie Barrow','woman_town',F('barrow_station',1,3),'cumie_barrow')]}),
+   shot('eastham_farm',[-30,6,40],'eastham_farm',7,`Letter: Dear Mother Barrow. They let me hear it on the radio. I sat down and dealt the cards. Red ten on the black jack. I don't know why I'm telling you. Blanche.`,{to:[10,0,-8],lookUp:4})],{music:'sorrow',teleport:'barrow_station',spawn:[who('cumie','Cumie Barrow','woman_town',F('barrow_station',1,3),'cumie_barrow')]}),
   jump('dep','st_deputy_home'),jump('last'),
   label('dep'),talk(`Letter: To Mrs. Parker, West Dallas. Your daughter once stopped a car so that I could telephone my wife. I thought you should have that from somebody. Respectfully, Joe Nance, Deputy.`),
   label('last'),

@@ -80,8 +80,9 @@ public:
 	void SetBehavior(EBCAIBehavior NewBehavior);
 	void SetHeldBy(APawn* Holder);
 	APawn* GetHeldBy() const { return HeldBy; }
+	/** Server. Seconds since the behaviour last changed. */
+	float GetBehaviorAge() const;
 	void SetAimingPose(bool bInAiming);
-	void FinishWithCrowd() { Identity.CrowdPerson = INDEX_NONE; }
 
 	// ---- IBCAIPerson
 	virtual EBCAIBehavior GetBehavior() const override { return Behavior; }
@@ -143,6 +144,8 @@ protected:
 	UPROPERTY(Replicated) bool bAimPose = false;
 	UPROPERTY(ReplicatedUsing = OnRep_Speech) FBCNPCSpeech Speech;
 	UPROPERTY(ReplicatedUsing = OnRep_Ride) FBCNPCRide Ride;
+	/** 1 robbed, 2 looted, 4 given a dollar. */
+	UPROPERTY(Replicated) uint8 Taken = 0;
 	UPROPERTY(ReplicatedUsing = OnRep_HeldBy) TObjectPtr<APawn> HeldBy;
 
 private:
@@ -156,24 +159,22 @@ private:
 	void UpdateAnimation(float DeltaSeconds);
 	UAnimSequence* FindClip(FName Clip) const;
 	void StartRagdoll();
+	void MarkTaken(uint8 Bits);
 	bool MayAct(const APawn* By) const;
 
 	UPROPERTY(VisibleAnywhere, Category = "AI") TObjectPtr<UStaticMeshComponent> StandIn;
 	UPROPERTY(VisibleAnywhere, Category = "AI") TObjectPtr<UNavigationInvokerComponent> NavInvoker;
 	UPROPERTY(Transient) TMap<FName, TObjectPtr<UAnimSequence>> Clips;
 
-	FBCAISpawn Spawned;
+	UPROPERTY(Transient) FBCAISpawn Spawned;
 	bool bFemale = false;
 	bool bCombatBound = false;
 	bool bLookApplied = false;
 	bool bRagdoll = false;
-	bool bRobbed = false;
-	bool bLooted = false;
-	bool bGiven = false;
 	float ActionClipUntil = 0.f;
 	FName ActionClip;
 	bool bActionWholeBody = false;
-	float DeadFor = 0.f;
+	double BehaviorSince = 0.0;
 	uint8 ShownSpeech = 0;
 	TWeakObjectPtr<APawn> AttachedTo;
 };

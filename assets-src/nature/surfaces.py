@@ -6,7 +6,7 @@ def height(name):
     """Bark height 0..1 (1024 px) used for real displacement."""
     if name not in HB: HB[name] = np.asarray(Image.open(os.path.join(TEX, name + '_H.png'))).astype(float) / 255
     return HB[name]
-def bark(name, seed, nx, ny, warp, gap, plate, cols, furrow, fib=(90, 5), fibre=.25, flake=0, lichen=.15, lcol='8f9a80', depth=26, moss=0., rnd=.5, strips=0., hue=.35, braid=0, bw=.05):
+def bark(name, seed, nx, ny, warp, gap, plate, cols, furrow, fib=(90, 5), fibre=.25, flake=0, lichen=.15, lcol='8f9a80', depth=26, moss=0., rnd=.5, strips=0., hue=.35, braid=0, bw=0.130):
     """Furrowed bark. nx, ny plates across and up a tile; gap furrow width; plate how flat ridges are; cols dark..light ridge colours; flake layers of scales."""
     if have(name): return
     rng = np.random.default_rng(seed); h = w = S; wx = (fbm(h, w, 3, 4, rng, 6, .58) - .5) * warp; wy = (fbm(h, w, 3, 3, rng, 5) - .5) * warp * .5; fine = fbm(h, w, 64, 64, rng, 5, .7); f = fbm(h, w, fib[1], fib[0], rng, 5, .62)
@@ -15,7 +15,7 @@ def bark(name, seed, nx, ny, warp, gap, plate, cols, furrow, fib=(90, 5), fibre=
     if braid:     # interlacing ridges: furrows run along the level lines of noise stretched up the trunk
         q = 1e9
         for k, (a, b) in enumerate(((braid, max(2, braid // 4)), (braid + 3, max(2, braid // 3)))): n = fbm(h, w, b, a, rng, 6, .42); gx = np.hypot((np.roll(n, -4, 1) - np.roll(n, 4, 1)), np.roll(n, -4, 0) - np.roll(n, 4, 0)) / 8 * w / a + .10; q = np.minimum(q, np.abs(n - .5) / gx * (1. if k == 0 else 1.5))
-        R = 1 - np.exp(-(q / (bw * (.35 + 1.3 * fbm(h, w, 5, 7, rng, 4)))) ** 1.25); cr = 1 - np.exp(-(e / (gap * .28 * var)) ** 1.2); H = R * (.45 + .55 * sm(0, .5, q)) * (.62 + .38 * cr) * (.85 + .15 * sm(0, .2, e2)); ridge = R
+        q = blur(q, 2.5); R = 1 - np.exp(-(q / (bw * (.45 + 1.1 * fbm(h, w, 5, 7, rng, 4)))) ** 1.15); cr = 1 - np.exp(-(e / (gap * .28 * var)) ** 1.2); H = R * (.35 + .65 * sm(0, 1.3, q)) * (.62 + .38 * cr) * (.85 + .15 * sm(0, .2, e2)); ridge = R
     for k in range(flake):     # overlapping plates with stepped edges
         a, _, i3 = cells(h, w, ny * (2 + k * 2), nx * (1 + k), rng, (fbm(h, w, 5, 6, rng, 5) - .5) * 3, (fbm(h, w, 5, 6, rng, 5) - .5) * 3, 1.); q = rng.random(ny * (2 + k * 2) * nx * (1 + k))[i3]; H = H * (1 - .0) + (q - .5) * .30 / (k + 1) * ridge * sm(0, .06, a)
     if strips: H += strips * (fbm(h, w, 2, nx * 5, rng, 5, .7) - .5)
@@ -46,15 +46,15 @@ SH = dict(
 
 def build(only=()):
     J = dict(
-        bark_live_oak=lambda n: bark(n, 1, 15, 7, 2.2, .20, 1.6, ['2f2a25', '4a4239', '65594c', '857866'], '16120f', fibre=.30, lichen=.22, lcol='8c9484', flake=1, depth=30, moss=.25, braid=17, bw=.055),
-        bark_post_oak=lambda n: bark(n, 2, 9, 4, 2.0, .24, 1.8, ['3f3830', '62584c', '857a6b', 'a3988a'], '1d1813', fibre=.35, flake=2, lichen=.18, depth=34, braid=11, bw=.06),
+        bark_live_oak=lambda n: bark(n, 1, 15, 7, 2.2, .20, 1.6, ['2f2a25', '4a4239', '65594c', '857866'], '16120f', fibre=.30, lichen=.22, lcol='8c9484', flake=1, depth=30, moss=.25, braid=17, bw=0.143),
+        bark_post_oak=lambda n: bark(n, 2, 9, 4, 2.0, .24, 1.8, ['3f3830', '62584c', '857a6b', 'a3988a'], '1d1813', fibre=.35, flake=2, lichen=.18, depth=34, braid=11, bw=0.156),
         bark_cottonwood=lambda n: bark(n, 3, 7, 2, 1.7, .34, 1.5, ['4b443b', '736a5d', '9a9182', 'bab2a4'], '2a231c', fib=(60, 4), braid=8, bw=.10, fibre=.45, lichen=.10, depth=44),
-        bark_loblolly=lambda n: bark(n, 4, 5, 4, 1.5, .17, 2.6, ['4d3527', '77543f', '9a7560', 'b39a88'], '1f1510', fib=(40, 20), fibre=.18, flake=3, lichen=.06, depth=32, hue=.6),
+        bark_loblolly=lambda n: bark(n, 4, 5, 4, 1.5, .17, 2.6, ['46332a', '6b4f40', '8a6d5c', 'a38f80'], '1f1510', fib=(40, 20), fibre=.18, flake=3, lichen=.06, depth=32, hue=.6),
         bark_cypress=lambda n: bark(n, 5, 13, 1, 1.6, .16, 1.1, ['4a3b30', '6f5b4c', '94806e', 'b0a294'], '241a14', fib=(120, 2), fibre=.9, strips=.7, lichen=.14, depth=26, moss=.2),
         bark_mesquite=lambda n: bark(n, 6, 12, 3, 2.6, .24, 1.3, ['2a211b', '463930', '665648', '7e6e5e'], '120d0a', fib=(80, 3), braid=16, bw=.07, fibre=.7, strips=.35, lichen=.12, depth=32),
         bark_pecan=lambda n: bark(n, 7, 12, 3, 1.6, .15, 1.8, ['4e463d', '766b5e', '988c7e', 'b1a697'], '28211b', fib=(70, 4), braid=14, bw=.045, fibre=.45, flake=2, strips=.2, lichen=.16, depth=26),
         bark_orchard=lambda n: bark(n, 8, 7, 9, 2.4, .09, 1.6, ['3d332d', '5c4d45', '7a685e', '94857a'], '1d1613', fib=(10, 50), fibre=.35, flake=2, lichen=.35, lcol='a7ac8f', depth=16),
-        bark_dead=lambda n: bark(n, 9, 9, 3, 2.4, .26, 1.6, ['39342e', '5a534a', '7b7367', '99917f'], '1a1613', fibre=.6, flake=2, strips=.3, lichen=.35, lcol='9aa28b', depth=34, braid=10, bw=.08),
+        bark_dead=lambda n: bark(n, 9, 9, 3, 2.4, .26, 1.6, ['39342e', '5a534a', '7b7367', '99917f'], '1a1613', fibre=.6, flake=2, strips=.3, lichen=.35, lcol='9aa28b', depth=34, braid=10, bw=0.208),
         wood_grey=lambda n: wood(n, 11, ['6d665d', '8f887d', 'aea89d', 'c8c3b8'], .6, .3, .3), wood_rot=lambda n: wood(n, 12, ['3a2a1d', '5b432e', '7d6046', '97795a'], .8, .5, .2),
         young_grey=lambda n: young(n, 21, ['4d463c', '6b6255', '8a8071']), young_red=lambda n: young(n, 22, ['4a2f24', '6b4636', '8a6552'], 'a98f78'), young_green=lambda n: young(n, 23, ['565532', '74734a', '8d8a5e'], 'a8a37a', .25), young_dark=lambda n: young(n, 24, ['2b231d', '43372e', '5f5145'], '877865', .3),
         leaf_live_oak=lambda n: paint_leaf(n, ['3b4a22', '435426', '34421f', '4f5a2b'], '7f8764', SH['live_oak'], np.random.default_rng(31), vein=9, vang=.7, vcol='8c9560', vstr=.35, gloss=.34, trans=.32, spots=.35, edge=.35),

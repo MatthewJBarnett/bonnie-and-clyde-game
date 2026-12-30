@@ -1,7 +1,8 @@
 #include "BCAppearanceComponent.h"
 
 #include "BCCharacter.h"
-#include "BCCharacterSettings.h"
+#include "BCGameUserSettings.h"
+#include "BCLog.h"
 #include "BCPlayStyle.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -15,7 +16,6 @@
 #include "GroomComponent.h"
 #include "PhysicsEngine/PhysicsAsset.h"
 #include "ReferenceSkeleton.h"
-#include "Scalability.h"
 
 namespace
 {
@@ -58,8 +58,26 @@ USkeletalMeshComponent* UBCAppearanceComponent::GetFaceMesh() const
 	return HeadMesh ? HeadMesh.Get() : (Person ? Person->GetMesh() : nullptr);
 }
 
+void UBCAppearanceComponent::BeginPlay()
+{
+	Super::BeginPlay();
+	if (UBCGameUserSettings* Settings = GetNetMode() != NM_DedicatedServer ? UBCGameUserSettings::Get() : nullptr)
+	{
+		// Strands or cards may have changed.
+		GraphicsChanged = Settings->OnGraphicsChanged.AddWeakLambda(this, [this]()
+		{
+			++Current;
+			LoadParts();
+		});
+	}
+}
+
 void UBCAppearanceComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	if (UBCGameUserSettings* Settings = GraphicsChanged.IsValid() ? UBCGameUserSettings::Get() : nullptr)
+	{
+		Settings->OnGraphicsChanged.Remove(GraphicsChanged);
+	}
 	++Current;
 	if (Loading.IsValid())
 	{
@@ -119,7 +137,7 @@ void UBCAppearanceComponent::OnBodyAsset(int32 Request, bool bFallback)
 	}
 	else if (!bFallback)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("No body for %s yet. Run Content/Python/build_all.py; using the default body."), *CastId.ToString());
+		UE_LOG(LogBC, Warning, TEXT("No body for %s yet. Run Content/Python/build_all.py; using the default body."), *CastId.ToString());
 		LoadBody(FallbackBody, true);
 	}
 }
@@ -288,7 +306,8 @@ void UBCAppearanceComponent::AddHair()
 {
 	ABCCharacter* Person = GetPerson();
 	USkeletalMeshComponent* OnMesh = GetFaceMesh();
-	const bool bStrands = Body->Grooms.Num() > 0 && Scalability::GetQualityLevels().ViewDistanceQuality >= UBCCharacterSettings::Get().StrandHairMinQuality;
+	const UBCGameUserSettings* Settings = UBCGameUserSettings::Get();
+	const bool bStrands = Body->Grooms.Num() > 0 && Settings && Settings->UsesStrandHair();
 	bool bAny = false;
 	if (bStrands && Person && OnMesh)
 	{

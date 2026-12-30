@@ -250,20 +250,24 @@ class Furnisher:
             name = 'oil'
         lumens, kelvin, reach, drop, fixture = LAMPS[name]
         if drop is None:
-            base = on or self.any('lbrf', 'side_table')
+            base = on or (None if self.room.kind in ('stair', 'ladder', 'hall', 'landing', 'closet', 'wc') else self.any('lbrf', 'side_table'))
             if base is None:
-                if not self.power:
-                    return self.lights.append(dict(x=round(self.room.cx, 3), y=round(self.room.cy, 3), z=round(self.room.h - 0.75, 3), lm=lumens, k=kelvin, r=reach, f='lamp_oil_hanging', room=self.room.id))
-                return self.lamp('bulb60')
+                return self.hanging()
             floor = name == 'floor60'
             item = self.any('fblr', 'lamp_floor') if floor else self.on(base, fixture)
             if item is None:
                 return self.lamp('bulb60')
-            self.lights.append(dict(x=item['x'], y=item['y'], z=round(1.45 if floor else item['z'] + 0.33, 3), lm=lumens, k=kelvin, r=reach, f=None, room=self.room.id))
+            self.lights.append(dict(x=item['x'], y=item['y'], z=round(1.45 if floor else item['z'] + 0.33, 3), lm=lumens, k=kelvin, r=reach, f=None, room=self.room.id, of=id(item if floor else base)))
             return None
         x = self.room.cx if x is None else x
         y = self.room.cy if y is None else y
         self.lights.append(dict(x=round(x, 3), y=round(y, 3), z=round(self.room.h - drop, 3), lm=lumens, k=kelvin, r=reach, f=fixture, room=self.room.id))
+        return None
+
+    def hanging(self):
+        if self.power:
+            return self.lamp('bulb60')
+        self.lights.append(dict(x=round(self.room.cx, 3), y=round(self.room.cy, 3), z=round(self.room.h - 0.75, 3), lm=170, k=1950, r=5.0, f='lamp_oil_hanging', room=self.room.id))
         return None
 
     def lamps(self, name):
@@ -279,53 +283,59 @@ class Furnisher:
 
     # --- walk test -----------------------------------------------------------------------------------------------------
     def walkable(self):
-        cell = 0.25
+        """Grid of free floor for somebody 0.48 m wide: (cells, nx, ny). 1 = free."""
+        cell, body = self.CELL, 0.24
         nx, ny = max(1, int((self.x1 - self.x0) / cell)), max(1, int((self.y1 - self.y0) / cell))
-        body = 0.24
-        grid = [[True] * ny for _ in range(nx)]
+        grid = bytearray(b'\x01') * (nx * ny)
         for x0, y0, x1, y1, h, _ in self.blocks:
             if h < 0.3:
                 continue
-            for i in range(max(0, int((x0 - body - self.x0) / cell)), min(nx, int((x1 + body - self.x0) / cell) + 1)):
-                for j in range(max(0, int((y0 - body - self.y0) / cell)), min(ny, int((y1 + body - self.y0) / cell) + 1)):
-                    cx, cy = self.x0 + (i + 0.5) * cell, self.y0 + (j + 0.5) * cell
-                    if x0 - body < cx < x1 + body and y0 - body < cy < y1 + body:
-                        grid[i][j] = False
-        return grid, nx, ny, cell
+            # Cell centres inside the grown box.
+            i0, i1 = max(0, math.ceil((x0 - body - self.x0) / cell - 0.5)), min(nx - 1, math.floor((x1 + body - self.x0) / cell - 0.5))
+            j0, j1 = max(0, math.ceil((y0 - body - self.y0) / cell - 0.5)), min(ny - 1, math.floor((y1 + body - self.y0) / cell - 0.5))
+            if j1 >= j0:
+                blank = bytes(j1 - j0 + 1)
+                for i in range(i0, i1 + 1):
+                    grid[i * ny + j0:i * ny + j1 + 1] = blank
+        return grid, nx, ny
 
-    def _near(self, grid, nx, ny, cell, x, y, reach):
-        best = None
-        for i in range(nx):
-            for j in range(ny):
-                if grid[i][j]:
-                    d = math.hypot(self.x0 + (i + 0.5) * cell - x, self.y0 + (j + 0.5) * cell - y)
-                    if d <= reach and (best is None or d < best[0]):
-                        best = (d, i, j)
-        return best and best[1:]
+    CELL = 0.25
+
+    def _near(self, grid, nx, ny, x, y, reach):
+        """The free cell closest to a point, or None."""
+        cell, best = self.CELL, None
+        fi, fj = (x - self.x0) / cell - 0.5, (y - self.y0) / cell - 0.5
+        span = reach / cell
+        for i in range(max(0, math.ceil(fi - span)), min(nx, math.floor(fi + span) + 1)):
+            for j in range(max(0, math.ceil(fj - span)), min(ny, math.floor(fj + span) + 1)):
+                if grid[i * ny + j]:
+                    d = (i - fi) ** 2 + (j - fj) ** 2
+                    if d <= span * span and (best is None or d < best[0]):
+                        best = (d, i * ny + j)
+        return best and best[1]
+
+    LONG = {'seat', 'bed', 'register', 'safe', 'stash', 'cover', 'phone', 'loot'}
 
     def flaws(self):
         """What cannot be reached: list of ('door', i) and ('mark', i)."""
-        grid, nx, ny, cell = self.walkable()
         if not self.entries:
             return []
-        begin = self._near(grid, nx, ny, cell, *self.entries[0], 0.5)
+        grid, nx, ny = self.walkable()
+        begin = self._near(grid, nx, ny, *self.entries[0], 0.5)
         if begin is None:
             return [('door', 0)]
-        seen, stack = {begin}, [begin]
+        # 2 = reached
+        grid[begin], stack = 2, [begin]
         while stack:
-            i, j = stack.pop()
-            for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
-                if 0 <= a < nx and 0 <= b < ny and grid[a][b] and (a, b) not in seen:
-                    seen.add((a, b))
-                    stack.append((a, b))
-        reached = [[False] * ny for _ in range(nx)]
-        for i, j in seen:
-            reached[i][j] = True
-        out = [('door', n) for n, e in enumerate(self.entries) if self._near(reached, nx, ny, cell, *e, 0.5) is None]
-        for n, m in enumerate(self.marks):
-            if self._near(reached, nx, ny, cell, m['x'], m['y'], 0.95 if m['t'] in ('seat', 'bed', 'register', 'safe', 'stash', 'cover', 'phone', 'loot') else 0.5) is None:
-                out.append(('mark', n))
-        return out
+            c = stack.pop()
+            j = c % ny
+            for n in (c + ny, c - ny, c + 1 if j < ny - 1 else -1, c - 1 if j else -1):
+                if 0 <= n < nx * ny and grid[n] == 1:
+                    grid[n] = 2
+                    stack.append(n)
+        reached = grid.translate(bytes([0, 0, 1]) + bytes(253))
+        out = [('door', n) for n, e in enumerate(self.entries) if self._near(reached, nx, ny, *e, 0.5) is None]
+        return out + [('mark', n) for n, m in enumerate(self.marks) if not m.get('outside') and self._near(reached, nx, ny, m['x'], m['y'], 1.35 if m['t'] == 'bed' else 0.95 if m['t'] in self.LONG else 0.5) is None]
 
     def settle(self):
         """Takes out furniture until the room can be walked. Returns what had to go."""
@@ -335,22 +345,31 @@ class Furnisher:
             if not bad:
                 return gone
             loose = [b for b in self.blocks if not b[5].get('fixed')]
-            if any(k == 'door' for k, _ in bad) and loose:
-                victim = loose[-1]
-            else:
-                # A marker nobody can reach: drop the marker when there is another of its kind, else make room.
-                k, n = bad[0]
-                kind = self.marks[n]['t'] if k == 'mark' else None
-                if kind and (kind in ('seat', 'cover', 'work', 'stand') or sum(m['t'] == kind for m in self.marks) > 1 or not loose):
-                    self.marks.pop(n)
+            if not any(k == 'door' for k, _ in bad):
+                # Markers nobody can reach go when there is another of their kind; only a unique one is worth making room for.
+                drop = set()
+                left = {}
+                for m in self.marks:
+                    left[m['t']] = left.get(m['t'], 0) + 1
+                for _, n in bad:
+                    kind = self.marks[n]['t']
+                    if kind in ('seat', 'cover', 'work', 'stand') or left[kind] > 1 or not loose:
+                        drop.add(n)
+                        left[kind] -= 1
+                if drop:
+                    self.marks = [m for n, m in enumerate(self.marks) if n not in drop]
                     continue
-                if not loose:
-                    return gone
-                victim = loose[-1]
+            if not loose:
+                return gone
+            victim = loose[-1]
             self.blocks.remove(victim)
             item = victim[5]
             self.items[:] = [i for i in self.items if i is not item and not (math.hypot(i['x'] - item['x'], i['y'] - item['y']) < 0.9 and i['z'] > 0.3 and item['z'] == 0 and i.get('b') is None and not i.get('side') and i['z'] < 1.3)]
             self.marks = [m for m in self.marks if m.get('of') != id(item)]
+            if any(l.get('of') == id(item) for l in self.lights):
+                self.lights = [l for l in self.lights if l.get('of') != id(item)]
+                if not self.lights:
+                    self.hanging()
             gone.append(item['n'])
         return gone
 
@@ -1134,16 +1153,18 @@ def furnish(plan, room, rnd, power=True, wear=0.3):
     f = Furnisher(plan, room, rnd, power, wear)
     if room.kind not in ('stair', 'ladder', 'porch', 'tunnel'):
         ROOMS.get(room.kind, r_none)(f)
-    gone = f.settle()
-    f.cover()
-    f.marks = [m for i, m in enumerate(f.marks) if not (m['t'] == 'cover' and ('mark', i) in set(f.flaws()))]
     if not f.lights:
         f.lamps(ROOM_LAMP.get(room.kind, 'bulb60'))
+    gone = f.settle()
+    f.cover()
+    lost = {i for k, i in f.flaws() if k == 'mark' and f.marks[i]['t'] == 'cover'}
+    f.marks = [m for i, m in enumerate(f.marks) if i not in lost]
     flaws = f.flaws()
     for m in f.marks:
         m.pop('of', None)
         m['z'] = round(m['z'] + room.z, 3)
     for l in f.lights:
+        l.pop('of', None)
         l['z'] = round(l['z'] + room.z, 3)
     for i in room.items:
         i['z'] = round(i['z'] + room.z, 3)

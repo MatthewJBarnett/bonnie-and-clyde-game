@@ -234,7 +234,7 @@ def skin(S, res=.024, tile=.8, H=None, amp=.02, flare=None, young=.035, mats=(0,
         # sample positions along the chain, dense where thick
         q = [0.]; 
         while q[-1] < L[-1]:
-            ra = np.interp(q[-1], L, rr); st = res * 1.25 if (ra > dr and H is not None) else max(ra * 2.2, .09) if ra > .012 else .3; q.append(min(q[-1] + st, L[-1]))
+            ra = np.interp(q[-1], L, rr); hz = np.interp(q[-1], L, P[ch][:, 2]) > 4; st = res * (2.4 if hz else 1.25) if (ra > dr and H is not None) else max(ra * (3.2 if hz else 2.2), .16 if hz else .09) if ra > .012 else .3; q.append(min(q[-1] + st, L[-1]))
         if len(q) > 2 and q[-1] - q[-2] < .02: q.pop(-2)
         q = np.array(q); pts = f(q); R = np.interp(q, L, rr); w = np.interp(q, L, S['flex'][ch]); lb = S['limb'][ch[min(1, len(ch) - 1)]]
         if not root: R = R * (1 + collar * np.exp(-((q - R[0] * .8).clip(0) / (R[0] * 1.6 + .01)) ** 2))
@@ -242,8 +242,8 @@ def skin(S, res=.024, tile=.8, H=None, amp=.02, flare=None, young=.035, mats=(0,
         # split by octave of radius
         T = nz(np.gradient(pts, axis=0)); oc = np.floor(np.log2(np.maximum(R, .004) / .004)); oc = np.minimum.accumulate(oc); cut = [0] + [i for i in range(1, len(q)) if oc[i] != oc[i - 1]] + [len(q) - 1]; cut = sorted(set(cut)); v0 = 0.; 
         for a, b in zip(cut, cut[1:]):
-            e = min(b + 1, len(q) - 1) if b < len(q) - 1 else b; p2 = pts[a:e + 1]; R2 = R[a:e + 1].copy(); rm = R2[0]; big = rm > dr and H is not None
-            sides = int(np.clip(math.ceil(2 * math.pi * rm / res), 12, 190)) if big else int(np.clip(round(3 + rm * 130), minsides, 14)); rp = max(1, round(2 * np.pi * rm / tile))
+            e = min(b + 1, len(q) - 1) if b < len(q) - 1 else b; p2 = pts[a:e + 1]; R2 = R[a:e + 1].copy(); rm = R2[0]; P2z = p2[:, 2].min(); big = rm > dr and H is not None
+            hi = P2z > 4.; sides = int(np.clip(math.ceil(2 * math.pi * rm / (res * (2. if hi else 1))), 10, 190)) if big else int(np.clip(round(3 + rm * (70 if hi else 130)), minsides, 14)); rp = max(1, round(2 * np.pi * rm / tile))
             D = None
             if big or (root and flare and a == 0):
                 zz = p2[:, 2]
@@ -338,11 +338,11 @@ def shot(name, items, cam, aim, lens=50, size=(900, 600), samples=24, sun=(38, 1
     s = kit.reset(); s.render.threads = 3
     for i, it in enumerate(items): bl(f'o{i}', it[0], it[1], *(it[2:] or ()))
     w = s.world; w.use_nodes = True; nt = w.node_tree; bg = next(n for n in nt.nodes if n.type == 'BACKGROUND'); sk = nt.nodes.new('ShaderNodeTexSky'); types = [t.identifier for t in sk.bl_rna.properties['sky_type'].enum_items]; sk.sky_type = 'MULTIPLE_SCATTERING' if 'MULTIPLE_SCATTERING' in types else types[-1]; sk.sun_elevation = math.radians(sun[0]); sk.sun_rotation = math.radians(sun[1]); sk.sun_disc = True; sk.sun_size = math.radians(.8); nt.links.new(sk.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .12
-    rng = np.random.default_rng(5); g = kit.material('ground', rough=.95); N = g.node_tree.nodes.new; L = g.node_tree.links.new; n1 = N('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 60; n1.inputs['Detail'].default_value = 12; cr = N('ShaderNodeValToRGB'); a, b = {'grass': ('4a4a2a', '8a7d4e'), 'soil': ('4d3c2a', '7d654a'), 'grey': ('808080', '909090')}[ground]
+    rng = np.random.default_rng(5); g = kit.material('ground', rough=.95); N = g.node_tree.nodes.new; L = g.node_tree.links.new; n1 = N('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 60; n1.inputs['Detail'].default_value = 12; cr = N('ShaderNodeValToRGB'); a, b = {'grass': ('3d3f22', '6d6539'), 'soil': ('4d3c2a', '7d654a'), 'grey': ('808080', '909090')}[ground]
     lin = lambda h: tuple(np.where(hx(h) < .04, hx(h) / 12.92, ((hx(h) + .055) / 1.055) ** 2.4)) + (1,)
     cr.color_ramp.elements[0].color = lin(a); cr.color_ramp.elements[1].color = lin(b); cr.color_ramp.elements[0].position = .35; cr.color_ramp.elements[1].position = .65; tc = N('ShaderNodeTexCoord'); L(tc.outputs['Object'], n1.inputs[0]); L(n1.outputs[0], cr.inputs[0]); L(cr.outputs[0], kit.principled(g).inputs['Base Color']); bp = N('ShaderNodeBump'); bp.inputs[0].default_value = .6; bp.inputs['Distance'].default_value = .02; L(n1.outputs[0], bp.inputs['Height']); L(bp.outputs[0], kit.principled(g).inputs['Normal'])
     kit.mesh('floor_', [(-600, -600, 0), (600, -600, 0), (600, 600, 0), (-600, 600, 0)], [(0, 1, 2, 3)], g)
     if man is not False:   # 1.75 m scale figure
         x0 = man if isinstance(man, tuple) else (2.5, -1.5); bl('man', join([tube([(x0[0], x0[1], .0), (x0[0], x0[1], .8), (x0[0], x0[1], 1.1), (x0[0], x0[1], 1.45), (x0[0], x0[1], 1.5)], [.12, .17, .16, .2, .07], 12), tube([(x0[0], x0[1], 1.5), (x0[0], x0[1], 1.56), (x0[0], x0[1], 1.64), (x0[0], x0[1], 1.72), (x0[0], x0[1], 1.75)], [.05, .08, .1, .08, .03], 12)]), []).data.materials.append(kit.material('man', (.25, .2, .18)))
     c = bpy.data.cameras.new('cam'); c.lens = lens; c.clip_end = 2000; c.clip_start = .005; o = bpy.data.objects.new('cam', c); s.collection.objects.link(o); s.camera = o; o.location = cam; o.rotation_euler = (mathutils.Vector(aim) - mathutils.Vector(cam)).to_track_quat('-Z', 'Y').to_euler()
-    s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = exposure; s.cycles.samples = samples; s.cycles.max_bounces = 6; s.cycles.transmission_bounces = 4; s.render.resolution_x, s.render.resolution_y = size; f = os.path.join(ROOT, 'shots', 'blender', f'nature_{name}.png'); s.render.filepath = f; bpy.ops.render.render(write_still=True); print('SHOT', f, flush=True)
+    s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = exposure - .9; s.cycles.samples = samples; s.cycles.max_bounces = 6; s.cycles.transmission_bounces = 4; s.render.resolution_x, s.render.resolution_y = size; f = os.path.join(ROOT, 'shots', 'blender', f'nature_{name}.png'); s.render.filepath = f; bpy.ops.render.render(write_still=True); print('SHOT', f, flush=True)

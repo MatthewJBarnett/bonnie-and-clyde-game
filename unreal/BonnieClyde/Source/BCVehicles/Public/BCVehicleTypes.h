@@ -26,6 +26,10 @@ namespace BCVehicles
 	constexpr int32 MaxDents = 7;
 	constexpr int32 NumParts = static_cast<int32>(EBCPart::Count);
 
+	/** Bullet holes are stored in eighths of a centimetre. */
+	constexpr double HoleScale = 8.0;
+
+	inline uint8 ToByte(float Fraction) { return static_cast<uint8>(FMath::RoundToInt32(FMath::Clamp(Fraction, 0.f, 1.f) * 255.f)); }
 	constexpr uint32 Bit(EBCPart Part) { return 1u << static_cast<uint32>(Part); }
 	inline bool IsWheel(EBCPart Part) { return Part >= EBCPart::WheelFL && Part <= EBCPart::WheelRR; }
 	inline bool IsDoor(EBCPart Part) { return Part >= EBCPart::DoorFL && Part <= EBCPart::DoorRR; }
@@ -166,7 +170,7 @@ struct FBCVehicleMove
 	UPROPERTY() uint8 Skid = 0;
 	/** Index into the surface table. */
 	UPROPERTY() uint8 Surface = 0;
-	/** Bit 0 handbrake, bit 1 at rest. */
+	/** Bit 0 handbrake, bit 1 at rest, bit 2 Time is the driver's clock and not the server's. */
 	UPROPERTY() uint8 Bits = 0;
 	/** Counts the times the car changed hands or was put right by the server. Moves of an older one are ignored. */
 	UPROPERTY() uint8 Epoch = 0;
@@ -265,7 +269,7 @@ struct FBCSeatState
 	UPROPERTY() float Since = 0.f;
 };
 
-/** Whole centimetres in the space of the part. */
+/** Eighths of a centimetre in the space of the part. */
 USTRUCT()
 struct FBCBulletHole
 {

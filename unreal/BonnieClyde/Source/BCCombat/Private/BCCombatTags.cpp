@@ -3,8 +3,8 @@
 namespace BCTags
 {
 	UE_DEFINE_GAMEPLAY_TAG(Event_Combat_Shot, "BC.Event.Combat.Shot");
-	UE_DEFINE_GAMEPLAY_TAG(Event_Combat_Wounded, "BC.Event.Combat.Wounded");
-	UE_DEFINE_GAMEPLAY_TAG(Event_Combat_Killed, "BC.Event.Combat.Killed");
+	UE_DEFINE_GAMEPLAY_TAG(Event_Combat_Damage, "BC.Event.Combat.Damage");
+	UE_DEFINE_GAMEPLAY_TAG(Event_Combat_Death, "BC.Event.Combat.Death");
 	UE_DEFINE_GAMEPLAY_TAG(Event_Combat_KnockedOut, "BC.Event.Combat.KnockedOut");
 	UE_DEFINE_GAMEPLAY_TAG(Event_Combat_Down, "BC.Event.Combat.Down");
 	UE_DEFINE_GAMEPLAY_TAG(Event_Combat_Revived, "BC.Event.Combat.Revived");

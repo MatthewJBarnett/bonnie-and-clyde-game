@@ -9,11 +9,11 @@ public class BCAI : ModuleRules
 		{
 			"Core", "CoreUObject", "Engine", "GameplayTags", "NetCore", "DeveloperSettings", "BCCore",
 			"AIModule", "GameplayTasks", "NavigationSystem", "MassCore", "MassEntity",
-			"StateTreeModule", "GameplayStateTreeModule"
+			"StateTreeModule", "GameplayStateTreeModule", "SmartObjectsModule"
 		});
 		PrivateDependencyModuleNames.AddRange(new[]
 		{
-			"Json", "PhysicsCore", "SmartObjectsModule", "ZoneGraph", "ChaosVehiclesCore", "ChaosVehicles"
+			"Json", "PhysicsCore", "ZoneGraph", "ChaosVehiclesCore", "ChaosVehicles"
 		});
 		if (Target.bBuildEditor)
 		{

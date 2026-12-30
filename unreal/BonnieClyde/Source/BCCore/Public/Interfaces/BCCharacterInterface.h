@@ -5,8 +5,8 @@
 #include "BCCharacterInterface.generated.h"
 
 class AActor;
+class AController;
 class APawn;
-class UInputAction;
 class UPrimitiveComponent;
 class USceneComponent;
 class USkeletalMeshComponent;
@@ -195,10 +195,6 @@ class IBCPlayerInterface
 public:
 	/** The person this player is, also while the controller possesses a car. */
 	virtual APawn* GetPlayerCharacter() const = 0;
-	/** Local. Shared input actions by name; the list is in docs/unreal/character.md. Bind them on the controller's or your pawn's input component. */
-	virtual const UInputAction* GetSharedInputAction(FName Action) const = 0;
-	/** Local. Changes the key of an action and remembers it. Slot 0 is keyboard and mouse, 1 is gamepad. */
-	virtual void RemapInput(FName Action, int32 Slot, FName KeyName) = 0;
 	/** Local. Menus and cutscenes: the character ignores input while any Source blocks it. */
 	virtual void SetInputBlocked(FName Source, bool bBlocked) = 0;
 	/** Local. Degrees; recovers by itself. */
@@ -213,6 +209,45 @@ public:
 	virtual void RequestCast(FName CastId) = 0;
 	/** Asks the server to swap with the partner. */
 	virtual void RequestSwitchCharacter() = 0;
+};
+
+UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))
+class UBCPartnerBrain : public UInterface
+{
+	GENERATED_BODY()
+};
+
+/** Implemented by the AIController that plays the partner. Server only. BCCharacter has a complete one; set PartnerControllerClass in DefaultBCCharacter.ini to replace it. */
+class IBCPartnerBrain
+{
+	GENERATED_BODY()
+
+public:
+	virtual void SetLeader(APawn* Leader) = 0;
+	virtual void GiveOrder(EBCPartnerOrder Order, const FVector& Place) = 0;
+	virtual EBCPartnerOrder GetOrder() const = 0;
+};
+
+UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))
+class UBCPartyInterface : public UInterface
+{
+	GENERATED_BODY()
+};
+
+/** The players and their characters. Implemented by a component on the game state. Server only unless it says otherwise. */
+class IBCPartyInterface
+{
+	GENERATED_BODY()
+
+public:
+	/** Any machine: the characters of all players and the partner. */
+	virtual void GetParty(TArray<APawn*>& Out) const = 0;
+	/** The computer-controlled partner, or null. */
+	virtual APawn* GetPartner() const = 0;
+	/** Healthy again at the nearest doctor, or at the nearest police station after an arrest. */
+	virtual void Respawn(APawn* Person, bool bCustody) = 0;
+	/** Reconnecting: gives a waiting character back. Key is the player's unique net id as text, or the name without one. */
+	virtual bool Reclaim(AController* Player, const FString& Key) = 0;
 };
 
 UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))

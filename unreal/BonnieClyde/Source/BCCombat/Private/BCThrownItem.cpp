@@ -1,5 +1,6 @@
 #include "BCThrownItem.h"
 
+#include "BCCollision.h"
 #include "BCCombatComponent.h"
 #include "BCCombatFXSubsystem.h"
 #include "BCCombatSubsystem.h"
@@ -25,10 +26,10 @@ ABCThrownItem::ABCThrownItem()
 
 	Body = CreateDefaultSubobject<USphereComponent>(TEXT("Body"));
 	Body->InitSphereRadius(5.f);
-	Body->SetCollisionObjectType(ECC_WorldDynamic);
+	Body->SetCollisionProfileName(FName(BCCollision::ProjectileProfile));
 	Body->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-	Body->SetCollisionResponseToAllChannels(ECR_Block);
-	Body->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+	// A bullet can set off dynamite.
+	Body->SetCollisionResponseToChannel(BCCollision::Weapon, ECR_Block);
 	SetRootComponent(Body);
 
 	Model = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Model"));

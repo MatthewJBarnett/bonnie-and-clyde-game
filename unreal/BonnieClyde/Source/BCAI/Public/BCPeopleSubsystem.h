@@ -1,0 +1,81 @@
+#pragma once
+
+#include "BCAITypes.h"
+#include "BCAISettings.h"
+#include "Subsystems/WorldSubsystem.h"
+#include "BCPeopleSubsystem.generated.h"
+
+class ABCNPCCharacter;
+class ABCPopulationBubble;
+class APlayerController;
+class APlayerState;
+
+/** What the AI needs to know about one human player. Gathered once a frame on the server. */
+struct FBCAIPlayer
+{
+	APlayerController* Controller = nullptr;
+	APlayerState* State = nullptr;
+	/** The person, also while driving. */
+	APawn* Character = nullptr;
+	APawn* Vehicle = nullptr;
+	FVector Position = FVector::ZeroVector;
+	FVector Velocity = FVector::ZeroVector;
+	FVector Eye = FVector::ZeroVector;
+	FVector AimDirection = FVector::ForwardVector;
+	bool bGunOut = false;
+	bool bAiming = false;
+	bool bMasked = false;
+	bool bDisguised = false;
+	bool bDown = false;
+	bool bCrouching = false;
+};
+
+/** Makes, finds and tidies away every person who is not a player, within the server's budget. */
+UCLASS()
+class BCAI_API UBCPeopleSubsystem : public UTickableWorldSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
+	virtual void Tick(float DeltaTime) override;
+	virtual TStatId GetStatId() const override;
+
+	/** Never null: a plain list of looks stands in until the asset has been built. */
+	UBCPopulationAsset* GetPopulation() const;
+	const FBCPersonLook* FindLook(FName Id) const;
+
+	// Any machine.
+	void Register(ABCNPCCharacter* Person);
+	void Unregister(ABCNPCCharacter* Person);
+	const TArray<TWeakObjectPtr<ABCNPCCharacter>>& GetPeople() const { return People; }
+	ABCNPCCharacter* FindByPerson(int32 CrowdPerson) const;
+	ABCNPCCharacter* FindById(FName Id) const;
+	void FindNear(const FVector& Position, float Radius, TArray<ABCNPCCharacter*>& Out) const;
+
+	// Server.
+	ABCNPCCharacter* Spawn(const FBCAISpawn& Spawn);
+	ABCNPCCharacter* SpawnFromCrowd(const FBCAISpawn& Spawn, int32 CrowdPerson, const FVector& Velocity);
+	bool HasRoom() const;
+	int32 CountFromCrowd() const;
+	int32 CountFromCrowdNear(const FVector& Position, float Radius) const;
+	void GetPlayers(TArray<FBCAIPlayer>& Out);
+	/** False when there is nobody. */
+	bool FindNearestPlayer(const FVector& Position, FBCAIPlayer& Out);
+	/** A player, a partner or a gang member. */
+	static bool IsCrew(const AActor* Actor);
+
+private:
+	void GatherPlayers();
+	void Tidy();
+	void KeepBubbles();
+
+	UPROPERTY(Transient) mutable TObjectPtr<UBCPopulationAsset> Population;
+	UPROPERTY(Transient) TMap<TObjectPtr<APlayerController>, TObjectPtr<ABCPopulationBubble>> Bubbles;
+
+	TArray<TWeakObjectPtr<ABCNPCCharacter>> People;
+	TMap<int32, TWeakObjectPtr<ABCNPCCharacter>> ByPerson;
+	TArray<FBCAIPlayer> Players;
+	uint64 PlayersFrame = 0;
+	float TidyTimer = 0.f;
+};

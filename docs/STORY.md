@@ -103,6 +103,7 @@ All are hints. Missing support must not stop a mission; the lines still make sen
 - `enter.seat`, `deliver.ped`, `buy.at` and `buy.count`, `choice.timeLimit` (runs out: first option).
 - `jump.if.flag` is one flag name, true when set. `ending` may stop the mission or fall through to the next jump; both work.
 - A driver named in a spawn may come later in the same list. Losing a minigame should never fail a story mission.
+- A shot may be hundreds of metres from the player (another town, a newsreel). Load that place behind the fade, and put the player back afterwards unless the scene has `teleport`.
 - `music:null` means silence, on purpose.
 
 ## Working on it

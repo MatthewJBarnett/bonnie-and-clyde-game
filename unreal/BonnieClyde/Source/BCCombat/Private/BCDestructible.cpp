@@ -1,5 +1,6 @@
 #include "BCDestructible.h"
 
+#include "BCCollision.h"
 #include "BCCombatFXSubsystem.h"
 #include "BCCombatSubsystem.h"
 #include "BCCombatTags.h"
@@ -303,6 +304,17 @@ void ABCDestructible::ApplyShape()
 	else
 	{
 		Offset = -Shape->GetBounds().Origin;
+	}
+	const FName Profile(Kind == EBCBreakKind::Window ? BCCollision::Glass : BCCollision::Building);
+	Whole->SetCollisionProfileName(Profile);
+	Remains->SetCollisionProfileName(Profile);
+	if (Breaks.Num() == 0)
+	{
+		Remains->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
+	else
+	{
+		Whole->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 	Whole->SetStaticMesh(Shape);
 	Whole->SetRelativeScale3D(Scale);
@@ -617,11 +629,7 @@ void ABCDestructible::Throw(const FBCShard& Shard, const FBCBreak& Blow)
 	Piece->SetSimpleCollisionShapes(Shapes, true);
 	Piece->SetMaterial(0, InnerMaterial());
 	// Only for show: people and cars pass through, so the pieces never disturb predicted movement.
-	Piece->SetCollisionObjectType(ECC_PhysicsBody);
-	Piece->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-	Piece->SetCollisionResponseToAllChannels(ECR_Ignore);
-	Piece->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
-	Piece->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Block);
+	Piece->SetCollisionProfileName(FName(BCCollision::DebrisProfile));
 	Piece->SetSimulatePhysics(true);
 	const FVector Out = (Shard.Center - Blow.Point).GetSafeNormal();
 	const float Near = static_cast<float>(FMath::Clamp(1.0 - (Shard.Center - Blow.Point).Size() / 160.0, 0.1, 1.0));

@@ -1,0 +1,454 @@
+#include "BCVehicle.h"
+
+#include "BCEventSubsystem.h"
+#include "BCVehicleArt.h"
+#include "BCVehicleHullComponent.h"
+#include "BCVehicleMovementComponent.h"
+#include "BCVehicleSubsystem.h"
+#include "BCVehicleVisualsComponent.h"
+#include "Components/BoxComponent.h"
+#include "Engine/DamageEvents.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "Net/Core/PushModel/PushModel.h"
+#include "Net/UnrealNetwork.h"
+
+namespace
+{
+	/** Plates looked different in every state; the first letters keep them apart. */
+	FString MakePlate(FName Region, int32 Seed)
+	{
+		FRandomStream Random(Seed * 7919 + 17);
+		if (Region == TEXT("oklahoma"))
+		{
+			return FString::Printf(TEXT("%d-%04d"), Random.RandRange(1, 77), Random.RandRange(100, 9999));
+		}
+		if (Region == TEXT("missouri"))
+		{
+			return FString::Printf(TEXT("%03d-%03d"), Random.RandRange(100, 999), Random.RandRange(0, 999));
+		}
+		if (Region == TEXT("arkansas"))
+		{
+			return FString::Printf(TEXT("%d-%03d"), Random.RandRange(10, 199), Random.RandRange(100, 999));
+		}
+		if (Region == TEXT("louisiana"))
+		{
+			return FString::Printf(TEXT("%03d %03d"), Random.RandRange(100, 399), Random.RandRange(0, 999));
+		}
+		return FString::Printf(TEXT("%c%d-%03d"), static_cast<TCHAR>(TEXT('A') + Random.RandRange(0, 25)), Random.RandRange(10, 99), Random.RandRange(100, 999));
+	}
+}
+
+ABCVehicle::ABCVehicle()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickGroup = TG_PrePhysics;
+
+	bReplicates = true;
+	// The moves below replace the engine's own movement replication.
+	SetReplicatingMovement(false);
+	bAlwaysRelevant = false;
+	SetNetUpdateFrequency(30.f);
+	SetMinNetUpdateFrequency(4.f);
+	NetPriority = 2.4f;
+	AutoPossessAI = EAutoPossessAI::Disabled;
+	bUseControllerRotationYaw = false;
+	SpawnCollisionHandlingMethod = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+	Hull = CreateDefaultSubobject<UBCVehicleHullComponent>(TEXT("Hull"));
+	SetRootComponent(Hull);
+
+	auto MakeShell = [this](const TCHAR* Name)
+	{
+		UBoxComponent* Box = CreateDefaultSubobject<UBoxComponent>(Name);
+		Box->SetupAttachment(Hull);
+		Box->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+		Box->SetCollisionObjectType(ECC_WorldDynamic);
+		Box->SetCollisionResponseToAllChannels(ECR_Ignore);
+		Box->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+		Box->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+		Box->SetGenerateOverlapEvents(false);
+		Box->SetCanEverAffectNavigation(false);
+		Box->CanCharacterStepUpOn = ECB_Yes;
+		Box->SetHiddenInGame(true);
+		return Box;
+	};
+	ShellLow = MakeShell(TEXT("ShellLow"));
+	ShellCabin = MakeShell(TEXT("ShellCabin"));
+
+	VisualRoot = CreateDefaultSubobject<USceneComponent>(TEXT("VisualRoot"));
+	VisualRoot->SetupAttachment(Hull);
+
+	Movement = CreateDefaultSubobject<UBCVehicleMovementComponent>(TEXT("Movement"));
+	Movement->SetUpdatedComponent(Hull);
+	Visuals = CreateDefaultSubobject<UBCVehicleVisualsComponent>(TEXT("Visuals"));
+}
+
+void ABCVehicle::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	FDoRepLifetimeParams Params;
+	Params.bIsPushBased = true;
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCVehicle, Look, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCVehicle, NetState, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCVehicle, Condition, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCVehicle, Seats, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCVehicle, Holes, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCVehicle, Dents, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCVehicle, BoostFactors, Params);
+}
+
+void ABCVehicle::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	SetNetCullDistanceSquared(FMath::Square(UBCVehicleSettings::Get().CullDistance));
+}
+
+void ABCVehicle::BeginPlay()
+{
+	Super::BeginPlay();
+	if (HasAuthority())
+	{
+		if (Look.Model.IsNone())
+		{
+			// Placed in a map or spawned by class alone.
+			InitVehicle(FBCVehicleSpawn());
+		}
+		FillMove(NetState);
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, NetState, this);
+	}
+	if (!Look.Model.IsNone())
+	{
+		ApplyModel();
+	}
+	if (UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this))
+	{
+		Service->Register(this);
+	}
+}
+
+void ABCVehicle::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (HasAuthority() && EndPlayReason == EEndPlayReason::Destroyed)
+	{
+		EjectAll();
+	}
+	if (UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this))
+	{
+		Service->Unregister(this);
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+void ABCVehicle::InitVehicle(const FBCVehicleSpawn& Spawn)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	const FVector At = Spawn.Transform.GetLocation().IsZero() ? GetActorLocation() : Spawn.Transform.GetLocation();
+	const int32 Seed = Spawn.Seed != 0 ? Spawn.Seed : static_cast<int32>(GetTypeHash(FIntVector(At)) & 0x7fffffff);
+	ChooseLook(Spawn.Model, Seed, Spawn.Paint, Spawn.Plate);
+
+	OwnerKind = Spawn.Owner;
+	Fuel = FMath::Clamp(Spawn.Fuel, 0.f, 1.f);
+	Dirt = FMath::Clamp(Spawn.Dirt, 0.f, 1.f);
+	const float Worn = FMath::Clamp(Spawn.Damage, 0.f, 1.f);
+	Health = 100.f - Worn * 85.f;
+	EngineHealth = 1.f - Worn * 0.7f;
+	Condition.Flags = 0;
+	SetFlag(BCVehicleFlag::Keys, Spawn.bKeys);
+	SetFlag(BCVehicleFlag::Locked, Spawn.bLocked);
+	if (Worn > 0.35f)
+	{
+		const FBCVehicleSpec& Spec = GetSpec();
+		FRandomStream Random(Seed);
+		for (int32 i = 0; i < FMath::RoundToInt32(Worn * 6.f); ++i)
+		{
+			AddDent(FVector(Random.FRandRange(static_cast<float>(Spec.Chassis.Min.X), static_cast<float>(Spec.Chassis.Max.X)), (Random.FRand() < 0.5f ? -1.f : 1.f) * Spec.Chassis.Max.Y, Random.FRandRange(45.f, 100.f)),
+				Random.FRandRange(2.f, 3.f + Worn * 8.f), Random.FRandRange(25.f, 55.f));
+		}
+	}
+	PushCondition();
+	if (HasActorBegunPlay())
+	{
+		ApplyModel();
+	}
+}
+
+void ABCVehicle::InitFromRecord(const FBCVehicleRecord& Record)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	ChooseLook(Record.Model, Record.Seed != 0 ? Record.Seed : 1, FColor(Record.Paint.R, Record.Paint.G, Record.Paint.B, 255), Record.Plate);
+	Look.Fender = Record.Fender;
+	OwnerKind = Record.Owner;
+	Fuel = FMath::Clamp(Record.Fuel, 0.f, 1.f);
+	Health = FMath::Clamp(Record.Health, 0.02f, 1.f) * 100.f;
+	EngineHealth = FMath::Clamp(Record.EngineHealth, 0.f, 1.f);
+	Dirt = FMath::Clamp(Record.Dirt, 0.f, 1.f);
+	Condition.Flat = static_cast<uint8>(Record.FlatTyres);
+	Condition.Glass = static_cast<uint8>(Record.Glass);
+	Condition.Missing = static_cast<uint32>(Record.MissingParts);
+	Condition.Flags = 0;
+	SetFlag(BCVehicleFlag::Keys, Record.bKeys);
+	SetFlag(BCVehicleFlag::Locked, Record.bLocked);
+	SetFlag(BCVehicleFlag::Stolen, Record.bStolen);
+	PushCondition();
+	if (HasActorBegunPlay())
+	{
+		ApplyModel();
+	}
+}
+
+void ABCVehicle::WriteRecord(FBCVehicleRecord& Out) const
+{
+	Out.Model = Look.Model;
+	Out.Transform = GetActorTransform();
+	Out.Paint = Look.Paint;
+	Out.Fender = Look.Fender;
+	Out.Plate = Look.Plate;
+	Out.Owner = OwnerKind;
+	Out.Fuel = Fuel;
+	Out.Health = Health / 100.f;
+	Out.EngineHealth = EngineHealth;
+	Out.Dirt = Dirt;
+	Out.Seed = Look.Seed;
+	Out.FlatTyres = Condition.Flat;
+	Out.Glass = Condition.Glass;
+	Out.MissingParts = static_cast<int32>(Condition.Missing);
+	Out.bLocked = Condition.Has(BCVehicleFlag::Locked);
+	Out.bKeys = Condition.Has(BCVehicleFlag::Keys) || Condition.Has(BCVehicleFlag::HotWired);
+	Out.bStolen = Condition.Has(BCVehicleFlag::Stolen);
+}
+
+void ABCVehicle::ChooseLook(FName Model, int32 Seed, FColor Paint, const FString& Plate)
+{
+	const FBCVehicleSpec& Spec = FBCVehicleSpec::Find(Model);
+	if (!Model.IsNone() && Spec.Id != Model)
+	{
+		UE_LOG(LogBCVehicles, Warning, TEXT("No vehicle model '%s': using %s"), *Model.ToString(), *Spec.Id.ToString());
+	}
+	Look.Model = Spec.Id;
+	Look.Seed = Seed;
+	Look.Paint = Paint.A > 0 ? Paint : Spec.Paints[Seed % Spec.Paints.Num()];
+	Look.Paint.A = 255;
+	Look.Fender = Spec.Fender.A > 0 ? Spec.Fender : Look.Paint;
+	if (Plate.IsEmpty())
+	{
+		const IBCLawInterface* Law = IBCLawInterface::Get(this);
+		Look.Plate = Spec.bPolice ? FString::Printf(TEXT("PD %03d"), Seed % 1000) : MakePlate(Law ? Law->GetRegion(GetActorLocation()) : FName(TEXT("texas")), Seed);
+	}
+	else
+	{
+		Look.Plate = Plate.Left(12);
+	}
+	Seats.SetNum(Spec.Seats.Num());
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Look, this);
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Seats, this);
+}
+
+void ABCVehicle::ApplyModel()
+{
+	const FBCVehicleSpec& Spec = GetSpec();
+	if (BuiltModel != Spec.Id)
+	{
+		const EBCVehicleMode Before = Mode;
+		SetMode(EBCVehicleMode::Frozen);
+		BuiltModel = Spec.Id;
+		Hull->SetBoxes(Spec.Chassis, Spec.Cabin);
+		ShellLow->SetBoxExtent(Spec.Chassis.GetExtent());
+		ShellLow->SetRelativeLocation(Spec.Chassis.GetCenter());
+		ShellCabin->SetBoxExtent(Spec.Cabin.GetExtent());
+		ShellCabin->SetRelativeLocation(Spec.Cabin.GetCenter());
+		Movement->Configure(Spec);
+		Visuals->Build();
+		bModelReady = true;
+		SetMode(Before);
+	}
+	for (int32 i = 0; i < Spec.NumWheels(); ++i)
+	{
+		Movement->SetFlat(i, ((Condition.Flat >> i) & 1) != 0);
+	}
+	Visuals->Refresh();
+}
+
+const FBCVehicleSpec& ABCVehicle::GetSpec() const
+{
+	return FBCVehicleSpec::Find(Look.Model);
+}
+
+void ABCVehicle::OnRep_Look()
+{
+	if (HasActorBegunPlay())
+	{
+		ApplyModel();
+	}
+}
+
+void ABCVehicle::OnRep_Condition()
+{
+	if (!bModelReady)
+	{
+		return;
+	}
+	for (int32 i = 0; i < GetSpec().NumWheels(); ++i)
+	{
+		Movement->SetFlat(i, ((Condition.Flat >> i) & 1) != 0);
+	}
+	Visuals->ConditionChanged();
+}
+
+void ABCVehicle::OnRep_Holes()
+{
+	if (bModelReady)
+	{
+		Visuals->RefreshHoles();
+	}
+}
+
+void ABCVehicle::OnRep_Dents()
+{
+	if (bModelReady)
+	{
+		Visuals->RefreshDents();
+	}
+}
+
+void ABCVehicle::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!bModelReady)
+	{
+		return;
+	}
+	UpdateMode();
+	if (Mode == EBCVehicleMode::Simulate)
+	{
+		TickSimulate(DeltaSeconds);
+	}
+	else if (Mode == EBCVehicleMode::Follow)
+	{
+		TickFollow(DeltaSeconds);
+	}
+	else
+	{
+		ShownThrottle = 0.f;
+		ShownRpm = Condition.Has(BCVehicleFlag::Engine) ? GetSpec().IdleRpm / GetSpec().MaxRpm : 0.f;
+		ShownSkid = 0.f;
+	}
+
+	if (bErrorShown)
+	{
+		const float Keep = FMath::Exp(-9.f * DeltaSeconds);
+		ErrorOffset *= Keep;
+		ErrorRotation = FQuat::Slerp(FQuat::Identity, ErrorRotation, Keep);
+		if (ErrorOffset.SizeSquared() < 0.05 && ErrorRotation.GetAngle() < 0.001)
+		{
+			ErrorOffset = FVector::ZeroVector;
+			ErrorRotation = FQuat::Identity;
+			bErrorShown = false;
+		}
+		VisualRoot->SetRelativeLocationAndRotation(ErrorOffset, ErrorRotation);
+	}
+
+	if (HasAuthority())
+	{
+		TickSeats();
+		TickServer(DeltaSeconds);
+		TickDormancy(DeltaSeconds);
+	}
+	RecordHistory();
+	Visuals->TickVisuals(DeltaSeconds);
+}
+
+FVector ABCVehicle::GetVelocity() const
+{
+	return Mode == EBCVehicleMode::Simulate ? Hull->GetPhysicsLinearVelocity() : Mode == EBCVehicleMode::Follow ? FollowVelocity : FVector::ZeroVector;
+}
+
+float ABCVehicle::GetForwardSpeed() const
+{
+	return static_cast<float>(FVector::DotProduct(GetVelocity(), GetActorForwardVector()));
+}
+
+const BCVehicles::FSurface& ABCVehicle::GetShownSurface() const
+{
+	return BCVehicles::SurfaceAt(ShownSurface);
+}
+
+float ABCVehicle::TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
+{
+	// Anything that does not know our interface arrives here.
+	FBCDamageInfo Info;
+	Info.Amount = DamageAmount;
+	Info.Instigator = EventInstigator && EventInstigator->GetPawn() ? static_cast<AActor*>(EventInstigator->GetPawn()) : DamageCauser;
+	Info.Kind = EBCDamageKind::Blunt;
+	Info.Location = GetActorLocation();
+	if (DamageEvent.IsOfType(FPointDamageEvent::ClassID))
+	{
+		const FPointDamageEvent& Point = static_cast<const FPointDamageEvent&>(DamageEvent);
+		Info.Kind = EBCDamageKind::Bullet;
+		Info.Location = Point.HitInfo.ImpactPoint;
+		Info.Normal = Point.HitInfo.ImpactNormal;
+		Info.Direction = Point.ShotDirection;
+		Info.Component = Point.HitInfo.GetComponent();
+	}
+	else if (DamageEvent.IsOfType(FRadialDamageEvent::ClassID))
+	{
+		Info.Kind = EBCDamageKind::Explosion;
+		Info.Location = static_cast<const FRadialDamageEvent&>(DamageEvent).Origin;
+	}
+	return ReceiveCombatDamage(Info);
+}
+
+void ABCVehicle::GetReadout(FBCVehicleReadout& Out) const
+{
+	const FBCVehicleSpec& Spec = GetSpec();
+	Out.Model = Look.Model;
+	Out.Name = Spec.Name;
+	Out.Engine = Spec.Engine;
+	Out.Plate = Look.Plate;
+	Out.Surface = GetShownSurface().Name;
+	Out.Speed = GetForwardSpeed();
+	Out.Rpm01 = ShownRpm;
+	Out.Rpm = ShownRpm * Spec.MaxRpm;
+	Out.Load01 = FMath::Abs(ShownThrottle);
+	Out.Gear = ShownGear;
+	Out.Skid = ShownSkid;
+	Out.Fuel = Condition.Fuel / 255.f;
+	Out.Heat = Condition.Heat / 255.f;
+	Out.Health = Condition.Health / 255.f;
+	Out.EngineHealth = Condition.Engine / 255.f;
+	Out.Dirt = Condition.Dirt / 255.f;
+	Out.bEngineOn = Condition.Has(BCVehicleFlag::Engine);
+	Out.bLights = Condition.Has(BCVehicleFlag::Lights);
+	Out.bHorn = Condition.Has(BCVehicleFlag::Horn);
+	Out.bSiren = Condition.Has(BCVehicleFlag::Siren);
+	Out.bBurning = Condition.Has(BCVehicleFlag::Burning);
+	Out.bLocked = Condition.Has(BCVehicleFlag::Locked);
+	Out.bWrecked = IsWrecked();
+}
+
+void ABCVehicle::Announce(const TCHAR* Tag, AActor* Who, AActor* What, FName Name, float Amount) const
+{
+	UBCEventSubsystem* Events = GetWorld() ? GetWorld()->GetSubsystem<UBCEventSubsystem>() : nullptr;
+	if (!Events)
+	{
+		return;
+	}
+	FBCEvent Event;
+	Event.Id = FGameplayTag::RequestGameplayTag(FName(Tag), false);
+	Event.Instigator = Who;
+	Event.Target = What;
+	Event.Position = GetActorLocation();
+	Event.Name = Name;
+	Event.Amount = Amount;
+	if (Event.Id.IsValid())
+	{
+		Events->Broadcast(Event);
+	}
+}

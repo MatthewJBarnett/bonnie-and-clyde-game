@@ -35,6 +35,7 @@ public:
 	void SetFirstPerson(bool bFirstPerson);
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
@@ -56,6 +57,7 @@ private:
 	UPROPERTY(Transient) TArray<TObjectPtr<UMeshComponent>> HeadParts;
 	UPROPERTY(Transient) TObjectPtr<USkeletalMeshComponent> HeadMesh;
 
+	FDelegateHandle GraphicsChanged;
 	TSharedPtr<FStreamableHandle> Loading;
 	FName CastId;
 	FName Outfit;

@@ -372,7 +372,7 @@ q That girl sends me money and I never spend it. You ever tell her, I will deny 
 > moses_tate Moses Tate could dance. You wouldn't think it. All that hush, and those feet.
 ! lore trust:40 | Nobody left that child on my step. I was at the train to go to Chicago with a hat and a ticket. And there was a woman with a baby who had to go somewhere worse. I tore the ticket. I've still got the hat.
 ! stash juke_joint+11,-8 $38 trust:55 | There's a lard can under the back step. Take what you need, but you see where it says LILY? You leave that one be.
-? item saxophone 1 | My horn man lost his in a flood and he's blowing on a length of pipe. It's not the same. It's close, but it's not the same. | Listen at him. That's not music, that's a man getting his arm back.
+? money 14 | My horn man pawned his to bury his father, and he's blowing on a length of pipe. Fourteen dollars gets it out of Sol Adler's window. | Listen at him. That's not music, that's a man getting his arm back.
 
 vesper_tull|Miss Vesper Tull|woman_town|66|f|home:west_dallas:east|revival_tent|pious nosy secretive proud
 @ Tiny, black bombazine, an ear trumpet decorated with ribbon, extremely sharp eyes.

@@ -36,14 +36,14 @@ def streets(net):
         for hz, L, O in ((0, V, Hh), (1, Hh, V)):
             for name, c, a, b, cls in L:
                 cuts = {a, b} | {o[1] for o in O if min(a, b) - 3 <= o[1] <= max(a, b) + 3 and o[2] - 3 <= c <= o[3] + 3}; cuts = sorted(cuts); cuts = [q for i, q in enumerate(cuts) if i == 0 or q - cuts[i - 1] > 4]
-                half = S['main_half'] if cls == 'main' else S['half']
+                half = dict(main=S['main_half'], alley=1.9).get(cls, S['half']); al = cls == 'alley'
                 for u, v in zip(cuts, cuts[1:]):
                     p, q = ((u, c), (v, c)) if hz else ((c, u), (c, v)); w = S['wobble']
                     j = [(o[0] + (w * (2 * num.hash01(int(o[0]), int(o[1]), 5) - 1)), o[1] + w * (2 * num.hash01(int(o[0]), int(o[1]), 6) - 1)) for o in (p, q)]; A, B = (net.node(*o, town=t) for o in j)
                     if A == B: continue
                     mid = [((j[0][0] + j[1][0]) / 2 + w * .8 * (2 * num.hash01(A, B, 7) - 1), (j[0][1] + j[1][1]) / 2 + w * .8 * (2 * num.hash01(A, B, 8) - 1))] if w else []
                     P = num.catmull(np.array([j[0], *mid, j[1]]), 4)
-                    net.edge(A, B, P, name=name, kind='street', surface=S['surface'], half=half, walk=S['walk'], town=t, main=cls == 'main', speed=25)
+                    net.edge(A, B, P, name=name, kind='alley' if al else 'street', surface=S['surface'], half=half, walk=0 if al else S['walk'], town=t, main=cls == 'main', speed=10 if al else 25)
 
 def access(id):
     """Where the road meets a place in the country: beside its ground, on the side its neighbours come from."""
@@ -110,7 +110,7 @@ def build(H, rv, log):
         if not pts: continue
         q = np.vstack(pts); add(net, q, a, b, kind, half, surf, sp)
         for e in net.edges:
-            if e['kind'] != 'street': rasterise(cost, e['pts'], 12, lambda C, d: np.copyto(C, np.where(d < 6, np.minimum(C, .33), C)))
+            if not e.get('town'): rasterise(cost, e['pts'], 12, lambda C, d: np.copyto(C, np.where(d < 6, np.minimum(C, .33), C)))
     for i, n in enumerate(net.nodes):                                     # name the ends that serve a place
         for id, (x, z) in acc.items():
             if np.hypot(n['x'] - x, n['z'] - z) < 14: n.setdefault('place', id)
@@ -124,7 +124,7 @@ def in_town(id):
 
 def add(net, q, a, b, kind, half, surf, sp):
     """Keep only the new parts of a route and join them to what is already there."""
-    exist = [e for e in net.edges]; ok = lambda e: e['kind'] != 'street'; near = np.array([net.nearest(p, ok)[0] if exist else 1e9 for p in q]); free = near > 9; free[0] |= near[0] > 5; runs = []; i = 0
+    exist = [e for e in net.edges]; ok = lambda e: not e.get('town'); near = np.array([net.nearest(p, ok)[0] if exist else 1e9 for p in q]); free = near > 9; free[0] |= near[0] > 5; runs = []; i = 0
     while i < len(q):
         if free[i]:
             j = i
@@ -197,7 +197,7 @@ def elevate(H, net, rail, rv, log):
         if r.get('joins'): m = rail[r['joins']]; k = np.argmin(np.hypot(*(m['pts'] - r['pts'][0]).T)); z = m['z'][k]; ch[q][3][1] = (z, 50.); r['z'] = profile(H, [ch[q]], nr, [(ch[q][1], z, 80.)], 60.)[0]
     cross = []; ch = []
     for ei, e in enumerate(net.edges):
-        pin = {}; P = e['pts']; n = len(P); town = e['kind'] == 'street'
+        pin = {}; P = e['pts']; n = len(P); town = bool(e.get('town'))
         for i, j, rr, lev, hw in crossings_of(P, rv):
             ford = e['kind'] == 'dirt' and hw < 9.5 and not town; top = lev + (.35 if ford else 9.5 if e['name'].endswith('Viaduct') else 5.8 if hw > 12 else 2.3); ex = 14 if e['name'].endswith('Viaduct') else 1; lo, hi = max(0, i - ex), min(n - 1, j + ex); pin.update({k: (top, 8.) for k in range(lo, hi + 1) if 0 < k < n - 1})
             bridges.append(dict(edge=e, i=lo, j=hi, river=rr['id'], hw=hw, level=lev, kind='low' if ford else e['kind']))
@@ -211,7 +211,7 @@ def elevate(H, net, rail, rv, log):
                     if k[c] < 3.2 and not any(abs(o['x'] - P[c, 0]) + abs(o['z'] - P[c, 1]) < 12 for o in cross) and not any(b.get('edge') is e and b['i'] - 2 <= c <= b['j'] + 2 for b in bridges): cross.append(dict(edge=e, k=c, rail=id, q=q, x=float(P[c, 0]), z=float(P[c, 1]))); pin.update({w: (z, 10.) for w in range(max(1, c - 2), min(n - 1, c + 3))})
                     i = j + 1
                 else: i += 1
-        lm = dict(highway=14., road=9., dirt=5., street=16.)[e['kind']]; ch.append((P, e['a'], e['b'], pin, lm, dict(highway=.075, road=.095, dirt=.14, street=.09)[e['kind']]))
+        lm = dict(highway=14., road=9., dirt=5., street=16., alley=8.)[e['kind']]; ch.append((P, e['a'], e['b'], pin, lm, dict(highway=.075, road=.095, dirt=.14, street=.09, alley=.12)[e['kind']]))
     zs = profile(H, ch, len(net.nodes), [], 0)
     for e, z in zip(net.edges, zs): e['pts'] = np.column_stack([e['pts'][:, :2], z])
     for i, n in enumerate(net.nodes): n['y'] = next((float(e['pts'][0, 2] if e['a'] == i else e['pts'][-1, 2]) for e in net.edges if i in (e['a'], e['b'])), 0.)
@@ -227,7 +227,7 @@ def grade(H, net, rail, bridges, rv, log):
     """Cut the lines into the land: embankments, cuttings, shoulders and ditches; open under bridges."""
     levees = []
     for id, rid, a, b, off, top, side in geo.LEVEES:
-        c = next(r for r in rv if r['id'] == rid)['line']; c = c[int(a * len(c)):int(b * len(c))]; nn = num.normals(c) * side; q = c[:, :2] + nn * off; q = gaussian_filter1d(q, 12, axis=0, mode='nearest'); w = np.minimum(1, np.minimum(np.arange(len(q)), np.arange(len(q))[::-1]) / 14); z = c[:, 2] + 2.2 + top * w; levees.append(dict(id=id, pts=np.column_stack([q, z])))
+        c = next(r for r in rv if r['id'] == rid)['line']; c = c[int(a * len(c)):int(b * len(c))]; nn = num.normals(c) * side; q = c[:, :2] + nn * off; q = gaussian_filter1d(q, 12, axis=0, mode='nearest'); w = np.minimum(1, np.minimum(np.arange(len(q)), np.arange(len(q))[::-1]) / 14); z = c[:, 2] + (2.2 + top) * w - 1.5 * (1 - w); levees.append(dict(id=id, pts=np.column_stack([q, z])))
     cutfill(H, [(l['pts'], l['pts'][:, 2:3]) for l in levees], 30, lambda d, v, g: np.maximum(g, v[0] - np.maximum(d - 2.2, 0) / 2.4))
     span = lambda P, runs: np.array([1. if any(i < k < j for i, j in runs) else 0. for k in range(len(P))])
     L = [(r['pts'], np.column_stack([r['z'], span(r['pts'], [(b['i'], b['j']) for b in bridges if b.get('rail') == id])])) for id, r in rail.items()]
@@ -235,7 +235,7 @@ def grade(H, net, rail, bridges, rv, log):
     cutfill(H, L, 26, rf)
     rail_d = np.full((geo.N, geo.N), 1e9, np.float32); [num.stamp(rail_d, np.zeros((0, geo.N, geo.N), np.float32), r['pts'].astype(np.float32), np.zeros((len(r['pts']), 0), np.float32), geo.HALF, 1., 14) for r in rail.values()]
     L = []
-    for e in net.edges: runs = [(b['i'], b['j']) for b in bridges if b.get('edge') is e and b['kind'] != 'low']; P = e['pts']; L.append((P, np.column_stack([P[:, 2], np.full(len(P), e['half'] + e['walk']), np.full(len(P), 0. if e.get('town') and e['walk'] else dict(highway=.62, road=.5, dirt=.26, street=.16)[e['kind']]), span(P, runs)])))
+    for e in net.edges: runs = [(b['i'], b['j']) for b in bridges if b.get('edge') is e and b['kind'] != 'low']; P = e['pts']; L.append((P, np.column_stack([P[:, 2], np.full(len(P), e['half'] + e['walk']), np.full(len(P), 0. if e.get('town') and (e['walk'] or e['kind'] == 'alley') else dict(highway=.62, road=.5, dirt=.26, street=.16)[e['kind']]), span(P, runs)])))
     def of(d, v, g):
         z, half, ditch, br = v; x = d - half; t = z - .16 - .05 * np.clip(d / half, 0, 1) ** 2; dt = z - .16 - ditch * np.exp(-((x - 2.1) / .95) ** 2) - .1 * ss(.3, 1.2, x); t = np.where(x > 0, dt, t); start = np.where(ditch > 0, 3.6, 1.); reach = start + np.clip(np.abs(g - t) * 1.6, 2.5, 19); return np.where(br > .25, g, t + (g - t) * ss(start, reach, x))
     keep = H.copy(); D, T = cutfill(H, L, 32, of); m = rail_d < 2.6; H[m] = keep[m]; return levees, D, T, rail_d

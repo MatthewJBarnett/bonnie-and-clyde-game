@@ -149,6 +149,8 @@ struct FBCWeaponDef
 	/** Centimetres from the grip: X forward, Y right, Z up. */
 	FVector Muzzle = FVector(20.f, 0.f, 6.f);
 	FVector Eject = FVector(3.f, 2.f, 6.f);
+	/** Where the other hand holds a long gun. */
+	FVector LeftHand = FVector(18.f, 0.f, 0.f);
 	/** 0 none, 1 pistol, 2 rifle, 3 shotgun. */
 	int32 Casing = 1;
 

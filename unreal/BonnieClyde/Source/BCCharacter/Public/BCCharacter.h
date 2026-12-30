@@ -7,6 +7,7 @@
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCLawInterface.h"
 #include "BCCharacter.generated.h"
 
 class ABCPlayerController;
@@ -101,7 +102,7 @@ struct FBCDownRep
  * Health and weapons are a component that BCCombat adds; this class shows and moves the person and decides about helping, dying and coming back.
  */
 UCLASS()
-class BCCHARACTER_API ABCCharacter : public ACharacter, public IBCCharacterInterface, public IBCCombatPawnInterface, public IBCAITarget
+class BCCHARACTER_API ABCCharacter : public ACharacter, public IBCCharacterInterface, public IBCCombatPawnInterface, public IBCAITarget, public IBCLawSuspectInterface
 {
 	GENERATED_BODY()
 
@@ -218,6 +219,14 @@ public:
 	virtual bool IsCrouching() const override { return bIsCrouched; }
 	virtual APawn* GetCurrentVehicle() const override { return Cast<APawn>(ActiveSeat.Vehicle); }
 	virtual float GetCastMod(FName Key) const override { return GetStyle().Mod(Key); }
+
+	// ---- IBCLawSuspectInterface
+	virtual FName GetOutlawId() const override { return bPlayerSide ? Look.CastId : NAME_None; }
+	virtual FBCLawLook GetLawLook() const override;
+	virtual FBCLawBody GetLawBody() const override;
+	virtual AActor* GetLawVehicle() const override { return ActiveSeat.Vehicle; }
+	virtual void LeaveVehicleForLaw() override;
+	virtual void OnCustodyChanged(EBCCustody Custody) override;
 
 	// ---- AActor, ACharacter
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;

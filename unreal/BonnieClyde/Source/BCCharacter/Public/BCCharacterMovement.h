@@ -208,7 +208,7 @@ private:
 	ABCCharacter* GetPerson() const;
 	FVector GetFeet() const;
 	/** First thing on the line that a person cannot walk through and that is not a person. */
-	bool TraceSolid(const FVector& Start, const FVector& End, FHitResult& OutHit) const;
+	bool TraceSolid(const FVector& Start, const FVector& End, FHitResult& OutHit, ECollisionChannel Channel = ECC_Pawn) const;
 	bool FitsAt(const FVector& Centre) const;
 	bool FindTraverse(FTraversePlan& Out) const;
 	bool FindCover(FVector& OutNormal, FVector& OutPosition) const;

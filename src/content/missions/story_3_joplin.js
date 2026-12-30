@@ -177,7 +177,7 @@ mission(C,'st_16_thirteenth_of_april','The Thirteenth of April','13 April 1933',
   swap('clyde'),
   st('rescue',{key:'blanche',at:R('joplin_quarry',-30),objective:'Blanche has run straight down the street after her dog. Pull up beside her',music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'getaway'}],say:`buck: There she is! Lord, look at her go! Get in, baby!
    blanche: I've still got my cards. Why have I got my cards?`}),
-  st('lose',{key:'chaser',distance:180,objective:'Lose the pursuit in the hills',spawn:[parked('chaser','hudson_police','joplin_hideout',-40,{driver:'chaser_man'}),ped('chaser_man','deputy',R('joplin_hideout',-42,4),{behavior:'drive',faction:'police'})]}),
+  st('lose',{key:'chaser',distance:180,objective:'Lose the pursuit in the hills',spawn:[parked('chaser','hudson_police','joplin_quarry',-85,{driver:'chaser_man'}),ped('chaser_man','deputy',R('joplin_quarry',-87,4),{behavior:'drive',faction:'police'})]}),
   st('escape',{heatBelow:1,objective:'Get out of Missouri'}),
   use('@wd_jones','Dig out the bullet','Stop by the cave. W.D. is bleeding',{hold:4,music:'sorrow',spawn:[prop('lamp','barrel',F('ozark_mine_cave',3,3))],teleport:'ozark_mine_cave',say:`wd_jones: Is it bad?
    bonnie: It went clean through. It was in too much of a hurry to stay.

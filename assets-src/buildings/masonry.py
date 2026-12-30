@@ -15,7 +15,7 @@ def stones(p, rects, mat, depth=.02, out=0., nu=4, nv=3, arris=.004, rough=.0012
     q = p.r; F, per, n = _front(nu, nv); w = r[:, 1] - r[:, 0]; h = r[:, 3] - r[:, 2]; ar = np.minimum(arris * (.7 + .9 * q.random(k)), np.minimum(w, h) * .3)
     tu = np.linspace(0, 1, nu); tv = np.linspace(0, 1, nv); gx = r[:, :1] + ar[:, None] + tu[None] * (w - 2 * ar)[:, None]; gz = r[:, 2:3] + ar[:, None] + tv[None] * (h - 2 * ar)[:, None]
     X = np.repeat(gx[:, None, :], nv, 1).reshape(k, -1); Z = np.repeat(gz[:, :, None], nu, 2).reshape(k, -1); u = X - (r[:, 0] + w / 2)[:, None]; v = Z - (r[:, 2] + h / 2)[:, None]
-    pr = q.normal(0, tilt, k) * .5 if proud is None else proud; Y = -out - pr[:, None] + u * (q.normal(0, tilt, k) / np.maximum(w, .05))[:, None] + v * (q.normal(0, tilt, k) / np.maximum(h, .05))[:, None] + q.normal(0, rough, (k, nu * nv))
+    pr = q.normal(0, tilt, k) * .5 if proud is None else proud; Y = -out - pr[:, None] + u * (q.normal(0, tilt, k) / np.maximum(w, .05))[:, None] + v * (q.normal(0, tilt, k) / np.maximum(h, .05))[:, None] + q.normal(0, rough, (k, nu * nv)); Y = np.minimum(Y, -out + .0035)
     if pillow: Y -= pillow * ((1 - (2 * u / w[:, None]) ** 2) * (1 - (2 * v / h[:, None]) ** 2)) * (.6 + .8 * q.random((k, 1)))
     inner = np.setdiff1d(np.arange(nu * nv), per); jx = q.normal(0, rough * 1.3, (k, n)); jz = q.normal(0, rough * 1.3, (k, n)); X[:, per] += jx * .6; Z[:, per] += jz * .6
     ch = (q.random((k, n)) < .10 * chip) * q.uniform(.3, 1.6, (k, n)) * ar[:, None] * 2.2                 # knocked-off arrises
@@ -49,6 +49,7 @@ def _arch_cut(rects, h, ring):
     out = []
     for a, b, c, d in rects:
         zm = c; R = h.R + ring
+        if d <= h.z1 + 1e-6 and (b <= h.x0 or a >= h.x1): out.append((a, b, c, d)); continue
         if d <= h.z1 + 1e-6 and not (b <= h.x0 or a >= h.x1): 
             if d <= h.z0 + 1e-6: out.append((a, b, c, d)); continue
             if h.x0 - a > .03: out.append((a, h.x0, c, d))
@@ -95,7 +96,7 @@ def grime_fn(holes=(), base=True, top=None, k=1.):
         return np.clip(g * k, 0, 1)
     return f
 JT = .0085                                                    # joint
-def brick_field(p, x0, x1, z0, z1, holes=(), bond='common', pockets=(True, True), out=0., fine=True, slot='brick_red', top=None, base=True, soldier=(), joint=JT, back=True, reveal=.105, mort=.007, wall=.29, sail=()):
+def brick_field(p, x0, x1, z0, z1, holes=(), bond='common', pockets=(True, True), out=0., fine=True, slot='brick_red', top=None, base=True, soldier=(), joint=JT, back=True, reveal=.105, mort=.0095, wall=.29, sail=()):
     """soldier: list of z where a band of standing bricks (3 courses high) runs. sail: (z0,z1,out) courses stepped forward."""
     R = course_rects(x0, x1, z0, z1, bond, pockets); g = grime_fn(holes, base and z0 == 0, top)
     for s in soldier: R = [a for a in R if not (a[2] >= s - 1e-6 and a[3] <= s + 3 * C_ + 1e-6)]; w = U_ / 3; n = round((x1 - x0) / w); R += [(x0 + i * w, x0 + (i + 1) * w, s, s + 3 * C_) for i in range(n)]
@@ -130,7 +131,12 @@ def mortar(p, x0, x1, z0, z1, holes, out, g, back=True, reveal=.105, slot='brick
             for i in range(n):
                 t0, t1 = i / n, (i + 1) / n; k = len(V); V += [(a, -out, za0 + (za1 - za0) * t0), (b, -out, zb0 + (zb1 - zb0) * t0), (b, -out, zb0 + (zb1 - zb0) * t1), (a, -out, za0 + (za1 - za0) * t1)]; F.append([k, k + 1, k + 2, k + 3])
             k = len(V2); V2 += [(b, wall, zb0), (a, wall, za0), (a, wall, za1), (b, wall, zb1)]; F2.append([k, k + 1, k + 2, k + 3])
-    if mslot: _bg(p, V, F, mslot, g)
+    if mslot:
+        V = A(V); lo, hi = V[:, 0] == x0, V[:, 0] == x1; V[lo, 0] += .009; V[hi, 0] -= .009
+        if not rslot:
+            for h in holes:
+                m = (V[:, 2] > h.z0 - .001) & (V[:, 2] < h.z1 + .001); V[m & (np.abs(V[:, 0] - h.x0) < 1e-6), 0] -= .007; V[m & (np.abs(V[:, 0] - h.x1) < 1e-6), 0] += .007
+        _bg(p, V, F, mslot, g)
     if back:
         _bg(p, V2, F2, inner, None, 1.); k = [(x0, -out, z1), (x1, -out, z1), (x1, wall, z1), (x0, wall, z1)]; _bg(p, k, [[0, 1, 2, 3]], mslot or inner, None); k = [(x0, -out, z0), (x0, wall, z0), (x1, wall, z0), (x1, -out, z0)]; _bg(p, k, [[0, 1, 2, 3]], mslot or inner, None)
         for x, s in ((x0, 1), (x1, -1)): x = x + s * .014; k = [(x, -out, z0), (x, wall, z0), (x, wall, z1), (x, -out, z1)][::-s]; _bg(p, k, [[0, 1, 2, 3]], mslot or inner, None)
@@ -143,7 +149,7 @@ def _reveal(p, h, out, reveal, wall, slot, inner):
     for x, s in ((h.x0, 1), (h.x1, -1)):                                  # local x -> +-y, local y(out) -> normal towards the opening
         R = A([[0, -s, 0], [s, 0, 0], [0, 0, 1.]]) if s > 0 else A([[0, 1., 0], [-1., 0, 0], [0, 0, 1.]])
         rr = [((a, b, c, d) if s > 0 else (-b, -a, c, d)) for a, b, c, d in r]; Mm = np.tile(np.c_[R, [x, 0, 0]], (n, 1, 1)); stones(p, rr, slot, out=0., depth=.02, nu=2, nv=2, M_=Mm, tilt=.003)
-        xx = x - s * .007; q = [(xx, -out, h.z0), (xx, wall, h.z0), (xx, wall, h.z1), (xx, -out, h.z1)]; _bg(p, q if s < 0 else q[::-1], [[0, 1, 2, 3]], 'mortar', None)
+        xx = x - s * .007; y_ = -out + .012; q = [(xx, y_, h.z0), (xx, wall, h.z0), (xx, wall, h.z1), (xx, y_, h.z1)]; _bg(p, q if s < 0 else q[::-1], [[0, 1, 2, 3]], 'mortar', None)
     _soffit(p, h, out, wall, 'mortar' if h.arch else 'stone')
 def _soffit(p, h, out, wall, slot, inner='plaster'):
     xs = np.linspace(h.x0, h.x1, 25 if h.arch else 2); z = h.soffit(xs); z[0] = z[-1] = h.z1; V = []; F = []
@@ -163,9 +169,11 @@ def filler(p, kind, z0, z1, bond='common', slot='brick_red', out=0., top=None):
         elif kind in ('end', 'corner'): F.append((j if kind == 'corner' else 0., q - j, *z)); S.append((-q + j, -j, *z))
         elif kind == 'end_r': F.append((-q + j, 0., *z))
     kw = dict(nu=3, nv=3, rough=.0007, tilt=.004, grime=g, arris=.0038); stones(p, F, slot, out=out, depth=.02, **kw)
+    y = -out + .0095; e = .012; _bg(p, [(-e if kind != 'corner' else .009, y, z0), (e, y, z0), (e, y, z1), (-e if kind != 'corner' else .009, y, z1)], [[0, 1, 2, 3]], 'mortar', g)
     if kind == 'corner':
+        x = .0095 - out; _bg(p, [(x, e, z0), (x, .009, z0), (x, .009, z1), (x, e, z1)], [[0, 1, 2, 3]], 'mortar', g)
         R = A([[0, 1., 0], [-1., 0, 0], [0, 0, 1.]]); stones(p, S, slot, out=out, depth=.02, M_=np.tile(np.c_[R, [0, 0, 0]], (len(S), 1, 1)), **{**kw, 'grime': None})
-def rubble(p, x0, x1, z0, z1, holes=(), size=.3, slot='fieldstone', mslot='mortar', out=.0, seed='rub', joint=.016, periodic=True, wall=.29, top=None):
+def rubble(p, x0, x1, z0, z1, holes=(), size=.36, slot='fieldstone', mslot='mortar', out=.0, seed='rub', joint=.016, periodic=True, wall=.29, top=None):
     """Fieldstone: relaxed random cells, periodic in x so bays interlock. Stones reach over the bay edge."""
     from scipy.spatial import Voronoi
     q = rng(seed); W = x1 - x0; H = z1 - z0; n = int(W * H / (size * size * .62)); P = np.c_[q.random(n) * W + x0, q.random(n) * H + z0]
@@ -187,7 +195,7 @@ def rubble(p, x0, x1, z0, z1, holes=(), size=.3, slot='fieldstone', mslot='morta
         poly = vo.vertices[rg] / s; a = np.arctan2(*(poly - poly.mean(0)).T[::-1]); poly = poly[np.argsort(a)]; polys = [poly]
         for h in holes: polys = [b for a in polys for b in _clip_out(a, h)]
         for pl in polys: _stone(p, pl, q, joint, slot, out, g)
-    mortar(p, x0, x1, z0, z1, holes, out - .012, g, slot=slot, wall=wall, mslot=mslot, rslot='stone')
+    mortar(p, x0, x1, z0, z1, holes, out - .002, g, slot=slot, wall=wall, mslot=mslot, rslot='stone')
 def _clip(poly, a, b, c):
     """Keeps a*x + b*z <= c."""
     o = []; d = poly @ (a, b) - c
@@ -212,7 +220,7 @@ def _stone(p, poly, q, joint, slot, out, g):
     c = poly.mean(0); n = 28; a = np.linspace(0, 2 * np.pi, n, endpoint=False); d = np.stack([np.cos(a), np.sin(a)], 1); e = np.roll(poly, -1, 0) - poly; nr = np.stack([e[:, 1], -e[:, 0]], 1); ln = np.linalg.norm(nr, axis=1); ok = ln > 1e-5; nr = nr[ok] / ln[ok][:, None]; w = np.sum(nr * (poly[ok] - c), 1) - joint / 2
     if (w <= .012).any(): w = np.maximum(w, .012)
     dn = d @ nr.T; t = np.where(dn > 1e-4, w[None] / np.maximum(dn, 1e-4), 9e9); s = -np.log(np.exp(-t / t.min(1)[:, None] * 26).sum(1)) / 26 * t.min(1); s = s * (1 + .02 * np.sin(3 * a + q.random() * 6) + q.normal(0, .010, n)); s = np.maximum(s, .01)
-    pr = q.uniform(-.004, .020); tl = q.normal(0, .06, 2); f = lambda k: (q.normal(0, .0028, n)); rings = [(1., .03, 0.), (1., -.004, .3), (.93, .010, 1), (.72, .017, 1), (.4, .022, 1.), (.02, .023, 1.)]; V = []; C = []; i0 = q.random()
+    pr = q.uniform(.004, .022); tl = q.normal(0, .06, 2); f = lambda k: (q.normal(0, .0028, n)); rings = [(1., .03, 0.), (1., -.004, .3), (.955, .012, 1), (.80, .017, 1), (.45, .019, 1.), (.02, .020, 1.)]; V = []; C = []; i0 = q.random()
     for k, y, o in rings:
         xz = c + d * (s * k)[:, None]; yy = -out - (y if y < .03 else 0) * 1. - pr * o - ((xz - c) @ tl) * o + f(k) * o; yy = yy if y < .03 else np.full(n, .03); V.append(np.stack([xz[:, 0], yy, xz[:, 1]], 1)); C.append(np.stack([np.full(n, i0), np.full(n, .15 if o < .2 else 1.), g(xz[:, 0], xz[:, 1]), np.zeros(n)], 1))
     V = A(V); V = np.concatenate([V, V[:, :1]], 1); C = A(C); C = np.concatenate([C, C[:, :1]], 1); T = M[slot]['tile']; uv = V[..., [0, 2]] / T; uv[..., 0] += V[..., 1] / T; p.grid(V.transpose(1, 0, 2), slot, uv=(uv + q.random(2)).transpose(1, 0, 2), col=C.transpose(1, 0, 2), flip=False)

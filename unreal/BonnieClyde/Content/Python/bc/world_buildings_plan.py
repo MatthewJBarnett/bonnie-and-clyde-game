@@ -36,7 +36,7 @@ class PlanError(Exception):
 
 
 def snap(v):
-    return round(v / STEP) * STEP
+    return math.floor(v / STEP + 0.5) * STEP
 
 
 class Room:
@@ -141,8 +141,9 @@ def stair_entry(room, lo, hi, axis):
     return (lo, hi) if hi - lo > 0.95 else None
 
 
-WIDTH = dict(inner=0.9, wide=1.4, front=1.0, double=1.8, back=0.95, steel=1.0, cell=0.9, vault=1.2, swing=0.95, garage=3.0, barn=3.2, hatch=0.9, hidden=0.8, arch=1.6, dock=2.6)
-HEIGHT = dict(front=2.2, double=2.4, garage=2.9, barn=3.2, arch=2.4, dock=2.8)
+# Outside doors have the sizes of the kit's openings d1, d2 and g1.
+WIDTH = dict(inner=0.9, wide=1.4, front=1.04, double=1.667, back=1.04, steel=1.0, cell=0.9, vault=1.2, swing=0.95, garage=2.29, barn=2.29, dock=2.29, hidden=0.8, arch=1.6)
+HEIGHT = dict(front=2.2, back=2.2, double=2.4, garage=2.4, barn=2.4, arch=2.4, dock=2.4)
 
 
 def _place(plan, level, a, b, wall, kind, taken, at=None, **more):
@@ -171,7 +172,8 @@ def _place(plan, level, a, b, wall, kind, taken, at=None, **more):
     if b is None:
         # Outside doors stand in the middle of a kit bay.
         side = more['side']
-        inside = [u for s, u, half in bays(plan) if s == side and not half and u - w / 2 > lo - 0.01 and u + w / 2 < hi + 0.01]
+        whole = [u for s, u, half in bays(plan) if s == side and not half] or [u for s, u, half in bays(plan) if s == side]
+        inside = [u for u in whole if u - w / 2 > lo - 0.01 and u + w / 2 < hi + 0.01]
         tries = sorted(inside, key=lambda u: abs(u - (lo + (hi - lo) * (0.5 if at is None else at))))
     used = taken.setdefault((level, axis, round(c, 2)), [])
     for u in tries:

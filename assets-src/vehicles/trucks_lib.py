@@ -443,7 +443,7 @@ def rivets(pts, normal, st='paint', r=.009):
     return p
 
 # ---------- images for lettering and plates ----------
-FONTS = dict(serif='liberation/LiberationSerif-Bold.ttf', sans='liberation/LiberationSans-Bold.ttf', ital='liberation/LiberationSerif-BoldItalic.ttf', narrow='liberation/LiberationSansNarrow-Bold.ttf', slab='crosextra/Caladea-Bold.ttf', slabi='crosextra/Caladea-BoldItalic.ttf')
+FONTS = dict(serif='liberation/LiberationSerif-Bold.ttf', sans='liberation/LiberationSans-Bold.ttf', ital='liberation/LiberationSerif-BoldItalic.ttf', narrow='liberation/LiberationSans-Bold.ttf', slab='crosextra/Caladea-Bold.ttf', slabi='crosextra/Caladea-BoldItalic.ttf')
 def picture(name, w, h, draw, bg=(0, 0, 0, 0), wear=.25, seed=3):
     """Paints lettering at 3x and scales it down. Brush edges, craquelure, scuffs and road dust make it read as old sign paint."""
     from PIL import Image, ImageDraw, ImageFilter
@@ -460,6 +460,7 @@ def picture(name, w, h, draw, bg=(0, 0, 0, 0), wear=.25, seed=3):
 def text(d, F, s, cx, cy, size, col, fam='slab', b=True, i=False, K=3, shadow=None, sp=0, arc=0, sq=1., outline=None):
     """Sign-painter lettering centred at (cx, cy) in the picture's nominal pixels: squash, letter spacing, arch, block shade, outline."""
     from PIL import Image, ImageDraw, ImageFont
+    sq *= .74 if fam == 'narrow' else 1
     f = ImageFont.truetype('/usr/share/fonts/truetype/' + FONTS['ital' if i and fam == 'serif' else fam], int(size * K)); W = [f.getlength(c) * sq + sp * K for c in s]; T = sum(W) - sp * K; x = cx * K - T / 2; P = int(size * K * .35)
     for pas in ((0, 1) if shadow else (1,)):
         x = cx * K - T / 2
@@ -482,7 +483,7 @@ def plate_image(txt, state='TEXAS', yr='33', bg=(24, 25, 28, 255), fg=(222, 205,
     picture('plate', 512, 248, dr, bg=bg, wear=.30)
 
 # ---------- assembly, bake, LODs, export ----------
-def reset(paint): kit.reset(); PARTS.clear(); PIV.clear(); PAR.clear(); EMPTY.clear(); WHEELS.clear(); TM.OUT.clear(); TM.PAINT[0] = paint
+def reset(paint): kit.reset(); _LET.clear(); PARTS.clear(); PIV.clear(); PAR.clear(); EMPTY.clear(); WHEELS.clear(); TM.OUT.clear(); TM.PAINT[0] = paint
 def arrays(p):
     me = p.me; me.calc_loop_triangles(); n = len(me.vertices); co = np.empty(n * 3); me.vertices.foreach_get('co', co); T = len(me.loop_triangles); tv = np.empty(T * 3, int); tl = np.empty(T * 3, int); mi = np.empty(T, int); me.loop_triangles.foreach_get('vertices', tv); me.loop_triangles.foreach_get('loops', tl); me.loop_triangles.foreach_get('material_index', mi)
     uv = np.zeros((T * 3, 2)); L = me.uv_layers.active

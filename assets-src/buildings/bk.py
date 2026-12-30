@@ -18,7 +18,7 @@ mat('brick_red', 'brick', .8, palette=['b06a52', 'a15d48', 'b67459', '945444', '
 mat('brick_brown', 'brick', .8, palette=['946e58', '81594a', '9f7760', '725247', 'a98568', '8b6250', '654c43', '976a55'], group='brick')
 mat('brick_buff', 'brick', .8, palette=['d3b685', 'c5a574', 'dcc497', 'b89562', 'cfae80', 'e0cba2', 'a98658', 'c9ac7c'], group='brick')
 mat('brick_white', 'paintmetal', .8, tint='ded8c9', var=.05, rough=1.5, group='brick', chip='8a5140')
-mat('mortar', 'mortar', .8, var=0.); mat('stone', 'limestone', 1.6, var=.16); mat('stone_dark', 'limestone', 1.6, tint_all='a48f78', var=.2)
+mat('mortar', 'mortar', .8, var=0., tint_all='d2c4ae'); mat('stone', 'limestone', 1.6, var=.16); mat('stone_dark', 'limestone', 1.6, tint_all='a48f78', var=.2)
 mat('fieldstone', 'fieldstone', 1.2, palette=['c9bfae', 'a8a296', 'd6c3a2', 'b69a7c', '9a948c', 'cbbda6', 'bfae92', 'a58d74'])
 mat('terracotta', 'terracotta', 1.2, var=.08); mat('concrete', 'concrete', 2., var=.1)
 mat('trim', 'paintwood_new', 1.2, tint='e4dcc8', var=.05, group='paint'); mat('siding', 'paintwood', 1.2, tint='e6e1d2', var=.08, group='paint'); mat('door_paint', 'paintwood_new', 1.2, tint='3d4a3a', var=.05, group='paint')
@@ -250,3 +250,14 @@ def write_glb(p, path):
     js = dict(asset=dict(version='2.0', generator='bonnie-clyde building kit'), scene=0, scenes=[dict(nodes=list(range(len(nodes))))], nodes=nodes, meshes=meshes, materials=[md(m) for m in mats], accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(buf))]); j = json.dumps(js, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); buf += b'\0' * (-len(buf) % 4)
     os.makedirs(os.path.dirname(path), exist_ok=True); open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(buf)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(buf), 0x004E4942) + bytes(buf))
 def s_order(p): return ['body'] + [n for n in p.nodes if n != 'body']
+
+# ---------------------------------------------------------------- registry
+REG = {}
+def piece(name, *tags, notes='', **kw):
+    """Registers a builder. Several names with arguments: piece('a', ...)(f) or loops."""
+    def d(f): REG[name] = (f, list(tags), notes, kw); return f
+    return d
+_C = {}
+def get(name):
+    if name not in _C: f, tags, notes, kw = REG[name]; p = Piece(name, tags, notes); f(p, **kw); _C[name] = p
+    return _C[name]

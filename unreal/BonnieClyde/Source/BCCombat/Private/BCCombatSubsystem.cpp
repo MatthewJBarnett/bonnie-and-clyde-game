@@ -3,6 +3,7 @@
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
 #include "BCAbilitySystemComponent.h"
+#include "BCCollision.h"
 #include "BCCombatComponent.h"
 #include "BCCombatWorldComponent.h"
 #include "CollisionQueryParams.h"
@@ -362,6 +363,15 @@ bool UBCCombatSubsystem::TraceSolid(const FVector& Start, const FVector& End, do
 	Params.bReturnPhysicalMaterial = true;
 	Params.bReturnFaceIndex = true;
 	Params.AddIgnoredActors(Ignore);
+	// People are tested by TracePeople, which can look back in time.
+	for (const TWeakObjectPtr<UBCCombatComponent>& Weak : People)
+	{
+		const AActor* Body = Weak.IsValid() ? Weak->GetOwner() : nullptr;
+		if (Body && FMath::PointDistToSegmentSquared(Body->GetActorLocation(), Start, End) < FMath::Square(400.0))
+		{
+			Params.AddIgnoredActor(Body);
+		}
+	}
 
 	// Cars that have moved since the shooter saw them are tested where they were.
 	struct FMoved
@@ -393,7 +403,7 @@ bool UBCCombatSubsystem::TraceSolid(const FVector& Start, const FVector& End, do
 		}
 	}
 
-	bool bHit = World->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params);
+	bool bHit = World->LineTraceSingleByChannel(Hit, Start, End, BCCollision::Weapon, Params);
 	double Best = bHit ? (Hit.ImpactPoint - Start).Size() : TNumericLimits<double>::Max();
 	PathPoint = bHit ? FVector(Hit.ImpactPoint) : End;
 
@@ -408,7 +418,7 @@ bool UBCCombatSubsystem::TraceSolid(const FVector& Start, const FVector& End, do
 		TInlineComponentArray<UPrimitiveComponent*> Parts(Car.Actor);
 		for (UPrimitiveComponent* Part : Parts)
 		{
-			if (!Part || !Part->IsQueryCollisionEnabled() || Part->GetCollisionResponseToChannel(ECC_Visibility) != ECR_Block)
+			if (!Part || !Part->IsQueryCollisionEnabled() || Part->GetCollisionResponseToChannel(BCCollision::Weapon) != ECR_Block)
 			{
 				continue;
 			}

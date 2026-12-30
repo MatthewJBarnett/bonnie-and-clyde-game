@@ -87,7 +87,7 @@ def settle(L, c, a, w, d):
 
 def fill(L, net):
     cnt = {}
-    for e in sorted([e for e in net.edges if e.get('town')], key=lambda e: (not e.get('main'), e['town'], e['name'], e['pts'][0, 0], e['pts'][0, 1])):
+    for e in sorted([e for e in net.edges if e['kind'] == 'street'], key=lambda e: (not e.get('main'), e['town'], e['name'], e['pts'][0, 0], e['pts'][0, 1])):
         q = e['pts'][:, :2]; T = num.arclen(q)[-1]; u = q[-1] - q[0]; u /= np.linalg.norm(u); n = np.array([-u[1], u[0]]); off = e['half'] + e['walk']; t = e['town']
         for sd in (1., -1.):
             a = np.arctan2(*(-sd * n)[::-1]); s = 2.; rng = np.random.default_rng(int(abs(q[0, 0]) * 7 + abs(q[0, 1]) * 13 + sd * 5 + T * 3))
@@ -110,7 +110,7 @@ def roadside(L, net, log):
     """Something worth a look every couple of hundred metres."""
     big = [np.array([l['x'], l['z']]) for l in L.lots]; n = 0
     for e in net.edges:
-        if e['kind'] == 'street': continue
+        if e.get('town'): continue
         q = e['pts']; s = num.arclen(q); nn = num.normals(q); rng = np.random.default_rng(int(abs(q[0, 0]) * 3 + abs(q[-1, 1]) * 17)); at = rng.uniform(50, 120)
         while at < s[-1] - 30:
             k = int(np.searchsorted(s, at)); x, z = q[k, :2]; ks = RURAL[geo.region(x, z)].split(); kind = ks[int(rng.integers(len(ks)))]; w, d, f = RSIZE.get(kind, (22, 20, 1)); sd = rng.choice([-1., 1.]); at += rng.uniform(90, 170)

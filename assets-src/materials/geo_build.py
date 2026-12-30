@@ -70,7 +70,7 @@ def clapboard():
     W = 2.4; n = 21; it = _rows('clap', W, n, [1, 1, 2], -.004, .0008, .0004); _wood('clap', W, it, .0165, .0008, .00022, .0012, lap=.011, nu=500, nv=24, crack=.35); h = W / n
     nails(W, [(p[0], p[1], .0150) for p in _nail_pts(W, n, .4, [-h / 2 + .024], 'cn', 0)], .0034); return W
 def planks():
-    """Rough upright farm boards seen sideways here; wood.py turns them upright."""
+    """Rough upright farm boards grain along x; turn the UVs for upright boards."""
     W = 2.4; n = 13; it = _rows('pl', W, n, [1, 1, 1, 2], .006, .004, .0012); _wood('pl', W, it, .014, .0030, .00075, .0022, nu=620, nv=60, wane=.0016, warpz=.0022, crack=.8); back(W, -.03); nails(W, _nail_pts(W, n, .8, [-.055, .05], 'pn', .0142), .0042, sink=.0010); return W
 def floorboards():
     W = 2.4; n = 28; it = _rows('fl', W, n, [1, 2, 2], .0012, .0003, .0002, .0008); _wood('fl', W, it, .012, .0007, .00010, .0011, nu=460, nv=20, warpz=.0005, crack=.1); back(W, -.01); return W
@@ -114,8 +114,8 @@ def gravel():
     pts = [(p[0], p[1], p[2] + float(samp(h, np.array(p[0] / W), np.array(p[1] / W))) * .004, *p[3:]) for p in pts]; scatter(W, P, pts, 'sc'); return W
 def gravel_oiled():
     """Road oil on gravel, rolled flat: stones shoulder to shoulder, tops level, binder between."""
-    W = 2.; P = [stone(f'o{i}', f'o{i}', 4, .45, .16, 9) for i in range(10)]; h = noise2('oh', 512, 2.4, 1, 12); h2 = noise2('oh2', 1024, 1.1, 20); ground(W, 1200, lambda u, v: samp(h, u, v) * .0022 + samp(h2, u, v) * .0006 + .0012)
-    pts = _place('oA', W, 15000, (-.0005, .0012), (.0025, .006), 10, 1.5, .25) + _place('oB', W, 6500, (-.002, .0005), (.006, .0115), 10, 1.5, .16); pts = [(p[0], p[1], p[2] + float(samp(h, np.array(p[0] / W), np.array(p[1] / W))) * .0022, *p[3:]) for p in pts]; scatter(W, P, pts, 'sc'); return W
+    W = 2.; P = [stone(f'o{i}', f'o{i}', 4, .45, .16, 9) for i in range(10)]; h = noise2('oh', 512, 2.4, 1, 12); h2 = noise2('oh2', 1024, 1.1, 20); ground(W, 1200, lambda u, v: samp(h, u, v) * .0022 + samp(h2, u, v) * .0006 - .0012)
+    pts = _place('oA', W, 22000, (-.0005, .0012), (.0025, .006), 10, 1.5, .25) + _place('oB', W, 8500, (-.0012, .0008), (.006, .0115), 10, 1.5, .16); pts = [(p[0], p[1], p[2] + float(samp(h, np.array(p[0] / W), np.array(p[1] / W))) * .0022, *p[3:]) for p in pts]; scatter(W, P, pts, 'sc'); return W
 def ballast():
     W = 2.; P = [stone(f'b{i}', f'b{i}', 4, .8, .18, 13) for i in range(12)]; ground(W, 300, lambda u, v: u * 0 - .02); r = rng('bal'); pts = []
     for lay, (n, z) in enumerate(((2600, -.015), (2600, .005), (1500, .022))): pts += [(p[0], p[1], z + p[2], *p[3:]) for p in _place(f'bal{lay}', W, n, (-.006, .006), (.016, .034), 12, 1.2, 1.5)]
@@ -124,7 +124,7 @@ def cobbles():
     """Rounded river stones set in sand."""
     W = 2.4; P = [stone(f'c{i}', f'c{i}', 5, .7, .10, 3) for i in range(10)]; h = noise2('ch', 512, 1.6, 2); ground(W, 1000, lambda u, v: samp(h, u, v) * .003 - .006); r = rng('cob'); n = 24; pts = []
     for j in range(n):
-        for i in range(n): pts.append((((i + .5 * (j % 2) + r.normal(0, .07)) / n % 1) * W, ((j + .5 + r.normal(0, .07)) / n % 1) * W, -.022 + r.normal(0, .003), r.uniform(.046, .060), r.normal(0, .15), r.normal(0, .15), r.uniform(0, 6.28), r.integers(10), r.random()))
+        for i in range(n): pts.append((((i + .5 * (j % 2) + r.normal(0, .07)) / n % 1) * W, ((j + .5 + r.normal(0, .07)) / n % 1) * W, -.022 + r.normal(0, .003), r.uniform(.054, .070), r.normal(0, .15), r.normal(0, .15), r.uniform(0, 6.28), r.integers(10), r.random()))
     pts += _place('cobs', W, 5000, (-.006, -.002), (.002, .007), 10, 1.8); scatter(W, P, pts, 'sc'); return W
 
 def _blade(name, L, w, curve, fold=.25, n=14, part=2, twist=.6):

@@ -324,7 +324,7 @@ def _obj(name, V, N, UV, T, M, mats, C=None):
 def tint(kind, mat, V, N, ao, ed, tone, rt, opt):
     n1, n2 = _noise(V, .22, 3), _noise(V, .05, 5); g = np.clip((1 - ao) ** 1.5 * (1.15 + .3 * n1), 0, 1) * opt.get('grime', 1.); wear = np.clip((1 - ed) * 2.2 - .35, 0, 1) * np.clip(.55 + .35 * n1 + .25 * n2, 0, 1); foot = np.exp(-np.clip(V[:, 2], 0, 9) / .07) * (.5 + .2 * n1) * (1 if opt.get('floor', True) else 0) * opt.get('grime', 1.); up = np.clip(N[:, 2], 0, 1)
     base, wk, vk = dict(wood=(.60, .42, .10), pwood=(.76, .20, .02), metal=(.72, .28, .03), pmetal=(.78, .22, .01), cloth=(.80, .15, .03), leather=(.72, .35, .03), ceramic=(.88, 0, .01), stone=(.85, .08, .02), plain=(.80, .12, .05), print=(.92, 0, .02), decal=(.95, 0, .02)).get(kind, (.8, .1, .03))
-    v = base * (1 + vk * rt + tone) * (1 + .05 * n1 * (kind not in ('print', 'decal'))) + wk * wear * base; c = np.repeat(v[:, None], 3, 1); gd = np.clip(.85 * g + foot, 0, .85); c = c * (1 - gd[:, None] * np.array([.72, .80, .88])); c = c * (1 + rt * vk * .35 * np.array([1, 0, -1.2]))
+    v = base * (1 + vk * rt + tone) * (1 + .05 * n1 * (kind not in ('print', 'decal'))) + wk * wear * base; c = np.repeat(v[:, None], 3, 1); gd = np.clip(.85 * g + foot, 0, .85); c = c * (1 - gd[:, None] * np.array([.72, .80, .88])); c = c * (1 + (rt * vk * .35)[:, None] * np.array([1, 0, -1.2]))
     return np.clip(c, .01, 1).astype(np.float32), wear, np.clip(gd + .25 * up * ao * (.5 + .3 * n1), 0, 1)
 def write_glb(path, name, groups, cols, anch):
     """groups: {node: (pivot, [(mat, V, N, UV, UV1, C, T)])}. Blender axes are turned to glTF (x, z, -y)."""

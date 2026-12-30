@@ -98,6 +98,7 @@ void ABCNPCCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Ride, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, HeldBy, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Identity, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Taken, Params);
 }
 
 void ABCNPCCharacter::BeginPlay()
@@ -164,8 +165,14 @@ void ABCNPCCharacter::SetBehavior(EBCAIBehavior NewBehavior)
 	if (Behavior != NewBehavior)
 	{
 		Behavior = NewBehavior;
+		BehaviorSince = GetWorld()->GetTimeSeconds();
 		MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Behavior, this);
 	}
+}
+
+float ABCNPCCharacter::GetBehaviorAge() const
+{
+	return static_cast<float>(GetWorld()->GetTimeSeconds() - BehaviorSince);
 }
 
 void ABCNPCCharacter::SetAimingPose(bool bInAiming)
@@ -706,7 +713,7 @@ void ABCNPCCharacter::GetActions(const APawn* By, TArray<FName>& OutActions) con
 	}
 	if (Condition == EBCCondition::Dead || Condition == EBCCondition::KnockedOut)
 	{
-		if (!bLooted)
+		if (!(Taken & 2))
 		{
 			OutActions.Add(TEXT("loot"));
 		}
@@ -722,7 +729,7 @@ void ABCNPCCharacter::GetActions(const APawn* By, TArray<FName>& OutActions) con
 	}
 	if (Behavior == EBCAIBehavior::Surrender)
 	{
-		if (!bRobbed)
+		if (!(Taken & 1))
 		{
 			OutActions.Add(TEXT("rob"));
 		}
@@ -734,11 +741,17 @@ void ABCNPCCharacter::GetActions(const APawn* By, TArray<FName>& OutActions) con
 	if (Behavior != EBCAIBehavior::Combat && Behavior != EBCAIBehavior::Flee && Behavior != EBCAIBehavior::Cower && Behavior != EBCAIBehavior::Phone)
 	{
 		OutActions.Add(TEXT("talk"));
-		if (!bGiven && Identity.Look.ToString().Contains(TEXT("hobo")))
+		if (!(Taken & 4) && Identity.Look.ToString().Contains(TEXT("hobo")))
 		{
 			OutActions.Add(TEXT("give"));
 		}
 	}
+}
+
+void ABCNPCCharacter::MarkTaken(uint8 Bits)
+{
+	Taken |= Bits;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Taken, this);
 }
 
 bool ABCNPCCharacter::DoAction(FName Action, APawn* By)
@@ -767,11 +780,11 @@ bool ABCNPCCharacter::DoAction(FName Action, APawn* By)
 	if (Action == TEXT("rob") || Action == TEXT("loot"))
 	{
 		const bool bLoot = Action == TEXT("loot");
-		if (!(bLoot ? bLooted : bRobbed) && !bRobbed && Player)
+		if (!(Taken & 1) && Player)
 		{
 			Player->AddMoney(Cents);
 		}
-		(bLoot ? bLooted : bRobbed) = true;
+		MarkTaken(bLoot ? 3 : 1);
 		if (bLoot)
 		{
 			IBCCombatantInterface* Mine = GetCombatant();
@@ -785,7 +798,7 @@ bool ABCNPCCharacter::DoAction(FName Action, APawn* By)
 		}
 		else
 		{
-			Say(BCBarks::Pick(EBCBark::Robbed, Identity.Faction, bFemale));
+			Say(BCBarks::Pick(this, TEXT("robbed")));
 			Events->Broadcast(BCAITags::Robbed, By, this, GetActorLocation(), Identity.Id, static_cast<float>(Cents));
 			if (Perception)
 			{
@@ -819,8 +832,8 @@ bool ABCNPCCharacter::DoAction(FName Action, APawn* By)
 	}
 	if (Action == TEXT("give") && Player && Player->AddMoney(-100))
 	{
-		bGiven = true;
-		Say(BCBarks::Pick(EBCBark::Thanks, Identity.Faction, bFemale));
+		MarkTaken(4);
+		Say(BCBarks::Pick(this, TEXT("thanks")));
 		Events->Broadcast(BCAITags::Gift, By, this, GetActorLocation(), Identity.Id, 100.f);
 		if (Brain)
 		{

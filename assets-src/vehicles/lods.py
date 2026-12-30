@@ -46,7 +46,17 @@ def pmap(fn, items, jobs=None):
     """Runs fn over items on several cores (BC_THREADS, else 4), in order. Large results come back through the pipe, which is still far quicker."""
     import multiprocessing as mp; global _FN; _FN = fn; items = list(items); n = min(len(items), jobs or int(os.environ.get('BC_THREADS') or 4) or os.cpu_count())
     if n < 2: return [fn(x) for x in items]
-    with mp.get_context('fork').Pool(n) as p: return p.map(_call, items, chunksize=1)
+    from concurrent.futures import ProcessPoolExecutor; from concurrent.futures.process import BrokenProcessPool
+    try:
+        with ProcessPoolExecutor(n, mp_context=mp.get_context('fork')) as p: return list(p.map(_call, items))
+    except BrokenProcessPool: print('  a helper ran out of memory: going on with one', flush=True); return [fn(x) for x in items]
+def each(names, fn):
+    """One process per car, so that its memory is given back."""
+    import multiprocessing as mp
+    def one(n):
+        try: fn(n)
+        except Exception: import traceback; print('FAILED', n, traceback.format_exc(), flush=True)
+    for n in names: p = mp.get_context('fork').Process(target=one, args=(n,)); p.start(); p.join()
 _FN = None
 def _call(x): return _FN(x)
 def lighten(car, limit, frac=None):
@@ -146,7 +156,7 @@ class Views:
         ax, sg, sc, x, y, w, h = s.v[i]; a, b = ((P[:, 1] - s.lo[1], P[:, 2] - s.lo[2]) if ax == 0 else (P[:, 0] - s.lo[0], P[:, 2] - s.lo[2]) if ax == 1 else (P[:, 1] - s.lo[1], P[:, 0] - s.lo[0])); return x + 6 + a * sc, y + h - 6 - b * sc
     def points(s, i, X, N):
         """Depth picture filled with the nearest known point where nothing is seen."""
-        ax, sg, sc, x, y, w, h = s.v[i]; u, v = s.uv(i, X); c, r = np.clip((u - x).astype(int), 0, w - 1), np.clip((v - y).astype(int), 0, h - 1); k = r * w + c; d = X[:, ax] * sg; o = np.argsort(d); idx = np.full(w * h, -1); idx[k[o]] = o; idx = idx.reshape(h, w)
+        ax, sg, sc, x, y, w, h = s.v[i]; k = N[:, ax] * sg > .05; X, N = X[k], N[k]; u, v = s.uv(i, X); c, r = np.clip((u - x).astype(int), 0, w - 1), np.clip((v - y).astype(int), 0, h - 1); k = r * w + c; d = X[:, ax] * sg; o = np.argsort(d); idx = np.full(w * h, -1); idx[k[o]] = o; idx = idx.reshape(h, w)
         for _ in range(40):
             m = idx < 0
             if not m.any(): break
@@ -184,11 +194,11 @@ def dirt(car, name):
     """Gives every outside surface its place in the five views and paints them."""
     parts = [p for p in car.parts.values() if not p.name.startswith(('UCX', 'interior', 'engine', 'steering'))]; prims = [q for p in parts for q in p.prims if q.mat not in ('UCX', 'glass') and not q.mat.startswith('cabin')]; allp = np.concatenate([q.P for q in prims]); lo, hi = allp.min(0) - .01, allp.max(0) + .01; V = Views(lo, hi); xs, ns = [], []
     for q in prims:
-        a, b, c = (q.P[q.T[:, i]] for i in range(3)); L = np.maximum(np.linalg.norm(b - a, axis=1), np.linalg.norm(c - a, axis=1)); k = np.clip(np.ceil(np.maximum(L, np.linalg.norm(c - b, axis=1)) / .0035).astype(int), 1, 120); nn = q.N[q.T].mean(1)
+        a, b, c = (q.P[q.T[:, i]] for i in range(3)); L = np.maximum(np.linalg.norm(b - a, axis=1), np.linalg.norm(c - a, axis=1)); k = np.clip(np.ceil(np.maximum(L, np.linalg.norm(c - b, axis=1)) / .0045).astype(int), 1, 200); nn = q.N[q.T].mean(1)
         for s in np.unique(k): i = np.nonzero(k == s)[0]; gx, gy = np.meshgrid(np.arange(s), np.arange(s)); f = gx + gy < s; u, v = (gx[f] + 1 / 3) / s, (gy[f] + 1 / 3) / s; xs.append((a[i][:, None] + (b - a)[i][:, None] * u[None, :, None] + (c - a)[i][:, None] * v[None, :, None]).reshape(-1, 3).astype('f4')); ns.append(np.repeat(nn[i], len(u), 0).astype('f4'))
     Xs, Ns = np.concatenate(xs), np.concatenate(ns); im = np.zeros((SIZE, SIZE, 4)); wheels = [p.at for p in parts if p.name.startswith('wheel')]; seed = sum(map(ord, name)) % 997
     def paint(i): P, n, m = V.points(i, Xs, Ns); return places(car, P, n, i, wheels, seed).astype('f4')
-    for (ax, sg, sc, x, y, w, h), r in zip(V.v, pmap(paint, range(5), 3)): im[y:y + h, x:x + w] = r
+    for (ax, sg, sc, x, y, w, h), r in zip(V.v, pmap(paint, range(5), 2)): im[y:y + h, x:x + w] = r
     Image.fromarray((im * 255 + .5).astype('u1'), 'RGBA').save(os.path.join(VEH, name + '_dirt.png'), optimize=False); del Xs, Ns
     for q in prims:
         n = q.N[q.T].mean(1); a = np.abs(n); a[:, 0] *= 1.25; k = np.argmax(a, 1); view = np.where(k == 0, np.where(n[:, 0] >= 0, 0, 1), np.where(k == 1, np.where(n[:, 1] < 0, 2, 3), 4)); down = (k == 2) & (n[:, 2] < 0); view = np.where(down, np.where(q.centres()[:, 0] >= 0, 0, 1), view); key = (q.T * 5 + view[:, None]).ravel(); uk, inv = np.unique(key, return_inverse=True); i, w = uk // 5, uk % 5; q.P, q.N, q.U = q.P[i], q.N[i], q.U[i]; q.T = inv.reshape(-1, 3); uv = np.zeros((len(i), 2))
@@ -208,6 +218,4 @@ def one_car(name):
     for i, (n, small, px) in enumerate(FAR): parts, base = far(car, base, n, small, i); G.write(f'{f}_far{i + 1}.glb', parts, car, mats=dark, shrink=px); rows.append(dict(info, name=f'{name}_far{i + 1}', file=f'vehicles/{name}_far{i + 1}.glb', tris=int(sum(p.tris for p in parts)), nodes=[p.name for p in parts], notes=f'Level {i + 1} for the distance.')); print(f'  far{i + 1}: {sum(p.tris for p in parts):,}, {time.time() - t:.0f}s', flush=True)
     D.catalog(rows, 'catalog_lods.json')
 if __name__ == '__main__':
-    for n in (cars() if sys.argv[1] == 'all' else sys.argv[1].split(',')):
-        try: one_car(n)
-        except Exception: import traceback; print('FAILED', n, traceback.format_exc(), flush=True)
+    each(cars() if sys.argv[1] == 'all' else sys.argv[1].split(','), one_car)

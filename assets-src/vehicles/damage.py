@@ -448,6 +448,4 @@ def state_glb(name, state):
     allm = dict(BL.mats(), decal_boil=dict(bc=os.path.join(TMP, 'T_boil_BC.png'), rough=.88, alpha='MASK')); G.write(o, L, car, mats=allm); return o, ex
 if __name__ == '__main__':
     import lods
-    for n in (lods.cars() if sys.argv[1] == 'all' else sys.argv[1].split(',')):
-        try: one_car(n)
-        except Exception: import traceback; print('FAILED', n, traceback.format_exc(), flush=True)
+    lods.each(lods.cars() if sys.argv[1] == 'all' else sys.argv[1].split(','), one_car)

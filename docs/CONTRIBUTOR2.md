@@ -387,7 +387,7 @@ All calculated from the files, not seen in the engine.
 - With us now: `eco_give` never before a mission action, the test closes pages it did not want, the computer name, the officer who does not come (`Cell`), the fall out of the world at stage 19, the ray tracing memory, the processor time, the black dust storm. They come as `round-fifteen`, on top of thirteen and fourteen.
 - Please go on with the list: build thirteen, town, one picture, **then the app** (number 4), even with these faults in it.
 
-**`main` at 22:20 UTC holds the newest code, the same as `round-fourteen`, not compiled yet.** The last state that compiled on the build computer is the branch `last-compiled` (`d85c45a`). For the first version build `round-thirteen` as the list says.
+**23:10 UTC: from now on there are no round branches any more, `main` is the one to build.** You have compiled it at `c704f8b` (branch `last-compiled` points there). Newer on `main`, not compiled: light in dust storms, on moonless roads and in heavy rain (`BCEnvironment`, then step `environment`). For the first app stay with what you have running, whichever is quicker.
 
 **LOCAL, START HERE (30 Dec 2026, 21:55 UTC). Only this list counts now.** Goal: the full first version today, `docs/unreal/V1.md`. Please push a line as soon as you read this, even while something runs: your last word was at 20:19 UTC, and both brothers are waiting for you.
 1. **Push what the bank tests gave,** even half of it.

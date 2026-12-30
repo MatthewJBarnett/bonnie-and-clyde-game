@@ -59,7 +59,7 @@ Fair play pays less every time, and earns sympathy instead. Nobody is ever rewar
 1. **Written**: all six jobs.
 2. Play Grapevine with two people, then six, and settle how long each part should take. It needs the robbery, police and mission systems in Unreal.
 3. Carry what we learn there into the other five.
-4. Lines for the other eight characters. The dialogue is Clyde's and Bonnie's for now.
+4. Done: anyone can play all six, with more than a hundred lines in the voices of the other eight. `node tools/lint-missions.mjs bk_ --crew=nelson,ma_barker` prints what a crew hears.
 
 ## Grapevine in co-op
 The mission is the same for one to six people. Goals can be met by anyone, so a group splits up by itself:

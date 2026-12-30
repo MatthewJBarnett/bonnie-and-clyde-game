@@ -88,7 +88,7 @@ def door(p, s):
     def one(P): return (dent(P, (x, c[1] + fwd * w * .12, lo[2] + h * .33), (.3, w * .36, h * .23), (-s * .045, 0, .004), sd, .4) + np.outer(crease(P[:, 2], lo[2] + h * .14, h * .06) * ss(np.abs(P[:, 1] - hinge), .1, .4), (-s * .010, 0, 0))) * keep(P)[:, None]
     def two(P):
         d = dent(P, (x, c[1] + fwd * w * .05, lo[2] + h * .30), (.5, w * .62, h * .44), (-s * .125, 0, .012), sd + 1, .30); r = np.hypot((P[:, 1] - c[1]) / w, (P[:, 2] - lo[2] - h * .3) / h); d = d + folds(P, .17, sd + 2) * (.022 * ss(r, .75, .2))[:, None] + folds(P, .07, sd + 3) * (.006 * ss(r, .7, .2))[:, None]
-        z = P[:, 2]; d[:, 0] -= s * .040 * ss(z, belt - .05, hi[2]) * crease(P[:, 1], c[1], w * .6); d[:, 0] += s * .030 * ss(lo[2] + .10 - z, 0, .10) * ss(np.abs(P[:, 1] - hinge), w * .4, w); return d * keep(P)[:, None]
+        z = P[:, 2]; d[:, 0] -= s * .040 * ss(z, belt - .05, hi[2]) * crease(P[:, 1], c[1], w * .6); d[:, 0] += s * .030 * ss(lo[2] + .10 - z, 0, .10) * ss(np.abs(P[:, 1] - hinge), w * .4, w); d = d * keep(P)[:, None]; ax = np.abs(P[:, 0]); stop = abs(x) - .112; nx = np.minimum(ax, np.maximum(ax + s * d[:, 0], stop + .22 * (ax - (abs(x) - .16)))); d[:, 0] = s * (nx - ax); return d
     sc = lambda P: bell(P, (x, c[1] + fwd * w * .08, lo[2] + h * .32), (.4, w * .40, h * .16)) * .7
     return [bend(p, one, p.name + '_d1', .016, lambda P: sc(P) * .8), bend(p, two, p.name + '_d2', .015, sc)]
 
@@ -96,7 +96,7 @@ def hood(ps, name):
     lo, hi = np.min([box(p)[0] for p in ps], 0), np.max([box(p)[1] for p in ps], 0); L = hi[1] - lo[1]; H = hi[2] - lo[2]; t_ = lambda P: np.clip((hi[1] - P[:, 1]) / L, 0, 1)
     def one(P): t = t_(P); z = ss(P[:, 2], lo[2] + H * .3, hi[2]); sx = np.sign(P[:, 0]); d = np.zeros_like(P); d[:, 2] = z * (.026 * crease(t, .62, .35) - .010 * crease(t, .30, .2)); d[:, 0] = sx * (1 - z) * .014 * crease(t, .6, .3); d[:, 1] = .018 * t; return d + folds(P, .20, 41) * (.007 * ss(t, .1, .6))[:, None]
     def two(P):
-        t = t_(P); z = ss(P[:, 2], lo[2] + H * .25, hi[2] - .02); sx = np.sign(P[:, 0]) * ss(np.abs(P[:, 0]), 0, .12); d = np.zeros_like(P); r = crease(t, .52, .5); d[:, 2] = z * .175 * r ** 1.15; d[:, 1] = .125 * t; d[:, 0] = sx * (.055 * crease(t, .55, .4) * (1 - .6 * z))
+        t = t_(P); z = ss(P[:, 2], lo[2] + H * .25, hi[2] - .02); sx = np.sign(P[:, 0]) * ss(np.abs(P[:, 0]), 0, .12); d = np.zeros_like(P); r = crease(t, .52, .5); d[:, 2] = z * (.150 * r + .050 * crease(t, .52, .13) - .030 * crease(t, .28, .16) - .035 * crease(t, .80, .16)); d[:, 1] = .125 * t; d[:, 0] = sx * (.055 * crease(t, .55, .4) * (1 - .6 * z))
         return d + folds(P, .19, 43) * (.030 * ss(t, .05, .7))[:, None] + folds(P, .08, 45) * (.008 * ss(t, .2, .8))[:, None]
     return [bend(p, f, p.name + n, .016, None) for p in ps for f, n in ((one, '_d1'), (two, '_d2'))]
 
@@ -149,7 +149,7 @@ def pane_frame(P):
 def inside(h, p): e = np.roll(h, -1, 0) - h; m = np.stack([-e[:, 1], e[:, 0]], 1); m = m / np.linalg.norm(m, axis=1)[:, None]; return ((p[:, None] - h[None]) * m[None]).sum(2).min(1)  # distance to the edge, positive inside
 def crackle(h, seed, cell):
     """Cracks over a whole pane from one or two blows. Returns lists of (P2, U, T)."""
-    rng = np.random.default_rng(seed); lo, hi = h.min(0), h.max(0); size = hi - lo; out = []; many = 2 if size[0] > .7 else 1
+    rng = np.random.default_rng(seed); lo, hi = h.min(0), h.max(0); size = hi - lo; out = []; many = 1 if size[0] < .7 or seed % 3 == 0 else 2
     for k in range(many):
         c = lo + size * ((.36, .55), (.70, .42))[k] * A([1, 1]) + rng.uniform(-.04, .04, 2); sc = .95 if k == 0 else .7; P, U, T, paths = BL.star(seed + k, cell, cal=.013, reach=.13 * sc, rays=17, rings=4); P = P[:, :2] + c; ok = (inside(h, P) > 0)[T].all(1); out.append((P, U, T[ok]))
         for pt, r, aa in paths:
@@ -282,11 +282,11 @@ def burnt_textures():
             m = k * 2 ** i; u, v = x * m, y * m; a, b = np.floor(u).astype(int), np.floor(v).astype(int); p, q = u - a, v - b; p, q = p * p * (3 - 2 * p), q * q * (3 - 2 * q); T = np.random.default_rng(seed * 31 + i).random((m, m)); g = lambda c, d: T[d % m, c % m]; o = o + ((g(a, b) * (1 - p) + g(a + 1, b) * p) * (1 - q) + (g(a, b + 1) * (1 - p) + g(a + 1, b + 1) * p) * q) * .5 ** i; s += .5 ** i
         return o / s
     big, mid, fine, grit, ash = tile(3, 1), tile(9, 2), tile(40, 3, 4), tile(130, 4, 2), tile(5, 5); L = lambda c, m, d: c * (1 - np.clip(m, 0, 1)[..., None]) + A(d) * np.clip(m, 0, 1)[..., None]
-    c = np.ones((N, N, 3)) * A([.205, .098, .052]) * (.55 + .9 * mid)[..., None]; c = L(c, ss(fine * .6 + big * .4, .52, .68), (.275, .150, .080)); c = L(c, ss(big * .6 + mid * .4, .54, .44) * .85, (.066, .052, .046)); c = L(c, ss(ash * .55 + fine * .45, .56, .72) * .75, (.35, .325, .30)); blist = ss(tile(6, 9) * .5 + fine * .5, .62, .66); c = L(c, blist * .9, (.022, .021, .021)); c = c * (.75 + .5 * grit)[..., None]
+    c = np.ones((N, N, 3)) * A([.088, .064, .050]) * (.55 + .9 * mid)[..., None]; c = L(c, ss(fine * .5 + big * .5, .50, .66) * .85, (.185, .088, .042)); c = L(c, ss(grit * .3 + mid * .3 + ash * .4, .56, .66) * .6, (.24, .125, .060)); c = L(c, ss(big * .55 + fine * .45, .49, .38) * .85, (.030, .026, .025)); c = L(c, ss(ash * .45 + fine * .55, .57, .70) * .55, (.27, .245, .215)); blist = ss(tile(6, 9) * .5 + fine * .5, .62, .66); c = L(c, blist * .9, (.022, .021, .021)); c = c * (.75 + .5 * grit)[..., None]
     h = .5 * fine + .35 * grit + .8 * blist; r = .82 + .12 * fine - .15 * blist; ao = 1 - .3 * ss(fine, .5, .3)
     d = np.ones((N, N, 3)) * A([.020, .018, .017]) * (.6 + .9 * mid)[..., None]; d = L(d, ss(fine * .5 + big * .5, .55, .72) * .8, (.115, .055, .030)); d = L(d, ss(ash * .5 + fine * .5, .60, .75) * .5, (.19, .18, .17)); d = d * (.7 + .6 * grit)[..., None]
     for n, col, hh, rr in (('burnt', c, h, r), ('burnt_dark', d, .6 * fine + .4 * grit, .9 + 0 * r)):
-        k = 9.; gy = (np.roll(hh, -1, 0) - np.roll(hh, 1, 0)) * k; gx = (np.roll(hh, -1, 1) - np.roll(hh, 1, 1)) * k; nn = unit(np.stack([-gx, gy, np.ones_like(gx)], -1)); f = {t: os.path.join(TMP, f'T_{n}_{t}.{e}') for t, e in (('BC', 'jpg'), ('N', 'png'), ('ORM', 'jpg'))}; Image.fromarray((np.clip(np.where(col <= .0031308, col * 12.92, 1.055 * np.maximum(col, 1e-9) ** (1 / 2.4) - .055), 0, 1) * 255).astype('u1')).save(f['BC'], quality=93); Image.fromarray(((nn * .5 + .5) * 255).astype('u1')).save(f['N']); Image.fromarray((np.stack([ao, np.clip(rr, 0, 1), 0 * ao + .12], -1) * 255).astype('u1')).save(f['ORM'], quality=92); out[n] = dict(bc=f['BC'], n=f['N'], orm=f['ORM'])
+        k = 2.6; gy = (np.roll(hh, -1, 0) - np.roll(hh, 1, 0)) * k; gx = (np.roll(hh, -1, 1) - np.roll(hh, 1, 1)) * k; nn = unit(np.stack([-gx, gy, np.ones_like(gx)], -1)); f = {t: os.path.join(TMP, f'T_{n}_{t}.{e}') for t, e in (('BC', 'jpg'), ('N', 'png'), ('ORM', 'jpg'))}; Image.fromarray((np.clip(np.where(col <= .0031308, col * 12.92, 1.055 * np.maximum(col, 1e-9) ** (1 / 2.4) - .055), 0, 1) * 255).astype('u1')).save(f['BC'], quality=93); Image.fromarray(((nn * .5 + .5) * 255).astype('u1')).save(f['N']); Image.fromarray((np.stack([ao, np.clip(rr, 0, 1), 0 * ao + .12], -1) * 255).astype('u1')).save(f['ORM'], quality=92); out[n] = dict(bc=f['BC'], n=f['N'], orm=f['ORM'])
     return out
 def flat_uv(q, size=1.2):
     """New texture positions from the direction a face looks."""
@@ -307,7 +307,7 @@ def springs(seat, rng, wide=.48, bed=.20):
     return out
 def burnt(car, full):
     """car: lite version with interior. The tyres, glass, cloth, leather, wood and the fabric of the roof are gone; the steel is warped and stands on its rims."""
-    rng = np.random.default_rng(7); out = []; R = Ri = None; zroof = max(box(p)[1][2] for p in car.parts.values() if p.prims); warp = lambda P: folds(P, .30, 121) * (.011 * ss(P[:, 2], .45, 1.0))[:, None] + folds(P, .11, 123) * (.003 * ss(P[:, 2], .45, 1.))[:, None] + np.outer(-.045 * ss(P[:, 2], zroof - .5, zroof) * ss(np.abs(P[:, 0]), .75, .1), (0, 0, 1))
+    rng = np.random.default_rng(7); out = []; R = Ri = None; zroof = max(box(p)[1][2] for p in car.parts.values() if p.prims); warp = lambda P: folds(P, .34, 121) * (.017 * ss(P[:, 2], .45, 1.0))[:, None] + folds(P, .11, 123) * (.003 * ss(P[:, 2], .45, 1.))[:, None] + np.outer(-.045 * ss(P[:, 2], zroof - .5, zroof) * ss(np.abs(P[:, 0]), .75, .1), (0, 0, 1))
     wh = {k: p for k, p in car.parts.items() if k.startswith('wheel')}
     for k, p in wh.items():
         L, rad, r, ri, ty, sp = wheel_pieces(p); c = p.at; R, Ri = (r, ri) if R is None else (R, Ri); woody = sum(L[i][1].sum() for i in sp) and any(rad[i][2] > .035 for i in sp); prims = [L[i][0].keep(L[i][1]) for i in range(len(L)) if i not in ty]; t = np.linspace(0, 2 * math.pi, 49)
@@ -327,6 +327,7 @@ def burnt(car, full):
             if soft or (k == 'interior' and q.mat != 'cabin'): 
                 if soft: continue
             if q.mat in ('cabin', 'trim') and lo[2] > zroof - .42 and size[1] > .9 and size[0] > .5: continue      # roof cloth and lining
+            if q.mat in ('cabin', 'trim') and k == 'body' and lo[2] > zroof - .55 and size[0] > .85 and size[1] > .30: continue
             if k.startswith('spare') and q.mat != 'paint' and max(size[1:]) > .55 and m.sum() > 6000: continue       # its tyre
             r = q.keep(m); r.mat = 'burnt_dark' if (q.mat in ('trim', 'cabin') and k in ('body', 'interior', 'engine')) or hi[2] < .5 else 'burnt'; keep.append(r)
         if not keep: continue
@@ -401,6 +402,15 @@ def shoot_holes(parts, n, seed=3):
             for g in H['hole_' + kind].prims: out.append(Prim(g.mat, g.P @ R.T + P0 + nn * .0012, g.N @ R.T, g.U, g.T))
             count += 1
     return Part('holes', prims=join(out))
+def settle(car, L, st):
+    """Lowers a car onto its flat tyres, as its springs do in the game."""
+    c, b = [], []
+    for k in [k for k in car.parts if k.startswith('wheel_')]: v = st.get(k, 0); p = car.parts[k]; w = wheel_pieces(p); R, Ri = (w[2], w[3]) if v else (0, 0); c.append([p.at[0], p.at[1], 1]); b.append((R - Ri - .030) if v == 1 else (R - Ri + .02) if v == 2 else 0)
+    if not any(b): return
+    f = np.linalg.lstsq(A(c), A(b), rcond=None)[0]
+    for p in L:
+        i = [k for k in car.parts if k.startswith('wheel_')].index(p.name) if p.name.startswith('wheel_') else -1
+        for q in p.prims: q.P[:, 2] -= b[i] if i >= 0 else q.P[:, :2] @ f[:2] + f[2]
 def state_glb(name, state):
     """Writes the car in a state as one file, and says how to light it."""
     f = os.path.join(VEH, name); st = STATES[state]
@@ -416,7 +426,7 @@ def state_glb(name, state):
         elif k == 'place': ex.update(place=v, dirt=[f + '_dirt.png'], strength=.8)
         elif v and k in parts and f'{k}_d{v}' in dm.parts: q = dm.parts[f'{k}_d{v}']; q.name, q.parent = k, None; parts[k] = q
     low = [.0]
-    L = [p for p in parts.values() if not p.name.startswith('UCX')]
+    L = [p for p in parts.values() if not p.name.startswith('UCX')]; settle(car, L, st)
     if st.get('holes'): L.append(shoot_holes(L, st['holes']))
     for p in L: p.parent = None
     if st.get('body', 0) in (0,) or True:

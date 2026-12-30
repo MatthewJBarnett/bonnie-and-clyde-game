@@ -45,6 +45,9 @@ original brief; they were added because players would expect them. Each heading 
 29. **Saves, settings, stats**: autosave, slots, *key rebinding, gamepad, subtitles, colour-blind options, achievements, difficulty, cheats*
 30. **Quality**: automated smoke tests, mission validation, *playtest agents, performance budgets, asset licence log*
 
+## G. Multiplayer
+31. **Playing together**: several people on separate computers join one game by code or link; solo play keeps an AI partner. *Drop in and out, revive, shared loot, roles in robberies and chases, host saves, reconnecting*
+
 ## Content rules
 - Real figures appear (Bonnie, Clyde, the gang, Frank Hamer). Officers and civilians who were killed get fictional
   names, and the story shows the cost of the violence.

@@ -56,12 +56,17 @@ Factions: player, gang, civilian, police, ranger, criminal, guard, animal.
 **hud [60]** `toast(text,{icon,time})`, `objective(text)`, `subtitle(speaker,text,dur)`, `prompt(text|null,progress)`, `banner(title,sub,{style})` style: passed failed region chapter, `blip({id,pos|entity,type,color,label,route})->{remove()}`, `timer(seconds|null,label)`, `bar(id,label,0..1|null)`, `menu(def)->Promise`, `dialogBox({speaker,text,options})->Promise<index>`, `fade(to,sec)->Promise`, `letterbox(bool)`, `setVisible(bool)`, `openMap()`, `waypoint`.
 **profile [65]** saves, settings, stats, achievements, difficulty, cheats, gamepad. `save(slot)`, `load(slot)`, `slots()`, `autosave()`, `stat(name,delta)`, `unlock(achId)`, `settings`, `difficulty`.
 
-## Co-op readiness (two players, one is Clyde and one is Bonnie)
-The `multiplayer` system belongs to the second contributor; solo play must be unchanged when it is absent or off. Everyone else only needs to:
-- **player**: provide `setPartnerControl('ai'|'remote')`. In 'remote' do not move or steer the partner; animate its rig from `partner.data.net` `{speed,crouch,aim,aimPitch,air,swim,limp}`. Provide a readable `motion` with the same fields for the active character.
-- **npc, traffic, law, encounters, missions, environment, wildlife**: make spawning and world decisions only when `ctx.sys.multiplayer?.isAuthority !== false`, from one place in your code, so they can be mirrored to a guest later.
-- **hud, profile**: go through one function to pause. It must not set `ctx.paused` when `ctx.sys.multiplayer?.connected`.
-- **all**: never assume the partner is AI-driven; the partner may be another human.
+## Multiplayer (core requirement)
+Several people, each on their own computer, join one game. Solo play must also work, with the computer playing the partner.
+First target: up to 4 players (Clyde, Bonnie, then gang members such as Buck, Blanche or W.D.). **Do not write code that assumes one or two players.**
+The host's game is the authority for the shared world; guests send intentions and mirror results. The `multiplayer` system belongs to the second contributor.
+- **Who is a player**: any living entity with the tag `player`, local or remote. Law, npc, traffic, encounters, wildlife and missions must target, stream around, detect and count all of them, not just `player.entity`. Use `ctx.sys.multiplayer?.players?.() ?? [player.entity, player.partner]`.
+- **player** system: controls the local character only. Provide `setPartnerControl('ai'|'remote')`; in 'remote' do not move or steer that ped, animate its rig from `entity.data.net` `{speed,crouch,aim,aimPitch,air,swim,limp}`. Any gang ped may be remote. Provide a readable `motion` with the same fields for the local character.
+- **Decisions in one place**: spawning, AI choices, loot, heat and mission progress happen only when `ctx.sys.multiplayer?.isAuthority !== false`, from one function in your code, separate from visuals, so results can be sent to guests.
+- **Stable identity**: anything shared needs a serialisable state (id, kind, model or preset, pos, heading, health, key flags). Pass ids, not object references, in new events.
+- **Vehicles**: any seat may hold a human; the driver may be remote.
+- **Missions**: goals can be met by any player unless a stage names a character; a player who is down can be revived by any other; missions fail only when all are down or a failIf says so.
+- **hud, profile**: pause through one function that never sets `ctx.paused` when `ctx.sys.multiplayer?.connected`. Show names, health and map markers for every player. Only the host saves the shared world.
 
 ## Events on ctx.bus
 entity:add entity:remove damage death weapon:fired{ped,weapon,pos,loud} explosion{pos,radius,source} noise{pos,radius} crime{type,pos,severity} heat:changed{heat,prev} heat:cleared player:switched{active} player:down player:respawn{reason}

@@ -496,7 +496,7 @@ void UBCLaneGraphSubsystem::LoadWorldLinks(TArray<FRawRoad>& OutRoads) const
 	{
 		const FBCTown& Town = Towns[TownIndex];
 		const double Block = Town.bCity ? 9000.0 : 7500.0;
-		const double Angle = BCAI::HashRange(FCrc::StrCrc32(*Town.Id.ToString()), 5, -0.35f, 0.35f);
+		const double Angle = BCAI::HashRange(FCrc::StrCrc32(*Town.Id.ToString().ToLower()), 5, -0.35f, 0.35f);
 		const FVector Forward(FMath::Cos(Angle), FMath::Sin(Angle), 0.0);
 		const FVector Right(-Forward.Y, Forward.X, 0.0);
 		const double Reach = Town.Radius * 0.82;

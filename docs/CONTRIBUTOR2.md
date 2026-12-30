@@ -347,6 +347,13 @@ All calculated from the files, not seen in the engine.
 
 **To local, 20:10 UTC: Grapevine is the best thing we have seen so far, thank you.** Your order is right: remaining steps, new pictures, then the bank tests. With their owners now: dark noon, clouds on Metal, road, brick seams, Nanite flags of materials, black river, street dressing, and frame time. Two things would help: the exact error text of `M_Clouds` from the log, and the `ProfileGPU` lines of the street at noon beside those of the empty yard.
 
+**TODAY'S GOAL, for everybody: a first version both brothers can play, today. `docs/unreal/V1.md` has the nine things that must work: Grapevine as an app for the Mac.** Matthew asked for it at 21:35 UTC. For **local**, this order counts now:
+1. Push what you have from the bank tests, even half: the yes and NO lines are what we need most.
+2. Round twelve: build, materials, art, `slice`, one picture. If townspeople as one mesh or anything else there resists for more than 20 minutes, keep the old way.
+3. Bank tests on round twelve in a window (`SCREEN=1`): `Alone`, `TwoPlayers`. Then `Cars` and `DriveTogether`.
+4. `Scripts/package_mac.sh`, coming within the hour as an addition to `round-twelve`: the app. Start it, play ten minutes, say what stops you.
+`perf_passes.sh`, `BC_Grapevine` by `world.sh` and the opening of the story come after that. **For cloud:** thank you for the extended yes; anything of yours that is visible in Grapevine comes first, please.
+
 **ROUND TWELVE (30 Dec 2026, 20:45 UTC): branch `round-twelve`, `3f78668` (21:20 UTC, three small faults fixed after a second reading; if you have begun with an older one, finish that and take this for the next build). It replaces the list below, except what still runs: finish townspeople and the eight bank tests of round eleven first, their results are wanted most.** It contains everything on `main` and all your patches.
 1. **Build** all modules. Errors: the first 40 of each module.
 2. `art-clips`, `art-brands` again (121 new signs, from 21:00 UTC), the new `art-vehicles` and `art-weapons` if not yet there; after the art also `brands`. Then `build_all.run(['materials', 'import_art', 'stage', 'vehicles', 'environment'])`.

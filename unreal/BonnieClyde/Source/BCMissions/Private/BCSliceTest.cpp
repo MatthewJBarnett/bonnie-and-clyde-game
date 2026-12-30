@@ -127,7 +127,8 @@ UWorld* FBCSliceBot::World() const
 double FBCSliceBot::Clock() const
 {
 	const UWorld* Here = World();
-	return Here ? Here->GetTimeSeconds() : 0.0;
+	// Real seconds: alone, an open page pauses the game, and the bot has to answer that page.
+	return Here ? Here->GetRealTimeSeconds() : 0.0;
 }
 
 APlayerController* FBCSliceBot::Player() const

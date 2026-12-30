@@ -8,20 +8,18 @@ Status is one of: not started, in progress (name the branch), on main.
 
 | Area | Files | Lead | Status |
 |---|---|---|---|
-| Core, tools, contracts, integration | `src/core` `src/main.js` `tools` `src/data` | Matthew | on main |
-| Look of the world: render, world, towns, interiors, nature, environment | `src/systems/<id>` | Matthew | not on main yet |
-| People and vehicles: characters (everyone except the playable cast), player, vehicles, traffic, npc, life, physics | `src/systems/<id>` | Matthew | not on main yet |
-| Action: combat, law, economy, missions, encounters | `src/systems/<id>` | Matthew | not on main yet |
-| Presentation: audio, media, hud, profile | `src/systems/<id>` | Matthew | not on main yet |
-| **Co-op, up to six players** | `src/systems/multiplayer` `docs/systems/multiplayer.md` | Contributor 2 | two-player version on main; growing to six |
-| **Playable cast**: models, movement and play styles of the ten characters players can choose | `src/systems/cast` `public/assets/cast` `docs/systems/cast.md` | Contributor 2 | in progress: `contributor2/cast` |
-| Minigames | `src/systems/minigames` | Contributor 2 | not started |
-| Wildlife, horses, hunting, fishing spots | `src/systems/wildlife` | Contributor 2 | not started |
-| Main story | `src/content/missions/story_*.js` | Matthew | not on main yet |
-| Side missions: robbery, driving, bounty, people, gang, moonshine, dustbowl, law | `src/content/missions/side_<theme>.js` | Matthew | not on main yet |
-| **Bank robberies** (`docs/HEISTS.md`) | `src/content/missions/side_banks.js` `docs/HEISTS.md` | Contributor 2 | plan on main |
+| Core, build, data export, integration | `unreal/**/BCCore` `BCEditor` `Config` `tools` `src/data` | Matthew | first version on main, not compiled |
+| World, buildings, interiors, foliage | `BCWorldGen` | Matthew | in progress |
+| Vehicles, combat, AI and traffic, law, economy, missions, life, interaction, UI, audio, environment | matching modules | Matthew | in progress |
+| Character system (movement, camera, abilities) | `BCCharacter` except `Cast*` files | Matthew | in progress |
+| **Playable cast**: ten characters, models and play styles | `BCCharacter/**/Cast*` `SourceArt/cast` `assets-src/cast` `docs/systems/cast.md` | Contributor 2 | play styles on main; models in progress |
+| **Multiplayer**: hosting, joining, reconnecting, network testing of every module | `BCOnline` `docs/systems/multiplayer.md` | Contributor 2 | to be rebuilt in Unreal; browser version kept as design |
+| Bank robberies | `src/content/missions/side_banks.js` `docs/HEISTS.md` | Contributor 2 | plan on main |
+| Minigames | `BCMinigames` | Contributor 2 | not started |
+| Animals, hunting, fishing | `BCAI/**/Animal*` `SourceArt/animals` | Contributor 2 | not started |
+| Art: vehicles, weapons, buildings, furniture, nature, props, rail, townspeople | `assets-src/<area>` `SourceArt/<area>` | Matthew | in progress |
+| Main story, side missions, residents, encounters, other content | `src/content` | Matthew | in progress |
 | Side missions: mystery, showbiz | `src/content/missions/side_mystery.js` `side_showbiz.js` | Contributor 2 | not started |
-| Encounters, collectibles, news, radio, items, dialogue_barks, residents | `src/content/*` | Matthew | not on main yet |
 
 ## Avoiding double work
 1. Before starting, fetch and read this table and the open branches and pull requests. Work that is not pushed is invisible to the other side.
@@ -30,6 +28,7 @@ Status is one of: not started, in progress (name the branch), on main.
 4. To hand an area over, both leads agree, then the row changes. An untouched row is not free to take without asking.
 
 ## Agreed
+- **The game moved to Unreal Engine 5.8** (Matthew, 30 December 2026). Priorities: graphics realism, then seamless multiplayer. See `docs/UNREAL.md`. Notes below that mention `src/systems` describe the frozen browser version.
 - Matthew approved MakeHuman's CC0 base body, face shapes, eyes and skeleton for the ten playable characters only. Terms: `docs/ASSETS.md`.
 - The world is one dense 4.4 km map: `docs/WORLD.md`. Fifteen towns became one city and a few small towns.
 - Where the contributor 2 rows and the Matthew rows conflict, the contributor 2 claim wins.

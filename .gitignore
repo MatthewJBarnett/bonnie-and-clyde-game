@@ -3,3 +3,9 @@ dist/
 shots/
 .tmp/
 __pycache__/
+unreal/**/Binaries/
+unreal/**/Intermediate/
+unreal/**/Saved/
+unreal/**/DerivedDataCache/
+unreal/**/.vs/
+*.sln

@@ -53,11 +53,11 @@ def tris(objs=None):
     return n
 
 def export(path, objs=None, animations=False):
-    """Writes public/assets/<path>.glb (Y up, modifiers applied, WebP textures)."""
-    f = os.path.join(ROOT, 'public', 'assets', path if path.endswith('.glb') else path + '.glb'); os.makedirs(os.path.dirname(f), exist_ok=True)
+    """Writes unreal/BonnieClyde/SourceArt/<path>.glb (modifiers applied, PNG textures)."""
+    f = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt', path if path.endswith('.glb') else path + '.glb'); os.makedirs(os.path.dirname(f), exist_ok=True)
     if objs: select(objs)
     bpy.ops.export_scene.gltf(filepath=f, export_format='GLB', use_selection=bool(objs), export_apply=not animations, export_yup=True,
-        export_animations=animations, export_image_format='WEBP', export_image_quality=85, export_extras=True, export_cameras=False, export_lights=False)
+        export_animations=animations, export_image_format='AUTO', export_extras=True, export_cameras=False, export_lights=False)
     print('EXPORTED', os.path.relpath(f, ROOT), os.path.getsize(f) // 1024, 'KB', tris(objs), 'tris'); return f
 
 def bake(o, path, size=1024, kind='COMBINED_COLOR', samples=8):

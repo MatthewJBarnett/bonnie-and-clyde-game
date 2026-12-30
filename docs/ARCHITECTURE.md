@@ -1,4 +1,6 @@
-# Architecture and contracts
+# Architecture and contracts of the browser prototype (frozen)
+
+> **The game is now built in Unreal Engine: read `docs/UNREAL.md` instead.** Only the "Content format" section below is still in force: missions and other content keep this format and are exported to Unreal.
 
 **Read `docs/WORLD.md` too: the map is 4.4 x 4.4 km with one city and a few small towns, and density rules apply to every system.** Never hard-code coordinates or town names; read `src/data/locations.js`.
 

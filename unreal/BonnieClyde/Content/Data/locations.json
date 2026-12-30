@@ -1,0 +1,997 @@
+[
+ {
+  "id": "dallas",
+  "name": "Dallas",
+  "x": 138,
+  "z": 688,
+  "radius": 525,
+  "size": "city",
+  "type": "town",
+  "region": "texas",
+  "ux": -68800,
+  "uy": 13800,
+  "uradius": 52500
+ },
+ {
+  "id": "west_dallas",
+  "name": "West Dallas",
+  "x": -825,
+  "z": 660,
+  "radius": 228,
+  "size": "town",
+  "type": "town",
+  "region": "texas",
+  "ux": -66000,
+  "uy": -82500,
+  "uradius": 22800
+ },
+ {
+  "id": "joplin",
+  "name": "Joplin",
+  "x": 1169,
+  "z": -1306,
+  "radius": 276,
+  "size": "town",
+  "type": "town",
+  "region": "missouri",
+  "ux": 130600,
+  "uy": 116900,
+  "uradius": 27600
+ },
+ {
+  "id": "gibsland",
+  "name": "Gibsland",
+  "x": 1581,
+  "z": 1444,
+  "radius": 161,
+  "size": "village",
+  "type": "town",
+  "region": "louisiana",
+  "ux": -144400,
+  "uy": 158100,
+  "uradius": 16100
+ },
+ {
+  "id": "boise_city",
+  "name": "Boise City",
+  "x": -1581,
+  "z": -1031,
+  "radius": 173,
+  "size": "village",
+  "type": "town",
+  "region": "oklahoma",
+  "ux": 103100,
+  "uy": -158100,
+  "uradius": 17300
+ },
+ {
+  "id": "dallas_bank",
+  "name": "First Republic Bank of Dallas",
+  "type": "bank",
+  "x": 188,
+  "z": 638,
+  "region": "texas",
+  "ux": -63800,
+  "uy": 18800
+ },
+ {
+  "id": "dallas_station",
+  "name": "Dallas Union Terminal",
+  "type": "train_station",
+  "x": -87,
+  "z": 850,
+  "region": "texas",
+  "ux": -85000,
+  "uy": -8700
+ },
+ {
+  "id": "dallas_police",
+  "name": "Dallas Police Headquarters",
+  "type": "police",
+  "x": 325,
+  "z": 563,
+  "region": "texas",
+  "ux": -56300,
+  "uy": 32500
+ },
+ {
+  "id": "dallas_hotel",
+  "name": "Hotel Adolphus Annex",
+  "type": "hotel",
+  "x": 250,
+  "z": 738,
+  "region": "texas",
+  "ux": -73800,
+  "uy": 25000
+ },
+ {
+  "id": "dallas_cafe",
+  "name": "Marco's Cafe",
+  "type": "cafe",
+  "x": 63,
+  "z": 588,
+  "region": "texas",
+  "ux": -58800,
+  "uy": 6300
+ },
+ {
+  "id": "dallas_paper",
+  "name": "Dallas Dispatch Office",
+  "type": "newspaper",
+  "x": 100,
+  "z": 763,
+  "region": "texas",
+  "ux": -76300,
+  "uy": 10000
+ },
+ {
+  "id": "dallas_theatre",
+  "name": "Palace Movie House",
+  "type": "theatre",
+  "x": 288,
+  "z": 825,
+  "region": "texas",
+  "ux": -82500,
+  "uy": 28800
+ },
+ {
+  "id": "dallas_guns",
+  "name": "Elm Street Hardware & Guns",
+  "type": "gunsmith",
+  "x": 0,
+  "z": 688,
+  "region": "texas",
+  "ux": -68800,
+  "uy": 0
+ },
+ {
+  "id": "dallas_tailor",
+  "name": "Titche Tailors",
+  "type": "clothing",
+  "x": 175,
+  "z": 850,
+  "region": "texas",
+  "ux": -85000,
+  "uy": 17500
+ },
+ {
+  "id": "dallas_garage",
+  "name": "Commerce Street Garage",
+  "type": "garage",
+  "x": 413,
+  "z": 725,
+  "region": "texas",
+  "ux": -72500,
+  "uy": 41300
+ },
+ {
+  "id": "dallas_speakeasy",
+  "name": "The Blue Lantern",
+  "type": "speakeasy",
+  "x": -137,
+  "z": 663,
+  "region": "texas",
+  "ux": -66300,
+  "uy": -13700
+ },
+ {
+  "id": "dallas_pawn",
+  "name": "Deep Ellum Pawn",
+  "type": "fence",
+  "x": 475,
+  "z": 638,
+  "region": "texas",
+  "ux": -63800,
+  "uy": 47500
+ },
+ {
+  "id": "dallas_armory",
+  "name": "State Guard Armory",
+  "type": "armory",
+  "x": 500,
+  "z": 900,
+  "region": "texas",
+  "ux": -90000,
+  "uy": 50000
+ },
+ {
+  "id": "dallas_hospital",
+  "name": "Parkland Hospital",
+  "type": "hospital",
+  "x": -37,
+  "z": 475,
+  "region": "texas",
+  "ux": -47500,
+  "uy": -3700
+ },
+ {
+  "id": "dallas_court",
+  "name": "County Courthouse",
+  "type": "courthouse",
+  "x": 150,
+  "z": 513,
+  "region": "texas",
+  "ux": -51300,
+  "uy": 15000
+ },
+ {
+  "id": "dallas_jazz",
+  "name": "Elm Street Jazz Hall",
+  "type": "dancehall",
+  "x": 563,
+  "z": 688,
+  "region": "texas",
+  "ux": -68800,
+  "uy": 56300
+ },
+ {
+  "id": "dallas_barber",
+  "name": "Crowdus Street Barber",
+  "type": "barber",
+  "x": 538,
+  "z": 600,
+  "region": "texas",
+  "ux": -60000,
+  "uy": 53800
+ },
+ {
+  "id": "dallas_market",
+  "name": "Farmers Market",
+  "type": "market",
+  "x": 375,
+  "z": 1013,
+  "region": "texas",
+  "ux": -101300,
+  "uy": 37500
+ },
+ {
+  "id": "dallas_boxing",
+  "name": "Trinity Boxing Gym",
+  "type": "gym",
+  "x": -212,
+  "z": 763,
+  "region": "texas",
+  "ux": -76300,
+  "uy": -21200
+ },
+ {
+  "id": "dallas_mansion",
+  "name": "Swiss Avenue Mansion",
+  "type": "house",
+  "x": 425,
+  "z": 363,
+  "region": "texas",
+  "ux": -36300,
+  "uy": 42500
+ },
+ {
+  "id": "barrow_station",
+  "name": "Barrow Star Service Station",
+  "type": "safehouse",
+  "x": -849,
+  "z": 624,
+  "region": "texas",
+  "ux": -62400,
+  "uy": -84900
+ },
+ {
+  "id": "parker_house",
+  "name": "Emma Parker House",
+  "type": "house",
+  "x": -705,
+  "z": 732,
+  "region": "texas",
+  "ux": -73200,
+  "uy": -70500
+ },
+ {
+  "id": "wd_camp",
+  "name": "Trinity River Camp",
+  "type": "camp",
+  "x": -969,
+  "z": 768,
+  "region": "texas",
+  "ux": -76800,
+  "uy": -96900
+ },
+ {
+  "id": "west_dallas_store",
+  "name": "Eagle Ford Grocery",
+  "type": "store",
+  "x": -777,
+  "z": 564,
+  "region": "texas",
+  "ux": -56400,
+  "uy": -77700
+ },
+ {
+  "id": "west_dallas_church",
+  "name": "Eagle Ford Chapel",
+  "type": "church",
+  "x": -897,
+  "z": 504,
+  "region": "texas",
+  "ux": -50400,
+  "uy": -89700
+ },
+ {
+  "id": "west_dallas_scrap",
+  "name": "Cement City Scrapyard",
+  "type": "fence",
+  "x": -993,
+  "z": 636,
+  "region": "texas",
+  "ux": -63600,
+  "uy": -99300
+ },
+ {
+  "id": "grapevine_store",
+  "name": "Grapevine General Store",
+  "type": "store",
+  "x": -660,
+  "z": 28,
+  "region": "texas",
+  "ux": -2800,
+  "uy": -66000
+ },
+ {
+  "id": "grapevine_road",
+  "name": "Dove Road",
+  "type": "roadside",
+  "x": -522,
+  "z": -69,
+  "region": "texas",
+  "ux": 6900,
+  "uy": -52200
+ },
+ {
+  "id": "eastham_farm",
+  "name": "Eastham Prison Farm",
+  "type": "prison",
+  "x": 275,
+  "z": 1856,
+  "region": "texas",
+  "ux": -185600,
+  "uy": 27500
+ },
+ {
+  "id": "eastham_culvert",
+  "name": "Eastham Drainage Culvert",
+  "type": "roadside",
+  "x": 151,
+  "z": 1678,
+  "region": "texas",
+  "ux": -167800,
+  "uy": 15100
+ },
+ {
+  "id": "huntsville_diner",
+  "name": "Trinity Bottoms Diner",
+  "type": "cafe",
+  "x": 83,
+  "z": 1471,
+  "region": "texas",
+  "ux": -147100,
+  "uy": 8300
+ },
+ {
+  "id": "cotton_gin",
+  "name": "Caldwell Cotton Gin",
+  "type": "mill",
+  "x": -577,
+  "z": 1320,
+  "region": "texas",
+  "ux": -132000,
+  "uy": -57700
+ },
+ {
+  "id": "sharecropper_row",
+  "name": "Sharecropper Row",
+  "type": "house",
+  "x": -852,
+  "z": 1458,
+  "region": "texas",
+  "ux": -145800,
+  "uy": -85200
+ },
+ {
+  "id": "kilgore_field",
+  "name": "Kilgore Oil Field",
+  "type": "oilfield",
+  "x": 1045,
+  "z": 935,
+  "region": "texas",
+  "ux": -93500,
+  "uy": 104500
+ },
+ {
+  "id": "kilgore_saloon",
+  "name": "Boomtown Dance Hall",
+  "type": "speakeasy",
+  "x": 935,
+  "z": 811,
+  "region": "texas",
+  "ux": -81100,
+  "uy": 93500
+ },
+ {
+  "id": "gibsland_cafe",
+  "name": "Rosa's Cafe",
+  "type": "cafe",
+  "x": 1581,
+  "z": 1427,
+  "region": "louisiana",
+  "ux": -142700,
+  "uy": 158100
+ },
+ {
+  "id": "gibsland_bank",
+  "name": "Bienville Parish Bank",
+  "type": "bank",
+  "x": 1627,
+  "z": 1467,
+  "region": "louisiana",
+  "ux": -146700,
+  "uy": 162700
+ },
+ {
+  "id": "gibsland_store",
+  "name": "Gibsland Feed & Mercantile",
+  "type": "store",
+  "x": 1530,
+  "z": 1473,
+  "region": "louisiana",
+  "ux": -147300,
+  "uy": 153000
+ },
+ {
+  "id": "gibsland_church",
+  "name": "Mount Zion Church",
+  "type": "church",
+  "x": 1512,
+  "z": 1369,
+  "region": "louisiana",
+  "ux": -136900,
+  "uy": 151200
+ },
+ {
+  "id": "cole_house",
+  "name": "John Cole House",
+  "type": "safehouse",
+  "x": 1458,
+  "z": 1705,
+  "region": "louisiana",
+  "ux": -170500,
+  "uy": 145800
+ },
+ {
+  "id": "methvin_farm",
+  "name": "Methvin Farm",
+  "type": "house",
+  "x": 1843,
+  "z": 1705,
+  "region": "louisiana",
+  "ux": -170500,
+  "uy": 184300
+ },
+ {
+  "id": "ambush_site",
+  "name": "Sailes Road",
+  "type": "roadside",
+  "x": 1719,
+  "z": 1925,
+  "region": "louisiana",
+  "ux": -192500,
+  "uy": 171900
+ },
+ {
+  "id": "shreveport_docks",
+  "name": "Red River Docks",
+  "type": "docks",
+  "x": 1279,
+  "z": 1293,
+  "region": "louisiana",
+  "ux": -129300,
+  "uy": 127900
+ },
+ {
+  "id": "shreveport_fence",
+  "name": "Bayou Salvage",
+  "type": "fence",
+  "x": 1238,
+  "z": 1526,
+  "region": "louisiana",
+  "ux": -152600,
+  "uy": 123800
+ },
+ {
+  "id": "bayou_camp",
+  "name": "Trapper Camp",
+  "type": "camp",
+  "x": 1966,
+  "z": 1320,
+  "region": "louisiana",
+  "ux": -132000,
+  "uy": 196600
+ },
+ {
+  "id": "red_river_bridge",
+  "name": "Wellington Bridge",
+  "type": "bridge",
+  "x": -962,
+  "z": -220,
+  "region": "oklahoma",
+  "ux": 22000,
+  "uy": -96200
+ },
+ {
+  "id": "pritchard_farm",
+  "name": "Salt Fork Farm",
+  "type": "house",
+  "x": -839,
+  "z": -41,
+  "region": "texas",
+  "ux": 4100,
+  "uy": -83900
+ },
+ {
+  "id": "stringtown_dance",
+  "name": "Stringtown Dance Platform",
+  "type": "dancehall",
+  "x": 83,
+  "z": -467,
+  "region": "oklahoma",
+  "ux": 46700,
+  "uy": 8300
+ },
+ {
+  "id": "stringtown_jail",
+  "name": "Atoka County Jail",
+  "type": "police",
+  "x": 0,
+  "z": -399,
+  "region": "oklahoma",
+  "ux": 39900,
+  "uy": 0
+ },
+ {
+  "id": "hot_springs",
+  "name": "Hot Springs Bathhouse",
+  "type": "bathhouse",
+  "x": 1623,
+  "z": 83,
+  "region": "arkansas",
+  "ux": -8300,
+  "uy": 162300
+ },
+ {
+  "id": "fayetteville_store",
+  "name": "Brown's Grocery",
+  "type": "store",
+  "x": 1375,
+  "z": -330,
+  "region": "arkansas",
+  "ux": 33000,
+  "uy": 137500
+ },
+ {
+  "id": "ozark_still",
+  "name": "Ozark Moonshine Still",
+  "type": "still",
+  "x": 1774,
+  "z": -770,
+  "region": "missouri",
+  "ux": 77000,
+  "uy": 177400
+ },
+ {
+  "id": "ozark_cabin",
+  "name": "Ozark Cabin",
+  "type": "safehouse",
+  "x": 1911,
+  "z": -550,
+  "region": "missouri",
+  "ux": 55000,
+  "uy": 191100
+ },
+ {
+  "id": "boise_store",
+  "name": "Cimarron Mercantile",
+  "type": "store",
+  "x": -1570,
+  "z": -1020,
+  "region": "oklahoma",
+  "ux": 102000,
+  "uy": -157000
+ },
+ {
+  "id": "boise_bank",
+  "name": "Cimarron State Bank",
+  "type": "bank",
+  "x": -1616,
+  "z": -1060,
+  "region": "oklahoma",
+  "ux": 106000,
+  "uy": -161600
+ },
+ {
+  "id": "boise_hotel",
+  "name": "Crystal Hotel",
+  "type": "hotel",
+  "x": -1524,
+  "z": -1077,
+  "region": "oklahoma",
+  "ux": 107700,
+  "uy": -152400
+ },
+ {
+  "id": "boise_church",
+  "name": "Prairie Tabernacle",
+  "type": "church",
+  "x": -1673,
+  "z": -962,
+  "region": "oklahoma",
+  "ux": 96200,
+  "uy": -167300
+ },
+ {
+  "id": "dust_farm",
+  "name": "Abandoned Dust Farm",
+  "type": "house",
+  "x": -1911,
+  "z": -1347,
+  "region": "oklahoma",
+  "ux": 134700,
+  "uy": -191100
+ },
+ {
+  "id": "relief_camp",
+  "name": "Migrant Relief Camp",
+  "type": "camp",
+  "x": -1320,
+  "z": -1210,
+  "region": "oklahoma",
+  "ux": 121000,
+  "uy": -132000
+ },
+ {
+  "id": "enid_armory",
+  "name": "Enid National Guard Armory",
+  "type": "armory",
+  "x": -1045,
+  "z": -646,
+  "region": "oklahoma",
+  "ux": 64600,
+  "uy": -104500
+ },
+ {
+  "id": "enid_airfield",
+  "name": "Enid Airfield",
+  "type": "airfield",
+  "x": -1279,
+  "z": -495,
+  "region": "oklahoma",
+  "ux": 49500,
+  "uy": -127900
+ },
+ {
+  "id": "kansas_grain",
+  "name": "Santa Fe Grain Elevator",
+  "type": "grain",
+  "x": -1430,
+  "z": -880,
+  "region": "oklahoma",
+  "ux": 88000,
+  "uy": -143000
+ },
+ {
+  "id": "kansas_racetrack",
+  "name": "County Fairground",
+  "type": "racetrack",
+  "x": -770,
+  "z": -1182,
+  "region": "oklahoma",
+  "ux": 118200,
+  "uy": -77000
+ },
+ {
+  "id": "joplin_hideout",
+  "name": "Joplin Garage Apartment",
+  "type": "safehouse",
+  "x": 1085,
+  "z": -1426,
+  "region": "missouri",
+  "ux": 142600,
+  "uy": 108500
+ },
+ {
+  "id": "joplin_bank",
+  "name": "Miners State Bank",
+  "type": "bank",
+  "x": 1181,
+  "z": -1294,
+  "region": "missouri",
+  "ux": 129400,
+  "uy": 118100
+ },
+ {
+  "id": "joplin_jeweler",
+  "name": "Neosho Milling Jewelers",
+  "type": "jewelry",
+  "x": 1259,
+  "z": -1348,
+  "region": "missouri",
+  "ux": 134800,
+  "uy": 125900
+ },
+ {
+  "id": "joplin_police",
+  "name": "Joplin Police Station",
+  "type": "police",
+  "x": 1235,
+  "z": -1222,
+  "region": "missouri",
+  "ux": 122200,
+  "uy": 123500
+ },
+ {
+  "id": "joplin_station",
+  "name": "Joplin Depot",
+  "type": "train_station",
+  "x": 1031,
+  "z": -1222,
+  "region": "missouri",
+  "ux": 122200,
+  "uy": 103100
+ },
+ {
+  "id": "joplin_saloon",
+  "name": "House of Lords",
+  "type": "speakeasy",
+  "x": 1133,
+  "z": -1366,
+  "region": "missouri",
+  "ux": 136600,
+  "uy": 113300
+ },
+ {
+  "id": "commerce_garage",
+  "name": "Commerce Motor Co.",
+  "type": "garage",
+  "x": 1109,
+  "z": -1234,
+  "region": "missouri",
+  "ux": 123400,
+  "uy": 110900
+ },
+ {
+  "id": "platte_doctor",
+  "name": "Main Street Drugs",
+  "type": "doctor",
+  "x": 1217,
+  "z": -1414,
+  "region": "missouri",
+  "ux": 141400,
+  "uy": 121700
+ },
+ {
+  "id": "joplin_quarry",
+  "name": "Reddings Mill Quarry",
+  "type": "quarry",
+  "x": 1554,
+  "z": -1595,
+  "region": "missouri",
+  "ux": 159500,
+  "uy": 155400
+ },
+ {
+  "id": "commerce_mine",
+  "name": "Lead & Zinc Mine",
+  "type": "mine",
+  "x": 825,
+  "z": -1017,
+  "region": "missouri",
+  "ux": 101700,
+  "uy": 82500
+ },
+ {
+  "id": "red_crown",
+  "name": "Red Crown Tourist Court",
+  "type": "motel",
+  "x": 578,
+  "z": -1650,
+  "region": "missouri",
+  "ux": 165000,
+  "uy": 57800
+ },
+ {
+  "id": "platte_store",
+  "name": "Slim's Castle",
+  "type": "store",
+  "x": 660,
+  "z": -1705,
+  "region": "missouri",
+  "ux": 170500,
+  "uy": 66000
+ },
+ {
+  "id": "dexfield_park",
+  "name": "Dexfield Park",
+  "type": "camp",
+  "x": 151,
+  "z": -1884,
+  "region": "oklahoma",
+  "ux": 188400,
+  "uy": 15100
+ },
+ {
+  "id": "iowa_farm",
+  "name": "Feller Farm",
+  "type": "house",
+  "x": -82,
+  "z": -1732,
+  "region": "oklahoma",
+  "ux": 173200,
+  "uy": -8200
+ },
+ {
+  "id": "grapevine_bank",
+  "name": "Home Bank of Grapevine",
+  "type": "bank",
+  "x": -715,
+  "z": 43,
+  "region": "texas",
+  "ux": -4300,
+  "uy": -71500
+ },
+ {
+  "id": "kilgore_bank",
+  "name": "Kilgore Drillers Bank",
+  "type": "bank",
+  "x": 990,
+  "z": 781,
+  "region": "texas",
+  "ux": -78100,
+  "uy": 99000
+ },
+ {
+  "id": "love_field",
+  "name": "Love Field Aerodrome",
+  "type": "airfield",
+  "x": -150,
+  "z": 60,
+  "region": "texas",
+  "ux": -6000,
+  "uy": -15000
+ },
+ {
+  "id": "white_rock",
+  "name": "White Rock Lake Boathouse",
+  "type": "lake",
+  "x": 760,
+  "z": 330,
+  "region": "texas",
+  "ux": -33000,
+  "uy": 76000
+ },
+ {
+  "id": "cement_works",
+  "name": "Trinity Cement Works",
+  "type": "mill",
+  "x": -1130,
+  "z": 860,
+  "region": "texas",
+  "ux": -86000,
+  "uy": -113000
+ },
+ {
+  "id": "juke_joint",
+  "name": "Pearl's Juke Joint",
+  "type": "speakeasy",
+  "x": 620,
+  "z": 1560,
+  "region": "texas",
+  "ux": -156000,
+  "uy": 62000
+ },
+ {
+  "id": "ghost_town",
+  "name": "Old Calico, Ghost Town",
+  "type": "ruin",
+  "x": -1700,
+  "z": 420,
+  "region": "texas",
+  "ux": -42000,
+  "uy": -170000
+ },
+ {
+  "id": "cattle_ranch",
+  "name": "Double R Ranch",
+  "type": "ranch",
+  "x": -1350,
+  "z": 40,
+  "region": "texas",
+  "ux": -4000,
+  "uy": -135000
+ },
+ {
+  "id": "lumber_mill",
+  "name": "Piney Woods Lumber Mill",
+  "type": "mill",
+  "x": 1900,
+  "z": 820,
+  "region": "louisiana",
+  "ux": -82000,
+  "uy": 190000
+ },
+ {
+  "id": "plantation_house",
+  "name": "Belle Rive House",
+  "type": "house",
+  "x": 1130,
+  "z": 1880,
+  "region": "louisiana",
+  "ux": -188000,
+  "uy": 113000
+ },
+ {
+  "id": "drive_diner",
+  "name": "Sixty-Six Diner",
+  "type": "cafe",
+  "x": 160,
+  "z": -1130,
+  "region": "oklahoma",
+  "ux": 113000,
+  "uy": 16000
+ },
+ {
+  "id": "radio_mast",
+  "name": "Border Radio Station",
+  "type": "radio",
+  "x": -1050,
+  "z": -1350,
+  "region": "oklahoma",
+  "ux": 135000,
+  "uy": -105000
+ },
+ {
+  "id": "ozark_mine_cave",
+  "name": "Bluff Dweller Cave",
+  "type": "cave",
+  "x": 1920,
+  "z": -1250,
+  "region": "missouri",
+  "ux": 125000,
+  "uy": 192000
+ },
+ {
+  "id": "revival_tent",
+  "name": "Revival Tent Ground",
+  "type": "camp",
+  "x": -240,
+  "z": 1720,
+  "region": "texas",
+  "ux": -172000,
+  "uy": -24000
+ },
+ {
+  "id": "hoover_camp",
+  "name": "Riverbank Hooverville",
+  "type": "camp",
+  "x": -480,
+  "z": 1010,
+  "region": "texas",
+  "ux": -101000,
+  "uy": -48000
+ },
+ {
+  "id": "state_line_store",
+  "name": "State Line Filling Station",
+  "type": "store",
+  "x": 330,
+  "z": -240,
+  "region": "oklahoma",
+  "ux": 24000,
+  "uy": 33000
+ }
+]

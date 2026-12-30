@@ -1,7 +1,22 @@
 # The first hour
 Written from the code, not from play. Use it as a test script: do the left column, compare the right one, write down the number and what was different. Start without `-BCSkipTitle`. For the hints to appear again, use a fresh settings file.
 
-## Alone
+## The Grapevine game, alone
+The app of `V1.md` opens this one. It has no story: steps 1 to 4 and 16 of the next table do not count here, 5 to 15 do, with these differences. Checked against the code on 30 December 2026, 23:45 UTC, not played.
+| # | Do | See | Differs because |
+|---|---|---|---|
+| 1 to 4 | Start a game, Begin a new story, choose somebody | Main Street in Grapevine across from the bank, a Monday in November 1933, a quarter past nine, $12, a revolver, two cars of your own at the curb. Two lines: the bank and Knuckles Doyle; the Ford. The flag on the map leads to the gym in Dallas | `FindTownStart`, `SayWhereWorkIs` |
+| | Go to Knuckles, now or later | He has the bank job until five in the afternoon, and does not send you away for the hour. A minute is an hour here: that is about eight minutes. After five he offers to wait for the morning | `IsMissionHour` |
+| 5 | Walk about | Encounters only of the kind that needs no other town. Two more jobs at the Dallas hotel, around five in the afternoon and nine in the evening | `[TownGame]`, `Offers` |
+| 6 | Buy something | Grapevine General Store, six to nine in the evening; Nell's in West Dallas the same | `shops.json` |
+| 7 | Take a car that is not yours | Not one of the two at the start: those are yours and never red | |
+| 10 to 11 | Let them call, get away | Only telephones of places that are on this map ring | `IsPlaceHere` |
+| 12 | Rob a till | The store, or the bank itself between nine and three, also without Knuckles. Put the sack down and hold E: "Empty it into your pockets", or carry it home | |
+| 13, 14 | Be arrested | Always the Dallas station; there is no prison here. You come out of its front door, on foot | `NearestJail` |
+| | Die | You wake before the front door of the Dallas hospital, a part of the money is gone | `Respawn` |
+| 15 | Sleep in a hideout | The back room of the Barrow filling station in West Dallas is yours from the first minute: bed, clothes, stash. "Until there is news" refuses, because there is no story to wait for. No raids here | `ServerPlayers` |
+
+## Alone, with the story
 | # | Do | See, hear, understand | Who answers |
 |---|---|---|---|
 | 1 | Title, Start a game, Begin a new story | A newspaper over a quiet town. Nothing of the story begins behind it. Then dark, for a few seconds | BCUI, BCOnline |

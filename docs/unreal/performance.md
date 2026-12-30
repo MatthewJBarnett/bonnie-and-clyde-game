@@ -272,7 +272,7 @@ Differences of single passes do not add up: passes overlap, and without shadows 
 | 150 m | 182,000 | |
 | 200 m | 256,000 | rays of Ultra ended here; Epic warns above 100,000 |
 | 400 m | 555,000 | |
-| 600 m | 641,000 | loading 600 m instead of 800 would save 2 percent: **left at 800** |
+| 600 m | 641,000 | **this is what the map loads** (`LOADING_RANGE` in `bc/world.py`); the numbers here were counted at 800 m, 2 percent more |
 
 **Estimated, not measured**, M5 Max, 2560x1440, Ultra:
 | | Grapevine, measured | Dallas before | Dallas with the limits |

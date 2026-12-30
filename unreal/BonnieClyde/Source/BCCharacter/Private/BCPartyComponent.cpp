@@ -14,6 +14,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "EngineUtils.h"
+#include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 
 UBCPartyComponent::UBCPartyComponent()
@@ -477,6 +478,14 @@ void UBCPartyComponent::Respawn(APawn* Pawn, bool bCustody)
 			// In front of the building, everybody a step apart.
 			const int32 Number = FMath::Max(0, Data->GetCastIds().IndexOfByKey(Person->GetLook().CastId));
 			Place = Best->Position + FRotator(0.0, Number * 36.0, 0.0).Vector() * 1400.0;
+			const UBCBuildingService* Buildings = UBCBuildingService::Get(this);
+			if (const FBCBuildingInfo* House = Buildings ? Buildings->FindBuilding(Best->Id) : nullptr)
+			{
+				// The hospital is larger than that circle: before its front door, five in a row. The entrance looks in and stands 1.1 m outside.
+				const FVector In = House->Entrance.GetUnitAxis(EAxis::X);
+				const FVector Side = House->Entrance.GetUnitAxis(EAxis::Y);
+				Place = House->Entrance.GetLocation() - In * (150.0 + 130.0 * (Number / 5)) + Side * (120.0 * (Number % 5 - 2)) + FVector(0.0, 0.0, 100.0);
+			}
 			LocationId = Best->Id;
 		}
 	}

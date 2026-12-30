@@ -210,11 +210,14 @@ def surface(H, net, rail, rv, levees, L, log):
                 R = 26; u0, v0 = int(min(a[0], b[0]) - x0 - R), int(min(a[1], b[1]) - z0 - R); u1, v1 = int(max(a[0], b[0]) - x0 + R) + 1, int(max(a[1], b[1]) - z0 + R) + 1; q = np.s_[max(0, v0):max(0, v1), max(0, u0):max(0, u1)]; v = b[:2] - a[:2]; t = np.clip(((X[q] - a[0]) * v[0] + (Z[q] - a[1]) * v[1]) / max(1e-9, v @ v), 0, 1)
                 g = np.hypot(X[q] - a[0] - v[0] * t, Z[q] - a[1] - v[1] * t); m = g < d[q]; d[q] = np.where(m, g, d[q]); y[q] = np.where(m, a[2] + (b[2] - a[2]) * t, y[q])
             o = d - e['half']; f = d < 26; k = np.where(f, 1 / (.12 + np.maximum(o, 0)) ** 2, 0); num_ += k * y; den += k; m = o < past; past = np.where(m, o, past); walk = np.where(m, e['walk'], walk)
+        # Where the street goes on as a country road, that road has its ground already.
+        C = [np.column_stack([num.resample(np.column_stack([e['pts'][:, :2], np.zeros(len(e['pts']))]), 1.)[:, :2], np.full(max(2, int(round(num.arclen(e['pts'])[-1])) + 1), e['half'])]) for e in net.edges if not e.get('town')]; C = np.vstack(C); flat = np.stack([X.ravel(), Z.ravel()], 1); cd, ck = cKDTree(C[:, :2]).query(flat); land = (cd - C[ck, 2]).reshape(h, w)
+        past = np.where(land < past, 1e9, past)
         level_ = num_ / np.maximum(den, 1e-12); road = past < 1.2; new = np.where(road, level_ - .2, new); known |= road; side = (walk > 1) & (past >= 1.2) & (past < walk + .6); new = np.where(side, level_ + .08, new); known |= side
         for l in lots:
             f = np.cos(l['a']), np.sin(l['a']); o = np.maximum(np.abs((X - l['x']) * f[0] + (Z - l['z']) * f[1]) - l['d'] / 2, np.abs(-(X - l['x']) * f[1] + (Z - l['z']) * f[0]) - l['w'] / 2); m = (o < -.01) & ~road & ~side; new[m] = l['y'] - .03; known |= m
         # What must stay as it is: water and its banks, tracks, levees, and country roads that leave the town.
-        flat = np.stack([X.ravel(), Z.ravel()], 1); dw, k = water.query(flat); fixed = (dw - wide[k] < 9).reshape(h, w) | (keep.query(flat)[0] < 13).reshape(h, w); C = [e['pts'][:, :2] for e in net.edges if not e.get('town')]; fixed |= (cKDTree(np.vstack([num.resample(np.column_stack([c, np.zeros(len(c))]), 1.)[:, :2] for c in C])).query(flat)[0] < 9).reshape(h, w)
+        dw, k = water.query(flat); fixed = (dw - wide[k] < 9).reshape(h, w) | (keep.query(flat)[0] < 13).reshape(h, w); fixed |= land < 5
         for l in geo.LAKES: fixed |= np.hypot(X - l['x'], Z - l['z']) < max(l['rx'], l['rz']) * 1.2
         fixed &= ~known; new = np.where(fixed, old, new); free = ~known & ~fixed & (distance_transform_edt(~known) < 30); free[[0, -1]] = False; free[:, [0, -1]] = False
         n = int(free.sum()); idx = np.full((h, w), -1); idx[free] = np.arange(n); i, j = np.nonzero(free); rhs = np.zeros(n); rows, cols = [], []

@@ -13,6 +13,7 @@ cutting_torch|Cutting outfit|38.00|15.00|31|1|tool=torch power=1.5 noise=.3 ligh
 nitro_vial|Vial of soup|9.00|3.00|.12|2|tool=blow power=2 shock=1|illegal explosive shape=bottle|Josef Nowak's, or somebody's worse. Carry it slowly. Everything, slowly.
 blasting_cap|Box of blasting caps|1.20|.40|.3|2|tool=cap|illegal explosive shape=small_box|Ten. No sneezing.
 fuse_coil|Coil of fuse|.60|.15|.6|2|tool=fuse seconds=30|illegal explosive shape=coil|A foot a minute, more or less. More, if it is damp. Less, if you are.
+charge_bundle|Bundled charge|9.00|2.00|1|3|tool=blow power=2 fuse_s=30|illegal explosive shape=roll|Three sticks, tape and a cap. For a vault door, a bridge, or a bad decision.
 detonator|Plunger box|8.00|3.00|4.5|1|tool=remote range=60|illegal explosive shape=machine|Sixty metres of wire and a handle that wants both hands and a clear conscience.
 flashlight|Flashlight|1.20|.40|.5|1|tool=light power=1|hardware|Two cells. Finds more in a dark house, including you.
 lantern|Kerosene lantern|.95|.25|1.6|1|tool=light power=.7 fire=1|hardware|Lights a barn, a camp or a line of track. Green glass is ten cents extra, and up at Slim's it means something.
@@ -34,6 +35,7 @@ handsaw|Handsaw|1.45|.45|.8|1|tool=saw|hardware shape=long_tool|For wood. Used o
 hacksaw|Hacksaw|1.10|.35|.5|1|tool=saw metal=1|hardware shape=long_tool|Shortens a barrel, or a sentence. Bread was never big enough to hide one.
 nails|Pound of nails|.05|.01|.45|8|board=6 tacks=1|hardware shape=sack|Tenpenny. Man's building something or burying something.
 roofing_tacks|Box of roofing tacks|.15|.04|.9|4|tacks=3|hardware shape=box|Out of a back window at sixty, they are the cheapest policeman-stopper sold.
+tack_board|Board of nails|.30|.02|2.4|3|tacks=6|hardware shape=long_tool|A yard of pine with two dozen reasons to slow down.
 shovel|Shovel|1.10|.30|2.3|1|tool=dig melee=bat|hardware feed shape=long_tool|For ditches, stashes, sand drifts and the other thing.
 axe|Felling axe|1.95|.60|2.4|1|tool=chop melee=knife|hardware feed shape=long_tool|Opens a tree, a barricade, or a locked door in one sentence.
 pickaxe|Pick|1.35|.40|3.4|1|tool=dig power=1.3|hardware shape=long_tool|Two ends, both work.

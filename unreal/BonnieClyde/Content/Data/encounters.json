@@ -1772,11 +1772,26 @@
     "type": "rescue",
     "key": "nobody",
     "at": {
-     "spawn": "iceman",
-     "dx": 4,
-     "dz": 4
+     "spawn": "wagon",
+     "dx": 6,
+     "dz": 5
     },
-    "objective": "Lift the nephew down and bring him back"
+    "objective": "Lift the nephew down",
+    "spawn": [
+     {
+      "key": "iceman",
+      "type": "ped",
+      "preset": "worker",
+      "name": "Ice man",
+      "at": {
+       "spawn": "wagon",
+       "dx": 7,
+       "dz": 4
+      },
+      "behavior": "idle",
+      "faction": "civilian"
+     }
+    ]
    },
    {
     "type": "dialogue",
@@ -2483,7 +2498,6 @@
   "title": "The Eleventh Thing",
   "weight": 3,
   "where": {
-   "kind": "wild",
    "regions": [
     "texas"
    ],
@@ -2905,7 +2919,7 @@
   "title": "It Takes Six",
   "weight": 4,
   "where": {
-   "kind": "road",
+   "kind": "town",
    "regions": [
     "texas"
    ],
@@ -3144,7 +3158,6 @@
   "title": "They Have Not Got a Window for It",
   "weight": 4,
   "where": {
-   "kind": "town",
    "regions": [
     "texas"
    ],
@@ -3546,7 +3559,6 @@
   "title": "The River Wants the Bottom Row",
   "weight": 6,
   "where": {
-   "kind": "camp",
    "regions": [
     "texas"
    ],
@@ -3982,7 +3994,7 @@
   "title": "The Tenth Time",
   "weight": 5,
   "where": {
-   "kind": "road",
+   "kind": "town",
    "regions": [
     "louisiana"
    ],
@@ -4690,7 +4702,6 @@
   "title": "Twelve Tons and No Brakes",
   "weight": 4,
   "where": {
-   "kind": "road",
    "regions": [
     "louisiana"
    ],
@@ -4783,9 +4794,28 @@
     ]
    },
    {
-    "type": "enter",
-    "vehicle": "logs",
-    "objective": "Get on to the truck and find the hand brake"
+    "type": "interact",
+    "key": "logs",
+    "prompt": "Jump up and haul on the hand brake",
+    "objective": "Two of you, if there are two of you",
+    "hold": 3,
+    "spawn": [
+     {
+      "key": "axel",
+      "type": "ped",
+      "preset": "worker",
+      "name": "Axel Larsen",
+      "at": {
+       "spawn": "logs",
+       "dx": 9,
+       "dz": 4
+      },
+      "behavior": "idle",
+      "faction": "civilian",
+      "resident": "axel_larsen",
+      "essential": true
+     }
+    ]
    },
    {
     "type": "wait",
@@ -5385,7 +5415,6 @@
   "title": "Somebody's Nephew",
   "weight": 4,
   "where": {
-   "kind": "wild",
    "regions": [
     "louisiana"
    ],
@@ -6071,7 +6100,6 @@
   "title": "Everything Is Asleep",
   "weight": 4,
   "where": {
-   "kind": "road",
    "regions": [
     "missouri"
    ],
@@ -6860,7 +6888,6 @@
   "title": "There Is a Rule",
   "weight": 4,
   "where": {
-   "kind": "wild",
    "regions": [
     "arkansas"
    ],
@@ -7088,7 +7115,6 @@
   "title": "Docked a Dollar",
   "weight": 4,
   "where": {
-   "kind": "road",
    "regions": [
     "missouri",
     "oklahoma"
@@ -7584,6 +7610,19 @@
     "essential": true
    },
    {
+    "key": "dobbs",
+    "type": "ped",
+    "preset": "man_town",
+    "name": "Patrolman Dobbs, asleep",
+    "at": {
+     "spawn": "maddox",
+     "dx": 14,
+     "dz": 1
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
     "key": "plymouth",
     "type": "vehicle",
     "model": "plymouth",
@@ -7593,7 +7632,8 @@
      "dz": 0,
      "snap": "road"
     },
-    "color": 2042404
+    "color": 2042404,
+    "driver": "dobbs"
    }
   ],
   "stages": [
@@ -7606,29 +7646,53 @@
      "joplin_jeweler",
      "joplin"
     ],
-    "objective": "An empty car is rolling down Main Street by itself. Stop it",
+    "objective": "A police car is rolling down Main Street with its driver asleep. Stop it",
     "say": [
      [
       "maddox",
-      "STOP THAT CAR! It's mine! There's a HAM in it!"
+      "STOP THAT CAR! It's mine! There's a HAM in it! And DOBBS!"
      ]
     ]
    },
    {
-    "type": "enter",
-    "vehicle": "plymouth",
-    "objective": "Jump in and find the brake"
+    "type": "interact",
+    "key": "plymouth",
+    "prompt": "Haul on the hand brake",
+    "objective": "Reach in and find the brake",
+    "hold": 2,
+    "spawn": [
+     {
+      "key": "maddox",
+      "type": "ped",
+      "preset": "deputy",
+      "name": "Chief Orrin Maddox",
+      "at": {
+       "spawn": "plymouth",
+       "dx": 5,
+       "dz": 2
+      },
+      "behavior": "idle",
+      "faction": "civilian",
+      "resident": "orrin_maddox",
+      "essential": true
+     }
+    ],
+    "say": [
+     [
+      "dobbs",
+      "...wasn't asleep."
+     ]
+    ]
    },
    {
     "type": "goto",
     "at": {
      "spawn": "maddox",
      "dx": 0,
-     "dz": 3
+     "dz": 0
     },
-    "radius": 12,
-    "vehicle": "plymouth",
-    "objective": "Bring the Chief his car"
+    "radius": 7,
+    "objective": "The Chief is coming down the hill, holding his hat"
    },
    {
     "type": "dialogue",
@@ -7987,7 +8051,6 @@
   "title": "Out of the Back of the Hill",
   "weight": 4,
   "where": {
-   "kind": "wild",
    "regions": [
     "missouri"
    ],
@@ -8792,7 +8855,6 @@
   "title": "Exhibit A",
   "weight": 3,
   "where": {
-   "kind": "town",
    "regions": [
     "oklahoma"
    ],
@@ -8892,7 +8954,6 @@
   "title": "The Last Two Rows",
   "weight": 6,
   "where": {
-   "kind": "wild",
    "regions": [
     "oklahoma"
    ],
@@ -9160,7 +9221,7 @@
   "title": "Sunday, After Church",
   "weight": 4,
   "where": {
-   "kind": "wild",
+   "kind": "town",
    "regions": [
     "oklahoma"
    ],
@@ -9665,7 +9726,6 @@
   "title": "Dead Air",
   "weight": 5,
   "where": {
-   "kind": "wild",
    "regions": [
     "oklahoma"
    ],
@@ -9857,7 +9917,6 @@
   "title": "One Mile, Straight, No Cows",
   "weight": 4,
   "where": {
-   "kind": "road",
    "regions": [
     "oklahoma"
    ],
@@ -10095,7 +10154,7 @@
   "title": "Sergeant Stiles Has a Sonnet",
   "weight": 4,
   "where": {
-   "kind": "town",
+   "kind": "road",
    "regions": [
     "oklahoma"
    ],
@@ -10299,7 +10358,6 @@
   "title": "Guess Your Age and Weight",
   "weight": 4,
   "where": {
-   "kind": "camp",
    "regions": [
     "oklahoma"
    ],
@@ -10727,7 +10785,6 @@
   "title": "The Chair Out",
   "weight": 5,
   "where": {
-   "kind": "wild",
    "regions": [
     "oklahoma"
    ],
@@ -11163,7 +11220,7 @@
   "title": "Orval Stubbs Is Doing Time",
   "weight": 4,
   "where": {
-   "kind": "town",
+   "kind": "road",
    "regions": [
     "oklahoma"
    ],
@@ -12682,7 +12739,6 @@
   "title": "Forty Hens, Thirty-Nine",
   "weight": 4,
   "where": {
-   "kind": "road",
    "regions": [
     "missouri",
     "arkansas"
@@ -13905,9 +13961,14 @@
     ]
    },
    {
-    "type": "escape",
-    "heatBelow": 1,
-    "objective": "Turn round. Take the long way",
+    "type": "goto",
+    "at": {
+     "spawn": "caller",
+     "dx": -160,
+     "dz": 120
+    },
+    "radius": 60,
+    "objective": "Turn round. Take the long way, with your lamps out",
     "onDone": {
      "sympathy": 1
     }
@@ -15866,7 +15927,6 @@
   "title": "Occupation",
   "weight": 4,
   "where": {
-   "kind": "wild",
    "regions": [
     "texas"
    ],
@@ -16061,7 +16121,6 @@
   "title": "The Mayor Regrets",
   "weight": 3,
   "where": {
-   "kind": "wild",
    "regions": [
     "texas"
    ],
@@ -16419,7 +16478,6 @@
   "title": "A Blue Norther",
   "weight": 8,
   "where": {
-   "kind": "wild",
    "regions": [
     "texas"
    ],
@@ -16895,7 +16953,7 @@
   "title": "Ten Cents a Dance",
   "weight": 4,
   "where": {
-   "kind": "town",
+   "kind": "road",
    "regions": [
     "texas"
    ],
@@ -17528,7 +17586,6 @@
   "title": "Hold the Ropes",
   "weight": 7,
   "where": {
-   "kind": "camp",
    "regions": [
     "texas"
    ],
@@ -17757,7 +17814,7 @@
   "title": "A Two-Cent Deposit",
   "weight": 8,
   "where": {
-   "kind": "town",
+   "kind": "road",
    "regions": [
     "texas"
    ],

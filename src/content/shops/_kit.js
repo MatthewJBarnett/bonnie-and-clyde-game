@@ -14,8 +14,8 @@ const num=s=>{const n=Number(s);if(!Number.isFinite(n))throw Error('number '+s);
 const range=s=>{const m=/^(\d*\.?\d+)-(\d*\.?\d+)$/.exec(s);return m?[num(m[1]),num(m[2])]:null};
 const val=s=>{const r=range(s);if(r)return r;if(s===undefined||s==='true')return true;const n=Number(s);return Number.isFinite(n)?n:s.includes(',')?s.split(','):s};
 export const kv=t=>{const o={};for(const p of t.trim().split(/\s+/).filter(Boolean)){const i=p.indexOf('=');i<0?o[p]=true:o[p.slice(0,i)]=val(p.slice(i+1))}return o};
-const LIST=new Set(['needs','arms']);
-const robbery=t=>{const o=kv(t);for(const k of LIST)if(typeof o[k]==='string')o[k]=[o[k]];return o};
+const LIST=new Set(['arms','tips']);
+const robbery=t=>{const o=kv(t);for(const k of LIST)if(typeof o[k]==='string')o[k]=[o[k]];if(typeof o.payday==='string'){const d=DAYS.indexOf(o.payday);if(d<0)throw Error('payday');o.payday=d}return o};
 const stock=t=>t.trim().split(/\s+/).map(p=>{const m=/^([a-z0-9_]+)\*(\d+)(?:=([\d.]+))?(?:@(\d{4}-\d\d-\d\d))?$/.exec(p);if(!m)throw Error('stock '+p);return{item:m[1],count:num(m[2]),...(m[3]?{price:num(m[3])}:{}),...(m[4]?{from:m[4]}:{})}});
 const services=t=>t.trim().split(/\s+/).map(p=>{const[id,x]=p.split('=');return{id,...(x!==undefined?{price:num(x)}:{})}});
 // 'fri 20-24' | 'mon' | 'storm' | 'thu,fri' ...
@@ -56,11 +56,12 @@ export function check({I,S,LOC,shops:R,items,missions,residents,wants,err,info,V
   for(const v of s.services)if(!svc(v.id))err('service',s.id,v.id);for(const b of s.buys)buyers.push([s,b]);
   for(const k of['table','shelf'])if(s.robbery?.[k]&&!lootT(s.robbery[k]))err('loot table',s.id,s.robbery[k]);for(const a of s.robbery?.arms||[])if(!I.has(a))err('arms',s.id,a);
   for(const h of s.hidden){if(h.items)for(const k in h.items)if(!I.has(k))err('hidden item',s.id,k);if(h.secret&&!residents.some(r=>r.secrets.some(x=>x.id===h.secret)))err('secret',s.id,h.secret)}}
- for(const r of residents)for(const x of r.secrets)if(x.kind==='robbery'&&!P.some(s=>s.hidden.some(h=>h.secret===x.id)||s.robbery?.tip===x.id||[].concat(s.robbery?.tips||[]).includes(x.id)))err('nothing is there for the secret',x.id,'at',x.loc);
+ for(const r of residents)for(const x of r.secrets)if(x.kind==='robbery'&&!P.some(s=>s.hidden.some(h=>h.secret===x.id)||s.robbery?.tips?.includes(x.id)))err('nothing is there for the secret',x.id,'at',x.loc);
  for(const s of R.filter(r=>r.record==='loot'))for(const w of s.rows)if(w.item&&!I.has(w.item))err('loot',s.id,w.item);
  // what content asks for can be bought
  const canBuy=(id,at)=>(sellers.get(id)||[]).concat(...items.filter(i=>i.as===id).map(i=>sellers.get(i.id)||[])).filter(([s])=>!at||s.id===at);
  const looted=new Set();for(const s of R)if(s.record==='loot')for(const w of s.rows)looted.add(w.item);for(const s of P)for(const h of s.hidden)for(const k in h.items||{})looted.add(k);for(const m of missions)for(const k in m.rewards?.items||{})looted.add(k);for(const m of missions)for(const k of m.rewards?.unlock?.weapons||[])looted.add(k);for(const s of SH)for(const a of s.robbery?.arms||[])looted.add(a);
+ for(const r of R){if(r.record==='recipe'){for(const k of Object.keys({...r.uses,...r.makes}))if(!I.has(k))err('recipe',r.id,k);for(const k in r.makes)looted.add(k)}if(r.record==='service'){const e=r.effect||{};for(const v of[e.mod,...String(e.swap||'').split(':'),...String(e.gives||'').split(':')])if(I.has(v))looted.add(v);if(e.car&&!S.has('car:'+e.car))err('car',r.id)}}
  for(const[id,at,n,m]of wants){const c=canBuy(id,typeof at==='string'?at:at?.loc);if(!c.length)err('nobody sells',id,'for',m.id,at||'');else if(m.stages&&Math.max(...c.map(x=>x[2].count))<n)err('too few',id,'for',m.id,at||'')}
  for(const i of items)if(!['quest','prop'].includes(i.kind)&&!sellers.has(i.id)&&!looted.has(i.id)&&!i.tags.some(t=>['fish','hide','meat','charity','family'].includes(t))&&i.id!=='fists')(err('no way to get',i.id));
  for(const i of items)if(i.sell>0&&!['quest','prop'].includes(i.kind)&&!buyers.some(([,b])=>takes(b,i)))err('nobody buys',i.id,i.kind,i.tags.join());

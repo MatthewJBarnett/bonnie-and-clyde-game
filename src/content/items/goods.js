@@ -63,11 +63,11 @@ road_map_marked|Marked road map|3.00|.80|.06|1|tool=map ways=1|print quiet as=ro
 postcard|Picture postcard|.03|0|.01|4|write=1|print|The Adolphus Annex, hand-tinted, with a cross over a window that is not yours.
 stamps|Book of stamps|.36|.10|.01|2|write=1|print|Twelve threes. Two cents a letter until July of '32, when even mail went up.
 poem_sheet|Poem, in Bonnie's hand|0|0|.01|20|focus=.2|family|She will read it to you if you do not ask.
-wanted_poster|Wanted poster|0|.25|.02|6|focus=.05|print|Take it down and there is one less. There is always a boy who will give you a quarter for it.
+wanted_poster|Wanted poster|0|.25|.02|6|focus=.05|print keep_value|Take it down and there is one less. There is always a boy who will give you a quarter for it.
 house_deed|Deed|0|0|.03|4|-|print|One page, one stamp, and somebody's whole life in the description of the boundaries.
 farm_note|Mortgage note|0|0|.03|43|burn=note|print|Paper that owns a farm. Burns at the same temperature as other paper.
 business_card|Insurance man's cards|.60|0|.05|1|disguise=salesman|print|Fifty, engraved, for a Mr. J. Callahan who has never missed a premium.
-badge_deputy|Special deputy's badge|4.00|1.50|.05|1|disguise=law|quiet shape=trinket|Tin. Sold by the gross to people who wanted to be asked for one.
+badge_deputy|Special deputy's badge|4.00|1.50|.05|1|disguise=law|quiet keep_value shape=trinket|Tin. Sold by the gross to people who wanted to be asked for one.
 draft_blank|Book of blank drafts|6.00|2.00|.2|1|con=1|quiet hot|From a bank that failed in 1931, which has not reached everybody yet.
 matchbook_lantern|Blue Lantern matchbook|0|0|.01|5|light=.3|counter|There is a telephone number inside, in a hand that slopes the wrong way.
 `)];

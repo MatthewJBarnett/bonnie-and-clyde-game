@@ -8,12 +8,13 @@
 //  Money, opinions and flags are in the choice that earned them, never in `rewards`, so walking away gives nothing.
 //
 // FIELDS OF `where` beyond ARCHITECTURE.md. All optional. A runner that does not know them still has kind, regions and night, and the scene works:
-//  near:[location ids]   the anchor lies within 350 m of one of them. Named residents rely on this to be met where they really spend that hour
+//  near:[location ids]   REQUIRED for named people to be believable: the anchor lies within 350 m of one of them. Named residents rely on this to be met where they really spend that hour
 //  hours:[from,to]       game hours; from > to crosses midnight. `night` is filled in to match when the window is all dark or all light
 //  weather:[ids]         clear cloudy rain storm fog heat snow duststorm: starts only in one of these
 //  months:[1..12]        season
 //  Also used, as in missions: requires {flags,heatMax,afterDay,beforeDay}, news {headline,body}.
 // FLAGS all begin enc_. A second meeting asks for the flag of the first in `requires.flags`.
+import {LOC,TOWNS} from '../../data/locations.js';
 export const day=(y,m,d=1)=>Math.round((Date.UTC(y,m-1,d)-Date.UTC(1932,2,1))/864e5); // days since 1 March 1932
 export const n=(spawn,dx=0,dz=0,o={})=>({spawn,dx,dz,...o});
 export const L=(loc,dx=0,dz=0,o={})=>({loc,dx,dz,...o});
@@ -44,5 +45,9 @@ export const fork=(prompt,...branches)=>{const u=++serial,end='end_'+u;return[S(
  ...branches.flatMap(([id,,,stages=[]],i)=>[S('label',{name:id+'_'+u}),...stages.flat(9),...(i<branches.length-1?[S('jump',{to:end})]:[])]),S('label',{name:end})]};
 export const when=(flag,yes,no=[])=>{const u=++serial;return[S('jump',{to:'yes_'+u,if:{flag}}),...no.flat(9),S('jump',{to:'done_'+u}),S('label',{name:'yes_'+u}),...yes.flat(9),S('label',{name:'done_'+u})]};
 const dark=h=>h>=20||h<=5,light=h=>h>=5&&h<=20;
-export const W=(kind,regions,o={})=>{const{hours}=o,w={kind,regions,...o};if(hours&&w.night===undefined){const[a,b]=hours;if(a<b?(b<=5||a>=20):dark(a)&&dark(b))w.night=true;else if(a<b&&light(a)&&light(b))w.night=false}return w};
+// The runner calls a group 'town' only inside the radius of TOWNS, 'road' when driving or within 25 m of one, else 'camp' or 'wild'. With `near`, kind is corrected
+// to what a group standing there would be, and left out where it could be either.
+const inTown=id=>{const l=LOC[id];return!!l&&(l.type==='town'||TOWNS.some(t=>Math.hypot(t.x-l.x,t.z-l.z)<t.radius))};
+const kindAt=(kind,near)=>{if(!near)return kind;const t=near.map(inTown);return t.every(Boolean)?'town':t.some(Boolean)?undefined:kind==='road'||kind==='town'?'road':undefined};
+export const W=(kind,regions,o={})=>{const{hours}=o,k=kindAt(kind,o.near),w={...(k?{kind:k}:{}),regions,...o};if(hours&&w.night===undefined){const[a,b]=hours;if(a<b?(b<=5||a>=20):dark(a)&&dark(b))w.night=true;else if(a<b&&light(a)&&light(b))w.night=false}return w};
 export const enc=(id,title,where,spawn,stages,o={})=>{const{weight=3,cooldownHours=72,rewards={},...rest}=o;return{id:'enc_'+id,title,weight,where,cooldownHours,...rest,spawn,stages:stages.flat(9),rewards}};

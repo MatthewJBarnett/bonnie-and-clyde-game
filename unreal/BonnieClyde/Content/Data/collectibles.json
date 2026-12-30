@@ -1,0 +1,1851 @@
+[
+ {
+  "id": "col_clippings_01",
+  "set": "clippings",
+  "title": "1. Blue Hat",
+  "text": "JOPLIN MORNING LEDGER, Personal\n\"WILL the gentleman who sat by the window on the 12:15 from Dallas, 4 May, kindly write to BLUE HAT, this paper. You left your spectacles. I have been reading with them.\"\n\nLining a drawer in the parcels office. The drawer has nothing else in it.",
+  "at": {
+   "loc": "joplin_station",
+   "dx": -2.9,
+   "dz": 15.2,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_clippings_02",
+  "set": "clippings",
+  "title": "2. Twelve-Fifteen",
+  "text": "DALLAS DISPATCH, Personal\n\"BLUE HAT. You were on the 12:15, 4 May. You ate an orange, and gave me half, and got down at some town while I was asleep. I had not meant to be asleep. TWELVE-FIFTEEN, this paper.\"\n\nStuffed into the crack of a ticket window to stop the draught.",
+  "at": {
+   "loc": "dallas_station",
+   "dx": 20.9,
+   "dz": -37,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_clippings_03",
+  "set": "clippings",
+  "title": "3. No Reply",
+  "text": "JOPLIN MORNING LEDGER, Personal\n\"12:15. Perhaps you do not take the Ledger. Perhaps you cannot see to read it. In that case I am sorry, and it is my fault. BLUE HAT.\"\n\nFolded small, under the short leg of the caller's stool.",
+  "at": {
+   "loc": "stringtown_dance",
+   "dx": -16,
+   "dz": 12
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_clippings_04",
+  "set": "clippings",
+  "title": "4. Can Not Read the Small Print",
+  "text": "DALLAS DISPATCH, Personal\n\"BLUE HAT. I have looked for you in this column every day. I hold it at arm's length. I seem to have lost my spectacles. TWELVE-FIFTEEN.\"\n\nIt wrapped a thermometer. Somebody has written across it in pencil: 101.",
+  "at": {
+   "loc": "dallas_hospital",
+   "dx": 8.4,
+   "dz": -18.5,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_clippings_05",
+  "set": "clippings",
+  "title": "5. Wrapping a Fish",
+  "text": "JOPLIN MORNING LEDGER, Personal\n\"12:15. You said you were in the seed line. I have written to eleven seed companies. One has sent me a turnip. BLUE HAT.\"\n\nIt has been round a fish, and will never forget it.",
+  "at": {
+   "loc": "shreveport_docks",
+   "dx": 18,
+   "dz": -16
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_clippings_06",
+  "set": "clippings",
+  "title": "6. Shop Rules",
+  "text": "Not from a newspaper. A printed card, much thumbed, from the wall of a composing room:\n\"COMPOSITORS will set COPY as it is GIVEN. They will not alter, answer, advise nor ADD. This firm sets type for the Dispatch AND for four out-of-town papers. What is seen in one tray is NOT to be mentioned in another.\"\n\nUnderneath, in pencil: \"Even when it is the same orange? Albert Finch-Hatton Bly, night shift.\"",
+  "at": {
+   "loc": "dallas_paper",
+   "dx": 12.4,
+   "dz": 3,
+   "side": "in"
+  },
+  "reward": {
+   "money": 4
+  }
+ },
+ {
+  "id": "col_clippings_07",
+  "set": "clippings",
+  "title": "7. Fourteen Words for a Dollar",
+  "text": "DALLAS DISPATCH, Personal\n\"BLUE HAT. They charge by the word. I do not care. I do not care. I do not care. TWELVE-FIFTEEN.\"\n\nPasted into a gin ledger, between two lies about weight.",
+  "at": {
+   "loc": "cotton_gin",
+   "dx": -5.6,
+   "dz": -4.3,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2,
+   "opinion": {
+    "mae_caldwell": 2
+   }
+  }
+ },
+ {
+  "id": "col_clippings_08",
+  "set": "clippings",
+  "title": "8. The Orange",
+  "text": "JOPLIN MORNING LEDGER, Personal\n\"12:15. It was not my orange. It was my sister's. I was to bring her six. I have never told her why there were five. BLUE HAT.\"\n\nBlown against the beehives, and kept there with a stone by somebody tidy.",
+  "at": {
+   "loc": "fayetteville_store",
+   "dx": 22,
+   "dz": -12
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_clippings_09",
+  "set": "clippings",
+  "title": "9. A Name Would Help",
+  "text": "DALLAS DISPATCH, Personal\n\"BLUE HAT. I did not ask your name because I thought there was plenty of time. That is all that is the matter with me, I believe. I have always thought so. TWELVE-FIFTEEN.\"\n\nIn the visor of the spare suit of armour, which stands in the kitchen. It is reading matter, for whoever is in there.",
+  "at": {
+   "loc": "platte_store",
+   "dx": 1.2,
+   "dz": -8.7,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_clippings_10",
+  "set": "clippings",
+  "title": "10. From the Tray",
+  "text": "A galley proof on yellow paper, never printed:\n\"I have the two of you on my stone tonight, side by side. I could reach out and touch you both. She is in 6-point and he is in 7. If I turned one stick of type around you would be on the same page. I have a wife with a chest, and this is a good job, and there are forty men outside for it. I have put you back in your trays. A.B.\"",
+  "at": {
+   "loc": "dallas_paper",
+   "dx": 0,
+   "dz": 0,
+   "layer": "roof"
+  },
+  "reward": {
+   "money": 5,
+   "opinion": {
+    "opal_reeves": 3
+   }
+  }
+ },
+ {
+  "id": "col_clippings_11",
+  "set": "clippings",
+  "title": "11. Last Insertion",
+  "text": "JOPLIN MORNING LEDGER, Personal\n\"12:15. This is my last, as I am to be married in the spring to a gentleman in the hardware business. He is very kind. He does not eat fruit. I only want to give you back your spectacles. BLUE HAT.\"\n\nOn the spike in the kitchen, under a cheque that bounced.",
+  "at": {
+   "loc": "drive_diner",
+   "dx": -1.2,
+   "dz": -6.9,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2,
+   "opinion": {
+    "dot_kimball": 2
+   }
+  }
+ },
+ {
+  "id": "col_clippings_12",
+  "set": "clippings",
+  "title": "12. Next Insertion",
+  "text": "DALLAS DISPATCH, Personal\n\"BLUE HAT. I have taken a room in Dallas so as to be near the station. I meet the 12:15. I meet it in case. TWELVE-FIFTEEN.\"\n\nThe back of it has been used for a sum. The sum is wrong.",
+  "at": {
+   "loc": "grapevine_bank",
+   "dx": -4.6,
+   "dz": -2.4,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_clippings_13",
+  "set": "clippings",
+  "title": "13. Weather, and Others",
+  "text": "DALLAS DISPATCH, Personal\n\"WANTED, a boy for deliveries. LOST, one mule, answers to Herbert. FOUND, one mule, will not answer. BLUE HAT. It rained today and I thought, she will want the hat covered. TWELVE-FIFTEEN.\"\n\nChocked under the wheel of something that has flown away.",
+  "at": {
+   "loc": "love_field",
+   "dx": 26,
+   "dz": 18
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_clippings_14",
+  "set": "clippings",
+  "title": "14. Banns",
+  "text": "From a parish magazine, Joplin:\n\"The marriage arranged for the 9th of April between Miss Clara Whitcomb and Mr. T. Loomis (Hardware) will not now take place until the 23rd, the organ being in pieces.\"\n\nIn pencil: \"Fourteen days. Thank you, Lord, for woodworm. A.B.\"",
+  "at": {
+   "loc": "gibsland_church",
+   "dx": 3.3,
+   "dz": -1.1,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3
+  }
+ },
+ {
+  "id": "col_clippings_15",
+  "set": "clippings",
+  "title": "15. An Error",
+  "text": "DALLAS DISPATCH, Personal, 13 April 1931\n\"BLUE HAT to 12:15. I have your spectacles. Clara Whitcomb, 40 Moffet Street, Joplin, Mo.\"\n\nThe two lines above it and the two below are upside down, as though a tray had been dropped and picked up in a great hurry by a man who had never before dropped one.",
+  "at": {
+   "x": -215,
+   "z": 690,
+   "layer": "drain"
+  },
+  "reward": {
+   "money": 6
+  }
+ },
+ {
+  "id": "col_clippings_16",
+  "set": "clippings",
+  "title": "16. The Dispatch Regrets",
+  "text": "DALLAS DISPATCH, page 2:\n\"In Monday's paper an announcement properly belonging to the Joplin Morning Ledger was printed in our columns through the carelessness of a workman, together with a recipe for chutney. The Dispatch regrets the error. The workman has been dismissed.\"\n\nIt was filed under Miscellaneous. It has been taken out and read more than once.",
+  "at": {
+   "loc": "dallas_court",
+   "dx": -9.8,
+   "dz": 11.2,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3
+  }
+ },
+ {
+  "id": "col_clippings_17",
+  "set": "clippings",
+  "title": "17. Moffet Street",
+  "text": "JOPLIN MORNING LEDGER, page 5:\n\"A STRANGER walked into the porch rail of No. 40 Moffet Street on Wednesday, and then into the door. He explained that he had lost his spectacles. A lady of the house was able to supply him with a pair which, by a singular chance, fitted.\"",
+  "at": {
+   "loc": "joplin",
+   "dx": 26,
+   "dz": -50
+  },
+  "reward": {
+   "money": 4
+  }
+ },
+ {
+  "id": "col_clippings_18",
+  "set": "clippings",
+  "title": "18. Situations Wanted",
+  "text": "JOPLIN MORNING LEDGER, Situations, May 1931:\n\"COMPOSITOR, thirty years' experience, one error. Apply A. Bly, Dallas.\"\n\nPinned to it is a letter in two different hands, one large and one small: \"Dear Mr. Bly, my uncle prints seed catalogues at Neosho and says that he can overlook the one. There is a house with it, and the air is good for chests. We are told it was you. We think of you whenever anybody peels an orange. C. and W.\"\n\nHe carried it a while. It was in a jacket at the mouth of the drain, with a train ticket, used.",
+  "at": {
+   "x": -448,
+   "z": 710,
+   "layer": "drain"
+  },
+  "reward": {
+   "money": 20,
+   "sympathy": 2,
+   "items": {
+    "apple": 2
+   },
+   "opinion": {
+    "opal_reeves": 6,
+    "josie_kemp": 4
+   },
+   "flags": {
+    "coll_clippings_last": true
+   }
+  }
+ },
+ {
+  "id": "col_coins_01",
+  "set": "coins",
+  "title": "1. No. 114, Jan Wozniak",
+  "text": "A round brass check, stamped 114, worn thin on one side by a thumb.\n\nOn a paper tag, in careful capitals: JAN WOZNIAK. HE SAID WHEN I AM RICH I WILL GO WHERE THERE IS MUSIC AND NOT GET UP. B.V.",
+  "at": {
+   "loc": "juke_joint",
+   "dx": 18,
+   "dz": 14
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "pearl_washington": 2
+   }
+  }
+ },
+ {
+  "id": "col_coins_02",
+  "set": "coins",
+  "title": "2. No. 87, Thomas Trewhella",
+  "text": "A round brass check, 87, with a tiny anchor cut in it by a knife.\n\nOn a paper tag, in careful capitals: TOM TREWHELLA FROM CORNWALL. HE WANTED THE SEA. IT IS A LONG WAY AND I HAVE ONLY THE ONE LEG THAT BENDS. I HOPE A LAKE WILL DO.",
+  "at": {
+   "x": 700,
+   "z": 300
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_coins_03",
+  "set": "coins",
+  "title": "3. No. 9, William Red Elk",
+  "text": "A round brass check, 9, the lowest of them all. He had been there longest.\n\nOn a paper tag, in careful capitals: BILL RED ELK. HE SAID HIS GRANDMOTHER WALKED AWAY FROM THESE SPRINGS WHEN SHE WAS SIX, WITH SOLDIERS BEHIND HER. HE MEANT TO WALK BACK.",
+  "at": {
+   "loc": "hot_springs",
+   "dx": 26,
+   "dz": -20
+  },
+  "reward": {
+   "money": 3
+  }
+ },
+ {
+  "id": "col_coins_04",
+  "set": "coins",
+  "title": "4. No. 140, Peter Malone",
+  "text": "A round brass check, 140, with a hole through it. He had worn it round his neck.\n\nOn a paper tag, in careful capitals: PETE MALONE HAD SEEN ONE MOVING PICTURE. IT WAS A TRAIN. HE TOLD IT TO US EVERY DAY AND EACH DAY THE TRAIN GOT NEARER.",
+  "at": {
+   "loc": "dallas_theatre",
+   "dx": -5.8,
+   "dz": 0.8,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_coins_05",
+  "set": "coins",
+  "title": "5. No. 141, Michael Malone",
+  "text": "A round brass check, 141. The next number, and about as far from his brother as the building allows.\n\nOn a paper tag, in careful capitals: MIKE MALONE. HE SAID IT WAS NOT THAT GOOD. SAME HOUSE, NOT THE SAME ROOM. THEY WILL WANT TO SHOUT.",
+  "at": {
+   "loc": "dallas_theatre",
+   "dx": -2,
+   "dz": -22.5,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_coins_06",
+  "set": "coins",
+  "title": "6. No. 62, August Lindt",
+  "text": "A round brass check, 62, scrubbed very bright.\n\nOn a paper tag, in careful capitals: GUS LINDT WANTED A FARM WITH A WOODEN FLOOR. THE LADY HERE IS OLD, AND SHE TALKED GERMAN TO IT, AND PUT IT IN WITH HER SPOONS.",
+  "at": {
+   "loc": "iowa_farm",
+   "dx": 7.1,
+   "dz": 0.7,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "oma_feller": 4
+   }
+  }
+ },
+ {
+  "id": "col_coins_07",
+  "set": "coins",
+  "title": "7. No. 203, Salvatore Greco",
+  "text": "A round brass check, 203, and it smells of garlic, or the cellar does.\n\nOn a paper tag, in careful capitals: SAL GRECO. HE COULD DO THE WHOLE MENU OF A PLACE IN PALERMO WITH HIS EYES SHUT. THE COOK HERE KNEW THE STREET. HE HAD TO GO AND STAND IN THE YARD.",
+  "at": {
+   "loc": "dallas_cafe",
+   "dx": 0.4,
+   "dz": -1,
+   "layer": "cellar"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "marco_bellini": 5
+   }
+  }
+ },
+ {
+  "id": "col_coins_08",
+  "set": "coins",
+  "title": "8. No. 118, Elijah Fields",
+  "text": "A round brass check, 118, wrapped in a strip of choir robe.\n\nOn a paper tag, in careful capitals: ELIJAH FIELDS SANG BASS. THEY HAD HIM ON THE OTHER BENCH, AND THE OTHER BUCKET, BUT DOWN THERE IT IS TOO DARK TO KEEP THAT UP, AND WE ALL SANG WITH HIM. HE WANTED A ROOF TO DO IT UNDER.",
+  "at": {
+   "loc": "west_dallas_church",
+   "dx": 2.7,
+   "dz": 7.1,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "eli_greer": 4
+   }
+  }
+ },
+ {
+  "id": "col_coins_09",
+  "set": "coins",
+  "title": "9. No. 77, Harry Pike",
+  "text": "A round brass check, 77. He had scratched a third 7 on it, for luck.\n\nOn a paper tag, in careful capitals: HARRY PIKE. HE HAD A SYSTEM FOR HORSES. HE HAD NEVER SEEN A HORSE RACE. HE SAID THAT WAS WHY IT STILL WORKED.",
+  "at": {
+   "loc": "kansas_racetrack",
+   "dx": -26,
+   "dz": 18
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_coins_10",
+  "set": "coins",
+  "title": "10. No. 31, Owen Pugh",
+  "text": "A round brass check, 31, with a bent rim.\n\nOn a paper tag, in careful capitals: OWEN PUGH WANTED A SHOP WITH A BELL ON THE DOOR SO THAT PEOPLE WOULD HAVE TO TELL HIM THEY WERE COMING.",
+  "at": {
+   "loc": "fayetteville_store",
+   "dx": 3.2,
+   "dz": 2.8,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "grace_brown": 2
+   }
+  }
+ },
+ {
+  "id": "col_coins_11",
+  "set": "coins",
+  "title": "11. No. 156, Lars Dahl",
+  "text": "A round brass check, 156, on a bootlace.\n\nOn a paper tag, in careful capitals: LARS DAHL. TREES. THAT WAS ALL HE EVER SAID WHEN ASKED. THE BIG MAN HERE LIFTED ME UP TO THE ROOF ON ONE HAND, AND SAID THE SAME.",
+  "at": {
+   "loc": "lumber_mill",
+   "dx": 0,
+   "dz": 0,
+   "layer": "roof"
+  },
+  "reward": {
+   "money": 4,
+   "opinion": {
+    "axel_larsen": 3
+   }
+  }
+ },
+ {
+  "id": "col_coins_12",
+  "set": "coins",
+  "title": "12. No. 190, Francisco Reyes",
+  "text": "A round brass check, 190. A name is engraved on the back, very finely: ELENA.\n\nOn a paper tag, in careful capitals: PACO REYES HAD A GIRL WHO WASHED SHIRTS BY THIS RIVER. I ASKED. THEY SAID SHE WAITED UNTIL 1919. I DID NOT ASK MORE.",
+  "at": {
+   "loc": "wd_camp",
+   "dx": 22,
+   "dz": -12
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "lupe_ortega": 3
+   }
+  }
+ },
+ {
+  "id": "col_coins_13",
+  "set": "coins",
+  "title": "13. No. 45, Isaac Stern",
+  "text": "A round brass check, 45, in a ring box.\n\nOn a paper tag, in careful capitals: IZZY STERN WAS GOING TO BE A JEWELLER. HE COULD TELL YOU WHAT WAS IN A ROCK BY LICKING IT. THE MAN HERE GAVE ME A TICKET FOR IT, AND WROTE ON THE TICKET: NOT FOR SALE.",
+  "at": {
+   "loc": "dallas_pawn",
+   "dx": -2.4,
+   "dz": -7.5,
+   "layer": "cellar"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "sol_adler": 5
+   }
+  }
+ },
+ {
+  "id": "col_coins_14",
+  "set": "coins",
+  "title": "14. No. 122, Walter Goss",
+  "text": "A round brass check, 122, black as a boot.\n\nOn a paper tag, in careful capitals: WALTER GOSS HAD A BROTHER IN HERE, AND A BAD CONSCIENCE. HE MEANT TO COME AND SAY IT WAS ME, NOT HIM. THIS IS AS FAR UP THE ROAD AS THEY WILL LET YOU.",
+  "at": {
+   "loc": "eastham_culvert",
+   "dx": -12,
+   "dz": -9
+  },
+  "reward": {
+   "money": 4
+  }
+ },
+ {
+  "id": "col_coins_15",
+  "set": "coins",
+  "title": "15. No. 170, John Bright",
+  "text": "A round brass check, 170, on a clean ribbon.\n\nOn a paper tag, in careful capitals: JOHN BRIGHT WAS PUTTING BY TO SEND HIS BABY SISTER TO SCHOOL AND HIS BROTHER ANYWHERE BUT DOWN A MINE. HE WAS NINETEEN. HER NAME IS DELLA. SHE HAS THE SCRAPBOOK. I COULD NOT MAKE MYSELF KNOCK.",
+  "at": {
+   "loc": "gibsland_church",
+   "dx": -1.7,
+   "dz": -1.1,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "della_bright": 8
+   }
+  }
+ },
+ {
+  "id": "col_coins_16",
+  "set": "coins",
+  "title": "16. No. 98, Dennis O'Hara",
+  "text": "A round brass check, 98, hung back on a nail in the dark.\n\nOn a paper tag, in careful capitals: DINNY O'HARA. HE SAID DAMN IT BOYS I LIKE IT DOWN HERE. HE WAS THE ONLY ONE. SO.",
+  "at": {
+   "x": 1165,
+   "z": -1258,
+   "layer": "mine"
+  },
+  "reward": {
+   "money": 5
+  }
+ },
+ {
+  "id": "col_coins_17",
+  "set": "coins",
+  "title": "17. No. 201, Joseph Penrose",
+  "text": "A round brass check, 201, and a pressed clover with it.\n\nOn a paper tag, in careful capitals: JOE PENROSE HAD ONLY JUST GOT MARRIED. HE WANTED SUNDAY. I SAID, WHICH ONE? HE SAID, ANY.",
+  "at": {
+   "loc": "dexfield_park",
+   "dx": 20,
+   "dz": -18
+  },
+  "reward": {
+   "money": 3
+  }
+ },
+ {
+  "id": "col_coins_18",
+  "set": "coins",
+  "title": "18. No. 215, Not on the List",
+  "text": "A round brass check, 215, quite new, hardly scratched. It had been used once.\n\nOn a paper tag, in careful capitals: THE COMPANY SAID SEVENTEEN. THIS IS HIM. HE WAS HIRED AT THE GATE THAT MORNING. THEY HAD NOT WRITTEN HIM DOWN YET, SO THEY SAID THERE WAS NOBODY TO WRITE DOWN. I GAVE HIM HIS LAMP. HE SAID HIS NAME WAS TOM. HE ASKED ME IF IT WAS ALWAYS THAT DARK, AND I SAID YOU GET USED TO IT.\nHE NEVER SAID WHERE HE WANTED TO GO. SO I HAVE BROUGHT HIM WHERE THERE IS THE MOST SKY.\nBENJAMIN VOIGHT, LAMP ROOM. I COUNTED EIGHTEEN",
+  "at": {
+   "loc": "radio_mast",
+   "dx": 0,
+   "dz": 0,
+   "layer": "roof"
+  },
+  "reward": {
+   "money": 25,
+   "sympathy": 4,
+   "opinion": {
+    "stan_kowalski": 12,
+    "sparks_delgado": 5,
+    "della_bright": 6
+   },
+   "flags": {
+    "coll_coins_last": true
+   }
+  }
+ },
+ {
+  "id": "col_photos_01",
+  "set": "photos",
+  "title": "1. The Mercantile, Boise City",
+  "text": "A storekeeper and his wife in front of full shelves, squinting. There is wheat behind them to the edge of the plate. At the left a man is walking out of the picture, and has blurred.\n\nOn the back, in white ink: \"No. 1. June 1929. First of the trip. They would not take the quarter back when I spoiled one. Somebody walked through it.\"",
+  "at": {
+   "loc": "boise_store",
+   "dx": 3,
+   "dz": 5.5,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "clem_yoder": 3
+   }
+  }
+ },
+ {
+  "id": "col_photos_02",
+  "set": "photos",
+  "title": "2. Tabernacle, with Choir",
+  "text": "Forty people holding hymn books. All the mouths are open at the same width. Behind the last row, a smear in the shape of a hat.\n\nOn the back, in white ink: \"No. 2. They held an A for nine seconds. The tall one held it for eleven. Dolores the mule joined in.\"",
+  "at": {
+   "loc": "boise_church",
+   "dx": 18,
+   "dz": -14
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_photos_03",
+  "set": "photos",
+  "title": "3. The Elevator at Noon",
+  "text": "Straight down, from the top. The shadows of the wagons are longer than the wagons. One shadow has no one standing at the end of it.\n\nOn the back, in white ink: \"No. 3. Climbed it with the camera on my back. There was a man down there in the shade, but he would not keep still for me.\"",
+  "at": {
+   "loc": "kansas_grain",
+   "dx": 0,
+   "dz": 0,
+   "layer": "roof"
+  },
+  "reward": {
+   "money": 5
+  }
+ },
+ {
+  "id": "col_photos_04",
+  "set": "photos",
+  "title": "4. Two Deer, Painted",
+  "text": "Magnesium light on a cave wall: two red deer, running. On the floor in front of them, very clear, one boot print.\n\nOn the back, in white ink: \"No. 4. A thousand years old, and they are sharper than anything I ever took. The secret must be to mean it.\"",
+  "at": {
+   "x": 1950,
+   "z": -1316,
+   "layer": "mine"
+  },
+  "reward": {
+   "money": 5
+  }
+ },
+ {
+  "id": "col_photos_05",
+  "set": "photos",
+  "title": "5. Lead Miners, Coming Off",
+  "text": "Thirty men in a row, the same grey all over. You can tell which are smiling because the smiles are pink. The thirty-first has turned his head away.\n\nOn the back, in white ink: \"No. 5. They asked for one each. I sat up all night printing. Nine are for wives who have asked me what colour he looks.\"",
+  "at": {
+   "loc": "commerce_mine",
+   "dx": 22,
+   "dz": 16
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "stan_kowalski": 3
+   }
+  }
+ },
+ {
+  "id": "col_photos_06",
+  "set": "photos",
+  "title": "6. House of Lords, Cellar Door",
+  "text": "A handsome woman with a mallet, in front of a wall that is clearly a door. On the stair behind her, a pair of legs, going up, in two places at once.\n\nOn the back, in white ink: \"No. 6. She paid me in something that took the varnish off the tripod.\"",
+  "at": {
+   "loc": "joplin_saloon",
+   "dx": -0.8,
+   "dz": 7.5,
+   "layer": "cellar"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "ruby_lamar": 3
+   }
+  }
+ },
+ {
+  "id": "col_photos_07",
+  "set": "photos",
+  "title": "7. The Baths",
+  "text": "Steam. In the steam, a white dress and a towel held over one arm like a flag. A long way back, a man with his hat in his hands.\n\nOn the back, in white ink: \"No. 7. Everybody wanted to be taken in the water. I took the one who is not let.\"",
+  "at": {
+   "loc": "hot_springs",
+   "dx": 0,
+   "dz": 0,
+   "layer": "roof"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "ola_benton": 4
+   }
+  }
+ },
+ {
+  "id": "col_photos_08",
+  "set": "photos",
+  "title": "8. Saw Crew at Piney Woods",
+  "text": "Eleven men sitting along one log. The largest is holding up eight fingers and appears to be joking. A twelfth has just stood up and left.\n\nOn the back, in white ink: \"No. 8. I asked who that was. They said, who was what?\"",
+  "at": {
+   "loc": "lumber_mill",
+   "dx": -24,
+   "dz": 18
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "axel_larsen": 3
+   }
+  }
+ },
+ {
+  "id": "col_photos_09",
+  "set": "photos",
+  "title": "9. Moss",
+  "text": "Nothing but moss, and grey water. It is a minute before you see the boat, and the brown man in it, and longer before you see the other one standing among the trees.\n\nOn the back, in white ink: \"No. 9. Four minutes at f/32. He must have stood for quite three of them. He moved at the end. They all move at the end.\"",
+  "at": {
+   "loc": "bayou_camp",
+   "dx": -18,
+   "dz": -14
+  },
+  "reward": {
+   "money": 4,
+   "opinion": {
+    "remy_thibodeaux": 2
+   }
+  }
+ },
+ {
+  "id": "col_photos_10",
+  "set": "photos",
+  "title": "10. Belle Rive, Front Elevation",
+  "text": "White columns. In the lowest left window a face is looking out; in every other window, a blind. By the gate, a blur has put down a suitcase.\n\nOn the back, in white ink: \"No. 10. The family wished it taken without the tenants. I have therefore taken it again, from the other side.\"",
+  "at": {
+   "loc": "plantation_house",
+   "dx": 7.6,
+   "dz": -0.2,
+   "layer": "cellar"
+  },
+  "reward": {
+   "money": 4
+  }
+ },
+ {
+  "id": "col_photos_11",
+  "set": "photos",
+  "title": "11. Boom Town, Rain",
+  "text": "Mud, derricks, umbrellas. Forty men are looking at the camera. One is looking at the woman who is behind it.\n\nOn the back, in white ink: \"No. 11. I have numbered the plates tonight and laid them out along the bed. It is a curious thing. I must be tired.\"",
+  "at": {
+   "loc": "kilgore_saloon",
+   "dx": -7.5,
+   "dz": -8.2,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "dixie_rowe": 3
+   }
+  }
+ },
+ {
+  "id": "col_photos_12",
+  "set": "photos",
+  "title": "12. Prison Gate, Visiting Sunday",
+  "text": "A line of women with baskets, seen from behind. Not one has turned round. In front of the gate stands a man who might be waiting to go in, or have just come out.\n\nOn the back, in white ink: \"No. 12. The guard would have broken the plate. I gave him the one of my thumb. I know that coat.\"",
+  "at": {
+   "loc": "eastham_farm",
+   "dx": -34,
+   "dz": 30
+  },
+  "reward": {
+   "money": 4,
+   "opinion": {
+    "birdie_malone": 3
+   }
+  }
+ },
+ {
+  "id": "col_photos_13",
+  "set": "photos",
+  "title": "13. Sharecroppers, Evening",
+  "text": "A man in spectacles is reading aloud from a newspaper to eleven people on a porch. By the well a stranger has stopped, and put his hand on the rope, to hear.\n\nOn the back, in white ink: \"No. 13. It is the coat I bought him. I had it from the Emporium at Wichita. It has the wrong buttons, because I sewed them.\"",
+  "at": {
+   "loc": "sharecropper_row",
+   "dx": 24,
+   "dz": -22
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "isaiah_booker": 3
+   }
+  }
+ },
+ {
+  "id": "col_photos_14",
+  "set": "photos",
+  "title": "14. Aeroplane and Pilot",
+  "text": "A grinning man in goggles, one foot on the wing. Reflected in the propeller, bent thin as a wire, someone is standing just beside the photographer.\n\nOn the back, in white ink: \"No. 14. Beside me! He was beside me, and I had my head under the cloth.\"",
+  "at": {
+   "loc": "enid_airfield",
+   "dx": 34.1,
+   "dz": 18.4,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "wes_tolliver": 3
+   }
+  }
+ },
+ {
+  "id": "col_photos_15",
+  "set": "photos",
+  "title": "15. Union Terminal, Clock",
+  "text": "Four hundred hats from above. It says five minutes past ten. An old conductor stands on the platform with a letter. Near the exit one face, one only, is looking up.\n\nOn the back, in white ink: \"No. 15. Edwin Vance, who went out for a newspaper in March 1928. I used to say he was dead because it was shorter.\"",
+  "at": {
+   "loc": "dallas_station",
+   "dx": 0,
+   "dz": 0,
+   "layer": "roof"
+  },
+  "reward": {
+   "money": 5,
+   "opinion": {
+    "cap_purdy": 3
+   }
+  }
+ },
+ {
+  "id": "col_photos_16",
+  "set": "photos",
+  "title": "16. The River Camp, West Dallas",
+  "text": "Washing, smoke, the levee. She has taken it at two seconds, much too quick. It is dark and grainy, and in the very middle, perfectly sharp, stands a tired man in a coat with odd buttons.\n\nOn the back, in white ink: \"No. 16. He said, I have been behind you since Oklahoma. He said, I could not think how to start. I said, stand still.\"",
+  "at": {
+   "loc": "wd_camp",
+   "dx": -18,
+   "dz": 15
+  },
+  "reward": {
+   "money": 4,
+   "opinion": {
+    "lupe_ortega": 3
+   }
+  }
+ },
+ {
+  "id": "col_photos_17",
+  "set": "photos",
+  "title": "17. Self Portrait, with Mule",
+  "text": "A small woman with a black cloth over her shoulder like a shawl, and a mule. She is holding the bulb. You can see that somebody has made her laugh.\n\nOn the back, in white ink: \"No. 17. Taken by E. Vance, his first. He has cut off my feet. I have told him so. We are going back for the feet.\"",
+  "at": {
+   "loc": "dallas_paper",
+   "dx": 12.4,
+   "dz": -5.8,
+   "side": "in"
+  },
+  "reward": {
+   "money": 4,
+   "opinion": {
+    "opal_reeves": 3
+   }
+  }
+ },
+ {
+  "id": "col_photos_18",
+  "set": "photos",
+  "title": "18. Doorstep, Address Withheld",
+  "text": "A porch without a house. Two chairs. There are two people in them, and a mule looking over the rail. It is nine seconds long and neither of them has moved at all.\n\nOn the back, in white ink: \"No. 18. The last. Captain Bell says that nobody owns it, so nobody can ask us what we are doing here. We have the use of the porch until it falls down. If you found this you climbed up for it, so you may as well have it. He has kept quite still. L.V.\"",
+  "at": {
+   "loc": "ghost_town",
+   "dx": 0,
+   "dz": 0,
+   "layer": "roof"
+  },
+  "reward": {
+   "money": 20,
+   "sympathy": 2,
+   "opinion": {
+    "augusta_bell": 8
+   },
+   "items": {
+    "camera_film": 3
+   },
+   "flags": {
+    "coll_photos_last": true
+   }
+  }
+ },
+ {
+  "id": "col_plates_01",
+  "set": "plates",
+  "title": "1. Missouri, 1915",
+  "text": "Black on white, still in its paper sleeve. Wired to it, a card in a very upright hand:\n\"Model T touring car, engine 641,208. Sold to a Mr. and Mrs. Pruitt upon their twentieth anniversary. He asked what it would do. She asked how it stopped. H. Stokes, apprentice.\"",
+  "at": {
+   "loc": "commerce_garage",
+   "dx": -7,
+   "dz": 3,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "hiram_stokes": 5
+   }
+  }
+ },
+ {
+  "id": "col_plates_02",
+  "set": "plates",
+  "title": "2. Missouri, 1916",
+  "text": "Behind the coal, with a dent in it the size of an elbow.\nScratched on the back with a hatpin: \"He has driven it into the porch, and says the porch was in the road.\"",
+  "at": {
+   "loc": "joplin_hideout",
+   "dx": 4.9,
+   "dz": 3.3,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2,
+   "opinion": {
+    "ada_pruitt": 2
+   }
+  }
+ },
+ {
+  "id": "col_plates_03",
+  "set": "plates",
+  "title": "3. Arkansas, 1917",
+  "text": "Nailed up for a hinge on the honey shed.\nChalked under it: \"Traded off a gentleman from Joplin. He says there is a war now and there will be no more gasoline, so he wants a horse. I told him they are taking the horses too.\" The Pruitts got the horse. The Browns got the Ford.",
+  "at": {
+   "loc": "fayetteville_store",
+   "dx": -16,
+   "dz": 14
+  },
+  "reward": {
+   "money": 2,
+   "opinion": {
+    "grace_brown": 2
+   }
+  }
+ },
+ {
+  "id": "col_plates_04",
+  "set": "plates",
+  "title": "4. Arkansas, 1918",
+  "text": "Used as a tray under a dripping pipe. It is worn quite smooth.\nThat autumn it was the only car on the mountain, and it carried the doctor by day and the other thing by night. Somebody has cut thirty-one small notches along the edge. There is a space, and then a thirty-second, not finished.",
+  "at": {
+   "loc": "hot_springs",
+   "dx": 16.8,
+   "dz": -1.2,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_plates_05",
+  "set": "plates",
+  "title": "5. Louisiana, 1919",
+  "text": "Hung on a nail at the back of the nave, polished.\nA slip from the collection book: \"One motor car, given to Mount Zion by a doctor who could not look at it. We have washed it with vinegar and sung over it. It pulls to the left. So did he.\"",
+  "at": {
+   "loc": "gibsland_church",
+   "dx": 1.6,
+   "dz": 6.2,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2,
+   "opinion": {
+    "sister_odessa": 4
+   }
+  }
+ },
+ {
+  "id": "col_plates_06",
+  "set": "plates",
+  "title": "6. Louisiana, 1920",
+  "text": "Bent into a scoop for bailing.\nRemy's father won it from the deacon at checkers, and drove it on to the ferry in the first week of Prohibition. He did not drive it off. It was in the river for four months, and it started on the second swing. Under the paint somebody has written, in French, \"She breathes.\"",
+  "at": {
+   "loc": "bayou_camp",
+   "dx": 14,
+   "dz": 10
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "remy_thibodeaux": 3
+   }
+  }
+ },
+ {
+  "id": "col_plates_07",
+  "set": "plates",
+  "title": "7. Louisiana, 1921",
+  "text": "Under the bridge, tied to a pile at the height of a man's chest.\nIt marks how high the water came. A note in a bottle hangs beside it: \"Sat on the hood from Tuesday to Thursday with wife, wife's mother, and a goat. Car was very good about it.\"",
+  "at": {
+   "x": 1404,
+   "z": 1462
+  },
+  "reward": {
+   "money": 4
+  }
+ },
+ {
+  "id": "col_plates_08",
+  "set": "plates",
+  "title": "8. Texas, 1922",
+  "text": "Texas plates were a pair with a radiator seal. This is the front one, with a bullet hole that has been filled with a cork.\nThe schoolteacher who bought the car for thirty dollars drove it eleven miles each way to nine children. The cork is painted to match.",
+  "at": {
+   "loc": "kilgore_field",
+   "dx": 26,
+   "dz": -18
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_plates_09",
+  "set": "plates",
+  "title": "9. Texas, 1923",
+  "text": "On the shelf behind the scales, holding up the seed packets.\nAbner will tell you. She married the man who owned the hill, sold the Ford to pay for the hat, and has been heard to say, most years since, that it was the wrong way about.",
+  "at": {
+   "loc": "grapevine_store",
+   "dx": -1,
+   "dz": -6.3,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2,
+   "opinion": {
+    "abner_hobbs": 3
+   }
+  }
+ },
+ {
+  "id": "col_plates_10",
+  "set": "plates",
+  "title": "10. Texas, 1924",
+  "text": "Nailed over a stall, next to a brand that was never used.\nBranded into the board: \"Bought for the boy's sake. He always wanted one. Drove it to the tank and back, and could not see what he saw in it. It is a good car. H.D.\"",
+  "at": {
+   "loc": "cattle_ranch",
+   "dx": -22,
+   "dz": 16
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "hank_dillard": 5
+   }
+  }
+ },
+ {
+  "id": "col_plates_11",
+  "set": "plates",
+  "title": "11. Texas, 1925",
+  "text": "Painted over in red and gold: THE GREAT BANNERMAN! HE DRIVES! HE JUGGLES! HE IS ON FIRE!\nIt was in the circus one season, and jumped nine barrels twice a day. On the back, more quietly: \"Tuesday. Eight barrels.\"",
+  "at": {
+   "loc": "ghost_town",
+   "dx": -18,
+   "dz": 12
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "augusta_bell": 4
+   }
+  }
+ },
+ {
+  "id": "col_plates_12",
+  "set": "plates",
+  "title": "12. Oklahoma, 1926",
+  "text": "In the long grass at turn two, under a gap in the fence.\nIt came second in a field of two. The winner was pushed. Someone has scratched a black feather beside the number, a small one, as somebody might who had only come to watch, and had made up her mind.",
+  "at": {
+   "loc": "kansas_racetrack",
+   "dx": 21,
+   "dz": 14
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "mags_holloway": 4
+   }
+  }
+ },
+ {
+  "id": "col_plates_13",
+  "set": "plates",
+  "title": "13. Oklahoma, 1927",
+  "text": "Wired to the rail at the very top of the elevator, facing west.\nFrom here you can see every road the Vogels' wheat went out by that year. It was forty bushels to the acre. \"Bought the car new-to-us,\" says the tag, \"and Mama a hat, and a radio on time. We are never going to be poor again.\"",
+  "at": {
+   "loc": "kansas_grain",
+   "dx": 0,
+   "dz": 0,
+   "layer": "roof"
+  },
+  "reward": {
+   "money": 5,
+   "opinion": {
+    "minna_vogel": 3
+   }
+  }
+ },
+ {
+  "id": "col_plates_14",
+  "set": "plates",
+  "title": "14. Oklahoma, 1928",
+  "text": "The top edge is as bright as a dime. The rest is brown. That is where the sand came up to.\nTied to it, a price ticket from the farm sale: \"FORD, runs. $11.\"",
+  "at": {
+   "loc": "dust_farm",
+   "dx": -20,
+   "dz": 18
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_plates_15",
+  "set": "plates",
+  "title": "15. Missouri, 1929",
+  "text": "In the mine, on a peg beside forty lamp hooks. It is too dark to see what colour it was.\nFive miners bought the car between them at two dollars and a bit each, and drove it a day apiece. On Saturdays it was nobody's, and stood outside the House of Lords with its hood up, being argued over. The five names are on the back. Three are crossed through, all with the same pencil.",
+  "at": {
+   "x": 1165,
+   "z": -1262,
+   "layer": "mine"
+  },
+  "reward": {
+   "money": 5,
+   "opinion": {
+    "stan_kowalski": 4
+   }
+  }
+ },
+ {
+  "id": "col_plates_16",
+  "set": "plates",
+  "title": "16. Missouri, 1930",
+  "text": "In the drawer with the Gideon Bible.\nThe widow of the third man drove it here, and stopped, and could not think where she had been going. Mrs. Crabtree gave her a room and never put it on the bill. In the register for that night: \"Mrs. Penrose, of Joplin. One Ford. Tired.\"",
+  "at": {
+   "loc": "red_crown",
+   "dx": 20.8,
+   "dz": -5.5,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2,
+   "opinion": {
+    "viola_crabtree": 3
+   }
+  }
+ },
+ {
+  "id": "col_plates_17",
+  "set": "plates",
+  "title": "17. Texas, 1931",
+  "text": "On the wall of the strong room at the scrapyard, among some hundreds, but this one has a frame.\nTully gave eight dollars for the car and was going to break it. He started it first, to be fair to it. \"Listen at her,\" says the card. \"Sixteen years old, she's been drowned and jumped off barrels. I ain't got the heart. Sold her to Henry for a load of radiators.\"",
+  "at": {
+   "loc": "west_dallas_scrap",
+   "dx": 9,
+   "dz": -28.4,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "tully_banks": 4
+   }
+  }
+ },
+ {
+  "id": "col_plates_18",
+  "set": "plates",
+  "title": "18. Texas, 1932",
+  "text": "It is still on the car. The car is still behind the filling station, with grass in the running boards.\nHiram Stokes has been here. His card is tucked under the wiper: \"Engine 641,208. Traced this day after eighteen owners. I asked Mr. Barrow did it want anything. He said no, the boys learned to drive in it, and it could rest. I took off my hat. I also tightened a bolt. H.S.\"\nUnder that, in a different hand, almost too small to read: \"He tightened it three times.\"",
+  "at": {
+   "loc": "barrow_station",
+   "dx": -14,
+   "dz": -12
+  },
+  "reward": {
+   "money": 25,
+   "opinion": {
+    "henry_barrow": 10,
+    "hiram_stokes": 10,
+    "cumie_barrow": 4
+   },
+   "items": {
+    "tyre_kit": 1
+   },
+   "flags": {
+    "coll_plates_last": true
+   }
+  }
+ },
+ {
+  "id": "col_poems_01",
+  "set": "poems",
+  "title": "1. Counter Girl",
+  "text": "I know you by your coffee, sir,\nAnd you by what you leave,\nAnd you by how you slip your ring\nInside your turned-up sleeve.\nI know who's broke, I know who's through,\nI know who's only shy,\nAnd not a one of you knows me.\nYou only know the pie.\n\nOn the front of the slip: 1 coffee, 1 coffee, 1 coffee, 1 pie.\nIn pencil, another hand: She had no money for the sweeping so she paid me in these. Twenty. I said it was too much. J.R.",
+  "at": {
+   "loc": "dallas_cafe",
+   "dx": 1.2,
+   "dz": -1,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2,
+   "opinion": {
+    "marco_bellini": 3
+   }
+  }
+ },
+ {
+  "id": "col_poems_02",
+  "set": "poems",
+  "title": "2. Cement City",
+  "text": "Our street is white at midsummer\nAnd nobody has sung.\nIt settles on the washing,\nAnd it settles on the tongue.\nThe men come home like snowmen\nWith their eyes rubbed in with coal.\nI'd like to see one footprint\nGoing out, and not a hole.\n\nOn the front of the slip: 2 eggs. \"Look as if you mean it\" (that is what he said).\nIn pencil, another hand: Slept warm on top of the kiln house. You can see her street from here. J.R.",
+  "at": {
+   "loc": "cement_works",
+   "dx": 0,
+   "dz": 0,
+   "layer": "roof"
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_poems_03",
+  "set": "poems",
+  "title": "3. To a Husband, Care of the State",
+  "text": "You left your razor and your name.\nI've put them both away.\nThe one will do for pencils, dear.\nThe other's had its day.\nI don't say I was never kissed,\nI only say it's true\nA lady ought to be more missed\nThan I am missing you.\n\nOn the front of the slip: 1 blue plate, no gravy, \"he will know if there is gravy\".\nIn pencil, another hand: Dry in the pipe, and quiet, once the dogs went in. J.R.",
+  "at": {
+   "loc": "eastham_culvert",
+   "dx": 12,
+   "dz": 12
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_poems_04",
+  "set": "poems",
+  "title": "4. Picture House",
+  "text": "The lady on the screen has cried\nAnd not undone her curl.\nI cried on Swiss Avenue, outside,\nLike any other girl.\nNobody dimmed the lights for it\nAnd no one held my hand,\nAnd when I'd done I blew my nose.\nThere wasn't any band.\n\nOn the front of the slip: 2 cherry colas, 1 with 2 straws.\nIn pencil, another hand: On this roof you hear the pictures talking under you but not what they say. Slept fine. J.R.",
+  "at": {
+   "loc": "dallas_theatre",
+   "dx": 0,
+   "dz": 0,
+   "layer": "roof"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "hazel_quinn": 3
+   }
+  }
+ },
+ {
+  "id": "col_poems_05",
+  "set": "poems",
+  "title": "5. Spelling Prize",
+  "text": "They gave me a certificate.\nI stood up on a chair.\nI'd spelled them \"ostentatious\"\nAnd I'd ribbons in my hair.\nI've never had to spell it since.\nI've had to spell \"The check\".\nI keep it like a string of pearls\nWith nowhere for a neck.\n\nOn the front of the slip: 1 oatmeal. Left the raisins in a row.\nIn pencil, another hand: Back of the river road. A lady had left a light on, for somebody else, but I had the use of it. J.R.",
+  "at": {
+   "x": -877,
+   "z": 708
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_poems_06",
+  "set": "poems",
+  "title": "6. Things I Would Like",
+  "text": "A hat I can't afford. A dog\nOf no especial kind.\nA road that goes on being a road.\nA man who'll change his mind.\nA bed with four good legs to it.\nA town where I'm not known.\nTo be looked at by everyone\nAnd also left alone.\n\nOn the front of the slip: Party of 6. Lemonade. They all wanted different ice.\nIn pencil, another hand: Slept in a rowing boat. The old fellow saw me and went and got a blanket and pretended it was for the boat. J.R.",
+  "at": {
+   "loc": "white_rock",
+   "dx": -2.1,
+   "dz": -1.2,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_poems_07",
+  "set": "poems",
+  "title": "7. Four in the Morning",
+  "text": "There's no one up but me and God,\nAnd God is on the late shift too.\nHe wipes the counter of the dark\nAnd hums a little, as you do.\nI wonder does He think at four\nWhat I think, when the street is black:\nThat somebody will try the door,\nAnd look in once, and not come back.\n\nOn the front of the slip: 1 tomato soup. It was for a man with a toothache.\nIn pencil, another hand: Under the egg stall. The lady gave me two that were cracked. She cracked them. J.R.",
+  "at": {
+   "loc": "dallas_market",
+   "dx": -19,
+   "dz": 14
+  },
+  "reward": {
+   "money": 2,
+   "opinion": {
+    "bessie_tate": 3
+   }
+  }
+ },
+ {
+  "id": "col_poems_08",
+  "set": "poems",
+  "title": "8. Boxcar",
+  "text": "The rich man takes the Pullman car\nAnd watches Texas through a pane.\nThe poor man has a better view:\nHe has the door. He has the rain.\nAnd if they get to Kansas both,\nThe rich man, stepping down, will find\nHe's in the place he meant to be.\nPoor soul. I hope he doesn't mind.\n\nOn the front of the slip: 1 heel of bread. No charge. Do not tell Marco.\nIn pencil, another hand: This one she made up for me, while I had my hat off. I read it out loud to eleven men on a grain door. J.R.",
+  "at": {
+   "loc": "kansas_grain",
+   "dx": 20,
+   "dz": 13
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_poems_09",
+  "set": "poems",
+  "title": "9. Mama Sewing",
+  "text": "She sews as if the light were cash\nAnd she had just enough to spend.\nShe'll sew me into something yet.\nShe bites the thread off at the end.\nI said, \"You'll ruin both your eyes.\"\nShe said, \"I've had the use of two.\"\nShe's never asked me where I go.\nShe only lets the hem down, too.\n\nOn the front of the slip: 1 cup tea, weak, for a lady who only wanted to sit down.\nIn pencil, another hand: This was meant to go home. I think it did not get there on account of pride. I have put it as near as I dared. J.R.",
+  "at": {
+   "loc": "parker_house",
+   "dx": 2.7,
+   "dz": 12.6,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2,
+   "opinion": {
+    "emma_parker": 6
+   }
+  }
+ },
+ {
+  "id": "col_poems_10",
+  "set": "poems",
+  "title": "10. Fast",
+  "text": "Slow is for Sunday, slow is for sin,\nSlow is for soup and for letting out seams.\nGive me the kind that takes corners in,\nGive me the wind with its hands full of screams.\nI've been stood still since I was fifteen\nWith a pot in my hand and a pad on my knee.\nSomebody start up that lovely machine.\nI don't care who's driving. As long as it's me.\n\nOn the front of the slip: 1 burger, wrapped. Engine running.\nIn pencil, another hand: Left it where there are motors. They have a turret next door but I did not like to ask. J.R.",
+  "at": {
+   "loc": "red_crown",
+   "dx": 20,
+   "dz": 15
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_poems_11",
+  "set": "poems",
+  "title": "11. The Dress in Titche's Window",
+  "text": "It's blue. I've been to see it twice.\nIt stands there with no head at all\nAnd looks a good deal more like me\nThan I look, leaning on the wall.\nI asked the girl what it was for.\nShe said, \"For evening.\" \"What, each one?\"\nI've evenings by the dozen, miss.\nI've not one thing to put them on.\n\nOn the front of the slip: 1 lettuce sandwich, hold everything.\nIn pencil, another hand: The old Swede let me sleep by the steam press. He read this and turned the dress round to face the wall. J.R.",
+  "at": {
+   "loc": "dallas_tailor",
+   "dx": -2.9,
+   "dz": 0,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2,
+   "opinion": {
+    "anton_lindqvist": 3
+   }
+  }
+ },
+ {
+  "id": "col_poems_12",
+  "set": "poems",
+  "title": "12. Tip",
+  "text": "He had the steak, he had the pie,\nHe had a word about my knees.\nHe had the paper, and a light,\nAnd had his hat brought, if I please.\nHe left a dime beneath the plate\nTo show me I was understood.\nI've put it here inside the verse.\nIt's bent. The poem's worth more. Good.\n\nOn the front of the slip: Steak. The large. Pie. A second pie. Cigar.\nIn pencil, another hand: There was no dime in it when I got it. She said she had thrown it after him, and hit him. J.R.",
+  "at": {
+   "loc": "huntsville_diner",
+   "dx": -4.8,
+   "dz": 3.5,
+   "side": "in"
+  },
+  "reward": {
+   "money": 0.1
+  }
+ },
+ {
+  "id": "col_poems_13",
+  "set": "poems",
+  "title": "13. Grace, Before Beans",
+  "text": "For beans, which we have had before,\nWe thank Thee, and for having had\nA roof, a chair, a cellar door,\nA sister who is only bad\nOn Saturdays; for salt; for steam;\nFor being let to say this fast.\nAnd if there's meat, Lord, in Thy scheme,\nWe'd not say no. Amen. At last.\n\nOn the front of the slip: Beans. Beans. Beans. Beans and a roll.\nIn pencil, another hand: They say it here now, before the pot. Three hundred people. None of them knows who wrote it, and I do. J.R.",
+  "at": {
+   "loc": "hoover_camp",
+   "dx": 14,
+   "dz": -16
+  },
+  "reward": {
+   "money": 2,
+   "opinion": {
+    "ida_moon": 3
+   }
+  }
+ },
+ {
+  "id": "col_poems_14",
+  "set": "poems",
+  "title": "14. Bus Station",
+  "text": "Amarillo, Abilene,\nEvery name's a tambourine.\nGalveston and Santa Fe,\nEvery name's a holiday.\nRead them slower. Read them twice.\nCorpus Christi sounds like ice.\nAll aboard for anywhere.\nI've a nickel. What's the fare?\n\nOn the front of the slip: Coffee, to go. Where? He did not say.\nIn pencil, another hand: I have been to all of those. I would not have told her for the world. J.R.",
+  "at": {
+   "loc": "dallas_station",
+   "dx": -2.8,
+   "dz": -26.3,
+   "side": "in"
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_poems_15",
+  "set": "poems",
+  "title": "15. Dust",
+  "text": "He asked for water. When it came\nHe held it up against the day.\nHe said it was the clearest thing.\nHe said they'd had to come away.\nHe drank it slow as other men\nDrink whisky that another's bought,\nAnd rinsed the glass, and set it down,\nAnd thanked me for it. Like I ought.\n\nOn the front of the slip: Water. Just water. He had driven from Oklahoma.\nIn pencil, another hand: He came from about here, by how she told it. So I have brought it back for him. Nobody is in. J.R.",
+  "at": {
+   "loc": "dust_farm",
+   "dx": 22,
+   "dz": -20
+  },
+  "reward": {
+   "money": 2
+  }
+ },
+ {
+  "id": "col_poems_16",
+  "set": "poems",
+  "title": "16. On Being Told to Smile",
+  "text": "I have a smile. I keep it pressed\nAnd folded in a drawer.\nIt's lent to babies, dogs, and guests\nWho've never asked before.\nYou say I'd look so pretty, sir.\nI've looked so all the while.\nIt's you who'd look much better off\nIf I began to smile.\n\nOn the front of the slip: 2 near beers for 2 near gentlemen.\nIn pencil, another hand: The big fellow on the door learned this one by heart. He says it to people. J.R.",
+  "at": {
+   "loc": "dallas_speakeasy",
+   "dx": -27.2,
+   "dz": -2.5,
+   "layer": "cellar"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "tiny_mazur": 4
+   }
+  }
+ },
+ {
+  "id": "col_poems_17",
+  "set": "poems",
+  "title": "17. Not Sent",
+  "text": "Dear You, I've started this again.\nDear You, the weather's fair.\nDear You, I burned my hand today\nAnd thought of you, and swear\nIt's better now. Dear You, I'm well.\nDear You, I had a cough.\nDear You. Dear You. Dear You. Dear You.\nThe rest of it came off.\n\nOn the front of the slip: Nothing. The slip is only this.\nIn pencil, another hand: I was three days in the drain with my chest. I read them all through, by matches, and this one I read the most. J.R.",
+  "at": {
+   "x": 26,
+   "z": 551,
+   "layer": "drain"
+  },
+  "reward": {
+   "money": 5
+  }
+ },
+ {
+  "id": "col_poems_18",
+  "set": "poems",
+  "title": "18. If I Am Ever in the Paper",
+  "text": "If I am ever in the news\nI hope they get my colour right.\nIt's strawberry. It isn't \"red\".\nI hope they use the nicer light.\nI hope they ask somebody kind\nAnd spell it P-A-R-K-E-R,\nAnd say that I was good at rhyme.\nThey won't. You know what papers are.\n\nOn the front of the slip: Fish, Friday. Newspaper it came in had her thumb print on it.\nIn pencil, another hand: I put it on their own roof. It seemed the place to complain. J.R.",
+  "at": {
+   "loc": "dallas_paper",
+   "dx": 0,
+   "dz": 0,
+   "layer": "roof"
+  },
+  "reward": {
+   "money": 4,
+   "opinion": {
+    "opal_reeves": 4
+   }
+  }
+ },
+ {
+  "id": "col_poems_19",
+  "set": "poems",
+  "title": "19. Closing Time",
+  "text": "The chairs are standing on their heads.\nThe pie's gone home. The street's gone blue.\nI've wiped the day from off the zinc\nAnd there's my face, and it looks new.\nI think there's something down the road.\nIt isn't much. It's just a light.\nIt may be only someone's lamp.\nI'll put my hat on. Well. Good night.\n\nOn the front of the slip: Chairs up. Lamp out. 1 poet, over easy.\nIn pencil, another hand: Somebody painted deer in here before there was a Texas. They did not sign it either. That is eighteen left and one to go, no, I cannot count. My chest is bad. I am going back to give her the last one. J.R.",
+  "at": {
+   "x": 1950,
+   "z": -1320,
+   "layer": "mine"
+  },
+  "reward": {
+   "money": 6
+  }
+ },
+ {
+  "id": "col_poems_20",
+  "set": "poems",
+  "title": "20. For the Man Who Swept Up",
+  "text": "You swept the crumbs, you swept the corn,\nYou swept a button and a pin.\nYou swept as if the floor were born\nFor someone grand to walk in.\nI had no dollar for you, Joe.\nI had these twenty. Take them, do.\nAnd if they're no good, let them go.\nA road's a place to sweep them to.\n\nOn the front of the slip: Joseph Riddle. Supper. PAID IN FULL.\nIn pencil, another hand: She was not at the cafe. They said she had gone off in a car. I have left this with the preacher, against a stone, for when she comes to ask who I was. J.R.",
+  "at": {
+   "loc": "west_dallas_church",
+   "dx": 18,
+   "dz": -14
+  },
+  "reward": {
+   "money": 20,
+   "sympathy": 3,
+   "items": {
+    "pie": 1
+   },
+   "opinion": {
+    "eli_greer": 8,
+    "marco_bellini": 5,
+    "emma_parker": 5
+   },
+   "flags": {
+    "coll_poems_last": true
+   }
+  }
+ },
+ {
+  "id": "col_records_01",
+  "set": "records",
+  "title": "1. Levee Hymn and Reel",
+  "text": "MERIDIAN 5001. Deacon Shaw, saxophone\n\nA hymn, played twice. The second time it has had a drink.\n\nIn the run-out, after the music: \"Was that five dollars, sir? The last man gave me nine.\" \"The last man was a fool.\" A woman, a good way from the horn, is humming the second part, and she has it right.",
+  "at": {
+   "loc": "dallas_jazz",
+   "dx": -10,
+   "dz": -12.7,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "deacon_shaw": 4
+   }
+  }
+ },
+ {
+  "id": "col_records_02",
+  "set": "records",
+  "title": "2. Sugar in the Gourd",
+  "text": "MERIDIAN 5004. Zeke Malloy, fiddle, with feet\n\nThree minutes at a gallop. You can hear the platform give.\n\nIn the run-out, after the music: \"WAS THAT ALL RIGHT?\" \"Mr. Malloy, it was perfect.\" \"WHAT?\" Then a woman laughs, and hums the last eight bars to herself, slowly, as if she were folding them up.",
+  "at": {
+   "loc": "stringtown_dance",
+   "dx": 18,
+   "dz": -14
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "zeke_malloy": 4
+   }
+  }
+ },
+ {
+  "id": "col_records_03",
+  "set": "records",
+  "title": "3. Pearl's Kitchen Blues",
+  "text": "MERIDIAN 5007. Lily Washington, vocal; piano by herself\n\nShe is not trying. There is a pot lid somewhere about. It is the best thing on the label.\n\nIn the run-out, after the music: \"What name shall I put?\" \"Put Lila. Lila something. Something with a fountain in it.\" A chair scrapes. The humming starts under the talk, a third below, and Lily says, \"Who's THAT?\"",
+  "at": {
+   "loc": "juke_joint",
+   "dx": 5.7,
+   "dz": 4.3,
+   "side": "in"
+  },
+  "reward": {
+   "money": 4,
+   "opinion": {
+    "lila_fontaine": 6,
+    "pearl_washington": 4
+   }
+  }
+ },
+ {
+  "id": "col_records_04",
+  "set": "records",
+  "title": "4. Number Two Hoe Squad",
+  "text": "MERIDIAN 5010. Convict Group\n\nAxes, thirty of them, coming down together on the fourth beat. One man calls and the rest carry him.\n\nIn the run-out, after the music: \"Names?\" says the engineer. \"They don't have names,\" says somebody else. There is a silence, and then a woman's voice, quite near: \"Aldous Rae. Sim Porter. Thomas Lee Banks. I asked them, Mr. Quist. I wrote it on my cuff.\"",
+  "at": {
+   "loc": "eastham_farm",
+   "dx": 30,
+   "dz": 34
+  },
+  "reward": {
+   "money": 5,
+   "opinion": {
+    "birdie_malone": 4
+   }
+  }
+ },
+ {
+  "id": "col_records_05",
+  "set": "records",
+  "title": "5. Were You There",
+  "text": "MERIDIAN 5012. Mount Zion Choir, Gibsland; Sister Odessa, leader\n\nIt begins with one voice and ends with a building.\n\nIn the run-out, after the music: \"Sister, the wax is only three minutes.\" \"Then the Lord will have to talk fast.\" Someone hums on after the Amen. \"Who is that by the door? You, child, with the boxes. You come up front.\"",
+  "at": {
+   "loc": "gibsland_church",
+   "dx": 3.3,
+   "dz": -1.1,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "sister_odessa": 4
+   }
+  }
+ },
+ {
+  "id": "col_records_06",
+  "set": "records",
+  "title": "6. Jolie, Ferme la Porte",
+  "text": "MERIDIAN 5015. Remy Thibodeaux, accordeon\n\nA waltz with a limp. A dog is singing, or it may be Remy.\n\nIn the run-out, after the music: \"She is about a door,\" says Remy. \"Everybody is always leaving it open.\" The woman asks him something, in good French, and he answers, for some time, much more quietly.",
+  "at": {
+   "loc": "shreveport_fence",
+   "dx": -9,
+   "dz": 5.5,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "remy_thibodeaux": 3
+   }
+  }
+ },
+ {
+  "id": "col_records_07",
+  "set": "records",
+  "title": "7. The Stations of the Limited",
+  "text": "MERIDIAN 5018. Capt. A. Purdy, late of the railroad. Recitation\n\nHe calls every stop from Dallas to Kansas City, without a breath, like a man telling beads. At the end he calls one that does not exist.\n\nIn the run-out, after the music: \"What was that last?\" \"That is where I live, madam.\" She hums the bell.",
+  "at": {
+   "loc": "dallas_station",
+   "dx": 0,
+   "dz": 0,
+   "layer": "roof"
+  },
+  "reward": {
+   "money": 4,
+   "opinion": {
+    "cap_purdy": 4
+   }
+  }
+ },
+ {
+  "id": "col_records_08",
+  "set": "records",
+  "title": "8. Vengeance Is Mine (Part One)",
+  "text": "MERIDIAN 5020. Rev. Josiah Pike and Congregation\n\nA sermon against jazz, with a tambourine. By the end of the side it is swinging.\n\nIn the run-out, after the music: \"Part Two will be on the reverse.\" \"There is a reverse? You mean it has got a devil on the other side?\" The woman is trying so hard not to laugh that she is humming through it.",
+  "at": {
+   "loc": "boise_church",
+   "dx": -24,
+   "dz": 18
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "josiah_pike": 3
+   }
+  }
+ },
+ {
+  "id": "col_records_09",
+  "set": "records",
+  "title": "9. Yard Blues",
+  "text": "MERIDIAN 5022. G. Halloran, mouth harp\n\nA train leaves. It is only a man with a harmonica, but people have been known to step back.\n\nIn the run-out, after the music: \"How d'you do the whistle?\" \"You think about somebody that was on it.\" Four notes, hummed. \"Yes, ma'am. That's it. That's the 9:40.\"",
+  "at": {
+   "loc": "dallas_station",
+   "dx": -20.8,
+   "dz": -32.2,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "gus_halloran": 4
+   }
+  }
+ },
+ {
+  "id": "col_records_10",
+  "set": "records",
+  "title": "10. Something for the Chase",
+  "text": "MERIDIAN 5025. Miss H. Quinn, piano, formerly of the Palace\n\nHorses. A cliff. A pause. More horses.\n\nIn the run-out, after the music: \"They do not need you any more, then?\" says Mr. Quist, not unkindly. \"No, sir. They've a disc.\" \"Ah. Well. So shall you.\" Neither of them says anything for eleven seconds, and in the eleventh the humming begins.",
+  "at": {
+   "loc": "dallas_theatre",
+   "dx": 7.1,
+   "dz": -22.5,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "hazel_quinn": 4
+   }
+  }
+ },
+ {
+  "id": "col_records_11",
+  "set": "records",
+  "title": "11. The Goose (Humorous Story)",
+  "text": "MERIDIAN 5027. H. Fitch, Comedian\n\nHe is not a comedian. He came in to deliver the ice. There are two geese in it, then five. It has no end; the wax ran out.\n\nIn the run-out, after the music: \"...and THAT was the first goose.\" Then the sound of three people who cannot stand up.",
+  "at": {
+   "loc": "ozark_cabin",
+   "dx": 14,
+   "dz": -12
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "hob_fitch": 5
+   }
+  }
+ },
+ {
+  "id": "col_records_12",
+  "set": "records",
+  "title": "12. Belfast Dan's Farewell",
+  "text": "MERIDIAN 5030. M. Dolan, tin whistle\n\nA slow air. He stops in the middle to cough, and goes back and takes it again from the turn.\n\nIn the run-out, after the music: \"Will I do it over? I spoiled it.\" \"No,\" says the woman. \"Leave it. That's where the tune breathes.\" \"It is where I don't,\" says he.",
+  "at": {
+   "loc": "cement_works",
+   "dx": -4.6,
+   "dz": 0.1,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "mick_dolan": 4
+   }
+  }
+ },
+ {
+  "id": "col_records_13",
+  "set": "records",
+  "title": "13. Habanera, with Dishes",
+  "text": "MERIDIAN 5033. Mme. L. Ostrander, contralto\n\nVery large, very fine, and slightly behind the piano, which is slightly behind her.\n\nIn the run-out, after the music: \"Did it shake the chandelier?\" \"A little, Madam.\" \"It ought to have shaken it a great deal.\" The woman sings the last phrase back to her, barely aloud. Madam says: \"Where did you train?\" \"I carry the boxes, ma'am.\"",
+  "at": {
+   "loc": "boise_hotel",
+   "dx": -0.1,
+   "dz": 5.8,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "lena_ostrander": 4
+   }
+  }
+ },
+ {
+  "id": "col_records_14",
+  "set": "records",
+  "title": "14. A Reading from Mr. Douglass",
+  "text": "MERIDIAN 5036. I. Booker, Lay Reader\n\nThree minutes, and no music. He reads it as though it had come in that morning's post.\n\nIn the run-out, after the music: \"Chicago will not release that, I am afraid.\" \"No,\" says Isaiah Booker, \"but you have heard it now, and so has she.\" The needle runs quiet for a long time. She does not hum.",
+  "at": {
+   "loc": "sharecropper_row",
+   "dx": -12.3,
+   "dz": -36.7,
+   "side": "in"
+  },
+  "reward": {
+   "money": 4,
+   "opinion": {
+    "isaiah_booker": 6
+   }
+  }
+ },
+ {
+  "id": "col_records_15",
+  "set": "records",
+  "title": "15. Ein Lied vom Brot",
+  "text": "MERIDIAN 5038. Frau O. Feller, 78 years\n\nA song about bread, in a voice like a gate. The clock behind her strikes thirteen.\n\nIn the run-out, after the music: \"What does it mean?\" \"It means the bread is ready, stupid, and sit down.\" Plates. The woman has picked up the tune by the second plate.",
+  "at": {
+   "loc": "iowa_farm",
+   "dx": 10.1,
+   "dz": 5.2,
+   "side": "in"
+  },
+  "reward": {
+   "money": 3,
+   "opinion": {
+    "oma_feller": 4
+   }
+  }
+ },
+ {
+  "id": "col_records_16",
+  "set": "records",
+  "title": "16. Test. One, Two",
+  "text": "MERIDIAN A test pressing, no number. The label is in pencil\n\nNo music. \"You drop that once more, Marguerite, and I'll take it out of your wages.\" \"You'd have to pay me some first, Mr. Quist.\" \"What is that you're always humming?\" \"Everything. I'm just keeping it for when they lose the discs.\"\n\nIn the run-out, after the music: A laugh that might be anyone's.",
+  "at": {
+   "loc": "radio_mast",
+   "dx": 0,
+   "dz": 0,
+   "layer": "roof"
+  },
+  "reward": {
+   "money": 4,
+   "opinion": {
+    "sparks_delgado": 4
+   }
+  }
+ },
+ {
+  "id": "col_records_17",
+  "set": "records",
+  "title": "17. Invoice",
+  "text": "Not a record, but the sleeve of one, used for a letter. It was in a tin trunk with a broken strap, on a ledge above the water.\n\n\"Mr. Quist. They have shut the office, and there are nine hundred discs in the hotel yard, going for scrap at a cent a pound. I have bought as many as I had cents. I am walking back the way we came and leaving each one where the person lives, or near by. Somebody ought to. I have kept the machine in place of wages. There is one blank left. M. Dell.\"",
+  "at": {
+   "x": 1370,
+   "z": -1372,
+   "layer": "mine"
+  },
+  "reward": {
+   "money": 6
+  }
+ },
+ {
+  "id": "col_records_18",
+  "set": "records",
+  "title": "18. The Last Blank",
+  "text": "MERIDIAN No number. No printed label. In white ink: Marguerite Dell. All the parts.\n\nShe has let it run, and she does not announce herself. It starts as the hymn. Then the fiddle's last eight bars, slow. Then the axes, on the fourth beat, with her palm on the lid of the box. The goose is in it. So is the whistle, and the place where it breathes. It is all of them, one after another and then all at once, in one voice, in a cave, where the echo is so long that she can sing with herself.\n\nIn the run-out, after the music: \"There,\" she says. \"That's five dollars.\" And she lifts the needle.",
+  "at": {
+   "x": 2035,
+   "z": -1345,
+   "layer": "mine"
+  },
+  "reward": {
+   "money": 25,
+   "fame": 2,
+   "sympathy": 2,
+   "opinion": {
+    "lila_fontaine": 8,
+    "deacon_shaw": 8,
+    "pearl_washington": 6,
+    "sister_odessa": 6
+   },
+   "flags": {
+    "coll_records_last": true
+   }
+  }
+ }
+]

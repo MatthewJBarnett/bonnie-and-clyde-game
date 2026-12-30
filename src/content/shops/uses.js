@@ -40,7 +40,7 @@ cafe|cafe|-|6-22|-|1
 $ Counter or table? Table's the same, only further.
 $ It's meat loaf. It was meat loaf yesterday, and it won.
 $ You want that in a bag, or are you staying to be looked at?
-+ coffee*60 lunch_15c*30 blue_plate*20 chili_bowl*20 hamburger*20 eggs_and_ham*20 pie*10 sandwich*12 buttermilk*8 coca_cola*18 cigarettes*8 matches*10 fried_chicken_box*4
++ coffee*60 lunch_15c*30 blue_plate*20 chili_bowl*20 hamburger*20 eggs_and_ham*20 barbecue_plate*10 pie*10 sandwich*12 buttermilk*8 coca_cola*18 cigarettes*8 matches*10 fried_chicken_box*4
 < fish,eggs_dozen 1 8
 * phone_local rumour
 ! till=8-28 office=10-45 alarm=105 guards=0 customers=4 armed=0 hard=1 cooldown=5 severity=1.3 fame=1 bounty=10 sympathy=-3
@@ -49,7 +49,7 @@ drugs|drugs|-|8-21|-|1
 $ Is it for you, or is it for a friend? It's generally for a friend.
 $ Fountain's on the left. What ails you's on the right.
 $ Sign the book, please. Any name you can spell twice.
-+ bandage*8 bandage_roll*8 sticking_plaster*8 salve*5 petroleum_jelly*10 boric_acid*4 aspirin*10 cough_syrup*5 cough_drops*12 sulphur_ointment*3 liniment*4 patent_tonic*6 smelling_salts*3 quinine*4 laudanum*2 hot_water_bottle*2 thermometer*2 splint_set*2 crutch*1 whiskey*4 camera_film*6 camera*1 lipstick*6 face_powder*4 perfume*2 hair_dye*3 soap_bar*12 chocolates*4 cigarettes*12 cigar*8 malted_milk*20 ice_cream_cone*24 coca_cola*24 stamps*4 postcard*12 movie_magazine*6 detective_magazine*4 newspaper*20
++ bandage*8 bandage_roll*8 sticking_plaster*8 salve*5 petroleum_jelly*10 boric_acid*4 aspirin*10 cough_syrup*5 cough_drops*12 sulphur_ointment*3 liniment*4 patent_tonic*6 smelling_salts*3 quinine*4 laudanum*2 hot_water_bottle*2 thermometer*2 splint_set*2 crutch*1 whiskey*4 camera_film*6 camera*1 lipstick*6 face_powder*4 perfume*2 hair_dye*3 lighter*2 soap_bar*12 chocolates*4 cigarettes*12 cigar*8 malted_milk*20 ice_cream_cone*24 coca_cola*24 stamps*4 postcard*12 movie_magazine*6 detective_magazine*4 newspaper*20
 * phone_local phone_long letter
 ! till=12-38 office=20-70 alarm=100 guards=0 customers=3 armed=0 hard=1 cooldown=6 severity=1.3 fame=1 bounty=15 sympathy=-3 shelf=medicine
 
@@ -82,14 +82,15 @@ $ Cash and carry. You bring the one, you do the other.
 $ Beans are down. Everything's down. Folks are down. What'll it be?
 $ I weigh it where you can see. Not everyone does.
 + bread_loaf*12 canned_beans*20 canned_peaches*10 canned_tomatoes*14 sardines*14 potted_meat*12 crackers*8 apple*30 orange*18 pecans*6 eggs_dozen*8 milk_quart*8 buttermilk*8 cheese_wedge*6 jerky*8 bacon_slab*4 salt_pork*6 cornmeal*8 flour_sack*6 sugar_sack*6 dried_beans*10 lard_pail*4 molasses*4 peach_preserves*4 baking_soda*6 coffee_tin*8 candle*6 matches*20 soap_bar*12 kerosene*4 twine*4 coca_cola*18 candy_bar*18 peppermints*8 cigarettes*12 tobacco_sack*12 snuff*4 groceries*4 sandwich*8 newspaper*10
-< eggs_dozen,eggs_crate,pecans,honey_sourwood,peach_crate,hen,crate_canned 1 30
+< staple .8 12
+< eggs_crate,honey_sourwood,peach_crate,hen,crate_canned 1 30
 ! till=10-34 office=15-50 alarm=110 guards=0 customers=2 armed=0 hard=1 cooldown=5 severity=1.3 fame=1 bounty=12 sympathy=-5
 
 general|general|-|7-20|sun|1
 $ If I haven't got it, you're better off.
 $ Needles to plow points. The needles are under the plow points.
 + sandwich*8 canned_beans*16 canned_peaches*8 crackers*6 sardines*8 apple*20 jerky*8 cornmeal*6 flour_sack*4 sugar_sack*4 coffee_tin*6 coca_cola*14 candy_bar*10 peppermints*6 cigarettes*10 cigar*6 matches*12 bandage*4 cough_drops*6 petroleum_jelly*4 groceries*3 flashlight*2 lantern*2 kerosene*4 candle*4 rope*3 nails*8 crowbar*1 hammer*2 shovel*2 satchel*1 bandana*6 overalls*4 dress_cloth*2 blanket*2 road_map*4 tyre_kit*2 jerrycan*2 camera_film*4 flowers*3
-< farm,hide,eggs_dozen,pecans 1 30
+< farm,hide,staple 1 30
 ! till=12-40 office=25-90 alarm=125 guards=0 customers=2 armed=0 hard=1 cooldown=5 severity=1.3 fame=1 bounty=15 sympathy=-5
 
 hardware|hardware|-|7-18|sun|1
@@ -173,6 +174,7 @@ $ What can I get you folks?
 
 office|office|-|9-17|sat,sun|1
 $ Have you an appointment? Nobody has, any more. Sit anywhere.
++ business_card*2 notebook*4
 * records_room phone_local
 ! till=4-16 office=35-140 alarm=95 guards=0 customers=1 armed=0 hard=2 cooldown=9 severity=1.3 fame=1 bounty=15 sympathy=0 table=office items=1
 

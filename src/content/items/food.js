@@ -58,7 +58,9 @@ soup_line|Bowl of relief soup|0|0|.4|1|heal=18|hot charity shape=plate|Cabbage w
 red_beans|Cumie's red beans|0|0|.9|3|heal=80 focus=.4 spoils=4|family shape=jar|Mrs. Barrow's own, in a mason jar, with a rag round it. Puts you right. It cannot be bought and she would be insulted.
 fried_chicken_box|Box of fried chicken|.75|.05|1|2|heal=30 portions=3 spoils=2|counter shape=box|Three pieces, a biscuit and a paper napkin. A roadside place notices who orders five.
 bait_liver|Pound of liver|.08|.02|.45|3|bait=2 dogs=1 spoils=2|butcher shape=parcel|For the pan, for the trotline, or for somebody else's dog.
-horse_oats|Sack of oats|.55|.15|11|1|horse=1|feed shape=sack|What a mule thinks about.
+stew_pot|Pot of rabbit stew|0|0|3|1|heal=60 portions=5 stamina=.5 spoils=1|family shape=drum|For everyone there is. Tastes of smoke, luck and a tin spoon.
+fish_fry|Skillet of fried catfish|0|0|3|1|heal=70 portions=5 focus=.3 spoils=1|family shape=plate|Mind the bones. Everybody says it and somebody always finds one.
+horse_oats|Sack of oats|.55|.15|11|1|horse=1|farm feed shape=sack|What a mule thinks about.
 `),...items('drink',`
 coffee|Cup of coffee|.05|0|.3|7|heal=5 focus=.35 spoils=1|counter shape=cup|Hot, black, refilled. Everything else in the country has changed price twice.
 coffee_tin|Tin of coffee|.29|.08|.45|6|brew=8|staple as=coffee|A pound, ground. Counts as coffee for anyone who asks you for coffee, and they will.
@@ -74,16 +76,16 @@ spring_water|Jug of spring water|.05|0|3.8|1|heal=4 stamina=.4 portions=4 radiat
 near_beer|Bottle of near beer|.10|.02|.65|6|heal=4 focus=.02|counter until=1933-04-07|One half of one per cent. Whoever named it had a poor sense of distance.
 beer_legal|Bottle of 3.2 beer|.10|.03|.65|12|heal=6 drunk=.06 focus=.05|bar from=1933-04-07|Legal since the seventh of April. Men who had not been thirsty in thirteen years stood in line for it.
 beer_wildcat|Quart of home brew|.25|.08|1.1|6|heal=6 drunk=.15|bar quiet|Do not shake it, do not drink the last inch, and do not store it over the bed.
-whiskey|Pint of rye|2.50|1.20|.6|6|heal=15 drunk=.4 focus=-.1|bar liquor quiet|Prescription stock, or so the label claims. The doctor's name on it is a man who died in 1919.
+whiskey|Pint of rye|2.50|1.20|.6|6|heal=15 drunk=.4 focus=-.1|bar liquor trade quiet|Prescription stock, or so the label claims. The doctor's name on it is a man who died in 1919.
 > 1933-12-06 price=1.60 sell=.60 | A pint of rye, with a tax stamp. It has lost something by being allowed.
-whiskey_canadian|Fifth of Canadian rye|5.50|2.80|1.2|4|heal=22 drunk=.5 gift=12|bar liquor quiet|Came over the river at Detroit and down the river to you. The seal is real. Everyone touches the seal.
+whiskey_canadian|Fifth of Canadian rye|5.50|2.80|1.2|4|heal=22 drunk=.5 gift=12|bar liquor trade quiet|Came over the river at Detroit and down the river to you. The seal is real. Everyone touches the seal.
 > 1933-12-06 price=3.20 sell=1.40
-scotch|Fifth of Scotch|7.50|3.60|1.2|4|heal=22 drunk=.5 gift=18 bribe=10|bar liquor quiet|The good Scotch. Doc Finch minds the good Scotch, because he can remember what he signed for it.
+scotch|Fifth of Scotch|7.50|3.60|1.2|4|heal=22 drunk=.5 gift=18 bribe=10|bar liquor trade quiet|The good Scotch. Doc Finch minds the good Scotch, because he can remember what he signed for it.
 > 1933-12-06 price=4.20 sell=1.80
 gin_bathtub|Pint of gin|1.25|.50|.6|6|heal=8 drunk=.45 focus=-.15|bar liquor quiet|Made in a bathtub. The bathtub has since been replaced.
 champagne|Bottle of champagne|9.00|4.00|1.5|3|heal=10 drunk=.3 focus=.2 gift=24|bar liquor quiet|French, says Knuckles. Everything is French, says Knuckles.
 > 1933-12-06 price=6.00 sell=2.50
-wine_jug|Jug of red wine|1.00|.35|4.2|2|heal=10 drunk=.3 portions=4|bar liquor quiet shape=jar|From somebody's cellar and somebody's feet. Marco pours it into coffee cups and calls it minestrone.
+wine_jug|Jug of red wine|1.00|.35|4.2|2|heal=10 drunk=.3 portions=4|bar quiet shape=jar|From somebody's cellar and somebody's feet. Marco pours it into coffee cups and calls it minestrone.
 moonshine|Jar of moonshine|.80|1.40|1|24|heal=10 drunk=.7 fuel=.02|liquor trade illegal shape=jar|Ozark corn. Eighty cents at the still, two dollars in Dallas, and the difference is the road.
 > 1933-12-06 price=.60 sell=.95 | Ozark corn. Repeal took the shine off it, but the state still wants its tax and Granny still does not care to pay it.
 moonshine_aged|Granny's charred oak|2.20|3.10|1|12|heal=18 drunk=.6 focus=.1 gift=10|liquor trade illegal shape=jar|Two years in a burnt barrel under the floor. She sells it to people whose shoes she likes.

@@ -123,7 +123,7 @@ Prentiss Vane: The occupants left behind them a camera, a poem in pencil, and a 
 == wellington bulletin news after:st_19_wellington before:1933-07
 Six O'Clock News: The Bridge That Was Out
 Prentiss Vane: A motor car went through a barrier near Wellington on Saturday night and into a dry river bed. A farm family pulled out a young woman, badly burned. They laid her on their own bed, and only then did they see the guns.
-Prentiss Vane: Two officers who came to help were driven off as prisoners, and have been released. One of them says that he held her head for some of the way. He was asked why. He said, because of the road.
+Prentiss Vane: Two officers who came to help were driven off as prisoners, and have been found alive. One of them was asked about the young woman. He said that he has a daughter that age, and that he would sooner talk about something else.
 
 == dexfield bulletin news after:st_23_dexfield_park before:1933-08-20
 Six O'Clock News: Dexfield Park

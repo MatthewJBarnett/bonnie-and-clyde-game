@@ -62,10 +62,10 @@ enc('hold_lamp','Hold the Lamp',W('town',MO,{near:['platte_doctor','joplin_saloo
   ['steady','Hold his wrist',{opinion:{hollis_finch:12},sympathy:1},[act('hurt','Steady him','Do it together',6),say('finch: I used to have a nurse who did that. I had forgotten her entirely, until just now.')]]),
  on(say('finch: "Bronchitis." That is what I shall have to put. One does so admire the company\'s doctor. He has never lost a patient whose number he could not read.'),{items:{bandage:2}})],{weight:4,cooldownHours:500}),
 enc('chiefs_plymouth','Handbrake',W('town',MO,{near:['joplin_police'],hours:[7,17],weather:['snow','rain','cloudy']}),
- [ped('maddox','deputy','Chief Orrin Maddox',null,{resident:'orrin_maddox',essential:true,faction:'civilian'}),car('plymouth','plymouth',n('maddox',14,0,{snap:'road'}),{color:0x1f2a24})],[
- talk(st('chase',{key:'plymouth',distance:7,path:['joplin_bank','joplin_jeweler','joplin'],objective:'An empty car is rolling down Main Street by itself. Stop it'}),'maddox: STOP THAT CAR! It\'s mine! There\'s a HAM in it!'),
- st('enter',{vehicle:'plymouth',objective:'Jump in and find the brake'}),
- st('goto',{at:n('maddox',0,3),radius:12,vehicle:'plymouth',objective:'Bring the Chief his car'}),
+ [ped('maddox','deputy','Chief Orrin Maddox',null,{resident:'orrin_maddox',essential:true,faction:'civilian'}),ped('dobbs','man_town','Patrolman Dobbs, asleep',n('maddox',14,1)),car('plymouth','plymouth',n('maddox',14,0,{snap:'road'}),{color:0x1f2a24,driver:'dobbs'})],[
+ talk(st('chase',{key:'plymouth',distance:7,path:['joplin_bank','joplin_jeweler','joplin'],objective:'A police car is rolling down Main Street with its driver asleep. Stop it'}),'maddox: STOP THAT CAR! It\'s mine! There\'s a HAM in it! And DOBBS!'),
+ talk(act('plymouth','Haul on the hand brake','Reach in and find the brake',2,{spawn:[ped('maddox','deputy','Chief Orrin Maddox',n('plymouth',5,2),{resident:'orrin_maddox',essential:true,faction:'civilian'})]}),'dobbs: ...wasn\'t asleep.'),
+ go('maddox','The Chief is coming down the hill, holding his hat'),
  say('maddox: Anyways, I had it in hand. I was letting it run on a ways.','maddox: Not a scratch. Look at that. I waxed her Sunday. Folks, you have saved this city, uh, a ham.','maddox: I never forget a face. What\'s the name?'),
  ...fork('There is a poster on the wall behind him. He is leaning on it.',
   ['name','Tell him the truth',{fame:2,opinion:{orrin_maddox:4}},[say('maddox: Ha! Ha ha! That\'s good. Clyde Barrow! He\'d have had it to Kansas!','maddox: Drive careful.')]],

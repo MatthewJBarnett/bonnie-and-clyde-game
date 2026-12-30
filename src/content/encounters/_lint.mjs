@@ -11,7 +11,7 @@ const OK={where:'kind surface regions night near hours weather months'.split(' '
 const sub=(w,o,ok,what)=>{for(const k in o||{})if(!ok.includes(k))err(w,what,k)};
 const effects=(w,e)=>{sub(w,e,OK.effects,'effect');for(const k in {...e?.opinion,...e?.opinions})if(!IDS[k])err(w,'resident',k);for(const k in e?.items||{})if(!OK.item.includes(k))err(w,'item',k);for(const k in e?.places||{}){if(!LOC[k])err(w,'place',k);sub(w,e.places[k],OK.patch,'patch')}};
 const inHour=(r,h)=>r.from<=h&&h<r.to,dist=(a,b)=>Math.hypot(LOC[a].x-LOC[b].x,LOC[a].z-LOC[b].z);
-for(const m of E){const w=m.id,W=m.where;sub(w,W,OK.where,'where');if(!OK.kind.includes(W.kind))err(w,'kind');for(const x of W.weather||[])if(!OK.weather.includes(x))err(w,'weather',x);
+for(const m of E){const w=m.id,W=m.where;sub(w,W,OK.where,'where');if(!W.near&&!OK.kind.includes(W.kind)||W.kind&&!OK.kind.includes(W.kind))err(w,'kind');for(const x of W.weather||[])if(!OK.weather.includes(x))err(w,'weather',x);
  for(const l of W.near||[]){if(!LOC[l]){err(w,'near',l);continue}if(W.regions&&!W.regions.includes(regionAt(LOC[l].x,LOC[l].z).id))err(w,l,'is in',regionAt(LOC[l].x,LOC[l].z).id)}
  for(const f in m.requires?.flags||{})if(!flags.has(f))err(w,'nobody sets',f);effects(w,m.rewards);if(m.spawn[0]?.at)err(w,'first spawn has a place');
  const all=[...m.spawn,...m.stages.flatMap(s=>[...(s.spawn||[]),...(s.waves||[]).flatMap(v=>v.spawn)])],seen=new Set(['player','partner']);

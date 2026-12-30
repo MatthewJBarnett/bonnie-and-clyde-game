@@ -129,10 +129,10 @@ for module in modules:
     for folder, _, names in os.walk(os.path.join(SOURCE, module)):
         for name in names:
             path = os.path.join(folder, name)
-            if name.endswith(('.h', '.cpp')):
+            if name.endswith(('.h', '.cpp', '.inl')):
                 file = File(module, path)
                 files.append(file)
-                if name.endswith('.h'):
+                if name.endswith(('.h', '.inl')):
                     headers[re.sub(r'.*?/(Public|Private)/', '', path[len(SOURCE):])].append(file)
             elif name.endswith('.Build.cs'):
                 builds[module] = set(re.findall(r'"(\w+)"', open(path).read()))

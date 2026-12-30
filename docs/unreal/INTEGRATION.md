@@ -33,7 +33,7 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 **AI** (finished)
 - [ ] World: `NavMeshBoundsVolume` over the map. Art: `DA_Body_<look>`, hats, clips. Economy: `BC.Event.Economy.Split`. UI: orders through `ABCPopulationBubble`. Audio: expose whether a person is female.
 **Audio** (finished)
-- [ ] (Transport done, `UBCVoiceTalker`.) BCOnline implements `IBCVoiceTransport`. BCLaw: `GunSound` empty, drop `Law.Shot` where officers use `UBCCombatComponent`. BCMissions: `Speak` with the line's text.
+- [ ] (Transport done, behind `BC_ENGINE_VOICE`, off.) BCOnline implements `IBCVoiceTransport`. BCLaw: `GunSound` empty, drop `Law.Shot` where officers use `UBCCombatComponent`. BCMissions: `Speak` with the line's text.
 **Online** (finished)
 - [ ] `IBCSaveable` in Environment, Interaction and Minigames if they keep state.
 **UI** (running): colour slot and waypoint survive a reconnect; ignore clearing an empty waypoint.
@@ -43,7 +43,7 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 ## Third batch, 08:45 UTC: Interaction, Economy, UI, Missions finished
 - [ ] BCWorldGen: doors through `IBCDoorInterface`, opening safes. BCCombat: planted dynamite raises `BC.Event.Combat.Explosion`. `build_all.py`: drop steps without a script (`economy`).
 - [ ] BCMinigames and BCInteraction both read Interact: poker, pool and piano need one prompt.
-- [ ] BCEconomy still lacks: mob visits, dated events, causes, food spoiling, four upgrades. Raids, recipes, saved plan and bribe are done; a running robbery is saved as finished.
+- [ ] BCEconomy still lacks: mob visits, dated events, causes, food spoiling, four upgrades. Raids, recipes, saved plan, bribe and running robbery are done.
 - [ ] BCUI: BCCharacter reads `camera.*` and `input.*` settings and must not fight CommonUI over the input mode; `input.aim_assist` and `access.flash` in BCCombat and BCEnvironment; `input.interact_tap` in BCInteraction. BCLaw sends officer lines as text, not `FName`.
 - [x] BCMissions: read "Any crew" lines (`crewLine`); set `priceFactor`; looks for the gang and Hamer in BCAI. **Looks for the gang and Hamer are art.**
 

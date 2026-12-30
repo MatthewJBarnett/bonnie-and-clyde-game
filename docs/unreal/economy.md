@@ -43,7 +43,7 @@ Robberies are published at most five times a second and only while something cha
 - **Recipes** of `shops.json` are rows "Make" in a hideout, once a part is in the pocket. `bench` needs the bench. `still` has no place yet.
 
 ## Not done here
-Mob visits, credit at Nell's, dated price events, spoiling food, causes, and the upgrades backdoor, telephone, piano and curtains are in the data and not in the code. **A running robbery is saved as finished**, with what was taken; sacks, facts, shares, the chosen plan and a paid bribe are saved, roles and shares of the plan are agreed anew.
+Mob visits, credit at Nell's, dated price events, spoiling food, causes, and the upgrades backdoor, telephone, piano and curtains are in the data and not in the code. **A running robbery is saved and goes on after loading**: drawers, sacks, safe, alarm, the time until the law comes, crew and shares. The people in the building are found again, and the crew has a minute to be there before the place counts as left. A burning fuse is not saved. The chosen plan and a paid bribe are saved too; roles and shares of the plan are agreed anew.
 
 ## Check when compiling
 - `FJsonObjectConverter::UStructToJsonObject` and `JsonObjectToUStruct` with check and skip flags 0.

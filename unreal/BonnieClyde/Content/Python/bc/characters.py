@@ -477,6 +477,7 @@ def ready_hat(mesh):
         if settings.get_editor_property('enabled'):
             settings.set_editor_property('enabled', False)
             mesh.set_editor_property('nanite_settings', settings)
+            LIB.save_loaded_asset(mesh)  # at once, whatever becomes of the lighter versions
         editor = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem) if hasattr(unreal, 'StaticMeshEditorSubsystem') else None
         if editor and editor.get_lod_count(mesh) < 2:
             # Whole within arm's length to a few metres, then lighter; the shares are of the triangles.

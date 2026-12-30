@@ -1951,8 +1951,8 @@ void UBCCombatComponent::PoseWeapon(const FBCWeaponDef& Weapon)
 	// The state that says "reloading" can come a moment after the action that starts it.
 	const bool bShow = ReloadLength > 0.f && Passed < ReloadLength && (IsReloading() || Passed < 0.3f);
 	// Only the owner and the server know how many rounds are left.
-	const bool bEmpty = Weapon.IsGun() && (IsServer() || IsLocal()) && GetClip() <= 0;
-	HandParts.Pose(Weapon, SinceShot, bShow ? Passed / ReloadLength : -1.f, bEmpty);
+	const int32 Rounds = Weapon.IsGun() && (IsServer() || IsLocal()) ? GetClip() : -1;
+	HandParts.Pose(Weapon, SinceShot, bShow ? Passed / ReloadLength : -1.f, Rounds);
 }
 
 void UBCCombatComponent::ShowBurning(float DeltaTime)

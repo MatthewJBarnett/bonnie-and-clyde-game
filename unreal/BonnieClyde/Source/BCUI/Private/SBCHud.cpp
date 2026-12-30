@@ -26,7 +26,7 @@ namespace BCWeapons
 			{ TEXT("fists"), { TEXT("Fists"), 0, 0 } }, { TEXT("knife"), { TEXT("Bowie knife"), 0, 0 } }, { TEXT("bat"), { TEXT("Ash bat"), 0, 0 } },
 			{ TEXT("revolver"), { TEXT(".38 revolver"), 1, 1 } }, { TEXT("colt45"), { TEXT("Colt .45 automatic"), 1, 1 } },
 			{ TEXT("sawed_off"), { TEXT("Sawed-off shotgun"), 2, 1 } }, { TEXT("shotgun"), { TEXT("Pump shotgun"), 2, 1 } },
-			{ TEXT("rifle"), { TEXT("Springfield rifle"), 3, 1 } }, { TEXT("bar"), { TEXT("Browning automatic rifle"), 4, 1 } },
+			{ TEXT("rifle"), { TEXT("Springfield rifle"), 3, 1 } }, { TEXT("lever_rifle"), { TEXT("Lever-action carbine"), 3, 1 } }, { TEXT("bar"), { TEXT("Browning automatic rifle"), 4, 1 } },
 			{ TEXT("thompson"), { TEXT("Thompson gun"), 5, 1 } }, { TEXT("dynamite"), { TEXT("Dynamite"), 6, 2 } },
 			{ TEXT("molotov"), { TEXT("Bottle of petrol"), 7, 2 } }, { TEXT("tear_gas"), { TEXT("Tear gas"), 7, 2 } } };
 		return Table.Find(Weapon);

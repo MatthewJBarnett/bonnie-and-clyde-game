@@ -10,14 +10,14 @@ def to_gltf(v): return np.stack([v[:, 0], v[:, 2], -v[:, 1]], 1)
 def unit(v): return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
 
 class Prim:
-    """Triangles of one material: P positions, N normals, U first UV set, V second UV set or None, T triangles."""
-    __slots__ = ('mat', 'P', 'N', 'U', 'V', 'T')
-    def __init__(s, mat, P, N, U, T, V=None): s.mat, s.P, s.N, s.U, s.T, s.V = mat, P, N, U, T, V
-    def copy(s): return Prim(s.mat, s.P.copy(), s.N.copy(), s.U.copy(), s.T.copy(), None if s.V is None else s.V.copy())
+    """Triangles of one material: P positions, N normals, U first UV set, V second UV set or None, C vertex colours (four numbers) or None, T triangles."""
+    __slots__ = ('mat', 'P', 'N', 'U', 'V', 'T', 'C')
+    def __init__(s, mat, P, N, U, T, V=None, C=None): s.mat, s.P, s.N, s.U, s.T, s.V, s.C = mat, A(P, float), A(N, float), A(U, float), A(T, np.int64).reshape(-1, 3), V, C
+    def copy(s): return Prim(s.mat, s.P.copy(), s.N.copy(), s.U.copy(), s.T.copy(), None if s.V is None else s.V.copy(), None if s.C is None else s.C.copy())
     def keep(s, tri):
         """Only the triangles of a mask, without unused points."""
         T = s.T[tri]; used = np.zeros(len(s.P), bool); used[T.ravel()] = True; new = np.cumsum(used) - 1
-        return Prim(s.mat, s.P[used], s.N[used], s.U[used], new[T], None if s.V is None else s.V[used])
+        return Prim(s.mat, s.P[used], s.N[used], s.U[used], new[T], None if s.V is None else s.V[used], None if s.C is None else s.C[used])
     def centres(s): return s.P[s.T].mean(1)
 
 class Part:
@@ -53,7 +53,7 @@ def read(path):
             for p in j['meshes'][nd['mesh']]['primitives']:
                 a = p['attributes']; P = acc(a['POSITION']).astype(float) @ R.T + M[:3, 3]; N = unit(acc(a['NORMAL']).astype(float) @ NR.T); T = acc(p['indices']).reshape(-1, 3).astype(np.int64)
                 if np.linalg.det(R) < 0: T = T[:, ::-1]
-                pr.append(Prim(mats[p['material']] if 'material' in p else 'UCX', to_car(P), to_car(N), acc(a['TEXCOORD_0']).astype(float).copy() if 'TEXCOORD_0' in a else np.zeros((len(P), 2)), T.copy(), acc(a['TEXCOORD_1']).astype(float).copy() if 'TEXCOORD_1' in a else None))
+                pr.append(Prim(mats[p['material']] if 'material' in p else 'UCX', to_car(P), to_car(N), acc(a['TEXCOORD_0']).astype(float).copy() if 'TEXCOORD_0' in a else np.zeros((len(P), 2)), T.copy(), acc(a['TEXCOORD_1']).astype(float).copy() if 'TEXCOORD_1' in a else None, None))
             if nm.endswith('_mesh') and owner and owner.name == nm[:-5]: owner.prims += pr
             else: me = Part(nm, at, pr, owner.name if owner else None); c.parts[nm] = me
         elif nd.get('children') and parent is not None: me = Part(nm, at, [], owner.name if owner else None); c.parts[nm] = me
@@ -108,6 +108,7 @@ def write(path, parts, src=None, empties=None, mats=None, root=None):
             if not len(q.T): continue
             a = {'POSITION': acc(to_gltf(q.P - p.at).astype('f4'), 'VEC3', 34962, True), 'NORMAL': acc(to_gltf(unit(q.N)).astype('f4'), 'VEC3', 34962), 'TEXCOORD_0': acc(q.U.astype('f4'), 'VEC2', 34962)}
             if q.V is not None: a['TEXCOORD_1'] = acc(q.V.astype('f4'), 'VEC2', 34962)
+            if q.C is not None: a['COLOR_0'] = acc(q.C.astype('f4'), 'VEC4', 34962)
             d = {'attributes': a, 'indices': acc(q.T.astype('u4').ravel(), 'SCALAR', 34963)}
             if q.mat != 'UCX': d['material'] = names.index(q.mat)
             pr.append(d)
@@ -145,6 +146,7 @@ def refine(q, limit, where=None, rounds=6):
         es = np.sort(e, 1); key = es[:, 0] * len(q.P) + es[:, 1]; uk, inv = np.unique(key, return_inverse=True); mk = np.zeros(len(uk), bool); mk[inv[m]] = True; new = np.full(len(uk), -1, np.int64); new[mk] = len(q.P) + np.arange(mk.sum()); a, b = uk[mk] // len(q.P), uk[mk] % len(q.P)
         q.P = np.vstack([q.P, (q.P[a] + q.P[b]) / 2]); q.N = np.vstack([q.N, unit(q.N[a] + q.N[b])]); q.U = np.vstack([q.U, (q.U[a] + q.U[b]) / 2])
         if q.V is not None: q.V = np.vstack([q.V, (q.V[a] + q.V[b]) / 2])
+        if q.C is not None: q.C = np.vstack([q.C, (q.C[a] + q.C[b]) / 2])
         n = len(T); M = new[inv].reshape(3, n).T; c = (M >= 0); k = c.sum(1); out = [T[k == 0]]
         i = np.nonzero(k == 3)[0]; t, x = T[i], M[i]; out += [np.stack([t[:, 0], x[:, 0], x[:, 2]], 1), np.stack([t[:, 1], x[:, 1], x[:, 0]], 1), np.stack([t[:, 2], x[:, 2], x[:, 1]], 1), x]
         for r in range(3):

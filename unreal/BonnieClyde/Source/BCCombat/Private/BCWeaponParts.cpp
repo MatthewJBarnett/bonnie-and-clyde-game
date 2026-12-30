@@ -80,6 +80,8 @@ namespace
 			: Name == TEXT("magazine") ? EBCGunPart::Magazine
 			: Name == TEXT("barrels") ? EBCGunPart::Barrels
 			: Name == TEXT("barrel") ? EBCGunPart::Barrel
+			: Name == TEXT("hammer_l") ? EBCGunPart::HammerLeft
+			: Name == TEXT("hammer_r") ? EBCGunPart::HammerRight
 			: Name == TEXT("lever") ? EBCGunPart::Lever
 			: Name == TEXT("charging_handle") ? EBCGunPart::ChargingHandle : EBCGunPart::Fixed;
 	}
@@ -147,6 +149,8 @@ void FBCWeaponParts::Show(UStaticMeshComponent* Body, const UBCCombatVisuals* Vi
 		Piece.Rest = Source.Transform;
 		Piece.Kind = BCKindOf(Source.Name.ToString().ToLower());
 	}
+	// Some pieces rest elsewhere than in the model: a loaded double gun is carried cocked.
+	bAtRest = false;
 }
 
 UStaticMeshComponent* FBCWeaponParts::FindPump(FTransform& OutRest) const
@@ -162,8 +166,9 @@ UStaticMeshComponent* FBCWeaponParts::FindPump(FTransform& OutRest) const
 	return nullptr;
 }
 
-void FBCWeaponParts::Pose(const FBCWeaponDef& Weapon, float SinceShot, float ReloadShare, bool bEmpty)
+void FBCWeaponParts::Pose(const FBCWeaponDef& Weapon, float SinceShot, float ReloadShare, int32 Rounds)
 {
+	const bool bEmpty = Rounds == 0;
 	if (Pieces.Num() == 0)
 	{
 		return;
@@ -209,6 +214,10 @@ void FBCWeaponParts::Pose(const FBCWeaponDef& Weapon, float SinceShot, float Rel
 	}
 	// Locked open on an empty magazine, until the new one is in.
 	const float SlideBack = bEmpty && (!bReloading || ReloadShare < 0.88f) ? 1.f : Back;
+	// Both are drawn back by the thumb once the barrels are shut. Whoever does not know the rounds left sees them drawn again after each shot.
+	const float Drawn = bReloading ? BCRamp(ReloadShare, 0.94f, 1.f) : Rounds < 0 ? BCRamp(SinceShot, 0.15f, 0.3f) : 1.f;
+	const float CockedLeft = bEmpty && !bReloading ? 0.f : Drawn;
+	const float CockedRight = (Rounds == 0 || Rounds == 1) && !bReloading ? 0.f : Drawn;
 	const float Pull = 1.f - BCRamp(SinceShot, 0.07f, 0.16f);
 
 	for (const FPiece& Piece : Pieces)
@@ -257,6 +266,12 @@ void FBCWeaponParts::Pose(const FBCWeaponDef& Weapon, float SinceShot, float Rel
 			Turn.Pitch = 1.f * Unlocked;
 			break;
 		}
+		case EBCGunPart::HammerLeft:
+			Turn.Pitch = 42.f * CockedLeft;
+			break;
+		case EBCGunPart::HammerRight:
+			Turn.Pitch = 42.f * CockedRight;
+			break;
 		case EBCGunPart::Lever:
 			// The loop lies behind the pivot: muzzle up means loop down.
 			Turn.Pitch = Motion.LeverSwing * Back;

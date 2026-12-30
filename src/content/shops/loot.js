@@ -5,14 +5,14 @@ clothes|1|55|cigarettes*8 matches*8 $.05-2*10 gloves*2 bandana*4 silk_stockings*
 flour_tin|1|30|$.25-6*22 $6-24*2 baking_soda*6 cornmeal*4 coffee_tin*4 canned_beans*6 peach_preserves*3 molasses*3 locket*.6 farm_note*.3 cough_drops*2|The kitchen bank. Rosewater, buttons and four dollars in dimes.
 shelf|1|35|canned_beans*8 canned_peaches*4 crackers*4 aspirin*4 candle*4 matches*6 playing_cards*2 detective_magazine*3 romance_novel*2 poetry_book*1 whiskey*1.5 pipe_tobacco*3 sewing_kit*2 flashlight*2 alarm_clock*1 heirloom*1 porcelain_dog*.7 camera*.3 $.1-1.5*6
 cellar|1-2|30|moonshine*5:1-3 peach_preserves*7:1-3 wine_jug*3 beer_wildcat*4:1-4 whiskey*2 pecans*4 lantern*3 rope*3 coal_sack*4 crate_canned*1 case_moonshine*.6 strongbox_small*.6 ammo_shell*1.5
-barn|1|25|rope*6 lantern*4 shovel*4 axe*3 horse_oats*5 liniment*3 jerrycan*4 tow_chain*2 eggs_dozen*5 trap_steel*3 moonshine*2:1-4 machete*2 antlers*1 branding_iron*1 dynamite*.5:1-3
+barn|1|25|rope*6 lantern*4 shovel*4 axe*3 horse_oats*5 liniment*3 jerrycan*4 tow_chain*2 eggs_dozen*5 trap_steel*3 moonshine*2:1-4 machete*2 antlers*1 branding_iron*1 dynamite*.5:1-3 lever_rifle*.4 ammo_3030*1
 freight|1-2|10|crate_canned*6 crate_tools*2 crate_shoes*2 crate_cloth*2 crate_radios*1.2 crate_tyres*1.4 crate_cigarettes*1 sugar_crate*3 crate_medicine*.8 cotton_bale*1.5 case_whiskey*.7 drum_kerosene*2 cement_sacks*1.5 copper_wire*1.5 nitro_crate*.3
 boxes|1-2|12|bonds*1.4 liberty_bonds*4:1-2 stock_certificates*8 house_deed*4 safe_deposit_letters*4 gold_coins*1.6 silver_coins*2 diamond_ring*1.2 diamonds*.4 necklace*1.6 sapphire_pin*.6 brooch*2 gold_watch*2 coin_collection*1.4 stamp_album*1 locket*2 medal_war*1.4 heirloom*1 $20-180*7|Safe-deposit boxes. One key each and no telling.
 cash|1|0|silver_coins*5:1-2 gold_coins*1 bonds*.8 registered_mail*2 typewriter*1|On top of the counted money, which the robbery record gives.
 office|1|40|typewriter*1.5 adding_machine*1 fountain_pen*4 cigar*5:1-3 whiskey*3 cigarette_case*1 farm_note*2 stock_certificates*5 stamps*4 revolver*1.2 gold_tooth*.2 strongbox_small*1 $1-14*8
 casino|1|20|playing_cards*5 marked_cards*1.5 loaded_dice*1.5 whiskey_canadian*4 scotch*2 champagne*2 cigar_box*3 gold_watch*1 stickpin*1.4 cufflinks*2 colt45*1.4 sawed_off*.6 $10-60*8
-rifles|1|0|rifle*5 shotgun*5 bar*.8 thompson*.7 tear_gas*3:1-2
-ammo|1-2|0|ammo_38*5:1-2 ammo_45*4:1-2 ammo_shell*5:1-2 ammo_3006*5:1-3 ammo_3006_can*.5
+rifles|1|0|rifle*5 lever_rifle*2 shotgun*5 bar*.8 thompson*.7 tear_gas*3:1-2
+ammo|1-2|0|ammo_38*5:1-2 ammo_45*4:1-2 ammo_shell*5:1-2 ammo_3006*5:1-3 ammo_3006_can*.5 ammo_3030*3:1-2
 medicine|1-2|15|bandage*8:1-2 bandage_roll*8:1-3 salve*5 aspirin*6 quinine*4 laudanum*2.5 morphine_syrette*1.2 suture_kit*2 splint_set*2 thermometer*1.5 stethoscope*.8 sulphur_ointment*3 cough_syrup*4 serum*.2
 whisky|2-3|0|moonshine*10:2-6 case_moonshine*3 moonshine_aged*2 mash_yeast*2 copper_tubing*1
 shed|1|35|shovel*4 rope*4 jerrycan*4 motor_oil*4 tyre_kit*3 crowbar*2 nails*5 roofing_tacks*2 fishing_pole*3 lantern*3 wire_cutters*2 oil_can*3 kerosene*3 bolt_cutters*1

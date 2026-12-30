@@ -126,6 +126,15 @@ namespace
 		T.Add(Thrown(TEXT("molotov"), TEXT("Bottle of petrol"), 9.f, 340.f, 16.f, 15.f, 1600.f, 0.f, 12));
 		T.Last().bImpact = true;
 		T.Add(Thrown(TEXT("tear_gas"), TEXT("Tear gas bomb"), 1.7f, 650.f, 0.f, 17.f, 1600.f, 0.34f, 8));
+		{
+			// Every farmhouse has one. Fed through the gate in its side, one round at a time.
+			FBCWeaponDef W = Gun(TEXT("lever_rifle"), TEXT("Lever-action carbine"), EBCAmmo::Cal3030, EBCReloadStyle::Rounds, 64.f, 0.95f, 6, 3.7f);
+			W.ReloadEach = 0.52f; W.bCycled = true; W.Spread = 0.2f; W.Bloom = 1.3f; W.BloomMax = 2.4f; W.FalloffStart = 8000.f; W.FalloffHalf = 24000.f;
+			W.Range = 35000.f; W.Penetration = 36.f; W.KickUp = 2.5f; W.KickSide = 0.6f; W.AimZoom = 1.15f; W.Push = 1.7f; W.Noise = 380.f; W.MaxReserve = 160;
+			W.bLong = true; W.Casing = 2; W.BurstMin = 1; W.BurstMax = 1; W.PauseMin = 1.1f; W.PauseMax = 2.f; W.AiRange = 8500.f; W.MuzzleSpeed = 620.f;
+			W.Muzzle = FVector(69.9f, 0.f, 4.6f); W.Eject = FVector(13.2f, 0.f, 6.f); W.LeftHand = FVector(30.f, 0.f, 1.f);
+			T.Add(W);
+		}
 		return T;
 	}
 }
@@ -146,7 +155,7 @@ int32 FBCWeapons::Find(FName Id)
 {
 	static const TMap<FName, FName> Synonyms = {
 		{ TEXT("gun"), TEXT("revolver") }, { TEXT("pistol"), TEXT("revolver") }, { TEXT("colt"), TEXT("colt45") }, { TEXT("45"), TEXT("colt45") },
-		{ TEXT("sawedoff"), TEXT("sawed_off") }, { TEXT("winchester"), TEXT("rifle") }, { TEXT("springfield"), TEXT("rifle") },
+		{ TEXT("sawedoff"), TEXT("sawed_off") }, { TEXT("winchester"), TEXT("lever_rifle") }, { TEXT("springfield"), TEXT("rifle") },
 		{ TEXT("tommy"), TEXT("thompson") }, { TEXT("tommygun"), TEXT("thompson") }, { TEXT("smg"), TEXT("thompson") },
 		{ TEXT("gas"), TEXT("tear_gas") }, { TEXT("teargas"), TEXT("tear_gas") }, { TEXT("grenade"), TEXT("dynamite") },
 		{ TEXT("none"), TEXT("fists") }, { TEXT("unarmed"), TEXT("fists") }

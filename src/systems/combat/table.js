@@ -21,7 +21,7 @@ for (const k in weapons) weapons[k].id = k;
 // Order used by next/previous and by the weapon wheel.
 export const ORDER = ['fists', 'knife', 'bat', 'revolver', 'colt45', 'sawed_off', 'shotgun', 'rifle', 'bar', 'thompson', 'dynamite', 'molotov', 'tear_gas'];
 export const ONE_HAND = new Set(['revolver', 'colt45', 'sawed_off', 'thompson']); // usable by a driver
-const ALIAS = { gun: 'revolver', pistol: 'revolver', colt: 'colt45', '45': 'colt45', sawedoff: 'sawed_off', winchester: 'rifle', springfield: 'rifle', tommy: 'thompson', tommygun: 'thompson', smg: 'thompson', brownie: 'bar', gas: 'tear_gas', teargas: 'tear_gas', grenade: 'dynamite', none: 'fists', unarmed: 'fists' };
+const ALIAS = { gun: 'revolver', pistol: 'revolver', colt: 'colt45', '45': 'colt45', sawedoff: 'sawed_off', winchester: 'rifle', lever_rifle: 'rifle', springfield: 'rifle', tommy: 'thompson', tommygun: 'thompson', smg: 'thompson', brownie: 'bar', gas: 'tear_gas', teargas: 'tear_gas', grenade: 'dynamite', none: 'fists', unarmed: 'fists' };
 export const idOf = w => { if (w && typeof w === 'object') w = w.id; if (!w) return 'fists'; w = String(w); return weapons[w] ? w : ALIAS[w.toLowerCase()] || null; };
 // Resistance to bullets, per centimetre of thickness relative to pine; thin = assumed thickness (cm) when the far side cannot be found.
 export const SOLID = { wood: [1, 4], wood_white: [1, 4], wood_dark: [1.2, 4], wood_plank: [1, 3], bark: [1.3, 30], hay: [.12, 60], crop: [.02, 10], foliage: [.02, 10], cloth: [.1, 1], paper: [.1, 1], leather: [.5, 1], plaster: [.7, 5], glass: [.3, 1], glass_lit: [.3, 1], roof_shingle: [1, 4], roof_tar: [1, 6], metal_corrugated: [14, .25], metal: [16, .4], metal_rust: [14, .35], chrome: [16, .3], rubber: [1.5, 6] };

@@ -392,7 +392,8 @@ void FBCEconomyContent::LoadItem(const FJsonObject& Row)
 		{
 			const FName Calibre = JName(*Effect, TEXT("for"));
 			E.Rounds = FMath::RoundToInt32(JNumber(*Effect, TEXT("rounds")));
-			E.Ammo = Calibre == TEXT("Cal38") ? FName(TEXT("revolver")) : Calibre == TEXT("Cal45") ? FName(TEXT("colt45")) : Calibre == TEXT("Shell12") ? FName(TEXT("shotgun")) : FName(TEXT("rifle"));
+			E.Ammo = Calibre == TEXT("Cal38") ? FName(TEXT("revolver")) : Calibre == TEXT("Cal45") ? FName(TEXT("colt45")) : Calibre == TEXT("Shell12") ? FName(TEXT("shotgun"))
+				: Calibre == TEXT("Cal3030") ? FName(TEXT("lever_rifle")) : FName(TEXT("rifle"));
 		}
 		if (!E.Outfit.IsNone() && !Outfits.ContainsByPredicate([&E](const FBCOutfitOffer& Known_) { return Known_.Id == E.Outfit; }))
 		{

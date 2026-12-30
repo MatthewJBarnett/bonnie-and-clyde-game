@@ -97,7 +97,7 @@ hardware|hardware|-|7-18|sun|1
 $ What are you trying to do? No. What are you trying to do that I can put on the ticket?
 $ Left-hand thread or right? Ha. No, really.
 $ Building, mending or removing?
-+ crowbar*3 hammer*4 handsaw*3 hacksaw*3 nails*12 roofing_tacks*5 rope*5 twine*6 wire_cutters*3 bolt_cutters*2 glass_cutter*2 safe_drill*1 wrench_set*2 oil_can*4 flashlight*4 lantern*4 carbide_lamp*3 kerosene*6 shovel*4 axe*3 pickaxe*3 machete*2 trap_steel*4 lineman_spurs*1 compass*2 alarm_clock*3 fishing_pole*4 fishing_rod*1 camp_stove*1 gloves_work*6 boiler_suit*2 satchel*2 knife*3 bat*2 tow_chain*2 paint_can*3 tin_cup*6 sandbag*20
++ crowbar*3 hammer*4 handsaw*3 hacksaw*3 nails*12 roofing_tacks*5 rope*5 twine*6 wire_cutters*3 bolt_cutters*2 glass_cutter*2 safe_drill*1 wrench_set*2 oil_can*4 flashlight*4 lantern*4 carbide_lamp*3 kerosene*6 shovel*4 axe*3 pickaxe*3 machete*2 trap_steel*4 lineman_spurs*1 compass*2 alarm_clock*3 fishing_pole*4 fishing_rod*1 camp_stove*1 gloves_work*6 boiler_suit*2 satchel*2 knife*3 bat*2 tow_chain*2 paint_can*3 tin_cup*6 sandbag*20 lever_rifle*1 ammo_3030*4
 ! till=10-32 office=18-60 alarm=115 guards=0 customers=2 armed=1 hard=1 cooldown=5 severity=1.2 fame=1 bounty=12 sympathy=-2
 
 hotel|hotel|-|always|-|1
@@ -127,7 +127,7 @@ $ Tubes, tyres, bulbs. Husbands I can't help you with.
 pawn|pawn|-|8-20|sun|1.05
 $ Loans. Honest ones. That's Joe, on the sign. He died. I kept the word.
 $ Everything in here belonged to somebody lucky, for a while.
-+ pocket_watch*4 watch_silver*2 wedding_ring*5 locket*2 harmonica*3 guitar*2 ukulele*1 violin*1 saxophone_alto*1 victrola*1 radio_set*1 typewriter*1 sewing_machine*1 camera*2 camera_folding*1 field_glasses*1 telescope_brass*1 suitcase*3 violin_case*1 hip_flask*2 medal_war*3 mantel_clock*1 porcelain_dog*1 wooden_leg*1 fountain_pen*2 revolver*1 knife*2
++ pocket_watch*4 watch_silver*2 wedding_ring*5 locket*2 harmonica*3 guitar*2 ukulele*1 violin*1 saxophone_alto*1 victrola*1 radio_set*1 typewriter*1 sewing_machine*1 camera*2 camera_folding*1 field_glasses*1 telescope_brass*1 suitcase*3 violin_case*1 hip_flask*2 medal_war*3 mantel_clock*1 porcelain_dog*1 wooden_leg*1 fountain_pen*2 revolver*1 knife*2 lever_rifle*1 ammo_3030*1
 < valuable,gift,tool .85 110 hot
 < weapon .8 60
 * pawn_loan appraise

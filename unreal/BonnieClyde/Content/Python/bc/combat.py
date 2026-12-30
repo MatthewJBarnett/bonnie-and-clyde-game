@@ -10,7 +10,7 @@ MEL = unreal.MaterialEditingLibrary
 EAL = unreal.EditorAssetLibrary
 MP = unreal.MaterialProperty
 
-WEAPONS = ['knife', 'bat', 'revolver', 'colt45', 'sawed_off', 'shotgun', 'rifle', 'bar', 'thompson', 'dynamite', 'molotov', 'tear_gas']
+WEAPONS = ['knife', 'bat', 'revolver', 'colt45', 'sawed_off', 'shotgun', 'rifle', 'bar', 'thompson', 'dynamite', 'molotov', 'tear_gas', 'lever_rifle']
 CASINGS = {'pistol': ('casing_pistol', 'casing_45'), 'rifle': ('casing_rifle', 'casing_3006'), 'shotgun': ('casing_shotgun', 'shell_12')}
 
 # Luminance in candela per square metre, as the exposure of the project expects.

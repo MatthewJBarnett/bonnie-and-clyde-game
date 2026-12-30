@@ -6,7 +6,7 @@ const T={goto:['at'],cutscene:['shots'],dialogue:['lines'],choice:['options'],en
 const G='safecrack lockpick poker sax photo shooting_gallery race hotwire fishing poem arm_wrestle dice'.split(' ');
 const MODELS='ford_v8_b400 ford_v8_sedan ford_model_a ford_model_t chevrolet_confederate plymouth buick_roadster packard hudson_police ford_police truck_flatbed truck_moonshine truck_mail truck_oil bank_car motorcycle bus tractor wagon hearse ambulance ford_tt_truck dodge_touring chevrolet_superior essex_coach mack_ac lincoln_l_police studebaker_commander cadillac_341 packard_roadster duesenberg_j'.split(' ');
 const PRE='clyde bonnie wd_jones buck blanche raymond henry_methvin hamer deputy ranger banker farmer worker woman_town man_town drifter guard doctor preacher waitress hobo moonshiner gangster dillinger floyd nelson kelly ma_barker st_clair'.split(' ');
-const W='fists knife bat revolver colt45 sawed_off shotgun rifle bar thompson dynamite molotov tear_gas'.split(' ');
+const W='fists knife bat revolver colt45 sawed_off shotgun rifle bar thompson dynamite molotov tear_gas lever_rifle'.split(' ');
 const BE='idle wander guard sit work follow flee hostile cower surrender drive scripted'.split(' ');
 for(const f of walk(root)){const r=path.relative(root,f);if(!r.includes(filter)&&filter)continue;let d;try{d=(await import(pathToFileURL(f))).default}catch(e){err(r,'import: '+e.message);continue}
  const b=r.split(path.sep)[0].replace('.js','');for(const m of [].concat(d)){n[b]=(n[b]||0)+1;if(!m||typeof m!=='object'){err(r,'not object');continue}if(m.id){if(ids.has(b+m.id))err(r,'duplicate id '+m.id);ids.set(b+m.id,r)}if(b==='missions'||b==='encounters')all.push([r,b,m]);if(b==='collectibles')at(r,m.id,m.at,new Set())}}

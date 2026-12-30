@@ -1291,7 +1291,8 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 		// Nobody shoots a rifle with square shoulders: the left one goes ahead, or its arm would not reach the fore-end.
 		const FVector Across = Edit.At(UpperArmR) - Edit.At(UpperArmL);
 		const float Bladed = FMath::RadiansToDegrees(FMath::Atan2(static_cast<float>(-FVector::DotProduct(Across, Aim)), static_cast<float>(FVector::DotProduct(Across, AimRight))));
-		const float More = FMath::Clamp(30.f - Bladed, 0.f, 34.f) * AimWeight * HoldWeight * Free;
+		// Further still for a gun whose fore-end is far away.
+		const float More = FMath::Clamp(30.f + Grip.ForeBack * 1.6f - Bladed, 0.f, 44.f) * AimWeight * HoldWeight * Free;
 		Edit.Turn(Spine, Around(UpAxis, More * 0.4f));
 		Edit.Turn(Chest, Around(UpAxis, More * 0.6f));
 		Edit.Turn(Neck, Around(UpAxis, More * -0.5f));

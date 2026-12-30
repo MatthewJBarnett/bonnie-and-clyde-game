@@ -22,6 +22,9 @@ enum class EBCGunPart : uint8
 	/** The single barrel of a pistol, which unlocks from the slide. */
 	Barrel,
 	Lever,
+	/** The thumbed hammers of a double gun; the right one falls first. */
+	HammerLeft,
+	HammerRight,
 	/** Pulled by hand after loading; stays put while the gun fires. */
 	ChargingHandle
 };
@@ -36,8 +39,8 @@ struct BCCOMBAT_API FBCWeaponParts
 	void Show(UStaticMeshComponent* Body, const UBCCombatVisuals* Visuals, FName Weapon);
 	void Clear();
 
-	/** ReloadShare runs from 0 to 1 during a reload and is below zero otherwise. bEmpty holds the slide of a pistol back. */
-	void Pose(const FBCWeaponDef& Weapon, float SinceShot, float ReloadShare, bool bEmpty);
+	/** ReloadShare runs from 0 to 1 during a reload and is below zero otherwise. Rounds: left in the gun, -1 when this machine does not know. */
+	void Pose(const FBCWeaponDef& Weapon, float SinceShot, float ReloadShare, int32 Rounds);
 
 	/** The piece the other hand moves, with its place at rest; null when there is none. */
 	UStaticMeshComponent* FindPump(FTransform& OutRest) const;

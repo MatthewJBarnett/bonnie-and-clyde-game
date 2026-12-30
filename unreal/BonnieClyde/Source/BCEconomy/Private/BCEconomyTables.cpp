@@ -111,7 +111,8 @@ namespace
 			{ TEXT("bar"), TEXT("Browning automatic rifle"), 36000, 60, 500, 40, false, true },
 			{ TEXT("dynamite"), TEXT("Stick of dynamite"), 220, 1, 0, 0, true, true },
 			{ TEXT("molotov"), TEXT("Bottle of gasoline"), 50, 1, 0, 0, true, true },
-			{ TEXT("tear_gas"), TEXT("Tear-gas grenade"), 700, 1, 0, 0, true, true }
+			{ TEXT("tear_gas"), TEXT("Tear-gas grenade"), 700, 1, 0, 0, true, true },
+			{ TEXT("lever_rifle"), TEXT("Lever-action carbine"), 3000, 20, 130, 20, false, false }
 		};
 	}
 
@@ -205,18 +206,18 @@ namespace
 		Add(MakeTrade(TEXT("grocery"), TEXT("Grocer"), TEXT("What can I get you folks?"), { { "apple", 24 }, { "sandwich", 8 }, { "canned_beans", 16 }, { "jerky", 8 }, { "groceries", 6 }, { "coca_cola", 12 }, { "cigarettes", 10 }, { "flowers", 4 } }));
 		Add(MakeTrade(TEXT("bakery"), TEXT("Baker"), TEXT("Yesterday's loaves are half price."), { { "pie", 14 }, { "sandwich", 10 }, { "coffee", 40 } }));
 		Add(MakeTrade(TEXT("dry"), TEXT("Draper"), TEXT("Good cloth, and it will not run."), { { "dress_cloth", 6 }, { "bandana", 10 }, { "satchel", 2 }, { "rope", 3 } }, {}, { "outfits" }));
-		Add(MakeTrade(TEXT("hardware"), TEXT("Ironmonger"), TEXT("If it is made of iron, I have it."), { { "crowbar", 3 }, { "rope", 6 }, { "wire_cutters", 3 }, { "flashlight", 4 }, { "jerrycan", 3 } }, { "knife", "bat" }));
+		Add(MakeTrade(TEXT("hardware"), TEXT("Ironmonger"), TEXT("If it is made of iron, I have it."), { { "crowbar", 3 }, { "rope", 6 }, { "wire_cutters", 3 }, { "flashlight", 4 }, { "jerrycan", 3 } }, { "knife", "bat", "lever_rifle" }));
 		Add(MakeTrade(TEXT("drugs"), TEXT("Druggist"), TEXT("Do you have a prescription? Never mind."), Drugs));
 		Add(MakeTrade(TEXT("radio"), TEXT("Radio man"), TEXT("Six tubes. You can hear Chicago at night."), { { "radio_set", 2 }, { "camera_film", 6 } }));
 		Add(MakeTrade(TEXT("cafe"), TEXT("Counterman"), TEXT("Sit anywhere. Coffee is fresh."), { { "blue_plate", 60 }, { "pie", 12 }, { "coffee", 90 }, { "sandwich", 10 }, { "coca_cola", 12 }, { "buttermilk", 12 } }, {}, { "rumour" }));
 		Add(MakeTrade(TEXT("bar"), TEXT("Barkeep"), TEXT("Quiet night. Keep it so."), { { "whiskey", 10 }, { "moonshine", 8 }, { "cigar", 8 }, { "cigarettes", 10 }, { "lockpick", 2 }, { "blue_plate", 10 } }, {}, { "rumour", "sell_moonshine" }, false, 1.4f));
 		Add(MakeTrade(TEXT("dancehall"), TEXT("Barkeep"), TEXT("Lemonade in front, the rest behind."), { { "coca_cola", 20 }, { "pie", 10 }, { "whiskey", 4 }, { "cigarettes", 10 } }, {}, { "rumour" }));
-		Add(MakeTrade(TEXT("guns"), TEXT("Gunsmith"), TEXT("Hunting, or something else?"), { { "wire_cutters", 3 }, { "flashlight", 3 }, { "crowbar", 2 }, { "rope", 4 }, { "vest", 1 } }, { "knife", "bat", "revolver", "colt45", "shotgun", "rifle" }));
+		Add(MakeTrade(TEXT("guns"), TEXT("Gunsmith"), TEXT("Hunting, or something else?"), { { "wire_cutters", 3 }, { "flashlight", 3 }, { "crowbar", 2 }, { "rope", 4 }, { "vest", 1 } }, { "knife", "bat", "revolver", "colt45", "shotgun", "rifle", "lever_rifle" }));
 		Add(MakeTrade(TEXT("garage"), TEXT("Mechanic"), TEXT("She burning oil?"), Garage, {}, { "fuel", "fix", "wash_car", "paint" }));
 		Add(MakeTrade(TEXT("filling"), TEXT("Attendant"), TEXT("Fill her up?"), Garage, {}, { "fuel", "fix", "wash_car" }));
 		Add(MakeTrade(TEXT("fence"), TEXT("The fence"), TEXT("I never saw it, you never sold it."), { { "lockpick", 4 }, { "stethoscope", 1 }, { "wire_cutters", 2 }, { "spare_plates", 4 }, { "bank_sack", 1 }, { "vest", 1 }, { "bandana", 4 } },
 			{ "sawed_off", "thompson", "dynamite", "molotov", "tear_gas", "bar" }, { "sell_goods", "sell_car", "plates", "outfits" }, true, 1.15f));
-		Add(MakeTrade(TEXT("pawn"), TEXT("Pawnbroker"), TEXT("Half of what it is worth. That is the business."), { { "pocket_watch", 2 }, { "wedding_ring", 2 }, { "radio_set", 1 }, { "satchel", 1 } }, { "revolver" }, { "sell_goods" }, true));
+		Add(MakeTrade(TEXT("pawn"), TEXT("Pawnbroker"), TEXT("Half of what it is worth. That is the business."), { { "pocket_watch", 2 }, { "wedding_ring", 2 }, { "radio_set", 1 }, { "satchel", 1 } }, { "revolver", "lever_rifle" }, { "sell_goods" }, true));
 		Add(MakeTrade(TEXT("doctor"), TEXT("Doctor"), TEXT("Who did this? No, do not tell me."), { { "bandage", 12 }, { "laudanum", 6 }, { "salve", 8 }, { "doctor_bag", 2 } }, {}, { "heal" }));
 		Add(MakeTrade(TEXT("hospital"), TEXT("Doctor"), TEXT("Name? Smith again. Very well."), { { "bandage", 12 }, { "laudanum", 4 } }, {}, { "heal" }));
 		Add(MakeTrade(TEXT("jeweler"), TEXT("Jeweller"), TEXT("Something for the lady?"), { { "pocket_watch", 2 }, { "wedding_ring", 2 }, { "brooch", 2 }, { "necklace", 1 }, { "gold_watch", 1 }, { "diamond_ring", 1 } }));

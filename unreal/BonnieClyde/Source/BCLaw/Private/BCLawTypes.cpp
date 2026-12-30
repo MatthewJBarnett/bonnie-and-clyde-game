@@ -45,7 +45,7 @@ namespace BCLawTables
 			Out[1].Weapons = { FName(TEXT("revolver")), FName(TEXT("shotgun")) };
 			Out[2].Weapons = { FName(TEXT("shotgun")), FName(TEXT("colt45")), FName(TEXT("rifle")) };
 			Out[3].Weapons = { FName(TEXT("bar")), FName(TEXT("rifle")) };
-			Out[4].Weapons = { FName(TEXT("shotgun")), FName(TEXT("rifle")), FName(TEXT("shotgun")) };
+			Out[4].Weapons = { FName(TEXT("shotgun")), FName(TEXT("lever_rifle")), FName(TEXT("shotgun")) };
 			Out[5].Weapons = { FName(TEXT("rifle")), FName(TEXT("thompson")), FName(TEXT("rifle")) };
 			Out[6].Weapons = { FName(TEXT("rifle")), FName(TEXT("bar")), FName(TEXT("shotgun")) };
 			Out[0].bBribable = true;

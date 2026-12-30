@@ -1568,6 +1568,14 @@
     "count": 2
    },
    {
+    "item": "lever_rifle",
+    "count": 2
+   },
+   {
+    "item": "ammo_3030",
+    "count": 8
+   },
+   {
     "item": "ammo_38",
     "count": 10
    },
@@ -2350,6 +2358,14 @@
    {
     "item": "vest",
     "count": 1
+   },
+   {
+    "item": "lever_rifle",
+    "count": 1
+   },
+   {
+    "item": "ammo_3030",
+    "count": 2
    }
   ],
   "buys": [
@@ -4262,6 +4278,22 @@
      1,
      3
     ]
+   },
+   {
+    "item": "lever_rifle",
+    "weight": 0.4,
+    "count": [
+     1,
+     1
+    ]
+   },
+   {
+    "item": "ammo_3030",
+    "weight": 1,
+    "count": [
+     1,
+     1
+    ]
    }
   ]
  },
@@ -4857,6 +4889,14 @@
     ]
    },
    {
+    "item": "lever_rifle",
+    "weight": 2,
+    "count": [
+     1,
+     1
+    ]
+   },
+   {
     "item": "shotgun",
     "weight": 5,
     "count": [
@@ -4937,6 +4977,14 @@
     "count": [
      1,
      1
+    ]
+   },
+   {
+    "item": "ammo_3030",
+    "weight": 3,
+    "count": [
+     1,
+     2
     ]
    }
   ]
@@ -8439,6 +8487,10 @@
    {
     "item": "ammo_shell",
     "count": 6
+   },
+   {
+    "item": "ammo_3030",
+    "count": 4
    },
    {
     "item": "jerrycan",
@@ -13850,6 +13902,10 @@
     "count": 4
    },
    {
+    "item": "ammo_3030",
+    "count": 3
+   },
+   {
     "item": "ammo_38",
     "count": 3
    },
@@ -14058,8 +14114,8 @@
    ],
    "arms": [
     "shotgun",
-    "rifle",
-    "rifle"
+    "lever_rifle",
+    "lever_rifle"
    ]
   },
   "hidden": [
@@ -17133,6 +17189,14 @@
    {
     "item": "sandbag",
     "count": 20
+   },
+   {
+    "item": "lever_rifle",
+    "count": 1
+   },
+   {
+    "item": "ammo_3030",
+    "count": 4
    }
   ],
   "buys": [],
@@ -17644,6 +17708,14 @@
    {
     "item": "knife",
     "count": 2
+   },
+   {
+    "item": "lever_rifle",
+    "count": 1
+   },
+   {
+    "item": "ammo_3030",
+    "count": 1
    }
   ],
   "buys": [

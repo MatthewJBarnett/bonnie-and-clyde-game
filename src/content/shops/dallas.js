@@ -50,7 +50,7 @@ $ One? Two? The picture's rotten, but there's a mouse in it.
 
 dallas_guns|guns|ellis_grover|7-19|sun|1
 $ Nails, rope, lamp oil, and the other thing. Which is it?
-+ knife*4 bat*3 revolver*4 colt45*2 shotgun*3 rifle*2 ammo_38*10 ammo_38_wad*6 ammo_45*6 ammo_shell*12 ammo_3006*10 shotgun_choke*1 rifle_scope*1 shoulder_holster*2 trap_steel*4 flashlight*4 lantern*4 rope*5 wire_cutters*3 bolt_cutters*2 crowbar*3 nails*12 field_glasses*1 compass*2 canteen*3 fishing_rod*2 fishing_pole*4 gas_mask*2
++ knife*4 bat*3 revolver*4 colt45*2 shotgun*3 rifle*2 lever_rifle*2 ammo_3030*8 ammo_38*10 ammo_38_wad*6 ammo_45*6 ammo_shell*12 ammo_3006*10 shotgun_choke*1 rifle_scope*1 shoulder_holster*2 trap_steel*4 flashlight*4 lantern*4 rope*5 wire_cutters*3 bolt_cutters*2 crowbar*3 nails*12 field_glasses*1 compass*2 canteen*3 fishing_rod*2 fishing_pole*4 gas_mask*2
 < weapon,mod,ammo .9 90
 * target_range load_shells
 ! till=26-70 office=60-170 loads=2 load_s=7 alarm=70 guards=0 customers=2 armed=1 hard=2 cooldown=14 severity=2.2 fame=3 bounty=45 sympathy=-2 arms=shotgun,rifle,revolver,colt45 tips=ellis_grover_secret_2
@@ -81,7 +81,7 @@ $ Coat, gun or grievance? I check all three.
 
 dallas_pawn|pawn|sol_adler|8-19|sat|1
 $ I give loans, not lectures.
-+ lockpick*3 stethoscope*1 skeleton_keys*2 pocket_watch*4 watch_silver*2 wedding_ring*4 brooch*2 locket*2 earrings_garnet*1 cigarette_case*2 stickpin*1 saxophone_alto*2 violin*1 guitar*1 harmonica*3 victrola*1 radio_set*1 typewriter*2 sewing_machine*1 camera*2 camera_folding*1 field_glasses*1 opera_glasses*1 telescope_brass*1 candlesticks*1 mantel_clock*1 ivory_chess*1 medal_war*4 wooden_leg*1 violin_case*1 salesman_case*1 suitcase*3 stamp_album*1 microscope*1 surveyor_kit*1 vest*1
++ lockpick*3 stethoscope*1 skeleton_keys*2 pocket_watch*4 watch_silver*2 wedding_ring*4 brooch*2 locket*2 earrings_garnet*1 cigarette_case*2 stickpin*1 saxophone_alto*2 violin*1 guitar*1 harmonica*3 victrola*1 radio_set*1 typewriter*2 sewing_machine*1 camera*2 camera_folding*1 field_glasses*1 opera_glasses*1 telescope_brass*1 candlesticks*1 mantel_clock*1 ivory_chess*1 medal_war*4 wooden_leg*1 violin_case*1 salesman_case*1 suitcase*3 stamp_album*1 microscope*1 surveyor_kit*1 vest*1 lever_rifle*1 ammo_3030*2
 < valuable 1 260 hot
 < gift,tool,wear .95 90 hot
 < weapon,mod .85 80 hot

@@ -275,6 +275,11 @@ bool FBCLawDirector::Populate(FBCLawUnit& Unit, const FBCUnitOrder& Order)
 		Person.Name = Order.Names.IsValidIndex(Index) ? Order.Names[Index] : BCLawDispatch::RandomName();
 		Person.Id = bLeader ? FName(TEXT("frank_hamer")) : NAME_None;
 		Person.Weapon = Spec.Weapons[Index % Spec.Weapons.Num()];
+		// Out in the county some bring the carbine from home.
+		if (Order.Agency == EBCLawAgency::Deputy && Person.Weapon == TEXT("shotgun") && FMath::FRand() < 0.35f)
+		{
+			Person.Weapon = TEXT("lever_rifle");
+		}
 		Person.Health = Spec.Health;
 		Person.Skill = FMath::Clamp(Spec.Skill * Law.Difficulty(), 0.05f, 1.f);
 		Person.Bravery = Spec.Bravery;

@@ -13377,7 +13377,7 @@
        "dz": -84
       },
       "behavior": "guard",
-      "weapon": "rifle",
+      "weapon": "lever_rifle",
       "faction": "guard"
      },
      {
@@ -36474,7 +36474,7 @@
       "behavior": "guard",
       "count": 2,
       "spread": 4,
-      "weapon": "rifle",
+      "weapon": "lever_rifle",
       "faction": "civilian"
      },
      {
@@ -54040,7 +54040,7 @@
        "dz": 34
       },
       "behavior": "guard",
-      "weapon": "rifle",
+      "weapon": "lever_rifle",
       "faction": "police"
      },
      {

@@ -64,7 +64,7 @@ def simplify(q, target, limit=1., shade=.15, weight=None, rounds=80, seam=1.):
         to = np.full(n, -1, np.int64); to[a] = b; wm = np.arange(v); s = to[inv[wa]] == inv[wb]; wm[wa[s]] = wb[s]
         Q[b] = Q[b]; np.add.at(Q, b, Q[a]); np.add.at(mass, b, mass[a]); T = wm[T]; t = inv[T]; T = T[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
         if len(T) > nt - max(2, nt // 2000) and r > 5: break
-    return Prim(q.mat, q.P, q.N, q.U, T, q.V).keep(np.ones(len(T), bool))
+    return Prim(q.mat, q.P, q.N, q.U, T, q.V, q.C).keep(np.ones(len(T), bool))
 
 def drop_small(q, size, bright=()):
     """Without the separate pieces smaller than `size` metres."""

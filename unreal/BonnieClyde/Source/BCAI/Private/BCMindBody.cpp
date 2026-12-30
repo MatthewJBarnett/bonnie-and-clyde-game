@@ -219,7 +219,7 @@ void UBCMindSubsystem::Embody(const BCMind::FMind& Mind, const FVector& Where)
 			Spawn.Seed = static_cast<int32>(Mind.Seed & 0x7FFFFFFF);
 			Spawn.Look = Mind.Look == TEXT("drifter") || Mind.Look == TEXT("hobo") ? FName(TEXT("worker")) : Mind.Look;
 			Spawn.Faction = bCrook && Mind.Heat > 1.0 ? EBCAIFaction::Criminal : EBCAIFaction::Civilian;
-			Spawn.Weapon = (Mind.Has & BCMind::Gun) ? FName(TEXT("revolver")) : NAME_None;
+			Spawn.Weapon = !(Mind.Has & BCMind::Gun) ? FName(NAME_None) : !bCrook && Mind.Look == TEXT("farmer") ? FName(TEXT("lever_rifle")) : FName(TEXT("revolver"));
 			Spawn.Bravery = static_cast<float>(Mind.T[BCMind::Nerve]);
 			Spawn.Skill = static_cast<float>(Mind.S[BCMind::Guns]) * 0.8f;
 			Spawn.bPersistent = true;

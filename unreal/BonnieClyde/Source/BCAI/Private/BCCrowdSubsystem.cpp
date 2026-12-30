@@ -4,6 +4,7 @@
 #include "BCAISettings.h"
 #include "BCAIWorldComponent.h"
 #include "BCCrowdFragments.h"
+#include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
@@ -203,9 +204,31 @@ void UBCCrowdSubsystem::AddResidents(int32 Town, int32 Count)
 	const UBCLaneGraphSubsystem* Graph = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>();
 	const FBCTown& Place = Graph->GetTowns()[Town];
 	const TArray<FBCDoor>& Doors = Graph->GetDoors();
-	if (Place.Doors.Num() < 2)
+	// In the small game only the doors near its places: the rest of Dallas has no ground there. From the data, so that every machine finds the same.
+	TArray<FVector> Places;
+	const UBCDataSubsystem* Data = BCTestMap::IsTownGame(GetWorld()) ? UBCDataSubsystem::Get(this) : nullptr;
+	if (Data)
+	{
+		for (const TPair<FName, FBCLocation>& Pair : Data->GetLocations())
+		{
+			if (Pair.Value.Radius <= 0.f && BCTestMap::IsPlaceHere(GetWorld(), Pair.Key))
+			{
+				Places.Add(Pair.Value.Position);
+			}
+		}
+	}
+	const auto IsHere = [&Places, &Doors](int32 Door)
+	{
+		return Places.IsEmpty() || Places.ContainsByPredicate([&](const FVector& Spot) { return FVector::DistSquared2D(Spot, Doors[Door].Position) < FMath::Square(20000.0); });
+	};
+	const TArray<int32> Homes = Place.Doors.FilterByPredicate(IsHere);
+	if (Homes.Num() < 2)
 	{
 		return;
+	}
+	if (!Places.IsEmpty())
+	{
+		Count = FMath::Min(FMath::CeilToInt32(static_cast<float>(Count) * Homes.Num() / Place.Doors.Num()), 700);
 	}
 	for (int32 Number = 0; Number < Count; ++Number)
 	{
@@ -234,12 +257,12 @@ void UBCCrowdSubsystem::AddResidents(int32 Town, int32 Count)
 			continue;
 		}
 
-		const int32 Home = Place.Doors[BCAI::Hash(Resident.Seed, 9) % Place.Doors.Num()];
+		const int32 Home = Homes[BCAI::Hash(Resident.Seed, 9) % Homes.Num()];
 		Resident.Doors.Add(Home);
 		// Ordinary doors close by, and the lively ones a bit further off.
 		for (int32 Try = 0; Try < 60 && Resident.Doors.Num() < 7; ++Try)
 		{
-			const int32 Door = Place.Doors[BCAI::Hash(Resident.Seed, 100 + Try) % Place.Doors.Num()];
+			const int32 Door = Homes[BCAI::Hash(Resident.Seed, 100 + Try) % Homes.Num()];
 			if (FVector::DistSquared2D(Doors[Door].Position, Doors[Home].Position) < FMath::Square(17000.0))
 			{
 				Resident.Doors.AddUnique(Door);
@@ -254,7 +277,7 @@ void UBCCrowdSubsystem::AddResidents(int32 Town, int32 Count)
 			{
 				const int32 Door = Special[BCAI::Hash(Resident.Seed, 200 + Try) % Special.Num()];
 				const double Squared = FVector::DistSquared2D(Doors[Door].Position, Doors[Home].Position);
-				if (Squared < BestSquared)
+				if (Squared < BestSquared && IsHere(Door))
 				{
 					BestSquared = Squared;
 					Best = Door;
@@ -288,11 +311,11 @@ void UBCCrowdSubsystem::Populate()
 		Total += Counts.Last();
 	}
 	const float Scale = Total > Settings.MaxPeople ? static_cast<float>(Settings.MaxPeople) / Total : 1.f;
-	// The small game has one town. Nobody can go to the others, and their four thousand people would still be worked out.
-	const FString OnlyTown = BCTestMap::IsTownGame(GetWorld()) ? GetWorld()->GetMapName() : FString();
+	const bool bSmall = BCTestMap::IsTownGame(GetWorld());
 	for (int32 Town = 0; Town < Towns.Num(); ++Town)
 	{
-		if (!OnlyTown.IsEmpty() && Town != Towns.Num() - 1 && !OnlyTown.Contains(Towns[Town].Id.ToString()))
+		// The small game has a few places of three towns. Nobody can go to the others, and their people would still be worked out.
+		if (bSmall && Town != Towns.Num() - 1 && !BCTestMap::IsPlaceHere(GetWorld(), Towns[Town].Id))
 		{
 			continue;
 		}

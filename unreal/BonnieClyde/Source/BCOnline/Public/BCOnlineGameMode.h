@@ -119,6 +119,8 @@ private:
 	/** Whoever has typed no name is called like the character. */
 	void NameByCast(FBCCrewPlace& Place);
 	FString MakeUniqueName(const FString& Wanted, const FString& Id) const;
+	/** The small game begins on the pavement of Main Street in Grapevine, across from the bank. Tests keep the start of the map. */
+	bool FindTownStart(FTransform& Out) const;
 	bool FindSafePlace(const AController* NewPlayer, FTransform& Out) const;
 	int32 FindPlace(const AController* Player) const;
 	int32 FindPlaceById(const FString& Id) const;

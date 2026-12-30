@@ -554,8 +554,9 @@ def lay_ground(plan, heights, spawn, slots):
 
 
 def net_below(plan, heights, spawn):
-    """A plain floor six metres under the lowest ground: whoever falls through a gap lands there and does not fall for ever."""
-    low = min(heights.at(tx + a, ty + b) for tx, ty in plan.tiles for a in (0, TILE) for b in (0, TILE)) - 600
+    """A plain floor twelve metres under the lowest ground: whoever falls through a gap lands there and does not fall for ever.
+    Not nearer, or BCGroundRescue takes it for the floor of a cellar."""
+    low = min(heights.at(tx + a, ty + b) for tx, ty in plan.tiles for a in range(0, TILE + 1, 16) for b in range(0, TILE + 1, 16)) - 1200
     x, y = [ORIGIN + (min(t[k] for t in plan.tiles) + max(t[k] for t in plan.tiles) + TILE) * 50 for k in (0, 1)]
     actor = spawn(unreal.StaticMeshActor, 'Floor_below', (x, y, low - 50))
     actor.static_mesh_component.set_static_mesh(unreal.load_asset('/Engine/BasicShapes/Cube'))

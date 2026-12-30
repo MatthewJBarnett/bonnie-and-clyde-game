@@ -391,7 +391,7 @@ All calculated from the files, not seen in the engine.
 **Local, in this order, without a pause between the numbers:**
 1. Finish what runs: art, people, town. Push the pictures of Grapevine at once: street at noon, at sunset and at night, bank inside, car close, a crowd.
 2. The app: `Scripts/package_mac.sh`. Start it once by yourself, take a picture of the title and one in the game, keep the app where the brothers find it, and write here where that is and how large it is.
-3. Compile the newest `main`, step `environment`, `ai` and what else changed; then the pictures again, plus: noon inside a dust storm, a moonless road, heavy rain, a car full of bullet holes, a driver from the side, Bonnie, Blanche, Ma Barker and St. Clair close from the side.
+3. Compile the newest `main` (read a second time, five faults mended; not compiled), steps `environment`, `slice` (new floor, new start on Main Street), `ai` and what else changed; then the pictures again, plus: noon inside a dust storm, a moonless road, heavy rain, a car full of bullet holes, a driver from the side, Bonnie, Blanche, Ma Barker and St. Clair close from the side.
 4. `Scripts/world.sh everything`: the whole map. It takes long and nobody needs the computer now. Then pictures of Dallas, West Dallas, Joplin, Gibsland and Boise City at eye level.
 5. The bank tests again in a window (`Alone`, `TwoPlayers`, `Cell`), then `Scripts/test_story.sh`, `Scripts/perf_passes.sh`, `Scripts/soak.sh 30`, and the app again with the whole map.
 Push two lines and the pictures after every number, also when something fails; then we can mend it here while you go on.

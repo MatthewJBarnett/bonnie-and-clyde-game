@@ -82,6 +82,13 @@ def join_keyed(name, objs):
     return o
 
 def limit_weights(o, n=8):
+    lone = [v.index for v in o.data.vertices if sum(g.weight for g in v.groups) < .01]  # a vertex that hangs on no bone makes the exporter add one of its own, and then the mesh refuses the shared skeleton
+    if lone:
+        from mathutils.kdtree import KDTree
+        ok = [v for v in o.data.vertices if sum(g.weight for g in v.groups) >= .01]; k = KDTree(len(ok)); [k.insert(v.co, i) for i, v in enumerate(ok)]; k.balance(); names = {g.index: g for g in o.vertex_groups}
+        for i in lone:
+            for g in [(q.group, q.weight) for q in ok[k.find(o.data.vertices[i].co)[1]].groups]: names[g[0]].add([i], g[1], 'REPLACE')
+        print(o.name, len(lone), 'vertices without a bone, given their neighbour\'s')
     kit.select([o]); bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=n); bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
 
 def export(who, p, parts, hats, scale=1.):

@@ -526,7 +526,7 @@ void UBCPeopleSubsystem::Tidy()
 			Nearest = FMath::Min(Nearest, FVector::Dist(Player.Position, Person->GetActorLocation()));
 		}
 		// Far from everybody, movement may be coarser.
-		Person->GetCharacterMovement()->SetComponentTickInterval(Nearest > 9000.0 ? 0.1f : Nearest > 4500.0 ? 0.033f : 0.f);
+		Person->SetPlayerDistance(Nearest);
 
 		const EBCCondition Condition = Person->GetCondition();
 		if (Condition == EBCCondition::Dead)

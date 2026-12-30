@@ -3,6 +3,7 @@
 #include "Async/Async.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
+#include "BCGroundRescue.h"
 #include "BCLog.h"
 #include "BCOnlineLink.h"
 #include "BCOnlineSettings.h"
@@ -10,6 +11,7 @@
 #include "BCOnlineSubsystem.h"
 #include "BCTestMap.h"
 #include "Components/CapsuleComponent.h"
+#include "Dom/JsonObject.h"
 #include "Engine/HitResult.h"
 #include "Engine/NetConnection.h"
 #include "Engine/NetDriver.h"
@@ -154,8 +156,10 @@ void ABCOnlineGameMode::StartPlay()
 		{
 			FBCCrewPlace& Place = Places.AddDefaulted_GetRef();
 			Place.Id = Id;
-			Place.Name = MakeUniqueName(Saved.Name, Id);
 			Place.CastId = Saved.CastId;
+			Place.bNamed = Saved.bNamed;
+			Place.Name = Saved.bNamed ? MakeUniqueName(Saved.Name, Id) : FString();
+			NameByCast(Place);
 			Place.Save = Saved;
 			Place.PlayerId = GameSession ? GameSession->GetNextPlayerID() : 1000 + Places.Num();
 			Place.bFromFile = true;
@@ -398,10 +402,8 @@ FString ABCOnlineGameMode::InitNewPlayer(APlayerController* NewPlayerController,
 	Place.CloseAt = 0.0;
 
 	FString Wanted = BCOnline::DecodeName(UGameplayStatics::ParseOption(Options, TEXT("BCName")));
-	if (Wanted.IsEmpty())
-	{
-		Wanted = BCOnline::CleanName(State->GetPlayerName());
-	}
+	// Never the name the engine brings along: that is the one of the computer.
+	const bool bTyped = !Wanted.IsEmpty();
 
 	bool bHasSave = bReturning;
 	if (bReturning)
@@ -410,14 +412,17 @@ FString ABCOnlineGameMode::InitNewPlayer(APlayerController* NewPlayerController,
 		State->SetPlayerId(Place.PlayerId);
 		// The character module finds waiting characters by name when there is no account.
 		Wanted = Place.Name;
+		Place.bNamed |= bTyped && Place.Name == BCOnline::DecodeName(UGameplayStatics::ParseOption(Options, TEXT("BCName")));
 	}
 	else if (BCSave::ReadPlayer(Game, Id, Place.Save))
 	{
 		bHasSave = true;
 		Place.bFromFile = true;
 	}
+	Place.bNamed = bReturning ? Place.bNamed : bTyped;
 	Place.Name = MakeUniqueName(Wanted, Id);
 	Place.Save.Name = Place.Name;
+	Place.Save.bNamed = Place.bNamed;
 	ChangeName(NewPlayerController, Place.Name, false);
 
 	if (bHasSave)
@@ -431,7 +436,53 @@ FString ABCOnlineGameMode::InitNewPlayer(APlayerController* NewPlayerController,
 		Place.RestoreSince = Now();
 	}
 	Place.CastId = State->CastId;
+	NameByCast(Place);
 	return Error;
+}
+
+void ABCOnlineGameMode::NameByCast(FBCCrewPlace& Place)
+{
+	const APlayerController* Player = Place.Player.Get();
+	const ABCPlayerState* State = Player ? Player->GetPlayerState<ABCPlayerState>() : nullptr;
+	const FName CastId = State && !State->CastId.IsNone() ? State->CastId : Place.CastId;
+	UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
+	const TSharedPtr<FJsonObject> Entry = Data && !CastId.IsNone() && !Place.bNamed ? Data->FindEntry(TEXT("cast"), CastId) : nullptr;
+	FString Words;
+	if (!Entry.IsValid() || !Entry->TryGetStringField(TEXT("name"), Words))
+	{
+		return;
+	}
+	const FString Name = MakeUniqueName(BCOnline::CleanName(Words), Place.Id);
+	if (Name != Place.Name)
+	{
+		Place.Name = Name;
+		Place.Save.Name = Name;
+		if (APlayerController* Known = Place.Player.Get())
+		{
+			ChangeName(Known, Name, false);
+		}
+	}
+}
+
+void ABCOnlineGameMode::WatchGround(FBCCrewPlace& Place)
+{
+	const APlayerController* Player = Place.Player.Get();
+	APawn* Person = Player ? BCSave::GetPerson(Player->PlayerState) : nullptr;
+	IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person);
+	if (!Body || Body->GetSeat().Vehicle || Person->GetAttachParentActor() || !BCGroundRescue::IsLost(GetWorld(), Person->GetActorLocation()))
+	{
+		Place.LostFor = 0;
+		return;
+	}
+	FTransform Road;
+	if (++Place.LostFor < 2 || !BCGroundRescue::FindRoad(GetWorld(), Person->GetActorLocation(), Road))
+	{
+		return;
+	}
+	Place.LostFor = 0;
+	const FVector From = Person->GetActorLocation();
+	Body->TeleportCharacter(Road.GetLocation() + FVector(0.0, 0.0, 100.0), Road.Rotator());
+	UE_LOG(LogBC, Warning, TEXT("Fell through the ground: %s at %s, put back on the road at %s."), *Place.CastId.ToString(), *From.ToCompactString(), *Road.GetLocation().ToCompactString());
 }
 
 void ABCOnlineGameMode::PostLogin(APlayerController* NewPlayer)
@@ -454,6 +505,10 @@ void ABCOnlineGameMode::PostLogin(APlayerController* NewPlayer)
 		}
 	}
 	Super::PostLogin(NewPlayer);
+	if (const int32 Mine = FindPlace(NewPlayer); Mine != INDEX_NONE)
+	{
+		NameByCast(Places[Mine]);
+	}
 	if (bStarted)
 	{
 		PublishCrew();
@@ -762,6 +817,7 @@ void ABCOnlineGameMode::StoreRecord(FBCCrewPlace& Place)
 	BCSave::CapturePlayer(State, Person, Place.Save);
 	Place.Save.CastId = Place.CastId;
 	Place.Save.Name = Place.Name;
+	Place.Save.bNamed = Place.bNamed;
 }
 
 void ABCOnlineGameMode::Detach(FBCCrewPlace& Place)
@@ -972,6 +1028,11 @@ void ABCOnlineGameMode::Watch()
 	}
 	for (FBCCrewPlace& Place : Places)
 	{
+		if (!Place.bAway)
+		{
+			NameByCast(Place);
+			WatchGround(Place);
+		}
 		if (Place.bRestore && !Place.bAway)
 		{
 			Restore(Place, Time);

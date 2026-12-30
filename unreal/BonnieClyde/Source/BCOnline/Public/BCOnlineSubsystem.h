@@ -46,7 +46,8 @@ public:
 	virtual FString GetCode() const override;
 	virtual void CopyInvite() override;
 	virtual bool OpenInviteWindow() override;
-	virtual FString GetPlayerName() const override { return Profile.Name; }
+	/** The name that was typed, else the one of the character, else nothing. */
+	virtual FString GetPlayerName() const override;
 	virtual void SetPlayerName(const FString& Name) override;
 	virtual void ChooseCast(FName CastId) override;
 	virtual bool IsCastTaken(FName CastId) const override;

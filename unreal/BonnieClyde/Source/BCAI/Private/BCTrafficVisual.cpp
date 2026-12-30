@@ -30,6 +30,7 @@ ABCTrafficVisual::ABCTrafficVisual()
 	Solid->SetCollisionProfileName(BCCollision::VehicleBody);
 	Solid->SetSimulatePhysics(false);
 	Solid->SetCanEverAffectNavigation(false);
+	Solid->SetGenerateOverlapEvents(false);
 
 	Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
 	Body->SetupAttachment(Solid);
@@ -261,8 +262,18 @@ void ABCTrafficVisual::Move(const FBCCarView& View, float DeltaTime, double Dist
 		return;
 	}
 
+	// Beyond 120 m every second frame will do.
+	Owed += DeltaTime;
+	if (!bFirst && DistanceToEye > 12000.0 && ((GFrameCounter + static_cast<uint64>(View.Key)) & 1) != 0)
+	{
+		return;
+	}
+	DeltaTime = Owed;
+	Owed = 0.f;
+
 	// Corrections from the server arrive as small steps. Keep the difference and let it melt away.
 	const FVector Place = Target.GetLocation();
+	bool bStill = !bFirst && View.Speed <= 0.f && LastSpeed <= 0.f && FVector::DistSquared(LastTarget, Place) < 0.01 && Offset.SizeSquared() < 0.05 && FMath::Abs(Pitch) < 0.02f;
 	if (bFirst)
 	{
 		Offset = FVector::ZeroVector;
@@ -314,12 +325,17 @@ void ABCTrafficVisual::Move(const FBCCarView& View, float DeltaTime, double Dist
 	const double Slope = FMath::RadiansToDegrees(FMath::Atan2(GroundShown[0] - GroundShown[1], FMath::Max(Axle * 2.0, 1.0)));
 	const FQuat Wanted = Target.GetRotation() * FQuat(FRotator(Slope, 0.0, 0.0));
 	const FQuat Rotation = bFirst ? Wanted : FMath::QInterpTo(GetActorQuat(), Wanted, DeltaTime, 9.f);
-	SetActorLocationAndRotation(Place + Offset + FVector(0.0, 0.0, Half.Z + Rise), Rotation, false, nullptr, bFirst ? ETeleportType::TeleportPhysics : ETeleportType::None);
-	if (!bStandIn)
+	// Somebody who waits at a corner does not have to be put there again in every frame, with all the parts.
+	bStill &= FMath::Abs(GroundShown[0] - GroundFound[0]) < 0.2 && FMath::Abs(GroundShown[1] - GroundFound[1]) < 0.2 && GetActorQuat().Equals(Wanted, 0.0005);
+	if (!bStill)
+	{
+		SetActorLocationAndRotation(Place + Offset + FVector(0.0, 0.0, Half.Z + Rise), Rotation, false, nullptr, bFirst ? ETeleportType::TeleportPhysics : ETeleportType::None);
+	}
+	if (!bStandIn && !bStill)
 	{
 		Body->SetRelativeRotation(FRotator(Pitch + FMath::Sin(Bounce * 2.3f) * 0.25f * Shake, 0.0, FMath::Sin(Bounce * 1.7f + 1.f) * 0.45f * Shake));
 	}
-	if (DistanceToEye < 12000.0)
+	if (DistanceToEye < 12000.0 && !bStill)
 	{
 		WheelTurn = FMath::Fmod(WheelTurn - FMath::RadiansToDegrees(View.Speed * DeltaTime / WheelRadius), 360.f);
 		for (const TObjectPtr<UStaticMeshComponent>& Wheel : Wheels)

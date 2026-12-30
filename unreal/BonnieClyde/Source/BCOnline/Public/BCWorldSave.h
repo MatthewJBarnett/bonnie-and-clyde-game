@@ -18,6 +18,8 @@ struct FBCPlayerSave
 	GENERATED_BODY()
 
 	UPROPERTY() FString Name;
+	/** Typed by the player. Not set in older saves: their names may be those of computers and are not shown. */
+	UPROPERTY() bool bNamed = false;
 	UPROPERTY() FName CastId;
 	/** False until the player has had a character. */
 	UPROPERTY() bool bHasBody = false;

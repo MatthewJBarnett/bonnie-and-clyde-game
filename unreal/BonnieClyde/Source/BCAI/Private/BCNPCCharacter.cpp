@@ -53,6 +53,9 @@ ABCNPCCharacter::ABCNPCCharacter(const FObjectInitializer& ObjectInitializer)
 	GetMesh()->SetRelativeLocation(FVector(0.0, 0.0, -90.0));
 	GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
 	GetMesh()->bEnableUpdateRateOptimizations = true;
+	// Doors and guns on the ground feel the capsule. The body and its bones need not look for them as well.
+	GetMesh()->SetGenerateOverlapEvents(false);
+	GetMesh()->bUpdateOverlapsOnAnimationFinalize = false;
 
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
 	Movement->bOrientRotationToMovement = true;
@@ -63,12 +66,15 @@ ABCNPCCharacter::ABCNPCCharacter(const FObjectInitializer& ObjectInitializer)
 	Movement->SetWalkableFloorAngle(48.f);
 	Movement->GetNavAgentPropertiesRef().bCanCrouch = true;
 	Movement->MaxWalkSpeedCrouched = 150.f;
+	// Who stands still keeps the floor they have. It is looked for again with the first step, or when what they stand on goes away.
+	Movement->bAlwaysCheckFloor = false;
 	Movement->bUseRVOAvoidance = true;
 	Movement->AvoidanceConsiderationRadius = 220.f;
 
 	StandIn = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("StandIn"));
 	StandIn->SetupAttachment(GetCapsuleComponent());
 	StandIn->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	StandIn->SetGenerateOverlapEvents(false);
 	StandIn->SetRelativeScale3D(FVector(0.42, 0.42, 1.74));
 	StandIn->SetVisibility(false);
 
@@ -141,7 +147,12 @@ UBCBrainComponent* ABCNPCCharacter::GetBrain() const
 
 IBCCombatantInterface* ABCNPCCharacter::GetCombatant() const
 {
-	return IBCCombatantInterface::Get(this);
+	if (!CombatantObject.IsValid())
+	{
+		CombatantFound = IBCCombatantInterface::Get(this);
+		CombatantObject = Cast<UActorComponent>(CombatantFound);
+	}
+	return CombatantFound;
 }
 
 EBCCondition ABCNPCCharacter::GetCondition() const
@@ -591,6 +602,10 @@ void ABCNPCCharacter::Tick(float DeltaSeconds)
 	{
 		SetVehicle(nullptr, INDEX_NONE);
 	}
+	if (HasAuthority())
+	{
+		UpdateMoveRate();
+	}
 	if (GetNetMode() != NM_DedicatedServer)
 	{
 		if (bRagdoll && GetMesh()->IsSimulatingPhysics())
@@ -608,6 +623,35 @@ void ABCNPCCharacter::Tick(float DeltaSeconds)
 		{
 			UpdateAnimation(DeltaSeconds);
 		}
+	}
+}
+
+void ABCNPCCharacter::SetPlayerDistance(double Distance)
+{
+	MoveInterval = Distance > 9000.0 ? 0.1f : Distance > 4500.0 ? 0.033f : 0.f;
+	// A falling body is pulled along by a force in every frame.
+	SetActorTickInterval(bRagdoll ? 0.f : MoveInterval);
+	if (AController* Mind = GetController())
+	{
+		Mind->SetActorTickInterval(MoveInterval);
+	}
+	UpdateMoveRate();
+}
+
+void ABCNPCCharacter::UpdateMoveRate()
+{
+	UCharacterMovementComponent* Movement = GetCharacterMovement();
+	bool bStill = Movement->Velocity.SizeSquared() < 1.0 && Movement->GetCurrentAcceleration().IsNearlyZero() && !Movement->IsFalling() && !bAimPose;
+	if (bStill && Movement->bUseControllerDesiredRotation)
+	{
+		// Turning on the spot is work for the movement too.
+		bStill = FMath::Abs(FMath::FindDeltaAngleDegrees(GetActorRotation().Yaw, GetControlRotation().Yaw)) < 2.0;
+	}
+	// The first step comes a tenth of a second late at most; then every frame counts again.
+	const float Interval = bStill ? 0.1f : MoveInterval;
+	if (Movement->GetComponentTickInterval() != Interval)
+	{
+		Movement->SetComponentTickInterval(Interval);
 	}
 }
 

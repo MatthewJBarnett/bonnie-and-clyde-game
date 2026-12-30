@@ -301,5 +301,28 @@ In the text: frame times, share slower than 30 a second, memory, long frames, wh
 
 Causes of frames over 100 ms: *garbage collection* is measured; *waiting for a file* names the first file; *graphics chip* is measured; *map piece added* and *many new actors* happened in that frame, which is a strong hint and no proof; *unknown* is usually a shader seen for the first time: compare with a second run. The file is written after each place, so a crash leaves all but the last one, and the script adds the end of the log.
 
+## 12. The processor in a quiet town, 30 December 2026, 23:00 UTC
+Measured on round eleven code with 87 townspeople, 2560x1440: noon 37.0 ms (chip 17.5), sunset 35.0 (18.7), bank 25.0 (21.8), crowd 29.7 (19.3). What the processor does in that time has still not been measured part by part, so what follows is read from the code, and the milliseconds are estimates for 40 people and 15 cars. Round thirteen brings the changes of section 9; these come on top.
+
+| Every frame before | Now | Saves, estimate |
+|---|---|---|
+| Character movement of everybody, with a look for the floor even for those who stand | who stands: 10 times a second, floor only with a step. On the move: as before | 1.5 to 3 ms |
+| Bones of everybody within 60 m, seen or not, although only guests need that | playing alone: only who is on the screen, and the crew | 1 to 2 |
+| Weapons and wounds of people with empty hands | 10 times a second until something happens | 0.5 to 1 |
+| Thinking component, thinking tree, controller, clips | calm people who do not walk with the crowd 10 times a second; beyond 45 m 30, beyond 90 m 10 | 0.5 to 1 |
+| Finding the combat component again for each question about somebody's condition | found once | 0.2 to 0.5 |
+| Real parked cars, forty parts each | 10 times a second after 4 s of rest; a door or a hit brings the full rate back at once | 1 to 2 |
+| Drawn traffic: seven parts placed anew | not while the car stands; beyond 120 m every second frame | 0.3 to 0.6 |
+| Bodies and bones looking for things they touch | only the capsule does | 0.2 to 0.5 |
+| Up to 4,000 people of the other towns, in the small game of Grapevine too | only Grapevine and the countryside | 0.3 to 0.6 |
+
+**Together 5 to 11 ms (estimate).** 16 ms is possible but not proved. Not touched: the animation budget allocator (it wants a component class of its own for every body; update rates by size are on already), the interface, weather, minds and law (on timers or small).
+
+**What could still be large**, to be seen in `perf_passes.sh`: the thread that prepares the picture (bodies that are not Nanite, their shadows), and the sun. It turns in every frame, 0.25 degrees a second, so all its shadows are drawn anew in every frame. The line "the clock runs, the sun moves" tells what that costs.
+
+**Rays, memory.** The pool was the engine's 400 MB. Now 600 MB up to 18 GB of memory, 1,200 up to 36, 2,048 above; it is a limit, not a reservation. `import bc.ray_memory as r; r.run(dry=True)` lists the 40 largest shapes, `r.run()` takes things under 45 cm out for good (not weapons, hats, people, vehicles). After that "always resident" should fall below 228 MB; by how much is not known.
+
+**Warnings on the screen** are off in the game (`DisableAllScreenMessages`); `-BCWarnings` shows them. What the engine offers as a list goes into the log 20 s after a map has opened (`Engine: ...`). Whether the two about ray tracing are in that list has to be seen.
+
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.

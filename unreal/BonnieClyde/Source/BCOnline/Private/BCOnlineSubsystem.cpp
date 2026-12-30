@@ -274,12 +274,27 @@ void UBCOnlineSubsystem::LoadProfile()
 		FJsonObjectConverter::JsonObjectStringToUStruct(Json, &Profile, 0, 0);
 	}
 	Profile.Name = BCOnline::CleanName(Profile.Name);
-	if (Profile.Name.IsEmpty())
+	if (Profile.Name.Len() == 9 && Profile.Name.StartsWith(TEXT("Outlaw ")) && Profile.Name.Right(2).IsNumeric())
 	{
-		// Not the name of the computer's user: that is nobody's business.
-		Profile.Name = FString::Printf(TEXT("Outlaw %d"), FMath::RandRange(10, 99));
-		SaveProfile();
+		// Made up by an earlier version. Empty means that nobody has typed one: then the character lends its name, never the computer.
+		Profile.Name.Reset();
 	}
+}
+
+FString UBCOnlineSubsystem::GetPlayerName() const
+{
+	if (!Profile.Name.IsEmpty())
+	{
+		return Profile.Name;
+	}
+	const UWorld* World = GetWorld();
+	const APlayerController* Player = World ? World->GetFirstPlayerController() : nullptr;
+	const ABCPlayerState* State = Player ? Player->GetPlayerState<ABCPlayerState>() : nullptr;
+	const FName CastId = State && !State->CastId.IsNone() ? State->CastId : Profile.WantedCast;
+	UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
+	const TSharedPtr<FJsonObject> Entry = Data && !CastId.IsNone() ? Data->FindEntry(TEXT("cast"), CastId) : nullptr;
+	FString Name;
+	return Entry.IsValid() && Entry->TryGetStringField(TEXT("name"), Name) ? BCOnline::CleanName(Name) : FString();
 }
 
 void UBCOnlineSubsystem::SaveProfile() const
@@ -327,7 +342,7 @@ void UBCOnlineSubsystem::Forget()
 void UBCOnlineSubsystem::SetPlayerName(const FString& Name)
 {
 	const FString Clean = BCOnline::CleanName(Name);
-	if (!Clean.IsEmpty() && Clean != Profile.Name)
+	if (!Clean.IsEmpty() && Clean != GetPlayerName())
 	{
 		// Others see it from the next game on.
 		Profile.Name = Clean;
@@ -638,7 +653,7 @@ FBCFoundGame UBCOnlineSubsystem::DescribeMyGame(const FBCWorldSave& Save, EBCJoi
 	Game.GameId = Save.GameId;
 	Game.Code = Save.Code;
 	Game.Generation = Save.Generation;
-	Game.HostName = Profile.Name;
+	Game.HostName = GetPlayerName().IsEmpty() ? FString(TEXT("A friend")) : GetPlayerName();
 	Game.Version = BCOnline::GetVersion();
 	Game.Access = Access;
 	Game.Players = Players;
@@ -778,7 +793,11 @@ void UBCOnlineSubsystem::UseNetDriver(bool bUseInternet)
 
 FString UBCOnlineSubsystem::MakeOptions(const FString& Key) const
 {
-	FString Options = FString::Printf(TEXT("?BCVer=%s?BCName=%s"), *BCOnline::GetVersion(), *BCOnline::EncodeName(Profile.Name));
+	FString Options = FString::Printf(TEXT("?BCVer=%s"), *BCOnline::GetVersion());
+	if (!Profile.Name.IsEmpty())
+	{
+		Options += TEXT("?BCName=") + BCOnline::EncodeName(Profile.Name);
+	}
 	if (!Key.IsEmpty())
 	{
 		Options += TEXT("?BCKey=") + Key;

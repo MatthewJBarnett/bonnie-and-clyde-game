@@ -57,6 +57,8 @@ bool ABCNPCController::StartTree(const FString& TreeName)
 	Tree = NewObject<UStateTreeComponent>(this, TEXT("Tree"));
 	Tree->SetStartLogicAutomatically(false);
 	Tree->SetStateTree(Asset);
+	// Its tasks do nothing between two events, and nobody notices a tenth of a second.
+	Tree->SetComponentTickInterval(0.1f);
 	Tree->RegisterComponent();
 	Tree->StartLogic();
 	return Tree->IsRunning();

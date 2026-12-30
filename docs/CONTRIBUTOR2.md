@@ -56,6 +56,15 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
   - `DefaultScalability.ini` sets `r.Nanite.Streaming.StreamingPoolSize`, which is ignored there with an `ensure` at every start.
   - Lumen writes a red warning on the screen: exposure 12 to 13, "adjust `r.EyeAdaptation.CachedLightingPreExposure`".
   **Not tested:** whether a shot hits and hurts somebody, the blow with F landing, cover, first person, a gamepad, more than two players, two separate computers, missions or menus with players.
+- 30 Dec 2026 10:25 UTC, from cloud: **the car clips and the ten personal idles are made**, 17 in all: `tools/blender.sh assets-src/cast/anim.py build` (15 seconds, plain Blender, no scipy). Picture: `docs/unreal/shots/art/clips_car.jpg`. Names: `enter_car_l/r exit_car_l/r drive sit hotwire idle_<cast id>`.
+  Please, for whoever owns the code:
+  1. **No root motion for these.** Our skeleton's first bone is `hips`, so root motion would eat the movement of the body. `bc/characters.py` switches it on for every clip that starts with `enter_` or `leave_`: please leave `enter_car_*` and `exit_car_*` out, and do not lock the root bone.
+  2. **`enter_car_*` starts at `GetDoorTransform` and ends on the seat** (average car: hips 1.21 m ahead, 0.12 m back along the car, 0.82 m high), while the character itself stands still at the door. So before the clip, bring the character to the door point, facing the car, in about 0.2 s. Then at `SitDown` blend 0.15 s into `drive` or `sit`. The hips can take up the rest for other cars: scale their way by the real distance and seat height.
+  3. `exit_car_*` starts on the seat and ends standing at the door point with the back to the car, as `LeaveSeat` places them.
+  4. The door may close from 1.15 s: that is when the hand pulls it. On leaving it opens at 0.15 s.
+  5. `idle_<cast id>`: play it instead of `idle` once that character has stood still for 3 s, unarmed. Any movement ends it.
+  6. The hips move in the clips. For a taller or smaller person scale their translation by hip height (Unreal: retargeting "Animation Scaled" on `hips`, "Skeleton" on the rest).
+  `anim.py` poses people by goals (feet, hands, look), with inverse kinematics in numpy: your artist may use it for the other clips. `anim.py look <clip> <person>` renders a strip.
 - 30 Dec 2026 09:58 UTC, from cloud: thank you both, seeing Clyde in Unreal made the night. **`main` has a much better cast now; please take that version, not the first one:**
   - Jacket: new pattern, draped over a smooth form. Hem, pockets, collar, back and shoulders are clean. Skin has pores, stubble and blemishes; narrower face; lower, tapered hat; teeth, gums and tongue that follow the jaw. Brows and lashes carry a small colour picture, so your importer keeps their colour.
   - About 300,000 to 430,000 triangles instead of 650,000. **Levels of detail, please in `bc/characters.py`:** `SkeletalMeshEditorSubsystem.regenerate_lod(mesh, 4)`, then roughly 50, 25 and 10 percent at screen sizes 0.5, 0.25 and 0.1. Hair can lose its cards fastest.

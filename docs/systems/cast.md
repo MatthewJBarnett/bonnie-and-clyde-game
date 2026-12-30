@@ -33,6 +33,7 @@ Made by script in `assets-src/cast`, on the shared body (`base.py`), in Blender.
 | `cast.py` | Puts a person together; clothes and colours of each are in `dressed` |
 | `figure.py` | Heads: skin, eyes, lashes, brows, hair, the nine expressions |
 | `tailor.py`, `wardrobe.py` | Clothes cut round the body and draped with cloth simulation; shoes, hats, glasses, fur |
+| `anim.py` | Clips made from goals with inverse kinematics: getting in and out of cars, driving, hot-wiring, ten personal idles. `anim.py build`, `anim.py look <clip> <id>` |
 | `finish.py` | UVs, baked textures, skeleton, export. `check.py` looks at the result |
 
 | Id | Outfit | Hat |

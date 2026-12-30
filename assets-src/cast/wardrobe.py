@@ -296,7 +296,7 @@ def low_hull(f):
     if not hasattr(f, 'hull2'): f.hull2 = T.Hull(f.co[f.arm < .35], .02, 1.50, 149, 96)
     return f.hull2
 
-def leg_weights(w, V, waist, spread=.11, follow=.80):
+def leg_weights(w, V, waist, spread=.11, follow=.90):
     """a skirt: hips at the top, then more and more of the nearer leg, evenly from side to side"""
     hip = w.B['upper_leg_l'][1][2]; knee = w.B['lower_leg_l'][1][2]; z = V[:, 2]; leg = follow * ss(hip + .05, hip - .22, z); side = ss(-spread, spread, V[:, 0]); low = leg * .45 * ss(knee + .06, knee - .16, z); W = {'hips': (1 - leg) * ss(waist + .05, waist - .02, z), 'spine': (1 - leg) * (1 - ss(waist + .05, waist - .02, z))}
     for s, k in (('l', side), ('r', 1 - side)): W['upper_leg_' + s] = (leg - low) * k; W['lower_leg_' + s] = low * k
@@ -317,7 +317,7 @@ def belt_(w, mat, name, z, ring, G=None, h=.030):
     for d, g in ((-.5, .0002), (-.48, .0032), (.48, .0032), (.5, .0002)): rows.append(np.stack([np.sin(th) * (r + g), c - np.cos(th) * (r + g), np.full(n, z + d * h)], 1))
     V, F = grid(np.stack(rows), False, True); o = [part('bl', w, V, F, mat, weights={'hips': np.full(len(V), .5), 'spine': np.full(len(V), .5)})]; i = np.abs(th).argmin(); P = rows[1][i] * .5 + rows[2][i] * .5 + A([0, -.002, 0]); q = A([[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]]) * A([.019, h * .62]); V, F = tube(np.stack([P[0] + q[:, 0], np.full(6, P[1]), P[2] + q[:, 1]], 1), .0021, 6); o.append(part('bk', w, V, F, kit.material('metal_buckle', (.55, .45, .28), .3, 1.), weights={'hips': np.full(len(V), .5), 'spine': np.full(len(V), .5)})); return join('outfit_%s_belt' % name, o)
 
-def stockings(w, mat, name, top=.75, ease=.0008):
+def stockings(w, mat, name, top=.53, ease=.0008):
     f = w.form; ids, F = T.pick(f, (f.co[:, 2] < top) & (f.arm < .2)); V, F = T.sub(f.co[ids] + f.N[ids] * (ease - .0015), F, 1); V, F = clip(V, F, V[:, 2] - .062); return part('outfit_%s_stockings' % name, w, V, F, mat)
 
 def boots(w, mat, sole, name, top=.385):

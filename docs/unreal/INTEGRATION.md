@@ -358,5 +358,7 @@ int32 Step(const FPiece& Piece) const   // 0 whole, 1 hurt, 2 ruined
 - [ ] Build computer: run `bc/ai.py` again. `wagon` left the motor traffic, and the old population asset still has it.
 - [ ] Contributor 2: proposal for `BC.Sandbox.Cars` in `vehicles.md`. Please look at the seats of `bus` and `wagon`: they come from the sockets of the models.
 - [ ] Vehicle art: `plymouth` in `cars_specs.py` has its bench at .25, 15 cm nearer to the wheel than its sister the Ford sedan (.44). Move it to about .40, then set `Front` in `BCVehicleFit.inl` from -45.5 (between the two) to -50.5.
-- [ ] BCCharacter: `drive_high` for `mack_ac` and the tractor once the clip is there. The driver of `wagon` (hip at 174 cm, no steering wheel) wants a clip with reins.
-- [ ] BCAI: traffic takes the origin of a car for its middle. The bus reaches 237 cm forward and 576 back, so its box in traffic sits 170 cm too far forward.
+- [x] `drive_high` is played for drivers whose hips are 112 cm or more above the ground (`BCHighSeat`: `mack_ac`, tractor, `wagon`); not compiled. Import the clip from `art-clips`, then run `characters` and `bc/ai.py`.
+- [ ] The driver of `wagon` (hip at 174 cm, no steering wheel) wants a clip with reins.
+- [x] BCAI: the bus in traffic had its box 170 cm too far forward. `FBCTrafficModel::Base` now holds the middle of each car; `bc/ai.py` fills it from the model.
+- [x] BCAI: traffic sees real vehicles in their true length, width and heading (`IBCAIVehicle::GetFootprint`) and goes round a standing one when the other lane is free: an empty car at once, a player at the wheel after 5 s, a computer after 12 s, one across the road after 25 s, never where a road is closed. To test: a car left at the kerb and in the lane, a bus, a truck across, a roadblock.

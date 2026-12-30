@@ -13,7 +13,8 @@ Status is one of: not started, in progress (name the branch), on main.
 | People and vehicles: characters, player, vehicles, traffic, npc, physics | `src/systems/<id>` | Matthew | not on main yet |
 | Action: combat, law, economy, missions, encounters | `src/systems/<id>` | Matthew | not on main yet |
 | Presentation: audio, media, hud, profile | `src/systems/<id>` | Matthew | not on main yet |
-| **Multiplayer** (two players today; next: up to 6 people at once on one server) | `src/systems/multiplayer` `docs/systems/multiplayer.md` | Contributor 2 | first version on main; vehicles, people, law, combat, missions still to share |
+| **Co-op, up to six players** | `src/systems/multiplayer` `docs/systems/multiplayer.md` | Contributor 2 | two-player version on main; growing to six |
+| **Playable cast**: models, movement and play styles of the ten characters players can choose | `src/systems/cast` `public/assets/cast` `docs/systems/cast.md` | Contributor 2 | in progress: `contributor2/cast` |
 | Minigames | `src/systems/minigames` | Contributor 2 | not started |
 | Wildlife, horses, hunting, fishing spots | `src/systems/wildlife` | Contributor 2 | not started |
 | Main story | `src/content/missions/story_*.js` | Matthew | not on main yet |
@@ -33,3 +34,8 @@ Status is one of: not started, in progress (name the branch), on main.
   models (people, vehicles, animals, buildings) between them, so each model has one owner.
 - **Co-op needs small hooks in Matthew's systems**, which are cheapest to add while those systems are being written. They are listed in
   `docs/systems/multiplayer.md`.
+- **Co-op is now planned for six players choosing from ten characters**: Clyde, Bonnie, Blanche, Buck, John Dillinger, Pretty Boy Floyd,
+  Baby Face Nelson, Machine Gun Kelly, Ma Barker, Stephanie St. Clair. So `player` should not assume exactly one partner.
+- **The playable cast touches Matthew's `characters` and `player`.** To avoid building people twice: `cast` provides rigs with the same contract as
+  `characters.create`, for these ten only. Matthew keeps townsfolk, lawmen and the player system, and can take the four presets both lists
+  share (clyde, bonnie, buck, blanche) from `cast`.

@@ -13,8 +13,13 @@ def ids():
     for p in story.PRESETS:
         if p == 'hamer': continue
         o += [p] + [f'{p}_{i}' for i in range(2, VARIANTS.get(p, 2) + 1)]
-    return o + list(story.records())
+    first = [*story.GANG, 'hamer', 'emma_parker', 'cumie_barrow']; return first + o + [r for r in _by_use() if r not in first]
+def _by_use():
+    """residents, those the missions need most first"""
+    import glob, re; t = ' '.join(open(f, encoding='utf8').read() for f in glob.glob(os.path.join(ROOT, 'src', 'content', 'missions', '*.js'))); return sorted(story.records(), key=lambda r: -len(re.findall(r'\b' + r + r'\b', t)))
 def describe(i):
+    if i in story.GANG: return story.gang(i)
+    if i == 'hamer': D = story.resident('frank_hamer'); D['id'] = i; return D
     if i in story.records(): return story.resident(i)
     p = i.rsplit('_', 1)[0] if i.rsplit('_', 1)[-1].isdigit() else i; return story.describe(i, p)
 LEVELS = [dict(body=.85, head=.80, eye=.6, teeth=.42, gum=.5, tongue=.5, lash=.55, brow=.6, cloth=.50, shoes=.55, hat=.6, hair=.72, other=.7), dict(body=.30, head=.26, eye=.22, teeth=.10, gum=.2, tongue=.2, lash=.18, brow=.22, cloth=.17, shoes=.16, hat=.25, hair=.26, other=.25), dict(body=.10, head=.075, eye=.08, teeth=0, gum=0, tongue=0, lash=0, brow=.0, cloth=.045, shoes=.05, hat=.09, hair=.085, other=0)]

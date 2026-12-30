@@ -18,7 +18,9 @@
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCMindInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
+#include "Interfaces/BCRippleInterface.h"
 
 namespace
 {
@@ -290,15 +292,32 @@ void UBCLifeSubsystem::WriteDown(FBCLifeFact& Fact)
 		Made.Dead = Old ? Old->Dead : TArray<FString>();
 		const FBCResidentData* Somebody = Data().Find(Fact.Public.Victim);
 		const TArray<FBCLegendBook::FDead>& Names = LegendState()->GetBook().GetDead();
+		const auto IsTaken = [this, &Made](const FString& Candidate)
+		{
+			return Made.Dead.Contains(Candidate) || Record()->GetDeeds().ContainsByPredicate([&Candidate](const FBCDeedRecord& Other) { return Other.Dead.Contains(Candidate); });
+		};
+		IBCRippleInterface* Ripples = IBCRippleInterface::Get(this);
 		while (Made.Dead.Num() < FMath::Max(1, Fact.Public.Amount))
 		{
 			const FBCResidentState* Who = Somebody ? Find(Fact.Public.Victim) : nullptr;
 			FString Name = Made.Dead.IsEmpty() && Who ? NameOf(*Who) : FString();
+			if (Name.IsEmpty() && !FallenName.IsEmpty())
+			{
+				// People knew them already.
+				Name = FallenName;
+				FallenName.Reset();
+			}
+			// A stranger may have a family here, who then grieve, and come: one name in the record, in the papers and at the graveside. Officers are somebody else's.
+			FString Family;
+			FString Work;
+			if (Name.IsEmpty() && Deed == EBCDeed::Murder && Ripples && Ripples->NameVictim(Fact.Position, Family, Work) && !IsTaken(Family))
+			{
+				Name = Family;
+			}
 			for (int32 Try = 0; Name.IsEmpty() && Try < Names.Num(); ++Try)
 			{
 				const FString& Candidate = Names[(BCLife::Hash(static_cast<uint32>(Made.Id), 1934) + static_cast<uint32>(Made.Dead.Num() + Try)) % static_cast<uint32>(Names.Num())].Name;
-				const bool bTaken = Made.Dead.Contains(Candidate) || Record()->GetDeeds().ContainsByPredicate([&Candidate](const FBCDeedRecord& Other) { return Other.Dead.Contains(Candidate); });
-				Name = bTaken && Try < Names.Num() - 1 ? FString() : Candidate;
+				Name = IsTaken(Candidate) && Try < Names.Num() - 1 ? FString() : Candidate;
 			}
 			Made.Dead.Add(Name.IsEmpty() ? FString(TEXT("a man whose papers were gone")) : Name);
 		}
@@ -1170,7 +1189,11 @@ void UBCLifeSubsystem::OnDeath(const FBCEvent& Event)
 		{
 			Doers.Add(Doer);
 		}
+		FBCMindView Mind;
+		const IBCMindInterface* Minds = Resident || !Somebody || Somebody->GetPersonId().IsNone() ? nullptr : IBCMindInterface::Get(this);
+		FallenName = Minds && Minds->GetMind(Somebody->GetPersonId(), Mind) ? Mind.Name : FString();
 		AddFact(Badge && Badge->IsLawman() ? EBCDeed::OfficerKilled : EBCDeed::Murder, Doers, !(Player && Player->bMasked), NearestPlace(Position, 6000.f), Resident ? Resident->Data->Id : NAME_None, Position, 1, Resident ? 1.6f : 1.f, true);
+		FallenName.Reset();
 	}
 	if (Resident)
 	{

@@ -31,7 +31,7 @@ brek_hear|brekko|dallas>stringtown_dance|WHAT DID YOU SAY?|I'm eating Brek-O.|A 
 percolator_eyes|percolator_pete|joplin>commerce_mine|PETE IS UP|Are you? Percolator Pete's Coffee|Two eyes, lit from behind at night, twelve feet apart|-
 contrition_bank|nice_and_clean|dallas>love_field|IT COMES OUT IN THE END|Contrition Soap|Two hands washing. Someone has leased the board directly facing the First Republic Bank's|-
 blizzard_white|wash_powder|boise_city>kansas_racetrack|WHITER THAN YOU STARTED|Blizzard Washing Powder|A white sheet on a line, one small dark cloud in the corner|[from=1933-05] (the cloud has been painted larger by a hand unknown) [from=1933-11] CLOSE ENOUGH
-bonny_scrape|sharpish|joplin>commerce_mine|A SCRAPE YOU'LL WALK AWAY FROM|Bonny Blade Razors|A chin, relieved|[from=1933-04-20] (someone has pencilled a cigar on the chin) [from=1934-04] A SCRAPE. [     ] BLADE RAZORS
+bonny_scrape|sharpish|joplin>commerce_mine|A SCRAPE YOU'LL WALK AWAY FROM|Bonny Blade Razors|A chin, relieved|[from=1933-04-20] (someone has pencilled a cigar on the chin) [from=1934-04] A SCRAPE. (name painted out) BLADE RAZORS
 overalls_steer|overalls|cattle_ranch>red_river_bridge|HE GOT AWAY. THE PANTS WON.|Bulldogger Overalls|An empty pair of overalls throwing a steer|-
 dapper_two|mr_dapper|dallas>west_dallas|ONE TO WEAR, ONE TO PAWN|Mr. Dapper's Two-Pants Suit|A man in half a suit entering a loan office with dignity|-
 splendide_was|hotel_splendide|dallas>huntsville_diner|YOU ARE ONLY 3 MILES FROM WHAT USED TO BE COMFORT|Hotel Splendide. Dallas. Lobby intact.|A doorman, holding a door that is the only thing standing|-

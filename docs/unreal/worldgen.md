@@ -2,7 +2,7 @@
 Written, not compiled. This page covers `Terrain* Road* Water* Foliage* World*`, `Content/Python/bc/world.py` and `tools/worldgen`. Buildings and interiors in the same module have their own pages.
 
 ## Data formats (depend on these)
-`tools/worldgen/gen.py` writes everything to `Content/Data/World/`. The same input always gives the same bytes. **All positions are Unreal centimetres** `[X north, Y east, Z up]`, all angles are Unreal yaw in degrees (0 = north, 90 = east), sizes in centimetres. Nothing here needs replicating: every machine loads the same files.
+`tools/worldgen/gen.py` writes everything to `Content/Data/World/`. The same input and library versions give the same bytes on one computer; between computers the files are copied, not made (`build-the-world.md`). **All positions are Unreal centimetres** `[X north, Y east, Z up]`, all angles are Unreal yaw in degrees (0 = north, 90 = east), sizes in centimetres. Nothing here needs replicating: every machine loads the same files.
 
 | File | Contents |
 |---|---|
@@ -69,6 +69,7 @@ Little endian: `"BCZ1"`, then int32 width, height, bytes per sample, filter, raw
 1. `geo.py`: everything drawn by hand: heights, rivers, lakes, mesas, streets, rail, tunnels, sizes of lots, extra links. Change the map here.
 2. `terrain.py`: stream-power erosion makes real drainage; 1.5 million rain drops cut rills and leave fans; loose slopes slide; wind builds dunes and scours round Boise City; limestone ledges, river beds with bars and cut banks, a benched quarry.
 3. `network.py`: roads find the cheapest way over the eroded land, join where they meet, never on a bridge; then one least-squares problem gives all roads a common, limited grade. Highways at most 7.5%, dirt 14%, rail 2.2%.
+   Afterwards `towns.level` levels the lots once more, because cutting the streets bends them.
 4. `towns.py`: named places first, at the coordinates of `locations.js` (a lot may move a few metres; missions should use the lot), then streets fill with lots, then a site every 100 to 170 m along country roads.
 5. `under.py` tunnels and portals, `cover.py` fields, fences, paint, plants, `export.py`.
 
@@ -79,7 +80,7 @@ Little endian: `"BCZ1"`, then int32 width, height, bytes per sample, filter, raw
 | `BCWorldMapSubsystem` | the public face, through `UBCWorldMapBase::Get(this)` in `BCCore/Public/Interfaces/BCWorldGenInterface.h` |
 | `BCFoliageManager`, `BCFoliageSet` | trees, bushes, rocks, crops, grass, litter; what was knocked down |
 | `BCWorldBuilder` and `BCTerrain/Road/Water*.cpp` | editor only: landscape, meshes, water |
-| `bc/world.py` | runs the steps, makes the materials, calls the others |
+| `bc/world.py` | stages, steps with a second way each, materials, calls the others; run by `Scripts/world.sh`, see `build-the-world.md` |
 
 **Ground.** One landscape, 5041 samples at 1 m, Z scale 50, Nanite, 100 tiles, never streamed out: it is small, and six players can be anywhere. Beyond it a Nanite mesh runs 39 km to the horizon.
 **Roads** are real geometry: crown, wheel ruts, washboard, potholes, a ragged edge that sinks into the shoulder, kerbs and slabs with joints. The wheels drive on the same triangles, to within 1 cm. Vertex colour: red wheel tracks, green where water stands, blue towards the edge, alpha grass between the ruts.
@@ -111,12 +112,14 @@ The code was type-checked and its geometry run against a small stand-in for the 
 - Exported from the Water module: `UWaterSplineComponent::K2_SynchronizeAndBroadcastDataChange`, `UWaterBodyRiverComponent::SetRiverWidthAtSplineInputKey`. If the river is twice as wide as its bed, the width is measured from the middle: drop the factor 2 in `BCWaterBuilder.cpp`.
 - `FMeshNaniteSettings::FallbackRelativeError` is in per cent of the mesh size. If cars float or sink by more than 1 cm, look here.
 - `UInstancedStaticMeshComponent::AddInstances` in world space before `RegisterComponent`; updating instances of a component with static mobility.
-- `ConfigurePartition` finds properties called `LoadingRange` inside the runtime hash.
+- `ConfigurePartition` and `ConfigureDistantModels` find `RuntimePartitions`, `MainLayer`, `LoadingRange`, `HLODSetups` with `Name`, `HLODLayers`, `PartitionLayer` by name inside the runtime hash.
+- `ForceLayersFullUpdate` of the landscape is called by name. `CheckGround` needs collision in the editor world.
+- Squares over cellar stairs: collision and Nanite go by the lower corner of a square, as in the hole layer of the tunnels.
 - `unreal.WorldPartitionBlueprintLibrary.get_actor_descs` returning a list.
 - Names of the parameters in `/Water/Materials/WaterSurface/Water_Material_River`.
 
 # Test plan
-1. `build_all.py`, open `BC_World`: no `world:` errors in the log. Play from the Barrow filling station; drive to Dallas, Joplin and Boise City without a gap, step or floating kerb; `stat unit` on the way.
+1. `Scripts/world.sh everything`, open `BC_World`: nothing left out in `world_report.txt`. Play from the Barrow filling station; drive to Dallas, Joplin and Boise City without a gap, step or floating kerb; `stat unit` on the way.
 2. Walk the storm drain from the river grille to the bank cellar, the mine from the adit to the quarry.
 3. Two clients, `Net PktLag=100`, `Net PktLoss=2`: one drives through brush at 60 km/h, the other sees the same plants fall the same way within half a second; no correction jolts for the driver.
 4. Six clients in six towns: the host's frame time; each stands on trees' roots, rocks and bridges without falling through.

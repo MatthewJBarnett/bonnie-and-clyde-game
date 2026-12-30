@@ -6,27 +6,33 @@
 #include "BCGameFramework.h"
 #include "BCLegend.h"
 #include "BCLegendPlayerComponent.h"
+#include "BCLegendPoster.h"
 #include "BCLegendStateComponent.h"
 #include "BCLifeSubsystem.h"
 #include "BCRecordComponent.h"
+#include "CollisionQueryParams.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
+#include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
 
 namespace
 {
 	const TCHAR* const DeskPrefix = TEXT("word_desk_");
+	const TCHAR* const BillPrefix = TEXT("word_bill_");
+	const FName PouchName(TEXT("word_pouch"));
 	const FName HamerNode(TEXT("hamer"));
 
 	/** In the order of EBCWordChannel, as in the texts. */
 	const TCHAR* ChannelText(EBCWordChannel Channel)
 	{
-		static const TCHAR* const Names[] = { TEXT("seen"), TEXT("call"), TEXT("phone"), TEXT("telegram"), TEXT("teletype"), TEXT("car"), TEXT("mail"), TEXT("paper"), TEXT("radio"), TEXT("talk"), TEXT("tip"), TEXT("hamer") };
-		return Names[FMath::Clamp(static_cast<int32>(Channel), 0, 11)];
+		static const TCHAR* const Names[] = { TEXT("seen"), TEXT("call"), TEXT("phone"), TEXT("telegram"), TEXT("teletype"), TEXT("car"), TEXT("mail"), TEXT("paper"), TEXT("radio"), TEXT("talk"), TEXT("tip"), TEXT("hamer"), TEXT("poster") };
+		return Names[FMath::Clamp(static_cast<int32>(Channel), 0, 12)];
 	}
 
 	bool IsWire(EBCWordChannel Channel)
@@ -893,17 +899,7 @@ void FBCWord::Overheard(const FSent& Sent)
 			continue;
 		}
 		FString Text = FString::Printf(TEXT("%s to %s: "), *From->Name, *To->Name);
-		if (Note->Names.IsEmpty())
-		{
-			Text += TEXT("no names. ");
-		}
-		for (const FName Name : Note->Names)
-		{
-			Text += BCLife::CastName(&Life, Name) + TEXT(". ");
-		}
-		const FString Place = BCLife::PlaceName(&Life, Note->Place);
-		Text += Place.IsEmpty() ? FString() : Place + TEXT(". ");
-		Text += Note->Look.Plate.IsNone() ? FString(TEXT("No plate.")) : TEXT("Plate ") + Note->Look.Plate.ToString() + TEXT(".");
+		Text += Gist(*Note);
 		Life.TellPlayer(*Player, Text, Note->Truth.Contains(Player->CastId));
 	}
 }
@@ -914,6 +910,18 @@ void FBCWord::StepCouriers()
 	if (!Minds)
 	{
 		return;
+	}
+	for (auto It = Pouches.CreateIterator(); It; ++It)
+	{
+		const TWeakObjectPtr<APawn> Car = It.Key();
+		if (!Car.IsValid() || !Under.ContainsByPredicate([&Car](const FSent& Sent) { return Sent.bEmbodied && Sent.Car == Car; }))
+		{
+			if (AActor* Old = It.Value().Get())
+			{
+				Old->Destroy();
+			}
+			It.RemoveCurrent();
+		}
 	}
 	const float Time = Now();
 	for (int32 Index = Under.Num() - 1; Index >= 0; --Index)
@@ -936,28 +944,63 @@ void FBCWord::StepCouriers()
 			const APawn* Driver = Vehicle ? Vehicle->GetVehicleDriver() : nullptr;
 			const IBCAIPerson* Man = Cast<IBCAIPerson>(Driver);
 			const float Near = Car ? Life.NearestPlayer(Car->GetActorLocation()) : MAX_flt;
-			if (Near < 45000.f && (!Vehicle || !Vehicle->IsVehicleDriveable() || !Man || !Man->IsAliveAndUp()))
+			const bool bOut = !Vehicle || !Vehicle->IsVehicleDriveable() || !Man || !Man->IsAliveAndUp();
+			if (Near >= 45000.f)
 			{
-				// He will not get there. When nobody hears from him the office sends somebody else, tomorrow.
+				// Several papers can lie in one car: the first of them clears it away, the others go on as numbers.
 				Sent.bEmbodied = false;
-				Sent.Channel = EBCWordChannel::Mail;
-				Sent.Left = Time;
-				Sent.Due = Time + 24.f;
-				Life.Raise(TEXT("BC.Event.Life.MessengerStopped"), nullptr, Car, Car ? Car->GetActorLocation() : FVector::ZeroVector, Sent.To);
-			}
-			else if (Near >= 45000.f)
-			{
+				Sent.bHeld = false;
+				if (Car && bOut)
+				{
+					Sent.bEmbodied = true;
+					Lose(Car);
+				}
 				if (Car)
 				{
 					Car->Destroy();
 				}
-				Sent.bEmbodied = false;
+				continue;
 			}
-			else
+			// While he is in sight he arrives when he arrives.
+			Sent.Due = FMath::Max(Sent.Due, Time + 0.1f);
+			if (!bOut && !Sent.bHeld)
 			{
-				// While he is in sight he arrives when he arrives.
-				Sent.Due = FMath::Max(Sent.Due, Time + 0.1f);
+				const FBCLifePlayer* Robber = Car->GetVelocity().SizeSquared() > FMath::Square(150.0) ? nullptr : Life.GetPlayers().FindByPredicate([Car](const FBCLifePlayer& Player)
+				{
+					const IBCCombatantInterface* Gun = Player.bInCar ? nullptr : IBCCombatantInterface::Get(Player.Pawn);
+					return Gun && Gun->IsAimingWeapon() && FVector::DistSquared(Player.Position, Car->GetActorLocation()) < FMath::Square(1200.0);
+				});
+				Sent.Aimed = Robber ? Sent.Aimed + 1 : 0;
+				if (Sent.Aimed >= 2)
+				{
+					// He is paid by the mile, not by the bullet.
+					Sent.bHeld = true;
+					Minds->StopDriving(Car);
+					if (IBCCombatantInterface* Hands = IBCCombatantInterface::Get(Vehicle->GetVehicleDriver()))
+					{
+						Hands->Surrender(Robber->Pawn);
+					}
+				}
 			}
+			else if (!bOut && Near > 7000.f)
+			{
+				LetGo(Car);
+			}
+			TWeakObjectPtr<AActor>& Prompt = Pouches.FindOrAdd(Car);
+			if ((bOut || Sent.bHeld) && !Prompt.IsValid())
+			{
+				if (UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(&Life))
+				{
+					Prompt = Things->SpawnPrompt(PouchName, NSLOCTEXT("BCLife", "Pouch", "Take the pouch"), Car->GetActorLocation() + FVector(0.0, 0.0, 95.0), 1.5f, 260.f, Car);
+				}
+			}
+			continue;
+		}
+		if (const FSent* Same = Under.FindByPredicate([&Sent](const FSent& Other) { return Other.bEmbodied && !Other.bHeld && Other.Car.IsValid() && Other.From == Sent.From && Other.To == Sent.To && FMath::Abs(Other.Left - Sent.Left) < 1.f; }))
+		{
+			// One man, one pouch, however many papers.
+			Sent.Car = Same->Car;
+			Sent.bEmbodied = true;
 			continue;
 		}
 		const float Share = FMath::Clamp((Time - Sent.Left) / FMath::Max(0.1f, Sent.Due - Sent.Left), 0.f, 1.f);
@@ -1014,6 +1057,479 @@ void FBCWord::StepCouriers()
 	}
 }
 
+APawn* FBCWord::PouchNear(const FBCLifePlayer& Player) const
+{
+	APawn* Best = nullptr;
+	double Distance = FMath::Square(700.0);
+	for (const FSent& Sent : Under)
+	{
+		APawn* Car = Sent.bEmbodied ? Sent.Car.Get() : nullptr;
+		if (Car && FVector::DistSquared(Car->GetActorLocation(), Player.Position) < Distance)
+		{
+			Best = Car;
+			Distance = FVector::DistSquared(Car->GetActorLocation(), Player.Position);
+		}
+	}
+	return Best;
+}
+
+FString FBCWord::Gist(const FBCWordNote& Note) const
+{
+	FString Text;
+	for (const FName Name : Note.Names)
+	{
+		Text += BCLife::CastName(&Life, Name) + TEXT(". ");
+	}
+	if (Note.Names.IsEmpty())
+	{
+		Text = Note.Suspect.IsEmpty() ? FString(TEXT("No names. ")) : Note.Suspect + TEXT(". ");
+	}
+	const FString Place = BCLife::PlaceName(&Life, Note.Place);
+	Text += Place.IsEmpty() ? FString() : Place + TEXT(". ");
+	Text += Note.Kind == EBCWordKind::Photograph ? FString(TEXT("A photograph. ")) : Note.Kind == EBCWordKind::Prints ? FString(TEXT("Fingerprints. ")) : FString();
+	Text += Note.Look.HasCar() ? BCLegend::CarText(Note.Look.CarModel) + TEXT(". ") : FString();
+	Text += Note.Look.Plate.IsNone() ? FString(TEXT("No plate.")) : TEXT("Plate ") + Note.Look.Plate.ToString() + TEXT(".");
+	return Text;
+}
+
+void FBCWord::OpenPouch(const FBCLifePlayer& Player)
+{
+	APawn* Car = PouchNear(Player);
+	UBCLegendPlayerComponent* Mine = UBCLegendPlayerComponent::Get(Player.State);
+	if (!Car || !Mine)
+	{
+		return;
+	}
+	FString Text;
+	bool bCar = false;
+	bool bHeld = false;
+	for (const FSent& Sent : Under)
+	{
+		const FBCWordNote* Note = Sent.bEmbodied && Sent.Car.Get() == Car ? Find(Sent.Note) : nullptr;
+		if (Note)
+		{
+			const FNode* To = Book.FindNode(Sent.To);
+			Text += (Text.IsEmpty() ? TEXT("For ") + (To ? To->Name : FString()) + TEXT(". ") : FString(TEXT(" / "))) + Gist(*Note);
+			bCar |= Note->Look.HasCar() && Note->Kind != EBCWordKind::Photograph;
+			bHeld |= Sent.bHeld;
+		}
+	}
+	Life.TellPlayer(Player, Text, false);
+	TArray<FBCLifeOption> Options;
+	const auto Add = [&](const TCHAR* Id)
+	{
+		FBCLifeOption& Option = Options.AddDefaulted_GetRef();
+		Option.Id = Id;
+		Option.Label = Book.Pick(FString(TEXT("desk/pouch_")) + Id, 0);
+	};
+	Add(TEXT("keep"));
+	if (bHeld && bCar)
+	{
+		Add(TEXT("change"));
+	}
+	Add(TEXT("back"));
+	Mine->OpenDesk(PouchName, Options);
+}
+
+FBCWordNote FBCWord::Falsify(const FBCWordNote& Old)
+{
+	FBCWordNote Copy = Old;
+	Copy.Id = NextId++;
+	Copy.Parent = RootOf(Old);
+	Copy.Look.CarModel = Old.Look.CarModel == TEXT("plymouth") ? FName(TEXT("buick_roadster")) : FName(TEXT("plymouth"));
+	Copy.Look.CarColour = NAME_None;
+	Copy.Look.Plate = FName(*FString::Printf(TEXT("%d-%d"), 100 + FMath::RandHelper(800), 100 + FMath::RandHelper(800)));
+	Copy.bWrong = true;
+	return Copy;
+}
+
+void FBCWord::PouchChoose(const FBCLifePlayer& Player, FName Choice)
+{
+	APawn* Car = PouchNear(Player);
+	if (!Car)
+	{
+		return;
+	}
+	if (Choice == TEXT("keep"))
+	{
+		Lose(Car);
+		Life.TellPlayer(Player, TEXT("They will wait for this. By tomorrow somebody will ask"), false);
+		return;
+	}
+	if (Choice == TEXT("change"))
+	{
+		for (FSent& Sent : Under)
+		{
+			const FBCWordNote* Old = Sent.bEmbodied && Sent.Car.Get() == Car ? Find(Sent.Note) : nullptr;
+			if (Old && Old->Look.HasCar() && Old->Kind != EBCWordKind::Photograph)
+			{
+				FBCWordNote Copy = Falsify(*Old);
+				Copy.Held.Reset();
+				Sent.Note = Copy.Id;
+				Notes.Add(MoveTemp(Copy));
+			}
+		}
+		Life.TellPlayer(Player, TEXT("He saw nothing. He says so twice"), false);
+	}
+	LetGo(Car);
+}
+
+void FBCWord::LetGo(APawn* Car)
+{
+	IBCAIService* Minds = Life.AI();
+	const IBCLawVehicleInterface* Vehicle = Car ? BCLaw::Find<IBCLawVehicleInterface>(Car) : nullptr;
+	APawn* Driver = Vehicle ? Vehicle->GetVehicleDriver() : nullptr;
+	const IBCAIPerson* Man = Cast<IBCAIPerson>(Driver);
+	if (!Minds || !Man || !Man->IsAliveAndUp())
+	{
+		return;
+	}
+	const FNode* To = nullptr;
+	for (FSent& Sent : Under)
+	{
+		if (Sent.bEmbodied && Sent.bHeld && Sent.Car.Get() == Car)
+		{
+			Sent.bHeld = false;
+			Sent.Aimed = -20;
+			To = Book.FindNode(Sent.To);
+		}
+	}
+	TWeakObjectPtr<AActor> Prompt;
+	if (Pouches.RemoveAndCopyValue(Car, Prompt) && Prompt.IsValid())
+	{
+		Prompt->Destroy();
+	}
+	if (To)
+	{
+		if (IBCCombatantInterface* Hands = IBCCombatantInterface::Get(Driver))
+		{
+			Hands->EndSurrender();
+		}
+		Minds->DriveTo(Car, To->Position, nullptr, 1500.f, false);
+	}
+}
+
+void FBCWord::Lose(APawn* Car)
+{
+	const float Time = Now();
+	FName Waiting;
+	for (FSent& Sent : Under)
+	{
+		if (Sent.bEmbodied && Sent.Car.Get() == Car)
+		{
+			// When nobody hears from him the office sends it again, tomorrow, by mail.
+			Waiting = Sent.To;
+			Sent.bEmbodied = false;
+			Sent.bHeld = false;
+			Sent.Channel = EBCWordChannel::Mail;
+			Sent.Left = Time;
+			Sent.Due = Time + 24.f;
+		}
+	}
+	TWeakObjectPtr<AActor> Prompt;
+	if (Pouches.RemoveAndCopyValue(Car, Prompt) && Prompt.IsValid())
+	{
+		Prompt->Destroy();
+	}
+	if (!Waiting.IsNone())
+	{
+		Life.Raise(TEXT("BC.Event.Life.MessengerStopped"), nullptr, Car, Car ? Car->GetActorLocation() : FVector::ZeroVector, Waiting);
+	}
+}
+
+FString FBCWord::ForceCourier(const FVector& Where)
+{
+	const FName Office = OfficeAt(Where);
+	const FNode* Here = Book.FindNode(Office);
+	const FNode* Far = nullptr;
+	for (const FNode& Node : Book.GetNodes())
+	{
+		if (Here && Node.Use == TEXT("office") && Node.Id != Office && (!Far || FVector::DistSquared2D(Node.Position, Here->Position) > FVector::DistSquared2D(Far->Position, Here->Position)))
+		{
+			Far = &Node;
+		}
+	}
+	if (!Far)
+	{
+		return TEXT("No office.");
+	}
+	FBCWordNote Note;
+	Note.Crime = TEXT("robbery");
+	Note.Kind = EBCWordKind::Report;
+	Note.Look.CarModel = TEXT("ford_v8_b400");
+	Note.Look.Plate = TEXT("123-456");
+	Note.Place = Here->At;
+	Note.Position = Here->Position;
+	Note.Hours = Now();
+	Note.Who = TEXT("the console");
+	Note.Stars = 1.f;
+	Note.Id = NextId++;
+	Notes.Add(Note);
+	Hold(Note.Id, Office, NAME_None, EBCWordChannel::Seen);
+	SendBy(Note.Id, Office, Far->Id, EBCWordChannel::Car, Now() + static_cast<float>(FVector::Dist2D(Far->Position, Here->Position)) / 100.f * Book.Rule(TEXT("word.road"), 1.25f) / FMath::Max(1.f, Book.Rule(TEXT("word.car"), 12.f)) / 60.f);
+	return FString::Printf(TEXT("A man leaves %s for %s. Wait beside the road, 200 m out."), *Here->Name, *Far->Name);
+}
+
+// ---------------------------------------------------------------- the walls
+
+void FBCWord::BillsOf(FName Office, TArray<TPair<int32, float>>& Out) const
+{
+	TArray<const FBCWordNote*> Fit;
+	for (const FBCWordNote& Note : Notes)
+	{
+		const bool bWords = Note.Names.Num() > 0 || !Note.Suspect.IsEmpty() || Note.Look.HasCar() || !Note.Look.Outfit.IsNone();
+		if (bWords && Note.Kind != EBCWordKind::Photograph && Note.Kind != EBCWordKind::Prints && Note.Kind != EBCWordKind::Tip && HolderOf(Note, Office) && StarsNow(Note) >= Book.Rule(TEXT("word.poster"), 2.f))
+		{
+			Fit.Add(&Note);
+		}
+	}
+	Fit.Sort([this](const FBCWordNote& A, const FBCWordNote& B) { return StarsNow(A) != StarsNow(B) ? StarsNow(A) > StarsNow(B) : A.Id > B.Id; });
+	TSet<FString> Printed;
+	for (const FBCWordNote* Note : Fit)
+	{
+		// One sheet for the same people. Those without a name are one stranger each.
+		TArray<FName> Names = Note->Names;
+		Names.Sort(FNameLexicalLess());
+		FString Subject = Note->Suspect;
+		for (const FName Name : Names)
+		{
+			Subject += Name.ToString() + TEXT(" ");
+		}
+		Subject = Subject.IsEmpty() ? FString::FromInt(RootOf(*Note)) : Subject;
+		if (Printed.Contains(Subject))
+		{
+			continue;
+		}
+		Printed.Add(Subject);
+		// Set, printed, and nailed up by daylight.
+		const float Ready = HolderOf(*Note, Office)->Hours + Book.Rule(TEXT("word.posterPrint"), 2.f);
+		Out.Emplace(Note->Id, bHangNow ? 0.f : Opens(Ready, 7.f, 20.f));
+		if (Out.Num() >= 2)
+		{
+			return;
+		}
+	}
+}
+
+void FBCWord::FindWalls()
+{
+	const UBCInteractionServiceBase* Buildings = UBCInteractionServiceBase::Get(&Life);
+	if (!Buildings || Buildings->GetPlaces().IsEmpty())
+	{
+		return;
+	}
+	static const TSet<FName> Uses = { TEXT("bank"), TEXT("train_station"), TEXT("grocery"), TEXT("store"), TEXT("feed"), TEXT("hotel") };
+	for (const FNode& Node : Book.GetNodes())
+	{
+		if (Node.Use != TEXT("office"))
+		{
+			continue;
+		}
+		TArray<const FBCPlace*> Found;
+		for (const FBCPlace& Place : Buildings->GetPlaces())
+		{
+			const FVector Door = Place.GetDoorLocation();
+			if (Place.Id != Node.At && Uses.Contains(Place.Use) && OfficeAt(Door) == Node.Id && FVector::DistSquared2D(Door, Node.Position) < FMath::Square(120000.0))
+			{
+				Found.Add(&Place);
+			}
+		}
+		// The bank and the station first, then the same shops every day.
+		Found.Sort([](const FBCPlace& A, const FBCPlace& B)
+		{
+			const bool bA = A.Use == TEXT("bank") || A.Use == TEXT("train_station");
+			const bool bB = B.Use == TEXT("bank") || B.Use == TEXT("train_station");
+			return bA != bB ? bA : BCLife::HashName(A.Id) < BCLife::HashName(B.Id);
+		});
+		TArray<FName> Ids = { Node.At };
+		for (int32 Index = 0; Index < FMath::Min(4, Found.Num()); ++Index)
+		{
+			Ids.Add(Found[Index]->Id);
+		}
+		for (const FName Id : Ids)
+		{
+			for (int32 Slot = 0; Slot < 2; ++Slot)
+			{
+				FWall& Wall = Walls.AddDefaulted_GetRef();
+				Wall.Key = FName(*FString::Printf(TEXT("%s.%d"), *Id.ToString(), Slot));
+				Wall.Office = Node.Id;
+				Wall.Slot = Slot;
+				Wall.Where.SetLocation(Life.DoorOf(Id));
+			}
+		}
+	}
+}
+
+bool FBCWord::FindSheet(FWall& Wall) const
+{
+	FString Id;
+	FString Slot;
+	const UBCInteractionServiceBase* Buildings = UBCInteractionServiceBase::Get(&Life);
+	const FBCPlace* Place = Buildings && Wall.Key.ToString().Split(TEXT("."), &Id, &Slot) ? Buildings->FindPlace(FName(*Id)) : nullptr;
+	const FBCDoorInfo* Door = Place ? Place->MainDoor() : nullptr;
+	if (!Door)
+	{
+		return false;
+	}
+	// Beside the door, where the wreaths and lamps do not hang, on a piece of wall that is flat behind the whole sheet.
+	const FVector Outward = Place->Transform.GetUnitAxis(EAxis::X);
+	const FVector Along = Place->Transform.GetUnitAxis(EAxis::Y);
+	const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCPosterWall), true);
+	const auto Look = [&](const FVector& At, FHitResult& Hit)
+	{
+		return Life.GetWorld()->LineTraceSingleByChannel(Hit, At + Outward * 160.0, At - Outward * 90.0, ECC_WorldStatic, Query) && FVector::DotProduct(Hit.ImpactNormal, Outward) > 0.9;
+	};
+	int32 Skip = Wall.Slot;
+	for (const double Side : { 140.0, -140.0, 185.0, -185.0, 235.0, -235.0, 290.0, -290.0, 350.0, -350.0 })
+	{
+		const FVector Middle = Door->Location + Along * Side + FVector(0.0, 0.0, 158.0);
+		FHitResult Hit;
+		if (!Look(Middle, Hit))
+		{
+			continue;
+		}
+		const double Depth = FVector::DotProduct(Hit.ImpactPoint, Outward);
+		bool bFlat = true;
+		for (const FVector2D& Corner : { FVector2D(-18.0, -25.0), FVector2D(18.0, -25.0), FVector2D(-18.0, 25.0), FVector2D(18.0, 25.0) })
+		{
+			FHitResult Other;
+			bFlat = bFlat && Look(Middle + Along * Corner.X + FVector(0.0, 0.0, Corner.Y), Other) && FMath::Abs(FVector::DotProduct(Other.ImpactPoint, Outward) - Depth) < 2.5;
+		}
+		if (bFlat && Skip-- == 0)
+		{
+			// Never quite straight.
+			const double Tilt = static_cast<double>(BCLife::HashName(Wall.Key) % 7u) - 3.0;
+			Wall.Where = FTransform(FRotator(0.0, Outward.Rotation().Yaw, Tilt), Hit.ImpactPoint);
+			return true;
+		}
+	}
+	return false;
+}
+
+void FBCWord::StepPosters()
+{
+	if (Walls.IsEmpty())
+	{
+		FindWalls();
+	}
+	UBCLegendStateComponent* State = Life.LegendState();
+	UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(&Life);
+	if (!State || !Things)
+	{
+		return;
+	}
+	const float Time = Now();
+	for (const FNode& Office : Book.GetNodes())
+	{
+		if (Office.Use != TEXT("office"))
+		{
+			continue;
+		}
+		TArray<TPair<int32, float>> Bills;
+		BillsOf(Office.Id, Bills);
+		for (FWall& Wall : Walls)
+		{
+			if (Wall.Office != Office.Id)
+			{
+				continue;
+			}
+			const int32 Id = Bills.IsValidIndex(Wall.Slot) ? Bills[Wall.Slot].Key : 0;
+			float Since = Id > 0 ? Bills[Wall.Slot].Value : 0.f;
+			const FTorn* Gone = Torn.Find(Wall.Key);
+			const bool bBare = Gone && Gone->Note == Id && Time < Gone->Until;
+			Since = Gone && Gone->Note == Id ? FMath::Max(Since, Gone->Until) : Since;
+			const bool bUp = Id > 0 && Time >= Since;
+			if (bUp && Time - Since >= Book.Rule(TEXT("word.posterRead"), 8.f))
+			{
+				// By now the town has read it. That is what it is for.
+				const FNode* Town = Book.GetNodes().FindByPredicate([&Office](const FNode& Other) { return Other.Use == TEXT("town") && Other.Town == Office.Town; });
+				if (Town)
+				{
+					SendBy(Id, Office.Id, Town->Id, EBCWordChannel::Poster, Time);
+				}
+			}
+			ABCLegendPoster* Poster = Wall.Poster.Get();
+			const float Near = Life.NearestPlayer(Wall.Where.GetLocation());
+			if (Near > 11000.f || (!bUp && !bBare))
+			{
+				if (Poster && (Near > 11000.f || !Life.IsWatched(Wall.Where.GetLocation(), 500.f)))
+				{
+					Poster->Destroy();
+					Poster = nullptr;
+				}
+			}
+			else if (Near < 9000.f && bUp && (!Poster || Poster->GetBill().Note != Id || Poster->GetBill().bTorn) && (Near > 3500.f || !Life.IsWatched(Wall.Where.GetLocation(), 500.f)))
+			{
+				if (!Wall.bFound && Wall.Tries < 40)
+				{
+					++Wall.Tries;
+					Wall.bFound = FindSheet(Wall);
+				}
+				if (Wall.bFound && !Poster)
+				{
+					FActorSpawnParameters Params;
+					Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+					Params.ObjectFlags |= RF_Transient;
+					Poster = Life.GetWorld()->SpawnActor<ABCLegendPoster>(ABCLegendPoster::StaticClass(), Wall.Where, Params);
+					Wall.Poster = Poster;
+				}
+				const FBCWordNote* Note = Find(Id);
+				if (Poster && Note)
+				{
+					const bool bPicture = Notes.ContainsByPredicate([&](const FBCWordNote& Other) { return Other.Kind == EBCWordKind::Photograph && Note->Names.Num() > 0 && Other.Names.Contains(Note->Names[0]) && HolderOf(Other, Office.Id); });
+					Poster->Show(State->MakeBill(*Note, Office.Name, bPicture ? Note->Names[0] : FName(NAME_None)));
+				}
+			}
+			const bool bCanTear = Poster && !Poster->GetBill().bTorn && Near < 2500.f;
+			if (bCanTear && !Wall.Prompt.IsValid())
+			{
+				Wall.Prompt = Things->SpawnPrompt(FName(*(BillPrefix + Wall.Key.ToString())), NSLOCTEXT("BCLife", "Tear", "Tear it down"), Wall.Where.GetLocation() + Wall.Where.GetUnitAxis(EAxis::X) * 12.0, 0.7f, 170.f, nullptr);
+			}
+			else if (!bCanTear && Wall.Prompt.IsValid())
+			{
+				Wall.Prompt->Destroy();
+				Wall.Prompt.Reset();
+			}
+		}
+	}
+	for (auto It = Torn.CreateIterator(); It; ++It)
+	{
+		if (Time > It.Value().Until + 72.f)
+		{
+			It.RemoveCurrent();
+		}
+	}
+}
+
+void FBCWord::TearDown(const FBCLifePlayer& Player, FName Key)
+{
+	FWall* Wall = Walls.FindByPredicate([Key](const FWall& Other) { return Other.Key == Key; });
+	ABCLegendPoster* Poster = Wall ? Wall->Poster.Get() : nullptr;
+	if (!Poster || Poster->GetBill().bTorn)
+	{
+		return;
+	}
+	FTorn& Gone = Torn.FindOrAdd(Key);
+	Gone.Note = Poster->GetBill().Note;
+	Gone.Until = Now() + Book.Rule(TEXT("word.posterAgain"), 48.f);
+	Poster->Tear();
+	if (Wall->Prompt.IsValid())
+	{
+		Wall->Prompt->Destroy();
+		Wall->Prompt.Reset();
+	}
+	if (IBCLawInterface* Law = Life.Law())
+	{
+		FBCCrimeReport Crime;
+		Crime.Crime = TEXT("trespass");
+		Crime.Offender = Player.Pawn;
+		Crime.Location = Player.Position;
+		Law->ReportCrime(Crime);
+	}
+	Life.TellPlayer(Player, Book.Pick(TEXT("desk/torn"), static_cast<uint32>(Gone.Note)), false);
+	Life.Raise(TEXT("BC.Event.Life.PosterTorn"), Player.Pawn, nullptr, Player.Position, Wall->Office);
+}
+
 // ---------------------------------------------------------------- the desk
 
 void FBCWord::StepDesks()
@@ -1052,6 +1568,16 @@ void FBCWord::StepDesks()
 bool FBCWord::OnPrompt(const FBCLifePlayer& Player, const FString& Name)
 {
 	FString Text = Name;
+	if (Text == PouchName.ToString())
+	{
+		OpenPouch(Player);
+		return true;
+	}
+	if (Text.RemoveFromStart(BillPrefix))
+	{
+		TearDown(Player, FName(*Text));
+		return true;
+	}
 	if (!Text.RemoveFromStart(DeskPrefix))
 	{
 		return false;
@@ -1151,6 +1677,11 @@ void FBCWord::RemoveFrom(int32 Id, FName Node)
 
 void FBCWord::DeskChoose(const FBCLifePlayer& Player, FName Node, FName Choice)
 {
+	if (Node == PouchName)
+	{
+		PouchChoose(Player, Choice);
+		return;
+	}
 	const FNode* Here = Book.FindNode(Node);
 	if (!Here || Choice == TEXT("back"))
 	{
@@ -1179,13 +1710,7 @@ void FBCWord::DeskChoose(const FBCLifePlayer& Player, FName Node, FName Choice)
 			{
 				continue;
 			}
-			FBCWordNote Copy = Old;
-			Copy.Id = NextId++;
-			Copy.Parent = RootOf(Old);
-			Copy.Look.CarModel = Old.Look.CarModel == TEXT("plymouth") ? FName(TEXT("buick_roadster")) : FName(TEXT("plymouth"));
-			Copy.Look.CarColour = NAME_None;
-			Copy.Look.Plate = FName(*FString::Printf(TEXT("%d-%d"), 100 + FMath::RandHelper(800), 100 + FMath::RandHelper(800)));
-			Copy.bWrong = true;
+			FBCWordNote Copy = Falsify(Old);
 			Copy.Held.RemoveAll([Node](const FBCWordHolder& Holder) { return Holder.Node != Node; });
 			if (FBCWordNote* Mine = Edit(Old.Id))
 			{
@@ -1328,6 +1853,7 @@ void FBCWord::Tick()
 	Taps.RemoveAll([](const FTap& Tap) { return !Tap.By.IsValid() || FVector::DistSquared(Tap.By->GetActorLocation(), Tap.Where) > FMath::Square(600.0); });
 	StepCouriers();
 	StepDesks();
+	StepPosters();
 }
 
 void FBCWord::Burn(FName Place)
@@ -1559,6 +2085,12 @@ void FBCWord::Save(FJsonObject& Root) const
 		Tricked += FString::Printf(TEXT("%s%s %d"), Tricked.IsEmpty() ? TEXT("") : TEXT(";"), *Office.ToString(), Fooled[Office]);
 	}
 	Root.SetStringField(TEXT("fooled"), Tricked);
+	FString Bare;
+	for (const TPair<FName, FTorn>& Pair : Torn)
+	{
+		Bare += FString::Printf(TEXT("%s%s %d %.1f"), Bare.IsEmpty() ? TEXT("") : TEXT(";"), *Pair.Key.ToString(), Pair.Value.Note, Pair.Value.Until);
+	}
+	Root.SetStringField(TEXT("torn"), Bare);
 }
 
 void FBCWord::Load(const FJsonObject& Root)
@@ -1611,7 +2143,7 @@ void FBCWord::Load(const FJsonObject& Root)
 				FBCWordHolder& Holder = Note.Held.AddDefaulted_GetRef();
 				Holder.Node = NodeAt(FCString::Atoi(*Parts[0]));
 				Holder.From = NodeAt(FCString::Atoi(*Parts[1]));
-				Holder.Channel = static_cast<EBCWordChannel>(FMath::Clamp(FCString::Atoi(*Parts[2]), 0, 11));
+				Holder.Channel = static_cast<EBCWordChannel>(FMath::Clamp(FCString::Atoi(*Parts[2]), 0, 12));
 				Holder.Hours = Note.Hours + FCString::Atof(*Parts[3]);
 			}
 		}
@@ -1633,7 +2165,7 @@ void FBCWord::Load(const FJsonObject& Root)
 			Sent.Note = FCString::Atoi(*Parts[0]);
 			Sent.From = FName(*Parts[1]);
 			Sent.To = FName(*Parts[2]);
-			Sent.Channel = static_cast<EBCWordChannel>(FMath::Clamp(FCString::Atoi(*Parts[3]), 0, 11));
+			Sent.Channel = static_cast<EBCWordChannel>(FMath::Clamp(FCString::Atoi(*Parts[3]), 0, 12));
 			Sent.Left = FCString::Atof(*Parts[4]);
 			Sent.Due = FCString::Atof(*Parts[5]);
 		}
@@ -1670,6 +2202,18 @@ void FBCWord::Load(const FJsonObject& Root)
 		if (Parts.Num() == 2)
 		{
 			Fooled.Add(FName(*Parts[0]), FCString::Atoi(*Parts[1]));
+		}
+	}
+	Rows.Reset();
+	Torn.Reset();
+	TextOf(Root, TEXT("torn")).ParseIntoArray(Rows, TEXT(";"));
+	for (const FString& Row : Rows)
+	{
+		TArray<FString> Parts;
+		Row.ParseIntoArray(Parts, TEXT(" "));
+		if (Parts.Num() == 3)
+		{
+			Torn.Add(FName(*Parts[0]), FTorn{ FCString::Atoi(*Parts[1]), FCString::Atof(*Parts[2]) });
 		}
 	}
 }

@@ -37,21 +37,21 @@
   "line": "The Corrigans kept the chairs. The table came later, or did not."
  },
  {
-  "id": "return:tackett_boots",
+  "id": "return:nance_boots",
   "record": "return",
-  "key": "tackett_boots",
-  "scene": "enc_rip_tackett_boots",
-  "flag": "rip_tackett_boots",
+  "key": "nance_boots",
+  "scene": "enc_rip_nance_boots",
+  "flag": "rip_nance_boots",
   "kind": "wages",
   "tone": "mixed",
   "link": 2,
-  "when": "house:tackett:short|owing",
+  "when": "house:nance:short|owing",
   "after": 90,
   "near": [
    "cement_works",
    "west_dallas_store"
   ],
-  "line": "The Tackett brothers wore one pair of boots around the clock for five weeks."
+  "line": "The Nance brothers wore one pair of boots around the clock for five weeks."
  },
  {
   "id": "return:maddern_share",
@@ -266,144 +266,144 @@
   "line": "Ray Tolbert was paid in eggs."
  },
  {
-  "id": "return:rideau_bearers",
+  "id": "return:merriwether_bearers",
   "record": "return",
-  "key": "rideau_bearers",
-  "scene": "enc_rip_rideau_bearers",
-  "flag": "rip_rideau_bearers",
+  "key": "merriwether_bearers",
+  "scene": "enc_rip_merriwether_bearers",
+  "flag": "rip_merriwether_bearers",
   "kind": "death",
   "tone": "grim",
   "link": 3,
-  "when": "house:rideau:bereaved",
+  "when": "house:merriwether:bereaved",
   "after": 20,
   "near": [
    "gibsland_church",
    "gibsland_cafe"
   ],
-  "line": "Lucien Rideau hauled for the cafe at Gibsland and was never late. They were one short to carry him."
+  "line": "Otis Merriwether hauled for the cafe at Gibsland and was never late. They were one short to carry him."
  },
  {
-  "id": "return:pruett_cap",
+  "id": "return:ames_cap",
   "record": "return",
-  "key": "pruett_cap",
-  "scene": "enc_rip_pruett_cap",
-  "flag": "rip_pruett_cap",
+  "key": "ames_cap",
+  "scene": "enc_rip_ames_cap",
+  "flag": "rip_ames_cap",
   "kind": "death",
   "tone": "grim",
   "link": 3,
-  "when": "house:pruett:kin",
+  "when": "house:ames:kin",
   "after": 190,
   "near": [
    "dallas_station",
    "dallas_paper"
   ],
-  "line": "Walter Pruett's horse still goes to all his stops."
+  "line": "Wendell Ames's horse still goes to all his stops."
  },
  {
-  "id": "return:tackett_pails",
+  "id": "return:nance_pails",
   "record": "return",
-  "key": "tackett_pails",
-  "scene": "enc_rip_tackett_pails",
-  "flag": "rip_tackett_pails",
+  "key": "nance_pails",
+  "scene": "enc_rip_nance_pails",
+  "flag": "rip_nance_pails",
   "kind": "death",
   "tone": "mixed",
   "link": 3,
-  "when": "house:tackett:bereaved|kin",
+  "when": "house:nance:bereaved|kin",
   "after": 130,
   "near": [
    "west_dallas_store",
    "west_dallas_church",
    "barrow_station"
   ],
-  "line": "Merle Tackett packed one dinner too many, and made a living of it."
+  "line": "Merle Nance packed one dinner too many, and made a living of it."
  },
  {
-  "id": "return:coker_benefit",
+  "id": "return:inman_benefit",
   "record": "return",
-  "key": "coker_benefit",
-  "scene": "enc_rip_coker_benefit",
-  "flag": "rip_coker_benefit",
+  "key": "inman_benefit",
+  "scene": "enc_rip_inman_benefit",
+  "flag": "rip_inman_benefit",
   "kind": "death",
   "tone": "mixed",
   "link": 2,
-  "when": "house:coker:bereaved|kin",
+  "when": "house:inman:bereaved|kin",
   "after": 60,
   "near": [
    "kilgore_saloon",
    "kilgore_field"
   ],
-  "line": "Jim Coker stepped out to buy tobacco. Nobody at the dance could say what tune he liked."
+  "line": "Walter Inman stepped out to buy tobacco. Nobody at the dance could say what tune he liked."
  },
  {
-  "id": "return:salinas_photo",
+  "id": "return:quarles_photo",
   "record": "return",
-  "key": "salinas_photo",
-  "scene": "enc_rip_salinas_photo",
-  "flag": "rip_salinas_photo",
+  "key": "quarles_photo",
+  "scene": "enc_rip_quarles_photo",
+  "flag": "rip_quarles_photo",
   "kind": "death",
   "tone": "grim",
   "link": 3,
-  "when": "house:salinas:bereaved|kin",
+  "when": "house:quarles:bereaved|kin",
   "after": 50,
   "near": [
    "west_dallas_scrap",
    "west_dallas_store",
    "hoover_camp"
   ],
-  "line": "Ines Salinas asked two hundred and twelve people. She wanted a fifth line."
+  "line": "Inez Quarles asked two hundred and twelve people. She wanted a fifth line."
  },
  {
-  "id": "return:quarles_dog",
+  "id": "return:sallee_dog",
   "record": "return",
-  "key": "quarles_dog",
-  "scene": "enc_rip_quarles_dog",
-  "flag": "rip_quarles_dog",
+  "key": "sallee_dog",
+  "scene": "enc_rip_sallee_dog",
+  "flag": "rip_sallee_dog",
   "kind": "death",
   "tone": "grim",
   "link": 2,
-  "when": "house:quarles:bereaved|kin",
+  "when": "house:sallee:bereaved|kin",
   "after": 40,
   "near": [
    "cattle_ranch",
    "grapevine_store",
    "grapevine_road"
   ],
-  "line": "Newt Quarles's dog still waits at the fork, and goes home with the last rider."
+  "line": "Irvin Sallee's dog still waits at the fork, and goes home with the last rider."
  },
  {
-  "id": "return:womack_cans",
+  "id": "return:boggs_cans",
   "record": "return",
-  "key": "womack_cans",
-  "scene": "enc_rip_womack_cans",
-  "flag": "rip_womack_cans",
+  "key": "boggs_cans",
+  "scene": "enc_rip_boggs_cans",
+  "flag": "rip_boggs_cans",
   "kind": "death",
   "tone": "grim",
   "link": 2,
-  "when": "house:womack:bereaved|kin",
+  "when": "house:boggs:bereaved|kin",
   "after": 150,
   "near": [
    "joplin_quarry",
    "commerce_mine"
   ],
-  "line": "Lee Womack had bought a pistol for eight dollars and could not hit a can."
+  "line": "Lee Boggs had bought a pistol for eight dollars and could not hit a can."
  },
  {
-  "id": "return:stroud_keys",
+  "id": "return:whitcomb_keys",
   "record": "return",
-  "key": "stroud_keys",
-  "scene": "enc_rip_stroud_keys",
-  "flag": "rip_stroud_keys",
+  "key": "whitcomb_keys",
+  "scene": "enc_rip_whitcomb_keys",
+  "flag": "rip_whitcomb_keys",
   "kind": "death",
   "tone": "grim",
   "link": 2,
-  "when": "house:stroud:bereaved|kin",
+  "when": "house:whitcomb:bereaved|kin",
   "after": 120,
   "near": [
    "boise_hotel",
    "boise_store",
    "boise_church"
   ],
-  "line": "Nan Stroud learned which key was which. One of them was for their own door."
+  "line": "Nan Whitcomb learned which key was which. One of them was for their own door."
  },
  {
   "id": "return:drury_shop",
@@ -424,21 +424,21 @@
   "line": "It began with a wringer and a sign. By the summer Lottie Drury had six women working, and shouted at none of them."
  },
  {
-  "id": "return:salinas_truck",
+  "id": "return:quarles_truck",
   "record": "return",
-  "key": "salinas_truck",
-  "scene": "enc_rip_salinas_truck",
-  "flag": "rip_salinas_truck",
+  "key": "quarles_truck",
+  "scene": "enc_rip_quarles_truck",
+  "flag": "rip_quarles_truck",
   "kind": "gift",
   "tone": "warm",
   "link": 2,
-  "when": "house:salinas:lifted",
+  "when": "house:quarles:lifted",
   "after": 70,
   "near": [
    "west_dallas_scrap",
    "barrow_station"
   ],
-  "line": "Beto Salinas never charged the widows, and never had a third truck."
+  "line": "Lester Quarles never charged the widows, and never had a third truck."
  },
  {
   "id": "return:gaines_lawyer",
@@ -3470,14 +3470,14 @@
   "payroll": false
  },
  {
-  "id": "house:pruett",
+  "id": "house:ames",
   "record": "house",
-  "key": "pruett",
-  "name": "Pruett",
+  "key": "ames",
+  "name": "Ames",
   "area": "dallas",
   "home": "dallas_station",
-  "earner": "Walter Pruett",
-  "job": "drayman at Union Terminal",
+  "earner": "Wendell Ames",
+  "job": "drives the ice wagon",
   "work": "dallas_station",
   "credit": "dallas_market",
   "bank": "dallas_bank",
@@ -3526,13 +3526,13 @@
   "thin": false
  },
  {
-  "id": "house:tackett",
+  "id": "house:nance",
   "record": "house",
-  "key": "tackett",
-  "name": "Tackett",
+  "key": "nance",
+  "name": "Nance",
   "area": "west_dallas",
   "home": "west_dallas_store",
-  "earner": "Roy Tackett",
+  "earner": "Elbert Nance",
   "job": "sack loader",
   "work": "cement_works",
   "credit": "west_dallas_store",
@@ -3540,13 +3540,13 @@
   "thin": true
  },
  {
-  "id": "house:salinas",
+  "id": "house:quarles",
   "record": "house",
-  "key": "salinas",
-  "name": "Salinas",
+  "key": "quarles",
+  "name": "Quarles",
   "area": "west_dallas",
   "home": "west_dallas_scrap",
-  "earner": "Beto Salinas",
+  "earner": "Lester Quarles",
   "job": "cutter in the scrapyard",
   "work": "west_dallas_scrap",
   "credit": "west_dallas_store",
@@ -3582,13 +3582,13 @@
   "thin": true
  },
  {
-  "id": "house:quarles",
+  "id": "house:sallee",
   "record": "house",
-  "key": "quarles",
-  "name": "Quarles",
+  "key": "sallee",
+  "name": "Sallee",
   "area": "west_dallas",
   "home": "cattle_ranch",
-  "earner": "Newt Quarles",
+  "earner": "Irvin Sallee",
   "job": "ranch hand",
   "work": "cattle_ranch",
   "credit": "grapevine_store",
@@ -3624,13 +3624,13 @@
   "thin": false
  },
  {
-  "id": "house:womack",
+  "id": "house:boggs",
   "record": "house",
-  "key": "womack",
-  "name": "Womack",
+  "key": "boggs",
+  "name": "Boggs",
   "area": "joplin",
   "home": "joplin_quarry",
-  "earner": "Ezra Womack",
+  "earner": "Thurman Boggs",
   "job": "powder man",
   "work": "joplin_quarry",
   "credit": "platte_store",
@@ -3666,13 +3666,13 @@
   "thin": true
  },
  {
-  "id": "house:rideau",
+  "id": "house:merriwether",
   "record": "house",
-  "key": "rideau",
-  "name": "Rideau",
+  "key": "merriwether",
+  "name": "Merriwether",
   "area": "gibsland",
   "home": "gibsland_church",
-  "earner": "Lucien Rideau",
+  "earner": "Otis Merriwether",
   "job": "hauls for the cafe",
   "work": "gibsland_cafe",
   "credit": "gibsland_store",
@@ -3722,13 +3722,13 @@
   "thin": true
  },
  {
-  "id": "house:stroud",
+  "id": "house:whitcomb",
   "record": "house",
-  "key": "stroud",
-  "name": "Stroud",
+  "key": "whitcomb",
+  "name": "Whitcomb",
   "area": "boise_city",
   "home": "boise_hotel",
-  "earner": "Lyman Stroud",
+  "earner": "Edgar Whitcomb",
   "job": "porter at the Crystal",
   "work": "boise_hotel",
   "credit": "boise_store",
@@ -3764,13 +3764,13 @@
   "thin": true
  },
  {
-  "id": "house:coker",
+  "id": "house:inman",
   "record": "house",
-  "key": "coker",
-  "name": "Coker",
+  "key": "inman",
+  "name": "Inman",
   "area": "kilgore",
   "home": "kilgore_saloon",
-  "earner": "Jim Coker",
+  "earner": "Walter Inman",
   "job": "pipeliner",
   "work": "kilgore_field",
   "credit": "kilgore_saloon",

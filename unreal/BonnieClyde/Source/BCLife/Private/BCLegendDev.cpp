@@ -54,6 +54,20 @@ namespace
 			Life->LegendState()->GetBallad(Verses);
 			Print(Verses.IsEmpty() ? FString(TEXT("Nobody sings of them yet.")) : FString::Join(Verses, TEXT("\n")));
 		}
+		else if (What == TEXT("rhyme"))
+		{
+			const FString Rhyme = Life->LegendState()->GetRhyme();
+			Print(Rhyme.IsEmpty() ? FString(TEXT("The yards are quiet.")) : Rhyme);
+		}
+		else if (What == TEXT("posters"))
+		{
+			Life->Word().HangAll();
+			Print(TEXT("Whatever is printed hangs now, by night too. Look beside the doors of the police, the bank, the station and the shops."));
+		}
+		else if (What == TEXT("courier") && Me)
+		{
+			Print(Life->Word().ForceCourier(Me->Position));
+		}
 		else if (What == TEXT("days"))
 		{
 			Life->Legend().Rehearse(Args.Num() > 1 ? FCString::Atof(*Args[1]) : 7.f);
@@ -87,11 +101,11 @@ namespace
 		}
 		else
 		{
-			UE_LOG(LogBCLife, Warning, TEXT("BC.Legend show | word | table | why | song | days <n> | play <showman|butcher|ghost>"));
+			UE_LOG(LogBCLife, Warning, TEXT("BC.Legend show | word | table | why | song | rhyme | posters | courier | days <n> | play <showman|butcher|ghost>"));
 		}
 	}
 
-	FAutoConsoleCommandWithWorldAndArgs LegendCommand(TEXT("BC.Legend"), TEXT("BC.Legend show: what they believe and what is true. word: who knows what, and what is on its way. table: how long news takes now. why: how the office here knows the first player. song. days <n>: lets the stories, not the calendar, grow older. play <style>: a few deeds."), FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&RunLegend));
+	FAutoConsoleCommandWithWorldAndArgs LegendCommand(TEXT("BC.Legend"), TEXT("BC.Legend show: what they believe and what is true. word: who knows what, and what is on its way. table: how long news takes now. why: how the office here knows the first player. song, rhyme. posters: hangs them at once. courier: sends a man by road. days <n>: lets the stories, not the calendar, grow older. play <style>: a few deeds."), FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&RunLegend));
 }
 
 #endif

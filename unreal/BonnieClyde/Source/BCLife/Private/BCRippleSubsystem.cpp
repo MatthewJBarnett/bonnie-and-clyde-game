@@ -18,6 +18,7 @@
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLifeInterface.h"
+#include "Interfaces/BCMindInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCRecordInterface.h"
 #include "Interfaces/BCWordInterface.h"
@@ -25,6 +26,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
+#include "UObject/SoftObjectPath.h"
 #include <initializer_list>
 
 namespace
@@ -140,6 +142,13 @@ ABCGameState* UBCRippleSubsystem::Clock() const
 }
 
 // ---------------------------------------------------------------- beginning and end
+
+void UBCRippleSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+	// Before the game state is made, so that whoever looks for IBCRippleInterface when the world begins finds it.
+	ABCGameState::RegisterService(TSoftClassPtr<UActorComponent>(FSoftObjectPath(TEXT("/Script/BCLife.BCRippleStateComponent"))));
+}
 
 void UBCRippleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
@@ -282,7 +291,6 @@ bool UBCRippleSubsystem::NameVictim(const FVector& At, FString& OutName, FString
 	{
 		return false;
 	}
-	bNamesVictims = true;
 	const int32 House = Web->FindVictim(AreaAt(At), Web->NextId);
 	if (House == INDEX_NONE)
 	{
@@ -380,7 +388,8 @@ void UBCRippleSubsystem::OnRecord(int32 Id, bool bNew)
 			// The name in the record decides who grieves. Officers are mourned by the county, and somebody whom others knew by name by those others.
 			const FString Name = Deed.Dead.IsValidIndex(Before) ? Deed.Dead[Before] : FString();
 			Killed.House = Data->GetBook().Houses.IndexOfByPredicate([&Name](const FBCRippleHouse& Item) { return !Name.IsEmpty() && Item.Earner == Name; });
-			Killed.bNamed = Deed.Deed == EBCDeed::OfficerKilled || (bNamesVictims && Killed.House == INDEX_NONE);
+			// One dead man, one name: a family grieves when it is theirs, and only once.
+			Killed.bNamed = Deed.Deed == EBCDeed::OfficerKilled || Killed.House == INDEX_NONE || Web->Houses[Killed.House].bDied;
 			Act(Killed, NAME_None, Deed.Position);
 		}
 		return;
@@ -661,6 +670,10 @@ void UBCRippleSubsystem::StepHours(int32 Now)
 	}
 	CarryOut();
 	Publish();
+	if (StateComponent.IsValid() && Web->Stands.ContainsByPredicate([Before, Now](const FBCRippleStand& Stand) { return Stand.Due > Before && Stand.Due <= Now; }))
+	{
+		StateComponent->AnnounceArrival();
+	}
 }
 
 void UBCRippleSubsystem::Speak()
@@ -827,6 +840,17 @@ bool UBCRippleSubsystem::Do(const FBCRippleOrder& Order)
 		}
 		if (Order.What == FBCRippleOrder::EWhat::Owner)
 		{
+			const FName Shop = Book.Places[Order.Index].Id;
+			Heirs.Remove(Shop);
+			IBCMindInterface* Minds = Book.Places[Order.Index].Keeper.IsNone() ? IBCMindInterface::Get(this) : nullptr;
+			const FName Heir = Minds ? Minds->FindHeir(Shop) : NAME_None;
+			FBCMindView Buyer;
+			if (!Heir.IsNone() && Minds->GetMind(Heir, Buyer))
+			{
+				// Somebody from here had been saving for it. No need to invent anybody.
+				Heirs.Add(Shop, Buyer.Name);
+				Minds->TakePlace(Shop, Heir);
+			}
 			PrintOwner(Order.Index);
 			Raise(TEXT("BC.Event.Ripple.Owner"), nullptr, Where[Order.Index], Book.Places[Order.Index].Id, static_cast<float>(Order.Value));
 		}
@@ -935,6 +959,7 @@ void UBCRippleSubsystem::Publish()
 			FBCRippleOwnerState& Added = Owners.AddDefaulted_GetRef();
 			Added.Place = Book.Places[Index].Id;
 			Added.Count = static_cast<uint8>(FMath::Clamp(Web->Places[Index].Owner, 1, 255));
+			Added.Heir = Heirs.FindRef(Added.Place);
 		}
 	}
 	Component->SetOwners(Owners);
@@ -1084,7 +1109,15 @@ FString UBCRippleSubsystem::WriteSave() const
 	}
 	Root->SetArrayField(TEXT("notes"), Notes);
 	Root->SetNumberField(TEXT("spoken"), Spoken);
-	Root->SetBoolField(TEXT("named"), bNamesVictims);
+	const TSharedRef<FJsonObject> Buyers = MakeShared<FJsonObject>();
+	for (const FBCRipplePlace& Place : Book.Places)
+	{
+		if (const FString* Heir = Heirs.Find(Place.Id))
+		{
+			Buyers->SetStringField(Place.Id.ToString(), *Heir);
+		}
+	}
+	Root->SetObjectField(TEXT("heirs"), Buyers);
 
 	FString Out;
 	const TSharedRef<TJsonWriter<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>> Writer = TJsonWriterFactory<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>::Create(&Out);
@@ -1222,14 +1255,25 @@ void UBCRippleSubsystem::ReadSave(const FString& Text, int32 Version)
 			Web->Waiting.Add(Order);
 		}
 	});
+	Heirs.Reset();
+	const TSharedPtr<FJsonObject>* Buyers = nullptr;
+	if (Root->TryGetObjectField(TEXT("heirs"), Buyers))
+	{
+		for (const FBCRipplePlace& Place : Book.Places)
+		{
+			FString Heir;
+			if ((*Buyers)->TryGetStringField(Place.Id.ToString(), Heir) && !Heir.IsEmpty())
+			{
+				Heirs.Add(Place.Id, Heir);
+			}
+		}
+	}
 	Numbered.Reset();
 	ReadRows(*Root, TEXT("notes"), 2, [&](FName Id, const TArray<double>& N)
 	{
 		Numbered.Add(FBCNumberedNotes{ Id, Int(N[0]), Int(N[1]) });
 	});
 	Spoken = FMath::Max(0, Int(ReadOne(*Root, TEXT("spoken"), 0.0)));
-	bNamesVictims = false;
-	Root->TryGetBoolField(TEXT("named"), bNamesVictims);
 	// The flag of a chosen return is saved with the missions.
 	W.Pending = ReturnBy(ReadId(*Root, TEXT("pending")));
 	W.PendingSince = Int(ReadOne(*Root, TEXT("since"), LastHour));

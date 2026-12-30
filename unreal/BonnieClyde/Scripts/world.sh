@@ -1,6 +1,7 @@
 #!/bin/bash
 # Builds the real map, one stage at a time. Run the same line again to go on where it stopped. docs/unreal/build-the-world.md
 #   Scripts/world.sh                 grapevine: a square kilometre with everything on it, first and in minutes
+#   Scripts/world.sh art             imports new models and surfaces first (materials, import_art, stage)
 #   Scripts/world.sh land            the whole ground, roads, rail, bridges, tunnels, water, plants
 #   Scripts/world.sh town joplin     one town on it (dallas west_dallas joplin gibsland boise_city grapevine kilgore stringtown)
 #   Scripts/world.sh all             every town and the countryside, sky; then the distant models of the towns
@@ -45,7 +46,7 @@ stage() { # name, town: starts the editor until the stage says that it is throug
 		fi
 	done
 	cat "$WORK/world_result.txt"
-	tail -n 40 "$WORK/world_report.txt"
+	if [ "$1" = art ]; then cat "$WORK/result.txt"; else tail -n 40 "$WORK/world_report.txt"; fi
 }
 
 far() { # one level of distant models for the towns; the map works without them
@@ -55,7 +56,7 @@ far() { # one level of distant models for the towns; the map works without them
 }
 
 case "$STAGE" in
-	grapevine|land) stage "$STAGE" ;;
+	art|grapevine|land) stage "$STAGE" ;;
 	town) stage town "${TOWN:-joplin}" ;;
 	all) stage all && far ;;
 	far) far ;;
@@ -64,5 +65,5 @@ case "$STAGE" in
 		rm -rf Content/Generated/World/BC_World.umap Content/Generated/World/BC_Grapevine.umap Content/Generated/World/HLOD_Towns.uasset
 		for kind in __ExternalActors__ __ExternalObjects__; do rm -rf "Content/$kind/Generated/World/BC_World" "Content/$kind/Generated/World/BC_Grapevine"; done
 		rm -f "$WORK/world.json"; echo "The maps are gone. Scripts/world.sh builds them again" ;;
-	*) sed -n '2,11p' "$0"; exit 2 ;;
+	*) sed -n '2,12p' "$0"; exit 2 ;;
 esac

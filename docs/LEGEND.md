@@ -40,7 +40,11 @@ A **note** is one piece of paper or one thing people repeat: what, where, when, 
 | Newspaper | 6:00, if the editor had it by 2:00 | |
 | Radio | 7, 12, 18, 22, once the station has it | |
 | Talk | a day from one town to the next | |
+| Wanted posters | printed 2 h after the paper reaches an office, hung from 7:00 to 20:00 at the office, bank, station and shops | the town has read one after 8 h |
 
+- **Wanted posters** say what *that office* believes: its mistakes, its wrong man, a photograph only where the photograph has arrived, a reward by how grave it thinks the matter is, and a pencil line from the public. From 2 stars, two people an office. Torn down, a wall stays bare for two days; the town learns the name only when a sheet has hung for 8 hours, so tearing all of them keeps a town ignorant. Whoever sees it may shout.
+- **A courier** drives where no wire works: one county car, one pouch. Block the road, get out and raise a gun at him for two seconds, and he gives up. Keep the pouch (it comes by mail a day later), write another car into it, or wish him a good road.
+- **Behind a fence**, from 15:00 to 18:30, somebody skips rope to what the town thinks of you, or to your last bank. Only the voice; no child is ever there.
 - An office wires everybody from 2.5 stars, tells its neighbour from 1.5, and keeps the rest. When a line is mended, what was waiting goes at once.
 - Each step may get a detail wrong (2 to 30%): one digit of a plate, another car, no colour. **A copy with a mistake is a paper of its own**, so Joplin may look for a Plymouth while Dallas has it right.
 - A mask or a strange face means a description, not a name; the name comes from the drawer, a photograph, or how well the face is known. An office may settle on **the wrong man**.
@@ -117,9 +121,9 @@ Missions pay fame and sympathy into the legend. It sets, for any mission, line o
 | No `legend.json` | nothing of this runs; the old simple courts of BCLaw take over |
 
 ## Files
-`BCLife`: `BCRecordComponent`, `BCWord`, `BCLegend`, `BCLegendBook`, `BCLegendStateComponent`, `BCLegendPlayerComponent`, `BCLegendLook`, `BCLegendDev`. `BCLaw`: `BCLawHunter` rewritten, reports, sight, dispatch and courts changed. Texts and all numbers: `src/content/legend` (`node src/content/legend/_check.mjs`), exported as `legend.json`.
-**Console:** `BC.Legend show | word | table | why | song | days <n> | play <showman|butcher|ghost>`.
-**Cost** (estimates): once a second over at most 40 notes and 18 stories; one car when a messenger is near. Joining 3 to 6 KB, then under 20 B/s. Save late in the game: word and legend 8 to 13 KB, record 4 to 10 KB, for an aim of 8 KB each. Small things are forgotten first: a lamp at odd hours after a week, a till after a fortnight, a killing after a season; photographs and prints stay.
+`BCLife`: `BCRecordComponent`, `BCWord`, `BCLegend`, `BCLegendBook`, `BCLegendStateComponent`, `BCLegendPlayerComponent`, `BCLegendLook`, `BCLegendPoster`, `BCLegendDev`. `BCLaw`: `BCLawHunter` rewritten, reports, sight, dispatch and courts changed. Texts and all numbers: `src/content/legend` (`node src/content/legend/_check.mjs`), exported as `legend.json`.
+**Console:** `BC.Legend show | word | table | why | song | rhyme | posters | courier | days <n> | play <showman|butcher|ghost>`.
+**Cost** (estimates): once a second over at most 40 notes and 18 stories; one car when a messenger is near, at most a few posters within 90 m, 640 x 896 each. Joining 3 to 6 KB, then under 20 B/s. Save late in the game: word and legend 8 to 13 KB, record 4 to 10 KB, for an aim of 8 KB each. Small things are forgotten first: a lamp at odd hours after a week, a till after a fortnight, a killing after a season; photographs and prints stay.
 
 ## What the simulation shows
 `node tools/legend-sim.mjs`. It uses the same `rules.js`, and fails when `BCLawHunter.cpp` has other numbers. It is a model of the rules, not of the game: how often players meet witnesses or heed a warning is assumed.
@@ -128,10 +132,26 @@ Missions pay fame and sympathy into the legend. It sets, for any mission, line o
 - After 813 days: showman hero, butcher butcher, ghost ghost, random mostly famous, quiet thief a small hero or nobody. Jailed by Hamer: ghost 0.4 times, creature of habit 6.7, the same player who changes habits after meeting him 2.5.
 
 ## Check when compiling
+- `BCLegendPoster.cpp`: `FCanvasTextItem` with an `FSlateFontInfo` into a render target, direction of the picture on `/Engine/BasicShapes/Plane`, no smaller copies of the texture (shimmer from afar). New modules in `BCLife.Build.cs`: `Slate`, `SlateCore`.
 - `UPROPERTY(NotReplicated)` inside replicated structs with Iris; `TArray<FVector_NetQuantize>` inside a replicated struct.
 - `ACharacter` spawned on one machine only, `SetReplicates(false)` before `FinishSpawning` (`BCLegendLook.cpp`).
 - `FJsonObject::Values` key type; `FString::Join`, `TSet::Array`, `FCString::Atod`; `FTransform::SetRotation`.
 - `UActorComponent` without replication as a service on the game state (`BCRecordComponent`): guests must simply not have it.
+
+## First encounter: ten steps for the build computer
+Host alone, new game, any member of the cast, no mask, a Ford V-8 with its plate, a revolver. Run `bc.life.build()` first for the paper of the posters. Say after each step whether it was *seen*; the console only confirms.
+1. `BC.Time 10`, `BC.Goto gibsland_store`. **Seen:** no poster beside the door, people greet you as anybody. `BC.Legend word`: nothing about you.
+2. At a telephone pole of Gibsland choose "Clip on and listen", then cut the line. **Seen:** the loose wire. `BC.Legend table`: from Gibsland it now says car.
+3. Hold up `gibsland_bank`, face bare, let one clerk live and talk, leave in the Ford past somebody on the pavement. **Seen:** somebody runs for the sheriff, not for the telephone.
+4. Wait 200 m out on the road to Dallas. **Seen:** within a minute a county car with one deputy (else `BC.Legend courier`). No marker shows him.
+5. Put the Ford across the road, get out, raise the gun within 12 m of him. **Seen:** he stops, hands up, prompt "Take the pouch"; the line of text names the bank, your car, your plate. Choose "Write another car into it". **Seen:** he drives on.
+6. After 12:30 return on foot to `gibsland_store`. **Seen:** a poster beside the door: WANTED, the bank, your true plate, a reward, no photograph.
+7. Hold "Tear it down". **Seen:** a ragged strip stays under the nails, for a guest too. Leave for a minute and return: still bare. The bank still has its own.
+8. Drive to `dallas_police` once he has arrived, about three hours after he left, and wait two more, by daylight. **Seen:** the poster there has a **Plymouth and a plate that is not yours**. Officers let the Ford pass; on foot with a bare face you may still be known.
+9. Get recognised in Gibsland, escape, open the journal. **Seen:** "How they knew", step by step, ending with the face or the plate. "One last look" is there too.
+10. `BC.Legend days 4`, `BC.Time 16`, walk among the houses of Gibsland for some minutes. **Seen:** a rhyme about a banker, from behind a house, nobody there. `BC.Legend play butcher`, `BC.Legend days 30`: another rhyme, another song from the singers, another pencil line on a new poster.
+
+If step 5 fails, look at how `BCAI` drivers treat a car across the road (`UpdateDrivers`: they swing out after 2.5 s) and whether a seated driver can surrender. If step 6 shows a blank or mirrored sheet, look at `ABCLegendPoster::Print` and the picture direction of the engine's plane.
 
 ## Test plan
 1. `BC.Legend table`, cut the pole at Gibsland, again: car instead of phone. Rob the bank, `BC.Legend word`; drive to Dallas before the messenger, walk past the police station; then wait for him.

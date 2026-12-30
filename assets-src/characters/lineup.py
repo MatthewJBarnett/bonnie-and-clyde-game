@@ -13,4 +13,7 @@ if __name__ == '__main__':
         D = describe(i); ps = posed(outfit(D, size), D, ('idle', 'idle_2', 'idle', 'idle_3', 'idle')[k % 5], k * 1.7); h = D['person'].height
         for q in ps: q['P'] = q['P'] + A(k * 2., 0, 0)
         parts += ps; vs.append((22, 3, A(k * 2., -.03, h * .915), .165) if not full else (22, 3, A(k * 2., 0, .92), 1.0)); print(i, D['preset'], D['origin'], D['age'], flush=True)
-    print([(q['name'], len(q['F'])) for q in ps]); glance(n, parts, vs, (0, 0, 0), 1, size=(330, 420) if not full else (420, 800), spp=6)
+    
+    if '-b' in sys.argv: # black outlines, as from far away
+        for q in parts: q['mat'] = dict(name='ink', col=(.001, .001, .001), r=1., spec=0.)
+    glance(n, parts, vs, (0, 0, 0), 1, size=(330, 420) if not full else (420, 800), spp=6)

@@ -29,8 +29,10 @@ struct FBCRippleOwnerState
 
 	UPROPERTY() FName Place;
 	UPROPERTY() uint8 Count = 0;
+	/** Somebody of docs/MINDS.md who had saved for it. Empty: a stranger, whose name every machine works out. */
+	UPROPERTY() FString Heir;
 
-	bool operator==(const FBCRippleOwnerState& Other) const { return Place == Other.Place && Count == Other.Count; }
+	bool operator==(const FBCRippleOwnerState& Other) const { return Place == Other.Place && Count == Other.Count && Heir == Other.Heir; }
 };
 
 /** One district, in tenths, so that it is only sent when somebody could notice. */
@@ -64,6 +66,8 @@ public:
 	// ---- Server
 	void SetPeople(const TArray<FBCRippleStandState>& NewStands, uint32 NewSeed);
 	void SetOwners(const TArray<FBCRippleOwnerState>& NewOwners);
+	/** Somebody has arrived: nothing in the state changes, but bHere does. */
+	void AnnounceArrival() { Changed.Broadcast(); }
 	void SetMoods(const TArray<FBCRippleMoodState>& NewMoods);
 	/** Returns that have been met, oldest first. */
 	void SetMet(const TArray<FName>& NewMet);

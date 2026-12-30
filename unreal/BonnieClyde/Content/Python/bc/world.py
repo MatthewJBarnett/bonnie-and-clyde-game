@@ -8,7 +8,7 @@ In the editor's Python console the same: from bc import world; world.start('grap
 
 A step has one or more ways to do its work. If a way fails, or takes the whole editor down, the next one is used; if none works the step is left out and
 the rest goes on. What happened is in Saved/BCImport/world_report.txt; the memory of finished steps is Saved/BCImport/world.json.
-A finished step runs again when its data, its scripts or the imported models changed. To repeat one: world.start('land', only=['roads']).
+A finished step runs again when its data, its scripts or the imported models changed. To repeat one: ONLY=roads Scripts/world.sh land, or world.start('land', only=['roads']).
 
 The data comes from tools/worldgen/gen.py, the geometry from BCWorldGen (UBCWorldBuilder). For contributors: docs/unreal/build-the-world.md, design: docs/unreal/worldgen.md."""
 import fnmatch
@@ -715,8 +715,13 @@ def work(stage, town=None, only=None, ticking=False):
     return failed
 
 
-def build(only=None, stage='all', town=None):
-    """Everything at once, without a pause. For build_all.py. only: names of steps to repeat even if nothing changed."""
+def build(only=None, stage=None, town=None):
+    """build_all.py comes here without a stage: the map takes an hour and wants a living editor window, so it has a command of its own.
+    With a stage: everything at once, without a pause. only: names of steps to repeat even if nothing changed."""
+    if not stage and not only:
+        log('the map is built by Scripts/world.sh grapevine, land, all; see docs/unreal/build-the-world.md')
+        return
+    stage = stage or 'all'
     todo = work(stage, town, only)
     while True:
         try:

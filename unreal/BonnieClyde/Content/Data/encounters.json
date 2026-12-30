@@ -11822,7 +11822,7 @@
   "rewards": {}
  },
  {
-  "id": "enc_rip_tackett_boots",
+  "id": "enc_rip_nance_boots",
   "title": "The Night Shift's Boots",
   "weight": 60,
   "where": {
@@ -11843,7 +11843,7 @@
   "once": true,
   "requires": {
    "flags": {
-    "rip_tackett_boots": true
+    "rip_nance_boots": true
    }
   },
   "spawn": [
@@ -11851,7 +11851,7 @@
     "key": "roy",
     "type": "ped",
     "preset": "worker",
-    "name": "Roy Tackett",
+    "name": "Elbert Nance",
     "behavior": "idle",
     "faction": "civilian"
    },
@@ -11859,7 +11859,7 @@
     "key": "dean",
     "type": "ped",
     "preset": "worker",
-    "name": "Dean Tackett",
+    "name": "Dean Nance",
     "at": {
      "spawn": "roy",
      "dx": 2,
@@ -14082,7 +14082,7 @@
   "rewards": {}
  },
  {
-  "id": "enc_rip_rideau_bearers",
+  "id": "enc_rip_merriwether_bearers",
   "title": "They Were One Short",
   "weight": 60,
   "where": {
@@ -14104,7 +14104,7 @@
   "once": true,
   "requires": {
    "flags": {
-    "rip_rideau_bearers": true
+    "rip_merriwether_bearers": true
    }
   },
   "spawn": [
@@ -14120,7 +14120,7 @@
     "key": "esther",
     "type": "ped",
     "preset": "woman_town",
-    "name": "Esther Rideau",
+    "name": "Esther Merriwether",
     "at": {
      "spawn": "deacon",
      "dx": 4,
@@ -14186,7 +14186,7 @@
      ],
      [
       "deacon",
-      "Lucien Rideau. He hauled for the cafe. He was shot, and nobody can tell his wife what for. She keeps asking it politely."
+      "Otis Merriwether. He hauled for the cafe. He was shot, and nobody can tell his wife what for. She keeps asking it politely."
      ],
      [
       "esther",
@@ -14246,7 +14246,7 @@
      "dz": 6
     },
     "prompt": "Set him down",
-    "objective": "Carry Lucien Rideau to the gate of the churchyard",
+    "objective": "Carry Otis Merriwether to the gate of the churchyard",
     "hold": 3,
     "onFoot": true,
     "say": [
@@ -14323,7 +14323,7 @@
   "rewards": {}
  },
  {
-  "id": "enc_rip_pruett_cap",
+  "id": "enc_rip_ames_cap",
   "title": "The Cap Is Too Big",
   "weight": 60,
   "where": {
@@ -14345,7 +14345,7 @@
   "once": true,
   "requires": {
    "flags": {
-    "rip_pruett_cap": true
+    "rip_ames_cap": true
    }
   },
   "spawn": [
@@ -14353,7 +14353,7 @@
     "key": "hal",
     "type": "ped",
     "preset": "worker",
-    "name": "Hal Pruett",
+    "name": "Hal Ames",
     "behavior": "idle",
     "faction": "civilian"
    }
@@ -14367,7 +14367,7 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "A drayman is backing a cart, and his cap keeps coming down over his eyes"
+    "objective": "A man is backing an ice wagon, and his cap keeps coming down over his eyes"
    },
    {
     "type": "dialogue",
@@ -14378,7 +14378,7 @@
      ],
      [
       "hal",
-      "It was my brother Walter's cart, and his horse, and this is his hat. He was killed on a street corner in Dallas, by people who were killing somebody else, or nobody. I was laying brick in Tulsa."
+      "It was my brother Wendell's ice wagon, and his horse, and this is his hat. He was killed on a street corner, by people who were killing somebody else, or nobody. I was laying brick in Tulsa."
      ],
      [
       "hal",
@@ -14432,7 +14432,7 @@
     "type": "escort",
     "key": "hal",
     "at": "dallas_market",
-    "objective": "Walk with Hal Pruett and the cart to the market",
+    "objective": "Walk with Hal Ames and the ice to the market",
     "failIf": [
      {
       "dead": "hal"
@@ -14441,7 +14441,7 @@
     "say": [
      [
       "hal",
-      "Here he drank coffee. Here he quarrelled about the weight of a stove. Here there is a lady who came out, looked at the hat, and went in again."
+      "Here he drank coffee. Here he quarrelled about the weight of a block. Here there is a lady who came out, looked at the hat, and went in again."
      ],
      [
       "hal",
@@ -14491,7 +14491,7 @@
      ],
      [
       "hal",
-      "WALTER. Now you go, before I put down these reins."
+      "WENDELL. Now you go, before I put down these reins."
      ]
     ]
    },
@@ -14507,7 +14507,7 @@
   "rewards": {}
  },
  {
-  "id": "enc_rip_tackett_pails",
+  "id": "enc_rip_nance_pails",
   "title": "Forty Dinners",
   "weight": 60,
   "where": {
@@ -14530,7 +14530,7 @@
   "once": true,
   "requires": {
    "flags": {
-    "rip_tackett_pails": true
+    "rip_nance_pails": true
    }
   },
   "spawn": [
@@ -14538,7 +14538,7 @@
     "key": "merle",
     "type": "ped",
     "preset": "woman_town",
-    "name": "Merle Tackett",
+    "name": "Merle Nance",
     "behavior": "idle",
     "faction": "civilian"
    },
@@ -14673,7 +14673,7 @@
      ],
      [
       "merle",
-      "No. I see. From Roy, then. He would like that, he was never known to buy a round."
+      "No. I see. From Elbert, then. He would like that, he was never known to buy a round."
      ]
     ]
    },
@@ -14689,7 +14689,7 @@
   "rewards": {}
  },
  {
-  "id": "enc_rip_coker_benefit",
+  "id": "enc_rip_inman_benefit",
   "title": "Pass the Hat",
   "weight": 60,
   "where": {
@@ -14710,7 +14710,7 @@
   "once": true,
   "requires": {
    "flags": {
-    "rip_coker_benefit": true
+    "rip_inman_benefit": true
    }
   },
   "spawn": [
@@ -14739,7 +14739,7 @@
     "key": "opal",
     "type": "ped",
     "preset": "woman_town",
-    "name": "Winnie Coker",
+    "name": "Winnie Inman",
     "at": {
      "spawn": "fid",
      "dx": 6,
@@ -14765,7 +14765,7 @@
     "lines": [
      [
       "hat",
-      "It is a benefit. For Winnie Coker, there, with her hands in her lap. Jim laid pipe for eight years and never even fell off anything. Then he stepped out to buy tobacco."
+      "It is a benefit. For Winnie Inman, there, with her hands in her lap. Walter laid pipe for eight years and never even fell off anything. Then he stepped out to buy tobacco."
      ],
      [
       "hat",
@@ -14773,7 +14773,7 @@
      ],
      [
       "fid",
-      "What did he like? Did anybody ever hear Jim say what he liked?"
+      "What did he like? Did anybody ever hear Walter say what he liked?"
      ]
     ]
    },
@@ -14795,7 +14795,7 @@
      },
      {
       "id": "some",
-      "text": "Put in what the others put in, and ask Winnie Coker to dance",
+      "text": "Put in what the others put in, and ask Winnie Inman to dance",
       "goto": "some_65",
       "effects": {
        "money": -1,
@@ -14841,7 +14841,7 @@
     "type": "interact",
     "key": "opal",
     "prompt": "Offer her your hand",
-    "objective": "Ask Winnie Coker",
+    "objective": "Ask Winnie Inman",
     "hold": 4
    },
    {
@@ -14849,7 +14849,7 @@
     "lines": [
      [
       "opal",
-      "I do not know this one. Do I? He always hummed it wrong."
+      "I do not know this one. Do I? He always whistled it, both parts at once."
      ],
      [
       "opal",
@@ -14886,7 +14886,7 @@
   "rewards": {}
  },
  {
-  "id": "enc_rip_salinas_photo",
+  "id": "enc_rip_quarles_photo",
   "title": "Have You Seen This Man",
   "weight": 60,
   "where": {
@@ -14908,7 +14908,7 @@
   "once": true,
   "requires": {
    "flags": {
-    "rip_salinas_photo": true
+    "rip_quarles_photo": true
    }
   },
   "spawn": [
@@ -14916,7 +14916,7 @@
     "key": "ines",
     "type": "ped",
     "preset": "woman_town",
-    "name": "Ines Salinas",
+    "name": "Inez Quarles",
     "behavior": "idle",
     "faction": "civilian"
    }
@@ -14937,7 +14937,7 @@
     "lines": [
      [
       "ines",
-      "Excuse me. This is my brother Beto. Did you see him, the day he was shot? I am asking everybody who was in West Dallas. I have asked two hundred and eleven."
+      "Excuse me. This is my brother Lester. Did you see him, the day he was shot? I am asking everybody who was in West Dallas. I have asked two hundred and eleven."
      ],
      [
       "ines",
@@ -15054,7 +15054,7 @@
   "rewards": {}
  },
  {
-  "id": "enc_rip_quarles_dog",
+  "id": "enc_rip_sallee_dog",
   "title": "A Dog at the Fork",
   "weight": 60,
   "where": {
@@ -15077,7 +15077,7 @@
   "once": true,
   "requires": {
    "flags": {
-    "rip_quarles_dog": true
+    "rip_sallee_dog": true
    }
   },
   "spawn": [
@@ -15126,7 +15126,7 @@
     "lines": [
      [
       "boss",
-      "It is for Newt Quarles's dog. She waits here. He rode out by this post one morning, and somebody shot him on the road to town, and nobody can explain it to her."
+      "It is for Irvin Sallee's dog. She waits here. He rode out by this post one morning, and somebody shot him on the road to town, and nobody can explain it to her."
      ],
      [
       "boss",
@@ -15221,7 +15221,7 @@
   "rewards": {}
  },
  {
-  "id": "enc_rip_womack_cans",
+  "id": "enc_rip_boggs_cans",
   "title": "Six Cans on a Wall",
   "weight": 60,
   "where": {
@@ -15243,7 +15243,7 @@
   "once": true,
   "requires": {
    "flags": {
-    "rip_womack_cans": true
+    "rip_boggs_cans": true
    }
   },
   "spawn": [
@@ -15251,7 +15251,7 @@
     "key": "lee",
     "type": "ped",
     "preset": "drifter",
-    "name": "Lee Womack",
+    "name": "Lee Boggs",
     "behavior": "idle",
     "faction": "civilian",
     "weapon": "revolver"
@@ -15287,7 +15287,7 @@
      ],
      [
       "lee",
-      "My brother Ezra was killed. He handled powder nineteen years and it was a man with a pistol. So I bought one. I am going to find him, when I can hit something."
+      "My brother Thurman was killed. He handled powder nineteen years and it was a man with a pistol. There is half a porch standing at home. So I bought one. I am going to find him, when I can hit something."
      ],
      [
       "lee",
@@ -15352,7 +15352,7 @@
      ],
      [
       "lee",
-      "No. Nor do I. Ezra would have laughed till he had to sit down. I will send Mother the thirty."
+      "No. Nor do I. Thurman would have laughed till he had to sit down. I will send Mother the thirty."
      ]
     ]
    },
@@ -15430,7 +15430,7 @@
   "rewards": {}
  },
  {
-  "id": "enc_rip_stroud_keys",
+  "id": "enc_rip_whitcomb_keys",
   "title": "Which Key Is Which",
   "weight": 60,
   "where": {
@@ -15453,7 +15453,7 @@
   "once": true,
   "requires": {
    "flags": {
-    "rip_stroud_keys": true
+    "rip_whitcomb_keys": true
    }
   },
   "spawn": [
@@ -15461,7 +15461,7 @@
     "key": "nan",
     "type": "ped",
     "preset": "woman_town",
-    "name": "Nan Stroud",
+    "name": "Nan Whitcomb",
     "behavior": "idle",
     "faction": "civilian"
    },
@@ -15495,7 +15495,7 @@
     "lines": [
      [
       "nan",
-      "There are forty. He never wrote down which. I said, Lyman, what if you should be ill? He said, then nobody will steal the spoons."
+      "There are forty. He never wrote down which. I said, Edgar, what if you should be ill? He said, then nobody will steal the spoons."
      ],
      [
       "nan",
@@ -15521,7 +15521,7 @@
      },
      {
       "id": "pay",
-      "text": "Give her money, and say Lyman lent it to you",
+      "text": "Give her money, and say Edgar lent it to you",
       "goto": "pay_69",
       "effects": {
        "money": -25,
@@ -15690,7 +15690,7 @@
   "rewards": {}
  },
  {
-  "id": "enc_rip_salinas_truck",
+  "id": "enc_rip_quarles_truck",
   "title": "Half a Truck",
   "weight": 60,
   "where": {
@@ -15712,7 +15712,7 @@
   "once": true,
   "requires": {
    "flags": {
-    "rip_salinas_truck": true
+    "rip_quarles_truck": true
    }
   },
   "spawn": [
@@ -15720,7 +15720,7 @@
     "key": "beto",
     "type": "ped",
     "preset": "worker",
-    "name": "Beto Salinas",
+    "name": "Lester Quarles",
     "behavior": "idle",
     "faction": "civilian"
    },

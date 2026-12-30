@@ -266,4 +266,49 @@ Nobody came and nobody went,
 Nobody took what nobody spent.
 Nobody's sitting in nobody's chair.
 Turn around quickly, and nobody's there.
+
+Who shut the window? Who ate the pie?
+Who left the gate open? Nobody. I.
+Knock on the table and look at the door.
+It was one, it was two, and it isn't there any more.
+
+== bank
+Banker, banker, count to ten,
+Turn around and count again.
+How many nickels has he got?
+One in the inkwell, and that's the lot.
+
+Hands on your head and your nose to the wall,
+How many dollars were there in all?
+Papa says twenty, the paper says more,
+Skip till you've counted what went out the door.
+
+== escape
+Lock him in the kitchen, lock him in the hall,
+Lock him in the coal shed, he won't stay at all.
+Which way, which way, over the stile?
+Give him to a hundred, and that makes a mile.
+
+Sheriff's in the front yard, who's in the back?
+Nobody, nobody, only a sack.
+Open up the sack and what's in there?
+Four old potatoes and somebody's chair.
+
+== fire
+Bucket, bucket, pass it along,
+Whoever spills it has to sing the song.
+Who lit the candle? Not me, not you.
+Run for the well, and the well ran too.
+
+== arrest
+Sit in the corner and don't you cry,
+They took your bootlaces, they took your tie.
+How long, jailer, how long, please?
+Seven more skips and a piece of cheese.
+
+== gift
+What's on the doorstep, wrapped in a sock?
+Five silver dollars, and nobody knocked.
+Who shall we thank for it? Whisper the name.
+If anyone asks you, say nobody came.
 `)];

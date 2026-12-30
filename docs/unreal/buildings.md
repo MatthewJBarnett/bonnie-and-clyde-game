@@ -13,11 +13,11 @@ Files: `BCBuilding*` in `Source/BCWorldGen`, `BCCore/Public/Interfaces/BCBuildin
 | Pieces | `world_buildings_pieces.py` | kit pieces, plaster, floors, stairs, roofs, signs. What the artists have not made yet becomes plain boxes, listed by `python3 world_buildings_pieces.py` |
 | Streets | `world_buildings_town.py` | lamps, telegraph poles and wires, hydrants, benches, letter boxes, news stands |
 | Check | `world_buildings_check.py [--write] [--map x.png]` | see below; `--write` makes `buildings.json` |
-| Editor | `world_buildings.py` | `bc/world.py` calls its `populate`; one place alone: `from bc import world_buildings; world_buildings.build(only='dallas_bank')` |
+| Editor | `world_buildings.py` | `bc/world.py` calls its `populate`, a town at a time; one place alone: `from bc import world_buildings; world_buildings.build(only='dallas_bank')` |
 
 Everything is decided by seeds from the lot ids, so every machine and every run gives the same town. **Run the check with `--write` again whenever `lots.json` changes.**
 
-Now: 1708 buildings, 1153 enterable (Dallas 289 of 640; every building of the small towns and the country, except privies), 9340 rooms on up to five walkable storeys plus cellars, 9843 doors, 38,100 markers, 13,500 lamps. No loading: interiors stand in place.
+Now: 1736 buildings, 1177 enterable (Dallas 294 of 649; every building of the small towns and the country, except privies), 9392 rooms on up to five walkable storeys plus cellars, 9901 doors, 38,400 markers, 13,600 lamps. No loading: interiors stand in place.
 Walkable upper floors have a stair in the same shaft on each storey. Higher storeys of city blocks are shells with shallow furnished rooms behind the glass.
 
 ### The offline check

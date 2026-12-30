@@ -1023,7 +1023,7 @@ namespace BCMind
 		FMind* O = nullptr;
 		for (const TUniquePtr<FMind>& Entry : Minds)
 		{
-			if (Entry.Get() != &M && Entry->State == EState::Free && (Entry->Has & Truck) && !M.Crew.Contains(Entry->Id) && Get(*Entry, TEXT("route")) > 0)
+			if (Entry.Get() != &M && Entry->State == EState::Free && (Entry->Has & Truck) && !M.Crew.Contains(Entry->Id) && Get(*Entry, TEXT("route")) > 0 && !Is(*Entry, TEXT("straight")))
 			{
 				O = Entry.Get();
 				break;

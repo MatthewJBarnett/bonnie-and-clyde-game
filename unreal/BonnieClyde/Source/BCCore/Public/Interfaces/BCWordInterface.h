@@ -30,7 +30,9 @@ enum class EBCWordChannel : uint8
 	Radio,
 	Talk,
 	Tip,
-	Hamer
+	Hamer,
+	/** Read on a wall. */
+	Poster
 };
 
 UENUM(BlueprintType)

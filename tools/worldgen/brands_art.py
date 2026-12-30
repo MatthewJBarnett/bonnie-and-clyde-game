@@ -17,6 +17,7 @@ from PIL import Image  # noqa: E402
 
 import logos as L  # noqa: E402
 import logos_draw as D  # noqa: E402
+import logos_type as T  # noqa: E402
 
 OUT = os.path.join(ROOT, 'unreal/BonnieClyde/SourceArt/brands/extras')
 PAGE = 4096
@@ -70,7 +71,7 @@ def spoken(text):
 
 def fill(b, text, style, x, y, w, h, ink=1, **kw):
     size, lines = rows_of(text, w, h, .5 if style in ('condensed', 'typewriter') else .62)
-    size = min(size, h * .62)
+    size = min(size, h * .62, .99 * w / max(T.line(L.cased(q, style), style).w for q in lines))
     top = y + (h - size * (1.32 * len(lines) - .32)) / 2
     for i, line in enumerate(lines):
         b.line(L.cased(line, style), style, x, top + i * size * 1.32, w, size, ink=ink, stretch=len(lines) == 1, **kw)
@@ -131,7 +132,7 @@ def place(key, r, w, h):
         b.line(L.cased(r['name'], 'script') if kind == 'boat' and len(text) < 14 else text, 'script' if kind == 'boat' and len(text) < 14 else 'roman' if kind == 'train' else 'hand', 30, 38, w - 60, 112, ink=1, shade=3, off=6)
         a = np.asarray(b.color(pal))
         return Image.fromarray(np.dstack([a[..., :3], np.clip(D.ghost(a[..., 3], k % 9973, .3), 0, 255)]).astype('uint8'))
-    look = dict(street=('#1c2c4a', '#f2ecdc', '#f2ecdc', 'gothic'), alley=('#1c2c4a', '#f2ecdc', '#f2ecdc', 'gothic'), lodge=('#1d1a18', '#c9a24a', '#8a6a2c', 'roman'), ranch=('#5a4330', '#1d1510', '#2a1e14', 'rope'), farm=('#8f7f68', '#241d17', '#4a3b2c', 'hand')).get(kind, ('#efe8d6', '#1d1a18', '#1d1a18', 'gothic'))
+    look = dict(street=('#1c2c4a', '#f2ecdc', '#f2ecdc', 'gothic'), alley=('#1c2c4a', '#f2ecdc', '#f2ecdc', 'gothic'), lodge=('#1d1a18', '#c9a24a', '#8a6a2c', 'roman'), ranch=('#4a3524', '#e6d6ae', '#2a1e14', 'rope'), farm=('#d8cfb8', '#3a2018', '#4a3b2c', 'hand')).get(kind, ('#efe8d6', '#1d1a18', '#1d1a18', 'gothic'))
     b = D.Board(w, h, 3, 0)
     b.pale = D.lum(D.hexc(look[0])) > 120
     if kind in ('street', 'alley', 'lodge'):

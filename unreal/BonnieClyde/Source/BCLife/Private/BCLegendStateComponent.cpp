@@ -11,10 +11,12 @@
 #include "BCLifeSubsystem.h"
 #include "BCWord.h"
 #include "Dom/JsonObject.h"
+#include "Components/SceneComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCLawInterface.h"
@@ -24,6 +26,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
+#include "TimerManager.h"
 
 #define LOCTEXT_NAMESPACE "BCLegend"
 
@@ -89,6 +92,10 @@ void UBCLegendStateComponent::BeginPlay()
 	{
 		Service->RegisterProvider(this);
 	}
+	if (GetNetMode() != NM_DedicatedServer)
+	{
+		GetWorld()->GetTimerManager().SetTimer(YardTimer, this, &UBCLegendStateComponent::StepYard, 0.5f, true);
+	}
 }
 
 void UBCLegendStateComponent::EndPlay(const EEndPlayReason::Type Reason)
@@ -96,6 +103,10 @@ void UBCLegendStateComponent::EndPlay(const EEndPlayReason::Type Reason)
 	if (UBCInteractionServiceBase* Service = UBCInteractionServiceBase::Get(this))
 	{
 		Service->UnregisterProvider(this);
+	}
+	if (GetWorld())
+	{
+		GetWorld()->GetTimerManager().ClearTimer(YardTimer);
 	}
 	Super::EndPlay(Reason);
 }
@@ -353,7 +364,153 @@ void UBCLegendStateComponent::GetBallad(TArray<FString>& OutVerses) const
 FString UBCLegendStateComponent::GetRhyme() const
 {
 	const FBCLegendStanding All = GetStanding(GangId);
-	return All.Kind == EBCLegendKind::Nobody ? FString() : GetBook().Pick(FString(TEXT("rhyme/")) + MoodText(All.Kind), All.Name / 20u);
+	const ABCGameState* Game = GetWorld() ? GetWorld()->GetGameState<ABCGameState>() : nullptr;
+	const uint32 Day = Game ? static_cast<uint32>(FMath::Max(0, Game->Day)) : 0u;
+	// Every other day it is about the last thing people have been talking of, once the talk has reached the yards.
+	const FBCLegendTale* Fresh = nullptr;
+	for (const FBCLegendTale& Tale : Tales)
+	{
+		Fresh = !Tale.bRivals && Tale.Stage >= 2 && GetBook().Count(TEXT("rhyme/") + Tale.Group.ToString()) > 0 && (!Fresh || Tale.Id > Fresh->Id) ? &Tale : Fresh;
+	}
+	if (Fresh && (Day % 2u == 0u || All.Kind == EBCLegendKind::Nobody))
+	{
+		return GetBook().Pick(TEXT("rhyme/") + Fresh->Group.ToString(), static_cast<uint32>(Fresh->Id));
+	}
+	return All.Kind == EBCLegendKind::Nobody ? FString() : GetBook().Pick(FString(TEXT("rhyme/")) + MoodText(All.Kind), Day / 2u);
+}
+
+void UBCLegendStateComponent::StepYard()
+{
+	const ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();
+	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+	const APawn* Person = Player ? Player->GetPawn() : nullptr;
+	UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(this);
+	const UBCInteractionServiceBase* Buildings = UBCInteractionServiceBase::Get(this);
+	const double Time = GetWorld()->GetTimeSeconds();
+	if (!Game || !Person || !Audio || !Buildings || Time < YardNext)
+	{
+		return;
+	}
+	if (YardLines.Num() > 0)
+	{
+		const FString Line = YardLines[0];
+		YardLines.RemoveAt(0);
+		if (!Yard || FVector::DistSquared(Yard->GetActorLocation(), Person->GetActorLocation()) > FMath::Square(5500.0))
+		{
+			YardLines.Reset();
+			return;
+		}
+		const float Seconds = Audio->Speak(Yard, Line, TEXT("child"));
+		if (UBCUIServiceBase* Screen = UBCUIServiceBase::Get(this))
+		{
+			Screen->ShowSubtitle(TEXT("Behind the fence"), Line, FMath::Max(Seconds, 1.8f), Yard);
+		}
+		YardNext = Time + FMath::Max(Seconds, 1.8f) + 0.25;
+		return;
+	}
+	YardNext = Time + 3.0;
+	// After school, by daylight, and never where somebody is shooting or being looked for.
+	const IBCLawInterface* Law = IBCLawInterface::Get(this);
+	if (Game->Hour < 15.f || Game->Hour > 18.5f || (Law && Law->IsWanted(Person)))
+	{
+		return;
+	}
+	const uint32 Now = static_cast<uint32>(Game->Day * 24 + FMath::FloorToInt32(Game->Hour));
+	const FVector Ears = Person->GetActorLocation();
+	for (const FBCPlace& Place : Buildings->GetPlaces())
+	{
+		if (Place.Use != TEXT("home") || FVector::DistSquared2D(Place.Transform.GetLocation(), Ears) > FMath::Square(4500.0))
+		{
+			continue;
+		}
+		// The same yard for everybody, without a word over the network.
+		const uint32 Key = BCLife::Hash(BCLife::HashName(Place.Id), Now);
+		if (Key % 9u != 0u || Key == YardDone)
+		{
+			continue;
+		}
+		const FString Rhyme = GetRhyme();
+		if (Rhyme.IsEmpty())
+		{
+			return;
+		}
+		YardDone = Key;
+		Rhyme.ParseIntoArray(YardLines, TEXT("\n"));
+		const FVector Behind = Place.Transform.TransformPositionNoScale(FVector(-Place.HalfSize.X - 700.0, 0.0, 110.0));
+		if (!Yard)
+		{
+			FActorSpawnParameters Params;
+			Params.ObjectFlags |= RF_Transient;
+			Yard = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), FTransform(Behind), Params);
+			if (Yard)
+			{
+				USceneComponent* Root = NewObject<USceneComponent>(Yard);
+				Root->SetMobility(EComponentMobility::Movable);
+				Yard->SetRootComponent(Root);
+				Root->RegisterComponent();
+			}
+		}
+		if (Yard)
+		{
+			Yard->SetActorLocation(Behind);
+		}
+		return;
+	}
+}
+
+FBCLegendBill UBCLegendStateComponent::MakeBill(const FBCWordNote& Note, const FString& Office, FName Picture) const
+{
+	FBCLegendBill Bill;
+	Bill.Note = Note.Id;
+	Bill.Picture = Picture;
+	Bill.Office = Office;
+	const uint32 Seed = static_cast<uint32>(Note.Id);
+	const FBCLegendBook::FDeedRule* Deed = GetBook().FindDeed(Note.Crime);
+	Bill.Head = Deed && Deed->Group == TEXT("killing") ? TEXT("WANTED FOR MURDER") : TEXT("WANTED");
+	FString Who = Note.Suspect;
+	if (Note.Suspect.IsEmpty())
+	{
+		for (const FName Name : Note.Names)
+		{
+			Who += (Who.IsEmpty() ? TEXT("") : TEXT(" and ")) + BCLife::CastName(this, Name);
+		}
+	}
+	Bill.Name = Who.IsEmpty() ? FString(TEXT("NAME NOT KNOWN")) : Who.ToUpper();
+	const auto Add = [&](const TCHAR* Part)
+	{
+		FString Text = GetBook().Pick(FString(TEXT("bill/")) + Part, Seed);
+		const FString Place = BCLife::PlaceName(this, Note.Place);
+		BCLegend::Put(Text, TEXT("{place}"), Place.IsEmpty() ? FString(TEXT("a county road")) : Place);
+		BCLegend::Put(Text, TEXT("{time}"), BCLegend::TimeText(Note.Hours));
+		BCLegend::Put(Text, TEXT("{car}"), (Note.Look.CarColour.IsNone() ? FString() : Note.Look.CarColour.ToString().Replace(TEXT("_"), TEXT(" ")) + TEXT(" ")) + BCLegend::CarText(Note.Look.CarModel));
+		BCLegend::Put(Text, TEXT("{plate}"), Note.Look.Plate.ToString());
+		BCLegend::Put(Text, TEXT("{coat}"), Note.Look.Outfit.ToString().Replace(TEXT("_"), TEXT(" ")));
+		BCLegend::Put(Text, TEXT("{who}"), Note.Who.IsEmpty() ? FString(TEXT("a citizen")) : Note.Who);
+		StartHigh(Text);
+		Bill.Lines.Add(Text);
+	};
+	Add(TEXT("where"));
+	if (!Note.Look.Plate.IsNone())
+	{
+		Add(TEXT("plate"));
+	}
+	else if (Note.Look.HasCar())
+	{
+		Add(TEXT("car"));
+	}
+	if (!Note.Look.Outfit.IsNone())
+	{
+		Add(TEXT("coat"));
+	}
+	if (Picture.IsNone())
+	{
+		Add(Note.Look.bMasked ? TEXT("mask") : Note.bFace ? TEXT("face") : TEXT("noface"));
+	}
+	const int32 Dollars = FMath::Max(25, FMath::RoundToInt32(Note.Stars * Note.Stars * 2.f) * 25);
+	Bill.Reward = FString::Printf(TEXT("$%d REWARD"), Dollars);
+	const FBCLegendStanding Known = Note.Names.Num() > 0 ? GetReputation(Note.Names[0]) : FBCLegendStanding();
+	Bill.Pencil = Known.Kind == EBCLegendKind::Nobody ? FString() : GetBook().Pick(FString(TEXT("bill/")) + MoodText(Known.Kind), Seed);
+	return Bill;
 }
 
 FString UBCLegendStateComponent::GetPosterText(FName CastId, int32 BountyDollars) const

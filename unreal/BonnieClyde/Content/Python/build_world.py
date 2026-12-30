@@ -22,8 +22,15 @@ def finished(ok):
 
 try:
     from bc import world
+    if os.environ.get('STAGE') == 'art':
+        # The order of docs/unreal/GRAPHICS.md. Only what is new or has changed is imported.
+        import build_all
+        finished(not build_all.run(['materials', 'import_art', 'stage']))
+        raise SystemExit
     only = [q.strip() for q in os.environ.get('ONLY', '').split(',') if q.strip()]
     world.start(os.environ.get('STAGE', 'grapevine'), os.environ.get('TOWN') or None, only or None, finished)
+except SystemExit:
+    pass
 except Exception:
     unreal.log_error('world:\n' + traceback.format_exc())
     finished(False)

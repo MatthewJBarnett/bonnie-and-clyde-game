@@ -1,6 +1,6 @@
 """Checks what BCLife needs: the three models on the fronts of changed places, the residents, the places they go to and the looks they wear.
 
-The models come from assets-src/life/build.py through import_art. Run after import_art, characters and ai. Safe to run again.
+Also makes the paper of the wanted posters. The models come from assets-src/life/build.py through import_art. Run after import_art, characters and ai. Safe to run again.
     from bc import life; life.build()
 """
 import json
@@ -65,6 +65,48 @@ def check_people():
     unreal.log(f'life: {len(residents)} residents checked, {problems} with problems')
 
 
+def poster_material():
+    """Old paper that takes light. Print: the sheet as printed by BCLegendPoster.cpp. Torn 1: only the strip under the nails is left."""
+    mel = unreal.MaterialEditingLibrary
+    path = '/Game/Generated/Life/M_BC_Poster'
+    if EAL.does_asset_exist(path):
+        material = EAL.load_asset(path)
+        mel.delete_all_material_expressions(material)
+    else:
+        material = unreal.AssetToolsHelpers.get_asset_tools().create_asset('M_BC_Poster', '/Game/Generated/Life', unreal.Material, unreal.MaterialFactoryNew())
+    material.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
+    material.set_editor_property('two_sided', True)
+    sheet = mel.create_material_expression(material, unreal.MaterialExpressionTextureSampleParameter2D, -600, 0)
+    sheet.set_editor_property('parameter_name', 'Print')
+    sheet.set_editor_property('texture', EAL.load_asset('/Engine/EngineResources/WhiteSquareTexture'))
+    mel.connect_material_property(sheet, 'RGB', unreal.MaterialProperty.MP_BASE_COLOR)
+    rough = mel.create_material_expression(material, unreal.MaterialExpressionConstant, -300, 250)
+    rough.set_editor_property('r', 0.88)
+    mel.connect_material_property(rough, '', unreal.MaterialProperty.MP_ROUGHNESS)
+    shine = mel.create_material_expression(material, unreal.MaterialExpressionConstant, -300, 330)
+    shine.set_editor_property('r', 0.25)
+    mel.connect_material_property(shine, '', unreal.MaterialProperty.MP_SPECULAR)
+    uv = mel.create_material_expression(material, unreal.MaterialExpressionTextureCoordinate, -900, 450)
+    torn = mel.create_material_expression(material, unreal.MaterialExpressionScalarParameter, -900, 560)
+    torn.set_editor_property('parameter_name', 'Torn')
+    torn.set_editor_property('default_value', 0.0)
+    edge = mel.create_material_expression(material, unreal.MaterialExpressionCustom, -600, 450)
+    pins = []
+    for name in ('UV', 'Torn'):
+        pin = unreal.CustomInput()
+        pin.set_editor_property('input_name', name)
+        pins.append(pin)
+    edge.set_editor_property('inputs', pins)
+    edge.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT1)
+    edge.set_editor_property('code', 'return UV.y < lerp(2.0, 0.10 + 0.035 * sin(UV.x * 23.0) + 0.02 * sin(UV.x * 71.0 + 1.3), Torn) ? 1.0 : 0.0;')
+    mel.connect_material_expressions(uv, '', edge, 'UV')
+    mel.connect_material_expressions(torn, '', edge, 'Torn')
+    mel.connect_material_property(edge, '', unreal.MaterialProperty.MP_OPACITY_MASK)
+    mel.recompile_material(material)
+    EAL.save_loaded_asset(material)
+
+
 def build():
+    poster_material()
     check_models()
     check_people()

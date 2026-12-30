@@ -38,6 +38,7 @@ public:
 	UBCRippleSubsystem();
 	/** Kept for the linker: FBCRippleWeb is only known in the source file. */
 	virtual ~UBCRippleSubsystem() override;
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 	virtual void Deinitialize() override;
 	virtual void Tick(float DeltaTime) override;
@@ -106,9 +107,9 @@ private:
 	TArray<bool> Burnt;
 	TArray<bool> Shut;
 	TArray<FBCNumberedNotes> Numbered;
+	/** Places taken over by somebody who already lives here: the name. */
+	TMap<FName, FString> Heirs;
 	int32 LastNoteFound = -1000;
-	/** The record asks us who the dead are. Until it does, the web picks the family by itself. */
-	bool bNamesVictims = false;
 	/** Seconds of play until somebody says something, and how many have. */
 	float VoiceIn = 150.f;
 	int32 Spoken = 0;

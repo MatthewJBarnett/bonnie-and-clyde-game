@@ -190,8 +190,8 @@ void FBCLegendBook::Load(UBCDataSubsystem& Files)
 		}
 		else
 		{
-			// greet poster sign (mood), note (topic), look (clue), why (channel), desk (what)
-			for (const TCHAR* Field : { TEXT("mood"), TEXT("topic"), TEXT("clue"), TEXT("channel"), TEXT("what") })
+			// greet poster sign (mood), note (topic), look (clue), why (channel), desk (what), bill (part)
+			for (const TCHAR* Field : { TEXT("mood"), TEXT("topic"), TEXT("clue"), TEXT("channel"), TEXT("what"), TEXT("part") })
 			{
 				const FString Key = ReadString(Json, Field);
 				if (!Key.IsEmpty())

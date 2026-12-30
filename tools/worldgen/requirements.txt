@@ -1,4 +1,5 @@
-numpy>=2.0
-scipy>=1.14
-numba>=0.61
-pillow>=11
+# Exactly these: another version moves the ground by millimetres and plants a few other bushes, and every player needs the same files.
+numpy==2.5.5
+scipy==1.18.1
+numba==0.68.1
+pillow==13.0.0

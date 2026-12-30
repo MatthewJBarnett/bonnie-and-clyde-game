@@ -570,6 +570,94 @@
   ]
  },
  {
+  "id": "rhyme_ghost_2",
+  "kind": "rhyme",
+  "mood": "ghost",
+  "lines": [
+   "Who shut the window? Who ate the pie?",
+   "Who left the gate open? Nobody. I.",
+   "Knock on the table and look at the door.",
+   "It was one, it was two, and it isn't there any more."
+  ]
+ },
+ {
+  "id": "rhyme_bank_1",
+  "kind": "rhyme",
+  "mood": "bank",
+  "lines": [
+   "Banker, banker, count to ten,",
+   "Turn around and count again.",
+   "How many nickels has he got?",
+   "One in the inkwell, and that's the lot."
+  ]
+ },
+ {
+  "id": "rhyme_bank_2",
+  "kind": "rhyme",
+  "mood": "bank",
+  "lines": [
+   "Hands on your head and your nose to the wall,",
+   "How many dollars were there in all?",
+   "Papa says twenty, the paper says more,",
+   "Skip till you've counted what went out the door."
+  ]
+ },
+ {
+  "id": "rhyme_escape_1",
+  "kind": "rhyme",
+  "mood": "escape",
+  "lines": [
+   "Lock him in the kitchen, lock him in the hall,",
+   "Lock him in the coal shed, he won't stay at all.",
+   "Which way, which way, over the stile?",
+   "Give him to a hundred, and that makes a mile."
+  ]
+ },
+ {
+  "id": "rhyme_escape_2",
+  "kind": "rhyme",
+  "mood": "escape",
+  "lines": [
+   "Sheriff's in the front yard, who's in the back?",
+   "Nobody, nobody, only a sack.",
+   "Open up the sack and what's in there?",
+   "Four old potatoes and somebody's chair."
+  ]
+ },
+ {
+  "id": "rhyme_fire_1",
+  "kind": "rhyme",
+  "mood": "fire",
+  "lines": [
+   "Bucket, bucket, pass it along,",
+   "Whoever spills it has to sing the song.",
+   "Who lit the candle? Not me, not you.",
+   "Run for the well, and the well ran too."
+  ]
+ },
+ {
+  "id": "rhyme_arrest_1",
+  "kind": "rhyme",
+  "mood": "arrest",
+  "lines": [
+   "Sit in the corner and don't you cry,",
+   "They took your bootlaces, they took your tie.",
+   "How long, jailer, how long, please?",
+   "Seven more skips and a piece of cheese."
+  ]
+ },
+ {
+  "id": "rhyme_gift_1",
+  "kind": "rhyme",
+  "mood": "gift",
+  "lines": [
+   "What's on the doorstep, wrapped in a sock?",
+   "Five silver dollars, and nobody knocked.",
+   "Who shall we thank for it? Whisper the name.",
+   "If anyone asks you, say nobody came."
+  ]
+ },
+ {
   "id": "note_town_1",
   "kind": "note",
   "topic": "town",
@@ -1391,7 +1479,8 @@
     "mail": 0.02,
     "paper": 0.1,
     "radio": 0.1,
-    "talk": 0.3
+    "talk": 0.3,
+    "poster": 0.02
    },
    "overhear": 0.3,
    "serious": 2.5,
@@ -1399,6 +1488,10 @@
    "stale": 0.1,
    "gone": 30,
    "notes": 40,
+   "poster": 2,
+   "posterPrint": 2,
+   "posterRead": 8,
+   "posterAgain": 48,
    "wrongMan": 0.15,
    "link": 0.8,
    "tip": 0.75,
@@ -2860,6 +2953,126 @@
   "keeper": ""
  },
  {
+  "id": "bill_where_1",
+  "kind": "bill",
+  "part": "where",
+  "text": "For what was done at {place}, {time}."
+ },
+ {
+  "id": "bill_where_2",
+  "kind": "bill",
+  "part": "where",
+  "text": "Sought over the business at {place}, {time}."
+ },
+ {
+  "id": "bill_car_1",
+  "kind": "bill",
+  "part": "car",
+  "text": "Was driving a {car}, and not slowly."
+ },
+ {
+  "id": "bill_car_2",
+  "kind": "bill",
+  "part": "car",
+  "text": "Goes about in a {car}."
+ },
+ {
+  "id": "bill_plate_1",
+  "kind": "bill",
+  "part": "plate",
+  "text": "Drives a {car}. PLATE {plate}. Write it on your cuff."
+ },
+ {
+  "id": "bill_plate_2",
+  "kind": "bill",
+  "part": "plate",
+  "text": "{car}, PLATE {plate}. Look at the plate first and the driver second."
+ },
+ {
+  "id": "bill_coat_1",
+  "kind": "bill",
+  "part": "coat",
+  "text": "When last seen, had on: {coat}."
+ },
+ {
+  "id": "bill_coat_2",
+  "kind": "bill",
+  "part": "coat",
+  "text": "Clothing: {coat}. May have changed it. Most people do."
+ },
+ {
+  "id": "bill_mask_1",
+  "kind": "bill",
+  "part": "mask",
+  "text": "Kept a handkerchief over the face, so we cannot help you there."
+ },
+ {
+  "id": "bill_mask_2",
+  "kind": "bill",
+  "part": "mask",
+  "text": "Face was covered. {who} remembers the hat."
+ },
+ {
+  "id": "bill_face_1",
+  "kind": "bill",
+  "part": "face",
+  "text": "No photograph. {who} would know the face again, and says so daily."
+ },
+ {
+  "id": "bill_face_2",
+  "kind": "bill",
+  "part": "face",
+  "text": "No picture to be had. Described by {who} as \"ordinary, until you looked.\""
+ },
+ {
+  "id": "bill_noface_1",
+  "kind": "bill",
+  "part": "noface",
+  "text": "No photograph and no description. We are doing what we can."
+ },
+ {
+  "id": "bill_hero_1",
+  "kind": "bill",
+  "part": "hero",
+  "text": "(in pencil) Not by us."
+ },
+ {
+  "id": "bill_hero_2",
+  "kind": "bill",
+  "part": "hero",
+  "text": "(in pencil) Paid my note at the bank. Leave them be."
+ },
+ {
+  "id": "bill_butcher_1",
+  "kind": "bill",
+  "part": "butcher",
+  "text": "(in pencil) He had a wife. Somebody print that."
+ },
+ {
+  "id": "bill_butcher_2",
+  "kind": "bill",
+  "part": "butcher",
+  "text": "(in pencil) Bar your door."
+ },
+ {
+  "id": "bill_famous_1",
+  "kind": "bill",
+  "part": "famous",
+  "text": "(in pencil) I shook the hand. Ask me at the barber's."
+ },
+ {
+  "id": "bill_famous_2",
+  "kind": "bill",
+  "part": "famous",
+  "text": "(in pencil) Please stop taking these. - The clerk"
+ },
+ {
+  "id": "bill_ghost_1",
+  "kind": "bill",
+  "part": "ghost",
+  "text": "(in pencil) If nobody knows, who is this a picture of?"
+ },
+ {
   "id": "why_seen_1",
   "kind": "why",
   "channel": "seen",
@@ -2930,6 +3143,12 @@
   "kind": "why",
   "channel": "hamer",
   "text": "Hamer read it off the desk in {from}, {time}, and bought his own coffee."
+ },
+ {
+  "id": "why_poster_1",
+  "kind": "why",
+  "channel": "poster",
+  "text": "{from} had a bill printed, and {to} read it on the wall. That was {time}."
  },
  {
   "id": "desk_report_1",
@@ -3026,5 +3245,35 @@
   "kind": "desk",
   "what": "missing",
   "text": "{time}. A page is gone from this file. Whoever has it, please bring it back. Asked {from} for theirs."
+ },
+ {
+  "id": "desk_torn_1",
+  "kind": "desk",
+  "what": "torn",
+  "text": "It comes away in one piece, except for the nails. They will print another."
+ },
+ {
+  "id": "desk_torn_2",
+  "kind": "desk",
+  "what": "torn",
+  "text": "One wall less. The rest of the town can still read."
+ },
+ {
+  "id": "desk_pouch_keep_1",
+  "kind": "desk",
+  "what": "pouch_keep",
+  "text": "Keep the pouch"
+ },
+ {
+  "id": "desk_pouch_change_1",
+  "kind": "desk",
+  "what": "pouch_change",
+  "text": "Write another car into it, and hand it back"
+ },
+ {
+  "id": "desk_pouch_back_1",
+  "kind": "desk",
+  "what": "pouch_back",
+  "text": "Hand it back and wish him a good road"
  }
 ]

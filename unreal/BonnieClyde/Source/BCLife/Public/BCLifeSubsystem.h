@@ -400,6 +400,8 @@ private:
 	TMap<FName, TSharedPtr<FBCResidentState>> ById;
 	TMap<int32, FBCLifeFact> Facts;
 	int32 NextFact = 1;
+	/** Only while a death is being written down: the name of the dead, when they were somebody of BCAI's minds. */
+	FString FallenName;
 	TMap<FName, FBCPlaceRecord> Places;
 	TMap<FName, FBCLifeDealings> Dealings;
 	TArray<FBCTip> Tips;

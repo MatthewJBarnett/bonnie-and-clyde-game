@@ -141,6 +141,11 @@ int32 UBCRippleStateComponent::GetNewOwner(FName PlaceId, FString& OutName) cons
 		OutName = Next.Name;
 		return Next.Generation;
 	}
+	if (!State->Heir.IsEmpty())
+	{
+		OutName = State->Heir;
+		return State->Count;
+	}
 	const uint32 Own = FBCRippleWeb::Hash(Seed ^ BCLife::HashName(PlaceId), State->Count);
 	OutName = GetData().StrangerName(Own, (Own & 1u) != 0);
 	return State->Count;

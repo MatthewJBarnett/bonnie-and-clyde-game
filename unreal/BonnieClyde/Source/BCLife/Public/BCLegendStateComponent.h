@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Components/ActorComponent.h"
+#include "Engine/TimerHandle.h"
+#include "BCLegendPoster.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLegendInterface.h"
 #include "Interfaces/BCOnlineInterface.h"
@@ -8,6 +10,7 @@
 #include "Interfaces/BCWordInterface.h"
 #include "BCLegendStateComponent.generated.h"
 
+class AActor;
 class ABCLegendLook;
 class FBCLegendBook;
 class UBCLifeSubsystem;
@@ -30,6 +33,8 @@ public:
 	void SetLegend(const TArray<FBCLegendStanding>& NewStandings, const TArray<FBCLegendTale>& NewTales, const TArray<FBCLegendTruth>& NewTruth, const TArray<FBCLegendDead>& NewDead);
 	void SetLook(const FBCLegendLook& NewLook);
 	void SetDesk(const FBCWordDesk& NewDesk);
+	/** The words on a poster, as this office has the story. Picture: cast id of a photograph it holds, or none. */
+	FBCLegendBill MakeBill(const FBCWordNote& Note, const FString& Office, FName Picture) const;
 
 	// ---- IBCLegendInterface
 	virtual FBCLegendStanding GetStanding(FName Id) const override;
@@ -96,6 +101,8 @@ private:
 	FName PlaceBeingRobbed(const APawn* By) const;
 	FString NoteText(const FBCWordNote& Note) const;
 	FString LineText(const FBCWordLine& Line) const;
+	/** On every machine: in the afternoon somebody skips rope behind a house and sings what the town sings. Heard, never seen. */
+	void StepYard();
 	const FBCLegendTale* FindTale(int32 Id) const { return Tales.FindByPredicate([Id](const FBCLegendTale& Tale) { return Tale.Id == Id; }); }
 
 	UPROPERTY(ReplicatedUsing = OnRep_Legend) TArray<FBCLegendStanding> Standings;
@@ -109,4 +116,10 @@ private:
 	FBCLegendChanged LegendChanged;
 	FBCWordChanged WordChanged;
 	UPROPERTY(Transient) TObjectPtr<ABCLegendLook> Showing;
+	UPROPERTY(Transient) TObjectPtr<AActor> Yard;
+	FTimerHandle YardTimer;
+	/** Lines still to come, and the yard and hour they belong to. */
+	TArray<FString> YardLines;
+	uint32 YardDone = 0;
+	double YardNext = 0.0;
 };

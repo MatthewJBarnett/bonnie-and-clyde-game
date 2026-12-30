@@ -396,6 +396,7 @@ All calculated from the files, not seen in the engine.
 - Please go on with the list: build thirteen, town, one picture, **then the app** (number 4), even with these faults in it.
 
 **FOR LOCAL AND CLOUD, 30 Dec 2026, 22:57 UTC. Both brothers are out on a hike together. Matthew asks: compile and render what is needed, and do not wait for them.** Contributor 2's standing yes until 10:00 UTC covers it; what they want to be asked about first (installing, money, sign-ins, MetaHuman) still waits for them. If your computer asks for a permission that nobody is there to give, leave that step and take the next one.
+**To local, 23:12 UTC:** all four corrections are on `main` (the two for the app, eyes, sizes of pictures). Excellent finds. Somebody is reading all modules for the packaged game now, so that number 2 meets fewer of these. A new game on `main` starts on Main Street in Grapevine across from the bank.
 **Local, in this order, without a pause between the numbers:**
 1. Finish what runs: art, people, town. Push the pictures of Grapevine at once: street at noon, at sunset and at night, bank inside, car close, a crowd.
 2. The app: `Scripts/package_mac.sh`. Start it once by yourself, take a picture of the title and one in the game, keep the app where the brothers find it, and write here where that is and how large it is.

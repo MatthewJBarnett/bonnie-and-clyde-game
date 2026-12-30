@@ -8048,7 +8048,7 @@
    "afterDay": 372
   },
   "date": "March 1933",
-  "blurb": "For a week every bank in America has been shut. On Monday they open, and for one hour the vault of the First Republic will stand wide while the new money is counted in. Two floors, six guards, a time lock, and three hundred people on the sidewalk.",
+  "blurb": "For a week every bank in America has been shut. On Monday they open, and for one hour the vault of the Merchants Bank will stand wide while the new money is counted in. Two floors, six guards, a time lock, and three hundred people on the sidewalk.",
   "setup": {
    "hour": 16,
    "weather": "cloudy",
@@ -8063,7 +8063,7 @@
     "lines": [
      [
       "moses",
-      "I've had a man from First Republic asleep in this chair every Saturday for nine years. This week he talked with his eyes shut."
+      "I've had a man from the Merchants Bank asleep in this chair every Saturday for nine years. This week he talked with his eyes shut."
      ],
      [
       "moses",
@@ -8129,7 +8129,7 @@
       16
      ]
     },
-    "objective": "Look at the First Republic from across the street",
+    "objective": "Look at the Merchants Bank from across the street",
     "radius": 5,
     "onFoot": true,
     "checkpoint": true,
@@ -9824,7 +9824,7 @@
    }
   ],
   "news": {
-   "headline": "FIRST REPUBLIC ROBBED IN FIRST HOUR",
+   "headline": "MERCHANTS BANK ROBBED IN FIRST HOUR",
    "body": "The bank had been open for five minutes. Mr. H. Whitlock states that no depositor will lose a cent, and that he has nothing to say about a box. Captain R. Teller was unavailable."
   },
   "epilogue": "The Bankers' Association met on Tuesday and raised the reward. Mr. Whitlock moved the motion himself. He had proposed less."
@@ -35749,7 +35749,7 @@
      ],
      [
       "crane",
-      "From Mr. Whitlock. Of the First Republic."
+      "From Mr. Whitlock. Of the Merchants Bank."
      ],
      [
       "bonnie",
@@ -100256,7 +100256,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Sixty thousand dollars in First Republic bonds, mostly numbered, every cent of it depositors' money.",
+    "prompt": "Sixty thousand dollars in Merchants Bank bonds, mostly numbered, every cent of it depositors' money.",
     "options": [
      {
       "id": "opal",
@@ -115654,7 +115654,7 @@
      ],
      [
       "clyde",
-      "That's the First Republic. I know that bank."
+      "That's the Merchants Bank. I know that bank."
      ],
      [
       "Cellmate",

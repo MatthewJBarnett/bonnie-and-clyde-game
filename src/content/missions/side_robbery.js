@@ -529,7 +529,7 @@ bonnie: He's about a mile back. He hasn't got his shoes on.
 > any
 wire_dep: My mother's got her burying money in that bank. You'll excuse me. You'll excuse me, folks.`)},
    label('wire_end'),
-   {type:'choice',prompt:'Sixty thousand dollars in First Republic bonds, mostly numbered, every cent of it depositors\' money.',options:[
+   {type:'choice',prompt:'Sixty thousand dollars in Merchants Bank bonds, mostly numbered, every cent of it depositors\' money.',options:[
      {id:'opal',text:'Leave them on Opal\'s desk',goto:'opal',effects:{opinions:{opal_reeves:25},flags:{rob_bonds_returned:true},sympathy:12}},
      {id:'fence',text:'Keep the few that can be cashed, burn the rest',goto:'sol',effects:{flags:{rob_bonds_kept:true},money:420,sympathy:-8}}]},
    label('opal'),

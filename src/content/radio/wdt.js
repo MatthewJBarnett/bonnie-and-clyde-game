@@ -9,7 +9,7 @@ Prentiss Vane: On this side, the milk is being delivered. On the other side, the
 
 == whitlock_one show talk hours:19-21 before:1933-03-04
 A Word About Thrift
-Prentiss Vane: And now Mr. Harlan Whitlock, of the First Republic Bank, with his weekly talk.
+Prentiss Vane: And now Mr. Harlan Whitlock, of the Merchants & Optimists Bank, with his weekly talk.
 Harlan Whitlock: Good evening. The trouble with the poor is that they do not save. I began life with one dollar. My father was good enough to lend me the rest.
 Harlan Whitlock: I say to the working man, put by a tenth. If you have nothing, put by a tenth of that. It is the habit that counts.
 
@@ -19,9 +19,9 @@ Harlan Whitlock: The late closing of the banks was in the nature of a rest. Your
 Harlan Whitlock: There has been talk that I had no shoes on. I will not dignify that. I will only say that grass is bracing.
 
 == harmony ad advert
-First Republic Bank
-Prentiss Vane: The First Republic Bank of Dallas. Marble walls, bronze doors, and a safe with eleven inches of steel.
-Prentiss Vane: It says here, "We have never been robbed." Somebody has crossed that out. The First Republic Bank. Very nice walls.
+Merchants & Optimists Bank
+Prentiss Vane: The Merchants & Optimists Bank. Marble walls, bronze doors, and a safe with eleven inches of steel.
+Prentiss Vane: It says here, "We have never been robbed." Somebody has crossed that out. The Merchants & Optimists Bank. Very nice walls.
 
 == marco ad advert
 Marco's Cafe, Elm Street

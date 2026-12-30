@@ -1038,7 +1038,7 @@
    "grapevine_bank",
    "boise_bank"
   ],
-  "line": "The First Republic sent its cash to Dallas in a church organ, twice a week, and never once in tune."
+  "line": "The Merchants Bank sent its cash to Dallas in a church organ, twice a week, and never once in tune."
  },
  {
   "id": "return:safe_sleeper",
@@ -4130,7 +4130,7 @@
   "when": "care:dallas",
   "hours": 170,
   "headline": "DALLAS LEARNS TO WRITE A CHEQUE",
-  "body": "Shops on Elm Street no longer keep more than an hour's takings. First Republic sends its cash away at noon, by a different door each day."
+  "body": "Shops on Elm Street no longer keep more than an hour's takings. The Merchants Bank sends its cash away at noon, by a different door each day."
  },
  {
   "id": "situation:care_joplin",

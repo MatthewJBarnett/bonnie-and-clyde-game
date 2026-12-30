@@ -191,7 +191,7 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','March 1930','st_01b_goo
   st('sneak',{at:B('dallas_court',4,8),detectors:['night_guard_0','night_guard_1'],objective:'Out through the back, past the night shift',spawn:[ped('night_guard','guard',I('dallas_court',-4,3),{behavior:'guard',count:2,spread:9})],failIf:[{kills:1}]}),
   st('steal',{vehicle:'green_ford',objective:'Take the green Ford in the side street',spawn:[parked('green_ford','ford_model_a','dallas_court',45,{color:0x2f4a38,locked:false})],onDone:{places:{dallas_court:{guarded:true}}}}),
   st('race',{checkpoints:[R('dallas_cafe',0),R('dallas_bank',0),R('dallas_police',0),R('dallas_court',-15)],laps:1,rivals:[],timeLimit:130,inVehicle:true,objective:'Out of downtown. Left, or possibly right. He has not seen a street in months',heat:1,music:'chase',checkpoint:true,say:`Cellmate: Left! No, the other left!
-   clyde: That's the First Republic. I know that bank.
+   clyde: That's the Merchants Bank. I know that bank.
    Cellmate: That's a policeman. Wave. WAVE.
    clyde: He waved back. ...That's a big building coming up. What's that big building?`}),
   pick('It is the jail. You have driven in a circle, and the same policeman is lifting his hand to wave again, more slowly.',[

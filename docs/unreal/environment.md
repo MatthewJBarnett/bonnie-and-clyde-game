@@ -48,7 +48,7 @@ Replicated, push model, on the game state: `Seed`, `Forced` (weather of a missio
 | `noon.jpg` | 62 degrees | 14.3 | Hard, short, blue-tinted shadows; shade 4 to 5 stops above black; deep shop fronts |
 | `golden.jpg` | 7 degrees | 11.5 | Low red light along one side, cool sky light on the other, long shadows |
 | `night.jpg` | none | 3.6 | Pools of warm light with real darkness between; wet asphalt mirrors lamps as vertical streaks |
-| `dust.jpg` | 38 degrees | 13 | A towering brown face with lit billows and a nearly black foot; sharp contrast against clear air in front |
+| `dust.jpg` | 38 degrees | 13.4 | A towering brown face, 600 m away, with lit heads and deep brown creases; clear air and hard sun in front of it. The real ones were darker at the foot than this even medium: the shader does that |
 
 `dust_wall_shader.jpg` shows the wall as our own shader draws it, copied to numpy (`preview_wall.py`): what the engine should give at 32 steps before TSR smooths it.
 

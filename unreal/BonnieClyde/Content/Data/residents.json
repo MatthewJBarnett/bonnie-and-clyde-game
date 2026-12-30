@@ -1597,7 +1597,7 @@
    {
     "id": "moses_tate_secret",
     "kind": "robbery",
-    "text": "Fella from First Republic fell half asleep in my chair. The armoured car comes Mondays, and Mondays the vault stands open an hour while they count.",
+    "text": "Fella from the Merchants Bank fell half asleep in my chair. The armoured car comes Mondays, and Mondays the vault stands open an hour while they count.",
     "find": {
      "by": "trust",
      "min": 40
@@ -2312,7 +2312,7 @@
    "rate": 0.8,
    "note": "Boardroom baritone, never uses a contraction in anger."
   },
-  "bio": "President of First Republic. Holds the paper on most of Boise City through Silas Crane and has never been there. Has not told his wife about the Annex, or the examiner, or the ticket north.",
+  "bio": "President of the Merchants Bank. Holds the paper on most of Boise City through Silas Crane and has never been there. Has not told his wife about the Annex, or the examiner, or the ticket north.",
   "routine": [
    {
     "from": 0,
@@ -24166,7 +24166,7 @@
    },
    {
     "about": "harlan_whitlock",
-    "text": "The First Republic lady told me \"we have no facility for that\". For what? For twelve dollars?"
+    "text": "The lady at the Merchants Bank told me \"we have no facility for that\". For what? For twelve dollars?"
    }
   ],
   "secrets": [
@@ -24825,7 +24825,7 @@
    {
     "id": "tully_banks_secret",
     "kind": "stash",
-    "text": "I bury what I don't bank. Coffee can, back corner of the yard, under the dead Hudson. Safer than First Republic.",
+    "text": "I bury what I don't bank. Coffee can, back corner of the yard, under the dead Hudson. Safer than the Merchants Bank.",
     "find": {
      "by": "trust",
      "min": 30

@@ -137,7 +137,7 @@ p Behind the flour. No, behind it, there is a room. My father built it for other
 q I keep two books. One is what they owe. The other one is what I know they can pay. I only show them the second.
 + sm_driving_08 Tomás is home. He is eating everything I own. Look at him. Let him.
 > clem_yoder There's a grocer up in Boise City writes to me about beans. I have never met him. I would lend him anything.
-> harlan_whitlock The First Republic lady told me "we have no facility for that". For what? For twelve dollars?
+> harlan_whitlock The lady at the Merchants Bank told me "we have no facility for that". For what? For twelve dollars?
 ! lore search:west_dallas_store | The room behind the flour sleeps six. Names are pencilled on the wall, back to 1914: union men, a deserter, two sisters, a priest. The last two entries are only initials: C.B. and B.P.
 ? item groceries 2 | The truck did not come and I have eleven families on the book. Two baskets of groceries and I can open tomorrow. | Eleven families. I will not say who. They will know.
 
@@ -216,7 +216,7 @@ p Get in the Packard. No engine, no seats, no floor. Law's never once lifted the
 q There's one car out there I tell folks ain't for sale because the axle's gone. Axle's fine.
 > hiram_stokes Hiram in Joplin's so honest he puts the serial numbers back.
 > mags_holloway That Magpie came for one gear and took apart three cars to find it, and put 'em back better. I'd marry her, but she'd strip me for parts.
-! stash west_dallas_scrap+-9,7 $34 trust:30 | I bury what I don't bank. Coffee can, back corner of the yard, under the dead Hudson. Safer than First Republic.
+! stash west_dallas_scrap+-9,7 $34 trust:30 | I bury what I don't bank. Coffee can, back corner of the yard, under the dead Hudson. Safer than the Merchants Bank.
 ! lore overhear:barrow_station | The car Tully will not sell is a baby-blue Ford his brother drove to Oklahoma and died in. He starts it up every Christmas.
 ? item wire_cutters 1 | Cement works put up new wire between me and my natural supply. Cutters, good ones. | Now THAT's a gate. Before, it was only an opinion.
 

@@ -20,7 +20,7 @@ export const TOWNS = [
 const L=(id,name,type,x,z,extra={})=>({id,name,type,x,z,...extra});
 export const LOCATIONS = [
   // Dallas
-  L('dallas_bank','First Republic Bank of Dallas','bank',188,638), L('dallas_station','Dallas Union Terminal','train_station',-87,850),
+  L('dallas_bank','Merchants & Optimists Bank','bank',188,638), L('dallas_station','Dallas Union Terminal','train_station',-87,850),
   L('dallas_police','Dallas Police Headquarters','police',325,563), L('dallas_hotel','Hotel Adolphus Annex','hotel',250,738),
   L('dallas_cafe',"Marco's Cafe",'cafe',63,588), L('dallas_paper','Dallas Dispatch Office','newspaper',100,763),
   L('dallas_theatre','Palace Movie House','theatre',288,825), L('dallas_guns','Elm Street Hardware & Guns','gunsmith',0,688),

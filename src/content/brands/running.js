@@ -6,7 +6,7 @@ export default running(`
 [-] handbill @ west_dallas : LOST: ONE CAT. Gray. Answers to Senator. Never comes.
 [from=1932-05] handbill @ dallas_market : FOUND: ONE CAT. Gray. He ate my fish. Come and get him, and pay for the fish.
 [from=1932-09] window_card @ dallas_bank : THE CAT DOES NOT WORK HERE. HE JUST SLEEPS IN THE BANK.
-[from=1932-12] poster @ dallas : VOTE FOR SENATOR. (Drawn over Gassaway's face: whiskers. It polled 340 write-ins.)
+[from=1932-12] poster @ dallas : VOTE FOR SENATOR THE CAT. (Drawn over Gassaway's face: whiskers. It polled 340 write-ins.)
 [from=1933-05] card @ joplin_station : WHOSE GRAY CAT IS THIS? HE IS IN FIRST CLASS WITHOUT A TICKET.
 [from=1933-11] handbill @ west_dallas : THE CAT CAME BACK. He is fatter. He is not sorry. Thank you all.
 [from=1934-02] handbill @ west_dallas : LOST: ONE CAT. AGAIN.

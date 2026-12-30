@@ -266,5 +266,5 @@ The map works without any of this: every changing sign then shows its first text
 - [ ] BCVehicles: a mesh decal `door:*` on both doors of vans and trucks, by region (`fleet.doors`); trains: name on the cab (`fleet.trains`), brands on boxcars.
 - [ ] Performance to measure: 178 pages of up to 4096 (22 MB each at full size, streamed), 4900 components, 31,000 flat boxes, 8600 pieces of neon glass. If memory is short, `max_size=2048` in `brands.material` for `print` pages.
 **Look at once it runs**
-- [ ] Readable, not mirrored, on all four sides of a house, on roofs (pitch 56) and flat on tables (pitch 90). The flat ones may lie upside down for the customer: the shader takes the box's own +X as up.
+- [ ] Readable, not mirrored, on all four sides of a house, on roofs (pitch 56) and flat on tables (pitch 90).
 - [ ] Boat names, letter boxes, crate ends and truck doors are placed by the sizes in `YARD`; models that arrive later may need a few centimetres.

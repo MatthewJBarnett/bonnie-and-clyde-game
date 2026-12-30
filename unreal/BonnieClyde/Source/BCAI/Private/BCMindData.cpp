@@ -225,8 +225,81 @@ bool UBCMindSubsystem::LoadContent()
 	return Content.Methods.Num() && Content.Ambitions.ContainsByPredicate([](const BCMind::FAmbition& A) { return A.Id == TEXT("content"); });
 }
 
+namespace
+{
+	/** Every resident whose id stands anywhere in this record. */
+	void Mentions(const TSharedPtr<FJsonValue>& Value, const TSet<FName>& Of, TSet<FName>& Out)
+	{
+		if (!Value.IsValid())
+		{
+			return;
+		}
+		if (Value->Type == EJson::String)
+		{
+			const FName Word(*Value->AsString().Left(64));
+			if (Of.Contains(Word))
+			{
+				Out.Add(Word);
+			}
+		}
+		else if (Value->Type == EJson::Array)
+		{
+			for (const TSharedPtr<FJsonValue>& Item : Value->AsArray())
+			{
+				Mentions(Item, Of, Out);
+			}
+		}
+		else if (Value->Type == EJson::Object)
+		{
+			for (const auto& Pair : Value->AsObject()->Values)
+			{
+				const FName Word(*FString(Pair.Key).Left(64));
+				if (Of.Contains(Word))
+				{
+					Out.Add(Word);
+				}
+				Mentions(Pair.Value, Of, Out);
+			}
+		}
+	}
+}
+
+void UBCMindSubsystem::FindNeeds()
+{
+	using namespace BCMindJson;
+	Needs.Reset();
+	UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
+	if (!Data)
+	{
+		return;
+	}
+	TSet<FName> People;
+	for (const TSharedPtr<FJsonValue>& Value : Data->GetBucket(TEXT("residents")))
+	{
+		if (const FJson Entry = Value.IsValid() ? Value->AsObject() : nullptr)
+		{
+			People.Add(Id(Entry, TEXT("id")));
+		}
+	}
+	for (const TSharedPtr<FJsonValue>& Value : Data->GetBucket(TEXT("missions")))
+	{
+		const FJson Entry = Value.IsValid() ? Value->AsObject() : nullptr;
+		if (!Entry.IsValid())
+		{
+			continue;
+		}
+		TSet<FName> Who;
+		Mentions(Value, People, Who);
+		for (const FName Person : Who)
+		{
+			Needs.FindOrAdd(Person).AddUnique(Id(Entry, TEXT("id")));
+		}
+	}
+}
+
 void UBCMindSubsystem::AddPeople()
 {
+	FindNeeds();
 	using namespace BCMindJson;
 	UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
 	if (!Data)
@@ -422,6 +495,12 @@ void UBCMindSubsystem::AddPeople()
 		}
 		P.bBound = !Life.IsValid() || Flag(Life, TEXT("bound")) || Flag(Entry, TEXT("essential"));
 		P.bResident = true;
+		if (Flag(Entry, TEXT("essential")))
+		{
+			// For good, whatever has been played.
+			Needs.Remove(P.Id);
+		}
+		P.bNeeded = Needs.Contains(P.Id);
 		P.Bio = Str(Entry, TEXT("bio"));
 		Core.Add(P);
 	}

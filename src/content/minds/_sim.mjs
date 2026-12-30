@@ -5,7 +5,7 @@ export const data=plain(await load(here)),residents=await load(path.join(here,'.
 // Which missions still need whom, and a player who does each of them some weeks after it opens: from then on those people are on their own.
 const missions=JSON.parse(fs.readFileSync(path.join(here,'../../../unreal/BonnieClyde/Content/Data/missions.json'),'utf8')).map(m=>({day:Math.max(20,(m.requires?.afterDay??40)+20),text:JSON.stringify(m)}));
 const needs=new Map(residents.map(r=>[r.id,Math.max(-1,...missions.filter(m=>m.text.includes('"'+r.id+'"')).map(m=>m.day))]).filter(x=>x[1]>=0));for(const r of residents)if(r.essential)needs.set(r.id,1e9);
-export const date=h=>new Date(Date.UTC(1932,2,1)+h*36e5).toLocaleDateString('en-US',{day:'numeric',month:'short',timeZone:'UTC'});
+export const date=h=>new Date(Date.UTC(1932,2,1)+h*36e5).toLocaleDateString('en-US',{day:'numeric',month:'short',...(h>7000?{year:'numeric'}:{}),timeZone:'UTC'});
 // Players as the minds meet them: somebody who does things.
 export function play(w,style,d){for(const [id,day] of needs)if(day===d)w.setNeeded(id,false);const r=n=>h01(hash(w.seed,d),n),pick=(a,n)=>a[Math.floor(r(n)*a.length)],shops=w.places.filter(p=>p.cap&&p.type!=='bank'),banks=w.places.filter(p=>p.type==='bank'),who='clyde';if(style==='none')return;
  if(style==='quiet'&&d%6===2){const p=pick(shops,1);w.playerDeed('burglary',who,p.id,Math.floor(p.cash*.6),false)}

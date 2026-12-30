@@ -74,6 +74,43 @@ FString UBCMindSubsystem::WhatNews(const BCMind::FMind& Mind, FName CastId) cons
 	}
 }
 
+bool UBCMindSubsystem::IsClose(const BCMind::FMind& A, const BCMind::FMind& B) const
+{
+	return Core.Feels(A, B.Id) >= 12.0 || A.Spouse == B.Id || A.Love == B.Id || A.Crew.Contains(B.Id) || (A.Job >= 0 && A.Job == B.Job);
+}
+
+const BCMind::FMind* UBCMindSubsystem::WhoIsAway(const BCMind::FMind& Asked) const
+{
+	const BCMind::FMind* Best = nullptr;
+	for (const TUniquePtr<BCMind::FMind>& Mind : Core.GetMinds())
+	{
+		if (Mind->bResident && Mind->Town == Asked.Town && (Mind->State == BCMind::EState::Jail || Mind->State == BCMind::EState::Gone) && (!Best || (IsClose(Asked, *Mind) && !IsClose(Asked, *Best))))
+		{
+			Best = Mind.Get();
+		}
+	}
+	return Best;
+}
+
+FString UBCMindSubsystem::WhyAway(const BCMind::FMind& Asked, const BCMind::FMind& Lost) const
+{
+	const bool bJail = Lost.State == BCMind::EState::Jail;
+	if (IsClose(Asked, Lost))
+	{
+		FString Who;
+		const FName Why = Core.Reason(Lost, Who);
+		return Fill(Line(FName(*(TEXT("gone:") + Why.ToString())), Lost.Seed), &Lost, NAME_None, Who.IsEmpty() ? FName() : FName(*Who), 0);
+	}
+	for (const TUniquePtr<BCMind::FMind>& Mind : Core.GetMinds())
+	{
+		if (Mind.Get() != &Asked && Mind->bResident && Mind->State == BCMind::EState::Free && Mind->Town == Lost.Town && IsClose(*Mind, Lost))
+		{
+			return Fill(Line(bJail ? TEXT("gone:ask_jail") : TEXT("gone:ask_gone"), Lost.Seed), &Lost, NAME_None, Mind->Id, 0);
+		}
+	}
+	return Fill(Line(bJail ? TEXT("gone:nobody_jail") : TEXT("gone:nobody_gone"), Lost.Seed), &Lost, NAME_None, NAME_None, 0);
+}
+
 FName UBCMindSubsystem::KnownPlace(const BCMind::FMind& Mind) const
 {
 	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(this);
@@ -263,6 +300,10 @@ void UBCMindSubsystem::Offer(FBCMindTalk& Talk, const BCMind::FMind& Mind, const
 	Add(TEXT("doing"), Line(TEXT("talk:doing"), 0));
 	Add(TEXT("want"), Line(TEXT("talk:want"), 0));
 	Add(TEXT("news"), Line(TEXT("talk:news"), 0));
+	if (const BCMind::FMind* Lost = WhoIsAway(Mind))
+	{
+		Add(TEXT("gone"), Fill(Line(TEXT("talk:gone"), 0), Lost, NAME_None, NAME_None, 0));
+	}
 	const int32 Gift = Mind.Cash < 500 ? 500 : 2000;
 	Add(TEXT("give"), Fill(Line(TEXT("talk:give"), 0), &Mind, NAME_None, NAME_None, Gift), Player.State->Money >= Gift);
 	Talk.Cents = Gift;
@@ -381,6 +422,11 @@ FString UBCMindSubsystem::Answer(const BCMind::FMind& Mind, const FBCMindPlayer&
 	{
 		return WhatNews(Mind, Player.CastId);
 	}
+	if (Option == TEXT("gone"))
+	{
+		const BCMind::FMind* Lost = WhoIsAway(Mind);
+		return Lost ? WhyAway(Mind, *Lost) : Line(TEXT("say:news_none"), Seed);
+	}
 	if (Option == TEXT("give"))
 	{
 		if (Player.State->AddMoney(-Talk.Cents))
@@ -442,7 +488,8 @@ FString UBCMindSubsystem::Answer(const BCMind::FMind& Mind, const FBCMindPlayer&
 
 void UBCMindSubsystem::AddTalkOptions(FName ResidentId, const ABCPlayerState* Player, float Opinion, TArray<FBCLifeOption>& Out) const
 {
-	if (Player && Core.Find(MindOf(ResidentId)))
+	const BCMind::FMind* Mind = Core.Find(MindOf(ResidentId));
+	if (Player && Mind)
 	{
 		FBCLifeOption& Doing = Out.AddDefaulted_GetRef();
 		Doing.Id = TEXT("mind_doing");
@@ -450,12 +497,24 @@ void UBCMindSubsystem::AddTalkOptions(FName ResidentId, const ABCPlayerState* Pl
 		FBCLifeOption& Want = Out.AddDefaulted_GetRef();
 		Want.Id = TEXT("mind_want");
 		Want.Label = Line(TEXT("talk:want"), 0);
+		if (const BCMind::FMind* Lost = WhoIsAway(*Mind))
+		{
+			FBCLifeOption& Gone = Out.AddDefaulted_GetRef();
+			Gone.Id = TEXT("mind_gone");
+			Gone.Label = Fill(Line(TEXT("talk:gone"), 0), Lost, NAME_None, NAME_None, 0);
+		}
 	}
 }
 
 bool UBCMindSubsystem::ChooseTalkOption(FName ResidentId, ABCPlayerState* Player, FName Option, float Opinion, FString& OutAnswer)
 {
 	const BCMind::FMind* Mind = Core.Find(MindOf(ResidentId));
+	if (Mind && Player && Option == TEXT("mind_gone"))
+	{
+		const BCMind::FMind* Lost = WhoIsAway(*Mind);
+		OutAnswer = Lost ? WhyAway(*Mind, *Lost) : Line(TEXT("say:news_none"), Mind->Rolls);
+		return true;
+	}
 	if (!Mind || !Player || (Option != TEXT("mind_doing") && Option != TEXT("mind_want")))
 	{
 		return false;

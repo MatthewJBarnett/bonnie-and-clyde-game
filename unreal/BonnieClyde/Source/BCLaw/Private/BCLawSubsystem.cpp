@@ -27,6 +27,8 @@
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCLegendInterface.h"
+#include "Interfaces/BCMindInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCWordInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "Serialization/JsonReader.h"
@@ -1920,7 +1922,24 @@ void UBCLawSubsystem::OnArrestEvent(const FBCEvent& Event)
 	if (FBCOutlaw* Outlaw = OutlawOf(Event.Instigator))
 	{
 		Jail->Take(*Outlaw, Cast<APawn>(Event.Target));
+		return;
 	}
+	// Criminals of this world who are no players: handcuffs, and off with them. Who they are and what they get is known to IBCMindInterface.
+	IBCAIPerson* Person = Cast<IBCAIPerson>(Event.Instigator);
+	const IBCCombatantInterface* Body = Person ? IBCCombatantInterface::Get(Event.Instigator) : nullptr;
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	IBCMindInterface* Minds = IBCMindInterface::Get(this);
+	if (!Minds || !Body || Person->GetFaction() != EBCAIFaction::Criminal || Body->GetCondition() == EBCCondition::Able || Body->GetCondition() == EBCCondition::Dead || (Missions && Missions->IsMissionActor(Event.Instigator)))
+	{
+		return;
+	}
+	Minds->Arrested(Event.Instigator);
+	if (IBCAIPerson* Officer = Cast<IBCAIPerson>(Event.Target))
+	{
+		Officer->Say(TEXT("Hands behind you. Mind your head."));
+	}
+	Person->CommandBehavior(EBCAIBehavior::Held, Event.Target);
+	Event.Instigator->SetLifeSpan(25.f);
 }
 
 void UBCLawSubsystem::OnBagEvent(const FBCEvent& Event)

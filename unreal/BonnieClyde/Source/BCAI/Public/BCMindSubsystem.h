@@ -210,6 +210,16 @@ private:
 	TArray<FShare> Shares;
 	/** Resident to the mind that goes by that id now. */
 	TMap<FName, FName> StandIns;
+	/** Residents some mission still needs, and those missions. */
+	TMap<FName, TArray<FName>> Needs;
+	void FindNeeds();
+	/** Whoever is needed no longer lives as they like. */
+	void StepNeeds();
+	/** Somebody of this town who is in jail or away, the closest to the one who is asked first. */
+	const BCMind::FMind* WhoIsAway(const BCMind::FMind& Asked) const;
+	/** Friends know why. Others know who would. */
+	FString WhyAway(const BCMind::FMind& Asked, const BCMind::FMind& Lost) const;
+	bool IsClose(const BCMind::FMind& A, const BCMind::FMind& B) const;
 	TMap<FName, int32> Generations;
 	/** Robberies by minds: they are not the crew's, but the tills are the same. */
 	TMap<FName, double> RobbedAt;

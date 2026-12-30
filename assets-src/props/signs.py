@@ -5,7 +5,7 @@ def holes(a, W, H, z, n, y=-.02):   # bullet holes with chipped enamel
     for _ in range(n): x, q = a.u(-W * .4, W * .4), z + a.u(-H * .4, H * .4); a.lathe([(.004, .004), (.006, .0005), (.011, -.0002), (.013, .001)], 12, M('metal', color=(.12, .09, .07), tarnish=1.), loc=(x, y, q), rot=(pi / 2, 0, 0), cap=(False, False)); a.lathe([(0, .0012), (.0055, .0012)], 10, M('plain', color=(.005, .005, .005)), loc=(x, y, q), rot=(pi / 2, 0, 0), cap=(False, False))
 def plate(a, pts, th, mat, z, src, y=-.075, emb=.006, bend=True):
     """Pressed steel sign: flat face, raised rim, slightly bent by weather or a passing truck."""
-    n = len(pts); c = V((sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n)); k0 = a.u(-.02, .02); vs = []; R = max((V(p) - c).length for p in pts)
+    pts = pts if sum(pts[i - 1][0] * q[1] - q[0] * pts[i - 1][1] for i, q in enumerate(pts)) < 0 else pts[::-1]; n = len(pts); c = V((sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n)); k0 = a.u(-.02, .02); vs = []; R = max((V(p) - c).length for p in pts)
     rows = ((0., 0.), (.55, 0), (.90, 0.), (.93, -emb), (.97, -emb), (1., 0.), (1., th), (.5, th))
     for q, d in rows:
         for p in pts: v = c + (V(p) - c) * q; b = (k0 * (v.x / R) ** 2 + .012 * (v.y / R > .55) * (v.x / R) * (v.y / R)) if bend else 0; vs.append((v.x, y + d + b, z + v.y))

@@ -147,6 +147,10 @@ class Maker:
         if r.get('g') in ('tin', 'bottle'):
             self.tin(cell, m, r, rect, w, h, d, cull)
             return
+        if pitch > 89:
+            # Flat on a table: the page reads along the box's own +X, which must point away from whoever stands in front.
+            cell.add(self.cube, [m], r['x'], r['y'], r['z'] + d / 2, yaw + 180.0, 0.0, (h / 100, w / 100, d / 100), (0.0, *rect), None, tag, False, cull)
+            return
         if r['k'] in ('neon', 'bracket', 'globe'):
             # Seen from both sides: the middle of the box is the place itself.
             x, y, z = r['x'], r['y'], r['z']

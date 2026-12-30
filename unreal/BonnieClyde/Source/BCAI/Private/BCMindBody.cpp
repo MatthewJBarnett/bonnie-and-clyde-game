@@ -150,7 +150,7 @@ void UBCMindSubsystem::StepBodies()
 		{
 			const BCMind::FMind& Mind = *Entry;
 			// Strangers out of the crowd have their body in the crowd; residents are shown by BCLife except on errands of their own.
-			if (Mind.State != BCMind::EState::Free || Mind.Made == 2 || Mind.Made == 3 || (Mind.bResident && (!Core.DoingNow(Mind) || Core.DoingNow(Mind)->Gives.T == BCMind::EWant::Cash || Mind.At < 0 || Mind.At == Mind.Job)))
+			if (Mind.State != BCMind::EState::Free || Mind.Made == 2 || Mind.Made == 3 || (Mind.bResident && (!Core.DoingNow(Mind) || (Core.DoingNow(Mind)->Gives.T == BCMind::EWant::Cash && Core.DoingNow(Mind)->Wrong <= 0.0) || Mind.At < 0 || Mind.At == Mind.Job)))
 			{
 				continue;
 			}

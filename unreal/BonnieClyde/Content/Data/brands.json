@@ -7401,7 +7401,7 @@
    "The cigarette for a lady's third hand"
   ],
   "products": [
-   "cigarettes with a rose-coloured tip"
+   "cigarettes with a pink tip"
   ],
   "look": {
    "colors": [
@@ -8639,7 +8639,7 @@
   ],
   "products": [
    "twelve lessons",
-   "a moustache",
+   "a mustache",
    "a magnifying glass (actual size)"
   ],
   "look": {
@@ -13771,7 +13771,7 @@
   ],
   "products": [
    "surveillance",
-   "moustaches",
+   "mustaches",
    "invoices"
   ],
   "look": {
@@ -16970,7 +16970,7 @@
    "badge"
   ],
   "rivals": [],
-  "joke": "The best team in the state in any sport. The Ledger prints their hair colours."
+  "joke": "The best team in the state in any sport. The Ledger prints their hair colors."
  },
  {
   "id": "elm_giants",
@@ -17536,7 +17536,7 @@
     "at": [
      "dallas"
     ],
-    "text": "VOTE FOR SENATOR. (Drawn over Gassaway's face: whiskers. It polled 340 write-ins.)"
+    "text": "VOTE FOR SENATOR THE CAT. (Drawn over Gassaway's face: whiskers. It polled 340 write-ins.)"
    },
    {
     "when": {
@@ -21211,9 +21211,9 @@
    "One swipe and it's over"
   ],
   "products": [
-   "blades",
-   "styptic",
-   "a towel in dark red"
+   "razor blades",
+   "bandages",
+   "a dark red towel"
   ],
   "look": {
    "colors": [
@@ -21517,7 +21517,7 @@
   ],
   "products": [
    "portraits",
-   "hand colouring",
+   "hand coloring",
    "a cardboard moon"
   ],
   "look": {
@@ -21856,7 +21856,7 @@
    "billboard"
   ],
   "rivals": [],
-  "joke": "The best customers buy one quart, one colour, after dark, and pay cash."
+  "joke": "The best customers buy one quart, one color, after dark, and pay cash."
  },
  {
   "id": "lost_maps",
@@ -23787,7 +23787,7 @@
     "soot"
    ],
    "lettering": "tuscan",
-   "symbol": "a colonel with a moustache so wide it leaves the frame on both sides",
+   "symbol": "a colonel with a mustache so wide it leaves the frame on both sides",
    "era": "1890s"
   },
   "appears": [

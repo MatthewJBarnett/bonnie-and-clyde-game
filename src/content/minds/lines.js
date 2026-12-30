@@ -85,7 +85,7 @@ hurt|55|{n} was shot in the shoulder at {p}, and told the doctor it was a fence
 bystander|82|A man died at {p}: {a}, who had only come in to pay. {n} has not said his name aloud
 killed|100|{n} was shot dead at {p}. {b}
 arrested|78|{n} was arrested at {p}: {m2} days / They were waiting for {n} at {p}. {m2} days
-arrested_long|86|{n} was arrested at {p}, and will not be out for years
+arrested_long|86|{n} was arrested at {p}, and will not be out this year
 talked|60|{a} talked, in jail. {n} heard it from the grocer
 talked_self|50|{n} gave them {a}'s name, for a softer bed
 released|62|{n} walked out of jail with {m} and the same shoes / {n} got out. Nobody had come to meet {him}. {m} in the envelope

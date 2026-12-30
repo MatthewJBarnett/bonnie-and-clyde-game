@@ -43,7 +43,9 @@ def money_bag():
     settle(o, 34, pressure=.6, mass=.35, stiff=18, bend=1.2, pins=lambda x, f, z: 1 if 255 < z < 282 else 0, shrink=.035, collide=bricks); [bpy.data.objects.remove(b) for b in bricks]
     PROJ[o.name] = front(-105, 105, 25, 205); o['thick'] = 1.1; o['sharp'] = 180; top = max(v.co.z for v in o.data.vertices) * 1000; tw = twine()
     for t in range(4): rope([((22.5 + (t % 2) * .8) * math.cos(a), (22.5 + (t % 2) * .8) * math.sin(a), 261 + t * 3.4 + 1.2 * math.sin(a + t)) for a in [i * PI / 40 for i in range(81)]], 1.9, tw)
-    lathe(cr([(-6, 0), (-5, 4), (0, 6), (5, 4), (6, 0)], 5), tw, (0, 27, 266), 'z'); [rope(cr([(0, 26, 266), (s * 14, 38, 262), (s * 26, 52, 236), (s * 30, 74, 200), (s * 34, 92, 168)], 10), 1.9, tw) for s in (1, -1)]
+    lathe(cr([(-6, 0), (-5, 4), (0, 6), (5, 4), (6, 0)], 5), tw, (0, 27, 266), 'z'); tb = bvh([o])
+    for s in (1, -1):
+        q = [hit(tb, s * (6 + (250 - z) * (.24 if s > 0 else .36) + 3 * math.sin(z * .09)), 220, z, (0, -1, 0)) for z in range(250, 138 if s > 0 else 166, -7)]; q = [tuple(h[0] + h[1] * 1.7) for h in q if h]; rope(cr(q, 4), 1.9, tw); lathe(cr([(-3, 0), (-2, 2.6), (0, 3.4), (2, 2.6), (3, 0)], 4), tw, q[-1], 'z', small=True)
     TG = paper('tag', art.label('tag', 700, 400, [('$2,000', art.SERB, .14, .5, .7, None), ('TELLER 3', art.SAN, .6, .74, .5, None), ('MAY 16 1933', art.SAN, .8, .9, .5, None)], bg=(214, 186, 128), seed=2)); g = grid(lambda u, v: (-62 + 58 * u, 112 + 5 * math.sin(u * 3) , 128 + 32 * v), 14, 8, TG, thick=.5, proj=planar(-62, -4, 128, 160, 'x', 'z')); rope(cr([(-34, 92, 168), (-34, 104, 160), (-33, 114, 154)], 6), .8, tw, small=True) if 0 else None; PARTS.remove(g.name); bpy.data.objects.remove(g)
     COL[:] = [((0, 0, 110), (240, 240, 220)), ((0, 0, 300), (90, 90, 100))]
     finish('money_bag', 4096, {}, {'hand_r': (0, 0, 275)}, tags=['loot', 'cash', 'carry'], notes='Full canvas bank sack, tied. Carried by the neck.', zoom=[((0, 60, 240), 85, (-.4, -1, .5)), ((0, 110, 110), 80, (.1, -1, .25))], **V2)

@@ -75,7 +75,7 @@ def camera():
 
 def saxophone():
     # alto. body upright along z, bell forward (+f), neck back over the player
-    start((0, 0, 0)); L = mat('lacquer', (.62, .39, .12), (.5, .28, .085), rough=.2, metal=1., var=28, contrast=(.38, .66), scratch=.4, dust=.06, dirt=.9, wear='#7d4e2a', wear_amt=.55, wear_metal=1., wear_rough=.42, spots='#4d2f16', spot_amt=.4, edge=1.6, smudge=.16, ao=.01); N = nickel(); D = dark(); BK = bakelite(); PL = mat('pearlkey', (.72, .72, .68), (.6, .64, .62), rough=.14, var=300, dust=.02, dirt=.7)
+    start((0, 0, 0)); L = mat('lacquer', (.62, .39, .12), (.5, .28, .085), rough=.15, metal=1., var=28, contrast=(.38, .66), scratch=.3, dust=.03, dirt=.9, wear='#7d4e2a', wear_amt=.55, wear_metal=1., wear_rough=.42, spots='#4d2f16', spot_amt=.4, edge=1.6, smudge=.1, wspot=.6, ao=.01); N = nickel(); D = dark(); BK = bakelite(); PL = mat('pearlkey', (.72, .72, .68), (.6, .64, .62), rough=.14, var=300, dust=.02, dirt=.7)
     top, bot = 250, -232; r_ = lambda z: 11.4 + (top - z) / (top - bot) * 15.6
     path = [(0, 0, z) for z in np.linspace(top, bot, 26)]; rad = [r_(p[2]) for p in path]; cx = 41; 
     for i in range(1, 25): a = PI * i / 24; path.append((0, cx - cx * math.cos(a), bot - cx * math.sin(a))); rad.append(27 + 6.4 * i / 24)
@@ -96,7 +96,7 @@ def saxophone():
     def cup(z, R, ang, base=None, arm=0, pearl=False, lift=7.5, node='', cf=0, rb=None):
         """ang: direction round the body, 0 = front (+f), positive towards +x."""
         ux, uf = math.sin(ang), math.cos(ang); rb = rb if rb is not None else r_(z); M = Matrix.Translation(Vector(P(ux * rb, cf + uf * rb, z))) @ Matrix.Rotation(ang, 4, 'Z'); q = [lathe([(-6, R - 1), (2.6, R - 1), (3, R - 1.4), (3, R - 2.2), (-6, R - 2.4)], L, n=64), lathe([(lift - 3.4, R - 2), (lift - 3.4, R), (lift - 1, R + .5), (lift + .4, R + .2)] + cr([(lift + 1, R - .8), (lift + 1.4, R * .7), (lift + 2, R * .55), (lift + 1.4, R * .4), (lift + 1.4, 0)], 4), L, n=72), lathe([(lift - 4.4, 0), (lift - 4.4, R - 1.6), (lift - 3.2, R - 1.4)], mat('pad', '#8a6038', '#6d4826', rough=.8, bump=.2), n=48)]
-        if pearl: q += [lathe([(lift + 1, 6.6), (lift + 4, 6.6), (lift + 4.6, 6), (lift + 4.4, 5.4)], L, n=48), lathe([(lift + 4, 5.5), (lift + 4.2, 4), (lift + 3.8, 0)], PL, n=40)]
+        if pearl: q += [lathe([(lift + 1, 6.6), (lift + 4, 6.6), (lift + 4.6, 6), (lift + 4.4, 5.4)], L, n=48, cap=False), lathe([(lift + 4, 5.5), (lift + 4.2, 4), (lift + 3.8, 0)], PL, n=40)]
         if arm: q.append(fuse([sweep(cr([(arm * (R * .2), lift + 1.6, 0), (arm * R * .7, lift + 3, 0), (arm * (R + 5), lift + 1.6, 0), (arm * (R + 10), lift - 1, 0)], 5), 1.7, L, taper=[1.3] + [1] * 15), lathe([(lift + .6, 3.4), (lift + 2.4, 2.8)], L)], .3, 2, 2500))
         tilt(q, M); return M
     def rod(x, f, z0, z1, r=2.1, node=''):

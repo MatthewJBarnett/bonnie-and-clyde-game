@@ -235,6 +235,7 @@ void UBCMindSubsystem::HourPassed()
 	StepReports();
 	if (bWhole)
 	{
+		StepNeeds();
 		OnRipples();
 	}
 	for (int32 Index = Shares.Num() - 1; Index >= 0; --Index)
@@ -397,6 +398,24 @@ FName UBCMindSubsystem::MindOf(const AActor* Person) const
 	}
 	// FName numbers: crowd_<n>. The same passer-by has the same number in every session of this world.
 	return Body->GetCrowdPerson() != INDEX_NONE ? MindOf(FName(StrangerPrefix, Body->GetCrowdPerson() + 1)) : FName();
+}
+
+void UBCMindSubsystem::StepNeeds()
+{
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	if (!Missions)
+	{
+		return;
+	}
+	for (auto It = Needs.CreateIterator(); It; ++It)
+	{
+		if (!It.Value().ContainsByPredicate([Missions](const FName Mission) { return !Missions->IsMissionDone(Mission); }))
+		{
+			Core.SetNeeded(It.Key(), false);
+			Core.SetNeeded(MindOf(It.Key()), false);
+			It.RemoveCurrent();
+		}
+	}
 }
 
 void UBCMindSubsystem::OnRipples()

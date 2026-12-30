@@ -39,6 +39,14 @@ class Asset:
         return s.keepm[name]
     def add(s, vs, fs, mat, mx=None, tc=None, tco=None, smooth=True, sharp=35, w=1., src=None, mi=None, mats=None, lod=None, fuv=None, off=None, bev=0., uvs=None):
         W = (s.st[-1] @ (mx or Mx())).m; L = np.array([tuple(v) for v in vs], float); P = L @ W[:3, :3].T + W[:3, 3]; ex = np.ptp(L, axis=0); ax = list(tco) if tco else sorted(range(3), key=lambda i: -ex[i]); tc = np.array([tuple(t) for t in tc], float) if tc is not None else L[:, ax]; o = off or (s.u(0, 30), s.u(0, 30), s.u(0, 30)); fs = [list(f) for f in fs]
+        if len(fs) < 900:   # a closed part that is inside out is turned round
+            _, iv = np.unique(np.round(L / 1e-6).astype(np.int64), axis=0, return_inverse=True); iv = iv.ravel().tolist(); E = {}; vol = 0.; c = L.mean(0)
+            for f in fs:
+                g = [iv[i] for i in f]
+                for x, y in zip(g, g[1:] + g[:1]):
+                    if x != y: E[x, y] = E.get((x, y), 0) + 1
+                for i in range(1, len(f) - 1): vol += np.dot(L[f[0]] - c, np.cross(L[f[i]] - c, L[f[i + 1]] - c))
+            if vol < -1e-13 and all(E.get((y, x), 0) == n for (x, y), n in E.items()): fs = [f[::-1] for f in fs]; uvs = [u[::-1] for u in uvs] if uvs else None
         if np.linalg.det(W[:3, :3]) < 0: fs = [f[::-1] for f in fs]; uvs = [u[::-1] for u in uvs] if uvs else None
         s.parts.append(dict(P=P, f=fs, tc=tc, o=o, mats=mats or [mat], mi=mi or [0] * len(fs), src=src, fuv=[tuple(fuv(v)) for v in vs] if fuv else None, chunk=s.chunk or 0, rnd=s.r.random(), smooth=smooth, uvs=uvs))
     def box(s, sz, loc=(0, 0, 0), rot=(0, 0, 0), mat=None, b=0., mx=None, taper=1., **k):

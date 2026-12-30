@@ -20,6 +20,10 @@ missions and residents, exported by `node tools/export-data.mjs`. `docs/WORLD.md
 - An enum `EBCThing` and a struct `FBCThing` get the same Python name: give one a `ScriptName`.
 - Only call an interface function that already exists in the interface header.
 - Do not touch private members of engine nodes; go through a setter or the property system.
+- The `.cpp` files of a module are joined and compiled as one. Two helpers with one name at the top of two files clash, and so does a local with the name of a constant at the top of another file.
+- Text formats are checked while compiling: `%s` wants `*String`, `%d` a 32-bit number, `%lld` a 64-bit one; a missing or extra argument is an error.
+- No sums of two different enums: cast one to `int32`.
+- No `TMap` or `TSet` over the network, no container inside a container in a `UPROPERTY`.
 - A header that names a class which is not written yet stops every module. Write the class, even if small, before you mention it.
 
 ## Who leads the build

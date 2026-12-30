@@ -1,0 +1,4492 @@
+[
+ {
+  "name": "altar_table",
+  "file": "furniture/altar_table.glb",
+  "size": [
+   1.5,
+   0.648,
+   1.282
+  ],
+  "tris": 58760,
+  "tags": [
+   "altar",
+   "church",
+   "table"
+  ],
+  "sockets": {
+   "anchor_front": [
+    0.0,
+    -0.9,
+    0.0
+   ]
+  },
+  "moving": {},
+  "notes": "Communion table with cloth, candles and flowers."
+ },
+ {
+  "name": "armchair",
+  "file": "furniture/armchair.glb",
+  "size": [
+   0.93,
+   0.921,
+   0.953
+  ],
+  "tris": 36680,
+  "tags": [
+   "chair",
+   "armchair",
+   "home",
+   "hotel",
+   "mansion",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_sit_0": [
+    0.0,
+    -0.1,
+    0.46
+   ]
+  },
+  "moving": {},
+  "notes": "Overstuffed mohair armchair with carved feet and antimacassar."
+ },
+ {
+  "name": "back_bar",
+  "file": "furniture/back_bar.glb",
+  "size": [
+   2.66,
+   0.515,
+   2.415
+  ],
+  "tris": 180691,
+  "tags": [
+   "bar",
+   "saloon",
+   "shelf",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_bottles": [
+    0.0,
+    0.05,
+    0.88
+   ]
+  },
+  "moving": {},
+  "notes": "Back bar 2.4 m wide with mirror, columns and bottles."
+ },
+ {
+  "name": "bank_vault_door",
+  "file": "furniture/bank_vault_door.glb",
+  "size": [
+   3.07,
+   0.935,
+   2.734
+  ],
+  "tris": 237182,
+  "tags": [
+   "bank",
+   "vault",
+   "door",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_inside": [
+    0.0,
+    1.4,
+    0.0
+   ],
+   "anchor_wheel": [
+    0.0,
+    -0.75,
+    0.0
+   ]
+  },
+  "moving": {
+   "door_main": {
+    "pivot": [
+     -1.2,
+     -0.19,
+     0.0
+    ]
+   },
+   "wheel": {
+    "pivot": [
+     0.0,
+     -0.15,
+     1.07
+    ],
+    "parent": "door_main"
+   },
+   "dial_1": {
+    "pivot": [
+     -0.2,
+     -0.09,
+     1.47
+    ],
+    "parent": "door_main"
+   },
+   "dial_2": {
+    "pivot": [
+     0.2,
+     -0.09,
+     1.47
+    ],
+    "parent": "door_main"
+   }
+  },
+  "notes": "Round vault door in a bolted steel front, 2.9 x 2.6 m; back of the front sits on y=0..0.5 inside the wall. Swing door_main about its vertical axis up to 105 degrees; wheel and dials turn; the inside shows the bolt work and time lock."
+ },
+ {
+  "name": "bar_counter",
+  "file": "furniture/bar_counter.glb",
+  "size": [
+   2.4,
+   0.821,
+   1.067
+  ],
+  "tris": 166488,
+  "tags": [
+   "bar",
+   "counter",
+   "saloon",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_barman": [
+    0.0,
+    0.75,
+    0.0
+   ],
+   "anchor_customer_0": [
+    -0.8,
+    -0.75,
+    0.0
+   ],
+   "anchor_customer_1": [
+    0.0,
+    -0.75,
+    0.0
+   ],
+   "anchor_customer_2": [
+    0.8,
+    -0.75,
+    0.0
+   ]
+  },
+  "moving": {},
+  "notes": "Mahogany bar, 2.4 m section; repeat along x. Foot rail, towel rings, sink and shelves behind."
+ },
+ {
+  "name": "barber_chair",
+  "file": "furniture/barber_chair.glb",
+  "size": [
+   0.78,
+   1.048,
+   1.412
+  ],
+  "tris": 42012,
+  "tags": [
+   "barber",
+   "chair",
+   "shop",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_sit": [
+    0.0,
+    0.0,
+    0.63
+   ],
+   "anchor_barber": [
+    0.7,
+    0.1,
+    0.0
+   ]
+  },
+  "moving": {
+   "seat": {
+    "pivot": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "notes": "Porcelain and leather barber chair, reclines; node seat turns."
+ },
+ {
+  "name": "barber_station",
+  "file": "furniture/barber_station.glb",
+  "size": [
+   1.54,
+   0.42,
+   2.0
+  ],
+  "tris": 70296,
+  "tags": [
+   "barber",
+   "mirror",
+   "shop"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Marble shelf with mirror, tonics, brushes and razors. Stands against the wall."
+ },
+ {
+  "name": "bath_claw",
+  "file": "furniture/bath_claw.glb",
+  "size": [
+   0.793,
+   1.594,
+   0.626
+  ],
+  "tris": 36252,
+  "tags": [
+   "bathroom",
+   "bath",
+   "home",
+   "hotel",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_bathe": [
+    0.0,
+    0.0,
+    0.25
+   ]
+  },
+  "moving": {},
+  "notes": "Cast-iron tub on claw feet with nickel taps and a towel."
+ },
+ {
+  "name": "bed_cot",
+  "file": "furniture/bed_cot.glb",
+  "size": [
+   0.756,
+   1.95,
+   0.561
+  ],
+  "tris": 33304,
+  "tags": [
+   "bed",
+   "camp",
+   "hideout",
+   "prison",
+   "police"
+  ],
+  "sockets": {
+   "anchor_sleep_l": [
+    0.0,
+    0.0,
+    0.46
+   ]
+  },
+  "moving": {},
+  "notes": "Folding canvas cot with a grey blanket."
+ },
+ {
+  "name": "bed_hospital",
+  "file": "furniture/bed_hospital.glb",
+  "size": [
+   1.091,
+   2.123,
+   1.138
+  ],
+  "tris": 126428,
+  "tags": [
+   "bed",
+   "hospital",
+   "clinic"
+  ],
+  "sockets": {
+   "anchor_sleep_l": [
+    0.0,
+    0.1,
+    0.75
+   ],
+   "anchor_visit": [
+    -0.96,
+    0.4,
+    0.0
+   ]
+  },
+  "moving": {},
+  "notes": "White enamel hospital bed on casters with crank and chart."
+ },
+ {
+  "name": "bed_iron",
+  "file": "furniture/bed_iron.glb",
+  "size": [
+   1.541,
+   2.074,
+   1.432
+  ],
+  "tris": 117652,
+  "tags": [
+   "bed",
+   "home",
+   "hideout",
+   "hotel",
+   "farm",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_sleep_l": [
+    -0.33,
+    0.1,
+    0.52
+   ],
+   "anchor_sleep_r": [
+    0.33,
+    0.1,
+    0.52
+   ],
+   "anchor_side_l": [
+    -1.14,
+    0.0,
+    0.0
+   ],
+   "anchor_side_r": [
+    1.14,
+    0.0,
+    0.0
+   ]
+  },
+  "moving": {},
+  "notes": "White iron double bed with brass knobs and patchwork quilt; head at the back."
+ },
+ {
+  "name": "bed_wood",
+  "file": "furniture/bed_wood.glb",
+  "size": [
+   1.587,
+   2.141,
+   1.25
+  ],
+  "tris": 167934,
+  "tags": [
+   "bed",
+   "home",
+   "hotel",
+   "mansion"
+  ],
+  "sockets": {
+   "anchor_sleep_l": [
+    -0.35,
+    0.1,
+    0.55
+   ],
+   "anchor_sleep_r": [
+    0.35,
+    0.1,
+    0.55
+   ]
+  },
+  "moving": {},
+  "notes": "Walnut double bed with panelled ends, wool blanket."
+ },
+ {
+  "name": "beer_tap",
+  "file": "furniture/beer_tap.glb",
+  "size": [
+   0.416,
+   0.214,
+   0.498
+  ],
+  "tris": 10504,
+  "tags": [
+   "bar",
+   "saloon",
+   "small"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Nickel draught column with three ebony handles."
+ },
+ {
+  "name": "bench_waiting",
+  "file": "furniture/bench_waiting.glb",
+  "size": [
+   1.798,
+   0.592,
+   0.935
+  ],
+  "tris": 29924,
+  "tags": [
+   "bench",
+   "bank",
+   "station",
+   "law",
+   "hospital"
+  ],
+  "sockets": {
+   "anchor_sit_0": [
+    -0.6,
+    0.0,
+    0.43
+   ],
+   "anchor_sit_1": [
+    0.0,
+    0.0,
+    0.43
+   ],
+   "anchor_sit_2": [
+    0.6,
+    0.0,
+    0.43
+   ]
+  },
+  "moving": {},
+  "notes": "Slatted oak waiting bench, 1.8 m."
+ },
+ {
+  "name": "bookcase_law",
+  "file": "furniture/bookcase_law.glb",
+  "size": [
+   0.884,
+   0.347,
+   1.444
+  ],
+  "tris": 260968,
+  "tags": [
+   "office",
+   "law",
+   "mansion",
+   "newspaper",
+   "shelf"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Sectional bookcase with glass fronts and law books."
+ },
+ {
+  "name": "booth",
+  "file": "furniture/booth.glb",
+  "size": [
+   1.9,
+   1.118,
+   1.231
+  ],
+  "tris": 85092,
+  "tags": [
+   "booth",
+   "diner",
+   "bar",
+   "cafe",
+   "seat"
+  ],
+  "sockets": {
+   "anchor_sit_0": [
+    -0.66,
+    0.0,
+    0.5
+   ],
+   "anchor_sit_1": [
+    0.66,
+    0.0,
+    0.5
+   ]
+  },
+  "moving": {},
+  "notes": "Pair of high-backed booth benches with a table between, along x 1.9 m."
+ },
+ {
+  "name": "bucket",
+  "file": "furniture/bucket.glb",
+  "size": [
+   0.316,
+   0.335,
+   0.313
+  ],
+  "tris": 5980,
+  "tags": [
+   "home",
+   "farm",
+   "garage",
+   "small"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Galvanised pail."
+ },
+ {
+  "name": "cabinet_hoosier",
+  "file": "furniture/cabinet_hoosier.glb",
+  "size": [
+   1.21,
+   0.73,
+   1.8
+  ],
+  "tris": 72718,
+  "tags": [
+   "cabinet",
+   "kitchen",
+   "home",
+   "farm"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Kitchen dresser with flour bin, enamel worktop and crockery; upper doors open."
+ },
+ {
+  "name": "cabinet_instruments",
+  "file": "furniture/cabinet_instruments.glb",
+  "size": [
+   0.74,
+   0.443,
+   1.62
+  ],
+  "tris": 208521,
+  "tags": [
+   "hospital",
+   "clinic",
+   "cabinet",
+   "drugstore"
+  ],
+  "sockets": {},
+  "moving": {
+   "door_l": {
+    "pivot": [
+     -0.37,
+     -0.2,
+     0.0
+    ]
+   },
+   "door_r": {
+    "pivot": [
+     0.37,
+     -0.2,
+     0.0
+    ]
+   }
+  },
+  "notes": "White steel instrument cabinet, glass doors, bottles and trays."
+ },
+ {
+  "name": "cabinet_medicine",
+  "file": "furniture/cabinet_medicine.glb",
+  "size": [
+   0.42,
+   0.181,
+   0.56
+  ],
+  "tris": 31128,
+  "tags": [
+   "bathroom",
+   "cabinet",
+   "hospital",
+   "home",
+   "wall"
+  ],
+  "sockets": {},
+  "moving": {
+   "door_main": {
+    "pivot": [
+     -0.21,
+     -0.14,
+     0.0
+    ]
+   }
+  },
+  "notes": "Mirror-fronted medicine cabinet; door hinged left, bottles inside. Back at y=0, origin at its centre."
+ },
+ {
+  "name": "cash_register",
+  "file": "furniture/cash_register.glb",
+  "size": [
+   0.595,
+   0.461,
+   0.657
+  ],
+  "tris": 71843,
+  "tags": [
+   "shop",
+   "bank",
+   "counter",
+   "register",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_cash": [
+    0.0,
+    -0.1,
+    0.06
+   ]
+  },
+  "moving": {
+   "drawer": {
+    "pivot": [
+     0.0,
+     -0.2,
+     0.035
+    ]
+   },
+   "crank": {
+    "pivot": [
+     0.23,
+     0.05,
+     0.27
+    ]
+   }
+  },
+  "notes": "Brass register for a counter, origin at its underside. Slide drawer 0.28 m towards -y; crank turns."
+ },
+ {
+  "name": "cell_bunk",
+  "file": "furniture/cell_bunk.glb",
+  "size": [
+   1.9,
+   0.74,
+   1.602
+  ],
+  "tris": 132856,
+  "tags": [
+   "cell",
+   "jail",
+   "prison",
+   "bed"
+  ],
+  "sockets": {
+   "anchor_sleep_l": [
+    0.0,
+    0.0,
+    0.53
+   ],
+   "anchor_sit": [
+    0.3,
+    -0.2,
+    0.53
+   ]
+  },
+  "moving": {},
+  "notes": "Steel double bunk on wall chains with straw ticks and blankets. Back against the wall."
+ },
+ {
+  "name": "cell_front",
+  "file": "furniture/cell_front.glb",
+  "size": [
+   2.4,
+   0.14,
+   2.4
+  ],
+  "tris": 85842,
+  "tags": [
+   "cell",
+   "jail",
+   "law",
+   "prison",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_inside": [
+    0.35,
+    1.2,
+    0.0
+   ],
+   "anchor_outside": [
+    0.35,
+    -0.9,
+    0.0
+   ]
+  },
+  "moving": {
+   "door_main": {
+    "pivot": [
+     -0.038,
+     -0.0,
+     0.0
+    ]
+   }
+  },
+  "notes": "Riveted cell front, 2.4 m wide and high; door_main slides or swings, hinged left. Repeat side by side."
+ },
+ {
+  "name": "chair_bentwood",
+  "file": "furniture/chair_bentwood.glb",
+  "size": [
+   0.424,
+   0.512,
+   0.921
+  ],
+  "tris": 7608,
+  "tags": [
+   "chair",
+   "bar",
+   "cafe",
+   "diner"
+  ],
+  "sockets": {
+   "anchor_sit": [
+    0.0,
+    0.0,
+    0.455
+   ]
+  },
+  "moving": {},
+  "notes": "Bentwood cafe chair, dark."
+ },
+ {
+  "name": "chair_cane",
+  "file": "furniture/chair_cane.glb",
+  "size": [
+   0.424,
+   0.512,
+   0.921
+  ],
+  "tris": 7608,
+  "tags": [
+   "chair",
+   "cafe",
+   "home",
+   "hotel"
+  ],
+  "sockets": {
+   "anchor_sit": [
+    0.0,
+    0.0,
+    0.455
+   ]
+  },
+  "moving": {},
+  "notes": "Bentwood chair in lighter wood with a cane seat."
+ },
+ {
+  "name": "chair_kitchen",
+  "file": "furniture/chair_kitchen.glb",
+  "size": [
+   0.432,
+   0.541,
+   1.003
+  ],
+  "tris": 18116,
+  "tags": [
+   "chair",
+   "kitchen",
+   "home",
+   "farm",
+   "hideout"
+  ],
+  "sockets": {
+   "anchor_sit": [
+    0.0,
+    0.0,
+    0.445
+   ]
+  },
+  "moving": {},
+  "notes": "Pressed-back kitchen chair with turned spindles."
+ },
+ {
+  "name": "chair_ladder",
+  "file": "furniture/chair_ladder.glb",
+  "size": [
+   0.469,
+   0.452,
+   1.059
+  ],
+  "tris": 33152,
+  "tags": [
+   "chair",
+   "cabin",
+   "farm",
+   "poor",
+   "porch"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Ladder-back chair with a woven rush seat."
+ },
+ {
+  "name": "chair_office",
+  "file": "furniture/chair_office.glb",
+  "size": [
+   0.612,
+   0.599,
+   0.878
+  ],
+  "tris": 30088,
+  "tags": [
+   "office",
+   "chair",
+   "bank",
+   "law"
+  ],
+  "sockets": {
+   "anchor_sit": [
+    0.0,
+    -0.02,
+    0.47
+   ]
+  },
+  "moving": {
+   "seat": {
+    "pivot": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "notes": "Swivel armchair in oak with a worn leather pad. Node seat turns."
+ },
+ {
+  "name": "chair_painted",
+  "file": "furniture/chair_painted.glb",
+  "size": [
+   0.432,
+   0.541,
+   1.003
+  ],
+  "tris": 21636,
+  "tags": [
+   "chair",
+   "kitchen",
+   "farm",
+   "cabin",
+   "poor"
+  ],
+  "sockets": {
+   "anchor_sit": [
+    0.0,
+    0.0,
+    0.445
+   ]
+  },
+  "moving": {},
+  "notes": "Same chair in worn green paint with a cushion."
+ },
+ {
+  "name": "check_desk",
+  "file": "furniture/check_desk.glb",
+  "size": [
+   1.551,
+   0.66,
+   1.306
+  ],
+  "tris": 97544,
+  "tags": [
+   "bank",
+   "writing",
+   "desk"
+  ],
+  "sockets": {
+   "anchor_customer": [
+    0.0,
+    -0.7,
+    0.0
+   ]
+  },
+  "moving": {},
+  "notes": "Customer writing desk of a bank lobby: marble top, glass pigeonholes, ink and pens."
+ },
+ {
+  "name": "clock_mantel",
+  "file": "furniture/clock_mantel.glb",
+  "size": [
+   0.4,
+   0.125,
+   0.225
+  ],
+  "tris": 2940,
+  "tags": [
+   "clock",
+   "home",
+   "hotel",
+   "small"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Tambour mantel clock."
+ },
+ {
+  "name": "clock_wall",
+  "file": "furniture/clock_wall.glb",
+  "size": [
+   0.379,
+   0.089,
+   0.702
+  ],
+  "tris": 7606,
+  "tags": [
+   "wall",
+   "clock",
+   "bank",
+   "school",
+   "law"
+  ],
+  "sockets": {},
+  "moving": {
+   "hand_h": {
+    "pivot": [
+     0.0,
+     -0.075,
+     0.13
+    ]
+   },
+   "hand_m": {
+    "pivot": [
+     0.0,
+     -0.077,
+     0.13
+    ]
+   },
+   "pendulum": {
+    "pivot": [
+     0.0,
+     -0.04,
+     0.0
+    ]
+   }
+  },
+  "notes": "Drop-octagon regulator. Hangs: back at y=0, origin near the centre; pendulum swings about its top; hands are the nodes hand_h, hand_m."
+ },
+ {
+  "name": "clutter_desk",
+  "file": "furniture/clutter_desk.glb",
+  "size": [
+   1.313,
+   0.778,
+   0.411
+  ],
+  "tris": 44656,
+  "tags": [
+   "clutter",
+   "office"
+  ],
+  "sockets": {
+   "anchor_light": [
+    -0.52,
+    0.22,
+    0.34
+   ]
+  },
+  "moving": {},
+  "notes": "Everything on a working desk: lamp, telephone, blotter, papers, ink. Place at anchor_top of a desk."
+ },
+ {
+  "name": "clutter_dresser",
+  "file": "furniture/clutter_dresser.glb",
+  "size": [
+   0.693,
+   0.383,
+   0.163
+  ],
+  "tris": 20010,
+  "tags": [
+   "clutter",
+   "home",
+   "hotel",
+   "bedroom"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Bedside things: Bible, watch, coins, letter, photograph, hat."
+ },
+ {
+  "name": "clutter_kitchen",
+  "file": "furniture/clutter_kitchen.glb",
+  "size": [
+   1.041,
+   0.488,
+   0.239
+  ],
+  "tris": 25576,
+  "tags": [
+   "clutter",
+   "kitchen",
+   "food"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Things on a kitchen worktop."
+ },
+ {
+  "name": "clutter_meal",
+  "file": "furniture/clutter_meal.glb",
+  "size": [
+   1.15,
+   0.74,
+   0.176
+  ],
+  "tris": 28392,
+  "tags": [
+   "clutter",
+   "kitchen",
+   "table",
+   "food",
+   "cafe"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Supper for four: plates, bread, jug. Place on a table top."
+ },
+ {
+  "name": "clutter_medical",
+  "file": "furniture/clutter_medical.glb",
+  "size": [
+   0.3,
+   0.2,
+   0.026
+  ],
+  "tris": 5552,
+  "tags": [
+   "clutter",
+   "hospital",
+   "clinic",
+   "doctor"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Tray of surgical instruments."
+ },
+ {
+  "name": "clutter_poker",
+  "file": "furniture/clutter_poker.glb",
+  "size": [
+   0.785,
+   0.785,
+   0.076
+  ],
+  "tris": 36252,
+  "tags": [
+   "clutter",
+   "poker",
+   "gambling"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Four hands of poker, chips, money and whisky; put it on a round table top."
+ },
+ {
+  "name": "clutter_workbench",
+  "file": "furniture/clutter_workbench.glb",
+  "size": [
+   1.52,
+   0.85,
+   0.335
+  ],
+  "tris": 34838,
+  "tags": [
+   "clutter",
+   "garage",
+   "workshop"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Vise, toolbox, oil, rags and nuts for a bench top."
+ },
+ {
+  "name": "coat_rack",
+  "file": "furniture/coat_rack.glb",
+  "size": [
+   0.712,
+   0.612,
+   1.868
+  ],
+  "tris": 56728,
+  "tags": [
+   "office",
+   "home",
+   "bar",
+   "hall"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Bentwood hat stand with two hats and a raincoat."
+ },
+ {
+  "name": "coffee_grinder",
+  "file": "furniture/coffee_grinder.glb",
+  "size": [
+   0.465,
+   0.496,
+   0.59
+  ],
+  "tris": 18920,
+  "tags": [
+   "shop",
+   "counter",
+   "grocery"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Red cast-iron grinder with two flywheels."
+ },
+ {
+  "name": "counter_diner",
+  "file": "furniture/counter_diner.glb",
+  "size": [
+   1.8,
+   0.672,
+   1.092
+  ],
+  "tris": 41082,
+  "tags": [
+   "counter",
+   "diner",
+   "cafe",
+   "drugstore"
+  ],
+  "sockets": {
+   "anchor_server": [
+    0.0,
+    0.7,
+    0.0
+   ]
+  },
+  "moving": {},
+  "notes": "Lunch counter 1.8 m: enamel front, linoleum top with chrome edge, napkins and sugar."
+ },
+ {
+  "name": "counter_display",
+  "file": "furniture/counter_display.glb",
+  "size": [
+   1.62,
+   0.6,
+   1.601
+  ],
+  "tris": 207404,
+  "tags": [
+   "shop",
+   "counter",
+   "glass",
+   "display"
+  ],
+  "sockets": {
+   "anchor_customer": [
+    0.0,
+    -0.7,
+    0.0
+   ],
+   "anchor_clerk": [
+    0.0,
+    0.7,
+    0.0
+   ]
+  },
+  "moving": {},
+  "notes": "Oak and glass show case, 1.6 m, with candy, tobacco and pocket goods inside."
+ },
+ {
+  "name": "counter_shop",
+  "file": "furniture/counter_shop.glb",
+  "size": [
+   1.86,
+   0.738,
+   0.92
+  ],
+  "tris": 60688,
+  "tags": [
+   "shop",
+   "counter"
+  ],
+  "sockets": {
+   "anchor_clerk": [
+    0.0,
+    0.7,
+    0.0
+   ],
+   "anchor_customer": [
+    0.0,
+    -0.7,
+    0.0
+   ],
+   "anchor_register": [
+    -0.5,
+    0.05,
+    0.92
+   ]
+  },
+  "moving": {},
+  "notes": "Panelled store counter, 1.8 m, open shelves at the back."
+ },
+ {
+  "name": "cracker_barrel",
+  "file": "furniture/cracker_barrel.glb",
+  "size": [
+   0.542,
+   0.542,
+   0.683
+  ],
+  "tris": 85582,
+  "tags": [
+   "shop",
+   "grocery"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Open cracker barrel with a hinged glass lid."
+ },
+ {
+  "name": "curtains",
+  "file": "furniture/curtains.glb",
+  "size": [
+   1.4,
+   0.131,
+   1.625
+  ],
+  "tris": 65400,
+  "tags": [
+   "curtain",
+   "window",
+   "home",
+   "hotel"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Pair of lace-lined curtains on a rod for a 1 m window. Origin at the rod centre on the wall."
+ },
+ {
+  "name": "desk_banker",
+  "file": "furniture/desk_banker.glb",
+  "size": [
+   1.6,
+   0.88,
+   0.772
+  ],
+  "tris": 64404,
+  "tags": [
+   "office",
+   "bank",
+   "desk",
+   "law",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_seat": [
+    0.0,
+    -0.76,
+    0.0
+   ],
+   "anchor_top": [
+    0.0,
+    0.0,
+    0.775
+   ]
+  },
+  "moving": {},
+  "notes": "Double pedestal oak desk with green leather, sitter on the front side."
+ },
+ {
+  "name": "desk_mahogany",
+  "file": "furniture/desk_mahogany.glb",
+  "size": [
+   1.86,
+   0.98,
+   0.782
+  ],
+  "tris": 68252,
+  "tags": [
+   "office",
+   "mansion",
+   "desk",
+   "manager"
+  ],
+  "sockets": {
+   "anchor_seat": [
+    0.0,
+    -0.81,
+    0.0
+   ],
+   "anchor_top": [
+    0.0,
+    0.0,
+    0.785
+   ]
+  },
+  "moving": {},
+  "notes": "Large mahogany desk for the banker, the captain and the mansion."
+ },
+ {
+  "name": "desk_school",
+  "file": "furniture/desk_school.glb",
+  "size": [
+   0.6,
+   0.744,
+   0.779
+  ],
+  "tris": 16080,
+  "tags": [
+   "school",
+   "desk",
+   "church"
+  ],
+  "sockets": {
+   "anchor_sit": [
+    0.0,
+    -0.2,
+    0.45
+   ]
+  },
+  "moving": {},
+  "notes": "Iron and oak school desk with folding seat and inkwell."
+ },
+ {
+  "name": "desk_sheriff",
+  "file": "furniture/desk_sheriff.glb",
+  "size": [
+   1.45,
+   0.801,
+   1.076
+  ],
+  "tris": 91224,
+  "tags": [
+   "desk",
+   "law",
+   "sheriff",
+   "office"
+  ],
+  "sockets": {
+   "anchor_seat": [
+    0.0,
+    -0.72,
+    0.0
+   ],
+   "anchor_top": [
+    0.0,
+    0.0,
+    0.765
+   ]
+  },
+  "moving": {},
+  "notes": "Plain oak desk with a gun-belt drawer, ledgers, coffee and keys on it."
+ },
+ {
+  "name": "dresser_mirror",
+  "file": "furniture/dresser_mirror.glb",
+  "size": [
+   1.13,
+   0.535,
+   1.679
+  ],
+  "tris": 55974,
+  "tags": [
+   "dresser",
+   "home",
+   "hotel",
+   "hideout"
+  ],
+  "sockets": {
+   "anchor_search": [
+    0.0,
+    -0.6,
+    0.0
+   ]
+  },
+  "moving": {
+   "mirror": {
+    "pivot": [
+     0.0,
+     0.18,
+     1.28
+    ]
+   }
+  },
+  "notes": "Oak dresser with swinging mirror, drawers and things on top."
+ },
+ {
+  "name": "engine_hoist",
+  "file": "furniture/engine_hoist.glb",
+  "size": [
+   2.4,
+   1.338,
+   2.697
+  ],
+  "tris": 49862,
+  "tags": [
+   "garage",
+   "hoist",
+   "engine",
+   "hero"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Chain hoist on a timber A-frame holding a V8 engine; origin on the floor."
+ },
+ {
+  "name": "filing_cabinet",
+  "file": "furniture/filing_cabinet.glb",
+  "size": [
+   0.49,
+   0.739,
+   1.36
+  ],
+  "tris": 84247,
+  "tags": [
+   "office",
+   "bank",
+   "law"
+  ],
+  "sockets": {},
+  "moving": {
+   "drawer_1": {
+    "pivot": [
+     0.0,
+     -0.35,
+     0.0
+    ]
+   }
+  },
+  "notes": "Four drawer oak filing cabinet. drawer_1 slides 0.55 m towards -y, full of files."
+ },
+ {
+  "name": "gas_welder",
+  "file": "furniture/gas_welder.glb",
+  "size": [
+   0.724,
+   0.531,
+   1.464
+  ],
+  "tris": 17252,
+  "tags": [
+   "garage",
+   "scrap",
+   "workshop"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Oxy-acetylene cylinders on a hand cart."
+ },
+ {
+  "name": "good_bottle_aspirin",
+  "file": "furniture/good_bottle_aspirin.glb",
+  "size": [
+   0.048,
+   0.049,
+   0.105
+  ],
+  "tris": 3264,
+  "tags": [
+   "goods",
+   "small",
+   "medicine"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_bottle_beer",
+  "file": "furniture/good_bottle_beer.glb",
+  "size": [
+   0.062,
+   0.063,
+   0.234
+  ],
+  "tris": 3028,
+  "tags": [
+   "goods",
+   "small",
+   "liquor",
+   "bar"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_bottle_bourbon",
+  "file": "furniture/good_bottle_bourbon.glb",
+  "size": [
+   0.086,
+   0.087,
+   0.284
+  ],
+  "tris": 3192,
+  "tags": [
+   "goods",
+   "small",
+   "liquor",
+   "bar"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_bottle_brandy",
+  "file": "furniture/good_bottle_brandy.glb",
+  "size": [
+   0.086,
+   0.087,
+   0.264
+  ],
+  "tris": 2424,
+  "tags": [
+   "goods",
+   "small",
+   "liquor",
+   "bar"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_bottle_gin",
+  "file": "furniture/good_bottle_gin.glb",
+  "size": [
+   0.08,
+   0.081,
+   0.284
+  ],
+  "tris": 2424,
+  "tags": [
+   "goods",
+   "small",
+   "liquor",
+   "bar"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_bottle_iodine",
+  "file": "furniture/good_bottle_iodine.glb",
+  "size": [
+   0.036,
+   0.037,
+   0.086
+  ],
+  "tris": 2424,
+  "tags": [
+   "goods",
+   "small",
+   "medicine"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_bottle_oil",
+  "file": "furniture/good_bottle_oil.glb",
+  "size": [
+   0.09,
+   0.091,
+   0.332
+  ],
+  "tris": 3488,
+  "tags": [
+   "goods",
+   "small",
+   "drink",
+   "garage"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_bottle_rum",
+  "file": "furniture/good_bottle_rum.glb",
+  "size": [
+   0.076,
+   0.077,
+   0.304
+  ],
+  "tris": 2424,
+  "tags": [
+   "goods",
+   "small",
+   "liquor",
+   "bar"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_bottle_rye",
+  "file": "furniture/good_bottle_rye.glb",
+  "size": [
+   0.08,
+   0.081,
+   0.299
+  ],
+  "tris": 3192,
+  "tags": [
+   "goods",
+   "small",
+   "liquor",
+   "bar"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_bottle_soda",
+  "file": "furniture/good_bottle_soda.glb",
+  "size": [
+   0.058,
+   0.059,
+   0.205
+  ],
+  "tris": 3028,
+  "tags": [
+   "goods",
+   "small",
+   "drink",
+   "garage"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_bottle_tonic",
+  "file": "furniture/good_bottle_tonic.glb",
+  "size": [
+   0.064,
+   0.065,
+   0.223
+  ],
+  "tris": 2424,
+  "tags": [
+   "goods",
+   "small",
+   "medicine"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_bottle_wine",
+  "file": "furniture/good_bottle_wine.glb",
+  "size": [
+   0.076,
+   0.077,
+   0.315
+  ],
+  "tris": 2424,
+  "tags": [
+   "goods",
+   "small",
+   "liquor",
+   "bar"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_box_cigs",
+  "file": "furniture/good_box_cigs.glb",
+  "size": [
+   0.06,
+   0.025,
+   0.072
+  ],
+  "tris": 722,
+  "tags": [
+   "goods",
+   "small",
+   "grocery"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_box_cocoa",
+  "file": "furniture/good_box_cocoa.glb",
+  "size": [
+   0.079,
+   0.058,
+   0.123
+  ],
+  "tris": 1182,
+  "tags": [
+   "goods",
+   "small",
+   "grocery"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_box_corn_fl",
+  "file": "furniture/good_box_corn_fl.glb",
+  "size": [
+   0.193,
+   0.068,
+   0.273
+  ],
+  "tris": 1906,
+  "tags": [
+   "goods",
+   "small",
+   "grocery"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_box_crackers",
+  "file": "furniture/good_box_crackers.glb",
+  "size": [
+   0.159,
+   0.075,
+   0.223
+  ],
+  "tris": 1650,
+  "tags": [
+   "goods",
+   "small",
+   "grocery"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_box_match",
+  "file": "furniture/good_box_match.glb",
+  "size": [
+   0.128,
+   0.073,
+   0.072
+  ],
+  "tris": 1106,
+  "tags": [
+   "goods",
+   "small",
+   "grocery"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_box_oats",
+  "file": "furniture/good_box_oats.glb",
+  "size": [
+   0.133,
+   0.135,
+   0.238
+  ],
+  "tris": 1950,
+  "tags": [
+   "goods",
+   "small",
+   "grocery"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_box_salt",
+  "file": "furniture/good_box_salt.glb",
+  "size": [
+   0.091,
+   0.089,
+   0.137
+  ],
+  "tris": 1506,
+  "tags": [
+   "goods",
+   "small",
+   "grocery"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_box_shells",
+  "file": "furniture/good_box_shells.glb",
+  "size": [
+   0.109,
+   0.068,
+   0.066
+  ],
+  "tris": 1106,
+  "tags": [
+   "goods",
+   "small",
+   "ammo",
+   "hardware"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_box_soap",
+  "file": "furniture/good_box_soap.glb",
+  "size": [
+   0.153,
+   0.059,
+   0.214
+  ],
+  "tris": 1650,
+  "tags": [
+   "goods",
+   "small",
+   "grocery"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_box_soda",
+  "file": "furniture/good_box_soda.glb",
+  "size": [
+   0.079,
+   0.048,
+   0.12
+  ],
+  "tris": 1182,
+  "tags": [
+   "goods",
+   "small",
+   "grocery"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_box_starch",
+  "file": "furniture/good_box_starch.glb",
+  "size": [
+   0.108,
+   0.054,
+   0.171
+  ],
+  "tris": 1486,
+  "tags": [
+   "goods",
+   "small",
+   "grocery"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_box_tea",
+  "file": "furniture/good_box_tea.glb",
+  "size": [
+   0.087,
+   0.068,
+   0.114
+  ],
+  "tris": 1258,
+  "tags": [
+   "goods",
+   "small",
+   "grocery"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_can_beans",
+  "file": "furniture/good_can_beans.glb",
+  "size": [
+   0.083,
+   0.083,
+   0.115
+  ],
+  "tris": 1080,
+  "tags": [
+   "goods",
+   "small",
+   "grocery",
+   "food"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_can_coffee",
+  "file": "furniture/good_can_coffee.glb",
+  "size": [
+   0.127,
+   0.127,
+   0.148
+  ],
+  "tris": 1080,
+  "tags": [
+   "goods",
+   "small",
+   "grocery",
+   "food"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_can_corn",
+  "file": "furniture/good_can_corn.glb",
+  "size": [
+   0.083,
+   0.083,
+   0.115
+  ],
+  "tris": 1080,
+  "tags": [
+   "goods",
+   "small",
+   "grocery",
+   "food"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_can_hash",
+  "file": "furniture/good_can_hash.glb",
+  "size": [
+   0.083,
+   0.083,
+   0.115
+  ],
+  "tris": 1080,
+  "tags": [
+   "goods",
+   "small",
+   "grocery",
+   "food"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_can_milk",
+  "file": "furniture/good_can_milk.glb",
+  "size": [
+   0.073,
+   0.073,
+   0.092
+  ],
+  "tris": 1080,
+  "tags": [
+   "goods",
+   "small",
+   "grocery",
+   "food"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_can_peach",
+  "file": "furniture/good_can_peach.glb",
+  "size": [
+   0.083,
+   0.083,
+   0.115
+  ],
+  "tris": 1080,
+  "tags": [
+   "goods",
+   "small",
+   "grocery",
+   "food"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_can_peas",
+  "file": "furniture/good_can_peas.glb",
+  "size": [
+   0.083,
+   0.083,
+   0.115
+  ],
+  "tris": 1080,
+  "tags": [
+   "goods",
+   "small",
+   "grocery",
+   "food"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_can_salmon",
+  "file": "furniture/good_can_salmon.glb",
+  "size": [
+   0.088,
+   0.088,
+   0.052
+  ],
+  "tris": 1080,
+  "tags": [
+   "goods",
+   "small",
+   "grocery",
+   "food"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_can_soup",
+  "file": "furniture/good_can_soup.glb",
+  "size": [
+   0.083,
+   0.083,
+   0.115
+  ],
+  "tris": 1080,
+  "tags": [
+   "goods",
+   "small",
+   "grocery",
+   "food"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_can_tom",
+  "file": "furniture/good_can_tom.glb",
+  "size": [
+   0.083,
+   0.083,
+   0.115
+  ],
+  "tris": 1080,
+  "tags": [
+   "goods",
+   "small",
+   "grocery",
+   "food"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_coins_rolls",
+  "file": "furniture/good_coins_rolls.glb",
+  "size": [
+   0.077,
+   0.137,
+   0.051
+  ],
+  "tris": 3888,
+  "tags": [
+   "goods",
+   "small",
+   "bank",
+   "loot"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_jar_candy",
+  "file": "furniture/good_jar_candy.glb",
+  "size": [
+   0.136,
+   0.136,
+   0.248
+  ],
+  "tris": 31236,
+  "tags": [
+   "goods",
+   "small",
+   "shop",
+   "candy"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_jar_mason",
+  "file": "furniture/good_jar_mason.glb",
+  "size": [
+   0.092,
+   0.092,
+   0.165
+  ],
+  "tris": 3688,
+  "tags": [
+   "goods",
+   "small",
+   "still",
+   "kitchen"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_jug_moonshine",
+  "file": "furniture/good_jug_moonshine.glb",
+  "size": [
+   0.196,
+   0.198,
+   0.312
+  ],
+  "tris": 3768,
+  "tags": [
+   "goods",
+   "small",
+   "still",
+   "liquor"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_lunch_pail",
+  "file": "furniture/good_lunch_pail.glb",
+  "size": [
+   0.246,
+   0.156,
+   0.208
+  ],
+  "tris": 1802,
+  "tags": [
+   "goods",
+   "small",
+   "work",
+   "small"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_money_bag",
+  "file": "furniture/good_money_bag.glb",
+  "size": [
+   0.32,
+   0.23,
+   0.391
+  ],
+  "tris": 17184,
+  "tags": [
+   "goods",
+   "small",
+   "bank",
+   "loot"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_money_stack",
+  "file": "furniture/good_money_stack.glb",
+  "size": [
+   0.332,
+   0.154,
+   0.054
+  ],
+  "tris": 31416,
+  "tags": [
+   "goods",
+   "small",
+   "bank",
+   "loot"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_sack_feed",
+  "file": "furniture/good_sack_feed.glb",
+  "size": [
+   0.533,
+   0.391,
+   0.842
+  ],
+  "tris": 17184,
+  "tags": [
+   "goods",
+   "small",
+   "farm",
+   "shop"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "good_sack_flour",
+  "file": "furniture/good_sack_flour.glb",
+  "size": [
+   0.471,
+   0.284,
+   0.63
+  ],
+  "tris": 17184,
+  "tags": [
+   "goods",
+   "small",
+   "grocery",
+   "kitchen"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Single article; origin at its underside."
+ },
+ {
+  "name": "hymn_board",
+  "file": "furniture/hymn_board.glb",
+  "size": [
+   0.45,
+   0.034,
+   0.697
+  ],
+  "tris": 2488,
+  "tags": [
+   "church",
+   "wall"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Hymn number board. Back at y=0, origin at its centre."
+ },
+ {
+  "name": "icebox",
+  "file": "furniture/icebox.glb",
+  "size": [
+   0.75,
+   0.582,
+   1.26
+  ],
+  "tris": 60590,
+  "tags": [
+   "icebox",
+   "kitchen",
+   "home",
+   "cafe"
+  ],
+  "sockets": {},
+  "moving": {
+   "door_ice": {
+    "pivot": [
+     -0.312,
+     -0.272,
+     0.742
+    ]
+   },
+   "door_food": {
+    "pivot": [
+     -0.312,
+     -0.272,
+     0.155
+    ]
+   }
+  },
+  "notes": "Oak icebox with nickel latches; door_ice (upper) and door_food open."
+ },
+ {
+  "name": "keg_rack",
+  "file": "furniture/keg_rack.glb",
+  "size": [
+   1.95,
+   0.868,
+   0.655
+  ],
+  "tris": 26053,
+  "tags": [
+   "barrel",
+   "still",
+   "bar",
+   "cellar",
+   "warehouse"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Three barrels lying on a rack with a tap."
+ },
+ {
+  "name": "keg_whiskey",
+  "file": "furniture/keg_whiskey.glb",
+  "size": [
+   0.58,
+   0.58,
+   0.822
+  ],
+  "tris": 3798,
+  "tags": [
+   "barrel",
+   "still",
+   "bar",
+   "cellar"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Oak whisky barrel, upright."
+ },
+ {
+  "name": "lamp_banker",
+  "file": "furniture/lamp_banker.glb",
+  "size": [
+   0.274,
+   0.293,
+   0.4
+  ],
+  "tris": 9764,
+  "tags": [
+   "lamp",
+   "light",
+   "office",
+   "bank",
+   "desk"
+  ],
+  "sockets": {
+   "anchor_light": [
+    0.0,
+    0.0,
+    0.34
+   ]
+  },
+  "moving": {},
+  "notes": "Desk lamp with green glass shade. window_lit is the bulb."
+ },
+ {
+  "name": "lamp_bare",
+  "file": "furniture/lamp_bare.glb",
+  "size": [
+   0.1,
+   0.1,
+   0.755
+  ],
+  "tris": 2424,
+  "tags": [
+   "lamp",
+   "light",
+   "hideout",
+   "cellar",
+   "cabin",
+   "cell"
+  ],
+  "sockets": {
+   "anchor_light": [
+    0.0,
+    0.0,
+    -0.73
+   ]
+  },
+  "moving": {},
+  "notes": "Bare bulb on a cord. Origin at the ceiling, 0.7 m drop."
+ },
+ {
+  "name": "lamp_ceiling",
+  "file": "furniture/lamp_ceiling.glb",
+  "size": [
+   0.31,
+   0.31,
+   0.9
+  ],
+  "tris": 8924,
+  "tags": [
+   "lamp",
+   "light",
+   "bank",
+   "shop",
+   "school",
+   "law",
+   "hospital"
+  ],
+  "sockets": {
+   "anchor_light": [
+    0.0,
+    0.0,
+    -0.95
+   ]
+  },
+  "moving": {},
+  "notes": "Schoolhouse globe on a brass stem. Origin at the ceiling, 0.9 m drop."
+ },
+ {
+  "name": "lamp_floor",
+  "file": "furniture/lamp_floor.glb",
+  "size": [
+   0.506,
+   0.506,
+   1.642
+  ],
+  "tris": 16052,
+  "tags": [
+   "lamp",
+   "light",
+   "home",
+   "hotel",
+   "mansion"
+  ],
+  "sockets": {
+   "anchor_light": [
+    0.0,
+    0.0,
+    1.45
+   ]
+  },
+  "moving": {},
+  "notes": "Floor lamp with fringed silk shade."
+ },
+ {
+  "name": "lamp_oil",
+  "file": "furniture/lamp_oil.glb",
+  "size": [
+   0.132,
+   0.132,
+   0.425
+  ],
+  "tris": 11424,
+  "tags": [
+   "lamp",
+   "light",
+   "home",
+   "farm",
+   "cabin",
+   "small"
+  ],
+  "sockets": {
+   "anchor_light": [
+    0.0,
+    0.0,
+    0.23
+   ]
+  },
+  "moving": {},
+  "notes": "Kerosene lamp with glass chimney; flame is window_lit."
+ },
+ {
+  "name": "lamp_pendant",
+  "file": "furniture/lamp_pendant.glb",
+  "size": [
+   0.386,
+   0.386,
+   1.103
+  ],
+  "tris": 9268,
+  "tags": [
+   "lamp",
+   "light",
+   "bar",
+   "poker",
+   "shop",
+   "garage",
+   "office"
+  ],
+  "sockets": {
+   "anchor_light": [
+    0.0,
+    0.0,
+    -1.08
+   ]
+  },
+  "moving": {},
+  "notes": "Hanging green enamel shade. Origin at the ceiling, 1.1 m drop."
+ },
+ {
+  "name": "lamp_table",
+  "file": "furniture/lamp_table.glb",
+  "size": [
+   0.386,
+   0.414,
+   0.49
+  ],
+  "tris": 17956,
+  "tags": [
+   "lamp",
+   "light",
+   "home",
+   "hotel",
+   "mansion"
+  ],
+  "sockets": {
+   "anchor_light": [
+    0.0,
+    0.0,
+    0.4
+   ]
+  },
+  "moving": {},
+  "notes": "Table lamp with a pleated parchment shade."
+ },
+ {
+  "name": "lantern_barn",
+  "file": "furniture/lantern_barn.glb",
+  "size": [
+   0.206,
+   0.182,
+   0.337
+  ],
+  "tris": 9464,
+  "tags": [
+   "lamp",
+   "light",
+   "farm",
+   "garage",
+   "camp",
+   "still",
+   "small"
+  ],
+  "sockets": {
+   "anchor_light": [
+    0.0,
+    0.0,
+    0.13
+   ]
+  },
+  "moving": {},
+  "notes": "Kerosene barn lantern with wire bail."
+ },
+ {
+  "name": "newspapers",
+  "file": "furniture/newspapers.glb",
+  "size": [
+   0.737,
+   0.496,
+   0.168
+  ],
+  "tris": 37648,
+  "tags": [
+   "clutter",
+   "newspaper",
+   "office",
+   "home",
+   "small"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Tied bundle and a loose paper."
+ },
+ {
+  "name": "nightstand",
+  "file": "furniture/nightstand.glb",
+  "size": [
+   0.48,
+   0.422,
+   0.855
+  ],
+  "tris": 18960,
+  "tags": [
+   "table",
+   "home",
+   "hotel",
+   "hideout",
+   "small"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Oak bedside table with a drawer, clock and glass."
+ },
+ {
+  "name": "oil_cabinet",
+  "file": "furniture/oil_cabinet.glb",
+  "size": [
+   0.55,
+   0.49,
+   1.268
+  ],
+  "tris": 23714,
+  "tags": [
+   "garage",
+   "oil",
+   "pump"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Lubester oil dispenser with hand pump and cans."
+ },
+ {
+  "name": "paper_calendar",
+  "file": "furniture/paper_calendar.glb",
+  "size": [
+   0.24,
+   0.013,
+   0.388
+  ],
+  "tris": 1220,
+  "tags": [
+   "picture",
+   "wall",
+   "paper",
+   "home",
+   "shop",
+   "garage"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Tacked-up sheet with a curled corner. Back at y=0, origin at its centre."
+ },
+ {
+  "name": "paper_eyechart",
+  "file": "furniture/paper_eyechart.glb",
+  "size": [
+   0.3,
+   0.013,
+   0.525
+  ],
+  "tris": 1220,
+  "tags": [
+   "picture",
+   "wall",
+   "paper",
+   "hospital"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Tacked-up sheet with a curled corner. Back at y=0, origin at its centre."
+ },
+ {
+  "name": "paper_patent",
+  "file": "furniture/paper_patent.glb",
+  "size": [
+   0.36,
+   0.013,
+   0.257
+  ],
+  "tris": 1220,
+  "tags": [
+   "picture",
+   "wall",
+   "paper",
+   "garage",
+   "mill",
+   "mine"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Tacked-up sheet with a curled corner. Back at y=0, origin at its centre."
+ },
+ {
+  "name": "paper_poster_band",
+  "file": "furniture/paper_poster_band.glb",
+  "size": [
+   0.56,
+   0.013,
+   0.821
+  ],
+  "tris": 1220,
+  "tags": [
+   "picture",
+   "wall",
+   "paper",
+   "theatre",
+   "bar",
+   "barn"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Tacked-up sheet with a curled corner. Back at y=0, origin at its centre."
+ },
+ {
+  "name": "paper_poster_love",
+  "file": "furniture/paper_poster_love.glb",
+  "size": [
+   0.68,
+   0.013,
+   0.997
+  ],
+  "tris": 1220,
+  "tags": [
+   "picture",
+   "wall",
+   "paper",
+   "theatre"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Tacked-up sheet with a curled corner. Back at y=0, origin at its centre."
+ },
+ {
+  "name": "paper_poster_train",
+  "file": "furniture/paper_poster_train.glb",
+  "size": [
+   0.68,
+   0.013,
+   0.997
+  ],
+  "tris": 1220,
+  "tags": [
+   "picture",
+   "wall",
+   "paper",
+   "theatre"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Tacked-up sheet with a curled corner. Back at y=0, origin at its centre."
+ },
+ {
+  "name": "paper_tirechart",
+  "file": "furniture/paper_tirechart.glb",
+  "size": [
+   0.42,
+   0.013,
+   0.588
+  ],
+  "tris": 1220,
+  "tags": [
+   "picture",
+   "wall",
+   "paper",
+   "garage"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Tacked-up sheet with a curled corner. Back at y=0, origin at its centre."
+ },
+ {
+  "name": "paper_wanted",
+  "file": "furniture/paper_wanted.glb",
+  "size": [
+   0.28,
+   0.013,
+   0.38
+  ],
+  "tris": 1220,
+  "tags": [
+   "picture",
+   "wall",
+   "paper",
+   "law",
+   "bank",
+   "bar"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Tacked-up sheet with a curled corner. Back at y=0, origin at its centre."
+ },
+ {
+  "name": "pew",
+  "file": "furniture/pew.glb",
+  "size": [
+   2.228,
+   0.66,
+   0.953
+  ],
+  "tris": 39712,
+  "tags": [
+   "pew",
+   "church",
+   "bench"
+  ],
+  "sockets": {
+   "anchor_sit_0": [
+    -0.825,
+    -0.04,
+    0.44
+   ],
+   "anchor_sit_1": [
+    -0.275,
+    -0.04,
+    0.44
+   ],
+   "anchor_sit_2": [
+    0.275,
+    -0.04,
+    0.44
+   ],
+   "anchor_sit_3": [
+    0.825,
+    -0.04,
+    0.44
+   ]
+  },
+  "moving": {},
+  "notes": "Oak pew, 2.2 m, with hymnals in the rack."
+ },
+ {
+  "name": "phone_candlestick",
+  "file": "furniture/phone_candlestick.glb",
+  "size": [
+   0.177,
+   0.172,
+   0.316
+  ],
+  "tris": 13724,
+  "tags": [
+   "phone",
+   "office",
+   "bank",
+   "home"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Candlestick telephone with dial; stands on a desk."
+ },
+ {
+  "name": "phone_wall",
+  "file": "furniture/phone_wall.glb",
+  "size": [
+   0.36,
+   0.307,
+   0.693
+  ],
+  "tris": 14354,
+  "tags": [
+   "phone",
+   "wall",
+   "home",
+   "store"
+  ],
+  "sockets": {},
+  "moving": {
+   "crank": {
+    "pivot": [
+     0.103,
+     -0.075,
+     0.14
+    ]
+   }
+  },
+  "notes": "Oak wall telephone with bells and crank. Hangs: back at y=0, origin at mid height."
+ },
+ {
+  "name": "phonograph_cabinet",
+  "file": "furniture/phonograph_cabinet.glb",
+  "size": [
+   0.638,
+   0.627,
+   1.618
+  ],
+  "tris": 44594,
+  "tags": [
+   "phonograph",
+   "music",
+   "home",
+   "mansion",
+   "hotel"
+  ],
+  "sockets": {
+   "anchor_sound": [
+    0.0,
+    -0.3,
+    0.8
+   ]
+  },
+  "moving": {
+   "lid": {
+    "pivot": [
+     0.0,
+     0.27,
+     1.07
+    ]
+   }
+  },
+  "notes": "Upright cabinet phonograph with the lid open."
+ },
+ {
+  "name": "phonograph_horn",
+  "file": "furniture/phonograph_horn.glb",
+  "size": [
+   0.564,
+   0.662,
+   0.91
+  ],
+  "tris": 64194,
+  "tags": [
+   "phonograph",
+   "music",
+   "home",
+   "bar",
+   "small",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_sound": [
+    0.0,
+    -0.5,
+    0.62
+   ]
+  },
+  "moving": {
+   "disc": {
+    "pivot": [
+     0.0,
+     0.0,
+     0.2
+    ]
+   },
+   "crank": {
+    "pivot": [
+     0.17,
+     0.0,
+     0.11
+    ]
+   }
+  },
+  "notes": "Wind-up talking machine with a morning-glory horn; nodes disc and crank turn."
+ },
+ {
+  "name": "piano_upright",
+  "file": "furniture/piano_upright.glb",
+  "size": [
+   1.55,
+   0.623,
+   1.52
+  ],
+  "tris": 85342,
+  "tags": [
+   "piano",
+   "home",
+   "bar",
+   "church",
+   "music",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_player": [
+    0.0,
+    -0.75,
+    0.0
+   ]
+  },
+  "moving": {
+   "fallboard": {
+    "pivot": [
+     0.0,
+     -0.09,
+     0.735
+    ]
+   }
+  },
+  "notes": "Upright piano, 1.5 m, keys modelled; sheet music on the stand. fallboard is a node hinged at the back of the keys."
+ },
+ {
+  "name": "picture_cabin",
+  "file": "furniture/picture_cabin.glb",
+  "size": [
+   0.504,
+   0.023,
+   0.396
+  ],
+  "tris": 2766,
+  "tags": [
+   "picture",
+   "wall",
+   "home",
+   "farm"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Framed picture. Hangs: back at y=0, origin at its centre."
+ },
+ {
+  "name": "picture_diploma",
+  "file": "furniture/picture_diploma.glb",
+  "size": [
+   0.422,
+   0.015,
+   0.333
+  ],
+  "tris": 3404,
+  "tags": [
+   "picture",
+   "wall",
+   "hospital",
+   "drugstore",
+   "law"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Framed picture. Hangs: back at y=0, origin at its centre."
+ },
+ {
+  "name": "picture_license",
+  "file": "furniture/picture_license.glb",
+  "size": [
+   0.312,
+   0.015,
+   0.257
+  ],
+  "tris": 2688,
+  "tags": [
+   "picture",
+   "wall",
+   "shop",
+   "bar",
+   "garage"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Framed picture. Hangs: back at y=0, origin at its centre."
+ },
+ {
+  "name": "picture_map",
+  "file": "furniture/picture_map.glb",
+  "size": [
+   0.882,
+   0.015,
+   0.646
+  ],
+  "tris": 4100,
+  "tags": [
+   "picture",
+   "wall",
+   "office",
+   "law",
+   "garage"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Framed picture. Hangs: back at y=0, origin at its centre."
+ },
+ {
+  "name": "picture_photo_a",
+  "file": "furniture/picture_photo_a.glb",
+  "size": [
+   0.362,
+   0.015,
+   0.298
+  ],
+  "tris": 2952,
+  "tags": [
+   "picture",
+   "wall",
+   "home"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Framed picture. Hangs: back at y=0, origin at its centre."
+ },
+ {
+  "name": "picture_photo_b",
+  "file": "furniture/picture_photo_b.glb",
+  "size": [
+   0.342,
+   0.015,
+   0.283
+  ],
+  "tris": 2880,
+  "tags": [
+   "picture",
+   "wall",
+   "home",
+   "office"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Framed picture. Hangs: back at y=0, origin at its centre."
+ },
+ {
+  "name": "picture_plains",
+  "file": "furniture/picture_plains.glb",
+  "size": [
+   0.704,
+   0.023,
+   0.51
+  ],
+  "tris": 3656,
+  "tags": [
+   "picture",
+   "wall",
+   "home",
+   "hotel"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Framed picture. Hangs: back at y=0, origin at its centre."
+ },
+ {
+  "name": "picture_river",
+  "file": "furniture/picture_river.glb",
+  "size": [
+   0.956,
+   0.051,
+   0.706
+  ],
+  "tris": 7178,
+  "tags": [
+   "picture",
+   "wall",
+   "mansion",
+   "hotel",
+   "bank"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Framed picture. Hangs: back at y=0, origin at its centre."
+ },
+ {
+  "name": "picture_sea",
+  "file": "furniture/picture_sea.glb",
+  "size": [
+   0.784,
+   0.023,
+   0.565
+  ],
+  "tris": 4164,
+  "tags": [
+   "picture",
+   "wall",
+   "office",
+   "hotel",
+   "bar"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Framed picture. Hangs: back at y=0, origin at its centre."
+ },
+ {
+  "name": "pool_table",
+  "file": "furniture/pool_table.glb",
+  "size": [
+   2.574,
+   1.457,
+   0.877
+  ],
+  "tris": 69064,
+  "tags": [
+   "gambling",
+   "pool",
+   "billiards",
+   "bar"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Pool table with balls and two cues."
+ },
+ {
+  "name": "projector",
+  "file": "furniture/projector.glb",
+  "size": [
+   0.494,
+   0.914,
+   1.854
+  ],
+  "tris": 67236,
+  "tags": [
+   "theatre",
+   "cinema",
+   "booth",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_beam": [
+    0.0,
+    -0.5,
+    1.15
+   ],
+   "anchor_sound": [
+    0.0,
+    0.0,
+    1.2
+   ]
+  },
+  "moving": {
+   "reel_top": {
+    "pivot": [
+     -0.06,
+     -0.14,
+     1.66
+    ]
+   },
+   "reel_low": {
+    "pivot": [
+     -0.06,
+     -0.26,
+     0.64
+    ]
+   }
+  },
+  "notes": "Arc-lamp film projector on a pedestal with two reels; node reel_top turns."
+ },
+ {
+  "name": "pulpit",
+  "file": "furniture/pulpit.glb",
+  "size": [
+   1.02,
+   0.94,
+   1.242
+  ],
+  "tris": 37038,
+  "tags": [
+   "pulpit",
+   "church"
+  ],
+  "sockets": {
+   "anchor_preacher": [
+    0.0,
+    0.45,
+    0.16
+   ]
+  },
+  "moving": {},
+  "notes": "Panelled pulpit with an open Bible."
+ },
+ {
+  "name": "radio_cathedral",
+  "file": "furniture/radio_cathedral.glb",
+  "size": [
+   0.421,
+   0.352,
+   0.486
+  ],
+  "tris": 11124,
+  "tags": [
+   "radio",
+   "home",
+   "bar",
+   "cafe",
+   "small",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_sound": [
+    0.0,
+    -0.15,
+    0.28
+   ]
+  },
+  "moving": {},
+  "notes": "Table radio with a pointed arch, lit dial (window_lit behind)."
+ },
+ {
+  "name": "radio_console",
+  "file": "furniture/radio_console.glb",
+  "size": [
+   0.71,
+   0.401,
+   1.158
+  ],
+  "tris": 26308,
+  "tags": [
+   "radio",
+   "home",
+   "mansion",
+   "hotel"
+  ],
+  "sockets": {
+   "anchor_sound": [
+    0.0,
+    -0.3,
+    0.5
+   ]
+  },
+  "moving": {},
+  "notes": "Floor radio on turned legs with cloth grille."
+ },
+ {
+  "name": "rocking_chair",
+  "file": "furniture/rocking_chair.glb",
+  "size": [
+   0.587,
+   0.931,
+   1.167
+  ],
+  "tris": 26812,
+  "tags": [
+   "chair",
+   "porch",
+   "home",
+   "farm"
+  ],
+  "sockets": {
+   "anchor_sit": [
+    0.0,
+    0.0,
+    0.45
+   ]
+  },
+  "moving": {},
+  "notes": "Slatted porch rocker with a cushion; node body rocks as a whole."
+ },
+ {
+  "name": "roulette_table",
+  "file": "furniture/roulette_table.glb",
+  "size": [
+   2.56,
+   1.21,
+   0.997
+  ],
+  "tris": 156180,
+  "tags": [
+   "gambling",
+   "roulette",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_croupier": [
+    -0.1,
+    0.95,
+    0.0
+   ],
+   "anchor_player": [
+    0.3,
+    -0.95,
+    0.0
+   ]
+  },
+  "moving": {
+   "wheel": {
+    "pivot": [
+     -0.78,
+     0.0,
+     0.8
+    ]
+   },
+   "ball": {
+    "pivot": [
+     -0.703,
+     0.199,
+     0.842
+    ]
+   }
+  },
+  "notes": "Roulette table with felt layout; node wheel spins, ball is separate."
+ },
+ {
+  "name": "rug_oriental",
+  "file": "furniture/rug_oriental.glb",
+  "size": [
+   2.502,
+   1.634,
+   0.025
+  ],
+  "tris": 17160,
+  "tags": [
+   "rug",
+   "home",
+   "mansion",
+   "hotel",
+   "office"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Worn wool rug 2.4 x 1.6 m with fringe."
+ },
+ {
+  "name": "rug_rag",
+  "file": "furniture/rug_rag.glb",
+  "size": [
+   1.534,
+   1.013,
+   0.026
+  ],
+  "tris": 149898,
+  "tags": [
+   "rug",
+   "home",
+   "farm",
+   "cabin"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Braided oval rag rug, 1.5 m."
+ },
+ {
+  "name": "sacks_pile",
+  "file": "furniture/sacks_pile.glb",
+  "size": [
+   1.656,
+   0.83,
+   0.622
+  ],
+  "tris": 29520,
+  "tags": [
+   "shop",
+   "farm",
+   "mill",
+   "clutter"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Pile of feed sacks to sit or take cover on."
+ },
+ {
+  "name": "safe",
+  "file": "furniture/safe.glb",
+  "size": [
+   0.775,
+   0.793,
+   1.095
+  ],
+  "tris": 77486,
+  "tags": [
+   "safe",
+   "bank",
+   "office",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_loot": [
+    0.0,
+    -0.02,
+    0.18
+   ]
+  },
+  "moving": {
+   "door_main": {
+    "pivot": [
+     -0.372,
+     -0.37,
+     0.0
+    ]
+   },
+   "dial": {
+    "pivot": [
+     0.0,
+     -0.392,
+     0.646
+    ],
+    "parent": "door_main"
+   },
+   "handle": {
+    "pivot": [
+     0.0,
+     -0.392,
+     0.503
+    ],
+    "parent": "door_main"
+   }
+  },
+  "notes": "Office safe on casters, 0.72 m wide. Swing door_main about its vertical axis; dial and handle turn; money is inside at anchor_loot."
+ },
+ {
+  "name": "safe_small",
+  "file": "furniture/safe_small.glb",
+  "size": [
+   0.535,
+   0.593,
+   0.695
+  ],
+  "tris": 63394,
+  "tags": [
+   "safe",
+   "store",
+   "home"
+  ],
+  "sockets": {
+   "anchor_loot": [
+    0.0,
+    -0.02,
+    0.18
+   ]
+  },
+  "moving": {
+   "door_main": {
+    "pivot": [
+     -0.252,
+     -0.27,
+     0.0
+    ]
+   },
+   "dial": {
+    "pivot": [
+     0.0,
+     -0.292,
+     0.422
+    ],
+    "parent": "door_main"
+   },
+   "handle": {
+    "pivot": [
+     0.0,
+     -0.292,
+     0.335
+    ],
+    "parent": "door_main"
+   }
+  },
+  "notes": "Small store safe. Same moving parts as safe."
+ },
+ {
+  "name": "scale_counter",
+  "file": "furniture/scale_counter.glb",
+  "size": [
+   0.334,
+   0.334,
+   0.555
+  ],
+  "tris": 9108,
+  "tags": [
+   "shop",
+   "counter",
+   "grocery"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Enamel counter scale with two faces."
+ },
+ {
+  "name": "screen_folding",
+  "file": "furniture/screen_folding.glb",
+  "size": [
+   1.694,
+   0.271,
+   1.787
+  ],
+  "tris": 37932,
+  "tags": [
+   "hospital",
+   "screen",
+   "clinic",
+   "studio"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Three-leaf privacy screen on small wheels."
+ },
+ {
+  "name": "sewing_machine",
+  "file": "furniture/sewing_machine.glb",
+  "size": [
+   0.92,
+   0.453,
+   1.093
+  ],
+  "tris": 43988,
+  "tags": [
+   "home",
+   "shop",
+   "tailor"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Treadle sewing machine on iron legs with a dress in work."
+ },
+ {
+  "name": "shelf_drugs",
+  "file": "furniture/shelf_drugs.glb",
+  "size": [
+   1.71,
+   0.383,
+   2.245
+  ],
+  "tris": 636243,
+  "tags": [
+   "shop",
+   "shelf",
+   "stocked",
+   "drugstore",
+   "medicine"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Drugstore shelving with bottles."
+ },
+ {
+  "name": "shelf_grocery_a",
+  "file": "furniture/shelf_grocery_a.glb",
+  "size": [
+   1.71,
+   0.391,
+   2.245
+  ],
+  "tris": 256228,
+  "tags": [
+   "shop",
+   "shelf",
+   "stocked",
+   "grocery",
+   "food",
+   "hero"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Stocked wall shelving, 1.6 m bay."
+ },
+ {
+  "name": "shelf_grocery_b",
+  "file": "furniture/shelf_grocery_b.glb",
+  "size": [
+   1.71,
+   0.398,
+   2.245
+  ],
+  "tris": 422622,
+  "tags": [
+   "shop",
+   "shelf",
+   "stocked",
+   "grocery",
+   "food"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Second arrangement; mirror or alternate with a."
+ },
+ {
+  "name": "shelf_poor",
+  "file": "furniture/shelf_poor.glb",
+  "size": [
+   1.71,
+   0.376,
+   2.245
+  ],
+  "tris": 143606,
+  "tags": [
+   "shop",
+   "shelf",
+   "stocked",
+   "grocery",
+   "boise",
+   "dust"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Nearly empty shelving of a failing store."
+ },
+ {
+  "name": "shelf_store",
+  "file": "furniture/shelf_store.glb",
+  "size": [
+   1.71,
+   0.372,
+   2.245
+  ],
+  "tris": 43624,
+  "tags": [
+   "shop",
+   "shelf",
+   "empty"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Wall shelving, 1.6 m bay. Shelf tops at 0.12 0.50 0.84 1.14 1.42 1.70 m; stock it with good_* articles."
+ },
+ {
+  "name": "sink_kitchen",
+  "file": "furniture/sink_kitchen.glb",
+  "size": [
+   1.248,
+   0.56,
+   1.08
+  ],
+  "tris": 99468,
+  "tags": [
+   "sink",
+   "kitchen",
+   "home",
+   "farm",
+   "cafe"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Enamel sink with drainboard on a painted base, hand pump and dishes."
+ },
+ {
+  "name": "slot_machine",
+  "file": "furniture/slot_machine.glb",
+  "size": [
+   0.459,
+   0.46,
+   0.676
+  ],
+  "tris": 12476,
+  "tags": [
+   "gambling",
+   "slot",
+   "bar"
+  ],
+  "sockets": {},
+  "moving": {
+   "lever": {
+    "pivot": [
+     0.21,
+     0.02,
+     0.3
+    ]
+   }
+  },
+  "notes": "One-armed bandit; node lever pulls down, reels are printed."
+ },
+ {
+  "name": "sofa",
+  "file": "furniture/sofa.glb",
+  "size": [
+   2.012,
+   0.919,
+   0.953
+  ],
+  "tris": 76668,
+  "tags": [
+   "sofa",
+   "home",
+   "hotel",
+   "mansion"
+  ],
+  "sockets": {
+   "anchor_sit_0": [
+    -0.533,
+    -0.1,
+    0.46
+   ],
+   "anchor_sit_1": [
+    0.0,
+    -0.1,
+    0.46
+   ],
+   "anchor_sit_2": [
+    0.533,
+    -0.1,
+    0.46
+   ]
+  },
+  "moving": {},
+  "notes": "Three-seat sofa to match armchair."
+ },
+ {
+  "name": "sofa_leather",
+  "file": "furniture/sofa_leather.glb",
+  "size": [
+   1.91,
+   0.916,
+   0.924
+  ],
+  "tris": 67004,
+  "tags": [
+   "sofa",
+   "office",
+   "mansion",
+   "hotel",
+   "lobby"
+  ],
+  "sockets": {
+   "anchor_sit_0": [
+    -0.375,
+    -0.1,
+    0.46
+   ],
+   "anchor_sit_1": [
+    0.375,
+    -0.1,
+    0.46
+   ]
+  },
+  "moving": {},
+  "notes": "Chesterfield-like leather sofa with tufted back."
+ },
+ {
+  "name": "spittoon",
+  "file": "furniture/spittoon.glb",
+  "size": [
+   0.286,
+   0.286,
+   0.209
+  ],
+  "tris": 10112,
+  "tags": [
+   "bar",
+   "saloon",
+   "law",
+   "bank",
+   "small"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Brass cuspidor."
+ },
+ {
+  "name": "still",
+  "file": "furniture/still.glb",
+  "size": [
+   2.747,
+   1.502,
+   1.797
+  ],
+  "tris": 178318,
+  "tags": [
+   "still",
+   "moonshine",
+   "hollow",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_fire": [
+    -0.75,
+    -0.1,
+    0.15
+   ],
+   "anchor_work": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "anchor_smoke": [
+    -0.75,
+    0.2,
+    0.6
+   ]
+  },
+  "moving": {},
+  "notes": "Copper pot still on a stone furnace with thumper, worm barrel, jugs. window: glow in the fire."
+ },
+ {
+  "name": "stool_bar",
+  "file": "furniture/stool_bar.glb",
+  "size": [
+   0.387,
+   0.387,
+   0.787
+  ],
+  "tris": 17984,
+  "tags": [
+   "stool",
+   "bar",
+   "saloon"
+  ],
+  "sockets": {
+   "anchor_sit": [
+    0.0,
+    0.0,
+    0.78
+   ]
+  },
+  "moving": {
+   "seat": {
+    "pivot": [
+     0.0,
+     0.0,
+     0.71
+    ]
+   }
+  },
+  "notes": "Bar stool on a cast base, seat turns."
+ },
+ {
+  "name": "stool_diner",
+  "file": "furniture/stool_diner.glb",
+  "size": [
+   0.387,
+   0.387,
+   0.747
+  ],
+  "tris": 13936,
+  "tags": [
+   "stool",
+   "diner",
+   "cafe",
+   "drugstore"
+  ],
+  "sockets": {
+   "anchor_sit": [
+    0.0,
+    0.0,
+    0.74
+   ]
+  },
+  "moving": {
+   "seat": {
+    "pivot": [
+     0.0,
+     0.0,
+     0.67
+    ]
+   }
+  },
+  "notes": "Chrome lunch-counter stool with red leather seat."
+ },
+ {
+  "name": "stool_piano",
+  "file": "furniture/stool_piano.glb",
+  "size": [
+   0.357,
+   0.357,
+   0.493
+  ],
+  "tris": 10936,
+  "tags": [
+   "stool",
+   "home",
+   "bar",
+   "church"
+  ],
+  "sockets": {
+   "anchor_sit": [
+    0.0,
+    0.0,
+    0.49
+   ]
+  },
+  "moving": {},
+  "notes": "Revolving piano stool."
+ },
+ {
+  "name": "stove_wood",
+  "file": "furniture/stove_wood.glb",
+  "size": [
+   1.303,
+   0.797,
+   2.656
+  ],
+  "tris": 73556,
+  "tags": [
+   "stove",
+   "kitchen",
+   "home",
+   "farm",
+   "hideout",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_fire": [
+    -0.32,
+    0.0,
+    0.45
+   ],
+   "anchor_cook": [
+    0.0,
+    -0.75,
+    0.0
+   ]
+  },
+  "moving": {
+   "door_oven": {
+    "pivot": [
+     -0.045,
+     -0.332,
+     0.22
+    ]
+   },
+   "door_fire": {
+    "pivot": [
+     -0.51,
+     -0.332,
+     0.43
+    ]
+   }
+  },
+  "notes": "Cast-iron and enamel wood range with warming shelf and flue; door_oven, door_fire open."
+ },
+ {
+  "name": "suitcase",
+  "file": "furniture/suitcase.glb",
+  "size": [
+   0.648,
+   0.228,
+   0.479
+  ],
+  "tris": 13380,
+  "tags": [
+   "suitcase",
+   "home",
+   "hotel",
+   "station",
+   "hideout",
+   "small"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Leather suitcase with straps."
+ },
+ {
+  "name": "table_exam",
+  "file": "furniture/table_exam.glb",
+  "size": [
+   0.628,
+   1.96,
+   1.004
+  ],
+  "tris": 50684,
+  "tags": [
+   "hospital",
+   "clinic",
+   "table",
+   "doctor"
+  ],
+  "sockets": {
+   "anchor_sit": [
+    -0.1,
+    -0.4,
+    0.8
+   ]
+  },
+  "moving": {},
+  "notes": "Leather examination table with paper sheet and step."
+ },
+ {
+  "name": "table_fabric",
+  "file": "furniture/table_fabric.glb",
+  "size": [
+   1.616,
+   0.819,
+   0.988
+  ],
+  "tris": 82102,
+  "tags": [
+   "shop",
+   "drygoods"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Dry-goods table with folded overalls and bolts of cloth."
+ },
+ {
+  "name": "table_kitchen",
+  "file": "furniture/table_kitchen.glb",
+  "size": [
+   1.4,
+   0.839,
+   0.76
+  ],
+  "tris": 33696,
+  "tags": [
+   "table",
+   "kitchen",
+   "home",
+   "farm",
+   "hideout"
+  ],
+  "sockets": {
+   "anchor_top": [
+    0.0,
+    0.0,
+    0.76
+   ]
+  },
+  "moving": {},
+  "notes": "Scrubbed pine kitchen table, 1.4 m, with an oilcloth-worn top."
+ },
+ {
+  "name": "table_poker",
+  "file": "furniture/table_poker.glb",
+  "size": [
+   1.225,
+   1.225,
+   0.842
+  ],
+  "tris": 58124,
+  "tags": [
+   "table",
+   "poker",
+   "gambling",
+   "bar"
+  ],
+  "sockets": {
+   "anchor_seat_0": [
+    0.85,
+    0.0,
+    0.0
+   ],
+   "anchor_seat_1": [
+    0.0,
+    0.85,
+    0.0
+   ],
+   "anchor_seat_2": [
+    -0.85,
+    0.0,
+    0.0
+   ],
+   "anchor_seat_3": [
+    -0.0,
+    -0.85,
+    0.0
+   ]
+  },
+  "moving": {},
+  "notes": "Round felt poker table with a game in progress; top at 0.76 m."
+ },
+ {
+  "name": "table_saloon",
+  "file": "furniture/table_saloon.glb",
+  "size": [
+   0.951,
+   0.951,
+   0.74
+  ],
+  "tris": 11680,
+  "tags": [
+   "table",
+   "bar",
+   "cafe",
+   "poker"
+  ],
+  "sockets": {
+   "anchor_seat_0": [
+    0.72,
+    0.0,
+    0.0
+   ],
+   "anchor_seat_1": [
+    0.0,
+    0.72,
+    0.0
+   ],
+   "anchor_seat_2": [
+    -0.72,
+    0.0,
+    0.0
+   ],
+   "anchor_seat_3": [
+    -0.0,
+    -0.72,
+    0.0
+   ]
+  },
+  "moving": {},
+  "notes": "Round saloon table 0.95 m on a cast pedestal; top at 0.74 m."
+ },
+ {
+  "name": "teller_cage",
+  "file": "furniture/teller_cage.glb",
+  "size": [
+   1.54,
+   0.8,
+   2.27
+  ],
+  "tris": 151748,
+  "tags": [
+   "bank",
+   "counter",
+   "teller",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_teller": [
+    0.0,
+    0.75,
+    0.0
+   ],
+   "anchor_customer": [
+    0.0,
+    -0.85,
+    0.0
+   ],
+   "anchor_cash": [
+    0.0,
+    0.2,
+    1.035
+   ]
+  },
+  "moving": {
+   "drawer": {
+    "pivot": [
+     0.0,
+     0.3,
+     0.76
+    ]
+   },
+   "wicket": {
+    "pivot": [
+     -0.225,
+     -0.012,
+     1.05
+    ]
+   }
+  },
+  "notes": "One teller window, 1.5 m module; repeat side by side along x. Customer side is the front; behind are a cash drawer and shelves. Slide drawer 0.35 m towards +y; swing wicket about its hinge."
+ },
+ {
+  "name": "theatre_seats",
+  "file": "furniture/theatre_seats.glb",
+  "size": [
+   2.175,
+   0.604,
+   0.975
+  ],
+  "tris": 63556,
+  "tags": [
+   "theatre",
+   "chair",
+   "cinema",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_sit_0": [
+    -0.795,
+    -0.02,
+    0.5
+   ],
+   "anchor_sit_1": [
+    -0.265,
+    -0.02,
+    0.5
+   ],
+   "anchor_sit_3": [
+    0.795,
+    -0.02,
+    0.5
+   ]
+  },
+  "moving": {},
+  "notes": "Row of four velvet folding seats, 2.12 m, one tipped up. Rows are 0.9 m apart."
+ },
+ {
+  "name": "tire_rack",
+  "file": "furniture/tire_rack.glb",
+  "size": [
+   2.0,
+   0.731,
+   0.97
+  ],
+  "tris": 197452,
+  "tags": [
+   "garage",
+   "tyres",
+   "wall"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Wall rail with twelve new tyres. Back at y=0."
+ },
+ {
+  "name": "tire_stack",
+  "file": "furniture/tire_stack.glb",
+  "size": [
+   0.81,
+   0.79,
+   0.452
+  ],
+  "tris": 64128,
+  "tags": [
+   "garage",
+   "tyres",
+   "cover"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Stack of four worn tyres."
+ },
+ {
+  "name": "toilet",
+  "file": "furniture/toilet.glb",
+  "size": [
+   0.675,
+   0.65,
+   2.125
+  ],
+  "tris": 35512,
+  "tags": [
+   "bathroom",
+   "toilet",
+   "home",
+   "hotel",
+   "bar"
+  ],
+  "sockets": {
+   "anchor_sit": [
+    0.0,
+    -0.05,
+    0.43
+   ]
+  },
+  "moving": {},
+  "notes": "High-tank toilet with pull chain, oak seat and tank."
+ },
+ {
+  "name": "tool_wall",
+  "file": "furniture/tool_wall.glb",
+  "size": [
+   1.6,
+   0.081,
+   0.898
+  ],
+  "tris": 31844,
+  "tags": [
+   "garage",
+   "workshop",
+   "wall",
+   "tools"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Tool board 1.6 m with hanging tools. Back at y=0, origin at its centre."
+ },
+ {
+  "name": "tray_medical",
+  "file": "furniture/tray_medical.glb",
+  "size": [
+   0.744,
+   0.473,
+   0.935
+  ],
+  "tris": 35032,
+  "tags": [
+   "hospital",
+   "clinic",
+   "trolley",
+   "clutter"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Steel trolley with instruments, basin and bandages."
+ },
+ {
+  "name": "trunk",
+  "file": "furniture/trunk.glb",
+  "size": [
+   1.018,
+   0.552,
+   0.554
+  ],
+  "tris": 73532,
+  "tags": [
+   "trunk",
+   "loot",
+   "home",
+   "hideout",
+   "hotel"
+  ],
+  "sockets": {
+   "anchor_loot": [
+    0.0,
+    0.0,
+    0.36
+   ]
+  },
+  "moving": {
+   "lid": {
+    "pivot": [
+     0.0,
+     0.26,
+     0.4
+    ]
+   }
+  },
+  "notes": "Steamer trunk with slats and brass corners; lid opens on clothes and money."
+ },
+ {
+  "name": "typewriter",
+  "file": "furniture/typewriter.glb",
+  "size": [
+   0.408,
+   0.362,
+   0.394
+  ],
+  "tris": 42216,
+  "tags": [
+   "office",
+   "newspaper",
+   "desk"
+  ],
+  "sockets": {},
+  "moving": {},
+  "notes": "Upright office typewriter with a letter in it."
+ },
+ {
+  "name": "wardrobe",
+  "file": "furniture/wardrobe.glb",
+  "size": [
+   1.28,
+   0.625,
+   2.006
+  ],
+  "tris": 158710,
+  "tags": [
+   "wardrobe",
+   "home",
+   "hotel",
+   "hideout"
+  ],
+  "sockets": {
+   "anchor_search": [
+    0.0,
+    -0.65,
+    0.0
+   ]
+  },
+  "moving": {
+   "door_l": {
+    "pivot": [
+     -0.576,
+     -0.282,
+     0.0
+    ]
+   },
+   "door_r": {
+    "pivot": [
+     0.576,
+     -0.282,
+     0.0
+    ]
+   }
+  },
+  "notes": "Walnut wardrobe, 1.16 m; doors open (door_l, door_r) on clothes."
+ },
+ {
+  "name": "washbasin",
+  "file": "furniture/washbasin.glb",
+  "size": [
+   0.616,
+   0.496,
+   0.91
+  ],
+  "tris": 43148,
+  "tags": [
+   "bathroom",
+   "sink",
+   "home",
+   "hotel",
+   "hospital"
+  ],
+  "sockets": {
+   "anchor_use": [
+    0.0,
+    -0.55,
+    0.0
+   ]
+  },
+  "moving": {},
+  "notes": "Pedestal basin with nickel taps."
+ },
+ {
+  "name": "wheelchair",
+  "file": "furniture/wheelchair.glb",
+  "size": [
+   0.712,
+   1.093,
+   1.153
+  ],
+  "tris": 29160,
+  "tags": [
+   "hospital",
+   "chair",
+   "clinic"
+  ],
+  "sockets": {
+   "anchor_sit": [
+    0.0,
+    0.0,
+    0.5
+   ]
+  },
+  "moving": {},
+  "notes": "Oak and cane wheelchair with wire wheels."
+ },
+ {
+  "name": "workbench",
+  "file": "furniture/workbench.glb",
+  "size": [
+   2.0,
+   0.945,
+   1.212
+  ],
+  "tris": 97266,
+  "tags": [
+   "garage",
+   "workshop",
+   "bench",
+   "hero"
+  ],
+  "sockets": {
+   "anchor_use": [
+    0.0,
+    -0.75,
+    0.0
+   ]
+  },
+  "moving": {},
+  "notes": "Heavy workbench 2 m with vise, tools, oil and rags."
+ }
+]

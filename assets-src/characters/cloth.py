@@ -10,7 +10,7 @@ def ref(sex):
     """the average body the clothes are cut on"""
     p = base.person(dict(SEX[sex]), {}, TALL[sex]); f, u, l = islands(); B = Bag(p=p, pl=rig.places(p), W=rig.weights(p), F=f, l=l); B.N = vnormals(p.co, f); keep = ~np.isin(l, (1, 3, 6)); X = p.co.copy(); w = np.zeros(len(X)); j = B.pl; w[np.unique(f[l == 2])] = 1; w *= ss(j['neck'][2] - .05, j['neck'][2] - .12, X[:, 2]) * ss(j['spine'][2] - .25, j['spine'][2] - .1, X[:, 2]) * (np.abs(X[:, 0]) < .16); Ls = lap(f, len(X))
     for _ in range(30): X += (Ls @ X - X) * w[:, None] * .6
-    n0 = vnormals(X, f); X += n0 * np.maximum(((p.co - X) * n0).sum(1), 0)[:, None] * .9; B.N = vnormals(X, f); B.tree = Tree(X, f[keep]); h = p.height / 1.75; B.k = h; B.sex = sex; j = B.pl; B.waist = j['spine'][2] + .015 * h; B.hip = j['upper_leg_l'][2] + .012 * h; B.neck = j['neck']; B.crotch = j['upper_leg_l'][2] - .085 * h; return B
+    n0 = vnormals(X, f); X += n0 * np.maximum(((p.co - X) * n0).sum(1), 0)[:, None] * .9; B.N = vnormals(X, f); B.tree = Tree(X, f[keep]); B.legs = Tree(X, f[keep & ~np.isin(l, (5, 8))]); h = p.height / 1.75; B.k = h; B.sex = sex; j = B.pl; B.waist = j['spine'][2] + .015 * h; B.hip = j['upper_leg_l'][2] + .012 * h; B.neck = j['neck']; B.crotch = j['upper_leg_l'][2] - .085 * h; return B
 def arm(B, P):
     """0 at the shoulder joint, 1 at the wrist, along the nearer arm; and the turn round it"""
     P = np.asarray(P); s = np.where(P[:, 0] > 0, 1, -1); q = P * np.stack([s, 0 * s + 1, 0 * s + 1], 1); a, e, w = (B.pl[n] for n in ('upper_arm_l', 'lower_arm_l', 'hand_l')); L1, L2 = np.linalg.norm(e - a), np.linalg.norm(w - e); d1, d2 = nrm(e - a), nrm(w - e); t1 = (q - a) @ d1; t2 = (q - e) @ d2; up = t2 < 0; m = nrm(d1 + d2); fore = (q - e) @ m > 0; t = np.where(fore, L1 + t2, t1) / (L1 + L2); c = np.where(fore[:, None], e + t2[:, None] * d2, a + t1[:, None] * d1); d = np.where(fore[:, None], d2, d1); r = q - c; x = nrm(np.cross(d, A(0, -1, 0))); y = np.cross(d, x); return t, np.arctan2((r * y).sum(1), (r * x).sum(1)), np.linalg.norm(r, axis=1), L1 + L2
@@ -63,8 +63,8 @@ def tie(F, P, along=None, K=(.95, .35, .10), slack=1.):
     E = np.concatenate([e, d1, d2, E3]); k = np.r_[np.full(len(e), K[0]), np.full(len(d1) * 2, K[1]), np.full(len(E3), K[2])]; d = P[E[:, 1]] - P[E[:, 0]]; L = np.linalg.norm(d, axis=1) * slack
     if along is not None: L = L * along((P[E[:, 1]] + P[E[:, 0]]) / 2, d)
     r = np.random.default_rng(0).permutation(len(E)); return E[r], L[r], k[r]
-def settle(B, G, pin, along=None, gap=.004, steps=110, K=(.95, .35, .10), under=None, iters=14, move=None):
-    t = B.tree; N = B.N
+def settle(B, G, pin, along=None, gap=.004, steps=110, K=(.95, .35, .10), under=None, iters=14, move=None, tree=None):
+    t = tree or B.tree; N = B.N
     if under is not None: PP = np.concatenate([B.p.co] + [u.P for u in under]); FF = np.concatenate([B.F[~np.isin(B.l, (1, 3, 6))]] + [u.F + len(B.p.co) + sum(len(v.P) for v in under[:i]) for i, u in enumerate(under)]); N = vnormals(PP, FF); t = Tree(PP, FF)
     E, L, k = tie(G.F, G.P, along, K); G.P = G.P if move is None else move(G.P); G.P = drop(G.P, 1. - np.clip(pin, 0, 1), E, L, k, t, N, gap, steps, iters); L_ = lap(G.F, len(G.P)); G.P = G.P + (L_ @ G.P - G.P) * .35; return G
 def grain(B, G, mode):
@@ -146,15 +146,29 @@ def join(pieces):
     """all pieces as one: P F uv st kind hem part"""
     side = pack(pieces); n = 0; o = Bag(P=[], F=[], uv=[], st=[], kind=[], hem=[], part=[])
     for q in pieces: o.P.append(q.P); o.F.append(q.F + n); n += len(q.P); o.uv.append(q.uvn); o.st.append(q.st); o.kind.append(np.full(len(q.F), q.get('kind', 0))); o.hem.append(q.hem); o.part.append(q.part if 'part' in q else np.full(len(q.F), 9))
-    o = Bag({k: np.concatenate(v) for k, v in o.items()}); o.side = side; o.uvn = o.uv; return o
+    o = Bag({k: np.concatenate(v) for k, v in o.items()}); o.side = side; o.uvn = o.uv; o.nmain = len(pieces[0].P) if len(pieces[0].P) > 1500 else 0; return o
 # ---------------------------------------------------------------- from the average body to a person
 def fasten(B, G, k=20):
     """how every point follows the body: a smooth mix of nearby skin, both for moving to another person and for bending"""
     from scipy.spatial import cKDTree
     l = B.l; use = np.unique(B.F[~np.isin(l, (1, 3, 6))]); t = cKDTree(B.p.co[use]); d, i = t.query(G.P, k); w = np.exp(-(d / (d[:, :1] * .9 + .022)) ** 2); w /= w.sum(1, keepdims=True); G.M = sp.csr_matrix((w.ravel(), (np.repeat(np.arange(len(G.P)), k), use[i].ravel())), (len(G.P), len(B.p.co))); G.W = rig.limit(G.M @ B.W); return G
 def dress(G, B, p, body, gap=.003, under=()):
-    """the garment on person p. body = Tree of the person's skin; under = garments already worn"""
-    X = G.P + G.M @ (p.co - B.p.co)
-    for t, N, g in [(body[0], body[1], gap)] + [(u[0], u[1], .0035) for u in under]:
-        for _ in range(2): f, w, c, d = t.near(X, .06); ok = f >= 0; n = np.zeros_like(X); n[ok] = nrm((N[t.T[f[ok]]] * w[ok][..., None]).sum(1)); s = ((X - c) * n).sum(1); push = np.where(ok & (s < g) & (s > -.05), g - s, 0); X = X + n * push[:, None]
+    """the garment on person p. body = (Tree of the skin, normals); under = garments already worn. What is sewn on moves with the cloth it is sewn to"""
+    from scipy.spatial import cKDTree
+    X = G.P + G.M @ (p.co - B.p.co); m = G.get('nmain', 0) or len(X); Y = X[:m].copy(); fa = G.F[(G.F < m).all(1)]; L = lap(fa, m)
+    for r in range(2):
+        for t, N, g in [(body[0], body[1], gap)] + [(u[0], u[1], .0035) for u in under]:
+            f, w, c, d = t.near(Y, .06); ok = f >= 0; n = np.zeros_like(Y); n[ok] = nrm((N[t.T[f[ok]]] * w[ok][..., None]).sum(1)); s = ((Y - c) * n).sum(1); push = np.where(ok & (s < g) & (s > -.05), g - s, 0); q = n * push[:, None]
+            for _ in range(3 if r == 0 else 0): q2 = L @ q; q = np.where((np.linalg.norm(q2, axis=1) > np.linalg.norm(q, axis=1))[:, None], q2, q)
+            Y = Y + q
+    if m == len(X): return Y
+    d, i = cKDTree(G.P[:m]).query(G.P[m:], 4); w = 1 / (d + .002); w /= w.sum(1, keepdims=True); return np.concatenate([Y, X[m:] + ((Y - X[:m])[i] * w[..., None]).sum(1)])
+def rest_on(X, G, shoe):
+    """trouser hems lie on the shoe in front instead of cutting through it"""
+    from scipy.spatial import cKDTree
+    X = X.copy(); m = G.nmain; hem = np.unique(bound(G.F[(G.F < m).all(1)], 0)) if False else np.where((np.arange(len(X)) < m) & (X[:, 2] < .12))[0]
+    for s in (1, -1):
+        h = hem[X[hem, 0] * s > 0]; 
+        if not len(h): continue
+        c = X[h].mean(0); a = np.arctan2(X[h, 0] - c[0], -(X[h, 1] - c[1])); bins = np.linspace(-np.pi, np.pi, 41); k = np.digitize(a, bins) - 1; low = np.array([X[h[k == b]][np.argmin(X[h[k == b], 2])] if (k == b).any() else c for b in range(40)]); t, f, _ = shoe.ray(low * A(1, 1, 0) + A(0, 0, .3), -Z, .3); top = np.where(f < 0, 0, .3 - t); need = np.maximum(top + .006 - low[:, 2], 0); need = np.maximum(need, .012 - low[:, 2]); q = np.r_[need[-4:], need, need[:4]]; q = np.array([q[i:i + 9].max() * .5 + q[i:i + 9].mean() * .5 for i in range(40)]); q = np.maximum(q, need); v = np.where((X[:, 0] * s > 0) & (X[:, 2] < .30))[0]; av = np.arctan2(X[v, 0] - c[0], -(X[v, 1] - c[1])); mid = (bins[1:] + bins[:-1]) / 2; X[v, 2] += np.interp(av, np.r_[mid - 2 * np.pi, mid, mid + 2 * np.pi], np.tile(q, 3)) * ss(.30, .05, X[v, 2])
     return X

@@ -598,7 +598,7 @@ export default withCrew([
   {type:'jump',to:'broken',if:{flag:'dust_bluff_broken'}},
   {type:'jump',to:'rout'},
   {type:'label',name:'broken'},
-  {type:'defend',key:'isaiah_home',seconds:60,objective:'The bluff is called. Hold the Row until the riders lose their nerve',music:'shootout',checkpoint:true,failIf:[{dead:'isaiah_home'},{dead:'mae'}],
+  {type:'defend',key:'isaiah_home',remove:['rider','scout'],seconds:60,objective:'The bluff is called. Hold the Row until the riders lose their nerve',music:'shootout',checkpoint:true,failIf:[{dead:'isaiah_home'},{dead:'mae'}],
    say:[['isaiah_home','Five of us and one is my uncle! Keep them off the porches!'],['Night rider','That one\'s got no feet! They\'re STRAW!']],
    waves:[{delay:2,spawn:[ped('rider_a','gangster','Night rider',at('sharecropper_row',74,60),{behavior:'hostile',weapon:'revolver',count:3,spread:6})]},{delay:26,spawn:[ped('rider_b','gangster','Night rider',at('sharecropper_row',-78,30),{behavior:'hostile',weapon:'shotgun',count:3,spread:6})]}]},
   {type:'label',name:'rout'},

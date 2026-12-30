@@ -4,6 +4,8 @@
 //  rob_manna_done rob_wes_met rob_crew_paid|rob_crew_stiffed  rob_miners_paid rob_leo_covered|rob_leo_named  rob_yoder_friend|rob_yoder_cheated
 //  rob_things_home rob_gold_shared|rob_gold_kept  rob_circus_done rob_coombs_friend rob_guns_drowned|rob_guns_sold  rob_beer_done rob_ruby_partner|rob_ruby_robbed
 //  rob_inventory_done rob_teller_exposed|rob_teller_paid  rob_belle_rive_free rob_delphine_safe|rob_delphine_gone.   Also reads dr_odessa_drives (side_driving).
+//  Set when a task is lost (onFail): rob_fenn_burned rob_manna_late rob_manna_beaten rob_payday_loud rob_coat_seen rob_coat_blown rob_inv_loud rob_thorne_heard rob_ledger_short.
+//  Also rob_fenn_photo rob_rusk_brawl rob_inv_portrait rob_delphine_docked.
 // Hints beyond the base contract, safe to ignore: opinions/places in effects and rewards (life system), layer and level on a position (floor meant), quest:true on story pickups,
 // train:{stop:id}|{roll:[from,to]} on two stages (traffic system: halt the northbound, or let one boxcar run down the spur). Spawning a key again moves that actor.
 import {F,I,B as BK,R,RH,on,withCrew,L} from './_story_kit.js';
@@ -66,7 +68,7 @@ clyde: I left my glasses in my other car.
      {id:'lean',text:'Put it to him now. Quick and loud',goto:'lean',effects:{flags:{rob_fenn_leaned:true}}},
      {id:'cellar',text:'Wait for closing and read his books by the coal cellar',goto:'cellar',effects:{flags:{rob_fenn_cellar:true}}}]},
   label('two'),
-  {type:'dialogue',with:'fenn',lines:L(`floorman: Mr. Fenn? There's two of them.
+  {type:'dialogue',with:'fenn',spawn:[ped('floorman','guard','Store guard',In('joplin_jeweler',-3,1),{weapon:'revolver',faction:'guard'})],lines:L(`floorman: Mr. Fenn? There's two of them.
 fenn: Two of what, Grady?
 floorman: Necklaces. This one, and one just the same up the sleeve.
 fenn: Give me that. Give me both. Now, ours is the... it's the...
@@ -151,7 +153,8 @@ sol: I will post it to his insurance company. No name, no letter. Let them wonde
    {type:'collect',keys:['sheet_0','sheet_1'],objective:'Take two bedsheets from the line at the White Rock boathouse',checkpoint:true,failIf:[{kills:1}],
      spawn:[pick('sheet_0','dress_cloth',at('white_rock',30,20),'Bedsheet'),pick('sheet_1','dress_cloth',at('white_rock',34,20),'Bedsheet')],
      say:[['clyde','Robbing a payroll with some lady\'s laundry.',{any:true,blanche:'I don\'t like taking a woman\'s sheets. I know what it is to iron one.'}],['bonnie','I\'ll leave her a dollar. That\'s more than the sheets.',{any:'Leave her a dollar. That\'s more than the sheets.',ma_barker:'We\'ll leave her two dollars. That\'s good percale.',if:{party:2}}]]},
-  {type:'interact',hour:15.8,timeLimit:60,onFail:{flags:{rob_manna_late:true}},at:field(0,0),prompt:'Lay out the white cross',hold:3,objective:'It is ten to four. Lay a false cross short of the oil field',checkpoint:true,say:[['clyde','Tails into the wind, he said. Or was it heads?',{any:true,kelly:'Tails into the wind. I took a course in this. Or was it heads?'}],['bonnie','It\'s a cross, Clyde. It hasn\'t got a head.',{any:'It\'s a cross. It hasn\'t got a head.',bonnie:'It\'s a cross, {other}. It hasn\'t got a head.',if:{party:2}}]]},
+  {type:'goto',at:field(0,-14),radius:16,checkpoint:true,objective:'Take the sheets to the bare ground between the lake and the oil field'},
+  {type:'interact',hour:15.8,timeLimit:45,onFail:{flags:{rob_manna_late:true}},at:field(0,0),prompt:'Lay out the white cross',hold:3,objective:'It is ten to four. Lay a false cross short of the oil field',checkpoint:true,say:[['clyde','Tails into the wind, he said. Or was it heads?',{any:true,kelly:'Tails into the wind. I took a course in this. Or was it heads?'}],['bonnie','It\'s a cross, Clyde. It hasn\'t got a head.',{any:'It\'s a cross. It hasn\'t got a head.',bonnie:'It\'s a cross, {other}. It hasn\'t got a head.',if:{party:2}}]]},
   {type:'interact',at:field(34,8),prompt:'Light the smudge fire',hold:2,timeLimit:30,objective:'That is his engine. Light the first smoke',onFail:{flags:{rob_manna_late:true}}},
   {type:'interact',at:field(-34,10),prompt:'Light the smudge fire',hold:2,timeLimit:26,objective:'Two smokes, he said. Light the second, on the other side',onFail:{flags:{rob_manna_late:true}}},
   jump('overhead','rob_manna_late'),
@@ -412,7 +415,7 @@ teller: Hm. I never forget a face. I'll have it by midnight.`)]},
 constance: There is nothing in it. A railroad timetable. He is going to run, and he is not going to tell me.`)},
   jump('coats'),
   label('seen'),
-  {type:'dialogue',with:'constance',spawn:[ped('constance','woman_town','Constance Whitlock',In('dallas_mansion',-1,-4),{resident:'constance_whitlock'})],lines:L(`teller: There! On the stairs! That waiter is no waiter.
+  {type:'dialogue',with:'constance',spawn:[ped('constance','woman_town','Constance Whitlock',In('dallas_mansion',-1,-4),{resident:'constance_whitlock'}),who('teller',In('dallas_mansion',1,-3),{faction:'police',weapon:'revolver',essential:true}),ped('houseguard','guard','House detective',In('dallas_mansion',-4,-3),{behavior:'guard',weapon:'revolver',faction:'guard'})],lines:L(`teller: There! On the stairs! That waiter is no waiter.
 constance: I sent for him, Captain. I want my coat. Do put that away, it is New Year's Eve, and you are standing on my train.
 teller: ...Beg pardon, ma'am.
 constance: (Low.) Now I have lied to a policeman for you, so you will listen to me. My husband is going to run, and he is not going to tell me. I found the timetable in October.`)},
@@ -444,7 +447,7 @@ bonnie: I know. Isn't it awful? Drive slower.
 > if party 2`)},
   jump('home'),
   label('run'),
-   {type:'escape',heatBelow:1,heat:2.5,music:'chase',checkpoint:true,objective:'Midnight. Get off Swiss Avenue before Captain Teller finds his hat',spawn:[who('teller',F('dallas_mansion',7,5),{faction:'police',weapon:'revolver',behavior:'guard',essential:true}),parked('getaway','packard','dallas_mansion',22),parked('teller_car','hudson_police','dallas_mansion',-22)],
+   {weapons:{revolver:12},type:'escape',heatBelow:1,heat:2.5,music:'chase',checkpoint:true,objective:'Midnight. Get off Swiss Avenue before Captain Teller finds his hat',spawn:[who('teller',F('dallas_mansion',7,5),{faction:'police',weapon:'revolver',behavior:'guard',essential:true}),parked('getaway','packard','dallas_mansion',22),parked('teller_car','hudson_police','dallas_mansion',-22)],
      say:[['teller','I know that face! The waiter! Stop that waiter!',{any:true}],['clyde','Happy New Year, Captain!',{any:true,dillinger:'Happy New Year, Captain! Lovely party!',nelson:'HAPPY NEW YEAR!'}]]},
   label('home'),
    {type:'goto',at:'dallas_pawn',radius:8,objective:'See Sol at the pawn shop'},
@@ -679,7 +682,7 @@ bonnie: I know. Isn't it awful? Drive slower.
     {id:'drain',text:'Go back down the drain. It has been raining for three hours',goto:'drain'},
     {id:'wire',text:'Step on the wire. Give the man his picture',goto:'wire'}]},
   label('coats'),
-  {type:'sneak',at:R('dallas_armory',46,4),radius:6,detectors:['teller','tellerman_0','tellerman_1','tellerman_2'],disarm:true,checkpoint:true,music:'tension',objective:'Walk past Captain Teller\'s ambush. Do not run, and do not salute the wrong man',failIf:[{detected:true}],onFail:{flags:{rob_inv_loud:true},heat:2},
+  {type:'sneak',at:R('dallas_armory',46,4),radius:6,detectors:['teller','tellerman_0','tellerman_1','tellerman_2'],checkpoint:true,music:'tension',objective:'Walk past Captain Teller\'s ambush. Do not run, and do not salute the wrong man',failIf:[{detected:true}],onFail:{flags:{rob_inv_loud:true},heat:2},
     spawn:[who('teller',F('dallas_armory',-6,14),{faction:'police',weapon:'revolver',behavior:'guard',essential:true}),ped('tellerman','deputy','Teller\'s man',F('dallas_armory',6,12),{count:3,spread:9,behavior:'guard',weapon:'shotgun',faction:'police'}),ped('snapper','man_town','Photographer',F('dallas_armory',0,13))],
     say:L(`snapper: Hold it, soldier! One for the morning edition! Chin up!
 clyde: Which side do you want?
@@ -715,7 +718,7 @@ Teller's man: Captain! I ain't standing in this! It's got a DOG in it!`)},
    {type:'goto',at:'west_dallas_scrap',radius:12,checkpoint:true,objective:'Go and see Tully Banks',spawn:[who('tully','west_dallas_scrap')],music:'tension'},
    {type:'dialogue',with:'tully',lines:[
      ['tully','I figured you\'d come. I didn\'t run. Nothing in this yard runs.'],['clyde','Give me one reason, Tully.',{any:true,nelson:'Give me ONE reason, Tully.',ma_barker:'Look at me, Tully. I want the reason, not the cylinders.'}],
-     ['tully','My boy Dale\'s in the county lockup on Teller\'s say-so. Two years, or I fill some boxes with scrap. I tried to tell you. I just kept talking about cylinders.'],
+     ['tully','My boy Jimmy\'s in the county lockup on Teller\'s say-so. Two years, or I fill some boxes with scrap. I tried to tell you. I just kept talking about cylinders.'],
      ['tully','Last load never got sold. Twenty rifles, under the Studebaker. And you got the book. That\'s every card he holds, and I just gave you mine.']]},
    {type:'choice',prompt:'Twenty State rifles and a ledger with Captain Teller\'s initials on every page.',options:[
      {id:'dunning',text:'Give it all to Sergeant Dunning. He is the only honest one',goto:'dunning',effects:{opinions:{walt_dunning:25,roy_teller:-40,tully_banks:20},flags:{rob_teller_exposed:true},sympathy:10}},
@@ -770,7 +773,7 @@ Teller's man: Captain! I ain't standing in this! It's got a DOG in it!`)},
    {type:'minigame',game:'safecrack',opts:{difficulty:3,label:'Belle Rive safe'},objective:'Open the safe'},
    {type:'collect',keys:['silver'],objective:'Take back Mount Zion\'s silver'},
   {type:'dialogue',with:'thorne',objective:'Stand very still',lines:[['thorne','Who is that? That is not Delphine. Delphine steps over the third stair.'],['bonnie','(whispers) Clyde, don\'t breathe.',{any:'(whispers) Don\'t breathe.',bonnie:'(whispers) {other}, don\'t breathe.'}]]},
-  {type:'survive',seconds:22,checkpoint:true,music:null,objective:'She is listening. Do not leave the room, and do not touch anything',failIf:[{distance:{key:'thorne',m:9}}],onFail:{flags:{rob_thorne_heard:true},heat:1},
+  {type:'survive',seconds:22,checkpoint:true,weather:'rain',music:null,objective:'She is listening. Do not leave the room, and do not touch anything',failIf:[{distance:{key:'thorne',m:9}}],onFail:{flags:{rob_thorne_heard:true},heat:1},
     say:L(`thorne: The clock is where it should be. The rain is where it should be.
 thorne: You are breathing through your nose. People do that when they are being clever.
 thorne: I have sat in this chair for nine years, and I know every sound this house can make. I do not know you. Come closer, or run. I should like to hear which.`)},

@@ -7,6 +7,8 @@
 #include "Net/Serialization/FastArraySerializer.h"
 #include "BCAIWorldComponent.generated.h"
 
+class APawn;
+
 class UBCAIWorldComponent;
 
 /** Gunfire or worse. Every machine works out who runs, and where to, from this alone. */

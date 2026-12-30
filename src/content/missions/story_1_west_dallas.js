@@ -12,7 +12,7 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','January 1930',null,{
    shot('@marco',[1.2,1.6,2.2],'@bonnie',4,`marco: Bonnie! Table by the window. And smile, it's the only thing in here I'm not charged for.
     bonnie: Then I'll owe you one, Marco. Put it on my bill.`,{near:'dallas_cafe',fov:36})],
    {music:'town',spawn:[who('marco','Marco Bellini','man_town',I('dallas_cafe',-2,-3),'marco_bellini',{behavior:'work'}),who('dunning','Sgt. Walt Dunning','deputy',I('dallas_cafe',3,2),'walt_dunning',{behavior:'sit',faction:'civilian'}),ped('laidoff','worker',I('dallas_cafe',-3,3),{name:'Man by the window',behavior:'sit',essential:true}),thing('pot','coffee',I('dallas_cafe',-1,-2),'Coffee pot')],place:[act('bonnie',I('dallas_cafe',0,-1),'marco','talk')]}),
-st('collect',{keys:['pot','plate'],objective:'The five o\'clock rush, and one waitress. Get the pot, and clear every plate before Marco counts to sixty',timeLimit:60,onFail:{flags:{st_slow_plates:true}},onDone:{opinions:{marco_bellini:4}},
+  st('collect',{keys:['pot','plate'],objective:'The five o\'clock rush, and one waitress. Get the pot, and clear every plate before Marco counts to sixty',timeLimit:60,onFail:{flags:{st_slow_plates:true}},onDone:{opinions:{marco_bellini:4}},
    spawn:[{...thing('plate','blue_plate',I('dallas_cafe',0,1),'Somebody\'s lunch'),count:5,spread:5,quest:true}],say:`marco: ONE! Table four is cold! TWO! Table two is colder!
    bonnie: I've only got two arms, Marco!
    marco: THREE! I'm paying for four!`}),
@@ -33,7 +33,7 @@ st('collect',{keys:['pot','plate'],objective:'The five o\'clock rush, and one wa
    bonnie: ...I'm sorry. I was only writing it down.
    dunning: Go home before dark, Miss Parker. That's the only advice I give for free.`),
   label('shift'),
-    st('enter',{vehicle:'nells_ford',objective:'Marco has lent you his Model T. Drive home to West Dallas',spawn:[parked('nells_ford','ford_model_t','dallas_cafe',18)],say:`bonnie: Left pedal, right pedal, lever, and a prayer. How hard can it be?`}),
+  st('enter',{vehicle:'nells_ford',objective:'Marco has lent you his Model T. Drive home to West Dallas',spawn:[parked('nells_ford','ford_model_t','dallas_cafe',18)],say:`bonnie: Left pedal, right pedal, lever, and a prayer. How hard can it be?`}),
   go('west_dallas_store','Cross the viaduct to Eagle Ford Grocery',{inVehicle:true,checkpoint:true,failIf:[{vehicleDestroyed:'nells_ford'}],say:`bonnie: Nell broke her arm on that cellar stair and she's still trying to sweep with the other one.
    bonnie: So: mornings at Marco's, evenings at Nell's, and at night I'm a famous actress. Busy girl.`}),
   cut('',[
@@ -58,7 +58,7 @@ st('collect',{keys:['pot','plate'],objective:'The five o\'clock rush, and one wa
    bonnie: Not yet. Does he do anything interesting?
    clyde: ...He could take you for a drive.`),
   st('enter',{vehicle:'clyde_car',objective:'Go for a drive with Clyde',onDone:{},spawn:[parked('clyde_car','ford_model_a','west_dallas_store',-20)],say:`clyde: You take the wheel. I like to see how a person drives. Tells you everything.`}),
-st('race',{checkpoints:way('west_dallas_store','cement_works',[.2,.35,.5]),laps:1,rivals:[],timeLimit:200,objective:'Follow the levee road out before the lights come on',music:'romance',failIf:[{vehicleDestroyed:'clyde_car'}],say:`clyde: Ease off the clutch. She's a lady, she wants asking.
+  st('race',{checkpoints:way('west_dallas_store','cement_works',[.2,.35,.5]),laps:1,rivals:[],timeLimit:200,objective:'Follow the levee road out before the lights come on',music:'romance',failIf:[{vehicleDestroyed:'clyde_car'}],say:`clyde: Ease off the clutch. She's a lady, she wants asking.
    bonnie: You talk about this car like you've been introduced.
    clyde: Just this afternoon.`}),
   pick('There is a police car in the mirror with its lamp on, and Bonnie is driving. "Clyde. Whose car is this?"',[
@@ -74,7 +74,7 @@ st('race',{checkpoints:way('west_dallas_store','cement_works',[.2,.35,.5]),laps:
    clyde: ...Yes sir.
    dunning: I wasn't talking to you, son. I was talking to the one who can hear.`,{with:'dunning',spawn:[who('dunning','Sgt. Walt Dunning','deputy',on('west_dallas_store','cement_works',.52),'walt_dunning',{faction:'civilian'}),carOn('levee_law2','ford_police','west_dallas_store','cement_works',.48,{locked:true})]}),
   label('top'),go('cement_works','Up to the top of the works, before the lights come on',{inVehicle:true,music:'romance'}),
-    cut('',[
+  cut('',[
    shot('cement_works',[14,5,22],'cement_works',5,`clyde: That's all of it, from up here. Downtown lit up like a jukebox, and us in the dark paying for the lights.`,{to:[-5,0,-2]}),
    shot('@bonnie',[1.4,1.4,1.4],'@clyde_guest',5,`bonnie: I'm going to live over there. Up high, with a telephone. White as a wedding cake.
     clyde: I'll fix the elevator.
@@ -92,7 +92,7 @@ st('race',{checkpoints:way('west_dallas_store','cement_works',[.2,.35,.5]),laps:
    bonnie: Was it hard?
    clyde: It was the hardest job I ever pulled.`})]),
   label('weeks'),
-    cut('Three weeks later',[
+  cut('Three weeks later',[
    shot('parker_house',[8,1.8,12],'parker_house',4,`emma: He's asleep on my sofa with his boots on, Bonnie.
     bonnie: He took them off, Mama. Those are his other boots.`,{to:[-3,0,-3]}),
    shot('@emma',[.8,1.5,1.7],'@emma',4,`emma: I like the boy. God help me, he dried the dishes. But there's a car at the corner that's been there since five, and it isn't the milkman.`,{near:'parker_house',fov:34})],
@@ -148,7 +148,7 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','March 1930','st_01_hot_
   cut('That night',[shot('@jailed',[1.5,1.7,2],'@jailed',4,`clyde: Turnkey? My cellmate's took sick. Real sick. He's gone a colour.`,{near:'dallas_court',fov:36,to:[0,0,-.5]}),
    shot('dallas_court',[0,12,26],'dallas_court',3,'',{lookUp:4,to:[0,-4,0]})],{hour:19.5,swap:'clyde'}),
   swap('clyde',{objective:'Clyde has the pistol'}),
-st('hold_up',{key:'turnkey',objective:'Aldous has the keys on his belt. Ask for them. Nobody needs to be hurt',teleport:I('dallas_court',6,-5),checkpoint:true,failIf:[{dead:'turnkey'}]}),
+  st('hold_up',{key:'turnkey',objective:'Aldous has the keys on his belt. Ask for them. Nobody needs to be hurt',teleport:I('dallas_court',6,-5),checkpoint:true,failIf:[{dead:'turnkey'}]}),
   ...branch([['st_gun_pie',talk(`turnkey: I ate round it. God forgive me, she told me which side, and I ate all round it.
    clyde: How was it?
    turnkey: ...It was the best pie I ever had.`)]],[talk(`turnkey: She was shaking. I thought, poor little thing. I looked down her collar and I never once looked at her belt.
@@ -167,7 +167,7 @@ st('hold_up',{key:'turnkey',objective:'Aldous has the keys on his belt. Ask for 
   label('by_foot'),st('sneak',{at:F('dallas_station',6,20),onFoot:true,radius:9,detectors:['waver2','beat_a','beat_b'],objective:'Walk to the freight yard. Collars up. Do not run, whatever happens',failIf:[{detected:true}],onFail:{heat:2},spawn:[ped('waver2','deputy',R('dallas_court',-22,5),{name:'The same policeman',behavior:'wander',faction:'civilian'}),ped('beat_a','deputy',R('dallas_paper',0,4),{name:'Patrolman',behavior:'wander',faction:'civilian'}),ped('beat_b','deputy',R('dallas_station',-30,4),{name:'Railway policeman',behavior:'guard',faction:'civilian'})]}),
   st('escape',{heatBelow:1,objective:'Into the yard, between the cars'}),
   label('yard'),
-    go('dallas_station','Get to the freight yard. The northbound leaves at nine',{say:`clyde: Six days, I figure. Six days and I could be anybody.`}),
+  go('dallas_station','Get to the freight yard. The northbound leaves at nine',{say:`clyde: Six days, I figure. Six days and I could be anybody.`}),
   cut('He lasted a week',[
    shot('dallas_station',[-16,3,22],'dallas_station',4,`Newspaper: BABY DUMBBELLS CAUGHT. Escaped trio, one of them the size of a choirboy, taken without a shot after passing the same policeman three times.`,{to:[10,0,0]}),
    shot('dallas_court',[3,1.7,8],'dallas_court',5,`Judge Sloane: Fourteen years at hard labour. The sentences to run one after the other.
@@ -194,7 +194,7 @@ mission(C,'st_03_two_toes_short','Two Toes Short','2 February 1932','st_02_borro
   use(F('barrow_station',-5,7),'Pump the gas','Help your father with a customer',{hold:2,spawn:[car('customer','chevrolet_confederate',R('barrow_station',6,3),RH('barrow_station',6))],say:`henry_b: Ten gallons. And smile at the man, he pays cash.`}),
   st('enter',{vehicle:'glass_truck',objective:'Your first honest job: a load of plate glass for the Commerce Street Garage',spawn:[parked('glass_truck','truck_flatbed','barrow_station',-18)],say:`bonnie: Look at you. A working man. I may faint.
    clyde: Get in, before the working man starts limping.`}),
-go(on('barrow_station','dallas_garage',.48),'Take the glass over the viaduct. Gently',{inVehicle:true,checkpoint:true,failIf:[{vehicleDestroyed:'glass_truck'}],say:`bonnie: What's it like? Being out?
+  go(on('barrow_station','dallas_garage',.48),'Take the glass over the viaduct. Gently',{inVehicle:true,checkpoint:true,failIf:[{vehicleDestroyed:'glass_truck'}],say:`bonnie: What's it like? Being out?
    clyde: Loud. Everybody's in a hurry and nobody's carrying anything.
    bonnie: And in there?
    clyde: Mind that streetcar. ...I'm never going back, Bonnie. I'll say it once and we needn't talk about it. They can have me any way but that.`,spawn:[who('teller','Capt. Roy Teller','deputy',on('barrow_station','dallas_garage',.5),'roy_teller',{faction:'civilian'}),carOn('teller_car','ford_police','barrow_station','dallas_garage',.52,{locked:true})]}),
@@ -210,15 +210,15 @@ go(on('barrow_station','dallas_garage',.48),'Take the glass over the viaduct. Ge
   label('paid'),talk(`teller: See? You're reformed already. I'll be by next week, for the other shoe.`),
   st('deliver',{vehicle:'glass_truck',at:R('dallas_garage',0,3),objective:'Take the glass on to Commerce Street. Nobody stops you now. That is what it costs'}),
   label('arrive'),
-    cut('',[
+  cut('',[
    shot('dallas_garage',[7,1.8,10],'dallas_garage',4,`foreman: It's good work, Barrow. Best I've had. That's what makes it a shame.`,{to:[-2,0,-2]}),
    shot('@foreman',[-.8,1.5,1.7],'@foreman',5,`foreman: Captain Teller's boys were by again. Third time. They stand there, and the customers see them stand there. I've got a payroll of nine.
     clyde: I haven't done anything.
     foreman: I know it, son. That's the hell of it.`,{near:'dallas_garage',fov:32})],
    {music:'tension',spawn:[who('foreman','Otto Brandt','worker',F('dallas_garage',1,3),'otto_brandt'),who('teller','Capt. Roy Teller','deputy',R('dallas_garage',-24,5),'roy_teller',{faction:'civilian'})]}),
-...branch([['st_glass_broken',talk(`foreman: And there's four panes in the street. I'm not taking it out of your pay. There isn't going to be any pay, is what I'm telling you.`)]]),
+  ...branch([['st_glass_broken',talk(`foreman: And there's four panes in the street. I'm not taking it out of your pay. There isn't going to be any pay, is what I'm telling you.`)]]),
   st('escape',{heatBelow:1,objective:'Teller\'s boys are across the road again. Walk away, quickly, and do not give them a reason'}),
-    go('dallas_jazz','Meet Bonnie at the Jazz Hall',{hour:20,music:'speakeasy',checkpoint:true}),
+  go('dallas_jazz','Meet Bonnie at the Jazz Hall',{hour:20,music:'speakeasy',checkpoint:true}),
   st('minigame',{game:'sax',opts:{song:'levee_blues',difficulty:1},objective:'The band is a man short. Play something',spawn:[who('lila','Lila Fontaine','woman_town',I('dallas_jazz',0,-3),'lila_fontaine')],say:`lila: Can the little man blow that thing or is he just holding it for a friend?`}),
   cut('',[
    shot('@bonnie',[1.1,1.5,1.7],'@clyde',5,`bonnie: You could do that. For a living.
@@ -261,7 +261,7 @@ mission(C,'st_04_mule_escape','A Pair of Mules','19 April 1932','st_03_two_toes_
   use(F('grapevine_store',-60,60),'Untie the mules','Borrow transport from the farmer\'s lot',{hold:2,spawn:[prop('hitch','fence',F('grapevine_store',-62,60))],say:`raymond: No.
    clyde: You want to walk?
    raymond: I want it understood that nobody hears about this.`}),
-st('race',{checkpoints:way('grapevine_store','red_river_bridge',[.12,.2,.28]),laps:1,rivals:[],onFoot:true,objective:'Ride for the river. A mule has one speed, and it is the same speed as a deacon with a lantern',music:'chase',checkpoint:true,failIf:[{kills:1}],spawn:[ped('deacons','farmer',on('grapevine_store','red_river_bridge',.02),{name:'Townsman',count:3,spread:6,behavior:'hostile',weapon:'bat',faction:'civilian'})],say:`bonnie: Can't it go any faster?
+  st('race',{checkpoints:way('grapevine_store','red_river_bridge',[.12,.2,.28]),laps:1,rivals:[],onFoot:true,objective:'Ride for the river. A mule has one speed, and it is the same speed as a deacon with a lantern',music:'chase',checkpoint:true,failIf:[{kills:1}],spawn:[ped('deacons','farmer',on('grapevine_store','red_river_bridge',.02),{name:'Townsman',count:3,spread:6,behavior:'hostile',weapon:'bat',faction:'civilian'})],say:`bonnie: Can't it go any faster?
    clyde: It's a MULE, Bonnie!
    raymond: Jesse James never rode a mule.
    bonnie: Jesse James never lost his shoes.`}),
@@ -270,7 +270,7 @@ st('race',{checkpoints:way('grapevine_store','red_river_bridge',[.12,.2,.28]),la
    raymond: It's- yes. It's walking.
    clyde: Give it the other one.`}),
   st('race',{checkpoints:way('grapevine_store','red_river_bridge',[.38,.46]),laps:1,rivals:[],onFoot:true,timeLimit:110,objective:'It is walking! Keep Raymond\'s other shoe in front of its nose',failIf:[{kills:1}],failMessage:'The deacons have caught up. They are not even out of breath.',onDone:{places:{grapevine_store:{guarded:true}}}}),
-    cut('',[
+  cut('',[
    shot('grapevine_road',[-10,2,12],'@bonnie',5,`clyde: They've got lanterns on both sides. I can draw them off to the creek. You lie down in the culvert and you don't breathe till morning.
     bonnie: And then?
     clyde: Then I come back for you.`,{fov:36,to:[2,0,-3]}),
@@ -322,7 +322,7 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
   go(R('grapevine_store',-35),'Ten o\'clock. Wait down the road with the engine running',{hour:22,inVehicle:true,checkpoint:true,music:'tension'}),
   st('wait',{seconds:14,objective:'Keep the engine running',say:`clyde: Upstairs light. That's him coming down.
    clyde: Thirty-five cents. He put in two.`}),
-pick('A constable is coming up the street, trying each shop door as he passes. Four doors to go.',[
+  pick('A constable is coming up the street, trying each shop door as he passes. Four doors to go.',[
    ['quiet','Sit still. He may turn at the corner','',{st_sat_still:true}],
    ['horn','Touch the horn, once, so that they know','',{st_touched_horn:true}],
    ['lead','Roll past him with a bad lamp, and let him walk after you','lead',{st_led_constable:true}]],{timeLimit:15,spawn:[ped('nightman','deputy',R('grapevine_store',34,4),{name:'Night constable',behavior:'wander',faction:'civilian',essential:true})]}),
@@ -330,9 +330,9 @@ pick('A constable is coming up the street, trying each shop door as he passes. F
   label('lead'),go(R('grapevine_store',-60),'Slowly. Let him nearly reach you',{inVehicle:true,say:`nightman: Your lamp's out, son.
    clyde: Is it? Which one?
    nightman: Come round here and I'll show you.
-   clyde: I'm obliged to you. It's my brother's car, he never- `}),
+   clyde: I'm obliged to you. It's my brother's car, he never sees to anything.`}),
   label('shot'),
-    cut('',[shot('grapevine_store',[-13,1.6,20],'grapevine_store',4,'',{lookUp:3,fov:36}),
+  cut('',[shot('grapevine_store',[-13,1.6,20],'grapevine_store',4,'',{lookUp:3,fov:36}),
    shot('@clyde',[1,1.4,1.2],'@clyde',4,`mrs_priddy: WALTER!`,{near:'grapevine_store',fov:26,to:[0,0,-.2]})],{music:'sorrow',flash:'gunshot'}),
   pick('One shot. Then a woman\'s voice.',[
    ['in','Go in','went_in',{st_went_in:true}],
@@ -347,7 +347,7 @@ pick('A constable is coming up the street, trying each shop door as he passes. F
    raymond: DRIVE!`),
   label('leave'),
   st('escape',{heatBelow:1,heat:3,objective:'Get away from Grapevine',music:'chase',checkpoint:true}),
-...branch([['st_touched_horn',talk(`raymond: You HONKED! What did you honk for? He jumped and I jumped and it was just, it was in my HAND!
+  ...branch([['st_touched_horn',talk(`raymond: You HONKED! What did you honk for? He jumped and I jumped and it was just, it was in my HAND!
    clyde: There was a constable.
    raymond: There wasn't any constable! I came out and there wasn't anybody!`)]]),
   st('deliver',{ped:'frankie',at:R('hoover_camp',0,2),objective:'Drop Frankie at the Hooverville. Nobody is talking',onDone:{places:{grapevine_store:{guarded:true,priceFactor:1.2}}},say:`raymond: Forty dollars. And the rings. We can't even fence the rings, they've got names in.
@@ -355,7 +355,7 @@ pick('A constable is coming up the street, trying each shop door as he passes. F
    raymond: What? I don't know what names.`}),
   ...branch([['st_kind_waitress',talk(`Man by the fire: You're the boy the waitress goes with. At Marco's. She stood between me and a policeman once, over a slice of pie.
    Man by the fire: There's two cars waiting on the viaduct. Go home by the river. ...What was it you did, son?`)]],[st('sneak',{at:R('west_dallas_scrap',-20,4),inVehicle:true,radius:10,detectors:['viaduct_a','viaduct_b'],objective:'Get home to West Dallas. They will be watching the roads in',failIf:[{detected:true}],onFail:{heat:2},spawn:[ped('viaduct_a','deputy',on('hoover_camp','west_dallas_scrap',.6),{name:'Deputy',behavior:'guard',faction:'civilian'}),ped('viaduct_b','deputy',R('west_dallas_scrap',-45,4),{name:'Deputy',behavior:'guard',faction:'civilian'})]}),st('escape',{heatBelow:1,objective:'Get off the road until they have gone by'})]),
-    use('west_dallas_scrap','Throw the pistols in the crusher','Get rid of the guns at the scrapyard',{hold:3,music:'sorrow',spawn:[who('tully','Tully Banks','worker',F('west_dallas_scrap',3,3),'tully_banks')],say:`tully: I didn't see that. I didn't see it so hard I may need spectacles.`}),
+  use('west_dallas_scrap','Throw the pistols in the crusher','Get rid of the guns at the scrapyard',{hold:3,music:'sorrow',spawn:[who('tully','Tully Banks','worker',F('west_dallas_scrap',3,3),'tully_banks')],say:`tully: I didn't see that. I didn't see it so hard I may need spectacles.`}),
   cut('',[shot('barrow_station',[4,1.6,7],'@cumie',6,`cumie: The widow picked your picture out of a book, Clyde. They read it on the radio with the hog prices.
     clyde: I was in the car, Mama.
     cumie: I believe you. I want you to hear me say that. And then I want you to think about who else ever will.`,{fov:32,to:[-1,0,-1]}),
@@ -399,7 +399,7 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
    deputy_cobb: Mind how you go, then. There's a bad culvert past the bend.
    clyde: Raymond. Come ON.`}),
   label('said'),
-    cut('',[
+  cut('',[
    shot('@deputy_cobb',[.6,1.5,1.4],'@deputy_cobb',4,`deputy_cobb: There. That's all it-`,{near:'stringtown_dance',fov:28}),
    shot('stringtown_dance',[-9,1.4,16],'@raymond',4,`raymond: They KNOW us! They know the car!
     clyde: Raymond, NO!`,{fov:34}),

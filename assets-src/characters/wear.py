@@ -59,20 +59,23 @@ def outfit(D, size=1024, ao=True):
     M = head(); L = dict(L0); L.update(D['look']); D['look'] = L; parts = face(D, min(size * 2, 4096) if D.get('fine') else size); p, R = D['person'], D['R']; i = D['id']; W = rig.weights(p); hd = [q for q in parts]; H_ = []
     for h in D.get('hair', []): H_.append(hair.grow(D, R, h, name='hair' if h[0] != 'beard' else 'beard', col=h[2] if len(h) > 2 else None))
     J = None
-    if D.get('hat'): fn, kw, specs = D['hat'][:3]; J = getattr(hats, fn)(**kw); JP = hats.fit(J, R); H_ = hats.tuck(D, R, H_, J)
-    f, u, l = islands(); skinF = f[np.isin(l, (0, 2, 4, 5, 7, 8))]; bN = vnormals(p.co, f); bt = Tree(p.co, skinF); worn = []; out = []
+    if D.get('hat'): hfn, hkw, hspec = D['hat'][:3]; J = getattr(hats, hfn)(**hkw); JP = hats.fit(J, R); H_ = hats.tuck(D, R, H_, J)
+    f, u, l = islands(); skinF = f[np.isin(l, (0, 2, 4, 5, 7, 8))]; bN = vnormals(p.co, f); bt = Tree(p.co, skinF); blt = Tree(p.co, f[np.isin(l, (0, 2, 4, 7))]); worn = []; out = []
     for g in D.get('wear', []):
-        fn, kw, specs = g[:3]; opt = g[3] if len(g) > 3 else {}; G = getattr(gm if hasattr(gm, fn) else sh, fn)(**kw); B = ref(G.sex); under = [(t, n) for _, _, t, n, _, _, _ in worn if not opt.get('free')]; X = G.P + G.M @ (p.co - B.p.co)
-        X = dress(G, B, p, (bt, bN), opt.get('gap', .003 if fn != 'shoes' else -.05), under if fn != 'shoes' else ())
+        fn, kw, specs = g[:3]; opt = g[3] if len(g) > 3 else {}; G = getattr(gm if hasattr(gm, fn) else sh, fn)(**kw); B = ref(G.sex); under = [(t, n) for _, _, t, n, _, _, f_ in worn if not opt.get('free') and f_ != 'shoes']; X = G.P + G.M @ (p.co - B.p.co)
+        X = dress(G, B, p, (blt if fn != 'shoes' else bt, bN), opt.get('gap', .003 if fn != 'shoes' else -.05), under if fn != 'shoes' else ())
         if opt.get('tuck'): zt = p.bones['spine'][1][2] + (B.waist - B.pl['spine'][2]) + .02; fi, w, c, d = bt.near(X, .2); n = nrm((bN[bt.T[fi]] * w[..., None]).sum(1)); k = ss(zt + .03, zt - .01, X[:, 2]) * (np.abs(X[:, 0]) < .26); X = mix(X, c + n * .003, k[:, None])
+        sho = [w[2] for w in worn if w[6] == 'shoes']
+        if fn in ('trousers', 'overalls') and sho and not opt.get('boots'): X = rest_on(X, G, sho[0])
         worn.append((g, G, Tree(X, G.F), vnormals(X, G.F), X, opt, fn))
     for k, (g, G, t, N, X, opt, fn) in enumerate(worn): # what lies under later layers goes
         later = [w[2] for w in worn[k + 1:] if w[6] not in ('shoes', 'suspenders', 'gunbelt')]; hid = _hidden(X, N, later, .05) if later and fn != 'shoes' else np.zeros(len(X), bool); keep = _keep(G.F, hid, len(X)) if hid.any() else np.ones(len(G.F), bool)
         if fn == 'shoes': tr = [w[2] for w in worn if w[6] in ('trousers', 'overalls')]; hid = _hidden(X, N, tr, .06) if tr else hid; keep = _keep(G.F, hid, len(X), 1) if hid.any() else keep
         out.append((g, G, X, N, keep, opt, fn))
-    S = flesh(); hid = _hidden(p.co, bN, [w[2] for w in worn], .075); top_ = max([o[1].get('top', 0) for o in out if o[6] == 'shoes'] + [0]); keepb = _keep(S.F, hid, len(p.co), 1)
+    S = flesh(); hid = _hidden(p.co, bN, [w[2] for w in worn], .10, -.022); top_ = max([o[1].get('top', 0) for o in out if o[6] == 'shoes'] + [0]); keepb = _keep(S.F, hid, len(p.co), 1)
     if top_: keepb &= ~(np.isin(S.isl, (5, 8)) & (p.co[S.F][:, :, 2].mean(1) < top_ + .012)); keepb &= ~((S.isl == 2) & (p.co[S.F][:, :, 2].max(1) < top_ - .03))
     alltris = [Tree(X, G.F[k]) for _, G, X, N, k, _, _ in out]; P_ = np.concatenate([p.co] + [X for _, _, X, _, _, _, _ in out] + ([JP] if J else [])); nn = np.cumsum([0, len(p.co)] + [len(X) for _, _, X, _, _, _, _ in out]); F_ = np.concatenate([np.concatenate([S.F[keepb], f[l == 0]])] + [G.F[k] + nn[j + 1] for j, (_, G, _, _, k, _, _) in enumerate(out)] + ([J.F + nn[-1]] if J else [])); scene_ = Tree(P_, F_); op = lambda X, N: scene_.openness(X, N, 22, .10, .0015) if ao else None
+    if D.get('extras'): import extras; H_ += extras.make(D, R, p, scene_)
     parts = []; m = dict(paint_flesh(L, size, D.get('grime', .15))); m['name'] = 'skin_body_' + i
     if L.get('stocking'): m['rgb'] = mix(m['rgb'], A(L['stocking']) * np.ones(3), .72 * ss(-60, -70, _zmap(size))[..., None])
     if keepb.any(): parts.append(part('body', p.co, S.F[keepb], m, S.uv[keepb], bN, W=W, face_ids=S.isl[keepb]))
@@ -85,11 +88,12 @@ def outfit(D, size=1024, ao=True):
         parts.append(q)
     for q in [x for x in parts if x['name'][:4] in ('lash', 'tear', 'brow')] + H_:
         if 'bind' in q: b = q['bind']; q['W'] = rig.limit(binder.carry(b, hw)); q['morph'] = {k: binder.carry(b, parts_head(parts)['morph'][k]) for k in MORPHS}
+        elif 'bone' in q: w = np.zeros((len(q['P']), W.shape[1])); w[:, rig.names().index(q['bone'])] = 1; q['W'] = w; q['morph'] = {}
         elif 'near' in q: q['W'] = hw[q['near']]; q['morph'] = {k: parts_head(parts)['morph'][k][q['near']] for k in MORPHS}
         if q in H_: parts.append(q)
     for j, (g, G, X, N, keep, opt, fn) in enumerate(out):
         lk = fabric.look(G, g[2], int(opt.get('size', size)), X, opt.get('wear', D.get('wearing', .35)), opt.get('dirt', D.get('grime', .15) + .1), L['seed'] + j * 7, opened=op(X, N), stain=opt.get('stain', 0.), dust=D.get('dust', (.21, .145, .085))); lk['name'] = ('leather_' if fn in ('shoes', 'gunbelt') else 'cloth_') + fn + '_' + i; lk['metal'] = lk['metal']; F2 = G.F[keep]; parts.append(part('outfit_default_' + fn + (str(j) if sum(o[6] == fn for o in out[:j]) else ''), X, F2, lk, G.uvn[keep], N, W=G.W))
-    if J: N = vnormals(JP, J.F); w = np.zeros((len(JP), W.shape[1])); w[:, rig.names().index('head')] = 1; lk = fabric.look(J, specs, size, (JP - JP.mean(0)) * 1.0, D.get('wearing', .35), D.get('grime', .15), L['seed'] + 99, opened=op(JP, N)); lk['name'] = 'felt_hat_' + i; parts.append(part('outfit_default_hat', JP, J.F, lk, J.uvn, N, W=w))
+    if J: N = vnormals(JP, J.F); w = np.zeros((len(JP), W.shape[1])); w[:, rig.names().index('head')] = 1; lk = fabric.look(J, hspec, size, (JP - JP.mean(0)) * 1.0, D.get('wearing', .35), D.get('grime', .15), L['seed'] + 99, opened=op(JP, N)); lk['name'] = 'felt_hat_' + i; parts.append(part('outfit_default_hat', JP, J.F, lk, J.uvn, N, W=w))
     return parts
 def parts_head(ps): return next(q for q in ps if q['name'] == 'head')
 def jaw_move(p, k, P): a = delta(p, k)[np.unique(p.G['helper-lower-teeth'][0])]; return np.broadcast_to(a.mean(0), P.shape) * 1.0

@@ -280,7 +280,7 @@ const costs={
     tibbs: Then you would not be a vagrant, and it would be nineteen, for lying.`,{near:'cotton_gin',fov:32})],
    {spawn:[ped('tibbs','banker','Homer Tibbs, J.P.',open('cotton_gin',4,16),'sit',{essential:true}),prop('scale','cotton_scale',open('cotton_gin',2,18)),cop('gin_a','Gin guard',open('cotton_gin',-14,12),'shotgun'),cop('gin_b','Gin guard',open('cotton_gin',12,-14),'rifle'),
      who('henry_barrow','Henry Barrow','worker',open('cotton_gin',-20,-14),{behavior:'work'}),ped('strait','drifter','Ezekiel Strait',open('cotton_gin',-23,-12),'work',{essential:true}),{...ped('hands','drifter','Forty-day man',open('cotton_gin',-26,-16),'work'),count:5,spread:6}]}),
-  st('race','Drag cotton sacks from the scale to the seed house and back, slowly enough to be a poor worker, until you are beside Henry Barrow',{checkpoints:[open('cotton_gin',2,16),open('cotton_gin',-16,-8),open('cotton_gin',2,16),open('cotton_gin',-18,-12)],laps:1,rivals:[],onFoot:true,disarm:true,say:`renfro: Bend your back, Smith!
+  st('race','Drag cotton sacks from the scale to the seed house and back, slowly enough to be a poor worker, until you are beside Henry Barrow',{checkpoints:[open('cotton_gin',2,16),open('cotton_gin',-16,-8),open('cotton_gin',2,16),open('cotton_gin',-18,-12)],laps:1,rivals:[],onFoot:true,say:`renfro: Bend your back, Smith!
     clyde: Which one of us?
       > any
       > nelson: WHICH one?
@@ -1283,7 +1283,10 @@ const stories={
      > any
      > nelson: The guy! The... guy. With the... I walked right PAST him! TWICE!
    clyde: ...He looked like nobody.
-     > any`,{music:'tension'}),
+     > any
+   bonnie: He looked like Mr. Peck. That's who he was. The burial man.
+     > any
+     > st_clair: Quite. The burial man, on his round. Nobody has ever described him, because nobody has ever been asked to.`,{music:'tension'}),
   label('clue'),
   talk(null,`bonnie: Thursdays. Moses. Knuckles. Nell. Mama pays him a dime every week. He was in the kitchen when I was ten years old.
     > any: Thursdays. Moses. Knuckles. Nell. Emma Parker pays him a dime every week. He's stood in every kitchen on this side of the river.
@@ -1325,7 +1328,7 @@ const stories={
    peck: Nobody in Texas has tried harder!`,{checkpoint:true}),
   st('follow','He had already dialed. Mr. Peck knows every back door in West Dallas, and wants you in good health. Keep up with him',{key:'peck',path:[back('barrow_station',4,6),open('barrow_station',34,-26),open('barrow_station',62,-44)],min:1,max:22,heat:2,music:'chase',failIf:[{dead:'peck'}],
    spawn:[cop('first_a','Raiding party',road('barrow_station',60,2),'shotgun',{behavior:'hostile'}),cop('first_b','Raiding party',road('barrow_station',64,-2),'revolver',{behavior:'hostile'}),car('first_car','ford_police','barrow_station',68),who('cumie_barrow','Cumie Barrow','woman_town',back('barrow_station',2,3))],
-   say:`cumie_barrow: Mr. Peck? It isn't Thursday till... Who's SHOOTING?
+   say:`cumie_barrow: Mr. Peck? I've given you my dime. Who's that SHOOTING?
     peck: Through the kitchen, Mrs. Barrow! I do beg your pardon! I have not had time to wipe my feet!
     peck: Behind the wall, Mr. Barrow! Behind the WALL! Mind your chest!
       > any: Behind the wall! All of you! Behind the WALL! Mind your chests!

@@ -48,7 +48,7 @@ def paint(H, look, size=2048):
     mel = TONE[L['tone']] if isinstance(L['tone'], str) else L['tone']; dk = min(1, mel / 2.2)
     m = mel * (1 + .07 * n1 + .05 * n2 + .03 * n3) + L['sun'] * .30 * (fore * .6 + nose * .7 + cheek * .5 + .35 * ss(-12, -15, z)) + dk * .28 * (eyea * .8 + .35 * ss(-6, -9, z) * fr + .3 * fore) + .06 * under * (1 + 2 * L['bags'])
     h = L['hem'] * (.42 + .07 * n1 + .10 * n2 + .05 * n3 + .30 * cheek * np.clip(.7 + .9 * n2 + .6 * n1, 0, 2) + .36 * nose + .42 * nw + .22 * chin + .65 * ear * .7 + .42 * lid + .16 * eyea + .20 * L['sun'] * ss(-11.5, -14, z) * (y > 0) - .10 * fore) * (1 - .45 * dk)
-    h += (.48 + .15 * fe + .15 * n2) * lips * (1 - .35 * dk) + .5 * dk * 0; m += lips * (.10 + dk * .10)
+    h += (.36 + .22 * fe + .15 * n2) * lips * (1 - .35 * dk) + .5 * dk * 0; m += lips * (.10 + dk * .10)
     # broken veins on weathered cheeks and noses
     if ag > .35: v1, v2, _ = worley(Q * 3.1 + .5 * fbm(Q * 3, 2, s + 31)[..., None], s + 30); h += (ag - .3) * .9 * ss(.05, .0, v2 - v1) * np.maximum(cheek, nose) * (1 - dk)
     fk1, fk2, fid = worley(Q * 2.7 + .25 * n2[..., None], s + 11); f = L['freckle']; m += f * 1.1 * ss(.30, .12, fk1 / (.35 + .8 * fid)) * (fid > .35) * np.clip(cheek * 1.1 + nose + .5 * fore + .25, 0, 1)
@@ -75,16 +75,17 @@ def paint(H, look, size=2048):
     hgt += lips * (1 - wet) * (-.0085 * np.abs(noise3(np.stack([X * 9 + .5 * noise3(Q * 3, 7), z * .9, y * .6], -1), 61)) ** .6 + .002 * n3)
     def crease(d, w, dep): return -dep * ga(d, w) + dep * .45 * ga(np.abs(d) - w * 2.1, w * 1.2)
     wob = .16 * noise3(np.stack([X * .55, z * .3, 0 * X], -1) + s, 71) + .05 * noise3(Q * 2, 72); a1 = ss(.12, .9, ag)
-    for i, zz in enumerate((2.95, 3.55, 4.2, 4.9, 5.6)): hgt += crease(z - zz - wob * 1.3 - .10 * np.cos(X * .8 + i) , .035 + .02 * a1, .030 * a1 * (.6 + .5 * noise3(np.stack([X * .5, 0 * X + i * 3.1 + s, 0 * X], -1), 73))) * ss(5.0, 3.4, x) * fr
-    for i, a0 in enumerate((-.75, -.4, -.05, .3, .62)): rx = x - 4.55; rz = z + .05; an = np.arctan2(rz, rx); rr = np.hypot(rx, rz); hgt += crease((an - a0 - .12 * np.sin(rr * 2.2 + i)) * rr, .028, .030 * a1) * ss(.12, .5, rr) * ss(1.9, 1.0, rr) * (rx > 0)
-    for k, (zz, sl) in enumerate(((-.95, .10), (-1.25, .16), (-1.6, .22))): hgt += crease(z - zz - sl * (x - 3.0) - .06 * (x - 3) ** 2 + .3 * wob, .030, (.020 + .012 * L['bags']) * a1) * ss(1.5, 2.1, x) * ss(4.7, 3.8, x) * fr
-    hgt += crease(x - .55 - .06 * (z - 1.9), .045, .035 * a1) * ss(1.1, 1.5, z) * ss(2.9, 2.3, z) * fr
+    for i, zz in enumerate((2.95, 3.55, 4.2, 4.9, 5.6)): hgt += crease(z - zz - wob * 1.3 - .10 * np.cos(X * .8 + i) , .035 + .02 * a1, .055 * a1 * (.6 + .5 * noise3(np.stack([X * .5, 0 * X + i * 3.1 + s, 0 * X], -1), 73))) * ss(5.0, 3.4, x) * fr
+    for i, a0 in enumerate((-.75, -.4, -.05, .3, .62)): rx = x - 4.55; rz = z + .05; an = np.arctan2(rz, rx); rr = np.hypot(rx, rz); hgt += crease((an - a0 - .12 * np.sin(rr * 2.2 + i)) * rr, .030, .050 * a1) * ss(.12, .5, rr) * ss(1.9, 1.0, rr) * (rx > 0)
+    for k, (zz, sl) in enumerate(((-.95, .10), (-1.25, .16), (-1.6, .22))): hgt += crease(z - zz - sl * (x - 3.0) - .06 * (x - 3) ** 2 + .3 * wob, .030, (.032 + .018 * L['bags']) * a1) * ss(1.5, 2.1, x) * ss(4.7, 3.8, x) * fr
+    hgt += crease(x - .55 - .06 * (z - 1.9), .050, .060 * a1) * ss(1.1, 1.5, z) * ss(2.9, 2.3, z) * fr
     for zz in (-14.2, -16.1, -17.6): hgt += crease(z - zz - .35 * np.cos(x * .5) - wob, .06, .035 * (.25 + a1)) * ss(-1, 1.5, y)
+    nl = np.interp(z, [-9.5, -8., -6.9, -5.6, -4.6], [4.0, 3.75, 3.35, 2.55, 1.9]); hgt += crease(x - nl + .15 * n2, .16, .085 * ss(.2, .9, ag)) * ss(-9.3, -7.6, z) * ss(-4.4, -5.0, z) * fr # from the nose to the corners of the mouth
     if ag > .4: c1, c2, _ = worley(Q * A(2.2, 2.2, 3.4) + .5 * n2[..., None], s + 81); hgt -= (ag - .4) * .018 * ss(.10, .0, c2 - c1) * (1 - lips) * (1 - .6 * nose)
     hgt += .012 * mole + .006 * beard * L['stubble'] * dots; hgt += brow * .004 * st
     hgt = np.where(inner, 0, hgt); nr = relief(P, N, hgt.astype('f4'), cov)
     C *= (1 - .10 * por * ss(.30, .08, d1) + .05 * n3 + .04 * fine)[..., None]
     # hollows of creases are redder and darker
     cr = np.clip(-hgt / .03, 0, 1); C = C * (1 - cr[..., None] * A(.16, .30, .30) * (1 - .6 * dk))
-    ro = .50 - .10 * nose - .06 * fore - .04 * chin + .05 * cheek + .06 * n2 * .6 + .05 * n3 * .5 + .05 * ss(.3, .1, d1) - .16 * lips * (1 + L['lipstick'] * .3) - .12 * wet + .10 * scalp * .5 + .10 * L['powder'] * (1 - lips) + .03 * ag + .10 * L['dirt'] * .5; ro = np.where(inner, .25, ro); ro = mix(ro, .22, ss(7.4, 8.0, G['eye']))
+    ro = .50 - .10 * nose - .06 * fore - .04 * chin + .05 * cheek + .06 * n2 * .6 + .05 * n3 * .5 + .05 * ss(.3, .1, d1) - (.06 + .08 * fe) * lips * (1 + L['lipstick'] * .3) - .12 * wet + .10 * scalp * .5 + .10 * L['powder'] * (1 - lips) + .03 * ag + .10 * L['dirt'] * .5; ro = np.where(inner, .25, ro); ro = mix(ro, .22, ss(7.4, 8.0, G['eye']))
     C = spread(np.clip(C, .002, .95), cov); nr = spread(nr, cov); ro = spread(np.clip(ro, .15, .9), cov); return dict(rgb=C.astype('f4'), nrm=nr.astype('f4'), rough=ro.astype('f4'))

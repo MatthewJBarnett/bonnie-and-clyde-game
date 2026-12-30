@@ -21,7 +21,7 @@ SPAWN = 'key type preset model prop item at snap heading count spread name label
 STAGE = ('type objective say failIf spawn remove onDone onFail failGoto failMessage teleport music weather grade weapons outfit timeLimit heat hour checkpoint optional onFoot inVehicle limp disarm '
          'at radius stealth title swap flash ambient fade silence with lines prompt vehicle deliver seat item count ped key keys detectors seconds heatBelow distance min max laps rivals '
          'game hold fuse name to id text path checkpoints opts if train shots place options waves').split()
-MISSION = ('id title date chapter theme blurb epilogue kind auto news giver requires setup where weight cooldownHours once minDay spawn stages rewards medals').split()
+MISSION = ('id title date chapter crew theme blurb epilogue kind auto news giver requires setup where weight cooldownHours once minDay spawn stages rewards medals').split()
 TYPES = ('goto cutscene dialogue choice enter steal deliver collect eliminate defend escape lose chase follow escort destroy rob race minigame survive wait interact photograph sneak '
          'hold_up rescue buy plant switch label jump ending').split()
 FAILS = 'dead vehicleDestroyed heatAbove distance detected kills character'.split()
@@ -82,9 +82,9 @@ def check_mission(m, locations, cast, ids, encounter):
             say('', 'requires a mission that does not exist: ' + need)
     fields('', 'giver', m.get('giver') or {}, ['name', 'preset', 'resident', 'location'])
     place('', (m.get('giver') or {}).get('location'))
-    fields('', 'setup', m.get('setup') or {}, 'hour weather heat character weapons teleport companions freezeTime solo disarm'.split())
+    fields('', 'setup', m.get('setup') or {}, 'hour weather heat character weapons teleport companions freezeTime solo disarm limp'.split())
     place('', (m.get('setup') or {}).get('teleport'))
-    fields('', 'requires', m.get('requires') or {}, 'missions flags heatMax afterDay beforeDay active'.split())
+    fields('', 'requires', m.get('requires') or {}, 'missions flags heatMax afterDay beforeDay active cast'.split())
     effects('', m.get('rewards'))
     spawns('', m.get('spawn'))
 

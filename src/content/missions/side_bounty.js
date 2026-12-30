@@ -4,7 +4,7 @@
 // a position may carry `layer:'roof'|'cellar'|'back'|'mine'|'drain'` as a hint. Objectives read correctly at ground level too.
 // Flags written here: bounty_plate_opal bounty_plate_teller bounty_book_judge bounty_book_leash bounty_gentry_dead bounty_gentry_jailed bounty_gentry_worked
 //  bounty_reuben_inside bounty_reuben_free bounty_colonel_exposed bounty_colonel_squeezed bounty_clem_photo bounty_wendt_exposed bounty_wendt_gone bounty_jonah_spared bounty_jonah_robbed
-//  bounty_book_read bounty_lost_cards bounty_guns_quit bounty_reuben_box bounty_clem_arrest bounty_harbins_fooled bounty_cypress_fog bounty_dogs_yard bounty_dogs_treed bounty_crade_did_it
+//  bounty_june_dark bounty_book_read bounty_lost_cards bounty_guns_quit bounty_reuben_box bounty_clem_arrest bounty_harbins_fooled bounty_cypress_fog bounty_dogs_yard bounty_dogs_treed bounty_crade_did_it
 //  bounty_cypress_law bounty_cypress_blood bounty_cypress_song bounty_nate_cleared bounty_nate_river bounty_crade_tied bounty_crade_jailed bounty_crade_loose bounty_agnes_ally bounty_agnes_exposed bounty_june_kept bounty_june_sold
 import {withCrew,L} from './_story_kit.js';
 const at=(loc,dx=0,dz=0,layer)=>layer?{loc,dx,dz,layer}:{loc,dx,dz};
@@ -732,6 +732,8 @@ const wrongMan={
     clyde: Don't look round, Hob.
       > any
       > ma_barker: You look at me, Hob. You look right here at me, and nowhere else.`,{remove:['dace_a','dace_b','dace_c','dace_d'],spawn:[ped('crade','drifter','The prisoner',at('joplin_quarry',26,30),'idle',{health:180})],onDone:{flags:{bounty_crade_did_it:true}}}),
+  say('crade',`crade: Four. Every one of them asked me to wait. I have never understood what for.
+    crade: Now, there is one seat too few in that car, by my reckoning.`),
   jump('gun'),
   label('fire'),
   {type:'eliminate',keys:['dace_a','dace_b','dace_c','dace_d'],objective:'Get Hob away from the Daces',music:'shootout',checkpoint:true,failIf:[{dead:'hob'}],say:[['hob','Oh, thank the Lord! I mean, uh. Stand back, or I won\'t answer for myself!']]},
@@ -866,11 +868,19 @@ const blackBlizzard={
    {id:'hold',text:'Hold the house until she is finished',goto:'hold',effects:{flags:{bounty_june_kept:true},sympathy:6,opinions:{june_hadley:25}}},
    {id:'trade',text:'He killed a man. Hand him over, take June home',goto:'trade',effects:{flags:{bounty_june_sold:true},money:250,sympathy:-9,opinions:{june_hadley:-50,wes_tolliver:-20}}}]},
   label('hold'),
-  {type:'defend',at:'dust_farm',seconds:90,objective:'Hold the farmhouse while June operates',music:'shootout',checkpoint:true,failIf:[{dead:'june_hadley'},{dead:'patient'}],
+  {type:'defend',at:'dust_farm',seconds:55,objective:'Hold the farmhouse while June operates',music:'shootout',checkpoint:true,failIf:[{dead:'june_hadley'},{dead:'patient'}],
    say:[['june_hadley','Clamp. Clamp! If anybody shoots my lamp I\'ll be extremely cross.']],
    waves:[{delay:2,spawn:[foe('latham_a','Latham\'s man',at('dust_farm',46,34),'rifle',{behavior:'hostile'}),foe('latham_b','Latham\'s man',at('dust_farm',40,42),'shotgun',{behavior:'hostile'})]},
-    {delay:30,spawn:[foe('latham_c','Latham\'s man',at('dust_farm',-44,30),'revolver',{behavior:'hostile'}),foe('latham_d','Latham\'s man',at('dust_farm',-48,20),'rifle',{behavior:'hostile'}),foe('latham_e','Latham\'s man',at('dust_farm',-40,-36),'shotgun',{behavior:'hostile'})]},
-    {delay:62,spawn:[foe('latham','Coy Latham',at('dust_farm',38,-40),'thompson',{behavior:'hostile',health:170}),foe('latham_f','Latham\'s man',at('dust_farm',46,-32),'revolver',{behavior:'hostile'})]}]},
+    {delay:30,spawn:[foe('latham_c','Latham\'s man',at('dust_farm',-44,30),'revolver',{behavior:'hostile'}),foe('latham_d','Latham\'s man',at('dust_farm',-48,20),'rifle',{behavior:'hostile'}),foe('latham_e','Latham\'s man',at('dust_farm',-40,-36),'shotgun',{behavior:'hostile'})]}]},
+  {type:'interact',at:at('dust_farm',1,0),prompt:'Hold the lantern over the table, and do not flinch',hold:9,timeLimit:50,onFail:{flags:{bounty_june_dark:true}},objective:'They have shot out the lamp. One of you hold a light for June. Whoever is left, keep Coy Latham off the porch',checkpoint:true,music:'shootout',
+   spawn:[prop('spare_lamp','lantern',at('dust_farm',1,1)),foe('latham','Coy Latham',at('dust_farm',38,-40),'thompson',{behavior:'hostile',health:170}),foe('latham_f','Latham\'s man',at('dust_farm',46,-32),'revolver',{behavior:'hostile'})],
+   say:L(`june_hadley: Higher. Don't look at him, look at my hands. If that shakes I shall sew you to him.
+    clyde: They're shooting at the LIGHT, lady!
+      > any
+      > ma_barker: I've held a lamp for worse than this. You get on, dear.
+    june_hadley: Naturally. It's the only thing out here worth having.`)},
+  {type:'eliminate',keys:['latham','latham_f'],objective:'Finish it with Coy Latham',failIf:[{dead:'june_hadley'},{dead:'patient'}]},
+  ...recall('dark','bounty_june_dark',[['june_hadley','I had to do the last of it by feel. He\'ll live. He won\'t thank me on the stairs. It\'s nobody\'s fault but the lamp\'s.']],null),
   talk([['june_hadley','Done. It\'s ugly, but it\'s shut. That was forty-one minutes. I apologise.'],['kid','Is he going to live, miss?'],['june_hadley','Long enough to be sorry. It\'s what I can offer anybody.'],['june_hadley','He goes to a hospital, and then he goes to a judge. I sew them. I don\'t excuse them.']],{with:'june_hadley'}),
   {type:'plant',item:'molotov',at:at('dust_farm',-52,-30),fuse:4,objective:'Light something Wes can see. The old hay barn will do',weather:'cloudy',checkpoint:true,spawn:[item('molotov',at('dust_farm',-12,-15),'Lamp oil and a rag'),prop('hay','haystack',at('dust_farm',-52,-31))]},
   {type:'rescue',key:'patient',at:'enid_airfield',objective:'Wes cannot land in these drifts. Follow him: drive the patient and June to Enid Airfield, gently',timeLimit:540,checkpoint:true,failIf:[{dead:'patient'}],say:[['june_hadley','Every bump you hit, I have to look at.'],['Wes Tolliver','(Overhead, shouting.) Follow me! I can see the road! You\'re not on it!']]},

@@ -22,6 +22,11 @@ def rear_doors(b, sh, w, z0, z1, win=None, hinges=3, hz=1.25, r=.03):
             if s > 0: cyl((.05, y + .018, hz), 'y', .020, .025, 'nickel', 12); rod([(.05, y + .035, hz), (.05, y + .045, hz - .03), (.05, y + .045, hz - .13)], .009, 'nickel', 8); rod([(.075, y + .012, z0 + .05), (.075, y + .012, z1 - .05)], .007, 'enamel', 7)
         if win:
             with at(node='glass_' + nd): flatsign('glass', (s * (win[0] + win[1]) / 2, y - .012, (win[2] + win[3]) / 2), win[1] - win[0] + .02, win[3] - win[2] + .02, 'y')
+def wheelarch(b, sh, y, wr, R=.50, xi=.56, st='enamel', over=.055):
+    """Opening over the rear wheel with a steel housing inside and a rolled fender on the outside."""
+    [cut(sh, [prism('x', [(y + math.cos(t) * R, wr + math.sin(t) * R) for t in [2 * pi * i / 64 for i in range(64)]], s * xi, s * 1.4, 'paint_in')]) for s in (1, -1)]; a0 = math.asin((b.z0 + .004 - wr) / R); A_ = [lerp(a0, pi - a0, i / 32) for i in range(33)]; X = b.x(y, wr + R)
+    grid([[(x, y + math.cos(t) * (R - .001), wr + math.sin(t) * (R - .001)) for t in A_] for x in (xi, X - .01)], 'chassis', ref=(0, y, wr + 5), thick=.003, inner='chassis').mir(); f_ = [(xi, y + math.cos(t) * R, wr + math.sin(t) * R) for t in A_]; raw(f_, [tuple(range(len(f_)))], 'chassis', (0, y, wr)).mir()
+    fender(st, [(y - math.cos(t) * (R + .012), wr + math.sin(t) * (R + .012)) for t in [lerp(a0 - .12, pi - a0 + .12, i / 14) for i in range(15)]], X - .035, X + over, crown=.028, lip=.032, lipi=.004, nx=13)
 def rowrivets(b, z, y0, y1, step=.07, sides=(1, -1), st='paint', r=.007):
     n = int((y1 - y0) / step)
     for s in sides: rivets([(s * (b.x(lerp(y0, y1, i / n), z)), lerp(y0, y1, i / n), z) for i in range(n + 1)], (s, 0, 0), st, r)
@@ -110,13 +115,14 @@ def mirror(b, y=-.70, z=1.52, st='enamel', s=1): x = b.x(y, z); rod([(s * x, y, 
 def truck_mail():
     W = curve([(-.72, .66), (-.05, .90), (9, .92)]); b = Body(-.72, 2.52, W, .60, 1.36, curve([(-.72, 1.95), (.15, 2.13), (9, 2.13)]), tum=.03, low=.015, r=.10, crown=.05, rf=.05, rr=.05, rake=.05); truck(colors=(.05, .05, .035), y1=2.42, body=b, W=.70, cabrear=.05, xo=.95, rad=dict(st='nickel')); sh = b.shell('paint', 'liner'); D = (-.60, .02, .63, 1.83); wn = (-.54, -.04, 1.42, 1.77)
     cut(sh, side_windows(b, [wn[:2]], wn[2], wn[3])); panel_front(b, sh, 1.415, 1.79); make_door(b, sh, *D, win=wn); rear_doors(b, sh, .78, .66, 1.98, win=(.12, .66, 1.42, 1.80))
+    wheelarch(b, sh, 1.73, .42)
     for z in (1.36, 1.30): rod(b.line(.06, 2.46, z, .001, 14), .009, 'paint', 7).mir()
-    rod(b.line(-.66, 2.48, 2.02, .004, 16), .009, 'enamel', 7).mir(); rod([(x, 2.523, 2.02) for x in (-.86, 0, .86)], .009, 'enamel', 7)
-    for y in (.10, .88, 1.67, 2.44): sweep([(b.x(y, z) + .001, y, z) for z in [lerp(.64, 2.0, i / 12) for i in range(13)]], [(-.024, -.002), (.024, -.002), (.024, .008), (-.024, .008)], 'paint', up=(1, 0, 0)).mir(); bolts([(b.x(y, z) + .008, y, z) for z in [lerp(.70, 1.96, i / 7) for i in range(8)]], (1, 0, 0), 'paint', .005, 0); PARTS[-1].mir()
+    rod([(b.x(y, b.zt(y) - .10) + .006, y, b.zt(y) - .10) for y in [lerp(-.66, 2.48, i / 40) for i in range(41)]], .009, 'enamel', 7).mir(); rod([(x, 2.523, 2.02) for x in (-.86, 0, .86)], .009, 'enamel', 7)
+    for y in (.10, .38, 2.18, 2.44): sweep([(b.x(y, z) + .001, y, z) for z in [lerp(.64, 2.0, i / 12) for i in range(13)]], [(-.024, -.002), (.024, -.002), (.024, .008), (-.024, .008)], 'paint', up=(1, 0, 0)).mir(); bolts([(b.x(y, z) + .008, y, z) for z in [lerp(.70, 1.96, i / 7) for i in range(8)]], (1, 0, 0), 'paint', .005, 0); PARTS[-1].mir()
     rowrivets(b, .66, .10, 2.44, .09)
     picture('decal:mail', 640, 150, lambda d, F, w, h, K: text(d, F, 'U. S. MAIL', 320, 76, 120, GOLD, 'slab', K=K, sp=8, outline=(INK, 2), shadow=(INK, 4))); picture('decal:mail2', 640, 90, lambda d, F, w, h, K: text(d, F, 'POST OFFICE DEPARTMENT', 320, 45, 50, GOLD, 'narrow', K=K, sp=3)); picture('decal:mail3', 360, 90, lambda d, F, w, h, K: text(d, F, 'NO. 14', 180, 45, 62, GOLD, 'slab', K=K, sp=4))
     for s, n in ((1, 'door_fl'), (-1, 'door_fr')):
-        b.panel(.42, 2.12, 1.50, 1.90, 'decal:mail', side=s); b.panel(.70, 1.84, 1.06, 1.22, 'decal:mail2', side=s)
+        b.panel(.44, 2.12, 1.51, 1.904, 'decal:mail', side=s); b.panel(.62, 1.94, 1.06, 1.245, 'decal:mail2', side=s)
         with at(node=n): b.panel(-.46, -.12, 1.08, 1.165, 'decal:mail3', side=s)
     box(0, 1.24, .668, 1.7, 2.4, .02, 'wood_bed', 0); cabin(b, .60, -.10, 1.02, .685, -.66, 1.32, two=False, gap=.35, sx=.30); box(0, .28, 1.35, 1.7, .025, 1.35, 'wood_x', .004); mirror(b)
     for x, y, r, zz in ((-.5, 1.9, .3, 0), (.3, 2.0, -.4, 0), (.5, 1.4, .8, 0), (-.3, 1.3, .1, 0), (0, 1.75, .9, .17)): sack(x, y, .77 + zz, r, .78, .46, .22, 'canvas_w')
@@ -165,6 +171,7 @@ def bank_car():
     make_door(b, sh, *D, win=wn, r=.03, glass='glass_door_l')
     for p in ports: [b.glass(*p, node='glass_' + 'lr'[s < 0], side=s) for s in (1, -1)]
     
+    wheelarch(b, sh, 1.73, .42, st='paint', over=.05)
     # heavy window frames, straps over every seam, rivets
     def frame(y0, y1, z0, z1, s, nd='body'):
         with at(node=nd):
@@ -204,6 +211,7 @@ def bus():
     cut(sh, [prism('y', rr(s * .42 - .32, s * .42 + .32, 1.50, 2.0, .06), Y1 - .5, Y1 + .4, 'rubber') for s in (1, -1)])
     with at(node='glass_rear'): [flatsign('glass', (s * .42, Y1 - .038, 1.75), .67, .53, 'y') for s in (1, -1)]
     for c in cells: [b.glass(*c, *Z, node='glass_' + 'lr'[s < 0], side=s) for s in (1, -1)]
+    wheelarch(b, sh, 3.55, .46, .54, .60)
     make_door(b, sh, -.54, .20, .60, 2.03, win=wd, node='door_fl', hinge='back', glass='glass_door_l'); twotone(sh, lambda x, y, z: z > 1.42, 'paint2')
     for p in PARTS:
         if p.node.startswith('door_f') and p.me.materials[0].name == 'st_paint' and len(p.me.polygons) > 60: twotone(p, lambda x, y, z: z > 1.42, 'paint2')
@@ -235,7 +243,7 @@ def bus():
     for s in (1, -1): b.panel(1.15, 4.75, 1.08, 1.36, 'decal:bus', side=s, nu=20); b.panel(1.0, 2.9, .80, .92, 'decal:bus2', side=s, nu=12)
     yf = b.sy(b.y0, 2.10); box(0, yf + .02, 2.12, .60, .10, .14, 'paint2', .02, 3); flatsign('window_lit_dest', (0, yf - .0312, 2.12), .50, .10, '-y')
     for x in (-.45, .45): lathe([(.026, 0), (.024, .02), (.012, .034), (0, .037)], (x, b.y0 + .16, zt(x, b.y0 + .16) - .01), '-y', 12, 'light_amber')
-    bumper(Y1 + .20, .56, .95, 'nickel', .09, .08, arm=.4); tail(.84, Y1 + .02, .84, 'B 1-226', px=.40); mirror(b); mirror(b, s=-1); fender('enamel', [(2.98, .60), (3.02, .80), (3.18, .98), (3.40, 1.06), (3.55, 1.075), (3.70, 1.06), (3.92, .98), (4.08, .80), (4.12, .60)], .98, 1.125, crown=.03, lip=.03)
+    bumper(Y1 + .20, .56, .95, 'nickel', .09, .08, arm=.4); tail(.84, Y1 + .02, .84, 'B 1-226', px=.40); mirror(b); mirror(b, s=-1)
     return dict(tags=['bus', 'passenger'], note='Parlour coach, 14 passenger seats, roof rack with luggage. Entry door front right.', views=[(-1.1, -1.4, .45), (1.25, 1.3, .7), (1., -.02, .10), (.05, -1., .15)], zoom=[(-1., -.9, .2, (-.6, -.8, 1.4), .42), (.9, .8, .9, (0, 3.2, 2.2), .5)])
 bus.paint = (.013, .029, .082)
 bus.dirt = .6; truck_mail.dirt = .75; truck_oil.dirt = .85; bank_car.dirt = .6

@@ -23,18 +23,18 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
    clyde: There isn't a Marmon in the state that'd catch me.
    blanche: Is this going to be a conversation or a race?
    buck: Honey, I've been in prison.`),
-st('race',{checkpoints:way('cattle_ranch','ghost_town',[.2,.4,.6,.8,.97]),laps:1,rivals:['ford_v8_sedan'],timeLimit:260,objective:'Race Buck to the ghost town. The loser cooks',inVehicle:true,checkpoint:true,music:'chase',onFail:{flags:{st_buck_won:true}},say:`bonnie: Your brother drives like a man falling down stairs!
+  st('race',{checkpoints:way('cattle_ranch','ghost_town',[.2,.4,.6,.8,.97]),laps:1,rivals:['ford_v8_sedan'],timeLimit:260,objective:'Race Buck to the ghost town. The loser cooks',inVehicle:true,checkpoint:true,music:'chase',onFail:{flags:{st_buck_won:true}},say:`bonnie: Your brother drives like a man falling down stairs!
    clyde: He taught me!`}),
   ...branch([['st_buck_won',talk(`buck: What've you got under that hood, Bud, mice?
    clyde: You cut across a man's cotton.
    buck: It was a short cut. It had cotton on it.`)]],[talk(`buck: I had something in my eye.
    clyde: What?
    buck: Your dust.`)]),
-    cut('',[shot('ghost_town',[-20,5,26],'ghost_town',5,`buck: Whole town, and nobody home. You could be mayor, Bud.
+  cut('',[shot('ghost_town',[-20,5,26],'ghost_town',5,`buck: Whole town, and nobody home. You could be mayor, Bud.
     clyde: You could be a farmer.
     buck: I could. I got forty acres picked out. I just want one trip first. Two weeks. Cards, beer, my brother. Then I'm done.`,{to:[8,0,-6],lookUp:3})]),
 
-    swap('bonnie',{objective:'Bonnie: go and find Blanche'}),
+  swap('bonnie',{objective:'Bonnie: go and find Blanche'}),
   use('@blanche','Sit down beside her','She is sitting on the steps of a church with no roof',{hold:1}),
   talk(`blanche: He walked back in, you know. He'd escaped. We were married, nobody was looking for him, and I asked him to go back and finish his time, so we'd be clean. And he did it. He walked up and knocked on the gate at Christmas.
    bonnie: That's the most romantic thing I ever heard.
@@ -48,7 +48,7 @@ st('race',{checkpoints:way('cattle_ranch','ghost_town',[.2,.4,.6,.8,.97]),laps:1
   label('told'),talk(`blanche: Thank you. That's the first true thing anybody's told me since Tuesday.
    blanche: I can't go home. He's not there.`),
   label('go'),
-cut('',[shot('ghost_town',[-26,6,30],'@beecham',4,`wd_jones: Mr. Clyde! There's a law car coming up our dust!`,{lookUp:2,fov:36}),
+  cut('',[shot('ghost_town',[-26,6,30],'@beecham',4,`wd_jones: Mr. Clyde! There's a law car coming up our dust!`,{lookUp:2,fov:36}),
    shot('@buck',[.8,1.5,1.6],'@buck',5,`blanche: They can't see you with him. Buck! It says so on the paper. If they see you with him it isn't a pardon, it's a bookmark.`,{near:'ghost_town',fov:30})],{music:'tension',spawn:[who('beecham','Deputy Lon Beecham','deputy',R('ghost_town',-34,3),'lon_beecham',{faction:'civilian'}),parked('beecham_car','ford_police','ghost_town',-38,{locked:true}),{...thing('c1','canned_beans',F('ghost_town',-8,5),'Jar of peaches, 1911')},thing('c2','canned_beans',F('ghost_town',9,9),'Tin of crackers'),thing('c3','coca_cola',F('ghost_town',2,-6),'Bottle of sarsaparilla')]}),
   swap('clyde',{checkpoint:true}),
   pick('Lunch is laid for five, and Buck is a free man until somebody counts the plates.',[
@@ -65,11 +65,11 @@ cut('',[shot('ghost_town',[-26,6,30],'@beecham',4,`wd_jones: Mr. Clyde! There's 
    buck: Forty acres.
    beecham: I had forty acres. ...Good luck to you, Mr. Barrow. I mean it. Don't go visiting.`)]),jump('north'),
   label('decoy'),st('enter',{vehicle:'clyde_ford',objective:'Into the V8. Make it loud'}),
-  st('lose',{key:'beecham_chase',distance:200,heat:1,music:'chase',objective:'Draw him off across the grass, and then lose him',spawn:[who('beecham','Deputy Lon Beecham','deputy',R('ghost_town',-34,3),'lon_beecham',{behavior:'drive',faction:'police'}),parked('beecham_chase','ford_police','ghost_town',-30,{driver:'beecham'})],say:`bonnie: He's reading our number, Clyde! He's saying it out loud, I can see his MOUTH!
-   clyde: Let him. He isn't reading Buck's.`}),
+st('lose',{key:'beecham_chase',distance:200,remove:['beecham_car'],heat:1,music:'chase',objective:'Draw him off across the grass, and then lose him',spawn:[who('beecham','Deputy Lon Beecham','deputy',R('ghost_town',-34,3),'lon_beecham',{behavior:'drive',faction:'police'}),parked('beecham_chase','ford_police','ghost_town',-30,{driver:'beecham'})],say:`bonnie: He's reading our number, Clyde! He's saying it out loud, I can see his MOUTH!
+     clyde: Let him. He isn't reading Buck's.`}),
   st('escape',{heatBelow:1,objective:'Go round by the ranch and find the others on the north road'}),
   label('north'),
-    go('commerce_mine','Drive the convoy north to the Ozarks',{inVehicle:true,checkpoint:true,hour:17,say:`buck: Joplin! Beer's legal the seventh of April! I timed my pardon!
+  go('commerce_mine','Drive the convoy north to the Ozarks',{inVehicle:true,checkpoint:true,hour:17,say:`buck: Joplin! Beer's legal the seventh of April! I timed my pardon!
    blanche: He's told everyone that. He told the warden.`}),
   st('sneak',{at:R('joplin_hideout',30),inVehicle:true,detectors:['patrol'],objective:'Come into town quietly, past the patrolman at the depot',spawn:[ped('patrol','deputy',R('joplin_station',0,4),{name:'Patrolman',behavior:'guard',faction:'civilian'})],failIf:[{kills:1}]}),
   cut('',[shot('joplin_hideout',[-15,4,22],'joplin_hideout',6,`blanche: It has a proper kitchen. Buck, it has a window with a CURTAIN.
@@ -87,7 +87,7 @@ mission(C,'st_14_house_rules','House Rules','7 April 1933','st_13_full_pardon',{
    shot('@buck',[.8,1.5,1.7],'@buck',4,`buck: What if I want to put my feet on the guns and the guns on a chair?
     blanche: Then you'll want to sleep on the chair.`,{near:'joplin_hideout',fov:34})],
    {music:'town',spawn:[BUCK(I('joplin_hideout',2,1),{behavior:'sit'}),BLANCHE(I('joplin_hideout',-2,-1),{behavior:'work'}),WD(I('joplin_hideout',0,3),{behavior:'idle'}),who('ada','Ada Pruitt','woman_town',F('joplin_hideout',12,9),'ada_pruitt')]}),
-st('collect',{keys:['w1','w2','w3'],timeLimit:40,onFail:{flags:{st_shirts_counted:true}},objective:'Chore one: take the washing in. Mrs. Pruitt is coming down the outside stair, and she counts shirts',spawn:[thing('w1','bandana',B('joplin_hideout',-4,4),'Shirts'),thing('w2','bandana',B('joplin_hideout',0,5),'More shirts'),thing('w3','bandana',B('joplin_hideout',4,4),'A shirt with a hole in it')]}),
+  st('collect',{keys:['w1','w2','w3'],timeLimit:40,onFail:{flags:{st_shirts_counted:true}},objective:'Chore one: take the washing in. Mrs. Pruitt is coming down the outside stair, and she counts shirts',spawn:[thing('w1','bandana',B('joplin_hideout',-4,4),'Shirts'),thing('w2','bandana',B('joplin_hideout',0,5),'More shirts'),thing('w3','bandana',B('joplin_hideout',4,4),'A shirt with a hole in it')]}),
   ...branch([['st_shirts_counted',talk(`ada: That's a deal of shirts for a young couple. And that one's got a hole.
    bonnie: Moths, Mrs. Pruitt.
    ada: In a row?
@@ -95,14 +95,14 @@ st('collect',{keys:['w1','w2','w3'],timeLimit:40,onFail:{flags:{st_shirts_counte
    bonnie: I like a clear line, Mrs. Pruitt.
    ada: What do five men's shirts dry like, for a young couple?
    bonnie: ...He's very hard on his clothes.`,{with:'ada'})]),
-    pick('Mrs. Pruitt has lived alone nine years and notices things for pleasure.',[
+  pick('Mrs. Pruitt has lived alone nine years and notices things for pleasure.',[
    ['tea','Ask her up for coffee. Lonely people talk less when they are listened to','',{st_ada_friend:true},{sympathy:3}],
    ['short','Be polite and short, and carry the basket in','',{st_ada_cold:true}]]),
   go('joplin_saloon','Chore two: beer. Go down to the House of Lords and get in line',{hour:20.5,checkpoint:true,music:'speakeasy'}),
   talk(`ruby: Legal since midnight, and we were dry by breakfast! Here comes the truck, boys! Thirteen years, you can wait one more minute!
    stan: To President Roosevelt, and whoever drives the truck!
    ruby: Honey, you're the only lady in the line. That makes you first.`,{spawn:[who('ruby','Ruby Lamar','woman_town',I('joplin_saloon',0,-3),'ruby_lamar'),who('stan','Big Stan Kowalski','worker',I('joplin_saloon',3,1),'stan_kowalski'),thing('case1','moonshine',I('joplin_saloon',-2,-2),'Case of legal beer')]}),
-talk(`maddox: Orrin Maddox, ma'am. I'm the chief of police. I've arrested most of this line, one time and another, and tonight I'm buying.
+  talk(`maddox: Orrin Maddox, ma'am. I'm the chief of police. I've arrested most of this line, one time and another, and tonight I'm buying.
    bonnie: Why, Chief. I've never been bought a drink by the law.
    maddox: Nor has anybody else. Do you dance?`,{with:'maddox',spawn:[who('maddox','Chief Orrin Maddox','deputy',I('joplin_saloon',-3,2),'orrin_maddox',{faction:'civilian'})]}),
   pick('Clyde is by the door with his hat down. He has gone the colour of the foam.',[
@@ -119,7 +119,7 @@ talk(`maddox: Orrin Maddox, ma'am. I'm the chief of police. I've arrested most o
   label('stan'),st('minigame',{game:'arm_wrestle',opts:{opponent:'Big Stan',difficulty:3},objective:'Big Stan will carry the case to the car if you beat him. He has never met Bonnie Parker'}),
   label('case'),
   st('collect',{keys:['case1'],objective:'Take the beer'}),
-    go('joplin_hideout','Bring it home',{say:`bonnie: Mama, I would like it noted that I stood in a line and paid.`}),
+  go('joplin_hideout','Bring it home',{say:`bonnie: Mama, I would like it noted that I stood in a line and paid.`}),
   swap('clyde',{checkpoint:true}),
   use(I('joplin_hideout',-3,2),'Clean the BAR','Chore three: clean the new rifle. Mind the table',{hold:3,hour:23.9}),
   cut('',[shot('joplin_hideout',[-8,1.8,14],'joplin_hideout',2.5,'',{lookUp:4,fov:40}),
@@ -164,8 +164,8 @@ mission(C,'st_15_the_cigar','The Cigar','11 April 1933','st_14_house_rules',{
   go(B('joplin_jeweler',0,5),'Come round to the back door at noon',{hour:12.1,checkpoint:true}),
   st('sneak',{at:I('joplin_jeweler',-2,-1),detectors:['ring_clerk'],objective:'He is eating a sandwich in the next room. Do not let him hear you',failIf:[{kills:1}]}),
   st('minigame',{game:'safecrack',opts:{difficulty:2},objective:'Open the safe'}),jump('out'),
-label('front'),st('rob',{at:'joplin_jeweler',min:40,objective:'Take the rent. No more than frightens him',failIf:[{kills:1}],checkpoint:true,onDone:{places:{joplin_jeweler:{guarded:true}},opinions:{septimus_clore:-15}}}),
-    st('escape',{heatBelow:1,objective:'Lose whoever he telephoned'}),
+  label('front'),st('rob',{at:'joplin_jeweler',min:40,objective:'Take the rent. No more than frightens him',failIf:[{kills:1}],checkpoint:true,onDone:{places:{joplin_jeweler:{guarded:true}},opinions:{septimus_clore:-15}}}),
+  st('escape',{heatBelow:1,objective:'Lose whoever he telephoned'}),
   label('out'),
   go('joplin_quarry','Drive out to the quarry road for a picnic',{inVehicle:true,hour:15.5,checkpoint:true,music:'romance'}),
   cut('',[shot('joplin_quarry',[-14,2.4,20],'joplin_quarry',5,`wd_jones: It's got eight pictures in it, Miss Bonnie.
@@ -179,12 +179,24 @@ label('front'),st('rob',{at:'joplin_jeweler',min:40,objective:'Take the rent. No
    ['rose','One with the cigar, for Buck. Then one with a wild rose, for Mama','',{st_pose_rose:true},{sympathy:2}],
    ['laugh','Try to scowl. Fail. Try again','',{st_pose_laugh:true},{sympathy:1}]]),
   st('minigame',{game:'photo',opts:{subject:'bonnie',difficulty:1},objective:'Hold it... hold it...'}),
-  cut('',[shot('@bonnie',[-2,1.3,4],'@bonnie',4,`wd_jones: That's the one! You look like you'd eat a policeman!
+cut('',[shot('@bonnie',[-2,1.3,4],'@bonnie',4,`wd_jones: That's the one! You look like you'd eat a policeman!
     bonnie: Burn it. Mama'd die.`,{near:'joplin_quarry',fov:36}),
+   shot('joplin_quarry',[-30,10,38],'joplin_quarry',5,`blanche: That's a pretty whistle. Is it somebody's dinner?
+    buck: It's four o'clock, honey. ...Clyde. What does a quarry blow a whistle FOR?`,{lookUp:6,fov:40})],{music:'tension',spawn:[BUCK(F('joplin_quarry',-6,12)),BLANCHE(F('joplin_quarry',-8,12))]}),
+  st('collect',{keys:['the_camera','gun_bag','hamper'],timeLimit:35,checkpoint:true,music:'chase',objective:'They are blasting. You are having a picnic on it. Get the camera, the guns and the lunch, in whatever order you love them',onFail:{flags:{st_picnic_buried:true}},spawn:[{...thing('the_camera','camera_film',F('joplin_quarry',-3,10),'The camera'),quest:true},{...thing('gun_bag','satchel',F('joplin_quarry',12,16),'Bag of guns'),quest:true},{...thing('hamper','sandwich',F('joplin_quarry',-13,17),'Lunch'),quest:true}],say:`bonnie: The CAMERA!
+   clyde: The guns!
+   buck: The CHICKEN!`}),
+  st('enter',{vehicle:'photo_ford',objective:'Under something! In something! Behind something!',timeLimit:25}),
+  ...branch([['st_picnic_buried',talk(`wd_jones: I got the camera, Miss Bonnie.
+   blanche: There was a potato salad.
+   buck: There's still a potato salad. It's just got Missouri on it.`)]]),
+  cut('',[shot('joplin_quarry',[10,3,14],'joplin_quarry',4,`buck: Bud. You're white as a preacher's collar.
+    clyde: We all are. Look at us.
+    bonnie: We look like ghosts. Quick, quick, before it blows off!`,{fov:40}),
    shot('joplin_quarry',[-24,7,30],'joplin_quarry',6,`clyde: Last one. All of us. Set it on the fender and run.
-    blanche: I'm not in it. Somebody ought to be able to say she wasn't there.`,{to:[0,4,6]})],{grade:'newsreel'}),
+    blanche: I'm not in it. Somebody ought to be able to say she wasn't there.`,{to:[0,4,6]})],{flash:'gunburst',grade:'newsreel',music:'romance'}),
   use(R('joplin_quarry',6,3),'Set the timer and run','Take the last picture',{hold:1}),
-  talk(`bonnie: What'll we do with them?
+    talk(`bonnie: What'll we do with them?
    clyde: Send them to Mama. So she's got something of us laughing.
    blanche: I'll take the roll to the drugstore Friday.`)],
  rewards:{money:48,sympathy:1,fame:3,items:{cigar:1,camera_film:1},unlock:{flags:{st_photos_taken:true}}},medals:[{id:'polite',text:'A polite robbery: nobody hurt',test:'noKills'},{id:'unseen',text:'Never raise the alarm',test:'stealth'}],
@@ -229,12 +241,12 @@ mission(C,'st_16_thirteenth_of_april','The Thirteenth of April','13 April 1933',
    clyde: Two of them are dead, Buck.
    buck: Three weeks. I was a free man three weeks.
    blanche: The licence. The pardon. Our names, Buck. It's all on the dresser with our NAMES on.`),
-...branch([['st_plate_noted',talk(`bonnie: One of them said our number. Through the door. He said it like he'd had it a month.
+  ...branch([['st_plate_noted',talk(`bonnie: One of them said our number. Through the door. He said it like he'd had it a month.
    clyde: Beecham. At the ghost town. He wrote it in his little book.
    buck: Then it was my lunch that did it.`)],['st_danced_maddox',talk(`bonnie: A week or so, the chief said. When the paperwork's done. I thought he was making conversation.
    clyde: He told you that? When?
    bonnie: ...I was going to say. You played so nicely, and then we had the beer.`)]]),
-    jump('bible','st_saved_blanche_bag'),jump('fin'),
+  jump('bible','st_saved_blanche_bag'),jump('fin'),
   label('bible'),talk(`bonnie: Not all of it. Here. It's got a bullet through Leviticus.
    blanche: ...Well. Nobody reads Leviticus.`),
   label('fin'),
@@ -256,11 +268,11 @@ mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_apr
    shot('dallas_theatre',[5,3,11],'dallas_theatre',5,`Newsreel: From Joplin, Missouri! These snapshots show the love birds of crime at play! That's Clyde Barrow, killer! And his cigar-chewing consort!`,{lookUp:5}),
    shot('@bonnie',[.8,1.3,1.5],'@bonnie',4,`woman_row: Why, she's nothing but a little bit of a thing.
     man_row: So's a rattlesnake.`,{near:'dallas_theatre',fov:28})],{grade:'newsreel',music:'newsreel',spawn:[ped('woman_row','woman_town',I('dallas_theatre',3,2),{name:'Woman in the next row',behavior:'sit',essential:true}),ped('man_row','man_town',I('dallas_theatre',4,2),{name:'Her husband',behavior:'sit',essential:true})]}),
-st('sneak',{at:F('dallas_theatre',-14,14),detectors:['man_row','usher'],objective:'Somebody is staring. Leave before the lights come up',checkpoint:true,grade:'color',failIf:[{detected:true}],onFail:{flags:{st_seen_palace:true},heat:1},spawn:[ped('usher','worker',I('dallas_theatre',-3,5),{name:'Usher',behavior:'guard',essential:true})]}),
+  st('sneak',{at:F('dallas_theatre',-14,14),detectors:['man_row','usher'],objective:'Somebody is staring. Leave before the lights come up',checkpoint:true,grade:'color',failIf:[{detected:true}],onFail:{flags:{st_seen_palace:true},heat:1},spawn:[ped('usher','worker',I('dallas_theatre',-3,5),{name:'Usher',behavior:'guard',essential:true})]}),
   ...branch([['st_seen_palace',[talk(`woman_row: Harold. HAROLD. It's her. She was next to my HANDBAG.
    man_row: Don't point, Mildred!
    woman_row: ...She said excuse me.`),st('escape',{heatBelow:1,objective:'The whole back row is standing on its seats. Out, and round the block',music:'chase'})]]]),
-    go(B('dallas_paper',0,4),'Find the back stairs of the Dallas Dispatch'),
+  go(B('dallas_paper',0,4),'Find the back stairs of the Dallas Dispatch'),
   st('minigame',{game:'lockpick',opts:{difficulty:2},objective:'Pick the lock on the pressroom door'}),
   st('sneak',{at:I('dallas_paper',3,-3),detectors:['night_editor'],objective:'Get across the newsroom to the desk marked REEVES',spawn:[ped('night_editor','banker',I('dallas_paper',-3,1),{name:'Night editor',behavior:'wander',essential:true}),who('opal','Opal Reeves','woman_town',I('dallas_paper',4,-4),'opal_reeves'),thing('negs','camera_film',I('dallas_paper',4,-5),'Envelope of negatives')]}),
   cut('',[shot('@opal',[1,1.4,1.7],'@opal',4,`opal: If you're the cleaning lady you're early. If you're who I think you are, there's a chair.`,{near:'dallas_paper',fov:32}),
@@ -330,7 +342,7 @@ mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_dev
    purvis: ...I'd do my very best, Miss Parker.
    clyde: Do me a favour and don't rush.`),
   st('minigame',{game:'dice',opts:{stake:0,opponent:'Sophie Lane'},objective:'Sophie has dice in her purse. The undertaker is shocked'}),
-go(R('kilgore_field',-60),'A constable has stepped into the road with a lantern. Slow down. Everybody smile',{inVehicle:true,checkpoint:true,music:'tension',spawn:[ped('constable','deputy',R('kilgore_field',-56,3),{name:'Constable',faction:'civilian',behavior:'guard'})]}),
+  go(R('kilgore_field',-60),'A constable has stepped into the road with a lantern. Slow down. Everybody smile',{inVehicle:true,checkpoint:true,music:'tension',spawn:[ped('constable','deputy',R('kilgore_field',-56,3),{name:'Constable',faction:'civilian',behavior:'guard'})]}),
   pick('"That\'s a deal of people for one Ford," he says, and lifts the lantern. Clyde has a pistol under his hat.',[
    ['funeral','"It\'s a funeral party, Officer. Ask the undertaker."','funeral',{st_purvis_covered:true}],
    ['wedding','"They\'re getting married, and we\'re late. Kiss her, Dell!"','wedding',{st_sophie_kissed:true}],
@@ -339,16 +351,16 @@ go(R('kilgore_field',-60),'A constable has stepped into the road with a lantern.
    constable: Where's Aunt Clara?
    purvis: She's gone ahead.
    constable: I'm sorry for your loss. You buried my mother-in-law, Mr. Purvis. You did her beautifully. We didn't know her.
-   buck: (weeping) She was so YOUNG!`),jump('waved'),
+   buck: She was so YOUNG!`),jump('waved'),
   label('wedding'),talk(`sophie: Dell. The man's waiting.
    purvis: Sophie, not in front of- mmf.
    constable: ...All right. All right! That's plenty! Go on, before you need the preacher for something else.
-   sophie: (after a while) I've asked him to do that since Easter.`),jump('waved'),
+   sophie: I've asked him to do that since Easter.`),jump('waved'),
   label('gun'),st('hold_up',{key:'constable',objective:'Take his pistol and his lantern. Do not frighten the lady',failIf:[{dead:'constable'}]}),
   talk(`sophie: You needn't have done that. Dell was going to say something clever.
    purvis: I was. I very nearly had it.`),
   label('waved'),
-    pick('It is getting dark. Clyde has been quiet for ten miles.',[
+  pick('It is getting dark. Clyde has been quiet for ten miles.',[
    ['money','Let them out by a farmhouse with five dollars for the fare','kind',{st_undertaker_paid:true},{money:-5,sympathy:5}],
    ['walk','Let them out on a bridge in the rain','cold',{st_undertaker_walked:true},{sympathy:-2}]]),
   label('kind'),st('deliver',{ped:'purvis',at:R('kilgore_field',-20,3),objective:'Set them down where there is a lit window'}),

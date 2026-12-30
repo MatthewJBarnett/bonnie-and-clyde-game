@@ -1,0 +1,52 @@
+# Review: the 33 story missions
+Read, not played: nothing here has run in Unreal. Scores 1 to 5 are the mission as a whole; a 3 is "fine, and forgotten by Friday". Before and after 30 December 2026. **R** = structure rebuilt, **e** = one or two beats changed, **-** = left alone.
+
+| Mission | Before | After | Why, and what changed |
+|---|---|---|---|
+| st_01 Hot Chocolate R | 2 | 4 | Pouring coffee, a drive, a drive back. Now a timed lunch rush, a stolen pie in front of the sergeant, Bonnie's first chase (or first lie), and a car theft done backwards |
+| st_02 Borrowed Pistol R | 3 | 4 | Good smuggling, plain escape. Now the turnkey meets his own mistake at gunpoint, and the getaway drives in a circle back to the jail |
+| st_03 Two Toes Short R | 3 | 4 | Harassment was told in a scene. Now Teller cuts a rope on a truckload of glass, or is paid and nobody stops you |
+| st_04 A Pair of Mules R | 3 | 4 | The mules were a cart to keep up with. Now a chase at walking pace that stops to argue. Needs mules to be drawn |
+| st_05 Guitar Strings R | 3 | 5 | Waiting was already right, but asked nothing. Now your hand is near the horn, and the answer stays in the story |
+| st_06 Stringtown e | 4 | 4 | The three answers to the deputy are now things done, before the same end |
+| st_07 Peach Ice Cream e | 4 | 4 | Dust storm with the deputy counting posts is a peak. Late ice is now a joke, not a retry |
+| st_08 Twenty-Two R | 2 | 4 | Errands and a spa. The false name now has to be lived up to, and honesty gets your dress back; otherwise you leave in a bathrobe |
+| st_09 Cotton Rows e | 4 | 5 | Being seen with the water no longer restarts: it costs what it cost |
+| st_10 Red Beans - | 4 | 4 | Bottle, tail, supper. Warm; the man in the trees could threaten more |
+| st_11 The Boy Who Came - | 4 | 4 | The killing is watched, not played. That is right, and it is still a long scene |
+| st_12 Lamp in the Window e | 4 | 4 | Alley and porch now start two different fights |
+| st_13 A Full Pardon R | 2 | 4 | Race, talk, cards, drive. Now a deputy arrives at lunch and Buck must not be seen with Clyde: hide five plates, or be the decoy. Either may be how Joplin is found |
+| st_14 House Rules R | 3 | 4 | Chores. Now Bonnie dances with the chief of police while Clyde plays for his life |
+| st_15 The Cigar R | 3 | 4 | The photographs were a list of pickups. The quarry now blasts in the middle of the picnic, and the last picture is of ghosts |
+| st_16 Thirteenth of April e | 4 | 5 | The best action peak. It now knows what you did in March |
+| st_17 Developed e | 4 | 4 | Being spotted in the cinema is a scene, not a retry |
+| st_18 Mr. Purvis e | 4 | 5 | The constable was held up for nothing. Now the undertaker has to be an undertaker |
+| st_19 Bridge That Wasn't There - | 5 | 5 | Crash, carry, two policemen as pillows. Do not touch |
+| st_20 Burn Salve R | 3 | 4 | A fetch quest twice. Now a curtain, a patrolman dosed with castor oil, a clock, and a bed carried under fire |
+| st_21 Too Many Guns e | 4 | 4 | Greed now breaks the springs, and you throw the crates away under fire |
+| st_22 The Red Crown R | 4 | 5 | Bonnie's warning changed two lines. It now decides whether the siege finds you in your boots |
+| st_23 Dexfield Park - | 4 | 4 | Strong and sad. The dawn fight itself is ordinary |
+| st_24 Cumie's Birthday e | 4 | 4 | The sergeant's nine minutes are now nine minutes. Still a lot of standing in a field |
+| st_25 The Inner Tube - | 4 | 4 | Dogs, liver, a rider talking to fog. Its second half is long |
+| st_26 That Door R | 4 | 5 | It ended when the men reached the car. Now a voice is left behind and you go back for it: Henry, and the reason he counts on you in st_32 |
+| st_27 Shares R | 3 | 4 | A bank like any other. Now nickels on the marble, or four loud minutes; Raymond cannot rob quietly, and Mary knows where the telephone is |
+| st_28 The Quiet Man e | 4 | 4 | If Hamer notices you, he leaves the door open for you |
+| st_29 Easter Sunday e | 5 | 5 | One second, a rabbit. One line for the horn |
+| st_30 Tell the Public R | 3 | 4 | The drive out was empty. Now the shift stands in the lane with their hats off |
+| st_31 The Last Page R | 3 | 4 | The families were simply there. Now you can show the last clean car to seven police cars to get two mothers out, and Hamer hears of it. The field is as quiet as before |
+| st_32 House with a Porch e | 3 | 3 | Dread is good, the housekeeping is small prompts. The pair now sees Ivy pass twice and explains it away |
+| st_33 Sailes Road - | 5 | 5 | Little to do, on purpose |
+
+Before: three 2s, eleven 3s, sixteen 4s, three 5s. After: one 3, twenty-three 4s, nine 5s.
+
+## The arc
+- Each chapter has something to tell a friend: the mules; the dust storm; Joplin and the undertaker; the bridge and the Red Crown; the horn in the fog; Easter, then Sailes.
+- Rhythm works from chapter 3 on: each killing is followed by a mission where somebody has to live with it. Chapter 1 now starts with a day worth losing.
+- Causes now run further than one mission: pie to a warning, lunch to Joplin, clean boots to the siege, the voice in the fog to the smokehouse, the decoy to Hamer's notes.
+
+## Not good enough yet
+- `st_32` has the weakest play and carries the most story. It needs a real system: a house that visibly gets mended.
+- The best minutes still come before or after shooting. Defence stages (`st_16`, `st_20`, `st_23`, `st_24`, `st_26`) are one idea in different places, unless the maps make them differ.
+- Groups: many stages can be shared, but a few (`st_17`, the poems, `st_31` in the field) give four friends little to do.
+- People taken in by a good lie: `st_13`, `st_14`, `st_18` lie to the law in one chapter. They differ in who is in danger, but it is close.
+- Everything depends on `onFail`. Without it the missions work, but being late or seen is only a retry again.

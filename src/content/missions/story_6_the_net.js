@@ -27,8 +27,8 @@ mission(C,'st_30_mud','Tell the Public','6 April 1934','st_29_easter',{
    ['duck','Get in front of Bonnie','',{st_abbott_shielded:true}]]),
   cut('',[shot('commerce_mine',[-26,8,30],'commerce_mine',3,'',{lookUp:2}),
    shot('@boyle',[.8,1.4,1.5],'@boyle',4,`boyle: You've killed Cal. He was only- he raised a boy on his own. You've killed Cal.`,{near:'commerce_mine',fov:28})],{flash:'gunburst',music:'sorrow',place:[act('abbott',R('commerce_mine',-46,4),null,'die_back'),act('boyle',R('commerce_mine',-49,5),null,'hands_up')]}),
-st('enter',{vehicle:'mud_ford',objective:'The cable has pulled her free. Put the chief in the back, and go'}),
-  go(R('commerce_mine',45),'That is the mine whistle, and it is not noon. The whole shift has come up, and they are standing in the lane with their hats off',{inVehicle:true,radius:12,checkpoint:true,music:null,failIf:[{kills:1}],spawn:[ped('miner','worker',R('commerce_mine',50,3),{name:'Miner',count:6,spread:9,behavior:'idle',faction:'civilian'}),ped('foreman','worker',R('commerce_mine',47,1),{name:'Shift boss',behavior:'idle',faction:'civilian',essential:true})],say:`boyle: That's for Cal. He knew every one of their children by name.
+st('enter',{vehicle:'mud_ford',objective:'The cable has pulled her free. Put the chief in the back, and go',spawn:[ped('boyle','deputy',R('commerce_mine',-46,4),{name:'Chief Percy Boyle',faction:'civilian',essential:true,behavior:'follow'})]}),
+    go(R('commerce_mine',45),'That is the mine whistle, and it is not noon. The whole shift has come up, and they are standing in the lane with their hats off',{inVehicle:true,radius:12,checkpoint:true,music:null,failIf:[{kills:1}],spawn:[ped('miner','worker',R('commerce_mine',50,3),{name:'Miner',count:6,spread:9,behavior:'idle',faction:'civilian'}),ped('foreman','worker',R('commerce_mine',47,1),{name:'Shift boss',behavior:'idle',faction:'civilian',essential:true})],say:`boyle: That's for Cal. He knew every one of their children by name.
    henry_methvin: They're not moving, Mr. Barrow.
    bonnie: Slow, Clyde. Slower than that.`}),
   pick('The shift boss has laid his hand flat on the hood. He is looking through the glass at the chief, and then he is looking at you.',[
@@ -41,7 +41,7 @@ st('enter',{vehicle:'mud_ford',objective:'The cable has pulled her free. Put the
    foreman: Don't you sir me. ...Open up, boys. Let them by. Don't anybody look at them.`),jump('lane'),
   label('through'),st('race',{checkpoints:[R('commerce_mine',75),R('commerce_mine',110)],laps:1,rivals:[],inVehicle:true,timeLimit:45,objective:'Lunch pails, stones, lamps. Do not stop, and do not hit anybody',music:'chase',failIf:[{kills:1}],say:`boyle: You might have WAITED! They only wanted to stand there!`}),
   label('lane'),
-    st('escort',{key:'boyle',at:on('commerce_mine','drive_diner',.35),inVehicle:true,objective:'The chief is grazed and in shock. Put him in the back and go',checkpoint:true,failIf:[{dead:'boyle'},{vehicleDestroyed:'mud_ford'}],heat:3,music:'chase'}),
+  st('escort',{key:'boyle',at:on('commerce_mine','drive_diner',.35),inVehicle:true,objective:'The chief is grazed and in shock. Put him in the back and go',checkpoint:true,failIf:[{dead:'boyle'},{vehicleDestroyed:'mud_ford'}],heat:3,music:'chase'}),
   st('escape',{heatBelow:1,objective:'Fourteen hours of back roads. Lose them all'}),
   talk(`boyle: That's Mrs. Barrow, is it?
    bonnie: Miss Parker. Hold still, this'll sting.
@@ -92,7 +92,7 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
   talk(`clyde: Four on Emma's street. Three on ours. None on the river road.
    bonnie: That's kind of them. Leaving us one.
    clyde: That's what I don't like about it.`),
-pick('The river road is empty. Somebody has been careful to leave it empty. And the mothers are still behind their curtains, with a car on each end of the street.',[
+  pick('The river road is empty. Somebody has been careful to leave it empty. And the mothers are still behind their curtains, with a car on each end of the street.',[
    ['river','Take the river road. If he wanted you here, he would have you','river',{st_took_river:true}],
    ['long','Go the long way, by the cement works and the rows','rows',{st_took_long:true}],
    ['decoy','They know every car but this one. Drive it past Emma\'s gate, and lead them all away','decoy',{st_took_decoy:true}]]),
@@ -102,7 +102,7 @@ pick('The river road is empty. Somebody has been careful to leave it empty. And 
   st('lose',{key:'watch_car',distance:220,heat:3,music:'chase',objective:'All seven cars have pulled out after you. Take them well out of West Dallas, and then be somewhere else',failIf:[{vehicleDestroyed:'tan_ford'}],say:`clyde: Twenty-three hundred miles, and nobody ever asked her a question.
    bonnie: ASK HER!`}),
   st('escape',{heatBelow:1,objective:'Lose the last of them. Mama is on the road by now, doing fifteen miles an hour'}),jump('field'),
-    label('river'),go('hoover_camp','Follow the river road',{inVehicle:true,music:'tension'}),
+  label('river'),go('hoover_camp','Follow the river road',{inVehicle:true,music:'tension'}),
   talk(`bonnie: There's a gray car under the bridge.
    clyde: I see it.
    bonnie: There's nobody in it. ...There's a rabbit's lettuce on the hood, Clyde. He's left us lettuce.`),jump('field'),
@@ -117,10 +117,10 @@ pick('The river road is empty. Somebody has been careful to leave it empty. And 
    shot('sharecropper_row',[-20,4,28],'sharecropper_row',5,'',{to:[8,0,-6]}),
    shot('@emma',[1,1.4,1.8],'@emma',4,`emma: You've done your hair.
     bonnie: You've done yours.`,{near:'sharecropper_row',fov:32})],{music:'romance',spawn:[who('emma','Emma Parker','woman_town',F('sharecropper_row',4,14),'emma_parker'),who('cumie','Cumie Barrow','woman_town',F('sharecropper_row',-4,14),'cumie_barrow'),who('henry_b','Henry Barrow','farmer',F('sharecropper_row',-6,15),'henry_barrow'),ped('billie','woman_town',F('sharecropper_row',6,16),{name:'Billie Jean',essential:true}),prop('fire','campfire',F('sharecropper_row',0,16)),parked('fams','ford_model_a','sharecropper_row',14)],place:[act('bonnie',F('sharecropper_row',3,16),'emma','sit'),act('clyde',F('sharecropper_row',-3,16),'cumie','sit')]}),
-...branch([['st_took_decoy',talk(`cumie: Seven cars, and they went out of that street like it was burning. Henry drove us here the front way. He signalled at every corner.
+  ...branch([['st_took_decoy',talk(`cumie: Seven cars, and they went out of that street like it was burning. Henry drove us here the front way. He signalled at every corner.
    henry_b: It's the law.
    emma: I waved to the one with the puncture.`)]]),
-    ...branch([['st_farmer_fed',talk(`Tenant farmer: Evening, folks. Don't get up. I'm only going to stand down there by the road with my rabbit gun, and if anybody comes I'm going to be very stupid at them.
+  ...branch([['st_farmer_fed',talk(`Tenant farmer: Evening, folks. Don't get up. I'm only going to stand down there by the road with my rabbit gun, and if anybody comes I'm going to be very stupid at them.
    emma: Who's that?
    bonnie: We had him to supper once.`)]]),
   st('photograph',{key:'cumie',objective:'Take their picture. All of them. Get everyone in'}),
@@ -176,11 +176,11 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
     hamer: Everybody will know it was you, Mr. Methvin.`,{fov:34}),
    shot('@ivy_c',[.8,1.4,1.5],'@ivy_c',5,`ivy_c: He fixed my truck. This morning. He got down in the dirt in his good trousers.
     ivy_c: He's my boy, Sheriff. Henry's my BOY.`,{near:'gibsland_church',fov:28,to:[0,0,-.2]})],{grade:'noir',hour:0.5,teleport:'gibsland_church',music:'tension',spawn:[ped('hamer','hamer',F('gibsland_church',0,4),{name:'Frank Hamer',faction:'civilian',essential:true}),who('kern','Sheriff Amos Kern','deputy',F('gibsland_church',3,4),'amos_kern',{faction:'civilian'}),ped('ivy_c','farmer',F('gibsland_church',-2,5),{name:'Ivy Methvin',essential:true})]}),
-...branch([['st_took_decoy',talk(`kern: What'll they be driving?
+  ...branch([['st_took_decoy',talk(`kern: What'll they be driving?
    hamer: Tan Ford V8. Arkansas plates. They showed it to the whole of West Dallas, to get their mothers out from under a watch.
    kern: That was foolish.
    hamer: No. It wasn't foolish.`)]]),
-    swap('bonnie',{grade:'color',hour:10,checkpoint:true}),
+  swap('bonnie',{grade:'color',hour:10,checkpoint:true}),
   go('gibsland_cafe','Go into Gibsland for coffee and the papers',{limp:true,spawn:[who('rosa','Rosa Canfield','waitress',I('gibsland_cafe',0,-2),'rosa_canfield',{behavior:'work'}),who('odessa','Sister Odessa','woman_town',F('gibsland_cafe',6,5),'sister_odessa')]}),
   st('buy',{item:'coffee',count:2,at:'gibsland_cafe',objective:'Two coffees',say:`rosa: You're the lady from the Cole place. With the husband who tips.`}),
   use('@odessa','Sit by Sister Odessa','The old woman on the bench has patted the seat beside her',{hold:1}),

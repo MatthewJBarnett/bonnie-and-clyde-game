@@ -682,9 +682,9 @@ void ABCNPCCharacter::CommandBehavior(EBCAIBehavior InBehavior, AActor* Focus)
 
 void ABCNPCCharacter::SetCommandSoft()
 {
-	if (Brain)
+	if (UBCBrainComponent* Mine = GetBrain())
 	{
-		Brain->SetCommandSoft();
+		Mine->SetCommandSoft();
 	}
 }
 

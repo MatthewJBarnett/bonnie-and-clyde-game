@@ -6,6 +6,7 @@ missions and residents, exported by `node tools/export-data.mjs`. `docs/WORLD.md
 > **Swarm agents:** the jobs *economy and interaction, missions and cutscenes, residents and places, interface, environment and lighting, sound, townspeople* are being built by TEAM B. If your job is one of these and your instructions do not say you are in TEAM B, change nothing and finish at once with "covered by team B".
 
 ## Learned from real builds on 5.8.2 (keep to these)
+- Run `python3 tools/unreal-lint.py [module]` before you report: it checks most of this list.
 - Blueprint-visible properties cannot be `int8` or `uint16`: use `int32`, `uint8`, or leave the property out of Blueprint.
 - Qualify names from `BCInput` and other small namespaces (`BCInput::Move`): short names clash with engine ones.
 - Include `GameplayTagContainer.h` wherever `FGameplayTag` appears. Never rely on another header.

@@ -4,6 +4,7 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "BCCrewVoice.generated.h"
 
+class APawn;
 struct FBCEvent;
 
 /**

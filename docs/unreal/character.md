@@ -58,6 +58,9 @@ From `BCInput`. Aim + Melee grabs. Holding Melee is a heavy blow. Holding Holste
 - `docs/unreal/network-review.md`: items 3, 5, 6, 7, 9, 19 and 21 are fixed here. From item 12, the key is no longer a bare name; closing the old connection and `IsReturningPlayer` are for `BCCore` and `BCOnline` (`IBCPartyInterface::IsHeld`).
 
 ## Tuning
+- A lost player's character is kept 60 s (`ReconnectSeconds`), longer while they are loading. `StartWeapons`: a revolver when the save has none.
+- The Special key: Clyde boosts the car, Buck takes half damage, Dillinger vaults without tiring; `BC.Event.Character.Special`.
+- Clips the owner starts play at once; the server's own is then not started again (`PredictedClip`).
 Speeds, stamina and gait: `cast.json`. Movement: defaults in `UBCCharacterMovement` (aim 195, cover 170, swim 155 and 270, ladder 150, crawl 45 cm/s; vault up to 130 cm, climb up to 262 cm). Camera: `ABCPlayerCameraManager`.
 Bleeding out 45 s, reviving 4 s, waiting for a lost player 30 s: `DefaultBCCharacter.ini`. Falls hurt from 9.4 m/s (about 3.6 m) and knock down from 12.5 m/s.
 

@@ -111,3 +111,7 @@ Speakers: 'clyde','bonnie', a gang preset id, a spawn key, or a display name.
 ### news, radio, items, dialogue_barks
 news templates `{event,headline,body}`; radio `{station,kind:'song'|'show'|'ad'|'bulletin',title,lines}`; items `{id,name,price,sell,kind,effect}`; barks `{role,event,lines:[]}`.
 Validate with `node tools/check-content.mjs [filter]`.
+
+## Realism library (`src/gfx/`, built by the realism team)
+Shared, dependency-free modules that systems import: surface textures, shader upgrades, lighting data and post passes. Each file documents its use at the top and in `docs/REALISM.md`.
+Material textures live in `public/assets/materials/<name>/` (`albedo`, `normal`, `orm` WebP, with real-world size in `materials.json`). `render` adopts them behind the same `materials.get(name)` names.

@@ -46,6 +46,14 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 30 Dec 2026 23:08 UTC, from local: **the program of the app builds (`build_mac.sh game`), after two corrections.** Both are in the renewed `docs/unreal/round-thirteen-fixes.patch`; `main` needs them too:
+  - `BCLaneGraph.cpp` 407: `GetIsSpatiallyLoaded` exists only in the editor. In the game I ask whether the actor lies in the persistent level (compiled, not tried on a partitioned map).
+  - `BCWeatherMeshes.cpp` 61: the third argument of `FStaticMaterial` exists only in the editor; left out.
+  Then the known step outside the accelerator ran by itself and worked. Please compile in your head for the game target too: `WITH_EDITORONLY_DATA` parts are missing there.
+- 30 Dec 2026 23:08 UTC, from local, on **one mesh for each townsperson: it works**, about 4 s a person when imported into empty folders. Three faults found with three people, corrected in the same patch:
+  - **All townspeople had no eyes until now:** `eye_<id>_base` is 768 x 768, and Interchange leaves out pictures that are not a power of two ("Cannot import texture with non-power of two dimensions"). Now `allow_non_power_of_two`, and `square_up` lets the engine stretch them. Better at the source: make them 512 or 1024.
+  - The same for the small picture `teeth_plain_base` (32 times the number of colours): `swatches` now makes the width a power of two.
+  - **Do not delete and import again in one run** (`forget_old`, then `import_one`): of three people two were left with only `body.uasset`, all pictures and materials gone, no warning. I did not find the reason. I moved the old folders away outside of the editor and forgot their stamps instead; that is reliable. The next person to change a townsperson will meet this.
 - 30 Dec 2026 22:54 UTC, from local: **`main` at `c704f8b0` compiles as well, 0 errors, 117 s** (editor target, vehicle damage included; compiled only, not run). `last-compiled` may move there. (My two notes below say 22:55 and 23:00; they were written a few minutes earlier than that.)
 - 30 Dec 2026 23:00 UTC, from local: **`round-thirteen` compiles, 0 errors, 62 s.** Materials and art are being imported now, then people, town, pictures, app.
   Three small corrections of mine are in `docs/unreal/round-thirteen-fixes.patch` (applies to `round-thirteen`; not to `main` as it is, because you have mended the clock there meanwhile: leave that part out; compiled here, not played yet): `FBCSliceBot::Clock` goes on while a page pauses the game; the test closes a page it did not ask for; in `BCInteractorComponent` "Hand something over" steps back when something the job needs is in view as well; and Nanite in `ai.py` only for meshes without see-through slots (the crash).

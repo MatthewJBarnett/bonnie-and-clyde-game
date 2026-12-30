@@ -1,0 +1,961 @@
+[
+ {
+  "name": "ambulance",
+  "file": "vehicles/ambulance.glb",
+  "mask": "vehicles/ambulance_mask.png",
+  "size": [
+   1.875,
+   5.684,
+   2.05
+  ],
+  "tris": 327716,
+  "mb": 22.1,
+  "tags": [
+   "ambulance",
+   "service",
+   "car"
+  ],
+  "nodes": [
+   "body",
+   "door_fl",
+   "door_fr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rl",
+   "glass_rr",
+   "glass_trunk_l",
+   "glass_trunk_r",
+   "hood",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk_l",
+   "trunk_r",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.4,
+    2.66,
+    0.36
+   ],
+   "seat_0": [
+    0.32,
+    0.08,
+    0.92
+   ],
+   "seat_1": [
+    -0.32,
+    0.08,
+    0.92
+   ],
+   "stretcher": [
+    0.26,
+    1.5,
+    0.92
+   ],
+   "seat_2": [
+    -0.46,
+    1.6,
+    0.99
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_fr": [
+    -0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_rl": [
+    0.73,
+    1.62,
+    0.39
+   ],
+   "wheel_rr": [
+    -0.73,
+    1.62,
+    0.39
+   ]
+  },
+  "build": "tools/blender.sh assets-src/vehicles/trucks.py ambulance final",
+  "notes": "Hospital car with red lamp, siren, stretcher and bench. trunk_l and trunk_r open sideways."
+ },
+ {
+  "name": "bank_car",
+  "file": "vehicles/bank_car.glb",
+  "mask": "vehicles/bank_car_mask.png",
+  "size": [
+   1.944,
+   5.167,
+   2.23
+  ],
+  "tris": 354810,
+  "mb": 21.2,
+  "tags": [
+   "truck",
+   "bank",
+   "armoured"
+  ],
+  "nodes": [
+   "body",
+   "door_fl",
+   "door_fr",
+   "glass_door_l",
+   "glass_door_r",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "hood",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk",
+   "wheel_fl",
+   "wheel_rl",
+   "wheel_fr",
+   "wheel_rr"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.37,
+    0.44
+   ],
+   "seat_0": [
+    0.3,
+    -0.1,
+    1.02
+   ],
+   "seat_1": [
+    -0.3,
+    -0.1,
+    1.02
+   ],
+   "seat_2": [
+    0.72,
+    1.3,
+    0.95
+   ],
+   "seat_3": [
+    -0.72,
+    1.3,
+    0.95
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "build": "tools/blender.sh assets-src/vehicles/trucks.py bank_car final",
+  "notes": "Riveted plate body, ports with covers, thick glass. trunk = vault door (target for dynamite or keys)."
+ },
+ {
+  "name": "bus",
+  "file": "vehicles/bus.glb",
+  "mask": "vehicles/bus_mask.png",
+  "size": [
+   2.29,
+   8.129,
+   3.02
+  ],
+  "tris": 349806,
+  "mb": 26.2,
+  "tags": [
+   "bus",
+   "passenger"
+  ],
+  "nodes": [
+   "body",
+   "door_fl",
+   "door_fr",
+   "glass_door_l",
+   "glass_door_r",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "wheel_fl",
+   "wheel_rl",
+   "wheel_fr",
+   "wheel_rr"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    4.32,
+    0.44
+   ],
+   "seat_0": [
+    0.32,
+    -0.04,
+    1.1
+   ],
+   "seat_1": [
+    -0.6,
+    0.95,
+    1.22
+   ],
+   "seat_2": [
+    0.6,
+    1.0,
+    1.24
+   ],
+   "seat_3": [
+    -0.6,
+    1.0,
+    1.24
+   ],
+   "seat_4": [
+    0.6,
+    1.66,
+    1.24
+   ],
+   "seat_5": [
+    -0.6,
+    1.66,
+    1.24
+   ],
+   "seat_6": [
+    0.6,
+    2.32,
+    1.24
+   ],
+   "seat_7": [
+    -0.6,
+    2.32,
+    1.24
+   ],
+   "seat_8": [
+    0.6,
+    2.98,
+    1.24
+   ],
+   "seat_9": [
+    -0.6,
+    2.98,
+    1.24
+   ],
+   "seat_10": [
+    0.6,
+    3.64,
+    1.24
+   ],
+   "seat_11": [
+    -0.6,
+    3.64,
+    1.24
+   ],
+   "seat_12": [
+    0.6,
+    4.3,
+    1.24
+   ],
+   "seat_13": [
+    -0.6,
+    4.3,
+    1.24
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.82,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.86,
+    3.55,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.82,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.86,
+    3.55,
+    0.42
+   ]
+  },
+  "build": "tools/blender.sh assets-src/vehicles/trucks.py bus final",
+  "notes": "Parlour coach, 14 passenger seats, roof rack with luggage. Entry door front right."
+ },
+ {
+  "name": "hearse",
+  "file": "vehicles/hearse.glb",
+  "mask": "vehicles/hearse_mask.png",
+  "size": [
+   1.874,
+   5.704,
+   1.939
+  ],
+  "tris": 565828,
+  "mb": 32.5,
+  "tags": [
+   "hearse",
+   "funeral",
+   "car"
+  ],
+  "nodes": [
+   "body",
+   "door_fl",
+   "door_fr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_trunk_l",
+   "glass_trunk_r",
+   "hood",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk_l",
+   "trunk_r",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.4,
+    2.66,
+    0.36
+   ],
+   "seat_0": [
+    0.32,
+    0.08,
+    0.92
+   ],
+   "seat_1": [
+    -0.32,
+    0.08,
+    0.92
+   ],
+   "casket": [
+    0.0,
+    1.5,
+    0.9
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_fr": [
+    -0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_rl": [
+    0.73,
+    1.62,
+    0.39
+   ],
+   "wheel_rr": [
+    -0.73,
+    1.62,
+    0.39
+   ]
+  },
+  "build": "tools/blender.sh assets-src/vehicles/trucks.py hearse final",
+  "notes": "Carved-panel hearse, casket on rollers inside. trunk_l and trunk_r open sideways."
+ },
+ {
+  "name": "motorcycle",
+  "file": "vehicles/motorcycle.glb",
+  "mask": "vehicles/motorcycle_mask.png",
+  "size": [
+   0.879,
+   2.317,
+   1.06
+  ],
+  "tris": 273964,
+  "mb": 23.4,
+  "tags": [
+   "motorcycle"
+  ],
+  "nodes": [
+   "body",
+   "fork",
+   "lamp_l",
+   "plate",
+   "tail_l",
+   "wheel_f",
+   "wheel_r"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.114,
+    1.09,
+    0.19
+   ],
+   "seat_0": [
+    0.0,
+    0.28,
+    0.79
+   ]
+  },
+  "wheels": {
+   "wheel_f": [
+    0.0,
+    -0.785,
+    0.335
+   ],
+   "wheel_r": [
+    0.0,
+    0.765,
+    0.335
+   ]
+  },
+  "build": "tools/blender.sh assets-src/vehicles/trucks.py motorcycle final",
+  "notes": "Flathead 45 degree twin. Steering turns the fork node (wheel_f, lamp_l are its children)."
+ },
+ {
+  "name": "motorcycle_police",
+  "file": "vehicles/motorcycle_police.glb",
+  "mask": "vehicles/motorcycle_police_mask.png",
+  "size": [
+   0.879,
+   2.317,
+   1.425
+  ],
+  "tris": 280368,
+  "mb": 23.7,
+  "tags": [
+   "motorcycle",
+   "police"
+  ],
+  "nodes": [
+   "body",
+   "fork",
+   "glass_front",
+   "lamp_l",
+   "plate",
+   "tail_l",
+   "wheel_f",
+   "wheel_r"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.114,
+    1.09,
+    0.19
+   ],
+   "seat_0": [
+    0.0,
+    0.28,
+    0.79
+   ]
+  },
+  "wheels": {
+   "wheel_f": [
+    0.0,
+    -0.785,
+    0.335
+   ],
+   "wheel_r": [
+    0.0,
+    0.765,
+    0.335
+   ]
+  },
+  "build": "tools/blender.sh assets-src/vehicles/trucks.py motorcycle_police final",
+  "notes": "Flathead 45 degree twin. Steering turns the fork node (wheel_f, lamp_l are its children). Siren, pursuit lamps, windscreen and radio."
+ },
+ {
+  "name": "tractor",
+  "file": "vehicles/tractor.glb",
+  "mask": "vehicles/tractor_mask.png",
+  "size": [
+   1.654,
+   3.057,
+   1.92
+  ],
+  "tris": 145242,
+  "mb": 17.7,
+  "tags": [
+   "tractor",
+   "farm"
+  ],
+  "nodes": [
+   "body",
+   "steering_wheel",
+   "wheel_fl",
+   "wheel_rl",
+   "wheel_fr",
+   "wheel_rr"
+  ],
+  "sockets": {
+   "exhaust": [
+    0.205,
+    -0.34,
+    1.87
+   ],
+   "seat_0": [
+    0.0,
+    1.1,
+    1.1
+   ],
+   "hitch": [
+    0.0,
+    1.52,
+    0.47
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.52,
+    -1.02,
+    0.36
+   ],
+   "wheel_rl": [
+    0.66,
+    0.92,
+    0.72
+   ],
+   "wheel_fr": [
+    -0.52,
+    -1.02,
+    0.36
+   ],
+   "wheel_rr": [
+    -0.66,
+    0.92,
+    0.72
+   ]
+  },
+  "build": "tools/blender.sh assets-src/vehicles/trucks.py tractor final",
+  "notes": "Standard-tread kerosene tractor on steel. hitch = drawbar pin."
+ },
+ {
+  "name": "truck_flatbed",
+  "file": "vehicles/truck_flatbed.glb",
+  "mask": "vehicles/truck_flatbed_mask.png",
+  "size": [
+   2.185,
+   5.135,
+   1.978
+  ],
+  "tris": 405574,
+  "mb": 37.9,
+  "tags": [
+   "truck",
+   "farm"
+  ],
+  "nodes": [
+   "body",
+   "door_fl",
+   "door_fr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk",
+   "wheel_fl",
+   "wheel_rl",
+   "wheel_fr",
+   "wheel_rr"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.5,
+    0.44
+   ],
+   "seat_0": [
+    0.34,
+    -0.18,
+    1.02
+   ],
+   "seat_1": [
+    -0.34,
+    -0.18,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "build": "tools/blender.sh assets-src/vehicles/trucks.py truck_flatbed final",
+  "notes": "Stake bed with hay, feed sacks and a milk can. trunk = rear gate, hinged at the deck."
+ },
+ {
+  "name": "truck_mail",
+  "file": "vehicles/truck_mail.glb",
+  "mask": "vehicles/truck_mail_mask.png",
+  "size": [
+   1.924,
+   5.127,
+   2.278
+  ],
+  "tris": 299438,
+  "mb": 23.9,
+  "tags": [
+   "truck",
+   "mail",
+   "service"
+  ],
+  "nodes": [
+   "body",
+   "door_fl",
+   "door_fr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_trunk_l",
+   "glass_trunk_r",
+   "hood",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk_l",
+   "trunk_r",
+   "wheel_fl",
+   "wheel_rl",
+   "wheel_fr",
+   "wheel_rr"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.34,
+    0.44
+   ],
+   "seat_0": [
+    0.3,
+    -0.12,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "build": "tools/blender.sh assets-src/vehicles/trucks.py truck_mail final",
+  "notes": "Government mail van: olive panel body, sacks inside. trunk_l and trunk_r open sideways."
+ },
+ {
+  "name": "truck_moonshine",
+  "file": "vehicles/truck_moonshine.glb",
+  "mask": "vehicles/truck_moonshine_mask.png",
+  "size": [
+   2.086,
+   5.159,
+   2.02
+  ],
+  "tris": 489468,
+  "mb": 33.4,
+  "tags": [
+   "truck",
+   "moonshine",
+   "runner"
+  ],
+  "nodes": [
+   "body",
+   "door_fl",
+   "door_fr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk",
+   "wheel_fl",
+   "wheel_rl",
+   "wheel_fr",
+   "wheel_rr"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.5,
+    0.44
+   ],
+   "seat_0": [
+    0.34,
+    -0.18,
+    1.02
+   ],
+   "seat_1": [
+    -0.34,
+    -0.18,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "build": "tools/blender.sh assets-src/vehicles/trucks.py truck_moonshine final",
+  "notes": "Tarpaulin over bows hides barrels, fruit jars and jugs. Extra rear leaves for the load. trunk = tailboard."
+ },
+ {
+  "name": "truck_oil",
+  "file": "vehicles/truck_oil.glb",
+  "mask": "vehicles/truck_oil_mask.png",
+  "size": [
+   1.975,
+   5.479,
+   2.072
+  ],
+  "tris": 304210,
+  "mb": 23.2,
+  "tags": [
+   "truck",
+   "oil",
+   "explosive"
+  ],
+  "nodes": [
+   "body",
+   "door_fl",
+   "door_fr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk",
+   "wheel_fl",
+   "wheel_rl",
+   "wheel_fr",
+   "wheel_rr"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.5,
+    0.44
+   ],
+   "seat_0": [
+    0.34,
+    -0.18,
+    1.02
+   ],
+   "seat_1": [
+    -0.34,
+    -0.18,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "build": "tools/blender.sh assets-src/vehicles/trucks.py truck_oil final",
+  "notes": "Three-compartment petrol tanker; trunk = drop door of the faucet box."
+ },
+ {
+  "name": "wagon",
+  "file": "vehicles/wagon.glb",
+  "mask": "vehicles/wagon_mask.png",
+  "size": [
+   1.939,
+   6.061,
+   2.04
+  ],
+  "tris": 107940,
+  "mb": 25.6,
+  "tags": [
+   "wagon",
+   "horse",
+   "farm"
+  ],
+  "nodes": [
+   "body",
+   "tongue",
+   "trunk",
+   "wheel_fl",
+   "wheel_rl",
+   "wheel_fr",
+   "wheel_rr"
+  ],
+  "sockets": {
+   "seat_0": [
+    0.24,
+    -1.05,
+    1.795
+   ],
+   "seat_1": [
+    -0.24,
+    -1.05,
+    1.795
+   ],
+   "hitch_l": [
+    0.56,
+    -2.0,
+    0.7
+   ],
+   "hitch_r": [
+    -0.56,
+    -2.0,
+    0.7
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rl": [
+    0.76,
+    0.98,
+    0.66
+   ],
+   "wheel_fr": [
+    -0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rr": [
+    -0.76,
+    0.98,
+    0.66
+   ]
+  },
+  "build": "tools/blender.sh assets-src/vehicles/trucks.py wagon final",
+  "notes": "Two-horse farm wagon; tongue node swings, hitch_l / hitch_r mark the singletrees. trunk = tailboard."
+ }
+]

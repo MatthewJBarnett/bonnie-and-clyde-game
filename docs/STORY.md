@@ -4,7 +4,7 @@ Solo: the player moves between Clyde and Bonnie. In co-op any player can meet a 
 
 ## What it is about
 Two funny, vain, frightened young people who are kind to individuals and deadly to strangers. The game never cheers a killing. Every death has a name, a job and somebody at home, and the
-paper prints it. The player cannot prevent the killings history fixed, but chooses what the couple do around them, and those choices are remembered. Nothing the player does "wins".
+paper prints it. The player cannot prevent the killings history fixed, but chooses what the couple do around them, and those choices are remembered. Nothing the player does "wins". There is one hidden ending in which they live (Matthew, 30 December 2026): very hard to reach, and it costs them nearly everything. Conditions: `docs/STORY_SECRET.md`, spoilers.
 Victims, kidnapped officers and bystanders have invented names. The gang, their families and Frank Hamer keep theirs. All poems, letters and dialogue are original, except a few very short remarks on record ("I hated to bust the cap on a woman").
 
 | Voice | How they talk |

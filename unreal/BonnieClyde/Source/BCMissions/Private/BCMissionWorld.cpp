@@ -83,6 +83,20 @@ namespace
 	}
 }
 
+int32 BCMissionWorld::CountPlayers(const UWorld* World)
+{
+	const AGameStateBase* State = World ? World->GetGameState() : nullptr;
+	int32 Count = 0;
+	if (State)
+	{
+		for (const APlayerState* Player : State->PlayerArray)
+		{
+			Count += Player && !Player->IsInactive() && PersonOf(Player) ? 1 : 0;
+		}
+	}
+	return Count;
+}
+
 APawn* BCMissionWorld::PersonOf(const APlayerState* Player)
 {
 	if (!Player)

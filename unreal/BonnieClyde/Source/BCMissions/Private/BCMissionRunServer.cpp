@@ -75,7 +75,8 @@ void ABCMissionRun::Begin(UBCMissionsComponent* InOwner, const FBCMissionDef& In
 			Members.AddUnique(Player);
 		}
 	}
-	bOwnsWorld = !Def->bEncounter && Owning->ClaimWorld(this);
+	// Two of six playing something does not move the sun for the other four.
+	bOwnsWorld = !Def->bEncounter && Members.Num() >= BCMissionWorld::CountPlayers(GetWorld()) && Owning->ClaimWorld(this);
 	bBegun = true;
 	PhaseSince = GetWorld()->GetTimeSeconds();
 	Music = NAME_None;
@@ -417,7 +418,21 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 	{
 		if (!IsValid(Members[Index]) || Members[Index]->IsInactive())
 		{
+			// Whoever loses the line has no character any more when we hear of it.
+			const FName Who = CastOf.FindRef(Members[Index]);
+			if (!Who.IsNone())
+			{
+				LostMembers.Add(Who);
+			}
 			Members.RemoveAt(Index);
+		}
+	}
+	for (APlayerState* Player : Members)
+	{
+		const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
+		if (Member && !Member->CastId.IsNone())
+		{
+			CastOf.Add(Player, Member->CastId);
 		}
 	}
 	if (!Def->Setup.Limp.IsEmpty() && Limping.IsEmpty() && Phase == EBCRunPhase::Playing)
@@ -1054,6 +1069,12 @@ void ABCMissionRun::Restore()
 			Saved.OwnCar = *Same;
 			continue;
 		}
+		if (!Old)
+		{
+			// Sold, hidden in a garage or gone: it does not come back while the money stays.
+			Saved.OwnCar.Reset();
+			continue;
+		}
 		if (const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Old))
 		{
 			bool bTaken = false;
@@ -1299,9 +1320,12 @@ void ABCMissionRun::RemoveMember(APlayerState* Player)
 	{
 		return;
 	}
-	if (const ABCPlayerState* Member = Cast<ABCPlayerState>(Player))
+	const ABCPlayerState* Gone = Cast<ABCPlayerState>(Player);
+	const FName Who = Gone && !Gone->CastId.IsNone() ? Gone->CastId : CastOf.FindRef(Player);
+	if (!Who.IsNone())
 	{
-		LostMembers.Add(Member->CastId);
+		LostMembers.Add(Who);
+		ReturnWeapons(Who);
 	}
 	if (APawn* Person = BCMissionWorld::PersonOf(Player))
 	{
@@ -1421,6 +1445,15 @@ void ABCMissionRun::TeleportMembers(const FBCPlaceDef& Place)
 
 	TArray<APawn*> People;
 	GetPeople(People, false);
+	if (const IBCLawInterface* Law = IBCLawInterface::Get(this))
+	{
+		// Out of a cell the law would call it a jailbreak. They follow when they are free.
+		People.RemoveAll([Law](const APawn* Person)
+		{
+			const APlayerState* Player = BCMissionWorld::PlayerOf(Person);
+			return Player && Law->GetCustody(Player) != EBCCustody::Free;
+		});
+	}
 	TArray<APawn*> Partners;
 	BCMissionWorld::GetPartners(GetWorld(), Partners);
 	for (APawn* Partner : Partners)
@@ -1545,28 +1578,40 @@ void ABCMissionRun::SetDisarmed(bool bOn)
 			}
 			Combatant->SetLoadout(TArray<FBCLoadoutEntry>(), NAME_None);
 		}
-		else if (const TArray<FBCLoadoutEntry>* Taken = TakenWeapons.Find(Player->CastId))
+	}
+	if (!bOn)
+	{
+		ReturnWeapons();
+	}
+}
+
+void ABCMissionRun::GetTakenWeapons(TArray<FBCOwedWeapons>& Out) const
+{
+	for (const TPair<FName, TArray<FBCLoadoutEntry>>& Pair : TakenWeapons)
+	{
+		FBCOwedWeapons& Owed = Out.AddDefaulted_GetRef();
+		Owed.CastId = Pair.Key;
+		Owed.Loadout = Pair.Value;
+		Owed.Equipped = TakenEquipped.FindRef(Pair.Key);
+	}
+}
+
+void ABCMissionRun::ReturnWeapons(FName Only)
+{
+	for (auto It = TakenWeapons.CreateIterator(); It; ++It)
+	{
+		if (!Only.IsNone() && It.Key() != Only)
 		{
-			// What they found meanwhile stays with them.
-			TArray<FBCLoadoutEntry> Loadout = *Taken;
-			TArray<FBCLoadoutEntry> Found;
-			Combatant->GetLoadout(Found);
-			for (const FBCLoadoutEntry& Entry : Found)
-			{
-				FBCLoadoutEntry* Same = Loadout.FindByPredicate([&Entry](const FBCLoadoutEntry& Item) { return Item.Weapon == Entry.Weapon; });
-				if (Same)
-				{
-					Same->Reserve += Entry.Clip + Entry.Reserve;
-				}
-				else
-				{
-					Loadout.Add(Entry);
-				}
-			}
-			Combatant->SetLoadout(Loadout, TakenEquipped.FindRef(Player->CastId));
-			TakenWeapons.Remove(Player->CastId);
-			TakenEquipped.Remove(Player->CastId);
+			continue;
 		}
+		// Also for somebody whose line dropped: the body gets them, or whoever plays this person next.
+		FBCOwedWeapons Owed;
+		Owed.CastId = It.Key();
+		Owed.Loadout = It.Value();
+		Owed.Equipped = TakenEquipped.FindRef(It.Key());
+		TakenEquipped.Remove(It.Key());
+		It.RemoveCurrent();
+		Owning->OweWeapons(Owed);
 	}
 }
 

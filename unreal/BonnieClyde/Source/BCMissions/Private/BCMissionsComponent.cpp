@@ -22,6 +22,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Net/UnrealNetwork.h"
@@ -338,6 +339,12 @@ bool UBCMissionsComponent::StartMission(FName MissionId, APlayerState* By)
 		{
 			continue;
 		}
+		// Nobody is pulled out of a chase, a cell or their own blood. They are invited, and can follow.
+		const IBCLawInterface* Law = IBCLawInterface::Get(this);
+		if (!BCMissionWorld::IsAble(Friend) || BCMissionWorld::HeatOf(Player) >= 1.f || (Law && Law->GetCustody(Player) != EBCCustody::Free))
+		{
+			continue;
+		}
 		// The story belongs to everybody; other work to those who are there.
 		if (Def->bStory || FVector::Dist(Friend->GetActorLocation(), Person->GetActorLocation()) < UBCMissionSettings::Get().StartRadius * 100.0)
 		{
@@ -411,6 +418,57 @@ void UBCMissionsComponent::OnRunOver(ABCMissionRun* Run, bool bPassed)
 		}
 	}
 	UpdateOffers();
+}
+
+void UBCMissionsComponent::OweWeapons(const FBCOwedWeapons& Weapons)
+{
+	OwedWeapons.Add(Weapons);
+	PayWeapons();
+}
+
+void UBCMissionsComponent::PayWeapons()
+{
+	for (int32 Index = OwedWeapons.Num() - 1; Index >= 0; --Index)
+	{
+		const FBCOwedWeapons& Owed = OwedWeapons[Index];
+		IBCCombatantInterface* Combatant = nullptr;
+		for (TActorIterator<APawn> It(GetWorld()); It && !Combatant; ++It)
+		{
+			const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(*It);
+			if (!Person || !Person->IsPlayerSide() || Person->GetCastId() != Owed.CastId)
+			{
+				continue;
+			}
+			const APlayerState* Player = BCMissionWorld::PlayerOf(*It);
+			const ABCMissionRun* Run = Player ? FindRunOf(Player) : nullptr;
+			if (!Run || !Run->IsDisarmed())
+			{
+				Combatant = IBCCombatantInterface::Get(*It);
+			}
+		}
+		if (!Combatant)
+		{
+			continue;
+		}
+		// What they found meanwhile stays with them.
+		TArray<FBCLoadoutEntry> Loadout = Owed.Loadout;
+		TArray<FBCLoadoutEntry> Extra;
+		Combatant->GetLoadout(Extra);
+		for (const FBCLoadoutEntry& Entry : Extra)
+		{
+			FBCLoadoutEntry* Same = Loadout.FindByPredicate([&Entry](const FBCLoadoutEntry& Item) { return Item.Weapon == Entry.Weapon; });
+			if (Same)
+			{
+				Same->Reserve += Entry.Clip + Entry.Reserve;
+			}
+			else
+			{
+				Loadout.Add(Entry);
+			}
+		}
+		Combatant->SetLoadout(Loadout, Owed.Equipped);
+		OwedWeapons.RemoveAt(Index);
+	}
 }
 
 // ---------------------------------------------------------------- what missions change
@@ -616,7 +674,9 @@ void UBCMissionsComponent::ServerSecond()
 	UpdateOffers();
 	UpdateGivers();
 	UpdateChapter();
-	if (EncounterBlocks.IsEmpty() && Next.Id.IsNone())
+	PayWeapons();
+	// A crew that is spread out goes on living while a chapter waits; a mission takes over from an encounter anyway.
+	if (EncounterBlocks.IsEmpty() && (Next.Id.IsNone() || BCMissionWorld::CountPlayers(GetWorld()) > 1))
 	{
 		Encounters->Update();
 	}
@@ -677,26 +737,30 @@ void UBCMissionsComponent::UpdateCrews()
 		}
 	}
 
-	if (Resuming.IsValid() && State->PlayerArray.Num() > 0)
+	for (int32 Index = Resuming.Num() - 1; Index >= 0; --Index)
 	{
-		const FBCMissionDef* Def = GetLibrary().Find(ResumingId);
+		const FBCMissionDef* Def = GetLibrary().Find(Resuming[Index].Id);
+		const double Waited = GetWorld()->GetTimeSeconds() - Resuming[Index].Since;
+		// The crew it belongs to. If none of them comes back the story goes on with whoever is here, and other work is dropped.
+		const bool bAnybody = Resuming[Index].Crew.IsEmpty() || Waited > 90.0;
 		TArray<APlayerState*> Crew;
 		for (APlayerState* Player : State->PlayerArray)
 		{
 			const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
-			if (Member && !Member->IsInactive() && BCMissionWorld::PersonOf(Player) && (ResumingCrew.IsEmpty() || ResumingCrew.Contains(Member->CastId)))
+			if (Member && !Member->IsInactive() && BCMissionWorld::PersonOf(Player) && (bAnybody || Resuming[Index].Crew.Contains(Member->CastId)))
 			{
 				Crew.Add(Player);
 			}
 		}
-		if (Crew.Num() > 0 || !Def)
+		if (!Def || (Waited > 90.0 && !Def->bStory))
 		{
-			const TSharedPtr<FBCMissionCheckpoint> Saved = Resuming;
-			Resuming.Reset();
-			if (Def)
-			{
-				StartRun(*Def, Crew[0], Crew, BCMissionWorld::PersonOf(Crew[0])->GetActorLocation(), Saved.Get());
-			}
+			Resuming.RemoveAt(Index);
+		}
+		else if (Crew.Num() > 0)
+		{
+			const TSharedPtr<FBCMissionCheckpoint> Saved = Resuming[Index].Point;
+			Resuming.RemoveAt(Index);
+			StartRun(*Def, Crew[0], Crew, BCMissionWorld::PersonOf(Crew[0])->GetActorLocation(), Saved.Get());
 		}
 	}
 }
@@ -1061,7 +1125,9 @@ void UBCMissionsComponent::UpdateChapter()
 	const double Now = GetWorld()->GetTimeSeconds();
 	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
 	APlayerState* First = nullptr;
-	bool bCalm = !Resuming.IsValid();
+	int32 Present = 0;
+	int32 Calm = 0;
+	bool bStoryRuns = false;
 	for (APlayerState* Player : State->PlayerArray)
 	{
 		const APawn* Person = Player && !Player->IsInactive() ? BCMissionWorld::PersonOf(Player) : nullptr;
@@ -1069,9 +1135,18 @@ void UBCMissionsComponent::UpdateChapter()
 		{
 			continue;
 		}
-		First = First ? First : Player;
-		bCalm &= BCMissionWorld::IsAble(Person) && BCMissionWorld::HeatOf(Player) < 1.f && !FindRunOf(Player);
+		++Present;
+		const ABCMissionRun* Run = FindRunOf(Player);
+		const FBCMissionDef* RunDef = Run ? Run->GetDef() : nullptr;
+		bStoryRuns |= RunDef && RunDef->bStory;
+		if (BCMissionWorld::IsAble(Person) && BCMissionWorld::HeatOf(Player) < 1.f && !Run)
+		{
+			++Calm;
+			First = First ? First : Player;
+		}
 	}
+	// Half of them is enough: with six people in six places somebody is always in trouble.
+	const bool bCalm = Resuming.IsEmpty() && !bStoryRuns && Calm > 0 && Calm * 2 >= Present;
 
 	if (!Next.Id.IsNone())
 	{
@@ -1124,6 +1199,7 @@ void UBCMissionsComponent::UpdateChapter()
 		}
 		Next.Id = Def->Id;
 		Next.Later.Reset();
+		Next.Ready.Reset();
 		// The very first scene is the beginning of the game: nobody has to be asked.
 		Next.Start = static_cast<float>(State->GetServerWorldTimeSeconds()) + (Done.IsEmpty() ? 1.f : UBCMissionSettings::Get().ChainSeconds);
 		return;
@@ -1139,13 +1215,21 @@ void UBCMissionsComponent::AnswerChapter(APlayerState* Player, bool bNow)
 	if (bNow)
 	{
 		Next.Later.Remove(Player);
-		if (Next.Later.IsEmpty())
+		Next.Ready.AddUnique(Player);
+		// Only when everybody has said so; otherwise the time runs on.
+		bool bAll = true;
+		for (const APlayerState* Other : GetWorld()->GetGameState()->PlayerArray)
+		{
+			bAll &= !Other || Other->IsInactive() || !BCMissionWorld::PersonOf(Other) || Next.Ready.Contains(Other);
+		}
+		if (bAll)
 		{
 			Next.Start = static_cast<float>(GetWorld()->GetGameState()->GetServerWorldTimeSeconds());
 		}
 	}
 	else
 	{
+		Next.Ready.Remove(Player);
 		Next.Later.AddUnique(Player);
 	}
 }
@@ -1262,6 +1346,35 @@ FString UBCMissionsComponent::ExportSave() const
 		Root->SetObjectField(TEXT("encounters"), Met);
 	}
 
+	TArray<FBCOwedWeapons> Owed = OwedWeapons;
+	for (const ABCMissionRun* Run : Runs)
+	{
+		if (IsValid(Run))
+		{
+			Run->GetTakenWeapons(Owed);
+		}
+	}
+	TArray<TSharedPtr<FJsonValue>> OwedValues;
+	for (const FBCOwedWeapons& Weapons : Owed)
+	{
+		const TSharedRef<FJsonObject> Object = MakeShared<FJsonObject>();
+		Object->SetStringField(TEXT("cast"), Weapons.CastId.ToString());
+		Object->SetStringField(TEXT("equipped"), Weapons.Equipped.ToString());
+		TArray<TSharedPtr<FJsonValue>> Guns;
+		for (const FBCLoadoutEntry& Gun : Weapons.Loadout)
+		{
+			const TSharedRef<FJsonObject> GunObject = MakeShared<FJsonObject>();
+			GunObject->SetStringField(TEXT("id"), Gun.Weapon.ToString());
+			GunObject->SetNumberField(TEXT("clip"), Gun.Clip);
+			GunObject->SetNumberField(TEXT("reserve"), Gun.Reserve);
+			Guns.Add(MakeShared<FJsonValueObject>(GunObject));
+		}
+		Object->SetArrayField(TEXT("guns"), Guns);
+		OwedValues.Add(MakeShared<FJsonValueObject>(Object));
+	}
+	Root->SetArrayField(TEXT("owed"), OwedValues);
+
+	TArray<TSharedPtr<FJsonValue>> RunValues;
 	for (const ABCMissionRun* Run : Runs)
 	{
 		const FBCMissionDef* Def = IsValid(Run) && !Run->IsOver() && Run->Phase != EBCRunPhase::Passed ? Run->GetDef() : nullptr;
@@ -1310,9 +1423,9 @@ FString UBCMissionsComponent::ExportSave() const
 			CrewValues.Add(MakeShared<FJsonValueString>(Person.CastId.ToString()));
 		}
 		Object->SetArrayField(TEXT("crew"), CrewValues);
-		Root->SetObjectField(TEXT("run"), Object);
-		break;
+		RunValues.Add(MakeShared<FJsonValueObject>(Object));
 	}
+	Root->SetArrayField(TEXT("runs"), RunValues);
 
 	FString Text;
 	const TSharedRef<TJsonWriter<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>> Writer = TJsonWriterFactory<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>::Create(&Text);
@@ -1412,10 +1525,54 @@ bool UBCMissionsComponent::ImportSave(const FString& Json)
 		}
 	}
 
-	Resuming.Reset();
-	if (Root->TryGetObjectField(TEXT("run"), Child))
+	OwedWeapons.Reset();
+	if (Root->TryGetArrayField(TEXT("owed"), Values))
 	{
-		const TSharedPtr<FJsonObject> Run = *Child;
+		for (const TSharedPtr<FJsonValue>& Value : *Values)
+		{
+			const TSharedPtr<FJsonObject>* Object = nullptr;
+			const TArray<TSharedPtr<FJsonValue>>* Guns = nullptr;
+			if (!Value.IsValid() || !Value->TryGetObject(Object) || !(*Object)->TryGetArrayField(TEXT("guns"), Guns))
+			{
+				continue;
+			}
+			FBCOwedWeapons& Owed = OwedWeapons.AddDefaulted_GetRef();
+			Owed.CastId = NameOf(*Object, TEXT("cast"));
+			Owed.Equipped = NameOf(*Object, TEXT("equipped"));
+			for (const TSharedPtr<FJsonValue>& Gun : *Guns)
+			{
+				const TSharedPtr<FJsonObject>* GunObject = nullptr;
+				if (Gun.IsValid() && Gun->TryGetObject(GunObject))
+				{
+					FBCLoadoutEntry& Entry = Owed.Loadout.AddDefaulted_GetRef();
+					Entry.Weapon = NameOf(*GunObject, TEXT("id"));
+					Entry.Clip = static_cast<int32>(NumberOf(*GunObject, TEXT("clip"), 0.0));
+					Entry.Reserve = static_cast<int32>(NumberOf(*GunObject, TEXT("reserve"), 0.0));
+				}
+			}
+		}
+	}
+
+	Resuming.Reset();
+	TArray<TSharedPtr<FJsonObject>> SavedRuns;
+	if (Root->TryGetArrayField(TEXT("runs"), Values))
+	{
+		for (const TSharedPtr<FJsonValue>& Value : *Values)
+		{
+			const TSharedPtr<FJsonObject>* Object = nullptr;
+			if (Value.IsValid() && Value->TryGetObject(Object))
+			{
+				SavedRuns.Add(*Object);
+			}
+		}
+	}
+	else if (Root->TryGetObjectField(TEXT("run"), Child))
+	{
+		// Written before there could be two.
+		SavedRuns.Add(*Child);
+	}
+	for (const TSharedPtr<FJsonObject>& Run : SavedRuns)
+	{
 		const FBCMissionDef* Def = GetLibrary().Find(NameOf(Run, TEXT("id")));
 		const int32 Stage = static_cast<int32>(NumberOf(Run, TEXT("stage"), 0.0));
 		if (Def && static_cast<int32>(NumberOf(Run, TEXT("stages"), 0.0)) == Def->Stages.Num() && Def->Stages.IsValidIndex(Stage))
@@ -1474,7 +1631,7 @@ bool UBCMissionsComponent::ImportSave(const FString& Json)
 					Point->Slots.Add(MoveTemp(Slot));
 				}
 			}
-			ResumingCrew.Reset();
+			FResuming& Waiting = Resuming.AddDefaulted_GetRef();
 			if (Run->TryGetArrayField(TEXT("crew"), Values))
 			{
 				for (const TSharedPtr<FJsonValue>& Value : *Values)
@@ -1482,12 +1639,13 @@ bool UBCMissionsComponent::ImportSave(const FString& Json)
 					FString Text;
 					if (Value.IsValid() && Value->TryGetString(Text))
 					{
-						ResumingCrew.Add(FName(*Text));
+						Waiting.Crew.Add(FName(*Text));
 					}
 				}
 			}
-			ResumingId = Def->Id;
-			Resuming = Point;
+			Waiting.Id = Def->Id;
+			Waiting.Point = Point;
+			Waiting.Since = GetWorld()->GetTimeSeconds();
 		}
 	}
 	ChapterReady = GetWorld()->GetTimeSeconds() + 20.0;

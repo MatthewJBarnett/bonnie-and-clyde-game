@@ -776,10 +776,6 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 	{
 		Person.Fear = Mode == EBCRobberyMode::HoldUp ? Random.FRandRange(38.f, 62.f) + (Person.Role == EBCAIRole::Guard && Note && (Note->Facts & BCHeistFact::Guards) ? 22.f : 0.f) : 0.f;
 	}
-	if (IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this))
-	{
-		Missions->SetEncountersBlocked(TEXT("robbery"), true);
-	}
 	Economy->Raise(BCEconomyTags::RobBegin, By, nullptr, By->GetActorLocation(), Place->Id, static_cast<float>(Mode));
 	bDirty = true;
 	Publish();
@@ -1819,13 +1815,6 @@ void UBCRobberySubsystem::Finish(FBCRobbery& Robbery, bool bAway)
 		State->Plan = FBCHeistPlan();
 		bBribed = false;
 		State->MarkPlan();
-	}
-	if (Active.Num() <= 1)
-	{
-		if (IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this))
-		{
-			Missions->SetEncountersBlocked(TEXT("robbery"), false);
-		}
 	}
 	Robbery.Id = -1; // the caller takes it off the list
 	bDirty = true;

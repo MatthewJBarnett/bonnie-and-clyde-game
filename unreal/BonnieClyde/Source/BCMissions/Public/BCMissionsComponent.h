@@ -30,6 +30,8 @@ struct FBCNextChapter
 	UPROPERTY() float Start = 0.f;
 	/** Players who want to do something else first. */
 	UPROPERTY() TArray<TObjectPtr<APlayerState>> Later;
+	/** Players who said "now". With everybody in it the chapter begins at once. */
+	UPROPERTY() TArray<TObjectPtr<APlayerState>> Ready;
 };
 
 /**
@@ -70,6 +72,8 @@ public:
 	void RecordDone(const FBCMissionDef& Def, FName Ending, uint8 Medals, float Seconds, APlayerState* Leader);
 	void OnCheckpoint(ABCMissionRun* Run);
 	void OnRunOver(ABCMissionRun* Run, bool bPassed);
+	/** Gives guns back to this character as soon as there is a body with free hands. */
+	void OweWeapons(const FBCOwedWeapons& Weapons);
 	/** Cleaned up when nobody is near. */
 	void AddLeftover(AActor* Actor);
 	ABCMissionRun* StartRun(const FBCMissionDef& Def, APlayerState* Starter, const TArray<APlayerState*>& Crew, const FVector& Anchor, const FBCMissionCheckpoint* Saved = nullptr);
@@ -193,10 +197,17 @@ private:
 	double ChapterReady = 0.0;
 	FName Postponed;
 	double PostponedUntil = 0.0;
-	/** The run to continue once the first player is in the world. */
-	TSharedPtr<FBCMissionCheckpoint> Resuming;
-	FName ResumingId;
-	TArray<FName> ResumingCrew;
+	/** A run to continue once somebody of its crew is in the world. */
+	struct FResuming
+	{
+		FName Id;
+		TSharedPtr<FBCMissionCheckpoint> Point;
+		TArray<FName> Crew;
+		double Since = 0.0;
+	};
+	TArray<FResuming> Resuming;
+	TArray<FBCOwedWeapons> OwedWeapons;
+	void PayWeapons();
 	TSet<TWeakObjectPtr<APlayerState>> KnownPlayers;
 
 	// Local

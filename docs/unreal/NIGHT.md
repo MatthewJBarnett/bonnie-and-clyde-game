@@ -1,0 +1,18 @@
+# Working through the night, 30 December 2026
+Matthew is asleep and asked the swarm to keep building. **Until noon Pacific time (20:00 UTC) every open question takes the recommended path**; nothing waits for him. Contributor 2's decisions still win.
+Not covered by that: spending money, creating accounts, changing who can see the repository, or deleting other people's work. Such things are written below and wait.
+
+## Order of work
+1. Whatever the Unreal build computer reports: compile errors, then the first playable test (`first-playable.md`).
+2. Six-player quality: second round of `network-review.md`.
+3. `INTEGRATION.md`, until every finished part is connected.
+4. When the art team's first pass ends: a review against the quality bar, weak pieces go back.
+5. The Grapevine bank robbery from start to finish, for one to six players, as the first complete piece of the game.
+6. Frame rate on the M5 and M5 Max: measured, then improved.
+
+## Decisions made without asking
+| Time (UTC) | Decision | Why | How to undo |
+|---|---|---|---|
+
+## Waiting for a person
+- Epic Online Services product for playing over the internet by invite code (free, needs an account).

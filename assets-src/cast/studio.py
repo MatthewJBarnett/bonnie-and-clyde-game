@@ -3,7 +3,7 @@ import bpy, math, os, mathutils, kit
 V = mathutils.Vector
 VIEWS = {  # name: (target z as a fraction of height, distance m, azimuth degrees (0 front, + = the person's left), camera height above target m, lens mm)
  'front': (.922, 1.6, 0, 0, 150), 'three': (.922, 1.6, 35, .03, 150), 'side': (.922, 1.6, 90, 0, 150), 'back': (.922, 1.6, 180, .05, 150), 'eye': (.938, .62, 12, 0, 100), 'low': (.915, 1.5, -40, -.18, 140), 'bust': (.86, 2.3, 22, .02, 85),
- 'chest': (.76, 1.9, 14, .05, 85), 'full': (.505, 5.2, 24, .1, 70), 'fullfront': (.505, 5.2, 0, .1, 70), 'fullback': (.505, 5.2, 205, .1, 70), 'fullside': (.505, 5.2, 90, .1, 70), 'legs': (.26, 2.9, 28, .1, 70), 'shoes': (.05, 1.5, 38, .5, 85), 'hand': (.60, 1.25, 50, .05, 85)}
+ 'chest': (.76, 1.9, 14, .05, 85), 'full': (.505, 5.2, 24, .1, 70), 'fullfront': (.505, 5.2, 0, .1, 70), 'fullback': (.505, 5.2, 205, .1, 70), 'fullside': (.505, 5.2, 90, .1, 70), 'legs': (.26, 2.9, 28, .1, 70), 'shoes': (.05, 1.5, 38, .5, 85), 'hand': (.60, 1.25, 50, .05, 170), 'bustback': (.84, 2.3, 205, .05, 100), 'face': (.930, 1.3, 20, -.02, 150)}
 
 def setup(s, back=(.42, .41, .39), expo=0):
     s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = expo

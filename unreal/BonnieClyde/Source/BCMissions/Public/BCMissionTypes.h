@@ -2,7 +2,16 @@
 
 #include "CoreMinimal.h"
 #include "Engine/NetSerialization.h"
+#include "Interfaces/BCCombatInterface.h"
 #include "BCMissionTypes.generated.h"
+
+/** Guns that wait for their owner. */
+struct FBCOwedWeapons
+{
+	FName CastId;
+	TArray<FBCLoadoutEntry> Loadout;
+	FName Equipped;
+};
 
 class AActor;
 class APlayerState;

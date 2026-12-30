@@ -13,6 +13,8 @@ namespace BCMissionWorld
 {
 	/** The person a player is, also while their controller drives a car. Exact on the server and for the local player. */
 	APawn* PersonOf(const APlayerState* Player);
+	/** People who are here now, whatever they do. */
+	int32 CountPlayers(const UWorld* World);
 	const APlayerState* PlayerOf(const AActor* Person);
 	/** The car this person sits in, or null. */
 	APawn* VehicleOf(const AActor* Person);

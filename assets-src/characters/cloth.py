@@ -7,7 +7,7 @@ class Bag(dict):
 @once
 def ref(sex):
     """the average body the clothes are cut on"""
-    p = base.person(dict(SEX[sex]), {}, TALL[sex]); f, u, l = islands(); B = Bag(p=p, pl=rig.places(p), W=rig.weights(p), F=f, l=l); B.N = vnormals(p.co, f); keep = ~np.isin(l, (1, 3, 6)); B.tree = Tree(p.co, f[keep]); h = p.height / 1.75; B.k = h; j = B.pl; B.waist = j['spine'][2] + .015 * h; B.hip = j['upper_leg_l'][2] + .012 * h; B.neck = j['neck']; B.crotch = j['upper_leg_l'][2] - .085 * h; return B
+    p = base.person(dict(SEX[sex]), {}, TALL[sex]); f, u, l = islands(); B = Bag(p=p, pl=rig.places(p), W=rig.weights(p), F=f, l=l); B.N = vnormals(p.co, f); keep = ~np.isin(l, (1, 3, 6)); B.tree = Tree(p.co, f[keep]); h = p.height / 1.75; B.k = h; B.sex = sex; j = B.pl; B.waist = j['spine'][2] + .015 * h; B.hip = j['upper_leg_l'][2] + .012 * h; B.neck = j['neck']; B.crotch = j['upper_leg_l'][2] - .085 * h; return B
 def arm(B, P):
     """0 at the shoulder joint, 1 at the wrist, along the nearer arm; and the turn round it"""
     P = np.asarray(P); s = np.where(P[:, 0] > 0, 1, -1); q = P * np.stack([s, 0 * s + 1, 0 * s + 1], 1); a, e, w = (B.pl[n] for n in ('upper_arm_l', 'lower_arm_l', 'hand_l')); L1, L2 = np.linalg.norm(e - a), np.linalg.norm(w - e); d1, d2 = nrm(e - a), nrm(w - e); t1 = (q - a) @ d1; t2 = (q - e) @ d2; up = t2 < 0; m = nrm(d1 + d2); fore = (q - e) @ m > 0; t = np.where(fore, L1 + t2, t1) / (L1 + L2); c = np.where(fore[:, None], e + t2[:, None] * d2, a + t1[:, None] * d1); d = np.where(fore[:, None], d2, d1); r = q - c; x = nrm(np.cross(d, A(0, -1, 0))); y = np.cross(d, x); return t, np.arctan2((r * y).sum(1), (r * x).sum(1)), np.linalg.norm(r, axis=1), L1 + L2
@@ -41,14 +41,17 @@ def shell(B, fields, ease, smooth=14, parts=(2,)):
     f, u, l = islands(); m = np.isin(l, parts); F = f[m]; uv = base.base()[1][u[m]] * 200.; ids = np.unique(F); mp = np.full(len(B.p.co), -1); mp[ids] = np.arange(len(ids)); F = mp[F]; P = B.p.co[ids]; F2, S = catmull(F, len(P)); P2 = S @ P; N2 = vnormals(P2, F2); W = S @ B.W[ids]; ed = (uv + np.roll(uv, -1, 1)) / 2; ce = uv.mean(1); uv2 = np.concatenate([np.stack([uv[:, i], ed[:, i], ce, ed[:, i - 1]], 1) for i in range(4)])
     e = ease(P2); P1, F1, uv1, u_, ok = cut(P2, F2, uv2, np.ones(len(F2), bool), fields); X = P1 + N2[u_] * e[u_][:, None]; L = lap(F1, len(X)); b = np.unique(bound(F1, 0)); fr = np.ones(len(X)); fr[b] = 0; L0_ = X.copy()
     for _ in range(smooth): d = L @ X - X; X = X + d * (fr * .6)[:, None]
-    n = vnormals(X, F1); d = ((X - P1) * n).sum(1); X += n * np.maximum(e[u_] * .75 - d, 0)[:, None]; return Bag(P=X, F=F1, uv=uv1, W=W[u_], P0=P1)
+    n = vnormals(X, F1); d = ((X - P1) * n).sum(1); X += n * np.maximum(e[u_] * .75 - d, 0)[:, None]; return Bag(P=X, F=F1, uv=uv1, W=W[u_], P0=P1, sk=np.zeros(len(F1), bool))
 def skirt_rows(G, loop, rows, step, flare, uv0, front_gap=None):
     """sews a tube to a border loop: rows of `step` m going down, `flare` = outward per row. Returns nothing, extends G"""
     P = G.P; n = len(loop); c = P[loop].mean(0); d = P[loop] - c; d[:, 2] = 0; r = np.linalg.norm(d, axis=1, keepdims=True); d = d / r; base_ = P[loop]; new = [loop]; k = len(P); add = []; Lc = np.r_[0, np.cumsum(np.linalg.norm(base_ - np.roll(base_, -1, 0), axis=1))] * 100; F, U = [], []
     for j in range(1, rows + 1): add.append(base_ + d * flare(j * step)[:, None] - A(0, 0, j * step) if np.ndim(flare(j * step)) else base_ + d * flare(j * step) - A(0, 0, j * step)); new.append(np.arange(k, k + n)); k += n
     for j in range(rows):
         a, b = new[j], new[j + 1]; i = np.arange(n); i2 = (i + 1) % n; F.append(np.stack([a[i2], a[i], b[i], b[i2]], 1)); s0, s1 = Lc[i], Lc[i + 1]; t0, t1 = -j * step * 100, -(j + 1) * step * 100; U.append(np.stack([np.stack([s1, 0 * s1 + t0], 1), np.stack([s0, 0 * s0 + t0], 1), np.stack([s0, 0 * s0 + t1], 1), np.stack([s1, 0 * s1 + t1], 1)], 1) + A(uv0))
-    G.P = np.concatenate([P, *add]); G.F = np.concatenate([G.F, *F]); G.uv = np.concatenate([G.uv, *U]); G.W = np.concatenate([G.W] + [G.W[loop]] * rows); G.skirt = len(U) * n; G.P0 = np.concatenate([G.P0, *add]); return new
+    G.P = np.concatenate([P, *add]); G.F = np.concatenate([G.F, *F]); G.uv = np.concatenate([G.uv, *U]); G.W = np.concatenate([G.W] + [G.W[loop]] * rows); G.sk = np.r_[G.sk, np.ones(len(U) * n, bool)]; G.P0 = np.concatenate([G.P0, *add]); return new
+def trim(G, field):
+    """cuts an existing panel along one more line"""
+    P, F, uv, u, ok = cut(G.P, G.F, G.uv, np.ones(len(G.F), bool), [field]); G.P0 = G.P0[u] + (P - G.P[u]); G.P, G.F, G.uv = P, F, uv; G.W = G.W[u]; G.sk = G.sk[ok]; return G
 def tie(F, P, along=None, K=(.95, .35, .10), slack=1.):
     """springs: threads, bias, bending. along (function of edge middles and directions) gives extra length"""
     n = len(P); e = adj(F, n); d1 = F[:, [0, 2]]; d2 = F[:, [1, 3]]; nb = {}; far = []
@@ -63,8 +66,7 @@ def settle(B, G, pin, along=None, gap=.004, steps=110, K=(.95, .35, .10), under=
     E, L, k = tie(G.F, G.P, along, K); G.P = drop(G.P, 1. - np.clip(pin, 0, 1), E, L, k, t, N, gap, steps, iters); L_ = lap(G.F, len(G.P)); G.P = G.P + (L_ @ G.P - G.P) * .35; return G
 def grain(B, G, mode):
     """place on the woven cloth for every corner: straight down the body, along sleeves and legs"""
-    P, F = G.P0, G.F; c = P[F].mean(1); sk = np.zeros(len(F), bool)
-    if 'skirt' in G: sk[-G.skirt:] = True
+    P, F = G.P0, G.F; c = P[F].mean(1); sk = G.sk
     if mode == 'leg': a, r = leg(B, P); R = 8.6; s = a * R; t = P[:, 2] * 100; per = 2 * np.pi * R; part = np.where(c[:, 0] > 0, 1, 2)
     else: yc = np.interp(P[:, 2], [B.hip, B.waist, B.pl['chest'][2] + .2, B.neck[2]], [0, .015, .012, .02]); a = np.arctan2(P[:, 0], -(P[:, 1] - yc) * 1.25); R = 16.5; s = a * R; t = P[:, 2] * 100; per = 2 * np.pi * R; part = np.zeros(len(F), int)
     st = np.stack([s[F], t[F]], -1); st[..., 0] = _unwrap(st[..., 0], per)

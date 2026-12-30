@@ -715,6 +715,9 @@ void UBCEconomySubsystem::HideoutRows(const FBCPlace& Place, const UBCWalletComp
 			Row.Refusal = TEXT("There is no room under the boards");
 		}
 	}
+	const IBCMissionsInterface* Work = IBCMissionsInterface::Get(this);
+	FBCMissionView Job;
+	const bool bBusy = Work && Work->GetMissionView(Player, Job);
 	TArray<FBCLoadoutEntry> Loadout;
 	Combatant->GetLoadout(Loadout);
 	for (const FBCLoadoutEntry& Gun : Loadout)
@@ -725,6 +728,8 @@ void UBCEconomySubsystem::HideoutRows(const FBCPlace& Place, const UBCWalletComp
 			FBCCounterRow& Row = NewRow(Out, TEXT("putgun"), Gun.Weapon, TEXT("Put away"), Offer->Name, TEXT("With all its cartridges."), 0);
 			Row.Picture = Gun.Weapon;
 			Row.Stock = 1;
+			// A mission that is tried again gives everybody their guns of the checkpoint: the hidden one would exist twice.
+			Row.Refusal = bBusy ? TEXT("Not in the middle of a job") : TEXT("");
 		}
 		if (Offer && Offer->BoxPrice > 0 && (House->Upgrades & BCHideoutBits::Bench))
 		{

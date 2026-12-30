@@ -159,7 +159,7 @@ def ash_rects(w, h, bw=2.5 / 3, bh=.4):
 def ashlar(p, w=2.5, h=F_, holes=(), rust=False, slot='stone', z=0):
     hs = list(holes); R = ash_rects(w, h)
     for q in hs: R = _arch_cut(R, q, .30) if q.arch else _cut(R, q.x0, q.x1, q.z0, q.z1, .06)
-    j = .012 if rust else .003; R = A(R); Q = np.c_[R[:, 0] + j, R[:, 1] - j, R[:, 2] + j, R[:, 3] - j]; g = grime_fn(hs, True); stones(p, Q, slot, out=.0, depth=.05, nu=10, nv=6, arris=.022 if rust else .004, rough=.0009 if not rust else .0045, tilt=.0015, chip=.5, grime=g, pillow=.03 if rust == 'rock' else 0)
+    j = .012 if rust else .0045; R = A(R); Q = np.c_[R[:, 0] + j, R[:, 1] - j, R[:, 2] + j, R[:, 3] - j]; g = grime_fn(hs, True); stones(p, Q, slot, out=.0, depth=.05, nu=10, nv=6, arris=.022 if rust else .004, rough=.0009 if not rust else .0045, tilt=.0015, chip=.5, grime=g, pillow=.03 if rust == 'rock' else 0)
     for q in hs:
         if q.arch: voussoirs(p, q, .30, slot, rust)
     mortar(p, -w / 2, w / 2, 0, h, hs, -.022 if rust else -.006, g, slot=slot, rslot=slot); p.holes = hs; socks(p, h, w)
@@ -196,7 +196,7 @@ def plinth(p, w=2.5, h=1.2):
     R = ash_rects(w, h - .2); j = .010; R = A(R); stones(p, np.c_[R[:, 0] + j, R[:, 1] - j, R[:, 2] + j, R[:, 3] - j], 'stone', out=.06, depth=.08, nu=14, nv=8, arris=.02, rough=.007, pillow=.02, grime=grime_fn(())); mortar(p, -w / 2, w / 2, 0, h, (), .03, grime_fn(()), slot='stone'); p.mould(-w / 2, w / 2, [(0, -.2), (.06, -.2), (.09, -.17), (.09, -.09), (.07, -.06), (.0, 0)], 'stone', z=h, grime=.2); p.holes = []; socks(p, h, w)
 piece('ashlar_plinth', 'wall', 'ashlar', 'base')(plinth)
 def ash_fill(p, kind, h, rust=False, out=0., bh=.4):
-    bw = 2.5 / 3; j = .012 if rust else .003; g = grime_fn(()); kw = dict(nu=6, nv=6, depth=.05, arris=.022 if rust else .004, rough=.004 if rust else .0009, tilt=.0015, out=out)
+    bw = 2.5 / 3; j = .012 if rust else .0045; g = grime_fn(()); kw = dict(nu=6, nv=6, depth=.05, arris=.022 if rust else .004, rough=.004 if rust else .0009, tilt=.0015, out=out)
     bh = h / round(h / bh)
     for i in range(round(h / bh)):
         if i % 2 == 0: continue

@@ -240,6 +240,7 @@ JOBS = {k[4:]: v for k, v in list(globals().items()) if k.startswith('job_')}
 def finish():
     p = os.path.join(OUT, '..', 'materials.json'); d = json.load(open(p)) if os.path.exists(p) else {}
     for n, i in INFO.items(): d[n] = dict(base_color=f'textures/{n}_bc.jpg', normal=f"textures/{i['set']}_n.jpg", orm=f"textures/{i['set']}_orm.jpg", size_m=i['size'], planks=i['planks'], kind=i['kind'])
+    d['_about'] = 'One Unreal material per name, shared by every furniture mesh: slot furn_<name> in the .glb = entry <name> here. UVs are at true scale (texture size size_m in metres). COLOR_0.rgb (linear) multiplies the base colour: grime, contact dirt, tone per board, lighter worn edges. TEXCOORD_1 = (edge wear, grime+dust) 0..1 for a master material: break them up with noise, blend to bare wood or metal and to dust. Normals are OpenGL as glTF requires; flip green when importing the jpg files directly. orm = occlusion, roughness, metal. Slots glass, mirror, window_lit, glow are plain constants in the .glb; window_lit and glow light up. Import each texture once and share the instances: the .glb files only point to textures/.'
     json.dump(dict(sorted(d.items())), open(p, 'w'), indent=1)
 if __name__ == '__main__':
     import time

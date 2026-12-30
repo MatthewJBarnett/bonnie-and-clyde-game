@@ -10,9 +10,9 @@ ROOT = os.path.abspath(os.path.join(H_, '..', '..')); TMP = os.path.join(ROOT, '
 NEUTRAL = dict(sex='male', age=30)
 _c = {}
 def once(f):
-    def g(*a):
-        k = (f.__name__, *a)
-        if k not in _c: _c[k] = f(*a)
+    def g(*a, **kw):
+        k = (f.__name__, *a, *sorted(kw.items()))
+        if k not in _c: _c[k] = f(*a, **kw)
         return _c[k]
     return g
 @once

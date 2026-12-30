@@ -188,6 +188,10 @@ public:
 	bool Owns(const AActor* Actor) const;
 	/** Somebody with this character dropped out and may take their place again. */
 	bool WantsBack(FName CastId) const { return LostMembers.Contains(CastId); }
+	/** The guns are put aside for this stage. */
+	bool IsDisarmed() const { return bDisarmed; }
+	/** For a saved game. */
+	void GetTakenWeapons(TArray<FBCOwedWeapons>& Out) const;
 	bool IsOver() const { return Phase == EBCRunPhase::Over; }
 	const FBCMissionCheckpoint& GetCheckpoint() const { return Checkpoint; }
 	const FVector& GetAnchor() const { return Anchor; }
@@ -240,6 +244,8 @@ private:
 	void SwitchTo(FName Character);
 	void GiveWeapons(const TMap<FName, int32>& Weapons);
 	void SetDisarmed(bool bOn);
+	/** Everything that was taken, or only what belongs to this character. */
+	void ReturnWeapons(FName Only = NAME_None);
 	void SetLimping(bool bOn);
 	void SetHidePartner(bool bOn);
 	void LockViewers(bool bOn);
@@ -425,6 +431,7 @@ private:
 	};
 	TArray<FSeatWish> SeatWishes;
 	TArray<TWeakObjectPtr<AActor>> HiddenPartners;
+	TMap<TWeakObjectPtr<APlayerState>, FName> CastOf;
 	/** Players who dropped out and may come back, by character. */
 	TSet<FName> LostMembers;
 	TArray<FName> Dressed;

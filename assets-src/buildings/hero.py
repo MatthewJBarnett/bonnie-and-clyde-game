@@ -36,7 +36,8 @@ def balustrade(p, w=2.5):
     for s in (-1, 1): p.box(s * w / 2 - (.15 if s > 0 else 0), s * w / 2 + (0 if s > 0 else .15), -.01, .25, .2, .92, 'stone', .008)
     p.ucx(-w / 2, w / 2, 0, .25, 0, 1.03)
 piece('ashlar_balustrade', 'parapet', 'civic')(balustrade); piece('ashlar_balustrade_h', 'parapet', 'civic', 'half', w=1.25)(balustrade)
-def ash_par(p, w=2.5): ashlar(p, w, 1.0); p.mould(-w / 2, w / 2, [(-.33, 0), (.05, 0), (.07, .03), (.07, .13), (.0, .2), (-.33, .2)], 'stone', z=1.0, grime=.4)
+def ash_par(p, w=2.5):
+    R = [(a, b, k * .5, k * .5 + .5) for k in (0, 1) for a, b in (((-w / 2, 0), (0, w / 2)) if k else ((-w / 2, -w / 6), (-w / 6, w / 6), (w / 6, w / 2)))]; R = A(R); g = grime_fn((), False, 1.0); stones(p, np.c_[R[:, 0] + .003, R[:, 1] - .003, R[:, 2] + .003, R[:, 3] - .003], 'stone', depth=.05, nu=8, nv=5, arris=.004, rough=.0009, grime=g); mortar(p, -w / 2, w / 2, 0, 1.0, (), -.006, g, slot='stone'); p.ucx(-w / 2, w / 2, 0, .3, 0, 1.2); p.socket('top', 0, 0, 1.2); p.mould(-w / 2, w / 2, [(-.33, 0), (.05, 0), (.07, .03), (.07, .13), (.0, .2), (-.33, .2)], 'stone', z=1.0, grime=.4)
 piece('ashlar_parapet', 'parapet', 'ashlar')(ash_par); piece('ashlar_parapet_h', 'parapet', 'ashlar', 'half', w=1.25)(ash_par)
 piece('stone_urn', 'civic', 'finial')(lambda p: (p.box(-.2, .2, -.2, .2, 0, .15, 'stone', .01), p.lathe([(.12, .15), (.06, .22), (.07, .27), (.05, .30), (.16, .42), (.21, .56), (.20, .66), (.13, .70), (.17, .74), (.17, .78), (.08, .84), (.04, .92), (.06, .96), (.001, 1.02)], 'stone', seg=32, grime=.4)))
 def eagle(p):

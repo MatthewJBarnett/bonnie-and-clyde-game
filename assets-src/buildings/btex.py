@@ -64,7 +64,7 @@ def brick():
     lo = noise('b1', 1.6, 2, 60); fine = noise('b2', .55, 60); mid = noise('b3', 1., 20, 400); fold = noise('b4', 1.4, 8, 300, .25, 1.)
     pits = spots('bp', 5200, .0008, .0055, 3); grit = spots('bg', 9000, .0006, .0022, 2); q = seed('bgc').random()
     h = lo * .00022 + mid * .00013 + fine * .00006 + fold * .00016 - sm(.05, .8, pits) * .0016 + sm(0, .6, grit) * .0004
-    c = flat('c9c0b8'); c = mul(c, .93 + .07 * lo + .045 * mid + .055 * fine); c = mix(c, C('8d7f78'), sm(.8, 2.4, lo + .5 * mid) * .55); c = mix(c, C('ece2d2'), sm(1.1, 2.6, noise('b5', 1.5, 3, 200) + .3 * fine) * .4)
+    c = flat('ddd4cc'); c = mul(c, .93 + .07 * lo + .045 * mid + .055 * fine); c = mix(c, C('9d8f88'), sm(.8, 2.4, lo + .5 * mid) * .55); c = mix(c, C('ece2d2'), sm(1.1, 2.6, noise('b5', 1.5, 3, 200) + .3 * fine) * .4)
     c = mix(c, C('6f635d'), sm(.15, .8, pits) * .6); dk = sm(.2, .8, spots('bk', 700, .001, .006, 2)); c = mix(c, C('4a4342'), dk * .7); c = mix(c, C('f3e7d6'), sm(.2, .7, spots('bw', 900, .0008, .004, 2)) * .5)
     save('brick', c, h, .86 + .05 * u01(mid) - .10 * dk, tile=.8)
 def mortar():
@@ -142,6 +142,9 @@ def rusttin():
     save('rusttin', c, lo * .0005 + fine * .00012, .85 - .3 * keep, .75 * keep, tile=1.5)
 def copper():
     lo = noise('v1', 1.7, 2, 80); run = noise('v2', 1.3, 4, 500, 1, .06); fine = noise('v3', .7, 40); br = sm(.6, 1.7, lo + .5 * run); c = mix(flat('7fa392'), C('5a7f72'), u01(run + .4 * fine, .3)); c = mix(c, mul(flat('4c3a2a'), .95 + .06 * fine), br); save('copper', c, lo * .0003 + fine * .00005, .72 - .2 * br, .6 * br, tile=1.5, size=1024)
+def bronze():
+    """Statuary bronze doors: dark brown patina, rubbed bright on ridges, faint green in runs."""
+    lo = noise('z1', 1.7, 2, 80); run = noise('z2', 1.3, 4, 500, 1, .06); fine = noise('z3', .7, 40); c = mul(flat('5a4530'), .95 + .08 * lo + .05 * fine); c = mix(c, C('9a7546'), sm(1.1, 2.6, lo + .4 * fine) * .5); g = sm(1.3, 2.4, run); c = mix(c, C('5f7a68'), g * .5); save('bronze', c, lo * .0002 + fine * .00004, .42 + .08 * u01(lo) + .25 * g, .9 * (1 - .7 * g), tile=1.5, size=1024)
 def tar():
     """Built-up tar roof: mopped seams, alligator cracks, embedded gravel. Tile 2.5 m."""
     lo = noise('a1', 1.9, 1, 40); fine = noise('a2', .5, 60); gr = spots('ag', 26000, .0012, .0036, 1); dens = sm(-.6, 1.2, noise('a3', 1.7, 1, 40)); g = sm(.05, .5, gr) * (seed('agm').random((N, N)) * 0 + 1) * dens; idc = u01(noise('a4', 0, 150, 500), .3); cr = cracks('ac', 40, length=.35, width=.9, branch=.06); mop = noise('a5', 1.6, 3, 90, .2, 1)
@@ -170,7 +173,7 @@ def lino():
     k = ((np.floor(X * 8) + np.floor(Y * 8)) % 2); lo = noise('n1', 1.6, 1, 60); mar = noise('n2', 1.2, 10, 500, .4, 1); c = mix(flat('b9a57e'), C('5a3a2a'), k); c = mul(c, .95 + .06 * mar); w = sm(.7, 1.8, lo); c = mix(c, C('6e5a44'), w * .75); c = mix(c, C('2f2620'), cracks('nc', 14, length=.3, width=.7) * .7); save('lino', c, lo * .0003 - w * .0004, .42 + .3 * w, tile=1.22, size=1024)
 def canvas():
     """Heavy duck awning cloth: weave, fade, water marks. Tintable. Tile .8 m."""
-    f = 300; wv = np.sin(X * f * 6.283) * .5 + np.sin(Y * f * 6.283) * .5; lo = noise('w1', 1.7, 1, 60); c = mul(flat('dcd6c8'), .95 + .035 * wv + .03 * lo); st = sm(.6, 1.9, noise('w2', 1.5, 2, 200, 1, .4)); c = mix(c, C('8d7f66'), st * .4); save('canvas', c, wv * .00012 + lo * .0006, .93 + 0 * lo, tile=.8, alpha=1 - st * .25, size=1024)
+    f = 300; wv = np.sin(X * f * 6.283) * .5 + np.sin(Y * f * 6.283) * .5; lo = noise('w1', 1.7, 1, 60); c = mul(flat('dcd6c8'), .95 + .035 * wv + .03 * lo); st = sm(.6, 1.9, noise('w2', 1.5, 2, 200, 1, .4)); c = mix(c, C('8d7f66'), st * .4); save('canvas', c, wv * .00012 + lo * .0006, .93 + 0 * lo, tile=.8, alpha=np.ones((N, N), 'f4'), size=1024)
 def wallpaper():
     """Faded floral stripe, water stains, lifting seams. Tile 1.04 m (two .52 m rolls)."""
     im = Image.new('RGB', (N, N), '#cdbf9d'); d = ImageDraw.Draw(im)
@@ -188,7 +191,7 @@ def wallpaper():
     save('wallpaper', a, lo * .0008 + ed * .0006 + fine * .00002, .82 + 0 * lo, tile=1.04)
 def curtain():
     f = 220; wv = np.sin(X * f * 6.283) * .5 + np.sin(Y * f * 6.283) * .5; lo = noise('k1', 1.6, 1, 60); c = mul(flat('d8cfba'), .94 + .05 * wv + .04 * lo); save('curtain', c, wv * .0001, .92 + 0 * lo, tile=.6, alpha=np.ones((N, N), 'f4'), size=1024)
-ALL = [brick, mortar, limestone, fieldstone, terracotta, concrete, paintwood, paintwood_new, rawwood, oakfloor, plaster, stucco, paintmetal, galv, rusttin, copper, tar, asphalt, cedar, claytile, marble, hextile, lino, canvas, wallpaper, curtain]
+ALL = [brick, mortar, limestone, fieldstone, terracotta, concrete, paintwood, paintwood_new, rawwood, oakfloor, plaster, stucco, paintmetal, galv, rusttin, copper, bronze, tar, asphalt, cedar, claytile, marble, hextile, lino, canvas, wallpaper, curtain]
 if __name__ == '__main__':
     pick = sys.argv[1:]; os.makedirs(OUT, exist_ok=True)
     for f in ALL:

@@ -18,7 +18,7 @@ Named people from `Content/Data/residents.json` live their day on the 4.4 km map
 | `BCLifePlayerComponent` | on each player state, sent to that player only: conversation, acquaintances, secrets. Also `IBCUIProvider` |
 | `BCPlaceDressing` | wreath, reward bill and lamp on the fronts. Local, not replicated |
 | `BCLifeData` | `residents.json` and `news.json` as C++. `from` and `after` on people, rumours, secrets, favours and `later` lines are obeyed on the server, so nobody talks about history that has not happened; `aliases` work |
-Models: `assets-src/life/build.py`. Check of data and models: `Content/Python/bc/life.py`.
+Models: `tools/blender.sh assets-src/life/build.py preview`. **This script has never run**: the Blender queue was full. Only the picture of the reward bill was made and looked at. Until the models exist, no wreath, bill or lamp is shown. Check of data and models: `Content/Python/bc/life.py`.
 
 ## For other modules (`BCCore/Public/Interfaces/BCLifeInterface.h`)
 - **AI**: `TalkTo` answers for residents (already called by `UBCBrainComponent::OnTalkedTo`). `GetKeeper(place)`: a resident is on duty there, so put no clerk behind that counter.

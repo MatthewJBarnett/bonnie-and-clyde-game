@@ -158,6 +158,10 @@ def trousers(sex='male', wide=.084, cuffed=True, belt='belt', long_=1.02, tuck=N
         a, r = leg(B, G.P); zz = G.P[:, 2]; k = B.k; v = ss(B.hip + .02 * k, B.crotch - .02 * k, zz) * ss(.06, .14 * k, zz); L = lap(G.F, len(zz)); y0 = G.P[:, 1]; sm_ = G.P.copy()
         for _ in range(40): sm_ = sm_ + (L @ sm_ - sm_) * (.6 * ss(.10 * k, .17 * k, zz) * ss(z1 - .05, z1 - .12, zz))[:, None]
         G.P = mix(G.P, sm_, (.88 * ss(.10 * k, .20 * k, zz))[:, None]); d = np.minimum(np.abs(a), 9) * r; e = (np.pi - np.abs(a)) * r; G.P[:, 1] += -.0085 * np.exp(-(d / .013) ** 1.3) * v + .0065 * np.exp(-(e / .013) ** 1.3) * v
+    else: # heavy cloth hangs: calm the bunching at the shin, keep a break over the shoe
+        k = B.k; zz = G.P[:, 2]; L = lap(G.F, len(zz)); sm_ = G.P.copy()
+        for _ in range(24): sm_ = sm_ + (L @ sm_ - sm_) * (.6 * ss(.07 * k, .14 * k, zz) * ss(B.crotch - .06 * k, B.crotch - .16 * k, zz))[:, None]
+        G.P = mix(G.P, sm_, (.62 * ss(.07 * k, .16 * k, zz))[:, None])
     grain(B, G, 'leg'); ps = [band(G, B, z1 - .036, z1 + .004, .003, 0, name='waistband'), fly(G, B, z1), side_pockets(G, B, z1 - .02)]
     if belt == 'belt': W = Bag(ps[0]); ps += [band(G, B, z1 - .032, z1 - .001, .0075, 4), buckle(G, z1 - .016)]; ps += [patch(G, x - .006, x + .006, z1 - .040, z1 + .004, 0, off=.0125, nu=3, nv=5, name='loop', back=bk) for x, bk in ((.085, False), (-.085, False), (.07, True), (-.07, True))]
     else: ps += [button(*[q[0] for q in on(G, face_on(G, [x], [z1 - .016], 0), .008)]) for x in (0, .075, -.075)]

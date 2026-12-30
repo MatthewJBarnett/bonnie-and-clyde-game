@@ -46,7 +46,7 @@ No Blender is needed: Python 3 with `numpy scipy pillow` and a C compiler called
 - Never opened in Unreal or Blender. `glbview.py <name> <id> walk .25 smile` reads the finished files back with bones, a clip and an expression on them; that works.
 - Cycles portraits: `docs/unreal/shots/art/people_portraits_2.jpg` (Moses Tate, Dell Harker, Emma Parker, Raymond Hamilton; before Emma's parting was filled and blue eyes were toned down). Full figures in Cycles: `people_figures_1.jpg` (Dell Harker, Emma Parker). The older pictures come from `quick.c`, our own preview renderer.
 - Not opened in Unreal yet. Hip movement in the clips must be scaled to each person's hip height, as `character.md` says; otherwise short people float by up to 13 cm.
-- 55 of 204 people were built as a test, at 256 to 512. The others only had their description read. The full set at 2048 has not been run anywhere.
+- All 204 people were built at 1024 on 30 December without a failure, 53,000 to 60,000 triangles. Only a part of them was looked at. The full set at 2048 has not been run.
 - Weak spots: hairlines are jagged from close by, above all the widow's peak on women; tight curls; women's brows are thin drawn lines; jacket collars stand off the neck; trousers without a crease still bunch at the shin; stripes bend at the shoulder; vests and hems in extreme poses.
 - `LOOPS` in `bc/characters.py` goes by name. It should use `loop` from `clips.json`: `sweep dig hammer wipe cover_ears` and others are not in its list.
 

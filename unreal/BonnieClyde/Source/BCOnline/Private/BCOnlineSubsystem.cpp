@@ -1,5 +1,6 @@
 #include "BCOnlineSubsystem.h"
 
+#include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCLanBeacon.h"
 #include "BCLog.h"
@@ -289,8 +290,8 @@ FString UBCOnlineSubsystem::GetPlayerName() const
 	}
 	const UWorld* World = GetWorld();
 	const APlayerController* Player = World ? World->GetFirstPlayerController() : nullptr;
-	const ABCPlayerState* State = Player ? Player->GetPlayerState<ABCPlayerState>() : nullptr;
-	const FName CastId = State && !State->CastId.IsNone() ? State->CastId : Profile.WantedCast;
+	const ABCPlayerState* Own = Player ? Player->GetPlayerState<ABCPlayerState>() : nullptr;
+	const FName CastId = Own && !Own->CastId.IsNone() ? Own->CastId : Profile.WantedCast;
 	UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
 	const TSharedPtr<FJsonObject> Entry = Data && !CastId.IsNone() ? Data->FindEntry(TEXT("cast"), CastId) : nullptr;
 	FString Name;

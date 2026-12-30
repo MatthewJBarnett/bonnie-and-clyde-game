@@ -1021,7 +1021,8 @@ void UBCLawSubsystem::TickSight(float DeltaTime)
 			{
 				continue;
 			}
-			bool bKnown = Heat >= 1.f && Time - Outlaw->SeenTime < 5.0;
+			// Raised hands say who it is.
+			bool bKnown = Heat >= 1.f && (Time - Outlaw->SeenTime < 5.0 || Outlaw->bGaveUp);
 			if (!bKnown)
 			{
 				float Interest = 1.f;
@@ -1166,6 +1167,13 @@ void UBCLawSubsystem::TickSearch(FBCOutlaw& Outlaw, float DeltaTime)
 	if (!Pawn || Outlaw.IsAway())
 	{
 		// Connection lost: the search waits with them.
+		return;
+	}
+	if (Outlaw.bGaveUp)
+	{
+		// Whoever stands there with the hands up is not getting away: the search does not run out before somebody has come.
+		Outlaw.ZoneCentre = Outlaw.LastSeen = Pawn->GetActorLocation();
+		Outlaw.ZoneRadius = 20.f;
 		return;
 	}
 	if (Outlaw.ZoneDriftTime < 7.f)

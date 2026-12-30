@@ -139,6 +139,8 @@ public:
 
 private:
 	void Staff();
+	/** Whoever stands there with the hands up, or in full view of a wanted poster, does not wait for ever: when no road brings anybody, two men come on foot. */
+	void SeeToIt(float DeltaTime);
 	void PlanRoadblocks();
 	void DealSlots();
 	void Tidy(float DeltaTime);
@@ -149,7 +151,7 @@ private:
 	void GoHome(FBCLawUnit& Unit, float DeltaTime);
 	void Feel(FBCLawUnit& Unit, const AActor* TargetCar);
 	void SteerTo(FBCLawUnit& Unit, const FVector& Goal, float Wanted, float DeltaTime);
-	bool FindSpawnRoad(const FVector& Around, float Metres, const FVector* Prefer, FBCRoadHit& Out) const;
+	bool FindSpawnRoad(const FVector& Around, float Metres, const FVector* Prefer, FBCRoadHit& Out, float Unseen = 95.f) const;
 	bool Populate(FBCLawUnit& Unit, const FBCUnitOrder& Order);
 	void LiftRoadblock(ABCLawRoadblock* Block);
 	FBCLawMan* DriverOf(const FBCLawUnit& Unit) const;

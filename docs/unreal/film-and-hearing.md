@@ -25,7 +25,12 @@ Written, not compiled. Checked with `tools/unreal-lint.py` and typed against sta
 - **Others take pictures too**: at three daylight robberies in ten a passer-by with sight of a bare face takes one, and says so. Two dollars, or by force, or the paper has it after 20 hours.
 - **Joplin**: the pictures of `st_15_the_cigar` go on a real roll. With the flag `st_joplin` it lies with the Joplin police. The mission prints its own paper; nothing in the missions changed.
 
-**Pictures.** The photographer's own machine keeps 192 x 128 grey points of the real scene in `Saved/Film` (24 KB each, at most 600), softened by how good it was. **They are never sent.** Friends and other computers read the facts instead.
+**Pictures.** At the shutter the photographer's machine keeps the frame that the game itself has drawn: its own light, exposure and post process, no interface, the angle of the finder, the photographer hidden.
+- Behind the closed shutter, for five frames: depth of field of a 105 mm lens at f/8 (f/6.3 by flash) at the distance on the ring, and the powder itself with the exposure film would have had. Reading the screen costs one longer frame; nothing while framing.
+- The middle of the screen, 3 by 2, reduced to at most **1920 x 1280** (a screen with 1080 lines gives 1620 x 1080), on film that hardly sees red. Compressed negative in `Saved/Film`, about half a megabyte, at most 400; the oldest go, other saved games first.
+- **The print** (`BCDarkroom`) is made in the background whenever somebody looks: silver tones, grain, soft and darker corners, light running over, dust, hairs, a scratch, paper border; fog, light leak and streaks from bad developing. Always the same for the same picture.
+- **Seen** as large as the screen when the envelope is opened, one after the other; from the pocket; as an enlargement of 24 x 17 cm on the hideout wall. **F** writes the print to `Saved/Photographs`.
+- **Friends** see a small one, 192 x 128 in 16 greys: always 12,288 raw bytes, nothing to unpack. The server takes it once, only from whoever took the picture, only for a frame it knows itself, and gives it out only after developing. 10 KB/s while it travels. Pictures by passers-by exist as facts only.
 
 # B. Hearing
 Peak decibels one metre from the muzzle: revolver 155, .45 156, shotgun and Thompson 157, rifle 161, sawed-off and BAR 162, dynamite about 183. Minus distance, minus 22 behind a wall, plus up to 11 in a small room or tunnel, **plus 12 in the same closed car**, plus 4 before the muzzle. Below 148 nothing stays. No permanent damage, no gauge.
@@ -47,18 +52,20 @@ Peak decibels one metre from the muzzle: revolver 155, .45 156, shotgun and Thom
 | Where | What |
 |---|---|
 | `BCFilmInterface.h`, `BCHearingInterface.h` (BCCore) | for other modules; the numbers in item names; `BCHearing::Broken` |
-| `BCFilmComponent`, `BCFilmWorld.cpp`, `BCFilmPlayerComponent`, `BCFilmPrint`, `BCDevelopGame` (BCMinigames) | rolls, counters, law, papers; choice, lens, sheet; print on a wall; the trays |
+| `BCFilmComponent`, `BCFilmWorld.cpp`, `BCFilmPlayerComponent`, `BCDarkroom`, `BCFilmPrint`, `BCDevelopGame` (BCMinigames) | rolls, counters, law, papers; choice, shutter, sheet; the print; print on a wall; the trays |
 | `BCHearingComponent` (BCCharacter) | bangs, ears, key |
 | `src/content/film` (`node src/content/film/_check.mjs`) | labs, natures, lines, news |
 
 - **Network**: server decides all. Guests get developed rolls (about 100 bytes a picture, once), open orders without what the clerk thinks, and one number per deafened player for each bang. Late joiners get the same.
 - **Saved**: film (`IBCSaveable` "film", at most 24 rolls, estimated 2 to 12 KB). Ears are not: they are well within a minute. A passer-by with a camera goes home on loading, his picture does not.
 - **Cost**: hearing traces only near a bang; film works every two seconds on short lists.
-- **Known gaps**: the flash is not in the kept picture; pinned prints are blank cards until one looks; only the photographer's computer has the picture; a guest learns that somebody is deaf only by trying to talk.
+- **Known gaps**: a changed client could send a false small picture of its own exposure; whoever changes computers has only the small ones; a guest learns that somebody is deaf only by trying to talk.
 
 # Check when compiling
-- `USceneCaptureComponent2D::CaptureScene` and `ReadPixels` in the same frame (a hitch at the shutter; is the picture black at the first press?). `SCS_FinalColorLDR` with Lumen in one single frame may be dark or noisy.
-- `UTexture2D::CreateTransient`, `Mips[0].BulkData.Lock`; `FSlateBrush::SetResourceObject`; `FCoreStyle::GetDefaultFontStyle`.
+- `UGameViewportClient::OnScreenshotCaptured` with `FScreenshotRequest::RequestScreenshot` (as in `BCLook`): full size of the window, without Slate? Nothing left bound, or photo mode writes no files.
+- Depth of field and manual exposure from a `UPostProcessComponent` on the controller: does the camera's own setting win? By flash the exposure is `-log2(lux / 2.5)`: check at 2, 4 and 8 m. Are five frames enough for the light to settle?
+- `ShutterView` 29.5 assumes that the field of view counts across the screen. The print must show what the bright frame showed.
+- `FImageUtils::CompressImage`, `DecompressImage` away from the game thread; `UTexture2D::CreateTransient`; keyboard focus on the sheet and back to the page; `FCoreStyle::GetDefaultFontStyle`.
 - `FJsonObjectConverter` with nested arrays, `FName` with numbers and `NotReplicated` fields; `UPROPERTY(NotReplicated)` with Iris.
 - `FName(FName, int32)`, `NAME_EXTERNAL_TO_INTERNAL`. `bTickEvenWhenPaused` on a component.
 - `K` must reach `IsInputKeyDown` while no page is open. Clips `cover_ears` and `ears_ring` do not exist yet; without them nothing is seen.
@@ -66,11 +73,11 @@ Peak decibels one metre from the muzzle: revolver 155, .45 156, shotgun and Thom
 # Test path
 `BC.Film` lists every roll, order and piece of evidence, `BC.Film hurry` makes all of it due now, `BC.Ears` tells how deaf you are, `BC.Ears 170` makes a bang.
 1. Buy a camera and a roll at a drugstore. Pause page, photography: five pictures, one of a friend with a gun beside the car. **Seen:** no marks, "3 left on the roll". The pocket holds a roll of film.
-2. Hand it in before ten, come at noon, come at five. **Seen:** two lines, then an envelope: negatives and prints. Look at one: the real scene, small and grey, with a true caption. A friend who looks at it reads the caption only.
+2. Hand it in before ten, come at noon, come at five. **Seen:** two lines, then an envelope: negatives and prints. The prints open one after the other, as large as the screen: the real scene as framed, sharp where the ring was set, nobody's shoulder in it. F keeps a file. A friend who looks at one sees the small picture and the same caption.
 3. Get known in Dallas, hand in another roll with your face on it, `BC.Film hurry` until the clerk has telephoned. Ask for it. **Seen:** the nervous line, a county car, and the pictures if you ask again at once.
 4. The same until he has kept one. **Seen:** "Seven came out", then "Ask where the other picture is".
 5. Outfit, chemicals and a roll at night in the hideout: once well, once with the white lamp, once much too long. **Seen:** good prints, soot, fog.
-6. Pin a print to the wall, save, load, let a guest join. **Seen:** it hangs there for both. Take it down.
+6. Pin a print to the wall, save, load, let a guest join. **Seen:** it hangs there for both, with the picture on it. Take it down.
 7. Be arrested with a roll in the pocket. Steal the sack within twelve hours: `BC.Film` shows nothing learned. Again, without stealing it: the desk of that office has a photograph, the paper a story after the mail.
 8. Fire a revolver outside, in a room, and beside a friend in a closed car. **Heard:** seconds, a quarter of a minute, much worse for both. A line said meanwhile has gaps. K before a stick of dynamite: nothing.
 9. Fire beside a clerk's head, then shout and try to talk. **Seen:** no obedience, "WHAT?". After a minute he hears again. Walk up behind a deafened officer.

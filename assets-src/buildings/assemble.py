@@ -14,11 +14,14 @@ class Asm:
     def add(s, o, x=0, y=0, z=0, rot=0):
         c, n = math.cos(math.radians(rot)), math.sin(math.radians(rot)); s.rows += [{**r, 'x': x + c * r['x'] - n * r['y'], 'y': y + n * r['x'] + c * r['y'], 'z': z + r['z'], 'rot': (r['rot'] + rot) % 360} for r in o.rows]; return s
     def rooms(s):
-        """Two full rooms cannot share a corner: the one on the side becomes a nook."""
-        F = [r for r in s.rows if r['piece'].startswith('room') and r['rot'] in (0, 180) and not r['piece'].startswith('roof')]
-        for r in s.rows:
-            if r['piece'].startswith(('room_', 'room30_', 'room44_')) and r['rot'] in (90, 270) and any(abs(q['z'] - r['z']) < .1 and math.hypot(q['x'] - r['x'], q['y'] - r['y']) < 2.3 for q in F): r['piece'] = 'nook' + r['piece'].split('_')[0][4:]
-        return s
+        """A corner bay has one room, the front one. Its walls are one-sided, so the side window looks into it as well."""
+        room = lambda r: r['piece'].startswith(('room_', 'room30_', 'room44_')); F = [r for r in s.rows if room(r) and r['rot'] in (0, 180)]
+        s.rows = [r for r in s.rows if not (room(r) and r['rot'] in (90, 270) and any(abs(q['z'] - r['z']) < .1 and math.hypot(q['x'] - r['x'], q['y'] - r['y']) < 2.3 for q in F))]; return s
+    def deck(s, W, D, z, kinds='aab'):
+        """Flat roof inside the walls: the slabs are squeezed so that their edges end 0.25 m from the outside face."""
+        kx, ky = (W - .5) / W, (D - .5) / D
+        for i in range(round(W / 2.5)):
+            for j in range(round(D / 2.5)): s.put('roof_flat_' + kinds[s.r.integers(len(kinds))], (-W / 2 + 1.25 + 2.5 * i) * kx, (-D / 2 + 1.25 + 2.5 * j) * ky, z)['scale'] = [round(kx, 4), round(ky, 4), 1.]
     def save(s, notes=''): s.rooms(); os.makedirs(OUTD, exist_ok=True); json.dump(dict(name=s.name, notes=notes, pieces=[{k: v for k, v in r.items() if v or k in ('piece', 'x', 'y', 'z', 'rot')} for r in s.rows]), open(f'{OUTD}/{s.name}.json', 'w'), separators=(',', ':'))
 def ring(W, D):
     """(side, bay centres, joints, corner) of a W x D footprint."""
@@ -65,8 +68,7 @@ def row_building(name, N, M, floors, wall='brick_win_seg_{ab}', win='win_w1_seg'
         for i, (x, y, rot) in enumerate(bays):
             nm = ('ashlar_parapet' if stone else f'brick_parapet_{st}') if not (k == 'f' and parapet == 'corbel_date') else ('brick_parapet_date' if i == N // 2 else 'brick_parapet_corbel'); a.put(nm, x, y, top, rot); (not stone and nm != 'brick_parapet_date') and a.put(f'coping_{coping if k == "f" else "clay"}', x, y, top + 1.2, rot); a.put('roof_flashing', x + math.sin(math.radians(rot)) * -.29, y + math.cos(math.radians(rot)) * .29, top + .12, rot + 180)
         if not stone: [a.put('brick_seam_p', x, y, top, rot) for x, y, rot in joints]; a.put('brick_corner_p', *corner[:2], top, dict(f=0, r=90, b=180, l=270)[k])
-    for i in range(N):
-        for j in range(M): a.put('roof_flat_' + 'aab'[a.r.integers(3)], -W / 2 + 1.25 + 2.5 * i, -D / 2 + 1.25 + 2.5 * j, top + .12, 90 * (a.r.integers(2) * 2))
+    a.deck(W, D, top + .12)
     if cornice:
         ch = META[f'cornice_{cornice}']['height']; [a.put(f'cornice_{cornice}', x, y, top + 1.2 - ch, rot) for x, y, rot in R['f'][0]]; [a.put(f'zcornice_{cornice}_end', s * (W / 2 - .1), -D / 2, top + 1.2 - ch) for s in (-1, 1)]
     for i, s_ in enumerate(awn or []): (s_) and a.put(s_, R['f'][0][i][0], -D / 2 - .06, 3.35)
@@ -125,7 +127,7 @@ def dallas_palace():
             [a.put('brick_seam' + g, *q[:2], z, q[2]) for q in joints]; a.put('brick_corner' + g, *corner[:2], z, dict(f=0, r=90, b=180, l=270)[k])
         z += h
     for k, (bays, joints, corner) in R.items(): [(a.put('brick_parapet_panel' if k == 'f' else 'brick_parapet_plain', x, y, z, rot), a.put('coping_stone', x, y, z + 1.2, rot)) for x, y, rot in bays]; [a.put('brick_seam_p', *q[:2], z, q[2]) for q in joints]; a.put('brick_corner_p', *corner[:2], z, dict(f=0, r=90, b=180, l=270)[k])
-    [a.put('roof_flat_a', -W / 2 + 1.25 + 2.5 * i, -D / 2 + 1.25 + 2.5 * j, z + .12) for i in range(N) for j in range(M)]; a.top = z
+    a.deck(W, D, z + .12); a.top = z
     for x in (-5.8, 5.8): a.put('theatre_pier_120', x, -D / 2, 0)
     a.put('theatre_marquee_palace', 0, -D / 2, 3.35); a.put('theatre_blade_palace', -4.4, -D / 2, 4.9); a.put('theatre_ticket_booth', 0, -D / 2 - 1.0, .0); [a.put('poster_case', x, -D / 2, 1.6) for x in (-.95 - .3, .95 + .3)]; [a.put('belt_terracotta', x, y, 4.75 + 3.2, rot) for x, y, rot in R['f'][0]]; a.put('roof_vents', 2, 0, z + .12); return a
 def dallas_dry_goods(): a = row_building('dallas_dry_goods', 4, 4, 2, brick='brick_brown', wall='brick_win_pair', win='win_w2_31', dress='w2', ground=['shopfront_win_wood', 'shopfront_entry', 'shopfront_win_wood', 'shopfront_recess_wood'], parapet='corbel_date', coping='stone', sign=('sign_text_model_dry_goods', -2.5), tint=dict(trim='4a5a46', door_paint='2f3b45', metal_trim='8d8a7c'), awn=[None] * 4); [a.put('canopy_metal', x, -a.D / 2, 3.32) for x in (-3.75, -1.25)]; a.put('sign_text_vogel_shoes', 3.0, -a.D / 2 - .035, 3.8); a.put('roof_skylight', 0, 1.0, a.top + .12); a.put('blade_billiards', 4.6, -a.D / 2, 6.6); return dirt(a)
@@ -146,7 +148,7 @@ def dallas_bank():
     for k, (bays, joints, corner) in R.items():
         for i, (x, y, rot) in enumerate(bays): a.put('entablature_stone', x, y, z, rot); a.put('ashlar_balustrade' if k == 'f' else 'ashlar_parapet', x, y, z + 1.4, rot)
         a.put('entablature_stone_corner', *corner[:2], z, dict(f=0, r=90, b=180, l=270)[k])
-    [a.put('roof_flat_a', -W / 2 + 1.25 + 2.5 * i, -D / 2 + 1.25 + 2.5 * j, z + 1.4) for i in range(N) for j in range(M)]
+    a.deck(W, D, z + 1.4)
     y = -D / 2 - 2.5; n = 4
     for i in range(n): x = -5.7 + i * 11.4 / 3; a.put('column_ionic_80', x, y + .45, b); a.put('pilaster_stone_80', x, -D / 2, b)
     for x in (-5, -2.5, 0, 2.5, 5): a.put('entablature_stone', x, y, z); a.put('steps_wide', x, y - .15, b); a.put('floor_marble', x, y + 1.10, b); a.put('ceiling_coffer', x, y + 1.25, z)
@@ -237,7 +239,7 @@ def courthouse():
                 else: fit_window(a, r, 'win_w1_round' if lv == 0 else 'win_w1_31', DR('w1')); a.put('room_office' if lv else 'room44_office', x, y, z, rot)
             [a.put(f'{fam}_seam{g}', x, y, z, rot) for x, y, rot in joints]; a.put(f'{fam}_corner{g}', *corner[:2], z, dict(f=0, r=90, b=180, l=270)[k])
         [a.put('belt_stone', x, y, b + 4.36, rot) for x, y, rot in bays]; z = b + 11.6; [(a.put('entablature_stone', x, y, z, rot), a.put('ashlar_balustrade', x, y, z + 1.4, rot)) for x, y, rot in bays]; a.put('entablature_stone_corner', *corner[:2], z, dict(f=0, r=90, b=180, l=270)[k]); a.put('stone_urn', *corner[:2], z + 2.4)
-    [a.put('roof_flat_a', -W / 2 + 1.25 + 2.5 * i, -D / 2 + 1.25 + 2.5 * j, z + 1.3) for i in range(N) for j in range(M)]
+    a.deck(W, D, z + 1.3)
     for i in range(4): x = -3.3 + 2.2 * i; a.put('column_ionic_68', x, -D / 2 - .95, b + 4.4)
     for x in (-2.5, 0, 2.5): a.put('entablature_stone', x, -D / 2 - 1.35, b + 11.6); a.put('steps_wide', x, -D / 2 - 1.8, b); a.put('floor_marble', x, -D / 2 - .7, b); a.put('floor_marble', x, -D / 2 - .7, b + 4.4)
     for i in range(4): x = -3.3 + 2.2 * i; a.put('column_doric_44', x, -D / 2 - .95, b)
@@ -259,12 +261,12 @@ def street_joplin():
 ALL = [street_dallas, street_joplin, dallas_hardware, dallas_drugs, dallas_palace, dallas_dry_goods, dallas_bank, dallas_hotel, joplin_saloon, joplin_drugs, joplin_white, joplin_bank, joplin_hideout, tourist_court, church, depot, courthouse, farm_house, shotgun_house, shack_house]
 def scene(which, night=False):
     from bscene import Scene
-    S = Scene(night=night); T = lambda a, x=0, y=0, z=0, rot=0: [S.put(get(r['piece']), r['x'], r['y'], r['z'], r['rot'], r['swap'], r['tint']) for r in Asm('t').add(a.rooms(), x, y, z, rot).rows]
+    S = Scene(night=night); T = lambda a, x=0, y=0, z=0, rot=0: [S.put(get(r['piece']), r['x'], r['y'], r['z'], r['rot'], r['swap'], r['tint'], r.get('scale')) for r in Asm('t').add(a.rooms(), x, y, z, rot).rows]
     def street(L, z=0): walk(S, L)
     return S, T
-def walk(S, x0, x1, y0=-4.2, z=0., road='tar', slot='concrete'):
+def walk(S, x0, x1, y0=-4.2, z=0., road='tar', slot='concrete', deep=.2, lane=True):
     """Sidewalk slabs, granite kerb and roadway for test pictures."""
-    p = Piece(f'walk{x0}{x1}{y0}{z}'); n = round((x1 - x0) / 1.5); r = p.r; p.boxes([(x0 + (i + .5) * 1.5, y0 + .3 + (j + .5) * (-y0 - .3) / 3, z - .1 + r.normal(0, .003)) for i in range(n) for j in range(3)], [[1.492, (-y0 - .3) / 3 - .008, .2]], slot, .008, grime=.4 * r.random(n * 3)); m = round((x1 - x0) / 1.8); p.boxes([(x0 + (i + .5) * (x1 - x0) / m, y0 + .15, z - .1) for i in range(m)], [[(x1 - x0) / m - .008, .29, .2 + .01]], 'stone_dark', .015); u = M[road]['tile']; p.add([(x0 - 40, y0 - 16, z - .15), (x1 + 40, y0 - 16, z - .15), (x1 + 40, y0, z - .15), (x0 - 40, y0, z - .15)], [[0, 1, 2, 3]], [[((x0 - 40) / u, (y0 - 16) / u), ((x1 + 40) / u, (y0 - 16) / u), ((x1 + 40) / u, y0 / u), ((x0 - 40) / u, y0 / u)]], road); S.put(p)
+    p = Piece(f'walk{x0}{x1}{y0}{z}'); n = round((x1 - x0) / 1.5); r = p.r; p.boxes([(x0 + (i + .5) * 1.5, y0 + .3 + (j + .5) * (-y0 - .3) / 3, z - deep / 2 + r.normal(0, .003)) for i in range(n) for j in range(3)], [[1.492, (-y0 - .3) / 3 - .008, deep]], slot, .008, grime=.4 * r.random(n * 3)); m = round((x1 - x0) / 1.8); p.boxes([(x0 + (i + .5) * (x1 - x0) / m, y0 + .15, z - deep / 2) for i in range(m)], [[(x1 - x0) / m - .008, .29, deep + .01]], 'stone_dark', .015); u = M[road]['tile']; lane and p.add([(x0 - 40, y0 - 16, z - .15), (x1 + 40, y0 - 16, z - .15), (x1 + 40, y0, z - .15), (x0 - 40, y0, z - .15)], [[0, 1, 2, 3]], [[((x0 - 40) / u, (y0 - 16) / u), ((x1 + 40) / u, (y0 - 16) / u), ((x1 + 40) / u, y0 / u), ((x0 - 40) / u, y0 / u)]], road); S.put(p)
 def shots(which, views):
     n = which.endswith('_night'); w = which.removesuffix('_night'); S, T = scene(w, n)
     def V(name, *a, **k): (not views or name in views) and S.shot(f'{which}_{name}', *a, **k)
@@ -275,7 +277,7 @@ def shots(which, views):
     if w == 'bank': a = dallas_bank(); T(a); walk(S, -18, 18, -15.5); S.light((44, 222)); V('front', (-9, -27, 1.7), (.5, 0, 6.2), 30, (1200, 800), 24); V('door', (-4.5, -16, 2.6), (0, -8, 4.6), 30, (1000, 760), 22)
     if w == 'joplin':
         x, z = 0, 0; B = [(joplin_white(), 0), (joplin_drugs(), .5), (joplin_saloon(), 1.0), (joplin_bank(), 1.6)]
-        for a, dz in B: T(a, x + a.W / 2, a.D / 2, dz); walk(S, x, x + a.W, z=dz, road='brick_road'); x += a.W
+        for a, dz in B: T(a, x + a.W / 2, a.D / 2, dz); walk(S, x, x + a.W, z=dz, road='brick_road', deep=1.8, lane=dz == 0); x += a.W
         S.light((40, 238)); V('wide', (-7, -13.5, 1.9), (17, 0, 5.2), 25, (1300, 780), 26); V('street', (6.2, -3.0, 2.3), (19, -.3, 4.0), 27, (1200, 800), 24)
     if w == 'hideout': a = joplin_hideout(); T(a); S.ground('dirt', 0, 60); S.light((42, 215)); V('front', (-9.5, -14, 1.7), (0, 0, 3.4), 32, (1200, 800), 24)
     if w == 'court': a = tourist_court(); T(a, -4.4); S.ground('dirt', 0, 60); S.light((42, 215)); V('front', (-9, -13, 1.7), (0, 0, 2.1), 30, (1200, 740), 22)

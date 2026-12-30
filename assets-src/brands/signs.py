@@ -121,9 +121,13 @@ def draw_ghost(e, w=1024, h=1024):
         if not z: continue
         b = Board(w, h, 2, 0); b.stroke(L.rr(20, 20, w - 40, h - 40), 10, 1, True); pal = D.inks(z['look']['colors']); st = z['look']['lettering']; n = [L.cased(v, st if i == 0 else SEC[st]) for i, v in enumerate(short(z))]; b.pale = D.lum(pal[0]) > D.lum(pal[1])
         if q and pics_ok(z['id']): b.pic(D.PICS[z['id']], A([[4.3, 0, w / 2 - 215], [0, 4.3, 74.]]))
-        yy = 90 if not q else 540; letters(b, n[0], st, (70, yy, w - 140, 190 if st in L.CASED else 160), squeeze=(.5, 1.6), shade=None if b.pale else 3); len(n) > 1 and b.line(n[1], SEC[st], 120, yy + 206, w - 240, 70, squeeze=(.55, 1.4)); sl = split2(pick(z, 48, k).upper()); [b.line(r, 'gothic', 110, yy + 310 + i * 56, w - 220, 40, ink=1, track=.06, squeeze=(.5, 1.3)) for i, r in enumerate(sl)]
+        yy = 90 if not q else 540; letters(b, n[0], st, (56, yy, w - 112, 200 if st in L.CASED else 176), squeeze=(.5, 1.6), shade=None if b.pale else 3); len(n) > 1 and b.line(n[1], SEC[st], 90, yy + 204, w - 180, 82, squeeze=(.55, 1.4)); sl = split2(pick(z, 34, k).upper()); [b.line(r, 'gothic', 90, yy + 318 + i * 62, w - 180, 48, ink=1, track=.06, squeeze=(.5, 1.3)) for i, r in enumerate(sl)]
         a = rgb(b, pal).astype('f4'); lt = max(pal[:2], key=D.lum); isl = np.clip((a[..., :3] @ [.3, .59, .11] - D.lum(pal[0])) / (D.lum(pal[1]) - D.lum(pal[0]) + 1e-6), 0, 1); isl = isl if D.lum(pal[1]) > D.lum(pal[0]) else 1 - isl; base = 255 * (.42 + .55 * isl)  # white lead outlives the colour round it
-        c = a[..., :3] * .72 + hexc('#a08d76') * .28; outs.append((c, D.ghost(base, k % 991 + q * 37, amt)))
+        c = a[..., :3] * .72 + hexc('#a08d76') * .28; al = D.ghost(base, k % 991 + q * 37, amt).astype('f4')
+        if q:  # the name and the trade stay readable from across the street, whatever the weather did to the rest
+            ink = np.clip(1 - np.abs(a[..., :3] - pal[1]).sum(2) / 120, 0, 1); r_ = np.arange(h); r_ = (sm(430, 545, r_) * (1 - sm(815, 930, r_)))[:, None]; lift = np.where(ink > .3, np.maximum(al, ink * (232 - 40 * np.clip(noise('mid', h, w, k % 89), 0, 1))), np.maximum(al, 118 if abs(D.lum(pal[1]) - D.lum(pal[0])) > 60 else 165)); al = al + (lift - al) * r_
+            c = np.where((ink > .3)[..., None], c + (pal[1] * .94 - c) * r_[..., None], c * (1 + ((.82 if D.lum(pal[1]) > D.lum(pal[0]) else 1.08) - 1) * r_[..., None]))
+        outs.append((c, al))
     c, al = outs[-1]; al = al / 255
     if len(outs) > 1: c0, a0 = outs[0]; a0 = a0 / 255 * .36; o = al + a0 * (1 - al); c = (c * al[..., None] + c0 * (a0 * (1 - al))[..., None]) / np.maximum(o, 1e-4)[..., None]; al = o
     Y, X = np.mgrid[0:h, 0:w]; row = (Y % 26.7) < 3.4; head = ((X + (np.floor(Y / 26.7) % 2) * 41) % 82) < 3.4; al = al * np.where(row | head, .45, 1); return Image.fromarray(np.dstack([np.clip(c, 0, 255), quant(al * 255)]).astype('uint8'))

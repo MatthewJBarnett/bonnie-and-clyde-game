@@ -31,7 +31,8 @@ def can(b, v=0):
     else: c.fill(poly('0,0! 241,0! 241,24! 0,40!'), band) if v % 2 == 0 else [c.fill(box(0, y, 241, 5), band) for y in (4, 12, 84, 92)]
     for q in range(2):
         X = 62 + q * 120.5; art(c, b, X - 21, 14, 42, G, L, A); c.shape(poly(f'{X - 49},62! {X + 49},62! {X + 45},72! {X + 49},84! {X - 49},84! {X - 45},72!'), L, dk(L, .2), d=(0, -1.5)); nm(c, b, X, 63.5, 86, 19, G if abs(lm(G) - lm(L)) > 60 else ('soot' if lm(L) > 105 else 'cream'), maxh=12); c.fill(box(X - 38, 85.6, 76, 8.4, 3), G); c.txt(p.upper(), X, 89.8, 70, 4.8, 'gothic', L)
-        x = X + 60.2; c.fill(box(x - 9.6 if q == 0 else x - 9.6, 14, 19, 72), L, 1); c.fitpara(s[(q + v) % len(s)] + '.', x - 8.6, 18, 17, 40, 'mill', 'soot' if lm(L) > 128 else 'cream', 3.1, align='c'); c.fitpara('NET CONTENTS: ENOUGH' if q else b['motto'], x - 8.6, 66, 17, 18, 'gothic', 'soot' if lm(L) > 128 else 'cream', 2.8, align='c')
+        x = X + 60.2; c.fill(box(x - 9.6, 14, 19, 72), L, 1); t = b['motto'] if q == 0 else min(s, key=len)
+        with c.at(x, 50, 1, -90) as d: d.block(t, 0, -7.6, 68, 15.2, 'gothic', 'soot' if lm(L) > 128 else 'cream', maxh=8, stretch=1.1)  # few words, as large as the strip allows
     c.fill(box(231, 14, 10, 72), L); return c
 def carton(b, v=0):
     G, L, A = cols(b, v); c = C(72, 100, 460, G); g = goods(b); p = g[v % len(g)]; s = b['slogans']; e = b['look']['era']; k = seed(b['id']) % 3

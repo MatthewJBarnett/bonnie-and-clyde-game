@@ -74,16 +74,17 @@ def cash_loose():
         def fn(u, v): x = (u - .5) * 156; f = (v - .5) * 66; z = wv * (abs(u - .5) * 2) ** 2 * (1 if p[1] > .5 else .35) + 1.4 * math.sin(u * 8 + p[2] * 6) + 2. * math.sin(v * 3 + u * 4 + p[3] * 6) + 2.4; z += abs(u - .5) * 26 * p[5] if fold else 0; return x * (.96 if fold else 1), f, z
         o = grid(fn, 26, 10, BL, thick=.14); me = o.data; c = np.array([v.co for v in me.vertices]) * 1000; c[:, 1] *= -1; at = me.attributes.new('flat', 'FLOAT2', 'POINT'); v = (33 - c[:, 1]) / 66; at.data.foreach_set('vector', np.stack([(c[:, 0] + 78) / 156, np.clip(v * .5 + (0 if fl else .5), .003 if fl else .503, .497 if fl else .997)], 1).astype('f').ravel()); PROJ[o.name] = 'flat'
         if fl: at2 = None
-        a = r.random() * 6.28; d = r.random() ** .6 * 105; transform(o, place(math.cos(k * 2.4) * d, math.sin(k * 2.4) * d * .8, k * .75, a, r.normal(0, .03), r.normal(0, .03)))
+        a = r.random() * 6.28; d = r.random() ** .6 * 105; transform(o, place(math.cos(k * 2.4) * d, math.sin(k * 2.4) * d * .8, k * .75, a, r.normal(0, .03), r.normal(0, .03))); o.data.transform(Matrix.Diagonal((1, 1, .42, 1)))
     finish('cash_loose', 2048, {}, {}, tags=['loot', 'cash', 'prop'], notes='Seventeen loose twenties, dropped. Lies flat on the floor.', zoom=[((0, 20, 5), 80, (-.5, -1, .8))], **V2)
 def coins():
     start((0, 0, 0)); SV = mat('silver', (.62, .6, .56), (.44, .42, .38), rough=.26, metal=1., scratch=.6, dust=.03, dirt=1.2, wear='#e4dfd2', wear_amt=.5, edge=.3, ao=.002, smudge=.12); r = np.random.default_rng(8); st = mat('relief', (.55, .53, .49), (.36, .34, .3), rough=.3, metal=1., dirt=1.2, dust=.02, ao=.002)
     def coin(M, k):
         pr = [(0, 0), (.25, 14.6), (.3, 16.2), (0, 17), (0, 18.6), (.3, 19)]; pr = pr + [(2.6 - z, q) for z, q in reversed(pr)]; os_ = [lathe(pr, SV, axis='z', n=120, sharp=25)]
         for i in range(13): a = i * 2 * PI / 13; os_.append(prism([(math.cos(a + j * PI / 5) * (1 if j % 2 else .45) * .9 + 14.8 * math.cos(a), math.sin(a + j * PI / 5) * (1 if j % 2 else .45) * .9 + 14.8 * math.sin(a)) for j in range(10)], 2.2, 2.55, st, 'z', small=True))
-        pf = plate(cr([(-5.6, -8.6), (-3.6, -4.6), (-5.6, -2), (-6.8, 2), (-4.8, 6.6), (0, 8.8), (4.2, 7.4), (5.6, 4), (6.6, .8), (5.4, .2), (5.8, -2.6), (4, -4.4), (1.6, -4.6), (2.4, -7.6), (4.4, -9.4)], 4, True), 1.1, st, bevel=.5, seg=4)       # a plain profile head
-        for v in pf.data.vertices: x, y, z = v.co; v.co = (-y, z, .00235 + x)
-        os_.append(pf)
+        q = [(math.sin(j_ * PI / 5) * (8.4 if j_ % 2 == 0 else 3.4), math.cos(j_ * PI / 5) * (8.4 if j_ % 2 == 0 else 3.4)) for j_ in range(10)]
+        os_.append(add([(x, f, 2.2) for x, f in q] + [(0, 0, 3.05)], [(j_, (j_ + 1) % 10, 10) for j_ in range(10)], st, solid=False, sharp=5))        # faceted star
+        if os_[-1].data.polygons[0].normal.z < 0: os_[-1].data.flip_normals()
+        base = os_[0]; os_ += [stamp(ch, (math.sin(a) * 11.6, -math.cos(a) * 11.6, 6), 3., st, base, d=(0, 0, -1), up=(math.sin(a), -math.cos(a), 0), lift=.12) for ch, a in zip('ONE DOLLAR 1922 ', [i_ * 2 * PI / 16 for i_ in range(16)]) if ch != ' ']
         for o in os_: transform(o, M)
     for i in range(9): coin(place(r.normal(0, .6), r.normal(0, .6), i * 2.62, r.random() * 6), i)
     for i in range(5): coin(place(46 + r.normal(0, .6), -8 + r.normal(0, .6), i * 2.62, r.random() * 6), i)

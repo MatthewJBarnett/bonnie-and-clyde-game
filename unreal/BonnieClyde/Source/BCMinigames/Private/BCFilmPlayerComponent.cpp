@@ -49,14 +49,14 @@ namespace
 	/** The oldest go first, and those of other saved games before those of this one. On any thread. */
 	void ThinOut(const FString& Folder, const FString& Mine)
 	{
-		TArray<FString> Names;
-		IFileManager::Get().FindFiles(Names, *(Folder / TEXT("*.neg")), true, false);
-		if (Names.Num() <= MostNegatives)
+		TArray<FString> Found;
+		IFileManager::Get().FindFiles(Found, *(Folder / TEXT("*.neg")), true, false);
+		if (Found.Num() <= MostNegatives)
 		{
 			return;
 		}
 		TArray<TPair<FDateTime, FString>> Files;
-		for (const FString& Name : Names)
+		for (const FString& Name : Found)
 		{
 			const FDateTime Time = IFileManager::Get().GetTimeStamp(*(Folder / Name));
 			Files.Emplace(Name.StartsWith(Mine) ? Time + FTimespan::FromDays(36500.0) : Time, Name);
@@ -786,7 +786,7 @@ void UBCFilmPlayerComponent::ShowCard()
 	LastPrint.Reset();
 	Sheet->SetPicture(nullptr);
 	const FString Count = Deck.Num() > 1 ? FString::Printf(TEXT("%d of %d      "), DeckAt + 1, Deck.Num()) : FString();
-	Sheet->SetWords(Film ? Film->Describe(BCFilm::Numbered(UBCFilmComponent::PrintItem, Print)) : FString(), Count + TEXT("Click or E: next      A: back      F: keep a copy as a file      Esc: put it away"));
+	Sheet->SetWords(Film && Film->FindRoll(Print / 10) ? Film->Describe(BCFilm::Numbered(UBCFilmComponent::PrintItem, Print)) : FString(), Count + TEXT("Click or E: next      A: back      F: keep a copy as a file      Esc: put it away"));
 	const TWeakObjectPtr<UBCFilmPlayerComponent> Weak(this);
 	// The envelope can be here before the news of what is on the roll. Then it is asked again every frame, for a few seconds.
 	DeckSince = bDeckWaits ? DeckSince : FPlatformTime::Seconds();

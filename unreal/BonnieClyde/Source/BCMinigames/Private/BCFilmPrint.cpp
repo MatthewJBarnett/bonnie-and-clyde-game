@@ -8,12 +8,16 @@
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
+#include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCEconomyInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
+#include "TimerManager.h"
 
 ABCFilmPrint::ABCFilmPrint()
 {
@@ -24,7 +28,7 @@ ABCFilmPrint::ABCFilmPrint()
 	NetDormancy = DORM_DormantAll;
 
 	Touch = CreateDefaultSubobject<UBoxComponent>(TEXT("Touch"));
-	Touch->SetBoxExtent(FVector(6.f, 12.f, 9.f));
+	Touch->SetBoxExtent(FVector(6.f, 14.f, 11.f));
 	Touch->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	Touch->SetCollisionResponseToAllChannels(ECR_Ignore);
 	Touch->SetCollisionResponseToChannel(BCCollision::Interaction, ECR_Block);
@@ -33,9 +37,9 @@ ABCFilmPrint::ABCFilmPrint()
 	Card->SetupAttachment(Touch);
 	Card->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Card->SetCastShadow(false);
-	// The plane of the engine is a metre wide and looks up. Here it looks along X, away from the wall: 11 by 6.4 cm.
+	// The plane of the engine is a metre wide and looks up. Here it looks along X, away from the wall: an enlargement of 24 by 16.7 cm, border and all.
 	Card->SetRelativeRotation(FRotationMatrix::MakeFromXY(FVector(0.0, -1.0, 0.0), FVector(0.0, 0.0, -1.0)).Rotator());
-	Card->SetRelativeScale3D(FVector(0.11, 0.064, 1.0));
+	Card->SetRelativeScale3D(FVector(0.24, 0.1673, 1.0));
 }
 
 void ABCFilmPrint::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -54,6 +58,43 @@ void ABCFilmPrint::BeginPlay()
 		{
 			Paper->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.42f, 0.39f, 0.33f));
 		}
+		GetWorldTimerManager().SetTimer(Again, this, &ABCFilmPrint::Fill, 1.f, true, 0.5f);
+	}
+}
+
+void ABCFilmPrint::EndPlay(const EEndPlayReason::Type Reason)
+{
+	GetWorldTimerManager().ClearTimer(Again);
+	Super::EndPlay(Reason);
+}
+
+void ABCFilmPrint::Fill()
+{
+	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
+	UBCFilmPlayerComponent* Hands = Controller ? Controller->FindComponentByClass<UBCFilmPlayerComponent>() : nullptr;
+	const int32 Number = BCFilm::NumberOf(Item);
+	const TWeakObjectPtr<ABCFilmPrint> Weak(this);
+	// A third of the size is as much as one can see on a wall.
+	const bool bAsked = Hands && Number > 0 && Hands->Want(Number, 3, [Weak](UTexture2D* Texture)
+	{
+		ABCFilmPrint* Print = Weak.Get();
+		if (!Print || !Texture)
+		{
+			return;
+		}
+		// The paper of the wanted posters takes light and shows a picture. Until bc/life.py has made it: a material of the engine that does not.
+		UMaterialInterface* Made = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Generated/Life/M_BC_Poster.M_BC_Poster"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		Made = Made ? Made : LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/EngineMaterials/Widget3DPassThrough_Opaque.Widget3DPassThrough_Opaque"));
+		if (UMaterialInstanceDynamic* Paper = Made ? UMaterialInstanceDynamic::Create(Made, Print) : nullptr)
+		{
+			Paper->SetTextureParameterValue(TEXT("Print"), Texture);
+			Paper->SetTextureParameterValue(TEXT("SlateUI"), Texture);
+			Print->Card->SetMaterial(0, Paper);
+		}
+	});
+	if (bAsked || ++Tries > 60)
+	{
+		GetWorldTimerManager().ClearTimer(Again);
 	}
 }
 

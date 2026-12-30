@@ -227,6 +227,11 @@ def _sleeve_buttons(G, B):
         e, w = B.pl['lower_arm_l'] * A(s, 1, 1), B.pl['hand_l'] * A(s, 1, 1)
         for t in (.86, .915, .97): q = e + (w - e) * t + A(s * .02, .08, .05); c, n = on(G, q[None], .001); o.append((c[0], n[0]))
     return o
+def _press(G, zw):
+    """a skirt spans the gap between the legs instead of diving into it"""
+    P = G.P; L = lap(G.F, len(P)); m = ss(zw - .10, zw - .30, P[:, 2]); hem = P[:, 2].copy()
+    for _ in range(26): P = P + (L @ P - P) * (.55 * m)[:, None]
+    P[:, 2] = hem; G.P = P
 def _bodice(B, G, zw, gap=.009):
     """pressing: takes the hanging folds out of the front between bust and waist"""
     k = B.k; P = G.P; L = lap(G.F, len(P)); m = ss(zw + .004, zw + .030, P[:, 2]) * ss(B.pl['chest'][2] + .17 * k, B.pl['chest'][2] + .08 * k, P[:, 2]) * ss(.20 * k, .15 * k, np.abs(P[:, 0])) * ss(.05, 0, P[:, 1])
@@ -239,7 +244,7 @@ def dress(kind='day', sleeve='short', long_=.62, collar_='flat', belt=True, full
     B = ref('female'); k = B.k; t0 = dict(short=.27, elbow=.47, long=.985, puff=.24, none=.05)[sleeve]; zw = B.waist + .015 * k; fl = flare; rows = int(round(long_ / .02)); vee = neck == 'vee'
     B, G = panel('female', t0, zw, full, .020 if sleeve == 'puff' else .013, drop=-.010, scoop=.080 if vee else .020, rows=rows, flare=lambda d: .035 * ss(0, .18, d) + fl * .5 * d, sleeveless=sleeve == 'none', smooth=26, fit=1.1); w = edge_w(G, lambda P: is_neck(B)(P) | ((np.abs(P[:, 0]) > .15 * k) & (arm(B, P)[2] < .11) & (P[:, 2] > (B.hip - .1 if sleeve == 'long' else zw + .05)))); w[np.abs(G.P[:, 2] - zw) < .006] = 1
     if sleeve == 'none': b = np.unique(bound(G.F, 0)); w[b[G.P[b, 2] > zw + .05]] = 1
-    G.cutP = G.P.copy(); settle(B, G, w, slack(B, 1.03, .985), gap=.005, steps=150, K=(.95, .22, .05)); even_hem(G, G.rows); _bodice(B, G, zw); grain(B, G, 'top'); ps = []; zt = neck_ring(G, B)[0](np.array([0.]))[0][2]
+    G.cutP = G.P.copy(); settle(B, G, w, slack(B, 1.03, .985), gap=.005, steps=150, K=(.95, .22, .05)); even_hem(G, G.rows); _bodice(B, G, zw); _press(G, zw); grain(B, G, 'top'); ps = []; zt = neck_ring(G, B)[0](np.array([0.]))[0][2]
     if collar_ == 'flat': ps += collar(G, B, .004, .055, .070, gap=.10, spread=.012, kind=1, out=.004)
     if collar_ == 'point': ps += collar(G, B, .012, .050, .085, gap=.20, spread=.04, kind=1)
     if collar_ == 'high': ps += collar(G, B, .035, .012, .012, gap=.05, spread=0, kind=1)

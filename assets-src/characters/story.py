@@ -231,4 +231,6 @@ def resident(id):
     if has('flour to the elbows'): D['dust'] = (.55, .52, .46); D['grime'] = .3
     if has('barefoot'): w[:] = [x for x in w if x[0] != 'shoes']
     if has('apron over', 'leather apron', 'apron') and not fem: w.append(('apron', dict(sex='male', bib=has('leather'), long_=.46), {0: BROWNL if has('leather') else ('linen', (.58, .55, .48))}))
+    if id == 'emma_parker': D['shape'].update({'eyebrows/eyebrows-angle': -.35, 'eyebrows/eyebrows-trans': .1, 'mouth/mouth-angles': .05, 'cheek/{}-cheek-bones': .4, 'head/head-fat': -.3, 'nose/nose-scale-horiz': -.25}); D['build']['weight'] = .30; D['tall'] = 1.58; D['brow_z'] = .06; L.update(iris='blue', hair=tuple(HAIRC['light']), grey=.45, bags=.85, lipstick=0., powder=0., blotch=.3); D['hair'] = [('women', dict(style='bun', wave=.2, seed=2))]; D['hat'] = None; w[:] = [('dress', dict(kind='day', sleeve='long', long_=.68, collar_='flat', flare=.24, buttons=6), {0: ('cotton', (.060, .066, .085)), 1: ('linen', (.56, .53, .45)), 2: HORN, 3: BRASS}), w[1]]; D['wearing'] = .6
+    if id == 'cumie_barrow': D['shape']['eyebrows/eyebrows-angle'] = -.15; L.update(sun=.95, hem=1.2)
     return D

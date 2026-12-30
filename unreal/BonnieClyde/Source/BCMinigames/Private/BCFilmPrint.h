@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Engine/TimerHandle.h"
 #include "GameFramework/Actor.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "BCFilmPrint.generated.h"
@@ -7,7 +8,7 @@
 class UBoxComponent;
 class UStaticMeshComponent;
 
-/** A photograph on a wall, with a pin through it. Everybody sees a small pale card; what is on it one reads by stepping up to it. */
+/** An enlargement on a wall, with a pin through it. The photographer sees the real picture on it, friends the small one, and a pale card where there is none. */
 UCLASS(NotPlaceable)
 class ABCFilmPrint : public AActor, public IBCInteractableInterface
 {
@@ -17,6 +18,7 @@ public:
 	ABCFilmPrint();
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 	virtual void GetInteractOptions(const APawn* By, TArray<FBCInteractOption>& Out) const override;
 	virtual FText GetInteractName() const override;
@@ -25,6 +27,11 @@ public:
 	UPROPERTY(Replicated) FName Item;
 
 private:
+	/** Asks the hands of the player at this machine for the picture, until they have an answer. */
+	void Fill();
+
+	FTimerHandle Again;
+	int32 Tries = 0;
 	UPROPERTY(VisibleAnywhere, Category = "Film") TObjectPtr<UBoxComponent> Touch;
 	UPROPERTY(VisibleAnywhere, Category = "Film") TObjectPtr<UStaticMeshComponent> Card;
 };

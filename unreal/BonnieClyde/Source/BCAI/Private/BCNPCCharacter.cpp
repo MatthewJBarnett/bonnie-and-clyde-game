@@ -85,7 +85,12 @@ void ABCNPCCharacter::Setup(const FBCAISpawn& Spawn, int32 InCrowdPerson)
 	Identity.Seed = Spawn.Seed != 0 ? Spawn.Seed : FMath::RandRange(1, MAX_int32 - 1);
 	Identity.CrowdPerson = InCrowdPerson;
 	const UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
-	const FBCPersonLook* Look = People ? People->FindLook(Spawn.Look) : nullptr;
+	if (People && !Spawn.Id.IsNone() && People->GetPopulation()->FindLook(Spawn.Id) != INDEX_NONE)
+	{
+		// A named resident with a face of their own, see residents() in bc/ai.py.
+		Identity.Look = Spawn.Id;
+	}
+	const FBCPersonLook* Look = People ? People->FindLook(Identity.Look) : nullptr;
 	bFemale = Look && Look->bFemale;
 	Identity.Name = Spawn.Name.IsEmpty() ? BCAI::MakeName(Identity.Seed, bFemale) : Spawn.Name;
 	Identity.Id = Spawn.Id;

@@ -32,7 +32,7 @@ def folds(P, F):
     zf = 2.75
     for i in range(7): # the forehead: broken, uneven, bent over the brows
         zf += r.uniform(.46, .78); b = r.uniform(.35, 1.) * (1 if i < 5 else .4); c = zf + .16 * np.cos(X * .62 + r.uniform(-.5, .5)) + .15 * w1 + .05 * w2 + .05 * X * r.uniform(-1, 1); q = np.clip(.25 + b * .7 + .95 * _n(X, 0 * z + i * 3.3, .42, s, 50 + i), 0, 1.25); h = h + crease(z - c, .060 + .03 * b, .060 * Aw * q) * ss(5.6, 3.2, x) * fr
-    for i, (xo, l) in enumerate(((.52, 1.), (-.60, .7), (.12, .35))): h = h + crease(X - xo - .10 * w1 - .16 * (z - 2) * np.sign(xo), .070, .085 * Aw * l * (.6 + .5 * m) * np.clip(ss(.9, 1.5, z) * ss(3.0, 2.0, z), 0, 1)) * fr # frown
+    for i, (xo, l) in enumerate(((.52, 1.), (-.60, .7), (.12, .35))): h = h + crease(X - xo - .10 * w1 - .16 * (z - 2) * np.sign(xo), .070, .085 * Aw * l * (.30 + .80 * m) * np.clip(ss(.9, 1.5, z) * ss(3.0, 2.0, z), 0, 1)) * fr # frown
     rx, rz = x - 4.50, z + .10; an = np.arctan2(rz, rx); rr = np.hypot(rx, rz); n = 6
     for i in range(n): a0 = -.95 + 1.75 * (i + r.uniform(-.3, .3)) / (n - 1); l = r.uniform(.9, 2.3) * (.7 + .5 * sun); h = h + crease((an - a0 - .10 * np.sin(rr * 2.6 + i * 2) - .05 * w1) * rr, .042, .055 * Aw * r.uniform(.5, 1.1) * br) * ss(.10, .40, rr) * ss(l, l * .5, rr) * (rx > 0) # round the eye
     for i in range(6): zz = -.72 - .20 * i; h = h + crease(z - zz + .30 * np.clip(x - 2.9, -9, 9) * (.4 + .12 * i) - .10 * (x - 2.9) ** 2 * (1 - .1 * i) + .05 * w1 + .03 * w2, .038, .030 * A1 * br * r.uniform(.5, 1.1)) * ss(1.5, 2.1, x) * ss(4.7, 3.8, x) * fr # thin skin below it

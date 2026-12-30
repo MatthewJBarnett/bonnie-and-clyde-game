@@ -63,6 +63,7 @@ def material(slot, tint=None, night=False):
     if alpha is not None: T.L.new(alpha, b.inputs['Alpha'])
     if slot in ('canvas', 'canvas_b', 'curtain', 'shade', 'window_lit'):
         tl = T.n('BsdfTranslucent', {0: c}); sh = T.n('MixShader', [.35, b.outputs[0], tl.outputs[0]]); T.L.new(sh.outputs[0], out.inputs[0])
+    elif slot in ('wallpaper', 'plaster'): T.L.new(T.n('MixShader', [geo.outputs['Backfacing'], b.outputs[0], T.n('BsdfTransparent').outputs[0]]).outputs[0], out.inputs[0])     # one-sided, as in the game
     else: T.L.new(b.outputs[0], out.inputs[0])
     if d.get('night'):
         e = lin(d.get('emit', '000000')); b.inputs['Emission Strength'].default_value = d['night'] * (1. if night else (.0 if d['tex'] else .25 if slot.startswith('neon') else .06))
@@ -86,7 +87,7 @@ class Scene:
     def put(s, p, x=0, y=0, z=0, rot=0, swap=None, tint=None, scale=None):
         """Instance of a Piece. swap {'brick': 'brick_buff'}, tint {'trim': 'rrggbb'}."""
         if p.name not in s.cache: s.cache[p.name] = (meshes(p), p.tris())
-        ms, n = s.cache[p.name]; X = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(rot), 4, 'Z'); s.tris += n; s.count += 1
+        ms, n = s.cache[p.name]; X = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(rot), 4, 'Z') @ Matrix.Diagonal((*(scale or (1, 1, 1)), 1)); s.tris += n; s.count += 1
         for node, me, o, slots in ms:
             names = []
             for q in slots: q2 = (swap or {}).get(M[q].get('group') or q, (swap or {}).get(q, q)) if (swap or {}) else q; q2 = q2 if q2 in M else q; names.append((q2, (tint or {}).get(q2)))

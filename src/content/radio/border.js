@@ -9,28 +9,28 @@ Hobart Crail: A gentleman in Nebraska writes that he receives us on his barbed w
 
 == crystals ad advert
 Dr. Purcell's Vitality Crystals
-Hobart Crail: Are you tired? Are you tired of being tired? Dr. Purcell is standing here in a white coat.
+Hobart Crail: Are you tired? Eat a rock! Dr. Purcell is standing here in a white coat to tell you about his Vitality Crystals.
 Dr. Purcell: I am.
 Hobart Crail: Doctor, what is in the Crystals?
-Dr. Purcell: Vitality.
-Hobart Crail: There you have it, from a man of science. One dollar, postpaid. Not to be taken with water, or without it. Address your envelope to Crystals, care of this station.
+Dr. Purcell: It's probably not salt.
+Hobart Crail: There you have it, from a man of science! One dollar a box. They work if you really want them to. Write to Crystals, care of this station.
 
 == crystals_two ad advert
 A Grateful User Speaks
-Hobart Crail: With us tonight is a gentleman from Guymon who took the Crystals for thirty days.
-Man from Guymon: "Before the Crystals I could not lift my arm. Now I can lift it and put it down." Full stop.
-Hobart Crail: You need not read the full stop, sir.
-Man from Guymon: "I paid for this of my own free will." Who wrote this?
-Hobart Crail: One dollar, friends, postpaid!
+Hobart Crail: With us tonight is a man from Guymon who ate Dr. Purcell's Vitality Crystals for thirty days.
+Man from Guymon: "I feel great. They paid me five dollars."
+Hobart Crail: Only the first part, sir.
+Man from Guymon: "I feel great. Smile." It says smile here. Do I read that?
+Hobart Crail: One dollar a box, friends!
 
 == tonic ad advert
 Crail's Liver Tonic
-Hobart Crail: Your liver never complains, does it? It is too polite. It lies there in the dark, doing its best. When did you last thank it?
-Hobart Crail: Crail's Liver Tonic. The government has asked us not to say what it does. So write and ask, friends, and we will tell you privately.
+Hobart Crail: Crail's Liver Tonic! It's good for your liver. I can't tell you what it does. The law is clear on that.
+Hobart Crail: Doctors hate it, friends. We asked four. By mail only, one dollar, and please don't come to the old address. We move a lot.
 
 == chicks ad advert months:2-5
 One Hundred Baby Chicks
-Hobart Crail: One hundred live baby chicks for two dollars and ninety-five cents. We do not say what kind. We do not say which are hens. We say one hundred, and we say live, and that is as of the moment the lid goes on.
+Hobart Crail: One hundred live baby chicks, by mail, for two dollars and ninety-five cents! Some are hens. Some are roosters. One may be a duck. Open the box in the kitchen, and shut the door first.
 
 == tarrant_open show drama hours:18-19 from:1932-10 before:1933-12
 The Manhunt Hour

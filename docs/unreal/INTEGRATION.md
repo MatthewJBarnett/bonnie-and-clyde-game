@@ -58,3 +58,8 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 - [ ] Economy, Interaction: safes and registers are static models with markers; opening them needs actors.
 - [ ] Art: lamps, side tables, stoves, fences and poles are still boxes, `python3 world_buildings_pieces.py` lists them.
 - [ ] Performance: about 0.9 million instances, unmeasured on the build computer.
+
+## Sixth batch, 09:10 UTC: Life finished
+- [ ] BCLaw and BCCharacter treat `IsHidden()` as out of sight, or hiding fails. BCLaw raises `BC.Event.Law.Arrested` or `Jailed`.
+- [ ] BCAI: a soft command, so that people under orders still react to gunfire. Events for unused stories: `train_robbery`, `sighting`, `reward`, `gang_member_lost`.
+- [ ] Art: `tools/blender.sh assets-src/life/build.py` (wreath, reward bill, lamp) has never run.

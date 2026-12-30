@@ -20,8 +20,8 @@ Harlan Whitlock: There has been talk that I had no shoes on. I will not dignify 
 
 == harmony ad advert
 First Republic Bank
-Prentiss Vane: Marble. Bronze. Eleven inches of steel. The First Republic Bank of Dallas, where your savings sleep soundly.
-Prentiss Vane: It says here, "as no robber has ever". I am told that this line has been struck out. There is another line. That has been struck out as well. The First Republic. Marble, and bronze.
+Prentiss Vane: The First Republic Bank of Dallas. Marble walls, bronze doors, and a safe with eleven inches of steel.
+Prentiss Vane: It says here, "We have never been robbed." Somebody has crossed that out. The First Republic Bank. Very nice walls.
 
 == marco ad advert
 Marco's Cafe, Elm Street
@@ -38,13 +38,13 @@ Otto Brandt: No. It is the oil.
 
 == titche ad advert
 Titche Tailors
-Dorothea Hume-Pryor: A gentleman is known by his lapel. Titche Tailors can turn last year's collar so that not even his wife will know. And ladies, that grey coat has another winter in it, if one is clever with a button.
-Dorothea Hume-Pryor: Everyone is being clever with a button this year. I saw a very good family on Sunday that was practically all buttons.
+Dorothea Hume-Pryor: Is your coat worn out? Titche Tailors will turn it inside out, and it looks like new. Only you will know, and anybody who sees the pockets.
+Dorothea Hume-Pryor: I saw a very good family on Sunday with all their pockets on the outside. We said nothing. We asked for the address.
 
 == palace ad advert
 At the Palace
-Prentiss Vane: This week at the Palace Movie House, a picture about a millionaire who loses everything and learns to laugh. Matinee ten cents.
-Prentiss Vane: Refrigerated air. The management does not mind if you see it twice. The management knows that it is warm in there, and what it is like outside.
+Prentiss Vane: This week at the Palace Movie House: Laugh, Millionaire! He lost his money, his house, and his pants. Tickets are ten cents.
+Prentiss Vane: The Palace has cold air. If you have seen the picture and you are only there for the cold air, please laugh anyway.
 
 == society show talk hours:14-17
 Swiss Avenue Notes
@@ -61,7 +61,7 @@ Ranger Bob of the Rio Grande, Part 212
 sound: coconut shells, trotting
 Ranger Bob: Whoa, Thunder! Those tracks are fresh, Little Sal. Three men, a mule, and one of them sings tenor.
 Little Sal: How can you tell all that, Ranger Bob?
-Ranger Bob: Experience, Sal. And clean living. And Golden Acre Flour, the flour that rises when you call. Look out!
+Ranger Bob: Experience, Sal. And clean living. And Golden Acre Flour. Big biscuits, big shirts. Look out!
 sound: a door slammed hard; it is meant to be a gun
 Prentiss Vane: Has Ranger Bob been hit? It would be the ninth time. Tomorrow at five.
 

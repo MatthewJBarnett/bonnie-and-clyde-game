@@ -82,8 +82,8 @@ Hap Purdom: "Red Clay Lament".
 
 == powder ad advert
 Tri-State Powder and Fuse
-Hap Purdom: Is there a stump in your life? Tri-State Powder will have a frank talk with it. Now in half sticks, for the smaller farm and the nervous wife.
-Hap Purdom: And folks, please. It is not for fishing. I've got a letter here from the fish.
+Hap Purdom: Is there a tree stump on your farm? Blow it up! Tri-State dynamite. Light it, and run.
+Hap Purdom: And folks, please don't use it for fishing. A man in Galena did. He's looking for his boat.
 
 == lords_ad ad advert from:1933-12-05
 The House of Lords
@@ -92,8 +92,8 @@ Ruby Lamar: Same bar, same prices. The tea is now tea. If you've been ordering t
 
 == castle_ad ad advert
 Slim's Castle
-Hap Purdom: Going north? Stop at Slim's Castle! It has got a turret, it's got gasoline, and it's got the world's largest ball of something. Slim won't say what. He says guess.
-Hap Purdom: A dime to look, a nickel to touch, and a dollar if you're sick on it.
+Hap Purdom: Going north? Stop at Slim's Castle! He's got gasoline, he's got a tower, and he's got the world's largest ball of string. He started it because he was bored, and he still is.
+Hap Purdom: A dime to look, a nickel to touch. Don't pull the end.
 
 == jewel_ad ad advert
 Neosho Milling Jewelers

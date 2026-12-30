@@ -680,7 +680,7 @@
   "lines": [
    [
     "Hobart Crail",
-    "Are you tired? Are you tired of being tired? Dr. Purcell is standing here in a white coat."
+    "Are you tired? Eat a rock! Dr. Purcell is standing here in a white coat to tell you about his Vitality Crystals."
    ],
    [
     "Dr. Purcell",
@@ -692,11 +692,11 @@
    ],
    [
     "Dr. Purcell",
-    "Vitality."
+    "It's probably not salt."
    ],
    [
     "Hobart Crail",
-    "There you have it, from a man of science. One dollar, postpaid. Not to be taken with water, or without it. Address your envelope to Crystals, care of this station."
+    "There you have it, from a man of science! One dollar a box. They work if you really want them to. Write to Crystals, care of this station."
    ]
   ],
   "when": {}
@@ -710,23 +710,23 @@
   "lines": [
    [
     "Hobart Crail",
-    "With us tonight is a gentleman from Guymon who took the Crystals for thirty days."
+    "With us tonight is a man from Guymon who ate Dr. Purcell's Vitality Crystals for thirty days."
    ],
    [
     "Man from Guymon",
-    "\"Before the Crystals I could not lift my arm. Now I can lift it and put it down.\" Full stop."
+    "\"I feel great. They paid me five dollars.\""
    ],
    [
     "Hobart Crail",
-    "You need not read the full stop, sir."
+    "Only the first part, sir."
    ],
    [
     "Man from Guymon",
-    "\"I paid for this of my own free will.\" Who wrote this?"
+    "\"I feel great. Smile.\" It says smile here. Do I read that?"
    ],
    [
     "Hobart Crail",
-    "One dollar, friends, postpaid!"
+    "One dollar a box, friends!"
    ]
   ],
   "when": {}
@@ -740,11 +740,11 @@
   "lines": [
    [
     "Hobart Crail",
-    "Your liver never complains, does it? It is too polite. It lies there in the dark, doing its best. When did you last thank it?"
+    "Crail's Liver Tonic! It's good for your liver. I can't tell you what it does. The law is clear on that."
    ],
    [
     "Hobart Crail",
-    "Crail's Liver Tonic. The government has asked us not to say what it does. So write and ask, friends, and we will tell you privately."
+    "Doctors hate it, friends. We asked four. By mail only, one dollar, and please don't come to the old address. We move a lot."
    ]
   ],
   "when": {}
@@ -758,7 +758,7 @@
   "lines": [
    [
     "Hobart Crail",
-    "One hundred live baby chicks for two dollars and ninety-five cents. We do not say what kind. We do not say which are hens. We say one hundred, and we say live, and that is as of the moment the lid goes on."
+    "One hundred live baby chicks, by mail, for two dollars and ninety-five cents! Some are hens. Some are roosters. One may be a duck. Open the box in the kitchen, and shut the door first."
    ]
   ],
   "when": {
@@ -2324,11 +2324,11 @@
   "lines": [
    [
     "Hap Purdom",
-    "Is there a stump in your life? Tri-State Powder will have a frank talk with it. Now in half sticks, for the smaller farm and the nervous wife."
+    "Is there a tree stump on your farm? Blow it up! Tri-State dynamite. Light it, and run."
    ],
    [
     "Hap Purdom",
-    "And folks, please. It is not for fishing. I've got a letter here from the fish."
+    "And folks, please don't use it for fishing. A man in Galena did. He's looking for his boat."
    ]
   ],
   "when": {}
@@ -2362,11 +2362,11 @@
   "lines": [
    [
     "Hap Purdom",
-    "Going north? Stop at Slim's Castle! It has got a turret, it's got gasoline, and it's got the world's largest ball of something. Slim won't say what. He says guess."
+    "Going north? Stop at Slim's Castle! He's got gasoline, he's got a tower, and he's got the world's largest ball of string. He started it because he was bored, and he still is."
    ],
    [
     "Hap Purdom",
-    "A dime to look, a nickel to touch, and a dollar if you're sick on it."
+    "A dime to look, a nickel to touch. Don't pull the end."
    ]
   ],
   "when": {}
@@ -3640,11 +3640,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Marble. Bronze. Eleven inches of steel. The First Republic Bank of Dallas, where your savings sleep soundly."
+    "The First Republic Bank of Dallas. Marble walls, bronze doors, and a safe with eleven inches of steel."
    ],
    [
     "Prentiss Vane",
-    "It says here, \"as no robber has ever\". I am told that this line has been struck out. There is another line. That has been struck out as well. The First Republic. Marble, and bronze."
+    "It says here, \"We have never been robbed.\" Somebody has crossed that out. The First Republic Bank. Very nice walls."
    ]
   ],
   "when": {}
@@ -3706,11 +3706,11 @@
   "lines": [
    [
     "Dorothea Hume-Pryor",
-    "A gentleman is known by his lapel. Titche Tailors can turn last year's collar so that not even his wife will know. And ladies, that grey coat has another winter in it, if one is clever with a button."
+    "Is your coat worn out? Titche Tailors will turn it inside out, and it looks like new. Only you will know, and anybody who sees the pockets."
    ],
    [
     "Dorothea Hume-Pryor",
-    "Everyone is being clever with a button this year. I saw a very good family on Sunday that was practically all buttons."
+    "I saw a very good family on Sunday with all their pockets on the outside. We said nothing. We asked for the address."
    ]
   ],
   "when": {}
@@ -3724,11 +3724,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "This week at the Palace Movie House, a picture about a millionaire who loses everything and learns to laugh. Matinee ten cents."
+    "This week at the Palace Movie House: Laugh, Millionaire! He lost his money, his house, and his pants. Tickets are ten cents."
    ],
    [
     "Prentiss Vane",
-    "Refrigerated air. The management does not mind if you see it twice. The management knows that it is warm in there, and what it is like outside."
+    "The Palace has cold air. If you have seen the picture and you are only there for the cold air, please laugh anyway."
    ]
   ],
   "when": {}
@@ -3800,7 +3800,7 @@
    ],
    [
     "Ranger Bob",
-    "Experience, Sal. And clean living. And Golden Acre Flour, the flour that rises when you call. Look out!"
+    "Experience, Sal. And clean living. And Golden Acre Flour. Big biscuits, big shirts. Look out!"
    ],
    [
     "sound",

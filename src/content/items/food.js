@@ -73,7 +73,7 @@ malted_milk|Chocolate malted|.15|0|.5|1|heal=20 focus=.2|hot counter shape=cup|T
 orange_drink|Orange drink|.05|.01|.55|6|heal=5 stamina=.1|counter|Has been introduced to an orange.
 lemonade|Glass of lemonade|.05|0|.3|1|heal=5 stamina=.25|hot counter season=summer shape=cup|Church money. Ada charges ten and puts it on the bill.
 spring_water|Jug of spring water|.05|0|3.8|1|heal=4 stamina=.4 portions=4 radiator=1|shape=jar|Boise City sells it by the jug now. Works in you and in the radiator.
-near_beer|Bottle of near beer|.10|.02|.65|6|heal=4 focus=.02|counter until=1933-04-07|One half of one per cent. Whoever named it had a poor sense of distance.
+near_beer|Bottle of near beer|.10|.02|.65|6|heal=4 focus=.02|counter until=1933-04-07|It looks like beer. Drink ten and feel nothing.
 beer_legal|Bottle of 3.2 beer|.10|.03|.65|12|heal=6 drunk=.06 focus=.05|bar from=1933-04-07|Legal since the seventh of April. Men who had not been thirsty in thirteen years stood in line for it.
 beer_wildcat|Quart of home brew|.25|.08|1.1|6|heal=6 drunk=.15|bar quiet|Do not shake it, do not drink the last inch, and do not store it over the bed.
 whiskey|Pint of rye|2.50|1.20|.6|6|heal=15 drunk=.4 focus=-.1|bar liquor trade quiet|Prescription stock, or so the label claims. The doctor's name on it is a man who died in 1919.

@@ -17,7 +17,7 @@ Contributor 2 decided this on 30 December 2026. Sounds synthesised in code stay 
 About 45 free fonts under the SIL Open Font License in `assets-src/brands/print_fonts` (licence texts in `LICENSES.txt`), used only for posters, labels and small print. Recommended to Matthew, who has not answered yet; kept under his "assume the recommended path" of the night of 30 December 2026. To undo: redraw with our own lettering in `logos_type.py`. Signs and brand marks use our own letters.
 
 ## Test: MetaHuman for Clyde's face
-Approved by Matthew on 30 December 2026, who assumes contributor 2 agrees; contributor 2 may say no at any time. A test only, compared with our own Clyde on the same portrait stage. Nothing made by it is committed: this repository is public. Terms and facts: `docs/unreal/METAHUMAN.md`. Nobody signs in, creates an account or accepts terms on another person's behalf.
+**On hold.** Matthew approved it on 30 December 2026; contributor 2 wants to be asked first, and that counts: nothing runs, not even the probe, until they answer. A test only, compared with our own Clyde on the same portrait stage. Nothing made by it is committed: this repository is public. Terms and facts: `docs/unreal/METAHUMAN.md`. Nobody signs in, creates an account or accepts terms on another person's behalf.
 
 **People share a base, not a look** (contributor 2, 30 December 2026). Everyone may start from the same body, but nobody may look like a copy:
 - Each named resident has their own face, build, age, skin, hair and clothes, matching the description in `src/content/residents`.

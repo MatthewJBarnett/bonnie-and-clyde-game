@@ -136,6 +136,11 @@ void UBCInteractorComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 				bKeySpent = true;
 				Begin(Index);
 			}
+			else if (HasList())
+			{
+				bKeySpent = true;
+				SetListOpen(true);
+			}
 			else if (View.Options.IsEmpty() && KeyTime > 0.45f)
 			{
 				// Nothing in front of you: let go of what you carry. Looking up throws it.
@@ -186,7 +191,18 @@ int32 UBCInteractorComponent::FindOption(bool bHold) const
 	{
 		return (View.Options[0].Hold > 0.f) == bHold ? 0 : 1;
 	}
+	// More than that: the key does the first thing in its own way, and the other way opens the list. A crime is never done by a mere tap or a slip.
+	if (Count > 1 && !View.Options[0].bCrime && View.Options[0].Refusal.IsEmpty())
+	{
+		return (View.Options[0].Hold > 0.f) == bHold ? 0 : INDEX_NONE;
+	}
 	return INDEX_NONE;
+}
+
+bool UBCInteractorComponent::HasList() const
+{
+	const int32 Count = View.Options.Num();
+	return Count > 2 || (Count == 2 && (View.Options[0].Hold > 0.f) == (View.Options[1].Hold > 0.f));
 }
 
 void UBCInteractorComponent::OnPress()
@@ -227,7 +243,7 @@ void UBCInteractorComponent::OnPress()
 			Begin(0);
 		}
 	}
-	else if (const int32 Tap = FindOption(false); Tap != INDEX_NONE && FindOption(true) == INDEX_NONE)
+	else if (const int32 Tap = FindOption(false); Tap != INDEX_NONE && FindOption(true) == INDEX_NONE && !HasList())
 	{
 		// Only a tap is possible, so there is nothing to wait for.
 		bKeySpent = true;
@@ -340,7 +356,15 @@ void UBCInteractorComponent::GetUIPrompts(const APlayerController* Player, TArra
 	{
 		Show(View.Options[View.Holding], true);
 	}
-	else if (View.Options.Num() == 1 || FindOption(true) != INDEX_NONE)
+	else if (HasList() && (FindOption(false) == 0 || FindOption(true) == 0))
+	{
+		Show(View.Options[0], false);
+		FBCUIPrompt& More = Out.AddDefaulted_GetRef();
+		More.Text = FString::Printf(TEXT("%d more"), View.Options.Num() - 1);
+		More.bHold = View.Options[0].Hold <= 0.f;
+		More.Priority = 9;
+	}
+	else if (View.Options.Num() == 1 || !HasList())
 	{
 		for (const FBCInteractOption& Option : View.Options)
 		{

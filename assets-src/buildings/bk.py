@@ -18,7 +18,7 @@ mat('brick_red', 'brick', .8, palette=['a0644e', '945947', 'a46c54', '8a5243', '
 mat('brick_brown', 'brick', .8, palette=['8a6652', '785345', '946f59', '6a4c42', '9d7c61', '815b4a', '5e473e', '8c634f'], group='brick')
 mat('brick_buff', 'brick', .8, palette=['cdb48c', 'bfa47c', 'd6c29c', 'b2956c', 'c8ad86', 'dac9a6', 'a38760', 'c3aa82'], group='brick')
 mat('brick_white', 'paintmetal', .8, tint='ded8c9', var=.05, rough=1.5, group='brick', chip='8a5140')
-mat('mortar', 'mortar', .8, var=0., tint_all='d2c4ae'); mat('stone', 'limestone', 1.6, var=.16, tint_all='eadfca'); mat('stone_dark', 'limestone', 1.6, tint_all='a48f78', var=.2)
+mat('mortar', 'mortar', .8, var=0., tint_all='d2c4ae'); mat('stone', 'limestone', 1.6, var=.16, tint_all='eadfca'); mat('stone_dark', 'limestone', 1.6, tint_all='7d6a54', var=.1)
 mat('fieldstone', 'fieldstone', 1.2, palette=['d9d1c2', 'bdb8ad', 'e0d0b2', 'c6ad8e', 'b0aba3', 'd8ccb6', 'cdbfa6', 'b9a48c'])
 mat('terracotta', 'terracotta', 1.2, var=.08); mat('concrete', 'concrete', 2., var=.1)
 mat('trim', 'paintwood_new', 1.2, tint='e4dcc8', var=.05, group='paint'); mat('siding', 'paintwood', 1.2, tint='e6e1d2', var=.08, group='paint'); mat('door_paint', 'paintwood_new', 1.2, tint='3d4a3a', var=.05, group='paint')

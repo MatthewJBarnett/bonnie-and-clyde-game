@@ -205,7 +205,7 @@ def light(spawn, pitch=-34.0, yaw=-140.0):
     volume.set_editor_property('unbound', True)
     settings = volume.get_editor_property('settings')
     for key, value in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_min_brightness=4.2, auto_exposure_max_brightness=15.6, auto_exposure_bias=-.25, auto_exposure_low_percent=55.0, auto_exposure_high_percent=92.0,
-                           bloom_method=unreal.BloomMethod.BM_SOG, bloom_intensity=.55, bloom_threshold=-1.0, vignette_intensity=.32, film_slope=.84, film_toe=.5, film_shoulder=.3, film_grain_intensity=.1, motion_blur_amount=.35).items():
+                           local_exposure_shadow_contrast_scale=.72, local_exposure_highlight_contrast_scale=.8, bloom_method=unreal.BloomMethod.BM_SOG, bloom_intensity=.55, bloom_threshold=-1.0, vignette_intensity=.32, film_slope=.84, film_toe=.5, film_shoulder=.3, film_grain_intensity=.1, motion_blur_amount=.35).items():
         try:
             settings.set_editor_property('override_' + key, True)
             settings.set_editor_property(key, value)

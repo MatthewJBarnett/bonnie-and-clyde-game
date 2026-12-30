@@ -112,7 +112,7 @@ def biplane(b):
     b.node('propeller', (0, -2.27, 1.44)); o = V((0, -2.27, 1.44)); b.mat('mahog2').cyl(o - Y * .06, o + Y * .06, .11, seg=24, ch=.01); b.mat('grey_iron').cyl(o - Y * .075, o - Y * .055, .085, seg=20, ch=.004); [b.bolt(o - Y * .075 + V((math.cos(t), 0, math.sin(t))) * .062, -Y, .011, .012) for t in [pi * k / 3 for k in range(6)]]; b.cyl(o - Y * .10, o - Y * .07, .03, seg=12)
     for s in (-1, 1):
         def pf(p, q, s=s): r = lerp(.05, 1.22, p); w = (.075 + .075 * math.sin(min(1, r / .95) * pi * .62)) * (math.sqrt(max(.0, 1 - max(0, (r - 1.02) / .2) ** 2)) if r > 1.02 else 1) + .001; an = lerp(1.05, .30, p); a = 2 * pi * q; cx, cy = math.cos(a) * w, math.sin(a) * w * lerp(.55, .10, min(1, p * 2.2)); return o + V((s * (cx * math.cos(an) - cy * math.sin(an)), cx * math.sin(an) * 1 + cy * math.cos(an), s * r)) if 1 else 0
-        b.mat('mahog2').grid(pf, 30, 20, wu=1.2, wv=.4); b.mat('brass').grid(lambda p, q: V(pf(.84 + .16 * p, .43 + .14 * q)) + V((0, 0, 0)) - Y * .0015, 10, 4, two=True)
+        b.mat('mahog2').grid(lambda p, q: pf(p, 1 - q), 30, 20, wu=1.2, wv=.4); b.mat('brass').grid(lambda p, q: V(pf(.84 + .16 * p, .43 + .14 * q)) + V((0, 0, 0)) - Y * .0015, 10, 4, two=True)
     # wings
     b.node('body'); zu = 2.62; yu, ylw = -1.0, -.42; cu, cl = 1.48, 1.34
     for s in (-1, 1):

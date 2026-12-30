@@ -4,6 +4,7 @@ Other scripts use:   from bc import materials
     materials.instance('/Game/Generated/Props/MI_Rope', 'Surface', scalars={'Grime': .8}, textures={'BaseColor': tex}, phys='Cloth')
 Everything a master can do is a parameter; the list with defaults is printed by materials.describe('Surface') and written in docs/unreal/core.md.
 Objects change single values without an instance through custom primitive data, see CPD."""
+import hashlib
 import importlib
 import json
 import os
@@ -336,7 +337,21 @@ class Graph:
         if not MEL.connect_material_property(node, self.output_name(node, out), getattr(unreal.MaterialProperty, prop)):
             raise RuntimeError(f'{self.name}: cannot connect {prop}')
 
+    # What the properties are called where it is not simply the name of the usage.
+    FLAGS = dict(SPLINE_MESH='used_with_spline_meshes')
+
+    def use(self, usage):
+        flag = self.FLAGS.get(usage, 'used_with_' + usage.lower())
+        try:
+            self.m.set_editor_property(flag, True)
+        except Exception:
+            MEL.set_material_usage(self.m, getattr(unreal.MaterialUsage, 'MATUSAGE_' + usage))
+
     def finish(self, front, ao=None, mask=None, offset=None, usage=('NANITE', 'INSTANCED_STATIC_MESHES')):
+        # First of all what it is used for. SetMaterialUsage compiles at once, and with an offset already joined on it crashed the editor (Nanite, M_BC_Foliage, 5.8.2).
+        # As plain properties, on a material without any connection, nothing has to be compiled yet.
+        for u in usage:
+            self.use(u)
         self.result('MP_FRONT_MATERIAL', front)
         if ao is not None:
             self.result('MP_AMBIENT_OCCLUSION', ao)
@@ -344,8 +359,6 @@ class Graph:
             self.result('MP_OPACITY_MASK', mask)
         if offset is not None:
             self.result('MP_WORLD_POSITION_OFFSET', offset)
-        for u in usage:
-            MEL.set_material_usage(self.m, getattr(unreal.MaterialUsage, 'MATUSAGE_' + u))
         errors = MEL.recompile_material(self.m)
         if errors:
             raise RuntimeError(f'{self.name} does not compile: ' + '; '.join(str(e) for e in list(errors)[:4]))
@@ -628,10 +641,11 @@ def cloth(name='Cloth', masked=False):
 
 
 def profile(name, albedo, distance, tint):
-    """Light under the skin, from measured values: mean free path in centimetres per colour."""
+    """Light under the skin. distance: mean free path in centimetres. At a scale of 1 the engine spread it ten times too far and skin was washed out in blocks (shots/skin_effect.jpg);
+    scale .1 with .12 for skin and .04 for eyes was found in the engine, round seven."""
     p = create(ROOT + '/' + name, unreal.SubsurfaceProfile, unreal.SubsurfaceProfileFactory())
     s = p.get_editor_property('settings')
-    for k, v in dict(surface_albedo=color(albedo), mean_free_path_color=color(tint), mean_free_path_distance=distance, enable_burley=True, enable_mean_free_path=True, world_unit_scale=1., ior=1.4, roughness0=.75, roughness1=1.3, lobe_mix=.85, extinction_scale=1., normal_scale=.08).items():
+    for k, v in dict(surface_albedo=color(albedo), mean_free_path_color=color(tint), mean_free_path_distance=distance, enable_burley=True, enable_mean_free_path=True, world_unit_scale=.1, ior=1.4, roughness0=.75, roughness1=1.3, lobe_mix=.85, extinction_scale=1., normal_scale=.08).items():
         s.set_editor_property(k, v)
     p.set_editor_property('settings', s)
     EAL.save_loaded_asset(p, False)
@@ -652,7 +666,7 @@ def body_space(g):
 
 def skin():
     """Faces and hands. The numbers of the object are those of UBCAppearanceComponent. Eyes says where the face is, see face_place(); without it there are no zones and lines."""
-    p = profile('SP_BC_Skin', (.91, .55, .43), 1.2, (1., .37, .2))
+    p = profile('SP_BC_Skin', (.91, .55, .43), .12, (1., .37, .2))
     g = Graph('Skin', subsurface_profile=p)
     rest = body_space(g)
     uv = g.uv()
@@ -662,11 +676,11 @@ def skin():
     eyes = g.vector('Eyes', (0, 0, 0, 0), 'Face')
     k = g.code('Skin', Tex=bc, Tint=g.vector('Tint'), RoughIn=g.one('Saturate', g.math('Multiply', (orm, 'G'), g.scalar('RoughnessScale', 1.))), AO=(orm, 'R'), N=n, UV=uv, UVX=g.one('DDX', uv), UVY=g.one('DDY', uv),
                PoresN=g.texture('PoresNormal', 'SkinN', 'normal', 'Shared'), Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), PoreTile=g.scalar('PoreTiling', 14., 'Skin'), PoreDepth=g.scalar('PoreDepth', .45, 'Skin'), **rest,
-               Eyes=g.append(eyes, (eyes, 'A')), Zones=g.scalar('Zones', .6, 'Face'), Age=g.scalar('Age', .4, 'Face'), Beard=g.scalar('Beard', 0., 'Face'), LipCalm=g.scalar('LipCalm', .6, 'Face'), Fuzz=g.scalar('PeachFuzz', .14, 'Skin'),
-               Pallor=g.data('Pallor'), Sweat=g.scalar('Sweat', .35, 'Skin'), Dirt=g.math('Add', g.data('Dirt'), g.scalar('SkinDirt', .02, 'Skin')), Blood=g.data('Blood'), Wetness=g.data('Soaked'), DirtColor=g.world('DustColor'), Distance=g.node('PixelDepth'))
+               Eyes=g.append(eyes, (eyes, 'A')), Zones=g.scalar('Zones', .6, 'Face'), Age=g.scalar('Age', .4, 'Face'), Beard=g.scalar('Beard', 0., 'Face'), LipCalm=g.scalar('LipCalm', .6, 'Face'), Fuzz=g.scalar('PeachFuzz', .05, 'Skin'),
+               Pallor=g.data('Pallor'), Sweat=g.scalar('Sweat', .16, 'Skin'), Dirt=g.math('Add', g.data('Dirt'), g.scalar('SkinDirt', .02, 'Skin')), Blood=g.data('Blood'), Wetness=g.data('Soaked'), DirtColor=g.world('DustColor'), Distance=g.node('PixelDepth'))
     slab = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_DIFFUSION, subsurface_profile=p),
-                       DiffuseAlbedo=k, F0=(k, 'OutF0'), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SecondRoughness=(k, 'OutRough2'), SecondRoughnessWeight=g.scalar('Oil', .4, 'Skin'),
-                       SSSMFPScale=g.math('Multiply', (k, 'OutThin'), g.scalar('Translucence', 1., 'Skin')), FuzzAmount=(k, 'OutFuzz'), FuzzColor=g.math('Multiply', k, 1.35), FuzzRoughness=g.constant(.55))
+                       DiffuseAlbedo=k, F0=(k, 'OutF0'), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SecondRoughness=(k, 'OutRough2'), SecondRoughnessWeight=g.scalar('Oil', .28, 'Skin'),
+                       SSSMFPScale=g.math('Multiply', (k, 'OutThin'), g.scalar('Translucence', 1., 'Skin')), FuzzAmount=(k, 'OutFuzz'), FuzzColor=g.math('Multiply', k, 1.1), FuzzRoughness=g.constant(.55))
     g.finish(slab, ao=(k, 'OutAO'), usage=('SKELETAL_MESH', 'MORPH_TARGETS'))
 
 
@@ -687,12 +701,12 @@ def garment():
 
 
 def eye():
-    p = profile('SP_BC_Eye', (.85, .8, .77), .4, (1., .55, .45))
+    p = profile('SP_BC_Eye', (.85, .8, .77), .04, (1., .55, .45))
     g = Graph('Eye', subsurface_profile=p)
     uv = g.uv(None)
     view = g.one('Transform', g.node('CameraVectorWS'), transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_TANGENT)
     k = g.code('Eye', Tex=g.texture('BaseColor', 'White', 'color'), UV=uv, UVX=g.one('DDX', uv), UVY=g.one('DDY', uv), ViewT=view, IrisRadius=g.scalar('IrisRadius', .16, 'Eye'), IrisDepth=g.scalar('IrisDepth', .05, 'Eye'),
-               PupilScale=g.scalar('PupilScale', 1., 'Eye'), Limbus=g.scalar('Limbus', .12, 'Eye'), IrisTint=g.vector('IrisTint', (1, 1, 1), 'Eye'), ScleraTint=g.vector('ScleraTint', (.86, .8, .76), 'Eye'), LidShade=g.scalar('LidShade', .5, 'Eye'), TearLine=g.scalar('TearLine', .8, 'Eye'), TearAt=g.scalar('TearAt', .95, 'Eye'))
+               PupilScale=g.scalar('PupilScale', 1., 'Eye'), Limbus=g.scalar('Limbus', .12, 'Eye'), IrisTint=g.vector('IrisTint', (1, 1, 1), 'Eye'), ScleraTint=g.vector('ScleraTint', (.94, .89, .85), 'Eye'), LidShade=g.scalar('LidShade', .28, 'Eye'), TearLine=g.scalar('TearLine', .8, 'Eye'), TearAt=g.scalar('TearAt', .95, 'Eye'))
     slab = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_DIFFUSION, subsurface_profile=p),
                        DiffuseAlbedo=k, F0=(k, 'OutF0'), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SSSMFPScale=g.math('Subtract', 1., (k, 'OutIris')))
     g.finish(slab, usage=('SKELETAL_MESH', 'MORPH_TARGETS'))
@@ -965,6 +979,8 @@ def table():
 
 MASTERS = [surface, lambda: surface('SurfaceMasked', masked=True, two_sided=True), lambda: surface('SurfaceSkinned', skinned=True, two_sided=True), kit, layered_mesh, landscape, car_paint, glass, room_window,
            cloth, lambda: cloth('ClothMasked', masked=True), skin, garment, eye, hair_cards, hair_strands, foliage, lambda: foliage('FoliageMasked', masked=True), bark, decal, signs, lambda: signs('SignsPainted', masked=True)]
+# Same order as MASTERS. Those that move in the wind are made last.
+WINDY = ('Foliage', 'FoliageMasked', 'Bark')
 NAMES = ('Surface', 'SurfaceMasked', 'SurfaceSkinned', 'Kit', 'Layered', 'Landscape', 'CarPaint', 'Glass', 'RoomWindow', 'Cloth', 'ClothMasked', 'Skin', 'Garment', 'Eye', 'HairCards', 'HairStrands', 'Foliage', 'FoliageMasked', 'Bark', 'Decal', 'Signs', 'SignsPainted')
 
 
@@ -976,19 +992,37 @@ def build():
     roof_map()
     here = os.path.dirname(os.path.abspath(__file__))
     sources = [os.path.join(here, f) for f in ('materials.py', 'material_hlsl.py')]
-    # Rebuilding a master compiles thousands of shaders, so it only happens when this code has changed.
-    fresh = all(load(ROOT + '/M_BC_' + n) for n in NAMES)
-    failed = []
-    if not fresh or any(stamp_changed('master/' + os.path.basename(f), f) for f in sources):
-        for make in MASTERS:
-            try:
-                make()
-            except Exception as e:
-                failed.append(str(e))
-                unreal.log_error('materials: ' + str(e))
+    # Rebuilding a master compiles thousands of shaders, so it only happens when this code has changed. Each master is remembered by itself, so a crash loses one and not all.
+    # Which one is being made is written down first: if the editor dies on it, the next run leaves it out, says so, and goes on with the rest.
+    code = hashlib.sha1(b''.join(open(f, 'rb').read() for f in sources)).hexdigest()[:12]
+    notes, failed = stamps(), []
+    if notes.get('master/trying', '').endswith(code):
+        name = notes['master/trying'].split('|')[0]
+        notes['master/crashed ' + name] = code
+    for name, make in sorted(zip(NAMES, MASTERS), key=lambda row: row[0] in WINDY):
+        if load(ROOT + '/M_BC_' + name) and notes.get('master/' + name) == code:
+            continue
+        if notes.get('master/crashed ' + name) == code:
+            failed.append(f'M_BC_{name} was left out: the editor crashed on it. After a change in materials.py it is tried again')
+            unreal.log_error('materials: ' + failed[-1])
+            continue
+        notes['master/trying'] = f'{name}|{code}'
+        save_stamps()
+        try:
+            make()
+            notes['master/' + name] = code
+        except Exception as e:
+            failed.append(f'{name}: {e}')
+            unreal.log_error('materials: ' + failed[-1])
+        notes['master/trying'] = ''
+        save_stamps()
+    # world.py asks whether the masters are new.
+    for f in sources:
         if not failed:
-            for f in sources:
-                stamp_done('master/' + os.path.basename(f), f)
-    table()
+            stamp_done('master/' + os.path.basename(f), f)
+    try:
+        table()
+    except Exception as e:
+        failed.append(str(e))
     if failed:
-        raise RuntimeError(f'{len(failed)} master materials failed: ' + ' | '.join(failed))
+        raise RuntimeError(f'{len(failed)} materials failed: ' + ' | '.join(failed))

@@ -339,6 +339,22 @@ FBCLawIncident& FBCLawWitnesses::IncidentAt(const FVector& Where)
 
 void FBCLawWitnesses::Record(const FBCCrimeSpec& Crime, FBCOutlaw& Offender, AActor* Victim, const FVector& Where, float Severity, FName LocationId)
 {
+	if (Offender.bPlayer && Crime.Add < 0.75f && Crime.Floor <= 0.f && !Crime.bViolent && !Crime.bLoud && !Victim && Offender.Shown < 0.5f && Law.Now() - Offender.WarnedAt > 900.0)
+	{
+		// A small thing, and the first time: an officer who sees it says so, and that is all. The second time counts.
+		TArray<AActor*> Bystanders;
+		GatherPeople(Where, Crime.Radius, Bystanders);
+		for (AActor* Person : Bystanders)
+		{
+			if (UBCLawSubsystem::IsLaw(Person) && Sees(Person, Offender.Pawn.Get(), Crime.Radius))
+			{
+				Offender.WarnedAt = Law.Now();
+				UBCLawSubsystem::LetSpeak(Person, TEXT("Hey! Quit that. Next time I take you in."));
+				Law.Say(FString(), TEXT("He lets you off with a warning. Not twice."), Offender.Id);
+				return;
+			}
+		}
+	}
 	FBCLawIncident& Incident = IncidentAt(Where);
 	FBCOffence& Offence = Incident.Offenders.FindOrAdd(Offender.Id);
 	int32& Again = Offence.Counts.FindOrAdd(Crime.Id);

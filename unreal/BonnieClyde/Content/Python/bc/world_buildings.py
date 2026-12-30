@@ -93,11 +93,15 @@ class Assets:
         mesh = mat.load(path)
         if not mesh:
             mesh = EAL.duplicate_asset(CUBE.split('.')[0], path)
-            system = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
-            settings = system.get_nanite_settings(mesh)
-            settings.set_editor_property('enabled', True)
-            system.set_nanite_settings(mesh, settings, True)
-            EAL.save_loaded_asset(mesh, False)
+            # In a commandlet there is no mesh editor subsystem. The property does the same, and a box without Nanite is still a box.
+            if mesh:
+                try:
+                    settings = mesh.get_editor_property('nanite_settings')
+                    settings.set_editor_property('enabled', True)
+                    mesh.set_editor_property('nanite_settings', settings)
+                except Exception as problem:
+                    unreal.log_warning('world_buildings: the box stays without Nanite: %s' % problem)
+                EAL.save_loaded_asset(mesh, False)
         return mesh
 
     def model(self, name):

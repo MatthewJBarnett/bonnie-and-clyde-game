@@ -86,7 +86,7 @@ void FBCLawCustody::Take(FBCOutlaw& Outlaw, APawn* Officer)
 	}
 	UBCLawSubsystem::LetSpeak(Officer, Outlaw.Shown >= 3.f ? TEXT("You have led us a dance. Turn around.") : TEXT("Hands behind your back. You're coming with me."));
 	Law.Raise(TEXT("BC.Event.Law.Arrested"), Officer, Outlaw.GetPawn(), Outlaw.LastSeen, Outlaw.Id, Outlaw.Shown);
-	Law.Say(FString(), TEXT("In handcuffs. A friend could still pull you loose."), Outlaw.Id);
+	Law.Say(FString(), Law.GetWorld()->GetGameState() && Law.GetWorld()->GetGameState()->PlayerArray.Num() > 1 ? TEXT("In handcuffs. A friend could still pull you loose.") : TEXT("In handcuffs. Talk, pay, or tear loose."), Outlaw.Id);
 }
 
 void FBCLawCustody::Release(FBCOutlaw& Outlaw)

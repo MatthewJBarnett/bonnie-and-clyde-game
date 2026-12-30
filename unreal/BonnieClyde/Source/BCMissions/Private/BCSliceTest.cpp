@@ -11,8 +11,10 @@
 #include "BCMissionsComponent.h"
 #include "BCTestMap.h"
 #include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "Framework/Application/SlateApplication.h"
+#include "Layout/Children.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -34,6 +36,7 @@
 #include "Misc/Paths.h"
 #include "Tests/AutomationCommon.h"
 #include "UnrealClient.h"
+#include "Widgets/SWindow.h"
 
 namespace
 {
@@ -41,6 +44,42 @@ namespace
 	const TCHAR* const StoryStage = TEXT("/Game/Generated/Slice/L_WestDallas");
 	/** Real seconds after which a test gives up, whatever happens. */
 	constexpr double WholeLimit = 1800.0;
+
+	/** The page on top: our pages are the widgets SBC...Page. The last one found is the topmost. */
+	TSharedPtr<SWidget> FindTopPage(const TSharedRef<SWidget>& From, int32 Depth)
+	{
+		TSharedPtr<SWidget> Found;
+		const FString Type = From->GetTypeAsString();
+		if (Type.StartsWith(TEXT("SBC")) && Type.EndsWith(TEXT("Page")) && From->SupportsKeyboardFocus())
+		{
+			Found = From;
+		}
+		FChildren* Children = Depth < 60 ? From->GetChildren() : nullptr;
+		for (int32 Index = 0; Children && Index < Children->Num(); ++Index)
+		{
+			const TSharedPtr<SWidget> Below = FindTopPage(Children->GetChildAt(Index), Depth + 1);
+			Found = Below.IsValid() ? Below : Found;
+		}
+		return Found;
+	}
+
+	/** The first button that can be pressed: on our pages the one that Enter means. */
+	TSharedPtr<SWidget> FindFirstButton(const TSharedRef<SWidget>& From, int32 Depth)
+	{
+		if (From->GetTypeAsString() == TEXT("SBCButton") && From->IsEnabled())
+		{
+			return From;
+		}
+		FChildren* Children = Depth < 60 ? From->GetChildren() : nullptr;
+		for (int32 Index = 0; Children && Index < Children->Num(); ++Index)
+		{
+			if (const TSharedPtr<SWidget> Below = FindFirstButton(Children->GetChildAt(Index), Depth + 1); Below.IsValid())
+			{
+				return Below;
+			}
+		}
+		return nullptr;
+	}
 }
 
 FBCSliceBot::FBCSliceBot(FAutomationTestBase& InTest, const FString& InTestName, EBCSliceWay InCourse, bool bInTwo, bool bInGuest)
@@ -193,9 +232,138 @@ void FBCSliceBot::TapPage(const FKey& Key) const
 	if (FSlateApplication::IsInitialized())
 	{
 		const FKeyEvent Event(Key, FModifierKeysState(), 0, false, 0, 0);
+		const TSharedPtr<SWindow> Window = GEngine->GameViewport ? GEngine->GameViewport->GetWindow() : nullptr;
+		const TSharedPtr<SWidget> Page = Window.IsValid() ? FindTopPage(Window.ToSharedRef(), 0) : nullptr;
+		if (Page.IsValid() && !Page->HasFocusedDescendants())
+		{
+			// Without a window, or behind another one, no page ever gets the focus by itself.
+			const TSharedPtr<SWidget> Button = FindFirstButton(Page.ToSharedRef(), 0);
+			const TSharedPtr<SWidget> Target = Button.IsValid() ? Button : Page;
+			FSlateApplication::Get().SetAllUserFocus(Target, EFocusCause::SetDirectly);
+			if (!Target->HasAnyUserFocus().IsSet())
+			{
+				// Not even that: straight to the widget that would have heard it.
+				const TSharedPtr<SWidget> Ear = Key == EKeys::Enter ? Target : Page;
+				Ear->OnKeyDown(Ear->GetCachedGeometry(), Event);
+				Ear->OnKeyUp(Ear->GetCachedGeometry(), Event);
+				return;
+			}
+		}
 		FSlateApplication::Get().ProcessKeyDownEvent(Event);
 		FSlateApplication::Get().ProcessKeyUpEvent(Event);
 	}
+}
+
+bool FBCSliceBot::UseKey(double T, double From, bool bHold, double Seconds)
+{
+	if (Part == 1 && T > From)
+	{
+		Seen = PromptText();
+		Press(EKeys::E);
+		Part = 2;
+	}
+	else if (Part == 2 && T > From + (bHold ? 0.6 + Seconds : 0.1))
+	{
+		Release(EKeys::E);
+		Part = 3;
+		return true;
+	}
+	return false;
+}
+
+bool FBCSliceBot::TryWheel()
+{
+	const APawn* Car = BCMissionWorld::VehicleOf(Mine());
+	if (bWheelTried || !Car)
+	{
+		return true;
+	}
+	const IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car);
+	FBCVehicleReadout Readout;
+	if (Motor)
+	{
+		Motor->GetReadout(Readout);
+	}
+	const double T = Clock() - WheelSince;
+	if (WheelPart == 0)
+	{
+		WheelSince = Clock();
+		WheelPart = 1;
+	}
+	else if (WheelPart == 1 && ((Readout.bEngineOn && Motor && Motor->GetSeatPhase(0) == EBCSeatPhase::Seated) || T > 25.0))
+	{
+		// A car without its key takes a quarter of a minute with the wires.
+		Say(Readout.bEngineOn, FString::Printf(TEXT("the engine runs (%.0f s after sitting down)"), T));
+		Start = Car->GetActorLocation();
+		WheelSince = Clock();
+		WheelPart = 2;
+		Press(EKeys::W);
+	}
+	else if ((WheelPart == 2 || WheelPart == 3) && T > 3.0)
+	{
+		ReleaseAll();
+		const double Way = FVector::Dist2D(Car->GetActorLocation(), Start);
+		if (Way < 100.0 && WheelPart == 2)
+		{
+			// Perhaps something stands before it.
+			WheelSince = Clock();
+			WheelPart = 3;
+			Press(EKeys::S);
+			return false;
+		}
+		Say(Way > 100.0, FString::Printf(TEXT("%s drives the car (%.1f m)"), WheelPart == 2 ? TEXT("W") : TEXT("only S"), Way * 0.01));
+		bWheelTried = true;
+	}
+	return bWheelTried;
+}
+
+bool FBCSliceBot::PlayArrest(const ABCMissionRun& Now)
+{
+	const IBCLawInterface* Law = IBCLawInterface::Get(World());
+	ABCPlayerState* Me = Player()->GetPlayerState<ABCPlayerState>();
+	const EBCCustody Custody = Law && Me ? Law->GetCustody(Me) : EBCCustody::Free;
+	IBCLawPlayerInterface* File = Me ? Cast<IBCLawPlayerInterface>(Me->FindComponentByInterface(UBCLawPlayerInterface::StaticClass())) : nullptr;
+	const double T = Clock() - ArrestSince;
+	if (ArrestPart == 0)
+	{
+		if (Custody == EBCCustody::Free || !File)
+		{
+			return false;
+		}
+		ReleaseAll();
+		UE_LOG(LogBC, Display, TEXT("SLICE arrested during: %s"), *Name);
+		ArrestSince = Clock();
+		ArrestPart = 1;
+	}
+	else if (ArrestPart == 1 && Custody == EBCCustody::Held && T > 2.0)
+	{
+		File->RequestArrestChoice(EBCArrestChoice::GoQuietly);
+		ArrestPart = 2;
+	}
+	else if (ArrestPart <= 2 && Custody == EBCCustody::Jailed && T > 6.0)
+	{
+		Say(Now.Phase == EBCRunPhase::Playing && Now.bHeld, TEXT("an arrest stops the job for a while and does not end it"));
+		Me->AddMoney(50000);
+		File->RequestJailChoice(EBCJailChoice::PayFine);
+		ArrestSince = Clock();
+		ArrestPart = 3;
+	}
+	else if (ArrestPart > 0 && Custody == EBCCustody::Free)
+	{
+		// Again from the start of this step.
+		ArrestPart = 0;
+		Part = 0;
+		Piece.Reset();
+		Vehicle.Reset();
+		StageSince = Clock();
+		return false;
+	}
+	else if (ArrestPart == 3 && T > 20.0)
+	{
+		Say(false, TEXT("paying the fine opens the door"));
+		Go(EPhase::End);
+	}
+	return true;
 }
 
 void FBCSliceBot::LookAt(const FVector& Target) const
@@ -497,7 +665,7 @@ void FBCSliceBot::TickOffer()
 		Press(EKeys::E);
 		Part = 2;
 	}
-	else if (Part == 2 && T > 3.0)
+	else if (Part == 2 && T > 1.9)
 	{
 		Release(EKeys::E);
 		Part = 3;
@@ -572,6 +740,14 @@ void FBCSliceBot::TickMission()
 		bHelped = false;
 		Doubt.Reset();
 		Name = StageWord(*Def) + TEXT(": ") + (Def->Type == EBCStageType::Choice ? Now->Ballot.Question : Now->GetObjectiveText());
+		return;
+	}
+	if (PlayArrest(*Now))
+	{
+		return;
+	}
+	if (Phase != EPhase::Mission)
+	{
 		return;
 	}
 	Play(*Now, *Def);
@@ -721,6 +897,9 @@ void FBCSliceBot::Play(ABCMissionRun& Now, const FBCStageDef& Def)
 	case EBCStageType::Interact:
 		PlayUse(Now, Def);
 		break;
+	case EBCStageType::Dialogue:
+		PlayTalk(Now, Def);
+		break;
 	case EBCStageType::Goto:
 	case EBCStageType::Sneak:
 		PlayGoto(Now, Def);
@@ -788,16 +967,39 @@ void FBCSliceBot::PlayGoto(const ABCMissionRun& Now, const FBCStageDef& Def)
 		{
 			if (!BCMissionWorld::VehicleOf(Mine()))
 			{
-				if (IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(BringCar(Mine()->GetActorLocation())))
+				// Seats are taken from beside the car: first there, then in.
+				Vehicle = BringCar(Mine()->GetActorLocation());
+				if (const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Vehicle.Get()))
 				{
-					Car->TryEnter(Mine(), 0);
+					const FVector Door = Car->GetDoorTransform(0).GetLocation();
+					MoveOne(Mine(), Door + (Door - Vehicle->GetActorLocation()).GetSafeNormal2D() * 60.0 - FVector(0.0, 0.0, 60.0), Vehicle->GetActorLocation());
 				}
+			}
+			Moved = Clock();
+			Part = 5;
+		}
+		else if (Part == 5 && Clock() - Moved > 1.0)
+		{
+			if (IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Vehicle.Get()); Car && !BCMissionWorld::VehicleOf(Mine()))
+			{
+				Car->TryEnter(Mine(), 0);
 			}
 			SeatFriends();
 			Part = 1;
 		}
-		else if (Part == 1 && T > 5.0)
+		else if (Part == 1 && T > 6.0)
 		{
+			if (!BCMissionWorld::VehicleOf(Mine()))
+			{
+				Doubt = TEXT("could not get into a car");
+				Part = T < 35.0 ? 0 : 2;
+				return;
+			}
+			if (!TryWheel())
+			{
+				StageSince = FMath::Max(StageSince, Clock() - 20.0);
+				return;
+			}
 			// Those who were too late for the first try.
 			SeatFriends();
 			if (APawn* Car = BCMissionWorld::VehicleOf(Mine()))
@@ -861,6 +1063,12 @@ void FBCSliceBot::PlayUse(const ABCMissionRun& Now, const FBCStageDef& Def)
 	if (!Thing)
 	{
 		Doubt = bPerson ? TEXT("the person is not there") : TEXT("there is nothing to use");
+		if (Clock() - StageSince > 3.0 && Clock() - Moved > 12.0)
+		{
+			// People exist only where somebody is near: to the mark, as anybody would go.
+			const FVector Mark = Now.Markers.Num() > 0 ? FVector(Now.Markers[0].Position) : Now.Goal;
+			MoveAll(Mark + FVector(0.0, 160.0, 0.0), Mark);
+		}
 		return;
 	}
 	const FVector There = Thing->GetActorLocation();
@@ -882,16 +1090,9 @@ void FBCSliceBot::PlayUse(const ABCMissionRun& Now, const FBCStageDef& Def)
 	}
 	LookAt(There + FVector(0.0, 0.0, bPerson ? 35.0 : 60.0));
 	const double Hold = FMath::Max(0.f, Def.Hold);
-	if (Part == 1 && T > 1.5)
+	if (Part == 1 || Part == 2)
 	{
-		Seen = PromptText();
-		Press(EKeys::E);
-		Part = 2;
-	}
-	else if (Part == 2 && T > 2.4 + Hold)
-	{
-		Release(EKeys::E);
-		Part = 3;
+		UseKey(T, 1.5, Hold > 0.0, Hold + 0.4);
 	}
 	else if (Part == 3 && T > 5.0 + Hold)
 	{
@@ -899,6 +1100,33 @@ void FBCSliceBot::PlayUse(const ABCMissionRun& Now, const FBCStageDef& Def)
 		++Tries;
 		Part = 0;
 	}
+}
+
+void FBCSliceBot::PlayTalk(const ABCMissionRun& Now, const FBCStageDef& Def)
+{
+	if (Def.With.IsNone() || (Part > 0 && Clock() - Moved < 25.0) || Clock() - StageSince < 1.0)
+	{
+		return;
+	}
+	// They speak to somebody who comes up to them.
+	const AActor* With = Now.FindActor(Def.With);
+	const APawn* Me = Mine();
+	if (!With)
+	{
+		Doubt = TEXT("the one to talk to is not there");
+		const FVector Mark = Now.Markers.Num() > 0 ? FVector(Now.Markers[0].Position) : Me->GetActorLocation();
+		MoveAll(Mark + FVector(0.0, 200.0, 0.0), Mark);
+		Part = 1;
+		return;
+	}
+	if (FVector::Dist(With->GetActorLocation(), Me->GetActorLocation()) > 400.0 && (BCMissionWorld::VehicleOf(Me) == nullptr || BCMissionWorld::VehicleOf(Me) != BCMissionWorld::VehicleOf(With)))
+	{
+		const FVector There = With->GetActorLocation();
+		MoveAll(There + With->GetActorForwardVector() * (Tries % 2 == 0 ? 150.0 : -150.0) - FVector(0.0, 0.0, 90.0), There);
+		++Tries;
+	}
+	Moved = Clock();
+	Part = 1;
 }
 
 void FBCSliceBot::PlayLook(const ABCMissionRun& Now)
@@ -1038,13 +1266,14 @@ void FBCSliceBot::PlayCollect(ABCMissionRun& Now, const FBCStageDef& Def)
 		LookAt(Piece->GetActorLocation() + FVector(0.0, 0.0, 15.0));
 		if (T > 1.0)
 		{
-			if (!Held.Contains(EKeys::E) && T < 1.6)
+			if (!Held.Contains(EKeys::E) && T < 1.08)
 			{
 				Seen = PromptText();
 				Press(EKeys::E);
 			}
-			else if (T > 1.9)
+			else if (T > (Tries % 2 == 0 ? 1.9 : 1.1))
 			{
+				// Held, and at the next try only tapped.
 				Release(EKeys::E);
 			}
 		}
@@ -1165,10 +1394,29 @@ void FBCSliceBot::PlayEnter(const ABCMissionRun* Now, const FBCStageDef* Def)
 		{
 			Seen = PromptText();
 			Press(EKeys::E);
-			Part = 2;
+			// With a sack in the arms: held, the sack goes in first. Tapped, one gets in.
+			Part = Seen.Contains(TEXT("Put the sack")) ? 5 : 2;
 		}
 	}
-	else if (Part == 2 && T > 3.0)
+	else if (Part == 5 && T > 2.6)
+	{
+		Release(EKeys::E);
+		Part = 6;
+	}
+	else if (Part == 6 && T > 3.6)
+	{
+		LookAt(Vehicle->GetActorLocation() + FVector(0.0, 0.0, 60.0));
+		const FString Second = PromptText();
+		if (Second.Contains(TEXT("Put the sack")) && T < 6.0)
+		{
+			return;
+		}
+		Seen += TEXT(", then ") + Second;
+		Press(EKeys::E);
+		Moved = Clock() - 1.5;
+		Part = 2;
+	}
+	else if (Part == 2 && T > 1.6)
 	{
 		Release(EKeys::E);
 		Part = 3;
@@ -1204,22 +1452,9 @@ void FBCSliceBot::PlayEnter(const ABCMissionRun* Now, const FBCStageDef* Def)
 void FBCSliceBot::PlayEscape()
 {
 	const double T = Clock() - StageSince;
-	const APawn* Car = BCMissionWorld::VehicleOf(Mine());
 	if (Part == 0)
 	{
-		if (Car)
-		{
-			Start = Car->GetActorLocation();
-			Press(EKeys::W);
-		}
-		Part = Car ? 1 : 2;
-	}
-	else if (Part == 1 && T > 2.7)
-	{
-		// The stage may be over after three seconds without any heat.
-		ReleaseAll();
-		const double Way = Car ? FVector::Dist2D(Car->GetActorLocation(), Start) : 0.0;
-		Say(Way > 100.0, FString::Printf(TEXT("W drives the car (%.1f m)"), Way * 0.01));
+		// The wheel was tried on the way here.
 		Part = 2;
 	}
 	else if (Part == 2 && T > 6.0)
@@ -1308,8 +1543,16 @@ void FBCSliceBot::TickDrive()
 		{
 			return;
 		}
+		if (!bWheelTried)
+		{
+			if (WheelPart == 0)
+			{
+				Say(!bHelped, TEXT("E gets into the car. ") + Doubt);
+			}
+			TryWheel();
+			return;
+		}
 		ReleaseAll();
-		Say(!bHelped, TEXT("E gets into the car. ") + Doubt);
 		const UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(World());
 		const FBCPlace* Place = Bank();
 		const bool bRoad = Vehicles && Place && Vehicles->FindRoute(Car->GetActorLocation(), Place->GetDoorLocation(), Route) && Route.Num() > 2;

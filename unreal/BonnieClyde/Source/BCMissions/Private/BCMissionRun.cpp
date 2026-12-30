@@ -37,6 +37,7 @@ void ABCMissionRun::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 	DOREPLIFETIME(ABCMissionRun, Count);
 	DOREPLIFETIME(ABCMissionRun, Needed);
 	DOREPLIFETIME(ABCMissionRun, TimerEnd);
+	DOREPLIFETIME(ABCMissionRun, bHeld);
 	DOREPLIFETIME(ABCMissionRun, Meter);
 	DOREPLIFETIME(ABCMissionRun, MeterLabel);
 	DOREPLIFETIME(ABCMissionRun, Speech);
@@ -229,6 +230,10 @@ FString ABCMissionRun::GetObjectiveText() const
 	if (!Stage || Phase != EBCRunPhase::Playing)
 	{
 		return FString();
+	}
+	if (bHeld)
+	{
+		return TEXT("The job waits. Get free first: pay, talk, or work on the lock");
 	}
 	if (!Stage->Objective.IsEmpty())
 	{

@@ -776,6 +776,10 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 	{
 		return;
 	}
+	if (WaitOutArrest(DeltaSeconds))
+	{
+		return;
+	}
 	if (bTesting || CheckFailures(DeltaSeconds))
 	{
 		if (bStageLost)
@@ -850,6 +854,66 @@ void ABCMissionRun::AddEffects(const FBCEffectsDef& Effects)
 	FBCEffectsDef Later = Effects;
 	Later.Heat = 0.f;
 	Pending.Append(Later);
+}
+
+bool ABCMissionRun::WaitOutArrest(float DeltaSeconds)
+{
+	// While all of them are in cuffs or behind bars the job stands still. An encounter does not wait for anybody.
+	const IBCLawInterface* Law = IBCLawInterface::Get(this);
+	int32 Taken = 0;
+	for (const APlayerState* Player : Members)
+	{
+		Taken += Law && Player && Law->GetCustody(Player) != EBCCustody::Free ? 1 : 0;
+	}
+	if (!bTesting && !Def->bEncounter && Members.Num() > 0 && Taken == Members.Num())
+	{
+		HeldFor += DeltaSeconds;
+		AllDownFor = 0.f;
+		if (!bHeld)
+		{
+			bHeld = true;
+			Dirty();
+		}
+		return true;
+	}
+	if (!bHeld)
+	{
+		return false;
+	}
+	bHeld = false;
+	TimerEnd += TimerEnd > 0.f ? HeldFor : 0.f;
+	Ballot.End += Ballot.End > 0.f ? HeldFor : 0.f;
+	StageSince += HeldFor;
+	HeldFor = 0.f;
+	FarFor = 0.f;
+	// Whoever climbed out of the window has left the guns at the desk. The job gives them another, once more what it began with.
+	UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+	TArray<APawn*> People;
+	GetPeople(People, false);
+	for (APawn* Person : People)
+	{
+		IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person);
+		TArray<FBCLoadoutEntry> Guns;
+		if (Combatant)
+		{
+			Combatant->GetLoadout(Guns);
+		}
+		for (const TPair<FName, int32>& Pair : Def->Setup.Weapons)
+		{
+			const FName Gun = Pair.Key;
+			if (Combatant && !bDisarmed && !Guns.ContainsByPredicate([Gun](const FBCLoadoutEntry& Entry) { return Entry.Weapon == Gun; }))
+			{
+				Combatant->GiveWeapon(Pair.Key, Pair.Value, false);
+			}
+		}
+		if (Things)
+		{
+			Things->Notify(Person, FText::FromString(FString(TEXT("The job is where you left it"))), false);
+		}
+	}
+	RefreshMarkers();
+	Dirty();
+	return false;
 }
 
 bool ABCMissionRun::CheckFailures(float DeltaSeconds)
@@ -988,7 +1052,8 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 	else if (Tag == TEXT("BC.Event.Character.Respawned"))
 	{
 		// Alone, waking up at the doctor's means that it went wrong. Together, the others carry on.
-		if (Members.Num() == 1 && Event.Target && Event.Target == BCMissionWorld::PersonOf(Members[0]))
+		// An arrest only stops it for a while.
+		if (Members.Num() == 1 && Event.Target && Event.Target == BCMissionWorld::PersonOf(Members[0]) && (Event.Amount <= 0.f || Def->bEncounter))
 		{
 			Fail(Event.Amount > 0.f ? TEXT("You were taken in.") : TEXT("You did not make it."), true);
 		}

@@ -314,6 +314,8 @@ float2 t = UV * Threads / 64.0;
 float2 tx = UVX * Threads / 64.0;
 float2 ty = UVY * Threads / 64.0;
 float near = saturate(1.4 - Distance / 350.0);
+// Threads finer than a pixel make ripples like watered silk: they fade out before.
+near *= saturate(1.6 - 2.4 * max(length(tx), length(ty)) * 64.0);
 float3 weave = lerp(float3(0.75, 0.5, 0.25), F.Read(Weave, WeaveSampler, t, tx, ty).rgb, near);
 float3 weaveN = F.Unpack(F.Read(WeaveN, WeaveNSampler, t, tx, ty));
 float3 stains = F.Read(Masks1, Masks1Sampler, UV * 1.7, UVX * 1.7, UVY * 1.7).rgb;
@@ -406,6 +408,9 @@ c *= lerp(float3(1, 1, 1), float3(1.12, 0.80, 0.75), z_ * ear);
 c *= lerp(float3(1, 1, 1), float3(1.01, 1.0, 0.90), z_ * brow);
 c *= lerp(float3(1, 1, 1), float3(0.86, 0.76, 0.78), z_ * lid);
 c *= lerp(float3(1, 1, 1), float3(0.87, 0.80, 0.88), z_ * under);
+// No skin is paler than about 0.4 in the sun. Painted faces are, and then they burn out.
+float pale_ = dot(c, float3(0.2126, 0.7152, 0.0722));
+c /= lerp(1.0, max(pale_ / 0.34, 1.0), 0.75);
 float shaved = Beard * jaw * (1 - mouth) * (0.7 + 0.6 * small.g);
 c *= lerp(float3(1, 1, 1), float3(0.74, 0.77, 0.83), saturate(shaved));
 // Lips without paint are little redder than the cheek, and their edge is not a line.
@@ -445,13 +450,14 @@ float pit = saturate((1 - pores.z) * 6) * near;
 float r = lerp(RoughIn, RoughIn * 0.62, shine * (0.5 + 0.5 * patches.b)) * lerp(1.06, 0.86, oily) + 0.10 * (small.r - 0.5) + 0.12 * pit;
 r = lerp(r, 0.30, 0.35 * mouth * (1 - LipCalm * 0.5));
 r = lerp(lerp(r, 0.85, dirt), 0.28, blood);
-OutRough = clamp(r, 0.2, 1.0);
-OutRough2 = clamp(r * 0.5, 0.1, 1.0);
+OutRough = clamp(r, 0.3, 1.0);
+// Not below 0.24: a sharper second highlight turns cheeks into wax, most of all on dark skin, where nothing else is bright.
+OutRough2 = clamp(r * 0.68 + 0.10 * (small.g - 0.5), 0.24, 1.0);
 OutF0 = lerp(0.028, 0.035, saturate(AO)).xxx * lerp(0.4, 1.0, AO) * (1 - 0.45 * pit) * (1 - 0.5 * crease);
 OutN = normalize(float3(N.xy + (pores.xy * (1 - 0.5 * mouth) + 0.45 * pores2.xy) * PoreDepth * near + slope * lined, N.z));
 OutAO = AO * (1 - 0.35 * crease);
 // Light goes furthest where flesh is thin.
-OutThin = lerp(1.0, 1.7, saturate(ear + 0.5 * nose));
+OutThin = lerp(1.0, 1.4, saturate(ear + 0.5 * nose));
 OutFuzz = Fuzz * (1 - mouth) * (1 - 0.7 * saturate(Wetness)) * lerp(1.0, 1.5, saturate(cheek + ear + 0.5 * jaw));
 return c;
 """)
@@ -466,6 +472,8 @@ float2 t = UV * Threads / 64.0;
 float2 tx = UVX * Threads / 64.0;
 float2 ty = UVY * Threads / 64.0;
 float near = saturate(1.4 - Distance / 350.0);
+// Threads finer than a pixel make ripples like watered silk: they fade out before.
+near *= saturate(1.6 - 2.4 * max(length(tx), length(ty)) * 64.0);
 float3 weave = lerp(float3(0.75, 0.5, 0.25), F.Read(Weave, WeaveSampler, t, tx, ty).rgb, near);
 float3 weaveN = F.Unpack(F.Read(WeaveN, WeaveNSampler, t, tx, ty));
 // On the resting body, so that nothing swims when the person moves.
@@ -526,7 +534,8 @@ float cover = Hairs > 1.5 ? line_ : 1;
 // Every hair starts and ends somewhere else, so there is no edge where hair begins.
 float start = RootFade > 0 ? smoothstep(0, max(RootFade, 0.001), along + (h.x - 0.6) * RootFade) : 1;
 float stop = Hairs > 1.5 ? smoothstep(0, 0.12, 0.80 + 0.24 * h.y - along) : 1;
-OutAlpha = saturate(Tex.a * cover * start * stop * Density);
+// Far away a strip is only a pixel wide and the gaps would thin the hair to nothing: there it closes again.
+OutAlpha = saturate(Tex.a * lerp(cover * start * stop, 1.0, 0.8 * saturate(foot * 0.8 - 0.8)) * Density * (1 + 0.6 * saturate(foot * 0.5 - 0.5)));
 OutRough = 0.85 + 0.3 * h.y;
 OutScatter = 0.8 + 0.4 * h.x;
 return Tex.rgb * Tint * (0.66 + 0.62 * h.x) * lerp(0.62, 1.08, saturate(along * 1.8));

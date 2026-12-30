@@ -137,7 +137,7 @@ public:
 	/** A text of this mission as this party reads it. */
 	FString Words(const FString& Text) const;
 	float GetServerTime() const;
-	float GetTimeLeft() const { return TimerEnd > 0.f ? FMath::Max(0.f, TimerEnd - GetServerTime()) : -1.f; }
+	float GetTimeLeft() const { return TimerEnd > 0.f && !bHeld ? FMath::Max(0.f, TimerEnd - GetServerTime()) : -1.f; }
 	const FBCMissionUse* FindUse(const AActor* Actor) const;
 	int32 GetMissionIndex() const { return Serial; }
 	/** This mission has the place for itself. */
@@ -163,6 +163,8 @@ public:
 	UPROPERTY(Replicated) int16 Needed = 0;
 	/** Server time, 0 for none. */
 	UPROPERTY(Replicated) float TimerEnd = 0.f;
+	/** Everybody is in the hands of the law: the job waits. */
+	UPROPERTY(Replicated) bool bHeld = false;
 	/** 0 to 200 for 0 to 1; 255 hides it. */
 	UPROPERTY(Replicated) uint8 Meter = 255;
 	UPROPERTY(Replicated) FString MeterLabel;
@@ -351,6 +353,8 @@ private:
 	bool bSpareCars = false;
 	/** With the right height. */
 	FVector GroundOf(const FBCPlaceDef& Place) const;
+	/** True while an arrest holds up the job. */
+	bool WaitOutArrest(float DeltaSeconds);
 	void OrderTail(FBCMissionSlot& Slot, AActor* Whom);
 	void OrderPath(FBCMissionSlot& Slot, const TArray<FBCPlaceDef>& Path, float Pace, bool bWaitForUs);
 	void OrderHold(FBCMissionSlot& Slot);
@@ -427,6 +431,7 @@ private:
 	bool bBegun = false;
 	float Seconds = 0.f;
 	float AllDownFor = 0.f;
+	float HeldFor = 0.f;
 	int32 Kills = 0;
 	int32 Shots = 0;
 	int32 Hits = 0;

@@ -1650,11 +1650,25 @@ void UBCUISubsystem::GatherPrompt()
 			FVector2D Screen;
 			Hud.bPromptAt = UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(Controller, Seen.Location, Screen, false);
 			Hud.PromptScreen = BCStyle::V2(Screen);
-			if (Seen.Options.Num() > 2)
+			const bool bTaps = GetSetting(TEXT("input.interact_tap"), 0.f) > 0.5f;
+			const bool bList = Seen.Options.Num() > 2 || (Seen.Options.Num() == 2 && (Seen.Options[0].Hold > 0.f) == (Seen.Options[1].Hold > 0.f));
+			if (bList && (bTaps || Seen.Options[0].bCrime || !Seen.Options[0].Refusal.IsEmpty()))
 			{
 				FBCUIPrompt& More = Hud.Prompts.AddDefaulted_GetRef();
 				More.Text = FString::Printf(TEXT("%s and %d more"), *Seen.Options[0].Label.ToString(), Seen.Options.Num() - 1);
 				More.Progress = Seen.Holding != INDEX_NONE ? Seen.Progress : -1.f;
+			}
+			else if (bList)
+			{
+				// The same key: the first thing in its own way, the others the other way. UBCInteractorComponent::FindOption
+				const FBCInteractOption& Leading = Seen.Options[0];
+				FBCUIPrompt& Prompt = Hud.Prompts.AddDefaulted_GetRef();
+				Prompt.Text = Leading.Label.ToString();
+				Prompt.bHold = Leading.Hold > 0.f;
+				Prompt.Progress = Seen.Holding != INDEX_NONE ? Seen.Progress : -1.f;
+				FBCUIPrompt& More = Hud.Prompts.AddDefaulted_GetRef();
+				More.Text = FString::Printf(TEXT("%d more"), Seen.Options.Num() - 1);
+				More.bHold = Leading.Hold <= 0.f;
 			}
 			else
 			{

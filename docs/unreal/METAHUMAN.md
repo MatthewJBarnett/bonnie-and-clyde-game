@@ -1,4 +1,5 @@
 # MetaHuman: a test with Clyde
+**ON HOLD, 30 December 2026: contributor 2 wants to be asked before MetaHuman is used. Run nothing of this until they answer.**
 Approved as a free test by Matthew and by contributor 2's side (30 December 2026); which face is used is for the two of them to decide. **State: script written, never run in Unreal.** Script: `Content/Python/bc/metahuman.py`.
 
 **Hard limits.** Nobody, person or agent, signs in, creates an account, accepts terms, enters or reads credentials, clicks through a licence, installs from a store or spends money for this test. If a window asks for one of these: leave it, stop, report one line. No way round authentication. Nothing MetaHuman makes goes into Git, pictures included, until both leads agree.

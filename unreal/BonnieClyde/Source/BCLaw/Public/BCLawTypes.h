@@ -195,6 +195,8 @@ struct FBCOutlaw
 	bool bGaveUp = false;
 	double GaveUpAt = 0.0;
 	double SafeUntil = 0.0;
+	/** When an officer last let them off with a word. */
+	double WarnedAt = -1.0e9;
 
 	FName JailId;
 	/** Where the cell is and which door shuts it. */

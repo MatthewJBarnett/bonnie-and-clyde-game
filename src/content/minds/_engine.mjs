@@ -317,7 +317,7 @@ export class Minds{
  // ---- time
  due(){let b=null;for(const m of this.minds)if((m.st===FREE||m.st===JAIL||m.st===GONE&&m.back>0)&&(!b||m.until<b.until))b=m;return b}
  turn(m){if(m.st===JAIL){this.release(m);return}if(m.st===GONE){this.comeBack(m);return}if(fl(this.now/24)>m.day)this.morning(m);if(m.st!==FREE)return;
-  if(m.lead){const l=this.byId[m.lead];if(this.free(l)&&l.go){m.go=0;m.at=l.at;m.until=l.until+.01;m.px=l.px;m.pz=l.pz;m.lead='';return}m.lead=''}
+  if(m.lead){const l=this.byId[m.lead];if(this.free(l)&&l.go){m.go=0;m.at=l.at;m.until=l.until+.01;m.arrive=Math.min(l.arrive,l.until);m.px=l.px;m.pz=l.pz;m.lead='';return}m.lead=''}
   if(m.go===1)this.finish(m);else if(m.go===2){m.go=0;const p=this.places[m.at];this.crowd(m,p);this.evening(m,p)}
   if(m.st===FREE&&m.until<=this.now)this.begin(m);if(m.until<=this.now)m.until=this.now+1}
  run(to){for(;;){const m=this.due(),t=m?m.until:1e18,d=(this.day+1)*24+5;if(Math.min(t,d)>to)break;if(d<=t){this.now=Math.max(this.now,d);this.day++;this.world(this.day);continue}this.now=Math.max(this.now,t);this.turn(m)}this.now=to}

@@ -59,7 +59,14 @@ private:
 	void Press(const FKey& Key);
 	void Release(const FKey& Key);
 	void ReleaseAll();
+	/** Keys for a page. Without a window nothing has the focus, so the page is found and given it. */
 	void TapPage(const FKey& Key) const;
+	/** Held long enough to count as a hold, or only tapped, whichever the thing in front asks for. True when the key is up again. */
+	bool UseKey(double T, double From, bool bHold, double Seconds);
+	/** The first seconds in a driven car: waits for the engine, then W. True when that is done. */
+	bool TryWheel();
+	/** The player was arrested: says so, sees that the job waits, and buys them out. True while that takes. */
+	bool PlayArrest(const ABCMissionRun& Now);
 	void LookAt(const FVector& Target) const;
 	/** Host: everybody, a little apart. Feet at Spot. */
 	void MoveAll(const FVector& Spot, const FVector& Look);
@@ -92,6 +99,7 @@ private:
 	void Play(ABCMissionRun& Now, const FBCStageDef& Def);
 	void PlayGoto(const ABCMissionRun& Now, const FBCStageDef& Def);
 	void PlayUse(const ABCMissionRun& Now, const FBCStageDef& Def);
+	void PlayTalk(const ABCMissionRun& Now, const FBCStageDef& Def);
 	void PlayLook(const ABCMissionRun& Now);
 	void PlayHoldUp(const ABCMissionRun& Now, const FBCStageDef& Def);
 	void PlayRob(const ABCMissionRun& Now, const FBCStageDef& Def);
@@ -138,6 +146,11 @@ private:
 	int32 AnsweredBallot = INDEX_NONE;
 	double AnswerSince = 0.0;
 	int32 AnswerPart = 0;
+	bool bWheelTried = false;
+	int32 WheelPart = 0;
+	double WheelSince = 0.0;
+	int32 ArrestPart = 0;
+	double ArrestSince = 0.0;
 
 	// At the wheel
 	TArray<FVector> Route;

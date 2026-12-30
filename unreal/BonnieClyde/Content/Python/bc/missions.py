@@ -365,7 +365,8 @@ def _mesh(name, parts, looks):
     _library('GeometryScript_AssetUtils').copy_mesh_to_static_mesh(mesh, asset, copy, lod)
 
     subsystem = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
-    if subsystem.get_simple_collision_count(asset) == 0:
+    # A commandlet may have no such subsystem.
+    if subsystem and subsystem.get_simple_collision_count(asset) == 0:
         subsystem.add_simple_collisions(asset, unreal.ScriptCollisionShapeType.BOX)
     if 'glass' not in used:
         # Nanite cannot draw what light passes through; everything else gets it, like the rest of the world.

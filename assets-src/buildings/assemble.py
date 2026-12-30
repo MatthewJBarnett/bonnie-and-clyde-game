@@ -148,11 +148,10 @@ def dallas_bank():
         a.put('entablature_stone_corner', *corner[:2], z, dict(f=0, r=90, b=180, l=270)[k])
     [a.put('roof_flat_a', -W / 2 + 1.25 + 2.5 * i, -D / 2 + 1.25 + 2.5 * j, z + 1.4) for i in range(N) for j in range(M)]
     y = -D / 2 - 2.5; n = 4
-    for i in range(n): x = -5 + (i + 0) * 10 / 3; a.put('column_ionic_80', x, y + .45, b); a.put('pilaster_stone_80', x, -D / 2, b)
-    for x in (-3.75, -1.25, 1.25, 3.75): a.put('entablature_stone', x, y, z); a.put('steps_wide', x, y - .15, b); a.put('floor_marble', x, y + 1.10, b); a.put('ceiling_coffer', x, y + 1.25, z)
-    for x in (-5.0 - .3, 5.3): a.put('entablature_stone_h', x - math.copysign(.35, x), y, z)
-    for s, rot in ((-1, 270), (1, 90)): a.put('entablature_stone', s * 5.58, y + 1.25, z, rot); a.put('lamp_standard_bronze', s * 5.75, y - .1, b)
-    a.put('entablature_stone_corner', -5.58, y, z, 0); a.put('entablature_stone_corner', 5.58, y, z, 90); a.put('pediment_stone_100', 0, y, z + 1.4); a.put('carved_first_republic_bank', 0, y - .035, z + .62); a.put('stone_eagle', 0, -D / 2 + .1, z + 2.43); a.top = z + 1.4; a.put('flag_pole_roof', 0, 2, z + 1.4); return a
+    for i in range(n): x = -5.7 + i * 11.4 / 3; a.put('column_ionic_80', x, y + .45, b); a.put('pilaster_stone_80', x, -D / 2, b)
+    for x in (-5, -2.5, 0, 2.5, 5): a.put('entablature_stone', x, y, z); a.put('steps_wide', x, y - .15, b); a.put('floor_marble', x, y + 1.10, b); a.put('ceiling_coffer', x, y + 1.25, z)
+    for s, rot in ((-1, 270), (1, 90)): a.put('entablature_stone', s * 6.25, y + 1.25, z, rot); a.put('lamp_standard_bronze', s * 6.75, y - .1, b)
+    a.put('entablature_stone_corner', -6.25, y, z, 0); a.put('entablature_stone_corner', 6.25, y, z, 90); a.put('pediment_stone_125', 0, y, z + 1.4); a.put('carved_first_republic_bank', 0, y - .035, z + .62); a.put('stone_eagle', 0, -D / 2 + .1, z + 2.43); a.top = z + 1.4; a.put('flag_pole_roof', 0, 2, z + 1.4); return a
 def dallas_hotel():
     a = row_building('dallas_hotel', 4, 5, 5, wall=['brick_win_key', 'brick_win_pair', 'brick_win_pair', 'brick_win_key'], win=['win_w1_31', 'win_w2_11', 'win_w2_11', 'win_w1_31'], ground=['shopfront_win_prism', 'shopfront_entry_pair', 'shopfront_win_prism', 'shopfront_win_prism'], parapet='plain', cornice='grand', belt='belt_stone', tint=dict(trim='e4dcc8', door_paint='4a4038', metal_trim='b9ae94'), dress='w2', sides='r'); a.put('canopy_metal', -1.25, -a.D / 2, 3.32); a.put('blade_hotel', 4.3, -a.D / 2, 9.5); a.put('roofletters_hotel', 0, -a.D / 2 + 1.2, a.top + .15); fire_escape(a, 0, 4); return dirt(a, 6)
 def joplin_saloon(): a = row_building('joplin_saloon', 4, 4, 3, wall='brick_win_round', win='win_w1_round', ground=['shopfront_win_wood', 'shopfront_entry_pair', 'shopfront_win_wood', 'shopfront_win_wood'], parapet='plain', cornice='bracket', sign=('sign_text_house_of_lords', 0), tint=dict(trim='5a3a2c', door_paint='7a2a20', metal_trim='5b4636', canvas='7a3a2c'), awn=['awning_plain'] * 4, sides='l'); a.put('blade_house_of_lords', 4.7, -a.D / 2, 8.0); a.put('pediment_metal', 0, -a.D / 2, a.top + 1.2); a.put('decal_ad_tobacco', -a.W / 2 - .0, 0, 7.4, 270); return dirt(a)
@@ -239,12 +238,11 @@ def courthouse():
             [a.put(f'{fam}_seam{g}', x, y, z, rot) for x, y, rot in joints]; a.put(f'{fam}_corner{g}', *corner[:2], z, dict(f=0, r=90, b=180, l=270)[k])
         [a.put('belt_stone', x, y, b + 4.36, rot) for x, y, rot in bays]; z = b + 11.6; [(a.put('entablature_stone', x, y, z, rot), a.put('ashlar_balustrade', x, y, z + 1.4, rot)) for x, y, rot in bays]; a.put('entablature_stone_corner', *corner[:2], z, dict(f=0, r=90, b=180, l=270)[k]); a.put('stone_urn', *corner[:2], z + 2.4)
     [a.put('roof_flat_a', -W / 2 + 1.25 + 2.5 * i, -D / 2 + 1.25 + 2.5 * j, z + 1.3) for i in range(N) for j in range(M)]
-    for i in range(4): x = -3.75 + 2.5 * i; a.put('column_ionic_68', x, -D / 2 - .95, b + 4.4)
-    for x in (-2.5, 0, 2.5): a.put('entablature_stone', x, -D / 2 - 1.35, b + 11.2 + .4); a.put('steps_wide', x, -D / 2 - 1.8, b); a.put('floor_marble', x, -D / 2 - .7, b); a.put('floor_marble', x, -D / 2 - .7, b + 4.4)
-    for x in (-3.75, 3.75): a.put('entablature_stone_h', x + math.copysign(.35, x) - math.copysign(.0, x), -D / 2 - 1.35, b + 11.6)
-    for i in range(4): x = -3.75 + 2.5 * i; a.put('column_doric_44', x, -D / 2 - .95, b)
-    for s, rot in ((-1, 270), (1, 90)): a.put('entablature_stone_h', s * 4.72, -D / 2 - .72, b + 11.6, rot)
-    a.put('entablature_stone_corner', -4.72, -D / 2 - 1.35, b + 11.6, 0); a.put('entablature_stone_corner', 4.72, -D / 2 - 1.35, b + 11.6, 90); [a.put('beam_stone', x, -D / 2 - .95, b + 4.4) for x in (-2.5, 0, 2.5)]; a.put('pediment_stone_075', 0, -D / 2 - 1.35, z + 1.4); a.put('clock_tower_courthouse', 0, 0, z + 1.3); a.put('carved_dallas_county_court_house', 0, -D / 2 - 1.39, b + 11.6 + .62); return a
+    for i in range(4): x = -3.3 + 2.2 * i; a.put('column_ionic_68', x, -D / 2 - .95, b + 4.4)
+    for x in (-2.5, 0, 2.5): a.put('entablature_stone', x, -D / 2 - 1.35, b + 11.6); a.put('steps_wide', x, -D / 2 - 1.8, b); a.put('floor_marble', x, -D / 2 - .7, b); a.put('floor_marble', x, -D / 2 - .7, b + 4.4)
+    for i in range(4): x = -3.3 + 2.2 * i; a.put('column_doric_44', x, -D / 2 - .95, b)
+    for s, rot in ((-1, 270), (1, 90)): a.put('entablature_stone_h', s * 3.75, -D / 2 - .725, b + 11.6, rot)
+    a.put('entablature_stone_corner', -3.75, -D / 2 - 1.35, b + 11.6, 0); a.put('entablature_stone_corner', 3.75, -D / 2 - 1.35, b + 11.6, 90); [a.put('beam_stone', x, -D / 2 - .95, b + 4.4) for x in (-2.5, 0, 2.5)]; a.put('pediment_stone_075', 0, -D / 2 - 1.35, z + 1.4); a.put('clock_tower_courthouse', 0, 0, z + 1.3); a.put('carved_dallas_county_court_house', 0, -D / 2 - 1.39, b + 11.6 + .62); return a
 def farm_house(): return gable_house('farm_house', 3, 4, tint=dict(siding='e6e1d2', trim='d9d0b8', door_paint='3d4a3a'), roof='cedar')
 def shotgun_house(): return gable_house('shotgun_house', 2, 4, front=('w', 'd'), tint=dict(siding='8a9aa3', trim='e4dcc8', door_paint='7a2a20'), roof='rust', chimney='chimney_pipe', seed=2)
 def shack_house(): a = gable_house('shack_house', 2, 3, wall='shack', front=('w', 'd'), roof='roll', chimney='chimney_pipe', corner='shack_corner', win='win_w4_broken', tint=dict(siding='8d8577', trim='a59a84'), seed=3); return a

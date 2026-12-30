@@ -59,7 +59,7 @@ A car also implements `IBCDamageableInterface`, `IBCAIVehicle` and `IBCLawVehicl
 
 ## Tuning
 - Per model: the table in `BCVehicleSpecs.cpp`. Torque 1 is the 65 hp Ford V8. Top speed fixes the final gear.
-- For all: Project Settings, Game, *Bonnie and Clyde Vehicles* (grip, torque, brakes, springs, `RoadShake`, fuel, heat, hot-wire time, network, trains). Start with `SpringScale` if cars sag or hop, and `GripScale` if they slide or stick.
+- For all: Project Settings, Game, *Bonnie and Clyde Vehicles* (grip, torque, brakes, springs, `RoadShake`, fuel, heat, hot-wire time, network, trains). Start with `SpringScale` if cars sag or hop, and `GripScale` if they slide or stick. `CorneringStiffness` is how sharply they answer the wheel.
 - Roads: grip, rolling resistance, roughness, loss when wet, dust and mud per surface in `BCVehicleSpecs.cpp`. The physical material's own friction is divided out, so only this table counts. Found by surface name, then by `UBCWorldMapBase::GetGround`.
 - Heat: 0.5 is normal. Full throttle at walking pace boils the radiator in under a minute; a holed radiator does it sooner.
 - A tank lasts about 17 minutes of ordinary driving.
@@ -67,7 +67,7 @@ A car also implements `IBCDamageableInterface`, `IBCAIVehicle` and `IBCLawVehicl
 ## Check when compiling
 Checked against Epic's reference pages (which describe 5.9; names were the same): the members of the Chaos vehicle classes, `BoneName` left empty with `AdditionalOffset`, `GetStaticMesh()` in the vehicle component, custom primitive data, instanced meshes.
 1. **The largest risk**: a Chaos wheeled vehicle on a static mesh root whose body setup is our own (`UBCVehicleHullComponent::GetBodySetup`). If no car moves, look first at `UChaosWheeledVehicleMovementComponent::CanCreateVehicle` and `FixupSkeletalMesh`.
-2. `CreateWheels` sets the wheel properties after `Super`. If the wheels keep 37 cm and default springs, the config was read earlier: set them in `PostInitProperties` of the wheel.
+2. (Found in round eleven.) Chaos builds its wheels from the class defaults before `CreateWheels`. `CreateWheels` now rebuilds each simulated wheel and spring from this car's own numbers, flat tyres included, and has grip and power sent again.
 3. Unit of `SpringRate` (taken as 100 N/m) and meaning of `SpringPreload` (0). A car that lies on its belly or jumps: `SpringScale`.
 4. `SetWheelFrictionMultiplier` replaces the wheel's value and does not multiply it.
 5. `GetFunctionCallspace` override keeps the engine's `ServerUpdateState` local. With `net.` logging no such RPC may appear.
@@ -76,6 +76,61 @@ Checked against Epic's reference pages (which describe 5.9; names were the same)
 8. `World->GetSubsystem<UBCVehicleServiceBase>()` finds the derived subsystem.
 9. Python: `CustomInput`, `use_custom_primitive_data` on a vector parameter, `max_world_position_offset_displacement`, `DepthFade`, `PerInstanceCustomData.const_default_value`, `MEL.get_inputs_for_material_expression` order.
 10. Dents move the surface with world position offset under Nanite. If cracks open between panels, lower the depth in `DENT_OFFSET`.
+
+## The numbers after round eleven
+Calculated, not measured: engine curve, gears, air and rolling resistance, traction of the rear wheels, lean on the springs.
+- **Grip** is now the surface table times the car, without the old factor 1.28: asphalt 0.86, dirt 0.66. Before, a hard bend at 1.1 to 1.4 g would have turned over trucks, the bus and the tractor. No tyre holds more than 0.8 of what tips the car (`TipGrip`), whatever style and boost add.
+- **Springs** follow the weight on each axle. At rest they give 11 cm (luxury 16, trucks 10), 9 cm are left for bumps, and the hull starts at 30 cm (trucks 42).
+- **Gears**: the box of the Model T would have hunted between its two speeds at about 22 km/h. The shift down now lies below the longest step.
+- **Engines** keep more breath at the top; Model A, Fordor, Hudson, Packard, hearse, ambulance and Duesenberg are stronger, because they missed their top speed by up to a sixth.
+- **Axles, tracks and wheel sizes** come from the models. The origin of bus, hearse and ambulance is not in the middle between the axles.
+- `wagon` is the two-horse farm wagon of the model: about 25 km/h, no engine sound, smoke, heat, lamps, horn or tyres. It no longer drives in motor traffic.
+
+| Expected | Top, asphalt km/h | 0 to 50 km/h s | 15 m, dirt s | Stop from 50 km/h, asphalt m |
+|---|---|---|---|---|
+| ford_v8_b400 | 126 | 5.0 | 3.3 | 17 |
+| ford_v8_sedan | 132 | 5.0 | 3.3 | 16 |
+| ford_v8_roadster | 139 | 4.5 | 3.2 | 17 |
+| ford_model_a | 95 | 8.2 | 3.8 | 21 |
+| ford_model_t | 66 | 22.7 | 4.7 | 30 |
+| chevrolet_confederate | 107 | 7.8 | 3.9 | 18 |
+| plymouth | 111 | 7.3 | 3.8 | 15 |
+| buick_roadster | 127 | 7.3 | 3.9 | 17 |
+| packard | 134 | 6.5 | 3.7 | 17 |
+| hudson_police | 129 | 5.7 | 3.4 | 16 |
+| ford_police | 127 | 5.2 | 3.3 | 17 |
+| truck_flatbed | 93 | 10.9 | 3.8 | 22 |
+| truck_moonshine | 120 | 6.6 | 3.5 | 18 |
+| truck_mail | 94 | 9.9 | 3.8 | 20 |
+| truck_oil | 85 | 10.1 | 3.8 | 24 |
+| bank_car | 93 | 9.3 | 3.7 | 21 |
+| bus | 89 | 12.3 | 3.9 | 24 |
+| wagon | 25 | - | 5.8 | - |
+| hearse | 111 | 8.6 | 4.1 | 18 |
+| ambulance | 120 | 7.3 | 3.8 | 18 |
+| motorcycle | 139 | 3.4 | 3.0 | 18 |
+| tractor | 29 | - | 4.9 | - |
+| ford_tt_truck | 52 | 17.1 | 4.5 | 33 |
+| dodge_touring | 87 | 11.8 | 4.1 | 27 |
+| chevrolet_superior | 84 | 12.1 | 4.1 | 28 |
+| essex_coach | 94 | 9.4 | 4.0 | 24 |
+| mack_ac | 48 | - | 4.4 | - |
+| lincoln_l_police | 128 | 7.4 | 4.0 | 18 |
+| studebaker_commander | 113 | 8.3 | 4.1 | 19 |
+| cadillac_341 | 129 | 7.7 | 4.0 | 18 |
+| packard_roadster | 137 | 7.5 | 4.1 | 18 |
+| duesenberg_j | 177 | 4.9 | 3.6 | 16 |
+
+### Proposal for `BC.Sandbox.Cars` (contributor 2)
+For all models of the table, on a flat asphalt strip of 1.5 km; the existing steps stay.
+1. **At rest**, 2 s after spawning: hub of each wheel within 2 cm of `Spec.Wheels[i]`, all wheels touching, pitch under 1 degree. For each wheel print `SpringForce`; together they carry the weight.
+2. **Pull**: full throttle for 60 s. Print the time at 15 m and at 50 km/h, the top speed, and the number of gear changes. NO above four changes, or a top speed more than 10% from the table.
+3. **Brake** from 50 km/h with the foot brake: distance within 20% of the table, heading changed by less than 5 degrees.
+4. **Bend**: at 50 km/h (or 0.9 of the top speed) full lock for 3 s, both ways, dry asphalt. Print the greatest roll and sideways g. NO above 25 degrees of roll or with two wheels in the air for 0.3 s.
+5. **Flat**: `BurstTyreNear` at the front left wheel. The corner sinks 5 to 8 cm, and the car pulls to the left at 40 km/h. Then `SetSimulated(false)`, `SetSimulated(true)`: the corner is still low.
+6. **Surface**: the same braking on `grass`: longer than on asphalt, or the grip does not arrive at the wheels.
+7. **Client**: 1, 2 and 5 with the car driven by a joined player, and again after respawn.
+8. **Bump**: at 40 km/h over a plank 8 cm high: hull does not touch (no crash event).
 
 ## Test plan
 Two clients, then six, `Net PktLag=100` and `Net PktLoss=2`.

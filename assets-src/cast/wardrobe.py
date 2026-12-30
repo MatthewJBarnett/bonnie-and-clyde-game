@@ -162,7 +162,7 @@ def waistcoat(w, mat, but, vee=1.245, z0=.985, buttons=5):
 def armhole(w, D):
     """where the sleeve is sewn in: > 0 on the sleeve"""
     o = np.full(len(D), -1.)
-    for s, sg in (('l', 1), ('r', -1)): u, e = w.B['upper_arm_' + s][1], w.B['lower_arm_' + s][1]; n = nrm(nrm(e - u) * .55 + A([sg, 0, 0]) * .45); d = (D - (u + A([sg * .010, 0, 0]))) @ n - .006; ax = nrm(e - u); q = D - u; rad = np.linalg.norm(q - (q @ ax)[:, None] * ax, axis=1); k = D[:, 0] * sg > 0; o[k] = np.minimum(d, .102 - rad)[k]
+    for s, sg in (('l', 1), ('r', -1)): u, e = w.B['upper_arm_' + s][1], w.B['lower_arm_' + s][1]; n = nrm(nrm(e - u) * .55 + A([sg, 0, 0]) * .45); d = (D - (u + A([sg * .010, 0, 0]))) @ n - .006; ax = nrm(e - u); q = D - u; rad = np.linalg.norm(q - (q @ ax)[:, None] * ax, axis=1); a2 = nrm(w.B['hand_' + s][1] - e); q2 = D - e; rad = np.where(q2 @ a2 > 0, np.minimum(rad, np.linalg.norm(q2 - (q2 @ a2)[:, None] * a2, axis=1)), rad); k = D[:, 0] * sg > 0; o[k] = np.minimum(d, .102 - rad)[k]
     return o
 
 def suit_jacket(w, V, F, fab, mat, but, top=1.075, step=.100, hem=.755):

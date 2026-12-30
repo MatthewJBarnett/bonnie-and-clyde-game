@@ -54,10 +54,10 @@ def head(p, K, final=False):
 
 def body(p, K, bare=None):
     """what the clothes leave bare. None: hands. Otherwise hands, neck and collarbones, and the arms from `bare` onwards (0 shoulder, 1 wrist)"""
-    F, TF = p.G['body']; hw = sum(w for n, w in p.weights.items() if n[:4] in ('hand', 'fing', 'thum')); nz = p.B_['neck'][1][2]; k = p.height / 1.68; along = np.zeros(len(p.co))
+    F, TF = p.G['body']; hw = sum(w for n, w in p.weights.items() if n[:4] in ('hand', 'fing', 'thum')); aw = hw + sum(w for n, w in p.weights.items() if n[:9] in ('upper_arm', 'lower_arm')); nz = p.B_['neck'][1][2]; k = p.height / 1.68; along = np.zeros(len(p.co))
     for e, sg in (('l', 1), ('r', -1)):
         u, m, h = (p.bones[b + e][1] for b in ('upper_arm_', 'lower_arm_', 'hand_')); la, lb = np.linalg.norm(m - u), np.linalg.norm(h - m); t = np.where((p.co - m) @ nrm(h - m) > 0, la + (p.co - m) @ nrm(h - m), (p.co - u) @ nrm(m - u)) / (la + lb); q = p.co[:, 0] * sg > u[0] * sg; along[q] = t[q]
-    show = lambda f: hw[f].mean() > .02 or bare is not None and (along[f].min() > bare and p.co[f, 2].mean() > .40 * p.height or np.abs(p.co[f, 0]).max() < .118 * k and p.co[f, 2].mean() > nz - .115 * k or np.abs(p.co[f, 0]).max() < .172 * k and p.co[f, 2].mean() > nz - .066 * k); ids = [i for i, f in enumerate(F) if i not in p.head_faces and p.isle[i] != p.isl['mouth_id'] and p.co[f, 2].mean() < p.height * .90 and show(f)]
+    show = lambda f: hw[f].mean() > .02 or bare is not None and (along[f].min() > bare and aw[f].mean() > .3 or np.abs(p.co[f, 0]).max() < .118 * k and p.co[f, 2].mean() > nz - .115 * k or np.abs(p.co[f, 0]).max() < .172 * k and p.co[f, 2].mean() > nz - .066 * k); ids = [i for i, f in enumerate(F) if i not in p.head_faces and p.isle[i] != p.isl['mouth_id'] and p.co[f, 2].mean() < p.height * .90 and show(f)]
     kn = np.zeros(len(p.co)); nail = np.zeros(len(p.co)); hs = p.k * 10; M = np.zeros((len(p.co), 4))
     for n, (par, h, t) in p.bones.items():
         if n[:4] in ('fing', 'thum'): kn = np.maximum(kn, np.exp(-((p.co - h) ** 2).sum(1) / .011 ** 2) * .8)
@@ -92,7 +92,7 @@ def dressed(p):
                'dillinger': lambda: W.boater(wr, W.straw(), band((.010, .012, .030))), 'floyd': lambda: W.fedora(wr, W.felt('felt_hat', (.095, .097, .102), (.165, .168, .174)), band((.012, .012, .014)), brim=.062, crown=.116, tilt=(.02, .09)),
                'nelson': lambda: W.newsboy(wr, S('wool_cap', (.060, .046, .030), (.130, .100, .066), scale=1.4), None), 'kelly': lambda: W.fedora(wr, W.felt('felt_hat', (.36, .32, .25), (.50, .46, .37)), band((.030, .012, .010)), brim=.068, crown=.114, tilt=(.10, .03))}[w]()
     else:
-        wr = W.Wearer(q); o = []; name = {'bonnie': 'knit', 'blanche': 'riding', 'ma_barker': 'dress', 'st_clair': 'coat'}[w]; stock = lambda c: W.stockings(wr, W.nylon('nylon_stocking', c), name)
+        wr = W.Wearer(q); o = []; name = {'bonnie': 'knit', 'blanche': 'riding', 'ma_barker': 'dress', 'st_clair': 'coat'}[w]; stock = lambda c: W.stockings(wr, W.nylon('nylon_stocking', c), name, top={'bonnie': .435, 'ma_barker': .395, 'st_clair': .385}[w])  # not far above the hem, or a stride pushes the knee through the skirt
         if w == 'bonnie':
             arms = .33; t, sh = W.blouse(q, wr, W.knit('knit_top', (.330, .062, .030), (.50, .42, .30), .020), name, ease=.006, sleeve=.40, sleeve_r=(.045, .040, .036), hem=.985); s = W.skirt(q, wr, S('wool_skirt', (.030, .022, .018), (.060, .045, .036)), name, hem=.335, flare=.030, folds=6, depth=.010, over=[], belt=W.leather('leather_belt')); o = [t, *s, stock((.44, .285, .215)), W.shoe_pair(wr, W.leather('leather_shoe', (.022, .010, .006), (.065, .030, .016)), name)]; hat = W.beret(wr, W.felt('felt_hat', (.030, .014, .012), (.075, .032, .026)))
         if w == 'blanche':

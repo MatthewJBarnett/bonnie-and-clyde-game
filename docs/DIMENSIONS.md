@@ -19,7 +19,7 @@ original brief; they were added because players would expect them. Each heading 
 11. **Audio**: engines, guns, ambience, *procedural period music, positional sound, mix ducking*
 
 ## C. Characters
-12. **Character models and animation**: Bonnie, Clyde, the Barrow gang, townsfolk, lawmen, *outfits, blood, limps*
+12. **Character models and animation**: the ten playable outlaws (Clyde, Bonnie, Buck, Blanche, John Dillinger, Pretty Boy Floyd, Baby Face Nelson, Machine Gun Kelly, Ma Barker, Stephanie St. Clair), plus townsfolk and lawmen, *outfits, blood, limps*
 13. **Player control and switching**: on foot, cover, melee, climbing, swimming, *distinct skills per character, partner AI for whoever you are not playing*
 14. **Pedestrian AI**: routines, panic, witnesses, *recognising you from newspapers, sympathy for outlaws, bystanders who help*
 15. **Gang and companions**: W.D. Jones, Buck, Blanche, Raymond Hamilton, Henry Methvin, *loyalty, wounds, orders*
@@ -46,7 +46,7 @@ original brief; they were added because players would expect them. Each heading 
 30. **Quality**: automated smoke tests, mission validation, *playtest agents, performance budgets, asset licence log*
 
 ## G. Multiplayer
-31. **Playing together**: several people on separate computers join one game by code or link; solo play keeps an AI partner. *Drop in and out, revive, shared loot, roles in robberies and chases, host saves, reconnecting*
+31. **Playing together**: up to six people on separate computers join one game by code or link, each choosing one of the ten outlaws; solo play keeps an AI partner. *Drop in and out, revive, shared loot, roles in robberies and chases, host saves, reconnecting*
 
 ## Content rules
 - Real figures appear (Bonnie, Clyde, the gang, Frank Hamer). Officers and civilians who were killed get fictional

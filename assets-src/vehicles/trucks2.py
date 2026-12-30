@@ -30,7 +30,7 @@ def wheelarch(b, sh, y, wr, R=.50, xi=.56, st='enamel', over=.055):
 def rowrivets(b, z, y0, y1, step=.07, sides=(1, -1), st='paint', r=.007):
     n = int((y1 - y0) / step)
     for s in sides: rivets([(s * (b.x(lerp(y0, y1, i / n), z)), lerp(y0, y1, i / n), z) for i in range(n + 1)], (s, 0, 0), st, r)
-def tail(x, y, z, plate_txt, state='TEXAS', px=.36, **k): taillamp(x, y, z); box(x, y - .02, z + .05, .03, .03, .10, 'chassis', .003).mir(); plate(px, y + .012, z); plate_image(plate_txt, state, **k)
+def tail(x, y, z, plate_txt, state='TEXAS', px=.36, **k): taillamp(x, y, z); box(x, y - .02, z + .05, .03, .03, .10, 'chassis', .003).mir(); plate(px, y + .036, z); plate_image(plate_txt, state, **k)
 def barrel(x, y, z, r=.27, h=.84, tilt=None):
     ps = []; n = 18; prof = lambda t: r * (1 - .16 * (2 * t - 1) ** 2)
     rows = [[(math.cos(a) * prof(t), math.sin(a) * prof(t), t * h) for a in [2 * pi * j / 14 / n for j in range(-6, 7)]] for t in [i / 10 for i in range(11)]]; p = grid(rows, 'wood_oakz', ref=(0, 0, h / 2), thick=.024); p.uv = .8; [p.dup(M.Rotation(2 * pi * i / n, 4, 'Z')) for i in range(1, n)]; ps.append(p)

@@ -24,7 +24,7 @@ def truck_flatbed():
     bale([M.Translation((x, y, z + .20 + zz)) @ M.Rotation(r, 4, 'Z') for x, y, r, zz in ((-.46, .92, 0, 0), (.44, 1.0, .06, 0), (-.40, .95, -.05, .37))])
     for i, (x, y, r, zz) in enumerate(((.5, 1.70, .2, 0), (.42, 2.12, -.3, 0), (.50, 1.90, .5, .17))): sack(x, y, z + .10 + zz, r)
     lathe([(0, 0), (.15, 0), (.155, .02), (.155, .33), (.145, .37), (.085, .43), (.08, .50), (.10, .52), (.10, .54), (.075, .555), (0, .565)], (-.62, 2.32, z + .02), 'z', 16, 'galv'); rod([(-.775, 2.32, z + .36), (-.80, 2.32, z + .33), (-.80, 2.32, z + .25), (-.775, 2.32, z + .22)], .010, 'galv', 5).dup(M.Translation((-.62, 2.32, 0)) @ M.Rotation(pi, 4, 'Z') @ M.Translation((.62, -2.32, 0)))
-    taillamp(.62, 2.72, .72, both=True); box(.62, 2.70, .76, .03, .03, .10, 'chassis', .003).mir(); plate(.36, 2.735, .72); plate_image('F 48-162')
+    taillamp(.62, 2.72, .72, both=True); box(.62, 2.70, .76, .03, .03, .10, 'chassis', .003).mir(); plate(.36, 2.768, .72); plate_image('F 48-162')
     picture('decal:farm', 512, 256, lambda d, F, w, h, K: (text(d, F, 'J. W. TULLOS', 256, 74, 66, (222, 200, 146, 255), 'slab', K=K, shadow=((30, 12, 8, 255), 4), arc=10, sq=.88), text(d, F, 'FEED  &  HAULING', 256, 142, 38, (222, 200, 146, 255), 'narrow', K=K, sp=2), text(d, F, 'Rural Route 2', 256, 200, 36, (222, 200, 146, 255), 'slabi', K=K)), wear=.30)
     for s, n in ((1, 'door_fl'), (-1, 'door_fr')):
         with at(node=n): b.panel(-.56, -.05, .93, 1.185, 'decal:farm', side=s)

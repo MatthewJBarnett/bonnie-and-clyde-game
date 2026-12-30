@@ -13,6 +13,9 @@ Contributor 2 decided this on 30 December 2026. Sounds synthesised in code stay 
 |---|---|---|---|
 | Radio speech: the 16 `say_*` clips | ElevenLabs text to speech, contributor 2's account | The account plan's terms, which allow commercial use (confirmed by contributor 2, 30 December 2026) | Original or library voices only: never clone or imitate a real person, historical or living. Chosen files go in `assets-src/audio/recordings/<sound name>.wav` (48 kHz, 16 bit), where they replace the synthesised sound; list voices and generation ids in `elevenlabs.json` there. Add a row here for each new use |
 
+## Test: MetaHuman for Clyde's face
+Approved by Matthew on 30 December 2026, who assumes contributor 2 agrees; contributor 2 may say no at any time. A test only, compared with our own Clyde on the same portrait stage. Nothing made by it is committed: this repository is public. Terms and facts: `docs/unreal/METAHUMAN.md`. Nobody signs in, creates an account or accepts terms on another person's behalf.
+
 **People share a base, not a look** (contributor 2, 30 December 2026). Everyone may start from the same body, but nobody may look like a copy:
 - Each named resident has their own face, build, age, skin, hair and clothes, matching the description in `src/content/residents`.
 - Passers-by and police are varied in the same six ways, so that two people standing together never look like the same person. Police share a uniform, not a face.

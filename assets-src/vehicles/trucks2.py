@@ -215,7 +215,7 @@ def bus():
         if p.node.startswith('door_f') and p.me.materials[0].name == 'st_paint' and len(p.me.polygons) > 60: twotone(p, lambda x, y, z: z > 1.42, 'paint2')
     for z, st, r in ((1.42, 'nickel', .012), (1.36, 'paint', .008), (.98, 'stripe', .007), (2.10, 'paint2', .008)): rod(b.line(.24, Y1 - .36, z, .002, 24), r, st, 8).mir()
     for c in cells: # sash frames and half-lowered blinds
-        o = rr(c[0], c[1], *Z, .05, 6); rod([(b.x(y, z) - .008, y, z) for y, z in o], .008, 'nickel', 6, closed=True).mir(); rod([(b.x(y, 1.74) - .010, y, 1.74) for y in c], .009, 'nickel', 6).mir()
+        o = dense(rr(c[0], c[1], *Z, .05, 6)); rod([(b.x(y, z) - .008, y, z) for y, z in o], .008, 'nickel', 6, closed=True).mir(); rod([(b.x(y, 1.74) - .010, y, 1.74) for y in c], .009, 'nickel', 6).mir()
     R_ = random.Random(2)
     for s in (1, -1):
         for c in cells: k = R_.uniform(.06, .26); patch(lambda u, v: (s * (b.x(lerp(*c, u), lerp(Z[1] - k, Z[1] + .02, v)) - .045), lerp(*c, u), lerp(Z[1] - k, Z[1] + .02, v)), 'cloth', 4, 2, (0, 0, 1.7))

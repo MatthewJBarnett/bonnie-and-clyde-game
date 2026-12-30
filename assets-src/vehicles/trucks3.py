@@ -54,7 +54,7 @@ def hearse():
     for s in (1, -1):
         for c0, c1 in cells: drape(b, c0 - .015, c1 + .015, Z[0] - .015, Z[1] + .015, s)
     for c0, c1 in cells: # moulded frames, columns between, carved capitals
-        o = rr(c0, c1, *Z, .07, 10); rod([(b.x(y, z) + .001, y, z) for y, z in o], .011, 'paint', 9, closed=True).mir(); o = rr(c0 - .022, c1 + .022, Z[0] - .022, Z[1] + .022, .085, 10); rod([(b.x(y, z) + .0045, y, z) for y, z in o], .0055, 'nickel', 7, closed=True).mir()
+        o = dense(rr(c0, c1, *Z, .07, 10)); rod([(b.x(y, z) + .001, y, z) for y, z in o], .011, 'paint', 9, closed=True).mir(); o = dense(rr(c0 - .022, c1 + .022, Z[0] - .022, Z[1] + .022, .085, 10)); rod([(b.x(y, z) + .0045, y, z) for y, z in o], .0055, 'nickel', 7, closed=True).mir()
     for y in (.41, 1.19, 1.91, 2.51):
         for z in (Z[0] + .02, Z[1] - .02): lathe([(.028, 0), (.026, .008), (.016, .012), (.012, .018), (0, .021)], (b.x(y, z), y, z), 'x', 16, 'nickel').mir()
     for z in (1.235, 1.175) : rod(b.line(-.60, .28 if z < 1.2 else .30, z, .001, 8), .007, 'paint', 7).mir()
@@ -79,7 +79,7 @@ def ambulance():
     for s in (1, -1):
         for c in cells: b.glass(*c, *Z, node='glass_rl' if s > 0 else 'glass_rr', side=s); patch(lambda u, v: (s * (b.x(lerp(*c, u), lerp(1.29, 1.60, v)) - .024), lerp(*c, u), lerp(1.29, 1.60, v)), 'frost', 2, 2, (0, 0, 1.4))
     make_door(b, sh, -.57, .26, .54, 1.78, win=wd, r=.06, hz=1.12); rear_doors(b, sh, .62, .58, 1.80, win=(.10, .53, 1.30, 1.68), r=.05)
-    for c in cells: o = rr(*c, *Z, .05, 10); rod([(b.x(y, z) - .003, y, z) for y, z in o], .008, 'nickel', 7, closed=True).mir()
+    for c in cells: o = dense(rr(*c, *Z, .05, 10)); rod([(b.x(y, z) - .003, y, z) for y, z in o], .008, 'nickel', 7, closed=True).mir()
     for z, st in ((1.235, 'paint'), (1.20, 'red_line')): rod(b.line(.30, 2.44, z, .002, 16), .007 if st == 'paint' else .004, st, 7).mir()
     rod([(b.x(y, b.zt(y) - .115) + .006, y, b.zt(y) - .115) for y in [lerp(-.60, 2.46, i / 40) for i in range(41)]], .009, 'paint', 8).mir()
     picture('decal:amb', 900, 150, lambda d, F, w, h, K: text(d, F, 'AMBULANCE', 450, 76, 118, (120, 22, 16, 255), 'slab', K=K, sp=14, outline=(GOLD, 2), shadow=((60, 40, 26, 255), 4)), wear=.12); picture('decal:amb2', 640, 80, lambda d, F, w, h, K: text(d, F, 'CITY  HOSPITAL', 320, 40, 52, (46, 34, 26, 255), 'narrow', K=K, sp=8)); picture('decal:amb3', 520, 110, lambda d, F, w, h, K: text(d, F, 'AMBULANCE', 260, 56, 80, (120, 22, 16, 255), 'slab', K=K, sp=6, sq=.9))

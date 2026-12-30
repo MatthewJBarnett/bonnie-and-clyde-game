@@ -91,7 +91,7 @@ def style(name):
     """Returns the preview material for a style, building it once."""
     m = bpy.data.materials.get('st_' + name)
     if m: return m
-    k = {**B, **SPEC[name]}; q = DIRT[0]; k.update(dust=k['dust'] * q, chip=k['chip'] * min(1, q * 1.1), ea=k['ea'] * min(1, .2 + q), fade=k['fade'] * q, rust=k['rust'] * min(1, .3 + q)); m = bpy.data.materials.new('st_' + name)
+    k = {**B, **SPEC[name]}; q = DIRT[0]; k.update(dust=k['dust'] * q, chip=k['chip'] * min(1, q * 1.1), ea=k['ea'] * min(1, .2 + q), fade=k['fade'] * q, rust=k['rust'] * min(1, .3 + q), rough=k['rough'] * ((.45 + .55 * min(1, q)) if name in ('paint', 'paint2', 'enamel', 'carved', 'walnut') else 1)); m = bpy.data.materials.new('st_' + name)
     if not m.node_tree: m.use_nodes = True
     g = G(m); b = principled(m); g.co = co0 = g.n('ShaderNodeTexCoord').outputs['Object']
     sx = g.n('ShaderNodeSeparateXYZ'); g.put(sx.inputs[0], g.co); X, Y, Z = sx.outputs

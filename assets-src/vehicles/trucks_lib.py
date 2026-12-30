@@ -127,6 +127,11 @@ def rr(u0, u1, v0, v1, r, n=8):
     out = []
     for cx, cy, a in ((u1 - r, v1 - r, 0), (u0 + r, v1 - r, 1), (u0 + r, v0 + r, 2), (u1 - r, v0 + r, 3)): out += [(cx + r * math.cos((a + i / n) * HP), cy + r * math.sin((a + i / n) * HP)) for i in range(n + 1)]
     return out
+def dense(o, step=.04):
+    """Closed outline with long edges cut up, so trim can follow a curved panel."""
+    out = []
+    for (a, b), (c, d) in zip(o, o[1:] + o[:1]): n = max(1, math.ceil(math.hypot(c - a, d - b) / step)); out += [(lerp(a, c, i / n), lerp(b, d, i / n)) for i in range(n)]
+    return out
 def prism(axis, outline, a0, a1, st='dark', bev=0, holes=()):
     f = {'x': lambda u, v, w: (w, u, v), 'y': lambda u, v, w: (u, w, v), 'z': lambda u, v, w: (u, v, w)}[axis]; bm = bmesh.new(); es = []
     for ol in (outline, *holes):

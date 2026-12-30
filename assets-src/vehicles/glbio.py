@@ -63,8 +63,8 @@ def read(path):
     for r in roots: visit(r, np.eye(4), None if 'mesh' not in nodes[r] and nodes[r].get('children') else -1, None)
     return c
 
-def write(path, parts, src=None, empties=None, mats=None, root=None):
-    """parts: iterable of Part. src: car whose materials and pictures are carried over. mats: name -> dict(bc=file, n=file, orm=file, color, rough, metal, alpha, double) for new ones."""
+def write(path, parts, src=None, empties=None, mats=None, root=None, shrink=0):
+    """parts: iterable of Part. src: car whose materials and pictures are carried over. mats: name -> dict(bc=file, n=file, orm=file, color, rough, metal, alpha, double) for new ones. shrink: largest side of carried pictures."""
     parts = list(parts); names = []
     for p in parts:
         for q in p.prims:
@@ -80,10 +80,13 @@ def write(path, parts, src=None, empties=None, mats=None, root=None):
         if name not in seen: images.append({'name': name, 'mimeType': mime, 'bufferView': view(data)}); textures.append({'sampler': 0, 'source': len(images) - 1}); seen[name] = len(textures) - 1
         return seen[name]
     def file(f): d = open(f, 'rb').read(); return picture(os.path.splitext(os.path.basename(f))[0], d, 'image/png' if d[:4] == b'\x89PNG' else 'image/jpeg')
+    def small(name, d):
+        if name in seen or name + '_small' in seen: return d
+        import io; from PIL import Image; im = Image.open(io.BytesIO(d)).convert('RGB'); im.thumbnail((shrink, shrink), Image.LANCZOS); b = io.BytesIO(); im.save(b, 'JPEG', quality=90, subsampling=0); return b.getvalue()
     def fix(o):
         if isinstance(o, dict):
             if 'index' in o and isinstance(o['index'], int):
-                im = src.j['images'][src.j['textures'][o['index']]['source']]; v = src.j['bufferViews'][im['bufferView']]; o['index'] = picture(im['name'], src.blob[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']], im['mimeType'])
+                im = src.j['images'][src.j['textures'][o['index']]['source']]; v = src.j['bufferViews'][im['bufferView']]; d = src.blob[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']]; o['index'] = picture(im['name'], d, im['mimeType']) if not shrink else picture(im['name'] + '_small', small(im['name'], d), 'image/jpeg')
             for x in o.values(): fix(x)
         elif isinstance(o, list): [fix(x) for x in o]
     ext = set()

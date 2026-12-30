@@ -23,7 +23,7 @@ def patch(place=None, strength=.8, dirt=None, wear=True):
             pr = (w * 1.25 - n * .55 - f * .28 - .06).ss(0, .06); c = g.mix(pr, c, (.10, .055, .04)) if m.name.startswith('paint') else c; c = g.mix(e, c, g.mix(f, (.40, .385, .36), (.24, .20, .17))); r = g.mixf(e, r, .42); k = g.mixf(e, k, .9)
         if dirt and place is not None and not m.name.startswith('cabin'):
             col = {'red_mud': ((.235, .072, .030), (.33, .125, .062)), 'white_dust': ((.47, .43, .35), (.60, .56, .47)), 'bayou_mud': ((.040, .034, .024), (.115, .098, .070)), 'winter_dirt': ((.115, .11, .102), (.34, .335, .32))}[place]; i = list(PLACES).index(place)
-            im = g.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(dirt[i // 3 if False else 0], check_existing=True); im.image.colorspace_settings.name = 'Non-Color'; im.image.alpha_mode = 'CHANNEL_PACKED'; u = g.new('ShaderNodeUVMap'); u.uv_map = 'UVMap.001'; t.links.new(u.outputs[0], im.inputs[0])
+            im = g.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(dirt[0], check_existing=True); im.image.colorspace_settings.name = 'Non-Color'; im.image.alpha_mode = 'CHANNEL_PACKED'; u = g.new('ShaderNodeUVMap'); u.uv_map = 'UVMap.001'; t.links.new(u.outputs[0], im.inputs[0])
             s = g.sep(MT.S(g, im.outputs[0]))[i] if i < 3 else MT.S(g, im.outputs[1]); wet = place in ('red_mud', 'bayou_mud'); fine = g.noise(230, 4); amt = (s * (.35 + strength * 1.05) - .10 + (fine - .5) * .22).ss(0., .42 if wet else .85)
             tone = g.noise(7, 4) * .5 + s * .5; c = g.mix(amt * (.97 if wet else .86), c, g.mix(tone, col[0], col[1])); r = g.mixf(amt, r, .78 if place == 'bayou_mud' else .93); k = g.mixf(amt, k, 0.)
             if wet:

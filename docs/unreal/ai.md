@@ -1,0 +1,80 @@
+# BCAI: people, crowds, gang, traffic
+Written, not compiled. All C++ passes a type check with clang against a hand-made imitation of the engine headers, as single files and as one unity file: that finds our own mistakes, not wrong guesses about the engine. The pavement graph was tried in Python on the real `network.json` and `lots.json`: one connected net, all 1488 doors reachable, 64 to 97% of planned walks possible. Animals (`Animal*`) are not covered here.
+
+## Design
+| File | What it does |
+|---|---|
+| `BCLaneGraph` | Roads, turns, pavements, doors and kerb parking, built on every machine from `Content/Data/World/network.json` and `lots.json`; else from an always loaded Zone Graph; else from `world.json` |
+| `BCCrowdSubsystem`, `BCCrowdFragments` | Up to 4200 residents as Mass entities, drawn as GPU-animated instanced skinned meshes |
+| `BCPeopleSubsystem` | Makes, finds and tidies full characters; gathers the players; budgets |
+| `BCNPCCharacter`, `BCNPCController`, `BCNPCAnimInstance` | One full person |
+| `BCBrainComponent` (+ `BCBrainCombat.cpp`) | Facts, decision tables, all behaviours, tactics |
+| `BCStateTreeNodes`, `BCAIAssetBuilder` | State Trees made from the same tables |
+| `BCPerceptionSubsystem` | Sight with a budget and memory, sounds, witnesses, faces, turns to shoot, cover queue |
+| `BCStaffSubsystem` | Clerks, tellers, guards and customers in open buildings near players |
+| `BCGangSubsystem` | Companions, orders, loyalty, saving |
+| `BCTrafficSubsystem`, `BCTrafficVisual` | Ambient cars, parked cars, computer drivers of real vehicles |
+| `BCPopulationBubble` | One actor per player: traffic near them, and their requests |
+| `BCAIWorldComponent` | On the game state: shared state, and the front door `IBCAIService` |
+
+**The crowd is a function of time.** A resident has a seed, a home and up to ten doors within reach. Time is cut into walks of 190 to 400 s. Whether they go out depends on how busy their town is, where they go on the hour and their habits (worker, shopper, homebody, night owl, loafer). Everybody works out the same street from server time, so it costs no bandwidth and late joiners see it at once. The server shares only: how busy each town is, once a minute; the last 24 scares; who is a full character or away. A scare makes everyone in range look, then run on or back along their own way to a door. Friends (one in four) walk in pairs.
+
+**Becoming real.** Within 17 m of a player (further when they move fast, and along the line of an aimed gun) the server replaces the figure by a character with the same body, clothes, height and place. It goes on following the plan, so it can go back beyond 26 m without a jump. Clients keep the figure until the character has arrived.
+
+**Deciding.** The brain refreshes 18 facts (`EBCFact`) and the first true row of the role's table wins. `ST_Civilian`, `ST_Clerk`, `ST_Guard`, `ST_Police`, `ST_Gunman`, `ST_Companion` hold the same rows as states and may be changed by hand; without them the table runs in code.
+
+**Fighting.** Think, take cover (low, or a corner to step out from), hold and peek, advance, flank (one in three when three or more fight one target), fall back, hunt, give up. At most four, plus one for every five attackers, may shoot at one player at a time. Nerve = bravery + health + friends - fear - suppression. Shots, wounds and health are `BCCombat`'s (`AttackTarget`).
+
+**At gunpoint** a person fights, runs, cowers or raises their hands, by role, arms, bravery, sympathy, the number of guns and the cast mod `crowdControl`. Then: rob, take hostage, make lie still, send away.
+
+**Traffic.** Cars follow lanes with a distance-keeping model, slow for turns, take junctions first come first served, brake for people and trains, pull over for sirens, sound the horn when stuck, break down (`BreakdownPerMinute`), use hand signals and stop short of closed roads. A car becomes a real vehicle with a real driver when a player comes within 9.5 m on foot, could hit it within 1.5 s, or aims at it; beyond 90 m it turns back. Parked cars do the same.
+
+## Interface
+`BCCore/Public/Interfaces/BCAIInterface.h`; events in `Config/Tags/ai.ini`.
+- `IBCAIService::Get(this)`: stimuli, witnesses, `SpawnNPC`, crowd on a ray or in a radius, gang orders and loyalty, road points and routes, `CloseRoad`, `SpawnDrivenVehicle`, `DriveTo`, `GetTraffic` (for sound). `SpawnNPC` and transforms: standing on the ground.
+- `IBCAIPerson` on every person: state, `CommandMove`, `CommandBehavior`, `ReleaseCommand`, `SetEnemy`, `Say`, `GetActions`, `DoAction`. While a command holds, the person does not shoot.
+- `ABCPopulationBubble::GetLocal(this)->OrderGang(...)` and `ActOnPerson(...)`: a local player's requests, for the HUD.
+- `UBCAIWorldComponent::Companions`: the gang panel, on every machine.
+- Loyalty 0 to 100, starts at 60: reviving +8, being shot by the crew, dead bystanders -6, dead comrades -8, left bleeding -6 every 10 s, `BC.Event.Economy.Split` (Amount = cents each) up to +12. Below 22 they grumble, below 8 they leave in a quiet moment, below 2 they betray.
+- Residents (`BCLife`) keep their own counters: `GetKeeper` is asked before a clerk is placed, `TalkTo` before ordinary small talk.
+
+## Network model
+- Server decides everything about people. Clients get: identity once, behaviour, aim pose, seat, captor, last line with its time, movement at up to 20 Hz within 160 m. All are state; a late joiner sees hands up, hostages, people in cars and bodies as they are.
+- Traffic: id, lane, next lane, distance, speed and time, 16 bytes a car. Sent only when the receiver's own calculation is off by 45 cm near, 110 cm at 60 to 150 m, 260 cm beyond. Corrections are blended over about a third of a second.
+- Estimate per player: crowd under 0.3 KB/s, traffic 1 to 3, full people 10 to 18 in a busy street.
+- Requests: six a second, checked for distance and state on the server.
+- A different street graph on a client is logged as an error with both checksums. The crowd then differs, characters do not.
+
+## Budget for six separate players
+66 characters from the crowd (14 each), 38 staff, 110 in all; 130 moving cars; 48 sight traces and 2 cover searches a frame; 1 ms a frame for planning walks; characters beyond 45 m move at 30 Hz, beyond 90 m at 10 Hz. All in `UBCAISettings` (`[/Script/BCAI.BCAISettings]` in `DefaultGame.ini`).
+
+## Tuning
+Crowd size `CityPeoplePerKm TownPeoplePerKm CountryPeoplePerKm MaxPeople`; hours in `GetActivityWanted` and `DoorAppeal`; traffic `CarsPerPlayer ParkedSpacing BreakdownPerMinute`, shares per model in `bc/ai.py`; guns in `BCAITypes.cpp`; lines in `BCBarks.cpp`, more from the data bucket `dialogue_barks` `{role,event,lines}`.
+
+## What others must provide
+- **Core**: `DefaultEngine.ini`: `[/Script/NavigationSystem.NavigationSystemV1] bGenerateNavigationOnlyAroundNavigationInvokers=True`, `[/Script/NavigationSystem.RecastNavMesh] RuntimeGeneration=Dynamic`.
+- **World**: a `NavMeshBoundsVolume` over the whole map in `BC_World`. Without navigation people walk straight lines and slide along walls. Ground must block `ECC_WorldStatic`.
+- **Townspeople art**: `DA_Body_<look>` for the ids in `bc/ai.py`, outfits as skinned pieces, **hats as skinned pieces `outfit_<name>_hat`** (rigid hats are not shown on townspeople); clips at least `idle walk run talk sit cower hands_up aim_pistol aim_rifle down`, better also `look write phone drive death`. Without clips they stand still in their rest pose.
+- **Materials**: cloth of townspeople may read custom primitive data 16 to 19 (full characters) and per-instance custom data 1 to 4 (crowd) as two colours and two free numbers; slot 0 is dirt in both. Usage "instanced skinned meshes" on.
+- **Audio**: `GetTraffic` for engines, horns and the steam of broken cars; `BC.Event.AI.Speech` for voices.
+
+## Check when compiling
+- `UInstancedSkinnedMeshComponent` `AddInstance UpdateInstance SetCustomData SetTransformProvider SetCullDistances`; Python `AnimBank`, `AnimBankData`, `AnimBankItem`, `AnimBankSequence` made without a factory. If this fails on Metal, stand-ins are drawn.
+- Mass: headers `Mass/EntityElementTypes.h`, `Mass/EntityHandle.h`, module `MassCore`; `FMassEntityQuery(Manager.AsShared())`; `CreateExecutionContext`; running a query outside a processor.
+- State Trees: `UStateTreeEditorData::AddRootState`, `AddTransition` with an event tag, `FStateTreeCompiler::Compile(UStateTree&)`, `UStateTree::IsReadyToRun`, `UStateTreeComponent` added to a controller at run time; module name `PropertyBindingUtils`.
+- `USmartObjectSubsystem::FindSmartObject(Request, FConstStructView)`, `GetSlotTransform(Result)`, `MarkSlotAsClaimed`.
+- Zone Graph: `FZoneGraphStorage` arrays, `FZoneGraphTagMask::Contains`, only used when `network.json` is missing.
+- `FAnimInstanceProxy::Evaluate` as the only source of a pose; `FAnimExtractContext(double, bool)`.
+- `ACharacter::IsCrouched()`, `CacheInitialMeshOffset`, `SetNetCullDistanceSquared`.
+- `UStaticMeshEditorSubsystem.merge_static_mesh_actors` keeping custom primitive data slots of the car paint.
+
+## Test plan
+1. One player, Elm Street at 08:00, 13:00, 21:00 and 03:00: busy, busy, lively near bars, nearly empty. `stat unit`.
+2. Two clients, `Net PktLag=100 PktLoss=2`: photograph the same corner on both; the same people in the same places, also after a client joins late.
+3. Walk towards a passer-by and away again: no blink, no change of clothes. Repeat while the other client watches from 200 m.
+4. Fire a shot: both see the same people run the same way; the street stays thin for some minutes.
+5. Aim at a clerk, a banker, a guard; rob, take a hostage into a police fight; disconnect the captor: the hostage runs free.
+6. Three gunmen against one player in a street with cars: cover, one flanks, no more than four shooting; hurt ones fall back or give up.
+7. Stand in front of a car; block a junction; carjack; follow a car for 1 km at 100 ms. Close a road with a police block.
+8. Take W.D. along: orders, get in and out, revive both ways, leave him bleeding, save and load.
+9. Six clients in six places: server frame below 16 ms, `net.` profile below 25 KB/s from this module each.

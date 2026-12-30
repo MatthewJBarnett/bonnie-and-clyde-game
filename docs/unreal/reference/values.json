@@ -1,0 +1,74 @@
+{
+ "noon": {
+  "sun_altitude": 62,
+  "sun_azimuth_from_view": 118,
+  "EV100": 15,
+  "luminance_percentiles_1_10_50_90_99_cd_m2": [
+   2.96,
+   99.354,
+   1200.517,
+   1731.469,
+   2745.142
+  ],
+  "mean_log_luminance": 649.093,
+  "points_cd_m2_and_colour": {
+   "road_near": [
+    1410.019,
+    [
+     1.0,
+     0.814,
+     0.616
+    ]
+   ],
+   "left_wall": [
+    1163.632,
+    [
+     1.0,
+     0.79,
+     0.527
+    ]
+   ],
+   "right_wall": [
+    301.926,
+    [
+     1.0,
+     0.861,
+     0.707
+    ]
+   ],
+   "white_ball": [
+    2580.568,
+    [
+     1.0,
+     0.887,
+     0.768
+    ]
+   ],
+   "grey_ball": [
+    605.452,
+    [
+     1.0,
+     0.883,
+     0.762
+    ]
+   ],
+   "sky_25_degrees_up": [
+    NaN,
+    [
+     NaN,
+     NaN,
+     NaN
+    ]
+   ],
+   "sky_horizon": [
+    2560.49,
+    [
+     0.793,
+     0.949,
+     1.0
+    ]
+   ]
+  }
+ },
+ "units": "cd/m2; exposure scale is 1 / (1.2 * 2^EV100), as in Unreal"
+}

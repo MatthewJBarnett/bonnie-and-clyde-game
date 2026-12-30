@@ -1,0 +1,996 @@
+[
+ {
+  "name": "ammo_box",
+  "file": "weapons/ammo_box.glb",
+  "size": [
+   0.101,
+   0.069,
+   0.135
+  ],
+  "tris": 163772,
+  "tags": [
+   "ammo",
+   "pickup"
+  ],
+  "nodes": [],
+  "sockets": [],
+  "textures": 2048,
+  "notes": "Box of .45 rounds, lid off. Pickup for any ammunition."
+ },
+ {
+  "name": "bandage",
+  "file": "weapons/bandage.glb",
+  "size": [
+   0.176,
+   0.078,
+   0.117
+  ],
+  "tris": 83450,
+  "tags": [
+   "medical",
+   "pickup"
+  ],
+  "nodes": [],
+  "sockets": [],
+  "textures": 2048,
+  "notes": "Gauze roll, folded pads and a bottle of iodine."
+ },
+ {
+  "name": "bar",
+  "file": "weapons/bar.glb",
+  "size": [
+   0.07,
+   0.172,
+   1.182
+  ],
+  "tris": 80029,
+  "tags": [
+   "weapon",
+   "gun",
+   "automatic"
+  ],
+  "nodes": [
+   "bolt",
+   "charging_handle",
+   "magazine",
+   "trigger"
+  ],
+  "sockets": [
+   "eject",
+   "hand_l",
+   "muzzle"
+  ],
+  "textures": 4096,
+  "notes": ".30 automatic rifle, 20 round magazine, 1.18 m long. Bolt travels 70 mm along +Y; magazine drops straight down."
+ },
+ {
+  "name": "bat",
+  "file": "weapons/bat.glb",
+  "size": [
+   0.065,
+   0.065,
+   0.864
+  ],
+  "tris": 63320,
+  "tags": [
+   "weapon",
+   "melee"
+  ],
+  "nodes": [],
+  "sockets": [
+   "hand_l",
+   "tip"
+  ],
+  "textures": 2048,
+  "notes": "34 inch ash bat, cloth taped handle, dented barrel."
+ },
+ {
+  "name": "brooch",
+  "file": "weapons/brooch.glb",
+  "size": [
+   0.038,
+   0.009,
+   0.047
+  ],
+  "tris": 50908,
+  "tags": [
+   "loot",
+   "jewellery"
+  ],
+  "nodes": [],
+  "sockets": [],
+  "textures": 1024,
+  "notes": "Carved shell cameo of a rose in a gold mount."
+ },
+ {
+  "name": "camera",
+  "file": "weapons/camera.glb",
+  "size": [
+   0.111,
+   0.175,
+   0.151
+  ],
+  "tris": 30907,
+  "tags": [
+   "prop",
+   "camera",
+   "loot"
+  ],
+  "nodes": [],
+  "sockets": [
+   "eye",
+   "hand_r",
+   "lens"
+  ],
+  "textures": 4096,
+  "notes": "Folding roll film camera, opened. Leather bellows, nickel standard."
+ },
+ {
+  "name": "cash_bundle",
+  "file": "weapons/cash_bundle.glb",
+  "size": [
+   0.159,
+   0.015,
+   0.069
+  ],
+  "tris": 8344,
+  "tags": [
+   "loot",
+   "cash"
+  ],
+  "nodes": [],
+  "sockets": [],
+  "textures": 2048,
+  "notes": "One strapped bundle of twenties, 156 x 66 mm."
+ },
+ {
+  "name": "cash_loose",
+  "file": "weapons/cash_loose.glb",
+  "size": [
+   0.308,
+   0.01,
+   0.29
+  ],
+  "tris": 20128,
+  "tags": [
+   "loot",
+   "cash",
+   "prop"
+  ],
+  "nodes": [],
+  "sockets": [],
+  "textures": 2048,
+  "notes": "Seventeen loose twenties, dropped. Lies flat on the floor."
+ },
+ {
+  "name": "cash_pile",
+  "file": "weapons/cash_pile.glb",
+  "size": [
+   0.34,
+   0.041,
+   0.244
+  ],
+  "tris": 49608,
+  "tags": [
+   "loot",
+   "cash",
+   "prop"
+  ],
+  "nodes": [],
+  "sockets": [],
+  "textures": 4096,
+  "notes": "Nine strapped bundles in a heap."
+ },
+ {
+  "name": "coins",
+  "file": "weapons/coins.glb",
+  "size": [
+   0.148,
+   0.024,
+   0.1
+  ],
+  "tris": 67360,
+  "tags": [
+   "loot",
+   "cash"
+  ],
+  "nodes": [],
+  "sockets": [],
+  "textures": 2048,
+  "notes": "Silver dollars, two stacks and strays. Use for a silver or, tinted, a gold pile."
+ },
+ {
+  "name": "colt45",
+  "file": "weapons/colt45.glb",
+  "size": [
+   0.034,
+   0.14,
+   0.212
+  ],
+  "tris": 115528,
+  "tags": [
+   "weapon",
+   "gun",
+   "pistol"
+  ],
+  "nodes": [
+   "slide",
+   "barrel",
+   "magazine",
+   "trigger",
+   "hammer"
+  ],
+  "sockets": [
+   "eject",
+   "hand_l",
+   "muzzle"
+  ],
+  "textures": 4096,
+  "notes": ".45 service automatic. Slide travels 45 mm along +Y (backwards); magazine drops along the grip rake, 18 degrees."
+ },
+ {
+  "name": "crowbar",
+  "file": "weapons/crowbar.glb",
+  "size": [
+   0.031,
+   0.114,
+   0.764
+  ],
+  "tris": 20774,
+  "tags": [
+   "tool",
+   "melee"
+  ],
+  "nodes": [],
+  "sockets": [
+   "hand_l",
+   "tip"
+  ],
+  "textures": 2048,
+  "notes": "Gooseneck wrecking bar, 760 mm, chipped blue-black paint. Hook points forward and up."
+ },
+ {
+  "name": "diamond_ring",
+  "file": "weapons/diamond_ring.glb",
+  "size": [
+   0.008,
+   0.024,
+   0.02
+  ],
+  "tris": 12998,
+  "tags": [
+   "loot",
+   "jewellery"
+  ],
+  "nodes": [],
+  "sockets": [],
+  "textures": 1024,
+  "notes": "Gold ring with one large and two small stones. The gem material is constant."
+ },
+ {
+  "name": "dynamite",
+  "file": "weapons/dynamite.glb",
+  "size": [
+   0.05,
+   0.269,
+   0.065
+  ],
+  "tris": 12744,
+  "tags": [
+   "weapon",
+   "thrown",
+   "explosive"
+  ],
+  "nodes": [
+   "fuse"
+  ],
+  "sockets": [
+   "fuse_tip",
+   "hand_r",
+   "muzzle"
+  ],
+  "textures": 2048,
+  "notes": "One stick, 200 x 32 mm. Put sparks at fuse_tip and scale the fuse node down in Z as it burns."
+ },
+ {
+  "name": "dynamite_bundle",
+  "file": "weapons/dynamite_bundle.glb",
+  "size": [
+   0.117,
+   0.281,
+   0.111
+  ],
+  "tris": 185860,
+  "tags": [
+   "weapon",
+   "thrown",
+   "explosive",
+   "prop"
+  ],
+  "nodes": [
+   "fuse"
+  ],
+  "sockets": [
+   "fuse_tip",
+   "hand_r"
+  ],
+  "textures": 2048,
+  "notes": "Seven sticks tied with twine, for safes and rail lines."
+ },
+ {
+  "name": "knife",
+  "file": "weapons/knife.glb",
+  "size": [
+   0.022,
+   0.063,
+   0.311
+  ],
+  "tris": 28174,
+  "tags": [
+   "weapon",
+   "melee"
+  ],
+  "nodes": [],
+  "sockets": [
+   "hand_l",
+   "tip"
+  ],
+  "textures": 2048,
+  "notes": "Hunting knife, 178 mm clip point blade, leather washer grip."
+ },
+ {
+  "name": "lantern",
+  "file": "weapons/lantern.glb",
+  "size": [
+   0.188,
+   0.32,
+   0.163
+  ],
+  "tris": 69211,
+  "tags": [
+   "prop",
+   "light",
+   "tool"
+  ],
+  "nodes": [
+   "flame",
+   "bail"
+  ],
+  "sockets": [
+   "hand_r",
+   "light"
+  ],
+  "textures": 4096,
+  "notes": "Cold blast hurricane lantern. Hide flame when out; put the light at socket light. bail turns about X."
+ },
+ {
+  "name": "lever_rifle",
+  "file": "weapons/lever_rifle.glb",
+  "size": [
+   0.041,
+   0.166,
+   0.965
+  ],
+  "tris": 61368,
+  "tags": [
+   "weapon",
+   "gun",
+   "rifle"
+  ],
+  "nodes": [
+   "bolt",
+   "gate",
+   "hammer",
+   "lever",
+   "trigger",
+   "ring"
+  ],
+  "sockets": [
+   "eject",
+   "hand_l",
+   "muzzle"
+  ],
+  "textures": 4096,
+  "notes": ".30-30 lever action saddle carbine, 20 inch barrel. Lever swings down 0.95 rad about X while the bolt slides 80 mm along +Y and cocks the hammer. Alternative to rifle."
+ },
+ {
+  "name": "molotov",
+  "file": "weapons/molotov.glb",
+  "size": [
+   0.073,
+   0.253,
+   0.074
+  ],
+  "tris": 96686,
+  "tags": [
+   "weapon",
+   "thrown",
+   "fire"
+  ],
+  "nodes": [],
+  "sockets": [
+   "flame",
+   "hand_r"
+  ],
+  "textures": 2048,
+  "notes": "Beer bottle of petrol with a rag. Materials glass_brown and glass_petrol are constant and see-through; use the flame socket for fire."
+ },
+ {
+  "name": "money_bag",
+  "file": "weapons/money_bag.glb",
+  "size": [
+   0.221,
+   0.28,
+   0.215
+  ],
+  "tris": 145508,
+  "tags": [
+   "loot",
+   "cash",
+   "carry"
+  ],
+  "nodes": [],
+  "sockets": [
+   "hand_r"
+  ],
+  "textures": 4096,
+  "notes": "Full canvas bank sack, tied. Carried by the neck."
+ },
+ {
+  "name": "moonshine_jug",
+  "file": "weapons/moonshine_jug.glb",
+  "size": [
+   0.173,
+   0.278,
+   0.178
+  ],
+  "tris": 51673,
+  "tags": [
+   "loot",
+   "drink",
+   "moonshine"
+  ],
+  "nodes": [
+   "cork"
+  ],
+  "sockets": [
+   "hand_r",
+   "mouth"
+  ],
+  "textures": 2048,
+  "notes": "Two gallon stoneware whisky jug, brown slip over salt glaze."
+ },
+ {
+  "name": "necklace",
+  "file": "weapons/necklace.glb",
+  "size": [
+   0.177,
+   0.009,
+   0.168
+  ],
+  "tris": 60962,
+  "tags": [
+   "loot",
+   "jewellery"
+  ],
+  "nodes": [],
+  "sockets": [],
+  "textures": 2048,
+  "notes": "Graduated pearls with a gold clasp, lying on a surface."
+ },
+ {
+  "name": "newspaper",
+  "file": "weapons/newspaper.glb",
+  "size": [
+   0.434,
+   0.028,
+   0.279
+  ],
+  "tris": 83776,
+  "tags": [
+   "prop",
+   "document"
+  ],
+  "nodes": [],
+  "sockets": [
+   "hand_l"
+  ],
+  "textures": 4096,
+  "notes": "Dallas Dispatch, folded once, 432 x 280 mm. The front page is legible."
+ },
+ {
+  "name": "plate_ks",
+  "file": "weapons/plate_ks.glb",
+  "size": [
+   0.343,
+   0.14,
+   0.01
+  ],
+  "tris": 146676,
+  "tags": [
+   "prop",
+   "plate",
+   "kansas"
+  ],
+  "nodes": [
+   "digits"
+  ],
+  "sockets": [],
+  "textures": 1024,
+  "notes": "Embossed steel plate, KANSAS 1934. digits is a separate node with the raised lettering, so other numbers can replace it. "
+ },
+ {
+  "name": "plate_la",
+  "file": "weapons/plate_la.glb",
+  "size": [
+   0.343,
+   0.14,
+   0.01
+  ],
+  "tris": 139496,
+  "tags": [
+   "prop",
+   "plate",
+   "la"
+  ],
+  "nodes": [
+   "digits"
+  ],
+  "sockets": [],
+  "textures": 1024,
+  "notes": "Embossed steel plate, LA 1934. digits is a separate node with the raised lettering, so other numbers can replace it. "
+ },
+ {
+  "name": "plate_mo",
+  "file": "weapons/plate_mo.glb",
+  "size": [
+   0.343,
+   0.14,
+   0.01
+  ],
+  "tris": 148528,
+  "tags": [
+   "prop",
+   "plate",
+   "mo"
+  ],
+  "nodes": [
+   "digits"
+  ],
+  "sockets": [],
+  "textures": 1024,
+  "notes": "Embossed steel plate, MO 1933. digits is a separate node with the raised lettering, so other numbers can replace it. "
+ },
+ {
+  "name": "plate_ok",
+  "file": "weapons/plate_ok.glb",
+  "size": [
+   0.343,
+   0.14,
+   0.01
+  ],
+  "tris": 146424,
+  "tags": [
+   "prop",
+   "plate",
+   "okla"
+  ],
+  "nodes": [
+   "digits"
+  ],
+  "sockets": [],
+  "textures": 1024,
+  "notes": "Embossed steel plate, OKLA 1933. digits is a separate node with the raised lettering, so other numbers can replace it. "
+ },
+ {
+  "name": "plate_tx",
+  "file": "weapons/plate_tx.glb",
+  "size": [
+   0.343,
+   0.14,
+   0.01
+  ],
+  "tris": 143152,
+  "tags": [
+   "prop",
+   "plate",
+   "texas"
+  ],
+  "nodes": [
+   "digits"
+  ],
+  "sockets": [],
+  "textures": 1024,
+  "notes": "Embossed steel plate, TEXAS 1933. digits is a separate node with the raised lettering, so other numbers can replace it. "
+ },
+ {
+  "name": "pocket_watch",
+  "file": "weapons/pocket_watch.glb",
+  "size": [
+   0.082,
+   0.014,
+   0.127
+  ],
+  "tris": 34688,
+  "tags": [
+   "loot",
+   "jewellery"
+  ],
+  "nodes": [],
+  "sockets": [],
+  "textures": 2048,
+  "notes": "Gold pocket watch with chain, lying face up. Crystal is see-through."
+ },
+ {
+  "name": "revolver",
+  "file": "weapons/revolver.glb",
+  "size": [
+   0.037,
+   0.114,
+   0.231
+  ],
+  "tris": 115950,
+  "tags": [
+   "weapon",
+   "gun",
+   "pistol"
+  ],
+  "nodes": [
+   "cylinder",
+   "hammer",
+   "trigger"
+  ],
+  "sockets": [
+   "eject",
+   "hand_l",
+   "muzzle"
+  ],
+  "textures": 4096,
+  "notes": "Six-shot .38 double action, 5 inch barrel. Spin cylinder about its long axis, 60 degrees a shot; hammer and trigger turn about X."
+ },
+ {
+  "name": "rifle",
+  "file": "weapons/rifle.glb",
+  "size": [
+   0.067,
+   0.174,
+   1.107
+  ],
+  "tris": 94344,
+  "tags": [
+   "weapon",
+   "gun",
+   "rifle"
+  ],
+  "nodes": [
+   "bolt",
+   "trigger",
+   "sling"
+  ],
+  "sockets": [
+   "eject",
+   "hand_l",
+   "muzzle"
+  ],
+  "textures": 4096,
+  "notes": ".30 bolt action service rifle, 23 inch barrel. Bolt: turn +1.1 rad about Y to lift the handle, then slide 95 mm along +Y. Hide sling if unwanted."
+ },
+ {
+  "name": "round_3006",
+  "file": "weapons/round_3006.glb",
+  "size": [
+   0.012,
+   0.012,
+   0.085
+  ],
+  "tris": 4089,
+  "tags": [
+   "ammo"
+  ],
+  "nodes": [
+   "bullet"
+  ],
+  "sockets": [],
+  "textures": 1024,
+  "notes": ".30 calibre, bolt rifle and automatic rifle. Hide bullet for the empty case."
+ },
+ {
+  "name": "round_3030",
+  "file": "weapons/round_3030.glb",
+  "size": [
+   0.011,
+   0.011,
+   0.065
+  ],
+  "tris": 3954,
+  "tags": [
+   "ammo"
+  ],
+  "nodes": [
+   "bullet"
+  ],
+  "sockets": [],
+  "textures": 1024,
+  "notes": ".30-30, lever carbine. Hide bullet for the empty case."
+ },
+ {
+  "name": "round_38",
+  "file": "weapons/round_38.glb",
+  "size": [
+   0.01,
+   0.01,
+   0.039
+  ],
+  "tris": 3783,
+  "tags": [
+   "ammo"
+  ],
+  "nodes": [
+   "bullet"
+  ],
+  "sockets": [],
+  "textures": 1024,
+  "notes": ".38 Special, revolver. Hide bullet for the empty case."
+ },
+ {
+  "name": "round_45",
+  "file": "weapons/round_45.glb",
+  "size": [
+   0.012,
+   0.012,
+   0.032
+  ],
+  "tris": 3750,
+  "tags": [
+   "ammo"
+  ],
+  "nodes": [
+   "bullet"
+  ],
+  "sockets": [],
+  "textures": 1024,
+  "notes": ".45 automatic, pistol and submachine gun. Hide bullet for the empty case."
+ },
+ {
+  "name": "sawed_off",
+  "file": "weapons/sawed_off.glb",
+  "size": [
+   0.061,
+   0.145,
+   0.522
+  ],
+  "tris": 124306,
+  "tags": [
+   "weapon",
+   "gun",
+   "shotgun"
+  ],
+  "nodes": [
+   "barrels",
+   "hammer_l",
+   "hammer_r",
+   "trigger",
+   "trigger_rear"
+  ],
+  "sockets": [
+   "eject",
+   "hand_l",
+   "muzzle"
+  ],
+  "textures": 4096,
+  "notes": "Side-by-side 12 gauge cut to 12.7 inch barrels, taped pistol grip. Break open: turn barrels about X by +0.6 rad."
+ },
+ {
+  "name": "saxophone",
+  "file": "weapons/saxophone.glb",
+  "size": [
+   0.13,
+   0.637,
+   0.377
+  ],
+  "tris": 214209,
+  "tags": [
+   "prop",
+   "instrument",
+   "loot"
+  ],
+  "nodes": [],
+  "sockets": [
+   "hand_l",
+   "hand_r",
+   "mouth",
+   "strap"
+  ],
+  "textures": 4096,
+  "notes": "Alto saxophone, worn lacquer. Bell faces forward, mouthpiece towards the player."
+ },
+ {
+  "name": "shell_12",
+  "file": "weapons/shell_12.glb",
+  "size": [
+   0.022,
+   0.022,
+   0.065
+  ],
+  "tris": 5052,
+  "tags": [
+   "ammo"
+  ],
+  "nodes": [
+   "wad"
+  ],
+  "sockets": [],
+  "textures": 1024,
+  "notes": "12 gauge paper shell with roll crimp. Hide wad for the empty."
+ },
+ {
+  "name": "shotgun",
+  "file": "weapons/shotgun.glb",
+  "size": [
+   0.043,
+   0.183,
+   1.206
+  ],
+  "tris": 74726,
+  "tags": [
+   "weapon",
+   "gun",
+   "shotgun"
+  ],
+  "nodes": [
+   "bolt",
+   "hammer",
+   "pump",
+   "trigger"
+  ],
+  "sockets": [
+   "eject",
+   "hand_l",
+   "muzzle"
+  ],
+  "textures": 4096,
+  "notes": "12 gauge pump gun with outside hammer, 26 inch barrel. Pump and bolt travel 85 mm along +Y."
+ },
+ {
+  "name": "tear_gas",
+  "file": "weapons/tear_gas.glb",
+  "size": [
+   0.062,
+   0.154,
+   0.067
+  ],
+  "tris": 20458,
+  "tags": [
+   "weapon",
+   "thrown",
+   "gas"
+  ],
+  "nodes": [
+   "lever",
+   "pin"
+  ],
+  "sockets": [
+   "hand_r",
+   "smoke"
+  ],
+  "textures": 2048,
+  "notes": "Burning type gas grenade. Hide pin when armed; lever flies off when thrown."
+ },
+ {
+  "name": "telephone",
+  "file": "weapons/telephone.glb",
+  "size": [
+   0.23,
+   0.299,
+   0.171
+  ],
+  "tris": 102046,
+  "tags": [
+   "prop",
+   "phone",
+   "interactive"
+  ],
+  "nodes": [
+   "dial",
+   "hook",
+   "receiver"
+  ],
+  "sockets": [
+   "cord",
+   "mouth"
+  ],
+  "textures": 4096,
+  "notes": "Candlestick telephone with dial. receiver lifts off, hook rises 0.25 rad, dial turns about its own axis, tilted 45 degrees."
+ },
+ {
+  "name": "thompson",
+  "file": "weapons/thompson.glb",
+  "size": [
+   0.137,
+   0.202,
+   0.809
+  ],
+  "tris": 119762,
+  "tags": [
+   "weapon",
+   "gun",
+   "automatic"
+  ],
+  "nodes": [
+   "bolt",
+   "trigger",
+   "magazine"
+  ],
+  "sockets": [
+   "eject",
+   "hand_l",
+   "muzzle"
+  ],
+  "textures": 4096,
+  "notes": ".45 submachine gun with 50 round drum, finned barrel and compensator. Bolt knob travels 80 mm along +Y; the drum slides out to the left (+X)."
+ },
+ {
+  "name": "thompson_stick_mag",
+  "file": "weapons/thompson_stick_mag.glb",
+  "size": [
+   0.018,
+   0.154,
+   0.043
+  ],
+  "tris": 8894,
+  "tags": [
+   "weapon",
+   "magazine"
+  ],
+  "nodes": [],
+  "sockets": [],
+  "textures": 2048,
+  "notes": "Twenty round magazine for the thompson. Same origin as its magazine node."
+ },
+ {
+  "name": "typewriter",
+  "file": "weapons/typewriter.glb",
+  "size": [
+   0.327,
+   0.338,
+   0.356
+  ],
+  "tris": 127264,
+  "tags": [
+   "prop",
+   "loot",
+   "interactive"
+  ],
+  "nodes": [
+   "keys",
+   "carriage",
+   "platen"
+  ],
+  "sockets": [
+   "paper"
+  ],
+  "textures": 4096,
+  "notes": "Upright office typewriter with a letter in it. carriage slides along X (platen follows it), platen turns about X."
+ },
+ {
+  "name": "whiskey",
+  "file": "weapons/whiskey.glb",
+  "size": [
+   0.077,
+   0.205,
+   0.04
+  ],
+  "tris": 19786,
+  "tags": [
+   "loot",
+   "drink"
+  ],
+  "nodes": [],
+  "sockets": [
+   "hand_r",
+   "mouth"
+  ],
+  "textures": 2048,
+  "notes": "Pint of rye. glass_clear and glass_whiskey are constant see-through materials."
+ }
+]

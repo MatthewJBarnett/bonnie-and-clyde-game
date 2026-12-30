@@ -27,7 +27,7 @@ Everything happens on the server in one call: checked completely, then done comp
 8. **Away**: everybody 90 m from the door, or four minutes outside. `BC.Event.Robbery.Done` (Amount = cents). Share out at a hideout or where nobody hunts you. The hidden car halves the heat once.
 
 ## For other modules
-- `PrepareRobbery(Place, MinCents)` for a mission; `StartRobbery` to begin at once; `GetRobberies()` for the state.
+- `PrepareRobbery(Place, MinCents, bInDrawers, Till)` for a mission, also while it runs; `ResetRobbery(Place)` when a mission starts again; `StartRobbery` to begin at once; `GetRobberies()` for the state.
 - `GiveItem`, `TakeItem`, `CountItem` understand items, clothes, cartridges and guns. `ClaimStaff(Place)` keeps the automatic clerks out.
 - Events: `Config/Tags/economy.ini`. Sounds: `BC.Event.EconomyFX.Cue` on the player's own machine.
 - Counters of every kind are `GetUIShop` with `shop.use` and `shop.close`.
@@ -38,8 +38,12 @@ Robberies are published at most five times a second and only while something cha
 ## Tuning
 `Config/DefaultBCEconomy.ini` and `UBCEconomySettings`. Six people find 1.5 times what one finds. A place robbed within 45 days has 15% less per level.
 
+## Raids and things made by hand
+- **Raids**: once a day, by the `raid` number of the house and the heat of the crew; never while somebody is in a mission. A lookout gives 45 s of warning, the police radio 20. Somebody at home: two cars of deputies. Nobody: half the money and guns are gone unless there is a false floor, one car unless the garage is covered.
+- **Recipes** of `shops.json` are rows "Make" in a hideout, once a part is in the pocket. `bench` needs the bench. `still` has no place yet.
+
 ## Not done here
-Mob visits, credit at Nell's, dated price events, raids on hideouts, spoiling food, crafting recipes, causes, and the upgrades backdoor, telephone, piano and curtains are in the data and not in the code. A running robbery, the plan on the table and a paid bribe are not saved; facts, shares and sacks are.
+Mob visits, credit at Nell's, dated price events, spoiling food, causes, and the upgrades backdoor, telephone, piano and curtains are in the data and not in the code. **A running robbery is saved as finished**, with what was taken; sacks, facts, shares, the chosen plan and a paid bribe are saved, roles and shares of the plan are agreed anew.
 
 ## Check when compiling
 - `FJsonObjectConverter::UStructToJsonObject` and `JsonObjectToUStruct` with check and skip flags 0.

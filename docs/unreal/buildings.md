@@ -38,7 +38,7 @@ Cells in named police stations and prisons get actors tagged `JailCell_<place>` 
 | Doors | placed actors, `DORM_Initial`, push model. A change flushes dormancy once: pose and lock, 2 bytes. The angle is worked out locally. A late joiner sees the pose at once, without the swing |
 | The opener | `PredictUse` moves the door at once; it goes back after 1 s if the server disagrees. Moving leaves do not block people, so prediction of walking is not disturbed |
 | Streaming | the host unloads empty cells, so `UBCBuildingSubsystem` keeps every changed door and gives it back when the cell returns; the same list is the save |
-| Panes | instanced meshes tagged `BCBreak.Window`: BCCombat swaps the hit one for a breakable, which replicates |
+| Panes | instanced meshes tagged `BCBreak.Window`: BCCombat swaps the hit one for a breakable, which replicates. Their bodies exist only near players or along an aimed gun, on each machine by itself; `FindPiece` finds a pane without a body |
 | Boards, soot, dark windows | each machine reads `IBCLifeInterface::GetPlaceState` twice a second |
 | Lamps, lit windows, neon | from the replicated clock and a fixed number per lamp, so all see the same windows lit |
 
@@ -67,7 +67,7 @@ Uses, walls, storeys and share of enterable buildings per district: `DISTRICTS`.
 4. `SetDefaultCustomPrimitiveDataFloat`, `ULocalLightComponent::SetIntensityUnits`, `SetUseTemperature`, `MaxDrawDistance`.
 5. Python: `StaticMeshEditorSubsystem.set_nanite_settings`, `MathLibrary.compose_transforms`, `is_spatially_loaded`, `static_materials[].material_slot_name` equal to the slot names of the GLB.
 6. Sashes: the glass blocks people until it breaks, the wood does not collide.
-7. Time and memory of the editor step: about 0.9 million instances, 3000 building actors, 9800 door actors. Ordinary buildings share their components per 128 m square (`POOL`), about 47 components a building; named places keep their own because they can burn. If the render thread is slow, raise `POOL`.
+7. Time and memory of the editor step: about 0.87 million instances, 4300 building actors, 9400 door actors, 63,000 components. Ordinary buildings share their components per 128 m square (`POOL`), pieces that are solid only close by per 64 m (`NEAR_POOL`); named places keep their own because they can burn. Numbers and reasons: `performance.md`.
 
 ## Test plan
 1. `python3 Content/Python/bc/world_buildings_check.py`: 0 errors. Break something on purpose (move a lot, widen a counter) and see it fail.

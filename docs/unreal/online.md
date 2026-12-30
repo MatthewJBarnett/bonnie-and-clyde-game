@@ -74,6 +74,7 @@ bEnabled=true
 DefaultPlatformService=Null
 bHasVoiceEnabled=true
 ```
+**Friends get quieter with distance** through `UBCVoiceTalker` (`IBCVoiceTransport`), once voice is switched on. Not tried with Iris.
 Push to talk uses the engine's voice channel; mouths move for whoever talks. Better voice (positional, noise suppression) can replace `SetTalking` and `SetMuted` alone.
 
 ### Internet play with EOS

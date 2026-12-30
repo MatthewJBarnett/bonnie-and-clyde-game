@@ -93,13 +93,13 @@ What lies under a roof, a porch or an awning stays dry by itself within 64 m of 
 Detail textures: `assets-src/core/detail_textures.py` to `SourceArt/core`.
 
 ## Quality levels
-Low, Medium, High, Ultra, Cinematic (30 frames a second). First start picks one from the graphics card: a plain M5 gets High. `DefaultScalability.ini` holds the levels, `DefaultDeviceProfiles.ini` the limits of a Mac.
+Low, Medium, High, Ultra, Cinematic (30 frames a second). First start picks one from the graphics card: an M5 Max gets Ultra, a plain M5 gets Medium, which is lifted for it. `DefaultScalability.ini` holds the levels, `UBCGameUserSettings` what depends on chip and memory. Targets: `performance.md`.
 | | Low | Medium | High | Ultra |
 |---|---|---|---|---|
 | Lumen | off | software | hardware if the card can | hardware, hit lighting on Windows |
 | Lamps | shadowed lights | shadowed lights | MegaLights with ray tracing | MegaLights |
 | Hair | cards | cards | strands on Windows, cards on Mac | strands |
-| Drawn size before TSR, Mac / PC | 45 / 50% | 50 / 58% | 55 / 67% | 62 / 75% |
+| Drawn size before TSR, Mac / PC | 45 / 50% | 52 / 58% | 55 / 67% | 62 / 75% |
 
 All numbers are guesses until measured. A console variable that is set in `DefaultEngine.ini` cannot be changed by a quality level: never list one in both.
 `r.Substrate.ProjectGBufferFormat=1` (Adaptive) looks best and costs most. If the M5 misses 60 frames a second, try 0 first: only skin and paint lose a little.

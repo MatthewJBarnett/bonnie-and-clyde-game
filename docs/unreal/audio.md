@@ -18,6 +18,7 @@ Written, not compiled. The C++ passed a syntax check against hand-made stand-ins
 - **Beds**: 38 in stereo, 6 to 24 s each, from two different takes per side. Chosen from place, building, hour, season, temperature, wind, rain, dust, people nearby and running water. Strays (dogs, trains, owls, coyotes, shutters) come from random directions.
 - **Music**: the prototype's score, all ours except "Amazing Grace" (1829), played offline by a sampler of modelled period instruments. `chase`, `shootout` and `tension` exist twice, held back and all out, the same bars; the game fades between them by heat and gunfire.
 - **Radio**: three fictional stations, scripts in `radio.mjs`, spoken by the ElevenLabs recordings in `assets-src/audio/recordings`, made by contributor 2 (terms and an open licence question: `docs/ASSETS.md`). A line without a recording is spoken by our own formant synthesiser, a machine voice. A file `recordings/<name>.wav` (48 kHz, 16 bit) replaces the sound of that name, whatever it is, as it stands: give it its final level. **After changing a script in `radio.mjs`, its recording and caption no longer match.**
+- **Programmes**: six stations with 156 texts from `radio.json` (`BCRadioProgramme`). The server chooses what follows, by date, hour, weekday, weather and finished missions, and replicates only names and start times (`OnAir`), so everybody hears the same second. In between: music, the old recordings, and what the crew did. Weak stations hiss far from their mast. Texts without recordings are murmured with subtitles.
 - **Dialogue**: no recordings exist, so lines are murmured syllable by syllable at the right length. `node assets-src/audio/line-id.mjs "the line"` gives the file name for a real recording; it then plays wherever that exact line is said. Turn murmur off with `bMurmur`.
 
 ## How it works in the game
@@ -51,7 +52,6 @@ Occlusion is the engine's own (a trace on Visibility). Reverb follows the buildi
 `UBCAudioSettings` in Project Settings or `[/Script/BCAudio.BCAudioSettings]`: cars with full sound and with engines, radio dial, news gap and delay, alarm length, chat distances, silence between pieces. Volume, range, priority and limits of each sound: `assets-src/audio/catalog.mjs`, then render and run `build_all.py`.
 
 ## Wanted from others
-- `BCOnline`: `IBCVoiceTransport`, as above.
 - `BCLaw`: leave `GunSound` empty; the shot is played from `BC.Event.Law.Shot`. If officers move to `UBCCombatComponent`, drop that event, or shots play twice.
 - `BCAI`: `IBCAIPerson` could tell whether a person is a woman; the voice is guessed from the first name now.
 - `BCMissions`: `MissionFX.Line` carries no text, so mission lines murmur by length and recordings cannot be found. Call `Speak` with the text instead, or as well.

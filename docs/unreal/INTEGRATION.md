@@ -7,7 +7,7 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 - [x] BCMissions, BCInteraction: quest items from `items.json` (`pickups` list) must not go into pockets. Give a reward for completing a collectible set.
 - [x] BCEconomy: read `items.json` and `shops.json` as in `docs/unreal/content-items.md`.
 - [x] BCAI `BCBarks.cpp`: read `base` and `when` so that `gossip.dallas` and other suffixed events speak; add the `clerk` role; speak the ten playable characters' lines. **Players speak through `BCCrewVoice`.**
-- [ ] BCAudio, BCUI, BCLife: radio schedule and newspapers from `radio.json`, `news.json`; several papers per town. Rules at the top of each `_kit.js`.
+- [ ] (Radio done, see `audio.md`; several papers per town open.) BCAudio, BCUI, BCLife: radio schedule and newspapers from `radio.json`, `news.json`; several papers per town. Rules at the top of each `_kit.js`.
 - [x] BCLife: `docs/unreal/life-review.md`. Implement `SetItemAccess` (added to the interface with an empty default): favours use the economy's pockets. **Not needed: BCLife asks the economy itself.**
 
 ## Network
@@ -33,7 +33,7 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 **AI** (finished)
 - [ ] World: `NavMeshBoundsVolume` over the map. Art: `DA_Body_<look>`, hats, clips. Economy: `BC.Event.Economy.Split`. UI: orders through `ABCPopulationBubble`. Audio: expose whether a person is female.
 **Audio** (finished)
-- [ ] BCOnline implements `IBCVoiceTransport`. BCLaw: `GunSound` empty, drop `Law.Shot` where officers use `UBCCombatComponent`. BCMissions: `Speak` with the line's text.
+- [ ] (Transport done, `UBCVoiceTalker`.) BCOnline implements `IBCVoiceTransport`. BCLaw: `GunSound` empty, drop `Law.Shot` where officers use `UBCCombatComponent`. BCMissions: `Speak` with the line's text.
 **Online** (finished)
 - [ ] `IBCSaveable` in Environment, Interaction and Minigames if they keep state.
 **UI** (running): colour slot and waypoint survive a reconnect; ignore clearing an empty waypoint.
@@ -43,7 +43,7 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 ## Third batch, 08:45 UTC: Interaction, Economy, UI, Missions finished
 - [ ] BCWorldGen: doors through `IBCDoorInterface`, opening safes. BCCombat: planted dynamite raises `BC.Event.Combat.Explosion`. `build_all.py`: drop steps without a script (`economy`).
 - [ ] BCMinigames and BCInteraction both read Interact: poker, pool and piano need one prompt.
-- [ ] BCEconomy still lacks: mob visits, hideout raids, dated events, recipes, causes, food spoiling, four upgrades; a running robbery, the shared plan and a paid bribe are not saved.
+- [ ] BCEconomy still lacks: mob visits, dated events, causes, food spoiling, four upgrades. Raids, recipes, saved plan and bribe are done; a running robbery is saved as finished.
 - [ ] BCUI: BCCharacter reads `camera.*` and `input.*` settings and must not fight CommonUI over the input mode; `input.aim_assist` and `access.flash` in BCCombat and BCEnvironment; `input.interact_tap` in BCInteraction. BCLaw sends officer lines as text, not `FName`.
 - [x] BCMissions: read "Any crew" lines (`crewLine`); set `priceFactor`; looks for the gang and Hamer in BCAI. **Looks for the gang and Hamer are art.**
 
@@ -60,7 +60,7 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 - [ ] Performance: about 0.9 million instances, unmeasured on the build computer.
 
 ## Sixth batch, 09:10 UTC: Life finished
-- [ ] BCLaw and BCCharacter treat `IsHidden()` as out of sight, or hiding fails. BCLaw raises `BC.Event.Law.Arrested` or `Jailed`.
+- [x] BCLaw and BCCharacter treat `IsHidden()` as out of sight, or hiding fails. BCLaw raises `BC.Event.Law.Arrested` or `Jailed`.
 - [x] BCAI: a soft command, so that people under orders still react to gunfire. Events for unused stories: `train_robbery`, `sighting`, `reward`, `gang_member_lost`. **`train_robbery` stays unused: no train can be robbed outside missions.**
 - [ ] Art: `tools/blender.sh assets-src/life/build.py` (wreath, reward bill, lamp) has never run.
 
@@ -76,12 +76,12 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 
 ## Open after the integrator's round, 30 December 2026, 09:30 UTC
 `python3 tools/unreal-lint.py [module]` checks includes, Build.cs, tags, doubled names, interface calls, shadowed members and the lessons of UNREAL.md. It finds nothing now; run it before every report.
-- BCLaw: `IsHidden()` is out of sight in BCAI's `CanSee`; the law must ask it, or `IsHidden`, everywhere it looks by itself. Raise `Law.Arrested`, `Law.Jailed`.
+- (done) BCLaw: `IsHidden()` is out of sight in BCAI's `CanSee`; the law must ask it, or `IsHidden`, everywhere it looks by itself. Raise `Law.Arrested`, `Law.Jailed`.
 - BCEnvironment: save the weather (`IBCSaveable`, second network round 21).
 - BCWorldGen: component tags `BCBreak.*` on windows and crates; `NavMeshBoundsVolume` over the map; rails and stations in `network.json`.
 - Missions data: chapters need `requires.afterDay`, or "until there is news" has nothing to wait for and the journal shows no days.
-- BCAudio: radio programmes from `radio.json`. BCOnline: `IBCVoiceTransport`. Epic Online Services and voice stay off until two players have run.
-- BCEconomy: mob visits, hideout raids, dated events, recipes, causes, spoiling, four upgrades; saving a running robbery.
+- Epic Online Services and voice stay off until two players have run.
+- BCEconomy: mob visits, dated events, causes, spoiling, four upgrades.
 - BCInteraction: doors break through BCCombat; safes and registers of the interiors need actors; one prompt where a poker table and a shop overlap.
 - BCCharacter: input mode is set by BCCharacter and by CommonUI; watch for a stuck mouse after closing a page. `characters.py`: use the core masters.
 - BCVehicles: "Take the wheel" prompt while the driver is away.
@@ -103,21 +103,32 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 From `docs/unreal/performance.md`, by expected gain. The buildings, the crowd, the presets and the scalability file are done; this is for the owners of the other files.
 - [x] **BCCombat `BCDestructible.cpp`, `FindSource`. Needed, not only faster**: panes have bodies only near players, so a guest 80 to 400 m away finds no pane to hide and sees whole glass over a broken window. Before the overlap query: `if (Kind == EBCBreakKind::Window) { if (const UBCBuildingService* Buildings = UBCBuildingService::Get(this)) { int32 Item = INDEX_NONE; if (UInstancedStaticMeshComponent* Pane = Buildings->FindPiece(GetActorLocation(), FName(TEXT("BCBreak.Window")), Item)) { if (Pane->GetInstanceTransform(Item, SourceTransform, true)) { SourceItem = Item; Source = Pane; SetSourceHidden(true); return; } } } }`, with `Interfaces/BCBuildingInterface.h`.
 - [x] **Config `DefaultEngine.ini` `[SystemSettings]`**: `s.AsyncLoadingTimeLimit=3`, `s.LevelStreamingActorsUpdateTimeLimit=2`, `s.UnregisterComponentsTimeLimit=0.5`. The defaults may take 10 ms of a frame while driving.
-- [ ] **BCInteraction `BCInteractionSubsystem.cpp`, `LoadPlaces`**: reads `buildings.json` (596,000 values) a second time, on the game thread, and `GetBucket` keeps about 100 MB. Fill `Places` from `UBCBuildingService`, or parse on a worker and let `UBCDataSubsystem` release the bucket.
-- [ ] **BCCombat `BCCombatSubsystem.cpp`, `Tick`**: bones are refreshed on the host for everybody within 150 m of any player. Use 60 m, and 150 m only for players whose `IsAimingWeapon()` is true. The test `NM_Standalone` never holds, because a solo game is a listen server: record poses only when there is a player controller that is not local.
-- [ ] **BCAI `BCNPCCharacter.cpp`**: `SetGenerationRadii(2500.f, 3500.f)`; in `SetVehicle`, `NavInvoker->Deactivate()` with a car and `Activate()` without. People at 50 km/h build paths for 45 m around them today.
-- [ ] **BCAI `BCNPCCharacter.cpp` `ApplyLook`, `BCTrafficVisual.cpp` `Dress`, `BCCrowdSubsystem.cpp` `FindBatch`**: bodies, clips and cars load synchronously when first seen. At world start ask `UAssetManager::GetStreamableManager().RequestAsyncLoad` for every path in `DA_Population` and keep the handle in `UBCPeopleSubsystem`; the calls stay and find everything loaded.
-- [ ] **BCAI `BCTrafficSubsystem.cpp` `MakeReal`**: walks all parking places for each player ten times a second. Keep a list of those within 120 m of each player, renewed every 0.5 s.
-- [ ] **BCCombat `BCCombatFXSubsystem.cpp` `UpdatePool`**: drop `Mesh->MarkRenderStateDirty()` at the end and pass `true` in the last `SetCustomDataValue` of the loop.
-- [ ] **BCVehicles `BCVehicleRoads.cpp`, BCAI `BCLaneGraph.cpp`**: `network.json` is parsed three times at the start (with `BCWorldData.cpp`). One shared reader.
+- [x] **BCInteraction `BCInteractionSubsystem.cpp`, `LoadPlaces`**: reads `buildings.json` (596,000 values) a second time, on the game thread, and `GetBucket` keeps about 100 MB. Fill `Places` from `UBCBuildingService`, or parse on a worker and let `UBCDataSubsystem` release the bucket. Done: read on a worker while the world loads, then forgotten.
+- [x] **BCCombat `BCCombatSubsystem.cpp`, `Tick`**: bones are refreshed on the host for everybody within 150 m of any player. Use 60 m, and 150 m only for players whose `IsAimingWeapon()` is true. The test `NM_Standalone` never holds, because a solo game is a listen server: record poses only when there is a player controller that is not local. Done; checked four times a second instead of once, so that aiming brings the bones back quickly.
+- [x] **BCAI `BCNPCCharacter.cpp`**: `SetGenerationRadii(2500.f, 3500.f)`; in `SetVehicle`, `NavInvoker->Deactivate()` with a car and `Activate()` without. People at 50 km/h build paths for 45 m around them today.
+- [x] **BCAI `BCNPCCharacter.cpp` `ApplyLook`, `BCTrafficVisual.cpp` `Dress`, `BCCrowdSubsystem.cpp` `FindBatch`**: bodies, clips and cars load synchronously when first seen. At world start ask `UAssetManager::GetStreamableManager().RequestAsyncLoad` for every path in `DA_Population` and keep the handle in `UBCPeopleSubsystem`; the calls stay and find everything loaded. Done: `UBCPeopleSubsystem::Wardrobe`.
+- [x] **BCAI `BCTrafficSubsystem.cpp` `MakeReal`**: walks all parking places for each player ten times a second. Keep a list of those within 120 m of each player, renewed every 0.5 s.
+- [x] **BCCombat `BCCombatFXSubsystem.cpp` `UpdatePool`**: drop `Mesh->MarkRenderStateDirty()` at the end and pass `true` in the last `SetCustomDataValue` of the loop.
+- [x] **BCVehicles `BCVehicleRoads.cpp`, BCAI `BCLaneGraph.cpp`**: `network.json` is parsed three times at the start (with `BCWorldData.cpp`). One shared reader. Done: `BCReadWorldFile` in `BCWorldFile.h`. `BCWorldData.cpp` should use it too (terrain author).
 - [ ] **BCLife, BCCharacter**: nothing urgent. Life bodies appear up to 175 m away; floors of houses are loaded to 200 m, so keep `EmbodyRadius` and `ReleaseRadius` below that.
-- [ ] **`bc/materials.py`, masters `Kit` and `Layered`: colours from the instance** (5,500 components fewer on the whole map; the builder uses it as soon as the switch exists). New function: `def instance_tint(g): slot = g.scalar('TintSlot', 0., 'Instance'); v = None; for i in range(6): share = g.one('OneMinus', g.one('Saturate', g.one('Abs', g.math('Subtract', slot, float(i))))); part = g.math('Multiply', g.node('PerInstanceCustomData', data_index=i, const_default_value=0.), share); v = part if v is None else g.math('Add', v, part)`, then a Custom node `if (V < 0.5) return float3(1,1,1); float c = V - 1.0; float r = floor(c / 65536.0); float g = floor((c - r * 65536.0) / 256.0); float b = c - r * 65536.0 - g * 256.0; return pow(float3(r, g, b) / 255.0, 2.2);`.
+- [ ] (look director) **`bc/materials.py`, masters `Kit` and `Layered`: colours from the instance** (5,500 components fewer on the whole map; the builder uses it as soon as the switch exists). New function: `def instance_tint(g): slot = g.scalar('TintSlot', 0., 'Instance'); v = None; for i in range(6): share = g.one('OneMinus', g.one('Saturate', g.one('Abs', g.math('Subtract', slot, float(i))))); part = g.math('Multiply', g.node('PerInstanceCustomData', data_index=i, const_default_value=0.), share); v = part if v is None else g.math('Add', v, part)`, then a Custom node `if (V < 0.5) return float3(1,1,1); float c = V - 1.0; float r = floor(c / 65536.0); float g = floor((c - r * 65536.0) / 256.0); float b = c - r * 65536.0 - g * 256.0; return pow(float3(r, g, b) / 255.0, 2.2);`.
   In `kit()`: `Tint=g.switch('InstanceTint', g.switch('InstanceTintAll', white, tint), g.vector('Tint'))` and `TintAll=g.switch('InstanceTint', g.switch('InstanceTintAll', tint, white), g.vector('TintAll'))`. In `layered()`, only for `Layered`: `Tint{i}` = `g.switch('InstanceTint', tint, g.vector(prefix + 'Tint', ...))`. Both masters need the static switch `InstanceTint`, `Kit` also `InstanceTintAll`, both off by default. The builder writes `rrggbb` + 1 as one number.
-- [ ] **`bc/materials.py`: a master for pages of signs**, see "Signs" in `performance.md`: instance numbers 1 to 4 are the place on the page.
+- [ ] (look director) **`bc/materials.py`: a master for pages of signs**, see "Signs" in `performance.md`: instance numbers 1 to 4 are the place on the page.
+
+- [x] **Cars with players in them** go wherever their riders go: `ABCVehicle::FollowRiders` makes the car an Iris dependent of each player pawn, so 1.5 km is no limit. To test with a guest: a friend drives 3 km away, the guest's map and `BC.Perf.Count` still have the car. If the log says the pawn or car has no net handle when the seat is taken, the car is seen to 1.5 km only.
+- [ ] **BCInteraction `BCCarryActors.cpp`, `ABCSeatAnchor`**: the same for a player on a chair, further away than 80 m: they stand there instead of sitting. `AddDependentActor` in the same way, low priority.
 
 For authors who are still working:
+- [ ] **BCWorldGen `BCFoliageManager.cpp`, `UpdateCollision`**: builds every missing tile of every player in one frame, several tiles at once when a car crosses a line. With six cars on the road that is six hitches in one. At most two new tiles a call and player, nearest first; call it every 0.1 s. Keep the first call after a teleport complete.
 - [ ] **BCWorldGen terrain, `BCWorldBuilder.cpp` `ConfigurePartition`**: skip the object whose `Name` is `Interior`; `world_buildings.py` sets it to 200 m again right after, so this is only tidiness.
 - [ ] **BCWorldGen terrain**: no HLOD layer is assigned anywhere, so towns appear at 800 m on flat land. An instancing HLOD layer for the parts called `Town_shell_*` and `Town_near_*`, with a range of 5 km: Dallas should stand on the horizon.
 - [ ] **BCWorldGen `BCWorldData.cpp`**: unpacks 76 MB on the game thread at the start; acceptable behind the loading screen.
 - [ ] **BCEnvironment `BCEnvironmentRig.cpp`**: `DrawShelter`: 3500.0 instead of 1800.0, the map reaches 64 m and is drawn twice a second in a car. `DrawFrontVolume`: hide the mesh when `1 - Smooth(0.35, 0.98, Inside)` is below 0.01, it is still marched inside a storm. `DrawFlashes`: shadows of the lightning only from High upwards.
 - [ ] **BCEnvironment `DefaultBCEnvironment.ini`**: Ultra is now what an M5 Max must hold at 60. Do not raise it before the flight has been measured.
+
+## The first complete job (`docs/unreal/slice.md`), requests to other owners
+- [ ] **Buildings** (performance engineer): the teller cage must not block a line from the customer side at 1.3 m above the floor to the clerk, or `IsAcrossCounter` in BCInteraction has to stay. Keep the marks `work:teller`, `counter`, `safe`, `seat:customer`, `stand:customer`, `guard` and the door kinds `back`, `vault` in every bank: missions look them up by these names.
+- [ ] **Buildings**: `world_buildings.populate(None, ids)` with a list of lots is used by `slice.py`. Please keep it working for a map without World Partition.
+- [ ] **Terrain**: `slice.py` lays decks where a road of `network.json` is more than half a metre above `height.bcz`. If the real map gets bridge meshes, tell `slice.py` their names.
+- [ ] **Environment**: rig, sun and sky must appear on `/Game/Generated/Slice/` too; it is not a test map (`BCTestMap::Is` is false there, `IsSlice` true).
+- [ ] **Art**: a hay wagon that can be towed or driven; `wagon` is a station wagon.

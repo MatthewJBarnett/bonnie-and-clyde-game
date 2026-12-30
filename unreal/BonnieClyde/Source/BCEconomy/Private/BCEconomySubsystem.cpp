@@ -146,7 +146,7 @@ APawn* UBCEconomySubsystem::PersonOf(const APlayerState* Player)
 	}
 	const IBCPlayerInterface* Controller = Cast<IBCPlayerInterface>(Player->GetOwner());
 	APawn* Person = Controller ? Controller->GetPlayerCharacter() : nullptr;
-	return Person ? Person : Player->GetPawn();
+	return Person ? Person : ToRawPtr(Player->GetPawn());
 }
 
 ABCPlayerState* UBCEconomySubsystem::PlayerOf(const AActor* PawnOrPlayer)

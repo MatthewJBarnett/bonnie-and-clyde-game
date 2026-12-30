@@ -19,6 +19,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "Widgets/SWidget.h"
+#include "Net/Core/PushModel/PushModel.h"
 
 namespace
 {

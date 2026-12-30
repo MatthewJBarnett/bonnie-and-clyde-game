@@ -11,6 +11,7 @@
 #include "Interfaces/BCOnlineInterface.h"
 #include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "GameplayTagContainer.h"
 #include "BCUISubsystem.generated.h"
 
 class APlayerState;

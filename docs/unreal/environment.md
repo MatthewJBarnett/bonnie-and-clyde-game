@@ -121,14 +121,14 @@ MegaLights leaves the sun to virtual shadow maps; `r.MegaLights.DirectionalLight
 - Picture: `FilmLook 0` turns the period grade off, for judging materials.
 
 ## Check when compiling
-Certain by memory only; the documentation site could not be reached.
-- `UVolumetricCloudComponent`: `ReflectionViewSampleCountScaleValue`, `ShadowReflectionViewSampleCountScaleValue`, `bUsePerSampleAtmosphericLightTransmittance`.
-- `UExponentialHeightFogComponent`: `SetSkyAtmosphereAmbientContributionColorScale`, `SetVolumetricFogScatteringDistribution`, `SetSecondFogData`.
+Written from memory; the documentation site could not be opened, only searched.
+- `UVolumetricCloudComponent`: `ShadowReflectionViewSampleCountScaleValue`, `bUsePerSampleAtmosphericLightTransmittance`.
+- `UExponentialHeightFogComponent`: `SetVolumetricFogScatteringDistribution`.
 - `UDirectionalLightComponent`: `bPerPixelAtmosphereTransmittance`, `CloudShadowOnSurfaceStrength`, `CloudShadowOnAtmosphereStrength`.
 - `UStaticMesh::BuildFromMeshDescriptions` with `bFastBuild` in a packaged game; `UStaticMesh::NeverStream`, `bSupportRayTracing`.
 - `UPrimitiveComponent::bVisibleInRayTracing`, `bHiddenInSceneCapture`; `AActor::bIsSpatiallyLoaded` set in the constructor.
 - `UTickableWorldSubsystem::DoesSupportWorldType` as a const override; `FPostProcessSettings` names, above all `LumenSkylightLeaking`.
-- Python: `source2d_texture` on `VolumeTexture`; pins `Conservative Density`, `UVs`, `ViewportUV`, `Color`; `additional_outputs` of Custom nodes; `BlendableLocation` names; the collection parameter must have found its id (a black sky or no wind means it has not: open the material and compile).
+- Python: the source texture property of `VolumeTexture` (three spellings are tried); pins `Conservative Density`, `UVs`, `ViewportUV`, `Color`; `additional_outputs` of Custom nodes; `BlendableLocation` names; the collection parameter must have found its id (a black sky or no wind means it has not: open the material and compile).
 - Volume material under Substrate: extinction goes into the Subsurface Color pin and relies on the automatic conversion. If clouds are missing, use a Substrate Volumetric-Fog-Cloud node.
 - Resources inside shader structs (`FFront.N`): fine in DXC; watch the Metal compiler.
 - Fog density: extinction per metre = 0.0693 x `FogDensity`. Check: at `DustStorm` a pole 40 m away is almost gone.

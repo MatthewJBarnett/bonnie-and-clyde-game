@@ -403,7 +403,9 @@ void UBCLifeSubsystem::NotifyMission(FName Mission, const TArray<FName>& Doers)
 	// The story itself is in missions.json on every machine; the fact only says that it is out.
 	UBCDataSubsystem* Files = UBCDataSubsystem::Get(this);
 	const TSharedPtr<FJsonObject> Entry = Files ? Files->FindEntry(TEXT("missions"), Mission) : nullptr;
-	const FVector Position = Players.Num() > 0 ? Players[0].Position : FVector::ZeroVector;
+	const FBCLifePlayer* Lead = Doers.Num() > 0 ? FindPlayerByCast(Doers[0]) : nullptr;
+	Lead = Lead ? Lead : Players.Num() > 0 ? &Players[0] : nullptr;
+	const FVector Position = Lead ? Lead->Position : FVector::ZeroVector;
 	if (Entry.IsValid() && UBCLifeStateComponent::HasNews(*Entry))
 	{
 		const int32 Id = AddFact(EBCDeed::Mission, Doers, false, NearestPlace(Position, 6000.f), NAME_None, Position, 0, 1.f, true);

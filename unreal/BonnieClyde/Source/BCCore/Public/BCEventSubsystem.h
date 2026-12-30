@@ -2,6 +2,7 @@
 
 #include "BCTypes.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "GameplayTagContainer.h"
 #include "BCEventSubsystem.generated.h"
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FBCEventDelegate, const FBCEvent&);

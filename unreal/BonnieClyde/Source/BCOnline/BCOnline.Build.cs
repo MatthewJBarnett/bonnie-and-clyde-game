@@ -8,7 +8,7 @@ public class BCOnline : ModuleRules
 		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "GameplayTags", "NetCore", "DeveloperSettings", "BCCore" });
 		PrivateDependencyModuleNames.AddRange(new[]
 		{
-			"ApplicationCore", "EngineSettings", "Json", "JsonUtilities", "Networking", "Sockets", "OnlineSubsystem", "OnlineSubsystemUtils"
+			"ApplicationCore", "CoreOnline", "InputCore", "EngineSettings", "Json", "JsonUtilities", "Networking", "Sockets", "OnlineSubsystem", "OnlineSubsystemUtils"
 		});
 		// File-local helpers have short names.
 		bUseUnity = false;

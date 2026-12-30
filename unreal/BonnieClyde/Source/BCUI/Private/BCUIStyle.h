@@ -6,7 +6,7 @@
 #include "Rendering/DrawElements.h"
 #include "Styling/SlateBrush.h"
 
-/** Type, ink and pictures. Pictures come from /Game/Generated/UI when bc/ui.py has run, else straight from Content/Data/UI/*.png. */
+/** Type, ink and pictures. Pictures come from /Game/Generated/UI when bc/ui.py has run, else straight from the PNG files in Content/Data/UI. */
 namespace BCStyle
 {
 	enum class EFace : uint8

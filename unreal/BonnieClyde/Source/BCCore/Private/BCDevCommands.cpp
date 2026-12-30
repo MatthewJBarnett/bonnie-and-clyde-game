@@ -88,7 +88,7 @@ namespace
 			return;
 		}
 		const APlayerController* Controller = World->GetFirstPlayerController();
-		if (APawn* Pawn = Controller ? Controller->GetPawn() : nullptr)
+		if (APawn* Pawn = Controller ? ToRawPtr(Controller->GetPawn()) : nullptr)
 		{
 			const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World);
 			const FVector Place = Location->Position + FVector(0.0, 0.0, Map && Map->IsReady() ? Map->GetGroundHeight(Location->Position.X, Location->Position.Y) + 150.0 : 30000.0);

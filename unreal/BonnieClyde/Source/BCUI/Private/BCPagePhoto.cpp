@@ -172,6 +172,7 @@ namespace
 			{
 				Controller->SetViewTargetWithBlend(Made, 0.f);
 			}
+			bActive = true;
 			UI()->SetPhotoMode(true);
 			StartHealth = UI()->GetHud().Health;
 			LastTime = FPlatformTime::Seconds();
@@ -224,7 +225,7 @@ namespace
 			if (Shutter > 0)
 			{
 				--Shutter;
-				if (Shutter == 2)
+				if (Shutter == 4)
 				{
 					// The notes are gone from the screen by now.
 					const FString Folder = FPaths::ProjectSavedDir() / TEXT("Photographs");
@@ -300,13 +301,19 @@ namespace
 		{
 			if (Shutter == 0)
 			{
-				Shutter = 4;
+				Shutter = 6;
 				UI()->PlaySound(TEXT("camera"));
 			}
 		}
 
 		void Finish()
 		{
+			// Once: this also runs when the page is destroyed, and by then another one may have the camera.
+			if (!bActive)
+			{
+				return;
+			}
+			bActive = false;
 			ACameraActor* Actor = Camera.Get();
 			Camera.Reset();
 			if (UBCUISubsystem* System = UI())
@@ -416,6 +423,7 @@ namespace
 		int32 Shutter = 0;
 		bool bNotes = true;
 		bool bTurning = false;
+		bool bActive = false;
 		float StartHealth = 1.f;
 		double LastTime = 0.0;
 		double SaidAt = -100.0;

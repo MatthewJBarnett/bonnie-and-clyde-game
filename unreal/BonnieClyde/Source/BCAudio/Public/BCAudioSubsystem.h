@@ -4,6 +4,7 @@
 #include "BCTypes.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCEnvironmentInterface.h"
+#include "GameplayTagContainer.h"
 #include "BCAudioSubsystem.generated.h"
 
 class APlayerController;

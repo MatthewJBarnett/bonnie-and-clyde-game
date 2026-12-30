@@ -73,6 +73,34 @@ class Catalog:
         self.used[name] = self.used.get(name, 0) + 1
         return name
 
+    def wall(self, styles, hole, height, half=False, variant=None, pick=0):
+        """A wall bay by what it is: style, opening, storey height, width."""
+        key = ('wall', styles, hole, height, half, variant)
+        if key not in self.memo:
+            found = []
+            for style in styles:
+                rows = [r for r in self.rows.values() if r.get('style') == style and r.get('hole') == hole and abs(r.get('height', 0) - height) < 0.05 and abs(r.get('width', 0) - (1.25 if half else 2.5)) < 0.05]
+                best = [r for r in rows if variant and str(r.get('variant') or '').startswith(variant)] or [r for r in rows if not r.get('variant')] or rows
+                found = sorted(r['name'] for r in best)
+                if found:
+                    break
+            self.memo[key] = found
+        found = self.memo[key]
+        if not found:
+            role = '%s %s %.1f%s' % (styles[0], hole, height, ' half' if half else '')
+            self.missing[role] = self.missing.get(role, 0) + 1
+            return None
+        name = found[pick % len(found)]
+        self.used[name] = self.used.get(name, 0) + 1
+        return name
+
+    def has(self, name):
+        if name in self.rows:
+            self.used[name] = self.used.get(name, 0) + 1
+            return True
+        self.missing[name] = self.missing.get(name, 0) + 1
+        return False
+
     def sockets(self, name, prefix):
         """Sockets of a piece in building axes: [(name, x, y, z, yaw)]. The catalog has Blender metres: front -Y, right -X."""
         row = self.rows.get(name) or {}
@@ -135,9 +163,14 @@ def along(plan, side, u, out=0.0):
 
 
 # family: storey heights of the kit, thickness, fillers needed, prefix
-FAMILY = dict(brick=dict(h=(4.4, 3.6), t=0.30, fill='brick'), stone=dict(h=(4.4, 3.6), t=0.30, fill='ashlar'), stucco=dict(h=(4.4, 3.6, 3.0), t=0.30, fill=None), clap=dict(h=(3.0,), t=0.15, fill=None),
-              shack=dict(h=(3.0,), t=0.06, fill=None), corr=dict(h=(3.6, 3.0), t=0.06, fill=None), field=dict(h=(3.0,), t=0.30, fill=None), sod=dict(h=(3.0,), t=0.5, fill=None))
-FALLBACK = dict(brick='brick_red', stone='stone', stucco='stucco', clap='siding', shack='rawwood', corr='rusttin', field='fieldstone', sod='dirt')
+ALL = (4.4, 3.6, 3.0)
+FAMILY = dict(brick=dict(h=ALL, t=0.30, fill='brick'), stone=dict(h=ALL, t=0.30, fill='ashlar'), stucco=dict(h=ALL, t=0.30, fill=None), clap=dict(h=(3.6, 3.0), t=0.15, fill=None), barn=dict(h=ALL, t=0.10, fill=None),
+              shack=dict(h=ALL, t=0.10, fill=None), corr=dict(h=ALL, t=0.10, fill=None), field=dict(h=ALL, t=0.30, fill=None), sod=dict(h=(3.0,), t=0.5, fill=None))
+# Style names of the kit: first for the street front, then for the other sides.
+STYLES = dict(brick=(('brick',), ('brickside', 'brick')), stone=(('ashlar',), ('ashlar',)), stucco=(('stucco',),) * 2, clap=(('clap',),) * 2, barn=(('barn',),) * 2, shack=(('shack',),) * 2, corr=(('corr',),) * 2, field=(('field',),) * 2, sod=(('sod',),) * 2)
+SUFFIX = dict(brick={4.4: '_g', 3.6: '', 3.0: '_30'}, ashlar={4.4: '_g', 3.6: '', 3.0: '_30'}, stucco={4.4: '_g', 3.6: '', 3.0: '_house'})
+CORNERS = dict(stucco='stucco', clap='clap', barn='barn', shack='shack', corr='tin')
+FALLBACK = dict(barn='siding', brick='brick_red', stone='stone', stucco='stucco', clap='siding', shack='rawwood', corr='rusttin', field='fieldstone', sod='dirt')
 
 
 def storeys(wall, h):
@@ -149,35 +182,34 @@ def storeys(wall, h):
     return [(row, native)] * n
 
 
+OPENING = dict(w1='w1', w2='w2', w3='w3', w4='w4', bars='w4', church='w2', shop='w3', d1='d1', d2='d2', g1='g1')
+
+
 def wall_name(o, wall, native, use, half, front, look):
     """The kit piece for one bay. use: None, a window code, 'shop', or a door size."""
-    cat, k = o.cat, look
-    g = '_g' if native > 4 else ''
-    if half:
-        return cat.find('%s wall half%s' % (wall, g), *{'brick': ['brick_wall%s_h' % g], 'stone': ['ashlar_wall%s_h' % g], 'stucco': ['stucco_wall_h'], 'clap': ['clap_wall_h'], 'shack': ['shack_wall_h'], 'corr': ['tin_wall_h'], 'field': ['field_wall_h'], 'sod': ['sod_wall_h']}[wall])
-    if use is None:
-        table = {'brick': ['brick_wall%s_[a-c]' % g] if front else ['brick_side_g'] if g else ['brick_side_[ab]'], 'stone': ['ashlar_wall%s' % g], 'stucco': ['stucco_wall_g'] if g else ['stucco_wall_house'] if native < 3.3 else ['stucco_wall'], 'clap': ['clap_wall_[a-z]'],
-                 'shack': ['shack_wall_[a-c]', 'shack_wall.*'], 'corr': ['tin_wall_f'] if native > 3.3 else ['tin_wall'], 'field': ['field_wall'], 'sod': ['sod_wall']}
-        return cat.find('%s wall%s' % (wall, g), *table[wall], pick=o.rnd.randrange(6))
-    if use in ('d1', 'd2', 'g1'):
-        table = {'brick': {'d1': ['brick_side_door', 'brick_door_d1'], 'd2': ['brick_door_d2'], 'g1': ['brick_door_garage']}, 'stone': {'d1': ['ashlar_door_g'], 'd2': ['ashlar_door_g'], 'g1': ['brick_door_garage']},
-                 'stucco': {'d1': ['stucco_door'], 'd2': ['stucco_door_d2', 'stucco_arch'], 'g1': ['stucco_garage']}, 'clap': {'d1': ['clap_door'], 'd2': ['clap_door_d2'], 'g1': ['clap_garage', 'clap_door_g1']},
-                 'shack': {'d1': ['shack_door'], 'd2': ['shack_door_d2'], 'g1': ['shack_garage', 'barn_door_wall', 'shack_door_g1']}, 'corr': {'d1': ['tin_door'], 'd2': ['tin_door_d2'], 'g1': ['tin_garage', 'tin_door_g1']}, 'field': {'d1': ['field_door'], 'd2': ['field_door_d2'], 'g1': ['field_garage']}, 'sod': {'d1': ['sod_door']}}
-        return cat.find('%s door %s' % (wall, use), *table[wall].get(use, ['none']))
-    if use in ('w4', 'bars', 'church'):
-        table = {'brick': ['brick_side_win_g'] if g else ['brick_side_win'], 'stone': ['ashlar_win_g'] if g else ['ashlar_win'], 'stucco': ['stucco_win_house'] if native < 3.3 else ['stucco_win_arch'], 'clap': ['clap_win_[ab]'], 'shack': ['shack_win'], 'corr': ['tin_win'], 'field': ['field_win'], 'sod': ['sod_win']}
-    elif use == 'w2':
-        table = {'brick': ['brick_win_pair'], 'stone': ['ashlar_win'], 'stucco': ['stucco_win'], 'clap': ['clap_win_pair'], 'shack': ['shack_win'], 'corr': ['tin_win'], 'field': ['field_win'], 'sod': ['sod_win']}
-    elif use == 'w3':
-        table = {'brick': ['brick_win_wide'], 'stone': ['ashlar_win'], 'stucco': ['stucco_win'], 'clap': ['clap_win_pair'], 'shack': ['shack_win'], 'corr': ['tin_win'], 'field': ['field_win'], 'sod': ['sod_win']}
-    else:
-        style = ['brick_win_lintel_[a-z]', 'brick_win_seg_[a-z]', 'brick_win_key', 'brick_win_jack', 'brick_win_hood', 'brick_win_round'][k['window_style']]
-        table = {'brick': ['brick_win_g.*', 'brick_win_lintel_[a-z]'] if g else [style], 'stone': ['ashlar_win_round_g', 'ashlar_win_g'] if g else ['ashlar_win_key', 'ashlar_win'], 'stucco': ['stucco_win_house'] if native < 3.3 else ['stucco_win'], 'clap': ['clap_win_pair', 'clap_win_[ab]'], 'shack': ['shack_win'], 'corr': ['tin_win'], 'field': ['field_win'], 'sod': ['sod_win']}
-    return cat.find('%s window %s%s' % (wall, use, g), *table[wall])
+    styles = STYLES[wall][0 if front else 1]
+    hole = OPENING.get(use, 'blank')
+    variant = look['variant'] if hole == 'w1' else look['pair'] if hole == 'w2' else None
+    name = o.cat.wall(styles, hole, native, half, variant, pick=o.rnd.randrange(6) if hole == 'blank' else 0)
+    if name is None and hole in ('w2', 'w3') and not half:
+        name = o.cat.wall(styles, 'w1', native, half, look['variant'])
+    return name
+
+
+def piece_holes(cat, name, use, scale):
+    """Openings of a bay seen from inside: (offset along the wall, width, sill, height), from the sockets of the piece."""
+    if use == 'shop':
+        return [(0, 2.5, 0.06, 3.3)]
+    code = (cat.rows[name].get('hole') if name else None) or OPENING.get(use, use)
+    width, height = {'w1': (1.25, 2.0), 'w2': (0.833, 2.0), 'w3': (2.083, 2.0), 'w4': (0.833, 1.6), 'd1': (1.042, 2.2), 'd2': (1.667, 2.6), 'g1': (2.292, 2.4)}.get(code, (0, 0))
+    places = cat.sockets(name, 'door' if code[0] in 'dg' else 'win') if name else []
+    if places:
+        return [(py, width, pz * scale, height * scale) for _, _, py, pz, _ in places]
+    return [(a, b, c * scale, d * scale) for a, b, c, d in HOLES[use if use in HOLES else code]]
 
 
 # Holes for the fallback and for the inside skin: list of (offset along the wall, width, sill, height)
-HOLES = dict(w1=[(0, 1.25, 0.8, 2.0)], w2=[(-0.625, 0.833, 0.8, 2.0), (0.625, 0.833, 0.8, 2.0)], w3=[(0, 2.083, 0.8, 2.0)], w4=[(0, 0.833, 0.8, 1.6)], bars=[(0, 0.833, 0.8, 1.6)], church=[(0, 0.833, 0.8, 2.0)], shop=[(0, 2.3, 0.55, 2.4)], d1=[(0, 1.042, 0.0, 2.2)], d2=[(0, 1.667, 0.0, 2.6)], g1=[(0, 2.292, 0.0, 2.4)])
+HOLES = dict(w1=[(0, 1.25, 0.8, 2.0)], w2=[(-0.625, 0.833, 0.8, 2.0), (0.625, 0.833, 0.8, 2.0)], w3=[(0, 2.083, 0.8, 2.0)], w4=[(0, 0.833, 0.8, 1.6)], bars=[(0, 0.833, 0.8, 1.6)], church=[(-0.625, 0.833, 0.8, 2.0), (0.625, 0.833, 0.8, 2.0)], shop=[(0, 2.3, 0.55, 2.4)], d1=[(0, 1.042, 0.0, 2.2)], d2=[(0, 1.667, 0.0, 2.6)], g1=[(0, 2.292, 0.0, 2.4)])
 DOOR_CODE = dict(front='d1', back='d1', double='d2', garage='g1', barn='g1', dock='g1', steel='d1', inner='d1')
 
 
@@ -224,11 +256,16 @@ def finish(b, room):
 def shell(o):
     b, plan, spec, cat = o.b, o.b.plan, o.b.spec, o.cat
     wall = spec.get('wall', 'brick')
-    if wall == 'stone' and any(h < 3.3 for h, _ in spec['floors']):
+    if wall == 'stone' and spec.get('use') == 'safehouse':
         wall = 'field'
+    if wall == 'shack' and spec.get('tint') == 'barn_red' or spec.get('use') == 'barn':
+        wall = 'barn'
+    o.wall = wall
     fam = FAMILY[wall]
-    t, sunk = fam['t'], b.plinth
-    look = dict(window_style=o.rnd.randrange(6))
+    t = fam['t']
+    round_ = spec.get('use') in ('theatre', 'courthouse', 'hospital') or o.rnd.random() < 0.08
+    look = dict(variant='round' if round_ else o.rnd.choice(['lintel', 'lintel', 'seg', 'seg', 'key', 'jack', 'hood']), pair=o.rnd.choice(['lintel', 'seg']), lights=o.rnd.choice(['11', '11', '21', '22', '66', '31']))
+    o.look = look
     swap = {'brick_red': spec['brick']} if wall == 'brick' and spec.get('brick') and spec['brick'] != 'brick_red' else None
     trim = o.rnd.choice(TRIMS)
     tint = {'siding': PAINT.get(spec.get('tint'), 'd9d2bf'), 'trim': trim, 'stucco': PAINT.get(spec.get('tint'), 'dccdaa'), 'door_paint': o.rnd.choice(DOORS), 'metal_trim': trim, 'canvas': o.rnd.choice(AWNINGS)}
@@ -257,21 +294,21 @@ def shell(o):
             front = bay['side'] == 'f' or spec.get('grand')
             x, y = along(plan, bay['side'], bay['u'])
             name = None
-            if use == 'shop':
-                name = cat.find('shopfront', 'shopfront_win.*', 'shopfront_bay.*', 'shopfront.*glass.*', 'shopfront(?!.*door).*', pick=o.rnd.randrange(4) if bay['u'] > 0 else 0)
-            elif door and door.get('main') and spec.get('shopfront', True) and spec.get('use') not in ('home', 'police') and wall in ('brick', 'stone', 'stucco') and native > 4:
-                name = cat.find('shopfront door', 'shopfront_door.*', 'shopfront_entry.*', 'shopfront_recess.*', pick=0)
+            front_set = 'shopfront' if native > 4 else 'shop36' if native > 3.3 else None
+            if use == 'shop' and front_set:
+                name = cat.find('shopfront window', front_set + '_win_' + o.look.setdefault('shop', o.rnd.choice(['wood', 'prism', 'tile'])))
+            elif door and front_set and bay['side'] == 'f' and door['kind'] in ('front', 'double') and spec.get('shopfront', True) and spec.get('use') not in ('home', 'house', 'police', 'church', 'safehouse', 'ranch') and any(q['hole'] == 'shop' for q in plan.bays):
+                name = cat.find('shopfront door', front_set + ('_entry_pair' if door['kind'] == 'double' else '_entry'))
+                door['whole'] = name
             name = name or wall_name(o, wall, native, code if code != 'shop' else 'w3', bay['half'], front, look)
-            holes = [] if bay['half'] or not code else HOLES[code]
-            if door and holes:
-                holes = [(0, door['w'], 0.0, door['h'])]
+            holes = [] if bay['half'] or not code else piece_holes(cat, name, code, h / native)
+            bay['holes'] = holes
             ks = (1.0, 1.0, h / native)
+            if door:
+                door['at'] = (x, y, z, yaw, name)
             if name:
-                size = cat.rows[name].get('size') or [width, 0, native]
-                # Half pieces the family does not have are made from boxes, so a name always has the right width.
                 o.kit(name, x, y, z, yaw, s=ks, swap=swap, tint=tint)
             else:
-                name = None
                 for u0, z0, u1, z1 in panels(-width / 2, width / 2, 0.0, h, holes):
                     a, c = along(plan, bay['side'], bay['u'] + (u0 + u1) / 2, -t / 2)
                     w, d = (t, u1 - u0) if bay['side'] in 'fb' else (u1 - u0, t)
@@ -283,18 +320,20 @@ def shell(o):
         # Joints between bricks and blocks.
     if fam['fill']:
         fillers(o, plan, spec, wall, fam['fill'], swap)
-    elif wall in ('clap', 'stucco'):
+    elif wall in CORNERS:
         for level in plan.floors:
             if level.level < 0:
                 continue
             z = level.z
             for h, native in storeys(wall, level.h):
-                n = cat.find(wall + ' corner', wall + '_corner')
+                stem = CORNERS[wall] + '_corner'
+                n = stem + SUFFIX.get(wall, {4.4: '_44', 3.6: '_36', 3.0: ''}).get(native, '')
+                n = n if cat.has(n) else None
                 for x, y, yaw in ((hd, hw, 0), (hd, -hw, -90), (-hd, -hw, 180), (-hd, hw, 90)):
                     if n:
-                        o.kit(n, x, y, z, yaw, s=(1, 1, h / (3.0 if wall == 'clap' else 3.6)), tint=tint, c=None)
+                        o.kit(n, x, y, z, yaw, s=(1, 1, h / native), tint=tint, c=None)
                     else:
-                        o.box('trim' if wall == 'clap' else 'stucco', x - 0.05, y - 0.05, z, x + 0.05, y + 0.05, z + h, c=None, tint=trim)
+                        o.box('trim' if wall == 'clap' else FALLBACK[wall], x - 0.05, y - 0.05, z, x + 0.05, y + 0.05, z + h, c=None, tint=trim if wall == 'clap' else tint.get(FALLBACK[wall]))
                 z += h
     return tint, swap, t, doors
 
@@ -302,41 +341,62 @@ def shell(o):
 def window(o, plan, bay, name, x, y, z, yaw, code, holes, ks, tint, swap):
     """The sash in its hole, with the glass that can break, a dressing, and a fake room where nobody can go."""
     cat, b = o.cat, o.b
-    fitted = {'church': 'w2', 'bars': 'w4', 'shop': 'w3'}.get(code, code)
-    places = cat.sockets(name, 'win') if name else []
-    spots = [(px, py, pz) for _, px, py, pz, _ in places] or [(-0.105, off, sill) for off, _, sill, _ in holes]
-    size = 'w2' if fitted == 'w2' else fitted
-    piece = None if code == 'shop' and name else cat.find('window ' + size, 'win_%s_[a-z0-9]+' % size, 'window_%s.*' % size, 'win_.*%s.*' % size, 'sash_%s.*' % size)
     a = math.radians(yaw)
-    for px, py, pz in spots:
-        wx, wy = x + math.cos(a) * px - math.sin(a) * py, y + math.sin(a) * px + math.cos(a) * py
-        wz = z + pz * ks[2]
-        if piece:
-            o.kit(piece, wx, wy, wz, yaw, s=ks, tint=tint, g='window')
-            for n, dx, dy, dz, _ in cat.sockets(piece, 'dress')[:1]:
-                dress = cat.find('window dressing ' + size, 'dress_.*%s.*' % size, 'dress_.*', pick=o.rnd.randrange(5))
-                if dress and o.rnd.random() < 0.75:
-                    o.kit(dress, wx + math.cos(a) * dx - math.sin(a) * dy, wy + math.sin(a) * dx + math.cos(a) * dy, wz + dz, yaw, tint=dict(tint, curtain=o.rnd.choice(['cbbd9c', 'a98f5f', 'b7b09a', '8a7a5c'])), c=None)
-        elif not (code == 'shop' and name):
-            hole = min(holes, key=lambda q: abs(q[0] - py)) if holes else (0, 1.0, 0.8, 1.6)
-            w, h = hole[1], hole[3] * ks[2]
-            for y0, z0, y1, z1 in ((-w / 2, 0, -w / 2 + 0.06, h), (w / 2 - 0.06, 0, w / 2, h), (-w / 2, 0, w / 2, 0.07), (-w / 2, h - 0.06, w / 2, h), (-w / 2, h / 2 - 0.02, w / 2, h / 2 + 0.03)):
-                mx, my = wx - math.sin(a) * (y0 + y1) / 2, wy + math.cos(a) * (y0 + y1) / 2
-                dx, dy = (0.07, y1 - y0) if bay['side'] in 'fb' else (y1 - y0, 0.07)
-                o.box('trim', mx - dx / 2, my - dy / 2, wz + z0, mx + dx / 2, my + dy / 2, wz + z1, c=None, tint=tint['trim'])
-            dx, dy = (0.008, w - 0.1) if bay['side'] in 'fb' else (w - 0.1, 0.008)
-            o.box('glass', wx - dx / 2, wy - dy / 2, wz + 0.06, wx + dx / 2, wy + dy / 2, wz + h - 0.05, c='BCGlass', g='glass')
-        if b.spec.get('bars') and bay['level'] == 0 or code == 'bars':
-            bars = cat.find('window bars', 'win_bars.*', 'bars_.*', 'window_bars.*')
-            if bars:
-                o.kit(bars, wx, wy, wz, yaw, c=None)
+    shopwindow = code == 'shop' and bool(name)
+    size = (cat.rows[name].get('hole') if name else None) or OPENING.get(code, code)
+    variant = str((cat.rows.get(name) or {}).get('variant') or '')
+    if not shopwindow:
+        piece = None
+        if code == 'church':
+            piece = 'win_church_w2' if cat.has('win_church_w2') else None
+        elif b.spec.get('use') in ('warehouse', 'mill', 'garage', 'grain', 'mine', 'airfield') and cat.has('factory_' + size):
+            piece = 'factory_' + size
+        if piece is None:
+            arch = '_round' if variant.startswith('round') and size in ('w1', 'w2') else '_seg' if 'seg' in variant and size != 'w3' else ''
+            tries = ['win_%s%s' % (size, arch)] if arch else []
+            tries += ['win_w3_three'] if size == 'w3' else ['win_%s_%s%s' % (size, o.look['lights'], '_open' if o.look['lights'] == '11' and o.rnd.random() < 0.12 else '')]
+            if b.spec.get('wear', 0) > 0.9 and size in ('w1', 'w4') and o.rnd.random() < 0.5:
+                tries.insert(0, 'win_%s_broken' % size)
+            piece = next((t for t in tries if t in cat.rows), None) or cat.find('window ' + size, 'win_%s_.*' % size)
+        places = cat.sockets(name, 'win') if name else []
+        spots = [(px, py, pz * ks[2]) for _, px, py, pz, _ in places] or [(-0.105, off, sill) for off, _, sill, _ in holes]
+        curtain = o.look.setdefault('curtain', o.rnd.choice(['cbbd9c', 'a98f5f', 'b7b09a', '8a7a5c']))
+        style = o.look.setdefault('dress', o.rnd.choice(['shade_half', 'lace', 'drapes', 'cafe', 'venetian', 'shade_low']))
+        for px, py, pz in spots:
+            wx, wy = x + math.cos(a) * px - math.sin(a) * py, y + math.sin(a) * px + math.cos(a) * py
+            wz = z + pz
+            if piece:
+                o.kit(piece, wx, wy, wz, yaw, s=ks, tint=tint)
+                wanted = 'dress_%s_%s' % (size, style if o.rnd.random() < 0.7 else o.rnd.choice(['shade_high', 'shade_half', 'shade_low']))
+                if code not in ('church', 'bars') and wanted in cat.rows and o.rnd.random() < 0.8:
+                    for _, dx, dy, dz, _ in cat.sockets(piece, 'dress')[:1]:
+                        o.kit(wanted, wx + math.cos(a) * dx - math.sin(a) * dy, wy + math.sin(a) * dx + math.cos(a) * dy, wz + dz, yaw, s=ks, tint=dict(tint, curtain=curtain), c=None)
             else:
-                for i in range(5):
-                    off = -0.32 + i * 0.16
-                    o.box('iron', wx - math.sin(a) * off + math.cos(a) * 0.05 - 0.01, wy + math.cos(a) * off + math.sin(a) * 0.05 - 0.01, wz, wx - math.sin(a) * off + math.cos(a) * 0.05 + 0.01, wy + math.cos(a) * off + math.sin(a) * 0.05 + 0.01, wz + 1.6, c=None)
+                hole = min(holes, key=lambda q: abs(q[0] - py)) if holes else (0, 1.0, 0.8, 1.6)
+                w, h = hole[1], hole[3]
+                for y0, z0, y1, z1 in ((-w / 2, 0, -w / 2 + 0.06, h), (w / 2 - 0.06, 0, w / 2, h), (-w / 2, 0, w / 2, 0.07), (-w / 2, h - 0.06, w / 2, h), (-w / 2, h / 2 - 0.02, w / 2, h / 2 + 0.03)):
+                    mx, my = wx - math.sin(a) * (y0 + y1) / 2, wy + math.cos(a) * (y0 + y1) / 2
+                    dx, dy = (0.07, y1 - y0) if bay['side'] in 'fb' else (y1 - y0, 0.07)
+                    o.box('trim', mx - dx / 2, my - dy / 2, wz + z0, mx + dx / 2, my + dy / 2, wz + z1, c=None, tint=tint['trim'])
+                dx, dy = (0.008, w - 0.1) if bay['side'] in 'fb' else (w - 0.1, 0.008)
+                o.box('glass', wx - dx / 2, wy - dy / 2, wz + 0.06, wx + dx / 2, wy + dy / 2, wz + h - 0.05, c='BCGlass', g='glass')
+            if (b.spec.get('bars') and bay['level'] == 0 or code == 'bars') and size in ('w1', 'w2', 'w4'):
+                bars = 'bars_' + size
+                if cat.has(bars):
+                    o.kit(bars, wx + math.cos(a) * 0.05, wy + math.sin(a) * 0.05, wz, yaw, s=ks)
+                else:
+                    for i in range(5):
+                        off = -0.32 + i * 0.16
+                        o.box('iron', wx - math.sin(a) * off + math.cos(a) * 0.05 - 0.01, wy + math.cos(a) * off + math.sin(a) * 0.05 - 0.01, wz, wx - math.sin(a) * off + math.cos(a) * 0.05 + 0.01, wy + math.cos(a) * off + math.sin(a) * 0.05 + 0.01, wz + 1.6)
+        if o.wall in ('clap', 'field') and b.spec.get('wear', 0) < 0.6 and size in ('w1', 'w4') and o.look.setdefault('shutters', o.rnd.random() < 0.35) and 'shutters_' + size in cat.rows:
+            for px, py, pz in spots:
+                o.kit('shutters_' + size, x - math.sin(a) * py, y + math.cos(a) * py, z + pz, yaw, s=ks, tint=tint, c=None)
     room = next((r for r in plan.rooms if r.id == bay['room']), None)
     if room is None or room.kind == 'solid':
-        fake = cat.find('fake room', 'room_.*', pick=o.rnd.randrange(8))
+        native = storeys(o.wall, plan.floor(bay['level']).h)[0][1]
+        stem = {4.4: 'room44_', 3.6: 'room_', 3.0: 'room30_'}[native]
+        what = 'store' if code == 'shop' or b.spec.get('use') in ('warehouse',) else 'flat' if b.spec.get('use') in ('home', 'hotel') or bay['level'] > 0 and o.look.setdefault('above', o.rnd.random() < 0.5) else 'office'
+        fake = stem + what if cat.has(stem + what) else None
         group = 'lit%d' % o.rnd.randrange(4)
         if fake:
             o.kit(fake, x, y, z, yaw, s=ks, c=None, g=group)
@@ -348,26 +408,22 @@ def window(o, plan, bay, name, x, y, z, yaw, code, holes, ks, tint, swap):
     elif not bay['half'] and b.enter:
         # Stone or board on the inside.
         for off, w, sill, _ in holes:
-            if sill > 0.3:
-                mx, my = x - math.cos(a) * (o_thick(b) + 0.06) - math.sin(a) * off, y - math.sin(a) * (o_thick(b) + 0.06) + math.cos(a) * off
+            if 0.3 < sill:
+                mx, my = x - math.cos(a) * (FAMILY[o.wall]['t'] + 0.06) - math.sin(a) * off, y - math.sin(a) * (FAMILY[o.wall]['t'] + 0.06) + math.cos(a) * off
                 dx, dy = (0.14, w + 0.16) if bay['side'] in 'fb' else (w + 0.16, 0.14)
-                o.box('trim', mx - dx / 2, my - dy / 2, z + sill * ks[2] - 0.03, mx + dx / 2, my + dy / 2, z + sill * ks[2], c=None, tint=tint['trim'])
-    if b.spec.get('boarded') or b.spec.get('use') in ('grocery', 'bank', 'cafe', 'store', 'drugs') and bay['level'] == 0 and bay['side'] == 'f':
+                o.box('trim', mx - dx / 2, my - dy / 2, z + sill - 0.03, mx + dx / 2, my + dy / 2, z + sill, c=None, tint=tint['trim'])
+    # Boards hang in the map from the start and are hidden until the place is boarded up.
+    if b.spec.get('boarded') or b.enter and bay['level'] == 0 and (b.loc or bay['side'] == 'f'):
         for off, w, sill, h in holes:
-            boards = cat.find('boards', 'dress_boards.*', 'boards_.*', 'boarded_.*') if len(holes) == 1 else None
-            for i in range(3 if not boards else 1):
-                bz = z + (sill + h * (0.2 + 0.28 * i)) * ks[2]
-                mx, my = x + math.cos(a) * 0.03 - math.sin(a) * off, y + math.sin(a) * 0.03 + math.cos(a) * off
-                if boards:
-                    o.kit(boards, mx, my, z + sill * ks[2], yaw, g='boards')
-                else:
-                    dx, dy = (0.025, w + 0.3) if bay['side'] in 'fb' else (w + 0.3, 0.025)
-                    o.box('rawwood', mx - dx / 2, my - dy / 2, bz - 0.09, mx + dx / 2, my + dy / 2, bz + 0.09, g='boards', roll=(-3, 4, -1)[i] if bay['side'] in 'fb' else 0, pitch=0 if bay['side'] in 'fb' else (3, -4, 1)[i])
-
-
-def o_thick(b):
-    wall = b.spec.get('wall', 'brick')
-    return FAMILY[wall]['t']
+            boards = 'boards_' + size
+            mx, my = x + math.cos(a) * 0.03 - math.sin(a) * off, y + math.sin(a) * 0.03 + math.cos(a) * off
+            if size in ('w1', 'w2', 'w4') and cat.has(boards):
+                o.kit(boards, mx, my, z + sill, yaw, g='boards')
+                continue
+            for i in range(3):
+                bz = z + max(sill, 0.5) + (h - max(0, 0.5 - sill)) * (0.2 + 0.28 * i)
+                dx, dy = (0.025, w + 0.3) if bay['side'] in 'fb' else (w + 0.3, 0.025)
+                o.box('rawwood', mx - dx / 2, my - dy / 2, bz - 0.09, mx + dx / 2, my + dy / 2, bz + 0.09, g='boards', roll=(-3, 4, -1)[i] if bay['side'] in 'fb' else 0, pitch=0 if bay['side'] in 'fb' else (3, -4, 1)[i])
 
 
 def fillers(o, plan, spec, wall, prefix, swap):
@@ -382,10 +438,10 @@ def fillers(o, plan, spec, wall, prefix, swap):
             continue
         z = floor.z
         for h, native in storeys(wall, floor.h):
-            g = '_g' if native > 4 else ''
+            g = SUFFIX[prefix][native]
             s = (1, 1, h / native)
-            seam = cat.find(prefix + ' seam' + g, prefix + '_seam' + g)
-            corner = cat.find(prefix + ' corner' + g, prefix + '_corner' + g)
+            seam = prefix + '_seam' + g if cat.has(prefix + '_seam' + g) else None
+            corner = prefix + '_corner' + g if cat.has(prefix + '_corner' + g) else None
             for side, row in sides.items():
                 row.sort()
                 for (u, w), _ in zip(row, row[1:]):
@@ -450,8 +506,8 @@ def inside(o, thick):
             if outer_:
                 for bay in plan.bays:
                     if bay['side'] == side and bay['level'] == room.level and bay['hole'] not in (None, 'door') and lo < bay['u'] < hi:
-                        ks = floor_scale(b, plan, room.level)
-                        holes += [(bay['u'] + off * (1 if side in 'fl' else 1), w, s * ks, q * ks) for off, w, s, q in HOLES[bay['hole']]]
+                        # Seen in the piece's own axes the offset runs the other way on the back and the left side.
+                        holes += [(bay['u'] + off * (1 if side in 'fl' else -1), w, s, q) for off, w, s, q in bay.get('holes', ())]
             sign = {'f': -1, 'b': 1, 'l': 1, 'r': -1}[side]
             face = c + sign * inset
             for u0, z0, u1, z1 in panels(lo, hi, 0.0, h, holes):
@@ -508,14 +564,6 @@ def plan_shared(a, b):
         if c is not None and hi - lo > 0.05:
             return axis, c, lo, hi
     return None
-
-
-def floor_scale(b, plan, level):
-    wall = b.spec.get('wall', 'brick')
-    if wall == 'stone' and any(h < 3.3 for h, _ in b.spec['floors']):
-        wall = 'field'
-    h, native = storeys(wall, plan.floor(level).h)[0]
-    return h / native
 
 
 def cell_front(o, axis, c, lo, hi, z, h, holes):

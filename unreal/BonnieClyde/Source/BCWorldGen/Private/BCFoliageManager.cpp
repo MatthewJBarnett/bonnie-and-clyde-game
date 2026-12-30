@@ -283,7 +283,7 @@ void ABCFoliageManager::GetPlayers(TArray<FVector>& Out) const
 	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 	{
 		const APlayerController* Controller = It->Get();
-		if (const APawn* Pawn = Controller ? Controller->GetPawn() : nullptr)
+		if (const APawn* Pawn = Controller ? ToRawPtr(Controller->GetPawn()) : nullptr)
 		{
 			Out.Add(Pawn->GetActorLocation());
 		}

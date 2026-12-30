@@ -3,6 +3,7 @@
 #include "CollisionQueryParams.h"
 #include "CoreMinimal.h"
 #include "Interfaces/BCInteractionInterface.h"
+#include "GameplayTagContainer.h"
 #include "BCInteractionSubsystem.generated.h"
 
 class ABCBag;

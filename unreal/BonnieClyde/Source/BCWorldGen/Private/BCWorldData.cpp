@@ -560,15 +560,15 @@ uint8 FBCWorldData::CoverAt(double X, double Y) const
 
 bool FBCWorldData::WaterAt(double X, double Y, FBCWaterSample& Out) const
 {
-	const float Ground = HeightAt(X, Y);
+	const float GroundZ = HeightAt(X, Y);
 	bool bFound = false;
 	const auto Offer = [&](FName Id, float Surface, const FVector& Flow)
 	{
-		if (Surface > Ground + 1.f && (!bFound || Surface > Out.SurfaceZ))
+		if (Surface > GroundZ + 1.f && (!bFound || Surface > Out.SurfaceZ))
 		{
 			Out.Id = Id;
 			Out.SurfaceZ = Surface;
-			Out.Depth = Surface - Ground;
+			Out.Depth = Surface - GroundZ;
 			Out.Flow = Flow;
 			bFound = true;
 		}

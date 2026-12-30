@@ -224,7 +224,7 @@ void UBCLifeSubsystem::RefreshPlayers()
 		FBCLifePlayer Player;
 		Player.State = PlayerState;
 		Player.CastId = PlayerState->CastId;
-		Player.Pawn = PlayerInterface ? PlayerInterface->GetPlayerCharacter() : Controller->GetPawn();
+		Player.Pawn = PlayerInterface ? PlayerInterface->GetPlayerCharacter() : ToRawPtr(Controller->GetPawn());
 		if (!Player.Pawn || Player.CastId.IsNone())
 		{
 			continue;

@@ -63,7 +63,7 @@ APawn* ABCPopulationBubble::GetPlayerCharacter() const
 {
 	const IBCPlayerInterface* Player = Cast<IBCPlayerInterface>(GetOwner());
 	const AController* Controller = Cast<AController>(GetOwner());
-	return Player ? Player->GetPlayerCharacter() : Controller ? Controller->GetPawn() : nullptr;
+	return Player ? Player->GetPlayerCharacter() : Controller ? ToRawPtr(Controller->GetPawn()) : nullptr;
 }
 
 bool ABCPopulationBubble::TakeTurn()

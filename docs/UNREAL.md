@@ -9,6 +9,11 @@ missions and residents, exported by `node tools/export-data.mjs`. `docs/WORLD.md
 - Blueprint-visible properties cannot be `int8` or `uint16`: use `int32`, `uint8`, or leave the property out of Blueprint.
 - Qualify names from `BCInput` and other small namespaces (`BCInput::Move`): short names clash with engine ones.
 - Include `GameplayTagContainer.h` wherever `FGameplayTag` appears. Never rely on another header.
+- `Controller->GetPawn()` gives a `TObjectPtr`: in `a ? b : Controller->GetPawn()` wrap it, `ToRawPtr(Controller->GetPawn())`.
+- Any file that uses `MARK_PROPERTY_DIRTY_FROM_NAME` includes `Net/Core/PushModel/PushModel.h`, and its module lists `NetCore`.
+- No `/*` inside a comment (`UI/*.png`). A local or parameter may not have the name of a class member: shadowing is an error.
+- Path-following results need `Navigation/PathFollowingComponent.h`. `FKey` needs `InputCore`, `FUniqueNetIdWrapper` needs `CoreOnline` in Build.cs.
+- Only call an interface function that already exists in the interface header.
 - Do not touch private members of engine nodes; go through a setter or the property system.
 - A header that names a class which is not written yet stops every module. Write the class, even if small, before you mention it.
 

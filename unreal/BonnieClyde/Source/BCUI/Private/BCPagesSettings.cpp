@@ -164,7 +164,7 @@ namespace
 			RebuildLater();
 		}
 
-		void Capture(const FKey& Key)
+		void Capture(FKey Key)
 		{
 			UBCInputSubsystem* Keys = UBCInputSubsystem::Get(UI()->GetController());
 			const TArray<FBCInputBinding> Bindings = Keys ? Keys->GetBindings() : TArray<FBCInputBinding>();
@@ -176,6 +176,11 @@ namespace
 				return;
 			}
 			const FBCInputBinding& Binding = Bindings[Index];
+			if (Binding.bGamepad && UI()->IsGamepad() && Key == EKeys::LeftMouseButton)
+			{
+				// CommonUI turns the accept button into a click before anybody else sees it.
+				Key = EKeys::Gamepad_FaceButton_Bottom;
+			}
 			if (Key.IsGamepadKey() != Binding.bGamepad)
 			{
 				Notice = Binding.bGamepad ? TEXT("Press a button of the gamepad for this one.") : TEXT("Press a key or a mouse button for this one.");
@@ -244,6 +249,11 @@ namespace
 			const TSharedRef<SScrollBox> List = Scroll();
 			const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(UI()->GetController());
 			const TArray<FBCInputBinding> Bindings = Keys ? Keys->GetBindings() : TArray<FBCInputBinding>();
+			if (Capturing != INDEX_NONE)
+			{
+				// The wheel is a key as well while one is being chosen, not a way to scroll.
+				List->SetVisibility(EVisibility::HitTestInvisible);
+			}
 			FName Section;
 			for (int32 Index = 0; Index < Bindings.Num(); ++Index)
 			{

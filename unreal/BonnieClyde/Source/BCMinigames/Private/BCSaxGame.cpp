@@ -8,6 +8,7 @@
 #include "Dom/JsonValue.h"
 #include "GameFramework/Pawn.h"
 #include "Net/UnrealNetwork.h"
+#include "Net/Core/PushModel/PushModel.h"
 
 namespace
 {

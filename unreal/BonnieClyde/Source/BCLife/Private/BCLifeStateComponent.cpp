@@ -322,6 +322,7 @@ FName UBCLifeStateComponent::GetKeeper(FName PlaceId) const
 	{
 		return NAME_None;
 	}
+	const UBCLifeSubsystem* Server = GetServer();
 	for (const TSharedPtr<FBCResidentData>& Resident : GetData().GetResidents())
 	{
 		const FName Stage = Resident->After.Num() > 0 ? StageOf(Resident->Id) : NAME_None;
@@ -329,6 +330,12 @@ FName UBCLifeStateComponent::GetKeeper(FName PlaceId) const
 		const FBCResidentLife& Life = Later ? *Later : Resident->Life;
 		if (Life.Work.GetId() == PlaceId && !Life.bOffstage && !Dead.Contains(Resident->Id))
 		{
+			const FBCResidentState* Live = Server ? Server->Find(Resident->Id) : nullptr;
+			if (Live && Live->At != PlaceId)
+			{
+				// Off duty, at church, or lent to a mission: somebody else minds the counter.
+				continue;
+			}
 			return Resident->Id;
 		}
 	}
@@ -574,7 +581,7 @@ bool UBCLifeStateComponent::RunAction(const FBCInteractTarget& Target, APawn* By
 void UBCLifeStateComponent::GetUIArticles(const APlayerController* Player, TArray<FBCUIArticle>& Out) const
 {
 	const IBCPlayerInterface* PlayerInterface = Cast<IBCPlayerInterface>(Player);
-	const APawn* Pawn = PlayerInterface ? PlayerInterface->GetPlayerCharacter() : Player ? Player->GetPawn() : nullptr;
+	const APawn* Pawn = PlayerInterface ? PlayerInterface->GetPlayerCharacter() : Player ? ToRawPtr(Player->GetPawn()) : nullptr;
 	TArray<FBCNewsStory> Stories;
 	GetNews(Pawn ? BCLife::PaperTownAt(this, Pawn->GetActorLocation()) : FName(TEXT("dallas")), 9, Stories);
 	for (int32 Index = 0; Index < Stories.Num(); ++Index)

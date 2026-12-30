@@ -27,7 +27,7 @@ APawn* UBCAudioPlayerComponent::GetPerson(const APlayerController* Player)
 			return Person;
 		}
 	}
-	return Player ? Player->GetPawn() : nullptr;
+	return Player ? ToRawPtr(Player->GetPawn()) : nullptr;
 }
 
 AActor* UBCAudioPlayerComponent::GetVehicle(const APlayerController* Player)

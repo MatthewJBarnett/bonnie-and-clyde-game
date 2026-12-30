@@ -8,6 +8,7 @@
 #include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCOnlineInterface.h"
 #include "Interfaces/BCUIInterface.h"
+#include "GameplayTagContainer.h"
 #include "BCMissionsComponent.generated.h"
 
 class ABCMissionRun;

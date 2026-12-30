@@ -649,7 +649,7 @@ void UBCEnvironmentComponent::TickServer()
 	int32 Players = 0;
 	for (const APlayerState* Player : State->PlayerArray)
 	{
-		if (const APawn* Pawn = Player ? Player->GetPawn() : nullptr)
+		if (const APawn* Pawn = Player ? ToRawPtr(Player->GetPawn()) : nullptr)
 		{
 			const FBCWeatherSample Here = SampleWeather(Pawn->GetActorLocation());
 			Rain += FMath::Max(Here.Rain, Here.Snowfall * 0.6f);

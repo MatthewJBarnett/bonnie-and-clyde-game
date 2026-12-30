@@ -11,6 +11,8 @@
 class APawn;
 
 /** What people talk about. */
+class APlayerState;
+
 UENUM(BlueprintType)
 enum class EBCDeed : uint8
 {
@@ -260,7 +262,7 @@ public:
 	virtual FString GetResidentName(FName ResidentId) const = 0;
 	/** Their body if they are near enough to have one on this machine. */
 	virtual APawn* FindResident(FName ResidentId) const = 0;
-	/** The living resident who works there now, so that nobody else stands behind that counter. None: put an ordinary clerk there. */
+	/** The living resident who works there; on the server only while they are really on duty. Nobody else should stand behind that counter then. None: put an ordinary clerk there. */
 	virtual FName GetKeeper(FName PlaceId) const = 0;
 	virtual FString GetSecretText(FName SecretId) const = 0;
 	/** Stories of the last days, newest day first and most important first. PaperTown: dallas, joplin, gibsland, boise_city, or none for all. */
@@ -280,6 +282,8 @@ public:
 	virtual float GetOpinion(FName ResidentId, FName CastId) const = 0;
 	/** Delta in points out of 100. */
 	virtual void AddOpinion(FName ResidentId, FName CastId, float Delta) = 0;
+	/** The economy lends its pockets so that favours can ask for and give things: how many somebody has, and a change to that which returns whether it was done. */
+	virtual void SetItemAccess(TFunction<int32(const APlayerState*, FName)> Count, TFunction<bool(APlayerState*, FName, int32)> Change) {}
 	/** Something worth talking about. Those who could see it remember it, and tell others. Crimes known to combat, the AI and the law arrive by themselves. */
 	virtual void ReportDeed(const FBCDeedReport& Report) = 0;
 	/** The player slept, or left the car, at this place. Neighbours notice. */

@@ -7,6 +7,7 @@
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "GameplayTagContainer.h"
 #include "BCEconomySubsystem.generated.h"
 
 class ABCPlayerState;

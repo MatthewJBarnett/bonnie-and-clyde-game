@@ -160,7 +160,7 @@ void FBCSoak::Drive(float DeltaSeconds)
 {
 	const UWorld* World = Online.GetWorld();
 	APlayerController* Player = World ? World->GetFirstPlayerController() : nullptr;
-	APawn* Pawn = Player ? Player->GetPawn() : nullptr;
+	APawn* Pawn = Player ? ToRawPtr(Player->GetPawn()) : nullptr;
 	if (!Pawn)
 	{
 		LastPawn.Reset();
@@ -196,7 +196,7 @@ void FBCSoak::Report()
 	const UWorld* World = Online.GetWorld();
 	const APlayerController* Player = World ? World->GetFirstPlayerController() : nullptr;
 	const ABCPlayerState* State = Player ? Player->GetPlayerState<ABCPlayerState>() : nullptr;
-	const APawn* Pawn = Player ? Player->GetPawn() : nullptr;
+	const APawn* Pawn = Player ? ToRawPtr(Player->GetPawn()) : nullptr;
 	UNetDriver* Driver = World ? World->GetNetDriver() : nullptr;
 	int32 In = 0;
 	int32 Out = 0;

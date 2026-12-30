@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "Engine/NetSerialization.h"
 #include "Interfaces/BCEnvironmentInterface.h"
+#include "GameplayTagContainer.h"
 #include "BCEnvironmentComponent.generated.h"
 
 class ABCEnvironmentRig;

@@ -6,6 +6,7 @@
 #include "BCMinigameSynth.h"
 #include "Components/StaticMeshComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "Net/Core/PushModel/PushModel.h"
 
 using BCCards::EMove;
 

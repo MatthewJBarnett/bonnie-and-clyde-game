@@ -45,6 +45,14 @@ def put(target, **values):
     return target
 
 
+def has(target, name):
+    try:
+        target.get_editor_property(name)
+        return True
+    except Exception:
+        return False
+
+
 # ---------------------------------------------------------------- textures
 
 def source_dir():
@@ -67,8 +75,13 @@ def cloud_noise():
     put(sheet, mip_gen_settings=unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
     volume = asset('VT_CloudNoise', unreal.VolumeTexture, unreal.VolumeTextureFactory())
     # The volume reads 64 slices of 128 x 128 out of the 8 x 8 sheet.
-    put(volume, srgb=False, compression_settings=unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP, source2d_tile_size_x=128, source2d_tile_size_y=128)
-    put(volume, source2d_texture=sheet)
+    put(volume, srgb=False, compression_settings=unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP)
+    first = next((n for n in ('source2d_', 'source_2d_', 'source2_d_') if has(volume, n + 'texture')), None)
+    if not first:
+        raise RuntimeError('unreal.VolumeTexture has no property for its source texture under a known name')
+    put(volume, **{first + 'tile_size_x': 128, first + 'tile_size_y': 128})
+    put(volume, **{first + 'texture': sheet})
+    EAL.save_loaded_asset(volume)
     return volume
 
 

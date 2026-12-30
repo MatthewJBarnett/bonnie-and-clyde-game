@@ -7,6 +7,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Net/UnrealNetwork.h"
+#include "Net/Core/PushModel/PushModel.h"
 
 namespace
 {
@@ -15,7 +16,7 @@ namespace
 	/** Faster than anything on these roads: more than this between two checks was not driving. */
 	constexpr double TopSpeed = 6500.0;
 	const TCHAR* const RivalNames[] = { TEXT("Eddie Vale"), TEXT("Slim Garrity"), TEXT("Dutch Meeker") };
-	const TCHAR* const Places[] = { TEXT("-"), TEXT("1st"), TEXT("2nd"), TEXT("3rd"), TEXT("4th"), TEXT("5th"), TEXT("6th"), TEXT("7th"), TEXT("8th"), TEXT("9th") };
+	const TCHAR* const Ordinals[] = { TEXT("-"), TEXT("1st"), TEXT("2nd"), TEXT("3rd"), TEXT("4th"), TEXT("5th"), TEXT("6th"), TEXT("7th"), TEXT("8th"), TEXT("9th") };
 }
 
 ABCRaceGame::ABCRaceGame()
@@ -485,7 +486,7 @@ void ABCRaceGame::Draw(FBCMinigamePainter& Painter, const UBCMinigamePlayerCompo
 	}
 	const FVector2D At(Painter.HalfWidth() - 170.0, -400.0);
 	Painter.Panel(At, FVector2D(260.0, 130.0));
-	Painter.Text(At + FVector2D(0.0, -30.0), FString::Printf(TEXT("%s of %d"), Places[FMath::Min<int32>(Racer.Place, 9)], CountSeats(true) + CountSeats(false)), 36.f, BCInk::Paper, 0.5f, true);
+	Painter.Text(At + FVector2D(0.0, -30.0), FString::Printf(TEXT("%s of %d"), Ordinals[FMath::Min<int32>(Racer.Place, 9)], CountSeats(true) + CountSeats(false)), 36.f, BCInk::Paper, 0.5f, true);
 	const int32 Num = FMath::Max(1, State.Gates.Num());
 	Painter.Text(At + FVector2D(0.0, 10.0), State.Laps > 1 ? FString::Printf(TEXT("Lap %d of %d"), FMath::Min<int32>(State.Laps, Racer.Passed / Num + 1), static_cast<int32>(State.Laps)) : FString::Printf(TEXT("Gate %d of %d"), FMath::Min(Racer.Passed + 1, Num), Num), 22.f, BCInk::Paper);
 	const float Time = Racer.Time > 0.f ? Racer.Time : static_cast<float>(Now - State.StartAt);

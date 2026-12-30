@@ -7,7 +7,7 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 - [ ] BCEconomy: read `items.json` and `shops.json` as in `docs/unreal/content-items.md`.
 - [ ] BCAI `BCBarks.cpp`: read `base` and `when` so that `gossip.dallas` and other suffixed events speak; add the `clerk` role; speak the ten playable characters' lines.
 - [ ] BCAudio, BCUI, BCLife: radio schedule and newspapers from `radio.json`, `news.json`; several papers per town. Rules at the top of each `_kit.js`.
-- [ ] BCLife: `docs/unreal/life-review.md`.
+- [ ] BCLife: `docs/unreal/life-review.md`. Implement `SetItemAccess` (added to the interface with an empty default): favours use the economy's pockets.
 
 ## Network
 - [ ] `docs/unreal/network-review.md`: every finding not marked fixed (BCCombat and BCCharacter are done).

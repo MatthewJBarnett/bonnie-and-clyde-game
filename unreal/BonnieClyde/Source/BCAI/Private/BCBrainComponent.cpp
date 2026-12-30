@@ -16,6 +16,7 @@
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCLifeInterface.h"
+#include "Navigation/PathFollowingComponent.h"
 #include "NavigationSystem.h"
 #include "SmartObjectRequestTypes.h"
 #include "SmartObjectSubsystem.h"

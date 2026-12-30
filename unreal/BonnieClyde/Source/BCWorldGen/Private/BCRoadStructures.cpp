@@ -755,6 +755,7 @@ namespace BCStructures
 			const bool bOpen = Portal.Type == TEXT("outfall") || Portal.Type == TEXT("adit") || Portal.Type == TEXT("cave_mouth");
 			const double S = Curve.Project(Portal.Position);
 			FVector Center;
+			FVector Direction;
 			Curve.At(S, Center, Direction);
 			const bool bFarEnd = S > Curve.Length * 0.5;
 			const FVector Out = (bFarEnd ? Direction : -Direction).GetSafeNormal2D();

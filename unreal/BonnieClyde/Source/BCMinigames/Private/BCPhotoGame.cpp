@@ -13,6 +13,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
+#include "Net/Core/PushModel/PushModel.h"
 
 namespace
 {

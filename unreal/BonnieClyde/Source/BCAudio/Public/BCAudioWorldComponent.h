@@ -5,6 +5,7 @@
 #include "Engine/NetSerialization.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Net/Serialization/FastArraySerializer.h"
+#include "GameplayTagContainer.h"
 #include "BCAudioWorldComponent.generated.h"
 
 class APlayerController;

@@ -96,7 +96,7 @@ APawn* UBCUISubsystem::GetPerson() const
 			return Person;
 		}
 	}
-	return Controller ? Controller->GetPawn() : nullptr;
+	return Controller ? ToRawPtr(Controller->GetPawn()) : nullptr;
 }
 
 UBCOnlineServiceBase* UBCUISubsystem::GetOnline() const

@@ -426,8 +426,13 @@ void UBCLifeSubsystem::StepPeople(float DeltaTime)
 	}
 	// One new body a step, the nearest first.
 	Wishes.Sort([](const FCandidate& A, const FCandidate& B) { return A.Distance < B.Distance; });
+	int32 Tries = 6;
 	for (const FCandidate& Wish : Wishes)
 	{
+		if (--Tries < 0)
+		{
+			break;
+		}
 		if (Wish.Distance < 9000.f && IsWatched(Wish.Resident->Position, 1200.f))
 		{
 			continue;

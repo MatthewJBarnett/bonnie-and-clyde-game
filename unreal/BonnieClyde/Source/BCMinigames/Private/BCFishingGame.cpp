@@ -14,6 +14,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "Net/Core/PushModel/PushModel.h"
 
 namespace
 {

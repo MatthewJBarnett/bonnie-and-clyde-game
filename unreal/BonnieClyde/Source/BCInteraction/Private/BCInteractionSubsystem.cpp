@@ -123,7 +123,7 @@ APawn* UBCInteractionSubsystem::GetPerson(const APlayerController* Controller)
 	}
 	const IBCPlayerInterface* Player = Cast<IBCPlayerInterface>(Controller);
 	APawn* Person = Player ? Player->GetPlayerCharacter() : nullptr;
-	return Person ? Person : Controller->GetPawn();
+	return Person ? Person : ToRawPtr(Controller->GetPawn());
 }
 
 void UBCInteractionSubsystem::Raise(const FGameplayTag& Tag, AActor* Instigator, AActor* Target, const FVector& Where, FName Name, float Amount) const

@@ -34,7 +34,7 @@ APawn* UBCVehicleUserComponent::GetPerson() const
 	const APlayerController* Player = GetPlayer();
 	const IBCPlayerInterface* Interface = Cast<IBCPlayerInterface>(Player);
 	APawn* Person = Interface ? Interface->GetPlayerCharacter() : nullptr;
-	return Person ? Person : Player ? Player->GetPawn() : nullptr;
+	return Person ? Person : Player ? ToRawPtr(Player->GetPawn()) : nullptr;
 }
 
 ABCVehicle* UBCVehicleUserComponent::GetDriven() const

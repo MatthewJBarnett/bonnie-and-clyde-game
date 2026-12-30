@@ -309,7 +309,7 @@ void UBCPeopleSubsystem::GatherPlayers()
 		Player.Controller = Controller;
 		Player.State = Controller->PlayerState;
 		const IBCPlayerInterface* PlayerInterface = Cast<IBCPlayerInterface>(Controller);
-		Player.Character = PlayerInterface ? PlayerInterface->GetPlayerCharacter() : Controller->GetPawn();
+		Player.Character = PlayerInterface ? PlayerInterface->GetPlayerCharacter() : ToRawPtr(Controller->GetPawn());
 		if (!Player.Character)
 		{
 			continue;

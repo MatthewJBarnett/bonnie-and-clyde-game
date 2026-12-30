@@ -79,7 +79,7 @@ ABCCharacter::ABCCharacter(const FObjectInitializer& ObjectInitializer)
 	USkeletalMeshComponent* Body = GetMesh();
 	Body->SetRelativeLocationAndRotation(FVector(0.f, 0.f, -90.f), FRotator(0.f, UBCCharacterSettings::Get().MeshYaw, 0.f));
 	Body->SetAnimInstanceClass(UBCAnimInstance::StaticClass());
-	Body->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenNotRendered;
+	Body->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickMontagesWhenNotRendered;
 	Body->bEnableUpdateRateOptimizations = true;
 	Body->SetCollisionProfileName(BCCollision::CharacterMesh);
 	GetCapsuleComponent()->SetCollisionProfileName(BCCollision::CharacterCapsule);

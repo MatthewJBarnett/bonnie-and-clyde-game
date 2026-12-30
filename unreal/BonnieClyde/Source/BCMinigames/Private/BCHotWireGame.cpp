@@ -6,6 +6,7 @@
 #include "GameFramework/Pawn.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Net/UnrealNetwork.h"
+#include "Net/Core/PushModel/PushModel.h"
 
 namespace
 {

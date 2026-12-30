@@ -156,7 +156,8 @@ class Assets:
             colour = tint or row.get('tint') or row.get('tint_all') or (row.get('palette') or [None])[0]
             size = float(row.get('metres_per_tile') or 1.0) * 100.0
             path = '%s/Materials/MI_Tiled_%s%s' % (OWN, slot, '_instance' if shared else '_' + tint if tint else '')
-            vectors = {l + ' Tile': (size, 0.0, 1.0) for l in 'ABC'}
+            # Without joints there is nothing to line up: random shifts keep the stains of plaster from standing in rows.
+            vectors = {l + ' Tile': (size, 1.0 if slot in EVEN else 0.0, 1.0) for l in 'ABC'}
             if colour and not shared:
                 vectors.update({l + ' Tint': colour for l in 'ABC'})
             try:
@@ -217,6 +218,7 @@ class Assets:
         return out if any_ else []
 
 
+EVEN = {'plaster', 'stucco', 'concrete', 'tar', 'asphalt'}
 PHYSICAL = dict(brick_red='Brick', brick_brown='Brick', brick_buff='Brick', brick_white='Brick', mortar='Stone', stone='Stone', stone_dark='Stone', fieldstone='Stone', terracotta='Brick', concrete='Stone', plaster='Plaster', wallpaper='Plaster', stucco='Plaster', marble='Stone', hextile='Stone', lino='Wood',
                 iron='Metal', galv='Metal', rusttin='Metal', copper='Metal', metal_trim='Metal', tin_ceiling='Metal', tar='Asphalt', asphalt='Asphalt', claytile='Brick', canvas='Cloth', canvas_b='Cloth', curtain='Cloth')
 
@@ -267,6 +269,11 @@ def imported(catalog):
     return catalog
 
 
+def yard_cull(size):
+    """Buckets, weeds and chairs in the street are drawn only as far as they can be made out, in few steps so that components can be shared."""
+    return 6000.0 if size < 0.8 else 9000.0 if size < 1.3 else 15000.0 if size < 2.6 else CULL['yard']
+
+
 def _transform(x, y, z, yaw=0.0, pitch=0.0, roll=0.0, s=(1.0, 1.0, 1.0)):
     return unreal.Transform(location=unreal.Vector(x * 100.0, y * 100.0, z * 100.0), rotation=unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw), scale=unreal.Vector(*s))
 
@@ -309,7 +316,7 @@ class Batch:
             # Numbers of this piece: its colour, then whatever the row brings (the place on a page of signs).
             extra = [float(v) for v in r.get('data') or ()]
             data = [packed(r.get('tint'))] if self.assets.instance_box(r['mat'], r.get('tint')) else [0.0] if extra else []
-            cull = CULL['small'] if layer == 'interior' and max(r['s']) < 0.8 else CULL[layer]
+            cull = CULL['small'] if layer == 'interior' and max(r['s']) < 0.8 else yard_cull(max(r['s'])) if layer == 'yard' else CULL[layer]
             if glass and layer == 'shell':
                 cull = GLASS_CULL
             to = panes if panes is not None and body == 'near' else self
@@ -317,7 +324,7 @@ class Batch:
             return
         name = r['m'].partition(':')[2]
         size = (self.assets.catalog.rows.get(name) or {}).get('size') or [1, 1, 1]
-        cull = CULL['small'] if layer == 'interior' and max(size) < 0.6 else CULL[layer]
+        cull = CULL['small'] if layer == 'interior' and max(size) < 0.6 else yard_cull(max(size)) if layer == 'yard' else CULL[layer]
         for part, top, mesh, rest, clear in self.assets.model(name):
             if skip_doors and top.startswith('door'):
                 continue
@@ -564,9 +571,18 @@ def populate(ctx=None, only=None, chunk=None, area=None):
     town = not only or (not isinstance(only, str) and len(only) > 20)
     label = only if isinstance(only, str) else 'Part' if only else chunk
 
+    chosen = {}
+    if town and only:
+        for l in data['lots']:
+            if l['id'].startswith(only) and l['town']:
+                chosen.setdefault((int(l['x'] // 40), int(l['y'] // 40)), []).append((l['x'], l['y']))
+
     def wanted(x, y, town_, lot=None):
         if only:
-            return bool(lot) and lot.startswith(only)
+            if lot:
+                return lot.startswith(only)
+            # The street in front of the chosen houses.
+            return any(math.hypot(x - q[0], y - q[1]) < 38 for i in (-1, 0, 1) for j in (-1, 0, 1) for q in chosen.get((int(x // 40) + i, int(y // 40) + j), ()))
         if area:
             return area[0] <= x * 100.0 <= area[2] and area[1] <= y * 100.0 <= area[3]
         return not chunk or chunk_of(town_, x, y) == chunk
@@ -580,7 +596,7 @@ def populate(ctx=None, only=None, chunk=None, area=None):
     lots = {l['id']: l for l in data['lots']}
     # By the lot, not by the house: what belongs together is raised together.
     buildings = [b for b in data['buildings'] if wanted(b.lot['x'], b.lot['y'], b.lot['town'], b.lot['id'])]
-    street, wires = ([], []) if only else world_buildings_town.dress(data)
+    street, wires = world_buildings_town.dress(data) if town else ([], [])
     cells = {}
     for p in data['props']:
         lot = lots[p['lot']]

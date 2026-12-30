@@ -115,12 +115,16 @@ struct FBCVehicleSpec
 	bool bFuelCargo = false;
 	bool bOpenTop = false;
 	bool bHandCrank = false;
+	/** Drawn by a team: no engine noise, smoke, heat, lamps, horn or tyres. "Engine" on means that the team is hitched and willing. */
+	bool bHorse = false;
 
 	/** Hub of the steering wheel, vehicle space. Zero: not measured, somewhere in front of the driver. */
 	FVector SteerHub = FVector::ZeroVector;
 	/** How far the column leans to the driver, degrees from upright, and the radius of the rim. */
 	float SteerTilt = 45.f;
 	float SteerRim = 21.f;
+	/** The driver sits upright with his feet down: Mack, tractor, wagon. Follows from the height of the seat. */
+	bool bHighSeat = false;
 
 	/** FL FR RL RR; the motorcycle has two: front, rear. */
 	TArray<FVector> Wheels;
@@ -129,6 +133,8 @@ struct FBCVehicleSpec
 	float WheelWidth = 13.f;
 	FBox Chassis = FBox(ForceInit);
 	FBox Cabin = FBox(ForceInit);
+	/** Along the car, from its origin. */
+	float CentreOfMassX = 0.f;
 	float CentreOfMass = 56.f;
 	int32 NumDoors = 2;
 	TArray<FBCSeatSpec> Seats;
@@ -326,7 +332,8 @@ public:
 	/** Multiplies the spring rate worked out from mass and frequency. */
 	UPROPERTY(Config, EditAnywhere, Category = "Handling") float SpringScale = 1.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Handling") float Damping = 0.42f;
-	UPROPERTY(Config, EditAnywhere, Category = "Handling") float CorneringStiffness = 1000.f;
+	/** Per 300 kg on the wheel. 1000 is a modern sports tyre; the tall soft ones of the time slide at about twice the angle. */
+	UPROPERTY(Config, EditAnywhere, Category = "Handling") float CorneringStiffness = 450.f;
 	/** 0 a billiard table, 1 the roads of 1932. */
 	UPROPERTY(Config, EditAnywhere, Category = "Handling") float RoadShake = 1.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Handling") bool bAutomaticGears = true;

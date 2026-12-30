@@ -19,9 +19,9 @@ def warn(text):
     unreal.log_warning('stage: ' + text)
 
 
-def tiled(path, layers, fallback, box=False, scalars=None, tints=None, phys=None):
+def tiled(path, layers, fallback, box=False, scalars=None, tints=None, phys=None, road=None):
     """A Layered material on world coordinates, or a plain colour. layers: up to three texts, each a list of surfaces of which the first that exists is used.
-    fallback: r g b roughness."""
+    fallback: r g b roughness. road: 0 the road itself, 1 the pavement, 2 the land beside it, for ground that bc/slice.py has laid; B and C then follow the wheels."""
     try:
         from bc import materials as mat
         from bc import world
@@ -36,7 +36,9 @@ def tiled(path, layers, fallback, box=False, scalars=None, tints=None, phys=None
             vectors[f'{letter} Tint'] = (tints or {}).get(letter, (1, 1, 1))
         for letter in 'BC'[:len(layers) - 1]:
             amounts[f'{letter} Amount'] = .35
-        return mat.instance(path, 'Layered', textures=textures, vectors=vectors, scalars={**amounts, **(scalars or {})}, switches={'BoxEdges': box}, phys=phys)
+        if road is not None:
+            amounts['RoadPlace'] = float(road)
+        return mat.instance(path, 'Layered', textures=textures, vectors=vectors, scalars={**amounts, **(scalars or {})}, switches={'BoxEdges': box, 'Road': road is not None}, phys=phys)
     except Exception as e:
         warn(f'{path.rsplit("/", 1)[1]} is a plain colour: {e}')
         return plain(path, fallback)
@@ -192,8 +194,9 @@ def light(spawn, pitch=-34.0, yaw=-140.0):
     # 133,000 lux arrive above the air; the atmosphere takes its share and gives the colour.
     sun.light_component.set_editor_properties({'mobility': movable, 'intensity': 128000.0, 'atmosphere_sun_light': True, 'light_source_angle': 0.533, 'cast_cloud_shadows': True, 'volumetric_scattering_intensity': 1.0})
     air = spawn(unreal.SkyAtmosphere, 'Sky')
-    set_all(air.get_component_by_class(unreal.SkyAtmosphereComponent), mie_scattering_scale=.011, mie_absorption_scale=.0016, ground_albedo=unreal.Color(r=112, g=96, b=70, a=255))
-    spawn(unreal.VolumetricCloud, 'Clouds')
+    set_all(air.get_component_by_class(unreal.SkyAtmosphereComponent), mie_scattering_scale=.05, mie_absorption_scale=.0055, ground_albedo=unreal.Color(r=112, g=96, b=70, a=255))
+    # No clouds: the engine's default layer hung as a dark lid over the first pictures of cars, took the blue fill out of every shadow and cost GPU time.
+    # Real clouds come with ABCEnvironmentRig.
     sky = spawn(unreal.SkyLight, 'Sky light', (0, 0, 1000))
     sky.light_component.set_editor_properties({'mobility': movable, 'real_time_capture': True})
     haze = spawn(unreal.ExponentialHeightFog, 'Haze')
@@ -201,10 +204,11 @@ def light(spawn, pitch=-34.0, yaw=-140.0):
     set_all(haze.component, fog_density=.0023, fog_height_falloff=.0167, enable_volumetric_fog=True, volumetric_fog_albedo=unreal.Color(r=242, g=236, b=224, a=255), volumetric_fog_scattering_distribution=.6, volumetric_fog_distance=14000.0,
             # Ignored while r.SupportExpFogMatchesVolumetricFog is on; without it, light of the sun scattered evenly: 75,000 lux by 4 pi.
             fog_inscattering_luminance=unreal.LinearColor(5400.0, 5000.0, 4300.0, 1.0), directional_inscattering_luminance=unreal.LinearColor(5200.0, 4500.0, 3500.0, 1.0), directional_inscattering_exponent=6.0)
+    # The limit of the meter is a grey card in this sun: 60,000 lux on the ground, log2(60,000 / pi) = 14.2. It was 15.6 with bias -.25, which made the first cars 1.6 stops too dark.
     volume = spawn(unreal.PostProcessVolume, 'Picture')
     volume.set_editor_property('unbound', True)
     settings = volume.get_editor_property('settings')
-    for key, value in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_min_brightness=4.2, auto_exposure_max_brightness=15.6, auto_exposure_bias=-.25, auto_exposure_low_percent=55.0, auto_exposure_high_percent=92.0,
+    for key, value in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_min_brightness=4.2, auto_exposure_max_brightness=14.2, auto_exposure_bias=0.0, auto_exposure_low_percent=55.0, auto_exposure_high_percent=92.0,
                            local_exposure_shadow_contrast_scale=.72, local_exposure_highlight_contrast_scale=.8, bloom_method=unreal.BloomMethod.BM_SOG, bloom_intensity=.55, bloom_threshold=-1.0, vignette_intensity=.32, film_slope=.84, film_toe=.5, film_shoulder=.3, film_grain_intensity=.1, motion_blur_amount=.35).items():
         try:
             settings.set_editor_property('override_' + key, True)
@@ -219,9 +223,9 @@ def light(spawn, pitch=-34.0, yaw=-140.0):
 # ================================================================ the slice of the real map, bc/slice.py
 def slice_materials(folder):
     """What bc/slice.py paints its ground with: name of the slot -> material."""
-    rows = dict(Ground=(('grass_dry grass_green', 'soil_brown dirt_road', 'dirt_road'), (.21, .16, .10, .96), {'Macro': 1.}, 'Dirt'), Street=(('dirt_road red_clay', 'gravel dirt_road', 'soil_brown mud'), (.30, .25, .19, .9), {'Macro': 1., 'Dust': .2}, 'Dirt'),
-                Walk=(('concrete_sidewalk concrete_board',), (.38, .36, .33, .85), {'Grime': .35, 'Dust': .25}, 'Stone'), Deck=(('planks_weathered boardwalk',), (.24, .17, .11, .85), {'Dust': .2}, 'Wood'))
-    return {unreal.Name(name): tiled(f'{folder}/MI_{name}', layers, colour, scalars=scalars, phys=phys) for name, (layers, colour, scalars, phys) in rows.items()}
+    rows = dict(Ground=(('grass_dry grass_green', 'dirt_road soil_brown', 'soil_brown dirt_road'), (.21, .16, .10, .96), {'Macro': 1.}, 'Dirt'), Street=(('dirt_road red_clay', 'gravel dirt_road', 'soil_brown mud'), (.30, .25, .19, .9), {'Macro': .7, 'Dust': .2}, 'Dirt'),
+                Walk=(('concrete_sidewalk concrete_board', 'dirt_road sand'), (.38, .36, .33, .85), {'Grime': .35, 'Dust': .25}, 'Stone'), Deck=(('planks_weathered boardwalk',), (.24, .17, .11, .85), {'Dust': .2}, 'Wood'))
+    return {unreal.Name(name): tiled(f'{folder}/MI_{name}', layers, colour, scalars=scalars, phys=phys, road=dict(Street=0, Walk=1, Ground=2).get(name)) for name, (layers, colour, scalars, phys) in rows.items()}
 
 
 def slice_scenery(plan, heights, spawn, folder):

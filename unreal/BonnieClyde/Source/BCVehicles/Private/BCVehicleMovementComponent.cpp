@@ -11,6 +11,9 @@
 
 namespace
 {
+	/** What is left of the radius when a tyre is flat. */
+	constexpr float FlatRadius = 0.82f;
+
 	/** The physical material when it says something, else what the map knows about the ground here. */
 	const BCVehicles::FSurface& SurfaceUnderWheel(const UWorld* World, const UPhysicalMaterial* Material, const FVector& Location)
 	{
@@ -65,8 +68,12 @@ void UBCVehicleMovementComponent::Configure(const FBCVehicleSpec& InSpec)
 
 	Mass = InSpec.Mass;
 	bEnableCenterOfMassOverride = true;
-	CenterOfMassOverride = FVector(InSpec.bBike ? -6.f : InSpec.bTractor ? -35.f : InSpec.Wheels[0].X * 0.04f, 0.f, InSpec.CentreOfMass);
+	CenterOfMassOverride = FVector(InSpec.CentreOfMassX, 0.f, InSpec.CentreOfMass);
 	InertiaTensorScale = InSpec.bBike ? FVector(1.6f, 1.4f, 1.2f) : FVector(1.25f, 1.15f, 1.1f);
+	FrontShare = (InSpec.CentreOfMassX - static_cast<float>(InSpec.Wheels.Last().X)) / FMath::Max(1.f, InSpec.Wheelbase());
+	// Sideways pull at which the inner wheels lift, with a fifth off for the lean on the springs and the swing.
+	const float HalfTrack = FMath::Lerp(static_cast<float>(FMath::Abs(InSpec.Wheels.Last().Y)), static_cast<float>(FMath::Abs(InSpec.Wheels[0].Y)), FrontShare);
+	TipGrip = InSpec.bBike ? 10.f : 0.8f * HalfTrack / InSpec.CentreOfMass;
 	ChassisWidth = static_cast<float>(InSpec.Chassis.GetSize().Y);
 	ChassisHeight = static_cast<float>(InSpec.Cabin.Max.Z - InSpec.Chassis.Min.Z);
 	DragCoefficient = InSpec.bBike ? 0.9f : 0.62f;
@@ -84,8 +91,8 @@ void UBCVehicleMovementComponent::Configure(const FBCVehicleSpec& InSpec)
 	Torque->AddKey(0.f, 0.55f);
 	Torque->AddKey(InSpec.IdleRpm, 0.74f);
 	Torque->AddKey(InSpec.PeakRpm, 1.f);
-	Torque->AddKey(FMath::Lerp(InSpec.PeakRpm, InSpec.MaxRpm, 0.55f), 0.86f);
-	Torque->AddKey(InSpec.MaxRpm, 0.52f);
+	Torque->AddKey(FMath::Lerp(InSpec.PeakRpm, InSpec.MaxRpm, 0.55f), 0.9f);
+	Torque->AddKey(InSpec.MaxRpm, 0.66f);
 
 	TransmissionSetup.bUseAutomaticGears = Settings.bAutomaticGears;
 	TransmissionSetup.bUseAutoReverse = true;
@@ -93,7 +100,13 @@ void UBCVehicleMovementComponent::Configure(const FBCVehicleSpec& InSpec)
 	TransmissionSetup.ForwardGearRatios = InSpec.Gears;
 	TransmissionSetup.ReverseGearRatios = { InSpec.ReverseGear };
 	TransmissionSetup.ChangeUpRPM = InSpec.MaxRpm * 0.86f;
-	TransmissionSetup.ChangeDownRPM = InSpec.MaxRpm * 0.36f;
+	// Below what is left after the longest step up, or the box jumps up and down for ever: the two speeds of a Model T are 2.75 apart.
+	float LongestStep = 1.f;
+	for (int32 i = 1; i < InSpec.Gears.Num(); ++i)
+	{
+		LongestStep = FMath::Max(LongestStep, InSpec.Gears[i - 1] / InSpec.Gears[i]);
+	}
+	TransmissionSetup.ChangeDownRPM = InSpec.MaxRpm * FMath::Min(0.36f, 0.86f / LongestStep * 0.78f);
 	TransmissionSetup.GearChangeTime = InSpec.bBike ? 0.35f : 0.55f;
 	TransmissionSetup.TransmissionEfficiency = 0.88f;
 
@@ -141,6 +154,7 @@ void UBCVehicleMovementComponent::CreateWheels()
 	const UBCVehicleSettings& Settings = UBCVehicleSettings::Get();
 	const int32 Count = FMath::Min(Wheels.Num(), Spec->NumWheels());
 	const float Share = Spec->Mass / Spec->NumWheels();
+	const float OnAxle = Spec->bBike ? 1.f : 0.5f;
 	const float Omega = UE_TWO_PI * Spec->RideFrequency;
 	for (int32 i = 0; i < Count; ++i)
 	{
@@ -150,13 +164,15 @@ void UBCVehicleMovementComponent::CreateWheels()
 			continue;
 		}
 		const bool bFront = Spec->IsFront(i);
-		Wheel->WheelRadius = Spec->Radius(i);
+		// The weight this wheel carries at rest, so that every car stands level.
+		const float Load = Spec->Mass * OnAxle * (bFront ? FrontShare : 1.f - FrontShare);
+		Wheel->WheelRadius = Spec->Radius(i) * (((FlatMask >> i) & 1) ? FlatRadius : 1.f);
 		Wheel->WheelWidth = Spec->WheelWidth;
 		Wheel->WheelMass = Spec->bBike ? 12.f : 0.016f * Spec->Mass;
 		Wheel->MaxSteerAngle = bFront ? Spec->SteerDegrees : 0.f;
-		Wheel->CorneringStiffness = Settings.CorneringStiffness * Share / 300.f;
+		Wheel->CorneringStiffness = Settings.CorneringStiffness * Load / 300.f;
 		// The engine's spring unit is a hundred newtons per metre. At rest the wheel sits where it does in the model.
-		Wheel->SpringRate = Share * Omega * Omega / 100.f * Settings.SpringScale;
+		Wheel->SpringRate = Load * Omega * Omega / 100.f * Settings.SpringScale;
 		Wheel->SpringPreload = 0.f;
 		Wheel->SuspensionDampingRatio = Settings.Damping;
 		Wheel->SuspensionMaxDrop = 981.f / (Omega * Omega) / Settings.SpringScale;
@@ -165,6 +181,13 @@ void UBCVehicleMovementComponent::CreateWheels()
 		const float Torque = Share * Spec->Braking * Settings.BrakeScale * Spec->Radius(i) / 100.f;
 		Wheel->MaxBrakeTorque = Torque * (bFront ? 1.15f : 0.85f);
 		Wheel->MaxHandBrakeTorque = bFront ? 0.f : Share * 8.5f * Spec->Radius(i) / 100.f;
+	}
+
+	// These wheels are new: what the road, the driver and the damage set at run time has to be sent again.
+	PowerNow = -1.f;
+	for (float& Grip : WheelGrip)
+	{
+		Grip = -1.f;
 	}
 
 	// Chaos sets its wheels up from the class defaults, and all cars share those. Hand each wheel of the simulation the numbers of this car instead.
@@ -176,8 +199,12 @@ void UBCVehicleMovementComponent::CreateWheels()
 	FPhysicsCommand::ExecuteWrite(Body->GetPhysicsActor(), [this, Count](const FPhysicsActorHandle&)
 	{
 		TUniquePtr<Chaos::FSimpleWheeledVehicle>& Simulated = VehicleSimulationPT->PVehicle;
-		for (int32 i = 0; i < FMath::Min(Count, Simulated->Wheels.Num()); ++i)
+		for (int32 i = 0; i < FMath::Min3(Count, Simulated->Wheels.Num(), Simulated->Suspension.Num()); ++i)
 		{
+			if (!Wheels[i])
+			{
+				continue;
+			}
 			const bool bPowered = Simulated->Wheels[i].Setup().EngineEnabled;
 			const float TorqueRatio = Simulated->Wheels[i].Setup().TorqueRatio;
 			// Made anew, because a wheel keeps copies of its brake, steering and tyre numbers from when it was made.
@@ -216,17 +243,6 @@ void UBCVehicleMovementComponent::SetSimulated(bool bOn)
 	if (bOn)
 	{
 		SetUseAutomaticGears(UBCVehicleSettings::Get().bAutomaticGears);
-		for (int32 i = 0; i < 4; ++i)
-		{
-			WheelGrip[i] = -1.f;
-		}
-		for (int32 i = 0; i < Wheels.Num(); ++i)
-		{
-			if ((FlatMask >> i) & 1)
-			{
-				SetWheelRadius(i, Spec->Radius(i) * 0.82f);
-			}
-		}
 	}
 	else
 	{
@@ -290,7 +306,7 @@ void UBCVehicleMovementComponent::SetFlat(int32 Wheel, bool bFlat)
 	FlatMask = static_cast<uint8>(bFlat ? (FlatMask | Bit) : (FlatMask & ~Bit));
 	if (Spec && HasValidPhysicsState() && Wheels.IsValidIndex(Wheel))
 	{
-		SetWheelRadius(Wheel, Spec->Radius(Wheel) * (bFlat ? 0.82f : 1.f));
+		SetWheelRadius(Wheel, Spec->Radius(Wheel) * (bFlat ? FlatRadius : 1.f));
 	}
 }
 
@@ -334,7 +350,7 @@ void UBCVehicleMovementComponent::TickRoad(float DeltaSeconds)
 		SurfaceUnder = BCVehicles::SurfaceIndex(Surface);
 		const bool bFlat = ((FlatMask >> i) & 1) != 0;
 
-		float Grip = Surface.Grip * (1.f - Surface.WetLoss * Wet) * DryGrip * 1.28f;
+		float Grip = Surface.Grip * (1.f - Surface.WetLoss * Wet) * DryGrip;
 		float Resistance = Surface.Roll + Surface.Mud * Wet * 0.06f;
 		if (bFlat)
 		{
@@ -346,6 +362,8 @@ void UBCVehicleMovementComponent::TickRoad(float DeltaSeconds)
 			Grip = FMath::Max(Grip, 0.75f);
 			Resistance *= 0.5f;
 		}
+		// Tyres let go before the car tips over, whatever the driver's style and a boost add. Kerbs and ditches can still turn it over.
+		Grip = FMath::Min(Grip, TipGrip);
 		// The engine multiplies by the material's own friction as well; take that out so that the table above is what counts.
 		const float Wanted = Grip / FMath::Max(0.1f, Material ? Material->Friction : 1.f);
 		if (FMath::Abs(Wanted - WheelGrip[i]) > 0.01f)

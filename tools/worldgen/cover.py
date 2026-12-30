@@ -42,7 +42,7 @@ def fences(F, H, block):
 
 def ground_strip(A, m):
     """Paint layers, cover classes and plant densities of one strip of the map. A: full-size inputs cut to the strip, m: region masks."""
-    half = lambda a: np.asarray(a).astype(np.float16); X, Z, base, crop, slope, road, ditch, rail_d, pad_d, on_lot, zid, water, wet, shore, colr, sw, town, pdist, n1, n2, n3, dune = (A[k] for k in "X, Z, base, crop, slope, road, ditch, rail_d, pad_d, on_lot, zid, water, wet, shore, colr, sw, town, pdist, n1, n2, n3, dune".split(', '))
+    half = lambda a: np.asarray(a).astype(np.float16); X, Z, base, crop, slope, road, ditch, rail_d, pad_d, on_lot, zid, water, wet, shore, colr, sw, town, pdist, n1, n2, n3, dune, wall = (A[k] for k in "X, Z, base, crop, slope, road, ditch, rail_d, pad_d, on_lot, zid, water, wet, shore, colr, sw, town, pdist, n1, n2, n3, dune, wall".split(', '))
     farm = base > 0; open_ = farm | on_lot | (road < 2.2) | (rail_d < 5) | water
     oak = m['ozark'] * ss(-.42, -.08, n3 + .3 * n1); pine = m['east'] * (1 - m['ozark']) * ss(-.38, -.02, n3 * .9 + .35 * n1); rip = ss(34, 6, shore) * (shore > -1) * (1 - .92 * m['dust']) * ss(-.45, .1, n1 + .25); grove = ss(.24, .42, n3 + .25 * n1) * (1 - m['ozark']) * (1 - m['east']) * (1 - m['dust']) * (1 - .6 * m['plains'])
     clear_of = half(~open_ * ss(1.5, 7, road) * ss(0, 5, pad_d) * np.where(town, np.float32(.12), np.float32(1))); oak, pine, rip, grove = (half(a * clear_of) for a in (oak, pine, rip, grove)); del clear_of, open_
@@ -58,14 +58,22 @@ def ground_strip(A, m):
     over('Mud', sw * .75); bank = ss(4.5, .5, shore + 1.2 * n2); over('Mud', bank * (colr != 2) * .8 * (shore < 6)); over('Gravel', bank * (colr == 2) * .75 * (shore < 6)); bed = shore < .3
     over('Sand', bed * (colr == 0) * .95); over('Mud', bed * ((colr == 1) | (colr == 3)) * .97); over('Gravel', bed * (colr == 2) * .85); over('Rock', bed * (colr == 2) * ss(.1, .4, n2) * .6); over('Sand', (shore < 3) * (colr == 0) * ss(.0, .3, n2 + .2) * .8)
     rural = np.where(ditch > .1, 1., 0.); over('Soil_Brown', ss(1.6, .2, road) * .85); over('Gravel', ss(.9, -.2, road) * (ditch > .45) * .9); over('Grass_Dry', ss(1.2, 2.2, road) * ss(4.2, 3., road) * rural * .55 * (1 - m['dust'])); over('Packed', (road < .4) * (rural < .5))
-    over('Gravel', ss(5.2, 3.6, rail_d)); over('Packed', ss(.95, .3, pdist + .25 * n2) * .85); yard = town & (road > .3) & ~on_lot & (shore > 6);
-    over('Packed', on_lot * np.select([zid == 0, zid == 1, zid == 2, zid == 3], [.97, .35 + .4 * (n2 > .15), .06, .75 + .2 * n2], .45 + .4 * (n2 > 0))); over('Packed', yard * ss(-.2, .3, n2 + .2) * .75)
+    green = (town | (on_lot & (zid > 0))) & (road > .3) & (shore > 6); over('Grass_Lush', green * ss(-.45, .25, n1 + .3 * n2) * .6 * (1 - m['dust'])); over('Gravel', ss(5.2, 3.6, rail_d)); over('Packed', ss(.95, .3, pdist + .25 * n2) * .85); yard = town & (road > .3) & ~on_lot & (shore > 6);
+    over('Packed', on_lot * np.select([zid == 0, zid == 1, zid == 2, zid == 3], [.9, .1 + .5 * ss(.05, .4, n2), .04, .45 + .4 * ss(-.1, .3, n2)], .35 + .4 * ss(-.05, .3, n2))); over('Packed', yard * ss(.05, .5, n2) * .6); over('Soil_Brown', ss(1.3, .35, wall + .5 * n2) * (wall < 3) * .8); over('Packed', ss(.95, .3, pdist + .2 * n2) * .9)
     C = np.full(base.shape, CV['prairie'], np.uint8); put = lambda k, c: np.place(C, c, CV[k]); put('meadow', lush > .55); put('dust', (m['dust'] > .45)); put('dune', W[5] > .72 * 65535); put('scrub', (m['west'] > .5) & (n1 > -.1)); put('oak_wood', np.maximum(oak, grove) > .35); put('pine_wood', pine > .4); put('riverbank', (rip > .3) | ((shore < 7) & (shore > 0))); put('rock', rocky > .6)
-    C = np.where(crop > 0, crop, C); put('yard', yard | (on_lot & (zid > 0))); put('verge', (road < 4.4) & (rural > 0) & ~farm & (m['dust'] < .5)); put('swamp', (sw > .3) & ~water); put('town', on_lot & (zid == 0)); put('bare', (road < .8) & (road > -.1) | (rail_d < 4) | (pdist < .7) | (W[6] > .8 * 65535)); put('road', road < 0); put('water', water & (wet > .5)); put('bed_shallow', water & (wet <= .5)); put('swamp', water & (sw > .4) & (wet < .5))
+    C = np.where(crop > 0, crop, C); put('yard', yard | (on_lot & (zid > 0))); put('verge', (road < 4.4) & (rural > 0) & ~farm & (m['dust'] < .5)); put('swamp', (sw > .3) & ~water); put('town', on_lot & (zid == 0)); put('bare', (road < .8) & (road > -.1) | (rail_d < 4) | (pdist < .7) | (W[6] > .8 * 65535)); put('road', (road < 0) | (wall < .45)); put('water', water & (wet > .5)); put('bed_shallow', water & (wet <= .5)); put('swamp', water & (sw > .4) & (wet < .5))
     s = W.sum(0, dtype=np.float32); out = np.stack([np.floor(w * (255. / s)).astype(np.uint8) for w in W]); top = W.argmax(0); rest = 255 - out.sum(0, dtype=np.int32); np.put_along_axis(out, top[None], (np.take_along_axis(out, top[None], 0) + rest[None]).astype(np.uint8), 0)
     return out, C, dict(oak=oak, pine=pine, rip=rip, grove=grove, rocky=rocky, mesa=half(mesa), yard=half(yard))
 
-def make(H, net, rail, rv, L, pad_d, pad_i, road, ditch, rail_d, paths, bridges, m, extra, log):
+def near_walls(walls):
+    """Metres from the nearest house, 0 inside; 9 where there is none."""
+    n = geo.N; W = np.full((n, n), 9., np.float16)
+    for x, z, yaw, w, d in walls:
+        r = np.hypot(w, d) / 2 + 3; i0, i1, j0, j1 = (int(np.clip(v, 0, n)) for v in (z - r + geo.HALF, z + r + geo.HALF + 1, x - r + geo.HALF, x + r + geo.HALF + 1)); Z, X = np.mgrid[i0:i1, j0:j1].astype(float) - geo.HALF; a = np.radians(yaw); north, east = -(Z - z), X - x
+        u = np.abs(north * np.cos(a) + east * np.sin(a)) - d / 2; v = np.abs(-north * np.sin(a) + east * np.cos(a)) - w / 2; W[i0:i1, j0:j1] = np.minimum(W[i0:i1, j0:j1], np.hypot(np.maximum(u, 0), np.maximum(v, 0)))
+    return W
+
+def make(H, net, rail, rv, L, walls, feet, pad_d, pad_i, road, ditch, rail_d, paths, bridges, m, extra, log):
     """road: metres outside the carriageway and pavement. ditch: depth of the ditch of the nearest road."""
     n = geo.N; half = lambda a: np.minimum(a, 6e4).astype(np.float16)                                       # half precision: 25 million samples times forty masks
     one = lambda w, s, **k: half(num.fbm(n, 1., geo.HALF, w, s, **k)); gz, gx = np.gradient(H); slope = np.hypot(gx, gz).astype(np.float32); del gx, gz; soft = half(gaussian_filter(slope, 3)); slope = half(slope); road, ditch, rail_d, pad_d = map(half, (road, ditch, rail_d, pad_d))
@@ -79,7 +87,7 @@ def make(H, net, rail, rv, L, pad_d, pad_i, road, ditch, rail_d, paths, bridges,
         if l.get('swamp'): sw[s] = np.maximum(sw[s], ss(38, 0, e))
     shore = np.minimum(np.maximum(RD - RT[1], -20) + (RD > 1e8) * 1e3, lk); shore = half(shore); wet = half(np.maximum(lev - H, -99)); lev = half(lev); del lk; water = (wet > .02) & (shore < 6 + 30 * (sw > 0)); 
     td = np.full((n, n), 1e9, np.float32); [num.stamp(td, np.zeros((0, n, n), np.float32), e['pts'][:, :2].astype(np.float32), np.zeros((len(e['pts']), 0), np.float32), geo.HALF, 1., 75) for e in net.edges if e.get('town')]; town = td < 47 + 26 * one(48, 208, octaves=4); del td
-    pdist = np.full((n, n), 1e9, np.float32); [num.stamp(pdist, np.zeros((0, n, n), np.float32), p['pts'][:, :2].astype(np.float32), np.zeros((len(p['pts']), 0), np.float32), geo.HALF, 1., 5) for p in paths]
+    pdist = np.full((n, n), 1e9, np.float32); [num.stamp(pdist, np.zeros((0, n, n), np.float32), p['pts'][:, :2].astype(np.float32), np.zeros((len(p['pts']), 0), np.float32), geo.HALF, 1., 5) for p in paths + [dict(pts=q) for q in feet]]; wall = near_walls(walls)
     on_lot = pad_d < .5; taken = (road < 5) | (rail_d < 7) | (shore < 9) | (pad_d < 6) | town | (np.hypot(X - 1565, Z + 1612) < 95) 
     for x, z, r, h in geo.CHAT_PILES + geo.MESAS: taken |= np.hypot(X - x, Z - z) < r * 1.4
     F = fields(H, soft, taken, m, log); crop = np.zeros((n, n), np.uint8); Fence = fences(F, H, ((road < 3.2) | (rail_d < 6) | (shore < 4) | (pad_d < 1.5) | town | (soft > .4)).astype(np.float32))
@@ -87,7 +95,7 @@ def make(H, net, rail, rv, L, pad_d, pad_i, road, ditch, rail_d, paths, bridges,
     crop[(road < 4.5) | (rail_d < 7) | (shore < 7) | (pad_d < 4) | (soft > .22)] = 0; base = crop & 63; log('paint')
     n1, n2, n3 = one(90, 201, octaves=5), one(26, 202, octaves=4), one(230, 203, octaves=4)
     del RD, RT, taken; dune = half(terrain.upsample(extra['dune'], n)); lz = np.array([0] + [dict(residential=1, mansion=2, shack=3, farm=4).get(l['zone'], 0) for l in L.lots], np.uint8); zone = np.where(on_lot, lz[pad_i], 0).astype(np.uint8)
-    out = np.empty((len(LAYERS), n, n), np.uint8); C = np.empty((n, n), np.uint8); plants = {k: np.empty((n, n), np.float16) for k in ('oak', 'pine', 'rip', 'grove', 'rocky', 'mesa', 'yard')}; full = dict(X=X, Z=Z, base=base, crop=crop, slope=slope, road=road, ditch=ditch, rail_d=rail_d, pad_d=pad_d, on_lot=on_lot, zid=zone, water=water, wet=wet, shore=shore, colr=colr, sw=sw, town=town, pdist=pdist, n1=n1, n2=n2, n3=n3, dune=dune)
+    out = np.empty((len(LAYERS), n, n), np.uint8); C = np.empty((n, n), np.uint8); plants = {k: np.empty((n, n), np.float16) for k in ('oak', 'pine', 'rip', 'grove', 'rocky', 'mesa', 'yard')}; full = dict(wall=wall, X=X, Z=Z, base=base, crop=crop, slope=slope, road=road, ditch=ditch, rail_d=rail_d, pad_d=pad_d, on_lot=on_lot, zid=zone, water=water, wet=wet, shore=shore, colr=colr, sw=sw, town=town, pdist=pdist, n1=n1, n2=n2, n3=n3, dune=dune)
     for r0 in range(0, n, 400):                                           # in strips, or the masks alone would fill 5 GB
         t = np.s_[r0:min(n, r0 + 400)]; w, k, p = ground_strip({q: v[t] for q, v in full.items()}, {q: v[t] for q, v in m.items()}); out[:, t] = w; C[t] = k
         for q in plants: plants[q][t] = p[q]

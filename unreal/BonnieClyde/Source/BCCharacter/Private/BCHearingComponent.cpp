@@ -32,7 +32,7 @@ namespace
 	{
 		static const TMap<FName, float> Table = {
 			{ TEXT("revolver"), 155.f }, { TEXT("colt45"), 156.f }, { TEXT("shotgun"), 157.f }, { TEXT("sawed_off"), 162.f },
-			{ TEXT("rifle"), 161.f }, { TEXT("bar"), 162.f }, { TEXT("thompson"), 157.f }
+			{ TEXT("rifle"), 161.f }, { TEXT("bar"), 162.f }, { TEXT("thompson"), 157.f }, { TEXT("lever_rifle"), 160.f }
 		};
 		// Knives, fists and bottles make no bang.
 		return Table.FindRef(Weapon);

@@ -402,7 +402,22 @@ bool ABCFoliageManager::BuildOne(FSquare& Square)
 	{
 		return false;
 	}
-	const FBatch Batch = Square.Pending.Pop();
+	// A piece at a time: a component with thousands of trees would take longer than the budget that is asked only between two components.
+	constexpr int32 MostInOne = 400;
+	FBatch& Waiting = Square.Pending.Last();
+	FBatch Batch;
+	Batch.Mesh = Waiting.Mesh;
+	Batch.Species = Waiting.Species;
+	const int32 Kept = FMath::Max(0, Waiting.Plants.Num() - MostInOne);
+	Batch.Plants.Append(Waiting.Plants.GetData() + Kept, Waiting.Plants.Num() - Kept);
+	if (Kept > 0)
+	{
+		Waiting.Plants.SetNum(Kept);
+	}
+	else
+	{
+		Square.Pending.Pop();
+	}
 	const FBCPlantSpecies& Species = Data->Species[Batch.Species];
 	UInstancedStaticMeshComponent* Component = NewInstances(Batch.Mesh);
 	Component->SetWorldPositionOffsetDisableDistance(FMath::RoundToInt32(CVarWindDistance.GetValueOnGameThread() * 100.f));
@@ -512,7 +527,8 @@ void ABCFoliageManager::UpdatePlants(const TArray<FVector>& Cameras)
 
 	// Trees: nearest squares first, with a larger share of the frame, because this only happens after loading.
 	const double FarSize = static_cast<double>(Data->TileSize) * FarTiles;
-	while (HasTime(Budget * 4.0))
+	const double Share = GetGameTimeSinceCreation() < 10.f ? 4.0 : 1.5;
+	while (HasTime(Budget * Share))
 	{
 		FSquare* Next = nullptr;
 		double Best = TNumericLimits<double>::Max();

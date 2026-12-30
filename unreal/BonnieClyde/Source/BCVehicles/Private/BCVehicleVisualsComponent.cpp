@@ -851,7 +851,7 @@ void UBCVehicleVisualsComponent::TickEffects(float DeltaSeconds, float Distance)
 
 	const FVector Bay = Pose.TransformPosition(Spec.Engine3D);
 	const bool bEngine = Shown.Has(BCVehicleFlag::Engine);
-	if (bEngine || Shown.Has(BCVehicleFlag::Cranking))
+	if (!Spec.bHorse && (bEngine || Shown.Has(BCVehicleFlag::Cranking)))
 	{
 		const float Load = FMath::Abs(Vehicle->GetShownThrottle());
 		const float Worn = 1.f - Shown.Engine / 255.f;

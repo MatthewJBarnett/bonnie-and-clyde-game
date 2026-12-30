@@ -20,16 +20,22 @@ namespace
 	{
 		const FBCFingers Pistol{ { 26.f, 40.f, 60.f, 62.f, 62.f } };
 		const FBCFingers StockWrist{ { 34.f, 36.f, 52.f, 54.f, 54.f } };
+		// The receiver of the automatic rifle stands high above the wrist, so the thumb lies along its side instead of over it.
+		const FBCFingers WristSide{ { 20.f, 36.f, 54.f, 56.f, 56.f } };
 		const FBCFingers Fist{ { 40.f, 62.f, 62.f, 62.f, 60.f } };
 		TMap<FName, FBCGrip> Out;
 		Out.Add(TEXT("revolver"), MakeGrip(FVector(0.6, 0.0, 0.0), 6.f, 0.f, FVector(1.5, -2.5, -2.5), Pistol));
 		Out.Add(TEXT("colt45"), MakeGrip(FVector(0.7, 0.0, -0.4), 6.f, 0.f, FVector(1.5, -2.5, -2.5), Pistol));
-		Out.Add(TEXT("sawed_off"), MakeGrip(FVector(-0.5, 0.0, 1.0), 22.f, 0.f, FVector(21.0, 0.0, 0.4), StockWrist));
-		Out.Add(TEXT("shotgun"), MakeGrip(FVector(-1.5, 0.0, 1.0), 28.f, 32.f, FVector(40.0, 0.0, 0.5), StockWrist));
-		Out.Add(TEXT("rifle"), MakeGrip(FVector(3.0, 0.0, 1.0), 28.f, 31.f, FVector(29.0, 0.0, 1.0), StockWrist));
-		Out.Add(TEXT("lever_rifle"), MakeGrip(FVector(-2.0, 0.0, 1.0), 26.f, 27.f, FVector(30.0, 0.0, 1.0), StockWrist));
-		Out.Add(TEXT("bar"), MakeGrip(FVector(0.8, 0.0, 1.0), 14.f, 35.f, FVector(32.0, 0.0, 0.6), Pistol));
-		Out.Add(TEXT("thompson"), MakeGrip(FVector(0.4, 0.0, 0.3), 14.f, 35.f, FVector(26.0, 0.0, 0.5), Pistol));
+		Out.Add(TEXT("sawed_off"), MakeGrip(FVector(-0.5, 0.0, 1.0), 22.f, 0.f, FVector(23.2, 0.0, 0.4), StockWrist));
+		Out.Add(TEXT("shotgun"), MakeGrip(FVector(-1.5, 0.0, 1.0), 28.f, 32.4f, FVector(43.2, 0.0, -0.2), StockWrist));
+		Out.Add(TEXT("rifle"), MakeGrip(FVector(3.0, 0.0, 1.0), 28.f, 31.2f, FVector(29.5, 0.0, 0.0), StockWrist));
+		Out.Add(TEXT("lever_rifle"), MakeGrip(FVector(-2.0, 0.0, 1.0), 26.f, 26.7f, FVector(30.0, 0.0, 1.0), StockWrist));
+		Out.Add(TEXT("bar"), MakeGrip(FVector(1.2, 0.0, -0.5), 28.f, 35.8f, FVector(32.6, 0.0, 1.6), WristSide));
+		Out.Add(TEXT("thompson"), MakeGrip(FVector(0.4, 0.0, 0.3), 14.f, 35.7f, FVector(26.8, 0.0, 1.0), Pistol));
+		// The pump is wood from 34 to 52 cm: its rear half, not its middle.
+		Out[FName(TEXT("shotgun"))].ForeBack = 6.5f;
+		Out[FName(TEXT("bar"))].ForeBack = 2.5f;
+		Out[FName(TEXT("thompson"))].bFrontGrip = true;
 		Out.Add(TEXT("knife"), MakeGrip(FVector::ZeroVector, 70.f, 0.f, FVector::ZeroVector, Fist));
 		Out.Add(TEXT("bat"), MakeGrip(FVector::ZeroVector, 78.f, 0.f, FVector::ZeroVector, Fist));
 		return Out;

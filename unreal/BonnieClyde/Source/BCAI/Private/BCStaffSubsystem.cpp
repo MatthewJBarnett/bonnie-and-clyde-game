@@ -42,7 +42,7 @@ namespace
 		{TEXT("loader"), TEXT("worker"), nullptr, EBCAIRole::Clerk, 2},
 		{TEXT("office"), TEXT("man_town"), nullptr, EBCAIRole::Clerk, 1},
 		{TEXT("guard"), TEXT("guard"), TEXT("shotgun"), EBCAIRole::Guard, 2},
-		{TEXT("prison_guard"), TEXT("guard"), TEXT("rifle"), EBCAIRole::Guard, 3},
+		{TEXT("prison_guard"), TEXT("guard"), TEXT("lever_rifle"), EBCAIRole::Guard, 3},
 		{TEXT("desk_sergeant"), TEXT("police"), TEXT("revolver"), EBCAIRole::Police, 1},
 		{TEXT("police"), TEXT("police"), TEXT("revolver"), EBCAIRole::Police, 2}};
 

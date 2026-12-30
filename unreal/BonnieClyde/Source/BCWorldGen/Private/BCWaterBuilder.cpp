@@ -65,7 +65,8 @@ namespace BCWaterBuild
 			{
 				if (Index - First > 3)
 				{
-					Out.Add(FIntPoint(First, Index - 1));
+					// One point beyond the edge, or a dry gap would show there.
+					Out.Add(FIntPoint(FMath::Max(0, First - 1), FMath::Min(Index, Points.Num() - 1)));
 				}
 				First = INDEX_NONE;
 			}

@@ -224,8 +224,8 @@ def _strip(ax, ay, bx, by, half):
 
 # The generator only knows shops and smithies, which gave Grapevine six tyre dealers on one street. A cotton town of 900 people has one of each. Kinds as in KINDS of
 # world_buildings_design.py.
-KIND_OF = dict(grapevine_main_street_004='drugstore', grapevine_main_street_005='barber', grapevine_main_street_006='blacksmith', grapevine_main_street_007='cafe', grapevine_main_street_009='office', grapevine_main_street_010='feed_store',
-               grapevine_main_street_011='drygoods', grapevine_main_street_014='hardware', grapevine_main_street_015='shop_closed', grapevine_dooley_street_001='blacksmith', grapevine_dooley_street_003='laundry')
+# Trades of single lots, where the generator's choice is wrong. The business blocks are dealt in tools/worldgen/towns.py (CORE).
+KIND_OF = {}
 
 
 def from_generator():

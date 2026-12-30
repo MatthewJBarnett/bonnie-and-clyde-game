@@ -11,6 +11,7 @@ import os
 
 import unreal
 
+from bc import emptying
 from bc import material_hlsl as hlsl
 
 ROOT = '/Game/Generated/Materials'
@@ -159,6 +160,10 @@ def _norm(s):
     return ''.join(ch for ch in str(s).lower() if ch.isalnum())
 
 
+# Everything a part of a person can be drawn as: on the body, in the crowd (bc/ai.py), and by itself, as a static mesh with Nanite.
+PEOPLE = ('SKELETAL_MESH', 'MORPH_TARGETS', 'CLOTHING', 'NANITE', 'INSTANCED_STATIC_MESHES', 'INSTANCED_SKINNED_MESH')
+
+
 class Graph:
     """Builds one material. Values are nodes or (node, 'output name')."""
 
@@ -166,7 +171,7 @@ class Graph:
         self.name = 'M_BC_' + name
         self.path = ROOT + '/' + self.name
         self.m = create(self.path, unreal.Material, unreal.MaterialFactoryNew())
-        MEL.delete_all_material_expressions(self.m)
+        emptying.material(self.m)
         self.count = 0
         self.params = {}
         self.person = False
@@ -368,7 +373,7 @@ class Graph:
 
 
 # ================================================================ pieces that several masters share
-def space(g, object_space=False, skinned=False):
+def space(g, object_space=False, skinned=False, from_actor=False):
     """Position and normal used to lay textures over an object. World space for things that stand still, object space for things that move."""
     world = g.one('TruncateLWC', g.node('WorldPosition', world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS))
     local = g.node('LocalPosition', included_offsets=unreal.PositionIncludedOffsets.EXCLUDE_OFFSETS,
@@ -381,7 +386,28 @@ def space(g, object_space=False, skinned=False):
     p = g.switch('ObjectSpace', local, world, object_space)
     n = g.switch('ObjectSpace', turned, normal, object_space)
     height = g.one('ComponentMask', local, r=False, g=False, b=True, a=False)
+    if from_actor:
+        # A door or a wing hangs far above its own origin. The origin of a car lies where its tyres touch the ground.
+        above = g.one('ComponentMask', from_owner(g), r=False, g=False, b=True, a=False)
+        height = g.math('Add', height, g.math('Multiply', g.math('Subtract', above, height), g.scalar('HeightFromActor', 0., 'Age')))
     return dict(P=p, DX=g.one('DDX', p), DY=g.one('DDY', p), ProjN=n, UpN=normal, LocalZ=height, WP=world)
+
+
+def from_owner(g):
+    """Centimetres from the origin of the actor that owns the part, along the axes of the world. Subtracted before the numbers are shortened."""
+    at = g.node('WorldPosition', world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS)
+    return g.one('TruncateLWC', g.math('Subtract', at, g.node('ActorPositionWS')))
+
+
+def corners(g):
+    """Lowest and highest corner of the mesh in its own space."""
+    box = g.node('ObjectLocalBounds')
+    names = [str(n) for n in MEL.get_material_expression_output_names(box)]
+    low, high = (next((n for n in names if word in n.lower()), None) for word in ('min', 'max'))
+    if low is None or high is None:
+        unreal.log_warning(f'{g.name}: bounds have the outputs {names}; panes go without dirty edges')
+        return g.constant((0, 0, 0)), g.constant((0, 0, 0))
+    return (box, low), (box, high)
 
 
 def weather(g, s, base, rough, metal, ao, normal, spec=None, trodden=None, **defaults):
@@ -465,7 +491,7 @@ def surface(name='Surface', masked=False, two_sided=False, skinned=False):
         settings.update(blend_mode=unreal.BlendMode.BLEND_MASKED, opacity_mask_clip_value=.4, dither_opacity_mask=True)
     g = Graph(name, **settings)
     uv = g.uv()
-    s = space(g, object_space=True, skinned=skinned)
+    s = space(g, object_space=True, skinned=skinned, from_actor=not skinned)
     bc = g.sample('BaseColor', 'White', 'color', uv)
     orm = g.sample('ORM', 'DefaultORM', 'masks', uv)
     n = detail_normal(g, scaled_normal(g, g.sample('Normal', 'FlatN', 'normal', uv)), uv)
@@ -479,7 +505,7 @@ def surface(name='Surface', masked=False, two_sided=False, skinned=False):
     off = g.constant((0, 0, 0))
     light = g.switch('Glows', glow(g, uv), off)
     slab = g.substrate('SlabBSDF', DiffuseAlbedo=w, F0=(w, 'OutF0'), Roughness=(w, 'OutRough'), Normal=(w, 'OutN'), EmissiveColor=light)
-    g.finish(slab, ao=(w, 'OutAO'), mask=(bc, 'A') if masked else None, usage=('SKELETAL_MESH', 'MORPH_TARGETS', 'CLOTHING') if skinned else ('NANITE', 'INSTANCED_STATIC_MESHES', 'SKELETAL_MESH', 'SPLINE_MESH', 'GEOMETRY_COLLECTIONS'))
+    g.finish(slab, ao=(w, 'OutAO'), mask=(bc, 'A') if masked else None, usage=PEOPLE if skinned else ('NANITE', 'INSTANCED_STATIC_MESHES', 'SKELETAL_MESH', 'SPLINE_MESH', 'GEOMETRY_COLLECTIONS'))
 
 
 def kit():
@@ -511,11 +537,18 @@ def layered(name, kind, weights, defaults, puddle):
     g = Graph(name, tangent_space_normal=False)
     s = space(g)
     pins = dict(P=s['P'], DX=s['DX'], DY=s['DY'], VN=s['ProjN'], Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Contrast=g.scalar('BlendContrast', 3., 'Layers'))
+    share = [weights(g, i) for i in range(len(defaults))]
+    road = None
+    if name == 'Layered':
+        uv = g.uv(None)  # metres, without any tiling
+        road = g.code('Road', UV=uv, UVX=g.one('DDX', uv), UVY=g.one('DDY', uv), P=s['P'], DX=s['DX'], DY=s['DY'], B=share[1], C=share[2], Place=g.scalar('RoadPlace', 0., 'Road'), Relief=g.scalar('RutDepth', .035, 'Road'), Masks1=pins['Masks1'])
+        share[1] = g.switch('Road', g.one('ComponentMask', road, r=True, g=False, b=False, a=False), share[1])
+        share[2] = g.switch('Road', (road, 'OutC'), share[2])
     for i, d in enumerate(defaults):
         group = 'Layer ' + d['name']
         prefix = d['name'] + ' '
         pins.update({f'C{i}': g.texture(prefix + 'BaseColor', 'White', 'color', group), f'N{i}': g.texture(prefix + 'Normal', 'FlatN', 'normal', group), f'O{i}': g.texture(prefix + 'ORM', 'DefaultORM', 'masks', group),
-                     f'Weight{i}In': weights(g, i), f'Tile{i}': g.vector(prefix + 'Tile', (d.get('size', 200.), d.get('stochastic', 1.), d.get('relief', 1.)), group)})
+                     f'Weight{i}In': share[i], f'Tile{i}': g.vector(prefix + 'Tile', (d.get('size', 200.), d.get('stochastic', 1.), d.get('relief', 1.)), group)})
         tint = g.vector(prefix + 'Tint', d.get('tint', (1, 1, 1)), group)
         pins[f'Tint{i}'] = g.switch('InstanceTint', instance_tint(g), tint) if name == 'Layered' else tint
     c = g.code(kind, **pins)
@@ -525,10 +558,18 @@ def layered(name, kind, weights, defaults, puddle):
     color_, bent = c, (c, 'OutN')
     # Layer B of a road is where the wheels run (its amount is above .5 on roads only): there snow and soil are driven off.
     trodden = g.one('Saturate', g.math('Multiply', g.math('Subtract', pins['Weight1In'], .5), 3.)) if name == 'Layered' else None
+    if road:
+        # What wheels have ground and polished is paler, closer and a little smoother than the rest.
+        rut = (road, 'OutRut')
+        worn = g.math('Multiply', c, g.math('Add', 1., g.math('Multiply', rut, .16)))
+        bent = g.switch('Road', g.one('Normalize', g.math('Add', bent, (road, 'OutN'))), bent)
+        color_ = g.switch('Road', worn, c)
+        rough = g.switch('Road', g.math('Multiply', rough, g.math('Subtract', 1., g.math('Multiply', rut, .1))), rough)
+        trodden = g.switch('Road', rut, trodden)
     if name == 'Layered':
         # Boxes of the building scripts have mathematically sharp edges, which is what makes them look like boxes.
-        e = g.code('BoxEdge', N=bent, VN=s['ProjN'], P=s['P'], DX=s['DX'], DY=s['DY'], Radius=g.scalar('EdgeRadius', .7, 'Box'), Wear=g.scalar('EdgeWear', .6, 'Box'), Masks1=pins['Masks1'], Color=c, Rough=rough, **box_space(g))
-        color_, bent, rough = g.switch('BoxEdges', e, c), g.switch('BoxEdges', (e, 'OutN'), bent), g.switch('BoxEdges', (e, 'OutRough'), rough)
+        e = g.code('BoxEdge', N=bent, VN=s['ProjN'], P=s['P'], DX=s['DX'], DY=s['DY'], Radius=g.scalar('EdgeRadius', .7, 'Box'), Wear=g.scalar('EdgeWear', .6, 'Box'), Masks1=pins['Masks1'], Color=color_, Rough=rough, **box_space(g))
+        color_, bent, rough = g.switch('BoxEdges', e, color_), g.switch('BoxEdges', (e, 'OutN'), bent), g.switch('BoxEdges', (e, 'OutRough'), rough)
     # The weather code works in tangent space. A normal in world space goes there and comes back.
     to_tangent = g.one('Transform', bent, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_TANGENT)
     w = weather(g, s, color_, rough, metal, ao, to_tangent, trodden=trodden, Grime=.05, Streaks=0., Dust=0., Macro=.8, Porous=.9, Puddle=puddle)
@@ -562,7 +603,7 @@ def landscape():
 def car_paint():
     g = Graph('CarPaint')
     uv = g.uv()
-    s = space(g, object_space=True)
+    s = space(g, object_space=True, from_actor=True)
     bc = g.sample('BaseColor', 'White', 'color', uv)
     orm = g.sample('ORM', 'DefaultORM', 'masks', uv)
     n = scaled_normal(g, g.sample('Normal', 'FlatN', 'normal', uv))
@@ -589,8 +630,11 @@ def glass():
     g = Graph('Glass', blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING, two_sided=True,
               screen_space_reflections=True, allow_front_layer_translucency=True, refraction_method=unreal.RefractionMode.RM_NONE)
     s = space(g, object_space=True)
-    k = g.code('Glass', P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'], Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Masks2=g.texture('Masks2', 'Masks2', 'masks', 'Shared'),
-               Dirt=g.math('Add', g.scalar('GlassDirt', .35, 'Glass'), g.data('Dirt')), Smears=g.scalar('Smears', .5, 'Glass'), Rain=g.world('Rain'), Wetness=g.world('Wetness'), Sheltered=g.data('Sheltered'), DustColor=g.world('DustColor'), Time=g.node('Time'))
+    low, high = corners(g)
+    forward = g.one('Transform', g.constant((1, 0, 0)), transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
+    ahead = g.math('DotProduct', from_owner(g), forward)
+    k = g.code('Glass', Low=low, High=high, Ahead=ahead, OnCar=g.scalar('OnCar', 0., 'Glass'), P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'], Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Masks2=g.texture('Masks2', 'Masks2', 'masks', 'Shared'),
+               Dirt=g.math('Add', g.scalar('GlassDirt', .12, 'Glass'), g.math('Multiply', g.data('Dirt'), .55)), Smears=g.scalar('Smears', .5, 'Glass'), Rain=g.world('Rain'), Wetness=g.world('Wetness'), Sheltered=g.data('Sheltered'), DustColor=g.world('DustColor'), Time=g.node('Time'))
     mfp = g.substrate('TransmittanceToMFP', TransmittanceColor=g.vector('GlassColor', (.93, .96, .94), 'Glass'), Thickness=g.scalar('Thickness', .4, 'Glass'), optional=('Thickness',))
     # Without a volume below the surface the engine ignores how far light gets, and glass is black.
     clear = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_SIMPLE_VOLUME), DiffuseAlbedo=g.constant((0, 0, 0)), F0=g.constant((.043, .043, .043)), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SSSMFP=(mfp, 'MFP'))
@@ -643,7 +687,7 @@ def cloth(name='Cloth', masked=False):
                Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Threads=g.scalar('Threads', 900., 'Cloth'), WeaveDepth=g.scalar('WeaveDepth', .7, 'Cloth'), Faded=g.scalar('Faded', .25, 'Cloth'), Fuzz=g.scalar('Fuzz', .35, 'Cloth'), Blood=g.data('Blood'), Distance=g.node('PixelDepth'))
     w = weather(g, s, k, (k, 'OutRough'), g.constant(0.), (k, 'OutAO'), (k, 'OutN'), Grime=.15, Streaks=0., Dust=.06, Splash=25., Porous=1., Macro=.2)
     slab = g.substrate('SlabBSDF', DiffuseAlbedo=w, F0=(w, 'OutF0'), Roughness=(w, 'OutRough'), Normal=(w, 'OutN'), FuzzAmount=(k, 'OutFuzz'), FuzzColor=g.math('Multiply', k, g.scalar('FuzzBrightness', 1.8, 'Cloth')), FuzzRoughness=g.scalar('FuzzRoughness', .55, 'Cloth'))
-    g.finish(slab, ao=(w, 'OutAO'), mask=(bc, 'A') if masked else None, usage=('SKELETAL_MESH', 'MORPH_TARGETS', 'CLOTHING', 'NANITE', 'INSTANCED_STATIC_MESHES'))
+    g.finish(slab, ao=(w, 'OutAO'), mask=(bc, 'A') if masked else None, usage=PEOPLE)
 
 
 def profile(name, albedo, distance, tint):
@@ -687,7 +731,7 @@ def skin():
     slab = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_DIFFUSION, subsurface_profile=p),
                        DiffuseAlbedo=k, F0=(k, 'OutF0'), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SecondRoughness=(k, 'OutRough2'), SecondRoughnessWeight=g.scalar('Oil', .28, 'Skin'),
                        SSSMFPScale=g.math('Multiply', (k, 'OutThin'), g.scalar('Translucence', 1., 'Skin')), FuzzAmount=(k, 'OutFuzz'), FuzzColor=g.math('Multiply', k, 1.1), FuzzRoughness=g.constant(.55))
-    g.finish(slab, ao=(k, 'OutAO'), usage=('SKELETAL_MESH', 'MORPH_TARGETS'))
+    g.finish(slab, ao=(k, 'OutAO'), usage=PEOPLE)
 
 
 def garment():
@@ -703,7 +747,7 @@ def garment():
                Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Threads=g.scalar('Threads', 900., 'Cloth'), WeaveDepth=g.scalar('WeaveDepth', .3, 'Cloth'), Fuzz=g.scalar('Fuzz', .3, 'Cloth'), Distance=g.node('PixelDepth'), **rest, RestUp=up,
                Dirt=g.data('Dirt'), Blood=g.data('Blood'), Wetness=g.data('Soaked'), DirtColor=g.world('DustColor'))
     slab = g.substrate('SlabBSDF', DiffuseAlbedo=k, F0=(k, 'OutF0'), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), FuzzAmount=(k, 'OutFuzz'), FuzzColor=g.math('Multiply', k, g.scalar('FuzzBrightness', 1.5, 'Cloth')), FuzzRoughness=g.scalar('FuzzRoughness', .55, 'Cloth'))
-    g.finish(slab, ao=(k, 'OutAO'), usage=('SKELETAL_MESH', 'MORPH_TARGETS', 'CLOTHING'))
+    g.finish(slab, ao=(k, 'OutAO'), usage=PEOPLE)
 
 
 def eye():
@@ -715,7 +759,7 @@ def eye():
                PupilScale=g.scalar('PupilScale', 1., 'Eye'), Limbus=g.scalar('Limbus', .12, 'Eye'), IrisTint=g.vector('IrisTint', (1, 1, 1), 'Eye'), ScleraTint=g.vector('ScleraTint', (.94, .89, .85), 'Eye'), LidShade=g.scalar('LidShade', .28, 'Eye'), TearLine=g.scalar('TearLine', .8, 'Eye'), TearAt=g.scalar('TearAt', .95, 'Eye'))
     slab = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_DIFFUSION, subsurface_profile=p),
                        DiffuseAlbedo=k, F0=(k, 'OutF0'), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SSSMFPScale=g.math('Subtract', 1., (k, 'OutIris')))
-    g.finish(slab, usage=('SKELETAL_MESH', 'MORPH_TARGETS'))
+    g.finish(slab, usage=PEOPLE)
 
 
 def hair_cards():
@@ -725,11 +769,11 @@ def hair_cards():
     orm = g.sample('ORM', 'DefaultORM', 'masks', uv)
     names = [str(x) for x in MEL.get_material_expression_output_names(bc)]
     k = g.code('Strand', Tex=(bc, 'RGBA') if 'RGBA' in names else g.append(bc, (bc, 'A')), Tint=g.vector('Tint'), UV=uv, UVX=g.one('DDX', uv), UVY=g.one('DDY', uv), Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'),
-               Strips=g.scalar('Strips', 1., 'Hair'), Hairs=g.scalar('Hairs', 7., 'Hair'), RootAt=g.scalar('RootAt', 1., 'Hair'), RootFade=g.scalar('RootFade', .12, 'Hair'), Density=g.scalar('Density', 1.15, 'Hair'))
+               Strips=g.scalar('Strips', 1., 'Hair'), Hairs=g.scalar('Hairs', 7., 'Hair'), RootAt=g.scalar('RootAt', 1., 'Hair'), RootFade=g.scalar('RootFade', .12, 'Hair'), Density=g.scalar('Density', 1.15, 'Hair'), Painted=g.scalar('Painted', 0., 'Hair'))
     base = g.math('Multiply', k, g.math('Add', .35, g.math('Multiply', (orm, 'R'), .65)))
     slab = g.substrate('HairBSDF', optional=('Backlit', 'Tangent'), BaseColor=base, Scatter=g.one('Saturate', g.math('Multiply', (k, 'OutScatter'), g.scalar('Scatter', .45, 'Hair'))), Specular=g.scalar('Shine', .5, 'Hair'),
                        Roughness=g.one('Saturate', g.math('Multiply', (k, 'OutRough'), g.math('Multiply', (orm, 'G'), g.scalar('RoughnessScale', .75)))), Backlit=g.scalar('Backlit', .8, 'Hair'), Tangent=g.vector('StrandDirection', (0, 1, 0), 'Hair'))
-    g.finish(slab, mask=(k, 'OutAlpha'), usage=('SKELETAL_MESH', 'MORPH_TARGETS', 'STATIC_MESH', 'HAIR_STRANDS'))
+    g.finish(slab, mask=(k, 'OutAlpha'), usage=PEOPLE + ('STATIC_MESH', 'HAIR_STRANDS'))
 
 
 def hair_strands():
@@ -917,6 +961,9 @@ def person(kind, path, textures, colour=None, files=(), cast=False, name='', **m
         fine = any(w in word for w in ('brow', 'lash', 'lip', 'moustache', 'stubble'))
         # Brows and lashes are single hairs already.
         scalars = dict(Strips=1. if cast or fine else 8., Hairs=1. if fine else 7., RootAt=1. if cast else 0., RootFade=0. if fine else .12, Density=1. if fine else 1.15)
+        if not cast and 'BaseColor' in textures:
+            # The hair of assets-src/characters has its single hairs, starts and ends in the picture. Cutting it into hairs once more left a third of them.
+            scalars.update(Strips=8., Hairs=1., RootFade=0., Density=1.25, Painted=1.)
     elif kind == 'cloth':
         scalars = dict(Fuzz=.05, FuzzRoughness=.4) if any(w in word for w in ('silk', 'tie', 'band', 'ribbon')) else dict(Fuzz=.5) if any(w in word for w in ('felt', 'wool', 'fur', 'coat', 'jacket')) else {}
     scalars.update(more)

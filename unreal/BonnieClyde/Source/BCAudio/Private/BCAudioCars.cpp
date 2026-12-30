@@ -32,7 +32,7 @@ namespace
 		if (Name == TEXT("ford_model_t") || Name == TEXT("ford_tt_truck")) { return TEXT("tee"); }
 		if (Name == TEXT("motorcycle")) { return TEXT("twin"); }
 		if (Name == TEXT("tractor")) { return TEXT("tractor"); }
-		if (Name == TEXT("ford_model_a") || Name == TEXT("wagon") || Name == TEXT("chevrolet_superior") || Name == TEXT("dodge_touring") || Name == TEXT("mack_ac")) { return TEXT("four"); }
+		if (Name == TEXT("ford_model_a") || Name == TEXT("chevrolet_superior") || Name == TEXT("dodge_touring") || Name == TEXT("mack_ac")) { return TEXT("four"); }
 		if (Name.StartsWith(TEXT("truck")) || Name == TEXT("bus") || Name == TEXT("bank_car")) { return TEXT("truck"); }
 		if (Name.StartsWith(TEXT("ford")) || Name == TEXT("lincoln_l_police") || Name == TEXT("cadillac_341")) { return TEXT("v8"); }
 		if (Name == TEXT("chevrolet_confederate") || Name == TEXT("plymouth") || Name == TEXT("essex_coach") || Name == TEXT("studebaker_commander")) { return TEXT("six"); }
@@ -343,7 +343,8 @@ void FBCAudioCars::UpdateCar(UBCAudioSubsystem& Audio, FCar& Car, bool bFull, fl
 	const float Muffle = bMine ? 5200.f : 0.f;
 
 	// ---- engine
-	const bool bOn = Now.bEngineOn && !Now.bWrecked;
+	// A farm wagon has a team and no engine.
+	const bool bOn = Now.bEngineOn && !Now.bWrecked && Now.Engine != TEXT("team");
 	if (Car.bKnown && bOn != Car.bOn)
 	{
 		if (bOn)

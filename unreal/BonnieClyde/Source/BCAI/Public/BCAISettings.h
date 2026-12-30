@@ -70,6 +70,8 @@ struct FBCTrafficModel
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") float WheelRadius = 36.f;
 	/** Half the length, width and height in cm. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") FVector HalfSize = FVector(200, 80, 85);
+	/** Middle of the underside of that box, from the vehicle's origin. Traffic steers and measures by the middle; a bus has its origin far in front of it. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") FVector Base = FVector::ZeroVector;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") FVector DriverSeat = FVector(-20, -38, 62);
 	/** Factory colours. The real vehicle gets the same one. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TArray<FColor> Paints;

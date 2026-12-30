@@ -1,0 +1,57 @@
+# Bank robberies: gameplan
+Draft for both leads. One to six players, any of the ten characters. A job should take 10 to 25 minutes, and no two should go the same way.
+
+Robberies happen in the one shared world: no separate level, no loading screen. The bank, its town, the police and the roads out are the same ones everybody is
+living in, so a player who is not on the job can drive past it, help, or cause trouble.
+
+## The shape of a job
+1. **Case it.** Walk in as a customer. Learn the guards, the safe, the busy hours, the back door and where the phone line runs. Everything learned is
+   marked on a plan all players share. Skipping this is allowed, and dangerous.
+2. **Set it up.** Pick from: steal a fast car and swap its plates, hide a second car outside town, cut the phone line, buy dynamite, bribe a policeman, find disguises.
+   Each one done makes one later problem smaller. No team can do them all in time, so they have to choose.
+3. **Go in**, one of three ways:
+   - **The front door.** Fast and frightening. The alarm goes quickly.
+   - **The con.** Pose as an examiner or a rich customer and get the manager alone. Slow, tense, best pay.
+   - **After dark.** Pick the lock and crack the safe. No hostages, but a night watchman and no manager to open anything.
+4. **Take the money.** Teller drawers are quick and small. The safe is slow and large: get the manager to open it, crack it, or blow it. Blowing it burns some
+   of the cash and wakes the town. The clock is the real enemy: staying for one more bag is the choice that makes the story.
+5. **Get away.** Police arrive in waves, then block roads. Lose them, switch to the hidden car, or cross the state line, where local police must stop.
+   Bags are carried by people: whoever goes down drops theirs.
+6. **Split it.** Shares, heat, sympathy and the next day's newspaper, all decided by how it was done. Hurting ordinary people costs sympathy, brings a harder
+   hunt, and is never rewarded.
+
+## Six jobs, fewer players
+| Job | What it is | Best at it |
+|---|---|---|
+| Driver | Keeps the car ready, places it, drives the escape | Clyde, Nelson |
+| Vault | Drawers and safe | Dillinger, St. Clair |
+| Crowd | Keeps customers calm and on the floor | Kelly, Floyd |
+| Door | Holds off the first police | Buck, Nelson, Kelly |
+| Lookout | Rooftop or street: calls out police, tends the wounded | Blanche, Bonnie |
+| Fixer | Phone line, disguises, the manager, bribes | Bonnie, Ma Barker, St. Clair |
+
+Anyone can do any job; the characters above do it better. With fewer players, one person covers several jobs and the crowd, police and take get smaller.
+Solo is Bonnie and Clyde as today, with the partner given an order.
+
+## The eight banks, easiest first
+| Bank | What makes it different |
+|---|---|
+| Home Bank of Grapevine | The first job. One guard, an old safe, one road out |
+| Okabena State Bank | Tiny and far from help, but armed townspeople respond before the police |
+| Farmers Bank of Kansas, Great Bend | Farmers' savings: robbing it costs sympathy unless the mortgage papers burn too |
+| Kilgore Drillers Bank | Oil-town payday: huge cash one day a week, and the streets are full |
+| Miners State Bank, Joplin | The police station is two streets away. Quiet or very quick |
+| Arkansas Valley Bank, Fort Smith | Beside a state line: a short run if the bridge is still open |
+| Red River National, Shreveport | Time-locked vault. The con is the best way in |
+| First Republic Bank of Dallas | Six jobs, two floors, armed guards and the whole city force. The one everyone talks about |
+
+## What it needs
+- **Ours**: safe-cracking, lock-picking and hot-wiring (minigames); the shared plan, roles and bags across players (co-op); each character's bonuses (cast).
+- **Matthew's**: bank interiors (`interiors.get`), `economy.rob`, police and phone lines (`law`), hostages (`npc.robberyReact`), cars, and the mission runner.
+  The `side_robbery` missions are his row, so we need his agreement on who writes the co-op bank jobs.
+
+## Order of work
+1. Grapevine, front door only, two players, from walking in to losing the police.
+2. Casing and set-up choices, then the con and after dark.
+3. Six players and roles.
+4. The other seven banks.

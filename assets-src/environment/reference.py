@@ -10,7 +10,7 @@ OUT = os.path.join(ROOT, 'docs', 'unreal', 'reference'); TEX = os.path.join(ROOT
 TMP = os.path.join(ROOT, '.tmp', 'envref'); os.makedirs(OUT, exist_ok=True); os.makedirs(TMP, exist_ok=True)
 LM = 179.; FAST = '--fast' in sys.argv; R = random.Random(4); rad = math.radians
 # sun altitude, sun azimuth from the view direction (positive = right), EV100, aerosol
-SHOTS = {'noon': (62, 118, 14.3, 1.2), 'golden': (7, 11, 11.5, 1.8), 'night': (-20, 0, 3.6, 1.), 'dust': (38, 150, 13, 3.)}
+SHOTS = {'noon': (62, 118, 14.3, 1.2), 'golden': (7, 11, 11.5, 1.8), 'night': (-20, 0, 3.6, 1.), 'dust': (38, 150, 13.4, 3.)}
 
 def link(o): bpy.context.scene.collection.objects.link(o); return o
 def nodes(m): return m.node_tree.nodes, m.node_tree.links
@@ -195,7 +195,7 @@ def dust():
     f = np.stack([g[:-1, :-1], g[:-1, 1:], g[1:, 1:], g[1:, :-1]], -1).reshape(-1, 4); f = np.vstack([f, np.stack([g[:-1, -1], g[:-1, 0], g[1:, 0], g[1:, -1]], -1)])
     me = bpy.data.meshes.new('wall'); me.from_pydata(out.tolist(), [], f.tolist() + [g[0, ::-1].tolist(), g[-1].tolist()]); me.update(); o = link(bpy.data.objects.new('wall', me)); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
     m = bpy.data.materials.new('soil'); m.use_nodes = True; Nn, L = nodes(m); Nn.clear(); oo = Nn.new('ShaderNodeOutputMaterial'); v = Nn.new('ShaderNodeVolumePrincipled'); L.new(v.outputs[0], oo.inputs['Volume']); me.materials.append(m)
-    v.inputs['Color'].default_value = (.90, .74, .53, 1); v.inputs['Density'].default_value = .16; v.inputs['Anisotropy'].default_value = .35
+    v.inputs['Color'].default_value = (.84, .76, .655, 1); v.inputs['Density'].default_value = .16; v.inputs['Anisotropy'].default_value = .35
 
 def render(name):
     s = bpy.context.scene; alt, az, ev, aer = SHOTS[name]; s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = 24 if FAST else {'dust': 160, 'night': 220}.get(name, 128); c.use_adaptive_sampling = True; c.adaptive_threshold = .02

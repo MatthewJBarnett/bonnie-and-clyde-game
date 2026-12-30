@@ -372,6 +372,6 @@ New ground, lots, houses, names and brand placements: `Content/Data/World`, `bui
 - **The grey boxes in the street are parked cars, the grey pillars people**: `StandInCar` and `StandInMesh` of `BCAISettings`, a cube and a cylinder, used when `DA_Population` has no model. The step `ai` (after `vehicles` and `characters`) puts the real ones there. They do not come from the map.
 - **The pictures show `L_Grapevine`, which had no street furniture at all**: `populate` left it out for a list of lots. Done now.
 - [ ] **Slice engineer**: the slice paints walks and streets on its ground; the real ones are meshes with kerbs and slabs (`BCWorldBuilder.set_region`, `build_roads`). Until then `BC_Grapevine` is the better place for pictures of the street.
-- [ ] **Brands art**: 67 mailboxes and about 45 new shop names (`@ all` in `building_names.js`) are not drawn yet; `assets-src/brands` has to run once more.
+- [x] **Brands art**: the missing mailboxes and shop names are drawn (`SourceArt/brands/signs`), placements made again, nothing undrawn. The `@ all` names were reworded so that each says its trade.
 - [ ] **AI**: goods on the walk leave 0.9 m or more to pass. Watch whether people get stuck.
 - [ ] **Contributor 2**: `world_report.txt` now has a line "water, the plugin's own Absorption". Please send it with a picture of the river. `WATER=sheets ONLY=water Scripts/world.sh` shows the river without the plugin.

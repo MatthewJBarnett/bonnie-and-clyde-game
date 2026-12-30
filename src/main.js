@@ -12,7 +12,7 @@ const canvas=document.getElementById('game');
 const test=has('test');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:!test,powerPreference:'high-performance',preserveDrawingBuffer:test});
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(test?1:Math.min(devicePixelRatio,1.75));
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,4500);camera.position.set(-720,6,1215);camera.lookAt(-720,1.5,1195);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,4500);camera.position.set(-620,6,495);camera.lookAt(-620,1.5,475);
 const bus=createBus();
 const ctx={THREE,assets:createAssets(reportError),renderer,scene,camera,canvas,ui:document.getElementById('ui'),bus,entities:createEntities(bus),input:createInput(canvas),state:newState(),rng:rng(Date.now()>>>0),makeRng:rng,sys:{},content,
  quality:globalThis.__opts?.quality||params.get('quality')||(test?'low':'high'), // low|medium|high|ultra

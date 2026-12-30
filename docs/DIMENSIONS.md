@@ -4,6 +4,7 @@ Everything a GTA-style open world needs, applied to 1932-1934 America. *Italic* 
 original brief; they were added because players would expect them. Each heading has an owning agent.
 
 ## A. World
+One small, dense, connected map. See `docs/WORLD.md`.
 1. **Terrain and geography**: heightfield, farmland, river valleys, dust-bowl plains, pine woods, *quarries, oil fields*
 2. **Roads and water**: highways, dirt roads, bridges, rail lines, Red River, *fords, dead ends, shortcuts*
 3. **Towns and buildings**: period storefronts, shacks, mansions, *signage, alleys, rooftops, lit windows at night*
@@ -21,7 +22,7 @@ original brief; they were added because players would expect them. Each heading 
 ## C. Characters
 12. **Character models and animation**: the ten playable outlaws (Clyde, Bonnie, Buck, Blanche, John Dillinger, Pretty Boy Floyd, Baby Face Nelson, Machine Gun Kelly, Ma Barker, Stephanie St. Clair), plus townsfolk and lawmen, *outfits, blood, limps*
 13. **Player control and switching**: on foot, cover, melee, climbing, swimming, *distinct skills per character, partner AI for whoever you are not playing*
-14. **Pedestrian AI**: routines, panic, witnesses, *recognising you from newspapers, sympathy for outlaws, bystanders who help*
+14. **Residents**: *60 or more named people with homes, jobs, routines and memories; places that change after what you do*, and **pedestrian AI**: routines, panic, witnesses, *recognising you from newspapers, sympathy for outlaws, bystanders who help*
 15. **Gang and companions**: W.D. Jones, Buck, Blanche, Raymond Hamilton, Henry Methvin, *loyalty, wounds, orders*
 
 ## D. Action

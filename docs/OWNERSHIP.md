@@ -10,7 +10,7 @@ Status is one of: not started, in progress (name the branch), on main.
 |---|---|---|---|
 | Core, tools, contracts, integration | `src/core` `src/main.js` `tools` `src/data` | Matthew | on main |
 | Look of the world: render, world, towns, interiors, nature, environment | `src/systems/<id>` | Matthew | not on main yet |
-| People and vehicles: characters (everyone except the playable cast), player, vehicles, traffic, npc, physics | `src/systems/<id>` | Matthew | not on main yet |
+| People and vehicles: characters (everyone except the playable cast), player, vehicles, traffic, npc, life, physics | `src/systems/<id>` | Matthew | not on main yet |
 | Action: combat, law, economy, missions, encounters | `src/systems/<id>` | Matthew | not on main yet |
 | Presentation: audio, media, hud, profile | `src/systems/<id>` | Matthew | not on main yet |
 | **Co-op, up to six players** | `src/systems/multiplayer` `docs/systems/multiplayer.md` | Contributor 2 | two-player version on main; growing to six |
@@ -20,7 +20,7 @@ Status is one of: not started, in progress (name the branch), on main.
 | Main story | `src/content/missions/story_*.js` | Matthew | not on main yet |
 | Side missions: robbery, driving, bounty, people, gang, moonshine, dustbowl, law | `src/content/missions/side_<theme>.js` | Matthew | not on main yet |
 | Side missions: mystery, showbiz | `src/content/missions/side_mystery.js` `side_showbiz.js` | Contributor 2 | not started |
-| Encounters, collectibles, news, radio, items, dialogue_barks | `src/content/*` | Matthew | not on main yet |
+| Encounters, collectibles, news, radio, items, dialogue_barks, residents | `src/content/*` | Matthew | not on main yet |
 
 ## Avoiding double work
 1. Before starting, fetch and read this table and the open branches and pull requests. Work that is not pushed is invisible to the other side.
@@ -29,6 +29,7 @@ Status is one of: not started, in progress (name the branch), on main.
 4. To hand an area over, both leads agree, then the row changes. An untouched row is not free to take without asking.
 
 ## Agreed
+- The world is one small, dense map: `docs/WORLD.md`. Fifteen towns became one city and a few small towns.
 - Where the contributor 2 rows and the Matthew rows conflict, the contributor 2 claim wins.
 - The `cast` split below is accepted. The shared contract is "Playable cast" in `docs/ARCHITECTURE.md`; contributor 2 may correct it.
 

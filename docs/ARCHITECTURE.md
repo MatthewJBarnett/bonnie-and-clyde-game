@@ -1,5 +1,7 @@
 # Architecture and contracts
 
+**Read `docs/WORLD.md` too: the map is 3.2 x 3.2 km with one city and a few small towns, and density rules apply to every system.** Never hard-code coordinates or town names; read `src/data/locations.js`.
+
 Three.js r188 (WebGL2), plain ES modules, esbuild. Browser game, must load with no network access other than its own files.
 
 ## Rules for every contributor
@@ -45,6 +47,7 @@ Factions: player, gang, civilian, police, ranger, criminal, guard, animal.
 **nature [29]** vegetation, crops, props, destructibles. `spawnProp(type,pos,heading)->entity`, `ignite(pos,radius)`, `propTypes`.
 **combat [32]** `weapons` table (fists knife bat revolver colt45 sawed_off shotgun rifle bar thompson dynamite molotov tear_gas), `give(id,weapon,ammo)`, `equip(ped,weapon)`, `fire(ped,{origin,dir,weapon})`, `reload(ped)`, `melee(ped)`, `throwItem(ped,type,velocity)`, `explode(pos,{radius,damage,source})`, `bulletHole(hit)`, `current`, `ammo`.
 **npc [35]** `spawn({pos,preset,role,faction,behavior,weapon,name,health,essential})->entity` behaviours: idle wander guard sit work follow flee hostile cower surrender drive scripted; `setBehavior(ped,b,opts)`, `goTo(ped,pos,{run})->Promise`, `population:{density,setDensity(n)}`, `witnesses(pos,r)`, `robberyReact(ped)`, `gang:{recruit(id),dismiss(id),members,order(o)}`, `say(ped,text)` (speech bubble/subtitle).
+**life [36]** named residents and lasting consequences. Residents come from `src/content/residents/` (`{id,name,preset|look,home,work,routine:[{from,to,at,do}],relations,traits,barks,secrets}`). `resident(id)->{entity|null,data,opinion}`, `opinion(id,delta)`, `placeState(locationId)->{open,guarded,boarded,priceFactor,robbedTimes,burnt}`, `setPlaceState(id,patch)`, `knows(id,fact)`, `gossip(fact,pos)`, `hideWith(id)`. Mission spawns with `resident:'<id>'` reuse the living person instead of making a copy.
 **traffic [38]** ambient cars and trains. `setDensity(n)`, `trains:[...]`, `stopTrain(t)`, `spawnRoadblock(pos,dir)`.
 **law [40]** `heat` (0..5 stars, fractional), `crime(type,{pos,severity,witnesses,victim})`, `setHeat(n)`, `clearHeat()`, `evading`, `searchZone`, `jurisdiction`, `cutPhone(pos)`, `bribe(amount)`, `hunter` (Hamer campaign state), `spawnPolice(pos,n,{kind,vehicle})`, `arrest()`, `disabled` (missions may suppress).
 **environment [42]** `hour`, `day`, `dateString()`, `isNight`, `weather`, `setWeather(name,{instant,duration})` clear cloudy rain storm fog duststorm heat snow, `setTime(h)`, `skipTo(h)`, `gripMultiplier`, `visibility`.
@@ -88,7 +91,7 @@ region:enter{region} town:enter{town} weather{name} hour{hour} day{day} state:lo
 Each file in `src/content/<bucket>/` default-exports an object or array. `ctx.content.<bucket>` is the merged array. Files starting `_` are ignored.
 ### missions
 ```js
-{ id:'sm_run_01', title, kind:'story'|'side', chapter?, theme?, giver:{name,preset,location}, // location id; story missions may use giver:null + auto:true to chain
+{ id:'sm_run_01', title, kind:'story'|'side', chapter?, theme?, giver:{name,preset,location,resident?}, // location id; story missions may use giver:null + auto:true to chain
   requires:{missions:[],flags:{},heatMax?,afterDay?,active?:'clyde'|'bonnie'}, blurb, date?, // date: story card text
   setup?:{hour?,weather?,heat?,character?,weapons?:{id:ammo},teleport?:location,companions?:['wd_jones']},
   stages:[ ...stage ], rewards:{money,sympathy,fame,items:{},unlock:{safehouses,weapons,vehicles,flags}},

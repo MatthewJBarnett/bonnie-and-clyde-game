@@ -1,0 +1,6016 @@
+[
+ {
+  "mask": "vehicles/ambulance_mask.png",
+  "size": [
+   1.875,
+   5.684,
+   2.05
+  ],
+  "tags": [
+   "ambulance",
+   "service",
+   "car"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.4,
+    2.66,
+    0.36
+   ],
+   "seat_0": [
+    0.32,
+    0.08,
+    0.92
+   ],
+   "seat_1": [
+    -0.32,
+    0.08,
+    0.92
+   ],
+   "stretcher": [
+    0.26,
+    1.5,
+    0.92
+   ],
+   "seat_2": [
+    -0.46,
+    1.6,
+    0.99
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_fr": [
+    -0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_rl": [
+    0.73,
+    1.62,
+    0.39
+   ],
+   "wheel_rr": [
+    -0.73,
+    1.62,
+    0.39
+   ]
+  },
+  "dirt": "vehicles/ambulance_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ambulance",
+  "name": "ambulance_far1",
+  "file": "vehicles/ambulance_far1.glb",
+  "tris": 59998,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "mask": "vehicles/ambulance_mask.png",
+  "size": [
+   1.875,
+   5.684,
+   2.05
+  ],
+  "tags": [
+   "ambulance",
+   "service",
+   "car"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.4,
+    2.66,
+    0.36
+   ],
+   "seat_0": [
+    0.32,
+    0.08,
+    0.92
+   ],
+   "seat_1": [
+    -0.32,
+    0.08,
+    0.92
+   ],
+   "stretcher": [
+    0.26,
+    1.5,
+    0.92
+   ],
+   "seat_2": [
+    -0.46,
+    1.6,
+    0.99
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_fr": [
+    -0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_rl": [
+    0.73,
+    1.62,
+    0.39
+   ],
+   "wheel_rr": [
+    -0.73,
+    1.62,
+    0.39
+   ]
+  },
+  "dirt": "vehicles/ambulance_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ambulance",
+  "name": "ambulance_far2",
+  "file": "vehicles/ambulance_far2.glb",
+  "tris": 17998,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "mask": "vehicles/ambulance_mask.png",
+  "size": [
+   1.875,
+   5.684,
+   2.05
+  ],
+  "tags": [
+   "ambulance",
+   "service",
+   "car"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.4,
+    2.66,
+    0.36
+   ],
+   "seat_0": [
+    0.32,
+    0.08,
+    0.92
+   ],
+   "seat_1": [
+    -0.32,
+    0.08,
+    0.92
+   ],
+   "stretcher": [
+    0.26,
+    1.5,
+    0.92
+   ],
+   "seat_2": [
+    -0.46,
+    1.6,
+    0.99
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_fr": [
+    -0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_rl": [
+    0.73,
+    1.62,
+    0.39
+   ],
+   "wheel_rr": [
+    -0.73,
+    1.62,
+    0.39
+   ]
+  },
+  "dirt": "vehicles/ambulance_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ambulance",
+  "name": "ambulance_far3",
+  "file": "vehicles/ambulance_far3.glb",
+  "tris": 5432,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "mask": "vehicles/ambulance_mask.png",
+  "size": [
+   1.875,
+   5.684,
+   2.05
+  ],
+  "tags": [
+   "ambulance",
+   "service",
+   "car"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.4,
+    2.66,
+    0.36
+   ],
+   "seat_0": [
+    0.32,
+    0.08,
+    0.92
+   ],
+   "seat_1": [
+    -0.32,
+    0.08,
+    0.92
+   ],
+   "stretcher": [
+    0.26,
+    1.5,
+    0.92
+   ],
+   "seat_2": [
+    -0.46,
+    1.6,
+    0.99
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_fr": [
+    -0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_rl": [
+    0.73,
+    1.62,
+    0.39
+   ],
+   "wheel_rr": [
+    -0.73,
+    1.62,
+    0.39
+   ]
+  },
+  "dirt": "vehicles/ambulance_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ambulance",
+  "name": "ambulance_lite",
+  "file": "vehicles/ambulance_lite.glb",
+  "tris": 327716,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "UCX_body_04",
+   "UCX_body_05",
+   "UCX_body_06",
+   "body",
+   "door_fl",
+   "door_fr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rl",
+   "glass_rr",
+   "glass_trunk_l",
+   "glass_trunk_r",
+   "hood",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk_l",
+   "trunk_r",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "mask": "vehicles/bank_car_mask.png",
+  "size": [
+   1.944,
+   5.167,
+   2.23
+  ],
+  "tags": [
+   "truck",
+   "bank",
+   "armoured"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.37,
+    0.44
+   ],
+   "seat_0": [
+    0.3,
+    -0.1,
+    1.02
+   ],
+   "seat_1": [
+    -0.3,
+    -0.1,
+    1.02
+   ],
+   "seat_2": [
+    0.72,
+    1.3,
+    0.95
+   ],
+   "seat_3": [
+    -0.72,
+    1.3,
+    0.95
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/bank_car_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py bank_car",
+  "name": "bank_car_far1",
+  "file": "vehicles/bank_car_far1.glb",
+  "tris": 59995,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "mask": "vehicles/bank_car_mask.png",
+  "size": [
+   1.944,
+   5.167,
+   2.23
+  ],
+  "tags": [
+   "truck",
+   "bank",
+   "armoured"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.37,
+    0.44
+   ],
+   "seat_0": [
+    0.3,
+    -0.1,
+    1.02
+   ],
+   "seat_1": [
+    -0.3,
+    -0.1,
+    1.02
+   ],
+   "seat_2": [
+    0.72,
+    1.3,
+    0.95
+   ],
+   "seat_3": [
+    -0.72,
+    1.3,
+    0.95
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/bank_car_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py bank_car",
+  "name": "bank_car_far2",
+  "file": "vehicles/bank_car_far2.glb",
+  "tris": 17993,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "mask": "vehicles/bank_car_mask.png",
+  "size": [
+   1.944,
+   5.167,
+   2.23
+  ],
+  "tags": [
+   "truck",
+   "bank",
+   "armoured"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.37,
+    0.44
+   ],
+   "seat_0": [
+    0.3,
+    -0.1,
+    1.02
+   ],
+   "seat_1": [
+    -0.3,
+    -0.1,
+    1.02
+   ],
+   "seat_2": [
+    0.72,
+    1.3,
+    0.95
+   ],
+   "seat_3": [
+    -0.72,
+    1.3,
+    0.95
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/bank_car_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py bank_car",
+  "name": "bank_car_far3",
+  "file": "vehicles/bank_car_far3.glb",
+  "tris": 5345,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "mask": "vehicles/bank_car_mask.png",
+  "size": [
+   1.944,
+   5.167,
+   2.23
+  ],
+  "tags": [
+   "truck",
+   "bank",
+   "armoured"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.37,
+    0.44
+   ],
+   "seat_0": [
+    0.3,
+    -0.1,
+    1.02
+   ],
+   "seat_1": [
+    -0.3,
+    -0.1,
+    1.02
+   ],
+   "seat_2": [
+    0.72,
+    1.3,
+    0.95
+   ],
+   "seat_3": [
+    -0.72,
+    1.3,
+    0.95
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/bank_car_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py bank_car",
+  "name": "bank_car_lite",
+  "file": "vehicles/bank_car_lite.glb",
+  "tris": 354810,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "UCX_body_04",
+   "UCX_body_05",
+   "UCX_body_06",
+   "body",
+   "door_fl",
+   "door_fr",
+   "glass_door_l",
+   "glass_door_r",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "hood",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.803,
+   4.732,
+   1.48
+  ],
+  "tags": [
+   "car",
+   "roadster",
+   "luxury",
+   "1931"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_buick_roadster_paint_MASK.jpg",
+  "default_paint": "#b9ab82",
+  "colors": [
+   "#cfc19a",
+   "#6d1d1c",
+   "#2c4a45",
+   "#b5a36c"
+  ],
+  "wheelbase": 3.15,
+  "track": 1.42,
+  "wheel_radius": 0.39,
+  "mask": "vehicles/textures/T_buick_roadster_paint_MASK.jpg",
+  "paint_color": "b9ab82",
+  "dirt": "vehicles/buick_roadster_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py buick_roadster",
+  "name": "buick_roadster_far1",
+  "file": "vehicles/buick_roadster_far1.glb",
+  "tris": 60153,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.803,
+   4.732,
+   1.48
+  ],
+  "tags": [
+   "car",
+   "roadster",
+   "luxury",
+   "1931"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_buick_roadster_paint_MASK.jpg",
+  "default_paint": "#b9ab82",
+  "colors": [
+   "#cfc19a",
+   "#6d1d1c",
+   "#2c4a45",
+   "#b5a36c"
+  ],
+  "wheelbase": 3.15,
+  "track": 1.42,
+  "wheel_radius": 0.39,
+  "mask": "vehicles/textures/T_buick_roadster_paint_MASK.jpg",
+  "paint_color": "b9ab82",
+  "dirt": "vehicles/buick_roadster_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py buick_roadster",
+  "name": "buick_roadster_far2",
+  "file": "vehicles/buick_roadster_far2.glb",
+  "tris": 18168,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.803,
+   4.732,
+   1.48
+  ],
+  "tags": [
+   "car",
+   "roadster",
+   "luxury",
+   "1931"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_buick_roadster_paint_MASK.jpg",
+  "default_paint": "#b9ab82",
+  "colors": [
+   "#cfc19a",
+   "#6d1d1c",
+   "#2c4a45",
+   "#b5a36c"
+  ],
+  "wheelbase": 3.15,
+  "track": 1.42,
+  "wheel_radius": 0.39,
+  "mask": "vehicles/textures/T_buick_roadster_paint_MASK.jpg",
+  "paint_color": "b9ab82",
+  "dirt": "vehicles/buick_roadster_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py buick_roadster",
+  "name": "buick_roadster_far3",
+  "file": "vehicles/buick_roadster_far3.glb",
+  "tris": 6631,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.803,
+   4.732,
+   1.48
+  ],
+  "tags": [
+   "car",
+   "roadster",
+   "luxury",
+   "1931"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_buick_roadster_paint_MASK.jpg",
+  "default_paint": "#b9ab82",
+  "colors": [
+   "#cfc19a",
+   "#6d1d1c",
+   "#2c4a45",
+   "#b5a36c"
+  ],
+  "wheelbase": 3.15,
+  "track": 1.42,
+  "wheel_radius": 0.39,
+  "mask": "vehicles/textures/T_buick_roadster_paint_MASK.jpg",
+  "paint_color": "b9ab82",
+  "dirt": "vehicles/buick_roadster_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py buick_roadster",
+  "name": "buick_roadster_lite",
+  "file": "vehicles/buick_roadster_lite.glb",
+  "tris": 389927,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "bumper_f",
+   "bumper_r",
+   "door_fl",
+   "door_fr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare_l",
+   "spare_r",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "mask": "vehicles/bus_mask.png",
+  "size": [
+   2.29,
+   8.129,
+   3.02
+  ],
+  "tags": [
+   "bus",
+   "passenger"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    4.32,
+    0.44
+   ],
+   "seat_0": [
+    0.32,
+    -0.04,
+    1.1
+   ],
+   "seat_1": [
+    -0.6,
+    0.95,
+    1.22
+   ],
+   "seat_2": [
+    0.6,
+    1.0,
+    1.24
+   ],
+   "seat_3": [
+    -0.6,
+    1.0,
+    1.24
+   ],
+   "seat_4": [
+    0.6,
+    1.66,
+    1.24
+   ],
+   "seat_5": [
+    -0.6,
+    1.66,
+    1.24
+   ],
+   "seat_6": [
+    0.6,
+    2.32,
+    1.24
+   ],
+   "seat_7": [
+    -0.6,
+    2.32,
+    1.24
+   ],
+   "seat_8": [
+    0.6,
+    2.98,
+    1.24
+   ],
+   "seat_9": [
+    -0.6,
+    2.98,
+    1.24
+   ],
+   "seat_10": [
+    0.6,
+    3.64,
+    1.24
+   ],
+   "seat_11": [
+    -0.6,
+    3.64,
+    1.24
+   ],
+   "seat_12": [
+    0.6,
+    4.3,
+    1.24
+   ],
+   "seat_13": [
+    -0.6,
+    4.3,
+    1.24
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.82,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.86,
+    3.55,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.82,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.86,
+    3.55,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/bus_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py bus",
+  "name": "bus_far1",
+  "file": "vehicles/bus_far1.glb",
+  "tris": 59998,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "mask": "vehicles/bus_mask.png",
+  "size": [
+   2.29,
+   8.129,
+   3.02
+  ],
+  "tags": [
+   "bus",
+   "passenger"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    4.32,
+    0.44
+   ],
+   "seat_0": [
+    0.32,
+    -0.04,
+    1.1
+   ],
+   "seat_1": [
+    -0.6,
+    0.95,
+    1.22
+   ],
+   "seat_2": [
+    0.6,
+    1.0,
+    1.24
+   ],
+   "seat_3": [
+    -0.6,
+    1.0,
+    1.24
+   ],
+   "seat_4": [
+    0.6,
+    1.66,
+    1.24
+   ],
+   "seat_5": [
+    -0.6,
+    1.66,
+    1.24
+   ],
+   "seat_6": [
+    0.6,
+    2.32,
+    1.24
+   ],
+   "seat_7": [
+    -0.6,
+    2.32,
+    1.24
+   ],
+   "seat_8": [
+    0.6,
+    2.98,
+    1.24
+   ],
+   "seat_9": [
+    -0.6,
+    2.98,
+    1.24
+   ],
+   "seat_10": [
+    0.6,
+    3.64,
+    1.24
+   ],
+   "seat_11": [
+    -0.6,
+    3.64,
+    1.24
+   ],
+   "seat_12": [
+    0.6,
+    4.3,
+    1.24
+   ],
+   "seat_13": [
+    -0.6,
+    4.3,
+    1.24
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.82,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.86,
+    3.55,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.82,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.86,
+    3.55,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/bus_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py bus",
+  "name": "bus_far2",
+  "file": "vehicles/bus_far2.glb",
+  "tris": 17994,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "mask": "vehicles/bus_mask.png",
+  "size": [
+   2.29,
+   8.129,
+   3.02
+  ],
+  "tags": [
+   "bus",
+   "passenger"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    4.32,
+    0.44
+   ],
+   "seat_0": [
+    0.32,
+    -0.04,
+    1.1
+   ],
+   "seat_1": [
+    -0.6,
+    0.95,
+    1.22
+   ],
+   "seat_2": [
+    0.6,
+    1.0,
+    1.24
+   ],
+   "seat_3": [
+    -0.6,
+    1.0,
+    1.24
+   ],
+   "seat_4": [
+    0.6,
+    1.66,
+    1.24
+   ],
+   "seat_5": [
+    -0.6,
+    1.66,
+    1.24
+   ],
+   "seat_6": [
+    0.6,
+    2.32,
+    1.24
+   ],
+   "seat_7": [
+    -0.6,
+    2.32,
+    1.24
+   ],
+   "seat_8": [
+    0.6,
+    2.98,
+    1.24
+   ],
+   "seat_9": [
+    -0.6,
+    2.98,
+    1.24
+   ],
+   "seat_10": [
+    0.6,
+    3.64,
+    1.24
+   ],
+   "seat_11": [
+    -0.6,
+    3.64,
+    1.24
+   ],
+   "seat_12": [
+    0.6,
+    4.3,
+    1.24
+   ],
+   "seat_13": [
+    -0.6,
+    4.3,
+    1.24
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.82,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.86,
+    3.55,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.82,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.86,
+    3.55,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/bus_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py bus",
+  "name": "bus_far3",
+  "file": "vehicles/bus_far3.glb",
+  "tris": 5693,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "mask": "vehicles/bus_mask.png",
+  "size": [
+   2.29,
+   8.129,
+   3.02
+  ],
+  "tags": [
+   "bus",
+   "passenger"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    4.32,
+    0.44
+   ],
+   "seat_0": [
+    0.32,
+    -0.04,
+    1.1
+   ],
+   "seat_1": [
+    -0.6,
+    0.95,
+    1.22
+   ],
+   "seat_2": [
+    0.6,
+    1.0,
+    1.24
+   ],
+   "seat_3": [
+    -0.6,
+    1.0,
+    1.24
+   ],
+   "seat_4": [
+    0.6,
+    1.66,
+    1.24
+   ],
+   "seat_5": [
+    -0.6,
+    1.66,
+    1.24
+   ],
+   "seat_6": [
+    0.6,
+    2.32,
+    1.24
+   ],
+   "seat_7": [
+    -0.6,
+    2.32,
+    1.24
+   ],
+   "seat_8": [
+    0.6,
+    2.98,
+    1.24
+   ],
+   "seat_9": [
+    -0.6,
+    2.98,
+    1.24
+   ],
+   "seat_10": [
+    0.6,
+    3.64,
+    1.24
+   ],
+   "seat_11": [
+    -0.6,
+    3.64,
+    1.24
+   ],
+   "seat_12": [
+    0.6,
+    4.3,
+    1.24
+   ],
+   "seat_13": [
+    -0.6,
+    4.3,
+    1.24
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.82,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.86,
+    3.55,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.82,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.86,
+    3.55,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/bus_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py bus",
+  "name": "bus_lite",
+  "file": "vehicles/bus_lite.glb",
+  "tris": 349806,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "UCX_body_04",
+   "UCX_body_05",
+   "UCX_body_06",
+   "body",
+   "door_fl",
+   "door_fr",
+   "glass_door_l",
+   "glass_door_r",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.707,
+   4.342,
+   1.723
+  ],
+  "tags": [
+   "car",
+   "sedan",
+   "1932",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_chevrolet_confederate_paint_MASK.jpg",
+  "default_paint": "#5e4c33",
+  "colors": [
+   "#6e5a3f",
+   "#2b3f56",
+   "#3f2520",
+   "#55604a"
+  ],
+  "wheelbase": 2.769,
+  "track": 1.42,
+  "wheel_radius": 0.362,
+  "mask": "vehicles/textures/T_chevrolet_confederate_paint_MASK.jpg",
+  "paint_color": "5e4c33",
+  "dirt": "vehicles/chevrolet_confederate_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py chevrolet_confederate",
+  "name": "chevrolet_confederate_far1",
+  "file": "vehicles/chevrolet_confederate_far1.glb",
+  "tris": 60127,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.707,
+   4.342,
+   1.723
+  ],
+  "tags": [
+   "car",
+   "sedan",
+   "1932",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_chevrolet_confederate_paint_MASK.jpg",
+  "default_paint": "#5e4c33",
+  "colors": [
+   "#6e5a3f",
+   "#2b3f56",
+   "#3f2520",
+   "#55604a"
+  ],
+  "wheelbase": 2.769,
+  "track": 1.42,
+  "wheel_radius": 0.362,
+  "mask": "vehicles/textures/T_chevrolet_confederate_paint_MASK.jpg",
+  "paint_color": "5e4c33",
+  "dirt": "vehicles/chevrolet_confederate_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py chevrolet_confederate",
+  "name": "chevrolet_confederate_far2",
+  "file": "vehicles/chevrolet_confederate_far2.glb",
+  "tris": 17995,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.707,
+   4.342,
+   1.723
+  ],
+  "tags": [
+   "car",
+   "sedan",
+   "1932",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_chevrolet_confederate_paint_MASK.jpg",
+  "default_paint": "#5e4c33",
+  "colors": [
+   "#6e5a3f",
+   "#2b3f56",
+   "#3f2520",
+   "#55604a"
+  ],
+  "wheelbase": 2.769,
+  "track": 1.42,
+  "wheel_radius": 0.362,
+  "mask": "vehicles/textures/T_chevrolet_confederate_paint_MASK.jpg",
+  "paint_color": "5e4c33",
+  "dirt": "vehicles/chevrolet_confederate_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py chevrolet_confederate",
+  "name": "chevrolet_confederate_far3",
+  "file": "vehicles/chevrolet_confederate_far3.glb",
+  "tris": 6448,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.707,
+   4.342,
+   1.723
+  ],
+  "tags": [
+   "car",
+   "sedan",
+   "1932",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_chevrolet_confederate_paint_MASK.jpg",
+  "default_paint": "#5e4c33",
+  "colors": [
+   "#6e5a3f",
+   "#2b3f56",
+   "#3f2520",
+   "#55604a"
+  ],
+  "wheelbase": 2.769,
+  "track": 1.42,
+  "wheel_radius": 0.362,
+  "mask": "vehicles/textures/T_chevrolet_confederate_paint_MASK.jpg",
+  "paint_color": "5e4c33",
+  "dirt": "vehicles/chevrolet_confederate_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py chevrolet_confederate",
+  "name": "chevrolet_confederate_lite",
+  "file": "vehicles/chevrolet_confederate_lite.glb",
+  "tris": 389905,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "bumper_f",
+   "bumper_r",
+   "door_fl",
+   "door_fr",
+   "door_rl",
+   "door_rr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_l",
+   "glass_l2_l",
+   "glass_l2_r",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.679,
+   3.84,
+   1.793
+  ],
+  "tags": [
+   "car",
+   "ford",
+   "sedan",
+   "1929",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_model_a_paint_MASK.jpg",
+  "default_paint": "#33402f",
+  "colors": [
+   "#33402f",
+   "#1c2338",
+   "#4b3b2b",
+   "#141414",
+   "#5d5a4c"
+  ],
+  "wheelbase": 2.629,
+  "track": 1.42,
+  "wheel_radius": 0.358,
+  "mask": "vehicles/textures/T_ford_model_a_paint_MASK.jpg",
+  "paint_color": "33402f",
+  "dirt": "vehicles/ford_model_a_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_model_a",
+  "name": "ford_model_a_far1",
+  "file": "vehicles/ford_model_a_far1.glb",
+  "tris": 60125,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.679,
+   3.84,
+   1.793
+  ],
+  "tags": [
+   "car",
+   "ford",
+   "sedan",
+   "1929",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_model_a_paint_MASK.jpg",
+  "default_paint": "#33402f",
+  "colors": [
+   "#33402f",
+   "#1c2338",
+   "#4b3b2b",
+   "#141414",
+   "#5d5a4c"
+  ],
+  "wheelbase": 2.629,
+  "track": 1.42,
+  "wheel_radius": 0.358,
+  "mask": "vehicles/textures/T_ford_model_a_paint_MASK.jpg",
+  "paint_color": "33402f",
+  "dirt": "vehicles/ford_model_a_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_model_a",
+  "name": "ford_model_a_far2",
+  "file": "vehicles/ford_model_a_far2.glb",
+  "tris": 17993,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.679,
+   3.84,
+   1.793
+  ],
+  "tags": [
+   "car",
+   "ford",
+   "sedan",
+   "1929",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_model_a_paint_MASK.jpg",
+  "default_paint": "#33402f",
+  "colors": [
+   "#33402f",
+   "#1c2338",
+   "#4b3b2b",
+   "#141414",
+   "#5d5a4c"
+  ],
+  "wheelbase": 2.629,
+  "track": 1.42,
+  "wheel_radius": 0.358,
+  "mask": "vehicles/textures/T_ford_model_a_paint_MASK.jpg",
+  "paint_color": "33402f",
+  "dirt": "vehicles/ford_model_a_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_model_a",
+  "name": "ford_model_a_far3",
+  "file": "vehicles/ford_model_a_far3.glb",
+  "tris": 6348,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.679,
+   3.84,
+   1.793
+  ],
+  "tags": [
+   "car",
+   "ford",
+   "sedan",
+   "1929",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_model_a_paint_MASK.jpg",
+  "default_paint": "#33402f",
+  "colors": [
+   "#33402f",
+   "#1c2338",
+   "#4b3b2b",
+   "#141414",
+   "#5d5a4c"
+  ],
+  "wheelbase": 2.629,
+  "track": 1.42,
+  "wheel_radius": 0.358,
+  "mask": "vehicles/textures/T_ford_model_a_paint_MASK.jpg",
+  "paint_color": "33402f",
+  "dirt": "vehicles/ford_model_a_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_model_a",
+  "name": "ford_model_a_lite",
+  "file": "vehicles/ford_model_a_lite.glb",
+  "tris": 389925,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "bumper_f",
+   "bumper_r",
+   "door_fl",
+   "door_fr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare",
+   "steering_wheel",
+   "tail_l",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.633,
+   3.499,
+   1.848
+  ],
+  "tags": [
+   "car",
+   "ford",
+   "touring",
+   "1924",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_model_t_paint_MASK.jpg",
+  "default_paint": "#0d0d0e",
+  "colors": [
+   "#0d0d0e",
+   "#111110"
+  ],
+  "wheelbase": 2.54,
+  "track": 1.42,
+  "wheel_radius": 0.378,
+  "mask": "vehicles/textures/T_ford_model_t_paint_MASK.jpg",
+  "paint_color": "0d0d0e",
+  "dirt": "vehicles/ford_model_t_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_model_t",
+  "name": "ford_model_t_far1",
+  "file": "vehicles/ford_model_t_far1.glb",
+  "tris": 59994,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.633,
+   3.499,
+   1.848
+  ],
+  "tags": [
+   "car",
+   "ford",
+   "touring",
+   "1924",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_model_t_paint_MASK.jpg",
+  "default_paint": "#0d0d0e",
+  "colors": [
+   "#0d0d0e",
+   "#111110"
+  ],
+  "wheelbase": 2.54,
+  "track": 1.42,
+  "wheel_radius": 0.378,
+  "mask": "vehicles/textures/T_ford_model_t_paint_MASK.jpg",
+  "paint_color": "0d0d0e",
+  "dirt": "vehicles/ford_model_t_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_model_t",
+  "name": "ford_model_t_far2",
+  "file": "vehicles/ford_model_t_far2.glb",
+  "tris": 17996,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.633,
+   3.499,
+   1.848
+  ],
+  "tags": [
+   "car",
+   "ford",
+   "touring",
+   "1924",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_model_t_paint_MASK.jpg",
+  "default_paint": "#0d0d0e",
+  "colors": [
+   "#0d0d0e",
+   "#111110"
+  ],
+  "wheelbase": 2.54,
+  "track": 1.42,
+  "wheel_radius": 0.378,
+  "mask": "vehicles/textures/T_ford_model_t_paint_MASK.jpg",
+  "paint_color": "0d0d0e",
+  "dirt": "vehicles/ford_model_t_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_model_t",
+  "name": "ford_model_t_far3",
+  "file": "vehicles/ford_model_t_far3.glb",
+  "tris": 6754,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.633,
+   3.499,
+   1.848
+  ],
+  "tags": [
+   "car",
+   "ford",
+   "touring",
+   "1924",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_model_t_paint_MASK.jpg",
+  "default_paint": "#0d0d0e",
+  "colors": [
+   "#0d0d0e",
+   "#111110"
+  ],
+  "wheelbase": 2.54,
+  "track": 1.42,
+  "wheel_radius": 0.378,
+  "mask": "vehicles/textures/T_ford_model_t_paint_MASK.jpg",
+  "paint_color": "0d0d0e",
+  "dirt": "vehicles/ford_model_t_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_model_t",
+  "name": "ford_model_t_lite",
+  "file": "vehicles/ford_model_t_lite.glb",
+  "tris": 389936,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "door_fl",
+   "door_fr",
+   "door_rl",
+   "door_rr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_front2",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare",
+   "steering_wheel",
+   "tail_l",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.717,
+   4.532,
+   1.801
+  ],
+  "tags": [
+   "car",
+   "police",
+   "ford",
+   "sheriff",
+   "1933"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_police_paint_MASK.jpg",
+  "default_paint": "#3a4032",
+  "colors": [
+   "#3a4032",
+   "#16171a"
+  ],
+  "wheelbase": 2.845,
+  "track": 1.42,
+  "wheel_radius": 0.352,
+  "mask": "vehicles/textures/T_ford_police_paint_MASK.jpg",
+  "paint_color": "3a4032",
+  "dirt": "vehicles/ford_police_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_police",
+  "name": "ford_police_far1",
+  "file": "vehicles/ford_police_far1.glb",
+  "tris": 60128,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.717,
+   4.532,
+   1.801
+  ],
+  "tags": [
+   "car",
+   "police",
+   "ford",
+   "sheriff",
+   "1933"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_police_paint_MASK.jpg",
+  "default_paint": "#3a4032",
+  "colors": [
+   "#3a4032",
+   "#16171a"
+  ],
+  "wheelbase": 2.845,
+  "track": 1.42,
+  "wheel_radius": 0.352,
+  "mask": "vehicles/textures/T_ford_police_paint_MASK.jpg",
+  "paint_color": "3a4032",
+  "dirt": "vehicles/ford_police_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_police",
+  "name": "ford_police_far2",
+  "file": "vehicles/ford_police_far2.glb",
+  "tris": 18201,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.717,
+   4.532,
+   1.801
+  ],
+  "tags": [
+   "car",
+   "police",
+   "ford",
+   "sheriff",
+   "1933"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_police_paint_MASK.jpg",
+  "default_paint": "#3a4032",
+  "colors": [
+   "#3a4032",
+   "#16171a"
+  ],
+  "wheelbase": 2.845,
+  "track": 1.42,
+  "wheel_radius": 0.352,
+  "mask": "vehicles/textures/T_ford_police_paint_MASK.jpg",
+  "paint_color": "3a4032",
+  "dirt": "vehicles/ford_police_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_police",
+  "name": "ford_police_far3",
+  "file": "vehicles/ford_police_far3.glb",
+  "tris": 7174,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.717,
+   4.532,
+   1.801
+  ],
+  "tags": [
+   "car",
+   "police",
+   "ford",
+   "sheriff",
+   "1933"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_police_paint_MASK.jpg",
+  "default_paint": "#3a4032",
+  "colors": [
+   "#3a4032",
+   "#16171a"
+  ],
+  "wheelbase": 2.845,
+  "track": 1.42,
+  "wheel_radius": 0.352,
+  "mask": "vehicles/textures/T_ford_police_paint_MASK.jpg",
+  "paint_color": "3a4032",
+  "dirt": "vehicles/ford_police_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_police",
+  "name": "ford_police_lite",
+  "file": "vehicles/ford_police_lite.glb",
+  "tris": 389928,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "beacon",
+   "board_l",
+   "board_r",
+   "body",
+   "bumper_f",
+   "bumper_r",
+   "door_fl",
+   "door_fr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare",
+   "spotlight",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.703,
+   4.23,
+   1.69
+  ],
+  "tags": [
+   "car",
+   "hero",
+   "ford",
+   "convertible",
+   "1932"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_v8_b400_paint_MASK.jpg",
+  "default_paint": "#16233f",
+  "colors": [
+   "#16233f",
+   "#4a1716",
+   "#24352c",
+   "#5b4a33",
+   "#15161a"
+  ],
+  "wheelbase": 2.692,
+  "track": 1.42,
+  "wheel_radius": 0.362,
+  "mask": "vehicles/textures/T_ford_v8_b400_paint_MASK.jpg",
+  "paint_color": "16233f",
+  "dirt": "vehicles/ford_v8_b400_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_v8_b400",
+  "name": "ford_v8_b400_far1",
+  "file": "vehicles/ford_v8_b400_far1.glb",
+  "tris": 60149,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.703,
+   4.23,
+   1.69
+  ],
+  "tags": [
+   "car",
+   "hero",
+   "ford",
+   "convertible",
+   "1932"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_v8_b400_paint_MASK.jpg",
+  "default_paint": "#16233f",
+  "colors": [
+   "#16233f",
+   "#4a1716",
+   "#24352c",
+   "#5b4a33",
+   "#15161a"
+  ],
+  "wheelbase": 2.692,
+  "track": 1.42,
+  "wheel_radius": 0.362,
+  "mask": "vehicles/textures/T_ford_v8_b400_paint_MASK.jpg",
+  "paint_color": "16233f",
+  "dirt": "vehicles/ford_v8_b400_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_v8_b400",
+  "name": "ford_v8_b400_far2",
+  "file": "vehicles/ford_v8_b400_far2.glb",
+  "tris": 18152,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.703,
+   4.23,
+   1.69
+  ],
+  "tags": [
+   "car",
+   "hero",
+   "ford",
+   "convertible",
+   "1932"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_v8_b400_paint_MASK.jpg",
+  "default_paint": "#16233f",
+  "colors": [
+   "#16233f",
+   "#4a1716",
+   "#24352c",
+   "#5b4a33",
+   "#15161a"
+  ],
+  "wheelbase": 2.692,
+  "track": 1.42,
+  "wheel_radius": 0.362,
+  "mask": "vehicles/textures/T_ford_v8_b400_paint_MASK.jpg",
+  "paint_color": "16233f",
+  "dirt": "vehicles/ford_v8_b400_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_v8_b400",
+  "name": "ford_v8_b400_far3",
+  "file": "vehicles/ford_v8_b400_far3.glb",
+  "tris": 7821,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.703,
+   4.23,
+   1.69
+  ],
+  "tags": [
+   "car",
+   "hero",
+   "ford",
+   "convertible",
+   "1932"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_v8_b400_paint_MASK.jpg",
+  "default_paint": "#16233f",
+  "colors": [
+   "#16233f",
+   "#4a1716",
+   "#24352c",
+   "#5b4a33",
+   "#15161a"
+  ],
+  "wheelbase": 2.692,
+  "track": 1.42,
+  "wheel_radius": 0.362,
+  "mask": "vehicles/textures/T_ford_v8_b400_paint_MASK.jpg",
+  "paint_color": "16233f",
+  "dirt": "vehicles/ford_v8_b400_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_v8_b400",
+  "name": "ford_v8_b400_lite",
+  "file": "vehicles/ford_v8_b400_lite.glb",
+  "tris": 589922,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "bumper_f",
+   "bumper_r",
+   "door_fl",
+   "door_fr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.717,
+   4.532,
+   1.693
+  ],
+  "tags": [
+   "car",
+   "hero",
+   "ford",
+   "sedan",
+   "1934"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_v8_sedan_paint_MASK.jpg",
+  "default_paint": "#8f7c58",
+  "colors": [
+   "#a58f66",
+   "#1b1c1f",
+   "#26364a",
+   "#43151a",
+   "#2f3c30"
+  ],
+  "wheelbase": 2.845,
+  "track": 1.42,
+  "wheel_radius": 0.352,
+  "mask": "vehicles/textures/T_ford_v8_sedan_paint_MASK.jpg",
+  "paint_color": "8f7c58",
+  "dirt": "vehicles/ford_v8_sedan_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_v8_sedan",
+  "name": "ford_v8_sedan_far1",
+  "file": "vehicles/ford_v8_sedan_far1.glb",
+  "tris": 60120,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.717,
+   4.532,
+   1.693
+  ],
+  "tags": [
+   "car",
+   "hero",
+   "ford",
+   "sedan",
+   "1934"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_v8_sedan_paint_MASK.jpg",
+  "default_paint": "#8f7c58",
+  "colors": [
+   "#a58f66",
+   "#1b1c1f",
+   "#26364a",
+   "#43151a",
+   "#2f3c30"
+  ],
+  "wheelbase": 2.845,
+  "track": 1.42,
+  "wheel_radius": 0.352,
+  "mask": "vehicles/textures/T_ford_v8_sedan_paint_MASK.jpg",
+  "paint_color": "8f7c58",
+  "dirt": "vehicles/ford_v8_sedan_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_v8_sedan",
+  "name": "ford_v8_sedan_far2",
+  "file": "vehicles/ford_v8_sedan_far2.glb",
+  "tris": 17993,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.717,
+   4.532,
+   1.693
+  ],
+  "tags": [
+   "car",
+   "hero",
+   "ford",
+   "sedan",
+   "1934"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_v8_sedan_paint_MASK.jpg",
+  "default_paint": "#8f7c58",
+  "colors": [
+   "#a58f66",
+   "#1b1c1f",
+   "#26364a",
+   "#43151a",
+   "#2f3c30"
+  ],
+  "wheelbase": 2.845,
+  "track": 1.42,
+  "wheel_radius": 0.352,
+  "mask": "vehicles/textures/T_ford_v8_sedan_paint_MASK.jpg",
+  "paint_color": "8f7c58",
+  "dirt": "vehicles/ford_v8_sedan_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_v8_sedan",
+  "name": "ford_v8_sedan_far3",
+  "file": "vehicles/ford_v8_sedan_far3.glb",
+  "tris": 8901,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.717,
+   4.532,
+   1.693
+  ],
+  "tags": [
+   "car",
+   "hero",
+   "ford",
+   "sedan",
+   "1934"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_v8_sedan_paint_MASK.jpg",
+  "default_paint": "#8f7c58",
+  "colors": [
+   "#a58f66",
+   "#1b1c1f",
+   "#26364a",
+   "#43151a",
+   "#2f3c30"
+  ],
+  "wheelbase": 2.845,
+  "track": 1.42,
+  "wheel_radius": 0.352,
+  "mask": "vehicles/textures/T_ford_v8_sedan_paint_MASK.jpg",
+  "paint_color": "8f7c58",
+  "dirt": "vehicles/ford_v8_sedan_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_v8_sedan",
+  "name": "ford_v8_sedan_lite",
+  "file": "vehicles/ford_v8_sedan_lite.glb",
+  "tris": 589919,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "bumper_f",
+   "bumper_r",
+   "door_fl",
+   "door_fr",
+   "door_rl",
+   "door_rr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_l",
+   "glass_l2_l",
+   "glass_l2_r",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "mask": "vehicles/hearse_mask.png",
+  "size": [
+   1.874,
+   5.704,
+   1.939
+  ],
+  "tags": [
+   "hearse",
+   "funeral",
+   "car"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.4,
+    2.66,
+    0.36
+   ],
+   "seat_0": [
+    0.32,
+    0.08,
+    0.92
+   ],
+   "seat_1": [
+    -0.32,
+    0.08,
+    0.92
+   ],
+   "casket": [
+    0.0,
+    1.5,
+    0.9
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_fr": [
+    -0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_rl": [
+    0.73,
+    1.62,
+    0.39
+   ],
+   "wheel_rr": [
+    -0.73,
+    1.62,
+    0.39
+   ]
+  },
+  "dirt": "vehicles/hearse_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py hearse",
+  "name": "hearse_far1",
+  "file": "vehicles/hearse_far1.glb",
+  "tris": 59996,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "mask": "vehicles/hearse_mask.png",
+  "size": [
+   1.874,
+   5.704,
+   1.939
+  ],
+  "tags": [
+   "hearse",
+   "funeral",
+   "car"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.4,
+    2.66,
+    0.36
+   ],
+   "seat_0": [
+    0.32,
+    0.08,
+    0.92
+   ],
+   "seat_1": [
+    -0.32,
+    0.08,
+    0.92
+   ],
+   "casket": [
+    0.0,
+    1.5,
+    0.9
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_fr": [
+    -0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_rl": [
+    0.73,
+    1.62,
+    0.39
+   ],
+   "wheel_rr": [
+    -0.73,
+    1.62,
+    0.39
+   ]
+  },
+  "dirt": "vehicles/hearse_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py hearse",
+  "name": "hearse_far2",
+  "file": "vehicles/hearse_far2.glb",
+  "tris": 38175,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "mask": "vehicles/hearse_mask.png",
+  "size": [
+   1.874,
+   5.704,
+   1.939
+  ],
+  "tags": [
+   "hearse",
+   "funeral",
+   "car"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.4,
+    2.66,
+    0.36
+   ],
+   "seat_0": [
+    0.32,
+    0.08,
+    0.92
+   ],
+   "seat_1": [
+    -0.32,
+    0.08,
+    0.92
+   ],
+   "casket": [
+    0.0,
+    1.5,
+    0.9
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_fr": [
+    -0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_rl": [
+    0.73,
+    1.62,
+    0.39
+   ],
+   "wheel_rr": [
+    -0.73,
+    1.62,
+    0.39
+   ]
+  },
+  "dirt": "vehicles/hearse_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py hearse",
+  "name": "hearse_far3",
+  "file": "vehicles/hearse_far3.glb",
+  "tris": 5006,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "mask": "vehicles/hearse_mask.png",
+  "size": [
+   1.874,
+   5.704,
+   1.939
+  ],
+  "tags": [
+   "hearse",
+   "funeral",
+   "car"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.4,
+    2.66,
+    0.36
+   ],
+   "seat_0": [
+    0.32,
+    0.08,
+    0.92
+   ],
+   "seat_1": [
+    -0.32,
+    0.08,
+    0.92
+   ],
+   "casket": [
+    0.0,
+    1.5,
+    0.9
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_fr": [
+    -0.72,
+    -2.12,
+    0.39
+   ],
+   "wheel_rl": [
+    0.73,
+    1.62,
+    0.39
+   ],
+   "wheel_rr": [
+    -0.73,
+    1.62,
+    0.39
+   ]
+  },
+  "dirt": "vehicles/hearse_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py hearse",
+  "name": "hearse_lite",
+  "file": "vehicles/hearse_lite.glb",
+  "tris": 389988,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "UCX_body_04",
+   "UCX_body_05",
+   "UCX_body_06",
+   "body",
+   "door_fl",
+   "door_fr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_trunk_l",
+   "glass_trunk_r",
+   "hood",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk_l",
+   "trunk_r",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.727,
+   4.612,
+   1.727
+  ],
+  "tags": [
+   "car",
+   "police",
+   "sedan",
+   "1932"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_hudson_police_paint_MASK.jpg",
+  "default_paint": "#0d0f12",
+  "colors": [
+   "#0d0f12"
+  ],
+  "wheelbase": 3.02,
+  "track": 1.42,
+  "wheel_radius": 0.372,
+  "mask": "vehicles/textures/T_hudson_police_paint_MASK.jpg",
+  "paint_color": "0d0f12",
+  "dirt": "vehicles/hudson_police_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py hudson_police",
+  "name": "hudson_police_far1",
+  "file": "vehicles/hudson_police_far1.glb",
+  "tris": 60100,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.727,
+   4.612,
+   1.727
+  ],
+  "tags": [
+   "car",
+   "police",
+   "sedan",
+   "1932"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_hudson_police_paint_MASK.jpg",
+  "default_paint": "#0d0f12",
+  "colors": [
+   "#0d0f12"
+  ],
+  "wheelbase": 3.02,
+  "track": 1.42,
+  "wheel_radius": 0.372,
+  "mask": "vehicles/textures/T_hudson_police_paint_MASK.jpg",
+  "paint_color": "0d0f12",
+  "dirt": "vehicles/hudson_police_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py hudson_police",
+  "name": "hudson_police_far2",
+  "file": "vehicles/hudson_police_far2.glb",
+  "tris": 18120,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.727,
+   4.612,
+   1.727
+  ],
+  "tags": [
+   "car",
+   "police",
+   "sedan",
+   "1932"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_hudson_police_paint_MASK.jpg",
+  "default_paint": "#0d0f12",
+  "colors": [
+   "#0d0f12"
+  ],
+  "wheelbase": 3.02,
+  "track": 1.42,
+  "wheel_radius": 0.372,
+  "mask": "vehicles/textures/T_hudson_police_paint_MASK.jpg",
+  "paint_color": "0d0f12",
+  "dirt": "vehicles/hudson_police_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py hudson_police",
+  "name": "hudson_police_far3",
+  "file": "vehicles/hudson_police_far3.glb",
+  "tris": 6822,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.727,
+   4.612,
+   1.727
+  ],
+  "tags": [
+   "car",
+   "police",
+   "sedan",
+   "1932"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_hudson_police_paint_MASK.jpg",
+  "default_paint": "#0d0f12",
+  "colors": [
+   "#0d0f12"
+  ],
+  "wheelbase": 3.02,
+  "track": 1.42,
+  "wheel_radius": 0.372,
+  "mask": "vehicles/textures/T_hudson_police_paint_MASK.jpg",
+  "paint_color": "0d0f12",
+  "dirt": "vehicles/hudson_police_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py hudson_police",
+  "name": "hudson_police_lite",
+  "file": "vehicles/hudson_police_lite.glb",
+  "tris": 389905,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "bumper_f",
+   "bumper_r",
+   "door_fl",
+   "door_fr",
+   "door_rl",
+   "door_rr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_l",
+   "glass_l2_l",
+   "glass_l2_r",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "siren",
+   "spare",
+   "spotlight",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "mask": "vehicles/motorcycle_mask.png",
+  "size": [
+   0.879,
+   2.317,
+   1.06
+  ],
+  "tags": [
+   "motorcycle"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.114,
+    1.09,
+    0.19
+   ],
+   "seat_0": [
+    0.0,
+    0.28,
+    0.79
+   ]
+  },
+  "wheels": {
+   "wheel_f": [
+    0.0,
+    -0.785,
+    0.335
+   ],
+   "wheel_r": [
+    0.0,
+    0.765,
+    0.335
+   ]
+  },
+  "dirt": "vehicles/motorcycle_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py motorcycle",
+  "name": "motorcycle_far1",
+  "file": "vehicles/motorcycle_far1.glb",
+  "tris": 59995,
+  "nodes": [
+   "body",
+   "wheel_f",
+   "wheel_r"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "mask": "vehicles/motorcycle_mask.png",
+  "size": [
+   0.879,
+   2.317,
+   1.06
+  ],
+  "tags": [
+   "motorcycle"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.114,
+    1.09,
+    0.19
+   ],
+   "seat_0": [
+    0.0,
+    0.28,
+    0.79
+   ]
+  },
+  "wheels": {
+   "wheel_f": [
+    0.0,
+    -0.785,
+    0.335
+   ],
+   "wheel_r": [
+    0.0,
+    0.765,
+    0.335
+   ]
+  },
+  "dirt": "vehicles/motorcycle_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py motorcycle",
+  "name": "motorcycle_far2",
+  "file": "vehicles/motorcycle_far2.glb",
+  "tris": 17995,
+  "nodes": [
+   "body",
+   "wheel_f",
+   "wheel_r"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "mask": "vehicles/motorcycle_mask.png",
+  "size": [
+   0.879,
+   2.317,
+   1.06
+  ],
+  "tags": [
+   "motorcycle"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.114,
+    1.09,
+    0.19
+   ],
+   "seat_0": [
+    0.0,
+    0.28,
+    0.79
+   ]
+  },
+  "wheels": {
+   "wheel_f": [
+    0.0,
+    -0.785,
+    0.335
+   ],
+   "wheel_r": [
+    0.0,
+    0.765,
+    0.335
+   ]
+  },
+  "dirt": "vehicles/motorcycle_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py motorcycle",
+  "name": "motorcycle_far3",
+  "file": "vehicles/motorcycle_far3.glb",
+  "tris": 4996,
+  "nodes": [
+   "body",
+   "wheel_f",
+   "wheel_r"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "mask": "vehicles/motorcycle_mask.png",
+  "size": [
+   0.879,
+   2.317,
+   1.06
+  ],
+  "tags": [
+   "motorcycle"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.114,
+    1.09,
+    0.19
+   ],
+   "seat_0": [
+    0.0,
+    0.28,
+    0.79
+   ]
+  },
+  "wheels": {
+   "wheel_f": [
+    0.0,
+    -0.785,
+    0.335
+   ],
+   "wheel_r": [
+    0.0,
+    0.765,
+    0.335
+   ]
+  },
+  "dirt": "vehicles/motorcycle_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py motorcycle",
+  "name": "motorcycle_lite",
+  "file": "vehicles/motorcycle_lite.glb",
+  "tris": 273964,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "UCX_body_04",
+   "body",
+   "fork",
+   "lamp_l",
+   "plate",
+   "tail_l",
+   "wheel_f",
+   "wheel_r"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "mask": "vehicles/motorcycle_police_mask.png",
+  "size": [
+   0.879,
+   2.317,
+   1.425
+  ],
+  "tags": [
+   "motorcycle",
+   "police"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.114,
+    1.09,
+    0.19
+   ],
+   "seat_0": [
+    0.0,
+    0.28,
+    0.79
+   ]
+  },
+  "wheels": {
+   "wheel_f": [
+    0.0,
+    -0.785,
+    0.335
+   ],
+   "wheel_r": [
+    0.0,
+    0.765,
+    0.335
+   ]
+  },
+  "dirt": "vehicles/motorcycle_police_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py motorcycle_police",
+  "name": "motorcycle_police_far1",
+  "file": "vehicles/motorcycle_police_far1.glb",
+  "tris": 59992,
+  "nodes": [
+   "body",
+   "wheel_f",
+   "wheel_r"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "mask": "vehicles/motorcycle_police_mask.png",
+  "size": [
+   0.879,
+   2.317,
+   1.425
+  ],
+  "tags": [
+   "motorcycle",
+   "police"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.114,
+    1.09,
+    0.19
+   ],
+   "seat_0": [
+    0.0,
+    0.28,
+    0.79
+   ]
+  },
+  "wheels": {
+   "wheel_f": [
+    0.0,
+    -0.785,
+    0.335
+   ],
+   "wheel_r": [
+    0.0,
+    0.765,
+    0.335
+   ]
+  },
+  "dirt": "vehicles/motorcycle_police_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py motorcycle_police",
+  "name": "motorcycle_police_far2",
+  "file": "vehicles/motorcycle_police_far2.glb",
+  "tris": 17993,
+  "nodes": [
+   "body",
+   "wheel_f",
+   "wheel_r"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "mask": "vehicles/motorcycle_police_mask.png",
+  "size": [
+   0.879,
+   2.317,
+   1.425
+  ],
+  "tags": [
+   "motorcycle",
+   "police"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.114,
+    1.09,
+    0.19
+   ],
+   "seat_0": [
+    0.0,
+    0.28,
+    0.79
+   ]
+  },
+  "wheels": {
+   "wheel_f": [
+    0.0,
+    -0.785,
+    0.335
+   ],
+   "wheel_r": [
+    0.0,
+    0.765,
+    0.335
+   ]
+  },
+  "dirt": "vehicles/motorcycle_police_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py motorcycle_police",
+  "name": "motorcycle_police_far3",
+  "file": "vehicles/motorcycle_police_far3.glb",
+  "tris": 4996,
+  "nodes": [
+   "body",
+   "wheel_f",
+   "wheel_r"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "mask": "vehicles/motorcycle_police_mask.png",
+  "size": [
+   0.879,
+   2.317,
+   1.425
+  ],
+  "tags": [
+   "motorcycle",
+   "police"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.114,
+    1.09,
+    0.19
+   ],
+   "seat_0": [
+    0.0,
+    0.28,
+    0.79
+   ]
+  },
+  "wheels": {
+   "wheel_f": [
+    0.0,
+    -0.785,
+    0.335
+   ],
+   "wheel_r": [
+    0.0,
+    0.765,
+    0.335
+   ]
+  },
+  "dirt": "vehicles/motorcycle_police_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py motorcycle_police",
+  "name": "motorcycle_police_lite",
+  "file": "vehicles/motorcycle_police_lite.glb",
+  "tris": 280368,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "UCX_body_04",
+   "body",
+   "fork",
+   "glass_front",
+   "lamp_l",
+   "plate",
+   "tail_l",
+   "wheel_f",
+   "wheel_r"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.893,
+   5.317,
+   1.794
+  ],
+  "tags": [
+   "car",
+   "sedan",
+   "luxury",
+   "1933"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_packard_paint_MASK.jpg",
+  "default_paint": "#0f1013",
+  "colors": [
+   "#0f1013",
+   "#1b2338",
+   "#32120f",
+   "#2b2f28"
+  ],
+  "wheelbase": 3.6,
+  "track": 1.42,
+  "wheel_radius": 0.405,
+  "mask": "vehicles/textures/T_packard_paint_MASK.jpg",
+  "paint_color": "0f1013",
+  "dirt": "vehicles/packard_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py packard",
+  "name": "packard_far1",
+  "file": "vehicles/packard_far1.glb",
+  "tris": 60156,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.893,
+   5.317,
+   1.794
+  ],
+  "tags": [
+   "car",
+   "sedan",
+   "luxury",
+   "1933"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_packard_paint_MASK.jpg",
+  "default_paint": "#0f1013",
+  "colors": [
+   "#0f1013",
+   "#1b2338",
+   "#32120f",
+   "#2b2f28"
+  ],
+  "wheelbase": 3.6,
+  "track": 1.42,
+  "wheel_radius": 0.405,
+  "mask": "vehicles/textures/T_packard_paint_MASK.jpg",
+  "paint_color": "0f1013",
+  "dirt": "vehicles/packard_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py packard",
+  "name": "packard_far2",
+  "file": "vehicles/packard_far2.glb",
+  "tris": 17993,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.893,
+   5.317,
+   1.794
+  ],
+  "tags": [
+   "car",
+   "sedan",
+   "luxury",
+   "1933"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_packard_paint_MASK.jpg",
+  "default_paint": "#0f1013",
+  "colors": [
+   "#0f1013",
+   "#1b2338",
+   "#32120f",
+   "#2b2f28"
+  ],
+  "wheelbase": 3.6,
+  "track": 1.42,
+  "wheel_radius": 0.405,
+  "mask": "vehicles/textures/T_packard_paint_MASK.jpg",
+  "paint_color": "0f1013",
+  "dirt": "vehicles/packard_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py packard",
+  "name": "packard_far3",
+  "file": "vehicles/packard_far3.glb",
+  "tris": 7342,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.893,
+   5.317,
+   1.794
+  ],
+  "tags": [
+   "car",
+   "sedan",
+   "luxury",
+   "1933"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_packard_paint_MASK.jpg",
+  "default_paint": "#0f1013",
+  "colors": [
+   "#0f1013",
+   "#1b2338",
+   "#32120f",
+   "#2b2f28"
+  ],
+  "wheelbase": 3.6,
+  "track": 1.42,
+  "wheel_radius": 0.405,
+  "mask": "vehicles/textures/T_packard_paint_MASK.jpg",
+  "paint_color": "0f1013",
+  "dirt": "vehicles/packard_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py packard",
+  "name": "packard_lite",
+  "file": "vehicles/packard_lite.glb",
+  "tris": 389901,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "bumper_f",
+   "bumper_r",
+   "door_fl",
+   "door_fr",
+   "door_rl",
+   "door_rr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_l",
+   "glass_l2_l",
+   "glass_l2_r",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare_l",
+   "spare_r",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.717,
+   4.551,
+   1.642
+  ],
+  "tags": [
+   "car",
+   "coupe",
+   "1933",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_plymouth_paint_MASK.jpg",
+  "default_paint": "#4a141a",
+  "colors": [
+   "#5a1c22",
+   "#274034",
+   "#23304d",
+   "#6c6858"
+  ],
+  "wheelbase": 2.845,
+  "track": 1.42,
+  "wheel_radius": 0.352,
+  "mask": "vehicles/textures/T_plymouth_paint_MASK.jpg",
+  "paint_color": "4a141a",
+  "dirt": "vehicles/plymouth_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py plymouth",
+  "name": "plymouth_far1",
+  "file": "vehicles/plymouth_far1.glb",
+  "tris": 59994,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.717,
+   4.551,
+   1.642
+  ],
+  "tags": [
+   "car",
+   "coupe",
+   "1933",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_plymouth_paint_MASK.jpg",
+  "default_paint": "#4a141a",
+  "colors": [
+   "#5a1c22",
+   "#274034",
+   "#23304d",
+   "#6c6858"
+  ],
+  "wheelbase": 2.845,
+  "track": 1.42,
+  "wheel_radius": 0.352,
+  "mask": "vehicles/textures/T_plymouth_paint_MASK.jpg",
+  "paint_color": "4a141a",
+  "dirt": "vehicles/plymouth_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py plymouth",
+  "name": "plymouth_far2",
+  "file": "vehicles/plymouth_far2.glb",
+  "tris": 17996,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.717,
+   4.551,
+   1.642
+  ],
+  "tags": [
+   "car",
+   "coupe",
+   "1933",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_plymouth_paint_MASK.jpg",
+  "default_paint": "#4a141a",
+  "colors": [
+   "#5a1c22",
+   "#274034",
+   "#23304d",
+   "#6c6858"
+  ],
+  "wheelbase": 2.845,
+  "track": 1.42,
+  "wheel_radius": 0.352,
+  "mask": "vehicles/textures/T_plymouth_paint_MASK.jpg",
+  "paint_color": "4a141a",
+  "dirt": "vehicles/plymouth_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py plymouth",
+  "name": "plymouth_far3",
+  "file": "vehicles/plymouth_far3.glb",
+  "tris": 7187,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.717,
+   4.551,
+   1.642
+  ],
+  "tags": [
+   "car",
+   "coupe",
+   "1933",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_plymouth_paint_MASK.jpg",
+  "default_paint": "#4a141a",
+  "colors": [
+   "#5a1c22",
+   "#274034",
+   "#23304d",
+   "#6c6858"
+  ],
+  "wheelbase": 2.845,
+  "track": 1.42,
+  "wheel_radius": 0.352,
+  "mask": "vehicles/textures/T_plymouth_paint_MASK.jpg",
+  "paint_color": "4a141a",
+  "dirt": "vehicles/plymouth_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py plymouth",
+  "name": "plymouth_lite",
+  "file": "vehicles/plymouth_lite.glb",
+  "tris": 389916,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "bumper_f",
+   "bumper_r",
+   "door_fl",
+   "door_fr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "mask": "vehicles/tractor_mask.png",
+  "size": [
+   1.654,
+   3.057,
+   1.92
+  ],
+  "tags": [
+   "tractor",
+   "farm"
+  ],
+  "sockets": {
+   "exhaust": [
+    0.205,
+    -0.34,
+    1.87
+   ],
+   "seat_0": [
+    0.0,
+    1.1,
+    1.1
+   ],
+   "hitch": [
+    0.0,
+    1.52,
+    0.47
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.52,
+    -1.02,
+    0.36
+   ],
+   "wheel_rl": [
+    0.66,
+    0.92,
+    0.72
+   ],
+   "wheel_fr": [
+    -0.52,
+    -1.02,
+    0.36
+   ],
+   "wheel_rr": [
+    -0.66,
+    0.92,
+    0.72
+   ]
+  },
+  "dirt": "vehicles/tractor_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py tractor",
+  "name": "tractor_far1",
+  "file": "vehicles/tractor_far1.glb",
+  "tris": 59996,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "mask": "vehicles/tractor_mask.png",
+  "size": [
+   1.654,
+   3.057,
+   1.92
+  ],
+  "tags": [
+   "tractor",
+   "farm"
+  ],
+  "sockets": {
+   "exhaust": [
+    0.205,
+    -0.34,
+    1.87
+   ],
+   "seat_0": [
+    0.0,
+    1.1,
+    1.1
+   ],
+   "hitch": [
+    0.0,
+    1.52,
+    0.47
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.52,
+    -1.02,
+    0.36
+   ],
+   "wheel_rl": [
+    0.66,
+    0.92,
+    0.72
+   ],
+   "wheel_fr": [
+    -0.52,
+    -1.02,
+    0.36
+   ],
+   "wheel_rr": [
+    -0.66,
+    0.92,
+    0.72
+   ]
+  },
+  "dirt": "vehicles/tractor_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py tractor",
+  "name": "tractor_far2",
+  "file": "vehicles/tractor_far2.glb",
+  "tris": 17995,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "mask": "vehicles/tractor_mask.png",
+  "size": [
+   1.654,
+   3.057,
+   1.92
+  ],
+  "tags": [
+   "tractor",
+   "farm"
+  ],
+  "sockets": {
+   "exhaust": [
+    0.205,
+    -0.34,
+    1.87
+   ],
+   "seat_0": [
+    0.0,
+    1.1,
+    1.1
+   ],
+   "hitch": [
+    0.0,
+    1.52,
+    0.47
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.52,
+    -1.02,
+    0.36
+   ],
+   "wheel_rl": [
+    0.66,
+    0.92,
+    0.72
+   ],
+   "wheel_fr": [
+    -0.52,
+    -1.02,
+    0.36
+   ],
+   "wheel_rr": [
+    -0.66,
+    0.92,
+    0.72
+   ]
+  },
+  "dirt": "vehicles/tractor_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py tractor",
+  "name": "tractor_far3",
+  "file": "vehicles/tractor_far3.glb",
+  "tris": 4999,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "mask": "vehicles/tractor_mask.png",
+  "size": [
+   1.654,
+   3.057,
+   1.92
+  ],
+  "tags": [
+   "tractor",
+   "farm"
+  ],
+  "sockets": {
+   "exhaust": [
+    0.205,
+    -0.34,
+    1.87
+   ],
+   "seat_0": [
+    0.0,
+    1.1,
+    1.1
+   ],
+   "hitch": [
+    0.0,
+    1.52,
+    0.47
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.52,
+    -1.02,
+    0.36
+   ],
+   "wheel_rl": [
+    0.66,
+    0.92,
+    0.72
+   ],
+   "wheel_fr": [
+    -0.52,
+    -1.02,
+    0.36
+   ],
+   "wheel_rr": [
+    -0.66,
+    0.92,
+    0.72
+   ]
+  },
+  "dirt": "vehicles/tractor_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py tractor",
+  "name": "tractor_lite",
+  "file": "vehicles/tractor_lite.glb",
+  "tris": 145235,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "UCX_body_04",
+   "UCX_body_05",
+   "body",
+   "steering_wheel",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "mask": "vehicles/truck_flatbed_mask.png",
+  "size": [
+   2.185,
+   5.135,
+   1.978
+  ],
+  "tags": [
+   "truck",
+   "farm"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.5,
+    0.44
+   ],
+   "seat_0": [
+    0.34,
+    -0.18,
+    1.02
+   ],
+   "seat_1": [
+    -0.34,
+    -0.18,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/truck_flatbed_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py truck_flatbed",
+  "name": "truck_flatbed_far1",
+  "file": "vehicles/truck_flatbed_far1.glb",
+  "tris": 59997,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "mask": "vehicles/truck_flatbed_mask.png",
+  "size": [
+   2.185,
+   5.135,
+   1.978
+  ],
+  "tags": [
+   "truck",
+   "farm"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.5,
+    0.44
+   ],
+   "seat_0": [
+    0.34,
+    -0.18,
+    1.02
+   ],
+   "seat_1": [
+    -0.34,
+    -0.18,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/truck_flatbed_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py truck_flatbed",
+  "name": "truck_flatbed_far2",
+  "file": "vehicles/truck_flatbed_far2.glb",
+  "tris": 17993,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "mask": "vehicles/truck_flatbed_mask.png",
+  "size": [
+   2.185,
+   5.135,
+   1.978
+  ],
+  "tags": [
+   "truck",
+   "farm"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.5,
+    0.44
+   ],
+   "seat_0": [
+    0.34,
+    -0.18,
+    1.02
+   ],
+   "seat_1": [
+    -0.34,
+    -0.18,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/truck_flatbed_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py truck_flatbed",
+  "name": "truck_flatbed_far3",
+  "file": "vehicles/truck_flatbed_far3.glb",
+  "tris": 4995,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "mask": "vehicles/truck_flatbed_mask.png",
+  "size": [
+   2.185,
+   5.135,
+   1.978
+  ],
+  "tags": [
+   "truck",
+   "farm"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.5,
+    0.44
+   ],
+   "seat_0": [
+    0.34,
+    -0.18,
+    1.02
+   ],
+   "seat_1": [
+    -0.34,
+    -0.18,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/truck_flatbed_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py truck_flatbed",
+  "name": "truck_flatbed_lite",
+  "file": "vehicles/truck_flatbed_lite.glb",
+  "tris": 366338,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "UCX_body_04",
+   "UCX_body_05",
+   "UCX_body_06",
+   "body",
+   "door_fl",
+   "door_fr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "mask": "vehicles/truck_mail_mask.png",
+  "size": [
+   1.924,
+   5.127,
+   2.278
+  ],
+  "tags": [
+   "truck",
+   "mail",
+   "service"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.34,
+    0.44
+   ],
+   "seat_0": [
+    0.3,
+    -0.12,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/truck_mail_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py truck_mail",
+  "name": "truck_mail_far1",
+  "file": "vehicles/truck_mail_far1.glb",
+  "tris": 59996,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "mask": "vehicles/truck_mail_mask.png",
+  "size": [
+   1.924,
+   5.127,
+   2.278
+  ],
+  "tags": [
+   "truck",
+   "mail",
+   "service"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.34,
+    0.44
+   ],
+   "seat_0": [
+    0.3,
+    -0.12,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/truck_mail_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py truck_mail",
+  "name": "truck_mail_far2",
+  "file": "vehicles/truck_mail_far2.glb",
+  "tris": 17996,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "mask": "vehicles/truck_mail_mask.png",
+  "size": [
+   1.924,
+   5.127,
+   2.278
+  ],
+  "tags": [
+   "truck",
+   "mail",
+   "service"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.34,
+    0.44
+   ],
+   "seat_0": [
+    0.3,
+    -0.12,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/truck_mail_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py truck_mail",
+  "name": "truck_mail_far3",
+  "file": "vehicles/truck_mail_far3.glb",
+  "tris": 5308,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "mask": "vehicles/truck_mail_mask.png",
+  "size": [
+   1.924,
+   5.127,
+   2.278
+  ],
+  "tags": [
+   "truck",
+   "mail",
+   "service"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.34,
+    0.44
+   ],
+   "seat_0": [
+    0.3,
+    -0.12,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/truck_mail_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py truck_mail",
+  "name": "truck_mail_lite",
+  "file": "vehicles/truck_mail_lite.glb",
+  "tris": 299437,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "UCX_body_04",
+   "UCX_body_05",
+   "UCX_body_06",
+   "body",
+   "door_fl",
+   "door_fr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_trunk_l",
+   "glass_trunk_r",
+   "hood",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk_l",
+   "trunk_r",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "mask": "vehicles/truck_moonshine_mask.png",
+  "size": [
+   2.086,
+   5.159,
+   2.02
+  ],
+  "tags": [
+   "truck",
+   "moonshine",
+   "runner"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.5,
+    0.44
+   ],
+   "seat_0": [
+    0.34,
+    -0.18,
+    1.02
+   ],
+   "seat_1": [
+    -0.34,
+    -0.18,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/truck_moonshine_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py truck_moonshine",
+  "name": "truck_moonshine_far1",
+  "file": "vehicles/truck_moonshine_far1.glb",
+  "tris": 59996,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "mask": "vehicles/truck_moonshine_mask.png",
+  "size": [
+   2.086,
+   5.159,
+   2.02
+  ],
+  "tags": [
+   "truck",
+   "moonshine",
+   "runner"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.5,
+    0.44
+   ],
+   "seat_0": [
+    0.34,
+    -0.18,
+    1.02
+   ],
+   "seat_1": [
+    -0.34,
+    -0.18,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/truck_moonshine_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py truck_moonshine",
+  "name": "truck_moonshine_far2",
+  "file": "vehicles/truck_moonshine_far2.glb",
+  "tris": 17998,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "mask": "vehicles/truck_moonshine_mask.png",
+  "size": [
+   2.086,
+   5.159,
+   2.02
+  ],
+  "tags": [
+   "truck",
+   "moonshine",
+   "runner"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.5,
+    0.44
+   ],
+   "seat_0": [
+    0.34,
+    -0.18,
+    1.02
+   ],
+   "seat_1": [
+    -0.34,
+    -0.18,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/truck_moonshine_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py truck_moonshine",
+  "name": "truck_moonshine_far3",
+  "file": "vehicles/truck_moonshine_far3.glb",
+  "tris": 5202,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "mask": "vehicles/truck_moonshine_mask.png",
+  "size": [
+   2.086,
+   5.159,
+   2.02
+  ],
+  "tags": [
+   "truck",
+   "moonshine",
+   "runner"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.5,
+    0.44
+   ],
+   "seat_0": [
+    0.34,
+    -0.18,
+    1.02
+   ],
+   "seat_1": [
+    -0.34,
+    -0.18,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/truck_moonshine_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py truck_moonshine",
+  "name": "truck_moonshine_lite",
+  "file": "vehicles/truck_moonshine_lite.glb",
+  "tris": 389980,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "UCX_body_04",
+   "UCX_body_05",
+   "UCX_body_06",
+   "body",
+   "door_fl",
+   "door_fr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "mask": "vehicles/truck_oil_mask.png",
+  "size": [
+   1.975,
+   5.479,
+   2.072
+  ],
+  "tags": [
+   "truck",
+   "oil",
+   "explosive"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.5,
+    0.44
+   ],
+   "seat_0": [
+    0.34,
+    -0.18,
+    1.02
+   ],
+   "seat_1": [
+    -0.34,
+    -0.18,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/truck_oil_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py truck_oil",
+  "name": "truck_oil_far1",
+  "file": "vehicles/truck_oil_far1.glb",
+  "tris": 59995,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "mask": "vehicles/truck_oil_mask.png",
+  "size": [
+   1.975,
+   5.479,
+   2.072
+  ],
+  "tags": [
+   "truck",
+   "oil",
+   "explosive"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.5,
+    0.44
+   ],
+   "seat_0": [
+    0.34,
+    -0.18,
+    1.02
+   ],
+   "seat_1": [
+    -0.34,
+    -0.18,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/truck_oil_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py truck_oil",
+  "name": "truck_oil_far2",
+  "file": "vehicles/truck_oil_far2.glb",
+  "tris": 17991,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "mask": "vehicles/truck_oil_mask.png",
+  "size": [
+   1.975,
+   5.479,
+   2.072
+  ],
+  "tags": [
+   "truck",
+   "oil",
+   "explosive"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.5,
+    0.44
+   ],
+   "seat_0": [
+    0.34,
+    -0.18,
+    1.02
+   ],
+   "seat_1": [
+    -0.34,
+    -0.18,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/truck_oil_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py truck_oil",
+  "name": "truck_oil_far3",
+  "file": "vehicles/truck_oil_far3.glb",
+  "tris": 5057,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "mask": "vehicles/truck_oil_mask.png",
+  "size": [
+   1.975,
+   5.479,
+   2.072
+  ],
+  "tags": [
+   "truck",
+   "oil",
+   "explosive"
+  ],
+  "sockets": {
+   "exhaust": [
+    -0.42,
+    2.5,
+    0.44
+   ],
+   "seat_0": [
+    0.34,
+    -0.18,
+    1.02
+   ],
+   "seat_1": [
+    -0.34,
+    -0.18,
+    1.02
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rl": [
+    0.76,
+    1.73,
+    0.42
+   ],
+   "wheel_fr": [
+    -0.74,
+    -1.72,
+    0.42
+   ],
+   "wheel_rr": [
+    -0.76,
+    1.73,
+    0.42
+   ]
+  },
+  "dirt": "vehicles/truck_oil_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py truck_oil",
+  "name": "truck_oil_lite",
+  "file": "vehicles/truck_oil_lite.glb",
+  "tris": 304210,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "UCX_body_04",
+   "UCX_body_05",
+   "UCX_body_06",
+   "body",
+   "door_fl",
+   "door_fr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "mask": "vehicles/wagon_mask.png",
+  "size": [
+   1.939,
+   6.061,
+   2.04
+  ],
+  "tags": [
+   "wagon",
+   "horse",
+   "farm"
+  ],
+  "sockets": {
+   "seat_0": [
+    0.24,
+    -1.05,
+    1.795
+   ],
+   "seat_1": [
+    -0.24,
+    -1.05,
+    1.795
+   ],
+   "hitch_l": [
+    0.56,
+    -2.0,
+    0.7
+   ],
+   "hitch_r": [
+    -0.56,
+    -2.0,
+    0.7
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rl": [
+    0.76,
+    0.98,
+    0.66
+   ],
+   "wheel_fr": [
+    -0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rr": [
+    -0.76,
+    0.98,
+    0.66
+   ]
+  },
+  "dirt": "vehicles/wagon_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py wagon",
+  "name": "wagon_far1",
+  "file": "vehicles/wagon_far1.glb",
+  "tris": 57786,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "mask": "vehicles/wagon_mask.png",
+  "size": [
+   1.939,
+   6.061,
+   2.04
+  ],
+  "tags": [
+   "wagon",
+   "horse",
+   "farm"
+  ],
+  "sockets": {
+   "seat_0": [
+    0.24,
+    -1.05,
+    1.795
+   ],
+   "seat_1": [
+    -0.24,
+    -1.05,
+    1.795
+   ],
+   "hitch_l": [
+    0.56,
+    -2.0,
+    0.7
+   ],
+   "hitch_r": [
+    -0.56,
+    -2.0,
+    0.7
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rl": [
+    0.76,
+    0.98,
+    0.66
+   ],
+   "wheel_fr": [
+    -0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rr": [
+    -0.76,
+    0.98,
+    0.66
+   ]
+  },
+  "dirt": "vehicles/wagon_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py wagon",
+  "name": "wagon_far2",
+  "file": "vehicles/wagon_far2.glb",
+  "tris": 18000,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "mask": "vehicles/wagon_mask.png",
+  "size": [
+   1.939,
+   6.061,
+   2.04
+  ],
+  "tags": [
+   "wagon",
+   "horse",
+   "farm"
+  ],
+  "sockets": {
+   "seat_0": [
+    0.24,
+    -1.05,
+    1.795
+   ],
+   "seat_1": [
+    -0.24,
+    -1.05,
+    1.795
+   ],
+   "hitch_l": [
+    0.56,
+    -2.0,
+    0.7
+   ],
+   "hitch_r": [
+    -0.56,
+    -2.0,
+    0.7
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rl": [
+    0.76,
+    0.98,
+    0.66
+   ],
+   "wheel_fr": [
+    -0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rr": [
+    -0.76,
+    0.98,
+    0.66
+   ]
+  },
+  "dirt": "vehicles/wagon_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py wagon",
+  "name": "wagon_far3",
+  "file": "vehicles/wagon_far3.glb",
+  "tris": 4999,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "mask": "vehicles/wagon_mask.png",
+  "size": [
+   1.939,
+   6.061,
+   2.04
+  ],
+  "tags": [
+   "wagon",
+   "horse",
+   "farm"
+  ],
+  "sockets": {
+   "seat_0": [
+    0.24,
+    -1.05,
+    1.795
+   ],
+   "seat_1": [
+    -0.24,
+    -1.05,
+    1.795
+   ],
+   "hitch_l": [
+    0.56,
+    -2.0,
+    0.7
+   ],
+   "hitch_r": [
+    -0.56,
+    -2.0,
+    0.7
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rl": [
+    0.76,
+    0.98,
+    0.66
+   ],
+   "wheel_fr": [
+    -0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rr": [
+    -0.76,
+    0.98,
+    0.66
+   ]
+  },
+  "dirt": "vehicles/wagon_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py wagon",
+  "name": "wagon_lite",
+  "file": "vehicles/wagon_lite.glb",
+  "tris": 107940,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "UCX_body_04",
+   "UCX_body_05",
+   "body",
+   "tongue",
+   "trunk",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ }
+]

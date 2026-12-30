@@ -39,3 +39,10 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 **UI** (running): colour slot and waypoint survive a reconnect; ignore clearing an empty waypoint.
 **Environment** (running): keep `RT_Shelter`, every master material reads it.
 **Art**: textures as PNG or JPEG, not WebP.
+
+## Third batch, 08:45 UTC: Interaction, Economy, UI, Missions finished
+- [ ] BCWorldGen: doors through `IBCDoorInterface`, opening safes. BCCombat: planted dynamite raises `BC.Event.Combat.Explosion`. `build_all.py`: drop steps without a script (`economy`).
+- [ ] BCMinigames and BCInteraction both read Interact: poker, pool and piano need one prompt.
+- [ ] BCEconomy still lacks: mob visits, hideout raids, dated events, recipes, causes, food spoiling, four upgrades; a running robbery, the shared plan and a paid bribe are not saved.
+- [ ] BCUI: BCCharacter reads `camera.*` and `input.*` settings and must not fight CommonUI over the input mode; `input.aim_assist` and `access.flash` in BCCombat and BCEnvironment; `input.interact_tap` in BCInteraction. BCLaw sends officer lines as text, not `FName`.
+- [ ] BCMissions: read "Any crew" lines (`crewLine`); set `priceFactor`; looks for the gang and Hamer in BCAI.

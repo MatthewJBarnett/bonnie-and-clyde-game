@@ -56,4 +56,69 @@ The ground inside a lot is graded flat at `pos.Z`, with a 3 to 6 m blend outside
 Little endian: `"BCZ1"`, then int32 width, height, bytes per sample, filter, raw size, packed size, then a zlib block. Filter 1 means each row stores differences from the sample before it. Order is Unreal landscape order: index = `ix + iy * width`, `ix` runs north from X = -252000, `iy` runs east from Y = -252000.
 
 ### Hook for other map builders
-`bc/world.py` creates `/Game/Generated/World/BC_World` and then calls `populate(ctx)` in any of these modules that exists: `bc/towns.py bc/interiors.py bc/rail.py bc/vehicles.py bc/environment.py`. `ctx.lots`, `ctx.network`, `ctx.structures` are the parsed files and `ctx.actors` is the editor actor subsystem. Actors made there should carry the tag `BCGenerated:<module>` and remove their own old ones first. Never place anything by hand-typed coordinates.
+`bc/world.py` makes `/Game/Generated/World/BC_World`, then calls `populate(ctx)` in every module of `bc/` that has one at top level. `ctx.lots`, `ctx.network`, `ctx.structures` are the parsed files, `ctx.actors` the editor actor subsystem, `ctx.world` the open level. Tag what you place `BCGenerated:<module>` and remove your own old actors first. Every actor of the map is loaded at that moment.
+
+### `trees.bin` and `scatter.json`
+`"BCT1"`, int32 count, tile size in cm, tiles per side; then int32 first index for each tile (plus one); then 16 bytes a plant: float X, float Y, uint16 height, uint8 species, variant, yaw, scale (hundredths), tilt, seed. The index of a plant is its identity in saves and on the network, so **a new `trees.bin` makes old saves forget which bushes were flattened**. `scatter.json` says which models of the art catalogs stand for each species and what covers the ground in each cover class. To change how a place looks up close, change `tools/worldgen/scatter.py`; no rebuild of the map is needed, only `gen.py --fast` and the `DA_Foliage` step.
+
+# The generator, `tools/worldgen`
+    python3.13 -m venv .venv && .venv/bin/pip install -r tools/worldgen/requirements.txt
+    .venv/bin/python tools/worldgen/gen.py --shots shots/world      # about 6 minutes, 4 GB of memory; --fast skips the erosion
+    .venv/bin/python tools/worldgen/check.py                        # reads the files back as the game does
+
+1. `geo.py`: everything drawn by hand: heights, rivers, lakes, mesas, streets, rail, tunnels, sizes of lots, extra links. Change the map here.
+2. `terrain.py`: stream-power erosion makes real drainage; 1.5 million rain drops cut rills and leave fans; loose slopes slide; wind builds dunes and scours round Boise City; limestone ledges, river beds with bars and cut banks, a benched quarry.
+3. `network.py`: roads find the cheapest way over the eroded land, join where they meet, never on a bridge; then one least-squares problem gives all roads a common, limited grade. Highways at most 7.5%, dirt 14%, rail 2.2%.
+4. `towns.py`: named places first, at the coordinates of `locations.js` (a lot may move a few metres; missions should use the lot), then streets fill with lots, then a site every 100 to 170 m along country roads.
+5. `under.py` tunnels and portals, `cover.py` fields, fences, paint, plants, `export.py`.
+
+# In Unreal
+| Files | What they do |
+|---|---|
+| `BCWorldData` | reads the files once per process; heights, water, nearest road |
+| `BCWorldMapSubsystem` | the public face, through `UBCWorldMapBase::Get(this)` in `BCCore/Public/Interfaces/BCWorldGenInterface.h` |
+| `BCFoliageManager`, `BCFoliageSet` | trees, bushes, rocks, crops, grass, litter; what was knocked down |
+| `BCWorldBuilder` and `BCTerrain/Road/Water*.cpp` | editor only: landscape, meshes, water |
+| `bc/world.py` | runs the steps, makes the materials, calls the others |
+
+**Ground.** One landscape, 5041 samples at 1 m, Z scale 50, Nanite, 100 tiles, never streamed out: it is small, and six players can be anywhere. Beyond it a Nanite mesh runs 39 km to the horizon.
+**Roads** are real geometry: crown, wheel ruts, washboard, potholes, a ragged edge that sinks into the shoulder, kerbs and slabs with joints. The wheels drive on the same triangles, to within 1 cm. Vertex colour: red wheel tracks, green where water stands, blue towards the edge, alpha grass between the ruts.
+**Bridges**: riveted through and pony trusses, an arched city viaduct with balusters and lamps, timber trestles, low-water slabs. **Tunnels**: brick storm drain with a bent grille at the river, a timbered mine with ore rails, a cave. Manholes and cellars are places in `structures.json`; the hatch itself belongs to interaction, which moves the player between `bottom` and `top`.
+**Plants.** Trees and boulders always exist (512 m groups). Bushes within 450 m, grass, crops and litter within 90 m, made on worker threads at 1.5 ms a frame. Plant models come from `assets-src/nature`. They are not visible in the editor until you press Play.
+Mesh material slots are `MI_World_<slot>`, table in `bc/world.py`.
+
+# Network model
+- Files are the same everywhere, so ground, roads, water and plants need no traffic. Clients and server must run the same build.
+- The only state is which bushes and thin trees are down: a fast array on `ABCFoliageManager`, always relevant, dormant until something falls. About 14 bytes a plant; driving fast through sagebrush costs the others about 0.2 kB/s. A late joiner gets the whole list (at most 800, 11 kB once) and sees the plants lying, not falling.
+- Clients cannot ask for anything. The server finds plants under moving cars itself, ten times a second, and offers `FellPlants` to explosions. Thin trees never block cars, so the driver is never corrected by a tree the server already felled.
+- The server makes tree collision within 130 m of **every** player. On clients the same components exist round the local player.
+- `GetFelledPlants` and `SetFelledPlants` are for the save.
+
+# Tuning
+| Setting | Meaning | High | Mac 60 fps |
+|---|---|---|---|
+| `bc.GroundCover.Distance` | metres of grass round the camera | 90 | 60 |
+| `bc.GroundCover.Density` | share of it, times `foliage.DensityScale` | 1 | .6 |
+| `bc.Trees.WindDistance` | trees move up to here; still trees keep their cached shadows | 140 | 70 |
+| `bc.Foliage.BudgetMs` | game thread time a frame | 1.5 | 1 |
+
+They have the scalability flag; `Config/DefaultScalability.ini` should set them per `FoliageQuality` level. `LOADING_RANGE` in `bc/world.py`: 800 m of roads, fences and buildings round each player.
+
+# Check when compiling
+The code was type-checked and its geometry run against a small stand-in for the engine headers, not against Unreal.
+- `ALandscapeProxy::Import` with an empty layer view, then `ULandscapeSubsystem::ChangeGridSize`; `ALandscapeProxy::VisibilityLayer` is not null at that moment; whether Nanite tiles are cut by the visibility layer without the hole material.
+- `bEnableNanite` on the landscape, `bAffectsLandscape`, `bEnableLocalOnlyTessellation`, `LocalTessellationExtent` are set by reflection: a warning in the log means a name changed.
+- Exported from the Water module: `UWaterSplineComponent::K2_SynchronizeAndBroadcastDataChange`, `UWaterBodyRiverComponent::SetRiverWidthAtSplineInputKey`. If the river is twice as wide as its bed, the width is measured from the middle: drop the factor 2 in `BCWaterBuilder.cpp`.
+- `FMeshNaniteSettings::FallbackRelativeError` is in per cent of the mesh size. If cars float or sink by more than 1 cm, look here.
+- `UInstancedStaticMeshComponent::AddInstances` in world space before `RegisterComponent`; updating instances of a component with static mobility.
+- `ConfigurePartition` finds properties called `LoadingRange` inside the runtime hash.
+- `unreal.WorldPartitionBlueprintLibrary.get_actor_descs` returning a list.
+- Names of the parameters in `/Water/Materials/WaterSurface/Water_Material_River`.
+
+# Test plan
+1. `build_all.py`, open `BC_World`: no `world:` errors in the log. Play from the Barrow filling station; drive to Dallas, Joplin and Boise City without a gap, step or floating kerb; `stat unit` on the way.
+2. Walk the storm drain from the river grille to the bank cellar, the mine from the adit to the quarry.
+3. Two clients, `Net PktLag=100`, `Net PktLoss=2`: one drives through brush at 60 km/h, the other sees the same plants fall the same way within half a second; no correction jolts for the driver.
+4. Six clients in six towns: the host's frame time; each stands on trees' roots, rocks and bridges without falling through.
+5. Fell 50 plants, join with a new client: they lie. Save, load: they still lie. Disconnect and return within 30 s: the same.
+6. Edge of the map: `BC.Event.World.EdgeOfMap` once going out and once coming back, a wall 270 m further.

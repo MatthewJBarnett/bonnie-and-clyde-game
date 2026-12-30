@@ -13,8 +13,15 @@ As always: read a script before its first run, and run only scripts from this re
 | # | State | Command | Look for |
 |---|---|---|---|
 | 1 | test, please run first | `tools/blender.sh assets-src/materials/build.py 2048 list`, then one name from the list at `4096` | Does it run, how long, how many MB. Report here |
-| 2 | after 1 works | `tools/blender.sh assets-src/materials/build.py 4096 all` | Any line starting FAILED |
+| 2 | ready | `tools/blender.sh assets-src/vehicles/c2_1920s.py all final` | Your own ten cars |
+| 3 | ready | `tools/blender.sh assets-src/rail/build.py --noshot` | Trains, track, bridges, derrick, elevator, windmill, prison, biplane: about 40 |
+| 4 | ready | `tools/blender.sh assets-src/nature/trees.py all` | Trees, several ages of each |
+| 5 | after 1 works | `tools/blender.sh assets-src/materials/build.py 4096 all` | Lines starting FAILED |
+| 6 | soon | furniture, building kit, weapons, props, people | Listed when their authors finish |
 
-Lettering on some models is painted with the free Liberation and GNU FreeFont families. Install them and set `BC_FONTS` to the folder that holds `liberation/` and `freefont/`; scripts are being changed to read it.
+Start with 1. If it works, 3 and 4 help most: the cloud machine is overloaded and has built few of them. Several can run side by side on your computer; `flock` does not exist on a Mac, so nothing queues them.
+A few scripts compile a small C or C++ helper with `g++`, `gcc` or `cc`; the Xcode command line tools provide these. If one fails, paste the message here.
+
+Lettering on some models is painted with the free Liberation and GNU FreeFont families. Install them and set `BC_FONTS` to the folder that holds `liberation/` and `freefont/`; `tools/blender.sh` then redirects all scripts there by itself.
 
 More jobs are added as each art area is finished: weapons, building kit, furniture, trees, props, rail, people, cars.

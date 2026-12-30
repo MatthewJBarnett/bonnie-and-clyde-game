@@ -131,7 +131,7 @@ void FBCRippleData::Load(UBCDataSubsystem& Files)
 			const FString Field(Pair.Key);
 			double* Slot = Book.Tuning.Find(Field);
 			double Number = 0.0;
-			if (Slot && Json->TryGetNumberField(Field, Number))
+			if (Slot && Pair.Value.IsValid() && Pair.Value->TryGetNumber(Number))
 			{
 				*Slot = Number;
 			}

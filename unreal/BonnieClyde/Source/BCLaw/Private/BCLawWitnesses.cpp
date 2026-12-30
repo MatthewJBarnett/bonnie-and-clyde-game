@@ -14,7 +14,9 @@
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCWordInterface.h"
 
 namespace BCLawPhones
 {
@@ -610,6 +612,8 @@ bool FBCLawWitnesses::TickTeller(FBCLawIncident& Incident, FBCTeller& Teller, fl
 	{
 		Notify(Teller, EBCWitnessEvent::Reported);
 		const TMap<FName, FBCLawLook> Seen = Teller.Seen;
+		const IBCAIPerson* Somebody = Cast<IBCAIPerson>(Person);
+		Incident.Caller = Somebody && !Somebody->GetPersonName().IsEmpty() ? Somebody->GetPersonName() : FString(TEXT("a caller"));
 		if (Incident.bSighting)
 		{
 			for (const TPair<FName, FBCLawLook>& Pair : Seen)
@@ -661,20 +665,6 @@ void FBCLawWitnesses::Tick(float DeltaTime)
 					{
 						State->RingAlarm(Incident.AlarmPhone, Incident.Location, 45.f);
 					}
-					TMap<FName, FBCLawLook> Named;
-					for (const TPair<FName, FBCOffence>& Pair : Incident.Offenders)
-					{
-						const FBCOutlaw* Outlaw = Law.FindOutlaw(Pair.Key);
-						if (Outlaw && Pair.Value.Heat > 0.f)
-						{
-							Named.Add(Pair.Key, UBCLawSubsystem::LookOf(*Outlaw));
-						}
-					}
-					if (Incident.bAnyWitness && !Named.IsEmpty())
-					{
-						Law.ApplyReport(Incident, Named, nullptr, TEXT("by the alarm wire"));
-					}
-					else
 					{
 						// A wire tells where, not who.
 						Incident.bToldUnknown = true;
@@ -806,6 +796,12 @@ void FBCLawWitnesses::Sighting(FBCOutlaw& Outlaw)
 		return;
 	}
 	const FVector Where = Pawn->GetActorLocation();
+	const IBCWordInterface* Word = IBCWordInterface::Get(Law.GetWorld());
+	if (Word && !Word->TownKnows(Word->TownAt(Where), Outlaw.Id) && Law.Now() - Outlaw.SeenTime > 20.0)
+	{
+		// Nobody here has heard of them, and the chase went by some other street.
+		return;
+	}
 	const float Friendly = Law.Courts().LocalOpinion(Outlaw.Id, Where) * 0.5f + 0.5f;
 	if (FMath::FRand() < 0.35f + Friendly * 0.5f)
 	{

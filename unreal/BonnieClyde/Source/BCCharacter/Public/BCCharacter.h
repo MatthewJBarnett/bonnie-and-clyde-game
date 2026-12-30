@@ -77,6 +77,25 @@ struct FBCClipRep
 	UPROPERTY() uint8 VehicleSeat = 0;
 };
 
+/** What somebody who bleeds is doing. Replicated in full, so that late joiners see it. Times are server time. */
+USTRUCT()
+struct FBCHelplessRep
+{
+	GENERATED_BODY()
+
+	/** A hand on the wound: no crawling, slower bleeding. */
+	UPROPERTY() bool bPressing = false;
+	/** Counts the cries for help. */
+	UPROPERTY() uint8 Calls = 0;
+	UPROPERTY() float CallTime = 0.f;
+	/** The arm points until then, at this person or this place. */
+	UPROPERTY() float PointUntil = 0.f;
+	UPROPERTY() TObjectPtr<AActor> PointTarget = nullptr;
+	UPROPERTY() FVector_NetQuantize PointAt = FVector_NetQuantize(ForceInitToZero);
+	/** Who drags them by the collar. */
+	UPROPERTY() TObjectPtr<APawn> Dragger = nullptr;
+};
+
 /** Getting into a car or out of it, as this machine shows it. Started by the replicated clip; the animation bends the clip between door and seat. */
 struct FBCBoard
 {
@@ -200,6 +219,21 @@ public:
 	void ConfirmGround(const FVector& At);
 	/** Server. Down or dead: gives up waiting. */
 	void GiveUp();
+	// ---- bleeding, but not idle. BCCharacterDowned.cpp. Server, from the player's controller:
+	void PressWound(bool bPress);
+	void CallOut();
+	void PointOut(const FVector& Direction);
+	/** A sack or the loose rounds, to the nearest friend on that side. */
+	void TossToFriend(const FVector& Direction);
+	void SetDraggedBy(APawn* By, bool bDrag);
+	// Any machine:
+	const FBCHelplessRep& GetHelpless() const { return Helpless; }
+	/** The friend whose collar is in this person's left hand. */
+	ABCCharacter* GetDragging() const { return Dragging; }
+	bool GetPointing(FVector& OutPlace) const;
+	/** Fired a moment ago while lying: the arm is still up. */
+	bool IsShootingDown() const;
+
 	/** Server. Healthy, on their feet, nothing held over. */
 	void RestoreForRespawn();
 
@@ -295,6 +329,7 @@ protected:
 	UFUNCTION() void OnRep_ClipRep();
 	UFUNCTION() void OnRep_Knock();
 	UFUNCTION() void OnRep_HoldForGround();
+	UFUNCTION() void OnRep_Helpless(const FBCHelplessRep& Old);
 
 	UPROPERTY(ReplicatedUsing = OnRep_Look) FBCLook Look;
 	UPROPERTY(ReplicatedUsing = OnRep_PoseRep) FBCPoseRep PoseRep;
@@ -303,6 +338,8 @@ protected:
 	UPROPERTY(ReplicatedUsing = OnRep_ClipRep) FBCClipRep ClipRep;
 	UPROPERTY(ReplicatedUsing = OnRep_Knock) FBCKnockRep Knock;
 	UPROPERTY(Replicated) FBCDownRep Down;
+	UPROPERTY(ReplicatedUsing = OnRep_Helpless) FBCHelplessRep Helpless;
+	UPROPERTY(Replicated) TObjectPtr<ABCCharacter> Dragging = nullptr;
 	UPROPERTY(Replicated) TObjectPtr<AActor> GazeTarget;
 	UPROPERTY(Replicated) EBCEmotion Emotion = EBCEmotion::Neutral;
 	UPROPERTY(Replicated) EBCHoldStance HoldStance = EBCHoldStance::None;
@@ -325,6 +362,11 @@ private:
 	void WatchCondition();
 	void TickDown();
 	void TickGroundHold();
+	void TickHelpless(float DeltaSeconds);
+	void ResetHelpless();
+	void FollowDragger(float DeltaSeconds);
+	void ShowCall();
+	void ShowPoint();
 	bool FindGround(const FVector& Near, FVector& OutLocation) const;
 	void ApplySeat();
 	/** Also understands vehicles that attach people themselves. */
@@ -356,6 +398,14 @@ private:
 	void RefreshSpeedScale();
 	void RaiseEvent(const FGameplayTag& Tag, AActor* EventInstigator, AActor* Target, FName Name, float Amount) const;
 	UBCAnimInstance* GetBCAnim() const;
+
+	/** Server: seconds that pressing the wound has gained, and what is not yet added. */
+	float WoundGained = 0.f;
+	float PendingGain = 0.f;
+	bool bWasDragged = false;
+	bool bWasDragging = false;
+	double NextToss = 0.0;
+	double LastShotDown = -100.0;
 
 	FBCBoard Board;
 	/** The seat that was left last. */

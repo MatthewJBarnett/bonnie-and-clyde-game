@@ -20,6 +20,7 @@
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "MotionWarpingComponent.h"
@@ -115,6 +116,8 @@ void ABCCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, HoldStance, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, SpeedScaleRep, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bLocked, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, Helpless, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, Dragging, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bPlayerSide, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bFreeVault, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bLimps, Params);
@@ -194,6 +197,7 @@ void ABCCharacter::Tick(float DeltaSeconds)
 	ResolveSeat();
 	WatchCondition();
 	TickBoard();
+	TickHelpless(DeltaSeconds);
 
 	if (HasAuthority())
 	{
@@ -435,10 +439,17 @@ void ABCCharacter::WatchCondition()
 		Down.Start = Now;
 		Down.End = Now + UBCCharacterSettings::Get().BleedOutSeconds;
 		SetEmotion(EBCEmotion::Pain);
+		ResetHelpless();
+		UBCInteractionServiceBase* Things = IsPlayerControlled() ? UBCInteractionServiceBase::Get(this) : nullptr;
+		if (Things)
+		{
+			Things->Notify(this, NSLOCTEXT("BCCharacter", "DownHelp", "You can crawl. Hold jump to press the wound, melee calls, order points, throw tosses your rounds, and a pistol still fires"), false);
+		}
 	}
 	else if (Old == EBCCondition::Down || New == EBCCondition::Dead)
 	{
 		Down = FBCDownRep();
+		ResetHelpless();
 		SetEmotion(EBCEmotion::Neutral);
 	}
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Down, this);
@@ -1079,7 +1090,10 @@ void ABCCharacter::OnCombatAction(EBCCombatAction Action, FName Weapon, float Se
 
 	switch (Action)
 	{
-	case EBCCombatAction::Fire: AddRecoilPose(HoldStance == EBCHoldStance::LongGun ? 0.9f : 0.6f); break;
+	case EBCCombatAction::Fire:
+		AddRecoilPose(HoldStance == EBCHoldStance::LongGun ? 0.9f : 0.6f);
+		LastShotDown = Condition == EBCCondition::Down ? GetWorld()->GetTimeSeconds() : LastShotDown;
+		break;
 	case EBCCombatAction::Reload: Try(TEXT("reload_") + WeaponName, TEXT("reload"), true); break;
 	case EBCCombatAction::ReloadRound: Try(TEXT("reload_round_") + WeaponName, TEXT("reload_round"), true); break;
 	case EBCCombatAction::Equip: Try(TEXT("equip_") + WeaponName, TEXT("equip"), true); break;
@@ -1935,7 +1949,13 @@ bool ABCCharacter::GetCoverInfo(FBCCoverInfo& Out) const
 
 FVector ABCCharacter::GetPawnViewLocation() const
 {
-	return GetActorLocation() + FVector(0.f, 0.f, ActiveSeat.Vehicle ? 60.f : BaseEyeHeight);
+	// Lying: a forearm above the ground
+	return GetActorLocation() + FVector(0.f, 0.f, ActiveSeat.Vehicle ? 60.f : Condition == EBCCondition::Down ? 40.f - GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : BaseEyeHeight);
+}
+
+bool ABCCharacter::IsShootingDown() const
+{
+	return Condition == EBCCondition::Down && HoldStance == EBCHoldStance::Pistol && GetWorld()->GetTimeSeconds() - LastShotDown < 1.6;
 }
 
 FRotator ABCCharacter::GetViewDirection() const

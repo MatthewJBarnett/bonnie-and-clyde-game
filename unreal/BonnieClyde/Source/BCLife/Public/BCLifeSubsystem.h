@@ -9,14 +9,19 @@
 class ABCGameState;
 class ABCPlayerState;
 class APlayerState;
+class FBCLegend;
+class FBCLegendBook;
 class FBCLifeData;
 class FBCLifeScenes;
+class FBCWord;
 class FJsonObject;
 class IBCAIPerson;
 class IBCAIService;
 class IBCLawInterface;
+class UBCLegendStateComponent;
 class UBCLifePlayerComponent;
 class UBCLifeStateComponent;
+class UBCRecordComponent;
 struct FBCEvent;
 struct FBCGate;
 struct FBCResidentData;
@@ -259,6 +264,15 @@ public:
 	bool ImportSave(const FString& Json);
 	const FBCLifeData& Data() const;
 	UBCLifeStateComponent* State() const { return StateComponent.Get(); }
+	// ---- The word, the legend and the record. Only once IsReady
+	FBCWord& Word() const { return *WordDesk; }
+	FBCLegend& Legend() const { return *LegendDesk; }
+	UBCLegendStateComponent* LegendState() const { return LegendComponent.Get(); }
+	UBCRecordComponent* Record() const { return RecordComponent.Get(); }
+	/** Somebody here has heard of them, or knows what they did. */
+	bool HasHeard(const FBCResidentState& Resident, FName CastId) const;
+	FName NearestPlaceTo(const FVector& Position) const { return NearestPlace(Position, 6000.f); }
+	void TellPlayer(const FBCLifePlayer& Player, const FString& Text, bool bBad) const { Tell(Player, Text, bBad); }
 	IBCAIService* AI() const;
 	IBCLawInterface* Law() const;
 	void Raise(const TCHAR* Tag, AActor* Instigator, AActor* Target, const FVector& Where, FName Name = NAME_None, float Amount = 0.f) const;
@@ -321,6 +335,14 @@ private:
 	void OnRobbery(const FBCEvent& Event);
 	void OnMission(const FBCEvent& Event);
 	void OnPrompt(const FBCEvent& Event);
+	void OnPoem(const FBCEvent& Event);
+	/** Puts a fact into the record of deeds, and sees to it that somebody finds out in the end. */
+	void WriteDown(FBCLifeFact& Fact);
+	/** An officer writes his report: escapes and arrests. */
+	void TellOffice(int32 Id, FName Crime, FName CastId, const FVector& Position, float Stars, float Sympathy, float Weight);
+	bool IsMasked(FName CastId) const { const FBCLifePlayer* Player = FindPlayerByCast(CastId); return Player && Player->bMasked; }
+	/** Opinion from which somebody opens the door to them. */
+	float HideNeeds(FName CastId) const;
 	float FeelAbout(const FBCResidentState& Resident, const FBCLifeFact& Fact) const;
 	void Witness(FBCLifeFact& Fact, bool bRecognised);
 	void Gossip();
@@ -379,6 +401,12 @@ private:
 	/** Secrets whose money is gone, for everybody. */
 	TSet<FName> Emptied;
 	TSharedPtr<FBCLifeScenes> Scenes;
+	TSharedPtr<FBCWord> WordDesk;
+	TSharedPtr<FBCLegend> LegendDesk;
+	TWeakObjectPtr<UBCLegendStateComponent> LegendComponent;
+	TWeakObjectPtr<UBCRecordComponent> RecordComponent;
+	/** Place to how the job there began: door dark con. */
+	TMap<FName, FName> JobHow;
 
 	TWeakObjectPtr<UBCLifeStateComponent> StateComponent;
 	struct FListener

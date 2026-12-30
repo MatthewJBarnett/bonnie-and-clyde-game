@@ -109,12 +109,12 @@ export class Web{
  floors(now,view){const T=this.T;
   this.A.forEach((A,ai)=>{for(const n of ['food','fuel','doctor','guns']){const L=A.needs[n].map(k=>this.place(k)),cheap=n==='food'&&L.every(i=>view[i].shut||view[i].price>T.priceCap);
     if(!cheap&&!L.every(i=>view[i].shut))continue;
-    let best=-1,old=-1;for(const i of L){const age=now-this.p[i].hit;if(age>=T.floorHours&&age>old){old=age;best=i}}
+    let best=-1,old=-1;for(const i of L){const age=this.p[i].hit<0?T.floorHours:now-this.p[i].hit;if(age>=T.floorHours&&age>old){old=age;best=i}}
     if(best>=0){this.say('restore',{place:best});view[best].shut=false;view[best].price=100;if(this.p[best].cash<T.fresh)this.p[best].cash=T.fresh}}
    let value=0;const last=Math.max(...A.places.map(k=>this.p[this.place(k)].refill));let pick=-1,most=0;
    // Something modest: enough to be worth the trouble, never the big safe again.
    let dark=0,oldest=-1,age=-1;
-   for(const k of A.places){const i=this.place(k),v=this.P[i].value;if(view[i].shut){dark++;if(now-this.p[i].hit>age){age=now-this.p[i].hit;oldest=i}}
+   for(const k of A.places){const i=this.place(k),v=this.P[i].value;if(view[i].shut){dark++;if(this.p[i].hit>=0&&now-this.p[i].hit>age){age=now-this.p[i].hit;oldest=i}}
     if(!v)continue;if(!view[i].shut&&view[i].full<=now)value+=v;else if(v>=A.minRob&&now-this.p[i].hit>=T.robAfter){const s=unit(this.seed,i+now)-v/A.minRob/2;if(pick<0||s>most){most=s;pick=i}}}
    if(dark>A.places.length*T.darkMost&&age>=T.darkHours){this.say('restore',{place:oldest});view[oldest].shut=false}
    if(value<A.minRob&&pick>=0&&now-last>=T.robEvery){this.p[pick].refill=now;this.say('refill',{place:pick});view[pick].full=now;view[pick].shut=false}})}

@@ -443,6 +443,16 @@ bool UBCCombatComponent::CanAct() const
 	return Condition == EBCCondition::Able && !bIsHeld && !HasBit(BCStateBit::Staggered);
 }
 
+bool UBCCombatComponent::CanShoot() const
+{
+	if (CanAct())
+	{
+		return true;
+	}
+	const FBCWeaponDef& Weapon = FBCWeapons::Get(EquippedIndex());
+	return Condition == EBCCondition::Down && !bIsHeld && IsPlayerSide() && !IsHolstered() && Weapon.IsGun() && Weapon.Hands == 1 && Weapon.Pellets <= 1;
+}
+
 FVector UBCCombatComponent::GetFeet() const
 {
 	const ACharacter* Person = GetPerson();
@@ -1904,7 +1914,17 @@ void UBCCombatComponent::PoseWeapon(const FBCWeaponDef& Weapon)
 	{
 		return;
 	}
-	if (bBoxInHand && HandModel && GetPerson())
+	const ACharacter* Armed = GetPerson();
+	const USkeletalMeshComponent* ArmedBody = Armed ? Armed->GetMesh() : nullptr;
+	static const FName Knuckle(TEXT("finger2_r"));
+	if (bBoxInHand && HandModel && ArmedBody && ArmedBody->GetBoneIndex(GHandBone) != INDEX_NONE && ArmedBody->GetBoneIndex(Knuckle) != INDEX_NONE)
+	{
+		// A real hand: the box lies in it and points where the hand does.
+		const FVector Wrist = ArmedBody->GetBoneLocation(GHandBone);
+		const FVector Along = (ArmedBody->GetBoneLocation(Knuckle) - Wrist).GetSafeNormal();
+		HandModel->SetWorldLocationAndRotation(Wrist + Along * (Weapon.bLong ? 22.0 : 13.0), FRotationMatrix::MakeFromXZ(Along, FVector::UpVector).ToQuat());
+	}
+	else if (bBoxInHand && HandModel && Armed)
 	{
 		// Nobody knows how this skeleton holds things, so the box simply points where the person does.
 		const AActor* Holder = GetOwner();

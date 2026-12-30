@@ -1,5 +1,5 @@
 # BCCharacter: people, players, camera
-**Written, not compiled in Unreal.** The C++ was type-checked with clang against hand-written stand-ins for the engine headers. That finds our own mistakes, not wrong ideas about the engine.
+**First version runs on 5.8.2. The parts under "Movement of the body", "Faces" and "Bleeding" (30 December 2026) are written, not compiled in Unreal.** They were checked with clang against stand-ins for the engine headers; the animation graph was also run that way with Clyde's skeleton and the real clips. That finds our own mistakes, not wrong ideas about the engine.
 Owner: Matthew's side, except files whose names start with `Cast` (contributor 2).
 
 | File | What it does |
@@ -10,6 +10,9 @@ Owner: Matthew's side, except files whose names start with `Cast` (contributor 2
 | `BCPartyComponent` (on the game state) | Solo partner, switching, guests taking over the partner, respawn, holding a character for 30 s after a lost connection |
 | `BCPartnerController` | The computer's partner: follows, waits, takes cover, fights, revives, gets into the car |
 | `BCAnimInstance`, `BCAnimGraph` | The animation graph, in C++; no Animation Blueprint is needed |
+| `BCWeaponGrip` | How each weapon lies in the hand, and how the hands of a skeleton are built |
+| `BCCharacterDowned`, `BCDragPrompts` | What people do while they bleed; dragging a friend |
+| `BCCharacterTools` | Editor only: levels of detail for `characters.py` |
 | `BCMotionMatching` | The only file that touches Pose Search |
 | `BCAppearanceComponent`, `BCFaceComponent` | Meshes, hair, hats, masks, dirt, blood, wounds; expression, blinking, eyes, speech |
 | `BCPlayStyle` | Play styles, bodies, animation sets and the interface for the cast |
@@ -31,11 +34,35 @@ Morph targets on the head: `blink smile frown brow_up brow_down eyes_wide jaw_op
 ### Clips (`UBCAnimSet`)
 In `SourceArt/characters/anim/*.glb`, made in place. Optional `clips.json` beside them: `{"walk":{"speed":150,"cycles":1}}`, in cm/s. **Every clip is optional.** Without clips the graph computes walking, running, crouching, swimming, climbing, sitting, driving, cover and lying, so people move from the first day.
 - Movement: `idle walk run sprint crouch_idle crouch_walk` (each also `_b _l _r`), `aim_pistol aim_rifle jump fall swim swim_idle ladder cover_low cover_high vault step slide climb drive sit lean_out ride_motorcycle ride_horse down crawl`
-- Actions: `reload reload_<weapon> reload_round equip melee melee_<n> melee_heavy takedown block parry throw grapple choke shove held stagger hit hands_up cuffed mask revive enter_*_l enter_*_r leave_*`
+- Actions: `reload reload_<weapon> reload_round equip melee melee_<n> melee_heavy takedown block parry throw grapple choke shove held stagger hit hands_up cuffed mask revive enter_car_l enter_car_r exit_car_l exit_car_r hotwire idle_<cast id>`
 - `PlayWarpedClip` needs root motion and a Motion Warping window named `Target`; without the window the clip plays without bending.
+
+### Movement of the body
+- **Clips are made for a man of 1.75 m** (hips 94.1 cm). Bone lengths always come from the person's own mesh, and the hips are scaled by hip height, so no retargeting settings are needed.
+- **Cars.** `enter_car_*` and `exit_car_*` have no root motion: the hips carry the body. They play in the space of the door point (`FBCBoard`, `FBCBoardFrame`), and the way of the hips is bent to the real seat. The capsule goes to the door in 0.2 s; the hand shuts the door at 1.15 s; `drive` or `sit` blends in within 0.15 s. Getting out: door at 0.15 s, no walking for 0.8 s, any movement after that ends the clip. Coming from the wrong side, people get in by the near door and slide across, if that seat is empty. Saddles, truck beds and running boards have no such clip. Without clips people stand at the door and sit when they sit.
+- **Waiting.** After 3 s on one spot with empty hands: `idle_<cast id>`, for others `idle_2` or `idle_3`.
+- **Guns.** The place of the gun comes first, both hands follow. Models lie at the zero point of the bone `weapon`, whose axes are not a gun's, so `FindWeapon` turns them. Grip, stock length and fingers per weapon: the table in `BCWeaponGrip.cpp`.
+- **Feet** stay where they were put down, up to 15 cm; the computed walk moves them exactly as fast as the ground. Turning on the spot: feet wait, hips and back twist, then one foot steps after the other from 40 degrees on.
+- **Distance.** Everything within 40 m of the camera; leaning, gait and turning within 120 m; beyond that only the clip.
+
+### Faces
+Nine shapes on every part that has them, teeth included; the jaw is a shape, the bone `jaw` is not turned. `Speak(seconds)` moves the lips by length alone. `SpeakLine(text, seconds)` follows the letters and `SetVoiceLevel(0..1)` the loudness of a recording. **Nobody calls these two yet:** in `UBCAudioSubsystem::Speak`, replace `Character->Speak(Seconds)` by `Character->SpeakLine(Line, Seconds)`.
 
 ### Motion matching
 Used only when `DA_AnimSet` has a `StandingDatabase` that contains clips. Python cannot fill one reliably, so once the clips exist: make a Pose Search schema (bones `hips foot_l foot_r`, trajectory -0.4 to 1.0 s) and databases `/Game/Generated/Characters/MotionMatching/PSD_Standing` and `PSD_Crouched`, add the movement clips, and run `characters.py` again. Until then clips are blended by speed and direction.
+
+## Bleeding
+45 s, and never idle. Combat already ignores all damage to somebody who is down, so a friend's bullet costs them nothing.
+| Key while down | Does |
+|---|---|
+| Move | crawls, 45 cm/s |
+| Jump, held | hand on the wound: half a second gained for each second, 20 s at most, no crawling |
+| Melee | calls: everybody within hearing, enemies within 22 m too (`BC.Event.CharacterFX.Call`) |
+| OrderPartner | points for 4 s at the enemy nearest to the middle of the view, or at the place (`BC.Event.CharacterFX.Point`) |
+| Throw | tosses the last sack, else the loose rounds of a gun the friend also has, up to 11 m |
+| Fire | with revolver or .45 in the hand: what is in it, at 2.8 times the spread, no reloading |
+
+A friend gets the line "Drag by the collar": backwards at about a third of the speed, a pistol may stay out, a long gun is put away. State is in `FBCHelplessRep` and `Dragging`. The HUD does not yet draw a mark for the two events.
 
 ## Interface for other modules
 `BCCore/Public/Interfaces/BCCharacterInterface.h`: `IBCCharacterInterface` (people), `IBCPlayerInterface` (controller), `IBCPartyInterface` (game state), `IBCPartnerBrain`, `IBCWaterProviderInterface`. Tags are in `Config/Tags/character.ini`.
@@ -72,6 +99,19 @@ Bleeding out 45 s, reviving 4 s, waiting for a lost player 30 s: `DefaultBCChara
 5. `SetNetCullDistanceSquared`, `SetNetUpdateFrequency` in a constructor; `SetupIrisSupport`; `PreInitializeComponents` adding components.
 6. Python: names of the Interchange pipeline properties, `override_pipelines`, `use_custom_primitive_data`, `MSM_CLOTH`. Each unknown property logs a warning and the script goes on.
 7. The sign of mouse Y and `MouseSensitivity` (2 degrees for each unit), and which way fingers curl.
+
+## Test first (30 December 2026)
+Build C++, run `tools/blender.sh assets-src/cast/anim.py build`, delete `Content/Generated/Characters` and `Saved/bc_characters.json` once, then `materials`, `characters`.
+1. Log of `characters.py`: vertices for each level, no "no clips for", no "no skin material".
+2. A picture from 1.6 m and from 30 cm: hat, head and clothes stay. Brows are there from 10 m.
+3. Revolver, Thompson, rifle: hanging, ready, aimed, while walking. Does the gun lie in the fist, the left hand on the fore-end, the barrel on the target? If it points to the side, `F.GunInHand` and the axes of `weapon` do not agree.
+4. Get in on both sides of a Ford and a truck, from the wrong side, from a rolling car; get out; with two players, and join while somebody gets in. Hips on the seat, no jump at 1.5 s, door in time with the hand. `p.NetShowCorrections 1`.
+5. Drive curves and change gear: hands on the rim, right hand to the lever and back.
+6. Aim and turn on the spot, stop from a sprint, stand on stairs: feet do not slide, knees do not snap.
+7. Two players: one goes down, crawls, presses, calls, points, tosses, shoots; the other drags them round a corner. Join late while it happens. Leave the game while dragging.
+8. Stand still for 4 s: the personal idle.
+
+Uncertain: whether `delete_asset` frees meshes in use; `bRemapMorphTargets` (looked up by name; if it is missing faces freeze at level 1, though heads with brows stay whole there); the glTF parameter name `BaseColorFactor`; whether `Find("down")` lies on its back in the final clip (which way the head points when dragged); the place of the gear lever (a guess, 45 cm ahead and 27 to the right of the hips).
 
 ## Test plan
 Two clients, then six, with `Net PktLag=100` and `Net PktLoss=2`; again with 250 ms.

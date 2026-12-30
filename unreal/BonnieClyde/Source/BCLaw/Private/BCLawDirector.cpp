@@ -14,6 +14,7 @@
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "Interfaces/BCWordInterface.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
@@ -517,6 +518,13 @@ void FBCLawDirector::Staff()
 		{
 			continue;
 		}
+		const IBCWordInterface* Word = IBCWordInterface::Get(Law.GetWorld());
+		if (Word && !Cluster.People.ContainsByPredicate([Word](const FBCOutlaw* Outlaw) { return Word->OfficeStars(Word->OfficeAt(Outlaw->LastSeen), Outlaw->Id) > 0.f; }))
+		{
+			// The office here has not been told. Those who are after them already have to manage alone.
+			Lead.NextUnitAt = Time + 2.0;
+			continue;
+		}
 		const int32 Stars = FMath::Clamp(FMath::FloorToInt32(Cluster.Heat), 1, 5);
 		TArray<EBCLawAgency> Wanted = BCLawTables::GetResponse(Stars);
 		// More friends, more men: one car for every two wanted people after the first two.
@@ -524,7 +532,7 @@ void FBCLawDirector::Staff()
 		{
 			Wanted.Add(Stars >= 3 ? EBCLawAgency::State : EBCLawAgency::Deputy);
 		}
-		const FName Town = Law.Witnesses().TownOf(Lead.Pawn->GetActorLocation(), 0.f);
+		const FName Town = Law.Witnesses().TownOf(Lead.LastSeen, 0.f);
 		const bool bCut = !Town.IsNone() && !Law.Witnesses().IsTrunkUp(Town);
 		if (bCut)
 		{
@@ -562,7 +570,7 @@ void FBCLawDirector::Staff()
 			{
 				if (Pair.Value.Type == TEXT("police"))
 				{
-					Station = FMath::Min(Station, BCLawDispatch::Metres(Pair.Value.Position, Lead.Pawn->GetActorLocation()));
+					Station = FMath::Min(Station, BCLawDispatch::Metres(Pair.Value.Position, Lead.LastSeen));
 				}
 			}
 		}
@@ -677,6 +685,12 @@ void FBCLawDirector::PlanRoadblocks()
 		FBCRoadHit Spot;
 		if (Near >= (Outlaw.Shown >= 4.f ? 2 : 1) || !Law.Roads().Ahead(Car->GetActorLocation(), Velocity, static_cast<float>(FMath::Clamp(Speed * 13.0, 210.0, 340.0)) * BCMetre, Spot))
 		{
+			continue;
+		}
+		const IBCWordInterface* Word = IBCWordInterface::Get(Law.GetWorld());
+		if (Word && Word->OfficeStars(Word->OfficeAt(Spot.Point), Outlaw.Id) <= 0.f)
+		{
+			// A roadblock needs somebody who has been rung up.
 			continue;
 		}
 		if (BCLawTables::GetRegion(Spot.Point) != Outlaw.Region || !Law.FindGround(Spot.Point) || !Law.IsUnseen(Spot.Point, 150.f))

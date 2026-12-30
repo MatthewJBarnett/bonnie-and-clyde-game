@@ -1,0 +1,1243 @@
+#include "BCRippleSubsystem.h"
+
+#include "BCDataSubsystem.h"
+#include "BCEventSubsystem.h"
+#include "BCGameFramework.h"
+#include "BCLifeData.h"
+#include "BCLifeSubsystem.h"
+#include "BCLifeTypes.h"
+#include "BCRippleData.h"
+#include "BCRippleStateComponent.h"
+#include "Dom/JsonObject.h"
+#include "Dom/JsonValue.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerState.h"
+#include "HAL/PlatformTime.h"
+#include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCLifeInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
+#include "Interfaces/BCRecordInterface.h"
+#include "Policies/CondensedJsonPrintPolicy.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "Serialization/JsonWriter.h"
+#include <initializer_list>
+
+namespace
+{
+	/** Nothing is repaired or refilled while a player is this near. Centimetres. */
+	constexpr double WatchedRadius = 12000.0;
+	/** A family is known by its door. */
+	constexpr double DoorRadius = 12000.0;
+
+	FName LeafOf(const FGameplayTag& Tag)
+	{
+		FString Before;
+		FString Leaf;
+		return Tag.ToString().Split(TEXT("."), &Before, &Leaf, ESearchCase::CaseSensitive, ESearchDir::FromEnd) ? FName(*Leaf) : NAME_None;
+	}
+
+	EBCRippleKind KindOf(FName Word)
+	{
+		static const FName Words[] = { FName(TEXT("none")), FName(TEXT("rob")), FName(TEXT("bank")), FName(TEXT("fire")), FName(TEXT("kill")), FName(TEXT("mug")), FName(TEXT("car")), FName(TEXT("sold")), FName(TEXT("gift")), FName(TEXT("books")), FName(TEXT("free")) };
+		for (int32 Index = 1; Index < UE_ARRAY_COUNT(Words); ++Index)
+		{
+			if (Words[Index] == Word)
+			{
+				return static_cast<EBCRippleKind>(Index);
+			}
+		}
+		return EBCRippleKind::None;
+	}
+
+	const TCHAR* StageWord(EBCRippleStage Stage)
+	{
+		static const TCHAR* const Words[] = { TEXT("fine"), TEXT("short"), TEXT("owing"), TEXT("gone"), TEXT("settled"), TEXT("bereaved"), TEXT("kin"), TEXT("lifted") };
+		return Words[static_cast<int32>(Stage)];
+	}
+
+	using FValues = TArray<TSharedPtr<FJsonValue>>;
+
+	TSharedPtr<FJsonValue> Figure(double Value)
+	{
+		return MakeShared<FJsonValueNumber>(Value);
+	}
+
+	/** The purse and the till, exact enough that nobody notices. */
+	double Fine(double Value)
+	{
+		return FMath::RoundToDouble(Value * 1000.0) / 1000.0;
+	}
+
+	/** Entries are [id, number, number...], so that places and families may come and go in the data. */
+	void WriteRow(FValues& Out, FName Id, std::initializer_list<double> Numbers)
+	{
+		FValues Row;
+		Row.Add(MakeShared<FJsonValueString>(Id.ToString()));
+		for (const double Number : Numbers)
+		{
+			Row.Add(Figure(Number));
+		}
+		Out.Add(MakeShared<FJsonValueArray>(Row));
+	}
+
+	void ReadRows(const FJsonObject& Json, const TCHAR* Field, int32 Length, TFunctionRef<void(FName, const TArray<double>&)> Visit)
+	{
+		const FValues* Rows = nullptr;
+		if (!Json.TryGetArrayField(Field, Rows))
+		{
+			return;
+		}
+		for (const TSharedPtr<FJsonValue>& Entry : *Rows)
+		{
+			const FValues* Row = nullptr;
+			if (!Entry.IsValid() || !Entry->TryGetArray(Row) || Row->Num() < Length + 1)
+			{
+				continue;
+			}
+			TArray<double> Numbers;
+			for (int32 Index = 1; Index < Row->Num(); ++Index)
+			{
+				Numbers.Add((*Row)[Index]->AsNumber());
+			}
+			Visit(FName(*(*Row)[0]->AsString()), Numbers);
+		}
+	}
+
+	double ReadOne(const FJsonObject& Json, const TCHAR* Field, double Otherwise)
+	{
+		double Value = 0.0;
+		return Json.TryGetNumberField(Field, Value) ? Value : Otherwise;
+	}
+
+	FName ReadId(const FJsonObject& Json, const TCHAR* Field)
+	{
+		FString Value;
+		return Json.TryGetStringField(Field, Value) && !Value.IsEmpty() ? FName(*Value) : NAME_None;
+	}
+}
+
+UBCRippleSubsystem::UBCRippleSubsystem() = default;
+UBCRippleSubsystem::~UBCRippleSubsystem() = default;
+
+bool UBCRippleSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
+{
+	return WorldType == EWorldType::Game || WorldType == EWorldType::PIE;
+}
+
+TStatId UBCRippleSubsystem::GetStatId() const
+{
+	RETURN_QUICK_DECLARE_CYCLE_STAT(UBCRippleSubsystem, STATGROUP_Tickables);
+}
+
+ABCGameState* UBCRippleSubsystem::Clock() const
+{
+	return GetWorld() ? GetWorld()->GetGameState<ABCGameState>() : nullptr;
+}
+
+// ---------------------------------------------------------------- beginning and end
+
+void UBCRippleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
+{
+	Super::OnWorldBeginPlay(InWorld);
+	StartUp();
+}
+
+void UBCRippleSubsystem::StartUp()
+{
+	UWorld* World = GetWorld();
+	ABCGameState* State = Clock();
+	// Without the residents there is nobody for anything to happen to: test maps leave them out.
+	if (bReady || !World || World->GetNetMode() == NM_Client || !State || !IBCLifeInterface::Get(this))
+	{
+		return;
+	}
+	UBCRippleStateComponent* Component = State->FindComponentByClass<UBCRippleStateComponent>();
+	if (!Component)
+	{
+		Component = NewObject<UBCRippleStateComponent>(State, TEXT("Ripples"));
+		Component->SetIsReplicated(true);
+		State->AddInstanceComponent(Component);
+		Component->RegisterComponent();
+	}
+	StateComponent = Component;
+	Data = &Component->GetData();
+	const FBCRippleBook& Book = Data->GetBook();
+	if (Book.Places.IsEmpty())
+	{
+		return;
+	}
+	bReady = true;
+	Web = MakeShared<FBCRippleWeb>();
+	Web->Start(&Book, static_cast<uint32>(FMath::Rand()) + 1u);
+	Where.Reset();
+	const UBCDataSubsystem* Files = UBCDataSubsystem::Get(this);
+	for (const FBCRipplePlace& Place : Book.Places)
+	{
+		const FBCLocation* Location = Files ? Files->FindLocation(Place.Id) : nullptr;
+		Where.Add(Location ? Location->Position : FVector::ZeroVector);
+	}
+	Burnt.Init(false, Book.Places.Num());
+	Shut.Init(false, Book.Places.Num());
+
+	if (IBCRecordInterface* Record = IBCRecordInterface::Get(this))
+	{
+		RecordHandle = Record->OnDeed().AddUObject(this, &UBCRippleSubsystem::OnRecord);
+	}
+	else
+	{
+		// No record of deeds in this world: the same things from the events.
+		Listen(TEXT("BC.Event.Robbery.Done"), &UBCRippleSubsystem::OnRobbery);
+		Listen(TEXT("BC.Event.Combat.Death"), &UBCRippleSubsystem::OnDeath);
+		Listen(TEXT("BC.Event.AI"), &UBCRippleSubsystem::OnPerson);
+	}
+	Listen(TEXT("BC.Event.Robbery.Books"), &UBCRippleSubsystem::OnRobbery);
+	Listen(TEXT("BC.Event.Life.Died"), &UBCRippleSubsystem::OnResidentDied);
+	Listen(TEXT("BC.Event.AI.Gift"), &UBCRippleSubsystem::OnGoods);
+	Listen(TEXT("BC.Event.Economy.Gift"), &UBCRippleSubsystem::OnGoods);
+	Listen(TEXT("BC.Event.Economy.Sold"), &UBCRippleSubsystem::OnGoods);
+	Listen(TEXT("BC.Event.Vehicle.Stolen"), &UBCRippleSubsystem::OnCar);
+	Listen(TEXT("BC.Event.Vehicle.Carjacked"), &UBCRippleSubsystem::OnCar);
+	Listen(TEXT("BC.Event.Mission"), &UBCRippleSubsystem::OnMission);
+	Publish();
+}
+
+void UBCRippleSubsystem::Listen(const TCHAR* Tag, void (UBCRippleSubsystem::*Function)(const FBCEvent&))
+{
+	UBCEventSubsystem* Events = UBCEventSubsystem::Get(this);
+	const FGameplayTag Found = FGameplayTag::RequestGameplayTag(FName(Tag), false);
+	if (!Events || !Found.IsValid())
+	{
+		UE_LOG(LogBCLife, Warning, TEXT("Ripples: no tag %s, its events are not noticed."), Tag);
+		return;
+	}
+	FListener Listener;
+	Listener.Tag = Found;
+	Listener.Handle = Events->Listen(Found, FBCEventDelegate::FDelegate::CreateUObject(this, Function));
+	Handles.Add(Listener);
+}
+
+void UBCRippleSubsystem::Deinitialize()
+{
+	if (UBCEventSubsystem* Events = GetWorld() ? GetWorld()->GetSubsystem<UBCEventSubsystem>() : nullptr)
+	{
+		for (const FListener& Listener : Handles)
+		{
+			Events->StopListening(Listener.Tag, Listener.Handle);
+		}
+	}
+	Handles.Reset();
+	if (IBCRecordInterface* Record = RecordHandle.IsValid() ? IBCRecordInterface::Get(this) : nullptr)
+	{
+		Record->OnDeed().Remove(RecordHandle);
+	}
+	RecordHandle.Reset();
+	bReady = false;
+	Data = nullptr;
+	Web.Reset();
+	Super::Deinitialize();
+}
+
+void UBCRippleSubsystem::Raise(const TCHAR* Tag, AActor* Instigator, const FVector& At, FName Name, float Amount) const
+{
+	UBCEventSubsystem* Events = UBCEventSubsystem::Get(this);
+	const FGameplayTag Found = FGameplayTag::RequestGameplayTag(FName(Tag), false);
+	if (Events && Found.IsValid())
+	{
+		Events->Broadcast(Found, Instigator, nullptr, At, Name, Amount);
+	}
+}
+
+// ---------------------------------------------------------------- what was done
+
+bool UBCRippleSubsystem::IsCrew(const AActor* Actor) const
+{
+	const UBCLifeSubsystem* Life = GetWorld() ? GetWorld()->GetSubsystem<UBCLifeSubsystem>() : nullptr;
+	return Actor && Life && !Life->CastOf(Actor).IsNone();
+}
+
+void UBCRippleSubsystem::Act(FBCRippleAct& Deed, FName Place, const FVector& At)
+{
+	const ABCGameState* State = Clock();
+	if (!bReady || !State)
+	{
+		return;
+	}
+	const FBCRippleBook& Book = Data->GetBook();
+	Deed.Hour = FMath::FloorToInt32(State->GetTotalHours());
+	Deed.Place = Place.IsNone() ? INDEX_NONE : Book.FindPlace(Place);
+	if (Deed.Place != INDEX_NONE)
+	{
+		Deed.Area = Book.Places[Deed.Place].Area;
+	}
+	else
+	{
+		// The district of whatever is nearest: a robbed stranger, or a shop without a name of its own.
+		double Best = TNumericLimits<double>::Max();
+		for (int32 Index = 0; Index < Where.Num(); ++Index)
+		{
+			const double Distance = FVector::DistSquared2D(Where[Index], At);
+			if (Distance < Best)
+			{
+				Best = Distance;
+				Deed.Area = Book.Places[Index].Area;
+			}
+		}
+	}
+	Web->Act(Deed);
+	CarryOut();
+}
+
+void UBCRippleSubsystem::Report(const FBCRippleReport& What)
+{
+	FBCRippleAct Deed;
+	Deed.Kind = KindOf(What.Kind);
+	Deed.Cents = What.Cents;
+	Deed.Item = What.Item;
+	if (Deed.Kind == EBCRippleKind::Gift)
+	{
+		Give(What.Position, What.Place, What.Cents, What.Item);
+	}
+	else if (Deed.Kind != EBCRippleKind::None)
+	{
+		Act(Deed, What.Place, What.Position);
+	}
+}
+
+void UBCRippleSubsystem::OnRecord(int32 Id, bool bNew)
+{
+	const IBCRecordInterface* Record = IBCRecordInterface::Get(this);
+	const FBCDeedRecord* Found = Record ? Record->FindDeed(Id) : nullptr;
+	if (!bReady || !Found || Found->Doers.IsEmpty())
+	{
+		return;
+	}
+	// A copy: what follows may make other modules write into the record.
+	const FBCDeedRecord Deed = *Found;
+	FBCRippleAct What;
+	What.Cents = FMath::Abs(Deed.Cents);
+	switch (Deed.Deed)
+	{
+	case EBCDeed::Robbery:
+	case EBCDeed::BankRobbery:
+		What.Kind = Deed.Deed == EBCDeed::BankRobbery ? EBCRippleKind::Bank : EBCRippleKind::Rob;
+		break;
+	case EBCDeed::Mugging:
+		// Cars arrive by an event of their own.
+		What.Kind = Deed.Detail == TEXT("car_theft") ? EBCRippleKind::None : EBCRippleKind::Mug;
+		break;
+	case EBCDeed::HostageFreed:
+		What.Kind = EBCRippleKind::Free;
+		break;
+	case EBCDeed::Kindness:
+		if (bNew && Deed.Detail != TEXT("mortgages_burned") && !Deed.Place.IsNone() && Deed.Cents >= 100)
+		{
+			Give(Deed.Position, Deed.Place, Deed.Cents, NAME_None);
+		}
+		return;
+	case EBCDeed::Murder:
+	case EBCDeed::OfficerKilled:
+	{
+		// Residents have a successor of their own: OnResidentDied.
+		int32& Before = Counted.FindOrAdd(Id);
+		const int32 Dead = Deed.Victim.IsNone() ? FMath::Max(1, Deed.Dead.Num()) : 0;
+		for (; Before < Dead; ++Before)
+		{
+			FBCRippleAct Killed;
+			Killed.Kind = EBCRippleKind::Kill;
+			// Officers are mourned by the county; the families of the web are not theirs.
+			Killed.bNamed = Deed.Deed == EBCDeed::OfficerKilled;
+			Act(Killed, NAME_None, Deed.Position);
+		}
+		return;
+	}
+	default:
+		return;
+	}
+	if (bNew && What.Kind != EBCRippleKind::None)
+	{
+		Act(What, Deed.Place, Deed.Position);
+	}
+}
+
+void UBCRippleSubsystem::OnRobbery(const FBCEvent& Event)
+{
+	FBCRippleAct Deed;
+	Deed.Cents = FMath::RoundToInt32(Event.Amount);
+	const int32 Place = bReady ? Data->GetBook().FindPlace(Event.Name) : INDEX_NONE;
+	Deed.Kind = LeafOf(Event.Id) == TEXT("Books") ? EBCRippleKind::Books : Place != INDEX_NONE && Data->GetBook().Places[Place].bBank ? EBCRippleKind::Bank : EBCRippleKind::Rob;
+	Act(Deed, Event.Name, Event.Position);
+}
+
+void UBCRippleSubsystem::OnDeath(const FBCEvent& Event)
+{
+	AActor* Dead = Event.Target;
+	const IBCAIPerson* Person = Cast<IBCAIPerson>(Dead);
+	const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
+	if (!Person || !IsCrew(Event.Instigator) || IsCrew(Dead) || Person->GetFaction() == EBCAIFaction::Gang || Person->GetFaction() == EBCAIFaction::Criminal || (Life && Life->IsResident(Person->GetPersonId())))
+	{
+		return;
+	}
+	FBCRippleAct Deed;
+	Deed.Kind = EBCRippleKind::Kill;
+	Deed.bNamed = Person->GetFaction() == EBCAIFaction::Police || Person->GetFaction() == EBCAIFaction::Ranger;
+	Act(Deed, NAME_None, Dead->GetActorLocation());
+}
+
+void UBCRippleSubsystem::OnResidentDied(const FBCEvent& Event)
+{
+	const ABCGameState* State = Clock();
+	const UBCLifeSubsystem* Life = GetWorld()->GetSubsystem<UBCLifeSubsystem>();
+	const FBCResidentState* Dead = bReady && State && Life ? Life->Find(Event.Name) : nullptr;
+	if (!Dead)
+	{
+		return;
+	}
+	const FBCRippleBook& Book = Data->GetBook();
+	const FName Work = Dead->Data->Life.Work.GetId();
+	FBCRippleAct Deed;
+	Deed.Kind = EBCRippleKind::Kill;
+	Deed.bNamed = true;
+	Deed.bKeeper = true;
+	if (IsCrew(Event.Instigator))
+	{
+		Act(Deed, Work, Event.Position);
+	}
+	// Everybody finds a successor, whoever did it. The fewer are left, the sooner.
+	const int32 WorkPlace = Book.FindPlace(Work);
+	const int32 Area = WorkPlace != INDEX_NONE ? Book.Places[WorkPlace].Area : Deed.Area;
+	const int32 Now = FMath::FloorToInt32(State->GetTotalHours());
+	int32 Left = 0;
+	for (const TSharedPtr<FBCResidentState>& Entry : Life->GetPeople())
+	{
+		const int32 Place = Book.FindPlace(Entry->Data->Life.Work.GetId());
+		if (Place != INDEX_NONE && Book.Places[Place].Area == Area)
+		{
+			const FBCRippleStand* Stand = Web->FindStand(Entry->Data->Id);
+			Left += Entry->IsAlive() || (Stand && Stand->Due <= Now && Entry->Data->Id != Event.Name) ? 1 : 0;
+		}
+	}
+	Web->Died(Event.Name, Now, Area, Left);
+	Publish();
+}
+
+void UBCRippleSubsystem::OnPerson(const FBCEvent& Event)
+{
+	const FName Leaf = LeafOf(Event.Id);
+	FBCRippleAct Deed;
+	if (Leaf == TEXT("Robbed"))
+	{
+		Deed.Kind = EBCRippleKind::Mug;
+		Deed.Cents = FMath::RoundToInt32(Event.Amount);
+	}
+	else if (Leaf == TEXT("HostageReleased") && Event.Amount > 0.f)
+	{
+		Deed.Kind = EBCRippleKind::Free;
+	}
+	if (Deed.Kind != EBCRippleKind::None && IsCrew(Event.Instigator))
+	{
+		Act(Deed, NAME_None, Event.Position);
+	}
+}
+
+void UBCRippleSubsystem::OnGoods(const FBCEvent& Event)
+{
+	FName Item;
+	FBCItemInfo Info;
+	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(this);
+	if (Economy && !Event.Name.IsNone() && Economy->GetItemInfo(Event.Name, Info))
+	{
+		Item = Info.Kind == EBCItemKind::Weapon ? FName(TEXT("gun")) : Info.Kind == EBCItemKind::Wear ? FName(TEXT("wear")) : Info.Kind == EBCItemKind::Food ? FName(TEXT("food")) : NAME_None;
+	}
+	if (LeafOf(Event.Id) == TEXT("Gift"))
+	{
+		if (IsCrew(Event.Instigator))
+		{
+			Give(Event.Position.IsZero() && Event.Target ? Event.Target->GetActorLocation() : Event.Position, NAME_None, FMath::RoundToInt32(Event.Amount), Item);
+		}
+	}
+	else if (Item == TEXT("gun"))
+	{
+		FBCRippleAct Deed;
+		Deed.Kind = EBCRippleKind::Sold;
+		Deed.Item = Item;
+		Act(Deed, NAME_None, Event.Position);
+	}
+}
+
+void UBCRippleSubsystem::Give(const FVector& At, FName Place, int32 Cents, FName Item)
+{
+	// The same gift is told by an event and by the record.
+	const double Seconds = GetWorld()->GetTimeSeconds();
+	if (!bReady || Seconds - LastGift < 1.0)
+	{
+		return;
+	}
+	LastGift = Seconds;
+	FBCRippleAct Deed;
+	Deed.Kind = EBCRippleKind::Gift;
+	Deed.Cents = Cents;
+	Deed.Item = Item;
+	// The family at whose door it happened, else whoever in the district needs it most.
+	const UBCDataSubsystem* Files = UBCDataSubsystem::Get(this);
+	double Best = FMath::Square(DoorRadius);
+	const TArray<FBCRippleHouse>& Families = Data->GetBook().Houses;
+	for (int32 Index = 0; Index < Families.Num(); ++Index)
+	{
+		const FBCLocation* Home = Files ? Files->FindLocation(Families[Index].Home) : nullptr;
+		const double Distance = Home ? FVector::DistSquared2D(Home->Position, At) : Best;
+		if (Distance < Best && Web->Houses[Index].Stage != EBCRippleStage::Bereaved)
+		{
+			Best = Distance;
+			Deed.House = Index;
+		}
+	}
+	Act(Deed, Place, At);
+}
+
+void UBCRippleSubsystem::OnCar(const FBCEvent& Event)
+{
+	if (!IsCrew(Event.Instigator) || (LeafOf(Event.Id) == TEXT("Stolen") && Event.Name == TEXT("police")))
+	{
+		return;
+	}
+	FBCRippleAct Deed;
+	Deed.Kind = EBCRippleKind::Car;
+	Act(Deed, NAME_None, Event.Position.IsZero() && Event.Target ? Event.Target->GetActorLocation() : Event.Position);
+}
+
+void UBCRippleSubsystem::OnMission(const FBCEvent& Event)
+{
+	const int32 Return = bReady ? Data->GetBook().Returns.IndexOfByPredicate([&Event](const FBCRippleReturn& Item) { return Item.Scene == Event.Name; }) : INDEX_NONE;
+	if (Return == INDEX_NONE)
+	{
+		return;
+	}
+	const FName Leaf = LeafOf(Event.Id);
+	if (Leaf == TEXT("Started"))
+	{
+		Playing = Return;
+		bSeen = false;
+	}
+	else if (Leaf == TEXT("Stage") && Event.Amount >= 2.f)
+	{
+		// They have walked up and heard what it is about.
+		bSeen = true;
+	}
+	else if (Leaf == TEXT("Ended"))
+	{
+		IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+		const auto Take = [Missions](const TCHAR* Flag)
+		{
+			const bool bSet = Missions && !Missions->GetFlag(FName(Flag)).IsEmpty();
+			if (bSet)
+			{
+				Missions->SetFlag(FName(Flag), FString());
+			}
+			return bSet;
+		};
+		const bool bMended = Take(TEXT("rip_mend"));
+		const bool bWorse = Take(TEXT("rip_worse"));
+		const bool bTold = Take(TEXT("rip_told"));
+		const bool bMet = Event.Amount > 0.f || bSeen;
+		const FName Id = Data->GetBook().Returns[Return].Id;
+		Playing = INDEX_NONE;
+		Web->Returned(Return, FMath::FloorToInt32(Clock()->GetTotalHours()), bMet, bMended, bWorse);
+		CarryOut();
+		if (bMet)
+		{
+			Raise(TEXT("BC.Event.Ripple.Met"), Event.Instigator, Event.Position, Id, 0.f);
+		}
+		if (bTold)
+		{
+			Raise(TEXT("BC.Event.Ripple.Told"), Event.Instigator, Event.Position, Id, 0.f);
+		}
+		Publish();
+	}
+}
+
+// ---------------------------------------------------------------- the clock
+
+void UBCRippleSubsystem::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+	SecondsLeft -= DeltaTime;
+	if (SecondsLeft > 0.f || !GetWorld() || GetWorld()->GetNetMode() == NM_Client)
+	{
+		return;
+	}
+	SecondsLeft = 1.f;
+	if (!bReady)
+	{
+		StartUp();
+		return;
+	}
+	const ABCGameState* State = Clock();
+	const UBCLifeSubsystem* Life = GetWorld()->GetSubsystem<UBCLifeSubsystem>();
+	if (!State || !Life)
+	{
+		return;
+	}
+	// Minutes somebody really played: sleeping for a week does not bring four strangers to the door.
+	Web->Play += Life->GetPlayers().Num() > 0 ? 1.0 / 60.0 : 0.0;
+	const int32 Now = FMath::FloorToInt32(State->GetTotalHours());
+	if (Now != LastHour)
+	{
+		StepHours(Now);
+	}
+}
+
+void UBCRippleSubsystem::StepHours(int32 Now)
+{
+	const int32 Before = LastHour;
+	LastHour = Now;
+	if (Before >= 0 && Now > Before)
+	{
+		// The next four in the morning after Before, and every one up to now.
+		int32 Days = 0;
+		for (int32 Hour = Before + 1 + (28 - (Before + 1) % 24) % 24; Hour <= Now && Days < 400; Hour += 24, ++Days)
+		{
+			Web->Day(Hour);
+		}
+	}
+	KeepFloors(Now);
+	if (Playing == INDEX_NONE)
+	{
+		Web->Choose(Now, [this](int32 Return) { return MetresTo(Return); });
+	}
+	// What had to wait goes first.
+	TArray<FBCRippleOrder> Again = MoveTemp(Web->Waiting);
+	Web->Waiting.Reset();
+	for (const FBCRippleOrder& Order : Again)
+	{
+		if (!Do(Order))
+		{
+			Web->Waiting.Add(Order);
+		}
+	}
+	CarryOut();
+	Publish();
+}
+
+double UBCRippleSubsystem::MetresTo(int32 Return) const
+{
+	const UBCDataSubsystem* Files = UBCDataSubsystem::Get(this);
+	const UBCLifeSubsystem* Life = GetWorld()->GetSubsystem<UBCLifeSubsystem>();
+	double Best = 1.0e9;
+	for (const FName Id : Data->GetBook().Returns[Return].Near)
+	{
+		const FBCLocation* Location = Files ? Files->FindLocation(Id) : nullptr;
+		if (!Location || !Life)
+		{
+			continue;
+		}
+		for (const FBCLifePlayer& Player : Life->GetPlayers())
+		{
+			Best = FMath::Min(Best, FVector::Dist2D(Location->Position, Player.Position) / 100.0);
+		}
+	}
+	return Best;
+}
+
+void UBCRippleSubsystem::KeepFloors(int32 Now)
+{
+	const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
+	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(this);
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	if (!Life)
+	{
+		return;
+	}
+	const FBCRippleBook& Book = Data->GetBook();
+	TMap<FName, float> Emptied;
+	if (Economy)
+	{
+		for (const FBCPlaceNote& Note : Economy->GetPlaceNotes())
+		{
+			Emptied.Add(Note.Place, Note.ClosedUntil);
+		}
+	}
+	TArray<FBCRippleView> View;
+	View.SetNum(Book.Places.Num());
+	for (int32 Index = 0; Index < Book.Places.Num(); ++Index)
+	{
+		const FName Id = Book.Places[Index].Id;
+		FBCPlaceState Place;
+		Life->GetPlaceState(Id, Place);
+		const bool bHeld = Missions && Missions->HoldsPlace(Id);
+		View[Index].bShut = !bHeld && (Place.bShut || Place.bBoarded || Place.bBurnt);
+		View[Index].Price = Place.PricePercent;
+		if (const float* Until = Emptied.Find(Id))
+		{
+			View[Index].Full = *Until;
+		}
+		if (Place.bBurnt && !Burnt[Index])
+		{
+			FBCRippleAct Fire;
+			Fire.Kind = EBCRippleKind::Fire;
+			Fire.Place = Index;
+			Fire.Area = Book.Places[Index].Area;
+			Fire.Hour = Now;
+			Web->Act(Fire);
+		}
+		Burnt[Index] = Place.bBurnt;
+		Shut[Index] = View[Index].bShut;
+	}
+	Web->Floors(Now, View);
+}
+
+// ---------------------------------------------------------------- what comes of it
+
+bool UBCRippleSubsystem::IsBusy(FName Place) const
+{
+	const UBCLifeSubsystem* Life = GetWorld()->GetSubsystem<UBCLifeSubsystem>();
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(this);
+	const UBCDataSubsystem* Files = UBCDataSubsystem::Get(this);
+	const FBCLocation* Location = Files ? Files->FindLocation(Place) : nullptr;
+	return (Missions && Missions->HoldsPlace(Place)) || (Life && Location && Life->GetPlayers().ContainsByPredicate([Location](const FBCLifePlayer& Player) { return FVector::DistSquared2D(Player.Position, Location->Position) < FMath::Square(WatchedRadius); }))
+		|| (Economy && Economy->GetRobberies().ContainsByPredicate([Place](const FBCRobberyView& Robbery) { return Robbery.Place == Place; }));
+}
+
+void UBCRippleSubsystem::CarryOut()
+{
+	// Moved out first: an order may lead to an event, and that to another order.
+	for (int32 Round = 0; Round < 4 && Web->Orders.Num() > 0; ++Round)
+	{
+		const TArray<FBCRippleOrder> Orders = MoveTemp(Web->Orders);
+		Web->Orders.Reset();
+		for (const FBCRippleOrder& Order : Orders)
+		{
+			if (!Do(Order))
+			{
+				Web->Waiting.Add(Order);
+			}
+		}
+	}
+}
+
+FName UBCRippleSubsystem::PaperOf(int32 Area) const
+{
+	const FBCRippleBook& Book = Data->GetBook();
+	return Book.Areas.IsValidIndex(Area) && Book.Areas[Area].Places.Num() > 0 ? BCLife::PaperTownAt(this, Where[Book.Areas[Area].Places[0]]) : NAME_None;
+}
+
+bool UBCRippleSubsystem::Do(const FBCRippleOrder& Order)
+{
+	const FBCRippleBook& Book = Data->GetBook();
+	IBCLifeInterface* Life = IBCLifeInterface::Get(this);
+	IBCEconomyInterface* Economy = IBCEconomyInterface::Get(this);
+	IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	if (!Life)
+	{
+		return true;
+	}
+	switch (Order.What)
+	{
+	case FBCRippleOrder::EWhat::House:
+		Raise(TEXT("BC.Event.Ripple.House"), nullptr, FVector::ZeroVector, Book.Houses[Order.Index].Id, static_cast<float>(Order.Value));
+		break;
+	case FBCRippleOrder::EWhat::Owner:
+	case FBCRippleOrder::EWhat::Restore:
+		if (IsBusy(Book.Places[Order.Index].Id))
+		{
+			return false;
+		}
+		if (Shut[Order.Index])
+		{
+			Life->RestorePlace(Book.Places[Order.Index].Id);
+		}
+		if (Order.What == FBCRippleOrder::EWhat::Owner)
+		{
+			PrintOwner(Order.Index);
+			Raise(TEXT("BC.Event.Ripple.Owner"), nullptr, Where[Order.Index], Book.Places[Order.Index].Id, static_cast<float>(Order.Value));
+		}
+		break;
+	case FBCRippleOrder::EWhat::Refill:
+		if (IsBusy(Book.Places[Order.Index].Id))
+		{
+			return false;
+		}
+		if (Shut[Order.Index])
+		{
+			Life->RestorePlace(Book.Places[Order.Index].Id);
+		}
+		if (Economy)
+		{
+			Economy->ResetRobbery(Book.Places[Order.Index].Id);
+		}
+		break;
+	case FBCRippleOrder::EWhat::Guards:
+		if (Order.Value > 0)
+		{
+			// The three that have most to lose club together. They cannot pay for longer.
+			TArray<int32> Rich = Book.Areas[Order.Index].Places;
+			Rich.Sort([&Book](int32 A, int32 B) { return Book.Places[A].Value > Book.Places[B].Value; });
+			for (int32 Index = 0; Index < FMath::Min(3, Rich.Num()); ++Index)
+			{
+				Life->GuardPlace(Book.Places[Rich[Index]].Id, 120.f);
+			}
+		}
+		break;
+	case FBCRippleOrder::EWhat::Relief:
+		for (const int32 Index : Book.Areas[Order.Index].Needs[static_cast<int32>(EBCRippleNeed::Food)])
+		{
+			// One counter where a hungry district can afford to eat.
+			if (Book.Places[Index].Area == Order.Index && !Data->IsPriceHeld(Book.Places[Index].Id))
+			{
+				Life->SetPriceFactor(Book.Places[Index].Id, Order.Value > 0 ? 0.85f : 1.f);
+				break;
+			}
+		}
+		break;
+	case FBCRippleOrder::EWhat::News:
+	{
+		const FBCRippleSituation& Situation = Book.Situations[Order.Index];
+		Life->PublishStory(Situation.Headline, Situation.Body, PaperOf(Situation.When.Index), 28);
+		break;
+	}
+	case FBCRippleOrder::EWhat::Raise:
+	case FBCRippleOrder::EWhat::Drop:
+	{
+		const bool bRaise = Order.What == FBCRippleOrder::EWhat::Raise;
+		if (Missions)
+		{
+			Missions->SetFlag(Book.Returns[Order.Index].Flag, bRaise ? FString(TEXT("true")) : FString());
+		}
+		Raise(TEXT("BC.Event.Ripple.Chosen"), nullptr, FVector::ZeroVector, Book.Returns[Order.Index].Id, bRaise ? 1.f : 0.f);
+		break;
+	}
+	default:
+		break;
+	}
+	return true;
+}
+
+void UBCRippleSubsystem::PrintOwner(int32 Place)
+{
+	// At most one such notice in four days: the paper has other things to print.
+	IBCLifeInterface* Life = IBCLifeInterface::Get(this);
+	const FName Id = Data->GetBook().Places[Place].Id;
+	const FString Shop = BCLife::PlaceName(this, Id);
+	if (!Life || !StateComponent.IsValid() || Shop.IsEmpty() || LastHour - LastPrintedOwner < 96)
+	{
+		return;
+	}
+	Publish();
+	FString Name;
+	if (StateComponent->GetNewOwner(Id, Name) > 0)
+	{
+		LastPrintedOwner = LastHour;
+		Life->PublishStory(FString::Printf(TEXT("%s CHANGES HANDS"), *Shop.ToUpper()), FString::Printf(TEXT("%s has taken over %s and will keep the usual hours. Asked about the late trouble there, the new owner said that somebody has to unlock the door in the morning."), *Name, *Shop), PaperOf(Data->GetBook().Places[Place].Area), 24);
+	}
+}
+
+void UBCRippleSubsystem::Publish()
+{
+	UBCRippleStateComponent* Component = StateComponent.Get();
+	if (!Component || !Web.IsValid())
+	{
+		return;
+	}
+	const FBCRippleBook& Book = Data->GetBook();
+	TArray<FBCRippleStandState> Stands;
+	for (const FBCRippleStand& Stand : Web->Stands)
+	{
+		FBCRippleStandState& Added = Stands.AddDefaulted_GetRef();
+		Added.Resident = Stand.Who;
+		Added.Generation = static_cast<uint8>(FMath::Clamp(Stand.Generation, 1, 255));
+		Added.Due = Stand.Due;
+	}
+	Component->SetPeople(Stands, Web->Seed);
+	TArray<FBCRippleOwnerState> Owners;
+	for (int32 Index = 0; Index < Web->Places.Num(); ++Index)
+	{
+		if (Web->Places[Index].Owner > 0)
+		{
+			FBCRippleOwnerState& Added = Owners.AddDefaulted_GetRef();
+			Added.Place = Book.Places[Index].Id;
+			Added.Count = static_cast<uint8>(FMath::Clamp(Web->Places[Index].Owner, 1, 255));
+		}
+	}
+	Component->SetOwners(Owners);
+	TArray<int32> Order;
+	for (int32 Index = 0; Index < Web->Used.Num(); ++Index)
+	{
+		if (Web->Used[Index] != INDEX_NONE)
+		{
+			Order.Add(Index);
+		}
+	}
+	const TArray<int32>& Used = Web->Used;
+	Order.Sort([&Used](int32 A, int32 B) { return Used[A] != Used[B] ? Used[A] < Used[B] : A < B; });
+	TArray<FName> Met;
+	for (const int32 Index : Order)
+	{
+		Met.Add(Book.Returns[Index].Id);
+	}
+	Component->SetMet(Met);
+}
+
+// ---------------------------------------------------------------- saving
+
+FString UBCRippleSubsystem::WriteSave() const
+{
+	if (!bReady)
+	{
+		return FString();
+	}
+	const FBCRippleBook& Book = Data->GetBook();
+	const FBCRippleWeb& W = *Web;
+	const TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
+	Root->SetNumberField(TEXT("seed"), W.Seed);
+	Root->SetNumberField(TEXT("next"), W.NextId);
+	Root->SetNumberField(TEXT("hour"), LastHour);
+	Root->SetNumberField(TEXT("play"), Fine(W.Play));
+	Root->SetNumberField(TEXT("at"), Fine(W.NextAt));
+	Root->SetNumberField(TEXT("printed"), LastPrintedOwner);
+	Root->SetNumberField(TEXT("cause"), W.LastCause);
+	Root->SetStringField(TEXT("kind"), W.LastKind.ToString());
+	Root->SetStringField(TEXT("tone"), W.LastTone.ToString());
+	if (W.Pending != INDEX_NONE)
+	{
+		Root->SetStringField(TEXT("pending"), Book.Returns[W.Pending].Id.ToString());
+		Root->SetNumberField(TEXT("since"), W.PendingSince);
+		Root->SetNumberField(TEXT("why"), W.PendingCause);
+	}
+	// Only what is not as it always was.
+	FValues Places;
+	for (int32 Index = 0; Index < W.Places.Num(); ++Index)
+	{
+		const FBCRippleWeb::FPlaceState& S = W.Places[Index];
+		if (S.Cash < 0.999 || S.Owner > 0 || S.Due > 0 || S.Cause > 0 || S.Hit > 0 || S.Refill > 0)
+		{
+			WriteRow(Places, Book.Places[Index].Id, { Fine(S.Cash), static_cast<double>(S.Owner), static_cast<double>(S.Low), static_cast<double>(S.Due), static_cast<double>(S.Cause), static_cast<double>(S.Hit), static_cast<double>(S.Refill) });
+		}
+	}
+	Root->SetArrayField(TEXT("places"), Places);
+	FValues Houses;
+	for (int32 Index = 0; Index < W.Houses.Num(); ++Index)
+	{
+		const FBCRippleWeb::FHouseState& S = W.Houses[Index];
+		if (S.Stage != EBCRippleStage::Fine || S.Cause > 0 || FMath::Abs(S.Purse - 1.0) > 0.001)
+		{
+			WriteRow(Houses, Book.Houses[Index].Id, { Fine(S.Purse), static_cast<double>(S.Stage), static_cast<double>(S.Since), static_cast<double>(S.Cause), static_cast<double>(S.Due) });
+		}
+	}
+	Root->SetArrayField(TEXT("houses"), Houses);
+	FValues Traces;
+	for (int32 Index = 0; Index < W.Traces.Num(); ++Index)
+	{
+		if (W.Traces[Index].Cause > 0)
+		{
+			WriteRow(Traces, Book.Traces[Index].Id, { static_cast<double>(W.Traces[Index].Cause), static_cast<double>(W.Traces[Index].Since) });
+		}
+	}
+	Root->SetArrayField(TEXT("traces"), Traces);
+	FValues Areas;
+	for (int32 Index = 0; Index < W.Areas.Num(); ++Index)
+	{
+		const FBCRippleWeb::FAreaState& S = W.Areas[Index];
+		WriteRow(Areas, Book.Areas[Index].Id, { Fine(S.Fear), S.bPeak ? 1.0 : 0.0, S.bNeed ? 1.0 : 0.0, static_cast<double>(S.Robberies) });
+	}
+	Root->SetArrayField(TEXT("areas"), Areas);
+	FValues Printed;
+	for (int32 Index = 0; Index < W.Printed.Num(); ++Index)
+	{
+		if (W.Printed[Index] >= 0)
+		{
+			WriteRow(Printed, Book.Situations[Index].Id, { static_cast<double>(W.Printed[Index]) });
+		}
+	}
+	Root->SetArrayField(TEXT("news"), Printed);
+	FValues Used;
+	for (int32 Index = 0; Index < W.Used.Num(); ++Index)
+	{
+		if (W.Used[Index] != INDEX_NONE)
+		{
+			WriteRow(Used, Book.Returns[Index].Id, { static_cast<double>(W.Used[Index]) });
+		}
+	}
+	Root->SetArrayField(TEXT("met"), Used);
+	FValues Stands;
+	for (const FBCRippleStand& Stand : W.Stands)
+	{
+		WriteRow(Stands, Stand.Who, { static_cast<double>(Stand.Area), static_cast<double>(Stand.Generation), static_cast<double>(Stand.Due) });
+	}
+	Root->SetArrayField(TEXT("stands"), Stands);
+	TArray<int32> Ids;
+	for (const TPair<int32, FBCRippleCause>& Pair : W.Causes)
+	{
+		Ids.Add(Pair.Key);
+	}
+	Ids.Sort();
+	FValues Causes;
+	for (const int32 Id : Ids)
+	{
+		const FBCRippleCause& S = W.Causes[Id];
+		WriteRow(Causes, Book.Places.IsValidIndex(S.Place) ? Book.Places[S.Place].Id : NAME_None, { static_cast<double>(Id), static_cast<double>(S.Hour), static_cast<double>(S.Kind), static_cast<double>(S.Area) });
+	}
+	Root->SetArrayField(TEXT("causes"), Causes);
+	FValues Later;
+	for (const FBCRippleOrder& Order : Web->Waiting)
+	{
+		if (Book.Places.IsValidIndex(Order.Index))
+		{
+			WriteRow(Later, Book.Places[Order.Index].Id, { static_cast<double>(Order.What), static_cast<double>(Order.Value) });
+		}
+	}
+	Root->SetArrayField(TEXT("waiting"), Later);
+
+	FString Out;
+	const TSharedRef<TJsonWriter<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>> Writer = TJsonWriterFactory<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>::Create(&Out);
+	FJsonSerializer::Serialize(Root, Writer);
+	return Out;
+}
+
+void UBCRippleSubsystem::ReadSave(const FString& Text, int32 Version)
+{
+	StartUp();
+	TSharedPtr<FJsonObject> Root;
+	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
+	if (!bReady || Text.IsEmpty() || !FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid())
+	{
+		return;
+	}
+	const FBCRippleBook& Book = Data->GetBook();
+	FBCRippleWeb& W = *Web;
+	const auto ReturnBy = [&Book](FName Id) { return Book.Returns.IndexOfByPredicate([Id](const FBCRippleReturn& Item) { return Item.Id == Id; }); };
+	const auto AreaOf = [&Book](double Number) { const int32 Index = FMath::RoundToInt32(Number); return Book.Areas.IsValidIndex(Index) ? Index : INDEX_NONE; };
+	const auto Int = [](double Number) { return FMath::RoundToInt32(Number); };
+
+	W.Start(&Book, static_cast<uint32>(ReadOne(*Root, TEXT("seed"), 1.0)));
+	W.NextId = FMath::Max(1, Int(ReadOne(*Root, TEXT("next"), 1.0)));
+	W.Play = ReadOne(*Root, TEXT("play"), 0.0);
+	W.NextAt = ReadOne(*Root, TEXT("at"), W.NextAt);
+	W.LastCause = Int(ReadOne(*Root, TEXT("cause"), 0.0));
+	W.LastKind = ReadId(*Root, TEXT("kind"));
+	W.LastTone = ReadId(*Root, TEXT("tone"));
+	LastPrintedOwner = Int(ReadOne(*Root, TEXT("printed"), -1000.0));
+	LastHour = Int(ReadOne(*Root, TEXT("hour"), -1.0));
+	ReadRows(*Root, TEXT("places"), 7, [&](FName Id, const TArray<double>& N)
+	{
+		const int32 Index = Book.FindPlace(Id);
+		if (Index != INDEX_NONE)
+		{
+			FBCRippleWeb::FPlaceState& S = W.Places[Index];
+			S.Cash = FMath::Clamp(N[0], 0.0, 1.0);
+			S.Owner = Int(N[1]);
+			S.Low = Int(N[2]);
+			S.Due = Int(N[3]);
+			S.Cause = Int(N[4]);
+			S.Hit = Int(N[5]);
+			S.Refill = Int(N[6]);
+		}
+	});
+	ReadRows(*Root, TEXT("houses"), 5, [&](FName Id, const TArray<double>& N)
+	{
+		const int32 Index = Book.Houses.IndexOfByPredicate([Id](const FBCRippleHouse& Item) { return Item.Id == Id; });
+		if (Index != INDEX_NONE)
+		{
+			FBCRippleWeb::FHouseState& S = W.Houses[Index];
+			S.Purse = FMath::Clamp(N[0], 0.0, 1.6);
+			S.Stage = static_cast<EBCRippleStage>(FMath::Clamp(Int(N[1]), 0, static_cast<int32>(EBCRippleStage::Lifted)));
+			S.Since = Int(N[2]);
+			S.Cause = Int(N[3]);
+			S.Due = Int(N[4]);
+		}
+	});
+	ReadRows(*Root, TEXT("traces"), 2, [&](FName Id, const TArray<double>& N)
+	{
+		const int32 Index = Book.Traces.IndexOfByPredicate([Id](const FBCRippleTrace& Item) { return Item.Id == Id; });
+		if (Index != INDEX_NONE)
+		{
+			W.Traces[Index].Cause = Int(N[0]);
+			W.Traces[Index].Since = Int(N[1]);
+		}
+	});
+	ReadRows(*Root, TEXT("areas"), 4, [&](FName Id, const TArray<double>& N)
+	{
+		const int32 Index = Book.Areas.IndexOfByPredicate([Id](const FBCRippleArea& Item) { return Item.Id == Id; });
+		if (Index != INDEX_NONE)
+		{
+			FBCRippleWeb::FAreaState& S = W.Areas[Index];
+			S.Fear = FMath::Clamp(N[0], 0.0, 1.0);
+			S.bPeak = N[1] > 0.5;
+			S.bNeed = N[2] > 0.5;
+			S.Robberies = Int(N[3]);
+		}
+	});
+	ReadRows(*Root, TEXT("news"), 1, [&](FName Id, const TArray<double>& N)
+	{
+		const int32 Index = Book.Situations.IndexOfByPredicate([Id](const FBCRippleSituation& Item) { return Item.Id == Id; });
+		if (Index != INDEX_NONE)
+		{
+			W.Printed[Index] = Int(N[0]);
+		}
+	});
+	ReadRows(*Root, TEXT("met"), 1, [&](FName Id, const TArray<double>& N)
+	{
+		const int32 Index = ReturnBy(Id);
+		if (Index != INDEX_NONE)
+		{
+			W.Used[Index] = Int(N[0]);
+		}
+	});
+	ReadRows(*Root, TEXT("stands"), 3, [&](FName Id, const TArray<double>& N)
+	{
+		FBCRippleStand& Stand = W.Stands.AddDefaulted_GetRef();
+		Stand.Who = Id;
+		Stand.Area = AreaOf(N[0]);
+		Stand.Generation = FMath::Max(1, Int(N[1]));
+		Stand.Due = Int(N[2]);
+	});
+	ReadRows(*Root, TEXT("causes"), 4, [&](FName Id, const TArray<double>& N)
+	{
+		FBCRippleCause& Cause = W.Causes.FindOrAdd(Int(N[0]));
+		Cause.Place = Book.FindPlace(Id);
+		Cause.Hour = Int(N[1]);
+		Cause.Kind = static_cast<EBCRippleKind>(FMath::Clamp(Int(N[2]), 0, static_cast<int32>(EBCRippleKind::Guard)));
+		Cause.Area = AreaOf(N[3]);
+	});
+	Web->Waiting.Reset();
+	ReadRows(*Root, TEXT("waiting"), 2, [&](FName Id, const TArray<double>& N)
+	{
+		FBCRippleOrder Order;
+		Order.What = static_cast<FBCRippleOrder::EWhat>(FMath::Clamp(Int(N[0]), 0, static_cast<int32>(FBCRippleOrder::EWhat::Refill)));
+		Order.Index = Book.FindPlace(Id);
+		Order.Value = Int(N[1]);
+		if (Order.Index != INDEX_NONE && (Order.What == FBCRippleOrder::EWhat::Owner || Order.What == FBCRippleOrder::EWhat::Restore || Order.What == FBCRippleOrder::EWhat::Refill))
+		{
+			Web->Waiting.Add(Order);
+		}
+	});
+	// The flag of a chosen return is saved with the missions.
+	W.Pending = ReturnBy(ReadId(*Root, TEXT("pending")));
+	W.PendingSince = Int(ReadOne(*Root, TEXT("since"), LastHour));
+	W.PendingCause = Int(ReadOne(*Root, TEXT("why"), 0.0));
+	Playing = INDEX_NONE;
+	// What burned before is not news.
+	if (const IBCLifeInterface* Life = IBCLifeInterface::Get(this))
+	{
+		for (int32 Index = 0; Index < Burnt.Num(); ++Index)
+		{
+			FBCPlaceState Place;
+			Life->GetPlaceState(Book.Places[Index].Id, Place);
+			Burnt[Index] = Place.bBurnt;
+		}
+	}
+	Publish();
+}
+
+// ---------------------------------------------------------------- for the console
+
+FString UBCRippleSubsystem::Describe() const
+{
+	const FBCRippleBook& Book = Data->GetBook();
+	FString Out = FString::Printf(TEXT("hour %d, %d minutes played, next return from minute %d, waiting: %s\n"), LastHour, FMath::FloorToInt32(Web->Play), FMath::CeilToInt32(Web->NextAt), Web->Pending != INDEX_NONE ? *Book.Returns[Web->Pending].Id.ToString() : TEXT("nobody"));
+	for (int32 Index = 0; Index < Book.Areas.Num(); ++Index)
+	{
+		int32 Dark = 0;
+		for (const int32 Place : Book.Areas[Index].Places)
+		{
+			Dark += Shut[Place] ? 1 : 0;
+		}
+		Out += FString::Printf(TEXT("%s: fear %.2f%s%s, %d of %d places shut, %d robberies\n"), *Book.Areas[Index].Name, Web->Areas[Index].Fear, Web->Areas[Index].bPeak ? TEXT(", guards") : TEXT(""), Web->Areas[Index].bNeed ? TEXT(", relief") : TEXT(""), Dark, Book.Areas[Index].Places.Num(), Web->Areas[Index].Robberies);
+	}
+	for (int32 Index = 0; Index < Book.Houses.Num(); ++Index)
+	{
+		const FBCRippleWeb::FHouseState& Family = Web->Houses[Index];
+		if (Family.Stage != EBCRippleStage::Fine || Family.Cause != 0)
+		{
+			const FBCRippleCause* Cause = Web->Causes.Find(Family.Cause);
+			Out += FString::Printf(TEXT("  %s: %s since hour %d, purse %.2f, because of deed %d at %s\n"), *Book.Houses[Index].Id.ToString(), StageWord(Family.Stage), Family.Since, Family.Purse, Family.Cause, Cause && Book.Places.IsValidIndex(Cause->Place) ? *Book.Places[Cause->Place].Id.ToString() : TEXT("the road"));
+		}
+	}
+	for (int32 Index = 0; Index < Book.Places.Num(); ++Index)
+	{
+		const FBCRippleWeb::FPlaceState& Place = Web->Places[Index];
+		if (Place.Cash < 0.9 || Place.Owner > 0 || Place.Due > 0)
+		{
+			Out += FString::Printf(TEXT("  %s: till %.2f, owner %d%s\n"), *Book.Places[Index].Id.ToString(), Place.Cash, Place.Owner, Place.Due > 0 ? TEXT(", a new one is coming") : TEXT(""));
+		}
+	}
+	for (int32 Index = 0; Index < Book.Traces.Num(); ++Index)
+	{
+		if (Web->Traces[Index].Cause != 0)
+		{
+			Out += FString::Printf(TEXT("  %s: on its way since hour %d\n"), *Book.Traces[Index].Id.ToString(), Web->Traces[Index].Since);
+		}
+	}
+	return Out;
+}
+
+bool UBCRippleSubsystem::Bring(FName Return)
+{
+	const int32 Index = Data->GetBook().Returns.IndexOfByPredicate([Return](const FBCRippleReturn& Item) { return Item.Id == Return; });
+	IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	if (Index == INDEX_NONE || !Missions)
+	{
+		return false;
+	}
+	Missions->SetFlag(Data->GetBook().Returns[Index].Flag, TEXT("true"));
+	return true;
+}
+
+FString UBCRippleSubsystem::Trial(int32 Days) const
+{
+	FBCRippleWeb Copy = *Web;
+	const FBCRippleBook& Book = Data->GetBook();
+	const int32 Start = FMath::Max(0, LastHour);
+	const int32 Before = Copy.Stands.Num();
+	int32 Owners = 0;
+	int32 Restored = 0;
+	int32 Refilled = 0;
+	int32 WorstFamilies = 0;
+	const double Seconds = FPlatformTime::Seconds();
+	for (int32 Hour = Start; Hour < Start + Days * 24; ++Hour)
+	{
+		// Everything is shut and empty at every hour, a robbery and two killings in each: nobody can do worse.
+		FBCRippleAct Rob;
+		Rob.Place = static_cast<int32>(FBCRippleWeb::Hash(7u, static_cast<uint32>(Hour)) % static_cast<uint32>(Book.Places.Num()));
+		Rob.Area = Book.Places[Rob.Place].Area;
+		Rob.Kind = Book.Places[Rob.Place].bBank ? EBCRippleKind::Bank : EBCRippleKind::Rob;
+		Rob.Cents = 1000000;
+		Rob.Hour = Hour;
+		Copy.Act(Rob);
+		FBCRippleAct Kill;
+		Kill.Kind = EBCRippleKind::Kill;
+		Kill.Area = Rob.Area;
+		Kill.Hour = Hour;
+		Copy.Act(Kill);
+		Copy.Act(Kill);
+		if (Hour % 24 == 4)
+		{
+			Copy.Day(Hour);
+		}
+		TArray<FBCRippleView> View;
+		View.SetNum(Book.Places.Num());
+		for (FBCRippleView& Place : View)
+		{
+			Place.bShut = true;
+			Place.Full = Hour + 100.0;
+		}
+		Copy.Floors(Hour, View);
+		int32 Bad = 0;
+		for (const FBCRippleWeb::FHouseState& Family : Copy.Houses)
+		{
+			Bad += Family.Stage == EBCRippleStage::Gone || Family.Stage == EBCRippleStage::Bereaved ? 1 : 0;
+		}
+		WorstFamilies = FMath::Max(WorstFamilies, Bad);
+		for (const FBCRippleOrder& Order : Copy.Orders)
+		{
+			Owners += Order.What == FBCRippleOrder::EWhat::Owner ? 1 : 0;
+			Restored += Order.What == FBCRippleOrder::EWhat::Restore ? 1 : 0;
+			Refilled += Order.What == FBCRippleOrder::EWhat::Refill ? 1 : 0;
+		}
+		Copy.Orders.Reset();
+	}
+	return FString::Printf(TEXT("%d days of the worst crew, on a copy: %d new owners, %d doors opened again, %d safes filled, at most %d of %d families in deep trouble at once, %d successors before, %.2f ms in all."), Days, Owners, Restored, Refilled, WorstFamilies, Book.Houses.Num(), Before, (FPlatformTime::Seconds() - Seconds) * 1000.0);
+}

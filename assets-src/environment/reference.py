@@ -10,7 +10,7 @@ OUT = os.path.join(ROOT, 'docs', 'unreal', 'reference'); TEX = os.path.join(ROOT
 TMP = os.path.join(ROOT, '.tmp', 'envref'); os.makedirs(OUT, exist_ok=True); os.makedirs(TMP, exist_ok=True)
 LM = 179.; FAST = '--fast' in sys.argv; R = random.Random(4); rad = math.radians
 # sun altitude, sun azimuth from the view direction (positive = right), EV100, aerosol
-SHOTS = {'noon': (62, 118, 15, 1.2), 'golden': (7, 11, 12, 1.8), 'night': (-20, 0, 3.6, 1.), 'dust': (38, 150, 13, 3.)}
+SHOTS = {'noon': (62, 118, 14.3, 1.2), 'golden': (7, 11, 12, 1.8), 'night': (-20, 0, 3.6, 1.), 'dust': (38, 150, 13, 3.)}
 
 def link(o): bpy.context.scene.collection.objects.link(o); return o
 def nodes(m): return m.node_tree.nodes, m.node_tree.links

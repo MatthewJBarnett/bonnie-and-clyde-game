@@ -48,6 +48,8 @@ struct FBCLawIncident
 	bool bAnyWitness = false;
 	/** A robbery or something as serious: everyone who took an armed part is in it together. */
 	bool bJoint = false;
+	/** Who is telling, for the file. */
+	FString Caller;
 };
 
 /** Who saw it, who runs to a telephone, and whether the line still works. */

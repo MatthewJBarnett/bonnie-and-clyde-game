@@ -666,7 +666,8 @@ void FBCRippleWeb::Floors(int32 Now, TArray<FBCRippleView>& View)
 			int32 Oldest = -1;
 			for (const int32 Index : Givers)
 			{
-				const int32 Age = Now - Places[Index].Hit;
+				// A door that is shut for reasons of its own, such as a mission, comes last.
+				const int32 Age = Places[Index].Hit < 0 ? Whole(T.FloorHours) : Now - Places[Index].Hit;
 				if (Age >= T.FloorHours && Age > Oldest)
 				{
 					Oldest = Age;
@@ -701,7 +702,7 @@ void FBCRippleWeb::Floors(int32 Now, TArray<FBCRippleView>& View)
 			if (View[Index].bShut)
 			{
 				++Dark;
-				if (Age > LongestAge)
+				if (Places[Index].Hit >= 0 && Age > LongestAge)
 				{
 					LongestAge = Age;
 					Longest = Index;

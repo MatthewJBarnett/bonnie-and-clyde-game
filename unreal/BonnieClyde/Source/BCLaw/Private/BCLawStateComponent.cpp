@@ -203,6 +203,22 @@ void UBCLawStateComponent::SpreadRumour(FName OutlawId, FName Deed, float Sympat
 	}
 }
 
+void UBCLawStateComponent::HearRumour(FName Town, FName OutlawId, FName Deed, float Sympathy, float Weight, bool bHome)
+{
+	if (UBCLawSubsystem* Law = GetServer())
+	{
+		Law->Courts().Hear(OutlawId, Deed, FMath::Clamp(Sympathy, -1.f, 1.f), FMath::Clamp(Weight, 0.f, 3.f), Town, bHome);
+	}
+}
+
+void UBCLawStateComponent::Misdirect(FName OutlawId, const FVector& Where, float Trust)
+{
+	if (UBCLawSubsystem* Law = GetServer())
+	{
+		Law->Misdirect(OutlawId, Where, Trust);
+	}
+}
+
 bool UBCLawStateComponent::SilenceWitness(AActor* Witness)
 {
 	UBCLawSubsystem* Law = GetServer();

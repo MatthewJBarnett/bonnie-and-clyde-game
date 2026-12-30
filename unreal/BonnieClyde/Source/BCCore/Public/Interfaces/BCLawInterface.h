@@ -484,6 +484,10 @@ public:
 	virtual void ReportHelp(AActor* Helper, AActor* Helped, EBCLawHelp Help) {}
 	/** Anything people will talk about, good or bad. Sympathy -1 .. 1, Weight 0 .. 3. */
 	virtual void SpreadRumour(FName OutlawId, FName Deed, float Sympathy, float Weight, const FVector& Where) {}
+	/** Word has reached a town: called by whoever carries it (IBCWordInterface), once for each town and name. bHome: it happened there. */
+	virtual void HearRumour(FName Town, FName OutlawId, FName Deed, float Sympathy, float Weight, bool bHome) {}
+	/** The men who search for somebody are told that they are somewhere else. Trust 0 to 1. */
+	virtual void Misdirect(FName OutlawId, const FVector& Where, float Trust) {}
 	virtual bool SilenceWitness(AActor* Witness) { return false; }
 	virtual bool CutPhoneLine(AActor* By, FName LineKey) { return false; }
 	/** A player went to bed here. Hamer pays attention. */

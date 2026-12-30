@@ -15,6 +15,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "Interfaces/BCWordInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 
@@ -185,11 +186,28 @@ void ABCLawPhoneBox::GetInteractOptions(const APawn* By, TArray<FBCInteractOptio
 		Option.Range = 240.f;
 		Option.Clip = TEXT("work");
 		Option.bCrime = true;
+		if (bPole)
+		{
+			FBCInteractOption& Ear = Out.AddDefaulted_GetRef();
+			Ear.Action = TEXT("listen");
+			Ear.Label = LOCTEXT("Listen", "Clip on and listen");
+			Ear.Hold = 2.f;
+			Ear.Range = 240.f;
+			Ear.Clip = TEXT("work");
+			Ear.bCrime = true;
+			Ear.Order = 1;
+		}
 	}
 }
 
 bool ABCLawPhoneBox::OnInteract(APawn* By, FName Action, int32 Payload, FText& OutMessage)
 {
+	if (Action == TEXT("listen"))
+	{
+		IBCWordInterface* Word = IBCWordInterface::Get(this);
+		OutMessage = LOCTEXT("Listening", "Stay by the pole. Whatever goes over this wire, you hear");
+		return bPole && !bCut && Word && Word->Listen(By, Town);
+	}
 	UBCLawSubsystem* Law = GetWorld()->GetSubsystem<UBCLawSubsystem>();
 	return Action == TEXT("cut_line") && Law && Law->IsReady() && Law->Witnesses().Cut(Law->OutlawOf(By), Key);
 }

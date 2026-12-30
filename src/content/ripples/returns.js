@@ -95,6 +95,15 @@ back('unger_truck','savings','grim',2,'house:unger:owing|gone',160,'What You Lea
   ['stay','Give them the wheat price of a whole year, to stay',{money:-150,sympathy:6,fame:1,flags:MEND},[say('peter: ...','lise: Take the truck round, Peter. No. Do not ask them. Take it round before they think.')]]),stay(1)],
  'The Ungers stayed for the wind and the grasshoppers.');
 
+back('kessler_buttons','savings','mixed',2,'house:kessler:short|owing',100,'Four Hundred Buttons',['dallas_tailor','dallas_station'],DAY,
+ [ped('edna','woman_town','Edna Kessler')],[
+ go('edna','A woman on a bench is sewing the buttons back on a gentleman\'s coat. He is still in his shirt, waiting'),
+ say('edna: A nickel a button. Titche\'s cannot pay me and I cannot pay the bank. No, that is wrong. The bank cannot pay ME. I had two hundred and six dollars in it, on the day it was robbed.','edna: So I counted what else I had. I have four hundred buttons.','edna: You have one coming off. There, on the left. You draw something out from under there very often.'),
+ ...fork('She has already threaded the needle.',
+  ['sew','Sit down, and let her',{money:-.05,sympathy:2},[act('edna','Hold still','Hold still while she sews it on',5),say('edna: That is thread for a sail. It will be there when the coat is gone.','edna: Whatever it is you keep in there, I should think about keeping it somewhere else.')]],
+  ['all','Buy all four hundred',{money:-20,sympathy:3,flags:MEND},[say('edna: What will you do with four hundred buttons?','edna: You do not know. Nobody ever bought anything from me like that. It is as good as flowers.')]])],
+ 'Edna Kessler had two hundred and six dollars, and then she had four hundred buttons.');
+
 // ------------------------------------------------------------ whoever was behind the counter
 back('strand_watched','docked','mixed',3,'house:strand:short|owing',110,'An Inside Job',['joplin_jeweler','joplin_police','joplin_bank'],DAY,
  [ped('ida','woman_town','Ida Strand'),ped('cop','deputy','Officer Beal',n('ida',14,3))],[
@@ -194,6 +203,15 @@ back('womack_cans','death','grim',2,'house:womack:bereaved|kin',150,'Six Cans on
   ['say','Tell him the man he wants is standing in front of him',{heat:1,flags:SAID},[say('lee: ...','lee: I have got one in it. I have. I counted.','lee: Why did you have to have a face?'),stay(2),say('lee: Go on. Walk. I am going to shoot at that can, and I am going to miss it, and you had better be gone when I do.')]])],
  'Lee Womack had bought a pistol for eight dollars and could not hit a can.');
 
+back('stroud_keys','death','grim',2,'house:stroud:bereaved|kin',120,'Which Key Is Which',['boise_hotel','boise_store','boise_church'],DAY,
+ [ped('nan','woman_town','Nan Stroud'),ped('guest','man_town','A guest without his shoes',n('nan',2,1))],[
+ go('nan','A woman is trying keys, one after another, in a door that is not locked'),
+ say('nan: There are forty. He never wrote down which. I said, Lyman, what if you should be ill? He said, then nobody will steal the spoons.','nan: He was the porter at the Crystal. They shot him by the pump, they were shooting at something. I asked Mrs. Ostrander for his place, and she said, can you carry? I have carried him home from a dance.','guest: Ma\'am, my shoes are in there.'),
+ ...fork('She holds up the ring. One of the keys has a bit of red thread on it.',
+  ['try','Go through the keys with her',{sympathy:3},[act('nan','Try the next one','Try the keys, and let her tell you about each',7),say('nan: That one is the cellar. That is the clock. This one, with the thread, that does not fit anything here.','nan: Oh. That is our own door.')]],
+  ['pay','Give her money, and say Lyman lent it to you',{money:-25,sympathy:2,flags:MEND},[say('nan: He never had twenty-five dollars.','nan: But he would have said so, if he had lent it. He would have said it every day.')]])],
+ 'Nan Stroud learned which key was which. One of them was for their own door.');
+
 // ------------------------------------------------------------ what a kindness did next
 back('drury_shop','gift','warm',3,'house:drury:lifted',70,'Prop. L. Drury',['west_dallas_store','hoover_camp','west_dallas_church'],DAY,
  [ped('lottie','woman_town','Lottie Drury'),prop('tub','barrel',n('lottie',1.5,0))],[
@@ -239,6 +257,14 @@ back('beasley_bath','gift','warm',1,'house:beasley:lifted',60,'With a Clean Towe
  say('clara: I have been looking out for you for a week. I iron better when I am looking out for somebody.','clara: You gave me something when I needed it, and I never said. I sent my sister to the eye doctor. She has seen me now. She says I have got old, and she is so pleased about it.'),
  on(say('clara: These are for you. They are the good ones, with the hotel\'s name picked out. It took me two nights. If anybody asks, you were always clean.'),{sympathy:3,items:{salve:1,bandage:1}}),stay(1)],
  'Clara Beasley\'s sister saw her face, and said she had got old.');
+
+back('weems_wheel','gift','warm',2,'house:weems:lifted',60,'One Turn for Nothing',['kansas_racetrack','kansas_grain'],{hours:[10,23]},
+ [ped('carl','worker','Carl Weems'),prop('wheel','water_trough',n('carl',2,0))],[
+ go('carl','A fairground hand is running after you with grease up to his elbows'),
+ say('carl: Wait! Wait. You will not remember. You helped us out, a while back, and you did not stay to be told what it was for.','carl: It was for a bearing. The big wheel had stood since June. No wheel, no fair, no wages, not for any of us. It was eleven dollars, and nobody had it at the same time.','carl: She goes round. You can see Kansas. I have kept a seat.'),
+ on(act('wheel','Grease the bearing with him','Give him a hand with the grease first',5),{sympathy:3,items:{coca_cola:2}}),
+ say('carl: Up you get. If she stops at the top, that is not the bearing. That is me. I thought you would like to look.')],
+ 'The big wheel at the fairground had stood still for want of eleven dollars.');
 
 // ------------------------------------------------------------ things that went on without you
 back('watch_wrist','object','mixed',3,'trace:watch:2',90,'Eleven Minutes Slow',['dallas_boxing','dallas_speakeasy','joplin_saloon','kilgore_saloon','juke_joint'],EVE,

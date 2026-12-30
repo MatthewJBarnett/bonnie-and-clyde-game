@@ -180,6 +180,23 @@
   "line": "The Ungers stayed for the wind and the grasshoppers."
  },
  {
+  "id": "return:kessler_buttons",
+  "record": "return",
+  "key": "kessler_buttons",
+  "scene": "enc_rip_kessler_buttons",
+  "flag": "rip_kessler_buttons",
+  "kind": "savings",
+  "tone": "mixed",
+  "link": 2,
+  "when": "house:kessler:short|owing",
+  "after": 100,
+  "near": [
+   "dallas_tailor",
+   "dallas_station"
+  ],
+  "line": "Edna Kessler had two hundred and six dollars, and then she had four hundred buttons."
+ },
+ {
   "id": "return:strand_watched",
   "record": "return",
   "key": "strand_watched",
@@ -371,6 +388,24 @@
   "line": "Lee Womack had bought a pistol for eight dollars and could not hit a can."
  },
  {
+  "id": "return:stroud_keys",
+  "record": "return",
+  "key": "stroud_keys",
+  "scene": "enc_rip_stroud_keys",
+  "flag": "rip_stroud_keys",
+  "kind": "death",
+  "tone": "grim",
+  "link": 2,
+  "when": "house:stroud:bereaved|kin",
+  "after": 120,
+  "near": [
+   "boise_hotel",
+   "boise_store",
+   "boise_church"
+  ],
+  "line": "Nan Stroud learned which key was which. One of them was for their own door."
+ },
+ {
   "id": "return:drury_shop",
   "record": "return",
   "key": "drury_shop",
@@ -474,6 +509,23 @@
    "fayetteville_store"
   ],
   "line": "Clara Beasley's sister saw her face, and said she had got old."
+ },
+ {
+  "id": "return:weems_wheel",
+  "record": "return",
+  "key": "weems_wheel",
+  "scene": "enc_rip_weems_wheel",
+  "flag": "rip_weems_wheel",
+  "kind": "gift",
+  "tone": "warm",
+  "link": 2,
+  "when": "house:weems:lifted",
+  "after": 60,
+  "near": [
+   "kansas_racetrack",
+   "kansas_grain"
+  ],
+  "line": "The big wheel at the fairground had stood still for want of eleven dollars."
  },
  {
   "id": "return:watch_wrist",
@@ -2030,7 +2082,18 @@
   "robAfter": 36,
   "darkMost": 0.5,
   "darkHours": 12,
-  "priceCap": 125
+  "priceCap": 125,
+  "priceHeld": [
+   "boise_store",
+   "west_dallas_store",
+   "drive_diner",
+   "platte_store",
+   "grapevine_store",
+   "joplin_saloon",
+   "ozark_still",
+   "dallas_pawn",
+   "dallas_barber"
+  ]
  },
  {
   "id": "area:dallas",

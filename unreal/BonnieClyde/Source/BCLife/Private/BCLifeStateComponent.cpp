@@ -11,6 +11,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCLegendInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 
@@ -28,7 +29,7 @@ namespace
 		{
 			const FBCPublicFact& X = A[Index];
 			const FBCPublicFact& Y = B[Index];
-			if (X.Id != Y.Id || X.PrintDay != Y.PrintDay || X.Importance != Y.Importance || X.Amount != Y.Amount || X.Doers != Y.Doers || X.Names != Y.Names || X.Mission != Y.Mission || X.Detail != Y.Detail || X.Town != Y.Town || X.Headline != Y.Headline)
+			if (X.Id != Y.Id || X.PrintDay != Y.PrintDay || X.Importance != Y.Importance || X.Amount != Y.Amount || X.Doers != Y.Doers || X.Names != Y.Names || X.Mission != Y.Mission || X.Detail != Y.Detail || X.Town != Y.Town || X.Headline != Y.Headline || X.Papers != Y.Papers || X.DeadName != Y.DeadName)
 			{
 				return false;
 			}
@@ -261,7 +262,11 @@ float UBCLifeStateComponent::GetPriceFactor(FName PlaceId) const
 {
 	FBCPlaceState Place;
 	GetPlaceState(PlaceId, Place);
-	return Place.PricePercent / 100.f;
+	// A little off for people one is proud to serve; a little more from those one would rather not have in the shop.
+	const IBCLegendInterface* Legend = IBCLegendInterface::Get(this);
+	const FBCLegendStanding Gang = Legend ? Legend->GetStanding(TEXT("gang")) : FBCLegendStanding();
+	const float Known = FMath::Min(1.f, Gang.Name / 50.f);
+	return Place.PricePercent / 100.f * (1.f - 0.1f * Known * FMath::Clamp(Gang.Heart / 60.f, -1.f, 1.f));
 }
 
 bool UBCLifeStateComponent::IsResident(FName ResidentId) const

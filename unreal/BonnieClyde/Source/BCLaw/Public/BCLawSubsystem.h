@@ -94,6 +94,10 @@ public:
 	void Raise(const TCHAR* Tag, AActor* Instigator, AActor* Target, const FVector& Where, FName Name = NAME_None, float Amount = 0.f);
 	bool TakeMoney(FBCOutlaw& Outlaw, int64 Cents, const TCHAR* Reason);
 	FString PlaceName(const FVector& Where) const;
+	/** The place of locations.json within 90 m, or none. */
+	FName PlaceId(const FVector& Where) const;
+	/** Somebody has told the men who search a story about another place. */
+	void Misdirect(FName OutlawId, const FVector& Where, float Trust);
 
 	// ---- Entry points
 	void ReportCrime(const FBCCrimeReport& Report);

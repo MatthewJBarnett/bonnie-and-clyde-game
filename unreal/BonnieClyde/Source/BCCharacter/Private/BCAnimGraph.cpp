@@ -91,7 +91,9 @@ void FBCBones::Cache(const FBoneContainer& Container)
 	};
 	if (Has(BCBone::Hips))
 	{
-		HipsRest = Rest(Index[BCBone::Hips]).GetLocation();
+		const FTransform HipsAt = Rest(Index[BCBone::Hips]);
+		HipsRest = HipsAt.GetLocation();
+		HipsRestTurn = HipsAt.GetRotation();
 	}
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
@@ -991,8 +993,11 @@ void FBCBodyNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 	const bool bGun = Frame->Stance == EBCHoldStance::Pistol || Frame->Stance == EBCHoldStance::LongGun;
 	const bool bFree = Frame->Mode != EBCPoseMode::Traverse && Frame->Mode != EBCPoseMode::Ladder && Frame->Mode != EBCPoseMode::Swim && Frame->Mode != EBCPoseMode::Board;
 	AimWeight = Ease(AimWeight, Frame->bAiming && bGun && bFree ? 1.f : 0.f, DeltaTime, 13.f);
-	HoldWeight = Ease(HoldWeight, bGun && bFree && Frame->Mode != EBCPoseMode::Down ? 1.f : 0.f, DeltaTime, 9.f);
+	HoldWeight = Ease(HoldWeight, bGun && bFree && (Frame->Mode != EBCPoseMode::Down || Frame->bAiming) ? 1.f : 0.f, DeltaTime, 9.f);
 	FistWeight = Ease(FistWeight, Frame->Stance != EBCHoldStance::None && Frame->Stance != EBCHoldStance::Carry ? 1.f : 0.f, DeltaTime, 14.f);
+	PressWeight = Ease(PressWeight, Frame->bPressing ? 1.f : 0.f, DeltaTime, 6.f);
+	PointWeight = Ease(PointWeight, Frame->bPointing ? 1.f : 0.f, DeltaTime, 7.f);
+	BendWeight = Ease(BendWeight, Frame->bDragging ? 1.f : 0.f, DeltaTime, 5.f);
 	ClipWeight = Ease(ClipWeight, Frame->bClipHands ? 1.f : 0.f, DeltaTime, 11.f);
 	const bool bStanding = Frame->Mode == EBCPoseMode::Ground || Frame->Mode == EBCPoseMode::Cover;
 	FootWeight = Ease(FootWeight, bStanding && Frame->bFootTraced ? 1.f : 0.f, DeltaTime, 10.f);
@@ -1148,6 +1153,39 @@ void FBCBodyNode::Riding(FBCPoseEdit& Edit)
 	Edit.Turn(BCBone::Neck, Around(Frame->Forward, Side * -0.6f) * Around(Frame->Right, Nod * 0.5f));
 }
 
+void FBCBodyNode::Lying(FBCPoseEdit& Edit)
+{
+	if (PressWeight > 0.001f && Bones->Has(BCBone::Chest))
+	{
+		// Belly and sides as the body lies now
+		const FQuat Lies = Edit.Get(BCBone::Hips).GetRotation() * Bones->HipsRestTurn.Inverse();
+		const FVector Front = Lies.RotateVector(Frame->Forward);
+		const FVector Aside = Lies.RotateVector(Frame->Right);
+		const FVector Wound = FMath::Lerp(Edit.At(BCBone::Hips), Edit.At(BCBone::Chest), 0.45) + Front * 12.0;
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			// The left hand below, the right one on top of it, unless there is a pistol in it
+			const float Weight = PressWeight * (Side == 1 ? 1.f - FMath::Max(FistWeight, PointWeight) : 1.f);
+			const FQuat Turn = Frame->Hands.Turn(Side, Aside * (Side == 0 ? 1.0 : -1.0), -Front);
+			Edit.ReachArm(Side, Frame->Hands.Wrist(Side, Wound + Front * (Side == 1 ? 3.0 : 0.0), Turn), Aside * (Side == 0 ? -1.0 : 1.0), Weight);
+			Edit.TurnHand(Side, Turn, Weight);
+		}
+	}
+	const int32 Side = FistWeight > 0.5f ? 0 : 1;
+	const int32* Chain = ArmChains[Side];
+	if (PointWeight > 0.001f && Bones->Has(Chain[1]) && Bones->Has(Chain[2]) && Bones->Has(Chain[3]))
+	{
+		const FVector Joint = Edit.At(Chain[1]);
+		const FVector Way = (Frame->PointAt - Joint).GetSafeNormal(UE_SMALL_NUMBER, Frame->Forward);
+		const double Length = FVector::Dist(Joint, Edit.At(Chain[2])) + FVector::Dist(Edit.At(Chain[2]), Edit.At(Chain[3]));
+		// Off the ground at least, or the arm would lie in the dust.
+		const FVector At = Joint + (Way + UpAxis * 0.12).GetSafeNormal() * (Length * 0.96);
+		Edit.ReachArm(Side, At, -UpAxis, PointWeight);
+		Edit.TurnHand(Side, Frame->Hands.Turn(Side, Way, -UpAxis), PointWeight);
+		Edit.Curl(Side, FBCFingers{ { 40.f, 0.f, 64.f, 66.f, 66.f } }, PointWeight);
+	}
+}
+
 void FBCBodyNode::Upper(FBCPoseEdit& Edit)
 {
 	using namespace BCBone;
@@ -1266,6 +1304,11 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 	{
 		Aimed = Shoulder + Aim * (ArmLength * 0.72 - Kick * 6.0) - AimRight * 8.0 - AimUp * 5.0;
 	}
+	else if (Frame->Mode == EBCPoseMode::Down)
+	{
+		// From the ground, over the elbow
+		Aimed = Shoulder + Aim * (ArmLength * 0.95 - Kick * 6.0) + UpAxis * 6.0;
+	}
 	else
 	{
 		const FVector Eye = Edit.At(Head) + F * 8.0 + UpAxis * 4.0;
@@ -1291,7 +1334,7 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 	}
 
 	// The left hand holds the real gun, wherever the right arm could bring it.
-	const float LeftWeight = Weight * (1.f - TargetWeight[0]);
+	const float LeftWeight = Frame->Mode == EBCPoseMode::Down ? 0.f : Weight * (1.f - TargetWeight[0]);
 	if (LeftWeight > 0.001f && Bones->Has(HandL))
 	{
 		const FTransform Held = Frame->GunInHand * Edit.Get(HandR);
@@ -1508,10 +1551,26 @@ void FBCBodyNode::Evaluate_AnyThread(FPoseContext& Output)
 	{
 		Riding(Edit);
 	}
+	if (BendWeight > 0.001f && Frame->Mode == EBCPoseMode::Ground)
+	{
+		// Low enough to reach a collar, back rounded, head up to see where they go
+		Edit.Move(BCBone::Hips, Frame->Forward * (-20.0 * BendWeight) - UpAxis * (27.0 * BendWeight));
+		Edit.Turn(BCBone::Hips, Around(Frame->Right, 26.f * BendWeight));
+		Edit.Turn(BCBone::Spine, Around(Frame->Right, 20.f * BendWeight));
+		Edit.Turn(BCBone::Chest, Around(Frame->Right, 18.f * BendWeight) * Around(Frame->Forward, 12.f * BendWeight));
+		Edit.Turn(BCBone::Neck, Around(Frame->Right, -38.f * BendWeight));
+	}
 	if (Frame->bNear || AimWeight > 0.001f)
 	{
-		Upper(Edit);
+		if (Frame->Mode != EBCPoseMode::Down)
+		{
+			Upper(Edit);
+		}
 		Hands(Edit);
+		if (Frame->Mode == EBCPoseMode::Down)
+		{
+			Lying(Edit);
+		}
 	}
 	if (Frame->Mode == EBCPoseMode::Ground || Frame->Mode == EBCPoseMode::Cover)
 	{

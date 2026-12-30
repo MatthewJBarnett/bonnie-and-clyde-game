@@ -6,14 +6,14 @@ def _pics():
 @functools.lru_cache(400)
 def pic(id_, cols, px=300):
     """The brand's own picture from logos_marks_*.py in the given inks (ground, line, accent)."""
-    b = LD.Board(px, px); b.pic(_pics()[id_], np.array([[px / 100, 0, 0], [0, px / 100, 0.]])); a = np.asarray(b.color(LD.inks(list(cols)))).copy(); a[..., 3] = np.where(a[..., 3] > 0, a[..., 3], 0); return Image.fromarray(a)
+    b = LD.Board(px, px); b.pic(_pics()[id_], np.array([[px / 100, 0, 0], [0, px / 100, 0.]])); a = np.asarray(b.color(LD.inks([INK.get(q, q) for q in cols]))).copy(); a[..., 3] = np.where(a[..., 3] > 0, a[..., 3], 0); return Image.fromarray(a)
 def cols(b, v=0):
     c = b['look']['colors']; c = c + [mix(c[0], c[1], .5)] if len(c) < 3 else c
     if v == 1: c = [c[2], c[0] if lm(c[0]) != lm(c[2]) else c[1], c[1]]
     if v == 2: c = [c[1], c[0], c[2]]
     if abs(lm(c[0]) - lm(c[1])) < 70: c = [c[0], '#f7f2e6' if lm(c[0]) < 128 else '#1d1a18', c[2]]
     return tuple(c)
-def lm(c): return sum(int(c[i:i + 2], 16) * w for i, w in ((1, .3), (3, .59), (5, .11)))
+def lm(c): c = INK.get(c, c); return sum(int(c[i:i + 2], 16) * w for i, w in ((1, .3), (3, .59), (5, .11)))
 LET = dict(gothic='gothic', condensed='condensed', egyptian='egyptian', tuscan='tuscan', roman='roman', script='script', spencerian='oleo', deco='deco', blackletter='blackletter', stencil='stencil', showcard='card', typewriter='typewriter', rope='rye' if 0 else 'tuscan', chalk='chalk', hand='hand')
 def let(b): return LET[b['look']['lettering']]
 def nm(c, b, x, y, w, h, col, **k):
@@ -23,7 +23,8 @@ def art(c, b, x, y, w, G, L, A, rim=True, px=300):
     """The picture, always light on dark (these drawings are made that way round: a face in the dark ink is a different and an ugly drawing)."""
     S = sorted((G, L, A), key=lm); D_, W_ = S[0], S[2]; D_ = D_ if lm(D_) < 120 else dk(D_, .6); W_ = W_ if lm(W_) - lm(D_) > 95 else '#f0e4c3'; M_ = S[1] if abs(lm(S[1]) - lm(D_)) > 25 and abs(lm(S[1]) - lm(W_)) > 25 else mix(D_, W_, .5)
     if lm(G) > 105 or rim: c.fill(ell(x + w / 2, y + w / 2, w * .68), W_ if lm(G) <= 105 else D_); c.fill(ell(x + w / 2, y + w / 2, w * .645), D_ if lm(G) > 105 else (G if lm(G) < 105 else D_)); lm(G) > 105 and c.line(ell(x + w / 2, y + w / 2, w * .645), W_, w * .012)
-    c.put(pic(b['id'], (D_ if lm(G) > 105 else G, W_, M_), px), x, y, w)
+    if b['id'] == 'gulp': [c.txt(t, x + w / 2, y + w * (.12 + i * .25 + i * i * .004), 0, w * (.24 - i * .03), 'gothic', W_) for i, t in enumerate('GULP')]
+    else: c.put(pic(b['id'], (D_ if lm(G) > 105 else G, W_, M_), px), x, y, w)
 def can(b, v=0):
     G, L, A = cols(b, v); c = C(241, 100, 964, G); p = goods(b)[v % len(goods(b))]; era = b['look']['era']; s = b['slogans']; band = A if abs(lm(A) - lm(G)) > 30 else L
     if era in ('1890s', '1900s'): c.fill(box(0, 0, 241, 9), band); c.fill(box(0, 91, 241, 9), band); [c.line(f'0,{y}! 241,{y}!', L, .8) for y in (11.5, 88.5)]

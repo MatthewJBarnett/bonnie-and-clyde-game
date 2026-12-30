@@ -139,3 +139,7 @@ For authors who are still working:
 ## Booking, for the engineer of the Legend
 - [ ] `BCLawBooking.cpp` calls `IBCWordInterface::Book` once per arrest and reads `OfficeAt`, `OfficeNames` and `GetFile` for the question and the cell. All of it does nothing while the component is missing. Please give `FBCWordNote::Who` and `Place` for reports; the question is made of them.
 - [ ] What was taken lies as a sack in the station (`FBCBagContents::Source` = the station). If the record should follow it, listen to `BC.Event.Interaction.BagTaken` with that name.
+
+## Animation finished, 10:36 UTC
+- [ ] Build computer: `tools/blender.sh assets-src/cast/anim.py build`, then the test list in `docs/unreal/character.md` (import, gun in the hand, cars with two players, a downed player dragged while somebody joins).
+- [ ] Slice engineer: `UBCAudioSubsystem::Speak` calls `SpeakLine(Line, Seconds)`; marks on the screen for a downed friend who calls or points.

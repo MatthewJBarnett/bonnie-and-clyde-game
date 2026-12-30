@@ -147,7 +147,7 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	F.Traverse = Person->GetTraverseKind();
 	F.TraverseAlpha = Person->GetTraverseAlpha();
 	F.bCrouched = Person->bIsCrouched;
-	F.bAiming = Person->IsAimingNow() && Person->GetCondition() == EBCCondition::Able;
+	F.bAiming = (Person->IsAimingNow() && Person->GetCondition() == EBCCondition::Able) || Person->IsShootingDown();
 	F.bSprinting = Person->IsSprintingNow();
 	F.bLowCover = Movement.State.bLowCover;
 	F.CoverSide = Movement.State.CoverSide;
@@ -249,9 +249,25 @@ void UBCAnimInstance::FindHandTargets(const ABCCharacter& Person)
 	F.bOnWheel = false;
 
 	// The other hand of a gun is found by FindWeapon; here only crates, handles and the like.
+	F.bPressing = F.Mode == EBCPoseMode::Down && Person.GetHelpless().bPressing;
+	FVector Place;
+	F.bPointing = F.Mode == EBCPoseMode::Down && Person.GetPointing(Place);
+	if (F.bPointing)
+	{
+		F.PointAt = ToWorld.InverseTransformPosition(Place);
+	}
+	const ABCCharacter* Dragged = Person.GetDragging();
+	F.bDragging = Dragged && Dragged->GetMesh() && F.Mode == EBCPoseMode::Ground;
+	if (F.bDragging)
+	{
+		static const FName Collar(TEXT("neck"));
+		F.bHandTarget[0] = true;
+		F.HandTarget[0] = ToWorld.InverseTransformPosition(Dragged->GetMesh()->GetSocketLocation(Collar) + FVector(0.0, 0.0, 4.0));
+	}
+
 	FName Socket;
 	const USceneComponent* Grip = Person.GetLeftHandGrip(Socket);
-	if (Grip && F.Stance != EBCHoldStance::Pistol && F.Stance != EBCHoldStance::LongGun)
+	if (Grip && !F.bDragging && F.Stance != EBCHoldStance::Pistol && F.Stance != EBCHoldStance::LongGun)
 	{
 		F.bHandTarget[0] = true;
 		F.HandTarget[0] = ToWorld.InverseTransformPosition(Grip->GetSocketLocation(Socket));

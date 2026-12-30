@@ -13242,6 +13242,149 @@
   "rewards": {}
  },
  {
+  "id": "enc_rip_kessler_buttons",
+  "title": "Four Hundred Buttons",
+  "weight": 60,
+  "where": {
+   "kind": "town",
+   "regions": [
+    "texas"
+   ],
+   "near": [
+    "dallas_tailor",
+    "dallas_station"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_kessler_buttons": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "edna",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Edna Kessler",
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "edna",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A woman on a bench is sewing the buttons back on a gentleman's coat. He is still in his shirt, waiting"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "edna",
+      "A nickel a button. Titche's cannot pay me and I cannot pay the bank. No, that is wrong. The bank cannot pay ME. I had two hundred and six dollars in it, on the day it was robbed."
+     ],
+     [
+      "edna",
+      "So I counted what else I had. I have four hundred buttons."
+     ],
+     [
+      "edna",
+      "You have one coming off. There, on the left. You draw something out from under there very often."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "She has already threaded the needle.",
+    "options": [
+     {
+      "id": "sew",
+      "text": "Sit down, and let her",
+      "goto": "sew_57",
+      "effects": {
+       "money": -0.05,
+       "sympathy": 2
+      }
+     },
+     {
+      "id": "all",
+      "text": "Buy all four hundred",
+      "goto": "all_57",
+      "effects": {
+       "money": -20,
+       "sympathy": 3,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "sew_57"
+   },
+   {
+    "type": "interact",
+    "key": "edna",
+    "prompt": "Hold still",
+    "objective": "Hold still while she sews it on",
+    "hold": 5
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "edna",
+      "That is thread for a sail. It will be there when the coat is gone."
+     ],
+     [
+      "edna",
+      "Whatever it is you keep in there, I should think about keeping it somewhere else."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_57"
+   },
+   {
+    "type": "label",
+    "name": "all_57"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "edna",
+      "What will you do with four hundred buttons?"
+     ],
+     [
+      "edna",
+      "You do not know. Nobody ever bought anything from me like that. It is as good as flowers."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_57"
+   }
+  ],
+  "rewards": {}
+ },
+ {
   "id": "enc_rip_strand_watched",
   "title": "An Inside Job",
   "weight": 60,
@@ -13326,7 +13469,7 @@
      {
       "id": "tell",
       "text": "Tell the policeman how it was done, as something you heard",
-      "goto": "tell_57",
+      "goto": "tell_58",
       "effects": {
        "sympathy": 2,
        "heat": 0.5,
@@ -13338,7 +13481,7 @@
      {
       "id": "walk",
       "text": "Walk between them for a while",
-      "goto": "walk_57",
+      "goto": "walk_58",
       "effects": {
        "sympathy": 1
       }
@@ -13346,7 +13489,7 @@
      {
       "id": "guess",
       "text": "Tell her which drawer it was",
-      "goto": "guess_57",
+      "goto": "guess_58",
       "effects": {
        "sympathy": -1,
        "flags": {
@@ -13359,7 +13502,7 @@
    },
    {
     "type": "label",
-    "name": "tell_57"
+    "name": "tell_58"
    },
    {
     "type": "goto",
@@ -13412,11 +13555,11 @@
    },
    {
     "type": "jump",
-    "to": "end_57"
+    "to": "end_58"
    },
    {
     "type": "label",
-    "name": "walk_57"
+    "name": "walk_58"
    },
    {
     "type": "escort",
@@ -13438,11 +13581,11 @@
    },
    {
     "type": "jump",
-    "to": "end_57"
+    "to": "end_58"
    },
    {
     "type": "label",
-    "name": "guess_57"
+    "name": "guess_58"
    },
    {
     "type": "dialogue",
@@ -13463,7 +13606,7 @@
    },
    {
     "type": "label",
-    "name": "end_57"
+    "name": "end_58"
    }
   ],
   "rewards": {}
@@ -13538,7 +13681,7 @@
      {
       "id": "pay",
       "text": "Pay off the whole column",
-      "goto": "pay_58",
+      "goto": "pay_59",
       "effects": {
        "money": -60,
        "sympathy": 4,
@@ -13550,7 +13693,7 @@
      {
       "id": "share",
       "text": "Sit down and share your supper",
-      "goto": "share_58",
+      "goto": "share_59",
       "effects": {
        "sympathy": 2
       }
@@ -13558,7 +13701,7 @@
      {
       "id": "book",
       "text": "Tear out the page",
-      "goto": "book_58",
+      "goto": "book_59",
       "effects": {
        "sympathy": 1
       }
@@ -13567,7 +13710,7 @@
    },
    {
     "type": "label",
-    "name": "pay_58"
+    "name": "pay_59"
    },
    {
     "type": "dialogue",
@@ -13584,11 +13727,11 @@
    },
    {
     "type": "jump",
-    "to": "end_58"
+    "to": "end_59"
    },
    {
     "type": "label",
-    "name": "share_58"
+    "name": "share_59"
    },
    {
     "type": "dialogue",
@@ -13601,11 +13744,11 @@
    },
    {
     "type": "jump",
-    "to": "end_58"
+    "to": "end_59"
    },
    {
     "type": "label",
-    "name": "book_58"
+    "name": "book_59"
    },
    {
     "type": "dialogue",
@@ -13618,7 +13761,7 @@
    },
    {
     "type": "label",
-    "name": "end_58"
+    "name": "end_59"
    }
   ],
   "rewards": {}
@@ -13703,7 +13846,7 @@
      {
       "id": "prank",
       "text": "Unload it, and put the shells in his hat",
-      "goto": "prank_59",
+      "goto": "prank_60",
       "effects": {
        "sympathy": 3,
        "fame": 1,
@@ -13715,7 +13858,7 @@
      {
       "id": "work",
       "text": "Do an hour's work in the empty place",
-      "goto": "work_59",
+      "goto": "work_60",
       "effects": {
        "money": 1,
        "sympathy": 2
@@ -13725,7 +13868,7 @@
    },
    {
     "type": "label",
-    "name": "prank_59"
+    "name": "prank_60"
    },
    {
     "type": "interact",
@@ -13749,11 +13892,11 @@
    },
    {
     "type": "jump",
-    "to": "end_59"
+    "to": "end_60"
    },
    {
     "type": "label",
-    "name": "work_59"
+    "name": "work_60"
    },
    {
     "type": "interact",
@@ -13777,7 +13920,7 @@
    },
    {
     "type": "label",
-    "name": "end_59"
+    "name": "end_60"
    },
    {
     "type": "wait",
@@ -13852,7 +13995,7 @@
      {
       "id": "eat",
       "text": "Eat until the board can be wiped",
-      "goto": "eat_60",
+      "goto": "eat_61",
       "effects": {
        "money": -6,
        "sympathy": 2,
@@ -13867,7 +14010,7 @@
      {
       "id": "flag",
       "text": "Stand in the road and help him flag",
-      "goto": "flag_60",
+      "goto": "flag_61",
       "effects": {
        "sympathy": 2,
        "flags": {
@@ -13879,7 +14022,7 @@
    },
    {
     "type": "label",
-    "name": "eat_60"
+    "name": "eat_61"
    },
    {
     "type": "dialogue",
@@ -13896,11 +14039,11 @@
    },
    {
     "type": "jump",
-    "to": "end_60"
+    "to": "end_61"
    },
    {
     "type": "label",
-    "name": "flag_60"
+    "name": "flag_61"
    },
    {
     "type": "interact",
@@ -13929,7 +14072,7 @@
    },
    {
     "type": "label",
-    "name": "end_60"
+    "name": "end_61"
    },
    {
     "type": "wait",
@@ -14058,7 +14201,7 @@
      {
       "id": "carry",
       "text": "Take the sixth handle",
-      "goto": "carry_61",
+      "goto": "carry_62",
       "effects": {
        "sympathy": 2
       }
@@ -14066,7 +14209,7 @@
      {
       "id": "money",
       "text": "Give the widow money, and do not say for what",
-      "goto": "money_61",
+      "goto": "money_62",
       "effects": {
        "money": -50,
        "sympathy": 1,
@@ -14078,14 +14221,14 @@
      {
       "id": "go",
       "text": "Say that you cannot",
-      "goto": "go_61",
+      "goto": "go_62",
       "effects": {}
      }
     ]
    },
    {
     "type": "label",
-    "name": "carry_61"
+    "name": "carry_62"
    },
    {
     "type": "interact",
@@ -14132,11 +14275,11 @@
    },
    {
     "type": "jump",
-    "to": "end_61"
+    "to": "end_62"
    },
    {
     "type": "label",
-    "name": "money_61"
+    "name": "money_62"
    },
    {
     "type": "dialogue",
@@ -14153,11 +14296,11 @@
    },
    {
     "type": "jump",
-    "to": "end_61"
+    "to": "end_62"
    },
    {
     "type": "label",
-    "name": "go_61"
+    "name": "go_62"
    },
    {
     "type": "dialogue",
@@ -14170,7 +14313,7 @@
    },
    {
     "type": "label",
-    "name": "end_61"
+    "name": "end_62"
    },
    {
     "type": "wait",
@@ -14250,7 +14393,7 @@
      {
       "id": "round",
       "text": "Ride the round with him",
-      "goto": "round_62",
+      "goto": "round_63",
       "effects": {
        "sympathy": 3
       }
@@ -14258,7 +14401,7 @@
      {
       "id": "feed",
       "text": "Give him money for the horse's winter",
-      "goto": "feed_62",
+      "goto": "feed_63",
       "effects": {
        "money": -30,
        "sympathy": 3,
@@ -14270,7 +14413,7 @@
      {
       "id": "tell",
       "text": "Tell him it was you",
-      "goto": "tell_62",
+      "goto": "tell_63",
       "effects": {
        "flags": {
         "rip_told": true,
@@ -14283,7 +14426,7 @@
    },
    {
     "type": "label",
-    "name": "round_62"
+    "name": "round_63"
    },
    {
     "type": "escort",
@@ -14308,11 +14451,11 @@
    },
    {
     "type": "jump",
-    "to": "end_62"
+    "to": "end_63"
    },
    {
     "type": "label",
-    "name": "feed_62"
+    "name": "feed_63"
    },
    {
     "type": "dialogue",
@@ -14329,11 +14472,11 @@
    },
    {
     "type": "jump",
-    "to": "end_62"
+    "to": "end_63"
    },
    {
     "type": "label",
-    "name": "tell_62"
+    "name": "tell_63"
    },
    {
     "type": "dialogue",
@@ -14354,7 +14497,7 @@
    },
    {
     "type": "label",
-    "name": "end_62"
+    "name": "end_63"
    },
    {
     "type": "wait",
@@ -14455,7 +14598,7 @@
      {
       "id": "push",
       "text": "Push the cart up to the gate",
-      "goto": "push_63",
+      "goto": "push_64",
       "effects": {
        "sympathy": 3,
        "flags": {
@@ -14466,7 +14609,7 @@
      {
       "id": "buy",
       "text": "Buy twenty and give them to whoever is at the gate",
-      "goto": "buy_63",
+      "goto": "buy_64",
       "effects": {
        "money": -3,
        "sympathy": 3,
@@ -14479,7 +14622,7 @@
    },
    {
     "type": "label",
-    "name": "push_63"
+    "name": "push_64"
    },
    {
     "type": "escort",
@@ -14515,11 +14658,11 @@
    },
    {
     "type": "jump",
-    "to": "end_63"
+    "to": "end_64"
    },
    {
     "type": "label",
-    "name": "buy_63"
+    "name": "buy_64"
    },
    {
     "type": "dialogue",
@@ -14536,7 +14679,7 @@
    },
    {
     "type": "label",
-    "name": "end_63"
+    "name": "end_64"
    },
    {
     "type": "wait",
@@ -14641,7 +14784,7 @@
      {
       "id": "much",
       "text": "Put in a hundred",
-      "goto": "much_64",
+      "goto": "much_65",
       "effects": {
        "money": -100,
        "sympathy": 5,
@@ -14653,7 +14796,7 @@
      {
       "id": "some",
       "text": "Put in what the others put in, and ask Winnie Coker to dance",
-      "goto": "some_64",
+      "goto": "some_65",
       "effects": {
        "money": -1,
        "sympathy": 3
@@ -14662,7 +14805,7 @@
      {
       "id": "none",
       "text": "Pass it on",
-      "goto": "none_64",
+      "goto": "none_65",
       "effects": {
        "sympathy": -2
       }
@@ -14671,7 +14814,7 @@
    },
    {
     "type": "label",
-    "name": "much_64"
+    "name": "much_65"
    },
    {
     "type": "dialogue",
@@ -14688,11 +14831,11 @@
    },
    {
     "type": "jump",
-    "to": "end_64"
+    "to": "end_65"
    },
    {
     "type": "label",
-    "name": "some_64"
+    "name": "some_65"
    },
    {
     "type": "interact",
@@ -14716,11 +14859,11 @@
    },
    {
     "type": "jump",
-    "to": "end_64"
+    "to": "end_65"
    },
    {
     "type": "label",
-    "name": "none_64"
+    "name": "none_65"
    },
    {
     "type": "dialogue",
@@ -14733,7 +14876,7 @@
    },
    {
     "type": "label",
-    "name": "end_64"
+    "name": "end_65"
    },
    {
     "type": "wait",
@@ -14809,7 +14952,7 @@
      {
       "id": "true",
       "text": "Tell her what you saw, and leave out who fired",
-      "goto": "true_65",
+      "goto": "true_66",
       "effects": {
        "sympathy": 2
       }
@@ -14817,7 +14960,7 @@
      {
       "id": "kind",
       "text": "Tell her he did not know anything about it",
-      "goto": "kind_65",
+      "goto": "kind_66",
       "effects": {
        "sympathy": 2
       }
@@ -14825,7 +14968,7 @@
      {
       "id": "all",
       "text": "Tell her everything",
-      "goto": "all_65",
+      "goto": "all_66",
       "effects": {
        "heat": 1,
        "flags": {
@@ -14838,7 +14981,7 @@
    },
    {
     "type": "label",
-    "name": "true_65"
+    "name": "true_66"
    },
    {
     "type": "dialogue",
@@ -14859,11 +15002,11 @@
    },
    {
     "type": "jump",
-    "to": "end_65"
+    "to": "end_66"
    },
    {
     "type": "label",
-    "name": "kind_65"
+    "name": "kind_66"
    },
    {
     "type": "dialogue",
@@ -14880,11 +15023,11 @@
    },
    {
     "type": "jump",
-    "to": "end_65"
+    "to": "end_66"
    },
    {
     "type": "label",
-    "name": "all_65"
+    "name": "all_66"
    },
    {
     "type": "dialogue",
@@ -14901,7 +15044,7 @@
    },
    {
     "type": "label",
-    "name": "end_65"
+    "name": "end_66"
    },
    {
     "type": "wait",
@@ -15002,7 +15145,7 @@
      {
       "id": "sit",
       "text": "Sit down by the post, and wait",
-      "goto": "sit_66",
+      "goto": "sit_67",
       "effects": {
        "sympathy": 3
       }
@@ -15010,7 +15153,7 @@
      {
       "id": "food",
       "text": "Leave something to eat, and money for her keep",
-      "goto": "food_66",
+      "goto": "food_67",
       "effects": {
        "money": -5,
        "sympathy": 2,
@@ -15023,7 +15166,7 @@
    },
    {
     "type": "label",
-    "name": "sit_66"
+    "name": "sit_67"
    },
    {
     "type": "interact",
@@ -15051,11 +15194,11 @@
    },
    {
     "type": "jump",
-    "to": "end_66"
+    "to": "end_67"
    },
    {
     "type": "label",
-    "name": "food_66"
+    "name": "food_67"
    },
    {
     "type": "dialogue",
@@ -15068,7 +15211,7 @@
    },
    {
     "type": "label",
-    "name": "end_66"
+    "name": "end_67"
    },
    {
     "type": "wait",
@@ -15159,7 +15302,7 @@
      {
       "id": "take",
       "text": "Buy the pistol off him for more than it cost",
-      "goto": "take_67",
+      "goto": "take_68",
       "effects": {
        "money": -30,
        "sympathy": 4,
@@ -15171,7 +15314,7 @@
      {
       "id": "teach",
       "text": "Teach him to miss a little less",
-      "goto": "teach_67",
+      "goto": "teach_68",
       "effects": {
        "sympathy": -1,
        "flags": {
@@ -15182,7 +15325,7 @@
      {
       "id": "say",
       "text": "Tell him the man he wants is standing in front of him",
-      "goto": "say_67",
+      "goto": "say_68",
       "effects": {
        "heat": 1,
        "flags": {
@@ -15194,7 +15337,7 @@
    },
    {
     "type": "label",
-    "name": "take_67"
+    "name": "take_68"
    },
    {
     "type": "dialogue",
@@ -15215,11 +15358,11 @@
    },
    {
     "type": "jump",
-    "to": "end_67"
+    "to": "end_68"
    },
    {
     "type": "label",
-    "name": "teach_67"
+    "name": "teach_68"
    },
    {
     "type": "interact",
@@ -15243,11 +15386,11 @@
    },
    {
     "type": "jump",
-    "to": "end_67"
+    "to": "end_68"
    },
    {
     "type": "label",
-    "name": "say_67"
+    "name": "say_68"
    },
    {
     "type": "dialogue",
@@ -15281,7 +15424,163 @@
    },
    {
     "type": "label",
-    "name": "end_67"
+    "name": "end_68"
+   }
+  ],
+  "rewards": {}
+ },
+ {
+  "id": "enc_rip_stroud_keys",
+  "title": "Which Key Is Which",
+  "weight": 60,
+  "where": {
+   "kind": "town",
+   "regions": [
+    "oklahoma"
+   ],
+   "near": [
+    "boise_hotel",
+    "boise_store",
+    "boise_church"
+   ],
+   "hours": [
+    7,
+    19
+   ],
+   "night": false
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_stroud_keys": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "nan",
+    "type": "ped",
+    "preset": "woman_town",
+    "name": "Nan Stroud",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "guest",
+    "type": "ped",
+    "preset": "man_town",
+    "name": "A guest without his shoes",
+    "at": {
+     "spawn": "nan",
+     "dx": 2,
+     "dz": 1
+    },
+    "behavior": "idle",
+    "faction": "civilian"
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "nan",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A woman is trying keys, one after another, in a door that is not locked"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "nan",
+      "There are forty. He never wrote down which. I said, Lyman, what if you should be ill? He said, then nobody will steal the spoons."
+     ],
+     [
+      "nan",
+      "He was the porter at the Crystal. They shot him by the pump, they were shooting at something. I asked Mrs. Ostrander for his place, and she said, can you carry? I have carried him home from a dance."
+     ],
+     [
+      "guest",
+      "Ma'am, my shoes are in there."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "She holds up the ring. One of the keys has a bit of red thread on it.",
+    "options": [
+     {
+      "id": "try",
+      "text": "Go through the keys with her",
+      "goto": "try_69",
+      "effects": {
+       "sympathy": 3
+      }
+     },
+     {
+      "id": "pay",
+      "text": "Give her money, and say Lyman lent it to you",
+      "goto": "pay_69",
+      "effects": {
+       "money": -25,
+       "sympathy": 2,
+       "flags": {
+        "rip_mend": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "try_69"
+   },
+   {
+    "type": "interact",
+    "key": "nan",
+    "prompt": "Try the next one",
+    "objective": "Try the keys, and let her tell you about each",
+    "hold": 7
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "nan",
+      "That one is the cellar. That is the clock. This one, with the thread, that does not fit anything here."
+     ],
+     [
+      "nan",
+      "Oh. That is our own door."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "end_69"
+   },
+   {
+    "type": "label",
+    "name": "pay_69"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "nan",
+      "He never had twenty-five dollars."
+     ],
+     [
+      "nan",
+      "But he would have said so, if he had lent it. He would have said it every day."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "end_69"
    }
   ],
   "rewards": {}
@@ -15472,7 +15771,7 @@
      {
       "id": "ride",
       "text": "Drive her for him, on her first job",
-      "goto": "ride_68",
+      "goto": "ride_70",
       "effects": {
        "sympathy": 3
       }
@@ -15480,7 +15779,7 @@
      {
       "id": "fuel",
       "text": "Pay for her first tank",
-      "goto": "fuel_68",
+      "goto": "fuel_70",
       "effects": {
        "money": -3,
        "sympathy": 2
@@ -15490,7 +15789,7 @@
    },
    {
     "type": "label",
-    "name": "ride_68"
+    "name": "ride_70"
    },
    {
     "type": "steal",
@@ -15515,11 +15814,11 @@
    },
    {
     "type": "jump",
-    "to": "end_68"
+    "to": "end_70"
    },
    {
     "type": "label",
-    "name": "fuel_68"
+    "name": "fuel_70"
    },
    {
     "type": "dialogue",
@@ -15532,7 +15831,7 @@
    },
    {
     "type": "label",
-    "name": "end_68"
+    "name": "end_70"
    }
   ],
   "rewards": {}
@@ -15634,7 +15933,7 @@
      {
       "id": "walk",
       "text": "Walk down to the gin with them",
-      "goto": "walk_69",
+      "goto": "walk_71",
       "effects": {
        "sympathy": 4,
        "fame": 1
@@ -15643,7 +15942,7 @@
      {
       "id": "pay",
       "text": "Pay for another week of him",
-      "goto": "pay_69",
+      "goto": "pay_71",
       "effects": {
        "money": -35,
        "sympathy": 4
@@ -15653,7 +15952,7 @@
    },
    {
     "type": "label",
-    "name": "walk_69"
+    "name": "walk_71"
    },
    {
     "type": "escort",
@@ -15684,11 +15983,11 @@
    },
    {
     "type": "jump",
-    "to": "end_69"
+    "to": "end_71"
    },
    {
     "type": "label",
-    "name": "pay_69"
+    "name": "pay_71"
    },
    {
     "type": "dialogue",
@@ -15705,7 +16004,7 @@
    },
    {
     "type": "label",
-    "name": "end_69"
+    "name": "end_71"
    }
   ],
   "rewards": {}
@@ -15925,7 +16224,7 @@
      {
       "id": "cut",
       "text": "Cut bread for a while",
-      "goto": "cut_70",
+      "goto": "cut_72",
       "effects": {
        "sympathy": 3
       }
@@ -15933,7 +16232,7 @@
      {
       "id": "flour",
       "text": "Pay for tomorrow's flour",
-      "goto": "flour_70",
+      "goto": "flour_72",
       "effects": {
        "money": -6,
        "sympathy": 3
@@ -15943,7 +16242,7 @@
    },
    {
     "type": "label",
-    "name": "cut_70"
+    "name": "cut_72"
    },
    {
     "type": "interact",
@@ -15963,11 +16262,11 @@
    },
    {
     "type": "jump",
-    "to": "end_70"
+    "to": "end_72"
    },
    {
     "type": "label",
-    "name": "flour_70"
+    "name": "flour_72"
    },
    {
     "type": "dialogue",
@@ -15980,7 +16279,7 @@
    },
    {
     "type": "label",
-    "name": "end_70"
+    "name": "end_72"
    },
    {
     "type": "wait",
@@ -16073,6 +16372,104 @@
   "rewards": {}
  },
  {
+  "id": "enc_rip_weems_wheel",
+  "title": "One Turn for Nothing",
+  "weight": 60,
+  "where": {
+   "kind": "road",
+   "regions": [
+    "oklahoma"
+   ],
+   "near": [
+    "kansas_racetrack",
+    "kansas_grain"
+   ],
+   "hours": [
+    10,
+    23
+   ]
+  },
+  "cooldownHours": 1,
+  "once": true,
+  "requires": {
+   "flags": {
+    "rip_weems_wheel": true
+   }
+  },
+  "spawn": [
+   {
+    "key": "carl",
+    "type": "ped",
+    "preset": "worker",
+    "name": "Carl Weems",
+    "behavior": "idle",
+    "faction": "civilian"
+   },
+   {
+    "key": "wheel",
+    "type": "prop",
+    "prop": "water_trough",
+    "at": {
+     "spawn": "carl",
+     "dx": 2,
+     "dz": 0
+    }
+   }
+  ],
+  "stages": [
+   {
+    "type": "goto",
+    "at": {
+     "spawn": "carl",
+     "dx": 0,
+     "dz": 0
+    },
+    "radius": 7,
+    "objective": "A fairground hand is running after you with grease up to his elbows"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "carl",
+      "Wait! Wait. You will not remember. You helped us out, a while back, and you did not stay to be told what it was for."
+     ],
+     [
+      "carl",
+      "It was for a bearing. The big wheel had stood since June. No wheel, no fair, no wages, not for any of us. It was eleven dollars, and nobody had it at the same time."
+     ],
+     [
+      "carl",
+      "She goes round. You can see Kansas. I have kept a seat."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "key": "wheel",
+    "prompt": "Grease the bearing with him",
+    "objective": "Give him a hand with the grease first",
+    "hold": 5,
+    "onDone": {
+     "sympathy": 3,
+     "items": {
+      "coca_cola": 2
+     }
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "carl",
+      "Up you get. If she stops at the top, that is not the bearing. That is me. I thought you would like to look."
+     ]
+    ]
+   }
+  ],
+  "rewards": {}
+ },
+ {
   "id": "enc_rip_watch_wrist",
   "title": "Eleven Minutes Slow",
   "weight": 60,
@@ -16145,7 +16542,7 @@
      {
       "id": "buy",
       "text": "Buy it off him",
-      "goto": "buy_71",
+      "goto": "buy_73",
       "effects": {
        "money": -25,
        "sympathy": 1,
@@ -16157,7 +16554,7 @@
      {
       "id": "ask",
       "text": "Ask what the E was for, once more",
-      "goto": "ask_71",
+      "goto": "ask_73",
       "effects": {
        "sympathy": 1
       }
@@ -16165,14 +16562,14 @@
      {
       "id": "tell",
       "text": "Tell him the right time",
-      "goto": "tell_71",
+      "goto": "tell_73",
       "effects": {}
      }
     ]
    },
    {
     "type": "label",
-    "name": "buy_71"
+    "name": "buy_73"
    },
    {
     "type": "dialogue",
@@ -16189,11 +16586,11 @@
    },
    {
     "type": "jump",
-    "to": "end_71"
+    "to": "end_73"
    },
    {
     "type": "label",
-    "name": "ask_71"
+    "name": "ask_73"
    },
    {
     "type": "dialogue",
@@ -16210,11 +16607,11 @@
    },
    {
     "type": "jump",
-    "to": "end_71"
+    "to": "end_73"
    },
    {
     "type": "label",
-    "name": "tell_71"
+    "name": "tell_73"
    },
    {
     "type": "dialogue",
@@ -16231,7 +16628,7 @@
    },
    {
     "type": "label",
-    "name": "end_71"
+    "name": "end_73"
    },
    {
     "type": "wait",
@@ -16327,7 +16724,7 @@
      {
       "id": "emil",
       "text": "Say you know for certain that it is his",
-      "goto": "emil_72",
+      "goto": "emil_74",
       "effects": {
        "sympathy": 3
       }
@@ -16335,7 +16732,7 @@
      {
       "id": "pay",
       "text": "Pay the other man what he gave for it",
-      "goto": "pay_72",
+      "goto": "pay_74",
       "effects": {
        "money": -11,
        "sympathy": 3
@@ -16344,7 +16741,7 @@
      {
       "id": "walk",
       "text": "Say it has nothing to do with you",
-      "goto": "walk_72",
+      "goto": "walk_74",
       "effects": {
        "sympathy": -1
       }
@@ -16353,7 +16750,7 @@
    },
    {
     "type": "label",
-    "name": "emil_72"
+    "name": "emil_74"
    },
    {
     "type": "dialogue",
@@ -16374,11 +16771,11 @@
    },
    {
     "type": "jump",
-    "to": "end_72"
+    "to": "end_74"
    },
    {
     "type": "label",
-    "name": "pay_72"
+    "name": "pay_74"
    },
    {
     "type": "dialogue",
@@ -16395,11 +16792,11 @@
    },
    {
     "type": "jump",
-    "to": "end_72"
+    "to": "end_74"
    },
    {
     "type": "label",
-    "name": "walk_72"
+    "name": "walk_74"
    },
    {
     "type": "dialogue",
@@ -16412,7 +16809,7 @@
    },
    {
     "type": "label",
-    "name": "end_72"
+    "name": "end_74"
    }
   ],
   "rewards": {}
@@ -16510,7 +16907,7 @@
      {
       "id": "swap",
       "text": "Tell the deputy the right day, and that the boy was somewhere else",
-      "goto": "swap_73",
+      "goto": "swap_75",
       "effects": {
        "sympathy": 3,
        "heat": 0.5,
@@ -16522,7 +16919,7 @@
      {
       "id": "draw",
       "text": "Take the boy off his hands",
-      "goto": "draw_73",
+      "goto": "draw_75",
       "effects": {
        "sympathy": 1,
        "heat": 2,
@@ -16532,7 +16929,7 @@
      {
       "id": "go",
       "text": "Drive on",
-      "goto": "go_73",
+      "goto": "go_75",
       "effects": {
        "sympathy": -2
       }
@@ -16541,7 +16938,7 @@
    },
    {
     "type": "label",
-    "name": "swap_73"
+    "name": "swap_75"
    },
    {
     "type": "interact",
@@ -16569,11 +16966,11 @@
    },
    {
     "type": "jump",
-    "to": "end_73"
+    "to": "end_75"
    },
    {
     "type": "label",
-    "name": "draw_73"
+    "name": "draw_75"
    },
    {
     "type": "hold_up",
@@ -16595,11 +16992,11 @@
    },
    {
     "type": "jump",
-    "to": "end_73"
+    "to": "end_75"
    },
    {
     "type": "label",
-    "name": "go_73"
+    "name": "go_75"
    },
    {
     "type": "dialogue",
@@ -16612,7 +17009,7 @@
    },
    {
     "type": "label",
-    "name": "end_73"
+    "name": "end_75"
    },
    {
     "type": "wait",
@@ -16690,7 +17087,7 @@
      {
       "id": "ride",
       "text": "Give him a lift",
-      "goto": "ride_74",
+      "goto": "ride_76",
       "effects": {
        "sympathy": 3
       }
@@ -16698,7 +17095,7 @@
      {
       "id": "gloves",
       "text": "Give him what you have in your pockets as well",
-      "goto": "gloves_74",
+      "goto": "gloves_76",
       "effects": {
        "money": -10,
        "sympathy": 3
@@ -16708,7 +17105,7 @@
    },
    {
     "type": "label",
-    "name": "ride_74"
+    "name": "ride_76"
    },
    {
     "type": "escort",
@@ -16733,11 +17130,11 @@
    },
    {
     "type": "jump",
-    "to": "end_74"
+    "to": "end_76"
    },
    {
     "type": "label",
-    "name": "gloves_74"
+    "name": "gloves_76"
    },
    {
     "type": "dialogue",
@@ -16754,7 +17151,7 @@
    },
    {
     "type": "label",
-    "name": "end_74"
+    "name": "end_76"
    },
    {
     "type": "wait",
@@ -16836,7 +17233,7 @@
      {
       "id": "drive",
       "text": "Drive her, as fast as it will go",
-      "goto": "drive_75",
+      "goto": "drive_77",
       "effects": {
        "sympathy": 4,
        "flags": {
@@ -16847,7 +17244,7 @@
      {
       "id": "give",
       "text": "Give her your car",
-      "goto": "give_75",
+      "goto": "give_77",
       "effects": {
        "sympathy": 5,
        "fame": 1
@@ -16856,7 +17253,7 @@
      {
       "id": "no",
       "text": "Say that you are not going that way",
-      "goto": "no_75",
+      "goto": "no_77",
       "effects": {
        "sympathy": -3
       }
@@ -16865,7 +17262,7 @@
    },
    {
     "type": "label",
-    "name": "drive_75"
+    "name": "drive_77"
    },
    {
     "type": "escort",
@@ -16910,11 +17307,11 @@
    },
    {
     "type": "jump",
-    "to": "end_75"
+    "to": "end_77"
    },
    {
     "type": "label",
-    "name": "give_75"
+    "name": "give_77"
    },
    {
     "type": "dialogue",
@@ -16931,11 +17328,11 @@
    },
    {
     "type": "jump",
-    "to": "end_75"
+    "to": "end_77"
    },
    {
     "type": "label",
-    "name": "no_75"
+    "name": "no_77"
    },
    {
     "type": "dialogue",
@@ -16948,7 +17345,7 @@
    },
    {
     "type": "label",
-    "name": "end_75"
+    "name": "end_77"
    }
   ],
   "rewards": {}
@@ -17028,7 +17425,7 @@
      {
       "id": "money",
       "text": "Pay to fill the cupboard again",
-      "goto": "money_76",
+      "goto": "money_78",
       "effects": {
        "money": -45,
        "sympathy": 4,
@@ -17040,7 +17437,7 @@
      {
       "id": "give",
       "text": "Give her the bandages you have",
-      "goto": "give_76",
+      "goto": "give_78",
       "effects": {
        "sympathy": 2
       }
@@ -17048,7 +17445,7 @@
      {
       "id": "sit",
       "text": "Go and sit with the man on the second floor",
-      "goto": "sit_76",
+      "goto": "sit_78",
       "effects": {
        "sympathy": 3
       }
@@ -17057,7 +17454,7 @@
    },
    {
     "type": "label",
-    "name": "money_76"
+    "name": "money_78"
    },
    {
     "type": "dialogue",
@@ -17074,11 +17471,11 @@
    },
    {
     "type": "jump",
-    "to": "end_76"
+    "to": "end_78"
    },
    {
     "type": "label",
-    "name": "give_76"
+    "name": "give_78"
    },
    {
     "type": "dialogue",
@@ -17095,11 +17492,11 @@
    },
    {
     "type": "jump",
-    "to": "end_76"
+    "to": "end_78"
    },
    {
     "type": "label",
-    "name": "sit_76"
+    "name": "sit_78"
    },
    {
     "type": "interact",
@@ -17123,7 +17520,7 @@
    },
    {
     "type": "label",
-    "name": "end_76"
+    "name": "end_78"
    }
   ],
   "rewards": {}
@@ -17214,7 +17611,7 @@
      {
       "id": "swap",
       "text": "Give her a clean five for it",
-      "goto": "swap_77",
+      "goto": "swap_79",
       "effects": {
        "money": -5,
        "sympathy": 3
@@ -17223,7 +17620,7 @@
      {
       "id": "list",
       "text": "Ask the man whether you might see his list",
-      "goto": "list_77",
+      "goto": "list_79",
       "effects": {
        "sympathy": 1,
        "heat": 0.5
@@ -17233,7 +17630,7 @@
    },
    {
     "type": "label",
-    "name": "swap_77"
+    "name": "swap_79"
    },
    {
     "type": "dialogue",
@@ -17254,11 +17651,11 @@
    },
    {
     "type": "jump",
-    "to": "end_77"
+    "to": "end_79"
    },
    {
     "type": "label",
-    "name": "list_77"
+    "name": "list_79"
    },
    {
     "type": "interact",
@@ -17278,7 +17675,7 @@
    },
    {
     "type": "label",
-    "name": "end_77"
+    "name": "end_79"
    },
    {
     "type": "wait",
@@ -17374,7 +17771,7 @@
      {
       "id": "bell",
       "text": "Put a bell in the box",
-      "goto": "bell_78",
+      "goto": "bell_80",
       "effects": {
        "money": -60,
        "sympathy": 5,
@@ -17386,7 +17783,7 @@
      {
       "id": "ring",
       "text": "Take a turn at the frying pan",
-      "goto": "ring_78",
+      "goto": "ring_80",
       "effects": {
        "sympathy": 2
       }
@@ -17395,7 +17792,7 @@
    },
    {
     "type": "label",
-    "name": "bell_78"
+    "name": "bell_80"
    },
    {
     "type": "dialogue",
@@ -17412,11 +17809,11 @@
    },
    {
     "type": "jump",
-    "to": "end_78"
+    "to": "end_80"
    },
    {
     "type": "label",
-    "name": "ring_78"
+    "name": "ring_80"
    },
    {
     "type": "interact",
@@ -17436,7 +17833,7 @@
    },
    {
     "type": "label",
-    "name": "end_78"
+    "name": "end_80"
    }
   ],
   "rewards": {}
@@ -17670,7 +18067,7 @@
      {
       "id": "yes",
       "text": "Say that you heard it happened just like that",
-      "goto": "yes_79",
+      "goto": "yes_81",
       "effects": {
        "sympathy": 4,
        "fame": 1
@@ -17679,7 +18076,7 @@
      {
       "id": "wink",
       "text": "Ask what became of the dollar",
-      "goto": "wink_79",
+      "goto": "wink_81",
       "effects": {
        "sympathy": 3
       }
@@ -17688,7 +18085,7 @@
    },
    {
     "type": "label",
-    "name": "yes_79"
+    "name": "yes_81"
    },
    {
     "type": "dialogue",
@@ -17709,11 +18106,11 @@
    },
    {
     "type": "jump",
-    "to": "end_79"
+    "to": "end_81"
    },
    {
     "type": "label",
-    "name": "wink_79"
+    "name": "wink_81"
    },
    {
     "type": "dialogue",
@@ -17730,7 +18127,7 @@
    },
    {
     "type": "label",
-    "name": "end_79"
+    "name": "end_81"
    },
    {
     "type": "wait",
@@ -17813,7 +18210,7 @@
      {
       "id": "mine",
       "text": "Say that it is yours",
-      "goto": "mine_80",
+      "goto": "mine_82",
       "effects": {
        "sympathy": 3,
        "items": {
@@ -17824,7 +18221,7 @@
      {
       "id": "keep",
       "text": "Say that it is hers now",
-      "goto": "keep_80",
+      "goto": "keep_82",
       "effects": {
        "sympathy": 2
       }
@@ -17833,7 +18230,7 @@
    },
    {
     "type": "label",
-    "name": "mine_80"
+    "name": "mine_82"
    },
    {
     "type": "dialogue",
@@ -17850,11 +18247,11 @@
    },
    {
     "type": "jump",
-    "to": "end_80"
+    "to": "end_82"
    },
    {
     "type": "label",
-    "name": "keep_80"
+    "name": "keep_82"
    },
    {
     "type": "dialogue",
@@ -17871,7 +18268,7 @@
    },
    {
     "type": "label",
-    "name": "end_80"
+    "name": "end_82"
    }
   ],
   "rewards": {}
@@ -17949,7 +18346,7 @@
      {
       "id": "luck",
       "text": "Tell him they will not come to him",
-      "goto": "luck_81",
+      "goto": "luck_83",
       "effects": {
        "sympathy": 3,
        "fame": 1
@@ -17958,7 +18355,7 @@
      {
       "id": "advice",
       "text": "Tell him where to keep the money",
-      "goto": "advice_81",
+      "goto": "advice_83",
       "effects": {
        "sympathy": 2
       }
@@ -17967,7 +18364,7 @@
    },
    {
     "type": "label",
-    "name": "luck_81"
+    "name": "luck_83"
    },
    {
     "type": "dialogue",
@@ -17984,11 +18381,11 @@
    },
    {
     "type": "jump",
-    "to": "end_81"
+    "to": "end_83"
    },
    {
     "type": "label",
-    "name": "advice_81"
+    "name": "advice_83"
    },
    {
     "type": "dialogue",
@@ -18001,7 +18398,7 @@
    },
    {
     "type": "label",
-    "name": "end_81"
+    "name": "end_83"
    }
   ],
   "rewards": {}
@@ -18078,7 +18475,7 @@
      {
       "id": "carry",
       "text": "Carry it for her",
-      "goto": "carry_82",
+      "goto": "carry_84",
       "effects": {
        "sympathy": 3
       }
@@ -18086,7 +18483,7 @@
      {
       "id": "wish",
       "text": "Wish her a quiet year",
-      "goto": "wish_82",
+      "goto": "wish_84",
       "effects": {
        "sympathy": 2
       }
@@ -18095,7 +18492,7 @@
    },
    {
     "type": "label",
-    "name": "carry_82"
+    "name": "carry_84"
    },
    {
     "type": "escort",
@@ -18125,11 +18522,11 @@
    },
    {
     "type": "jump",
-    "to": "end_82"
+    "to": "end_84"
    },
    {
     "type": "label",
-    "name": "wish_82"
+    "name": "wish_84"
    },
    {
     "type": "dialogue",
@@ -18142,7 +18539,7 @@
    },
    {
     "type": "label",
-    "name": "end_82"
+    "name": "end_84"
    }
   ],
   "rewards": {}
@@ -18237,7 +18634,7 @@
      {
       "id": "buy",
       "text": "Buy a policy",
-      "goto": "buy_83",
+      "goto": "buy_85",
       "effects": {
        "money": -0.4,
        "sympathy": 1
@@ -18246,7 +18643,7 @@
      {
       "id": "chart",
       "text": "Tell him that the third one was not them",
-      "goto": "chart_83",
+      "goto": "chart_85",
       "effects": {
        "sympathy": 1,
        "fame": 1
@@ -18256,7 +18653,7 @@
    },
    {
     "type": "label",
-    "name": "buy_83"
+    "name": "buy_85"
    },
    {
     "type": "dialogue",
@@ -18269,11 +18666,11 @@
    },
    {
     "type": "jump",
-    "to": "end_83"
+    "to": "end_85"
    },
    {
     "type": "label",
-    "name": "chart_83"
+    "name": "chart_85"
    },
    {
     "type": "dialogue",
@@ -18290,7 +18687,7 @@
    },
    {
     "type": "label",
-    "name": "end_83"
+    "name": "end_85"
    },
    {
     "type": "wait",
@@ -18377,7 +18774,7 @@
      {
       "id": "job",
       "text": "Find him something else: tell him who is hiring",
-      "goto": "job_84",
+      "goto": "job_86",
       "effects": {
        "sympathy": 3
       }
@@ -18385,7 +18782,7 @@
      {
       "id": "dollar",
       "text": "Give him five dollars and say it is from the management",
-      "goto": "dollar_84",
+      "goto": "dollar_86",
       "effects": {
        "money": -5,
        "sympathy": 2
@@ -18395,7 +18792,7 @@
    },
    {
     "type": "label",
-    "name": "job_84"
+    "name": "job_86"
    },
    {
     "type": "dialogue",
@@ -18412,11 +18809,11 @@
    },
    {
     "type": "jump",
-    "to": "end_84"
+    "to": "end_86"
    },
    {
     "type": "label",
-    "name": "dollar_84"
+    "name": "dollar_86"
    },
    {
     "type": "dialogue",
@@ -18429,7 +18826,7 @@
    },
    {
     "type": "label",
-    "name": "end_84"
+    "name": "end_86"
    }
   ],
   "rewards": {}
@@ -18555,7 +18952,7 @@
      {
       "id": "inspect",
       "text": "Inspect them",
-      "goto": "inspect_85",
+      "goto": "inspect_87",
       "effects": {
        "sympathy": 3,
        "fame": 1
@@ -18564,7 +18961,7 @@
      {
       "id": "cakes",
       "text": "Ask the pastry cook to bring something next time",
-      "goto": "cakes_85",
+      "goto": "cakes_87",
       "effects": {
        "sympathy": 2
       }
@@ -18572,7 +18969,7 @@
      {
       "id": "home",
       "text": "Tell them to go home before they are hurt",
-      "goto": "home_85",
+      "goto": "home_87",
       "effects": {
        "sympathy": 2
       }
@@ -18581,7 +18978,7 @@
    },
    {
     "type": "label",
-    "name": "inspect_85"
+    "name": "inspect_87"
    },
    {
     "type": "interact",
@@ -18605,11 +19002,11 @@
    },
    {
     "type": "jump",
-    "to": "end_85"
+    "to": "end_87"
    },
    {
     "type": "label",
-    "name": "cakes_85"
+    "name": "cakes_87"
    },
    {
     "type": "dialogue",
@@ -18622,11 +19019,11 @@
    },
    {
     "type": "jump",
-    "to": "end_85"
+    "to": "end_87"
    },
    {
     "type": "label",
-    "name": "home_85"
+    "name": "home_87"
    },
    {
     "type": "dialogue",
@@ -18643,7 +19040,7 @@
    },
    {
     "type": "label",
-    "name": "end_85"
+    "name": "end_87"
    }
   ],
   "rewards": {}
@@ -18766,7 +19163,7 @@
      {
       "id": "church",
       "text": "Mend it, and say everybody is frightened that morning",
-      "goto": "church_86",
+      "goto": "church_88",
       "effects": {
        "sympathy": 1,
        "flags": {
@@ -18777,7 +19174,7 @@
      {
       "id": "depot",
       "text": "Take her to the train",
-      "goto": "depot_86",
+      "goto": "depot_88",
       "effects": {
        "sympathy": 2,
        "flags": {
@@ -18788,7 +19185,7 @@
      {
       "id": "keys",
       "text": "Give her the tyre kit and let her choose alone",
-      "goto": "keys_86",
+      "goto": "keys_88",
       "effects": {
        "sympathy": 1,
        "flags": {
@@ -18800,7 +19197,7 @@
    },
    {
     "type": "label",
-    "name": "church_86"
+    "name": "church_88"
    },
    {
     "type": "interact",
@@ -18824,11 +19221,11 @@
    },
    {
     "type": "jump",
-    "to": "end_86"
+    "to": "end_88"
    },
    {
     "type": "label",
-    "name": "depot_86"
+    "name": "depot_88"
    },
    {
     "type": "escort",
@@ -18862,11 +19259,11 @@
    },
    {
     "type": "jump",
-    "to": "end_86"
+    "to": "end_88"
    },
    {
     "type": "label",
-    "name": "keys_86"
+    "name": "keys_88"
    },
    {
     "type": "dialogue",
@@ -18883,7 +19280,7 @@
    },
    {
     "type": "label",
-    "name": "end_86"
+    "name": "end_88"
    }
   ],
   "rewards": {}
@@ -19094,7 +19491,7 @@
      {
       "id": "water",
       "text": "Fill the radiator",
-      "goto": "water_87",
+      "goto": "water_89",
       "effects": {
        "sympathy": 2
       }
@@ -19102,7 +19499,7 @@
      {
       "id": "money",
       "text": "Press ten dollars on them",
-      "goto": "money_87",
+      "goto": "money_89",
       "effects": {
        "money": -10,
        "sympathy": 4
@@ -19111,7 +19508,7 @@
      {
       "id": "clock",
       "text": "Buy the clock for twenty. Leave it with them",
-      "goto": "clock_87",
+      "goto": "clock_89",
       "effects": {
        "money": -20,
        "sympathy": 5,
@@ -19124,7 +19521,7 @@
    },
    {
     "type": "label",
-    "name": "water_87"
+    "name": "water_89"
    },
    {
     "type": "interact",
@@ -19148,11 +19545,11 @@
    },
    {
     "type": "jump",
-    "to": "end_87"
+    "to": "end_89"
    },
    {
     "type": "label",
-    "name": "money_87"
+    "name": "money_89"
    },
    {
     "type": "dialogue",
@@ -19169,11 +19566,11 @@
    },
    {
     "type": "jump",
-    "to": "end_87"
+    "to": "end_89"
    },
    {
     "type": "label",
-    "name": "clock_87"
+    "name": "clock_89"
    },
    {
     "type": "dialogue",
@@ -19194,7 +19591,7 @@
    },
    {
     "type": "label",
-    "name": "end_87"
+    "name": "end_89"
    },
    {
     "type": "dialogue",
@@ -19306,18 +19703,18 @@
    },
    {
     "type": "jump",
-    "to": "yes_88",
+    "to": "yes_90",
     "if": {
      "flag": "enc_haskell_clock"
     }
    },
    {
     "type": "jump",
-    "to": "done_88"
+    "to": "done_90"
    },
    {
     "type": "label",
-    "name": "yes_88"
+    "name": "yes_90"
    },
    {
     "type": "dialogue",
@@ -19330,7 +19727,7 @@
    },
    {
     "type": "label",
-    "name": "done_88"
+    "name": "done_90"
    },
    {
     "type": "choice",
@@ -19339,7 +19736,7 @@
      {
       "id": "camp",
       "text": "Lead them to June Hadley's relief camp",
-      "goto": "camp_89",
+      "goto": "camp_91",
       "effects": {
        "sympathy": 3,
        "flags": {
@@ -19350,7 +19747,7 @@
      {
       "id": "nora",
       "text": "Send them to the diner. Nora Lyle needs a dishwasher",
-      "goto": "nora_89",
+      "goto": "nora_91",
       "effects": {
        "sympathy": 2,
        "opinion": {
@@ -19364,7 +19761,7 @@
      {
       "id": "fifty",
       "text": "Give them the fifty dollars",
-      "goto": "fifty_89",
+      "goto": "fifty_91",
       "effects": {
        "money": -50,
        "sympathy": 6,
@@ -19377,7 +19774,7 @@
    },
    {
     "type": "label",
-    "name": "camp_89"
+    "name": "camp_91"
    },
    {
     "type": "goto",
@@ -19402,11 +19799,11 @@
    },
    {
     "type": "jump",
-    "to": "end_89"
+    "to": "end_91"
    },
    {
     "type": "label",
-    "name": "nora_89"
+    "name": "nora_91"
    },
    {
     "type": "dialogue",
@@ -19419,11 +19816,11 @@
    },
    {
     "type": "jump",
-    "to": "end_89"
+    "to": "end_91"
    },
    {
     "type": "label",
-    "name": "fifty_89"
+    "name": "fifty_91"
    },
    {
     "type": "dialogue",
@@ -19440,7 +19837,7 @@
    },
    {
     "type": "label",
-    "name": "end_89"
+    "name": "end_91"
    }
   ],
   "rewards": {}
@@ -19634,7 +20031,7 @@
      {
       "id": "write",
       "text": "Write him a line",
-      "goto": "write_90",
+      "goto": "write_92",
       "effects": {
        "flags": {
         "enc_sign_verse": true
@@ -19644,7 +20041,7 @@
      {
       "id": "truth",
       "text": "Tell him to paint what is in the bottle",
-      "goto": "truth_90",
+      "goto": "truth_92",
       "effects": {
        "flags": {
         "enc_sign_truth": true
@@ -19655,7 +20052,7 @@
    },
    {
     "type": "label",
-    "name": "write_90"
+    "name": "write_92"
    },
    {
     "type": "minigame",
@@ -19681,11 +20078,11 @@
    },
    {
     "type": "jump",
-    "to": "end_90"
+    "to": "end_92"
    },
    {
     "type": "label",
-    "name": "truth_90"
+    "name": "truth_92"
    },
    {
     "type": "dialogue",
@@ -19706,7 +20103,7 @@
    },
    {
     "type": "label",
-    "name": "end_90"
+    "name": "end_92"
    },
    {
     "type": "interact",
@@ -19791,7 +20188,7 @@
    },
    {
     "type": "jump",
-    "to": "yes_91",
+    "to": "yes_93",
     "if": {
      "flag": "enc_sign_truth"
     }
@@ -19811,11 +20208,11 @@
    },
    {
     "type": "jump",
-    "to": "done_91"
+    "to": "done_93"
    },
    {
     "type": "label",
-    "name": "yes_91"
+    "name": "yes_93"
    },
    {
     "type": "dialogue",
@@ -19832,7 +20229,7 @@
    },
    {
     "type": "label",
-    "name": "done_91"
+    "name": "done_93"
    },
    {
     "type": "dialogue",
@@ -20117,7 +20514,7 @@
      {
       "id": "jar",
       "text": "Take a jar for the trouble",
-      "goto": "jar_92",
+      "goto": "jar_94",
       "effects": {
        "items": {
         "moonshine": 2
@@ -20127,7 +20524,7 @@
      {
       "id": "story",
       "text": "Ride along and swear to the goose",
-      "goto": "story_92",
+      "goto": "story_94",
       "effects": {
        "opinion": {
         "hob_fitch": 10,
@@ -20140,7 +20537,7 @@
    },
    {
     "type": "label",
-    "name": "jar_92"
+    "name": "jar_94"
    },
    {
     "type": "dialogue",
@@ -20153,11 +20550,11 @@
    },
    {
     "type": "jump",
-    "to": "end_92"
+    "to": "end_94"
    },
    {
     "type": "label",
-    "name": "story_92"
+    "name": "story_94"
    },
    {
     "type": "escort",
@@ -20187,7 +20584,7 @@
    },
    {
     "type": "label",
-    "name": "end_92"
+    "name": "end_94"
    }
   ],
   "rewards": {}
@@ -20288,7 +20685,7 @@
      {
       "id": "home",
       "text": "Take the pistol and send them home",
-      "goto": "home_93",
+      "goto": "home_95",
       "effects": {
        "sympathy": 3,
        "flags": {
@@ -20299,7 +20696,7 @@
      {
       "id": "lesson",
       "text": "Tell them what it is really like",
-      "goto": "lesson_93",
+      "goto": "lesson_95",
       "effects": {
        "sympathy": 2,
        "flags": {
@@ -20310,7 +20707,7 @@
      {
       "id": "name",
       "text": "Let them keep the name",
-      "goto": "name_93",
+      "goto": "name_95",
       "effects": {
        "fame": 2,
        "heat": -1,
@@ -20323,7 +20720,7 @@
    },
    {
     "type": "label",
-    "name": "home_93"
+    "name": "home_95"
    },
    {
     "type": "hold_up",
@@ -20349,11 +20746,11 @@
    },
    {
     "type": "jump",
-    "to": "end_93"
+    "to": "end_95"
    },
    {
     "type": "label",
-    "name": "lesson_93"
+    "name": "lesson_95"
    },
    {
     "type": "interact",
@@ -20381,11 +20778,11 @@
    },
    {
     "type": "jump",
-    "to": "end_93"
+    "to": "end_95"
    },
    {
     "type": "label",
-    "name": "name_93"
+    "name": "name_95"
    },
    {
     "type": "dialogue",
@@ -20402,7 +20799,7 @@
    },
    {
     "type": "label",
-    "name": "end_93"
+    "name": "end_95"
    }
   ],
   "rewards": {}
@@ -20577,7 +20974,7 @@
      {
       "id": "fare",
       "text": "Give her the money to get home",
-      "goto": "fare_94",
+      "goto": "fare_96",
       "effects": {
        "money": -25,
        "sympathy": 1
@@ -20586,7 +20983,7 @@
      {
       "id": "drive",
       "text": "Drive her to the train",
-      "goto": "drive_94",
+      "goto": "drive_96",
       "effects": {
        "sympathy": 2
       }
@@ -20595,7 +20992,7 @@
    },
    {
     "type": "label",
-    "name": "fare_94"
+    "name": "fare_96"
    },
    {
     "type": "dialogue",
@@ -20608,11 +21005,11 @@
    },
    {
     "type": "jump",
-    "to": "end_94"
+    "to": "end_96"
    },
    {
     "type": "label",
-    "name": "drive_94"
+    "name": "drive_96"
    },
    {
     "type": "escort",
@@ -20642,7 +21039,7 @@
    },
    {
     "type": "label",
-    "name": "end_94"
+    "name": "end_96"
    }
   ],
   "rewards": {}
@@ -20744,7 +21141,7 @@
      {
       "id": "stand",
       "text": "Stand where he can see you",
-      "goto": "stand_95",
+      "goto": "stand_97",
       "effects": {
        "fame": 1,
        "money": 12
@@ -20753,7 +21150,7 @@
      {
       "id": "sign",
       "text": "Autograph the hats. Half the takings",
-      "goto": "sign_95",
+      "goto": "sign_97",
       "effects": {
        "fame": 3,
        "money": 30,
@@ -20763,7 +21160,7 @@
      {
       "id": "buy",
       "text": "Buy the cigar",
-      "goto": "buy_95",
+      "goto": "buy_97",
       "effects": {
        "money": -1,
        "sympathy": 1,
@@ -20776,7 +21173,7 @@
    },
    {
     "type": "label",
-    "name": "stand_95"
+    "name": "stand_97"
    },
    {
     "type": "dialogue",
@@ -20797,11 +21194,11 @@
    },
    {
     "type": "jump",
-    "to": "end_95"
+    "to": "end_97"
    },
    {
     "type": "label",
-    "name": "sign_95"
+    "name": "sign_97"
    },
    {
     "type": "interact",
@@ -20821,11 +21218,11 @@
    },
    {
     "type": "jump",
-    "to": "end_95"
+    "to": "end_97"
    },
    {
     "type": "label",
-    "name": "buy_95"
+    "name": "buy_97"
    },
    {
     "type": "dialogue",
@@ -20838,7 +21235,7 @@
    },
    {
     "type": "label",
-    "name": "end_95"
+    "name": "end_97"
    }
   ],
   "rewards": {}
@@ -21000,7 +21397,7 @@
      {
       "id": "go",
       "text": "Tell him to take the lamp and go home",
-      "goto": "go_96",
+      "goto": "go_98",
       "effects": {
        "sympathy": 2,
        "flags": {
@@ -21011,7 +21408,7 @@
      {
       "id": "pay",
       "text": "Ask how much the note is, and pay it",
-      "goto": "pay_96",
+      "goto": "pay_98",
       "effects": {
        "money": -40,
        "sympathy": 5,
@@ -21023,7 +21420,7 @@
      {
       "id": "tie",
       "text": "Tie him to the stump for the morning",
-      "goto": "tie_96",
+      "goto": "tie_98",
       "effects": {
        "sympathy": -1
       }
@@ -21032,7 +21429,7 @@
    },
    {
     "type": "label",
-    "name": "go_96"
+    "name": "go_98"
    },
    {
     "type": "dialogue",
@@ -21045,11 +21442,11 @@
    },
    {
     "type": "jump",
-    "to": "end_96"
+    "to": "end_98"
    },
    {
     "type": "label",
-    "name": "pay_96"
+    "name": "pay_98"
    },
    {
     "type": "dialogue",
@@ -21062,11 +21459,11 @@
    },
    {
     "type": "jump",
-    "to": "end_96"
+    "to": "end_98"
    },
    {
     "type": "label",
-    "name": "tie_96"
+    "name": "tie_98"
    },
    {
     "type": "interact",
@@ -21086,7 +21483,7 @@
    },
    {
     "type": "label",
-    "name": "end_96"
+    "name": "end_98"
    }
   ],
   "rewards": {}
@@ -21274,7 +21671,7 @@
      {
       "id": "leave",
       "text": "Put the cup back exactly as it was",
-      "goto": "leave_97",
+      "goto": "leave_99",
       "effects": {
        "flags": {
         "enc_hamer_cup": true
@@ -21284,7 +21681,7 @@
      {
       "id": "note",
       "text": "Leave him something in it",
-      "goto": "note_97",
+      "goto": "note_99",
       "effects": {
        "fame": 1,
        "flags": {
@@ -21295,7 +21692,7 @@
      {
       "id": "trail",
       "text": "Drag a branch over your own tracks and go",
-      "goto": "trail_97",
+      "goto": "trail_99",
       "effects": {
        "heat": -1
       }
@@ -21304,7 +21701,7 @@
    },
    {
     "type": "label",
-    "name": "leave_97"
+    "name": "leave_99"
    },
    {
     "type": "interact",
@@ -21315,11 +21712,11 @@
    },
    {
     "type": "jump",
-    "to": "end_97"
+    "to": "end_99"
    },
    {
     "type": "label",
-    "name": "note_97"
+    "name": "note_99"
    },
    {
     "type": "interact",
@@ -21330,11 +21727,11 @@
    },
    {
     "type": "jump",
-    "to": "end_97"
+    "to": "end_99"
    },
    {
     "type": "label",
-    "name": "trail_97"
+    "name": "trail_99"
    },
    {
     "type": "interact",
@@ -21345,7 +21742,7 @@
    },
    {
     "type": "label",
-    "name": "end_97"
+    "name": "end_99"
    }
   ],
   "rewards": {}
@@ -21527,7 +21924,7 @@
      {
       "id": "test",
       "text": "Make him drink one",
-      "goto": "test_98",
+      "goto": "test_100",
       "effects": {
        "sympathy": 2,
        "flags": {
@@ -21538,7 +21935,7 @@
      {
       "id": "pitch",
       "text": "Join in, and take a cut",
-      "goto": "pitch_98",
+      "goto": "pitch_100",
       "effects": {
        "money": 18,
        "sympathy": -2
@@ -21547,7 +21944,7 @@
      {
       "id": "walk",
       "text": "Buy the wife's bottle off her for a dollar",
-      "goto": "walk_98",
+      "goto": "walk_100",
       "effects": {
        "money": -1,
        "sympathy": 1
@@ -21557,7 +21954,7 @@
    },
    {
     "type": "label",
-    "name": "test_98"
+    "name": "test_100"
    },
    {
     "type": "hold_up",
@@ -21583,11 +21980,11 @@
    },
    {
     "type": "jump",
-    "to": "end_98"
+    "to": "end_100"
    },
    {
     "type": "label",
-    "name": "pitch_98"
+    "name": "pitch_100"
    },
    {
     "type": "interact",
@@ -21607,11 +22004,11 @@
    },
    {
     "type": "jump",
-    "to": "end_98"
+    "to": "end_100"
    },
    {
     "type": "label",
-    "name": "walk_98"
+    "name": "walk_100"
    },
    {
     "type": "dialogue",
@@ -21624,7 +22021,7 @@
    },
    {
     "type": "label",
-    "name": "end_98"
+    "name": "end_100"
    }
   ],
   "rewards": {}
@@ -21721,7 +22118,7 @@
      {
       "id": "quit",
       "text": "Tell him to hand in the keys",
-      "goto": "quit_99",
+      "goto": "quit_101",
       "effects": {
        "sympathy": 1,
        "flags": {
@@ -21732,7 +22129,7 @@
      {
       "id": "water",
       "text": "Tell him to carry a bucket tomorrow, and be seen doing it",
-      "goto": "water_99",
+      "goto": "water_101",
       "effects": {
        "sympathy": 2,
        "flags": {
@@ -21743,7 +22140,7 @@
      {
       "id": "out",
       "text": "Put him out here, in the dark",
-      "goto": "out_99",
+      "goto": "out_101",
       "effects": {
        "sympathy": -1
       }
@@ -21752,7 +22149,7 @@
    },
    {
     "type": "label",
-    "name": "quit_99"
+    "name": "quit_101"
    },
    {
     "type": "dialogue",
@@ -21769,11 +22166,11 @@
    },
    {
     "type": "jump",
-    "to": "end_99"
+    "to": "end_101"
    },
    {
     "type": "label",
-    "name": "water_99"
+    "name": "water_101"
    },
    {
     "type": "dialogue",
@@ -21790,11 +22187,11 @@
    },
    {
     "type": "jump",
-    "to": "end_99"
+    "to": "end_101"
    },
    {
     "type": "label",
-    "name": "out_99"
+    "name": "out_101"
    },
    {
     "type": "dialogue",
@@ -21807,7 +22204,7 @@
    },
    {
     "type": "label",
-    "name": "end_99"
+    "name": "end_101"
    }
   ],
   "rewards": {}
@@ -21962,7 +22359,7 @@
      {
       "id": "pie",
       "text": "Buy him the whole pie",
-      "goto": "pie_100",
+      "goto": "pie_102",
       "effects": {
        "money": -1,
        "sympathy": 2,
@@ -21974,7 +22371,7 @@
      {
       "id": "name",
       "text": "Ask the name of the man behind the hog lot",
-      "goto": "name_100",
+      "goto": "name_102",
       "effects": {
        "sympathy": 1,
        "opinion": {
@@ -21989,7 +22386,7 @@
      {
       "id": "job",
       "text": "Tell him who hires without asking for the paper",
-      "goto": "job_100",
+      "goto": "job_102",
       "effects": {
        "sympathy": 2,
        "flags": {
@@ -22001,7 +22398,7 @@
    },
    {
     "type": "label",
-    "name": "pie_100"
+    "name": "pie_102"
    },
    {
     "type": "dialogue",
@@ -22018,11 +22415,11 @@
    },
    {
     "type": "jump",
-    "to": "end_100"
+    "to": "end_102"
    },
    {
     "type": "label",
-    "name": "name_100"
+    "name": "name_102"
    },
    {
     "type": "dialogue",
@@ -22039,11 +22436,11 @@
    },
    {
     "type": "jump",
-    "to": "end_100"
+    "to": "end_102"
    },
    {
     "type": "label",
-    "name": "job_100"
+    "name": "job_102"
    },
    {
     "type": "dialogue",
@@ -22060,7 +22457,7 @@
    },
    {
     "type": "label",
-    "name": "end_100"
+    "name": "end_102"
    }
   ],
   "rewards": {}
@@ -22240,7 +22637,7 @@
      {
       "id": "drive",
       "text": "Put him under the back seat",
-      "goto": "drive_101",
+      "goto": "drive_103",
       "effects": {
        "heat": 1,
        "sympathy": 3,
@@ -22252,7 +22649,7 @@
      {
       "id": "pepper",
       "text": "Lay a false trail to the river",
-      "goto": "pepper_101",
+      "goto": "pepper_103",
       "effects": {
        "sympathy": 3,
        "opinion": {
@@ -22263,7 +22660,7 @@
      {
       "id": "shoot",
       "text": "Meet the riders on the road",
-      "goto": "shoot_101",
+      "goto": "shoot_103",
       "effects": {
        "heat": 2,
        "sympathy": 1,
@@ -22276,7 +22673,7 @@
    },
    {
     "type": "label",
-    "name": "drive_101"
+    "name": "drive_103"
    },
    {
     "type": "escort",
@@ -22306,11 +22703,11 @@
    },
    {
     "type": "jump",
-    "to": "end_101"
+    "to": "end_103"
    },
    {
     "type": "label",
-    "name": "pepper_101"
+    "name": "pepper_103"
    },
    {
     "type": "interact",
@@ -22340,11 +22737,11 @@
    },
    {
     "type": "jump",
-    "to": "end_101"
+    "to": "end_103"
    },
    {
     "type": "label",
-    "name": "shoot_101"
+    "name": "shoot_103"
    },
    {
     "type": "eliminate",
@@ -22399,7 +22796,7 @@
    },
    {
     "type": "label",
-    "name": "end_101"
+    "name": "end_103"
    }
   ],
   "rewards": {}
@@ -22515,7 +22912,7 @@
      {
       "id": "stand",
       "text": "Get on the scale yourselves, one by one, and call it out",
-      "goto": "stand_102",
+      "goto": "stand_104",
       "effects": {
        "sympathy": 3,
        "opinion": {
@@ -22528,7 +22925,7 @@
      {
       "id": "weight",
       "text": "Find what is under the platform",
-      "goto": "weight_102",
+      "goto": "weight_104",
       "effects": {
        "opinion": {
         "isaiah_booker": 8,
@@ -22543,7 +22940,7 @@
      {
       "id": "owner",
       "text": "Go in and put Royce Caldwell on it",
-      "goto": "owner_102",
+      "goto": "owner_104",
       "effects": {
        "heat": 1,
        "opinion": {
@@ -22557,7 +22954,7 @@
    },
    {
     "type": "label",
-    "name": "stand_102"
+    "name": "stand_104"
    },
    {
     "type": "interact",
@@ -22581,11 +22978,11 @@
    },
    {
     "type": "jump",
-    "to": "end_102"
+    "to": "end_104"
    },
    {
     "type": "label",
-    "name": "weight_102"
+    "name": "weight_104"
    },
    {
     "type": "sneak",
@@ -22632,11 +23029,11 @@
    },
    {
     "type": "jump",
-    "to": "end_102"
+    "to": "end_104"
    },
    {
     "type": "label",
-    "name": "owner_102"
+    "name": "owner_104"
    },
    {
     "type": "dialogue",
@@ -22653,7 +23050,7 @@
    },
    {
     "type": "label",
-    "name": "end_102"
+    "name": "end_104"
    }
   ],
   "rewards": {}
@@ -22950,7 +23347,7 @@
      {
       "id": "buy",
       "text": "Take her money, and buy it for her at the same pump",
-      "goto": "buy_103",
+      "goto": "buy_105",
       "effects": {
        "sympathy": 2
       }
@@ -22958,7 +23355,7 @@
      {
       "id": "man",
       "text": "Bring the man from the pump to serve her himself",
-      "goto": "man_103",
+      "goto": "man_105",
       "effects": {
        "sympathy": 3,
        "heat": 1
@@ -22967,7 +23364,7 @@
      {
       "id": "tow",
       "text": "Tow them to Pearl's behind the car",
-      "goto": "tow_103",
+      "goto": "tow_105",
       "effects": {
        "sympathy": 3,
        "opinion": {
@@ -22980,7 +23377,7 @@
    },
    {
     "type": "label",
-    "name": "buy_103"
+    "name": "buy_105"
    },
    {
     "type": "goto",
@@ -23013,11 +23410,11 @@
    },
    {
     "type": "jump",
-    "to": "end_103"
+    "to": "end_105"
    },
    {
     "type": "label",
-    "name": "man_103"
+    "name": "man_105"
    },
    {
     "type": "goto",
@@ -23079,11 +23476,11 @@
    },
    {
     "type": "jump",
-    "to": "end_103"
+    "to": "end_105"
    },
    {
     "type": "label",
-    "name": "tow_103"
+    "name": "tow_105"
    },
    {
     "type": "escort",
@@ -23117,7 +23514,7 @@
    },
    {
     "type": "label",
-    "name": "end_103"
+    "name": "end_105"
    }
   ],
   "rewards": {}
@@ -23204,7 +23601,7 @@
      {
       "id": "banking",
       "text": "\"Banking\"",
-      "goto": "banking_104",
+      "goto": "banking_106",
       "effects": {
        "fame": 1,
        "flags": {
@@ -23215,7 +23612,7 @@
      {
       "id": "travel",
       "text": "\"Travelling\"",
-      "goto": "travel_104",
+      "goto": "travel_106",
       "effects": {
        "flags": {
         "enc_calico_citizen": true
@@ -23225,7 +23622,7 @@
      {
       "id": "deceased",
       "text": "\"Deceased\"",
-      "goto": "deceased_104",
+      "goto": "deceased_106",
       "effects": {
        "heat": -1,
        "flags": {
@@ -23237,7 +23634,7 @@
    },
    {
     "type": "label",
-    "name": "banking_104"
+    "name": "banking_106"
    },
    {
     "type": "dialogue",
@@ -23254,11 +23651,11 @@
    },
    {
     "type": "jump",
-    "to": "end_104"
+    "to": "end_106"
    },
    {
     "type": "label",
-    "name": "travel_104"
+    "name": "travel_106"
    },
    {
     "type": "dialogue",
@@ -23275,11 +23672,11 @@
    },
    {
     "type": "jump",
-    "to": "end_104"
+    "to": "end_106"
    },
    {
     "type": "label",
-    "name": "deceased_104"
+    "name": "deceased_106"
    },
    {
     "type": "dialogue",
@@ -23296,7 +23693,7 @@
    },
    {
     "type": "label",
-    "name": "end_104"
+    "name": "end_106"
    },
    {
     "type": "dialogue",
@@ -23400,7 +23797,7 @@
      {
       "id": "read",
       "text": "Read it",
-      "goto": "read_105",
+      "goto": "read_107",
       "effects": {
        "heat": -1
       }
@@ -23408,7 +23805,7 @@
      {
       "id": "answer",
       "text": "Answer it, as householders",
-      "goto": "answer_105",
+      "goto": "answer_107",
       "effects": {
        "heat": -1,
        "fame": 1
@@ -23418,7 +23815,7 @@
    },
    {
     "type": "label",
-    "name": "read_105"
+    "name": "read_107"
    },
    {
     "type": "dialogue",
@@ -23431,11 +23828,11 @@
    },
    {
     "type": "jump",
-    "to": "end_105"
+    "to": "end_107"
    },
    {
     "type": "label",
-    "name": "answer_105"
+    "name": "answer_107"
    },
    {
     "type": "interact",
@@ -23455,7 +23852,7 @@
    },
    {
     "type": "label",
-    "name": "end_105"
+    "name": "end_107"
    }
   ],
   "rewards": {}
@@ -23563,7 +23960,7 @@
      {
       "id": "flowers",
       "text": "Pick something she likes to sit on",
-      "goto": "flowers_106",
+      "goto": "flowers_108",
       "effects": {
        "opinion": {
         "augusta_bell": 14
@@ -23573,7 +23970,7 @@
      {
       "id": "bow",
       "text": "Walk up, and stand aside for her",
-      "goto": "bow_106",
+      "goto": "bow_108",
       "effects": {
        "fame": 2,
        "opinion": {
@@ -23584,7 +23981,7 @@
      {
       "id": "meat",
       "text": "Buy the driver's sausages",
-      "goto": "meat_106",
+      "goto": "meat_108",
       "effects": {
        "money": -3,
        "opinion": {
@@ -23596,7 +23993,7 @@
    },
    {
     "type": "label",
-    "name": "flowers_106"
+    "name": "flowers_108"
    },
    {
     "type": "interact",
@@ -23616,11 +24013,11 @@
    },
    {
     "type": "jump",
-    "to": "end_106"
+    "to": "end_108"
    },
    {
     "type": "label",
-    "name": "bow_106"
+    "name": "bow_108"
    },
    {
     "type": "goto",
@@ -23644,11 +24041,11 @@
    },
    {
     "type": "jump",
-    "to": "end_106"
+    "to": "end_108"
    },
    {
     "type": "label",
-    "name": "meat_106"
+    "name": "meat_108"
    },
    {
     "type": "interact",
@@ -23668,7 +24065,7 @@
    },
    {
     "type": "label",
-    "name": "end_106"
+    "name": "end_108"
    }
   ],
   "rewards": {}
@@ -23773,7 +24170,7 @@
      {
       "id": "cut",
       "text": "Cut the bank's wire",
-      "goto": "cut_107",
+      "goto": "cut_109",
       "effects": {
        "heat": 1,
        "sympathy": 2,
@@ -23786,7 +24183,7 @@
      {
       "id": "turn",
       "text": "Turn them to the gate by hand",
-      "goto": "turn_107",
+      "goto": "turn_109",
       "effects": {
        "sympathy": 2,
        "opinion": {
@@ -23798,7 +24195,7 @@
    },
    {
     "type": "label",
-    "name": "cut_107"
+    "name": "cut_109"
    },
    {
     "type": "interact",
@@ -23822,11 +24219,11 @@
    },
    {
     "type": "jump",
-    "to": "end_107"
+    "to": "end_109"
    },
    {
     "type": "label",
-    "name": "turn_107"
+    "name": "turn_109"
    },
    {
     "type": "survive",
@@ -23862,7 +24259,7 @@
    },
    {
     "type": "label",
-    "name": "end_107"
+    "name": "end_109"
    },
    {
     "type": "dialogue",
@@ -24037,7 +24434,7 @@
      {
       "id": "watch",
       "text": "Make him the bridge's night watchman",
-      "goto": "watch_108",
+      "goto": "watch_110",
       "effects": {
        "sympathy": 3,
        "opinion": {
@@ -24051,7 +24448,7 @@
      {
       "id": "truck",
       "text": "Put his truck in the river",
-      "goto": "truck_108",
+      "goto": "truck_110",
       "effects": {
        "sympathy": 1,
        "opinion": {
@@ -24062,7 +24459,7 @@
      {
       "id": "law",
       "text": "Tie him to the sign for the sheriff",
-      "goto": "law_108",
+      "goto": "law_110",
       "effects": {
        "sympathy": 1,
        "opinion": {
@@ -24074,7 +24471,7 @@
    },
    {
     "type": "label",
-    "name": "watch_108"
+    "name": "watch_110"
    },
    {
     "type": "dialogue",
@@ -24095,11 +24492,11 @@
    },
    {
     "type": "jump",
-    "to": "end_108"
+    "to": "end_110"
    },
    {
     "type": "label",
-    "name": "truck_108"
+    "name": "truck_110"
    },
    {
     "type": "interact",
@@ -24119,11 +24516,11 @@
    },
    {
     "type": "jump",
-    "to": "end_108"
+    "to": "end_110"
    },
    {
     "type": "label",
-    "name": "law_108"
+    "name": "law_110"
    },
    {
     "type": "interact",
@@ -24143,7 +24540,7 @@
    },
    {
     "type": "label",
-    "name": "end_108"
+    "name": "end_110"
    }
   ],
   "rewards": {}
@@ -24227,7 +24624,7 @@
      {
       "id": "ticket",
       "text": "Buy the ticket off him for a dollar",
-      "goto": "ticket_109",
+      "goto": "ticket_111",
       "effects": {
        "money": -1,
        "opinion": {
@@ -24238,7 +24635,7 @@
      {
       "id": "dance",
       "text": "Dance with him yourself",
-      "goto": "dance_109",
+      "goto": "dance_111",
       "effects": {
        "fame": 1,
        "opinion": {
@@ -24249,7 +24646,7 @@
      {
       "id": "fight",
       "text": "Tell him the dance is over",
-      "goto": "fight_109",
+      "goto": "fight_111",
       "effects": {
        "opinion": {
         "dixie_rowe": 4
@@ -24260,7 +24657,7 @@
    },
    {
     "type": "label",
-    "name": "ticket_109"
+    "name": "ticket_111"
    },
    {
     "type": "dialogue",
@@ -24281,11 +24678,11 @@
    },
    {
     "type": "jump",
-    "to": "end_109"
+    "to": "end_111"
    },
    {
     "type": "label",
-    "name": "dance_109"
+    "name": "dance_111"
    },
    {
     "type": "interact",
@@ -24309,11 +24706,11 @@
    },
    {
     "type": "jump",
-    "to": "end_109"
+    "to": "end_111"
    },
    {
     "type": "label",
-    "name": "fight_109"
+    "name": "fight_111"
    },
    {
     "type": "hold_up",
@@ -24331,7 +24728,7 @@
    },
    {
     "type": "label",
-    "name": "end_109"
+    "name": "end_111"
    },
    {
     "type": "escort",
@@ -24432,7 +24829,7 @@
      {
       "id": "drive",
       "text": "Get him out of it",
-      "goto": "drive_110",
+      "goto": "drive_112",
       "effects": {
        "money": 20,
        "opinion": {
@@ -24445,7 +24842,7 @@
      {
       "id": "face",
       "text": "Turn him round to face them",
-      "goto": "face_110",
+      "goto": "face_112",
       "effects": {
        "sympathy": 2,
        "opinion": {
@@ -24461,7 +24858,7 @@
      {
       "id": "sell",
       "text": "Buy a sixteenth. Everybody else has",
-      "goto": "sell_110",
+      "goto": "sell_112",
       "effects": {
        "money": -16,
        "flags": {
@@ -24476,7 +24873,7 @@
    },
    {
     "type": "label",
-    "name": "drive_110"
+    "name": "drive_112"
    },
    {
     "type": "escort",
@@ -24506,11 +24903,11 @@
    },
    {
     "type": "jump",
-    "to": "end_110"
+    "to": "end_112"
    },
    {
     "type": "label",
-    "name": "face_110"
+    "name": "face_112"
    },
    {
     "type": "dialogue",
@@ -24539,11 +24936,11 @@
    },
    {
     "type": "jump",
-    "to": "end_110"
+    "to": "end_112"
    },
    {
     "type": "label",
-    "name": "sell_110"
+    "name": "sell_112"
    },
    {
     "type": "dialogue",
@@ -24566,7 +24963,7 @@
    },
    {
     "type": "label",
-    "name": "end_110"
+    "name": "end_112"
    }
   ],
   "rewards": {}
@@ -24649,7 +25046,7 @@
      {
       "id": "rob",
       "text": "Take the pail",
-      "goto": "rob_111",
+      "goto": "rob_113",
       "effects": {
        "money": 140,
        "heat": 2,
@@ -24666,7 +25063,7 @@
      {
       "id": "lift",
       "text": "Drive him to the bank with it",
-      "goto": "lift_111",
+      "goto": "lift_113",
       "effects": {
        "opinion": {
         "leland_frye": 18
@@ -24680,7 +25077,7 @@
      {
       "id": "paint",
       "text": "Tell him nobody paints LUNCH on a lunch pail",
-      "goto": "paint_111",
+      "goto": "paint_113",
       "effects": {
        "opinion": {
         "leland_frye": 8
@@ -24691,7 +25088,7 @@
    },
    {
     "type": "label",
-    "name": "rob_111"
+    "name": "rob_113"
    },
    {
     "type": "hold_up",
@@ -24713,11 +25110,11 @@
    },
    {
     "type": "jump",
-    "to": "end_111"
+    "to": "end_113"
    },
    {
     "type": "label",
-    "name": "lift_111"
+    "name": "lift_113"
    },
    {
     "type": "escort",
@@ -24751,11 +25148,11 @@
    },
    {
     "type": "jump",
-    "to": "end_111"
+    "to": "end_113"
    },
    {
     "type": "label",
-    "name": "paint_111"
+    "name": "paint_113"
    },
    {
     "type": "dialogue",
@@ -24776,7 +25173,7 @@
    },
    {
     "type": "label",
-    "name": "end_111"
+    "name": "end_113"
    }
   ],
   "rewards": {}
@@ -24935,7 +25332,7 @@
      {
       "id": "wink",
       "text": "Say, very softly, \"Good night, Miss Tull\"",
-      "goto": "wink_112",
+      "goto": "wink_114",
       "effects": {
        "opinion": {
         "vesper_tull": 14
@@ -24948,7 +25345,7 @@
      {
       "id": "shout",
       "text": "Shout it into the trumpet, like everybody else",
-      "goto": "shout_112",
+      "goto": "shout_114",
       "effects": {
        "opinion": {
         "vesper_tull": 6
@@ -24959,7 +25356,7 @@
    },
    {
     "type": "label",
-    "name": "wink_112"
+    "name": "wink_114"
    },
    {
     "type": "dialogue",
@@ -24980,11 +25377,11 @@
    },
    {
     "type": "jump",
-    "to": "end_112"
+    "to": "end_114"
    },
    {
     "type": "label",
-    "name": "shout_112"
+    "name": "shout_114"
    },
    {
     "type": "dialogue",
@@ -24997,7 +25394,7 @@
    },
    {
     "type": "label",
-    "name": "end_112"
+    "name": "end_114"
    },
    {
     "type": "wait",
@@ -25090,7 +25487,7 @@
      {
       "id": "say",
       "text": "Say you are sorry",
-      "goto": "say_113",
+      "goto": "say_115",
       "effects": {
        "opinion": {
         "abner_hobbs": 4
@@ -25101,7 +25498,7 @@
      {
       "id": "two",
       "text": "Put down two cents",
-      "goto": "two_113",
+      "goto": "two_115",
       "effects": {
        "money": -0.02
       }
@@ -25109,14 +25506,14 @@
      {
       "id": "go",
       "text": "Go",
-      "goto": "go_113",
+      "goto": "go_115",
       "effects": {}
      }
     ]
    },
    {
     "type": "label",
-    "name": "say_113"
+    "name": "say_115"
    },
    {
     "type": "dialogue",
@@ -25133,11 +25530,11 @@
    },
    {
     "type": "jump",
-    "to": "end_113"
+    "to": "end_115"
    },
    {
     "type": "label",
-    "name": "two_113"
+    "name": "two_115"
    },
    {
     "type": "dialogue",
@@ -25154,11 +25551,11 @@
    },
    {
     "type": "jump",
-    "to": "end_113"
+    "to": "end_115"
    },
    {
     "type": "label",
-    "name": "go_113"
+    "name": "go_115"
    },
    {
     "type": "dialogue",
@@ -25171,7 +25568,7 @@
    },
    {
     "type": "label",
-    "name": "end_113"
+    "name": "end_115"
    }
   ],
   "rewards": {}

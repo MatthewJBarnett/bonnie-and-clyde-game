@@ -101,7 +101,7 @@ FBCNewsStory UBCLifeStateComponent::FromBook(const FBCPublicFact& Fact, FName Ev
 	{
 		if (Form.Event != Event || Form.Paper != Paper || (Form.Known >= 0 && (Form.Known == 1) != (Fact.Names.Num() > 0)) || (Form.bNeedsNames && Fact.Names.Num() == 0) || Fact.Doers < Form.LeastDoers
 			|| (!Form.Town.IsNone() && Form.Town != Fact.Town) || (!Form.PlaceType.IsNone() && (!Location || Location->Type != Form.PlaceType)) || (Form.bDust && !Fact.bDust) || Day < Form.FromDay || Day >= Form.BeforeDay
-			|| (!Form.After.IsNone() && (!Missions || !Missions->IsMissionDone(Form.After))) || (Form.bNeedsPlace && (!Location || Location->Radius > 0.f)) || (Form.bNeedsAmount && (Fact.Amount <= 0 || bCounts)) || (Form.bNeedsVictim && Fact.Victim.IsNone()))
+			|| (!Form.After.IsNone() && (!Missions || !Missions->IsMissionDone(Form.After))) || (Form.bNeedsPlace && (!Location || Location->Radius > 0.f)) || (Form.bNeedsAmount && (Fact.Amount <= 0 || bCounts)) || (Form.bNeedsVictim && Fact.Victim.IsNone() && Fact.DeadName.IsEmpty()))
 		{
 			continue;
 		}
@@ -146,7 +146,7 @@ FBCNewsStory UBCLifeStateComponent::FromBook(const FBCPublicFact& Fact, FName Ev
 		Put(TEXT("{place}"), BCLife::PlaceName(this, Fact.Place));
 		Put(TEXT("{town}"), BCLife::PlaceName(this, Fact.Town.IsNone() ? FName(TEXT("dallas")) : Fact.Town));
 		Put(TEXT("{amount}"), BCLife::Money(Fact.Amount));
-		Put(TEXT("{victim}"), GetResidentName(Fact.Victim));
+		Put(TEXT("{victim}"), Fact.Victim.IsNone() ? Fact.DeadName : GetResidentName(Fact.Victim));
 		Put(TEXT("{n}"), Numbers[FMath::Clamp(static_cast<int32>(Fact.Doers), 1, 6) - 1]);
 		Put(TEXT("{day}"), Weekdays[FMath::Clamp(static_cast<int32>(Date.GetDayOfWeek()), 0, 6)]);
 	}
@@ -161,7 +161,7 @@ void UBCLifeStateComponent::ReadPaper(const FBCPaper& Paper, bool bFirstPaper, T
 	{
 		const bool bHere = Fact.Town.IsNone() || Fact.Town == Paper.Town;
 		// Small news stays at home, and news from away takes a day longer.
-		if (Fact.PrintDay < 0 || (!bHere && Fact.Importance < 45))
+		if (Fact.PrintDay < 0 || (!bHere && Fact.Importance < 45) || (BCLife::IsNews(Fact.Deed) && (Fact.Papers & BCLife::PaperBit(Paper.Town)) == 0))
 		{
 			continue;
 		}
@@ -281,7 +281,7 @@ FBCNewsStory UBCLifeStateComponent::Compose(const FBCPublicFact& Fact, const FBC
 			const FString Place = BCLife::PlaceName(this, Fact.Place);
 			const FString Who = WhoText(Fact);
 			const bool bVictimKnown = !Fact.Victim.IsNone();
-			const FString Victim = bVictimKnown ? GetResidentName(Fact.Victim) : Fact.Deed == EBCDeed::Murder && Fact.Amount > 1 ? FString::Printf(TEXT("%d people"), Fact.Amount) : FString(TEXT("a citizen"));
+			const FString Victim = bVictimKnown ? GetResidentName(Fact.Victim) : !Fact.DeadName.IsEmpty() && Fact.Amount <= 1 ? Fact.DeadName : Fact.Deed == EBCDeed::Murder && Fact.Amount > 1 ? FString::Printf(TEXT("%d people"), Fact.Amount) : FString(TEXT("a citizen"));
 			// The day of the week, as it stood in the first line.
 			const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromHours(Fact.Hours);
 			static const TCHAR* const Days[] = { TEXT("Monday"), TEXT("Tuesday"), TEXT("Wednesday"), TEXT("Thursday"), TEXT("Friday"), TEXT("Saturday"), TEXT("Sunday") };
@@ -333,7 +333,7 @@ FString UBCLifeStateComponent::ComposeRadio(const FBCPublicFact& Fact) const
 	const FString Place = BCLife::PlaceName(this, Fact.Place);
 	const FString Where = Place.IsEmpty() ? FString(TEXT("on the open road")) : TEXT("at ") + Place;
 	const FString Who = WhoText(Fact);
-	const FString Victim = Fact.Victim.IsNone() ? FString(TEXT("a man")) : GetResidentName(Fact.Victim);
+	const FString Victim = !Fact.Victim.IsNone() ? GetResidentName(Fact.Victim) : Fact.DeadName.IsEmpty() ? FString(TEXT("a man")) : Fact.DeadName;
 	switch (Fact.Deed)
 	{
 	case EBCDeed::BankRobbery:

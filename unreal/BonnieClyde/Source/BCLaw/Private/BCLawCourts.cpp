@@ -7,6 +7,8 @@
 #include "BCLawWitnesses.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
+#include "Interfaces/BCLegendInterface.h"
+#include "Interfaces/BCWordInterface.h"
 
 void FBCLawCourts::StartUp(UBCDataSubsystem& Data)
 {
@@ -27,6 +29,22 @@ void FBCLawCourts::Spread(FName OutlawId, FName Deed, float Sympathy, float Weig
 	if (OutlawId.IsNone() || Weight <= 0.f || Towns.IsEmpty())
 	{
 		return;
+	}
+	if (IBCWordInterface* Word = IBCWordInterface::Get(Law.GetWorld()))
+	{
+		FBCWordNote Note;
+		Note.Crime = Deed;
+		Note.Names = { OutlawId };
+		Note.Truth = Note.Names;
+		Note.Position = Where;
+		Note.Place = Law.PlaceId(Where);
+		Note.Who = TEXT("people who were there");
+		Note.Sympathy = Sympathy;
+		Note.Weight = Weight;
+		if (Word->Learn(Note, FName(*(TEXT("town_") + Word->TownAt(Where).ToString())), EBCWordChannel::Seen) > 0)
+		{
+			return;
+		}
 	}
 	const FCourtTown* Origin = &Towns[0];
 	for (const FCourtTown& Town : Towns)
@@ -62,20 +80,24 @@ void FBCLawCourts::Spread(FName OutlawId, FName Deed, float Sympathy, float Weig
 	}
 }
 
-void FBCLawCourts::Hear(const FRumour& Rumour, FName Town, bool bAtHome)
+void FBCLawCourts::Hear(FName OutlawId, FName Deed, float Feeling, float Weight, FName Town, bool bAtHome)
 {
-	FVerdict* Verdict = Verdicts.FindOrAdd(Town).Find(Rumour.OutlawId);
+	if (OutlawId.IsNone() || Weight <= 0.f || !Towns.ContainsByPredicate([Town](const FCourtTown& Entry) { return Entry.Id == Town; }))
+	{
+		return;
+	}
+	FVerdict* Verdict = Verdicts.FindOrAdd(Town).Find(OutlawId);
 	if (!Verdict)
 	{
-		Verdict = &Verdicts.FindOrAdd(Town).Add(Rumour.OutlawId);
+		Verdict = &Verdicts.FindOrAdd(Town).Add(OutlawId);
 		const FCourtTown* Known = Towns.FindByPredicate([Town](const FCourtTown& Entry) { return Entry.Id == Town; });
 		Verdict->Opinion = Known ? Known->Lean : 0.f;
 	}
 	// Everybody likes a bank robber, except the people whose savings were in the bank.
-	const float Sympathy = bAtHome && Rumour.Deed == TEXT("bank_robbery") ? -0.35f : Rumour.Sympathy;
-	Verdict->Opinion = FMath::Clamp(Verdict->Opinion + Sympathy * Rumour.Weight * (bAtHome ? 0.25f : 0.18f), -1.f, 1.f);
+	const float Sympathy = bAtHome && Deed == TEXT("bank_robbery") ? -0.35f : Feeling;
+	Verdict->Opinion = FMath::Clamp(Verdict->Opinion + Sympathy * Weight * (bAtHome ? 0.25f : 0.18f), -1.f, 1.f);
 	// The story grows with each telling.
-	Verdict->Fame = FMath::Clamp(Verdict->Fame + Rumour.Weight * (bAtHome ? 0.10f : 0.13f), 0.f, 1.f);
+	Verdict->Fame = FMath::Clamp(Verdict->Fame + Weight * (bAtHome ? 0.10f : 0.13f), 0.f, 1.f);
 }
 
 void FBCLawCourts::Tick()
@@ -99,7 +121,7 @@ void FBCLawCourts::Tick()
 		{
 			if (It.Value() <= Today)
 			{
-				Hear(Rumour, It.Key(), It.Key() == Home);
+				Hear(Rumour.OutlawId, Rumour.Deed, Rumour.Sympathy, Rumour.Weight, It.Key(), It.Key() == Home);
 				It.RemoveCurrent();
 			}
 		}
@@ -116,13 +138,17 @@ void FBCLawCourts::Tick()
 	if (Passed > 0.1f)
 	{
 		LastDay = Today;
+		const IBCLegendInterface* Legend = IBCLegendInterface::Get(Law.GetWorld());
 		for (TPair<FName, TMap<FName, FVerdict>>& Town : Verdicts)
 		{
 			const FCourtTown* Known = Towns.FindByPredicate([&Town](const FCourtTown& Entry) { return Entry.Id == Town.Key; });
 			for (TPair<FName, FVerdict>& Verdict : Town.Value)
 			{
-				Verdict.Value.Opinion = FMath::Lerp(Verdict.Value.Opinion, Known ? Known->Lean : 0.f, FMath::Min(1.f, Passed * 0.04f));
-				Verdict.Value.Fame = FMath::Max(0.f, Verdict.Value.Fame - Passed * 0.03f);
+				// News wears off within weeks. What is left is what people believe them to be.
+				const FBCLegendStanding Believed = Legend ? Legend->GetStanding(Verdict.Key) : FBCLegendStanding();
+				const float Rest = FMath::Clamp((Known ? Known->Lean : 0.f) + 0.5f * Believed.Heart / 100.f * FMath::Min(1.f, Believed.Name / 50.f), -1.f, 1.f);
+				Verdict.Value.Opinion = FMath::Lerp(Verdict.Value.Opinion, Rest, FMath::Min(1.f, Passed * 0.04f));
+				Verdict.Value.Fame = FMath::Max(FMath::Min(Verdict.Value.Fame, 0.5f * Believed.Name / 100.f), Verdict.Value.Fame - Passed * 0.03f);
 			}
 		}
 	}

@@ -31,7 +31,7 @@ for n, k in {
  'chrome': dict(col=(.68, .67, .64), rough=.14, metal=1., var=.06, dust=.28, rust=.05),
  'nickel': dict(col=(.60, .56, .49), rough=.26, metal=1., var=.12, dust=.35, rust=.10),
  'brass': dict(col=(.62, .42, .16), rough=.34, metal=1., var=.2, dust=.3),
- 'rust': dict(col=(.17, .075, .035), rough=.88, metal=.15, var=.5, vs=14, dust=.35, bump=.4, bs=70),
+ 'rust': dict(col=(.105, .052, .030), rough=.88, metal=.15, var=.5, vs=14, dust=.35, bump=.4, bs=70),
  'galv': dict(col=(.40, .41, .41), rough=.52, metal=.75, var=.3, vs=16, dust=.35, rust=.2),
  'rubber': dict(col=(.028, .027, .026), rough=.86, var=.2, dust=.75, hz=1.2, bump=.05),
  'dark': dict(col=(.008, .008, .008), rough=.9, var=.1, dust=.15),

@@ -10,6 +10,17 @@ class ABCCharacter;
 class ABCPlayerCameraManager;
 struct FInputActionValue;
 
+/** What a player asks for while bleeding. */
+UENUM()
+enum class EBCHelplessAct : uint8
+{
+	Press,
+	LetGo,
+	Call,
+	Point,
+	Toss
+};
+
 /** One human: input, camera, and the character they are, which stays theirs while they possess a car. */
 UCLASS(Config = Game)
 class BCCHARACTER_API ABCPlayerController : public APlayerController, public IBCPlayerInterface
@@ -53,6 +64,7 @@ protected:
 	UFUNCTION(Server, Reliable) void ServerRequestCast(FName CastId);
 	UFUNCTION(Server, Reliable) void ServerOrderPartner(EBCPartnerOrder Order, FVector_NetQuantize Place);
 	UFUNCTION(Server, Reliable) void ServerGiveUp();
+	UFUNCTION(Server, Reliable) void ServerHelpless(EBCHelplessAct Act, FVector_NetQuantizeNormal Direction);
 	UFUNCTION(Server, Reliable) void ServerSpecial();
 	UFUNCTION(Server, Unreliable) void ServerSeatView(uint8 Yaw, uint8 Pitch);
 
@@ -71,6 +83,7 @@ private:
 	void OnSprintStop() { bSprintHeld = bSprintToggles && bSprintHeld; }
 	void OnCrouch();
 	void OnJump();
+	void OnJumpStop();
 	void OnCover();
 	void OnAimStart() { bAimHeld = !bAimToggles || !bAimHeld; }
 	void OnAimStop() { bAimHeld = bAimToggles && bAimHeld; }
@@ -142,6 +155,9 @@ private:
 	float SeatViewAge = 0.f;
 	/** Server: requests of this player that may still run now. Refills with time. */
 	bool SpendRequest();
+	/** True when the key was used for somebody who lies bleeding. */
+	bool AskHelpless(EBCHelplessAct Act);
+	bool bPressing = false;
 	float RequestBudget = 6.f;
 	double RequestTime = 0.0;
 	uint8 SentViewYaw = 0;

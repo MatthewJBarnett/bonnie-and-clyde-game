@@ -98,3 +98,5 @@ Two clients, then six, `Net PktLag=100` and `Net PktLoss=2`.
 - **BCWorldGen**: `Data/World/network.json` with `rail` and `stations`. Without it there are no trains.
 - **BCCore**: add `/Game/Generated/Vehicles` and `/Game/Generated/Art` to the folders that are always cooked: cars are loaded by name.
 - **Art**: vehicles and rail cars under the names above; tag the body paint slot so that `import_art.py` gives it `M_BC_CarPaint`.
+
+**Doors and clips.** `enter_car` closes the door at 1.15 s, `exit_car` opens it at 0.15 s (`DoorPull`, `DoorPush` in `BCVehicleSeats.cpp`); a seat stays taken for 1.2 s after somebody left. How people move between door and seat: `character.md`, "Movement of the body".

@@ -84,5 +84,7 @@ export default [rec('tuning','web',{
  firstMinutes:30,pauseMin:50,pauseMax:100,waitHours:12,linkHours:1080,
  // floors: hours a need may be unmet, fewest people to talk to in a district, hours between two refilled safes, hours before a safe can be refilled,
  // share of a district that may be shut at once, and the hours a door stays shut before that counts
- floorHours:3,people:3,standMin:72,standMax:144,standFast:4,robEvery:60,robAfter:36,darkMost:0.5,darkHours:12,priceCap:125}),
+ floorHours:3,people:3,standMin:72,standMax:144,standFast:4,robEvery:60,robAfter:36,darkMost:0.5,darkHours:12,priceCap:125,
+ // missions set the prices here
+ priceHeld:'boise_store west_dallas_store drive_diner platte_store grapevine_store joplin_saloon ozark_still dallas_pawn dallas_barber'.split(' ')}),
 ...AREAS,...PLACES,...HOUSES,...TRACES,...SITUATIONS];

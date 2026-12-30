@@ -107,6 +107,13 @@ struct FBCAnimFrame
 	/** An action clip plays: arms and hands belong to it. */
 	bool bClipHands = false;
 
+	/** Lying and bleeding: hands on the wound, an arm that points at a place in component space. */
+	bool bPressing = false;
+	bool bPointing = false;
+	FVector PointAt = FVector::ZeroVector;
+	/** Bent over a friend, collar in the left hand. */
+	bool bDragging = false;
+
 	FBCBoardFrame Board;
 	/** Hip point of the seat in component space, for people in seats. */
 	FVector SeatPoint = FVector::ZeroVector;
@@ -166,6 +173,7 @@ struct FBCBones
 	FQuat HandRest[2] = { FQuat::Identity, FQuat::Identity };
 	/** Of the resting body, component space. */
 	FVector HipsRest = FVector(0.0, 0.0, 94.1);
+	FQuat HipsRestTurn = FQuat::Identity;
 
 	FBCBones();
 	void Cache(const FBoneContainer& Container);
@@ -319,6 +327,8 @@ private:
 	void Turning(FBCPoseEdit& Edit, FVector (&FootAt)[2], FQuat (&FootTurn)[2]);
 	void Character(FBCPoseEdit& Edit, const FVector (&FootAt)[2]);
 	void Riding(FBCPoseEdit& Edit);
+	/** What people do with their hands while they lie bleeding. */
+	void Lying(FBCPoseEdit& Edit);
 	void Upper(FBCPoseEdit& Edit);
 	void Hands(FBCPoseEdit& Edit);
 	void HoldGun(FBCPoseEdit& Edit);
@@ -331,6 +341,9 @@ private:
 	/** 1 while an action clip has the arms. */
 	float ClipWeight = 0.f;
 	float FistWeight = 0.f;
+	float PressWeight = 0.f;
+	float PointWeight = 0.f;
+	float BendWeight = 0.f;
 	float FootWeight = 0.f;
 	float HipDrop = 0.f;
 	float Gaze = 0.f;

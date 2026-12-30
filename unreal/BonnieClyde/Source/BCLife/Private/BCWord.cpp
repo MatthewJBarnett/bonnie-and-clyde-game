@@ -477,7 +477,8 @@ int32 FBCWord::Learn(const FBCWordNote& In, FName Node, EBCWordChannel Channel)
 	if (Note.Kind == EBCWordKind::Tip)
 	{
 		Note.Trust = static_cast<uint8>(FMath::Clamp(100.f * Book.Rule(TEXT("word.tip"), 0.75f) * FMath::Pow(Book.Rule(TEXT("word.caught"), 0.5f), static_cast<float>(Fooled.FindRef(Node))), 5.f, 100.f));
-		Note.CheckAt = Note.CheckAt > 0.f ? Note.CheckAt : Now() + Book.Rule(TEXT("word.tipHours"), 6.f);
+		// Below 0: the men are on their way already.
+		Note.CheckAt = Note.CheckAt != 0.f ? Note.CheckAt : Now() + Book.Rule(TEXT("word.tipHours"), 6.f);
 	}
 	Notes.Add(Note);
 	Hold(Note.Id, Node, NAME_None, Channel);

@@ -16,6 +16,8 @@
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCLifeInterface.h"
+#include "Interfaces/BCWorldGenInterface.h"
+#include "Interfaces/BCVehiclesInterface.h"
 
 namespace
 {
@@ -153,6 +155,25 @@ void ABCMissionRun::AddSlot(const FBCSpawnDef& Spawn, FName Key, int32 Index, in
 		if (!Spawn.bHasYaw)
 		{
 			Slot.Yaw = static_cast<float>(FRotator::NormalizeAxis(FMath::RadiansToDegrees(Angle) + 180.0));
+		}
+	}
+	if (Spawn.Type == EBCSpawnType::Pickup && Total > 1 && Spawn.At.Slot == EBCPlaceSlot::Inside)
+	{
+		// Plates stand on tables: in front of the chairs, if this house has chairs.
+		const UBCBuildingService* Buildings = UBCBuildingService::Get(this);
+		const FBCBuildingInfo* House = Buildings ? Buildings->GetBuildingAt(PlaceOf(Spawn.At) + FVector(0.0, 0.0, 20.0)) : nullptr;
+		TArray<FBCBuildingMarker> Seats;
+		if (House)
+		{
+			Buildings->GetMarkers(House->Id, TEXT("seat"), Seats);
+			const double Floor = House->Transform.GetLocation().Z;
+			Seats.RemoveAll([Floor](const FBCBuildingMarker& Seat) { return FMath::Abs(Seat.Transform.GetLocation().Z - Floor) > 120.0; });
+		}
+		if (Seats.Num() >= 2)
+		{
+			const FTransform& Seat = Seats[(Index * FMath::Max(1, Seats.Num() / Total)) % Seats.Num()].Transform;
+			const FVector Table = Seat.GetLocation() + Seat.GetUnitAxis(EAxis::X) * 48.0;
+			Slot.Place = FVector(Table.X, Table.Y, House->Transform.GetLocation().Z + 40.0);
 		}
 	}
 	if (Spawn.Type == EBCSpawnType::Person && !Slot.bHostile)
@@ -297,6 +318,12 @@ AActor* ABCMissionRun::FindActor(FName Key) const
 			return Same->Actor.Get();
 		}
 	}
+	// "clyde" says something, and the only Clyde here is the one this mission has made, under a key of its own.
+	const FBCMissionSlot* Face = Slots.FindByPredicate([Key](const FBCMissionSlot& Slot) { return Slot.Def && Slot.State == FBCMissionSlot::EState::Live && Slot.Def->Type == EBCSpawnType::Person && Slot.Def->bEssential && Slot.Def->What == Key; });
+	if (Face && Face->Actor.IsValid())
+	{
+		return Face->Actor.Get();
+	}
 	for (AActor* Double : StandIns)
 	{
 		const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Double);
@@ -386,6 +413,92 @@ FVector ABCMissionRun::PlaceOf(const FBCPlaceDef& Place, EBCPlaceSlot* OutSlot) 
 		return (Person ? Person->GetActorLocation() - FVector(0.0, 0.0, Hip) : Anchor) + Place.Offset;
 	}
 	return BCMissionWorld::PlaceToWorld(GetWorld(), Place, Anchor);
+}
+
+FVector ABCMissionRun::CarGoal(const FBCPlaceDef& Place, float Radius) const
+{
+	const FVector Where = GroundOf(Place);
+	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(this);
+	// A point behind a barn is meant as it is written. The name of a place means its front.
+	const bool bNamed = Place.Kind == FBCPlaceDef::EKind::Location || Place.RefKind == FBCPlaceDef::ERef::Front;
+	FBCRoadPoint Road;
+	if (!bNamed || !Map || !Map->IsReady() || !Map->FindNearestRoad(Where, 13000.f, Road) || FVector::Dist2D(Road.Position, Where) < (Radius - 2.f) * 100.0)
+	{
+		return Where;
+	}
+	// The lots of this town lie deeper than those the circles were drawn for: nobody drives through the fence.
+	return Road.Position;
+}
+
+void ABCMissionRun::BringCompany(const FBCStageDef& Stage)
+{
+	switch (Stage.Type)
+	{
+	case EBCStageType::Enter:
+	case EBCStageType::Steal:
+	case EBCStageType::Goto:
+	case EBCStageType::Race:
+	case EBCStageType::Lose:
+	case EBCStageType::Escape:
+	case EBCStageType::Deliver:
+		break;
+	default:
+		return;
+	}
+	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
+	for (const FBCLineDef& Line : Stage.Say)
+	{
+		const AActor* Speaker = FindActor(Line.Speaker);
+		FBCMissionSlot* Slot = Speaker ? Slots.FindByPredicate([Speaker](const FBCMissionSlot& Item) { return Item.Actor == Speaker; }) : nullptr;
+		if (!Slot || !Data || !Slot->Def || Slot->bPlayed || Slot->bHostile || Slot->Order != FBCMissionSlot::EOrder::None || !Data->GetCastIds().Contains(Slot->Def->What) || !BCMissionWorld::IsAble(Speaker))
+		{
+			continue;
+		}
+		double Distance = 0.0;
+		APawn* Near = NearestPerson(Speaker->GetActorLocation(), &Distance);
+		if (Near && Distance < 6000.0)
+		{
+			OrderTail(*Slot, Near);
+		}
+	}
+}
+
+void ABCMissionRun::ParkSpareCars(const AActor* Car)
+{
+	const IBCVehicleInterface* First = Cast<IBCVehicleInterface>(Car);
+	UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this);
+	if (bSpareCars || !First || !Vehicles)
+	{
+		return;
+	}
+	bSpareCars = true;
+	TArray<APawn*> People;
+	GetPeople(People, false);
+	int32 Riders = People.Num();
+	for (const FBCMissionSlot& Slot : Slots)
+	{
+		Riders += Slot.Order == FBCMissionSlot::EOrder::Tail && !Slot.bPlayed ? 1 : 0;
+	}
+	const FVector Back = -Car->GetActorForwardVector().GetSafeNormal2D();
+	int32 Seats = First->GetNumSeats();
+	for (int32 Number = 1; Seats < Riders && Number <= 3; ++Number)
+	{
+		FVector Where = Car->GetActorLocation() + Back * (850.0 * Number);
+		float Yaw = static_cast<float>(Car->GetActorRotation().Yaw);
+		float Along = Yaw;
+		BCMissionWorld::Ground(GetWorld(), Where, EBCPlaceSlot::Road, Along, false);
+		FBCVehicleSpawn Spawn;
+		Spawn.Model = TEXT("ford_model_a");
+		Spawn.Transform = FTransform(FRotator(0.0, Yaw, 0.0), Where + FVector(0.0, 0.0, 20.0));
+		Spawn.bPersistent = false;
+		const APawn* Extra = Vehicles->SpawnVehicle(Spawn);
+		const IBCVehicleInterface* Second = Cast<IBCVehicleInterface>(Extra);
+		if (!Second)
+		{
+			return;
+		}
+		Seats += Second->GetNumSeats();
+	}
 }
 
 FVector ABCMissionRun::GroundOf(const FBCPlaceDef& Place) const

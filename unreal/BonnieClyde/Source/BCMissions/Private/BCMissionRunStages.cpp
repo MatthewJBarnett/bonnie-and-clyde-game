@@ -288,8 +288,10 @@ void ABCMissionRun::StartTask(const FBCStageDef& Stage)
 	const float Radius = Stage.Radius > 0.f ? FMath::Max(2.5f, Stage.Radius) : 0.f;
 	if (Stage.At.IsSet())
 	{
-		Goal = GroundOf(Stage.At);
+		const bool bByCar = (Stage.bInVehicle && Stage.Type != EBCStageType::Interact) || Stage.Type == EBCStageType::Deliver;
+		Goal = bByCar ? CarGoal(Stage.At, Stage.Type == EBCStageType::Deliver ? FMath::Max(12.f, Stage.Radius) : (Stage.Radius > 0.f ? FMath::Max(2.5f, Stage.Radius) : 8.f)) : GroundOf(Stage.At);
 	}
+	BringCompany(Stage);
 
 	switch (Stage.Type)
 	{
@@ -567,7 +569,7 @@ bool ABCMissionRun::TickTask(const FBCStageDef& Stage, float DeltaSeconds)
 				return true;
 			}
 			Step = 1;
-			Goal = GroundOf(Stage.Deliver);
+			Goal = CarGoal(Stage.Deliver, 13.f);
 			ClearMarkers();
 			MarkPlace(Goal, 12.f, EBCMarkerKind::Goal, FString());
 			MarkKey(Stage.Vehicle, EBCMarkerKind::Vehicle, FString());
@@ -912,6 +914,10 @@ bool ABCMissionRun::TickEnter(const FBCStageDef& Stage, float DeltaSeconds)
 			Car = Vehicle;
 			break;
 		}
+	}
+	if (Members.Num() > 1 && Wanted && Stage.Type == EBCStageType::Enter)
+	{
+		ParkSpareCars(Wanted);
 	}
 	if (!Car)
 	{

@@ -691,7 +691,6 @@ void FBCLegend::SendLetter(const FBCLifePlayer& Player, FName What)
 	const FName Town = Life.Word().TownAt(Player.Position);
 	FName Place = Town;
 	FString Victim;
-	bool bPrint = true;
 	if (What == TEXT("verse"))
 	{
 		const float Worth = Book.Rule(TEXT("letters.verse")) * (0.4f + 0.6f * Who.PoemScore);
@@ -781,7 +780,7 @@ void FBCLegend::SendLetter(const FBCLifePlayer& Player, FName What)
 			Gift.Place = Unsent->Place;
 			Gift.Town = Town;
 			Gift.Position = Player.Position;
-			Life.TakeId(Record->WriteDeed(Gift));
+			Record->WriteDeed(Gift);
 		}
 	}
 	else if (What == TEXT("farewell"))
@@ -794,7 +793,7 @@ void FBCLegend::SendLetter(const FBCLifePlayer& Player, FName What)
 
 	TArray<FString> Lines;
 	Book.Pick(FString(TEXT("letter/")) + What.ToString(), static_cast<uint32>(Time)).ParseIntoArray(Lines, TEXT("\n"));
-	if (bPrint && Lines.Num() >= 3)
+	if (Lines.Num() >= 3)
 	{
 		FString Head = Lines[1];
 		FString Body = Lines[2];

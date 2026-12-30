@@ -319,6 +319,13 @@ private:
 	AActor* StandIn(FName CastId, const FVector& Near);
 	void RemoveStandIns();
 	FVector PlaceOf(const FBCPlaceDef& Place, EBCPlaceSlot* OutSlot = nullptr) const;
+	/** For somebody at the wheel: where the road passes a house that lies back from it. Radius in metres. */
+	FVector CarGoal(const FBCPlaceDef& Place, float Radius) const;
+	/** Whoever speaks during a task on the move, and is one of the known faces, comes along. */
+	void BringCompany(const FBCStageDef& Stage);
+	/** More people than seats: another car stands behind the first. */
+	void ParkSpareCars(const AActor* Car);
+	bool bSpareCars = false;
 	/** With the right height. */
 	FVector GroundOf(const FBCPlaceDef& Place) const;
 	void OrderTail(FBCMissionSlot& Slot, AActor* Whom);

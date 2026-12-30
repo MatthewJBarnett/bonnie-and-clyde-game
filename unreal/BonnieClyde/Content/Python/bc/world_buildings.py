@@ -373,7 +373,11 @@ class Builder:
     def distant(self, actor):
         """Walls and roofs of a town, seen beyond the loaded map."""
         if FAR['mode'] == 'hlod' and FAR['layer']:
-            actor.set_editor_property('hlod_layer', FAR['layer'])
+            try:
+                actor.set_editor_property('hlod_layer', FAR['layer'])
+            except Exception as e:
+                FAR['mode'] = None
+                unreal.log_warning('world_buildings: towns will not be seen from afar: %s' % e)
         elif self.far:
             actor.set_editor_property('runtime_grid', SKYLINE_GRID)
 
@@ -536,7 +540,8 @@ def clear(only=None, chunk=None):
 def populate(ctx=None, only=None, chunk=None, area=None):
     """Builds everything. only: the lots whose id starts with this (a text or several). chunk: one town or quarter, see chunks().
     area: (min x, min y, max x, max y) in centimetres, for a map that is a part of the world."""
-    data = plan(again=not chunk)
+    # One lot of a list, or one chunk after another: the plan of a minute ago will do.
+    data = plan(again=not chunk and (not only or isinstance(only, str) or len(only) > 1))
     if not only and not chunk and not area:
         world_buildings_check.write(data)
     log('removed %d old actors' % clear(only, chunk))
@@ -602,8 +607,13 @@ def populate(ctx=None, only=None, chunk=None, area=None):
     missing = sorted(assets.catalog.missing.items(), key=lambda q: -q[1])[:30]
     if missing:
         log('still made of boxes: ' + ', '.join('%s (%d)' % q for q in missing))
+    maker.count['failed'] = len(failed)
     if failed:
-        raise RuntimeError('%d buildings failed: %s' % (len(failed), ' | '.join(failed[:20])))
+        text = '%d buildings failed: %s' % (len(failed), ' | '.join(failed[:20]))
+        if not chunk or len(failed) == len(buildings):
+            raise RuntimeError(text)
+        # The rest of the town is worth keeping.
+        unreal.log_error('world_buildings: ' + text)
     return maker.count
 
 

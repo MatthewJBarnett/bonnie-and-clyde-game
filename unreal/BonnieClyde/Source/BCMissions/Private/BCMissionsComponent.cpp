@@ -118,8 +118,22 @@ void UBCMissionsComponent::BeginPlay()
 	{
 		// A Monday on which it can be had, a week late because the first one for Grapevine is the Fourth of July, at the hour it is written for.
 		const int32 First = FMath::Max(Only->AfterDay, 0) + 7;
-		State->SetClock(First + (6 - First % 7 + 7) % 7, Only->Setup.Hour >= 0.f ? Only->Setup.Hour : 9.f);
+		State->SetClock(Only->bStory ? FMath::Max(Only->AfterDay, 0) : First + (6 - First % 7 + 7) % 7, Only->Setup.Hour >= 0.f ? Only->Setup.Hour : 9.f);
 		UE_LOG(LogBC, Display, TEXT("Slice: %s is offered by %s. The marker shows where."), *Only->Id.ToString(), *Only->GiverName);
+	}
+	if (Only)
+	{
+		// What has to come before it counts as done.
+		TArray<FName> Before = Only->NeedMissions;
+		for (int32 Index = 0; Index < Before.Num() && Index < 200; ++Index)
+		{
+			if (!FindRecord(Before[Index]))
+			{
+				Done.AddDefaulted_GetRef().Id = Before[Index];
+				const FBCMissionDef* Earlier = GetLibrary().Find(Before[Index]);
+				Before.Append(Earlier ? Earlier->NeedMissions : TArray<FName>());
+			}
+		}
 	}
 	Found.SetNumZeroed(FMath::DivideAndRoundUp(GetLibrary().GetCollectibles().Num(), 8));
 	Encounters = MakeShared<FBCEncounterDirector>(*this);
@@ -1288,7 +1302,9 @@ bool UBCMissionsComponent::AcceptOffer(APlayerState* Player, FName Id)
 
 void UBCMissionsComponent::UpdateChapter()
 {
-	if (BCTestMap::IsSlice(GetWorld()))
+	const bool bSlice = BCTestMap::IsSlice(GetWorld());
+	const FBCMissionDef* Opening = bSlice ? GetLibrary().Find(BCTestMap::GetSliceMission()) : nullptr;
+	if (bSlice && (!Opening || !Opening->bStory))
 	{
 		// The story needs the whole country.
 		return;
@@ -1380,7 +1396,8 @@ void UBCMissionsComponent::UpdateChapter()
 	{
 		FString Refusal;
 		const bool bHourCame = bPostponedForHour && IsMissionHour(*Def);
-		if (!Def->bAuto || (Def->Id == Postponed && Now < PostponedUntil && !bHourCame) || !IsAvailable(*Def, First, Refusal) || !Refusal.IsEmpty())
+		// A slice has room for the chapter it was opened for.
+		if ((bSlice && Def.Get() != Opening) || !Def->bAuto || (Def->Id == Postponed && Now < PostponedUntil && !bHourCame) || !IsAvailable(*Def, First, Refusal) || !Refusal.IsEmpty())
 		{
 			continue;
 		}

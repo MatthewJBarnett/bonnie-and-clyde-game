@@ -104,7 +104,7 @@ export class Minds{
  // What matters most now?
  choose(m){const a=this.ambs[m.amb],s=a.steps[m.step];let w={...s.want},pr=a.drive;if(w.t==='even')w.who=m.foe;m.why='ambition';
   if(m.cash<150){const q=m.cash<0?1.4:.95;if(q>pr){pr=q;w={t:'cash',k:'',n:900+500*m.mouths};m.why='need'}}
-  if(m.heat>1.1){const q=m.heat*.34*(.5+m.t[5]);if(q>pr){pr=q;w={t:'cool',k:'',n:.8};m.why='heat'}}
+  if(m.heat>1.1){const q=m.heat*.34*(.5+m.t[5]);if(q>pr){pr=q;w={t:'cool',k:'',n:1};m.why='heat'}}
   for(const u of m.urges)if(u.worth>pr){pr=u.worth;w={t:u.k,k:'',n:1,who:u.who};m.why=u.k}m.want=w;return pr}
  think(m){m.nplan++;const pr=this.choose(m);this.lure=-1;this.second=-1;this.looked=0;this.memo=[];const s=this.solve(m,m.want,0,false);this.memo=null;m.cost=s?s.cost:-1;m.alt=this.second;
   const cap=(400+900*pr)*(.7+.6*m.t[5]);if(s&&s.steps.length&&s.cost<cap){m.plan=s.steps.map(x=>({...x}));m.stall=0;

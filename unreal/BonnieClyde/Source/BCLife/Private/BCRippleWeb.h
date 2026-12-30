@@ -231,6 +231,8 @@ public:
 	FName LastTone;
 	int32 LastCause = 0;
 	TArray<FBCRippleOrder> Orders;
+	/** Kept here for the subsystem: orders that could not be carried out in front of somebody. */
+	TArray<FBCRippleOrder> Waiting;
 
 private:
 	void Say(FBCRippleOrder::EWhat What, int32 Index, int32 Value = 0);

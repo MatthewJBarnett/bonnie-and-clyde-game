@@ -214,6 +214,11 @@ float UBCCombatComponent::ComputeSpread(const FBCWeaponDef& Weapon) const
 	const ACharacter* Person = GetPerson();
 	const bool bAimed = HasBit(BCStateBit::Aiming);
 	float Stance = bAimed ? 1.f : 2.2f;
+	if (Condition == EBCCondition::Down)
+	{
+		// Flat on the ground, one arm up and a mist before the eyes
+		Stance *= 2.8f;
+	}
 	const AActor* Vehicle = GetVehicle();
 	if (Vehicle)
 	{
@@ -287,7 +292,7 @@ void UBCCombatComponent::TickTrigger()
 		return;
 	}
 	const FBCWeaponDef Weapon = GetWeapon();
-	if (!CanAct() || !Weapon.IsGun())
+	if (!CanShoot() || !Weapon.IsGun())
 	{
 		return;
 	}
@@ -430,7 +435,7 @@ bool UBCCombatComponent::ServerAcceptShot(const FBCShotRequest& Shot, const FBCW
 {
 	const double Time = Now();
 	const int32 Slot = FindSlot(Shot.Weapon);
-	if (!CanAct() || Shot.Weapon != Equipped || Slot == INDEX_NONE || !Weapon.IsGun() || Slots[Slot].Clip <= 0 || Time < EquipReady - 0.2)
+	if (!CanShoot() || Shot.Weapon != Equipped || Slot == INDEX_NONE || !Weapon.IsGun() || Slots[Slot].Clip <= 0 || Time < EquipReady - 0.2)
 	{
 		return false;
 	}

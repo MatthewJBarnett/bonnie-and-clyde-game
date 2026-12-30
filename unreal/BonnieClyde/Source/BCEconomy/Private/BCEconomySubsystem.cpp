@@ -898,7 +898,37 @@ void UBCEconomySubsystem::OnDay(const FBCEvent& Event)
 		}
 	}
 	CollectRent();
+	SpoilFood();
 	PlanRaid();
+}
+
+void UBCEconomySubsystem::SpoilFood()
+{
+	// Nobody writes down when a sandwich was made. A share of them goes off every day, so that none outlives its time by much.
+	for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
+	{
+		UBCWalletComponent* Wallet = WalletOf(Player);
+		if (!Wallet)
+		{
+			continue;
+		}
+		FString Gone;
+		const TArray<FBCItemStack> Pockets = Wallet->GetItems();
+		for (const FBCItemStack& Stack : Pockets)
+		{
+			const FBCItemDef* Def = BCEconomyTables::FindItem(this, Stack.Item);
+			const float Days = Def ? Def->Effect.Spoils : 0.f;
+			const int32 Lost = Days > 0.f ? FMath::FloorToInt32(Stack.Count / FMath::Max(1.f, Days) + Random.FRand()) : 0;
+			if (Lost > 0 && Wallet->RemoveItem(Stack.Item, FMath::Min(Lost, Stack.Count)))
+			{
+				Gone += (Gone.IsEmpty() ? TEXT("") : TEXT(", ")) + Def->Name;
+			}
+		}
+		if (!Gone.IsEmpty())
+		{
+			Wallet->SendReceipt(TEXT("spoiled"), true, FString::Printf(TEXT("Gone off and thrown away: %s"), *Gone), 0);
+		}
+	}
 }
 
 void UBCEconomySubsystem::TellEverybody(const FString& Text, bool bUrgent) const
@@ -981,8 +1011,40 @@ void UBCEconomySubsystem::PlanRaid()
 	}
 }
 
+void UBCEconomySubsystem::FollowRaid()
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (SearchPlace.IsNone() || Now < SearchAt)
+	{
+		return;
+	}
+	SearchAt = Now + 5.0;
+	const UBCInteractionServiceBase* Things = GetThings();
+	const IBCLawInterface* Law = IBCLawInterface::Get(this);
+	const FBCPlace* Place = Things ? Things->FindPlace(SearchPlace) : nullptr;
+	if (!Place || Now > SearchUntil)
+	{
+		// They still stand in their own door. The men have gone home.
+		SearchPlace = NAME_None;
+		return;
+	}
+	for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
+	{
+		const APawn* Person = PersonOf(Player);
+		const bool bTaken = Law && Law->GetCustody(Player) != EBCCustody::Free;
+		if (Person && !bTaken && FVector::DistSquared(Person->GetActorLocation(), Place->GetDoorLocation()) < FMath::Square(9000.0))
+		{
+			return;
+		}
+	}
+	const FName Name = SearchPlace;
+	SearchPlace = NAME_None;
+	SearchHideout(Name);
+}
+
 void UBCEconomySubsystem::TickRaid()
 {
+	FollowRaid();
 	if (OutBack.Num() > 0 && GetWorld()->GetTimeSeconds() > OutBackUntil)
 	{
 		if (IBCLawInterface* Law = IBCLawInterface::Get(this))
@@ -1032,6 +1094,9 @@ void UBCEconomySubsystem::TickRaid()
 			if (IBCLawInterface* Law = IBCLawInterface::Get(this))
 			{
 				Law->SpawnPolice(TEXT("deputy"), Door, 2);
+				SearchPlace = Name;
+				SearchAt = GetWorld()->GetTimeSeconds() + 45.0;
+				SearchUntil = SearchAt + 240.0;
 				const FBCSafehouse* House = GetState()->FindSafehouse(Name);
 				if (House && (House->Upgrades & BCHideoutBits::BackDoor) && OutBack.IsEmpty())
 				{

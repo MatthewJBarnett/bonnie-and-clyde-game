@@ -2009,6 +2009,8 @@ FString UBCLawSubsystem::ExportSave() const
 	const TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
 	Root->SetNumberField(TEXT("version"), 1);
 	TArray<TSharedPtr<FJsonValue>> People;
+	// What fades all the time would make the whole section new for every guest every ten seconds.
+	const auto Fine = [](double Value) { return FMath::RoundToDouble(Value * 100.0) / 100.0; };
 	for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Outlaws)
 	{
 		const FBCOutlaw& Outlaw = *Pair.Value;
@@ -2019,7 +2021,7 @@ FString UBCLawSubsystem::ExportSave() const
 		const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
 		Entry->SetStringField(TEXT("id"), Outlaw.Id.ToString());
 		Entry->SetNumberField(TEXT("bounty"), Outlaw.Bounty);
-		Entry->SetNumberField(TEXT("federal"), Outlaw.Federal);
+		Entry->SetNumberField(TEXT("federal"), Fine(Outlaw.Federal));
 		Entry->SetNumberField(TEXT("arrests"), Outlaw.Arrests);
 		Entry->SetNumberField(TEXT("bribes"), Outlaw.Bribes);
 		Entry->SetNumberField(TEXT("escapes"), Outlaw.Escapes);
@@ -2028,7 +2030,7 @@ FString UBCLawSubsystem::ExportSave() const
 		if (Outlaw.Custody == EBCCustody::Jailed)
 		{
 			Entry->SetStringField(TEXT("jail"), Outlaw.JailId.ToString());
-			Entry->SetNumberField(TEXT("sentence"), Outlaw.SentenceLeft);
+			Entry->SetNumberField(TEXT("sentence"), Fine(Outlaw.SentenceLeft));
 			Entry->SetNumberField(TEXT("fine"), Outlaw.Fine);
 			// The questions are over after loading. What lies at the desk is still theirs.
 			TArray<TSharedPtr<FJsonValue>> Property;
@@ -2044,12 +2046,12 @@ FString UBCLawSubsystem::ExportSave() const
 		const TSharedRef<FJsonObject> Memory = MakeShared<FJsonObject>();
 		for (const TPair<FName, FVector2D>& Region : Outlaw.Memory)
 		{
-			Memory->SetNumberField(Region.Key.ToString(), Region.Value.X);
+			Memory->SetNumberField(Region.Key.ToString(), Fine(Region.Value.X));
 		}
 		if (Outlaw.Shown >= 1.f && !Outlaw.Region.IsNone())
 		{
 			// Saved in the middle of a chase: the state remembers it, the chase itself is not resumed.
-			Memory->SetNumberField(Outlaw.Region.ToString(), Outlaw.Shown);
+			Memory->SetNumberField(Outlaw.Region.ToString(), Fine(Outlaw.Shown));
 		}
 		Entry->SetObjectField(TEXT("memory"), Memory);
 		People.Add(MakeShared<FJsonValueObject>(Entry));

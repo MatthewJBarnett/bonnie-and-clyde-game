@@ -47,7 +47,7 @@ def bat():
     BT = mat('burn', '#4a2c14', rough=.6, dust=.1); t = bvh([o]); 
     LB = mat('batprint', '#a9783f', '#c79a5c', rough=.42, var=55, stretch=(1, .035, 1), wood=.75, contrast=(.3, .7), image=img, multiply=True, dust=.12, smudge=.2)
     def lab(u, v): f = 372 + 116 * u; a = PI / 2 + (.5 - v) * 1.75; h = hit(t, math.cos(a) * 80, f, math.sin(a) * 80, (-math.cos(a), 0, -math.sin(a))); return tuple(h[0] + h[1] * .06)
-    lb = grid(lab, 40, 24, LB, proj=None); PROJ[lb.name] = lambda c: ((c[:, 1] - 372) / 116, .5 + (np.arctan2(c[:, 2], c[:, 0]) - PI / 2) / 1.75)
+    lb = grid(lab, 40, 24, LB, proj=None); PROJ[lb.name] = lambda c: ((c[:, 1] - 372) / 116, .5 - (np.arctan2(c[:, 2], c[:, 0]) - PI / 2) / 1.75)
     if lb.data.polygons[0].normal.z < 0: lb.data.flip_normals()
     tape = mat('tape', '#3b3730', '#57503f', rough=.88, var=140, bump=.12, bump_scale=900, dust=.35, wear='#8a7f68', wear_metal=0., wear_rough=.9, wear_amt=.4, weave=.9, edge=.6)
     def g(u, v):
@@ -103,9 +103,16 @@ def molotov():
     PA = paper('wetlabel', img, spots='#3f2c18', spot_amt=.5); rng = np.random.default_rng(3); jag = rng.random(60)
     a0 = PI - 1.15
     def lab(u, v): e = 1.2 * jag[int(u * 40)] * (1 if v > .5 else -1) * (abs(v - .5) * 2) ** 6; a = a0 + u * 2.3; r = 36.35 + .5 * max(0, u - .85) ** 1 * 20 * v; return r * math.cos(a), r * math.sin(a), 40 + 56 * v + e * 2
-    grid(lab, 60, 20, PA, thick=.12, proj=lambda c: ((np.arctan2(-c[:, 1], -c[:, 0]) + 1.15) / 2.3, (c[:, 2] - 40) / 56))
-    RG = mat('rag', '#b5a88c', '#8c7c5e', rough=.93, var=30, weave=.75, bump=.15, dust=.1, dirt=.9, spots='#4a3115', spot_amt=.7); 
-    cloth_strand([(0, 0, 100), (2, 1, 150), (0, 0, 190), (0, 0, 225), (1, -1, 238), (-6, 5, 252), (-20, 12, 262), (-36, 16, 250), (-44, 18, 226)], 10.4, RG, folds=5, amp=.42, taper=[.7, .7, .8, .95, 1.1, 1.5, 1.7, 1.9, 1.5], n=72, fine=9, seed=2); cloth_strand([(1, 0, 222), (2, -1, 236), (10, -8, 250), (24, -14, 250), (33, -17, 230), (36, -18, 210)], 9, RG, folds=4, amp=.5, taper=[.8, .9, 1.3, 1.5, 1.7, 1.2], n=64, fine=9, seed=8)
+    grid(lab, 60, 20, PA, thick=.12, proj=lambda c: (1 - (np.arctan2(-c[:, 1], -c[:, 0]) + 1.15) / 2.3, (c[:, 2] - 40) / 56))
+    RG = mat('rag', '#a3957a', '#7a6b50', rough=.93, var=30, weave=.75, bump=.08, dust=.1, dirt=.9, spots='#4a3115', spot_amt=.7); 
+    cloth_strand([(0, 0, 90), (2, 1, 150), (0, 0, 190), (0, 0, 226), (0, 0, 236)], 10.2, RG, folds=5, amp=.42, taper=[.6, .7, .8, .95, 1.], n=72, fine=9, seed=2)
+    def flap(ang, ln, w0, w1, sd):           # each end of the rag folds over the lip and hangs
+        r = np.random.default_rng(sd).random(6) * 6.28; pt = cr([(-3, 224), (0, 236), (7, 246), (16, 243), (21, 228), (23, 228 - ln * .4), (27, 228 - ln * .75), (27, 228 - ln)], 12); m_ = len(pt) - 1; ca, sa = math.cos(ang), math.sin(ang)
+        def fn(u, v):
+            k = min(m_, int(v * m_)); a, b = pt[k]; a2, b2 = pt[min(m_, k + 1)]; a1, b1 = pt[max(0, k - 1)]; d = math.hypot(a2 - a1, b2 - b1) or 1; nx, nz = (b1 - b2) / -d, (a2 - a1) / d; nx, nz = -nx, nz
+            q = v ** 1.3; W = w0 + (w1 - w0) * q; s = (u - .5) * W; A = (1 - q) * 4.6 + 2.2; o = A * math.sin(u * 2 * PI * (2.6 - q * .9) + r[0] + v * 2.4) + 1.2 * math.sin(u * 14 + v * 9 + r[1]) * (1 - .4 * q); fr = (1.6 * math.sin(u * 83) + 2.2 * math.sin(u * 31 + r[2])) * (1 if v == 1 else 0); a += nx * o; b += nz * o + fr + (5 * math.sin(u * 3 + r[3])) * q; a = max(a, 0 if b > 234 else 15.5); s += 2.4 * math.sin(v * 5 + r[4]); return a * ca - s * sa, a * sa + s * ca, b
+        grid(fn, 60, m_, RG, thick=.9, sharp=180)
+    flap(2.5, 92, 22, 50, 3); flap(-.5, 66, 20, 44, 5)
     rope([(math.cos(a) * 14.7, math.sin(a) * 14.7, 214 - 3.2 * a / 6.28 + .3 * math.sin(a * 2)) for a in [i * PI / 30 for i in range(181)]], 1.3, mat('twine', '#8d6f45', '#6d5230', rough=.95, var=300, bump=.6, dust=.2, dirt=.9), small=True)
     finish('molotov', 2048, {}, {'flame': (-28, 12, 262), 'hand_r': (0, 0, 80)}, tags=['weapon', 'thrown', 'fire'], notes='Beer bottle of petrol with a rag. Materials glass_brown and petrol are constant and see-through; use the flame socket for fire.', views=((-1, -.6, .35), (.6, -1, .6)), px=(900, 1100), zoom=[((-10, 0, 225), 45, (-1, -.8, .5))])
 
@@ -126,7 +133,7 @@ def tear_gas():
 
 def _round(name, r, L, br, tot, kind, neck=0, node=True, notes='', head=''):
     start((0, L / 2, 0)); c, b = cartridge(0, 0, 0, r, L, br, tot, kind, '', neck=neck); b['node'] = 'bullet'
-    if head: st = kitstamp(); [stamp(ch, (math.sin(a) * r * .74, -30, math.cos(a) * r * .74), r * .3, st, c, d=(0, 1, 0), spin=a) for ch, a in zip(head, [i * .5 - .5 * (len(head) - 1) / 2 for i in range(len(head))])]
+    if head: st = kitstamp(); [stamp(ch, (-math.sin(a) * r * .74, -30, math.cos(a) * r * .74), r * .3, st, c, d=(0, 1, 0), spin=a) for ch, a in zip(head, [i * .5 - .5 * (len(head) - 1) / 2 for i in range(len(head))])]
     finish(name, 1024, {'bullet': (0, L, 0)}, {}, tags=['ammo'], notes=notes + ' Hide bullet for the empty case.', views=((-1, .5, .5),), px=(900, 600))
 def round_38(): _round('round_38', 4.8, 29.3, 4.55, 10, 'lead', head='.38SPL', notes='.38 Special, revolver.')
 def round_45(): _round('round_45', 6., 22.8, 5.74, 9.6, 'round', head='.45AUTO', notes='.45 automatic, pistol and submachine gun.')
@@ -136,7 +143,7 @@ def shell_12():
     start((0, 33, 0)); BR = brass(); i = art.Image.new('RGB', (1300, 900), (255, 255, 255)); d = art.ImageDraw.Draw(i)
     for x in (40, 690): art.fit(d, (x, 260, x + 560, 420), 'CADDO', art.SERB, (30, 20, 14), img=i); art.fit(d, (x + 60, 460, x + 500, 540), 'NITRO  No. 00', art.SAN, (30, 20, 14), img=i)
     img = art.save(art.age(i, 2, .1, (255, 255, 255), .6), 'shellprint'); PA = mat('shellpaper', '#8e1f16', '#741810', rough=.5, var=60, image=img, multiply=True, bump=.1, dust=.1, dirt=.7, wear='#b58a72', wear_metal=0., wear_amt=.5, wear_rough=.8, scratch=.3)
-    lathe([(0, 0), (0, 3.9), (.5, 4), (.5, 4.2), (0, 4.4), (0, 10.8), (.5, 11.2), (1.4, 11.2), (1.8, 10.5), (3, 10.35)] + [(q + d_, r) for q in (12, 14.4) for d_, r in ((0, 10.4), (.6, 10.65), (1.4, 10.65), (2, 10.4))] + [(17.6, 10.35), (17.8, 10.1)], BR, n=96); lathe([(16, 10.1), (62, 10.05), (64.4, 9.8), (65.4, 8.8), (65.2, 7.8), (63.8, 7.4), (63.4, 7)], PA, n=96, proj=wrap(0, 0, 0, 1, 0)); PROJ[PARTS[-1]] = lambda c: ((np.arctan2(c[:, 0], c[:, 2]) / (2 * PI)) % 1, (c[:, 1] - 16) / 49)
+    lathe([(0, 0), (0, 3.9), (.5, 4), (.5, 4.2), (0, 4.4), (0, 10.8), (.5, 11.2), (1.4, 11.2), (1.8, 10.5), (3, 10.35)] + [(q + d_, r) for q in (12, 14.4) for d_, r in ((0, 10.4), (.6, 10.65), (1.4, 10.65), (2, 10.4))] + [(17.6, 10.35), (17.8, 10.1)], BR, n=96); lathe([(16, 10.1), (62, 10.05), (64.4, 9.8), (65.4, 8.8), (65.2, 7.8), (63.8, 7.4), (63.4, 7)], PA, n=96, proj=wrap(0, 0, 0, 1, 0), cap=False); PROJ[PARTS[-1]] = lambda c: ((-np.arctan2(c[:, 0], c[:, 2]) / (2 * PI)) % 1, (c[:, 1] - 16) / 49)
     lathe([(63.2, 7.6), (63.4, 7), (63.4, 0)], mat('wad', '#cdbd97', rough=.9, dust=.1), n=64, node='wad'); finish('shell_12', 1024, {'wad': (0, 63, 0)}, {}, tags=['ammo'], notes='12 gauge paper shell with roll crimp. Hide wad for the empty.', views=((-1, -.7, .5), (-1, 1, .5)), px=(900, 600))
 def ammo_box():
     """Open pasteboard box of fifty .45 rounds."""
@@ -151,7 +158,7 @@ def ammo_box():
             for o in (c, b): o.data.transform(Matrix.Rotation(-PI / 2 if 0 else PI / 2, 4, 'X')); o.data.transform(Matrix.Translation((x / 1000, -f / 1000, (.0345))));  o['uvw'] = .5
     # lid lying against the box
     M = Matrix.Translation((.052, .02, .0)) @ Matrix.Rotation(-1.12, 4, 'Y')
-    for p in (box((0, 0, 15), (w + 3, l + 3, 1.1), CB, bevel=.3, seg=2, proj=planar(-w / 2, w / 2, -l / 2, l / 2, 'x', 'f'), keep=True),): PROJ[p.name] = lambda c: ((c[:, 1] + l / 2) / l, 1 - np.linspace(0, 1, 2)[0] - (c[:, 2] - c[:, 2].min()) / max(1e-6, np.ptp(c[:, 2]))); transform(p, Matrix.Translation((0, 0, -.015))); transform(p, Matrix.Translation((.052, .0, .036)) @ Matrix.Rotation(1.15, 4, 'Y'))
+    for p in (box((0, 0, 15), (w + 3, l + 3, 1.1), CB, bevel=.3, seg=2, proj=planar(-w / 2, w / 2, -l / 2, l / 2, 'x', 'f'), keep=True),): PROJ[p.name] = lambda c: ((c[:, 1] + l / 2) / l, (c[:, 2] - c[:, 2].min()) / max(1e-6, np.ptp(c[:, 2]))); transform(p, Matrix.Translation((0, 0, -.015))); transform(p, Matrix.Translation((.052, .0, .036)) @ Matrix.Rotation(1.15, 4, 'Y'))
     finish('ammo_box', 2048, {}, {}, tags=['ammo', 'pickup'], notes='Box of .45 rounds, lid off. Pickup for any ammunition.', views=((-1, -1, .9), (1, -.8, .6)), zoom=[((0, -30, 25), 40, (-1, -1, 1))])
 ALL = dict(knife=knife, bat=bat, dynamite=dynamite, dynamite_bundle=dynamite_bundle, molotov=molotov, tear_gas=tear_gas, round_38=round_38, round_45=round_45, round_3006=round_3006, round_3030=round_3030, shell_12=shell_12, ammo_box=ammo_box)
 if __name__ == '__main__': run(ALL, sys.argv[1:])

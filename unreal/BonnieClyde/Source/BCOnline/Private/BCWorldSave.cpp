@@ -13,6 +13,7 @@
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLifeInterface.h"
+#include "Interfaces/BCMinigamesInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCOnlineInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
@@ -537,7 +538,10 @@ void BCSave::CapturePlayer(const ABCPlayerState* Player, APawn* Pawn, FBCPlayerS
 			Out.Body.Transform = Pawn->GetActorTransform();
 		}
 		Out.bHasBody = true;
-		if (const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Pawn))
+		const IBCMinigameService* Games = IBCMinigameService::Get(Pawn);
+		// At the shooting gallery one holds a gun of the house: what was saved before is what they own.
+		const bool bLent = Games && Out.Loadout.Num() > 0 && Player && Games->FindSessionOf(Player);
+		if (const IBCCombatantInterface* Combatant = bLent ? nullptr : IBCCombatantInterface::Get(Pawn))
 		{
 			Out.Loadout.Reset();
 			Combatant->GetLoadout(Out.Loadout);

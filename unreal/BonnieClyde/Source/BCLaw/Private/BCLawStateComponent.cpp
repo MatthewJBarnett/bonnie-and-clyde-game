@@ -271,7 +271,21 @@ void UBCLawStateComponent::SpawnPolice(FName Agency, const FVector& Near, int32 
 	{
 		for (int32 Index = 0; Index < FMath::Clamp(Cars, 1, 6); ++Index)
 		{
-			Law->Director().SpawnNear(Kind, Near, 120.f, nullptr, nullptr);
+			FBCLawUnit* Unit = Law->Director().SpawnNear(Kind, Near, 120.f, nullptr, nullptr);
+			bool bWanted = false;
+			for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Law->GetOutlaws())
+			{
+				const APawn* Person = Pair.Value.IsValid() ? Pair.Value->GetPawn() : nullptr;
+				bWanted |= Person && Pair.Value->Shown >= 1.f && FVector::DistSquared2D(Person->GetActorLocation(), Near) < FMath::Square(20000.0);
+			}
+			if (Unit && !bWanted)
+			{
+				// Nobody to chase: they drive there, get out and look round. Whoever is wanted then and near is their business.
+				Unit->State = EBCUnitState::Investigate;
+				Unit->Post = Near;
+				Unit->Until = 0.0;
+				Unit->InState = 0.f;
+			}
 		}
 	}
 }

@@ -13,7 +13,7 @@ import struct
 import zlib
 from array import array
 
-VERSION = 4
+VERSION = 5
 # Share of the strands, width, how many joints are skipped, and how coarse the scalp is, in metres.
 LEVELS = ((0.34, 1.7, 2, 0.006), (0.10, 3.0, 2, 0.011))
 MANY = 20000  # triangles from which hair is worth thinning
@@ -256,7 +256,7 @@ def four_bones(source):
 
 
 def under_hair(glb, skin, hair, ribbons):
-    """Triangles of the skin of the head whose corners all have a root of a hair within 8.5 mm."""
+    """Triangles of the skin of the head where hair grows about as thick as elsewhere: not the parting, nor the few hairs before the hairline."""
     place = glb.read(skin['attributes']['POSITION'])[0]
     roots = glb.read(hair['attributes']['POSITION'])[0]
     cell = reach = 0.0085
@@ -266,14 +266,16 @@ def under_hair(glb, skin, hair, ribbons):
         point = [(roots[3 * a + k] + roots[3 * b + k]) * 0.5 for k in range(3)]
         grid.setdefault(tuple(int(math.floor(v / cell)) for v in point), []).append(point)
     around = [(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1)]
-    covered = bytearray(len(place) // 3)
-    for k in range(len(covered)):
+    near = array('I', bytes(4 * (len(place) // 3)))
+    for k in range(len(near)):
         here = place[3 * k:3 * k + 3]
         home = [int(math.floor(v / cell)) for v in here]
         for dx, dy, dz in around:
-            if any((p[0] - here[0]) ** 2 + (p[1] - here[1]) ** 2 + (p[2] - here[2]) ** 2 < reach * reach for p in grid.get((home[0] + dx, home[1] + dy, home[2] + dz), ())):
-                covered[k] = 1
-                break
+            for p in grid.get((home[0] + dx, home[1] + dy, home[2] + dz), ()):
+                near[k] += (p[0] - here[0]) ** 2 + (p[1] - here[1]) ** 2 + (p[2] - here[2]) ** 2 < reach * reach
+    some = sorted(count for count in near if count)
+    enough = max(1, int(some[len(some) // 2] * 0.45)) if some else 1
+    covered = [count >= enough for count in near]
     index = glb.read(skin['indices'])[0]
     return [corner for t in range(0, len(index), 3) if covered[index[t]] and covered[index[t + 1]] and covered[index[t + 2]] for corner in index[t:t + 3]]
 
@@ -378,7 +380,7 @@ def prepare(source, target, face=True):
             if skin:
                 # Darker than the hair: it lies in its shadow.
                 colour = [value * 0.28 for value in hair_colour(glb, part['material'])]
-                glb.json['materials'].append({'name': 'cloth_scalp_hidden', 'doubleSided': True, 'pbrMetallicRoughness': {'baseColorFactor': colour + [1.0], 'metallicFactor': 0.0, 'roughnessFactor': 0.75}})
+                glb.json['materials'].append({'name': 'cloth_scalp_hidden', 'doubleSided': True, 'pbrMetallicRoughness': {'baseColorFactor': colour + [1.0], 'metallicFactor': 0.0, 'roughnessFactor': 0.95}})
                 material = len(glb.json['materials']) - 1
                 corners = under_hair(glb, skin, part, ribbons)
             if not corners:

@@ -725,8 +725,10 @@ float UBCAudioSubsystem::Speak(AActor* Speaker, const FString& Line, FName Speak
 
 	const FString Who = SpeakerId.IsNone() ? (Speaker ? Speaker->GetName() : FString(TEXT("narrator"))) : SpeakerId.ToString();
 	const uint32 Hash = BCSpokenLine::Hash(Who);
-	const TCHAR* Kind = IsFemale(Speaker) ? TEXT("f") : Hash % 5 == 0 ? TEXT("o") : Hash % 4 == 0 ? TEXT("l") : TEXT("m");
-	const float Tone = 0.93f + 0.01f * static_cast<float>(Hash % 15);
+	// A voice behind a fence: high and light, and nobody is there.
+	const bool bChild = SpeakerId == TEXT("child");
+	const TCHAR* Kind = bChild || IsFemale(Speaker) ? TEXT("f") : Hash % 5 == 0 ? TEXT("o") : Hash % 4 == 0 ? TEXT("l") : TEXT("m");
+	const float Tone = bChild ? 1.42f : 0.93f + 0.01f * static_cast<float>(Hash % 15);
 	TArray<BCSpokenLine::FSyllable> Syllables;
 	BCSpokenLine::Split(Line, Syllables);
 	for (const BCSpokenLine::FSyllable& Syllable : Syllables)

@@ -232,5 +232,12 @@ def thompson():
     COL[:] = [((0, 0, 4), (38, 540, 56)), ((0, -48, -88), (136, 54, 136)), ((0, 90, -62), (32, 42, 96)), ((0, -178, -78), (34, 60, 96)), ((0, -390, -64), (44, 280, 120))]
     finish('thompson', 4096, {'bolt': (0, -60, 20), 'magazine': (0, -48, -40), 'trigger': (0, -124, -40)}, {'muzzle': (0, 275, 0), 'eject': (-18, -50, 8), 'hand_l': (0, 90, -62)}, tags=['weapon', 'gun', 'automatic'],
            notes='.45 submachine gun with 50 round drum, finned barrel and compensator. Bolt knob travels 80 mm along +Y; the drum slides out to the left (+X).', zoom=[((0, -60, -40), 120, (-1, -.8, .4)), ((0, 60, -10), 100, (1, -.7, .5))], **V)
-ALL = dict(sawed_off=sawed_off, shotgun=shotgun, rifle=rifle, lever_rifle=lever_rifle, bar=bar, thompson=thompson)
+def thompson_stick_mag():
+    """Twenty round box magazine; its origin matches the magazine node of the thompson, so the two can be swapped."""
+    start((0, -48, -40)); S = blued(); ZONES[:] = [(0, -45, -160, 40, .4)]
+    m = plate([(-24, -17), (-62, -17), (-63, -164), (-25, -164)], 15, S, bevel=2.2, seg=5); cut(m, box((0, -43, -17), (11, 32, 12), dark(), keep=False), *[cyl(-20, 20, 1.5, dark(), (0, -52, -52 - i * 24), 'x', keep=False) for i in range(4)])
+    for s in (1, -1): plate([(-55, -34), (-61, -34), (-62, -160), (-56, -160)], 1.4, S, x=s * 7.9, bevel=.6, seg=3)
+    plate([(-22, -163.6), (-65, -163.6), (-65, -167), (-22, -167)], 18, S, bevel=1.2, seg=4); cartridge(-60, 2.4, -20, 6, 22.8, 5.74, 9.6, 'round', '', tilt=.05); cartridge(-60, -2.4, -27, 6, 22.8, 5.74, 9.6, 'round', '', tilt=.05)
+    finish('thompson_stick_mag', 2048, {}, {}, tags=['weapon', 'magazine'], notes='Twenty round magazine for the thompson. Same origin as its magazine node.', views=((-1, -1, .5),), px=(700, 800))
+ALL = dict(thompson_stick_mag=thompson_stick_mag, sawed_off=sawed_off, shotgun=shotgun, rifle=rifle, lever_rifle=lever_rifle, bar=bar, thompson=thompson)
 if __name__ == '__main__': run(ALL, sys.argv[1:])

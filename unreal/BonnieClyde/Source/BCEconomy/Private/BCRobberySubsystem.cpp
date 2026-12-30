@@ -18,6 +18,7 @@
 #include "Interfaces/BCHearingInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLegendInterface.h"
+#include "Interfaces/BCMindInterface.h"
 #include "Interfaces/BCMinigamesInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCRippleInterface.h"
@@ -1073,6 +1074,16 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 		{
 			Person.Fear = FMath::Clamp(Person.Fear + Dread, 0.f, 100.f);
 			Person.Courage = FMath::Min(1.f, Person.Courage + (Person.bArmed ? Fight : 0.f));
+		}
+	}
+	// Others were here a day or two ago. Nobody has slept well since.
+	const IBCMindInterface* Minds = Mode == EBCRobberyMode::HoldUp ? IBCMindInterface::Get(this) : nullptr;
+	const float Since = Minds ? Minds->GetHoursSinceRobbed(Place->Id) : -1.f;
+	if (Since >= 0.f && Since < 72.f)
+	{
+		for (FBCRobbedPerson& Person : R.People)
+		{
+			Person.Fear = FMath::Min(100.f, Person.Fear + 15.f);
 		}
 	}
 	Economy->Raise(BCEconomyTags::RobBegin, By, nullptr, By->GetActorLocation(), Place->Id, static_cast<float>(Mode));

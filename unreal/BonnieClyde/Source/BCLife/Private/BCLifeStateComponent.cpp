@@ -498,11 +498,11 @@ void UBCLifeStateComponent::RestorePlace(FName PlaceId)
 	}
 }
 
-void UBCLifeStateComponent::SetPriceFactor(FName PlaceId, float Factor)
+void UBCLifeStateComponent::SetPriceFactor(FName PlaceId, float Factor, FName Source)
 {
 	if (UBCLifeSubsystem* Life = GetServer())
 	{
-		Life->SetPriceFactor(PlaceId, Factor);
+		Life->SetPriceFactor(PlaceId, Factor, Source);
 	}
 }
 

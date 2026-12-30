@@ -629,7 +629,9 @@ void UBCPerceptionSubsystem::UpdateCars()
 	for (const FBCAIPlayer& Player : Players)
 	{
 		const double Speed = Player.Vehicle ? Player.Velocity.Size2D() : 0.0;
-		if (Speed < 400.0)
+		// People in a lane stand their ground until the bumper is close, and then make room at a walk.
+		const bool bCreeps = Speed < 400.0;
+		if (Speed < 60.0)
 		{
 			continue;
 		}
@@ -642,9 +644,9 @@ void UBCPerceptionSubsystem::UpdateCars()
 			const FVector To = Person->GetActorLocation() - Player.Position;
 			const double Along = FVector::DotProduct(To, Way);
 			const double Across = FVector::DotProduct(To, Side);
-			if (Along > 0.0 && Along < Speed * 1.1 + 200.0 && FMath::Abs(Across) < 190.0 && !Person->IsGang() && Person->GetBrain())
+			if (Along > 0.0 && Along < (bCreeps ? 420.0 : Speed * 1.1 + 200.0) && FMath::Abs(Across) < 190.0 && !Person->IsGang() && Person->GetBrain())
 			{
-				Person->GetBrain()->Dodge(Side * (Across >= 0.0 ? 1.0 : -1.0));
+				Person->GetBrain()->Dodge(Side * (Across >= 0.0 ? 1.0 : -1.0), bCreeps ? 130.f : 560.f);
 			}
 		}
 	}

@@ -372,6 +372,7 @@ void FBCEconomyContent::LoadItem(const FJsonObject& Row)
 		E.Heal = static_cast<float>(JNumber(*Effect, TEXT("heal")));
 		E.Tool = JName(*Effect, TEXT("tool"));
 		E.Gift = static_cast<float>(JNumber(*Effect, TEXT("gift")));
+		E.Spoils = static_cast<float>(JNumber(*Effect, TEXT("spoils")));
 		E.bMask = Def.Kind == EBCItemKind::Wear && JFlag(*Effect, TEXT("mask"));
 		E.Outfit = JName(*Effect, TEXT("outfit"));
 		E.Style = JName(*Effect, TEXT("style"));

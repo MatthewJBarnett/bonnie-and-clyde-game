@@ -17,6 +17,8 @@ struct FBCItemEffect
 	float Carry = 0.f;
 	/** Opinion points when given to somebody. */
 	float Gift = 0.f;
+	/** Days until it has gone off, 0 for never. */
+	float Spoils = 0.f;
 	bool bMask = false;
 	/** For a car nearby. */
 	float Fuel = 0.f;

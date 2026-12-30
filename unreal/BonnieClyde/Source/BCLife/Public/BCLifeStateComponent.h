@@ -73,7 +73,7 @@ public:
 	virtual void GuardPlace(FName PlaceId, float Hours) override;
 	virtual void BurnPlace(FName PlaceId, float Hours) override;
 	virtual void RestorePlace(FName PlaceId) override;
-	virtual void SetPriceFactor(FName PlaceId, float Factor) override;
+	virtual void SetPriceFactor(FName PlaceId, float Factor, FName Source) override;
 	virtual void RegisterSpot(FName PlaceId, FName Activity, const FTransform& Spot) override;
 	virtual void PublishStory(const FString& Headline, const FString& Body, FName PaperTown, int32 Importance) override;
 	virtual FString ExportSave() const override;

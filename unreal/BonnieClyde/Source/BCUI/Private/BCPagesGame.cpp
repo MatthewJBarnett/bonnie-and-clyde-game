@@ -10,6 +10,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCFilmInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCMinigamesInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
@@ -871,6 +872,7 @@ namespace
 			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
 			const IBCWalletInterface* Wallet = IBCWalletInterface::Get(UI()->GetLocalState());
 			const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(UI()->GetPlayWorld());
+			const IBCFilmInterface* Films = IBCFilmInterface::Get(UI()->GetPlayWorld());
 			const FBCCrewView* Friend = FindFriend();
 			const TWeakObjectPtr<APlayerState> To = Friend ? Friend->Player : nullptr;
 
@@ -889,6 +891,12 @@ namespace
 					if (Info.Name.IsEmpty())
 					{
 						Info.Name = FName::NameToDisplayString(Stack.Item.ToString(), false);
+					}
+					if (const FString Seen = Films && Films->IsFilm(Stack.Item) ? Films->Describe(Stack.Item) : FString(); !Seen.IsEmpty())
+					{
+						// Several photographs in one pocket: which is which. The whole of it stands beside the list.
+						Info.Name += TEXT(": ") + (Seen.Len() > 34 ? Seen.Left(32).TrimEnd() + TEXT("...") : Seen);
+						Info.Text = Seen;
 					}
 					const FName Id = Stack.Item;
 					if (Chosen.IsNone())

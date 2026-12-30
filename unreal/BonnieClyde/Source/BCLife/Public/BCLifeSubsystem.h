@@ -273,7 +273,7 @@ public:
 
 	// ---- Shared by the parts of this module
 	FBCWeatherSample WeatherAt(const FVector& Where) const;
-	void SetPriceFactor(FName PlaceId, float Factor);
+	void SetPriceFactor(FName PlaceId, float Factor, FName Source);
 	FString ExportSave() const;
 	bool ImportSave(const FString& Json);
 	const FBCLifeData& Data() const;
@@ -431,7 +431,8 @@ private:
 	TMap<FName, float> LastStory;
 	void TellStory(FName Kind, FName About, const FVector& Position, int32 Cents, int32 Importance);
 	/** What missions did to prices, by place. 1 is ordinary and not listed. */
-	TMap<FName, float> PriceFactors;
+	/** Place, then who set it. */
+	TMap<FName, TMap<FName, float>> PriceFactors;
 	/** Secrets whose money is gone, for everybody. */
 	TSet<FName> Emptied;
 	TSharedPtr<FBCLifeScenes> Scenes;

@@ -317,12 +317,16 @@ FString UBCLifeSubsystem::ExportSave() const
 	Root->SetArrayField(TEXT("tips"), Calls);
 
 	FValues Prices;
-	for (const TPair<FName, float>& Pair : PriceFactors)
+	for (const TPair<FName, TMap<FName, float>>& Pair : PriceFactors)
 	{
-		const TSharedRef<FJsonObject> Json = MakeShared<FJsonObject>();
-		Json->SetStringField(TEXT("id"), Pair.Key.ToString());
-		Json->SetNumberField(TEXT("f"), RoundShort(Pair.Value));
-		Prices.Add(MakeShared<FJsonValueObject>(Json));
+		for (const TPair<FName, float>& One : Pair.Value)
+		{
+			const TSharedRef<FJsonObject> Json = MakeShared<FJsonObject>();
+			Json->SetStringField(TEXT("id"), Pair.Key.ToString());
+			Json->SetStringField(TEXT("by"), One.Key.ToString());
+			Json->SetNumberField(TEXT("f"), RoundShort(One.Value));
+			Prices.Add(MakeShared<FJsonValueObject>(Json));
+		}
 	}
 	Root->SetArrayField(TEXT("prices"), Prices);
 
@@ -369,7 +373,8 @@ bool UBCLifeSubsystem::ImportSave(const FString& Text)
 			FString Id;
 			if (Value.IsValid() && Value->TryGetObject(Json) && (*Json)->TryGetStringField(TEXT("id"), Id))
 			{
-				PriceFactors.Add(FName(*Id), FMath::Clamp(ReadJsonFloat(**Json, TEXT("f"), 1.f), 0.25f, 3.f));
+				FString By;
+				PriceFactors.FindOrAdd(FName(*Id)).Add((*Json)->TryGetStringField(TEXT("by"), By) ? FName(*By) : FName(TEXT("mission")), FMath::Clamp(ReadJsonFloat(**Json, TEXT("f"), 1.f), 0.25f, 3.f));
 				Places.FindOrAdd(FName(*Id));
 			}
 		}

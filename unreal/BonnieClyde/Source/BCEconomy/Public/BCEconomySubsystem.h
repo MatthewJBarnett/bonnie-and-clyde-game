@@ -222,6 +222,12 @@ private:
 	/** The hideout they are on the way to, and the world time at which they are there. */
 	FName RaidPlace;
 	double RaidAt = 0.0;
+	/** A raid met somebody at home. As soon as they have gone the house is searched, unless they hold it. */
+	FName SearchPlace;
+	double SearchAt = 0.0;
+	double SearchUntil = 0.0;
+	void FollowRaid();
+	void SpoilFood();
 	/** Whoever went out by the back, and until when nobody has seen it. */
 	TArray<TWeakObjectPtr<const APlayerState>> OutBack;
 	double OutBackUntil = 0.0;

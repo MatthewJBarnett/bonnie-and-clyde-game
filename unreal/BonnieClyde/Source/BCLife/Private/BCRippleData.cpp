@@ -136,12 +136,6 @@ void FBCRippleData::Load(UBCDataSubsystem& Files)
 				*Slot = Number;
 			}
 		}
-		TArray<FString> Held;
-		ListIn(*Json, TEXT("priceHeld"), Held);
-		for (const FString& Word : Held)
-		{
-			PriceHeld.Add(FName(*Word));
-		}
 	}
 
 	// Districts and places first: everything else points at them.

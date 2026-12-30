@@ -18,6 +18,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCHearingInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCMindInterface.h"
@@ -379,6 +380,11 @@ bool UBCLifeSubsystem::Talk(APawn* Body, APawn* By)
 	{
 		// A face behind a cloth has not come to talk.
 		SayAloud(*Resident, Line(*Resident, TEXT("cold")));
+		return true;
+	}
+	if (const IBCHearingInterface* Ears = IBCHearingInterface::Get(this); Ears && !Ears->CanHear(Body))
+	{
+		SayAloud(*Resident, TEXT("WHAT? SPEAK UP! MY EARS ARE RINGING!"));
 		return true;
 	}
 	const bool bFirst = !Resident->Met.Contains(Player->CastId);

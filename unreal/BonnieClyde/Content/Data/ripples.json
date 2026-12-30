@@ -2306,18 +2306,7 @@
   "robAfter": 36,
   "darkMost": 0.5,
   "darkHours": 12,
-  "priceCap": 125,
-  "priceHeld": [
-   "boise_store",
-   "west_dallas_store",
-   "drive_diner",
-   "platte_store",
-   "grapevine_store",
-   "joplin_saloon",
-   "ozark_still",
-   "dallas_pawn",
-   "dallas_barber"
-  ]
+  "priceCap": 125
  },
  {
   "id": "voice:blood",

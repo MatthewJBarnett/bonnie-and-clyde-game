@@ -210,12 +210,23 @@ int32 UBCEconomySubsystem::FindBuyer(const FBCTrade& Trade, FName Item) const
 
 int64 UBCEconomySubsystem::GetCashLeft(FName Place, const FBCTrade& Trade, int32 Line) const
 {
-	if (!Trade.Buys.IsValidIndex(Line) || Trade.Buys[Line].Cash <= 0)
+	if (!Trade.Buys.IsValidIndex(Line))
+	{
+		return -1;
+	}
+	int64 Cash = Trade.Buys[Line].Cash;
+	// Where people have learned to keep little money about, the keeper has ten dollars and no more.
+	const IBCRippleInterface* Ripples = IBCRippleInterface::Get(this);
+	if (Ripples && Ripples->GetTakeFactor(Place) < 0.55f)
+	{
+		Cash = Cash > 0 ? FMath::Min<int64>(Cash, 1000) : 1000;
+	}
+	if (Cash <= 0)
 	{
 		return -1;
 	}
 	const FShelfState* Shelf = Shelves.Find(Place);
-	return FMath::Max<int64>(0, Trade.Buys[Line].Cash - (Shelf && Shelf->Day == GetToday() ? Shelf->Spent.FindRef(Line) : 0));
+	return FMath::Max<int64>(0, Cash - (Shelf && Shelf->Day == GetToday() ? Shelf->Spent.FindRef(Line) : 0));
 }
 
 void UBCEconomySubsystem::GoodsRows(const FBCPlace& Place, const FBCTrade& Trade, const UBCWalletComponent& Wallet, const APawn* By, TArray<FBCCounterRow>& Out) const

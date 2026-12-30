@@ -885,9 +885,9 @@ bool UBCRippleSubsystem::Do(const FBCRippleOrder& Order)
 		for (const int32 Index : Book.Areas[Order.Index].Needs[static_cast<int32>(EBCRippleNeed::Food)])
 		{
 			// One counter where a hungry district can afford to eat.
-			if (Book.Places[Index].Area == Order.Index && !Data->IsPriceHeld(Book.Places[Index].Id))
+			if (Book.Places[Index].Area == Order.Index)
 			{
-				Life->SetPriceFactor(Book.Places[Index].Id, Order.Value > 0 ? 0.85f : 1.f);
+				Life->SetPriceFactor(Book.Places[Index].Id, Order.Value > 0 ? 0.85f : 1.f, TEXT("relief"));
 				break;
 			}
 		}

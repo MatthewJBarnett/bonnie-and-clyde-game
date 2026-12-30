@@ -164,7 +164,7 @@ void UBCBrainComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 	}
 	if (Now() < DodgeUntil && !Person->GetRide() && !Person->GetHeldBy())
 	{
-		SetSpeed(560.f);
+		SetSpeed(DodgeSpeed);
 		Person->AddMovementInput(DodgeDirection, 1.f);
 	}
 	else if (Effective() == EBCAIBehavior::Stroll)
@@ -748,6 +748,12 @@ void UBCBrainComponent::OnTalkedTo(APawn* By)
 	TalkPartner = By;
 	TalkUntil = Now() + 7.f;
 	++Talks;
+	if (const IBCHearingInterface* Ears = IBCHearingInterface::Get(this); Ears && !Ears->CanHear(Person.Get()))
+	{
+		static const TCHAR* const Loud[] = { TEXT("WHAT?"), TEXT("SPEAK UP! MY EARS ARE RINGING!"), TEXT("I CAN SEE YOUR MOUTH GOING!") };
+		Person->Say(FString(Loud[Talks % 3]));
+		return;
+	}
 	if (IBCLifeInterface* Life = IBCLifeInterface::Get(this))
 	{
 		// Named residents know the player and have their own things to say.
@@ -1199,11 +1205,12 @@ void UBCBrainComponent::OrderQuiet(APawn* By)
 	CowerUntil = Now() + 45.f;
 }
 
-void UBCBrainComponent::Dodge(const FVector& Direction)
+void UBCBrainComponent::Dodge(const FVector& Direction, float Speed)
 {
 	if (Now() > DodgeUntil + 1.5f && Person.IsValid() && !Person->GetRide() && !Person->GetHeldBy())
 	{
 		DodgeDirection = Direction.GetSafeNormal2D();
+		DodgeSpeed = Speed;
 		DodgeUntil = Now() + 0.65f;
 		Say(TEXT("nearmiss"), 0.6f);
 	}

@@ -10,6 +10,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "Interfaces/BCLegendInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 
@@ -445,6 +446,12 @@ bool UBCWalletComponent::GetUIShop(const APlayerController* Player, FBCUIShop& O
 	Out.Greeting = Counter.Speaker.IsEmpty() ? Counter.Line : FString::Printf(TEXT("%s: \"%s\""), *Counter.Speaker, *Counter.Line);
 	const ABCPlayerState* Me = GetPlayer();
 	Out.Footer = Me ? FString::Printf(TEXT("In your pockets: %s"), *BCEconomyTables::Money(Me->Money)) : FString();
+	const IBCLegendInterface* Legend = IBCLegendInterface::Get(this);
+	if (const FString Card = Legend ? Legend->GetSignText(static_cast<int32>(GetTypeHash(Counter.Title) & 0xFFFF)) : FString(); !Card.IsEmpty())
+	{
+		// What the shop thinks of the gang, on a card.
+		Out.Footer += FString::Printf(TEXT("      A card in the window: %s"), *Card);
+	}
 	Out.Revision = Revision;
 	TArray<FName> Names;
 	for (const FBCCounterRow& Row : Counter.Rows)

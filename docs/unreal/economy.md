@@ -48,7 +48,7 @@ Robberies are published at most five times a second and only while something cha
 - **Upgrades**: twelve now. Curtains lower the chance of a raid; the second way out hides whoever is inside for 12 s when the cars arrive; the telephone tells what was read out about you on the wireless, for a nickel; the piano heals the room a little, once a day.
 
 ## Not done here
-Mob visits, credit at Nell's and spoiling food are in the data and not in the code. **A running robbery is saved and goes on after loading**: drawers, sacks, safe, alarm, the time until the law comes, crew and shares. The people in the building are found again, and the crew has a minute to be there before the place counts as left. A burning fuse is not saved. The chosen plan and a paid bribe are saved too; roles and shares of the plan are agreed anew.
+Mob visits and credit at Nell's are in the data and not in the code. Food goes off: every morning one in `spoils` of each kind in the pockets is thrown away. After a raid with somebody at home the house is searched once they have gone. **A running robbery is saved and goes on after loading**: drawers, sacks, safe, alarm, the time until the law comes, crew and shares. The people in the building are found again, and the crew has a minute to be there before the place counts as left. A burning fuse is not saved. The chosen plan and a paid bribe are saved too; roles and shares of the plan are agreed anew.
 
 ## Check when compiling
 - `FJsonObjectConverter::UStructToJsonObject` and `JsonObjectToUStruct` with check and skip flags 0.

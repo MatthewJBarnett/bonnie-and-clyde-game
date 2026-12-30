@@ -3,6 +3,7 @@
 #include "GameFramework/Actor.h"
 #include "BCVehicleEffects.generated.h"
 
+class UBCModelAsset;
 class UBCVehicleEffectsAsset;
 class UInstancedStaticMeshComponent;
 
@@ -28,6 +29,8 @@ public:
 	void Explosion(const FVector& Location, float Scale);
 
 	const UBCVehicleEffectsAsset* GetAsset() const { return Asset; }
+	/** The bullet holes as meshes, one part each. Null until they have been imported. */
+	const UBCModelAsset* GetHoleArt() const { return HoleArt; }
 
 private:
 	struct FParticle
@@ -61,6 +64,7 @@ private:
 	void TickBits(float DeltaSeconds);
 
 	UPROPERTY(Transient) TObjectPtr<UBCVehicleEffectsAsset> Asset;
+	UPROPERTY(Transient) TObjectPtr<UBCModelAsset> HoleArt;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> SmokeMesh;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> FlameMesh;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> BitsMesh;

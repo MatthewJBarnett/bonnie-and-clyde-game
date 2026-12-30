@@ -35,6 +35,8 @@ struct BCEDITOR_API FBCGlbOptions
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BC") EBCMissingCollision MissingCollision = EBCMissingCollision::Box;
 	/** With moving parts: also makes SM_<Model> out of all of them, and calls the body SM_<Model>_body. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BC") bool bWhole = false;
+	/** A box of single pieces (bullet holes, broken parts): each mesh becomes a part under its own name, and none of them is called the body. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BC") bool bSeparate = false;
 	/** Leaves and grass: Nanite keeps their area when it simplifies them. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BC") bool bFoliage = false;
 	/** Copied into the model asset. */

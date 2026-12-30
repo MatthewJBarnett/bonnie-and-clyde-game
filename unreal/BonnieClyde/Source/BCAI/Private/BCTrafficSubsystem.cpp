@@ -1711,8 +1711,10 @@ void UBCTrafficSubsystem::UpdateVisuals(float DeltaTime)
 			Visual->Reuse();
 			Visuals.Add(View.Key, Visual);
 		}
+		const double DistanceToEye = FVector::Dist(View.Transform.GetLocation(), Eye);
 		Visual->Dress(View, *Asset);
-		Visual->Move(View, DeltaTime, FVector::Dist(View.Transform.GetLocation(), Eye), bFirst);
+		Visual->SetDetail(*Asset, DistanceToEye);
+		Visual->Move(View, DeltaTime, DistanceToEye, bFirst);
 	}
 	for (auto It = Visuals.CreateIterator(); It; ++It)
 	{

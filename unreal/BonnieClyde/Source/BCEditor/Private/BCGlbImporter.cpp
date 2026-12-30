@@ -591,7 +591,7 @@ namespace BCGlb
 			{
 				MeshCount += Node.Mesh != INDEX_NONE && !Node.bCollision && !Node.bSkipped ? 1 : 0;
 			}
-			bOnlyMoving = MeshCount > MaxSeparateParts;
+			bOnlyMoving = MeshCount > MaxSeparateParts && !Options.bSeparate;
 			if (bOnlyMoving)
 			{
 				Messages.Add(FString::Printf(TEXT("%s: %d separate meshes; everything that does not move was joined"), *Options.Model, MeshCount));
@@ -618,7 +618,7 @@ namespace BCGlb
 			{
 				return false;
 			}
-			AddPart(Body, INDEX_NONE, TEXT("body"));
+			AddPart(Body, INDEX_NONE, Options.bSeparate ? StripCopyNumber(Nodes[Body].Name) : FString(TEXT("body")));
 			for (const int32 Root : Roots)
 			{
 				Visit(Root, INDEX_NONE, 0);
@@ -732,7 +732,7 @@ namespace BCGlb
 				ReadNodeMesh(Nodes[NodeIndex], Part.Frame, Solid, Transparent);
 			}
 
-			const bool bPlainName = Index == 0 && !(Options.bWhole && Parts.Num() > 1);
+			const bool bPlainName = Index == 0 && !Options.bSeparate && !(Options.bWhole && Parts.Num() > 1);
 			const FString Base = TEXT("SM_") + Options.Model + (bPlainName ? FString() : TEXT("_") + Part.Name.ToString());
 			FBCModelPart& Out = Model.Parts.AddDefaulted_GetRef();
 			Out.Name = Part.Name;

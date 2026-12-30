@@ -133,6 +133,47 @@ void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& A
 	Lamps->SetRelativeRotation(FRotator(-5.0, 0.0, 0.0));
 
 	bDriven = !bParked && !bStandIn;
+	FarLevel = 0;
+}
+
+void ABCTrafficVisual::SetDetail(const UBCPopulationAsset& Asset, double DistanceToEye)
+{
+	if (!Asset.Vehicles.IsValidIndex(Model) || bStandIn || Pieces.Num() > 0)
+	{
+		return;
+	}
+	const FBCTrafficModel& Shape = Asset.Vehicles[Model];
+	// The third one shows cracks when seen closer than 250 m. A tenth of slack against flicker.
+	constexpr double From[] = { 8000.0, 16000.0, 30000.0 };
+	int32 Want = 0;
+	for (int32 Level = 0; Level < 3; ++Level)
+	{
+		Want = DistanceToEye > From[Level] * (FarLevel > Level ? 0.9 : 1.0) ? Level + 1 : Want;
+	}
+	while (Want > 0 && !(Shape.FarBodies.IsValidIndex(Want - 1) && Shape.FarBodies[Want - 1]))
+	{
+		--Want;
+	}
+	if (Want == FarLevel)
+	{
+		return;
+	}
+	UStaticMesh* Near = Shape.Body.Get();
+	UStaticMesh* NearWheel = Shape.Wheel.Get();
+	if (Want == 0 && !Near)
+	{
+		return;
+	}
+	FarLevel = Want;
+	Body->SetStaticMesh(Want == 0 ? Near : Shape.FarBodies[Want - 1].Get());
+	UStaticMesh* WheelMesh = Want > 0 && Shape.FarWheels.IsValidIndex(Want - 1) && Shape.FarWheels[Want - 1] ? Shape.FarWheels[Want - 1].Get() : NearWheel;
+	for (int32 Index = 0; Index < Wheels.Num(); ++Index)
+	{
+		if (WheelMesh && Shape.Wheels.IsValidIndex(Index))
+		{
+			Wheels[Index]->SetStaticMesh(WheelMesh);
+		}
+	}
 }
 
 bool ABCTrafficVisual::Fits(const FBCCarView& View) const
@@ -183,6 +224,7 @@ void ABCTrafficVisual::Colour(UStaticMeshComponent& Mesh, FColor Lacquer, float 
 	Mesh.SetCustomPrimitiveDataFloat(2, Dirt * 0.25f);	// age
 	Mesh.SetCustomPrimitiveDataVector3(4, FVector(Linear.R, Linear.G, Linear.B));
 	Mesh.SetCustomPrimitiveDataFloat(7, 1.f);
+	Mesh.SetCustomPrimitiveDataFloat(34, 1.f);	// white dust, as on a dry road
 }
 
 void ABCTrafficVisual::SetLampGlow(float Glow)

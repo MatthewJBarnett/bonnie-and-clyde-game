@@ -465,12 +465,15 @@ def gltf_values(area, glb, gltf, pbr, master, scalars, vectors, switches, textur
 
 def car_values(area, row, folder, scalars, vectors, textures, largest):
     row = row or {}
-    if row.get('mask'):
-        f = os.path.join(area.root, row['mask'])
+    # The table of the cars writes "paint_mask", with the folder in front.
+    mask = row.get('mask') or re.sub(r'^SourceArt/', '', str(row.get('paint_mask') or ''))
+    if mask:
+        f = os.path.join(area.root, mask)
         if os.path.exists(f):
             textures['Mask'] = texture(usable_image(f), folder + '/Textures', os.path.splitext(os.path.basename(f))[0], 'masks', False, largest, texture_group(area.name, 'masks'))
-    if row.get('paint_color') is not None:
-        vectors['TextureMean'] = linear(row['paint_color'])
+    if row.get('paint_color', row.get('default_paint')) is not None:
+        colour = row.get('paint_color', row.get('default_paint'))
+        vectors['TextureMean'] = linear(colour.lstrip('#') if isinstance(colour, str) else colour)
     elif 'BaseColor' in textures:
         c = unreal.BCEditorLibrary.get_average_color(textures['BaseColor'])
         vectors['TextureMean'] = (max(c.r, .01), max(c.g, .01), max(c.b, .01))
@@ -600,7 +603,7 @@ def import_model(area, row, file):
     collision = 'NONE' if small or row.get('collision') in ('none', []) else COLLISION.get(area.name, 'BOX')
     nodes = [n.get('name') for n in glb.list('nodes')]
     values = dict(folder=area.assets, model=name, root_node=row['node'] if row.get('node') in nodes and row['node'] != name else '', transparent_materials=[unreal.Name(t) for t in transparent],
-                  missing_collision=getattr(unreal.BCMissingCollision, collision), foliage=area.name == 'nature' or loose(area.name, row), whole=area.name not in ('vehicles', 'rail', 'buildings'), tags=[unreal.Name(t) for t in tags], notes=str(row.get('notes', '')))
+                  missing_collision=getattr(unreal.BCMissingCollision, collision), foliage=area.name == 'nature' or loose(area.name, row), whole=area.name not in ('vehicles', 'rail', 'buildings'), separate=area.name == 'vehicles' and 'damage' in tags and not name.endswith('_burnt'), tags=[unreal.Name(t) for t in tags], notes=str(row.get('notes', '')))
     for k, v in values.items():
         options.set_editor_property(k, v)
     result = unreal.BCGlbImporter.import_model(file, options, {unreal.Name(k): v for k, v in slots.items()})
@@ -702,7 +705,7 @@ def areas(root):
 
 
 # Raised when the numbers this file gives to one area change, so that only that area is imported again.
-REVISION = dict(vehicles=1)
+REVISION = dict(vehicles=2)
 
 
 def loose(area, row):

@@ -1,5 +1,7 @@
 #include "BCVehicleEffects.h"
 
+#include "BCModelAsset.h"
+
 #include "BCVehicleEffectsAsset.h"
 #include "BCVehicleTypes.h"
 #include "Camera/PlayerCameraManager.h"
@@ -65,6 +67,11 @@ UInstancedStaticMeshComponent* ABCVehicleEffects::MakeComponent(const TCHAR* Nam
 void ABCVehicleEffects::BeginPlay()
 {
 	Super::BeginPlay();
+	const FSoftObjectPath HolePath = UBCModelAsset::MakePath(TEXT("vehicles"), TEXT("bullet_holes"));
+	if (FPackageName::DoesPackageExist(HolePath.GetLongPackageName()))
+	{
+		HoleArt = Cast<UBCModelAsset>(HolePath.TryLoad());
+	}
 	const FString Package = UBCVehicleSettings::Get().AssetFolder / TEXT("DA_VehicleEffects");
 	if (FPackageName::DoesPackageExist(Package))
 	{

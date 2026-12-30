@@ -65,6 +65,9 @@ struct FBCTrafficModel
 	/** Used in parts when there is no merged body. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TSoftObjectPtr<UBCModelAsset> Parts;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TSoftObjectPtr<UStaticMesh> Wheel;
+	/** Lighter ones for 80, 160 and 300 m, from <car>_far1 to _far3. Empty: the near one everywhere. Loaded with this asset, so that nothing hitches. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TArray<TObjectPtr<UStaticMesh>> FarBodies;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TArray<TObjectPtr<UStaticMesh>> FarWheels;
 	/** Wheel centres from the vehicle's origin on the ground: front left, front right, rear left, rear right. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TArray<FVector> Wheels;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") float WheelRadius = 36.f;

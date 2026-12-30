@@ -29,6 +29,8 @@ public:
 	void Reuse();
 	/** Same shape: only the paint and the driver are new. */
 	bool Fits(const FBCCarView& View) const;
+	/** Chooses the mesh for this distance. */
+	void SetDetail(const UBCPopulationAsset& Asset, double DistanceToEye);
 
 private:
 	UPROPERTY() TObjectPtr<UBoxComponent> Solid;
@@ -50,6 +52,8 @@ private:
 	float LampGlow = -1.f;
 	int32 Paint = INDEX_NONE;
 	bool bStandIn = false;
+	/** 0 near, 1 to 3 the lighter meshes. */
+	int32 FarLevel = 0;
 	bool bParked = false;
 	/** Shown now; dressed for this paint; there is one at all. */
 	bool bDriver = false;

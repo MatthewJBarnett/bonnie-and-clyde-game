@@ -357,7 +357,7 @@ def merged_body(model, asset, parts, where):
     path = '%s/Traffic/SM_Traffic_%s' % (ROOT, model)
     source_time = LIB.get_metadata_tag(asset, 'BCTrafficSource')
     ready = load(path)
-    signature = '%d parts, %s' % (len(parts), prop(asset, 'notes') or '')
+    signature = '%s, %d parts, %s' % (asset.get_name(), len(parts), prop(asset, 'notes') or '')
     if ready and source_time == signature:
         return ready
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -366,7 +366,7 @@ def merged_body(model, asset, parts, where):
     try:
         for part in parts:
             name, mesh = str(prop(part, 'name')), prop(part, 'mesh')
-            if not mesh or name.startswith('wheel_'):
+            if not mesh or name.startswith('wheel_') or name == 'engine':  # nobody opens the hood of a passing car
                 continue
             here = where[name]
             actor = actors.spawn_actor_from_class(unreal.StaticMeshActor, here.translation, here.rotation.rotator())
@@ -405,7 +405,8 @@ def build_vehicles():
         half = SIZES[model]
         set_props(entry, id=model, pace=pace, top_speed=float(top), share=unreal.Vector(city, town, country), half_size=unreal.Vector(*half), base=unreal.Vector(*BASES.get(model, (0, 0, 0))),
                   paints=[unreal.Color(r=paint >> 16 & 255, g=paint >> 8 & 255, b=paint & 255, a=255) for paint in paints])
-        asset = load('%s/DA_%s' % (CARS, model))
+        # The lighter car of the game, when somebody has made one (assets-src/vehicles/lods.py).
+        asset = load('%s/DA_%s_lite' % (CARS, model)) or load('%s/DA_%s' % (CARS, model))
         parts = list(prop(asset, 'parts') or []) if asset else []
         if not parts:
             missing.append(model)
@@ -420,6 +421,10 @@ def build_vehicles():
         wheel = next((prop(part, 'mesh') for part in parts if str(prop(part, 'name')) == WHEELS[0]), None)
         body = merged_body(model, asset, parts, where)
         set_props(entry, body=body, parts=asset, wheel=wheel, wheels=wheels)
+        far = [load('%s/DA_%s_far%d' % (CARS, model, level)) for level in (1, 2, 3)]
+        if any(far):
+            mesh_of = lambda model_asset, name: next((prop(part, 'mesh') for part in prop(model_asset, 'parts') or [] if str(prop(part, 'name')) == name), None) if model_asset else None
+            set_props(entry, far_bodies=[mesh_of(one, 'body') for one in far], far_wheels=[mesh_of(one, WHEELS[0]) for one in far])
         if wheel:
             set_props(entry, wheel_radius=float(wheel.get_bounds().box_extent.z))
         for socket in prop(asset, 'sockets') or []:

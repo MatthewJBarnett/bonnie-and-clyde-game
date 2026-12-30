@@ -231,7 +231,10 @@ private:
 	float TakeBullet(const FBCDamageInfo& Info);
 	void Hurt(float Points, AActor* By, bool bCanKill);
 	void AddDent(const FVector& Local, float Depth, float Radius);
-	void AddHole(const FVector& World, const FVector& WorldNormal, EBCPart Part, float Size);
+	/** Dents, holes and lamps as text for a saved game, and back. */
+	FString PackMarks() const;
+	void UnpackMarks(const FString& Text);
+	void AddHole(const FVector& World, const FVector& WorldNormal, EBCPart Part, float Size, EBCHoleKind Kind = EBCHoleKind::Entry, const FVector& Along = FVector::ZeroVector);
 	void BreakGlass(int32 Pane, bool bGone, bool bShot = false);
 	void BreakLampsNear(const FVector& Local, float Radius);
 	void DropPart(EBCPart Part);

@@ -23,7 +23,10 @@ enum class EBCPart : uint8
 namespace BCVehicles
 {
 	constexpr int32 MaxSeats = 12;
-	constexpr int32 MaxHoles = 48;
+	/** The car of 23 May 1934 had more than a hundred. */
+	constexpr int32 MaxHoles = 128;
+	/** So many of the newest go into a saved game. */
+	constexpr int32 SavedHoles = 64;
 	constexpr int32 MaxDents = 6;
 	constexpr int32 NumParts = static_cast<int32>(EBCPart::Count);
 
@@ -282,6 +285,9 @@ struct FBCSeatState
 	UPROPERTY() float Since = 0.f;
 };
 
+/** What a bullet hole looks like. Three bits. */
+enum class EBCHoleKind : uint8 { Entry, Pellet, Graze, Exit, Wood, Tyre, Glass };
+
 /** Eighths of a centimetre in the space of the part. */
 USTRUCT()
 struct FBCBulletHole
@@ -295,9 +301,16 @@ struct FBCBulletHole
 	UPROPERTY() int8 NX = 0;
 	UPROPERTY() int8 NY = 0;
 	UPROPERTY() int8 NZ = 100;
+	/** EBCPart in the lower five bits, EBCHoleKind in the upper three. */
 	UPROPERTY() uint8 Part = 0;
 	/** Tenths of a centimetre across. */
 	UPROPERTY() uint8 Size = 40;
+	/** Turned about the normal, 256 steps to a circle. A graze lies along its shot. */
+	UPROPERTY() uint8 Turn = 0;
+
+	int32 GetPart() const { return Part & 31; }
+	EBCHoleKind GetKind() const { return static_cast<EBCHoleKind>(Part >> 5); }
+	void Set(EBCPart InPart, EBCHoleKind Kind) { Part = static_cast<uint8>((static_cast<uint8>(InPart) & 31) | (static_cast<uint8>(Kind) << 5)); }
 };
 
 /** Vehicle space, centimetres. */

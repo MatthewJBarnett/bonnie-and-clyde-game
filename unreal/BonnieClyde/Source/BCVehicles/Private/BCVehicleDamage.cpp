@@ -287,7 +287,7 @@ void ABCVehicle::BurstTyreNear(const FVector& Point)
 	PopTyre(NearestWheel(GetActorTransform().InverseTransformPosition(Point), 400.f), nullptr);
 }
 
-void ABCVehicle::AddHole(const FVector& World, const FVector& WorldNormal, EBCPart Part, float Size)
+void ABCVehicle::AddHole(const FVector& World, const FVector& WorldNormal, EBCPart Part, float Size, EBCHoleKind Kind, const FVector& Along)
 {
 	const FTransform Space = Visuals->GetPartTransform(Part);
 	const FVector Local = Space.InverseTransformPosition(World);
@@ -299,7 +299,15 @@ void ABCVehicle::AddHole(const FVector& World, const FVector& WorldNormal, EBCPa
 	Hole.NX = static_cast<int8>(Normal.X);
 	Hole.NY = static_cast<int8>(Normal.Y);
 	Hole.NZ = static_cast<int8>(Normal.Z);
-	Hole.Part = static_cast<uint8>(Part);
+	Hole.Set(Part, BCVehicles::IsGlass(Part) ? EBCHoleKind::Glass : GetSpec().bHorse && Kind != EBCHoleKind::Tyre ? EBCHoleKind::Wood : Kind);
+	Hole.Turn = static_cast<uint8>((Hole.X * 7 + Hole.Y * 13 + Hole.Z * 29) & 255);
+	if (!Along.IsNearlyZero())
+	{
+		// The long side of a graze is the Y axis of its mesh.
+		const FQuat Flat = FRotationMatrix::MakeFromZ(Normal).ToQuat();
+		const FVector Way = Flat.UnrotateVector(Space.InverseTransformVectorNoScale(Along));
+		Hole.Turn = static_cast<uint8>(FMath::RoundToInt32(FMath::Atan2(-Way.X, Way.Y) / UE_TWO_PI * 256.0) & 255);
+	}
 	Hole.Size = static_cast<uint8>(FMath::Clamp(Size * 10.f, 8.f, 250.f));
 	if (Holes.Num() < BCVehicles::MaxHoles)
 	{
@@ -582,6 +590,11 @@ float ABCVehicle::TakeBullet(const FBCDamageInfo& Info)
 	}
 	if (Wheel != INDEX_NONE)
 	{
+		const EBCPart Tyre = static_cast<EBCPart>(static_cast<int32>(EBCPart::WheelFL) + (Spec.bBike && Wheel == 1 ? 2 : Wheel));
+		if (Visuals->HasPart(Tyre) && !Spec.bHorse)
+		{
+			AddHole(World, Info.Normal, Tyre, 1.9f, EBCHoleKind::Tyre);
+		}
 		if (FMath::FRand() < (Info.Kind == EBCDamageKind::Pellet ? 0.35f : 0.8f))
 		{
 			PopTyre(Wheel, Info.Instigator);
@@ -603,7 +616,10 @@ float ABCVehicle::TakeBullet(const FBCDamageInfo& Info)
 	}
 	else
 	{
-		AddHole(World, Info.Normal, Visuals->HasPart(Part) ? Part : EBCPart::Body, bHeavy ? 2.6f : 1.9f);
+		const bool bPellet = Info.Kind == EBCDamageKind::Pellet;
+		// Flatter than twenty degrees it only ploughs a furrow.
+		const bool bGraze = !bPellet && FMath::Abs(FVector::DotProduct(Direction, Info.Normal.GetSafeNormal())) < 0.34;
+		AddHole(World, Info.Normal, Visuals->HasPart(Part) ? Part : EBCPart::Body, bPellet ? 0.9f : bHeavy ? 2.6f : 1.9f, bPellet ? EBCHoleKind::Pellet : bGraze ? EBCHoleKind::Graze : EBCHoleKind::Entry, bGraze ? Direction : FVector::ZeroVector);
 		BreakLampsNear(Local, 15.f);
 		const bool bEngineBay = Local.X > Spec.Engine3D.X - 45.0 && !Spec.bBike;
 		if (Spec.bHorse)
@@ -628,6 +644,7 @@ float ABCVehicle::TakeBullet(const FBCDamageInfo& Info)
 		}
 	}
 
+	bool bStopped = false;
 	// Rifle rounds go through sheet steel and find whoever sits behind it. Armour plate stops them.
 	if (Spec.Armor <= 1.f)
 	{
@@ -656,8 +673,19 @@ float ABCVehicle::TakeBullet(const FBCDamageInfo& Info)
 				Through.Normal = -Direction;
 				Through.Component = nullptr;
 				Combat->DealDamage(Pawn, Through);
+				bStopped = true;
 				break;
 			}
+		}
+	}
+	// What nobody has stopped leaves on the far side: rifles and automatic weapons, not a pistol at the end of its strength.
+	if (!bStopped && Spec.Armor <= 1.f && Info.Kind == EBCDamageKind::Bullet && Info.Amount > 24.f && !Spec.bBike && FMath::FRand() < 0.75f)
+	{
+		FHitResult Exit;
+		EBCPart Far = EBCPart::Body;
+		if (Visuals->TraceBack(World + Direction * 700.0, World + Direction * 25.0, Exit, Far) && !BCVehicles::IsGlass(Far) && !BCVehicles::IsWheel(Far))
+		{
+			AddHole(Exit.ImpactPoint, Exit.ImpactNormal, Far == EBCPart::Other ? EBCPart::Body : Far, bHeavy ? 2.6f : 1.9f, EBCHoleKind::Exit);
 		}
 	}
 	Hurt(Info.Amount * 0.15f / Spec.Armor, Info.Instigator, false);

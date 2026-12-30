@@ -12,6 +12,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCEnvironmentInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
+#include "Misc/Base64.h"
 #include "Net/UnrealNetwork.h"
 
 namespace
@@ -199,6 +200,7 @@ void ABCVehicle::InitFromRecord(const FBCVehicleRecord& Record)
 	Condition.Glass = static_cast<uint8>(Record.Glass);
 	Condition.Missing = static_cast<uint32>(Record.MissingParts);
 	Condition.Flags = 0;
+	UnpackMarks(Record.Marks);
 	SetFlag(BCVehicleFlag::Keys, Record.bKeys);
 	SetFlag(BCVehicleFlag::Locked, Record.bLocked);
 	SetFlag(BCVehicleFlag::Stolen, Record.bStolen);
@@ -228,6 +230,93 @@ void ABCVehicle::WriteRecord(FBCVehicleRecord& Out) const
 	Out.bLocked = Condition.Has(BCVehicleFlag::Locked);
 	Out.bKeys = Condition.Has(BCVehicleFlag::Keys) || Condition.Has(BCVehicleFlag::HotWired);
 	Out.bStolen = Condition.Has(BCVehicleFlag::Stolen);
+	Out.Marks = PackMarks();
+}
+
+FString ABCVehicle::PackMarks() const
+{
+	if (Holes.IsEmpty() && Dents.IsEmpty() && Condition.LampsOut == 0)
+	{
+		return FString();
+	}
+	TArray<uint8> Bytes;
+	const auto Short = [&Bytes](int16 Value)
+	{
+		Bytes.Add(static_cast<uint8>(static_cast<uint16>(Value) & 0xFF));
+		Bytes.Add(static_cast<uint8>(static_cast<uint16>(Value) >> 8));
+	};
+	const int32 Kept = FMath::Min(Holes.Num(), BCVehicles::SavedHoles);
+	Bytes.Add(1);
+	Bytes.Add(Condition.LampsOut);
+	Bytes.Add(static_cast<uint8>(Dents.Num()));
+	Bytes.Add(static_cast<uint8>(Kept));
+	for (const FBCDent& Dent : Dents)
+	{
+		Short(Dent.X);
+		Short(Dent.Y);
+		Short(Dent.Z);
+		Bytes.Add(Dent.Depth);
+		Bytes.Add(Dent.Radius);
+	}
+	// The newest. A full list is a ring, and the oldest entry is the next to be written over.
+	const int32 Oldest = Holes.Num() >= BCVehicles::MaxHoles ? NextHole : 0;
+	for (int32 i = Holes.Num() - Kept; i < Holes.Num(); ++i)
+	{
+		const FBCBulletHole& Hole = Holes[(Oldest + i) % Holes.Num()];
+		Short(Hole.X);
+		Short(Hole.Y);
+		Short(Hole.Z);
+		for (const uint8 Byte : { static_cast<uint8>(Hole.NX), static_cast<uint8>(Hole.NY), static_cast<uint8>(Hole.NZ), Hole.Part, Hole.Size, Hole.Turn })
+		{
+			Bytes.Add(Byte);
+		}
+	}
+	return FBase64::Encode(Bytes);
+}
+
+void ABCVehicle::UnpackMarks(const FString& Text)
+{
+	Holes.Reset();
+	Dents.Reset();
+	NextHole = NextDent = 0;
+	Condition.LampsOut = 0;
+	TArray<uint8> Bytes;
+	const bool bRead = !Text.IsEmpty() && FBase64::Decode(Text, Bytes) && Bytes.Num() >= 4 && Bytes[0] == 1;
+	if (bRead && Bytes[2] <= BCVehicles::MaxDents && Bytes[3] <= BCVehicles::MaxHoles && Bytes.Num() == 4 + Bytes[2] * 8 + Bytes[3] * 12)
+	{
+		int32 At = 4;
+		const auto Byte = [&Bytes, &At] { return Bytes[At++]; };
+		const auto Short = [&Byte]
+		{
+			const uint16 Low = Byte();
+			return static_cast<int16>(static_cast<uint16>(Low | (static_cast<uint16>(Byte()) << 8)));
+		};
+		Condition.LampsOut = Bytes[1];
+		for (int32 i = 0; i < Bytes[2]; ++i)
+		{
+			FBCDent& Dent = Dents.AddDefaulted_GetRef();
+			Dent.X = Short();
+			Dent.Y = Short();
+			Dent.Z = Short();
+			Dent.Depth = Byte();
+			Dent.Radius = Byte();
+		}
+		for (int32 i = 0; i < Bytes[3]; ++i)
+		{
+			FBCBulletHole& Hole = Holes.AddDefaulted_GetRef();
+			Hole.X = Short();
+			Hole.Y = Short();
+			Hole.Z = Short();
+			Hole.NX = static_cast<int8>(Byte());
+			Hole.NY = static_cast<int8>(Byte());
+			Hole.NZ = static_cast<int8>(Byte());
+			Hole.Part = Byte();
+			Hole.Size = Byte();
+			Hole.Turn = Byte();
+		}
+	}
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Holes, this);
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Dents, this);
 }
 
 void ABCVehicle::ChooseLook(FName Model, int32 Seed, FColor Paint, const FString& Plate)

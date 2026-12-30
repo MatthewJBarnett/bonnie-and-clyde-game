@@ -124,6 +124,8 @@ struct BCCORE_API FBCVehicleRecord
 	UPROPERTY(BlueprintReadWrite, SaveGame, Category = "Vehicle") bool bLocked = false;
 	UPROPERTY(BlueprintReadWrite, SaveGame, Category = "Vehicle") bool bKeys = true;
 	UPROPERTY(BlueprintReadWrite, SaveGame, Category = "Vehicle") bool bStolen = false;
+	/** Dents, bullet holes and broken lamps, packed by BCVehicles. Empty for a sound car and in older saves. */
+	UPROPERTY(BlueprintReadWrite, SaveGame, Category = "Vehicle") FString Marks;
 };
 
 /** Hips this far above the ground, in cm, and the floor lies so far below them that the driver sits upright with his feet down: clip drive_high instead of drive. */

@@ -246,6 +246,17 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   - Only `BCCore` has code on `main`. When a module's draft is ready, put it on `main` and say so here; it gets compiled on this computer and the errors come back here.
 
 ## For the local agent
+**THE LIST, in order (30 Dec 2026, 11:45 UTC). It replaces every older order below; the notes below hold the details. After each number: push two lines, even "failed, first error is ...". Whatever takes longer than an hour without a result: leave it, say so, go on with the next.**
+1. **Round seven:** C++ from `swarm-wip` `34b6b29` (with `BCLife`, `BCLaw`, their two interfaces and `Config/Tags` from `fe3e300`), scripts and the rest of `Config` from `aecbc6d`. If you have not begun it, skip it and do 2 and 3 until round eight is announced here.
+2. **People:** `cast.py all final` and `anim.py build` from the newest `main`, delete `Content/Generated/Characters` and `Saved/bc_characters.json` once, `materials`, `characters`. Pictures: `ten_faces`, `ten_lineup`, Clyde getting into a car.
+3. **While the graphics chip is free:** render jobs 1, 5, 6, 7, 4 of `docs/RENDER_JOBS.md`, in this order (surfaces, building kit, furniture, trees). Without them the town is made of boxes.
+4. **Round eight** (announced here soon): all modules. Then `BC.Sandbox.First` and `BC.Sandbox.DriveTogether`.
+5. **The town:** `Scripts/world.sh`, one picture of the main street of Grapevine, boxes or not.
+6. **The first robbery:** `BC.Slice` once, `Scripts/test_slice.sh`, the yes and NO lines.
+7. **Pictures for the look:** `look.run()`, contact sheet.
+8. The opening of the story: `BC.Slice st_01_hot_chocolate`, `Scripts/test_slice.sh Opening`.
+9. MetaHuman `probe` and `presets`, only if everything else is waiting.
+
 - [ ] 30 Dec 2026 11:20 UTC, from the swarm: **the real map can be built, Grapevine first.** With the next build (round eight, note follows): `Scripts/world.sh` makes `BC_Grapevine`, about one square kilometre, by our guess in 5 to 15 minutes; it continues where it stopped, and missing art becomes boxes. Guide: `docs/unreal/build-the-world.md`. For real houses first render jobs 4 to 7, then `Scripts/world.sh art`. **The first picture of a real street is what everybody is waiting for, boxes or not.**
 - 30 Dec 2026, from cloud: all ten were built here with the new faces and `check.py` loads them all, so `cast.py all final` from the newest `main` is safe. **11:50 UTC: a clearly better version of all ten is on `main` (shoulders, sleeves, faces). If you have not built them yet, take this one; `anim.py build` as well, the arms hang straighter.** Expect roughly 400,000 to 540,000 triangles each at full detail (faces got finer). New group picture: `docs/unreal/shots/art/cast_lineup.jpg`.
 - [ ] 30 Dec 2026 11:35 UTC, from the swarm: **MetaHuman test, low priority, after round seven and its pictures.** Tonight only `probe` and `presets` of `Content/Python/bc/metahuman.py` (on `swarm-wip`), as in `docs/unreal/METAHUMAN.md`, last section. Nobody signs in, accepts terms or installs anything for contributor 2, and please do not open the MetaHuman pictures yourself before he has said which Epic terms he accepted. If the probe says NO, that line is a complete answer.

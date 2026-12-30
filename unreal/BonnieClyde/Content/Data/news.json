@@ -1,6 +1,175 @@
 [
  {
   "kind": "story",
+  "id": "news_disp_quiet_gassaway",
+  "event": "quiet",
+  "paper": "dallas_dispatch",
+  "paperName": "The Dallas Dispatch",
+  "town": "dallas",
+  "headline": "SENATE HOPEFUL ENTERS THIRD DAY OF REMARKS",
+  "body": "Mr. W. Ambrose Gassaway began to speak at the court house on {day} and has not finished. A doctor says that he is in excellent health. The audience is not.",
+  "needs": [
+   "day"
+  ],
+  "when": {
+   "before": "1932-11"
+  },
+  "weight": 1
+ },
+ {
+  "kind": "story",
+  "id": "news_disp_quiet_otts",
+  "event": "quiet",
+  "paper": "dallas_dispatch",
+  "paperName": "The Dallas Dispatch",
+  "town": "dallas",
+  "headline": "HAMBURGER NOW THREE CENTS, AND FALLING",
+  "body": "The brothers Ott, who sell hamburgers beside each other and have not spoken since 1927, have each cut the price again. A reader asks what will happen when it reaches nothing. This paper has cleared the front page for it.",
+  "needs": [],
+  "when": {
+   "before": "1934-02"
+  },
+  "weight": 1
+ },
+ {
+  "kind": "story",
+  "id": "news_disp_quiet_throat",
+  "event": "quiet",
+  "paper": "dallas_dispatch",
+  "paperName": "The Dallas Dispatch",
+  "town": "dallas",
+  "headline": "CIGARETTE FIRM MISLAYS A THROAT",
+  "body": "The boards on the Joplin road used to say that nine out of ten throats like Throatsman cigarettes. Now they say eight. We asked the company what became of the other throat. The man who answered could only whisper.",
+  "needs": [],
+  "when": {
+   "from": "1933-06",
+   "before": "1933-09"
+  },
+  "weight": 1
+ },
+ {
+  "kind": "story",
+  "id": "news_ledg_quiet_national",
+  "event": "quiet",
+  "paper": "dallas_ledger",
+  "paperName": "The Dallas Morning Ledger",
+  "town": "dallas",
+  "headline": "LAST NATIONAL REPORTS A SOUND YEAR",
+  "body": "The Last National Bank, a valued advertiser in these columns, reports that its position is sound. Our reporter asked what kind of sound. The cashier said that it was a sort of creak.",
+  "needs": [],
+  "when": {
+   "before": "1933-03-04"
+  },
+  "weight": 1
+ },
+ {
+  "kind": "story",
+  "id": "news_ledg_quiet_swindell",
+  "event": "quiet",
+  "paper": "dallas_ledger",
+  "paperName": "The Dallas Morning Ledger",
+  "town": "dallas",
+  "headline": "CANDIDATE EXPLAINS HIS NAME",
+  "body": "Mr. Elmer P. Swindell, who is running for State Treasurer, says that his name is only a coincidence. He shook hands with our reporter, who would like his watch back.",
+  "needs": [],
+  "when": {
+   "before": "1932-08"
+  },
+  "weight": 1
+ },
+ {
+  "kind": "story",
+  "id": "news_argu_quiet_hole",
+  "event": "quiet",
+  "paper": "joplin_argus",
+  "paperName": "The Joplin Morning Argus",
+  "town": "joplin",
+  "headline": "NO HOLE, SAYS MAYOR, FROM EDGE",
+  "body": "Mayor Clodfelter wishes to correct a rumor that there is a hole in Virginia Avenue. The Argus, which carries his advertisements, sent a man to confirm this. We should be glad to hear from him.",
+  "needs": [],
+  "when": {
+   "from": "1932-09"
+  },
+  "weight": 1
+ },
+ {
+  "kind": "story",
+  "id": "news_argu_quiet_ball",
+  "event": "quiet",
+  "paper": "joplin_argus",
+  "paperName": "The Joplin Morning Argus",
+  "town": "joplin",
+  "headline": "SECOND LARGEST BALL OF STRING GROWS AN INCH",
+  "body": "Mr. D. Frame, of the highway, reports another inch on the world's second largest ball of string. The owner of the largest, up the road, says that he does not care, and has bought more string.",
+  "needs": [],
+  "when": {
+   "before": "1934-03"
+  },
+  "weight": 1
+ },
+ {
+  "kind": "story",
+  "id": "news_plai_quiet_noah",
+  "event": "quiet",
+  "paper": "cimarron_plainsman",
+  "paperName": "The Cimarron Plainsman",
+  "town": "boise_city",
+  "headline": "UMBRELLA SHOP HOLDS CLOSING SALE",
+  "body": "Noah and Company, umbrellas, are closing down. They closed down last year also, and did so well at it that they have taken on a boy. The boy has asked what an umbrella is for.",
+  "needs": [],
+  "when": {},
+  "weight": 1
+ },
+ {
+  "kind": "story",
+  "id": "news_plai_quiet_topsoils",
+  "event": "quiet",
+  "paper": "cimarron_plainsman",
+  "paperName": "The Cimarron Plainsman",
+  "town": "boise_city",
+  "headline": "TOPSOILS TAKE THE FIELD; WIND TAKES IT BACK",
+  "body": "The Boise City ball club led in the sixth on {day} when second base left for Kansas. The umpire told the runner to go after it. He has sent a postcard from Garden City.",
+  "needs": [
+   "day"
+  ],
+  "when": {
+   "before": "1933-09"
+  },
+  "weight": 1
+ },
+ {
+  "kind": "story",
+  "id": "news_mess_quiet_chain",
+  "event": "quiet",
+  "paper": "bienville_messenger",
+  "paperName": "The Bienville Messenger",
+  "town": "gibsland",
+  "headline": "TEN CENTS",
+  "body": "It has been worked out by Deacon Hale that everybody in this parish now owes everybody in this parish a dime. He suggests that we all call it even, on Sunday, and bring a dish.",
+  "needs": [],
+  "when": {
+   "from": "1933-05",
+   "before": "1934-02"
+  },
+  "weight": 1
+ },
+ {
+  "kind": "story",
+  "id": "news_cour_quiet_purdy",
+  "event": "quiet",
+  "paper": "crowdus_courier",
+  "paperName": "The Crowdus Street Courier",
+  "town": "dallas",
+  "headline": "A CORRECTION FROM THE DENTIST",
+  "body": "Painless Purdy, of Elm Street, writes that the noise reported from his rooms on {day} was a band. Gentle Gustafson, who has the rooms above him, writes that he knows of no band. We print both letters and have moved our own appointment.",
+  "needs": [
+   "day"
+  ],
+  "when": {},
+  "weight": 1
+ },
+ {
+  "kind": "story",
   "id": "news_disp_bank_clock",
   "event": "bank_robbery",
   "paper": "dallas_dispatch",

@@ -3,19 +3,20 @@
   "id": "bayou_camp.smokehouse",
   "surface": "door",
   "text": "KEEP OUT",
-  "sub": "DOG THINKS IT IS HIS"
+  "sub": "DOG INSIDE"
  },
  {
   "id": "boise_city_cimarron_avenue_001",
   "surface": "sign",
-  "text": "CIMARRON COUNTY OPTIMIST",
+  "text": "CIMARRON OPTIMIST NEWSPAPER",
   "sub": "RAIN EXPECTED",
   "brand": "boise_optimist"
  },
  {
   "id": "boise_city_cimarron_avenue_002",
   "surface": "sign",
-  "text": "REGRETFULLY YOURS, PRINTERS",
+  "text": "REGRETFULLY YOURS",
+  "sub": "PRINTERS",
   "brand": "regretfully"
  },
  {
@@ -31,7 +32,7 @@
  {
   "id": "boise_city_dust_street_001",
   "surface": "sign",
-  "text": "HOMESTEAD, HEARTH & LIEN",
+  "text": "HEARTH & LIEN HOME LOANS",
   "brand": "home_and_dry"
  },
  {
@@ -42,7 +43,7 @@
  {
   "id": "boise_city_dust_street_003",
   "surface": "sign",
-  "text": "FARMERS' REASONABLE HOPE",
+  "text": "FARMERS' HOPE CROP INSURANCE",
   "brand": "crop_hail"
  },
  {
@@ -54,13 +55,13 @@
   "id": "boise_city_dust_street_004.garage",
   "surface": "door",
   "text": "TOOLS",
-  "sub": "LENT TO WALTER"
+  "sub": "WALTER STILL HAS THEM"
  },
  {
   "id": "boise_city_dust_street_005",
   "surface": "sign",
-  "text": "P.P. & P.B. FREIGHT",
-  "sub": "BEYOND UNDER REVIEW",
+  "text": "PANHANDLE RAILROAD FREIGHT",
+  "sub": "MAYBE TODAY",
   "brand": "panhandle_dep"
  },
  {
@@ -89,12 +90,12 @@
   "id": "boise_city_dust_street_008.garage",
   "surface": "door",
   "text": "KEEP OUT",
-  "sub": "THAT MEANS HENRY"
+  "sub": "THAT MEANS YOU, HENRY"
  },
  {
   "id": "boise_city_dust_street_009",
   "surface": "sign",
-  "text": "LEAGUE FOR CONTINUED DROUGHT",
+  "text": "LADIES' LEAGUE AGAINST DRINK",
   "brand": "dry_league"
  },
  {
@@ -105,12 +106,14 @@
  {
   "id": "boise_city_dust_street_010.privy",
   "surface": "door",
-  "text": "SENATE CHAMBER"
+  "text": "SENATE",
+  "sub": "HOT AIR INSIDE"
  },
  {
   "id": "boise_city_main_street_001",
   "surface": "sign",
-  "text": "FOLDING CHAIR TEMPLE NO. 1",
+  "text": "FOLDING CHAIR CLUB",
+  "sub": "BRING YOUR OWN",
   "brand": "folding_chair"
  },
  {
@@ -122,19 +125,20 @@
  {
   "id": "boise_city_main_street_003",
   "surface": "sign",
-  "text": "ONE WINDSCREEN"
+  "text": "CAR WINDOWS",
+  "sub": "SAND IS FREE"
  },
  {
   "id": "boise_city_main_street_004",
   "surface": "sign",
-  "text": "ABSTRACTS",
-  "sub": "VERY"
+  "text": "LAND SURVEYOR",
+  "sub": "IT MOVED"
  },
  {
   "id": "boise_city_main_street_005",
   "surface": "sign",
   "text": "THE GRIT CAFE",
-  "sub": "PLATES FACE DOWN",
+  "sub": "PEPPER IS ALREADY ON",
   "brand": "dust_diner"
  },
  {
@@ -151,12 +155,13 @@
   "id": "boise_city_main_street_007",
   "surface": "sign",
   "text": "AIR FILTERS",
-  "sub": "PLEASE"
+  "sub": "YOU NEED THEM"
  },
  {
   "id": "boise_city_main_street_008",
   "surface": "sign",
-  "text": "THE BURIED PLOW"
+  "text": "WE DIG OUT PLOWS",
+  "sub": "FARM PARTS"
  },
  {
   "id": "boise_city_main_street_009",
@@ -166,20 +171,20 @@
  {
   "id": "boise_city_main_street_010",
   "surface": "sign",
-  "text": "PARTS",
+  "text": "CAR PARTS",
   "sub": "SAND REMOVED"
  },
  {
   "id": "boise_city_main_street_011",
   "surface": "sign",
-  "text": "LID ON COFFEE"
+  "text": "SHOVELS",
+  "sub": "YOU WILL NEED ONE"
  },
  {
   "id": "boise_city_main_street_012",
   "surface": "sign",
-  "text": "NOAH & CO. UMBRELLAS",
-  "sub": "ANY DAY NOW",
-  "brand": "noah_umbrellas"
+  "text": "CANNED FOOD ONLY",
+  "sub": "WE LEARNED"
  },
  {
   "id": "boise_city_main_street_013",
@@ -194,23 +199,25 @@
  {
   "id": "boise_city_main_street_014.garage",
   "surface": "door",
-  "text": "BEES"
+  "text": "BEES",
+  "sub": "RUN"
  },
  {
   "id": "boise_city_main_street_015",
   "surface": "sign",
-  "text": "SHAVE & SWEEP"
+  "text": "SHAVE & SWEEP BARBER"
  },
  {
   "id": "boise_city_main_street_016",
   "surface": "sign",
-  "text": "TINS ONLY",
-  "sub": "WE LEARNED"
+  "text": "NOAH & CO. UMBRELLAS",
+  "sub": "IT WILL RAIN ONE DAY",
+  "brand": "noah_umbrellas"
  },
  {
   "id": "boise_city_main_street_017",
   "surface": "sign",
-  "text": "THE COVERED BARREL"
+  "text": "THE COVERED BARREL GROCERY"
  },
  {
   "id": "boise_city_main_street_018",
@@ -220,7 +227,7 @@
  {
   "id": "boise_city_main_street_019",
   "surface": "sign",
-  "text": "GRIT & RAZOR"
+  "text": "GRIT & RAZOR BARBER"
  },
  {
   "id": "boise_city_north_street_001",
@@ -235,7 +242,8 @@
  {
   "id": "boise_city_north_street_003",
   "surface": "sign",
-  "text": "GOGGLES & GASKETS"
+  "text": "GOGGLES",
+  "sub": "PUT THEM ON"
  },
  {
   "id": "boise_city_north_street_004",
@@ -251,13 +259,13 @@
   "id": "boise_city_north_street_006",
   "surface": "mailbox",
   "text": "E. T. HIGHTOWER",
-  "gate": "BEWARE OF DOG. (He is shy.)"
+  "gate": "BEWARE OF DOG. HE IS SHY."
  },
  {
   "id": "boise_city_north_street_007",
   "surface": "sign",
   "text": "LAND OFFICE",
-  "sub": "PASSING THE WINDOW NOW"
+  "sub": "YOUR FARM JUST BLEW PAST"
  },
  {
   "id": "boise_city_north_street_008",
@@ -267,7 +275,8 @@
  {
   "id": "boise_city_north_street_008.privy",
   "surface": "door",
-  "text": "THE STOCK EXCHANGE"
+  "text": "THE STOCK EXCHANGE",
+  "sub": "IT FELL"
  },
  {
   "id": "boise_city_north_street_009",
@@ -278,7 +287,9 @@
  {
   "id": "boise_city_north_street_010",
   "surface": "sign",
-  "text": "BEANS & SO ON"
+  "text": "DRY LAND DOCTOR'S SEED",
+  "sub": "IT MIGHT WORK",
+  "brand": "hope_seed"
  },
  {
   "id": "boise_city_north_street_011",
@@ -294,59 +305,62 @@
   "id": "boise_city_railroad_avenue_001",
   "surface": "sign",
   "text": "WINDMILL PARTS",
-  "sub": "NO SHORTAGE"
+  "sub": "WE HAVE WIND"
  },
  {
   "id": "boise_city_railroad_avenue_002",
   "surface": "sign",
-  "text": "EGGS",
-  "sub": "NO COMMENT FROM HENS"
+  "text": "THISTLE HAY",
+  "sub": "COWS HATE IT"
  },
  {
   "id": "boise_city_railroad_avenue_003",
   "surface": "sign",
   "text": "NOTARY",
-  "sub": "WIPE THE STAMP"
+  "sub": "BLOW OFF THE STAMP"
  },
  {
   "id": "boise_city_railroad_avenue_004",
   "surface": "sign",
-  "text": "HAIRCUT",
-  "sub": "OR IS THAT DUST"
+  "text": "HAIRCUTS",
+  "sub": "OR IS THAT DUST?"
  },
  {
   "id": "boise_city_railroad_avenue_005",
   "surface": "sign",
-  "text": "RAILROAD TICKETS WEST"
+  "text": "TRAIN TICKETS WEST",
+  "sub": "ONE WAY"
  },
  {
   "id": "boise_city_railroad_avenue_006",
   "surface": "sign",
-  "text": "THE CLOTH-COVERED PIE"
+  "text": "TOPSOILS BASEBALL CLUB",
+  "sub": "POOL INSIDE",
+  "brand": "topsoils"
  },
  {
   "id": "boise_city_railroad_avenue_007",
   "surface": "sign",
-  "text": "WHEEL BEARINGS",
-  "sub": "PRE-GROUND"
+  "text": "ENGINES CLEANED",
+  "sub": "AGAIN"
  },
  {
   "id": "boise_city_railroad_avenue_008",
   "surface": "sign",
-  "text": "DRIFT GOODS",
-  "sub": "FORMERLY DRY"
+  "text": "CLOTHES",
+  "sub": "SHAKE BEFORE WEARING"
  },
  {
   "id": "boise_city_railroad_avenue_009",
   "surface": "sign",
-  "text": "THE LAST FAN BELT"
+  "text": "FAN BELTS",
+  "sub": "LAST ONE"
  },
  {
   "id": "boise_city_railroad_avenue_010",
   "surface": "sign",
-  "text": "TOPSOILS CLUBROOM",
-  "sub": "AWAY",
-  "brand": "topsoils"
+  "text": "LIDS ON EVERYTHING",
+  "sub": "CAFE"
  },
  {
   "id": "boise_city_railroad_avenue_011",
@@ -362,7 +376,8 @@
  {
   "id": "boise_city_railroad_avenue_013",
   "surface": "sign",
-  "text": "FENDERS FOUND"
+  "text": "FENDERS FOUND IN FIELDS",
+  "sub": "CAR PARTS"
  },
  {
   "id": "boise_city_railroad_avenue_014",
@@ -372,13 +387,14 @@
  {
   "id": "boise_city_railroad_avenue_015",
   "surface": "sign",
-  "text": "RAILROAD TICKETS BACK"
+  "text": "WEATHER OFFICE",
+  "sub": "LOOK OUTSIDE"
  },
  {
   "id": "boise_city_railroad_avenue_016",
   "surface": "sign",
-  "text": "JACKS",
-  "sub": "AND QUEENS UPSTAIRS"
+  "text": "CAR JACKS",
+  "sub": "NOT ON SAND"
  },
  {
   "id": "boise_city_railroad_avenue_017",
@@ -388,8 +404,8 @@
  {
   "id": "boise_city_railroad_avenue_018",
   "surface": "sign",
-  "text": "PRICKETT WIRE",
-  "sub": "ONE FOOT SHOWING",
+  "text": "PRICKETT BARBED WIRE",
+  "sub": "THE TOP IS SHOWING",
   "brand": "barbwire_co"
  },
  {
@@ -401,25 +417,26 @@
   "id": "boise_city_tabernacle_street_001",
   "surface": "mailbox",
   "text": "H. L. CRENSHAW",
-  "gate": "COME IN, IT'S OPEN. IT WON'T SHUT."
+  "gate": "COME IN. THE GATE WON'T SHUT ANYWAY."
  },
  {
   "id": "boise_city_tabernacle_street_002",
   "surface": "sign",
   "text": "BARBER",
-  "sub": "SHAMPOO TWICE"
+  "sub": "WE SHAMPOO TWICE"
  },
  {
   "id": "boise_city_tabernacle_street_003",
   "surface": "sign",
-  "text": "BULLOCK & STEED",
-  "sub": "PAYMENTS HERE",
+  "text": "BULLOCK & STEED TRACTORS",
+  "sub": "PAYMENTS KICK",
   "brand": "easy_tractor"
  },
  {
   "id": "boise_city_tabernacle_street_004",
   "surface": "sign",
-  "text": "THE WIND PARTED IT"
+  "text": "THE WIND PARTED IT",
+  "sub": "BARBER"
  },
  {
   "id": "boise_city_tabernacle_street_005",
@@ -445,20 +462,20 @@
  {
   "id": "boise_city_tabernacle_street_008",
   "surface": "sign",
-  "text": "THE DRIFTING CUE"
+  "text": "BROWN TABLES",
+  "sub": "POOL HALL"
  },
  {
   "id": "boise_city_tabernacle_street_009",
   "surface": "sign",
-  "text": "DRY LAND DOCTOR",
-  "sub": "SEED",
-  "brand": "hope_seed"
+  "text": "BEANS & MORE BEANS",
+  "sub": "GROCERY"
  },
  {
   "id": "cattle_ranch.barn",
   "surface": "barn",
   "text": "WHIZZBANG COLA",
-  "sub": "One sip and your hat fits differently",
+  "sub": "One sip and your hat is gone",
   "brand": "jolt_cola"
  },
  {
@@ -469,14 +486,15 @@
  {
   "id": "cattle_ranch.hay_barn",
   "surface": "barn",
-  "text": "GLEE",
-  "sub": "Have a Glee and forget what it was",
+  "text": "GLEE COLA",
+  "sub": "Smile while you still have teeth",
   "brand": "glee_cola"
  },
  {
   "id": "cattle_ranch.smithy",
   "surface": "door",
-  "text": "NOT BEES"
+  "text": "NO BEES",
+  "sub": "THEY LEFT"
  },
  {
   "id": "cole_house.shed",
@@ -487,140 +505,140 @@
  {
   "id": "cotton_gin.scale_house",
   "surface": "sign",
-  "text": "WEIGHMASTER",
-  "sub": "I SAW YOUR FOOT"
+  "text": "TRUCK SCALES",
+  "sub": "GET YOUR FOOT OFF"
  },
  {
   "id": "country_barn_006",
   "surface": "barn",
-  "text": "POP HARGIS' SARSAPARILLA",
-  "sub": "Good for the blood, the temper and the horse",
+  "text": "POP HARGIS' ROOT BEER",
+  "sub": "Good for you, and for the horse",
   "brand": "pop_hargis"
  },
  {
   "id": "country_barn_016",
   "surface": "barn",
-  "text": "BIBLE BELT GRAPE",
-  "sub": "As served at Sister Pearline's wedding",
+  "text": "BIBLE BELT GRAPE SODA",
+  "sub": "Not wine. Stop asking",
   "brand": "grove_grape"
  },
  {
   "id": "country_barn_020",
   "surface": "barn",
   "text": "NEAR MISS NEAR BEER",
-  "sub": "You'd swear it was. You'd be wrong",
+  "sub": "Tastes like beer if you're sad enough",
   "brand": "near_miss"
  },
  {
   "id": "country_barn_027",
   "surface": "barn",
-  "text": "ALMOST",
-  "sub": "Barrels rolled daily, in memory",
+  "text": "ALMOST BEER",
+  "sub": "For men who can pretend",
   "brand": "almost"
  },
  {
   "id": "country_barn_036",
   "surface": "barn",
   "text": "THROATSMAN CIGARETTES",
-  "sub": "Nine throats in ten",
+  "sub": "Nine out of ten throats agree",
   "brand": "throatsman"
  },
  {
   "id": "country_barn_047",
   "surface": "barn",
-  "text": "OLD PLANK",
-  "sub": "Sun-cured, mule-cured, barn-cured. Not cured",
+  "text": "OLD PLANK CIGARETTES",
+  "sub": "A strong smoke for a strong man",
   "brand": "old_plank"
  },
  {
   "id": "country_barn_048",
   "surface": "barn",
-  "text": "GRANDDAD'S SECRET",
-  "sub": "Chewed by judges",
+  "text": "GRANDDAD'S SECRET TOBACCO",
+  "sub": "Can hit a stove at eleven feet",
   "brand": "granny_leaf"
  },
  {
   "id": "country_barn_057",
   "surface": "barn",
-  "text": "AUNT HETTIE'S SNEEZE",
-  "sub": "Politer than tobacco, by about an inch",
+  "text": "AUNT HETTIE'S SNEEZE SNUFF",
+  "sub": "Handkerchief not included",
   "brand": "snuffles"
  },
  {
   "id": "country_barn_058",
   "surface": "barn",
   "text": "PERCOLATOR PETE'S COFFEE",
-  "sub": "It is five o'clock somewhere. It is five o'clock here",
+  "sub": "Three cups and you can hear colors",
   "brand": "percolator_pete"
  },
  {
   "id": "country_barn_071",
   "surface": "barn",
   "text": "PRICKETT BARBED WIRE",
-  "sub": "Light as air, stronger than whiskey talk, meaner than both",
+  "sub": "Keeps cows in and cousins out",
   "brand": "barbwire_co"
  },
  {
   "id": "country_barn_082",
   "surface": "barn",
   "text": "DUNPHY'S GATES",
-  "sub": "A gate is a fence with an open mind",
+  "sub": "Ask the cows. They're gone",
   "brand": "gate_co"
  },
  {
   "id": "country_barn_094",
   "surface": "barn",
-  "text": "AMBITION LAYING MASH",
-  "sub": "Speak to her about her future",
+  "text": "AMBITION CHICKEN FEED",
+  "sub": "Tell her what the other hens are doing",
   "brand": "hen_ambition"
  },
  {
   "id": "country_barn_114",
   "surface": "barn",
-  "text": "EASY DOES IT POULTRY FEED",
-  "sub": "Leave her be",
+  "text": "EASY DOES IT CHICKEN FEED",
+  "sub": "Feed for hens who like a nap",
   "brand": "contented_hen"
  },
  {
   "id": "country_barn_116",
   "surface": "barn",
   "text": "GOLIATH SEEDS",
-  "sub": "The picture is not to scale. The vegetable is not either",
+  "sub": "Your pumpkin will need a permit",
   "brand": "seed_catalog"
  },
  {
   "id": "country_barn_130",
   "surface": "barn",
-  "text": "PERSONS OF STRAW, SCARECROW MAKERS",
-  "sub": "Dressed better than some deacons",
+  "text": "PERSONS OF STRAW SCARECROWS",
+  "sub": "He won't talk back",
   "brand": "scarecrow_works"
  },
  {
   "id": "country_barn_155",
   "surface": "barn",
-  "text": "THE MOO-MATIC",
-  "sub": "Four cups, four cows, one engine, no conversation",
+  "text": "MOO-MATIC MILKING MACHINE",
+  "sub": "Four cold cups. One angry cow",
   "brand": "milk_machine"
  },
  {
   "id": "country_barn_189",
   "surface": "barn",
   "text": "THE OBEDIENT PLOW",
-  "sub": "Trade in your mule. Explain it to him first",
+  "sub": "Forty million acres plowed. Oops",
   "brand": "patent_plow"
  },
  {
   "id": "country_barn_198",
   "surface": "barn",
   "text": "BULLOCK & STEED TRACTOR",
-  "sub": "It does not eat when it does not work",
+  "sub": "It doesn't kick. The payments do",
   "brand": "easy_tractor"
  },
  {
   "id": "country_barn_199",
   "surface": "barn",
-  "text": "GULLIBLE LURES",
-  "sub": "Hooks more fishermen than fish",
+  "text": "GULLIBLE FISHING LURES",
+  "sub": "Catches more fishermen than fish",
   "brand": "fishing_lure"
  },
  {
@@ -632,7 +650,7 @@
   "id": "country_cabin_044",
   "surface": "mailbox",
   "text": "R. G. CHISUM",
-  "gate": "WE GAVE. TWICE."
+  "gate": "WE ALREADY GAVE. TWICE."
  },
  {
   "id": "country_cabin_059",
@@ -662,37 +680,39 @@
  {
   "id": "country_chapel_050",
   "surface": "sign",
-  "text": "UP-AND-DOWN AIR SERVICE",
-  "sub": "BOTH",
-  "brand": "air_mail"
+  "text": "SILENT CHURCH",
+  "sub": "SHHH",
+  "brand": "quiet_friends"
  },
  {
   "id": "country_chapel_104",
   "surface": "sign",
-  "text": "PARACHUTES",
-  "sub": "NEVER RETURNED"
+  "text": "SHOAL CREEK BAPTISMS",
+  "sub": "BRING A TOWEL",
+  "brand": "river_baptizers"
  },
  {
   "id": "country_cotton_shed_051",
   "surface": "sign",
-  "text": "BALES",
-  "sub": "SLEEPER INSIDE, KNOCK"
+  "text": "COTTON BALES",
+  "sub": "PLEASE DON'T NAP ON THEM"
  },
  {
   "id": "country_cotton_shed_087",
   "surface": "sign",
   "text": "COTTON",
-  "sub": "PICKED BY SOMEBODY"
+  "sub": "STILL FULL OF SEEDS"
  },
  {
   "id": "country_cotton_shed_102",
   "surface": "sign",
-  "text": "SEED CAKE"
+  "text": "COW FEED STORAGE"
  },
  {
   "id": "country_cotton_shed_131",
   "surface": "sign",
-  "text": "SPARE GIN"
+  "text": "COTTON GIN",
+  "sub": "NOT THAT KIND OF GIN"
  },
  {
   "id": "country_cotton_shed_182",
@@ -703,13 +723,14 @@
  {
   "id": "country_cotton_shed_184",
   "surface": "sign",
-  "text": "TURPENTINE"
+  "text": "PAINT THINNER",
+  "sub": "DO NOT DRINK, BILLY"
  },
  {
   "id": "country_cotton_shed_185",
   "surface": "sign",
   "text": "PEANUTS",
-  "sub": "GUARDED"
+  "sub": "GUARDED BY SQUIRRELS"
  },
  {
   "id": "country_dugout_028",
@@ -756,7 +777,7 @@
   "id": "country_farmhouse_013.barn",
   "surface": "barn",
   "text": "TRI-STATE POWDER & FUSE",
-  "sub": "Not for fishing. We have had a letter from the fish",
+  "sub": "Keep away from Bob",
   "brand": "tri_state_powder"
  },
  {
@@ -768,7 +789,7 @@
   "id": "country_farmhouse_019.barn",
   "surface": "barn",
   "text": "GRIPWELL TIRES",
-  "sub": "Somebody up there likes rubber",
+  "sub": "You brake. They listen",
   "brand": "gripwell"
  },
  {
@@ -780,7 +801,7 @@
   "id": "country_farmhouse_025.barn",
   "surface": "barn",
   "text": "EVERROUND TIRES",
-  "sub": "Now with an outside",
+  "sub": "Now with air",
   "brand": "everround"
  },
  {
@@ -792,7 +813,7 @@
   "id": "country_farmhouse_031.barn",
   "surface": "barn",
   "text": "WHITE MULE GASOLINE",
-  "sub": "She'll start. Stand to one side",
+  "sub": "Don't stand behind the car",
   "brand": "white_mule_gas"
  },
  {
@@ -803,8 +824,8 @@
  {
   "id": "country_farmhouse_040.barn",
   "surface": "barn",
-  "text": "RED HEN PETROLEUM",
-  "sub": "Cluck twice for service",
+  "text": "RED HEN GAS & EGGS",
+  "sub": "Fresh eggs, fairly fresh gas",
   "brand": "red_hen"
  },
  {
@@ -816,7 +837,7 @@
   "id": "country_farmhouse_045.barn",
   "surface": "barn",
   "text": "SLIDEWELL MOTOR OIL",
-  "sub": "Ends friction in the engine. See your minister about the home",
+  "sub": "So slippery we lost the first barrel",
   "brand": "purrfect_motor_oil"
  },
  {
@@ -827,14 +848,14 @@
  {
   "id": "country_farmhouse_049.barn",
   "surface": "barn",
-  "text": "UP-AND-DOWN AIR SERVICE",
-  "sub": "We have never left anyone up there",
+  "text": "UP-AND-DOWN PLANE RIDES",
+  "sub": "No crashes since Tuesday",
   "brand": "air_mail"
  },
  {
   "id": "country_farmhouse_049.privy",
   "surface": "door",
-  "text": "HOTEL REPOSE"
+  "text": "HOTEL RELIEF"
  },
  {
   "id": "country_farmhouse_064",
@@ -844,8 +865,8 @@
  {
   "id": "country_farmhouse_064.barn",
   "surface": "barn",
-  "text": "COLONEL POMFRET'S MAMMOTH & EDUCATIONAL SHOWS",
-  "sub": "See the horse with its head where its tail should be",
+  "text": "COLONEL POMFRET'S MAMMOTH SHOWS",
+  "sub": "See the world's smallest giant",
   "brand": "colonel_piffle"
  },
  {
@@ -857,7 +878,7 @@
   "id": "country_farmhouse_065.barn",
   "surface": "barn",
   "text": "BULLDOGGER OVERALLS",
-  "sub": "Stands up without you",
+  "sub": "Eleven pockets and nothing to put in them",
   "brand": "overalls"
  },
  {
@@ -868,14 +889,14 @@
  {
   "id": "country_farmhouse_067.barn",
   "surface": "barn",
-  "text": "SLICK-LICK HAIR POMADE",
-  "sub": "Dogs will follow",
+  "text": "SLICK-LICK HAIR GREASE",
+  "sub": "Won't move in a tornado",
   "brand": "mans_best"
  },
  {
   "id": "country_farmhouse_067.privy",
   "surface": "door",
-  "text": "COUNTY SEAT NO. 2"
+  "text": "COUNTY SEAT"
  },
  {
   "id": "country_farmhouse_112",
@@ -886,7 +907,7 @@
   "id": "country_farmhouse_112.barn",
   "surface": "barn",
   "text": "CONTRITION SOAP",
-  "sub": "Cleanses to the second skin",
+  "sub": "Out, spots!",
   "brand": "nice_and_clean"
  },
  {
@@ -898,7 +919,7 @@
   "id": "country_farmhouse_122.barn",
   "surface": "barn",
   "text": "MA SKILLETT'S LYE SOAP",
-  "sub": "Your grandmother feared it",
+  "sub": "Grandma's soap. Grandma was tough",
   "brand": "lye_abed"
  },
  {
@@ -910,7 +931,7 @@
   "id": "country_farmhouse_138.barn",
   "surface": "barn",
   "text": "BLIZZARD WASHING POWDER",
-  "sub": "Got in more dust? Get more Blizzard",
+  "sub": "Gets shirts white until you go outside",
   "brand": "wash_powder"
  },
  {
@@ -922,7 +943,7 @@
   "id": "country_farmhouse_145.barn",
   "surface": "barn",
   "text": "HONEST STRAW BROOMS",
-  "sub": "Sweeps, props a door, ends an argument",
+  "sub": "Sweeps floors. Chases cats",
   "brand": "broom_union"
  },
  {
@@ -934,7 +955,7 @@
   "id": "country_farmhouse_158.barn",
   "surface": "barn",
   "text": "BOLTAWAY LIGHTNING RODS",
-  "sub": "Strikes elsewhere",
+  "sub": "Lightning has to land somewhere",
   "brand": "boltaway"
  },
  {
@@ -946,8 +967,8 @@
  {
   "id": "country_farmhouse_161.barn",
   "surface": "barn",
-  "text": "COVER-UP HOUSE, BARN & MOTOR ENAMEL",
-  "sub": "Was it ever blue? We don't remember it blue",
+  "text": "COVER-UP PAINT",
+  "sub": "One coat and it's a different car",
   "brand": "cover_up_paint"
  },
  {
@@ -959,7 +980,7 @@
   "id": "country_farmhouse_163.barn",
   "surface": "barn",
   "text": "UNCLE FERD'S POTTED MEAT",
-  "sub": "Spreads itself",
+  "sub": "Several animals helped",
   "brand": "uncle_ferd"
  },
  {
@@ -971,7 +992,7 @@
   "id": "country_farmhouse_165.barn",
   "surface": "barn",
   "text": "PLENTY BRAND CORN",
-  "sub": "A taste of better summers",
+  "sub": "We grew too much. Please help",
   "brand": "sort_of_corn"
  },
  {
@@ -983,7 +1004,7 @@
   "id": "country_farmhouse_171.barn",
   "surface": "barn",
   "text": "GOLDEN ACRE FLOUR",
-  "sub": "Biscuits that forgive",
+  "sub": "Makes bread that gets up on its own",
   "brand": "golden_acre"
  },
  {
@@ -995,7 +1016,7 @@
   "id": "country_farmhouse_abandoned_039.shed",
   "surface": "door",
   "text": "HENS",
-  "sub": "13 (FOX)"
+  "sub": "13, AND A FOX"
  },
  {
   "id": "country_farmhouse_abandoned_119",
@@ -1005,25 +1026,25 @@
  {
   "id": "country_farmhouse_abandoned_119.shed",
   "surface": "door",
-  "text": "PAINT",
-  "sub": "WET SINCE 1929"
+  "text": "WET PAINT",
+  "sub": "SINCE 1929"
  },
  {
   "id": "country_mine_shaft_005",
   "surface": "door",
-  "text": "HIS"
+  "text": "HIS SHED"
  },
  {
   "id": "country_mine_shaft_014",
   "surface": "door",
-  "text": "HERS",
+  "text": "HER SHED",
   "sub": "LOCKED"
  },
  {
   "id": "country_mine_shaft_075",
   "surface": "door",
   "text": "COAL",
-  "sub": "HA"
+  "sub": "I COUNTED IT"
  },
  {
   "id": "country_river_shack_159",
@@ -1044,7 +1065,7 @@
   "id": "country_sharecropper_cabin_018",
   "surface": "mailbox",
   "text": "C. P. BREEDLOVE",
-  "gate": "WIPE FEET. BOTH."
+  "gate": "WIPE YOUR FEET. BOTH OF THEM."
  },
  {
   "id": "country_sharecropper_cabin_023",
@@ -1090,7 +1111,7 @@
   "id": "country_sharecropper_cabin_195",
   "surface": "mailbox",
   "text": "C. B. SANDIFER",
-  "gate": "SWEET CORN. TAKE WHAT YOU NEED, LEAVE WHAT YOU HAVE."
+  "gate": "SWEET CORN. TAKE SOME. LEAVE A NICKEL."
  },
  {
   "id": "country_shotgun_house_110",
@@ -1136,18 +1157,18 @@
   "id": "country_sod_house_201",
   "surface": "mailbox",
   "text": "J. O. TWITTY",
-  "gate": "NOT THE HOUSE YOU WANT. HE IS NEXT DOOR."
+  "gate": "HE IS NEXT DOOR."
  },
  {
   "id": "country_springhouse_074",
   "surface": "door",
   "text": "RABBITS",
-  "sub": "MORE LATER"
+  "sub": "MORE EVERY WEEK"
  },
  {
   "id": "country_springhouse_084",
   "surface": "door",
-  "text": "NOTHING WORTH IT IN HERE"
+  "text": "NOTHING WORTH STEALING"
  },
  {
   "id": "country_springhouse_156",
@@ -1164,14 +1185,14 @@
   "id": "country_tobacco_shed_105",
   "surface": "barn",
   "text": "GOOSE DOWN FLOUR",
-  "sub": "Sifted through silk, then through a Baptist",
+  "sub": "Hold on to your biscuits",
   "brand": "snowdrift_no"
  },
  {
   "id": "country_tobacco_shed_193",
   "surface": "barn",
   "text": "LORD LARDINGTON'S PURE LARD",
-  "sub": "Fry as your betters fry",
+  "sub": "Fry it like you're rich",
   "brand": "lard_have"
  },
  {
@@ -1187,7 +1208,8 @@
  {
   "id": "dallas_akard_street_002.garage",
   "surface": "door",
-  "text": "BAND PRACTICE"
+  "text": "BAND PRACTICE",
+  "sub": "SORRY"
  },
  {
   "id": "dallas_akard_street_003",
@@ -1198,7 +1220,7 @@
   "id": "dallas_akard_street_003.garage",
   "surface": "door",
   "text": "GOAT",
-  "sub": "LATCH IT, HE CAN COUNT"
+  "sub": "HE OPENS DOORS"
  },
  {
   "id": "dallas_akard_street_004",
@@ -1213,7 +1235,8 @@
  {
   "id": "dallas_akard_street_005.garage",
   "surface": "door",
-  "text": "ODDS"
+  "text": "TOOLS",
+  "sub": "LOOK, DON'T TOUCH"
  },
  {
   "id": "dallas_akard_street_006",
@@ -1223,7 +1246,8 @@
  {
   "id": "dallas_akard_street_006.garage",
   "surface": "door",
-  "text": "ENDS"
+  "text": "JUNK",
+  "sub": "I NEED ALL OF IT"
  },
  {
   "id": "dallas_akard_street_007",
@@ -1270,7 +1294,7 @@
  {
   "id": "dallas_akard_street_012.garage",
   "surface": "door",
-  "text": "ONIONS & ACCORDION"
+  "text": "ONIONS & AN ACCORDION"
  },
  {
   "id": "dallas_akard_street_013",
@@ -1280,46 +1304,48 @@
  {
   "id": "dallas_akard_street_013.garage",
   "surface": "door",
-  "text": "CHURCH FANS, WINTER"
+  "text": "HAUNTED",
+  "sub": "IT'S THE CAT"
  },
  {
   "id": "dallas_akard_street_014",
   "surface": "sign",
   "text": "REASONABLE DOUBT & SONS",
-  "sub": "ATTORNEYS"
+  "sub": "LAWYERS"
  },
  {
   "id": "dallas_akard_street_015",
   "surface": "sign",
   "text": "FARQUHAR'S",
-  "sub": "GLOVES ON",
+  "sub": "YOU CAN'T AFFORD IT",
   "brand": "farquhars"
  },
  {
   "id": "dallas_akard_street_016",
   "surface": "sign",
   "text": "HOTEL SPLENDIDE",
-  "sub": "FORMERLY BETTER",
+  "sub": "IT WAS GREAT ONCE",
   "brand": "hotel_splendide"
  },
  {
   "id": "dallas_akard_street_017",
   "surface": "sign",
   "text": "UNDER FARQUHAR'S",
-  "sub": "MIND YOUR HEAD",
+  "sub": "SAME CLOTHES, CHEAPER",
   "brand": "bargain_basement"
  },
  {
   "id": "dallas_akard_street_018",
   "surface": "sign",
-  "text": "THE ECONOMY ARMS",
-  "sub": "AND LEGS",
+  "text": "THE ECONOMY ARMS HOTEL",
+  "sub": "CHEAP",
   "brand": "economy_arms"
  },
  {
   "id": "dallas_akard_street_019",
   "surface": "sign",
-  "text": "PILL & PILLAR"
+  "text": "PILL & PILLAR",
+  "sub": "DRUG STORE"
  },
  {
   "id": "dallas_akard_street_020",
@@ -1329,55 +1355,58 @@
  {
   "id": "dallas_akard_street_021",
   "surface": "sign",
-  "text": "THE SOUP QUESTION"
+  "text": "THE SOUP QUESTION",
+  "sub": "IT IS TOMATO"
  },
  {
   "id": "dallas_akard_street_022",
   "surface": "sign",
   "text": "MR. DAPPER",
-  "sub": "TWO-PANTS SUITS",
+  "sub": "ONE SUIT, TWO PANTS",
   "brand": "mr_dapper"
  },
  {
   "id": "dallas_akard_street_024",
   "surface": "sign",
-  "text": "NOONAN'S AT NOON"
+  "text": "NOONAN'S LUNCH",
+  "sub": "OPEN AT NOON"
  },
  {
   "id": "dallas_akard_street_025",
   "surface": "sign",
-  "text": "WORTHY'S",
+  "text": "WORTHY'S DRUG STORE",
   "sub": "OLD SENATOR SOLD HERE",
   "brand": "old_senator"
  },
  {
   "id": "dallas_akard_street_026",
   "surface": "sign",
-  "text": "TICKER TAPE REMNANTS",
+  "text": "WORTHLESS STOCK WALLPAPER",
   "brand": "wall_street_barber"
  },
  {
   "id": "dallas_akard_street_027",
   "surface": "sign",
   "text": "QUIBBLE & QUIBBLE",
-  "sub": "ATTORNEYS"
+  "sub": "LAWYERS WHO ARGUE"
  },
  {
   "id": "dallas_akard_street_028",
   "surface": "sign",
-  "text": "QUIBBLE",
-  "sub": "FORMERLY OF QUIBBLE & QUIBBLE"
+  "text": "LOOPHOLE & LOOPHOLE",
+  "sub": "TAX LAWYERS"
  },
  {
   "id": "dallas_akard_street_029",
   "surface": "sign",
-  "text": "YARD & A HALF"
+  "text": "A YARD AND A BIT",
+  "sub": "CLOTH"
  },
  {
   "id": "dallas_akard_street_030",
   "surface": "sign",
   "text": "BLUE MONDAY TEA ROOM",
-  "sub": "OPEN TUESDAYS",
+  "sub": "FOR THE FORMERLY RICH",
   "brand": "blue_monday"
  },
  {
@@ -1390,6 +1419,7 @@
   "id": "dallas_akard_street_032",
   "surface": "sign",
   "text": "NOTHING OVER A DOLLAR",
+  "sub": "GROCERY",
   "brand": "nothing_over"
  },
  {
@@ -1405,64 +1435,67 @@
  {
   "id": "dallas_akard_street_035",
   "surface": "sign",
-  "text": "ALL-BUT ACCIDENT",
-  "sub": "CASUALTY",
+  "text": "ALL-BUT INSURANCE",
+  "sub": "EVERYTHING BUT THAT",
   "brand": "all_but"
  },
  {
   "id": "dallas_akard_street_036",
   "surface": "sign",
-  "text": "MADAME YVETTE",
-  "sub": "FOUNDATIONS",
+  "text": "MADAME YVETTE CORSETS",
+  "sub": "BREATHE LATER",
   "brand": "corsetry"
  },
  {
   "id": "dallas_akard_street_037",
   "surface": "sign",
   "text": "DROWSE DETECTIVE AGENCY",
-  "sub": "WE NOD",
+  "sub": "WE NAP",
   "brand": "drowse_agency"
  },
  {
   "id": "dallas_akard_street_038",
   "surface": "sign",
   "text": "MRS. ORPINGTON",
-  "sub": "INQUIRIES & KNITTING",
+  "sub": "DETECTIVE AND KNITTING",
   "brand": "keyhole_kate"
  },
  {
   "id": "dallas_akard_street_039",
   "surface": "sign",
-  "text": "THE MORTAR & PESTLE & MORE"
+  "text": "COUGH THIS WAY",
+  "sub": "DRUG STORE"
  },
  {
   "id": "dallas_akard_street_040",
   "surface": "sign",
   "text": "DODGSON INCOME TAX",
-  "sub": "GONE TO LUNCH",
+  "sub": "YOU NEVER SAW ME",
   "brand": "tax_dodgson"
  },
  {
   "id": "dallas_akard_street_041",
   "surface": "sign",
-  "text": "HEEL, THEN"
+  "text": "WELL HEELED",
+  "sub": "SHOE STORE"
  },
  {
   "id": "dallas_akard_street_042",
   "surface": "sign",
-  "text": "BUREAU OF BEING SEEN",
+  "text": "BUREAU OF LOOKING BUSY",
   "brand": "poor_farm_board"
  },
  {
   "id": "dallas_akard_street_043",
   "surface": "sign",
-  "text": "THE DOUGH ALSO RISES"
+  "text": "THE EARLY LOAF BAKERY",
+  "sub": "WE ARE UP AT 3"
  },
  {
   "id": "dallas_akard_street_044",
   "surface": "sign",
   "text": "SLACK SALLY'S",
-  "sub": "POCKETS!",
+  "sub": "PANTS FOR WOMEN",
   "brand": "slack_sally"
  },
  {
@@ -1474,27 +1507,31 @@
  {
   "id": "dallas_akard_street_046",
   "surface": "sign",
-  "text": "CRUMB'S CAFE"
+  "text": "CRUMB'S CAFE",
+  "sub": "WE SWEEP DAILY"
  },
  {
   "id": "dallas_akard_street_047",
   "surface": "sign",
-  "text": "THE ROYAL WEDGE"
+  "text": "THE ROYAL HOTEL",
+  "sub": "KINGS PAY EXTRA"
  },
  {
   "id": "dallas_akard_street_048",
   "surface": "sign",
-  "text": "THE GREASY SPOONBILL"
+  "text": "THE GREASY SPOON CAFE",
+  "sub": "AT LEAST WE ADMIT IT"
  },
  {
   "id": "dallas_akard_street_049",
   "surface": "sign",
-  "text": "EXCELSIOR & PACKING"
+  "text": "EMPTY BOXES",
+  "sub": "THEY ARE FULL OF BOXES"
  },
  {
   "id": "dallas_akard_street_050",
   "surface": "sign",
-  "text": "THE EARLY BIRD FEEDS"
+  "text": "THE EARLY BIRD CHICKEN FEED"
  },
  {
   "id": "dallas_akard_street_051",
@@ -1505,12 +1542,13 @@
  {
   "id": "dallas_akard_street_052",
   "surface": "sign",
-  "text": "PICKLE BROKERS"
+  "text": "PICKLES BY THE BARREL"
  },
  {
   "id": "dallas_cadiz_street_001",
   "surface": "sign",
-  "text": "LEFT LUGGAGE AUCTION",
+  "text": "LOST LUGGAGE AUCTION",
+  "sub": "MIGHT BE SOCKS",
   "brand": "lost_property"
  },
  {
@@ -1522,31 +1560,34 @@
  {
   "id": "dallas_cadiz_street_003",
   "surface": "sign",
-  "text": "WHIZZBANG BOTTLING",
+  "text": "WHIZZBANG COLA",
+  "sub": "DO NOT SHAKE",
   "brand": "jolt_cola"
  },
  {
   "id": "dallas_cadiz_street_004",
   "surface": "sign",
-  "text": "GLEE SYRUP DEPOT",
+  "text": "GLEE COLA",
+  "sub": "SUGAR UNLOADED DAILY",
   "brand": "glee_cola"
  },
  {
   "id": "dallas_cadiz_street_005",
   "surface": "sign",
   "text": "EGGS & MR. BACON",
-  "sub": "F. BACON, PROP."
+  "sub": "BREAKFAST"
  },
  {
   "id": "dallas_cadiz_street_006",
   "surface": "sign",
-  "text": "GRIPWELL TIRE DEPOT",
+  "text": "GRIPWELL TIRES",
   "brand": "gripwell"
  },
  {
   "id": "dallas_cadiz_street_008",
   "surface": "sign",
-  "text": "EVERROUND RUBBER",
+  "text": "EVERROUND TIRES",
+  "sub": "THEY ROLL AWAY",
   "brand": "everround"
  },
  {
@@ -1558,88 +1599,92 @@
  {
   "id": "dallas_cadiz_street_010",
   "surface": "sign",
-  "text": "AMBITION MASH DEALER",
+  "text": "AMBITION CHICKEN FEED",
+  "sub": "FOR LAZY HENS",
   "brand": "hen_ambition"
  },
  {
   "id": "dallas_cadiz_street_011",
   "surface": "sign",
-  "text": "OATS & ENDS"
+  "text": "OATS & ENDS",
+  "sub": "ANIMAL FEED"
  },
  {
   "id": "dallas_cadiz_street_012",
   "surface": "sign",
-  "text": "THE LAST BISCUIT"
+  "text": "THE LAST BISCUIT CAFE",
+  "sub": "HURRY"
  },
  {
   "id": "dallas_cadiz_street_013",
   "surface": "sign",
-  "text": "TRINITY PACKING",
-  "sub": "LORDLY LARD",
+  "text": "TRINITY MEAT PACKING",
+  "sub": "LARD",
   "brand": "lard_have"
  },
  {
   "id": "dallas_cadiz_street_014",
   "surface": "sign",
-  "text": "HAY THERE"
+  "text": "HAY THERE!",
+  "sub": "ANIMAL FEED"
  },
  {
   "id": "dallas_cadiz_street_015",
   "surface": "sign",
-  "text": "CASH & COURTESY"
+  "text": "CASH & COURTESY GROCERY"
  },
  {
   "id": "dallas_cadiz_street_016",
   "surface": "sign",
-  "text": "THE NOSE BAG"
+  "text": "HUNGRY HORSE FEED"
  },
  {
   "id": "dallas_cadiz_street_017",
   "surface": "sign",
-  "text": "TOP DOWN CANVAS"
+  "text": "LEAKY CAR ROOFS FIXED"
  },
  {
   "id": "dallas_cadiz_street_018",
   "surface": "sign",
-  "text": "SEEDS",
-  "sub": "RESULTS MAY ALARM",
+  "text": "GOLIATH SEEDS",
+  "sub": "TOO BIG TO EAT",
   "brand": "seed_catalog"
  },
  {
   "id": "dallas_cadiz_street_019",
   "surface": "sign",
-  "text": "THE BRUISED PEACH",
+  "text": "THE BRUISED PEACH GROCERY",
   "sub": "HALF PRICE"
  },
  {
   "id": "dallas_cadiz_street_020",
   "surface": "sign",
-  "text": "SURE-PANE GLASS",
-  "sub": "SEE IT COMING",
+  "text": "SURE-PANE CAR WINDOWS",
   "brand": "bulletproof_glass"
  },
  {
   "id": "dallas_cadiz_street_021",
   "surface": "sign",
-  "text": "WEIGH & PAY"
+  "text": "WEIGH & PAY GROCERY"
  },
  {
   "id": "dallas_commerce_street_001",
   "surface": "sign",
-  "text": "SLUMBEREZE",
+  "text": "SLUMBEREZE MATTRESSES",
   "sub": "QUIET PLEASE",
   "brand": "slumbereze"
  },
  {
   "id": "dallas_commerce_street_002",
   "surface": "sign",
-  "text": "SCREWS LOOSE"
+  "text": "CHOPS, SIR?",
+  "sub": "BUTCHER"
  },
  {
   "id": "dallas_commerce_street_003",
   "surface": "sign",
   "text": "IMPREGNA SAFES",
-  "sub": "PLEASE ASK",
+  "sub": "PLEASE DON'T",
   "brand": "strongroom_safe"
  },
  {
@@ -1651,19 +1696,19 @@
  {
   "id": "dallas_commerce_street_005",
   "surface": "sign",
-  "text": "FROSTMASTER DISTRIBUTORS",
+  "text": "FROSTMASTER REFRIGERATORS",
   "brand": "electric_cool"
  },
  {
   "id": "dallas_commerce_street_006",
   "surface": "sign",
-  "text": "CONTRITION SOAP DEPOT",
+  "text": "CONTRITION SOAP",
   "brand": "nice_and_clean"
  },
  {
   "id": "dallas_commerce_street_007",
   "surface": "sign",
-  "text": "CLARION HORNS RETAIL",
+  "text": "CLARION CAR HORNS",
   "brand": "toots"
  },
  {
@@ -1675,77 +1720,82 @@
  {
   "id": "dallas_commerce_street_009",
   "surface": "sign",
-  "text": "NUTS, BOLTS & NERVES"
+  "text": "NUTS, BOLTS & NERVES",
+  "sub": "AUTO PARTS"
  },
  {
   "id": "dallas_commerce_street_010",
   "surface": "sign",
-  "text": "THE NEW SAVOYARD",
+  "text": "THE NEW HOTEL",
   "sub": "BUILT 1888"
  },
  {
   "id": "dallas_commerce_street_011",
   "surface": "sign",
-  "text": "COVER-UP PAINT WORKS",
+  "text": "COVER-UP PAINT",
+  "sub": "WHAT BLUE CAR?",
   "brand": "cover_up_paint"
  },
  {
   "id": "dallas_commerce_street_012",
   "surface": "sign",
-  "text": "HOTEL OKAY"
+  "text": "HOTEL OKAY",
+  "sub": "IT IS OKAY"
  },
  {
   "id": "dallas_commerce_street_013",
   "surface": "sign",
-  "text": "LINDENMEYER BOTTLING",
-  "sub": "FORMERLY BREWING",
+  "text": "LINDENMEYER NEAR BEER",
+  "sub": "SORRY",
   "brand": "near_miss"
  },
  {
   "id": "dallas_commerce_street_014",
   "surface": "sign",
   "text": "SWEETWATER CANDY",
+  "sub": "GUARDED FROM CHILDREN",
   "brand": "hard_times_choc"
  },
  {
   "id": "dallas_commerce_street_015",
   "surface": "sign",
-  "text": "STATIC & SONS"
+  "text": "STATIC & SONS RADIOS"
  },
  {
   "id": "dallas_commerce_street_016",
   "surface": "sign",
   "text": "HEART & HAND",
-  "sub": "DALLAS BRANCH, SINGLE"
+  "sub": "FIND A HUSBAND"
  },
  {
   "id": "dallas_commerce_street_017",
   "surface": "sign",
-  "text": "THE TRAVELER'S SIGH"
+  "text": "THE SAGGING BED HOTEL"
  },
  {
   "id": "dallas_commerce_street_018",
   "surface": "sign",
-  "text": "PEERLESS SCHOOL OF DETECTION",
+  "text": "PEERLESS DETECTIVE SCHOOL",
   "sub": "YOU FOUND IT",
   "brand": "sleuth_school"
  },
  {
   "id": "dallas_commerce_street_019",
   "surface": "sign",
-  "text": "PASTE & CARRETTE",
-  "sub": "JEWELERS"
+  "text": "FAKE & SONS JEWELERS",
+  "sub": "OUR REAL NAME"
  },
  {
   "id": "dallas_commerce_street_020",
   "surface": "sign",
-  "text": "LEFT & WRIGHT"
+  "text": "LEFT & WRIGHT",
+  "sub": "SHOES"
  },
  {
   "id": "dallas_commerce_street_021",
   "surface": "sign",
-  "text": "BLACKWELL NIGHT LAW",
-  "sub": "USE BACK STAIRS",
+  "text": "BLACKWELL LAW SCHOOL",
+  "sub": "BE A LAWYER BY THURSDAY",
   "brand": "law_night"
  },
  {
@@ -1757,63 +1807,68 @@
  {
   "id": "dallas_commerce_street_023",
   "surface": "sign",
-  "text": "SEW WHAT"
+  "text": "SEW WHAT?",
+  "sub": "TAILOR"
  },
  {
   "id": "dallas_commerce_street_024",
   "surface": "sign",
-  "text": "THE TONGUE TWISTER"
+  "text": "THE TONGUE TWISTER",
+  "sub": "SHOES"
  },
  {
   "id": "dallas_commerce_street_025",
   "surface": "sign",
-  "text": "WELL HEELED",
-  "sub": "FORMERLY"
+  "text": "BIG FOOT BENNY'S",
+  "sub": "LARGE SHOES"
  },
  {
   "id": "dallas_commerce_street_026",
   "surface": "sign",
-  "text": "ASK DR. FIZZ",
-  "sub": "SODAS"
+  "text": "DR. FIZZ",
+  "sub": "DRUGS AND SODAS"
  },
  {
   "id": "dallas_commerce_street_028",
   "surface": "sign",
-  "text": "LIEN, MEAN & DUNN"
+  "text": "GRABB & RUNN",
+  "sub": "LAWYERS"
  },
  {
   "id": "dallas_commerce_street_029",
   "surface": "sign",
   "text": "HASH & HYMNS",
-  "sub": "CLOSED SUNDAY A.M."
+  "sub": "BREAKFAST AND SINGING"
  },
  {
   "id": "dallas_commerce_street_030",
   "surface": "sign",
-  "text": "THE TALKING FURNITURE CO."
+  "text": "THE TALKING BOX",
+  "sub": "RADIOS"
  },
  {
   "id": "dallas_commerce_street_031",
   "surface": "sign",
-  "text": "PERK UP COFFEE"
+  "text": "PERK UP COFFEE",
+  "sub": "OR ELSE"
  },
  {
   "id": "dallas_commerce_street_032",
   "surface": "sign",
-  "text": "COTTON FUTURES",
-  "sub": "PASTS ALSO"
+  "text": "COTTON BROKERS",
+  "sub": "WE GUESS THE PRICE"
  },
  {
   "id": "dallas_commerce_street_033",
   "surface": "sign",
   "text": "DOWN AT HEEL",
-  "sub": "REPAIRS"
+  "sub": "SHOE REPAIRS"
  },
  {
   "id": "dallas_commerce_street_034",
   "surface": "sign",
-  "text": "REMEDIES",
-  "sub": "WITH CHERRY ON TOP"
+  "text": "MEDICINE",
+  "sub": "WITH A CHERRY ON TOP"
  },
  {
   "id": "dallas_commerce_street_035",
@@ -1824,7 +1879,7 @@
  {
   "id": "dallas_commerce_street_036",
   "surface": "sign",
-  "text": "BUNION'S END"
+  "text": "HAPPY TOES SHOES"
  },
  {
   "id": "dallas_commerce_street_037",
@@ -1835,77 +1890,85 @@
  {
   "id": "dallas_commerce_street_038",
   "surface": "sign",
-  "text": "A STITCH IN TIMES",
-  "sub": "LIKE THESE"
+  "text": "A STITCH IN TIME",
+  "sub": "TAILOR"
  },
  {
   "id": "dallas_commerce_street_039",
   "surface": "sign",
-  "text": "NEEDLES & PINNE"
+  "text": "NEEDLES & PINNE",
+  "sub": "TAILORS"
  },
  {
   "id": "dallas_commerce_street_040",
   "surface": "sign",
-  "text": "SUIT YOURSELF"
+  "text": "SUIT YOURSELF",
+  "sub": "SUITS"
  },
  {
   "id": "dallas_commerce_street_041",
   "surface": "sign",
-  "text": "SIT DOWN CAFE"
+  "text": "SIT DOWN CAFE",
+  "sub": "AND SHUT UP"
  },
  {
   "id": "dallas_commerce_street_042",
   "surface": "sign",
   "text": "STAND UP LUNCH",
-  "sub": "NO SEATS"
+  "sub": "NO CHAIRS"
  },
  {
   "id": "dallas_commerce_street_043",
   "surface": "sign",
   "text": "THE PORTER HOUSE HOTEL",
-  "sub": "MEN OF THE LINE"
+  "sub": "RAILROAD MEN WELCOME"
  },
  {
   "id": "dallas_commerce_street_044",
   "surface": "sign",
-  "text": "THE LONG GREEN"
+  "text": "THE LONG GREEN TABLE",
+  "sub": "POOL"
  },
  {
   "id": "dallas_commerce_street_046",
   "surface": "sign",
-  "text": "GRANDFATHER'S CLOCK, YOUR LOAN"
+  "text": "GRANDPA'S CLOCK",
+  "sub": "PAWN SHOP"
  },
  {
   "id": "dallas_commerce_street_047",
   "surface": "sign",
-  "text": "A LITTLE OFF THE TRUTH"
+  "text": "A LITTLE OFF THE TOP",
+  "sub": "BARBER"
  },
  {
   "id": "dallas_commerce_street_048",
   "surface": "sign",
-  "text": "HALF OF WHAT IT'S WORTH"
+  "text": "HALF OF WHAT IT'S WORTH",
+  "sub": "PAWN"
  },
  {
   "id": "dallas_commerce_street_049",
   "surface": "sign",
-  "text": "HIGH GLOSS",
-  "sub": "GOVERNORS & GENTLEMEN"
+  "text": "HIGH GLOSS SHOE SHINE",
+  "sub": "BRING SUNGLASSES"
  },
  {
   "id": "dallas_commerce_street_050",
   "surface": "sign",
-  "text": "SIDE POCKET SOCIAL CLUB"
+  "text": "SIDE POCKET POOL CLUB"
  },
  {
   "id": "dallas_commerce_street_051",
   "surface": "sign",
   "text": "BANK SHOT",
-  "sub": "NO DEPOSITS"
+  "sub": "POOL, NOT A BANK"
  },
  {
   "id": "dallas_commerce_street_052",
   "surface": "sign",
-  "text": "CLEANER THAN THE BOSS'S"
+  "text": "CLEANER THAN THE BOSS'S",
+  "sub": "LAUNDRY"
  },
  {
   "id": "dallas_commerce_street_053",
@@ -1915,24 +1978,25 @@
  {
   "id": "dallas_commerce_street_054",
   "surface": "sign",
-  "text": "SISTER LOU'S SMOTHERED"
+  "text": "SISTER LOU'S KITCHEN",
+  "sub": "EVERYTHING IN GRAVY"
  },
  {
   "id": "dallas_commerce_street_055",
   "surface": "sign",
-  "text": "THE NIGHT & DAY"
+  "text": "THE NIGHT & DAY HOTEL",
+  "sub": "MOSTLY NIGHT"
  },
  {
   "id": "dallas_commerce_street_056",
   "surface": "sign",
-  "text": "THE BREAK",
-  "sub": "GET ONE"
+  "text": "LUCKY BREAK POOL HALL"
  },
  {
   "id": "dallas_commerce_street_057",
   "surface": "sign",
   "text": "HOTEL BLUE NOTE",
-  "sub": "REHEARSAL UNTIL 4"
+  "sub": "MUSIC UNTIL 4"
  },
  {
   "id": "dallas_commerce_street_058",
@@ -1948,18 +2012,18 @@
  {
   "id": "dallas_commerce_street_060",
   "surface": "sign",
-  "text": "HATTIE MAE'S",
-  "sub": "SAY GRACE OR SAY WHEN"
+  "text": "HATTIE MAE'S CAFE",
+  "sub": "CLEAN YOUR PLATE"
  },
  {
   "id": "dallas_commerce_street_061",
   "surface": "sign",
-  "text": "THE IRON WILL"
+  "text": "THE IRON WILL LAUNDRY"
  },
  {
   "id": "dallas_commerce_street_062",
   "surface": "sign",
-  "text": "STEPPIN' OUT"
+  "text": "STEPPIN' OUT SHOES"
  },
  {
   "id": "dallas_commerce_street_063",
@@ -1969,94 +2033,104 @@
  {
   "id": "dallas_commerce_street_064",
   "surface": "sign",
-  "text": "UNCLE'S",
-  "sub": "EVERYBODY'S"
+  "text": "UNCLE'S PAWN SHOP",
+  "sub": "NOT YOUR UNCLE"
  },
  {
   "id": "dallas_commerce_street_065",
   "surface": "sign",
-  "text": "CALL IT CLUB"
+  "text": "CALL YOUR SHOT",
+  "sub": "POOL"
  },
  {
   "id": "dallas_commerce_street_066",
   "surface": "sign",
-  "text": "ONE MORE GAME"
+  "text": "ONE MORE GAME",
+  "sub": "POOL HALL"
  },
  {
   "id": "dallas_commerce_street_067",
   "surface": "sign",
-  "text": "YOUR WATCH, SIR"
+  "text": "NICE WATCH!",
+  "sub": "PAWN SHOP"
  },
  {
   "id": "dallas_commerce_street_068",
   "surface": "sign",
-  "text": "THE SECOND HELPING"
+  "text": "THE SECOND HELPING",
+  "sub": "CAFE"
  },
  {
   "id": "dallas_commerce_street_069",
   "surface": "sign",
   "text": "THE OTHER SIDE",
-  "sub": "FLIP IT"
+  "sub": "FLIP IT. RECORDS"
  },
  {
   "id": "dallas_commerce_street_070",
   "surface": "sign",
-  "text": "THE THREE BRASS BALLS"
+  "text": "THREE BRASS BALLS PAWN SHOP"
  },
  {
   "id": "dallas_commerce_street_071",
   "surface": "sign",
-  "text": "THE CREASE"
+  "text": "THE CREASE",
+  "sub": "SUITS PRESSED"
  },
  {
   "id": "dallas_corinth_street_001",
   "surface": "sign",
   "text": "CHICKEN FEED",
-  "sub": "LITERALLY"
+  "sub": "PRICES ALSO"
  },
  {
   "id": "dallas_corinth_street_002",
   "surface": "sign",
-  "text": "THE CROOKED TABLE",
-  "sub": "FOLD A MATCHBOOK"
+  "text": "THE CROOKED TABLE CAFE",
+  "sub": "HOLD YOUR SOUP"
  },
  {
   "id": "dallas_corinth_street_003",
   "surface": "sign",
-  "text": "CLARION HORNS",
-  "sub": "TESTING 2 P.M.",
+  "text": "CLARION CAR HORNS",
+  "sub": "COVER YOUR EARS",
   "brand": "toots"
  },
  {
   "id": "dallas_corinth_street_004",
   "surface": "sign",
-  "text": "THE FLAT TIRE"
+  "text": "THE FLAT TIRE",
+  "sub": "TIRE SHOP"
  },
  {
   "id": "dallas_corinth_street_005",
   "surface": "sign",
-  "text": "SAWYER, RUDD & HATCH",
+  "text": "SAWYER, RUDD & HATCH MAIL ORDER",
   "brand": "cinch_catalog"
  },
  {
   "id": "dallas_corinth_street_006",
   "surface": "sign",
-  "text": "CORK & BUNG WHOLESALE"
+  "text": "CORKS",
+  "sub": "BY THE TON, STILL LIGHT"
  },
  {
   "id": "dallas_corinth_street_007",
   "surface": "sign",
-  "text": "WAFFLE & SONS"
+  "text": "WAFFLE & SONS",
+  "sub": "THEIR REAL NAME"
  },
  {
   "id": "dallas_corinth_street_008",
   "surface": "sign",
-  "text": "THE SPARE"
+  "text": "THE SPARE",
+  "sub": "TIRES"
  },
  {
   "id": "dallas_corinth_street_009",
   "surface": "sign",
-  "text": "MULE'S OPINION FEED"
+  "text": "STUBBORN MULE FEED",
+  "sub": "HE LIKES IT OR HE DOESN'T"
  },
  {
   "id": "dallas_corinth_street_010",
@@ -2066,29 +2140,31 @@
  {
   "id": "dallas_corinth_street_011",
   "surface": "sign",
-  "text": "USED TO BE A BUS"
+  "text": "USED TO BE A BUS",
+  "sub": "AUTO PARTS"
  },
  {
   "id": "dallas_corinth_street_012",
   "surface": "sign",
   "text": "FEATHERS BY THE TON",
-  "sub": "SAME TON"
+  "sub": "BIG PILE"
  },
  {
   "id": "dallas_corinth_street_013",
   "surface": "sign",
-  "text": "BRAN NEW"
+  "text": "BRAN NEW",
+  "sub": "ANIMAL FEED"
  },
  {
   "id": "dallas_corinth_street_014",
   "surface": "sign",
-  "text": "FRAGILE & SONS",
-  "sub": "HAULING"
+  "text": "BUMP & SONS MOVING",
+  "sub": "IT WAS LIKE THAT"
  },
  {
   "id": "dallas_corinth_street_015",
   "surface": "sign",
-  "text": "BUCKET & BALE"
+  "text": "BUCKET & BALE FEED"
  },
  {
   "id": "dallas_corinth_street_016",
@@ -2098,62 +2174,65 @@
  {
   "id": "dallas_corinth_street_017",
   "surface": "sign",
-  "text": "THAT SIDE UP STORAGE"
+  "text": "NO QUESTIONS STORAGE"
  },
  {
   "id": "dallas_corinth_street_018",
   "surface": "sign",
   "text": "THUMB'S GROCERY",
-  "sub": "OFF THE SCALE"
+  "sub": "THUMB IS EXTRA"
  },
  {
   "id": "dallas_corinth_street_019",
   "surface": "sign",
-  "text": "THE FULL SACK"
+  "text": "THE FULL SACK GROCERY"
  },
  {
   "id": "dallas_corinth_street_020",
   "surface": "sign",
-  "text": "PECK'S",
-  "sub": "BY THE BUSHEL"
+  "text": "PECK'S CHICKEN FEED"
  },
  {
   "id": "dallas_corinth_street_021",
   "surface": "sign",
-  "text": "TWINE"
+  "text": "STRING",
+  "sub": "IT IS LONG"
  },
  {
   "id": "dallas_corinth_street_022",
   "surface": "sign",
   "text": "ROPE",
-  "sub": "SEE TWINE"
+  "sub": "THICKER STRING"
  },
  {
   "id": "dallas_corinth_street_023",
   "surface": "sign",
-  "text": "PARTS OF THINGS"
+  "text": "HALF A FORD",
+  "sub": "AUTO PARTS"
  },
  {
   "id": "dallas_crowdus_street_001",
   "surface": "sign",
-  "text": "HOCK & SPIEL"
+  "text": "HOCK & SHOCK",
+  "sub": "PAWN SHOP"
  },
  {
   "id": "dallas_crowdus_street_002",
   "surface": "sign",
-  "text": "THE HOT TOWEL"
+  "text": "THE HOT TOWEL",
+  "sub": "BARBER"
  },
  {
   "id": "dallas_crowdus_street_003",
   "surface": "sign",
   "text": "NEXT!",
-  "sub": "YES, YOU"
+  "sub": "BARBER"
  },
  {
   "id": "dallas_crowdus_street_004",
   "surface": "sign",
   "text": "HOTEL HUSH",
-  "sub": "NO REHEARSAL AT ALL"
+  "sub": "NO TRUMPETS"
  },
  {
   "id": "dallas_crowdus_street_005",
@@ -2163,32 +2242,37 @@
  {
   "id": "dallas_crowdus_street_006",
   "surface": "sign",
-  "text": "HORN OF PLENTY"
+  "text": "TOO MANY TRUMPETS",
+  "sub": "MUSIC SHOP"
  },
  {
   "id": "dallas_crowdus_street_007",
   "surface": "sign",
-  "text": "COMES OUT IN THE WASH"
+  "text": "COMES OUT IN THE WASH",
+  "sub": "LAUNDRY"
  },
  {
   "id": "dallas_crowdus_street_008",
   "surface": "sign",
-  "text": "ONE MORE GAME ANNEX"
+  "text": "MY WIFE THINKS I'M AT WORK",
+  "sub": "POOL"
  },
  {
   "id": "dallas_crowdus_street_009",
   "surface": "sign",
-  "text": "THE BLUE HOUR"
+  "text": "THE BLUE HOUR BAR"
  },
  {
   "id": "dallas_crowdus_street_010",
   "surface": "sign",
-  "text": "FADE & FABLE"
+  "text": "FADE & FABLE",
+  "sub": "HAIRCUTS AND LIES"
  },
  {
   "id": "dallas_crowdus_street_011",
   "surface": "sign",
-  "text": "THE TRAVELING BAND"
+  "text": "THE TRAVELING BAND HOTEL",
+  "sub": "DRUMMER SLEEPS OUTSIDE"
  },
  {
   "id": "dallas_crowdus_street_012",
@@ -2199,22 +2283,24 @@
  {
   "id": "dallas_crowdus_street_013",
   "surface": "sign",
-  "text": "STRINGS & THINGS"
+  "text": "STRINGS & THINGS",
+  "sub": "GUITARS"
  },
  {
   "id": "dallas_crowdus_street_014",
   "surface": "sign",
-  "text": "BACK BY FRIDAY"
+  "text": "BACK BY FRIDAY PAWN SHOP"
  },
  {
   "id": "dallas_crowdus_street_015",
   "surface": "sign",
-  "text": "STEAM & ESTEEM"
+  "text": "STEAM & ESTEEM LAUNDRY"
  },
  {
   "id": "dallas_crowdus_street_016",
   "surface": "sign",
-  "text": "THE CUE LINE"
+  "text": "THE CUE LINE",
+  "sub": "POOL. WAIT YOUR TURN"
  },
  {
   "id": "dallas_crowdus_street_017",
@@ -2229,50 +2315,52 @@
  {
   "id": "dallas_crowdus_street_019",
   "surface": "sign",
-  "text": "TWO-TONE TOMMY'S"
+  "text": "TWO-TONE TOMMY'S SHOES"
  },
  {
   "id": "dallas_crowdus_street_020",
   "surface": "sign",
-  "text": "NINE IN THE SIDE"
+  "text": "NINE BALL NELL'S POOL HALL"
  },
  {
   "id": "dallas_crowdus_street_021",
   "surface": "sign",
-  "text": "CORNER OF LUCK"
+  "text": "LUCKY CORNER POOL HALL"
  },
  {
   "id": "dallas_crowdus_street_022",
   "surface": "sign",
-  "text": "MRS. SUDDS",
+  "text": "MRS. SUDDS LAUNDRY",
   "sub": "HER REAL NAME"
  },
  {
   "id": "dallas_crowdus_street_023",
   "surface": "sign",
-  "text": "HOTEL ENCORE"
+  "text": "HOTEL ENCORE",
+  "sub": "STAY AGAIN"
  },
  {
   "id": "dallas_crowdus_street_024",
   "surface": "sign",
-  "text": "THE LONG TABLE"
+  "text": "THE LONG TABLE CAFE",
+  "sub": "SQUEEZE IN"
  },
  {
   "id": "dallas_crowdus_street_025",
   "surface": "sign",
-  "text": "FEET FIRST",
+  "text": "FEET FIRST SHOES",
   "sub": "LIVE CUSTOMERS"
  },
  {
   "id": "dallas_crowdus_street_026",
   "surface": "sign",
-  "text": "NEEDLE & GROOVE"
+  "text": "NEEDLE & GROOVE RECORDS"
  },
  {
   "id": "dallas_crowdus_street_027",
   "surface": "sign",
   "text": "MISS IDA'S ROOMS",
-  "sub": "MISS IDA IS AWAKE"
+  "sub": "MISS IDA IS WATCHING"
  },
  {
   "id": "dallas_crowdus_street_028",
@@ -2283,33 +2371,37 @@
  {
   "id": "dallas_crowdus_street_029",
   "surface": "sign",
-  "text": "NEVER BACK",
-  "sub": "BARGAINS"
+  "text": "HE NEVER CAME BACK",
+  "sub": "PAWN BARGAINS"
  },
  {
   "id": "dallas_crowdus_street_030",
   "surface": "sign",
-  "text": "POLISH IS A CALLING"
+  "text": "SHINE LIKE A STAR",
+  "sub": "SHOE SHINE"
  },
  {
   "id": "dallas_crowdus_street_031",
   "surface": "sign",
-  "text": "RACK 'EM ROSCOE"
+  "text": "RACK 'EM ROSCOE'S POOL HALL"
  },
  {
   "id": "dallas_elm_street_001",
   "surface": "sign",
-  "text": "CLAW & HAMMER"
+  "text": "MEAT ME HERE",
+  "sub": "BUTCHER"
  },
  {
   "id": "dallas_elm_street_002",
   "surface": "sign",
-  "text": "ODD LOTS"
+  "text": "ODD LOTS",
+  "sub": "ONE SHOE, HALF A BOAT"
  },
  {
   "id": "dallas_elm_street_003",
   "surface": "sign",
-  "text": "RELIEF AT LAST DRUGS"
+  "text": "RELIEF AT LAST",
+  "sub": "DRUG STORE"
  },
  {
   "id": "dallas_elm_street_004",
@@ -2320,103 +2412,114 @@
  {
   "id": "dallas_elm_street_005",
   "surface": "sign",
-  "text": "SHE'LL KNOW JEWELERS"
+  "text": "SHE'LL KNOW",
+  "sub": "REAL DIAMONDS"
  },
  {
   "id": "dallas_elm_street_006",
   "surface": "sign",
-  "text": "HOTEL ANONYMOUS",
-  "sub": "YOUR NAME HERE"
+  "text": "HOTEL SMITH",
+  "sub": "SIGN IN AS SMITH"
  },
  {
   "id": "dallas_elm_street_007",
   "surface": "sign",
   "text": "COBBLER",
-  "sub": "ALSO PEACH"
+  "sub": "SHOES, NOT PEACH"
  },
  {
   "id": "dallas_elm_street_008",
   "surface": "sign",
-  "text": "HEMMING & HAWING"
+  "text": "HEMMING & HAWING",
+  "sub": "SLOW TAILORS"
  },
  {
   "id": "dallas_elm_street_009",
   "surface": "sign",
-  "text": "THE GRAVY BOAT"
+  "text": "THE GRAVY BOAT CAFE"
  },
  {
   "id": "dallas_elm_street_010",
   "surface": "sign",
-  "text": "LOST DEEDS FOUND"
+  "text": "LOST DOCUMENTS FOUND",
+  "sub": "LOST AGAIN FREE"
  },
  {
   "id": "dallas_elm_street_011",
   "surface": "sign",
   "text": "MRS. BANNISTER'S ROOMS",
-  "sub": "MIND THE BANNISTER"
+  "sub": "NO FUN AFTER NINE"
  },
  {
   "id": "dallas_elm_street_012",
   "surface": "sign",
-  "text": "FOUND DEEDS LOST"
+  "text": "WE SUE ANYBODY",
+  "sub": "LAWYERS"
  },
  {
   "id": "dallas_elm_street_013",
   "surface": "sign",
-  "text": "NOTARY",
-  "sub": "I SAW THAT"
+  "text": "NOTARY PUBLIC",
+  "sub": "I SAW YOU SIGN"
  },
  {
   "id": "dallas_elm_street_014",
   "surface": "sign",
-  "text": "HOPE INVESTMENT CO."
+  "text": "SURE THING INVESTMENTS",
+  "sub": "PROBABLY"
  },
  {
   "id": "dallas_elm_street_015",
   "surface": "sign",
-  "text": "FORMER HOPE INVESTMENT CO."
+  "text": "FORMERLY RICH & CO.",
+  "sub": "STOCKBROKERS"
  },
  {
   "id": "dallas_elm_street_016",
   "surface": "sign",
-  "text": "SEYMOUR BILLS, C.P.A."
+  "text": "SEYMOUR BILLS",
+  "sub": "ACCOUNTANT"
  },
  {
   "id": "dallas_elm_street_017",
   "surface": "sign",
-  "text": "THE GRAND-ISH"
+  "text": "THE GRAND-ISH HOTEL"
  },
  {
   "id": "dallas_elm_street_018",
   "surface": "sign",
-  "text": "PATENT ATTORNEY",
+  "text": "PATENT OFFICE",
   "sub": "I THOUGHT OF IT FIRST"
  },
  {
   "id": "dallas_elm_street_019",
   "surface": "sign",
-  "text": "COUGH & CO."
+  "text": "COUGH & CO.",
+  "sub": "DRUG STORE"
  },
  {
   "id": "dallas_elm_street_020",
   "surface": "sign",
-  "text": "EMPLOYMENT AGENCY",
+  "text": "JOB AGENCY",
   "sub": "NOTHING TODAY"
  },
  {
   "id": "dallas_elm_street_021",
   "surface": "sign",
-  "text": "MAJORITY OF HAM"
+  "text": "TOO MUCH HAM",
+  "sub": "CAFE"
  },
  {
   "id": "dallas_elm_street_022",
   "surface": "sign",
-  "text": "THE PLAIN GINGHAM"
+  "text": "ITCHY SWEATERS",
+  "sub": "CLOTHES"
  },
  {
   "id": "dallas_elm_street_023",
   "surface": "sign",
-  "text": "THE TIGHT FIT"
+  "text": "THE TIGHT FIT",
+  "sub": "SHOES THAT HURT"
  },
  {
   "id": "dallas_elm_street_024",
@@ -2427,57 +2530,62 @@
  {
   "id": "dallas_elm_street_025",
   "surface": "sign",
-  "text": "THE SPOONFUL"
+  "text": "ONE SPOONFUL",
+  "sub": "DRUG STORE"
  },
  {
   "id": "dallas_elm_street_026",
   "surface": "sign",
-  "text": "STENOGRAPHERS' POOL",
-  "sub": "NO SWIMMING"
+  "text": "SECRETARIES FOR HIRE",
+  "sub": "WE KNOW THINGS"
  },
  {
   "id": "dallas_elm_street_027",
   "surface": "sign",
-  "text": "THE POLITE CHILI",
+  "text": "THE POLITE CHILI CAFE",
   "sub": "ASK FOR RUDE"
  },
  {
   "id": "dallas_elm_street_028",
   "surface": "sign",
-  "text": "ROOMY'S"
+  "text": "ROOMY'S SHOES",
+  "sub": "NO MORE BLISTERS"
  },
  {
   "id": "dallas_elm_street_029",
   "surface": "sign",
-  "text": "FORK IT OVER"
+  "text": "FORK IT OVER",
+  "sub": "CAFE"
  },
  {
   "id": "dallas_elm_street_030",
   "surface": "sign",
-  "text": "THE CUFF LINK"
+  "text": "CUFF & COLLAR",
+  "sub": "SHIRTS"
  },
  {
   "id": "dallas_elm_street_031",
   "surface": "sign",
   "text": "IMPORT & EXPORT",
-  "sub": "ONE AT A TIME"
+  "sub": "PLEASE DON'T ASK WHAT"
  },
  {
   "id": "dallas_elm_street_032",
   "surface": "sign",
-  "text": "GENERAL AGENT",
-  "sub": "VERY GENERAL"
+  "text": "TRAVEL AGENT",
+  "sub": "LEAVE TOWN TODAY"
  },
  {
   "id": "dallas_elm_street_033",
   "surface": "sign",
-  "text": "WARM ROOMS"
+  "text": "THE SHORT STAY HOTEL",
+  "sub": "BY THE HOUR"
  },
  {
   "id": "dallas_elm_street_034",
   "surface": "sign",
-  "text": "HUM RADIO",
-  "sub": "WE FIX THAT"
+  "text": "HUMMING RADIOS FIXED",
+  "sub": "SINGING ONES LEFT ALONE"
  },
  {
   "id": "dallas_elm_street_035",
@@ -2487,60 +2595,66 @@
  {
   "id": "dallas_elm_street_036",
   "surface": "sign",
-  "text": "THE BARBER'S OPINION"
+  "text": "THE BARBER'S OPINION",
+  "sub": "FREE WITH HAIRCUT"
  },
  {
   "id": "dallas_elm_street_037",
   "surface": "sign",
-  "text": "NEXT TO CURED"
+  "text": "YOU LOOK AWFUL",
+  "sub": "DRUG STORE"
  },
  {
   "id": "dallas_elm_street_038",
   "surface": "sign",
-  "text": "NEW HEELS, OLD FRIENDS"
+  "text": "NEW HEELS, OLD FRIENDS",
+  "sub": "SHOE REPAIR"
  },
  {
   "id": "dallas_elm_street_040",
   "surface": "sign",
-  "text": "SPIT & IMAGE"
+  "text": "SPIT & POLISH",
+  "sub": "SHOE SHINE"
  },
  {
   "id": "dallas_elm_street_042",
   "surface": "sign",
   "text": "CATFISH CATHEDRAL",
-  "sub": "SERVICE FRIDAY"
+  "sub": "FRIED FISH, AMEN"
  },
  {
   "id": "dallas_elm_street_043",
   "surface": "sign",
-  "text": "THE HOMEGOING",
+  "text": "THE HOMEGOING FUNERAL HOME",
   "sub": "DONE RIGHT"
  },
  {
   "id": "dallas_elm_street_044",
   "surface": "sign",
-  "text": "THE GOOD KEY"
+  "text": "THE GOOD KEY HOTEL"
  },
  {
   "id": "dallas_elm_street_045",
   "surface": "sign",
-  "text": "AFTER THE SHOW"
+  "text": "AFTER THE SHOW",
+  "sub": "LATE SUPPER"
  },
  {
   "id": "dallas_elm_street_046",
   "surface": "sign",
   "text": "BEFORE THE SHOW",
-  "sub": "SAME KITCHEN"
+  "sub": "QUICK SUPPER"
  },
  {
   "id": "dallas_elm_street_047",
   "surface": "sign",
-  "text": "THE GLIDE"
+  "text": "THE GLIDE",
+  "sub": "DANCE SHOES"
  },
  {
   "id": "dallas_elm_street_048",
   "surface": "sign",
-  "text": "SUITCASE & SLIPPERS"
+  "text": "SUITCASE & SLIPPERS HOTEL"
  },
  {
   "id": "dallas_elm_street_049",
@@ -2551,29 +2665,32 @@
  {
   "id": "dallas_elm_street_050",
   "surface": "sign",
-  "text": "THE QUIET STROKE",
-  "sub": "NO SINGING"
+  "text": "QUIET PLEASE",
+  "sub": "POOL HALL"
  },
  {
   "id": "dallas_elm_street_051",
   "surface": "sign",
-  "text": "THE LAST BUTTON"
+  "text": "WE FOUND YOUR BUTTON",
+  "sub": "LAUNDRY"
  },
  {
   "id": "dallas_elm_street_052",
   "surface": "sign",
-  "text": "HOTEL TUXEDO"
+  "text": "HOTEL TUXEDO",
+  "sub": "PAJAMAS ALLOWED"
  },
  {
   "id": "dallas_elm_street_053",
   "surface": "sign",
-  "text": "HARDWOOD",
-  "sub": "TAPS FITTED"
+  "text": "TAP SHOES",
+  "sub": "NOT AFTER TEN"
  },
  {
   "id": "dallas_elm_street_054",
   "surface": "sign",
-  "text": "THE GOLDEN SLIPPER ROOMS"
+  "text": "HOTEL UPSTAIRS",
+  "sub": "JAZZ DOWNSTAIRS"
  },
  {
   "id": "dallas_elm_street_055",
@@ -2584,23 +2701,25 @@
  {
   "id": "dallas_elm_street_056",
   "surface": "sign",
-  "text": "HOTEL BACK TOMORROW"
+  "text": "HOTEL MONTROSE"
  },
  {
   "id": "dallas_elm_street_057",
   "surface": "sign",
   "text": "THE PORTER'S REST",
-  "sub": "14 HOURS STANDING"
+  "sub": "SOFT SHOES"
  },
  {
   "id": "dallas_elm_street_058",
   "surface": "sign",
-  "text": "THE BENT NOTE"
+  "text": "THE WRONG NOTE",
+  "sub": "MUSIC SHOP"
  },
  {
   "id": "dallas_elm_street_059",
   "surface": "sign",
-  "text": "THE RAZOR'S MANNERS"
+  "text": "SHARP RAZOR, STEADY HAND",
+  "sub": "BARBER"
  },
  {
   "id": "dallas_ervay_street_001",
@@ -2610,7 +2729,7 @@
  {
   "id": "dallas_ervay_street_001.garage",
   "surface": "door",
-  "text": "A FORD, SOME DAY"
+  "text": "THIS WILL BE A CAR ONE DAY"
  },
  {
   "id": "dallas_ervay_street_002",
@@ -2620,13 +2739,13 @@
  {
   "id": "dallas_ervay_street_002.garage",
   "surface": "door",
-  "text": "NAILS, STRAIGHT"
+  "text": "STRAIGHT NAILS"
  },
  {
   "id": "dallas_ervay_street_003",
   "surface": "mailbox",
   "text": "C. A. HARGIS",
-  "gate": "HE IS NOT HERE. NEXT DOOR."
+  "gate": "NO, HE IS NOT HERE EITHER."
  },
  {
   "id": "dallas_ervay_street_004",
@@ -2636,7 +2755,7 @@
  {
   "id": "dallas_ervay_street_004.garage",
   "surface": "door",
-  "text": "NAILS, NOT"
+  "text": "BENT NAILS"
  },
  {
   "id": "dallas_ervay_street_005",
@@ -2657,7 +2776,7 @@
   "id": "dallas_ervay_street_007.garage",
   "surface": "door",
   "text": "FATHER'S INVENTIONS",
-  "sub": "STAND CLEAR"
+  "sub": "STAND BACK"
  },
  {
   "id": "dallas_ervay_street_008",
@@ -2673,23 +2792,24 @@
   "id": "dallas_ervay_street_010",
   "surface": "mailbox",
   "text": "T. O. LAMKIN",
-  "gate": "WE ARE BOTH NEXT DOOR."
+  "gate": "IF YOU SELL BRUSHES, WE MOVED."
  },
  {
   "id": "dallas_ervay_street_010.garage",
   "surface": "door",
-  "text": "LUMBER FOR A PORCH",
-  "sub": "1928"
+  "text": "WOOD FOR A PORCH",
+  "sub": "SINCE 1928"
  },
  {
   "id": "dallas_ervay_street_011",
   "surface": "sign",
-  "text": "LAPEL & SON"
+  "text": "LAPEL & SON TAILORS"
  },
  {
   "id": "dallas_ervay_street_012",
   "surface": "sign",
-  "text": "HOT PLATE HARRY'S"
+  "text": "HOT PLATE HARRY'S CAFE",
+  "sub": "OUCH"
  },
  {
   "id": "dallas_ervay_street_013",
@@ -2699,149 +2819,158 @@
  {
   "id": "dallas_ervay_street_014",
   "surface": "sign",
-  "text": "NOTIONS",
-  "sub": "GOOD ONES"
+  "text": "SEW IT YOURSELF",
+  "sub": "CLOTH"
  },
  {
   "id": "dallas_ervay_street_015",
   "surface": "sign",
-  "text": "SEAM & BUTTON"
+  "text": "THE POPPED BUTTON",
+  "sub": "TAILOR"
  },
  {
   "id": "dallas_ervay_street_016",
   "surface": "sign",
-  "text": "PRESSED FOR TIME"
+  "text": "PRESSED FOR TIME",
+  "sub": "SUITS IRONED"
  },
  {
   "id": "dallas_ervay_street_017",
   "surface": "sign",
-  "text": "WARMER ROOMS",
-  "sub": "NEXT TO WARM ROOMS"
+  "text": "HOTEL SLEEPLESS",
+  "sub": "NEXT TO THE TRAINS"
  },
  {
   "id": "dallas_ervay_street_018",
   "surface": "sign",
-  "text": "THE LOOSE THREAD"
+  "text": "THE LOOSE THREAD TAILOR",
+  "sub": "DON'T PULL IT"
  },
  {
   "id": "dallas_ervay_street_019",
   "surface": "sign",
-  "text": "RECEIVERS IN BANKRUPTCY",
-  "sub": "RING TWICE"
+  "text": "BANKRUPTCY LAWYERS",
+  "sub": "PAY FIRST"
  },
  {
   "id": "dallas_ervay_street_020",
   "surface": "sign",
-  "text": "LAWFUL REWARD BUREAU",
+  "text": "LAWFUL REWARD",
+  "sub": "TURN IN A FRIEND",
   "brand": "bounty_mail"
  },
  {
   "id": "dallas_ervay_street_021",
   "surface": "sign",
-  "text": "BROGUE'S GALLERY"
+  "text": "THE LOUD SHOE SHOP"
  },
  {
   "id": "dallas_ervay_street_022",
   "surface": "sign",
   "text": "HOTEL MAGNOLIA",
-  "sub": "ONE MAGNOLIA"
+  "sub": "PLEASE DON'T PICK IT"
  },
  {
   "id": "dallas_ervay_street_023",
   "surface": "sign",
-  "text": "UNION OF NON-JOINERS"
+  "text": "DIVORCE LAWYER",
+  "sub": "SHE CALLED FIRST"
  },
  {
   "id": "dallas_ervay_street_024",
   "surface": "sign",
-  "text": "TITLE & GUESSWORK CO."
+  "text": "LAND TITLES",
+  "sub": "AND GUESSWORK"
  },
  {
   "id": "dallas_ervay_street_025",
   "surface": "sign",
-  "text": "LACES OUT"
+  "text": "TRIP & FALL",
+  "sub": "SHOELACES"
  },
  {
   "id": "dallas_ervay_street_026",
   "surface": "sign",
-  "text": "SECOND CUP",
-  "sub": "FIRST ONE'S PRACTICE"
+  "text": "SECOND CUP COFFEE",
+  "sub": "THE FIRST IS AWFUL"
  },
  {
   "id": "dallas_ervay_street_027",
   "surface": "sign",
-  "text": "THE SQUEAK SHOP"
+  "text": "THE SQUEAKY SHOE"
  },
  {
   "id": "dallas_ervay_street_028",
   "surface": "sign",
-  "text": "THE GRAND UNION",
-  "sub": "JACKS"
+  "text": "THE THIN WALLS HOTEL"
  },
  {
   "id": "dallas_ervay_street_029",
   "surface": "sign",
-  "text": "MAPS",
-  "sub": "YOU ARE HERE",
+  "text": "ROAD MAPS",
+  "sub": "YOU ARE PROBABLY HERE",
   "brand": "lost_maps"
  },
  {
   "id": "dallas_ervay_street_030",
   "surface": "sign",
-  "text": "ACTUARY",
-  "sub": "I WOULD NOT KNOW HOW LONG"
+  "text": "LIFE INSURANCE",
+  "sub": "YOU LOOK PALE"
  },
  {
   "id": "dallas_ervay_street_031",
   "surface": "sign",
-  "text": "DR. PURDY",
-  "sub": "PAINLESS TO HIM",
+  "text": "DR. PURDY, DENTIST",
+  "sub": "IT DIDN'T HURT ME",
   "brand": "tooth_fairway"
  },
  {
   "id": "dallas_ervay_street_032",
   "surface": "sign",
-  "text": "TAKEN IN",
-  "sub": "OR LET OUT"
+  "text": "TIGHT PANTS LET OUT",
+  "sub": "TAILOR"
  },
  {
   "id": "dallas_ervay_street_033",
   "surface": "sign",
-  "text": "DR. GUSTAFSON",
-  "sub": "UPSTAIRS FROM PURDY",
+  "text": "DR. GUSTAFSON, DENTIST",
+  "sub": "THE QUIET ONE",
   "brand": "gentle_gus"
  },
  {
   "id": "dallas_ervay_street_034",
   "surface": "sign",
-  "text": "CUE & EH"
+  "text": "CUE & EH? POOL HALL"
  },
  {
   "id": "dallas_ervay_street_035",
   "surface": "sign",
-  "text": "HINDSIGHT OPTICAL",
+  "text": "HINDSIGHT EYEGLASSES",
   "brand": "tru_view_eyes"
  },
  {
   "id": "dallas_ervay_street_036",
   "surface": "sign",
-  "text": "WHAT AILS YOU"
+  "text": "WHAT AILS YOU?",
+  "sub": "DRUG STORE"
  },
  {
   "id": "dallas_ervay_street_037",
   "surface": "sign",
-  "text": "SPARKS PLUG'S"
+  "text": "SPARKY'S SPARK PLUGS",
+  "sub": "ZAP"
  },
  {
   "id": "dallas_ervay_street_038",
   "surface": "sign",
   "text": "THE NICKEL SANDWICH",
-  "sub": "NOW 6c"
+  "sub": "NOW 6 CENTS"
  },
  {
   "id": "dallas_ervay_street_039",
   "surface": "sign",
-  "text": "EVEN LOTS"
+  "text": "ICE BOXES",
+  "sub": "VERY COOL"
  },
  {
   "id": "dallas_good_street_001",
@@ -2861,19 +2990,19 @@
  {
   "id": "dallas_good_street_004",
   "surface": "sign",
-  "text": "TWO CHAIRS, NO WAITING",
-  "sub": "ONE BARBER"
+  "text": "TWO CHAIRS, ONE BARBER"
  },
  {
   "id": "dallas_good_street_005",
   "surface": "sign",
-  "text": "RIBS BY PROFESSOR"
+  "text": "RIBS BY PROFESSOR",
+  "sub": "PHD IN SAUCE"
  },
  {
   "id": "dallas_good_street_006",
   "surface": "sign",
   "text": "HOTEL SUNRISE",
-  "sub": "CHECKOUT AT NOON, SURELY"
+  "sub": "CHECKOUT AT NOON"
  },
  {
   "id": "dallas_good_street_007",
@@ -2884,23 +3013,23 @@
   "id": "dallas_good_street_008",
   "surface": "sign",
   "text": "PARTED FRIENDS",
-  "sub": "LEFT OR RIGHT"
+  "sub": "BARBER"
  },
  {
   "id": "dallas_good_street_009",
   "surface": "sign",
-  "text": "HIGH C MUSIC"
+  "text": "HIGH C MUSIC SHOP"
  },
  {
   "id": "dallas_good_street_010",
   "surface": "sign",
-  "text": "THE BACK TABLE"
+  "text": "THE BACK TABLE BAR"
  },
  {
   "id": "dallas_good_street_011",
   "surface": "sign",
-  "text": "HER RING",
-  "sub": "HIS TIME"
+  "text": "SHE SAID NO",
+  "sub": "RINGS, HALF PRICE"
  },
  {
   "id": "dallas_good_street_012",
@@ -2911,7 +3040,8 @@
  {
   "id": "dallas_good_street_013",
   "surface": "sign",
-  "text": "SATURDAY NIGHT SOLES"
+  "text": "SATURDAY NIGHT SOLES",
+  "sub": "DANCE SHOES"
  },
  {
   "id": "dallas_good_street_014",
@@ -2921,111 +3051,118 @@
  {
   "id": "dallas_good_street_015",
   "surface": "sign",
-  "text": "LAST RESORT",
-  "sub": "SEA VIEW NO"
+  "text": "LAST RESORT PAWN SHOP",
+  "sub": "NO BEACH"
  },
  {
   "id": "dallas_good_street_016",
   "surface": "sign",
-  "text": "LAST CHORUS"
+  "text": "LAST CHORUS BAR"
  },
  {
   "id": "dallas_good_street_017",
   "surface": "sign",
-  "text": "TUBES & TROUBLE"
+  "text": "TUBES & TROUBLE",
+  "sub": "RADIO REPAIR"
  },
  {
   "id": "dallas_good_street_018",
   "surface": "sign",
-  "text": "HAIR TODAY"
+  "text": "HAIR TODAY",
+  "sub": "GONE TOMORROW. BARBER"
  },
  {
   "id": "dallas_good_street_019",
   "surface": "sign",
-  "text": "SUNDAY MORNING SOLES"
+  "text": "SUNDAY MORNING SOLES",
+  "sub": "CHURCH SHOES"
  },
  {
   "id": "dallas_good_street_021",
   "surface": "sign",
-  "text": "THE QUIET FLOOR"
+  "text": "THE QUIET FLOOR HOTEL"
  },
  {
   "id": "dallas_good_street_022",
   "surface": "sign",
-  "text": "ZACHARY'S DRAPE"
+  "text": "ZACHARY'S SUITS",
+  "sub": "MIRROR IS FREE"
  },
  {
   "id": "dallas_good_street_023",
   "surface": "sign",
-  "text": "THE SECOND FIDDLE",
-  "sub": "$4"
+  "text": "SECOND FIDDLE",
+  "sub": "PAWN SHOP. $4"
  },
  {
   "id": "dallas_good_street_024",
   "surface": "sign",
-  "text": "DRUMMERS IN THE CELLAR",
-  "sub": "ROOMS ABOVE"
+  "text": "THE BRASS BED HOTEL"
  },
  {
   "id": "dallas_good_street_025",
   "surface": "sign",
-  "text": "HOTEL MONTROSE"
+  "text": "THE FEATHER BED HOTEL",
+  "sub": "ACHOO"
  },
  {
   "id": "dallas_good_street_026",
   "surface": "sign",
   "text": "GUITARS",
-  "sub": "PLAY SOMETHING ELSE"
+  "sub": "PLEASE LEARN A SECOND SONG"
  },
  {
   "id": "dallas_good_street_027",
   "surface": "sign",
-  "text": "THE LONG STORY",
-  "sub": "THE SHORT BACK & SIDES"
+  "text": "LONG STORY, SHORT HAIR",
+  "sub": "BARBER"
  },
  {
   "id": "dallas_good_street_028",
   "surface": "sign",
   "text": "FRIENDLY NEIGHBOR LOANS",
-  "sub": "THIS WEEK",
+  "sub": "WE KNOW WHERE YOU LIVE",
   "brand": "friendly_neighbor"
  },
  {
   "id": "dallas_good_street_029",
   "surface": "sign",
-  "text": "SUNDAY SUIT",
+  "text": "SUNDAY SUITS",
   "sub": "READY SATURDAY"
  },
  {
   "id": "dallas_good_street_030",
   "surface": "sign",
-  "text": "TICKET & HOPE"
+  "text": "WE TAKE ANYTHING",
+  "sub": "PAWN SHOP"
  },
  {
   "id": "dallas_good_street_032",
   "surface": "sign",
   "text": "HOT WATER LAUNDRY",
-  "sub": "WE ARE ALWAYS IN IT"
+  "sub": "ALWAYS IN IT"
  },
  {
   "id": "dallas_good_street_033",
   "surface": "sign",
-  "text": "DOUBLE SIX"
+  "text": "DOUBLE SIX DOMINOES"
  },
  {
   "id": "dallas_good_street_034",
   "surface": "sign",
-  "text": "THE RESERVED TABLE"
+  "text": "NO SNORING HOTEL"
  },
  {
   "id": "dallas_good_street_035",
   "surface": "sign",
-  "text": "THE CORRECT VERSION"
+  "text": "HE DID ASK FOR IT",
+  "sub": "BARBER"
  },
  {
   "id": "dallas_good_street_036",
   "surface": "sign",
-  "text": "THE EIGHT BARS"
+  "text": "EIGHT BARS",
+  "sub": "RECORDS, NOT DRINKS"
  },
  {
   "id": "dallas_good_street_037",
@@ -3036,81 +3173,88 @@
  {
   "id": "dallas_good_street_038",
   "surface": "sign",
-  "text": "THE GOOD MEDICINE"
+  "text": "THE GOOD MEDICINE DRUG STORE"
  },
  {
   "id": "dallas_good_street_039",
   "surface": "sign",
-  "text": "MUSTACHE & SONS"
+  "text": "MUSTACHE & SONS",
+  "sub": "BARBERS"
  },
  {
   "id": "dallas_good_street_040",
   "surface": "sign",
-  "text": "HOTEL CADENZA"
+  "text": "HOTEL LULLABY"
  },
  {
   "id": "dallas_good_street_041",
   "surface": "sign",
-  "text": "SWEET POTATO JACKSON'S"
+  "text": "SWEET POTATO JACKSON'S",
+  "sub": "PIES"
  },
  {
   "id": "dallas_good_street_042",
   "surface": "sign",
-  "text": "NIGHT BELL PHARMACY",
-  "sub": "DR. IS AWAKE"
+  "text": "NIGHT BELL DRUG STORE",
+  "sub": "RING, HE IS UP"
  },
  {
   "id": "dallas_good_street_043",
   "surface": "sign",
-  "text": "EASY COME LOANS"
+  "text": "EASY COME LOANS",
+  "sub": "PAWN SHOP"
  },
  {
   "id": "dallas_good_street_044",
   "surface": "sign",
   "text": "EASY GO LOANS",
-  "sub": "NEXT DOOR"
+  "sub": "PAWN SHOP"
  },
  {
   "id": "dallas_good_street_045",
   "surface": "sign",
-  "text": "HALF A SACK",
-  "sub": "SAME OWNER, 1932"
+  "text": "HALF A SACK GROCERY",
+  "sub": "HALF THE PRICE"
  },
  {
   "id": "dallas_good_street_046",
   "surface": "sign",
-  "text": "NEIGHBOR'S PANTRY"
+  "text": "NEIGHBOR'S PANTRY GROCERY"
  },
  {
   "id": "dallas_good_street_047",
   "surface": "sign",
-  "text": "FOLDED BY FOUR"
+  "text": "THE MISSING SOCK LAUNDRY"
  },
  {
   "id": "dallas_good_street_048",
   "surface": "sign",
-  "text": "TIN & TWINE"
+  "text": "DENTED CANS",
+  "sub": "GROCERY"
  },
  {
   "id": "dallas_good_street_049",
   "surface": "sign",
-  "text": "PEAS & QUARRELS"
+  "text": "WASH YOUR CARROTS",
+  "sub": "GROCERY"
  },
  {
   "id": "dallas_good_street_050",
   "surface": "sign",
-  "text": "CLUTCHERS"
+  "text": "CLUTCHES",
+  "sub": "GRIND NO MORE"
  },
  {
   "id": "dallas_good_street_051",
   "surface": "sign",
   "text": "RADIATORS",
-  "sub": "LEAKS ADDED"
+  "sub": "LEAKS FIXED, MOSTLY"
  },
  {
   "id": "dallas_good_street_052",
   "surface": "sign",
-  "text": "HIDES, WOOL & REMORSE"
+  "text": "HIDES & WOOL",
+  "sub": "SORRY, COWS"
  },
  {
   "id": "dallas_good_street_053",
@@ -3138,7 +3282,7 @@
  {
   "id": "dallas_griffin_street_001.garage",
   "surface": "door",
-  "text": "WE KNOW IT LEANS"
+  "text": "YES, IT LEANS"
  },
  {
   "id": "dallas_griffin_street_002",
@@ -3158,20 +3302,19 @@
  {
   "id": "dallas_griffin_street_004.garage",
   "surface": "door",
-  "text": "PIGEONS",
-  "sub": "RACING"
+  "text": "RACING PIGEONS"
  },
  {
   "id": "dallas_griffin_street_005",
   "surface": "mailbox",
   "text": "W. P. ARBUCKLE",
-  "gate": "KNOCK LOUD. GRANDPA. NOT DEAF, PROUD."
+  "gate": "KNOCK LOUD. GRANDPA IS PRETENDING TO BE DEAF."
  },
  {
   "id": "dallas_griffin_street_005.garage",
   "surface": "door",
   "text": "PIGEONS",
-  "sub": "LOSERS"
+  "sub": "SLOW ONES"
  },
  {
   "id": "dallas_griffin_street_006",
@@ -3192,7 +3335,8 @@
  {
   "id": "dallas_griffin_street_007.garage",
   "surface": "door",
-  "text": "MOONFLOWERS"
+  "text": "MOONSHINE",
+  "sub": "I MEAN MOPS"
  },
  {
   "id": "dallas_griffin_street_008",
@@ -3202,7 +3346,7 @@
  {
   "id": "dallas_griffin_street_008.garage",
   "surface": "door",
-  "text": "KINDLING",
+  "text": "FIREWOOD",
   "sub": "WAS A PIANO"
  },
  {
@@ -3213,8 +3357,8 @@
  {
   "id": "dallas_griffin_street_009.garage",
   "surface": "door",
-  "text": "IRON",
-  "sub": "TULLY KEEP OFF"
+  "text": "SCRAP IRON",
+  "sub": "HANDS OFF"
  },
  {
   "id": "dallas_griffin_street_010",
@@ -3246,50 +3390,53 @@
   "id": "dallas_griffin_street_014",
   "surface": "sign",
   "text": "FOOT DOCTOR",
-  "sub": "STAIRS, SORRY"
+  "sub": "SORRY ABOUT THE STAIRS"
  },
  {
   "id": "dallas_griffin_street_015",
   "surface": "sign",
-  "text": "DUNKER'S"
+  "text": "DUNKER'S DOUGHNUTS"
  },
  {
   "id": "dallas_griffin_street_016",
   "surface": "sign",
   "text": "THE SAME AGAIN",
-  "sub": "PRESCRIPTIONS"
+  "sub": "DRUG STORE"
  },
  {
   "id": "dallas_griffin_street_017",
   "surface": "mailbox",
   "text": "T. O. WAGSTAFF",
-  "gate": "IRONING. ADVICE."
+  "gate": "IRONING DONE. ADVICE FREE."
  },
  {
   "id": "dallas_griffin_street_018",
   "surface": "sign",
-  "text": "EIGHT BALL IN THE CORNER"
+  "text": "EIGHT BALL IN THE CORNER",
+  "sub": "POOL"
  },
  {
   "id": "dallas_griffin_street_019",
   "surface": "sign",
-  "text": "TAILS, YOU WIN"
+  "text": "TOP HATS & TAILS",
+  "sub": "FANCY SUITS"
  },
  {
   "id": "dallas_griffin_street_020",
   "surface": "sign",
-  "text": "THE TROUSER EXCHANGE"
+  "text": "TROUSERS SWAPPED",
+  "sub": "BRING YOURS"
  },
  {
   "id": "dallas_griffin_street_021",
   "surface": "sign",
   "text": "STOCKS & BONDS",
-  "sub": "WALLPAPER GRADE"
+  "sub": "NOW HALF WORTHLESS"
  },
  {
   "id": "dallas_griffin_street_022",
   "surface": "sign",
-  "text": "MOTHER'S ORDERS PHARMACY"
+  "text": "MOTHER'S ORDERS DRUG STORE"
  },
  {
   "id": "dallas_griffin_street_023",
@@ -3299,24 +3446,26 @@
  {
   "id": "dallas_griffin_street_024",
   "surface": "sign",
-  "text": "HOTEL TEXAS, SMALL"
+  "text": "HOTEL TEXAS",
+  "sub": "VERY SMALL"
  },
  {
   "id": "dallas_griffin_street_025",
   "surface": "sign",
-  "text": "COLLECTIONS",
-  "sub": "WE ARE OUTSIDE"
+  "text": "DEBT COLLECTORS",
+  "sub": "WE ARE BEHIND YOU"
  },
  {
   "id": "dallas_griffin_street_026",
   "surface": "sign",
-  "text": "AUNT PATIENCE LUNCH",
-  "sub": "WAIT TO BE SEATED"
+  "text": "AUNT PATIENCE'S CAFE",
+  "sub": "PLEASE WAIT"
  },
  {
   "id": "dallas_griffin_street_027",
   "surface": "sign",
-  "text": "THE OVER EASY"
+  "text": "THE OVER EASY",
+  "sub": "EGGS"
  },
  {
   "id": "dallas_griffin_street_028",
@@ -3327,20 +3476,21 @@
  {
   "id": "dallas_griffin_street_029",
   "surface": "sign",
-  "text": "THIRSTY VOTERS' LEAGUE",
+  "text": "THIRSTY VOTERS' BEER PARTY",
   "brand": "wet_league"
  },
  {
   "id": "dallas_griffin_street_030",
   "surface": "sign",
-  "text": "GASSAWAY HEADQUARTERS",
-  "sub": "LISTENING BY SHIFTS",
+  "text": "GASSAWAY FOR SENATE",
+  "sub": "HE IS TALKING NOW",
   "brand": "gassaway"
  },
  {
   "id": "dallas_griffin_street_031",
   "surface": "sign",
-  "text": "ONE EVERY FOUR HOURS"
+  "text": "ONE EVERY FOUR HOURS",
+  "sub": "DRUG STORE"
  },
  {
   "id": "dallas_griffin_street_032",
@@ -3351,13 +3501,13 @@
  {
   "id": "dallas_griffin_street_034",
   "surface": "sign",
-  "text": "KNOCK HOTEL"
+  "text": "KNOCK FIRST HOTEL"
  },
  {
   "id": "dallas_griffin_street_035",
   "surface": "sign",
   "text": "HOTEL VIEW",
-  "sub": "OF HOTEL KNOCK"
+  "sub": "OF THE OTHER HOTEL"
  },
  {
   "id": "dallas_griffin_street_037",
@@ -3368,8 +3518,8 @@
  {
   "id": "dallas_griffin_street_038",
   "surface": "sign",
-  "text": "LONE STAR GLASS",
-  "sub": "CAREFUL"
+  "text": "WINDOW GLASS",
+  "sub": "CAREFUL! OH NO"
  },
  {
   "id": "dallas_griffin_street_039",
@@ -3381,18 +3531,20 @@
  {
   "id": "dallas_griffin_street_040",
   "surface": "sign",
-  "text": "THE SAMPLE CASE"
+  "text": "THE SALESMAN'S HOTEL",
+  "sub": "NO SELLING"
  },
  {
   "id": "dallas_griffin_street_041",
   "surface": "sign",
-  "text": "HAMMER HANDLES ONLY"
+  "text": "HAMMER HANDLES",
+  "sub": "NO HAMMERS"
  },
  {
   "id": "dallas_griffin_street_042",
   "surface": "sign",
-  "text": "COLD SHOULDER ROOM",
-  "sub": "HAM & POTATO SALAD"
+  "text": "COLD SHOULDER CAFE",
+  "sub": "HAM AND RUDE WAITERS"
  },
  {
   "id": "dallas_hall_street_001",
@@ -3407,18 +3559,19 @@
  {
   "id": "dallas_hall_street_002.garage",
   "surface": "door",
-  "text": "HAY, UNSLEPT IN"
+  "text": "HAY",
+  "sub": "NO NAPS"
  },
  {
   "id": "dallas_hall_street_003",
   "surface": "mailbox",
   "text": "E. B. FINCHER",
-  "gate": "FORTUNES TOLD, FENCES MENDED."
+  "gate": "FORTUNES TOLD. FENCES MENDED."
  },
  {
   "id": "dallas_hall_street_003.garage",
   "surface": "door",
-  "text": "ICE CREAM CHURN",
+  "text": "ICE CREAM MAKER",
   "sub": "SHARE"
  },
  {
@@ -3439,7 +3592,8 @@
  {
   "id": "dallas_hall_street_005.garage",
   "surface": "door",
-  "text": "THE LODGE POLE"
+  "text": "SNAKES?",
+  "sub": "MAYBE"
  },
  {
   "id": "dallas_hall_street_006",
@@ -3449,7 +3603,7 @@
  {
   "id": "dallas_hall_street_006.garage",
   "surface": "door",
-  "text": "OUR OTHER ROOM"
+  "text": "MY OTHER ROOM"
  },
  {
   "id": "dallas_hall_street_007",
@@ -3460,7 +3614,7 @@
   "id": "dallas_hall_street_008",
   "surface": "mailbox",
   "text": "L. C. HATFIELD",
-  "gate": "IF YOU ARE FROM THE BANK, THE GATE STICKS."
+  "gate": "IF YOU ARE FROM THE BANK, NOBODY LIVES HERE."
  },
  {
   "id": "dallas_hall_street_008.garage",
@@ -3480,7 +3634,8 @@
  {
   "id": "dallas_hall_street_010.garage",
   "surface": "door",
-  "text": "HE FIXED IT"
+  "text": "HE FIXED IT",
+  "sub": "IT FELL DOWN"
  },
  {
   "id": "dallas_hall_street_011",
@@ -3506,7 +3661,7 @@
   "id": "dallas_harwood_street_003",
   "surface": "mailbox",
   "text": "R. S. YOUNGER",
-  "gate": "IF YOU ARE FROM THE CHURCH, SO DID WE."
+  "gate": "IF YOU ARE FROM THE CHURCH, WE WERE ILL."
  },
  {
   "id": "dallas_harwood_street_004",
@@ -3531,20 +3686,21 @@
  {
   "id": "dallas_harwood_street_008",
   "surface": "sign",
-  "text": "RIBBON, REVISED"
+  "text": "RIBBONS & BOWS",
+  "sub": "FIT TO BE TIED"
  },
  {
   "id": "dallas_harwood_street_009",
   "surface": "sign",
   "text": "OTT'S HAMBURGERS",
-  "sub": "KEEP RIGHT",
+  "sub": "BETTER THAN MY BROTHER'S",
   "brand": "ott_east"
  },
  {
   "id": "dallas_harwood_street_010",
   "surface": "sign",
   "text": "THE OTHER OTT'S",
-  "sub": "THE HONEST ONE",
+  "sub": "BETTER HAMBURGERS",
   "brand": "ott_west"
  },
  {
@@ -3555,53 +3711,56 @@
  {
   "id": "dallas_harwood_street_012",
   "surface": "sign",
-  "text": "MIDNIGHT NOONAN'S",
-  "sub": "SAME NOONAN"
+  "text": "MIDNIGHT NOONAN'S CAFE",
+  "sub": "SAME MAN, NO SLEEP"
  },
  {
   "id": "dallas_harwood_street_014",
   "surface": "sign",
-  "text": "WALKER & RUNNER"
+  "text": "WALKER & RUNNER SHOES"
  },
  {
   "id": "dallas_harwood_street_015",
   "surface": "sign",
-  "text": "LACE & DOUBT"
+  "text": "LACE CURTAINS",
+  "sub": "SPY BETTER"
  },
  {
   "id": "dallas_harwood_street_016",
   "surface": "sign",
-  "text": "LONE PRAIRIE COACH OFFICE",
+  "text": "LONE PRAIRIE BUS OFFICE",
   "brand": "longhorn_coach"
  },
  {
   "id": "dallas_harwood_street_017",
   "surface": "sign",
-  "text": "VESTED INTERESTS"
+  "text": "VESTED INTERESTS",
+  "sub": "SUITS & VESTS"
  },
  {
   "id": "dallas_harwood_street_018",
   "surface": "sign",
-  "text": "DR. GOODNIGHT'S",
+  "text": "DR. GOODNIGHT'S DRUGS",
   "sub": "OPEN ALL NIGHT"
  },
  {
   "id": "dallas_harwood_street_019",
   "surface": "sign",
-  "text": "COMMERCE CORN PLASTER",
+  "text": "TREAD-LIGHTLY FOOT PLASTERS",
+  "sub": "DRUG STORE",
   "brand": "bunion_brothers"
  },
  {
   "id": "dallas_harwood_street_020",
   "surface": "sign",
   "text": "YESTERDAY'S BREAD",
-  "sub": "TODAY"
+  "sub": "BAKERY"
  },
  {
   "id": "dallas_harwood_street_021",
   "surface": "sign",
-  "text": "STANDING FEET",
-  "sub": "CLERKS' SHOES"
+  "text": "SORE FEET?",
+  "sub": "SHOES FOR CLERKS"
  },
  {
   "id": "dallas_harwood_street_022",
@@ -3612,106 +3771,117 @@
  {
   "id": "dallas_harwood_street_023",
   "surface": "sign",
-  "text": "T.T. & E. CLAIMS",
-  "sub": "TAKE A CHAIR, TAKE A BOOK",
+  "text": "T.T. & E. RAILROAD",
+  "sub": "COMPLAINTS, TAKE A NUMBER",
   "brand": "tt_and_e"
  },
  {
   "id": "dallas_harwood_street_024",
   "surface": "sign",
-  "text": "PUBLIC STENOGRAPHER",
-  "sub": "I DID NOT HEAR THAT"
+  "text": "LETTERS TYPED",
+  "sub": "I READ THEM ALL"
  },
  {
   "id": "dallas_harwood_street_025",
   "surface": "sign",
-  "text": "SQUILL'S SQUILLS"
+  "text": "IT TASTES HORRIBLE",
+  "sub": "DRUG STORE"
  },
  {
   "id": "dallas_harwood_street_026",
   "surface": "sign",
-  "text": "INVISIBLE MENDER",
-  "sub": "I AM HERE"
+  "text": "THE INVISIBLE TAILOR",
+  "sub": "I AM IN HERE"
  },
  {
   "id": "dallas_harwood_street_027",
   "surface": "sign",
-  "text": "WIRELESS, MOSTLY WIRE"
+  "text": "WIRELESS RADIOS",
+  "sub": "MOSTLY WIRES"
  },
  {
   "id": "dallas_harwood_street_028",
   "surface": "sign",
-  "text": "COAL OFFICE"
+  "text": "COAL OFFICE",
+  "sub": "WIPE YOUR FEET AFTER"
  },
  {
   "id": "dallas_harwood_street_029",
   "surface": "sign",
   "text": "BOOTLICK & SONS",
-  "sub": "SHINES"
+  "sub": "SHOE SHINE"
  },
  {
   "id": "dallas_harwood_street_030",
   "surface": "sign",
   "text": "REAL ESTATE",
-  "sub": "REALLY"
+  "sub": "SLIGHTLY HAUNTED"
  },
  {
   "id": "dallas_harwood_street_031",
   "surface": "sign",
-  "text": "THE SALT LICK"
+  "text": "FAT PIG FEED",
+  "sub": "IT WORKS"
  },
  {
   "id": "dallas_harwood_street_032",
   "surface": "sign",
-  "text": "NO BRAKES",
-  "sub": "COME IN"
+  "text": "NO BRAKES?",
+  "sub": "AIM FOR THE HAY"
  },
  {
   "id": "dallas_harwood_street_033",
   "surface": "sign",
-  "text": "HOTEL PENDING"
+  "text": "HOTEL NEARLY READY",
+  "sub": "MIND THE PAINT"
  },
  {
   "id": "dallas_harwood_street_034",
   "surface": "sign",
-  "text": "REALTOR",
-  "sub": "MORE REALLY"
+  "text": "LAND FOR SALE",
+  "sub": "MOSTLY DRY"
  },
  {
   "id": "dallas_harwood_street_035",
   "surface": "sign",
-  "text": "THE OPEN CRATE"
+  "text": "NO SQUEEZING THE FRUIT",
+  "sub": "GROCERY"
  },
  {
   "id": "dallas_harwood_street_036",
   "surface": "sign",
-  "text": "HAMMER HEADS ONLY"
+  "text": "HAMMERS",
+  "sub": "NO HANDLES"
  },
  {
   "id": "dallas_harwood_street_037",
   "surface": "sign",
-  "text": "BROOM CORN DEPOT"
+  "text": "BROOMS",
+  "sub": "SWEEPING PRICES"
  },
  {
   "id": "dallas_harwood_street_038",
   "surface": "sign",
   "text": "COTTON",
-  "sub": "SOFT GOODS"
+  "sub": "SOFTEST FLOOR IN TOWN"
  },
  {
   "id": "dallas_harwood_street_039",
   "surface": "sign",
-  "text": "HARD GOODS"
+  "text": "ROCKS",
+  "sub": "WE HAVE PLENTY"
  },
  {
   "id": "dallas_harwood_street_040",
   "surface": "sign",
-  "text": "WHO'S FENDER"
+  "text": "WHO'S FENDER WAS THIS",
+  "sub": "AUTO PARTS"
  },
  {
   "id": "dallas_harwood_street_041",
   "surface": "sign",
-  "text": "GREEN'S GREENS"
+  "text": "GREEN'S GREENS",
+  "sub": "GROCERY"
  },
  {
   "id": "dallas_houston_street_001",
@@ -3731,8 +3901,8 @@
  {
   "id": "dallas_houston_street_002.garage",
   "surface": "door",
-  "text": "SEED POTATOES",
-  "sub": "COUNTED"
+  "text": "POTATOES",
+  "sub": "I COUNTED THEM"
  },
  {
   "id": "dallas_houston_street_003",
@@ -3752,7 +3922,8 @@
  {
   "id": "dallas_houston_street_004.garage",
   "surface": "door",
-  "text": "SLEDS"
+  "text": "SLEDS",
+  "sub": "WAITING FOR SNOW"
  },
  {
   "id": "dallas_houston_street_005",
@@ -3762,13 +3933,13 @@
  {
   "id": "dallas_houston_street_006",
   "surface": "sign",
-  "text": "HOLD THIS HARDWARE"
+  "text": "SCREWS LOOSE HARDWARE"
  },
  {
   "id": "dallas_houston_street_007",
   "surface": "sign",
   "text": "ANVILS",
-  "sub": "FREE DELIVERY IF YOU CATCH"
+  "sub": "FREE IF YOU CAN CARRY ONE"
  },
  {
   "id": "dallas_houston_street_008",
@@ -3778,12 +3949,14 @@
  {
   "id": "dallas_houston_street_009",
   "surface": "sign",
-  "text": "THE TOAST OF ELM ST."
+  "text": "THE TOAST OF ELM ST.",
+  "sub": "IT IS TOAST"
  },
  {
   "id": "dallas_houston_street_010",
   "surface": "sign",
-  "text": "MOTHS BEATEN"
+  "text": "MOTH HOLES FIXED",
+  "sub": "TAILOR"
  },
  {
   "id": "dallas_houston_street_011",
@@ -3794,138 +3967,148 @@
  {
   "id": "dallas_houston_street_012",
   "surface": "sign",
-  "text": "TOOLS",
-  "sub": "LENT ONCE"
+  "text": "HAMMER & THUMB HARDWARE",
+  "sub": "OUCH"
  },
  {
   "id": "dallas_houston_street_013",
   "surface": "sign",
-  "text": "PIE EYE PIE"
+  "text": "MY PIE",
+  "sub": "GET YOUR OWN"
  },
  {
   "id": "dallas_houston_street_014",
   "surface": "sign",
-  "text": "CLEAN BREAST LAUNDERERS"
+  "text": "CLEAN SHIRT & CO."
  },
  {
   "id": "dallas_houston_street_015",
   "surface": "sign",
-  "text": "THE TUNING KNOB"
+  "text": "TURN IT DOWN",
+  "sub": "RADIOS"
  },
  {
   "id": "dallas_houston_street_016",
   "surface": "sign",
   "text": "THE STEAK-OUT",
-  "sub": "POLICE WELCOME"
+  "sub": "COPS WELCOME"
  },
  {
   "id": "dallas_houston_street_017",
   "surface": "sign",
-  "text": "AXLE & GREASE"
+  "text": "AXLE & GREASE",
+  "sub": "AUTO REPAIR"
  },
  {
   "id": "dallas_houston_street_018",
   "surface": "sign",
-  "text": "ALIBI LUNCH ROOM"
+  "text": "ALIBI CAFE",
+  "sub": "YOU WERE HERE ALL NIGHT"
  },
  {
   "id": "dallas_houston_street_019",
   "surface": "sign",
-  "text": "PIANOS",
-  "sub": "(BEDBUGS)",
+  "text": "BEDBUG KILLERS",
+  "sub": "SHH",
   "brand": "bed_bug"
  },
  {
   "id": "dallas_houston_street_020",
   "surface": "sign",
   "text": "HEAVE BROS. PIANO MOVING",
-  "sub": "WE DROPPED ONE",
+  "sub": "WE ONLY DROPPED ONE",
   "brand": "piano_movers"
  },
  {
   "id": "dallas_houston_street_021",
   "surface": "sign",
-  "text": "THE SCRATCH"
+  "text": "SCRATCH AGAIN POOL HALL"
  },
  {
   "id": "dallas_houston_street_022",
   "surface": "sign",
-  "text": "COURTHOUSE CHOP HOUSE",
-  "sub": "SENTENCES & SAUSAGE"
+  "text": "COURTHOUSE LUNCH",
+  "sub": "LAST MEALS"
  },
  {
   "id": "dallas_houston_street_023",
   "surface": "sign",
   "text": "ROOMS",
-  "sub": "SOME WITH WALLS"
+  "sub": "MOST HAVE WALLS"
  },
  {
   "id": "dallas_houston_street_024",
   "surface": "sign",
-  "text": "LEECHES",
-  "sub": "RETIRED"
+  "text": "NO MORE LEECHES",
+  "sub": "DRUG STORE"
  },
  {
   "id": "dallas_houston_street_025",
   "surface": "sign",
   "text": "DAUGHTERS OF SOMEBODY",
+  "sub": "MEMBERS ONLY",
   "brand": "daughters_of"
  },
  {
   "id": "dallas_houston_street_026",
   "surface": "sign",
-  "text": "THE DIPSTICK"
+  "text": "THE DIPSTICK",
+  "sub": "MOTOR OIL"
  },
  {
   "id": "dallas_houston_street_027",
   "surface": "sign",
-  "text": "NAILED IT"
+  "text": "HOLD THIS HARDWARE"
  },
  {
   "id": "dallas_houston_street_028",
   "surface": "sign",
   "text": "WHEELS",
-  "sub": "TAKE FOUR"
+  "sub": "YOU NEED FOUR"
  },
  {
   "id": "dallas_houston_street_029",
   "surface": "sign",
-  "text": "THIRD MORTGAGES"
+  "text": "THIRD MORTGAGES",
+  "sub": "GOOD LUCK"
  },
  {
   "id": "dallas_houston_street_030",
   "surface": "sign",
-  "text": "GRIST & GRAIN"
+  "text": "HORSES EAT HERE",
+  "sub": "FEED STORE"
  },
  {
   "id": "dallas_lamar_avenue_001",
   "surface": "sign",
-  "text": "CHOPS, SIR"
+  "text": "HAM'S MEATS",
+  "sub": "MR. HAM, BUTCHER"
  },
  {
   "id": "dallas_lamar_avenue_002",
   "surface": "sign",
   "text": "HONEST LEM'S",
-  "sub": "LIKE THAT WHEN WE GOT IT",
+  "sub": "USED CARS, MOST WHEELS",
   "brand": "flivver_king"
  },
  {
   "id": "dallas_lamar_avenue_003",
   "surface": "sign",
-  "text": "LAMP BLACK CO."
+  "text": "LAMP OIL",
+  "sub": "PLEASE DON'T SMOKE"
  },
  {
   "id": "dallas_lamar_avenue_004",
   "surface": "sign",
   "text": "HONESTER CLEM'S",
-  "sub": "ASK ABOUT LEM",
+  "sub": "USED CARS WITH BRAKES",
   "brand": "cousin_clem"
  },
  {
   "id": "dallas_lamar_avenue_005",
   "surface": "sign",
   "text": "HAY",
-  "sub": "NO SMOKING"
+  "sub": "PLEASE DON'T SMOKE EITHER"
  },
  {
   "id": "dallas_malcolm_street_001",
@@ -3945,17 +4128,19 @@
  {
   "id": "dallas_malcolm_street_004",
   "surface": "sign",
-  "text": "GENTLEMAN'S CUSHION"
+  "text": "EXCUSES HEARD HERE",
+  "sub": "POOL HALL"
  },
  {
   "id": "dallas_malcolm_street_005",
   "surface": "sign",
-  "text": "THE OLIVE STREET PLATE"
+  "text": "TWO PORK CHOPS",
+  "sub": "THAT IS THE MENU"
  },
  {
   "id": "dallas_malcolm_street_006",
   "surface": "sign",
-  "text": "THE STRAIGHT SHOT"
+  "text": "THE STRAIGHT SHOT POOL HALL"
  },
  {
   "id": "dallas_malcolm_street_007",
@@ -3965,39 +4150,41 @@
  {
   "id": "dallas_malcolm_street_008",
   "surface": "sign",
-  "text": "HONEY & LEMON DRUGS"
+  "text": "HONEY & LEMON DRUG STORE"
  },
  {
   "id": "dallas_malcolm_street_009",
   "surface": "sign",
-  "text": "THE BRASS BED"
+  "text": "THE GOLDEN SLIPPER HOTEL"
  },
  {
   "id": "dallas_malcolm_street_010",
   "surface": "sign",
-  "text": "THE FEATHER BED",
-  "sub": "ACROSS FROM THE BRASS"
+  "text": "HOTEL TOMORROW",
+  "sub": "PAY TODAY"
  },
  {
   "id": "dallas_malcolm_street_011",
   "surface": "sign",
-  "text": "THE SHIRT TAIL"
+  "text": "WHAT IS THIS STAIN?",
+  "sub": "LAUNDRY"
  },
  {
   "id": "dallas_malcolm_street_013",
   "surface": "sign",
-  "text": "TWO SISTERS & A STOVE"
+  "text": "TWO SISTERS & A STOVE",
+  "sub": "CAFE"
  },
  {
   "id": "dallas_malcolm_street_014",
   "surface": "sign",
-  "text": "PULLMAN REST",
+  "text": "PULLMAN REST HOTEL",
   "sub": "BEDS STAND STILL"
  },
  {
   "id": "dallas_malcolm_street_015",
   "surface": "sign",
-  "text": "SMOKE RING"
+  "text": "SMOKE RING BARBECUE"
  },
  {
   "id": "dallas_malcolm_street_016",
@@ -4007,39 +4194,41 @@
  {
   "id": "dallas_malcolm_street_017",
   "surface": "sign",
-  "text": "KISS SHOT"
+  "text": "TRICK SHOTS",
+  "sub": "POOL. WATCH THE WINDOW"
  },
  {
   "id": "dallas_malcolm_street_018",
   "surface": "sign",
-  "text": "WALK LIKE MONEY"
+  "text": "WALK LIKE MONEY SHOES"
  },
  {
   "id": "dallas_malcolm_street_019",
   "surface": "sign",
-  "text": "A QUARTER, THEN"
+  "text": "A QUARTER, FINAL OFFER",
+  "sub": "PAWN"
  },
  {
   "id": "dallas_malcolm_street_021",
   "surface": "sign",
-  "text": "ENGLISH SPOKEN",
-  "sub": "AND PUT ON THE BALL"
+  "text": "NO CRYING POOL HALL"
  },
  {
   "id": "dallas_malcolm_street_022",
   "surface": "sign",
-  "text": "SOAP & HOPE"
+  "text": "SOAP & HOPE LAUNDRY"
  },
  {
   "id": "dallas_malcolm_street_023",
   "surface": "sign",
-  "text": "LADY & THREAD"
+  "text": "LADY & THREAD",
+  "sub": "DRESSES"
  },
  {
   "id": "dallas_malcolm_street_024",
   "surface": "sign",
-  "text": "THE WAITING ROOM",
-  "sub": "FOR THINGS"
+  "text": "NO TEETH, PLEASE",
+  "sub": "PAWN SHOP"
  },
  {
   "id": "dallas_malcolm_street_025",
@@ -4049,12 +4238,14 @@
  {
   "id": "dallas_malcolm_street_026",
   "surface": "sign",
-  "text": "SOMEBODY'S TROMBONE"
+  "text": "SOMEBODY'S TROMBONE",
+  "sub": "PAWN SHOP"
  },
  {
   "id": "dallas_malcolm_street_027",
   "surface": "sign",
-  "text": "THE WELL-SEASONED"
+  "text": "WELL-SEASONED",
+  "sub": "SO IS THE COOK"
  },
  {
   "id": "dallas_malcolm_street_028",
@@ -4065,23 +4256,24 @@
  {
   "id": "dallas_malcolm_street_029",
   "surface": "sign",
-  "text": "REED & RIGHT"
+  "text": "REEDS & HORNS",
+  "sub": "BLOW HARD"
  },
  {
   "id": "dallas_malcolm_street_030",
   "surface": "sign",
-  "text": "THE LINEN CLOSET"
+  "text": "THE CLEAN TOWEL HOTEL"
  },
  {
   "id": "dallas_malcolm_street_031",
   "surface": "sign",
-  "text": "ALL NIGHT ALMA'S"
+  "text": "ALL NIGHT ALMA'S CAFE"
  },
  {
   "id": "dallas_malcolm_street_032",
   "surface": "sign",
   "text": "HOTEL LUCILLE",
-  "sub": "SHE SAID YES"
+  "sub": "LUCILLE OWNS IT"
  },
  {
   "id": "dallas_malcolm_street_033",
@@ -4092,24 +4284,26 @@
  {
   "id": "dallas_malcolm_street_034",
   "surface": "sign",
-  "text": "PEACH COBBLER HALL"
+  "text": "PEACH COBBLER HALL",
+  "sub": "SKIP DINNER"
  },
  {
   "id": "dallas_malcolm_street_035",
   "surface": "sign",
-  "text": "SAFEKEEPING",
-  "sub": "WITH INTEREST"
+  "text": "WAS IT STOLEN?",
+  "sub": "PAWN SHOP"
  },
  {
   "id": "dallas_malcolm_street_036",
   "surface": "sign",
-  "text": "THE BACK PEW",
+  "text": "THE BACK PEW CAFE",
   "sub": "LATECOMERS FED"
  },
  {
   "id": "dallas_malcolm_street_037",
   "surface": "sign",
-  "text": "HANG IT ALL"
+  "text": "HANG IT ALL",
+  "sub": "LAUNDRY"
  },
  {
   "id": "dallas_malcolm_street_038",
@@ -4119,7 +4313,7 @@
  {
   "id": "dallas_malcolm_street_039",
   "surface": "sign",
-  "text": "THE PICK-UP"
+  "text": "PLAY IT AGAIN RECORDS"
  },
  {
   "id": "dallas_malcolm_street_040",
@@ -4130,193 +4324,204 @@
  {
   "id": "dallas_malcolm_street_041",
   "surface": "sign",
-  "text": "MISTER BUFF"
+  "text": "MISTER BUFF",
+  "sub": "SHOE SHINE"
  },
  {
   "id": "dallas_malcolm_street_042",
   "surface": "sign",
   "text": "SAXOPHONES",
-  "sub": "ONE VISITED SUNDAYS"
+  "sub": "HUSBANDS SOLD SEPARATELY"
  },
  {
   "id": "dallas_pacific_avenue_001",
   "surface": "sign",
-  "text": "THE LONG STAY",
-  "sub": "SEE JUDGE"
+  "text": "THE LONG STAY HOTEL",
+  "sub": "TWO WEEKS MINIMUM"
  },
  {
   "id": "dallas_pacific_avenue_002",
   "surface": "sign",
-  "text": "CALF & KIDD"
+  "text": "CALF & KIDD",
+  "sub": "LEATHER SHOES"
  },
  {
   "id": "dallas_pacific_avenue_003",
   "surface": "sign",
-  "text": "THE LITTLE BROWN BOTTLE"
+  "text": "THE LITTLE BROWN BOTTLE",
+  "sub": "DRUGS"
  },
  {
   "id": "dallas_pacific_avenue_004",
   "surface": "sign",
-  "text": "PATENT LEATHER",
-  "sub": "PENDING"
+  "text": "UGLY BUT COMFY SHOES"
  },
  {
   "id": "dallas_pacific_avenue_005",
   "surface": "sign",
   "text": "PIANOS",
-  "sub": "(THE REAL ONES)"
+  "sub": "REAL ONES"
  },
  {
   "id": "dallas_pacific_avenue_006",
   "surface": "sign",
-  "text": "BUSINESS COLLEGE",
-  "sub": "IN RECEIVERSHIP"
+  "text": "BUSINESS SCHOOL",
+  "sub": "GOING OUT OF BUSINESS"
  },
  {
   "id": "dallas_pacific_avenue_007",
   "surface": "sign",
   "text": "PIANO TUNER",
-  "sub": "RING IN A"
+  "sub": "I HEARD YOURS"
  },
  {
   "id": "dallas_pacific_avenue_008",
   "surface": "sign",
-  "text": "HALF SOLE, WHOLE HEART"
+  "text": "NEW SOLES FOR OLD SHOES",
+  "sub": "NOT SINS"
  },
  {
   "id": "dallas_pacific_avenue_009",
   "surface": "sign",
   "text": "TAKE WITH FOOD",
-  "sub": "LUNCH COUNTER"
+  "sub": "DRUGS AND LUNCH"
  },
  {
   "id": "dallas_pacific_avenue_010",
   "surface": "sign",
-  "text": "THE STARCH"
+  "text": "STIFF COLLARS",
+  "sub": "STIFF PRICES"
  },
  {
   "id": "dallas_pacific_avenue_011",
   "surface": "sign",
-  "text": "BAILIFF'S GRILL"
+  "text": "BAILIFF'S GRILL",
+  "sub": "ALL RISE FOR PIE"
  },
  {
   "id": "dallas_pacific_avenue_012",
   "surface": "sign",
-  "text": "THE INSIDE LEG"
+  "text": "WE KNOW YOUR SIZE",
+  "sub": "TAILOR"
  },
  {
   "id": "dallas_pacific_avenue_013",
   "surface": "sign",
   "text": "HANDWRITING EXPERT",
-  "sub": "SIGNED, SOMEBODY"
+  "sub": "YOUR WRITING IS UGLY"
  },
  {
   "id": "dallas_pacific_avenue_014",
   "surface": "sign",
-  "text": "TABLE FOUR",
-  "sub": "IT LEANS"
+  "text": "TABLE FOUR LEANS",
+  "sub": "POOL"
  },
  {
   "id": "dallas_pacific_avenue_015",
   "surface": "sign",
-  "text": "THE CLEAN SHEET"
+  "text": "THE CLEAN SHEET HOTEL"
  },
  {
   "id": "dallas_pacific_avenue_016",
   "surface": "sign",
-  "text": "CLIPPER SHIP"
+  "text": "THE CLIPPER SHIP",
+  "sub": "BARBER"
  },
  {
   "id": "dallas_pacific_avenue_017",
   "surface": "sign",
-  "text": "THE LAST WORD"
+  "text": "IT GROWS BACK",
+  "sub": "BARBER"
  },
  {
   "id": "dallas_pacific_avenue_018",
   "surface": "sign",
-  "text": "THE LINEN LADIES"
+  "text": "THE LINEN LADIES LAUNDRY"
  },
  {
   "id": "dallas_pacific_avenue_019",
   "surface": "sign",
-  "text": "BEHIND THE EIGHT"
+  "text": "BEHIND THE EIGHT BALL",
+  "sub": "POOL HALL"
  },
  {
   "id": "dallas_pacific_avenue_020",
   "surface": "sign",
-  "text": "LADIES' BURIAL SOCIETY",
-  "sub": "AND CAKE"
+  "text": "SWEET CHARIOT FUNERAL HOME"
  },
  {
   "id": "dallas_pearl_street_001",
   "surface": "sign",
-  "text": "THE BAREFOOT CONTRACTOR"
+  "text": "THE BAREFOOT SHOEMAKER",
+  "sub": "TOO BUSY"
  },
  {
   "id": "dallas_pearl_street_002",
   "surface": "sign",
-  "text": "CHALK IT UP"
+  "text": "CHALK IT UP",
+  "sub": "POOL HALL"
  },
  {
   "id": "dallas_pearl_street_003",
   "surface": "sign",
-  "text": "THE DEVILED EGG",
-  "sub": "UNDER NEW DEACON"
+  "text": "THE DEVILED EGG CAFE"
  },
  {
   "id": "dallas_pearl_street_004",
   "surface": "sign",
-  "text": "BLISTER & SONS"
+  "text": "BLISTER & SONS SHOES"
  },
  {
   "id": "dallas_pearl_street_005",
   "surface": "sign",
   "text": "TRANSLATOR",
-  "sub": "YES, SI, JA"
+  "sub": "YES. SI. OUI."
  },
  {
   "id": "dallas_pearl_street_006",
   "surface": "sign",
-  "text": "UNCLE SLAW'S"
+  "text": "UNCLE SLAW'S CAFE"
  },
  {
   "id": "dallas_pearl_street_007",
   "surface": "sign",
-  "text": "THE SHORT STAY",
-  "sub": "SEE CLERK"
+  "text": "WARM ROOMS",
+  "sub": "HOTEL"
  },
  {
   "id": "dallas_pearl_street_008",
   "surface": "sign",
-  "text": "HOTEL REPOSE",
-  "sub": "BAND NIGHTLY"
+  "text": "WARMER ROOMS",
+  "sub": "HOTEL. TWO CENTS MORE"
  },
  {
   "id": "dallas_pearl_street_009",
   "surface": "sign",
-  "text": "INSTEP WITH THE TIMES"
+  "text": "NICE SHOES!",
+  "sub": "THANKS, WE SELL THEM"
  },
  {
   "id": "dallas_pearl_street_010",
   "surface": "sign",
-  "text": "THE CONVENTION",
-  "sub": "SORRY"
+  "text": "THE CONVENTION HOTEL",
+  "sub": "SORRY ABOUT THE NOISE"
  },
  {
   "id": "dallas_pearl_street_011",
   "surface": "sign",
-  "text": "THE LIMA BEAN"
+  "text": "BEANS AGAIN",
+  "sub": "CAFE"
  },
  {
   "id": "dallas_pearl_street_012",
   "surface": "sign",
-  "text": "WOOL PULLED",
-  "sub": "OVER ANY EYES"
+  "text": "WOOL",
+  "sub": "FROM ANNOYED SHEEP"
  },
  {
   "id": "dallas_pearl_street_013",
   "surface": "sign",
-  "text": "CONFIDENTIAL PRINTING",
+  "text": "SECRET PRINTING",
   "sub": "ASK ANYBODY"
  },
  {
@@ -4327,18 +4532,21 @@
  {
   "id": "dallas_pearl_street_015",
   "surface": "sign",
-  "text": "LEFT LUGGAGE CLAIMS",
+  "text": "LOST LUGGAGE",
+  "sub": "IT IS NOT HERE",
   "brand": "lost_property"
  },
  {
   "id": "dallas_pearl_street_016",
   "surface": "sign",
-  "text": "THE BURNT END"
+  "text": "THE BURNT END CAFE",
+  "sub": "COOK QUIT"
  },
  {
   "id": "dallas_pearl_street_017",
   "surface": "sign",
-  "text": "REVERSE GEARS A SPECIALTY"
+  "text": "REVERSE GEARS",
+  "sub": "BACK IN SOON"
  },
  {
   "id": "dallas_pearl_street_018",
@@ -4349,47 +4557,49 @@
  {
   "id": "dallas_pearl_street_019",
   "surface": "sign",
-  "text": "MRS. PRYOR'S PRIOR PLATE"
+  "text": "MRS. PRYOR'S PIES"
  },
  {
   "id": "dallas_record_street_001",
   "surface": "sign",
   "text": "SUGAR",
-  "sub": "DON'T ASK HOW MUCH"
+  "sub": "FOR JAM, OFFICER"
  },
  {
   "id": "dallas_record_street_002",
   "surface": "sign",
   "text": "YEAST",
-  "sub": "RISING FIRM"
+  "sub": "FOR BREAD, OFFICER"
  },
  {
   "id": "dallas_record_street_003",
   "surface": "sign",
-  "text": "CRANK'S",
-  "sub": "MR. CRANK, PROP."
+  "text": "CRANK'S AUTO REPAIR",
+  "sub": "MR. CRANK IS IN"
  },
  {
   "id": "dallas_record_street_005",
   "surface": "sign",
-  "text": "BONDED STORAGE",
-  "sub": "LOOSELY"
+  "text": "SAFE STORAGE",
+  "sub": "MOSTLY"
  },
  {
   "id": "dallas_record_street_006",
   "surface": "sign",
-  "text": "SOUTHERN SAWDUST"
+  "text": "SAWDUST",
+  "sub": "USED TO BE CHAIRS"
  },
  {
   "id": "dallas_record_street_007",
   "surface": "sign",
-  "text": "WAX FRUIT WHOLESALE"
+  "text": "WAX FRUIT",
+  "sub": "DO NOT EAT"
  },
  {
   "id": "dallas_ross_avenue_001",
   "surface": "mailbox",
   "text": "M. J. ISBELL",
-  "gate": "QUILTS. ASK TO SEE THE GOOD ONE."
+  "gate": "QUILTS FOR SALE. DON'T SIT ON THEM."
  },
  {
   "id": "dallas_ross_avenue_002",
@@ -4431,13 +4641,13 @@
   "id": "dallas_swiss_avenue_002.garage",
   "surface": "door",
   "text": "LADDER",
-  "sub": "RETURN IT, OTIS"
+  "sub": "BRING IT BACK, OTIS"
  },
  {
   "id": "dallas_swiss_avenue_003",
   "surface": "mailbox",
   "text": "H. W. UPCHURCH",
-  "gate": "THIS HOUSE PROTECTED BY A SIGN."
+  "gate": "THIS HOUSE IS PROTECTED BY THIS SIGN."
  },
  {
   "id": "dallas_swiss_avenue_004",
@@ -4462,57 +4672,61 @@
  {
   "id": "dallas_young_street_001",
   "surface": "sign",
-  "text": "UMBRELLA FRAMES"
+  "text": "UMBRELLAS",
+  "sub": "HOPING FOR RAIN"
  },
  {
   "id": "dallas_young_street_003",
   "surface": "sign",
   "text": "COFFINS",
-  "sub": "FLAT PACKED"
+  "sub": "TRY ONE ON"
  },
  {
   "id": "dallas_young_street_004",
   "surface": "sign",
   "text": "PAPER BAGS",
-  "sub": "BLOWN UP DAILY"
+  "sub": "BANG!"
  },
  {
   "id": "dallas_young_street_005",
   "surface": "sign",
-  "text": "MEAT ME HERE"
+  "text": "BUY YOUR OWN TOOLS, WALTER",
+  "sub": "HARDWARE"
  },
  {
   "id": "dallas_young_street_006",
   "surface": "sign",
-  "text": "LINOLEUM"
+  "text": "KITCHEN FLOORS",
+  "sub": "WALK ALL OVER THEM"
  },
  {
   "id": "dallas_young_street_007",
   "surface": "sign",
   "text": "TROPHIES",
-  "sub": "SECONDS"
+  "sub": "SECOND PLACE HALF PRICE"
  },
  {
   "id": "dallas_young_street_008",
   "surface": "sign",
   "text": "MOLASSES",
-  "sub": "SLOW FREIGHT"
+  "sub": "DELIVERED SLOWLY"
  },
  {
   "id": "dallas_young_street_009",
   "surface": "sign",
-  "text": "BUTTON, BUTTON"
+  "text": "ALL BUTTONED UP",
+  "sub": "TAILOR"
  },
  {
   "id": "dallas_young_street_010",
   "surface": "sign",
-  "text": "ELEVATOR INSPECTOR",
-  "sub": "1ST FLOOR"
+  "text": "ELEVATOR REPAIRS",
+  "sub": "USE THE STAIRS"
  },
  {
   "id": "dallas_young_street_012",
   "surface": "sign",
-  "text": "PARTY LINE TELEPHONE CO.",
+  "text": "PARTY LINE TELEPHONES",
   "sub": "WE HEARD",
   "brand": "party_line"
  },
@@ -4525,103 +4739,112 @@
  {
   "id": "dallas_young_street_014",
   "surface": "sign",
-  "text": "BLACK TIE, WHITE LIES",
-  "sub": "RENTALS"
+  "text": "WEDDING SUITS",
+  "sub": "NO REFUNDS"
  },
  {
   "id": "dallas_young_street_015",
   "surface": "sign",
-  "text": "THE SPOOL"
+  "text": "COTTON SOCKS",
+  "sub": "BOTH FEET"
  },
  {
   "id": "dallas_young_street_016",
   "surface": "sign",
-  "text": "GOOD FOOT FORWARD"
+  "text": "BEST FOOT FORWARD SHOES"
  },
  {
   "id": "dallas_young_street_017",
   "surface": "sign",
-  "text": "THE SEVEN SMOOTH TABLES"
+  "text": "SEVEN SMOOTH TABLES",
+  "sub": "AND ONE HILL"
  },
  {
   "id": "dallas_young_street_018",
   "surface": "sign",
-  "text": "THE HONEST HOUR",
-  "sub": "NOON"
+  "text": "ONCE WAS YOURS",
+  "sub": "PAWN SHOP"
  },
  {
   "id": "dallas_young_street_019",
   "surface": "sign",
-  "text": "THE STAGE DOOR"
+  "text": "THE STAGE DOOR HOTEL"
  },
  {
   "id": "dallas_young_street_020",
   "surface": "sign",
-  "text": "OXBLOOD & CORDOVAN"
+  "text": "MY FEET HURT",
+  "sub": "SHOE STORE"
  },
  {
   "id": "dallas_young_street_021",
   "surface": "sign",
-  "text": "BAY RUM & BASEBALL",
-  "sub": "NIGHTCAPS HQ",
+  "text": "BARBERS & BASEBALL",
+  "sub": "HOME OF THE NIGHTCAPS",
   "brand": "elm_giants"
  },
  {
   "id": "dallas_young_street_023",
   "surface": "sign",
-  "text": "NO STARCH IN CHOIR ROBES"
+  "text": "NOT MY UNDERWEAR",
+  "sub": "LAUNDRY"
  },
  {
   "id": "dallas_young_street_024",
   "surface": "sign",
-  "text": "THE GINGER JAR"
+  "text": "GINGER ALE",
+  "sub": "KNOCK TWICE"
  },
  {
   "id": "dallas_young_street_025",
   "surface": "sign",
-  "text": "THE SUGAR BOWL"
+  "text": "THE SUGAR BOWL GROCERY"
  },
  {
   "id": "dust_farm.barn",
   "surface": "barn",
   "text": "HONORABLE MENTION HAMS",
-  "sub": "Taste it and see what is wrong with this country",
+  "sub": "A very good loser",
   "brand": "ham_what"
  },
  {
   "id": "eastham_farm.mule_barn",
   "surface": "barn",
   "text": "OLD SENATOR NERVE TONIC",
-  "sub": "If the room goes round, that is circulation",
+  "sub": "Three spoons and you'll vote for anything",
   "brand": "old_senator"
  },
  {
   "id": "eastham_farm.tool_store",
   "surface": "sign",
-  "text": "HIDES",
-  "sub": "UPWIND"
+  "text": "COW HIDES",
+  "sub": "HOLD YOUR NOSE"
  },
  {
   "id": "enid_airfield.fuel_store",
   "surface": "door",
-  "text": "HARNESS, NO HORSE"
+  "text": "SADDLE",
+  "sub": "NO HORSE"
  },
  {
   "id": "enid_airfield.hangar2",
   "surface": "sign",
-  "text": "MULE & MOTOR"
+  "text": "UP-AND-DOWN PLANE RIDES",
+  "sub": "WE ALWAYS COME DOWN",
+  "brand": "air_mail"
  },
  {
   "id": "gibsland_bayou_street_001",
   "surface": "sign",
   "text": "THE TAIL END",
-  "sub": "ASK AFTER",
+  "sub": "FRIED ALLIGATOR",
   "brand": "gator_grill"
  },
  {
   "id": "gibsland_bayou_street_002",
   "surface": "sign",
-  "text": "SUPPER AT SOMEBODY'S"
+  "text": "HATS",
+  "sub": "YOUR NEIGHBOR HAS ONE"
  },
  {
   "id": "gibsland_bayou_street_003",
@@ -4631,14 +4854,13 @@
  {
   "id": "gibsland_bayou_street_003.privy",
   "surface": "door",
-  "text": "READING ROOM",
-  "sub": "CATALOGUE ONLY"
+  "text": "READING ROOM"
  },
  {
   "id": "gibsland_bayou_street_004",
   "surface": "mailbox",
   "text": "S. D. DUPREE",
-  "gate": "PUPPIES. PLEASE."
+  "gate": "FREE PUPPIES. PLEASE. PLEASE."
  },
  {
   "id": "gibsland_bayou_street_005",
@@ -4653,19 +4875,20 @@
  {
   "id": "gibsland_bayou_street_006.garage",
   "surface": "door",
-  "text": "TOMATOES, ALLEGEDLY"
+  "text": "TOMATOES",
+  "sub": "NOT MOONSHINE"
  },
  {
   "id": "gibsland_church_street_001",
   "surface": "sign",
-  "text": "CYPRESS KNEES BOARDING",
-  "sub": "& FEED",
+  "text": "CYPRESS KNEES ROOMS",
+  "sub": "& ANIMAL FEED",
   "brand": "bayou_rest"
  },
  {
   "id": "gibsland_church_street_002",
   "surface": "sign",
-  "text": "MOSS & MEAL"
+  "text": "HUNGRY HOG FEED"
  },
  {
   "id": "gibsland_church_street_003",
@@ -4688,7 +4911,8 @@
  {
   "id": "gibsland_church_street_006",
   "surface": "sign",
-  "text": "PARISH PANTRY"
+  "text": "TIRES",
+  "sub": "& CANOES"
  },
  {
   "id": "gibsland_church_street_007",
@@ -4699,17 +4923,18 @@
   "id": "gibsland_church_street_008",
   "surface": "sign",
   "text": "CHICKENS",
-  "sub": "ACQUAINTED"
+  "sub": "MEET THEM FIRST"
  },
  {
   "id": "gibsland_church_street_009",
   "surface": "sign",
-  "text": "THE GATE POST"
+  "text": "HAY & GOSSIP FEED STORE"
  },
  {
   "id": "gibsland_church_street_010",
   "surface": "sign",
-  "text": "CRAWFISH & CORN"
+  "text": "CRAWFISH & CORN",
+  "sub": "FEED"
  },
  {
   "id": "gibsland_church_street_011",
@@ -4729,17 +4954,17 @@
  {
   "id": "gibsland_depot_lane_002.privy",
   "surface": "door",
-  "text": "THE THRONE OF SPAIN"
+  "text": "THE THRONE"
  },
  {
   "id": "gibsland_depot_lane_003",
   "surface": "sign",
-  "text": "BOAT, BAIT & BALE"
+  "text": "BOATS, BAIT & HAY"
  },
  {
   "id": "gibsland_depot_lane_004",
   "surface": "sign",
-  "text": "HOG HEAVEN FEEDS"
+  "text": "HOG HEAVEN FEED"
  },
  {
   "id": "gibsland_main_street_001",
@@ -4749,8 +4974,8 @@
  {
   "id": "gibsland_main_street_002",
   "surface": "sign",
-  "text": "LIARS' PORCH",
-  "sub": "BAIT",
+  "text": "LIARS' CLUB",
+  "sub": "BAIT. HUGE FISH",
   "brand": "liars_club"
  },
  {
@@ -4782,7 +5007,8 @@
  {
   "id": "gibsland_main_street_007",
   "surface": "sign",
-  "text": "THIBAUT FEED"
+  "text": "THIBAUT'S FEED",
+  "sub": "I AM NOT MY BROTHER"
  },
  {
   "id": "gibsland_main_street_008",
@@ -4792,8 +5018,8 @@
  {
   "id": "gibsland_main_street_009",
   "surface": "sign",
-  "text": "THE OTHER THIBAUT",
-  "sub": "FEED"
+  "text": "THIBAUT'S BETTER FEED",
+  "sub": "NOR AM I"
  },
  {
   "id": "gibsland_main_street_010",
@@ -4803,7 +5029,7 @@
  {
   "id": "gibsland_main_street_011",
   "surface": "sign",
-  "text": "GULLIBLE LURES",
+  "text": "GULLIBLE FISHING LURES",
   "brand": "fishing_lure"
  },
  {
@@ -4814,12 +5040,13 @@
  {
   "id": "gibsland_main_street_013",
   "surface": "sign",
-  "text": "DUPREE'S DRY GOODS & UPPERS"
+  "text": "PARISH PANTRY GROCERY"
  },
  {
   "id": "gibsland_main_street_014",
   "surface": "sign",
-  "text": "ICE, SHINE NOT"
+  "text": "HALF A TRUCK",
+  "sub": "CAR PARTS"
  },
  {
   "id": "gibsland_main_street_015",
@@ -4830,17 +5057,18 @@
   "id": "gibsland_main_street_016",
   "surface": "mailbox",
   "text": "T. L. SNODGRASS",
-  "gate": "ROOM TO LET. SINGS IN BATH: 10c OFF."
+  "gate": "ROOM TO RENT. NO TUBAS."
  },
  {
   "id": "gibsland_main_street_017",
   "surface": "sign",
-  "text": "COW CANDY"
+  "text": "COW CANDY",
+  "sub": "ANIMAL FEED"
  },
  {
   "id": "gibsland_main_street_018",
   "surface": "sign",
-  "text": "PIE & PARTICULARS"
+  "text": "SUNDAY GLOVES & HATS"
  },
  {
   "id": "gibsland_main_street_019",
@@ -4850,8 +5078,8 @@
  {
   "id": "gibsland_main_street_020",
   "surface": "sign",
-  "text": "TIRES",
-  "sub": "& PIROGUES"
+  "text": "ICE",
+  "sub": "JUST ICE, OFFICER"
  },
  {
   "id": "gibsland_main_street_021",
@@ -4876,7 +5104,7 @@
  {
   "id": "gibsland_pine_street_001.privy",
   "surface": "door",
-  "text": "THE SECOND MORTGAGE"
+  "text": "KNOCK FIRST"
  },
  {
   "id": "gibsland_pine_street_002",
@@ -4891,24 +5119,24 @@
  {
   "id": "gibsland_pine_street_003.privy",
   "surface": "door",
-  "text": "WHISTLE IF YOU MUST"
+  "text": "WHISTLE IF OCCUPIED"
  },
  {
   "id": "gibsland_pine_street_004",
   "surface": "sign",
-  "text": "HATS",
-  "sub": "THREE LADIES PASSED"
+  "text": "DRESSES",
+  "sub": "EVERYBODY WILL TALK"
  },
  {
   "id": "gibsland_pine_street_005",
   "surface": "sign",
-  "text": "THE SUNDAY GLOVE"
+  "text": "PIE & GOSSIP CAFE"
  },
  {
   "id": "grapevine_dooley_street_001",
   "surface": "sign",
-  "text": "WHITE MULE",
-  "sub": "STAND ASIDE",
+  "text": "WHITE MULE GASOLINE",
+  "sub": "IT KICKS",
   "brand": "white_mule_gas"
  },
  {
@@ -4919,14 +5147,14 @@
  {
   "id": "grapevine_dooley_street_003",
   "surface": "sign",
-  "text": "DIRTY LINEN",
-  "sub": "WASHED IN PRIVATE"
+  "text": "DIRTY LAUNDRY",
+  "sub": "WE TELL NOBODY"
  },
  {
   "id": "grapevine_main_street_001",
   "surface": "mailbox",
   "text": "H. M. STILLWELL",
-  "gate": "TEETOTAL HOUSEHOLD. BACK STEPS FOR DELIVERIES."
+  "gate": "NO LIQUOR HERE. DELIVERIES AT THE BACK."
  },
  {
   "id": "grapevine_main_street_002",
@@ -4941,24 +5169,25 @@
  {
   "id": "grapevine_main_street_004",
   "surface": "sign",
-  "text": "SWORN TO SECRECY DRUGS",
-  "sub": "EXCEPT THE RASH"
+  "text": "WE WON'T TELL",
+  "sub": "DRUG STORE"
  },
  {
   "id": "grapevine_main_street_005",
   "surface": "sign",
-  "text": "HE TOLD ME",
+  "text": "HE TOLD ME EVERYTHING",
   "sub": "BARBER"
  },
  {
   "id": "grapevine_main_street_006",
   "surface": "sign",
-  "text": "VINE STREET TIRE"
+  "text": "VINE STREET TIRES"
  },
  {
   "id": "grapevine_main_street_007",
   "surface": "sign",
-  "text": "WHO TOLD YOU CAFE"
+  "text": "WHO TOLD YOU THAT?",
+  "sub": "CAFE"
  },
  {
   "id": "grapevine_main_street_008",
@@ -4968,20 +5197,21 @@
  {
   "id": "grapevine_main_street_009",
   "surface": "sign",
-  "text": "SHE TOLD HIM",
-  "sub": "BEAUTY & BARBER"
+  "text": "THE GRAPEVINE GOSSIP",
+  "sub": "NEWSPAPER",
+  "brand": "grapevine_whisper"
  },
  {
   "id": "grapevine_main_street_010",
   "surface": "sign",
-  "text": "GRAPE & GRAIN",
-  "sub": "GRAPES ALL GONE"
+  "text": "GRAPES & GRAIN",
+  "sub": "ANIMAL FEED"
  },
  {
   "id": "grapevine_main_street_011",
   "surface": "sign",
-  "text": "HEARD IT IN HATS",
-  "sub": "DRY GOODS"
+  "text": "HATS & RUMORS",
+  "sub": "CLOTHES"
  },
  {
   "id": "grapevine_main_street_012",
@@ -4996,12 +5226,14 @@
  {
   "id": "grapevine_main_street_014",
   "surface": "sign",
-  "text": "A SCREW SHORT"
+  "text": "A SCREW SHORT",
+  "sub": "HARDWARE"
  },
  {
   "id": "grapevine_main_street_015",
   "surface": "sign",
-  "text": "HAIR SAY"
+  "text": "HAIRCUTS & SECRETS",
+  "sub": "BARBER"
  },
  {
   "id": "grapevine_main_street_016",
@@ -5022,7 +5254,7 @@
   "id": "hoover_camp.shanty11",
   "surface": "mailbox",
   "text": "P. M. NEATHERLIN",
-  "gate": "ROSES. LOOK ALL YOU LIKE."
+  "gate": "ROSES. LOOK, DON'T PICK."
  },
  {
   "id": "hoover_camp.shanty12",
@@ -5068,18 +5300,18 @@
   "id": "hoover_camp.shanty9",
   "surface": "mailbox",
   "text": "N. O. EASTEP",
-  "gate": "HAIRCUTS BY A MAN WHO SHEARED SHEEP."
+  "gate": "HAIRCUTS BY A MAN WHO SHEARS SHEEP."
  },
  {
   "id": "huntsville_diner.privy",
   "surface": "door",
-  "text": "SOLO FLIGHTS"
+  "text": "HOLD YOUR BREATH"
  },
  {
   "id": "iowa_farm.barn",
   "surface": "barn",
   "text": "COLONEL BUTTRICK'S BLOOD PURIFIER",
-  "sub": "Purer than the blood you started with",
+  "sub": "You feel fine? That's how it starts",
   "brand": "colonel_buttrick"
  },
  {
@@ -5106,7 +5338,8 @@
  {
   "id": "joplin_broadway_003.garage",
   "surface": "door",
-  "text": "MOTHER'S TRUNKS"
+  "text": "MOTHER'S HATS",
+  "sub": "ALL 40"
  },
  {
   "id": "joplin_broadway_004",
@@ -5136,8 +5369,8 @@
  {
   "id": "joplin_broadway_006.garage",
   "surface": "door",
-  "text": "LEAK",
-  "sub": "BRING BUCKET"
+  "text": "LEAKS",
+  "sub": "BRING A BUCKET"
  },
  {
   "id": "joplin_broadway_007",
@@ -5163,7 +5396,7 @@
   "id": "joplin_broadway_010",
   "surface": "mailbox",
   "text": "A. O. ZIMMERHANZEL",
-  "gate": "TUBA LESSONS. SORRY."
+  "gate": "TUBA LESSONS. SORRY, EVERYBODY."
  },
  {
   "id": "joplin_broadway_011",
@@ -5209,7 +5442,7 @@
   "id": "joplin_depot_street_002",
   "surface": "mailbox",
   "text": "E. C. PLUNKETT",
-  "gate": "WELCOME. WE MEAN IT ABOUT THE FEET."
+  "gate": "WELCOME. TAKE OFF YOUR SHOES."
  },
  {
   "id": "joplin_depot_street_003",
@@ -5255,7 +5488,7 @@
   "id": "joplin_depot_street_009.garage",
   "surface": "door",
   "text": "PUMP",
-  "sub": "PRIME IT, PRAY"
+  "sub": "KICK IT"
  },
  {
   "id": "joplin_depot_street_010",
@@ -5270,7 +5503,7 @@
  {
   "id": "joplin_depot_street_011.garage",
   "surface": "door",
-  "text": "SQUIRREL'S SHED"
+  "text": "SQUIRREL LIVES HERE"
  },
  {
   "id": "joplin_depot_street_012",
@@ -5295,19 +5528,19 @@
  {
   "id": "joplin_depot_street_014.garage",
   "surface": "door",
-  "text": "ASHES"
+  "text": "LOST ANOTHER KEY"
  },
  {
   "id": "joplin_depot_street_015",
   "surface": "mailbox",
   "text": "A. N. MCANALLY",
-  "gate": "HONK IF YOU ARE THE ICE MAN. DON'T IF YOU'RE NOT."
+  "gate": "ICE MAN, HONK. EVERYBODY ELSE, DON'T."
  },
  {
   "id": "joplin_depot_street_015.garage",
   "surface": "door",
   "text": "BUTTER",
-  "sub": "CLOSE DOOR"
+  "sub": "SHUT THE DOOR"
  },
  {
   "id": "joplin_depot_street_016",
@@ -5318,7 +5551,7 @@
   "id": "joplin_depot_street_016.garage",
   "surface": "door",
   "text": "TURNIPS",
-  "sub": "TAKE SOME"
+  "sub": "PLEASE TAKE SOME"
  },
  {
   "id": "joplin_depot_street_017",
@@ -5328,7 +5561,7 @@
  {
   "id": "joplin_depot_street_017.garage",
   "surface": "door",
-  "text": "NO TURNIPS LEFT, THANK YOU"
+  "text": "NO MORE TURNIPS, PLEASE"
  },
  {
   "id": "joplin_depot_street_018",
@@ -5349,7 +5582,7 @@
   "id": "joplin_depot_street_021",
   "surface": "mailbox",
   "text": "E. G. CALLOWAY",
-  "gate": "VACANCY AT TABLE, SUNDAYS."
+  "gate": "SUNDAY DINNER. ONE EMPTY CHAIR. YOURS?"
  },
  {
   "id": "joplin_depot_street_022",
@@ -5365,7 +5598,7 @@
   "id": "joplin_depot_street_023.garage",
   "surface": "door",
   "text": "ANVIL",
-  "sub": "GOOD LUCK"
+  "sub": "GO ON, LIFT IT"
  },
  {
   "id": "joplin_depot_street_024",
@@ -5385,39 +5618,39 @@
  {
   "id": "joplin_depot_street_026.garage",
   "surface": "door",
-  "text": "COOL ROOM",
-  "sub": "IT ISN'T"
+  "text": "WINE?",
+  "sub": "NO, VINEGAR"
  },
  {
   "id": "joplin_fourth_street_001",
   "surface": "sign",
-  "text": "THE CAGE",
-  "sub": "GOING DOWN"
+  "text": "THE MINE SHAFT POOL HALL",
+  "sub": "WATCH YOUR STEP"
  },
  {
   "id": "joplin_fourth_street_002",
   "surface": "sign",
-  "text": "COMMITTEE ABOUT THE HOLE",
+  "text": "FILL THE HOLE COMMITTEE",
   "brand": "hole_committee"
  },
  {
   "id": "joplin_fourth_street_003",
   "surface": "sign",
-  "text": "KESSEL BROS. TAP",
-  "sub": "ALMOST",
+  "text": "KESSEL BROS. ALMOST BEER",
   "brand": "almost"
  },
  {
   "id": "joplin_fourth_street_004",
   "surface": "sign",
-  "text": "THE DRUMMER'S REST",
-  "sub": "SAMPLE ROOMS",
+  "text": "THE SALESMAN'S REST HOTEL",
+  "sub": "PAY FIRST",
   "brand": "drummers_rest"
  },
  {
   "id": "joplin_fourth_street_005",
   "surface": "sign",
   "text": "THE FIVE & DIMMER",
+  "sub": "LAMPS AND BAD LIGHT",
   "brand": "five_and_dimmer"
  },
  {
@@ -5429,6 +5662,7 @@
   "id": "joplin_fourth_street_007",
   "surface": "sign",
   "text": "MOTHER DIDN'T COOK LIKE THIS",
+  "sub": "CAFE",
   "brand": "eat_here"
  },
  {
@@ -5440,51 +5674,54 @@
  {
   "id": "joplin_fourth_street_009",
   "surface": "sign",
-  "text": "STRIKES-ANYWHERE DEPOT",
+  "text": "STRIKES-ANYWHERE MATCHES",
+  "sub": "TRY THE OTHER SIDE",
   "brand": "strike_nowhere"
  },
  {
   "id": "joplin_fourth_street_010",
   "surface": "sign",
-  "text": "THE DRY WELL",
+  "text": "THE DRY WELL BAR",
   "sub": "IT ISN'T"
  },
  {
   "id": "joplin_fourth_street_011",
   "surface": "sign",
-  "text": "THE THIRSTY LAMP"
+  "text": "THE THIRSTY MINER BAR"
  },
  {
   "id": "joplin_fourth_street_012",
   "surface": "sign",
   "text": "THE LEVEL FLOOR HOTEL",
-  "sub": "ONLY ONE"
+  "sub": "JOPLIN'S ONLY ONE"
  },
  {
   "id": "joplin_fourth_street_013",
   "surface": "sign",
-  "text": "HEART & HAND MATRIMONIAL",
+  "text": "HEART & HAND MARRIAGE AGENCY",
   "brand": "lonely_hearts"
  },
  {
   "id": "joplin_fourth_street_014",
   "surface": "sign",
-  "text": "CALICO & CO."
+  "text": "CALICO & CO. CLOTH"
  },
  {
   "id": "joplin_fourth_street_015",
   "surface": "sign",
-  "text": "UP TOP CAFE"
+  "text": "UP TOP CAFE",
+  "sub": "DAYLIGHT FREE"
  },
  {
   "id": "joplin_fourth_street_016",
   "surface": "sign",
-  "text": "SHIFT'S END"
+  "text": "SHIFT'S END BAR"
  },
  {
   "id": "joplin_fourth_street_017",
   "surface": "sign",
-  "text": "THE REMNANT"
+  "text": "THE LAST SCRAP",
+  "sub": "CLOTH"
  },
  {
   "id": "joplin_fourth_street_018",
@@ -5499,12 +5736,12 @@
  {
   "id": "joplin_fourth_street_020",
   "surface": "sign",
-  "text": "SHAFT NO. 9 BILLIARDS"
+  "text": "SHAFT NO. 9 POOL HALL"
  },
  {
   "id": "joplin_fourth_street_021",
   "surface": "sign",
-  "text": "THE LOW POCKET"
+  "text": "THE LOW POCKET POOL HALL"
  },
  {
   "id": "joplin_fourth_street_022",
@@ -5517,41 +5754,45 @@
   "id": "joplin_fourth_street_023",
   "surface": "sign",
   "text": "HOTEL DOWNHILL",
-  "sub": "CHECKOUT BY ROLLING"
+  "sub": "BRAKES ON THE BEDS"
  },
  {
   "id": "joplin_fourth_street_024",
   "surface": "sign",
   "text": "SHOE ENOUGH",
+  "sub": "SHOES",
   "brand": "shoe_enough"
  },
  {
   "id": "joplin_fourth_street_025",
   "surface": "sign",
-  "text": "TATTLETALE ALARMS",
+  "text": "TATTLETALE BURGLAR ALARMS",
+  "sub": "RING!",
   "brand": "burglar_alarm"
  },
  {
   "id": "joplin_fourth_street_026",
   "surface": "sign",
-  "text": "BUTTONS FOR THE COMPANY STORE",
-  "sub": "HALF PRICE"
+  "text": "BUTTONS",
+  "sub": "OPEN AND SHUT"
  },
  {
   "id": "joplin_fourth_street_027",
   "surface": "sign",
-  "text": "PLAIN & PURL"
+  "text": "KNIT WITS",
+  "sub": "WOOL"
  },
  {
   "id": "joplin_fourth_street_028",
   "surface": "sign",
   "text": "PICKS",
-  "sub": "TAKE YOUR"
+  "sub": "TAKE YOURS"
  },
  {
   "id": "joplin_fourth_street_029",
   "surface": "sign",
-  "text": "PATCHES"
+  "text": "THE HONEST SAUSAGE",
+  "sub": "BUTCHER"
  },
  {
   "id": "joplin_kentucky_avenue_001",
@@ -5566,7 +5807,7 @@
  {
   "id": "joplin_kentucky_avenue_002.garage",
   "surface": "door",
-  "text": "WAGON, WIDOWED"
+  "text": "BROKEN WAGON"
  },
  {
   "id": "joplin_kentucky_avenue_003",
@@ -5597,7 +5838,7 @@
   "id": "joplin_kentucky_avenue_007",
   "surface": "mailbox",
   "text": "S. F. HATFIELD",
-  "gate": "WASHING TAKEN IN. STORIES ALSO."
+  "gate": "WASHING DONE. GOSSIP INCLUDED."
  },
  {
   "id": "joplin_kentucky_avenue_008",
@@ -5617,8 +5858,7 @@
  {
   "id": "joplin_kentucky_avenue_010.garage",
   "surface": "door",
-  "text": "FISHING",
-  "sub": "GONE"
+  "text": "GONE FISHING"
  },
  {
   "id": "joplin_kentucky_avenue_011",
@@ -5629,7 +5869,7 @@
   "id": "joplin_kentucky_avenue_011.garage",
   "surface": "door",
   "text": "CORN",
-  "sub": "THE EATING KIND"
+  "sub": "NOT THE DRINKING KIND"
  },
  {
   "id": "joplin_kentucky_avenue_012",
@@ -5645,7 +5885,7 @@
   "id": "joplin_kentucky_avenue_014",
   "surface": "mailbox",
   "text": "B. N. FLOWERS",
-  "gate": "GONE FISHING. SO HAS THE BOSS. SAME BOAT."
+  "gate": "GONE FISHING. DON'T TELL MY BOSS."
  },
  {
   "id": "joplin_kentucky_avenue_015",
@@ -5660,39 +5900,42 @@
  {
   "id": "joplin_main_cross_002",
   "surface": "sign",
-  "text": "NIGHT SHIFT POOL"
+  "text": "NIGHT SHIFT POOL HALL"
  },
  {
   "id": "joplin_main_cross_003",
   "surface": "sign",
-  "text": "THE BOARD & BORED"
+  "text": "BED & BORED",
+  "sub": "HOTEL"
  },
  {
   "id": "joplin_main_cross_004",
   "surface": "sign",
-  "text": "FIRST WHISTLE"
+  "text": "FIRST ROUND BAR"
  },
  {
   "id": "joplin_main_cross_005",
   "surface": "sign",
-  "text": "OVERALL SUCCESS",
+  "text": "BULLDOGGER OVERALLS",
+  "sub": "TOUGHER THAN YOU",
   "brand": "overalls"
  },
  {
   "id": "joplin_main_cross_006",
   "surface": "sign",
-  "text": "THE LONG UNDERWEAR",
+  "text": "LONG UNDERWEAR",
   "sub": "SHORT ALSO"
  },
  {
   "id": "joplin_main_cross_007",
   "surface": "sign",
-  "text": "LAST WHISTLE"
+  "text": "LAST ROUND BAR"
  },
  {
   "id": "joplin_main_cross_008",
   "surface": "sign",
-  "text": "SHOVEL & SONS"
+  "text": "SHOVEL & SONS HARDWARE",
+  "sub": "WE DIG IT"
  },
  {
   "id": "joplin_main_cross_009",
@@ -5703,40 +5946,45 @@
  {
   "id": "joplin_main_cross_010",
   "surface": "sign",
-  "text": "THE OTHER HOUSE OF LORDS",
-  "sub": "COMMONS"
+  "text": "THE HOUSE OF COMMONS",
+  "sub": "BAR"
  },
  {
   "id": "joplin_main_cross_011",
   "surface": "sign",
-  "text": "THE LAMP & WICK"
+  "text": "LAMPS & WICKS",
+  "sub": "LIGHTEN UP"
  },
  {
   "id": "joplin_main_cross_012",
   "surface": "sign",
-  "text": "GINGHAM STYLE SHOP"
+  "text": "GINGHAM STYLE",
+  "sub": "DRESSES"
  },
  {
   "id": "joplin_main_cross_013",
   "surface": "sign",
-  "text": "DAY SHIFT POOL",
-  "sub": "SAME ROOM"
+  "text": "DAY SHIFT POOL HALL",
+  "sub": "GO TO WORK"
  },
  {
   "id": "joplin_main_cross_014",
   "surface": "sign",
-  "text": "CARBIDE CORNER",
-  "sub": "SMELL US"
+  "text": "MINERS' LAMPS",
+  "sub": "SEE THE ROCK BEFORE IT SEES YOU"
  },
  {
   "id": "joplin_main_cross_015",
   "surface": "sign",
-  "text": "THE LOWER HOUSE"
+  "text": "THE LOWER HOUSE BAR",
+  "sub": "MIND THE STEPS"
  },
  {
   "id": "joplin_main_cross_016",
   "surface": "sign",
-  "text": "STEEP STREET BOOTS"
+  "text": "SWEENEY, BARBER",
+  "sub": "NO RELATION",
+  "brand": "sweeney_no"
  },
  {
   "id": "joplin_main_cross_017",
@@ -5748,34 +5996,35 @@
   "id": "joplin_main_cross_018",
   "surface": "sign",
   "text": "HOTEL OZARK VIEW",
-  "sub": "OF THE OTHER HOTEL"
+  "sub": "VIEW BROKEN"
  },
  {
   "id": "joplin_main_cross_019",
   "surface": "sign",
-  "text": "DIGGERS' SUPPLY"
+  "text": "DIGGERS' HARDWARE"
  },
  {
   "id": "joplin_main_cross_020",
   "surface": "sign",
   "text": "SODA",
-  "sub": "WINK"
+  "sub": "WINK FOR BEER"
  },
  {
   "id": "joplin_main_cross_021",
   "surface": "sign",
-  "text": "PROVIDENCE & PRUDENCE",
+  "text": "PROVIDENCE INSURANCE",
+  "sub": "GOD DID IT",
   "brand": "act_of_god"
  },
  {
   "id": "joplin_main_cross_022",
   "surface": "sign",
-  "text": "PIEROGI & PROSPECTS"
+  "text": "PIEROGI & PIE"
  },
  {
   "id": "joplin_main_cross_023",
   "surface": "sign",
-  "text": "THE BENT ELBOW"
+  "text": "THE BENT ELBOW BAR"
  },
  {
   "id": "joplin_main_cross_024",
@@ -5792,90 +6041,97 @@
  {
   "id": "joplin_main_cross_026",
   "surface": "sign",
-  "text": "THE SHINY ELBOW"
+  "text": "LOVETT MEAT PIES",
+  "sub": "IT'S BEEF",
+  "brand": "lovett_pies"
  },
  {
   "id": "joplin_main_cross_027",
   "surface": "sign",
-  "text": "THE LEAD BALL"
+  "text": "HARD ROCK POOL HALL"
  },
  {
   "id": "joplin_main_cross_028",
   "surface": "sign",
-  "text": "THE STRAIGHT ELBOW",
-  "sub": "TEETOTAL"
+  "text": "THE SPILLED BEER BAR"
  },
  {
   "id": "joplin_main_cross_029",
   "surface": "sign",
   "text": "UNCLE'S FUNERAL",
-  "sub": "EVERY NIGHT"
+  "sub": "BAR. EVERY NIGHT"
  },
  {
   "id": "joplin_main_cross_030",
   "surface": "sign",
-  "text": "ZINC OR SWIM"
+  "text": "SINK OR SWIM",
+  "sub": "POOL HALL"
  },
  {
   "id": "joplin_main_street_001",
   "surface": "sign",
-  "text": "HARD HATS, SOFT HEARTS"
+  "text": "HARD HATS",
+  "sub": "BONK"
  },
  {
   "id": "joplin_main_street_002",
   "surface": "sign",
-  "text": "KORNER POCKET"
+  "text": "KORNER POCKET",
+  "sub": "POOL. NO SPELLING"
  },
  {
   "id": "joplin_main_street_003",
   "surface": "sign",
-  "text": "HARD ROCK CAKES"
+  "text": "ROCK CAKES",
+  "sub": "MIND YOUR TEETH"
  },
  {
   "id": "joplin_main_street_004",
   "surface": "sign",
-  "text": "TILTED TABLES",
-  "sub": "STEEP STREET"
+  "text": "TILTED TABLES POOL HALL"
  },
  {
   "id": "joplin_main_street_005",
   "surface": "sign",
-  "text": "THE THIRD HELPING"
+  "text": "THE THIRD HELPING CAFE"
  },
  {
   "id": "joplin_main_street_006",
   "surface": "sign",
-  "text": "THE UPHILL SHOT"
+  "text": "UPHILL SHOT POOL HALL"
  },
  {
   "id": "joplin_main_street_007",
   "surface": "sign",
-  "text": "SAUSAGE & SENTIMENT"
+  "text": "SAUSAGE & MORE SAUSAGE"
  },
  {
   "id": "joplin_main_street_008",
   "surface": "sign",
-  "text": "UPHILL HEELS"
+  "text": "LASTING IMPRESSIONS BEAUTY PARLOR",
+  "brand": "permanent_wave"
  },
  {
   "id": "joplin_main_street_009",
   "surface": "sign",
-  "text": "TEA ROOM FOR MEN"
+  "text": "TEA ROOM FOR MEN",
+  "sub": "BAR"
  },
  {
   "id": "joplin_main_street_010",
   "surface": "sign",
-  "text": "THE BRASS RAIL"
+  "text": "THE BRASS RAIL BAR"
  },
  {
   "id": "joplin_main_street_011",
   "surface": "sign",
-  "text": "BUCKETS"
+  "text": "BUCKETS",
+  "sub": "NO HOLES"
  },
  {
   "id": "joplin_main_street_012",
   "surface": "sign",
-  "text": "THE EARLY WHISTLE"
+  "text": "EARLY WHISTLE BREAKFAST"
  },
  {
   "id": "joplin_main_street_013",
@@ -5886,105 +6142,109 @@
  {
   "id": "joplin_main_street_014",
   "surface": "sign",
-  "text": "THE WIDOW BROCK'S"
+  "text": "THE WIDOW BROCK'S ROOMS"
  },
  {
   "id": "joplin_main_street_015",
   "surface": "sign",
-  "text": "PRIZE CONTEST CORP.",
+  "text": "PRIZE CONTESTS",
   "sub": "YOU LOST",
   "brand": "prize_contest"
  },
  {
   "id": "joplin_main_street_016",
   "surface": "sign",
-  "text": "THE PAYDAY"
+  "text": "THE PAYDAY BAR",
+  "sub": "BRING ALL OF IT"
  },
  {
   "id": "joplin_main_street_017",
   "surface": "sign",
   "text": "MINE SURVEYOR",
-  "sub": "THERE IS NO HOLE"
+  "sub": "WHAT HOLE?"
  },
  {
   "id": "joplin_main_street_018",
   "surface": "sign",
   "text": "BETTER BUCKETS",
-  "sub": "ACROSS FROM BUCKETS"
+  "sub": "WITH HANDLES"
  },
  {
   "id": "joplin_main_street_019",
   "surface": "sign",
-  "text": "APRON STRINGS"
+  "text": "APRON STRINGS",
+  "sub": "CUT THEM HERE"
  },
  {
   "id": "joplin_main_street_020",
   "surface": "sign",
-  "text": "GOULASH, GENTLEMEN"
+  "text": "GOULASH, GENTLEMEN!",
+  "sub": "CAFE"
  },
  {
   "id": "joplin_main_street_021",
   "surface": "sign",
-  "text": "LOVETT BAKERY & PIES",
-  "sub": "IT IS BEEF",
-  "brand": "lovett_pies"
+  "text": "SHINY ELBOWS PATCHED",
+  "sub": "TAILOR"
  },
  {
   "id": "joplin_main_street_022",
   "surface": "sign",
-  "text": "THE WINTER COAT",
-  "sub": "SAME ONE"
+  "text": "WINTER COATS",
+  "sub": "SOLD OUT IN JULY"
  },
  {
   "id": "joplin_main_street_023",
   "surface": "sign",
   "text": "HANDLE WITH CARE",
-  "sub": "HANDLES"
+  "sub": "TOOL HANDLES"
  },
  {
   "id": "joplin_main_street_024",
   "surface": "sign",
-  "text": "THREADBARE'S",
+  "text": "THREADBARE'S CLOTHES",
   "sub": "MR. THREADBARE"
  },
  {
   "id": "joplin_main_street_025",
   "surface": "sign",
-  "text": "FLANNEL & FOSTER"
+  "text": "WARM PAJAMAS",
+  "sub": "STAY HOME"
  },
  {
   "id": "joplin_main_street_026",
   "surface": "sign",
-  "text": "CHALK DUST ONLY"
+  "text": "BLUE CHALK POOL HALL"
  },
  {
   "id": "joplin_main_street_027",
   "surface": "sign",
-  "text": "THE DULL AXE",
-  "sub": "SHARPENING"
+  "text": "DULL AXES SHARPENED"
  },
  {
   "id": "joplin_main_street_028",
   "surface": "sign",
-  "text": "THE HERONRY",
-  "sub": "MEMBERS",
+  "text": "THE HERONS' CLUB",
+  "sub": "ONE LEG ONLY",
   "brand": "herons"
  },
  {
   "id": "joplin_main_street_029",
   "surface": "sign",
-  "text": "THE DAY AFTER"
+  "text": "THE DAY AFTER BAR",
+  "sub": "OUCH"
  },
  {
   "id": "joplin_main_street_030",
   "surface": "sign",
-  "text": "WHISTLE BLOWS BILLIARDS"
+  "text": "THE WHISTLE BLEW",
+  "sub": "POOL HALL"
  },
  {
   "id": "joplin_main_street_031",
   "surface": "sign",
   "text": "HOTEL MODERN",
-  "sub": "1896"
+  "sub": "BUILT 1896"
  },
  {
   "id": "joplin_main_street_032",
@@ -6000,111 +6260,120 @@
  {
   "id": "joplin_main_street_034",
   "surface": "sign",
-  "text": "HATS BY MOTHER"
+  "text": "HATS BY MOTHER",
+  "sub": "SAY YOU LIKE THEM"
  },
  {
   "id": "joplin_main_street_035",
   "surface": "sign",
-  "text": "HOT BEDS",
-  "sub": "NIGHT SHIFT"
+  "text": "HOT BEDS HOTEL",
+  "sub": "LAST MAN JUST LEFT"
  },
  {
   "id": "joplin_main_street_036",
   "surface": "sign",
-  "text": "RUDDER'S",
-  "sub": "NOWHERE NEAR WATER"
+  "text": "RUDDER'S BAR",
+  "sub": "NOT NEAR WATER"
  },
  {
   "id": "joplin_main_street_037",
   "surface": "sign",
-  "text": "PETTICOAT JUNCTURE"
+  "text": "PETTICOATS & BLOOMERS",
+  "sub": "DON'T STARE"
  },
  {
   "id": "joplin_main_street_038",
   "surface": "sign",
-  "text": "TRI-STATE POWDER AGENT",
-  "sub": "FRANK TALK",
+  "text": "TRI-STATE DYNAMITE",
+  "sub": "LIGHT IT. RUN",
   "brand": "tri_state_powder"
  },
  {
   "id": "joplin_main_street_039",
   "surface": "sign",
-  "text": "PIPE & FITTER"
+  "text": "PIPES FIXED",
+  "sub": "BRING A TOWEL"
  },
  {
   "id": "joplin_main_street_040",
   "surface": "sign",
-  "text": "THE CANARY",
+  "text": "THE CANARY BAR",
   "sub": "STILL SINGING"
  },
  {
   "id": "joplin_main_street_041",
   "surface": "sign",
-  "text": "HILL OF BEANS"
+  "text": "HILL OF BEANS CAFE"
  },
  {
   "id": "joplin_main_street_042",
   "surface": "sign",
-  "text": "LINENS",
-  "sub": "SEVENTH WEDDING FREE"
+  "text": "SHEETS & TOWELS",
+  "sub": "BETTER THAN THE HOTEL'S"
  },
  {
   "id": "joplin_main_street_043",
   "surface": "sign",
-  "text": "THE TOP HAT & LAMP"
+  "text": "THE HAT & LAMP BAR"
  },
  {
   "id": "joplin_main_street_044",
   "surface": "sign",
-  "text": "COOL BEDS",
-  "sub": "DAY SHIFT"
+  "text": "COLD BEDS HOTEL",
+  "sub": "BRING SOCKS"
  },
  {
   "id": "joplin_main_street_045",
   "surface": "sign",
-  "text": "MAGGIE'S IGNORANCE"
+  "text": "ASK YOUR WIFE FIRST",
+  "sub": "BAR"
  },
  {
   "id": "joplin_main_street_046",
   "surface": "sign",
-  "text": "THE QUIET PINT",
-  "sub": "POLKA 9 P.M."
+  "text": "THE QUIET BAR",
+  "sub": "POLKA AT 9"
  },
  {
   "id": "joplin_main_street_047",
   "surface": "sign",
-  "text": "HOTEL LEANING"
+  "text": "HOTEL LEANING",
+  "sub": "HOLD THE RAIL"
  },
  {
   "id": "joplin_main_street_048",
   "surface": "sign",
-  "text": "THE CUE PIT"
+  "text": "THE CUE PIT POOL HALL"
  },
  {
   "id": "joplin_main_street_049",
   "surface": "sign",
-  "text": "THE ZINC COUNTER"
+  "text": "DIRTY HANDS WELCOME",
+  "sub": "CAFE"
  },
  {
   "id": "joplin_main_street_050",
   "surface": "sign",
-  "text": "THE KEY UNDER THE MAT"
+  "text": "KEY UNDER THE MAT HOTEL"
  },
  {
   "id": "joplin_main_street_051",
   "surface": "sign",
-  "text": "HALF-SHIFT CLUBROOM",
+  "text": "HALF-SHIFT BASEBALL CLUB",
+  "sub": "POOL INSIDE",
   "brand": "galenas"
  },
  {
   "id": "joplin_main_street_052",
   "surface": "sign",
-  "text": "TWO BITS A RACK"
+  "text": "TWO BITS A RACK",
+  "sub": "POOL"
  },
  {
   "id": "joplin_main_street_053",
   "surface": "sign",
-  "text": "HINGE & BRACKET"
+  "text": "HINGES",
+  "sub": "SQUEAK, SQUEAK"
  },
  {
   "id": "joplin_main_street_054",
@@ -6115,18 +6384,19 @@
  {
   "id": "joplin_main_street_055",
   "surface": "sign",
-  "text": "CHILI BY THE SHAFT"
+  "text": "CHILI BY THE BUCKET"
  },
  {
   "id": "joplin_main_street_056",
   "surface": "sign",
-  "text": "THE LEVEL HEAD",
-  "sub": "LEVELS"
+  "text": "IS IT STRAIGHT?",
+  "sub": "LEVELS & RULERS"
  },
  {
   "id": "joplin_second_street_001",
   "surface": "sign",
-  "text": "BEHIND THE BARBER"
+  "text": "BEHIND THE BARBER",
+  "sub": "BAR"
  },
  {
   "id": "joplin_second_street_002",
@@ -6136,139 +6406,148 @@
  {
   "id": "joplin_second_street_003",
   "surface": "sign",
-  "text": "THE CELLAR DOOR"
+  "text": "THE CELLAR DOOR BAR"
  },
  {
   "id": "joplin_second_street_004",
   "surface": "sign",
-  "text": "BREAK TIME"
+  "text": "LONG BREAK POOL HALL"
  },
  {
   "id": "joplin_second_street_005",
   "surface": "sign",
-  "text": "THE LUNCH BUCKET"
+  "text": "THE LUNCH BUCKET CAFE"
  },
  {
   "id": "joplin_second_street_006",
   "surface": "sign",
-  "text": "THE CAVE-IN",
-  "sub": "PRICES"
+  "text": "THE CAVE-IN POOL HALL",
+  "sub": "JUST A NAME"
  },
  {
   "id": "joplin_second_street_007",
   "surface": "sign",
-  "text": "DUMPLING HEIGHTS"
+  "text": "DUMPLING HEIGHTS CAFE"
  },
  {
   "id": "joplin_second_street_008",
   "surface": "sign",
-  "text": "ASSAYER",
-  "sub": "IT'S ROCK"
+  "text": "GOLD TESTED",
+  "sub": "IT'S A ROCK"
  },
  {
   "id": "joplin_second_street_009",
   "surface": "sign",
-  "text": "BIG CUE KOVACS"
+  "text": "BIG KOVACS POOL HALL"
  },
  {
   "id": "joplin_second_street_010",
   "surface": "sign",
-  "text": "THE MULE'S EAR"
+  "text": "THE MULE'S EAR BAR"
  },
  {
   "id": "joplin_second_street_011",
   "surface": "sign",
-  "text": "ALDERMAN'S REST"
+  "text": "THE ALDERMAN'S BAR",
+  "sub": "HE NEVER LEFT"
  },
  {
   "id": "joplin_second_street_012",
   "surface": "sign",
-  "text": "HOBNAIL & SON"
+  "text": "STEEP STREET BOOTS"
  },
  {
   "id": "joplin_second_street_013",
   "surface": "sign",
-  "text": "THE SOOT & SPOON"
+  "text": "SOOT & SPOON CAFE"
  },
  {
   "id": "joplin_second_street_014",
   "surface": "sign",
   "text": "TWO SISTERS' PICKLES",
+  "sub": "THEY DON'T SPEAK",
   "brand": "sour_sister"
  },
  {
   "id": "joplin_second_street_015",
   "surface": "sign",
-  "text": "THE GOOD TABLECLOTH"
+  "text": "THE GOOD TABLECLOTH",
+  "sub": "NO GRAVY"
  },
  {
   "id": "joplin_second_street_016",
   "surface": "sign",
-  "text": "COFFEE",
-  "sub": "PETE'S KIND",
+  "text": "PETE'S KIND OF COFFEE",
+  "sub": "NO SLEEP",
   "brand": "percolator_pete"
  },
  {
   "id": "joplin_second_street_017",
   "surface": "sign",
-  "text": "BLANKET STATEMENT"
+  "text": "BLANKETS",
+  "sub": "STOP PULLING, FRANK"
  },
  {
   "id": "joplin_second_street_018",
   "surface": "sign",
-  "text": "THE LAST PASTY"
+  "text": "THE LAST MEAT PIE",
+  "sub": "CAFE"
  },
  {
   "id": "joplin_second_street_019",
   "surface": "sign",
-  "text": "WEDGE & MAUL"
+  "text": "NUTS ABOUT BOLTS",
+  "sub": "HARDWARE"
  },
  {
   "id": "joplin_second_street_020",
   "surface": "sign",
-  "text": "TIN ROOF TIBBS"
+  "text": "TIN ROOFS",
+  "sub": "LOUD IN RAIN"
  },
  {
   "id": "joplin_second_street_021",
   "surface": "sign",
-  "text": "LITTLE CUE KOVACS"
+  "text": "LITTLE KOVACS POOL HALL",
+  "sub": "HE IS TALLER"
  },
  {
   "id": "joplin_second_street_022",
   "surface": "sign",
-  "text": "THE GOOD EXCUSE"
+  "text": "THE GOOD EXCUSE BAR"
  },
  {
   "id": "joplin_second_street_023",
   "surface": "sign",
-  "text": "BIG & TALL & OTTO"
+  "text": "BIG & TALL & OTTO",
+  "sub": "MEN'S CLOTHES"
  },
  {
   "id": "joplin_second_street_024",
   "surface": "sign",
-  "text": "SWEENEY (NO RELATION)",
-  "brand": "sweeney_no"
+  "text": "UPHILL SHOES",
+  "sub": "ONE HEEL HIGHER"
  },
  {
   "id": "joplin_second_street_025",
   "surface": "sign",
-  "text": "THE BETTER EXCUSE"
+  "text": "THE BETTER EXCUSE BAR"
  },
  {
   "id": "joplin_second_street_026",
   "surface": "sign",
-  "text": "THE SMOOTH VEIN"
+  "text": "FOUR BAD PLAYERS",
+  "sub": "POOL HALL"
  },
  {
   "id": "joplin_second_street_027",
   "surface": "sign",
-  "text": "POCKETS FULL"
+  "text": "EMPTY POCKETS POOL HALL"
  },
  {
   "id": "joplin_second_street_028",
   "surface": "sign",
-  "text": "STRIPES & SOLIDS",
-  "sub": "TIME SERVED"
+  "text": "STRIPES & SOLIDS POOL HALL"
  },
  {
   "id": "joplin_second_street_029",
@@ -6279,17 +6558,20 @@
  {
   "id": "joplin_second_street_030",
   "surface": "sign",
-  "text": "OILCLOTH"
+  "text": "RAINCOATS",
+  "sub": "TESTED ON DUCKS"
  },
  {
   "id": "joplin_second_street_031",
   "surface": "sign",
-  "text": "THE CLEAN MINER"
+  "text": "THE CLEAN MINER HOTEL",
+  "sub": "BATH FIRST"
  },
  {
   "id": "joplin_second_street_032",
   "surface": "sign",
-  "text": "TWO EGGS LOOKING UP"
+  "text": "TWO EGGS LOOKING AT YOU",
+  "sub": "CAFE"
  },
  {
   "id": "joplin_seventh_street_001",
@@ -6319,14 +6601,14 @@
  {
   "id": "joplin_seventh_street_005.garage",
   "surface": "door",
-  "text": "QUIET PLEASE",
+  "text": "QUIET",
   "sub": "HEN SITTING"
  },
  {
   "id": "joplin_seventh_street_006",
   "surface": "mailbox",
   "text": "F. B. GENTRY",
-  "gate": "RETURNED BOOKS HERE. ESPECIALLY YOU, MR. PLUNKETT."
+  "gate": "GIVE BACK MY BOOKS, MR. PLUNKETT."
  },
  {
   "id": "joplin_seventh_street_007",
@@ -6366,13 +6648,13 @@
  {
   "id": "joplin_seventh_street_012.garage",
   "surface": "door",
-  "text": "WHO TOOK THE SAW"
+  "text": "WHO TOOK THE SAW?"
  },
  {
   "id": "joplin_virginia_avenue_001",
   "surface": "mailbox",
   "text": "V. R. STRINGFELLOW",
-  "gate": "NOTICE: ROOSTER IS WRONG ABOUT THE TIME."
+  "gate": "THE ROOSTER IS WRONG ABOUT THE TIME."
  },
  {
   "id": "joplin_virginia_avenue_002",
@@ -6382,8 +6664,8 @@
  {
   "id": "joplin_virginia_avenue_002.garage",
   "surface": "door",
-  "text": "SAW",
-  "sub": "I TOOK IT, LOVE, MOTHER"
+  "text": "I TOOK THE SAW",
+  "sub": "MOTHER"
  },
  {
   "id": "joplin_virginia_avenue_003",
@@ -6409,7 +6691,7 @@
   "id": "joplin_virginia_avenue_006.garage",
   "surface": "door",
   "text": "STILL",
-  "sub": "(LIFE, WITH FRUIT)"
+  "sub": "JUST STILL HERE"
  },
  {
   "id": "joplin_virginia_avenue_007",
@@ -6420,7 +6702,7 @@
   "id": "joplin_virginia_avenue_008",
   "surface": "mailbox",
   "text": "A. V. DRINKWATER",
-  "gate": "SHOES HEELED, HATS TURNED, HUSBANDS FED."
+  "gate": "SHOES FIXED. HATS FIXED. HUSBANDS, NO."
  },
  {
   "id": "joplin_virginia_avenue_009",
@@ -6450,62 +6732,65 @@
  {
   "id": "kansas_grain.scale_house",
   "surface": "sign",
-  "text": "TOLL",
-  "sub": "OR TALK"
+  "text": "RIO VISTA BEACH LAND",
+  "sub": "NO BEACH",
+  "brand": "sunny_sands"
  },
  {
   "id": "kilgore_derrick_street_001",
   "surface": "sign",
   "text": "HOTEL GUSHER",
-  "sub": "RUNNING MUD",
+  "sub": "RUNNING MUD IN EVERY ROOM",
   "brand": "derrick_arms"
  },
  {
   "id": "kilgore_derrick_street_002",
   "surface": "sign",
-  "text": "COTS"
+  "text": "COTS",
+  "sub": "312 GUESTS, 40 BEDS"
  },
  {
   "id": "kilgore_derrick_street_003",
   "surface": "sign",
-  "text": "THE THREE SHIFTS",
+  "text": "THREE SHIFTS CAFE & BEDS",
   "sub": "STILL WARM",
   "brand": "boomtown_beds"
  },
  {
   "id": "kilgore_derrick_street_004",
   "surface": "sign",
-  "text": "SEEP & SONS",
-  "sub": "IF IT ROLLS",
+  "text": "SEEP & SONS HAULING",
+  "sub": "IF IT FALLS OFF, IT'S YOURS",
   "brand": "seep_and_sons"
  },
  {
   "id": "kilgore_derrick_street_005",
   "surface": "sign",
-  "text": "CRUDE CAFE"
+  "text": "CRUDE CAFE",
+  "sub": "LIKE THE COOK"
  },
  {
   "id": "kilgore_derrick_street_006",
   "surface": "sign",
-  "text": "THE WILDCAT'S MILK"
+  "text": "BEANS, ONE DOLLAR",
+  "sub": "GROCERY. BOOM PRICES"
  },
  {
   "id": "kilgore_drillers_row_001",
   "surface": "sign",
-  "text": "HOPEFUL HANK'S",
-  "brand": "duster_number_four"
+  "text": "EGGS LIKE GOLD GROCERY",
+  "sub": "PRICED LIKE IT"
  },
  {
   "id": "kilgore_drillers_row_002",
   "surface": "sign",
-  "text": "THE DEEP HOLE"
+  "text": "THE WILDCAT BAR"
  },
  {
   "id": "kilgore_drillers_row_003",
   "surface": "sign",
-  "text": "MARATHON HALL",
-  "sub": "STILL DANCING",
-  "brand": "marathon_joy"
+  "text": "WHITE SHIRTS",
+  "sub": "GOOD LUCK HERE"
  },
  {
   "id": "kilgore_drillers_row_004",
@@ -6521,18 +6806,19 @@
  {
   "id": "kilgore_drillers_row_006",
   "surface": "sign",
-  "text": "EAT FAST"
+  "text": "EAT FAST CAFE"
  },
  {
   "id": "kilgore_drillers_row_007",
   "surface": "sign",
-  "text": "WHITE SHIRTS",
-  "sub": "OPTIMISTS"
+  "text": "THE SLANTS' POOL HALL",
+  "sub": "TABLES ALSO",
+  "brand": "kilgore_slants"
  },
  {
   "id": "kilgore_drillers_row_008",
   "surface": "sign",
-  "text": "NITRO BOB",
+  "text": "NITRO BOB EXPLOSIVES",
   "sub": "STAND BACK",
   "brand": "soup_to_nuts"
  },
@@ -6549,18 +6835,19 @@
  {
   "id": "kilgore_field.tool_house",
   "surface": "sign",
-  "text": "WHEAT 1931",
-  "sub": "OFFERS"
+  "text": "WHEAT",
+  "sub": "PLEASE BUY SOME"
  },
  {
   "id": "kilgore_main_street_001",
   "surface": "sign",
-  "text": "TENT NO. 6 ANNEX"
+  "text": "TENT NO. 6 HOTEL",
+  "sub": "MIND THE COW"
  },
  {
   "id": "kilgore_main_street_002",
   "surface": "sign",
-  "text": "PIPE"
+  "text": "STRAIGHT PIPE"
  },
  {
   "id": "kilgore_main_street_003",
@@ -6571,7 +6858,8 @@
  {
   "id": "kilgore_main_street_004",
   "surface": "sign",
-  "text": "SILK HATS, MUDDY BOOTS"
+  "text": "SILK HATS, MUDDY BOOTS",
+  "sub": "TAILOR"
  },
  {
   "id": "kilgore_main_street_005",
@@ -6582,19 +6870,20 @@
   "id": "kilgore_main_street_006",
   "surface": "sign",
   "text": "BENT PIPE",
-  "sub": "NO QUESTIONS",
+  "sub": "GETS YOUR NEIGHBOR'S OIL",
   "brand": "gusher_every_day"
  },
  {
   "id": "kilgore_main_street_007",
   "surface": "sign",
-  "text": "DERRICK'S",
-  "sub": "DERRICK, PROP."
+  "text": "HOPEFUL HANK'S BAR",
+  "sub": "WE FOUND MUD",
+  "brand": "duster_number_four"
  },
  {
   "id": "kilgore_main_street_008",
   "surface": "sign",
-  "text": "THE BOOM & BOARD"
+  "text": "OVERNIGHT MILLIONAIRE HOTEL"
  },
  {
   "id": "kilgore_main_street_009",
@@ -6604,64 +6893,64 @@
  {
   "id": "kilgore_main_street_010",
   "surface": "sign",
-  "text": "THE DOODLEBUG",
-  "sub": "FINDS OIL"
+  "text": "OIL FINDER",
+  "sub": "STICK, $5"
  },
  {
   "id": "kilgore_main_street_011",
   "surface": "sign",
-  "text": "BOOT SCRAPERS"
+  "text": "MUD SCRAPERS",
+  "sub": "FOR BOOTS AND CARS"
  },
  {
   "id": "kilgore_main_street_012",
   "surface": "sign",
-  "text": "ROUGHNECK SUPPLY"
+  "text": "ROUGHNECK TOOLS"
  },
  {
   "id": "kilgore_main_street_013",
   "surface": "sign",
-  "text": "HOTEL OVERNIGHT MILLIONAIRE"
+  "text": "BROKE AGAIN HOTEL",
+  "sub": "CHEAP"
  },
  {
   "id": "kilgore_main_street_014",
   "surface": "sign",
-  "text": "WHALE-SIZE WRENCHES"
+  "text": "HUGE WRENCHES",
+  "sub": "BRING A FRIEND"
  },
  {
   "id": "kilgore_main_street_015",
   "surface": "sign",
-  "text": "MUD",
-  "sub": "BUYING"
+  "text": "WE BUY MUD"
  },
  {
   "id": "kilgore_main_street_016",
   "surface": "sign",
-  "text": "MUD",
-  "sub": "SELLING"
+  "text": "WE SELL MUD"
  },
  {
   "id": "kilgore_main_street_017",
   "surface": "sign",
-  "text": "BEANS $1",
-  "sub": "BOOM PRICES"
+  "text": "THE DEEP HOLE BAR"
  },
  {
   "id": "kilgore_main_street_018",
   "surface": "sign",
   "text": "MUD OFF FIRST",
-  "sub": "THEN HAIR"
+  "sub": "BARBER"
  },
  {
   "id": "love_field.hangar2",
   "surface": "sign",
-  "text": "PLAIN AND PATIENT MEETING",
-  "brand": "quiet_friends"
+  "text": "PARACHUTES",
+  "sub": "NO COMPLAINTS SO FAR"
  },
  {
   "id": "methvin_farm.barn",
   "surface": "barn",
-  "text": "MRS. TANSY'S COMPOUND FOR TIRED WOMEN",
-  "sub": "Write to Mrs. Tansy. She answers every letter",
+  "text": "MRS. TANSY'S TONIC FOR TIRED WIVES",
+  "sub": "It only looks like tea",
   "brand": "mrs_tansy"
  },
  {
@@ -6678,36 +6967,37 @@
  {
   "id": "pritchard_farm.barn",
   "surface": "barn",
-  "text": "DR. GUSSET'S DRENCH FOR CATTLE AND HUSBANDS ALIKE",
-  "sub": "Shake well. Shake the patient less",
+  "text": "DR. GUSSET'S COW MEDICINE",
+  "sub": "Same bottle, same spoon",
   "brand": "gusset_drench"
  },
  {
   "id": "sharecropper_row.privy2",
   "surface": "door",
-  "text": "BOARD MEETING"
+  "text": "BOARD MEETING",
+  "sub": "ONE BOARD"
  },
  {
   "id": "sharecropper_row.privy4",
   "surface": "door",
-  "text": "THE ONE WARM SEAT"
+  "text": "HURRY UP, FRANK"
  },
  {
   "id": "shreveport_fence.cutting_shed",
   "surface": "sign",
-  "text": "SHOAL CREEK IMMERSION",
-  "sub": "ALL THE WAY",
-  "brand": "river_baptizers"
+  "text": "MULE & MOTOR REPAIR",
+  "sub": "MULE IS FASTER"
  },
  {
   "id": "stringtown_atoka_street_001",
   "surface": "sign",
-  "text": "NEXT TRAIN GROCERY"
+  "text": "NEXT TRAIN GROCERY",
+  "sub": "PLENTY OF TIME"
  },
  {
   "id": "stringtown_atoka_street_002",
   "surface": "sign",
-  "text": "SALT, STRING & BEANS"
+  "text": "STRING & BEANS GROCERY"
  },
  {
   "id": "stringtown_atoka_street_003",
@@ -6723,7 +7013,7 @@
   "id": "stringtown_atoka_street_005",
   "surface": "mailbox",
   "text": "M. M. HOGG",
-  "gate": "OUR OTHER BOY MADE THIS ONE BETTER."
+  "gate": "OUR OTHER BOY MADE A BETTER ONE."
  },
  {
   "id": "stringtown_atoka_street_006",
@@ -6748,7 +7038,8 @@
  {
   "id": "stringtown_atoka_street_010",
   "surface": "sign",
-  "text": "STRINGTOWN STUBBLE"
+  "text": "STRINGTOWN STUBBLE",
+  "sub": "BARBER"
  },
  {
   "id": "stringtown_highway_69_001",
@@ -6758,7 +7049,8 @@
  {
   "id": "stringtown_highway_69_002",
   "surface": "sign",
-  "text": "CLIPPED"
+  "text": "SHAVE BEFORE COURT",
+  "sub": "BARBER"
  },
  {
   "id": "stringtown_highway_69_003",
@@ -6769,12 +7061,14 @@
   "id": "stringtown_highway_69_004",
   "surface": "mailbox",
   "text": "O. S. STALLCUP",
-  "gate": "MIND THE STEP. WE NEVER GOT ROUND TO IT."
+  "gate": "MIND THE STEP. HE NEVER FIXED IT."
  },
  {
   "id": "stringtown_highway_69_005",
   "surface": "sign",
-  "text": "SHAVE BEFORE COURT"
+  "text": "KEEP SHERIFF RUDGE",
+  "sub": "BARBER SHOP",
+  "brand": "sheriff_rudge"
  },
  {
   "id": "stringtown_highway_69_006",
@@ -6789,9 +7083,8 @@
  {
   "id": "stringtown_highway_69_008",
   "surface": "sign",
-  "text": "SHERIFF RUDGE",
-  "sub": "VOTE HERE",
-  "brand": "sheriff_rudge"
+  "text": "EVENTUALLY GARAGE",
+  "sub": "IT WILL BE READY"
  },
  {
   "id": "west_dallas_bayonne_street_001",
@@ -6806,7 +7099,7 @@
  {
   "id": "west_dallas_bayonne_street_002.privy",
   "surface": "door",
-  "text": "THE COLD TRUTH"
+  "text": "COLD SEAT"
  },
  {
   "id": "west_dallas_bayonne_street_003",
@@ -6817,7 +7110,7 @@
   "id": "west_dallas_bayonne_street_004",
   "surface": "mailbox",
   "text": "M. F. STANDIFER",
-  "gate": "THERE IS NO STEP."
+  "gate": "TRESPASSERS WILL BE GIVEN CHORES."
  },
  {
   "id": "west_dallas_bayonne_street_005",
@@ -6847,7 +7140,7 @@
  {
   "id": "west_dallas_bayonne_street_008.privy",
   "surface": "door",
-  "text": "PLEASE CLOSE LID",
+  "text": "CLOSE THE LID",
   "sub": "GOAT"
  },
  {
@@ -6864,7 +7157,7 @@
   "id": "west_dallas_bayonne_street_011",
   "surface": "mailbox",
   "text": "C. A. WHITFIELD",
-  "gate": "SOUP AT FIVE. BRING A SPOON AND ONE THING."
+  "gate": "SOUP AT FIVE. BRING A SPOON."
  },
  {
   "id": "west_dallas_bayonne_street_012",
@@ -6910,7 +7203,7 @@
   "id": "west_dallas_bayonne_street_020",
   "surface": "mailbox",
   "text": "P. S. SWEARINGEN",
-  "gate": "NO VACU-MAID."
+  "gate": "NO VACUUM CLEANERS. WE SAID NO."
  },
  {
   "id": "west_dallas_bayonne_street_021",
@@ -6956,12 +7249,12 @@
   "id": "west_dallas_cement_city_lane_007",
   "surface": "mailbox",
   "text": "P. D. WOMACK",
-  "gate": "HE WHO SLAMS THIS GATE PAINTS THIS GATE."
+  "gate": "SLAM THIS GATE AND YOU PAINT IT."
  },
  {
   "id": "west_dallas_cement_city_lane_007.privy",
   "surface": "door",
-  "text": "MOONLIGHT SERENADE"
+  "text": "NO SINGING"
  },
  {
   "id": "west_dallas_cement_city_lane_008",
@@ -6976,7 +7269,7 @@
  {
   "id": "west_dallas_cement_city_lane_009.privy",
   "surface": "door",
-  "text": "KNOCK, FRIEND"
+  "text": "PLEASE KNOCK"
  },
  {
   "id": "west_dallas_cement_city_lane_010",
@@ -7002,7 +7295,7 @@
   "id": "west_dallas_cement_city_lane_014",
   "surface": "mailbox",
   "text": "A. W. SHOEMAKE",
-  "gate": "PAINTED BY OTIS."
+  "gate": "GOAT IS LOOSE. HOLD YOUR HAT."
  },
  {
   "id": "west_dallas_cement_city_lane_015",

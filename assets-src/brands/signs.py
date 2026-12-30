@@ -125,11 +125,11 @@ def draw_ghost(e, w=1024, h=1024):
         a = rgb(b, pal).astype('f4'); lt = max(pal[:2], key=D.lum); isl = np.clip((a[..., :3] @ [.3, .59, .11] - D.lum(pal[0])) / (D.lum(pal[1]) - D.lum(pal[0]) + 1e-6), 0, 1); isl = isl if D.lum(pal[1]) > D.lum(pal[0]) else 1 - isl; base = 255 * (.42 + .55 * isl)  # white lead outlives the colour round it
         c = a[..., :3] * .72 + hexc('#a08d76') * .28; outs.append((c, D.ghost(base, k % 991 + q * 37, amt)))
     c, al = outs[-1]; al = al / 255
-    if len(outs) > 1: c0, a0 = outs[0]; a0 = a0 / 255 * .62; o = al + a0 * (1 - al); c = (c * al[..., None] + c0 * (a0 * (1 - al))[..., None]) / np.maximum(o, 1e-4)[..., None]; al = o
+    if len(outs) > 1: c0, a0 = outs[0]; a0 = a0 / 255 * .36; o = al + a0 * (1 - al); c = (c * al[..., None] + c0 * (a0 * (1 - al))[..., None]) / np.maximum(o, 1e-4)[..., None]; al = o
     Y, X = np.mgrid[0:h, 0:w]; row = (Y % 26.7) < 3.4; head = ((X + (np.floor(Y / 26.7) % 2) * 41) % 82) < 3.4; al = al * np.where(row | head, .45, 1); return Image.fromarray(np.dstack([np.clip(c, 0, 255), quant(al * 255)]).astype('uint8'))
 # ---- neon
 GAS = dict(red='#ff4a1c', blue='#4aa8ff', gold='#ffb02e', green='#4dff9a', rose='#ff6fa8', white='#dfe9ff'); GCOL = dict(neon='red')
-FAIL = dict(gold_lung=['G', 'LEAF', 'OLD LUNGS'], radiant_subscription=['DIA', '', 'RANT'], tooth_fairway=['LESS', '', 'PAIN PURDY'], economy_arms=['E', 'OMY', 'CON ARMS'], derrick_arms=['EL', '', 'HOT GUSHER'], jolt_cola=['WHIZZ', '', 'BANG'], hats_off=['T', '', 'HATERS'], slumbereze=['S', 'EZE', 'LUMBER'], star_of_nowhere=['GAS', '', 'LAST CHANCE'], drowse_agency=['E', '', 'DROWS'], throatsman=['THR', 'SMAN', 'OAT'], ott_west=['THE ', '', 'OTHER OTT\'S'])
+FAIL = dict(gold_lung=['G', 'LEAF', 'OLD LUNGS'], radiant_subscription=['DIA', '', 'RANT TEMPLE'], tooth_fairway=['LESS', '', 'PAIN PURDY'], economy_arms=['E', 'OMY', 'CON ARMS'], derrick_arms=['EL', '', 'HOT GUSHER'], jolt_cola=['WHIZZ', '', 'BANG'], hats_off=['T', '', 'HATERS'], slumbereze=['S', 'EZE', 'LUMBER'], star_of_nowhere=['GAS', '', 'LAST CHANCE'], drowse_agency=['E', '', 'DROWS'], throatsman=['THR', 'SMAN', 'OAT'], ott_west=['THE ', '', 'OTHER OTT\'S'])
 def tubes(text, st, x, y, w, h):
     """Centre lines of the glass for a line of letters, fitted to a box. [(letter index, polyline)]"""
     o = []; cx = 0.
@@ -226,7 +226,7 @@ def jobs():
         if i not in L.MARKS or L.MARKS[i][1] == ['.']: continue
         k = key(i); e = lambda t: dict(bent(b, k), text=t); full = ' '.join(short(b)).upper()
         for a in b['appears']:
-            if a == 'board': add('boards', i, dict(e(short(b)[0].upper() if len(full) > 26 else full), sub=pick(b, 40, k).upper(), wear=.45)); add('painted', i, J['boards'][i])
+            if a == 'board': add('boards', i, dict(e(short(b)[0].upper() if len(full) > 26 else full), sub=short(b)[1].upper() if len(full) > 26 and len(short(b)) == 2 else pick(b, 40, k).upper(), wear=.45)); add('painted', i, J['boards'][i])
             if a == 'gilt': add('window', i, dict(e(short(b)[0].upper()), sub=(short(b) + [''])[1].upper() or pick(b, 34, k).upper()))
             if a in ('enamel', 'ghost', 'neon'): add(a, i, e(''))
             if a == 'barn': add('barn', i, e('')); k % 6 == 0 and add('roof', i, dict(e(''), k=k + 1))

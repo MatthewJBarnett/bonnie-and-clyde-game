@@ -3156,6 +3156,357 @@
   }
  },
  {
+  "id": "radio_wdt_throats_nine",
+  "station": "wdt",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Throatsman Cigarettes",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Nine out of ten throats say yes to Throatsman. We telephoned the tenth. It could not talk."
+   ]
+  ],
+  "when": {
+   "before": "1933-06"
+  }
+ },
+ {
+  "id": "radio_wdt_throats_eight",
+  "station": "wdt",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Throatsman, With a Correction",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Eight out of ten throats say yes to Throatsman. Yes, it was nine last month. Please do not write in."
+   ]
+  ],
+  "when": {
+   "from": "1933-06",
+   "before": "1934-02"
+  }
+ },
+ {
+  "id": "radio_wdt_last_national",
+  "station": "wdt",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "The Last National Bank",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "The Last National Bank of Dallas is open today. That is the whole advertisement. They are very proud of it."
+   ],
+   [
+    "Prentiss Vane",
+    "Oh. There is a second page. \"Please don't all come at once.\""
+   ]
+  ],
+  "when": {
+   "before": "1933-03-04"
+  }
+ },
+ {
+  "id": "radio_wdt_lem_and_clem",
+  "station": "wdt",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Honest Lem and Honester Clem",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Honest Lem's Used Cars. Every car has most of its wheels."
+   ],
+   [
+    "Prentiss Vane",
+    "The next minute was bought by his cousin Clem, across the street. \"Our cars have brakes. Ask about his.\""
+   ]
+  ],
+  "when": {
+   "before": "1934-03"
+  }
+ },
+ {
+  "id": "radio_wdt_golden_shirt",
+  "station": "wdt",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Golden Acre Flour",
+  "lines": [
+   [
+    "Dorothea Hume-Pryor",
+    "Golden Acre Flour! First you eat the flour. Then you wear the sack."
+   ],
+   [
+    "Ted Mackey",
+    "I'm wearing one now! It says FORTY-EIGHT POUNDS on the back!"
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_elm_whizz_or_glee",
+  "station": "elm",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Whizzbang Cola, and Glee",
+  "lines": [
+   [
+    "Lucius Bright",
+    "This half hour is brought to you by Whizzbang Cola. One sip and your hat is gone."
+   ],
+   [
+    "Lucius Bright",
+    "It is also brought to you by Glee, with nine spoons of sugar in every bottle. Both gentlemen are standing in the hall. They are not speaking."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_elm_slumbereze",
+  "station": "elm",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Slumbereze Mattresses",
+  "lines": [
+   [
+    "Mr. Dudley",
+    "Slumbereze. The mattress so soft that you'll miss work. I am lying on one now, and I can tell you that it"
+   ],
+   [
+    "Lucius Bright",
+    "Mr. Dudley has gone to sleep. That's the best advertisement we've had all week."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    3
+   ]
+  }
+ },
+ {
+  "id": "radio_lead_klopp",
+  "station": "lead",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Ferdie Klopp, the Yodeling Banker",
+  "lines": [
+   [
+    "Hap Purdom",
+    "Saturday night at the Opera House: Ferdie Klopp, the Yodeling Banker! He lost your money. Now he sings."
+   ],
+   [
+    "Hap Purdom",
+    "Requests taken. Deposits no longer."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_lead_second_ball",
+  "station": "lead",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "The World's Second Largest Ball of String",
+  "lines": [
+   [
+    "Josie Kemp",
+    "Mr. Frame is on the line, Hap. He says to come and see the world's second largest ball of string."
+   ],
+   [
+    "Hap Purdom",
+    "Who has the largest?"
+   ],
+   [
+    "Josie Kemp",
+    "He says we don't talk about him."
+   ]
+  ],
+  "when": {
+   "before": "1934-03"
+  }
+ },
+ {
+  "id": "radio_lead_almost_beer",
+  "station": "lead",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Almost Beer",
+  "lines": [
+   [
+    "Hap Purdom",
+    "Are you thirsty? Have an Almost Beer! It looks like beer, it pours like beer, and you'll be sober and sorry by nine o'clock."
+   ]
+  ],
+  "when": {
+   "before": "1933-04-07"
+  }
+ },
+ {
+  "id": "radio_lead_at_last",
+  "station": "lead",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Beer at Last",
+  "lines": [
+   [
+    "Ruby Lamar",
+    "This is Ruby Lamar, reading for the brewery on Main Street. The whole advertisement says \"Beer at last!\" They've asked me to read it again, and I'd be glad to. Beer at last!"
+   ]
+  ],
+  "when": {
+   "from": "1933-04-07",
+   "before": "1933-08"
+  }
+ },
+ {
+  "id": "radio_border_ray_o_health",
+  "station": "border",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Ray-O-Health Radium Water",
+  "lines": [
+   [
+    "Hobart Crail",
+    "Friends, get that healthy glow! Drink Ray-O-Health radium water and you'll never need a lamp again!"
+   ],
+   [
+    "Sparks Delgado",
+    "Mr. Crail, the man who brought the bottles in left his gloves here. They're made of lead."
+   ]
+  ],
+  "when": {
+   "before": "1933-06"
+  }
+ },
+ {
+  "id": "radio_border_ray_managed",
+  "station": "border",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Ray-O-Health, Under New Management",
+  "lines": [
+   [
+    "Hobart Crail",
+    "Ray-O-Health is under new management! The old manager felt wonderful, right up to Tuesday."
+   ]
+  ],
+  "when": {
+   "from": "1933-06"
+  }
+ },
+ {
+  "id": "radio_border_kidney_club",
+  "station": "border",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Kidney-of-the-Month Pills",
+  "lines": [
+   [
+    "Hobart Crail",
+    "Never run out of something to take! We mail you a new pill every month. June is for your spleen."
+   ],
+   [
+    "Dr. Purcell",
+    "What is in July?"
+   ],
+   [
+    "Hobart Crail",
+    "That's a surprise, Doctor."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_border_muirhead",
+  "station": "border",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Captain Muirhead's Canned Fish",
+  "lines": [
+   [
+    "Colonel Tarrant",
+    "Captain Muirhead's canned fish! Fresh from the seas of Kansas! I asked the Captain if he had ever seen the sea. He saluted, and he left the room!"
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_plains_noah_umbrellas",
+  "station": "plains",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Noah and Company, Umbrellas",
+  "lines": [
+   [
+    "Hattie Yoder",
+    "Mr. Noah on Main Street is selling umbrellas at half price. It has not rained for a year."
+   ],
+   [
+    "Clem Yoder",
+    "I bought one."
+   ],
+   [
+    "Hattie Yoder",
+    "He did. He uses it to keep the dust off his soup."
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_plains_boltaway",
+  "station": "plains",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "Boltaway Lightning Rods",
+  "lines": [
+   [
+    "Horace Pell",
+    "A man sold me a Boltaway lightning rod. I told him we haven't had a cloud since April. \"You see?\" he says. \"It's working already.\""
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_bayou_hubble_sisters",
+  "station": "bayou",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "The Singing Hubble Sisters",
+  "lines": [
+   [
+    "Lucille Broussard",
+    "The Hubble Sisters sing at the schoolhouse on Friday. Three sisters, one song. They came in three cars. Two of them still speak, and I promised not to say which two."
+   ],
+   [
+    "Widow Pettigrew",
+    "The tall one's not speaking to the other two!"
+   ]
+  ],
+  "when": {}
+ },
+ {
+  "id": "radio_bayou_box_in_time",
+  "station": "bayou",
+  "kind": "ad",
+  "genre": "advert",
+  "title": "The Box-in-Time Funeral Plan",
+  "lines": [
+   [
+    "Harmon Hale",
+    "The Box-in-Time plan. Pay now, die later. If you miss a payment, they keep the lid."
+   ],
+   [
+    "Harmon Hale",
+    "I am only the man who reads it out."
+   ]
+  ],
+  "when": {}
+ },
+ {
   "kind": "station",
   "id": "wdt",
   "call": "WDT",

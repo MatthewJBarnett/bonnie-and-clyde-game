@@ -56,7 +56,7 @@ class Mark:
     def L_roundel(s):
         s.ring(250, 72); s.R(ell(256, 256, 240, 240), 3, 0); s.R(ell(256, 256, 182, 182), 3, 0); s.pic(256, 256, 262); a, b = s.names[0], s.names[1] if len(s.names) > 1 else None; f = lambda t: min(168, 22 + 9.4 * len(t))
         s.b.arc(a, s.st if s.st not in CASED else 'latin', 256, 256, 193, 36, -90, f(a), s.i(0)); b and s.b.arc(b, SECOND[s.st], 256, 256, 196, 29, 90, f(b), s.i(0), inside=True); [s.P(ell(256 + q * 212, 256, 7, 7), 0) for q in (-1, 1)]
-    def L_circlet(s): s.P(ell(256, 256, 250, 250), 0); s.R(ell(256, 256, 238, 238), 9, 1); s.pic(256, 202, 270); s.b.line(s.names[0], s.st, 84, 350, 344, 66, s.i(1), curve=-16 if s.st not in CASED else None)
+    def L_circlet(s): s.P(ell(256, 256, 250, 250), 0); s.R(ell(256, 256, 238, 238), 9, 1); s.pic(256, 202, 270); t = len(s.names) > 1; s.b.line(s.names[0], s.st, 84, 344, 344, 54 if t else 66, s.i(1), curve=-16 if s.st not in CASED else None); t and s.b.line(s.names[1], SECOND[s.st], 160, 422, 192, 26, s.i(1))
     def L_disc(s): s.P(ell(256, 256, 250, 250), 1); s.P(ell(256, 256, 238, 238), 0); s.pic(256, 172, 250); s.stack(70, 298, 372, 106); s.R(ell(256, 256, 226, 226), 2.5, 2)
     def L_globe(s): s.P(ell(256, 256, 250, 250), 1); s.P(ell(256, 256, 234, 234), 0); s.b.arc(s.names[0], s.st, 256, 256, 170, 48, -90, 150, s.i(1)); s.pic(256, 262, 226); s.P(ell(256, 256, 234, 234, 60, 38, 142), 1); s.b.line(s.names[1], SECOND[s.st], 130, 412, 252, 36, s.i(0))
     def L_cap(s): t = np.linspace(0, 2 * np.pi, 241); r = 240 + 11 * np.cos(t * 21); s.P(np.c_[256 + r * np.cos(t), 256 + r * np.sin(t)], 1); s.P(ell(256, 256, 212, 212), 0); s.R(ell(256, 256, 200, 200), 3, 2); s.pic(256, 182, 228); s.stack(94, 306, 324, 96)
@@ -83,7 +83,7 @@ class Mark:
     def L_star6(s): t = np.radians(-90 + np.arange(13) * 30); r = np.where(np.arange(13) % 2, 176, 254); s.P(np.c_[256 + r * np.cos(t), 250 + r * np.sin(t)], 1); s.P(ell(256, 236, 166, 166), 0); s.pic(256, 222, 220); s.P(rr(14, 366, 484, 92), 2); s.stack(34, 378, 444, 68, 0)
     def L_badge(s): t = np.linspace(0, 2 * np.pi, 13)[:-1] - np.pi / 2; s.P(smooth(np.c_[256 + np.where(np.arange(12) % 2, 212, 250) * np.cos(t), 256 + np.where(np.arange(12) % 2, 212, 250) * np.sin(t)]), 1); s.P(ell(256, 256, 206, 206), 0); s.pic(256, 192, 222); s.stack(88, 310, 336, 88)
     def L_sash(s): s.P(rr(26, 26, 460, 460, 60), 0); s.R(rr(38, 38, 436, 436, 50), 7, 1); s.pic(256, 176, 226); s.b.poly(A([[4, 356], [508, 296], [508, 396], [4, 456]]), s.i(1)); s.b.line(cased(s.names[0], s.st), s.st, 40, 346, 432, 58, s.i(0), warp=lambda u: (60 * u - 30, 1)); s.t(1, 90, 440, 332, 24, 2)
-    def L_swoosh(s): s.P(rr(6, 66, 500, 380, 70), 0); s.pic(256, 178, 208); s.t(0, 34, 268, 444, 100, shade=3); Q = D.T.spline([[70, 404], [200, 386], [340, 390], [470, 366], [440, 402], [330, 416], [190, 414]], True); s.P(Q, 2); s.t(1, 150, 388, 240, 25, 1) if len(s.names) > 1 else None
+    def L_swoosh(s): s.P(rr(6, 66, 500, 380, 70), 0); s.pic(256, 178, 208); s.t(0, 34, 268, 444, 100, shade=3); Q = D.T.spline([[70, 404], [200, 386], [340, 390], [470, 366], [440, 402], [330, 416], [190, 414]], True); s.P(Q, 2); w = D.inks(s.look['colors']); s.t(1, 150, 388, 240, 25, 1 if abs(D.lum(w[1]) - D.lum(w[2])) > 70 else 0) if len(s.names) > 1 else None
     def L_lens(s): P = np.r_[ell(256, 420, 330, 330, 50, 221, 319), ell(256, 92, 330, 330, 50, 41, 139)]; s.P(P, 0); s.R(scal(P, .95, [256, 256]), 6, 1); s.pic(256, 196, 190); s.stack(104, 292, 304, 76 if len(s.names) > 1 else 74, shade=2 if len(s.names) < 2 else None)
     def L_drop(s):
         P = smooth([[256, 2], [300, 90], [400, 210], [440, 330], [380, 450], [256, 502], [132, 450], [72, 330], [112, 210], [212, 90]]); s.P(P, 1); s.P(scal(P, .945, [256, 290]), 0)
@@ -111,7 +111,7 @@ class Mark:
         s.P(rr(20, 40, 472, 432), 0); s.R(rr(34, 54, 444, 404), 9, 1); s.R(rr(50, 70, 412, 372), 3, 2)
         if s.names[0] != '.': s.pic(256, 200, 220); s.stack(74, 346, 364, 76)
     def L_pennant(s): P = A([[6, 70], [506, 256], [6, 442.]]); s.P(P, 0); s.P(A([[6, 70], [40, 83], [40, 429], [6, 442]]), 1); s.pic(120, 256, 140); s.b.line(s.names[0], s.st, 186, 204 if len(s.names) < 2 else 186, 262, 104 if len(s.names) < 2 else 78, s.i(1), warp=lambda u: (-u * 22 * 0 - 0, 1.12 - .5 * u)) ; s.t(1, 186, 284, 150, 34)
-    def L_heart(s): P = smooth([[256, 100], [330, 26], [440, 34], [498, 130], [470, 260], [370, 390], [256, 500], [142, 390], [42, 260], [14, 130], [72, 34], [182, 26]]); s.P(P, 1); s.P(scal(P, .94, [256, 230]), 0); s.pic(256, 184, 220); s.t(0, 116, 276, 280, 88)
+    def L_heart(s): P = smooth([[256, 100], [330, 26], [440, 34], [498, 130], [470, 260], [370, 390], [256, 500], [142, 390], [42, 260], [14, 130], [72, 34], [182, 26]]); s.P(P, 1); s.P(scal(P, .94, [256, 230]), 0); s.pic(256, 184, 220); s.t(0, 116, 276, 280, 88); s.t(1, 176, 376, 160, 24)
     def L_eye(s): P = np.r_[ell(256, 470, 340, 370, 50, 222, 318), ell(256, 42, 340, 370, 50, 42, 138)]; s.P(P, 0); s.R(scal(P, .955, [256, 256]), 7, 1); s.pic(256, 190, 200); s.t(0, 96, 298, 320, 46); s.t(1, 146, 350, 220, 24)
     def L_curtain(s):
         s.P(rr(20, 30, 472, 452), 1); s.P(rr(96, 78, 320, 270), 0); s.pic(256, 214, 262); s.P(rr(20, 352, 472, 130), 1)

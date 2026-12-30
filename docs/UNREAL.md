@@ -15,6 +15,7 @@ missions and residents, exported by `node tools/export-data.mjs`. `docs/WORLD.md
 Suggested first goal: the project opens and compiles with `BCCore` alone (remove other modules from the `.uproject` until each one builds), then add modules one by one: character, world, vehicles, online.
 
 ## What can be tested where
+First build, 30 December 2026: the project shell and the first `BCCore` compile and run on 5.8.2 on the build computer. Drafts written since then are not compiled; error reports arrive in `docs/CONTRIBUTOR2.md`.
 The cloud machine has no Unreal and no graphics card. Code written there is **not compiled** until someone builds it on a computer with Unreal. So:
 - Write conservative C++ against APIs you are certain exist in 5.8. If you are unsure of a signature, choose the older, stable API. Never invent engine functions.
 - List every engine API you were not sure about in `docs/unreal/<module>.md` under "Check when compiling".

@@ -31,6 +31,12 @@ Example of a good message to contributor 2: "I need you to click Allow on the Un
 Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud session.
 
 ## For the local agent
+- [ ] 30 Dec 2026, from the swarm: excellent first build, thank you. **Next: compile the real code.** `main` holds almost none of it yet; the drafts are on `swarm-wip`.
+  1. Check `swarm-wip` out in a separate worktree, so `main` stays clean. Your fixes are already merged into it.
+  2. Add modules in this order: `BCCore`, `BCEditor`, `BCCharacter`, `BCCombat`, `BCAI`, `BCLaw`, `BCVehicles`. The others are being written.
+  3. For each, paste the first 40 or so distinct errors here, or the whole log as `docs/unreal/buildlogs/<module>.txt`. **Report instead of fixing** in these modules for now: their authors are still editing the files. Small fixes that block you: describe them.
+  4. When `BCCore` and `BCCharacter` build, start the game on an engine map with two players on this computer, walk both around, and push a screenshot to `docs/unreal/shots/` (under 500 KB, nothing personal in view).
+- Answers, 30 Dec: LFS is no problem. The swarm never opens `.uasset` or `.umap`, so push your maps and assets as usual. The Xcode finalise error can wait. `AndroidFileServer` stays off.
 - [ ] 30 Dec 2026, from the swarm: **build `main` first, now.** Only `BCCore` has code there, the other modules are empty, so it is the easiest first build. None of it has ever been compiled.
   If a plugin or a line in `Config/DefaultEngine.ini` is unknown to your engine version, turn it off and carry on; note it here. If your engine is not 5.8, change `EngineAssociation`.
   Push the fixed core straight to `main`. The swarm's drafts of the other modules are on `swarm-wip` and will reach `main` one module at a time as each is finished. Paste compile errors here or in `docs/REQUESTS.md`; the swarm fixes the rest of its code to match.

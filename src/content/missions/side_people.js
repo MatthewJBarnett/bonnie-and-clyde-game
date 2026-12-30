@@ -58,7 +58,7 @@ const generalDelivery={
    ['bonnie','Then he\'s working somewhere.',{any:true,ma_barker:'Then he\'s in work, and he\'s too proud to say where.'}],
    ['moses_tate','A man in this chair says he saw Luther Monday. Asleep under our own levee. Find him, please. Go easy. He startles.']],
    {spawn:[who('moses_tate','Moses Tate','man_town','dallas_barber')],checkpoint:true,music:'explore'}),
-  {type:'goto',at:S('hoover_camp',8,2),radius:9,onFoot:true,objective:'Sundown. Follow the bugle down to the Riverbank Hooverville',checkpoint:true,
+  {type:'goto',at:S('hoover_camp',8,2),radius:9,onFoot:true,objective:'There is the bugle. Follow it down to the Riverbank Hooverville',checkpoint:true,
    spawn:[ped('slats','Deacon Slats','hobo',S('hoover_camp',6,4),{behavior:'sit',essential:true}),ped('luther','Luther Bell','hobo',S('hoover_camp',34,-22),{essential:true}),prop('fire','campfire',S('hoover_camp',7,6))],
    say:[['bonnie','Listen. Taps.',{any:true,blanche:'Listen. That\'s Taps.'}],['clyde','He\'s good.',{any:true,clyde:'He\'s good. He\'s got the breath for it.',if:{party:2}}],['bonnie','He\'s saying goodnight to somebody.',{any:true,if:{party:2}}]]},
   talk('slats',[
@@ -187,7 +187,9 @@ const breadline={
    {id:'amos',text:'Give him Lester Dill',goto:'amos_told',effects:{sympathy:-5,flags:f('people_amos_jailed')}},
    {id:'book',text:'Give him the tally book and never mention a driver',goto:'book_given',effects:{sympathy:3,flags:f('people_amos_spared','people_dunning_book')}},
    {id:'us',text:'"I drove it. Clyde Barrow. Write it down."',effects:{sympathy:4,heat:2,flags:f('people_amos_spared')}}]},
-  {type:'escape',heatBelow:1,objective:'Lose the police so they forget the chapel',say:[['walt_dunning','I have to call that in, you understand. I am going to walk to the box. It is a long walk.']],music:'chase'},
+  {type:'interact',key:'patrol_b',prompt:'Two cups, to the very top',hold:3,checkpoint:true,music:'tension',objective:'Two patrolmen have come to look for Barrow. They are standing at the end of the flour line with their hats off, because that is what you do in a line. Keep your own head down, and serve them',
+   spawn:[ped('patrol_a','Patrolman','deputy',S('west_dallas_church',9,14),{essential:true}),ped('patrol_b','Young patrolman','deputy',S('west_dallas_church',7,14),{essential:true})],
+   say:[['patrol_b','We were told there was... It\'s for my sister. She has the two girls.'],['eli_greer','Nobody here has asked you, son.'],['patrol_a','We didn\'t see anybody.'],['patrol_b','No. There was nobody here but folks.']]},
   jump('line'),
   tag('amos_told'),
   talk('amos',[['amos','That\'s right, Sergeant. I drove it.'],['amos','Pastor, my oldest can carry six cups if you give her the pan with the handle.'],['walt_dunning','He was honest quicker than the captain will be. I will say so to the judge. It will not help.']]),
@@ -235,7 +237,7 @@ const houseLeft={
   {type:'goto',at:S('iowa_farm',18,16),radius:12,objective:'Drive to the Feller farm',checkpoint:true,
    spawn:[ped('otto_farm','Otto Feller','farmer',S('iowa_farm',16,14),{essential:true,resident:'otto_feller',behavior:'work'}),ped('hands','Neighbour','farmer',S('iowa_farm',14,20),{count:5,spread:5,behavior:'work'}),ped('oma','Oma Feller','woman_town',S('iowa_farm',0,0),{essential:true,resident:'oma_feller',behavior:'sit'}),
     car('lumber_truck','truck_flatbed',S('iowa_farm',28,20),{color:0x4a3b2a}),prop('boards','crate',S('iowa_farm',24,14)),prop('boards2','crate',S('iowa_farm',25,16))]},
-  {type:'interact',at:S('iowa_farm',13,4),prompt:'Pull the porch boards',hold:5,objective:'Take down the porch',music:'town',
+  {type:'collect',keys:['pb1','pb2','pb3','pb4'],objective:'Take down the porch, board by board, and read out the numbers. It has to go back up',music:'town',spawn:[{key:'pb1',type:'pickup',item:'lumber_load',label:'Porch board, P-8',at:S('iowa_farm',10,4),quest:true},{key:'pb2',type:'pickup',item:'lumber_load',label:'Porch board, P-9',at:S('iowa_farm',13,4),quest:true},{key:'pb3',type:'pickup',item:'lumber_load',label:'Porch board, P-10',at:S('iowa_farm',16,5),quest:true},{key:'pb4',type:'pickup',item:'lumber_load',label:'The step, with a boot scraper on it',at:S('iowa_farm',13,8),quest:true}],
    say:[['otto_farm','Every board gets a number. East wall is E. If you lose E-14 the wind comes in on my wife.'],['bonnie','E-14. I\'m writing it on my wrist.',{any:true,blanche:'E-14. I\'m writing it on my wrist, so I shan\'t put it down.'}]]},
   {type:'interact',at:S('iowa_farm',-13,4),prompt:'Lift out the kitchen window',hold:4,objective:'Take out the kitchen window in one piece',say:[['clyde','I\'ve broken a hundred of these. I never once had to give one back.',{any:true,nelson:'I broke a hundred of these. Nobody ever said "give it back".'}]]},
   {type:'dialogue',with:'oma',lines:[
@@ -530,7 +532,8 @@ const visiting={
    ['clyde','This was his.'],
    ['ola_gate','...It\'s still got the tooth mark. He was six. He bit it to see was it silver.'],
    ['ola_gate','You said it straight. Nine people have been kind to me all morning and I knew. Thank you for saying it straight.']]),
-  {type:'escape',heatBelow:1,heat:2,objective:'Sutter has seen the camera. Lose his riders',music:'chase',checkpoint:true,say:[['cumie_gate','Go on, son. We\'re a church outing. Nobody shoots a church outing.']]},
+  {type:'goto',at:St('huntsville_diner',-40),radius:16,inVehicle:true,timeLimit:95,music:'chase',checkpoint:true,objective:'Sutter has seen the camera, and he has six riders. There are forty mothers in the road, and not one of them has heard a horse. Drive out through the hats',onFail:{heat:2},
+   say:[['cumie_gate','Go on, son. We\'re a church outing. Ladies! Hymn number nine! In the ROAD, please, there\'s more room!'],['Prison rider','Move aside, ma\'am!'],['cumie_gate','I\'m a little deaf, son. You\'ll have to get down and come here.']]},
   {type:'goto',at:'dallas_paper',radius:10,objective:'Give the picture to Opal Reeves at the Dispatch',spawn:[who('opal_reeves','Opal Reeves','woman_town','dallas_paper')]},
   talk('opal_reeves',[['opal_reeves','Six-one-two-zero-four. Does he have a name?'],['bonnie','Carl Grady. He played the mouth harp.',{any:true,blanche:'Carl Grady. He played the mouth harp.'}],['opal_reeves','Then that\'s the headline, and the number can go underneath.']]),
   {type:'goto',at:'barrow_station',radius:12,objective:'Go home. The mothers\' bus is back'},
@@ -645,7 +648,7 @@ const burial={
   {type:'choice',prompt:'Tuttle has gone down on one knee. Aunt Clothilde is breathing very hard.',options:[
    {id:'boat',text:'Hold on to the veil and get Ennis to Remy\'s boat',goto:'boat',effects:{sympathy:1,flags:f('people_ennis_gone')}},
    {id:'rise',text:'Let go of his sleeve',effects:{sympathy:3,flags:f('people_ennis_risen')}}]},
-  {type:'cutscene',title:'The fourth day',shots:[
+  {type:'cutscene',title:'Ennis Fontenot rises',shots:[
    {cam:{at:'gibsland_church',from:[6,2.6,9],look:{spawn:'ennis'},fov:40,move:[-1.5,0,-1]},dur:8,lines:[['ennis','I wasn\'t slow! I was careful! And those boots had a hole in them when I got them!'],['tuttle','Madam, I do not think we have... Fontenot?']]},
    {cam:{at:{spawn:'odessa'},from:[1.5,1.7,2.2],look:{spawn:'odessa'},fov:28},dur:8,lines:[['odessa','Thirty years. Thirty years I have prayed for just one of these.'],['amos_kern','Is there still cake?']]}]},
   talk('gage',[
@@ -734,8 +737,8 @@ const hooverville={
   tag('burned'),
   talk('slats',[['slats','The first torch got to her roof. She went back for the window. I pulled her out by the apron, and she still had hold of the frame. It was hot.'],['pell','Do not look at my hands. Look at them, with their cans! Go and be rude to somebody.']]),
   tag('hold'),
-  {type:'defend',at:S('hoover_camp',8,4),seconds:80,objective:'Hold off Teller\'s men until everyone is clear',checkpoint:true,music:'shootout',
-   waves:[{delay:2,spawn:[thug('torch_a',S('hoover_camp',46,-6),'bat',{name:'Hired torch',count:4,spread:5})]},{delay:34,spawn:[thug('torch_b',S('hoover_camp',-42,14),'bat',{name:'Hired torch',count:4,spread:5})]}],
+  {type:'collect',keys:['brand_0','brand_1','brand_2','brand_3','brand_4','brand_5'],timeLimit:85,objective:'Hired men with bottles and rags. They have thrown them, and they are running already. Six fires, on tar paper, and sixty people with wash water. Put out what is nearest and go on to the next',checkpoint:true,music:'chase',onFail:{flags:f('people_roofs_lost')},
+   spawn:[[20,-6],[-16,8],[4,18],[-26,-12],[30,10],[-6,-20]].map(([x,z],i)=>({key:'brand_'+i,type:'pickup',item:'kerosene',label:['Burning rag on the schoolroom','Burning rag under the water barrel','Burning rag on Slats\'s roof','Burning rag in the bean rows','Burning rag on the washing','Burning rag by the hen crate'][i],at:S('hoover_camp',x,z),quest:true})).concat([thug('torch_a',S('hoover_camp',46,-6),'bat',{name:'Hired torch',count:3,spread:5,behavior:'flee'})]),
    say:[['bonnie','No badges on them. He hired it out.',{any:true,st_clair:'No badges. He\'s hired it out. I expect he\'ll keep the receipt.'}],['clyde','Then nobody is shooting policemen this morning. Keep it that way.',{any:true,floyd:'They ain\'t law, then. They\'re just hungry fellas with a match. Go easy.'}]]},
   {type:'photograph',key:'roy_teller',objective:'Captain Teller has come to do it himself. Photograph him with the torch',spawn:[who('roy_teller','Capt. Roy Teller','deputy',S('hoover_camp',30,-4),{faction:'police',behavior:'idle'}),who('walt_dunning','Sgt. Walt Dunning','deputy',S('hoover_camp',27,-6),{faction:'police'})]},
   talk('roy_teller',[
@@ -758,8 +761,14 @@ const hooverville={
   tag('moved'),
   {type:'cutscene',shots:[{cam:{at:S('hoover_camp',30,24),from:[6,3,8],look:'hoover_camp',fov:46,move:[0,2,0]},dur:9,lines:[['pell','That was my window. I found that window myself.'],['slats','Sixty out, ma\'am. I counted. Never saw it come out even before.']]}],onDone:{heat:1}},
   tag('run'),
-  {type:'escape',heatBelow:1,heat:2.5,objective:'Lead the police away from the river',music:'chase'},
-  {type:'goto',at:'west_dallas_church',radius:12,objective:'Find the camp people at Eagle Ford Chapel',music:'sorrow',spawn:[who('eli_greer','Pastor Eli Greer','preacher','west_dallas_church'),ped('pell2','Mrs. Sayre','woman_town',S('west_dallas_church',12,14),{essential:true,behavior:'sit'})]},
+  {type:'race',checkpoints:[St('dallas_speakeasy',0),St('dallas_station',0),St('dallas_market',0),St('west_dallas_store',30)],laps:1,rivals:[],inVehicle:true,timeLimit:260,heat:2,checkpoint:true,objective:'Every policeman in Dallas is at the river, and sixty people are walking out of it with everything they own. Show yourself, and take the police for a drive. Not too fast. You would not want them to lose heart',music:'chase',
+   say:[['clyde','Slow down. We\'re losing them.',{any:true}],['bonnie','I never thought I\'d hear that.',{any:true,if:{party:2}}]]},
+  jump('roofs','people_roofs_lost'),
+  jump('no_roofs'),
+  tag('roofs'),
+  {type:'dialogue',lines:[['bonnie','They\'ll have two roofs fewer to come back to.',{any:true}],['clyde','They\'ll have two roofs fewer and the same number of people. I\'ll take that.',{any:true,if:{party:2}}]]},
+  tag('no_roofs'),
+  {type:'goto',at:'west_dallas_church',radius:12,objective:'Find the camp people at Eagle Ford Chapel',heat:0,music:'sorrow',spawn:[who('eli_greer','Pastor Eli Greer','preacher','west_dallas_church'),ped('pell2','Mrs. Sayre','woman_town',S('west_dallas_church',12,14),{essential:true,behavior:'sit'})]},
   talk('eli_greer',[
    ['eli_greer','Sixty for breakfast. Nell has opened the back of the shop. Your mother is frying something, Clyde. She said not to tell you she cried.',{any:'Sixty for breakfast. Nell has opened the back of the shop. Cumie Barrow is frying something. She said not to tell anybody she cried.',clyde:'Sixty for breakfast. Nell has opened the back of the shop. Your mother is frying something, Clyde. She said not to tell you she cried.',buck:'Sixty for breakfast. Nell has opened the back of the shop. Your mother is frying something, Buck. She said not to tell you she cried.'}],
    ['pell2','I have been put out of better places than this. Is that coffee?']]),
@@ -905,8 +914,7 @@ const widow={
   tag('letter_end'),
   talk('lottie',[
    ['lottie','I am going to plug in the sheriff now. It takes him nine minutes to find his boots. I am not giving you that. It is just how long it takes him.']]),
-  {type:'escape',heatBelow:1,heat:2,objective:'Go. Nine minutes',music:'chase',checkpoint:true,say:[['clyde','What did she say?',{any:true,if:{party:2}}],['bonnie','Drive.'],['clyde','Bonnie, what did she...',{any:'{other}, what did she...',clyde:'{other}, what did she...',if:{party:2}}],['bonnie','She said the wood wanted splitting.',{if:{party:2}}]]},
-  {type:'goto',at:'parker_house',radius:9,objective:'Go back to Emma\'s',music:'sorrow'},
+  {type:'goto',at:'parker_house',radius:9,inVehicle:true,timeLimit:200,music:'sorrow',checkpoint:true,objective:'She has sent for the sheriff, and told you so. Be over the river and at Emma\'s before he has his boots on. Neither of you has to talk',onFail:{heat:2},say:[['clyde','What did she say?',{any:true,if:{party:2}}],['bonnie','Drive.'],['clyde','Bonnie, what did she...',{any:'{other}, what did she...',clyde:'{other}, what did she...',if:{party:2}}],['bonnie','She said the wood wanted splitting.',{if:{party:2}}]]},
   talk('emma_parker',[['emma_parker','You told her.'],['bonnie','She knew already. They all know already, Mama. I think I\'m the last one.'],['emma_parker','Come here. Never mind the window.']]),
   jump('end'),
   tag('listen'),

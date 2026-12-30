@@ -39,7 +39,7 @@ export default withCrew([
 // ---------------------------------------------------------------- 1. JEWELLER
 { id:'sm_robbery_paste', title:'Paste', kind:'side', theme:'robbery', giver:giver('sol','dallas_pawn'), requires:{missions:[],flags:{},heatMax:1,afterDay:15}, date:'March 1932',
   blurb:'Sol Adler will buy anything you carry through his door. For once he is not buying. There is a string of pearls in a Joplin window that used to be his wife\'s.',
-  setup:{hour:14,weather:'clear'},
+  setup:{hour:17,weather:'clear'},
   stages:[
    {type:'dialogue',with:'sol',objective:'Hear Sol out',spawn:[who('sol',In('dallas_pawn',0,-3))],lines:[
      ['sol','Joplin. Neosho Milling Jewelers, center case. One strand of pearls, gold clasp, two little birds on it. I would like it back.'],
@@ -85,7 +85,7 @@ fenn: The window, you oaf! They came in by the window!`)},
   jump('burnt','rob_fenn_burned'),
   jump('ledger'),
   label('cellar'),
-   {hour:18,type:'wait',seconds:12,objective:'Wait for the shutters to come down',say:[['clyde','Six o\'clock. There goes the guard, once round and back to his chair.',{any:true,dillinger:'Six o\'clock. There goes the guard, once round and back to his chair. God bless a man with habits.'}]]},
+   {type:'wait',seconds:12,objective:'Wait for the shutters to come down',say:[['clyde','Six o\'clock. There goes the guard, once round and back to his chair.',{any:true,dillinger:'Six o\'clock. There goes the guard, once round and back to his chair. God bless a man with habits.'}]]},
    {type:'sneak',at:In('joplin_jeweler',0,-4,'cellar'),detectors:['floorman'],objective:'Slip in by the coal cellar without waking the guard',checkpoint:true,failIf:[{detected:true}],onFail:{flags:{rob_fenn_burned:true},heat:1},say:[['bonnie','Mind the coal. This is my good hem.',{any:'Mind the coal.',bonnie:'Mind the coal. This is my good hem.',kelly:'Mind the coal. This is camel hair.',ma_barker:'Mind the coal. This is my good hem.'}]]},
   jump('burnt','rob_fenn_burned'),
   {type:'minigame',game:'safecrack',opts:{difficulty:2,label:'Fenn\'s private safe'},timeLimit:90,objective:'Open Fenn\'s private safe. Somebody is walking about upstairs',onFail:{flags:{rob_fenn_burned:true}},
@@ -112,8 +112,23 @@ bonnie: The street's still here. Swiss Avenue, Dallas. Somebody in Sol's own tow
      ['bonnie','January ninth. "Pearls, dove clasp, the genuine. H. Whitlock, Swiss Avenue, Dallas."',{any:true,st_clair:'January ninth. "Pearls, dove clasp, the genuine. H. Whitlock, Swiss Avenue, Dallas." He writes a clear hand, for a coward.'}],['clyde','Whitlock. That\'s the bank Sol borrowed from. Man took the pearls, sold them, then bought them back cheap.',{any:true,st_clair:'Whitlock. That\'s the bank Mr. Adler borrowed from. He took the pearls, sold them on, and bought them back cheap. He\'s his own fence.'}],
      ['bonnie','And look at this. Insurance against robbery, taken out Monday. Nine thousand dollars. He\'s been sitting here all week praying for us.',{any:true,st_clair:'And here is his insurance against robbery, taken out Monday. Nine thousand dollars. He has been sitting here all week praying for us.'}]]},
   label('run'),
-   {type:'escape',heatBelow:1,heat:1.5,music:'chase',objective:'Half of Joplin has come out to see the window. Lose the Joplin police',spawn:[parked('patrol','ford_police','joplin_police')],failIf:[{character:'dead'}],
-     say:[['fenn','Thieves! Bandits! Nine thousand dollars! NINE!'],['clyde','I\'ve been blamed for plenty. Never been thanked for it first.',{any:'That\'s the first time anybody ever said thank you by screaming.',clyde:'I\'ve been blamed for plenty. Never been thanked for it first.',dillinger:'I\'ve been blamed for jobs in four states I never saw. Nobody ever broke his own window for me.'}]]},
+   {type:'interact',at:R('joplin_jeweler',10,1),prompt:'Tip the whole tray into the road',hold:2,timeLimit:35,music:'chase',checkpoint:true,objective:'Half of Joplin has come out to see the window, with both of its policemen in front. You have a tray of glass that everybody believes is nine thousand dollars. Throw it where they will have to pick it up',
+     onFail:{heat:1.5,flags:{rob_tray_kept:true}},spawn:[ped('jop_crowd','man_town','Citizen of Joplin',R('joplin_jeweler',14,3),{count:6,spread:8,behavior:'wander'}),ped('jop_cop','deputy','Joplin policeman',R('joplin_jeweler',20,2),{essential:true,behavior:'idle'})],failIf:[{character:'dead'}],
+     say:L(`fenn: Thieves! Bandits! Nine thousand dollars! NINE!
+clyde: It's all yours, folks! Every bit of it!
+> any
+> kelly: Ladies! Gentlemen! With the compliments of George Kelly!
+jop_crowd_0: That one's mine! I saw it first! Officer, he's standing on my diamond!
+jop_cop: Nobody touch the... is that a ruby?`)},
+  jump('tray_kept','rob_tray_kept'),
+  {type:'dialogue',lines:L(`bonnie: He's on his hands and knees. The policeman's on his hands and knees.
+> any
+clyde: Walk. Don't run. Nobody's ever going to look up.
+> any`)},
+  jump('tray_end'),
+  label('tray_kept'),
+  {type:'goto',at:R('joplin_jeweler',-70,4),radius:9,onFoot:true,objective:'They are looking at you, and not at the glass. Down the hill, and round the corner of the depot road'},
+  label('tray_end'),
    {type:'goto',at:'dallas_pawn',radius:8,objective:'Take the news back to Sol',checkpoint:true},
   jump('page','rob_fenn_burned'),
   jump('snap','rob_fenn_photo'),
@@ -138,7 +153,7 @@ sol: I will post it to his insurance company. No name, no letter. Let them wonde
 // ---------------------------------------------------------------- 2. OIL PAYROLL
 { id:'sm_robbery_manna', title:'Manna', kind:'side', theme:'robbery', giver:giver('moses','dallas_barber'), requires:{missions:[],flags:{},heatMax:2,afterDay:153}, date:'August 1932',
   blurb:'Kilgore\'s roads are so bad with hijackers that the oil payroll now falls out of an airplane, onto a bedsheet, beside a smudge of smoke. Moses Tate wonders what would happen if there were two bedsheets.',
-  setup:{hour:10,weather:'clear'},
+  setup:{hour:14.5,weather:'clear'},
   stages:[
    {type:'dialogue',with:'moses',objective:'Sit down in Moses Tate\'s chair',spawn:[who('moses',In('dallas_barber',0,-2),{behavior:'work'})],lines:[
      ['moses','Keep your head still, Mr. Barrow. I talk, the scissors talk, nobody hears either one.',{any:'Keep your head still. I talk, the scissors talk, nobody hears either one.',st_clair:'I do not often have a lady in this chair, madam. Keep your head still. I talk, the scissors talk, nobody hears either one.'}],
@@ -154,7 +169,7 @@ sol: I will post it to his insurance company. No name, no letter. Let them wonde
      spawn:[pick('sheet_0','dress_cloth',at('white_rock',30,20),'Bedsheet'),pick('sheet_1','dress_cloth',at('white_rock',34,20),'Bedsheet')],
      say:[['clyde','Robbing a payroll with some lady\'s laundry.',{any:true,blanche:'I don\'t like taking a woman\'s sheets. I know what it is to iron one.'}],['bonnie','I\'ll leave her a dollar. That\'s more than the sheets.',{any:'Leave her a dollar. That\'s more than the sheets.',ma_barker:'We\'ll leave her two dollars. That\'s good percale.',if:{party:2}}]]},
   {type:'goto',at:field(0,-14),radius:16,checkpoint:true,objective:'Take the sheets to the bare ground between the lake and the oil field'},
-  {type:'interact',hour:15.8,timeLimit:45,onFail:{flags:{rob_manna_late:true}},at:field(0,0),prompt:'Lay out the white cross',hold:3,objective:'It is ten to four. Lay a false cross short of the oil field',checkpoint:true,say:[['clyde','Tails into the wind, he said. Or was it heads?',{any:true,kelly:'Tails into the wind. I took a course in this. Or was it heads?'}],['bonnie','It\'s a cross, Clyde. It hasn\'t got a head.',{any:'It\'s a cross. It hasn\'t got a head.',bonnie:'It\'s a cross, {other}. It hasn\'t got a head.',if:{party:2}}]]},
+  {type:'interact',timeLimit:45,onFail:{flags:{rob_manna_late:true}},at:field(0,0),prompt:'Lay out the white cross',hold:3,objective:'It is ten to four. Lay a false cross short of the oil field',checkpoint:true,say:[['clyde','Tails into the wind, he said. Or was it heads?',{any:true,kelly:'Tails into the wind. I took a course in this. Or was it heads?'}],['bonnie','It\'s a cross, Clyde. It hasn\'t got a head.',{any:'It\'s a cross. It hasn\'t got a head.',bonnie:'It\'s a cross, {other}. It hasn\'t got a head.',if:{party:2}}]]},
   {type:'interact',at:field(34,8),prompt:'Light the smudge fire',hold:2,timeLimit:30,objective:'That is his engine. Light the first smoke',onFail:{flags:{rob_manna_late:true}}},
   {type:'interact',at:field(-34,10),prompt:'Light the smudge fire',hold:2,timeLimit:26,objective:'Two smokes, he said. Light the second, on the other side',onFail:{flags:{rob_manna_late:true}}},
   jump('overhead','rob_manna_late'),
@@ -229,7 +244,8 @@ calvin: It's got my name on it, Mr. Rusk. Every Friday.`)},
      say:[['line_0','Is that... that\'s money. That\'s real money.'],['line_1','Who do we say it was from?'],['bonnie','Say it fell out of the sky.',{any:true,floyd:'Tell them it fell out of the sky. It did, near enough.'}]]},
    jump('close'),
    label('keep'),
-   {type:'escape',heatBelow:1,heat:1.5,objective:'Rusk has called the law on his own card game. Get clear',music:'chase',say:[['rusk','They cleaned me! Sheriff! That was payroll!'],['clyde','NOW it\'s payroll.',{any:true,st_clair:'NOW he calls it payroll.'}]]},
+   {type:'sneak',at:R('kilgore_saloon',34,4),radius:7,onFoot:true,detectors:['kil_sheriff'],music:'tension',objective:'Rusk has called the law on his own card game, so the law has come, and is arresting everybody who is holding cards. Put yours down. Carry the pot out under the waitress\'s tray cloth',failIf:[{detected:true}],onFail:{heat:1.5,flags:{rob_pot_seen:true}},
+     spawn:[ped('kil_sheriff','deputy','Oil field constable',F('kilgore_saloon',3,4),{essential:true,behavior:'guard'})],say:[['rusk','They cleaned me! Constable! That was payroll!'],['kil_sheriff','Payroll, on a card table. Sit down, Mr. Rusk. I want to hear all of that again, slower.'],['clyde','NOW it\'s payroll.',{any:true,st_clair:'NOW he calls it payroll.'}]]},
    label('close'),
    {type:'goto',at:'dallas_barber',radius:8,objective:'Tell Moses what was in the sack'},
    ...recall('manna_end','rob_crew_paid',
@@ -293,7 +309,7 @@ clyde: How do you know where you're going?
 > any
 leo: Timber's got a different smell every forty foot. My girl thinks I'm making that up.
 leo: This is as far as I come. There's daylight round the bend, and there'll be folks I know in it. You needn't say thank you to nobody.`)},
-  {type:'hold_up',key:'kell',teleport:F('joplin_quarry',-18,10),hour:18.5,checkpoint:true,objective:'There is a man waiting at the quarry mouth with a truck and an empty trunk. Good evening, Superintendent',failIf:[{dead:'kell'}],
+  {type:'hold_up',key:'kell',teleport:F('joplin_quarry',-18,10),checkpoint:true,objective:'There is a man waiting at the quarry mouth with a truck and an empty trunk. Good afternoon, Superintendent',failIf:[{dead:'kell'}],
     spawn:[ped('kell','banker','Superintendent Amory Kell',F('joplin_quarry',-12,8),{essential:true}),parked('kelltruck','truck_flatbed','joplin_quarry',14),who('stan','joplin_quarry'),ped('miners','worker','Miner',F('joplin_quarry',8,8),{count:7,spread:7})],
     say:L(`kell: You're early. Put it in the trunk. ...You're not Leo.
 bonnie: No, sir. We're payday.
@@ -311,9 +327,9 @@ miners_1: Would you count mine again? Slower. I just like it.`)},
   jump('paid'),
   label('sack3'),
   {type:'collect',keys:['cash_2'],objective:'Take the third sack'},
-   {type:'escape',heatBelow:1,heat:2.5,music:'chase',objective:'Shake the company guards and the Joplin police',checkpoint:true,
-     spawn:[ped('goon','guard','Company guard',F('commerce_mine',-14,12),{count:3,spread:6,behavior:'hostile',weapon:'shotgun',faction:'guard'}),parked('goon_car','ford_model_a','commerce_mine',30)],
-     say:[['clyde','Maddox won\'t chase us hard. Kell pays him in scrip, too.',{any:true,nelson:'Maddox won\'t chase us hard. They pay him in the same funny money.'}]]},
+   {type:'lose',key:'goon_car',distance:190,heat:1,music:'chase',objective:'Company guards, in the company car. It has a company radiator. Shake them on the hill',checkpoint:true,
+     spawn:[ped('goon','guard','Company guard',F('commerce_mine',-14,12),{count:2,spread:6,behavior:'hostile',weapon:'shotgun',faction:'guard'}),ped('goon_drv','guard','Company guard at the wheel',R('commerce_mine',30,4),{behavior:'drive',faction:'guard'}),parked('goon_car','ford_model_a','commerce_mine',30,{driver:'goon_drv'})],
+     say:[['clyde','No police. Maddox won\'t come. Kell pays him in scrip, too.',{any:true,nelson:'No cops. Maddox won\'t come. They pay him in the same funny money.'}]]},
    {type:'deliver',item:'silver_coins',at:'joplin_quarry',objective:'Bring the wages to Stan at the Reddings Mill quarry',checkpoint:true,spawn:[who('stan','joplin_quarry'),ped('miners','worker','Miner',F('joplin_quarry',8,8),{count:5,spread:7})]},
   label('paid'),
    ...recall('payday_end','rob_leo_covered',
@@ -447,7 +463,7 @@ bonnie: I know. Isn't it awful? Drive slower.
 > if party 2`)},
   jump('home'),
   label('run'),
-   {weapons:{revolver:12},type:'escape',heatBelow:1,heat:2.5,music:'chase',checkpoint:true,objective:'Midnight. Get off Swiss Avenue before Captain Teller finds his hat',spawn:[who('teller',F('dallas_mansion',7,5),{faction:'police',weapon:'revolver',behavior:'guard',essential:true}),parked('getaway','packard','dallas_mansion',22),parked('teller_car','hudson_police','dallas_mansion',-22)],
+   {weapons:{revolver:12},type:'race',checkpoints:[R('dallas_mansion',90),'dallas_bank','dallas_theatre','dallas_garage'],laps:1,rivals:[],inVehicle:true,timeLimit:110,heat:1,music:'chase',checkpoint:true,objective:'Midnight, and every motor in Dallas is out on Commerce Street with its horn going. Get in among them before Captain Teller finds his hat, and blow yours',onFail:{heat:2},spawn:[who('teller',F('dallas_mansion',7,5),{faction:'police',weapon:'revolver',behavior:'guard',essential:true}),parked('getaway','packard','dallas_mansion',22),parked('teller_car','hudson_police','dallas_mansion',-22)],
      say:[['teller','I know that face! The waiter! Stop that waiter!',{any:true}],['clyde','Happy New Year, Captain!',{any:true,dillinger:'Happy New Year, Captain! Lovely party!',nelson:'HAPPY NEW YEAR!'}]]},
   label('home'),
    {type:'goto',at:'dallas_pawn',radius:8,objective:'See Sol at the pawn shop'},
@@ -491,7 +507,28 @@ bonnie: I know. Isn't it awful? Drive slower.
    {type:'hold_up',key:'whitlock2',objective:'Take the traveling case from Whitlock',failIf:[{dead:'whitlock2'}],say:[
      ['whitlock2','You\'re making a mistake, I\'m a respectable man!'],['bonnie','A Mr. Adler sat at your desk once. You told him you were sorry for his trouble.',{any:true,blanche:'A man named Adler sat at your desk. You said that you were sorry for his trouble.',st_clair:'A Mr. Adler sat at your desk once. You told him you were sorry for his trouble.'}],['whitlock2','Who?'],['bonnie','That\'s what I thought.',{any:true,st_clair:'Yes. I thought that would be the answer.'}]]},
    {type:'collect',keys:['pearls'],checkpoint:true,objective:'Take Miriam Adler\'s pearls',spawn:[pick('pearls','necklace',{spawn:'whitlock2'},'Pearls with a dove clasp')],say:[['bonnie','One of the birds has no eye. It\'s them, Clyde.',{any:'One of the birds has no eye. It\'s them.',bonnie:'One of the birds has no eye. It\'s them, {other}.',blanche:'One of the birds has no eye. She said he was winking. It\'s them.'}]]},
-   {type:'escape',heatBelow:1,heat:2,objective:'The railroad has wired ahead. Shake the law',music:'chase'},
+   {type:'choice',prompt:'The railroad has wired ahead. There is a deputy across the road with a lantern, a telegram and a very long list: "one necklace, pearls, dove clasp". He is opening every bag in Oklahoma. Where are the pearls?',timeLimit:25,checkpoint:true,options:[
+     {id:'neck',text:'Round somebody\'s neck, where a lady wears pearls',goto:'neck',effects:{flags:{rob_pearls_worn:true}}},
+     {id:'lunch',text:'In the egg sandwich',goto:'lunch',effects:{flags:{rob_pearls_lunch:true}}},
+     {id:'teague',text:'"Officer, I have a list, too." Hand him Whitlock\'s ticket, and tell him who is sitting in the ditch in his socks',goto:'ticket',effects:{flags:{rob_whitlock_named:true},sympathy:3}}]},
+   label('neck'),
+   {type:'dialogue',spawn:[ped('wire_dep','deputy','Deputy with a telegram',on('stringtown_dance','drive_diner',.5),{essential:true})],lines:L(`wire_dep: Pearls, it says. Dove clasp. Anybody in this car got any pearls? ...Evening, ma'am. I didn't mean you.
+bonnie: These? They're paste, Officer. My husband's in cement.
+> any: These? They're paste, Officer. Family's in cement.
+wire_dep: They look real nice. Go ahead.`)},jump('wire_end'),
+   label('lunch'),
+   {type:'dialogue',spawn:[ped('wire_dep','deputy','Deputy with a telegram',on('stringtown_dance','drive_diner',.5),{essential:true})],lines:L(`wire_dep: Is that egg?
+clyde: It's not a good one.
+> any
+wire_dep: I haven't eaten since noon. ...No. No, I'm on duty. You go on, and don't drop crumbs in the evidence.
+bonnie: The one-eyed bird has mayonnaise on it.
+> any`)},jump('wire_end'),
+   label('ticket'),
+   {type:'dialogue',spawn:[ped('wire_dep','deputy','Deputy with a telegram',on('stringtown_dance','drive_diner',.5),{essential:true})],lines:L(`wire_dep: "H. Whitlock, one way, Chicago." The bank fella? With the bank shut in the morning?
+bonnie: He's about a mile back. He hasn't got his shoes on.
+> any
+wire_dep: My mother's got her burying money in that bank. You'll excuse me. You'll excuse me, folks.`)},
+   label('wire_end'),
    {type:'choice',prompt:'Sixty thousand dollars in First Republic bonds, mostly numbered, every cent of it depositors\' money.',options:[
      {id:'opal',text:'Leave them on Opal\'s desk',goto:'opal',effects:{opinions:{opal_reeves:25},flags:{rob_bonds_returned:true},sympathy:12}},
      {id:'fence',text:'Keep the few that can be cashed, burn the rest',goto:'sol',effects:{flags:{rob_bonds_kept:true},money:420,sympathy:-8}}]},
@@ -583,12 +620,11 @@ bonnie: I know. Isn't it awful? Drive slower.
      ['coombs','Forty-eight, forty-nine, fifty. Afternoon.'],['clyde','Don\'t reach for anything, Sergeant.',{any:true,dillinger:'Easy, Sergeant. Leave it lie, whatever it is.'}],
      ['coombs','I\'m reaching for my pencil. I had a hundred and sixty acres by Boise City until Silas Crane had it. My brother-in-law muck-shovels in Joplin. I read the label on those crates same as you.'],
      ['coombs','I\'ve counted fifty rifles in this room. When you\'ve gone I\'ll count fifty again. I was never any good at figures.'],['bonnie','You could get in terrible trouble.',{any:true,blanche:'You could be in such trouble for this.'}],['coombs','Miss, I\'m sat in a shed guarding guns from my own kin. Tell me what the trouble looks like.',{any:'Friend, I\'m sat in a shed guarding guns from my own kin. Tell me what the trouble looks like.'}]]},
-   {type:'interact',at:B('enid_armory',6,3),prompt:'Load the crates',hold:4,objective:'Load the Brownings onto the truck',checkpoint:true,say:[['clyde','That engine just coughed.',{any:true,nelson:'That engine just coughed. That\'s a carburetor. That\'s not a trick, that\'s a CARBURETOR.'}],['bonnie','That\'s not one of the tricks, is it.',{any:true,if:{party:2}}]]},
+   {type:'collect',keys:['gc1','gc2'],objective:'Two crates of Brownings, eighty pounds each, and the whole town looking up at an airplane. Get them on the truck before he comes down',timeLimit:60,onFail:{heat:1},spawn:[{key:'gc1',type:'pickup',item:'crate_tools',label:'Crate of Brownings',at:B('enid_armory',3,3),quest:true},{key:'gc2',type:'pickup',item:'crate_tools',label:'Crate of Brownings',at:B('enid_armory',9,4),quest:true}],checkpoint:true,say:[['clyde','That engine just coughed.',{any:true,nelson:'That engine just coughed. That\'s a carburetor. That\'s not a trick, that\'s a CARBURETOR.'}],['bonnie','That\'s not one of the tricks, is it.',{any:true,if:{party:2}}]]},
    {type:'enter',vehicle:'gun_truck',objective:'Get in the truck',spawn:[who('wes',at('enid_airfield',145,-70),{behavior:'cower',health:55,essential:true})],say:[['clyde','He\'s down! Past the end of the runway. I see smoke.',{any:true,nelson:'He\'s down! Past the end of the runway! There\'s smoke!'}]]},
    {type:'rescue',key:'wes',at:'relief_camp',heat:1.5,timeLimit:300,checkpoint:true,music:'chase',objective:'Pull Wes out of the wreck and get him to Nurse Hadley',failIf:[{dead:'wes'}],spawn:[who('june','relief_camp',{behavior:'work'})],
      say:[['wes','How long was I up?'],['bonnie','Ten minutes.',{any:true,dillinger:'Ten minutes, champ. We used all of them.'}],['wes','Damn. I owe you two.',{any:'Damn. I owe you two minutes.'}]]},
    {type:'dialogue',with:'june',lines:[['june','One collarbone, two ribs, fourteen stitches. He asked me if it looked good from the ground.'],['wes','Well, did it?'],['june','It looked like laundry. Hold still.']]},
-   {type:'escape',heatBelow:1,objective:'Lose the patrols before you settle about the guns',music:'chase'},
    {type:'choice',prompt:'Two crates of Browning automatic rifles.',options:[
      {id:'river',text:'Tip them off the Wellington Bridge',goto:'river',effects:{opinions:{wes_tolliver:15,stan_kowalski:15},flags:{rob_guns_drowned:true},sympathy:8}},
      {id:'keep',text:'Sell one crate quietly in West Dallas',goto:'sell',effects:{opinions:{tully_banks:10,wes_tolliver:-20},flags:{rob_guns_sold:true},money:340,sympathy:-5}}]},
@@ -629,7 +665,7 @@ bonnie: I know. Isn't it awful? Drive slower.
    {type:'hold_up',key:'ruby',objective:'Disarm Ruby',failIf:[{dead:'ruby'}],say:[['ruby','Go on, then. I\'ve been robbed by better dressed.'],['bonnie','I don\'t like this one, Clyde.',{any:'This one doesn\'t feel good.',bonnie:'I don\'t like this one, {other}.',blanche:'I don\'t like this. I don\'t like this one bit.',floyd:'I don\'t rob folks that are sitting on it. I\'ll drive, but I don\'t like it.',nelson:'Fine. I took it. Quit LOOKING at me.'}]]},
    jump('load'),
    label('partner'),
-   {type:'interact',at:B('shreveport_docks',4,-6),prompt:'Roll the barrels off the barge',hold:3,objective:'Help Ruby load the truck',say:[['ruby','Mind the third one. I\'ve been leaning on it all night and we\'re attached.']]},
+   {type:'collect',keys:['bl1','bl2','bl3','bl4'],timeLimit:75,onFail:{flags:{rob_barrel_lost:true}},objective:'The barge has slipped her rope and is going to Shreveport with the beer on her. Roll the barrels off, all hands, before the gap gets too wide',spawn:[{key:'bl1',type:'pickup',item:'keg_beer',label:'A barrel',at:B('shreveport_docks',0,-6),quest:true},{key:'bl2',type:'pickup',item:'keg_beer',label:'A barrel',at:B('shreveport_docks',4,-8),quest:true},{key:'bl3',type:'pickup',item:'keg_beer',label:'The third barrel. It is stuck to Ruby',at:B('shreveport_docks',7,-6),quest:true},{key:'bl4',type:'pickup',item:'keg_beer',label:'The last barrel, rolling by itself',at:B('shreveport_docks',-4,-9),quest:true}],say:[['ruby','Mind the third one. I\'ve been leaning on it all night and we\'re attached.']]},
    label('load'),
    {type:'enter',vehicle:'dray',objective:'Get behind the wheel',checkpoint:true},
    {type:'lose',key:'hijack_car',distance:140,objective:'Hijackers smelled the beer. Lose them, and keep the load in one piece',music:'chase',failIf:[{vehicleDestroyed:'dray'}],
@@ -711,9 +747,12 @@ Teller's man: Captain! I ain't standing in this! It's got a DOG in it!`)},
   {type:'interact',at:In('dallas_armory',3,3),prompt:'Step on the wire',hold:1,objective:'Trip the alarm, and be somewhere else when they come in',say:L(`clyde: Everybody ready? Smile.
 > any`)},
   label('wire2'),
-   {type:'survive',checkpoint:true,seconds:35,heat:3,music:'shootout',objective:'Teller\'s men are coming in at the front. Hold on until the side gate is clear',spawn:[who('teller',F('dallas_armory',-6,14),{faction:'police',weapon:'revolver',behavior:'guard',essential:true}),ped('tellerman','deputy','Teller\'s man',F('dallas_armory',6,12),{count:4,spread:8,behavior:'hostile',weapon:'shotgun',faction:'police'})],
+   {type:'plant',item:'tear_gas',at:F('dallas_armory',0,1),prompt:'Roll it down the front steps',checkpoint:true,heat:1,music:'chase',objective:'Teller\'s men are coming in at the front. The State of Texas has one crate left that nobody thought to sell: tear gas. Give it back to them',spawn:[pick('gas_can','tear_gas',In('dallas_armory',2,4),'Tear gas, property of the State'),who('teller',F('dallas_armory',-6,14),{faction:'police',weapon:'revolver',behavior:'guard',essential:true}),ped('tellerman','deputy','Teller\'s man',F('dallas_armory',6,12),{count:4,spread:8,behavior:'guard',weapon:'shotgun',faction:'police'})],
      say:[['teller','This is the police! Throw out the State\'s property!'],['clyde','You first, Captain!',{any:true,dillinger:'You first, Captain! You know where they go!'}]]},
-   {type:'escape',heatBelow:1,music:'chase',objective:'Break out and lose Teller\'s men'},
+   {type:'goto',at:R('dallas_armory',70,6),radius:9,timeLimit:45,objective:'Nine policemen are crying on the lawn. Straight through the middle of them, with a handkerchief, while nobody can see who is who',onFail:{heat:2},say:L(`tellerman_0: Captain? Captain, is that you?
+clyde: Yes. Go home, son.
+> any
+teller: That was NOT ME!`)},
   label('out'),
    {type:'goto',at:'west_dallas_scrap',radius:12,checkpoint:true,objective:'Go and see Tully Banks',spawn:[who('tully','west_dallas_scrap')],music:'tension'},
    {type:'dialogue',with:'tully',lines:[
@@ -737,8 +776,11 @@ Teller's man: Captain! I ain't standing in this! It's got a DOG in it!`)},
    label('teller'),
    {type:'goto',at:'dallas_garage',radius:12,objective:'Meet Teller at the Commerce Street Garage',spawn:[who('teller','dallas_garage',{faction:'civilian',essential:true})]},
    {type:'dialogue',with:'teller',lines:[['teller','Five hundred, and the boy walks. You could have asked for more. That\'s the trouble with country people.'],['bonnie','And that\'s the trouble with you, Captain. You never once wondered if we could copy.',{any:true,st_clair:'That is the trouble with you, Captain. You\'ve had the original in your hands for five minutes, and never asked me about the copy.'}],['teller','...You\'re bluffing.'],['bonnie','You\'ll lie awake finding out.',{any:true,st_clair:'You\'ll lie awake finding out. I\'d use the time to count.'}]]},
-   {type:'defend',at:'dallas_garage',seconds:50,objective:'He was never going to let you leave. Hold the garage',music:'shootout',checkpoint:true,waves:[{delay:2,spawn:[ped('cl_a','gangster','Teller\'s gunman',R('dallas_garage',38,5),{count:2,spread:4,behavior:'hostile',weapon:'revolver',faction:'criminal'})]},{delay:24,spawn:[ped('cl_b','gangster','Teller\'s gunman',R('dallas_garage',-38,5),{count:2,spread:4,behavior:'hostile',weapon:'shotgun',faction:'criminal'})]}]},
-   {type:'escape',heatBelow:1,objective:'Get clear of Commerce Street',music:'chase'},
+   {type:'hold_up',key:'teller',music:'tension',checkpoint:true,failIf:[{dead:'teller'}],objective:'He was never going to let you leave: there are four men with shotguns across the road, waiting for him to step out of the way. Do not let him',spawn:[ped('cl_a','gangster','Teller\'s gunman',R('dallas_garage',26,7),{count:2,spread:4,behavior:'guard',weapon:'shotgun'}),ped('cl_b','gangster','Teller\'s gunman',R('dallas_garage',-26,7),{count:2,spread:4,behavior:'guard',weapon:'shotgun'})],say:L(`teller: You can't walk out of here holding on to my arm.
+bonnie: Why, Captain. People will think we're friends.
+> any`)},
+   {type:'escort',key:'teller',at:R('dallas_garage',85,4),objective:'Take the captain for a stroll down Commerce Street, close together, all of you, in step. Smile at the shotguns',failIf:[{dead:'teller'}],say:L(`cl_a_0: Captain? You want us to...
+teller: NO. No. Good evening, boys. Fine evening. Go HOME.`)},
    label('close'),
    {type:'goto',at:'dallas_boxing',radius:9,objective:'Settle up with Knuckles'},
    {type:'dialogue',with:'knuckles',spawn:[who('knuckles',In('dallas_boxing'))],lines:[['knuckles','I didn\'t know it was a fix. On my mother. I took a dive myself in \'19 and I never slept right since.'],['clyde','Ten percent of a sack of brake drums, Knuckles. Want it now?',{any:true}],['knuckles','Keep it. And take this off the wall. A real one. Fella left it for a debt, and it\'s bad for the customers.']]}],
@@ -750,7 +792,7 @@ Teller's man: Captain! I ain't standing in this! It's got a DOG in it!`)},
 // ---------------------------------------------------------------- 11. MANSION: BELLE RIVE
 { id:'sm_robbery_ledger', title:'The Second Ledger', kind:'side', theme:'robbery', giver:giver('odessa','gibsland_church'), requires:{missions:[],flags:{},heatMax:1,afterDay:735}, date:'March 1934',
   blurb:'Thirty-one families farm Belle Rive on halves, and every year they owe the big house more. Sister Odessa does not hold with stealing. She would like to discuss who has been doing it.',
-  setup:{hour:18,weather:'cloudy'},
+  setup:{hour:3,weather:'cloudy'},
   stages:[
    ...recall('led_hi','dr_odessa_drives',
      {with:'odessa',spawn:[who('odessa','gibsland_church')],lines:[['odessa','I drove past your car on the Sailes road last week and I did not hit it. You may be proud.'],['bonnie','We are, ma\'am. We moved it when we saw you coming.',{any:'We are, ma\'am. It got moved when we saw you coming.'}],['odessa','Hm. We emptied one company\'s book, you and I. There is an older one, and I was a coward not to start with it.',{any:'Hm. We emptied one company\'s book, some of us. There is an older one, and I was a coward not to start with it.'}]]},
@@ -758,7 +800,7 @@ Teller's man: Captain! I ain't standing in this! It's got a DOG in it!`)},
    {type:'dialogue',with:'odessa',lines:[
      ['odessa','Belle Rive. Mrs. Eugenia Thorne sells our people seed at her price, buys their cotton at her price, and writes down the difference in a book. My own father died owing that book. He was born owing it.'],
      ['odessa','She has our communion silver up there as well. "Security." For a debt nobody in this church remembers making.'],
-     ['clyde','You want the silver back.',{any:true}],['odessa','I want the book. Bring the silver so it doesn\'t get lonely.'],['odessa','An auditor comes from Shreveport in the morning. Once he signs those pages they are the law.']]},
+     ['clyde','You want the silver back.',{any:true}],['odessa','I want the book. Bring the silver so it doesn\'t get lonely.'],['odessa','An auditor comes from Shreveport at breakfast. Once he signs those pages they are the law. It is three o\'clock now, and you may have noticed that I am dressed.']]},
    {type:'goto',at:F('plantation_house',30,20),radius:14,checkpoint:true,objective:'Watch Belle Rive from the trees',music:'tension',
      spawn:[ped('delphine','woman_town','Delphine Archer, housekeeper',F('plantation_house',14,4),{essential:true}),ped('overseer','guard','Overseer',F('plantation_house',-16,6),{behavior:'guard',weapon:'shotgun',faction:'guard'})]},
    {type:'follow',key:'delphine',path:[B('plantation_house',30,-6),B('plantation_house',36,14),B('plantation_house',18,26)],min:7,max:45,objective:'Somebody has left the house with a lantern and a bundle. Follow her',say:[['bonnie','She keeps looking behind her. That\'s not a woman fetching ice.',{any:true}]]},
@@ -767,7 +809,7 @@ Teller's man: Captain! I ain't standing in this! It's got a DOG in it!`)},
      ['delphine','The truth. It weighs about four pounds. Mrs. Thorne\'s eyes went nine years ago. Since then I have read her the accounts every evening, and what I read is not what is written.'],
      ['delphine','There are two books. In hers, everybody owes. In mine, which is the one the store has honored, most of them have been clear since 1929. Nobody knows. If one person sang about it in the wrong place, it would end.'],
      ['delphine','Last fall she let the house to a baron, and I had to hide my book in a flour bin for a month. He was not a baron. He was not even tidy.'],
-     ['clyde','And tomorrow a man comes who can see.',{any:true}],['delphine','And her book is in the safe, and I have never had the number. I was on my way to bury mine. Then you two came crashing through my camellias.',{any:'And her book is in the safe, and I have never had the number. I was on my way to bury mine. Then you came crashing through my camellias.'}]]},
+     ['clyde','And at breakfast a man comes who can see.',{any:true}],['delphine','And her book is in the safe, and I have never had the number. I was on my way to bury mine. Then you two came crashing through my camellias.',{any:'And her book is in the safe, and I have never had the number. I was on my way to bury mine. Then you came crashing through my camellias.'}]]},
    {type:'sneak',at:In('plantation_house',-2,-4,'cellar'),detectors:['overseer'],objective:'Go in through the old cistern and up the cellar stairs',checkpoint:true,failIf:[{kills:1}],say:[['delphine','Third stair speaks. Step over it.']],
      spawn:[ped('thorne','woman_town','Mrs. Eugenia Thorne',In('plantation_house',3,2),{behavior:'sit',essential:true}),pick('silver','candlesticks',In('plantation_house',-4,-5),'Mount Zion communion silver')]},
    {type:'minigame',game:'safecrack',opts:{difficulty:3,label:'Belle Rive safe'},objective:'Open the safe'},
@@ -801,7 +843,7 @@ delphine: He'll come by the yard door. Not a shot, please. She'd know which gun 
    label('copy'),
    {type:'minigame',game:'poem',opts:{difficulty:2,label:'Copy the hand',text:'Paid in full, the first of November, and nothing owing.'},checkpoint:true,timeLimit:140,onFail:{flags:{rob_ledger_short:true}},objective:'Help Delphine write nine years over again',say:[
      ['delphine','Her sevens have a bar through them. Mine do too, now.'],['bonnie','How many times do I write "paid in full"?',{any:true,st_clair:'How many times am I to write "paid in full"? I ask with pleasure.'}],['delphine','Thirty-one. Take your time over it. I would.']]},
-  {type:'interact',at:{spawn:'audcar'},prompt:'Take the rotor arm out of his distributor',hold:3,timeLimit:90,hour:5.5,checkpoint:true,music:'tension',objective:'The auditor is at the gate two hours early, and Delphine has nine names to go. Make sure he walks up that drive',onFail:{flags:{rob_ledger_short:true}},
+  {type:'interact',at:{spawn:'audcar'},prompt:'Take the rotor arm out of his distributor',hold:3,timeLimit:90,checkpoint:true,music:'tension',objective:'The auditor is at the gate two hours early, and Delphine has nine names to go. Make sure he walks up that drive',onFail:{flags:{rob_ledger_short:true}},
     spawn:[ped('sills','banker','Mr. Orrin Sills, auditor',F('plantation_house',30,34),{essential:true,behavior:'wander'}),parked('audcar','ford_model_a','plantation_house',44)],
     say:L(`sills: I was told that there would be a man for my bag.
 clyde: Yes, sir. That's us. It's a fair step to the house. Your motor's got a cough.
@@ -825,7 +867,6 @@ delphine: Child, I have been waiting nine years to break something in that house
    {type:'escort',key:'delphine',at:'shreveport_docks',heat:1,objective:'Get Delphine to Remy\'s boat at the Red River Docks',failIf:[{dead:'delphine'}],spawn:[who('remy',B('shreveport_docks',4,-4))],music:'chase',say:[['delphine','Drive as if you were paid to, Mr. Barrow.',{any:'Drive as if you were paid to, please.'}]]},
    {type:'dialogue',with:'remy',lines:[['remy','Madame. She\'s a small boat, but she never asks a question.'],['delphine','Then we shall get along. Tell Odessa the hymn numbers were always the balances. She\'ll laugh, once she\'s been angry.']]},
    label('leave'),
-   {type:'escape',heatBelow:1,objective:'Shake anybody behind you'},
    {type:'deliver',item:'candlesticks',at:'gibsland_church',checkpoint:true,objective:'Bring the silver home to Mount Zion',spawn:[who('odessa','gibsland_church'),who('kern',F('gibsland_church',5,4),{faction:'civilian'})],music:'sorrow'},
    ...recall('led_end','rob_delphine_safe',
      {with:'odessa',lines:[['odessa','Nine years. She sat in that second pew every Sunday, and I preached at her about working for that house. She let me.'],['bonnie','She says please don\'t change your face when you see her.',{any:true,blanche:'She says please don\'t change your face when you see her.'}],['odessa','I have been keeping my face straight at Sheriff Kern since 1926. I can manage it for Delphine.'],['kern','I heard that, Sister.']]},

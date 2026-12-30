@@ -60,3 +60,22 @@ The common illness: the best moment of the mission was told by somebody instead 
 - Too many getaways are the same `escape`: lose the police and go on. They will stand or fall with BCLaw.
 - The runner has one task at a time. A group can split up only where one task has several goals, or one player holds a crank while others fight. Two different jobs at once would need a new stage.
 - Untested by hand: the length of the walk in *A Nickel a Month* (about two and a half minutes), the sight lines in the jeweler's and at the ball, and whether twelve metres is the right distance for shouting at a truck full of nitroglycerin.
+
+## Second pass (lead mission director, 30 December 2026)
+- *Tully's Shopping List*, 3 to 4: the Packard is the car that collects the bribes on Tuesdays. Drive Captain Teller's round in his own car before he finds a taxi, and hand it back, or do not.
+- *Supper for Otis*, 3 to 4: no hold-up unless you fail. Buck cooks Otis's cornbread, and the warden signs the parole as if it were the bill. "Pass the peaches" comes back.
+- Getaways that became something else: throwing the paste to the crowd, New Year's horns, tear gas and handkerchiefs, walking out on the captain's arm, a dance that goes on on the back of a truck, through a hangar, a street clock put right.
+- Gang work closes with the story: `st_buck_wounded:false` for Buck and Blanche, `st_joplin:false` for the two April jobs, `st_eastham_plan:false` for Raymond's suit. *Short Count* takes one Friday morning.
+
+Sameness, over all 128 missions of the swarm (`node tools/mission-stats.mjs --mine --endings`; a mission counts once per kind, whichever road leads there):
+| | Before | After |
+|---|---|---|
+| Climax is "lose the police" | 45% | 2% |
+| "Lose the police" anywhere | 57% | 6% |
+| Climax is "hold N seconds" or a defence | 10% | 9% |
+| Defence of two waves or more, anywhere | 15% | 9% |
+| Held buttons with nothing at stake | 14% | 14% (210 of 1486, now 208 of 1520) |
+| Missions with `stage.hour` | 35 | 9, each a real wait |
+| Most common climax | lose the police, 45% | bring somebody somewhere, 19% |
+
+Still weak: *The Dawn Run* is three races in a row. *Please Rob Us Quietly* and *House Contents* keep an ordinary siege.

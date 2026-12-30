@@ -50,3 +50,22 @@ Before: 8 at 2, 15 at 3, 10 at 4. After: 3 at 3, 26 at 4, 4 at 5.
 - Timers (45 to 270 s) are estimates and need play, above all the serum race, the lamps and the four doorsteps.
 - "They cannot see in the dust" depends on the AI seeing less far in a storm.
 - In `lose` tasks passengers do not ride along: the runner only makes people follow in `escort`, `rescue` and `deliver`.
+
+## Second pass (lead mission director, 30 December 2026)
+- *The Book of Sins*, 3 to 4: one evening in one tent. The letters come back in the hats, and a deaf organist is caught by everybody singing flat. Then you put your own ear to the pipe.
+- *The Rainmaker*, 3 to 4: the balloons are made of his weather maps, and the truth comes down in sheets. The four minutes of rain have to be caught in every tub in town.
+- *The Line Moves at Night*, 3 to 4: the second road wakes a couple who are only married in Missouri, and moves Grimes' slot machines to Oklahoma while he sleeps.
+- Hooverville: six fires to put out instead of two waves. Breadline: two policemen turn up in the flour line.
+
+Sameness, over all 128 missions of the swarm (`node tools/mission-stats.mjs --mine --endings`; a mission counts once per kind, whichever road leads there):
+| | Before | After |
+|---|---|---|
+| Climax is "lose the police" | 45% | 2% |
+| "Lose the police" anywhere | 57% | 6% |
+| Climax is "hold N seconds" or a defence | 10% | 9% |
+| Defence of two waves or more, anywhere | 15% | 9% |
+| Held buttons with nothing at stake | 14% | 14% (210 of 1486, now 208 of 1520) |
+| Missions with `stage.hour` | 35 | 9, each a real wait |
+| Most common climax | lose the police, 45% | bring somebody somewhere, 19% |
+
+Still weak: *The House Has Left* and *Six in a Cellar* are mostly held buttons, though good ones. The rain needs crowds that really run.

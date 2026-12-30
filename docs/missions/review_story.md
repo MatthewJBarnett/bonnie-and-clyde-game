@@ -50,3 +50,25 @@ Before: three 2s, eleven 3s, sixteen 4s, three 5s. After: one 3, twenty-three 4s
 - Groups: many stages can be shared, but a few (`st_17`, the poems, `st_31` in the field) give four friends little to do.
 - People taken in by a good lie: `st_13`, `st_14`, `st_18` lie to the law in one chapter. They differ in who is in danger, but it is close.
 - Everything depends on `onFail`. Without it the missions work, but being late or seen is only a retry again.
+
+## Second pass (lead mission director, 30 December 2026)
+Read again, still not played. No chapter skips a night any more, and each opens on its true day.
+- **Split where time passed:** the arrest is `st_01b`, jail and the grand jury are `st_05b` (fourteen deputies and a jug of lemonade), the ambush is `st_24b` (no dogs; two good feet for three pedals). `st_09`, `st_11`, `st_23` and `st_32` now happen within one morning or one day.
+- `st_32`, 3 to 4: a roof mended before the rain, a wheel that rolls to the lake, pots under the drips, one shelf. The smokehouse scene comes after Henry's sandwiches, so the player doubts first and knows later.
+- **Fooling the law in chapter 3:** `st_13` has no policeman now, but a photographer, and the V8 behind Buck. That picture is how Joplin is found.
+- **Groups:** `st_17` has five frames to take down and four bundles to throw. In the fever (`st_20`) the words are caught, and the last verse (`st_31`) is made of a word from everybody. The Easter poem became a lost rabbit.
+- `st_23`: five clean plates go back to the farm, and Clyde comes home through the backs of the posse.
+- **A fourth ending** was added at Matthew's request: `docs/STORY_SECRET.md`.
+
+Sameness, over all 128 missions of the swarm (`node tools/mission-stats.mjs --mine --endings`; a mission counts once per kind, whichever road leads there):
+| | Before | After |
+|---|---|---|
+| Climax is "lose the police" | 45% | 2% |
+| "Lose the police" anywhere | 57% | 6% |
+| Climax is "hold N seconds" or a defence | 10% | 9% |
+| Defence of two waves or more, anywhere | 15% | 9% |
+| Held buttons with nothing at stake | 14% | 14% (210 of 1486, now 208 of 1520) |
+| Missions with `stage.hour` | 35 | 9, each a real wait |
+| Most common climax | lose the police, 45% | bring somebody somewhere, 19% |
+
+Still weak: sneaking past somebody is in 62% of all missions, and I made no dent in it. The held buttons only moved. `st_24b` and `st_26` need their maps. A policeman who gives you a head start appears in `st_24`, `sm_law_dime`, `sm_dustbowl_crane` and `sm_bounty_bayou_keeps`; that joke is used up.

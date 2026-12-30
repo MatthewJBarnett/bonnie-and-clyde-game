@@ -46,3 +46,5 @@ On `L_Grapevine` the game shows only what is there: `[TownGame]` in `Config/Defa
 1. Host: Start a game, **This house**, Begin a new story. A message shows the address.
 2. Guest: Join a friend. The game appears in the list within a few seconds; otherwise type the address, such as 192.168.1.20.
 3. Nothing happens? Both the same app, both in the same network (not one in the guest network), both allowed "local network" and "incoming connections". The game uses UDP 7777 and 14555.
+
+A saved game remembers its map ("Grapevine only" or "The whole country" in the list). It opens there, or says politely that this copy of the game does not have that map. A guest lands on the map of the host; without that map the host refuses with the reason.

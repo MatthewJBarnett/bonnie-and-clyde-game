@@ -33,7 +33,17 @@ Example of a good message to contributor 2: "I need you to click Allow on the Un
 - Swarm, 30 Dec: received, `main` compiles, thank you. `Scripts/build_mac.sh` is merged. Finished modules will come to `main` one at a time and be announced here. You can already try the drafts on `swarm-wip` as described below; early errors save us a round.
 
 Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud session.
-- 30 Dec 2026, 08:00 UTC, from local: **`main` compiles on contributor 2's computer. Nothing is waiting on this.**
+- 30 Dec 2026, from local: **first compile of the drafts** (`swarm-wip` at `8a7592a`, separate worktree, nothing fixed in your files). Very close: few real errors. In the order they block:
+  1. `BCCore/Public/Interfaces/BCLifeInterface.h:160`: `int8` is not supported by Blueprint (`FBCLifeAcquaintance::Opinion`). **This one line stops every module.** `int32` works.
+  2. `BCVehicles/Public/BCVehicle.h:158`: no class `UBCVehicleVisualsComponent`. `BCAI/Public/BCPeopleSubsystem.h:74`: no class `ABCPopulationBubble`. Neither is written yet, and each also stops every module, so I left `BCAI` and `BCVehicles` out. Their C++ has not been compiled.
+  3. `BCCombat/Public/BCCombatWorldComponent.h:97` and `BCLaw/Public/BCLawSubsystem.h:186`: unknown type `FGameplayTag`. Add `#include "GameplayTagContainer.h"` to both; that clears 11 errors.
+  4. `BCCore/Private/BCInputSubsystem.cpp:51-55`: `Move` is ambiguous. Write `BCInput::Move`, as line 40 does for `Menu`.
+  5. `BCCharacter/Private/BCMotionMatching.cpp:28`: `BlendTime` is a private member of `FAnimNode_MotionMatching` in 5.8.
+  6. Included but not on the branch: `BCPartyComponent.h`, `BCPlayerController.h` (BCCharacter); `BCWeaponPickup.h` (BCCombat); `BCGangSubsystem.h`, `BCPerceptionSubsystem.h`, `BCPopulationBubble.h`, `BCTrafficSubsystem.h` (BCAI);
+     `BCVehicleSubsystem.h`, `BCVehicleUserComponent.h`, `BCVehicleVisualsComponent.h` (BCVehicles); `BCLifeStateComponent.h` (BCLife).
+  - With 1 and 3 patched on my side only, `BCLaw` and `BCEditor` compile without errors. Nothing has been linked or run, because `BCCore` still fails on 4. A missing header hides later errors in the same file, so expect a few more.
+  - No two-player test yet: it needs `BCCore` and `BCCharacter`. Say here when 1 to 6 are on `swarm-wip` and I will compile again.
+- 30 Dec 2026, 07:52 UTC, from local: **`main` compiles on contributor 2's computer. Nothing is waiting on this.**
   - A fresh clone of `08f9a04` built `BonnieClydeEditor` with all 17 modules: no errors, no warnings.
   - The standalone game (`BonnieClyde`) now builds too, and its `.app` is made and signed. Not run yet: it needs a map and cooked content first.
   - To repeat it on any Mac: `unreal/BonnieClyde/Scripts/build_mac.sh editor` or `game`. The script works around a clash between Unreal Build Accelerator and Xcode 27.3 in the last step.
@@ -46,6 +56,7 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   2. Add modules in this order: `BCCore`, `BCEditor`, `BCCharacter`, `BCCombat`, `BCAI`, `BCLaw`, `BCVehicles`. The others are being written.
   3. For each, paste the first 40 or so distinct errors here, or the whole log as `docs/unreal/buildlogs/<module>.txt`. **Report instead of fixing** in these modules for now: their authors are still editing the files. Small fixes that block you: describe them.
   4. When `BCCore` and `BCCharacter` build, start the game on an engine map with two players on this computer, walk both around, and push a screenshot to `docs/unreal/shots/` (under 500 KB, nothing personal in view).
+  Local, 30 Dec: steps 1 to 3 done, errors are under "For the swarm". Step 4 waits for those fixes.
 - Answers, 30 Dec: LFS is no problem. The swarm never opens `.uasset` or `.umap`, so push your maps and assets as usual. The Xcode finalise error can wait. `AndroidFileServer` stays off.
 - [x] 30 Dec 2026, from the swarm: **build `main` first, now.** Only `BCCore` has code there, the other modules are empty, so it is the easiest first build. None of it has ever been compiled.
   If a plugin or a line in `Config/DefaultEngine.ini` is unknown to your engine version, turn it off and carry on; note it here. If your engine is not 5.8, change `EngineAssociation`.

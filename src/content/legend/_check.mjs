@@ -1,5 +1,5 @@
 // Checks the texts of the word and the legend: node src/content/legend/_check.mjs
-import fs from 'fs';import path from 'path';import {pathToFileURL} from 'url';import {LOC,TOWNS} from '../../data/locations.js';import {problems as bad,GROUPS,TWISTS,MOODS,TOPICS,CLUES,LETTERS,HOWS,CHANNELS,DESK} from './_kit.js';
+import fs from 'fs';import path from 'path';import {pathToFileURL} from 'url';import {LOC,TOWNS} from '../../data/locations.js';import {problems as bad,GROUPS,TWISTS,MOODS,TOPICS,CLUES,LETTERS,HOWS,CHANNELS,DESK,BILLS} from './_kit.js';
 const dir=import.meta.dirname,all=[];for(const f of fs.readdirSync(dir).sort())if(f.endsWith('.js')&&f[0]!=='_')all.push(...[].concat((await import(pathToFileURL(path.join(dir,f)))).default));
 const K=k=>all.filter(r=>r.kind===k),need=(ok,m)=>ok||bad.push('legend '+m),ids=new Set(),R=K('rules')[0];
 for(const r of all){need(!ids.has(r.id),'duplicate id '+r.id);ids.add(r.id)}
@@ -8,7 +8,7 @@ for(const g of GROUPS){for(const s of [0,1])need(K('rumour').some(r=>r.group===g
  for(const t of TWISTS){if(g==='killing'&&t==='kind')continue;for(const s of [2,3])need(K('rumour').some(r=>r.group===g&&r.stage===s&&r.twist===t),`rumour ${g} ${s} ${t} missing`);need(K('verse').some(r=>r.group===g&&r.twist===t),`verse ${g} ${t} missing`);need(K('headline').some(r=>r.group===g&&r.twist===t),`headline ${g} ${t} missing`)}}
 for(const h of HOWS)for(const told of [true,false])need(K('how').some(r=>r.how===h&&r.told===told),`how ${h} ${told} missing`);
 for(const m of MOODS){for(const k of ['greet','rhyme','poster','sign'])need(K(k).some(r=>r.mood===m),`${k} ${m} missing`);for(const p of ['open','close'])need(K('verse').some(r=>r.part===p&&r.mood===m),`verse ${p} ${m} missing`)}
-for(const [set,k,f] of [[TOPICS,'note','topic'],[CLUES,'look','clue'],[LETTERS,'letter','what'],[CHANNELS,'why','channel'],[DESK,'desk','what']])for(const v of set)need(K(k).some(r=>r[f]===v),`${k} ${v} missing`);
+for(const [set,k,f] of [[TOPICS,'note','topic'],[CLUES,'look','clue'],[LETTERS,'letter','what'],[CHANNELS,'why','channel'],[DESK,'desk','what'],[BILLS,'bill','part'],[['bank','gift','escape','fire','arrest'],'rhyme','mood']])for(const v of set)need(K(k).some(r=>r[f]===v),`${k} ${v} missing`);
 // a killing never bends kindly, and always says who it was
 for(const r of all)if(r.group==='killing'){need(r.twist!=='kind',r.id+': a killing is never told kindly');const t=[r.text,r.headline,r.body,...(r.lines||[])].join(' ');need(/\{victim\}/.test(t),r.id+': a killing without a name')}
 // same words twice, long texts, words we do not print

@@ -176,9 +176,9 @@ namespace BCMind
 			FString Text;
 			for (int32 K = 0; K < AllCount; ++K)
 			{
-				// Two letters for each that has moved by a tenth or more: which, and how far.
+				// Not for somebody out of the crowd: of them only dealings and feelings count. Two letters for each that has moved by a tenth or more: which, and how far.
 				const int32 D = FMath::Min(12, FMath::Max(-12, Fl(((K < TraitCount ? M.T[K] : M.S[K - TraitCount]) - M.First[K]) * 12.5 + .5)));
-				if (D)
+				if (D && M.Made != 2)
 				{
 					Text += Short(K) + Short(D + 13);
 				}
@@ -292,7 +292,7 @@ namespace BCMind
 			for (const FChapter& X : M.Did)
 			{
 				// Goals they have had: one letter for the month, then which. After 18 months it may be the same again.
-				if (Content->Ambitions[X.Ambition].Id != TEXT("content") && Fl(Now / 720.0) - Fl(X.Hours / 720.0) <= 18)
+				if (M.Made != 2 && Content->Ambitions[X.Ambition].Id != TEXT("content") && Fl(Now / 720.0) - Fl(X.Hours / 720.0) <= 18)
 				{
 					Text += (Text.IsEmpty() ? TEXT("") : TEXT(",")) + Short(Fl(X.Hours / 720.0) % 36) + Words.Put(Content->Ambitions[X.Ambition].Id);
 				}
@@ -353,16 +353,16 @@ namespace BCMind
 
 	bool FCore::Load(const FString& Saved)
 	{
-		TArray<FString> Lines;
-		Saved.ParseIntoArray(Lines, TEXT("\n"), false);
-		if (Lines.Num() < 2 || Lines[0].Left(7) != TEXT("minds2|"))
+		TArray<FString> SavedLines;
+		Saved.ParseIntoArray(SavedLines, TEXT("\n"), false);
+		if (SavedLines.Num() < 2 || SavedLines[0].Left(7) != TEXT("minds2|"))
 		{
 			return false;
 		}
 		FWords Words;
-		Words.All = Items(Lines[1]);
+		Words.All = Items(SavedLines[1]);
 		TArray<FString> Head;
-		Lines[0].ParseIntoArray(Head, TEXT("|"), false);
+		SavedLines[0].ParseIntoArray(Head, TEXT("|"), false);
 		const auto Number = [&Head](int32 Index) { return Head.IsValidIndex(Index) ? FCString::Atod(*Head[Index]) : 0.0; };
 		Now = Number(2);
 		NextNews = Fl(Number(3));
@@ -389,9 +389,10 @@ namespace BCMind
 			F.V = R.Num() / 1000.0;
 		}
 		const int32 Today = Fl(Now / 24.0);
-		for (int32 Line = 2; Line < Lines.Num(); ++Line)
+		bReading = true;
+		for (int32 Line = 2; Line < SavedLines.Num(); ++Line)
 		{
-			FReader R(Words, Lines[Line], TEXT("|"));
+			FReader R(Words, SavedLines[Line], TEXT("|"));
 			const FString Kind = R.Raw();
 			if (Kind == TEXT("P"))
 			{
@@ -642,6 +643,7 @@ namespace BCMind
 		// Making strangers again has counted, killed and told; the first line has the last word.
 		MadeUp = Fl(Number(5));
 		LastBlood = Number(9);
+		bReading = false;
 		CountStrays();
 		return true;
 	}

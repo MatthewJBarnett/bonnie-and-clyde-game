@@ -248,5 +248,7 @@ namespace BCMind
 		bool bMemo = false;
 		int32 Lure = -1;
 		int32 SecondBest = -1;
+		/** Only while a save is read: nobody has to make room then. */
+		bool bReading = false;
 	};
 }

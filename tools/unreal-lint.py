@@ -407,7 +407,7 @@ for f in files:
 for f in files:
     if f.path.endswith('.inl'): continue
     own,eng=reach(f)
-    declared=set(re.findall(r'\b(?:class|struct|enum class)\s+(?:\w+_API\s+)?(\w+)\s*(?::\s*\w+\s*)?;',f.code))|set(re.findall(r'\b(?:class|struct)\s+(\w+)\s*[\*&]',f.code))
+    declared=set(re.findall(r'\b(?:class|struct|enum class)\s+(?:\w+_API\s+)?(\w+)\s*(?::\s*\w+\s*)?;',f.code))|set(re.findall(r'\b(?:class|struct)\s+(\w+)\s*[\*&>]',f.code))
     for p in own:
         g=next((x for x in files if x.path==p),None)
         if g: declared|=set(re.findall(r'\b(?:class|struct|enum class)\s+(?:\w+_API\s+)?(\w+)\s*(?::\s*\w+\s*)?;',g.code))
@@ -420,7 +420,7 @@ for f in files:
         if not l: continue
         if any(t.file.path in own for t in l): continue
         before=f.code[max(0,m.start()-30):m.start()]; after=f.code[m.end():m.end()+3]
-        full=re.match(r'\s*(::|\{|\()',after) or re.search(r'<\s*$',before) and re.match(r'>',after) and re.search(r'(Cast|NewObject|SpawnActor\w*|CreateDefaultSubobject|TActorIterator|FindComponentByClass|TArray|TOptional|MakeShared|MakeUnique)<\s*$',before)
+        full=re.match(r'\s*(::|\{|\()',after) or re.search(r'<\s*$',before) and re.match(r'>',after) and re.search(r'(Cast|NewObject|SpawnActor\w*|CreateDefaultSubobject|TActorIterator|FindComponentByClass|TOptional|MakeShared|MakeUnique)<\s*$',before)
         if n in declared and not full: continue
         report(f.module,'see',f.path,line_of(f.code,m.start()),f'{n} is in {os.path.basename(l[0].file.path)}, not included')
 # engine
@@ -438,9 +438,10 @@ for f in files:
     if f.path.endswith('.cpp'):
         for s,h in SYM.items():
             i=f.code.find(s)
+            if s=='FJsonObject' and any('Json' in e for e in eng): continue
             if s=='GetWorld()->' and (bases&{'EngineUtils','GameplayStatics','WorldSubsystem'} or any(e.startswith('Engine/') for e in eng)): continue
             if i>=0 and h not in eng and not set(BRINGS.get(s,()))&bases: report(f.module,'engine',f.path,line_of(f.code,i),f'{s} needs {h}')
-    for m in re.finditer(r'(?:\b(?:Cast|NewObject|SpawnActor\w*|CreateDefaultSubobject|TActorIterator|FindComponentByClass|LoadObject|TSubclassOf|IsA|GetSubsystem|GetGameState|GetPlayerState)<\s*(?:const\s+)?([UA][A-Z]\w+)\s*>|\b([UA][A-Z]\w+)::)',f.code):
+    for m in re.finditer(r'(?:\b(?:Cast|NewObject|SpawnActor\w*|CreateDefaultSubobject|TActorIterator|FindComponentByClass|LoadObject|IsA|GetSubsystem)<\s*(?:const\s+)?([UA][A-Z]\w+)\s*>|\b([UA][A-Z]\w+)::)',f.code):
         n=m.group(1) or m.group(2)
         if n.startswith(('UE','UBC','ABC')): continue
         b=n[1:]
@@ -474,11 +475,11 @@ for f in files:
     if not f.path.endswith('.cpp'): continue
     t=scopes(f.code); FS[f.path]=t
     for m in FUNC.finditer(t):
-        if m.group(2) in('if','for','while','switch','TEXT') or '::' in m.group(1)+t[m.start(2)-2:m.start(2)]: continue
+        if m.group(2) in ('if','for','while','switch','TEXT','Super') or '::' in m.group(1)+t[m.start(2)-2:m.start(2)]: continue
         args=tuple(re.sub(r'\s+','',re.sub(r'\b\w+$','',re.sub(r'=.*','',a).strip())) if re.search(r'[\s\*&>]\w+$',re.sub(r'=.*','',a).strip()) else re.sub(r'\s+','',a) for a in split(m.group(3)))
         per[f.module][m.group(2)].append(('f',args,f,line_of(t,m.start(2))))
     for m in VAR.finditer(t):
-        if m.group(2) in ('operator', 'Super') or t[:m.start(2)].endswith('::'): continue
+        if m.group(2) in ('operator', 'Super') or t[:m.start(2)].endswith('::') or FUNC.match(t, max(0, t.rfind('\n', 0, m.start(2)))): continue
         per[f.module][m.group(2)].append(('v',None,f,line_of(t,m.start(2))))
     for m in TYP.finditer(t):
         per[f.module][m.group(2)].append(('t',None,f,line_of(t,m.start(2))))
@@ -517,12 +518,14 @@ for f,head,a,b in defs:
         if mm: stack[0][mm.group(1)]=a
     # sweep: events
     ev=[]
+    inner=[(a+k.end()-1,match(code,a+k.end()-1)) for k in re.finditer(r'\b(?:struct|class|enum(?: class)?)\s+\w+[^;{}()]*\{',code[a:b])]
     for m in DECL.finditer(code,a,b):
         t,n,after=m.group(1),m.group(2),m.group(3)
         if t in KEY or n in KEY or t.isupper(): continue
+        if any(x<m.start(2)<y for x,y in inner): continue   # a member of a struct inside the function
         lead=code[m.start()]
         if after in(',',')') and lead not in '(,': continue
-        if after=='(' and re.search(r'[&*]\s*$',code[m.end(1):m.start(2)]): continue   # a && b(...)
+        if after in '([' and re.search(r'[&*]\s*$',code[m.end(1):m.start(2)]): continue   # a && b(...)
         ev.append((m.start(2),'d',n,after,lead,t))
     # block starts/ends
     pos=a; depthp=0
@@ -595,7 +598,7 @@ for f in files:
 for f in files:
     for m in re.finditer(r'(?<![\w.>:])(\w+)\s*[+\-*|&]\s*(\w+)(?![\w(:.])', f.code):
         x, y = member_of.get(m.group(1)), member_of.get(m.group(2))
-        if x and y and not x & y and f.code[m.start() - 1] != '(' or x and y and not x & y and not re.search(r'\w\($', f.code[:m.start()][-12:]):
+        if x and y and not x & y:
             report(f.module, 'enums', f.path, line_of(f.code, m.start()), f'{m.group(1)} and {m.group(2)} belong to different enums: cast one to int32')
 
 # ---------------------------------------------------------------- interfaces: implementations and calls

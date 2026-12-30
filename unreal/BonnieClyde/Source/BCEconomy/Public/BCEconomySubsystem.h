@@ -161,6 +161,8 @@ private:
 	void TickRaid();
 	/** Nobody is at home. They take what they find. */
 	void SearchHideout(FName Place);
+	/** Film, negatives and prints go to the nearest station with the men who searched. Stash: null when it was not found. */
+	void TakePictures(class IBCFilmInterface& Film, const FBCPlace& Place, FBCStash* Stash) const;
 	void TellEverybody(const FString& Text, bool bUrgent) const;
 	/** Is it that time, and does it count at this place? bOther: only its weather is missing. */
 	bool IsEventOn(const FBCDatedEvent& Event, const FBCPlace& Place, bool& bOther) const;

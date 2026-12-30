@@ -8,7 +8,7 @@ B = {}; OPT = {}
 def bb(id_, **o):
     def f(fn): B[id_] = fn; OPT[id_] = o; return fn
     return f
-NAMES = 'Lem Clem Rhoda Mabry Slim Walter Pete Ott Texas Dallas Joplin Vern'.split()
+NAMES = 'Lem Clem Rhoda Mabry Slim Walter Pete Ott Texas Dallas Joplin Vern Carl March Saturday Marzipans Bob'.split()
 def low(t):
     """Scripts are never set in capitals by anybody who paints for a living."""
     if t != t.upper(): return t

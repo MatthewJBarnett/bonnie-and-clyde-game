@@ -1129,6 +1129,7 @@ namespace BCMind
 		M.State = EState::Free;
 		M.BackAt = 0.0;
 		M.At = -1;
+		M.Lead = NAME_None;
 		M.Go = 0;
 		M.PX = M.FromX = M.X;
 		M.PZ = M.FromZ = M.Z;
@@ -2620,7 +2621,7 @@ namespace BCMind
 				}
 			}
 		}
-		if (Strangers >= 40)
+		if (Strangers >= 40 && !bReading)
 		{
 			// The one to whom it meant least goes back into the crowd.
 			Weakest->State = EState::Gone;

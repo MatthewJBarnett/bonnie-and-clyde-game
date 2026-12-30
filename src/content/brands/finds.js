@@ -18,7 +18,7 @@ find_drain_house|charcoal|unknown|dallas|-|SOMEBODY LIVES HERE. PLEASE WIPE YOUR
 find_roof_pigeon_a|paint|the management|dallas|-|NO PIGEONS ALLOWED|on a water tank, facing up
 find_roof_pigeon_b|chalk|the janitor|dallas|-|THEY CAN'T READ, BOSS|-
 find_roof_smoke_a|pencil|E.|dallas|-|E. HAS QUIT SMOKING|beside a great many ends
-find_roof_smoke_b|pencil|E.'s wife|dallas|-|E.'S WIFE FOUND YOUR CIGARETTES, E.|-
+find_roof_smoke_b|pencil|E.'s wife|dallas|-|E.'S WIFE FOUND THE CIGARETTES|-
 find_roof_tank|paint|the management|dallas|-|DRINKING WATER. DO NOT SWIM IN IT|-
 find_roof_tank_two|chalk|the janitor|dallas|-|TOO LATE|-
 find_roof_view|chalk|the janitor|dallas|-|NICE VIEW. FREE, UNTIL THE BOSS SEES THIS|-

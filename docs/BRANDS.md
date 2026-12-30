@@ -44,7 +44,7 @@ Every record has `id` and `record`. Ids of everything but brands start with the 
 ## Names of buildings
 `_assign.mjs` gives each ordinary building one name and never the same twice: shops by town and use, 51 barns a painted advertisement, homes a letter box (40 of them with a `gate` line as well), a hundred sheds and privies a painted door. Named places of the story keep their own names and are not in the file.
 `building_names.json`: `{id, surface: sign|mailbox|barn|door, text, sub?, brand?, gate?}`, `id` as in `buildings.json`. With a `brand`, use its `look`; without one, the district's usual sign painter.
-Not done yet: `world_buildings_design.py` still picks from its own short lists. It should read this file and fall back to them.
+`world_buildings_design.py` reads this file and falls back to its own short lists. Feuding shops (`FEUDS` in `_assign.mjs`) trade places until they are neighbours. Where everything else hangs: `docs/unreal/brands.md`. `finds.js`: small marks for the drain, roofs and cellars, and signs that answer what the players do.
 
 ## Worth placing with care
 - **Feuds need sight lines**: the two Otts face each other across one Dallas street; Lem and Clem; Whizzbang and Glee boards opposite; Contrition Soap facing the bank; Mabry's two hands on the two sides of one board; Purdy at street level, Gustafson's window directly above.

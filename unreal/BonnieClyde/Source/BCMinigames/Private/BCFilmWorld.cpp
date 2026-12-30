@@ -548,10 +548,10 @@ void UBCFilmComponent::TickOrders(float Now)
 			if (Place && Roll)
 			{
 				const FDesk Desk = DeskAt(Place->GetDoorLocation());
-				TArray<FName> Names;
-				if (Tell(*Roll, Order.Missing, Desk.Paper, EBCWordChannel::Mail, TEXT("a reader"), false, Names) > 0)
+				TArray<FName> Named;
+				if (Tell(*Roll, Order.Missing, Desk.Paper, EBCWordChannel::Mail, TEXT("a reader"), false, Named) > 0)
 				{
-					Write(TEXT("sold"), *Roll, Order.Missing, Names, NAME_None, Desk, 0);
+					Write(TEXT("sold"), *Roll, Order.Missing, Named, NAME_None, Desk, 0);
 				}
 			}
 			if (Order.bShort)
@@ -650,7 +650,7 @@ int32 UBCFilmComponent::Tell(const FBCFilmRoll& Roll, int32 Only, FName Node, EB
 	return Word->Learn(Note, Node, Channel);
 }
 
-void UBCFilmComponent::Write(const TCHAR* Event, const FBCFilmRoll& Roll, int32 Only, const TArray<FName>& Names, FName Found, const FDesk& Desk, int32 AfterNote)
+void UBCFilmComponent::Write(const TCHAR* Event, const FBCFilmRoll& Roll, int32 Only, const TArray<FName>& Named, FName Found, const FDesk& Desk, int32 AfterNote)
 {
 	TArray<const FStory*> Fitting;
 	for (const FStory& Story : Stories)
@@ -672,9 +672,9 @@ void UBCFilmComponent::Write(const TCHAR* Event, const FBCFilmRoll& Roll, int32 
 		return Location ? Location->Name : FString(Else);
 	};
 	FString Who;
-	for (int32 Index = 0; Index < Names.Num(); ++Index)
+	for (int32 Index = 0; Index < Named.Num(); ++Index)
 	{
-		Who += (Index == 0 ? TEXT("") : Index == Names.Num() - 1 ? TEXT(" and ") : TEXT(", ")) + NameOf(this, Names[Index]);
+		Who += (Index == 0 ? TEXT("") : Index == Named.Num() - 1 ? TEXT(" and ") : TEXT(", ")) + NameOf(this, Named[Index]);
 	}
 	Who = Who.IsEmpty() ? FString(TEXT("persons unknown")) : Who;
 	TArray<FName> Faces;
@@ -750,19 +750,19 @@ void UBCFilmComponent::TickEvidence(float Now)
 			continue;
 		}
 		const FDesk Desk = DeskAt(Thing.Shelf);
-		TArray<FName> Names;
-		const int32 Note = Tell(*Roll, bPrint ? Number % 10 : INDEX_NONE, Desk.Office, EBCWordChannel::Seen, bPrint ? TEXT("a photograph") : TEXT("a roll of film"), false, Names);
+		TArray<FName> Named;
+		const int32 Note = Tell(*Roll, bPrint ? Number % 10 : INDEX_NONE, Desk.Office, EBCWordChannel::Seen, bPrint ? TEXT("a photograph") : TEXT("a roll of film"), false, Named);
 		if (Thing.bNoNews)
 		{
 			continue;
 		}
 		if (Note > 0)
 		{
-			Write(TEXT("evidence"), *Roll, bPrint ? Number % 10 : INDEX_NONE, Names, Thing.Found, Desk, Note);
+			Write(TEXT("evidence"), *Roll, bPrint ? Number % 10 : INDEX_NONE, Named, Thing.Found, Desk, Note);
 		}
 		else if (!bPrint)
 		{
-			Write(TEXT("evidence_blank"), *Roll, INDEX_NONE, Names, Thing.Found, Desk, 0);
+			Write(TEXT("evidence_blank"), *Roll, INDEX_NONE, Named, Thing.Found, Desk, 0);
 		}
 	}
 }
@@ -1028,10 +1028,10 @@ void UBCFilmComponent::TickSnappers(float Now)
 		Roll->bDeveloped = true;
 		const FBCFilmRoll Copy = *Roll;
 		const FDesk Desk = DeskAt(Snapper.At);
-		TArray<FName> Names;
-		if (Tell(Copy, INDEX_NONE, Desk.Paper, EBCWordChannel::Call, TEXT("a man with a box camera"), false, Names) > 0)
+		TArray<FName> Named;
+		if (Tell(Copy, INDEX_NONE, Desk.Paper, EBCWordChannel::Call, TEXT("a man with a box camera"), false, Named) > 0)
 		{
-			Write(TEXT("bystander"), Copy, INDEX_NONE, Names, NAME_None, Desk, 0);
+			Write(TEXT("bystander"), Copy, INDEX_NONE, Named, NAME_None, Desk, 0);
 		}
 	}
 }
@@ -1309,9 +1309,9 @@ void UBCFilmComponent::Choose(ABCPlayerState* Player, FName Item, FName Option)
 		}
 		const FBCFilmRoll Copy = *Roll;
 		const FBCFilmFrame& Frame = Copy.Frames[Number % 10];
-		TArray<FName> Names;
-		Tell(Copy, Number % 10, Desk.Paper, bSell ? EBCWordChannel::Seen : EBCWordChannel::Mail, NameOf(this, Player->CastId), true, Names);
-		Write(TEXT("sent"), Copy, Number % 10, Names, NAME_None, Desk, 0);
+		TArray<FName> Named;
+		Tell(Copy, Number % 10, Desk.Paper, bSell ? EBCWordChannel::Seen : EBCWordChannel::Mail, NameOf(this, Player->CastId), true, Named);
+		Write(TEXT("sent"), Copy, Number % 10, Named, NAME_None, Desk, 0);
 		const float Fame = Story ? Story->GetFame() : 0.f;
 		const int32 Cents = bSell ? 200 + FMath::RoundToInt32(Fame * 14.f * Copy.Quality(Number % 10) / 100.f) : -3;
 		Player->AddMoney(Cents);

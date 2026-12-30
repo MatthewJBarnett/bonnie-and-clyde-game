@@ -300,14 +300,14 @@ namespace BCLook
 
 	void SaveSheet(const FRun& Run)
 	{
-		const int32 Rows = FMath::DivideAndRoundUp(Run.Shots.Num(), Columns);
-		if (Rows == 0)
+		const int32 NumRows = FMath::DivideAndRoundUp(Run.Shots.Num(), Columns);
+		if (NumRows == 0)
 		{
 			return;
 		}
 		constexpr int32 Gap = 8;
 		const int32 Width = Columns * (ThumbWidth + Gap) + Gap;
-		const int32 Height = Rows * (ThumbHeight + CaptionHeight + Gap) + Gap;
+		const int32 Height = NumRows * (ThumbHeight + CaptionHeight + Gap) + Gap;
 		TArray<FColor> Sheet;
 		Sheet.Init(FColor(22, 21, 19, 255), Width * Height);
 		for (int32 Index = 0; Index < Run.Shots.Num(); ++Index)

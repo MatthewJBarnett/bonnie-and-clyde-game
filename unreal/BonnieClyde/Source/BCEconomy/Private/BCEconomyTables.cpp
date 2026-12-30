@@ -393,6 +393,12 @@ namespace BCEconomyTables
 	const FBCItemDef* FindItem(const UObject* WorldContext, FName Id)
 	{
 		const FBCItemDef* Written = FBCEconomyContent::Get(WorldContext).Items.Find(Id);
+		if (!Written && Id.GetNumber() != NAME_NO_NUMBER_INTERNAL)
+		{
+			// Things that are told apart by a number, such as photo_print_123 (BCFilmInterface.h), share one row.
+			const FBCItemDef* Kind = FBCEconomyContent::Get(WorldContext).Items.Find(FName(Id, NAME_NO_NUMBER_INTERNAL));
+			Written = Kind && Kind->Tags.Contains(FName(TEXT("numbered"))) ? Kind : nullptr;
+		}
 		return Written ? Written : AllItems().Find(Id);
 	}
 

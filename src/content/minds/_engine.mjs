@@ -209,7 +209,7 @@ export class Minds{
  // The mission people of a town are needed as they are. When their last mission is over, their life is their own.
  setNeeded(id,on){const m=this.byId[id];if(!m||!!m.needed===on)return;m.needed=on?1:0;if(!on&&m.bound){m.bound=0;m.rest=0;m.since=this.now;m.plan=[]}}
  away(){let n=0;for(const m of this.minds)if(m.resident&&(m.st===JAIL||m.st===GONE))n++;return n}
- comeBack(m){m.st=FREE;m.back=0;m.at=-1;m.go=0;m.day=fl(this.now/24);m.cash=fl(Math.max(0,m.cash)*.4)+200;m.heat=0;m.named=0;m.urges=[];this.take(m,'content');m.rest=this.now+24*14;m.until=this.now+1;this.tell(m,'came_back')}
+ comeBack(m){m.st=FREE;m.back=0;m.at=-1;m.go=0;m.lead="";m.px=m.x;m.pz=m.z;m.arrive=this.now;m.day=fl(this.now/24);m.cash=fl(Math.max(0,m.cash)*.4)+200;m.heat=0;m.named=0;m.urges=[];this.take(m,'content');m.rest=this.now+24*14;m.until=this.now+1;this.tell(m,'came_back')}
  // Why somebody did it, or went: what those who know them would say. Out of what has happened to them, nothing is made up.
  reason(m){const last=ks=>m.log.filter(e=>ks.includes(e.id)).pop();if(m.st===GONE){const e=last(['widowed','friend_dead','jilted','robbed_self','beaten_up','hurt']);return e?{why:['widowed','friend_dead'].includes(e.id)?'grief':e.id==='jilted'?'love':'fright',who:e.a}:{why:'dream',who:''}}
   const c=last(['first_crime']);if(!c)return{why:m.side==='crook'?'greed':'mistake',who:''};const p=m.log.find(e=>e.id==='partner'&&Math.abs(e.h-c.h)<2);return p?{why:'crew',who:p.a}:{why:+c.x<200?'poor':'greed',who:''}}

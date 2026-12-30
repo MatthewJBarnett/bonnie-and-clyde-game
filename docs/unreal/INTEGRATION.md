@@ -230,7 +230,7 @@ Works without all of this; each item removes a seam. Header: `Interfaces/BCMindI
 
 ## Surfaces and signs, 10:50 UTC
 - 101 surfaces at 4096 and 30 decals are made (`assets-src/materials/build.py 4096 all`, render job 5). Weak: bark, pine most; large stains repeat over big areas.
-- [ ] Signs: `world_buildings_design.py` and `world_buildings_pieces.py` read `building_names.json` and `signs.json` (last step of the brands team).
+- [x] Signs: `world_buildings_design.py` and `world_buildings_pieces.py` read `building_names.json` and `signs.json`. See Brands below.
 - [ ] Posters and labels are lettered with downloaded open fonts (`assets-src/brands/print_fonts`), against the rule that everything is made by us. Matthew has been asked. They are not on `main`.
 
 ## Ripples, second round: less money about, and nobody twice
@@ -253,3 +253,18 @@ How to build the map: `docs/unreal/build-the-world.md`.
 ## Nature, 11:36 UTC
 - 122 models (26 trees, plants, rocks, logs) are made: render job 4 plus the other scripts of `assets-src/nature`. Weak: leaves angular within 2 m, thin pine and cypress crowns, yellow flowers render apricot, three old trees over 600,000 triangles.
 - [ ] Seasonal and fallen variants.
+
+## Brands on the map, 11:50 UTC (`docs/unreal/brands.md`)
+The map works without any of this: every changing sign then shows its first text for ever, or nothing when it begins empty.
+**Integrator**
+- [ ] **Changing signs, new `UBCSignSubsystem` in BCLife** (world subsystem, every machine with a screen, no replication: calendar and public facts are the same everywhere). Read `changing` and `months` from `Content/Data/brand_placements.json`. In the map each sign is one `UInstancedStaticMeshComponent` with one instance, tagged `BCSign.<id>`, on an `ABCBuildingPart` tagged `BCGenerated:brands`; the calendar leaves of a cell are one component tagged `BCSign.month`. When a cell loads (or in `ABCBuildingPart::BeginPlay`), at the turn of each game day and on `BC.Event.Life.News`, find the state that holds and call: `SetMaterial(0, MI_Signs_<page>)`, `SetCustomData(0, {0, u0, v0, u1, v1}, true)`, `UpdateInstanceTransform` when `w h` differ (scale = d, w, h in metres), `SetVisibility(false)` for a state without `a`. Load materials with `TSoftObjectPtr`, path `/Game/Generated/World/Buildings/Materials/MI_Signs_<page>`.
+- [ ] Conditions: `deed` with `at` and `count` needs a public counter by deed and place in `UBCLifeStateComponent` (robbery, bank_robbery, vault_blown, arson, escape), kept in the save and for late joiners. Count a deed when the town knows of it, as the papers do. If somebody died in the fire of a shop, leave `react_fire_<place>` empty: no joke there.
+- [ ] Cooking: add `/Game/Generated/World/Buildings/Materials` to `DirectoriesToAlwaysCook`; states that do not show at the start are named only by text.
+- [ ] `build_all.py`: `brands` before `world` in `ORDER` (it works without: pages are made when first asked, and it runs last). `bc/world.py` finds `brands.populate` by itself in the stages `all` and `grapevine`.
+- [ ] Neon: components tagged `BCNeon.Fails` (letters that go out: PAIN PURDY) and `BCNeon.Blinks` (borders) in the group `neon`. `ABCBuildingPart` lights them with the bars; a flicker of 0.1 s now and then for the first and 1 Hz for the second is missing.
+- [ ] BCUI newspaper page: two to four pictures of `press[paper].ads` by the number of the day, the strip on daily papers, `notice` when it has a state that holds.
+- [ ] BCVehicles: a mesh decal `door:*` on both doors of vans and trucks, by region (`fleet.doors`); trains: name on the cab (`fleet.trains`), brands on boxcars.
+- [ ] Performance to measure: 178 pages of up to 4096 (22 MB each at full size, streamed), 4900 components, 31,000 flat boxes, 8600 pieces of neon glass. If memory is short, `max_size=2048` in `brands.material` for `print` pages.
+**Look at once it runs**
+- [ ] Readable, not mirrored, on all four sides of a house, on roofs (pitch 56) and flat on tables (pitch 90). The flat ones may lie upside down for the customer: the shader takes the box's own +X as up.
+- [ ] Boat names, letter boxes, crate ends and truck doors are placed by the sizes in `YARD`; models that arrive later may need a few centimetres.

@@ -21,6 +21,8 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEnvironmentInterface.h"
+#include "Interfaces/BCFilmInterface.h"
+#include "Interfaces/BCHearingInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCWordInterface.h"
@@ -1040,6 +1042,47 @@ void UBCEconomySubsystem::TickRaid()
 	SearchHideout(Name);
 }
 
+void UBCEconomySubsystem::TakePictures(IBCFilmInterface& Film, const FBCPlace& Place, FBCStash* Stash) const
+{
+	// What hangs on the wall hangs in plain sight. What lies under the boards is found unless the floor is a false one.
+	TArray<FName> Found;
+	Film.SearchWalls(Place.Id, Found);
+	for (int32 Index = Stash ? Stash->Items.Num() - 1 : -1; Index >= 0; --Index)
+	{
+		if (BCFilm::NumberOf(Stash->Items[Index].Item) != INDEX_NONE && Film.IsFilm(Stash->Items[Index].Item))
+		{
+			Found.AddUnique(Stash->Items[Index].Item);
+			Stash->Items.RemoveAt(Index);
+		}
+	}
+	UBCInteractionServiceBase* Things = GetThings();
+	const FBCPlace* Station = nullptr;
+	for (const FBCPlace& Other : Things->GetPlaces())
+	{
+		if (Other.Use == TEXT("police") && (!Station || FVector::DistSquared2D(Other.Transform.GetLocation(), Place.Transform.GetLocation()) < FVector::DistSquared2D(Station->Transform.GetLocation(), Place.Transform.GetLocation())))
+		{
+			Station = &Other;
+		}
+	}
+	if (Found.IsEmpty() || !Station)
+	{
+		return;
+	}
+	// They lie in a sack at the station until somebody has developed them. Until then they can be stolen back.
+	const FVector Shelf = Station->Transform.GetLocation() + FVector(0.0, 0.0, 60.0);
+	FBCBagContents Sack;
+	Sack.Source = Station->Id;
+	Sack.Weight = 1.f;
+	for (const FName Item : Found)
+	{
+		FBCItemStack& Stack = Sack.Items.AddDefaulted_GetRef();
+		Stack.Item = Item;
+		Stack.Count = 1;
+		Film.Seized(Item, Shelf, Place.LocationId);
+	}
+	Things->SpawnBag(Sack, Shelf, nullptr);
+}
+
 void UBCEconomySubsystem::SearchHideout(FName Name)
 {
 	const FBCSafehouse* House = GetState()->FindSafehouse(Name);
@@ -1072,6 +1115,10 @@ void UBCEconomySubsystem::SearchHideout(FName Name)
 				GetState()->MarkSafehouses();
 			}
 		}
+	}
+	if (IBCFilmInterface* Film = IBCFilmInterface::Get(this))
+	{
+		TakePictures(*Film, *Place, (House->Upgrades & BCHideoutBits::Floor) ? nullptr : Stash);
 	}
 	FString Text = FString::Printf(TEXT("The law has searched %s"), *Place->Name);
 	if (Cents == 0 && Guns == 0 && Cars == 0)
@@ -1330,6 +1377,18 @@ bool UBCEconomySubsystem::UseItem(UBCWalletComponent& Wallet, FName Item, FStrin
 		return false;
 	}
 	const FBCItemEffect& Effect = Def->Effect;
+	IBCFilmInterface* Film = IBCFilmInterface::Get(this);
+	if (Film && Film->IsFilm(Item))
+	{
+		return Film->UseItem(Wallet.GetPlayer(), Item, OutText);
+	}
+	if (Effect.Tool == TEXT("ears"))
+	{
+		// The same two plugs, in and out, for as long as they last.
+		IBCHearingInterface* Hearing = IBCHearingInterface::Get(this);
+		OutText = Hearing && Hearing->ToggleCotton(Wallet.GetPlayer()) ? TEXT("The street steps back a little") : TEXT("Everything is loud again");
+		return Hearing != nullptr;
+	}
 	if (Effect.Heal > 0.f)
 	{
 		if (Combatant->GetHealth() >= Combatant->GetMaxHealth() - 0.5f)

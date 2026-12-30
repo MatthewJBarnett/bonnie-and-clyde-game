@@ -68,7 +68,7 @@ def material(page):
         wear = 0.12 if painted else 0.05 if page.startswith(('bb_', 'films', 'elections', 'bills', 'handbills', 'windowcards', 'labels', 'calendars', 'pictures', 'cards', 'money', 'matchbooks', 'ads', 'comics')) else 0.2
         out = mat.sign_page(page, have, painted=painted, wear=wear, texels=max(1024, have.blueprint_get_size_x()))
     else:
-        unreal.log_warning('brands: no picture %s; render jobs 10 and 12 of docs/RENDER_JOBS.md make it' % file)
+        unreal.log_warning('brands: no picture %s; render jobs 10 and 11 of docs/RENDER_JOBS.md make it' % file)
     _made[page] = out
     return out
 

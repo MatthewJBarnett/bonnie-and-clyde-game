@@ -141,7 +141,7 @@ private:
 	void FacesOf(const FBCFilmRoll& Roll, int32 Only, TArray<FName>& Out, int32& OutBest) const;
 	/** Files the pictures at a node of the word. bSigned: whoever sent them wrote down who they are. Returns the note, or 0 when nobody is on them. */
 	int32 Tell(const FBCFilmRoll& Roll, int32 Only, FName Node, EBCWordChannel Channel, const FString& Who, bool bSigned, TArray<FName>& OutNames);
-	void Write(const TCHAR* Event, const FBCFilmRoll& Roll, int32 Only, const TArray<FName>& Names, FName Found, const FDesk& Desk, int32 AfterNote);
+	void Write(const TCHAR* Event, const FBCFilmRoll& Roll, int32 Only, const TArray<FName>& Named, FName Found, const FDesk& Desk, int32 AfterNote);
 	void TickEvidence(float Now);
 	void TickNews(float Now);
 	void TickPlaced(float Now);

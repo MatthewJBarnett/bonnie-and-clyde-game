@@ -52,6 +52,7 @@ protected:
 	virtual bool Setup() override;
 	virtual void HandleAct(int32 Seat, const FBCMinigameAct& Act) override;
 	virtual void OnLeft(int32 Seat) override;
+	virtual void OnEnded() override { OnLeft(0); }
 	virtual void CosmeticTick(float DeltaSeconds) override;
 	virtual void MarkState() override;
 	virtual FName GetClip(int32 Seat) const override { return TEXT("write"); }

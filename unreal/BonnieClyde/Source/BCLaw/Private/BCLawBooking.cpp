@@ -15,6 +15,7 @@
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCFilmInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
@@ -35,13 +36,15 @@ namespace BCLawDesk
 	/** What a policeman keeps when he finds it in a pocket. From the word "legal" in items.json. */
 	bool IsContraband(UBCDataSubsystem* Data, FName Item)
 	{
+		// photo_print_123 has the row of photo_print.
+		const FName Row = BCFilm::BaseOf(Item);
 		if (Data)
 		{
 			for (const TSharedPtr<FJsonValue>& Value : Data->GetBucket(TEXT("items")))
 			{
 				const TSharedPtr<FJsonObject> Entry = Value.IsValid() ? Value->AsObject() : nullptr;
 				FString Text;
-				if (Entry.IsValid() && Entry->TryGetStringField(TEXT("id"), Text) && FName(*Text) == Item)
+				if (Entry.IsValid() && Entry->TryGetStringField(TEXT("id"), Text) && (FName(*Text) == Item || FName(*Text) == Row))
 				{
 					Text.Reset();
 					Entry->TryGetStringField(TEXT("legal"), Text);
@@ -162,6 +165,11 @@ void FBCLawCustody::Search(FBCOutlaw& Outlaw)
 			if (BCLawDesk::IsContraband(Data, Stack.Item) && Economy->TakeItem(Player, Stack.Item, Stack.Count))
 			{
 				Evidence.Items.Add(Stack);
+				if (IBCFilmInterface* Film = IBCFilmInterface::Get(Law.GetWorld()))
+				{
+					// Pictures say more than a prisoner. They lie in the sack until somebody has looked at them.
+					Film->Seized(Stack.Item, Shelf, NAME_None);
+				}
 			}
 		}
 	}

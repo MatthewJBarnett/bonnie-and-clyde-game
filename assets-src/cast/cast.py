@@ -35,7 +35,7 @@ def head(p, K, final=False):
     zc = A([p.co[f, 2].mean() for f in F]); xc = A([np.abs(p.co[f, 0]).max() for f in F]); hd = np.where((zc > p.B_['neck'][1][2] - .034) & (xc < .092 * k))[0]; p.head_faces = set(hd.tolist()); sel = [F[i] for i in hd]; ts = [TF[i] for i in hd]; uvs = None
     if final: import finish; ts, uvs = finish.even_uv(p, sel, ts)
     root, tip = K['hair']; m = fig.skin('skin_head', K['tone'], beard=K['beard'], sun=K.get('sun', .35), lips=K.get('lips'), hairc=tuple(A(root) * 1.5)); o = [fig.piece('head', p, sel, ts, m, 1 if final else 2, fig.MORPHS, dict(mA=A_, mB=B_), uvs)]; o += fig.eyes(p, K['eyes'])
-    surf = fig.Surface(p, sel); thick, high = K['brow']; bm = kit.material('hair_brow', tuple(A(root) * .75 + A(tip) * .35), .6); o.append(fig.lashes(p, kit.material('hair_lash', (.012, .008, .006), .5), .92 * K.get('lash', 1)))
+    surf = fig.Surface(p, sel); thick, high = K['brow']; o += fig.mouth(p); bm = fig.plain('hair_brow', tuple(A(root) * .75 + A(tip) * .35), .6); o.append(fig.lashes(p, fig.plain('hair_lash', (.012, .008, .006), .5), .92 * K.get('lash', 1)))
     line = [(.0130, .0142, .0021), (.021, .0168, .0030), (.031, .0194, .0027), (.041, .0204, .0019), (.0515, .0172, .0008)]; o.append(fig.brows(p, surf, bm, dict(line=[(x * k, z * high * k, h * thick * k) for x, z, h in line], dens=int(430 * (.45 + .55 * thick)), long=.0085 * min(1, .6 + .4 * thick))))
     if K.get('moustache'): o.append(fig.moustache(p, surf, bm))
     cut = Cut(p, K['cut']); hs = surf
@@ -98,7 +98,7 @@ if __name__ == '__main__':
     for who in ids:
         s = kit.reset(); fig.kit = kit; p, parts, hat = make(who, mode == 'final'); print(who, 'tris', kit.tris(parts + ([hat] if hat else [])))
         if mode == 'final':
-            import finish; by = {o.name: o for o in parts}; by['_with_head'] = [by.pop(n) for n in list(by) if n.startswith(('eye', 'lashes', 'hair_brows'))]; finish.export(who, p, by, {hat.name: hat} if hat else {}, float(env('TEX', 1))); continue
+            import finish; by = {o.name: o for o in parts}; by['_with_head'] = [by.pop(n) for n in list(by) if n.startswith(('eye', 'lashes', 'hair_brows', 'mouth'))]; finish.export(who, p, by, {hat.name: hat} if hat else {}, float(env('TEX', 1))); continue
         studio.setup(s)
         for o in parts:
             for q in (o.data.shape_keys.key_blocks if o.data.shape_keys else []): q.value = float(q.name in env('MORPH', '').split(','))

@@ -10,7 +10,7 @@ MORPHS = {  # the nine shapes BCFaceComponent uses
  'blink': {X + 'eye-left-closure': 1, X + 'eye-right-closure': 1}, 'smile': {X + 'mouth-corner-puller': .85, X + 'mouth-elevation': .12, X + 'eye-left-slit': .25, X + 'eye-right-slit': .25},
  'frown': {X + 'mouth-depression': .8, X + 'eyebrows-left-inner-up': .25, X + 'eyebrows-right-inner-up': .25}, 'brow_up': {X + 'eyebrows-left-up': .9, X + 'eyebrows-right-up': .9},
  'brow_down': {X + 'eyebrows-left-down': 1, X + 'eyebrows-right-down': 1, X + 'nose-compression': .3}, 'eyes_wide': {X + 'eye-left-opened-up': .9, X + 'eye-right-opened-up': .9},
- 'jaw_open': {X + 'mouth-open': 1}, 'lips_round': {X + 'mouth-pursing': .7, X + 'mouth-protusion': .4}, 'lips_wide': {X + 'mouth-retraction': .8, X + 'mouth-part-later': .4}}
+ 'jaw_open': {X + 'mouth-open': .72}, 'lips_round': {X + 'mouth-pursing': .7, X + 'mouth-protusion': .4}, 'lips_wide': {X + 'mouth-retraction': .8, X + 'mouth-part-later': .4}}
 
 def linear_delta(p, names):
     d = sum(base.target(n) * w for n, w in names.items()) * p.k; return np.stack([d[:, 0], -d[:, 2], d[:, 1]], 1)
@@ -164,6 +164,20 @@ def image(name, arr, srgb=True):
     if srgb: c = np.clip(a[..., :3], 0, 1); a[..., :3] = np.where(c <= .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055)
     else: im.colorspace_settings.name = 'Non-Color'
     im.pixels.foreach_set(a.ravel()); im.pack(); return im
+
+def plain(name, c, rough=.55, **k):
+    """one colour, but as a small picture: the game's materials are fed by pictures"""
+    if bpy.data.materials.get(name): return bpy.data.materials[name]
+    s = NT(name); rng = np.random.default_rng(3); a = np.ones((16, 16, 4)); a[..., :3] = np.array(c) * rng.uniform(.80, 1.2, (16, 16, 1)); t = s.t.nodes.new('ShaderNodeTexImage'); t.image = image(name + '_color', a); s.put(Base_Color=t.outputs[0], Roughness=rough, **k); return s.m
+
+def mouth(p):
+    """teeth, gums and tongue. The lower ones hang on the jaw and follow the open mouth"""
+    out = []; gum = np.array([.42, .115, .105])
+    for g, bone, name in (('helper-upper-teeth', 'head', 'teeth'), ('helper-lower-teeth', 'jaw', 'teeth'), ('helper-tongue', 'jaw', 'tongue')):
+        F, TF = p.G[g]; ids = np.unique([i for f in F for i in f]); mp = {int(a): i for i, a in enumerate(ids)}; c = p.co[ids]; o = kit.mesh('mouth_' + g[7:], c.tolist(), [[mp[i] for i in f] for f in F]); me = o.data; me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.array([p.T[i] for f in TF for i in f], 'f4').ravel()); set_attr(me, 'rest', c); d = linear_delta(p, MORPHS['jaw_open']); d = np.tile(d[np.unique(np.array(p.G['helper-lower-teeth'][0]))].mean(0) * .92, (len(ids), 1)) if name == 'tongue' else d[ids]; rest = c  # the tongue goes down with the jaw
+        c0, r0 = ((.60, .52, .39), .16) if name == 'teeth' else (tuple(gum), .28)
+        o.data.materials.append(plain(name, c0, r0)); add_weights(o, {bone: np.ones(len(ids))}); keys(o, rest, {'jaw_open': rest + d}); me.shade_smooth(); out.append(o)
+    return out
 
 def eyes(p, col='brown', look=(0, 0)):
     out = []; n = 40; R = .0139; IR = .0060; m = NT('eye_ball'); m.put(Base_Color=m.n('TexImage', 0, dict(image=image('eye_' + col, eyeball_tex(col)))), Roughness=.10, Specular_IOR_Level=.5, Subsurface_Weight=.15, Subsurface_Radius=(.6, .3, .2), Subsurface_Scale=.002)

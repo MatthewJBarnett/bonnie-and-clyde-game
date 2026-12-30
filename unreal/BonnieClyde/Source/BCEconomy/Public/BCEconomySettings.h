@@ -29,7 +29,7 @@ public:
 	UPROPERTY(config, EditAnywhere, Category = "Safehouses") float SleepSeconds = 6.f;
 	/** The doctor who picks you up: this share of the money, up to a limit in cents. */
 	UPROPERTY(config, EditAnywhere, Category = "Safehouses") float DoctorShare = 0.1f;
-	UPROPERTY(config, EditAnywhere, Category = "Safehouses") int32 DoctorMost = 5000;
+	UPROPERTY(config, EditAnywhere, Category = "Safehouses") int32 DoctorMost = 4000;
 
 	static const UBCEconomySettings& Get() { return *GetDefault<UBCEconomySettings>(); }
 };

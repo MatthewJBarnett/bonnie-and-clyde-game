@@ -9,7 +9,6 @@
 #include "Engine/SkeletalMesh.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
-#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "InputAction.h"
@@ -18,9 +17,86 @@
 #include "InputModifiers.h"
 #include "UObject/ConstructorHelpers.h"
 
-ABCSandboxCharacter::ABCSandboxCharacter()
+namespace
+{
+	/** One step of the player's movement, kept until the host confirms it. */
+	class FSavedStep : public FSavedMove_Character
+	{
+		using Super = FSavedMove_Character;
+
+	public:
+		virtual void Clear() override
+		{
+			Super::Clear();
+			bRunning = false;
+		}
+
+		virtual uint8 GetCompressedFlags() const override
+		{
+			return Super::GetCompressedFlags() | (bRunning ? FLAG_Custom_0 : 0);
+		}
+
+		virtual bool CanCombineWith(const FSavedMovePtr& NewMove, ACharacter* Character, float MaxDelta) const override
+		{
+			return bRunning == static_cast<const FSavedStep*>(NewMove.Get())->bRunning && Super::CanCombineWith(NewMove, Character, MaxDelta);
+		}
+
+		virtual void SetMoveFor(ACharacter* Character, float DeltaTime, const FVector& NewAcceleration, FNetworkPredictionData_Client_Character& ClientData) override
+		{
+			Super::SetMoveFor(Character, DeltaTime, NewAcceleration, ClientData);
+			bRunning = CastChecked<UBCSandboxMovement>(Character->GetCharacterMovement())->bWantsToRun;
+		}
+
+	private:
+		bool bRunning = false;
+	};
+
+	class FSandboxPrediction : public FNetworkPredictionData_Client_Character
+	{
+	public:
+		using FNetworkPredictionData_Client_Character::FNetworkPredictionData_Client_Character;
+
+		virtual FSavedMovePtr AllocateNewMove() override
+		{
+			return MakeShared<FSavedStep>();
+		}
+	};
+}
+
+float UBCSandboxMovement::GetMaxSpeed() const
+{
+	return bWantsToRun && (MovementMode == MOVE_Walking || MovementMode == MOVE_NavWalking || MovementMode == MOVE_Falling) ? ABCSandboxCharacter::RunSpeed : Super::GetMaxSpeed();
+}
+
+void UBCSandboxMovement::UpdateFromCompressedFlags(uint8 Flags)
+{
+	Super::UpdateFromCompressedFlags(Flags);
+	bWantsToRun = (Flags & FSavedMove_Character::FLAG_Custom_0) != 0;
+}
+
+FNetworkPredictionData_Client* UBCSandboxMovement::GetPredictionData_Client() const
+{
+	if (!ClientPredictionData)
+	{
+		const_cast<UBCSandboxMovement*>(this)->ClientPredictionData = new FSandboxPrediction(*this);
+	}
+	return ClientPredictionData;
+}
+
+void UBCSandboxMovement::OnClientCorrectionReceived(FNetworkPredictionData_Client_Character& ClientData, float TimeStamp, FVector NewLocation, FVector NewVelocity,
+	FMovementBaseInterfaceData* NewMovementBaseInterfaceData, FName NewBaseBoneName, bool bHasBase, bool bBaseRelativePosition, uint8 ServerMovementMode, FVector ServerGravityDirection)
+{
+	++Corrections;
+	Super::OnClientCorrectionReceived(ClientData, TimeStamp, NewLocation, NewVelocity, NewMovementBaseInterfaceData, NewBaseBoneName, bHasBase, bBaseRelativePosition, ServerMovementMode, ServerGravityDirection);
+}
+
+ABCSandboxCharacter::ABCSandboxCharacter(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UBCSandboxMovement>(ACharacter::CharacterMovementComponentName))
 {
 	GetCapsuleComponent()->InitCapsuleSize(35.f, 96.f);
+	// Someone walking behind a player must not push that player's camera forward.
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+	GetMesh()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationYaw = false;
@@ -181,7 +257,7 @@ void ABCSandboxCharacter::LookStick(const FInputActionValue& Value)
 
 void ABCSandboxCharacter::SetRunning(bool bRunning)
 {
-	GetCharacterMovement()->MaxWalkSpeed = bRunning ? RunSpeed : WalkSpeed;
+	GetSandboxMovement()->bWantsToRun = bRunning;
 }
 
 ABCSandboxGameMode::ABCSandboxGameMode()

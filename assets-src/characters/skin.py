@@ -31,23 +31,23 @@ def paint(H, look, size=2048):
     # ---- pigments
     mel = TONE[L['tone']] if isinstance(L['tone'], str) else L['tone']; dk = min(1, mel / 2.2)
     m = mel * (1 + .07 * n1 + .05 * n2 + .03 * n3) + L['sun'] * .30 * (fore * .6 + nose * .7 + cheek * .5 + .35 * ss(-12, -15, z)) + dk * .28 * (eyea * .8 + .35 * ss(-6, -9, z) * fr + .3 * fore) + .06 * under * (1 + 2 * L['bags'])
-    h = L['hem'] * (.42 + .07 * n1 + .10 * n2 + .05 * n3 + .42 * cheek * (.8 + .5 * n2) + .50 * nose + .55 * nw + .22 * chin + .65 * G['ear'] * .7 + .42 * lid + .16 * eyea + .20 * L['sun'] * ss(-11.5, -14, z) * (y > 0) - .10 * fore) * (1 - .45 * dk)
-    h += (1.35 + .15 * n2) * lips * (1 - .35 * dk) + .5 * dk * 0; m += lips * dk * .10
+    h = L['hem'] * (.42 + .07 * n1 + .10 * n2 + .05 * n3 + .30 * cheek * np.clip(.7 + .9 * n2 + .6 * n1, 0, 2) + .36 * nose + .42 * nw + .22 * chin + .65 * G['ear'] * .7 + .42 * lid + .16 * eyea + .20 * L['sun'] * ss(-11.5, -14, z) * (y > 0) - .10 * fore) * (1 - .45 * dk)
+    h += (.80 + .15 * n2) * lips * (1 - .35 * dk) + .5 * dk * 0; m += lips * (.10 + dk * .10)
     # broken veins on weathered cheeks and noses
     if ag > .35: v1, v2, _ = worley(Q * 3.1 + .5 * fbm(Q * 3, 2, s + 31)[..., None], s + 30); h += (ag - .3) * .9 * ss(.05, .0, v2 - v1) * np.maximum(cheek, nose) * (1 - dk)
     fk1, fk2, fid = worley(Q * 2.7 + .25 * n2[..., None], s + 11); f = L['freckle']; m += f * 1.1 * ss(.30, .12, fk1 / (.35 + .8 * fid)) * (fid > .35) * np.clip(cheek * 1.1 + nose + .5 * fore + .25, 0, 1)
     if ag > .5: g1, g2, gid = worley(Q * .9 + .4 * n2[..., None], s + 12); m += (ag - .5) * .9 * ss(.36, .2, g1 / (.4 + gid)) * (gid > .66) * ss(-9, 0, z)
     mo1, _, mid = worley(Q * .42, s + 13); mole = ss(.065, .045, mo1) * (mid > 1 - .32 * L['moles']) * fr; m += mole * 1.6
     # base = scattering white with a little yellow, then absorption
-    C = A(.80, .66, .56) * np.exp(-m[..., None] * A(.62, .98, 1.30) * .82 - h[..., None] * A(.10, .70, .56) * .92)
+    C = A(.74, .60, .49) * np.exp(-m[..., None] * A(.62, .98, 1.30) * .82 - h[..., None] * A(.10, .70, .56) * .92)
     C *= (1 - .10 * under * (1 + L['bags']))[..., None] * mix(np.ones(3), A(.95, .97, 1.03), (.5 * under * (1 - dk))[..., None])
     # ---- hair in the skin
     hc = A(L['hair']); th = np.arctan2(x, y); by, bh = brow_line(x, H); hz = hairline(th) + .12 * n2 + H.get('recede', 0) * ga(th - .5, .35); scalp = ss(-.35, .5, z - hz) * (1 - G['ear']) * (1 - ss(.9, 1.0, 0 * x))
     st = noise3(np.stack([X * 9 - z * 5, z * 3 + x * 2, y * 3], -1), 41) * .5 + noise3(np.stack([X * 22, z * 6 + x * 5, y * 4], -1), 42) * .5; brow = ss(1.25, .3, np.abs(z - by) / np.maximum(bh, .03) + .35 * st) * (x > .7) * (x < 5.2) * fr * L['brow']
     bl_ = np.interp(x, [0, .9, 1.6, 2.9, 3.5, 4.4, 5.4, 6.2, 6.7], [-5.45, -5.5, -5.75, -6.7, -6.6, -5.4, -4.0, -2.4, -1.5]); beard = ss(.25, -.45, z - bl_ + .35 * n2) * ss(-14.6, -12.8, z) * ss(-.2, .9, y) * (1 - lips) * (1 - .6 * ga(np.hypot(x - 1.5, z + 8.6), .55)) * L['beard'] * (1 - G['ear']); beard *= (lp < 3)
     dots = ss(.33, .14, d1 / (1 + .3 * fine)); d3, _, _ = worley(Q * 15., s + 21); dots2 = ss(.34, .16, d3)
-    C = C * (1 - (beard * (.20 + .30 * L['stubble']))[..., None] * (1 - A(.72, .82, .92) * .75 * (1 - .5 * dk))) ; sd = (beard * L['stubble'] * np.maximum(dots, dots2))[..., None] * .75; hcg = mix(hc, A(.45, .44, .42), L['grey']); C = mix(C, hcg * 1.2, sd)
-    C = mix(C, hcg * 1.1, (brow * .62)[..., None]); C = mix(C, C * .55 + hcg * .4, (scalp * (.45 + .4 * dots2) * L.get('scalp', 1))[..., None])
+    C = C * (1 - (beard * (.32 + .38 * L['stubble']))[..., None] * (1 - A(.66, .76, .86) * .62 * (1 - .5 * dk))) ; sd = (beard * L['stubble'] * np.maximum(dots, dots2))[..., None] * .75; hcg = mix(hc, A(.45, .44, .42), L['grey']); C = mix(C, hcg * 1.2, sd)
+    C = mix(C, hcg * 1.1, (brow * .42)[..., None]); C = mix(C, C * .55 + hcg * .4, (scalp * (.45 + .4 * dots2) * L.get('scalp', 1))[..., None])
     lash = ga((G['eye'] - 7.0) / .5, 1) * (G['eye'] > 0); C = mix(C, hc * .5 + .01, (lash * (.45 + .25 * fe))[..., None])
     C = mix(C, A(.42, .13, .11) * (1 - .35 * dk), (ss(7.4, 8.2, G['eye']))[..., None]) # inside of the lids
     if L['lipstick']: C = mix(C, A(L['lipcol']) * (1 + .15 * n2[..., None]), (lips * (1 - wet * .6) * L['lipstick'])[..., None])
@@ -55,7 +55,7 @@ def paint(H, look, size=2048):
     C = mix(C, A(.20, .045, .04), (inner * 1.)[..., None]); C *= 1 - .92 * ss(.25, .75, G['nos'])[..., None]; cav = G['ear'] * ss(.0, -.9, x - 6.9); C *= (1 - .5 * cav)[..., None]
     if L['dirt']: dm = np.clip(ss(-.1, .5, fbm(Q * .8, 4, s + 51)) * .8 + .3 * ss(.3, .7, d2 - d1), 0, 1) * L['dirt'] * (1 - .5 * lid); C = mix(C, A(.12, .085, .055), (dm * .55)[..., None])
     # ---- relief in cm
-    por = np.clip(.35 + 1.0 * nose + .8 * nw + .55 * cheek + .25 * chin + .15 * fore, 0, 1.6) * (1 - lips) * (1 - .7 * lid); hgt = -.0060 * por * ss(.36, .05, d1) - .0018 * ss(.10, .0, e2 - e1) * (1 - lips) + .0018 * n3 * (.5 + por) + .0012 * fine + .004 * n2 * ag
+    por = np.clip(.35 + 1.0 * nose + .8 * nw + .55 * cheek + .25 * chin + .15 * fore, 0, 1.6) * (1 - lips) * (1 - .7 * lid); hgt = -.0085 * por * ss(.36, .05, d1) - .0018 * ss(.10, .0, e2 - e1) * (1 - lips) + .0018 * n3 * (.5 + por) + .0012 * fine + .004 * n2 * ag
     hgt += lips * (1 - wet) * (-.0085 * np.abs(noise3(np.stack([X * 9 + .5 * noise3(Q * 3, 7), z * .9, y * .6], -1), 61)) ** .6 + .002 * n3)
     def crease(d, w, dep): return -dep * ga(d, w) + dep * .45 * ga(np.abs(d) - w * 2.1, w * 1.2)
     wob = .16 * noise3(np.stack([X * .55, z * .3, 0 * X], -1) + s, 71) + .05 * noise3(Q * 2, 72); a1 = ss(.12, .9, ag)
@@ -67,6 +67,7 @@ def paint(H, look, size=2048):
     if ag > .4: c1, c2, _ = worley(Q * A(2.2, 2.2, 3.4) + .5 * n2[..., None], s + 81); hgt -= (ag - .4) * .018 * ss(.10, .0, c2 - c1) * (1 - lips) * (1 - .6 * nose)
     hgt += .012 * mole + .006 * beard * L['stubble'] * dots; hgt += brow * .004 * st
     cm = float(np.ravel(G['cm'])[0]) / size * np.where((z > 5.5) | (y < 0), 1.6, 1.0); hgt = np.where(cov, hgt, 0); nr = height_normal(hgt, cm, cov)
+    C *= (1 - .10 * por * ss(.30, .08, d1) + .05 * n3 + .04 * fine)[..., None]
     # hollows of creases are redder and darker
     cr = np.clip(-hgt / .03, 0, 1); C = C * (1 - cr[..., None] * A(.16, .30, .30) * (1 - .6 * dk))
     ro = .50 - .10 * nose - .06 * fore - .04 * chin + .05 * cheek + .06 * n2 * .6 + .05 * n3 * .5 + .05 * ss(.3, .1, d1) - .16 * lips * (1 + L['lipstick'] * .3) - .12 * wet + .10 * scalp * .5 + .10 * L['powder'] * (1 - lips) + .03 * ag + .10 * L['dirt'] * .5; ro = np.where(inner, .25, ro); ro = mix(ro, .22, ss(7.4, 8.0, G['eye']))

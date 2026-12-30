@@ -195,7 +195,7 @@ const houseLeft={
    ['oma','Take them. I was here when they went up, I can sit here when they go down. I am knitting.']]},
   {type:'rescue',key:'oma',at:S('iowa_farm',27,17),objective:'Walk Oma to the truck, chair, knitting and all',failIf:[{dead:'oma'}],say:[['oma','Do not hurry me, young man. This house has never once moved, and I do not see why it should start by rushing.',{any:'Do not hurry me, dear. This house has never once moved, and I do not see why it should start by rushing.'}]]},
   {type:'collect',keys:['can'],objective:'Something is rattling under the bedroom floor',checkpoint:true,spawn:[paper('can','Coffee can, heavy',S('iowa_farm',1,-1))],
-   say:[['bonnie','There\'s three hundred and ten dollars in this can.',{any:true,st_clair:'There\'s three hundred and ten dollars in this can.'}],['clyde','How much is the mortgage?',{any:true,nelson:'So how much do they owe?'}],['bonnie','Two hundred and eighty.',{any:true,if:{party:2}}]]},
+   say:[['bonnie','There\'s three hundred and ten dollars in this can.',{any:true,st_clair:'There\'s three hundred and ten dollars in this can.'}],['clyde','How much is the mortgage?',{any:true,nelson:'So how much do they owe?',if:{party:2}}],['bonnie','Two hundred and eighty.',{any:true,if:{party:2}}]]},
   talk('otto_farm',[
    ['otto_farm','Put it back, please.'],
    ['bonnie','Mr. Feller, you could have paid them.',{any:true,floyd:'Mr. Feller, you had it. You could\'ve paid them off.'}],
@@ -406,7 +406,7 @@ const visiting={
    {spawn:[who('cumie_barrow','Cumie Barrow','woman_town','barrow_station'),ped('ola','Ola Grady','woman_town',S('barrow_station',3,14),{essential:true}),ped('mothers','Convict\'s mother','woman_town',S('barrow_station',10,14),{count:5,spread:3})],checkpoint:true}),
   {type:'enter',vehicle:'mothers_bus',objective:'Drive the mothers\' bus',spawn:[car('mothers_bus','bus',St('barrow_station',20,4),{heading:RH('barrow_station',20),color:0x6b2a22})],onDone:{flags:f('people_drove_bus')}},
   {type:'deliver',vehicle:'mothers_bus',at:'eastham_farm',objective:'Take the mothers to Eastham Prison Farm',failIf:[{vehicleDestroyed:'mothers_bus'}],
-   say:[['cumie_barrow','Second gear, son.',{any:true}],['clyde','There\'s no second gear.'],['ola','Carl plays the mouth harp. The guards let him, he wrote me. He says it\'s the same tunes but slower.'],['bonnie','Clyde, your hands.',{any:'Your hands.',bonnie:'Clyde, your hands.'}],['clyde','They\'re only holding the wheel.']]},
+   say:[['cumie_barrow','Second gear, son.',{any:true}],['clyde','There\'s no second gear.'],['ola','Carl plays the mouth harp. The guards let him, he wrote me. He says it\'s the same tunes but slower.'],['bonnie','Clyde, your hands.',{any:'Your hands.',bonnie:'Clyde, your hands.',if:{party:2}}],['clyde','They\'re only holding the wheel.',{if:{party:2}}]]},
   {type:'dialogue',with:'cole_sutter',checkpoint:true,music:'tension',spawn:[who('cole_sutter','Warden Cole Sutter','guard','eastham_farm',{behavior:'idle'}),ped('yancey','Toby Yancey','guard',S('eastham_farm',5,14),{essential:true,behavior:'idle'}),
      ped('gate','Convict\'s mother','woman_town',S('eastham_farm',12,14),{count:5,spread:3}),ped('ola_gate','Ola Grady','woman_town',S('eastham_farm',9,14),{essential:true}),who('cumie_gate','Cumie Barrow','woman_town',S('eastham_farm',10,14),{resident:'cumie_barrow'})],lines:[
    ['cole_sutter','No visits, ladies. Quarantine. Measles in the building.'],
@@ -425,7 +425,7 @@ const visiting={
    spawn:[watch('picket_a',B('eastham_farm',-10,14),{weapon:'rifle'}),watch('picket_b',B('eastham_farm',46,16),{weapon:'shotgun'}),prop('marker','fence_post',B('eastham_farm',20,23)),{key:'harp',type:'pickup',item:'heirloom',label:'A mouth harp, left on the board',quest:true,at:B('eastham_farm',21,23)}]},
   {type:'photograph',key:'marker',objective:'Photograph the marker: number 61204, and no name',say:[['clyde','I knew every row out here. This is a new row.']]},
   {type:'collect',keys:['harp'],objective:'Somebody left his mouth harp on the board. Take it'},
-  {type:'goto',at:'eastham_farm',radius:12,objective:'Go back to the gate',checkpoint:true,say:[['bonnie','What are you going to do?',{any:true,floyd:'What are you fixing to do?'}],['clyde','What I want to do, or what I am going to do?']]},
+  {type:'goto',at:'eastham_farm',radius:12,objective:'Go back to the gate',checkpoint:true,say:[['bonnie','What are you going to do?',{any:true,floyd:'What are you fixing to do?',if:{party:2}}],['clyde','What I want to do, or what I am going to do?',{if:{party:2}}]]},
   {type:'choice',prompt:'Sutter is at the gate. Nine mothers are on their third hymn. You have a photograph.',options:[
    {id:'visits',text:'Trade him the picture: visits today, and every month, for all of them',effects:{sympathy:4,flags:f('people_visits_open')}},
    {id:'paper',text:'Keep it. The Dispatch prints it, and nobody sees her boy today',goto:'paper',effects:{sympathy:3,fame:1,flags:f('people_sutter_exposed')}}]},
@@ -489,9 +489,9 @@ const masks={
    {id:'front',text:'Take the bandanas off and go as Bonnie and Clyde',effects:{flags:f('people_came_as_themselves')}},
    {id:'cellar',text:'Round the back and through the coal cellar',goto:'cellar',effects:{}}]},
   {type:'dialogue',with:'harlan_whitlock',lines:[
-   ['door_a','Names, please?'],['clyde','Clyde Barrow and Bonnie Parker.',{any:'{crew}.',clyde:'{crew}.',bonnie:'{crew}.',kelly:'MACHINE GUN KELLY! ...And party.'}],['door_a','Oh, very good, sir. The third pair tonight.',{any:'Oh, very good. You\'re the third lot tonight.'}],
+   ['door_a','Names, please?'],['clyde','Clyde Barrow and Bonnie Parker.',{any:'{crew}.',clyde:'{crew}.',bonnie:'{crew}.',kelly:'MACHINE GUN KELLY! ...And party.',as:'guest'}],['door_a','Oh, very good, sir. The third pair tonight.',{any:'Oh, very good. You\'re the third lot tonight.'}],
    ['harlan_whitlock','Marvellous! Look at the shoes, everyone, they have even got the cheap shoes. But my dear fellow, you are far too short for Barrow.',{any:'Marvellous! Look at the shoes, everyone, they have even got the cheap shoes. But my dear friend, you are nothing like the photographs.',clyde:'Marvellous! Look at the shoes, everyone, they have even got the cheap shoes. But my dear fellow, you are far too short for Barrow.',nelson:'Marvellous! Look at the shoes, everyone. But my dear boy, you are far too short for Nelson.',kelly:'Marvellous! Look at the shoes, everyone, they have even got the cheap shoes. But my dear fellow, Kelly is a much more frightening sort of man.',ma_barker:'Marvellous! Look at the shoes, everyone. But, dear lady, Ma Barker is seven feet tall. She eats policemen.',st_clair:'Marvellous! Look at the gloves, everyone. But, madam, the real one would never come in by the front.'}],
-   ['clyde','People say that.',{any:true,nelson:'Say that again. Say "short" again.',kelly:'I... I\'ve been told I\'m VERY like him.'}],
+   ['clyde','People say that.',{any:true,nelson:'Say that again. Say "short" again.',kelly:'I... I\'ve been told I\'m VERY like him.',as:'guest'}],
    ['harlan_whitlock','Sit in for a hand. Do the voice.']],music:'town'},
   {type:'minigame',game:'poker',opts:{stake:5,opponent:'Harlan Whitlock'},optional:true,objective:'Play a hand while Bonnie finds the study',say:[['harlan_whitlock','I bought a slum by the pound this week. Six years of beans. They pay, you know. The poor always pay, it is their one vice.']]},
   jump('study'),
@@ -761,7 +761,7 @@ const widow={
   {type:'buy',item:'flowers',objective:'Buy flowers'},
   {type:'goto',at:S('grapevine_store',26,18),radius:9,onFoot:true,objective:'Find Lottie Oakes\'s porch in Grapevine',checkpoint:true,
    spawn:[ped('lottie','Lottie Oakes','woman_town',S('grapevine_store',28,20),{essential:true}),prop('woodpile','crate',S('grapevine_store',34,24)),prop('pump','barrel',S('grapevine_store',32,30))],
-   say:[['clyde','I\'ll be with the car. Bonnie. You don\'t have to say anything.',{any:'Somebody will be with the car. You don\'t have to say anything.',clyde:'I\'ll be with the car. {other}. You don\'t have to say anything.',blanche:'I\'ll be with the car, honey. You don\'t have to say anything at all.'}],['bonnie','I know what I don\'t have to do.']]},
+   say:[['clyde','I\'ll be with the car. Bonnie. You don\'t have to say anything.',{any:'Somebody will be with the car. You don\'t have to say anything.',clyde:'I\'ll be with the car. {other}. You don\'t have to say anything.',blanche:'I\'ll be with the car, honey. You don\'t have to say anything at all.',if:{party:2}}],['bonnie','I know what I don\'t have to do.',{if:{party:2}}]]},
   talk('lottie',[
    ['lottie','If it is the Methodists, I have had the casserole.'],
    ['bonnie','No, ma\'am. I am... from a church in Dallas. We bring flowers. Today.'],
@@ -792,7 +792,7 @@ const widow={
   tag('letter_end'),
   talk('lottie',[
    ['lottie','I am going to plug in the sheriff now. It takes him nine minutes to find his boots. I am not giving you that. It is just how long it takes him.']]),
-  {type:'escape',heatBelow:1,heat:2,objective:'Go. Nine minutes',music:'chase',checkpoint:true,say:[['clyde','What did she say?',{any:true}],['bonnie','Drive.'],['clyde','Bonnie, what did she...',{any:'{other}, what did she...',clyde:'{other}, what did she...'}],['bonnie','She said the wood wanted splitting.']]},
+  {type:'escape',heatBelow:1,heat:2,objective:'Go. Nine minutes',music:'chase',checkpoint:true,say:[['clyde','What did she say?',{any:true,if:{party:2}}],['bonnie','Drive.'],['clyde','Bonnie, what did she...',{any:'{other}, what did she...',clyde:'{other}, what did she...',if:{party:2}}],['bonnie','She said the wood wanted splitting.',{if:{party:2}}]]},
   {type:'goto',at:'parker_house',radius:9,objective:'Go back to Emma\'s',music:'sorrow'},
   talk('emma_parker',[['emma_parker','You told her.'],['bonnie','She knew already. They all know already, Mama. I think I\'m the last one.'],['emma_parker','Come here. Never mind the window.']]),
   jump('end'),
@@ -814,7 +814,7 @@ const widow={
    ['lottie','Two hundred dollars. The county gave me less.'],
    ['lottie','Whose is it? What bank? Did somebody\'s husband stand in front of it?'],
    ['lottie','Here. I have put a match to mine. You go home and burn yours.']]),
-  {type:'goto',at:'parker_house',radius:9,objective:'Go back to Emma\'s',say:[['clyde','She burned it?',{any:true}],['bonnie','One bill at a time. She made sure I watched.']]},
+  {type:'goto',at:'parker_house',radius:9,objective:'Go back to Emma\'s',say:[['clyde','She burned it?',{any:true,if:{party:2}}],['bonnie','One bill at a time. She made sure I watched.',{if:{party:2}}]]},
   talk('emma_parker',[['emma_parker','Money. Oh, honey.'],['bonnie','It\'s all I had on me, Mama.'],['emma_parker','I know. That\'s what frightens me.']]),
   tag('end'),
   {type:'wait',seconds:4,say:[['emma_parker','When they come to that door, I want you brought home here. You tell him. Not the undertaker\'s. Here, in the front room.'],['bonnie','Mama, don\'t get upset. Why are you getting upset?']]},
@@ -837,4 +837,6 @@ export default withCrew([generalDelivery,breadline,houseLeft,dustCard,strike,vis
   'An honest policeman':'An honest policeman asks outlaws for help. At dawn his captain burns the Riverbank Hooverville, whether it is empty or not.'}},
  sm_people_dust_card:{text:{
   'Stan\'s own card':'Stan\'s own card is still in your pocket. He is laughing at something Ruby said.'}},
+ sm_people_breadline:{text:{
+  '"I drove it. Clyde':'"I drove it. Put my name down. Any of the names."'}},
 });

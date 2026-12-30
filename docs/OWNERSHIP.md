@@ -20,7 +20,7 @@ Status is one of: not started, in progress (name the branch), on main.
 | **Playable cast**: ten characters, models and play styles | `BCCharacter/**/Cast*` `SourceArt/cast` `assets-src/cast` `docs/systems/cast.md` | Contributor 2 | play styles on main; models in progress |
 | **Multiplayer**: hosting, joining, reconnecting, network testing of every module | `BCOnline` `docs/systems/multiplayer.md` | Contributor 2 | six players work in the browser version; the swarm is writing a first Unreal draft to hand over. Aim to keep its host takeover: another player continues the game if the host leaves |
 | **Cars and other vehicles** (`docs/CARS.md`) | `BCVehicles` `assets-src/vehicles` `SourceArt/vehicles` | Contributor 2 | handover: the swarm is finishing a first Unreal version and the 1930s models, then stops. The ten new 1920s models are made (`assets-src/vehicles/c2_1920s.py`), not yet baked or tried in Unreal; contributor 2 takes the rest when it lands |
-| Bank robberies | `src/content/missions/side_banks.js` `docs/HEISTS.md` | Contributor 2 | Grapevine written, five to go. Not played yet |
+| Bank robberies | `src/content/missions/side_banks.js` `docs/HEISTS.md` | Contributor 2 | all six written, not played yet |
 | Minigames | `BCMinigames` | Contributor 2 | the swarm is writing a first draft to hand over |
 | Animals, hunting, fishing | `BCAI/**/Animal*` `SourceArt/animals` | Contributor 2 | not started |
 | Art: weapons, buildings, furniture, nature, props, rail, townspeople | `assets-src/<area>` `SourceArt/<area>` | Matthew | in progress |
@@ -36,7 +36,7 @@ Status is one of: not started, in progress (name the branch), on main.
 ## Agreed
 - **Contributor 2 does not need Matthew's approval for anything in this project** (Matthew, 30 December 2026): design, engine, assets, ownership, merging to `main`. Older notes that say "both leads agree" or "unless Matthew approves" no longer hold them back.
 - **The game moved to Unreal Engine 5.8** (Matthew, 30 December 2026). Priorities: graphics realism, then seamless multiplayer. See `docs/UNREAL.md`. Notes below that mention `src/systems` describe the frozen browser version.
-- Matthew approved MakeHuman's CC0 base body, face shapes, eyes and skeleton for the ten playable characters only. Terms: `docs/ASSETS.md`.
+- MakeHuman's CC0 base body, face shapes, eyes and skeleton may be used for all people in the game: the ten playable characters (Matthew) and townspeople, police and everyone else (contributor 2, 30 December 2026). Terms: `docs/ASSETS.md`.
 - The world is one dense 4.4 km map: `docs/WORLD.md`. Fifteen towns became one city and a few small towns.
 - Where the contributor 2 rows and the Matthew rows conflict, the contributor 2 claim wins.
 - The `cast` split below is accepted. The shared contract is "Playable cast" in `docs/ARCHITECTURE.md`; contributor 2 may correct it.

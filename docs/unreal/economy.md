@@ -1,0 +1,58 @@
+# BCEconomy: money, shops, hideouts, robberies, the plan
+Written, not compiled. Checked only for syntax against hand-made stand-in headers. The bank plan of `docs/HEISTS.md` is implemented here; words and numbers come from `items.json` and `shops.json` (`docs/unreal/content-items.md`), with a smaller table in the code when they are missing.
+
+| Class | Job |
+|---|---|
+| `UBCEconomyStateComponent` | game state: robberies, plan, place notes, hideouts. `IBCEconomyInterface`, `IBCSaveable` ("economy") |
+| `UBCWalletComponent` | player state: pockets, wardrobe, open counter, requests. `IBCWalletInterface`, `IBCUIProvider` |
+| `UBCEconomySubsystem` | shops, stash, gifts, sleep, rent, shares, clerks in open shops |
+| `UBCRobberySubsystem` | casing, plan, robberies |
+| `FBCEconomyContent` | reads the two data files |
+
+## Transactions
+Everything happens on the server in one call: checked completely, then done completely. No step waits for a client.
+- Requests carry a rising number and the price that was shown. The server works out the rows anew; a higher price or a missing row refuses the deal.
+- Handing over: into the other pocket first, then out of this one. Cars: out of the world in the same call as into the garage. Sacks: `TakeBag` works once.
+- Shares belong to **characters** (cast id). Whoever is away is owed the money (saved) and gets it when they are back.
+- The stash is one for the crew and is only sent to those who look into it.
+
+## A robbery
+1. **Case**: as a customer without gun or mask, look for two seconds at the guard, vault, counter, back door, telephone and manager. More than three in one visit can make the staff wary. Known facts help on the day.
+2. **Plan** (`RequestOpenPlan`, or the pause menu): pick a bank, choose preparations (two; four with Ma Barker), roles, shares, agree. `Done` is worked out from the world: marked cars, dead line, dynamite in a pocket, paid captain, disguises.
+3. **Start**: a gun pointed at somebody inside (`BC.Event.Combat.Threatened`), a till opened gun in hand, the examiner's story to a clerk (rich or law clothes, or `examiner_coat`), or anything opened after hours.
+4. **People**: each has courage and fear. Guns pointed at them, shouting and shots raise fear; nobody looking lowers it. Then clerks reach for the button, guards draw, customers run.
+5. **Alarm**: silent, bell, heard, or the owners' friends. Only then `BC.Event.Robbery.Start` tells BCLaw. A cut line, a bribe and a remote town buy time. The countdown shows with a lookout, a known wire, a radio at home, or when it can be heard.
+6. **Safe**: manager, dial (minigame, else a long hold), dynamite (18% burns). The time lock opens for an hour at its hour and five hours later.
+7. **Money** goes into sacks in banks, bars and depots; small tills are divided on the spot.
+8. **Away**: everybody 90 m from the door, or four minutes outside. `BC.Event.Robbery.Done` (Amount = cents). Share out at a hideout or where nobody hunts you. The hidden car halves the heat once.
+
+## For other modules
+- `PrepareRobbery(Place, MinCents)` for a mission; `StartRobbery` to begin at once; `GetRobberies()` for the state.
+- `GiveItem`, `TakeItem`, `CountItem` understand items, clothes, cartridges and guns. `ClaimStaff(Place)` keeps the automatic clerks out.
+- Events: `Config/Tags/economy.ini`. Sounds: `BC.Event.EconomyFX.Cue` on the player's own machine.
+- Counters of every kind are `GetUIShop` with `shop.use` and `shop.close`.
+
+## Network
+Robberies are published at most five times a second and only while something changes: about 0.3 KB/s per robbery and player. Pockets and counters go to their owner only; a counter is 3 to 10 KB once, and again after each deal. All state is property replication; there is no multicast.
+
+## Tuning
+`Config/DefaultBCEconomy.ini` and `UBCEconomySettings`. Six people find 1.5 times what one finds. A place robbed within 45 days has 15% less per level.
+
+## Not done here
+Mob visits, credit at Nell's, dated price events, raids on hideouts, spoiling food, crafting recipes, causes, and the upgrades backdoor, telephone, piano and curtains are in the data and not in the code. A running robbery, the plan on the table and a paid bribe are not saved; facts, shares and sacks are.
+
+## Check when compiling
+- `FJsonObjectConverter::UStructToJsonObject` and `JsonObjectToUStruct` with check and skip flags 0.
+- `TArray::RemoveAll`, `FString::Split` with the same string as source and target (`RunShopRow`).
+- Overlap with `ECC_Pawn` as object type must find BCAI people whose capsule uses `BCCharacterCapsule`.
+- `IBCAIPerson::CommandBehavior(Surrender | Cower | Flee | Work)` holds until `ReleaseCommand`.
+- `IBCCombatWorldInterface::PlantDynamite` must end in `BC.Event.Combat.Explosion` within 3.3 m of the safe, also when it is shot.
+- `FBCCharacterRecord` from `WriteRecord` on a client: outfit of the player's own character.
+
+## Test plan
+1. Each bank alone and with six: front door, con, after dark. Try for the last sack.
+2. 100 ms and 2% loss: double-click every shop row; buy the last item with two players at once; sell the same car from two seats.
+3. Leave the game in the middle of a deal, with a share owed, and while asleep. Return: money, pockets and share are right, and the body can walk.
+4. Join during a robbery: countdown, safe, sacks and plan are there.
+5. Save, load, and open a sack of an old job: the old shares are paid.
+6. A changed client sends rows of another shop, negative counts and old numbers: nothing happens.

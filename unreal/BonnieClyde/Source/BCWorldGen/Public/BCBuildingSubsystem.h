@@ -55,7 +55,8 @@ public:
 	void RemovePart(ABCBuildingPart* Part);
 	void AddDoor(ABCBuildingDoor* Door);
 	void RemoveDoor(ABCBuildingDoor* Door);
-	void KeepDoor(FName BuildingId, int32 Index, bool bOutside, const FBCDoorState& State);
+	/** bAsInMap: nothing to remember, it stands as on the first day. */
+	void KeepDoor(FName BuildingId, int32 Index, bool bOutside, const FBCDoorState& State, bool bAsInMap);
 	/** How the door should stand now. False: as it is in the map. */
 	bool RecallDoor(FName BuildingId, int32 Index, bool bOutside, FBCDoorState& Out) const;
 	/** A business outside its hours, or boarded up. Homes are left unlocked, as people did. */

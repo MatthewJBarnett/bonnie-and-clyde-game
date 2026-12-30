@@ -42,7 +42,7 @@ class Shell:
         if g.get('trimring'): r = np.stack([I[:, 0], F(I, g.get('dish', .012) - .002), I[:, 1]], 1); m.tube(r, g['trimring'], sp['bright'], k=10, caps=False)
         j = int(np.argmax(I[:, 0])); xm = I[j, 0]; lo = lambda x: np.interp(x, I[:j + 1, 0], I[:j + 1, 1]); hi = lambda x: np.interp(x, I[j:, 0][::-1], I[j:, 1][::-1]); d0 = g.get('inset', .030)
         # radiator core and tank behind
-        m.box((xm * .5, float(c.gy(0, .8)) + (.105 if g.get('bars', 1) else .062), (I[:, 1].min() + I[:, 1].max()) / 2), (xm + .02, .05, np.ptp(I[:, 1]) + .04), 'core', b=.002); st = g.get('barstyle', sp['bright']); p = g.get('pitch', .0095); bw = g.get('bar', .0021)
+        m.box((xm * .5, float(c.gy(0, .8)) + (.105 if g.get('bars', 1) else .092), (I[:, 1].min() + I[:, 1].max()) / 2), (xm + .02, .05, np.ptp(I[:, 1]) + .04), 'core', b=.002); st = g.get('barstyle', sp['bright']); p = g.get('pitch', .0095); bw = g.get('bar', .0021)
         if g.get('bars', 1):
             k = 0; x = p * (.5 if not g.get('centre') else 1.) + g.get('centre', 0) * .5
             while x < xm - .003:
@@ -284,13 +284,17 @@ class Shell:
         m, b = g.m, g.b; rw = b['rearwin']; x, z0, z1, r = rw; S_ = g.S; k = rpoly([(S_ - x, z1, r), (S_ - x, z0, r), (S_ + x, z0, r), (S_ + x, z1, r)], 8); L = sorted([tuple(p) for p in k if p[0] <= S_ - 1e-4], key=lambda p: math.atan2(S_ - p[0] + 1e-9, -(p[1] - (z0 + z1) / 2))); s0 = b['split']; lo = lambda s: float(np.interp(s, [s0, s0 + .25, S_], [float(tub.ztop(s0)), b['deckz'] + .0, b['deckz'] + .02])) - .03
         m.sym = True; m.at('body'); P = [(s, lo(s)) for s in np.linspace(s0, S_, 40)] + [(S_, z0)] + L + [(S_, z1)] + [(s, float(g.ztop(s))) for s in np.linspace(S_, s0, 50)]; m.panel(g.P, P, [], .028, 'paint', edge=.02, thick=.0014, tst='paint_in', flange=.006); m.panel(g.P, P, [], .05, 'liner', edge=.04, inward=True, back=-.035)
     def deckz(c, x, y):
-        """Rear deck height over plan position."""
-        d = c.b['deck']; cr = curve(d['crown']); x, y = np.broadcast_arrays(A(x, float), A(y, float)); s = np.linspace(d['s'], c.S, 400); E = c.P(s, c.ztop(s)); k = np.argsort(E[:, 1]); yy = np.clip(y, E[:, 1].min(), E[:, 1].max() - 1e-4); X = np.interp(yy, E[k, 1], E[k, 0]); Z = np.interp(yy, E[k, 1], E[k, 2]); t = np.clip(1 - np.abs(x) / np.maximum(X, .02), 0, 1); n = d.get('n', 2.4); ye = E[:, 1].max(); e = np.clip((ye - y) / d.get('tailr', .20), 0, 1); g = np.minimum(1, (1 - (1 - t) ** n) ** (1 / n)) * (1 - (1 - e) ** n) ** (1 / n); return Z + (cr(y) - Z) * g
+        """Rear deck height over plan position: rises from the tub edge to the crown line."""
+        d = c.b['deck']; cr = curve(d['crown']); x, y = np.broadcast_arrays(A(x, float), A(y, float)); sh = x.shape; q = np.stack([np.abs(x).ravel(), y.ravel()], 1)
+        if not hasattr(c, '_ring'): s = np.linspace(d['s'], c.S, 160); E = c.P(s, c.ztop(s)); c._ring = E
+        E = c._ring; k = np.argsort(E[:, 1]); Z = np.interp(q[:, 1], E[k, 1], E[k, 2]); a, b = E[:-1, :2], E[1:, :2]; ab = b - a; dm = np.full(len(q), 9.)
+        for u, w in zip(a, ab): t = np.clip(((q - u) @ w) / max(w @ w, 1e-12), 0, 1); dm = np.minimum(dm, np.linalg.norm(q - u - t[:, None] * w, axis=1))
+        t = np.clip(dm / d.get('D', .40), 0, 1); return (Z + (cr(q[:, 1]) - Z) * (1 - (1 - t) ** d.get('n', 2.6))).reshape(sh)
     def deck(c):
         m, b, d = c.m, c.b, c.b['deck']; f = lambda x, y: np.stack([x, y, c.deckz(x, y)], -1); s = np.linspace(d['s'], c.S, 70); E = c.P(s, c.ztop(s)); r = [(max(x - .0005, 0), y) for x, y, _ in E]; y0 = E[0, 1]; L = d['lid']; y1, y2, w1, w2 = L; lid = rpoly([(-w1, y1, .05), (w1, y1, .05), (w2, y2, .09), (-w2, y2, .09)], 8); out = [(x, y) for x, y in r] + [(-x, y) for x, y in r[::-1][1:]]; o = (0, (y0 + y2) / 2, .2); m.sym = False; m.at('body')
         m.panel(f, out, [offset(lid, .003)], .016, 'paint', out=o, edge=.013, thick=.0014, tst='paint_in', flange=.012); rum = d.get('rumble'); hy = y2 if rum else y1; m.at('trunk', f(A(0.), A(hy)) + A([0, 0, -.01])); m.panel(f, lid, [], .02, 'paint', out=o, edge=.015, flange=.022, thick=.0014, tst='paint_in'); st = c.sp['bright']; hh = y1 + .10 if rum else y2 - .11; p = f(A(0.), A(hh)); m.lathe([(.020, 0), (.020, .003), (.010, .008), (.008, .022)], p, None, st, k=28); m.tube([p + A([-.045, 0, .024]), p + A([0, 0, .030]), p + A([.045, 0, .024])], .007, st, k=12, n=12, scale=np.interp(np.linspace(0, 1, 12), [0, .2, .8, 1], [.6, 1, 1, .6]))
         for x in (-w1 * .7, w1 * .7): q = f(A(x), A(hy)); m.lathe([(0, -.03), (.008, -.03), (.008, .03), (0, .03)], q + A([0, .004 if rum else -.004, .004]), rot(0, PI / 2), 'paint', k=16)
-        m.at('body')
+        m.at('body'); m.sym = True; m.tube(E, .006, 'paint', k=10, caps=False); m.sym = False
         if rum: m.box((0, (y1 + y2) / 2, .50), (.9, y2 - y1 + .1, .02), 'floor'); m.cushion((0, y2 - .16, .62), (.86, .36, .13), .04, c.sp['trimst'], pleats=6)
         if c.open: P = np.stack([np.linspace(-1, 1, 60) * r[0][0], np.full(60, y0), c.deckz(np.linspace(-1, 1, 60) * r[0][0], y0)], 1); m.tube(P - A([0, .004, .012]), .018, c.sp['trimst'], k=16)
         m.sym = True
@@ -312,7 +316,7 @@ class Shell:
         zc = lerp(e[30, 2], zb, .38); yc_ = lerp(e[30, 1], yb, .38); rk = (e[30, 1] - yb) / (e[30, 2] - zb); h = lambda u, z: np.stack([u, yc_ + rk * (z - zc) + .012 + 0 * u, z], -1); wq = rpoly([(-.24, zc - .07, .04), (.24, zc - .07, .04), (.24, zc + .07, .04), (-.24, zc + .07, .04)], 6); m.panel(h, wq, [], .1, 'glass', out=(0, 0, 1.2), edge=.03, thick=.003); m.bead(h, wq, [(-.010, 0), (-.008, .003), (.008, .003), (.010, 0)], t.get('st', 'canvas'), closed=True, out=(0, 0, 1.2))
         # wooden bows and irons
         m.sym = True
-        for y in w: X = float(xw(y)); z = float(ys(y)); m.tube([(X - .02, y, z - dr - .02), (X - .025, y, z - dr * .5), (X * .8, y, z - .025), (0, y, z - .012)], .013, 'wood', k=10, n=30); px = float(c.w(np.clip(t['pivot'][0], c.y0, c.yc))) + .012; m.tube([(X - .02, y, z - dr), (px, t['pivot'][0], t['pivot'][1])], .009, 'enamel', k=10)
+        for y in w: X = float(xw(y)); z = float(ys(y)); m.tube([(X - .02, y, z - dr - .02), (X - .025, y, z - dr * .5), (X * .8, y, z - .025), (0, y, z - .012)], .013, 'wood', k=10, n=30); px = float(c.w(np.clip(t['pivot'][0], c.y0, c.yc))) + .012; y > t['pivot'][0] - .4 and m.tube([(X - .02, y, z - dr), (px, t['pivot'][0], t['pivot'][1])], .009, 'enamel', k=10)
         if t.get('strap'): m.tube([(float(xw(y0)) - .02, y0 + .02, float(ys(y0)) - dr * .6), (t['strap'][0], t['strap'][1], t['strap'][2])], .006, 'canvasblk', k=8)
         m.sym = False
     def top_down(c):

@@ -23,7 +23,8 @@ def material(sp, ims, axles):
         if st in ('plate', 'plate_f'):
             if 'plate' in bpy.data.materials: return bpy.data.materials['plate']
             m = MT.plain('plate', (1, 1, 1), .5); t = m.node_tree; n = t.nodes.new('ShaderNodeTexImage'); n.image = bpy.data.images.load(ims['plate']); t.links.new(n.outputs[0], kit.principled(m).inputs['Base Color']); return m
-        return T[st]()
+        try: return T[st]()
+        except Exception: import traceback; print('MATERIAL FAILED', st, traceback.format_exc()[-700:], flush=True); return MT.plain('failed_' + st, (.8, 0, .6), .5)
     return f
 PAINT = ('paint', 'paint_door', 'paint_white', 'fender', 'accent')
 CABIN = ('leather', 'cloth', 'liner', 'garnish', 'mat', 'dash', 'knob', 'wheelrim', 'wood', 'canvasin', 'paint_in', 'firewall')
@@ -39,11 +40,12 @@ def openup(objs, sp, shot):
     import math; undo = []
     def turn(n, ax, a):
         if n in objs: undo.append((objs[n], objs[n].rotation_euler.copy())); objs[n].rotation_euler[ax] = a
-    if shot in ('cabin', 'open'): s = 1 if sp['body']['doors'][0].get('suicide') else -1; turn('door_fl', 2, 1.15 if s > 0 else -1.15); turn('door_rl', 2, 1.1 if sp['body']['doors'][-1].get('suicide') else -1.1)
+    if shot in ('cabin', 'open'): [turn(n, 2, 1.15 if d.get('suicide') else -1.15) for n, d in zip(('door_fl', 'door_rl'), sp['body']['doors'])]
     if shot in ('engine', 'open'): turn('hood_l', 1, -1.35)
     return undo
 def main(name, mode, shots):
     t = time.time(); sp, c, B, objs, mats, at, sizes, ims = build(name); print(f'built in {time.time() - t:.0f}s', flush=True); made = []
+    for st in ('nickel', 'brass', 'cloth', 'canvasblk', 'topcloth', 'wood', 'woodspoke', 'paint_white') if mode == 'draft' else (): material(sp, ims, (0, 1))(st)
     if mode == 'final':
         out = os.path.join(kit.ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'vehicles', 'textures'); s = bpy.context.scene; fin = MT.bake(B, mats, at, sizes, name, out); MT.swap(objs, mats, fin, at); collide(B, objs, sp); f = export(name, sp, c, B, objs); print(f'exported in {time.time() - t:.0f}s', flush=True)
     MT.studio(); view(name, sp, objs, shots)

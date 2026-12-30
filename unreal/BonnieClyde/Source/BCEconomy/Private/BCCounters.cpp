@@ -41,8 +41,6 @@ namespace
 	{
 		return Loadout.FindByPredicate([Weapon](const FBCLoadoutEntry& Entry) { return Entry.Weapon == Weapon; });
 	}
-
-	constexpr int32 PoliceBribe = 6000;
 }
 
 void UBCEconomySubsystem::OpenCounter(APawn* By, FName Kind, FName Place, const FVector& Location, AActor* Person)
@@ -72,9 +70,8 @@ void UBCEconomySubsystem::RefreshPlace(FName Place)
 
 int32 UBCEconomySubsystem::GetStock(FName Place, FName Item, int32 Full) const
 {
-	const ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();
 	const FShelfState* Shelf = Shelves.Find(Place);
-	return Shelf && Game && Shelf->Day == Game->Day ? FMath::Max(0, Full - Shelf->Sold.FindRef(Item)) : Full;
+	return Shelf && Shelf->Day == GetToday() ? FMath::Max(0, Full - Shelf->Sold.FindRef(Item)) : Full;
 }
 
 int32 UBCEconomySubsystem::GetGarageSize(FName Place) const
@@ -124,12 +121,12 @@ void UBCEconomySubsystem::BuildCounter(const UBCWalletComponent& Wallet, const F
 	Out.Title = Place->Name;
 	if (Session.Kind == TEXT("shop"))
 	{
-		if (const FBCTrade* Trade = BCEconomyTables::FindTrade(*Place))
+		if (const FBCTrade* Trade = BCEconomyTables::FindTrade(this, *Place))
 		{
 			const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
 			const FName Keeper = Life && !Place->LocationId.IsNone() ? Life->GetKeeper(Place->LocationId) : NAME_None;
-			Out.Speaker = Keeper.IsNone() ? FString(Trade->Keeper) : Life->GetResidentName(Keeper);
-			Out.Line = Session.Line.IsEmpty() ? FString(Trade->Greeting) : Session.Line;
+			Out.Speaker = Keeper.IsNone() ? Trade->Keeper : Life->GetResidentName(Keeper);
+			Out.Line = Session.Line.IsEmpty() ? Trade->Greeting : Session.Line;
 			ShopRows(*Place, Wallet, By, Out.Rows);
 		}
 	}
@@ -176,287 +173,282 @@ bool UBCEconomySubsystem::RunRow(UBCWalletComponent& Wallet, const FBCCounterRow
 
 // ---------------------------------------------------------------- shops
 
-void UBCEconomySubsystem::GoodsRows(const UBCWalletComponent& Wallet, float Rate, bool bEverything, TArray<FBCCounterRow>& Out) const
+int32 UBCEconomySubsystem::FindBuyer(const FBCTrade& Trade, FName Item) const
 {
-	int64 Total = 0;
-	TArray<FBCCounterRow> Rows;
-	for (const FBCItemStack& Stack : Wallet.GetItems())
+	const FBCItemDef* Def = BCEconomyTables::FindItem(this, Item);
+	const bool bGun = BCEconomyTables::FindGun(Item) != nullptr;
+	if ((!Def || Def->Sell <= 0) && !bGun)
 	{
-		const FBCItemDef* Def = BCEconomyTables::FindItem(this, Stack.Item);
-		if (!Def || Def->Sell <= 0 || (Def->Kind != EBCItemKind::Valuable && !bEverything && Def->Id != TEXT("moonshine")))
+		return INDEX_NONE;
+	}
+	static const FName HotTag(TEXT("hot"));
+	static const FName KeepTag(TEXT("keep"));
+	const bool bHot = Def && Def->Tags.Contains(HotTag) && Def->Kind != EBCItemKind::Food && Def->Kind != EBCItemKind::Drink;
+	int32 Best = INDEX_NONE;
+	for (int32 Index = 0; Index < Trade.Buys.Num(); ++Index)
+	{
+		const FBCBuyLine& Line = Trade.Buys[Index];
+		if ((bHot && !Line.bHot) || (Def && Def->Tags.Contains(KeepTag)))
 		{
 			continue;
 		}
-		const int32 Price = FMath::Max(1, FMath::RoundToInt32(Def->Sell * Rate));
-		FBCCounterRow& Row = NewRow(Rows, TEXT("sell"), Stack.Item, TEXT("Sell"), Def->Name, Def->Text, -Price);
-		Row.Picture = Stack.Item;
-		Row.Stock = Stack.Count;
-		Row.Owned = Stack.Count;
-		Total += Def->Kind == EBCItemKind::Valuable ? static_cast<int64>(Price) * Stack.Count : 0;
+		const bool bMatch = Line.What.ContainsByPredicate([&](const FName& What) { return What == Item || (bGun && What == TEXT("weapon")) || (Def && (What == Def->KindName || Def->Tags.Contains(What))); });
+		if (bMatch && (Best == INDEX_NONE || Line.Rate > Trade.Buys[Best].Rate))
+		{
+			Best = Index;
+		}
 	}
-	if (Rows.Num() > 1 && Total > 0)
+	return Best;
+}
+
+int64 UBCEconomySubsystem::GetCashLeft(FName Place, const FBCTrade& Trade, int32 Line) const
+{
+	if (!Trade.Buys.IsValidIndex(Line) || Trade.Buys[Line].Cash <= 0)
 	{
-		NewRow(Out, TEXT("sellall"), TEXT("all"), TEXT("Sell"), TEXT("All the valuables"), TEXT("Everything that glitters, in one go."), -static_cast<int32>(FMath::Min<int64>(Total, MAX_int32)));
+		return -1;
 	}
-	Out.Append(Rows);
+	const FShelfState* Shelf = Shelves.Find(Place);
+	return FMath::Max<int64>(0, Trade.Buys[Line].Cash - (Shelf && Shelf->Day == GetToday() ? Shelf->Spent.FindRef(Line) : 0));
+}
+
+void UBCEconomySubsystem::GoodsRows(const FBCPlace& Place, const FBCTrade& Trade, const UBCWalletComponent& Wallet, const APawn* By, TArray<FBCCounterRow>& Out) const
+{
+	const IBCLawInterface* Law = IBCLawInterface::Get(this);
+	// Hot people sell cheap.
+	const float Rate = Style(By, TEXT("fencePrice")) * FMath::Clamp(1.f - 0.07f * (Law ? Law->GetHeat(Wallet.GetPlayer()) : 0.f), 0.6f, 1.f);
+	const auto Offer = [&](FName Item, int32 Have, const TCHAR* Verb, const FString& Text)
+	{
+		const int32 Line = FindBuyer(Trade, Item);
+		if (Line == INDEX_NONE || Have <= 0)
+		{
+			return;
+		}
+		const FBCItemDef* Def = BCEconomyTables::FindItem(this, Item);
+		const FBCGunOffer* Gun = BCEconomyTables::FindGun(Item);
+		const int32 Full = Def && Def->Price > 0 ? Def->Price : Gun ? Gun->Price : 0;
+		const int32 Worth = Def && Def->Sell > 0 ? Def->Sell : Gun ? Gun->Price * 2 / 5 : 0;
+		int32 Price = FMath::RoundToInt32(Worth * Trade.Buys[Line].Rate * Rate);
+		// Nobody pays more than three quarters of the new price, except for what is carried about to be sold.
+		if (Full > 0 && Def && Def->KindName != TEXT("trade") && !Def->Tags.Contains(FName(TEXT("trade"))))
+		{
+			Price = FMath::Min(Price, FMath::Max(Worth, Full * 3 / 4));
+		}
+		Price = FMath::Max(1, Price);
+		const int64 Cash = GetCashLeft(Place.Id, Trade, Line);
+		FBCCounterRow& Row = NewRow(Out, Verb, Item, TEXT("Sell"), BCEconomyTables::GetName(this, Item), Text, -Price);
+		Row.Picture = Item;
+		Row.Owned = Have;
+		Row.Stock = Cash < 0 ? Have : static_cast<int32>(FMath::Min<int64>(Have, Cash / Price));
+		if (Row.Stock <= 0)
+		{
+			Row.Refusal = TEXT("That is all the money I have today");
+		}
+	};
+	for (const FBCItemStack& Stack : Wallet.GetItems())
+	{
+		const FBCItemDef* Def = BCEconomyTables::FindItem(this, Stack.Item);
+		Offer(Stack.Item, Stack.Count, TEXT("sell"), Def ? Def->Text : FString());
+	}
+	TArray<FBCLoadoutEntry> Loadout;
+	if (const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(By))
+	{
+		Combatant->GetLoadout(Loadout);
+	}
+	for (const FBCLoadoutEntry& Entry : Loadout)
+	{
+		const FBCGunOffer* Gun = BCEconomyTables::FindGun(Entry.Weapon);
+		if (Gun && !Gun->bEach)
+		{
+			Offer(Entry.Weapon, 1, TEXT("sellgun"), TEXT("With whatever is in it."));
+		}
+	}
 }
 
 void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletComponent& Wallet, const APawn* By, TArray<FBCCounterRow>& Out) const
 {
-	const FBCTrade* Trade = BCEconomyTables::FindTrade(Place);
+	const FBCTrade* Trade = BCEconomyTables::FindTrade(this, Place);
 	const ABCPlayerState* Player = Wallet.GetPlayer();
 	const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(By);
 	if (!Trade)
 	{
 		return;
 	}
-	const float Factor = GetPriceFactor(Place, By) * Trade->Price;
-	const auto Priced = [Factor](int32 Cents) { return Cents <= 0 ? 0 : FMath::Max(1, FMath::RoundToInt32(Cents * Factor)); };
-	const auto Offers = [Trade](const TCHAR* Service) { return Trade->Services.Contains(FName(Service)); };
-
-	for (const FBCShelfRow& Shelf : Trade->Stock)
-	{
-		const FBCItemDef* Def = BCEconomyTables::FindItem(this, Shelf.Item);
-		if (!Def)
-		{
-			continue;
-		}
-		FBCCounterRow& Row = NewRow(Out, TEXT("buy"), Shelf.Item, TEXT("Buy"), Def->Name, Def->Text, Priced(Def->Price));
-		Row.Picture = Shelf.Item;
-		Row.Stock = GetStock(Place.Id, Shelf.Item, Shelf.Count);
-		Row.Owned = Wallet.CountItem(Shelf.Item);
-		if (Row.Stock <= 0)
-		{
-			Row.Refusal = TEXT("Sold out until tomorrow");
-		}
-		CheckMoney(Row, Player);
-	}
+	const float Mood = FMath::Clamp(GetPriceFactor(Place, By), 0.72f, 1.9f);
+	const auto Priced = [Mood](float Cents) { return Cents <= 0.f ? 0 : FMath::Max(1, FMath::RoundToInt32(Cents * Mood)); };
 
 	TArray<FBCLoadoutEntry> Loadout;
 	if (Combatant)
 	{
 		Combatant->GetLoadout(Loadout);
 	}
-	for (const FName Id : Trade->Guns)
+	for (const FBCShelfRow& Shelf : Trade->Stock)
 	{
-		const FBCGunOffer* Gun = BCEconomyTables::FindGun(Id);
-		if (!Gun)
+		const FBCItemDef* Def = BCEconomyTables::FindItem(this, Shelf.Item);
+		const FBCGunOffer* Gun = BCEconomyTables::FindGun(Shelf.Item);
+		if (!Def && !Gun)
 		{
 			continue;
 		}
-		const FBCLoadoutEntry* Mine = FindEntry(Loadout, Id);
-		if (!Mine || Gun->bEach)
+		const int32 Usual = Def && Def->Price > 0 ? Def->Price : Gun ? Gun->Price : 0;
+		const int32 Price = Priced(Shelf.Price >= 0 ? static_cast<float>(Shelf.Price) : Usual * Trade->Price);
+		const FBCLoadoutEntry* Mine = Gun ? FindEntry(Loadout, Shelf.Item) : nullptr;
+		if (Gun)
 		{
-			FBCCounterRow& Row = NewRow(Out, TEXT("gun"), Id, TEXT("Guns"), Gun->Name, FString(), Priced(Gun->Price));
-			Row.Picture = Id;
-			Row.Owned = Mine ? Mine->Clip : 0;
-			Row.Stock = Gun->bEach ? 12 : 1;
-			Row.bCrime = Gun->bCrime;
-			CheckMoney(Row, Player);
-		}
-		if (Mine && Gun->BoxPrice > 0)
-		{
-			FBCCounterRow& Row = NewRow(Out, TEXT("ammo"), Id, TEXT("Guns"), FString::Printf(TEXT("Cartridges, %s"), Gun->Name), FString::Printf(TEXT("A box of %d."), Gun->BoxRounds), Priced(Gun->BoxPrice));
-			Row.Picture = Id;
-			Row.Owned = Mine->Reserve;
-			CheckMoney(Row, Player);
-		}
-	}
-
-	if (Offers(TEXT("heal")) && Combatant)
-	{
-		const float Missing = Combatant->GetMaxHealth() - Combatant->GetHealth();
-		FBCCounterRow& Row = NewRow(Out, TEXT("svc"), TEXT("heal"), TEXT("Treatment"), TEXT("Have it seen to"), TEXT("Everything that bleeds or aches."), Priced(200 + FMath::RoundToInt32(Missing * 8.f)));
-		if (Missing < 1.f)
-		{
-			Row.Refusal = TEXT("There is nothing wrong with you");
-		}
-		CheckMoney(Row, Player);
-	}
-	if (Offers(TEXT("room")))
-	{
-		FBCCounterRow& Row = NewRow(Out, TEXT("svc"), TEXT("room"), TEXT("Rooms"), TEXT("A room for the night"), TEXT("Any name will do. Then find a bed."), Priced(150));
-		if (Wallet.RoomPlace == Place.Id && Wallet.RoomUntil > GetGameHours())
-		{
-			Row.Refusal = TEXT("Your room is ready");
-		}
-		CheckMoney(Row, Player);
-	}
-	if (Offers(TEXT("rumour")))
-	{
-		FBCCounterRow& Row = NewRow(Out, TEXT("svc"), TEXT("rumour"), TEXT("Talk"), TEXT("What are people saying?"), TEXT("A dollar loosens the tongue."), Priced(100));
-		CheckMoney(Row, Player);
-	}
-	if (Offers(TEXT("bath")))
-	{
-		FBCCounterRow& Row = NewRow(Out, TEXT("svc"), TEXT("bath"), TEXT("Bath"), TEXT("Hot spring bath"), TEXT("An hour in the water does as much as a day in bed."), Priced(50));
-		CheckMoney(Row, Player);
-	}
-	if (Offers(TEXT("haircut")))
-	{
-		FBCCounterRow& Row = NewRow(Out, TEXT("svc"), TEXT("haircut"), TEXT("Chair"), TEXT("Shave and a haircut"), TEXT("You look less like your picture. The heat dies down a little."), Priced(75));
-		CheckMoney(Row, Player);
-	}
-	if (Offers(TEXT("donate")))
-	{
-		FBCCounterRow& Row = NewRow(Out, TEXT("svc"), TEXT("donate"), TEXT("The plate"), TEXT("Put five dollars on the plate"), TEXT("It buys soup for the whole street."), 500);
-		CheckMoney(Row, Player);
-	}
-	if (Offers(TEXT("bribe")))
-	{
-		const UBCEconomyStateComponent* State = GetState();
-		const bool bPlanned = !State->Plan.Place.IsNone() && (State->Plan.Chosen & BCHeistSetup::Bribe);
-		FBCCounterRow& Row = NewRow(Out, TEXT("svc"), TEXT("bribe"), TEXT("Quietly"), TEXT("A word with the captain"), TEXT("On the day, his cars will be somewhere else for a while."), FMath::RoundToInt32(PoliceBribe * BCEconomyTables::GetTraits(State->Plan.Place).Tier * Style(By, TEXT("bribeCost"))));
-		Row.bCrime = true;
-		const IBCLawInterface* Law = IBCLawInterface::Get(this);
-		if (!bPlanned)
-		{
-			Row.Refusal = TEXT("He would ask what for. Make it part of a plan first");
-		}
-		else if (State->Plan.Done & BCHeistSetup::Bribe)
-		{
-			Row.Refusal = TEXT("He has been paid");
-		}
-		else if (Law && Law->GetHeat(Player) >= 1.f)
-		{
-			Row.Refusal = TEXT("Not while they are looking for you");
-		}
-		CheckMoney(Row, Player);
-	}
-	if (Offers(TEXT("outfits")))
-	{
-		for (const FBCOutfitOffer& Outfit : BCEconomyTables::GetOutfits())
-		{
-			if (Outfit.bFenceOnly == Trade->bFence && Outfit.Price > 0 && !Wallet.GetOutfits().Contains(Outfit.Id))
+			if (!Mine || Gun->bEach)
 			{
-				FBCCounterRow& Row = NewRow(Out, TEXT("outfit"), Outfit.Id, TEXT("Clothes"), Outfit.Name, Outfit.Text, Priced(Outfit.Price));
-				Row.Picture = Outfit.Id;
-				Row.Stock = 1;
+				FBCCounterRow& Row = NewRow(Out, TEXT("gun"), Shelf.Item, TEXT("Guns"), Def ? Def->Name : FString(Gun->Name), Def ? Def->Text : FString(), Price);
+				Row.Picture = Shelf.Item;
+				Row.Owned = Mine ? Mine->Clip : 0;
+				Row.Stock = GetStock(Place.Id, Shelf.Item, Shelf.Count);
+				Row.Stock = Gun->bEach ? Row.Stock : FMath::Min(1, Row.Stock);
+				Row.bCrime = Gun->bCrime;
+				Row.Refusal = Row.Stock <= 0 ? TEXT("Sold out until tomorrow") : TEXT("");
 				CheckMoney(Row, Player);
 			}
+			if (Mine && Gun->BoxPrice > 0)
+			{
+				FBCCounterRow& Row = NewRow(Out, TEXT("ammo"), Shelf.Item, TEXT("Guns"), FString::Printf(TEXT("Cartridges, %s"), Gun->Name), FString::Printf(TEXT("A box of %d."), Gun->BoxRounds), Priced(static_cast<float>(Gun->BoxPrice)));
+				Row.Picture = Shelf.Item;
+				Row.Owned = Mine->Reserve;
+				CheckMoney(Row, Player);
+			}
+			continue;
 		}
-		for (const FName Mine : Wallet.GetOutfits())
+		FBCCounterRow& Row = NewRow(Out, TEXT("buy"), Shelf.Item, Def->Effect.Outfit.IsNone() ? TEXT("Buy") : TEXT("Clothes"), Def->Name, Def->Text, Price);
+		Row.Picture = Shelf.Item;
+		Row.Stock = GetStock(Place.Id, Shelf.Item, Shelf.Count);
+		Row.Owned = Count(Player, Shelf.Item);
+		Row.bCrime = Def->bCrime;
+		if (Row.Stock <= 0)
 		{
-			const FBCOutfitOffer* Outfit = BCEconomyTables::FindOutfit(Mine);
-			NewRow(Out, TEXT("wear"), Mine, TEXT("Wear"), Outfit ? FString(Outfit->Name) : BCEconomyTables::GetName(this, Mine), Outfit ? FString(Outfit->Text) : FString(), 0).Picture = Mine;
+			Row.Refusal = TEXT("Sold out until tomorrow");
 		}
+		else if (!Def->Effect.Outfit.IsNone())
+		{
+			Row.Stock = 1;
+			Row.Refusal = Row.Owned > 0 ? TEXT("You have one") : TEXT("");
+		}
+		CheckMoney(Row, Player);
 	}
 
+	// ---- what is done for you
+	const IBCLawInterface* Law = IBCLawInterface::Get(this);
 	APawn* CarPawn = FindCar(Place.GetDoorLocation(), 2600.f, By);
 	const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(CarPawn);
+	FBCVehicleReadout Readout;
 	if (Car)
 	{
-		FBCVehicleReadout Readout;
 		Car->GetReadout(Readout);
-		const UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this);
-		const int32 Worth = Vehicles ? Vehicles->GetValue(Readout.Model) * 100 : 40000;
-		const auto CarRow = [&](const TCHAR* What, const TCHAR* Name, const FString& Text, int32 Price) -> FBCCounterRow&
+	}
+	const UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this);
+	const int32 Worth = Vehicles && Car ? Vehicles->GetValue(Readout.Model) * 100 : 40000;
+	const float Condition = FMath::Clamp(FMath::Min(Readout.Health, Readout.EngineHealth), 0.f, 1.f);
+	for (const FBCServiceOffer& Offer : Trade->Services)
+	{
+		const FName Verb = Offer.Verb;
+		const bool bForCar = Verb == TEXT("fuel") || Verb == TEXT("fix") || Verb == TEXT("wash_car") || Verb == TEXT("paint") || Verb == TEXT("plates") || Verb == TEXT("sell_car");
+		if (bForCar && !Car)
 		{
-			FBCCounterRow& Row = NewRow(Out, TEXT("car"), What, TEXT("Car"), Name, Text, Price);
-			Row.Picture = Readout.Model;
-			CheckMoney(Row, Player);
-			return Row;
-		};
-		if (Offers(TEXT("fuel")) && Readout.Fuel < 0.97f)
-		{
-			CarRow(TEXT("fuel"), TEXT("Fill the tank"), Readout.Name, Priced(FMath::RoundToInt32((1.f - Readout.Fuel) * 252.f)));
+			continue;
 		}
-		if (Offers(TEXT("fix")))
+		if (Verb == TEXT("outfits"))
 		{
-			const float Hurt = 1.f - FMath::Min(Readout.Health, Readout.EngineHealth);
-			FBCCounterRow& Row = CarRow(TEXT("fix"), TEXT("Put it right"), TEXT("Engine, glass, tyres, dents and bullet holes."), Priced(300 + FMath::RoundToInt32(Hurt * Worth * 0.12f)));
-			if (Readout.bBurning)
+			for (const FName Mine : Wallet.GetOutfits())
 			{
-				Row.Refusal = TEXT("It is on fire!");
+				const FBCOutfitOffer* Outfit = BCEconomyTables::FindOutfit(this, Mine);
+				NewRow(Out, TEXT("wear"), Mine, TEXT("Wear"), Outfit ? Outfit->Name : BCEconomyTables::GetName(this, Mine), Outfit ? Outfit->Text : FString(), 0).Picture = Mine;
 			}
+			continue;
 		}
-		if (Offers(TEXT("wash_car")) && Readout.Dirt > 0.15f)
-		{
-			CarRow(TEXT("wash"), TEXT("Wash it"), TEXT("A clean car is a respectable car."), Priced(25));
-		}
-		if (Offers(TEXT("paint")))
+		if (Verb == TEXT("paint"))
 		{
 			const TArray<FBCPaintOffer>& Paints = BCEconomyTables::GetPaints();
 			for (int32 Index = 0; Index < Paints.Num(); ++Index)
 			{
-				NewRow(Out, TEXT("paint"), FName(*FString::FromInt(Index)), TEXT("Paint"), Paints[Index].Name, TEXT("Two coats, and nobody writes anything down."), Priced(1200)).Picture = Readout.Model;
-				CheckMoney(Out.Last(), Player);
+				FBCCounterRow& Row = NewRow(Out, TEXT("paint"), FName(*FString::Printf(TEXT("%s|%d"), *Offer.Id.ToString(), Index)), TEXT("Paint"), FString::Printf(TEXT("%s, %s"), *Offer.Name, Paints[Index].Name), Offer.Text, Priced(static_cast<float>(Offer.Price)));
+				Row.Picture = Readout.Model;
+				CheckMoney(Row, Player);
 			}
+			continue;
 		}
-		if (Offers(TEXT("plates")))
+
+		int32 Price = Priced(static_cast<float>(Offer.Price));
+		FString Refusal;
+		if (Verb == TEXT("heal") && Combatant)
 		{
-			CarRow(TEXT("plates"), TEXT("Other plates"), TEXT("From a wreck in Arkansas."), Priced(400)).bCrime = true;
+			const float Missing = Combatant->GetMaxHealth() - Combatant->GetHealth();
+			Price = Offer.Price >= 0 ? Price : Priced(200.f + Missing * 8.f);
+			Refusal = Missing < 1.f ? TEXT("There is nothing wrong with you") : TEXT("");
 		}
-		if (Offers(TEXT("sell_car")))
+		else if (Verb == TEXT("room"))
+		{
+			Refusal = Wallet.RoomPlace == Place.Id && Wallet.RoomUntil > GetGameHours() ? TEXT("Your room is ready") : TEXT("");
+		}
+		else if (Verb == TEXT("calm"))
+		{
+			Refusal = Law && Law->GetHeat(Player) <= 0.f ? TEXT("Nobody is looking for you") : TEXT("");
+		}
+		else if (Verb == TEXT("bribe"))
+		{
+			const FBCHeistPlan& Plan = GetState()->Plan;
+			const FBCPlace* Bank = GetThings()->FindPlace(Plan.Place);
+			const FBCTakeProfile* Profile = Bank ? BCEconomyTables::FindProfile(this, *Bank) : nullptr;
+			Price = FMath::RoundToInt32((Profile ? Profile->Bribe : 6000) * Style(By, TEXT("bribeCost")));
+			Refusal = !Profile || !(Plan.Chosen & BCHeistSetup::Bribe) ? TEXT("He would ask what for. Make it part of a plan first") : (Plan.Done & BCHeistSetup::Bribe) ? TEXT("He has been paid") : Law && Law->GetHeat(Player) >= 1.f ? TEXT("Not while they are looking for you") : TEXT("");
+		}
+		else if (Verb == TEXT("fuel"))
+		{
+			// By the gallon in the books, by the tank at the pump.
+			const float Tank = Offer.Price >= 0 && Offer.Amount > 0.f ? Offer.Price / Offer.Amount : 252.f;
+			Price = Priced(FMath::Max(1.f, (1.f - Readout.Fuel) * Tank));
+			Refusal = Readout.Fuel > 0.97f ? TEXT("She is full") : TEXT("");
+		}
+		else if (Verb == TEXT("fix"))
+		{
+			Price = Offer.Price >= 0 ? Price : Priced(300.f + (1.f - Condition) * Worth * 0.12f);
+			Refusal = Readout.bBurning ? TEXT("It is on fire!") : TEXT("");
+		}
+		else if (Verb == TEXT("wash_car"))
+		{
+			Refusal = Readout.Dirt < 0.1f ? TEXT("It is clean") : TEXT("");
+		}
+		else if (Verb == TEXT("sell_car"))
 		{
 			const IBCMissionsInterface* Story = IBCMissionsInterface::Get(this);
-			const float Condition = FMath::Clamp(FMath::Min(Readout.Health, Readout.EngineHealth), 0.1f, 1.f);
-			FBCCounterRow& Row = CarRow(TEXT("sell"), TEXT("Sell the car"), FString::Printf(TEXT("%s, no questions."), *Readout.Name), -FMath::Max(100, FMath::RoundToInt32(Worth * 0.22f * Condition * Style(By, TEXT("fencePrice")))));
-			Row.bCrime = true;
 			TArray<AActor*> Sacks;
 			GetThings()->GetCarried(CarPawn, Sacks);
-			if (Story && Story->IsMissionActor(CarPawn))
-			{
-				Row.Refusal = TEXT("You need it");
-			}
-			else if (!Sacks.IsEmpty())
-			{
-				Row.Refusal = TEXT("There is a sack in it");
-			}
+			Price = -FMath::Max(100, FMath::RoundToInt32(Worth * Offer.Amount * FMath::Max(0.1f, Condition) * Style(By, TEXT("fencePrice"))));
+			Refusal = Story && Story->IsMissionActor(CarPawn) ? TEXT("You need it") : !Sacks.IsEmpty() ? TEXT("There is a sack in it") : TEXT("");
 		}
+		FBCCounterRow& Row = NewRow(Out, TEXT("svc"), Offer.Id, bForCar ? TEXT("Car") : TEXT("Services"), bForCar ? FString::Printf(TEXT("%s: %s"), *Readout.Name, *Offer.Name) : Offer.Name, Offer.Text, Price);
+		Row.Picture = bForCar ? Readout.Model : NAME_None;
+		Row.Stock = 1;
+		Row.Refusal = Refusal;
+		Row.bCrime = Verb == TEXT("bribe") || Verb == TEXT("plates") || Verb == TEXT("sell_car");
+		CheckMoney(Row, Player);
 	}
 
-	if (Offers(TEXT("sell_goods")) || Offers(TEXT("sell_moonshine")))
-	{
-		const IBCLawInterface* Law = IBCLawInterface::Get(this);
-		// Hot goods are cheap goods.
-		const float Heat = Law ? Law->GetHeat(Player) : 0.f;
-		const float Rate = Style(By, TEXT("fencePrice")) * FMath::Clamp(1.f - 0.07f * Heat, 0.6f, 1.f) * (Place.Use == TEXT("pawn") ? 0.7f : 1.f);
-		if (Offers(TEXT("sell_goods")))
-		{
-			GoodsRows(Wallet, Rate, false, Out);
-		}
-		else if (Wallet.CountItem(TEXT("moonshine")) > 0)
-		{
-			const FBCItemDef* Jar = BCEconomyTables::FindItem(this, TEXT("moonshine"));
-			FBCCounterRow& Row = NewRow(Out, TEXT("sell"), TEXT("moonshine"), TEXT("Sell"), Jar->Name, Jar->Text, -FMath::RoundToInt32(Jar->Sell * 1.35f));
-			Row.Picture = Jar->Id;
-			Row.Stock = Wallet.CountItem(Jar->Id);
-		}
-	}
-	if (Trade->bFence)
-	{
-		for (const FBCLoadoutEntry& Entry : Loadout)
-		{
-			const FBCGunOffer* Gun = BCEconomyTables::FindGun(Entry.Weapon);
-			if (Gun && !Gun->bEach)
-			{
-				FBCCounterRow& Row = NewRow(Out, TEXT("sellgun"), Entry.Weapon, TEXT("Sell"), Gun->Name, TEXT("With whatever is in it."), -FMath::RoundToInt32(Gun->Price * 0.4f * Style(By, TEXT("fencePrice"))));
-				Row.Picture = Entry.Weapon;
-				Row.Stock = 1;
-			}
-		}
-	}
+	GoodsRows(Place, *Trade, Wallet, By, Out);
 }
 
 bool UBCEconomySubsystem::RunShopRow(UBCWalletComponent& Wallet, const FBCPlace& Place, APawn* By, const FBCCounterRow& Row, const FString& Verb, FName What, int32 Count, FString& OutText, int64& OutCents)
 {
 	ABCPlayerState* Player = Wallet.GetPlayer();
 	IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(By);
-	ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();
-	if (!Player || !Combatant || !Game)
+	const FBCTrade* Trade = BCEconomyTables::FindTrade(this, Place);
+	if (!Player || !Combatant || !Trade)
 	{
 		return false;
 	}
-	const auto Sold = [&](FName Item, int32 Pieces)
+	const auto Shelf = [&]() -> FShelfState&
 	{
-		FShelfState& Shelf = Shelves.FindOrAdd(Place.Id);
-		if (Shelf.Day != Game->Day)
+		FShelfState& Today = Shelves.FindOrAdd(Place.Id);
+		if (Today.Day != GetToday())
 		{
-			Shelf.Day = Game->Day;
-			Shelf.Sold.Reset();
+			Today = FShelfState();
+			Today.Day = GetToday();
 		}
-		Shelf.Sold.FindOrAdd(Item) += Pieces;
+		return Today;
 	};
 	const auto Done = [&](const FGameplayTag& Tag, int64 Cents)
 	{
@@ -466,6 +458,7 @@ bool UBCEconomySubsystem::RunShopRow(UBCWalletComponent& Wallet, const FBCPlace&
 		return true;
 	};
 	const int64 Price = static_cast<int64>(Row.Price) * Count;
+	OutText = Row.Name;
 
 	if (Verb == TEXT("buy"))
 	{
@@ -476,7 +469,8 @@ bool UBCEconomySubsystem::RunShopRow(UBCWalletComponent& Wallet, const FBCPlace&
 			return false;
 		}
 		const FBCItemDef* Def = BCEconomyTables::FindItem(this, What);
-		if (Def && (Def->Id == TEXT("blue_plate") || Def->Id == TEXT("coffee")))
+		const bool bFood = Def && (Def->Kind == EBCItemKind::Food || Def->Kind == EBCItemKind::Drink);
+		if (bFood && (Def->Tags.Contains(FName(TEXT("hot"))) || Def->Tags.Contains(FName(TEXT("counter"))) || What == TEXT("blue_plate") || What == TEXT("coffee")))
 		{
 			// Eaten at the counter.
 			Combatant->Heal(Def->Effect.Heal * Count);
@@ -487,186 +481,139 @@ bool UBCEconomySubsystem::RunShopRow(UBCWalletComponent& Wallet, const FBCPlace&
 			OutText = TEXT("Your pockets are full");
 			return false;
 		}
-		Sold(What, Count);
-		OutText = Row.Name;
+		Shelf().Sold.FindOrAdd(What) += Count;
 		return Done(BCEconomyTags::Bought, -Price);
 	}
-	if (Verb == TEXT("gun"))
+	if (Verb == TEXT("gun") || Verb == TEXT("ammo"))
 	{
 		const FBCGunOffer* Gun = BCEconomyTables::FindGun(What);
 		if (!Gun || !Player->AddMoney(-Price))
 		{
 			return false;
 		}
-		Combatant->GiveWeapon(What, Gun->bEach ? Count : Gun->Rounds, false);
-		OutText = Gun->Name;
-		return Done(BCEconomyTags::Bought, -Price);
-	}
-	if (Verb == TEXT("ammo"))
-	{
-		const FBCGunOffer* Gun = BCEconomyTables::FindGun(What);
-		if (!Gun || !Player->AddMoney(-Price))
+		if (Verb == TEXT("ammo"))
 		{
-			return false;
+			Combatant->GiveAmmo(What, Gun->BoxRounds * Count);
 		}
-		Combatant->GiveAmmo(What, Gun->BoxRounds * Count);
-		OutText = Row.Name;
-		return Done(BCEconomyTags::Bought, -Price);
-	}
-	if (Verb == TEXT("outfit"))
-	{
-		if (Wallet.GetOutfits().Contains(What) || !Player->AddMoney(-Row.Price))
+		else
 		{
-			return false;
+			Combatant->GiveWeapon(What, Gun->bEach ? Count : Gun->Rounds, false);
+			Shelf().Sold.FindOrAdd(What) += Count;
 		}
-		Wallet.AddOutfit(What);
-		OutText = Row.Name;
-		return Done(BCEconomyTags::Bought, -Row.Price);
+		return Done(BCEconomyTags::Bought, -Price);
 	}
 	if (Verb == TEXT("wear"))
 	{
 		return RunHideoutRow(Wallet, Place, By, Row, Verb, What, 1, OutText, OutCents);
 	}
-	if (Verb == TEXT("sell"))
+	if (Verb == TEXT("sell") || Verb == TEXT("sellgun"))
 	{
-		if (!Wallet.RemoveItem(What, Count))
+		const int32 Line = FindBuyer(*Trade, What);
+		if (Line == INDEX_NONE || !(Verb == TEXT("sell") ? Wallet.RemoveItem(What, Count) : Combatant->TakeWeapon(What)))
 		{
 			return false;
 		}
+		Shelf().Spent.FindOrAdd(Line) += -Price;
 		Player->AddMoney(-Price);
-		OutText = Row.Name;
 		return Done(BCEconomyTags::Sold, -Price);
 	}
-	if (Verb == TEXT("sellall"))
+
+	// ---- services
+	FString OfferId = What.ToString();
+	FString Extra;
+	OfferId.Split(TEXT("|"), &OfferId, &Extra);
+	const FName Wanted(*OfferId);
+	const FBCServiceOffer* Offer = Trade->Services.FindByPredicate([Wanted](const FBCServiceOffer& O) { return O.Id == Wanted; });
+	if (!Offer || (Verb != TEXT("svc") && Verb != TEXT("paint")))
 	{
-		TArray<FBCCounterRow> Rows;
-		ShopRows(Place, Wallet, By, Rows);
-		int64 Total = 0;
-		for (const FBCCounterRow& Each : Rows)
-		{
-			const FBCItemDef* Def = Each.Id.ToString().StartsWith(TEXT("sell:")) ? BCEconomyTables::FindItem(this, Each.Picture) : nullptr;
-			const int32 Have = Def && Def->Kind == EBCItemKind::Valuable ? Wallet.CountItem(Def->Id) : 0;
-			if (Have > 0 && Wallet.RemoveItem(Def->Id, Have))
-			{
-				Total += static_cast<int64>(-Each.Price) * Have;
-			}
-		}
-		if (Total <= 0)
-		{
-			return false;
-		}
-		Player->AddMoney(Total);
-		OutText = TEXT("Pleasure doing business");
-		return Done(BCEconomyTags::Sold, Total);
+		return false;
 	}
-	if (Verb == TEXT("sellgun"))
+	const FName Service = Offer->Verb;
+	APawn* CarPawn = FindCar(Place.GetDoorLocation(), 2600.f, By);
+	IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(CarPawn);
+	const bool bForCar = Service == TEXT("fuel") || Service == TEXT("fix") || Service == TEXT("wash_car") || Service == TEXT("paint") || Service == TEXT("plates") || Service == TEXT("sell_car");
+	if (bForCar && !Car)
 	{
-		if (!Combatant->TakeWeapon(What))
+		OutText = TEXT("The car is gone");
+		return false;
+	}
+	if (Service == TEXT("sell_car"))
+	{
+		FBCVehicleReadout Readout;
+		Car->GetReadout(Readout);
+		if (Car->FindSeatOf(By) != INDEX_NONE)
+		{
+			Car->TryExit(By, true);
+		}
+		if (!CarPawn->Destroy())
 		{
 			return false;
 		}
 		Player->AddMoney(-Row.Price);
-		OutText = Row.Name;
-		return Done(BCEconomyTags::Sold, -Row.Price);
+		OutText = FString::Printf(TEXT("Sold: %s"), *Readout.Name);
+		Raise(BCEconomyTags::CarSold, By, nullptr, By->GetActorLocation(), Readout.Model, static_cast<float>(-Row.Price));
+		OutCents = -Row.Price;
+		return true;
 	}
-	if (Verb == TEXT("car") || Verb == TEXT("paint"))
-	{
-		APawn* CarPawn = FindCar(Place.GetDoorLocation(), 2600.f, By);
-		IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(CarPawn);
-		if (!Car)
-		{
-			OutText = TEXT("The car is gone");
-			return false;
-		}
-		if (What == TEXT("sell"))
-		{
-			FBCVehicleReadout Readout;
-			Car->GetReadout(Readout);
-			if (Car->FindSeatOf(By) != INDEX_NONE)
-			{
-				Car->TryExit(By, true);
-			}
-			CarPawn->Destroy();
-			Player->AddMoney(-Row.Price);
-			OutText = FString::Printf(TEXT("Sold: %s"), *Readout.Name);
-			Raise(BCEconomyTags::CarSold, By, nullptr, By->GetActorLocation(), Readout.Model, static_cast<float>(-Row.Price));
-			OutCents = -Row.Price;
-			return true;
-		}
-		if (!Player->AddMoney(-Row.Price))
-		{
-			return false;
-		}
-		if (Verb == TEXT("paint"))
-		{
-			const TArray<FBCPaintOffer>& Paints = BCEconomyTables::GetPaints();
-			const int32 Index = FCString::Atoi(*What.ToString());
-			if (!Paints.IsValidIndex(Index))
-			{
-				Player->AddMoney(Row.Price);
-				return false;
-			}
-			Car->SetPaint(Paints[Index].Colour, FColor(0x0c, 0x0c, 0x0d));
-			Car->Wash();
-		}
-		else if (What == TEXT("fuel"))
-		{
-			Car->AddFuel(1.f);
-		}
-		else if (What == TEXT("fix"))
-		{
-			Car->Repair(1.f, true);
-			Car->AddWater();
-		}
-		else if (What == TEXT("wash"))
-		{
-			Car->Wash();
-		}
-		else if (What == TEXT("plates"))
-		{
-			Car->SetPlate(FString::Printf(TEXT("AR %d-%d"), Random.RandRange(100, 999), Random.RandRange(100, 999)));
-		}
-		OutText = Row.Name;
-		return Done(BCEconomyTags::Bought, -Row.Price);
-	}
-	if (Verb != TEXT("svc") || !Player->AddMoney(-Row.Price))
+	const TArray<FBCPaintOffer>& Paints = BCEconomyTables::GetPaints();
+	const int32 Paint = FCString::Atoi(*Extra);
+	if ((Service == TEXT("paint") && !Paints.IsValidIndex(Paint)) || (Row.Price > 0 && !Player->AddMoney(-Row.Price)))
 	{
 		return false;
 	}
 
-	// ---- services, already paid
+	// Paid; from here on nothing can fail.
 	IBCMissionsInterface* Story = IBCMissionsInterface::Get(this);
 	IBCLawInterface* Law = IBCLawInterface::Get(this);
-	if (What == TEXT("heal") || What == TEXT("bath"))
+	if (Service == TEXT("paint"))
 	{
-		Combatant->Heal(What == TEXT("heal") ? 1000.f : 45.f);
-		OutText = What == TEXT("heal") ? TEXT("Good as new, nearly") : TEXT("Clean, for once");
+		Car->SetPaint(Paints[Paint].Colour, FColor(0x0c, 0x0c, 0x0d));
+		Car->Wash();
 	}
-	else if (What == TEXT("room"))
+	else if (Service == TEXT("fuel"))
+	{
+		Car->AddFuel(1.f);
+	}
+	else if (Service == TEXT("fix"))
+	{
+		Car->Repair(FMath::Clamp(Offer->Amount, 0.05f, 1.f), Offer->Amount >= 0.99f);
+		Car->AddWater();
+	}
+	else if (Service == TEXT("wash_car"))
+	{
+		Car->Wash();
+	}
+	else if (Service == TEXT("plates"))
+	{
+		Car->SetPlate(FString::Printf(TEXT("AR %d-%d"), Random.RandRange(100, 999), Random.RandRange(100, 999)));
+	}
+	else if (Service == TEXT("heal") || Service == TEXT("bath"))
+	{
+		Combatant->Heal(Offer->Amount);
+	}
+	else if (Service == TEXT("room"))
 	{
 		Wallet.RoomPlace = Place.Id;
 		Wallet.RoomUntil = GetGameHours() + 24.0;
 		OutText = TEXT("The room is yours until this time tomorrow");
 	}
-	else if (What == TEXT("rumour"))
+	else if (Service == TEXT("rumour"))
 	{
 		// The same place tells the same story all day.
-		Wallet.EditSession().Line = BCEconomyTables::PickRumour(Game->Day * 7 + Place.Index);
-		OutText = TEXT("He leans over the counter");
+		Wallet.EditSession().Line = BCEconomyTables::PickRumour(GetToday() * 7 + Place.Index);
 	}
-	else if (What == TEXT("haircut"))
+	else if (Service == TEXT("calm"))
 	{
 		if (Law && Law->GetHeat(Player) > 0.f)
 		{
-			Law->SetHeat(Player, FMath::Max(0.f, Law->GetHeat(Player) - 0.5f));
+			Law->SetHeat(Player, FMath::Max(0.f, Law->GetHeat(Player) - Offer->Amount));
 		}
-		OutText = TEXT("Another man looks out of the mirror");
 	}
-	else if (What == TEXT("donate"))
+	else if (Service == TEXT("donate"))
 	{
 		if (Story)
 		{
-			Story->AddSympathy(2.f * Style(By, TEXT("sympathyGain")));
+			Story->AddSympathy(FMath::Clamp(Row.Price / 200.f, 0.3f, 2.5f) * Style(By, TEXT("sympathyGain")));
 		}
 		if (IBCLifeInterface* Life = IBCLifeInterface::Get(this))
 		{
@@ -680,18 +627,13 @@ bool UBCEconomySubsystem::RunShopRow(UBCWalletComponent& Wallet, const FBCPlace&
 		}
 		OutText = TEXT("God bless you, friend");
 	}
-	else if (What == TEXT("bribe"))
+	else if (Service == TEXT("bribe"))
 	{
 		if (UBCRobberySubsystem* Robbery = GetRobbery())
 		{
 			Robbery->SetBribed();
 		}
 		OutText = TEXT("He puts the envelope in the drawer without looking at it");
-	}
-	else
-	{
-		Player->AddMoney(Row.Price);
-		return false;
 	}
 	return Done(BCEconomyTags::Bought, -Row.Price);
 }
@@ -793,8 +735,8 @@ void UBCEconomySubsystem::HideoutRows(const FBCPlace& Place, const UBCWalletComp
 
 	for (const FName Mine : Wallet.GetOutfits())
 	{
-		const FBCOutfitOffer* Outfit = BCEconomyTables::FindOutfit(Mine);
-		NewRow(Out, TEXT("wear"), Mine, TEXT("Clothes"), Outfit ? FString(Outfit->Name) : BCEconomyTables::GetName(this, Mine), Outfit ? FString(Outfit->Text) : FString(), 0).Picture = Mine;
+		const FBCOutfitOffer* Outfit = BCEconomyTables::FindOutfit(this, Mine);
+		NewRow(Out, TEXT("wear"), Mine, TEXT("Clothes"), Outfit ? Outfit->Name : BCEconomyTables::GetName(this, Mine), Outfit ? Outfit->Text : FString(), 0).Picture = Mine;
 	}
 
 	const APawn* CarPawn = FindCar(Place.GetDoorLocation(), 2600.f, By);
@@ -839,7 +781,7 @@ void UBCEconomySubsystem::HideoutRows(const FBCPlace& Place, const UBCWalletComp
 	{
 		NewRow(Out, TEXT("dress"), TEXT("wounds"), TEXT("House"), TEXT("Dress the wounds"), TEXT("From the medicine shelf."), 0);
 	}
-	const TArray<FBCUpgrade>& Upgrades = BCEconomyTables::GetUpgrades();
+	const TArray<FBCUpgrade>& Upgrades = BCEconomyTables::GetUpgrades(this);
 	for (int32 Index = 0; Index < Upgrades.Num(); ++Index)
 	{
 		if (!(House->Upgrades & (1 << Index)))
@@ -1001,7 +943,7 @@ bool UBCEconomySubsystem::RunHideoutRow(UBCWalletComponent& Wallet, const FBCPla
 	}
 	if (Verb == TEXT("up"))
 	{
-		const TArray<FBCUpgrade>& Upgrades = BCEconomyTables::GetUpgrades();
+		const TArray<FBCUpgrade>& Upgrades = BCEconomyTables::GetUpgrades(this);
 		const int32 Index = Upgrades.IndexOfByPredicate([What](const FBCUpgrade& Upgrade) { return Upgrade.Id == What; });
 		FBCSafehouse* House = GetState()->EditSafehouse(Place.Id);
 		if (Index == INDEX_NONE || !House || (House->Upgrades & (1 << Index)) || !Player->AddMoney(-Row.Price))

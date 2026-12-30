@@ -1,8 +1,9 @@
 // Walks every branch of every mission the way a player could, then checks that the missions agree with each other.
 //   node tools/lint-missions.mjs [filter] [--warn] [--stats]
 // filter: part of a file name or mission id. Errors exit 1. --warn also prints matters of taste (repeats, dull runs). --stats prints one line per mission.
+// Side missions are also read by ten crews (solo pair, lone players, mixed fours and sixes): docs/ARCHITECTURE.md, "Any crew". --crew=nelson,kelly prints what that crew hears.
 // Replaces the scratch walkers of the story, law, people and dust bowl authors. tools/check-content.mjs still checks the basic format.
-import fs from 'fs';import path from 'path';import {pathToFileURL} from 'url';import {LOC} from '../src/data/locations.js';import {IDS} from '../src/content/residents/_ids.js';
+import fs from 'fs';import path from 'path';import {pathToFileURL} from 'url';import {LOC} from '../src/data/locations.js';import {IDS} from '../src/content/residents/_ids.js';import {NAMES,crewLine,crewText} from '../src/content/missions/_story_kit.js';
 const args=process.argv.slice(2),filter=args.find(a=>!a.startsWith('--'))||'',WARN=args.includes('--warn'),STATS=args.includes('--stats');
 const DIR=path.resolve(import.meta.dirname,'../src/content/missions');
 const all=[];for(const f of fs.readdirSync(DIR).filter(f=>f.endsWith('.js')&&f[0]!=='_').sort())for(const m of [].concat((await import(pathToFileURL(path.join(DIR,f)))).default))all.push([f,m]);
@@ -89,6 +90,27 @@ for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set
  if(STATS)console.log(m.id.padEnd(32),`stages ${S.length} steps ${min}-${max} kinds ${new Set(S.map(s=>s.type)).size} choices ${S.filter(s=>s.type==='choice').length} checkpoints ${S.filter(s=>s.checkpoint).length} states ${steps}`);
  for(const e of errs)errors.push(`${m.id}  ${e}`);for(const w of warns)warnings.push(`${m.id}  ${w}`)}
 
+// ---- any crew: who says what when the party is not Clyde and Bonnie
+const CREWS=['clyde,bonnie','nelson','ma_barker','clyde','bonnie','dillinger,floyd','clyde,kelly','st_clair,bonnie','dillinger,kelly,st_clair,blanche,nelson,buck','floyd,clyde,bonnie,nelson,ma_barker,st_clair'].map(c=>c.split(','));
+const CAST=Object.keys(NAMES),show=args.find(a=>a.startsWith('--crew='))?.slice(7).split(',');let read=0,tuned=0,variants=0;
+const calls=(t,id)=>{const n=NAMES[id][2],q=n.replace('.','\\.');return new RegExp(`^${q}[,.!?]|, ${q}[.,!?]|[.!?] ${q}[.,!?]`).test(t)||(id==='bonnie'&&/(^|, |[.!?] )Miss (Parker|Bonnie)[,.!?]/.test(t))};
+for(const[file,m]of all){if(m.kind!=='side'||!want(file,m))continue;const need=m.requires?.cast,no=new Set(),dull=new Set();if(!m.stages.some(s=>lines(s).some(l=>l[2]))){warnings.push(m.id+'  written for Clyde and Bonnie only: no lines for any other crew');continue}
+ if(need&&need.some(id=>!NAMES[id]))no.add('requires.cast has an unknown character');
+ if(m.requires?.afterDay>=466&&!m.setup?.limp?.includes('bonnie'))no.add('after 10 June 1933 Bonnie limps: setup.limp');
+ for(const s of m.stages)for(const l of lines(s)){const c=l[2];if(!c)continue;tuned++;for(const[k,v]of Object.entries(c)){if(k==='as'){if(!/^[a-z]+$/.test(v))no.add('bad role '+v);continue}if(k==='if'){for(const q in v)if(!(q==='party'&&v[q]>0||q==='cast'&&NAMES[v[q]]))no.add('bad line condition '+JSON.stringify(v));continue}
+   if(k!=='any'&&!NAMES[k])no.add(`"${k}" is nobody in the cast: ${l[1].slice(0,40)}`);if(k!=='any')variants++;if(typeof v!=='string'&&v!==true)no.add('a variant must be words or true: '+l[1].slice(0,40));if(typeof v==='string'&&v.length>330)no.add('long variant: '+v.slice(0,40));if(/[\u2013\u2014\u2018\u2019\u201c\u201d]/.test(v))no.add('odd punctuation: '+v.slice(0,40))}}
+ for(const crew of show?[show]:CREWS){const pair=crew.length===2&&crew.includes('clyde')&&crew.includes('bonnie');if(need&&!need.some(id=>crew.includes(id)))continue;read++;
+  const mem={},here=new Set((m.setup?.companions||[]).filter(k=>NAMES[k])),W=crew.length>3?crew.length+' players':crew.join('+');if(show)console.log(`\n## ${m.title}`);const meet=l=>{for(const q of l||[])if(NAMES[q.preset])here.add(q.preset)};meet(m.spawn);
+  const seen=t=>{if(!t||pair)return;const u=crewText(m,t,crew);for(const[id,n]of[['clyde','Clyde'],['bonnie','Bonnie']])if(!crew.includes(id)&&!here.has(id)&&new RegExp(`\\b${n}('s)? (takes|goes|asks|finds|has|knows|doesn)|with ${n}\\b|^Collect ${n}|is ${n}'s|"[^"]*\\b${n}\\b[^"]*"$|\\. ${n} \\w+\\.`).test(u))no.add(`${W}: "${u.slice(0,60)}" needs ${n}`)};
+  for(const[i,s]of m.stages.entries()){meet(s.spawn);for(const t of[s.objective,s.prompt,...(s.options||[]).map(o=>o.text)])seen(t);const L=lines(s),out=[];let prev=null;if(show&&s.objective)console.log('- '+crewText(m,s.objective,crew));
+   for(const l of L){const r=crewLine(l,crew,mem,[...here]);if(!r)continue;out.push(r);const[w,t,to]=r;if(show)console.log(`${w}: ${t}`);
+    if(pair&&(w!==l[0]||t!==l[1]))no.add(`the solo pair no longer reads: ${l[1].slice(0,50)}`);
+    if(NAMES[w]&&!crew.includes(w)&&!here.has(w))no.add(`${W}: ${w} speaks but is not in the party: ${t.slice(0,50)}`);if(!t||/[{}]/.test(t))no.add(`${W}: unfinished words: ${t}`);
+    if(!pair)for(const id of['clyde','bonnie'])if(!crew.includes(id)&&!here.has(id)&&calls(t,id))no.add(`${W}: ${w} talks to ${id}, who is not there: ${t.slice(0,60)}`);
+    if(crew.length===1&&prev&&prev[0]===w&&prev[1]!==l[0]&&crew.includes(w))dull.add(`alone, ${w} answers himself at ${i}: ${t.slice(0,50)}`);prev=[w,l[0]]}
+   if(L.length&&!out.length&&s.type==='dialogue')no.add(`${W}: nobody has anything to say at stage ${i}`)}}
+ for(const e of no)errors.push(`${m.id}  ${e}`);for(const w of dull)warnings.push(`${m.id}  ${w}`)}
+
 // ---- the same thing said twice, in different missions
 const grams=new Map(),people=new Map(),numbers={};
 for(const[f,m]of all){const T=[...m.stages.flatMap(s=>lines(s).map(l=>l[1])),m.news?.body,m.epilogue,m.blurb].filter(Boolean);
@@ -97,4 +119,5 @@ for(const[f,m]of all){const T=[...m.stages.flatMap(s=>lines(s).map(l=>l[1])),m.n
 const done=new Set();for(const[g,ids]of grams)if(ids.size>1){const k=[...ids].sort().join(' + ');if(done.has(k))continue;done.add(k);if([...ids].some(i=>want('',byId.get(i))))warnings.push(`same words in ${k}: "${g}"`)}
 if(!filter){for(const[s,n]of people){const r=Object.values(IDS).filter(v=>v[0].endsWith(' '+s)).map(v=>v[0]);if(n.size>1||r.length)warnings.push(`surname ${s}: ${[...n,...r].join(', ')}`)}warnings.push('numbers: '+Object.entries(numbers).map(([k,v])=>k+' '+v).join(', '))}
 if(WARN)for(const w of warnings)console.log('warn ',w);for(const e of errors)console.log('ERR  ',e);
+console.log(`${read} readings by ${CREWS.length} crews, ${tuned} lines for any crew, ${variants} character variants`);
 console.log(`${all.filter(([f,m])=>want(f,m)).length} missions walked: ${errors.length} errors, ${warnings.length} warnings${WARN?'':' (--warn shows them)'}`);process.exit(errors.length?1:0);

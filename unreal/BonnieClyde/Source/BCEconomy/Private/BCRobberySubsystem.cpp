@@ -232,6 +232,10 @@ uint32 UBCRobberySubsystem::FindSafePoint(const FBCPlace& Place, const FBCTakePr
 
 bool UBCRobberySubsystem::IsLoadMark(const FBCMark& Mark, const FBCPlace& Place, const FBCTakeProfile& Profile)
 {
+	if (Mark.Kind == TEXT("loot") && Mark.RoomKind == TEXT("vault") && Mark.Item == TEXT("cash"))
+	{
+		return true;
+	}
 	if (Mark.Kind != TEXT("safe") && !(Mark.Kind == TEXT("loot") && !Profile.Guns.IsEmpty()))
 	{
 		return false;

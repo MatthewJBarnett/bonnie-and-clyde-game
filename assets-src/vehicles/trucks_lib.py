@@ -504,7 +504,7 @@ def world(s):
     w = s.world; w.node_tree or setattr(w, 'use_nodes', True); t = w.node_tree; bg = next(n for n in t.nodes if n.type == 'BACKGROUND')
     if bg.inputs[0].links: return
     g = TM.G(w); sk = g.n('ShaderNodeTexSky'); sk.sky_type = 'MULTIPLE_SCATTERING'; sk.sun_disc = False; sk.sun_elevation = math.radians(42); sk.sun_rotation = math.radians(145); g.co = g.n('ShaderNodeTexCoord').outputs['Generated']; sp = g.n('ShaderNodeSeparateXYZ'); g.put(sp.inputs[0], g.co); z = sp.outputs[2]
-    hgt = g.math('ADD', .015, g.math('MULTIPLY', g.ramp(g.noise(5., 8), .35, .8), .10)); tr = g.ramp(g.math('SUBTRACT', z, hgt), .006, -.006); gr = g.ramp(z, .0, -.02); c = g.mix(tr, sk.outputs[0], (.16, .19, .10)); c = g.mix(gr, c, (1.1, .85, .6)); g.put(bg.inputs[0], c); bg.inputs[1].default_value = .16
+    hgt = g.math('ADD', .015, g.math('MULTIPLY', g.ramp(g.noise(9., 9), .35, .8), .045)); tr = g.ramp(g.math('SUBTRACT', z, hgt), .006, -.006); gr = g.ramp(z, .0, -.02); c = g.mix(tr, sk.outputs[0], (.16, .19, .10)); c = g.mix(gr, c, (1.1, .85, .6)); g.put(bg.inputs[0], c); bg.inputs[1].default_value = .115
 def ground():
     m = bpy.data.materials.get('ground_')
     if m: return m
@@ -515,10 +515,10 @@ def shots(name, objs, views, size=(900, 600), samples=24, focus=None):
     s = bpy.context.scene; s.cycles.samples = samples; s.render.resolution_x, s.render.resolution_y = size; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = .35; bpy.context.view_layer.update(); world(s)
     P = [o.matrix_world @ V(c) for o in objs if o.type == 'MESH' for c in o.bound_box]; lo = V([min(p[i] for p in P) for i in range(3)]); hi = V([max(p[i] for p in P) for i in range(3)]); mid = (lo + hi) / 2; R = (hi - lo).length / 2; made = []
     def add(n, d): o = bpy.data.objects.new(n, d); s.collection.objects.link(o); made.append(o); return o
-    sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 4.2; sun.angle = .0095; sun.color = (1, .93, .84); add('sun', sun).rotation_euler = (.80, .10, -.60)
+    sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 5.6; sun.angle = .0095; sun.color = (1, .93, .84); add('sun', sun).rotation_euler = (.80, .10, -.60)
     fl = kit.mesh('floor_', [(-60, -60, lo.z), (60, -60, lo.z), (60, 60, lo.z), (-60, 60, lo.z)], [(0, 1, 2, 3)], ground()); made.append(fl); cam = bpy.data.cameras.new('cam'); cam.lens = 55; c = add('cam', cam); s.camera = c; ims = []
     for i, v in enumerate(views):
-        tgt, k = (mid, 1.) if len(v) == 3 else (V(v[3]), v[4]); d = V(v[:3]).normalized(); c.location = tgt + d * R * 2.75 * k; c.location.z = max(c.location.z, .12); c.rotation_euler = (tgt - c.location).to_track_quat('-Z', 'Y').to_euler(); f = os.path.join(kit.ROOT, '.tmp', 'bake', 'trucks', f'v_{name}_{i}.png'); s.render.filepath = f; bpy.ops.render.render(write_still=True); ims.append(Image.open(f).convert('RGB'))
+        tgt, k = (mid, 1.) if len(v) == 3 else (V(v[3]), v[4]); d = V(v[:3]).normalized(); c.location = tgt + d * R * 2.95 * k; c.location.z = max(c.location.z, .12); c.rotation_euler = (tgt - c.location).to_track_quat('-Z', 'Y').to_euler(); f = os.path.join(kit.ROOT, '.tmp', 'bake', 'trucks', f'v_{name}_{i}.png'); s.render.filepath = f; bpy.ops.render.render(write_still=True); ims.append(Image.open(f).convert('RGB'))
     n = 2 if len(ims) > 1 else 1; W, H = size; sh = Image.new('RGB', (W * n, H * math.ceil(len(ims) / n)))
     for i, im in enumerate(ims): sh.paste(im, (i % n * W, i // n * H))
     f = os.path.join(kit.ROOT, 'shots', 'blender', name + '.png'); os.makedirs(os.path.dirname(f), exist_ok=True); sh.save(f); print('SHEET', f)

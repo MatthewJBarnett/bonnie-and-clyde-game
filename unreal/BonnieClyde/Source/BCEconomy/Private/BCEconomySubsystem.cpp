@@ -1468,6 +1468,7 @@ bool UBCEconomySubsystem::RunMark(const FBCMark& Mark, const FBCPlace& Place, AP
 			return false;
 		}
 		Vehicle->AddFuel(Part);
+		Vehicle->AddWater(); // the bucket by the pump is free
 		Wallet.SendReceipt(TEXT("fuel"), true, FString::Printf(TEXT("Gasoline, %s"), *BCEconomyTables::Money(Price)), -Price);
 		Raise(BCEconomyTags::Bought, By, nullptr, Mark.Location, TEXT("fuel"), static_cast<float>(Price));
 		return true;

@@ -174,7 +174,12 @@ namespace
 			if (Verb == TEXT("sell_goods") || Verb == TEXT("sell_moonshine"))
 			{
 				FBCBuyLine Line;
-				Line.What = Verb == TEXT("sell_goods") ? TArray<FName>({ TEXT("valuable"), TEXT("moonshine"), TEXT("weapon") }) : TArray<FName>({ TEXT("moonshine") });
+				Line.What.Add(TEXT("moonshine"));
+				if (Verb == TEXT("sell_goods"))
+				{
+					Line.What.Add(TEXT("valuable"));
+					Line.What.Add(TEXT("weapon"));
+				}
 				Line.bHot = true;
 				Trade.Buys.Add(Line);
 			}

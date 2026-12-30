@@ -643,12 +643,13 @@ void ABCPokerGame::CosmeticTick(float DeltaSeconds)
 	HidePieces(TEXT("c"));
 	if (State.bFurniture)
 	{
-		if (UStaticMeshComponent* Table = Piece(TEXT("table"), TEXT("card_table"), TEXT("table"), FVector(110.0, 110.0, 75.0), BCInk::Baize))
+		if (UStaticMeshComponent* Table = Piece(TEXT("table"), TEXT("furniture/table_saloon"), TEXT(""), FVector(110.0, 110.0, 75.0), BCInk::Baize))
 		{
 			Table->SetRelativeLocation(FVector(0.0, 0.0, Table->GetRelativeScale3D().Equals(FVector::OneVector) ? 0.0 : 37.5));
 		}
 	}
-	const double Top = 75.6;
+	// The saloon table of the game, or the felt of the poker table in a casino.
+	const double Surface = State.bFurniture ? 74.2 : 76.7;
 	for (int32 Seat = 0; Seat < State.Seats.Num() && Shared.Seats.IsValidIndex(Seat); ++Seat)
 	{
 		const float Yaw = GetChairYaw(GetChair(Seat));
@@ -656,7 +657,7 @@ void ABCPokerGame::CosmeticTick(float DeltaSeconds)
 		const FVector Side(-Out.Y, Out.X, 0.0);
 		if (State.bFurniture && !Shared.Seats[Seat].bEmpty)
 		{
-			if (UStaticMeshComponent* Chair = Piece(FName(TEXT("chair"), Seat + 1), TEXT("card_chair"), TEXT("chair"), FVector(40.0, 40.0, 44.0), BCInk::Dim(BCInk::Brass, 0.3f)))
+			if (UStaticMeshComponent* Chair = Piece(FName(TEXT("chair"), Seat + 1), TEXT("furniture/chair_bentwood"), TEXT(""), FVector(40.0, 40.0, 44.0), BCInk::Dim(BCInk::Brass, 0.3f)))
 			{
 				Chair->SetRelativeLocationAndRotation(Out * 90.0 + FVector(0.0, 0.0, Chair->GetRelativeScale3D().Equals(FVector::OneVector) ? 0.0 : 22.0), FRotator(0.f, Yaw + 180.f, 0.f));
 			}
@@ -670,7 +671,7 @@ void ABCPokerGame::CosmeticTick(float DeltaSeconds)
 			if (UStaticMeshComponent* Mesh = Piece(FName(*FString::Printf(TEXT("c%d_%d_%d"), Seat, Index, bUp ? Card : 99)), TEXT("cards"), *Part, FVector(8.9, 6.3, 0.04), bUp ? BCInk::Paper : BCInk::Red))
 			{
 				// Models lie face up on the table; a hidden card is turned over.
-				Mesh->SetRelativeLocationAndRotation(Out * 37.0 + Side * ((Index - 2) * (bUp ? 6.8 : 2.2)) + FVector(0.0, 0.0, Top + 0.05 * Index), FRotator(0.f, Yaw + (Index - 2) * 4.f, bUp ? 0.f : 180.f));
+				Mesh->SetRelativeLocationAndRotation(Out * 37.0 + Side * ((Index - 2) * (bUp ? 6.8 : 2.2)) + FVector(0.0, 0.0, Surface + 0.05 * Index), FRotator(0.f, Yaw + (Index - 2) * 4.f, bUp ? 0.f : 180.f));
 			}
 		}
 		const int32 Chips = Shared.Seats[Seat].bEmpty ? 0 : FMath::Clamp(static_cast<int32>(Shared.Seats[Seat].Stack * 2 / FMath::Max<int64>(1, State.Unit)), 0, 24);
@@ -678,7 +679,7 @@ void ABCPokerGame::CosmeticTick(float DeltaSeconds)
 		{
 			if (UStaticMeshComponent* Mesh = Piece(FName(*FString::Printf(TEXT("chips%d_%d"), Seat, Pile)), TEXT("chips"), TEXT("stack"), FVector(3.9, 3.9, 2.6), BCInk::Paper))
 			{
-				Mesh->SetRelativeLocation(Out * 42.0 + Side * (18.0 + Pile * 4.5) + FVector(0.0, 0.0, Top));
+				Mesh->SetRelativeLocation(Out * 42.0 + Side * (18.0 + Pile * 4.5) + FVector(0.0, 0.0, Surface));
 			}
 		}
 	}
@@ -687,7 +688,7 @@ void ABCPokerGame::CosmeticTick(float DeltaSeconds)
 	{
 		if (UStaticMeshComponent* Mesh = Piece(FName(*FString::Printf(TEXT("cpot%d"), Pile)), TEXT("chips"), TEXT("loose"), FVector(6.0, 6.0, 1.2), BCInk::Red))
 		{
-			Mesh->SetRelativeLocation(FRotator(0.f, Pile * 137.5f, 0.f).Vector() * (2.6 * FMath::Sqrt(static_cast<double>(Pile))) + FVector(0.0, 0.0, Top));
+			Mesh->SetRelativeLocation(FRotator(0.f, Pile * 137.5f, 0.f).Vector() * (2.6 * FMath::Sqrt(static_cast<double>(Pile))) + FVector(0.0, 0.0, Surface));
 		}
 	}
 }

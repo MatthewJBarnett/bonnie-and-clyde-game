@@ -25,6 +25,8 @@ def add(verts, faces, mat, node='', bevel=0, seg=3, sharp=42, small=False, uvw=1
     return o
 def ob(n): return bpy.data.objects[n]
 def cut(o, *cutters):
+    if o.get('bevel'):                     # round the outside before holes are cut; set o['bevel'] again for the new edges
+        b = o.modifiers.new('v', 'BEVEL'); b.width = o['bevel'] / 1000; b.segments = o['seg']; b.limit_method = 'ANGLE'; b.angle_limit = math.radians(33); b.use_clamp_overlap = True; kit.apply_modifiers(o); o['bevel'] = 0
     for c in cutters:
         m = o.modifiers.new('b', 'BOOLEAN'); m.object = c; m.operation = 'DIFFERENCE'; m.solver = 'EXACT'
     kit.apply_modifiers(o)
@@ -249,7 +251,7 @@ def mat(name, c1, c2=None, rough=.5, metal=0., rvar=.12, var=30, stretch=(1, 1, 
     col = g.mix(g.step(g.noise(var, stretch, 6, .6, 3.1 + off), *contrast), c1, c2); H = g.noise(bump_scale, bump_stretch, 3, .5, 7.7); hs = [(H, bump)]
     if wood:
         ring = g.step(g.noise(var * 3.2, stretch, 3, .5, 9 + off, 1.2), .4, .62); col = g.mix(g.math('MULTIPLY', ring, .55 * wood), col, tuple(x * .35 for x in c1))
-        pore = g.step(g.noise(var * 28, (stretch[0], stretch[1] * .35, stretch[2]), 2, .5, 1.3), .54, .68); col = g.mix(g.math('MULTIPLY', pore, .5 * wood), col, tuple(x * .22 for x in c1)); hs.append((g.math('SUBTRACT', 1, pore), .12 * wood))
+        pore = g.step(g.noise(var * 28, tuple(a if a > .5 else a * .35 for a in stretch), 2, .5, 1.3), .57, .7); col = g.mix(g.math('MULTIPLY', pore, .5 * wood), col, tuple(x * .22 for x in c1)); hs.append((g.math('SUBTRACT', 1, pore), .045 * wood))
     if image:
         uv = g.n('UVMap', uv_map='src').outputs[0]; im = g.n('TexImage', {'Vector': uv}, image=bpy.data.images.load(image), extension='EXTEND').outputs[0]
         col = g.mix(.35, im, col, 'MULTIPLY') if not multiply else g.mix(1., im, g.mix(.5, col, (1, 1, 1)), 'MULTIPLY')

@@ -21,9 +21,7 @@ def truck_flatbed():
         for k in range(4): box(0, y1 - .048, z + .13 + k * .19, 1.90, .022, .115, 'wood_x', .005)
     PIV['trunk'] = V((0, y1, z + .02))
     # load: hay bales, feed sacks, milk can, spare, rope
-    for x, y, r, zz in ((-.46, .92, 0, 0), (.44, 1.0, .06, 0), (-.40, .95, -.05, .37)):
-        p = box(0, 0, 0, .94, .46, .36, 'hay', .035, 2); p.xf(M.Translation((x, y, z + .20 + zz)) @ M.Rotation(r, 4, 'Z'))
-        for o in (-.22, .22): rod([(o, -.235, -.18), (o, -.235, .18), (o, .235, .18), (o, .235, -.18)], .005, 'rope', 4, closed=True).xf(M.Translation((x, y, z + .20 + zz)) @ M.Rotation(r, 4, 'Z'))
+    bale([M.Translation((x, y, z + .20 + zz)) @ M.Rotation(r, 4, 'Z') for x, y, r, zz in ((-.46, .92, 0, 0), (.44, 1.0, .06, 0), (-.40, .95, -.05, .37))])
     for i, (x, y, r, zz) in enumerate(((.5, 1.70, .2, 0), (.42, 2.12, -.3, 0), (.50, 1.90, .5, .17))): sack(x, y, z + .10 + zz, r)
     lathe([(0, 0), (.15, 0), (.155, .02), (.155, .33), (.145, .37), (.085, .43), (.08, .50), (.10, .52), (.10, .54), (.075, .555), (0, .565)], (-.62, 2.32, z + .02), 'z', 16, 'galv'); rod([(-.775, 2.32, z + .36), (-.80, 2.32, z + .33), (-.80, 2.32, z + .25), (-.775, 2.32, z + .22)], .010, 'galv', 5).dup(M.Translation((-.62, 2.32, 0)) @ M.Rotation(pi, 4, 'Z') @ M.Translation((.62, -2.32, 0)))
     taillamp(.62, 2.72, .72, both=True); box(.62, 2.70, .76, .03, .03, .10, 'chassis', .003).mir(); plate(.36, 2.735, .72); plate_image('F 48-162')

@@ -29,7 +29,7 @@ def loop_t(n, m):
     return None
 def eye_rings(H, sdf, outer):
     """left eye. outer (n,3): ring 0 on the face. Returns rings 1..KE; the last one is tucked behind the lid."""
-    n = len(outer); fe = H['fem']; R = H['eye_r']; C = A(H['eye_x'], H['eye_f'], 0.); W = 1.46 * H['fis_w']; up = (.44 + .05 * fe) * H['fis_h']; lo = (-.55) * (.6 + .4 * H['fis_h']); ti = H['tilt'] + .07 * fe
+    n = len(outer); fe = H['fem']; R = H['eye_r']; C = A(H['eye_x'], H['eye_f'], 0.); W = 1.46 * H['fis_w']; up = (.375 + .06 * fe) * H['fis_h']; lo = (-.53) * (.6 + .4 * H['fis_h']); ti = H['tilt'] + .07 * fe
     i0, i1, j0, j1 = EYE_B; a, b = i1 - i0, j1 - j0; k = np.arange(n) # angle: bottom row first
     ang = np.empty(n)
     # corners of the eye sit half way up the sides: lateral at k=a+b/2, medial at k=2a+3b/2
@@ -143,3 +143,7 @@ def nostrils(M):
     L, _ = laplace(M['F'], len(P)); f = m[:, None] * np.stack([-np.sign(P[:, 0]) * .12, 0 * m - .15, 0 * m + .85], 1)
     for _ in range(3): f = f * .4 + (L @ f) * .6
     P = P + f; M['P'] = P; M['nostril'] = m; return M
+
+def uneven(P, seed, amp=.075):
+    """nobody is symmetric: a slow warp, the same for skin, eyes, teeth and hair"""
+    Q = np.asarray(P, 'f8') * .16 + seed * 13.7; return np.asarray(P) + np.stack([noise3(Q, seed), noise3(Q, seed + 1), noise3(Q, seed + 2)], -1) * amp * 1.6 * (1 - .8 * ss(-11, -18, np.asarray(P)[..., 2]))[..., None]

@@ -90,6 +90,10 @@ private:
 	/** Seconds the list of choices has been open. */
 	float ListTime = 0.f;
 	int32 Revision = 0;
+	/** The cord is let go after a moment. */
+	TWeakObjectPtr<AActor> WhistleTrain;
+	float WhistleTime = 0.f;
+	float Regulator = 0.f;
 
 	// Server
 	uint32 LastSerial = 0;

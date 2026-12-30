@@ -120,7 +120,10 @@ protected:
 	const FString& GetSeatName(int32 Seat) const { return Shared.Seats[Seat].Name; }
 
 	// ---- Any machine
-	/** A piece in the world on this machine only. Model is a name in SourceArt/minigames; until it exists a plain block of Size (cm) stands in. */
+	/**
+	 * A piece in the world on this machine only. Model is a name in SourceArt/minigames, or "area/name" for another folder; Part is empty for the whole model.
+	 * Until the model exists a plain block of Size (cm) stands in.
+	 */
 	UStaticMeshComponent* Piece(FName Key, const TCHAR* Model, const TCHAR* Part, const FVector& Size, const FLinearColor& Colour);
 	void HidePieces(const TCHAR* Prefix);
 	/** Direction of a chair from the middle, relative to the session. */

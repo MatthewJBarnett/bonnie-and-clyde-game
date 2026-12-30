@@ -24,7 +24,6 @@
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
-#include "Kismet/GameplayStatics.h"
 
 DEFINE_LOG_CATEGORY(LogBCInteraction);
 
@@ -694,6 +693,12 @@ bool UBCInteractionSubsystem::DescribeTarget(const FBCInteractTarget& Target, co
 		return false;
 	}
 	OutLocation = Actor->GetActorLocation();
+	if (const IBCTrainInterface* Train = Cast<IBCTrainInterface>(Actor))
+	{
+		OutLocation = By ? By->GetActorLocation() + By->GetActorForwardVector() * 70.f + FVector(0.f, 0.f, 30.f) : OutLocation;
+		OutName = Say(TEXT("Cab"));
+		return true;
+	}
 	if (const IBCInteractableInterface* Thing = BCInteract::Find<IBCInteractableInterface>(Actor))
 	{
 		Thing->GetInteractLocation(OutLocation);
@@ -779,7 +784,17 @@ void UBCInteractionSubsystem::BuildOptions(const FBCInteractTarget& Target, cons
 		{
 			Thing->GetInteractOptions(By, Out);
 		}
-		if (Cast<IBCVehicleInterface>(Target.Actor.Get()))
+		if (const IBCTrainInterface* Train = Cast<IBCTrainInterface>(Target.Actor.Get()))
+		{
+			// In the cab, whoever stands there has the levers. The vehicle module asks its own server.
+			if (Train->FindCarOf(By) == 0)
+			{
+				const bool bMoving = FMath::Abs(Train->GetTrainSpeed()) > 30.f;
+				Add(Out, TEXT("train"), bMoving ? TEXT("Brake") : TEXT("Open the regulator")).Payload = bMoving ? -1 : 1;
+				Add(Out, TEXT("train_whistle"), TEXT("Whistle"), 0.3f, 1);
+			}
+		}
+		else if (Cast<IBCVehicleInterface>(Target.Actor.Get()))
 		{
 			AddVehicleOptions(Target.Actor, By, Out);
 		}

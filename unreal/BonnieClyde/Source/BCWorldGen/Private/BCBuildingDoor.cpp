@@ -203,7 +203,7 @@ void ABCBuildingDoor::ChangeState(const FBCDoorState& NewState, AActor* By, FNam
 	ForceNetUpdate();
 	if (UBCBuildingSubsystem* Buildings = GetWorld()->GetSubsystem<UBCBuildingSubsystem>())
 	{
-		Buildings->KeepDoor(Setup.Building, Setup.Index, Setup.bOutside, State);
+		Buildings->KeepDoor(Setup.Building, Setup.Index, Setup.bOutside, State, State.Pose == EBCDoorPose::Closed && State.bLocked == Setup.bLocked);
 	}
 	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
 	{

@@ -206,7 +206,11 @@ void FBCEconomyContent::Load(UBCDataSubsystem& Data)
 		}
 		else if (Record == TEXT("upgrade"))
 		{
-			Improvements.Add(Id, { Id, JText(Row, TEXT("name")), JCents(Row, TEXT("price")), JText(Row, TEXT("desc")) });
+			FBCUpgrade& Upgrade = Improvements.Add(Id);
+			Upgrade.Id = Id;
+			Upgrade.Name = JText(Row, TEXT("name"));
+			Upgrade.Price = JCents(Row, TEXT("price"));
+			Upgrade.Text = JText(Row, TEXT("desc"));
 		}
 		else if (Record == TEXT("house"))
 		{

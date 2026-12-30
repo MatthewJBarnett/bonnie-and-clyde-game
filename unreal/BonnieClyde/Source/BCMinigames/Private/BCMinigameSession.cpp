@@ -816,18 +816,26 @@ UStaticMeshComponent* ABCMinigameSession::Piece(FName Key, const TCHAR* Model, c
 {
 	if (const TObjectPtr<UStaticMeshComponent>* Found = Pieces.Find(Key))
 	{
-		(*Found)->SetVisibility(true);
+		(*Found)->SetVisibility(true, true);
 		return Found->Get();
 	}
 
 	const FName ModelName(Model);
 	if (!Models.Contains(ModelName))
 	{
-		const FSoftObjectPath Path = UBCModelAsset::MakePath(TEXT("minigames"), Model);
+		FString Area(TEXT("minigames"));
+		FString Name(Model);
+		Name.Split(TEXT("/"), &Area, &Name);
+		const FSoftObjectPath Path = UBCModelAsset::MakePath(Area, Name);
 		Models.Add(ModelName, FPackageName::DoesPackageExist(Path.GetLongPackageName()) ? Cast<UBCModelAsset>(Path.TryLoad()) : nullptr);
 	}
 	const UBCModelAsset* Asset = Models.FindRef(ModelName);
-	const FBCModelPart* Found = Asset ? Asset->FindPart(FName(Part)) : nullptr;
+	const bool bWhole = Part[0] == 0;
+	const FBCModelPart* Found = Asset && !bWhole ? Asset->FindPart(FName(Part)) : nullptr;
+	if (Asset && bWhole)
+	{
+		Found = Asset->Parts.FindByPredicate([](const FBCModelPart& Other) { return Other.Mesh != nullptr; });
+	}
 
 	UStaticMeshComponent* Component = NewObject<UStaticMeshComponent>(this);
 	Component->SetupAttachment(Root);
@@ -838,6 +846,23 @@ UStaticMeshComponent* ABCMinigameSession::Piece(FName Key, const TCHAR* Model, c
 	{
 		Component->SetStaticMesh(Found->Mesh);
 		Component->RegisterComponent();
+		// The rest hangs on the first piece, where it belongs relative to it.
+		const FTransform Base = Asset->GetPartTransform(Found->Name);
+		for (int32 Index = 0; bWhole && Index < Asset->Parts.Num(); ++Index)
+		{
+			const FBCModelPart& Other = Asset->Parts[Index];
+			if (Other.Mesh && Other.Name != Found->Name)
+			{
+				UStaticMeshComponent* More = NewObject<UStaticMeshComponent>(this);
+				More->SetupAttachment(Component);
+				More->SetMobility(EComponentMobility::Movable);
+				More->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				More->SetCanEverAffectNavigation(false);
+				More->SetStaticMesh(Other.Mesh);
+				More->SetRelativeTransform(Asset->GetPartTransform(Other.Name).GetRelativeTransform(Base));
+				More->RegisterComponent();
+			}
+		}
 	}
 	else
 	{
@@ -859,7 +884,7 @@ void ABCMinigameSession::HidePieces(const TCHAR* Prefix)
 	{
 		if (Pair.Value && Pair.Key.ToString().StartsWith(Prefix))
 		{
-			Pair.Value->SetVisibility(false);
+			Pair.Value->SetVisibility(false, true);
 		}
 	}
 }

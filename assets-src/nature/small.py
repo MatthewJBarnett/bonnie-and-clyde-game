@@ -297,13 +297,13 @@ def shrub(rng, H, W, ns, natt, T, count, r=.018, young_='young_grey', mats=None,
     tr = []; 
     for i in range(ns): a = i / ns * 6.283 + rng.normal(0, .4); d = np.array([math.cos(a), math.sin(a), 0]); tr.append((curve(d * W * .1 - Z * .05, d * rng.uniform(.2, sway * 2) + Z, H * .55, rng, 7, .14), -1 if i == 0 else 0))
     A = shape(rng, natt) if shape else crown(rng, natt, (0, 0, H * mid), (W, W, H * (.98 - mid)), 26, dens, .5, lambda p: p[:, 2] > H * zlo, low=-.4); pos, par = tree(rng, tr, A, k * .9, 1.5, k * 1.3, (0, 0, .1), .4); S = finish(pos, par, rt, r, 2.1, 1, .04, 2, rng, .05); w = skin(S, .012, .4, None, 0, None, 9., mats=(0, 0)); f, q = foliate(rng, S, T, rm, count, sc, .5, up, side=.8, zmin=.09); return join([w, f])
-def sp_small(rng, W=.45, ls=(.02, .038), n=22, L=.16, m=8): Lf = [fan(SH['live_oak'], W, c, .12, .1) for c in range(4)]; return [spray(rng, Lf, L, n, ls, tilt=.6, sub=3, r=.0012, cluster=1.1) for _ in range(m)]
+def sp_small(rng, W=.45, ls=(.02, .038), n=22, L=.16, m=8): Lf = [dia(W * 1.25, c, .5, .14, .1) for c in range(4)]; return [spray(rng, Lf, L, n + 4, ls, tilt=.6, sub=3, r=.0012, cluster=1.1, lite=True) for _ in range(m)]
 g('shrub_yaupon', 'shrub evergreen woods berries', 'yaupon holly with red berries')(lambda rng: (withberries(rng, shrub(rng, 2.3, 1.1, 6, 1000, sp_small(rng), 1900, mid=.46), 260), ['young_grey', 'leaf_small', 'berry']))
 def withberries(rng, x, n): L = x.p[np.unique(x.f[x.m == 1])]; return join([x, berries(rng, n, L[rng.choice(len(L), n)])])
 def berries(rng, n, P, cell=0): b = ball(.0042, 6, 2, (1, 1, 1), (.1, .2)); b.u[:, 0] += cell / 4 + .05; b.u[:, 1] += .6; i = np.repeat(np.arange(n), 4); return scatter([b], np.zeros(len(i), int), np.tile(np.eye(3), (len(i), 1, 1)), P[i] + rng.normal(0, .012, (len(i), 3)), rng.uniform(.8, 1.2, len(i)), np.full(len(i), .6), rng.random(len(i)))
-g('shrub_plum', 'shrub thicket plains fence', 'wild plum thicket')(lambda rng: (shrub(rng, 1.9, 1.5, 10, 1000, [spray(rng, [fan(SH['peach'], .45, c) for c in range(4)], .2, 15, (.035, .06), sub=2, r=.0016) for _ in range(8)], 1300, .02), ['young_dark', 'leaf_broad']))
+g('shrub_plum', 'shrub thicket plains fence', 'wild plum thicket')(lambda rng: (shrub(rng, 1.9, 1.5, 10, 1000, [spray(rng, [dia(.5, c, .45) for c in range(4)] + [fan(SH['peach'], .45, c) for c in range(4)], .2, 16, (.035, .06), sub=2, r=.0016, lite=True) for _ in range(8)], 1300, .02), ['young_dark', 'leaf_broad']))
 g('shrub_sage_a', 'shrub sagebrush desert plains dust bowl', 'sand sagebrush')(lambda rng: (shrub(rng, .9, .65, 9, 700, sage(rng), 1500, .014, mid=.28, zlo=.03, sway=.7, rt=.0016, k=.08, rm=.005), ['young_grey', 'leaf_sage'])); g('shrub_sage_b', 'shrub sagebrush desert plains dust bowl', 'small sagebrush')(lambda rng: (shrub(rng, .55, .5, 7, 450, sage(rng), 800, .01, mid=.28, zlo=.03, sway=.7, rt=.0014, k=.07, rm=.005), ['young_grey', 'leaf_sage']))
-def sage(rng): L = [rhomb(.14, c) for c in range(4)]; return [spray(rng, L, .13, 34, (.022, .04), (15, 50), 0, .8, 3, r=.001, cluster=1.) for _ in range(8)]
+def sage(rng): L = [rhomb(.14, c) for c in range(4)]; return [spray(rng, L, .13, 34, (.022, .04), (15, 50), 0, .8, 3, r=.001, cluster=1., lite=True) for _ in range(8)]
 def box(rng, n, sz=(.5, .3, .9)): P = rng.uniform(-1, 1, (n, 3)); ax = rng.integers(0, 3, n); P[np.arange(n), ax] = np.sign(P[np.arange(n), ax]) * rng.uniform(.78, .97, n); P[:, 2] = np.abs(P[:, 2]) if True else 0; return P * [sz[0], sz[1], sz[2]] * [1, 1, 1] + rng.normal(0, .012, (n, 3))
 g('hedge_box_1m', 'shrub hedge garden town mansion module', 'clipped hedge, 1 m module along X, 0.9 m high')(lambda rng: (shrub(rng, .8, .4, 9, 1900, sp_small(rng, .5, (.017, .028), 24, .1), 2300, .014, shape=box, k=.075, rt=.0015, up=.15, rm=.005), ['young_grey', 'leaf_small']))
 def rosebush(rng):
@@ -313,7 +313,7 @@ def rosebush(rng):
     for d in a: o.append(inst(F[rng.integers(3)], d * [.6, .6, .5] + [0, 0, .66], d + Z * .4, (.1, .2, .9), rng.uniform(.6, 1.1), .8))
     return join(o), ['young_green', 'leaf_broad', 'petal2', 'berry']
 g('rose_bush', 'shrub flower garden town', 'garden rose in bloom')(rosebush)
-g('shrub_dead', 'shrub dead dust bowl winter bare', 'bare dead bush')(lambda rng: (shrub(rng, 1.2, .8, 7, 900, [M()], 1, .016, rt=.0018, k=.1), ['wood_grey']))
+g('shrub_dead', 'shrub dead dust bowl winter bare', 'bare dead bush')(lambda rng: (shrub(rng, 1.2, .8, 9, 2600, [M()], 1, .016, rt=.0012, k=.055, mid=.42), ['wood_grey']))
 @g('shrub_sumac', 'shrub roadside autumn red', 'sumac with rust red seed heads')
 def _su(rng):
     Lf = [dia(.3, c, .35, .1, .2) for c in range(4)]; cm = [compound(rng, Lf, .4, 9, .095, 70, lite=True) for _ in range(5)]; o = []
@@ -366,7 +366,7 @@ def stones(n, R, sz, mats, rd, lv=3, flat=.6, heap=0.):
     def f(rng):
         T = [stone(rng, (1, rng.uniform(.65, .95), rng.uniform(.4, .8) * flat / .6), lv, planes=12, hard=8 if rd else 16, rough=.02 if rd else .05, sink=.0, round_=.6 if rd else 0., tex=3., m=int(rng.integers(len(mats)))) for _ in range(12)]; a = rng.random(n) * 6.28; r = R * rng.random(n) ** .65; s = np.exp(rng.normal(math.log(sz), .55, n)).clip(sz * .3, sz * 3.2); R_ = np.stack([rotz(q) @ rot((1, 0, 0), rng.normal(0, .18)) for q in rng.random(n) * 6.28]); x = scatter(T, rng.integers(0, 12, n), R_, np.c_[np.cos(a) * r, np.sin(a) * r, -s * .15 + heap * np.clip(1 - r / R, 0, 1) * rng.uniform(.5, 1, n)], s); return x, mats
     return f
-g('stones_river', 'rock scatter river creek ground', 'river cobbles, 2 m patch')(stones(420, 1., .075, ['rock_river', 'rock_lime'], True)); g('stones_gravel', 'rock scatter road rail ground', 'gravel, 0.9 m patch')(stones(1500, .45, .016, ['rock_river', 'rock_lime'], False, 1)); g('stones_field', 'rock scatter field ground', 'scattered stones')(stones(60, 1., .06, ['rock_lime', 'rock_river'], False)); g('rubble_quarry', 'rock quarry mine heap', 'heap of broken quarry stone')(stones(520, 1.6, .17, ['rock_lime'], False, 3, .75, .75)); g('stones_red', 'rock scatter plains red river ground', 'red gravel and stones')(stones(200, .8, .045, ['rock_sand'], False, 2))
+g('stones_river', 'rock scatter river creek ground', 'river cobbles, 2 m patch')(stones(230, 1., .085, ['rock_river', 'rock_lime'], True, 2)); g('stones_gravel', 'rock scatter road rail ground', 'gravel, 0.9 m patch')(stones(800, .45, .018, ['rock_river', 'rock_lime'], False, 1)); g('stones_field', 'rock scatter field ground', 'scattered stones')(stones(60, 1., .06, ['rock_lime', 'rock_river'], False, 2)); g('rubble_quarry', 'rock quarry mine heap', 'heap of broken quarry stone')(stones(230, 1.6, .22, ['rock_lime'], False, 3, .75, .75)); g('stones_red', 'rock scatter plains red river ground', 'red gravel and stones')(stones(200, .8, .045, ['rock_sand'], False, 2))
 # ---------- logs and litter ----------
 def log(L, R, mt, broken=(1, 1), moss_=False, stubs=4, bark='bark_post_oak', flat=0.):
     def f(rng):

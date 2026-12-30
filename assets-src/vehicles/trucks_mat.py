@@ -110,7 +110,7 @@ def style(name):
     if k['hue']: tone = M_('ADD', 1 - k['hue'], M_('MULTIPLY', isl, 2 * k['hue'])); cc = g.n('ShaderNodeCombineColor'); [g.put(cc.inputs[i], tone) for i in range(3)]; c = g.mix(1., c, cc.outputs[0], 'MULTIPLY')
     g.co = co0; big = g.noise(k['vs'], 7); fine = g.noise(70., 5)
     c = g.mix(1., c, g.mix(big, (1 - k['var'] * 1.6,) * 3, (1 + k['var'] * 1.6,) * 3), 'MULTIPLY'); r = M_('ADD', r, M_('MULTIPLY', M_('SUBTRACT', fine, .5), .20 if k['rough'] > .3 else .10), True)
-    if k['fade']: f = M_('MULTIPLY', M_('MULTIPLY', g.ramp(up, .2, .95), g.ramp(g.noise(2.2, 6), .25, .7)), k['fade']); lum = sum(base) / 3; c = g.mix(f, c, tuple(q * .45 + lum * .55 + .05 for q in base)); r = g.fmix(f, r, .62)
+    if k['fade']: f = M_('MULTIPLY', M_('MULTIPLY', g.ramp(up, .2, .95), g.ramp(g.noise(2.2, 8), .05, .95)), k['fade']); lum = sum(base) / 3; c = g.mix(f, c, tuple(q * .45 + lum * .55 + .05 for q in base)); r = g.fmix(f, r, .62)
     wear = 0.
     if k['rust']:
         n1 = g.noise(6.5, 9); lo = .64 - k['rust'] * .22; rm = M_('MULTIPLY', g.ramp(n1, lo, lo + .11), min(1, k['rust'] * 2.4 + .25)); rc = g.mix(g.noise(45., 5), (.075, .028, .014), (.24, .10, .038)); c = g.mix(rm, c, rc); r = g.fmix(rm, r, .88); me = g.fmix(rm, me, .1); wear = rm
@@ -122,7 +122,8 @@ def style(name):
         sc = M_('MULTIPLY', g.ramp(g.noise(1., 2, stretch=(120., 2.2, 160.)), .755, .77), .55 * k['chip']); c = g.mix(sc, c, tuple(min(1, q * 1.5 + .06) for q in base)); r = g.fmix(sc, r, .55)
     # dirt: film everywhere, dust low down and on ledges, washed streaks, mud spatter near the wheels
     dn = g.noise(3.1, 9); d2 = g.noise(16., 7); st = g.noise(1., 6, stretch=(34., 34., 1.5)); low = g.ramp(Z, k['hz'], .12); side = g.ramp(M_('ABSOLUTE', up), .6, .2)
-    d = M_('ADD', M_('MULTIPLY', g.ramp(d2, .30, .75), .16), M_('MULTIPLY', low, g.ramp(M_('ADD', M_('MULTIPLY', dn, .65), M_('MULTIPLY', d2, .35)), .30, .66))); d = M_('ADD', d, M_('MULTIPLY', g.ramp(up, .45, .97), M_('MULTIPLY', g.ramp(M_('ADD', M_('MULTIPLY', dn, .6), M_('MULTIPLY', d2, .4)), .38, .68), .52))); d = M_('ADD', d, M_('MULTIPLY', M_('MULTIPLY', g.ramp(st, .52, .74), side), M_('ADD', .10, M_('MULTIPLY', low, .35)))); d = M_('MULTIPLY', d, k['dust'], True)
+    nf = M_('ADD', M_('MULTIPLY', dn, .45), M_('MULTIPLY', d2, .55)); nw = g.ramp(nf, .22, .80)
+    d = M_('ADD', M_('ADD', .06, M_('MULTIPLY', nw, .12)), M_('MULTIPLY', M_('POWER', low, 1.4), M_('ADD', .32, M_('MULTIPLY', nw, .62)))); d = M_('ADD', d, M_('MULTIPLY', g.ramp(up, .55, 1.), M_('ADD', .16, M_('MULTIPLY', nw, .36)))); d = M_('ADD', d, M_('MULTIPLY', M_('MULTIPLY', g.ramp(st, .54, .78), side), M_('ADD', .07, M_('MULTIPLY', low, .22)))); d = M_('MULTIPLY', d, k['dust'], True)
     c = g.mix(M_('MULTIPLY', d, .92), c, g.mix(d2, tuple(q * .72 for q in DUST), tuple(q * 1.15 for q in DUST))); r = g.fmix(M_('POWER', d, .6), r, .93); me = g.fmix(d, me, 0.)
     sp = M_('ADD', g.noise(105., 2), M_('MULTIPLY', M_('SUBTRACT', g.noise(9., 4), .5), .35)); sp = M_('MULTIPLY', M_('MULTIPLY', g.ramp(sp, .715, .735), g.ramp(Z, .95 if k['dust'] < 1 else 1.2, .3)), min(1., k['dust'] * 1.3)); c = g.mix(sp, c, g.mix(d2, MUD, tuple(q * .7 for q in DUST))); r = g.fmix(sp, r, .95); me = g.fmix(sp, me, 0.); d = M_('MAXIMUM', d, sp)
     if k['bump']: hh = g.noise(k['bs'], 4); h = M_('ADD', h, M_('MULTIPLY', hh, .35)) if h is not None else hh
@@ -149,7 +150,7 @@ def glass_dirt():
         g = np.random.default_rng(5); S = 1024
         def nz(a, b): return np.asarray(Image.fromarray((g.random((a, b)) * 255).astype('uint8')).resize((S, S), Image.BICUBIC)).astype(float) / 255
         n = sum(nz(4 * 2 ** i, 4 * 2 ** i) * .5 ** i for i in range(8)) / 2; st = nz(8, 340) * .6 + nz(24, 700) * .4; v, u = np.mgrid[0:S, 0:S] / S; e = np.minimum(np.minimum(u, 1 - u), np.minimum(v, (1 - v))) ; ed = np.clip(1 - e / .16, 0, 1) ** 1.8; low = np.clip(v * 1.5 - .7, 0, 1); dr = nz(420, 420) > .985
-        a = .10 + .10 * n + ed * (.25 + .55 * n) + low * .22 * n + .10 * np.clip(st - .55, 0, 1) * 3 + dr * .22; Image.fromarray(np.dstack([np.stack([170 + 0 * a, 152 + 0 * a, 124 + 0 * a], -1), np.clip(a, 0, .85) * 255]).astype('uint8')).save(f)
+        a = .05 + .08 * n + ed * (.25 + .55 * n) + low * .22 * n + .10 * np.clip(st - .55, 0, 1) * 3 + dr * .22; Image.fromarray(np.dstack([np.stack([170 + 0 * a, 152 + 0 * a, 124 + 0 * a], -1), np.clip(a, 0, .85) * 255]).astype('uint8')).save(f)
     return bpy.data.images.load(f, check_existing=True)
 
 def load_picture(name):

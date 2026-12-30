@@ -91,6 +91,14 @@ void UBCInteractorComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 		Scan();
 	}
 
+	if (WhistleTrain.IsValid() && (WhistleTime -= DeltaTime) <= 0.f)
+	{
+		if (UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this))
+		{
+			Vehicles->RequestTrain(WhistleTrain.Get(), Regulator, false);
+		}
+		WhistleTrain = nullptr;
+	}
 	if (View.bListOpen && (ListTime += DeltaTime) > 0.4f)
 	{
 		// Closed with the page's own key.
@@ -194,6 +202,30 @@ void UBCInteractorComponent::OnPress()
 	{
 		bKeySpent = true;
 		ServerStandUp();
+	}
+	else if (bLatched && Pending != 0)
+	{
+		// The second tap lets go.
+		bKeySpent = true;
+		bLatched = false;
+		ServerRelease(Pending);
+		Pending = 0;
+		View.Holding = INDEX_NONE;
+		View.Progress = 0.f;
+	}
+	else if (const UBCUIServiceBase* UI = UBCUIServiceBase::Get(GetController()); UI && !View.Options.IsEmpty() && UI->GetSetting(TEXT("input.interact_tap"), 0.f) > 0.5f)
+	{
+		// For hands that cannot hold a key: one tap starts, and the bar fills by itself.
+		bKeySpent = true;
+		if (View.Options.Num() > 1)
+		{
+			SetListOpen(true);
+		}
+		else
+		{
+			bLatched = View.Options[0].Hold > 0.f;
+			Begin(0);
+		}
 	}
 	else if (const int32 Tap = FindOption(false); Tap != INDEX_NONE && FindOption(true) == INDEX_NONE)
 	{
@@ -403,6 +435,19 @@ void UBCInteractorComponent::Begin(int32 Index)
 		{
 			Service->PredictDoor(View.Target.Fixture, GetPerson());
 		}
+	}
+	if (Option.Action == TEXT("train") || Option.Action == TEXT("train_whistle"))
+	{
+		if (UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this))
+		{
+			const bool bWhistle = Option.Action == TEXT("train_whistle");
+			Regulator = bWhistle ? Regulator : static_cast<float>(Option.Payload);
+			Vehicles->RequestTrain(View.Target.Actor, Regulator, bWhistle);
+			WhistleTrain = bWhistle ? View.Target.Actor.Get() : nullptr;
+			WhistleTime = 1.4f;
+		}
+		bLatched = false;
+		return;
 	}
 	Pending = ++NextSerial;
 	PendingTime = 0.f;

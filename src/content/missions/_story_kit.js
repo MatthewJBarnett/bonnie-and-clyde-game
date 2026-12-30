@@ -67,11 +67,11 @@ export const carOn=(key,model,a,b,f,x={})=>{const [p,q]=way(a,b,[Math.max(0,f-.0
 let bn=0;export const branch=(cases,other=[])=>{const n='_b'+(++bn),end=n+'_end';return[...cases.map(([f],i)=>jump(n+'_'+i,f)),...other,jump(end),...cases.flatMap(([,s],i)=>[label(n+'_'+i),...[].concat(s),jump(end)]),label(end)]};
 
 // ---- Any crew (docs/ARCHITECTURE.md, "Any crew"). A line may carry a third item for parties other than exactly Clyde and Bonnie:
-// ['clyde','text',{any:true|'text',nelson:'text',if:{party:2,cast:'clyde'}}]
+// ['clyde','text',{any:true|'text',nelson:'text',as:'driver',if:{party:2,cast:'clyde'}}]
 // id: [full name, how strangers address them, how the crew does, sex]
 export const NAMES={clyde:['Clyde Barrow','Mr. Barrow','Clyde','m'],bonnie:['Bonnie Parker','Miss Parker','Bonnie','f'],buck:['Buck Barrow','Mr. Barrow','Buck','m'],blanche:['Blanche Barrow','Mrs. Barrow','Blanche','f'],
  dillinger:['John Dillinger','Mr. Dillinger','John','m'],floyd:['Charley Floyd','Mr. Floyd','Charley','m'],nelson:['George Nelson','Mr. Nelson','George','m'],kelly:['Machine Gun Kelly','Mr. Kelly','Kelly','m'],
- ma_barker:['Kate Barker','Mrs. Barker','Mrs. Barker','f'],st_clair:['Stephanie St. Clair','Madame St. Clair','Madame','f']};
+ ma_barker:['Kate Barker','Mrs. Barker','Mrs. Barker','f'],st_clair:['Stephanie St. Clair','Madame St. Clair','Stephanie','f']};
 // The reference for every runner. party: cast ids in the order they joined, the AI partner included. mem: {} kept for the whole mission. here: cast ids present as ordinary actors.
 // Returns [speaker,text,cast id spoken to or null], or null when the line is not said.
 export function crewLine([who,text,crew],party,mem={},here=[]){const n=mem.n||={},has=id=>party.includes(id),pair=party.length===2&&has('clyde')&&has('bonnie'),c=crew||{};
@@ -81,9 +81,12 @@ export function crewLine([who,text,crew],party,mem={},here=[]){const n=mem.n||={
  const word=v=>v===true?text:v,rank=a=>[...a].sort((x,y)=>(x===mem.last)-(y===mem.last)||(n[x]||0)-(n[y]||0)||(y===who)-(x===who)||party.indexOf(x)-party.indexOf(y))[0];
  const fill=(t,me,to)=>{const p=NAMES[to]||NAMES[me];if(!to)t=t.replace(/^\{other\}[,.:!?]+ *(.)/,(_,a)=>a.toUpperCase()).replace(/([.!?] )\{other\}[,.!?]+ */g,'$1').replace(/,? \{other\}(?=[.,!?])/g,'').replace(/^\{other\} */,'').trim();
   const sex=NAMES[me]||p;return t.replaceAll('{other}',p[2]).replaceAll('{name}',p[1]).replaceAll('{full}',p[0]).replaceAll('{me}',sex[0]).replaceAll('{crew}',party.map(i=>NAMES[i][0]).join(', ').replace(/, ([^,]*)$/,' and $1')).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(_,m,f)=>sex[3]==='m'?m:f)};
- if(NAMES[who]&&!(here.includes(who)&&!has(who))){const own=party.filter(id=>id===who||c[id]),id=own.length?rank(own):c.any?rank(party):null;if(!id)return null;
+ if(NAMES[who]&&!(here.includes(who)&&!has(who))){const roles=mem.as||={},own=party.filter(id=>id===who||c[id]);let id;
+  if(c.as){const free=a=>{const f=a.filter(x=>!Object.values(roles).includes(x));return f.length?f:a};id=roles[c.as]||=has(who)?who:rank(free(own.length?own:party));if(id!==who&&!c[id]&&!c.any)return null}
+  else{id=own.length?rank(own):c.any?rank(party):null;if(id&&id===mem.last&&id!==who&&mem.for!==who&&c.any&&party.length>1)id=rank(party)}
+  if(!id)return null;mem.for=who;
   const to=[mem.last,mem.before,...party].find(x=>x&&x!==id&&has(x))||null;return talks(id,fill(word(c[id]??(id===who?true:c.any)),id,to),to)}
- let to=has(mem.last)?mem.last:party[0];const k=c[to]?to:party.find(id=>c[id]);if(k)to=k;return[who,fill(word(c[to]??c.any??true),null,to),to]}
+ const role=c.as&&mem.as?.[c.as];let to=role||(has(mem.last)?mem.last:party[0]);const k=role||c[to]?to:party.find(id=>c[id]);if(k)to=k;return[who,fill(word(c[to]??c.any??true),null,to),to]}
 // Every other text a mission shows (objective, prompt, option, card, news, epilogue) for such a party.
 export const crewText=(m,text,party)=>party.length===2&&party.includes('clyde')&&party.includes('bonnie')?text:m.crew?.text?.[text]??text;
 // Bottom of a file: withCrew(missions,{sm_id:{cast:['clyde'],limp:true,text:{'the start of a text':'what other crews read'}}}). cast: the mission needs one of these in the party.

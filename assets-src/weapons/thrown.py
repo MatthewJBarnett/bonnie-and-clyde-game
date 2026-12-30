@@ -49,7 +49,7 @@ def bat():
     def lab(u, v): f = 372 + 116 * u; a = PI / 2 + (.5 - v) * 1.75; h = hit(t, math.cos(a) * 80, f, math.sin(a) * 80, (-math.cos(a), 0, -math.sin(a))); return tuple(h[0] + h[1] * .06)
     lb = grid(lab, 40, 24, LB, proj=None); PROJ[lb.name] = lambda c: ((c[:, 1] - 372) / 116, .5 + (np.arctan2(c[:, 2], c[:, 0]) - PI / 2) / 1.75)
     if lb.data.polygons[0].normal.z < 0: lb.data.flip_normals()
-    tape = mat('tape', '#3b3730', '#57503f', rough=.88, var=140, bump=.12, bump_scale=900, dust=.35, wear='#8a7f68', wear_metal=0., wear_rough=.9, wear_amt=.4, weave=.45, edge=.6)
+    tape = mat('tape', '#3b3730', '#57503f', rough=.88, var=140, bump=.12, bump_scale=900, dust=.35, wear='#8a7f68', wear_metal=0., wear_rough=.9, wear_amt=.4, weave=.9, edge=.6)
     def g(u, v):
         n = 15; a = u * n * 2 * PI; f = -112 + 205 * (u * .95 + v * .062) + 1.2 * math.sin(a * .5); r = float(np.interp(f, [-124, -112, -60, 40, 150], [14.6, 12.6, 12.2, 12.8, 15.4])) + .45 + .7 * (1 - v) ** 2 + .13 * math.sin(a * 5 + v * 5); return r * math.cos(a), f, r * math.sin(a)
     grid(g, 15 * 48, 6, tape, thick=.3)

@@ -606,8 +606,20 @@ AActor* UBCBuildingSubsystem::GetDoor(FName BuildingId, int32 Index) const
 	return Door ? Door->Get() : nullptr;
 }
 
-void UBCBuildingSubsystem::KeepDoor(FName BuildingId, int32 Index, bool bOutside, const FBCDoorState& State)
+void UBCBuildingSubsystem::KeepDoor(FName BuildingId, int32 Index, bool bOutside, const FBCDoorState& State, bool bAsInMap)
 {
+	if (bAsInMap && !(bOutside && KeptLocks.Contains(BuildingId)))
+	{
+		if (TMap<int32, FBCKeptDoor>* Found = KeptDoors.Find(BuildingId))
+		{
+			Found->Remove(Index);
+			if (Found->Num() == 0)
+			{
+				KeptDoors.Remove(BuildingId);
+			}
+		}
+		return;
+	}
 	FBCKeptDoor& Kept = KeptDoors.FindOrAdd(BuildingId).FindOrAdd(Index);
 	Kept.State = State;
 	Kept.bOutside = bOutside;

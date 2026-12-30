@@ -1,6 +1,6 @@
-# The world: small, dense, connected
-One seamless 3.2 x 3.2 km map (about 10 square km), compressed and inspired by real places, the way GTA compresses real cities. No loading screens, no
-separate areas. **Depth beats size.** Do not add towns or enlarge the map until every place here is rich.
+# The world: large enough to explore, dense and connected
+One seamless 4.4 x 4.4 km map (about 19 square km), compressed and inspired by real places, the way GTA compresses real cities. No loading screens, no
+separate areas. **Depth beats size.** It should feel big, with real countryside to explore, but never larger than we can fill. Do not add towns or enlarge it until every place here is rich.
 
 ## Places
 - **Dallas**, the one city. Districts: *Downtown* (bank, courts, hotel, newspaper, neon Elm Street), *Deep Ellum* (jazz, pawn shops, barber, Black-owned businesses at the
@@ -8,7 +8,7 @@ separate areas. **Depth beats size.** Do not add towns or enlarge the map until 
 - **Joplin**, a hilly lead-mining town in the Ozarks: steep brick streets, saloons, miners, quarry, the garage apartment. Hollows with stills, cabins, springs.
 - **Gibsland**, a pine and bayou village: porch gossip, church, trappers, moss, river docks. Everyone knows everyone, which is the danger.
 - **Boise City**, a town dying in the dust: half-buried fences, closed shops, a bank everybody hates, a tabernacle, a relief camp, sudden black blizzards.
-- **Between them** something worth stopping for every 150 to 250 m: oil field and boomtown dance hall, prison farm, cotton gin, Red River bridge, airfield, fairground, mine, tourist court, dance platform, farms with families.
+- **Between them** something worth stopping for every 200 to 300 m: ranch, ghost town, lake, juke joint, border radio station, cave, Hooverville, lumber mill, oil field and boomtown dance hall, prison farm, cotton gin, Red River bridge, airfield, fairground, mine, tourist court, dance platform, farms with families.
 
 ## Density rules
 1. **Every building has a purpose.** In Joplin, Gibsland, Boise City and West Dallas every building near the player is enterable or has a use (rob, buy, hide, eavesdrop, break in, sit). In Dallas at least 60 enterable, and no street without one.

@@ -4,7 +4,7 @@ Everything a GTA-style open world needs, applied to 1932-1934 America. *Italic* 
 original brief; they were added because players would expect them. Each heading has an owning agent.
 
 ## A. World
-One small, dense, connected map. See `docs/WORLD.md`.
+One dense, connected map. See `docs/WORLD.md`.
 1. **Terrain and geography**: heightfield, farmland, river valleys, dust-bowl plains, pine woods, *quarries, oil fields*
 2. **Roads and water**: highways, dirt roads, bridges, rail lines, Red River, *fords, dead ends, shortcuts*
 3. **Towns and buildings**: period storefronts, shacks, mansions, *signage, alleys, rooftops, lit windows at night*

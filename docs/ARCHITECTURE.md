@@ -1,6 +1,6 @@
 # Architecture and contracts
 
-**Read `docs/WORLD.md` too: the map is 3.2 x 3.2 km with one city and a few small towns, and density rules apply to every system.** Never hard-code coordinates or town names; read `src/data/locations.js`.
+**Read `docs/WORLD.md` too: the map is 4.4 x 4.4 km with one city and a few small towns, and density rules apply to every system.** Never hard-code coordinates or town names; read `src/data/locations.js`.
 
 Three.js r188 (WebGL2), plain ES modules, esbuild. Browser game, must load with no network access other than its own files.
 

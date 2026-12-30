@@ -29,7 +29,7 @@ Status is one of: not started, in progress (name the branch), on main.
 4. To hand an area over, both leads agree, then the row changes. An untouched row is not free to take without asking.
 
 ## Agreed
-- The world is one small, dense map: `docs/WORLD.md`. Fifteen towns became one city and a few small towns.
+- The world is one dense 4.4 km map: `docs/WORLD.md`. Fifteen towns became one city and a few small towns.
 - Where the contributor 2 rows and the Matthew rows conflict, the contributor 2 claim wins.
 - The `cast` split below is accepted. The shared contract is "Playable cast" in `docs/ARCHITECTURE.md`; contributor 2 may correct it.
 

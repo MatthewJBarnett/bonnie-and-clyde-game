@@ -22,7 +22,7 @@ need "$(yes_if test "${FREE:-0}" -ge 120)" "120 GB of free space (there are ${FR
 [ "$BAD" = 0 ] || { echo; echo "Please add what is missing, then run this again."; exit 2; }
 [ "$WHAT" = check ] && { echo; echo "This Mac can build the game."; exit 0; }
 
-ART="core surfaces buildings furniture nature props rail brands audio weapons vehicles cars-1920s cast clips people people-2 people-3 vehicles-light vehicles-burnt vehicles-damage-1 vehicles-damage-2"
+ART="core surfaces buildings furniture nature props rail brands audio weapons vehicles cars-1920s cast clips people people-2 people-3 vehicles-light vehicles-burnt vehicles-damage-1 vehicles-damage-2 cars-light cars-damage-1 cars-damage-2"
 mkdir -p SourceArt Saved/Logs
 for name in $ART; do
 	mark="SourceArt/.fetched-$name"

@@ -16,7 +16,7 @@ OUTPUT = ('_lite', '_damage', '_burnt', '_far1', '_far2', '_far3')
 def cars(): return sorted(f[:-4] for f in os.listdir(VEH) if f.endswith('.glb') and not f[:-4].endswith(OUTPUT) and f != 'bullet_holes.glb')
 def source_row(name):
     for f in sorted(os.listdir(VEH)):
-        if f.startswith('catalog') and f.endswith('.json') and f not in ('catalog_lods.json', 'catalog_damage.json'):
+        if f.startswith('catalog') and f.endswith('.json') and not f.startswith(('catalog_lods', 'catalog_damage')):
             d = json.load(open(os.path.join(VEH, f))); r = next((r for r in (d if isinstance(d, list) else d.values()) if r.get('name') == name), None)
             if r:
                 r = dict(r)

@@ -384,9 +384,10 @@ def catalog(rows, name='catalog_damage.json'):
     f = os.path.join(VEH, name); d = json.load(open(f)) if os.path.exists(f) else []; new = {r['name'] for r in rows}; d = [r for r in d if r['name'] not in new] + rows; json.dump(sorted(d, key=lambda r: r['name']), open(f, 'w'), indent=1)
 def one_car(name):
     import lods; t = time.time(); lite = os.path.join(VEH, name + '_lite.glb')
+    os.makedirs(BL.TMP, exist_ok=True)
+    if not all(os.path.exists(f) for f in (os.path.join(VEH, 'bullet_holes.glb'), os.path.join(BL.TMP, 'T_bullet_BC.png'))): BL.main()  # a fresh machine
     if not os.path.exists(lite) or os.path.getmtime(lite) < os.path.getmtime(os.path.join(VEH, name + '.glb')): lods.one_car(name)
     car = G.read(lite); src = lods.source_row(name); mt = materials(); parts = make(car); f = os.path.join(VEH, name + '_damage.glb'); G.write(f, parts, car, mats=mt); b = burnt(car, car); fb = os.path.join(VEH, name + '_burnt.glb'); G.write(fb, b, car, car.empties, mats=mt)
-    if not os.path.exists(os.path.join(VEH, 'bullet_holes.glb')): BL.main()
     catalog([row(name, f, parts, '<part>_d1 hurt, <part>_d2 ruined; swap the mesh of <part>. wheel_*_d1 stands on its rim, wheel_*_d1r is for a turning wheel. bumper_*_d1 left end bent, _d1r right end.', src), row(name, fb, b, 'Burnt-out wreck, complete, stands on its rims.', None)]); print(f'{name}: {len(parts)} exchange parts, {sum(p.tris for p in parts):,} tris; wreck {sum(p.tris for p in b):,} tris; {time.time() - t:.0f}s', flush=True)
 
 # ================================================================ states for the pictures: what the game would show

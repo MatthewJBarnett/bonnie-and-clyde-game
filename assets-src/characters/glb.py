@@ -8,7 +8,8 @@ def quat(R):
     else: i = int(np.argmax(np.diag(m))); j, k = (i + 1) % 3, (i + 2) % 3; s = math.sqrt(max(1 + m[i, i] - m[j, j] - m[k, k], 1e-12)) * 2; q = [0] * 4; q[i] = s / 4; q[3] = (m[k, j] - m[j, k]) / s; q[j] = (m[j, i] + m[i, j]) / s; q[k] = (m[k, i] + m[i, k]) / s
     return nrm(np.array(q))
 class Glb:
-    def __init__(s): s.b = bytearray(); s.g = dict(asset=dict(version='2.0', generator='Bonnie and Clyde assets-src/characters/glb.py'), scene=0, scenes=[dict(nodes=[])], nodes=[], meshes=[], accessors=[], bufferViews=[], materials=[], textures=[], images=[], samplers=[dict(magFilter=9729, minFilter=9987)], skins=[], animations=[]); s.mats = {}
+    """plain = materials by name only, without pictures"""
+    def __init__(s, plain=False): s.plain = plain; s.b = bytearray(); s.g = dict(asset=dict(version='2.0', generator='Bonnie and Clyde assets-src/characters/glb.py'), scene=0, scenes=[dict(nodes=[])], nodes=[], meshes=[], accessors=[], bufferViews=[], materials=[], textures=[], images=[], samplers=[dict(magFilter=9729, minFilter=9987)], skins=[], animations=[]); s.mats = {}
     def view(s, raw, target=None):
         s.b += b'\0' * (-len(s.b) % 4); v = dict(buffer=0, byteOffset=len(s.b), byteLength=len(raw)); s.b += raw
         if target: v['target'] = target
@@ -26,6 +27,7 @@ class Glb:
         im = Image.fromarray((a * 255 + .5).astype('u1')); f = io.BytesIO(); im.save(f, 'JPEG', quality=93, subsampling=0) if jpeg and a.shape[2] == 3 else im.save(f, 'PNG'); s.g['images'].append(dict(name=name, mimeType='image/jpeg' if jpeg and a.shape[2] == 3 else 'image/png', bufferView=s.view(f.getvalue()))); s.g['textures'].append(dict(sampler=0, source=len(s.g['images']) - 1)); return dict(index=len(s.g['textures']) - 1)
     def material(s, name, col=(1, 1, 1), r=.5, metal=0., rgb=None, nrm=None, rough=None, ao=None, alpha=None, alpha1=1., two=False, **_):
         if name in s.mats: return s.mats[name]
+        if s.plain: rgb = rough = nrm = alpha = ao = None; metal = metal if np.isscalar(metal) else 0.
         p = dict(baseColorFactor=[*([1., 1., 1.] if rgb is not None else [float(c) for c in col[:3]]), float(alpha1)], roughnessFactor=1. if rough is not None else float(r), metallicFactor=1. if rough is not None and metal is not None and not np.isscalar(metal) else float(metal if np.isscalar(metal) else 0)); m = dict(name=name, pbrMetallicRoughness=p)
         if rgb is not None: p['baseColorTexture'] = s.picture(name + '_base', rgb if alpha is None else np.dstack([rgb, alpha]))
         if rough is not None: o = s.picture(name + '_orm', np.dstack([np.ones_like(rough) if ao is None else ao, rough, 0 * rough if np.isscalar(metal) else metal]), color=False); p['metallicRoughnessTexture'] = o; m['occlusionTexture'] = o

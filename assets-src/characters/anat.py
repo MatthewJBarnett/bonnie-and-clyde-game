@@ -1,20 +1,10 @@
 """Anatomy of the shared base head: which vertices are lips, lids, ears; our own UV layout; what every texel lies on. Cached in .tmp/people.
 Shapes come from assets-src/cast/base.py. Positions here are Blender axes in metres unless a name ends in _cm (x left, y forward, z up, centimetres from the point between the eyes)."""
-import os, sys, math
-H_ = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H_, os.path.join(H_, '..', 'cast'), os.path.join(H_, '..', 'lib')]
-import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sl
-from scipy.sparse.csgraph import connected_components, dijkstra
-import base
-from core import A, ss, mix, ga, nrm, noise3, fbm, worley, catmull, edges
-ROOT = os.path.abspath(os.path.join(H_, '..', '..')); TMP = os.path.join(ROOT, '.tmp', 'people'); os.makedirs(TMP, exist_ok=True)
+from small import *; from small import _c
+try: import scipy.sparse as sp, scipy.sparse.linalg as sl; from scipy.sparse.csgraph import connected_components, dijkstra
+except ImportError: sys.exit('Building people needs scipy: <your python> -m pip install scipy (the skeleton, clips.py and glb.py work without it)')
+from core import ss, mix, ga, noise3, fbm, worley, catmull, edges
 NEUTRAL = dict(sex='male', age=30)
-_c = {}
-def once(f):
-    def g(*a):
-        k = (f.__name__, *a)
-        if k not in _c: _c[k] = f(*a)
-        return _c[k]
-    return g
 @once
 def islands():
     """base quads and their UV island: 0 head, 1 inside of the mouth, 2 body, 3 and 6 eye sockets (right, left), 4 7 hands, 5 8 feet"""
@@ -37,6 +27,14 @@ def head():
     M.inmouth = np.unique(M.F[M.part == 1]); M.insock = np.unique(M.F[M.part > 1])
     p = base.person(dict(NEUTRAL), {}, 1.75); M.P0 = p.co[M.ids]; q = p.co[np.unique(p.G['helper-l-eye'][0])]; M.eyec = (q.min(0) + q.max(0)) / 2; M.k = p.k
     return M
+@once
+def light():
+    """the head the game gets: the face refined, the rest as the base has it. Returns quads over the refined points, which refined quads they stand for, and seams to straighten"""
+    M = head(); m = len(M.F); c = to_cm(M.P0)[M.F].mean(1); fine = (M.part == 0) & (c[:, 1] > 5.5) & (c[:, 2] > -12.) & (c[:, 2] < 7.5); fine = np.where(M.part > 0, False, fine); F2 = M.F2.reshape(4, m, 4).transpose(1, 0, 2); uv = layout().reshape(4, m, 4, 2).transpose(1, 0, 2, 3); a = F2[fine].reshape(-1, 4); ua = uv[fine].reshape(-1, 4, 2); b = M.F[~fine]; ub = np.stack([uv[~fine][:, i, 0] for i in range(4)], 1)
+    ea = {}; 
+    for q in F2[fine]:
+        for i in range(4): ea[int(q[i, 1])] = (int(q[i, 0]), int(q[(i + 1) % 4, 0])) # middle of each edge -> its ends
+    eb = {tuple(sorted(e)) for e in edges(b).tolist()}; fix = np.array([(k, *v) for k, v in ea.items() if tuple(sorted(v)) in eb]); return np.concatenate([a, b]), np.concatenate([ua, ub]), fix
 def to_cm(P): c = head().eyec; P = np.asarray(P, 'f8'); return np.stack([P[..., 0], -P[..., 1], P[..., 2] - c[2]], -1) * 100
 WX, WY, CY = 1.15, 1.35, -.40
 def adj(F, n): e = np.sort(edges(F), 1); e = np.unique(e, axis=0); return e
@@ -89,17 +87,13 @@ void bake(long nt,const float*uv,const float*at,int k,int W,int H,float*o,unsign
 def _bakelib():
     import ctypes, subprocess
     c = os.path.join(TMP, 'texbake.c'); so = os.path.join(TMP, 'texbake.so')
-    if not os.path.exists(so) or open(c).read() != _RC: open(c, 'w').write(_RC); subprocess.check_call(['cc', '-O3', '-shared', '-fPIC', c, '-o', so, '-lm'])
+    if not os.path.exists(so) or open(c).read() != _RC: open(c, 'w').write(_RC); t = f'{so}.{os.getpid()}'; subprocess.check_call(['cc', '-O3', '-shared', '-fPIC', c, '-o', t, '-lm']); os.replace(t, so)
     return ctypes.CDLL(so)
 def texels(F, cuv, at, size):
     """draws per-vertex (n,k) or per-corner (faces,4,k) values into a (size,size,k) picture; returns it and the coverage"""
     import ctypes as ct
     F = np.asarray(F); at = np.asarray(at); at = at[F] if at.ndim == 2 else at; k = at.shape[2]; q = np.concatenate([cuv[:, [0, 1, 2]], cuv[:, [0, 2, 3]]]).astype('f4').copy(); a = np.concatenate([at[:, [0, 1, 2]], at[:, [0, 2, 3]]]).astype('f4').copy(); o = np.zeros((size, size, k), 'f4'); c = np.zeros((size, size), 'u1'); fp = ct.POINTER(ct.c_float)
     _bakelib().bake(ct.c_long(len(q)), q.ctypes.data_as(fp), a.ctypes.data_as(fp), k, size, size, o.ctypes.data_as(fp), c.ctypes.data_as(ct.POINTER(ct.c_ubyte))); return o, c > 0
-def vnormals(P, F):
-    F = np.asarray(F); n = np.cross(P[F[:, 2]] - P[F[:, 0]], P[F[:, 3]] - P[F[:, 1]]); N = np.zeros_like(P)
-    for i in range(4): np.add.at(N, F[:, i], n)
-    return nrm(N)
 if __name__ == '__main__':
     from PIL import Image, ImageDraw
     if os.path.exists(os.path.join(TMP, 'head_uv.npz')): os.remove(os.path.join(TMP, 'head_uv.npz'))

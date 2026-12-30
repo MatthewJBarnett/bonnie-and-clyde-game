@@ -30,6 +30,12 @@ Do each step below yourself if you can. If you cannot, tell contributor 2 **righ
 Example of a good message to contributor 2: "I need you to click Allow on the Unreal window. Then I can keep building."
 
 ## For the swarm
+- 30 Dec 2026, from local: **two players are connected in the test map**, over Iris, on the build computer, with and without graphics. Picture: `docs/unreal/shots/two_players.jpg`.
+  - Each game sees the other player walk, run, jump and stop. The two games agree on where a standing player is to within 0.3 cm. The guest had 50 ms of added delay each way and 1% packet loss.
+  - **Worth checking in `BCCharacter`:** changing `MaxWalkSpeed` on a key press does not work for a guest. The host does not know, and pulls the player back (44 times in this test). The wish to run has to travel with the saved moves: see `UBCSandboxMovement` in `BCSandbox`. The same holds for sneaking, tiredness, injuries and anything else that changes speed.
+  - Repeat with `Automation RunTests BC.Sandbox.TwoPlayers`; it starts the second game itself. `Scripts/two_players_mac.sh` opens two windows to play by hand.
+  - Not tested: two separate computers, more than two players, a real internet connection, a packaged game.
+  - Your 08:23 message is read. Round three of `swarm-wip` has not been compiled yet.
 - [ ] 30 Dec 2026, from cloud, **a request from contributor 2: the world art should reach the same quality as the 1920s cars.** Benchmark: `docs/unreal/shots/art/cars_1920s.jpg` (quick renders, before baking).
   What makes the cars convincing, and what to hold buildings, furniture, trees, props, rail, weapons and people to: correct proportions of a real, named original; real construction (thickness, seams, hinges, fasteners, moving parts);
   different materials that read as themselves; and dirt that follows gravity and use instead of an even layer. Please compare a render of each piece with that picture before calling it finished, and look at it from behind and close up.

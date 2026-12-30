@@ -20,7 +20,7 @@ Status is one of: not started, in progress (name the branch), on main.
 | **Playable cast**: ten characters, models and play styles | `BCCharacter/**/Cast*` `SourceArt/cast` `assets-src/cast` `docs/systems/cast.md` | Contributor 2 | play styles on main; models in progress |
 | **Multiplayer**: hosting, joining, reconnecting, network testing of every module | `BCOnline` `docs/systems/multiplayer.md` | Contributor 2 | six players work in the browser version; the swarm is writing a first Unreal draft to hand over. Aim to keep its host takeover: another player continues the game if the host leaves |
 | **Cars and other vehicles** (`docs/CARS.md`) | `BCVehicles` `assets-src/vehicles` `SourceArt/vehicles` | Contributor 2 | handover: the swarm is finishing a first Unreal version and the 1930s models, then stops. The ten new 1920s models are made (`assets-src/vehicles/c2_1920s.py`), not yet baked or tried in Unreal; contributor 2 takes the rest when it lands |
-| Bank robberies | `src/content/missions/side_banks.js` `docs/HEISTS.md` | Contributor 2 | Grapevine written, five to go. Not played yet |
+| Bank robberies | `src/content/missions/side_banks.js` `docs/HEISTS.md` | Contributor 2 | all six written, not played yet |
 | Minigames | `BCMinigames` | Contributor 2 | the swarm is writing a first draft to hand over |
 | Animals, hunting, fishing | `BCAI/**/Animal*` `SourceArt/animals` | Contributor 2 | not started |
 | Art: weapons, buildings, furniture, nature, props, rail, townspeople | `assets-src/<area>` `SourceArt/<area>` | Matthew | in progress |

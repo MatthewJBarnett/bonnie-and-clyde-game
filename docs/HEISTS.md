@@ -33,17 +33,20 @@ living in, so a player who is not on the job can drive past it, help, or cause t
 Anyone can do any job; the characters above do it better. With fewer players, one person covers several jobs and the crowd, police and take get smaller.
 Solo is Bonnie and Clyde as today, with the partner given an order.
 
-## The six banks, easiest first
-Updated for the dense map (`docs/WORLD.md`): the ideas of the original eight are kept, folded into the six banks on the map.
+## The six banks, in the order they open
+All six are written in `src/content/missions/side_banks.js`, each with three ways in, one thing to prepare, and a choice about whose money it is. None has been played yet.
 
-| Bank | Id | What makes it different |
-|---|---|---|
-| Home Bank of Grapevine | `grapevine_bank` | The first job. One guard, an old safe, one road out |
-| Bienville Parish Bank, Gibsland | `gibsland_bank` | Tiny and far from help, but armed townspeople respond before the police |
-| Cimarron State Bank, Boise City | `boise_bank` | Farmers' savings: robbing it costs sympathy unless the mortgage papers burn too |
-| Kilgore Drillers Bank | `kilgore_bank` | Oil-town payday: huge cash one day a week, and the streets are full |
-| Miners State Bank, Joplin | `joplin_bank` | The police station is close, and the state line is a short run if the road is still open. Quiet or very quick |
-| First Republic Bank of Dallas | `dallas_bank` | Six jobs, two floors, a time-locked vault, armed guards and the whole city force. The one everyone talks about |
+| Job | Bank | When | What makes it different | Whose money? |
+|---|---|---|---|---|
+| **Lunch** | `grapevine_bank` | July 1932 | The first job. One guard, an old safe, one road out | The church roof fund |
+| **Thunder** | `gibsland_bank` | August 1932 | The banker hides from thunder in his own vault, the sheriff snores through the wall, and the whole town comes out with shotguns. You may not shoot back | Nineteen families' savings |
+| **Forty Thousand Dollars** | `boise_bank` | October 1932 | The banker wants to be robbed, so he can blame the missing money on you. Burn the seed notes; clear your name on the radio | A lie, told about you |
+| **Payday** | `kilgore_bank` | November 1932 | Mr. Frye again, and two hundred unpaid men outside. One way in is to sit at the window and pay them | The men's wages |
+| **Sundries** | `joplin_bank` | February 1933 | The police chief eats lunch in the bank, and his sister is the teller. Run for the state line | What the mine company skims, or the wages too |
+| **The Morning the Banks Opened** | `dallas_bank` | 13 March 1933 | The end of the real bank holiday. Two floors, a time lock, guards, and three hundred people putting their money back. Opens when the other five are done | The depositors' cash |
+
+They fit the finished missions: Crane's vault has been empty since June 1932, and he never sees Bonnie's face before `sm_dustbowl_crane`. Mr. Frye remembers in Kilgore how you left Grapevine.
+Fair play pays less every time, and earns sympathy instead. Nobody is ever rewarded for hurting someone.
 
 ## What it needs
 - **Ours**: safe-cracking, lock-picking and hot-wiring (minigames); the shared plan, roles and bags across players (co-op); each character's bonuses (cast).
@@ -51,10 +54,10 @@ Updated for the dense map (`docs/WORLD.md`): the ideas of the original eight are
   Agreed: contributor 2 writes the bank jobs (`src/content/missions/side_banks.js`). `side_robbery` covers everything that is not a bank.
 
 ## Order of work
-1. Grapevine: **written** (`side_banks.js`), all three ways in. Not played yet: it needs the robbery, police and mission systems in Unreal.
-2. Play it with two people and settle how long each part should take.
-3. Six players and roles.
-4. The other five banks.
+1. **Written**: all six jobs.
+2. Play Grapevine with two people, then six, and settle how long each part should take. It needs the robbery, police and mission systems in Unreal.
+3. Carry what we learn there into the other five.
+4. Lines for the other eight characters. The dialogue is Clyde's and Bonnie's for now.
 
 ## Grapevine in co-op
 The mission is the same for one to six people. Goals can be met by anyone, so a group splits up by itself:

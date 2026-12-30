@@ -1576,6 +1576,5587 @@
   "epilogue": "The next Monday Mr. Frye carried the money to Grapevine in a hat box. On the lid he had painted HAT."
  },
  {
+  "id": "bk_gibsland",
+  "title": "Thunder",
+  "kind": "side",
+  "theme": "bank",
+  "giver": {
+   "name": "Lucille Broussard",
+   "preset": "woman_town",
+   "location": "gibsland_store",
+   "resident": "lucille_broussard"
+  },
+  "requires": {
+   "missions": [
+    "bk_grapevine"
+   ],
+   "flags": {},
+   "heatMax": 1,
+   "afterDay": 153
+  },
+  "date": "August 1932",
+  "blurb": "When it thunders, the president of the Bienville Parish Bank shuts himself in the vault and leaves the drawers standing open. The sheriff sleeps on the other side of the wall. Everybody else in Gibsland owns a shotgun.",
+  "setup": {
+   "hour": 12.5,
+   "weather": "heat",
+   "weapons": {
+    "revolver": 24
+   }
+  },
+  "stages": [
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "lucille",
+      "I know who you are, so you needn't buy anything."
+     ],
+     [
+      "bonnie",
+      "We came in for thread."
+     ],
+     [
+      "lucille",
+      "Auguste Lemoine has a letter in his desk with my name on it. He wrote it in May. He has not posted it. I am the postmistress. I would know."
+     ],
+     [
+      "clyde",
+      "You want us to rob a bank for a letter."
+     ],
+     [
+      "lucille",
+      "I want you to rob a bank for money, like anybody else. I'd simply be obliged if a letter fell out."
+     ],
+     [
+      "lucille",
+      "He is afraid of three things. Horses, me, and thunder. When it thunders he gets into the vault and pulls the door to. The drawers just stand there."
+     ]
+    ],
+    "with": "lucille",
+    "objective": "Hear what the postmistress wants",
+    "spawn": [
+     {
+      "key": "lucille",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": 1530,
+       "z": 1471,
+       "indoor": true
+      },
+      "behavior": "idle",
+      "name": "Lucille Broussard",
+      "resident": "lucille_broussard",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1627,
+     "z": 1469,
+     "indoor": true
+    },
+    "objective": "Call at the Bienville Parish Bank",
+    "radius": 5,
+    "onFoot": true,
+    "checkpoint": true,
+    "music": "town",
+    "spawn": [
+     {
+      "key": "lemoine",
+      "type": "ped",
+      "preset": "banker",
+      "at": {
+       "x": 1627,
+       "z": 1464,
+       "indoor": true
+      },
+      "behavior": "work",
+      "name": "Auguste Lemoine",
+      "resident": "auguste_lemoine",
+      "essential": true
+     }
+    ],
+    "say": [
+     [
+      "lemoine",
+      "Good afternoon. You will forgive me if I do not rise. I have risen once today."
+     ],
+     [
+      "bonnie",
+      "What's that noise?"
+     ],
+     [
+      "lemoine",
+      "That is Sheriff Kern. We share a wall. One grows used to it. One sets one's watch by it."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "key": "lemoine",
+    "prompt": "Ask him for a loan of forty dollars",
+    "objective": "Ask Mr. Lemoine for something",
+    "hold": 2,
+    "say": [
+     [
+      "lemoine",
+      "Forty. On what security?"
+     ],
+     [
+      "clyde",
+      "My word."
+     ],
+     [
+      "lemoine",
+      "I am sure that it is excellent. I refused a man forty dollars once, on his word. I have thought about it more than about any loan I made."
+     ],
+     [
+      "lemoine",
+      "No. I regret. It is a kind of illness."
+     ]
+    ]
+   },
+   {
+    "type": "photograph",
+    "at": {
+     "x": 1626,
+     "z": 1462,
+     "indoor": true
+    },
+    "objective": "Look at the vault and the desk",
+    "say": [
+     [
+      "bonnie",
+      "Vault shuts from the inside. Who builds a vault that shuts from the inside?"
+     ],
+     [
+      "clyde",
+      "Somebody who's scared of something bigger than us."
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1581,
+     "z": 1444
+    },
+    "objective": "Walk as far as the cafe and count the shotguns",
+    "radius": 5,
+    "onFoot": true,
+    "say": [
+     [
+      "clyde",
+      "Behind the counter. Over that door. In that baby carriage."
+     ],
+     [
+      "bonnie",
+      "That's a parasol."
+     ],
+     [
+      "clyde",
+      "That one's a parasol."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "No police here but one, and he is asleep. It is the town that will come after us. There is time for one thing.",
+    "options": [
+     {
+      "id": "bell",
+      "text": "Tie up the church bell. It is how they call each other out",
+      "goto": "g_bell",
+      "effects": {
+       "flags": {
+        "gb_bell": true
+       }
+      }
+     },
+     {
+      "id": "boat",
+      "text": "Leave a car across the river at the docks and go home by water",
+      "goto": "g_boat",
+      "effects": {
+       "flags": {
+        "gb_boat": true
+       }
+      }
+     },
+     {
+      "id": "tin",
+      "text": "Borrow a sheet of roofing tin from the Mercantile. It sounds just like thunder",
+      "goto": "g_tin",
+      "effects": {
+       "flags": {
+        "gb_tin": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "g_bell"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 1511,
+     "z": 1384
+    },
+    "prompt": "Tie the bell rope",
+    "objective": "Tie up the bell rope at Mount Zion",
+    "hold": 4,
+    "spawn": [
+     {
+      "key": "odessa",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": 1508,
+       "z": 1386
+      },
+      "behavior": "idle",
+      "name": "Sister Odessa",
+      "resident": "sister_odessa",
+      "essential": true
+     }
+    ],
+    "say": [
+     [
+      "odessa",
+      "That bell has a bad shoulder. You go gentle."
+     ],
+     [
+      "bonnie",
+      "Yes, ma'am."
+     ],
+     [
+      "odessa",
+      "I am going to look at my beans. When I have finished looking at my beans I will untie it. I look at them slowly."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "g_way"
+   },
+   {
+    "type": "label",
+    "name": "g_boat"
+   },
+   {
+    "type": "goto",
+    "at": "shreveport_docks",
+    "objective": "Leave a car at the Red River docks",
+    "radius": 14,
+    "inVehicle": true,
+    "say": [
+     [
+      "clyde",
+      "Skiff's tied up under the bank. I'll put a dollar in it so it isn't stealing."
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1587,
+     "z": 1489,
+     "snap": "road"
+    },
+    "objective": "Come back to Gibsland",
+    "radius": 5
+   },
+   {
+    "type": "jump",
+    "to": "g_way"
+   },
+   {
+    "type": "label",
+    "name": "g_tin"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 1528,
+     "z": 1461
+    },
+    "prompt": "Take the roofing tin",
+    "objective": "Fetch the tin from behind the Mercantile",
+    "hold": 2,
+    "say": [
+     [
+      "lucille",
+      "(through the window) I didn't see that. It's the third sheet that rattles best."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "g_way"
+   },
+   {
+    "type": "choice",
+    "prompt": "There is a bank of cloud in the west, about the color of a bruise.",
+    "options": [
+     {
+      "id": "storm",
+      "text": "Go in with the thunder. The drawers will be open",
+      "goto": "storm",
+      "effects": {
+       "flags": {
+        "bk_gibsland_door": true
+       }
+      }
+     },
+     {
+      "id": "ask",
+      "text": "Go back and ask him again, properly",
+      "goto": "ask",
+      "effects": {
+       "flags": {
+        "bk_gibsland_con": true
+       }
+      }
+     },
+     {
+      "id": "night",
+      "text": "Wait for night, and move only when the sheriff snores",
+      "goto": "night",
+      "effects": {
+       "flags": {
+        "bk_gibsland_dark": true
+       }
+      }
+     }
+    ],
+    "checkpoint": true
+   },
+   {
+    "type": "label",
+    "name": "storm"
+   },
+   {
+    "type": "jump",
+    "to": "storm_tin",
+    "if": {
+     "flag": "gb_tin"
+    }
+   },
+   {
+    "type": "wait",
+    "seconds": 14,
+    "weather": "storm",
+    "hour": 15,
+    "objective": "Wait for the storm to reach the town",
+    "say": [
+     [
+      "bonnie",
+      "One Mississippi. Two Mississippi."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "storm_in"
+   },
+   {
+    "type": "label",
+    "name": "storm_tin"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 1627,
+     "z": 1456
+    },
+    "prompt": "Shake the tin",
+    "objective": "Make it thunder",
+    "hold": 5,
+    "say": [
+     [
+      "clyde",
+      "Louder."
+     ],
+     [
+      "bonnie",
+      "It's raining in Arcadia. It'll be here when it's here. (She shakes it.)"
+     ],
+     [
+      "lemoine",
+      "(inside) Oh! Oh, mother of God!"
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "storm_in"
+   },
+   {
+    "type": "rob",
+    "at": "gibsland_bank",
+    "min": 420,
+    "objective": "Empty the drawers while he is in the vault",
+    "music": "tension",
+    "failIf": [
+     {
+      "dead": "lemoine"
+     }
+    ],
+    "say": [
+     [
+      "lemoine",
+      "(behind the vault door) Is somebody there? Is it over?"
+     ],
+     [
+      "bonnie",
+      "Not yet, Mr. Lemoine. You stay where you are."
+     ],
+     [
+      "lemoine",
+      "You are very kind. Would you see to the shutters?"
+     ]
+    ],
+    "onDone": {
+     "heat": 0.5
+    }
+   },
+   {
+    "type": "choice",
+    "prompt": "The rest of the money is in the vault, with him.",
+    "options": [
+     {
+      "id": "talk",
+      "text": "Tell him it has stopped",
+      "goto": "storm_out",
+      "effects": {}
+     },
+     {
+      "id": "leave",
+      "text": "Leave him in peace",
+      "goto": "g_desk",
+      "effects": {}
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "storm_out"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 1626,
+     "z": 1462,
+     "indoor": true
+    },
+    "prompt": "Hold the vault door for him",
+    "objective": "Coax Mr. Lemoine out of the vault",
+    "hold": 5,
+    "failIf": [
+     {
+      "dead": "lemoine"
+     }
+    ],
+    "say": [
+     [
+      "bonnie",
+      "Sun's out. There's a rainbow."
+     ],
+     [
+      "lemoine",
+      "(opening the door a hand's breadth) I do not see a... Ah."
+     ],
+     [
+      "clyde",
+      "Sit down, Mr. Lemoine. Nobody's going to hurt you. Look at the rainbow."
+     ]
+    ],
+    "onDone": {
+     "money": 380,
+     "heat": 1
+    }
+   },
+   {
+    "type": "jump",
+    "to": "g_desk"
+   },
+   {
+    "type": "label",
+    "name": "ask"
+   },
+   {
+    "type": "interact",
+    "key": "lemoine",
+    "prompt": "Ask again",
+    "objective": "Sit down across from Mr. Lemoine",
+    "hold": 2,
+    "onFoot": true,
+    "music": "town",
+    "say": [
+     [
+      "lemoine",
+      "You have come back. People do not, as a rule."
+     ],
+     [
+      "clyde",
+      "I'll ask you straight. What would it take for you to make one brave loan?"
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "He takes off his pince-nez. Without them he looks about ten years old.",
+    "options": [
+     {
+      "id": "truth",
+      "text": "Tell him the truth. \"We'd be robbing you otherwise.\"",
+      "goto": "ask_yes",
+      "effects": {}
+     },
+     {
+      "id": "farm",
+      "text": "Tell him it is for a farm",
+      "goto": "ask_yes",
+      "effects": {}
+     },
+     {
+      "id": "man",
+      "text": "Ask him about the man with the forty dollars",
+      "goto": "ask_man",
+      "effects": {
+       "sympathy": 2,
+       "opinions": {
+        "auguste_lemoine": 10
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "ask_man"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "lemoine",
+      "He wished to go to Shreveport for work. He had a brother there. I said, on what security."
+     ],
+     [
+      "lemoine",
+      "They found him in the river in the spring. He had walked. I keep his application in the drawer with the good loans."
+     ],
+     [
+      "lemoine",
+      "How much did you say you wanted?"
+     ]
+    ],
+    "with": "lemoine",
+    "objective": "Listen"
+   },
+   {
+    "type": "label",
+    "name": "ask_yes"
+   },
+   {
+    "type": "interact",
+    "key": "lemoine",
+    "prompt": "Sign the note",
+    "objective": "Sign for the loan",
+    "hold": 2,
+    "say": [
+     [
+      "lemoine",
+      "Five hundred dollars, unsecured, at six percent, to two persons who will certainly not repay it. I feel quite dizzy."
+     ],
+     [
+      "lemoine",
+      "You will write? They always say that they will write."
+     ]
+    ],
+    "onDone": {
+     "money": 500,
+     "opinions": {
+      "auguste_lemoine": 15
+     }
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "Speaking of writing. We're going by the post office."
+     ],
+     [
+      "lemoine",
+      "(opening the drawer, and shutting it, and opening it) There are eleven. I have dated every one. I could not say which is the right one."
+     ]
+    ],
+    "with": "lemoine",
+    "objective": "Offer to post something for him"
+   },
+   {
+    "type": "jump",
+    "to": "g_stamp"
+   },
+   {
+    "type": "label",
+    "name": "night"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1582,
+     "z": 1489,
+     "snap": "road"
+    },
+    "objective": "Wait up the road until the lamps go out",
+    "radius": 14,
+    "inVehicle": true,
+    "hour": 23.5,
+    "music": "tension",
+    "remove": [
+     "lemoine"
+    ],
+    "spawn": [
+     {
+      "key": "kern",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": 1633,
+       "z": 1460
+      },
+      "behavior": "scripted",
+      "name": "Sheriff Amos Kern",
+      "resident": "amos_kern",
+      "essential": true,
+      "faction": "police"
+     }
+    ],
+    "say": [
+     [
+      "bonnie",
+      "He breathes in, that's four. He holds it. Then he lets it go."
+     ],
+     [
+      "clyde",
+      "So we walk on the letting go."
+     ]
+    ]
+   },
+   {
+    "type": "sneak",
+    "at": {
+     "x": 1626,
+     "z": 1463,
+     "indoor": true
+    },
+    "detectors": [
+     "kern"
+    ],
+    "objective": "Cross the bank to the vault. Move only while the sheriff is snoring",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The snoring stopped, and did not start again",
+    "say": [
+     [
+      "clyde",
+      "(whispering) ...Now. ...Stop. ...Now."
+     ]
+    ]
+   },
+   {
+    "type": "minigame",
+    "game": "safecrack",
+    "opts": {
+     "difficulty": 3,
+     "label": "Vault, Bienville Parish Bank"
+    },
+    "objective": "Open the vault. Quietly"
+   },
+   {
+    "type": "wait",
+    "seconds": 2,
+    "objective": "Fill the bag",
+    "onDone": {
+     "money": 760
+    }
+   },
+   {
+    "type": "label",
+    "name": "g_desk"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 1627,
+     "z": 1464,
+     "indoor": true
+    },
+    "prompt": "Open the desk drawer",
+    "objective": "Find the letter in his desk",
+    "hold": 2,
+    "say": [
+     [
+      "bonnie",
+      "\"My dear Miss Broussard.\" There's eleven of them, Clyde. He's dated every one."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "g_stamp"
+   },
+   {
+    "type": "choice",
+    "prompt": "The newest is stamped already.",
+    "options": [
+     {
+      "id": "post",
+      "text": "Take that one to her",
+      "effects": {
+       "flags": {
+        "gb_letter": true
+       },
+       "sympathy": 2,
+       "opinions": {
+        "lucille_broussard": 12,
+        "auguste_lemoine": 4
+       }
+      }
+     },
+     {
+      "id": "leave",
+      "text": "Put them back. It is his to send",
+      "effects": {
+       "flags": {
+        "gb_letter_left": true
+       },
+       "opinions": {
+        "auguste_lemoine": 6
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "enter",
+    "vehicle": "any",
+    "objective": "Get to a car",
+    "checkpoint": true,
+    "music": "chase"
+   },
+   {
+    "type": "jump",
+    "to": "g_quiet",
+    "if": {
+     "flag": "bk_gibsland_con"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "g_belled",
+    "if": {
+     "flag": "gb_bell"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "g_boated",
+    "if": {
+     "flag": "gb_boat"
+    }
+   },
+   {
+    "type": "lose",
+    "key": "town_0",
+    "distance": 160,
+    "objective": "The whole town is out with shotguns. Lose them, and do not shoot back",
+    "failIf": [
+     {
+      "kills": 1
+     }
+    ],
+    "spawn": [
+     {
+      "key": "town",
+      "type": "ped",
+      "preset": "farmer",
+      "at": {
+       "x": 1635,
+       "z": 1495
+      },
+      "behavior": "hostile",
+      "name": "Gibsland man",
+      "count": 5,
+      "spread": 9,
+      "weapon": "shotgun",
+      "faction": "civilian"
+     }
+    ],
+    "heat": 1,
+    "say": [
+     [
+      "town_0",
+      "They've got the bank! They've got OUR bank!"
+     ],
+     [
+      "town_1",
+      "Where's Kern?"
+     ],
+     [
+      "town_2",
+      "Where he always is!"
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "g_kern"
+   },
+   {
+    "type": "label",
+    "name": "g_belled"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1717,
+     "z": 1489,
+     "snap": "road"
+    },
+    "objective": "Drive out before anybody thinks to ring the bell",
+    "radius": 14,
+    "inVehicle": true,
+    "say": [
+     [
+      "clyde",
+      "Listen."
+     ],
+     [
+      "bonnie",
+      "I don't hear anything."
+     ],
+     [
+      "clyde",
+      "No. She's still looking at her beans."
+     ]
+    ],
+    "onDone": {
+     "heat": -0.5
+    }
+   },
+   {
+    "type": "jump",
+    "to": "g_kern"
+   },
+   {
+    "type": "label",
+    "name": "g_boated"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1717,
+     "z": 1489,
+     "snap": "road"
+    },
+    "objective": "Leave the road and cut down to the river",
+    "radius": 5,
+    "say": [
+     [
+      "bonnie",
+      "You ever rowed a boat?"
+     ],
+     [
+      "clyde",
+      "I've been in one that sank."
+     ]
+    ],
+    "onDone": {
+     "heat": -0.5
+    }
+   },
+   {
+    "type": "label",
+    "name": "g_kern"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "kern",
+      "Afternoon. Or whatever it is."
+     ],
+     [
+      "clyde",
+      "You were asleep."
+     ],
+     [
+      "kern",
+      "It's too hot to chase a man. I generally sit down where he'll be when he's tired."
+     ],
+     [
+      "kern",
+      "I'm not going to draw on two people with a bag. But I'll tell you what's in it. There's nineteen families in the front drawer. I could name them."
+     ]
+    ],
+    "with": "kern",
+    "teleport": "shreveport_docks",
+    "objective": "Sheriff Kern is sitting on the landing, facing the water",
+    "music": "sorrow",
+    "spawn": [
+     {
+      "key": "kern",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": 1276,
+       "z": 1315
+      },
+      "behavior": "sit",
+      "name": "Sheriff Amos Kern",
+      "resident": "amos_kern",
+      "essential": true,
+      "faction": "police",
+      "weapon": "revolver"
+     }
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "He moves over, to make room on the bench.",
+    "options": [
+     {
+      "id": "give",
+      "text": "Leave him the front drawer",
+      "goto": "g_gave",
+      "effects": {
+       "flags": {
+        "gb_gave": true
+       },
+       "money": -300,
+       "sympathy": 8,
+       "heat": -2,
+       "opinions": {
+        "amos_kern": 15,
+        "auguste_lemoine": 8
+       }
+      }
+     },
+     {
+      "id": "run",
+      "text": "Keep walking",
+      "goto": "g_ran",
+      "effects": {
+       "sympathy": -4,
+       "heat": 1.5,
+       "opinions": {
+        "amos_kern": -10
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "g_gave"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "kern",
+      "I'll say I found it on the bench. It'll be nearly true."
+     ],
+     [
+      "bonnie",
+      "And the rest of it?"
+     ],
+     [
+      "kern",
+      "The rest is the bank's. The bank never brought me a pie."
+     ]
+    ],
+    "with": "kern",
+    "objective": "Put it on the bench"
+   },
+   {
+    "type": "jump",
+    "to": "g_end"
+   },
+   {
+    "type": "label",
+    "name": "g_ran"
+   },
+   {
+    "type": "escape",
+    "heatBelow": 1,
+    "objective": "Get clear of Bienville Parish",
+    "checkpoint": true,
+    "say": [
+     [
+      "kern",
+      "(getting up, slowly) All right, then."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "g_end"
+   },
+   {
+    "type": "label",
+    "name": "g_quiet"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1717,
+     "z": 1489,
+     "snap": "road"
+    },
+    "objective": "Drive away, at a reasonable speed",
+    "radius": 14,
+    "inVehicle": true,
+    "say": [
+     [
+      "clyde",
+      "Did we just borrow money?"
+     ],
+     [
+      "bonnie",
+      "Six percent, Clyde."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "g_end"
+   },
+   {
+    "type": "jump",
+    "to": "_b3_0",
+    "if": {
+     "flag": "gb_letter"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "She'll ask about the letter."
+     ],
+     [
+      "clyde",
+      "Tell her we didn't find one."
+     ],
+     [
+      "bonnie",
+      "She'd know. She'd just look at me."
+     ]
+    ],
+    "objective": "Head for home",
+    "onDone": {
+     "flags": {
+      "bk_gibsland_done": true
+     }
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b3_end"
+   },
+   {
+    "type": "label",
+    "name": "_b3_0"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1530,
+     "z": 1489
+    },
+    "objective": "Take the postmistress her letter",
+    "radius": 5,
+    "checkpoint": true,
+    "spawn": [
+     {
+      "key": "lucille",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": 1530,
+       "z": 1488
+      },
+      "behavior": "idle",
+      "name": "Lucille Broussard",
+      "resident": "lucille_broussard",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "lucille",
+      "It isn't sealed. He hasn't even sealed it, the old..."
+     ],
+     [
+      "lucille",
+      "(reading) Oh."
+     ],
+     [
+      "bonnie",
+      "What's it say?"
+     ],
+     [
+      "lucille",
+      "You will notice, Miss Parker, that for once in my life I am not telling anybody."
+     ]
+    ],
+    "with": "lucille",
+    "objective": "Give her the letter",
+    "onDone": {
+     "flags": {
+      "bk_gibsland_done": true
+     }
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b3_end"
+   },
+   {
+    "type": "label",
+    "name": "_b3_end"
+   }
+  ],
+  "rewards": {
+   "money": 0,
+   "sympathy": 0,
+   "fame": 5,
+   "items": {},
+   "unlock": {
+    "flags": {
+     "bk_gibsland_done": true
+    }
+   },
+   "places": {
+    "gibsland_bank": {
+     "guarded": true
+    }
+   }
+  },
+  "medals": [
+   {
+    "id": "gb_kind",
+    "text": "Not one shot fired in Gibsland",
+    "test": "noKills"
+   },
+   {
+    "id": "gb_soft",
+    "text": "The sheriff never woke",
+    "test": "stealth"
+   },
+   {
+    "id": "gb_whole",
+    "text": "Not a scratch on you",
+    "test": "noDamage"
+   }
+  ],
+  "news": {
+   "headline": "PARISH BANK STRUCK DURING BAD WEATHER",
+   "body": "Mr. A. Lemoine, president, was not harmed, and declined to say where he had been. Sheriff Kern asks residents to unload their parasols."
+  },
+  "epilogue": "It thundered again that Friday. Mr. Lemoine was seen to walk, with his umbrella, as far as the middle of the street."
+ },
+ {
+  "id": "bk_boise",
+  "title": "Forty Thousand Dollars",
+  "kind": "side",
+  "theme": "bank",
+  "giver": {
+   "name": "Hattie Yoder",
+   "preset": "woman_town",
+   "location": "boise_store",
+   "resident": "hattie_yoder"
+  },
+  "requires": {
+   "missions": [
+    "bk_grapevine"
+   ],
+   "flags": {},
+   "heatMax": 1,
+   "afterDay": 214
+  },
+  "date": "October 1932",
+  "blurb": "The bank that everyone in Boise City hates keeps their seed notes in the same safe as the money. One match would plant half the county. The banker is oddly glad to see you.",
+  "setup": {
+   "hour": 9,
+   "weather": "cloudy",
+   "weapons": {
+    "revolver": 24
+   }
+  },
+  "stages": [
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "hattie",
+      "Forty-one families put up their mule, or their plow, or next year's wheat, for a sack of seed. It didn't rain. He's calling the notes on Saturday."
+     ],
+     [
+      "clyde",
+      "And you want them to go missing."
+     ],
+     [
+      "hattie",
+      "I taught Silas Crane to read. I'm not asking you to hurt him. I'm asking you to be careless with a match."
+     ],
+     [
+      "hattie",
+      "Tie these over your faces before you go out. Everybody does, this month. You'll look like the rest of us, which I imagine is a help."
+     ],
+     [
+      "bonnie",
+      "What about the cash?"
+     ],
+     [
+      "hattie",
+      "I expect you'll do as you like about the cash. But it's ours, what there is. You might remember that while you're counting."
+     ]
+    ],
+    "with": "hattie",
+    "objective": "Hear Hattie Yoder out",
+    "spawn": [
+     {
+      "key": "hattie",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": -1570,
+       "z": -1022,
+       "indoor": true
+      },
+      "behavior": "idle",
+      "name": "Hattie Yoder",
+      "resident": "hattie_yoder",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -1616,
+     "z": -1058,
+     "indoor": true
+    },
+    "objective": "Look over the Cimarron State Bank",
+    "radius": 5,
+    "onFoot": true,
+    "checkpoint": true,
+    "music": "town",
+    "spawn": [
+     {
+      "key": "crane",
+      "type": "ped",
+      "preset": "banker",
+      "at": {
+       "x": -1618,
+       "z": -1064,
+       "indoor": true
+      },
+      "behavior": "work",
+      "name": "Mr. Silas Crane",
+      "resident": "silas_crane",
+      "essential": true
+     },
+     {
+      "key": "tuttle",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": -1615,
+       "z": -1062,
+       "indoor": true
+      },
+      "behavior": "work",
+      "name": "Prudence Tuttle",
+      "resident": "prudence_tuttle",
+      "essential": true
+     }
+    ],
+    "say": [
+     [
+      "bonnie",
+      "Keep the cloth up. Everybody in here's got one on."
+     ],
+     [
+      "tuttle",
+      "We're open until two. (She drops a pencil.) We're open until now, really. Nobody comes."
+     ],
+     [
+      "crane",
+      "Miss Tuttle. Do not tell people that nobody comes."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "key": "tuttle",
+    "prompt": "Ask to change a dollar",
+    "objective": "See what is in the drawer",
+    "hold": 2,
+    "say": [
+     [
+      "tuttle",
+      "I'd have to ask Mr. Crane to open the vault for that much. He doesn't open the vault. He says the dust gets in."
+     ],
+     [
+      "bonnie",
+      "When did he last open it?"
+     ],
+     [
+      "tuttle",
+      "I've got it written down somewhere. June."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "key": "crane",
+    "prompt": "Wish him good morning",
+    "objective": "Meet the banker",
+    "hold": 1.5,
+    "say": [
+     [
+      "crane",
+      "You are strangers. You have a fast car and you have not wiped your feet."
+     ],
+     [
+      "crane",
+      "The back door sticks. The deputy sleeps until noon. I tell you only so that you should be careful, in a town like this, of thieves."
+     ],
+     [
+      "clyde",
+      "...Much obliged."
+     ],
+     [
+      "bonnie",
+      "(outside) Clyde. Did that man just invite us?"
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "The western sky has gone the wrong color, and the birds are walking.",
+    "options": [
+     {
+      "id": "rope",
+      "text": "String a rope from the bank door to the car. In a duster you cannot see your hand",
+      "goto": "b_rope",
+      "effects": {
+       "flags": {
+        "bb_rope": true
+       }
+      }
+     },
+     {
+      "id": "masks",
+      "text": "Get wet cloths and goggles from the Mercantile",
+      "goto": "b_masks",
+      "effects": {
+       "flags": {
+        "bb_masks": true
+       }
+      }
+     },
+     {
+      "id": "deputy",
+      "text": "Let the air out of Deputy Beecham's tires",
+      "goto": "b_deputy",
+      "effects": {
+       "flags": {
+        "bb_deputy": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "b_rope"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": -1617,
+     "z": -1045
+    },
+    "prompt": "Tie the rope",
+    "objective": "Run a rope from the bank to the road",
+    "hold": 3,
+    "say": [
+     [
+      "bonnie",
+      "Farmers do it to find the barn."
+     ],
+     [
+      "clyde",
+      "We'll do it to find the Ford."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "b_way"
+   },
+   {
+    "type": "label",
+    "name": "b_masks"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": -1571,
+     "z": -1022,
+     "indoor": true
+    },
+    "prompt": "Take the goggles",
+    "objective": "Fetch goggles and wet cloths from Clem's shelf",
+    "hold": 2,
+    "say": [
+     [
+      "hattie",
+      "Those are for the threshing. Bring them back with the dust knocked off."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "b_way"
+   },
+   {
+    "type": "label",
+    "name": "b_deputy"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": -1576,
+     "z": -1034,
+     "snap": "road"
+    },
+    "prompt": "Let the air out",
+    "objective": "See to the deputy's car",
+    "hold": 4,
+    "spawn": [
+     {
+      "key": "beecham_car",
+      "type": "vehicle",
+      "model": "ford_police",
+      "at": {
+       "x": -1576,
+       "z": -1035.4,
+       "snap": "road"
+      },
+      "heading": 1.571
+     }
+    ],
+    "say": [
+     [
+      "clyde",
+      "Two will do. He'll only have the one spare."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "b_way"
+   },
+   {
+    "type": "choice",
+    "prompt": "It will be black as a boot in ten minutes.",
+    "options": [
+     {
+      "id": "storm",
+      "text": "Go in with the duster",
+      "goto": "b_storm",
+      "effects": {
+       "flags": {
+        "bk_boise_door": true
+       }
+      }
+     },
+     {
+      "id": "bond",
+      "text": "Go in as the man from the insurance company",
+      "goto": "b_bond",
+      "effects": {
+       "flags": {
+        "bk_boise_con": true
+       }
+      }
+     },
+     {
+      "id": "dark",
+      "text": "Wait for tonight, when the wind drops",
+      "goto": "b_dark",
+      "effects": {
+       "flags": {
+        "bk_boise_dark": true
+       }
+      }
+     }
+    ],
+    "checkpoint": true
+   },
+   {
+    "type": "label",
+    "name": "b_storm"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -1616,
+     "z": -1045
+    },
+    "objective": "Cross the street. Keep hold of each other",
+    "radius": 5,
+    "onFoot": true,
+    "weather": "duststorm",
+    "music": "tension",
+    "say": [
+     [
+      "bonnie",
+      "I can't see you!"
+     ],
+     [
+      "clyde",
+      "I'm the one you're standing on!"
+     ]
+    ]
+   },
+   {
+    "type": "hold_up",
+    "key": "crane",
+    "objective": "Hold up Mr. Crane",
+    "failIf": [
+     {
+      "dead": "crane"
+     },
+     {
+      "dead": "tuttle"
+     }
+    ],
+    "say": [
+     [
+      "crane",
+      "At last. That is... Help. Help, thieves."
+     ],
+     [
+      "tuttle",
+      "Mr. Crane, you've got your hands up before they've got their guns out."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "b_safe"
+   },
+   {
+    "type": "label",
+    "name": "b_bond"
+   },
+   {
+    "type": "interact",
+    "key": "crane",
+    "prompt": "Present your card",
+    "objective": "Introduce yourselves as Lone Star Surety",
+    "hold": 2,
+    "onFoot": true,
+    "music": "tension",
+    "say": [
+     [
+      "bonnie",
+      "Miss Harrow, and this is Mr. Coe. Lone Star Surety. You'll excuse the masks. We write the bank's robbery bond."
+     ],
+     [
+      "crane",
+      "The bond. Yes. Remind me, what would it pay? In the sad event."
+     ],
+     [
+      "bonnie",
+      "Forty thousand dollars."
+     ],
+     [
+      "crane",
+      "(very quietly) Forty thousand dollars."
+     ]
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "crane",
+      "Suppose, Miss Harrow, that a bank were robbed this afternoon. By persons in a fast car. How soon would the company pay?"
+     ],
+     [
+      "clyde",
+      "Depends if there was anything in it."
+     ],
+     [
+      "crane",
+      "Oh, there was. I should swear to that."
+     ]
+    ],
+    "with": "crane",
+    "objective": "Let him talk"
+   },
+   {
+    "type": "jump",
+    "to": "b_safe"
+   },
+   {
+    "type": "label",
+    "name": "b_dark"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -1616,
+     "z": -1071
+    },
+    "objective": "Try the back door after dark",
+    "radius": 5,
+    "onFoot": true,
+    "hour": 22,
+    "music": "tension",
+    "remove": [
+     "tuttle"
+    ],
+    "spawn": [
+     {
+      "key": "crane",
+      "type": "ped",
+      "preset": "banker",
+      "at": {
+       "x": -1618,
+       "z": -1064,
+       "indoor": true
+      },
+      "behavior": "sit",
+      "name": "Mr. Silas Crane",
+      "resident": "silas_crane",
+      "essential": true
+     }
+    ],
+    "say": [
+     [
+      "clyde",
+      "It's open."
+     ],
+     [
+      "bonnie",
+      "He said it sticks."
+     ],
+     [
+      "clyde",
+      "It's been oiled."
+     ]
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "crane",
+      "Do not shoot. I am unarmed. I have been sitting here three nights."
+     ],
+     [
+      "bonnie",
+      "What for?"
+     ],
+     [
+      "crane",
+      "For you, or somebody like you. I had begun to think that nobody was going to come."
+     ]
+    ],
+    "with": "crane",
+    "objective": "Somebody is sitting in the dark"
+   },
+   {
+    "type": "label",
+    "name": "b_safe"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": -1618,
+     "z": -1065,
+     "indoor": true
+    },
+    "prompt": "Open the small safe",
+    "objective": "Take the drawer money and the seed notes",
+    "hold": 4,
+    "failIf": [
+     {
+      "dead": "crane"
+     }
+    ],
+    "say": [
+     [
+      "crane",
+      "The notes, the drawer, there. Two hundred and twelve dollars. Take it all."
+     ],
+     [
+      "clyde",
+      "And the vault."
+     ],
+     [
+      "crane",
+      "The vault is jammed. The dust. You could not possibly open it. Nobody must open it."
+     ],
+     [
+      "crane",
+      "You will find that you got forty thousand dollars. It will be in the newspaper."
+     ]
+    ],
+    "onDone": {
+     "money": 212,
+     "heat": 1
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "He means to say we took it. All of it. Whatever's gone out of that vault, it's us that did it."
+     ],
+     [
+      "clyde",
+      "Forty thousand dollars. I'd have bought a hat."
+     ],
+     [
+      "bonnie",
+      "It isn't funny. Every soul in this county will think we've got their savings."
+     ]
+    ],
+    "objective": "Work out what he is doing"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": -1613,
+     "z": -1040
+    },
+    "prompt": "Strike a match",
+    "objective": "Burn the seed notes where people can see",
+    "hold": 3,
+    "onFoot": true,
+    "checkpoint": true,
+    "spawn": [
+     {
+      "key": "barrel",
+      "type": "prop",
+      "prop": "barrel",
+      "at": {
+       "x": -1613,
+       "z": -1040
+      }
+     },
+     {
+      "key": "neighbor",
+      "type": "ped",
+      "preset": "farmer",
+      "at": {
+       "x": -1609,
+       "z": -1036
+      },
+      "behavior": "idle",
+      "name": "Neighbor",
+      "count": 4,
+      "spread": 5,
+      "faction": "civilian"
+     }
+    ],
+    "say": [
+     [
+      "neighbor_0",
+      "What's that they're burning?"
+     ],
+     [
+      "neighbor_1",
+      "That's my mule."
+     ],
+     [
+      "neighbor_0",
+      "That's your MULE?"
+     ],
+     [
+      "neighbor_1",
+      "That's the paper on him."
+     ]
+    ],
+    "onDone": {
+     "sympathy": 8,
+     "opinions": {
+      "hattie_yoder": 12,
+      "clem_yoder": 8,
+      "silas_crane": -4
+     }
+    }
+   },
+   {
+    "type": "enter",
+    "vehicle": "any",
+    "objective": "Get to the car",
+    "music": "chase"
+   },
+   {
+    "type": "jump",
+    "to": "_b4_0",
+    "if": {
+     "flag": "bb_rope"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b4_1",
+    "if": {
+     "flag": "bb_masks"
+    }
+   },
+   {
+    "type": "wait",
+    "seconds": 4,
+    "objective": "Listen for the deputy",
+    "say": [
+     [
+      "clyde",
+      "Hear that? That's a man kicking a tire."
+     ],
+     [
+      "bonnie",
+      "That's a man kicking the second tire."
+     ]
+    ],
+    "onDone": {
+     "heat": -1
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b4_end"
+   },
+   {
+    "type": "label",
+    "name": "_b4_0"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -1556,
+     "z": -1038,
+     "snap": "road"
+    },
+    "objective": "Follow the rope, then the fence posts, out of town",
+    "radius": 14,
+    "inVehicle": true,
+    "say": [
+     [
+      "clyde",
+      "Count the posts. There's one to every breath."
+     ]
+    ],
+    "onDone": {
+     "heat": -1
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b4_end"
+   },
+   {
+    "type": "label",
+    "name": "_b4_1"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -1556,
+     "z": -1038,
+     "snap": "road"
+    },
+    "objective": "Drive with your heads out. You can breathe, and he cannot",
+    "radius": 14,
+    "inVehicle": true,
+    "say": [
+     [
+      "bonnie",
+      "You look like a frog."
+     ],
+     [
+      "clyde",
+      "You look like his wife."
+     ]
+    ],
+    "onDone": {
+     "heat": -1
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b4_end"
+   },
+   {
+    "type": "label",
+    "name": "_b4_end"
+   },
+   {
+    "type": "escape",
+    "heatBelow": 1,
+    "objective": "Lose whoever is still behind you",
+    "checkpoint": true
+   },
+   {
+    "type": "choice",
+    "prompt": "There is one person who writes everything down. And there is a man with a radio tower who will read out anything.",
+    "options": [
+     {
+      "id": "air",
+      "text": "Get Prudence Tuttle's count of the drawer, and take it to Sparks Delgado",
+      "goto": "b_air",
+      "effects": {
+       "flags": {
+        "bb_told": true
+       }
+      }
+     },
+     {
+      "id": "let",
+      "text": "Let Crane say what he likes. People will think what they think",
+      "goto": "b_let",
+      "effects": {
+       "flags": {
+        "bb_blamed": true
+       },
+       "fame": 6,
+       "sympathy": -10
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "b_air"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -1526,
+     "z": -1060
+    },
+    "objective": "Meet Miss Tuttle behind the Crystal Hotel",
+    "radius": 5,
+    "onFoot": true,
+    "spawn": [
+     {
+      "key": "tuttle",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": -1526,
+       "z": -1061
+      },
+      "behavior": "idle",
+      "name": "Prudence Tuttle",
+      "resident": "prudence_tuttle",
+      "essential": true
+     }
+    ],
+    "say": [
+     [
+      "tuttle",
+      "I counted it at nine and I counted it at ten. Two hundred and twelve dollars. I signed it. I've never signed anything before."
+     ],
+     [
+      "tuttle",
+      "I couldn't write down about the vault. I don't know about the vault. (She looks at you.) I'm only saying that I don't."
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -1050,
+     "z": -1332
+    },
+    "objective": "Take the slip to the Border Radio Station",
+    "radius": 5,
+    "checkpoint": true,
+    "spawn": [
+     {
+      "key": "sparks",
+      "type": "ped",
+      "preset": "worker",
+      "at": {
+       "x": -1050,
+       "z": -1333
+      },
+      "behavior": "idle",
+      "name": "Sparks Delgado",
+      "resident": "sparks_delgado",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "sparks",
+      "\"One drawer. Two hundred and twelve dollars and no cents. Counted twice. P. Tuttle.\" That's lovely handwriting."
+     ],
+     [
+      "bonnie",
+      "Can you read it on the air?"
+     ],
+     [
+      "sparks",
+      "Lady, I can read it so it rhymes. Forty thousand, says the man. Two-twelve, says the lady with the pencils."
+     ],
+     [
+      "clyde",
+      "Is she somebody?"
+     ],
+     [
+      "sparks",
+      "She will be by nine o'clock."
+     ]
+    ],
+    "with": "sparks",
+    "objective": "Have it read out",
+    "onDone": {
+     "sympathy": 12,
+     "opinions": {
+      "prudence_tuttle": 10,
+      "sparks_delgado": 6
+     },
+     "flags": {
+      "bk_boise_done": true
+     }
+    }
+   },
+   {
+    "type": "jump",
+    "to": "b_end"
+   },
+   {
+    "type": "label",
+    "name": "b_let"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "Forty thousand dollars. We'd be the biggest there is."
+     ],
+     [
+      "bonnie",
+      "We'd be the ones who took it from people who eat thistles."
+     ],
+     [
+      "clyde",
+      "...Yeah."
+     ]
+    ],
+    "objective": "Drive",
+    "onDone": {
+     "flags": {
+      "bk_boise_done": true
+     }
+    }
+   },
+   {
+    "type": "label",
+    "name": "b_end"
+   }
+  ],
+  "rewards": {
+   "money": 0,
+   "sympathy": 0,
+   "fame": 4,
+   "items": {},
+   "unlock": {
+    "flags": {
+     "bk_boise_done": true
+    }
+   }
+  },
+  "medals": [
+   {
+    "id": "bb_gentle",
+    "text": "Nobody is hurt",
+    "test": "noKills"
+   },
+   {
+    "id": "bb_clean",
+    "text": "Not a scratch on you",
+    "test": "noDamage"
+   },
+   {
+    "id": "bb_quick",
+    "text": "Out before the dust settles",
+    "test": "time<900"
+   }
+  ],
+  "news": {
+   "headline": "BOISE CITY BANK CLAIMS LOSS OF $40,000",
+   "body": "Mr. S. Crane, president, puts the sum at forty thousand dollars and says that it is fully bonded. Asked to show the vault, he said that it was full of dust. The surety company is sending a man."
+  },
+  "epilogue": "The surety company did send a man. He asked for the vault to be opened, and Mr. Crane was taken ill. Wheat went in on forty-one farms that month, and nobody could say who owned it."
+ },
+ {
+  "id": "bk_kilgore",
+  "title": "Payday",
+  "kind": "side",
+  "theme": "bank",
+  "giver": {
+   "name": "Dixie Rowe",
+   "preset": "woman_town",
+   "location": "kilgore_saloon",
+   "resident": "dixie_rowe"
+  },
+  "requires": {
+   "missions": [
+    "bk_grapevine"
+   ],
+   "flags": {},
+   "heatMax": 1,
+   "afterDay": 245
+  },
+  "date": "November 1932",
+  "blurb": "On Thursday the back wages of four oil rigs will be in a building that used to be a hen house. Two hundred men will be standing outside it, waiting for their wages. The clerk has met you before.",
+  "setup": {
+   "hour": 9,
+   "weather": "clear",
+   "weapons": {
+    "revolver": 24
+   }
+  },
+  "stages": [
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "dixie",
+      "I get a nickel a dance. Thursday I'll do two hundred. That's if they're paid."
+     ],
+     [
+      "bonnie",
+      "Why wouldn't they be?"
+     ],
+     [
+      "dixie",
+      "Because three men in good overcoats have been in the Drillers Bank since Tuesday, and they hold Rusk's paper. The payroll comes in the front at eleven. I heard them at my table. It goes out the back at noon. To them."
+     ],
+     [
+      "clyde",
+      "And the men outside?"
+     ],
+     [
+      "dixie",
+      "It's only four and a half dollars a man. They've been told Monday since September."
+     ],
+     [
+      "dixie",
+      "Somebody's going to rob those boys this Thursday, honey. I'd just as soon it was somebody who can dance."
+     ]
+    ],
+    "with": "dixie",
+    "objective": "Hear what Dixie Rowe overheard",
+    "spawn": [
+     {
+      "key": "dixie",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": 935,
+       "z": 809,
+       "indoor": true
+      },
+      "behavior": "idle",
+      "name": "Dixie Rowe",
+      "resident": "dixie_rowe",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 990,
+     "z": 783,
+     "indoor": true
+    },
+    "objective": "Drop in at the Kilgore Drillers Bank",
+    "radius": 5,
+    "onFoot": true,
+    "checkpoint": true,
+    "music": "town",
+    "spawn": [
+     {
+      "key": "frye",
+      "type": "ped",
+      "preset": "banker",
+      "at": {
+       "x": 990,
+       "z": 778,
+       "indoor": true
+      },
+      "behavior": "work",
+      "name": "Leland Frye",
+      "resident": "leland_frye",
+      "essential": true
+     },
+     {
+      "key": "overcoat",
+      "type": "ped",
+      "preset": "gangster",
+      "at": {
+       "x": 987,
+       "z": 781,
+       "indoor": true
+      },
+      "behavior": "guard",
+      "name": "Man in an overcoat",
+      "count": 2,
+      "spread": 2,
+      "faction": "criminal",
+      "weapon": "revolver"
+     }
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b5_0",
+    "if": {
+     "flag": "gv_goodbye"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b5_1",
+    "if": {
+     "flag": "gv_signed"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "frye",
+      "Good morning, is it a deposit? It's never a..."
+     ],
+     [
+      "frye",
+      "Oh, dear. I know your hat. Is it today? You might have written."
+     ]
+    ],
+    "with": "frye",
+    "objective": "Mr. Frye knows you"
+   },
+   {
+    "type": "jump",
+    "to": "_b5_end"
+   },
+   {
+    "type": "label",
+    "name": "_b5_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "frye",
+      "Good morning, is it a... Oh. It's you."
+     ],
+     [
+      "frye",
+      "You said goodbye. I told Miss Rowe about it. (I told everyone about it.) Is it today? You might have written."
+     ]
+    ],
+    "with": "frye",
+    "objective": "Mr. Frye knows you"
+   },
+   {
+    "type": "jump",
+    "to": "_b5_end"
+   },
+   {
+    "type": "label",
+    "name": "_b5_1"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "frye",
+      "Mr. Barrow! I have your signature. I've had it framed. Well, I have a frame. I'm getting to it."
+     ],
+     [
+      "frye",
+      "Is it today? You might have written."
+     ]
+    ],
+    "with": "frye",
+    "objective": "Mr. Frye knows you"
+   },
+   {
+    "type": "jump",
+    "to": "_b5_end"
+   },
+   {
+    "type": "label",
+    "name": "_b5_end"
+   },
+   {
+    "type": "interact",
+    "key": "frye",
+    "prompt": "Ask about the men in overcoats",
+    "objective": "Find out who they are",
+    "hold": 2,
+    "say": [
+     [
+      "frye",
+      "They're creditors. (They say it like a different word.) I am to hand it all over at noon, and then I'm to go out on the step and tell two hundred men."
+     ],
+     [
+      "frye",
+      "I've written what I'm going to say. It begins \"Gentlemen\". I haven't got any further."
+     ],
+     [
+      "clyde",
+      "This place really a hen house?"
+     ],
+     [
+      "frye",
+      "The hatch is still there. Behind the ledgers. I've never had the heart to nail it."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Thursday. Ten o'clock. The line already goes past the saloon.",
+    "options": [
+     {
+      "id": "beer",
+      "text": "Pay the saloon to roll out free beer at noon",
+      "goto": "k_beer",
+      "effects": {
+       "flags": {
+        "kb_beer": true
+       },
+       "money": -25
+      }
+     },
+     {
+      "id": "truck",
+      "text": "Hide a pipe truck among the derricks",
+      "goto": "k_truck",
+      "effects": {
+       "flags": {
+        "kb_truck": true
+       }
+      }
+     },
+     {
+      "id": "calvin",
+      "text": "Tell Calvin Tate and the crews what is really going to happen",
+      "goto": "k_calvin",
+      "effects": {
+       "flags": {
+        "kb_calvin": true
+       },
+       "sympathy": 3
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "k_beer"
+   },
+   {
+    "type": "interact",
+    "key": "dixie",
+    "prompt": "Pay for the beer",
+    "objective": "Give Dixie twenty-five dollars for beer",
+    "hold": 1.5,
+    "say": [
+     [
+      "dixie",
+      "Free beer at noon. You'll be able to hear that in Shreveport."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "k_way"
+   },
+   {
+    "type": "label",
+    "name": "k_truck"
+   },
+   {
+    "type": "steal",
+    "vehicle": "pipe_truck",
+    "deliver": "kilgore_field",
+    "objective": "Take the pipe truck and leave it among the derricks",
+    "spawn": [
+     {
+      "key": "pipe_truck",
+      "type": "vehicle",
+      "model": "truck_flatbed",
+      "at": {
+       "x": 950,
+       "z": 805.6,
+       "snap": "road"
+      },
+      "heading": 1.571
+     }
+    ],
+    "say": [
+     [
+      "clyde",
+      "Two hundred trucks the same color. They can look all day."
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 960,
+     "z": 803,
+     "snap": "road"
+    },
+    "objective": "Get back to the bank",
+    "radius": 5
+   },
+   {
+    "type": "jump",
+    "to": "k_way"
+   },
+   {
+    "type": "label",
+    "name": "k_calvin"
+   },
+   {
+    "type": "interact",
+    "key": "calvin",
+    "prompt": "Tell him",
+    "objective": "Find Calvin Tate in the line",
+    "hold": 2,
+    "spawn": [
+     {
+      "key": "calvin",
+      "type": "ped",
+      "preset": "worker",
+      "at": {
+       "x": 970,
+       "z": 806,
+       "snap": "road"
+      },
+      "behavior": "idle",
+      "name": "Calvin Tate",
+      "resident": "calvin_tate",
+      "essential": true
+     }
+    ],
+    "say": [
+     [
+      "calvin",
+      "Out the back. At noon. With us standing at the front."
+     ],
+     [
+      "calvin",
+      "What do you want us to do?"
+     ],
+     [
+      "clyde",
+      "Nothing. Just be slow getting out of the road when we've gone by."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "k_way"
+   },
+   {
+    "type": "choice",
+    "prompt": "Somebody inside is already taking off the padlock.",
+    "options": [
+     {
+      "id": "front",
+      "text": "Go in past two hundred witnesses",
+      "goto": "k_front",
+      "effects": {
+       "flags": {
+        "bk_kilgore_door": true
+       }
+      }
+     },
+     {
+      "id": "pay",
+      "text": "Bonnie takes the window and pays the men, out loud, before noon",
+      "goto": "k_pay",
+      "effects": {
+       "flags": {
+        "bk_kilgore_con": true
+       }
+      }
+     },
+     {
+      "id": "hatch",
+      "text": "Go in by the hen hatch, behind the ledgers",
+      "goto": "k_hatch",
+      "effects": {
+       "flags": {
+        "bk_kilgore_dark": true
+       }
+      }
+     }
+    ],
+    "checkpoint": true,
+    "hour": 11.4
+   },
+   {
+    "type": "label",
+    "name": "k_front"
+   },
+   {
+    "type": "hold_up",
+    "key": "overcoat_0",
+    "objective": "Take the guns off the men in overcoats",
+    "music": "shootout",
+    "failIf": [
+     {
+      "dead": "frye"
+     }
+    ],
+    "say": [
+     [
+      "overcoat_0",
+      "You know whose money this is?"
+     ],
+     [
+      "clyde",
+      "I know whose it isn't."
+     ],
+     [
+      "frye",
+      "(getting under the counter) I'm down here. I'm just saying so that you know."
+     ]
+    ]
+   },
+   {
+    "type": "rob",
+    "at": "kilgore_bank",
+    "min": 900,
+    "objective": "Take the payroll. Two minutes, by the clock over the door",
+    "timeLimit": 150,
+    "failIf": [
+     {
+      "dead": "frye"
+     }
+    ],
+    "onDone": {
+     "heat": 2,
+     "flags": {
+      "kb_have": true
+     }
+    }
+   },
+   {
+    "type": "jump",
+    "to": "k_choice"
+   },
+   {
+    "type": "label",
+    "name": "k_pay"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 990,
+     "z": 778,
+     "indoor": true
+    },
+    "prompt": "Put on the eyeshade",
+    "objective": "Take Mr. Frye's place at the window",
+    "hold": 2,
+    "onFoot": true,
+    "music": "tension",
+    "say": [
+     [
+      "bonnie",
+      "Mr. Frye, you've a headache. Go and lie down."
+     ],
+     [
+      "frye",
+      "Have I? (I have.) Oh, thank you."
+     ],
+     [
+      "bonnie",
+      "Next!"
+     ]
+    ]
+   },
+   {
+    "type": "survive",
+    "seconds": 60,
+    "objective": "Pay the line before the overcoats understand what is happening",
+    "failIf": [
+     {
+      "dead": "frye"
+     }
+    ],
+    "say": [
+     [
+      "bonnie",
+      "Amberson. Four dollars and a half. Next. Dugan. Four and a quarter, count it."
+     ],
+     [
+      "overcoat_0",
+      "Hey. What's she doing?"
+     ],
+     [
+      "clyde",
+      "Paying them."
+     ],
+     [
+      "overcoat_0",
+      "With our money?"
+     ],
+     [
+      "clyde",
+      "You go out there and tell them that."
+     ]
+    ],
+    "onDone": {
+     "heat": 0.5,
+     "sympathy": 14,
+     "flags": {
+      "kb_paid": true
+     },
+     "opinions": {
+      "leland_frye": 12,
+      "dixie_rowe": 12,
+      "calvin_tate": 15
+     }
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "That's the last of them. There's four hundred and ten dollars nobody's come for."
+     ],
+     [
+      "frye",
+      "Those are the dead men. (Rusk never took them off the sheet.) I suppose that they might like you to have it."
+     ]
+    ],
+    "with": "frye",
+    "objective": "Close the window",
+    "onDone": {
+     "money": 410
+    }
+   },
+   {
+    "type": "jump",
+    "to": "k_out"
+   },
+   {
+    "type": "label",
+    "name": "k_hatch"
+   },
+   {
+    "type": "sneak",
+    "at": {
+     "x": 992,
+     "z": 776,
+     "indoor": true
+    },
+    "detectors": [
+     "overcoat_0",
+     "overcoat_1"
+    ],
+    "objective": "Crawl in by the hen hatch and reach the sacks behind the counter",
+    "music": "tension",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "There was a feather, and then there was a sneeze",
+    "say": [
+     [
+      "clyde",
+      "There's an egg in here."
+     ],
+     [
+      "bonnie",
+      "Leave it. He'll want it."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 991,
+     "z": 777,
+     "indoor": true
+    },
+    "prompt": "Swap the sacks",
+    "objective": "Swap the payroll for sacks of chicken feed",
+    "hold": 5,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "say": [
+     [
+      "frye",
+      "(to nobody, loudly) I am looking out of the window. I am enjoying the view."
+     ]
+    ],
+    "onDone": {
+     "money": 900,
+     "flags": {
+      "kb_have": true
+     }
+    }
+   },
+   {
+    "type": "label",
+    "name": "k_choice"
+   },
+   {
+    "type": "choice",
+    "prompt": "Three sacks. The tickets are still tied on. Every one of them has a name.",
+    "options": [
+     {
+      "id": "pay",
+      "text": "Throw the wages to the men they belong to",
+      "effects": {
+       "flags": {
+        "kb_paid": true
+       },
+       "money": -780,
+       "sympathy": 16,
+       "heat": -1,
+       "opinions": {
+        "leland_frye": 12,
+        "dixie_rowe": 12,
+        "calvin_tate": 15
+       }
+      }
+     },
+     {
+      "id": "half",
+      "text": "Keep a third. We did the work",
+      "effects": {
+       "flags": {
+        "kb_third": true
+       },
+       "money": -600,
+       "sympathy": 2,
+       "opinions": {
+        "dixie_rowe": -4,
+        "calvin_tate": -4
+       }
+      }
+     },
+     {
+      "id": "keep",
+      "text": "Keep it all",
+      "effects": {
+       "flags": {
+        "kb_kept": true
+       },
+       "sympathy": -14,
+       "heat": 1,
+       "opinions": {
+        "leland_frye": -10,
+        "dixie_rowe": -20,
+        "calvin_tate": -25
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "k_out"
+   },
+   {
+    "type": "enter",
+    "vehicle": "any",
+    "objective": "Get to a car",
+    "checkpoint": true,
+    "music": "chase"
+   },
+   {
+    "type": "jump",
+    "to": "k_helped",
+    "if": {
+     "flag": "kb_paid"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b6_0",
+    "if": {
+     "flag": "kb_truck"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b6_1",
+    "if": {
+     "flag": "kb_beer"
+    }
+   },
+   {
+    "type": "lose",
+    "key": "overcoat_car",
+    "distance": 180,
+    "objective": "The overcoats have a car. Lose it in the derricks",
+    "spawn": [
+     {
+      "key": "overcoat_car",
+      "type": "vehicle",
+      "model": "buick_roadster",
+      "at": {
+       "x": 960,
+       "z": 805.6,
+       "snap": "road"
+      },
+      "heading": 1.571,
+      "driver": "driver_c"
+     },
+     {
+      "key": "driver_c",
+      "type": "ped",
+      "preset": "gangster",
+      "at": {
+       "x": 960,
+       "z": 805,
+       "snap": "road"
+      },
+      "behavior": "drive",
+      "name": "Man in an overcoat",
+      "faction": "criminal",
+      "weapon": "revolver"
+     }
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b6_end"
+   },
+   {
+    "type": "label",
+    "name": "_b6_0"
+   },
+   {
+    "type": "goto",
+    "at": "kilgore_field",
+    "objective": "Get to the pipe truck among the derricks",
+    "radius": 14,
+    "inVehicle": true
+   },
+   {
+    "type": "enter",
+    "vehicle": "pipe_truck",
+    "objective": "Change to the truck, and drive like a man on wages",
+    "onDone": {
+     "heat": -1.5
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b6_end"
+   },
+   {
+    "type": "label",
+    "name": "_b6_1"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1050,
+     "z": 803,
+     "snap": "road"
+    },
+    "objective": "Drive through while they are all looking at the beer",
+    "radius": 14,
+    "inVehicle": true,
+    "say": [
+     [
+      "dixie",
+      "(from the step) FREE BEER! FREE BEER AT THE SALOON!"
+     ]
+    ],
+    "onDone": {
+     "heat": -1
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b6_end"
+   },
+   {
+    "type": "label",
+    "name": "_b6_end"
+   },
+   {
+    "type": "jump",
+    "to": "k_run"
+   },
+   {
+    "type": "label",
+    "name": "k_helped"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1050,
+     "z": 803,
+     "snap": "road"
+    },
+    "objective": "Drive out through the crowd. They will make room",
+    "radius": 14,
+    "inVehicle": true,
+    "spawn": [
+     {
+      "key": "calvin",
+      "type": "ped",
+      "preset": "worker",
+      "at": {
+       "x": 1010,
+       "z": 806,
+       "snap": "road"
+      },
+      "behavior": "idle",
+      "name": "Calvin Tate",
+      "resident": "calvin_tate",
+      "essential": true
+     }
+    ],
+    "say": [
+     [
+      "calvin",
+      "Let them by, boys! Let the lady by! ...Right. Now close it up. Slow. I've got something in my shoe."
+     ]
+    ],
+    "onDone": {
+     "heat": -2
+    }
+   },
+   {
+    "type": "label",
+    "name": "k_run"
+   },
+   {
+    "type": "escape",
+    "heatBelow": 1,
+    "objective": "Get clear of the oil field",
+    "checkpoint": true
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 935,
+     "z": 799
+    },
+    "objective": "Meet Dixie behind the saloon after dark",
+    "radius": 5,
+    "hour": 20,
+    "music": "explore",
+    "spawn": [
+     {
+      "key": "dixie",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": 935,
+       "z": 800
+      },
+      "behavior": "idle",
+      "name": "Dixie Rowe",
+      "resident": "dixie_rowe",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b7_0",
+    "if": {
+     "flag": "kb_paid"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b7_1",
+    "if": {
+     "flag": "kb_third"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "dixie",
+      "I did nine dances. The rest of them went and sat on the pipe rack. Nobody said anything."
+     ],
+     [
+      "dixie",
+      "I told you because I thought you'd be different from the overcoats. You drive better. I'll give you that."
+     ]
+    ],
+    "with": "dixie",
+    "objective": "Hear how it went"
+   },
+   {
+    "type": "jump",
+    "to": "_b7_end"
+   },
+   {
+    "type": "label",
+    "name": "_b7_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "dixie",
+      "Two hundred and six. My feet are the size of hams. Hear that? That's a man who's paid his rent, singing."
+     ],
+     [
+      "dixie",
+      "Mr. Frye came. He asked me to waltz. He'd written it on his cuff."
+     ],
+     [
+      "bonnie",
+      "Did he step on you?"
+     ],
+     [
+      "dixie",
+      "Eleven times. He said \"excuse me\" for every one."
+     ]
+    ],
+    "with": "dixie",
+    "objective": "Hear how it went"
+   },
+   {
+    "type": "jump",
+    "to": "_b7_end"
+   },
+   {
+    "type": "label",
+    "name": "_b7_1"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "dixie",
+      "They got two thirds. That's two thirds more than Monday."
+     ],
+     [
+      "dixie",
+      "I'm not going to say thank you, and I'm not going to say the other thing."
+     ]
+    ],
+    "with": "dixie",
+    "objective": "Hear how it went"
+   },
+   {
+    "type": "jump",
+    "to": "_b7_end"
+   },
+   {
+    "type": "label",
+    "name": "_b7_end"
+   },
+   {
+    "type": "wait",
+    "seconds": 1,
+    "objective": "Go home",
+    "onDone": {
+     "flags": {
+      "bk_kilgore_done": true
+     }
+    }
+   }
+  ],
+  "rewards": {
+   "money": 0,
+   "sympathy": 0,
+   "fame": 7,
+   "items": {},
+   "unlock": {
+    "flags": {
+     "bk_kilgore_done": true
+    }
+   }
+  },
+  "medals": [
+   {
+    "id": "kb_none",
+    "text": "Nobody is killed on payday",
+    "test": "noKills"
+   },
+   {
+    "id": "kb_egg",
+    "text": "In and out by the hatch",
+    "test": "stealth"
+   },
+   {
+    "id": "kb_clean",
+    "text": "Not a scratch on you",
+    "test": "noDamage"
+   }
+  ],
+  "news": {
+   "headline": "DRILLERS BANK ROBBED ON PAYDAY",
+   "body": "Accounts differ as to who was robbed. Mr. J. Rusk says that it was him. Mr. L. Frye, manager, has asked the directors for a door that is not a hatch."
+  },
+  "epilogue": "The hatch was nailed shut on Friday. On Saturday Mr. Frye took the nails out again, because of the hen."
+ },
+ {
+  "id": "bk_joplin",
+  "title": "Sundries",
+  "kind": "side",
+  "theme": "bank",
+  "giver": {
+   "name": "Big Stan Kowalski",
+   "preset": "worker",
+   "location": "commerce_mine",
+   "resident": "stan_kowalski"
+  },
+  "requires": {
+   "missions": [
+    "bk_grapevine"
+   ],
+   "flags": {},
+   "heatMax": 1,
+   "afterDay": 337
+  },
+  "date": "February 1933",
+  "blurb": "Every Friday the mine company sends dollars down the hill and the miners get paid in paper. The difference is entered under \"Sundries\". The head teller would like to meet Sundries. The police chief is her brother.",
+  "setup": {
+   "hour": 8,
+   "weather": "snow",
+   "weapons": {
+    "revolver": 24,
+    "dynamite": 1
+   }
+  },
+  "stages": [
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "stan",
+      "Company brings thirteen hundred dollars to the Miners State Bank each Friday. For us. We get seven hundred, and that is scrip, for company store."
+     ],
+     [
+      "clyde",
+      "Where's the rest go?"
+     ],
+     [
+      "stan",
+      "There is line in the book. \"Sundries\". I ask who is Sundries. They say Stan, go home."
+     ],
+     [
+      "stan",
+      "I do not want the money. You take the money of Sundries, I do not care, buy a boat. I want the BOOK. With book I can stand up in a room."
+     ],
+     [
+      "bonnie",
+      "What's the trouble with the place?"
+     ],
+     [
+      "stan",
+      "Trouble is Chief of Police eats his lunch in it."
+     ]
+    ],
+    "with": "stan",
+    "objective": "Hear Big Stan out",
+    "spawn": [
+     {
+      "key": "stan",
+      "type": "ped",
+      "preset": "worker",
+      "at": {
+       "x": 823,
+       "z": -999
+      },
+      "behavior": "idle",
+      "name": "Big Stan Kowalski",
+      "resident": "stan_kowalski",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1181,
+     "z": -1292,
+     "indoor": true
+    },
+    "objective": "Look over the Miners State Bank",
+    "radius": 5,
+    "onFoot": true,
+    "checkpoint": true,
+    "hour": 10,
+    "music": "town",
+    "spawn": [
+     {
+      "key": "effie",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": 1181,
+       "z": -1297,
+       "indoor": true
+      },
+      "behavior": "work",
+      "name": "Effie Maddox",
+      "resident": "effie_maddox",
+      "essential": true
+     },
+     {
+      "key": "jguard",
+      "type": "ped",
+      "preset": "guard",
+      "at": {
+       "x": 1177,
+       "z": -1293,
+       "indoor": true
+      },
+      "behavior": "guard",
+      "name": "Bank guard",
+      "weapon": "revolver",
+      "faction": "guard"
+     },
+     {
+      "key": "sneezer",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": 1197,
+       "z": -1262,
+       "layer": "roof"
+      },
+      "behavior": "guard",
+      "name": "Man on the feed store roof",
+      "weapon": "rifle",
+      "faction": "police"
+     }
+    ],
+    "say": [
+     [
+      "effie",
+      "Window two. Window one is for people who shout."
+     ],
+     [
+      "bonnie",
+      "I'd like to ask about a savings account."
+     ],
+     [
+      "effie",
+      "No, you wouldn't, dear. But I'll tell you about it anyway, and you can look round while I do."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "key": "effie",
+    "prompt": "Listen to her",
+    "objective": "Let Miss Maddox talk",
+    "hold": 2.5,
+    "say": [
+     [
+      "effie",
+      "Payroll arrives at half past eleven. It leaves at one, in two bags. A large one and a small one. The large one goes up the hill. I have never been told about the small one."
+     ],
+     [
+      "effie",
+      "My brother takes his lunch at that table from twelve until one. Ham. It is the safest bank in Missouri for one hour a day, and he believes that it is him."
+     ],
+     [
+      "effie",
+      "I am not brave, you understand. I'm fifty. It comes to much the same."
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1189,
+     "z": -1266
+    },
+    "objective": "Stand across the street a minute",
+    "radius": 5,
+    "onFoot": true,
+    "say": [
+     [
+      "sneezer",
+      "(from the roof) Hah... HAH... TCHOO!"
+     ],
+     [
+      "clyde",
+      "There's a man on that roof."
+     ],
+     [
+      "bonnie",
+      "Everybody in Joplin knows there's a man on that roof."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "The state line is six minutes west, past the mine. After that it is somebody else's county.",
+    "options": [
+     {
+      "id": "roof",
+      "text": "Put a bale of last year's ragweed upwind of the feed store",
+      "goto": "j_roof",
+      "effects": {
+       "flags": {
+        "jb_roof": true
+       }
+      }
+     },
+     {
+      "id": "coil",
+      "text": "Take the coil wire out of the Chief's Plymouth",
+      "goto": "j_coil",
+      "effects": {
+       "flags": {
+        "jb_coil": true
+       }
+      }
+     },
+     {
+      "id": "tow",
+      "text": "Leave the wrecker across Main Street, in gear",
+      "goto": "j_tow",
+      "effects": {
+       "flags": {
+        "jb_tow": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "j_roof"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 1214,
+     "z": -1427
+    },
+    "prompt": "Take the ragweed",
+    "objective": "Fetch the dried ragweed from behind the drugstore",
+    "hold": 3,
+    "say": [
+     [
+      "bonnie",
+      "\"For hay fever. Not to be given to persons with hay fever.\""
+     ],
+     [
+      "clyde",
+      "Perfect."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "j_way"
+   },
+   {
+    "type": "label",
+    "name": "j_coil"
+   },
+   {
+    "type": "sneak",
+    "at": {
+     "x": 1230,
+     "z": -1202
+    },
+    "detectors": [
+     "jdesk"
+    ],
+    "objective": "Reach the Chief's car outside the police station",
+    "spawn": [
+     {
+      "key": "chief_car",
+      "type": "vehicle",
+      "model": "plymouth",
+      "at": {
+       "x": 1239,
+       "z": -1197.4,
+       "snap": "road"
+      },
+      "heading": 1.571
+     },
+     {
+      "key": "jdesk",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": 1235,
+       "z": -1207
+      },
+      "behavior": "idle",
+      "name": "Desk sergeant",
+      "faction": "police"
+     }
+    ],
+    "say": [
+     [
+      "clyde",
+      "He polishes the motor. Who polishes a motor?"
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "j_way"
+   },
+   {
+    "type": "label",
+    "name": "j_tow"
+   },
+   {
+    "type": "steal",
+    "vehicle": "wrecker",
+    "deliver": {
+     "x": 1226,
+     "z": -1272,
+     "snap": "road"
+    },
+    "objective": "Borrow the wrecker from Commerce Motor and leave it on Main Street",
+    "spawn": [
+     {
+      "key": "wrecker",
+      "type": "vehicle",
+      "model": "truck_flatbed",
+      "at": {
+       "x": 1115,
+       "z": -1209.4,
+       "snap": "road"
+      },
+      "heading": 1.571
+     }
+    ],
+    "say": [
+     [
+      "clyde",
+      "It'll take them ten minutes to find the man who's got the key."
+     ],
+     [
+      "bonnie",
+      "Who's got the key?"
+     ],
+     [
+      "clyde",
+      "I have."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "j_way"
+   },
+   {
+    "type": "choice",
+    "prompt": "Friday. The sleet has stopped. The armored car is just pulling away.",
+    "options": [
+     {
+      "id": "quick",
+      "text": "Go in now. Three minutes, before the Chief sits down",
+      "goto": "j_quick",
+      "effects": {
+       "flags": {
+        "bk_joplin_door": true
+       }
+      }
+     },
+     {
+      "id": "lunch",
+      "text": "Wait till noon, and have lunch with the Chief",
+      "goto": "j_lunch",
+      "effects": {
+       "flags": {
+        "bk_joplin_con": true
+       }
+      }
+     },
+     {
+      "id": "drain",
+      "text": "Come up through the storm drain from the House of Lords",
+      "goto": "j_drain",
+      "effects": {
+       "flags": {
+        "bk_joplin_dark": true
+       }
+      }
+     }
+    ],
+    "checkpoint": true,
+    "hour": 11.6
+   },
+   {
+    "type": "label",
+    "name": "j_quick"
+   },
+   {
+    "type": "hold_up",
+    "key": "jguard",
+    "objective": "Disarm the guard",
+    "music": "shootout",
+    "failIf": [
+     {
+      "dead": "effie"
+     }
+    ],
+    "say": [
+     [
+      "effie",
+      "I see. It's window one, then."
+     ]
+    ]
+   },
+   {
+    "type": "rob",
+    "at": "joplin_bank",
+    "min": 610,
+    "objective": "Three minutes. Get the bags from behind window two",
+    "timeLimit": 180,
+    "failIf": [
+     {
+      "dead": "effie"
+     }
+    ],
+    "say": [
+     [
+      "effie",
+      "The small one is under my left foot. I couldn't possibly tell you that."
+     ]
+    ],
+    "onDone": {
+     "heat": 2
+    }
+   },
+   {
+    "type": "jump",
+    "to": "j_bags"
+   },
+   {
+    "type": "label",
+    "name": "j_lunch"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1178,
+     "z": -1292,
+     "indoor": true
+    },
+    "objective": "Sit down at the next table",
+    "radius": 5,
+    "onFoot": true,
+    "hour": 12.1,
+    "music": "tension",
+    "spawn": [
+     {
+      "key": "maddox",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": 1177,
+       "z": -1292,
+       "indoor": true
+      },
+      "behavior": "sit",
+      "name": "Chief Orrin Maddox",
+      "resident": "orrin_maddox",
+      "essential": true,
+      "faction": "police",
+      "weapon": "revolver"
+     }
+    ],
+    "say": [
+     [
+      "maddox",
+      "That chair's for customers."
+     ],
+     [
+      "bonnie",
+      "Then I'll be one. Is that ham? It smells like Christmas."
+     ],
+     [
+      "maddox",
+      "...It is from Christmas."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Clyde needs four minutes at window two. Keep the Chief looking this way.",
+    "options": [
+     {
+      "id": "magazine",
+      "text": "Ask him how he would catch a bank robber",
+      "goto": "j_l1",
+      "effects": {}
+     },
+     {
+      "id": "father",
+      "text": "Ask about the photograph of the miner on the wall",
+      "goto": "j_l2",
+      "effects": {
+       "opinions": {
+        "orrin_maddox": 4
+       }
+      }
+     },
+     {
+      "id": "mustache",
+      "text": "Admire his mustache",
+      "goto": "j_l1",
+      "effects": {}
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "j_l1"
+   },
+   {
+    "type": "survive",
+    "seconds": 40,
+    "objective": "Keep him talking while Clyde fills the bags",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "say": [
+     [
+      "maddox",
+      "Well now. Roadblocks at both ends, and me in the middle. I read about it."
+     ],
+     [
+      "bonnie",
+      "And what if he was already in the middle?"
+     ],
+     [
+      "maddox",
+      "(laughing) Then I'd be having lunch with him!"
+     ],
+     [
+      "bonnie",
+      "Wouldn't that be something."
+     ]
+    ],
+    "onDone": {
+     "money": 610
+    }
+   },
+   {
+    "type": "jump",
+    "to": "j_bags"
+   },
+   {
+    "type": "label",
+    "name": "j_l2"
+   },
+   {
+    "type": "survive",
+    "seconds": 40,
+    "objective": "Keep him talking while Clyde fills the bags",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "say": [
+     [
+      "maddox",
+      "That's my daddy. Number Four drift. He had the cough. We said it was his pipe."
+     ],
+     [
+      "bonnie",
+      "Who's we?"
+     ],
+     [
+      "maddox",
+      "Me and Effie. She doesn't say it any more."
+     ],
+     [
+      "maddox",
+      "You haven't touched your lunch."
+     ],
+     [
+      "bonnie",
+      "You go ahead and have it."
+     ]
+    ],
+    "onDone": {
+     "money": 610
+    }
+   },
+   {
+    "type": "jump",
+    "to": "j_bags"
+   },
+   {
+    "type": "label",
+    "name": "j_drain"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1131,
+     "z": -1378,
+     "layer": "drain"
+    },
+    "objective": "Get down into the storm drain behind the House of Lords",
+    "radius": 5,
+    "onFoot": true,
+    "music": "tension",
+    "say": [
+     [
+      "bonnie",
+      "Is this water?"
+     ],
+     [
+      "clyde",
+      "Some of it."
+     ]
+    ]
+   },
+   {
+    "type": "plant",
+    "item": "dynamite",
+    "at": {
+     "x": 1181,
+     "z": -1300,
+     "indoor": true,
+     "layer": "drain"
+    },
+    "fuse": 8,
+    "objective": "Set half a stick under the bank floor, and wait for the noon whistle",
+    "say": [
+     [
+      "clyde",
+      "Mine whistle blows at twelve. Half the town jumps. We go on the whistle."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 1182,
+     "z": -1299,
+     "indoor": true,
+     "layer": "cellar"
+    },
+    "prompt": "Hand down the bags",
+    "objective": "Climb up behind window two and take the bags",
+    "hold": 4,
+    "failIf": [
+     {
+      "dead": "effie"
+     }
+    ],
+    "say": [
+     [
+      "effie",
+      "(looking at the hole) I had wondered about the draft."
+     ],
+     [
+      "effie",
+      "He's just sat down. You'll want to be quick. He eats like a man with an appointment."
+     ]
+    ],
+    "onDone": {
+     "money": 610,
+     "heat": 1
+    }
+   },
+   {
+    "type": "label",
+    "name": "j_bags"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "effie",
+      "Wait. You've got the bags, and I'm not going to stop you. But you'll take this too."
+     ],
+     [
+      "bonnie",
+      "That's the ledger."
+     ],
+     [
+      "effie",
+      "Twenty years of it. It's an account in a dead man's name. The dead man is my father, and so is my brother's. I'd have carried it to Mr. Kowalski myself, but I'd have had to walk past that table."
+     ],
+     [
+      "effie",
+      "Go on. I'll count to sixty and then I'll scream. I've been looking forward to it."
+     ]
+    ],
+    "with": "effie",
+    "objective": "Miss Maddox has one more thing"
+   },
+   {
+    "type": "choice",
+    "prompt": "The small bag is Sundries. The large one is what the miners will be paid this week, such as it is.",
+    "options": [
+     {
+      "id": "small",
+      "text": "Take Sundries and the book. Leave the wages",
+      "effects": {
+       "flags": {
+        "jb_left": true
+       },
+       "sympathy": 9,
+       "opinions": {
+        "effie_maddox": 12,
+        "stan_kowalski": 10
+       }
+      }
+     },
+     {
+      "id": "both",
+      "text": "Take both bags",
+      "effects": {
+       "flags": {
+        "jb_both": true
+       },
+       "money": 700,
+       "sympathy": -15,
+       "heat": 1,
+       "opinions": {
+        "effie_maddox": -25,
+        "stan_kowalski": -25
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "enter",
+    "vehicle": "any",
+    "objective": "Get to a car. She is up to forty",
+    "checkpoint": true,
+    "music": "chase",
+    "say": [
+     [
+      "effie",
+      "(inside, with real feeling) AAAAAAAAH!"
+     ]
+    ],
+    "onDone": {
+     "heat": 1
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b8_0",
+    "if": {
+     "flag": "jb_roof"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b8_1",
+    "if": {
+     "flag": "jb_coil"
+    }
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1241,
+     "z": -1272,
+     "snap": "road"
+    },
+    "objective": "Get by on the sidewalk and leave the wrecker in the road",
+    "radius": 14,
+    "inVehicle": true,
+    "say": [
+     [
+      "clyde",
+      "Mind the barber pole."
+     ]
+    ],
+    "onDone": {
+     "heat": -1
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b8_end"
+   },
+   {
+    "type": "label",
+    "name": "_b8_0"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1241,
+     "z": -1272,
+     "snap": "road"
+    },
+    "objective": "Get out from under the feed store roof",
+    "radius": 14,
+    "inVehicle": true,
+    "say": [
+     [
+      "sneezer",
+      "Halt or I'll... I'll... hah..."
+     ],
+     [
+      "clyde",
+      "Bless you!"
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b8_end"
+   },
+   {
+    "type": "label",
+    "name": "_b8_1"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1241,
+     "z": -1272,
+     "snap": "road"
+    },
+    "objective": "Drive right past the Chief's car",
+    "radius": 14,
+    "inVehicle": true,
+    "say": [
+     [
+      "bonnie",
+      "He's in it. He's pushing the button."
+     ],
+     [
+      "clyde",
+      "He'll be pushing it a while."
+     ]
+    ],
+    "onDone": {
+     "heat": -1
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b8_end"
+   },
+   {
+    "type": "label",
+    "name": "_b8_end"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 335,
+     "z": -1010,
+     "snap": "road"
+    },
+    "objective": "Run for the Oklahoma line, past the mine",
+    "radius": 14,
+    "inVehicle": true,
+    "timeLimit": 150,
+    "checkpoint": true,
+    "say": [
+     [
+      "bonnie",
+      "What happens at the line?"
+     ],
+     [
+      "clyde",
+      "They stop, and they shake their fists. It's the law."
+     ]
+    ]
+   },
+   {
+    "type": "escape",
+    "heatBelow": 1,
+    "objective": "Keep going until they give up"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 823,
+     "z": -999
+    },
+    "objective": "Take Big Stan his book",
+    "radius": 5,
+    "hour": 19,
+    "music": "explore",
+    "spawn": [
+     {
+      "key": "stan",
+      "type": "ped",
+      "preset": "worker",
+      "at": {
+       "x": 823,
+       "z": -999
+      },
+      "behavior": "idle",
+      "name": "Big Stan Kowalski",
+      "resident": "stan_kowalski",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b9_0",
+    "if": {
+     "flag": "jb_left"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "stan",
+      "This is the book. Good."
+     ],
+     [
+      "stan",
+      "Friday, they did not pay. They said, ask Clyde Barrow."
+     ],
+     [
+      "stan",
+      "So. I am asking."
+     ]
+    ],
+    "with": "stan",
+    "objective": "Give him the ledger",
+    "onDone": {
+     "flags": {
+      "bk_joplin_done": true
+     }
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b9_end"
+   },
+   {
+    "type": "label",
+    "name": "_b9_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "stan",
+      "(turning pages) Here. And here. Here is week my brother's hand was crushed. That week Sundries had very good week."
+     ],
+     [
+      "stan",
+      "Twenty years. She wrote it all down. In such small letters."
+     ],
+     [
+      "clyde",
+      "What'll you do?"
+     ],
+     [
+      "stan",
+      "I am going to put on my other shirt."
+     ]
+    ],
+    "with": "stan",
+    "objective": "Give him the ledger",
+    "onDone": {
+     "flags": {
+      "bk_joplin_done": true
+     }
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b9_end"
+   },
+   {
+    "type": "label",
+    "name": "_b9_end"
+   }
+  ],
+  "rewards": {
+   "money": 0,
+   "sympathy": 0,
+   "fame": 7,
+   "items": {},
+   "unlock": {
+    "flags": {
+     "bk_joplin_done": true
+    }
+   },
+   "places": {
+    "joplin_bank": {
+     "guarded": true
+    }
+   }
+  },
+  "medals": [
+   {
+    "id": "jb_none",
+    "text": "Nobody is hurt",
+    "test": "noKills"
+   },
+   {
+    "id": "jb_clean",
+    "text": "Not a scratch on you",
+    "test": "noDamage"
+   },
+   {
+    "id": "jb_line",
+    "text": "Over the line inside fifteen minutes",
+    "test": "time<900"
+   }
+  ],
+  "news": {
+   "headline": "MINERS BANK ROBBED ON A FRIDAY",
+   "body": "Chief O. Maddox takes his lunch on the premises every day. He has asked that this not be printed. Miss E. Maddox, head teller, is said to have screamed for a minute and a half and is resting comfortably."
+  },
+  "epilogue": "Big Stan stood up in a room on the Tuesday. He read aloud for two hours. At the back, a gray-haired woman moved her lips along with the figures."
+ },
+ {
+  "id": "bk_dallas",
+  "title": "The Morning the Banks Opened",
+  "kind": "side",
+  "theme": "bank",
+  "giver": {
+   "name": "Moses Tate",
+   "preset": "man_town",
+   "location": "dallas_barber",
+   "resident": "moses_tate"
+  },
+  "requires": {
+   "missions": [
+    "bk_gibsland",
+    "bk_boise",
+    "bk_kilgore",
+    "bk_joplin"
+   ],
+   "flags": {},
+   "heatMax": 1,
+   "afterDay": 372
+  },
+  "date": "March 1933",
+  "blurb": "For a week every bank in America has been shut. On Monday they open, and for one hour the vault of the First Republic will stand wide while the new money is counted in. Two floors, six guards, a time lock, and three hundred people on the sidewalk.",
+  "setup": {
+   "hour": 16,
+   "weather": "cloudy",
+   "weapons": {
+    "revolver": 36,
+    "shotgun": 12
+   }
+  },
+  "stages": [
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "moses",
+      "I've had a man from First Republic asleep in this chair every Saturday for nine years. This week he talked with his eyes shut."
+     ],
+     [
+      "moses",
+      "The holiday's over Monday. The armored car brings new bills from the Federal Reserve at eight. The time lock lets go at eight. From eight to nine the vault stands open while they count."
+     ],
+     [
+      "bonnie",
+      "That's the front of it. What's the back of it?"
+     ],
+     [
+      "moses",
+      "Mr. Whitlock has a box of his own, upstairs, that isn't on any list. My man carries it up and down. He says it weighs like a sin."
+     ],
+     [
+      "clyde",
+      "What do you get, Mr. Tate?"
+     ],
+     [
+      "moses",
+      "I had forty dollars in that bank the last time it closed. So did my church. I'd like to be at the window Monday, and see which way the money goes."
+     ]
+    ],
+    "with": "moses",
+    "objective": "Sit down in Moses Tate's chair",
+    "spawn": [
+     {
+      "key": "moses",
+      "type": "ped",
+      "preset": "man_town",
+      "at": {
+       "x": 538,
+       "z": 598,
+       "indoor": true
+      },
+      "behavior": "idle",
+      "name": "Moses Tate",
+      "resident": "moses_tate",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 188,
+     "z": 668
+    },
+    "objective": "Look at the First Republic from across the street",
+    "radius": 5,
+    "onFoot": true,
+    "checkpoint": true,
+    "music": "town",
+    "say": [
+     [
+      "bonnie",
+      "Two on the door. Two inside. One on the stairs. One on the roof, and he isn't sneezing."
+     ],
+     [
+      "clyde",
+      "That's not a bank. That's a fort with a clock on it."
+     ]
+    ]
+   },
+   {
+    "type": "photograph",
+    "at": {
+     "x": 184,
+     "z": 621
+    },
+    "objective": "Photograph the alley, the freight door and the drain cover",
+    "say": [
+     [
+      "clyde",
+      "Everything big goes in there. Coal, paper, money."
+     ],
+     [
+      "bonnie",
+      "And that grating goes to the river."
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 250,
+     "z": 755
+    },
+    "objective": "See who comes and goes at the Annex, where Mr. Whitlock dines",
+    "radius": 5,
+    "onFoot": true,
+    "spawn": [
+     {
+      "key": "whitlock",
+      "type": "ped",
+      "preset": "banker",
+      "at": {
+       "x": 248,
+       "z": 755
+      },
+      "behavior": "idle",
+      "name": "Harlan Whitlock",
+      "resident": "harlan_whitlock",
+      "essential": true
+     },
+     {
+      "key": "teller",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": 247,
+       "z": 755
+      },
+      "behavior": "idle",
+      "name": "Capt. Roy Teller",
+      "resident": "roy_teller",
+      "essential": true,
+      "faction": "police"
+     }
+    ],
+    "say": [
+     [
+      "whitlock",
+      "I want men in the street, Captain. I want them seen."
+     ],
+     [
+      "teller",
+      "You'll have them. Shall we say the usual?"
+     ],
+     [
+      "whitlock",
+      "You may say it more quietly."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "It is Sunday night. A job this size wants a week. We have eleven hours, and time for one thing.",
+    "options": [
+     {
+      "id": "teller",
+      "text": "Give Captain Teller $75 to send his men to White Rock Lake",
+      "goto": "d_teller",
+      "effects": {
+       "flags": {
+        "db_teller": true
+       },
+       "money": -75
+      }
+     },
+     {
+      "id": "switch",
+      "text": "Have Mabel Dunning at the Annex switchboard lose every call from the bank",
+      "goto": "d_switch",
+      "effects": {
+       "flags": {
+        "db_switch": true
+       }
+      }
+     },
+     {
+      "id": "cars",
+      "text": "Leave a second car in the Commerce Street Garage, with the door up",
+      "goto": "d_cars",
+      "effects": {
+       "flags": {
+        "db_cars": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "d_teller"
+   },
+   {
+    "type": "interact",
+    "key": "teller",
+    "prompt": "Pay the Captain",
+    "objective": "Catch Captain Teller alone",
+    "hold": 2,
+    "say": [
+     [
+      "teller",
+      "White Rock. At eight in the morning. In March. What are they looking for?"
+     ],
+     [
+      "clyde",
+      "Fish."
+     ],
+     [
+      "teller",
+      "(turning his ring) I've never caught one there myself."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "d_way"
+   },
+   {
+    "type": "label",
+    "name": "d_switch"
+   },
+   {
+    "type": "interact",
+    "key": "mabel",
+    "prompt": "Ask her",
+    "objective": "Speak to the lady at the Annex switchboard",
+    "hold": 2,
+    "spawn": [
+     {
+      "key": "mabel",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": 250,
+       "z": 735,
+       "indoor": true
+      },
+      "behavior": "work",
+      "name": "Mabel Dunning",
+      "resident": "mabel_dunning",
+      "essential": true
+     }
+    ],
+    "say": [
+     [
+      "mabel",
+      "My husband is a policeman, dear. An honest one. I've very little patience with what he works for."
+     ],
+     [
+      "mabel",
+      "I have forty lines and two hands. On a morning like that, I expect that something will get crossed."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "d_way"
+   },
+   {
+    "type": "label",
+    "name": "d_cars"
+   },
+   {
+    "type": "steal",
+    "vehicle": "spare_packard",
+    "deliver": "dallas_garage",
+    "objective": "Take a fast car and leave it at the Commerce Street Garage",
+    "spawn": [
+     {
+      "key": "spare_packard",
+      "type": "vehicle",
+      "model": "packard",
+      "at": {
+       "x": 298,
+       "z": 849.6,
+       "snap": "road"
+      },
+      "heading": 1.571,
+      "locked": true
+     }
+    ],
+    "say": [
+     [
+      "clyde",
+      "Nobody ever looked twice at a Packard with its nose in a garage."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "d_way"
+   },
+   {
+    "type": "choice",
+    "prompt": "How do we get into a fort?",
+    "options": [
+     {
+      "id": "front",
+      "text": "At eight, through the front, with three hundred people behind us",
+      "goto": "d_front",
+      "effects": {
+       "flags": {
+        "bk_dallas_door": true
+       }
+      }
+     },
+     {
+      "id": "car",
+      "text": "In the armored car. Take it before it gets there, and deliver ourselves",
+      "goto": "d_car",
+      "effects": {
+       "flags": {
+        "bk_dallas_con": true
+       }
+      }
+     },
+     {
+      "id": "under",
+      "text": "Tonight, by the drain. Hide in the cellar until the time lock lets go",
+      "goto": "d_under",
+      "effects": {
+       "flags": {
+        "bk_dallas_dark": true
+       }
+      }
+     }
+    ],
+    "checkpoint": true
+   },
+   {
+    "type": "label",
+    "name": "d_front"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 188,
+     "z": 657
+    },
+    "objective": "Join the line at five to eight",
+    "radius": 5,
+    "onFoot": true,
+    "hour": 7.9,
+    "music": "tension",
+    "spawn": [
+     {
+      "key": "line",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": 185,
+       "z": 658
+      },
+      "behavior": "idle",
+      "name": "Depositor",
+      "count": 7,
+      "spread": 8,
+      "faction": "civilian",
+      "essential": true
+     },
+     {
+      "key": "dguard",
+      "type": "ped",
+      "preset": "guard",
+      "at": {
+       "x": 185,
+       "z": 641,
+       "indoor": true
+      },
+      "behavior": "guard",
+      "name": "Bank guard",
+      "count": 3,
+      "spread": 7,
+      "weapon": "revolver",
+      "faction": "guard"
+     }
+    ],
+    "say": [
+     [
+      "clyde",
+      "What are you folks waiting to take out?"
+     ],
+     [
+      "line_0",
+      "Out? I'm putting it back. I had it in a coffee can. The President came on the radio last night and explained it."
+     ],
+     [
+      "line_1",
+      "I sewed mine in a corset."
+     ],
+     [
+      "bonnie",
+      "(low) Clyde. They're bringing it IN."
+     ]
+    ]
+   },
+   {
+    "type": "hold_up",
+    "key": "dguard_0",
+    "objective": "Take the lobby before the guards know it is taken",
+    "music": "shootout",
+    "failIf": [
+     {
+      "dead": "line_0"
+     },
+     {
+      "dead": "line_1"
+     }
+    ],
+    "say": [
+     [
+      "clyde",
+      "Everybody sit down! Not you, ma'am, you've got a corset."
+     ]
+    ],
+    "onDone": {
+     "heat": 2
+    }
+   },
+   {
+    "type": "jump",
+    "to": "d_vault"
+   },
+   {
+    "type": "label",
+    "name": "d_car"
+   },
+   {
+    "type": "steal",
+    "vehicle": "money_car",
+    "objective": "Take the armored car on the Commerce Street bridge",
+    "hour": 7.4,
+    "music": "tension",
+    "spawn": [
+     {
+      "key": "money_car",
+      "type": "vehicle",
+      "model": "bank_car",
+      "at": {
+       "x": 36.7,
+       "z": 754.6,
+       "snap": "road"
+      },
+      "heading": 1.571,
+      "driver": "money_driver"
+     },
+     {
+      "key": "money_driver",
+      "type": "ped",
+      "preset": "guard",
+      "at": {
+       "x": 36.7,
+       "z": 754.6,
+       "snap": "road"
+      },
+      "behavior": "drive",
+      "name": "Armored car driver",
+      "weapon": "shotgun",
+      "faction": "guard"
+     }
+    ],
+    "failIf": [
+     {
+      "dead": "money_driver"
+     },
+     {
+      "vehicleDestroyed": "money_car"
+     }
+    ],
+    "say": [
+     [
+      "money_driver",
+      "You can't rob it NOW. It hasn't got there!"
+     ],
+     [
+      "clyde",
+      "We're not robbing it. We're delivering it. Lend me your hat."
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 184,
+     "z": 623
+    },
+    "objective": "Drive it to the freight door, on time and at the speed limit",
+    "radius": 14,
+    "inVehicle": true,
+    "checkpoint": true,
+    "failIf": [
+     {
+      "heatAbove": 1
+     },
+     {
+      "vehicleDestroyed": "money_car"
+     }
+    ],
+    "spawn": [
+     {
+      "key": "dguard",
+      "type": "ped",
+      "preset": "guard",
+      "at": {
+       "x": 185,
+       "z": 633,
+       "indoor": true
+      },
+      "behavior": "guard",
+      "name": "Bank guard",
+      "count": 3,
+      "spread": 5,
+      "weapon": "revolver",
+      "faction": "guard"
+     }
+    ],
+    "say": [
+     [
+      "dguard_0",
+      "You're a new man."
+     ],
+     [
+      "clyde",
+      "New bills, new man."
+     ],
+     [
+      "dguard_0",
+      "Who's she?"
+     ],
+     [
+      "bonnie",
+      "The Federal Reserve."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "d_vault"
+   },
+   {
+    "type": "label",
+    "name": "d_under"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 185,
+     "z": 620,
+     "layer": "drain"
+    },
+    "objective": "Go in by the grating and up the storm drain",
+    "radius": 5,
+    "onFoot": true,
+    "hour": 23,
+    "music": "tension"
+   },
+   {
+    "type": "minigame",
+    "game": "lockpick",
+    "opts": {
+     "difficulty": 3,
+     "label": "Coal cellar door"
+    },
+    "objective": "Open the coal cellar from below"
+   },
+   {
+    "type": "sneak",
+    "at": {
+     "x": 188,
+     "z": 634,
+     "indoor": true,
+     "layer": "cellar"
+    },
+    "detectors": [
+     "dnight"
+    ],
+    "objective": "Get behind the boiler without the night man seeing",
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "spawn": [
+     {
+      "key": "dnight",
+      "type": "ped",
+      "preset": "guard",
+      "at": {
+       "x": 185,
+       "z": 638,
+       "indoor": true,
+       "layer": "cellar"
+      },
+      "behavior": "wander",
+      "name": "Night watchman",
+      "weapon": "revolver",
+      "faction": "guard"
+     },
+     {
+      "key": "dguard",
+      "type": "ped",
+      "preset": "guard",
+      "at": {
+       "x": 185,
+       "z": 641,
+       "indoor": true
+      },
+      "behavior": "guard",
+      "name": "Bank guard",
+      "count": 2,
+      "spread": 6,
+      "weapon": "revolver",
+      "faction": "guard"
+     }
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "What time is it?"
+     ],
+     [
+      "clyde",
+      "Ten past one."
+     ],
+     [
+      "bonnie",
+      "What time is it now?"
+     ],
+     [
+      "clyde",
+      "...Tell me the one about the end of the line."
+     ],
+     [
+      "bonnie",
+      "It isn't finished. I've only got the last verse."
+     ]
+    ],
+    "hour": 1.2,
+    "objective": "Wait for eight o'clock"
+   },
+   {
+    "type": "wait",
+    "seconds": 6,
+    "hour": 7.98,
+    "objective": "Listen for the lock",
+    "say": [
+     [
+      "clyde",
+      "Hear it? Tick, tick, tick. ...There. That's the prettiest sound in Texas."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "d_vault"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 188,
+     "z": 632,
+     "indoor": true,
+     "layer": "cellar"
+    },
+    "prompt": "Fill the bags",
+    "objective": "Get into the vault while it stands open",
+    "hold": 8,
+    "checkpoint": true,
+    "music": "shootout",
+    "say": [
+     [
+      "bonnie",
+      "It's all brand new. It isn't even creased. It smells like shoes."
+     ],
+     [
+      "clyde",
+      "Sixty seconds. Don't smell it, bag it."
+     ]
+    ],
+    "onDone": {
+     "money": 2600,
+     "heat": 1
+    }
+   },
+   {
+    "type": "choice",
+    "prompt": "There is time for one more thing before the street fills up, and only one of us to do it.",
+    "options": [
+     {
+      "id": "box",
+      "text": "Go up to the second floor for Mr. Whitlock's private box",
+      "goto": "d_box",
+      "effects": {
+       "flags": {
+        "db_box": true
+       }
+      }
+     },
+     {
+      "id": "more",
+      "text": "Fill another bag down here",
+      "goto": "d_more",
+      "effects": {
+       "money": 1400,
+       "heat": 1
+      }
+     },
+     {
+      "id": "go",
+      "text": "Go. Now. While the clock still says five past",
+      "goto": "d_leave",
+      "effects": {}
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "d_box"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 186,
+     "z": 635,
+     "indoor": true,
+     "level": "top"
+    },
+    "objective": "Go up the marble stairs to the president's office",
+    "radius": 5,
+    "onFoot": true,
+    "spawn": [
+     {
+      "key": "whitlock",
+      "type": "ped",
+      "preset": "banker",
+      "at": {
+       "x": 186,
+       "z": 634,
+       "indoor": true,
+       "level": "top"
+      },
+      "behavior": "idle",
+      "name": "Harlan Whitlock",
+      "resident": "harlan_whitlock",
+      "essential": true
+     }
+    ],
+    "say": [
+     [
+      "whitlock",
+      "Do you know who I am?"
+     ],
+     [
+      "bonnie",
+      "Yes. Do they?"
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "key": "whitlock",
+    "prompt": "Hold out your hand",
+    "objective": "Take the box",
+    "hold": 3,
+    "failIf": [
+     {
+      "dead": "whitlock"
+     }
+    ],
+    "say": [
+     [
+      "whitlock",
+      "You may have anything in the building but that. I will write you a check."
+     ],
+     [
+      "bonnie",
+      "From this bank?"
+     ],
+     [
+      "whitlock",
+      "...No. No, I see."
+     ]
+    ],
+    "onDone": {
+     "money": 900,
+     "opinions": {
+      "harlan_whitlock": -20
+     }
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "Deeds. Boise City. Boise City. West Dallas. There must be sixty farms in here. And a list of who was told to take their money out before the bank shut."
+     ],
+     [
+      "clyde",
+      "Who was told?"
+     ],
+     [
+      "bonnie",
+      "Eleven people. The rest were told to have faith."
+     ]
+    ],
+    "objective": "Look in the box"
+   },
+   {
+    "type": "jump",
+    "to": "d_leave"
+   },
+   {
+    "type": "label",
+    "name": "d_more"
+   },
+   {
+    "type": "wait",
+    "seconds": 3,
+    "objective": "Tie it off"
+   },
+   {
+    "type": "label",
+    "name": "d_leave"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "moses",
+      "(at the window, hat in hand) Good morning. I'd like to make a deposit."
+     ],
+     [
+      "clyde",
+      "You picked a day for it, mister."
+     ],
+     [
+      "moses",
+      "I did. I said I'd be here. I wanted to see which way it went."
+     ]
+    ],
+    "with": "moses",
+    "objective": "There is one customer still standing up",
+    "spawn": [
+     {
+      "key": "moses",
+      "type": "ped",
+      "preset": "man_town",
+      "at": {
+       "x": 190,
+       "z": 639,
+       "indoor": true
+      },
+      "behavior": "idle",
+      "name": "Moses Tate",
+      "resident": "moses_tate",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Outside, three hundred people have their life savings in coffee cans. They can see the bags.",
+    "options": [
+     {
+      "id": "back",
+      "text": "Leave the depositors' cash. Take only what came in the armored car",
+      "effects": {
+       "flags": {
+        "db_back": true
+       },
+       "money": -1200,
+       "sympathy": 15,
+       "opinions": {
+        "moses_tate": 15
+       }
+      }
+     },
+     {
+      "id": "all",
+      "text": "Take it all",
+      "effects": {
+       "flags": {
+        "db_all": true
+       },
+       "sympathy": -15,
+       "heat": 1,
+       "opinions": {
+        "moses_tate": -20
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "enter",
+    "vehicle": "any",
+    "objective": "Get out and get to a car",
+    "checkpoint": true,
+    "music": "chase",
+    "heat": 3
+   },
+   {
+    "type": "jump",
+    "to": "_b10_0",
+    "if": {
+     "flag": "db_teller"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b10_1",
+    "if": {
+     "flag": "db_switch"
+    }
+   },
+   {
+    "type": "goto",
+    "at": "dallas_garage",
+    "objective": "Get to the garage and pull the door down",
+    "radius": 14,
+    "inVehicle": true
+   },
+   {
+    "type": "enter",
+    "vehicle": "spare_packard",
+    "objective": "Change cars",
+    "say": [
+     [
+      "bonnie",
+      "Which way?"
+     ],
+     [
+      "clyde",
+      "Slow. With your elbow out of the window. We're rich, we've got nowhere to be."
+     ]
+    ],
+    "onDone": {
+     "heat": -1.5
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b10_end"
+   },
+   {
+    "type": "label",
+    "name": "_b10_0"
+   },
+   {
+    "type": "defend",
+    "at": {
+     "x": 208,
+     "z": 660,
+     "snap": "road"
+    },
+    "seconds": 30,
+    "objective": "Hold off the guards at the door until the bags are in",
+    "waves": [
+     {
+      "delay": 4,
+      "spawn": [
+       {
+        "key": "rear",
+        "type": "ped",
+        "preset": "guard",
+        "at": {
+         "x": 188,
+         "z": 655
+        },
+        "behavior": "hostile",
+        "name": "Bank guard",
+        "count": 3,
+        "spread": 5,
+        "weapon": "revolver",
+        "faction": "guard"
+       }
+      ]
+     }
+    ],
+    "say": [
+     [
+      "clyde",
+      "Where's the police?"
+     ],
+     [
+      "bonnie",
+      "Fishing."
+     ]
+    ],
+    "onDone": {
+     "heat": -1.5
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b10_end"
+   },
+   {
+    "type": "label",
+    "name": "_b10_1"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 278,
+     "z": 660,
+     "snap": "road"
+    },
+    "objective": "Get as far as you can before anybody reaches a telephone that works",
+    "radius": 14,
+    "inVehicle": true,
+    "say": [
+     [
+      "mabel",
+      "(on the line) Police headquarters? I'm connecting you. ...You're through to the Farmers Market, dear. Try again."
+     ]
+    ],
+    "onDone": {
+     "heat": -1.5
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b10_end"
+   },
+   {
+    "type": "label",
+    "name": "_b10_end"
+   },
+   {
+    "type": "survive",
+    "seconds": 60,
+    "objective": "Every car in Dallas is behind you. Stay ahead of them",
+    "music": "chase",
+    "say": [
+     [
+      "clyde",
+      "Hold on to something."
+     ],
+     [
+      "bonnie",
+      "I'm holding on to the Federal Reserve!"
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": "west_dallas",
+    "objective": "Over the viaduct, and home",
+    "radius": 14,
+    "inVehicle": true,
+    "checkpoint": true
+   },
+   {
+    "type": "escape",
+    "heatBelow": 1,
+    "objective": "Lose them in the streets you grew up in"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 538,
+     "z": 588
+    },
+    "objective": "Go and see Moses Tate after closing",
+    "radius": 5,
+    "hour": 21,
+    "music": "explore",
+    "spawn": [
+     {
+      "key": "moses",
+      "type": "ped",
+      "preset": "man_town",
+      "at": {
+       "x": 538,
+       "z": 589
+      },
+      "behavior": "idle",
+      "name": "Moses Tate",
+      "resident": "moses_tate",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "d_boxed",
+    "if": {
+     "flag": "db_box"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "d_talk"
+   },
+   {
+    "type": "label",
+    "name": "d_boxed"
+   },
+   {
+    "type": "choice",
+    "prompt": "The box is on the barber's chair, under a towel.",
+    "options": [
+     {
+      "id": "opal",
+      "text": "Give it to Opal Reeves at the Dispatch",
+      "goto": "d_opal",
+      "effects": {
+       "flags": {
+        "db_whitlock_printed": true
+       },
+       "sympathy": 10,
+       "opinions": {
+        "opal_reeves": 12,
+        "harlan_whitlock": -20
+       }
+      }
+     },
+     {
+      "id": "burn",
+      "text": "Burn the deeds",
+      "goto": "d_burn",
+      "effects": {
+       "flags": {
+        "db_deeds_burned": true
+       },
+       "sympathy": 14
+      }
+     },
+     {
+      "id": "sell",
+      "text": "Sell it back to Whitlock",
+      "goto": "d_sell",
+      "effects": {
+       "flags": {
+        "db_sold_back": true
+       },
+       "money": 1500,
+       "sympathy": -8,
+       "opinions": {
+        "harlan_whitlock": 10,
+        "moses_tate": -8
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "d_opal"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "moses",
+      "She'll print it."
+     ],
+     [
+      "bonnie",
+      "Page nine. Under the corsets."
+     ],
+     [
+      "moses",
+      "I read page nine. Everybody I know reads page nine."
+     ]
+    ],
+    "with": "moses",
+    "objective": "Send it to the paper"
+   },
+   {
+    "type": "jump",
+    "to": "d_talk"
+   },
+   {
+    "type": "label",
+    "name": "d_burn"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "moses",
+      "That's somebody's hog farm. That's somebody's mother's porch. (He turns them over one at a time, so that they catch.)"
+     ],
+     [
+      "clyde",
+      "Won't he have copies?"
+     ],
+     [
+      "moses",
+      "A man like that? He'd be ashamed to."
+     ]
+    ],
+    "with": "moses",
+    "objective": "Feed the stove"
+   },
+   {
+    "type": "jump",
+    "to": "d_talk"
+   },
+   {
+    "type": "label",
+    "name": "d_sell"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "moses",
+      "That's your business."
+     ],
+     [
+      "bonnie",
+      "You think we shouldn't."
+     ],
+     [
+      "moses",
+      "I think it's a good price. I've heard that said about a lot of things, in this chair."
+     ]
+    ],
+    "with": "moses",
+    "objective": "Make the telephone call"
+   },
+   {
+    "type": "label",
+    "name": "d_talk"
+   },
+   {
+    "type": "jump",
+    "to": "_b11_0",
+    "if": {
+     "flag": "db_back"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "moses",
+      "They closed the doors again at ten. There was a lady with a coffee can. She stood there a good while with it. Then she took it home."
+     ],
+     [
+      "bonnie",
+      "How much was in it?"
+     ],
+     [
+      "moses",
+      "I didn't ask. It didn't make much noise."
+     ],
+     [
+      "moses",
+      "You did what you came for. I got to see which way it went."
+     ]
+    ],
+    "with": "moses",
+    "objective": "Hear how it ended",
+    "onDone": {
+     "flags": {
+      "bk_dallas_done": true
+     }
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b11_end"
+   },
+   {
+    "type": "label",
+    "name": "_b11_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "moses",
+      "I made my deposit, after. Forty dollars. The girl's hands were shaking. She wrote it in the book, and she looked at it, and she said, \"It's really there.\""
+     ],
+     [
+      "moses",
+      "They stood in that line until three o'clock. Nobody went home."
+     ],
+     [
+      "clyde",
+      "We robbed the biggest bank in Texas and they put it back in the same day."
+     ],
+     [
+      "moses",
+      "That's about the size of it, Mr. Barrow. I'd have paid forty dollars to see it."
+     ]
+    ],
+    "with": "moses",
+    "objective": "Hear how it ended",
+    "onDone": {
+     "flags": {
+      "bk_dallas_done": true
+     }
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b11_end"
+   },
+   {
+    "type": "label",
+    "name": "_b11_end"
+   }
+  ],
+  "rewards": {
+   "money": 0,
+   "sympathy": 0,
+   "fame": 15,
+   "items": {},
+   "unlock": {
+    "flags": {
+     "bk_dallas_done": true,
+     "bk_all_done": true
+    }
+   },
+   "places": {
+    "dallas_bank": {
+     "guarded": true
+    }
+   }
+  },
+  "medals": [
+   {
+    "id": "db_none",
+    "text": "Nobody dies for it",
+    "test": "noKills"
+   },
+   {
+    "id": "db_clean",
+    "text": "Not a scratch on you",
+    "test": "noDamage"
+   },
+   {
+    "id": "db_shot",
+    "text": "Three shots in five find their mark",
+    "test": "accuracy>60"
+   }
+  ],
+  "news": {
+   "headline": "FIRST REPUBLIC ROBBED IN FIRST HOUR",
+   "body": "The bank had been open for five minutes. Mr. H. Whitlock states that no depositor will lose a cent, and that he has nothing to say about a box. Captain R. Teller was unavailable."
+  },
+  "epilogue": "The Bankers' Association met on Tuesday and raised the reward. Mr. Whitlock moved the motion himself. He had proposed less."
+ },
+ {
   "id": "sm_bounty_dead_only",
   "title": "Five Thousand Dead",
   "kind": "side",
@@ -73511,14 +79092,14 @@
    },
    {
     "type": "jump",
-    "to": "_b3_0",
+    "to": "_b12_0",
     "if": {
      "flag": "st_pose_rose"
     }
    },
    {
     "type": "jump",
-    "to": "_b3_1",
+    "to": "_b12_1",
     "if": {
      "flag": "st_pose_laugh"
     }
@@ -73538,11 +79119,11 @@
    },
    {
     "type": "jump",
-    "to": "_b3_end"
+    "to": "_b12_end"
    },
    {
     "type": "label",
-    "name": "_b3_0"
+    "name": "_b12_0"
    },
    {
     "type": "dialogue",
@@ -73559,11 +79140,11 @@
    },
    {
     "type": "jump",
-    "to": "_b3_end"
+    "to": "_b12_end"
    },
    {
     "type": "label",
-    "name": "_b3_1"
+    "name": "_b12_1"
    },
    {
     "type": "dialogue",
@@ -73580,11 +79161,11 @@
    },
    {
     "type": "jump",
-    "to": "_b3_end"
+    "to": "_b12_end"
    },
    {
     "type": "label",
-    "name": "_b3_end"
+    "name": "_b12_end"
    },
    {
     "type": "choice",
@@ -75732,7 +81313,7 @@
    },
    {
     "type": "jump",
-    "to": "_b4_0",
+    "to": "_b13_0",
     "if": {
      "flag": "st_returned_rattle"
     }
@@ -75748,11 +81329,11 @@
    },
    {
     "type": "jump",
-    "to": "_b4_end"
+    "to": "_b13_end"
    },
    {
     "type": "label",
-    "name": "_b4_0"
+    "name": "_b13_0"
    },
    {
     "type": "dialogue",
@@ -75769,11 +81350,11 @@
    },
    {
     "type": "jump",
-    "to": "_b4_end"
+    "to": "_b13_end"
    },
    {
     "type": "label",
-    "name": "_b4_end"
+    "name": "_b13_end"
    },
    {
     "type": "defend",
@@ -78500,7 +84081,7 @@
    },
    {
     "type": "jump",
-    "to": "_b5_0",
+    "to": "_b14_0",
     "if": {
      "flag": "st_back_for_buck"
     }
@@ -78520,11 +84101,11 @@
    },
    {
     "type": "jump",
-    "to": "_b5_end"
+    "to": "_b14_end"
    },
    {
     "type": "label",
-    "name": "_b5_0"
+    "name": "_b14_0"
    },
    {
     "type": "dialogue",
@@ -78545,11 +84126,11 @@
    },
    {
     "type": "jump",
-    "to": "_b5_end"
+    "to": "_b14_end"
    },
    {
     "type": "label",
-    "name": "_b5_end"
+    "name": "_b14_end"
    },
    {
     "type": "choice",
@@ -79663,25 +85244,25 @@
    },
    {
     "type": "jump",
-    "to": "_b6_0",
+    "to": "_b15_0",
     "if": {
      "flag": "st_gave_water"
     }
    },
    {
     "type": "jump",
-    "to": "_b6_1",
+    "to": "_b15_1",
     "if": {
      "flag": "st_gave_cotton"
     }
    },
    {
     "type": "jump",
-    "to": "_b6_end"
+    "to": "_b15_end"
    },
    {
     "type": "label",
-    "name": "_b6_0"
+    "name": "_b15_0"
    },
    {
     "type": "dialogue",
@@ -79694,11 +85275,11 @@
    },
    {
     "type": "jump",
-    "to": "_b6_end"
+    "to": "_b15_end"
    },
    {
     "type": "label",
-    "name": "_b6_1"
+    "name": "_b15_1"
    },
    {
     "type": "dialogue",
@@ -79711,11 +85292,11 @@
    },
    {
     "type": "jump",
-    "to": "_b6_end"
+    "to": "_b15_end"
    },
    {
     "type": "label",
-    "name": "_b6_end"
+    "name": "_b15_end"
    },
    {
     "type": "switch",
@@ -80639,25 +86220,25 @@
    },
    {
     "type": "jump",
-    "to": "_b7_0",
+    "to": "_b16_0",
     "if": {
      "flag": "st_cory_gentle"
     }
    },
    {
     "type": "jump",
-    "to": "_b7_1",
+    "to": "_b16_1",
     "if": {
      "flag": "st_cory_wire"
     }
    },
    {
     "type": "jump",
-    "to": "_b7_end"
+    "to": "_b16_end"
    },
    {
     "type": "label",
-    "name": "_b7_0"
+    "name": "_b16_0"
    },
    {
     "type": "dialogue",
@@ -80674,11 +86255,11 @@
    },
    {
     "type": "jump",
-    "to": "_b7_end"
+    "to": "_b16_end"
    },
    {
     "type": "label",
-    "name": "_b7_1"
+    "name": "_b16_1"
    },
    {
     "type": "dialogue",
@@ -80703,11 +86284,11 @@
    },
    {
     "type": "jump",
-    "to": "_b7_end"
+    "to": "_b16_end"
    },
    {
     "type": "label",
-    "name": "_b7_end"
+    "name": "_b16_end"
    },
    {
     "type": "interact",
@@ -81355,7 +86936,7 @@
    },
    {
     "type": "jump",
-    "to": "_b8_0",
+    "to": "_b17_0",
     "if": {
      "flag": "st_went_in"
     }
@@ -81371,11 +86952,11 @@
    },
    {
     "type": "jump",
-    "to": "_b8_end"
+    "to": "_b17_end"
    },
    {
     "type": "label",
-    "name": "_b8_0"
+    "name": "_b17_0"
    },
    {
     "type": "dialogue",
@@ -81396,11 +86977,11 @@
    },
    {
     "type": "jump",
-    "to": "_b8_end"
+    "to": "_b17_end"
    },
    {
     "type": "label",
-    "name": "_b8_end"
+    "name": "_b17_end"
    },
    {
     "type": "dialogue",
@@ -82681,25 +88262,25 @@
    },
    {
     "type": "jump",
-    "to": "_b9_0",
+    "to": "_b18_0",
     "if": {
      "flag": "st_trail_west"
     }
    },
    {
     "type": "jump",
-    "to": "_b9_1",
+    "to": "_b18_1",
     "if": {
      "flag": "st_trail_north"
     }
    },
    {
     "type": "jump",
-    "to": "_b9_end"
+    "to": "_b18_end"
    },
    {
     "type": "label",
-    "name": "_b9_0"
+    "name": "_b18_0"
    },
    {
     "type": "dialogue",
@@ -82720,11 +88301,11 @@
    },
    {
     "type": "jump",
-    "to": "_b9_end"
+    "to": "_b18_end"
    },
    {
     "type": "label",
-    "name": "_b9_1"
+    "name": "_b18_1"
    },
    {
     "type": "dialogue",
@@ -82745,33 +88326,33 @@
    },
    {
     "type": "jump",
-    "to": "_b9_end"
+    "to": "_b18_end"
    },
    {
     "type": "label",
-    "name": "_b9_end"
+    "name": "_b18_end"
    },
    {
     "type": "jump",
-    "to": "_b10_0",
+    "to": "_b19_0",
     "if": {
      "flag": "st_ray_confronted"
     }
    },
    {
     "type": "jump",
-    "to": "_b10_1",
+    "to": "_b19_1",
     "if": {
      "flag": "st_ray_let_go"
     }
    },
    {
     "type": "jump",
-    "to": "_b10_end"
+    "to": "_b19_end"
    },
    {
     "type": "label",
-    "name": "_b10_0"
+    "name": "_b19_0"
    },
    {
     "type": "dialogue",
@@ -82792,11 +88373,11 @@
    },
    {
     "type": "jump",
-    "to": "_b10_end"
+    "to": "_b19_end"
    },
    {
     "type": "label",
-    "name": "_b10_1"
+    "name": "_b19_1"
    },
    {
     "type": "dialogue",
@@ -82817,11 +88398,11 @@
    },
    {
     "type": "jump",
-    "to": "_b10_end"
+    "to": "_b19_end"
    },
    {
     "type": "label",
-    "name": "_b10_end"
+    "name": "_b19_end"
    },
    {
     "type": "photograph",
@@ -83111,18 +88692,18 @@
    },
    {
     "type": "jump",
-    "to": "_b11_0",
+    "to": "_b20_0",
     "if": {
      "flag": "st_farmer_fed"
     }
    },
    {
     "type": "jump",
-    "to": "_b11_end"
+    "to": "_b20_end"
    },
    {
     "type": "label",
-    "name": "_b11_0"
+    "name": "_b20_0"
    },
    {
     "type": "dialogue",
@@ -83143,11 +88724,11 @@
    },
    {
     "type": "jump",
-    "to": "_b11_end"
+    "to": "_b20_end"
    },
    {
     "type": "label",
-    "name": "_b11_end"
+    "name": "_b20_end"
    },
    {
     "type": "photograph",
@@ -83995,7 +89576,7 @@
    },
    {
     "type": "jump",
-    "to": "_b12_0",
+    "to": "_b21_0",
     "if": {
      "flag": "st_henry_welcomed"
     }
@@ -84012,11 +89593,11 @@
    },
    {
     "type": "jump",
-    "to": "_b12_end"
+    "to": "_b21_end"
    },
    {
     "type": "label",
-    "name": "_b12_0"
+    "name": "_b21_0"
    },
    {
     "type": "dialogue",
@@ -84030,11 +89611,11 @@
    },
    {
     "type": "jump",
-    "to": "_b12_end"
+    "to": "_b21_end"
    },
    {
     "type": "label",
-    "name": "_b12_end"
+    "name": "_b21_end"
    },
    {
     "type": "escape",
@@ -84129,7 +89710,7 @@
    },
    {
     "type": "jump",
-    "to": "_b13_0",
+    "to": "_b22_0",
     "if": {
      "flag": "st_back_for_buck"
     }
@@ -84153,11 +89734,11 @@
    },
    {
     "type": "jump",
-    "to": "_b13_end"
+    "to": "_b22_end"
    },
    {
     "type": "label",
-    "name": "_b13_0"
+    "name": "_b22_0"
    },
    {
     "type": "dialogue",
@@ -84178,11 +89759,11 @@
    },
    {
     "type": "jump",
-    "to": "_b13_end"
+    "to": "_b22_end"
    },
    {
     "type": "label",
-    "name": "_b13_end"
+    "name": "_b22_end"
    },
    {
     "type": "label",
@@ -84760,25 +90341,25 @@
    },
    {
     "type": "jump",
-    "to": "_b14_0",
+    "to": "_b23_0",
     "if": {
      "flag": "st_kept_quiet"
     }
    },
    {
     "type": "jump",
-    "to": "_b14_1",
+    "to": "_b23_1",
     "if": {
      "flag": "st_warned_clyde"
     }
    },
    {
     "type": "jump",
-    "to": "_b14_end"
+    "to": "_b23_end"
    },
    {
     "type": "label",
-    "name": "_b14_0"
+    "name": "_b23_0"
    },
    {
     "type": "dialogue",
@@ -84803,11 +90384,11 @@
    },
    {
     "type": "jump",
-    "to": "_b14_end"
+    "to": "_b23_end"
    },
    {
     "type": "label",
-    "name": "_b14_1"
+    "name": "_b23_1"
    },
    {
     "type": "dialogue",
@@ -84836,11 +90417,11 @@
    },
    {
     "type": "jump",
-    "to": "_b14_end"
+    "to": "_b23_end"
    },
    {
     "type": "label",
-    "name": "_b14_end"
+    "name": "_b23_end"
    },
    {
     "type": "jump",
@@ -85297,25 +90878,25 @@
    },
    {
     "type": "jump",
-    "to": "_b15_0",
+    "to": "_b24_0",
     "if": {
      "flag": "st_wore_red"
     }
    },
    {
     "type": "jump",
-    "to": "_b15_1",
+    "to": "_b24_1",
     "if": {
      "flag": "st_wore_blue"
     }
    },
    {
     "type": "jump",
-    "to": "_b15_end"
+    "to": "_b24_end"
    },
    {
     "type": "label",
-    "name": "_b15_0"
+    "name": "_b24_0"
    },
    {
     "type": "dialogue",
@@ -85328,11 +90909,11 @@
    },
    {
     "type": "jump",
-    "to": "_b15_end"
+    "to": "_b24_end"
    },
    {
     "type": "label",
-    "name": "_b15_1"
+    "name": "_b24_1"
    },
    {
     "type": "dialogue",
@@ -85345,11 +90926,11 @@
    },
    {
     "type": "jump",
-    "to": "_b15_end"
+    "to": "_b24_end"
    },
    {
     "type": "label",
-    "name": "_b15_end"
+    "name": "_b24_end"
    },
    {
     "type": "jump",
@@ -85454,32 +91035,32 @@
    },
    {
     "type": "jump",
-    "to": "_b16_0",
+    "to": "_b25_0",
     "if": {
      "flag": "st_tell_laugh"
     }
    },
    {
     "type": "jump",
-    "to": "_b16_1",
+    "to": "_b25_1",
     "if": {
      "flag": "st_tell_mother"
     }
    },
    {
     "type": "jump",
-    "to": "_b16_2",
+    "to": "_b25_2",
     "if": {
      "flag": "st_tell_cigar"
     }
    },
    {
     "type": "jump",
-    "to": "_b16_end"
+    "to": "_b25_end"
    },
    {
     "type": "label",
-    "name": "_b16_0"
+    "name": "_b25_0"
    },
    {
     "type": "dialogue",
@@ -85492,11 +91073,11 @@
    },
    {
     "type": "jump",
-    "to": "_b16_end"
+    "to": "_b25_end"
    },
    {
     "type": "label",
-    "name": "_b16_1"
+    "name": "_b25_1"
    },
    {
     "type": "dialogue",
@@ -85509,11 +91090,11 @@
    },
    {
     "type": "jump",
-    "to": "_b16_end"
+    "to": "_b25_end"
    },
    {
     "type": "label",
-    "name": "_b16_2"
+    "name": "_b25_2"
    },
    {
     "type": "dialogue",
@@ -85526,11 +91107,11 @@
    },
    {
     "type": "jump",
-    "to": "_b16_end"
+    "to": "_b25_end"
    },
    {
     "type": "label",
-    "name": "_b16_end"
+    "name": "_b25_end"
    },
    {
     "type": "jump",

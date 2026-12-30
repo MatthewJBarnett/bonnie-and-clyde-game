@@ -7,5 +7,5 @@ for(const r of film){if(ids.has(r.id))err('twice',r.id);ids.add(r.id);
  if(r.kind==='news'){if(r.headline.length>60)err('headline',r.headline);for(const m of (r.headline+r.body).matchAll(/\{(\w+)\}/g))if(!['who','WHO','Who','place','found','day','car'].includes(m[1]))err('unknown word',m[0])}
  if(/[\u2013\u2014]/.test(JSON.stringify(r)))err('dash',r.id)}
 const code=new URL('../../../unreal/BonnieClyde/Source/BCMinigames/Private/',import.meta.url),text=fs.readdirSync(code).filter(f=>f.startsWith('BCFilm')).map(f=>fs.readFileSync(new URL(f,code),'utf8')).join('\n');
-for(const m of text.matchAll(/(?:PickLine|SayLine)\([^"]*?TEXT\("(\w+)"\)/g))if(!ids.has('line_'+m[1]))err('the code asks for a line nobody wrote',m[1]);
+for(const l of text.split('\n'))for(const c of l.split(/(?:PickLine|SayLine)\(/).slice(1))for(const m of c.matchAll(/TEXT\("(\w+)"\)/g))if(!ids.has('line_'+m[1]))err('the code asks for a line nobody wrote',m[1]);
 console.log(film.length,'records',bad?bad+' errors':'OK');process.exit(bad?1:0);

@@ -7,6 +7,6 @@ public class BCSandbox : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "BCCore" });
-		PrivateDependencyModuleNames.AddRange(new[] { "InputCore", "EnhancedInput", "BCCharacter", "BCVehicles", "AIModule", "GameplayTags", "NetCore", "RenderCore", "RHI" });
+		PrivateDependencyModuleNames.AddRange(new[] { "InputCore", "EnhancedInput", "BCCharacter", "BCVehicles", "BCAI", "AIModule", "GameplayTags", "NetCore", "RenderCore", "RHI" });
 	}
 }

@@ -69,7 +69,7 @@ def seat(b, x, y, z, w=1.05, f=1):
     for s in (-1, 1): b.prism([(-.2, 0), (.2, 0), (.05, .06), (.05, .24), (.18, .30), (-.18, .30), (-.05, .24), (-.05, .06)], (s * (w / 2 - .06), 0, 0), Y, Z, .03); b.box((s * (w / 2 - .01), 0, .58), (.045, .42, .035), ch=.012); b.tube([(s * (w / 2 - .01), .16, .42), (s * (w / 2 - .01), .17, .57)], .013)
     b.pop()
 def lampc(b, y, z):
-    b.mat('brass').lathe([(.09, 0), (.08, -.03), (.02, -.05), (.018, -.12), (.06, -.14)], (0, y, z), Z, seg=16); b.mat('lamp').lathe([(.06, -.14), (.12, -.20), (.10, -.27), (0, -.31)], (0, y, z), Z, seg=16); b.empty(f'light_{int(round(y * 10)) + 200}', (0, y, z - .3))
+    b.mat('brass').lathe([(.09, 0), (.08, -.03), (.02, -.05), (.018, -.12), (.06, -.14)][::-1], (0, y, z), Z, seg=16); b.mat('lamp').lathe([(.06, -.14), (.12, -.20), (.10, -.27), (0, -.31)][::-1], (0, y, z), Z, seg=16); b.empty(f'light_{int(round(y * 10)) + 200}', (0, y, z - .3))
 def coach(b):
     L, W = 21.5, 2.96; h = L / 2; z0, zs = 1.30, 3.38; hv = h - 1.15; n = 15; p = (2 * hv - .6) / n; wins = [(-hv + .3 + i * p + .12, -hv + .3 + (i + 1) * p - .12) for i in range(n)]
     shell(b, L, W, wins, doors=[(-h + .16, -hv - .06), (hv + .06, h - .16)], name='RED RIVER & WESTERN', num='1127')
@@ -124,6 +124,6 @@ def bag(b, p, r, h, rnd, lie=False):
     def f(u, v):
         a = 2 * pi * u; q = (math.sin(min(1, v * 1.25) * pi / 2) ** .35 if v < .1 else 1) * (1 - .72 * max(0, (v - .72) / .28) ** 1.3 + (.25 if v > .95 else 0)); q = max(.02, q) if v > .001 else 0; d = V((math.cos(a), math.sin(a), 0)); w = 1 + .28 * n(V((d.x * 1.2 + o, d.y * 1.2, v * 3))) + .10 * n(V((d.x * 4 + o, d.y * 4, v * 5))); P = V((d.x * r * q * w + tx * v, d.y * r * .85 * q * w + ty * v, h * v))
         return V((x0 + P.x, y0 - h / 2 + P.z, z0 + max(.0, P.y * .8 + r * .62))) if lie else V((x0, y0, z0)) + P
-    b.mat('canvasbag').grid(f, 28, 22, wu=2 * pi * r, wv=h)
+    b.mat('canvasbag').grid((lambda u, v: f(1 - u, v)) if lie else f, 28, 22, wu=2 * pi * r, wv=h)
 def trunk(b, x, y, z, sx, sy, sz):
     b.at(x, y, z); b.mat('leather').box((0, 0, sz / 2), (sx, sy, sz), ch=.02); b.mat('mahog'); [b.box((0, q * sy * .3, sz / 2), (sx + .02, .05, sz + .02), ch=.006) for q in (-1, 1)]; b.mat('brass'); [b.box((p * sx / 2, q * sy / 2, r * sz / 2 + sz / 2), (.07, .07, .07), ch=.012) for p in (-1, 1) for q in (-1, 1) for r in (-1, 1)]; b.box((-sx / 2 - .008, 0, sz * .72), (.012, .09, .11), ch=.004); [b.box((-sx / 2 - .006, q * sy * .2, sz * .72), (.01, .03, .07), ch=.002) for q in (-1, 1)]; b.pop()

@@ -437,6 +437,20 @@ def ride_horse(t, T): return _astride(t, T, 1.02, 10, (.33, -.13, .46, -8, 14), 
 def lean_out(t, T):
     """from a car seat, out of the window on the left, with a pistol. Seat 36 cm high"""
     b = breathe(t, T, 2); p = _sit(t, T, bow=0, z=.36, fwd=.55); p.trunk(rx(3) @ ry(16) @ rz(20), rx(3 + b) @ ry(14) @ rz(18), look=rz(58) @ rx(2)); g = p.P['head'] + rz(58) @ A(-.03, -.45, -.03); p.hand('_r', g, (-.6, .6, -.8), D=grip('_r', rz(58) @ FWD, Z_), curl=(58, 70, 40)); return p.hand('_l', p.P['chest'] + A(.20, -.26, -.20), (.8, .6, -.6), curl=50)
+# ---- loud noise (docs/unreal/film-and-hearing.md)
+def _ears(p, q=1., k=('_l', '_r'), press=0.):
+    """hands over the ears by q"""
+    H = p.D['head']
+    for s, m in S2:
+        if s in k: e = p.P['head'] + H @ A((.106 - .004 * press) * m, -.040, -.036); a = p.P['hand' + s].copy() if 'hand' + s in p.P else p.P['upper_arm' + s] + A(.08 * m, -.06, -.52); D0 = p.D.get('hand' + s, p.D['chest']); p.hand(s, a * (1 - q) + e * q + A(.05 * m, -.14, 0) * math.sin(math.pi * q), (.9 * m, -.25, -.55), D=_mixD(D0, H @ grip(s, A(-.10 * m, .55, .85), A(0, -.85, .5)), q), curl=(18 - 8 * q, 22 - 8 * q, 12 - 4 * q))
+    return p
+@clip(2.4)
+def cover_ears(t, T): # the chest and arms carry it, so it works over crouching legs too
+    b = breathe(t, T, 1); p = Pose((0, .015, -.05), rx(5)); p.trunk(rx(6), rx(13 + b), look=rx(24) @ rz(3 * b)); feet(p); [hang(p, k) for k, m in S2]; return _ears(p, 1., press=.5 + .5 * b)
+@clip(2.0, False)
+def ears_ring(t, T):
+    f = key(t, (0, 0), (.10, 1), (.35, .7), (.8, .35), (2.0, 0)); q = key(t, (0, 0), (.12, 0), (.45, 1), (1.05, 1), (1.6, 0), (2.0, 0)); sh_ = 15 * math.sin(2 * math.pi * 3.2 * (t - 1.05)) * sm((t - 1.05) / .12) * sm((1.85 - t) / .35) if 1.05 < t < 1.85 else 0.
+    p = _idle(0, 6); L = rz(-14 * f + sh_) @ rx(4 + 20 * f) @ ry(9 * q); p.trunk(rx(1 + 3 * f), rx(2 + 11 * f), look=L); [hang(p, k, .04 * f, .02 * f, .12 + .22 * f, curl=20 + 14 * f) for k, m in S2]; return _ears(p, q, ('_r',))
 ALIAS = dict(die_back='death_back', die_front='death_front', death='death_back', point='point_', aim='aim_pistol', shrug_='shrug', talk_2='shrug') # the same clip under the other names the code uses
 for a_, b_ in ALIAS.items(): CLIPS.setdefault(a_, CLIPS[b_])
 OUT = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'characters', 'anim')

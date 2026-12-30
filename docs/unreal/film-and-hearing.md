@@ -40,7 +40,7 @@ Peak decibels one metre from the muzzle: revolver 155, .45 156, shotgun and Thom
 
 - **Protection**: hold **K** (hands, 20 dB, gun away), cotton from the drugstore (9 dB, but everything is a little dull; use it again to take it out), crouching with empty hands beside a blast (12 dB, also for gamepads). People who cower cover their heads.
 - **For players**: world, radio and friends' voices sink and lose their high tones, the ears ring in waves. **Subtitles break in the same measure** ("...the ba... d..."), signs for sounds stay away. Scenes are always whole.
-- **For everybody else**: cannot be talked to ("WHAT?"), does not obey a shout in a robbery, misses steps, horns and shots round the corner, is no ear witness, and waits before telephoning. Nobody can be told a name, or that you were civil. The shot that deafens somebody is still heard by them.
+- **For everybody else**: cannot be talked to ("WHAT?"), does not obey a shout in a robbery, misses steps, horns and shots round the corner, is no ear witness, and waits before telephoning. Nobody can be told that you were civil. The shot that deafens somebody is still heard by them.
 - **Settings**: "Ringing ears" 0 to 100 (Sound), "Deafness after shots" 0 to 100 (Ease; 0 gives clear sound and whole subtitles, people in the game still hear badly).
 
 # How it is built

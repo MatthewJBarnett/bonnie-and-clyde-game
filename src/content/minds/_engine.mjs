@@ -122,7 +122,7 @@ export class Minds{
  chapter(m,k){const rank=['poor','rich','age','jail','wed','fright','grief'];if(m.st!==FREE||m.bound&&k!=='grief'&&k!=='wed')return;if(m.mood&&rank.indexOf(k)<rank.indexOf(m.mood))return;m.mood=k;if(m.bound)return;if(this.ambs[m.amb].id==='content')m.rest=Math.min(m.rest,this.now+72);else if((k==='grief'||k==='fright')&&this.roll(m)<.55-.35*m.t[5]){this.tell(m,'changed');this.drift(m,'nerve',-.02);this.next(m,m.amb,true)}}
  // The next thing somebody wants: out of what has happened first, then what follows from the last goal. Not the same again, unless it is long ago. Between two of them most people have a quiet season.
  next(m,from,now=false){const a=this.ambs[from],long=id=>m.did.some(d=>d.i===this.amb[id].i&&this.now-d.h<24*540);m.did.push({i:from,h:this.now});if(m.did.length>14)m.did.shift();let id='';
-  if(a.id!=='content'&&!now&&h01(m.seed,3000+m.did.length)<(m.step<a.steps.length?.75:m.side==='crook'?.4:.62)){this.take(m,'content');m.rest=this.now+24*(12+(m.side==='crook'&&m.step>=a.steps.length?30:80)*h01(m.seed,3100+m.did.length)*(.5+m.t[5]));return}
+  if(a.id!=='content'&&!now&&h01(m.seed,3000+m.did.length)<(m.step<a.steps.length?.75:m.side==='crook'?.4:.62)){this.take(m,'content');m.rest=this.now+24*(12+80*h01(m.seed,3100+m.did.length)*(.5+m.t[5]));return}
   let best=-1;const look=(list,w)=>{for(const t of list){if(t===a.id||t==='content'||long(t)||!this.fits(m,t))continue;const v=w+h01(m.seed,name32(t)+m.did.length*7)+this.leaning(m,this.amb[t].sort);if(v>best){best=v;id=t}}};
   if(m.mood)look(this.chapters[m.mood],1);if(!id){look(a.then,.3);look(this.amb.content.then,0);look(this.ambs.filter(x=>!x.late).map(x=>x.id),-.4)}
   if(!id){this.take(m,'content');m.rest=this.now+24*60;return}

@@ -175,7 +175,7 @@ def resident(id):
     if has('no eyebrows', 'singed eyebrows', 'burnt eyebrows'): L['brow'] = .12
     if has('freckled'): L['freckle'] = .9
     if has('sunburnt', 'sunburn', 'sun-cured', 'weathered', 'leathery', 'sun-peeled'): L.update(sun=1.1, hem=1.45)
-    if has('tired'): L['bags'] = 1.; D['shape']['eyes/{}-eye-bag'] = .8
+    if has('tired'): L['bags'] = 1.; D['shape']['eyes/{}-eye-bag'] = .45
     if has('hollow'): D['shape']['cheek/{}-cheek-volume'] = -.9
     if has('jug-eared', 'cauliflower ear'): D['shape']['ears/{}-ear-wing'] = .95; D['shape']['ears/{}-ear-scale'] = .7
     if has('broken nose'): D['shape'].update({'nose/nose-hump': .7, 'nose/nose-width2': .8, 'asym/asym-nose-1-l': .9, 'nose/nose-width1': .6})

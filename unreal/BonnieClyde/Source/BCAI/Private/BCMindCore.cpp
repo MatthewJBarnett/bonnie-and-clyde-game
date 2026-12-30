@@ -1198,7 +1198,7 @@ namespace BCMind
 		{
 			// Between two goals most people have a quiet season.
 			Turn(M, TEXT("content"));
-			M.RestUntil = Now + 24.0 * (12.0 + (bCrook && !bLost ? 30.0 : 80.0) * Hash01(M.Seed, 3100u + Goals) * (.5 + M.T[Patience]));
+			M.RestUntil = Now + 24.0 * (12.0 + 80.0 * Hash01(M.Seed, 3100u + Goals) * (.5 + M.T[Patience]));
 			return;
 		}
 		FName Id;

@@ -42,8 +42,26 @@ def folds(P, F):
     rd = np.hypot((x - 1.50), (z + 4.55) * .92); h = h + crease(rd - .66 - .03 * w1, .075, .045) * ss(-.25, .3, (x - 1.5) + .55 * (z + 4.55)) * ss(6.5, 7.6, y) * (z > -5.5) # behind the wing of the nose
     return h
 def side_(y): return ss(-2, 2, y)
+def fade(ke, kl): return ss(4.5, 10.5, ke) * ss(5.5, 9.5, kl) # folds die away towards lids and lips; rings counted from the opening
 def params(D, L): b = D['build']; return dict(weight=b.get('weight', .5), age=L['age'], fem=float(b.get('sex') == 'female'), bags=L['bags'], seed=L['seed'], sun=L['sun'], gaunt=L.get('gaunt', 1.), amount=L.get('forms', 1.))
+def mend(R):
+    """strong shapes can fold the skin over itself, mostly below the eyes: such places are pulled straight again"""
+    M = head(); F = M.F2; n = len(R); e = adj(F, n); W = sp.coo_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (n, n)).tocsr(); W = sp.diags(1 / np.maximum(np.asarray(W.sum(1)).ravel(), 1)) @ W; ke = np.full(M.n, 13.); ins = np.zeros(M.n); ins[M.insock] = 1; ins[M.inmouth] = 1
+    for q in M.eye.values():
+        for v, k in q.items(): ke[v] = k
+    kl = np.full(M.n, 13.); [kl.__setitem__(v, k) for v, k in M.mouth.items()]; P = to_cm(M.S @ M.P0); free = (M.S @ ke > 4.5) & (M.S @ kl > 5.) & (M.S @ ins < .01) & (P[:, 1] > 8) & ~((np.abs(P[:, 0]) < 2.1) & (np.abs(P[:, 2] + 4.6) < 1.1)); T = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]], F[:, [0, 1, 3]], F[:, [1, 2, 3]]]); R = R.copy(); cnt = 0
+    for _ in range(40):
+        fn = nrm(np.cross(R[T[:, 1]] - R[T[:, 0]], R[T[:, 2]] - R[T[:, 0]])); N = vnormals(R, F)
+        for _ in range(5): N = nrm(W @ N)
+        bad = (fn * N[T].mean(1)).sum(1) < .45; m = np.zeros(n); m[T[bad].ravel()] = 1; m = np.maximum(m, (W @ m) * 1.5).clip(0, 1) * free
+        if not m.any(): break
+        cnt = max(cnt, int(bad.sum())); R += (W @ R - R) * (m * .6)[:, None]
+    return R
 def apply(R, D, L):
     """the refined head R (Blender metres) with its forms. Returns it and the heights of the points (cm)"""
-    M = head(); P = to_cm(M.S @ M.P0).astype('f4'); F = params(D, L); h = (large(P, F) + folds(P, F)) * F['amount']; r = M.S @ np.array([float(k in M.eye[1] and M.eye[1][k] < 7 or k in M.eye[-1] and M.eye[-1][k] < 7 or k in M.mouth and M.mouth[k] < 6) for k in range(M.n)]); inside = np.zeros(M.n); inside[M.insock] = 1; inside[M.inmouth] = 1; h = h * (1 - np.clip(r + M.S @ inside, 0, 1)); xx, zz = np.abs(P[:, 0]), P[:, 2]; h = h * (1 - .85 * np.clip(1.3 * ell(xx, zz, 1.75, -4.55, .55, .75), 0, 1)); rim = np.zeros(M.n); rim[M.rim] = 1; e = M.S @ rim
+    M = head(); R = mend(R); P = to_cm(M.S @ M.P0).astype('f4'); F = params(D, L); h = (large(P, F) + folds(P, F)) * F['amount']; ke = np.full(M.n, 13.); kl = np.full(M.n, 13.)
+    for e in (1, -1):
+        for v, q in M.eye[e].items(): ke[v] = q
+    for v, q in M.mouth.items(): kl[v] = q
+    r = 1 - fade(M.S @ ke, M.S @ kl); inside = np.zeros(M.n); inside[M.insock] = 1; inside[M.inmouth] = 1; h = h * (1 - np.clip(r + M.S @ inside, 0, 1)); xx, zz = np.abs(P[:, 0]), P[:, 2]; h = h * (1 - .85 * np.clip(1.3 * ell(xx, zz, 1.75, -4.55, .55, .75), 0, 1)); rim = np.zeros(M.n); rim[M.rim] = 1; e = M.S @ rim
     h = h * (1 - np.clip(e * 2, 0, 1)); N = vnormals(R, M.F2); return R + N * h[:, None] * .01 * (D['person'].k / head().k), h

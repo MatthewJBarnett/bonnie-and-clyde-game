@@ -48,3 +48,6 @@ On `L_Grapevine` the game shows only what is there: `[TownGame]` in `Config/Defa
 3. Nothing happens? Both the same app, both in the same network (not one in the guest network), both allowed "local network" and "incoming connections". The game uses UDP 7777 and 14555.
 
 A saved game remembers its map ("Grapevine only" or "The whole country" in the list). It opens there, or says politely that this copy of the game does not have that map. A guest lands on the map of the host; without that map the host refuses with the reason.
+
+## Test of the whole map in the app
+Only when `BC_World` was packed. In a terminal, with the path of the app: `BonnieClyde.app/Contents/MacOS/BonnieClyde /Game/Generated/World/BC_World -bcplay -BCWorldTour -log`. It visits every town and bridge, writes `TOUR yes` and `TOUR NO` lines to the log, and closes. Not run yet.

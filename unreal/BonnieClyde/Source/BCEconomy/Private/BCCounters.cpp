@@ -134,6 +134,11 @@ void UBCEconomySubsystem::BuildCounter(const UBCWalletComponent& Wallet, const F
 				Out.Speaker = NewOwner;
 			}
 			Out.Line = Session.Line.IsEmpty() ? Trade->Greeting : Session.Line;
+			const ABCPlayerState* Me = Wallet.GetPlayer();
+			if (const int32 Owed = Me ? GetOwedAt(Place->Id, Me->CastId) : 0; Owed > 0 && Session.Line.IsEmpty())
+			{
+				Out.Line = FString::Printf(TEXT("You are in the book for %s. I only mention it."), *BCEconomyTables::Money(Owed));
+			}
 			ShopRows(*Place, Wallet, By, Out.Rows);
 		}
 	}
@@ -351,6 +356,15 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 			Row.Stock = 1;
 			Row.Refusal = Row.Owned > 0 ? TEXT("You have one") : TEXT("");
 		}
+		const bool bNeed = Def->Kind == EBCItemKind::Food || Def->Kind == EBCItemKind::Drink || Def->Kind == EBCItemKind::Gift;
+		if (bNeed && Player && Row.Refusal.IsEmpty() && Player->Money < Price && Price <= GetBookLeft(Place, *Trade, Player))
+		{
+			// Short of money, and a face she likes: it goes in the book.
+			Row.Id = FName(*(FString(TEXT("book:")) + Shelf.Item.ToString()));
+			Row.Text = FString::Printf(TEXT("%s, on the book. She writes it down in front of you."), *BCEconomyTables::Money(Price));
+			Row.Price = 0;
+			Row.Stock = FMath::Min(Row.Stock, GetBookLeft(Place, *Trade, Player) / FMath::Max(1, Price));
+		}
 		CheckMoney(Row, Player);
 	}
 
@@ -453,6 +467,16 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 		CheckMoney(Row, Player);
 	}
 
+	const int32 Owed = Player ? GetOwedAt(Place.Id, Player->CastId) : 0;
+	if (Owed > 0 && Player->Money > 0)
+	{
+		NewRow(Out, TEXT("settle"), TEXT("book"), TEXT("Buy"), TEXT("What is in the book"), TEXT("A pencil line, and then another through it."), static_cast<int32>(FMath::Min<int64>(Owed, Player->Money)));
+	}
+	if (OwnersDue > 0 && Player && Place.LocationId == TEXT("dallas_boxing"))
+	{
+		FBCCounterRow& Row = NewRow(Out, TEXT("settle"), TEXT("owners"), TEXT("Buy"), TEXT("Square it with the Blue Lantern"), TEXT("Sixty cents on the dollar of what you took. The man with the grey gloves then stays at home."), static_cast<int32>(FMath::Min<int64>(OwnersDue, 2000000000)));
+		CheckMoney(Row, Player);
+	}
 	GoodsRows(Place, *Trade, Wallet, By, Out);
 }
 
@@ -484,6 +508,55 @@ bool UBCEconomySubsystem::RunShopRow(UBCWalletComponent& Wallet, const FBCPlace&
 	};
 	const int64 Price = static_cast<int64>(Row.Price) * Count;
 	OutText = Row.Name;
+
+	if (Verb == TEXT("book"))
+	{
+		const int64 Sum = static_cast<int64>(GetShelfPrice(Place, *Trade, What, By)) * Count;
+		if (Sum <= 0 || Sum > GetBookLeft(Place, *Trade, Player))
+		{
+			OutText = TEXT("Not on the book, not this much");
+			return false;
+		}
+		if (!Give(Player, What, Count))
+		{
+			OutText = TEXT("Your pockets are full");
+			return false;
+		}
+		Books.FindOrAdd(Place.Id).FindOrAdd(Player->CastId) += static_cast<int32>(Sum);
+		Shelf().Sold.FindOrAdd(What) += Count;
+		OutText = FString::Printf(TEXT("%s: %s, written down"), *BCEconomyTables::GetName(this, What), *BCEconomyTables::Money(Sum));
+		return true;
+	}
+	if (Verb == TEXT("settle"))
+	{
+		if (What == TEXT("owners"))
+		{
+			OutCents = -FMath::Min<int64>(OwnersDue, Player->Money);
+			OutText = TEXT("He counts it twice, and puts his gloves back on");
+			SettleOwners();
+			return true;
+		}
+		TMap<FName, int32>* Book = Books.Find(Place.Id);
+		int32* Owed = Book ? Book->Find(Player->CastId) : nullptr;
+		const int32 Paid = Owed ? static_cast<int32>(FMath::Min<int64>(*Owed, Player->Money)) : 0;
+		if (Paid <= 0 || !Player->AddMoney(-Paid))
+		{
+			return false;
+		}
+		*Owed -= Paid;
+		OutText = *Owed <= 0 ? TEXT("She draws a line through it") : TEXT("She takes it, and writes the rest again");
+		if (*Owed <= 0)
+		{
+			Book->Remove(Player->CastId);
+			IBCLifeInterface* Life = IBCLifeInterface::Get(this);
+			const FName Keeper = Life ? Life->GetKeeper(Place.LocationId) : NAME_None;
+			if (!Keeper.IsNone())
+			{
+				Life->AddOpinion(Keeper, Player->CastId, 3.f);
+			}
+		}
+		return Done(BCEconomyTags::Bought, -Paid);
+	}
 
 	if (Verb == TEXT("buy"))
 	{

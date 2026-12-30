@@ -116,7 +116,7 @@ void FBCAudioRadio::Caption(UBCAudioSubsystem& Audio, FName Station, FName Sound
 		}
 		if (Verses.Num() > 0)
 		{
-			Lines.Add(Verses[Game->Day % Verses.Num()].Replace(TEXT("\n"), TEXT(" ")));
+			Lines.Add(Verses[Game->Day % Verses.Num()].Replace(TEXT("\n"), TEXT(" / ")));
 		}
 	}
 	else if (!Entry->Caption.IsEmpty())

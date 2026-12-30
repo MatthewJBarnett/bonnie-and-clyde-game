@@ -112,6 +112,8 @@ struct FBCTrade
 	TArray<FBCBuyLine> Buys;
 	float Price = 1.f;
 	bool bFence = false;
+	/** Cents a good customer may owe here. */
+	int32 Credit = 0;
 	/** Bit per weekday, Sunday first. */
 	uint8 ClosedDays = 0;
 

@@ -117,6 +117,7 @@ public:
 	bool ChooseTalkOption(FName ResidentId, ABCPlayerState* Player, FName Option, float Opinion, FString& OutAnswer);
 	float GetHoursSinceRobbed(FName PlaceId) const;
 	FString GetBelongings(const AActor* Person) const;
+	bool GetCarThings(const AActor* Car, FString& OutNote, TArray<FName>& OutThings) const;
 	/** Cents in the pockets of this person; Usual for somebody who is nobody in particular. */
 	int32 PurseOf(const AActor* Person, int32 Usual) const;
 	FName FindHeir(FName PlaceId) const;

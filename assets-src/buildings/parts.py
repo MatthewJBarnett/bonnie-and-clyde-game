@@ -95,7 +95,7 @@ def ridge(p, kind, w=2.5, hip=False):
         p.box(x0, x0 + L, -.10, .10, .0, .05, 'mortar', .01)
     elif kind in ('comp', 'green', 'cedar'):
         n = round(L / .13); e = L / n
-        for s in (-1, 1): p.boxes([(x0 + (i + .5) * e, s * .062, .020 - .062 * math.tan(math.radians(an)) + (.002 * i % .004)) for i in range(n)], [[e * 1.7, .125, .005 if kind != 'cedar' else .012]], sl, .001, R=np.stack([rotx(-s * an) @ roty(1.8) for i in range(n)]), grain=None if kind != 'cedar' else 0)
+        for s in (-1, 1): p.boxes([(x0 + (i + .5) * e, s * .062, .013 - .062 * math.tan(math.radians(an)) + (.002 * i % .004)) for i in range(n)], [[e * 1.7, .125, .005 if kind != 'cedar' else .012]], sl, .001, R=np.stack([rotx(-s * an) @ roty(1.1) for i in range(n)]), grain=None if kind != 'cedar' else 0)
     else:
         X = np.linspace(x0, x0 + L, 9); pr = [(-.16, -.16 * math.tan(math.radians(an)) + .035), (-.02, .035), (-.012, .05), (.012, .05), (.02, .035), (.16, -.16 * math.tan(math.radians(an)) + .035)]; p.grid(np.stack([np.stack([X, np.full(9, a), np.full(9, b)], 1) for a, b in pr[::1]], 1), sl, col=[.5, 1, .2, 0], back=True)
     p.stack.pop()
@@ -194,7 +194,7 @@ def steps(p, n=3, w=1.6, slot='rawwood', rise=.17, run=.28):
     """Flight that goes DOWN from z=0 towards -Y; the top riser is at y=0."""
     q = p.r
     if slot == 'concrete' or slot == 'stone':
-        for i in range(n): p.box(-w / 2, w / 2, -(i + 1) * run, 0, -n * rise - .3, -(i + 1) * rise, slot, .012, grime=.45, wear=.5, ids=.5)
+        for i in range(n): p.box(-w / 2, w / 2, -(i + 1) * run, 0, -n * rise - .3, -(i + 1) * rise, slot, .012, grime=.15, wear=.5, ids=.5)
     else:
         for i in range(n): z = -(i + 1) * rise; [p.boxes([[0, -i * run - .07 - k * .145, z - .02 + q.normal(0, .002)]], [[w, .14, .04]], slot, .006, grain=0, grime=.4, wear=.6) for k in (0, 1)]
         for x in (-w / 2 + .1, 0, w / 2 - .1): p.bar((x, .02, -.11), (x, -n * run, -n * rise - .11), .045, .2, slot)

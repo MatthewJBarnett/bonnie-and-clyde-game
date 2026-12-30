@@ -16,7 +16,7 @@ $ Mind the lines. That is clean, what is on them.
 + tamales*6=.12 tin_cup*4
 * wash_clothes=.20 sleep_free
 
-west_dallas_store|grocery|nell_ortega|6-21|-|.95
+west_dallas_store|grocery|nell_ortega|6-21|-|.95|15
 $ Pay me when you can. Everyone does, except the ones with money.
 + canned_beans*20 dried_beans*14 cornmeal*10 flour_sack*8 lard_pail*6 sugar_sack*3 coffee_tin*6 bread_loaf*12 eggs_dozen*8 salt_pork*6 canned_tomatoes*10 apple*20 buttermilk*8 milk_quart*8 tamales*8 candy_bar*10 coca_cola*18 cigarettes*8 tobacco_sack*12 matches*14 soap_bar*10 candle*6 kerosene*5 bandage*4 petroleum_jelly*4 cough_syrup*2 flowers*4 groceries*5 sandwich*6 bandana*6 rope*2 baby_things*2 newspaper*8
 < eggs_dozen,hen,peach_crate,crate_canned,corn_bushel 1 25

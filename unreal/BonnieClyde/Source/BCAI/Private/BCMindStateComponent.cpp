@@ -75,3 +75,9 @@ void UBCMindStateComponent::Arrested(const AActor* Person)
 		Found->Arrested(Person);
 	}
 }
+
+bool UBCMindStateComponent::GetCarThings(const AActor* Car, FString& OutNote, TArray<FName>& OutThings) const
+{
+	const UBCMindSubsystem* Known = GetWorld() ? GetWorld()->GetSubsystem<UBCMindSubsystem>() : nullptr;
+	return Known && Known->GetCarThings(Car, OutNote, OutThings);
+}

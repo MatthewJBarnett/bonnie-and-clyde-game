@@ -556,6 +556,7 @@ void FBCEconomyContent::LoadShop(FName Id, const FJsonObject& Row, const TMap<FN
 		Line.bHot = JFlag(Entry, TEXT("hot"));
 		Trade.Buys.Add(Line);
 	});
+	Trade.Credit = JCents(Row, TEXT("credit"));
 	JEach(Row, TEXT("services"), [&Trade, &Services](const FJsonObject& Entry)
 	{
 		if (const FBCServiceOffer* Offer = Services.Find(JName(Entry, TEXT("id"))))

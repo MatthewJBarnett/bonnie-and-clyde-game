@@ -69,6 +69,8 @@ def jack_arch(p, q, out=.004):
 def brick_door(p, code='d1', h=G, arch='seg', fine=False):
     w, hh = WIN[code]; q = Hole(0, w, 0, hh, arch, .16 if arch else None); p.holes = [q]; brick_field(p, -1.25, 1.25, 0, h, [q], fine=fine); p.socket('door', 0, .105, 0); p.socket('lamp', 0, 0, hh + .55); p.box(q.x0 - .1, q.x1 + .1, -.06, .29, -.02, .035, 'stone', .01, grime=.4); socks(p, h)
     if not arch: soldier_head(p, q)
+    else:                                                               # boarded tympanum over a square-headed door
+        x = np.linspace(q.x0, q.x1, 17); z = q.soffit(x); z[0] = z[-1] = q.z1; p.grid(np.stack([np.stack([x, 0 * x + .115, 0 * x + q.z1 - .01], 1), np.stack([x, 0 * x + .115, z + .004], 1)], 1), 'trim', grain=0); p.box(q.x0, q.x1, .095, .16, q.z1 - .012, q.z1 + .035, 'trim', .004, grain=0)
 def brick(p, h, hole=None, w=2.5, fine=True, **k):
     if hole is None: return brick_blank(p, h, w, fine)
     if hole in ('d1', 'd2', 'g1'): return brick_door(p, hole, h, 'seg' if hole == 'd1' else None, fine)

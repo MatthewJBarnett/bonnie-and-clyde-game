@@ -13,6 +13,7 @@
 #include "GameFramework/Pawn.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCHearingInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
 
@@ -934,7 +935,9 @@ void FBCLegend::Snap(const FVector& Where, bool bDeath)
 		}
 		else
 		{
-			View.Clue = Somebody->GetBehavior() == EBCAIBehavior::Cower ? TEXT("voice") : Metres < 8.0 ? TEXT("mask") : TEXT("coat");
+			// Ringing ears remember no voice.
+			const IBCHearingInterface* Ears = IBCHearingInterface::Get(&Life);
+			View.Clue = Somebody->GetBehavior() == EBCAIBehavior::Cower && (!Ears || Ears->CanHear(Actor)) ? TEXT("voice") : Metres < 8.0 ? TEXT("mask") : TEXT("coat");
 			View.Detail = Look.Outfit;
 		}
 		Scene->Views.Add(View);

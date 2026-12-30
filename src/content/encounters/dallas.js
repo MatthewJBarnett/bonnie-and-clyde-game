@@ -2,6 +2,15 @@
 import {enc,W,ped,res,foe,car,prop,pick,say,go,to,act,actAt,take,get,talk,on,st,fork,when,n,L,day} from './_kit.js';
 const TX=['texas'];
 export default [
+// The Blue Lantern was robbed, or another house that rings no police. The amount is not in here: the economy knows what is owed and takes it when enc_mob_paid is set (BCEconomyTrunks.cpp).
+enc('green_packard','Sixty Cents on the Dollar',W('town',['texas','missouri','louisiana','oklahoma']),
+ [ped('grey_gloves','gangster','Man in grey gloves',undefined,{faction:'criminal'}),ped('young_man','gangster','Young man with a toothpick',n('grey_gloves',2,1),{faction:'criminal'}),car('packard','packard',n('grey_gloves',5,3,{snap:'road'}))],[
+ go('grey_gloves','A green Packard has pulled in. A man in grey gloves is polishing its lamp',{radius:6}),
+ say('grey_gloves: Good day. You were at a house of ours, and you left with more than you brought. It happens.','grey_gloves: We don\'t telephone anybody. We don\'t print anything. We write it on a card. Sixty cents on the dollar, and then the card goes in the stove.'),
+ ...fork('He holds out the card. It has been typed, and somebody has checked the sum.',
+  ['pay','Pay what is on the card',{flags:{enc_mob_paid:true}},[say('grey_gloves: Thank you. Whatever you were short of, I will find you for.','grey_gloves: On Thursdays there is a trio. Come in by the front.')]],
+  ['later','Ask him for a few days',{},[say('grey_gloves: Certainly. I like to drive.','grey_gloves: You may also bring it to Mr. Doyle at the gym. He has a tin for it.')]],
+  ['no','Give him the card back',{},[say('young_man: Now?','grey_gloves: Now.'),st('eliminate',{keys:['heavy_a','heavy_b'],objective:'Two more were sitting in the Packard',spawn:[foe('heavy_a','gangster','Man from the back seat',n('packard',-2,1),'colt45'),foe('heavy_b','gangster','Man from the back seat',n('packard',2,2),'revolver')]}),say('grey_gloves: That was not called for. I will need a new card.')]])],{weight:14,cooldownHours:96,requires:{flags:{enc_mob_hunt:true}}}),
 enc('hazel_lobby','The Lobby Upright',W('town',TX,{near:['dallas_theatre'],hours:[0,1]}),
  [res('hazel','woman_town','Hazel Quinn','hazel_quinn',undefined,{behavior:'sit'}),prop('piano','pump_organ',n('hazel',0,1))],[
  go('hazel','Someone is playing a piano in an empty picture house',{onFoot:true}),

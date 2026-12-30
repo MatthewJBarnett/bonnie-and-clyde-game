@@ -1515,6 +1515,11 @@ void UBCBrainComponent::TickGuard(float DeltaTime)
 			Suspect = &Player;
 		}
 	}
+	if (const IBCHearingInterface* Ears = Role != EBCAIRole::Civilian ? IBCHearingInterface::Get(this) : nullptr; Ears && !Ears->CanHear(Person.Get()))
+	{
+		// Who hears nothing keeps looking over their shoulder.
+		Gain *= 1.3f;
+	}
 	const bool bHostile = Suspect && (IsEnemy(Suspect->Character) || (Suspect->bGunOut && Role != EBCAIRole::Gunman) || Role == EBCAIRole::Gunman);
 	const bool bInside = Suspect && HomeRadius > 0.f && FVector::Dist2D(Suspect->Position, Home) < HomeRadius + 500.f;
 	Awareness = FMath::Clamp(Awareness + (Suspect && (bHostile || bInside) ? Gain * 0.8f : -0.12f) * DeltaTime, 0.f, 1.f);

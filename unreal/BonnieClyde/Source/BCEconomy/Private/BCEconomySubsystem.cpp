@@ -53,7 +53,7 @@ namespace
 	}
 
 	const TCHAR* const MyActions[] = { TEXT("eco_shop"), TEXT("eco_house"), TEXT("eco_search"), TEXT("eco_sleep"), TEXT("eco_week"), TEXT("eco_news"), TEXT("eco_fuel"), TEXT("eco_pick"), TEXT("eco_picking"), TEXT("eco_pry"), TEXT("eco_buy_house"), TEXT("eco_split"), TEXT("eco_can"), TEXT("eco_plates"),
-		TEXT("eco_tyre"), TEXT("eco_give") };
+		TEXT("eco_tyre"), TEXT("eco_give"), TEXT("eco_trunk") };
 }
 
 // ---------------------------------------------------------------- life
@@ -72,6 +72,8 @@ void UBCEconomySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		Listen(TEXT("BC.Event.Combat.Damage"), &UBCEconomySubsystem::OnDamage);
 		Listen(TEXT("BC.Event.Time.Day"), &UBCEconomySubsystem::OnDay);
 		Listen(TEXT("BC.Event.Mission.Unlocked"), &UBCEconomySubsystem::OnUnlocked);
+		Listen(TEXT("BC.Event.Mission.Ended"), &UBCEconomySubsystem::OnMissionEnded);
+		Listen(TEXT("BC.Event.Vehicle.Stolen"), &UBCEconomySubsystem::OnCarStolen);
 	}
 }
 
@@ -896,6 +898,12 @@ void UBCEconomySubsystem::OnDay(const FBCEvent& Event)
 		{
 			It.RemoveCurrent();
 		}
+	}
+	if (OwnersUntil > 0 && Today > OwnersUntil)
+	{
+		// Three weeks are enough. They write it off, and remember it.
+		OwnersDue = 0;
+		SettleOwners();
 	}
 	CollectRent();
 	SpoilFood();
@@ -1876,6 +1884,13 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 		{
 			return;
 		}
+		if (IsAtTrunk(Actor, By) && FMath::Abs(Readout.Speed) < 40.f)
+		{
+			FBCInteractOption& Trunk = Add(Out, TEXT("eco_trunk"), TEXT("Open the trunk"), 1.8f / FMath::Sqrt(Style(By, TEXT("robberySpeed"))), 16);
+			Trunk.Range = 280.f;
+			Trunk.Clip = TEXT("search");
+			Trunk.bCrime = true;
+		}
 		if (Readout.Fuel < 0.4f && Wallet->CountItem(TEXT("jerrycan")) > 0)
 		{
 			FBCInteractOption& Can = Add(Out, TEXT("eco_can"), TEXT("Pour in a can of gasoline"), 3.f, 12);
@@ -2196,6 +2211,10 @@ bool UBCEconomySubsystem::RunActor(AActor* Actor, APawn* By, UBCWalletComponent&
 	{
 		return false;
 	}
+	if (Action == TEXT("eco_trunk"))
+	{
+		return SearchTrunk(Actor, By, Wallet, OutMessage);
+	}
 	if (Action == TEXT("eco_can"))
 	{
 		if (!Wallet.RemoveItem(TEXT("jerrycan"), 1))
@@ -2405,10 +2424,52 @@ void UBCEconomySubsystem::WriteTo(FJsonObject& Root) const
 		Causes->SetNumberField(Pair.Key.ToString(), Pair.Value);
 	}
 	Root.SetObjectField(TEXT("causes"), Causes);
+
+	List.Reset();
+	for (const FString& Plate : TrunksSeen)
+	{
+		List.Add(MakeShared<FJsonValueString>(Plate));
+	}
+	Root.SetArrayField(TEXT("trunks"), List);
+	List.Reset();
+	for (const TPair<FName, TMap<FName, int32>>& Book : Books)
+	{
+		for (const TPair<FName, int32>& Line : Book.Value)
+		{
+			const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
+			Entry->SetStringField(TEXT("p"), Book.Key.ToString());
+			Entry->SetStringField(TEXT("who"), Line.Key.ToString());
+			Entry->SetNumberField(TEXT("c"), Line.Value);
+			List.Add(MakeShared<FJsonValueObject>(Entry));
+		}
+	}
+	Root.SetArrayField(TEXT("books"), List);
+	Root.SetNumberField(TEXT("ownersDue"), static_cast<double>(OwnersDue));
+	Root.SetNumberField(TEXT("ownersUntil"), OwnersUntil);
 }
 
 void UBCEconomySubsystem::ReadFrom(const FJsonObject& Root)
 {
+	TrunksSeen.Reset();
+	const TArray<TSharedPtr<FJsonValue>>* Plates = nullptr;
+	if (Root.TryGetArrayField(TEXT("trunks"), Plates))
+	{
+		for (const TSharedPtr<FJsonValue>& Value : *Plates)
+		{
+			FString Plate;
+			if (Value.IsValid() && Value->TryGetString(Plate) && TrunksSeen.Num() < 80)
+			{
+				TrunksSeen.Add(Plate);
+			}
+		}
+	}
+	Books.Reset();
+	ForEachObject(Root, TEXT("books"), [this](const FJsonObject& Entry)
+	{
+		Books.FindOrAdd(FName(*TextOf(Entry, TEXT("p")))).Add(FName(*TextOf(Entry, TEXT("who"))), static_cast<int32>(FMath::Clamp(NumberOf(Entry, TEXT("c")), 0.0, 100000.0)));
+	});
+	OwnersDue = static_cast<int64>(FMath::Max(0.0, NumberOf(Root, TEXT("ownersDue"))));
+	OwnersUntil = static_cast<int32>(NumberOf(Root, TEXT("ownersUntil")));
 	Given.Reset();
 	const TSharedPtr<FJsonObject>* Causes = nullptr;
 	if (Root.TryGetObjectField(TEXT("causes"), Causes))

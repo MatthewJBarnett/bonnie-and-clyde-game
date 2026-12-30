@@ -20,6 +20,7 @@ public:
 	virtual float GetTill(FName PlaceId) const override;
 	virtual float GetHoursSinceRobbed(FName PlaceId) const override;
 	virtual FString GetBelongings(const AActor* Person) const override;
+	virtual bool GetCarThings(const AActor* Car, FString& OutNote, TArray<FName>& OutThings) const override;
 	virtual FName FindHeir(FName PlaceId) const override;
 	virtual void TakePlace(FName PlaceId, FName MindId) override;
 	virtual void Arrested(const AActor* Person) override;

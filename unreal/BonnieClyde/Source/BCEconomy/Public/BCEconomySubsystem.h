@@ -145,6 +145,8 @@ private:
 	void OnDamage(const FBCEvent& Event);
 	void OnDay(const FBCEvent& Event);
 	void OnUnlocked(const FBCEvent& Event);
+	void OnCarStolen(const FBCEvent& Event);
+	void OnMissionEnded(const FBCEvent& Event);
 	void ServerPlayers();
 	void ServerStaff();
 	void ServerSleep();
@@ -228,6 +230,30 @@ private:
 	double SearchUntil = 0.0;
 	void FollowRaid();
 	void SpoilFood();
+
+	// ---- Trunks (BCEconomyTrunks.cpp). What lies in a car follows from its plate, so it is the same whoever looks, and is there once.
+	bool IsAtTrunk(const AActor* Car, const APawn* By) const;
+	/** Who drives such a car: a line about them, and what they have in the back. */
+	void DescribeOwner(const AActor* Car, FString& OutLine, TArray<FName>& OutThings) const;
+	bool SearchTrunk(AActor* Car, APawn* By, UBCWalletComponent& Wallet, FText& OutMessage);
+	TArray<FString> TrunksSeen;
+
+	// ---- On the book: place, then cast id to cents.
+	int32 GetOwedAt(FName Place, FName CastId) const;
+	int32 GetBookLeft(const FBCPlace& Place, const FBCTrade& Trade, const ABCPlayerState* Player) const;
+	int32 GetShelfPrice(const FBCPlace& Place, const FBCTrade& Trade, FName Item, const APawn* By) const;
+	TMap<FName, TMap<FName, int32>> Books;
+
+public:
+	// ---- The owners of a place that calls no police. They want sixty cents on the dollar, for three weeks.
+	void AngerOwners(int64 Cents);
+	int64 GetOwnersDue() const { return OwnersDue; }
+
+private:
+	/** Takes what is due from those who have it. */
+	void SettleOwners();
+	int64 OwnersDue = 0;
+	int32 OwnersUntil = 0;
 	/** Whoever went out by the back, and until when nobody has seen it. */
 	TArray<TWeakObjectPtr<const APlayerState>> OutBack;
 	double OutBackUntil = 0.0;

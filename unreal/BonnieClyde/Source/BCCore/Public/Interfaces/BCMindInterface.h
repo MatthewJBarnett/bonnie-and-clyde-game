@@ -76,6 +76,8 @@ public:
 
 	// ---- For BCInteraction and the searching of cars and coats: something that tells what they were about. Empty when there is nothing.
 	virtual FString GetBelongings(const AActor* Person) const = 0;
+	/** The same for the car one of them came in, with the things (items.json) they need for it. False for anybody else's car. */
+	virtual bool GetCarThings(const AActor* Car, FString& OutNote, TArray<FName>& OutThings) const { return false; }
 
 	// ---- For BCRipple: somebody who has the money, the nerve and the wish to take a dead man's shop. None: invent somebody. TakePlace makes it theirs.
 	virtual FName FindHeir(FName PlaceId) const = 0;

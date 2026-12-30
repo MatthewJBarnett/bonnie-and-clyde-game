@@ -2131,6 +2131,10 @@ void UBCRobberySubsystem::Finish(FBCRobbery& Robbery, bool bAway)
 			Missions->AddFame(Robbery.Profile->Fame);
 		}
 	}
+	if (bPaid && bAway && Robbery.Profile->bOwners)
+	{
+		Economy->AngerOwners(Robbery.Taken);
+	}
 	Economy->Raise(bPaid && bAway ? BCEconomyTags::RobDone : BCEconomyTags::RobFailed, First, nullptr, Where, Robbery.Place, static_cast<float>(Robbery.Taken));
 	if (State->Plan.Place == Robbery.Place)
 	{

@@ -205,6 +205,39 @@ FString UBCMindSubsystem::GetBelongings(const AActor* Person) const
 	return Fill(Line(Mind->Cash > 2000 ? TEXT("note:save") : TEXT("note:any"), Mind->Seed), Mind, NAME_None, NAME_None, Mind->Cash);
 }
 
+bool UBCMindSubsystem::GetCarThings(const AActor* Car, FString& OutNote, TArray<FName>& OutThings) const
+{
+	const FBCMindBody* Body = Car ? Bodies.FindByPredicate([Car](const FBCMindBody& One) { return One.Car.Get() == Car; }) : nullptr;
+	const BCMind::FMind* Mind = Body ? Core.Find(Body->Mind) : nullptr;
+	if (!Mind)
+	{
+		return false;
+	}
+	OutNote = GetBelongings(Body->Body.Get());
+	const bool bAims = Mind->Plan.ContainsByPredicate([this](const BCMind::FStep& Step) { return Step.Place >= 0 && Content.Methods[Step.Method].Aim; });
+	if (bAims)
+	{
+		OutThings.Append({ FName(TEXT("crowbar")), FName(TEXT("gloves_work")), FName(TEXT("rope")) });
+	}
+	if (Mind->Has & BCMind::Tools)
+	{
+		OutThings.Add(TEXT("lockpick"));
+	}
+	if (Mind->Has & BCMind::Still)
+	{
+		OutThings.Append({ FName(TEXT("moonshine")), FName(TEXT("moonshine")), FName(TEXT("sugar_sack")) });
+	}
+	if (Mind->Has & BCMind::Ring)
+	{
+		OutThings.Add(TEXT("roses"));
+	}
+	if (OutThings.IsEmpty())
+	{
+		OutThings.Append({ FName(TEXT("sandwich")), FName(TEXT("blanket")) });
+	}
+	return true;
+}
+
 // ---- conversations with people who are no named residents
 
 bool UBCMindSubsystem::TalkTo(ABCNPCCharacter* Person, APawn* By, int32 Times)

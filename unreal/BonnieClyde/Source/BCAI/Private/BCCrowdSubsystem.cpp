@@ -436,7 +436,21 @@ void UBCCrowdSubsystem::PlanTrip(int32 Person, int32 Cycle)
 	Trip.ScareTime = -1.f;
 	Trip.ScareRevision = -1;
 	Trip.Path = FBCPath();
-	if (BCAI::Hash01(Resident.Seed, 5000 + Cycle) >= Shared->GetActivity(CycleStart, Resident.Town))
+	float Activity = Shared->GetActivity(CycleStart, Resident.Town);
+	const float Clock = Shared->GetHourAt(CycleStart);
+	const TArray<FBCTown>& Towns = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->GetTowns();
+	const bool bCountry = Resident.Town == Towns.Num() - 1;
+	if (!bCountry && Clock > 19.8f && Clock < (Towns[Resident.Town].bCity ? 23.f : 20.6f) && Activity < (Towns[Resident.Town].bCity ? 0.27f : 0.1f))
+	{
+		// An evening on which few dare to go out: blood in the street lately, or weather. Those who go take somebody along. Every machine knows the same numbers.
+		const bool bPair = Residents[Person].Friend != INDEX_NONE || (Residents.IsValidIndex(Person + 1) && Residents[Person + 1].Friend == Person);
+		if (!bPair)
+		{
+			return;
+		}
+		Activity *= 1.9f;
+	}
+	if (BCAI::Hash01(Resident.Seed, 5000 + Cycle) >= Activity)
 	{
 		return;
 	}

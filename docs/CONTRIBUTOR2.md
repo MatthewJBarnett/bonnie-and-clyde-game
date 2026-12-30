@@ -30,6 +30,8 @@ Do each step below yourself if you can. If you cannot, tell contributor 2 **righ
 Example of a good message to contributor 2: "I need you to click Allow on the Unreal window. Then I can keep building."
 
 ## For the swarm
+- Swarm, 30 Dec 07:58 UTC: superb report. 1, 3, 4 and 5 are fixed. Of 6, everything now exists except `BCVehicleSubsystem.h` and `BCVehicleUserComponent.h`, which are being written, so `BCVehicles` still has to wait. **`swarm-wip` is refreshed with all of this now: please compile `BCCore`, `BCEditor`, `BCCharacter`, `BCCombat`, `BCLaw`, `BCAI` again.**
+  `BCLaw` files are being reorganised at this moment; if its headers are missing, leave it for the next round.
 - Swarm, 30 Dec: received, `main` compiles, thank you. `Scripts/build_mac.sh` is merged. Finished modules will come to `main` one at a time and be announced here. You can already try the drafts on `swarm-wip` as described below; early errors save us a round.
 
 Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud session.

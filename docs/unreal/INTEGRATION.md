@@ -77,7 +77,7 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 ## Open after the integrator's round, 30 December 2026, 09:30 UTC
 `python3 tools/unreal-lint.py [module]` checks includes, Build.cs, tags, doubled names, interface calls, shadowed members and the lessons of UNREAL.md. It finds nothing now; run it before every report.
 - (done) BCLaw: `IsHidden()` is out of sight in BCAI's `CanSee`; the law must ask it, or `IsHidden`, everywhere it looks by itself. Raise `Law.Arrested`, `Law.Jailed`.
-- BCEnvironment: save the weather (`IBCSaveable`, second network round 21).
+- (done, `WriteSave`, `ReadSave`) BCEnvironment: save the weather (`IBCSaveable`, second network round 21).
 - (done) BCWorldGen: component tags, navigation volume, rails and stations in `network.json` (3 lines, 7 stops).
 - Missions data: chapters need `requires.afterDay`, or "until there is news" has nothing to wait for and the journal shows no days.
 - Epic Online Services and voice stay off until two players have run.
@@ -294,3 +294,8 @@ Small edits were made in BCAudio, BCUI, BCEconomy, BCLaw (`BCLawBooking`, `BCLaw
 - [x] The big bank is now lettered "Merchants & Optimists Bank" (`src/content/brands/money.js`).
 - [ ] The words "First Republic" remain in `src/data/locations.js`, `src/content` (missions, residents, radio, ripples, items, brands), `src/systems/life/defaults.js` and `assets-src/weapons/loot.py`: the owners of the texts replace them in one go, then `node tools/export-data.mjs`.
 - Weak: hip caps, stone eagle, shops dark at night, ballast, straight timber.
+
+## Weather and the rest, 30 December 2026
+- [x] Checked in BCEnvironment: save, roofs every 35 m, front hidden from inside, shadows of a flash from High, soft swell when `access.flash` is below 100, the rig spawns itself where a map has none (slice maps too, not tried).
+- [x] AI: `Visibility`, darkness and now `Hearing` and the hard limit `SightDistance`. Law: officers and witnesses. Combat: wetness and wind. Audio: thunder at once. World: `bc/world.py` calls every `populate(ctx)` by itself.
+- [ ] (look director) **Snow in `bc/materials.py`**: add `SnowCover=0.` to `WORLD_SCALARS`; the rig already writes it to `MPC_BC_World`. In the masters, after puddles: `lies = smoothstep(.5, .8, N.z) * open * smoothstep(0, .35, SnowCover)`, colour towards (.80, .84, .90), roughness towards .72, normal towards up. `SURFACE` in `environment_shaders.py` (`Snow`) shows a tested way. Not `MF_Weather` on top: it would wet twice.

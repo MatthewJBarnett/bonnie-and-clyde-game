@@ -1,5 +1,5 @@
 // Chapter 2, Running. August 1932 to January 1933.
-import {F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,jump,swap,ped,who,car,parked,thing,prop,law,mission,giver} from './_story_kit.js';
+import {branch,F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,jump,swap,ped,who,car,parked,thing,prop,law,mission,giver} from './_story_kit.js';
 const C='2. Running';
 export default [
 mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringtown',{
@@ -218,13 +218,13 @@ mission(C,'st_11_christmas_boy','The Boy Who Came for Christmas','24 December 19
  stages:[
   cut('Christmas Eve, 1932',[
    shot('wd_camp',[-15,3,22],'wd_camp',5,'',{to:[6,0,-5]}),
-   shot('@wd',[.9,1.5,1.8],'@wd',5,`wd: Mr. Clyde! It's me, it's Dub! We lived under the same wagon!
+   shot('@wd_jones',[.9,1.5,1.8],'@wd_jones',5,`wd_jones: Mr. Clyde! It's me, it's Dub! We lived under the same wagon!
     clyde: You were this high.
-    wd: I got a bag packed. I can change a tyre. I don't eat hardly anything.
+    wd_jones: I got a bag packed. I can change a tyre. I don't eat hardly anything.
     bonnie: He's a child, Clyde.
-    wd: I'm sixteen!
+    wd_jones: I'm sixteen!
     bonnie: That's what I said.`,{near:'wd_camp',fov:34})],
-   {music:'town',spawn:[ped('wd','wd_jones',F('wd_camp',2,6),{name:'W.D. Jones',faction:'gang',essential:true}),parked('xmas_ford','ford_v8_b400','wd_camp',12),prop('fire','campfire',F('wd_camp',-2,8)),thing('stocking','chocolates',F('wd_camp',-6,5),'Tin of peppermints')]}),
+   {music:'town',spawn:[ped('wd_jones','wd_jones',F('wd_camp',2,6),{name:'W.D. Jones',faction:'gang',essential:true}),parked('xmas_ford','ford_v8_b400','wd_camp',12),prop('fire','campfire',F('wd_camp',-2,8)),thing('stocking','chocolates',F('wd_camp',-6,5),'Tin of peppermints')]}),
   pick('He is standing very straight.',[
    ['no','"Go home, Dub. Go home and be sixteen."','',{st_wd_refused:true}],
    ['drive','"One ride. You sit in back and you\'re home by morning."','',{st_wd_ride:true}]]),
@@ -232,29 +232,29 @@ mission(C,'st_11_christmas_boy','The Boy Who Came for Christmas','24 December 19
   st('enter',{vehicle:'xmas_ford',objective:'Leave without him'}),
   talk(`bonnie: Clyde. There's a boot sticking out of the rumble.
    clyde: ...Dub.
-   wd: I'm not here!`),
+   wd_jones: I'm not here!`),
   label('ride'),
   go('west_dallas_store','Take Nell her present on the way',{inVehicle:true,checkpoint:true}),
-  st('deliver',{item:'chocolates',at:'west_dallas_store',objective:'Leave the peppermints on Nell\'s step',spawn:[thing('parcel','chocolates',R('west_dallas_store',-4,3),'Parcel for Nell')],say:`wd: What's it like, Miss Bonnie? Being famous?
+  st('deliver',{item:'chocolates',at:'west_dallas_store',objective:'Leave the peppermints on Nell\'s step',spawn:[thing('parcel','chocolates',R('west_dallas_store',-4,3),'Parcel for Nell')],say:`wd_jones: What's it like, Miss Bonnie? Being famous?
    bonnie: It's like being cold, Dub, with people pointing.`}),
   st('minigame',{game:'shooting_gallery',opts:{difficulty:1,targets:'bottles'},objective:'W.D. wants to see you shoot. Bottles on a fence, that is all'}),
   cut('Christmas morning',[
    shot('hoover_camp',[-12,2.4,18],'hoover_camp',5,`clyde: You want to be useful? There's a Model A roadster with the keys in. We need a second car. In, start it, follow us. That's all it is.
-    wd: That's all it is.`,{to:[4,0,-4]})],{hour:7,teleport:'hoover_camp',music:'tension',spawn:[parked('jessup_car','ford_model_a','hoover_camp',24,{color:0x5a5f66}),ped('wd2','wd_jones',R('hoover_camp',10,3),{name:'W.D. Jones',faction:'gang',essential:true})]}),
-  st('follow',{key:'wd2',path:[R('hoover_camp',14,3),R('hoover_camp',20,3)],min:2,max:20,objective:'Go along with him. He has gone white',say:`wd: It won't catch. Mr. Clyde, it won't catch!`}),
+    wd_jones: That's all it is.`,{to:[4,0,-4]})],{hour:7,teleport:'hoover_camp',music:'tension',spawn:[parked('jessup_car','ford_model_a','hoover_camp',24,{color:0x5a5f66}),ped('wd2','wd_jones',R('hoover_camp',10,3),{name:'W.D. Jones',faction:'gang',essential:true})]}),
+  st('follow',{key:'wd2',path:[R('hoover_camp',14,3),R('hoover_camp',20,3)],min:2,max:20,objective:'Go along with him. He has gone white',say:`wd_jones: It won't catch. Mr. Clyde, it won't catch!`}),
   st('minigame',{game:'hotwire',opts:{difficulty:2,timeLimit:20},objective:'It is flooded. Get in and start it yourself'}),
   cut('',[
    shot('hoover_camp',[10,1.7,14],'@jessup',4,`jessup: Hey! HEY! That's my car! It's CHRISTMAS!`,{fov:36}),
    shot('@jessup',[1,1.5,1.8],'@jessup',4,`clyde: Get back, mister! Get off the running board!
     jessup: My wife's in the- there's a present under the seat-`,{near:'hoover_camp',fov:28}),
    shot('hoover_camp',[-20,10,30],'hoover_camp',4,'',{lookUp:1})],{flash:'gunshot',spawn:[ped('jessup','man_town',R('hoover_camp',22,5),{name:'Dale Jessup',behavior:'scripted',essential:true})],place:[act('jessup',R('hoover_camp',24,4),'clyde','talk')]}),
-  st('escape',{heatBelow:1,heat:3,objective:'Get the boy away from here',music:'chase',checkpoint:true,say:`wd: I didn't mean- did I- was it me? Mr. Clyde, was it ME?
+  st('escape',{heatBelow:1,heat:3,objective:'Get the boy away from here',music:'chase',checkpoint:true,say:`wd_jones: I didn't mean- did I- was it me? Mr. Clyde, was it ME?
    clyde: Look at the road. Dub. Look at the road.`}),
   use(B('cotton_gin',0,10),'Look under the seat','Stop behind the gin. Look at what you stole',{hold:2,music:'sorrow'}),
   talk(`clyde: It's a rattle. It's a baby's rattle, with a ribbon.
-   wd: I want to go home.
+   wd_jones: I want to go home.
    clyde: You can't, now. That's what it is. That's all it ever is, Dub. It's a door and it only goes the one way.
-   wd: But I only came for the ride.`),
+   wd_jones: But I only came for the ride.`),
   pick('The rattle weighs nothing at all.',[
    ['return','Drive back. Leave it where the wife will find it','give_back',{st_returned_rattle:true},{sympathy:4}],
    ['keep','Put it back under the seat and burn the car','burn',{st_burned_rattle:true},{sympathy:-3}]]),
@@ -274,7 +274,7 @@ mission(C,'st_12_red_lamp','The Lamp in the Window','6 January 1933','st_11_chri
   talk(`clyde: I walk up, I see if there's word from Raymond, I walk back. Five minutes. Circle the block and keep it in second.
    bonnie: Which window?
    clyde: If the lamp's lit, come in. If it's out, keep walking.
-   wd: What if it's lit and it's not supposed to be?
+   wd_jones: What if it's lit and it's not supposed to be?
    clyde: Then I'll hear about it.`,{spawn:[parked('block_car','ford_v8_b400','west_dallas_church',10)]}),
   go(R('west_dallas_store',-40),'Walk up to the grocery',{onFoot:true,music:'tension'}),
   use(F('west_dallas_store',-7,8),'Watch the window','Stand in the dark a minute and look',{hold:4,say:`clyde: It's lit. ...She's never got that curtain closed. Nell hates that curtain.`}),
@@ -289,14 +289,14 @@ mission(C,'st_12_red_lamp','The Lamp in the Window','6 January 1933','st_11_chri
   st('survive',{seconds:30,objective:'It is a trap. Stay alive and work towards the river',heat:3,failIf:[{dead:'nell'}]}),
   st('sneak',{at:F('parker_house',10,18),detectors:['trap_0','trap_1','trap_2'],objective:'Get into the fog between the houses',checkpoint:true}),
   swap('bonnie',{objective:'Bonnie has heard the shots'}),
-  st('enter',{vehicle:'block_car',objective:'Take the wheel, Bonnie',teleport:'west_dallas_church',say:`wd: He said keep circling!
+  st('enter',{vehicle:'block_car',objective:'Take the wheel, Bonnie',teleport:'west_dallas_church',say:`wd_jones: He said keep circling!
    bonnie: He said a lot of things. Hold on to something!`}),
   st('rescue',{key:'clyde',at:R('parker_house',20),objective:'Drive into the fog and find him before they do',timeLimit:150,music:'chase'}),
   st('escape',{heatBelow:1,objective:'Drive. Lights off'}),
   cut('',[shot('grapevine_road',[-7,1.8,9],'@clyde',5,`clyde: There was one of them came round the porch. He had his hat in his hand. He'd only taken it off to fit under the clothes-line.
     bonnie: Don't.
     clyde: I shot him, Bonnie. That one's mine. Nobody else was holding it.`,{fov:32,to:[2,0,-2]}),
-   shot('@wd',[.8,1.4,1.5],'@wd',4,`wd: Mr. Clyde? You want me to drive a while?`,{near:'grapevine_road',fov:32})],{music:'sorrow',teleport:'grapevine_road',spawn:[ped('wd','wd_jones',R('grapevine_road',4,2),{name:'W.D. Jones',faction:'gang',essential:true})]}),
+   shot('@wd_jones',[.8,1.4,1.5],'@wd_jones',4,`wd_jones: Mr. Clyde? You want me to drive a while?`,{near:'grapevine_road',fov:32})],{music:'sorrow',teleport:'grapevine_road',place:[act('wd_jones',R('grapevine_road',4,2),'clyde')]}),
   jump('teller','st_teller_paid'),
   talk(`bonnie: Who told them about the lamp?
    clyde: Teller. I didn't buy his shoes.`),jump('end'),

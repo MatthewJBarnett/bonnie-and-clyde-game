@@ -1,7 +1,7 @@
 // Chapter 4, The Bridge. June to November 1933.
-import {F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,jump,swap,ped,who,car,parked,thing,prop,law,mission,giver} from './_story_kit.js';
+import {branch,F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,jump,swap,ped,who,car,parked,thing,prop,law,mission,giver} from './_story_kit.js';
 const C='4. The Bridge';
-const BUCK=(at,x)=>ped('buck','buck',at,{name:'Buck Barrow',faction:'gang',behavior:'follow',essential:true,...x}),BLANCHE=(at,x)=>ped('blanche','blanche',at,{name:'Blanche Barrow',faction:'gang',behavior:'follow',essential:true,...x}),WD=(at,x)=>ped('wd','wd_jones',at,{name:'W.D. Jones',faction:'gang',behavior:'follow',essential:true,...x});
+const BUCK=(at,x)=>ped('buck','buck',at,{name:'Buck Barrow',faction:'gang',behavior:'follow',essential:true,...x}),BLANCHE=(at,x)=>ped('blanche','blanche',at,{name:'Blanche Barrow',faction:'gang',behavior:'follow',essential:true,...x}),WD=(at,x)=>ped('wd_jones','wd_jones',at,{name:'W.D. Jones',faction:'gang',behavior:'follow',essential:true,...x});
 export default [
 mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_18_undertaker',{
  giver:giver('W.D. Jones','wd_jones','cattle_ranch'),
@@ -12,16 +12,16 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
   st('race',{checkpoints:way('grapevine_bank','red_river_bridge',[.2,.4,.6,.8,.93]),laps:1,rivals:[],timeLimit:200,objective:'Make up the time. Head for the Wellington bridge',inVehicle:true,music:'explore',say:`bonnie: Read me the sign.
    clyde: What sign?
    bonnie: Any sign. I want to know what state I'm asleep in.
-   wd: Mr. Clyde, that one said de-
+   wd_jones: Mr. Clyde, that one said de-
    clyde: Said what?
-   wd: De-something.`}),
+   wd_jones: De-something.`}),
   cut('10 June 1933',[
    shot('red_river_bridge',[-26,7,30],'red_river_bridge',3,`bonnie: Clyde, there's no-`,{to:[4,0,4]}),
    shot('@bridge_ford',[-6,2,-9],'@bridge_ford',2.6,'',{near:'red_river_bridge',to:[2,-1,3]}),
    shot('red_river_bridge',[12,1.2,14],'red_river_bridge',4,'',{to:[0,4,8],lookUp:-3})],{flash:'crash',music:null,teleport:'red_river_bridge',place:[act('bonnie',F('red_river_bridge',2,16),null,'die_back')]}),
-  st('wait',{seconds:5,objective:'Get your breath',music:'sorrow',say:`wd: Mr. Clyde! She's under it! She's under the dash!
+  st('wait',{seconds:5,objective:'Get your breath',music:'sorrow',say:`wd_jones: Mr. Clyde! She's under it! She's under the dash!
    clyde: BONNIE!`}),
-  use('@wreck','Lift the door off her','The battery has split. The acid is on her leg. Get her out',{hold:5,timeLimit:60,spawn:[car('wreck','ford_v8_b400',F('red_river_bridge',4,18),1.1,{locked:true}),WD(F('red_river_bridge',7,19)),ped('pritch','farmer',F('red_river_bridge',-8,14),{name:'Tom Pritchett',essential:true}),ped('pritch_son','farmer',F('red_river_bridge',-10,15),{name:'His son-in-law',essential:true})],say:`bonnie: Clyde. Clyde, shoot me. It's burning, please, please-
+  use('@wreck','Lift the door off her','The battery has split. The acid is on her leg. Get her out',{hold:5,timeLimit:60,spawn:[car('wreck','ford_v8_b400',F('red_river_bridge',4,18),1.1,{locked:true}),ped('pritch','farmer',F('red_river_bridge',-8,14),{name:'Tom Pritchard',essential:true}),ped('pritch_son','farmer',F('red_river_bridge',-10,15),{name:'His son-in-law',essential:true})],say:`bonnie: Clyde. Clyde, shoot me. It's burning, please, please-
    clyde: Pull! PULL, damn you!
    pritch: I got it, son. I got this side.`}),
   st('rescue',{key:'bonnie',at:'pritchard_farm',objective:'Carry her up to the farmhouse',checkpoint:true,onFoot:true,weather:'clear',say:`clyde: Talk to me. What state are we in?
@@ -29,10 +29,10 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
   cut('',[shot('pritchard_farm',[-9,2,13],'pritchard_farm',4,`mrs_pritch: Lay her here. Lord, Lord. That's bone.`,{to:[3,0,-4]}),
    shot('@mrs_pritch',[.8,1.5,1.6],'@mrs_pritch',5,`mrs_pritch: Baking soda, and salve. Hold her hand, whoever you are. She needs a doctor.
     clyde: No doctor.
-    mrs_pritch: Mister, I wasn't asking.`,{near:'pritchard_farm',fov:32})],{spawn:[ped('mrs_pritch','woman_town',I('pritchard_farm',1,-1),{name:'Mrs. Pritchett',essential:true}),thing('soda','salve',I('pritchard_farm',-4,-3),'Baking soda'),thing('cloth','bandage',B('pritchard_farm',3,5),'Sheets on the line')],place:[act('bonnie',I('pritchard_farm',0,0),null,'sleep')]}),
+    mrs_pritch: Mister, I wasn't asking.`,{near:'pritchard_farm',fov:32})],{spawn:[who('mrs_pritch','Cora Pritchard','woman_town',I('pritchard_farm',1,-1),'cora_pritchard'),thing('soda','salve',I('pritchard_farm',-4,-3),'Baking soda'),thing('cloth','bandage',B('pritchard_farm',3,5),'Sheets on the line')],place:[act('bonnie',I('pritchard_farm',0,0),null,'sleep')]}),
   st('collect',{keys:['soda','cloth'],objective:'Fetch the soda and tear up a sheet',timeLimit:120}),
   use('@bonnie','Dress the burn','Do it yourself. Gently',{hold:5}),
-  talk(`wd: Mr. Clyde, the son-in-law's gone. He went out the window. There's a car not where it was.`),
+  talk(`wd_jones: Mr. Clyde, the son-in-law's gone. He went out the window. There's a car not where it was.`),
   pick('There is a law car coming up the lane, slowly, with its lights on. They think it is a road accident.',[
    ['bluff','Meet them on the porch with your hat in your hand','bluff',{st_bridge_bluff:true}],
    ['hide','Wait behind the smokehouse and take them from the side','hide',{st_bridge_hide:true}]]),
@@ -41,10 +41,10 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
   label('take'),
   st('hold_up',{key:'sheriff_cory',objective:'Take their guns. Nobody else gets hurt tonight',checkpoint:true,spawn:[ped('sheriff_cory','deputy',F('pritchard_farm',4,14),{name:'Sheriff Dick Cory',faction:'civilian'}),ped('marshal_hardin','deputy',F('pritchard_farm',7,15),{name:'Marshal Paul Hardin',faction:'civilian'})],failIf:[{dead:'sheriff_cory'},{dead:'marshal_hardin'}]}),
   st('steal',{vehicle:'their_car',objective:'Put Bonnie across the officers\' laps in the back of their own car',spawn:[parked('their_car','ford_police','pritchard_farm',22,{locked:false})]}),
-  go(R('enid_armory',-60),'Drive north to the meeting place. Every bump is hers',{inVehicle:true,checkpoint:true,failIf:[{vehicleDestroyed:'their_car'}],music:'tension',say:`cory: She's burning up, Barrow. She needs a hospital.
+  go(R('enid_armory',-60),'Drive north to the meeting place. Every bump is hers',{inVehicle:true,checkpoint:true,failIf:[{vehicleDestroyed:'their_car'}],music:'tension',say:`sheriff_cory: She's burning up, Barrow. She needs a hospital.
    clyde: I know what she needs.
    bonnie: You've got a nice lap, Sheriff. What's your name?
-   cory: Dick Cory, miss.
+   sheriff_cory: Dick Cory, miss.
    bonnie: Hold my head, Dick Cory.`}),
   pick('Buck is out of his car, with a gun. "What do we do with them, Bud?"',[
    ['gentle','"They held her head. Tie them where they\'ll be found."','',{st_cory_gentle:true},{sympathy:4}],
@@ -107,13 +107,15 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
    finch: Three months.
    clyde: Doc, I couldn't promise you three days.`),
   label('bills'),
-  talk(`wd: Mr. Clyde. Me and Buck did a store. For the rent. It was only a store.
-   buck: There was a marshal came over the hill. Ira Tull. Somebody'd told him it was two other fellas.
+  talk(`wd_jones: Mr. Clyde. Me and Buck did a store. For the rent. It was only a store.
+   buck: There was a marshal came over the hill. Ira Gentry. Somebody'd told him it was two other fellas.
    clyde: Is he dead?
    buck: I used to know how many days I'd been a farmer.`,{music:'sorrow'}),
+  ...branch([['st_returned_rattle',talk(`wd_jones: Do we take something back? Like the rattle?
+   clyde: No, Dub. There isn't anything to take back.`)]],[talk(`wd_jones: I keep hearing that rattle, Mr. Clyde. We burned it and I keep hearing it.`)]),
   st('defend',{at:'ozark_cabin',seconds:40,heat:2,objective:'Cars on the mountain road. Hold the lane while they get Bonnie on a mattress into the back',checkpoint:true,waves:[{delay:3,spawn:[law('hill',R('ozark_cabin',55,2),{count:3,spread:8,weapon:'rifle'})]}],music:'shootout'}),
   st('escape',{heatBelow:1,objective:'Drive like there is a sleeping child in the back',failIf:[{character:'dead'}]}),
-  cut('',[shot('fayetteville_store',[-12,3,18],'fayetteville_store',5,`Radio announcer: ...Marshal Ira Tull, who had held the post for five weeks and kept a dairy cow...`,{to:[4,0,-4]}),
+  cut('',[shot('fayetteville_store',[-12,3,18],'fayetteville_store',5,`Radio announcer: ...Marshal Ira Gentry, who had held the post for five weeks and kept a dairy cow...`,{to:[4,0,-4]}),
    shot('@bonnie',[.7,1.4,1.3],'@bonnie',4,`bonnie: Turn it off. I want to hear the car.`,{near:'fayetteville_store',fov:28})])],
  rewards:{money:10,sympathy:-2,fame:4,items:{bandage:2,salve:2},unlock:{flags:{st_nursed:true}}},medals:[{id:'quiet',text:'Nobody saw you come or go',test:'stealth'},{id:'smooth',text:'A smooth ride',test:'vehicleHealth>70'}]}),
 
@@ -137,9 +139,9 @@ mission(C,'st_21_enid_armory','Too Many Guns','7 July 1933','st_20_burn_salve',{
   label('ride'),
   go(R('enid_armory',-35),'Drive to the armory. Lights off for the last stretch',{inVehicle:true,checkpoint:true}),
   use(B('enid_armory',8,4),'Cut the telephone wire','Cut the line at the back wall',{hold:3}),
-  st('sneak',{at:B('enid_armory',0,3),detectors:['sentry'],objective:'Pass the sentry to the back door',spawn:[ped('sentry','guard',F('enid_armory',14,-6),{name:'Sentry',behavior:'wander',faction:'guard',weapon:'rifle'}),ped('sergeant','guard',I('enid_armory',4,3),{name:'Sergeant Pettibone',behavior:'sit',faction:'civilian',essential:true})],failIf:[{kills:1}],say:`wd: Mr. Buck, you're stepping on my hand.
+  st('sneak',{at:B('enid_armory',0,3),detectors:['sentry'],objective:'Pass the sentry to the back door',spawn:[ped('sentry','guard',F('enid_armory',14,-6),{name:'Sentry',behavior:'wander',faction:'guard',weapon:'rifle'}),ped('sergeant','guard',I('enid_armory',4,3),{name:'Sergeant Pettibone',behavior:'sit',faction:'civilian',essential:true})],failIf:[{kills:1}],say:`wd_jones: Mr. Buck, you're stepping on my hand.
    buck: That's not your hand, that's a hose.
-   wd: Then who's stepping on my hand?`}),
+   wd_jones: Then who's stepping on my hand?`}),
   st('minigame',{game:'lockpick',opts:{difficulty:3},objective:'Open the padlock'}),
   st('hold_up',{key:'sergeant',objective:'Wake the sergeant politely',failIf:[{dead:'sergeant'}]}),
   talk(`sergeant: Is this a drill?
@@ -160,7 +162,7 @@ mission(C,'st_21_enid_armory','Too Many Guns','7 July 1933','st_20_burn_salve',{
     buck: Yes.
     blanche: There are five of us, Buck. How many hands does he think we have?`,{to:[4,0,-4],lookUp:3}),
    shot('@bonnie',[.8,1.3,1.5],'@bonnie',5,`bonnie: I can't sit down. There's a machine gun where my feet go.
-    wd: I'm on a box of something that says DO NOT SIT.`,{near:'kansas_grain',fov:34})],{music:'town',spawn:[parked('bonnie_car','ford_v8_sedan','kansas_grain',-30)]}),
+    wd_jones: I'm on a box of something that says DO NOT SIT.`,{near:'kansas_grain',fov:34})],{music:'town',spawn:[parked('bonnie_car','ford_v8_sedan','kansas_grain',-30)]}),
   st('minigame',{game:'shooting_gallery',opts:{weapon:'bar',difficulty:2},objective:'Try the Browning on the old water tank'}),
   talk(`clyde: Buck. You and Blanche could go. Now. I'd give you the car.
    buck: She asked me that this morning.
@@ -182,11 +184,11 @@ mission(C,'st_22_red_crown','The Red Crown','18 July 1933','st_21_enid_armory',{
   talk(`bonnie: We always stay one night. That's the rule. One night, Clyde.
    clyde: You can't sit up. We're staying till you can sit up.
    buck: It's got a real shower bath, Bonnie. Dub's been in it an hour. He's grown.`),
-  use('@wd','Change the dressing','W.D. has the scissors. Do not look at it',{hold:4,limp:true}),
+  use('@wd_jones','Change the dressing','W.D. has the scissors. Do not look at it',{hold:4,limp:true}),
   jump('doc_line','st_fetched_doc'),
-  talk(`wd: Miss Billie said boil it first.
+  talk(`wd_jones: Miss Billie said boil it first.
    bonnie: Miss Billie's back home in my hat.`),jump('shop'),
-  label('doc_line'),talk(`wd: The Doc said boil it first.
+  label('doc_line'),talk(`wd_jones: The Doc said boil it first.
    bonnie: The Doc said stay in one place three months. What's this, five weeks and nine places?`),
   label('shop'),
   go('platte_store','Bonnie: you want to see one shop like a person. Walk across to Slim\'s Castle, slowly',{onFoot:true,limp:true,checkpoint:true,hour:11,spawn:[who('slim','Slim Dawkins','man_town',I('platte_store',0,-2),'slim_dawkins'),ped('captain_bax','ranger',I('platte_store',4,2),{name:'Captain Baxter Coyle, Highway Patrol',faction:'civilian',behavior:'sit',essential:true}),thing('gauze','bandage',I('platte_store',-3,-2),'Gauze and tape'),thing('salve2','salve',I('platte_store',-4,-1),'Burn salve')]}),
@@ -226,7 +228,7 @@ mission(C,'st_22_red_crown','The Red Crown','18 July 1933','st_21_enid_armory',{
   cut('',[shot('dexfield_park',[-20,3,24],'dexfield_park',5,`blanche: There's glass in my eyes. Is it daylight? Bonnie, is it daylight yet?
     bonnie: Not yet, honey.
     blanche: It feels like daylight.`,{to:[6,0,-5]}),
-   shot('@clyde',[.8,1.4,1.5],'@clyde',5,`wd: Mr. Clyde, I can see- I can see INTO him.
+   shot('@clyde',[.8,1.4,1.5],'@clyde',5,`wd_jones: Mr. Clyde, I can see- I can see INTO him.
     clyde: Put a hat on it. Put a hat on it, Dub, and don't you tell her.`,{near:'dexfield_park',fov:28})],{music:'sorrow',teleport:'dexfield_park',hour:5})],
  rewards:{money:0,sympathy:0,fame:18,items:{bandage:2},unlock:{flags:{st_buck_wounded:true}}},medals:[{id:'coins',text:'Keep the car running',test:'vehicleHealth>70'},{id:'aim',text:'Make the shots count',test:'accuracy>60'}],
  news:{headline:'GANG BLASTS OUT OF TOURIST COURT',body:'Officers with a steel-plated car and shields were driven back when the car\'s own horn was struck and began to blow, which the rest took for the signal to stop.'}}),
@@ -265,7 +267,7 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
   st('photograph',{at:F('dexfield_park',-20,24),objective:'Dawn. Something flashed in the trees. Look through the field glasses',hour:5.2,music:'tension',checkpoint:true}),
   cut('24 July 1933',[
    shot('dexfield_park',[-40,9,46],'dexfield_park',4,`bonnie: Clyde? The birds have stopped.`,{to:[4,0,-4]}),
-   shot('dexfield_park',[14,1.4,16],'dexfield_park',3,`wd: There's a hundred of them. There's a hundred and they've brought SANDWICHES.`,{fov:44})],{music:'shootout'}),
+   shot('dexfield_park',[14,1.4,16],'dexfield_park',3,`wd_jones: There's a hundred of them. There's a hundred and they've brought SANDWICHES.`,{fov:44})],{music:'shootout'}),
   st('defend',{at:F('dexfield_park',2,8),seconds:40,heat:5,objective:'Cover them to the cars',waves:[{delay:1,spawn:[law('dx_a',F('dexfield_park',-28,30),{count:4,spread:10,weapon:'rifle'})]},{delay:18,spawn:[law('dx_b',F('dexfield_park',30,26),{count:3,spread:9,weapon:'shotgun'})]}]}),
   st('destroy',{keys:['park_ford'],objective:'Both cars are shot to pieces. Fire the tank and use the smoke',checkpoint:true}),
   talk(`buck: Take Blanche. Go on, take her. I'm just going to lie down.
@@ -330,6 +332,10 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','22 November 1933','st_23_
   use('@emma','Show Mama you can walk','Emma is looking at your leg. Walk to her',{hold:1,say:`emma: You've got thin again.
    bonnie: It's the exercise.
    emma: Come home and be fat.`}),
+  ...branch([['st_back_for_buck',talk(`cumie: Blanche told me you went back in for him. With all of them shooting.
+   clyde: It didn't do him any good.
+   cumie: It did me some.`)]],[talk(`clyde: I left him, Mama. I had Bonnie, and I left him lying there.
+   cumie: You had two arms, son. I never had more than two arms myself, and I had seven of you.`)]),
   pick('Cumie has a letter from Blanche, in prison. She cannot read it aloud.',[
    ['read','Read it for her','blanche',{st_read_blanche:true}],
    ['keep','"Save it, Mrs. Barrow. Read it when it\'s quiet."','late',{}]]),

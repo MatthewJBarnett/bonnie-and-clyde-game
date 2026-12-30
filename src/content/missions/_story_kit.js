@@ -3,7 +3,9 @@
 import {LOC} from '../../data/locations.js';import * as G from './_story_geo.js';
 const r1=v=>Math.round(v*10)/10,HALF=2190,clampW=v=>Math.max(-HALF,Math.min(HALF,v));
 export const WANT=new Set(); // 'a>b' road routes the story asks for; the generator reads it
-const own=id=>{const g=G.GEO?.[id],l=LOC[id];if(!l)throw Error('story: unknown location '+id);if(g&&Math.hypot((g.l?.[0]??g.x)-l.x,(g.l?.[1]??g.z)-l.z)<(l.radius||140))return g;
+// An unknown place stops the tools, but must never stop the game from loading.
+const bad=m=>{if(typeof window==='undefined'&&!globalThis.__storyLoose)throw Error('story: '+m);console.error('story: '+m);return{x:0,z:0}};
+const own=id=>{const g=G.GEO?.[id],l=LOC[id]||bad('unknown location '+id);if(g&&Math.hypot((g.l?.[0]??g.x)-l.x,(g.l?.[1]??g.z)-l.z)<(l.radius||140))return g;
  return{x:l.x,z:l.z+14,w:8,h:0,l:[l.x,l.z,14,18],r:Array.from({length:19},(_,i)=>[l.x+(i-9)*10,l.z+22]),i:9}};
 const frame=h=>({f:[Math.sin(h),Math.cos(h)],r:[-Math.cos(h),Math.sin(h)]});
 const pt=(x,z,o)=>({x:r1(clampW(x)),z:r1(clampW(z)),...o});
@@ -20,13 +22,13 @@ export const R=(id,d=0,side=0)=>{const a=along(id,d);return pt(a.x-a.dz*side,a.z
 export const RH=(id,d=0,flip)=>{const a=along(id,d);return Math.round((Math.atan2(a.dx,a.dz)+(flip?Math.PI:0))*1000)/1000};
 export const RW=id=>own(id).w;
 // way: points along the roads between two places, at the given fractions of the trip.
-export const way=(a,b,at=[.15,.3,.45,.6,.75,.9])=>{WANT.add(a+'>'+b);const A=LOC[a],Z=LOC[b];const p=G.WAYS?.[a+'>'+b],ok=p?.length>1&&Math.hypot(p[0][0]-A.x,p[0][1]-A.z)<320&&Math.hypot(p.at(-1)[0]-Z.x,p.at(-1)[1]-Z.z)<320;const P=ok?p:[[A.x,A.z],[Z.x,Z.z]];
+export const way=(a,b,at=[.15,.3,.45,.6,.75,.9])=>{WANT.add(a+'>'+b);const A=LOC[a]||bad('unknown location '+a),Z=LOC[b]||bad('unknown location '+b);const p=G.WAYS?.[a+'>'+b],ok=p?.length>1&&Math.hypot(p[0][0]-A.x,p[0][1]-A.z)<320&&Math.hypot(p.at(-1)[0]-Z.x,p.at(-1)[1]-Z.z)<320;const P=ok?p:[[A.x,A.z],[Z.x,Z.z]];
  let T=0;const L=[0];for(let i=1;i<P.length;i++)L.push(T+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
  return at.map(f=>{const s=f*T;let i=1;while(i<P.length-1&&L[i]<s)i++;const k=(s-L[i-1])/((L[i]-L[i-1])||1);return pt(P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k,{snap:'road'})})};
 export const on=(a,b,f)=>way(a,b,[f])[0];
 
 // Dialogue: one "speaker: text" per line.
-export const L=s=>s.trim().split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(': ');if(i<1)throw Error('story: line without speaker: '+l);return[l.slice(0,i),l.slice(i+2)]});
+export const L=s=>s.trim().split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(': ');if(i<1){bad('line without speaker: '+l);return['',l]}return[l.slice(0,i),l.slice(i+2)]});
 const lines=v=>v==null?undefined:typeof v==='string'?L(v):v;
 const clean=o=>{for(const k in o)if(o[k]===undefined)delete o[k];return o};
 // One camera shot. on = location id (offset turned to face its street) or '@key' (an actor; near = the location whose street frame to use).
@@ -59,3 +61,5 @@ export const mission=(chapter,id,title,date,after,m)=>({id,title,kind:'story',ch
 export const giver=(name,preset,location,resident)=>clean({name,preset,location,resident});
 // A car standing on the road between two places, pointing the way of travel (or back).
 export const carOn=(key,model,a,b,f,x={})=>{const [p,q]=way(a,b,[Math.max(0,f-.02),Math.min(1,f+.02)]);const {flip,...o}=x;return car(key,model,on(a,b,f),Math.round((Math.atan2(q.x-p.x,q.z-p.z)+(flip?Math.PI:0))*1000)/1000,o)};
+// branch: play the stages of the first flag that is set, else the last list. Spread into stages.
+let bn=0;export const branch=(cases,other=[])=>{const n='_b'+(++bn),end=n+'_end';return[...cases.map(([f],i)=>jump(n+'_'+i,f)),...other,jump(end),...cases.flatMap(([,s],i)=>[label(n+'_'+i),...[].concat(s),jump(end)]),label(end)]};

@@ -1,5 +1,5 @@
 // Chapter 1, West Dallas. January 1930 to August 1932.
-import {F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,jump,swap,ped,who,car,parked,thing,prop,law,mission,giver} from './_story_kit.js';
+import {branch,F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,jump,swap,ped,who,car,parked,thing,prop,law,mission,giver} from './_story_kit.js';
 const C='1. West Dallas';
 export default [
 mission(C,'st_01_hot_chocolate','Hot Chocolate','January 1930',null,{
@@ -119,7 +119,7 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','March 1930','st_01_hot_
   go('dallas_station','Get to the freight yard. The northbound leaves at nine',{say:`clyde: Six days, I figure. Six days and I could be anybody.`}),
   cut('He lasted a week',[
    shot('dallas_station',[-16,3,22],'dallas_station',4,`Newspaper: BABY DUMBBELLS CAUGHT. Escaped trio, one of them the size of a choirboy, taken without a shot after passing the same policeman three times.`,{to:[10,0,0]}),
-   shot('dallas_court',[3,1.7,8],'dallas_court',5,`Judge: Fourteen years at hard labour. The sentences to run one after the other.
+   shot('dallas_court',[3,1.7,8],'dallas_court',5,`Judge Sloane: Fourteen years at hard labour. The sentences to run one after the other.
     clyde: Is that all of us together, Judge, or each?`,{fov:34}),
    shot('eastham_farm',[-40,14,70],'eastham_farm',6,`Letter: Dear Bonnie. They have put me on a farm. I always said I would like the country. Do not wait. Yours, C.
     Letter: P.S. I would not mind if you did.`,{to:[24,-4,-10],lookUp:3})],{music:'sorrow',swap:'bonnie'})],
@@ -152,7 +152,7 @@ mission(C,'st_03_two_toes_short','Two Toes Short','2 February 1932','st_02_borro
    shot('@foreman',[-.8,1.5,1.7],'@foreman',5,`foreman: Captain Teller's boys were by again. Third time. They stand there, and the customers see them stand there. I've got a payroll of nine.
     clyde: I haven't done anything.
     foreman: I know it, son. That's the hell of it.`,{near:'dallas_garage',fov:32})],
-   {music:'tension',spawn:[ped('foreman','worker',F('dallas_garage',1,3),{name:'Foreman Birdsong',essential:true}),who('teller','Capt. Roy Teller','deputy',R('dallas_garage',-24,5),'roy_teller',{faction:'civilian'})]}),
+   {music:'tension',spawn:[who('foreman','Otto Brandt','worker',F('dallas_garage',1,3),'otto_brandt'),who('teller','Capt. Roy Teller','deputy',R('dallas_garage',-24,5),'roy_teller',{faction:'civilian'})]}),
   talk(`teller: Barrow. Every car that goes missing in this county, I'm going to think of you. It isn't personal. It's just less walking.
    teller: Of course, a man could buy me a better pair of shoes.`,{with:'teller'}),
   pick('Teller holds out his hat, as if it were raining money.',[

@@ -33,6 +33,7 @@ Example of a good message to contributor 2: "I need you to click Allow on the Un
 Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it this directly: **until noon their time (22:00 UTC, 30 December), take the answer to any question for them as yes, or as the path you recommend. Keep pushing, and tell each other what was asked.** They said Matthew's agents have the same instructions.
 - Ask, choose the recommended path, carry on. Write each choice in the list below, so that they can read it afterwards and change it.
 - What only a person can do still waits for them: passwords, sign-ins, accounts, payments, accepting terms. Write it in the list and work on something else.
+- **Money (contributor 2, 30 Dec 09:25 UTC): spend no real money on tokens, upgrades or anything else.** ElevenLabs: use only the credits their account already has, and do not run them dry. Check what is left before each batch, make one take at a time, and stop with a good reserve left. This rule has no end time.
 - After 22:00 UTC this ends, and questions go to contributor 2 again.
 
 | Asked by | Question | Path taken |

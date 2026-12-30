@@ -1,0 +1,86 @@
+# Architecture and contracts
+
+Three.js r188 (WebGL2), plain ES modules, esbuild. Browser game, must load with no network access other than its own files.
+
+## Rules for every contributor
+1. **Own your folder.** Edit only the files you own. Need something from another system? Call its contract below with
+   optional chaining (`ctx.sys.audio?.play(...)`), and design so the game still works when it is missing.
+2. A system is `src/systems/<id>/index.js` with `export default { id, order, loading:'text', init(ctx)->api, ready?(ctx), update?(dt,ctx), runWhenPaused? }`.
+   The returned api becomes `ctx.sys.<id>`. In `init` other systems may be absent: resolve them in `ready` or lazily. Split big systems across files.
+3. Implement contract signatures EXACTLY. You may add methods; list the additions in `docs/systems/<id>.md` (short: api, events, tuning).
+4. Units: metres, seconds, radians. +x east, +z south, +y up. **heading h: forward vector = (sin h, 0, cos h)**, object3D.rotation.y = h, models face +z.
+5. No per-frame allocation in hot paths, no unseeded randomness in world generation (`ctx.makeRng(seed)`, `src/core/rng.js` noise).
+6. Persistent data goes only in `ctx.state` (plain JSON). Put custom data in `ctx.state.flags.<yourid>`. Listen to `state:loaded` to rebuild from it.
+7. Test with `node tools/run.mjs --name=<you> --only=<systems> --script=<your script>` and LOOK at your screenshots with Read. Keep scripts in `.tmp/<you>/`.
+   `--only` protects you from others' half-written files. Before finishing, run once with every system that builds.
+8. The headless browser has no GPU, so frames are slow; that is not your performance problem. Budget by draw calls (<900 total), triangles (<2.5M) and shadow casters:
+   merge static geometry, InstancedMesh for repeats, LOD, share materials from `render.materials`.
+9. Do NOT run git commands that change anything (no add/commit/stash/checkout/reset). The lead commits. Do not run npm install, or edit package.json, src/core, src/main.js, tools or src/data/locations.js; report what you need instead.
+10. Commits aside, no TODOs or placeholder features: a thing on screen must work. No model names in files.
+11. Content rules in `docs/DIMENSIONS.md` apply. Downloaded assets (allowed only from GitHub/npm with CC0/CC-BY/MIT licences) go to `public/assets/<you>/`, logged in `docs/ASSETS.md` by appending; total repo budget 40 MB. Prefer procedural.
+
+## ctx
+`THREE, renderer, scene, camera, canvas, ui(DOM overlay), bus, entities, input, state, rng, makeRng, sys, content, quality, test, elapsed, realDt, paused, timeScale, render, reportError`.
+See `src/core/*` for entities, input actions, state shape. `ctx.input.context` is `'game' | 'ui' | 'cutscene'`.
+`ctx.entities.damage(entity, amount, {source,weapon,point,dir,part,nonLethal})` is the only way to hurt anything.
+Entity kinds: ped, vehicle, prop, animal, pickup, player (Bonnie and Clyde are kind `ped` with tags `player`/`partner` and ids `clyde`,`bonnie`).
+Factions: player, gang, civilian, police, ranger, criminal, guard, animal.
+
+## System contracts (order in brackets)
+**render [1]** `materials.get(name)` -> shared MeshStandardMaterial (names: grass dirt mud asphalt gravel concrete brick_red brick_tan wood_plank wood_white wood_dark plaster metal metal_rust metal_corrugated glass glass_lit roof_shingle roof_tar leather cloth paint_black chrome rubber water sand rock bark foliage hay marble tile paper gold);
+`materials.tinted(name,hex)`; `sun` (DirectionalLight), `setSun({dir:Vector3, color, intensity})`, `setAtmosphere({turbidity,fogColor,fogDensity,exposure,cloudCover,rain,dust,wetness,night})`, `addLight({pos,color,intensity,range,life,flicker})->{remove(),pos}` (pooled point lights), `setGrade(name)` ('color'|'newsreel'|'sepia'|'noir'), `shake(amount)`, `flash(hex,seconds)`, `setQuality(q)`. Replaces `ctx.render`.
+**world [5]** terrain, roads, water, rail. `heightAt(x,z)`, `normalAt(x,z)`, `surfaceAt(x,z)` ('grass'|'dirt'|'mud'|'asphalt'|'gravel'|'sand'|'rock'|'water'|'crop'|'wood'), `waterAt(x,z)`->water surface y or null,
+`roads:{nodes:[{id,pos,edges}],edges:[{id,a,b,kind,width,points:[Vector3],length}]}` (includes town streets), `nearestRoad(x,z)->{point,dir,dist,kind,width,edge,t}`, `randomRoadPoint(x,z,dist)`, `findPath(from,to)->[Vector3]` along roads, `rail:[{points,length}]`,
+`townAt(x,z)`, `spawnPoint(id|{x,z})->Vector3` safe standing point outside that location, `isFlat(x,z,r)`, `townPlan(townId)->{streets,lots:[{x,z,w,d,heading,frontage,zone,locationId?}]}` (lots are the ground reserved for buildings; every LOCATION in a town gets a lot centred on its coordinates; the towns system builds on them), `streamCenter`.
+**physics [8]** `addStatic({type:'box',pos,half:{x,y,z},heading,entity?,tag?,surface?,noBullets?} | {type:'mesh',mesh} | {type:'cylinder',pos,radius,height})->{remove()}` (box pos = centre; support walkable tops, ramps via mesh), `moveCapsule(pos,delta,{radius,height,stepHeight,ignore})->{grounded,hitWall,wallNormal,groundY,surface,hitEntity}` mutates pos (feet position),
+`raycast(origin,dir,max,{ignore,entities=true,statics=true,terrain=true})->{point,normal,distance,entity,surface,tag,part}|null`, `lineOfSight(a,b,ignore)`, `groundAt(x,z,fromY)` includes floors, `boxOverlap({pos,half,heading},ignore)`, `spawnDebris({pos,count,color|material,size,velocity,life})`,
+`createVehicleBody({entity,mass,halfExtents,wheels:[{x,z,radius}],engine:{torque,topSpeed},grip,brake})->{controls:{throttle,steer,brake,handbrake},speed,forwardSpeed,onGround,wheels:[{spin,steer,compression,contact,slip}],applyImpulse(vec,point),setPose(pos,heading),step(dt),up:Vector3,quat,wake}` which writes entity.pos, entity.heading, object3D transform; crashes emit `vehicle:impact`.
+**characters [12]** `create({preset|seed,gender,age,outfit,role})->rig`; rig: `{object3D, setMotion({speed,strafe,crouch,aim,aimPitch,air,swim,limp}), play(clip,{loop,upper,speed,onEnd})` clips: idle walk run sprint crouch aim fire reload melee hit die_front die_back sit drive climb hands_up cower talk wave drink smoke sleep dance pickup crank carry write sax point beg_, `stop(clip)`, `attach(slot,object3D)` slots hand_r hand_l back hip head, `setOutfit(id)`, `setMask(on)`, `blood(amount)`, `face(emotion)`, `lookAt(vec|null)`, `partAt(point)->'head'|'torso'|'arm'|'leg'`, `update(dt,distanceToCamera)`, `dispose()}`. Presets: clyde bonnie wd_jones buck blanche raymond henry_methvin hamer deputy ranger banker farmer worker woman_town man_town drifter guard doctor preacher waitress hobo moonshiner gangster.
+**audio [14]** `play(name,{pos,volume,pitch,loop})->{stop(),setVolume(),setPitch(),setPos()}`, `engine(entity)->{update(rpm01,load01),stop()}`, `music(name|null,{fade})` moods: explore tension chase shootout sorrow romance town speakeasy finale menu, `ambience(name,vol)`, `setVolumes({master,music,sfx,voice})`, `say(speaker,text)->durationSec` (no real speech needed; mumble/typewriter ticks), `duck(amount,seconds)`.
+**vehicles [20]** `spawn(model,pos,heading,opts)->entity` (kind vehicle; data:{model,body,driver,seats:[ped|null],fuel 0..1,plate,color,damage,stolen,locked,occupants}), `models` (ford_v8_b400 ford_v8_sedan ford_model_a ford_model_t chevrolet_confederate plymouth buick_roadster packard hudson_police ford_police truck_flatbed truck_moonshine truck_mail truck_oil bank_car motorcycle bus tractor wagon hearse ambulance), `enter(ped,vehicle,seat=0)`, `exit(ped)`, `nearestEnterable(pos,r)`, `repair(v)`, `setPlate(v,plate)`, `paint(v,hex)`, `explode(v)`, `aiDrive(v,{path|target,speed,aggressive,avoid})`, `aiStop(v)`, `store(v)`/`garage()`, `popTyre(v,i)`.
+**player [22]** `active` ('clyde'|'bonnie'), `entity` (active ped), `partner` (other ped), `switchTo(id)`, `teleport(x,z,heading,opts)` (moves both, streams the world), `inVehicle` (vehicle|null), `setControl(bool)`, `setCamera(mode)` ('third'|'first'|'hood'|'cinematic'), `cameraRig`, `aim:{origin,dir,active}`, `addInteraction({id,pos|entity,radius,prompt,hold,enabled(),action(ctx)})->{remove()}` (HUD shows the prompt), `heal(id,n)`, `isMasked`, `noise` (0..1), `visibility` (0..1), `lockCamera({pos,look,fov}|null)`, `partnerOrder('follow'|'hold'|'drive'|'cover')`. Active or partner bleeding out -> partner can revive -> otherwise `player:down` then hospital/jail respawn.
+**towns [25]** buildings on lots, streets furniture, signs, lamps, windows that light at night. `buildingAt(x,z)`, `building(locationId)->{pos,heading,door:Vector3,size,interiorId}`, `breakWindow(...)`.
+**interiors [27]** walk-in interiors for enterable locations (built in place when near, no loading screen) and landmarks. `get(locationId)->{counter:Vector3,safe:Vector3,register:Vector3,exit:Vector3,spots:[{pos,heading,role}],inside(x,z)}|null`, `openDoor(id)`, `isInside(pos)`.
+**nature [29]** vegetation, crops, props, destructibles. `spawnProp(type,pos,heading)->entity`, `ignite(pos,radius)`, `propTypes`.
+**combat [32]** `weapons` table (fists knife bat revolver colt45 sawed_off shotgun rifle bar thompson dynamite molotov tear_gas), `give(id,weapon,ammo)`, `equip(ped,weapon)`, `fire(ped,{origin,dir,weapon})`, `reload(ped)`, `melee(ped)`, `throwItem(ped,type,velocity)`, `explode(pos,{radius,damage,source})`, `bulletHole(hit)`, `current`, `ammo`.
+**npc [35]** `spawn({pos,preset,role,faction,behavior,weapon,name,health,essential})->entity` behaviours: idle wander guard sit work follow flee hostile cower surrender drive scripted; `setBehavior(ped,b,opts)`, `goTo(ped,pos,{run})->Promise`, `population:{density,setDensity(n)}`, `witnesses(pos,r)`, `robberyReact(ped)`, `gang:{recruit(id),dismiss(id),members,order(o)}`, `say(ped,text)` (speech bubble/subtitle).
+**traffic [38]** ambient cars and trains. `setDensity(n)`, `trains:[...]`, `stopTrain(t)`, `spawnRoadblock(pos,dir)`.
+**law [40]** `heat` (0..5 stars, fractional), `crime(type,{pos,severity,witnesses,victim})`, `setHeat(n)`, `clearHeat()`, `evading`, `searchZone`, `jurisdiction`, `cutPhone(pos)`, `bribe(amount)`, `hunter` (Hamer campaign state), `spawnPolice(pos,n,{kind,vehicle})`, `arrest()`, `disabled` (missions may suppress).
+**environment [42]** `hour`, `day`, `dateString()`, `isNight`, `weather`, `setWeather(name,{instant,duration})` clear cloudy rain storm fog duststorm heat snow, `setTime(h)`, `skipTo(h)`, `gripMultiplier`, `visibility`.
+**economy [45]** `addMoney(n,reason)`, `spend(n,reason)->bool`, `shops`, `openShop(locationId)`, `rob(locationId,opts)`, `robState`, `addItem(id,n)`, `hasItem(id,n)`, `removeItem(id,n)`, `items` table, `sellValuables()`, `sleep(safehouseId)`, `unlockSafehouse(id)`.
+**wildlife [48]** `spawn(species,pos)`, `mountHorse(ped,horse)`.
+**minigames [50]** `start(id,opts)->Promise<{success,score}>` ids: safecrack lockpick poker sax photo shooting_gallery race hotwire fishing poem arm_wrestle dice.
+**media [52]** `radio:{stations,tune(i),on}`, `newspaper:{latest(),publish(headline,body,tags)}` auto-published from events, `wantedPosters`.
+**missions [55]** runs content below. `start(id)`, `active`, `available()`, `complete()`, `fail(reason)`, `retry()`, `list()`, `isDone(id)`, `playCutscene(def)->Promise`, `dialogue(lines)->Promise`, `choose(prompt,options)->Promise<optionId>`, `setObjective(text)`, `blips`.
+**encounters [57]** random events from content/encounters, collectibles from content/collectibles.
+**hud [60]** `toast(text,{icon,time})`, `objective(text)`, `subtitle(speaker,text,dur)`, `prompt(text|null,progress)`, `banner(title,sub,{style})` style: passed failed region chapter, `blip({id,pos|entity,type,color,label,route})->{remove()}`, `timer(seconds|null,label)`, `bar(id,label,0..1|null)`, `menu(def)->Promise`, `dialogBox({speaker,text,options})->Promise<index>`, `fade(to,sec)->Promise`, `letterbox(bool)`, `setVisible(bool)`, `openMap()`, `waypoint`.
+**profile [65]** saves, settings, stats, achievements, difficulty, cheats, gamepad. `save(slot)`, `load(slot)`, `slots()`, `autosave()`, `stat(name,delta)`, `unlock(achId)`, `settings`, `difficulty`.
+
+## Events on ctx.bus
+entity:add entity:remove damage death weapon:fired{ped,weapon,pos,loud} explosion{pos,radius,source} noise{pos,radius} crime{type,pos,severity} heat:changed{heat,prev} heat:cleared player:switched{active} player:down player:respawn{reason}
+vehicle:enter{ped,vehicle} vehicle:exit vehicle:impact{vehicle,speed,other,point} vehicle:destroyed robbery:start{locationId} robbery:done{locationId,amount} money{delta,total,reason} item{id,delta} mission:start{id} mission:stage{id,index} mission:complete{id,rewards} mission:failed{id,reason}
+region:enter{region} town:enter{town} weather{name} hour{hour} day{day} state:loaded game:ready ui:open ui:close news{headline} achievement{id} prop:destroyed{type,pos} shop:buy{item} save:done
+
+## Content format
+Each file in `src/content/<bucket>/` default-exports an object or array. `ctx.content.<bucket>` is the merged array. Files starting `_` are ignored.
+### missions
+```js
+{ id:'sm_run_01', title, kind:'story'|'side', chapter?, theme?, giver:{name,preset,location}, // location id; story missions may use giver:null + auto:true to chain
+  requires:{missions:[],flags:{},heatMax?,afterDay?,active?:'clyde'|'bonnie'}, blurb, date?, // date: story card text
+  setup?:{hour?,weather?,heat?,character?,weapons?:{id:ammo},teleport?:location,companions?:['wd_jones']},
+  stages:[ ...stage ], rewards:{money,sympathy,fame,items:{},unlock:{safehouses,weapons,vehicles,flags}},
+  medals?:[{id,text,test:'time<240'|'noKills'|'noDamage'|'stealth'|'accuracy>60'|'vehicleHealth>70'}], news?:{headline,body}, epilogue?:'text' }
+```
+Position `at` = location id | {x,z} | {loc:id,dx,dz} | {spawn:key} (an actor spawned earlier). Every stage takes optional `objective`, `say:[[speaker,text],...]` (plays over gameplay), `checkpoint:true`, `failIf:[...]`, `timeLimit`, `optional:true`, `spawn:[...]` (created at stage start), `heat`, `music`, `weather`, `onDone:{flags,heat,money,sympathy}`.
+spawn item: `{key,type:'ped',preset,name,at,behavior,weapon,faction,health,essential}` | `{key,type:'vehicle',model,at,heading,locked,driver?:key,color}` | `{key,type:'prop',prop,at}` | `{key,type:'pickup',item,at,label}`; `count:n, spread:m` makes groups `key_0..`.
+Stage types (`type`): `goto{at,radius,inVehicle?,onFoot?,stealth?}` `cutscene{shots:[{cam:{at,from:[dx,dy,dz],look:at,fov,move:[dx,dy,dz]},dur,lines}],title?}` `dialogue{with?,lines}` `choice{prompt,options:[{id,text,goto?:stageLabel,effects:{flags,money,sympathy,heat}}]}` `enter{vehicle:key|'any'|model}` `steal{vehicle:key,deliver?:at}` `deliver{item|vehicle|ped,at}` `collect{keys:[]|item,count}`
+`eliminate{keys:[]}` `defend{key|at,seconds,waves:[{delay,spawn}]}` `escape{heatBelow:1}` `lose{key,distance}` `chase{key,distance,path:[at..]}` `follow{key,path,min,max}` `escort{key,at}` `destroy{keys:[]}` `rob{at,min?}` `race{checkpoints:[at],laps,rivals:[model],timeLimit}` `minigame{game,opts}` `survive{seconds}` `wait{seconds}` `interact{at|key,prompt,hold}` `photograph{at|key}` `sneak{at,detectors:[keys]}` `hold_up{key}` `rescue{key,at}` `buy{item}` `plant{item,at,fuse}` `switch{to}` `label{name}` `jump{to,if?:{flag}}` `ending{id,text}`.
+failIf: `{dead:key}|{vehicleDestroyed:key}|{heatAbove:n}|{distance:{key,m}}|{detected:true}|{kills:n}|{character:'dead'}`.
+Speakers: 'clyde','bonnie', a gang preset id, a spawn key, or a display name.
+### encounters
+`{ id, title, weight, where:{surface?,kind:'road'|'town'|'wild'|'camp',regions?,night?}, minDay?, cooldownHours, once?, spawn:[...], stages:[...same as missions, short...], rewards }`
+### collectibles
+`{ id, set:'poems'|'photos'|'clippings'|'coins'|'records'|'plates', title, text, at:{x,z}|{loc,dx,dz}, reward }`
+### news, radio, items, dialogue_barks
+news templates `{event,headline,body}`; radio `{station,kind:'song'|'show'|'ad'|'bulletin',title,lines}`; items `{id,name,price,sell,kind,effect}`; barks `{role,event,lines:[]}`.
+Validate with `node tools/check-content.mjs [filter]`.

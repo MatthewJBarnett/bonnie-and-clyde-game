@@ -1,0 +1,1 @@
+export default async ({step,shot,evalGame,teleport})=>{await step(60);await shot('start');console.log(await evalGame(()=>JSON.stringify(__game.perf)));for(const id of ['dallas_bank','joplin_bank']){await teleport(id);await step(60);await shot(id)}};

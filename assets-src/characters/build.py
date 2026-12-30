@@ -30,6 +30,10 @@ def _share(L, node, mat):
     for k, w in (('skin_head', 'head'), ('eye_', 'eye'), ('teeth', 'teeth'), ('gum', 'gum'), ('tongue', 'tongue'), ('lash', 'lash'), ('brow', 'brow')):
         if mat.startswith(k): return L[w]
     return L['other']
+BUDGET = (59500, 22000, 6500) # triangles for a whole person
+def _fit(L, lv, ready):
+    """shares for one person: hair may use a quarter of the budget, then everything shrinks together until it fits"""
+    s = {(k, m['name']): (_share(L, k, m['name']), len(x[2])) for k, pr in ready.items() for m, x in pr}; hair = sum(a * n for (k, _), (a, n) in s.items() if k == 'hair'); f = min(1, BUDGET[lv] * .25 / max(hair, 1)); s = {q: (a * f if q[0] == 'hair' else a, n) for q, (a, n) in s.items()}; fixed = sum(a * n for (k, m), (a, n) in s.items() if m.startswith('eye')); rest = sum(a * n for a, n in s.values()) - fixed; f = min(1, (BUDGET[lv] - fixed) / max(rest, 1)); return {q: a if q[1].startswith('eye') else a * f for q, (a, n) in s.items()}
 def _care(node, mat, P, eyes):
     """where a triangle matters most: round eyes and mouth, at the hands"""
     if not mat.startswith('skin_head'): return None
@@ -44,11 +48,11 @@ def write(i, size=1024, d=None):
         for q in qs: F, P = q['F'], q['P']; N = q.get('N'); N = vnormals(P, F if F.shape[1] == 4 else np.c_[F, F[:, 2]]) if N is None else N; pr.append((P, N, F, q.get('uv'), q['mat'], q['W'], q.get('morph', {})))
         ready[k] = [(x[4], lod.split(x[0], x[1], x[2], x[3], x[5], x[6])) for x in _merge(pr)]
     for lv, L in enumerate(LEVELS):
-        G = Glb(plain=lv > 0); sk = G.skeleton(rig.places(p)); tr = {}
+        G = Glb(plain=lv > 0); sk = G.skeleton(rig.places(p)); tr = {}; fit = _fit(L, lv, ready)
         for k, pr in ready.items():
             o = []
             for mat, m in pr:
-                s_ = _share(L, k, mat['name'])
+                s_ = fit[k, mat['name']]
                 if s_ <= 0 or (lv == 2 and mat['name'].startswith('eye_wet')): continue
                 m = lod.thin(m, s_, min(1.9, (1 / s_) ** .55)) if k == 'hair' or mat['name'].startswith(('lash', 'brow')) else lod.lighter(m, s_, _care(k, mat['name'], m[0], eyes), rim if mat['name'].startswith('skin') else None)
                 if len(m[2]): o.append((m[0], m[1], m[2], m[3], mat, m[4], m[5]))

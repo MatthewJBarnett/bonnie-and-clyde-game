@@ -24,6 +24,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerState.h"
+#include "Interfaces/BCVehiclesInterface.h"
 #include "NavigationInvokerComponent.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
@@ -625,7 +626,9 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 	bool bLoop = true;
 	if (Ride.Vehicle)
 	{
-		Base = Ride.Seat == 0 && FindClip(TEXT("drive")) ? TEXT("drive") : FindClip(TEXT("sit_car")) ? TEXT("sit_car") : TEXT("sit");
+		const IBCVehicleInterface* Car = Ride.Seat == 0 ? Cast<IBCVehicleInterface>(Ride.Vehicle.Get()) : nullptr;
+		Base = Car && Car->HasHighSeat() && FindClip(TEXT("drive_high")) ? TEXT("drive_high")
+			: Ride.Seat == 0 && FindClip(TEXT("drive")) ? TEXT("drive") : FindClip(TEXT("sit_car")) ? TEXT("sit_car") : TEXT("sit");
 	}
 	else if (Condition == EBCCondition::Dead || Condition == EBCCondition::KnockedOut)
 	{

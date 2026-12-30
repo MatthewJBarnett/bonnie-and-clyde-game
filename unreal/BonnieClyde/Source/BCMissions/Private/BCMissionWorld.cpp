@@ -891,7 +891,7 @@ void BCMissionWorld::ChangePlace(const UWorld* World, FName Place, const TMap<FN
 bool BCMissionWorld::IsWeapon(FName Id)
 {
 	static const TSet<FName> Weapons = {
-		TEXT("fists"), TEXT("knife"), TEXT("bat"), TEXT("revolver"), TEXT("colt45"), TEXT("sawed_off"), TEXT("shotgun"), TEXT("rifle"), TEXT("bar"), TEXT("thompson"),
+		TEXT("fists"), TEXT("knife"), TEXT("bat"), TEXT("revolver"), TEXT("colt45"), TEXT("sawed_off"), TEXT("shotgun"), TEXT("rifle"), TEXT("lever_rifle"), TEXT("bar"), TEXT("thompson"),
 		TEXT("dynamite"), TEXT("molotov"), TEXT("tear_gas") };
 	return Weapons.Contains(Id);
 }

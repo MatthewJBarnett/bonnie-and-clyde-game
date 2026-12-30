@@ -78,7 +78,7 @@ class Heights:
         self.width, self.height, size, delta, raw, packed = struct.unpack('<6i', data[4:28])
         if data[:4] != b'BCZ1' or size != 2 or self.width != GRID:
             raise RuntimeError('height.bcz is not what it was')
-        self.bytes, self.delta, self.rows = zlib.decompress(data[28:28 + packed]), delta == 1, {}
+        self.bytes, self.delta, self.rows, self.road = zlib.decompress(data[28:28 + packed]), delta == 1, {}, {}
 
     def row(self, y):
         if y not in self.rows:
@@ -90,8 +90,36 @@ class Heights:
         return self.rows[y]
 
     def at(self, ix, iy):
-        """Centimetres, at a point of the map's own one metre grid."""
-        return self.row(min(max(iy, 0), self.height - 1))[min(max(ix, 0), self.width - 1)] * 100.0 / 256.0
+        """Centimetres, at a point of the map's own one metre grid: the road where there is one, else the land."""
+        road = self.road.get((ix, iy))
+        return road if road is not None else self.row(min(max(iy, 0), self.height - 1))[min(max(ix, 0), self.width - 1)] * 100.0 / 256.0
+
+    def pave(self, plan):
+        """The land lies 16 to 20 cm under the roads of network.json, to make room for the road meshes of BCRoadBuilder. A slice has none, so its ground itself rises to the road:
+        the height of the network in the middle, seven centimetres less at the edges. Lanes, traffic and the law reckon with that height."""
+        found = {}
+        for e in plan.roads.edges:
+            half = e['half']
+            for a, b in zip(e['pts'], e['pts'][1:]):
+                low = [math.ceil((min(a[k], b[k]) - half - ORIGIN) / 100) for k in (0, 1)]
+                high = [int((max(a[k], b[k]) + half - ORIGIN) / 100) for k in (0, 1)]
+                if high[0] < plan.x0 or low[0] > plan.x1 or high[1] < plan.y0 or low[1] > plan.y1:
+                    continue
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                size = dx * dx + dy * dy
+                if size < 1:
+                    continue
+                for ix in range(low[0], high[0] + 1):
+                    for iy in range(low[1], high[1] + 1):
+                        x, y = ORIGIN + ix * 100 - a[0], ORIGIN + iy * 100 - a[1]
+                        t = min(max((x * dx + y * dy) / size, 0), 1)
+                        away = math.hypot(x - t * dx, y - t * dy)
+                        if away <= half:
+                            z = a[2] + (b[2] - a[2]) * t - 7.0 * (away / half) ** 2
+                            if z > found.get((ix, iy), -1e9):
+                                found[ix, iy] = z
+        # Bridges stay in the air: they get a deck.
+        self.road = {key: z for key, z in found.items() if abs(z - self.at(*key)) < 50}
 
     def near(self, x, y):
         u, v = min(max((x - ORIGIN) / 100, 0), GRID - 1.001), min(max((y - ORIGIN) / 100, 0), GRID - 1.001)
@@ -255,6 +283,45 @@ def paint(plan, step=STEP):
     return out
 
 
+FAR = (0.0, 1000.0)     # texture coordinates of ground that no road is near
+
+
+def beside(plan, step=STEP):
+    """Where a corner of the ground lies on its road, in metres: (across from the middle, half the width of the road). The Road part of M_BC_Layered draws ruts, loose stones
+    and washed-out edges from it. Where roads cross nobody drives in lines: FAR."""
+    out = {}
+    for e in plan.roads.edges:
+        half = e['half']
+        reach = half + e.get('walk', 0) + 300
+        for a, b in zip(e['pts'], e['pts'][1:]):
+            low = [int((min(a[k], b[k]) - reach - ORIGIN) / 100) // step * step for k in (0, 1)]
+            high = [int((max(a[k], b[k]) + reach - ORIGIN) / 100) + step for k in (0, 1)]
+            if high[0] < plan.x0 or low[0] > plan.x1 + step or high[1] < plan.y0 or low[1] > plan.y1 + step:
+                continue
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            size = math.hypot(dx, dy)
+            if size < 1:
+                continue
+            dx, dy = dx / size, dy / size
+            # The same side counts as left whichever way the road was drawn, or the ruts would change sides from one piece to the next.
+            turn = 1 if dx > 1e-6 or abs(dx) <= 1e-6 and dy > 0 else -1
+            for ix in range(low[0], high[0] + 1, step):
+                for iy in range(low[1], high[1] + 1, step):
+                    x, y = ORIGIN + ix * 100 - a[0], ORIGIN + iy * 100 - a[1]
+                    t = min(max(x * dx + y * dy, 0), size)
+                    away = math.hypot(x - t * dx, y - t * dy)
+                    if away > reach:
+                        continue
+                    side = (y * dx - x * dy) * turn
+                    row = (away - half, math.copysign(away, side) / 100, half / 100, dx * turn, dy * turn)
+                    have = out.get((ix, iy))
+                    if have and row[0] < 100 and have[0] < 100 and abs(have[3] * row[4] - have[4] * row[3]) > .5:
+                        out[ix, iy] = (min(have[0], row[0]), *FAR, row[3], row[4])
+                    elif not have or row[0] < have[0] and have[2] != FAR[1]:
+                        out[ix, iy] = row
+    return {key: row[1:3] for key, row in out.items()}
+
+
 class Sheet:
     """Triangles by material, written as a GLB. Unreal X north, Y east, Z up in centimetres is glTF Z, -X, Y in metres."""
 
@@ -262,10 +329,11 @@ class Sheet:
         self.at, self.slots = (x, y, z), {}
 
     def slot(self, name):
-        return self.slots.setdefault(name, (array.array('f'), array.array('f'), array.array('I')))
+        return self.slots.setdefault(name, (array.array('f'), array.array('f'), array.array('I'), array.array('f')))
 
-    def vertex(self, name, x, y, z, normal):
-        points, normals, _ = self.slot(name)
+    def vertex(self, name, x, y, z, normal, uv=FAR):
+        points, normals, _, places = self.slot(name)
+        places.extend(uv)
         points.extend((-(y - self.at[1]) / 100, (z - self.at[2]) / 100, (x - self.at[0]) / 100))
         normals.extend((-normal[1], normal[2], normal[0]))
         return len(points) // 3 - 1
@@ -280,9 +348,9 @@ class Sheet:
             return len(accessors) - 1
         names = sorted(self.slots)
         for n, name in enumerate(names):
-            points, normals, index = self.slots[name]
+            points, normals, index, places = self.slots[name]
             low, high = [min(points[k::3]) for k in range(3)], [max(points[k::3]) for k in range(3)]
-            primitives.append(dict(attributes=dict(POSITION=add(points, 34962, 5126, 'VEC3', len(points) // 3, min=low, max=high), NORMAL=add(normals, 34962, 5126, 'VEC3', len(normals) // 3)),
+            primitives.append(dict(attributes=dict(POSITION=add(points, 34962, 5126, 'VEC3', len(points) // 3, min=low, max=high), NORMAL=add(normals, 34962, 5126, 'VEC3', len(normals) // 3), TEXCOORD_0=add(places, 34962, 5126, 'VEC2', len(places) // 2)),
                                    indices=add(index, 34963, 5125, 'SCALAR', len(index)), material=n))
         doc = dict(asset=dict(version='2.0', generator='bc/slice.py'), scene=0, scenes=[dict(nodes=[0])], nodes=[dict(name='body', mesh=0)], meshes=[dict(name='body', primitives=primitives)],
                    materials=[dict(name=name) for name in names], buffers=[dict(byteLength=len(blob))], bufferViews=views, accessors=accessors)
@@ -292,25 +360,27 @@ class Sheet:
             f.write(struct.pack('<4sII', b'glTF', 2, 12 + 8 + len(text) + 8 + len(blob)) + struct.pack('<I4s', len(text), b'JSON') + text + struct.pack('<I4s', len(blob), b'BIN\0') + blob)
 
 
-def ground(heights, painted, tx, ty, step=STEP):
+def ground(heights, painted, tx, ty, step=STEP, lines=None):
     """One tile. Vertices are shared inside a material and repeated between two."""
     x, y = ORIGIN + (tx + TILE / 2) * 100, ORIGIN + (ty + TILE / 2) * 100
     sheet, known = Sheet(x, y, round(heights.near(x, y))), {}
 
+    lines, at = lines or {}, heights.at
+
     def height(ix, iy):
         # On the seam to a coarser neighbour the points in between lie on its edge, or there would be cracks.
         if step < STEP and ix in (tx, tx + TILE) and iy % STEP:
-            return (heights.at(ix, iy - 1) + heights.at(ix, iy + 1)) / 2
+            return (at(ix, iy - 1) + at(ix, iy + 1)) / 2
         if step < STEP and iy in (ty, ty + TILE) and ix % STEP:
-            return (heights.at(ix - 1, iy) + heights.at(ix + 1, iy)) / 2
-        return heights.at(ix, iy)
+            return (at(ix - 1, iy) + at(ix + 1, iy)) / 2
+        return at(ix, iy)
 
     def corner(name, ix, iy):
         key = name, ix, iy
         if key not in known:
-            gx, gy = heights.at(ix - 1, iy) - heights.at(ix + 1, iy), heights.at(ix, iy - 1) - heights.at(ix, iy + 1)
+            gx, gy = at(ix - 1, iy) - at(ix + 1, iy), at(ix, iy - 1) - at(ix, iy + 1)
             size = math.sqrt(gx * gx + gy * gy + 40000.0)
-            known[key] = sheet.vertex(name, ORIGIN + ix * 100, ORIGIN + iy * 100, height(ix, iy), (gx / size, gy / size, 200.0 / size))
+            known[key] = sheet.vertex(name, ORIGIN + ix * 100, ORIGIN + iy * 100, height(ix, iy), (gx / size, gy / size, 200.0 / size), lines.get((ix, iy), FAR))
         return known[key]
     for ix in range(tx, tx + TILE, step):
         for iy in range(ty, ty + TILE, step):
@@ -441,11 +511,16 @@ def terrace(heights, painted, tx, ty, spawn, slots):
 def lay_ground(plan, heights, spawn, slots):
     """Sheets, and boxes for every sheet that fails. After three failures in a row the importer is not asked again."""
     painted, closely, sheets, terraces, failures = {}, None, 0, 0, 0
+    lines, finely = {}, {}
     try:
         os.makedirs(WORK, exist_ok=True)
         painted, closely = paint(plan), paint(plan, 1)
     except Exception as e:
         warn(f'streets are not marked on the ground: {e}')
+    try:
+        lines, finely = beside(plan), beside(plan, 1)
+    except Exception as e:
+        warn(f'roads have no ruts: {e}')
     with unreal.ScopedSlowTask(len(plan.tiles), 'Laying the ground of the slice') as task:
         task.make_dialog(True)
         for tx, ty in plan.tiles:
@@ -456,7 +531,7 @@ def lay_ground(plan, heights, spawn, slots):
             if failures < 3:
                 try:
                     fine = closely is not None and (tx, ty) in plan.fine
-                    sheet = ground(heights, closely if fine else painted, tx, ty, 1 if fine else STEP)
+                    sheet = ground(heights, closely if fine else painted, tx, ty, 1 if fine else STEP, finely if fine else lines)
                     put(spawn, name, sheet, import_sheet(name, sheet, slots, plan.folder))
                     sheets, failures = sheets + 1, 0
                     if sheets % 40 == 0:
@@ -575,6 +650,8 @@ def build_stage(stage):
 
     plan = Plan(stage)
     heights = attempt('height map', Heights) or Rough(read('World', 'network.json'))
+    if isinstance(heights, Heights):
+        attempt('height of the roads', lambda: heights.pave(plan))
     for text in attempt('check', lambda: check(plan, heights), []):
         warn(text)
 
@@ -622,6 +699,7 @@ if __name__ == '__main__' and not unreal:
     for name_ in STAGES:
         p = Plan(name_)
         print(f'{name_}: {len(p.tiles)} tiles, {len(p.fine)} of them fine, {len(p.cellars)} cellars, {len(p.lots)} lots, start {[round(v) for v in p.start]}, roads: ' + ', '.join(sorted({e["name"] for e in p.ways})))
+        h.pave(p)
         for q in check(p, h):
             print('PROBLEM', q)
             bad += 1
@@ -629,7 +707,7 @@ if __name__ == '__main__' and not unreal:
             os.makedirs(WORK, exist_ok=True)
             cells = paint(p)
             tile = min(p.tiles, key=lambda t: flat((ORIGIN + (t[0] + 64) * 100, ORIGIN + (t[1] + 64) * 100), p.places[p.centre]))
-            ground(h, cells, *tile).write(os.path.join(WORK, name_ + '.glb'))
+            ground(h, cells, *tile, lines=beside(p)).write(os.path.join(WORK, name_ + '.glb'))
             for name2, sheet_ in decks(p, h):
                 sheet_.write(os.path.join(WORK, name2 + '.glb'))
                 print('  bridge', name2)

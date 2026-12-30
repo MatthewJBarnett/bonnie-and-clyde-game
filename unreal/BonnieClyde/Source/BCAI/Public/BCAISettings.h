@@ -65,11 +65,16 @@ struct FBCTrafficModel
 	/** Used in parts when there is no merged body. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TSoftObjectPtr<UBCModelAsset> Parts;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TSoftObjectPtr<UStaticMesh> Wheel;
+	/** Lighter ones for 80, 160 and 300 m, from <car>_far1 to _far3. Empty: the near one everywhere. Loaded with this asset, so that nothing hitches. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TArray<TObjectPtr<UStaticMesh>> FarBodies;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TArray<TObjectPtr<UStaticMesh>> FarWheels;
 	/** Wheel centres from the vehicle's origin on the ground: front left, front right, rear left, rear right. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TArray<FVector> Wheels;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") float WheelRadius = 36.f;
 	/** Half the length, width and height in cm. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") FVector HalfSize = FVector(200, 80, 85);
+	/** Middle of the underside of that box, from the vehicle's origin. Traffic steers and measures by the middle; a bus has its origin far in front of it. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") FVector Base = FVector::ZeroVector;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") FVector DriverSeat = FVector(-20, -38, 62);
 	/** Factory colours. The real vehicle gets the same one. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Traffic") TArray<FColor> Paints;
@@ -103,6 +108,8 @@ class BCAI_API UBCAISettings : public UDeveloperSettings
 public:
 	virtual FName GetCategoryName() const override { return TEXT("Game"); }
 	static const UBCAISettings& Get() { return *GetDefault<UBCAISettings>(); }
+	/** 1, or less while this computer is too slow: part of the usual traffic and passers-by. bc.AI.Share, set by BCFrameKeeper. */
+	static float GetShare();
 
 	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UBCPopulationAsset> Population = TSoftObjectPtr<UBCPopulationAsset>(FSoftObjectPath(TEXT("/Game/Generated/AI/DA_Population.DA_Population")));
 	/** Folder of the trees ST_Civilian, ST_Clerk, ST_Guard, ST_Police, ST_Gunman and ST_Companion. Without them the same rules run in code. */
@@ -112,7 +119,7 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UStaticMesh> StandInCar = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Cube.Cube")));
 
 	/** People per kilometre of pavement who live there; the hour decides how many are out. */
-	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float CityPeoplePerKm = 150.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float CityPeoplePerKm = 120.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float TownPeoplePerKm = 60.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float CountryPeoplePerKm = 1.5f;
 	UPROPERTY(Config, EditAnywhere, Category = "Crowd") int32 MaxPeople = 4200;
@@ -120,23 +127,26 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float PromoteRadius = 1700.f;
 	/** And go back to the crowd beyond this one. */
 	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float DemoteRadius = 2600.f;
-	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float DrawDistance = 28000.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float DrawDistance = 22000.f;
 	/** Full characters from the crowd: around one player, and in the whole world. */
 	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 PromotedPerPlayer = 14;
 	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 PromotedTotal = 66;
 	/** Characters of every kind the server will run before it refuses optional ones. */
 	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 CharactersTotal = 110;
+	/** The same limit for one player alone, who needs fewer in one place; every friend adds the second number. */
+	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 CharactersAlone = 64;
+	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 CharactersPerFriend = 14;
 	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 SightTracesPerFrame = 48;
 	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 CoverSearchesPerFrame = 2;
 	/** Longest time the whole AI module may use for planning in a server frame. */
 	UPROPERTY(Config, EditAnywhere, Category = "Budget") float PlanMilliseconds = 1.0f;
 
-	UPROPERTY(Config, EditAnywhere, Category = "Traffic") int32 CarsPerPlayer = 30;
+	UPROPERTY(Config, EditAnywhere, Category = "Traffic") int32 CarsPerPlayer = 24;
 	UPROPERTY(Config, EditAnywhere, Category = "Traffic") int32 CarsTotal = 130;
 	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float CarSpawnMin = 14000.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float CarSpawnMax = 32000.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float CarForget = 42000.f;
-	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float ParkedDrawDistance = 16000.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float ParkedDrawDistance = 13000.f;
 	/** Metres of kerb per parked car in the city; towns use twice this. */
 	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float ParkedSpacing = 26.f;
 	/** Chance of trouble per car and minute of driving. */

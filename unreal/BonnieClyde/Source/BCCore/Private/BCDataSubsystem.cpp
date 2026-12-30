@@ -1,6 +1,7 @@
 #include "BCDataSubsystem.h"
 
 #include "BCLog.h"
+#include "BCTestMap.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/GameInstance.h"
@@ -74,10 +75,11 @@ const FBCLocation* UBCDataSubsystem::FindNearestLocation(const FVector& Position
 {
 	const FBCLocation* Best = nullptr;
 	double BestDistance = TNumericLimits<double>::Max();
+	const UWorld* World = GetGameInstance() ? GetGameInstance()->GetWorld() : nullptr;
 	for (const TPair<FName, FBCLocation>& Pair : Locations)
 	{
 		const double Distance = FVector::DistSquared2D(Pair.Value.Position, Position);
-		if (Distance < BestDistance && (Type.IsNone() || Pair.Value.Type == Type))
+		if (Distance < BestDistance && (Type.IsNone() || Pair.Value.Type == Type) && BCTestMap::IsPlaceHere(World, Pair.Key))
 		{
 			Best = &Pair.Value;
 			BestDistance = Distance;

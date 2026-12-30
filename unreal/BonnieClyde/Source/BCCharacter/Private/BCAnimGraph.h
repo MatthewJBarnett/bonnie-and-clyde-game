@@ -49,6 +49,7 @@ struct FBCAnimFrame
 	EBCPoseMode Mode = EBCPoseMode::Ground;
 	EBCHoldStance Stance = EBCHoldStance::None;
 	EBCSeatPose SeatPose = EBCSeatPose::Passenger;
+	bool bHighSeat = false;
 	EBCTraverse Traverse = EBCTraverse::None;
 	float TraverseAlpha = 0.f;
 

@@ -18,6 +18,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/PlatformTime.h"
 #include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 
@@ -271,7 +272,7 @@ void UBCTrafficSubsystem::Populate(const TArray<FBCAIPlayer>& Players)
 		}
 		Areas += bApart ? 1 : 0;
 	}
-	const int32 Share = FMath::Min(Settings.CarsPerPlayer, Settings.CarsTotal / FMath::Max(1, Areas));
+	const float Share = FMath::Min(Settings.CarsPerPlayer, Settings.CarsTotal / FMath::Max(1, Areas)) * UBCAISettings::GetShare();
 
 	int32 Fresh = 0;
 	const int32 MaxFresh = bFirstFill ? 200 : 4;
@@ -423,13 +424,39 @@ void UBCTrafficSubsystem::GatherObstacles()
 	{
 		TArray<APawn*> Vehicles;
 		Service->GetVehicles(Vehicles);
+		TMap<TWeakObjectPtr<const APawn>, FStanding> Still;
 		for (const APawn* Vehicle : Vehicles)
 		{
-			if (IsValid(Vehicle))
+			if (!IsValid(Vehicle))
 			{
-				Obstacles.Add({Vehicle->GetActorLocation(), Vehicle->GetVelocity(), 175.f, Vehicle});
+				continue;
 			}
+			// As long and as wide as it is: a bus, a truck across the road, a car with two wheels on the kerb.
+			const IBCAIVehicle* Shape = Cast<IBCAIVehicle>(Vehicle);
+			const FBox Print = Shape ? Shape->GetFootprint() : FBox(FVector(-200.0, -82.0, 0.0), FVector(200.0, 82.0, 170.0));
+			const FVector Half = Print.GetExtent();
+			const FTransform Pose = Vehicle->GetActorTransform();
+			FVector Place = Pose.TransformPosition(Print.GetCenter());
+			Place.Z = Pose.GetLocation().Z;
+			const FVector Velocity = Vehicle->GetVelocity();
+			if (Velocity.SizeSquared() < 2500.0)
+			{
+				const FStanding* Known = Standing.Find(Vehicle);
+				FStanding Seen = Known ? *Known : FStanding{Place, false};
+				if (!Known || FVector::DistSquared(Known->At, Place) > FMath::Square(100.0))
+				{
+					float Along = 0.f;
+					Seen = {Place, GetGraph()->FindNearestLane(Place, 600.f + static_cast<float>(Half.X), Along) != INDEX_NONE};
+				}
+				Still.Add(Vehicle, Seen);
+				if (!Seen.bNearRoad)
+				{
+					continue;
+				}
+			}
+			Obstacles.Add({Place, Velocity, static_cast<float>(Half.Y), Vehicle, Pose.GetUnitAxis(EAxis::X) * FMath::Max(Half.X - Half.Y, 0.0)});
 		}
+		Standing = MoveTemp(Still);
 		TArray<AActor*> Trains;
 		Service->GetTrains(Trains);
 		for (AActor* Train : Trains)
@@ -464,7 +491,11 @@ void UBCTrafficSubsystem::GatherObstacles()
 		PoseOnLane(Car.Lane, Car.NextLane, Car.Distance, Car.Lateral, Car.HalfLength, Pose);
 		const FVector Forward = Pose.GetUnitAxis(EAxis::X);
 		const float Reach = 700.f + Car.HalfLength + FMath::Square(Car.Speed) / (2.f * Braking);
-		Car.ObstacleGap = FindGap(Pose.GetLocation(), Forward, Car.HalfLength, Reach, nullptr);
+		const FVector Side = FVector(-Forward.Y, Forward.X, 0.0).GetSafeNormal();
+		const FVector Middle = Pose.GetLocation() - Side * Car.Lateral;
+		PlanPass(Car, Middle, Forward, Reach);
+		// Whoever goes round something looks along the way it will take.
+		Car.ObstacleGap = FindGap(Car.Pass < 0.f ? Middle + Side * Car.Pass : Pose.GetLocation(), Forward, Car.HalfLength, Reach, nullptr);
 		TArray<int32> Near;
 		Crowd->FindNear(Pose.GetLocation() + Forward * (Reach * 0.5), Reach * 0.5f, Near);
 		const FVector Right(-Forward.Y, Forward.X, 0.0);
@@ -485,7 +516,7 @@ void UBCTrafficSubsystem::GatherObstacles()
 	}
 }
 
-float UBCTrafficSubsystem::FindGap(const FVector& Position, const FVector& Direction, float HalfLength, float Reach, const AActor* Self) const
+float UBCTrafficSubsystem::FindGap(const FVector& Position, const FVector& Direction, float HalfLength, float Reach, const AActor* Self, const FObstacle** OutBlocker) const
 {
 	float Gap = 1.0e6f;
 	const FVector Forward = Direction.GetSafeNormal2D();
@@ -497,23 +528,126 @@ float UBCTrafficSubsystem::FindGap(const FVector& Position, const FVector& Direc
 			continue;
 		}
 		const FVector Here = Obstacle.Position - Position;
-		if (Here.SizeSquared2D() > FMath::Square(Reach + Obstacle.Radius + 500.0) || FMath::Abs(Here.Z) > 350.0)
+		if (Here.SizeSquared2D() > FMath::Square(Reach + Obstacle.Radius + 900.0) || FMath::Abs(Here.Z) > 350.0)
 		{
 			continue;
 		}
+		const double Long = Obstacle.Radius + FMath::Abs(FVector::DotProduct(Obstacle.Axis, Forward));
+		const double Wide = Obstacle.Radius + FMath::Abs(FVector::DotProduct(Obstacle.Axis, Right));
 		// Where it will be in a moment counts as well as where it is.
 		for (const double Ahead : {0.0, 0.8})
 		{
 			const FVector To = Here + Obstacle.Velocity * Ahead;
 			const double Along = FVector::DotProduct(To, Forward);
 			const double Across = FMath::Abs(FVector::DotProduct(To, Right));
-			if (Along > 0.0 && Across < 95.0 + Obstacle.Radius)
+			const float Space = static_cast<float>(Along - Long) - HalfLength - 40.f;
+			if (Along > 0.0 && Across < 95.0 + Wide && Space < Gap)
 			{
-				Gap = FMath::Min(Gap, static_cast<float>(Along) - HalfLength - Obstacle.Radius - 40.f);
+				Gap = Space;
+				if (OutBlocker)
+				{
+					*OutBlocker = &Obstacle;
+				}
 			}
 		}
 	}
 	return Gap;
+}
+
+float UBCTrafficSubsystem::PatienceWith(const FObstacle& Thing, const FVector& Forward) const
+{
+	const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(Thing.Actor);
+	if (!Vehicle || Thing.Velocity.SizeSquared2D() > FMath::Square(60.0))
+	{
+		return -1.f;
+	}
+	if (FMath::Abs(FVector::DotProduct(Thing.Axis, Forward)) < Thing.Axis.Size2D() * 0.75)
+	{
+		// Across the road: that looks like an accident or the police. Nobody hurries past.
+		return 25.f;
+	}
+	const APawn* AtWheel = Vehicle->GetOccupant(0);
+	return !AtWheel ? 0.f : AtWheel->IsPlayerControlled() ? 5.f : 12.f;
+}
+
+bool UBCTrafficSubsystem::IsWayFree(const FVector& Position, const FVector& Forward, float Near, float Far, const FCar* Me, const AActor* Self) const
+{
+	const FVector Right = FVector(-Forward.Y, Forward.X, 0.0).GetSafeNormal();
+	const auto Blocks = [&](const FVector& Place, double Long, double Wide, bool bMoves)
+	{
+		const FVector To = Place - Position;
+		const double Along = FVector::DotProduct(To, Forward);
+		return FMath::Abs(To.Z) < 350.0 && Along + Long > -300.0 && Along - Long < (bMoves ? Far : Near) && FMath::Abs(FVector::DotProduct(To, Right)) < 95.0 + Wide;
+	};
+	for (const FObstacle& Thing : Obstacles)
+	{
+		const double Long = Thing.Radius + FMath::Abs(FVector::DotProduct(Thing.Axis, Forward));
+		const double Wide = Thing.Radius + FMath::Abs(FVector::DotProduct(Thing.Axis, Right));
+		if ((!Self || Thing.Actor != Self) && Blocks(Thing.Position, Long, Wide, Thing.Velocity.SizeSquared2D() > 2500.0))
+		{
+			return false;
+		}
+	}
+	const TArray<FBCLane>& Lanes = GetGraph()->GetLanes();
+	for (const FCar& Other : Cars)
+	{
+		FVector Place;
+		FVector Direction;
+		Lanes[Other.Lane].Path.Sample(Other.Distance, Place, Direction);
+		if (&Other != Me && Blocks(Place + FVector(-Direction.Y, Direction.X, 0.0) * Other.Lateral, Other.HalfLength, 90.0, Other.Speed > 50.f))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+void UBCTrafficSubsystem::PlanPass(FCar& Car, const FVector& Middle, const FVector& Forward, float Reach) const
+{
+	const bool bOut = Car.Pass < 0.f;
+	const float Before = Car.Pass;
+	Car.Pass = 0.f;
+	if (Car.Mode != EMode::Drive)
+	{
+		return;
+	}
+	// Once out, look from behind the tail, so that nobody turns back in while still beside the thing.
+	const float Back = bOut ? Car.HalfLength + 250.f : 0.f;
+	const FObstacle* Thing = nullptr;
+	const float Space = FindGap(Middle - Forward * Back, Forward, bOut ? 0.f : Car.HalfLength, Reach + Back, nullptr, &Thing);
+	if (!Thing)
+	{
+		return;
+	}
+	const bool bBeside = bOut && Space < Back + Car.HalfLength + 100.f;
+	const float Patience = PatienceWith(*Thing, Forward);
+	const FBCLane& Road = GetGraph()->GetLanes()[Car.Lane];
+	const FVector Right = FVector(-Forward.Y, Forward.X, 0.0).GetSafeNormal();
+	const double Wide = Thing->Radius + FMath::Abs(FVector::DotProduct(Thing->Axis, Right));
+	const double Long = Thing->Radius + FMath::Abs(FVector::DotProduct(Thing->Axis, Forward));
+	const float Shift = static_cast<float>(FVector::DotProduct(Thing->Position - Middle, Right) - Wide) - 120.f;
+	// No further than the other lane.
+	const bool bRoom = Shift < 0.f && Shift > -FMath::Min(Road.Width * 1.07f + 60.f, 480.f);
+	if (Patience < 0.f || !bRoom || (!bOut && Car.StoppedFor < Patience))
+	{
+		Car.Pass = bBeside ? Before : 0.f;
+		return;
+	}
+	if (!bBeside)
+	{
+		const float Need = FMath::Max(Space - Back, 0.f) + static_cast<float>(Long) * 2.f + Car.HalfLength * 2.f + 300.f;
+		// Not into a junction, unless an empty car stands there and will not move.
+		const bool bJunction = Road.bTurn || Road.Path.Length - Car.Distance < Need;
+		if ((bJunction && !(Patience <= 0.f && (bOut || Car.StoppedFor > 6.f))) || !IsWayFree(Middle + Right * Shift, Forward, Need + Car.HalfLength, Need + 5000.f, &Car, nullptr))
+		{
+			return;
+		}
+	}
+	// A second car behind the first: stay out far enough for both.
+	Car.Pass = bBeside ? FMath::Min(Shift, Before) : Shift;
+	const float Left = FMath::Max(Car.Lateral - Car.Pass, 1.f);
+	const float Room = bOut ? Space - Back - Car.HalfLength : Space;
+	Car.PassSpeed = FMath::Clamp(Room * 60.f / Left, 50.f, 700.f);
 }
 
 void UBCTrafficSubsystem::Frighten(const FVector& Position, float Radius)
@@ -661,13 +795,22 @@ void UBCTrafficSubsystem::Drive(float DeltaTime)
 			Ahead = 0.f;
 		}
 
-		float LateralWant = 0.f;
+		float LateralWant = Car.Mode == EMode::Drive ? Car.Pass : 0.f;
+		const bool bPassing = LateralWant < 0.f;
+		if (bPassing)
+		{
+			Want = FMath::Min(Want, Car.Lateral - LateralWant > 25.f ? Car.PassSpeed : 700.f);
+		}
 		if (Car.Mode != EMode::Drive)
 		{
 			LateralWant = FMath::Max(Road.Width * 0.5f - 60.f, 60.f);
 			Want = FMath::Abs(Car.Lateral - LateralWant) < 25.f ? 0.f : FMath::Min(Want, 420.f);
 		}
-		if (Car.Speed > 60.f)
+		if (bPassing && Car.Speed > 10.f)
+		{
+			Car.Lateral = FMath::FInterpConstantTo(Car.Lateral, LateralWant, DeltaTime, FMath::Clamp(Car.Speed * 0.35f, 75.f, 130.f));
+		}
+		else if (Car.Speed > 60.f)
 		{
 			Car.Lateral = FMath::FInterpConstantTo(Car.Lateral, LateralWant, DeltaTime, FMath::Min(110.f, Car.Speed * 0.25f));
 		}
@@ -754,6 +897,12 @@ static int32 ParkedModelOf(const UBCPopulationAsset& Asset, uint32 Seed)
 	return Model;
 }
 
+/** The traffic knows where the middle of a car is, the real vehicle stands on its origin. */
+static FTransform OriginOf(const FBCTrafficModel& Model, const FTransform& Middle)
+{
+	return FTransform(Middle.GetRotation(), Middle.GetLocation() - Middle.GetUnitAxis(EAxis::X) * Model.Base.X);
+}
+
 static FColor PaintOf(const FBCTrafficModel& Model, uint8 Paint)
 {
 	return Model.Paints.Num() ? Model.Paints[Paint % Model.Paints.Num()] : FColor(0, 0, 0, 0);
@@ -793,7 +942,8 @@ bool UBCTrafficSubsystem::WantsReal(const FBCAIPlayer& Player, const FVector& Po
 
 void UBCTrafficSubsystem::MakeReal(const TArray<FBCAIPlayer>& Players)
 {
-	int32 Budget = 2;
+	// A real car has forty parts and more. Ten a second are enough.
+	int32 Budget = 1;
 	for (int32 Index = Cars.Num() - 1; Index >= 0 && Budget > 0; --Index)
 	{
 		FTransform Pose;
@@ -858,7 +1008,7 @@ void UBCTrafficSubsystem::PromoteCar(int32 Index)
 	Person.Seed = static_cast<int32>(Car.Seed & 0x7FFFFFFF) | 1;
 	Person.bPersistent = false;
 	Person.HomeRadius = 900.f;	// on foot they wander about where they got out
-	APawn* Vehicle = SpawnDrivenVehicle(Model.Id, Pose, Person, PaintOf(Model, Car.Paint));
+	APawn* Vehicle = SpawnDrivenVehicle(Model.Id, OriginOf(Model, Pose), Person, PaintOf(Model, Car.Paint));
 	if (!Vehicle)
 	{
 		return;	// Stay a picture: no vehicle module, or no room.
@@ -898,7 +1048,7 @@ void UBCTrafficSubsystem::PromoteParked(int32 Spot)
 	const FBCTrafficModel& Model = Asset->Vehicles[ParkedModelOf(*Asset, Parking.Seed)];
 	Spawn.Model = Model.Id;
 	Spawn.Paint = PaintOf(Model, static_cast<uint8>(BCAI::Hash(Parking.Seed, 8) & 0xFF));
-	Spawn.Transform = Parking.Transform;
+	Spawn.Transform = OriginOf(Model, Parking.Transform);
 	FVector Ground = Spawn.Transform.GetLocation();
 	GetGraph()->SnapToGround(Ground);
 	Spawn.Transform.SetLocation(Ground);
@@ -939,7 +1089,9 @@ void UBCTrafficSubsystem::ReturnParked(const TArray<FBCAIPlayer>& Players)
 			continue;
 		}
 		const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Vehicle);
-		const bool bUntouched = Vehicle && FVector::Dist2D(Vehicle->GetActorLocation(), Place) < 80.0 && Car && !Car->GetOccupant(0);
+		const FBCParkingSpot& Parking = GetGraph()->GetParking()[Spot];
+		const FVector Stood = OriginOf(GetAsset()->Vehicles[ParkedModelOf(*GetAsset(), Parking.Seed)], Parking.Transform).GetLocation();
+		const bool bUntouched = Vehicle && FVector::Dist2D(Vehicle->GetActorLocation(), Stood) < 80.0 && Car && !Car->GetOccupant(0);
 		FBCVehicleReadout Readout;
 		if (bUntouched)
 		{
@@ -1125,7 +1277,14 @@ void UBCTrafficSubsystem::UpdateDrivers(float DeltaTime)
 					{
 						Real->GetReadout(Readout);
 						const int32 Model = GetAsset()->FindVehicle(Readout.Model);
-						Fresh.Model = Model != INDEX_NONE ? Model : Fresh.Model;
+						if (Model != INDEX_NONE)
+						{
+							const FBCTrafficModel& Shape = GetAsset()->Vehicles[Model];
+							Fresh.Model = Model;
+							Fresh.HalfLength = static_cast<float>(Shape.HalfSize.X);
+							Fresh.TopSpeed = Shape.TopSpeed;
+							Fresh.Distance = FMath::Clamp(Along + static_cast<float>(Shape.Base.X), 0.f, Graph->GetLanes()[Lane].Path.Length);
+						}
 					}
 				}
 				Person->Destroy();
@@ -1238,7 +1397,7 @@ void UBCTrafficSubsystem::UpdateDrivers(float DeltaTime)
 		// Look out. People in a hurry leave less room, and those who chase a car do not brake for that car.
 		const float Reach = 600.f + FMath::Square(FMath::Max(Speed, 0.f)) / (2.f * HardBraking) + Speed * 0.6f;
 		const FVector Way = Speed > 200.f ? (Forward + Vehicle->GetVelocity().GetSafeNormal2D()).GetSafeNormal2D() : Forward;
-		const float Gap = Quarry && ToGoal < 2500.0 ? 1.0e6f : FindGap(Position, Way, 215.f, Reach, Vehicle);
+		const float Gap = Quarry && ToGoal < 2500.0 ? 1.0e6f : FindGap(Position, Way, static_cast<float>(Car->GetFootprint().Max.X) + 10.f, Reach, Vehicle);
 		bool bWaits = false;
 		if (Gap < Reach)
 		{
@@ -1254,7 +1413,8 @@ void UBCTrafficSubsystem::UpdateDrivers(float DeltaTime)
 				}
 				bWaits = Readout.Model == TEXT("ford_police");
 			}
-			if (Gap < 1400.f && Speed < 500.f && Driver.StuckFor > (bWaits ? 8.f : 2.5f))
+			if (Gap < 1400.f && Speed < 500.f && Driver.StuckFor > (bWaits ? 8.f : 2.5f)
+				&& (Quarry || Driver.bSiren || IsWayFree(Position - Right * 330.0, Forward, 1200.f, 4500.f, nullptr, Vehicle)))
 			{
 				Aim += -Right * 330.0;
 				Want = FMath::Max(Want, 260.f);
@@ -1515,6 +1675,8 @@ void UBCTrafficSubsystem::UpdateVisuals(float DeltaTime)
 	Shown = Views;
 	TSet<int32> Present;
 	int32 Fresh = 0;
+	const bool bDressed = GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->IsDressed();
+	const double Start = FPlatformTime::Seconds();
 	for (const FBCCarView& View : Views)
 	{
 		Present.Add(View.Key);
@@ -1523,14 +1685,17 @@ void UBCTrafficSubsystem::UpdateVisuals(float DeltaTime)
 		const bool bFirst = !IsValid(Visual);
 		if (bFirst)
 		{
-			// A handful a frame: the first look at a street fills in within half a second.
-			if (++Fresh > 5)
+			// A handful a frame, and none after two milliseconds: the first look at a street fills in within a second.
+			if (!bDressed || ++Fresh > 5 || (Fresh > 1 && FPlatformTime::Seconds() - Start > 0.002))
 			{
 				continue;
 			}
 			if (Pool.Num() > 0)
 			{
-				Visual = Pool.Pop();
+				const int32 Same = Pool.IndexOfByPredicate([&View](const TObjectPtr<ABCTrafficVisual>& Old) { return IsValid(Old) && Old->Fits(View); });
+				const int32 Taken = Same != INDEX_NONE ? Same : Pool.Num() - 1;
+				Visual = Pool[Taken];
+				Pool.RemoveAtSwap(Taken);
 			}
 			if (!IsValid(Visual))
 			{
@@ -1546,8 +1711,10 @@ void UBCTrafficSubsystem::UpdateVisuals(float DeltaTime)
 			Visual->Reuse();
 			Visuals.Add(View.Key, Visual);
 		}
+		const double DistanceToEye = FVector::Dist(View.Transform.GetLocation(), Eye);
 		Visual->Dress(View, *Asset);
-		Visual->Move(View, DeltaTime, FVector::Dist(View.Transform.GetLocation(), Eye), bFirst);
+		Visual->SetDetail(*Asset, DistanceToEye);
+		Visual->Move(View, DeltaTime, DistanceToEye, bFirst);
 	}
 	for (auto It = Visuals.CreateIterator(); It; ++It)
 	{

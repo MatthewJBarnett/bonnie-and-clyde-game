@@ -17,6 +17,9 @@ namespace
 		float Travel = 0.f;
 		/** The handle of a bolt action is lifted first. */
 		float BoltLift = 0.f;
+		/** How far the loop of a lever action swings down and forward. */
+		float LeverSwing = 0.f;
+		float HammerBack = 25.f;
 		/** Which way the magazine leaves the gun, and how far. */
 		FVector Magazine = FVector::ZeroVector;
 	};
@@ -26,6 +29,7 @@ namespace
 		static const FName Colt(TEXT("colt45"));
 		static const FName Shotgun(TEXT("shotgun"));
 		static const FName Rifle(TEXT("rifle"));
+		static const FName LeverRifle(TEXT("lever_rifle"));
 		static const FName Bar(TEXT("bar"));
 		static const FName Thompson(TEXT("thompson"));
 		FBCGunMotion Motion;
@@ -43,6 +47,13 @@ namespace
 		{
 			Motion.Travel = 9.5f;
 			Motion.BoltLift = 63.f;
+		}
+		else if (Weapon == LeverRifle)
+		{
+			// Lever, bolt and hammer are one movement: the bolt rides back over the hammer and cocks it.
+			Motion.Travel = 8.f;
+			Motion.LeverSwing = 54.4f;
+			Motion.HammerBack = 55.f;
 		}
 		else if (Weapon == Bar)
 		{
@@ -67,7 +78,12 @@ namespace
 			: Name == TEXT("hammer") ? EBCGunPart::Hammer
 			: Name.StartsWith(TEXT("trigger")) ? EBCGunPart::Trigger
 			: Name == TEXT("magazine") ? EBCGunPart::Magazine
-			: Name == TEXT("barrels") ? EBCGunPart::Barrels : EBCGunPart::Fixed;
+			: Name == TEXT("barrels") ? EBCGunPart::Barrels
+			: Name == TEXT("barrel") ? EBCGunPart::Barrel
+			: Name == TEXT("hammer_l") ? EBCGunPart::HammerLeft
+			: Name == TEXT("hammer_r") ? EBCGunPart::HammerRight
+			: Name == TEXT("lever") ? EBCGunPart::Lever
+			: Name == TEXT("charging_handle") ? EBCGunPart::ChargingHandle : EBCGunPart::Fixed;
 	}
 
 	/** 0 before From, 1 after To, smooth in between. */
@@ -133,6 +149,8 @@ void FBCWeaponParts::Show(UStaticMeshComponent* Body, const UBCCombatVisuals* Vi
 		Piece.Rest = Source.Transform;
 		Piece.Kind = BCKindOf(Source.Name.ToString().ToLower());
 	}
+	// Some pieces rest elsewhere than in the model: a loaded double gun is carried cocked.
+	bAtRest = false;
 }
 
 UStaticMeshComponent* FBCWeaponParts::FindPump(FTransform& OutRest) const
@@ -148,8 +166,9 @@ UStaticMeshComponent* FBCWeaponParts::FindPump(FTransform& OutRest) const
 	return nullptr;
 }
 
-void FBCWeaponParts::Pose(const FBCWeaponDef& Weapon, float SinceShot, float ReloadShare, bool bEmpty)
+void FBCWeaponParts::Pose(const FBCWeaponDef& Weapon, float SinceShot, float ReloadShare, int32 Rounds)
 {
+	const bool bEmpty = Rounds == 0;
 	if (Pieces.Num() == 0)
 	{
 		return;
@@ -168,6 +187,7 @@ void FBCWeaponParts::Pose(const FBCWeaponDef& Weapon, float SinceShot, float Rel
 	// 0 closed, 1 all the way back. A pump or bolt is worked by hand after the recoil; the others are thrown back by the shot.
 	float Back = Weapon.bCycled ? BCRamp(Shot, 0.22f, 0.42f) - BCRamp(Shot, 0.55f, 0.82f) : BCRamp(Shot, 0.f, 0.35f) - BCRamp(Shot, 0.35f, 1.f);
 	float Lift = BCRamp(Shot, 0.12f, 0.22f) - BCRamp(Shot, 0.82f, 0.92f);
+	float Charge = 0.f;
 	float Out = 0.f;
 	float Open = 0.f;
 	bool bMagazineGone = false;
@@ -182,7 +202,8 @@ void FBCWeaponParts::Pose(const FBCWeaponDef& Weapon, float SinceShot, float Rel
 		case EBCReloadStyle::Magazine:
 			Out = BCRamp(ReloadShare, 0.12f, 0.3f) - BCRamp(ReloadShare, 0.55f, 0.75f);
 			bMagazineGone = ReloadShare > 0.3f && ReloadShare < 0.55f;
-			Back = FMath::Max(Back, BCRamp(ReloadShare, 0.82f, 0.88f) - BCRamp(ReloadShare, 0.9f, 0.95f));
+			Charge = BCRamp(ReloadShare, 0.82f, 0.88f) - BCRamp(ReloadShare, 0.9f, 0.95f);
+			Back = FMath::Max(Back, Charge);
 			break;
 		case EBCReloadStyle::Break:
 			Open = BCRamp(ReloadShare, 0.08f, 0.22f) - BCRamp(ReloadShare, 0.82f, 0.95f);
@@ -191,6 +212,12 @@ void FBCWeaponParts::Pose(const FBCWeaponDef& Weapon, float SinceShot, float Rel
 			break;
 		}
 	}
+	// Locked open on an empty magazine, until the new one is in.
+	const float SlideBack = bEmpty && (!bReloading || ReloadShare < 0.88f) ? 1.f : Back;
+	// Both are drawn back by the thumb once the barrels are shut. Whoever does not know the rounds left sees them drawn again after each shot.
+	const float Drawn = bReloading ? BCRamp(ReloadShare, 0.94f, 1.f) : Rounds < 0 ? BCRamp(SinceShot, 0.15f, 0.3f) : 1.f;
+	const float CockedLeft = bEmpty && !bReloading ? 0.f : Drawn;
+	const float CockedRight = (Rounds == 0 || Rounds == 1) && !bReloading ? 0.f : Drawn;
 	const float Pull = 1.f - BCRamp(SinceShot, 0.07f, 0.16f);
 
 	for (const FPiece& Piece : Pieces)
@@ -205,8 +232,7 @@ void FBCWeaponParts::Pose(const FBCWeaponDef& Weapon, float SinceShot, float Rel
 		switch (Piece.Kind)
 		{
 		case EBCGunPart::Slide:
-			// Locked open on an empty magazine, until the new one is in.
-			Offset.X = -Motion.Travel * (bEmpty && (!bReloading || ReloadShare < 0.88f) ? 1.f : Back);
+			Offset.X = -Motion.Travel * SlideBack;
 			break;
 		case EBCGunPart::Bolt:
 			Offset.X = -Motion.Travel * Back;
@@ -220,7 +246,7 @@ void FBCWeaponParts::Pose(const FBCWeaponDef& Weapon, float SinceShot, float Rel
 			Turn.Roll = SinceShot < 0.12f ? 60.f * BCRamp(SinceShot, 0.f, 0.12f) : 0.f;
 			break;
 		case EBCGunPart::Hammer:
-			Turn.Pitch = 25.f * Back;
+			Turn.Pitch = Motion.HammerBack * Back;
 			break;
 		case EBCGunPart::Trigger:
 			Turn.Pitch = -14.f * Pull;
@@ -231,6 +257,27 @@ void FBCWeaponParts::Pose(const FBCWeaponDef& Weapon, float SinceShot, float Rel
 			break;
 		case EBCGunPart::Barrels:
 			Turn.Pitch = -34.f * Open;
+			break;
+		case EBCGunPart::Barrel:
+		{
+			// Back a few millimetres with the slide, then the breech drops.
+			const float Unlocked = FMath::Min(1.f, SlideBack * 5.f);
+			Offset = FVector(-0.3, 0.0, -0.12) * Unlocked;
+			Turn.Pitch = 1.f * Unlocked;
+			break;
+		}
+		case EBCGunPart::HammerLeft:
+			Turn.Pitch = 42.f * CockedLeft;
+			break;
+		case EBCGunPart::HammerRight:
+			Turn.Pitch = 42.f * CockedRight;
+			break;
+		case EBCGunPart::Lever:
+			// The loop lies behind the pivot: muzzle up means loop down.
+			Turn.Pitch = Motion.LeverSwing * Back;
+			break;
+		case EBCGunPart::ChargingHandle:
+			Offset.X = -Motion.Travel * Charge;
 			break;
 		default:
 			break;

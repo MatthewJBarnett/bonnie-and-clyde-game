@@ -85,6 +85,10 @@ struct BCCORE_API FBCSavedGame
 	UPROPERTY(BlueprintReadOnly, Category = "Online") bool bFromAnotherHost = false;
 	/** False when a newer version of the game wrote it. */
 	UPROPERTY(BlueprintReadOnly, Category = "Online") bool bCanLoad = true;
+	/** "Grapevine only" or "The whole country". */
+	UPROPERTY(BlueprintReadOnly, Category = "Online") FString Place;
+	/** False when this copy of the game was made without the map it was played on. */
+	UPROPERTY(BlueprintReadOnly, Category = "Online") bool bHasMap = true;
 };
 
 UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))

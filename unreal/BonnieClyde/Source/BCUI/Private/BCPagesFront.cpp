@@ -2,6 +2,7 @@
 
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
+#include "BCTestMap.h"
 #include "BCUISettings.h"
 #include "BCUISubsystem.h"
 #include "Dom/JsonObject.h"
@@ -42,7 +43,7 @@ namespace
 			{
 				TArray<FBCSavedGame> Saves;
 				Online->GetSavedGames(Saves);
-				if (const FBCSavedGame* Newest = Saves.FindByPredicate([](const FBCSavedGame& Save) { return Save.bCanLoad; }))
+				if (const FBCSavedGame* Newest = Saves.FindByPredicate([](const FBCSavedGame& Save) { return Save.bCanLoad && Save.bHasMap; }))
 				{
 					LastSave = *Newest;
 					bSave = true;
@@ -95,7 +96,7 @@ namespace
 			if (bSave)
 			{
 				const FString Id = LastSave.Id;
-				Line(TEXT("continue"), TEXT("Continue"), LastSave.Title, [Weak, Id]()
+				Line(TEXT("continue"), TEXT("Continue"), LastSave.Title + (LastSave.Place.IsEmpty() ? TEXT("") : TEXT(". ")) + LastSave.Place, [Weak, Id]()
 				{
 					if (UBCOnlineServiceBase* Online = Weak->GetOnline())
 					{
@@ -185,6 +186,10 @@ namespace
 		virtual void Step(int32 Direction) override
 		{
 			Access = (Access + 4 + Direction) % 4;
+			if (Access == 2 && BCTestMap::IsTownGame(UI()->GetPlayWorld()))
+			{
+				Access = Direction < 0 ? 1 : 3;
+			}
 			RebuildLater();
 		}
 
@@ -195,6 +200,11 @@ namespace
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[ Words(TEXT("Who may come in?"), EFace::Bold, 17.f) ];
 			for (int32 Index = 0; Index < 4; ++Index)
 			{
+				if (Index == 2 && BCTestMap::IsTownGame(Weak->GetPlayWorld()))
+				{
+					// A list of friends needs a service on the internet.
+					continue;
+				}
 				Doors->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)
 				[
 					Button(FName(TEXT("access"), Index + 1),
@@ -234,7 +244,7 @@ namespace
 			{
 				const FBCSavedGame& Save = Saves[Index];
 				const FString Id = Save.Id;
-				FString Detail = FString::Printf(TEXT("%.1f hours"), Save.HoursPlayed);
+				FString Detail = FString::Printf(TEXT("%s%s%.1f hours"), *Save.Place, Save.Place.IsEmpty() ? TEXT("") : TEXT(", "), Save.HoursPlayed);
 				if (Save.Players.Num() > 1)
 				{
 					Detail += TEXT(", with ") + FString::Join(Save.Players, TEXT(", "));
@@ -242,6 +252,10 @@ namespace
 				if (Save.bFromAnotherHost)
 				{
 					Detail += TEXT(". Copy of a friend's game");
+				}
+				if (Save.bCanLoad && !Save.bHasMap)
+				{
+					Detail += TEXT(". This copy of the game does not have that map");
 				}
 				if (!Save.bCanLoad)
 				{
@@ -256,7 +270,7 @@ namespace
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().AutoHeight()[ Words(Save.Title, EFace::Bold, 16.f) ]
 							+ SVerticalBox::Slot().AutoHeight()[ Words(Detail, EFace::Text, 12.f, Faded, ETextJustify::Left, true) ],
-							[Start, Id]() { Start(Id, false); }, Save.bCanLoad)
+							[Start, Id]() { Start(Id, false); }, Save.bCanLoad && Save.bHasMap)
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 					[

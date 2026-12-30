@@ -201,6 +201,21 @@ TFuture<TSharedPtr<FBCMapData>> FBCMapData::Load(UBCDataSubsystem* Data)
 			Place.Position = FromWorld(Pair.Value.Position);
 			Place.Radius = Pair.Value.Radius * 0.01f;
 		}
+		// Three small towns are no location of the game's data, but no map would leave them out. Map metres.
+		struct FHamlet { const TCHAR* Id; const TCHAR* Name; float X; float Y; float Radius; };
+		static const FHamlet Hamlets[] = { { TEXT("grapevine"), TEXT("Grapevine"), -683.f, 71.f, 114.f }, { TEXT("stringtown"), TEXT("Stringtown"), 41.f, -432.f, 105.f }, { TEXT("kilgore"), TEXT("Kilgore"), 972.f, 831.f, 118.f } };
+		for (const FHamlet& Hamlet : Hamlets)
+		{
+			if (!Map->FindPlace(FName(Hamlet.Id)))
+			{
+				FBCMapPlace& Place = Map->Places.AddDefaulted_GetRef();
+				Place.Id = FName(Hamlet.Id);
+				Place.Type = TEXT("town");
+				Place.Name = Hamlet.Name;
+				Place.Position = FVector2f(Hamlet.X, Hamlet.Y);
+				Place.Radius = Hamlet.Radius;
+			}
+		}
 		const TArray<TSharedPtr<FJsonValue>>& World = Data->GetBucket(TEXT("world"));
 		const TSharedPtr<FJsonObject>* Root = nullptr;
 		const TArray<TSharedPtr<FJsonValue>>* Links = nullptr;

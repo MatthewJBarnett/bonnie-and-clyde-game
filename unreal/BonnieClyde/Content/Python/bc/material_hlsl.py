@@ -101,6 +101,9 @@ float3 runs = F.Read(Masks2, Masks2Sampler, uv / 260.0, ux / 260.0, uy / 260.0).
 float up = saturate(PixelN.z);
 float wall = saturate(1.2 - 1.6 * abs(UpN.z));
 float open = 1 - saturate(Sheltered);
+// Things that move are polished, washed and swept by the wind: on them dust is an even, grainy film, never patches.
+float moves = step(1.0, dot(abs(P - WP), 1));
+float strewn = lerp(mid.g, 0.5 + 0.30 * (mid.b - 0.5) + 0.12 * (mid.g - 0.5), moves);
 // The map of roofs around the camera, seen from above with north at the top. Shelter: centre and height of the view in metres, size (0 = no map).
 [branch] if (Shelter.w > 1)
 {
@@ -119,7 +122,7 @@ float3 c = Base;
 float step_ = max(length(DX), length(DY));
 float close_ = 1 - 0.75 * smoothstep(1.5, 8.0, step_);
 float shade = ((big.r - 0.5) + 0.35 * (mid.r - 0.5)) * close_;
-[branch] if (dot(abs(P - WP), 1) < 1)
+[branch] if (moves < 0.5)
 {
 	float2 wide1 = float2(dot(WP.xy, float2(0.829, 0.559)), dot(WP.xy, float2(-0.559, 0.829)));
 	float2 wide2 = float2(dot(WP.xy, float2(0.423, -0.906)), dot(WP.xy, float2(0.906, 0.423)));
@@ -136,22 +139,22 @@ float m = Metal;
 
 // Grime collects where rain and hands do not reach, and below edges that drip.
 float hollow = saturate((1 - AO) * 1.7);
-float g = saturate((hollow + (mid.g - 0.62) * 0.9 * (Grime + Dirt)) * (Grime + Dirt));
+float g = saturate((hollow + (strewn - 0.62) * 0.9 * (Grime + Dirt)) * (Grime + Dirt));
 g = max(g, saturate(Streaks * wall * runs.g * (0.4 + 0.8 * big.g)) * 0.7);
 c = lerp(c, GrimeColor * (0.45 + c), g * 0.8);
 r = lerp(r, max(r, 0.82), g);
 m *= 1 - 0.7 * g;
 
 // Mud thrown up from the road.
-float height = saturate(1 - LocalZ / max(Splash, 1.0) + (mid.g - 0.5) * 0.7);
-float mud = Splash > 0 ? saturate(height * height * (0.35 + Dirt) * 1.6 + runs.b * step(0.35, height) * (0.3 + Dirt)) : 0;
+float height = saturate(1 - LocalZ / max(Splash, 1.0) + lerp((mid.g - 0.5) * 0.7, (strewn - 0.5) * 1.2, moves));
+float mud = Splash > 0 ? saturate(height * height * (0.35 + Dirt) * 1.6 + runs.b * smoothstep(0.2, 0.5, height) * (0.3 + Dirt)) : 0;
 c = lerp(c, DustColor * 0.55, mud * 0.92);
 r = lerp(r, 0.93, mud);
 m *= 1 - mud;
 
 // Dust lies on whatever faces the sky, thinner where the wind reaches.
 float cover = saturate(Dust + WorldDust * open + Dirt * 0.35);
-float d = saturate(cover * smoothstep(0.25, 0.95, up) * (0.45 + 0.9 * mid.g) + cover * hollow * 0.5 + (cover - 0.55) * 0.6);
+float d = saturate(cover * smoothstep(0.25, 0.95, up) * (0.45 + 0.9 * strewn) + cover * hollow * 0.5 + (cover - 0.55) * 0.6);
 c = lerp(c, DustColor * (0.85 + 0.3 * mid.b), d * 0.88);
 r = lerp(r, 0.97, d);
 m *= 1 - d;
@@ -161,8 +164,8 @@ m *= 1 - d;
 float fallen = saturate((WorldDust - 0.33) * 1.5) * open * saturate(1 + Dirt);
 [branch] if (fallen > 0.004)
 {
-	float flat_ = saturate(smoothstep(0.35, 0.9, up + (big.g - 0.5) * 0.35) + hollow * 0.45);
-	float soil = flat_ * smoothstep(0, 0.4, fallen * 1.4 - ((1 - hollow) * 0.30 + mid.g * 0.40) * (1 - fallen * 0.6)) * (1 - 0.55 * Trodden * mid.b);
+	float flat_ = saturate(smoothstep(0.35, 0.9, up + (big.g - 0.5) * 0.35 * (1 - moves)) + hollow * 0.45);
+	float soil = flat_ * smoothstep(0, 0.4, fallen * 1.4 - ((1 - hollow) * 0.30 + strewn * 0.40) * (1 - fallen * 0.6)) * (1 - 0.55 * Trodden * mid.b);
 	c = lerp(c, DustColor * (0.95 + 0.25 * (big.b - 0.5)), soil * 0.94);
 	r = lerp(r, 0.98, soil);
 	m *= 1 - soil;
@@ -355,6 +358,74 @@ return color;
     kind(f'Layered{count}', inputs, dict(OutORM='float3', OutN='float3'), code)
     return f'Layered{count}'
 
+
+# ---------------------------------------------------------------- a dirt road, drawn from where one stands on it
+kind('Road', dict(
+    UV='float2', UVX='float2', UVY='float2', P='float3', DX='float3', DY='float3', B='float', C='float', Place='float', Relief='float', Masks1='Texture2D',
+), dict(OutC='float', OutRut='float', OutN='float3'), """
+// UV: metres from the middle, half the width in metres; 1000 where no road is near (bc/slice.py, beside).
+float u = UV.x, wide = UV.y;
+float on = saturate((60 - wide) / 30);
+OutC = C; OutRut = 0; OutN = 0;
+[branch] if (on <= 0) return float3(B, B, B);
+float2 q = P.xy, qx = DX.xy, qy = DY.xy;
+float3 slow = F.Read(Masks1, Masks1Sampler, q / 3100.0, qx / 3100.0, qy / 3100.0).rgb - 0.5;
+float3 patch = F.Read(Masks1, Masks1Sampler, q / 640.0 + 0.23, qx / 640.0, qy / 640.0).rgb;
+float3 fine = F.Read(Masks1, Masks1Sampler, q / 83.0, qx / 83.0, qy / 83.0).rgb;
+float away = abs(u) - wide;
+float b = B, c = C;
+if (Place < 0.5)
+{
+	// Wide streets are driven on both sides, narrow roads in one pair of ruts. A car of the time is 1.42 m from wheel to wheel.
+	float two = step(3.3, wide);
+	float lane = two * min(wide * 0.42, 2.7);
+	float way = two > 0.5 && u < 0 ? -1.0 : 1.0;
+	// Drivers weave in long, smooth bends; noise would make the ruts kink.
+	float weave = 0.26 * sin(q.x / 1130.0 + q.y / 870.0) + 0.12 * sin(q.x / 410.0 - q.y / 530.0 + 1.7);
+	float x = u * way - lane + weave + (fine.r - 0.5) * 0.04;
+	float deep = 0, tilt = 0;
+	[unroll] for (int i = 0; i < 4; ++i)
+	{
+		// Several cars, each a little beside the last; every track fades out and comes back.
+		float2 car = i == 0 ? float2(0, 1) : i == 1 ? float2(0.24, 0.7) : i == 2 ? float2(-0.33, 0.6) : float2(0.62, 0.4);
+		float at_ = x + car.x + 0.12 * i * sin(q.x / (700.0 + 160.0 * i) - q.y / (930.0 - 120.0 * i) + i * 2.1);
+		float width = i == 0 ? 0.17 : 0.09;
+		float d = (abs(at_) - 0.71) / width;
+		float there = car.y * smoothstep(0.15, 0.6, (i & 1) != 0 ? patch.g : 1 - patch.r * 0.8);
+		float g = exp(-d * d) * there;
+		deep += g;
+		tilt += g * -2 * d / width * (at_ < 0 ? -1.0 : 1.0) * way;
+	}
+	// A pixel wider than a rut sees none of it.
+	float seen = saturate(1.4 - max(length(DX), length(DY)) / 14.0);
+	float rut = saturate(deep) * on;
+	// Wheels throw the stones out: they lie between the tracks and in a ridge along the edge.
+	float ridgeAt = (away + 0.55 + slow.g * 0.6) / 0.34; float ridge = exp(-ridgeAt * ridgeAt);
+	float sweptAt = (abs(x) - 0.71) / 0.5; float swept = exp(-sweptAt * sweptAt);
+	float loose = saturate((0.10 + 0.45 * smoothstep(0.45, 0.95, patch.b) + 0.85 * ridge) * (1 - 0.9 * rut) * (1 - 0.6 * swept));
+	b = lerp(b, 1.25 * loose, on);
+	c = lerp(c, 0.55 * rut * smoothstep(0.35, 0.8, patch.r) + 0.6 * smoothstep(-0.35, 0.1, away + slow.r * 0.5), on);
+	OutRut = rut;
+	// From metres across the road to the axes of the world.
+	float2 du = float2(UVX.x, UVY.x);
+	float det = DX.x * DY.y - DX.y * DY.x;
+	float2 across = abs(det) > 1e-9 ? float2(du.x * DY.y - du.y * DX.y, du.y * DX.x - du.x * DY.x) / det * 100 : float2(0, 0);
+	across /= max(1, length(across));
+	OutN = float3(across * tilt * Relief * seen * on, 0);
+}
+else if (Place < 1.5)
+{
+	// Soil trodden and blown onto the pavement, most of it along the road.
+	b = lerp(b, saturate(1.5 * smoothstep(0.75, 0.0, away + (patch.g - 0.5) * 0.8) + 0.5 * smoothstep(0.7, 1.0, patch.r)), on);
+}
+else
+{
+	// Beside the road nothing grows for a step or two, and further on in patches.
+	b = lerp(b, max(b, 1.4 * smoothstep(4.6, 1.4, away + slow.r * 2.2 + (patch.g - 0.5) * 0.9)), on);
+}
+OutC = c;
+return float3(b, b, b);
+""")
 
 # ---------------------------------------------------------------- cloth
 kind('Cloth', dict(
@@ -587,11 +658,15 @@ float start = RootFade > 0 ? smoothstep(0, max(RootFade, 0.001), along + (h.x - 
 float stop = Hairs > 1.5 ? smoothstep(0, 0.12, 0.80 + 0.24 * h.y - along) : 1;
 // Far away a strip is only a pixel wide and the gaps would thin the hair to nothing: there it closes again.
 OutAlpha = saturate(Tex.a * lerp(cover * start * stop, 1.0, 0.8 * saturate(foot * 0.8 - 0.8)) * Density * (1 + 0.6 * saturate(foot * 0.5 - 0.5)));
+// Painted: 1 the hair of assets-src/cast, 2 the hair of assets-src/characters.
+// Hair whose picture already shows single hairs (1024 points across) is taken as it is. Smaller pictures average hair and gap to a third, below the threshold: there it closes.
+float texels = 1024 * max(length(float2(UVX.x, UVY.x)), 0.25 * length(float2(UVX.y, UVY.y)));
+if (Painted > 1.5) OutAlpha = saturate(Tex.a * Density * lerp(1.0, 2.4, smoothstep(1.0, 5.0, texels)));
 // The picture has the single hairs already (assets-src/cast): cutting them a second time left half of the hair. Here only the closing when they get finer than a pixel.
-if (Painted > 0.5) OutAlpha = saturate(lerp(Tex.a, saturate(Tex.a * 2.4), saturate(foot * 0.5 - 0.5)) * Density);
+else if (Painted > 0.5) OutAlpha = saturate(lerp(Tex.a, saturate(Tex.a * 2.4), saturate(foot * 0.5 - 0.5)) * Density);
 OutRough = 0.85 + 0.3 * h.y;
 OutScatter = 0.8 + 0.4 * h.x;
-return Tex.rgb * Tint * (0.66 + 0.62 * h.x) * lerp(0.62, 1.08, saturate(along * 1.8));
+return Tex.rgb * Tint * (Painted > 0.5 ? 1.0 : (0.66 + 0.62 * h.x) * lerp(0.62, 1.08, saturate(along * 1.8)));
 """)
 
 # ---------------------------------------------------------------- eyes: the iris lies behind a clear dome
@@ -619,7 +694,8 @@ OutRough = lerp(0.12, 0.03, iris);
 OutF0 = lerp(0.028, 0.025, iris).xxx;
 OutN = normalize(float3(d / max(IrisRadius, 0.0001) * 0.32 * iris * step(l, IrisRadius), 1));
 // Tears stand along the lower lid and mirror the sky as a thin bright line; the white above it is wet, not matt.
-float tear = exp(-pow((d.y - IrisRadius * TearAt) / (IrisRadius * 0.09), 2)) * smoothstep(IrisRadius * 2.6, IrisRadius * 1.6, abs(d.x)) * TearLine;
+float tearAt = (d.y - IrisRadius * TearAt) / (IrisRadius * 0.09);
+float tear = exp(-tearAt * tearAt) * smoothstep(IrisRadius * 2.6, IrisRadius * 1.6, abs(d.x)) * TearLine;
 OutN = normalize(float3(OutN.x, OutN.y - 0.9 * tear, OutN.z));
 OutRough = lerp(OutRough, 0.02, tear);
 OutF0 = lerp(OutF0, 0.05, tear);
@@ -714,13 +790,32 @@ return lerp(lerp(c * 0.05, cloth * 0.85, hung), float3(0.3, 0.25, 0.18), dust);
 # ---------------------------------------------------------------- dirty window glass
 kind('Glass', dict(
     P='float3', DX='float3', DY='float3', ProjN='float3', Masks1='Texture2D', Masks2='Texture2D', Dirt='float', Smears='float', Rain='float', Wetness='float', Sheltered='float', DustColor='float3', Time='float',
+    Low='float3', High='float3', Ahead='float', OnCar='float',
 ), dict(OutRough='float', OutDirt='float', OutN='float3'), """
 float2 uv, ux, uy;
 F.Plane(P, DX, DY, ProjN, uv, ux, uy);
 float3 big = F.Read(Masks1, Masks1Sampler, uv / 90.0, ux / 90.0, uy / 90.0).rgb;
 float3 runs = F.Read(Masks2, Masks2Sampler, uv / 120.0, ux / 120.0, uy / 120.0).rgb;
-float dirt = saturate(Dirt * (0.18 + 0.5 * smoothstep(0.45, 0.95, big.g) + 0.6 * runs.g + 0.35 * runs.b));
 float wet = saturate(Wetness * (1 - Sheltered));
+// A thin veil, nearly even. The masks hold every value equally often, so any threshold on them would draw a map of islands.
+float film = 0.42 + 0.14 * (big.r - 0.5) + 0.20 * (big.b - 0.5) + 0.10 * runs.g + 0.08 * runs.b;
+// Cloth never reaches the frame: dirt stays along the edges, most of all below. Known where the pane is a part of its own (Low and High are its corners, in cm).
+float3 size = High - Low;
+float3 side = min(P - Low, High - P);
+float across = abs(ProjN.x) > abs(ProjN.y) ? side.y : side.x;
+float pane = smoothstep(18.0, 30.0, size.z) * step(abs(ProjN.z), 0.8);
+float ragged = 0.7 + 0.6 * big.b;
+float rim = max(exp(-max(min(across, High.z - P.z), 0) / (1.6 * ragged)), 1.2 * exp(-max(P.z - Low.z, 0) / (3.5 * ragged)));
+film += 0.9 * rim * pane;
+// One wiper, hung from the top in front of the driver. It clears a fan and leaves a line of dirt where it turns.
+float screen = OnCar * step(-45.0, Ahead) * step(0.5, abs(ProjN.x)) * step(60.0, size.y) * pane;
+float2 arm = float2(P.y - lerp(Low.y, High.y, 0.27), High.z + 1.0 - P.z);
+float reach = length(arm);
+float turn = abs(atan2(arm.x, max(arm.y, 0.001)));
+float blade = min(size.z * 0.9, 27.0);
+float swept = smoothstep(4.0, 5.5, reach) * smoothstep(blade + 0.5, blade - 0.5, reach) * smoothstep(1.12, 1.07, turn);
+float ridge = smoothstep(1.3, 0.2, abs(reach - blade)) * step(turn, 1.12) + smoothstep(0.06, 0.01, abs(turn - 1.12)) * step(5.0, reach) * step(reach, blade);
+film = lerp(film, film * 0.18 + 0.05 * saturate(sin(reach * 9.0) * 0.5 + 0.5) * big.b, swept * screen) + 0.35 * saturate(ridge) * screen * ragged;
 // Drawn glass of the period is never quite flat.
 float2 wave = (F.Read(Masks1, Masks1Sampler, uv / 260.0, ux / 260.0, uy / 260.0).rg - 0.5) * 0.035;
 float2 g = uv / 1.6;
@@ -728,9 +823,9 @@ float2 cell = F.Hash2(floor(g));
 float2 d = frac(g) - 0.5 - (cell - 0.5) * 0.5;
 float drop = smoothstep(0.32, 0.1, length(d)) * step(cell.x, wet * 0.6) * step(length(ux), 0.35);
 OutN = normalize(float3(wave + d * drop * 2.2, 1));
-OutRough = saturate(0.02 + 0.22 * Smears * smoothstep(0.5, 0.9, big.r) * (1 - wet) + 0.05 * runs.r);
-OutDirt = dirt * (1 - 0.6 * wet);
-return DustColor * (0.7 + 0.4 * big.b);
+OutRough = saturate(0.02 + 0.09 * Smears * big.r * (1 - wet) + 0.05 * runs.r);
+OutDirt = saturate(Dirt * film) * (1 - 0.6 * wet);
+return DustColor * (0.92 + 0.16 * big.b);
 """)
 
 # ---------------------------------------------------------------- one colour for each instance, packed into a number: 0 none, else rrggbb + 1

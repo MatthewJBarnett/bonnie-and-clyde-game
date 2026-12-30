@@ -6,7 +6,15 @@
 #include "BCModelAsset.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
+#include "HAL/IConsoleManager.h"
 #include "Materials/MaterialInterface.h"
+
+static TAutoConsoleVariable<float> CVarBCAIShare(TEXT("bc.AI.Share"), 1.f, TEXT("Part of the usual traffic, full passers-by and the distance to the last person drawn, 0.2 to 1. BCFrameKeeper lowers it while the processor is too slow."), ECVF_Default);
+
+float UBCAISettings::GetShare()
+{
+	return FMath::Clamp(CVarBCAIShare.GetValueOnGameThread(), 0.2f, 1.f);
+}
 
 int32 UBCPopulationAsset::FindLook(FName Id) const
 {

@@ -6,8 +6,8 @@ export function createGunSfx(){
   h.mix(o,h.ex(h.hp(h.wn(.02,r),p.crackF*j),p.crackT||.0022,.00008),p.crack);
   h.mix(o,h.ex(h.lp(h.wn(d,r),t=>260+p.bodyF*j*Math.exp(-t/(p.bodyT*.8)),.8),p.bodyT,.0003),p.body);
   h.mix(o,h.ex(h.bp(h.wn(.3,r),p.barkF*j,1.1),p.barkT||.03),p.bark);
-  h.mix(o,h.ex(h.osc(.5,t=>p.f1+(p.f0*j-p.f1)*Math.exp(-t/.018)),p.thumpT,.001),p.thump);
-  h.sat(o,p.drive);h.taps(o,[[.0071*j,.32,3500],[.0163*j,.2,2200]]);
+  h.mix(o,h.fade(h.ex(h.osc(.6,t=>p.f1+(p.f0*j-p.f1)*Math.exp(-t/.018)),p.thumpT,.001),0,.15),p.thump);
+  h.sat(o,p.drive);h.g(o,t=>.42+1.1*Math.exp(-t/.007)+.25*Math.exp(-t/.05));h.taps(o,[[.0071*j,.32,3500],[.0163*j,.2,2200]]);
   h.mix(o,h.ex(h.lp(h.pn(d,r),t=>400+p.tailF*Math.exp(-t/p.tailT)),p.tailT,.01),p.tail);
   for(const[t,f,a]of p.mech||[])h.mix(o,h.modal(.08,[[f*j,.012,1],[f*1.71,.008,.7],[f*2.63,.005,.5]]),a,t);
   return h.fade(o,0,.05)};

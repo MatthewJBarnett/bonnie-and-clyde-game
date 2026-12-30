@@ -28,7 +28,11 @@ Lay lay(int i,vec2 p,vec2 dx,vec2 dy,float far){float k=1./uTile[i];vec2 u=vec2(
 #ifdef HQ
  vec4 n2=textureGrad(tLayB,vec3(v,l),R*a*.31,R*b*.31);n.xyz=mix(n.xyz,vec3(transpose(R)*(n2.xy-.5)+.5,n2.z),.4);
 #endif
- Lay o;o.c=c.rgb*c.rgb/uLum[i];o.n=(n.xy*2.-1.);o.n.y=-o.n.y;o.r=n.z;o.h=dot(c.rgb,vec3(.33))/sqrt(uLum[i])*.6+(c.a-.8)*.5;return o;}
+ Lay o;o.c=c.rgb*c.rgb/uLum[i];
+#ifdef ROAD
+ o.c=mix(vec3(dot(o.c,vec3(.3,.59,.11))),o.c,.12);
+#endif
+ o.n=(n.xy*2.-1.);o.n.y=-o.n.y;o.r=n.z;o.h=dot(c.rgb,vec3(.33))/sqrt(uLum[i])*.6+(c.a-.8)*.5;return o;}
 `;
 const VW='#include <worldpos_vertex>\n vW=(modelMatrix*vec4(transformed,1.)).xyz;\n';
 
@@ -46,18 +50,18 @@ export function createMaterials(ctx,cover){
  vec2 q=(vW.xz+${HALF.toFixed(1)})/${(N*CELL).toFixed(1)}+${(.5/N).toFixed(8)};vec4 sp=texture2D(tSplat,q),tn=texture2D(tTint,q),nm=texture2D(tNorm,q);
  vec2 nx=(nm.xy*255.-127.5)/127.;gN=normalize(vec3(nx.x,sqrt(max(.02,1.-dot(nx,nx))),nx.y));
  vec2 P=vW.xz,dx=dFdx(P),dy=dFdy(P);float dist=length(vW-cameraPosition),far=smoothstep(15.,140.,dist);
- vec3 T=tn.rgb*tn.rgb;float field=tn.a;
+ vec3 T=tn.rgb*tn.rgb;T=mix(vec3(dot(T,vec3(.3,.59,.11))),T,.74);float field=tn.a;
  // regional blotches so nothing reads as a flat fill
  float mac=textureLod(tLayA,vec3(P*.0047,1.),0.).g+textureLod(tLayA,vec3(P.yx*.0011,4.),1.).g;
  Lay g=lay(0,P,dx,dy,far);float wg=max(0.,1.-sp.r*.95)*(1.-sp.a*.7);
  vec3 c=vec3(0);vec2 n=vec2(0);float r=0.,W=0.,H=0.;
  // height-aware weights: clods and stones poke through first
 #define ADD(l,w,t,sat) if(w>.012){float k=w*w*(.25+max(l.h,0.)*1.5)+w*.02;c+=mix(vec3(dot(l.c,vec3(.3,.59,.11))),l.c,sat)*(t)*k;n+=l.n*k;r+=l.r*k;W+=k;H+=l.h*k;}
- ADD(g,wg,T,.35)
- if(sp.r>.012){Lay d=lay(1,P,dx,dy,far);ADD(d,sp.r,T,.25)}
- if(sp.g>.012){Lay d=lay(2,P,dx,dy,far);ADD(d,sp.g,mix(vec3(.52,.40,.255),T*1.35,.4),.3)}
- if(sp.a>.012){Lay d=lay(4,P,dx,dy,far);ADD(d,sp.a,mix(vec3(.105,.075,.045),T,.3),.3)}
- if(sp.b>.012){vec2 rp=P,rx=dx,ry=dy;if(gN.y<.75){bool ax=abs(gN.x)>abs(gN.z);rp=ax?vW.zy:vW.xy;rx=dFdx(rp);ry=dFdy(rp);}Lay d=lay(3,rp,rx,ry,far);float st=.82+.3*sin(vW.y*2.1+mac*5.)*(1.-far*.6);ADD(d,sp.b,mix(vec3(.30,.235,.165),T,.35)*st,.4)}
+ ADD(g,wg,T,.14)
+ if(sp.r>.012){Lay d=lay(1,P,dx,dy,far);ADD(d,sp.r,T,.08)}
+ if(sp.g>.012){Lay d=lay(2,P,dx,dy,far);ADD(d,sp.g,mix(vec3(.52,.40,.255),T*1.35,.4),.1)}
+ if(sp.a>.012){Lay d=lay(4,P,dx,dy,far);ADD(d,sp.a,mix(vec3(.105,.075,.045),T,.3),.12)}
+ if(sp.b>.012){vec2 rp=P,rx=dx,ry=dy;if(gN.y<.75){bool ax=abs(gN.x)>abs(gN.z);rp=ax?vW.zy:vW.xy;rx=dFdx(rp);ry=dFdy(rp);}Lay d=lay(3,rp,rx,ry,far);float st=.9+.3*sin(vW.y*2.1+mac*5.)*(1.-far*.6)*(1.-smoothstep(.72,.86,gN.y));ADD(d,sp.b,mix(vec3(.30,.235,.165),T,.35)*st,.15)}
  c/=max(W,1e-4);n/=max(W,1e-4);r/=max(W,1e-4);H/=max(W,1e-4);
  // furrows and drilled rows
  if(field>.02){float amp=nm.b+nm.a;if(amp>.03){float u=(nm.b>nm.a?P.y:P.x)+.12*sin(dot(P,vec2(.11,.13)));float fw=length(vec2(length(dx),length(dy)));float fade=1.-smoothstep(.18,.55,fw);float ph=u*6.2832/1.05,s=cos(ph);c*=1.+amp*field*fade*(s*.36-.05);float sl=-sin(ph)*amp*field*fade*.55;if(nm.b>nm.a)n.y+=sl;else n.x+=sl;
@@ -73,14 +77,14 @@ export function createMaterials(ctx,cover){
     .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gCav;reflectedLight.indirectSpecular*=gCav*.6;')};
   m.customProgramCacheKey=()=>'world:terrain'+hq+wx;return m};
  // ---------------- roads
- const road=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0,transparent:true,depthWrite:false});road.name='world:road';road.defines=defs();
+ const road=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0,transparent:true,depthWrite:false});road.name='world:road';road.defines={...defs(),ROAD:1};
  road.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aR;attribute vec3 aD;varying vec4 vR;varying vec3 vD;varying vec3 vW;')
    .replace('#include <project_vertex>','#include <project_vertex>\n vR=aR;vD=aD;{float d=length(mvPosition.xyz);mvPosition.xyz*=1.-(.0015+min(.011,d*1.3e-5));gl_Position=projectionMatrix*mvPosition;}').replace('#include <worldpos_vertex>',VW);
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+SHARED+'uniform sampler2D tTint;varying vec4 vR;varying vec3 vD;\nvec2 gD;float gR,gCav,gP;')
    .replace('#include <map_fragment>',/*glsl*/`{
  float u=vR.x,v=vR.y,hw=vR.z;int kind=int(vR.w+.5);vec2 P=vW.xz,dx=dFdx(P),dy=dFdy(P);float dist=length(vW-cameraPosition),far=smoothstep(15.,140.,dist),fw=max(length(dx),length(dy));
- vec2 q=(P+${HALF.toFixed(1)})/${(N*CELL).toFixed(1)}+${(.5/N).toFixed(8)};vec3 soil=texture2D(tTint,q).rgb;soil*=soil;
+ vec2 q=(P+${HALF.toFixed(1)})/${(N*CELL).toFixed(1)}+${(.5/N).toFixed(8)};vec3 soil=texture2D(tTint,q).rgb;soil*=soil;soil=mix(vec3(dot(soil,vec3(.3,.59,.11))),soil,.74);
  float n1=textureLod(tLayA,vec3(P*.021,1.),0.).g,n2=textureLod(tLayA,vec3(P*.11,5.),0.).g,n3=textureLod(tLayA,vec3(P*.006,4.),0.).g;
  float a=abs(u),e=a+(n2-.5)*1.3+(n1-.5)*.9;vec3 c;vec2 n=vec2(0);float r=.9,al=1.,cav=1.,cut=0.;gP=1.;vec2 T=normalize(vD.xy+1e-5),X=vec2(-T.y,T.x);
  // wheel paths: two lanes on wide roads, one pair of ruts on back roads
@@ -147,6 +151,6 @@ export function createMaterials(ctx,cover){
    .replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor = vec4( diffuse*vColor.rgb, opacity );')
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.8,clamp(gFoam,0.,1.));roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.24),smoothstep(80.,900.,length(vW-cameraPosition)));')
    .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n nonPerturbedNormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')
-   .replace('#include <normal_fragment_maps>','{vec3 wn=normalize(vec3(-gW.x*.55,1.,-gW.y*.55));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);\n#ifdef WX\n hzMirror=.85*(1.-clamp(gFoam*1.6,0.,1.));\n#endif\n}')};
+   .replace('#include <normal_fragment_maps>','{vec3 wn=normalize(vec3(-gW.x*1.05,1.,-gW.y*1.05));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);\n#ifdef WX\n hzMirror=.85*(1.-clamp(gFoam*1.6,0.,1.));\n#endif\n}')};
  water.customProgramCacheKey=()=>'world:water'+hq+wx;
  return{U,terrain,road,water}}

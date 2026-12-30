@@ -60,7 +60,7 @@ vec3 hzApply(vec3 col,vec3 rel,vec3 cam){float d=length(rel);vec3 dir=rel/max(d,
  vec3 tint=mix(vec3(.62,.92,1.45),vec3(1.),clamp(uAtmo[1].w*260.+uAtmo[9].w,0.,1.));
  vec3 T=exp(-od*tint);T=max(T,vec3(1.-uAtmo[3].z));return col*T+hzColor(dir)*(1.-T);}
 // height of the topmost solid surface above a point: 0 = open sky, 1 = under a roof
-float hzRoofH(vec2 xz){vec2 q=(xz-uAtmo[7].xy)/(2.*uAtmo[7].z)+.5;if(uAtmo[7].w<.5||any(lessThan(q,vec2(.004)))||any(greaterThan(q,vec2(.996))))return -1e5;return textureLod(uSkyTop,q,0.).r;}
+float hzRoofH(vec2 xz){vec2 q=(xz-uAtmo[7].xy)*vec2(1.,-1.)/(2.*uAtmo[7].z)+.5;if(uAtmo[7].w<.5||any(lessThan(q,vec2(.004)))||any(greaterThan(q,vec2(.996))))return -1e5;return textureLod(uSkyTop,q,0.).r;}
 float hzCover1(vec3 p){return smoothstep(.25,.9,hzRoofH(p.xz)-p.y);}
 float hzEdge(vec2 xz){vec2 e=abs(xz-uAtmo[7].xy)/uAtmo[7].z;return 1.-smoothstep(.8,.98,max(e.x,e.y));}
 float hzSkyVis(vec3 p,vec3 n,float phi){if(uAtmo[7].w<.5)return 1.;float s=0.,c=cos(phi),q=sin(phi);mat2 r=mat2(c,q,-q,c);vec3 o=p+n*.3;
@@ -69,7 +69,7 @@ float hzSkyVis(vec3 p,vec3 n,float phi){if(uAtmo[7].w<.5)return 1.;float s=0.,c=
  return mix(1.,uAtmo[8].z,s*.25*hzEdge(p.xz));}
 float hzIGN(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 float hzCloudShadow(vec3 p){float st=uAtmo[5].z;if(st<=0.)return 1.;vec3 s=uAtmo[0].xyz;vec2 q=p.xz+s.xz/max(s.y,.18)*(uAtmo[6].w-p.y);q=(q+uAtmo[6].xy)*uAtmo[6].z;
- float n=texture2D(uNoise,q).r*.65+texture2D(uNoise,q*2.7+.31).r*.35;float c=uAtmo[5].w;return 1.-st*smoothstep(0.,.1,n-mix(.66,.30,c));}
+ float n=texture2D(uNoise,q).r*.65+texture2D(uNoise,q*2.7+.31).r*.35;float c=uAtmo[5].w;return 1.-st*smoothstep(0.,.1,n-(.70-.42*c-.34*smoothstep(.65,1.,c)));}
 #endif
 `;
 // filmic curve shared by the direct path (low) and the composite pass. in: linear, out: linear display
@@ -79,6 +79,6 @@ vec3 bcTone(vec3 x){ // AgX-like: log encode in a slightly inset space, sigmoid,
  const mat3 O=mat3(1.19688,-.052897,-.052972,-.098021,1.151903,-.098043,-.099030,-.098961,1.151074);
  x=I*max(x,vec3(1e-10));x=clamp((log2(x)+12.47393)/16.5,0.,1.);vec3 a=x*x,b=a*a;
  x=15.5*b*a-40.14*b*x+31.96*b-6.868*a*x+.4298*a+.1191*x-.00232;
- float l=dot(x,vec3(.2126,.7152,.0722));x=pow(max(x,0.),vec3(1.38,1.39,1.43))*vec3(1.17,1.155,1.12);l=dot(x,vec3(.2126,.7152,.0722));x=l+(x-l)*1.34;
+ float l=dot(x,vec3(.2126,.7152,.0722));x=pow(max(x,0.),vec3(1.5,1.5,1.52))*vec3(1.2,1.185,1.155);l=dot(x,vec3(.2126,.7152,.0722));x=l+(x-l)*1.24;
  x=O*x;return clamp(pow(max(x,0.),vec3(2.2)),0.,1.);}
 `;

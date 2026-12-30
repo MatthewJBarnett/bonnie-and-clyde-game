@@ -44,10 +44,10 @@ class Voice{
   if(this.loop&&!this.src){if(!S.running()||this.vol<=.001||(this.pos&&distTo(this.pos)>this.m.m))return;if(!this.start())return}if(!this.src)return;const t=S.ac.currentTime,V=this.vol*this.m.v;
   if(this.loop&&(this.vol<=.001||(this.pos&&distTo(this.pos)>this.m.m*1.06))){if(!this.off){this.off=t+.3;this.strip._set(0,this.strip.P,this.strip.F,false,t)}else if(t>this.off){const s=this.src;s.onended=null;try{s.stop()}catch{}this._free();this.off=0}return}this.off=0;
   if(this.pos)this.strip.place(this.pos,V,this.m,false,t);else this.strip.flat(V,this.o.pan,false,t);this.fresh=false;
-  const r=this.pitch*S.slow()*(this.entity?doppler(this.pos,this.vel):1);if(Math.abs(r-this.rate)>.004){this.rate=r;this.src.playbackRate.setTargetAtTime(r,t,.05)}}
+  const r=this.pitch*S.slow()*(this.entity?doppler(this.pos,this.vel):this.mv?doppler(this.pos,this.mv):1);if(Math.abs(r-this.rate)>.004){this.rate=r;this.src.playbackRate.setTargetAtTime(r,t,.05)}}
  kill(f=.05){if(this.dead)return;this.dead=true;this.playing=false;const s=this.src,st=this.strip;if(!s)return;const t=this.M.S.ac.currentTime;this.src=null;this.strip=null;st.g.gain.cancelScheduledValues(t);st.g.gain.setTargetAtTime(0,t,Math.max(.005,f/3));s.onended=()=>st.free();try{s.stop(t+f+.02)}catch{st.free()}}
  stop(f){this.kill(typeof f==='number'?f:this.loop?.15:.04)}
  setVolume(v){this.vol=+v||0;if(!this.loop&&this.src)this.tick()}setPitch(p){this.pitch=Math.max(.05,+p||1)}
- setPos(p){if(!p)return;if(this.pos){this.pos.x=p.x;this.pos.y=p.y;this.pos.z=p.z}else this.pos={x:p.x,y:p.y||0,z:p.z}}
+ setPos(p){if(!p)return;if(this.pos){const t=this.M.S.ctx.elapsed,d=t-(this.pt??-9);if(this.loop&&!this.entity&&d>.001){const k=1/d,x=(p.x-this.pos.x)*k,z=(p.z-this.pos.z)*k,ok=d<.3&&x*x+z*z<8000,v=this.mv||={x:0,y:0,z:0};v.x+=((ok?x:0)-v.x)*.3;v.z+=((ok?z:0)-v.z)*.3;this.pt=t}this.pos.x=p.x;this.pos.y=p.y;this.pos.z=p.z}else this.pos={x:p.x,y:p.y||0,z:p.z}}
 }
 export {NOOP};

@@ -7,7 +7,7 @@ import { normals } from './builder.js';
 // Draws every vehicle. Near ones get their own detailed body (1 draw + glass); the rest are instanced per model. Wheels, bullet holes,
 // lamp glow and light pools are instanced across the fleet.
 const m0 = new THREE.Matrix4(), m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4(), v0 = new THREE.Vector3(), q0 = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1), RPI = new THREE.Matrix4().makeRotationY(Math.PI);
-const DIST = { low: [38, 150], medium: [48, 190], high: [60, 240], ultra: [90, 340] };
+const DIST = { low: [30, 140], medium: [38, 180], high: [50, 230], ultra: [80, 340] };
 
 class Pool { // growing InstancedMesh with the vehicle attributes
   constructor(scene, geo, mat, cap, o = {}) { this.scene = scene; this.src = geo; this.mat = mat; this.o = o; this.n = 0; this.make(cap); }
@@ -67,7 +67,7 @@ export class Fleet {
   _spr(mesh, m, r, g, b, a) { if (mesh.n >= mesh.instanceMatrix.count) return; const i = mesh.n++; m.toArray(mesh.instanceMatrix.array, i * 16); const c = mesh.userData.col.array; c[i * 4] = r; c[i * 4 + 1] = g; c[i * 4 + 2] = b; c[i * 4 + 3] = a; }
   _end(mesh) { mesh.count = mesh.n; mesh.visible = mesh.n > 0; if (!mesh.n) return; for (const a of [mesh.instanceMatrix, mesh.userData.col]) if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, mesh.n * a.itemSize); a.needsUpdate = true; } }
 
-  wheelPool(type) { let p = this.wheels.get(type); if (!p) this.wheels.set(type, p = new Pool(this.root, wheelGeometry(type, 2), this.mWheel, 48, { shadow: true })); return p; }
+  wheelPool(type, q) { const k = type + q; let p = this.wheels.get(k); if (!p) this.wheels.set(k, p = new Pool(this.root, wheelGeometry(type, q), this.mWheel, 32, { shadow: true })); return p; }
   lodPool(t, l) { const k = t.id + l; let p = this.lods.get(k); if (!p) { this.lods.set(k, p = new Pool(this.root, lodGeometry(t, l), this.mLod, 8, { shadow: l === 1 })); p.begin(); } return p; }
 
   // World matrix of a body-local point that may sit on a moving door.
@@ -86,7 +86,7 @@ export class Fleet {
         const U = L.U, A = U.uPart.value; let mv = false; for (let i = 0; i < 4; i++) { const a = L.door[i], b = L.doorT[i]; if (a !== b) { const s = dt * (b > a ? 3.4 : 4.6); L.door[i] = b > a ? Math.min(b, a + s) : Math.max(b, a - s); if (L.door[i] === 0) this.onDoorShut?.(v, i); } if (L.door[i] > 0) mv = true; }
         const key = L.door[0] + L.door[1] * 3 + L.door[2] * 7 + L.door[3] * 13 + L.hood * 29; if (key !== L.partKey) { L.partKey = key; for (const p of t.doors) this.partMatrix(v, p.part, A[p.part]); this.partMatrix(v, 6, A[6]); if ((mv || L.hood) && !L.body.customDepthMaterial) L.body.customDepthMaterial = bodyDepth(U); }
         if (t.steer) this.partMatrix(v, 5, A[5]); U.uLamps.value.set(d.lampL === false ? 0 : 1, d.lampR === false ? 0 : 1, 1, 1); if (L.G) L.G.uGD.value = (d.dirt || 0) * .55 + (d.burn || 0);
-        this.wheelsOf(v, W, dt);
+        this.wheelsOf(v, W, dist > 17 ? 1 : 2);
         if (L.holes.length) for (const h of L.holes) { if (this.holeMesh.n >= 512) break; m0.copy(W); if (h.part) m0.multiply(this.partMatrix(v, h.part, m1)); m0.multiply(h.m); m0.toArray(this.holeMesh.instanceMatrix.array, this.holeMesh.n++ * 16); }
       } else if (dist < 1500) { if (lv === 2 || dist > 90) { v0.set(v.pos.x, v.pos.y + 1, v.pos.z); this._s = this._s || new THREE.Sphere(); this._s.center.copy(v0); this._s.radius = lv === 1 ? 14 : 5; if (!this.frustum.intersectsSphere(this._s)) continue; } this.lodPool(t, lv).push(W, L.state, L.p1, L.p2, L.pw); }
       if (on && (d.burn || 0) < .4 && dist < 900) this.lamps(v, W, dist, night, v === pl);
@@ -94,15 +94,15 @@ export class Fleet {
     }
     for (const p of this.wheels.values()) p.end(); for (const p of this.lods.values()) p.end(); this._end(this.glow); this._end(this.beam); this._end(this.holeMesh);
   }
-  spot(v, i) { const d = v.data, s = this.spots[i], n = shared.uNight.value; if (!s || !d.lights || (d.burn || 0) > .4 || (d.lampL === false && d.lampR === false)) return false; const h = v.vis.t.headlights[0]; v.object3D.updateMatrixWorld(); s.position.set(0, h[1] + .1, h[2] - .1).applyMatrix4(v.object3D.matrixWorld); s.target.position.set(0, h[1] - .9, h[2] + 12).applyMatrix4(v.object3D.matrixWorld); s.intensity = 260 * (.12 + .88 * n) * (d.lampL === false || d.lampR === false ? .5 : 1); return true; }
+  spot(v, i) { const d = v.data, s = this.spots[i], n = shared.uNight.value; if (!s || !d.lights || (d.burn || 0) > .4 || (d.lampL === false && d.lampR === false)) return false; const h = v.vis.t.headlights[0]; v.object3D.updateMatrixWorld(); s.position.set(0, h[1] + .1, h[2] - .1).applyMatrix4(v.object3D.matrixWorld); s.target.position.set(0, h[1] - .9, h[2] + 12).applyMatrix4(v.object3D.matrixWorld); s.intensity = 48 * (.12 + .88 * n) * (d.lampL === false || d.lampR === false ? .5 : 1); return true; }
   lamps(v, W, dist, night, mine) {
-    const t = v.vis.t, d = v.data, k = .15 + .85 * night; t.headlights.forEach((h, i) => { if ((i ? d.lampR : d.lampL) === false) return; v0.set(h[0], h[1], h[2] + .04).applyMatrix4(W); const vx = this.ctx.camera.position.x - v0.x, vz = this.ctx.camera.position.z - v0.z, l = Math.hypot(vx, vz) || 1, f = Math.max(0, (vx * W.elements[8] + vz * W.elements[10]) / l); if (f < .02) return; m0.makeScale(.34 + .5 * f * f, .3, .3).setPosition(v0); this._spr(this.glow, m0, 1, .78, .46, (1.0 + 5 * f ** 3) * k); });
-    const tl = t.tails[0]; v0.set(tl[0], tl[1], tl[2] - .03).applyMatrix4(W); m0.makeScale(.16, .16, .16).setPosition(v0); this._spr(this.glow, m0, 1, .06, .02, (d.braking ? 2.6 : .7) * k);
-    if (night > .25 && dist < 260 && this.ctx.quality !== 'potato') { m0.copy(W); m0.multiply(m1.makeTranslation(0, .06, t.dims.zMax)); this._spr(this.beam, m0, 1, .80, .50, (mine ? .10 : .34) * night); }
+    const t = v.vis.t, d = v.data, k = .15 + .85 * night; t.headlights.forEach((h, i) => { if ((i ? d.lampR : d.lampL) === false) return; v0.set(h[0], h[1], h[2] + .04).applyMatrix4(W); const vx = this.ctx.camera.position.x - v0.x, vz = this.ctx.camera.position.z - v0.z, l = Math.hypot(vx, vz) || 1, f = Math.max(0, (vx * W.elements[8] + vz * W.elements[10]) / l); if (f < .02) return; m0.makeScale(.26 + .30 * f * f, .3, .3).setPosition(v0); this._spr(this.glow, m0, 1, .78, .46, (.10 + 1.0 * f ** 4) * k); });
+    for (const tl of t.tails) { v0.set(tl[0], tl[1], tl[2] - .03).applyMatrix4(W); m0.makeScale(.16, .16, .16).setPosition(v0); this._spr(this.glow, m0, 1, .06, .02, (d.braking ? .8 : .16) * k); }
+    if (night > .25 && dist < 260 && this.ctx.quality !== 'potato') { m0.copy(W); m0.multiply(m1.makeTranslation(0, .06, t.dims.zMax)); this._spr(this.beam, m0, 1, .80, .50, (mine ? .015 : .075) * night); }
   }
-  wheelsOf(v, W, dt) {
+  wheelsOf(v, W, q) {
     const L = v.vis, t = L.t, B = v.data.body?.wheels, d = v.data;
-    for (let i = 0; i < t.wheels.length; i++) { if (L.hide >> i & 1) continue; const w = t.wheels[i], bi = w.dual ? (w.side > 0 ? 2 : 3) : i, b = B && B[bi], type = w.type || t.wheelType, S = WHEELS[type], flat = d.tyres && d.tyres[bi] < 1; m0.makeTranslation(w.x, (b?.hubY ?? w.y) - (flat && !b?.flat ? .06 : 0), w.z); if (w.front) m0.multiply(m1.makeRotationY(b?.steer ?? L.steer)); m0.multiply(m1.makeRotationX(b?.spin ?? 0)); if (w.side < 0) m0.multiply(RPI); const f = flat ? 1.22 : 1; m0.multiply(m1.makeScale((type === 'lug' ? 1 : t.tw / S.w) * f, w.r / S.r * (flat ? .95 : 1), w.r / S.r * (flat ? .95 : 1))); m1.multiplyMatrices(W, m0); this.wheelPool(type).push(m1, L.state, L.pw, L.p2, L.p3); }
-    for (const s of t.spares) { if (L.hide >> 8 & 1) break; const S = WHEELS[t.wheelType]; m0.makeTranslation(s.x, s.y, s.z); if (s.rear) m0.multiply(m1.makeRotationX(s.rx || 0)).multiply(m1.makeRotationY(Math.PI / 2)); else if (s.side < 0) m0.multiply(RPI); m0.multiply(m1.makeScale(t.tw / S.w, t.wr / S.r, t.wr / S.r)); m1.multiplyMatrices(W, m0); this.wheelPool(t.wheelType).push(m1, L.state, L.pw, L.p2, L.p3); }
+    for (let i = 0; i < t.wheels.length; i++) { if (L.hide >> i & 1) continue; const w = t.wheels[i], bi = w.dual ? (w.side > 0 ? 2 : 3) : i, b = B && B[bi], type = w.type || t.wheelType, S = WHEELS[type], flat = d.tyres && d.tyres[bi] < 1; m0.makeTranslation(w.x, (b?.hubY ?? w.y) - (flat && !b?.flat ? .06 : 0), w.z); if (w.front) m0.multiply(m1.makeRotationY(b?.steer ?? L.steer)); m0.multiply(m1.makeRotationX(b?.spin ?? 0)); if (w.side < 0) m0.multiply(RPI); const f = flat ? 1.22 : 1; m0.multiply(m1.makeScale((type === 'lug' ? 1 : t.tw / S.w) * f, w.r / S.r * (flat ? .95 : 1), w.r / S.r * (flat ? .95 : 1))); m1.multiplyMatrices(W, m0); this.wheelPool(type, q).push(m1, L.state, L.pw, L.p2, L.p3); }
+    for (const s of t.spares) { if (L.hide >> 8 & 1) break; const S = WHEELS[t.wheelType]; m0.makeTranslation(s.x, s.y, s.z); if (s.rear) m0.multiply(m1.makeRotationX(s.rx || 0)).multiply(m1.makeRotationY(Math.PI / 2)); else if (s.side < 0) m0.multiply(RPI); m0.multiply(m1.makeScale(t.tw / S.w, t.wr / S.r, t.wr / S.r)); m1.multiplyMatrices(W, m0); this.wheelPool(t.wheelType, q).push(m1, L.state, L.pw, L.p2, L.p3); }
   }
 }

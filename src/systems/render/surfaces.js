@@ -40,8 +40,8 @@ export const SURF={
   float h=max(max(a.x,b.x),c.x);vec3 s=a.x>=h?a:(b.x>=h?b:c);vec3 soil=ovl(hx(0x4a3f2a),n2,.8);
   vec3 g=mix(hx(0x3f4a20),hx(0x6f7a37),s.z);g=mix(g,hx(0xa8955a),rmp(.55,.95,s.y+ (n-.5)*.9)*.85);g=mix(g,hx(0x59652c),rmp(.6,.4,n)*.4);
   o.a=mix(soil,g*(.75+.4*s.z),rmp(.05,.3,h));o.h=h*.035;o.r=.93;o.ao=mix(.42,1.,rmp(0.,.75,h));`],
- dirt:[3.,`float n=fbm(p*4.,4.),m=fbm(p*17.,17.),f=fbm3(p*80.,80.);vec4 w=wor(p*26.,26.,1.);float id=h21(w.zw);float peb=step(.72,id)*smoothstep(.36*id,.2*id,w.x);
-  vec3 c=mix(hx(0x7d6242),hx(0x9c7d55),n);c=ovl(c,m,.5);c=ovl(c,f,.5);c=mix(c,hx(0x5f4a33),rmp(.55,.75,m)*.4);c=mix(c,mix(hx(0x8d8069),hx(0xb0a288),h11(id*91.)),peb*.85);
+ dirt:[3.,`float n=fbm(p*4.,4.),m=fbm(p*17.,17.),f=fbm3(p*80.,80.);vec4 w=wor(p*26.,26.,1.);float id=h21(w.zw);float peb=step(.8,id)*smoothstep(.0,.1,(.1+.28*h11(id*57.))-w.x-(f-.5)*.22);
+  vec3 c=mix(hx(0x7a644a),hx(0x988063),n);c=ovl(c,m,.5);c=ovl(c,f,.5);c=mix(c,hx(0x5f4a33),rmp(.55,.75,m)*.4);c=mix(c,mix(hx(0x8d8069),hx(0xb0a288),h11(id*91.)),peb*.85);
   o.a=c;o.h=n*.02+m*.012+f*.003+peb*.012;o.r=.96-peb*.1;o.ao=.75+.25*rmp(.3,.6,m);`],
  mud:[3.,`float n=fbm(p*4.,4.),m=fbm(p*12.,12.),f=fbm3(p*50.,50.);float ch=abs(fbm(p*6.+3.,6.)-.5)*2.;vec3 c=mix(hx(0x3b2b1c),hx(0x62492f),m);c=ovl(c,f,.35);float wet=rmp(.52,.42,n*.6+m*.4);o.a=c*mix(1.,.66,wet);o.h=(n*.05+m*.03+ch*.012)*(1.-wet*.75)+f*.0015*(1.-wet);o.r=mix(.8,.16,wet);o.ao=.8+.2*m;`],
  asphalt:[3.2,`float n=fbm(p*5.,5.),f=fbm3(p*110.,110.);vec4 w=wor(p*90.,90.,1.);float id=h21(w.zw);float st=smoothstep(.5,.2,w.x);vec3 c=mix(hx(0x4b4945),hx(0x67625a),id*st);c=ovl(c,n,.45);c=ovl(c,f,.4);
@@ -59,7 +59,7 @@ export const SURF={
  wood_dark:[2.4,`o=planks(p,14.,hx(0x3f2415),hx(0x5f3820),0.,.018,.36);o.h*=.35;`],
  plaster:[3.,`float n=fbm(p*5.,5.),m=fbm(p*26.,26.),f=fbm3(p*70.,70.);float k=cracks(p,3.,.01)*rmp(.52,.62,n);vec3 c=ovl(hx(0xd3c5a8),n,.2);c=ovl(c,m,.12);c=mix(c,hx(0xa58f6c),rmp(.6,.82,fbm(p*3.+4.,3.))*.35);o.a=mix(c,hx(0x6e5d47),k*.7);o.h=m*.004+f*.0014-k*.003;o.r=.92;o.ao=1.-k*.3;`],
  metal:[1.6,`float n=fbm(p*5.,5.),f=fbm3(p*60.,60.);float sc=strokes(p,16.,1.8,.012,0.,6.3,3.).x;vec3 c=ovl(hx(0x7c7b78),n,.3);c=mix(c,hx(0xa9a7a2),step(.01,sc)*.5);float ru=rmp(.66,.78,n*.7+f*.3);o.a=mix(c,hx(0x6b4a33),ru*.7);o.h=f*.0004-step(.01,sc)*.0003;o.r=mix(.42+.16*f,.85,ru);o.m=1.-ru*.85;`],
- metal_rust:[2.,`float n=fbm(p*5.,5.),m=fbm(p*20.,20.),f=fbm3(p*70.,70.);vec3 c=mix(hx(0x5a2f1c),hx(0x9a5a2e),m);c=mix(c,hx(0xb5763c),rmp(.6,.8,f*.5+m*.5)*.6);c=mix(c,hx(0x3a241b),rmp(.55,.72,n)*.6);float bare=rmp(.68,.74,fbm(p*6.+5.,6.));o.a=mix(c,hx(0x6f6a64),bare*.7);o.h=(m*.003+f*.0016)*(1.-bare);o.r=mix(.9,.5,bare);o.m=bare*.8+.08;`],
+ metal_rust:[2.,`float n=fbm(p*5.,5.),m=fbm(p*20.,20.),f=fbm3(p*70.,70.);vec3 c=mix(hx(0x50301f),hx(0x85573a),m);c=mix(c,hx(0x9c6e45),rmp(.6,.8,f*.5+m*.5)*.6);c=mix(c,hx(0x3a241b),rmp(.55,.72,n)*.6);float bare=rmp(.68,.74,fbm(p*6.+5.,6.));o.a=mix(c,hx(0x6f6a64),bare*.7);o.h=(m*.003+f*.0016)*(1.-bare);o.r=mix(.9,.5,bare);o.m=bare*.8+.08;`],
  metal_corrugated:[4.,`float x=p.x*52.;float wv=.5+.5*cos(x*6.2831853);float n=fbm(p*7.,7.),f=fbm3(p*100.,100.),st=fbm(vec2(p.x*40.,p.y*2.),1.*40.);st=.5*vn(vec2(p.x*104.,p.y*4.),104.)+.5*vn(vec2(p.x*52.,p.y*8.),52.);
   float seam=smoothstep(.006,.002,abs(fract(p.y*2.)-.5));float ru=rmp(.56,.72,n*.45+st*.4+f*.15+seam*.12+(1.-wv)*.04);vec3 c=ovl(hx(0x9b9d9a),f,.22);c=ovl(c,n,.25);vec3 r=mix(hx(0x6b3b21),hx(0xa4632f),f);o.a=mix(c,r,ru)*mix(.7,1.,wv)*(1.-seam*.4);o.h=wv*.018+seam*.003+f*.0004*ru;o.r=mix(.46,.88,ru);o.m=.85*(1.-ru);o.ao=mix(.62,1.,wv);`],
  glass:[2.,`float n=fbm(p*3.,3.),f=fbm(p*14.,14.);o.a=vec3(.20,.24,.24);o.h=n*.006;o.r=.04+.22*rmp(.55,.8,f);`],
@@ -69,9 +69,9 @@ export const SURF={
   float drop=(id-.5)*.12;float fy=f.y-drop;float gapx=smoothstep(.0,.035,min(f.x,1.-f.x));float butt=rmp(.0,.07,fy);vec3 c=mix(hx(0x57483a),hx(0x857463),id);c=ovl(c,g2,.5);c=ovl(c,fi,.3);c=mix(c,hx(0x5d6040),rmp(.6,.8,n)*.35);
   o.a=c*mix(.35,1.,butt*gapx);o.h=(1.-fy)*.012*gapx+g2*.0015;o.r=.94;o.ao=mix(.4,1.,butt*gapx);`],
  roof_tar:[3.,`float n=fbm(p*4.,4.),f=fbm3(p*100.,100.);float s=fract(p.y*3.);float seam=smoothstep(.02,.012,min(s,1.-s));vec3 c=ovl(hx(0x37352f),n,.6);c=ovl(c,f,.7);c=mix(c,hx(0x6a5f4d),rmp(.55,.8,n)*.35);o.a=mix(c,hx(0x1d1b19),seam*.7);o.h=f*.0016+seam*.003+n*.004;o.r=mix(.93,.55,seam);`],
- leather:[.5,`vec4 w=wor(p*46.,46.,1.),w2=wor(p*19.,19.,1.);float n=fbm(p*5.,5.);float k=rmp(0.,.22,w.y-w.x);float cr=rmp(.0,.06,w2.y-w2.x);vec3 c=ovl(hx(0x6b4128),n,.6);c=mix(c*.62,c,k);c=mix(c*.75,c,cr);o.a=mix(c,hx(0x93643f),rmp(.6,.8,n)*.4);o.h=k*.0004+cr*.0003;o.r=mix(.62,.46,k);o.ao=mix(.7,1.,k);`],
+ leather:[.5,`vec4 w=wor(p*46.,46.,1.),w2=wor(p*19.,19.,1.);float n=fbm(p*5.,5.);float k=rmp(0.,.22,w.y-w.x);float cr=rmp(.0,.06,w2.y-w2.x);vec3 c=ovl(hx(0x5e4030),n,.6);c=mix(c*.62,c,k);c=mix(c*.75,c,cr);o.a=mix(c,hx(0x93643f),rmp(.6,.8,n)*.4);o.h=k*.0004+cr*.0003;o.r=mix(.62,.46,k);o.ao=mix(.7,1.,k);`],
  cloth:[.25,`vec2 q=p*96.;float tw=fract((q.x+q.y)/4.);float a=abs(fract(q.x)-.5),b=abs(fract(q.y)-.5);float wv=step(.5,tw)>.5?1.-a*1.5:1.-b*1.5;float n=fbm(p*6.,6.),f=vn(q,96.);vec3 c=hx(0x8a8479)*(.74+.3*wv);c=ovl(c,f,.2);c=ovl(c,n,.12);o.a=c;o.h=wv*.00022+f*.00006;o.r=.96;o.ao=.8+.2*wv;`],
- paint_black:[2.,`float n=fbm(p*4.,4.),f=fbm3(p*60.,60.);float d=rmp(.5,.85,n);o.a=mix(hx(0x121214),hx(0x4c4235),d*.13);o.h=n*.0006;o.r=.16+.12*n+d*.22+f*.03;`],
+ paint_black:[2.,`float n=fbm(p*4.,4.),f=fbm3(p*60.,60.);float d=rmp(.5,.85,n);o.a=mix(hx(0x0a0a0c),hx(0x4c4235),d*.10);o.h=n*.0006;o.r=.16+.12*n+d*.22+f*.03;`],
  chrome:[1.5,`float n=fbm(p*5.,5.),f=fbm3(p*70.,70.);float s=rmp(.66,.85,n*.6+f*.4);o.a=mix(hx(0xd9d8d4),hx(0x8d7a62),s*.5);o.r=.08+.07*n+s*.35;o.m=1.;`],
  rubber:[.6,`float n=fbm(p*5.,5.),f=fbm3(p*50.,50.);vec3 c=ovl(hx(0x2b2a29),f,.4);o.a=mix(c,hx(0x6d5f4b),rmp(.5,.8,n)*.35);o.h=f*.0004;o.r=.88;`],
  water:[4.,`o.a=vec3(.2);o.r=.05;`],

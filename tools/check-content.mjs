@@ -1,5 +1,5 @@
 import fs from 'fs';import path from 'path';import {pathToFileURL} from 'url';import {LOC,WORLD_SIZE} from '../src/data/locations.js';
-const root=path.resolve(import.meta.dirname,'../src/content'),filter=process.argv[2]||'';let bad=0,n={};const ids=new Map(),all=[];
+const root=path.resolve(import.meta.dirname,'../src/content'),filter=process.argv[2]||'';fs.mkdirSync(root,{recursive:true});let bad=0,n={};const ids=new Map(),all=[];
 const err=(f,m)=>{bad++;console.log('ERR',f,m)};
 const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):e.name.endsWith('.js')&&e.name[0]!=='_'?[path.join(d,e.name)]:[]);
 const T={goto:['at'],cutscene:['shots'],dialogue:['lines'],choice:['options'],enter:['vehicle'],steal:['vehicle'],deliver:['at'],collect:[],eliminate:['keys'],defend:['seconds'],escape:[],lose:['key'],chase:['key'],follow:['key'],escort:['key','at'],destroy:['keys'],rob:['at'],race:['checkpoints'],minigame:['game'],survive:['seconds'],wait:['seconds'],interact:[],photograph:[],sneak:['at'],hold_up:['key'],rescue:['key','at'],buy:['item'],plant:['item','at'],switch:['to'],label:['name'],jump:['to'],ending:['id']};

@@ -57,7 +57,7 @@ export function createPartner(S){
 
   function board(p,dt){const a=S.active,v=a.vehicle;if(p.approach){S.veh.approachStep(p,dt);return}if(p.mode==='cover')S.motor.leaveCover(p);const D=dist2D(p.pos,v.pos),sp=Math.abs(S.veh.speedOf(v));let seat=p.wantSeat??(a.seat===0?S.veh.freeSeat(v):(v.data.seats?.[0]?S.veh.freeSeat(v):0));if(seat<0||v.data.seats?.[seat]&&v.data.seats[seat]!==p.e)seat=S.veh.freeSeat(v);
     if(seat<0){follow(p,dt);return}if(D<9&&sp<2){p.wantSeat=undefined;S.veh.begin(p,v,seat,true);lagT=0;return}
-    lagT+=dt;if((D>38||lagT>9)&&!S.far&&(!visible(p.pos)||D>60)){lagT=0;if(p.down)return;p.wantSeat=undefined;S.veh.enter(p,v,seat);return}
+    lagT+=dt;if((D>38||lagT>9)&&!S.far&&(!visible(p.pos)||D>60)){lagT=0;if(p.down)return;p.wantSeat=undefined;S.veh.enter(p,v,seat,true);return}
     go(p,v.pos.x,v.pos.z,{run:true,sprint:true,stop:2})}
 
   function riding(p,dt){const a=S.active,v=p.vehicle,I=p.in;I.mag=0;if(a.vehicle!==v&&!a.approach){if(S.order==='hold'&&!threat)return;if(Math.abs(S.veh.speedOf(v))<4||dist2D(a.pos,v.pos)>12){S.veh.stopAI();if(S.veh.freeSeat&&(!a.vehicle||a.vehicle!==v)){S.veh.exit(p)}}else if(p.seat===0)S.veh.release(v);return}
@@ -66,7 +66,7 @@ export function createPartner(S){
 
   return{get mode(){return mode},get threat(){return threat},trail,warp,reset(){trail.length=0;threat=null;cov=null;stuck=0;reviveT=0;lagT=0},
     setOrder(k){if(S.remote)return;orderPos=k==='hold'||k==='cover'?S.partner.pos.clone():null;const p=S.partner;p._cs=0;if(k!=='cover'&&p.mode==='cover')S.motor.leaveCover(p);if(k==='cover'){const f=S.motor.findCover(p,Math.sin(S.cam.yaw),Math.cos(S.cam.yaw),7);if(f)cov={...f,t:6}}
-      if(k==='drive'){const a=S.active;if(a.vehicle){if(p.vehicle===a.vehicle&&a.seat===0){const v=a.vehicle,s=p.seat;S.veh.exit(a);S.veh.exit(p);S.veh.enter(p,v,0);S.veh.enter(a,v,s||1)}else p.wantSeat=0}else{const v=S.veh.nearest(a.pos,30);if(v){p.wantSeat=undefined;S.veh.begin(p,v,0,true)}}}},
+      if(k==='drive'){const a=S.active;if(a.vehicle){if(p.vehicle===a.vehicle&&a.seat===0){const v=a.vehicle,s=p.seat;S.veh.exit(a);S.veh.exit(p);S.veh.enter(p,v,0,true);S.veh.enter(a,v,s||1,true)}else p.wantSeat=0}else{const v=S.veh.nearest(a.pos,30);if(v){p.wantSeat=undefined;S.veh.begin(p,v,0,true)}}}},
     update(p,dt){const a=S.active,I=p.in;if(a.mode!=='car'&&a.grounded)drop(a);I.yaw=p.heading;if(p.down||p.scripted){I.mag=0;I.x=I.z=0;I.aim=I.fire=false;if(p.scripted&&p.goal){if(go(p,p.goal.x,p.goal.z,{run:p.goal.run,stop:p.goal.stop||.7})){const f=p.goal.done;p.goal=null;f?.(true)}}return}
       if((think-=dt)<=0){think=.35;const was=threat;threat=findThreat(p);if(threat&&!was)S.bark(p,'combat');if(!threat)cov=null}
       if((talk-=dt)<0){talk=70+Math.random()*80;if(!threat&&dist2D(p.pos,a.pos)<9&&ctx.input.context==='game'&&!ctx.state.missions.active)S.bark(p,a.vehicle?'drive_idle':'idle')}

@@ -15,7 +15,7 @@ export const RIVERS=[
  {id:'westfork',name:'West Fork',color:'brown',depth:2,valley:60,mouth:'trinity',pts:[[-3900,1750,5],[-2900,1650,6],[-2000,1500,7],[-1400,1420,8],[-1050,1330,9],[-800,1356,10],[-600,1400,10],[-430,1480,12]]},
  {id:'raccoon',name:'Middle Raccoon River',color:'green',depth:1.8,valley:55,mouth:'missouri',pts:[[-1300,-3900,7],[-700,-3150,8],[-260,-2920,9],[-60,-2890,9],[90,-2800,9],[120,-2580,10],[60,-2450,11],[100,-2360,12]]},
  {id:'cimarron',name:'Cimarron River',color:'red',depth:1.2,valley:80,mouth:'arkansas',pts:[[-3900,-1050,9],[-3000,-1180,10],[-2300,-1080,11],[-1700,-1000,11],[-1200,-1080,12],[-700,-1000,13],[-330,-1050,14],[-120,-960,15]]},
- {id:'spring',name:'Spring River',color:'green',depth:1.6,valley:90,mouth:'arkansas',pts:[[1650,-1600,5],[1540,-1300,6],[1430,-1050,7],[1340,-800,8],[1150,-560,9],[960,-420,10]]},
+ {id:'spring',name:'Spring River',color:'green',depth:1.6,valley:90,mouth:'arkansas',pts:[[1730,-1600,5],[1650,-1310,6],[1470,-1050,7],[1340,-800,8],[1150,-560,9],[960,-420,10]]},
  {id:'bienville',name:'Black Lake Bayou',color:'bayou',depth:1.8,valley:60,mouth:'red',pts:[[2900,900,8],[2620,1250,9],[2560,1500,9],[2590,1850,9],[2330,2150,10],[2050,2420,12],[1800,2500,12],[1500,2500,14]]},
  {id:'mulberry',name:'Mulberry Creek',color:'green',depth:1.4,valley:150,mouth:'arkansas',pts:[[2750,-1050,4],[2420,-800,5],[2380,-520,6],[2260,-240,7],[2300,-20,8]]},
  {id:'walnut',name:'Walnut Creek',color:'brown',depth:1,valley:34,small:true,mouth:'trinity',pts:[[1100,1900,3.4],[850,2080,3.6],[540,2200,4],[420,2290,4],[380,2420,5]]},

@@ -58,7 +58,7 @@ export async function genRoads(W,pause=()=>{}){
  const keepOut=(p,half,ends)=>{for(const q of W.pads){if(q.town){const R=q.town.radius+half+4,d=Math.hypot(p[0]-q.x,p[1]-q.z);if(d<R&&!ends.some(e=>dist(e,p)<70&&Math.hypot(e[0]-q.x,e[1]-q.z)<R+75)){p[0]=q.x+(p[0]-q.x)/d*R;p[1]=q.z+(p[1]-q.z)/d*R}}
    else if(q.w){const s=q.loc._site,h=s?.heading??0,c=Math.cos(h),sn=Math.sin(h),dx=p[0]-q.x,dz=p[1]-q.z;let u=dx*c-dz*sn,v=dx*sn+dz*c;const U=q.w/2+half+7,V=q.d/2+half+6;if(Math.abs(u)<U&&Math.abs(v)<V){if(U-Math.abs(u)<V-Math.abs(v))u=Math.sign(u||1)*U;else v=Math.sign(v||1)*V;p[0]=q.x+u*c+v*sn;p[1]=q.z-u*sn+v*c}}}};
  const relax=(P,half,it,hold,ends)=>{P=resample(P,12);const F=P.map(p=>hold.some(h=>dist(h,p)<13));for(const h of hold){let b=0;P.forEach((p,i)=>{if(dist(p,h)<dist(P[b],h))b=i});if(dist(P[b],h)<13)P[b]=h.slice(0,2)}
-  for(let k=0;k<it;k++){const Q=P.map(p=>p.slice());for(let i=1;i<P.length-1;i++)if(!F[i]){P[i][0]=(Q[i-1][0]+Q[i+1][0])*.4+Q[i][0]*.2;P[i][1]=(Q[i-1][1]+Q[i+1][1])*.4+Q[i][1]*.2;if(k>it*.5||k%5===0)keepOut(P[i],half,ends)}}
+  for(let k=0;k<it;k++){const Q=P.map(p=>p.slice());for(let i=1;i<P.length-1;i++)if(!F[i]||k>it-22){P[i][0]=(Q[i-1][0]+Q[i+1][0])*.4+Q[i][0]*.2;P[i][1]=(Q[i-1][1]+Q[i+1][1])*.4+Q[i][1]*.2;if(k>it*.5||k%5===0)keepOut(P[i],half,ends)}}
   P=resample(P,6);for(let k=0;k<3;k++)for(let i=1;i<P.length-1;i++)if(!hold.some(h=>dist(h,P[i])<4))keepOut(P[i],half,ends);return P};
  // Lay a finished polyline into the graph. Stretches that hug an existing road are dropped and reuse it; crossings become junctions.
  const lay=(P,kind,a,b,o={})=>{const half=KINDS[kind].half,T=17;const nr=P.map(p=>nearest(p,T,e=>!e.street&&!e.noJoin));const runs=[];for(let i=0;i<P.length;){const v=!!nr[i];let j=i;while(j+1<P.length&&!!nr[j+1]===v)j++;runs.push([v,i,j]);i=j+1}
@@ -121,6 +121,9 @@ export async function genRoads(W,pause=()=>{}){
   townLots[t.id]=out}
  await pause();
 
+ // ease the corner where two roads simply continue into each other
+ for(const n of nodes){if(n.town||n.edges.length!==2||n.edges.some(e=>e.street||e.noJoin)||(n.loc&&lotOf[n.loc]?.w))continue;const[a,b]=n.edges;if(a===b)continue;const A=a.a===n.id?[...a.P].reverse():a.P.slice(),B=b.a===n.id?b.P.slice():[...b.P].reverse();const k0=Math.min(9,A.length-1),k1=Math.min(9,B.length-1),Q=[...A.slice(-k0-1),...B.slice(1,k1+1)].map(p=>p.slice());for(let k=0;k<26;k++){const q=Q.map(p=>p.slice());for(let i=1;i<Q.length-1;i++)for(const c of[0,1])Q[i][c]=q[i][c]*.4+(q[i-1][c]+q[i+1][c])*.3}
+  for(let i=0;i<=k0;i++)A[A.length-1-k0+i]=Q[i];for(let i=0;i<=k1;i++)B[i]=Q[k0+i].slice();[n.x,n.z]=Q[k0];a.P=a.a===n.id?A.reverse():A;b.P=b.a===n.id?B:B.reverse();bb(a);bb(b)}
  // --- final geometry: heights
  for(const e of edges){if(e.street)e.P=resample(e.P,8);else e.P=resample(e.P,6);e.n=e.P.length}
  const H=W.H,ty=(x,z)=>heightTri(H,x,z);

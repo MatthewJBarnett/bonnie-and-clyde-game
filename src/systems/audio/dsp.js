@@ -30,7 +30,7 @@ export function createKit(){
     b[i]=w==='sin'?Math.sin(TAU*p):w==='saw'?2*p-1-pb(p,dt):w==='tri'?1-4*Math.abs(p-.5):(p<pw?1:-1)+pb(p,dt)-pb((p+1-pw)%1,dt)-2*pw+1}return b};
   // modes: [freq, decay seconds, amp]; struck resonator bank with random phase-free onset
   h.modal=(d,modes)=>{const b=z(d);for(const[f,tau,a]of modes){if(f>sr*.46)continue;const w=TAU*f/sr,k=Math.exp(-1/(tau*sr)),c=2*k*Math.cos(w),k2=k*k;let y1=0,y2=-Math.sin(w)*a/k;const n=Math.min(b.length,Math.ceil(tau*sr*8));
-    for(let i=0;i<n;i++){const y=c*y1-k2*y2;y2=y1;y1=y;b[i]+=y}}return b};
+    for(let i=0;i<n;i++){const y=c*y1-k2*y2;y2=y1;y1=y;b[i]+=y}}const q=Math.round(b.length*.15);if(d>.05)for(let i=0;i<q;i++)b[b.length-1-i]*=i/q;return b};
   h.sat=(b,k)=>{const m=1/Math.tanh(k);for(let i=0;i<b.length;i++)b[i]=Math.tanh(b[i]*k)*m;return b};
   h.taps=(b,list)=>{const s=b.slice();for(const[t,g,f]of list){const c=f?h.lp(s.slice(),f):s;h.mix(b,c,g,t)}return b};
   h.pad=(b,d)=>{const o=z(d);o.set(b.subarray(0,Math.min(b.length,o.length)));return o};

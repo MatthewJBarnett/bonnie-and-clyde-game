@@ -51,7 +51,7 @@ export default{id:'render',order:1,runWhenPaused:true,loading:'Setting up the li
   setDof(o){dof=o?{focus:Math.max(.2,o.focus||6),aperture:clamp(o.aperture??1,0,3)}:null},
   lightning(az=Math.random()*6.283,power=1){const d=300+Math.random()*2200;bolt=power;sky.dome.material.uniforms.uBolt.value.set(az,Math.random(),0,power);return d/343},
   capture(w=640){api.render(true);const c=document.createElement('canvas');c.width=w;c.height=Math.round(w*R.domElement.height/R.domElement.width);const g=c.getContext('2d');g.filter=ctx.canvas.style.filter||'none';g.drawImage(R.domElement,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)},
-  isRoofed:(x,z)=>null,invalidateRoofs:()=>top.invalidate(),lights,_top:top,stats:()=>({calls:info.calls,triangles:info.triangles,textures:R.info.memory.textures,geometries:R.info.memory.geometries,programs:R.info.programs?.length||0,scale,quality:q,fps:1/ema,lights:lights.all.length}),
+  isRoofed:(x,z)=>null,invalidateRoofs:()=>top.invalidate(),lights,_top:top,_sky:sky,stats:()=>({calls:info.calls,triangles:info.triangles,textures:R.info.memory.textures,geometries:R.info.memory.geometries,programs:R.info.programs?.length||0,scale,quality:q,fps:1/ema,lights:lights.all.length}),
   get ambient(){return amb},get exposure(){return expBase},
   render};
  delete api.isRoofed;
@@ -73,25 +73,25 @@ export default{id:'render',order:1,runWhenPaused:true,loading:'Setting up the li
   else{lightDir.copy(moonDir);sunCol.setRGB(.5,.66,1);const own=given>.6&&d.y>.02;inten=(own?clamp(sunIn.intensity,.05,.45):.2)*sst(night,.35,.8)*over*dustDim}
   sun.color.copy(sunCol);sun.intensity=Math.max(0,inten);sun.position.copy(lightDir);sun.updateMatrixWorld();
   U.uGray.value=clamp(sst(A.cloudCover,.7,1)*.6+A.dust*.5,0,1);
-  c1.copy(o.sunT).multiplyScalar(5.6*sst(night,.8,.4)*(1-.7*A.dust));if(night>.5)c1.setRGB(.05,.068,.1).multiplyScalar(1);sky.cloudUniforms.uSunCol.value.copy(c1);sky.dome.material.uniforms.uDisc.value.copy(o.sunT).multiplyScalar((1-A.dust*.8)*(1-storm*.8));
+  c1.setRGB(Math.pow(o.sunT.r,.55),Math.pow(o.sunT.g,.62),Math.pow(o.sunT.b,.75)).multiplyScalar(5.6*(1-sst(night,.4,.8))*(1-.7*A.dust));if(night>.5)c1.setRGB(.05,.068,.1).multiplyScalar(1);sky.cloudUniforms.uSunCol.value.copy(c1);sky.dome.material.uniforms.uDisc.value.copy(o.sunT).multiplyScalar((1-A.dust*.8)*(1-storm*.8));
   // haze
-  const cov=sst(A.cloudCover,.5,1);haze.copy(o.horizon);haze.r+=.010;haze.g+=.0125;haze.b+=.018;const l=haze.r*.3+haze.g*.5+haze.b*.2;tint.setRGB(l,l*1.0,l*1.03);haze.lerp(tint,.25+.25*sst(sunDir.y,0,.3)+.45*cov);haze.multiplyScalar(1-.35*cov*(1-storm)-.62*storm);
+  const cov=sst(A.cloudCover,.5,1);haze.copy(o.horizon);haze.r+=.010;haze.g+=.0125;haze.b+=.018;const l=haze.r*.3+haze.g*.5+haze.b*.2;tint.setRGB(l,l*1.0,l*1.03);haze.lerp(tint,.25+.4*sst(sunDir.y,0,.3)+.45*cov);haze.multiplyScalar(1-.35*cov*(1-storm)-.62*storm);
   if(A.dust>0){tint.setRGB(.86,.56,.30).multiplyScalar(l*1.05*(1-.45*A.dust));haze.lerp(tint,sst(A.dust,0,.45))}
   if(useFog){const ul=Math.max(.004,userFog.r*.3+userFog.g*.5+userFog.b*.2);tint.copy(userFog).multiplyScalar(l*(1-.35*cov)/ul);haze.lerp(tint,clamp(.18+A.fogDensity*60,0,.75)*(1-A.dust*.6))}
-  sideC.copy(o.side).multiplyScalar((1-cov*.9)*(1-A.dust*.8)*sst(night,.95,.4));
+  sideC.copy(o.side).multiplyScalar((1-cov*.9)*(1-A.dust*.8)*(1-sst(night,.4,.95)));
   const a=atmo,w=A.wind;a[0]=lightDir.x;a[1]=lightDir.y;a[2]=lightDir.z;a[3]=1;a[4]=haze.r;a[5]=haze.g;a[6]=haze.b;a[7]=Math.max(.00001,A.fogDensity+A.dust*A.dust*.028+A.rain*.0011+A.snowfall*.002);
   a[8]=sideC.r;a[9]=sideC.g;a[10]=sideC.b;a[11]=1;const thick=clamp((a[7]-.0006)/.004,0,1);a[12]=lerp(1/420,1/140,thick)*(1-.6*A.dust);a[13]=0;a[14]=1;a[15]=ctx.elapsed%4096;
   a[16]=A.wetness;a[17]=A.rain;a[18]=A.snow;a[19]=night;a[20]=w.x;a[21]=w.z;a[22]=(night>.6?0:.72)*sst(A.cloudCover,.08,.3)*(1-sst(A.cloudCover,.72,.92))*(1-A.dust);a[23]=A.cloudCover;
-  a[24]=st.cloudX;a[25]=st.cloudZ;a[26]=1/15000;a[27]=1300;a[34]=.16;a[35]=bolt*.6;
+  a[24]=st.cloudX;a[25]=st.cloudZ;a[26]=1/15000;a[27]=1300;a[34]=.27;a[35]=bolt*.6;
   a[36]=lerp(haze.r,o.zenith.r,.6);a[37]=lerp(haze.g,o.zenith.g,.6);a[38]=lerp(haze.b,o.zenith.b,.6);a[39]=A.dust;if(thick>0||A.dust>0){a[36]=lerp(a[36],haze.r,Math.max(thick,A.dust));a[37]=lerp(a[37],haze.g,Math.max(thick,A.dust));a[38]=lerp(a[38],haze.b,Math.max(thick,A.dust))}
   a[40]=A.mist*.03;a[41]=1/9;S.fog.color.copy(haze);S.fog.density=a[7];
   // ambient estimate for particles, ground bounce and env gain
   amb.copy(o.zenith).multiplyScalar(.55).add(c2.copy(haze).multiplyScalar(.6));amb.r+=.004;amb.g+=.0055;amb.b+=.008;lum=amb.r*.3+amb.g*.55+amb.b*.15;const e=inten*Math.max(.05,lightDir.y)/Math.PI;
   ground.setRGB(.20*(amb.r*1.1+sunCol.r*e),.165*(amb.g*1.1+sunCol.g*e),.115*(amb.b*1.1+sunCol.b*e)).multiplyScalar(1.1);
-  parts.light.copy(amb).multiplyScalar(.9).addScalar(bolt*.8+.012);parts.light.r+=sunCol.r*inten*.03;parts.light.g+=sunCol.g*inten*.03;parts.light.b+=sunCol.b*inten*.03;
+  parts.light.copy(amb).multiplyScalar(.9).addScalar(bolt*.8+.012+night*.02);parts.light.r+=sunCol.r*inten*.03;parts.light.g+=sunCol.g*inten*.03;parts.light.b+=sunCol.b*inten*.03;
   st.envGain=1.0+bolt*2.5+night*.35;mats.setNight(Math.max(night,1-sst(sunDir.y,-.02,.22),storm*.6));
   // base exposure: bright noon ~1, dusk opens up, night stays dark but readable
-  const dusk=1-sst(sunDir.y,-.06,.3);expBase=A.exposure*lerp(lerp(2.0,3.2,dusk),6.5,night)*(1+.35*cov*(1-night)+.3*storm*(1-night)+.35*A.dust*(1-night));
+  const dusk=1-sst(sunDir.y,-.06,.3);expBase=A.exposure*lerp(lerp(1.9,3.0,dusk),6.5,night)*(1+.35*cov*(1-night)+.3*storm*(1-night)+.35*A.dust*(1-night));
   rayK=(1-cov*.8)*(1-storm)*(night>.6?.0:1)*(.10+.5*clamp(a[7]*300,0,1)+.35*(1-sst(sunDir.y,.05,.45)));return moved}
  function render(cap){const cam=ctx.camera,now=ctx.elapsed;R.info.reset();frame++;const dt=Math.max(0,now-Math.max(0,lastEl));lastEl=now;
   st.cloudX+=(A.wind.x*2.2+3)*dt;st.cloudZ+=(A.wind.z*2.2+1)*dt;

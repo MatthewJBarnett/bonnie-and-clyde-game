@@ -4,7 +4,7 @@ import {NOISE} from './glsl.js';
 import {SURF,SURF_PARS} from './surfaces.js';
 import {run} from './fsq.js';
 import {atmo} from './chunks.js';
-const GROUND=new Set(['grass','dirt','mud','asphalt','gravel','sand','rock','water']),NATURAL=new Set([...GROUND,'concrete','plaster','bark','hay','leather','metal','metal_rust','roof_tar']),UVM=new Set(['foliage','glass_lit','paper']);
+const GROUND=new Set(['grass','dirt','mud','asphalt','gravel','sand','rock','water']),NATURAL=new Set([...GROUND,'concrete','plaster','hay','leather','metal','metal_rust']),UVM=new Set(['foliage','glass_lit','paper']);
 // per material: macro variation, puddles, normal strength, extra standard-material settings
 const CFG={grass:{macro:.75,puddle:.0},dirt:{macro:.5},mud:{macro:.4},asphalt:{macro:.4},gravel:{macro:.35,puddle:.6},sand:{macro:.3,puddle:.3},rock:{macro:.4,puddle:.3},concrete:{macro:.32},brick_red:{macro:.36},brick_tan:{macro:.32},
  wood_plank:{macro:.36},wood_white:{macro:.2},wood_dark:{macro:.12},plaster:{macro:.28},metal:{macro:.2},metal_rust:{macro:.4},metal_corrugated:{macro:.3},roof_shingle:{macro:.4},roof_tar:{macro:.35},bark:{macro:.3},hay:{macro:.3,puddle:0},

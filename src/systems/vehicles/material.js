@@ -28,13 +28,13 @@ varying vec4 vMat; varying vec3 vObj; varying vec3 vObjN; varying vec2 vAt; vary
  if(ty>3.5&&ty<4.5){ ${kind === 'body' ? 'diffuseColor.rgb=texture2D(uAtlas,uPlate.xy+vAt*uPlate.zw).rgb;' : 'diffuseColor.rgb=vec3(.6,.55,.42);'} }
  // road dust settles low and on upward faces, mud splashes up behind the wheels
  float low=1.-smoothstep(.25,1.35,vObj.y), up=smoothstep(.2,1.,vObjN.y); ${kind === 'wheel' ? 'low=.8; up=0.;' : ''}
- float d=vState.z*(low*1.15+up*.55+.18)*(.55+.9*n1); d=clamp(d+vState.z*vState.z*step(.62,n2)*low*.5,0.,.93); if(ty>.5&&ty<2.5) d*=.35;
+ float d=vState.z*(low*1.15+up*.55+.18)*(.55+.9*n1); d=clamp(d+vState.z*vState.z*step(.62,n2)*low*.5,0.,.93); if(ty>.5&&ty<2.5) d*=.35; if(ps<.5&&vMat.y<.5&&abs(vObj.x)<.62&&vObj.y>.5) d*=.3;
  diffuseColor.rgb=mix(diffuseColor.rgb,uDust*(.75+.4*n2),d*(1.-.35*uWet)); vRough=mix(vRough,.95,d); vMetal*=1.-d;
  if(vMat.z>.5){ vRough=clamp(vRough+(n1-.5)*.08,.06,1.); }
- float b=vState.w; if(b>.001){ float k=clamp(b*1.5-.35*n1,0.,1.); vec3 ch=mix(vec3(.022,.018,.016),vec3(.16,.075,.035),smoothstep(.55,.8,vn(vObj*5.+3.))*.8); diffuseColor.rgb=mix(diffuseColor.rgb,ch,k); vRough=mix(vRough,.96,k); vMetal*=1.-k*.8; }
+ float b=vState.w; if(b>.001){ float k=clamp(b*1.5-.35*n1,0.,1.); vec3 ch=mix(vec3(.022,.018,.016),vec3(.080,.044,.028),smoothstep(.55,.8,vn(vObj*5.+3.))*.8); diffuseColor.rgb=mix(diffuseColor.rgb,ch,k); vRough=mix(vRough,.96,k); vMetal*=1.-k*.8; }
  float alive=1.-smoothstep(.3,.6,b);
- if(ty>.5&&ty<1.5){ float on=vState.x*alive; ${kind === 'body' ? 'on*=vObj.x>0.?uLamps.x:uLamps.y;' : ''} vGlow=vec3(1.,.80,.48)*on*7.; float fl=sin(vObj.x*330.); vMetal=.35; vRough=.14+.10*fl; diffuseColor.rgb*=.62+.30*fl; }
- else if(ty>1.5&&ty<2.5) vGlow=vec3(1.,.07,.02)*alive*(vState.x*.9+vState.y*4.5);
+ if(ty>.5&&ty<1.5){ float on=vState.x*alive; ${kind === 'body' ? 'on*=vObj.x>0.?uLamps.x:uLamps.y;' : ''} vGlow=vec3(1.,.80,.48)*on*2.6; float fl=sin(vObj.x*330.); vMetal=.35; vRough=.14+.10*fl; diffuseColor.rgb*=.62+.30*fl; }
+ else if(ty>1.5&&ty<2.5) vGlow=vec3(1.,.07,.02)*alive*(vState.x*.45+vState.y*1.8);
  else if(ty>4.5) vGlow=vec3(1.,.05,.02)*alive*max(0.,vState.x-1.)*6.*(.35+.65*step(0.,sin(uTime*11.)));
 }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(vRough,min(vRough,.18),uWet*.6);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vMetal;')

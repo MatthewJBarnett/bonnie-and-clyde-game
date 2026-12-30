@@ -30,7 +30,7 @@ export function buildRoads(ctx,W,mat){const tiles=new Map(),{nodes,edges,rails}=
  ctx.scene.add(grp);return grp}
 function smoothNormals(g,W){const p=g.attributes.position,n=g.attributes.normal,v=new THREE.Vector3();for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=heightTri(W.H,x,z);if(Math.abs(p.getY(i)-y)>.6)continue;v.set(heightTri(W.H,x-4,z)-heightTri(W.H,x+4,z),8,heightTri(W.H,x,z-4)-heightTri(W.H,x,z+4)).normalize();n.setXYZ(i,v.x,v.y,v.z)}}
 
-const WC=[null,[.115,.05,.027],[.028,.036,.022],[.07,.05,.028],[.014,.017,.009]];
+const WC=[null,[.098,.06,.038],[.028,.036,.022],[.07,.05,.028],[.014,.017,.009]];
 export function buildWater(ctx,W,mat,setDepth){const{level,wkind,flow,H}=W,tiles=new Map();const n2=LN*2,dep=new Uint8Array(n2*n2);
  const near=(i,j)=>{let s=0,c=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=(j+b)*L1+i+a,l=level[k];if(l>-900){s+=l;c++}}return c?s/c:-999};
  for(let j=1;j<LN-1;j++)for(let i=1;i<LN-1;i++){const k=j*L1+i;if(level[k]<-900&&level[k+1]<-900&&level[k+L1]<-900&&level[k+L1+1]<-900)continue;let wet=false;const lv=[k,k+1,k+L1,k+L1+1].map((q,m)=>level[q]>-900?level[q]:near(i+(m&1),j+(m>>1)));const mx=Math.max(...lv);

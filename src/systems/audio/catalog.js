@@ -2,7 +2,7 @@
 const DEF={v:.5,r:4,m:90,p:.04,pr:3,b:'sfx',s:.25,lim:6,cd:.012,doc:0};
 const RULES=[
  [/^gun_(rifle|bar)/,{v:1.15,r:16,m:900,p:.03,pr:9,s:.35,lim:7,cd:.03,delay:1,duck:.35}],[/^gun_(shotgun|sawed)/,{v:1.2,r:16,m:800,p:.03,pr:9,s:.35,lim:6,cd:.03,delay:1,duck:.38}],[/^gun_(revolver|colt|thompson)/,{v:.95,r:13,m:650,p:.035,pr:9,s:.32,lim:7,cd:.03,delay:1,duck:.28}],
- [/^gun_(dry|cock)/,{v:.4,r:2.5,m:25,pr:5}],[/^far_/,{v:.75,r:60,m:1400,p:.08,pr:6,s:.1,lim:5,cd:.05,delay:1}],[/^tail_/,{v:.42,r:20,m:260,p:.06,pr:5,s:0,lim:5,cd:.04}],
+ [/^gun_(dry|cock)/,{v:.4,r:2.5,m:25,pr:5}],[/^far_/,{v:.75,r:60,m:1400,p:.08,pr:6,s:.1,lim:5,cd:.05,delay:1}],[/^tail_/,{v:.3,r:20,m:260,p:.06,pr:5,s:0,lim:5,cd:.04}],
  [/^(reload|pump|bolt|weapon_draw)/,{v:.4,r:2.5,m:30,pr:5,s:.15}],[/^shell_casing/,{v:.16,r:2,m:18,pr:1,p:.1,lim:4}],
  [/^ricochet/,{v:.34,r:6,m:110,p:.15,pr:5,lim:4,cd:.05}],[/^bullet_whiz/,{v:.6,r:4,m:40,p:.12,pr:6,lim:3,cd:.05}],[/^impact_/,{v:.42,r:4,m:80,p:.1,pr:4,lim:8}],[/^(glass_break|bottle_break|crate_break)/,{v:.6,r:6,m:130,p:.08,pr:6,lim:4}],
  [/^explosion_far/,{v:.95,r:150,m:2200,pr:8,delay:1,lim:3}],[/^explosion/,{v:1.6,r:26,m:1200,pr:10,s:.3,lim:3,delay:1,duck:.75}],[/^debris/,{v:.4,r:8,m:90}],[/^fire_whoosh/,{v:.8,r:8,m:150,pr:6}],[/^fuse/,{v:.35,r:3,m:35}],[/^gas_hiss/,{v:.4,r:4,m:50}],

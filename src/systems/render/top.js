@@ -8,7 +8,7 @@ export function createTop(ctx){const R=ctx.renderer;let rt=null,half=80,lx=1e9,l
  const visit=o=>{if(!o.visible)return;if(o.userData.noTop||o.isSprite||o.isPoints||o.isLine){hide(o);return}const m=o.material;if(m){const a=Array.isArray(m)?m[0]:m;if(a&&(a.transparent||a.alphaTest>0||a.isShaderMaterial||a.isMeshBasicMaterial)){if(o.children.length===0){hide(o);return}}}const c=o.children;for(let i=0;i<c.length;i++)visit(c[i])};
  return{setSize(s){rt?.dispose();rt=new THREE.WebGLRenderTarget(s,s,{type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});bindRT(texTop,R,rt);lx=1e9},
   invalidate(){lx=1e9},
-  read(x,z){const u=(x-lx)/(2*half)+.5,v=(z-lz)/(2*half)+.5;const b=new Uint16Array(4);R.readRenderTargetPixels(rt,Math.floor(u*rt.width),Math.floor(v*rt.height),1,1,b);return THREE.DataUtils.fromHalfFloat(b[0])},
+  read(x,z){const u=(x-lx)/(2*half)+.5,v=(lz-z)/(2*half)+.5;const b=new Uint16Array(4);R.readRenderTargetPixels(rt,Math.floor(u*rt.width),Math.floor(v*rt.height),1,1,b);return THREE.DataUtils.fromHalfFloat(b[0])},
   update(camera,now){const p=camera.position;const d=Math.max(Math.abs(p.x-lx),Math.abs(p.z-lz));if(d<14&&now-lt<1.6&&Math.abs(p.y-ly)<40&&!(n!==ctx.entities.all.size&&now-lt>.7))return false;if(now===lt&&d<1)return false;
    const snap=half*2/rt.width;lx=Math.round(p.x/snap)*snap;lz=Math.round(p.z/snap)*snap;ly=p.y;lt=now;n=ctx.entities.all.size;
    for(const e of ctx.entities.all.values())if(DYN[e.kind]&&e.object3D?.visible)hide(e.object3D);visit(ctx.scene);ctx.scene.visible=true;

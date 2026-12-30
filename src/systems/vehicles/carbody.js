@@ -8,7 +8,7 @@ export const DEFAULTS = {
   plan: [[.42, .56], [.1, .63], [-.4, .665], [-1.1, .64], [-1.6, .60]], prof: [[.40, .92], [.62, .975], [.95, 1], [1.15, .99], [1.4, .94], [1.6, .885]],
   zs: -1.18, rx: .26, zr: [[.4, -1.46], [.8, -1.60], [1.15, -1.62], [1.6, -1.50]], roof: [[.3, 1.665], [-.2, 1.73], [-.8, 1.735], [-1.5, 1.70]],
   hood: { z: 1.36, w: .275, t: 1.08, n: 2.6, y0: .60, wc: .53, tc: 1.145, nc: 3.4, louvres: 22, ly: [.70, .93] },
-  fender: { xi: .40, xo: .875, r: .475, skirt: .10, front: 8, rearEnd: 188 }, board: { y: .33, x0: .60, x1: .865 }, seatY: .80, closed: true, wheel: 'wire', bumper: 'split', spare: 'rear', doors: []
+  fender: { xi: .40, xo: .875, r: .475, skirt: .10, front: 8, rearEnd: 188 }, board: { y: .33, x0: .60, x1: .865 }, seatY: .74, closed: true, wheel: 'wire', bumper: 'split', spare: 'rear', doors: []
 };
 const styl = (p, k, d) => p[k] ? (typeof p[k] === 'string' ? S[p[k]] : p[k]) : d;
 
@@ -175,7 +175,7 @@ export function buildCar(spec, q) {
     for (const z of p.rearSeats || []) { const wr = Math.min(plan(z), plan(z - .1)) * prof(sy) - .09; bench(-wr, wr, z, sy + .01, 7, p.backH ?? .5); seats.push([xd, sy + .01, z + .20], [-xd, sy + .01, z + .20]); }
     if (hi) { // dash and controls
       const zd = p.zw - .09, w = plan(p.zw) * prof(1) - .03; b.grid((u, v) => [lerp(-w, w, u), lerp(p.belt - .19, p.belt + .012, v), zd - .04 * Math.cos(v * Math.PI * .5) - .02 + .10 * v * v * v], 4, 5, S.dash, { ref: [0, 1, 2] }); b.quad([.17, p.belt - .135, zd - .064], [-.17, p.belt - .135, zd - .064], [-.17, p.belt - .035, zd - .058], [.17, p.belt - .035, zd - .058], S.decal, uvOf('gauges'), { ref: [0, 1, 2] });
-      const wy = p.wheelY ?? sy + .235, wzz = sf + .555, tilt = p.wheelTilt ?? .62, ax = [0, Math.sin(tilt + .25), -Math.cos(tilt + .25)]; const rot = [HP - 0 - (HP - (tilt + .25)), 0, 0]; b.rod([[xd, wy - ax[1] * .02, wzz - ax[2] * .02], [xd, .52, wzz + .02 + (wy - .52) * Math.cos(tilt + .25) / Math.sin(tilt + .25)]], .017, S.bake);
+      const wy = p.wheelY ?? sy + .29, wzz = sf + .555, tilt = p.wheelTilt ?? .62, ax = [0, Math.sin(tilt + .25), -Math.cos(tilt + .25)]; const rot = [HP - 0 - (HP - (tilt + .25)), 0, 0]; b.rod([[xd, wy - ax[1] * .02, wzz - ax[2] * .02], [xd, .52, wzz + .02 + (wy - .52) * Math.cos(tilt + .25) / Math.sin(tilt + .25)]], .017, S.bake);
       b.part = 5; const nrm = [0, ax[1], ax[2]], up = [0, ax[2] * -1, ax[1]]; b.torus(xd, wy, wzz, p.wheelR ?? .205, .012, S.bake, [-(tilt + .25), 0, 0], 28, 6); const spoke = a => { const c = Math.cos(a) * .2, d = Math.sin(a) * .2; return [xd + c, wy + up[1] * d - nrm[1] * 0, wzz + up[2] * d]; }; for (const a of [.35, Math.PI - .35, -HP + .5, -HP - .5]) b.rod([[xd, wy - nrm[1] * .02, wzz - nrm[2] * .02], spoke(a)], .007, S.bake); b.cyl(xd, wy - nrm[1] * .012, wzz - nrm[2] * .012, .034, .028, .03, S.bake, [HP - (tilt + .25) , 0, 0].map((x, i) => i === 0 ? -(HP - (tilt + .25)) + 0 : x), 12); b.part = 0; steer = { x: xd, y: wy, z: wzz, ax: nrm };
       b.rod([[0, .5, sf + .62], [.02, .82, sf + .58], [.02, .93, sf + .52]], .009, S.nickel); b.sphere(.02, .94, sf + .515, .022, S.bake); b.rod([[-.10, .5, sf + .60], [-.10, .80, sf + .56]], .009, S.nickel); for (const x of [.38, .28, .18]) b.box(x, .56, p.zc - .10, .055, .075, .015, S.rubber, [-.5, 0, 0]); } }
   if (!hi) steer = null;
@@ -187,7 +187,7 @@ export function buildCar(spec, q) {
   p.extra?.(b, g, H0);
   for (const w of p.extraWheels || []) wheels.push(w);
   const zMax = Math.max(p.bumper ? BZ + .02 : G.z + .15, p.zf + p.wr), zMin = Math.min(p.bumper && p.rearBumper !== false ? RZ - .02 : rearZ(.8) - .1, p.minZ ?? 9);
-  return { b, g, wheels, spares, doors: doorInfo, seats, steer, exhaust, headlights: [[HL.x, HL.y, HL.z], [-HL.x, HL.y, HL.z]], tails: [[TL.x, TL.y, TL.z]], hood: { x: -.0, y: H.tc, z: (p.zc + H.z) / 2, z1: H.z, z0: p.zc }, dims: { zMax, zMin, half: F.xo + .01, top: p.height ?? (p.closed ? roofY(-.5) : 1.5), belt: p.belt, sill: p.sill }, wheelType: p.wheel, wr: p.wr, tw: p.tw, panes };
+  return { b, g, wheels, spares, doors: doorInfo, seats, steer, exhaust, headlights: [[HL.x, HL.y, HL.z], [-HL.x, HL.y, HL.z]], tails: TL.both ? [[TL.x, TL.y, TL.z], [-TL.x, TL.y, TL.z]] : [[TL.x, TL.y, TL.z]], hood: { x: -.0, y: H.tc, z: (p.zc + H.z) / 2, z1: H.z, z0: p.zc }, dims: { zMax, zMin, half: F.xo + .01, top: p.height ?? (p.closed ? roofY(-.5) : 1.5), belt: p.belt, sill: p.sill }, wheelType: p.wheel, wr: p.wr, tw: p.tw, panes };
 }
 const cxm = (a, b) => (a + b) / 2;
 // Arc-parameterised path in (z,y) returning [z,y,normalZ,normalY] with normal pointing away from the wheel.

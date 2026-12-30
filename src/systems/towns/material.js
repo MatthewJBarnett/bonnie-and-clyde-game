@@ -1,14 +1,14 @@
 // One MeshStandardMaterial patched to read the texture array, the sign atlas, night windows and distance facades.
 import * as THREE from 'three';
 import {WIN0,WIN1,SIGN,GRID,LID} from './textures.js';
-export const U={uA:{value:null},uB:{value:null},uSign:{value:null},uNight:{value:0},uLit:{value:.6},uTime:{value:0},uWet:{value:0},uWind:{value:1},uTex:{value:512}};
+export const U={uA:{value:null},uB:{value:null},uSign:{value:null},uNight:{value:0},uLit:{value:.6},uTime:{value:0},uWind:{value:1},uTex:{value:512}};
 const VS_H=`attribute vec4 aL;attribute vec4 aF;uniform float uTime,uWind;flat varying vec4 vL;flat varying vec4 vF;varying vec2 vT;varying vec3 vWP;varying vec3 vWN;varying vec3 vTint;\n`;
 const VS_B=`#include <begin_vertex>
 vL=aL;vF=aF;vT=uv;vTint=color.rgb;vWN=normal;
 if(aF.w>200.5){float k=(255.-aF.w)/50.;float ph=dot(position.xz,vec2(.35,.27));transformed+=normal*(sin(uTime*2.3+ph*3.)+.5*sin(uTime*4.1+ph*7.))*.07*uWind*(1.-k);}
 vWP=transformed;`;
 const FS_H=`precision highp sampler2DArray;
-uniform sampler2DArray uA,uB;uniform sampler2D uSign;uniform float uNight,uLit,uTime,uWet;flat varying vec4 vL;flat varying vec4 vF;varying vec2 vT;varying vec3 vWP;varying vec3 vWN;varying vec3 vTint;
+uniform sampler2DArray uA,uB;uniform sampler2D uSign;uniform float uNight,uLit,uTime;flat varying vec4 vL;flat varying vec4 vF;varying vec2 vT;varying vec3 vWP;varying vec3 vWN;varying vec3 vTint;
 float h1(float n){return fract(sin(n*127.1+3.7)*43758.5453);}
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
@@ -60,7 +60,6 @@ if(Li==${SIGN}){vec4 s=texture2D(uSign,vT);if(s.a<.45)discard;vec3 c=s.rgb;gRoug
  if(vF.x>.5){gE=lin(vTint)*vF.x/255.*uNight*5.;if(vF.y>.5&&vF.y<1.5)gE*=.8+.2*step(.12,h1(floor(uTime*14.)));}
 }
 if(vF.z>1.5)gAO=mix(.45,1.,smoothstep(0.,1.,vF.z/255.)); // painted occlusion
-if(uWet>.01&&!isGlass){float up=clamp(vWN.y,0.,1.);float w=uWet*(.35+.65*up);diffuseColor.rgb*=1.-.42*w;gRough=mix(gRough,up>.5?.12+.3*vn(vWP.xz*1.3):.45,w*.85);}
 diffuseColor.rgb*=gAO;
 `;
 export function patch(m,transparent=false){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
@@ -70,7 +69,7 @@ export function patch(m,transparent=false){m.onBeforeCompile=s=>{Object.assign(s
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {vec3 q0=dFdx(vViewPosition),q1=dFdy(vViewPosition);vec2 s0=dFdx(vT),s1=dFdy(vT);vec3 nn=normalize(vNormal);vec3 q1p=cross(q1,nn),q0p=cross(nn,q0);vec3 TT=q1p*s0.x+q0p*s1.x,BB=q1p*s0.y+q0p*s1.y;float det=max(dot(TT,TT),dot(BB,BB));float sc=det==0.?0.:inversesqrt(det);
 float fade=1.-smoothstep(40.,160.,length(vViewPosition));normal=normalize(-(TT*gN.x+BB*gN.y)*sc*1.15*fade+nn);}`)
-   .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gE;');
+   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gE;');
   m.userData.shader=s};
  m.customProgramCacheKey=()=>'towns-v1'+(transparent?'t':'');return m}
 export function makeMaterials(){

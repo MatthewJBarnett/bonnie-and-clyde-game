@@ -28,35 +28,36 @@ const cloudFrag=/*glsl*/`precision highp sampler3D;varying vec2 vUv;uniform samp
 ${LUT_FN}
 float R=420000.;
 float shell(vec3 d,float h){float b=R*d.y;return -b+sqrt(b*b+2.*R*h+h*h);}
-float density(vec3 p,float hh,bool fine){vec2 q=p.xz+uOff;float c=texture2D(uNoiseT,q*uScale).r*.65+texture2D(uNoiseT,q*uScale*2.7+.31).r*.35;
- float cv=c-mix(.66,.30,uCover);if(cv<=0.)return 0.;float cov=smoothstep(0.,.07,cv);
+float gFine=1.;float density(vec3 p,float hh,bool fine){vec2 q=p.xz+uOff;float c=texture2D(uNoiseT,q*uScale).r*.65+texture2D(uNoiseT,q*uScale*2.7+.31).r*.35;
+ float cv=c-(.70-.42*uCover-.34*smoothstep(.65,1.,uCover));if(cv<=0.)return 0.;float cov=smoothstep(0.,.07,cv);
  float top=mix(.3,1.,smoothstep(0.,.22,cv));float prof=smoothstep(0.,.05,hh)*(1.-smoothstep(top*.55,top,hh));
  vec4 v=texture(uVol,vec3(q.x,p.y*1.5,q.y)/2900.);float base=cov*prof;float d=base-(1.-v.r)*1.05*(1.-uCover*.55);
- if(fine&&d>0.&&d<.4){float e=texture(uVol,vec3(q.x,p.y,q.y)/720.).g;d-=(1.-e)*.24*(1.-d*2.);}
+ if(fine&&d>0.&&d<.4){float e=texture(uVol,vec3(q.x,p.y,q.y)/720.).g;d-=(1.-e)*.24*gFine*(1.-d*2.);}
  return clamp(d*2.6,0.,1.2);}
 float hg(float m,float g){return .0795775*(1.-g*g)/pow(1.+g*g-2.*g*m,1.5);}
 void main(){vec2 q=vUv*2.-1.;float r2=dot(q,q);if(r2>1.1){gl_FragColor=vec4(0);return;}r2=min(r2,.99995);vec3 d=vec3(2.*q.x,1.-r2,2.*q.y)/(1.+r2);
- float thick=mix(1050.,1300.,uCover),h0=1200.,t0=shell(d,h0),t1=shell(d,h0+thick);t1=min(t1,t0+9000.);
+ float thick=mix(1050.,1300.,uCover),h0=1200.,t0=shell(d,h0),t1=shell(d,h0+thick);t1=min(t1,t0+6500.);
  vec3 L=uNight>.5?uMoon:uSun;L=normalize(vec3(L.x,max(L.y,.09),L.z));float mu=dot(d,L);
- float n=uSteps;float dt=(t1-t0)/n;float jit=.25+.5*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+ float n=uSteps;float dt=(t1-t0)/n;gFine=clamp(1.7-dt/110.,0.,1.);float jit=.4+.2*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
  float T=1.;vec3 C=vec3(0);float sig=.011*(1.+uStorm*1.2);
  vec3 up=lutSky(vec3(0,1,0))*1.25+nightSky(vec3(0,1,0));vec3 hz=lutSky(normalize(vec3(d.x,.16,d.z)))+nightSky(d);
  up=mix(up,vec3(dot(up,vec3(.3,.5,.2)))*1.5,.55+uCover*.35);hz=mix(hz,vec3(dot(hz,vec3(.33))),.4*uCover);
  float ph=mix(hg(mu,.72)*.55+hg(mu,-.18)*.45,.0795775,.25)*12.566;float dist=0.,wsum=0.;
- if(t0<90000.)for(float i=0.;i<n;i++){float t=t0+dt*(i+jit);vec3 p=d*t;float alt=length(p+vec3(0,R,0))-R;float hh=clamp((alt-h0)/thick,0.,1.);p.y=alt;
-  float de=density(p,hh,true);if(de<=0.)continue;
-  float od=0.;float st=70.;vec3 sp=p;for(int j=0;j<5;j++){sp+=L*st;od+=density(sp,clamp((sp.y-h0)/thick,0.,1.),false)*st;st*=1.7;}
-  float b=exp(-od*sig*.42)*.8+exp(-od*sig*.07)*.34;b*=mix(1.,1.-exp(-de*dt*sig*2.2-hh*1.2),.45);
+ if(t0<90000.){float st0=dt,t=t0+dt*jit,miss=0.;for(float i=0.;i<n*2.;i++){if(t>t1)break;vec3 p=d*t;float alt=length(p+vec3(0,R,0))-R;float hh=clamp((alt-h0)/thick,0.,1.);p.y=alt;
+  float de=density(p,hh,true);if(de<=0.){if(st0<dt){miss++;if(miss>4.){st0=dt;miss=0.;}}t+=st0;continue;}
+  if(st0==dt){st0=dt*.22;miss=0.;t-=dt*.78;continue;}
+  float od=0.;float st=60.;vec3 sp=p;for(int j=0;j<5;j++){sp+=L*st;od+=density(sp,clamp((sp.y-h0)/thick,0.,1.),false)*st;st*=1.7;}
+  float b=exp(-od*sig*.6)*.95+exp(-od*sig*.1)*.27;b*=mix(1.,1.-exp(-de*60.*sig*2.2-hh*1.2),.45);
   vec3 amb=mix(hz*.5,up,.25+.75*hh)*mix(1.,.42,uStorm)*(.55+.45*hh);
-  vec3 S=uSunCol*b*ph*.85+amb*1.7;float a=1.-exp(-de*sig*dt);C+=T*S*a;dist+=T*a*t;wsum+=T*a;T*=1.-a;if(T<.01)break;}
+  vec3 S=uSunCol*b*min(ph,2.2)*.36+amb*1.45;float a=1.-exp(-de*sig*st0);C+=T*S*a;dist+=T*a*t;wsum+=T*a;T*=1.-a;if(T<.01)break;t+=st0;}}
  // cirrus
  float ci=0.;{float tc=shell(d,7000.);vec2 w=(d.xz*tc+uOff*1.6)*.0000105;float c=texture2D(uNoiseT,w*vec2(1.,2.6)+texture2D(uNoiseT,w*.7).gr*.12).r;c=smoothstep(.48,.86,c+uCover*.1)*texture2D(uNoiseT,w*7.).r;ci=c*.55*smoothstep(.02,.25,d.y)*(1.-uStorm);C+=T*ci*(uSunCol*(.10+.25*hg(mu,.7)*2.)+up*.7);T*=1.-ci;}
- float al=1.-T;if(wsum>0.){float D=dist/wsum;float f=exp(-D*.000028*(1.+uStorm));C=mix(lutSky(vec3(d.x,max(d.y,.01),d.z))*al+nightSky(d)*al,C,f);}
+ float al=1.-T;if(wsum>0.){float D=dist/wsum;float f=exp(-D*.00002*(1.+uStorm));C=mix(lutSky(vec3(d.x,max(d.y,.01),d.z))*al+nightSky(d)*al,C,f);}
  float hor=smoothstep(.0,.05,d.y);gl_FragColor=vec4(min(C,vec3(60.))*hor,al*hor);}`.replace('uniform float uSteps;','uniform float uSteps;uniform float uScale;');
 export const SKY_COMMON=/*glsl*/`${LUT_FN}
 uniform sampler2D uCA,uCB;uniform float uMix,uWarp;uniform vec2 uDrift;
 vec4 clouds(vec3 d){vec2 q=domeUV(d);if(d.y<0.)return vec4(0);vec2 k=uDrift*max(d.y,.02);vec2 e=.6/vec2(textureSize(uCB,0));vec4 s=vec4(0);for(int i=0;i<4;i++){vec2 o=vec2(i==0||i==3?-e.x:e.x,i<2?-e.y:e.y);s+=mix(texture2D(uCA,q-k*uMix+o),texture2D(uCB,q+k*(1.-uMix)+o),uMix);}return s*.25;}
-vec3 skyBase(vec3 d){vec3 c=lutSky(d)+nightSky(d);float gl=dot(c,vec3(.34,.42,.24));c=mix(c,gl*vec3(1.03,1.,.99),.42*exp(-max(d.y,0.)*7.)*smoothstep(.0,.3,uSun.y));return mix(c,vec3(dot(c,vec3(.3,.5,.2))),uGray);}
+vec3 skyBase(vec3 d){vec3 c=lutSky(d)+nightSky(d);float gl=dot(c,vec3(.34,.42,.24));c=mix(c,gl*vec3(1.03,1.,.99),.62*exp(-max(d.y,0.)*5.)*smoothstep(.0,.3,uSun.y));return mix(c,vec3(dot(c,vec3(.3,.5,.2))),uGray);}
 `;
 export function createSky(ctx,S){const R=ctx.renderer;const U={uLut:{value:null},uSun:{value:new V(0,1,0)},uMoon:{value:new V(0,1,0)},uMoonCol:{value:new THREE.Color(.55,.68,1)},uNight:{value:0},uCover:{value:.3},uGray:{value:0},uCA:{value:null},uCB:{value:null},uMix:{value:1},uDrift:{value:new THREE.Vector2()},uWarp:{value:0},uTime:{value:0},uSky:{value:SKY},uTurb:{value:2.5}};
  // --- bakes
@@ -122,7 +123,7 @@ void main(){vec3 d=normalize(vD);vec3 c=skyBase(vec3(d.x,max(d.y,0.),d.z));float
   radiance(tmp.set(-fx*.6-fz*.8,.045,-fz*.6+fx*.8).normalize(),s,turb,c1);radiance(tmp.set(-fz,.045,fx).normalize(),s,turb,c2);out.horizon.copy(c1).lerp(c2,.5);
   radiance(tmp.set(fx,.05,fz).normalize(),s,turb,c1);out.side.setRGB(Math.max(0,c1.r-out.horizon.r),Math.max(0,c1.g-out.horizon.g),Math.max(0,c1.b-out.horizon.b));
   radiance(tmp.set(-fx*.2,1,-fz*.2).normalize(),s,turb,out.zenith);transmittance(s,turb,out.sunT);out.lum=out.horizon.g*.5+out.zenith.g*.5}
- return{dome,U,out,setQuality,bake,cloudUniforms:cu,
+ return{dbg:()=>({cr,size}),dome,U,out,setQuality,bake,cloudUniforms:cu,
   prepare(now,force){const s=U.uSun.value,turb=U.uTurb.value;let moved=false;
    if(force||lastSun.distanceToSquared(s)>2e-6||Math.abs(lastTurb-turb)>.02){moved=lastSun.distanceTo(s)>.12;lastSun.copy(s);lastTurb=turb;run(R,lmat,lut);analyse(s,turb)}
    return moved},

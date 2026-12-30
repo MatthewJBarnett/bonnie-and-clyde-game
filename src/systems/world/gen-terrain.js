@@ -77,10 +77,10 @@ export async function genTerrain(W,pause=()=>{}){const{H,level,wdist,wkind,flow}
  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const k=j*W1+i,d=D[k];if(d>=998)continue;const r=W.rivers[VD[k]],L=LV[k],b=H[k];
   if(d<0){const t=clamp(-d/Math.min(DP[k],14),0,1);H[k]=L-.15-r.depth*(1-(1-t)*(1-t))-(noise2(i/7,j/7,77)-.5)*.8*t}
   else{const v=r.valley,bank=r.small?1.5:2.7,rough=noise2(i/11,j/11,78),fl=L-.15+Math.min(d*(.28+.5*rough),bank)+Math.max(0,d-6)*.03;
-   const t=smooth(0,v,d+(rough-.5)*v*.3);H[k]=Math.max(mix(fl,Math.max(b,L+1.6),t),d>5?L+.9:-99)}
+   const t=smooth(0,v*.84,d+(rough-.5)*v*.3);H[k]=Math.max(mix(fl,Math.max(b,L+1.6),t),d>5?L+.9:-99)}
   if((i&1)===0&&(j&1)===0&&d<24){const q=(j>>1)*L1+(i>>1);if(d<wdist[q]){wdist[q]=d;level[q]=L;wkind[q]=WK[r.color]|(r.small?8:0)}}}
  // 3. quarry pit and mine waste, before lakes so the pool can sit on the quarry floor
- {const q=LOCATIONS.find(l=>l.id==='joplin_quarry');edit(H,q.x+20,q.z+10,190,(d,h,x,z)=>{const e=d+(noise2(x/28,z/28,81)-.5)*26;if(e>150)return h;const floor=W.quarryFloor??=heightTri(H,q.x,q.z)-15;const st=(e-68)/15;if(st<0)return floor+(noise2(x/9,z/9,82)-.5)*.5;const s=Math.floor(st),f=st-s;return Math.min(h,floor+(s+smooth(.72,1,f))*4.4)})}
+ {const q=LOCATIONS.find(l=>l.id==='joplin_quarry');edit(H,q.x+20,q.z+10,190,(d,h,x,z)=>{const e=d+(noise2(x/28,z/28,81)-.5)*26;if(e>150||D[Math.round((z+HALF)/CELL)*W1+Math.round((x+HALF)/CELL)]<45)return h;const floor=W.quarryFloor??=heightTri(H,q.x,q.z)-15;const st=(e-68)/15;if(st<0)return floor+(noise2(x/9,z/9,82)-.5)*.5;const s=Math.floor(st),f=st-s;return Math.min(h,floor+(s+smooth(.72,1,f))*4.4)})}
  for(const [x,z,r,h] of CHAT_PILES)edit(H,x,z,r*1.25,(d,b,X,Z)=>Math.max(b,b+h*(1-d/r)*(1+.12*(noise2(X/8,Z/8,83)-.5))+.0));
  // 4. lakes and bayous
  for(const l of LAKES){const c=Math.cos(l.rot),s=Math.sin(l.rot),R=Math.max(l.rx,l.rz);const nd=(x,z)=>{const dx=x-l.x,dz=z-l.z,u=(dx*c+dz*s)/l.rx,v=(-dx*s+dz*c)/l.rz;return(Math.hypot(u,v)-1+(noise2(x/60,z/60,85)-.5)*.5)*Math.min(l.rx,l.rz)};
@@ -97,7 +97,7 @@ export async function genTerrain(W,pause=()=>{}){const{H,level,wdist,wkind,flow}
   for(let a=0;a<48;a++){const q=lidx(t.x+Math.cos(a*.131)*t.radius*1.25,t.z+Math.sin(a*.131)*t.radius*1.25);if(wdist[q]<20&&!(wkind[q]&8))y=Math.min(y,level[q]+7)}
   W.pads.push({id:t.id,x:t.x,z:t.z,r:t.radius+14,blend:95,y,town:t})}
  for(const l of LOCATIONS){const t=TOWNS.find(t=>Math.hypot(l.x-t.x,l.z-t.z)<t.radius);l._town=t;if(t||l.type==='bridge')continue;const[w,d]=LOT_OVERRIDE[l.id]||LOT_SIZE[l.type]||[24,24],r=Math.max(12,Math.hypot(w,d)/2*(w>100?.92:1)+5);
-  let s=0,c=0;for(let a=0;a<12;a++)for(const f of[.2,.7]){s+=at(l.x+Math.cos(a*.524)*r*f,l.z+Math.sin(a*.524)*r*f);c++}let y=l.type==='quarry'?W.quarryFloor:s/c;const q=lidx(l.x,l.z);if(wdist[q]<60&&l.type!=='quarry')y=Math.max(y,level[q]+1.8);
+  let s=0,c=0;for(let a=0;a<12;a++)for(const f of[.2,.7]){s+=at(l.x+Math.cos(a*.524)*r*f,l.z+Math.sin(a*.524)*r*f);c++}let y=l.type==='quarry'?W.quarryFloor:s/c;if(l.type!=='quarry'){let e=0;for(let a=0;a<16;a++)e+=at(l.x+Math.cos(a*.393)*(r+70),l.z+Math.sin(a*.393)*(r+70));y=clamp(y,e/16-4,e/16+4)}const q=lidx(l.x,l.z);if(wdist[q]<60&&l.type!=='quarry')y=Math.max(y,level[q]+1.8);
   W.pads.push({id:l.id,x:l.x,z:l.z,r:l.type==='quarry'?52:r,blend:Math.min(70,24+r*.4),y,loc:l,w,d})}
  for(const p of W.pads)if(!p.town||true)flatten(W,p);
  return W}

@@ -53,7 +53,7 @@ export function createCamera(S){
     tmp.copy(R.pivot).addScaledVector(dir,aim?40:6);if(!aim)tmp.y-=.1;look(R.want.p,tmp);R.want.f=lerp(62+clamp(av/40,0,1)*16,50,R.aimK);R.occl=0;
     if(av>22&&ctx.sys.world.surfaceAt)R.trauma=Math.max(R.trauma,Math.min(.2,(av-22)*.008))}
   function hood(c,v,dt,firstP){const he=half(v),H=.28+he.y*2;vehBasis(v);const seat=c.seat||0,eye=v.data?.eye;
-    if(firstP){if(eye?.isVector3)tmp.copy(eye);else tmp.set(seat%2?-.36:.36,H*.76,seat>1?-.8:-.1);if(seat%2&&eye)tmp.x=-tmp.x}else tmp.set(0,H*.74,he.z*.36);
+    if(firstP){const st=v.vis?.t?.seats?.[seat];if(eye?.isVector3)tmp.copy(eye);else if(st)tmp.set(st[0],st[1]+.74,st[2]+.08);else tmp.set(seat%2?-.36:.36,H*.76,seat>1?-.8:-.1);if(seat%2&&eye?.isVector3)tmp.x=-tmp.x}else tmp.set(0,H*.74,he.z*.36);
     R.want.p.copy(tmp).applyQuaternion(vq).add(v.object3D?.getWorldPosition(tmp2)||v.pos);
     if(R.idle>1.4&&!(S.aim.active&&S.aim.zoom)){R.driveYaw=damp(R.driveYaw,0,5,dt);R.drivePitch=damp(R.drivePitch,0,5,dt)}
     eul.set(-(R.drivePitch-.04),R.driveYaw+(R.lookBack?Math.PI:0),0);q2.setFromEuler(eul);R.want.q.copy(vq).multiply(q2).multiply(q2.setFromAxisAngle(UP,Math.PI));

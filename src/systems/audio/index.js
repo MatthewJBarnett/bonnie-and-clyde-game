@@ -6,7 +6,7 @@ function create(ctx){
  const AC=globalThis.AudioContext||globalThis.webkitAudioContext;
  S={ctx,ac:null,mixer:null,bank:null,engines:new Set(),quality:ctx.quality,listener,vols:{master:.8,music:.6,sfx:.9,voice:.9},unknown:new Map(),log:null,radioOn:false,
   running:()=>S.ac!==null&&(S.offline||S.ac.state==='running'),slow:()=>ctx.timeScale<.95?.5+.5*Math.max(.1,ctx.timeScale):1,occluded:p=>S.space.occlusion(p)};
- S.raw=(n,o)=>{S.log?.push(n);return S.voices.play(n,o)};S.sting=n=>{if(!S.running())return;for(const z of stingerBuffers(S.bank,n))if(z)S.bank.request(z.name,z.v,1);S.mixer.duck(.7,3.2,'music');stinger(S.ac,S.bank,n,S.mixer.bus.music.vol,S.ac.currentTime+.06);S.log?.push('sting:'+n)};
+ S.extEngine=e=>{for(const g of S.engines)if(g.ext&&g.e===e)return g;return null};S.raw=(n,o)=>{S.log?.push(n);return S.voices.play(n,o)};S.sting=n=>{if(!S.running())return;for(const z of stingerBuffers(S.bank,n))if(z)S.bank.request(z.name,z.v,1);S.mixer.duck(.7,3.2,'music');stinger(S.ac,S.bank,n,S.mixer.bus.music.vol,S.ac.currentTime+.06);S.log?.push('sting:'+n)};
  S.musicAt=(m,o)=>S.director.diegetic(m,o);S.voices=new Voices(S);S.space=new Space(S);S.ambience=new Ambience(S);S.speaker=new Speaker(S);S.director=new Director(S);S.scene=new Scene(S);
  if(!AC||typeof AudioBuffer==='undefined'){S.off=true;S.bank={exists:()=>false,variants:()=>0,isLoop:()=>false,tick(){}};return}
  try{S.bank=new Bank();S.bank.preload();for(const m of['v8','a4'])for(let i=0;i<4;i++)for(const w of['on','off'])S.bank.request('eng_'+m+'_'+i+'_'+w,0,2);for(const k of Object.keys(STINGERS))for(const z of stingerBuffers(S.bank,k))if(z)S.bank.request(z.name,z.v,2)}catch(e){ctx.reportError('audio:bank',e);S.off=true;return}
@@ -25,7 +25,7 @@ function api(ctx){
   S.log?.push(n);return S.voices.play(n,o)};
  return{
   play:safe('play',play,NOOP),
-  engine:safe('engine',e=>{if(S.off||!e)return NOENG;S.scene.managed.add(e);const k=S.scene.cars.get(e);if(k?.eng){k.eng.stop();k.eng=null}for(const g of S.engines)if(g.e===e&&!g.dead)return g;const g=new Engine(S,e);return g.dead?NOENG:g},NOENG),
+  engine:safe('engine',e=>{if(S.off||!e)return NOENG;S.scene.managed.add(e);const k=S.scene.cars.get(e);if(k?.eng){k.eng.stop();k.eng=null}for(const g of S.engines)if(g.e===e&&!g.dead)return g;const g=new Engine(S,e);g.ext=true;return g.dead?NOENG:g},NOENG),
   music:safe('music',(n,o)=>{if(!S.off)S.director.set(n,o||{})}),
   ambience:safe('ambience',(n,v)=>{if(!S.off)S.ambience.set(n,v)}),
   setVolumes:safe('volumes',v=>{for(const k of['master','music','sfx','voice'])if(v?.[k]!==undefined&&Number.isFinite(+v[k]))S.vols[k]=Math.min(1,Math.max(0,+v[k]));if(S.mixer){Object.assign(S.mixer.vol,S.vols);S.mixer.applyVolumes()}}),

@@ -67,6 +67,8 @@ export class Body {
     const active = Math.abs(c.throttle) > .02 && this.engineOn || (Math.abs(c.steer) > .02 && this.vehicle && Math.abs(this.steer + c.steer * this.maxSteer) > .3);
     if (this.asleep) { if (!active) { this.scrape = 0; this.speed = this.forwardSpeed = 0; for (const w of this.wheels) w.slip = 0; this.engine(0, dt); return; } this.wake(); }
     dt = Math.min(dt, .1); const cam = P.camera, D2 = cam ? (cam.x - this.pos.x) ** 2 + (cam.z - this.pos.z) ** 2 : 0, hmax = D2 > 62500 ? 1 / 40 : D2 > 14400 ? 1 / 70 : 1 / 118, n = Math.max(1, Math.ceil(dt / hmax)), h = dt / n;
+    // buried (spawned before the terrain was right, or shoved under it): surface again unless this is a tunnel or cellar
+    const th = P.world ? P.world.heightAt(this.pos.x, this.pos.z) : -1e9; if (this.origin.y < th - 1.3 && P.floorAt(this.pos.x, this.pos.z, this.origin.y + .6) >= th) { const vx = this.vel.x, vz = this.vel.z; this.setPose(V2.set(this.origin.x, th, this.origin.z), this.entity.heading); this.vel.set(vx, 0, vz); }
     // candidates once per step, in the swept bounds
     const r = this.radius + .4, p = this.pos, v = this.vel, ex = v.x * dt * 1.2, ey = v.y * dt * 1.2, ez = v.z * dt * 1.2;
     this.nc = P.statics.gather(p.x - r + Math.min(0, ex), p.y - r + Math.min(0, ey) - .3, p.z - r + Math.min(0, ez), p.x + r + Math.max(0, ex), p.y + r + Math.max(0, ey), p.z + r + Math.max(0, ez), CAND);

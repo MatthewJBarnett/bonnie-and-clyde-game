@@ -153,6 +153,12 @@ float UBCPerceptionSubsystem::GetVisibility(const FVector& Position) const
 	return WeatherVisibility * FMath::Lerp(0.42f, 1.f, Daylight);
 }
 
+float UBCPerceptionSubsystem::GetHearing(const FVector& Position) const
+{
+	const IBCEnvironmentInterface* Environment = IBCEnvironmentInterface::Get(this);
+	return Environment ? FMath::Clamp(Environment->SampleWeather(Position).Hearing, 0.2f, 1.f) : 1.f;
+}
+
 static FVector EyesOf(const AActor* Actor)
 {
 	const APawn* Pawn = Cast<APawn>(Actor);
@@ -204,6 +210,13 @@ bool UBCPerceptionSubsystem::CanSee(const AActor* Viewer, const AActor* Target, 
 		return Sight.bVisible;
 	}
 	--TracesLeft;
+	if (const IBCEnvironmentInterface* Air = Distance > 2500.0 ? IBCEnvironmentInterface::Get(this) : nullptr; Air && Distance > Air->SampleWeather(Point).SightDistance)
+	{
+		// In a dust storm or fog nobody makes out anything at this distance, whatever they look for.
+		Sight.Time = Now;
+		Sight.bVisible = false;
+		return false;
+	}
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCSight), true, Viewer);
 	Params.AddIgnoredActor(Target);
 	const auto IgnoreCompany = [&Params](const AActor* Actor)
@@ -417,6 +430,10 @@ void UBCPerceptionSubsystem::ReportStimulus(const FBCAIStimulus& Original)
 	{
 		static const float Usual[] = {7500.f, 9000.f, 1400.f, 2000.f, 1500.f, 1100.f, 1600.f, 2500.f};
 		Stimulus.Radius = Usual[static_cast<int32>(Stimulus.Type)];
+	}
+	if (bGunfire || Stimulus.Type == EBCAIStimulus::Noise || Stimulus.Type == EBCAIStimulus::Horn)
+	{
+		Stimulus.Radius *= GetHearing(Stimulus.Position);
 	}
 	Stimulus.Severity = FMath::Clamp(Stimulus.Severity, 0.1f, 1.5f);
 

@@ -528,6 +528,8 @@ void ABCEnvironmentRig::Draw(const FScene& Scene)
 		Collection->SetScalarParameterValue(TEXT("Wetness"), static_cast<float>(Scene.Wet));
 		Collection->SetScalarParameterValue(TEXT("Puddles"), static_cast<float>(Smooth(0.35, 0.95, Scene.Wet)));
 		Collection->SetScalarParameterValue(TEXT("Rain"), static_cast<float>(Air[EBCAir::Rain]));
+		// Ignored until the core's collection has a number of this name.
+		Collection->SetScalarParameterValue(TEXT("SnowCover"), static_cast<float>(Scene.Snow));
 		// There is always some dust in 1933.
 		Collection->SetScalarParameterValue(TEXT("Dust"), static_cast<float>(FMath::Clamp(0.12 + 0.2 * Scene.Weather.Plains + Scene.Dust - 0.25 * Scene.Wet, 0.0, 1.0)));
 		Collection->SetScalarParameterValue(TEXT("Wind"), static_cast<float>(FMath::Clamp(Wind / 18.0, 0.0, 1.0)));

@@ -1506,7 +1506,7 @@ void UBCBrainComponent::TickGuard(float DeltaTime)
 		else if (const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Player.Character))
 		{
 			const IBCHearingInterface* Hearing = IBCHearingInterface::Get(this);
-			const float Noise = Character->GetNoiseRadius() * 100.f * (Hearing ? 1.f - Hearing->GetDeafness(Person.Get()) : 1.f);
+			const float Noise = Character->GetNoiseRadius() * 100.f * Perception->GetHearing(Player.Position) * (Hearing ? 1.f - Hearing->GetDeafness(Person.Get()) : 1.f);
 			Rate = Distance < Noise ? 0.45f * (1.f - Distance / Noise) : 0.f;
 		}
 		if (Rate > Gain)

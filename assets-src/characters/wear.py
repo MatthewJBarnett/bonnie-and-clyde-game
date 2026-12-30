@@ -51,7 +51,7 @@ def _hidden(P, N, trees, far=.045, start=-.002):
     return h
 def _whole(F, hid, share=.55):
     """straps, pockets and buttons that are mostly covered go altogether"""
-    n = len(hid); e = edges(F); _, c = connected_components(sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)), directed=False); k = np.bincount(c); h = np.bincount(c, weights=hid.astype('f8')); return hid | ((h / np.maximum(k, 1) > share)[c] & (k[c] < 1500))
+    n = len(hid); e = edges(F); _, c = connected_components(sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)), directed=False); k = np.bincount(c); h = np.bincount(c, weights=hid.astype('f8')); return hid | ((h / np.maximum(k, 1) > np.where(k > 150, .97, share))[c] & (k[c] < 1500))
 def _keep(F, hid, n, grow=2):
     """faces to keep: a margin of hidden points round everything visible stays"""
     vis = ~hid

@@ -15,6 +15,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCHearingInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCWordInterface.h"
@@ -381,6 +382,10 @@ void FBCLawWitnesses::Record(const FBCCrimeSpec& Crime, FBCOutlaw& Offender, AAc
 	Seen.Add(Offender.Id, UBCLawSubsystem::LookOf(Offender));
 	const TMap<FName, FBCLawLook> Unseen;
 
+	// Fog, rain and soil in the air shorten how far it is seen, wind and rain how far it is heard.
+	const IBCEnvironmentInterface* Sky = IBCEnvironmentInterface::Get(Law.GetWorld());
+	const FBCWeatherSample Air = Sky ? Sky->SampleWeather(Where) : FBCWeatherSample();
+	const float SeenFrom = Crime.Radius * FMath::Clamp(Air.Visibility, 0.12f, 1.f);
 	TArray<AActor*> People;
 	GatherPeople(Where, Crime.Radius, People);
 	AActor* Officer = nullptr;
@@ -388,9 +393,9 @@ void FBCLawWitnesses::Record(const FBCCrimeSpec& Crime, FBCOutlaw& Offender, AAc
 	for (AActor* Person : People)
 	{
 		const bool bVictim = Person == Victim;
-		const bool bSees = bVictim || Sees(Person, Pawn, Crime.Radius);
+		const bool bSees = bVictim || Sees(Person, Pawn, SeenFrom);
 		const IBCHearingInterface* Hearing = Crime.bLoud ? IBCHearingInterface::Get(Law.GetWorld()) : nullptr;
-		const bool bHears = Crime.bLoud && FVector::Dist(Person->GetActorLocation(), Where) < Crime.Radius * 60.0 && (!Hearing || Hearing->CanHear(Person));
+		const bool bHears = Crime.bLoud && FVector::Dist(Person->GetActorLocation(), Where) < Crime.Radius * 60.0 * Air.Hearing && (!Hearing || Hearing->CanHear(Person));
 		if (UBCLawSubsystem::IsLaw(Person))
 		{
 			if (bSees)

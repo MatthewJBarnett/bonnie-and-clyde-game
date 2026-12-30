@@ -455,13 +455,21 @@ ALIAS = dict(die_back='death_back', die_front='death_front', death='death_back',
 for a_, b_ in ALIAS.items(): CLIPS.setdefault(a_, CLIPS[b_])
 OUT = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'characters', 'anim')
 def frames(n): c = CLIPS[n]; N = max(2, int(round(c['sec'] * FPS))); return [(i / N * c['sec'], c['fn'](i / N * c['sec'] if not (c['loop'] and i == N) else 0., c['sec'])) for i in range(N + 1)]
+ONGROUND = ('death_front', 'death_back', 'down', 'sleep')
+def lift(n, fr):
+    """how much the hips must rise in each frame so that no part of the body, with a finger's breadth of cloth, is under the ground"""
+    if ALIAS.get(n, n) not in ONGROUND: return np.zeros(len(fr))
+    from scipy.ndimage import maximum_filter1d, gaussian_filter1d
+    r = body(); v = r.p.bodyv; W = weights(r.p)[v]; low = []
+    for t, p in fr: l, mv = p.local(); low.append(bend(r.p.co[v], W, r.o, world(r.o, l, mv))[:, 2].min())
+    q = np.maximum(.008 - np.array(low), 0); q = maximum_filter1d(q, 3); return np.maximum(gaussian_filter1d(q, 1.2, mode='nearest'), q * .97)
 def main(which=None):
     from glb import Glb, quat, C
     os.makedirs(OUT, exist_ok=True); info = {}; pl = body().o; p = body().p; f = np.array(p.G['body'][0])
     for n in which or CLIPS:
-        c = CLIPS[n]; G = Glb(); sk = G.skeleton(pl); fr = frames(n); T = [t for t, _ in fr]; qs = {}; hips = []; X = axes()
-        for t, ps in fr:
-            o, h = ps.done(); hips.append(C @ h)
+        c = CLIPS[n]; G = Glb(); sk = G.skeleton(pl); fr = frames(n); T = [t for t, _ in fr]; qs = {}; hips = []; X = axes(); up = lift(n, fr)
+        for (t, ps), u_ in zip(fr, up):
+            o, h = ps.done(); hips.append(C @ (h + A(0, 0, u_)))
             for b, q in table(): qs.setdefault(b, []).append(quat(C @ o[b] if q is None else o[b]))
         for b in qs:
             q = np.array(qs[b])

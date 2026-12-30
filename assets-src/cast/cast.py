@@ -38,26 +38,26 @@ class Cut:
 
 def relief(p, K, o, rest):
     """folds, pads and tendons (sculpt.py), on the outside only: not in the mouth, not behind the lids"""
-    import sculpt; me = o.data; N = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('normal', N); N = N.reshape(-1, 3); c = np.empty(len(me.vertices) * 4, 'f4'); me.attributes['mB'].data.foreach_get('color', c); inner = np.maximum(c.reshape(-1, 4)[:, 2], c.reshape(-1, 4)[:, 3]); eye = np.minimum.reduce([np.linalg.norm(rest - np.array([sg * p.L['eye'][0], p.L['eye'][1], p.L['eye'][2]]), axis=1) for sg in (1, -1)]); ok = (1 - ss(.02, .3, inner)) * ss(.0142, .0156, eye); return N * (sculpt.offsets(p, rest, N, K.get('sculpt')) * ok)[:, None]
+    import sculpt; me = o.data; N = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('normal', N); N = N.reshape(-1, 3); c = np.empty(len(me.vertices) * 4, 'f4'); me.attributes['mB'].data.foreach_get('color', c); inner = np.maximum(c.reshape(-1, 4)[:, 2], c.reshape(-1, 4)[:, 3]); eye = np.minimum.reduce([np.linalg.norm(rest - np.array([sg * p.L['eye'][0], p.L['eye'][1], p.L['eye'][2]]), axis=1) for sg in (1, -1)]); ok = (1 - ss(.02, .3, inner)) * ss(.0142, .0156, eye); h = sculpt.offsets(p, rest, N, K.get('sculpt')) * ok; fig.set_attr(me, 'mD', np.repeat((np.clip((-h - .00025) / .0011, 0, 1) * ss(p.L['chin'][2] - .030, p.L['chin'][2] - .005, rest[:, 2]))[:, None], 4, 1)); return N * h[:, None]
 
 def head(p, K, final=False):
     F, TF = p.G['body']; L = p.L; p.hairline = K['line']; A_, B_ = fig.masks(p); k = p.height / 1.68
-    zc = A([p.co[f, 2].mean() for f in F]); xc = A([np.abs(p.co[f, 0]).max() for f in F]); hd = np.where((zc > p.B_['neck'][1][2] - .034) & (xc < .092 * k))[0]; p.head_faces = set(hd.tolist()); sel = [F[i] for i in hd]; ts = [TF[i] for i in hd]; uvs = None
+    zc = A([p.co[f, 2].mean() for f in F]); xc = A([np.abs(p.co[f, 0]).max() for f in F]); hd = np.where((zc > p.B_['neck'][1][2] - .034) & ((xc < .092 * k) | (zc > p.B_['neck'][1][2] + .035 * k)))[0]; p.head_faces = set(hd.tolist()); sel = [F[i] for i in hd]; ts = [TF[i] for i in hd]; uvs = None
     if final: import finish; ts, uvs = finish.even_uv(p, sel, ts)
-    root, tip = K['hair']; m = fig.skin('skin_head', K['tone'], beard=K['beard'], sun=K.get('sun', .35), lips=K.get('lips'), hairc=tuple(A(root) * 1.5)); o = [fig.piece('head', p, sel, ts, m, 2, fig.MORPHS, dict(mA=A_, mB=B_), uvs, relief=lambda o, rest: relief(p, K, o, rest))]; o += fig.eyes(p, K['eyes']); o.append(fig.wetline(p))
+    root, tip = K['hair']; m = fig.skin('skin_head', K['tone'], beard=K['beard'], sun=K.get('sun', .35), lips=K.get('lips'), hairc=tuple(A(root) * 1.5)); o = [fig.piece('head', p, sel, ts, m, 2, fig.MORPHS, dict(mA=A_, mB=B_, mC=p.zones), uvs, relief=lambda o, rest: relief(p, K, o, rest))]; o += fig.eyes(p, K['eyes']); o.append(fig.wetline(p))
     surf = fig.Surface(p, sel); thick, high = K['brow']; o += fig.mouth(p); bm = fig.plain('hair_brow', tuple(A(root) * .45 + A(tip) * .80), .75); o.append(fig.lashes(p, fig.plain('hair_lash', (.012, .008, .006), .5), .92 * K.get('lash', 1)))
     line = [(.0122, .0126, .0018), (.021, .0150, .0027), (.031, .0174, .0024), (.041, .0183, .0015), (.0530, .0150, .0005)]; o.append(fig.brows(p, surf, bm, dict(line=[(x * k, z * high * k, h * thick * k) for x, z, h in line], dens=int(640 * (.45 + .55 * thick)), long=.0085 * min(1, .6 + .4 * thick))))
     if K.get('moustache'): o.append(fig.moustache(p, surf, bm))
     cut = Cut(p, K['cut']); hs = surf
     if cut.long: ear = [i for i, f in enumerate(sel) if p.ear[f].max() == 0]; hs = fig.Surface(p, [sel[i] for i in ear])  # long hair passes over the ears
-    o.append(fig.groom('hair_' + p.who, p, hs, fig.hair_material('hair_' + p.who, root, tip), cut, n=cut.n, wild=cut.wild + .02, width=.0017 if cut.long else .0014, steps=11 if cut.long else 7)); return o
+    o.append(fig.groom('hair_' + p.who, p, hs, fig.hair_material('hair_' + p.who, root, tip), cut, n=cut.n, wild=cut.wild + .02, width=.0017 if cut.long else .0014, steps=9 if cut.long else 5)); return o
 
 def body(p, K, bare=None):
     """what the clothes leave bare. None: hands. Otherwise hands, neck and collarbones, and the arms from `bare` onwards (0 shoulder, 1 wrist)"""
-    F, TF = p.G['body']; hw = sum(w for n, w in p.weights.items() if n[:4] in ('hand', 'fing', 'thum')); nz = p.B_['neck'][1][2]; k = p.height / 1.68; along = np.zeros(len(p.co))
+    F, TF = p.G['body']; hw = sum(w for n, w in p.weights.items() if n[:4] in ('hand', 'fing', 'thum')); aw = hw + sum(w for n, w in p.weights.items() if n[:9] in ('upper_arm', 'lower_arm')); nz = p.B_['neck'][1][2]; k = p.height / 1.68; along = np.zeros(len(p.co))
     for e, sg in (('l', 1), ('r', -1)):
         u, m, h = (p.bones[b + e][1] for b in ('upper_arm_', 'lower_arm_', 'hand_')); la, lb = np.linalg.norm(m - u), np.linalg.norm(h - m); t = np.where((p.co - m) @ nrm(h - m) > 0, la + (p.co - m) @ nrm(h - m), (p.co - u) @ nrm(m - u)) / (la + lb); q = p.co[:, 0] * sg > u[0] * sg; along[q] = t[q]
-    show = lambda f: hw[f].mean() > .02 or bare is not None and (along[f].min() > bare or np.abs(p.co[f, 0]).max() < .118 * k and p.co[f, 2].mean() > nz - .115 * k or np.abs(p.co[f, 0]).max() < .172 * k and p.co[f, 2].mean() > nz - .066 * k); ids = [i for i, f in enumerate(F) if i not in p.head_faces and p.isle[i] != p.isl['mouth_id'] and p.co[f, 2].mean() < p.height * .90 and show(f)]
+    show = lambda f: hw[f].mean() > .02 or bare is not None and (along[f].min() > bare and aw[f].mean() > .3 or np.abs(p.co[f, 0]).max() < .118 * k and p.co[f, 2].mean() > nz - .115 * k or np.abs(p.co[f, 0]).max() < .172 * k and p.co[f, 2].mean() > nz - .066 * k); ids = [i for i, f in enumerate(F) if i not in p.head_faces and p.isle[i] != p.isl['mouth_id'] and p.co[f, 2].mean() < p.height * .90 and show(f)]
     kn = np.zeros(len(p.co)); nail = np.zeros(len(p.co)); hs = p.k * 10; M = np.zeros((len(p.co), 4))
     for n, (par, h, t) in p.bones.items():
         if n[:4] in ('fing', 'thum'): kn = np.maximum(kn, np.exp(-((p.co - h) ** 2).sum(1) / .011 ** 2) * .8)
@@ -68,6 +68,11 @@ def body(p, K, bare=None):
 
 def at_size(p, k):
     q = copy.copy(p); q.co = p.co / k; q.height = p.height / k; q.k = p.k / k; q.bones = {n: (a, h / k, t / k) for n, (a, h, t) in p.bones.items()}; q.L = {n: v / k for n, v in p.L.items()}; q.eartop = p.eartop / k; return q
+
+def lighter(o, most):
+    """fewer triangles where cloth is flat; folds are in the baked relief"""
+    n = kit.tris([o])
+    if n > most: m = o.modifiers.new('d', 'DECIMATE'); m.ratio = max(.5, most / n); kit.apply_modifiers(o); o.data.shade_smooth()
 
 def dressed(p):
     """returns (parts, hat or None, arms bare)"""
@@ -87,17 +92,19 @@ def dressed(p):
                'dillinger': lambda: W.boater(wr, W.straw(), band((.010, .012, .030))), 'floyd': lambda: W.fedora(wr, W.felt('felt_hat', (.095, .097, .102), (.165, .168, .174)), band((.012, .012, .014)), brim=.062, crown=.116, tilt=(.02, .09)),
                'nelson': lambda: W.newsboy(wr, S('wool_cap', (.060, .046, .030), (.130, .100, .066), scale=1.4), None), 'kelly': lambda: W.fedora(wr, W.felt('felt_hat', (.36, .32, .25), (.50, .46, .37)), band((.030, .012, .010)), brim=.068, crown=.114, tilt=(.10, .03))}[w]()
     else:
-        wr = W.Wearer(q); o = []; name = {'bonnie': 'knit', 'blanche': 'riding', 'ma_barker': 'dress', 'st_clair': 'coat'}[w]; stock = lambda c: W.stockings(wr, W.nylon('nylon_stocking', c), name)
+        wr = W.Wearer(q); o = []; name = {'bonnie': 'knit', 'blanche': 'riding', 'ma_barker': 'dress', 'st_clair': 'coat'}[w]; stock = lambda c: W.stockings(wr, W.nylon('nylon_stocking', c), name, top={'bonnie': .435, 'ma_barker': .395, 'st_clair': .385}[w])  # not far above the hem, or a stride pushes the knee through the skirt
         if w == 'bonnie':
-            arms = .33; t, sh = W.blouse(q, wr, W.knit('knit_top', (.330, .062, .030), (.50, .42, .30), .020), name, ease=.006, sleeve=.40, sleeve_r=(.045, .040, .036), hem=.985); s = W.skirt(q, wr, S('wool_skirt', (.030, .022, .018), (.060, .045, .036)), name, hem=.335, flare=.030, folds=6, depth=.010, over=[], belt=W.leather('leather_belt')); o = [t, *s, stock((.36, .20, .135)), W.shoe_pair(wr, W.leather('leather_shoe', (.022, .010, .006), (.065, .030, .016)), name)]; hat = W.beret(wr, W.felt('felt_hat', (.030, .014, .012), (.075, .032, .026)))
+            arms = .33; t, sh = W.blouse(q, wr, W.knit('knit_top', (.330, .062, .030), (.50, .42, .30), .020), name, ease=.006, sleeve=.40, sleeve_r=(.045, .040, .036), hem=.985); s = W.skirt(q, wr, S('wool_skirt', (.030, .022, .018), (.060, .045, .036)), name, hem=.335, flare=.030, folds=6, depth=.010, over=[], belt=W.leather('leather_belt')); o = [t, *s, stock((.44, .285, .215)), W.shoe_pair(wr, W.leather('leather_shoe', (.022, .010, .006), (.065, .030, .016)), name)]; hat = W.beret(wr, W.felt('felt_hat', (.030, .014, .012), (.075, .032, .026)))
         if w == 'blanche':
-            arms = .90; t, sh = W.blouse(q, wr, W.cotton('cotton_blouse', (.62, .58, .50)), name, ease=.013, sleeve=.955, sleeve_r=(.054, .050, .040), neck='round', hem=.978, shrink=-.025); f = wr.form; V, F, pin = W.T.trousers(f, waist=1.02, hem=.34, hemr=.050, knee=.062, thigh=.138, ease=.016); V, F, pin = W.clip(V, F, np.minimum(V[:, 2] - .335, 1.004 - V[:, 2]), [pin[:, None]]); pin = np.maximum(pin, ss(.95, .985, V[:, 2])[:, None]); D = W.T.drape('breeches', V, F, pin[:, 0], [(f.co, f.F)], frames=22, bend=4.); H = W.low_hull(f); th = np.linspace(-np.pi, np.pi, 96, endpoint=False); z = np.full(96, 1.0); R = H.at(z, th) + .013; c = H.cyat(z); ring = np.stack([np.sin(th) * R, c - np.cos(th) * R, z], 1)
+            arms = .90; t, sh = W.blouse(q, wr, W.cotton('cotton_blouse', (.62, .58, .50)), name, ease=.013, sleeve=.955, sleeve_r=(.054, .050, .040), neck='round', hem=.978, shrink=-.025); f = wr.form; V, F, pin = W.T.trousers(f, waist=1.02, hem=.34, hemr=.050, knee=.062, thigh=.138, ease=.016); V, F, pin = W.clip(V, F, np.minimum(V[:, 2] - .335, 1.004 - V[:, 2]), [pin[:, None]]); pin = np.maximum(pin, ss(.95, .985, V[:, 2])[:, None]); D = W.T.drape('breeches', V, F, pin[:, 0], [(f.co, f.F)], frames=22, bend=4.); D = W.hug(f, D, ss(.440, .395, V[:, 2]), .0022); H = W.low_hull(f); th = np.linspace(-np.pi, np.pi, 96, endpoint=False); z = np.full(96, 1.0); R = H.at(z, th) + .013; c = H.cyat(z); ring = np.stack([np.sin(th) * R, c - np.cos(th) * R, z], 1)
             lea = W.leather('leather_boot', (.030, .014, .007), (.105, .050, .024)); o = [t, W.part('outfit_riding_breeches', wr, D, F, S('wool_breeches', (.135, .105, .066), (.235, .190, .125)), .0022, fab=W.fab_of(f, V)), W.belt_(wr, lea, name, 1.0, ring), W.boots(wr, lea, kit.material('leather_sole', (.018, .010, .007), .55), name), W.scarf(wr, W.crepe('silk_scarf', (.24, .020, .022), ((.60, .56, .46), (.60, .56, .46)), .016, .16), name), W.spectacles(wr, kit.material('metal_frames', (.35, .28, .16), .3, 1.), kit.material('glass_dark', (.010, .012, .010), .05, 0, Alpha=.72), name)]
         if w == 'ma_barker':
             m = W.crepe('crepe_dress', (.028, .030, .058), ((.36, .34, .36), (.22, .050, .050)), .020, .22); arms = .88; t, sh = W.blouse(q, wr, m, name, neck='high', ease=.014, sleeve=.93, sleeve_r=(.060, .054, .042), hem=.998, shrink=-.022); s = W.skirt(q, wr, m, name, waist=1.02, hem=.300, flare=.050, folds=10, depth=.014, belt=W.leather('leather_belt', (.008, .007, .007), (.020, .017, .016))); o = [t, *s, stock((.20, .115, .08)), W.shoe_pair(wr, W.leather('leather_shoe', (.008, .006, .006), (.022, .016, .014)), name)]; hat = W.cloche(wr, W.felt('felt_hat', (.016, .014, .020), (.036, .031, .042)), band((.055, .020, .024)))
         if w == 'st_clair':
             m = S('wool_coat', (.060, .012, .026), (.120, .028, .052), weave=.6); t, sh = W.blouse(q, wr, m, name, ease=.017, sleeve=.965, sleeve_r=(.060, .054, .047), neck='vee', hem=.998, shrink=-.02, drop=.0); s = W.skirt(q, wr, m, name, waist=1.02, hem=.285, flare=.045, folds=7, depth=.010, ease=.012, belt=W.leather('leather_belt', (.006, .005, .005), (.016, .013, .012))); arms = .92
             fr = W.fur(wr, fig.hair_material('hair_fur', (.016, .011, .008), (.060, .040, .028), .6), name); o = [t, *s, stock((.115, .058, .038)), W.shoe_pair(wr, W.leather('leather_shoe', (.006, .005, .005), (.016, .012, .012)), name), W.join('outfit_coat_fur', fr)]; hat = W.cloche(wr, W.felt('felt_hat', (.030, .008, .015), (.070, .018, .032)), band((.010, .008, .010)), low=.026, jewel=kit.material('metal_jewel', (.75, .62, .30), .18, 1.))
+    for x in o: lighter(x, 40000)
+    if hat: lighter(hat, 24000)
     for x in o + ([hat] if hat else []): x.data.transform(Matrix.Scale(k, 4))
     return o, hat, arms
 
@@ -111,14 +118,14 @@ def big_head(K, by=.045):
     return edit
 
 def make(who, final=False):
-    K = looks.LOOK[who]; p = base.person(K['build'], {n: v * K.get('strong', 1.) for n, v in K['shape'].items()}, K['tall'], big_head(K)); p.who = who; p.B_ = p.bones; fig.landmarks(p); fig.close_lips(p); p.isl['mouth_id'] = next(r for r in set(p.isle.tolist()) if 350 < (p.isle == r).sum() < 450); parts = head(p, K, final); hat = None
+    K = looks.LOOK[who]; p = base.person(K['build'], {n: v * K.get('strong', 1.) for n, v in K['shape'].items()}, K['tall'], big_head(K)); p.who = who; p.B_ = p.bones; fig.landmarks(p); fig.close_lips(p); fig.clear_eyes(p); p.isl['mouth_id'] = next(r for r in set(p.isle.tolist()) if 350 < (p.isle == r).sum() < 450); parts = head(p, K, final); hat = None
     if not os.environ.get('BARE'): o, hat, arms = dressed(p); parts += [body(p, K, arms)] + o; have = {x.name.split('_')[-1] for x in o if len(x.data.polygons) > 50}; miss = set(WEARS[who].split()) - have; assert not miss, f'{who} would go out without {miss}'
     return p, parts, hat
 
 if __name__ == '__main__':
     a = sys.argv[1:]; ids = list(looks.LOOK) if a[0] == 'all' else a[0].split(','); mode = a[1] if len(a) > 1 else 'draft'; views = (a[2] if len(a) > 2 else 'bust,full').split(','); env = os.environ.get
     for who in ids:
-        s = kit.reset(); fig.kit = kit; p, parts, hat = make(who, mode == 'final'); print(who, 'tris', kit.tris(parts + ([hat] if hat else [])))
+        s = kit.reset(); fig.kit = kit; p, parts, hat = make(who, mode == 'final'); print(who, 'tris', kit.tris(parts + ([hat] if hat else [])), {o.name: kit.tris([o]) // 1000 for o in parts + ([hat] if hat else []) if kit.tris([o]) > 3000})
         if mode == 'final':
             import finish; by = {o.name: o for o in parts}; by['_with_head'] = [by.pop(n) for n in list(by) if n.startswith(('eye', 'lashes', 'hair_brows', 'mouth'))]; finish.export(who, p, by, {hat.name: hat} if hat else {}, float(env('TEX', 1))); continue
         studio.setup(s)

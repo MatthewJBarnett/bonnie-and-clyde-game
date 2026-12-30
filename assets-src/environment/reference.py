@@ -170,7 +170,7 @@ def scene(name):
     cx = .2; cy = 4.2 if name != 'dust' else 6.2; ball((cx + 1.0, cy, .30), .17, flat('mirror', (.95, .95, .95), .01, 1)); ball((cx + 1.45, cy, .30), .17, white); ball((cx + 1.9, cy, .30), .17, grey)
     for k in range(3): tube([(cx + 1 + .45 * k, cy, 0), (cx + 1 + .45 * k, cy, .14)], .02, iron)
     if name == 'dust': dust()
-    c = bpy.data.cameras.new('c'); c.lens = 32; c.sensor_width = 36; c.dof.use_dof = True; c.dof.focus_distance = 16; c.dof.aperture_fstop = 5.6; o = link(bpy.data.objects.new('c', c)); s.camera = o
+    c = bpy.data.cameras.new('c'); c.lens = 32; c.sensor_width = 36; c.clip_end = 20000; c.dof.use_dof = True; c.dof.focus_distance = 16; c.dof.aperture_fstop = 5.6; o = link(bpy.data.objects.new('c', c)); s.camera = o
     o.location = (.9, -2.5, 1.65); o.rotation_euler = (rad(91.5 if name != 'dust' else 95), 0, rad(2))
 
 def billow(P, cell, seed):

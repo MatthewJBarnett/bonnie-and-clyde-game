@@ -62,7 +62,8 @@ def dirt(g, k, axles):
     speck = g.noise(42, 2).ss(.60, .66); mud = ((spl * 1.0 + low * .25) * k * speck + (cr * low * n2 * k).ss(.30, .55) * .7).clip()
     return dust.clip(), mud, n1, n2, n3, cr
 
-def finish(g, col, rough, metal, dust, mud, height, hd=.001, dcol=DUST, spec=.5):
+def finish(g, col, rough, metal, dust, mud, height, hd=.001, dcol=None, spec=.5):
+    dcol = dcol or DUST
     col = g.mix(g.math('MULTIPLY', dust, .82), col, g.mix(g.noise(5, 3), tuple(c * .8 for c in dcol), tuple(min(1, c * 1.15) for c in dcol))); col = g.mix(mud, col, g.mix(g.noise(30, 3), MUD, tuple(c * 1.9 for c in MUD)))
     rough = g.mixf(dust.pow(1.35) * 1.15, rough, .92); rough = g.mixf(mud, rough, .95); metal = g.mixf(g.max(dust * .9, mud), metal, 0.); height = height + mud * .6 * g.noise(160, 2)
     b = g.new('ShaderNodeBump'); b.inputs['Distance'].default_value = hd; b.inputs['Strength'].default_value = 1.; g.put(b.inputs['Height'], height)
@@ -70,6 +71,7 @@ def finish(g, col, rough, metal, dust, mud, height, hd=.001, dcol=DUST, spec=.5)
     o = g.new('ShaderNodeOutputMaterial'); o.name = 'OUT'; g.t.links.new(p.outputs[0], o.inputs[0]); g.out = dict(col=col, rough=rough, metal=metal, dust=g.max(dust, mud), bsdf=p, o=o)
     return g
 
+def streak_(g): return g.noise((55, 55, 1.6), 3).ss(.58, .76) * (1 - g.nz.abs().ss(.2, .6)) * g.noise(3.1, 2).ss(.42, .62)
 def rust_on(g, col, rough, metal, amount, h, n2, cr):
     """Rust where water sits and on edges."""
     e = g.point.ss(.53, .62); r = (g.noise(24, 5).ss(.80 - amount * .5, .90 - amount * .45) + (e * n2 * amount * 1.2) + cr * amount * .5).clip()
@@ -83,7 +85,7 @@ def surface(name, kind, axles, dirty=1., col=(.5, .5, .5), img=None, **k):
         fade = g.nz.ss(.2, 1.) * .5 + n1 * .25; c = g.mix(fade * k.get('fade', .35), col, tuple(v * .55 + .10 for v in col)); c = g.mul(c, .93 + n2 * .13); edge = g.point.ss(.54, .60)
         if img: # lettering or stripes placed in panel coordinates
             f, u0, u1, v0, v1 = img; fl = g.x.ss(-.001, .001); u = (g.u - u0) / (u1 - u0); u = g.mixf(fl, u, 1 - u) if k.get('flip', True) else u; q = g.com(u, (g.v - v0) / (v1 - v0)); w = g.noise(28, 5).ss(.30, .42); c = g.mix(g.img(f, q, alpha=True) * w * .94, c, g.img(f, q))
-        chip = (g.noise(46, 4).ss(.70, .735) * (edge * .55 * k.get('wear', 1) + (1 - g.z.ss(.35, .8)) * .55 + .06) + edge * n3.ss(.52, .60) * .5 * k.get('wear', 1)).clip(); c = g.mix(chip.ss(.25, .5), c, g.mix(g.noise(90), (.20, .075, .03), (.24, .20, .17)))
+        c = g.mix(cr.ss(.18, .65) * .8, c, tuple(v * .16 + .004 for v in col)); gr = (g.noise((9, 9, 3.2), 5).ss(.50, .72) * (1 - g.z.ss(.55, 1.15)) * .5 + streak_(g) * .4).clip(); c = g.mix(gr, c, tuple(v * .38 + .006 for v in col)); chip = (g.noise(46, 4).ss(.70, .735) * (edge * .55 * k.get('wear', 1) + (1 - g.z.ss(.35, .8)) * .55 + .06) + edge * n3.ss(.52, .60) * .5 * k.get('wear', 1)).clip(); c = g.mix(chip.ss(.25, .5), c, g.mix(g.noise(90), (.20, .075, .03), (.24, .20, .17)))
         scr = g.noise((22, 90, 300), 2).ss(.70, .74) * .35; r = .13 + n1 * .06 + n3 * .05 + scr * .3 + fade * .16 * k.get('fade', .35) + chip * .5 + k.get('rough', 0.); h = g.noise(5.5, 1) * .9 + g.noise(420, 1) * .012 - chip * .25
         return m, finish(g, c, r, 0., dust, mud, h, .0011)
     if kind in ('chrome', 'nickel', 'steel', 'alu', 'brass'):

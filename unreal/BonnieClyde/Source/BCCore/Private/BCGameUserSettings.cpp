@@ -1,5 +1,6 @@
 #include "BCGameUserSettings.h"
 
+#include "BCFrameKeeper.h"
 #include "BCLog.h"
 #include "Engine/Engine.h"
 #include "HAL/IConsoleManager.h"
@@ -139,8 +140,17 @@ void UBCGameUserSettings::ApplyNonResolutionSettings()
 	{
 		StorePreset(DetectPreset());
 	}
+	BCFrameKeeper::Release();
 	Super::ApplyNonResolutionSettings();
 	ApplyFeatures();
+	if (FApp::CanEverRender() && !GIsEditor)
+	{
+		// 30 pictures a second need 33.3 ms; the level Cinematic asks for exactly that, so there only what is clearly slower counts.
+		// The same for somebody who has chosen a limit of 30 in the menu.
+		const float Limit = GetFrameRateLimit();
+		const bool bThirty = Preset == EBCGraphicsPreset::Cinematic || (Limit > 0.f && Limit <= 31.f);
+		BCFrameKeeper::Start(bThirty ? 37.f : 31.f);
+	}
 	OnGraphicsChanged.Broadcast();
 }
 

@@ -7,6 +7,7 @@
 #include "BCMissionRun.h"
 #include "BCMissionWorld.h"
 #include "BCMissionsComponent.h"
+#include "BCStoryTest.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/World.h"
@@ -74,7 +75,19 @@ void UBCMissionTester::OnWorldBeginPlay(UWorld& InWorld)
 		FParse::Value(FCommandLine::Get(), TEXT("BCMissionFilter="), Filter);
 		Start(Filter, true);
 	}
+	FString What;
+	if ((FParse::Value(FCommandLine::Get(), TEXT("BCStoryTest="), What) || FParse::Param(FCommandLine::Get(), TEXT("BCStoryTest"))) && InWorld.GetNetMode() != NM_Client)
+	{
+		StartStory(What, FParse::Param(FCommandLine::Get(), TEXT("BCStoryResume")), true);
+	}
 #endif
+}
+
+void UBCMissionTester::StartStory(const FString& What, bool bResume, bool bInQuit)
+{
+	bRunning = false;
+	bQuit = bInQuit;
+	Story = MakeShared<FBCStoryPlayer>(GetWorld(), What, bResume);
 }
 
 void UBCMissionTester::Start(const FString& Filter, bool bInQuit)
@@ -95,6 +108,19 @@ void UBCMissionTester::Start(const FString& Filter, bool bInQuit)
 void UBCMissionTester::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	if (Story.IsValid())
+	{
+		if (!Story->Tick(DeltaTime))
+		{
+			const int32 Faults = Story->GetFaults();
+			Story.Reset();
+			if (bQuit)
+			{
+				FPlatformMisc::RequestExitWithStatus(false, Faults > 0 ? 1 : 0);
+			}
+		}
+		return;
+	}
 	const double Now = GetWorld()->GetTimeSeconds();
 	UBCMissionsComponent* Missions = UBCMissionsComponent::Get(this);
 	APlayerState* Player = FirstPlayer(GetWorld());
@@ -355,6 +381,16 @@ namespace
 		}
 	}
 
+	void StoryCommand(const TArray<FString>& Args, UWorld* World)
+	{
+		UBCMissionTester* Tester = ServerMissions(World) ? World->GetSubsystem<UBCMissionTester>() : nullptr;
+		if (Tester)
+		{
+			Tester->StartStory(Args.Num() > 0 ? Args[0] : FString(), false, false);
+		}
+	}
+
+	FAutoConsoleCommandWithWorldAndArgs GStoryTest(TEXT("BC.Story.Test"), TEXT("BC.Story.Test <story|side|part of an id>: plays them in order by their real conditions and writes Saved/StoryTest.txt. The progress of this game is lost."), FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&StoryCommand));
 	FAutoConsoleCommandWithWorldAndArgs GMissionStart(TEXT("BC.Mission.Start"), TEXT("BC.Mission.Start <id>: starts a mission or encounter for everybody, whatever its requirements."), FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&StartCommand));
 	FAutoConsoleCommandWithWorldAndArgs GMissionNext(TEXT("BC.Mission.Next"), TEXT("BC.Mission.Next <answer>: finishes the current stage. The number picks the answer of a choice, from 0."), FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&NextCommand));
 	FAutoConsoleCommandWithWorldAndArgs GMissionList(TEXT("BC.Mission.List"), TEXT("BC.Mission.List: every mission and whether it can be had now."), FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&ListCommand));

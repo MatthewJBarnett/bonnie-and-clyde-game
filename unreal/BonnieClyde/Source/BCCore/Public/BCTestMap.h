@@ -18,6 +18,19 @@ namespace BCTestMap
 	 * are on. Only the ground ends after a few hundred metres, one mission is offered, and nothing is saved.
 	 */
 	BCCORE_API bool IsSlice(const UWorld* World);
+	/**
+	 * The story is told here: on the real map, and on a slice that was made for one of its chapters. Not in the small game of Grapevine (docs/unreal/V1.md),
+	 * where nothing may lead to other towns.
+	 */
+	BCCORE_API bool HasStory(const UWorld* World);
+	/** The small game on L_Grapevine. What belongs to it is listed under [TownGame] in Config/DefaultGame.ini; everything else stays hidden. */
+	BCCORE_API bool IsTownGame(const UWorld* World);
+	/** False for a place of the map data that the small game does not have. Always true on other maps. */
+	BCCORE_API bool IsPlaceHere(const UWorld* World, FName Place);
+	/** The same for a spot, such as a marker. */
+	BCCORE_API bool IsSpotHere(const UWorld* World, const FVector& Spot);
+	/** Other jobs and encounters of the small game, beside its bank. False on other maps and while an automatic test plays the bank. */
+	BCCORE_API bool IsOfferedHere(const UWorld* World, FName Mission);
 	/** The mission a slice is there for. Console variable BC.Slice.Mission or -BCSliceMission=, set before the map opens; else the one its map was made for. */
 	BCCORE_API FName GetSliceMission(const UWorld* World);
 }

@@ -658,9 +658,12 @@ float start = RootFade > 0 ? smoothstep(0, max(RootFade, 0.001), along + (h.x - 
 float stop = Hairs > 1.5 ? smoothstep(0, 0.12, 0.80 + 0.24 * h.y - along) : 1;
 // Far away a strip is only a pixel wide and the gaps would thin the hair to nothing: there it closes again.
 OutAlpha = saturate(Tex.a * lerp(cover * start * stop, 1.0, 0.8 * saturate(foot * 0.8 - 0.8)) * Density * (1 + 0.6 * saturate(foot * 0.5 - 0.5)));
+// Painted: 1 the hair of assets-src/cast, 2 the hair of assets-src/characters.
 // Hair whose picture already shows single hairs (1024 points across) is taken as it is. Smaller pictures average hair and gap to a third, below the threshold: there it closes.
 float texels = 1024 * max(length(float2(UVX.x, UVY.x)), 0.25 * length(float2(UVX.y, UVY.y)));
-if (Painted > 0.5) OutAlpha = saturate(Tex.a * Density * lerp(1.0, 2.4, smoothstep(1.0, 5.0, texels)));
+if (Painted > 1.5) OutAlpha = saturate(Tex.a * Density * lerp(1.0, 2.4, smoothstep(1.0, 5.0, texels)));
+// The picture has the single hairs already (assets-src/cast): cutting them a second time left half of the hair. Here only the closing when they get finer than a pixel.
+else if (Painted > 0.5) OutAlpha = saturate(lerp(Tex.a, saturate(Tex.a * 2.4), saturate(foot * 0.5 - 0.5)) * Density);
 OutRough = 0.85 + 0.3 * h.y;
 OutScatter = 0.8 + 0.4 * h.x;
 return Tex.rgb * Tint * (Painted > 0.5 ? 1.0 : (0.66 + 0.62 * h.x) * lerp(0.62, 1.08, saturate(along * 1.8)));

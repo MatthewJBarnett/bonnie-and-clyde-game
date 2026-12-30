@@ -6,6 +6,7 @@
 #include "Misc/Crc.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
+#include "Misc/PackageName.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "Misc/SecureHash.h"
@@ -22,6 +23,12 @@ namespace
 		FSHA1::HashBuffer(Bytes.Get(), Bytes.Length(), Digest);
 		return BytesToHex(Digest, FSHA1::DigestSize);
 	}
+}
+
+FString UBCOnlineSettings::GetHostMap() const
+{
+	const bool bReady = FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/world_ready.txt"));
+	return bReady && FPackageName::DoesPackageExist(WorldMap) ? WorldMap : Map;
 }
 
 FString BCOnline::HashKey(const FString& Key)

@@ -12,6 +12,7 @@
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCCharacterInterface.h"
@@ -314,7 +315,11 @@ int32 UBCPeopleSubsystem::CountFromCrowdNear(const FVector& Position, float Radi
 
 bool UBCPeopleSubsystem::HasRoom() const
 {
-	return IsDressed() && People.Num() < UBCAISettings::Get().CharactersTotal;
+	const UBCAISettings& Settings = UBCAISettings::Get();
+	const AGameStateBase* Game = GetWorld()->GetGameState();
+	const int32 Friends = Game ? FMath::Max(0, Game->PlayerArray.Num() - 1) : 0;
+	const int32 Most = FMath::Min(Settings.CharactersTotal, Settings.CharactersAlone + Friends * Settings.CharactersPerFriend);
+	return IsDressed() && People.Num() < Most;
 }
 
 bool UBCPeopleSubsystem::IsDressed() const

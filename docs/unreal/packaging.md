@@ -1,0 +1,53 @@
+# The app for the Mac
+The game of `V1.md`: Grapevine, as an app. **Written, never run.**
+
+## Making it
+1. Import the art, run all steps of `build_all.py`, build `L_Grapevine` (`bc/slice.py`). Close the Unreal editor.
+2. `Scripts/package_mac.sh`. The first time takes long, because all shaders are compiled. `AGAIN=1` cooks only what changed, `SKIP_BUILD=1` keeps the program, `STRICT=1` stops at the first asset that does not cook.
+3. The last lines say where the app is and how large. If it fails: the first errors, and the log `Saved/Logs/package_mac.log`.
+
+It is signed for nobody ("ad hoc"): no account, no upload.
+
+## Opening it on another Mac with an Apple chip
+1. Zip it (right click, Compress) and send it by AirDrop, a stick or a shared folder. Unpack it into Applications.
+2. Double click. macOS says that it cannot check the app: Done.
+3. System Settings, Privacy & Security, scroll down, **Open Anyway**, and once more Open. Only the first time.
+4. When it asks about **devices on your local network**: Allow. When the firewall asks about **incoming connections**: Allow. Without these two nobody finds the other's game.
+
+Both Macs need the same app: a game with other data is refused with a message.
+
+Saved games: `~/Library/Application Support/BonnieClyde/Online`.
+
+## What is loaded by name
+The cooker follows references from the map. Everything else is loaded by name, breaks first in a packaged game, and is therefore listed in `Config/DefaultGame.ini`.
+
+| Loaded by | Where | In the app through |
+|---|---|---|
+| All texts and tables, map data, brands, buildings | `Content/Data/*.json`, `Data/World/*` | staged as files |
+| Typefaces and pictures of the pages | `Content/Data/UI/*.ttf`, `*.png`; `/Game/Generated/UI/T_UI_*` first | staged; cooked folder |
+| `UBCModelAsset::MakePath`: cars, props, trains, minigames, law, weapons | `/Game/Generated/Art/<area>/DA_*` | cooked folder |
+| Players | `/Game/Generated/Characters/DA_Body_*` | cooked folder |
+| Townspeople, traffic, state trees | `/Game/Generated/AI` | cooked folder |
+| Sounds | `/Game/Generated/Audio/DA_AudioBank` | cooked folder |
+| Effects of guns and cars | `/Game/Generated/Combat`, `/Game/Generated/Vehicles` | cooked folders |
+| Sky, clouds, weather, world colours | `/Game/Generated/Environment`, `/Game/Generated/Materials` | cooked folders |
+| Prompts and small things, posters, mission props | `Interaction`, `Life`, `Missions`, `Props`, `Surfaces` | cooked folders |
+| Signs of the shops | `/Game/Generated/World/Buildings/Materials`, `/Textures` | cooked folder |
+| Boxes and the plain figure for what is missing | `/Engine/BasicShapes`, `/Engine/Tutorial/.../Character` | cooked folders |
+
+Nothing reads `SourceArt` or runs Python while the game runs. Not in the app: the sandbox, West Dallas, Stringtown, the big map. `BC.Slice` and the tests need the editor.
+
+A new folder under `/Game/Generated` whose assets are loaded by name needs a line in `DefaultGame.ini`.
+
+## The small game
+On `L_Grapevine` the game shows only what is there: `[TownGame]` in `Config/DefaultGame.ini` lists its places, jobs and encounters, `BCTestMap::IsTownGame` is the switch. The big map and the slices of the story do not read it. Added to the bank: two jobs at the hotel, and the encounters that need no other town. Hidden: the story, other places on the road map, markers there, the prison, telephones of missing houses, "My friends" (needs a service on the internet). It begins on a Monday in November 1933, when all its jobs can be had.
+
+## Two computers in one house
+1. Host: Start a game, **This house**, Begin a new story. A message shows the address.
+2. Guest: Join a friend. The game appears in the list within a few seconds; otherwise type the address, such as 192.168.1.20.
+3. Nothing happens? Both the same app, both in the same network (not one in the guest network), both allowed "local network" and "incoming connections". The game uses UDP 7777 and 14555.
+
+A saved game remembers its map ("Grapevine only" or "The whole country" in the list). It opens there, or says politely that this copy of the game does not have that map. A guest lands on the map of the host; without that map the host refuses with the reason.
+
+## Test of the whole map in the app
+Only when `BC_World` was packed. In a terminal, with the path of the app: `BonnieClyde.app/Contents/MacOS/BonnieClyde /Game/Generated/World/BC_World -bcplay -BCWorldTour -log`. It visits every town and bridge, writes `TOUR yes` and `TOUR NO` lines to the log, and closes. Not run yet.

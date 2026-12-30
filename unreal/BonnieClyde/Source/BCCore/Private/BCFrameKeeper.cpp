@@ -1,0 +1,308 @@
+#include "BCFrameKeeper.h"
+
+#include "BCLog.h"
+#include "Containers/Ticker.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
+#include "HAL/PlatformTime.h"
+#include "Misc/App.h"
+#include "RHI.h"
+
+namespace BCFrameKeeper
+{
+	TAutoConsoleVariable<int32> CVarOn(TEXT("bc.FrameKeeper"), 1, TEXT("1: settings go down in small steps while a place stays below 30 pictures a second, and come back. 0: always what the graphics level says. Measurements turn it off."), ECVF_Default);
+
+	/** One setting of one step. A step never makes a setting better than the level has it. */
+	struct FRule
+	{
+		int32 Step;
+		const TCHAR* Name;
+		float Value;
+		/** True: the cheaper value is the smaller one. */
+		bool bSmaller;
+	};
+
+	/** When the graphics chip is the slow part. */
+	const FRule Picture[] = {
+		{ 1, TEXT("r.RayTracing.Culling.Radius"), 8000.f, true },
+		{ 1, TEXT("r.RayTracing.Culling.Angle"), 3.f, false },
+		{ 1, TEXT("r.LumenScene.DirectLighting.UpdateFactor"), 64.f, false },
+		{ 1, TEXT("r.LumenScene.Radiosity.UpdateFactor"), 128.f, false },
+		{ 1, TEXT("r.Shadow.Virtual.SMRT.RayCountDirectional"), 4.f, true },
+		{ 1, TEXT("r.VolumetricFog.GridPixelSize"), 16.f, false },
+		{ 2, TEXT("r.Lumen.Reflections.DownsampleFactor"), 2.f, false },
+		{ 2, TEXT("r.Shadow.Virtual.ResolutionLodBiasDirectional"), -0.5f, false },
+		{ 2, TEXT("r.Shadow.Virtual.ResolutionLodBiasDirectionalMoving"), -0.5f, false },
+		{ 2, TEXT("r.ScreenPercentage"), 56.f, true },
+		{ 3, TEXT("r.Lumen.ScreenProbeGather.DownsampleFactor"), 32.f, false },
+		{ 3, TEXT("r.Nanite.MaxPixelsPerEdge"), 1.5f, false },
+		{ 3, TEXT("bc.GroundCover.Distance"), 90.f, true },
+		{ 3, TEXT("r.ScreenPercentage"), 50.f, true },
+		{ 4, TEXT("r.RayTracing.Culling.Radius"), 6000.f, true },
+		{ 4, TEXT("r.Shadow.Virtual.ResolutionLodBiasDirectional"), 0.f, false },
+		{ 4, TEXT("r.Shadow.Virtual.ResolutionLodBiasDirectionalMoving"), 0.f, false },
+		{ 4, TEXT("r.ScreenPercentage"), 45.f, true },
+	};
+	constexpr int32 PictureSteps = 4;
+
+	/** When the processor is. bc.AI.Share: part of the usual cars, passers-by and distance to the last of them. */
+	const FRule Processor[] = {
+		{ 1, TEXT("bc.AI.Share"), 0.75f, true },
+		{ 1, TEXT("r.RayTracing.Culling.Radius"), 8000.f, true },
+		{ 1, TEXT("bc.Trees.WindDistance"), 100.f, true },
+		{ 2, TEXT("bc.AI.Share"), 0.5f, true },
+		{ 2, TEXT("r.RayTracing.Culling.Radius"), 6000.f, true },
+		{ 2, TEXT("r.RayTracing.Culling.Angle"), 4.f, false },
+		{ 3, TEXT("bc.AI.Share"), 0.35f, true },
+		{ 3, TEXT("bc.GroundCover.Distance"), 70.f, true },
+	};
+	constexpr int32 ProcessorSteps = 3;
+
+	constexpr double WindowSeconds = 2.0;
+	/** Slow windows one after the other before a step down: a hitch must not cost quality. */
+	constexpr int32 SlowWindows = 3;
+	/** A new map or a jump loads for a while. */
+	constexpr double QuietSeconds = 20.0;
+	constexpr double ShortestWait = 40.0;
+	constexpr double LongestWait = 600.0;
+	/** Room that has to be there before a step comes back. A step is worth up to a sixth of a frame. */
+	constexpr float RoomShare = 0.72f;
+
+	struct FState
+	{
+		FTSTicker::FDelegateHandle Ticker;
+		TMap<FString, float> Base;
+		TWeakObjectPtr<const UWorld> World;
+		TArray<float> Frames;
+		TArray<float> Gpu;
+		double LastFrame = 0.0;
+		double WindowStart = 0.0;
+		double QuietUntil = 0.0;
+		double LastChange = 0.0;
+		/** Seconds with room before a step comes back. Doubles when that turned out to be too early. */
+		double Wait = ShortestWait;
+		double RoomSince = 0.0;
+		float Limit = 0.f;
+		int32 PictureStep = 0;
+		int32 ProcessorStep = 0;
+		int32 Slow = 0;
+		bool bLastWasUp = false;
+	};
+	FState State;
+
+	/** Keeps the priority that the variable has, so that a graphics level can still change it afterwards. Not over the console. */
+	bool Put(const FString& Name, float Value)
+	{
+		IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(*Name);
+		if (!Variable)
+		{
+			return false;
+		}
+		const uint32 Priority = static_cast<uint32>(Variable->GetFlags()) & static_cast<uint32>(ECVF_SetByMask);
+		if (Priority == static_cast<uint32>(ECVF_SetByConsole))
+		{
+			return false;
+		}
+		Variable->Set(Value, static_cast<EConsoleVariableFlags>(Priority));
+		return true;
+	}
+
+	void Gather(TConstArrayView<FRule> Rules, int32 Step, TMap<FString, float>& Out)
+	{
+		for (const FRule& Rule : Rules)
+		{
+			const FString Name(Rule.Name);
+			const float* Usual = State.Base.Find(Name);
+			if (Rule.Step > Step || !Usual)
+			{
+				continue;
+			}
+			float& Value = Out.FindOrAdd(Name, *Usual);
+			Value = Rule.bSmaller ? FMath::Min(Value, Rule.Value) : FMath::Max(Value, Rule.Value);
+		}
+	}
+
+	void Apply()
+	{
+		TMap<FString, float> Wanted = State.Base;
+		Gather(Picture, State.PictureStep, Wanted);
+		Gather(Processor, State.ProcessorStep, Wanted);
+		for (const TPair<FString, float>& Pair : Wanted)
+		{
+			const IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(*Pair.Key);
+			if (Variable && !FMath::IsNearlyEqual(Variable->GetFloat(), Pair.Value, 0.001f))
+			{
+				Put(Pair.Key, Pair.Value);
+			}
+		}
+	}
+
+	void Remember(TConstArrayView<FRule> Rules)
+	{
+		for (const FRule& Rule : Rules)
+		{
+			if (const IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(Rule.Name))
+			{
+				State.Base.Add(FString(Rule.Name), Variable->GetFloat());
+			}
+		}
+	}
+
+	float Middle(TArray<float>& Values)
+	{
+		Values.Sort();
+		return Values.Num() ? Values[Values.Num() / 2] : 0.f;
+	}
+
+	void Forget(double Now)
+	{
+		State.Frames.Reset();
+		State.Gpu.Reset();
+		State.WindowStart = Now;
+	}
+
+	const UWorld* FindWorld()
+	{
+		if (GEngine)
+		{
+			for (const FWorldContext& Context : GEngine->GetWorldContexts())
+			{
+				if (Context.WorldType == EWorldType::Game && Context.World())
+				{
+					return Context.World();
+				}
+			}
+		}
+		return nullptr;
+	}
+
+	void Judge(double Now)
+	{
+		const float Frame = Middle(State.Frames);
+		const float Gpu = Middle(State.Gpu);
+		// Without a number from the chip the picture is suspected first: there the steps are the least visible.
+		const bool bPicture = Gpu <= 0.1f || Gpu > Frame * 0.82f;
+		int32& Step = bPicture ? State.PictureStep : State.ProcessorStep;
+		const int32 Last = bPicture ? PictureSteps : ProcessorSteps;
+		if (Frame > State.Limit)
+		{
+			State.RoomSince = 0.0;
+			++State.Slow;
+			int32& Other = bPicture ? State.ProcessorStep : State.PictureStep;
+			const int32 OtherLast = bPicture ? ProcessorSteps : PictureSteps;
+			int32* Down = Step < Last ? &Step : Other < OtherLast ? &Other : nullptr;
+			if (State.Slow < SlowWindows || !Down)
+			{
+				return;
+			}
+			State.Wait = State.bLastWasUp && Now - State.LastChange < 60.0 ? FMath::Min(State.Wait * 2.0, LongestWait) : State.Wait;
+			if (State.PictureStep + State.ProcessorStep == 0)
+			{
+				// Only now: other modules register their settings after the first level was applied.
+				State.Base.Reset();
+				Remember(Picture);
+				Remember(Processor);
+			}
+			++*Down;
+			State.bLastWasUp = false;
+		}
+		else
+		{
+			State.Slow = 0;
+			// At a fixed 30 pictures a second only the chip can tell whether there is room.
+			const bool bRoom = Frame < State.Limit * RoomShare || (State.Limit > 34.f && Frame < 34.5f && Gpu > 0.1f && Gpu < State.Limit * RoomShare);
+			if (State.PictureStep + State.ProcessorStep == 0 || !bRoom)
+			{
+				State.RoomSince = 0.0;
+				return;
+			}
+			State.RoomSince = State.RoomSince > 0.0 ? State.RoomSince : Now;
+			if (Now - State.RoomSince < State.Wait)
+			{
+				return;
+			}
+			// What costs the most to look at comes back first.
+			--(State.PictureStep > 0 ? State.PictureStep : State.ProcessorStep);
+			State.bLastWasUp = true;
+		}
+		State.Slow = 0;
+		State.RoomSince = 0.0;
+		State.LastChange = Now;
+		Apply();
+		UE_LOG(LogBC, Log, TEXT("Graphics: frame %.1f ms, GPU %.1f: %s"), Frame, Gpu, *Describe());
+	}
+
+	bool Tick(float)
+	{
+		const double Now = FPlatformTime::Seconds();
+		const double Ms = (Now - State.LastFrame) * 1000.0;
+		State.LastFrame = Now;
+		if (CVarOn.GetValueOnGameThread() == 0)
+		{
+			if (State.PictureStep + State.ProcessorStep > 0)
+			{
+				State.PictureStep = 0;
+				State.ProcessorStep = 0;
+				Apply();
+			}
+			Forget(Now);
+			return true;
+		}
+		const UWorld* World = FindWorld();
+		if (World != State.World.Get())
+		{
+			State.World = World;
+			State.QuietUntil = Now + QuietSeconds;
+		}
+		// In the background the system slows a game down on purpose.
+		if (!World || !FApp::HasFocus())
+		{
+			State.QuietUntil = FMath::Max(State.QuietUntil, Now + 3.0);
+		}
+		if (Now < State.QuietUntil)
+		{
+			State.Slow = 0;
+			State.RoomSince = 0.0;
+			Forget(Now);
+			return true;
+		}
+		State.Frames.Add(static_cast<float>(Ms));
+		State.Gpu.Add(static_cast<float>(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles())));
+		if (Now - State.WindowStart > WindowSeconds)
+		{
+			Judge(Now);
+			Forget(Now);
+		}
+		return true;
+	}
+
+	void Release()
+	{
+		if (State.Ticker.IsValid())
+		{
+			FTSTicker::GetCoreTicker().RemoveTicker(State.Ticker);
+			State.Ticker.Reset();
+		}
+		if (State.PictureStep + State.ProcessorStep > 0)
+		{
+			State.PictureStep = 0;
+			State.ProcessorStep = 0;
+			Apply();
+		}
+		State = FState();
+	}
+
+	void Start(float LimitMs)
+	{
+		Release();
+		State.Limit = LimitMs;
+		State.LastFrame = FPlatformTime::Seconds();
+		State.Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateStatic(&Tick), 0.f);
+	}
+
+	FString Describe()
+	{
+		return FString::Printf(TEXT("picture step %d of %d, processor step %d of %d"), State.PictureStep, PictureSteps, State.ProcessorStep, ProcessorSteps);
+	}
+}

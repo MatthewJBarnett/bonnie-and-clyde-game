@@ -116,7 +116,7 @@ def far(car, base, target, small, level):
     import damage as D
     hide = ('interior', 'engine', 'steering_wheel', 'UCX', 'wheel', 'lamp_', 'tail_'); wh = [p.copy() for n, p in car.parts.items() if n.startswith('wheel') and p.prims]; lamps = [p for n, p in car.parts.items() if n.startswith(('lamp_', 'tail_'))]; last = level == 2; out = []
     if base is None:
-        base = []; front = min([q.P[:, 1].min() for n, p in car.parts.items() if n.startswith('hood') for q in p.prims], default=-9)
+        base = []; car.plates = []; front = min([q.P[:, 1].min() for n, p in car.parts.items() if n.startswith('hood') for q in p.prims], default=-9)
         for n, p in car.parts.items():
             if n.startswith(hide): continue
             for q in p.prims:
@@ -126,7 +126,7 @@ def far(car, base, target, small, level):
                 if n == 'body' and q.mat not in ('paint', 'glass'): # the bars of the grille become one plate
                     for q2, m, lo, hi in D.pieces(Part('x', prims=[q])):
                         s = hi - lo
-                        if m.sum() > 1200 and s[1] < .09 and s[2] > .35 and s[0] > .12 and s[0] < .8 and abs(lo[1] - front) < .16: g = q2.keep(m); h = D.hull(g.P[:, [0, 2]]); y = g.P[:, 1].min() + .004; V = np.stack([h[:, 0], np.full(len(h), y), h[:, 1]], 1); k = np.arange(1, len(h) - 1); base.append(Prim(q.mat, V, np.tile([0, -1., 0], (len(h), 1)), np.tile(tone(car, g), (len(h), 1)), np.stack([0 * k, k, k + 1], 1))); q = Prim(q.mat, q.P, q.N, q.U, q.T[~near(q, lo, hi)], q.V)
+                        if m.sum() > 1200 and s[1] < .09 and s[2] > .35 and s[0] > .12 and s[0] < .8 and abs(lo[1] - front) < .16: g = q2.keep(m); h = D.hull(g.P[:, [0, 2]]); y = g.P[:, 1].min() + .004; V = np.stack([h[:, 0], np.full(len(h), y), h[:, 1]], 1); k = np.arange(1, len(h) - 1); car.plates.append(Prim(q.mat, V, np.tile([0, -1., 0], (len(h), 1)), np.tile(tone(car, g), (len(h), 1)), np.stack([0 * k, k, k + 1], 1))); q = Prim(q.mat, q.P, q.N, q.U, q.T[~near(q, lo, hi)], q.V)
                 if len(q.T): base.append(q)
         base = [q.keep(v) for q, v in zip(base, S.seen(base, cell=.009)) if v.any()]
     rest = [q.copy() for q in base]
@@ -147,7 +147,7 @@ def far(car, base, target, small, level):
     if level: [setattr(q, 'V', None) for p in out for q in p.prims]; [setattr(q, 'V', None) for q in ls]
     for q in rest + ls:
         if q.V is None and level == 0: q.V = np.zeros((len(q.P), 2))
-    out.insert(0, Part('body', (0, 0, 0), D.join(rest + ls))); return out, rest
+    out.insert(0, Part('body', (0, 0, 0), D.join(rest + ls + [Prim(q.mat, q.P, q.N, q.U, q.T, np.zeros((len(q.P), 2)) if level == 0 else None) for q in car.plates]))); return out, rest
 def _area(q): a, b, c = (q.P[q.T[:, i]] for i in range(3)); return .5 * np.linalg.norm(np.cross(b - a, c - a), axis=1).sum()
 
 # ================================================================ dirt of a place

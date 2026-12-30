@@ -272,7 +272,7 @@ void UBCTrafficSubsystem::Populate(const TArray<FBCAIPlayer>& Players)
 		}
 		Areas += bApart ? 1 : 0;
 	}
-	const int32 Share = FMath::Min(Settings.CarsPerPlayer, Settings.CarsTotal / FMath::Max(1, Areas));
+	const float Share = FMath::Min(Settings.CarsPerPlayer, Settings.CarsTotal / FMath::Max(1, Areas)) * UBCAISettings::GetShare();
 
 	int32 Fresh = 0;
 	const int32 MaxFresh = bFirstFill ? 200 : 4;

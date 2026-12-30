@@ -1,5 +1,7 @@
 #include "BCWorldSave.h"
 
+#include "BCOnlineSettings.h"
+
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCLog.h"
@@ -368,6 +370,19 @@ EBCSaveResult BCSave::Unpack(const TArray<uint8>& Bytes, FBCWorldSave& Out)
 	}
 	Out = MoveTemp(Save);
 	return EBCSaveResult::Ok;
+}
+
+FString BCSave::GetMap(const FBCWorldSave& Save)
+{
+	const FBCSaveSection* Map = Save.Sections.Find(MapSection);
+	return Map && !Map->Text.IsEmpty() ? Map->Text : UBCOnlineSettings::Get().Map;
+}
+
+FString BCSave::GetPlace(const FBCWorldSave& Save)
+{
+	const FBCSaveSection* Kind = Save.Sections.Find(KindSection);
+	const bool bTown = Kind ? Kind->Text == TEXT("town") : GetMap(Save) == UBCOnlineSettings::Get().Map;
+	return bTown ? TEXT("Grapevine only") : TEXT("The whole country");
 }
 
 uint32 BCSave::HashSection(const FBCSaveSection& Section)

@@ -1027,7 +1027,7 @@ void UBCCrowdSubsystem::UpdatePromotions()
 	People->GetPlayers(Players);
 	int32 Total = People->CountFromCrowd();
 	// With six players the total is less than six full shares: everybody gets the same, not the first ones everything.
-	const int32 Share = FMath::Min(Settings.PromotedPerPlayer, Settings.PromotedTotal / FMath::Max(1, Players.Num()));
+	const int32 Share = FMath::CeilToInt32(FMath::Min(Settings.PromotedPerPlayer, Settings.PromotedTotal / FMath::Max(1, Players.Num())) * UBCAISettings::GetShare());
 	for (const FBCAIPlayer& Player : Players)
 	{
 		// Look ahead of a moving player.
@@ -1165,7 +1165,8 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 	}
 	EnsureVisuals();
 	const FVector Eye = Local->PlayerCameraManager->GetCameraLocation();
-	const double Draw = UBCAISettings::Get().DrawDistance;
+	// Less far while the computer is too slow.
+	const double Draw = UBCAISettings::Get().DrawDistance * FMath::Lerp(0.5, 1.0, static_cast<double>(UBCAISettings::GetShare()));
 	TSet<int32> TouchedStatic;
 	bool bMayMake = GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->IsDressed();
 	for (int32 Person = 0; Person < Current.Num(); ++Person)

@@ -13,8 +13,12 @@ class BCONLINE_API UBCOnlineSettings : public UDeveloperSettings
 public:
 	static const UBCOnlineSettings& Get() { return *GetDefault<UBCOnlineSettings>(); }
 
-	/** The world that is loaded when hosting. */
+	/** The world that is loaded when hosting while the whole map is not finished. */
 	UPROPERTY(config, EditAnywhere, Category = "Hosting") FString Map = TEXT("/Game/Generated/World/BC_World");
+	/** The whole map. bc/world.py writes Content/Data/world_ready.txt once enough of it stands; from then on new games are played here. */
+	UPROPERTY(config, EditAnywhere, Category = "Hosting") FString WorldMap = TEXT("/Game/Generated/World/BC_World");
+	/** Where a new game begins: WorldMap when it is ready, else Map. */
+	FString GetHostMap() const;
 	/** Raise it when two builds can no longer play together although ProjectVersion is the same. */
 	UPROPERTY(config, EditAnywhere, Category = "Hosting") int32 Protocol = 1;
 	UPROPERTY(config, EditAnywhere, Category = "Hosting") int32 GamePort = 7777;

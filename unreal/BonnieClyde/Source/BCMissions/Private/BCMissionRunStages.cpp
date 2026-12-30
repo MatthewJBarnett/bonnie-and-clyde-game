@@ -715,6 +715,12 @@ bool ABCMissionRun::TickTask(const FBCStageDef& Stage, float DeltaSeconds)
 				Fail(SpeakerName(Stage.Key) + TEXT(" is dead."));
 				return false;
 			}
+			if (IsNobodyThere(Stage.Key, DeltaSeconds))
+			{
+				// Without a partner, and nobody playing them, there is nobody to fetch: the way out is the task.
+				Step = 1;
+				return false;
+			}
 			if (Person)
 			{
 				OfferUse(Stage.Key, FVector::ZeroVector, TEXT("Get ") + SpeakerName(Stage.Key) + TEXT(" out"), 1.2f, 250.f);
@@ -769,7 +775,7 @@ bool ABCMissionRun::TickTask(const FBCStageDef& Stage, float DeltaSeconds)
 			return TickAfterUse(Stage);
 		}
 		const FBCMissionSlot* Slot = FindSlot(Stage.Key);
-		if (Slot && !IsSlotFine(*Slot))
+		if ((Slot && !IsSlotFine(*Slot)) || IsNobodyThere(Stage.Key, DeltaSeconds))
 		{
 			return true;
 		}
@@ -856,13 +862,34 @@ bool ABCMissionRun::TickTask(const FBCStageDef& Stage, float DeltaSeconds)
 	}
 
 	case EBCStageType::Switch:
-		// A moment for the body to change.
+		// A moment for the body to change, longer when they still sit at the wheel or the ground has to load.
 		Clock += DeltaSeconds;
-		return Clock > 0.6f;
+		return Clock > 0.6f && WantedStar.IsNone();
 
 	default:
 		return true;
 	}
+}
+
+bool ABCMissionRun::IsNobodyThere(FName Key, float DeltaSeconds)
+{
+	if (Key.IsNone())
+	{
+		return false;
+	}
+	const FBCMissionSlot* Slot = FindSlot(Key);
+	const AActor* Person = FindActor(Key);
+	if (Slot && Slot->State == FBCMissionSlot::EState::Gone)
+	{
+		return true;
+	}
+	if (Person && Members.Num() == 1 && Person == BCMissionWorld::PersonOf(Members[0]))
+	{
+		return true;
+	}
+	// A body may be changing hands: some seconds before anybody gives up.
+	NobodyFor = !Slot && !Person ? NobodyFor + DeltaSeconds : 0.f;
+	return NobodyFor > 8.f;
 }
 
 bool ABCMissionRun::TickAfterUse(const FBCStageDef& Stage)
@@ -949,7 +976,7 @@ bool ABCMissionRun::TickEnter(const FBCStageDef& Stage, float DeltaSeconds)
 	{
 		Clock = 0.f;
 		// A car that is gone for good: any other will have to do.
-		if (Slot && Slot->State == FBCMissionSlot::EState::Lost && Stage.Type == EBCStageType::Enter)
+		if (Slot && (Slot->State == FBCMissionSlot::EState::Lost || Slot->State == FBCMissionSlot::EState::Gone) && Stage.Type == EBCStageType::Enter)
 		{
 			return People.ContainsByPredicate([](const APawn* Person) { return BCMissionWorld::VehicleOf(Person) != nullptr; });
 		}
@@ -1300,7 +1327,9 @@ bool ABCMissionRun::TickChase(const FBCStageDef& Stage, float DeltaSeconds)
 	AActor* Target = Slot->Actor.Get();
 	if (!Target)
 	{
-		return false;
+		// They only exist near somebody. Whoever is so far off that they never appear has been lost already.
+		NobodyFor += bLose && BCMissionWorld::DistanceToPlayers(GetWorld(), Slot->Place) > Stage.Distance * Metre ? DeltaSeconds : 0.f;
+		return NobodyFor > 20.f;
 	}
 	Clock += DeltaSeconds;
 
@@ -1468,8 +1497,8 @@ bool ABCMissionRun::TickEscort(FName Key, const FBCPlaceDef& To, float DeltaSeco
 	}
 	if (!Person)
 	{
-		// Nobody plays them and they have no body: the friends come alone.
-		return !Slot && IsArrived(Goal, Radius, false, false);
+		// Nobody plays them and they have no body, or they were sent away: the friends come alone.
+		return (!Slot || Slot->State == FBCMissionSlot::EState::Gone) && IsArrived(Goal, Radius, false, false);
 	}
 	if (Slot && !Slot->bPlayed && Slot->Order != FBCMissionSlot::EOrder::Tail)
 	{
@@ -1688,7 +1717,7 @@ bool ABCMissionRun::TickPhotograph(const FBCStageDef& Stage, float DeltaSeconds)
 		return false;
 	}
 	const FBCMissionSlot* Slot = FindSlot(Stage.Key);
-	if (Slot && !IsSlotFine(*Slot))
+	if ((Slot && !IsSlotFine(*Slot)) || IsNobodyThere(Stage.Key, DeltaSeconds))
 	{
 		return true;
 	}

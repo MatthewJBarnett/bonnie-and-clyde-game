@@ -36,6 +36,7 @@ A friend who bleeds and calls (heard within 70 m, or in sight) or points (12 m, 
 | `SBCHud` | instruments, drawn in one go; `SBCMap`: the road map, small and full |
 | `SBCPage` | base of all pages: focus, back, tabs, rebuild without losing the focus |
 | `BCPagesFront` `BCPagesGame` `BCPagesSettings` `BCPagePhoto` | the pages |
+| `roadmap.png` | the printed ground of the map: land, woods, water, houses. `tools/worldgen/roadmap.py` draws it, north up, 5040 m wide; without it the map has only lines on paper |
 | `BCMapData` | reads `World/network.json` and `structures.json` on a worker thread; straight roads if they are missing |
 | `BCCrewComponent` | the only replicated part |
 | `BCUISettings` | the table of settings: a new line there is a new line on the page |

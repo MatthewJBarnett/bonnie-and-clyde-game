@@ -224,17 +224,21 @@ PHYSICAL = dict(brick_red='Brick', brick_brown='Brick', brick_buff='Brick', bric
 
 
 def chunk_of(town, x, y):
-    """The part of the map that is raised in one go: a town, or a quarter of the countryside."""
+    """The part of the map that is raised in one go: a town, a quarter of Dallas, or a quarter of the countryside. Metres."""
+    if town == 'dallas':
+        return 'dallas_%s%s' % ('n' if x >= -688 else 's', 'e' if y >= 138 else 'w')
     return town if town and town != 'country' else 'country_%s%s' % ('n' if x >= 0 else 's', 'e' if y >= 0 else 'w')
 
 
+# What a game needs first comes first: where one starts, the city, the first bank. Then a map that can be played exists, and it grows.
+FIRST = ('west_dallas', 'dallas_nw', 'dallas_ne', 'dallas_sw', 'dallas_se', 'grapevine')
+THEN = ('country_sw', 'joplin', 'gibsland', 'boise_city', 'country_se', 'country_ne', 'country_nw', 'kilgore', 'stringtown')
+
+
 def chunks():
-    """All of them, small towns first."""
-    count = {}
-    for lot in plan()['lots']:
-        key = chunk_of(lot['town'], lot['x'], lot['y'])
-        count[key] = count.get(key, 0) + 1
-    return sorted(count, key=lambda k: (k.startswith('country'), count[k], k))
+    """All of them, in the order in which they are raised."""
+    there = {chunk_of(l['town'], l['x'], l['y']) for l in plan()['lots']}
+    return [c for c in FIRST + THEN if c in there] + sorted(there - set(FIRST + THEN))
 
 
 def plan(again=False):

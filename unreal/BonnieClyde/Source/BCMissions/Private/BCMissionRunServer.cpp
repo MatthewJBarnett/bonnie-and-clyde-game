@@ -260,6 +260,7 @@ void ABCMissionRun::OpenStage(int32 Index)
 	bSeenNow = false;
 	FarFor = 0.f;
 	LookReach = 0.f;
+	NobodyFor = 0.f;
 	bWasNear = false;
 	FirstGap = -1.0;
 	SetCount(0, 0);
@@ -705,6 +706,10 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 	SeatRiders();
 	TickTrain();
 	TickSpeech(static_cast<float>(Now));
+	if (!WantedStar.IsNone() && Now >= NextSwitch)
+	{
+		TrySwitch();
+	}
 
 	if (Phase == EBCRunPhase::Failed)
 	{
@@ -1292,6 +1297,9 @@ void ABCMissionRun::TakeCheckpoint(int32 Index)
 	Checkpoint.bDetected = bDetected;
 	Checkpoint.bLimp = bLimping;
 	Checkpoint.bDisarmed = bDisarmed;
+	Checkpoint.TakenWeapons = TakenWeapons;
+	Checkpoint.TakenEquipped = TakenEquipped;
+	Checkpoint.Star = Star;
 	Checkpoint.Doors = DoorOrders;
 	Checkpoint.bRobbed = bRobbed;
 	for (const APlayerState* Player : Members)
@@ -1440,6 +1448,26 @@ void ABCMissionRun::Restore()
 		{
 			Car->TryExit(Person, true);
 		}
+	}
+	// As the one they were, before the places and guns of that person are given back.
+	const FName Who = Checkpoint.Star.IsNone() && Members.Num() == 1 && Checkpoint.People.Num() == 1 ? Checkpoint.People[0].CastId : Checkpoint.Star;
+	if (!Who.IsNone())
+	{
+		const FName Before = Checkpoint.Star;
+		SwitchTo(Who);
+		Star = Before;
+	}
+	if (Checkpoint.People.IsEmpty())
+	{
+		// From a saved game: the guns are with the component, which hands them out when this is over.
+		SetDisarmed(Checkpoint.bDisarmed);
+	}
+	else
+	{
+		// Together with the loadouts below. Guns that came back after this point were given twice before, or lost.
+		bDisarmed = Checkpoint.bDisarmed;
+		TakenWeapons = Checkpoint.TakenWeapons;
+		TakenEquipped = Checkpoint.TakenEquipped;
 	}
 	// By number plate: driver and passengers each remember the same car.
 	TMap<FString, TWeakObjectPtr<AActor>> Replaced;
@@ -1878,6 +1906,17 @@ FName ABCMissionRun::GetLeftBehind() const
 
 void ABCMissionRun::TeleportMembers(const FBCPlaceDef& Place)
 {
+	if (bPaper)
+	{
+		// The test of the story on a part of the map: nobody is sent to where there is no ground.
+		EBCPlaceSlot There = EBCPlaceSlot::Open;
+		FVector Point = PlaceOf(Place, &There);
+		float Turn = 0.f;
+		if (!BCMissionWorld::Ground(GetWorld(), Point, There, Turn, false))
+		{
+			return;
+		}
+	}
 	const FName Behind = GetLeftBehind();
 	EBCPlaceSlot Slot = EBCPlaceSlot::Open;
 	FVector Where = PlaceOf(Place, &Slot);
@@ -1943,27 +1982,81 @@ void ABCMissionRun::TeleportMembers(const FBCPlaceDef& Place)
 void ABCMissionRun::SwitchTo(FName Character)
 {
 	Star = Character;
+	WantedStar = NAME_None;
 	if (Members.Num() != 1 || Character.IsNone())
 	{
 		return;
 	}
-	const ABCPlayerState* Player = Cast<ABCPlayerState>(Members[0]);
+	WantedStar = Character;
+	WantedUntil = GetWorld()->GetTimeSeconds() + 14.0;
+	SwitchCar.Reset();
+	TrySwitch();
+}
+
+void ABCMissionRun::TrySwitch()
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	NextSwitch = Now + 0.4;
+	const FName Character = WantedStar;
+	const ABCPlayerState* Player = Members.Num() == 1 ? Cast<ABCPlayerState>(Members[0]) : nullptr;
 	APlayerController* Controller = Player ? Player->GetPlayerController() : nullptr;
 	IBCPlayerInterface* Asking = Cast<IBCPlayerInterface>(Controller);
-	const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(BCMissionWorld::PersonOf(Player));
-	if (!Asking || (Body ? Body->GetCastId() : Player->CastId) == Character)
+	APawn* Old = BCMissionWorld::PersonOf(Player);
+	const auto IsThem = [Player, Character]()
 	{
+		const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(BCMissionWorld::PersonOf(Player));
+		return (Body ? Body->GetCastId() : Player->CastId) == Character;
+	};
+	if (!Asking || IsThem())
+	{
+		WantedStar = NAME_None;
 		return;
 	}
 	TArray<APawn*> Partners;
 	BCMissionWorld::GetPartners(GetWorld(), Partners);
-	const bool bIsPartner = Partners.ContainsByPredicate([Character](const APawn* Pawn)
+	APawn** Known = Partners.FindByPredicate([Character](const APawn* Pawn)
 	{
 		const IBCCharacterInterface* Partner = Cast<IBCCharacterInterface>(Pawn);
 		return Partner && Partner->GetCastId() == Character;
 	});
+	APawn* Next = Known ? *Known : nullptr;
+	if (Next && Old)
+	{
+		if (HiddenPartners.Contains(TWeakObjectPtr<AActor>(Next)) && FVector::Dist2D(Next->GetActorLocation(), Old->GetActorLocation()) > 3000.0)
+		{
+			// Out of the way since the mission began, perhaps in another town: to where the scene showed them, or to the one who was played until now.
+			FVector Spot = Old->GetActorLocation() - Old->GetActorForwardVector() * 150.0 - FVector(0.0, 0.0, 95.0);
+			const FBCStageDef* Stage = GetStage();
+			const FBCMarkDef* Mark = Stage ? Stage->Marks.FindByPredicate([Character](const FBCMarkDef& Item) { return Item.Key == Character && Item.At.IsSet(); }) : nullptr;
+			if (Mark && FVector::Dist2D(GroundOf(Mark->At), Old->GetActorLocation()) < 15000.0)
+			{
+				Spot = GroundOf(Mark->At);
+			}
+			Cast<IBCCharacterInterface>(Next)->TeleportCharacter(BCMissionWorld::FreeSpot(GetWorld(), Spot, Next) + FVector(0.0, 0.0, 95.0), Old->GetActorRotation());
+		}
+		for (APawn* Person : { Old, Next })
+		{
+			// Nobody changes places at the wheel. They stop, and afterwards the one who is played now drives.
+			APawn* Car = BCMissionWorld::IsDriving(Person) ? BCMissionWorld::VehicleOf(Person) : nullptr;
+			if (!Car)
+			{
+				continue;
+			}
+			if (BCMissionWorld::SpeedOf(Car) > 500.f && Now < WantedUntil - 6.0)
+			{
+				return;
+			}
+			SwitchCar = Car;
+			Cast<IBCVehicleInterface>(Car)->TryExit(Person, true);
+		}
+		IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Next);
+		if (Combatant && (Combatant->GetCondition() == EBCCondition::Down || Combatant->GetCondition() == EBCCondition::KnockedOut))
+		{
+			Combatant->Revive(60.f);
+		}
+	}
 	// Both are server requests; made here they run at once.
-	if (bIsPartner)
+	if (Next)
 	{
 		Asking->RequestSwitchCharacter();
 	}
@@ -1971,6 +2064,32 @@ void ABCMissionRun::SwitchTo(FName Character)
 	{
 		Asking->RequestCast(Character);
 	}
+	if (!IsThem())
+	{
+		if (Now > WantedUntil)
+		{
+			UE_LOG(LogBC, Warning, TEXT("%s: the player could not become %s and goes on as they are"), *MissionId.ToString(), *Character.ToString());
+			WantedStar = NAME_None;
+		}
+		return;
+	}
+	WantedStar = NAME_None;
+	APawn* Person = BCMissionWorld::PersonOf(Player);
+	if (IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(SwitchCar.Get()); Car && Person)
+	{
+		if (BCMissionWorld::VehicleOf(Person) == SwitchCar.Get())
+		{
+			Car->TrySwitchSeat(Person, 0);
+		}
+		else
+		{
+			FSeatWish& Wish = SeatWishes.AddDefaulted_GetRef();
+			Wish.Person = Person;
+			Wish.Car = SwitchCar;
+			Wish.Seat = 0;
+		}
+	}
+	SwitchCar.Reset();
 	if (bPartnerHidden)
 	{
 		// The one who was hidden is the player now.

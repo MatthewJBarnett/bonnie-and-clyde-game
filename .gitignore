@@ -18,3 +18,5 @@ unreal/BonnieClyde/SourceArt/**
 !unreal/BonnieClyde/SourceArt/**/*.json
 !unreal/BonnieClyde/SourceArt/**/*.md
 unreal/BonnieClyde/Config/UserEngine.ini
+# Written by Scripts/world.sh when the whole map can be played
+unreal/BonnieClyde/Content/Data/world_ready.txt

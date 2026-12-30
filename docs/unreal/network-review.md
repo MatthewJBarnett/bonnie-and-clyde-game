@@ -550,3 +550,16 @@ Read, not run. Sizes: minds measured with the real C++ (`tools/minds-check`), th
 - `UPROPERTY(NotReplicated)` inside structs in arrays with Iris: only `FBCFilmOrder` and `FBCFilmSnapper` still depend on it. On a guest, `Clerk` must be `NotSeen` for every order.
 - The host leaves while a copy without the talk is on its way: the last copy must have all sections.
 - `LogBC` on the host when a guest joins late: the state of the game state is one large object, sent in parts.
+
+# Fifth round, 30 December 2026, 22:00 UTC: what changed since noon
+Read, not run: passing traffic, the measured fit of vehicles, wagons, legend's look, minds, film, hearing, custody, the saved name of the map. **No new replication mistake found, nothing had to be changed.** No replicated property, no remote call and no authority check was added since the fourth round.
+
+| | Checked |
+|---|---|
+| Cars that go round something | decided on the host only. Guests get it through `Lateral`, which holds 5.08 m; the code goes out 4.80 m at most. A new message for every 24 cm sideways: up to 5 a second for a passing car, about 90 bytes a second to each guest near it (estimate) |
+| Fit, wheels, high seats | tables in the code, the same everywhere. Flat tyres and wheels made anew follow the replicated condition |
+| Wagons | no lights, horn or flat tyres: refused on the host |
+| Name of the map in a save | is written with every copy, so whoever takes over opens the right map |
+| Hands over the ears, talking to minds, film, jail | requests are checked and limited on the host as before |
+
+**New with the frame keeper**: on the host, `bc.AI.Share` also means fewer cars and passers-by for the guests; on a guest only how far people are drawn. **Not proved**: six real players; the soak test plays alone.

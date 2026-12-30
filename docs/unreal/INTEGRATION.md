@@ -317,7 +317,7 @@ Art is made by `assets-src/vehicles/{glbio,simplify,lods,bullets,damage}.py` out
 |---|---|
 | `<car>_lite` | The car of the game: same parts, pivots and sockets as `<car>`, plus `interior` and `engine` apart. Under 600,000 triangles for the two V8 Fords, under 400,000 for others. Second UV set for dirt. `<car>` itself stays for photographs |
 | `<car>_damage` | `<part>_d1` hurt, `<part>_d2` ruined, with the pivot of `<part>` |
-| `<car>_far1` `_far2` `_far3` | `body` and wheels only: about 60,000, 18,000 and 5,000 to 7,000 triangles, own small pictures, dark solid panes |
+| `<car>_far1` `_far2` `_far3` | `body` and wheels only: about 60,000, 18,000 and 5,000 to 9,000 triangles (hearse `_far2`: 38,000), own small pictures, dark solid panes |
 | `<car>_burnt` | The whole wreck on its rims, own parts |
 | `bullet_holes` | 18 small meshes, one material |
 | `<car>_dirt.png` | R red Texas mud, G white dust, B bayou mud, A winter road; left and right differ |
@@ -375,3 +375,9 @@ New ground, lots, houses, names and brand placements: `Content/Data/World`, `bui
 - [x] **Brands art**: the missing mailboxes and shop names are drawn (`SourceArt/brands/signs`), placements made again, nothing undrawn. The `@ all` names were reworded so that each says its trade.
 - [ ] **AI**: goods on the walk leave 0.9 m or more to pass. Watch whether people get stuck.
 - [ ] **Contributor 2**: `world_report.txt` now has a line "water, the plugin's own Absorption". Please send it with a picture of the river. `WATER=sheets ONLY=water Scripts/world.sh` shows the river without the plugin.
+
+## Performance engineer, 30 December, 22:00 UTC: for the whole map
+- [ ] **BCWorldGen `BCFoliageManager.cpp`, `UpdatePlants`**: limit the plants of one step. One `BuildOne` cannot be stopped in the middle, and after loading four budgets are allowed in one frame. Likely among the long frames while driving.
+- [ ] **BCWorldGen `UBCBuildingSubsystem::StepNear`**: `bc.Building.NearBudgetMs` 0.7 instead of 1.5.
+- [ ] `bc/world.py`: keep `LOADING_RANGE` at 800 m. 600 m would save 2 percent of Dallas.
+- BCMissions: nothing.

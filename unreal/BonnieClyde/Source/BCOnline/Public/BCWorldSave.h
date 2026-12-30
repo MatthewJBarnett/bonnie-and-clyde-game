@@ -110,6 +110,14 @@ namespace BCSave
 {
 	/** Largest unpacked size that is accepted from a file or from another machine. */
 	constexpr int32 MaxBytes = 8 * 1024 * 1024;
+	/** The section with the name of the map the game is played on. */
+	inline const FName MapSection(TEXT("map"));
+	/** "town" for the small game of one town, "full" for the whole one. */
+	inline const FName KindSection(TEXT("kind"));
+	/** Older saves name no map: they are of the town. */
+	FString GetMap(const FBCWorldSave& Save);
+	/** For the list of saved games. */
+	FString GetPlace(const FBCWorldSave& Save);
 
 	bool Pack(const FBCWorldSave& Save, TArray<uint8>& Out);
 	EBCSaveResult Unpack(const TArray<uint8>& Bytes, FBCWorldSave& Out);

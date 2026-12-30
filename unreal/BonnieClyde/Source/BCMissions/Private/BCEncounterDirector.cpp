@@ -1,6 +1,7 @@
 #include "BCEncounterDirector.h"
 
 #include "BCDataSubsystem.h"
+#include "BCTestMap.h"
 #include "BCGameFramework.h"
 #include "BCMissionRun.h"
 #include "BCMissionSettings.h"
@@ -152,6 +153,10 @@ bool FBCEncounterDirector::IsCalm(const FGroup& Group) const
 bool FBCEncounterDirector::Fits(const FBCMissionDef& Def, const FGroup& Group) const
 {
 	const UWorld* World = Owner.GetWorld();
+	if (BCTestMap::IsSlice(World) && !BCTestMap::IsOfferedHere(World, Def.Id))
+	{
+		return false;
+	}
 	const ABCGameState* State = World->GetGameState<ABCGameState>();
 	if (!State || (Def.Where.Near.IsEmpty() && !Def.Where.Kind.IsNone() && Def.Where.Kind != Group.Kind) || State->Day < Def.AfterDay)
 	{

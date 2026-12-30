@@ -48,7 +48,7 @@ Written, not compiled. All C++ passes a type check with clang against a hand-mad
 - A different street graph on a client is logged as an error with both checksums. The crowd then differs, characters do not.
 
 ## Budget for six separate players
-66 characters from the crowd (14 each), 38 staff, 110 in all; 130 moving cars; 48 sight traces and 2 cover searches a frame; 1 ms a frame for planning walks; characters beyond 45 m move at 30 Hz, beyond 90 m at 10 Hz. All in `UBCAISettings` (`[/Script/BCAI.BCAISettings]` in `DefaultGame.ini`).
+66 characters from the crowd (14 each), 38 staff, 110 in all (64 for one player alone, 14 more for each friend); 24 moving cars round a player, 130 in all; `bc.AI.Share` lowers cars and passers-by while the computer is too slow; 48 sight traces and 2 cover searches a frame; 1 ms a frame for planning walks; characters beyond 45 m move at 30 Hz, beyond 90 m at 10 Hz. All in `UBCAISettings` (`[/Script/BCAI.BCAISettings]` in `DefaultGame.ini`).
 
 ## Tuning
 Crowd size `CityPeoplePerKm TownPeoplePerKm CountryPeoplePerKm MaxPeople`; hours in `GetActivityWanted` and `DoorAppeal`; traffic `CarsPerPlayer ParkedSpacing BreakdownPerMinute`, shares per model in `bc/ai.py`; guns in `BCAITypes.cpp`; lines in `BCBarks.cpp`, more from the data bucket `dialogue_barks` `{role,event,lines}`.

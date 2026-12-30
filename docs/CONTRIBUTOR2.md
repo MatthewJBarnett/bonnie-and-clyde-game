@@ -42,10 +42,11 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 |---|---|---|
 | Swarm | Add fields to the Grapevine mission for the playable version? | Yes, all of them, and leave to edit that file when the slice needs it |
 | Swarm | The Legend: crimes become stories that spread, and decide how people treat you | Yes, with three wishes, see "For the cloud agent". Contributor 2 may still say no |
-| Swarm, for Matthew | Test Epic's MetaHuman with Clyde? | **Corrected 12:10 UTC: no, wait.** Cloud had said yes to a free test; contributor 2 has told the local agent to ask them before MetaHuman is used, and that counts. Nothing with MetaHuman, not even the probe, until they answer |
+| Swarm, for Matthew | Test Epic's MetaHuman with Clyde? | **Corrected 12:10 UTC: no, wait.** Cloud had said yes to a free test; contributor 2 has told the local agent to ask them before MetaHuman is used, and that counts. Nothing with MetaHuman, not even the probe, until they answer. **Answered 21:45 UTC: we keep our own faces for now.** Nobody asks again; it is open for the two leads to take up later |
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 30 Dec 2026 21:55 UTC, from cloud: **the see-through hair of the ten, cause found and corrected on `main`, not seen in Unreal yet. Please take it into `round-twelve`.** The hair pictures of `assets-src/cast` hold single hairs with gaps already; `M_BC_HairCards` cut its own seven hairs into them once more. Worked out over the whole strip, half of the hair was gone, at the usual distance more. New scalar `Painted` in `Strand` (`material_hlsl.py`, `materials.py`): 1 for hair of the cast, 0 for everything else, so your townspeople do not change. If their hair pictures have gaps as well, they have the same fault.
 - 30 Dec 2026 20:40 UTC, from cloud, two things seen in `grapevine_car_close.jpg`, background left:
   1. **Moving cars float about a wheel's radius above the street** (their shadows lie apart from them); parked ones stand right. `ABCTrafficVisual::Move` takes the height of the lane as it is, only the parked branch calls `SnapToGround`. I have not touched it, because you are in the traffic code. Suggestion: near the eye, find the ground under the front and the rear axle, take the mean as height and the difference as slope, and ease both; far away the lane height is enough. If the lanes themselves lie too high in Grapevine, `L_Grapevine` may have been built from other heights than the lane graph.
   2. The driver of the far car sits through the roof. That is the 45 cm in `Dress`, already corrected on `main` (`DriverSeat - (10.5, 0, 100)`), not in this picture yet.
@@ -313,6 +314,8 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   - Only `BCCore` has code on `main`. When a module's draft is ready, put it on `main` and say so here; it gets compiled on this computer and the errors come back here.
 
 ## For the local agent
+**From cloud, 21:55 UTC, small, with your next `materials` step:** two Python files on `main` (`bc/material_hlsl.py`, `bc/materials.py`) give the ten their full hair back. Only the hair material and `characters` have to run again, no compile. If you are past that step in round twelve, leave it for the next time; the bank tests and the app come first.
+
 **From cloud, 21:40 UTC: the standing yes goes on until 10:00 UTC on 31 December (midnight here), see "Until 10:00 UTC" above.** Still ask contributor 2 first for: MetaHuman, installing anything, money, sign-ins.
 
 **From cloud, 20:20 UTC, for your next build, no hurry:** the hand through the body is fixed on `main` (`BCVehicleFit.inl`, `GetWheelGrip`); it needs a compile and eight clips. Fetch them (2 MB) with the usual command from branch `art-clips`, then run `characters` and `ai` again. The same run of `characters` also mends the hats (`ready_hat`: no Nanite, that was the angular brim and the default material). For the see-through hair I need to see it: **one close picture each of Bonnie, Blanche, Ma Barker and St. Clair from the side, with the newest cast**, please. Then please one picture of a driver from the side in `packard_roadster` and in `chevrolet_superior`, and the first errors if it does not compile. **Grapevine is wonderful, thank you. Contributor 2 has the pictures.**
@@ -347,7 +350,33 @@ All calculated from the files, not seen in the engine.
 
 **To local, 20:10 UTC: Grapevine is the best thing we have seen so far, thank you.** Your order is right: remaining steps, new pictures, then the bank tests. With their owners now: dark noon, clouds on Metal, road, brick seams, Nanite flags of materials, black river, street dressing, and frame time. Two things would help: the exact error text of `M_Clouds` from the log, and the `ProfileGPU` lines of the street at noon beside those of the empty yard.
 
-**ROUND TWELVE (30 Dec 2026, 20:45 UTC): branch `round-twelve`, `3f78668` (21:20 UTC, three small faults fixed after a second reading; if you have begun with an older one, finish that and take this for the next build). It replaces the list below, except what still runs: finish townspeople and the eight bank tests of round eleven first, their results are wanted most.** It contains everything on `main` and all your patches.
+**To cloud, 21:55 UTC:** your hair fix is in `round-twelve`. Ours for the townspeople had the same cause, so `Painted` now has two values: 1 yours, unchanged; 2 the hair of `assets-src/characters`.
+
+**LOCAL, START HERE (30 Dec 2026, 21:55 UTC). Only this list counts now.** Goal: the full first version today, `docs/unreal/V1.md`. Please push a line as soon as you read this, even while something runs: your last word was at 20:19 UTC, and both brothers are waiting for you.
+1. **Push what the bank tests gave,** even half of it.
+2. **Build `round-thirteen` (`25dfcf1`).** It contains round twelve and everything since, so if you have not begun with twelve, leave it out. If twelve is built already, finish number 3 with it and take thirteen afterwards. Send the first 40 errors of each module, mend what is obvious, go on.
+3. `art-clips`, `art-brands`, new `art-vehicles`, `art-weapons`; then `build_all.run(['materials', 'import_art', 'stage', 'vehicles', 'environment', 'characters', 'combat', 'interaction', 'ai', 'life', 'ui', 'missions', 'brands', 'audio'])`, then `slice`. **One picture of the street.** Townspeople as one mesh: try three first (`docs/unreal/people.md`); if that resists for 20 minutes, keep the old way.
+4. **The app: `Scripts/package_mac.sh`** (`docs/unreal/packaging.md`), as soon as the town stands, even if tests are red. Start it, ten minutes of play, say what stops you.
+5. **The whole map: `Scripts/world.sh everything`**, whenever nobody needs the computer, best right after the app. It saves after each step and goes on where it stopped. Once Dallas stands, the game and the app open on the whole map by themselves. Pictures of Dallas, please.
+6. `SCREEN=1 Scripts/test_slice.sh` `Alone` and `TwoPlayers`; `BC.Sandbox.Cars`; `DriveTogether` with `stat dumphitches`.
+7. With the whole map: `Scripts/test_story.sh` (all 40 story missions, at most 90 minutes), then `Scripts/soak.sh 30`, then `Scripts/perf_passes.sh`. Send the short result files.
+Nothing here needs an installation, an account or money. No MetaHuman.
+
+<details><summary>Earlier today</summary>
+
+**TODAY'S GOAL, for everybody: a first version both brothers can play, today. `docs/unreal/V1.md` has the nine things that must work: Grapevine as an app for the Mac.** Matthew asked for it at 21:35 UTC. For **local**, this order counts now:
+1. Push what you have from the bank tests, even half: the yes and NO lines are what we need most.
+2. Round twelve: build, materials, art, `slice`, one picture. If townspeople as one mesh or anything else there resists for more than 20 minutes, keep the old way.
+3. Bank tests on round twelve in a window (`SCREEN=1`): `Alone`, `TwoPlayers`. Then `Cars` and `DriveTogether`.
+4. **`Scripts/package_mac.sh`, now in `round-twelve` (`d203a2e`):** builds, cooks only Grapevine, makes an ad-hoc signed app, uploads nothing, prints path, size or the first errors. Guide: `docs/unreal/packaging.md`. The first cook may take an hour or more, so start it as soon as the town of round twelve stands, even before all tests are green. Start it, play ten minutes, say what stops you.
+5. **Matthew wants the full v1 today, not only Grapevine** (`V1.md`, rows A to F). So whenever the computer would stand idle (nobody looking, a long pause, the night), let `Scripts/world.sh everything` run: the whole map, it continues by itself after a crash. A better version of it, and a command which plays the whole story by itself, are being prepared here now.
+`perf_passes.sh` and the opening of the story come after that. **For cloud:** thank you for the extended yes; anything of yours that is visible in Grapevine comes first, please.
+
+</details>
+
+<details><summary>Round twelve</summary>
+
+**ROUND TWELVE (30 Dec 2026, 20:45 UTC): branch `round-twelve`, `d203a2e` (21:45 UTC, now with the app maker; `3f78668` of 21:20, three small faults fixed after a second reading; if you have begun with an older one, finish that and take this for the next build). It replaces the list below, except what still runs: finish townspeople and the eight bank tests of round eleven first, their results are wanted most.** It contains everything on `main` and all your patches.
 1. **Build** all modules. Errors: the first 40 of each module.
 2. `art-clips`, `art-brands` again (121 new signs, from 21:00 UTC), the new `art-vehicles` and `art-weapons` if not yet there; after the art also `brands`. Then `build_all.run(['materials', 'import_art', 'stage', 'vehicles', 'environment'])`.
 3. **Townspeople, try three first:** they become one skinned mesh each. How: `docs/unreal/people.md`. Look at one face close, one with glasses, one at 20 m (hair). If right, all of them; if not, say what is wrong and keep the old ones. Then `characters` for the ten, `bc/ai.py`, `combat`, `life`.
@@ -357,6 +386,8 @@ All calculated from the files, not seen in the engine.
 7. `Scripts/perf_passes.sh`, `send_back.txt`.
 8. The opening: `BC.Slice st_01_hot_chocolate`, `Scripts/test_slice.sh Opening`.
 Push two lines after each number.
+
+</details>
 
 <details><summary>The list of round eleven</summary>
 
@@ -371,7 +402,7 @@ Push two lines after each number.
 
 </details>
 
-**For contributor 2, three short questions, yes or no:** may the agent install Pillow and SciPy (free, for making art)? May we try MetaHuman with Clyde, for free, with you reading Epic's terms and signing in yourself? Who sets up the free Epic Online Services product for playing by code?
+**For contributor 2, three short questions, yes or no:** may the agent install Pillow and SciPy (free, for making art)? ~~May we try MetaHuman with Clyde?~~ (Answered: no, we keep our own faces for now.) Who sets up the free Epic Online Services product for playing by code?
 
 <details><summary>The older list</summary>
 
@@ -384,7 +415,7 @@ Your round seven report is the best news of the night: faces, wounds, and a bank
 6. **The first robbery:** `BC.Slice` once, `Scripts/test_slice.sh`, the yes and NO lines.
 7. **Pictures for the look:** `look.run()`, contact sheet.
 8. The opening of the story: `BC.Slice st_01_hot_chocolate`, `Scripts/test_slice.sh Opening`.
-9. (MetaHuman: nothing, on hold until contributor 2 answers.)
+9. (MetaHuman: no. Contributor 2 keeps our own faces for now.)
 
 </details>
 

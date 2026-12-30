@@ -23,6 +23,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 
 DEFINE_LOG_CATEGORY(LogBCInteraction);
@@ -757,7 +758,23 @@ bool UBCInteractionSubsystem::CanReach(const FBCInteractTarget& Target, const AP
 		return true;
 	}
 	// The counter in front of the till, or the door itself.
-	return FVector::DistSquared(Hit.ImpactPoint, Location) < FMath::Square(85.0) || (Hit.GetActor() && Hit.GetActor()->IsA<APawn>());
+	return FVector::DistSquared(Hit.ImpactPoint, Location) < FMath::Square(85.0) || (Hit.GetActor() && Hit.GetActor()->IsA<APawn>()) || (Target.Actor && IsAcrossCounter(Body, Location));
+}
+
+bool UBCInteractionSubsystem::IsAcrossCounter(const FVector& Customer, const FVector& Clerk) const
+{
+	// Bars and brass are there to be spoken through: whoever stands at a counter reaches the person behind it.
+	TArray<uint32> Near;
+	GetFixturesNear(Customer, 130.f, Near);
+	for (const uint32 Fixture : Near)
+	{
+		const FBCMark* Mark = FindMark(Fixture);
+		if (Mark && Mark->Kind == TEXT("counter") && FVector::DistSquared2D(Mark->Location, Clerk) < FMath::Square(270.0))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 void UBCInteractionSubsystem::BuildOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const
@@ -832,7 +849,10 @@ void UBCInteractionSubsystem::AddDoorOptions(const FBCDoorInfo& Door, const APaw
 	}
 	// The latch turns from inside.
 	const bool bInside = Door.bOutside && Place.Contains(By->GetActorLocation(), -20.f);
-	if (!Actor->IsDoorLocked() || (bInside && Level < 3))
+	// A mission keeps its shop open whatever the clock says. The lock itself, as on a back door, still counts.
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	const bool bKeptOpen = Door.bOutside && !Door.bLocked && Missions && Missions->KeepsOpen(Place.Id);
+	if (!Actor->IsDoorLocked() || (bInside && Level < 3) || bKeptOpen)
 	{
 		Add(Out, TEXT("open_door"), TEXT("Open")).Range = 190.f;
 		return;

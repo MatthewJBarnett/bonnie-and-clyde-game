@@ -4,6 +4,7 @@
 #   Scripts/play.sh 6 150 3       six players, 150 ms, 3%
 #   Scripts/play.sh 2 0 0         two players, perfect line
 #   LATE=60 Scripts/play.sh 3     the last player joins a minute after the others
+#   SLICE=1 Scripts/play.sh 2     the Grapevine bank job on its own piece of the map (docs/unreal/slice.md)
 # Logs: Saved/Logs/bc_player_<n>.log. Close the first window, or press Ctrl+C here, to stop all of them.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -11,6 +12,7 @@ PROJECT="$PWD/BonnieClyde.uproject"
 PLAYERS="${1:-2}"; ROUNDTRIP="${2:-100}"; LOSS="${3:-2}"; LATE="${LATE:-0}"
 PORT=7777
 # The real map once it has been built, else the test map. MAP=/Game/... chooses another.
+if [ -n "${SLICE:-}" ]; then MAP=/Game/Generated/Slice/L_Grapevine; [ -f Content/Generated/Slice/L_Grapevine.umap ] || { echo "Build it first: BC.Slice in the editor" >&2; exit 1; }; fi
 if [ -z "${MAP:-}" ]; then
 	if [ -f Content/Generated/World/BC_World.umap ]; then MAP=/Game/Generated/World/BC_World; else MAP=/Game/Generated/Sandbox/L_Sandbox; fi
 fi

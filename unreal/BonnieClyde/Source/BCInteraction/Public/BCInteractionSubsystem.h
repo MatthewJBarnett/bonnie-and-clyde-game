@@ -67,6 +67,8 @@ public:
 	bool CanUse(const APawn* By) const;
 	/** Near enough and in sight. Slack in centimetres is for lag. */
 	bool CanReach(const FBCInteractTarget& Target, const APawn* By, float Range, float Slack) const;
+	/** By stands at a counter, and the other one behind it. */
+	bool IsAcrossCounter(const FVector& Customer, const FVector& Clerk) const;
 	/** Server. All checks have been made. */
 	bool Run(const FBCInteractTarget& Target, APawn* By, const FBCInteractOption& Option, FText& OutMessage);
 	void HoldChanged(const FBCInteractTarget& Target, APawn* By, FName Action, bool bHolding);

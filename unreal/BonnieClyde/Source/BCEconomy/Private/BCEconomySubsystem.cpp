@@ -210,6 +210,11 @@ const FBCPlace* UBCEconomySubsystem::PlaceOfMark(int32 Building) const
 bool UBCEconomySubsystem::IsPlaceOpen(const FBCPlace& Place) const
 {
 	const ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	if (Missions && !Place.bBoarded && Missions->KeepsOpen(Place.Id))
+	{
+		return true;
+	}
 	if (Place.bBoarded || !Game || !Place.IsOpenAt(Game->Hour))
 	{
 		return false;
@@ -431,6 +436,7 @@ void UBCEconomySubsystem::ServerStaff()
 		return;
 	}
 	const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
 	const double Now = GetWorld()->GetTimeSeconds();
 	int32 Budget = 4;
 	for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
@@ -445,7 +451,7 @@ void UBCEconomySubsystem::ServerStaff()
 		for (const FBCPlace* Place : Near)
 		{
 			const FBCTakeProfile* Profile = BCEconomyTables::FindProfile(this, *Place);
-			if (Budget <= 0 || !Place->bEnter || (!Profile && !BCEconomyTables::FindTrade(this, *Place)) || ClaimedStaff.Contains(Place->Id) || StaffedUntil.FindRef(Place->Id) > Now || State->FindRobbery(Place->Id) || !IsPlaceOpen(*Place))
+			if (Budget <= 0 || !Place->bEnter || (!Profile && !BCEconomyTables::FindTrade(this, *Place)) || ClaimedStaff.Contains(Place->Id) || (Missions && Missions->HoldsPlace(Place->Id)) || StaffedUntil.FindRef(Place->Id) > Now || State->FindRobbery(Place->Id) || !IsPlaceOpen(*Place))
 			{
 				continue;
 			}

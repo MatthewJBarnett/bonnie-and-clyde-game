@@ -133,7 +133,7 @@ void ABCOnlineGameMode::InitGame(const FString& MapName, const FString& Options,
 		// Play in the editor does not write "listen" into the address, but the world knows already what it is going to be.
 		Access = UGameplayStatics::HasOption(Options, TEXT("listen")) || GetNetMode() != NM_Standalone ? EBCJoinAccess::Local : EBCJoinAccess::Solo;
 		// The world behind the title screen is nobody's game, and a test map is no story to go on with.
-		bKeepOnDisk = Access != EBCJoinAccess::Solo && !BCTestMap::Is(GetWorld());
+		bKeepOnDisk = Access != EBCJoinAccess::Solo && !BCTestMap::Is(GetWorld()) && !BCTestMap::IsSlice(GetWorld());
 	}
 }
 
@@ -184,7 +184,7 @@ void ABCOnlineGameMode::StartPlay()
 	{
 		Online->HostIsReady(this);
 	}
-	if (BCTestMap::Is(GetWorld()))
+	if (BCTestMap::Is(GetWorld()) || BCTestMap::IsSlice(GetWorld()))
 	{
 		FTimerHandle Once;
 		GetWorldTimerManager().SetTimer(Once, this, &ABCOnlineGameMode::ParkTestCars, 1.f, false);

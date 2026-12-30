@@ -192,12 +192,21 @@ void UBCEconomyStateComponent::AbortRobbery(int32 Id)
 	}
 }
 
-void UBCEconomyStateComponent::PrepareRobbery(FName Place, int64 MinimumCents)
+void UBCEconomyStateComponent::PrepareRobbery(FName Place, int64 MinimumCents, bool bInDrawers, const FString& Till)
 {
 	UBCRobberySubsystem* Robbery = GetWorld()->GetSubsystem<UBCRobberySubsystem>();
 	if (Robbery && GetOwner()->HasAuthority())
 	{
-		Robbery->Prepare(Place, MinimumCents);
+		Robbery->Prepare(Place, MinimumCents, bInDrawers, Till);
+	}
+}
+
+void UBCEconomyStateComponent::ResetRobbery(FName Place)
+{
+	UBCRobberySubsystem* Robbery = GetWorld()->GetSubsystem<UBCRobberySubsystem>();
+	if (Robbery && GetOwner()->HasAuthority())
+	{
+		Robbery->Reset(Place);
 	}
 }
 

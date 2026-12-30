@@ -1,4 +1,4 @@
-"""Builds the whole map. About five minutes on four cores.
+"""Builds the whole map. About eight minutes on four cores, 3.5 GB of memory.
     python3.13 -m venv .venv && .venv/bin/pip install -r tools/worldgen/requirements.txt
     .venv/bin/python tools/worldgen/gen.py [--fast] [--shots DIR]
 --fast reuses the eroded ground from the last run (kept in .tmp/worldgen). --shots draws preview maps."""

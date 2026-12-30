@@ -61,7 +61,10 @@ def band(G, B, z0, z1, off=.005, kind=0, n=72, thick=.0025, name='belt', tilt=0.
     """a belt or waistband round the body"""
     zz = np.linspace(z1, z0, 4); th = np.linspace(-np.pi, np.pi, n) + np.pi; c = A(0, G.P[np.abs(G.P[:, 2] - (z0 + z1) / 2) < .03][:, 1].mean(), 0); R = []
     for z in zz: d = np.stack([np.sin(th), -np.cos(th), 0 * th], 1); rm = .30 * B.k; O = c + d * rm + A(0, 0, z); t, f, _ = surf(G).ray(O, -d, rm); r = rm - t; r = np.where(f < 0, np.nan, r); R += [np.interp(th, th[~np.isnan(r)], r[~np.isnan(r)])] if (~np.isnan(r)).sum() > n // 2 else []
-    r = np.max(R, 0); r = np.r_[r[:-1], r[:1]]; q = np.concatenate([r[:-1]] * 3); q = np.convolve(q, np.ones(9) / 9, 'same')[n - 1:2 * n - 2]; q = np.maximum(q, r[:-1] - .002); r = np.r_[q, q[:1]] + off; return grid(np.stack([c + np.stack([np.sin(th), -np.cos(th), 0 * th], 1) * r[:, None] + A(0, 0, z) for z in zz]), n, 4, kind, thick=thick, name=name, flip=True)
+    def sm_(r, w): r = np.r_[r[:-1], r[:1]]; q = np.convolve(np.concatenate([r[:-1]] * 3), np.ones(w) / w, 'same')[n - 1:2 * n - 2]; return np.r_[q, q[:1]], r
+    R = R if len(R) == len(zz) else [np.max(R, 0)] * len(zz); top_ = np.max(R, 0); rows = []
+    for r0 in R: q, r = sm_(mix(r0, np.minimum(top_, r0 + .012), .3), 7); rows.append(np.maximum(q, r - .001) + off) # follows the waist at every height, it is not a hoop
+    return grid(np.stack([c + np.stack([np.sin(th), -np.cos(th), 0 * th], 1) * r[:, None] + A(0, 0, z) for r, z in zip(rows, zz)]), n, 4, kind, thick=thick, name=name, flip=True)
 def buckle(G, z, kind=3, w=.045, h=.036, off=.012):
     c = face_on(G, [0], [z], off)[0]; o = []; b = .005
     for x0, x1, z0, z1 in ((-w / 2, w / 2, h / 2 - b, h / 2), (-w / 2, w / 2, -h / 2, -h / 2 + b), (-w / 2, -w / 2 + b, -h / 2, h / 2), (w / 2 - b, w / 2, -h / 2, h / 2), (-w / 2, w / 4, -b / 3, b / 3)): u = np.linspace(0, 1, 4); X, V = np.meshgrid(x0 + (x1 - x0) * u, z1 + (z0 - z1) * u); o.append(grid(np.stack([c[0] + X, c[1] - .002 * np.cos(X / w * 3) - 0 * X, c[2] + V], -1), 4, 4, kind, thick=.003, name='buckle'))

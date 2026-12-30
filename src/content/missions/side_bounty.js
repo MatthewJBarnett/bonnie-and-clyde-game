@@ -6,7 +6,7 @@
 //  bounty_reuben_inside bounty_reuben_free bounty_colonel_exposed bounty_colonel_squeezed bounty_clem_photo bounty_wendt_exposed bounty_wendt_gone bounty_jonah_spared bounty_jonah_robbed
 //  bounty_june_dark bounty_book_read bounty_lost_cards bounty_guns_quit bounty_reuben_box bounty_clem_arrest bounty_harbins_fooled bounty_cypress_fog bounty_dogs_yard bounty_dogs_treed bounty_crade_did_it
 //  bounty_cypress_law bounty_cypress_blood bounty_cypress_song bounty_nate_cleared bounty_nate_river bounty_crade_tied bounty_crade_jailed bounty_crade_loose bounty_agnes_ally bounty_agnes_exposed bounty_june_kept bounty_june_sold
-import {withCrew,L} from './_story_kit.js';
+import {withCrew,L,on} from './_story_kit.js';
 const at=(loc,dx=0,dz=0,layer)=>layer?{loc,dx,dz,layer}:{loc,dx,dz};
 const ped=(key,preset,name,pos,behavior='idle',x={})=>({key,type:'ped',preset,name,at:pos,behavior,...x});
 const who=(resident,preset,name,pos,x={})=>({key:resident,type:'ped',resident,preset,name,at:pos,behavior:'idle',faction:'civilian',essential:true,...x});
@@ -147,7 +147,6 @@ const receipts={
   {type:'race',checkpoints:[at('dallas_hotel',-40,18,'drain'),at('dallas_hotel',-190,66,'drain'),at('dallas_hotel',-350,122,'drain'),at('dallas_hotel',-520,182,'drain'),at('hoover_camp',34,-20,'drain')],laps:1,rivals:[],onFoot:true,timeLimit:300,failGoto:'washed',music:'chase',objective:'Gentry has had the boiler room sluice opened. Run for the outfall ahead of the water',checkpoint:true,
    say:[['gentry','(Up the pipe, a long way behind.) Pull it right out, please. I should like them delivered.'],['bonnie','It\'s at my knees.',{any:true,nelson:'It\'s over my knees. Don\'t say it.',ma_barker:'This is my good skirt.'}],['clyde','It\'s at my knees. It\'s at your business entirely.',{any:'It\'s at everybody\'s knees. Keep running.',dillinger:'I\'ve been in worse. It had a warden in it.',if:{party:2}}],['bonnie','There\'s a light. Keep left. Moses said left.',{any:true,floyd:'There\'s a light. Keep left, neighbors. Moses said left.'}]]},
   {type:'eliminate',keys:['bank_a','bank_b','bank_c'],objective:'Clear Gentry\'s men away from the outfall',spawn:[foe('bank_a','Gentry\'s man',at('hoover_camp',50,-34),'shotgun',{behavior:'hostile'}),foe('bank_b','Gentry\'s man',at('hoover_camp',56,-14),'revolver',{behavior:'hostile'}),foe('bank_c','Gentry\'s man',at('hoover_camp',30,-44),'revolver',{behavior:'hostile'})]},
-  {type:'escape',heatBelow:1,objective:'Lose the police'},
   jump('names'),
   label('washed'),
   say('cap_purdy',`cap_purdy: Good evening. You came out of the pipe feet first. Your book came out ahead of you. The Municipality has hung it up to dry, on the bean line.
@@ -263,7 +262,7 @@ const paidInFull={
   talk([['bonnie','Say something, Clyde.',{any:'Say something, somebody.',bonnie:'Say something, {other}.',blanche:'Somebody say something. Somebody ought to say a word over him.',if:{party:2}}],['clyde','He was right about one thing. It didn\'t cost anybody a cent.',{any:true,floyd:'He never had to look at one of them. That\'s all it was. If he\'d ever had to dig one.'}]]),
   label('leave'),
   {type:'enter',vehicle:'any',objective:'Hamer keeps his timetables. Get in a car'},
-  {type:'escape',heatBelow:1,heat:3,objective:'Be gone before Frank Hamer arrives',music:'chase',checkpoint:true,say:[['bonnie','Eighteen minutes.',{any:true,ma_barker:'Eighteen minutes. Has everybody got a coat?'}],['clyde','He said twenty!',{any:'Twenty, the man said!',dillinger:'He told us twenty! I\'d have packed a lunch!',if:{party:2}}],['bonnie','He\'s a Ranger, honey. He lied.',{any:'He\'s a Ranger. He lied.',nelson:'He\'s a cop! He lied! What did you THINK he\'d do?',ma_barker:'He\'s a policeman, honey. He lied.'}]]},
+  {type:'sneak',at:on('ghost_town','cattle_ranch',.55),inVehicle:true,radius:16,detectors:['hamer_road'],objective:'There is one road out of Old Calico, and a gray Ford is coming up it. Put your lamps on. Drive on your own side. Lift one finger off the wheel as you pass, the way farmers do',music:'tension',checkpoint:true,failIf:[{detected:true}],onFail:{heat:3},spawn:[ped('hamer_road','hamer','Frank Hamer',on('ghost_town','cattle_ranch',.42),'drive',{faction:'civilian',essential:true}),car('hamer_gray','ford_v8_sedan',on('ghost_town','cattle_ranch',.43),0,{driver:'hamer_road',color:0x6d7072})],say:[['bonnie','Eighteen minutes.',{any:true,ma_barker:'Eighteen minutes. Has everybody got a coat?'}],['clyde','He said twenty!',{any:'Twenty, the man said!',dillinger:'He told us twenty! I\'d have packed a lunch!',if:{party:2}}],['bonnie','He\'s a Ranger, honey. He lied.',{any:'He\'s a Ranger. He lied.',nelson:'He\'s a cop! He lied! What did you THINK he\'d do?',ma_barker:'He\'s a policeman, honey. He lied.'}]]},
   {type:'goto',at:'west_dallas_church',radius:14,objective:'Bring the news to Pastor Greer'},
   talk([['eli_greer','Teddy is ringing the bell for no reason at all. I have decided not to stop him.'],['bonnie','What did it feel like, Pastor? Reading that we were dead?',{any:'What did it feel like, Pastor? Reading that they were dead?',bonnie:'What did it feel like, Pastor? Reading that I was dead?'}],['eli_greer','Like something I had read before, and would again. Come Sunday, if you are passing. I will leave the side door.']],{with:'eli_greer'})],
  rewards:{money:200,sympathy:6,fame:8,items:{vest:1}},
@@ -645,11 +644,16 @@ const bayouKeeps={
   {type:'collect',keys:['bill_of_sale'],objective:'Take the bill of sale from the salvage yard',spawn:[item('bill_of_sale',at('shreveport_fence',14,18),'One Browning gun, sold by E. Tolbert. Signed twice, he was proud of it')]},
   label('bells'),
   {type:'goto',at:'gibsland_church',radius:14,objective:'The bells are ringing at Mount Zion, and it is not Sunday. Get back',checkpoint:true,music:'tension'},
-  {type:'defend',at:'gibsland_church',seconds:75,objective:'Hold the church against the Tolbert cousins',music:'shootout',heat:0,failIf:[{dead:'nate'},{dead:'sister_odessa'}],
-   say:[['Earl Tolbert','Send out the soldier and nobody\'s hymn books get hurt!'],['sister_odessa','Earl Tolbert, I taught you to read!'],['Earl Tolbert','...Yes ma\'am. Send him out anyway!']],
-   waves:[{delay:3,spawn:[foe('tolbert_a','Purl Tolbert',at('gibsland_church',38,34),'shotgun',{behavior:'hostile'}),foe('tolbert_b','Cousin Royce',at('gibsland_church',30,42),'revolver',{behavior:'hostile'})]},
-    {delay:28,spawn:[foe('tolbert_c','Cousin Lum',at('gibsland_church',-40,28),'rifle',{behavior:'hostile'}),foe('tolbert_d','Cousin Virge',at('gibsland_church',-34,36),'revolver',{behavior:'hostile'})]},
-    {delay:50,spawn:[foe('earl','Earl Tolbert',at('gibsland_church',30,-38),'sawed_off',{behavior:'hostile',health:150})]}]},
+  {type:'interact',at:at('gibsland_church',2,3),prompt:'Haul on the rope',hold:9,timeLimit:45,objective:'Four Tolberts with guns in the churchyard, and it is a small parish. Ring the bell, and do not stop until every lamp in Gibsland is standing behind them',music:'tension',heat:0,checkpoint:true,failIf:[{dead:'nate'},{dead:'sister_odessa'}],onFail:{flags:{bounty_bell_late:true}},
+   spawn:[foe('tolbert_a','Purl Tolbert',at('gibsland_church',38,34),'shotgun',{behavior:'guard'}),foe('tolbert_b','Cousin Royce',at('gibsland_church',30,42),'revolver',{behavior:'guard'}),foe('earl','Earl Tolbert',at('gibsland_church',26,30),'sawed_off',{behavior:'guard',health:150}),ped('parish','woman_town','Neighbor with a lamp',at('gibsland_church',40,54),'idle',{count:8,spread:12})],
+   say:[['Earl Tolbert','Send out the soldier and nobody\'s hymn books get hurt!'],['sister_odessa','Earl Tolbert, I taught you to read!'],['Earl Tolbert','...Yes ma\'am. Send him out anyway!']]},
+  jump('bell_late','bounty_bell_late'),
+  talk([['sister_odessa','Turn round, Earl.'],['Earl Tolbert','There\'s... that\'s everybody. That\'s Miss Coe. Evening, Miss Coe.'],['sister_odessa','I can see your grandmother from here. She has walked two miles in her slippers. Do you want to tell her what the shotgun is for?'],['Earl Tolbert','...No, ma\'am.']]),
+  jump('bell_end'),
+  label('bell_late'),
+  {type:'defend',at:'gibsland_church',seconds:40,objective:'The rope has come off its wheel, and the Tolberts have come over the wall. Hold the door until the lamps get here',music:'shootout',failIf:[{dead:'nate'},{dead:'sister_odessa'}],
+   waves:[{delay:3,spawn:[foe('tolbert_c','Cousin Lum',at('gibsland_church',-40,28),'rifle',{behavior:'hostile'}),foe('tolbert_d','Cousin Virge',at('gibsland_church',-34,36),'revolver',{behavior:'hostile'})]}]},
+  label('bell_end'),
   {type:'cutscene',title:'Sheriff Kern',spawn:[who('amos_kern','deputy','Sheriff Amos Kern',at('gibsland_church',12,22),{faction:'police'}),car('kern_car','ford_police',at('gibsland_church',24,32),0,{locked:true})],
    shots:[near('amos_kern',[2.2,1.6,2.8],6,[['amos_kern','That\'s a deal of noise for a Thursday. Sister. Strangers. Corporal, you can come up from there, I can see your boots.']],{fov:36}),
     near('amos_kern',[-1.6,1.6,1.9],7,[['amos_kern','I have a federal paper with your name on it, son. And I have a peculiar feeling I\'m looking at two more names I ought to recognise. I\'m sixty-four. I\'d like somebody to make this simple.',{any:'I have a federal paper with your name on it, son. And I have a peculiar feeling I\'m looking at more names I ought to recognise. I\'m sixty-four. I\'d like somebody to make this simple.'}]],{fov:30})]},
@@ -659,13 +663,12 @@ const bayouKeeps={
    {id:'river',text:'Keep him talking while Remy poles Nate out through the reeds',goto:'river',effects:{flags:{bounty_nate_river:true},sympathy:4,opinions:{amos_kern:-12,sister_odessa:10,remy_thibodeaux:20}}}]},
   label('proof'),
   talk([['amos_kern','"Signed, E. Tolbert." Twice.'],['amos_kern','I was at Belleau Wood. The bonus was four hundred and nine dollars. I had plans for mine, too. I\'m going to walk round this church once, slowly, for my digestion. Corporal, you stay. You\'re a witness. You other two are a draught I felt.',{any:'I was at Belleau Wood. The bonus was four hundred and nine dollars. I had plans for mine, too. I\'m going to walk round this church once, slowly, for my digestion. Corporal, you stay. You\'re a witness. The rest of you is a draught I felt.'}],['sister_odessa','He is a deacon, you know. You would not think it to hear him sing.']],{with:'amos_kern',onDone:{places:{shreveport_fence:{open:false},gibsland_church:{guarded:false}}}}),
-  {type:'escape',heatBelow:1,heat:1,objective:'Be gone when the sheriff finishes his walk'},
+  {type:'race',checkpoints:[at('gibsland_church',-24,2),at('gibsland_church',-14,-26),at('gibsland_church',18,-26),at('gibsland_church',46,-8)],laps:1,rivals:[],onFoot:true,timeLimit:60,objective:'He has started round the church by the left. Go round it by the left, too, at just his speed, and keep a whole church between you until you are among the trees',music:'tension',onFail:{heat:1},say:[['amos_kern','(Round the corner, humming.) Fine night. Fine night for not seeing a thing.']]},
   ending('proof','Nate Broussard testified in his good blanket. He tends the Mount Zion boiler now, and on foggy nights he leaves the cellar unlocked. He does not ask who for.'),
   jump('done'),
   label('river'),
   {type:'escort',key:'nate',at:'bayou_camp',objective:'You have nothing to show the sheriff. Get Nate out by the coal hole, and through the pines to Remy\'s boat',onDone:{flags:{bounty_nate_river:true}},checkpoint:true,heat:2,music:'chase',failIf:[{dead:'nate'}],say:[['amos_kern','Now that wasn\'t simple. That wasn\'t simple at all.']]},
   talk([['remy_thibodeaux','In the boat, soldier, lie down, you\'re a muskrat. The dogs! Look at them. They\'re so proud. They found you!'],['nate','They told us in Washington to wait for the next Congress.'],['remy_thibodeaux','You wait on the water. Is the same, but there\'s fish.']],{with:'remy_thibodeaux'}),
-  {type:'escape',heatBelow:1,objective:'Lose the sheriff'},
   ending('river','Nobody named Broussard was ever found in Bienville Parish. Somebody runs a trap line on the far side now, very straight, with the boots lined up outside at night. The sheriff has stopped counting Remy\'s lanterns.'),
   label('done')],
  rewards:{money:15,sympathy:4,fame:3,items:{jerky:4,moonshine:2}},
@@ -809,7 +812,7 @@ const belleRive={
   {type:'choice',prompt:'There is a door between the dining room and the cellar stairs. It is not locked.',options:[{id:'back',text:'Go back for her',goto:'blown',effects:{flags:{bounty_agnes_exposed:false,bounty_agnes_ally:true},money:-300,sympathy:9}},{id:'leave',text:'Take the money and get your coats',goto:'silver'}]},
   label('silver'),
   {type:'collect',keys:['adler_silver'],objective:'Do not forget the forks',spawn:[item('adler_silver',at('plantation_house',5,-4),'Sol Adler\'s table silver, twelve covers. Eleven forks')],timeLimit:120,heat:3},
-  {type:'escape',heatBelow:1,objective:'Somebody telephoned every sheriff on the river. Get clear',music:'chase',checkpoint:true},
+  {type:'steal',vehicle:'sher_car',objective:'Somebody telephoned every sheriff on the river, and they have come, from six parishes, and are arresting one another on the lawn. Take the car with its motor still running, and mind the baron\'s roses',music:'chase',checkpoint:true,spawn:[car('sher_car','ford_police',at('plantation_house',30,34),0,{locked:false}),ped('sheriffs','deputy','Sheriff of somewhere',at('plantation_house',22,30),'idle',{count:6,spread:9,faction:'civilian'})],say:[['sheriffs_0','Drop it! I\'m the sheriff!'],['sheriffs_1','YOU drop it! I\'M the sheriff!'],['clyde','Evening, Sheriff.',{any:true}],['sheriffs_2','Evening.']]},
   jump('boat','bounty_nate_river'),
   jump('sol'),
   label('boat'),

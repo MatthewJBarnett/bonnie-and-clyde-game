@@ -88,6 +88,7 @@ struct FBCRobbery
 	int32 Drawers = 0;
 	int32 DrawersLeft = 0;
 	int32 DrawerCents = 0;
+	FString Till;
 	int32 Loads = 0;
 	int32 LoadsLeft = 0;
 	int32 LoadCents = 0;
@@ -133,7 +134,9 @@ public:
 	// ---- Server
 	int32 Start(FName Place, APawn* By, EBCRobberyMode Mode, int64 MinimumCents, bool bForced, FText& OutMessage);
 	void Abort(int32 Id);
-	void Prepare(FName Place, int64 MinimumCents);
+	void Prepare(FName Place, int64 MinimumCents, bool bInDrawers, const FString& Till);
+	/** As if nobody had ever robbed this place. */
+	void Reset(FName Place);
 	void Shout(APawn* By);
 	bool IsRobbing(FName Place) const;
 
@@ -223,7 +226,18 @@ private:
 
 	TArray<FListener> Listeners;
 	TArray<TSharedPtr<FBCRobbery>> Active;
-	TMap<FName, int64> Prepared;
+	/** What a mission wants to be found here. */
+	struct FPrepared
+	{
+		int64 Cents = 0;
+		bool bInDrawers = false;
+		FString Till;
+	};
+	TMap<FName, FPrepared> Prepared;
+	/** The job of the last robbery a mission ordered here, so that starting again can take its sacks out of the world. */
+	TMap<FName, int32> OrderedJobs;
+	/** A mission has the place for itself and it is not time for the robbery. Any machine. */
+	bool IsBarred(FName Place) const;
 	TMap<TWeakObjectPtr<APawn>, FLook> Looks;
 	bool bBribed = false;
 	/** The hidden car of the last job: changing into it shakes some of the law off, once. */

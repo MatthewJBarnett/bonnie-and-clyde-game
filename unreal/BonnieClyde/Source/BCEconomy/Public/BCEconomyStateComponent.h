@@ -28,8 +28,9 @@ public:
 	virtual void GiveSafehouse(FName Place) override;
 	virtual int32 StartRobbery(FName Place, APawn* By, EBCRobberyMode Mode, int64 MinimumCents) override;
 	virtual void AbortRobbery(int32 Id) override;
-	virtual void PrepareRobbery(FName Place, int64 MinimumCents) override;
+	virtual void PrepareRobbery(FName Place, int64 MinimumCents, bool bInDrawers = false, const FString& Till = FString()) override;
 	virtual void ClaimStaff(FName Place) override;
+	virtual void ResetRobbery(FName Place) override;
 
 	// ---- IBCSaveable
 	virtual FName GetSaveName() const override { return TEXT("economy"); }

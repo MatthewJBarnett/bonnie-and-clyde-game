@@ -126,6 +126,19 @@ const FBCMissionUse* ABCMissionRun::FindUse(const AActor* Actor) const
 	return Actor ? Uses.FindByPredicate([Actor](const FBCMissionUse& Use) { return Use.Actor == Actor; }) : nullptr;
 }
 
+bool ABCMissionRun::HoldsPlace(FName Place) const
+{
+	const FBCMissionDef* Mission = Phase != EBCRunPhase::Over ? GetDef() : nullptr;
+	return Mission && !Place.IsNone() && Mission->Setup.Holds.Contains(Place);
+}
+
+bool ABCMissionRun::WantsRobbery(FName Place) const
+{
+	const FBCMissionDef* Mission = Phase == EBCRunPhase::Playing ? GetDef() : nullptr;
+	const FBCStageDef* Ahead = Mission ? Mission->FindRobberyAhead(StageIndex) : nullptr;
+	return Ahead && Ahead->At.Id == Place;
+}
+
 void ABCMissionRun::GetParty(TArray<FName>& Out) const
 {
 	Out.Reset();

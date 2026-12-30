@@ -390,10 +390,6 @@ void ABCMissionRun::StartTask(const FBCStageDef& Stage)
 
 	case EBCStageType::Rob:
 		MarkPlace(Goal, 6.f, EBCMarkerKind::Goal, FString());
-		if (IBCEconomyInterface* Economy = IBCEconomyInterface::Get(this))
-		{
-			Economy->PrepareRobbery(Stage.At.Id, FMath::RoundToInt64(Stage.MinMoney * 100.0));
-		}
 		break;
 
 	case EBCStageType::Race:
@@ -442,6 +438,13 @@ void ABCMissionRun::StartTask(const FBCStageDef& Stage)
 
 	case EBCStageType::Switch:
 		SwitchTo(Stage.To);
+		break;
+
+	case EBCStageType::Minigame:
+		if (Stage.At.IsSet())
+		{
+			MarkPlace(Goal, 0.f, EBCMarkerKind::Goal, FString());
+		}
 		break;
 
 	default:
@@ -524,6 +527,12 @@ bool ABCMissionRun::TickTask(const FBCStageDef& Stage, float DeltaSeconds)
 
 	case EBCStageType::Choice:
 	{
+		if (Stage.bGoesOnWhenLost && Ballot.End > 0.f && GetServerTime() > Ballot.End && Ballot.Votes.IsEmpty())
+		{
+			// Nobody said a word in time, and that is an answer too.
+			Fail(TEXT("Too late."));
+			return false;
+		}
 		const int32 Chosen = CountBallot();
 		if (Chosen == INDEX_NONE || !Stage.Options.IsValidIndex(Chosen))
 		{
@@ -1615,6 +1624,9 @@ bool ABCMissionRun::TickPhotograph(const FBCStageDef& Stage, float DeltaSeconds)
 	}
 	AActor* Subject = Stage.Key.IsNone() ? nullptr : FindActor(Stage.Key);
 	const FVector Where = Subject ? Subject->GetActorLocation() : Goal + FVector(0.0, 0.0, 120.0);
+	// Something in a house is looked at from inside that house.
+	const UBCBuildingService* Buildings = !Subject && (Stage.At.Slot == EBCPlaceSlot::Inside || Stage.At.Slot == EBCPlaceSlot::Mark) ? UBCBuildingService::Get(this) : nullptr;
+	const FBCBuildingInfo* House = Buildings ? Buildings->GetBuildingAt(Goal + FVector(0.0, 0.0, 20.0)) : nullptr;
 
 	// Point the camera at it from up to 40 m, hold still: the picture takes itself.
 	TArray<APawn*> People;
@@ -1630,6 +1642,10 @@ bool ABCMissionRun::TickPhotograph(const FBCStageDef& Stage, float DeltaSeconds)
 		}
 		const FVector To = Where - Eye;
 		const double Distance = To.Size();
+		if (House && Buildings->GetBuildingAt(Person->GetActorLocation()) != House)
+		{
+			continue;
+		}
 		if (Distance > 40.0 * Metre || Distance < 60.0 || FVector::DotProduct(Direction, To / Distance) < 0.965)
 		{
 			continue;
@@ -1741,6 +1757,12 @@ void ABCMissionRun::StartGame(const FBCStageDef& Stage)
 	{
 		return;
 	}
+	if (!Stage.At.Mark.IsNone())
+	{
+		// At the thing itself, turned towards whoever works on it.
+		Request.Transform = FTransform((First->GetActorLocation() - Goal).GetSafeNormal2D().Rotation(), Goal);
+		Request.bPlaced = true;
+	}
 	const int32 Token = ++GameToken;
 	const TWeakObjectPtr<ABCMissionRun> Weak = this;
 	GameState = 1;
@@ -1795,8 +1817,21 @@ bool ABCMissionRun::TickMinigame(const FBCStageDef& Stage, float DeltaSeconds)
 		// Lines first, then the cards.
 		if (Clock > 0.5f && ((Queue.IsEmpty() && !bTalking) || Clock > 10.f) && IsAnyoneAble())
 		{
-			const APawn* Person = NearestPerson(Anchor);
-			Goal = Person ? Person->GetActorLocation() - FVector(0.0, 0.0, 92.0) : Goal;
+			if (Stage.At.IsSet())
+			{
+				// The door or the safe is somewhere: whoever comes to it first does the work.
+				if (!IsArrived(Goal, 1.9f, false, true))
+				{
+					return false;
+				}
+				UsedBy = NearestPerson(Goal);
+				ClearMarkers();
+			}
+			else
+			{
+				const APawn* Person = NearestPerson(Anchor);
+				Goal = Person ? Person->GetActorLocation() - FVector(0.0, 0.0, 92.0) : Goal;
+			}
 			StartGame(Stage);
 		}
 		return false;

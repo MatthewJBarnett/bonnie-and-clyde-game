@@ -635,6 +635,19 @@ void FBCLocomotionNode::EvaluateShape(FPoseContext& Output)
 		{
 			continue;
 		}
+		// The models are made with raised arms. Collarbones sink when the arms hang: about 11 degrees, and 3 when the hand is at shoulder height.
+		const int32 Collar = Side == 0 ? ShoulderL : ShoulderR;
+		if (Bones->Has(Collar))
+		{
+			const FVector Joint = Edit.At(Arms[Side][0]);
+			const double Reach = FMath::Max(1.0, FVector::Dist(Joint, Edit.At(Arms[Side][1])) + FVector::Dist(Edit.At(Arms[Side][1]), Edit.At(Arms[Side][2])));
+			const float Hang = FMath::Clamp(static_cast<float>((Joint.Z - S.Hand[Side].Z) / Reach), 0.f, 1.f);
+			const FVector Down = FVector::CrossProduct(Joint - Edit.At(Collar), -UpAxis);
+			if (!Down.IsNearlyZero(0.01))
+			{
+				Edit.Turn(Bones->Index[Collar], Around(Down, FMath::Lerp(3.f, 11.f, Hang)));
+			}
+		}
 		const FTransform HandLocal = Output.Pose[Bones->Index[Arms[Side][2]]];
 		Edit.Reach(Arms[Side][0], Arms[Side][1], Arms[Side][2], S.Hand[Side], -F + R * (Side == 0 ? -0.35f : 0.35f) - UpAxis * 0.4f, 1.f);
 		Output.Pose[Bones->Index[Arms[Side][2]]] = HandLocal;

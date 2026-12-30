@@ -5,7 +5,7 @@ import numpy as np, tex
 from tex import noise, ss, mix, C, flat, worley, RUST, RUST2, DUST
 srgb = lambda c: tuple(max(0, min(1, x)) ** (1 / 2.2) for x in c)
 def wood(p, n):
-    c = np.array(p.get('color', (.3, .19, .1))); g = p.get('grey', .6); base = np.array(srgb(c * 1.15)); grey = np.array((.50, .47, .425)); w = base * (1 - g * .85) + grey * g * .85; sd = p['seed']; S = .6; soot = p.get('soot', 0); pn = p.get('paint'); y, x = np.mgrid[0:n, 0:n] / n
+    c = np.array(p.get('color', (.3, .19, .1))); g = p.get('grey', .6); base = np.array(srgb(c * 1.15)); grey = np.array((.50, .47, .425)); base = base * .82 + base.mean() * .18; w = base * (1 - g * .85) + grey * g * .85; sd = p['seed']; S = .6; soot = p.get('soot', 0); pn = p.get('paint'); y, x = np.mgrid[0:n, 0:n] / n
     lat = noise(n, sd, 1.6, .12, 1.); g1 = noise(n, sd + 1, 1.35, .035, 1.); g2 = noise(n, sd + 2, .9, .012, 1.); lowf = noise(n, sd + 3, 2.5); f = noise(n, sd + 4, .6); ring = .5 + .5 * np.sin((y * 34 + lat * 5 + noise(n, sd + 5, 2.6, .2, 1.) * 7) * 2 * np.pi)
     G = np.clip(.42 * g1 + .30 * g2 + .28 * ring, 0, 1); col = flat(n, w) * (.60 + .62 * G)[..., None] * (.88 + .24 * lowf)[..., None]; col = mix(col, col * C(1.10, .95, .80), noise(n, sd + 6, 2.2, .3, 1.) * .5); r = np.random.default_rng(sd)
     ck = np.zeros((n, n)); h = (G - .5) * .0011

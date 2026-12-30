@@ -330,6 +330,10 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 		}
 		const FBCRobberyView* View = State->FindRobbery(Place->Id);
 		const FBCTakeProfile* Profile = BCEconomyTables::FindProfile(this, *Place);
+		if (!View && IsBarred(Place->Id))
+		{
+			return;
+		}
 		if (!View)
 		{
 			if (Profile && Profile->bBank && Person->GetAIRole() == EBCAIRole::Clerk && Economy->IsPlaceOpen(*Place) && LooksImportant(By))
@@ -368,6 +372,10 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 	}
 	const FBCRobberyView* View = State->FindRobbery(Place->Id);
 	const FBCPlaceNote* Note = State->FindNote(Place->Id);
+	if (!View && IsBarred(Place->Id))
+	{
+		return; // a mission has other plans here
+	}
 	if (!View && ((Note && Note->ClosedUntil > Economy->GetGameHours()) || (!IsArmed(By) && Economy->IsPlaceOpen(*Place))))
 	{
 		return; // a customer with empty hands, or nothing left
@@ -378,13 +386,25 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 	if (Mark && IsTillMark(*Mark, *Place) && !(Bits & BCRobBits::Emptied) && Profile->Drawers > 0 && (!View || View->DrawersLeft > 0))
 	{
 		FBCInteractOption& Till = AddRob(Out, TEXT("rob_drawer"), TEXT("Empty the drawer"), 1.7f / Quick, -7);
+		if (View && !View->Till.IsEmpty())
+		{
+			// The first one of the building is what the story talks about.
+			const FBCMark* First = Place->Marks.FindByPredicate([Place](const FBCMark& Other) { return IsTillMark(Other, *Place); });
+			if (First && First->Id == Mark->Id)
+			{
+				Till.Label = FText::FromString(View->Till);
+			}
+		}
 		Till.Clip = TEXT("grab_money");
 		Till.Range = 170.f;
 	}
 
 	FVector Unused;
 	const uint32 Point = FindSafePoint(*Place, *Profile, Unused);
-	const EBCSafeState Safe = View ? View->Safe : EBCSafeState::Locked;
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	// Before it begins nobody here knows that the money of this job is not in the safe. The mission does.
+	const bool bNoSafe = !View && Missions && Missions->HoldsPlace(Place->Id);
+	const EBCSafeState Safe = View ? View->Safe : bNoSafe ? EBCSafeState::None : EBCSafeState::Locked;
 	if (Target.Fixture == Point && (Safe == EBCSafeState::Locked || Safe == EBCSafeState::TimeLocked))
 	{
 		Out.RemoveAll([](const FBCInteractOption& Option) { return Option.Action == TEXT("locked"); });
@@ -617,16 +637,90 @@ bool UBCRobberySubsystem::RunAction(const FBCInteractTarget& Target, APawn* By, 
 
 // ---------------------------------------------------------------- beginning
 
-void UBCRobberySubsystem::Prepare(FName Place, int64 MinimumCents)
+void UBCRobberySubsystem::Prepare(FName Place, int64 MinimumCents, bool bInDrawers, const FString& Till)
 {
-	if (MinimumCents > 0)
-	{
-		Prepared.Add(Place, MinimumCents);
-	}
-	else
+	if (MinimumCents <= 0)
 	{
 		Prepared.Remove(Place);
+		return;
 	}
+	FPrepared& Order = Prepared.FindOrAdd(Place);
+	Order.Cents = MinimumCents;
+	Order.bInDrawers = bInDrawers;
+	Order.Till = Till;
+	FBCRobbery* Running = Find(Place);
+	if (!Running)
+	{
+		return;
+	}
+	// It has begun already. What is still there makes up the difference.
+	Running->Till = Till;
+	const int64 There = Running->Taken + static_cast<int64>(Running->DrawerCents) * Running->DrawersLeft + static_cast<int64>(Running->LoadCents) * Running->LoadsLeft;
+	const int64 Missing = MinimumCents * 115 / 100 - There;
+	if (Missing > 0 && Running->DrawersLeft > 0)
+	{
+		Running->DrawerCents += static_cast<int32>(Missing / Running->DrawersLeft + 1);
+	}
+	else if (Missing > 0 && Running->LoadsLeft > 0)
+	{
+		Running->LoadCents += static_cast<int32>(Missing / Running->LoadsLeft + 1);
+	}
+	bDirty = true;
+}
+
+void UBCRobberySubsystem::Reset(FName Place)
+{
+	UBCInteractionServiceBase* Things = GetThings();
+	const FBCPlace* Here = Things ? Things->FindPlace(Place) : nullptr;
+	Prepared.Remove(Place);
+	if (!Here)
+	{
+		return;
+	}
+	// Without the end of a robbery: no newspaper, no fame, and the people are made anew by the mission.
+	Active.RemoveAll([Here](const TSharedPtr<FBCRobbery>& Robbery) { return Robbery->Place == Here->Id; });
+	for (const FBCMark& Mark : Here->Marks)
+	{
+		const uint8 Bits = Things->GetMarkBits(Mark.Id);
+		if (Bits & (BCRobBits::Emptied | BCRobBits::Opened))
+		{
+			Things->SetMarkBits(Mark.Id, static_cast<uint8>(Bits & ~(BCRobBits::Emptied | BCRobBits::Opened)));
+		}
+	}
+	// Only the sacks of the attempt that did not count. What the crew took here on its own account stays theirs.
+	int32 Job = 0;
+	TArray<AActor*> Bags;
+	if (OrderedJobs.RemoveAndCopyValue(Here->Id, Job))
+	{
+		Things->GetBags(Bags);
+	}
+	for (AActor* Actor : Bags)
+	{
+		IBCBagInterface* Bag = Cast<IBCBagInterface>(Actor);
+		FBCBagContents Gone;
+		if (Bag && Bag->GetBagContents().Job == Job)
+		{
+			Bag->TakeBag(Gone);
+		}
+	}
+	if (UBCEconomyStateComponent* State = GetState())
+	{
+		if (State->FindNote(Here->Id))
+		{
+			FBCPlaceNote& Note = State->EditNote(Here->Id);
+			Note.ClosedUntil = 0.f;
+			Note.LastRobbed = -1.f;
+			State->MarkNotes();
+		}
+	}
+	bDirty = true;
+	Publish();
+}
+
+bool UBCRobberySubsystem::IsBarred(FName Place) const
+{
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	return Missions && Missions->HoldsPlace(Place) && !Missions->WantsRobbery(Place);
 }
 
 int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, int64 MinimumCents, bool bForced, FText& OutMessage)
@@ -644,10 +738,15 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 	{
 		return Running->Id;
 	}
-	if (const int64* Ordered = Prepared.Find(Place->Id))
+	const FPrepared* Ordered = Prepared.Find(Place->Id);
+	if (Ordered)
 	{
 		bForced = true;
-		MinimumCents = FMath::Max(MinimumCents, *Ordered);
+		MinimumCents = FMath::Max(MinimumCents, Ordered->Cents);
+	}
+	else if (!bForced && IsBarred(Place->Id))
+	{
+		return 0;
 	}
 	const FBCTakeProfile* Profile = BCEconomyTables::FindProfile(this, *Place);
 	// A mission may rob a place that usually has nothing: a cash box under a bed.
@@ -696,7 +795,9 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 	}
 	R.Drawers = Profile->Drawers > 0 ? FMath::Clamp(R.Drawers, 0, Profile->bBank ? 9 : 2) : 0;
 	R.SafePoint = FindSafePoint(*Place, *Profile, R.SafeLocation);
-	R.Loads = R.SafePoint == 0 ? 0 : bBig && Profile->PaydayLoads > 0 ? Profile->PaydayLoads : Profile->Loads;
+	const bool bInDrawers = Ordered && Ordered->bInDrawers && R.Drawers > 0;
+	R.Till = Ordered ? Ordered->Till : FString();
+	R.Loads = R.SafePoint == 0 || bInDrawers ? 0 : bBig && Profile->PaydayLoads > 0 ? Profile->PaydayLoads : Profile->Loads;
 	Till = R.Drawers > 0 ? Till : 0.0;
 	Vault = R.Loads > 0 ? Vault : 0.0;
 	if (R.Drawers == 0 && R.Loads == 0 && MinimumCents <= 0)
@@ -705,6 +806,10 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 		return 0;
 	}
 	R.Job = Economy->NewJob(TArray<FBCShare>());
+	if (Ordered)
+	{
+		OrderedJobs.Add(Place->Id, R.Job);
+	}
 	if (Till + Vault < static_cast<double>(MinimumCents) * 1.15)
 	{
 		if (R.Drawers == 0 && R.Loads == 0)
@@ -745,7 +850,7 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 			R.SafeAt = Now() + (Game->TimeScale > 0.f ? Until * 3600.f / Game->TimeScale : 1.e6f);
 		}
 	}
-	R.bBooks = Profile->bBank && !(Note && Note->bBooksBurnt);
+	R.bBooks = Profile->bBank && !bInDrawers && !(Note && Note->bBooksBurnt);
 
 	// Preparations
 	const uint8 Ready = GetReadySetups(Place->Id);
@@ -1864,6 +1969,7 @@ void UBCRobberySubsystem::Publish()
 		View.bLineCut = Law && !Place->LocationId.IsNone() && !Law->IsPhoneWorking(Place->LocationId);
 		View.bBooks = R.bBooks;
 		View.Taken = R.Taken;
+		View.Till = R.Till;
 		View.Crew = R.Crew;
 	}
 	State->Robberies = MoveTemp(Views);

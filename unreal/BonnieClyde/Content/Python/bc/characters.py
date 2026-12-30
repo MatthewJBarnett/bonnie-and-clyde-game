@@ -319,6 +319,30 @@ def dress(mesh, folder, masters):
         LIB.save_loaded_asset(mesh)
 
 
+def thin_out(mesh):
+    """Lighter versions for people farther away: 50, 25 and 10 percent at half, a quarter and a tenth of the screen."""
+    editor = unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem) if hasattr(unreal, 'SkeletalMeshEditorSubsystem') else None
+    if not editor or editor.get_lod_count(mesh) > 1:
+        return
+    try:
+        if not editor.regenerate_lod(mesh, 4):
+            warn('no lighter versions for ' + mesh.get_name())
+            return
+        levels = list(mesh.get_editor_property('lod_info'))
+        for level, share, size in zip(levels[1:], (0.5, 0.25, 0.1), (0.5, 0.25, 0.1)):
+            reduction = level.get_editor_property('reduction_settings')
+            reduction.set_editor_property('num_of_triangles_percentage', share)
+            level.set_editor_property('reduction_settings', reduction)
+            screen = level.get_editor_property('screen_size')
+            screen.set_editor_property('default', size)
+            level.set_editor_property('screen_size', screen)
+        mesh.set_editor_property('lod_info', levels)
+        editor.regenerate_lod(mesh, 4, True)
+    except Exception as error:  # the engine's own steps stay
+        warn('levels of detail of %s keep the default steps (%s)' % (mesh.get_name(), error))
+    LIB.save_loaded_asset(mesh)
+
+
 # ---------------------------------------------------------------- clips
 
 def clip_name(asset_name, known):
@@ -388,6 +412,7 @@ def build_body(person, folder, anim_set, masters):
         return None
     for mesh in skinned:
         dress(mesh, folder, masters)
+        thin_out(mesh)
 
     body = head = hair = None
     outfits, masks, hats = {}, {}, {}

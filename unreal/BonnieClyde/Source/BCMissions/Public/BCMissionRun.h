@@ -103,6 +103,10 @@ struct FBCMissionCheckpoint
 	float Heat = 0.f;
 	bool bLimp = false;
 	bool bDisarmed = false;
+	/** "<place>/<kind of door>" to what the mission wants of it. */
+	TMap<FName, FName> Doors;
+	/** The robbery of this mission is behind them: trying again must not fill the drawers. */
+	bool bRobbed = false;
 };
 
 /**
@@ -133,6 +137,10 @@ public:
 	float GetTimeLeft() const { return TimerEnd > 0.f ? FMath::Max(0.f, TimerEnd - GetServerTime()) : -1.f; }
 	const FBCMissionUse* FindUse(const AActor* Actor) const;
 	int32 GetMissionIndex() const { return Serial; }
+	/** This mission has the place for itself. */
+	bool HoldsPlace(FName Place) const;
+	/** The task of the moment is the robbery of this place, or leads straight up to it. */
+	bool WantsRobbery(FName Place) const;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Phase) FName MissionId;
 	/** Tells runs of the same mission apart. */
@@ -237,6 +245,16 @@ private:
 	void ReleaseEverything(bool bNow);
 	bool CheckFailures(float DeltaSeconds);
 	void AddEffects(const FBCEffectsDef& Effects);
+	/** What a finished task leaves behind in the world: a dead telephone line, a car across the road, an open door. */
+	void LeaveMarks(const FBCStageDef& Stage);
+	/** Remembers what the mission wants of a door and does it. */
+	void OrderDoor(FName Key, FName What);
+	/** As they were before the mission. Doors with somebody near stay as they are, so that nobody is locked in. */
+	void PutDoorsBack(bool bEvenIfNear);
+	/** The place is as if nobody had robbed it today. */
+	void ResetPlaces();
+	/** Whoever explains the thing in front of the players goes and stands beside it. */
+	void BringSpeaker(const FBCStageDef& Stage);
 	bool IsFlagSet(FName Flag) const;
 	void OpenBallot(EBCBallotKind Kind, const FString& Question, const TArray<FString>& Options, float Limit);
 	/** The option chosen, or -1 while the vote goes on. */
@@ -395,6 +413,8 @@ private:
 	TSharedPtr<struct FBCCrewMemory> CrewMemory;
 	TArray<TWeakObjectPtr<APawn>> Limping;
 	bool bTalking = false;
+	/** The speaker was told to talk with their hands, and has to be told to go on with what they did. */
+	bool bGesturing = false;
 	double SpeechEnd = 0.0;
 	TWeakObjectPtr<AActor> Talking;
 
@@ -442,6 +462,10 @@ private:
 	/** Players who dropped out and may come back, by character. */
 	TSet<FName> LostMembers;
 	TArray<FName> Dressed;
+	TMap<FName, FName> DoorOrders;
+	bool bRobbed = false;
+	/** Door number to whether it was locked before we came. */
+	TMap<uint32, bool> DoorsBefore;
 	/** Kept while a deferred call is on its way. */
 	int32 GameToken = 0;
 

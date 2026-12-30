@@ -37,7 +37,8 @@ class Pose:
         q = base_ + D @ (an - b) if pitch >= 0 else base_ + Y @ (e - b) + D @ (an - e); return s.leg(side, q, D, pole, -pitch * -1 if pitch > 0 else 0)
     def hand(s, side, at, pole=None, D=None, twist=0., curl=None):
         """reaches for a place with the wrist. D: turn of the hand in the world; twist: turns the palm (degrees), shared with the forearm"""
-        m = 1 if side == '_l' else -1; pole = A(.35 * m, 1., -.4) if pole is None else A(pole); u1, u2, h = s._ik('upper_arm' + side, 'lower_arm' + side, 'hand' + side, at, pole); R = rot(u2, twist * m * .5); s.D['lower_arm' + side] = R @ s.D['lower_arm' + side]; s.set('hand' + side, R @ s.D['lower_arm' + side] if D is None else D)
+        m = 1 if side == '_l' else -1; pole = A(.35 * m, 1., -.4) if pole is None else A(pole); up = (nrm(s.D['chest'].T @ (A(at) - s.P['upper_arm' + side]))[2]); s.shrug(side, float(np.interp(up, [-1, -.3, 0, .8], [-11, -6, -3, 15]))) # collarbones sink when the arms hang, rise when they reach up
+        u1, u2, h = s._ik('upper_arm' + side, 'lower_arm' + side, 'hand' + side, at, pole); R = rot(u2, twist * m * .5); s.D['lower_arm' + side] = R @ s.D['lower_arm' + side]; s.set('hand' + side, R @ s.D['lower_arm' + side] if D is None else D)
         if curl is not None: s.fing[side] = curl if np.ndim(curl) else (curl, curl * 1.15, curl * .7)
         return s
     def done(s):
@@ -295,30 +296,7 @@ def piano(t, T):
     w = 2 * math.pi * t / T; p = _sit(t, T, bow=12, look_=8 * math.sin(w), nod=8 + 3 * math.sin(4 * w), z=.50, fwd=.38); p.trunk(rx(10) @ rz(2 * math.sin(w)), rx(6 + 1.5 * math.sin(4 * w)), look=rx(16 + 3 * math.sin(4 * w)) @ rz(8 * math.sin(w)))
     for k, m, n in (('_l', 1, 2), ('_r', -1, 4)): h = max(0, math.sin(n * 2 * w + m)); p.hand(k, A(.20 * m + .075 * math.sin(w * (1 if m > 0 else 2) + m), -.46, .765 + .018 * h), (.55 * m, 1, -.3), D=grip(k, A(-.05 * m, -1, -.12 - .15 * (1 - h)), A(-m, 0, .1)), curl=(20, 32, 18)); [p.extra.__setitem__(f'finger{q}{k}', 16 * max(0, math.sin(w * 8 + q * 1.6 + m))) for q in range(1, 5)]
     return p
-# ---- cars, ladders, walls
-def _wheel(p, turn=0., b=0.):
-    c = A(0, -.44, .80 + .10); u = nrm(A(0, .55, .85)); v = X_
-    for k, m in S2: a = math.radians(68 * m + turn * 1.0); at = c + (v * math.sin(a) + u * math.cos(a)) * .185; p.hand(k, at + A(0, .055, -.020), (.75 * m, .5, -.9), D=grip(k, A(-.25 * m, -1, .35), nrm(u + A(-.4 * m, 0, 0))), curl=(56, 68, 40))
-    return p
-@clip(4.)
-def drive(t, T): b = breathe(t, T, 2); s = 7 * math.sin(2 * math.pi * t / T); p = _sit(t, T, bow=2, z=.36, fwd=.60, wide=.12, look_=s * .25); p.foot('_r', (-.12, -.70), -22, -4, .05, pole=(-.1, -.3, 1)); return _wheel(p, s)
-@clip(4.)
-def lean_out(t, T): p = _sit(t, T, bow=0, z=.36, fwd=.55); p.trunk(rx(4) @ ry(-16) @ rz(-28), rx(4) @ ry(-14) @ rz(-24), look=rz(-62) @ rx(2)); g = p.P['head'] + rz(-62) @ A(-.03, -.46, -.03); p.hand('_r', g, (-.6, .8, -.8), D=grip('_r', rz(-62) @ FWD, Z_), curl=(58, 70, 40)); return p.hand('_l', p.P['chest'] + A(.02, -.36, -.12), (.8, .5, -.8), curl=50)
-def _car(t, T, side, out):
-    """getting in: hand to the door, in with the near leg, sit, turn, draw the other leg after; out is the same backwards. side 1: the car is on the person's left"""
-    u = t / T; u = 1 - u if out else u; m = side; near, far = ('_l', '_r') if m > 0 else ('_r', '_l'); q = key(u, (0, 0), (.30, .12), (.62, 1), (1, 1)); go = key(u, (0, 0), (.25, .15), (.65, 1), (1, 1)); hx = .62 * m * go; hz = key(u, (0, -.012), (.30, -.10), (.66, .36 + .085 - body().o['hips'][2]), (1, .36 + .085 - body().o['hips'][2])); dip = key(u, (0, 0), (.35, 1), (.70, .5), (1, 0)); p = Pose((hx, .10 * go, hz), rx(-8 * q + 16 * dip) @ rz(0) @ ry(12 * m * dip)); p.trunk(rx(4 + 12 * dip) @ ry(8 * m * dip), rx(2 + 12 * dip), look=rx(10 * dip) @ rz(24 * m * (1 - q)))
-    n0, f0 = A(STAND[near][0], STAND[near][1], 0), A(STAND[far][0], STAND[far][1], 0); n1, f1 = A(.62 * m + .12 * m, -.55, 0), A(.62 * m - .12 * m, -.55, 0); a = key(u, (0, 0), (.10, 0), (.38, 1), (1, 1)); b = key(u, (0, 0), (.62, 0), (.95, 1), (1, 1)); fl = .25; F1 = n0 + (n1 - n0) * a; F2 = f0 + (f1 - f0) * b; pl = lambda s: A(.15 * s, -.6, .8 * q + .1)
-    p.foot(near, F1, 0, 6 * m, (.36 * math.sin(math.pi * a) if a < 1 else 0) + fl * 0, pole=pl(m)); p.foot(far, F2, 0, -6 * m, .36 * math.sin(math.pi * b), pole=pl(-m)); hd = key(u, (0, 0), (.15, 1), (.55, 1), (.8, 0), (1, 0)); sh = p._pos('upper_arm' + near); rest_ = sh + A(.08 * m, -.12, -.48); top_ = A(.42 * m, -.30, 1.30); p.hand(near, rest_ + (top_ - rest_) * hd, (.5 * m, .8, -.7), curl=20 + 35 * hd); hang(p, far, .10 * dip, .03, .2 + .3 * dip); w = key(u, (0, 0), (.78, 0), (1, 1))
-    if w > 0: d = Pose((hx, .10, hz), rx(-8)); d.trunk(rx(4), rx(2)); d.P['hips'] = p.P['hips']; [p.hand(k, p.P['hand' + k] * (1 - w) + (A(.62 * m, .10, 0) + A(.17 * s_, -.39, .85)) * w, (.75 * s_, .5, -.9), D=_mixD(p.D['hand' + k], grip(k, A(-.25 * s_, -1, .35), A(-.4 * s_, .5, .85)), w), curl=30 + 26 * w) for k, s_ in S2]
-    return p
-@clip(1.5, False, root=True)
-def enter_car_l(t, T): return _car(t, T, 1, False)
-@clip(1.5, False, root=True)
-def enter_car_r(t, T): return _car(t, T, -1, False)
-@clip(1.4, False, root=True)
-def leave_car_l(t, T): return _car(t, T, 1, True)
-@clip(1.4, False, root=True)
-def leave_car_r(t, T): return _car(t, T, -1, True)
+# ---- ladders, walls. Everything round cars (enter, leave, drive, lean_out) is contributor 2's: assets-src/cast
 @clip(1.0, speed=1.50)
 def ladder(t, T):
     ph = t / T; st = .30; p = Pose((.018 * math.sin(2 * math.pi * ph), .03, -.03 + .0 * ph), rx(3)); p.trunk(rx(2) @ rz(4 * math.sin(2 * math.pi * ph)), rx(1) @ rz(4 * math.sin(2 * math.pi * ph)), look=rx(-14)); half = 1.5 * T / 2
@@ -351,7 +329,7 @@ def revive(t, T): b = math.sin(2 * math.pi * 3 * t / T); p = Pose((0, .10, -.52 
 def cuffed(t, T): return _idle(t, T, bow=7, look=-6, arms=lambda p, t, b: [p.hand(k, p.P['hips'] + A(.045 * m, .165, .02), (m, .6, -.1), D=grip(k, A(-.2 * m, .1, -1), A(0, .9, .1)), curl=26) for k, m in S2])
 @clip(3.6)
 def dance(t, T): w = 2 * math.pi * t / T; b = abs(math.sin(4 * w)); p = Pose((.05 * math.sin(2 * w), .01 * math.sin(4 * w), -.05 - .03 * b), rz(10 * math.sin(2 * w)) @ ry(4 * math.sin(2 * w))); p.trunk(ry(-5 * math.sin(2 * w)), rz(-10 * math.sin(2 * w)) @ rx(3), look=rz(8 * math.sin(w)) @ rx(2)); [p.foot(k, (.13 * m + .05 * max(0, math.sin(2 * w) * m), -.02 - .07 * max(0, math.sin(4 * w + (m > 0) * math.pi))), 20 * max(0, -m * math.sin(2 * w)), 10 * m, .05 * max(0, -m * math.sin(2 * w)) * b) for k, m in S2]; c = p.P['chest']; [p.hand(k, c + p.D['chest'] @ A(.24 * m, -.24 - .07 * math.sin(4 * w + m), .02 + .07 * math.sin(4 * w + 2 * m)), (.8 * m, .6, -.8), curl=26) for k, m in S2]; return p
-ALIAS = dict(death='death_back', aim='aim_pistol', enter_l='enter_car_l', enter_r='enter_car_r', enter='enter_car_l', leave_l='leave_car_l', leave_r='leave_car_r', punch='melee', idle_stand='idle')
+ALIAS = dict(death='death_back', aim='aim_pistol', punch='melee', idle_stand='idle')
 OUT = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'characters', 'anim')
 def frames(n): c = CLIPS[n]; N = max(2, int(round(c['sec'] * FPS))); return [(i / N * c['sec'], c['fn'](i / N * c['sec'] if not (c['loop'] and i == N) else 0., c['sec'])) for i in range(N + 1)]
 def main(which=None):

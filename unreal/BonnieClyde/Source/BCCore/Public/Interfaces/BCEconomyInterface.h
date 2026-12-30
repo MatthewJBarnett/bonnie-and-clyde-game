@@ -158,6 +158,8 @@ struct BCCORE_API FBCRobberyView
 	UPROPERTY(BlueprintReadOnly, Category = "Economy") bool bLineCut = false;
 	/** The mortgage books have not been burnt yet. */
 	UPROPERTY(BlueprintReadOnly, Category = "Economy") bool bBooks = false;
+	/** What the first drawer is called when it is not a drawer. */
+	UPROPERTY(BlueprintReadOnly, Category = "Economy") FString Till;
 	/** Cents taken so far. */
 	UPROPERTY(BlueprintReadOnly, Category = "Economy") int64 Taken = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Economy") TArray<FBCHeistMember> Crew;
@@ -316,8 +318,13 @@ public:
 	/** Starts a robbery whatever the hour. MinimumCents makes it worth at least that much, for missions. Returns its id, or 0. Ends with BC.Event.Robbery.Done. */
 	virtual int32 StartRobbery(FName Place, APawn* By, EBCRobberyMode Mode, int64 MinimumCents) = 0;
 	virtual void AbortRobbery(int32 Id) = 0;
-	/** The next robbery here pays at least this much and ignores the opening hours. 0 takes it back. */
-	virtual void PrepareRobbery(FName Place, int64 MinimumCents) = 0;
+	/**
+	 * The robbery here, the next one or the one that is going on, pays at least this much and ignores the opening hours. 0 takes it back.
+	 * bInDrawers: all of it lies in the drawers and there is nothing to open. Till: what the first drawer is called, such as "Take the lunch pail"; empty for a drawer.
+	 */
+	virtual void PrepareRobbery(FName Place, int64 MinimumCents, bool bInDrawers = false, const FString& Till = FString()) = 0;
+	/** A mission begins, or begins again: whatever was taken here is back, sacks from here are gone, and nobody remembers. */
+	virtual void ResetRobbery(FName Place) = 0;
 	/** People made by somebody else work here: none are added. */
 	virtual void ClaimStaff(FName Place) = 0;
 };

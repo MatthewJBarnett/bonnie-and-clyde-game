@@ -13,4 +13,11 @@ class UWorld;
 namespace BCTestMap
 {
 	BCCORE_API bool Is(const UWorld* World);
+	/**
+	 * A piece of the real map built by itself (/Game/Generated/Slice, bc/slice.py): real places at their real coordinates, so the map data, people, law and missions
+	 * are on. Only the ground ends after a few hundred metres, one mission is offered, and nothing is saved.
+	 */
+	BCCORE_API bool IsSlice(const UWorld* World);
+	/** The mission a slice is there for. Console variable BC.Slice.Mission, set before the map opens. */
+	BCCORE_API FName GetSliceMission();
 }

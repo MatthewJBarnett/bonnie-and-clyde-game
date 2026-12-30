@@ -12,6 +12,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 
@@ -119,7 +120,10 @@ void ABCMissionRun::AddSlot(const FBCSpawnDef& Spawn, FName Key, int32 Index, in
 	// The same person or car in a later scene: the earlier one makes room.
 	for (int32 Old = Slots.Num() - 1; Old >= 0; --Old)
 	{
-		if (Slots[Old].Key == Key || (!Spawn.Resident.IsNone() && Slots[Old].Resident == Spawn.Resident))
+		// "Mrs. Loomis" of the morning and "Mrs. Loomis" at noon are one woman, whatever keys the scenes give her.
+		const FBCSpawnDef* Other = Slots[Old].Def;
+		const bool bSamePerson = Other && Other != &Spawn && Spawn.Type == EBCSpawnType::Person && Other->Type == EBCSpawnType::Person && Spawn.bEssential && Other->bEssential && !Spawn.Name.IsEmpty() && Other->Name == Spawn.Name;
+		if (Slots[Old].Key == Key || bSamePerson || (!Spawn.Resident.IsNone() && Slots[Old].Resident == Spawn.Resident))
 		{
 			Dismiss(Slots[Old], true);
 			Slots.RemoveAt(Old);
@@ -282,6 +286,15 @@ AActor* ABCMissionRun::FindActor(FName Key) const
 	if (AActor* Person = FindCast(Key))
 	{
 		return Person;
+	}
+	if (const FBCSpawnDef* Known = Def ? Def->FindSpawn(Key) : nullptr; Known && Known->Type == EBCSpawnType::Person && !Known->Name.IsEmpty())
+	{
+		// The same person under the key of a later scene.
+		const FBCMissionSlot* Same = Slots.FindByPredicate([Known](const FBCMissionSlot& Slot) { return Slot.Def && Slot.State == FBCMissionSlot::EState::Live && Slot.Def->Type == EBCSpawnType::Person && Slot.Def->Name == Known->Name; });
+		if (Same)
+		{
+			return Same->Actor.Get();
+		}
 	}
 	for (AActor* Double : StandIns)
 	{
@@ -485,6 +498,24 @@ bool ABCMissionRun::Wake(FBCMissionSlot& Slot)
 
 	const EBCSpawnType Type = Slot.Def ? Slot.Def->Type : EBCSpawnType::Person;
 	AActor* Made = nullptr;
+	// Nobody appears out of the air in a room where players stand: they come in by the door.
+	FVector WalkTo = FVector::ZeroVector;
+	if (Type == EBCSpawnType::Person && !Slot.bExact && StageSince > 0.0 && Slot.Def && Slot.Def->At.Slot == EBCPlaceSlot::Inside)
+	{
+		const UBCBuildingService* Buildings = UBCBuildingService::Get(this);
+		const FBCBuildingInfo* House = Buildings ? Buildings->GetBuildingAt(Where + FVector(0.0, 0.0, 20.0)) : nullptr;
+		const APawn* Watcher = House ? NearestPerson(Where, nullptr, false) : nullptr;
+		if (Watcher && Buildings->GetBuildingAt(Watcher->GetActorLocation()) == House)
+		{
+			FVector Doorstep = House->Entrance.GetLocation();
+			if (BCMissionWorld::HasFloor(GetWorld(), Doorstep))
+			{
+				WalkTo = Where;
+				Where = Doorstep;
+				Yaw = static_cast<float>(House->Entrance.Rotator().Yaw);
+			}
+		}
+	}
 	if (Type == EBCSpawnType::Person)
 	{
 		Made = WakePerson(Slot, FTransform(FRotator(0.0, Yaw, 0.0), BCMissionWorld::FreeSpot(GetWorld(), Where, nullptr)));
@@ -506,6 +537,15 @@ bool ABCMissionRun::Wake(FBCMissionSlot& Slot)
 	Slot.State = FBCMissionSlot::EState::Live;
 	Slot.NextThink = Now;
 	ApplyBehavior(Slot);
+	if (!WalkTo.IsZero())
+	{
+		Slot.Order = FBCMissionSlot::EOrder::Path;
+		Slot.Pace = 1.4f;
+		Slot.bWaitForUs = false;
+		Slot.bArrived = false;
+		Slot.RouteStep = 0;
+		Slot.Route = { WalkTo };
+	}
 	NextMarkerRefresh = 0.0;
 	return true;
 }
@@ -732,6 +772,13 @@ void ABCMissionRun::SeatRiders()
 			{
 				Mind->SetVehicle(Car, 0);
 				Slot.bDriverIn = true;
+				UBCVehicleServiceBase* Vehicles = Driver->bHostile ? UBCVehicleServiceBase::Get(this) : nullptr;
+				if (APawn* Near = Vehicles ? NearestPerson(Slot.Place) : nullptr)
+				{
+					// He has come for somebody, and does not wait at the wheel for them.
+					APawn* Quarry = BCMissionWorld::VehicleOf(Near);
+					Vehicles->Chase(Car, Quarry ? Quarry : Near, 1900.f);
+				}
 			}
 		}
 		if (!Slot.RideKey.IsNone())

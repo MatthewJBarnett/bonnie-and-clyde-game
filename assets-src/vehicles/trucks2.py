@@ -195,13 +195,13 @@ def bank_car():
         cyl((-.27, y + .02, 1.10), 'y', .035, .03, 'nickel', 16); rod([(-.27, y + .035, 1.10), (-.27, y + .055, 1.10), (-.27, y + .06, 1.02), (-.27, y + .06, .96)], .011, 'nickel', 9, sm=2); cyl((-.27, y + .012, 1.20), 'y', .020, .02, 'brass', 12); box(0, y + .012, 1.52, .22, .02, .10, 'steel', .005); box(0, y + .024, 1.52, .16, .004, .035, 'dark', 0)
         rivets([(sx * .355, y + .001, lerp(.70, 1.86, i / 18)) for i in range(19) for sx in (1, -1)], 'y', 'paint', .008)
     rivets([(sx * .43, y + .001, lerp(.62, 2.0, i / 22)) for i in range(23) for sx in (1, -1)] + [(sx * .86, y + .001, lerp(.62, 2.0, i / 22)) for i in range(23) for sx in (1, -1)], 'y', 'paint', .008)
-    picture('decal:bank', 900, 200, lambda d, F, w, h, K: (text(d, F, 'RED RIVER', 450, 60, 84, GOLD, 'slab', K=K, sp=10, outline=(INK, 1.5), shadow=(INK, 3)), text(d, F, 'ARMORED MOTOR SERVICE', 450, 146, 62, GOLD, 'narrow', K=K, sp=6, outline=(INK, 1.5)))); picture('decal:bank2', 300, 80, lambda d, F, w, h, K: text(d, F, 'CAR  9', 150, 40, 52, GOLD, 'slab', K=K, sp=4, outline=(INK, 1)))
+    picture('decal:bank', 640, 230, lambda d, F, w, h, K: (text(d, F, 'RED RIVER', 320, 62, 92, GOLD, 'slab', K=K, sp=10, outline=(INK, 1.5), shadow=(INK, 3)), text(d, F, 'ARMORED MOTOR SERVICE', 320, 140, 50, GOLD, 'narrow', K=K, sp=4, outline=(INK, 1.5)), text(d, F, 'Dallas - Fort Worth', 320, 196, 40, GOLD, 'slabi', K=K)), wear=.18); picture('decal:bank2', 300, 80, lambda d, F, w, h, K: text(d, F, 'CAR  9', 150, 40, 52, GOLD, 'slab', K=K, sp=4, outline=(INK, 1)))
     for s, n in ((1, 'door_fl'), (-1, 'door_fr')):
-        b.panel(.40, 2.24, .80, 1.12, 'decal:bank', side=s)
+        b.panel(.22, 1.22, .79, 1.15, 'decal:bank', side=s)
         with at(node=n): b.panel(-.42, -.10, .90, .985, 'decal:bank2', side=s)
     box(0, 1.24, .668, 1.74, 2.4, .02, 'steel', 0); cabin(b, .60, -.08, 1.02, .685, -.65, 1.36, gap=.35, sx=.30); [box(s * .72, 1.45, .92, .34, 1.7, .05, 'leather', .015) for s in (1, -1)]; [box(s * .72, 1.45, .78, .30, 1.66, .22, 'paint_in', .01) for s in (1, -1)]; [box(x, y_, .75, .50, .34, .18, 'enamel', .02) for x, y_ in ((-.05, 2.1), (.1, 1.7))]
     lathe([(.07, 0), (.07, .05), (.14, .055), (.145, .075), (.08, .105), (0, .115)], (0, .5, b.roof(0, .5) - .01), 'z', 18, 'paint').move(0, 1.2, 0); box(0, 1.1, b.roof(0, 1.1) + .008, .62, .62, .022, 'paint', .008); lathe([(0, 0), (.05, 0), (.06, .02), (.06, .08), (.045, .10), (0, .105)], (.45, -.45, b.roof(.45, -.45)), 'z', 16, 'nickel'); box(0, 2.68, .50, .95, .24, .03, 'enamel', .008); [bar((s * .36, 2.35, .56), (s * .36, 2.78, .49), .05, .014, 'chassis') for s in (1, -1)]
-    tail(.78, 2.575, .74, 'E 90-018', px=-.62); mirror(b); mirror(b, s=-1); EMPTY.update(seat_2=V((.72, 1.3, .95)), seat_3=V((-.72, 1.3, .95)))
+    tail(.78, 2.575, .74, 'E 90-018', px=-.555); mirror(b); mirror(b, s=-1); EMPTY.update(seat_2=V((.72, 1.3, .95)), seat_3=V((-.72, 1.3, .95)))
     return dict(tags=['truck', 'bank', 'armoured'], note='Riveted plate body, ports with covers, thick glass. trunk = vault door (target for dynamite or keys).', zoom=[(.45, 1.6, .3, (0, 2.3, 1.3), .55), (-1.3, -.9, .25, (-.8, -.3, 1.4), .42)])
 bank_car.paint = (.052, .066, .060)
 

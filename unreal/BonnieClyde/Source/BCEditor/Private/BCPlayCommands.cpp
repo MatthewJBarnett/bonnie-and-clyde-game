@@ -4,6 +4,7 @@
 #include "Engine/World.h"
 #include "GameFramework/GameModeBase.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/PackageName.h"
 #include "PlayInEditorDataTypes.h"
 #include "Settings/LevelEditorPlayNetworkEmulationSettings.h"
 #include "Settings/LevelEditorPlaySettings.h"
@@ -15,6 +16,7 @@
 namespace
 {
 	const TCHAR* const TestMap = TEXT("/Game/Generated/Sandbox/L_Sandbox");
+	const TCHAR* const SliceMap = TEXT("/Game/Generated/Slice/L_Grapevine");
 
 	/** Map: empty for the map that is open. */
 	void Start(const TArray<FString>& Args, int32 UsualRoundTrip, int32 UsualLoss, const FString& Map)
@@ -80,6 +82,33 @@ namespace
 		Start(Numbers, 0, 0, TestMap);
 	}
 
+	// BC.Slice 2 100 2: the Grapevine bank job on a piece of the real map. docs/unreal/slice.md says what to look for.
+	void Slice(const TArray<FString>& Args)
+	{
+		if (!GEditor || GEditor->PlayWorld)
+		{
+			UE_LOG(LogBC, Warning, TEXT("BC.Slice: stop the running session first."));
+			return;
+		}
+		if (!FPackageName::DoesPackageExist(SliceMap))
+		{
+			UE_LOG(LogBC, Display, TEXT("BC.Slice: the place does not exist yet and is built now. That takes a few minutes, once."));
+			GEditor->Exec(GEditor->GetEditorWorldContext().World(), TEXT("py import build_all; build_all.run(['slice'])"));
+		}
+		if (!FPackageName::DoesPackageExist(SliceMap))
+		{
+			UE_LOG(LogBC, Error, TEXT("BC.Slice: there is no %s. Run build_all.run(['slice']) in the Python console and look at the lines that begin with slice:"), SliceMap);
+			return;
+		}
+		TArray<FString> Numbers = Args;
+		if (Numbers.IsEmpty())
+		{
+			Numbers.Add(TEXT("1"));
+		}
+		Start(Numbers, 0, 0, SliceMap);
+	}
+
+	FAutoConsoleCommand SliceCommand(TEXT("BC.Slice"), TEXT("BC.Slice <players 1 to 6> <round trip ms> <loss %>: the Grapevine bank job, from the offer to the getaway. Without numbers: one player, perfect line."), FConsoleCommandWithArgsDelegate::CreateStatic(&Slice));
 	FAutoConsoleCommand FirstCommand(TEXT("BC.First"), TEXT("BC.First <players 1 to 6> <round trip ms> <loss %>: our own characters on the test map. Without numbers: one player, perfect line."), FConsoleCommandWithArgsDelegate::CreateStatic(&First));
 	FAutoConsoleCommand PlayCommand(TEXT("BC.Play"), TEXT("BC.Play <players 1 to 6> <round trip ms> <loss %>. Without numbers: 2 100 2."), FConsoleCommandWithArgsDelegate::CreateStatic(&Play));
 }

@@ -88,9 +88,12 @@ def dressed(p):
     for x in o + ([hat] if hat else []): x.data.transform(Matrix.Scale(k, 4))
     return o, hat, arms
 
+WEARS = {'clyde': 'shoes trousers jacket shirt tie waistcoat', 'buck': 'shoes trousers jacket shirt', 'dillinger': 'shoes trousers jacket shirt tie waistcoat', 'floyd': 'shoes trousers jacket shirt tie waistcoat', 'nelson': 'shoes trousers jacket shirt tie waistcoat', 'kelly': 'shoes trousers jacket shirt tie',
+         'bonnie': 'top skirt belt stockings shoes', 'blanche': 'top breeches belt boots scarf glasses', 'ma_barker': 'top skirt belt stockings shoes', 'st_clair': 'top skirt belt stockings shoes fur'}
+
 def make(who, final=False):
     K = looks.LOOK[who]; p = base.person(K['build'], K['shape'], K['tall']); p.who = who; p.B_ = p.bones; fig.landmarks(p); p.isl['mouth_id'] = next(r for r in set(p.isle.tolist()) if 350 < (p.isle == r).sum() < 450); parts = head(p, K, final); hat = None
-    if not os.environ.get('BARE'): o, hat, arms = dressed(p); parts += [body(p, K, arms)] + o
+    if not os.environ.get('BARE'): o, hat, arms = dressed(p); parts += [body(p, K, arms)] + o; have = {x.name.split('_')[-1] for x in o if len(x.data.polygons) > 50}; miss = set(WEARS[who].split()) - have; assert not miss, f'{who} would go out without {miss}'
     return p, parts, hat
 
 if __name__ == '__main__':

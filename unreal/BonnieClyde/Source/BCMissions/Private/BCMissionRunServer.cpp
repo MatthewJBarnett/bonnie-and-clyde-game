@@ -23,6 +23,7 @@
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 
@@ -90,6 +91,7 @@ void ABCMissionRun::Begin(UBCMissionsComponent* InOwner, const FBCMissionDef& In
 		Restore();
 		return;
 	}
+	ResetPlaces();
 	AddSpawns(Def->Spawns, false);
 	SetPhase(EBCRunPhase::Playing);
 	OnRep_Members();
@@ -315,6 +317,17 @@ void ABCMissionRun::OpenStage(int32 Index)
 		}
 	}
 	AddSpawns(Stage.Spawns, false);
+	for (const TPair<FName, FName>& Door : Stage.Doors)
+	{
+		OrderDoor(Door.Key, Door.Value);
+	}
+	for (const TPair<FName, FBCPlaceDef>& Move : Stage.Moves)
+	{
+		if (FBCMissionSlot* Slot = FindSlot(Move.Key))
+		{
+			OrderPath(*Slot, { Move.Value }, 1.4f, false);
+		}
+	}
 	TrainOrders(Stage);
 	if (Stage.Heat >= 0.f)
 	{
@@ -341,6 +354,15 @@ void ABCMissionRun::OpenStage(int32 Index)
 		SkipSerial = static_cast<uint16>(++LastSerial);
 	}
 	StartTask(Stage);
+	BringSpeaker(Stage);
+	// From here on a gun pointed at the guard begins the robbery: the money has to be where the story says.
+	if (const FBCStageDef* Ahead = Def->FindRobberyAhead(Index))
+	{
+		if (IBCEconomyInterface* Economy = IBCEconomyInterface::Get(this))
+		{
+			Economy->PrepareRobbery(Ahead->At.Id, FMath::RoundToInt64(Ahead->MinMoney * 100.0), HoldsPlace(Ahead->At.Id), Ahead->Till);
+		}
+	}
 	NextMarkerRefresh = 0.0;
 	RefreshMarkers();
 	Raise(TEXT("BC.Event.Mission.Stage"), MissionId, static_cast<float>(Index));
@@ -356,10 +378,151 @@ void ABCMissionRun::CloseStage(FName Label)
 	}
 	bClosing = true;
 	const int32 Index = StageIndex;
+	bRobbed |= Def->Stages[Index].Type == EBCStageType::Rob;
+	LeaveMarks(Def->Stages[Index]);
 	StopTask();
 	AddEffects(Def->Stages[Index].OnDone);
 	const int32 Target = Label.IsNone() ? INDEX_NONE : Def->FindLabel(Label);
 	GoTo(Target != INDEX_NONE ? Target : Index + 1);
+}
+
+void ABCMissionRun::BringSpeaker(const FBCStageDef& Stage)
+{
+	if (Stage.Type != EBCStageType::Interact || !Stage.Key.IsNone() || Stage.At.Slot != EBCPlaceSlot::Mark || Stage.Say.IsEmpty())
+	{
+		return;
+	}
+	FBCMissionSlot* Slot = FindSlot(Stage.Say[0].Speaker);
+	const AActor* Speaker = Slot && Slot->State == FBCMissionSlot::EState::Live && !Slot->bPlayed && !Slot->bHostile ? Slot->Actor.Get() : nullptr;
+	if (!Speaker || !BCMissionWorld::IsAble(Speaker) || !Cast<IBCAIPerson>(Speaker) || Cast<IBCAIPerson>(Speaker)->GetBehavior() == EBCAIBehavior::Combat)
+	{
+		return;
+	}
+	const FVector Gap = Speaker->GetActorLocation() - Goal;
+	if (Gap.Size2D() < 250.0 || Gap.Size2D() > 2500.0)
+	{
+		return;
+	}
+	// Beside it, on the side they come from: the players need the front.
+	Slot->Order = FBCMissionSlot::EOrder::Path;
+	Slot->Pace = 1.4f;
+	Slot->bWaitForUs = false;
+	Slot->bArrived = false;
+	Slot->RouteStep = 0;
+	Slot->Route.Reset();
+	Slot->Route.Add(BCMissionWorld::FreeSpot(GetWorld(), Goal + FVector(-Gap.Y, Gap.X, 0.0).GetSafeNormal2D() * 110.0, Speaker));
+	Slot->NextThink = 0.0;
+}
+
+void ABCMissionRun::LeaveMarks(const FBCStageDef& Stage)
+{
+	APawn* By = UsedBy.IsValid() ? UsedBy.Get() : NearestPerson(Goal, nullptr, false);
+	if (!Stage.CutLine.IsNone())
+	{
+		if (IBCLawInterface* Law = IBCLawInterface::Get(this))
+		{
+			Law->CutPhoneLine(By, Stage.CutLine);
+		}
+	}
+	if (Stage.Type == EBCStageType::Minigame && !Stage.At.Door.IsNone())
+	{
+		const FName House = Stage.At.Ref.IsNone() ? Stage.At.Id : Stage.At.Ref;
+		OrderDoor(FName(*(House.ToString() + TEXT("/") + Stage.At.Door.ToString())), TEXT("open"));
+	}
+	FBCMissionSlot* Slot = FindSlot(Stage.Across);
+	AActor* Car = Slot ? Slot->Actor.Get() : nullptr;
+	if (const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(Car))
+	{
+		bool bTaken = false;
+		for (int32 Seat = 0; Seat < Vehicle->GetNumSeats(); ++Seat)
+		{
+			bTaken |= Vehicle->GetOccupant(Seat) != nullptr;
+		}
+		FVector Where = Goal;
+		float Yaw = static_cast<float>(Car->GetActorRotation().Yaw);
+		if (!bTaken && BCMissionWorld::Ground(GetWorld(), Where, EBCPlaceSlot::Road, Yaw, true))
+		{
+			// Made anew, so that a parked car that sleeps on the network turns for everybody.
+			FBCVehicleRecord Record;
+			Vehicle->WriteRecord(Record);
+			Record.Transform = FTransform(FRotator(0.0, Yaw + 90.0, 0.0), Where + FVector(0.0, 0.0, 25.0));
+			Car->Destroy();
+			UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this);
+			Slot->Actor = Vehicles ? Vehicles->RestoreVehicle(Record) : nullptr;
+			if (IBCAIService* AI = IBCAIService::Get(this))
+			{
+				// Until somebody finds the man who owns it.
+				AI->CloseRoad(Where, 700.f, 240.f);
+			}
+		}
+	}
+}
+
+void ABCMissionRun::OrderDoor(FName Key, FName What)
+{
+	FString House;
+	FString Kind;
+	UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+	const FBCPlace* Place = Things && Key.ToString().Split(TEXT("/"), &House, &Kind) ? Things->FindPlace(FName(*House)) : nullptr;
+	if (!Place)
+	{
+		return;
+	}
+	DoorOrders.Add(Key, What);
+	const FName Wanted(*Kind);
+	for (const FBCDoorInfo& Door : Place->Doors)
+	{
+		if (Wanted == TEXT("main") ? !Door.bMain : Door.Kind != Wanted)
+		{
+			continue;
+		}
+		if (!DoorsBefore.Contains(Door.Id))
+		{
+			DoorsBefore.Add(Door.Id, Door.bLocked);
+		}
+		if (What == TEXT("open"))
+		{
+			// Unlocks too, and waits for doors that have not loaded yet.
+			Things->SetDoorOpen(Door.Id, true, nullptr);
+		}
+		else if (What == TEXT("shut"))
+		{
+			Things->SetDoorOpen(Door.Id, false, nullptr);
+		}
+		else
+		{
+			Things->SetDoorLocked(Door.Id, What == TEXT("locked"));
+		}
+	}
+}
+
+void ABCMissionRun::PutDoorsBack(bool bEvenIfNear)
+{
+	if (UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this))
+	{
+		for (const TPair<uint32, bool>& Pair : DoorsBefore)
+		{
+			const FBCDoorInfo* Door = Things->FindDoor(Pair.Key);
+			if (Door && (bEvenIfNear || BCMissionWorld::DistanceToPlayers(GetWorld(), Door->Location) > 2500.0))
+			{
+				Things->SetDoorOpen(Door->Id, false, nullptr);
+				Things->SetDoorLocked(Door->Id, Pair.Value);
+			}
+		}
+	}
+	DoorsBefore.Reset();
+	DoorOrders.Reset();
+}
+
+void ABCMissionRun::ResetPlaces()
+{
+	if (IBCEconomyInterface* Economy = IBCEconomyInterface::Get(this))
+	{
+		for (const FName Place : Def->Setup.Holds)
+		{
+			Economy->ResetRobbery(Place);
+		}
+	}
 }
 
 void ABCMissionRun::DebugCompleteStage(int32 Option)
@@ -896,6 +1059,7 @@ void ABCMissionRun::Finish(bool bPassed)
 	StageIndex = INDEX_NONE;
 	ReleaseEverybody();
 	ReleaseEverything(false);
+	PutDoorsBack(false);
 	SetPhase(EBCRunPhase::Over);
 	OnRep_Music();
 	Raise(TEXT("BC.Event.Mission.Ended"), MissionId, bPassed ? 1.f : 0.f);
@@ -964,6 +1128,8 @@ void ABCMissionRun::TakeCheckpoint(int32 Index)
 	Checkpoint.bDetected = bDetected;
 	Checkpoint.bLimp = bLimping;
 	Checkpoint.bDisarmed = bDisarmed;
+	Checkpoint.Doors = DoorOrders;
+	Checkpoint.bRobbed = bRobbed;
 	for (const APlayerState* Player : Members)
 	{
 		Checkpoint.Heat = FMath::Max(Checkpoint.Heat, BCMissionWorld::HeatOf(Player));
@@ -1060,6 +1226,18 @@ void ABCMissionRun::Restore()
 	StopSpeech();
 	ReleaseEverything(true);
 	LockViewers(false);
+	// The money is back in the drawers, and what was forced or picked since is shut again. Everybody is moved away in this same moment.
+	bRobbed = Checkpoint.bRobbed;
+	if (!bRobbed)
+	{
+		ResetPlaces();
+	}
+	PutDoorsBack(true);
+	const TMap<FName, FName> Wanted = Checkpoint.Doors;
+	for (const TPair<FName, FName>& Door : Wanted)
+	{
+		OrderDoor(Door.Key, Door.Value);
+	}
 
 	Pending = Checkpoint.Pending;
 	Carried = Checkpoint.Carried;
@@ -1861,12 +2039,13 @@ void ABCMissionRun::TickSpeech(float Now)
 		if (AActor* Speaker = Talking.Get())
 		{
 			FBCMissionSlot* Slot = Slots.FindByPredicate([Speaker](const FBCMissionSlot& Item) { return Item.Actor == Speaker; });
-			if (Slot && Slot->Order == FBCMissionSlot::EOrder::None && !Slot->bHostile && Scene.Serial == 0)
+			if (bGesturing && Slot && Slot->Order == FBCMissionSlot::EOrder::None && !Slot->bHostile && Scene.Serial == 0)
 			{
 				ApplyBehavior(*Slot);
 			}
 		}
 		Talking.Reset();
+		bGesturing = false;
 	}
 	if (Queue.Num() > 0 && Phase == EBCRunPhase::Playing)
 	{
@@ -1900,10 +2079,29 @@ void ABCMissionRun::Speak(const FBCLineDef& Line)
 		}
 		const bool bScene = Scene.Serial != 0;
 		FBCMissionSlot* Slot = Slots.FindByPredicate([Speaker](const FBCMissionSlot& Item) { return Item.Actor == Speaker; });
-		const bool bBusy = Slot && (Slot->bHostile || Slot->Order != FBCMissionSlot::EOrder::None);
+		bool bBusy = Slot && (Slot->bHostile || Slot->Order != FBCMissionSlot::EOrder::None);
+		if (const IBCAIPerson* Mind = bScene ? nullptr : Cast<IBCAIPerson>(Speaker))
+		{
+			// Whoever sits, cowers or has their hands up says it that way: a robbery is not over because somebody speaks.
+			switch (Mind->GetBehavior())
+			{
+			case EBCAIBehavior::Sit:
+			case EBCAIBehavior::Surrender:
+			case EBCAIBehavior::Cower:
+			case EBCAIBehavior::Held:
+			case EBCAIBehavior::Flee:
+			case EBCAIBehavior::Combat:
+				bBusy = true;
+				break;
+			default:
+				break;
+			}
+		}
+		bGesturing = false;
 		if (!bBusy && BCMissionWorld::IsAble(Speaker) && !BCMissionWorld::VehicleOf(Speaker))
 		{
 			Gesture(Speaker, TEXT("talk"), bScene ? nullptr : Listener);
+			bGesturing = true;
 		}
 		// Whoever takes part looks at the one who speaks, and the face follows the words.
 		if (IBCCharacterInterface* Face = Cast<IBCCharacterInterface>(Speaker))

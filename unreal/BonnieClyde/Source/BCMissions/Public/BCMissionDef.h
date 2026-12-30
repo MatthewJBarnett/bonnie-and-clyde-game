@@ -392,6 +392,11 @@ struct FBCMissionDef
 	const FBCSpawnDef* FindSpawn(FName Key) const;
 	/** Stays with the mission instead of going into the pockets. */
 	void MarkQuestItem(FName Key);
+	/**
+	 * Bank jobs are written in words and distances ("behind the counter", "round the back"). This works out which safe, window, door, telephone line and car they mean,
+	 * where the file does not say so itself. Banks: ids of all banks.
+	 */
+	void Understand(const TSet<FName>& Banks);
 	/** Walks every branch without a world: labels exist, keys are spawned somewhere, every path ends. Locations and Cast are the known ids. */
 	void Check(const TSet<FName>& Locations, const TSet<FName>& Cast, TArray<FString>& OutProblems) const;
 };

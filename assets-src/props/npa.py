@@ -98,6 +98,9 @@ class Asset:
         s.add(vs, fs, mat, mx or T(loc, rot), uvs=uv, **k)
     def cyl(s, a, b, r0, mat, r1=None, seg=10, cap=(True, True), split=1, jag=(0, 0), **k):
         r1 = r0 if r1 is None else r1; L = (V(b) - V(a)).length; m = frame(a, b) @ Euler((0, pi / 2, 0)).to_matrix().to_4x4(); k['off'] = k.get('off') or tuple(s.u(0, 30) for _ in range(3))
+        if split > 1 and '--broken' in sys.argv and mat[0] == 'wood':
+            for i in range(split): s.cyl(V(a).lerp(V(b), i / split), V(a).lerp(V(b), (i + 1) / split - (.004 if i < split - 1 else 0)), r0 + (r1 - r0) * i / split, mat, r1=r0 + (r1 - r0) * (i + 1) / split, seg=seg, jag=(.10 if i else 0, .10 if i < split - 1 else 0), **k)
+            return
         if not max(jag): c = min(r0, r1) * .12; pr = [(r0 - c, 0), (r0, c)] + [(r0 + (r1 - r0) * i / split, L * i / split) for i in range(1, split)] + [(r1, L - c), (r1 - c, L)] if L > c * 3 else [(r0, 0), (r1, L)]; h = s.hq; s.lathe(pr, seg, mat, mx=m, cap=cap, **k); return
         seg = max(14, seg * 2); vs = []; fs = []; mi = []; uv = []; rows = [(r0, 0, jag[0], -1), (r0 * .75 + r1 * .25, L * .25, 0, 1), (r0 * .25 + r1 * .75, L * .75, 0, 1), (r1, L, jag[1], 1)]
         for r, z, d, sg in rows: vs += [(r * math.cos(2 * pi * i / seg), r * math.sin(2 * pi * i / seg), z + sg * d * s.r.random() ** 1.5) for i in range(seg)]
@@ -155,7 +158,7 @@ class Asset:
     def finish(s, tags='', notes='', col=None, views=None, chunks=False, floor=True, **_): finish(s, tags, notes, col, views, chunks, floor)
 FRESH = M('wood', color=(.46, .33, .19), grey=0., crack=.4, dust=.15)
 def seedof(spec): return int(hashlib.md5(repr((spec[0], sorted((k, v) for k, v in spec[1].items() if k != 'img'))).encode()).hexdigest()[:6], 16)
-DEFS = {}
+DEFS = {}; FRACTURE = dict(phone_booth=(11, 'parts'), bench=(6, 'parts'), fire_hydrant=(6, 'faces'), street_lamp=(6, 'faces'), street_lamp_triple=(8, 'faces'), road_lamp=(5, 'parts'), telegraph_pole=(7, 'parts'), mailbox=(5, 'faces'), police_call_box=(6, 'faces'), traffic_signal=(7, 'faces'), pushcart=(9, 'parts'), farm_wagon=(12, 'parts'), sandwich_board=(4, 'parts'), grave_cross=(5, 'faces'), milk_can=(2, 'faces'), trash_can=(4, 'faces'), farm_gate=(6, 'parts'), scarecrow=(5, 'parts'), hay_bale=(5, 'faces'), shop_sign_hanging=(4, 'parts'), billboard=(14, 'parts'))
 def tidy(spec): return (spec[0], {k: v for k, v in spec[1].items() if k in ('color', 'color2', 'paint', 'wear', 'grey', 'crack', 'soil', 'soot', 'tarnish', 'tcolor', 'spangle', 'metal', 'rough', 'weave', 'stain', 'lichen', 'streak', 'depth')})
 def surface(spec):
     spec = tidy(spec); key = f'{spec[0]}_{seedof(spec) & 0xffff:04x}'
@@ -190,7 +193,16 @@ def entry(key):
     d = DEFS[key]; r = dict(base_color=f'textures/T_{key}_BC.jpg', orm=f'textures/T_{key}_ORM.jpg', normal=f'textures/T_{key}_N.jpg', kind=d['kind'], tint=[1, 1, 1], chip=list(CHIP[d['kind']]), grime=.55 if d['kind'] in ('plain', 'cloth') else 1.)
     r['size_m'] = [d['S']] * 2 if d['S'] else [round(x, 3) for x in d['size']]; r['clamp'] = not d['S']; return r
 def finish(a, tags, notes, col, views, chunks, floor):
-    import export; t0 = time.time(); a.decals = []; nodes = {}; O = {}; dec = {}
+    import export; t0 = time.time(); a.decals = []; nodes = {}; base_name = a.name; fr = None
+    if '--broken' in sys.argv and not chunks: fr = FRACTURE.get(a.name, (6, 'parts')); a.name += '_broken'; tags += ' broken'; notes = f'{notes}; broken into {fr[0]} pieces, one node each, in place'; chunks = True; col = None; a.names = {}; a.cull = False
+    if fr and fr[1] == 'parts':   # whole boards and fittings fall apart in clumps
+        c = np.array([p['P'].mean(0) for p in a.parts]); w = np.array([np.ptp(p['P'], axis=0).max() for p in a.parts]); rg = np.random.default_rng(a.seed); big = np.argsort(-w)[:max(fr[0] * 2, 1)]; K = c[rg.permutation(big)[:fr[0]]].copy()
+        for _ in range(8):
+            l = np.argmin(((c[:, None] - K[None]) ** 2).sum(2), 1)
+            for i in range(len(K)):
+                if (l == i).any(): K[i] = np.average(c[l == i], axis=0, weights=w[l == i])
+        u = {v: i for i, v in enumerate(sorted(set(l.tolist())))}; [p.__setitem__('chunk', u[int(q)]) for p, q in zip(a.parts, l)]
+    elif fr: [p.__setitem__('chunk', 0) for p in a.parts] O = {}; dec = {}
     nm = (lambda c: a.names.get(c, f'chunk_{c}')) if chunks else (lambda c: a.name)
     fuv = {}
     for pi_, p in enumerate(a.parts):     # collect lettered faces first
@@ -224,6 +236,12 @@ def finish(a, tags, notes, col, views, chunks, floor):
                     t = tc[f]; ex = np.ptp(t, axis=0); q = 2 if ex[2] > ex[1] else 1; uv = [((x[0] if ex[0] > 1e-5 or 1 else 0) / S + o[0], x[q] / S + o[1]) for x in t] if ex[0] > .02 * max(ex[1], ex[2]) else [(x[1] / S + o[0], x[2] / S + o[1]) for x in t]
             if isinstance(sp, tuple) and not a.cull: DEFS[key]['two'] = True
             nd['f'].append(tuple(i + b0 for i in f)); nd['uv'].append(uv); nd['m'].append(key); nd['c'].append(p['rnd']); nd['sm'].append(p['smooth'])
+    if fr and fr[1] == 'faces':   # cast iron and stone: shells crack along rough lines
+        nd = next(iter(nodes.values())); ks = {}; P, N_, U_, m_, r_, A_ = npx.densify(npx.soup(nd, ks), max(.012, float(np.ptp(np.array(nd['v']), axis=0).max()) / 70), 90000); kn = list(ks); ct = P.mean(1); rg = np.random.default_rng(a.seed + 1); sd = [ct[rg.integers(len(ct))]]
+        while len(sd) < fr[0]: d = np.min([((ct - q) ** 2).sum(1) for q in sd], 0); sd.append(ct[rg.choice(len(ct), p=d / d.sum())])
+        z = np.stack([npx.noise3(ct * 22, 1., k, 2) - .5 for k in range(3)], 1) * .10 * min(1, np.ptp(ct, axis=0).max()); l = np.argmin(np.stack([((ct + z - q) ** 2).sum(1) for q in sd], 1), 1); nodes = {}
+        for j, k in enumerate(sorted(set(l.tolist()))):
+            f = l == k; q = np.c_[np.round(P[f].reshape(-1, 3) / 2e-6), np.repeat(np.round(r_[f] * 1e7), 3)].astype(np.int64); _, fi, iv = np.unique(q, axis=0, return_index=True, return_inverse=True); iv = iv.ravel().reshape(-1, 3); ok = (iv[:, 0] != iv[:, 1]) & (iv[:, 1] != iv[:, 2]) & (iv[:, 0] != iv[:, 2]); nodes[f'chunk_{j}'] = dict(o=(0, 0, 0), v=[tuple(x) for x in P[f].reshape(-1, 3)[fi]], f=[tuple(x) for x in iv[ok].tolist()], uv=[[tuple(p) for p in t] for t in U_[f][ok].tolist()], m=[kn[x] for x in m_[f][ok]], c=r_[f][ok].tolist(), sm=[True] * int(ok.sum()), parent=None)
     pts = np.concatenate([np.array(n['v']) for n in nodes.values()]); size = np.ptp(pts, axis=0); dg = float(np.linalg.norm(size))
     if chunks:
         for k, n in nodes.items(): q = np.array(n['v']); c = (q.min(0) + q.max(0)) / 2; c[2] = q[:, 2].min() if a.names else c[2]; n['v'] = [tuple(x) for x in q - c]; n['o'] = tuple(c)

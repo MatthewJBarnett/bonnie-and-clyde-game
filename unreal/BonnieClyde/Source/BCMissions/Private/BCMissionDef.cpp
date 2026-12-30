@@ -1105,6 +1105,121 @@ void FBCMissionDef::MarkQuestItem(FName Key)
 	}
 }
 
+void FBCMissionDef::Understand(const TSet<FName>& Banks)
+{
+	if (Theme != TEXT("bank"))
+	{
+		return;
+	}
+	const auto IsInBank = [&Banks](const FBCPlaceDef& Place)
+	{
+		return Place.RefKind == FBCPlaceDef::ERef::In && Place.Slot == EBCPlaceSlot::Inside && Banks.Contains(Place.Ref);
+	};
+	const auto Point = [](FBCPlaceDef& Place, const TCHAR* Mark, const TCHAR* Role)
+	{
+		Place.Mark = Mark;
+		Place.MarkRole = Role ? FName(Role) : NAME_None;
+		Place.Slot = EBCPlaceSlot::Mark;
+	};
+
+	for (FBCStageDef& Stage : Stages)
+	{
+		const FName Bank = Stage.Type == EBCStageType::Rob && Banks.Contains(Stage.At.Id) ? Stage.At.Id : (IsInBank(Stage.At) ? Stage.At.Ref : NAME_None);
+		if (!Bank.IsNone())
+		{
+			Setup.Holds.AddUnique(Bank);
+		}
+		for (FBCSpawnDef& Spawn : Stage.Spawns)
+		{
+			if (Spawn.Type != EBCSpawnType::Person || !IsInBank(Spawn.At))
+			{
+				continue;
+			}
+			Setup.Holds.AddUnique(Spawn.At.Ref);
+			// Everybody else stands about in the hall, which is where the point leads anyway.
+			if (Spawn.Behavior == TEXT("work"))
+			{
+				Point(Spawn.At, TEXT("work"), TEXT("teller"));
+			}
+			else if (Spawn.Faction == TEXT("guard"))
+			{
+				if (Spawn.Behavior == TEXT("sit"))
+				{
+					Point(Spawn.At, TEXT("seat"), TEXT("customer"));
+				}
+				else if (Spawn.Behavior == TEXT("guard"))
+				{
+					Point(Spawn.At, TEXT("guard"), nullptr);
+				}
+			}
+		}
+	}
+
+	const FBCStageDef* Before = nullptr;
+	for (FBCStageDef& Stage : Stages)
+	{
+		if (Stage.IsControl())
+		{
+			continue;
+		}
+		if (Stage.Type == EBCStageType::Minigame && !Stage.At.IsSet() && Before)
+		{
+			// The lock of the back door they have just reached, or the safe of the bank they are in.
+			if (Stage.Game == TEXT("lockpick") && Before->At.RefKind == FBCPlaceDef::ERef::Back && Setup.Holds.Contains(Before->At.Ref))
+			{
+				Stage.At = Before->At;
+				Stage.At.Door = TEXT("back");
+				Stage.At.Slot = EBCPlaceSlot::Mark;
+			}
+			else if (Stage.Game == TEXT("safecrack") && Setup.Holds.Num() == 1)
+			{
+				Stage.At.Kind = FBCPlaceDef::EKind::Location;
+				Stage.At.Id = Setup.Holds[0];
+				Stage.At.Ref = Setup.Holds[0];
+				Point(Stage.At, TEXT("safe"), nullptr);
+			}
+		}
+		else if (IsInBank(Stage.At) && Stage.At.Out <= -3.f)
+		{
+			// Three metres behind the middle is the clerk's side of the counter; five is where the safe stands.
+			if (Stage.At.Out <= -5.f)
+			{
+				Point(Stage.At, TEXT("safe"), nullptr);
+			}
+			else
+			{
+				Point(Stage.At, TEXT("work"), TEXT("teller"));
+			}
+		}
+		if (Stage.At.Mark == TEXT("safe"))
+		{
+			// The room round it is open in business hours, and at night the lock that counts is the one of the safe.
+			Stage.Doors.FindOrAdd(FName(*(Stage.At.Ref.ToString() + TEXT("/vault"))), TEXT("open"));
+		}
+		if (Stage.Type == EBCStageType::Interact)
+		{
+			if (Stage.CutLine.IsNone() && Stage.At.RefKind == FBCPlaceDef::ERef::Back && Banks.Contains(Stage.At.Ref) && Stage.Prompt.StartsWith(TEXT("Cut the")) && Stage.Prompt.Contains(TEXT("wire")))
+			{
+				Stage.CutLine = Stage.At.Ref;
+			}
+			if (Stage.Across.IsNone() && Stage.bOnFoot && Stage.At.RefKind == FBCPlaceDef::ERef::Way)
+			{
+				// The car they left at this very place is what they pull across.
+				const FBCStageDef* Left = Stages.FindByPredicate([&Stage](const FBCStageDef& Other)
+				{
+					return Other.Type == EBCStageType::Steal && Other.Deliver.RefKind == FBCPlaceDef::ERef::Way && Other.Deliver.Ref == Stage.At.Ref && Other.Deliver.RefTo == Stage.At.RefTo
+						&& FMath::IsNearlyEqual(Other.Deliver.Right, Stage.At.Right, 0.001f);
+				});
+				Stage.Across = Left ? Left->Vehicle : NAME_None;
+			}
+		}
+		if (Stage.At.IsSet())
+		{
+			Before = &Stage;
+		}
+	}
+}
+
 void FBCMissionDef::Check(const TSet<FName>& Locations, const TSet<FName>& Cast, TArray<FString>& OutProblems) const
 {
 	auto Problem = [&](int32 Index, const FString& Text)
@@ -1331,6 +1446,22 @@ void FBCMissionLibrary::Load(TFunctionRef<TArray<TSharedPtr<FJsonValue>>(FName)>
 	};
 	LoadBucket(TEXT("missions"), false, Missions);
 	LoadBucket(TEXT("encounters"), true, Encounters);
+
+	TSet<FName> Banks;
+	for (const TSharedPtr<FJsonValue>& Value : Entries(TEXT("locations")))
+	{
+		const TSharedPtr<FJsonObject> Location = AsObject(Value);
+		FString LocationId;
+		FString Type;
+		if (Location.IsValid() && Location->TryGetStringField(TEXT("id"), LocationId) && Location->TryGetStringField(TEXT("type"), Type) && Type == TEXT("bank"))
+		{
+			Banks.Add(FName(*LocationId));
+		}
+	}
+	for (const TSharedPtr<FBCMissionDef>& Def : Missions)
+	{
+		Def->Understand(Banks);
+	}
 
 	// Things of the story that borrow the name of an everyday item: items.json lists them as mission and key.
 	for (const TSharedPtr<FJsonValue>& Value : Entries(TEXT("items")))

@@ -204,7 +204,6 @@ const alibi={
       > if party 2`}),
   st('hold_up','Persuade Sprague to wait for the police',{key:'sprague',say:`sprague: You are... you're not even big!
     clyde: No, sir. I hear that a lot.`,onDone:{heat:1}}),
-  st('escape','Be somewhere else when they come for him',{heatBelow:1}),
   ending('print','The Dispatch sold thirty thousand copies. Sprague was found tied to a street lamp with one rolled up in his mouth. The insurance company also takes the Dispatch. Jack Rusk has asked for his sandwich back.'),
   label('done')],
  rewards:{money:75,sympathy:6,fame:6,items:{camera_film:1},unlock:{flags:{law_alibi_done:true}}},
@@ -392,11 +391,13 @@ const costs={
       > any: There's a judge here for you.
       > clyde: I brought you a judge.
       > as: smith`}),
-  st('defend','Keep the gin guards off while Strait reads the oath',{key:'strait',seconds:70,music:'shootout',failIf:[{dead:'strait'}],
-   waves:[{delay:2,spawn:[foe('rider_a','Gin rider',open('cotton_gin',40,34),'rifle'),foe('rider_b','Gin rider',open('cotton_gin',46,28),'revolver')]},{delay:32,spawn:[foe('rider_c','Gin rider',open('cotton_gin',-40,30),'shotgun'),foe('rider_d','Gin rider',open('cotton_gin',-44,22),'revolver')]}],
+  st('escort','An oath counts when the whole of it has been said, in front of the people. The people are at the cotton scale, forty yards off, and gin riders are coming in with guns. Walk the judge there while he reads, and keep yourselves round him',{key:'strait',at:open('cotton_gin',26,18),timeLimit:95,checkpoint:true,music:'tension',failIf:[{dead:'strait'}],onFail:{heat:1.5},
+   spawn:[ped('pickers','farmer','Mr. Smith, picker',open('cotton_gin',28,20),'idle',{count:7,spread:6}),cop('rider_a','Gin rider',open('cotton_gin',40,34),'rifle'),cop('rider_b','Gin rider',open('cotton_gin',46,28),'revolver')],
    say:`strait: "I, Ezekiel Strait, do solemnly swear..."
     henry_barrow: Read faster, Judge!
-    strait: Sir, I have waited two years. I intend to enjoy it!`}),
+    strait: Sir, I have waited two years. I intend to enjoy it! "...the duties of the office..."
+    rider_a: Do we shoot him, or let him finish?
+    pickers_0: Take your hat off, son. That's an oath.`}),
   talk('strait',`strait: Homer Tibbs. Have you any money?
    tibbs: Not on me!
    strait: Have you any work?
@@ -411,7 +412,12 @@ const costs={
   st('steal','Take the cotton truck, with twelve men under the tarpaulin',{vehicle:'gin_truck',deliver:'sharecropper_row',music:'chase',spawn:[car('gin_truck','truck_flatbed','cotton_gin',8,{locked:false})],failIf:[{vehicleDestroyed:'gin_truck'}],
    say:`henry_barrow: Mind the ruts. There's a judge back here.
     strait: There is not. There is a vagrant. But he has a certificate now.`}),
-  st('escape','Lose the gin\'s deputies',{heatBelow:1}),
+  talk(null,`Gin deputy: Pull over! In the name of Judge Tibbs!
+   strait: On what docket?
+   Gin deputy: ...It got burned.
+   strait: Then who is paying you for the night?
+   Gin deputy: ...Well, now. Nobody, I guess.
+   strait: Sharecropper Row is a mile on. They are hiring. Good night.`),
   ending('burn','With no docket there were no debts, and with no debts there were no hands. The cotton stood in the field until the pickers named a price. Tibbs still calls himself judge, mostly to the chicken.'),
   label('done')],
  rewards:{money:60,sympathy:7,fame:3,items:{red_beans:1},unlock:{flags:{law_costs_done:true}}},
@@ -422,7 +428,7 @@ const costs={
 // 3. Clyde's fingerprints are about to be filed in Washington. So are the captain's, if somebody is careless with envelopes.
 const prints={
  ...side('prints','Whorls and Loops','Dallas, December 1932',285,giver('Marco Bellini','man_town','dallas_cafe','marco_bellini'),
-  'A man has come from Washington with an ink pad. After tomorrow\'s mail, no name Clyde gives will ever be any good again. Marco Bellini has an idea, and a dirty glass.'),
+  'A man has come from Washington with an ink pad. After tonight\'s mail, no name Clyde gives will ever be any good again. Marco Bellini has an idea, and a dirty glass.'),
  setup:{hour:18,weather:'rain'},
  stages:[
   talk('marco_bellini',`marco_bellini: Three years Captain Teller eats my veal, and pays with a wink. Today he brings a guest. A little man from Washington, with an ink pad and a card with your name on it!
@@ -476,25 +482,23 @@ const prints={
      > st_clair: Mr. Whipple, suppose a card were to go into the wrong envelope. Hypothetically. I like that word of yours.
      > as: friend
    whipple: I could not possibly falsify a federal record! ...I do, however, sneeze.`,{checkpoint:true,music:'speakeasy'}),
-  st('collect','Mr. Whipple needs all ten. The captain is in Moses Tate\'s chair this minute, with a hot towel over his face. Take the gold mug from the shelf beside his ear',{keys:['mug'],timeLimit:75,failGoto:'towel',checkpoint:true,music:'tension',
-   spawn:[thing('mug',inn('dallas_barber',2,-2),'Shaving mug, "R. TELLER" in gold'),who('moses_tate','Moses Tate','man_town',inn('dallas_barber',0,1)),who('roy_teller','Captain Roy Teller','deputy',inn('dallas_barber',1,-1),{behavior:'sit'})],
+  st('collect','Mr. Whipple needs all ten. The captain is in Moses Tate\'s chair this minute, with a hot towel over his face. The gold mug is on the shelf beside his ear, his cigar case is in the coat on the hook, and he has brought his own champagne. Take the captain, one finger at a time',{keys:['mug','case','bottle'],timeLimit:80,failGoto:'towel',checkpoint:true,music:'tension',
+   spawn:[thing('mug',inn('dallas_barber',2,-2),'Shaving mug, "R. TELLER" in gold'),thing('case',inn('dallas_barber',-3,2),'The captain\'s cigar case, both thumbs'),thing('bottle',inn('dallas_barber',3,1),'Champagne bottle. He held it by the neck'),who('moses_tate','Moses Tate','man_town',inn('dallas_barber',0,1)),who('roy_teller','Captain Roy Teller','deputy',inn('dallas_barber',1,-1),{behavior:'sit'})],
    say:`roy_teller: (Under the towel.) Who's that come in?
     moses_tate: Nobody, Captain. That is a draft. Chin up. I would not move, I am at the throat.
     roy_teller: It's a heavy damn draft.
-    moses_tate: The gold mug is on the shelf, if anybody were looking for it. By the handle. I was speaking to the draft, Captain.`}),
+    moses_tate: The gold mug is on the shelf, if anybody were looking for it. By the handle. I was speaking to the draft, Captain.
+    clyde: (Whispers.) I've stolen a lot of things. I never stole a man's fingers before.
+      > any: (Whispers.) There's a lot of things to steal in this world. Nobody ever stole a man's fingers before.
+      > dillinger: (Whispers.) I've lifted wallets, bank drawers, and a sheriff's car. I never lifted a fellow's fingers.`}),
   jump('mugged'),
   label('towel'),
-  st('collect','The towel is coming off. Take the mug and go',{keys:['mug'],heat:1.5,music:'chase',say:`roy_teller: I know that back! Moses! Get this thing off my face!
+  st('collect','The towel is coming off. Take what you came for, and go',{keys:['mug','case','bottle'],heat:1.5,music:'chase',say:`roy_teller: I know that back! Moses! Get this thing off my face!
     moses_tate: One moment, Captain. It has gone cold. Allow me to fetch you another. (He claps a second towel over the first.)`}),
   label('mugged'),
-  st('collect','Six fingers, by Mr. Whipple\'s count. Fetch the rest of the captain from places he has been',{keys:['case','bottle'],checkpoint:true,
-   spawn:[thing('case',inn('dallas_speakeasy',-3,-3,{layer:'back'}),'The captain\'s cigar case, both thumbs'),thing('bottle',back('dallas_hotel',4,5),'Champagne bottle. He held it by the neck')],
-   say:`clyde: I've stolen a lot of things. I never stole a man's fingers before.
-      > any: There's a lot of things to steal in this world. Nobody ever stole a man's fingers before.
-      > dillinger: I've lifted wallets, bank drawers, and a sheriff's car. I never lifted a fellow's fingers.`}),
   st('escort','Walk Mr. Whipple and the glassware to the back of Union Terminal',{key:'whipple',at:back('dallas_station',6,5),failIf:[{dead:'whipple'}],
    spawn:[cop('mail_a','Railway guard',inn('dallas_station',-6,-2)),cop('mail_b','Railway guard',back('dallas_station',-9,6),'shotgun',{behavior:'wander'})]}),
-  talk('whipple',`whipple: Powder, tape, press. There. A lovely tented arch. In the name of Clyde Champion Barrow, height five foot six. One for Washington, and a copy for every station down the line, by the morning post.
+  talk('whipple',`whipple: Powder, tape, press. There. A lovely tented arch. In the name of Clyde Champion Barrow, height five foot six. One for Washington, and a copy for every station down the line. The nine-forty throws them off in a bag as it goes by.
    clyde: That man is six foot one.
      > any
      > nelson: That guy's six foot ONE. I notice things like that.
@@ -502,10 +506,10 @@ const prints={
   st('sneak','Get into the mail room at Union Terminal without being seen',{at:inn('dallas_station',-8,-5,{layer:'back'}),detectors:['mail_a','mail_b'],timeLimit:300,checkpoint:true,music:'tension'}),
   st('interact','Swap the envelopes before the nine-forty leaves',{at:inn('dallas_station',-8,-5,{layer:'back'}),prompt:'Change one card for another',hold:3,say:`clyde: So long, Clyde Barrow. You've put on weight.
     > any`}),
-  cut('The morning post',[
-   shot('hot_springs',[18,5,26],'hot_springs',4,`bonnie: Every constable from here to St. Louis got a card this morning. And the captain is taking the waters. For his nerves.
+  cut('The nine-forty, going by',[
+   shot('hot_springs',[18,5,26],'hot_springs',4,`bonnie: There goes the bag. That's Hot Springs has its card. And the captain drove up here straight from the barber's chair, to take the waters. For his nerves.
      > any
-     > st_clair: Every constable from here to St. Louis got a card this morning. And the captain is taking the waters, for his nerves. I had it from the maid.
+     > st_clair: There goes the mailbag. Hot Springs has its card. And the captain drove up here straight from the barber's chair, to take the waters, for his nerves. I had it from the maid.
     clyde: Who with?
       > any
       > if party 2
@@ -515,7 +519,7 @@ const prints={
       > if party 2`,{to:[-5,0,-3]}),
    shot('hot_springs',[5,2,12],'hot_springs',5,`bonnie: He signed the register as John Smith. Honestly, Clyde. It's an epidemic.
      > any: He signed the register as John Smith. Honestly. It's an epidemic.
-     > bonnie: He signed the register as John Smith. Honestly, {other}. It's an epidemic.`,{fov:34})],{hour:9,weather:'clear',checkpoint:true}),
+     > bonnie: He signed the register as John Smith. Honestly, {other}. It's an epidemic.`,{fov:34})],{weather:'clear',checkpoint:true}),
   st('sneak','A man in a towel is nobody at all. Get into the changing room of the Hot Springs Bathhouse behind the attendant\'s back',{at:inn('hot_springs',4,-3),radius:4,detectors:['attendant'],checkpoint:true,music:'tension',
    spawn:[cop('attendant','Bath attendant',inn('hot_springs',1,2),undefined,{preset:'man_town',faction:'guard',behavior:'wander'}),who('roy_teller','Captain Roy Teller','deputy',inn('hot_springs',-3,-3),{outfit:'towel',behavior:'sit'}),thing('trousers',inn('hot_springs',5,-4),'A captain\'s uniform, folded','uniform'),thing('shield',inn('hot_springs',6,-3),'Badge and papers of Captain R. Teller')]}),
   st('collect','Leave him nothing that says who he is',{keys:['trousers','shield'],say:`clyde: He's got his name sewn in his drawers.
@@ -550,12 +554,11 @@ const prints={
       > any: That's what the telephone said you'd say. Where's your badge? No? Then give me the thumb. ...Whorl, whorl, tented arch. It's him, boys.
     roy_teller: Barrow is five foot six! He has two toes missing!
     farris: Take off his slipper. Well, I'll be. He's had them sewn back on.`}),
-  st('escape','Leave Hot Springs before he stops shouting',{heatBelow:1}),
-  talk('marco_bellini',`marco_bellini: They will keep him three days, in a cell with a man who sings! Sergeant Dunning is running the whole police station. Nobody has been hit. People come in to look.
+  talk('marco_bellini',`marco_bellini: They will keep him three days, in a cell with a man who sings! Sergeant Dunning, he will run the whole police station! Nobody will be hit! People will come in to look!
    bonnie: Then why the face?
      > any
      > ma_barker: Then what's that face for?
-   marco_bellini: Washington wants to know who mixed the cards. The little man. They have him in a room. He says he sneezed. He will lose his position, maybe more. He has a mother.
+   marco_bellini: Washington has telephoned. Who has mixed the cards? They have the little man in a room already. He says he sneezed. He will lose his position, maybe more. He has a mother.
    clyde: How would they know it wasn't him?
      > any
      > nelson: So who's to say it WASN'T him?
@@ -587,7 +590,7 @@ const prints={
   label('done')],
  rewards:{money:90,sympathy:3,fame:5,items:{gold_watch:1},unlock:{flags:{law_prints_done:true}}},
  medals:[medal('sneeze','Bless you: finish without being detected','stealth'),medal('train','The nine-forty: under 17 minutes','time<1020'),medal('clean','No blood on the glassware: nobody killed','noKills')],
- news:{headline:'POLICE CAPTAIN ARRESTED AS CLYDE BARROW',body:'Captain Roy Teller of Dallas spent three days in the Hot Springs jail this week. Constable Farris defends the arrest. "The fingers matched. If he is not Barrow, then I would like to know what he was doing on Barrow\'s card."'},
+ news:{headline:'POLICE CAPTAIN ARRESTED AS CLYDE BARROW',body:'Captain Roy Teller of Dallas is in the Hot Springs jail, and is likely to be there until Friday. Constable Farris defends the arrest. "The fingers matched. If he is not Barrow, then I would like to know what he was doing on Barrow\'s card."'},
  epilogue:'The captain pays for his veal now. He wipes the glass before he goes.'};
 
 // 4. A penny auction, a hired bidder, and a proud man who bids against his own friends.
@@ -862,7 +865,8 @@ const dime={
    orrin_maddox: It's fourteen steps from the curb. I've counted it too. Take off the badge. No, don't hand it to me. Put it in the case. Put a price on it.
    orrin_maddox: You two. I'm going to walk to that telephone, and it's a long way, because I have a bad hip.
      > any: You. I'm going to walk to that telephone, and it's a long way, because I have a bad hip.`,{onDone:{heat:2,places:{joplin_hideout:{guarded:false,boarded:true}}}}),
-  st('escape','Get out of Joplin before the chief\'s hip gets better',{heatBelow:1,music:'chase'}),
+  st('destroy','Pull down the sign, the turnstile and the rope. Edna Dunmore\'s neighbors have been standing across the road for a month, and now they have come over to help',{keys:['ds_sign','ds_rope'],music:'sorrow',spawn:[prop('ds_sign','crate',front('joplin_hideout',-4,6)),prop('ds_rope','fence',front('joplin_hideout',4,7)),ped('nb','woman_town','Neighbor from across the road',road('joplin_hideout',10,6),'idle',{count:5,spread:7})],say:`nb_0: I've looked at that rope out of my kitchen since April.
+    nb_1: Give me that crowbar, honey. You've got a hem.`,onDone:{heat:0}}),
   jump('hat'),
   label('run'),
   st('hold_up','Announce that the museum is closing',{key:'stubbs_night',say:`clyde: Final tour, Deputy. We've added something.
@@ -1004,9 +1008,9 @@ const everybody={
 const picture={
  ...side('picture','The Capture of Bonnie and Clyde','Old Calico, September 1933',556,giver('Tully Banks','worker','west_dallas_scrap','tully_banks'),
   'A film company is making a picture about how the police caught Bonnie and Clyde. The police have not, but Captain Teller is playing himself, and is very good at it.',{beforeDay:640}),
- setup:{hour:9,weather:'clear'},
+ setup:{hour:14,weather:'clear'},
  stages:[
-  talk('tully_banks',`tully_banks: Picture people. Rented a Ford off me to be your car. I shot the holes in it myself, eight dollars extra. It's due on the set by noon, out at Old Calico, and I've got a wedding.
+  talk('tully_banks',`tully_banks: Picture people. Rented a Ford off me to be your car. I shot the holes in it myself, eight dollars extra. It's due on the set by three, out at Old Calico, and I've got a wedding.
    clyde: Whose?
      > any
      > ma_barker: Oh, who's getting married?
@@ -1079,13 +1083,13 @@ const picture={
       > as: double
     roy_teller: Pathetic. Perfect. You have a future, son.
       > any: Pathetic. Perfect. You have a future, {son|dear}.
-      > as: double`,{to:[-4,0,-4]})],{hour:15}),
+      > as: double`,{to:[-4,0,-4]})]),
   st('sneak','Bonnie has seen a second camera behind the livery stable. Go and see what it is pointed at',{at:open('ghost_town',-22,-14,{layer:'back'}),detectors:['extras_0','extras_1','extras_2'],checkpoint:true,music:'tension'}),
   talk('vane',`vane: Ah. You have found her. My other camera. My good camera.
    bonnie: It's pointed at the lunch table. It's pointed at us.
      > any
-   vane: Since nine this morning. Miss Parker, I was in newsreels for ten years. I knew you before you were out of the car. That up there, that is rubbish! Four thousand feet of rubbish! But I have also three hundred feet of the two of you, eating a sandwich.
-     > any: Since nine this morning. My friends, I was in newsreels for ten years. I knew you before you were out of the car. That up there, that is rubbish! Four thousand feet of rubbish! But I have also three hundred feet of you, eating a sandwich.
+   vane: Since you sat down. Miss Parker, I was in newsreels for ten years. I knew you before you were out of the car. That up there, that is rubbish! Four thousand feet of rubbish! But I have also three hundred feet of the two of you, eating a sandwich.
+     > any: Since you sat down. My friends, I was in newsreels for ten years. I knew you before you were out of the car. That up there, that is rubbish! Four thousand feet of rubbish! But I have also three hundred feet of you, eating a sandwich.
    clyde: Every policeman in the country would know how we walk.
      > any
      > dillinger: Every cop in the country would know my walk. I've put years into that walk.
@@ -1093,8 +1097,12 @@ const picture={
    bonnie: Where is it?
      > any
      > nelson: Where is it? Where's the film?
-   vane: In the captain's own car, with the rubbish. He insists on a guard. It is developed this afternoon beneath the Palace, and shown tonight.`),
-  st('interact','The first showing is at eight. Go up the fire escape to the projection box of the Palace',{hour:20,at:back('dallas_theatre',4,3,{layer:'roof'}),prompt:'Open the fire door',hold:2.5,checkpoint:true,
+   vane: In the captain's own car, with the rubbish. He insists on a guard. The reels go to town as fast as I shoot them. They are developed beneath the Palace, and the captain has invited everybody for eight o'clock.`),
+  go(road('dallas_theatre',-24,4),8,'The first showing is at eight, at the Palace. Go and see who goes in',{checkpoint:true}),
+  st('wait','Wait in the peanut stand across the road until eight o\'clock, and count the policemen going in with their wives',{seconds:12,hour:19.9,music:'town',say:`Peanut man: Eleven bags, and not one of them paid. It's the police.
+    bonnie: That's Teller's mother. She's brought opera glasses.
+      > any`}),
+  st('interact','The lights have gone down. Go up the fire escape to the projection box of the Palace',{at:back('dallas_theatre',4,3,{layer:'roof'}),prompt:'Open the fire door',hold:2.5,checkpoint:true,
    spawn:[ped('dooley','worker','Dooley, projectionist',inn('dallas_theatre',0,5,{layer:'roof'}),'work',{essential:true}),cop('usher_a','Policeman in the foyer',front('dallas_theatre',-4,4)),cop('usher_b','Policeman in the foyer',front('dallas_theatre',5,4))],
    say:`clyde: Teller has bought the whole front row.
      > any
@@ -1132,7 +1140,10 @@ const picture={
       > any: Then there'll have been twelve good seconds, and somebody can prove it.
       > if party 2`}),
   label('out'),
-  st('escape','The captain has worked out where the projection box is',{heatBelow:1,heat:2.5,music:'chase'}),
+  st('interact','The captain has worked out where the projection box is, and he is coming up the aisle in the dark. Swing the lamp round and put him in the light. Six hundred people would like his autograph',{at:inn('dallas_theatre',1,5,{layer:'roof'}),prompt:'Turn the projector on the captain',hold:2.5,timeLimit:30,music:'chase',onFail:{heat:2.5,flags:{law_booth_rushed:true}},say:`Woman in the circle: It's HIM! He's come out of the picture!
+    roy_teller: Get out of my way, madam! I am in pursuit!
+    Woman in the circle: He's saying the LINE!`}),
+  go(back('dallas_theatre',4,6),6,'Down the fire escape, while he signs',{onFoot:true}),
   jump('kept','law_reel_kept'),
   ending('burn','The picture played for one night. The Palace asked for it back twice, as a comedy. There is a scorch on the theater roof the shape of a sandwich plate, and nothing else at all.'),
   jump('done'),
@@ -1147,7 +1158,7 @@ const picture={
 // 8. Three friends, three different stories, and one of them reaches the police.
 const stories={
  ...side('stories','Three Stories','West Dallas, late November 1933',634,giver('Emma Parker','woman_town','parker_house','emma_parker'),
-  'Somebody told the sheriff where a mother would be meeting her daughter. Only three people knew. All three are friends.',{missions:['st_24_cumies_birthday']}),
+  'Somebody told the sheriff where a mother would be meeting her daughter. Only three people knew. All three are friends.',{missions:['st_24b_no_dogs']}),
  setup:{hour:17,weather:'cloudy'},
  stages:[
   talk('emma_parker',`emma_parker: There are four holes in my good coat. I was in the car. I was holding the plates.
@@ -1335,7 +1346,6 @@ const stories={
       > clyde: Behind the wall, Mr. Barrow! Behind the WALL! Mind your chest!
     Neighbor: He's in a hurry. He's never in a hurry.
     peck: Left at the wash house! Nobody is to be hit! I cannot AFFORD it!`}),
-  st('escape','Lose the rest of them',{heatBelow:1}),
   pick('Mr. Peck knows every kitchen in West Dallas, and the sheriff believes every word he says.',[
    ['works','Keep him on his rounds. From now on, he tells the sheriff what we tell him.','works',{flags:{law_peck_works:true},sympathy:-2}],
    ['refund','He gives it back. Every dime, every door, tonight.','refund',{flags:{law_peck_gone:true},sympathy:9,opinions:{emma_parker:15,nell_ortega:15,moses_tate:10}}]],{checkpoint:true}),
@@ -1724,7 +1734,6 @@ const line={
   label('cut'),
   st('plant','Set a charge under the kiln house',{item:'dynamite',at:open('cement_works',2,-11,{layer:'cellar'}),fuse:20,say:`whipple: May I take the photostat? And the hot plate?`}),
   st('rescue','Get Mr. Whipple clear',{key:'whipple',at:road('cement_works',-40,6),timeLimit:60,heat:2,onDone:{places:{cement_works:{boarded:true}}}}),
-  st('escape','Lose the plain-clothes men',{heatBelow:1}),
   ending('cut','The telephones of West Dallas went quiet, which nobody liked as much as they had expected. Mr. Whipple took a room over the grocery. On Thursdays he eats at Nell\'s counter, and she tells him about her knee.'),
   jump('done'),
   label('open'),

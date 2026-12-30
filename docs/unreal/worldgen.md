@@ -63,7 +63,7 @@ Little endian: `"BCZ1"`, then int32 width, height, bytes per sample, filter, raw
 
 # The generator, `tools/worldgen`
     python3.13 -m venv .venv && .venv/bin/pip install -r tools/worldgen/requirements.txt
-    .venv/bin/python tools/worldgen/gen.py --shots shots/world      # about 6 minutes, 4 GB of memory; --fast skips the erosion
+    .venv/bin/python tools/worldgen/gen.py --shots shots/world      # about 8 minutes, 3.5 GB of memory; --fast skips the erosion
     .venv/bin/python tools/worldgen/check.py                        # reads the files back as the game does
 
 1. `geo.py`: everything drawn by hand: heights, rivers, lakes, mesas, streets, rail, tunnels, sizes of lots, extra links. Change the map here.

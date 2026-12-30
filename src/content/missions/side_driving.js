@@ -183,11 +183,11 @@ hattie: I was brought up strict. I'll look at the ceiling.`)},
   label('pay'),
   {type:'deliver',item:'yoder_money',at:'boise_bank',objective:"Put $360 in Mr. Crane's hand and take the note",checkpoint:true},
   {type:'dialogue',with:'hattie',lines:[['hattie',"Paid. Well. Thirty years I've played that organ badly, and it never sounded so good."],['bonnie','What do we owe you for the company?',{any:true,blanche:'Thank you for coming with us, Mrs. Yoder. I enjoyed the chicken. I mean that we missed it.'}],['hattie',"Come by the store. You don't pay on Mondays. If anybody asks, I'll say Clem's bad with sums."]],onDone:{flags:{dr_yoders_clear:true}}},
-  {type:'interact',at:at('boise_bank',5,-6),prompt:'Climb on the crate and put the clock right',hold:3,timeLimit:50,checkpoint:true,objective:'Crane is on the telephone to the sheriff, telling him the exact time of the crime. Go round the side and set the bank clock back to where God has it. Seventeen minutes',onFail:{heat:1,flags:{dr_clock_left_fast:true}},
-   say:L(`crane: ...at five minutes to three, Sheriff! By my own clock!
-bonnie: What's it say now, Mr. Crane?
+  {type:'interact',at:at('boise_bank',5,-6),prompt:'Climb on the crate and move the hands',hold:3,timeLimit:50,checkpoint:true,objective:'Mr. Crane has two clocks. The big one over the street door is still seventeen minutes fast, and he is reading it out to the sheriff on the telephone. Get up there, and give the town its seventeen minutes back',onFail:{heat:1,flags:{dr_clock_left_fast:true}},
+   say:L(`crane: ...at a quarter past three exactly, Sheriff! By the clock over my own door!
+bonnie: What does it say now, Mr. Crane?
 > any
-crane: It says... it says twenty-two minutes to. That's not... What have you done with my AFTERNOON?`)}],
+crane: It says... two minutes to. ...Disregard that, Sheriff. It has not happened yet.`)}],
  rewards:{money:25,fame:3,items:{pie:1,canned_beans:3},opinions:{hattie_yoder:20,clem_yoder:15,silas_crane:-25},places:{boise_store:{priceFactor:.7}},unlock:{flags:{dr_clock_done:true}}},
  medals:[{id:'time',text:'Paid in full in under 12 minutes',test:'time<720'},{id:'clean',text:'No interest charged in blood',test:'noKills'},{id:'whole',text:'Hattie never spilled her hat',test:'vehicleHealth>70'}],
  news:{headline:'BANK CLOCK FOUND TO BE SEVENTEEN MINUTES FAST',body:'Mr. S. Crane, of the Cimarron State Bank, blames the vibration of passing trucks. The clock has since been corrected. The town has taken to asking it the time anyway, loudly, through the door.'},

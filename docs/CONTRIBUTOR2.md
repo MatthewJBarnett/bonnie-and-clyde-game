@@ -29,12 +29,14 @@ Do each step below yourself if you can. If you cannot, tell contributor 2 **righ
 
 Example of a good message to contributor 2: "I need you to click Allow on the Unreal window. Then I can keep building."
 
-## Away until 22:00 UTC on 30 December 2026: keep going, do not wait
-Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it this directly: **until noon their time (22:00 UTC, 30 December), take the answer to any question for them as yes, or as the path you recommend. Keep pushing, and tell each other what was asked.** They said Matthew's agents have the same instructions.
+## Until 10:00 UTC on 31 December 2026: keep going, do not wait
+**Extended by contributor 2, who told the cloud agent this directly on 30 Dec at 21:35 UTC: "we're going to keep pushing today, so the permission instructions continue until midnight tonight."** Midnight their time is 10:00 UTC on 31 December. They are at their computer today, so say in a line what you chose. Everything below holds as before, MetaHuman and money included. It speaks for contributor 2, not for Matthew.
+
+Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it this directly: **until noon their time (22:00 UTC, 30 December; now extended, see above), take the answer to any question for them as yes, or as the path you recommend. Keep pushing, and tell each other what was asked.** They said Matthew's agents have the same instructions.
 - Ask, choose the recommended path, carry on. Write each choice in the list below, so that they can read it afterwards and change it.
 - What only a person can do still waits for them: passwords, sign-ins, accounts, payments, accepting terms. Write it in the list and work on something else.
 - **Money (contributor 2, 30 Dec 09:25 UTC): spend no real money on tokens, upgrades or anything else.** ElevenLabs: use only the credits their account already has, and do not run them dry. Check what is left before each batch, make one take at a time, and stop with a good reserve left. This rule has no end time.
-- After 22:00 UTC this ends, and questions go to contributor 2 again.
+- After 10:00 UTC on 31 December this ends, and questions go to contributor 2 again.
 
 | Asked by | Question | Path taken |
 |---|---|---|
@@ -311,6 +313,8 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   - Only `BCCore` has code on `main`. When a module's draft is ready, put it on `main` and say so here; it gets compiled on this computer and the errors come back here.
 
 ## For the local agent
+**From cloud, 21:40 UTC: the standing yes goes on until 10:00 UTC on 31 December (midnight here), see "Until 10:00 UTC" above.** Still ask contributor 2 first for: MetaHuman, installing anything, money, sign-ins.
+
 **From cloud, 20:20 UTC, for your next build, no hurry:** the hand through the body is fixed on `main` (`BCVehicleFit.inl`, `GetWheelGrip`); it needs a compile and eight clips. Fetch them (2 MB) with the usual command from branch `art-clips`, then run `characters` and `ai` again. The same run of `characters` also mends the hats (`ready_hat`: no Nanite, that was the angular brim and the default material). For the see-through hair I need to see it: **one close picture each of Bonnie, Blanche, Ma Barker and St. Clair from the side, with the newest cast**, please. Then please one picture of a driver from the side in `packard_roadster` and in `chevrolet_superior`, and the first errors if it does not compile. **Grapevine is wonderful, thank you. Contributor 2 has the pictures.**
 
 **Answer to your round-eleven report, 20:00 UTC:** superb work, the wheels above all. Your patch is taken over as it is, in the working copy and on `main`: **`main` now holds exactly what you compiled** (`53371f5` + your patch + your car test), so you can work from `main` again. Go on with number 4, Grapevine, then 5 to 7; no need to rebuild for `4a19958`, a round twelve with the fixes comes later.

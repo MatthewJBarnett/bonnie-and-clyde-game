@@ -5,6 +5,7 @@ The engine's mesh reduction removes thin hairs first, so people went bald a few 
   hairlevel1    a third of the strands, each 1.7 times as wide, half as many joints; under it a cap in the colour of the hair
   hairlevel2    a tenth of the strands, three times as wide, with the same cap
   facehair      brows and lashes, taken out of the head, so that the head itself can be reduced
+Townspeople are one mesh with levels made by the artist, so none of that is done to them. joined(source, target) only saves them material slots.
 prepare(source, target, face) writes a new file and returns what it did and what went wrong; the source is not touched.
 The hair is any mesh whose name begins with hair: `hair` from assets-src/characters, `hair_<id>` from assets-src/cast. Raise VERSION when the result changes: everybody is imported again then."""
 import json
@@ -339,6 +340,119 @@ def single(source, name, target):
                 del owner[key]
     glb.write(target)
     return True
+
+
+# ---------------------------------------------------------------- townspeople: one mesh, few slots
+
+PLAIN = 'teeth_plain'  # the word teeth keeps the material that comes with the file, see characters.kind_of
+
+
+def plain_names(glb):
+    """Materials of one colour that need no slot of their own: lashes, brows, teeth, gums, a pencil. Metal shines and lenses are clear, so they stay."""
+    found = []
+    for material in glb.json.get('materials', []):
+        look = material.get('pbrMetallicRoughness', {})
+        if 'baseColorTexture' not in look and look.get('metallicFactor', 1) < 0.5 and material.get('alphaMode', 'OPAQUE') == 'OPAQUE':
+            found.append(material['name'].lower())
+    return sorted(found)
+
+
+def swatches(colours):
+    """A PNG with one square for each colour (linear), side by side. Large squares, so that the smaller sizes of the picture do not mix them."""
+    side = 32
+    code = [bytes(int(round(255 * (v * 12.92 if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055))) for v in (min(max(c, 0.0), 1.0) for c in colour[:3])) for colour in colours]
+    line = b'\0' + b''.join(colour * side for colour in code)
+
+    def chunk(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+    head = struct.pack('>IIBBBBB', side * len(code), side, 8, 2, 0, 0, 0)
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', head) + chunk(b'IDAT', zlib.compress(line * side)) + chunk(b'IEND', b'')
+
+
+def welded(glb, parts, names, material):
+    """Several parts of one mesh as one, each pointing at its own square of the picture. None when they do not fit together."""
+    columns = [dict() for _ in range(1 + len(parts[0].get('targets', [])))]
+    faces, made = array('I'), 0
+    for part in parts:
+        sets = [part['attributes']] + part.get('targets', [])
+        if len(sets) != len(columns):
+            return None
+        count = glb.json['accessors'][part['attributes']['POSITION']]['count']
+        for column, chosen in zip(columns, sets):
+            if made and set(chosen) != set(column):
+                return None
+            for name, index in chosen.items():
+                values, width = glb.read(index)
+                if name == 'TEXCOORD_0':
+                    middle = (names.index(glb.material(part)) + 0.5) / len(names)
+                    values = array('f', [middle, 0.5] * count)
+                kept = column.setdefault(name, (array(values.typecode), width, glb.json['accessors'][index].get('normalized', False)))
+                if kept[0].typecode != values.typecode or kept[1] != width:
+                    return None
+                kept[0].extend(values)
+        faces.extend(array('I', (corner + made for corner in glb.read(part['indices'])[0])) if 'indices' in part else array('I', range(made, made + count)))
+        made += count
+    kinds = {1: 'SCALAR', 2: 'VEC2', 3: 'VEC3', 4: 'VEC4'}
+    stored = [{name: glb.add(values, kinds[width], flag, bounds=name == 'POSITION') for name, (values, width, flag) in column.items()} for column in columns]
+    whole = {'attributes': stored[0], 'indices': glb.add(faces, 'SCALAR', indices=True), 'material': material, 'mode': 4}
+    if len(stored) > 1:
+        whole['targets'] = stored[1:]
+    return whole
+
+
+def joined(source, target, names=None, pictures=True):
+    """All parts of one colour become one part with one small picture, and the clear film over the eyes goes: it is a hundredth of the look and a
+    see-through part in every person of the crowd. The meshes stay apart in the file; the importer joins them, because only the head has expressions.
+    names: plain_names of the full person, for the lighter levels, so that they point at the same squares.
+    pictures=False leaves out all pictures but the small one: for people whose materials are there already. Returns how many slots are left."""
+    glb = Glb(source)
+    table = glb.json
+    materials = table['materials']
+    full = names is None
+    names = plain_names(glb) if full else names
+    index = None
+    if names:
+        plain = {'name': PLAIN, 'pbrMetallicRoughness': {'baseColorFactor': [1.0, 1.0, 1.0, 1.0], 'metallicFactor': 0.0, 'roughnessFactor': 0.45}}
+        colour = {material['name'].lower(): material.get('pbrMetallicRoughness', {}).get('baseColorFactor', [1, 1, 1, 1]) for material in materials}
+        materials.append(plain)
+        index = len(materials) - 1
+    for mesh in table['meshes']:
+        parts = [part for part in mesh['primitives'] if not glb.material(part).startswith('eye_wet')]
+        flat = [part for part in parts if glb.material(part) in names]
+        whole = welded(glb, flat, names, index) if flat else None
+        if whole:
+            parts = [part for part in parts if part not in flat] + [whole]
+        if parts:
+            mesh['primitives'] = parts
+    if not pictures:
+        table['images'], table['textures'] = [], []
+        for number, material in enumerate(materials):
+            if 'baseColorTexture' in material.get('pbrMetallicRoughness', {}):
+                material['pbrMetallicRoughness']['baseColorFactor'] = [0.5, 0.5, 0.01 * number, 1.0]  # no two alike, or the importer may take them for one
+            for owner in (material, material.get('pbrMetallicRoughness', {})):
+                for key in [key for key in owner if key.endswith('Texture')]:
+                    del owner[key]
+    if full and names:
+        raw = swatches([colour[name] for name in names])
+        while len(glb.bin) % 4:
+            glb.bin.append(0)
+        table['bufferViews'].append({'buffer': 0, 'byteOffset': len(glb.bin), 'byteLength': len(raw)})
+        glb.bin += raw
+        table.setdefault('images', []).append({'name': PLAIN + '_base', 'mimeType': 'image/png', 'bufferView': len(table['bufferViews']) - 1})
+        table.setdefault('textures', []).append({'source': len(table['images']) - 1})
+        plain['pbrMetallicRoughness']['baseColorTexture'] = {'index': len(table['textures']) - 1}
+    for key in ('images', 'textures'):
+        if key in table and not table[key]:
+            del table[key]
+    # Materials that nothing uses any more would become assets.
+    used = sorted({part['material'] for mesh in table['meshes'] for part in mesh['primitives'] if 'material' in part})
+    table['materials'] = [materials[k] for k in used]
+    for mesh in table['meshes']:
+        for part in mesh['primitives']:
+            if 'material' in part:
+                part['material'] = used.index(part['material'])
+    glb.write(target)
+    return len(used)
 
 
 # ---------------------------------------------------------------- the file

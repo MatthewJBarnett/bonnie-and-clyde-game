@@ -1,0 +1,61 @@
+import {money,clamp} from './wallet.js';
+import {icon} from './icons.js';
+// The shop counter: a mail-order catalogue page. Also the robbery strip, the work bar and small notes used when no HUD is running.
+const CSS=`
+.ec{position:absolute;inset:0;display:none;place-items:center;font-family:Georgia,'Times New Roman',serif;color:#2b2016;background:radial-gradient(ellipse at 50% 45%,#0b090766,#0b0907d9);z-index:30}
+.ec.on{display:grid;pointer-events:auto!important}.ec *{box-sizing:border-box}
+.ec-p{width:min(940px,95vw);height:min(600px,92vh);display:grid;grid-template-rows:auto auto 1fr auto;background:#e8dcc0;background-image:radial-gradient(#b99e6a22 1px,transparent 1.4px),linear-gradient(105deg,#d9c8a200,#c9b38555 96%);background-size:5px 5px,100% 100%;box-shadow:0 24px 70px #000b,inset 0 0 70px #7a5a2a4d;border:1px solid #7a6238;outline:3px double #6b522d;outline-offset:-10px;padding:20px 26px 16px;animation:ecin .18s ease-out}
+@keyframes ecin{from{transform:translateY(14px);opacity:0}}
+.ec-h{display:grid;grid-template-columns:1fr auto;align-items:end;border-bottom:3px double #4b3a22;padding-bottom:9px}
+.ec-h h2{margin:0;font-size:29px;line-height:1.05;font-weight:700;letter-spacing:.01em}.ec-h p{margin:5px 0 0;font-size:14px;font-style:italic;color:#5e492c}
+.ec-m{text-align:right;font-size:27px;font-weight:700;font-variant-numeric:tabular-nums}.ec-m small{display:block;font-size:12px;font-weight:400;font-style:italic;color:#5e492c}
+.ec-t{display:flex;gap:2px;flex-wrap:wrap;margin:9px 0 7px}.ec-t b{font-weight:400;font-size:15px;padding:4px 13px;cursor:pointer;border-bottom:3px solid transparent}.ec-t b.on{font-weight:700;border-color:#8d2f1f}.ec-t b:hover{color:#8d2f1f}
+.ec-b{display:grid;grid-template-columns:1.45fr 1fr;gap:20px;min-height:0}
+.ec-l{overflow:auto;scrollbar-width:thin;scrollbar-color:#8b7042 transparent;border-right:1px solid #9a8152;padding-right:8px}
+.ec-r{display:grid;grid-template-columns:42px 1fr auto;gap:11px;align-items:center;padding:5px 9px;cursor:pointer;border-bottom:1px dotted #a08a5c;min-height:47px}
+.ec-r canvas{width:38px;height:38px}.ec-r span{font-size:16.5px}.ec-r i{display:block;font-size:12.5px;color:#6a5434}.ec-r em{font-style:normal;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ec-r.on{background:#3a2a19;color:#f1e5c8}.ec-r.on i{color:#cbb78c}.ec-r.off{opacity:.5}
+.ec-d{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 6px 0;min-height:0;overflow:auto}
+.ec-d canvas{width:150px;height:150px}.ec-d h3{margin:7px 0 5px;font-size:21px}.ec-d p{margin:0 0 9px;font-size:15px;line-height:1.42;max-width:30ch}.ec-d .n{font-size:13.5px;font-style:italic;color:#6a5434}
+.ec-go{margin-top:auto;font:700 17px Georgia,serif;color:#f4e9ce;background:#7e2a1b;border:0;padding:10px 24px;cursor:pointer;box-shadow:0 2px 0 #4a160d}.ec-go:hover{background:#94331f}.ec-go:disabled{background:#8b7b5c;box-shadow:none;cursor:default}
+.ec-f{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #6b522d;padding-top:8px;margin-top:9px;font-size:13.5px;color:#5e492c}.ec-f u{cursor:pointer;text-underline-offset:3px}
+.ec-g{height:7px;background:#b9a57a;margin-top:8px;position:relative}.ec-g i{position:absolute;inset:0 auto 0 0;background:#8d2f1f}.ec-gl{font-size:12.5px;color:#5e492c;margin-top:3px}
+.ec-s{position:absolute;right:22px;top:19%;width:232px;display:none;padding:11px 15px 12px;color:#efe3c5;font:15px Georgia,serif;background:linear-gradient(95deg,#14100bcc,#14100bf0);border-left:3px solid #b8862f;text-shadow:0 1px 2px #000}
+.ec-s b{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.15}.ec-s small{display:block;color:#c9b88f;font-size:13px}.ec-s .m{height:6px;background:#ffffff24;margin:7px 0 3px}.ec-s .m i{display:block;height:6px;background:#c9983f}.ec-s .a{margin-top:7px;color:#ffb199;font-weight:700}
+.ec-w{position:absolute;left:50%;bottom:25%;width:270px;margin-left:-135px;display:none;text-align:center;color:#f1e4c6;font:16px Georgia,serif;text-shadow:0 1px 3px #000}.ec-w div{height:7px;background:#00000090;margin-top:6px;border:1px solid #8b6b3a}.ec-w i{display:block;height:5px;background:#d2a24c}
+.ec-n{position:absolute;left:24px;top:22px;display:grid;gap:6px;max-width:360px}.ec-n div{background:#17120ce6;color:#f1e4c6;font:16px Georgia,serif;padding:9px 14px;border-left:3px solid #b8862f;transition:opacity .5s}
+.ec-q{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);color:#f6ecd2;font:19px Georgia,serif;text-shadow:0 1px 4px #000,0 0 2px #000;text-align:center;max-width:70%}
+.ec-e{position:absolute;left:50%;top:16%;transform:translateX(-50%) rotate(-1.1deg);width:min(430px,86vw);display:none;background:#e6d9b9;color:#2a1f14;padding:18px 26px 16px;font-family:Georgia,serif;box-shadow:0 14px 44px #000a,inset 0 0 40px #8a6a3440;transition:opacity .6s}
+.ec-e h3{margin:0 0 2px;font-size:25px;border-bottom:3px double #4b3a22;padding-bottom:7px}.ec-e div{display:flex;justify-content:space-between;gap:14px;font-size:16px;padding:4px 0;border-bottom:1px dotted #9a8152}.ec-e div:last-child{border:0;font-weight:700;font-size:23px;padding-top:9px}`;
+export function createUI(E){
+ const {ctx}=E,el=(t,c,p)=>{const e=document.createElement(t);if(c)e.className=c;p?.append(e);return e};const st=el('style');st.textContent=CSS;document.head.append(st);
+ const root=el('div','ec interactive',ctx.ui),strip=el('div','ec-s',ctx.ui),bar=el('div','ec-w',ctx.ui),notes=el('div','ec-n',ctx.ui),sub=el('div','ec-q',ctx.ui),env=el('div','ec-e',ctx.ui);
+ let def=null,tab=0,row=0,closing=0,stick=0,lastStrip='',lastBar='',subT=0,envT=0,opened=0,wasLocked=false;const mem={};
+ const rows=()=>def?.tabs?.[tab]?.rows||[];
+ function open(d){if(!d)return;const fresh=!def;def=d;tab=clamp(d.tab??(fresh?0:tab),0,d.tabs.length-1);row=clamp(d.row??(fresh?0:row),0,Math.max(0,rows().length-1));if(fresh){opened=ctx.elapsed;wasLocked=ctx.input.locked;ctx.input.unlock?.();ctx.input.context='ui';ctx.bus.emit('ui:open',{id:'economy'});E.sfx('paper')}closing=0;root.classList.add('on');draw()}
+ function close(silent){if(!def)return;const d=def;def=null;root.classList.remove('on');closing=2;ctx.bus.emit('ui:close',{id:'economy'});if(!silent)d.onClose?.();else d.onAbort?.()}
+ const txt=(n,t)=>{n.textContent=t??'';return n};
+ function draw(){const d=def;root.textContent='';const p=el('div','ec-p',root),h=el('div','ec-h',p),a=el('div','',h);txt(el('h2','',a),d.title);txt(el('p','',a),d.keeper?`“${d.keeper}”`:d.sub);if(d.meter){const g=el('div','ec-g',a);el('i','',g).style.width=Math.round(d.meter[1]*100)+'%';txt(el('div','ec-gl',a),d.meter[0])}
+  const m=el('div','ec-m',h);m.append(money(ctx.state.money));txt(el('small','',m),d.purse||'in hand');const t=el('div','ec-t',p);d.tabs.forEach((q,i)=>{const b=txt(el('b',i===tab?'on':'',t),q.name);b.onclick=()=>{tab=i;row=0;draw()}});
+  const b=el('div','ec-b',p),l=el('div','ec-l',b),D=el('div','ec-d',b);const R=rows();if(!R.length)txt(el('p','',l),d.tabs[tab].empty||'Nothing here today.').style.padding='12px';
+  R.forEach((r,i)=>{const e=el('div','ec-r'+(i===row?' on':'')+(r.disabled?' off':''),l);e.append(icon(r.icon||r.id,42,i===row));const s=txt(el('span','',e),r.name);if(r.sub)txt(el('i','',s),r.sub);txt(el('em','',e),r.tag??(r.price!=null?money(r.price):''));e.onclick=()=>{if(row===i)go();else{row=i;draw()}};e.ondblclick=null;if(i===row)requestAnimationFrame(()=>e.scrollIntoView?.({block:'nearest'}))});
+  const r=R[row];if(r){D.append(icon(r.icon||r.id,150,false,true));txt(el('h3','',D),r.name);txt(el('p','',D),r.desc);if(r.note)txt(el('p','n',D),r.note);const g=txt(el('button','ec-go',D),r.disabled?(r.why||r.verb||'Not now'):`${r.verb||'Buy'}${r.price?'  '+money(r.price):''}`);g.disabled=!!r.disabled;g.onclick=go}
+  const f=el('div','ec-f',p);txt(el('span','',f),d.foot||'');const c=txt(el('u','',f),(d.closeLabel||'Leave')+' (Esc)');c.onclick=()=>close()}
+ function go(){const r=rows()[row];if(!r||r.disabled||!r.action)return E.sfx('ui_deny');let q;try{q=r.action()}catch(e){ctx.reportError('economy:ui',e);return}const f=q=>{if(!def&&q!=='close'&&!(q&&q.tabs))return;if(q==='close')close(true);else if(q&&q.tabs)open(q);else if(def?.again)open(def.again());else if(def)draw()};q?.then?q.then(f):f(q)}
+ function keys(){const I=ctx.input,P=a=>I.wasPressed(a,true),v=I.virtual;if(ctx.elapsed===opened)return;const R=rows();let dy=0,dx=0;if(P('forward'))dy--;if(P('back')||P('nextWeapon'))dy++;if(P('prevWeapon'))dy--;if(P('left'))dx--;if(P('right'))dx++;
+  if(Math.abs(v.moveY)>.5||Math.abs(v.moveX)>.5){if(stick<=0){stick=.22;if(Math.abs(v.moveY)>.5)dy-=Math.sign(v.moveY);else dx+=Math.sign(v.moveX)}}else stick=0;
+  if(dy&&R.length){row=(row+dy+R.length)%R.length;E.sfx('ui_hover');draw()}if(dx){tab=(tab+dx+def.tabs.length)%def.tabs.length;row=0;E.sfx('ui_hover');draw()}
+  if(P('interact')||P('skip')||P('jump'))go();else if(P('pause')||P('enter')||P('crouch'))close()}
+ const mm=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+ return{open,close,get isOpen(){return!!def},get def(){return def},redraw(){if(def)def.again?open(def.again()):draw()},go,select(t,r){tab=t;row=r;draw()},
+  note(t){const d=txt(el('div','',notes),t);setTimeout(()=>d.style.opacity=0,3600);setTimeout(()=>d.remove(),4200);while(notes.children.length>5)notes.firstChild.remove()},
+  subtitle(who,t){sub.textContent=`${who}: ${t}`;subT=3},
+  bar(label,k){const s=label?label+Math.round(k*60):'';if(s===lastBar)return;lastBar=s;bar.style.display=label?'block':'none';if(label)bar.innerHTML=`${label}<div><i style="width:${Math.round(clamp(k,0,1)*100)}%"></i></div>`},
+  strip(r,T,cap,bag){if(!r){if(lastStrip){lastStrip='';strip.style.display='none'}return}const n=Object.values(T.items).reduce((a,b)=>a+b,0)+T.guns.length,eta=r.known&&r.eta!=null?Math.ceil(r.eta):null;const s=[Math.round(T.cash),n,Math.round(r.fear/4),r.alarm,eta,r.till.left,r.safe.state,r.safe.left,r.phase,Math.round((bag?.weight||0)),r.noise>.05?Math.round(r.noise*12):0,r.mode].join();if(s===lastStrip)return;lastStrip=s;strip.style.display='block';
+   const burg=r.mode==='burglary',k=burg?clamp(r.noise,0,1):r.fear/100;strip.textContent='';txt(el('small','',strip),r.name);txt(el('b','',strip),money(T.cash));txt(el('small','',strip),`${n?n+(n>1?' items, ':' item, '):''}sack ${Math.round(clamp((bag?.weight||0)/cap,0,1)*100)}% full`);
+   const m=el('div','m',strip),i=el('i','',m);i.style.width=Math.round(k*100)+'%';i.style.background=burg?(k>.6?'#d2553a':'#c9983f'):(k<.35?'#d2553a':'#c9983f');txt(el('small','',strip),burg?'Noise':k<.35?'They are getting brave':k<.7?'The room is holding':'The room is yours');
+   const l=[];if(r.till.left)l.push(`${r.till.left} ${r.till.left>1?'drawers':'drawer'} in the till`);if(r.safe.state==='locked')l.push('safe locked');else if(r.safe.state==='open')l.push(`safe open, ${r.safe.left} ${r.safe.left>1?'loads':'load'} left`);if(l.length&&r.phase==='holdup')txt(el('small','',strip),l.join(', ')).style.marginTop='6px';
+   if(r.known&&r.alarm)txt(el('div','a',strip),eta!=null&&eta>0?`${r.alarm==='mob'?'Their men':'The law'} in ${mm(eta)}`:r.alarm==='mob'?'Their men are here':'The law is here');if(r.phase==='getaway')txt(el('div','a',strip),'Get clear with the money').style.color='#f1d08a'},
+  summary(s){env.textContent='';env.style.opacity=1;env.style.display='block';envT=7.5;txt(el('h3','',env),s.name);const L=(a,b)=>{const d=el('div','',env);txt(el('span','',d),a);txt(el('span','',d),b)};L('Cash taken',money(s.cash));if(s.cut)L('The gang\'s share','-'+money(s.cut).replace('-',''));for(const k in s.items)L(E.items[k]?.name||k,'x'+s.items[k]);if(s.guns.length)L('Guns',String(s.guns.length));L('Time inside',mm(s.time));L('Shots fired',String(s.shots));if(s.kills)L('Killed',String(s.kills));if(s.burned)L('Mortgages','burned');L('Alarm',s.alarm?'raised':'never raised');L('Your take',money(s.net))},
+  update(rdt){stick-=rdt;if(def){if(ctx.input.context==='cutscene'){close(true);return}ctx.input.context='ui';keys()}else if(closing>0&&--closing===0&&ctx.input.context==='ui'){ctx.input.context='game';if(wasLocked)ctx.input.lock?.()}
+   if(subT>0&&(subT-=rdt)<=0)sub.textContent='';if(envT>0){envT-=rdt;if(envT<.6)env.style.opacity=0;if(envT<=0)env.style.display='none'}}}}

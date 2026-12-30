@@ -2,6 +2,7 @@
 
 #include "BCCollision.h"
 #include "BCDataSubsystem.h"
+#include "BCTestMap.h"
 #include "BCLawCourts.h"
 #include "BCLawDirector.h"
 #include "BCLawProps.h"
@@ -56,7 +57,7 @@ void FBCLawWitnesses::StartUp(UBCDataSubsystem& Data)
 	}
 	for (const TPair<FName, FBCLocation>& Pair : Data.GetLocations())
 	{
-		if (Pair.Value.Radius <= 0.f && BCLawPhones::HasPhone(Pair.Value.Type))
+		if (Pair.Value.Radius <= 0.f && BCLawPhones::HasPhone(Pair.Value.Type) && BCTestMap::IsPlaceHere(Law.GetWorld(), Pair.Key))
 		{
 			FBCLawPhone& Phone = Phones.AddDefaulted_GetRef();
 			Phone.Id = Pair.Key;

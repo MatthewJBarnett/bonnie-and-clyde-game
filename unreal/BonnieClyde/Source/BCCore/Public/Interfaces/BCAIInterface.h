@@ -183,6 +183,8 @@ public:
 	virtual void SetEngineOn(bool bOn) = 0;
 	/** A person of ours took or left a seat. Pawn is null when the seat becomes free. */
 	virtual void SetSeatOccupant(int32 Seat, APawn* Pawn) = 0;
+	/** The body in the space of the actor: how long and wide it stands in the road. */
+	virtual FBox GetFootprint() const { return FBox(FVector(-200.0, -82.0, 0.0), FVector(200.0, 82.0, 170.0)); }
 };
 
 UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))

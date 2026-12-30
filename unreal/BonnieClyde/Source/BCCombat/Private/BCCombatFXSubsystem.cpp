@@ -479,7 +479,7 @@ void UBCCombatFXSubsystem::Muzzle(const FVector& Location, const FVector& Direct
 	// For people whom flicker can hurt.
 	const float Bright = FMath::Clamp((UI ? UI->GetSetting(TEXT("access.flash"), 100.f) : 100.f) * 0.01f, 0.f, 1.f);
 	const bool bShot = Weapon.Ammo == EBCAmmo::Shell12;
-	const bool bRifle = Weapon.Ammo == EBCAmmo::Cal3006;
+	const bool bRifle = Weapon.IsRifleRound();
 	const float Power = bRifle ? 1.5f : bShot ? 1.4f : 0.8f;
 
 	FBCParticle Star;
@@ -687,7 +687,7 @@ void UBCCombatFXSubsystem::Bullet(const FVector& MuzzleLocation, const FBCBullet
 	{
 		FBCParticle Streak;
 		const float Speed = Weapon.MuzzleSpeed * 100.f;
-		Streak.Length = FMath::Min(Length * 0.5f, Weapon.Ammo == EBCAmmo::Cal3006 ? 520.f : 240.f);
+		Streak.Length = FMath::Min(Length * 0.5f, Weapon.IsRifleRound() ? 520.f : 240.f);
 		Streak.Location = MuzzleLocation + Direction * (Streak.Length * 0.6f + 60.f);
 		Streak.Velocity = Direction * Speed;
 		Streak.Life = FMath::Max(0.012f, (Length - Streak.Length) / Speed);
@@ -697,7 +697,7 @@ void UBCCombatFXSubsystem::Bullet(const FVector& MuzzleLocation, const FBCBullet
 		Streak.Color = FLinearColor(1.f, 0.74f, 0.42f);
 		Add(EBCParticle::Tracer, Streak);
 	}
-	const float Strength = Weapon.Pellets > 1 ? 0.55f : Weapon.Ammo == EBCAmmo::Cal3006 ? 1.4f : 1.f;
+	const float Strength = Weapon.Pellets > 1 ? 0.55f : Weapon.IsRifleRound() ? 1.4f : 1.f;
 	for (const FBCBulletHit& Hit : Path.Hits)
 	{
 		if (Hit.Surface == EBCSurface::Flesh)

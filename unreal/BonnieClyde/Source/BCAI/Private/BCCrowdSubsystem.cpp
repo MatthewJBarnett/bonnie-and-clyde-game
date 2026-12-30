@@ -155,7 +155,8 @@ void UBCCrowdSubsystem::Tick(float DeltaTime)
 		PromoteTimer -= DeltaTime;
 		if (PromoteTimer <= 0.f)
 		{
-			PromoteTimer = 0.25f;
+			// One person at a time and three times as often: each is a character with a controller and all their clothes.
+			PromoteTimer = 0.08f;
 			UpdatePromotions();
 		}
 	}
@@ -1026,7 +1027,7 @@ void UBCCrowdSubsystem::UpdatePromotions()
 	People->GetPlayers(Players);
 	int32 Total = People->CountFromCrowd();
 	// With six players the total is less than six full shares: everybody gets the same, not the first ones everything.
-	const int32 Share = FMath::Min(Settings.PromotedPerPlayer, Settings.PromotedTotal / FMath::Max(1, Players.Num()));
+	const int32 Share = FMath::CeilToInt32(FMath::Min(Settings.PromotedPerPlayer, Settings.PromotedTotal / FMath::Max(1, Players.Num())) * UBCAISettings::GetShare());
 	for (const FBCAIPlayer& Player : Players)
 	{
 		// Look ahead of a moving player.
@@ -1035,11 +1036,11 @@ void UBCCrowdSubsystem::UpdatePromotions()
 		int32 Mine = People->CountFromCrowdNear(Player.Position, Settings.DemoteRadius);
 		TArray<int32> Near;
 		FindNear(Focus, Radius, Near);
-		// At most three each time: spawning is the dear part.
+		// At most one each time: spawning is the dear part.
 		int32 Spawned = 0;
 		for (const int32 Person : Near)
 		{
-			if (Mine >= Share || Total >= Settings.PromotedTotal || Spawned >= 3 || !People->HasRoom())
+			if (Mine >= Share || Total >= Settings.PromotedTotal || Spawned >= 1 || !People->HasRoom())
 			{
 				break;
 			}
@@ -1100,7 +1101,7 @@ void UBCCrowdSubsystem::RemoveInstance(int32 Person)
 	Instance.Batch = INDEX_NONE;
 }
 
-int32 UBCCrowdSubsystem::FindBatch(const FBCResident& Resident)
+int32 UBCCrowdSubsystem::FindBatch(const FBCResident& Resident, bool bMake)
 {
 	const FBCPersonLook* Look = Population->Looks.IsValidIndex(Resident.Look) ? &Population->Looks[Resident.Look] : nullptr;
 	const int32 DressIndex = Look && Look->Dresses.Num() ? static_cast<int32>(Resident.Seed % Look->Dresses.Num()) : 0;
@@ -1108,6 +1109,10 @@ int32 UBCCrowdSubsystem::FindBatch(const FBCResident& Resident)
 	if (const int32* Known = BatchOf.Find(Key))
 	{
 		return *Known;
+	}
+	if (!bMake)
+	{
+		return INDEX_NONE;
 	}
 	FBatch Batch;
 	Batch.Look = Resident.Look;
@@ -1160,8 +1165,10 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 	}
 	EnsureVisuals();
 	const FVector Eye = Local->PlayerCameraManager->GetCameraLocation();
-	const double Draw = UBCAISettings::Get().DrawDistance;
+	// Less far while the computer is too slow.
+	const double Draw = UBCAISettings::Get().DrawDistance * FMath::Lerp(0.5, 1.0, static_cast<double>(UBCAISettings::GetShare()));
 	TSet<int32> TouchedStatic;
+	bool bMayMake = GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->IsDressed();
 	for (int32 Person = 0; Person < Current.Num(); ++Person)
 	{
 		const FBCCrowdSample& Sample = Current[Person];
@@ -1185,7 +1192,15 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 		const int32 Animation = Sample.Clip * BCCrowdVariants + Person % BCCrowdVariants;
 		if (Instance.Batch == INDEX_NONE)
 		{
-			Instance.Batch = FindBatch(Resident);
+			// A new kind of clothes is a set of components: one in a frame, so that a street fills over some frames and not in one long one.
+			const int32 Before = Batches.Num();
+			const int32 Found = FindBatch(Resident, bMayMake);
+			if (Found == INDEX_NONE)
+			{
+				continue;
+			}
+			bMayMake = bMayMake && Batches.Num() == Before;
+			Instance.Batch = Found;
 			FBatch& Fresh = Batches[Instance.Batch];
 			// Dirt, then two colours for the cloth and a free number for the clothing material: the order of custom data 0 and 16 to 19 of a full character.
 			const TArray<float> Tint = {BCAI::HashRange(Resident.Seed, 63, 0.05f, 0.45f), BCAI::Hash01(Resident.Seed, 61), BCAI::Hash01(Resident.Seed, 62), BCAI::Hash01(Resident.Seed, 63), BCAI::Hash01(Resident.Seed, 64)};

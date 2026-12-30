@@ -166,6 +166,8 @@ protected:
 	UPROPERTY(ReplicatedUsing = OnRep_Found) TArray<uint8> Found;
 
 private:
+	/** Plays the whole story: BCStoryTest.h. */
+	friend class FBCStoryPlayer;
 	struct FLeftover
 	{
 		TWeakObjectPtr<AActor> Actor;

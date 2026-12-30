@@ -124,7 +124,12 @@ struct BCCORE_API FBCVehicleRecord
 	UPROPERTY(BlueprintReadWrite, SaveGame, Category = "Vehicle") bool bLocked = false;
 	UPROPERTY(BlueprintReadWrite, SaveGame, Category = "Vehicle") bool bKeys = true;
 	UPROPERTY(BlueprintReadWrite, SaveGame, Category = "Vehicle") bool bStolen = false;
+	/** Dents, bullet holes and broken lamps, packed by BCVehicles. Empty for a sound car and in older saves. */
+	UPROPERTY(BlueprintReadWrite, SaveGame, Category = "Vehicle") FString Marks;
 };
+
+/** Hips this far above the ground, in cm, and the floor lies so far below them that the driver sits upright with his feet down: clip drive_high instead of drive. */
+inline constexpr double BCHighSeat = 112.0;
 
 UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))
 class UBCVehicleInterface : public UInterface
@@ -156,6 +161,8 @@ public:
 	virtual FTransform GetDoorTransform(int32 Seat) const = 0;
 	/** Which way this seat can shoot: middle of the arc and half its width in degrees, relative to the vehicle. False when it cannot (closed armoured car). */
 	virtual bool GetFireArc(int32 Seat, float& OutYaw, float& OutHalfAngle) const = 0;
+	/** The driver sits high above the floor, as on a tractor. */
+	virtual bool HasHighSeat() const { return false; }
 	/** Where the driver's hands go. World space. */
 	virtual FTransform GetWheelGrip(bool bLeft) const = 0;
 	/** Where the vehicle was on this machine at an earlier world time, up to half a second back. For rewinding shots on the server. */

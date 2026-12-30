@@ -22,6 +22,7 @@
 #include "HAL/FileManager.h"
 #include "HAL/PlatformApplicationMisc.h"
 #include "HAL/PlatformFileManager.h"
+#include "HAL/PlatformProcess.h"
 #include "HAL/PlatformTime.h"
 #include "IPAddress.h"
 #include "Interfaces/BCCharacterInterface.h"
@@ -32,6 +33,7 @@
 #include "Misc/PackageName.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
+#include "SocketSubsystem.h"
 #include "UObject/UnrealType.h"
 
 // Voices of friends that get quieter with distance. Off until voice chat itself has been tried (docs/unreal/online.md): then set this to 1.
@@ -89,7 +91,12 @@ void UBCOnlineSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	Super::Initialize(Collection);
 
 	// Several copies of the game on one computer (tests, Play in the editor) must not share a memory.
+#if WITH_EDITOR
 	FString Base = FPaths::ProjectSavedDir() / TEXT("Online");
+#else
+	// In a packaged game the saved folder may lie inside the app: gone with the next version, and not always writable.
+	FString Base = FPaths::Combine(FPlatformProcess::UserSettingsDir(), TEXT("BonnieClyde"), TEXT("Online"));
+#endif
 	FString User;
 	if (FParse::Value(FCommandLine::Get(), TEXT("BCUser="), User) && !User.IsEmpty())
 	{
@@ -410,6 +417,12 @@ void UBCOnlineSubsystem::StartGame(const FString& SaveId, EBCJoinAccess Access)
 				: Result == EBCSaveResult::Damaged ? TEXT("This saved game is damaged and cannot be opened.") : TEXT("This saved game is no longer there."));
 			return;
 		}
+		if (!FPackageName::DoesPackageExist(BCSave::GetMap(Next.Save)))
+		{
+			Fail(BCSave::GetPlace(Next.Save) == TEXT("Grapevine only") ? TEXT("This game was played in Grapevine by itself, which this copy of the game does not have. The saved game is kept.")
+				: TEXT("This game was played in the whole country, which this copy of the game does not have. The saved game is kept."));
+			return;
+		}
 		++Next.Save.Generation;
 	}
 	else
@@ -558,12 +571,23 @@ void UBCOnlineSubsystem::TravelAsHost()
 	Remember(Mine, FString(), false);
 	Ticket = Mine;
 	Link.Reset();
-	FString Map = UBCOnlineSettings::Get().Map;
+	const UBCOnlineSettings& Settings = UBCOnlineSettings::Get();
+	// A saved game goes on where it was played: the town by itself and the whole map have different ground under the same places. Older saves do not say, they are of the town.
+	FString Map = Plan.Save.Sections.Num() > 0 ? BCSave::GetMap(Plan.Save) : Settings.GetHostMap();
 	if (!FPackageName::DoesPackageExist(Map))
 	{
-		// The test map names a game mode of its own, so ours has to be asked for.
+		UE_LOG(LogBC, Warning, TEXT("Online: this game was played on %s, which is not here. Opening %s."), *Map, *Settings.Map);
+		Map = Settings.Map;
+	}
+	if (!FPackageName::DoesPackageExist(Map))
+	{
 		UE_LOG(LogBC, Warning, TEXT("Online: there is no %s yet. Opening the test map instead."), *Map);
-		Map = TEXT("/Game/Generated/Sandbox/L_Sandbox?game=/Script/BCOnline.BCOnlineGameMode");
+		Map = TEXT("/Game/Generated/Sandbox/L_Sandbox");
+	}
+	if (Map.EndsWith(TEXT("/L_Sandbox")))
+	{
+		// The test map names a game mode of its own, so ours has to be asked for, also when a saved game was played there.
+		Map += TEXT("?game=/Script/BCOnline.BCOnlineGameMode");
 	}
 	const FString Url = Map + TEXT("?listen") + MakeOptions(Plan.HostKey);
 	GEngine->SetClientTravel(World, *Url, TRAVEL_Absolute);
@@ -592,6 +616,13 @@ void UBCOnlineSubsystem::HostIsReady(ABCOnlineGameMode* Mode)
 		OnNotice.Broadcast(Error, true);
 	}
 	bOwnGame |= Net != NM_Standalone;
+	if (ISocketSubsystem* Sockets = Net == NM_ListenServer && Mode->GetAccess() == EBCJoinAccess::Local && !bInternet ? ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM) : nullptr)
+	{
+		// For a friend whose computer does not find the game by itself.
+		bool bAll = false;
+		const TSharedRef<FInternetAddr> Mine = Sockets->GetLocalHostAddr(*GLog, bAll);
+		OnNotice.Broadcast(FString::Printf(TEXT("Open to this house. A friend who does not see the game can type %s"), *Mine->ToString(false)), false);
+	}
 	AnnouncedSign.Reset();
 	NextAnnouncement = 0.0;
 	Muted.Reset();
@@ -751,6 +782,11 @@ FString UBCOnlineSubsystem::MakeOptions(const FString& Key) const
 	if (!Key.IsEmpty())
 	{
 		Options += TEXT("?BCKey=") + Key;
+	}
+	if (FPackageName::DoesPackageExist(UBCOnlineSettings::Get().WorldMap))
+	{
+		// Tells the host that we can follow onto the whole map.
+		Options += TEXT("?BCWorld=1");
 	}
 	if (!Profile.WantedCast.IsNone())
 	{
@@ -1597,6 +1633,8 @@ void UBCOnlineSubsystem::GetSavedGames(TArray<FBCSavedGame>& Out) const
 			if (Entry.bCanLoad)
 			{
 				Entry.Title = Save.Title;
+				Entry.Place = BCSave::GetPlace(Save);
+				Entry.bHasMap = FPackageName::DoesPackageExist(BCSave::GetMap(Save));
 				Entry.SavedAt = FDateTime::FromUnixTimestamp(Save.SavedAt);
 				Entry.HoursPlayed = static_cast<float>(Save.Seconds / 3600.0);
 				Entry.Players = Save.Players;
@@ -1668,7 +1706,7 @@ void UBCOnlineSubsystem::GetUIGames(TArray<FBCUIGameEntry>& Out) const
 		FBCUIGameEntry& Entry = Out.AddDefaulted_GetRef();
 		Entry.Id = FName(*Save.Id);
 		Entry.Name = Save.Title;
-		Entry.Detail = Save.bCanLoad ? FString::Printf(TEXT("%.1f hours. %s%s"), Save.HoursPlayed, *FString::Join(Save.Players, TEXT(", ")), Save.bFromAnotherHost ? TEXT(" (taken over)") : TEXT("")) : FString();
+		Entry.Detail = Save.bCanLoad ? FString::Printf(TEXT("%s. %.1f hours. %s%s"), *Save.Place, Save.HoursPlayed, *FString::Join(Save.Players, TEXT(", ")), Save.bFromAnotherHost ? TEXT(" (taken over)") : TEXT("")) : FString();
 		Entry.Players = Save.Players.Num();
 		Entry.bSave = true;
 	}

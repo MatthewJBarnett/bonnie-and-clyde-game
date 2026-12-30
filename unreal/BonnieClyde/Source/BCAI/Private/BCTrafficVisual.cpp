@@ -13,9 +13,11 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/HitResult.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Interfaces/BCVehiclesInterface.h"
 
 ABCTrafficVisual::ABCTrafficVisual()
 {
@@ -65,6 +67,21 @@ void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& A
 		return;
 	}
 	const FBCTrafficModel& Shape = Asset.Vehicles[View.Model];
+	const FColor Lacquer = Shape.Paints.Num() ? Shape.Paints[View.Paint % Shape.Paints.Num()] : FColor(38, 36, 34);
+	const float Dirt = BCAI::HashRange(View.Paint, 3, 0.15f, 0.65f);
+	Driver->SetVisibility(false, true);
+	bDriver = false;
+	bDriverDressed = false;
+	if (Fits(View) && !bStandIn)
+	{
+		Paint = View.Paint;
+		Colour(*Body, Lacquer, Dirt);
+		for (const TObjectPtr<UStaticMeshComponent>& Piece : Pieces)
+		{
+			Colour(*Piece, Lacquer, Dirt);
+		}
+		return;
+	}
 	Model = View.Model;
 	Paint = View.Paint;
 	bParked = View.bParked;
@@ -85,8 +102,9 @@ void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& A
 	UStaticMesh* WheelMesh = BodyMesh ? Shape.Wheel.LoadSynchronous() : nullptr;
 	bStandIn = BodyMesh == nullptr && Whole == nullptr;
 	Body->SetStaticMesh(bStandIn ? UBCAISettings::Get().StandInCar.LoadSynchronous() : BodyMesh);
-	// The model stands on its origin; the box has its origin in the middle.
-	Body->SetRelativeLocation(bStandIn ? FVector::ZeroVector : FVector(0.0, 0.0, -Half.Z));
+	// From the middle of the box to the origin of the model.
+	const FVector Origin = -Shape.Base - FVector(0.0, 0.0, Half.Z);
+	Body->SetRelativeLocation(bStandIn ? FVector::ZeroVector : Origin);
 	Body->SetRelativeScale3D(bStandIn ? Half * 0.02 : FVector::OneVector);
 	if (Whole)
 	{
@@ -95,8 +113,6 @@ void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& A
 			Pieces.Add(Part.Value);
 		}
 	}
-	const FColor Lacquer = Shape.Paints.Num() ? Shape.Paints[View.Paint % Shape.Paints.Num()] : FColor(38, 36, 34);
-	const float Dirt = BCAI::HashRange(View.Paint, 3, 0.15f, 0.65f);
 	Colour(*Body, Lacquer, Dirt);
 	for (const TObjectPtr<UStaticMeshComponent>& Piece : Pieces)
 	{
@@ -110,20 +126,87 @@ void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& A
 		Wheels[Index]->SetStaticMesh(bHas ? WheelMesh : nullptr);
 		if (bHas)
 		{
-			Wheels[Index]->SetRelativeLocation(Shape.Wheels[Index] - FVector(0.0, 0.0, Half.Z));
+			Wheels[Index]->SetRelativeLocation(Shape.Wheels[Index] + Origin);
 		}
 	}
-	Lamps->SetRelativeLocation(FVector(Half.X - 15.0, 0.0, bStandIn ? 0.0 : 85.0));
+	Lamps->SetRelativeLocation(FVector(Half.X - 15.0 + (bStandIn ? 0.0 : Shape.Base.X), 0.0, bStandIn ? 0.0 : 85.0));
 	Lamps->SetRelativeRotation(FRotator(-5.0, 0.0, 0.0));
 
-	// Somebody at the wheel: the same person the car would have as a real one.
-	const FBCPersonLook* Look = Asset.Looks.Num() ? &Asset.Looks[FMath::Max(Asset.FindLook(TEXT("man_town")), 0)] : nullptr;
-	const UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
-	bDriver = !bParked && !bStandIn && Look && People && People->Dress(*Driver, *Look, View.Paint, DriverClothes);
-	Driver->SetVisibility(bDriver, true);
-	if (bDriver)
+	bDriven = !bParked && !bStandIn;
+	FarLevel = 0;
+}
+
+void ABCTrafficVisual::SetDetail(const UBCPopulationAsset& Asset, double DistanceToEye)
+{
+	if (!Asset.Vehicles.IsValidIndex(Model) || bStandIn || Pieces.Num() > 0)
 	{
-		const TSoftObjectPtr<UAnimSequence>* Clip = Look->Clips.Find(TEXT("drive"));
+		return;
+	}
+	const FBCTrafficModel& Shape = Asset.Vehicles[Model];
+	// The third one shows cracks when seen closer than 250 m. A tenth of slack against flicker.
+	constexpr double From[] = { 8000.0, 16000.0, 30000.0 };
+	int32 Want = 0;
+	for (int32 Level = 0; Level < 3; ++Level)
+	{
+		Want = DistanceToEye > From[Level] * (FarLevel > Level ? 0.9 : 1.0) ? Level + 1 : Want;
+	}
+	while (Want > 0 && !(Shape.FarBodies.IsValidIndex(Want - 1) && Shape.FarBodies[Want - 1]))
+	{
+		--Want;
+	}
+	if (Want == FarLevel)
+	{
+		return;
+	}
+	UStaticMesh* Near = Shape.Body.Get();
+	UStaticMesh* NearWheel = Shape.Wheel.Get();
+	if (Want == 0 && !Near)
+	{
+		return;
+	}
+	FarLevel = Want;
+	Body->SetStaticMesh(Want == 0 ? Near : Shape.FarBodies[Want - 1].Get());
+	UStaticMesh* WheelMesh = Want > 0 && Shape.FarWheels.IsValidIndex(Want - 1) && Shape.FarWheels[Want - 1] ? Shape.FarWheels[Want - 1].Get() : NearWheel;
+	for (int32 Index = 0; Index < Wheels.Num(); ++Index)
+	{
+		if (WheelMesh && Shape.Wheels.IsValidIndex(Index))
+		{
+			Wheels[Index]->SetStaticMesh(WheelMesh);
+		}
+	}
+}
+
+bool ABCTrafficVisual::Fits(const FBCCarView& View) const
+{
+	return Model == View.Model && bParked == View.bParked;
+}
+
+void ABCTrafficVisual::ShowDriver(bool bShow)
+{
+	bDriver = bShow;
+	if (!bShow || bDriverDressed)
+	{
+		Driver->SetVisibility(bShow, true);
+		return;
+	}
+	bDriverDressed = true;
+	const UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
+	const UBCPopulationAsset* Asset = People ? People->GetPopulation() : nullptr;
+	if (!Asset || !Asset->Vehicles.IsValidIndex(Model))
+	{
+		return;
+	}
+	const FBCTrafficModel& Shape = Asset->Vehicles[Model];
+	// Somebody at the wheel: the same person the car would have as a real one.
+	const FBCPersonLook* Look = Asset->Looks.Num() ? &Asset->Looks[FMath::Max(Asset->FindLook(TEXT("man_town")), 0)] : nullptr;
+	const bool bThere = Look && People->Dress(*Driver, *Look, static_cast<uint32>(Paint), DriverClothes);
+	Driver->SetVisibility(bThere, true);
+	if (bThere)
+	{
+		// DriverSeat is the top of the cushion, about 6 cm above the hips.
+		const bool bHigh = Shape.DriverSeat.Z - 6.0 >= BCHighSeat;
+		const TSoftObjectPtr<UAnimSequence>* Clip = bHigh ? Look->Clips.Find(TEXT("drive_high")) : nullptr;
+		Clip = Clip ? Clip : Look->Clips.Find(TEXT("drive"));
 		Clip = Clip ? Clip : Look->Clips.Find(TEXT("sit"));
 		if (UAnimSequence* Sequence = Clip ? Clip->LoadSynchronous() : nullptr)
 		{
@@ -141,6 +224,7 @@ void ABCTrafficVisual::Colour(UStaticMeshComponent& Mesh, FColor Lacquer, float 
 	Mesh.SetCustomPrimitiveDataFloat(2, Dirt * 0.25f);	// age
 	Mesh.SetCustomPrimitiveDataVector3(4, FVector(Linear.R, Linear.G, Linear.B));
 	Mesh.SetCustomPrimitiveDataFloat(7, 1.f);
+	Mesh.SetCustomPrimitiveDataFloat(34, 1.f);	// white dust, as on a dry road
 }
 
 void ABCTrafficVisual::SetLampGlow(float Glow)
@@ -201,8 +285,36 @@ void ABCTrafficVisual::Move(const FBCCarView& View, float DeltaTime, double Dist
 	Pitch = FMath::FInterpTo(Pitch, Acceleration * 0.004f, DeltaTime, 4.f);
 	Bounce += View.Speed * DeltaTime * 0.011f;
 	const float Shake = FMath::Min(View.Speed / 1500.f, 1.f);
-	const FQuat Rotation = bFirst ? Target.GetRotation() : FMath::QInterpTo(GetActorQuat(), Target.GetRotation(), DeltaTime, 9.f);
-	SetActorLocationAndRotation(Place + Offset + FVector(0.0, 0.0, Half.Z), Rotation, false, nullptr, bFirst ? ETeleportType::TeleportPhysics : ETeleportType::None);
+
+	// Lanes are straight between points up to 19 metres apart, the road is not. Near the eye the axles look for it five times a second, from just above the lane: a bridge stays a bridge.
+	const FVector Along = Target.GetUnitAxis(EAxis::X);
+	const double Axle = Half.X * 0.6;
+	GroundTimer -= DeltaTime;
+	if (DistanceToEye > 7000.0)
+	{
+		GroundFound[0] = GroundFound[1] = 0.0;
+	}
+	else if (bFirst || GroundTimer <= 0.f)
+	{
+		GroundTimer = 0.2f + 0.01f * static_cast<float>(View.Key % 5);
+		for (int32 Index = 0; Index < 2; ++Index)
+		{
+			const FVector Point = Place + Offset + Along * (Index == 0 ? Axle : -Axle);
+			FHitResult Hit;
+			const FCollisionQueryParams Params(SCENE_QUERY_STAT(BCTrafficAxle), false, this);
+			const bool bHit = GetWorld()->LineTraceSingleByObjectType(Hit, Point + FVector(0.0, 0.0, 80.0), Point - FVector(0.0, 0.0, 150.0), FCollisionObjectQueryParams(ECC_WorldStatic), Params);
+			GroundFound[Index] = bHit && !Hit.bStartPenetrating && Hit.ImpactNormal.Z > 0.7 ? Hit.ImpactPoint.Z - Point.Z : 0.0;
+		}
+	}
+	for (int32 Index = 0; Index < 2; ++Index)
+	{
+		GroundShown[Index] = bFirst ? GroundFound[Index] : FMath::FInterpTo(GroundShown[Index], GroundFound[Index], static_cast<double>(DeltaTime), 8.0);
+	}
+	const double Rise = (GroundShown[0] + GroundShown[1]) * 0.5;
+	const double Slope = FMath::RadiansToDegrees(FMath::Atan2(GroundShown[0] - GroundShown[1], FMath::Max(Axle * 2.0, 1.0)));
+	const FQuat Wanted = Target.GetRotation() * FQuat(FRotator(Slope, 0.0, 0.0));
+	const FQuat Rotation = bFirst ? Wanted : FMath::QInterpTo(GetActorQuat(), Wanted, DeltaTime, 9.f);
+	SetActorLocationAndRotation(Place + Offset + FVector(0.0, 0.0, Half.Z + Rise), Rotation, false, nullptr, bFirst ? ETeleportType::TeleportPhysics : ETeleportType::None);
 	if (!bStandIn)
 	{
 		Body->SetRelativeRotation(FRotator(Pitch + FMath::Sin(Bounce * 2.3f) * 0.25f * Shake, 0.0, FMath::Sin(Bounce * 1.7f + 1.f) * 0.45f * Shake));
@@ -218,7 +330,12 @@ void ABCTrafficVisual::Move(const FBCCarView& View, float DeltaTime, double Dist
 	const bool bLights = (View.Flags & BCTrafficFlags::Lights) != 0 && (View.Flags & BCTrafficFlags::Breakdown) == 0;
 	SetLampGlow(bLights ? 1.f : 0.f);
 	Lamps->SetVisibility(bLights && DistanceToEye < 9000.0);
-	Driver->SetComponentTickEnabled(DistanceToEye < 3500.0);
+	const bool bSeen = bDriven && DistanceToEye < (bDriver ? 9500.0 : 8000.0);
+	if (bSeen != bDriver)
+	{
+		ShowDriver(bSeen);
+	}
+	Driver->SetComponentTickEnabled(bDriver && DistanceToEye < 3500.0);
 }
 
 void ABCTrafficVisual::Retire()

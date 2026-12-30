@@ -12,7 +12,10 @@ class UPointLightComponent;
 class USpotLightComponent;
 class UStaticMeshComponent;
 class UTextRenderComponent;
+struct FBCModelPart;
+struct FHitResult;
 struct FStreamableHandle;
+class UStaticMesh;
 
 /**
  * What a vehicle looks like, on every machine: parts, wheels, doors, glass, dents, holes, lamps, smoke and tracks. Everything follows from the
@@ -43,8 +46,11 @@ public:
 	FTransform GetPartTransform(EBCPart Part) const;
 	/** Bounds in vehicle space, at rest. Invalid when there is no such part. */
 	FBox GetPartBox(EBCPart Part) const;
+	/** Server: the first sheet of this car that a line meets, used from the far side to find where a bullet comes out. */
+	bool TraceBack(const FVector& From, const FVector& To, FHitResult& OutHit, EBCPart& OutPart) const;
 
 private:
+	static constexpr int32 FarLevels = 3;
 	struct FPiece
 	{
 		TWeakObjectPtr<UStaticMeshComponent> Mesh;
@@ -58,6 +64,24 @@ private:
 		/** Which way this door or lid swings. */
 		float Swing = 0.f;
 		float Open = 0.f;
+		/** As in the model: fender_fl, door_fl_glass, hood_l. */
+		FString Name;
+		/** The sound mesh, its bounds in vehicle space, and what stands in its place now: nothing, d1, d1r, d2. */
+		TWeakObjectPtr<UStaticMesh> Whole;
+		FBox Box = FBox(ForceInit);
+		FString Broken;
+		/** 0 sound, 1 hurt, 2 ruined. */
+		int32 Step = 0;
+		/** Cracks and splinters of a pane: solid, so they are a mesh of their own. */
+		TWeakObjectPtr<UStaticMeshComponent> Cracks;
+		/** False when it is lost or shot out. Distance hides parts as well, see ApplyVisibility. */
+		bool bShown = true;
+	};
+	/** Rust and lime of a radiator that has boiled over, on top of a part. */
+	struct FStain
+	{
+		TWeakObjectPtr<UStaticMeshComponent> Mesh;
+		int32 Host = INDEX_NONE;
 	};
 
 	ABCVehicle* GetVehicle() const;
@@ -76,11 +100,36 @@ private:
 	void TickEffects(float DeltaSeconds, float Distance);
 	void ThrowPart(const FPiece& Piece);
 
+	/** Loads a model of this car in the background. False when it does not exist: then everything stays as it was without it. */
+	bool Fetch(const FString& Model, TFunction<void(UBCVehicleVisualsComponent&, const UBCModelAsset&)> Then);
+	UStaticMeshComponent* AddExtra(UStaticMesh* Mesh, USceneComponent* Parent, const FTransform& Pose, EBCPart Paint);
+	/** The meshes for hurt and ruined parts, from dents, glass, lamps and tyres. The same on every machine. */
+	void RefreshSteps();
+	/** The best mesh there is for a part: <part>_<suffix>. */
+	const FBCModelPart* FindBroken(const FPiece& Piece, const FString& Suffix) const;
+	void PushDents();
+	void RefreshStains();
+	/** Whole model near, one mesh and wheels far away. */
+	void UpdateDetail(float Distance);
+	void ShowFar(int32 Level);
+	void ApplyVisibility();
+	/** Asked for with RefreshHoles, done at most once a frame and only while somebody is near enough to see them. */
+	void RebuildHoles();
+	int32 PlaceOfDirt() const;
+
 	TArray<FPiece> Pieces;
 	TSharedPtr<FStreamableHandle> Loading;
 	FName LoadedModel;
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Meshes;
-	UPROPERTY(Transient) TMap<uint8, TObjectPtr<UInstancedStaticMeshComponent>> HoleMeshes;
+	/** Part in the low byte (255: all parts that never move by themselves), mesh in the high one (255: the painted hole on a plane). */
+	UPROPERTY(Transient) TMap<uint16, TObjectPtr<UInstancedStaticMeshComponent>> HoleMeshes;
+	/** Held so that the meshes that are not shown at the moment stay loaded. */
+	UPROPERTY(Transient) TObjectPtr<const UBCModelAsset> Art;
+	UPROPERTY(Transient) TObjectPtr<const UBCModelAsset> DamageArt;
+	UPROPERTY(Transient) TObjectPtr<const UBCModelAsset> BurntArt;
+	UPROPERTY(Transient) TArray<TObjectPtr<const UBCModelAsset>> FarArt;
+	/** The body and up to four wheels for the distance. */
+	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> FarMeshes;
 	UPROPERTY(Transient) TArray<TObjectPtr<USpotLightComponent>> HeadLights;
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> TailLight;
 	UPROPERTY(Transient) TObjectPtr<UTextRenderComponent> PlateText;
@@ -100,4 +149,24 @@ private:
 	float TailGlow = 0.f;
 	float EffectDebt[6] = { 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
 	float BurntSeconds = 0.f;
+
+	TArray<TSharedPtr<FStreamableHandle>> Fetching;
+	TArray<FStain> Stains;
+	FTransform FarRest[5];
+	int32 FarLevel = 0;
+	/** Within 40 m: seats, engine, steering wheel, plate and bullet holes. */
+	bool bNear = true;
+	bool bFarAsked = false;
+	bool bDamageAsked = false;
+	bool bBurntAsked = false;
+	/** The burnt-out model is on show. */
+	bool bBurnt = false;
+	bool bBoiled = false;
+	bool bHolesDirty = false;
+	bool bRolling[4] = { false, false, false, false };
+	/** Hub above the road on a flat tyre, from its mesh. 0: unknown. */
+	float FlatHeight[4] = { 0.f, 0.f, 0.f, 0.f };
+	float WreckLift = 0.f;
+	int32 DirtPlace = INDEX_NONE;
+	uint8 DirtThen = 0;
 };

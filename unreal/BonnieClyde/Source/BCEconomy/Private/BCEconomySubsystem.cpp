@@ -708,6 +708,15 @@ void UBCEconomySubsystem::Sleep(UBCWalletComponent& Wallet, FName Place)
 	Character->PlayClip(TEXT("sleep"), false, true, 1.f);
 }
 
+void UBCEconomySubsystem::SleepHere(const APawn* Person)
+{
+	UBCWalletComponent* Wallet = Person ? WalletOf(Person) : nullptr;
+	if (Wallet && IsServer())
+	{
+		Sleep(*Wallet, FName());
+	}
+}
+
 void UBCEconomySubsystem::Wake(UBCWalletComponent& Wallet, bool bRested)
 {
 	APawn* Person = Wallet.GetPerson();

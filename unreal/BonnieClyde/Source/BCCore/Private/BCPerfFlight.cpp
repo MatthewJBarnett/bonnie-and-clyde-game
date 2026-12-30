@@ -381,6 +381,7 @@ namespace BCPerfFlight
 
 		// No ceiling: the cost of a frame is wanted, not sixty frames.
 		SetVariable(TEXT("t.MaxFPS"), TEXT("0"));
+		SetVariable(TEXT("bc.FrameKeeper"), TEXT("0"));
 		SetVariable(TEXT("r.VSync"), TEXT("0"));
 		SetVariable(TEXT("r.GPUCsvStatsEnabled"), TEXT("1"));
 		SetVariable(TEXT("wp.Runtime.PlayerController.ForceUsingCameraAsStreamingSource"), TEXT("1"));

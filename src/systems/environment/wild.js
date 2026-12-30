@@ -1,0 +1,52 @@
+// Small living touches: tumbleweeds, birds fleeing a black blizzard, fireflies, drifting leaves and cottonwood fluff, nearby lightning strikes.
+import * as THREE from 'three';
+import {clamp,dustBowl,smooth} from './climate.js';
+export function createWild(ctx){const S=ctx.scene,rnd=ctx.makeRng('env-wild'),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),dq=new THREE.Quaternion(),ax=new THREE.Vector3(),sc=new THREE.Vector3(),v=new THREE.Vector3();
+ const L=THREE.UniformsLib.fog,fogU=()=>({...THREE.UniformsUtils.clone(L),uNoise:L.uNoise||{value:null},uSkyTop:L.uSkyTop||{value:null},uAtmo:L.uAtmo||{value:new Float32Array(48)}});
+ const quiet=o=>{o.frustumCulled=false;o.raycast=()=>{};o.userData.noTop=true;S.add(o);return o};
+ // --- tumbleweeds: a ball of curved dry twigs
+ const TW=12;function twigs(){const p=[],n=[],ix=[];const r=ctx.makeRng('tumbleweed');for(let i=0;i<170;i++){const a=new THREE.Vector3(r()-.5,r()-.5,r()-.5).normalize(),b=new THREE.Vector3(r()-.5,r()-.5,r()-.5).normalize(),len=.5+r()*.9,R=.62+r()*.38,w=.004+r()*.005,seg=5;const bt=b.clone().addScaledVector(a,-a.dot(b)).normalize(),side=new THREE.Vector3().crossVectors(a,bt);
+   for(let s=0;s<=seg;s++){const t=s/seg,g=t*len*1.6,rad=R*(.25+.75*Math.sqrt(t))*(1+.12*Math.sin(t*7+i));const c=new THREE.Vector3().addScaledVector(a,Math.cos(g)*rad).addScaledVector(bt,Math.sin(g)*rad);const o=p.length/3,k=w*(1.3-t);p.push(c.x+side.x*k,c.y+side.y*k,c.z+side.z*k,c.x-side.x*k,c.y-side.y*k,c.z-side.z*k);const u=c.normalize();n.push(u.x,u.y,u.z,u.x,u.y,u.z);if(s)ix.push(o-2,o-1,o,o-1,o+1,o)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setIndex(ix);return g}
+ const weeds=quiet(new THREE.InstancedMesh(twigs(),new THREE.MeshStandardMaterial({color:0x8d6f45,roughness:1,side:THREE.DoubleSide}),TW));weeds.castShadow=true;weeds.visible=false;weeds.name='tumbleweeds';
+ ctx.assets?.load?.('nature/tumbleweed').then(a=>{let m=null;a?.scene.traverse(o=>{if(o.isMesh&&!m)m=o});if(m){weeds.geometry=m.geometry;weeds.material=m.material}});
+ const T=[];for(let i=0;i<TW;i++)T.push({p:new THREE.Vector3(),vy:0,s:.32+rnd()*.3,q:new THREE.Quaternion(),on:false,ph:rnd()*9});
+ function tumble(dt,cam,w){const sp=w.speed,on=dustBowl(cam.x,cam.z)>.25&&sp>4&&ctx.sys.world;let any=false;const dx=w.x/(sp||1),dz=w.z/(sp||1);
+  for(let i=0;i<TW;i++){const t=T[i];if(!t.on){if(on&&rnd()<dt*.6){const a=(rnd()-.5)*90,b=-25-rnd()*45;const x=cam.x+dx*b+dz*a,z=cam.z+dz*b-dx*a;if(!ctx.sys.world.townAt?.(x,z)&&ctx.sys.world.waterAt?.(x,z)==null){t.p.set(x,ctx.sys.world.heightAt(x,z)+t.s,z);t.vy=0;t.on=true}}m4.makeScale(0,0,0);weeds.setMatrixAt(i,m4);continue}
+   any=true;const k=sp*(.42+.18*Math.sin(ctx.elapsed*.9+t.ph)),x=t.p.x+dx*k*dt+dz*Math.sin(ctx.elapsed*.7+t.ph)*dt,z=t.p.z+dz*k*dt-dx*Math.sin(ctx.elapsed*.7+t.ph)*dt;t.vy-=6*dt;let y=t.p.y+t.vy*dt;const g=ctx.sys.world.heightAt(x,z)+t.s*.92;if(y<g){y=g;t.vy=(.5+rnd()*1.7)*clamp(sp/9,.4,1.6)}t.p.set(x,y,z);ax.set(dz,0,-dx);dq.setFromAxisAngle(ax,k*dt/t.s);t.q.premultiply(dq);
+   if(Math.hypot(x-cam.x,z-cam.z)>95||sp<2||ctx.sys.world.waterAt?.(x,z)!=null)t.on=false;sc.setScalar(t.s);weeds.setMatrixAt(i,m4.compose(t.p,t.q,sc))}
+  weeds.visible=any;if(any)weeds.instanceMatrix.needsUpdate=true}
+ // --- instanced GPU critters
+ const inst=(n,geoPos,index,vs,fs,extra={},opt={})=>{const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(geoPos),3));g.setIndex(index);const s=new Float32Array(n*4);for(let i=0;i<s.length;i++)s[i]=rnd();g.setAttribute('aS',new THREE.InstancedBufferAttribute(s,4));g.instanceCount=n;
+  const U={...fogU(),uK:{value:0},uT:{value:0},uAmb:{value:new THREE.Color()},...extra};const m=quiet(new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:true,vertexShader:'attribute vec4 aS;uniform float uK,uT;varying vec2 vQ;varying float vA;\n#include <fog_pars_vertex>\n'+vs,fragmentShader:'uniform vec3 uAmb;varying vec2 vQ;varying float vA;\n#include <common>\n#include <fog_pars_fragment>\n'+fs+'\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',...opt})));m.visible=false;m.renderOrder=12;m.userData.U=U;return m};
+ const QUAD=[-1,-1,0,1,-1,0,1,1,0,-1,1,0],QI=[0,1,2,0,2,3];
+ const birds=inst(90,[0,0,.5, -1,0,-.1, -.15,0,-.35, 1,0,-.1, .15,0,-.35],[0,1,2,0,4,3,0,2,4],/*glsl*/`uniform vec3 uC;uniform vec2 uDir;void main(){float f=sin(uT*(9.+aS.w*5.)+aS.x*40.);float wing=abs(position.x);vec3 p=position*(.42+.2*aS.w);p.y+=wing*f*.34*(.6+aS.w*.4);p=vec3(p.x*uDir.y+p.z*uDir.x,p.y,-p.x*uDir.x+p.z*uDir.y);
+  vec2 o=(aS.xy-.5)*vec2(230.,120.);o+=vec2(sin(uT*.7+aS.z*20.),cos(uT*.9+aS.x*20.))*5.;p+=uC+vec3(o.x*uDir.y+o.y*uDir.x,6.+aS.z*34.+sin(uT+aS.y*30.)*2.,-o.x*uDir.x+o.y*uDir.y);vA=uK;vQ=vec2(0.);vec4 mvPosition=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+  }`,'void main(){gl_FragColor=vec4(hzApply(uAmb*.10,vHazeRel,cameraPosition),vA);',{uC:{value:new THREE.Vector3()},uDir:{value:new THREE.Vector2(0,1)}});
+ const WRAP='vec3 wrapB(vec3 p,vec3 b,vec3 c){return c+mod(p-c+b*.5,b)-b*.5;}\n';
+ const flies=inst(150,QUAD,QI,WRAP+/*glsl*/`uniform float uY;void main(){vQ=position.xy;vec3 b=vec3(70.,1.,70.);vec3 p=wrapB(vec3(aS.x*70.,0.,aS.y*70.)+vec3(sin(uT*.31+aS.w*30.)*3.,0.,cos(uT*.27+aS.z*30.)*3.),b,vec3(cameraPosition.x,0.,cameraPosition.z));float bl=fract(uT*(.16+.1*aS.w)+aS.z*7.);float on=smoothstep(0.,.05,bl)*smoothstep(.28,.08,bl);p.y=uY+.3+aS.z*2.1+bl*1.2;vec4 mvPosition=viewMatrix*vec4(p,1.);float z=-mvPosition.z;vA=on*uK*smoothstep(1.,3.,z)*smoothstep(36.,24.,z);mvPosition.xy+=position.xy*(.045+z*.0022);gl_Position=vA>0.?projectionMatrix*mvPosition:vec4(2.,2.,2.,1.);
+  #include <fog_vertex>
+  }`,'void main(){float r=length(vQ);float a=exp(-r*r*9.)+.35*exp(-r*r*2.5)*(1.-r);gl_FragColor=vec4(vec3(.62,1.,.16)*max(a,0.)*vA*.55,0.);',{uY:{value:0}},{blending:THREE.AdditiveBlending});
+ const drift=inst(150,QUAD,QI,WRAP+/*glsl*/`uniform float uY,uLeaf;uniform vec2 uW;varying float vC;void main(){vC=aS.w;vec3 b=vec3(44.,9.,44.);float t=uT;vec3 p=vec3(aS.x*44.,aS.y*9.,aS.z*44.)+vec3(uW.x*t,-mix(.12,.75,uLeaf)*t*(.7+.6*aS.w),uW.y*t);p.xz+=vec2(sin(t*1.7+aS.w*40.),cos(t*1.3+aS.x*40.))*.5;p=wrapB(p,b,vec3(cameraPosition.x,uY+3.6,cameraPosition.z));
+  float a=t*(1.5+aS.w*3.)+aS.x*30.,c=t*1.1+aS.y*30.;vec3 X=normalize(vec3(cos(a),sin(a)*.6,sin(c))),Y=normalize(cross(X,vec3(sin(c),cos(a),.4)));vec3 o=(X*position.x+Y*position.y*.62)*mix(.012,.042,uLeaf)*(.7+.6*aS.z);vec4 mvPosition=viewMatrix*vec4(p+(uLeaf>.5?o:vec3(0.)),1.);if(uLeaf<.5)mvPosition.xy+=position.xy*.013;vQ=position.xy;float z=-mvPosition.z;vA=uK*step(aS.w,.35+uK)*smoothstep(.7,1.8,z)*smoothstep(21.,13.,z);gl_Position=vA>0.?projectionMatrix*mvPosition:vec4(2.,2.,2.,1.);
+  #include <fog_vertex>
+  }`,'uniform float uLeaf;varying float vC;void main(){float r=uLeaf>.5?abs(vQ.x)*1.1+vQ.y*vQ.y:length(vQ);if(r>1.)discard;vec3 c=uLeaf>.5?mix(vec3(.55,.22,.05),vec3(.62,.45,.10),vC)*(1.-.35*smoothstep(.1,0.,abs(vQ.y))):vec3(.95);gl_FragColor=vec4(hzApply(c*uAmb*1.8,vHazeRel,cameraPosition),vA*(uLeaf>.5?.95:.6*(1.-r)));',{uY:{value:0},uLeaf:{value:1},uW:{value:new THREE.Vector2()}});
+ // --- a strike close by: jagged ribbon with forks, rebuilt per strike
+ const BN=120,bp=new Float32Array(BN*12),bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(bp,3));{const ix=[];for(let i=0;i<BN;i++)ix.push(i*4,i*4+1,i*4+2,i*4+1,i*4+3,i*4+2);bg.setIndex(ix)}
+ const bm=new THREE.MeshBasicMaterial({color:new THREE.Color(9,10.5,14),side:THREE.DoubleSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}),bolt=quiet(new THREE.Mesh(bg,bm));bolt.visible=false;bolt.renderOrder=40;let life=0;
+ function strike(x,y,z){const c=ctx.camera.position,l=Math.hypot(x-c.x,z-c.z)||1,sx=(z-c.z)/l,sz=-(x-c.x)/l;let n=0;const seg=(ax,ay,az,bx,by,bz,w)=>{if(n>=BN)return;const o=n++*12;bp.set([ax+sx*w,ay,az+sz*w,ax-sx*w,ay,az-sz*w,bx+sx*w,by,bz+sz*w,bx-sx*w,by,bz-sz*w],o)};
+  const walk=(px,py,pz,steps,dy,j,w,fork)=>{for(let i=0;i<steps;i++){const k=fork?1:1-i/steps,nx=i===steps-1&&!fork?x:px+(Math.random()-.5)*j+(fork?fork*j*.35*sx:(x-px)/(steps-i)),nz=i===steps-1&&!fork?z:pz+(Math.random()-.5)*j+(fork?fork*j*.35*sz:(z-pz)/(steps-i)),ny=py-dy;seg(px,py,pz,nx,ny,nz,w*(fork?1-i/steps:1));if(!fork&&i>4&&i<steps-6&&Math.random()<.16)walk(nx,ny,nz,5+Math.floor(Math.random()*6),dy*.8,j*.9,w*.45,Math.random()<.5?-1:1);px=nx;py=ny;pz=nz}};
+  const H=620,st=46,w=Math.max(.16,l*.0011);walk(x+(Math.random()-.5)*160,y+H,z+(Math.random()-.5)*160,st,H/st,15,w,0);bg.setDrawRange(0,n*6);bg.attributes.position.needsUpdate=true;life=.42;bolt.visible=true;
+  ctx.sys.render?.addLight?.({pos:v.set(x,y+7,z),color:0xbfd0ff,intensity:2600,range:90,life:.35,glow:0})}
+ let y0=0;
+ return{strike,update(dt,s){const cam=ctx.camera.position;y0=ctx.sys.world?.heightAt?.(cam.x,cam.z)??0;tumble(dt,cam,s.wind);
+   const set=(m,k)=>{m.visible=k>.02;if(m.visible){const U=m.userData.U;U.uK.value=k;U.uT.value=ctx.elapsed%5000;U.uAmb.value.copy(s.light.amb)}return m.visible};
+   const calm=1-smooth(3,7,s.wind.speed),wild=ctx.sys.world?.townAt?.(cam.x,cam.z)?.15:1;
+   // fireflies: May to August, dusk to midnight, east of the plains, dry and calm
+   const dusk=smooth(-.03,-.12,s.sunY)*smooth(3.6,2.4,Math.abs(s.hour-s.set-1.6));if(set(flies,(s.month>=4&&s.month<=7?1:0)*dusk*calm*wild*(1-s.p.rain)*(1-dustBowl(cam.x,cam.z))*smooth(-1900,-900,cam.x)))flies.userData.U.uY.value=y0;
+   const oct=s.month===9||s.month===10?1:s.month===8?.3:0,fluff=s.month===4||(s.month===5&&s.date<16)?.6:0,tree=(1-dustBowl(cam.x,cam.z))*(1-s.p.rain)*(1-s.p.dust)*(s.sunY>-.1?1:.5);
+   if(set(drift,(oct*smooth(1.5,5,s.wind.speed)||fluff*calm)*tree)){const U=drift.userData.U;U.uLeaf.value=oct?1:0;U.uY.value=y0;U.uW.value.set(2.1*Math.sign(s.wind.x||1),1.1*Math.sign(s.wind.z||1))}
+   const f=s.dust;if(set(birds,f?smooth(1500,700,f.out)*smooth(20,90,f.out)*(s.sunY>-.05?1:0):0)){const U=birds.userData.U,k=Math.min(f.out-15,150+(f.out*.35)),a=f.lat*.0;U.uC.value.set(cam.x-f.f.dx*k+f.f.dz*a,y0,cam.z-f.f.dz*k-f.f.dx*a);U.uDir.value.set(f.f.dx,f.f.dz)}
+   if(life>0){life-=dt||ctx.realDt||0;bm.opacity=clamp(life/.3)*(Math.random()<.25?.35:1);if(life<=0)bolt.visible=false}},
+  dispose(){for(const o of[weeds,birds,flies,drift,bolt]){o.removeFromParent();o.geometry.dispose()}}}}

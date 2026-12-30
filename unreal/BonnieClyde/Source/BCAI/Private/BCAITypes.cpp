@@ -34,6 +34,7 @@ const FBCAIGun* BCAI::FindGun(FName Weapon)
 		{TEXT("sawed_off"),	{0.80f, 2, 2, 9.f, 8, 1300.f, 600.f, 0.060f, 2.4f, true}},
 		{TEXT("shotgun"),	{1.05f, 1, 5, 8.f, 8, 2400.f, 1000.f, 0.035f, 3.2f, true}},
 		{TEXT("rifle"),		{1.35f, 1, 5, 44.f, 1, 11500.f, 3200.f, 0.003f, 2.8f, true}},
+		{TEXT("lever_rifle"),	{1.05f, 1, 6, 33.f, 1, 8500.f, 2600.f, 0.005f, 3.7f, true}},
 		{TEXT("bar"),		{0.13f, 5, 20, 24.f, 1, 8500.f, 2200.f, 0.017f, 2.9f, true}},
 		{TEXT("thompson"),	{0.09f, 7, 50, 13.f, 1, 4500.f, 1400.f, 0.024f, 3.0f, true}}};
 	return Guns.Find(Weapon);

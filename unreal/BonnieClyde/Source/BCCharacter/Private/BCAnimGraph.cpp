@@ -451,7 +451,7 @@ void FBCLocomotionNode::Choose()
 	case EBCPoseMode::Seat:
 		switch (Frame->SeatPose)
 		{
-		case EBCSeatPose::Drive: Want(TEXT("drive"), 1.f); break;
+		case EBCSeatPose::Drive: Want(Frame->bHighSeat && Has(TEXT("drive_high")) ? TEXT("drive_high") : TEXT("drive"), 1.f); break;
 		case EBCSeatPose::LeanOut: Want(TEXT("lean_out"), 1.f); break;
 		case EBCSeatPose::Motorcycle: Want(TEXT("ride_motorcycle"), 1.f); break;
 		case EBCSeatPose::Horse: Want(TEXT("ride_horse"), 1.f); break;
@@ -1292,7 +1292,8 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 		// Nobody shoots a rifle with square shoulders: the left one goes ahead, or its arm would not reach the fore-end.
 		const FVector Across = Edit.At(UpperArmR) - Edit.At(UpperArmL);
 		const float Bladed = FMath::RadiansToDegrees(FMath::Atan2(static_cast<float>(-FVector::DotProduct(Across, Aim)), static_cast<float>(FVector::DotProduct(Across, AimRight))));
-		const float More = FMath::Clamp(30.f - Bladed, 0.f, 34.f) * AimWeight * HoldWeight * Free;
+		// Further still for a gun whose fore-end is far away.
+		const float More = FMath::Clamp(30.f + Grip.ForeBack * 1.6f - Bladed, 0.f, 44.f) * AimWeight * HoldWeight * Free;
 		Edit.Turn(Spine, Around(UpAxis, More * 0.4f));
 		Edit.Turn(Chest, Around(UpAxis, More * 0.6f));
 		Edit.Turn(Neck, Around(UpAxis, More * -0.5f));
@@ -1348,9 +1349,12 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 		const FVector X = Held.GetRotation().GetAxisX();
 		const FVector Y = Held.GetRotation().GetAxisY();
 		const FVector Z = Held.GetRotation().GetAxisZ();
-		const FVector At = Held.TransformPosition(bLong ? Frame->ForeGrip : Grip.Fore);
-		// Under the fore-end, fingers up on the far side; or closed round the fist that holds the pistol.
-		const FQuat Turn = bLong ? Frame->Hands.Turn(0, X * 0.5 + Y * 0.75 + Z * 0.35, Z - Y * 0.25) : Frame->Hands.Turn(0, X * 0.6 + Y * 0.75 - Z * 0.1, Y * 0.75 - X * 0.6);
+		const bool bUnder = bLong && !Grip.bFrontGrip;
+		// The mark lies on the underside of the wood; the middle of the hand is a little above the skin of the palm.
+		const FVector At = Held.TransformPosition((bLong ? Frame->ForeGrip : Grip.Fore) + FVector(-Grip.ForeBack, 0.0, bUnder ? 1.6 : 0.0));
+		// Under the fore-end, fingers up on the far side; or closed round the front grip, or round the fist that holds the pistol.
+		const FQuat Turn = bLong && Grip.bFrontGrip ? Frame->Hands.Turn(0, X * 0.85 + Y * 0.5, Y * 0.85 - X * 0.5)
+			: bLong ? Frame->Hands.Turn(0, X * 0.5 + Y * 0.75 + Z * 0.35, Z - Y * 0.25) : Frame->Hands.Turn(0, X * 0.6 + Y * 0.75 - Z * 0.1, Y * 0.75 - X * 0.6);
 		Edit.ReachArm(0, Frame->Hands.Wrist(0, At, Turn), Elbow - R * 0.5f, LeftWeight);
 		Edit.TurnHand(0, Turn, LeftWeight);
 	}

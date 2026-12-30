@@ -1,5 +1,6 @@
 #include "SBCMap.h"
 
+#include "BCTestMap.h"
 #include "BCUIStyle.h"
 #include "BCUISubsystem.h"
 #include "Framework/Application/SlateApplication.h"
@@ -8,7 +9,23 @@
 
 namespace
 {
+	/** Metres from the middle of the world to its edge, which is also the edge of roadmap.png (tools/worldgen/roadmap.py). */
 	constexpr float WorldHalf = 2520.f;
+	constexpr float LargestScale = 4.f;
+
+	float SmallestScale(const FVector2f& Size)
+	{
+		// The whole sheet from north to south.
+		return FMath::Clamp(Size.Y / (2.f * WorldHalf), 0.1f, 1.f);
+	}
+
+	/** Dark letters with an edge of paper, readable on woods and houses. */
+	FSlateFontInfo Printed(BCStyle::EFace Face, float Points)
+	{
+		FSlateFontInfo Font = BCStyle::Font(Face, Points);
+		Font.OutlineSettings = FFontOutlineSettings(2, FLinearColor(0.80f, 0.71f, 0.50f, 0.85f));
+		return Font;
+	}
 	constexpr float SmallScale = 0.92f;
 
 	/** The sign printed for a place. */
@@ -84,8 +101,18 @@ void SBCMap::CentreOn(const FVector& World)
 void SBCMap::ZoomBy(float Factor, const FVector2f& Around, const FVector2f& Size)
 {
 	const FVector2f Before = ToMap(Around, Size);
-	Scale = FMath::Clamp(Scale * Factor, 0.16f, 6.f);
+	Scale = FMath::Clamp(Scale * Factor, SmallestScale(Size), LargestScale);
 	Centre += Before - ToMap(Around, Size);
+}
+
+void SBCMap::StayOnSheet(const FVector2f& Size, bool bPointerInMiddle)
+{
+	Scale = FMath::Clamp(Scale, SmallestScale(Size), LargestScale);
+	const FVector2f Room(WorldHalf - Size.X * 0.5f / Scale, WorldHalf - Size.Y * 0.5f / Scale);
+	const float RoomX = bPointerInMiddle ? WorldHalf : FMath::Max(0.f, Room.X);
+	const float RoomY = bPointerInMiddle ? WorldHalf : FMath::Max(0.f, Room.Y);
+	Centre.X = FMath::Clamp(Centre.X, -RoomX, RoomX);
+	Centre.Y = FMath::Clamp(Centre.Y, -RoomY, RoomY);
 }
 
 void SBCMap::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
@@ -117,8 +144,7 @@ void SBCMap::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 	{
 		ZoomBy(FMath::Pow(3.f, Zoom * InDeltaTime), Size * 0.5f, Size);
 	}
-	Centre.X = FMath::Clamp(Centre.X, -WorldHalf, WorldHalf);
-	Centre.Y = FMath::Clamp(Centre.Y, -WorldHalf, WorldHalf);
+	StayOnSheet(Size, UI->IsGamepad());
 
 	// What is under the pointer
 	UnderPointer.Reset();
@@ -129,7 +155,7 @@ void SBCMap::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 		for (const FBCMapPlace& Place : Map->Places)
 		{
 			const float Distance = FVector2f::Distance(ToLocal(Place.Position, Size), At);
-			if (Distance < Best && Place.Radius <= 0.f)
+			if (Distance < Best && Place.Radius <= 0.f && BCTestMap::IsPlaceHere(UI->GetPlayWorld(), Place.Id))
 			{
 				Best = Distance;
 				UnderPointer = Place.Name;
@@ -162,6 +188,22 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 
 	P.Image(Brush(TEXT("paper")), FVector2f::ZeroVector, Size, bSmall ? FLinearColor(0.80f, 0.78f, 0.74f, 0.96f) : FLinearColor(0.95f, 0.93f, 0.88f));
 
+	// Land, woods, water and houses are one printed picture; roads, names and signs are drawn over it and stay sharp.
+	const FName Sheet(TEXT("roadmap"));
+	const bool bSheet = HasPicture(Sheet);
+	if (bSheet)
+	{
+		const FVector2f Whole(2.f * WorldHalf * Scale, 2.f * WorldHalf * Scale);
+		P.Turned(Brush(Sheet), ToLocal(FVector2f::ZeroVector, Size), Whole, -Turn, bSmall ? FLinearColor(0.88f, 0.87f, 0.85f, 0.97f) : FLinearColor::White);
+		if (!bSmall)
+		{
+			const FVector2f A = ToLocal(FVector2f(-WorldHalf, -WorldHalf), Size);
+			const FVector2f C = ToLocal(FVector2f(WorldHalf, WorldHalf), Size);
+			P.Lines({ A, FVector2f(C.X, A.Y), C, FVector2f(A.X, C.Y), A }, FLinearColor(0.10f, 0.07f, 0.045f), 2.f);
+			++P.Layer;
+		}
+	}
+
 	// What the page shows, in map metres
 	const FVector2f Middle = ToMap(Size * 0.5f, Size);
 	const float Reach = Size.Size() * 0.5f / Scale + 20.f;
@@ -187,7 +229,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 	{
 		for (const FBCMapLake& Lake : Map->Lakes)
 		{
-			if (IsSeen(Lake.Min, Lake.Max))
+			if (!bSheet && IsSeen(Lake.Min, Lake.Max))
 			{
 				for (int32 Index = 0; Index + 1 < Lake.Hatch.Num(); Index += 2)
 				{
@@ -204,7 +246,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		const float Weight = bSmall ? 1.25f : 1.f;
 		for (const FBCMapLine& Line : Map->Lines)
 		{
-			if (!IsSeen(Line.Min, Line.Max))
+			if (!IsSeen(Line.Min, Line.Max) || (bSheet && Line.Kind == EBCMapLine::River))
 			{
 				continue;
 			}
@@ -284,16 +326,41 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 	}
 	++P.Layer;
 
+	// Names do not lie on one another. Missions choose first, then the towns, then the places.
+	TArray<FSlateRect> Taken;
+	const auto Claim = [&Taken](const FString& Words, const FVector2f& Top, const FSlateFontInfo& Letters, bool bAlways)
+	{
+		const FVector2f Extent = Measure(Words, Letters);
+		const FSlateRect Rect(Top.X - Extent.X * 0.5f - 3.f, Top.Y, Top.X + Extent.X * 0.5f + 3.f, Top.Y + Extent.Y);
+		const bool bFree = !Taken.ContainsByPredicate([&Rect](const FSlateRect& Other) { return FSlateRect::DoRectanglesIntersect(Rect, Other); });
+		if (bFree || bAlways)
+		{
+			Taken.Add(Rect);
+		}
+		return bFree || bAlways;
+	};
+	TArray<bool> bMarkerNamed;
+	bMarkerNamed.Init(false, Hud.Markers.Num());
+	if (!bSmall)
+	{
+		const FSlateFontInfo Letters = Printed(EFace::Bold, 12.f);
+		for (int32 Index = 0; Index < Hud.Markers.Num(); ++Index)
+		{
+			const FBCUIMarker& Marker = Hud.Markers[Index];
+			bMarkerNamed[Index] = !Marker.Label.IsEmpty() && Claim(Marker.Label, ToLocal(FBCMapData::FromWorld(Marker.Position), Size) + FVector2f(0.f, 26.f * 0.55f), Letters, Marker.bEdge);
+		}
+	}
+
 	if (Map.IsValid())
 	{
 		if (!bSmall && Scale > 1.1f)
 		{
 			// Street names along the street
-			const FSlateFontInfo Small = Font(EFace::Text, 9.f);
-			TSet<FString> Printed;
+			const FSlateFontInfo Small = Printed(EFace::Text, 10.f);
+			TSet<FString> Done;
 			for (const FBCMapLine& Line : Map->Lines)
 			{
-				if (Line.Name.IsEmpty() || Line.Kind == EBCMapLine::Path || Line.Points.Num() < 2 || !IsSeen(Line.Min, Line.Max) || Printed.Contains(Line.Name))
+				if (Line.Name.IsEmpty() || Line.Kind == EBCMapLine::Path || Line.Points.Num() < 2 || !IsSeen(Line.Min, Line.Max) || Done.Contains(Line.Name))
 				{
 					continue;
 				}
@@ -312,24 +379,35 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 				}
 				const FSlateRenderTransform Rotate{ FQuat2f(Angle) };
 				FSlateDrawElement::MakeText(OutDrawElements, P.Layer, AllottedGeometry.ToPaintGeometry(Words, FSlateLayoutTransform((A + B) * 0.5f - Words * 0.5f), Rotate, FVector2f(0.5f, 0.5f)), Line.Name, Small, ESlateDrawEffect::None, P.Tint(Print));
-				Printed.Add(Line.Name);
+				Done.Add(Line.Name);
 			}
 			++P.Layer;
 		}
+		if (!bSmall && Scale < 1.4f)
+		{
+			for (const FBCMapPlace& Place : Map->Places)
+			{
+				if (Place.Radius > 0.f && BCTestMap::IsPlaceHere(UI->GetPlayWorld(), Place.Id))
+				{
+					// Above the houses of a town, so that both can be read; Dallas is large enough to carry its name.
+					const float Letters = Place.Radius > 400.f ? 30.f : 20.f;
+					const FVector2f Top = ToLocal(Place.Position, Size) - FVector2f(0.f, Place.Radius > 400.f ? Letters : Place.Radius * Scale + Letters * 1.6f);
+					const FSlateFontInfo Head = Printed(EFace::Head, Letters);
+					Claim(Place.Name.ToUpper(), Top, Head, true);
+					P.Text(Place.Name.ToUpper(), Top, Head, FLinearColor(0.06f, 0.035f, 0.02f, 0.95f), 0.5f);
+				}
+			}
+		}
+		const FSlateFontInfo PlaceLetters = Printed(EFace::Text, 11.f);
 		for (const FBCMapPlace& Place : Map->Places)
 		{
 			const FVector2f At = ToLocal(Place.Position, Size);
-			if (At.X < -80.f || At.Y < -30.f || At.X > Size.X + 80.f || At.Y > Size.Y + 30.f)
+			if (At.X < -80.f || At.Y < -30.f || At.X > Size.X + 80.f || At.Y > Size.Y + 30.f || !BCTestMap::IsPlaceHere(UI->GetPlayWorld(), Place.Id))
 			{
 				continue;
 			}
 			if (Place.Radius > 0.f)
 			{
-				if (!bSmall && Scale < 1.4f)
-				{
-					const float Letters = Place.Radius > 400.f ? 27.f : 19.f;
-					P.Text(Place.Name.ToUpper(), At - FVector2f(0.f, Letters), Font(EFace::Head, Letters), FLinearColor(0.08f, 0.05f, 0.03f, 0.88f), 0.5f);
-				}
 				continue;
 			}
 			const FName Sign = SignFor(Place.Type);
@@ -342,9 +420,9 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 			{
 				P.Box(At - FVector2f(3.f, 3.f), FVector2f(6.f, 6.f), Print);
 			}
-			if (!bSmall && Scale > 0.34f)
+			if (!bSmall && Scale > 0.34f && Claim(Place.Name, At + FVector2f(0.f, Mark * 0.55f), PlaceLetters, false))
 			{
-				P.Text(Place.Name, At + FVector2f(0.f, Mark * 0.55f), Font(EFace::Text, 10.f), Print, 0.5f);
+				P.Text(Place.Name, At + FVector2f(0.f, Mark * 0.55f), PlaceLetters, Print, 0.5f);
 			}
 		}
 		++P.Layer;
@@ -365,8 +443,9 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		return At;
 	};
 
-	for (const FBCUIMarker& Marker : Hud.Markers)
+	for (int32 MarkerIndex = 0; MarkerIndex < Hud.Markers.Num(); ++MarkerIndex)
 	{
+		const FBCUIMarker& Marker = Hud.Markers[MarkerIndex];
 		bool bOutside = false;
 		const FVector2f At = Hold(ToLocal(FBCMapData::FromWorld(Marker.Position), Size), Marker.bEdge, bOutside);
 		if (bOutside)
@@ -378,9 +457,9 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		const bool bBad = Marker.Kind == TEXT("danger") || Marker.Kind == TEXT("police");
 		P.Image(Brush(HasPicture(Sign) ? Sign : FName(TEXT("i_objective"))), At - FVector2f(Mark, Mark) * 0.5f + FVector2f(1.f, 1.f), FVector2f(Mark, Mark), FLinearColor(0.f, 0.f, 0.f, 0.6f));
 		P.Image(Brush(HasPicture(Sign) ? Sign : FName(TEXT("i_objective"))), At - FVector2f(Mark, Mark) * 0.5f, FVector2f(Mark, Mark), bBad ? FLinearColor(0.10f, 0.14f, 0.32f) : FLinearColor(0.60f, 0.05f, 0.02f));
-		if (!bSmall && !Marker.Label.IsEmpty())
+		if (bMarkerNamed[MarkerIndex])
 		{
-			P.Text(Marker.Label, At + FVector2f(0.f, Mark * 0.55f), Font(EFace::Bold, 11.f), Red, 0.5f);
+			P.Text(Marker.Label, At + FVector2f(0.f, Mark * 0.55f), Printed(EFace::Bold, 12.f), Red, 0.5f);
 		}
 	}
 

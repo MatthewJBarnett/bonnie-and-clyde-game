@@ -12,11 +12,8 @@ unreal/**/.vs/
 # Unreal writes these itself
 unreal/**/Build/Mac/*.PackageVersionCounter
 unreal/**/Build/Mac/Resources/Sandbox.NoNet.entitlements
-# Models and textures are built on each computer from assets-src (docs/RENDER_JOBS.md); only their lists are kept here.
-unreal/BonnieClyde/SourceArt/**
-!unreal/BonnieClyde/SourceArt/**/
-!unreal/BonnieClyde/SourceArt/**/*.json
-!unreal/BonnieClyde/SourceArt/**/*.md
+# Models, textures and their lists are built from assets-src (docs/RENDER_JOBS.md) or come together from the art branches. In git they would collide with those.
+unreal/BonnieClyde/SourceArt/
 unreal/BonnieClyde/Config/UserEngine.ini
 # Written by Scripts/world.sh when the whole map can be played
 unreal/BonnieClyde/Content/Data/world_ready.txt

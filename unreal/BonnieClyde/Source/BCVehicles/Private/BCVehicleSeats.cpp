@@ -222,6 +222,11 @@ bool ABCVehicle::GetFireArc(int32 Seat, float& OutYaw, float& OutHalfAngle) cons
 	return true;
 }
 
+bool ABCVehicle::HasHighSeat() const
+{
+	return GetSpec().bHighSeat;
+}
+
 FTransform ABCVehicle::GetWheelGrip(bool bLeft) const
 {
 	const FBCVehicleSpec& Spec = GetSpec();
@@ -504,7 +509,7 @@ void ABCVehicle::TakeWheel(APawn* Pawn)
 	{
 		return;
 	}
-	const bool bCanStart = Condition.Has(BCVehicleFlag::Keys) || Condition.Has(BCVehicleFlag::HotWired) || GetSpec().bTractor || GetSpec().Engine == TEXT("tee");
+	const bool bCanStart = Condition.Has(BCVehicleFlag::Keys) || Condition.Has(BCVehicleFlag::HotWired) || GetSpec().bHandCrank;
 	if (bCanStart)
 	{
 		SetEngineOn(true);

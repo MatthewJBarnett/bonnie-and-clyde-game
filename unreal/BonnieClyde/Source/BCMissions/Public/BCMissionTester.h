@@ -4,12 +4,14 @@
 #include "BCMissionTester.generated.h"
 
 class ABCMissionRun;
+class FBCStoryPlayer;
 class UBCMissionsComponent;
 struct FBCMissionDef;
 
 /**
  * Plays every mission and encounter by itself, stage by stage, with each answer of every choice, and writes Saved/MissionTest.json.
  * Start the game with -BCMissionTest (it quits with 0 or 1 when done; -BCMissionFilter=st_ takes only ids that contain st_), or use BC.Mission.Test.
+ * That test finishes stages without doing them. With -BCStoryTest=story (or side, or part of an id), or BC.Story.Test, FBCStoryPlayer plays them instead.
  * Does nothing otherwise.
  */
 UCLASS()
@@ -19,10 +21,12 @@ class BCMISSIONS_API UBCMissionTester : public UTickableWorldSubsystem
 
 public:
 	void Start(const FString& Filter, bool bInQuit);
+	/** story, side, or part of an id. */
+	void StartStory(const FString& What, bool bResume, bool bInQuit);
 
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 	virtual void Tick(float DeltaTime) override;
-	virtual bool IsTickable() const override { return bRunning; }
+	virtual bool IsTickable() const override { return bRunning || Story.IsValid(); }
 	virtual TStatId GetStatId() const override;
 
 protected:
@@ -50,6 +54,7 @@ private:
 	void Finish();
 
 	bool bRunning = false;
+	TSharedPtr<FBCStoryPlayer> Story;
 	bool bQuit = false;
 	bool bFilled = false;
 	FString Only;

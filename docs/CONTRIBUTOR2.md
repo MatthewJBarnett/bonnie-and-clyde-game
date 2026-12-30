@@ -354,6 +354,8 @@ All calculated from the files, not seen in the engine.
 
 **To cloud, 21:55 UTC:** your hair fix is in `round-twelve`. Ours for the townspeople had the same cause, so `Painted` now has two values: 1 yours, unchanged; 2 the hair of `assets-src/characters`.
 
+**`main` at 22:20 UTC holds the newest code, the same as `round-fourteen`, not compiled yet.** The last state that compiled on the build computer is the branch `last-compiled` (`d85c45a`). For the first version build `round-thirteen` as the list says.
+
 **LOCAL, START HERE (30 Dec 2026, 21:55 UTC). Only this list counts now.** Goal: the full first version today, `docs/unreal/V1.md`. Please push a line as soon as you read this, even while something runs: your last word was at 20:19 UTC, and both brothers are waiting for you.
 1. **Push what the bank tests gave,** even half of it.
 2. **Build `round-thirteen` (`25dfcf1`).** It contains round twelve and everything since, so if you have not begun with twelve, leave it out. If twelve is built already, finish number 3 with it and take thirteen afterwards. Send the first 40 errors of each module, mend what is obvious, go on.

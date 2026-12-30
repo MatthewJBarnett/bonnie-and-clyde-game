@@ -27,6 +27,10 @@ public:
 	bool IsRetired() const { return RetiredFor > 0.4f; }
 	void AgeRetired(float DeltaTime) { RetiredFor += DeltaTime; }
 	void Reuse();
+	/** Same shape: only the paint and the driver are new. */
+	bool Fits(const FBCCarView& View) const;
+	/** Chooses the mesh for this distance. */
+	void SetDetail(const UBCPopulationAsset& Asset, double DistanceToEye);
 
 private:
 	UPROPERTY() TObjectPtr<UBoxComponent> Solid;
@@ -41,19 +45,30 @@ private:
 	/** Paint, dust and lamps as custom primitive data, in the slots BCVehicles uses for the real ones. */
 	void Colour(UStaticMeshComponent& Mesh, FColor Lacquer, float Dirt) const;
 	void SetLampGlow(float Glow);
+	/** A person is a dozen skinned meshes: made when somebody can see them behind the glass, and hidden again further off. */
+	void ShowDriver(bool bShow);
 
 	int32 Model = INDEX_NONE;
 	float LampGlow = -1.f;
 	int32 Paint = INDEX_NONE;
 	bool bStandIn = false;
+	/** 0 near, 1 to 3 the lighter meshes. */
+	int32 FarLevel = 0;
 	bool bParked = false;
+	/** Shown now; dressed for this paint; there is one at all. */
 	bool bDriver = false;
+	bool bDriverDressed = false;
+	bool bDriven = false;
 	float WheelRadius = 36.f;
 	float WheelTurn = 0.f;
 	float LastSpeed = 0.f;
 	float Pitch = 0.f;
 	float Bounce = 0.f;
 	float RetiredFor = 0.f;
+	/** The ground under the front and the rear axle against the lane there: found, and shown. */
+	double GroundFound[2] = { 0.0, 0.0 };
+	double GroundShown[2] = { 0.0, 0.0 };
+	float GroundTimer = 0.f;
 	FVector Offset = FVector::ZeroVector;
 	FVector LastTarget = FVector::ZeroVector;
 };

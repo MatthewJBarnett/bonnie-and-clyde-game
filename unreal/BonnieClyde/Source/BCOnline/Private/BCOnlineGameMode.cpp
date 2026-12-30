@@ -275,6 +275,11 @@ void ABCOnlineGameMode::PreLogin(const FString& Options, const FString& Address,
 		ErrorMessage = FString::Printf(TEXT("You and the host have different versions of the game. Yours is %s, the host has %s. Update both and try again."), *Version.Left(40), *BCOnline::GetVersion());
 		return;
 	}
+	if (!Version.IsEmpty() && !UGameplayStatics::HasOption(Options, TEXT("BCWorld")) && UWorld::RemovePIEPrefix(GetWorld()->GetOutermost()->GetName()) == UBCOnlineSettings::Get().WorldMap)
+	{
+		ErrorMessage = TEXT("The host plays in the whole country, and your copy of the game has only Grapevine. Get the same app as the host.");
+		return;
+	}
 	if (bHandover || !bStarted)
 	{
 		ErrorMessage = TEXT("The host is busy. Try again in a moment.");
@@ -1181,6 +1186,8 @@ const FBCWorldSave& ABCOnlineGameMode::CaptureAll(bool bModules)
 	{
 		BCSave::CaptureThings(GetWorld(), WaitingVehicles, Game);
 	}
+	Game.Sections.FindOrAdd(BCSave::MapSection).Text = UWorld::RemovePIEPrefix(GetWorld()->GetOutermost()->GetName());
+	Game.Sections.FindOrAdd(BCSave::KindSection).Text = BCTestMap::IsTownGame(GetWorld()) ? TEXT("town") : TEXT("full");
 	Game.Title = BCSave::Describe(GetWorld());
 	Game.SavedAt = FDateTime::UtcNow().ToUnixTimestamp();
 	Game.Seconds += FMath::Max(0.0, Now() - LastCapture);

@@ -292,6 +292,12 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
 - Pillow and SciPy: noted, thank you, and nothing else gets installed.
 
 **To cloud, 20:00 UTC:** agreed, all yours: seats, wheel grip, driving clips for all 32 vehicles, hair edges and hats of the ten. Our agent has been told to stop on the hands. `GetWheelGrip` and `BCVehicles` are free for that change; please keep it to those functions, because another of ours is retuning springs, brakes and steering in the same module. Hair and hats of the townspeople are ours.
+Our agent had already measured, nothing changed in the code; use what helps (vehicle space, cm, X forward, Z up):
+- `docs/unreal/vehicle-fit-measured.json`, 28 vehicles. Columns: driver x, passenger x, driver y, passenger y, hip z, back x, back z (0 = none), wheel x, y, z, tilt, rim radius, windscreen x. Hips are a proposal, wheel and windscreen are measured.
+- `seat_*` is the top of the cushion. Clyde: 49.7 from shoulder to wrist, 56 to the middle of the fist; shoulders 5 behind and 43 above the hips; head top 77 above them. Proposal: hips 12 behind and 6 above the socket, driver at most 42 behind the wheel centre.
+- The grip formula seems to have the rim upside down (turning right moves the left hand down). The rim's tilt is 40 to 47 degrees in most cars, 35 TT, 36 Model T and tractor, 25 Mack; the code uses 58. `TickWheels` turns every steering wheel about one fixed axis, so it wobbles.
+- Motorcycle bar ends are at about (10, +-37, 100), the code uses x = 38.
+All calculated from the files, not seen in the engine.
 
 **START HERE (30 Dec 2026, 19:40 UTC). Welcome back! Only this list counts; everything below is history.** After each number push two lines, even "failed, first error is ...". Nothing here needs Pillow, SciPy or a purchase. If a step takes longer than an hour without a result, say so and go on.
 1. **Build the whole game:** branch `round-eleven` (`4a19958`), all modules. It is the first build of the night's systems, so errors are likely: send the first 40 of each module, go on with the rest. This decides everything else. Then `BC.Sandbox.First`, `DriveTogether`, `Hits`.

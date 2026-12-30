@@ -30,6 +30,7 @@ Status is one of: not started, in progress (name the branch), on main.
 4. To hand an area over, both leads agree, then the row changes. An untouched row is not free to take without asking.
 
 ## Agreed
+- Matthew approved MakeHuman's CC0 base body, face shapes, eyes and skeleton for the ten playable characters only. Terms: `docs/ASSETS.md`.
 - The world is one dense 4.4 km map: `docs/WORLD.md`. Fifteen towns became one city and a few small towns.
 - Where the contributor 2 rows and the Matthew rows conflict, the contributor 2 claim wins.
 - The `cast` split below is accepted. The shared contract is "Playable cast" in `docs/ARCHITECTURE.md`; contributor 2 may correct it.
@@ -46,8 +47,3 @@ Status is one of: not started, in progress (name the branch), on main.
   share (clyde, bonnie, buck, blanche) from `cast`.
 - **Known gap**: the first `player` system was begun before the ten-character plan and handles only Clyde and Bonnie. The swarm will widen it to any
   cast member and any number of partners as soon as that first version is finished.
-- **Waiting for Matthew's own decision: one exception to "no outside assets".** Contributor 2 asks to start the ten playable characters from the MakeHuman base
-  body, face shapes, eyes and skeleton, which its makers released into the public domain (CC0: `LICENSE.md` section C in github.com/makehumancommunity/makehuman).
-  Likenesses, clothes, hair, hats, skin and animation would still be our own work in Blender. Reason: realistic faces and hands are the hardest thing to
-  build from nothing. Nothing from MakeHuman is in this repository, and none will be added unless Matthew agrees. If he does, `docs/ASSETS.md`,
-  `docs/BLENDER.md` and rule 11 of `docs/ARCHITECTURE.md` need the exception written in.

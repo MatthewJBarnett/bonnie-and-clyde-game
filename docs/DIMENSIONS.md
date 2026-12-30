@@ -53,7 +53,7 @@ One dense, connected map. See `docs/WORLD.md`.
 - Real figures appear (Bonnie, Clyde, the gang, Frank Hamer). Officers and civilians who were killed get fictional
   names, and the story shows the cost of the violence.
 - No children as targets, no sexual content. Segregation-era Texas is acknowledged with respect; no slurs.
-- Every asset is made by us, in Blender or in code. Nothing is downloaded from asset sites or other projects.
+- Every asset is made by us, in Blender or in code. Nothing is downloaded from asset sites or other projects, except the approved base body in `docs/ASSETS.md`.
 
 ## Honest target
 A studio with thousands of people and a native engine makes GTA 6. This is a browser game made by agents. The aim is the

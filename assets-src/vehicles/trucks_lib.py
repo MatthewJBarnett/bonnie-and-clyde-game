@@ -492,7 +492,9 @@ def plate_image(txt, state='TEXAS', yr='33', bg=(24, 25, 28, 255), fg=(222, 205,
     picture('plate', 512, 248, dr, bg=bg, wear=.30)
 
 # ---------- assembly, bake, LODs, export ----------
-def reset(paint, dirt=1.): kit.reset(); _LET.clear(); PARTS.clear(); PIV.clear(); PAR.clear(); EMPTY.clear(); WHEELS.clear(); TM.OUT.clear(); TM.PAINT[0] = paint; TM.DIRT[0] = dirt
+_SPEC0 = {}
+def reset(paint, dirt=1.):
+    _SPEC0 or _SPEC0.update(SPEC); SPEC.clear(); SPEC.update(_SPEC0); kit.reset(); _LET.clear(); PARTS.clear(); PIV.clear(); PAR.clear(); EMPTY.clear(); WHEELS.clear(); TM.OUT.clear(); TM.PAINT[0] = paint; TM.DIRT[0] = dirt
 def arrays(p):
     me = p.me; me.calc_loop_triangles(); n = len(me.vertices); co = np.empty(n * 3); me.vertices.foreach_get('co', co); T = len(me.loop_triangles); tv = np.empty(T * 3, int); tl = np.empty(T * 3, int); mi = np.empty(T, int); me.loop_triangles.foreach_get('vertices', tv); me.loop_triangles.foreach_get('loops', tl); me.loop_triangles.foreach_get('material_index', mi)
     uv = np.zeros((T * 3, 2)); L = me.uv_layers.active

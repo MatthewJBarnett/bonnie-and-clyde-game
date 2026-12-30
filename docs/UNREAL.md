@@ -13,6 +13,9 @@ missions and residents, exported by `node tools/export-data.mjs`. `docs/WORLD.md
 - Any file that uses `MARK_PROPERTY_DIRTY_FROM_NAME` includes `Net/Core/PushModel/PushModel.h`, and its module lists `NetCore`.
 - No `/*` inside a comment (`UI/*.png`). A local or parameter may not have the name of a class member: shadowing is an error.
 - Path-following results need `Navigation/PathFollowingComponent.h`. `FKey` needs `InputCore`, `FUniqueNetIdWrapper` needs `CoreOnline` in Build.cs.
+- `FPostProcessSettings::FilmGrainScale` is an `FVector2f`. A `for` over an iterator that always breaks is an error: use `if (TActorIterator<T> It(World); It)`.
+- `DefaultScalability.ini` may only hold variables that the engine marks as scalability variables; set others in `UBCGameUserSettings`.
+- An enum `EBCThing` and a struct `FBCThing` get the same Python name: give one a `ScriptName`.
 - Only call an interface function that already exists in the interface header.
 - Do not touch private members of engine nodes; go through a setter or the property system.
 - A header that names a class which is not written yet stops every module. Write the class, even if small, before you mention it.

@@ -105,7 +105,7 @@ def surface(name, kind, axles, dirty=1., col=(.5, .5, .5), img=None, **k):
         ce = g.cells(290, feature='DISTANCE_TO_EDGE'); grain = ce.ss(0, .10); crk = 1 - g.cells(34, v=g.scale(g.pos, (1, 1, 1)), feature='DISTANCE_TO_EDGE').ss(0, .035); crk = crk * g.noise(6, 3).ss(.48, .64); worn = (g.noise(4.5, 4).ss(.45, .72) * .6 + g.point.ss(.51, .57) * .5).clip()
         c = g.mul(col, .7 + n2 * .5); c = g.mix(worn * .7, c, tuple(min(1, v * 2.1 + .035) for v in col)); c = g.mix(crk * .75, c, tuple(v * .22 for v in col)); c = g.mix(cr * .7, c, tuple(v * .25 for v in col)); return m, finish(g, c, .50 - worn * .14 + n3 * .1 + crk * .3, 0., dust, mud, grain * .30 + g.noise(40, 4) * .8 - crk * .8, .0010)
     if kind in ('cloth', 'canvas'):
-        s = .0016 if kind == 'cloth' else .0022; a, b = g.sin(g.u * (2 * math.pi / s)), g.sin(g.v * (2 * math.pi / s)); wv = (a * b) * .5 + .5; st = g.noise(3, 5).ss(.45, .7); fz = g.noise(700, 2)
+        wv = g.noise(260, 2); st = g.noise(3, 5).ss(.45, .7); fz = g.noise(700, 2)
         c = g.mul(col, .72 + n2 * .35 + fz * .22); c = g.mix(st * (.35 if kind == 'canvas' else .2), c, tuple(v * .55 for v in col)); c = g.mix(cr * .5, c, tuple(v * .4 for v in col)); 
         if kind == 'canvas': c = g.mix(g.nz.ss(.4, 1) * .35, c, tuple(v * .7 + .16 for v in col))
         return m, finish(g, c, .93, 0., dust, mud, wv * .5 + fz * .6 + g.noise(16, 4) * 1.6, .0010, spec=.25)

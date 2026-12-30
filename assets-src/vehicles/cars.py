@@ -33,7 +33,7 @@ SHOTS = {'tip': ((-.2, -3.4, .35), (.65, -1.9, .45), 60), 'step': ((2.0, -1.5, 1
 def build(name):
     sp = CARS[name]; kit.reset(); MT.DUST = sp.get('dustcol', (.33, .235, .15)); bpy.context.scene.render.threads = 4; B = Build(); B.spec = {k: v for k, v in sp.items() if k not in ('doorsign', 'notes', 'tags', 'palette')}; c = Parts(sp, B); c.build(sp.get('extras', ())); at = {s: 'paint' for s in PAINT}; at.update({s: 'cabin' for s in CABIN}); hero = sp.get('hero')
     for ch in B.chunks: # texture density by importance
-        n, s = ch.node, ch.st; ch.dens *= {'chassis': .45, 'floor': .3, 'exhaust': .55, 'spring': .5, 'rubber': .7, 'core': .7, 'canvasin': .5, 'liner': .5, 'paint_in': .45, 'mat': .8, 'reflector': .3, 'leather': 1.1, 'cloth': 1., 'garnish': 1.1, 'wheelpaint': 1.2, 'tyre': .9, 'chrome': 1., 'nickel': 1., 'steel': .8, 'firewall': .5, 'canvas': .8, 'topcloth': .6}.get(s, 1.)
+        n, s = ch.node, ch.st; ch.dens *= {'chassis': .45, 'floor': .3, 'exhaust': .55, 'spring': .5, 'rubber': .7, 'core': 3., 'canvasin': .5, 'liner': .5, 'paint_in': .45, 'mat': .8, 'reflector': .3, 'leather': 1.1, 'cloth': 1., 'garnish': 1.1, 'wheelpaint': 1.2, 'tyre': .9, 'chrome': 1., 'nickel': 1., 'steel': .8, 'firewall': .5, 'canvas': .8, 'topcloth': .6}.get(s, 1.)
     sizes = sp.get('sizes', {'paint': 4096, 'trim': 4096, 'cabin': 2048 if not hero else 4096}); print(f'{name}: {B.tris():,} tris, {len(B.chunks)} surfaces', flush=True); ims = images(name, sp, c); MT.TMPIMS = ims; spec = {'material': material(sp, ims, (c.yf, c.yr))}; objs, mats = MT.objects(B, spec, at, sizes); return sp, c, B, objs, mats, at, sizes, ims
 def openup(objs, sp, shot):
     """Poses parts for a picture."""

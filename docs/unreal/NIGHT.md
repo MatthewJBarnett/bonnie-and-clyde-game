@@ -26,3 +26,4 @@ Not covered by that: spending money, creating accounts, changing who can see the
 
 ## Waiting for a person
 - Epic Online Services product for playing over the internet by invite code (free, needs an account).
+- **MetaHuman for faces?** Asked Matthew at 10:40 UTC. It breaks the rule that every asset is made by us, and needs an Epic account and Epic's terms on the build computer. The cast is contributor 2's, so he has to agree as well.

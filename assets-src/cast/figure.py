@@ -142,14 +142,17 @@ def keys(o, rest, shapes):
 
 # ---------------------------------------------------------------- eyes
 IRIS = dict(brown=((.105, .046, .019), (.21, .100, .038)), dark=((.036, .017, .010), (.075, .036, .018)), blue=((.075, .12, .17), (.20, .24, .265)), grey=((.105, .13, .14), (.22, .23, .22)), green=((.10, .125, .055), (.26, .20, .075)), hazel=((.105, .078, .034), (.24, .125, .042)))
+def eye_rough(size=256):
+    """dull iris under the clear cornea, wet white: otherwise the iris mirrors every lamp and eyes look blind from afar"""
+    g = (np.arange(size) + .5) / size * 2 - 1; u, v = np.meshgrid(g, g); k = np.hypot(u, v) / .29; a = np.ones((size, size, 3), 'f4'); a[..., 1] = .85 - .67 * ss(.98, 1.10, k); a[..., 2] = 0; return a
 def eyeball_tex(col, size=1024, seed=3):
     """equal-angle picture of the eye seen from the front: iris fibres, limbal ring, veins towards the corners"""
     g = (np.arange(size) + .5) / size * 2 - 1; u, v = np.meshgrid(g, g); r = np.hypot(u, v); a = np.arctan2(v, u); rng = np.random.default_rng(seed); k = r / .29; outer, inner = map(np.array, IRIS[col])
     def ring_noise(n, amp=1.):  # noise that runs along the radius
         t = rng.normal(size=(9, n)); t = np.concatenate([t, t[:, :1]], 1); x = (a / (2 * np.pi) + .5) * n; y = np.clip(k, 0, 1) * 7.99; i, j = x.astype(int), y.astype(int); f, h = x - i, y - j; return amp * ((t[j, i] * (1 - f) + t[j, i + 1] * f) * (1 - h) + (t[j + 1, i] * (1 - f) + t[j + 1, i + 1] * f) * h)
     fib = .5 + .22 * ring_noise(150) + .16 * ring_noise(60) + .12 * ring_noise(320); C = inner + (outer - inner) * ss(.35, .80, k + .05 * ring_noise(40))[..., None]; C = C * np.clip(.45 + 1.1 * fib, .15, 2)[..., None]; C *= (1 + .45 * np.exp(-((k - .47 - .02 * ring_noise(30)) / .05) ** 2))[..., None]
-    C *= (1 - .80 * ss(.80, 1.0, k))[..., None]; C *= ss(.31, .36, k + .008 * ring_noise(90))[..., None] * .985 + .004
-    W = np.ones((size, size, 3)) * np.array([.60, .545, .485]); W = W * (1 - .13 * ss(.45, 1., r))[..., None]; vein = np.zeros((size, size))
+    C *= .80 * (1 - .92 * ss(.74, .96, k))[..., None]; C *= ss(.31, .36, k + .008 * ring_noise(90))[..., None] * .985 + .004
+    W = np.ones((size, size, 3)) * np.array([.50, .445, .390]); W = W * (1 - .13 * ss(.45, 1., r))[..., None]; vein = np.zeros((size, size))
     for _ in range(46):
         b = rng.choice([0, np.pi]) + rng.normal(0, .55); q = 1.0; w = rng.uniform(.6, 1.5)
         while q > rng.uniform(.36, .62):
@@ -180,8 +183,8 @@ def mouth(p):
     return out
 
 def eyes(p, col='brown', look=(0, 0)):
-    out = []; n = 40; R = .0139; IR = .0060; m = NT('eye_ball'); m.put(Base_Color=m.n('TexImage', 0, dict(image=image('eye_' + col, eyeball_tex(col)))), Roughness=.10, Specular_IOR_Level=.5, Subsurface_Weight=.15, Subsurface_Radius=(.6, .3, .2), Subsurface_Scale=.002)
-    g = kit.material('eye_cornea', (0, 0, 0), .012, 0, Alpha=.12, IOR=1.5, Specular_IOR_Level=1.); g.surface_render_method = 'BLENDED'
+    out = []; n = 40; R = .0139; IR = .0060; m = NT('eye_ball'); rt = m.n('TexImage', 0, dict(image=image('eye_rough', eye_rough(), False))); sp = m.t.nodes.new('ShaderNodeSeparateColor'); m.t.links.new(rt, sp.inputs[0]); m.put(Base_Color=m.n('TexImage', 0, dict(image=image('eye_' + col, eyeball_tex(col)))), Roughness=sp.outputs[1], Metallic=sp.outputs[2], Specular_IOR_Level=.35, Subsurface_Weight=.15, Subsurface_Radius=(.6, .3, .2), Subsurface_Scale=.002)
+    g = kit.material('eye_cornea', (0, 0, 0), .03, 0, Alpha=.09, IOR=1.5, Specular_IOR_Level=1.); g.surface_render_method = 'BLENDED'
     a = np.linspace(0, 2 * np.pi, n + 1)[:-1]; pi = math.asin(IR / R)
     for side in 'lr':
         h = p.co[np.unique(np.array(p.G[f'helper-{side}-eye'][0]))]; c = np.array([(h[:, 0].max() + h[:, 0].min()) / 2, 0, (h[:, 2].max() + h[:, 2].min()) / 2]); c[1] = h[:, 1].min() + R + .0009

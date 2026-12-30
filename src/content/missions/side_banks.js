@@ -356,14 +356,14 @@ const gibsland={ id:'bk_gibsland', title:'Thunder', kind:'side', theme:'bank', g
  blurb:'When it thunders, the president of the Bienville Parish Bank shuts himself in the vault and leaves the drawers standing open. The sheriff sleeps on the other side of the wall. Everybody else in Gibsland owns a shotgun.',
  setup:{hour:12.5,weather:'heat',weapons:{revolver:24}},
  stages:[
-  talk(`lucille: I know who you are, so you needn't buy anything.
+  talk(`lucille: I know who you are, so you needn't buy anything. Mr. Frye in Grapevine plays chess with our banker, by mail. In July he put in a page about your hats. I am the one who sorts the mail.
    bonnie: We came in for thread.
       > any
       > kelly: We came in for... thread.
       > dillinger: I'm only here for the thread.
       > nelson: Who says we are anybody?
       > floyd: Just passing, ma'am. Thread, if you have it.
-   lucille: Auguste Lemoine has a letter in his desk with my name on it. He wrote it in May. He has not posted it. I am the postmistress. I would know.
+   lucille: Auguste Lemoine has a letter in his desk with my name on it. He wrote it in May. He has not posted it. I would know.
    clyde: You want us to rob a bank for a letter.
       > any
       > dillinger: I've been asked to rob banks for a lot of reasons. A letter's new.
@@ -576,7 +576,8 @@ const boise={ id:'bk_boise', title:'Forty Thousand Dollars', kind:'side', theme:
  blurb:'The bank that everyone in Boise City hates keeps their seed notes in the same safe as the money. One match would plant half the county. The banker is oddly glad to see you.',
  setup:{hour:9,weather:'cloudy',weapons:{revolver:24}},
  stages:[
-  talk(`hattie: Forty-one families put up their mule, or their plow, or next year's wheat, for a sack of seed. It didn't rain. He's calling the notes on Saturday.
+  talk(`hattie: Prudence Tuttle at the bank gets letters from a Mr. Frye, in Texas. She reads them out to me while I do the beans. He says that you were very polite.
+   hattie: Forty-one families put up their mule, or their plow, or next year's wheat, for a sack of seed. It didn't rain. He's calling the notes on Saturday.
    clyde: And you want them to go missing.
       > any
       > floyd: Ma'am, I've been wanting to burn a drawer of those since I was twenty.
@@ -930,7 +931,8 @@ const joplin={ id:'bk_joplin', title:'Sundries', kind:'side', theme:'bank', give
  blurb:'Every Friday the mine company sends dollars down the hill and the miners get paid in paper. The difference is entered under "Sundries". The head teller would like to meet Sundries. The police chief is her brother.',
  setup:{hour:8,weather:'snow',weapons:{revolver:24,dynamite:1}},
  stages:[
-  talk(`stan: Company brings thirteen hundred dollars to the Miners State Bank each Friday. For us. We get seven hundred, and that is scrip, for company store.
+  talk(`stan: You are the ones from the letter. Miss Maddox at the bank has a friend, a Mr. Frye, he writes to all the banks. He says, these people come, and nobody is shot. So I ask for you.
+   stan: Company brings thirteen hundred dollars to the Miners State Bank each Friday. For us. We get seven hundred, and that is scrip, for company store.
    clyde: Where's the rest go?
       > any
    stan: There is line in the book. "Sundries". I ask who is Sundries. They say Stan, go home.

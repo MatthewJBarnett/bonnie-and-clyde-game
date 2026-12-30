@@ -159,6 +159,19 @@ def droplets(h, strength, count, seed, cell, inertia=.08, cap=5., ero=.25, dep=.
             v = math.sqrt(max(.01, v * v - dh / cell * 2.)); v = min(v, 4.); w *= 1 - evap
 
 @njit(parallel=True, cache=True)
+def paint(W, layer, a):
+    """Paints one layer over the others. W holds shares of 1 as 16-bit numbers, a is the opacity."""
+    m, n, k = W.shape
+    for i in prange(n):
+        for j in range(k):
+            t = min(1., max(0., a[i, j]))
+            if t <= 0.: continue
+            for q in range(m):
+                v = W[q, i, j]
+                if v: W[q, i, j] = np.uint16(v * (1. - t) + .5)
+            W[layer, i, j] = np.uint16(min(65535., W[layer, i, j] + t * 65535.))
+
+@njit(parallel=True, cache=True)
 def thermal(h, talus, iters, cell):
     """Loose ground slides until it reaches its angle of rest (talus is a slope, per cell)."""
     n = h.shape[0]

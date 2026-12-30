@@ -235,9 +235,9 @@ void UBCLifeSubsystem::Plan(FBCResidentState& Resident, bool bJump)
 	{
 		const FVector From = Resident.Body.IsValid() ? Resident.Body->GetActorLocation() - FVector(0.0, 0.0, BodyHeight) : Resident.Position;
 		Resident.Route.Add(From);
-		if (Before != Place)
+		if (Before != Place || bFarRoute)
 		{
-			if (bWasInside)
+			if (bWasInside && Before != Place)
 			{
 				Resident.Route.Add(DoorOf(Before));
 			}
@@ -741,6 +741,13 @@ void UBCLifeSubsystem::StepBody(FBCResidentState& Resident)
 	}
 	if (Resident.Mode == EBCBodyMode::Settling || (Resident.Mode == EBCBodyMode::Busy && FVector::DistSquared2D(Resident.Position, Resident.Target) > FMath::Square(700.0) && Time - Resident.ModeSince > 20.0))
 	{
+		if (FVector::DistSquared2D(Resident.Position, Resident.Target) > FMath::Square(6000.0))
+		{
+			// Far from it: planned anew, along the roads.
+			Resident.PlanKey = -1;
+			Resident.Mode = EBCBodyMode::Settling;
+			return;
+		}
 		// Back to where the day wants them.
 		Resident.Route = { Resident.Position, Resident.Target };
 		if (Resident.bTargetInside && FVector::DistSquared2D(Resident.Position, Resident.Target) > FMath::Square(1200.0))

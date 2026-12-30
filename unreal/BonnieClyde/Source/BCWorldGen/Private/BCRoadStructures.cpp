@@ -765,6 +765,15 @@ namespace BCStructures
 			const double Height = Tunnel.Info.Height;
 			const FVector Facing = bOpen ? Out : -Out;
 			const FVector Front = Center + Facing * 18.0;
+			if (bOpen)
+			{
+				// The landscape is cut away to a metre and a half in front of the mouth: a floor bridges it.
+				const FVector Lift(0.0, 0.0, 4.0);
+				const FVector Far = Out * 300.0;
+				const FVector Edge = Right * (Half + 150.0);
+				Writer.Face(Center - Edge + Lift, Center + Edge + Lift, Center + Edge + Far + Lift, Center - Edge + Far + Lift, FVector::UpVector, Floor, FLinearColor(0.f, 0.6f, 0.f, 0.f));
+				Writer.Face(Center - Edge + Far + Lift, Center + Edge + Far + Lift, Center + Edge + Far * 1.25 - Lift * 5.0, Center - Edge + Far * 1.25 - Lift * 5.0, FVector::UpVector, Floor, FLinearColor(0.f, 0.6f, 0.f, 0.f));
+			}
 			if (bOpen && Portal.Type != TEXT("cave_mouth"))
 			{
 				// A wall with the bore left open: each point of the outline is joined to the frame round it.

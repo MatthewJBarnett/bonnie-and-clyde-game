@@ -197,6 +197,7 @@ class Piece:
     def bolts(s, pts, mat='iron', r=.011, h=.007, out=(0, -1, 0)):
         """Small round heads on a wall."""
         o = A(out, float); u = np.cross(o, [0, 0, 1.]) if abs(o[2]) < .9 else A([1., 0, 0]); u /= np.linalg.norm(u); w = np.cross(o, u); a = np.linspace(0, 2 * np.pi, 9)
+        if not len(pts): return
         for p in np.atleast_2d(A(pts, float)): s.grid(np.stack([p + (np.cos(a)[:, None] * u + np.sin(a)[:, None] * w) * r * k + o * h * q for k, q in ((1, 0), (.85, .6), (.45, .95), (.02, 1.))], 1), mat)
     # -------------------------------------------- output
     def mesh_arrays(s, node):

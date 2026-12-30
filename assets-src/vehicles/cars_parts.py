@@ -59,10 +59,12 @@ class Parts(Shell):
         v = A([tw * .1, math.sin(.8) * (rr - .024), math.cos(.8) * (rr - .024)]); d = unit(A([.55, -math.sin(.8), -math.cos(.8)])); m.tube([v, v + d * .022, v + d * .034], .0036, 'brass', k=10, scale=[1, 1, 1.25], key='valve')
     def wheels(c):
         m, sp = c.m, c.sp; t = sp['track'] / 2; m.sym = False; o = {'wheel_fl': (t, c.yf), 'wheel_fr': (-t, c.yf), 'wheel_rl': (t, c.yr), 'wheel_rr': (-t, c.yr)}; i0 = len(m.chunks); ctr = A([t, c.yf, c.wr]); m.at('wheel_fl', ctr)
-        with local(m, ctr): c.wheel_at(); m.key = None; i1 = len(m.chunks); c.drum(sp.get('drum', .155))
+        with local(m, ctr): c.wheel_at(); m.key = None; i1 = len(m.chunks); fb = sp.get('frontbrake', True); c.drum(sp.get('drum', .155)) if fb else None
         i2 = len(m.chunks)
         for n, (x, y) in list(o.items())[1:]:
             m.at(n, (x, y, c.wr)); M = np.eye(3) if x > 0 else rot(0, 0, PI); m.copy(i0, i2, M @ rot({'wheel_fr': .9, 'wheel_rl': 2.1, 'wheel_rr': 4.}[n]), ctr, (x, y, c.wr), n)
+            if not fb and y > 0:
+                with local(m, (x, y, c.wr), M): c.drum(.15)
         c.wrange = (i0, i1, ctr)
         for q in sp.get('spares', []): # (x, y, z, facing): 'rear' or 'side'
             x, y, z, f, tilt = q; M = {'rear': rot(0, 0, PI / 2) @ rot(0, 0, 0), 'left': np.eye(3), 'right': rot(0, 0, PI)}[f]; M = (rot(tilt) if f == 'rear' else rot(0, tilt if f == 'right' else -tilt)) @ M; nd = 'spare' if f == 'rear' else 'spare_l' if f == 'left' else 'spare_r'; m.at(nd, (x, y, z)); m.copy(i0, i1, M @ rot(1.3), ctr, A([x, y, z]), nd); cv = sp.get('sparecover')

@@ -120,8 +120,8 @@ def dallas_palace():
         z += h
     for k, (bays, joints, corner) in R.items(): [(a.put('brick_parapet_panel' if k == 'f' else 'brick_parapet_plain', x, y, z, rot), a.put('coping_stone', x, y, z + 1.2, rot)) for x, y, rot in bays]; [a.put('brick_seam_p', *q[:2], z, q[2]) for q in joints]; a.put('brick_corner_p', *corner[:2], z, dict(f=0, r=90, b=180, l=270)[k])
     [a.put('roof_flat_a', -W / 2 + 1.25 + 2.5 * i, -D / 2 + 1.25 + 2.5 * j, z + .12) for i in range(N) for j in range(M)]; a.top = z
-    for x in (-5.8, 5.8): a.put('theatre_pier_44', x, -D / 2, 0); a.put('theatre_pier', x, -D / 2, 4.4)
-    a.put('theatre_marquee_palace', 0, -D / 2, 3.35); a.put('theatre_blade_palace', -4.4, -D / 2, 4.9); a.put('theatre_ticket_booth', 0, -D / 2 - 1.0, .0); [a.put('poster_case', x, -D / 2, 1.6) for x in (-.95 - .3, .95 + .3)]; [a.put('belt_terracotta', x, y, 4.75 + 3.2, rot) for x, y, rot in R['f'][0]]; a.put('cornice_small', 0, -D / 2, z + .4); a.put('roof_vents', 2, 0, z + .12); return a
+    for x in (-5.8, 5.8): a.put('theatre_pier_120', x, -D / 2, 0)
+    a.put('theatre_marquee_palace', 0, -D / 2, 3.35); a.put('theatre_blade_palace', -4.4, -D / 2, 4.9); a.put('theatre_ticket_booth', 0, -D / 2 - 1.0, .0); [a.put('poster_case', x, -D / 2, 1.6) for x in (-.95 - .3, .95 + .3)]; [a.put('belt_terracotta', x, y, 4.75 + 3.2, rot) for x, y, rot in R['f'][0]]; a.put('roof_vents', 2, 0, z + .12); return a
 def dallas_dry_goods(): a = row_building('dallas_dry_goods', 4, 4, 2, brick='brick_brown', wall='brick_win_pair', win='win_w2_31', dress='w2', ground=['shopfront_win_wood', 'shopfront_entry', 'shopfront_win_wood', 'shopfront_recess_wood'], parapet='corbel_date', coping='stone', sign=('sign_text_model_dry_goods', -2.5), tint=dict(trim='4a5a46', door_paint='2f3b45', metal_trim='8d8a7c'), awn=[None] * 4); [a.put('canopy_metal', x, -a.D / 2, 3.32) for x in (-3.75, -1.25)]; a.put('sign_text_vogel_shoes', 3.0, -a.D / 2 - .035, 3.8); a.put('roof_skylight', 0, 1.0, a.top + .12); a.put('blade_billiards', 4.6, -a.D / 2, 6.6); return dirt(a)
 def dallas_bank():
     """First Republic Bank: rusticated base bays, giant Ionic order, entablature, pediment."""
@@ -175,7 +175,7 @@ def joplin_hideout():
         c, n = math.cos(math.radians(rot)), math.sin(math.radians(rot)); P = lambda u, v: (c * u - n * (-S / 2 + v), n * u + c * (-S / 2 + v))
         a.put('roof_comp_hip_l', *P(-L / 2 + 1.25, 0), e, rot); a.put('roof_comp_hip_r', *P(L / 2 - 1.25, 0), e, rot); [a.put('roof_comp', *P(-L / 2 + 3.75 + 2.5 * i, 0), e, rot) for i in range(round(L / 2.5) - 2)]; z2 = e + 2.5 * 2 / 3; a.put('roof_comp_hip_l_125', *P(-L / 2 + 2.5 + .625, 2.5), z2, rot); a.put('roof_comp_hip_r_125', *P(L / 2 - 2.5 - .625, 2.5), z2, rot); m = round((L - 7.5) / 1.25)
         [a.put('roof_comp_h_run125', *P(-L / 2 + 3.75 + .625 + 1.25 * i, 2.5), z2, rot) for i in range(m)]
-        a.put('hipcap_comp', *P(-L / 2 + 1.25, 0), e, rot)
+        a.put('hipcap_comp', *P(-L / 2 + 1.25, 0), e, rot); a.put('roof_comp_eave_corner', *P(-L / 2, 0), e, rot)
     a.put('ridge_comp', 0, 0, e + 3.75 * 2 / 3); a.put('chimney_brick', 2.0, 1.5, e + 1.6)
     x = -W / 2 - .75; a.put('stair_outside_30', x, 0 - 3.45 + 0, 0, 0); a.put('stair_landing', x, 0.0 + .60, 3.0); a.put('downspout', W / 2 - .3, -D / 2, 2.35); a.put('lamp_wall_gooseneck', -1.25, -D / 2, 2.62); a.put('hatch_cellar', 1.25, D / 2, 0, 180); return a
 def tourist_court():
@@ -189,8 +189,8 @@ def tourist_court():
                 if 'door' in nm: b.at_socket(r, 'door', 'door_d1_half'); b.at_socket(r, 'door', 'door_d1_screen')
                 elif 'win' in nm: fit_window(b, r, 'win_w4_31' if k == 'f' else 'win_w4_seg', ['dress_w4_shade_half', 'dress_w4_shade_low', 'dress_w4_lace']); b.put('room30_flat', x, y, 0, rot)
                 b.put('eave_box', x, y, 3.05, rot); b.put('roof_green_eave', x, y, 3.05, rot); s = {0: 'roof_green_hip_l', 1: 'roof_green_hip_r'}[i]; b.put(s, x, y, 3.05, rot)
-            [b.put('brick_seam_30', *q[:2], 0, q[2]) for q in joints]; b.put('brick_corner_30', *corner[:2], 0, dict(f=0, r=90, b=180, l=270)[k]); b.put('hipcap_green', *R[k][0][0][:2], 3.05, R[k][0][0][2])
-        b.put('lamp_wall_gooseneck', -1.25, -2.5, 2.55); b.put('chimney_pipe', .8, .8, 3.9); b.put('steps_stone_1', -1.25, -2.5, .02); a.add(b, x0, 0)
+            [b.put('brick_seam_30', *q[:2], 0, q[2]) for q in joints]; b.put('brick_corner_30', *corner[:2], 0, dict(f=0, r=90, b=180, l=270)[k]); b.put('hipcap_green', *R[k][0][0][:2], 3.05, R[k][0][0][2]); b.put('roof_green_eave_corner', *corner[:2], 3.05, dict(f=0, r=90, b=180, l=270)[k])
+        b.put('lamp_wall_gooseneck', -1.25, -2.5, 2.55); b.put('chimney_pipe', .8, .8, 3.9); a.add(b, x0, 0)
     a.put('court_carport', 4.375, -2.5, 0); a.put('neon_red_crown_tourist_court', 4.375, -2.66, 3.4); return a
 def church():
     a = gable_house('church', 3, 6, front=('.', 'd', '.'), porch=False, tint=dict(siding='e6e1d2', trim='f0ebdc', door_paint='7a2a20'), roof='cedar', chimney=None, win='win_w4_66'); a.rows = [r for r in a.rows if not (r['rot'] == 0 and r['piece'].startswith(('clap_door', 'door_d1')))]; r = a.put('clap_door_d2', 0, -7.5, .6); a.at_socket(r, 'door', 'door_d2_plank'); a.put('steps_stone_3', 0, -7.5, .6); a.put('church_rose', 0, -7.52, 4.9); a.put('steeple', 0, -6.0, 5.2); return a
@@ -204,7 +204,7 @@ def depot():
             elif nm == 'brick_door_d1': a.at_socket(r, 'door', 'door_d1_half')
             elif nm == 'brick_door_garage': a.at_socket(r, 'door', 'door_g1_slide_paint')
             elif 'win' in nm: fit_window(a, r, 'win_w1_seg_22' if 'pair' not in nm else 'win_w2_seg', ['dress_w1_shade_high'] if 'pair' not in nm else None); a.put('room_office', x, y, 0, rot)
-        [a.put('brick_seam', *q[:2], 0, q[2]) for q in joints]; a.put('brick_corner', *corner[:2], 0, dict(f=0, r=90, b=180, l=270)[k]); [a.put('depot_bracket', *q[:2], 3.5, q[2]) for q in joints[::1] if not (k == 'f' and abs(q[0] + 1.25) < 1.3)]
+        [a.put('brick_seam', *q[:2], 0, q[2]) for q in joints]; a.put('brick_corner', *corner[:2], 0, dict(f=0, r=90, b=180, l=270)[k]); [a.put('depot_bracket', *q[:2], 2.92, q[2]) for q in joints[::1] if not (k == 'f' and abs(q[0] + 1.25) < 1.3)]
     o = 1.25; W2, D2 = W + 2 * o, D + 2 * o; e = 3.62 - o * 2 / 3 + .55            # the roof starts 1.25 m outside the walls
     for rot, L, S in ((0, W2, D2), (180, W2, D2), (90, D2, W2), (270, D2, W2)):
         c, n = math.cos(math.radians(rot)), math.sin(math.radians(rot)); P = lambda u, v: (c * u - n * (-S / 2 + v), n * u + c * (-S / 2 + v))
@@ -212,8 +212,8 @@ def depot():
             v = 2.5 * t; Lt = L - 2 * v; z = e + v * 2 / 3
             if Lt < 4.9: continue
             a.put('roof_clay_hip_l', *P(-Lt / 2 + 1.25, v), z, rot); a.put('roof_clay_hip_r', *P(Lt / 2 - 1.25, v), z, rot); [a.put('roof_clay', *P(-Lt / 2 + 3.75 + 2.5 * i, v), z, rot) for i in range(round(Lt / 2.5) - 2)]; a.put('hipcap_clay', *P(-Lt / 2 + 1.25, v), z, rot)
-            if t == 0: [(a.put('eave_box', *P(-Lt / 2 + 1.25 + 2.5 * i, v), z, rot), a.put('roof_clay_eave', *P(-Lt / 2 + 1.25 + 2.5 * i, v), z, rot)) for i in range(round(Lt / 2.5))]
-    [a.put('ridge_clay', -W2 / 2 + 5 + 1.25 + 2.5 * i, 0, e + 5 * 2 / 3) for i in range(round((W2 - 10) / 2.5))]; a.put('sign_text_joplin', -1.25, -D / 2 - 1.75, 3.55 + .7); a.put('chimney_brick_wide', 5, 1.0, e + 2.6); return a
+            if t == 0: a.put('roof_clay_eave_corner', *P(-Lt / 2, 0), e, rot); [(a.put('eave_box', *P(-Lt / 2 + 1.25 + 2.5 * i, v), z, rot), a.put('roof_clay_eave', *P(-Lt / 2 + 1.25 + 2.5 * i, v), z, rot)) for i in range(round(Lt / 2.5))]
+    [a.put('ridge_clay', -W2 / 2 + 5 + 1.25 + 2.5 * i, 0, e + 5 * 2 / 3) for i in range(round((W2 - 10) / 2.5))]; a.put('sign_text_joplin', 1.25, -D / 2 - 1.62, 2.62); a.put('chimney_brick_wide', 5, 1.0, e + 2.6); return a
 def courthouse():
     a = Asm('courthouse', None, dict(trim='cfc6ae', metal_trim='8d8a7c'), 8); N, M = 9, 6; W, D = N * 2.5, M * 2.5; R = ring(W, D); b = .99
     for k, (bays, joints, corner) in R.items():

@@ -104,8 +104,8 @@ struct FFront {
     float Mid = Tex(W / 320 + float3(-14 * T, 0, -30 * T)).g;
     float Small = Tex(W / 96 + float3(-50 * T, 0, -110 * T)).g;
     float K = saturate(Q.z / Size.z);
-    float Face = Q.x + 70 * sin(K * 3.0) - 190 * K * K * K + (Big - 0.5) * 330 + (Mid - 0.45) * 130 + (Small - 0.45) * 34;
-    float Roof = Size.z * (0.62 + 0.75 * Big) + (Mid - 0.45) * 160 + (Small - 0.45) * 40 - Q.z;
+    float Face = Q.x + 70 * sin(K * 3.0) - 190 * K * K * K + (Big - 0.5) * 270 + (Mid - 0.45) * 130 + (Small - 0.45) * 34;
+    float Roof = Size.z * (0.74 + 0.46 * Big) + (Mid - 0.45) * 160 + (Small - 0.45) * 40 - Q.z;
     float Ends = Size.x - abs(Q.y) + (Big - 0.5) * 500;
     return min(min(Face, Roof), min(Ends, Size.y - Q.x)); }
   float Curtain(float3 Q) {
@@ -167,9 +167,10 @@ else
     float3 PS = P + S3 * 38; float D1 = Look.x == 2 ? F.Funnel(PS) : F.Wall(PS); float3 PT = P + S3 * 130; float D2 = Look.x == 2 ? F.Funnel(PT) : F.Wall(PT);
     float Lit = exp(-0.030 * max(D1, 0) - 0.010 * max(D2, 0)); float K = saturate(P.z / Size.z);
     // Fine pale silt rides high, black topsoil fills the foot.
-    float3 Soil = Look.x == 2 ? float3(0.30, 0.25, 0.20) : lerp(float3(0.20, 0.125, 0.075), float3(0.66, 0.46, 0.29), saturate(K * 1.25 + 0.12));
+    float3 Soil = Look.x == 2 ? float3(0.30, 0.25, 0.20) : lerp(float3(0.24, 0.145, 0.080), float3(0.66, 0.44, 0.26), saturate(K * 1.25 + 0.12));
     float Open = (0.22 + 0.78 * K) * exp(-0.012 * max(D, 0));
-    Light += Left * Gone * Soil * (SunColour.rgb * Lit * Phase * 2.2 + SkyColour.rgb * Open * 0.9);
+    // Light that has bounced inside the soil comes out brown, so the shaded side is not blue.
+    Light += Left * Gone * Soil * (SunColour.rgb * (Lit * Phase * 2.2 + 0.010 * K) + SkyColour.rgb * float3(1.35, 0.95, 0.58) * Open);
     Left *= 1 - Gone; T += Ds;
   }
 }

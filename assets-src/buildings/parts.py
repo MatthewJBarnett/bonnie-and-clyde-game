@@ -78,6 +78,10 @@ for k in ('tin', 'rust', 'roll'): piece(f'roof_{k}_low', 'roof', 'shed', k, meta
 for w, h in ((2.5, ''), (1.25, '_h')): piece('eave_open' + h, 'roof', 'eave', w=w, notes='Under the roof edge; origin like the roof panel')(eave); piece('eave_box' + h, 'roof', 'eave', w=w, kind='box')(eave); piece('gutter' + h, 'roof', w=w)(gutter)
 def eave_roof(p, kind, w=2.5): d = .4; p.at(0, -d, -d * PITCH); pitched(p, kind, d, w); p.stack.pop(); p.sockets.clear(); p.cols.clear()
 for k in K: piece(f'roof_{k}_eave', 'roof', 'eave', k, kind=k, notes='0.4 m strip that carries the covering over the eave')(eave_roof); piece(f'roof_{k}_eave_h', 'roof', 'eave', k, 'half', kind=k, w=1.25)(eave_roof)
+def eave_corner(p, kind):
+    """Hipped roofs: covering, soffit and fascia over the outer corner. Origin on the corner, rot 0 = front-left."""
+    d = .4; z = -d * PITCH; p.at(-d / 2, -d, z); pitched(p, kind, d, d, clip='l'); p.stack.pop(); p.at(0, 0, 0, 270); p.at(d / 2, -d, z); pitched(p, kind, d, d, clip='r'); p.stack.pop(); p.stack.pop(); p.sockets.clear(); p.cols.clear(); p.box(-d, 0, -d, 0, z - .16, z - .135, 'trim', .002, grain=0); p.box(-d - .022, 0, -d - .022, -d, z - .17, z, 'trim', .002, grain=0); p.box(-d - .022, -d, -d - .022, 0, z - .17, z, 'trim', .002, grain=1)
+for k in K: piece(f'roof_{k}_eave_corner', 'roof', 'eave', 'hip', k, kind=k)(eave_corner)
 def verge_board(p, run=2.5, s=1): p.bar((0, -.4, -.4 * PITCH - .06), (0, run, run * PITCH - .06), .024, .17, 'trim')
 piece('verge_board', 'roof', 'verge', notes='Barge board, runs from the eave tip over 2.5 m')(verge_board); piece('verge_board_run125', 'roof', 'verge', run=1.25)(verge_board)
 def ridge(p, kind, w=2.5, hip=False):

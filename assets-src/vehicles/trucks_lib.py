@@ -225,7 +225,7 @@ def lettering(txt, size, depth):
     k = (txt, size, depth)
     if k not in _LET:
         c = bpy.data.curves.new('t', 'FONT'); c.body = txt; c.size = size; c.extrude = depth / 2; c.resolution_u = 2; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.space_character = 1.15
-        c.font = bpy.data.fonts.load('/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf', check_existing=True); o = bpy.data.objects.new('t', c); bpy.context.collection.objects.link(o); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); _LET[k] = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); bpy.data.objects.remove(o)
+        c.font = bpy.data.fonts.load(__import__('os').environ.get('BC_FONTS', '/usr/share/fonts/truetype') + '/liberation/LiberationSans-Bold.ttf', check_existing=True); o = bpy.data.objects.new('t', c); bpy.context.collection.objects.link(o); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); _LET[k] = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); bpy.data.objects.remove(o)
     return _LET[k].copy()
 def tread_blocks(w, kind):
     """One pitch: list of polygons in (across, along) with along in 0..1."""

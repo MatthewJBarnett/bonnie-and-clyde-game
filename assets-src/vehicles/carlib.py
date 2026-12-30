@@ -42,7 +42,7 @@ class Shell:
         if g.get('trimring'): r = np.stack([I[:, 0], F(I, g.get('dish', .012) - .002), I[:, 1]], 1); m.tube(r, g['trimring'], sp['bright'], k=10, caps=False)
         j = int(np.argmax(I[:, 0])); xm = I[j, 0]; lo = lambda x: np.interp(x, I[:j + 1, 0], I[:j + 1, 1]); hi = lambda x: np.interp(x, I[j:, 0][::-1], I[j:, 1][::-1]); d0 = g.get('inset', .030)
         # radiator core and tank behind
-        m.box((xm * .5, float(c.gy(0, .8)) + (.105 if g.get('bars', 1) else .092), (I[:, 1].min() + I[:, 1].max()) / 2), (xm + .02, .05, np.ptp(I[:, 1]) + .04), 'core', b=.002); st = g.get('barstyle', sp['bright']); p = g.get('pitch', .0095); bw = g.get('bar', .0021)
+        xs = np.linspace(0, xm * .992, 24); dc = .080 if g.get('bars', 1) else .066; m.grid(np.stack([np.stack([xs, c.gy(xs, z, dc), z], 1) for z in [lo(xs) - .004 + (hi(xs) - lo(xs) + .008) * k for k in np.linspace(0, 1, 12)]], 1), 'core', out=(0, 9, .8)); st = g.get('barstyle', sp['bright']); p = g.get('pitch', .0095); bw = g.get('bar', .0021)
         if g.get('bars', 1):
             k = 0; x = p * (.5 if not g.get('centre') else 1.) + g.get('centre', 0) * .5
             while x < xm - .003:

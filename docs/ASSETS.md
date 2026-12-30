@@ -17,3 +17,5 @@ Contributor 2 decided this on 30 December 2026. Sounds synthesised in code stay 
 - Each named resident has their own face, build, age, skin, hair and clothes, matching the description in `src/content/residents`.
 - Passers-by and police are varied in the same six ways, so that two people standing together never look like the same person. Police share a uniform, not a face.
 - Nobody may be mistaken for one of the ten playable characters. Their faces, silhouettes and signature clothes are reserved.
+
+Files taken (all from `makehuman/data` at commit `a8bc2d5`, all under the CC0 section): `3dobjs/base.obj`, `targets/**`, `rigs/default.mhskel`, `rigs/default_weights.mhw`. They are fetched by `assets-src/cast/base.py` and not kept in this repository.

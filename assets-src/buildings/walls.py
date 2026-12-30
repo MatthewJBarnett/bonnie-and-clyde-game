@@ -208,7 +208,7 @@ def ash_fill(p, kind, h, rust=False, out=0., bh=.4):
 for h, n in ((G, '_g'), (F_, ''), (H_, '_30')):
     for k in ('seam', 'corner'): piece(f'ashlar_{k}{n}', 'filler', 'ashlar', kind=k, h=h)(ash_fill)
 for k in ('seam', 'corner'): piece(f'ashlar_rust_{k}_g', 'filler', 'ashlar', kind=k, h=G, rust=True)(ash_fill)
-def plinth_fill(p, kind): ash_fill(p, kind, .8, True, .06); p.sockets.clear(); p.box(-.04, .04, -.0, .05, 0, .99, 'stone', .002) if kind == 'seam' else p.box(-.055, .06, -.055, .06, 0, 1.0, 'stone', .01); kind == 'corner' and p.box(-.092, .02, -.092, .02, 1.0, 1.14, 'stone', .012)
+def plinth_fill(p, kind): ash_fill(p, kind, 1.0, True, .06); p.sockets.clear(); p.box(-.04, .04, -.0, .05, 0, .99, 'stone', .002) if kind == 'seam' else p.box(-.055, .06, -.055, .06, 0, 1.0, 'stone', .01); kind == 'corner' and p.box(-.092, .02, -.092, .02, 1.0, 1.14, 'stone', .012)
 for k in ('seam', 'corner'): piece(f'ashlar_plinth_{k}', 'filler', 'ashlar', kind=k)(plinth_fill)
 
 # ------------------------------------------------------------------ fieldstone (Joplin): 3.0 m storeys and 0.6 m foundations

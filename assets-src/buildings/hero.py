@@ -79,7 +79,7 @@ def marquee(p, t='PALACE', film=('THE LONG DUSTY ROAD', 'VERA LANE · NEWSREEL')
         for z in (.18, .50, .82, H - .03): p.box(-L / 2 + .03, L / 2 - .03, -.022, -.004, z - .008, z + .008, m, .001)
         n = max(2, round(L / 1.25)); [p.box(-L / 2 + L * i / n - .02, -L / 2 + L * i / n + .02, -.025, .0, .17, H - .02, m, .003) for i in range(n + 1)]
         for zz, c in ((.10, 1), (H + .09, 0)): k = round(L / .13); [p.dome(-L / 2 + (i + .5) * L / k, -.085, zz - (.035 if c else -.0), .022, 'bulb', 8, full=True) for i in range(k)]
-    with p.at(0, -out, 0): panel(w); letters(p, film[0], 0, -.004, .56, .20, 'letter_black', .012, 'black', .10); letters(p, film[1], 0, -.004, .245, .20, 'letter_black', .012, 'black', .10)
+    with p.at(0, -out, 0): panel(w); letters(p, film[0], 0, -.004, .56, .25, 'letter_black', .012, 'black', .22); letters(p, film[1], 0, -.004, .235, .25, 'letter_black', .012, 'black', .10)
     for s, a in ((-1, 270), (1, 90)):
         with p.at(s * x, -out / 2, 0, a): panel(out); letters(p, 'VERA LANE', 0, -.004, .56, .20, 'letter_black', .012, 'black', .10); letters(p, 'COOL INSIDE', 0, -.004, .245, .17, 'letter_red', .012, 'black', .08)
     n = 7; [p.dome(-x + (i + .5) * w / n, -(j + .5) * out / 4, -.005, .04, 'bulb', 10, full=True) for i in range(n) for j in range(4)]
@@ -118,7 +118,7 @@ def deco_pier(p, h=8.0):
     for z in np.arange(.6, h - .7, .9): p.box(-w / 2 - .002, w / 2 + .002, -.05, -.0, z - .003, z + .003, 'mortar', .001)
     for k in range(4): p.box(-w / 2 + .1 * k, w / 2 - .1 * k, -.26 + .04 * k, 0, h - .7 + .28 * k, h - .7 + .28 * (k + 1), 'terracotta', .012)
     p.at(0, -.26, h - .15, R=rotx(90)).lathe([(.22, 0), (.22, .02), (.16, .04), (.12, .02), (.07, .05), (.001, .06)], 'terracotta', seg=30, fn=lambda a, z: 1 + .06 * np.cos(a * 10)); p.stack.pop()
-piece('theatre_pier', 'theatre')(deco_pier); piece('theatre_pier_44', 'theatre', h=4.4)(deco_pier)
+piece('theatre_pier', 'theatre')(deco_pier); piece('theatre_pier_120', 'theatre', h=12.0)(deco_pier); piece('theatre_pier_44', 'theatre', h=4.4)(deco_pier)
 # ------------------------------------------------------------------ depot
 def eave_bracket(p, out=1.6, h=1.5):
     """Heavy timber knee brace under a depot eave."""

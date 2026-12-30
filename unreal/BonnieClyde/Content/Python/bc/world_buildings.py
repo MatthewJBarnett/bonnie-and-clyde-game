@@ -1,6 +1,6 @@
 """Puts every building of the plan into the open level: shells, interiors, doors, lamps, yards and street furniture.
 
-Called by bc/world.py (through bc/towns.py) after roads and landscape. Safe to run again: it removes what it made before.
+bc/world.py calls populate() after landscape and roads. Safe to run again: it removes what it made before.
 From the console, for one place only:  from bc import world_buildings; world_buildings.build(only='dallas_bank')
 
 The plan itself is pure Python and can be checked without Unreal:  python3 Content/Python/bc/world_buildings_check.py
@@ -21,6 +21,9 @@ CUBE = '/Engine/BasicShapes/Cube.Cube'
 FOLDER = 'Buildings'
 # Street furniture and yards are gathered in actors of this size, so that World Partition can load them by the piece. Metres.
 CELL = 64
+# Ordinary buildings share their instanced components with their neighbours in squares of this size: a quarter of the draw work.
+# Named places keep their own, because they can burn or be boarded up.
+POOL = 128
 # Centimetres. Furniture behind glass cannot be made out from further away.
 CULL = {'interior': 9000.0, 'small': 4500.0, 'yard': 26000.0, 'shell': 0.0}
 # What shines. Their lamps are switched by ABCBuildingPart, not by the night of the material collection.
@@ -172,13 +175,13 @@ class Batch:
     """Gathers the pieces of one actor by mesh and material, then adds one instanced component for each."""
 
     def __init__(self, assets):
-        self.assets, self.groups = assets, {}
+        self.assets, self.groups, self.base = assets, {}, None
 
     def _put(self, mesh, materials, group, collision, tags, cull, shadow, transform):
         key = (mesh.get_path_name(), tuple(m.get_path_name() if m else '' for m in materials), group or '', collision or '', tags, cull, shadow)
         if key not in self.groups:
             self.groups[key] = (mesh, materials, [])
-        self.groups[key][2].append(transform)
+        self.groups[key][2].append(unreal.MathLibrary.compose_transforms(transform, self.base) if self.base else transform)
 
     def add(self, r, skip_doors=False):
         layer = r['layer']
@@ -226,6 +229,8 @@ class Builder:
         self.assets = assets
         self.actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
         self.count = dict(parts=0, doors=0, lamps=0, instances=0, components=0)
+        self.pools = {}
+        self.pooling = True
 
     def spawn(self, cls, at, label, folder):
         actor = self.actors.spawn_actor_from_class(cls, at.translation, at.rotation.rotator())
@@ -299,6 +304,24 @@ class Builder:
         area = (self.assets.catalog.rows.get(name) or {}).get('area', 'buildings')
         return dict(m=('kit:' if area == 'buildings' else 'art:') + name, x=x, y=y, z=z, yaw=yaw, s=d['scale'], c=world_buildings_pieces.SOLID, layer='shell', g=None, tint=d['tint'], doorway=True)
 
+    def pool(self, b, layer):
+        """The shared batch for the square a building stands in, ready to take pieces of this building."""
+        key = (layer, int(b.x // POOL), int(b.y // POOL))
+        if key not in self.pools:
+            self.pools[key] = (Batch(self.assets), ((key[1] + 0.5) * POOL, (key[2] + 0.5) * POOL, b.z), b.lot['town'] or 'country')
+        batch, (x, y, z), _ = self.pools[key]
+        batch.base = _transform(b.x - x, b.y - y, b.z + b.plinth - z, b.yaw)
+        return batch
+
+    def finish(self):
+        """Makes the actors of the shared batches."""
+        for (layer, i, j), (batch, at, town) in sorted(self.pools.items()):
+            actor = self.spawn(unreal.BCBuildingPart, _transform(*at), 'Town_%s_%d_%d' % (layer, i, j), town)
+            actor.set_editor_property('layer', unreal.BCBuildingLayer.INTERIOR if layer == 'interior' else unreal.BCBuildingLayer.SHELL)
+            self.count['components'] += batch.build(actor)
+            self.count['parts'] += 1
+        self.pools.clear()
+
     def building(self, b):
         catalog = self.assets.catalog
         rows, doors = world_buildings_pieces.assemble(b, catalog)
@@ -316,20 +339,32 @@ class Builder:
         rnd = world_buildings_lots.seeded('lamps', b.id)
         for l in b.lights:
             l['shift'] = round(rnd.random(), 3)
+        moving = {d['model'][0] for d in doors if d['whole'] and d['model']}
+
+        def still(r):
+            return bool(r.get('doorway')) or r['m'].partition(':')[2] in moving
+        inner = [r for r in rows if r['layer'] == 'interior']
+        if self.pooling and not b.lot['loc']:
+            for r in batch_rows + inner:
+                if not r.get('g'):
+                    self.pool(b, r['layer']).add(r, skip_doors=still(r))
+                    self.count['instances'] += 1
+            # Boards that will never be needed stay out of the map.
+            batch_rows = [r for r in batch_rows if r.get('g') and (r['g'] != 'boards' or b.spec.get('boarded'))]
+            inner = [r for r in inner if r.get('g')]
         actor = self.spawn(unreal.BCBuildingPart, at, b.id, folder)
         actor.set_editor_property('layer', unreal.BCBuildingLayer.SHELL)
         actor.set_editor_property('building_id', b.id)
         actor.set_editor_property('habit', habit(lamps_as))
         actor.set_editor_property('boarded', bool(b.spec.get('boarded')))
         batch = Batch(self.assets)
-        moving = {d['model'][0] for d in doors if d['whole'] and d['model']}
         for r in batch_rows:
             # Doors that belong to a shopfront or a frame are actors of their own.
-            batch.add(r, skip_doors=bool(r.get('doorway')) or r['m'].partition(':')[2] in moving)
+            batch.add(r, skip_doors=still(r))
         self.count['components'] += batch.build(actor)
         self.count['instances'] += len(batch_rows)
         self.count['parts'] += 1
-        self.part([r for r in rows if r['layer'] == 'interior'], b.lights, at, b.id + '_inside', folder, 'INTERIOR', b.id, lamps_as, bool(b.spec.get('boarded')))
+        self.part(inner, b.lights, at, b.id + '_inside', folder, 'INTERIOR', b.id, lamps_as, bool(b.spec.get('boarded')))
         for d in doors:
             self.door(b, d, at, folder)
         # The law looks for its cells by tag.
@@ -367,6 +402,7 @@ def populate(ctx=None, only=None):
     if not assets.catalog.rows:
         unreal.log_warning('world_buildings: SourceArt has no catalogs yet; everything is made of boxes')
     maker = Builder(assets)
+    maker.pooling = not only
     buildings = [b for b in data['buildings'] if not only or b.lot['id'].startswith(only)]
     street, wires = ([], []) if only else world_buildings_town.dress(data)
     cells = {}
@@ -391,6 +427,7 @@ def populate(ctx=None, only=None):
                 failed.append('%s: %s' % (b.id, e))
             if n % 150 == 149:
                 unreal.SystemLibrary.collect_garbage()
+        maker.finish()
         for key, (props, spans) in sorted(cells.items()):
             task.enter_progress_frame(1, 'streets')
             x, y = (key[0] + 0.5) * CELL, (key[1] + 0.5) * CELL

@@ -10,7 +10,7 @@ def face(D, size=2048):
     R = D['R']; ey = dict(name='eye_' + i, rgb=iris_tex(L.get('iris', 'brown'), L['seed'], 768, L['age']), r=.055, spec=.5); wet = dict(name='eye_wet', col=(1, 1, 1), r=.03, spec=.9, alpha1=.07); hc = A(L['hair']); la = dict(name='lash_' + i, col=tuple(hc * .35 + .003), r=.6)
     for s, n in ((1, 'l'), (-1, 'r')):
         c, Re = eye_place(p, s); P, F, uv, Pc, Fc = eyeball(Re); gz = D.get('gaze', (0, 0)); ca, sa = math.cos(gz[0] + .015 * s), math.sin(gz[0] + .015 * s); q = lambda X: (X * A(1, -1, 1) @ np.array([[ca, sa, 0], [-sa, ca, 0], [0, 0, 1]])) * .01 + c
-        rot_ = lambda X: X * A(1, -1, 1) @ np.array([[ca, sa, 0], [-sa, ca, 0], [0, 0, 1]]); o.append(part('eye_' + n, q(P), F[:, ::-1], ey, uv, rot_(cornea_normals(Re))))
+        rot_ = lambda X: X * A(1, -1, 1) @ np.array([[ca, sa, 0], [-sa, ca, 0], [0, 0, 1]]); o.append(part('eye_' + n, q(P), F, ey, uv[F], rot_(cornea_normals(Re))))
         for j, (P, F, uv, near) in enumerate(lashes(M, C, s, L['seed'], .78 + .37 * fem)): o.append(part(f'lash_{n}{j}', P, F, la, uv, near=near))
         P, F, near = tearline(M, C, s, c, Re); o.append(part('tear_' + n, P, F, wet, near=near))
     P, F, uv, bd = brows(int(L['seed']), L['brow'], fem); o.append(part('brow', binder.follow(bd, R), F, dict(name='brow_' + i, col=tuple(mix(hc, A(.42, .40, .38), L['grey'] * .8) * .8), r=.55), uv, bind=bd)); return o

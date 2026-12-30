@@ -114,6 +114,7 @@ def glb(path, root, prims, O, parents, empties, boxes, matdef):
         ps = []
         for (m, P, N, U, C, T) in pr:
             if m not in ix: ix[m] = len(mats); mats.append(matdef(m))
+            if mats[ix[m]].get('alphaMode') or 'emissiveFactor' in mats[ix[m]]: C = np.full_like(C, 255)   # glTF multiplies opacity by vertex alpha
             ps.append(dict(attributes=dict(POSITION=put(Y(P), 5126, 'VEC3', 34962, True), NORMAL=put(Y(N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-9)), 5126, 'VEC3', 34962), TEXCOORD_0=put(np.stack([U[:, 0], 1 - U[:, 1]], 1).astype('<f4'), 5126, 'VEC2', 34962), COLOR_0=put(C, 5121, 'VEC4', 34962, norm=True)), indices=put(T.astype('<u4').ravel(), 5125, 'SCALAR', 34963), material=ix[m]))
         nid[k] = len(nodes); meshes.append(dict(name=k, primitives=ps)); o = O[k] - (O[parents[k]] if parents.get(k) in prims else 0); nodes.append(dict(name=k, mesh=len(meshes) - 1, translation=Y(np.asarray(o, float)).tolist()))
     for k in prims: p = parents.get(k); nodes[nid[p] if p in nid else 0].setdefault('children', []).append(nid[k])

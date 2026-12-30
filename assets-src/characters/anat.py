@@ -30,7 +30,7 @@ def head():
 @once
 def light():
     """the head the game gets: the face refined, the rest as the base has it. Returns quads over the refined points, which refined quads they stand for, and seams to straighten"""
-    M = head(); m = len(M.F); c = to_cm(M.P0)[M.F].mean(1); fine = (M.part == 0) & (c[:, 1] > 5.5) & (c[:, 2] > -12.) & (c[:, 2] < 7.5); fine = np.where(M.part > 0, False, fine); F2 = M.F2.reshape(4, m, 4).transpose(1, 0, 2); uv = layout().reshape(4, m, 4, 2).transpose(1, 0, 2, 3); a = F2[fine].reshape(-1, 4); ua = uv[fine].reshape(-1, 4, 2); b = M.F[~fine]; ub = np.stack([uv[~fine][:, i, 0] for i in range(4)], 1)
+    M = head(); m = len(M.F); c = to_cm(M.P0)[M.F].mean(1); fine = (M.part == 0) & (c[:, 1] > 1.8) & (c[:, 2] > -12.) & (c[:, 2] < 8.); fine = np.where(M.part > 0, False, fine); F2 = M.F2.reshape(4, m, 4).transpose(1, 0, 2); uv = layout().reshape(4, m, 4, 2).transpose(1, 0, 2, 3); a = F2[fine].reshape(-1, 4); ua = uv[fine].reshape(-1, 4, 2); b = M.F[~fine]; ub = np.stack([uv[~fine][:, i, 0] for i in range(4)], 1)
     ea = {}; 
     for q in F2[fine]:
         for i in range(4): ea[int(q[i, 1])] = (int(q[i, 0]), int(q[(i + 1) % 4, 0])) # middle of each edge -> its ends

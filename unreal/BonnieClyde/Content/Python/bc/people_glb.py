@@ -13,7 +13,7 @@ import struct
 import zlib
 from array import array
 
-VERSION = 5
+VERSION = 6
 # Share of the strands, width, how many joints are skipped, and how coarse the scalp is, in metres.
 LEVELS = ((0.34, 1.7, 2, 0.006), (0.10, 3.0, 2, 0.011))
 MANY = 20000  # triangles from which hair is worth thinning
@@ -256,26 +256,30 @@ def four_bones(source):
 
 
 def under_hair(glb, skin, hair, ribbons):
-    """Triangles of the skin of the head where hair grows about as thick as elsewhere: not the parting, nor the few hairs before the hairline."""
+    """Triangles of the skin of the head where hair grows on all sides. Before the hairline all roots lie on one side, so it ends where the
+    hair does."""
     place = glb.read(skin['attributes']['POSITION'])[0]
     roots = glb.read(hair['attributes']['POSITION'])[0]
-    cell = reach = 0.0085
+    cell = reach = 0.012
     grid = {}
     for rows in ribbons:
         a, b = rows[0]
         point = [(roots[3 * a + k] + roots[3 * b + k]) * 0.5 for k in range(3)]
         grid.setdefault(tuple(int(math.floor(v / cell)) for v in point), []).append(point)
     around = [(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1)]
-    near = array('I', bytes(4 * (len(place) // 3)))
-    for k in range(len(near)):
+    covered = bytearray(len(place) // 3)
+    for k in range(len(covered)):
         here = place[3 * k:3 * k + 3]
         home = [int(math.floor(v / cell)) for v in here]
+        count, middle = 0, [0.0, 0.0, 0.0]
         for dx, dy, dz in around:
             for p in grid.get((home[0] + dx, home[1] + dy, home[2] + dz), ()):
-                near[k] += (p[0] - here[0]) ** 2 + (p[1] - here[1]) ** 2 + (p[2] - here[2]) ** 2 < reach * reach
-    some = sorted(count for count in near if count)
-    enough = max(1, int(some[len(some) // 2] * 0.45)) if some else 1
-    covered = [count >= enough for count in near]
+                away = (p[0] - here[0], p[1] - here[1], p[2] - here[2])
+                if away[0] ** 2 + away[1] ** 2 + away[2] ** 2 < reach * reach:
+                    count += 1
+                    middle = [m + v for m, v in zip(middle, away)]
+        # At a straight edge the middle of the roots lies 0.42 of the reach away.
+        covered[k] = count > 3 and math.sqrt(sum(v * v for v in middle)) / count < reach * 0.42
     index = glb.read(skin['indices'])[0]
     return [corner for t in range(0, len(index), 3) if covered[index[t]] and covered[index[t + 1]] and covered[index[t + 2]] for corner in index[t:t + 3]]
 

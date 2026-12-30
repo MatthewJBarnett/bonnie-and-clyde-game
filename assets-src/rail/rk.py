@@ -57,7 +57,7 @@ def graph(m, fs, tint, chip, grime, layer='Col'):
     def im(f, cs): x = n('TexImage'); x.image = bpy.data.images.load(f, check_existing=True); x.image.colorspace_settings.name = cs; return x.outputs[0]
     grey = lambda v: n('CombineColor', v, v, v).outputs[0]
     vc = n('VertexColor', layer_name=layer); sp = n('SeparateColor', vc.outputs[0]).outputs; rnd, cav, gr = sp[0], sp[1], sp[2]; ew = vc.outputs[1]; c = im(fs[0], 'sRGB'); o = n('SeparateColor', im(fs[1], 'Non-Color')).outputs
-    if tint: c = mx(1., c, (*tl, 1), 'MULTIPLY')
+    if tint: c = mx(1., c, (*tint, 1), 'MULTIPLY')
     big = noi(.8, 5.); streak = noi(1.4, 5., (4., 4., .28)); fine = noi(9., 5.); var = ma('MULTIPLY', ma('ADD', .84, ma('MULTIPLY', .32, rnd)), smo(big, .3, .7, .82, 1.1)); c = mx(1., c, grey(var), 'MULTIPLY')
     wm = ma('MULTIPLY', ew, smo(fine, .40, .58)); c = mx(ma('MULTIPLY', wm, .6), c, (*chip, 1)); stk = ma('MULTIPLY', smo(streak, .52, .74), .55 * grime, ); c = mx(stk, c, mx(1., c, (.40, .30, .21, 1), 'MULTIPLY'))
     c = mx(1., c, grey(smo(cav, 0., 1., .30, 1.)), 'MULTIPLY'); d = ma('MULTIPLY', ma('MULTIPLY', gr, smo(ma('ADD', ma('MULTIPLY', big, .5), ma('MULTIPLY', fine, .5)), .34, .62, .25, 1.)), .85 * grime, c=True); c = mx(d, c, (*DUSTL, 1)); L.new(c, b.inputs['Base Color'])

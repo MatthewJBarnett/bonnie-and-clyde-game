@@ -220,10 +220,11 @@ class Graph(materials.Graph):
         return self.append(self.append(self.instance(0, 1.), self.instance(1, 1.)), self.instance(2, 1.))
 
     def done(self, pins, usage=('INSTANCED_STATIC_MESHES',)):
+        # As properties, before anything is connected: set_material_usage does not last, and the app, unlike the editor, then draws the grey default material.
+        for u in usage:
+            self.use(u)
         for prop, source in pins.items():
             self.result(prop, source)
-        for u in usage:
-            MEL.set_material_usage(self.m, getattr(unreal.MaterialUsage, 'MATUSAGE_' + u))
         errors = MEL.recompile_material(self.m)
         if errors:
             raise RuntimeError(self.name + ' does not compile: ' + '; '.join(str(e) for e in list(errors)[:4]))

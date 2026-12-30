@@ -507,7 +507,13 @@ def colour_in_file(name, folder):
 def allow_on_people(source):
     """Teeth, shoes and the clear film over the eye keep the imported material. Without these marks the game shows the grey default material instead."""
     base = source.get_base_material()
-    if not base or not base.get_path_name().startswith('/Game/'):
+    if not base:
+        return
+    if not base.get_path_name().startswith('/Game/'):
+        # Materials of the engine cannot be changed here, and the app cannot mend a missing mark while it runs.
+        missing = [mark for mark in ('used_with_skeletal_mesh', 'used_with_morph_targets') if not base.get_editor_property(mark)]
+        if missing:
+            warn('%s hangs on %s, which lacks %s: GREY IN THE APP' % (source.get_name(), base.get_path_name(), ', '.join(missing)))
         return
     wanted = [mark for mark in ('used_with_skeletal_mesh', 'used_with_morph_targets', 'used_with_nanite') if not base.get_editor_property(mark)]
     if wanted:

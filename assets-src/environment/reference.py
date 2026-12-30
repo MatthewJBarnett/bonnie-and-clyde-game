@@ -10,7 +10,7 @@ OUT = os.path.join(ROOT, 'docs', 'unreal', 'reference'); TEX = os.path.join(ROOT
 TMP = os.path.join(ROOT, '.tmp', 'envref'); os.makedirs(OUT, exist_ok=True); os.makedirs(TMP, exist_ok=True)
 LM = 179.; FAST = '--fast' in sys.argv; R = random.Random(4); rad = math.radians
 # sun altitude, sun azimuth from the view direction (positive = right), EV100, aerosol
-SHOTS = {'noon': (62, 118, 14.3, 1.2), 'golden': (7, 11, 12, 1.8), 'night': (-20, 0, 3.6, 1.), 'dust': (38, 150, 13, 3.)}
+SHOTS = {'noon': (62, 118, 14.3, 1.2), 'golden': (7, 11, 11.5, 1.8), 'night': (-20, 0, 3.6, 1.), 'dust': (38, 150, 13, 3.)}
 
 def link(o): bpy.context.scene.collection.objects.link(o); return o
 def nodes(m): return m.node_tree.nodes, m.node_tree.links
@@ -162,11 +162,6 @@ def scene(name):
             if night: lamp('POINT', (q, yy, 4.13), 4000, TUNG, .22)
     car(4.6, 15, 0, (.02, .035, .06), False); car(-4.7, 21, 180, (.10, .03, .02), False); car(4.6, 33, 0, (.05, .05, .045), False)
     if name != 'dust': car(-1.9, 46, 0, (.03, .03, .03), night)
-    if not night and not FAST:
-        bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, 'unreal/BonnieClyde/SourceArt/nature/tree_cottonwood_young.glb')); t = [o for o in bpy.context.selected_objects if o.parent is None]
-        me = [o for o in bpy.context.selected_objects if o.type == 'MESH']
-        for k in range(14):
-            for o in me: c = o.copy(); link(c); c.parent = None; c.matrix_world = __import__('mathutils').Matrix.Translation((R.uniform(-55, 55), R.uniform(95, 170), 0)) @ o.matrix_world @ __import__('mathutils').Matrix.Scale(1.5 + R.random(), 4)
     if night:  # red neon: 15 mm tube, 1500 cd/m2 on its own colour
         neon = flat('neon', (1, .09, .03), .3, 0, 5000); pts = lambda y, z: [(8.0 - .9 * (1 - abs(2 * t - 1)) if 0 else 7.2 + .55 * math.cos(a), y, z + .9 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40) for t in (0,)]
         tube(pts(24, 5.4), .009, neon); box(6.5, 7.9, 24.03, 24.12, 4.3, 6.5, flat('signback', (.02, .05, .05), .4)); tube([(6.9, 23.98, 5.1), (7.2, 23.98, 5.8), (7.5, 23.98, 5.1)], .009, neon); tube([(7.9, 24.08, 5.4), (9.2, 24.08, 5.4)], .02, iron)
@@ -211,7 +206,7 @@ def render(name):
     Y = px @ [.2126, .7152, .0722] * LM; pc = np.percentile(Y, [1, 10, 50, 90, 99]); from bpy_extras.object_utils import world_to_camera_view as wc
     def at(p, r=4): q = wc(s, s.camera, V(p)); x, y = int(q.x * W), int(q.y * H); a = px[max(0, y - r):y + r, max(0, x - r):x + r].reshape(-1, 3).mean(0); return [round(float(a @ [.2126, .7152, .0722]) * LM, 3), [round(float(v / max(a.max(), 1e-9)), 3) for v in a]]
     r = {'sun_altitude': alt, 'sun_azimuth_from_view': az, 'EV100': ev, 'luminance_percentiles_1_10_50_90_99_cd_m2': [round(float(v), 3) for v in pc], 'mean_log_luminance': round(float(np.exp(np.log(Y + 1e-4).mean())), 3),
-         'points_cd_m2_and_colour': {'road_near': at((-1.5, 6, 0)), 'left_wall': at((-9.2, 24, 4.25)), 'right_wall': at((9.2, 24, 4.25)), 'white_ball': at((1.65, 4.03 if name != 'dust' else 6.03, .32), 2), 'grey_ball': at((2.1, 4.03 if name != 'dust' else 6.03, .32), 2), 'sky_12_degrees_up': at((0, 97.5, 22.9)), 'far_end_of_street': at((0, 1500, 60))}}
+         'points_cd_m2_and_colour': {'road_near': at((-1.5, 6, 0)), 'left_wall': at((-9.2, 24, 8.2)), 'right_wall': at((9.2, 20, 5.0)), 'white_ball': at((1.65, 4.03 if name != 'dust' else 6.03, .32), 2), 'grey_ball': at((2.1, 4.03 if name != 'dust' else 6.03, .32), 2), 'sky_12_degrees_up': at((0, 97.5, 22.9)), 'far_end_of_street': at((0, 1500, 60))}}
     f = os.path.join(OUT if not FAST else TMP, 'values.json'); d = json.load(open(f)) if os.path.exists(f) else {}; d[name] = r; d['units'] = 'cd/m2; exposure scale is 1 / (1.2 * 2^EV100), as in Unreal'; json.dump(d, open(f, 'w'), indent=1)
     vs = s.view_settings; vs.view_transform = 'AgX'; vs.look = 'AgX - Medium High Contrast' if name != 'night' else 'AgX - Base Contrast'; vs.exposure = math.log2(LM / (1.2 * 2 ** ev)); vs.use_white_balance = True; vs.white_balance_temperature = 4700 if name == 'night' else 6500; s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.quality = 92; s.render.image_settings.color_mode = 'RGB'
     p = os.path.join(TMP if FAST else OUT, name + '.jpg'); im.save_render(p, scene=s); print('WROTE', p, json.dumps(r['points_cd_m2_and_colour']))

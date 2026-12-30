@@ -8,7 +8,7 @@ def eyeball(R=1.2, n=32):
     uvr = np.minimum(ph / 1.35, 1) * .5; uv = np.concatenate([np.stack([.5 + ca * u, .5 + sa * u], 1) for u in uvr])
     pc = np.linspace(1e-3, .62, 14); rc = np.sin(pc) * (R + .012); yc = np.cos(pc) * (R + .012) + .10 * ss(.55 * 1.2 / R, .12, pc) ; Pc = np.concatenate([np.stack([ca * q, 0 * a + w, sa * q], 1) for q, w in zip(rc, yc)]); Fc = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(13) for j in range(n)]
     return P, np.array(F)[:, ::-1], uv, Pc, np.array(Fc)[:, ::-1]
-IRIS = dict(brown=((.050, .020, .008), (.115, .048, .016)), dark=((.018, .009, .006), (.042, .019, .010)), blue=((.024, .046, .078), (.085, .120, .150)), grey=((.036, .048, .054), (.100, .112, .112)), green=((.036, .048, .022), (.125, .100, .036)), hazel=((.042, .036, .014), (.115, .054, .016)))
+IRIS = dict(brown=((.050, .020, .008), (.115, .048, .016)), dark=((.018, .009, .006), (.042, .019, .010)), blue=((.030, .046, .062), (.100, .122, .132)), grey=((.036, .048, .054), (.100, .112, .112)), green=((.036, .048, .022), (.125, .100, .036)), hazel=((.042, .036, .014), (.115, .054, .016)))
 RT = 1.42 # radius the iris picture is drawn for
 def iris_tex(col='brown', seed=1, size=1024, age=.3):
     """from the pupil out: black, a warm frill, spokes that sink into shade under the rim of the lid, a dark ring; a white that is not white"""

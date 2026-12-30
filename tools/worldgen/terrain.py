@@ -1,7 +1,7 @@
 """Ground before people: relief, drainage network, erosion by water, landslip and wind, rivers and lakes."""
 import numpy as np
-from scipy.interpolate import RBFInterpolator, PchipInterpolator
-from scipy.ndimage import gaussian_filter, zoom, map_coordinates
+from scipy.interpolate import RBFInterpolator
+from scipy.ndimage import gaussian_filter, map_coordinates
 import geo, num
 from num import ss
 

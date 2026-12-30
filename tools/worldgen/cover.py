@@ -1,6 +1,6 @@
 """What covers the ground: farm fields, fences, landscape paint, cover classes, and every tree, bush and rock."""
 import numpy as np
-from scipy.ndimage import gaussian_filter, uniform_filter
+from scipy.ndimage import gaussian_filter
 import geo, num
 from num import ss
 
@@ -40,6 +40,31 @@ def fences(F, H, block):
                 else: i += 1
     return out
 
+def ground_strip(A, m):
+    """Paint layers, cover classes and plant densities of one strip of the map. A: full-size inputs cut to the strip, m: region masks."""
+    half = lambda a: np.asarray(a).astype(np.float16); X, Z, base, crop, slope, road, ditch, rail_d, pad_d, on_lot, zid, water, wet, shore, colr, sw, town, pdist, n1, n2, n3, dune = (A[k] for k in "X, Z, base, crop, slope, road, ditch, rail_d, pad_d, on_lot, zid, water, wet, shore, colr, sw, town, pdist, n1, n2, n3, dune".split(', '))
+    farm = base > 0; open_ = farm | on_lot | (road < 2.2) | (rail_d < 5) | water
+    oak = m['ozark'] * ss(-.42, -.08, n3 + .3 * n1); pine = m['east'] * (1 - m['ozark']) * ss(-.38, -.02, n3 * .9 + .35 * n1); rip = ss(34, 6, shore) * (shore > -1) * (1 - .92 * m['dust']) * ss(-.45, .1, n1 + .25); grove = ss(.24, .42, n3 + .25 * n1) * (1 - m['ozark']) * (1 - m['east']) * (1 - m['dust']) * (1 - .6 * m['plains'])
+    clear_of = half(~open_ * ss(1.5, 7, road) * ss(0, 5, pad_d) * np.where(town, np.float32(.12), np.float32(1))); oak, pine, rip, grove = (half(a * clear_of) for a in (oak, pine, rip, grove)); del clear_of, open_
+    rocky = ss(.62, 1.0, slope + .18 * n2) * np.clip(m['ozark'] + m['west'] + .25, 0, 1); q = np.hypot((X - 1565) / 1.25, Z + 1612) < 84; rocky = half(np.where(q, np.float32(.92), rocky)); mesa = np.zeros(base.shape, np.float32)
+    for x, z, r, h in geo.MESAS: mesa = np.maximum(mesa, ss(1.5, .9, np.hypot(X - x, Z - z) / r))
+    W = np.zeros((len(LAYERS), *base.shape), np.uint16); LI = {k: i for i, k in enumerate(LAYERS)}
+    def over(k, a): num.paint(W, LI[k], np.asarray(a, np.float32))
+    lush = np.clip(m['ozark'] + m['east'] + .5 * ss(60, 10, shore) + .18 * n3 - .5 * m['dust'], 0, 1); W[0] = np.asarray(lush, np.float32) * 65535; W[1] = 65535 - W[0]; red = np.clip(ss(-700, -100, Z) * ss(420, -60, Z) + .8 * m['west'] + .3 * ss(1200, 300, Z) * (1 - m['east']), 0, 1)
+    patch = ss(.12, .5, n2 + .55 * n1); over('Soil_Red', patch * red * .75); over('Soil_Brown', patch * (1 - red) * .5 * (1 - .6 * m['east'])); over('Soil_Brown', m['dust'] * .5); over('Sand', m['dust'] * ss(-.15, .4, n1 + .4 * n2) * .85); over('Sand', ss(.05, .5, dune))
+    over('Leaf_Litter', np.maximum(oak * .9, np.maximum(rip * .55, grove * .5)) * ss(-.5, .1, n2 + .2)); over('Pine_Needles', pine * .92 * ss(-.55, 0, n2 + .15)); gul = ss(.28, .55, slope); over('Soil_Red', gul * red * .8); over('Soil_Brown', gul * (1 - red) * .45); over('Soil_Red', mesa * .7); over('Rock', rocky)
+    for x, z, r, h in geo.CHAT_PILES: over('Gravel', ss(1.12, .92, np.hypot(X - x, Z - z) / r))
+    for k, lay, a in (('cotton', 'Field', .95), ('corn', 'Field', .95), ('ploughed', 'Field', 1), ('blown_field', 'Field', .6), ('blown_field', 'Sand', .55), ('wheat', 'Soil_Brown', .6), ('hay', 'Grass_Dry', .7), ('orchard', 'Grass_Lush', .6)): over(lay, (base == CV[k]) * a * (.75 + .5 * ss(-.4, .4, n2)))
+    over('Mud', sw * .75); bank = ss(4.5, .5, shore + 1.2 * n2); over('Mud', bank * (colr != 2) * .8 * (shore < 6)); over('Gravel', bank * (colr == 2) * .75 * (shore < 6)); bed = shore < .3
+    over('Sand', bed * (colr == 0) * .95); over('Mud', bed * ((colr == 1) | (colr == 3)) * .97); over('Gravel', bed * (colr == 2) * .85); over('Rock', bed * (colr == 2) * ss(.1, .4, n2) * .6); over('Sand', (shore < 3) * (colr == 0) * ss(.0, .3, n2 + .2) * .8)
+    rural = np.where(ditch > .1, 1., 0.); over('Soil_Brown', ss(1.6, .2, road) * .85); over('Gravel', ss(.9, -.2, road) * (ditch > .45) * .9); over('Grass_Dry', ss(1.2, 2.2, road) * ss(4.2, 3., road) * rural * .55 * (1 - m['dust'])); over('Packed', (road < .4) * (rural < .5))
+    over('Gravel', ss(5.2, 3.6, rail_d)); over('Packed', ss(.95, .3, pdist + .25 * n2) * .85); yard = town & (road > .3) & ~on_lot & (shore > 6);
+    over('Packed', on_lot * np.select([zid == 0, zid == 1, zid == 2, zid == 3], [.97, .35 + .4 * (n2 > .15), .06, .75 + .2 * n2], .45 + .4 * (n2 > 0))); over('Packed', yard * ss(-.2, .3, n2 + .2) * .75)
+    C = np.full(base.shape, CV['prairie'], np.uint8); put = lambda k, c: np.place(C, c, CV[k]); put('meadow', lush > .55); put('dust', (m['dust'] > .45)); put('dune', W[5] > .72 * 65535); put('scrub', (m['west'] > .5) & (n1 > -.1)); put('oak_wood', np.maximum(oak, grove) > .35); put('pine_wood', pine > .4); put('riverbank', (rip > .3) | ((shore < 7) & (shore > 0))); put('rock', rocky > .6)
+    C = np.where(crop > 0, crop, C); put('yard', yard | (on_lot & (zid > 0))); put('verge', (road < 4.4) & (rural > 0) & ~farm & (m['dust'] < .5)); put('swamp', (sw > .3) & ~water); put('town', on_lot & (zid == 0)); put('bare', (road < .8) & (road > -.1) | (rail_d < 4) | (pdist < .7) | (W[6] > .8 * 65535)); put('road', road < 0); put('water', water & (wet > .5)); put('bed_shallow', water & (wet <= .5)); put('swamp', water & (sw > .4) & (wet < .5))
+    s = W.sum(0, dtype=np.float32); out = np.stack([np.floor(w * (255. / s)).astype(np.uint8) for w in W]); top = W.argmax(0); rest = 255 - out.sum(0, dtype=np.int32); np.put_along_axis(out, top[None], (np.take_along_axis(out, top[None], 0) + rest[None]).astype(np.uint8), 0)
+    return out, C, dict(oak=oak, pine=pine, rip=rip, grove=grove, rocky=rocky, mesa=half(mesa), yard=half(yard))
+
 def make(H, net, rail, rv, L, pad_d, pad_i, road, ditch, rail_d, paths, bridges, m, extra, log):
     """road: metres outside the carriageway and pavement. ditch: depth of the ditch of the nearest road."""
     n = geo.N; half = lambda a: np.minimum(a, 6e4).astype(np.float16)                                       # half precision: 25 million samples times forty masks
@@ -61,27 +86,13 @@ def make(H, net, rail, rv, L, pad_d, pad_i, road, ditch, rail_d, paths, bridges,
     for f in F: s = np.s_[int(f['z0'] + geo.HALF) + 1:int(f['z1'] + geo.HALF), int(f['x0'] + geo.HALF) + 1:int(f['x1'] + geo.HALF)]; crop[s] = CV[f['crop']] + (ROWS_EW if f['ew'] else 0)
     crop[(road < 4.5) | (rail_d < 7) | (shore < 7) | (pad_d < 4) | (soft > .22)] = 0; base = crop & 63; log('paint')
     n1, n2, n3 = one(90, 201, octaves=5), one(26, 202, octaves=4), one(230, 203, octaves=4)
-    oak = pine = rip = grove = None; farm = base > 0; open_ = farm | on_lot | (road < 2.2) | (rail_d < 5) | water
-    oak = m['ozark'] * ss(-.42, -.08, n3 + .3 * n1); pine = m['east'] * (1 - m['ozark']) * ss(-.38, -.02, n3 * .9 + .35 * n1); rip = ss(34, 6, shore) * (shore > -1) * (1 - .92 * m['dust']) * ss(-.45, .1, n1 + .25); grove = ss(.24, .42, n3 + .25 * n1) * (1 - m['ozark']) * (1 - m['east']) * (1 - m['dust']) * (1 - .6 * m['plains'])
-    clear_of = half(~open_ * ss(1.5, 7, road) * ss(0, 5, pad_d) * np.where(town, np.float32(.12), np.float32(1))); oak, pine, rip, grove = (half(a * clear_of) for a in (oak, pine, rip, grove)); del clear_of, open_
-    rocky = ss(.62, 1.0, slope + .18 * n2) * np.clip(m['ozark'] + m['west'] + .25, 0, 1); q = np.hypot((X - 1565) / 1.25, Z + 1612) < 84; rocky = half(np.where(q, np.float32(.92), rocky)); mesa = np.zeros((n, n), np.float32)
-    for x, z, r, h in geo.MESAS: mesa = np.maximum(mesa, ss(1.5, .9, np.hypot(X - x, Z - z) / r))
-    del RD, RT; W = np.zeros((len(LAYERS), n, n), np.uint16); LI = {k: i for i, k in enumerate(LAYERS)}
-    def over(k, a): num.paint(W, LI[k], np.asarray(a, np.float32))
-    lush = np.clip(m['ozark'] + m['east'] + .5 * ss(60, 10, shore) + .18 * n3 - .5 * m['dust'], 0, 1); W[0] = np.asarray(lush, np.float32) * 65535; W[1] = 65535 - W[0]; red = np.clip(ss(-700, -100, Z) * ss(420, -60, Z) + .8 * m['west'] + .3 * ss(1200, 300, Z) * (1 - m['east']), 0, 1)
-    patch = ss(.12, .5, n2 + .55 * n1); over('Soil_Red', patch * red * .75); over('Soil_Brown', patch * (1 - red) * .5 * (1 - .6 * m['east'])); over('Soil_Brown', m['dust'] * .5); over('Sand', m['dust'] * ss(-.15, .4, n1 + .4 * n2) * .85); over('Sand', ss(.05, .5, terrain.upsample(extra['dune'], n)))
-    over('Leaf_Litter', np.maximum(oak * .9, np.maximum(rip * .55, grove * .5)) * ss(-.5, .1, n2 + .2)); over('Pine_Needles', pine * .92 * ss(-.55, 0, n2 + .15)); gul = ss(.28, .55, slope); over('Soil_Red', gul * red * .8); over('Soil_Brown', gul * (1 - red) * .45); over('Soil_Red', mesa * .7); over('Rock', rocky)
-    for x, z, r, h in geo.CHAT_PILES: over('Gravel', ss(1.12, .92, np.hypot(X - x, Z - z) / r))
-    for k, lay, a in (('cotton', 'Field', .95), ('corn', 'Field', .95), ('ploughed', 'Field', 1), ('blown_field', 'Field', .6), ('blown_field', 'Sand', .55), ('wheat', 'Soil_Brown', .6), ('hay', 'Grass_Dry', .7), ('orchard', 'Grass_Lush', .6)): over(lay, (base == CV[k]) * a * (.75 + .5 * ss(-.4, .4, n2)))
-    over('Mud', sw * .75); bank = ss(4.5, .5, shore + 1.2 * n2); over('Mud', bank * (colr != 2) * .8 * (shore < 6)); over('Gravel', bank * (colr == 2) * .75 * (shore < 6)); bed = shore < .3
-    over('Sand', bed * (colr == 0) * .95); over('Mud', bed * ((colr == 1) | (colr == 3)) * .97); over('Gravel', bed * (colr == 2) * .85); over('Rock', bed * (colr == 2) * ss(.1, .4, n2) * .6); over('Sand', (shore < 3) * (colr == 0) * ss(.0, .3, n2 + .2) * .8)
-    rural = np.where(ditch > .1, 1., 0.); over('Soil_Brown', ss(1.6, .2, road) * .85); over('Gravel', ss(.9, -.2, road) * (ditch > .45) * .9); over('Grass_Dry', ss(1.2, 2.2, road) * ss(4.2, 3., road) * rural * .55 * (1 - m['dust'])); over('Packed', (road < .4) * (rural < .5))
-    over('Gravel', ss(5.2, 3.6, rail_d)); over('Packed', ss(.95, .3, pdist + .25 * n2) * .85); yard = town & (road > .3) & ~on_lot & (shore > 6); lz = np.array([0] + [dict(residential=1, mansion=2, shack=3, farm=4).get(l['zone'], 0) for l in L.lots]); zid = np.where(on_lot, lz[pad_i], 0); hardt = np.array([0] + [l['town'] in ('dallas', 'joplin') for l in L.lots])[pad_i] * on_lot
-    over('Packed', on_lot * np.select([zid == 0, zid == 1, zid == 2, zid == 3], [.97, .35 + .4 * (n2 > .15), .06, .75 + .2 * n2], .45 + .4 * (n2 > 0))); over('Packed', yard * ss(-.2, .3, n2 + .2) * .75); log('classes')
-    C = np.full((n, n), CV['prairie'], np.uint8); put = lambda k, c: np.place(C, c, CV[k]); put('meadow', lush > .55); put('dust', (m['dust'] > .45)); put('dune', W[5] > .72 * 65535); put('scrub', (m['west'] > .5) & (n1 > -.1)); put('oak_wood', np.maximum(oak, grove) > .35); put('pine_wood', pine > .4); put('riverbank', (rip > .3) | ((shore < 7) & (shore > 0))); put('rock', rocky > .6)
-    C = np.where(crop > 0, crop, C); put('yard', yard | (on_lot & (zid > 0))); put('verge', (road < 4.4) & (rural > 0) & ~farm & (m['dust'] < .5)); put('swamp', (sw > .3) & ~water); put('town', on_lot & (zid == 0)); put('bare', (road < .8) & (road > -.1) | (rail_d < 4) | (pdist < .7) | (W[6] > .8 * 65535)); put('road', road < 0); put('water', water & (wet > .5)); put('bed_shallow', water & (wet <= .5)); put('swamp', water & (sw > .4) & (wet < .5)); log('plants')
-    trees = plant(H, slope, C, dict(oak=oak, pine=pine, rip=rip, grove=grove, sw=sw, dust=m['dust'], west=m['west'], ozark=m['ozark'], east=m['east'], rocky=rocky, wet=wet, road=road, pdist=pdist, town=town * 1., lot=on_lot * 1., yard=yard * 1., rail=rail_d, pad=pad_d, n2=n2, shore=shore, mesa=mesa), F, net, bridges); log('%d plants and rocks' % len(trees['x']))
-    s = W.sum(0, dtype=np.float32); out = np.stack([np.floor(w * (255. / s)).astype(np.uint8) for w in W]); top = W.argmax(0); del W; rest = 255 - out.sum(0, dtype=np.int32); np.put_along_axis(out, top[None], (np.take_along_axis(out, top[None], 0) + rest[None]).astype(np.uint8), 0)
+    del RD, RT, taken; dune = half(terrain.upsample(extra['dune'], n)); lz = np.array([0] + [dict(residential=1, mansion=2, shack=3, farm=4).get(l['zone'], 0) for l in L.lots], np.uint8); zone = np.where(on_lot, lz[pad_i], 0).astype(np.uint8)
+    out = np.empty((len(LAYERS), n, n), np.uint8); C = np.empty((n, n), np.uint8); plants = {k: np.empty((n, n), np.float16) for k in ('oak', 'pine', 'rip', 'grove', 'rocky', 'mesa', 'yard')}; full = dict(X=X, Z=Z, base=base, crop=crop, slope=slope, road=road, ditch=ditch, rail_d=rail_d, pad_d=pad_d, on_lot=on_lot, zid=zone, water=water, wet=wet, shore=shore, colr=colr, sw=sw, town=town, pdist=pdist, n1=n1, n2=n2, n3=n3, dune=dune)
+    for r0 in range(0, n, 400):                                           # in strips, or the masks alone would fill 5 GB
+        t = np.s_[r0:min(n, r0 + 400)]; w, k, p = ground_strip({q: v[t] for q, v in full.items()}, {q: v[t] for q, v in m.items()}); out[:, t] = w; C[t] = k
+        for q in plants: plants[q][t] = p[q]
+    log('plants')
+    trees = plant(H, slope, C, dict(plants, sw=sw, dust=m['dust'], west=m['west'], ozark=m['ozark'], east=m['east'], wet=wet, road=road, pdist=pdist, town=town * 1., lot=on_lot * 1., rail=rail_d, pad=pad_d, n2=n2, shore=shore), F, net, bridges); log('%d plants and rocks' % len(trees['x']))
     return dict(weights=out, cover=C, fields=F, fences=Fence, trees=trees, water=water, level=lev, slope=slope)
 
 def plant(H, slope, C, M, F, net, bridges):
@@ -97,7 +108,7 @@ def plant(H, slope, C, M, F, net, bridges):
     add(x, z, g['sw'] * .4 * f * (g['wet'] < 1.1), dict(cypress=.9, dead=.1), .7, 1.3); add(x, z, .045 * ok * g['west'] * (g['n2'] > -.1), dict(mesquite=.82, cedar=.12, dead=.06), .7, 1.2); lone = .0045 * ok * (1 - g['dust']) * (g['oak'] + g['pine'] + g['grove'] < .1); add(x, z, lone, dict(live_oak=.4, post_oak=.25, mesquite=.25, cottonwood=.1), .8, 1.35); add(x, z, .0022 * ok * g['dust'], dict(dead=1.), .6, 1.1); add(x, z, g['yard'] * .1 * ok, dict(pecan=.4, live_oak=.3, orchard=.2, post_oak=.1), .6, 1.05)
     x, z = layer(3.1); f = free(x, z, 1.8); g = {k: R(M[k], x, z) for k in ('oak', 'pine', 'rip', 'grove', 'sw', 'dust', 'west', 'wet', 'rocky', 'n2', 'yard', 'east')}; farm = np.isin(R(C, x, z) & 63, [CV[k] for k in ('cotton', 'corn', 'wheat', 'hay', 'ploughed', 'blown_field', 'orchard')]); ok = f & (g['wet'] < -.1) & ~farm; clump = ss(-.1, .4, g['n2'])
     add(x, z, (g['oak'] * .2 + g['rip'] * .34 + g['grove'] * .18) * clump * ok, dict(hardwood_bush=.6, bramble=.28, log=.07, stump=.05), .6, 1.3); add(x, z, g['pine'] * .2 * clump * ok, dict(palmetto=.35 * np.ones(len(x)), hardwood_bush=.3, bramble=.22, log=.08, stump=.05), .6, 1.3); add(x, z, g['west'] * .055 * ok, dict(sage=.62, yucca=.28, boulder=.1), .6, 1.3); add(x, z, g['dust'] * .011 * ok, dict(tumbleweed=.6, sage=.3, yucca=.1), .6, 1.2); add(x, z, .004 * ok * (1 - g['dust']) + g['yard'] * .03 * ok, dict(hardwood_bush=.7, bramble=.3), .6, 1.2)
-    add(x, z, np.clip(g['rocky'] * .1 + g['oak'] * .012, 0, 1) * (R(M['road'], x, z) > 2.5) * (R(M['pad'], x, z) > 2), dict(boulder=.55, ledge_rock=.45), .4, 1.5); hedge = np.zeros(len(x))
+    add(x, z, np.clip(g['rocky'] * .1 + g['oak'] * .012, 0, 1) * (R(M['road'], x, z) > 2.5) * (R(M['pad'], x, z) > 2), dict(boulder=.55, ledge_rock=.45), .4, 1.5)
     for f_ in F:                                                          # hedgerows along some field edges, and orchard rows
         if num.hash01(int(f_['x0']), int(f_['z0']), 9) < .33 and f_['region'] != 'oklahoma':
             k = int(f_['x1'] - f_['x0']) // 4; hx = np.linspace(f_['x0'], f_['x1'], k) + rng.normal(0, .5, k); hz = np.full(k, f_['z0'] - 2.) + rng.normal(0, .6, k); add(hx, hz, .75 * (free(hx, hz) & (R(M['wet'], hx, hz) < -.2)), dict(hardwood_bush=.5, bramble=.25, post_oak=.12, sapling=.13), .7, 1.2)

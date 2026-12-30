@@ -193,7 +193,14 @@ def tourist_court():
         b.put('lamp_wall_gooseneck', -1.25, -2.5, 2.55); b.put('chimney_pipe', .8, .8, 3.9); a.add(b, x0, 0)
     a.put('court_carport', 4.375, -2.5, 0); a.put('neon_red_crown_tourist_court', 4.375, -2.66, 3.4); return a
 def church():
-    a = gable_house('church', 3, 6, front=('.', 'd', '.'), porch=False, tint=dict(siding='e6e1d2', trim='f0ebdc', door_paint='7a2a20'), roof='cedar', chimney=None, win='win_w4_66'); a.rows = [r for r in a.rows if not (r['rot'] == 0 and r['piece'].startswith(('clap_door', 'door_d1')))]; r = a.put('clap_door_d2', 0, -7.5, .6); a.at_socket(r, 'door', 'door_d2_plank'); a.put('steps_stone_3', 0, -7.5, .6); a.put('church_rose', 0, -7.52, 4.9); a.put('steeple', 0, -6.0, 5.2); return a
+    """White clapboard chapel: round-headed leaded windows, belfry and shingled spire over the door."""
+    a = gable_house('church', 3, 6, front=('.', 'd', '.'), porch=False, tint=dict(siding='e6e1d2', trim='f0ebdc', door_paint='7a2a20'), roof='cedar', chimney=None); rows = a.rows; a.rows = []
+    for r in rows:
+        side = r['rot'] in (90, 270); q = r['piece']
+        if (r['rot'] == 0 and q.startswith(('clap_door', 'door_d1'))) or (side and q.startswith(('win_w4', 'dress_', 'room30'))): continue
+        a.rows.append(r)
+        if side and q.startswith('clap_win'): r['piece'] = 'clap_win_church'; a.at_socket(r, 'win', 'win_church_w2')
+    r = a.put('clap_door_d2', 0, -7.5, .6); a.at_socket(r, 'door', 'door_d2_plank'); a.put('steps_stone_3', 0, -7.5, .6); a.put('church_rose', 0, -7.52, 4.9); a.put('steeple', 0, -6.0, 5.2); return a
 def depot():
     """Brick depot with a telegraph bay, hipped tile roof on great brackets."""
     a = Asm('depot', {'brick': 'brick_red'}, dict(trim='4a5a46', door_paint='4a5a46', metal_trim='4a5a46'), 6); N, M = 8, 3; W, D = N * 2.5, M * 2.5; R = ring(W, D)

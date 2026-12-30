@@ -31,14 +31,20 @@ def soup(node, keys):
                 t = np.array(earclip(V[F[j]])); 
                 if len(t): tri.append(F[j][t]); uv.append(U[j][t]); fi.append(np.full(len(t), i))
     T = np.concatenate(tri); U = np.concatenate(uv); fi = np.concatenate(fi); P = V[T]; n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); ar = np.linalg.norm(n, axis=1); ok = ar > 1e-11; T, U, fi, P, n, ar = T[ok], U[ok], fi[ok], P[ok], n[ok], ar[ok]; fn = n / ar[:, None]
-    # smooth normals within 38 degrees, angle weighted by area
-    nT = len(T); cv = T.ravel(); cf = np.repeat(np.arange(nT), 3); o = np.argsort(cv, kind='stable'); sv = cv[o]; sf = cf[o]; st = np.flatnonzero(np.r_[True, sv[1:] != sv[:-1]]); ln = np.diff(np.r_[st, len(sv)]); N = np.repeat(fn[:, None], 3, 1).reshape(-1, 3); acc = np.zeros((len(cv), 3)); cen = P.mean(1); sz = np.sqrt(ar); conv = np.zeros(len(cv)); cs = math.cos(math.radians(38))
+    N, conv = normals(V, T, fn, ar); sz = np.sqrt(ar); A = np.clip((conv - .12) / .3, 0, 1) * np.clip(.05 / (sz[:, None] + 1e-6), .22, 1)
+    m = np.array([keys.setdefault(node['m'][i], len(keys)) for i in range(len(node['m']))])[fi]; r = np.array(node['c'], float)[fi]; sm = np.array(node['sm'], bool)[fi]; N[~sm] = fn[~sm][:, None]; return P, N, U, m, r, A
+def normals(V, T, fn, ar, ang=38):
+    """Corner normals: faces round a vertex that turn less than ang are smoothed together. Also convexity per corner."""
+    P = V[T]
+    nT = len(T); cv = T.ravel(); cf = np.repeat(np.arange(nT), 3); o = np.argsort(cv, kind='stable'); sv = cv[o]; sf = cf[o]; st = np.flatnonzero(np.r_[True, sv[1:] != sv[:-1]]); ln = np.diff(np.r_[st, len(sv)]); N = np.repeat(fn[:, None], 3, 1).reshape(-1, 3); acc = np.zeros((len(cv), 3)); cen = P.mean(1); conv = np.zeros(len(cv)); cs = math.cos(math.radians(ang))
     for L in np.unique(ln):
         s = st[ln == L]; idx = s[:, None] + np.arange(L)
         for B in np.array_split(np.arange(len(s)), max(1, len(s) * L * L // 3000000 + 1)):
             I = idx[B]; f = sf[I]; a = fn[f]; d = np.einsum('ijk,ilk->ijl', a, a); w = (d > cs) * np.minimum(ar[f], 1.)[:, None, :]; acc[o[I]] = np.einsum('ijl,ilk->ijk', w, a); v = V[sv[I[:, 0]]]; e = cen[f] - v[:, None]; e /= np.linalg.norm(e, axis=2, keepdims=True) + 1e-9; nm = a.mean(1); nm /= np.linalg.norm(nm, axis=1, keepdims=True) + 1e-9; conv[o[I]] = -(e * nm[:, None]).sum(2).mean(1)[:, None]
-    N = acc / (np.linalg.norm(acc, axis=1, keepdims=True) + 1e-12); A = np.clip((conv.reshape(-1, 3) - .12) / .3, 0, 1) * np.clip(.05 / (sz[:, None] + 1e-6), .22, 1)
-    m = np.array([keys.setdefault(node['m'][i], len(keys)) for i in range(len(node['m']))])[fi]; r = np.array(node['c'], float)[fi]; sm = np.array(node['sm'], bool)[fi]; N = N.reshape(-1, 3, 3); N[~sm] = fn[~sm][:, None]; return P, N, U, m, r, A
+    return (acc / (np.linalg.norm(acc, axis=1, keepdims=True) + 1e-12)).reshape(-1, 3, 3), conv.reshape(-1, 3)
+def warp(S, field, ang=38):
+    """Moves the dense mesh by a displacement field(points) and works out its normals again."""
+    P, N, U, m, r, A = S; q = P.reshape(-1, 3); k = np.c_[np.round(q / 2e-6), np.repeat(np.round(r * 1e7), 3)].astype(np.int64); _, f, iv = np.unique(k, axis=0, return_index=True, return_inverse=True); V = q[f]; V = V + field(V, np.repeat(r, 3)[f]); T = iv.ravel().reshape(-1, 3); P2 = V[T]; n = np.cross(P2[:, 1] - P2[:, 0], P2[:, 2] - P2[:, 0]); ar = np.linalg.norm(n, axis=1); fn = n / (ar[:, None] + 1e-15); flat = np.abs((N * fn[:, None]).sum(2) - 1).max(1) < 1e-9; N2, _ = normals(V, T, fn, ar, ang); return P2, N2, U, m, r, A
 def densify(S, L, cap):
     """Splits every edge longer than L at its middle, all triangles alike, so no cracks."""
     for _ in range(12):
@@ -62,24 +68,27 @@ def noise3(P, f, seed=0, oct_=4):
         out = out + v * amp; tot += amp; amp *= .55
     return out / tot
 def sm(x, a, b): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
-def occlusion(TP, Q, N, reach=1.4, dirs=72, ground=None, skip=None):
+def occlusion(TP, Q, N, reach=1.4, dirs=72, ground=None, skip=None, pxmin=.012):
     """Share of the sky visible from points Q with normals N, counting blockers nearer than reach. Depth maps from many directions, on surface samples."""
-    rg = np.random.default_rng(5); T = TP if skip is None else TP[~skip]; e1, e2 = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]; ar = np.linalg.norm(np.cross(e1, e2), axis=1) / 2; tot = ar.sum(); px = max(.012, math.sqrt(tot / 1600000)); c = np.minimum(np.floor(ar / px ** 2 * 1.7 + rg.random(len(ar))).astype(int) + 1, 200000); I = np.repeat(np.arange(len(T)), c); a = np.sqrt(rg.random(len(I)))[:, None]; b = rg.random(len(I))[:, None]; S = (T[I, 0] * (1 - a) + T[I, 1] * a * (1 - b) + T[I, 2] * a * b).astype('f4'); lo = S.min(0) - px * 4; hi = S.max(0) + px * 4
+    rg = np.random.default_rng(5); T = TP if skip is None else TP[~skip]; e1, e2 = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]; ar = np.linalg.norm(np.cross(e1, e2), axis=1) / 2; tot = ar.sum(); px = max(pxmin, math.sqrt(tot / 1600000)); c = np.minimum(np.floor(ar / px ** 2 * 1.7 + rg.random(len(ar))).astype(int) + 1, 200000); I = np.repeat(np.arange(len(T)), c); a = np.sqrt(rg.random(len(I)))[:, None]; b = rg.random(len(I))[:, None]; S = (T[I, 0] * (1 - a) + T[I, 1] * a * (1 - b) + T[I, 2] * a * b).astype('f4'); lo = S.min(0) - px * 4; hi = S.max(0) + px * 4
     vis = np.zeros(len(Q)); wt = np.zeros(len(Q)) + 1e-6; q0 = (Q + N * px * 1.4).astype('f4')
+    slab = max(.0012, min(.02, px * 1.7))
     for k in range(dirs):
         z = 1 - 2 * (k + .5) / dirs; ph = k * 2.399963; s = math.sqrt(1 - z * z); d = np.array([s * math.cos(ph), s * math.sin(ph), z], 'f4'); x = np.cross(d, [0, 0, 1.] if abs(d[2]) < .9 else [1., 0, 0]); x = (x / np.linalg.norm(x)).astype('f4'); y = np.cross(d, x).astype('f4'); w = N @ d; use = w > .02
         if not use.any(): continue
         u, v, h = S @ x, S @ y, S @ d; u0, v0 = u.min(), v.min(); W = int((u.max() - u0) / px) + 2; H = int((v.max() - v0) / px) + 2; i = ((v - v0) / px).astype(np.int64) * W + ((u - u0) / px).astype(np.int64)
         # keep the blocker closest above each query: bucket by height slabs of size reach
-        qs = q0[use]; qi = ((qs @ y - v0) / px).astype(np.int64).clip(0, H - 1) * W + ((qs @ x - u0) / px).astype(np.int64).clip(0, W - 1); qh = qs @ d; h0 = h.min(); K = i * 4096 + np.clip((h - h0) / .02, 0, 4095).astype(np.int64); K.sort(); t = qi * 4096 + np.clip((qh - h0) / .02 + 1.6, 0, 4095).astype(np.int64); j = np.searchsorted(K, t); g = K[np.minimum(j, len(K) - 1)]; same = (g // 4096 == qi) & (j < len(K)); dist = np.where(same, (g - t) * .02 + .02, 9e9); o = np.clip(1 - dist / reach, 0, 1) ** .6
+        qs = q0[use]; qi = ((qs @ y - v0) / px).astype(np.int64).clip(0, H - 1) * W + ((qs @ x - u0) / px).astype(np.int64).clip(0, W - 1); qh = qs @ d; h0 = h.min(); K = i * 65536 + np.clip((h - h0) / slab, 0, 65535).astype(np.int64); K.sort(); t = qi * 65536 + np.clip((qh - h0) / slab + 1.6, 0, 65535).astype(np.int64); j = np.searchsorted(K, t); g = K[np.minimum(j, len(K) - 1)]; same = (g // 65536 == qi) & (j < len(K)); dist = np.where(same, (g - t) * slab + slab, 9e9); o = np.clip(1 - dist / reach, 0, 1) ** .6
         if ground is not None and d[2] < -.03: gd = (qs[:, 2] - ground) / -d[2]; o = np.maximum(o, np.clip(1 - gd / reach, 0, 1) * .8)
         vis[use] += w[use] * (1 - o); wt[use] += w[use]
     return vis / wt
-def finish(b, target=160000, dust=.8, mud=1.2, ground=0., reach=1.3):
+def finish(b, target=160000, dust=.8, mud=1.2, ground=0., reach=1.3, lmin=.03, pxmin=.012, field=None, cavmin=0., ang=38):
     """Builder -> {node: arrays} with masks."""
-    keys = {}; nodes = {k: n for k, n in b.nodes.items() if n['f']}; S = {k: soup(n, keys) for k, n in nodes.items()}; area = sum((np.linalg.norm(np.cross(s[0][:, 1] - s[0][:, 0], s[0][:, 2] - s[0][:, 0]), axis=1) / 2).sum() for s in S.values()); base = sum(len(s[0]) for s in S.values()); L = max(.03, math.sqrt(area * 2 / target) * 1.25); names = list(keys); O = {k: np.array(tuple(n['o'])) for k, n in nodes.items()}
-    S = {k: densify(s, L, max(len(s[0]) * 3, target * 1.5)) for k, s in S.items()}; W = np.concatenate([s[0] + O[k] for k, s in S.items()]); mi = np.concatenate([s[3] for s in S.values()]); thin = np.array([names[i].partition('__')[0] in ('glass', 'window_lit', 'letter') for i in range(len(names))])[mi]; Q = W.reshape(-1, 3); N = np.concatenate([s[1] for s in S.values()]).reshape(-1, 3); Kq, inv = np.unique(np.round(np.c_[Q / .004, N * 6]).astype(np.int32), axis=0, return_inverse=True); inv = inv.ravel(); first = np.zeros(len(Kq), int); first[inv] = np.arange(len(inv)); vis = occlusion(W, Q[first], N[first], reach, ground=ground, skip=thin)[inv]
-    nz = noise3(Q, 1.6); g = -9e9 if ground is None else ground; low = 1 - sm(Q[:, 2] + nz * mud * .9, g + mud * .25, g + mud * 1.5); up = sm(N[:, 2], .4, .95); d = np.clip(dust * (low * .75 + up * .55 * (.35 + .65 * sm(vis, .2, .7)) + (1 - sm(vis, .15, .6)) * .25), 0, 1); cav = sm(vis, .02, .92); out = {}; p = 0; nt = 0
+    keys = {}; nodes = {k: n for k, n in b.nodes.items() if n['f']}; S = {k: soup(n, keys) for k, n in nodes.items()}; area = sum((np.linalg.norm(np.cross(s[0][:, 1] - s[0][:, 0], s[0][:, 2] - s[0][:, 0]), axis=1) / 2).sum() for s in S.values()); base = sum(len(s[0]) for s in S.values()); L = max(lmin, math.sqrt(area * 2 / target) * 1.25); names = list(keys); O = {k: np.array(tuple(n['o'])) for k, n in nodes.items()}
+    S = {k: densify(s, L, max(len(s[0]) * 3, target * 1.5)) for k, s in S.items()}
+    if field: S = {k: warp(s, lambda v, r, k=k: field(v + O[k], r), ang) for k, s in S.items()}
+    W = np.concatenate([s[0] + O[k] for k, s in S.items()]); mi = np.concatenate([s[3] for s in S.values()]); thin = np.array([names[i].partition('__')[0] in ('glass', 'window_lit', 'letter') for i in range(len(names))])[mi]; Q = W.reshape(-1, 3); N = np.concatenate([s[1] for s in S.values()]).reshape(-1, 3); Kq, inv = np.unique(np.round(np.c_[Q / min(.004, lmin * .3), N * 6]).astype(np.int32), axis=0, return_inverse=True); inv = inv.ravel(); first = np.zeros(len(Kq), int); first[inv] = np.arange(len(inv)); vis = occlusion(W, Q[first], N[first], reach, ground=ground, skip=thin, pxmin=pxmin)[inv]
+    nz = noise3(Q, 1.6 / max(.2, min(1, mud))); g = -9e9 if ground is None else ground; low = 1 - sm(Q[:, 2] + nz * mud * .9, g + mud * .25, g + mud * 1.5); up = sm(N[:, 2], .4, .95); d = np.clip(dust * (low * .75 + up * .55 * (.35 + .65 * sm(vis, .2, .7)) + (1 - sm(vis, .15, .6)) * .25), 0, 1); cav = cavmin + (1 - cavmin) * sm(vis, .02, .92); out = {}; p = 0; nt = 0
     A = np.concatenate([s[5] for s in S.values()]).ravel(); R = np.repeat(np.concatenate([s[4] for s in S.values()]), 3); C = (np.stack([R, cav, d, A], 1).clip(0, 1) * 255 + .5).astype('u1'); C[:, 1:] = C[:, 1:] // 6 * 6 + 2
     for k, s in S.items():
         n = len(s[0]) * 3; c = C[p:p + n]; p += n; prim = []

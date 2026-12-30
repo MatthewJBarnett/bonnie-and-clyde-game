@@ -1,13 +1,13 @@
 """Wall bays: brick, limestone ashlar, fieldstone, stucco, clapboard, board shack. Bay 2.5 m, holes only; sockets say where windows go."""
 from masonry import *; from bk import *
 G, F_, H_, P_ = 4.4, 3.6, 3.0, 1.2
-WIN = dict(w1=(1.25, 2.0), w2=(2.5 / 3, 2.0), w3=(2.5 * 10 / 12, 2.0), w4=(2.5 / 3, 1.6), d1=(1.25 / 1.2, 2.2), d2=(5 / 3, 2.6), g1=(2.75 / 1.2, 2.4))
+WIN = dict(church=(2.5 / 3, 2.0), w1=(1.25, 2.0), w2=(2.5 / 3, 2.0), w3=(2.5 * 10 / 12, 2.0), w4=(2.5 / 3, 1.6), d1=(1.25 / 1.2, 2.2), d2=(5 / 3, 2.6), g1=(2.75 / 1.2, 2.4))
 def wall_name(fam, op, h, var=''):
     """The published naming rule. Height suffix: none = the family's usual storey, _g = 4.4 shop storey, _house = 3.0 stucco, else _30 _36 _44."""
     F = dict(corr='tin', brickside='brick_side', rustic='ashlar_rust').get(fam, fam); low = fam in ('clap', 'shack', 'barn', 'corr', 'field'); usual = 3.0 if low else 3.6; hs = '' if h == usual else '_g' if h == 4.4 and not low else f'_{round(h * 10)}'
     if fam == 'stucco' and h == 3.0: hs = '_house'
     if fam == 'brickside' and op == 'blank': return 'brick_side' + (hs if h == 4.4 and var == 'a' else f'{hs}_{var}')
-    word = dict(blank='wall', half='wall', w1='win', w2='win_pair', w3='win_wide', w4='win_small', d1='door', d2='door_d2', g1='garage')[op]
+    word = dict(blank='wall', half='wall', w1='win', w2='win_pair', w3='win_wide', w4='win_small', church='win_church', d1='door', d2='door_d2', g1='garage')[op]
     if low: word = dict(w1='win_big', w4='win').get(op, word)
     if fam == 'brick': word = dict(d1='door_d1', g1='door_garage').get(op, word)
     if fam == 'brickside': word = dict(w4='win', w1='win_big', half='wall').get(op, word); var = '' if var == 'seg' else var
@@ -76,7 +76,7 @@ for h in (G, F_, H_):
     for v in 'ab': wall('brick', 'w1', h, 'lintel_' + v)
     for v in 'ab': wall('brick', 'w1', h, 'seg_' + v, arch='seg')
     wall('brick', 'w1', h, 'key', key=True); wall('brick', 'w1', h, 'jack', head='jack'); wall('brick', 'w1', h, 'hood', arch='seg', hoodm='metal_trim', key=True); wall('brick', 'w1', h, 'round', arch='round', hoodm='stone', key=True)
-    wall('brick', 'w2', h, 'lintel'); wall('brick', 'w2', h, 'seg', arch='seg'); wall('brick', 'w3', h, 'steel', head='steel', soldier=(2.8,)); wall('brick', 'w4', h, 'lintel'); wall('brick', 'd1', h); wall('brick', 'd2', h); wall('brick', 'g1', h)
+    wall('brick', 'church', h, arch='round', hoodm='stone', key=True); wall('brick', 'w2', h, 'lintel'); wall('brick', 'w2', h, 'seg', arch='seg'); wall('brick', 'w3', h, 'steel', head='steel', soldier=(2.8,)); wall('brick', 'w4', h, 'lintel'); wall('brick', 'd1', h); wall('brick', 'd2', h); wall('brick', 'g1', h)
     for v in 'ab': wall('brickside', 'blank', h, v, fine=False)
     wall('brickside', 'half', h, w=1.25, fine=False); wall('brickside', 'w4', h, 'seg', fine=False, z0=1.0, arch='seg', sill='row'); wall('brickside', 'w1', h, 'seg', fine=False, arch='seg', sill='row'); wall('brickside', 'd1', h, fine=False); wall('brickside', 'g1', h, fine=False)
 for h, n in ((G, '_g'), (F_, ''), (H_, '_30'), (P_, '_p')):
@@ -190,7 +190,7 @@ for h in (G, F_, H_):
         if r and h != G: continue
         wall(st_, 'blank', h, rust=r); wall(st_, 'half', h, w=1.25, rust=r); wall(st_, 'w1', h, rust=r); wall(st_, 'w3', h, rust=r); wall(st_, 'w1', h, 'key', rust=r, key=True); wall(st_, 'w4', h, rust=r); wall(st_, 'd1', h, rust=r); wall(st_, 'd2', h, rust=r, key=True); wall(st_, 'g1', h, rust=r)
         if h > 3.5: wall(st_, 'w1', h, 'round', rust=r, arch='round', key=True, z0=.8 if h < 4 else 1.2)
-        wall(st_, 'w2', h, 'round', rust=r, arch='round', key=True)
+        wall(st_, 'church', h, rust=r, arch='round', key=True); wall(st_, 'w2', h, 'round', rust=r, arch='round', key=True)
 def plinth(p, w=2.5, h=1.2):
     """Base course with a water table; carry the ground storey 1.2 m up on it."""
     R = ash_rects(w, h - .2); j = .010; R = A(R); stones(p, np.c_[R[:, 0] + j, R[:, 1] - j, R[:, 2] + j, R[:, 3] - j], 'stone', out=.06, depth=.08, nu=14, nv=8, arris=.02, rough=.007, pillow=.02, grime=grime_fn(())); mortar(p, -w / 2, w / 2, 0, h, (), .03, grime_fn(()), slot='stone'); p.mould(-w / 2, w / 2, [(0, -.2), (.06, -.2), (.09, -.17), (.09, -.09), (.07, -.06), (.0, 0)], 'stone', z=h, grime=.2); p.holes = []; socks(p, h, w)
@@ -251,7 +251,7 @@ def stucco(p, h=F_, hole=None, z0=.8, arch=None, w=2.5, out=0., slot='stucco'):
     socks(p, h, w)
 BUILD['stucco'] = stucco
 for h in (G, F_, H_):
-    wall('stucco', 'blank', h); wall('stucco', 'half', h, w=1.25); wall('stucco', 'w2', h, 'round', arch='round'); wall('stucco', 'd2', h, 'round', arch='round')
+    wall('stucco', 'blank', h); wall('stucco', 'half', h, w=1.25); wall('stucco', 'w2', h, 'round', arch='round'); wall('stucco', 'church', h, arch='round'); wall('stucco', 'd2', h, 'round', arch='round')
     for q in ('w1', 'w3', 'w4', 'd1', 'd2', 'g1'): wall('stucco', q, h)
 piece('stucco_parapet', 'parapet', 'stucco', h=P_)(stucco); piece('stucco_parapet_h', 'parapet', 'stucco', 'half', h=P_, w=1.25)(stucco)
 for h, n in ((G, '_g'), (H_, '_house'), (P_, '_p')): piece(f'stucco_corner{n}', 'filler', 'stucco', h=h)(lambda p, h: (p.sweep([(0, 0, 0), (0, 0, h)], [(-.004, -.004), (.02, -.004), (.02, .02), (-.004, .02)], 'stucco', up=(0, 1, 0), grime=.1), p.socket('top', 0, 0, h)))
@@ -262,7 +262,7 @@ E_ = .12
 def clap(p, h=H_, w=2.5, hole=None, z0=.8, codes=None, slot='siding', gable=None, exposure=E_, out=0.):
     """Overlapping boards that run through at the bay edges. gable=(half width, rise) makes a triangle."""
     hs = []; code = hole; door = bool(hole) and hole[0] in 'dg'; codes = [('w4', -.5), ('w4', .5)] if hole == 'w2' else codes
-    for c, x in (codes or ([(code, 0)] if code else [])): ww, hh = WIN[c]; hs.append(Hole(x, ww, 0 if door else z0, hh))
+    for c, x in (codes or ([(code, 0)] if code else [])): ww, hh = WIN[c]; rs = ww / 2 if c == 'church' else 0; hs.append(Hole(x, ww, 0 if door else z0, hh - rs, 'round' if rs else None, rs or None))
     n = round(h / exposure); B = []; ids = []; nails = []; q = p.r
     for j in range(n):
         z = j * exposure; x0, x1 = -w / 2, w / 2
@@ -270,7 +270,8 @@ def clap(p, h=H_, w=2.5, hole=None, z0=.8, codes=None, slot='siding', gable=None
         if x1 - x0 < .06: continue
         cuts = [x0]; row = rng(f'row{j}{slot}').random(); jo = q.uniform(x0 + .35, x1 - .35) if x1 - x0 > .9 and q.random() < .6 else None; seg = [(x0, x1)]
         for hl in hs:
-            if z + exposure > hl.z0 - .02 and z < hl.z1 + .02: seg = [s for a, b in seg for s in ((a, min(b, hl.x0)), (max(a, hl.x1), b)) if s[1] - s[0] > .02]
+            if z + exposure > hl.z0 - .02 and z < hl.top + .02:
+                hw = hl.w / 2 if z < hl.z1 or not hl.arch else math.sqrt(max(0, hl.R ** 2 - (z - hl.cz) ** 2)); seg = [s for a, b in seg for s in ((a, min(b, hl.x - hw)), (max(a, hl.x + hw), b)) if s[1] - s[0] > .02]
         for a, b in seg:
             if jo and a + .2 < jo < b - .2: B += [(a, jo - .0012, z), (jo + .0012, b, z)]; ids += [row, q.random()] if a == x0 else [q.random(), row]
             else: B.append((a, b, z)); ids.append(row if (a == x0 or b == x1) else q.random())
@@ -292,7 +293,10 @@ def clap(p, h=H_, w=2.5, hole=None, z0=.8, codes=None, slot='siding', gable=None
     for q_, (c, x) in zip(hs, codes or [(code, 0)]): casing(p, q_, door=door); p.socket(('door' if door else 'win') + ('' if len(hs) == 1 else '_l' if x < 0 else '_r'), x, .01, q_.z0)
 def casing(p, q, door=False, slot='trim', w=.11):
     """Flat boards around a house opening with a drip cap and a sill."""
-    a, b, z0, z1 = q.x0, q.x1, q.z0, q.z1; y0, y1 = -.034, .01; p.box(a - w, a, y0, y1, z0 - (.0 if door else .02), z1 + .002, slot, .003, grain=2, grime=.1); p.box(b, b + w, y0, y1, z0 - (.0 if door else .02), z1 + .002, slot, .003, grain=2, grime=.1); p.box(a - w - .01, b + w + .01, y0 - .004, y1, z1 + .003, z1 + .14, slot, .003, grain=0)
+    a, b, z0, z1 = q.x0, q.x1, q.z0, q.z1; y0, y1 = -.034, .01
+    if q.arch:
+        t = np.linspace(-np.pi / 2, np.pi / 2, 26); p.sweep([(a, 0, z0), *np.c_[q.x + q.R * np.sin(t), 0 * t, q.cz + q.R * np.cos(t)], (b, 0, z0)], [(-.012, -.02), (-.012, .034), (.095, .034), (.105, .05), (.125, .05), (.125, -.01)], slot, up=A([0, -1., 0]), grime=.1); p.mould(a - w - .03, b + w + .03, [(-.12, -.045), (.062, -.045), (.066, -.04), (.066, -.012), (.06, -.008), (-.12, .004)], slot, z=z0, grime=.15); return
+    p.box(a - w, a, y0, y1, z0 - (.0 if door else .02), z1 + .002, slot, .003, grain=2, grime=.1); p.box(b, b + w, y0, y1, z0 - (.0 if door else .02), z1 + .002, slot, .003, grain=2, grime=.1); p.box(a - w - .01, b + w + .01, y0 - .004, y1, z1 + .003, z1 + .14, slot, .003, grain=0)
     p.mould(a - w - .035, b + w + .035, [(0, 0), (.045, 0), (.05, .006), (.066, .024), (.066, .034), (0, .05)], slot, z=z1 + .14, grime=.15)
     if not door: p.mould(a - w - .03, b + w + .03, [(-.12, -.045), (.062, -.045), (.066, -.04), (.066, -.012), (.06, -.008), (-.12, .004)], slot, z=z0, grime=.15); p.box(a - w, b + w, -.03, 0, z0 - .14, z0 - .046, slot, .003, grain=0)
 BUILD['clap'] = clap
@@ -301,6 +305,7 @@ for h in (H_, F_):
     wall('clap', 'half', h, w=1.25)
     for q in ('w1', 'w2', 'w3', 'd1', 'd2', 'g1'): wall('clap', q, h)
     for v in 'ab': wall('clap', 'w4', h, v)
+    wall('clap', 'church', h)
 for w in (5, 6.25, 7.5, 8.75, 10, 12.5): piece(f'clap_gable_{int(w * 10):03d}', 'gable', 'clapboard', h=w / 2 / 1.5, gable=(w / 2, w / 2 / 1.5), notes=f'Gable triangle for a {w} m wide house, 8 in 12')(clap)
 def clap_corner(p, h=H_): p.box(-.036, .085, -.036, 0, -.0, h, 'trim', .003, grain=2, grime=.1); p.box(-.036, 0, 0., .085, 0, h, 'trim', .003, grain=2, grime=.1); p.box(-.01, .04, -.001, .04, 0, h, 'rawwood', .001); p.socket('top', 0, 0, h)
 for h, n in ((H_, ''), (F_, '_36')): piece(f'clap_corner{n}', 'filler', 'clapboard', h=h)(clap_corner)

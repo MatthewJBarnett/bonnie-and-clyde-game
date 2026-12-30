@@ -1,3 +1,4 @@
+"""Small pure Python stand-in for the parts of Blender's mathutils that the modelling scripts use."""
 import math, numpy as np, sys, types
 class Vector:
     __slots__=('a',)
@@ -33,10 +34,28 @@ class Matrix:
     @staticmethod
     def Diagonal(d): return Matrix(np.diag(d))
     def __matmul__(s,o):
-        if isinstance(o,Vector): return Vector((s.m@np.append(o.a,1))[:3]) if len(s.m)==4 else Vector(s.m@o.a)
+        if not isinstance(o,Matrix): o=Vector(o) if not isinstance(o,Vector) else o; return Vector((s.m@np.append(o.a,1))[:3]) if len(s.m)==4 else Vector(s.m@o.a)
         return Matrix(s.m@o.m)
     def copy(s): return Matrix(s.m.copy())
     def determinant(s): return float(np.linalg.det(s.m))
-noise=types.SimpleNamespace(noise=lambda v: math.sin(v[0]*3.1+v[1]*1.7+v[2]*2.3)*.5)
-sys.modules['mathutils.bvhtree']=types.SimpleNamespace(BVHTree=None)
-sys.modules['mathutils.noise']=noise
+
+class Euler:
+    def __init__(s,a,order='XYZ'): s.a=a
+    def to_matrix(s): x,y,z=s.a; return Matrix((Matrix.Rotation(z,4,'Z')@Matrix.Rotation(y,4,'Y')@Matrix.Rotation(x,4,'X')).m[:3,:3])
+Matrix.to_4x4=lambda s:(lambda m:(m.__setitem__((slice(0,3),slice(0,3)),s.m[:3,:3]),Matrix(m))[1])(np.eye(4))
+Matrix.inverted=lambda s:Matrix(np.linalg.inv(s.m)); Matrix.transposed=lambda s:Matrix(s.m.T)
+def _mi(s,m=None):
+    s.m=np.eye(4) if m is None else np.array([list(r) for r in m] if isinstance(m,(tuple,list)) and isinstance(m[0],Vector) else m,float)
+Matrix.__init__=_mi
+Matrix.translation=property(lambda s:Vector(s.m[:3,3]),lambda s,v:s.m.__setitem__((slice(0,3),3),[float(x) for x in v]))
+Vector.xy=property(lambda s:(s.x,s.y)); Vector.__eq__=lambda s,o:bool(np.allclose(s.a,Vector(o).a)); Vector.__hash__=None
+import random as _r
+_g=_r.Random(4); _p=list(range(256)); _g.shuffle(_p); _p+=_p
+def _grad(h,x,y,z):
+    h&=15; u=x if h<8 else y; v=y if h<4 else (x if h in (12,14) else z); return (u if h&1==0 else -u)+(v if h&2==0 else -v)
+def _noise(v):
+    x,y,z=v[0],v[1],v[2]; X,Y,Z=math.floor(x),math.floor(y),math.floor(z); x-=X;y-=Y;z-=Z; X&=255;Y&=255;Z&=255
+    u=x*x*x*(x*(x*6-15)+10); w=y*y*y*(y*(y*6-15)+10); t=z*z*z*(z*(z*6-15)+10); A=_p[X]+Y;AA=_p[A]+Z;AB=_p[A+1]+Z;B=_p[X+1]+Y;BA=_p[B]+Z;BB=_p[B+1]+Z; l=lambda k,a,b:a+k*(b-a)
+    return l(t,l(w,l(u,_grad(_p[AA],x,y,z),_grad(_p[BA],x-1,y,z)),l(u,_grad(_p[AB],x,y-1,z),_grad(_p[BB],x-1,y-1,z))),l(w,l(u,_grad(_p[AA+1],x,y,z-1),_grad(_p[BA+1],x-1,y,z-1)),l(u,_grad(_p[AB+1],x,y-1,z-1),_grad(_p[BB+1],x-1,y-1,z-1))))
+noise=types.SimpleNamespace(noise=_noise)
+sys.modules['mathutils.bvhtree']=types.SimpleNamespace(BVHTree=None); sys.modules['mathutils.noise']=noise

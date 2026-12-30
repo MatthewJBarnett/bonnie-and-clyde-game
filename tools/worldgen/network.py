@@ -35,7 +35,7 @@ class Net:
 
 def streets(net):
     for t, S in geo.STREETS.items():
-        V = S['v']; Hh = S['h']; rng = np.random.default_rng(len(t) * 131)
+        V = S['v']; Hh = S['h']
         for hz, L, O in ((0, V, Hh), (1, Hh, V)):
             for name, c, a, b, cls in L:
                 cuts = {a, b} | {o[1] for o in O if min(a, b) - 3 <= o[1] <= max(a, b) + 3 and o[2] - 3 <= c <= o[3] + 3}; cuts = sorted(cuts); cuts = [q for i, q in enumerate(cuts) if i == 0 or q - cuts[i - 1] > 4]
@@ -188,7 +188,7 @@ def crossings_of(pts, rv, extra=4):
     return out
 
 def elevate(H, net, rail, rv, log):
-    bridges = []; nr = 0; ch = []; keys = list(rail); joint = {}
+    bridges = []; nr = 0; ch = []; keys = list(rail)
     for id in keys:                                                       # railways first: gentle grades
         r = rail[id]; a = nr; b = nr + 1; nr += 2; pin = {}
         for i, j, rr, lev, hw in crossings_of(r['pts'], rv, 6):

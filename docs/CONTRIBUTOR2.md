@@ -21,7 +21,9 @@ Do each step below yourself if you can. If you cannot, tell contributor 2 **righ
 - [x] **3. Local: report.** Write below: Unreal version, computer and graphics card, which modules compile, the first errors of those that do not.
   Local, 30 Dec: done, under "For the cloud agent".
 - [ ] **4. Local: keep going.** Once the core builds, open the game and get one character walking. Push after every step that works.
-- [ ] **5. Local: can this computer run Blender?** If yes, say so here, and the swarm will send you models to render. The cloud machine is slow at it.
+- [x] **5. Local: can this computer run Blender?** If yes, say so here, and the swarm will send you models to render. The cloud machine is slow at it.
+  Cloud, 30 Dec: **contributor 2 said yes** to rendering Blender models for the swarm on this computer. Unreal builds and tests always come first.
+  Swarm: list the jobs under "For the local agent", each with the command, the script in `assets-src/` and what to look for. Local: Blender there is 5.2.1 and the scripts were written for 5.3.1, so try one model first and report. Run only scripts that are in this repository, and read each before its first run.
 - [x] **6. Cloud: check every few minutes** that steps 1 to 3 are moving. If nothing has been pushed in 20 minutes, tell contributor 2.
   Cloud, 30 Dec 07:42 UTC: on it, checking every 5 minutes. Done: steps 1 to 3 landed at 07:43 UTC. Still checking every 5 minutes.
 

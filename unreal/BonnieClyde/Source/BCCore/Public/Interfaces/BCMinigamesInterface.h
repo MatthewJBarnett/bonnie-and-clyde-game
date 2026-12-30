@@ -75,6 +75,8 @@ struct BCCORE_API FBCMinigameRequest
 	UPROPERTY(BlueprintReadWrite, Category = "Minigame") bool bPlaced = false;
 	/** False when a table and chairs stand there already. */
 	UPROPERTY(BlueprintReadWrite, Category = "Minigame") bool bNeedsFurniture = true;
+	/** Chairs around the table, evenly spaced; the first is opposite the X axis when there are fewer than eight. */
+	UPROPERTY(BlueprintReadWrite, Category = "Minigame") int32 Chairs = 8;
 	/** 1 easy to 5. */
 	UPROPERTY(BlueprintReadWrite, Category = "Minigame") int32 Difficulty = 1;
 	/** Seconds; 0 for no limit. */

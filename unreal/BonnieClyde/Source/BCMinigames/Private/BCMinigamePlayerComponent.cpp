@@ -17,6 +17,7 @@
 #include "GameFramework/PlayerState.h"
 #include "InputCoreTypes.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "Widgets/SWidget.h"
 #include "Net/Core/PushModel/PushModel.h"
@@ -364,7 +365,10 @@ void UBCMinigamePlayerComponent::TickComponent(float DeltaTime, ELevelTick TickT
 		}
 		const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(this);
 		const bool bOffer = OfferedSession.IsValid() || !OfferedSpot.IsNone();
-		if (bOffer && Keys && UBCMinigameSettings::Get().bOwnInteractKey)
+		// One key, one thing: whatever the interaction module points at comes first.
+		const IBCPromptInterface* Prompts = BCInteract::Find<IBCPromptInterface>(Controller);
+		const bool bBusy = Prompts && Prompts->GetPrompt().Target.IsValidTarget();
+		if (bOffer && !bBusy && Keys && UBCMinigameSettings::Get().bOwnInteractKey)
 		{
 			const FKey Hand = Keys->GetKey(BCInput::Interact, false);
 			const FKey Pad = Keys->GetKey(BCInput::Interact, true);

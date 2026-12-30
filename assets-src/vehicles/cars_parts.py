@@ -27,7 +27,7 @@ class Parts(Shell):
         m.lathe([(rr - .004, -hw * .60), (rr - .006, 0), (rr - .004, hw * .60)], (0, 0, 0), R, 'rubber', k=48, key='tyrein')
     def _tn(c, P, a, th, R):
         N = unit(np.cross(smooth(P, 0, True), smooth(P, 1, False))); mid = np.stack([np.cos(th) * a[:, 0].mean(), np.sin(th) * a[:, 0].mean(), th * 0], 1) @ R.T; s = np.sign(np.sum(N * (P - mid[:, None]), 2)); return N * np.where(np.median(s) < 0, -1, 1)
-    def drum(c, r=.165, w=.05, x=-.02):
+    def drum(c, r=.165, w=.045, x=-.064):
         m = c.m; m.lathe([(0, x + .012), (r * .55, x + .012), (r * .92, x + .006), (r, x - .004), (r, x - w), (r - .008, x - w)], (0, 0, 0), LEFT, 'chassis', k=64, key='drum'); m.lathe([(r + .004, x - w - .002), (r + .004, x - w - .008), (r * .9, x - w - .014), (r * .3, x - w - .02), (0, x - w - .02)], (0, 0, 0), LEFT, 'chassis', k=64, key='plate_b')
         for i in range(3): m.lathe([(r + .001 - .001 * 0, x - .012 - i * .012), (r + .003, x - .014 - i * .012), (r + .001, x - .016 - i * .012)], (0, 0, 0), LEFT, 'chassis', k=64, key='drumrib')
     def rim(c, rr, w, st, lock=False):
@@ -242,7 +242,7 @@ class Parts(Shell):
             m.panel(lambda u, v: (np.stack([u, 0 * u + .092, v], -1) @ bm.T) + o, rpoly([(-w * .47, .02, .04), (w * .47, .02, .04), (w * .47, back * .93, .06), (-w * .47, back * .93, .06)], 6), [], .05, st, out=o, edge=.03, flange=.012, height=lambda u, v: .004 * np.cos(v * 9))
             if legs: m.box((x, y + .02, (z + fl) / 2 - .005), (w * .90, D * .84, z - fl - .02), 'enamel', b=.012); [m.tube([(x + s * w * .44, y - D * .3, fl), (x + s * w * .44, y - D * .3, z + .02), (x + s * w * .44, y + D * .4, z + .02), (x + s * w * .44, y + D * .4, fl)], .010, 'enamel', k=10) for s in (1, -1)]
         for i, (y, kind) in enumerate(I['seats']):
-            z = I.get('z', fl + .16) + (.02 if i else 0); w = I['w'] if not i else I.get('w2', I['w'])
+            z = I.get('z', fl + .16) + (.02 if i else 0); w = I['w'] if not i else I.get('w2', I['w']); w = min(w, 2 * (float(np.min(c.bx(A([y - .2, y + .20, y + .42]), z + .25))) - .062))
             if kind == 'bucket': [seat(y, z, .50, .47, 0, I.get('back', .50), x=s * .275) for s in (1, -1)]
             elif kind == 'bench': seat(y, z, w, .48, 0, I.get('back', .50))
             else: seat(y, z, w, .50, 0, I.get('back2', .52), legs=False); m.box((0, y - .03, (z + fl) / 2), (w * .97, .44, z - fl), st, b=.01)

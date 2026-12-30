@@ -63,7 +63,7 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual FString GetJoinPrompt() const override { return TEXT("Sit in at poker"); }
 	virtual int32 GetMaxPlayers() const override { return 6; }
-	virtual int32 GetMaxSeats() const override { return 6; }
+	virtual int32 GetMaxSeats() const override { return FMath::Min<int32>(6, Shared.Chairs); }
 	virtual int64 GetBuyIn() const override { return Request.Stake > 0 ? Request.Stake : 0; }
 	virtual FString GetHelp(bool bGamepad) const override;
 	virtual void LocalTick(UBCMinigamePlayerComponent& Me, const FBCMinigameInput& Input, float DeltaSeconds) override;

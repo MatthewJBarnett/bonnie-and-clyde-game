@@ -39,7 +39,8 @@ void ABCPokerGame::MarkState()
 
 int32 ABCPokerGame::GetChair(int32 Seat) const
 {
-	return ChairOrder[Seat % 8];
+	// Every second chair first, when there are fewer.
+	return Shared.Chairs >= 8 ? ChairOrder[Seat % 8] : Shared.Chairs % 2 == 1 ? Seat * 2 % Shared.Chairs : Seat % Shared.Chairs;
 }
 
 FString ABCPokerGame::GetHelp(bool bGamepad) const
@@ -650,14 +651,14 @@ void ABCPokerGame::CosmeticTick(float DeltaSeconds)
 	const double Top = 75.6;
 	for (int32 Seat = 0; Seat < State.Seats.Num() && Shared.Seats.IsValidIndex(Seat); ++Seat)
 	{
-		const float Yaw = 45.f * GetChair(Seat);
+		const float Yaw = GetChairYaw(GetChair(Seat));
 		const FVector Out = FRotator(0.f, Yaw, 0.f).Vector();
 		const FVector Side(-Out.Y, Out.X, 0.0);
 		if (State.bFurniture && !Shared.Seats[Seat].bEmpty)
 		{
 			if (UStaticMeshComponent* Chair = Piece(FName(TEXT("chair"), Seat + 1), TEXT("card_chair"), TEXT("chair"), FVector(40.0, 40.0, 44.0), BCInk::Dim(BCInk::Brass, 0.3f)))
 			{
-				Chair->SetRelativeLocationAndRotation(Out * 96.0 + FVector(0.0, 0.0, Chair->GetRelativeScale3D().Equals(FVector::OneVector) ? 0.0 : 22.0), FRotator(0.f, Yaw + 180.f, 0.f));
+				Chair->SetRelativeLocationAndRotation(Out * 90.0 + FVector(0.0, 0.0, Chair->GetRelativeScale3D().Equals(FVector::OneVector) ? 0.0 : 22.0), FRotator(0.f, Yaw + 180.f, 0.f));
 			}
 		}
 		const FBCPokerSeat& Who = State.Seats[Seat];

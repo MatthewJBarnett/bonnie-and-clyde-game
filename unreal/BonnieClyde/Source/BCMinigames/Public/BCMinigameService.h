@@ -2,13 +2,15 @@
 
 #include "BCMinigameTypes.h"
 #include "Components/ActorComponent.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "BCMinigameService.generated.h"
 
 class ABCMinigameSession;
+struct FBCMark;
 
 /** On the game state: starts games, knows the places where they are played, and gives every player the component they play with. */
 UCLASS()
-class BCMINIGAMES_API UBCMinigameServiceComponent : public UActorComponent, public IBCMinigameService
+class BCMINIGAMES_API UBCMinigameServiceComponent : public UActorComponent, public IBCMinigameService, public IBCInteractionProviderInterface
 {
 	GENERATED_BODY()
 
@@ -18,6 +20,7 @@ public:
 	static UBCMinigameServiceComponent* Find(const UObject* WorldContext);
 
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 	// ---- IBCMinigameService
@@ -30,6 +33,10 @@ public:
 	virtual void UnregisterSpot(FName Id) override;
 	virtual void RequestMinigame(APlayerController* Player, EBCMinigame Game, AActor* Target) override;
 	virtual void RequestLeave(APlayerController* Player) override;
+
+	// ---- IBCInteractionProviderInterface: card tables inside buildings
+	virtual void AddOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const override;
+	virtual bool RunAction(const FBCInteractTarget& Target, APawn* By, FName Action, int32 Payload, FText& OutMessage, bool& bOutWorked) override;
 
 	/** Any machine. The open spot this position is at, or null. */
 	const FBCMinigameSpot* FindSpot(const FVector& Position) const;
@@ -44,6 +51,9 @@ public:
 private:
 	static UClass* GetSessionClass(EBCMinigame Game);
 	void LoadSpots();
+	/** The table in a building this mark belongs to, or null. */
+	const FBCMark* FindTable(const FBCInteractTarget& Target, int64& OutStake) const;
+	ABCMinigameSession* FindTableSession(EBCMinigame Game, const FVector& Middle) const;
 	void WatchCars();
 	int32 GetDay() const;
 

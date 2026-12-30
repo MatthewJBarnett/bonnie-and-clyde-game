@@ -48,10 +48,6 @@ ABCMinigameSession::ABCMinigameSession()
 	{
 		USceneComponent* Place = CreateDefaultSubobject<USceneComponent>(*FString::Printf(TEXT("Place%d"), Index));
 		Place->SetupAttachment(Root);
-		const float Angle = 360.f * Index / NumPlaces;
-		// Hip height on a chair, looking at the middle.
-		Place->SetRelativeLocation(FRotator(0.f, Angle, 0.f).Vector() * 92.f + FVector(0.f, 0.f, 47.f));
-		Place->SetRelativeRotation(FRotator(0.f, Angle + 180.f, 0.f));
 		Places.Add(Place);
 	}
 }
@@ -62,6 +58,27 @@ void ABCMinigameSession::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	FDoRepLifetimeParams Params;
 	Params.bIsPushBased = true;
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCMinigameSession, Shared, Params);
+}
+
+float ABCMinigameSession::GetChairYaw(int32 Chair) const
+{
+	const int32 Num = FMath::Clamp<int32>(Shared.Chairs, 2, NumPlaces);
+	return (Num < NumPlaces ? 180.f : 0.f) + 360.f * Chair / Num;
+}
+
+void ABCMinigameSession::ArrangeChairs()
+{
+	if (Arranged == Shared.Chairs)
+	{
+		return;
+	}
+	Arranged = Shared.Chairs;
+	for (int32 Index = 0; Index < Places.Num(); ++Index)
+	{
+		const float Yaw = GetChairYaw(Index);
+		// Hip height on a chair, looking at the middle.
+		Places[Index]->SetRelativeLocationAndRotation(FRotator(0.f, Yaw, 0.f).Vector() * 86.0 + FVector(0.0, 0.0, 47.0), FRotator(0.f, Yaw + 180.f, 0.f));
+	}
 }
 
 // ---------------------------------------------------------------- everyone
@@ -149,6 +166,8 @@ bool ABCMinigameSession::Open(const FBCMinigameRequest& InRequest, FBCMinigameDo
 	Shared.bOpen = Request.bOpen && GetMaxPlayers() > 1;
 	Shared.StartTime = GetNow();
 	Shared.BuyIn = GetBuyIn();
+	Shared.Chairs = static_cast<uint8>(FMath::Clamp(Request.Chairs, 2, NumPlaces));
+	ArrangeChairs();
 	Shared.Rounds = FMath::Max(0, Request.Rounds);
 
 	for (APawn* Pawn : Request.Players)
@@ -588,6 +607,7 @@ void ABCMinigameSession::EndPlay(const EEndPlayReason::Type Reason)
 void ABCMinigameSession::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	ArrangeChairs();
 	if (HasAuthority())
 	{
 		if (IsPlaying())

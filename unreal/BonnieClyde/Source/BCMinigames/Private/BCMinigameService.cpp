@@ -85,6 +85,19 @@ void UBCMinigameServiceComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	LoadSpots();
+	if (UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this))
+	{
+		Things->RegisterProvider(this);
+	}
+}
+
+void UBCMinigameServiceComponent::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this))
+	{
+		Things->UnregisterProvider(this);
+	}
+	Super::EndPlay(Reason);
 }
 
 void UBCMinigameServiceComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
@@ -548,14 +561,11 @@ void UBCMinigameServiceComponent::StartSpot(APlayerState* Player, FName SpotId)
 	{
 		return;
 	}
-	// The table is taken: sit down there instead.
-	for (TActorIterator<ABCMinigameSession> It(GetWorld()); It; ++It)
+	if (ABCMinigameSession* Session = FindTableSession(Spot->Request.Game, Spot->Transform.GetLocation()))
 	{
-		if (It->Shared.Game == Spot->Request.Game && It->IsPlaying() && FVector::DistSquared2D(It->GetActorLocation(), Spot->Transform.GetLocation()) < FMath::Square(400.0))
-		{
-			It->Join(Player);
-			return;
-		}
+		// The table is taken: sit down there instead.
+		Session->Join(Player);
+		return;
 	}
 	const ABCPlayerState* Purse = Cast<ABCPlayerState>(Player);
 	FBCMinigameRequest Request = Spot->Request;
@@ -579,6 +589,103 @@ void UBCMinigameServiceComponent::StartSpot(APlayerState* Player, FName SpotId)
 		return;
 	}
 	StartMinigame(Request, FBCMinigameDone());
+}
+
+ABCMinigameSession* UBCMinigameServiceComponent::FindTableSession(EBCMinigame Game, const FVector& Middle) const
+{
+	for (TActorIterator<ABCMinigameSession> It(GetWorld()); It; ++It)
+	{
+		const FVector Offset = It->GetActorLocation() - Middle;
+		if (It->Shared.Game == Game && It->IsPlaying() && Offset.SizeSquared2D() < FMath::Square(220.0) && FMath::Abs(Offset.Z) < 200.0)
+		{
+			return *It;
+		}
+	}
+	return nullptr;
+}
+
+const FBCMark* UBCMinigameServiceComponent::FindTable(const FBCInteractTarget& Target, int64& OutStake) const
+{
+	const UBCInteractionServiceBase* Things = Target.Fixture != 0 ? UBCInteractionServiceBase::Get(this) : nullptr;
+	const FBCMark* Mark = Things ? Things->FindMark(Target.Fixture) : nullptr;
+	if (!Mark || Mark->Kind != TEXT("poker"))
+	{
+		return nullptr;
+	}
+	// What is played for depends on the house.
+	const FBCPlace* Place = Things->FindPlaceAt(Mark->Location, 50.f);
+	OutStake = Place && Place->Use == TEXT("hotel") ? 5000 : Place && Place->Use == TEXT("speakeasy") ? 2000 : 1000;
+	return Mark;
+}
+
+void UBCMinigameServiceComponent::AddOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const
+{
+	int64 Stake = 0;
+	const FBCMark* Mark = FindTable(Target, Stake);
+	if (!Mark)
+	{
+		return;
+	}
+	const ABCPlayerState* Purse = Cast<ABCPlayerState>(UBCMinigamePlayerComponent::GetPlayerOf(By));
+	FBCInteractOption& Option = Out.AddDefaulted_GetRef();
+	Option.Action = TEXT("minigame.sit");
+	Option.Label = FText::FromString(FString::Printf(TEXT("Sit in at cards, $%lld"), Stake / 100));
+	Option.Range = 260.f;
+	if (!Purse || Purse->Money < Stake)
+	{
+		Option.Refusal = FText::FromString(TEXT("Not enough money to sit down"));
+	}
+}
+
+bool UBCMinigameServiceComponent::RunAction(const FBCInteractTarget& Target, APawn* By, FName Action, int32 Payload, FText& OutMessage, bool& bOutWorked)
+{
+	int64 Stake = 0;
+	const FBCMark* Mark = Action == TEXT("minigame.sit") ? FindTable(Target, Stake) : nullptr;
+	if (!Mark)
+	{
+		return false;
+	}
+	bOutWorked = false;
+	APlayerState* Player = UBCMinigamePlayerComponent::GetPlayerOf(By);
+	if (!Player || FindSessionOf(Player))
+	{
+		return true;
+	}
+	// The mark is where somebody stands who looks at the table; its middle is 1.15 m ahead (world_buildings_furnish.py, r_casino).
+	const FRotator Facing(0.f, Mark->Yaw, 0.f);
+	const FVector Middle = Mark->Location + Facing.Vector() * 115.0;
+	if (ABCMinigameSession* Session = FindTableSession(EBCMinigame::Poker, Middle))
+	{
+		bOutWorked = Session->Join(Player);
+		OutMessage = bOutWorked ? FText::GetEmpty() : FText::FromString(TEXT("No chair free"));
+		return true;
+	}
+	static const TCHAR* const Regulars[] = { TEXT("Gus Harlan"), TEXT("Doc Pettit"), TEXT("Sam Dell"), TEXT("Whit Corley"), TEXT("Barney Rusk"), TEXT("Lyle Easter"), TEXT("Mose Tarver"), TEXT("Cy Bannon"), TEXT("Archie Voss") };
+	FBCMinigameRequest Request;
+	Request.Game = EBCMinigame::Poker;
+	Request.Players.Add(By);
+	Request.Transform = FTransform(Facing, Middle);
+	Request.bPlaced = true;
+	Request.bNeedsFurniture = false;
+	Request.Chairs = 5;
+	Request.Stake = Stake;
+	Request.bCredit = false;
+	Request.Difficulty = Stake >= 5000 ? 4 : Stake >= 2000 ? 3 : 2;
+	Request.Edge = Stake >= 5000 ? 0.1f : 0.f;
+	for (int32 Index = 0; Index < 9 && Request.Opponents.Num() < 3; ++Index)
+	{
+		FBCMinigameOpponent Opponent;
+		Opponent.Name = Regulars[(Target.Fixture + Index) % 9u];
+		Opponent.Id = FName(*Opponent.Name.ToLower().Replace(TEXT(" "), TEXT("_")));
+		Opponent.Look = TEXT("man_town");
+		if (!IsBroke(Opponent.Id))
+		{
+			Request.Opponents.Add(Opponent);
+		}
+	}
+	bOutWorked = !Request.Opponents.IsEmpty() && StartMinigame(Request, FBCMinigameDone()) != nullptr;
+	OutMessage = bOutWorked ? FText::GetEmpty() : FText::FromString(TEXT("Nobody here has money left to lose"));
+	return true;
 }
 
 void UBCMinigameServiceComponent::StartAlone(APlayerState* Player, EBCMinigame Game, AActor* Target)

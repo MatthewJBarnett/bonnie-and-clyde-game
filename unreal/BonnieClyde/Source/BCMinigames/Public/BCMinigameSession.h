@@ -123,6 +123,8 @@ protected:
 	/** A piece in the world on this machine only. Model is a name in SourceArt/minigames; until it exists a plain block of Size (cm) stands in. */
 	UStaticMeshComponent* Piece(FName Key, const TCHAR* Model, const TCHAR* Part, const FVector& Size, const FLinearColor& Colour);
 	void HidePieces(const TCHAR* Prefix);
+	/** Direction of a chair from the middle, relative to the session. */
+	float GetChairYaw(int32 Chair) const;
 	UBCMinigameSynth* GetSynth();
 	/** The component of the person at this machine if they play in this session. */
 	UBCMinigamePlayerComponent* GetLocalPlayer() const;
@@ -155,6 +157,7 @@ private:
 	void Hold(int32 Seat, bool bHold);
 	void CheckPlayers();
 	void Close(EBCMinigamePhase Phase);
+	void ArrangeChairs();
 	bool AllowRequest(int32 Seat, bool bStick);
 	void EmptySeat(int32 Seat);
 	APawn* FindBody(const FBCMinigameOpponent& Opponent) const;
@@ -165,6 +168,7 @@ private:
 	double CloseAt = 0.0;
 	float CheckIn = 0.f;
 	bool bReported = false;
+	uint8 Arranged = 0;
 
 	UPROPERTY(Transient) TMap<FName, TObjectPtr<UStaticMeshComponent>> Pieces;
 	/** Null for models that do not exist yet. */

@@ -255,7 +255,7 @@ void ABCArmWrestleGame::CosmeticTick(float DeltaSeconds)
 		{
 			if (UStaticMeshComponent* Chair = Piece(FName(TEXT("chair"), Seat + 1), TEXT("card_chair"), TEXT("chair"), FVector(40.0, 40.0, 44.0), BCInk::Dim(BCInk::Brass, 0.3f)))
 			{
-				Chair->SetRelativeLocationAndRotation(FVector(Seat == 0 ? 96.0 : -96.0, 0.0, Chair->GetRelativeScale3D().Equals(FVector::OneVector) ? 0.0 : 22.0), FRotator(0.f, Seat == 0 ? 180.f : 0.f, 0.f));
+				Chair->SetRelativeLocationAndRotation(FVector(Seat == 0 ? 90.0 : -90.0, 0.0, Chair->GetRelativeScale3D().Equals(FVector::OneVector) ? 0.0 : 22.0), FRotator(0.f, Seat == 0 ? 180.f : 0.f, 0.f));
 			}
 		}
 	}

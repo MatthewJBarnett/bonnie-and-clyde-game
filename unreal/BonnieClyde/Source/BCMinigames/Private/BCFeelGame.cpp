@@ -4,7 +4,6 @@
 #include "BCMinigamePlayerComponent.h"
 #include "BCMinigameSettings.h"
 #include "BCMinigameSynth.h"
-#include "Components/StaticMeshComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "Net/Core/PushModel/PushModel.h"
 
@@ -51,7 +50,6 @@ bool ABCFeelGame::Setup()
 	const int32 Difficulty = Shared.Difficulty;
 	State.NumTracks = static_cast<uint8>(IsSafe() ? (Difficulty >= 4 ? 4 : 3) : 2 + Difficulty);
 	State.MaxStrain = static_cast<uint8>(IsSafe() ? 0 : 9 - Difficulty);
-	State.bShowDial = IsSafe() && !Request.Target;
 	Grain = Random.RandRange(1, 100000);
 	for (int32 Track = 0; Track < State.NumTracks; ++Track)
 	{
@@ -390,15 +388,6 @@ void ABCFeelGame::CosmeticTick(float DeltaSeconds)
 		if (!GetLocalPlayer())
 		{
 			Sound->Tock(0.1f);
-		}
-	}
-	if (State.bShowDial)
-	{
-		if (UStaticMeshComponent* Dial = Piece(TEXT("dial"), TEXT("safe_dial"), TEXT("dial"), FVector(4.0, 17.0, 17.0), BCInk::Steel))
-		{
-			const FRotator Wanted(0.f, 0.f, State.Position * 3.6f);
-			Dial->SetRelativeLocation(FVector(2.0, 0.0, 95.0));
-			Dial->SetRelativeRotation(FMath::RInterpTo(Dial->GetRelativeRotation(), Wanted, DeltaSeconds, 14.f));
 		}
 	}
 }

@@ -64,6 +64,7 @@ struct BCMINIGAMES_API FBCMinigameShared
 	UPROPERTY(BlueprintReadOnly, Category = "Minigame") bool bOpen = false;
 	/** Cents each player puts down. */
 	UPROPERTY(BlueprintReadOnly, Category = "Minigame") int64 BuyIn = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Minigame") uint8 Chairs = 8;
 	/** Hands or throws; 0 for no end. */
 	UPROPERTY(BlueprintReadOnly, Category = "Minigame") int32 Rounds = 0;
 };

@@ -18,8 +18,6 @@ struct FBCFeelState
 	/** What the pick has suffered, or wrong numbers tried. */
 	UPROPERTY() uint8 Strain = 0;
 	UPROPERTY() uint8 MaxStrain = 0;
-	/** Nothing else shows a dial here. */
-	UPROPERTY() bool bShowDial = false;
 };
 
 /**

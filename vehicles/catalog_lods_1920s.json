@@ -1,0 +1,2553 @@
+[
+ {
+  "size": [
+   1.737,
+   4.92,
+   1.843
+  ],
+  "tags": [
+   "car",
+   "gangster",
+   "sedan",
+   "luxury",
+   "1920s",
+   "1928"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_cadillac_341_paint_MASK.jpg",
+  "default_paint": "#1d3328",
+  "colors": [
+   "#1d3328",
+   "#121315",
+   "#2a1518",
+   "#1c2536",
+   "#4a4438"
+  ],
+  "wheelbase": 3.556,
+  "track": 1.46,
+  "wheel_radius": 0.406,
+  "mask": "vehicles/textures/T_cadillac_341_paint_MASK.jpg",
+  "paint_color": "1d3328",
+  "dirt": "vehicles/cadillac_341_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py cadillac_341",
+  "name": "cadillac_341_far1",
+  "file": "vehicles/cadillac_341_far1.glb",
+  "tris": 60159,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.737,
+   4.92,
+   1.843
+  ],
+  "tags": [
+   "car",
+   "gangster",
+   "sedan",
+   "luxury",
+   "1920s",
+   "1928"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_cadillac_341_paint_MASK.jpg",
+  "default_paint": "#1d3328",
+  "colors": [
+   "#1d3328",
+   "#121315",
+   "#2a1518",
+   "#1c2536",
+   "#4a4438"
+  ],
+  "wheelbase": 3.556,
+  "track": 1.46,
+  "wheel_radius": 0.406,
+  "mask": "vehicles/textures/T_cadillac_341_paint_MASK.jpg",
+  "paint_color": "1d3328",
+  "dirt": "vehicles/cadillac_341_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py cadillac_341",
+  "name": "cadillac_341_far2",
+  "file": "vehicles/cadillac_341_far2.glb",
+  "tris": 17993,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.737,
+   4.92,
+   1.843
+  ],
+  "tags": [
+   "car",
+   "gangster",
+   "sedan",
+   "luxury",
+   "1920s",
+   "1928"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_cadillac_341_paint_MASK.jpg",
+  "default_paint": "#1d3328",
+  "colors": [
+   "#1d3328",
+   "#121315",
+   "#2a1518",
+   "#1c2536",
+   "#4a4438"
+  ],
+  "wheelbase": 3.556,
+  "track": 1.46,
+  "wheel_radius": 0.406,
+  "mask": "vehicles/textures/T_cadillac_341_paint_MASK.jpg",
+  "paint_color": "1d3328",
+  "dirt": "vehicles/cadillac_341_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py cadillac_341",
+  "name": "cadillac_341_far3",
+  "file": "vehicles/cadillac_341_far3.glb",
+  "tris": 6944,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.737,
+   4.92,
+   1.843
+  ],
+  "tags": [
+   "car",
+   "gangster",
+   "sedan",
+   "luxury",
+   "1920s",
+   "1928"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_cadillac_341_paint_MASK.jpg",
+  "default_paint": "#1d3328",
+  "colors": [
+   "#1d3328",
+   "#121315",
+   "#2a1518",
+   "#1c2536",
+   "#4a4438"
+  ],
+  "wheelbase": 3.556,
+  "track": 1.46,
+  "wheel_radius": 0.406,
+  "mask": "vehicles/textures/T_cadillac_341_paint_MASK.jpg",
+  "paint_color": "1d3328",
+  "dirt": "vehicles/cadillac_341_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py cadillac_341",
+  "name": "cadillac_341_lite",
+  "file": "vehicles/cadillac_341_lite.glb",
+  "tris": 389921,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "bumper_f",
+   "bumper_r",
+   "door_fl",
+   "door_fr",
+   "door_rl",
+   "door_rr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_l",
+   "glass_l2_l",
+   "glass_l2_r",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare_l",
+   "spare_r",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk_box",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.643,
+   3.847,
+   1.83
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "coupe",
+   "1920s",
+   "1926"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_chevrolet_superior_paint_MASK.jpg",
+  "default_paint": "#2d4a5a",
+  "colors": [
+   "#2d4a5a",
+   "#3d4a35",
+   "#5a2a22",
+   "#55504a",
+   "#1a1b1d"
+  ],
+  "wheelbase": 2.616,
+  "track": 1.422,
+  "wheel_radius": 0.368,
+  "mask": "vehicles/textures/T_chevrolet_superior_paint_MASK.jpg",
+  "paint_color": "2d4a5a",
+  "dirt": "vehicles/chevrolet_superior_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py chevrolet_superior",
+  "name": "chevrolet_superior_far1",
+  "file": "vehicles/chevrolet_superior_far1.glb",
+  "tris": 60194,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.643,
+   3.847,
+   1.83
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "coupe",
+   "1920s",
+   "1926"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_chevrolet_superior_paint_MASK.jpg",
+  "default_paint": "#2d4a5a",
+  "colors": [
+   "#2d4a5a",
+   "#3d4a35",
+   "#5a2a22",
+   "#55504a",
+   "#1a1b1d"
+  ],
+  "wheelbase": 2.616,
+  "track": 1.422,
+  "wheel_radius": 0.368,
+  "mask": "vehicles/textures/T_chevrolet_superior_paint_MASK.jpg",
+  "paint_color": "2d4a5a",
+  "dirt": "vehicles/chevrolet_superior_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py chevrolet_superior",
+  "name": "chevrolet_superior_far2",
+  "file": "vehicles/chevrolet_superior_far2.glb",
+  "tris": 18198,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.643,
+   3.847,
+   1.83
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "coupe",
+   "1920s",
+   "1926"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_chevrolet_superior_paint_MASK.jpg",
+  "default_paint": "#2d4a5a",
+  "colors": [
+   "#2d4a5a",
+   "#3d4a35",
+   "#5a2a22",
+   "#55504a",
+   "#1a1b1d"
+  ],
+  "wheelbase": 2.616,
+  "track": 1.422,
+  "wheel_radius": 0.368,
+  "mask": "vehicles/textures/T_chevrolet_superior_paint_MASK.jpg",
+  "paint_color": "2d4a5a",
+  "dirt": "vehicles/chevrolet_superior_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py chevrolet_superior",
+  "name": "chevrolet_superior_far3",
+  "file": "vehicles/chevrolet_superior_far3.glb",
+  "tris": 7130,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.643,
+   3.847,
+   1.83
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "coupe",
+   "1920s",
+   "1926"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_chevrolet_superior_paint_MASK.jpg",
+  "default_paint": "#2d4a5a",
+  "colors": [
+   "#2d4a5a",
+   "#3d4a35",
+   "#5a2a22",
+   "#55504a",
+   "#1a1b1d"
+  ],
+  "wheelbase": 2.616,
+  "track": 1.422,
+  "wheel_radius": 0.368,
+  "mask": "vehicles/textures/T_chevrolet_superior_paint_MASK.jpg",
+  "paint_color": "2d4a5a",
+  "dirt": "vehicles/chevrolet_superior_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py chevrolet_superior",
+  "name": "chevrolet_superior_lite",
+  "file": "vehicles/chevrolet_superior_lite.glb",
+  "tris": 389938,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "door_fl",
+   "door_fr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare",
+   "steering_wheel",
+   "tail_l",
+   "trunk",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.643,
+   4.118,
+   1.844
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "rural",
+   "open",
+   "1920s",
+   "1925"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_dodge_touring_paint_MASK.jpg",
+  "default_paint": "#23282b",
+  "colors": [
+   "#23282b",
+   "#2f3a2c",
+   "#33251c",
+   "#3d3a33"
+  ],
+  "wheelbase": 2.946,
+  "track": 1.422,
+  "wheel_radius": 0.385,
+  "mask": "vehicles/textures/T_dodge_touring_paint_MASK.jpg",
+  "paint_color": "23282b",
+  "dirt": "vehicles/dodge_touring_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py dodge_touring",
+  "name": "dodge_touring_far1",
+  "file": "vehicles/dodge_touring_far1.glb",
+  "tris": 60144,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.643,
+   4.118,
+   1.844
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "rural",
+   "open",
+   "1920s",
+   "1925"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_dodge_touring_paint_MASK.jpg",
+  "default_paint": "#23282b",
+  "colors": [
+   "#23282b",
+   "#2f3a2c",
+   "#33251c",
+   "#3d3a33"
+  ],
+  "wheelbase": 2.946,
+  "track": 1.422,
+  "wheel_radius": 0.385,
+  "mask": "vehicles/textures/T_dodge_touring_paint_MASK.jpg",
+  "paint_color": "23282b",
+  "dirt": "vehicles/dodge_touring_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py dodge_touring",
+  "name": "dodge_touring_far2",
+  "file": "vehicles/dodge_touring_far2.glb",
+  "tris": 18146,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.643,
+   4.118,
+   1.844
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "rural",
+   "open",
+   "1920s",
+   "1925"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_dodge_touring_paint_MASK.jpg",
+  "default_paint": "#23282b",
+  "colors": [
+   "#23282b",
+   "#2f3a2c",
+   "#33251c",
+   "#3d3a33"
+  ],
+  "wheelbase": 2.946,
+  "track": 1.422,
+  "wheel_radius": 0.385,
+  "mask": "vehicles/textures/T_dodge_touring_paint_MASK.jpg",
+  "paint_color": "23282b",
+  "dirt": "vehicles/dodge_touring_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py dodge_touring",
+  "name": "dodge_touring_far3",
+  "file": "vehicles/dodge_touring_far3.glb",
+  "tris": 7086,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.643,
+   4.118,
+   1.844
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "rural",
+   "open",
+   "1920s",
+   "1925"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_dodge_touring_paint_MASK.jpg",
+  "default_paint": "#23282b",
+  "colors": [
+   "#23282b",
+   "#2f3a2c",
+   "#33251c",
+   "#3d3a33"
+  ],
+  "wheelbase": 2.946,
+  "track": 1.422,
+  "wheel_radius": 0.385,
+  "mask": "vehicles/textures/T_dodge_touring_paint_MASK.jpg",
+  "paint_color": "23282b",
+  "dirt": "vehicles/dodge_touring_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py dodge_touring",
+  "name": "dodge_touring_lite",
+  "file": "vehicles/dodge_touring_lite.glb",
+  "tris": 389935,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "door_fl",
+   "door_fr",
+   "door_rl",
+   "door_rr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_rear",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare",
+   "steering_wheel",
+   "tail_l",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.737,
+   5.022,
+   1.57
+  ],
+  "tags": [
+   "car",
+   "unique",
+   "luxury",
+   "open",
+   "fast",
+   "1920s",
+   "1929"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_duesenberg_j_paint_MASK.jpg",
+  "default_paint": "#6b1518",
+  "colors": [
+   "#6b1518",
+   "#c2b58e",
+   "#1f3a2c",
+   "#23304a",
+   "#8f959a"
+  ],
+  "wheelbase": 3.619,
+  "track": 1.47,
+  "wheel_radius": 0.412,
+  "mask": "vehicles/textures/T_duesenberg_j_paint_MASK.jpg",
+  "paint_color": "6b1518",
+  "dirt": "vehicles/duesenberg_j_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py duesenberg_j",
+  "name": "duesenberg_j_far1",
+  "file": "vehicles/duesenberg_j_far1.glb",
+  "tris": 60157,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.737,
+   5.022,
+   1.57
+  ],
+  "tags": [
+   "car",
+   "unique",
+   "luxury",
+   "open",
+   "fast",
+   "1920s",
+   "1929"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_duesenberg_j_paint_MASK.jpg",
+  "default_paint": "#6b1518",
+  "colors": [
+   "#6b1518",
+   "#c2b58e",
+   "#1f3a2c",
+   "#23304a",
+   "#8f959a"
+  ],
+  "wheelbase": 3.619,
+  "track": 1.47,
+  "wheel_radius": 0.412,
+  "mask": "vehicles/textures/T_duesenberg_j_paint_MASK.jpg",
+  "paint_color": "6b1518",
+  "dirt": "vehicles/duesenberg_j_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py duesenberg_j",
+  "name": "duesenberg_j_far2",
+  "file": "vehicles/duesenberg_j_far2.glb",
+  "tris": 17994,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.737,
+   5.022,
+   1.57
+  ],
+  "tags": [
+   "car",
+   "unique",
+   "luxury",
+   "open",
+   "fast",
+   "1920s",
+   "1929"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_duesenberg_j_paint_MASK.jpg",
+  "default_paint": "#6b1518",
+  "colors": [
+   "#6b1518",
+   "#c2b58e",
+   "#1f3a2c",
+   "#23304a",
+   "#8f959a"
+  ],
+  "wheelbase": 3.619,
+  "track": 1.47,
+  "wheel_radius": 0.412,
+  "mask": "vehicles/textures/T_duesenberg_j_paint_MASK.jpg",
+  "paint_color": "6b1518",
+  "dirt": "vehicles/duesenberg_j_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py duesenberg_j",
+  "name": "duesenberg_j_far3",
+  "file": "vehicles/duesenberg_j_far3.glb",
+  "tris": 6735,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.737,
+   5.022,
+   1.57
+  ],
+  "tags": [
+   "car",
+   "unique",
+   "luxury",
+   "open",
+   "fast",
+   "1920s",
+   "1929"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_duesenberg_j_paint_MASK.jpg",
+  "default_paint": "#6b1518",
+  "colors": [
+   "#6b1518",
+   "#c2b58e",
+   "#1f3a2c",
+   "#23304a",
+   "#8f959a"
+  ],
+  "wheelbase": 3.619,
+  "track": 1.47,
+  "wheel_radius": 0.412,
+  "mask": "vehicles/textures/T_duesenberg_j_paint_MASK.jpg",
+  "paint_color": "6b1518",
+  "dirt": "vehicles/duesenberg_j_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py duesenberg_j",
+  "name": "duesenberg_j_lite",
+  "file": "vehicles/duesenberg_j_lite.glb",
+  "tris": 389916,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "bumper_f",
+   "bumper_r",
+   "cowl_rear",
+   "door_fl",
+   "door_fr",
+   "door_rl",
+   "door_rr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_rear_screen",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare_l",
+   "spare_r",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "top_folded",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.643,
+   3.919,
+   1.864
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "sedan",
+   "1920s",
+   "1926"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_essex_coach_paint_MASK.jpg",
+  "default_paint": "#4a5238",
+  "colors": [
+   "#4a5238",
+   "#26364a",
+   "#4a2420",
+   "#4d463c",
+   "#17181a"
+  ],
+  "wheelbase": 2.807,
+  "track": 1.422,
+  "wheel_radius": 0.371,
+  "mask": "vehicles/textures/T_essex_coach_paint_MASK.jpg",
+  "paint_color": "4a5238",
+  "dirt": "vehicles/essex_coach_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py essex_coach",
+  "name": "essex_coach_far1",
+  "file": "vehicles/essex_coach_far1.glb",
+  "tris": 60190,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.643,
+   3.919,
+   1.864
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "sedan",
+   "1920s",
+   "1926"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_essex_coach_paint_MASK.jpg",
+  "default_paint": "#4a5238",
+  "colors": [
+   "#4a5238",
+   "#26364a",
+   "#4a2420",
+   "#4d463c",
+   "#17181a"
+  ],
+  "wheelbase": 2.807,
+  "track": 1.422,
+  "wheel_radius": 0.371,
+  "mask": "vehicles/textures/T_essex_coach_paint_MASK.jpg",
+  "paint_color": "4a5238",
+  "dirt": "vehicles/essex_coach_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py essex_coach",
+  "name": "essex_coach_far2",
+  "file": "vehicles/essex_coach_far2.glb",
+  "tris": 18189,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.643,
+   3.919,
+   1.864
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "sedan",
+   "1920s",
+   "1926"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_essex_coach_paint_MASK.jpg",
+  "default_paint": "#4a5238",
+  "colors": [
+   "#4a5238",
+   "#26364a",
+   "#4a2420",
+   "#4d463c",
+   "#17181a"
+  ],
+  "wheelbase": 2.807,
+  "track": 1.422,
+  "wheel_radius": 0.371,
+  "mask": "vehicles/textures/T_essex_coach_paint_MASK.jpg",
+  "paint_color": "4a5238",
+  "dirt": "vehicles/essex_coach_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py essex_coach",
+  "name": "essex_coach_far3",
+  "file": "vehicles/essex_coach_far3.glb",
+  "tris": 6426,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.643,
+   3.919,
+   1.864
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "sedan",
+   "1920s",
+   "1926"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_essex_coach_paint_MASK.jpg",
+  "default_paint": "#4a5238",
+  "colors": [
+   "#4a5238",
+   "#26364a",
+   "#4a2420",
+   "#4d463c",
+   "#17181a"
+  ],
+  "wheelbase": 2.807,
+  "track": 1.422,
+  "wheel_radius": 0.371,
+  "mask": "vehicles/textures/T_essex_coach_paint_MASK.jpg",
+  "paint_color": "4a5238",
+  "dirt": "vehicles/essex_coach_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py essex_coach",
+  "name": "essex_coach_lite",
+  "file": "vehicles/essex_coach_lite.glb",
+  "tris": 389939,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "door_fl",
+   "door_fr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare",
+   "steering_wheel",
+   "tail_l",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.781,
+   4.681,
+   1.94
+  ],
+  "tags": [
+   "truck",
+   "civilian",
+   "rural",
+   "1920s",
+   "1925"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_tt_truck_paint_MASK.jpg",
+  "default_paint": "#15171a",
+  "colors": [
+   "#15171a",
+   "#2c3a2e",
+   "#3a2018",
+   "#24303a"
+  ],
+  "wheelbase": 3.15,
+  "track": 1.422,
+  "wheel_radius": 0.385,
+  "mask": "vehicles/textures/T_ford_tt_truck_paint_MASK.jpg",
+  "paint_color": "15171a",
+  "dirt": "vehicles/ford_tt_truck_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_tt_truck",
+  "name": "ford_tt_truck_far1",
+  "file": "vehicles/ford_tt_truck_far1.glb",
+  "tris": 60144,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.781,
+   4.681,
+   1.94
+  ],
+  "tags": [
+   "truck",
+   "civilian",
+   "rural",
+   "1920s",
+   "1925"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_tt_truck_paint_MASK.jpg",
+  "default_paint": "#15171a",
+  "colors": [
+   "#15171a",
+   "#2c3a2e",
+   "#3a2018",
+   "#24303a"
+  ],
+  "wheelbase": 3.15,
+  "track": 1.422,
+  "wheel_radius": 0.385,
+  "mask": "vehicles/textures/T_ford_tt_truck_paint_MASK.jpg",
+  "paint_color": "15171a",
+  "dirt": "vehicles/ford_tt_truck_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_tt_truck",
+  "name": "ford_tt_truck_far2",
+  "file": "vehicles/ford_tt_truck_far2.glb",
+  "tris": 18145,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.781,
+   4.681,
+   1.94
+  ],
+  "tags": [
+   "truck",
+   "civilian",
+   "rural",
+   "1920s",
+   "1925"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_tt_truck_paint_MASK.jpg",
+  "default_paint": "#15171a",
+  "colors": [
+   "#15171a",
+   "#2c3a2e",
+   "#3a2018",
+   "#24303a"
+  ],
+  "wheelbase": 3.15,
+  "track": 1.422,
+  "wheel_radius": 0.385,
+  "mask": "vehicles/textures/T_ford_tt_truck_paint_MASK.jpg",
+  "paint_color": "15171a",
+  "dirt": "vehicles/ford_tt_truck_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_tt_truck",
+  "name": "ford_tt_truck_far3",
+  "file": "vehicles/ford_tt_truck_far3.glb",
+  "tris": 6443,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.781,
+   4.681,
+   1.94
+  ],
+  "tags": [
+   "truck",
+   "civilian",
+   "rural",
+   "1920s",
+   "1925"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_ford_tt_truck_paint_MASK.jpg",
+  "default_paint": "#15171a",
+  "colors": [
+   "#15171a",
+   "#2c3a2e",
+   "#3a2018",
+   "#24303a"
+  ],
+  "wheelbase": 3.15,
+  "track": 1.422,
+  "wheel_radius": 0.385,
+  "mask": "vehicles/textures/T_ford_tt_truck_paint_MASK.jpg",
+  "paint_color": "15171a",
+  "dirt": "vehicles/ford_tt_truck_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py ford_tt_truck",
+  "name": "ford_tt_truck_lite",
+  "file": "vehicles/ford_tt_truck_lite.glb",
+  "tris": 389929,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "door_fl",
+   "door_fr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "steering_wheel",
+   "tail_l",
+   "trunk",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.737,
+   4.672,
+   1.869
+  ],
+  "tags": [
+   "car",
+   "police",
+   "open",
+   "fast",
+   "1920s",
+   "1927"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_lincoln_l_police_paint_MASK.jpg",
+  "default_paint": "#0e0f11",
+  "colors": [
+   "#0e0f11",
+   "#18233a",
+   "#1f2b22"
+  ],
+  "wheelbase": 3.454,
+  "track": 1.46,
+  "wheel_radius": 0.406,
+  "mask": "vehicles/textures/T_lincoln_l_police_paint_MASK.jpg",
+  "paint_color": "0e0f11",
+  "dirt": "vehicles/lincoln_l_police_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py lincoln_l_police",
+  "name": "lincoln_l_police_far1",
+  "file": "vehicles/lincoln_l_police_far1.glb",
+  "tris": 60332,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.737,
+   4.672,
+   1.869
+  ],
+  "tags": [
+   "car",
+   "police",
+   "open",
+   "fast",
+   "1920s",
+   "1927"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_lincoln_l_police_paint_MASK.jpg",
+  "default_paint": "#0e0f11",
+  "colors": [
+   "#0e0f11",
+   "#18233a",
+   "#1f2b22"
+  ],
+  "wheelbase": 3.454,
+  "track": 1.46,
+  "wheel_radius": 0.406,
+  "mask": "vehicles/textures/T_lincoln_l_police_paint_MASK.jpg",
+  "paint_color": "0e0f11",
+  "dirt": "vehicles/lincoln_l_police_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py lincoln_l_police",
+  "name": "lincoln_l_police_far2",
+  "file": "vehicles/lincoln_l_police_far2.glb",
+  "tris": 18194,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.737,
+   4.672,
+   1.869
+  ],
+  "tags": [
+   "car",
+   "police",
+   "open",
+   "fast",
+   "1920s",
+   "1927"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_lincoln_l_police_paint_MASK.jpg",
+  "default_paint": "#0e0f11",
+  "colors": [
+   "#0e0f11",
+   "#18233a",
+   "#1f2b22"
+  ],
+  "wheelbase": 3.454,
+  "track": 1.46,
+  "wheel_radius": 0.406,
+  "mask": "vehicles/textures/T_lincoln_l_police_paint_MASK.jpg",
+  "paint_color": "0e0f11",
+  "dirt": "vehicles/lincoln_l_police_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py lincoln_l_police",
+  "name": "lincoln_l_police_far3",
+  "file": "vehicles/lincoln_l_police_far3.glb",
+  "tris": 7354,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.737,
+   4.672,
+   1.869
+  ],
+  "tags": [
+   "car",
+   "police",
+   "open",
+   "fast",
+   "1920s",
+   "1927"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_lincoln_l_police_paint_MASK.jpg",
+  "default_paint": "#0e0f11",
+  "colors": [
+   "#0e0f11",
+   "#18233a",
+   "#1f2b22"
+  ],
+  "wheelbase": 3.454,
+  "track": 1.46,
+  "wheel_radius": 0.406,
+  "mask": "vehicles/textures/T_lincoln_l_police_paint_MASK.jpg",
+  "paint_color": "0e0f11",
+  "dirt": "vehicles/lincoln_l_police_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py lincoln_l_police",
+  "name": "lincoln_l_police_lite",
+  "file": "vehicles/lincoln_l_police_lite.glb",
+  "tris": 389929,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "bumper_f",
+   "door_fl",
+   "door_fr",
+   "door_rl",
+   "door_rr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_rear",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "siren",
+   "spare",
+   "spotlight",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   2.09,
+   5.659,
+   2.448
+  ],
+  "tags": [
+   "truck",
+   "industrial",
+   "heavy",
+   "1920s",
+   "1926"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_mack_ac_paint_MASK.jpg",
+  "default_paint": "#2a3d2c",
+  "colors": [
+   "#2a3d2c",
+   "#1f2c3c",
+   "#5a2018",
+   "#4b4a3e"
+  ],
+  "wheelbase": 3.96,
+  "track": 1.64,
+  "wheel_radius": 0.5,
+  "mask": "vehicles/textures/T_mack_ac_paint_MASK.jpg",
+  "paint_color": "2a3d2c",
+  "dirt": "vehicles/mack_ac_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py mack_ac",
+  "name": "mack_ac_far1",
+  "file": "vehicles/mack_ac_far1.glb",
+  "tris": 61857,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   2.09,
+   5.659,
+   2.448
+  ],
+  "tags": [
+   "truck",
+   "industrial",
+   "heavy",
+   "1920s",
+   "1926"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_mack_ac_paint_MASK.jpg",
+  "default_paint": "#2a3d2c",
+  "colors": [
+   "#2a3d2c",
+   "#1f2c3c",
+   "#5a2018",
+   "#4b4a3e"
+  ],
+  "wheelbase": 3.96,
+  "track": 1.64,
+  "wheel_radius": 0.5,
+  "mask": "vehicles/textures/T_mack_ac_paint_MASK.jpg",
+  "paint_color": "2a3d2c",
+  "dirt": "vehicles/mack_ac_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py mack_ac",
+  "name": "mack_ac_far2",
+  "file": "vehicles/mack_ac_far2.glb",
+  "tris": 18982,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   2.09,
+   5.659,
+   2.448
+  ],
+  "tags": [
+   "truck",
+   "industrial",
+   "heavy",
+   "1920s",
+   "1926"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_mack_ac_paint_MASK.jpg",
+  "default_paint": "#2a3d2c",
+  "colors": [
+   "#2a3d2c",
+   "#1f2c3c",
+   "#5a2018",
+   "#4b4a3e"
+  ],
+  "wheelbase": 3.96,
+  "track": 1.64,
+  "wheel_radius": 0.5,
+  "mask": "vehicles/textures/T_mack_ac_paint_MASK.jpg",
+  "paint_color": "2a3d2c",
+  "dirt": "vehicles/mack_ac_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py mack_ac",
+  "name": "mack_ac_far3",
+  "file": "vehicles/mack_ac_far3.glb",
+  "tris": 6850,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   2.09,
+   5.659,
+   2.448
+  ],
+  "tags": [
+   "truck",
+   "industrial",
+   "heavy",
+   "1920s",
+   "1926"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_mack_ac_paint_MASK.jpg",
+  "default_paint": "#2a3d2c",
+  "colors": [
+   "#2a3d2c",
+   "#1f2c3c",
+   "#5a2018",
+   "#4b4a3e"
+  ],
+  "wheelbase": 3.96,
+  "track": 1.64,
+  "wheel_radius": 0.5,
+  "mask": "vehicles/textures/T_mack_ac_paint_MASK.jpg",
+  "paint_color": "2a3d2c",
+  "dirt": "vehicles/mack_ac_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py mack_ac",
+  "name": "mack_ac_lite",
+  "file": "vehicles/mack_ac_lite.glb",
+  "tris": 389971,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "dump_body",
+   "fender_fl",
+   "fender_fr",
+   "glass_front",
+   "glass_rear",
+   "hood",
+   "lamp_l",
+   "lamp_r",
+   "load",
+   "plate",
+   "plate_f",
+   "steering_wheel",
+   "tail_l",
+   "trunk",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.737,
+   4.7,
+   1.547
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "luxury",
+   "open",
+   "fast",
+   "1920s",
+   "1929"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_packard_roadster_paint_MASK.jpg",
+  "default_paint": "#b7a77c",
+  "colors": [
+   "#b7a77c",
+   "#7d1f1a",
+   "#25364a",
+   "#1c1d20",
+   "#6f7a66"
+  ],
+  "wheelbase": 3.391,
+  "track": 1.448,
+  "wheel_radius": 0.4,
+  "mask": "vehicles/textures/T_packard_roadster_paint_MASK.jpg",
+  "paint_color": "b7a77c",
+  "dirt": "vehicles/packard_roadster_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py packard_roadster",
+  "name": "packard_roadster_far1",
+  "file": "vehicles/packard_roadster_far1.glb",
+  "tris": 60126,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.737,
+   4.7,
+   1.547
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "luxury",
+   "open",
+   "fast",
+   "1920s",
+   "1929"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_packard_roadster_paint_MASK.jpg",
+  "default_paint": "#b7a77c",
+  "colors": [
+   "#b7a77c",
+   "#7d1f1a",
+   "#25364a",
+   "#1c1d20",
+   "#6f7a66"
+  ],
+  "wheelbase": 3.391,
+  "track": 1.448,
+  "wheel_radius": 0.4,
+  "mask": "vehicles/textures/T_packard_roadster_paint_MASK.jpg",
+  "paint_color": "b7a77c",
+  "dirt": "vehicles/packard_roadster_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py packard_roadster",
+  "name": "packard_roadster_far2",
+  "file": "vehicles/packard_roadster_far2.glb",
+  "tris": 17994,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.737,
+   4.7,
+   1.547
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "luxury",
+   "open",
+   "fast",
+   "1920s",
+   "1929"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_packard_roadster_paint_MASK.jpg",
+  "default_paint": "#b7a77c",
+  "colors": [
+   "#b7a77c",
+   "#7d1f1a",
+   "#25364a",
+   "#1c1d20",
+   "#6f7a66"
+  ],
+  "wheelbase": 3.391,
+  "track": 1.448,
+  "wheel_radius": 0.4,
+  "mask": "vehicles/textures/T_packard_roadster_paint_MASK.jpg",
+  "paint_color": "b7a77c",
+  "dirt": "vehicles/packard_roadster_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py packard_roadster",
+  "name": "packard_roadster_far3",
+  "file": "vehicles/packard_roadster_far3.glb",
+  "tris": 6940,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.737,
+   4.7,
+   1.547
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "luxury",
+   "open",
+   "fast",
+   "1920s",
+   "1929"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_packard_roadster_paint_MASK.jpg",
+  "default_paint": "#b7a77c",
+  "colors": [
+   "#b7a77c",
+   "#7d1f1a",
+   "#25364a",
+   "#1c1d20",
+   "#6f7a66"
+  ],
+  "wheelbase": 3.391,
+  "track": 1.448,
+  "wheel_radius": 0.4,
+  "mask": "vehicles/textures/T_packard_roadster_paint_MASK.jpg",
+  "paint_color": "b7a77c",
+  "dirt": "vehicles/packard_roadster_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py packard_roadster",
+  "name": "packard_roadster_lite",
+  "file": "vehicles/packard_roadster_lite.glb",
+  "tris": 389922,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "bumper_f",
+   "bumper_r",
+   "door_fl",
+   "door_fr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare_l",
+   "spare_r",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "top_folded",
+   "trunk",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "size": [
+   1.643,
+   4.307,
+   1.844
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "sedan",
+   "upper",
+   "1920s",
+   "1928"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_studebaker_commander_paint_MASK.jpg",
+  "default_paint": "#3b1f22",
+  "colors": [
+   "#3b1f22",
+   "#1f2f3c",
+   "#2c3a2c",
+   "#4f473a",
+   "#141517"
+  ],
+  "wheelbase": 3.073,
+  "track": 1.435,
+  "wheel_radius": 0.381,
+  "mask": "vehicles/textures/T_studebaker_commander_paint_MASK.jpg",
+  "paint_color": "3b1f22",
+  "dirt": "vehicles/studebaker_commander_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py studebaker_commander",
+  "name": "studebaker_commander_far1",
+  "file": "vehicles/studebaker_commander_far1.glb",
+  "tris": 60152,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.643,
+   4.307,
+   1.844
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "sedan",
+   "upper",
+   "1920s",
+   "1928"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_studebaker_commander_paint_MASK.jpg",
+  "default_paint": "#3b1f22",
+  "colors": [
+   "#3b1f22",
+   "#1f2f3c",
+   "#2c3a2c",
+   "#4f473a",
+   "#141517"
+  ],
+  "wheelbase": 3.073,
+  "track": 1.435,
+  "wheel_radius": 0.381,
+  "mask": "vehicles/textures/T_studebaker_commander_paint_MASK.jpg",
+  "paint_color": "3b1f22",
+  "dirt": "vehicles/studebaker_commander_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py studebaker_commander",
+  "name": "studebaker_commander_far2",
+  "file": "vehicles/studebaker_commander_far2.glb",
+  "tris": 17995,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.643,
+   4.307,
+   1.844
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "sedan",
+   "upper",
+   "1920s",
+   "1928"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_studebaker_commander_paint_MASK.jpg",
+  "default_paint": "#3b1f22",
+  "colors": [
+   "#3b1f22",
+   "#1f2f3c",
+   "#2c3a2c",
+   "#4f473a",
+   "#141517"
+  ],
+  "wheelbase": 3.073,
+  "track": 1.435,
+  "wheel_radius": 0.381,
+  "mask": "vehicles/textures/T_studebaker_commander_paint_MASK.jpg",
+  "paint_color": "3b1f22",
+  "dirt": "vehicles/studebaker_commander_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py studebaker_commander",
+  "name": "studebaker_commander_far3",
+  "file": "vehicles/studebaker_commander_far3.glb",
+  "tris": 6452,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.643,
+   4.307,
+   1.844
+  ],
+  "tags": [
+   "car",
+   "civilian",
+   "sedan",
+   "upper",
+   "1920s",
+   "1928"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1",
+   "seat_2",
+   "seat_3"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_studebaker_commander_paint_MASK.jpg",
+  "default_paint": "#3b1f22",
+  "colors": [
+   "#3b1f22",
+   "#1f2f3c",
+   "#2c3a2c",
+   "#4f473a",
+   "#141517"
+  ],
+  "wheelbase": 3.073,
+  "track": 1.435,
+  "wheel_radius": 0.381,
+  "mask": "vehicles/textures/T_studebaker_commander_paint_MASK.jpg",
+  "paint_color": "3b1f22",
+  "dirt": "vehicles/studebaker_commander_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py studebaker_commander",
+  "name": "studebaker_commander_lite",
+  "file": "vehicles/studebaker_commander_lite.glb",
+  "tris": 389925,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "bumper_f",
+   "bumper_r",
+   "door_fl",
+   "door_fr",
+   "door_rl",
+   "door_rr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_l",
+   "glass_l2_l",
+   "glass_l2_r",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare",
+   "steering_wheel",
+   "tail_l",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ }
+]

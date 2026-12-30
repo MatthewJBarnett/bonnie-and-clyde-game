@@ -504,7 +504,7 @@ namespace BCMind
 		}
 		case EDo::Leave:
 		{
-			if (Now - LastLeft < 600.0)
+			if (Now - LastLeft < 600.0 || M.bNeeded || (M.bResident && Away() >= 4))
 			{
 				return 1;
 			}
@@ -512,10 +512,17 @@ namespace BCMind
 			M.State = EState::Gone;
 			M.Plan.Reset();
 			FMind* O = Find(M.Spouse);
-			if (IsFree(O) && !O->bBound)
+			if (M.bResident || (O && O->bResident))
+			{
+				// People of these towns come home again.
+				M.BackAt = M.Until = Now + 24.0 * (45.0 + 75.0 * Hash01(M.Seed, 4000u + M.Did.Num()));
+			}
+			if (IsFree(O) && !O->bBound && !O->bNeeded)
 			{
 				O->State = EState::Gone;
 				O->Plan.Reset();
+				O->Go = 0;
+				O->BackAt = O->Until = M.BackAt;
 				Tell(*O, TEXT("west"), FString(), NAME_None, O->Cash);
 			}
 			Tell(M, TEXT("west"), FString(), NAME_None, M.Cash);
@@ -540,6 +547,7 @@ namespace BCMind
 	void FCore::Cross(FMind& M, const FPlace* P)
 	{
 		M.Side = ESide::Crook;
+		Strays += M.bResident ? 1 : 0;
 		LastTurn = Now;
 		Tell(M, TEXT("first_crime"), FString(), PlaceIdOf(P), 0, NAME_None, FMath::Max(0, M.Cash));
 	}
@@ -628,11 +636,11 @@ namespace BCMind
 		for (const TUniquePtr<FMind>& Entry : Minds)
 		{
 			FMind* O = Entry.Get();
-			if (O == &M || O->State != EState::Free || O->bBound || M.Crew.Contains(O->Id) || O->Crew.Num() > 1 || (O->Town != M.Town && Feels(M, O->Id) < 30.0) || O->Side == ESide::Law)
+			if (O == &M || O->State != EState::Free || O->bBound || O->bNeeded || M.Crew.Contains(O->Id) || O->Crew.Num() > 1 || (O->Town != M.Town && Feels(M, O->Id) < 30.0) || O->Side == ESide::Law)
 			{
 				continue;
 			}
-			if ((O->Side == ESide::Citizen && (O->bResident || Desperate(*O) < .2)) || Is(*O, TEXT("straight")) || Is(*O, TEXT("content")) || Is(*O, TEXT("west")))
+			if ((O->Side == ESide::Citizen && ((O->bResident && Strays >= 4) || Desperate(*O) < .2)) || Is(*O, TEXT("straight")) || Is(*O, TEXT("content")) || Is(*O, TEXT("west")))
 			{
 				continue;
 			}
@@ -1080,8 +1088,112 @@ namespace BCMind
 		return 0;
 	}
 
-	void FCore::Kill(FMind& M, const FPlace* P, FName By)
+	void FCore::SetNeeded(FName Id, bool bNeeded)
 	{
+		FMind* M = Find(Id);
+		if (!M || M->bNeeded == bNeeded)
+		{
+			return;
+		}
+		M->bNeeded = bNeeded;
+		if (!bNeeded && M->bBound)
+		{
+			M->bBound = false;
+			M->RestUntil = 0.0;
+			M->Since = Now;
+			M->Plan.Reset();
+		}
+	}
+
+	int32 FCore::Away() const
+	{
+		int32 Number = 0;
+		for (const TUniquePtr<FMind>& M : Minds)
+		{
+			Number += M->bResident && (M->State == EState::Jail || M->State == EState::Gone) ? 1 : 0;
+		}
+		return Number;
+	}
+
+	void FCore::CountStrays()
+	{
+		Strays = 0;
+		for (const TUniquePtr<FMind>& M : Minds)
+		{
+			Strays += M->bResident && M->Side == ESide::Crook && M->State != EState::Dead ? 1 : 0;
+		}
+	}
+
+	void FCore::ComeBack(FMind& M)
+	{
+		M.State = EState::Free;
+		M.BackAt = 0.0;
+		M.At = -1;
+		M.Go = 0;
+		M.PX = M.FromX = M.X;
+		M.PZ = M.FromZ = M.Z;
+		M.Start = M.Arrive = Now;
+		M.Day = Fl(Now / 24.0);
+		M.Cash = Fl(FMath::Max(0, M.Cash) * .4) + 200;
+		M.Heat = 0.0;
+		M.bNamed = false;
+		M.Urges.Reset();
+		Turn(M, TEXT("content"));
+		M.RestUntil = Now + 24.0 * 14.0;
+		M.Until = Now + 1.0;
+		Tell(M, TEXT("came_back"));
+	}
+
+	FName FCore::Reason(const FMind& M, FString& OutWho) const
+	{
+		OutWho = FString();
+		if (M.State == EState::Gone)
+		{
+			for (int32 Index = M.Log.Num() - 1; Index >= 0; --Index)
+			{
+				const FEntry& E = M.Log[Index];
+				const bool bGrief = E.Id == TEXT("widowed") || E.Id == TEXT("friend_dead");
+				if (bGrief || E.Id == TEXT("jilted") || E.Id == TEXT("robbed_self") || E.Id == TEXT("beaten_up") || E.Id == TEXT("hurt"))
+				{
+					OutWho = E.Other;
+					return bGrief ? TEXT("grief") : E.Id == TEXT("jilted") ? TEXT("love") : TEXT("fright");
+				}
+			}
+			return TEXT("dream");
+		}
+		for (int32 Index = M.Log.Num() - 1; Index >= 0; --Index)
+		{
+			const FEntry& Crime = M.Log[Index];
+			if (Crime.Id != TEXT("first_crime"))
+			{
+				continue;
+			}
+			const double Hours = Crime.Hours;
+			const FEntry* With = M.Log.FindByPredicate([Hours](const FEntry& E) { return E.Id == TEXT("partner") && FMath::Abs(E.Hours - Hours) < 2.0; });
+			if (With)
+			{
+				OutWho = With->Other;
+				return TEXT("crew");
+			}
+			return Crime.Extra < 200 ? TEXT("poor") : TEXT("greed");
+		}
+		return M.Side == ESide::Crook ? TEXT("greed") : TEXT("mistake");
+	}
+
+	void FCore::Kill(FMind& M, const FPlace* P, FName By, bool bHand)
+	{
+		if (M.bResident && !bHand)
+		{
+			// Residents die only by a player's hand: BCLife buries them. Here they are hit, and taken.
+			Tell(M, TEXT("hurt"), FString(), PlaceIdOf(P));
+			Drift(M, Nerve, -.08);
+			Chapter(M, EMood::Fright);
+			if (M.Side == ESide::Crook)
+			{
+				Arrest(M, P, 60);
+			}
+			return;
+		}
 		M.State = EState::Dead;
 		M.Plan.Reset();
 		M.Go = 0;
@@ -1127,6 +1239,13 @@ namespace BCMind
 
 	void FCore::Caught(FMind& M, const FPlace* P, const FMethod& D)
 	{
+		if (D.Wrong <= 0.0)
+		{
+			// Nothing to be arrested for: somebody hit them.
+			Tell(M, TEXT("beaten_up"));
+			Drift(M, Nerve, -.03);
+			return;
+		}
 		if (D.Bad >= 90.0 || Roll(M) < .4)
 		{
 			const double Long = Roll(M);
@@ -1141,9 +1260,23 @@ namespace BCMind
 
 	void FCore::Arrest(FMind& M, const FPlace* P, int32 Days)
 	{
-		if (M.bBound || M.bResident || M.State != EState::Free)
+		if (M.bBound || M.bNeeded || M.State != EState::Free)
 		{
 			return;
+		}
+		if (M.bResident)
+		{
+			// Never more than a handful of a town's people away at once: the jail is full.
+			if (Away() >= 4)
+			{
+				const int32 Fine = FMath::Min(FMath::Max(0, M.Cash), 1500);
+				M.Cash -= Fine;
+				M.Heat = 0.0;
+				M.bNamed = false;
+				Tell(M, TEXT("fined"), FString(), NAME_None, Fine);
+				return;
+			}
+			Days = FMath::Min(Days, 90);
 		}
 		M.State = EState::Jail;
 		M.Plan.Reset();
@@ -1301,9 +1434,10 @@ namespace BCMind
 		From.Cash = 800 + static_cast<int32>(HashOf(H, 6) % 2000u);
 		From.Ambition = Wishes[HashOf(H, 7) % 4u];
 		From.bBound = Old->bBound;
+		From.bNeeded = Old->bNeeded;
 		From.bResident = true;
 		From.Made = 3;
-		Add(From);
+		Add(From).Of = Dead;
 	}
 
 	void FCore::GoStraight(FMind& M)
@@ -1470,7 +1604,7 @@ namespace BCMind
 		const FPlace* Q = PlaceOf(*O) ? PlaceOf(*O) : &Places[M.Haunt];
 		if (Roll(M) < .45 + .4 * (M.S[Guns] - O->S[Guns]) + .1)
 		{
-			Tell(M, TEXT("shot_man"), Who.ToString(), Q->Id);
+			Tell(M, O->bResident ? TEXT("beat") : TEXT("shot_man"), Who.ToString(), Q->Id);
 			Kill(*O, Q, M.Id);
 			if (!M.Killer.IsNone() && Who != M.Killer)
 			{
@@ -1857,6 +1991,7 @@ namespace BCMind
 	/** Once a day, before anybody is up. */
 	void FCore::World(int32 ToDay)
 	{
+		CountStrays();
 		for (FPlace& P : Places)
 		{
 			if (P.Cap)
@@ -2059,7 +2194,7 @@ namespace BCMind
 		FMind* Best = nullptr;
 		for (const TUniquePtr<FMind>& M : Minds)
 		{
-			if ((M->State == EState::Free || M->State == EState::Jail) && (!Best || M->Until < Best->Until))
+			if ((M->State == EState::Free || M->State == EState::Jail || (M->State == EState::Gone && M->BackAt > 0.0)) && (!Best || M->Until < Best->Until))
 			{
 				Best = M.Get();
 			}
@@ -2072,6 +2207,11 @@ namespace BCMind
 		if (M.State == EState::Jail)
 		{
 			Release(M);
+			return;
+		}
+		if (M.State == EState::Gone)
+		{
+			ComeBack(M);
 			return;
 		}
 		if (Fl(Now / 24.0) > M.Day)
@@ -2395,7 +2535,7 @@ namespace BCMind
 		FMind* M = Find(Id);
 		if (M && (M->State == EState::Free || M->State == EState::Jail))
 		{
-			Kill(*M, PlaceOf(*M), bKnown ? Who : FName());
+			Kill(*M, PlaceOf(*M), bKnown ? Who : FName(), true);
 		}
 	}
 

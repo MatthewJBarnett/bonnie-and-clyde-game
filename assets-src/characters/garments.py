@@ -202,7 +202,8 @@ def jacket(sex='male', kind='suit', long_=None, stance=None, full=.024, lap_=Non
     closed = stance > 3; full = dict(waistcoat=.011, cardigan=.018, coat=.032, work=.026, leather=.022, uniform=.018).get(kind, full); bottom = B.hip + .02 * k; rows = int(round(L / .02)) if not vest else 0; B, G = panel(sex, 1.0, bottom if not vest else B.hip + .035 * k, full, .021 if kind != 'coat' else .028, sleeveless=vest, rows=rows, flare=lambda d: .02 + (.10 if kind not in ('coat', 'lab', 'tails') else .16) * d if d > 0 else 0, smooth=40, drop=.004, fit=.35, pad=0 if kind in ('waistcoat', 'cardigan', 'work') else .016)
     zl = bottom - .02 * k if not vest else B.waist - .01 * k; vee = (.060 if not closed else 0) * k; cw = 0 if kind in ('double', 'coat', 'lab', 'work', 'leather', 'cardigan') else (.012 if kind == 'uniform' else .055); fr = _front(B, stance if not closed else 8, zl, vee, cw); trim(G, fr); z = G.P[:, 2]; w = np.zeros(len(G.P)); b = np.unique(bound(G.F, 0)); bp = G.P[b]; w[b[(np.abs(bp[:, 0]) < .12 * k) & (bp[:, 1] < B.neck[1] + .02) & (bp[:, 2] > zl - .03)]] = 1; w[b[is_neck(B)(bp)]] = 1; w[b[is_cuff(B)(bp)]] = .9
     if vest: w[b] = 1
-    G.gap = .010; settle(B, G, w, slack(B, 1.012, 1.004), gap=.011 if not vest else .007, steps=90, K=(.95, .5, .28 if kind != 'cardigan' else .12))
+    G.cutP = G.P.copy(); G.gap = .010; settle(B, G, w, slack(B, 1.012, 1.004), gap=.011 if not vest else .007, steps=90, K=(.95, .5, .28 if kind != 'cardigan' else .12))
+    if sex == 'female': _bodice(B, G, B.waist - .03, .016)
     if kind in ('suit', 'double', 'coat', 'tails', 'uniform', 'lab'): _tailor(B, G, dict(lab=.5, uniform=.8).get(kind, 1.) * (.75 if sex == 'female' else 1))
     grain(B, G, 'top'); ps = []; bs = lambda xs, zs, r=.0095, kd=2, o=.0042: [button(*[q[0] for q in on(G, face_on(G, [x], [zz], 0), o)], r, kd) for x in xs for zz in zs]
     if kind in ('suit', 'double', 'coat', 'tails', 'lab'): ps += lapels(G, B, stance, vee, .080 if kind != 'coat' else .095, 0, peak=kind in ('double', 'tails')); ps += collar(G, B, .012, .050, .050, gap=.62, spread=.0, thick=.0025, out=.006)
@@ -217,7 +218,7 @@ def jacket(sex='male', kind='suit', long_=None, stance=None, full=.024, lap_=Non
     if kind in ('work', 'uniform', 'leather'): zc = B.pl['chest'][2] + .15 * k; ps += [p_ for s in (1, -1) for p_ in pocket(G, s * .092 * k, zc, .115, .13, .045, k=k, bk=3 if kind == 'uniform' else 2)]; 
     if kind in ('work', 'uniform'): ps += [p_ for s in (1, -1) for p_ in pocket(G, s * .115 * k, zp + .01, .15, .15, .05, k=k, bk=3 if kind == 'uniform' else 2)]
     if vest: ps += [patch(G, s * .095 * k - .045, s * .095 * k + .045, zz, zz + .018, 0, off=.003, nu=6, nv=4, name='welt') for s in (1, -1) for zz in (B.waist - .005, B.pl['chest'][2] + .13 * k)]
-    if kind == 'cardigan': ps += cuffs(G, B, .93, 1.0, .002, 1, btn=False); ps.append(band(G, B, bot - .01, bot + .045, .003, 1, name='rib'))
+    if kind == 'cardigan': ps += cuffs(G, B, .93, 1.0, .002, 1, btn=False); zh = np.percentile(G.P[G.P[:, 2] < B.hip, 2], 3); ps.append(band(G, B, zh - .004, zh + .050, .003, 1, name='rib'))
     if kind not in ('cardigan', 'waistcoat', 'leather'): ps += [button(q, d, .0065, 3 if kind == 'uniform' else 2) for q, d in _sleeve_buttons(G, B)]
     return finish(B, G, *ps)
 def _sleeve_buttons(G, B):
@@ -226,18 +227,19 @@ def _sleeve_buttons(G, B):
         e, w = B.pl['lower_arm_l'] * A(s, 1, 1), B.pl['hand_l'] * A(s, 1, 1)
         for t in (.86, .915, .97): q = e + (w - e) * t + A(s * .02, .08, .05); c, n = on(G, q[None], .001); o.append((c[0], n[0]))
     return o
-def _bodice(B, G, zw):
+def _bodice(B, G, zw, gap=.009):
     """pressing: takes the hanging folds out of the front between bust and waist"""
     k = B.k; P = G.P; L = lap(G.F, len(P)); m = ss(zw + .004, zw + .030, P[:, 2]) * ss(B.pl['chest'][2] + .17 * k, B.pl['chest'][2] + .08 * k, P[:, 2]) * ss(.20 * k, .15 * k, np.abs(P[:, 0])) * ss(.05, 0, P[:, 1])
-    for r in range(150): P = P + (L @ P - P) * (.8 * m)[:, None]
-    f, w, c, d = B.tree.near(P, .1); n = nrm((B.N[B.tree.T[f]] * w[..., None]).sum(1)); s = ((P - c) * n).sum(1); G.P = P + n * np.maximum(.009 - s, 0)[:, None] * (m > 0)[:, None]
+    P = mix(P, G.cutP, m[:, None]) # as cut, before the cloth dropped into folds here
+    for r in range(25): P = P + (L @ P - P) * (.7 * ss(0, .3, m))[:, None]
+    f, w, c, d = B.tree.near(P, .1); n = nrm((B.N[B.tree.T[f]] * w[..., None]).sum(1)); s = ((P - c) * n).sum(1); G.P = P + n * np.maximum(gap - s, 0)[:, None] * (m > 0)[:, None]
 @once
 def dress(kind='day', sleeve='short', long_=.62, collar_='flat', belt=True, full=.012, buttons=6, flare=.30, neck='round', apron=None, tie=None):
     """bodice, waist seam and a skirt cut wide enough to fall in folds"""
     B = ref('female'); k = B.k; t0 = dict(short=.27, elbow=.47, long=.985, puff=.24, none=.05)[sleeve]; zw = B.waist + .015 * k; fl = flare; rows = int(round(long_ / .02)); vee = neck == 'vee'
     B, G = panel('female', t0, zw, full, .020 if sleeve == 'puff' else .013, drop=-.010, scoop=.080 if vee else .020, rows=rows, flare=lambda d: .035 * ss(0, .18, d) + fl * .5 * d, sleeveless=sleeve == 'none', smooth=26, fit=1.1); w = edge_w(G, lambda P: is_neck(B)(P) | ((np.abs(P[:, 0]) > .15 * k) & (arm(B, P)[2] < .11) & (P[:, 2] > (B.hip - .1 if sleeve == 'long' else zw + .05)))); w[np.abs(G.P[:, 2] - zw) < .006] = 1
     if sleeve == 'none': b = np.unique(bound(G.F, 0)); w[b[G.P[b, 2] > zw + .05]] = 1
-    settle(B, G, w, slack(B, 1.03, .985), gap=.005, steps=150, K=(.95, .22, .05)); even_hem(G, G.rows); _bodice(B, G, zw); grain(B, G, 'top'); ps = []; zt = neck_ring(G, B)[0](np.array([0.]))[0][2]
+    G.cutP = G.P.copy(); settle(B, G, w, slack(B, 1.03, .985), gap=.005, steps=150, K=(.95, .22, .05)); even_hem(G, G.rows); _bodice(B, G, zw); grain(B, G, 'top'); ps = []; zt = neck_ring(G, B)[0](np.array([0.]))[0][2]
     if collar_ == 'flat': ps += collar(G, B, .004, .055, .070, gap=.10, spread=.012, kind=1, out=.004)
     if collar_ == 'point': ps += collar(G, B, .012, .050, .085, gap=.20, spread=.04, kind=1)
     if collar_ == 'high': ps += collar(G, B, .035, .012, .012, gap=.05, spread=0, kind=1)

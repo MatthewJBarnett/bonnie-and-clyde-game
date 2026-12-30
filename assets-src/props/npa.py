@@ -209,8 +209,7 @@ def finish(a, tags, notes, col, views, chunks, floor):
     for pi_, p in enumerate(a.parts):     # collect lettered faces first
         if not p['src']: continue
         for fi, f in enumerate(p['f']):
-            Q = p['P'][f]; n = np.cross(Q[1] - Q[0], Q[2] - Q[0]); 
-            if len(f) > 4: n = sum(np.cross(Q[i] - Q[0], Q[i + 1] - Q[0]) for i in range(1, len(f) - 1))
+            Q = p['P'][f]; n = np.cross(Q, np.roll(Q, -1, 0)).sum(0)
             n = V(n / (np.linalg.norm(n) + 1e-12)); uv = [p['src'](V(q), n) for q in Q]
             if any(x is None for x in uv): continue
             uv = np.array(uv, float); sp = p['mats'][p['mi'][fi]]

@@ -1262,7 +1262,7 @@ void UBCRippleSubsystem::ReadSave(const FString& Text, int32 Version)
 		for (const FBCRipplePlace& Place : Book.Places)
 		{
 			FString Heir;
-			if ((*Buyers)->TryGetStringField(Place.Id.ToString(), Heir) && !Heir.IsEmpty())
+			if ((*Buyers)->TryGetStringField(*Place.Id.ToString(), Heir) && !Heir.IsEmpty())
 			{
 				Heirs.Add(Place.Id, Heir);
 			}

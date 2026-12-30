@@ -159,7 +159,7 @@ def ash_rects(w, h, bw=2.5 / 3, bh=.4):
 def ashlar(p, w=2.5, h=F_, holes=(), rust=False, slot='stone', z=0):
     hs = list(holes); R = ash_rects(w, h)
     for q in hs: R = _arch_cut(R, q, .30) if q.arch else _cut(R, q.x0, q.x1, q.z0, q.z1, .06)
-    j = .012 if rust else .0045; R = A(R); Q = np.c_[R[:, 0] + j, R[:, 1] - j, R[:, 2] + j, R[:, 3] - j]; g = grime_fn(hs, True); stones(p, Q, slot, out=.0, depth=.05, nu=10, nv=6, arris=.022 if rust else .004, rough=.0009 if not rust else .0045, tilt=.0015, chip=.5, grime=g, pillow=.03 if rust == 'rock' else 0)
+    j = .012 if rust else .0045; R = A(R); Q = np.c_[R[:, 0] + j, R[:, 1] - j, R[:, 2] + j, R[:, 3] - j]; g = grime_fn(hs, True); stones(p, Q, slot, out=.0, depth=.05, nu=10, nv=6, arris=.022 if rust else .004, rough=.0009 if not rust else .0045, tilt=.0015, chip=.5 if not rust else .10, grime=g, pillow=.03 if rust == 'rock' else 0)
     for q in hs:
         if q.arch: voussoirs(p, q, .30, slot, rust)
     mortar(p, -w / 2, w / 2, 0, h, hs, -.022 if rust else -.006, g, slot=slot, rslot=slot); p.holes = hs; socks(p, h, w)
@@ -261,7 +261,7 @@ piece('stucco_corner', 'filler', 'stucco', h=F_)(lambda p, h: (p.sweep([(0, 0, 0
 E_ = .12
 def clap(p, h=H_, w=2.5, hole=None, z0=.8, codes=None, slot='siding', gable=None, exposure=E_, out=0.):
     """Overlapping boards that run through at the bay edges. gable=(half width, rise) makes a triangle."""
-    hs = []; code = hole; door = bool(hole) and hole[0] in 'dg'; codes = [('w4', -.5), ('w4', .5)] if hole == 'w2' else codes
+    hs = []; code = hole; door = bool(hole) and hole[0] in 'dg'; codes = [('w4', -.62), ('w4', .62)] if hole == 'w2' else codes
     for c, x in (codes or ([(code, 0)] if code else [])): ww, hh = WIN[c]; rs = ww / 2 if c == 'church' else 0; hs.append(Hole(x, ww, 0 if door else z0, hh - rs, 'round' if rs else None, rs or None))
     n = round(h / exposure); B = []; ids = []; nails = []; q = p.r
     for j in range(n):
@@ -341,7 +341,7 @@ def shack(p, h=H_, w=2.5, hole=None, z0=.8, style='bat', slot='rawwood'):
     for xx in ([-w / 2 + .03, w / 2 - .03] + ([hs[0].x0 - .045, hs[0].x1 + .045] if hs else [0])): p.box(xx - .04, xx + .04, .0, .06, 0, h, slot, .003, grain=2)
     if hs:
         o = hs[0]; t = .09
-        for u, v, a, b in ((o.x0 - t, o.x0 + .004, o.z0 - .02, o.z1 + t), (o.x1 - .004, o.x1 + t, o.z0 - .02, o.z1 + t), (o.x0 - .14, o.x1 + .12, o.z1 - .002, o.z1 + t)): p.box(u, v, -.045, .06, max(a, 0), b, slot, .003, grain='long')
+        for u, v, a, b in ((o.x0 - t, o.x0 + .004, o.z0 - .001, o.z1 - .003), (o.x1 - .004, o.x1 + t, o.z0 - .001, o.z1 - .003), (o.x0 - .14, o.x1 + .12, o.z1 - .002, o.z1 + t)): p.box(u, v, -.045, .06, max(a, 0), b, slot, .003, grain='long')
         if not door: p.box(o.x0 - .15, o.x1 + .13, -.07, .06, o.z0 - .035, o.z0, slot, .003, grain=0)
         _socks2(p, pair, door, o, slot)
     if style == 'patch':
@@ -369,7 +369,7 @@ def tin(p, h=H_, w=2.5, hole=None, z0=.8, slot='galv'):
         for a, b in ([(-w / 2, w / 2)] if not o or z + .05 < o.z0 or z > o.z1 else [(-w / 2, o.x0), (o.x1, w / 2)]): p.box(a, b, .0, .09, z, z + .05, 'rawwood', .003, grain=0); p.bolts([(x, -.024, z + .03) for x in np.arange(a + .057, b, 3 * pt)], 'galv', .010, .006)
     for x in ([-w / 2 + .05, w / 2 - .05] + ([o.x0 - .05, o.x1 + .05] if o else [])): p.box(x - .05, x + .05, 0, .1, 0, h, 'rawwood', .003, grain=2)
     if o:
-        for a, b, c, d in ((o.x0 - .1, o.x0 + .003, o.z0, o.z1), (o.x1 - .003, o.x1 + .1, o.z0, o.z1), (o.x0 - .1, o.x1 + .1, o.z1 - .003, o.z1 + .1)) + (() if door else ((o.x0 - .12, o.x1 + .12, o.z0 - .04, o.z0 + .003),)): p.box(a, b, -.045, .1, max(c, 0), d, 'rawwood', .003, grain='long')
+        for a, b, c, d in ((o.x0 - .1, o.x0 + .003, o.z0 + .004, o.z1 - .004), (o.x1 - .003, o.x1 + .1, o.z0 + .004, o.z1 - .004), (o.x0 - .11, o.x1 + .11, o.z1 - .003, o.z1 + .1)) + (() if door else ((o.x0 - .12, o.x1 + .12, o.z0 - .04, o.z0 + .003),)): p.box(a, b, -.045, .1, max(c, 0), d, 'rawwood', .003, grain='long')
         _socks2(p, pair, door, o, 'rawwood')
     p.holes = hs; p.socket('top', 0, 0, h); [p.ucx(a, b, -.02, .1, e, f) for a, b, c, d, e, f in _uc(hs, w, h)]
 BUILD['corr'] = tin

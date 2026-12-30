@@ -11,6 +11,8 @@ next_rich|58|With money in the drawer {n} could not leave it alone. {w}
 next_poor|58|There was nothing left to be proud with. {w} / {n} took the first thing that would hold. {w}
 quiet|22|Things were quiet for {n} for a season
 changed|64|{n} dropped what {he} was doing, from one day to the next
+fined|60|The jail was full. {n} paid {m} and was sent home
+came_back|84|{n} came home. California was full / One evening there was a light at {n}'s again. {He} had seen an ocean, and it was wet
 widowed|90|{a} is dead. {n} kept the second cup on the hook
 boards|16|{n} put up another wall, and it was nearly straight
 stitched|14|There was a light in {n}'s window until two
@@ -530,6 +532,32 @@ What are you doing here?
 What do you want, if you could have it?
 > talk:news
 What have you heard?
+> talk:gone
+What became of {n}?
+> gone:poor
+{n} had nothing left. Nothing. You could have asked in any store. And then the till was right there.
+> gone:crew
+It was {a} who talked {n} into it. {n} never could say no to a person who had a plan.
+> gone:greed
+Nobody was hungry in that house. {n} wanted a bigger one, that is all.
+> gone:mistake
+They have got the wrong one, if you ask me. {n} never took so much as a match.
+> gone:grief
+After {a} died there was too much room in that house. So {n} went.
+> gone:love
+{a} said no. {n} was very polite about it, and then there was a suitcase.
+> gone:fright
+{n} had been frightened. You would go too, if you woke up at every car.
+> gone:dream
+{n} had talked about California since the spring. We all thought it was only talk.
+> gone:ask_jail
+In jail, the paper says. Why? Ask {a}. {a} would know.
+> gone:ask_gone
+Packed up and went. Ask {a}. They were close.
+> gone:nobody_jail
+In jail, the paper says. The paper does not say why, and neither do I.
+> gone:nobody_gone
+Gone. There was a light on Monday, and on Tuesday there was not.
 > talk:give
 Here. Take {m}
 > talk:join

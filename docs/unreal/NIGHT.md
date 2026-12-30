@@ -23,6 +23,7 @@ Not covered by that: spending money, creating accounts, changing who can see the
 | 10:10 | **Decided by Matthew:** information is the core and works as in the real world (nobody knows anything by magic). Ripples, true consequences, as long as many killings or robberies never make the game unplayable. The investigator's desk with the real file on you | His words, 30 December 2026 | Ask Matthew |
 | 10:15 | **Decided by Matthew:** friends can shoot each other (on by default; a partner played by the computer still never hurts the crew by accident). Some people of the world are ambitious criminals, others autonomous honest citizens with goals of their own: `docs/MINDS.md`, module BCAI | His words, 30 December 2026 | `bFriendlyFire` in `BCCombatWorldComponent.h` |
 | 10:20 | **Decided by Matthew:** an arrest gives the police real information (photograph, pockets, answers), and players who are shot down or in jail always have something useful to do | His words, 30 December 2026 | Ask Matthew |
+| 11:25 | **Decided by Matthew:** film has to be developed by somebody, and gunfire can deafen you. Not chosen for now: fatigue, jamming guns and the others | His words, 30 December 2026 | Ask Matthew |
 
 ## Waiting for a person
 - Epic Online Services product for playing over the internet by invite code (free, needs an account).

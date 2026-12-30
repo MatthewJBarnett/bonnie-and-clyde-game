@@ -237,7 +237,7 @@ piece('shopfront_column', 'shopfront', 'filler', h=G)(iron_column); piece('shop3
 # ------------------------------------------------------------------ rooms behind windows that nobody enters
 def room(p, kind, h=F_, d=2.6):
     """Shallow lit room, one bay wide: the view through a window is real."""
-    x = 1.25; y0 = .30; wl = dict(flat='wallpaper', office='plaster', store='plaster')[kind]; id = p.r.random(); q = p.r
+    x = 1.20; y0 = .30; wl = dict(flat='wallpaper', office='plaster', store='plaster')[kind]; id = p.r.random(); q = p.r
     def wallp(P, slot, uvw): u, v = uvw; T = M[slot]['tile']; p.add(P, [[0, 1, 2, 3]], [[(0, 0), (u / T, 0), (u / T, v / T), (0, v / T)]], slot, id=id)
     zc = h - .25; wallp([(-x, d, 0), (x, d, 0), (x, d, zc), (-x, d, zc)], wl, (2.5, zc)); wallp([(-x, y0, 0), (-x, d, 0), (-x, d, zc), (-x, y0, zc)], wl, (d, zc)); wallp([(x, d, 0), (x, y0, 0), (x, y0, zc), (x, d, zc)], wl, (d, zc)); wallp([(-x, y0, 0), (x, y0, 0), (x, d, 0), (-x, d, 0)], 'oakfloor', (2.5, d)); wallp([(-x, d, zc), (x, d, zc), (x, y0, zc), (-x, y0, zc)], 'plaster', (2.5, d))
     p.mould(-x, x, [(0, 0), (.02, 0), (.02, .16), (.01, .18), (0, .18)], 'trim', y=d); p.mould(-x, x, [(0, 0), (.02, 0), (.02, .03), (0, .03)], 'darkwood', y=d, z=2.3)

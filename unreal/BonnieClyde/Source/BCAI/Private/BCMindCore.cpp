@@ -209,6 +209,7 @@ namespace BCMind
 		DayDone = Fl(Hours / 24.0) - 1;
 		MadeUp = 0;
 		Tills = 0;
+		Strays = 0;
 		Election = Fl(Hours / 24.0) + 75;
 		for (int32 Index = 0; Index < Methods.Num(); ++Index)
 		{
@@ -324,6 +325,10 @@ namespace BCMind
 		{
 			M.S[K] = Clamp(From.Skills[K] + (Hash01(H, 30 + K) - .5) * .1, .02, .98);
 		}
+		for (int32 K = 0; K < TraitCount + SkillCount; ++K)
+		{
+			M.First[K] = K < TraitCount ? M.T[K] : M.S[K - TraitCount];
+		}
 		M.Cash = Fl(From.Cash * (.6 + .8 * Hash01(H, 40)));
 		M.Has = From.Has;
 		M.Tally = From.Tally;
@@ -336,6 +341,7 @@ namespace BCMind
 		M.Mouths = From.Mouths;
 		M.bWing = From.bWing;
 		M.bBound = From.bBound;
+		M.bNeeded = From.bNeeded;
 		M.bResident = From.bResident;
 		M.Made = From.Made;
 		M.Bio = From.Bio;
@@ -670,7 +676,7 @@ namespace BCMind
 
 	bool FCore::Fits(const FMind& M, const FMethod& D) const
 	{
-		if (D.Risk > 0.0 && D.Wrong > .5 && M.bBound)
+		if (D.Risk > 0.0 && D.Wrong > .5 && (M.bBound || M.bNeeded))
 		{
 			return false;
 		}
@@ -678,11 +684,11 @@ namespace BCMind
 		{
 		case EWho::All: return true;
 		case EWho::Job: return M.Job >= 0;
-		case EWho::Crook: return M.Side == ESide::Crook || (M.Side == ESide::Fence && D.Wrong < 1.2) || (!M.bBound && M.Side == ESide::Citizen && MayTurn() && !M.bResident);
+		case EWho::Crook: return M.Side == ESide::Crook || (M.Side == ESide::Fence && D.Wrong < 1.2) || (!M.bBound && M.Side == ESide::Citizen && !M.bNeeded && MayTurn() && (!M.bResident || Strays < 4));
 		case EWho::Law: return M.Side == ESide::Law;
 		case EWho::Fence: return M.Side == ESide::Fence;
 		case EWho::Gambler: return M.T[Patience] < .42 && M.T[Greed] > .5 && !M.bBound;
-		case EWho::Killer: return M.bBlood && M.T[Nerve] > .5 && !M.bBound;
+		case EWho::Killer: return M.bBlood && M.T[Nerve] > .5 && !M.bBound && !M.bNeeded;
 		case EWho::Corn: return Is(M, TEXT("county")) || (M.Has & Still);
 		case EWho::Forger: return Is(M, TEXT("presses"));
 		case EWho::Numbers: return Is(M, TEXT("numbers")) || Get(M, TEXT("runners")) > 0;
@@ -881,7 +887,7 @@ namespace BCMind
 			{
 				continue;
 			}
-			if ((D.Do == EDo::Leave && (Now - LastLeft < 600.0 || M.bResident || (Find(M.Spouse) && Find(M.Spouse)->bResident))) || (M.bBound && (D.Do == EDo::Leave || D.Cost > 9500 || D.Gives.K == TEXT("ring"))) || (D.Do == EDo::Shoot && Now - LastBlood < 240.0)
+			if ((D.Do == EDo::Leave && (Now - LastLeft < 600.0 || M.bNeeded || (M.bResident && Away() >= 4) || (Find(M.Spouse) && (Find(M.Spouse)->bBound || Find(M.Spouse)->bNeeded)))) || (M.bBound && (D.Do == EDo::Leave || D.Cost > 9500 || D.Gives.K == TEXT("ring"))) || (D.Do == EDo::Shoot && Now - LastBlood < 240.0)
 				|| (M.bBlood && W.T == EWant::Even && W.Who == M.Foe && (D.Do == EDo::Peace || D.Do == EDo::Beat)))
 			{
 				continue;
@@ -1090,7 +1096,7 @@ namespace BCMind
 		const bool bCrook = M.Side == ESide::Crook || M.Side == ESide::Fence;
 		if (Id == TEXT("straight")) { return bCrook && (M.T[Conscience] > .3 || M.JailUntil > 0.0); }
 		if (Id == TEXT("big_job")) { return bCrook && M.T[Nerve] > .52; }
-		if (Id == TEXT("west")) { return !M.bBound && !M.bResident && M.T[Warmth] > .2; }
+		if (Id == TEXT("west")) { return !M.bBound && !M.bNeeded && M.T[Warmth] > .2; }
 		if (Id == TEXT("content")) { return M.T[Greed] < .75 || M.bBound; }
 		if (Id == TEXT("watch")) { return M.T[Nerve] > .45 && !bCrook; }
 		if (Id == TEXT("office") || Id == TEXT("choir")) { return M.S[Charm] > .5 && !bCrook; }
@@ -1106,7 +1112,7 @@ namespace BCMind
 		if (Id == TEXT("house")) { return !M.Spouse.IsNone(); }
 		if (Id == TEXT("cradle")) { return !M.Spouse.IsNone() && M.Age < 44; }
 		if (Id == TEXT("headstone")) { return M.Mood == EMood::Grief; }
-		if (Id == TEXT("far_town")) { return !M.bBound && !M.bResident; }
+		if (Id == TEXT("far_town")) { return !M.bBound && !M.bNeeded; }
 		if (Id == TEXT("hand_over") || Id == TEXT("memoir")) { return M.Age >= 38; }
 		if (Id == TEXT("homestead")) { return !(M.Has & Land); }
 		if (Id == TEXT("radio_voice") || Id == TEXT("band")) { return M.S[Charm] > .4; }

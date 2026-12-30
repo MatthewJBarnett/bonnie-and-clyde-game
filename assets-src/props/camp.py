@@ -64,7 +64,7 @@ def kit_(name='camp_gear'):
     nx(17); a.lathe([(0, .003), (.10, .003), (.105, 0), (.115, .03), (.105, .10), (.07, .13), (.05, .135), (.05, .14), (.015, .15), (.012, .16), (.016, .17), (0, .175)], 28, IRON, cap=(False, False)); a.tube([(0, -.10, .06), (0, -.15, .09), (0, -.18, .13)], [.02, .014, .010], IRON, 7); a.tube([(-.075, 0, .125), (-.08, 0, .20), (0, 0, .235), (.08, 0, .20), (.075, 0, .125)], .005, IRON, 6)
     nx(18); a.cyl((0, 0, 0), (0, 0, .45), .22, OLD, r1=.20, seg=22, split=2); nx(19)
     for i in range(12): row = 0 if i < 5 else 1 if i < 9 else 2; k = i - (0, 5, 9)[row]; x = (k - (4, 3, 2)[row] / 2) * .135; q = .0; a.cyl((x, -.22 + a.u(-.02, .02), .06 + row * .115), (x + a.u(-.01, .01), .22 + a.u(-.02, .02), .06 + row * .115), a.u(.052, .066), M('wood', color=(.30, .19, .11), grey=.4, crack=1.2), seg=int(a.u(9, 12)))
-    a.pop(); a.finish('camp gear set', 'twenty camp things, one node each, origin at the bottom', chunks=True, floor=False, views=((-.2, -1.6, .25),))
+    a.pop(); a.finish('camp gear set', 'twenty camp things, one node each, origin at the bottom', chunks=True, floor=False, views=(((3.2, -5.2, 2.0), (3.2, 0, .15), 24), ((10.5, -5.6, 2.0), (10.5, 0, .2), 24), ((18.4, -5.6, 2.0), (18.4, 0, .2), 24)))
 def fruit(a, kind, x0, x1, y0, y1, z, tilt, layers=2):
     """Heap of produce on a slope inside a box."""
     r = a.r; spec = dict(apple=((.036, (.30, .035, .015), (.42, .26, .05)),), peach=((.036, (.56, .25, .08), (.45, .10, .03)),), potato=((.036, (.27, .18, .10), (.20, .13, .07)),), tomato=((.037, (.45, .04, .012), (.40, .10, .02)),), onion=((.036, (.46, .27, .10), (.55, .42, .26)),), cabbage=((.085, (.22, .32, .12), (.36, .44, .22)),), melon=((.115, (.05, .11, .03), (.16, .24, .08)),), squash=((.05, (.52, .33, .04), (.45, .28, .05)),))[kind][0]; R, c1, c2 = spec; m = M('plain', color=c1, color2=c2, rough=.35, scale=18., scale2=9., lo=.6, dust=.3); stem = M('plain', color=(.10, .07, .03))
@@ -86,8 +86,8 @@ def stall(name='market_stall', cols=((.50, .46, .36), (.30, .05, .03)), goods=('
     a = Asset(name, 4096, seed); a.target = 200000; r = a.r; a.cull = False; wd = M('wood', color=(.34, .24, .14), grey=.5); W, D = 2.4, 1.15; C = lambda i: setattr(a, 'chunk', i if broken else 0)
     C(0)
     for sx in (-1, 1):
-        for sy, h in ((-1, 2.05), (1, 2.45)): C(0 if sy > 0 else 1 + (sx > 0)); a.beam((sx * W / 2, sy * D / 2, 0), (sx * W / 2, sy * D / 2, h), .06, .06, wd)
-        C(0); a.beam((sx * W / 2, -D / 2, 2.0), (sx * W / 2, D / 2, 2.4), .06, .03, wd, pi / 2); a.beam((sx * (W / 2 + .0), -D / 2, .70), (sx * (W / 2 + .0), D / 2, 1.05), .07, .025, wd, pi / 2)
+        for sy, h in ((-1, 1.93), (1, 2.34)): C(0 if sy > 0 else 1 + (sx > 0)); a.beam((sx * W / 2, sy * D / 2, 0), (sx * W / 2, sy * D / 2, h), .06, .06, wd)
+        C(0); a.beam((sx * W / 2, -D / 2, 1.89), (sx * W / 2, D / 2, 2.30), .06, .03, wd, pi / 2); a.beam((sx * (W / 2 + .0), -D / 2, .70), (sx * (W / 2 + .0), D / 2, 1.05), .07, .025, wd, pi / 2)
     for y, z in ((-D / 2, .68), (D / 2, 1.03), (0, .86)): a.beam((-W / 2, y + .02, z), (W / 2, y + .02, z), .09, .025, wd, pi / 2)
     tl = .35 / D; [a.beam((-W / 2, -D / 2 + (i + .5) * D / 8, .74 + (i + .5) * D / 8 * tl), (W / 2, -D / 2 + (i + .5) * D / 8, .74 + (i + .5) * D / 8 * tl), D / 8 - .008, .02, wd, math.atan(tl)) for i in range(8)]; a.beam((-W / 2, 0, .25), (W / 2, 0, .25), .30, .022, wd); [a.beam((s * W / 2, -D / 2, .24), (s * W / 2, D / 2, .24), .06, .025, wd, pi / 2) for s in (-1, 1)]
     k = 12; mats = [M('cloth', color=c, stain=.5, weave=800.) for c in cols]
@@ -103,7 +103,7 @@ def stall(name='market_stall', cols=((.50, .46, .36), (.30, .05, .03)), goods=('
 def boxes(name='produce_crates'):
     a = Asset(name, 4096, 63); a.target = 160000; wd = M('wood', color=(.42, .30, .17), grey=.25); a.names = dict(enumerate(('box_apples', 'box_peaches', 'box_potatoes', 'box_tomatoes', 'box_onions', 'box_cabbages', 'box_melons', 'box_squash')))
     for i, k in enumerate(('apple', 'peach', 'potato', 'tomato', 'onion', 'cabbage', 'melon', 'squash')): a.chunk = i; pbox(a, i * .8, 0, 0, .60, .40, .17 if k not in ('melon', 'cabbage') else .20, 0, k, wd)
-    a.finish('market produce set breakable', 'open field boxes, one node each', chunks=True, floor=False, views=((-.3, -1.4, .7),))
+    a.finish('market produce set breakable', 'open field boxes, one node each', chunks=True, floor=False, views=(((2.8, -4.2, 2.6), (2.8, 0, .1), 26),))
 def pushcart(name='pushcart'):
     import importlib.util; a = Asset(name, 2048, 65); a.target = 120000; a.cull = False; g = M('wood', color=(.30, .20, .12), grey=.4, paint=(.05, .12, .10), wear=.55); W, L, z = .85, 1.5, .78; [a.beam((-W / 2 + (i + .5) * W / 6, -L / 2, z), (-W / 2 + (i + .5) * W / 6, L / 2, z), W / 6 - .005, .02, g) for i in range(6)]; [a.beam((s * W / 2, -L / 2, z + .08), (s * W / 2, L / 2, z + .08), .18, .02, g, pi / 2) for s in (-1, 1)]; [a.beam((-W / 2, s * L / 2, z + .08), (W / 2, s * L / 2, z + .08), .18, .02, g, pi / 2) for s in (-1, 1)]
     for s in (-1, 1):

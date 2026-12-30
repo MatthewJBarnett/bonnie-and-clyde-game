@@ -18,7 +18,7 @@ def road(name, pts, art, color, z=2.05, post='wood', nh=0, W=.6, H=.6, tags='sig
     else: a.beam((0, 0, 0), (0, 0, z + H * .4), .05, .008, GALV); [a.beam((s * .025, 0, 0), (s * .03, -.02, z + H * .4), .026, .004, GALV) for s in (-1, 1)]
     y = -.066 if post == 'wood' else -.028; plate(a, pts, .0022, p, z, planar(-W / 2, z - H / 2, W / 2, z + H / 2), y=y)
     for q in (-.28, .28): a.bolt((0, y - .001, z + q * H), (0, -1, 0), .009, STEEL); a.cyl((0, y, z + q * H), (0, .07, z + q * H), .005, STEEL)
-    holes(a, W * .8, H * .8, z, nh, y - .002); a.cull = False; a.finish(tags, 'pressed steel plate on a post', col=[((.16, .16, z + H / 2), (0, 0, (z + H / 2) / 2)), ((W, .06, H), (0, y, z))], views=((-.7, -1.5, .12),))
+    holes(a, W * .8, H * .8, z, nh, y - .002); a.cull = False; a.finish(tags, 'pressed steel plate on a post', col=[((.16, .16, z + H / 2), (0, 0, (z + H / 2) / 2)), ((W, .06, H), (0, y, z))], views=(((-1.1, -2.6, 2.0), (0, 0, z), 45),))
 def stop(): A = Art(1536, 1536); A.text('STOP', 768, 768, 430, 'gothic', BLK, w=1130); road('sign_stop', ngon(8, .325, pi / 8), A, (.62, .36, .02), nh=5, W=.6, H=.6)
 def curve():
     A = Art(1536, 1536); A.text('SLOW', 768, 560, 260, 'gothic', BLK, w=760); A.text('CURVE', 768, 960, 220, 'gothic', BLK, w=760); road('sign_curve', ngon(4, .43, 0), A, (.62, .36, .02), nh=2, W=.86, H=.86)

@@ -79,7 +79,7 @@ def limestone():
 def fieldstone():
     """Split face of rusty grey-brown Ozark limestone. Tile 1.2 m."""
     a = noise('f1', 2.0, 2, 60); r = -np.abs(noise('f2', 1.7, 4, 200)); mid = noise('f3', 1.2, 20, 500); fine = noise('f4', .5, 90); lich = sm(.9, 1.5, noise('f5', 1.4, 6, 300) + .35 * fine)
-    c = mul(flat('a79c8a'), .93 + .08 * a + .05 * mid + .06 * fine); c = mix(c, C('8a6a48'), sm(.4, 2., noise('f6', 1.8, 2, 90)) * .55); c = mix(c, C('6b6a66'), sm(.4, 1.9, noise('f7', 1.7, 2, 90)) * .55); c = mix(c, C('b9b8a4'), lich * .4); c = mix(c, C('43403a'), sm(1.5, 2.6, noise('f8', 1.3, 8, 300)) * .6)
+    c = mul(flat('c3b8a6'), .93 + .08 * a + .05 * mid + .06 * fine); c = mix(c, C('9a7c5a'), sm(.6, 2.2, noise('f6', 1.8, 2, 90)) * .45); c = mix(c, C('6b6a66'), sm(.4, 1.9, noise('f7', 1.7, 2, 90)) * .55); c = mix(c, C('b9b8a4'), lich * .4); c = mix(c, C('43403a'), sm(1.5, 2.6, noise('f8', 1.3, 8, 300)) * .6)
     save('fieldstone', c, a * .0016 + r * .0016 + mid * .0006 + fine * .00012, .9 + 0 * a, tile=1.2)
 def terracotta():
     """Cream glazed architectural terracotta: orange-peel glaze, crazing, chips to buff body. Tile 1.2 m."""
@@ -117,12 +117,12 @@ def oakfloor():
 def plaster():
     """Interior lime plaster, painted, with trowel marks, hairlines, damp. Tintable. Tile 2.5 m."""
     lo = noise('q1', 2., 1, 30); tr = noise('q2', 1.6, 6, 120, .5, 1); fine = noise('q3', .7, 60); cr = cracks('qc', 9, length=.7, width=.6, branch=.03); st = sm(1., 2.2, noise('qs', 1.8, 1, 200, 1, .5)); fl = sm(2.35, 2.42, noise('qf', 1.3, 6, 500) + .2 * fine)
-    c = mul(flat('dfd8c8'), .975 + .02 * lo + .012 * tr + .01 * fine); c = mix(c, C('a08a63'), st * .35); c = mix(c, C('6f6555'), cr * .6); c = mix(c, mul(flat('bcb3a3'), .95 + .06 * fine), fl)
+    c = mul(flat('dfd8c8'), .975 + .02 * lo + .012 * tr + .01 * fine); c = mix(c, C('a08a63'), st * .08); c = mix(c, C('6f6555'), cr * .6); c = mix(c, mul(flat('bcb3a3'), .95 + .06 * fine), fl)
     save('plaster', c, lo * .0009 + tr * .0004 + fine * .00008 - cr * .0012 - fl * .0012, .8 + .1 * fl - .06 * st, tile=2.5, alpha=1 - fl * .9)
 def stucco():
     """Sand-float lime stucco, sun faded, patched. Tintable. Tile 2 m."""
-    lo = noise('s1', 1.9, 1, 40); dash = blur(noise('s2', .35, 60, 500), 1.2); mid = noise('s3', 1.3, 8, 200); cr = cracks('sc', 9, length=.8, width=.8, branch=.03); patch = sm(1.75, 1.85, noise('sp', 1.7, 2, 60) + .06 * dash); st = sm(.5, 2., noise('st', 1.6, 2, 300, 1, .18))
-    c = mul(flat('ddd4c2'), .96 + .03 * lo + .035 * dash + .02 * mid); c = mix(c, C('857660'), st * .34); c = mix(c, C('4d463b'), cr * .7); c = mix(c, mul(flat('a9a294'), .95 + .05 * dash), patch)
+    lo = noise('s1', 1.9, 1, 40); dash = blur(noise('s2', .35, 60, 500), 1.2); mid = noise('s3', 1.3, 8, 200); cr = cracks('sc', 9, length=.8, width=.8, branch=.03); patch = sm(2.6, 2.7, noise('sp', 1.4, 10, 200) + .06 * dash); st = sm(.5, 2., noise('st', 1.6, 2, 300, 1, .18))
+    c = mul(flat('ddd4c2'), .96 + .03 * lo + .035 * dash + .02 * mid); c = mix(c, C('857660'), st * .10); c = mix(c, C('4d463b'), cr * .7); c = mix(c, mul(flat('a9a294'), .95 + .05 * dash), patch)
     save('stucco', c, lo * .0018 + mid * .0006 + dash * .00042 - cr * .003 + patch * .0012, .92 + 0 * lo, tile=2., alpha=1 - patch * .8)
 def paintmetal():
     """Painted sheet metal and cast iron: runs, blisters, rust breaking through at chips. Tintable. Tile 1.2 m."""
@@ -134,11 +134,11 @@ def galv():
     q = seed('gv'); m = 900; pts = np.stack([q.random(m), q.random(m)], 1); from_ = np.zeros((N, N), 'f4')
     from scipy.spatial import cKDTree
     P = np.concatenate([pts + (a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)]); w = noise('gw', 1.5, 10, 200) * .003; idx = cKDTree(P).query(np.stack([(X + w).ravel(), (Y + w).ravel()], 1), workers=2)[1].reshape(N, N) % m; sp = q.random(m).astype('f4')[idx]
-    lo = noise('g1', 1.8, 1, 50); fine = noise('g2', .7, 40); rn = noise('g3', 1.4, 3, 500) + .3 * noise('g4', 1.3, 5, 400, 1, .08); red = sm(1.35, 2., rn); wh = sm(.6, 2., noise('g5', 1.2, 6, 400))
-    c = mul(flat('8f9290'), .9 + .16 * (sp - .5) + .05 * lo + .02 * fine); c = mix(c, C('b9b9b2'), wh * .4); c = mix(c, C('8a5232'), sm(.8, 1.6, rn) * .4); c = mix(c, mix(flat('74401f'), C('3d251a'), u01(fine, .3)), red)
+    lo = noise('g1', 1.8, 1, 50); fine = noise('g2', .7, 40); rn = noise('g3', 1.4, 3, 500) + .3 * noise('g4', 1.3, 5, 400, 1, .08); red = sm(1.9, 2.5, rn); wh = sm(.6, 2., noise('g5', 1.2, 6, 400))
+    c = mul(flat('8f9290'), .9 + .16 * (sp - .5) + .05 * lo + .02 * fine); c = mix(c, C('b9b9b2'), wh * .4); c = mix(c, C('8a5232'), sm(1.2, 2.1, rn) * .35); c = mix(c, mix(flat('74401f'), C('3d251a'), u01(fine, .3)), red)
     save('galv', c, lo * .0006 + fine * .00004 + red * .00015, .48 + .1 * sp + .2 * wh + .3 * red, .85 * (1 - red) * (1 - .5 * wh), tile=1.5)
 def rusttin():
-    lo = noise('u1', 1.7, 1, 60); fine = noise('u2', .7, 40); run = noise('u3', 1.3, 4, 500, 1, .05); keep = sm(.9, 1.5, noise('u4', 1.6, 2, 300) + .4 * run); c = mix(flat('7a4526'), C('3b241a'), u01(lo + .5 * fine, .3)); c = mix(c, C('a8683a'), sm(.6, 2., run + .4 * fine) * .55); c = mix(c, C('9a7f63'), sm(1.2, 2.5, fine) * .3); c = mix(c, mul(flat('86857f'), .95 + .06 * fine), keep * .85)
+    lo = noise('u1', 1.7, 1, 60); fine = noise('u2', .7, 40); run = noise('u3', 1.3, 4, 500, 1, .05); keep = sm(.9, 1.5, noise('u4', 1.6, 2, 300) + .4 * run); c = mix(flat('6b4632'), C('3b2a22'), u01(lo + .5 * fine, .3)); c = mix(c, C('8f6444'), sm(.6, 2., run + .4 * fine) * .45); c = mix(c, C('9a7f63'), sm(1.2, 2.5, fine) * .3); c = mix(c, mul(flat('86857f'), .95 + .06 * fine), keep * .85)
     save('rusttin', c, lo * .0005 + fine * .00012, .85 - .3 * keep, .75 * keep, tile=1.5)
 def copper():
     lo = noise('v1', 1.7, 2, 80); run = noise('v2', 1.3, 4, 500, 1, .06); fine = noise('v3', .7, 40); br = sm(.6, 1.7, lo + .5 * run); c = mix(flat('7fa392'), C('5a7f72'), u01(run + .4 * fine, .3)); c = mix(c, mul(flat('4c3a2a'), .95 + .06 * fine), br); save('copper', c, lo * .0003 + fine * .00005, .72 - .2 * br, .6 * br, tile=1.5, size=1024)

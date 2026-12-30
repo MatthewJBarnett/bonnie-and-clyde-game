@@ -125,7 +125,7 @@ class Parts(Shell):
         m.at('body')
     # ---- running gear ----
     def chassis(c):
-        m, sp = c.m, c.sp; fr = A(sp['frame']); r = c.wr; t = sp['track'] / 2; h = sp.get('frame_h', .10); m.sym = True; m.at('body'); q = spline(fr, 70); outer = sp.get('frameside'); n = len(q); sc = np.interp(np.linspace(0, 1, n), [0, .12, .3, .75, .9, 1], [.55, .85, 1, 1, .85, .6])
+        m, sp = c.m, c.sp; fr = spline(A(sp['frame']), 60); lim = np.where(fr[:, 1] < c.y0, c.side(np.clip(fr[:, 1], c.hf, c.y0), np.maximum(fr[:, 2], c.sill))[..., 0] - .045, 9.); k = fr[:, 1] > c.hf; fr[k, 0] = np.minimum(fr[k, 0], lim[k]); sp = {**sp, 'frame': fr}; r = c.wr; t = sp['track'] / 2; h = sp.get('frame_h', .10); m.sym = True; m.at('body'); q = fr; outer = sp.get('frameside'); n = len(q); sc = np.interp(np.linspace(0, 1, n), [0, .12, .3, .75, .9, 1], [.55, .85, 1, 1, .85, .6])
         C = [(-.022, -h / 2), (.019, -h / 2), (.022, -h / 2 + .003), (.022, h / 2 - .003), (.019, h / 2), (-.022, h / 2), (-.022, h / 2 - .004), (.017, h / 2 - .004), (.018, h / 2 - .005), (.018, -h / 2 + .005), (.017, -h / 2 + .004), (-.022, -h / 2 + .004)]; s = -1 if True else 1; m.sweep(q, A(C) * A([s, 1]), 'chassis', caps=False, scale=sc)
         fx = curve(fr[:, [1, 0]]); fz = curve(fr[:, [1, 2]]); c.fx, c.fz = fx, fz; m.sym = False
         for y, w in ((fr[0, 1] + .10, .06), (c.yf + 1.05, .09), (c.yr - .42, .08), (c.yr + .02, .10), (fr[-1, 1] - .04, .05)): x = float(fx(y)); z = float(fz(y)); m.channel([(-x + .01, y, z), (0, y, z - .012), (x - .01, y, z)], w, h * .72, 'chassis')

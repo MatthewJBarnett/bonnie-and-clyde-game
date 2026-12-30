@@ -310,7 +310,7 @@ def outside(m, b):
             f = front.fit(0.9, 0.45, 1.3, 2.3, rnd) or front.fit(0.7, 0.35, 1.2, 2.3, rnd)
             if f:
                 at = front.at(*f, 0.004)
-                tin = m.choose([a for a in m.art.names('enamel:') if m.fits_here(a, b.lot['town'])], at[0], at[1], rnd)
+                tin = m.choose([a for a in m.art.names('enamel:') if m.fits_here(a, b.lot['town'])], at[0], at[1], rnd, 180)
                 if tin and front.free(f[0], f[1], 0.7, 0.35):
                     k = 0.9 if front.free(f[0], f[1], 0.9, 0.45) else 0.7
                     front.block(f[0] - k / 2, f[0] + k / 2, f[1] - k / 4, f[1] + k / 4, 0.1)
@@ -421,6 +421,7 @@ def barn(m, b, walls, named, rnd, town):
                 art = own if own in m.art.all else m.choose([a for a in m.art.names('barn:') if m.fits_here(a, b.lot['town'])], at[0], at[1], rnd, 400)
                 if art:
                     m.put(art, at, w, w / 2, 'barn', FAR, town, b, apart=0)
+                    walls[side].block(f[0] - w / 2, f[0] + w / 2, f[1] - w / 4, f[1] + w / 4, 0.12)
                 break
         else:
             continue
@@ -607,9 +608,15 @@ def on_roads(m):
     done_rhymes = collections.defaultdict(list)
     todo = [r for r in m.bible.values() if r['record'] == 'rhyme_boards']
     for r in todo:
-        path = m.roads.path(*r['road'])
         n = len(r['boards'])
-        ok = rhyme(m, r['id'].split(':')[1], ['%s#%d' % (r['id'], i) for i in range(n)], path, done_rhymes[tuple(r['road'])])
+        arts = ['%s#%d' % (r['id'], i) for i in range(n)]
+        # Its own road, the same road on the way home, then any road of the same country.
+        others = [x['road'] for x in m.bible.values() if x['record'] in ('rhyme_boards', 'billboard') and set(x['road']) & set(r['road'])]
+        ok = False
+        for road in [r['road'], r['road'][::-1]] + [q for x in others for q in (x, x[::-1])] + [['cattle_ranch', 'grapevine_store'], ['drive_diner', 'kansas_racetrack'], ['lumber_mill', 'hot_springs'], ['cotton_gin', 'huntsville_diner'], ['kansas_racetrack', 'stringtown_dance'], ['hot_springs', 'fayetteville_store']]:
+            ok = rhyme(m, r['id'].split(':')[1], arts, m.roads.path(*road), done_rhymes[tuple(r['road'])])
+            if ok:
+                break
         if not ok:
             m.notes.append('no room for the rhyme ' + r['id'])
     widow(m)
@@ -747,8 +754,12 @@ def place_names(m):
         if kind in ('street', 'alley', 'lodge'):
             blocks = sorted((b for b in m.w.data['buildings'] if math.hypot(b.x - px, b.y - py) < (160 if l['type'] == 'town' else 70) and '.' not in b.id and (kind != 'lodge' or use_of(b) not in ('home', 'bank', 'police'))), key=lambda b: math.hypot(b.x - px, b.y - py))
             for b in blocks:
-                wall = m.w.walls(b)['f']
-                f = wall.fit(w, h, 2.3, 3.4, seeded(art), wall.hi) or wall.fit(w, h, 1.6, 3.4, seeded(art), wall.hi)
+                f = None
+                for side in 'f' if kind != 'lodge' else 'flr':
+                    wall = m.w.walls(b)[side]
+                    f = f or wall.fit(w, h, 2.3, 3.4, seeded(art), wall.hi) or wall.fit(w, h, 1.2, 3.4, seeded(art), wall.hi)
+                    if f:
+                        break
                 if f and m.put(art, wall.at(*f, 0.005), w, h, 'place_name', STREET, b.lot['town'], b, d=0.6, apart=0):
                     wall.block(f[0] - w / 2, f[0] + w / 2, f[1] - h / 2, f[1] + h / 2, 0.08)
                     break
@@ -1353,7 +1364,7 @@ def interiors(m):
                 key = '%s@%.2f,%.2f,%.2f' % (n, i['x'], i['y'], i['z'])
                 if n == 'calendar_wall':
                     x, y, z, yaw = world(i, 0.004, 0, 0.12)
-                    a = one([q for q in calendars if m.fits_here(q, b.lot['town'])] or calendars, x, y, 30)
+                    a = one([q for q in calendars if m.fits_here(q, b.lot['town'])] or calendars, x, y, 40)
                     if a:
                         m.replaced[b.id].append(key)
                         w, h = m.art[a]['m']
@@ -1366,7 +1377,7 @@ def interiors(m):
                         m.months.append(dict(x=x + c * 0.005 + s * v, y=y + s * 0.005 - c * v, z=z + 0.08 + up, yaw=yaw, w=(p[2] - p[0]) * w, h=(p[3] - p[1]) * h, t=town, b=b.id))
                 elif n == 'picture_frame' and not lonely:
                     x, y, z, yaw = world(i, 0.012, 0, 0.3)
-                    if rnd.random() < (0.34 if use == 'home' else 0.42) and shown < 3:
+                    if rnd.random() < (0.1 if use == 'home' else 0.2) and shown < 2:
                         a = one([p for p in pictures if p != 'picture:black_sunday' or town == 'boise_city'], x, y, 22)
                         if a:
                             shown += 1
@@ -1513,16 +1524,31 @@ def walk(pts, step, start=5.0):
         at += n
 
 
+def plates(m, town):
+    """Iron plates sold here: the long ones with a motto and the square ones with nothing but the mark."""
+    return [a for a in m.art.names('enamel:') + m.art.names('logo:') if m.fits_here(a, town) and m.brand[m.art[a]['brand']]['group'] not in ('spirit', 'vote')]
+
+
+def plate(m, art, at, wide, town):
+    w, h = (wide, wide / 2) if art.startswith('enamel') else (wide * 0.72, wide * 0.72)
+    return m.put(art, at, w, h, 'enamel', STREET, town, d=0.6, apart=0)
+
+
 def fill_streets(m):
+    for again in range(3):
+        if not fill_once(m, again):
+            break
+
+
+def fill_once(m, again):
     """Where a view has nothing to read, the lamp posts and telegraph poles get plates and handbills, and corners a sign on a post."""
     posts = [p for p in m.w.props if p['n'] in ('street_lamp', 'telegraph_pole')]
     cells = collections.defaultdict(list)
     for p in posts:
         cells[int(p['x'] // 40), int(p['y'] // 40)].append(p)
-    busy = collections.Counter()
     empty = 0
-    for e, x, y, z, hx, hy in street_points(m, 10.0):
-        if reading(m, x, y, z, hx, hy) or m.grave(x, y):
+    for e, x, y, z, hx, hy in street_points(m, 10.0 if not again else 14.0):
+        if reading(m, x, y, z, hx, hy, 1.0 if not again else 0.85) or m.grave(x, y):
             continue
         empty += 1
         town = e['town']
@@ -1530,34 +1556,37 @@ def fill_streets(m):
         region = REGION[town]
         i, j = int(x // 40), int(y // 40)
         ahead = []
+        # One plate on each side of a post.
+        way = round(math.degrees(math.atan2(hy, hx)) / 90) % 4
         for a in (-1, 0, 1):
             for c in (-1, 0, 1):
                 for p in cells.get((i + a, j + c), ()):
                     dx, dy = p['x'] - x, p['y'] - y
                     n = math.hypot(dx, dy)
-                    if 5 < n < 24 and dx * hx + dy * hy > 0.6 * n and busy[id(p)] < 2:
-                        ahead.append((busy[id(p)], abs(n - 13), id(p), p))
-        ahead.sort(key=lambda q: q[:2])
+                    if 5 < n < 24 and dx * hx + dy * hy > 0.6 * n and (id(p), way) not in m.busy:
+                        ahead.append((abs(n - 13), id(p), p))
+        ahead.sort(key=lambda q: (round(q[0], 3), q[2]['x'], q[2]['y']))
         done = False
-        for _, _, _, p in ahead[:4]:
+        for _, _, p in ahead[:4]:
             yaw = math.degrees(math.atan2(-hy, -hx))
             c, s = turned(yaw)
             r = 0.13 if p['n'] == 'street_lamp' else 0.17
             if rnd.random() < 0.55 or p['n'] == 'street_lamp':
-                art = m.choose([a for a in m.art.names('enamel:') if m.fits_here(a, town)], p['x'], p['y'], rnd, 110)
+                art = m.choose(plates(m, town), p['x'], p['y'], rnd, 110)
                 if art:
-                    done = m.put(art, (p['x'] + c * r, p['y'] + s * r, p['z'] + 2.25, yaw), 0.8, 0.4, 'enamel', STREET, town, d=0.6, apart=0)
-            if not done:
+                    done = plate(m, art, (p['x'] + c * r, p['y'] + s * r, p['z'] + 2.45, yaw), 0.8, town)
+            if not done and id(p) not in m.papered:
                 st = campaign(m, town, region, p['x'], p['y'])
                 if st:
+                    m.papered.add(id(p))
                     done = m.spot('vote_pole_%s_%d' % (e['id'], int(x)), st, (p['x'] + c * r, p['y'] + s * r, p['z'] + 1.75, yaw), 0.5, 0.7, 'election', STREET, town)
             if done:
-                busy[id(p)] += 1
+                m.busy.add((id(p), way))
                 break
         if not done:
-            for d in (12, 16, 9, 20, 24):
+            for d in (12, 16, 9, 20, 24, 7) if not again else (6, 9, 13, 18):
                 for side in (1, -1):
-                    for off in (0.75, 1.3, 2.2):
+                    for off in (0.75, 1.3, 2.2, 3.2):
                         k = (e['half'] + e['walk'] * 0 + off) * side
                         px, py = x + hx * d - hy * k, y + hy * d + hx * k
                         q = quad(px, py, 0.8, 0.8, 0)
@@ -1565,19 +1594,19 @@ def fill_streets(m):
                             continue
                         if on_road(m, px, py) or any(math.hypot(px - a, py - b) < 1.5 for a, b, _ in m.used_ground.get((int(px // 40), int(py // 40)), ())) or by_door(m, px, py):
                             continue
-                        arts = [a for a in m.art.names('enamel:') if m.fits_here(a, town)]
-                        art = m.choose(arts, px, py, rnd, 90)
+                        art = m.choose(plates(m, town), px, py, rnd, 90)
                         yaw = math.degrees(math.atan2(-hy, -hx)) - 8 * side
                         if art:
                             at = m.standing(px, py, yaw, 0.9, 0.45, 1.75, town, posts=1, thick=0.07, back=False, mat='iron')
-                            done = m.put(art, at, 0.9, 0.45, 'enamel', STREET, town, d=0.6, apart=0)
+                            done = plate(m, art, at, 0.9, town)
                             break
                     if done:
                         break
                 if done:
                     break
         m.count['views filled'] += bool(done)
-    m.count['views empty before'] = empty
+    m.count['views empty before'] += empty if not again else 0
+    return empty
 
 
 def on_road(m, x, y):
@@ -1612,22 +1641,26 @@ def fill_roads(m):
                 since += 1
                 if since % 4 == 0 and near_road_thing(m, x, y, hx, hy):
                     since = 0
-                if since < 56:
+                if since < 50:
                     continue
                 rnd = seeded('road', e['id'], way, i)
                 region = m.region(None, x, y)
                 town = next(t for t, q in REGION.items() if q == region)
-                kind = rnd.choice(('field', 'plate', 'plate', 'vote', 'bill'))
+                kind = rnd.choice(('field', 'field', 'plate', 'plate', 'vote', 'bill'))
                 w, h, low, off = dict(field=(3.84, 0.72, 1.1, 3.0), plate=(1.1, 0.55, 0.85, 1.9), vote=(0.7, 0.98, 0.55, 1.9), bill=(0.62, 0.9, 0.6, 1.9))[kind]
                 x, y = m.roads.verge(row[i], off)
                 if not m.clear_ground(x, y, w / 2 + 0.25) or any(math.hypot(x - a, y - b) < 22 for a, b in m.small_boards):
                     continue
                 yaw = math.degrees(math.atan2(-hy, -hx)) - 10
                 if kind == 'field' or kind == 'plate':
-                    art = m.choose([a for a in (fields if kind == 'field' else m.art.names('enamel:')) if m.fits_here(a, town)], x, y, rnd, 350)
+                    art = m.choose([a for a in (fields if kind == 'field' else plates(m, town)) if m.fits_here(a, town)], x, y, rnd, 350)
                     if not art:
                         continue
-                    m.put(art, m.standing(x, y, yaw, w, h, low, None), w, h, 'field_sign' if kind == 'field' else 'enamel', STREET, None, apart=0, d=0.6)
+                    at = m.standing(x, y, yaw, w, h, low, None, back=kind == 'field' or art.startswith('enamel'), mat='rawwood')
+                    if kind == 'field':
+                        m.put(art, at, w, h, 'field_sign', STREET, None, apart=0, d=0.6)
+                    else:
+                        plate(m, art, at, w, None)
                 else:
                     st = campaign(m, None, region, x, y) if kind == 'vote' else films(m, x, y)
                     if not st:
@@ -1670,6 +1703,7 @@ def handbills(m):
         town = p['town']
         a = m.choose([q for q in m.art.names('handbill:') if not m.art[q].get('when') and m.art[q].get('town') in (None, town) and m.art[q].get('region') in ('all', REGION.get(town))], p['x'], p['y'], rnd)
         if a:
+            m.papered.add(id(p))
             yaw = p['yaw'] + rnd.choice((90, 270))
             c, s = turned(yaw)
             r = 0.13 if p['n'] == 'street_lamp' else 0.18
@@ -1707,8 +1741,8 @@ def props_signs(m):
 def make():
     m = Map()
     m.film_spots, m.neons, m.small_boards, m.rhymes, m.rhyme_rows, m.left = [], [], [], [], [], []
-    m.boats, m.creeks, m.church_done, m.months, m.under = set(), set(), set(), [], []
-    m.inner = {}
+    m.boats, m.creeks, m.church_done, m.papered, m.months, m.under = set(), set(), set(), set(), [], []
+    m.inner, m.busy = {}, set()
     m.labels = m.art.names('label:')
     m.roads = Roads(m)
 

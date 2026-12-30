@@ -45,6 +45,11 @@ class Art:
                 self.page(page, 'signs/' + s['texture'].replace('<page>', str(it['page'])), fam not in ('boards', 'gate'))
                 u, v, w, h = it['uv']
                 self.all['%s:%s' % (fam, name)] = dict(page=page, rect=(u, v, u + w, v + h), m=tuple(s['metres']), brand=it.get('brand'), tubes=it.get('tubes'), reads=it.get('reads_when_failing'))
+        for name, it in read(ART, 'logos', 'logos.json')['logos'].items():
+            u, v, w, h = it['uv']
+            page = 'logos_enamel_%d' % it['page']
+            self.page(page, 'logos/T_%s_BC.png' % page, True)
+            self.all['logo:' + name] = dict(page=page, rect=(u, v, u + w, v + h), m=(0.6, 0.6), brand=name)
         for file in ('billboards/billboards.json', 'posters/posters.json', 'print/print.json', 'extras/extras.json'):
             for name, it in read(ART, *file.split('/')).items():
                 page = os.path.splitext(os.path.basename(it['sheet']))[0]

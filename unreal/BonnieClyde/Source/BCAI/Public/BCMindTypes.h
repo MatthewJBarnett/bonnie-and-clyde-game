@@ -173,6 +173,8 @@ namespace BCMind
 		int32 Day = 0;
 		bool bWing = false;
 		bool bBound = false;
+		/** A mission that is not over yet needs them free, honest and in town. */
+		bool bNeeded = false;
 		bool bResident = false;
 		/** 0 written, 1 arrived later with an invented name, 2 a stranger a player has dealt with, 3 has taken the place of a dead resident. */
 		int32 Made = 0;
@@ -204,6 +206,8 @@ namespace BCMind
 		TArray<FFeeling> Feel;
 		/** As the content has it, so that only what changed is saved. */
 		TArray<FFeeling> FeltFirst;
+		/** Traits, then skills, as this game began for them; for the same reason. */
+		double First[TraitCount + SkillCount] = {};
 		TArray<FBelief> Known;
 		TArray<FTry> Tries;
 		TArray<FName> Crew;
@@ -237,6 +241,11 @@ namespace BCMind
 		int32 Mouths = 0;
 		bool bWing = false;
 		bool bBound = false;
+		bool bNeeded = false;
+		/** Gone, and on the road home at this hour. 0: for good. */
+		double BackAt = 0.0;
+		/** Whose place they took, for stand-ins. */
+		FName Of;
 		bool bResident = false;
 		int32 Made = 0;
 		bool bBornCrook = false;

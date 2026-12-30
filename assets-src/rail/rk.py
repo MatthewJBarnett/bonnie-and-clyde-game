@@ -13,7 +13,7 @@ def lerp(a, b, t): return a + (b - a) * t
 
 # ------------------------------------------------------------------ materials
 DEFS = {}                                      # key -> (maker, kwargs, normal strength)
-SMALL = set('leather safe_black cream lino mahog mahog2 letter nickel brass rod rod2 bare railtop blackp rubber backhead cabgreen white redp yellowp'.split()); META = {}; KINDS = dict(boards='wood', timber='wood', shingle='wood', steel='metal', rusty='metal', bare='metal', corrugated='metal', concrete='stone', brick='stone', gravel='stone', cloth='cloth'); CHIP = dict(wood=(.36, .30, .23), metal=(.20, .135, .095), stone=(.5, .48, .45), cloth=(.5, .46, .38))
+SMALL = set('letter_black letter_red leather safe_black cream lino mahog mahog2 letter nickel brass rod rod2 bare railtop blackp rubber backhead cabgreen white redp yellowp'.split()); META = {}; KINDS = dict(boards='wood', timber='wood', shingle='wood', steel='metal', rusty='metal', bare='metal', corrugated='metal', concrete='stone', brick='stone', gravel='stone', cloth='cloth'); CHIP = dict(wood=(.36, .30, .23), metal=(.20, .135, .095), stone=(.5, .48, .45), cloth=(.5, .46, .38))
 DUSTL = (.33, .25, .165)
 def define(key, maker, strength=1., name=None, chip=None, grime=1., **kw): DEFS[key] = (maker, kw, strength, name or key, chip, grime)
 def _tex(key):
@@ -66,6 +66,8 @@ def graph(m, fs, tint, chip, grime, layer='Col'):
 define('glass', 'const', color=(.09, .11, .1), rough=.12, alpha=.42)
 define('window_lit', 'const', color=(.12, .13, .11), rough=.15, alpha=.5)
 define('letter', tex.steel, color=(.80, .76, .66), rust=.10, dust=.5, rough=.7, seed=77, S=1.3, n=1024)
+define('letter_black', tex.steel, color=(.11, .105, .10), rust=0, dust=.45, rough=.7, seed=78, S=1.3)
+define('letter_red', tex.steel, color=(.46, .12, .09), rust=0, dust=.4, rough=.7, seed=79, S=1.3)
 define('lamp', 'const', color=(.9, .85, .7), rough=.2, emit=(1, .82, .5, 1.5), name='light_head')
 define('lamp_red', 'const', color=(.5, .02, .01), rough=.2, emit=(1, .05, .02, .8), name='light_tail')
 define('lamp_green', 'const', color=(.02, .35, .12), rough=.2, emit=(.05, .9, .35, .6), name='light_green')
@@ -290,7 +292,7 @@ class Builder:
     def text(s, txt, o, u, v, h, weight=.17, key='letter', wide=1., keep=0, align='c', gap=.24, tint=None):
         """Painted block lettering from our own stroke alphabet, cut as thin mesh 4 mm off the surface."""
         if s.level > keep: return s
-        m = (s.m, s.t); s.mat(key, tint); u, v = V(u).normalized(), V(v).normalized(); n = u.cross(v); w = h * .62 * wide; tot = sum(ADV.get(c, 1.) for c in txt) * w + gap * h * (len(txt) - 1); x = -tot / 2 if align == 'c' else 0; o = V(o) + n * .004; W = weight * h
+        key = {'blackp': 'letter_black', 'redp': 'letter_red'}.get(key, key); m = (s.m, s.t); s.mat(key, tint); u, v = V(u).normalized(), V(v).normalized(); n = u.cross(v); w = h * .62 * wide; tot = sum(ADV.get(c, 1.) for c in txt) * w + gap * h * (len(txt) - 1); x = -tot / 2 if align == 'c' else 0; o = V(o) + n * .004; W = weight * h
         for c in txt:
             cw = ADV.get(c, 1.) * w
             for st in FONT.get(c, ()):

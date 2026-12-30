@@ -75,6 +75,9 @@ namespace BCMind
 		/** Somebody else stands where a dead resident stood: IBCRippleInterface has named them. From now on they want something too. */
 		void StandIn(FName Dead, FName NewId, const FString& Name, bool bFemale, int32 Age);
 
+		/** Missions need them as they are. When the last of those is over, their life is their own. */
+		void SetNeeded(FName Mind, bool bNeeded);
+
 		/** This place is theirs from now on, for this much. */
 		void Take(FName Mind, FName Place, int32 Cents);
 
@@ -96,6 +99,8 @@ namespace BCMind
 		const FAmbition& AmbitionOf(const FMind& Mind) const { return Content->Ambitions[Mind.Ambition]; }
 		const FMethod* DoingNow(const FMind& Mind) const { return Mind.Go == 1 && Mind.Plan.Num() ? &Content->Methods[Mind.Plan[0].Method] : nullptr; }
 		int32 Get(const FMind& Mind, FName Tally) const;
+		/** Why somebody went to jail or away, out of what has happened to them: poor, crew, greed, mistake, grief, love, fright, dream. */
+		FName Reason(const FMind& Mind, FString& OutWho) const;
 		bool Owns(const FMind& Mind, FName Thing) const;
 		double Feels(const FMind& Mind, FName Id) const;
 		double GetNow() const { return Now; }
@@ -179,7 +184,12 @@ namespace BCMind
 		void Part(FMind& A, FMind& B);
 		int32 Hijack(FMind& M, const FMethod& D, const FPlace& P);
 		FString Invent(uint32 A, uint32 B) const;
-		void Kill(FMind& M, const FPlace* P, FName By);
+		/** bHand: a player did it. Otherwise residents are hit and taken, never killed. */
+		void Kill(FMind& M, const FPlace* P, FName By, bool bHand = false);
+		/** Residents in jail or on a journey. */
+		int32 Away() const;
+		void CountStrays();
+		void ComeBack(FMind& M);
 		void Caught(FMind& M, const FPlace* P, const FMethod& D);
 		void Arrest(FMind& M, const FPlace* P, int32 Days);
 		/** What somebody leaves behind is not left lying: the route, the runners, the gang, the shop. */
@@ -229,6 +239,8 @@ namespace BCMind
 		int32 MadeUp = 0;
 		int32 Tills = 0;
 		int32 Election = 75;
+		/** Residents who break the law, counted once a day. */
+		int32 Strays = 0;
 		int32 WorkMethod = 0;
 		int32 OddMethod = 0;
 		// Only while somebody thinks

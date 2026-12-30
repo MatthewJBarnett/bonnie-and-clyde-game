@@ -45,8 +45,8 @@ def head(p, K, final=False):
     zc = A([p.co[f, 2].mean() for f in F]); xc = A([np.abs(p.co[f, 0]).max() for f in F]); hd = np.where((zc > p.B_['neck'][1][2] - .034) & (xc < .092 * k))[0]; p.head_faces = set(hd.tolist()); sel = [F[i] for i in hd]; ts = [TF[i] for i in hd]; uvs = None
     if final: import finish; ts, uvs = finish.even_uv(p, sel, ts)
     root, tip = K['hair']; m = fig.skin('skin_head', K['tone'], beard=K['beard'], sun=K.get('sun', .35), lips=K.get('lips'), hairc=tuple(A(root) * 1.5)); o = [fig.piece('head', p, sel, ts, m, 2, fig.MORPHS, dict(mA=A_, mB=B_), uvs, relief=lambda o, rest: relief(p, K, o, rest))]; o += fig.eyes(p, K['eyes']); o.append(fig.wetline(p))
-    surf = fig.Surface(p, sel); thick, high = K['brow']; o += fig.mouth(p); bm = fig.plain('hair_brow', tuple(A(root) * .55 + A(tip) * .60), .7); o.append(fig.lashes(p, fig.plain('hair_lash', (.012, .008, .006), .5), .92 * K.get('lash', 1)))
-    line = [(.0120, .0128, .0026), (.021, .0150, .0029), (.031, .0174, .0024), (.041, .0183, .0015), (.0530, .0150, .0005)]; o.append(fig.brows(p, surf, bm, dict(line=[(x * k, z * high * k, h * thick * k) for x, z, h in line], dens=int(640 * (.45 + .55 * thick)), long=.0085 * min(1, .6 + .4 * thick))))
+    surf = fig.Surface(p, sel); thick, high = K['brow']; o += fig.mouth(p); bm = fig.plain('hair_brow', tuple(A(root) * .45 + A(tip) * .80), .75); o.append(fig.lashes(p, fig.plain('hair_lash', (.012, .008, .006), .5), .92 * K.get('lash', 1)))
+    line = [(.0122, .0126, .0018), (.021, .0150, .0027), (.031, .0174, .0024), (.041, .0183, .0015), (.0530, .0150, .0005)]; o.append(fig.brows(p, surf, bm, dict(line=[(x * k, z * high * k, h * thick * k) for x, z, h in line], dens=int(640 * (.45 + .55 * thick)), long=.0085 * min(1, .6 + .4 * thick))))
     if K.get('moustache'): o.append(fig.moustache(p, surf, bm))
     cut = Cut(p, K['cut']); hs = surf
     if cut.long: ear = [i for i, f in enumerate(sel) if p.ear[f].max() == 0]; hs = fig.Surface(p, [sel[i] for i in ear])  # long hair passes over the ears
@@ -111,7 +111,7 @@ def big_head(K, by=.045):
     return edit
 
 def make(who, final=False):
-    K = looks.LOOK[who]; p = base.person(K['build'], {n: v * K.get('strong', 1.) for n, v in K['shape'].items()}, K['tall'], big_head(K)); p.who = who; p.B_ = p.bones; fig.landmarks(p); p.isl['mouth_id'] = next(r for r in set(p.isle.tolist()) if 350 < (p.isle == r).sum() < 450); parts = head(p, K, final); hat = None
+    K = looks.LOOK[who]; p = base.person(K['build'], {n: v * K.get('strong', 1.) for n, v in K['shape'].items()}, K['tall'], big_head(K)); p.who = who; p.B_ = p.bones; fig.landmarks(p); fig.close_lips(p); p.isl['mouth_id'] = next(r for r in set(p.isle.tolist()) if 350 < (p.isle == r).sum() < 450); parts = head(p, K, final); hat = None
     if not os.environ.get('BARE'): o, hat, arms = dressed(p); parts += [body(p, K, arms)] + o; have = {x.name.split('_')[-1] for x in o if len(x.data.polygons) > 50}; miss = set(WEARS[who].split()) - have; assert not miss, f'{who} would go out without {miss}'
     return p, parts, hat
 

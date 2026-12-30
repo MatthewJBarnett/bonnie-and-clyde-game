@@ -42,13 +42,24 @@ def landmarks(p):
     e = np.linalg.norm(base.target('ears/l-ear-wing-incr') + base.target('ears/r-ear-wing-incr'), axis=1); p.ear = (e > e.max() * .004) * 1.; q = p.co[(p.ear > .08) & (p.co[:, 0] > 0) & (p.co[:, 2] > 0)]; L['ear'] = (q.max(0) + q.min(0)) / 2; p.eartop = q[:, 2].max(); L['chin'] = c[(np.abs(c[:, 0]) < .004) & (c[:, 2] < L['mouth'][2] - .02)]; L['chin'] = L['chin'][L['chin'][:, 1].argmin()]
     p.L = L; return L
 
+def close_lips(p):
+    """brings the lower lip up to the upper one along the whole mouth: shapes for thin or crooked lips leave gaps, most of all at the corners"""
+    d = linear_delta(p, {X + 'mouth-open': 1})[:, 2]; M = p.L['mouth']; near = p.lipring <= 9; side = np.interp(np.abs(p.co[:, 0]), [0, p.L['mouthw'] * .7, p.L['mouthw'] * 1.05], [-.0025, -.0012, -.0003]); low = near & (d < side * p.k * 10); up = near & ~low & (np.abs(p.co[:, 0]) < p.L['mouthw'] * 1.15); c = p.co; w = p.L['mouthw']; xs = np.linspace(-w * 1.02, w * 1.02, 41); front = c[near & (p.lipring > 2), 1].min(); gap = np.zeros(41); zl = np.zeros(41)
+    for i, x in enumerate(xs):
+        n = (np.abs(c[:, 0] - x) < .0024) & (p.lipring >= 1) & (p.lipring <= 6); a, b = c[up & n, 2], c[low & n, 2]; gap[i], zl[i] = (a.min() - b.max(), b.max()) if len(a) and len(b) else (np.nan, np.nan)
+    ok = ~np.isnan(gap)
+    if ok.sum() < 8: return
+    gap, zl = (np.interp(xs, xs[ok], v[ok]) for v in (gap, zl)); shift = np.maximum(gap + .0006, 0); shift = np.convolve(np.pad(shift, 2, 'edge'), [.1, .2, .4, .2, .1], 'valid'); s, z0 = np.interp(c[:, 0], xs, shift), np.interp(c[:, 0], xs, zl); k = low * np.exp(-(np.maximum(z0 - c[:, 2], 0) / .0085) ** 2); p.co = c + np.stack([0 * s, 0 * s, s * k], 1); c = p.co
+    # the corners are small rings of points: pinch them shut on the line where the lips meet
+    seam = np.interp(c[:, 0], xs, np.convolve(np.pad(zl + shift, 3, 'edge'), np.ones(7) / 7, 'valid')); r = np.abs(c[:, 0]) / w; seam = seam - .0021 * (p.k * 10) * ss(.35, 1., r); tight = ss(-.05, .30, r) * np.clip((6.5 - p.lipring) / 3.5, 0, 1) * near; inside = np.zeros(len(c), bool); inside[p.isl['mouth'][1]] = True; tight = np.where(inside & (c[:, 1] < M[1] + .010) & (np.abs(c[:, 2] - seam) < .006), np.maximum(tight, ss(-.05, .30, r)), tight); p.co = c + np.stack([0 * r, 0 * r, (seam - c[:, 2]) * .97 * tight], 1); print('lips closed by up to', round(float(shift.max()) * 1000, 2), 'mm')
+
 def masks(p):
     L = p.L; c = p.co; ax = np.abs(c[:, 0]); g = lambda q, r: np.exp(-((ax - abs(q[0])) ** 2 + (c[:, 1] - q[1]) ** 2 + (c[:, 2] - q[2]) ** 2) / r ** 2); mz = L['mouth'][2]; ez = L['eye'][2]; front = ss(.0, -.04, c[:, 1])
     lip = np.clip(8 - p.lipring, 0, 1.) * (p.lipring < 90); inner = np.zeros(len(c)); inner[p.isl['mouth'][1]] = 1; inner[p.lipring <= 6] = 0; lip = np.maximum(lip, inner)
     cheek = np.array([L['eye'][0] * 1.45, L['eye'][1] + .008, (mz * .45 + ez * .55)]); red = .60 * g(L['nose'], .013) + .45 * g(cheek, .024) + .5 * p.ear + .35 * g(L['chin'], .016) + .25 * g(L['mouth'] + [0, 0, .018], .02)
     xe = L['ear'][0]; line = mz + .014 + np.clip(ax / xe, 0, 1.1) ** 2.2 * (L['ear'][2] - mz - .004); beard = ss(line + .007, line - .009, c[:, 2]) * ss(mz - .100, mz - .060, c[:, 2]) * ss(L['ear'][1] + .012, L['ear'][1] - .012, c[:, 1]) * (1 - lip)
     nb = L['nose'][2] - .010; beard = np.maximum(beard * (1 - .5 * g(L['mouth'] + [.034, .01, .004], .012)), ss(nb + .002, nb - .004, c[:, 2]) * ss(L['mouthw'] * 1.12, L['mouthw'] * .8, ax) * (c[:, 2] > mz) * (1 - lip) * front)
-    lid = np.maximum(g(L['eye'] + [0, -.012, -.010], .012) * .8, np.clip(1 - p.lidring / 6, 0, 1) * (p.lidring < 90)) ; oil = np.maximum(g(L['nose'] + [0, .01, .012], .022), .7 * np.exp(-((ax / .04) ** 2 + ((c[:, 2] - ez - .05) / .03) ** 2)) * front)
+    lid = np.maximum(g(L['eye'] + [0, -.012, -.010], .012) * .8, np.clip(1 - p.lidring / 6, 0, 1) * (p.lidring < 90)) ; oil = np.maximum(g(np.array([L['eye'][0] * 1.35, L['eye'][1] - .004, ez - .020]), .013) * .75, g(L['nose'] + [0, .01, .012], .022), .7 * np.exp(-((ax / .04) ** 2 + ((c[:, 2] - ez - .05) / .03) ** 2)) * front)
     A = np.stack([lip, red, beard, lid], 1); B = np.stack([scalp(p, c), oil, inner, p.ear], 1); return np.clip(A, 0, 1), np.clip(B, 0, 1)
 
 def scalp(p, c, off=0.):
@@ -94,13 +105,13 @@ def skin(name, tone=(.50, .285, .195), stubble=(.055, .048, .045), beard=.5, sun
     c = s.mix(s.mul(lid, .80), c, t(.70, .46, .45)) if face else s.mix(s.mul(lid, .9), c, t(1.22, 1.02, .98)); fk = s.mul(s.ramp(s.voro(210), .16, .08), s.ramp(s.noise(35, 2), .52, .66)); c = s.mix(s.mul(fk, sun), c, t(.60, .42, .32))
     mole = s.mul(s.ramp(s.voro(38), .055, .035), s.ramp(s.noise(17, 1), .60, .64)); c = s.mix(s.mul(mole, .75), c, t(.30, .18, .14))
     spot = s.mul(s.ramp(s.voro(75), .10, .05), s.ramp(s.noise(23, 1), .57, .61)); c = s.mix(s.mul(spot, .45), c, t(1.0, .52, .44))  # a few small blemishes
-    hs = s.voro(1500, rnd=1.); hair = s.mul(s.ramp(hs, .40, .10), s.ramp(s.noise(900, 2), .38, .62)); sb = s.mul(brd, beard); c = s.mix(s.mul(sb, .70), c, t(.60, .66, .74)); c = s.mix(s.mul(s.mul(sb, hair), .60), c, stubble)
+    hs = s.voro(1500, rnd=1.); hair = s.mul(s.ramp(hs, .46, .14), s.ramp(s.noise(900, 2), .30, .55)); sb = s.mul(brd, beard); c = s.mix(s.mul(sb, .70), c, t(.60, .66, .74)); c = s.mix(s.mul(s.mul(sb, hair), .85), c, stubble)
     c = s.mix(s.mul(sc, .93), c, tuple(np.array(hairc or stubble) * .8)); lipc = s.mix(s.ramp(s.noise(260, 3, .6, (1, .3, .3)), .3, .7), t(.76, .49, .46), t(.62, .37, .35)); c = s.mix(s.mul(s.ramp(s.add(lip, s.mul(s.add(s.noise(330, 3, .6), -.5), .9)), .10, 1.05), .62), c, lipc); c = s.mix(s.mul(s.ramp(s.add(lip, s.mul(s.add(s.noise(420, 3, .65), -.5), .8)), .20, 1.05), .80), c, s.mix(s.ramp(s.noise(300, 3), .3, .7), tuple(np.array(lips) * .72), tuple(lips))) if lips else c; c = s.mix(inner, c, (.22, .045, .04))
-    rough = s.add(s.ramp(s.noise(160, 3), .3, .7, .43, .62), s.mul(oil, -.12)); rough = s.add(rough, s.mul(lip, -.09)); rough = s.mix(inner, rough, .18); rough = rough if face else s.mix(lid, rough, .28)
+    rough = s.add(s.ramp(s.noise(160, 3), .3, .7, .40, .60), s.mul(oil, -.19)); rough = s.add(rough, s.mul(s.ramp(s.noise(620, 3, .7), .35, .65), -.07)); rough = s.add(rough, s.mul(lip, -.09)); rough = s.mix(inner, rough, .18); rough = rough if face else s.mix(lid, rough, .28)
     pore = s.ramp(s.voro(1150), .05, .42); fine = s.voro(1700, (1, 1.5, .8), 'DISTANCE_TO_EDGE'); fine = s.ramp(fine, 0, .10); mid = s.noise(700, 3, .6); crease = s.noise(520, 2, .5, (1.6, 1.6, .22)) if not face else s.noise(150, 3, .6, (.5, .5, 2.2))
     h = s.add(s.add(s.mul(pore, .42), s.mul(fine, .20)), s.add(s.mul(mid, .55), s.mul(crease, .45))); lips = s.add(s.mul(s.noise(300, 4, .65, (1.5, .35, .45)), .95), s.mul(s.noise(900, 2), .35)); h = s.mix(lip, h, lips); h = s.add(h, s.mul(s.mul(sb, hair), .35))
     c = s.mix(s.mul(s.ramp(pore, .75, .05), .45), c, t(.70, .52, .46)); c = s.mix(s.mul(s.ramp(fine, .5, 0), .10), c, t(.72, .58, .52)); bump = s.n('Bump', 0, Strength=1., Distance=.0009, Height=h)
-    return s.put(Base_Color=c, Roughness=rough, Normal=bump, Specular_IOR_Level=.42, Subsurface_Weight=1., Subsurface_Radius=(1., .42, .25), Subsurface_Scale=.0012 if face else .0011)
+    return s.put(Base_Color=c, Roughness=rough, Normal=bump, Specular_IOR_Level=.5, Subsurface_Weight=1., Subsurface_Radius=(1., .42, .25), Subsurface_Scale=.0012 if face else .0011)
 
 # ---------------------------------------------------------------- mesh building with weights and expressions
 def set_attr(me, name, data):
@@ -270,12 +281,12 @@ def brows(p, surf, mat, spec, seed=8):
     """spec: rows of (x beyond the nose, height over the eye, half thickness) along the brow, metres; dens = hairs each side"""
     rng = np.random.default_rng(seed); K = np.array(spec['line']); n = spec['dens']; roots, dirs, L = [], [], []
     for s in (1, -1):
-        t = np.sort(rng.beta(1.0, 1.75, n)); x = np.interp(t, np.linspace(0, 1, len(K)), K[:, 0]); mid = np.interp(t, np.linspace(0, 1, len(K)), K[:, 1]); half = np.interp(t, np.linspace(0, 1, len(K)), K[:, 2]); v = np.clip(rng.normal(0, .62, n) + .35 * np.sin(t * 23 + s) * rng.random(n), -1.25, 1.25); q = surf.ray(s * x, p.L['eye'][2] + mid + v * half); roots.append(q)
+        t = np.sort(rng.beta(1.3, 1.75, n)); x = np.interp(t, np.linspace(0, 1, len(K)), K[:, 0]); mid = np.interp(t, np.linspace(0, 1, len(K)), K[:, 1]); half = np.interp(t, np.linspace(0, 1, len(K)), K[:, 2]); v = np.clip(rng.normal(0, .62, n) + .35 * np.sin(t * 23 + s) * rng.random(n), -1.25, 1.25); q = surf.ray(s * x, p.L['eye'][2] + mid + v * half); roots.append(q)
         inn = ss(.30, .0, t); ang = np.radians(18 + 62 * inn - v * 26 * (1 - inn) - 34 * ss(.6, 1, t)) + rng.normal(0, .13, n); dirs.append(np.stack([s * np.cos(ang), .25 * t, np.sin(ang)], 1)); L.append(spec['long'] * (.62 + .38 * np.sin(np.pi * np.clip(t + .12, 0, 1))) * rng.uniform(.45, 1.25, n))
     R, D, L = np.concatenate(roots), np.concatenate(dirs), np.concatenate(L); T, B = surf.bary(R); tt = np.linspace(0, 1, 5); wide = rng.uniform(.6, 1.35, (len(R), 1))
     def mk(co):
         r = surf.at(co, T, B); v = co[surf.tri[T]]; N = nrm(np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0])); d = nrm(D - N * (D * N).sum(1, keepdims=True)); P = r[:, None] + d[:, None] * (tt * 1.)[None, :, None] * L[:, None, None] + N[:, None] * ((.0002 + .00075 * np.sin(np.pi * tt * .9))[None, :, None]); P[..., 2] -= (tt ** 2)[None] * L[:, None] * .10
-        return ribbons(P, N, np.array([.8, 1, .8, .5, .12])[None] * .000092 * wide)
+        return ribbons(P, N, np.array([.8, 1, .8, .5, .12])[None] * .000082 * wide)
     return strand_object('hair_brows', mk(p.co), mat, {'head': np.ones(len(R) * 10)}, {n: mk(p.co + linear_delta(p, m)) for n, m in MORPHS.items()})
 
 def hair_material(name, root=(.020, .012, .008), tip=(.060, .034, .020), rough=.46):

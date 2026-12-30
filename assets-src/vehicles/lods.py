@@ -42,6 +42,13 @@ def split(car):
         if (~k).any(): out.append(q.keep(~k))
     if inn: b.prims = D.join(out); car.parts['interior'] = Part('interior', b.at, D.join(inn))
     return car
+def pmap(fn, items, jobs=None):
+    """Runs fn over items on several cores (BC_THREADS, else 4), in order. Large results come back through the pipe, which is still far quicker."""
+    import multiprocessing as mp; global _FN; _FN = fn; items = list(items); n = min(len(items), jobs or int(os.environ.get('BC_THREADS') or 4) or os.cpu_count())
+    if n < 2: return [fn(x) for x in items]
+    with mp.get_context('fork').Pool(n) as p: return p.map(_call, items, chunksize=1)
+_FN = None
+def _call(x): return _FN(x)
 def lighten(car, limit, frac=None):
     """Brings the whole car below the limit; wheels, which repeat, give most."""
     solid = [(p, i) for p in car.parts.values() if not p.name.startswith('UCX') for i, q in enumerate(p.prims) if q.mat != 'UCX']; tot = sum(len(p.prims[i].T) for p, i in solid)
@@ -49,28 +56,53 @@ def lighten(car, limit, frac=None):
     wheel = lambda p: p.name.startswith(('wheel', 'spare')); cap = limit * .083; goal = {}
     for p, i in solid:
         n = len(p.prims[i].T); share = n / max(1, p.tris); goal[(p.name, i)] = min(n, cap * share) if wheel(p) else n
-    fixed = sum(v for (n, i), v in goal.items() if n.startswith(('wheel', 'spare'))); small = {k for k, v in goal.items() if v < 1500 and not k[0].startswith(('wheel', 'spare'))}; fixed += sum(goal[k] for k in small); rest = sum(v for k, v in goal.items() if k not in small and not k[0].startswith(('wheel', 'spare'))); f = max(.05, (limit - fixed) / rest); done = {}
-    for p, i in solid:
-        q = p.prims[i]; k = (p.name, i); t = int(goal[k] * (1 if wheel(p) or k in small else f))
-        if t < len(q.T) * .97: p.prims[i] = S.simplify(q, t, limit=.02)
+    fixed = sum(v for (n, i), v in goal.items() if n.startswith(('wheel', 'spare'))); small = {k for k, v in goal.items() if v < 1500 and not k[0].startswith(('wheel', 'spare'))}; fixed += sum(goal[k] for k in small); rest = sum(v for k, v in goal.items() if k not in small and not k[0].startswith(('wheel', 'spare'))); f = max(.05, (limit - fixed) / rest)
+    todo = [(p, i, int(goal[(p.name, i)] * (1 if wheel(p) or (p.name, i) in small else f))) for p, i in solid]; todo = sorted([x for x in todo if x[2] < len(x[0].prims[x[1]].T) * .97], key=lambda x: -len(x[0].prims[x[1]].T))
+    for (p, i, t), q in zip(todo, pmap(lambda x: S.simplify(x[0].prims[x[1]], x[2], limit=.02), todo)): p.prims[i] = q
     return car
-def far(car, target, small, first):
-    """Body and wheels from outside. The panes are dark and solid, and nothing is behind them."""
+def lathe(prof, seg, c, uv, mat, axis=0, s=1.):
+    """A turned shape: prof = [(radius, along the axis)], round x (axis 0) or y (axis 1)."""
+    a = np.arange(seg) / seg * 2 * math.pi; r, h = A(prof, float).T; n = len(r); e = lambda k: np.outer(k, np.ones(seg)); C, Sn = np.outer(r, np.cos(a)), np.outer(r, np.sin(a)); t = np.gradient(np.stack([r, h], 1), axis=0); nr, nh = t[:, 1], -t[:, 0]; L = np.hypot(nr, nh) + 1e-9; nr, nh = nr / L, nh / L; P = np.stack([e(h) * s, C, Sn] if axis == 0 else [C, e(h) * s, Sn], -1).reshape(-1, 3) + c; N = np.stack([e(nh) * s, np.outer(nr, np.cos(a)), np.outer(nr, np.sin(a))] if axis == 0 else [np.outer(nr, np.cos(a)), e(nh) * s, np.outer(nr, np.sin(a))], -1).reshape(-1, 3)
+    i, j = np.mgrid[0:n - 1, 0:seg]; q = (i * seg + j).ravel(); w = (i * seg + (j + 1) % seg).ravel(); T = np.concatenate([np.stack([q, w, w + seg], 1), np.stack([q, w + seg, q + seg], 1)]); T = T[np.linalg.norm(np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]), axis=1) > 1e-9]; f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); bad = (f * N[T].mean(1)).sum(1) < 0; T[bad] = T[bad][:, ::-1]; return Prim(mat, P, unit(N), np.tile(uv, (len(P), 1)), T)
+def tone(q, mask=None):
+    """The place in the picture of the largest triangle that looks outwards: one colour for a whole piece."""
+    T = q.T if mask is None else q.T[mask]; a, b, c = (q.P[T[:, i]] for i in range(3)); k = np.argmax(np.linalg.norm(np.cross(b - a, c - a), axis=1)); return q.U[T[k]].mean(0)
+def plain_wheel(p, seg):
+    """Tyre, rim, hub and spokes turned anew with one colour each."""
     import damage as D
-    hide = ('interior', 'engine', 'steering_wheel', 'UCX'); wh = [p.copy() for n, p in car.parts.items() if n.startswith('wheel')]; rest = [q.copy() for n, p in car.parts.items() if not n.startswith(hide + ('wheel',)) for q in p.prims if q.mat != 'cabin' and not (q.mat == 'glass' and n.startswith('lamp'))]
-    if first:
-        vis = S.seen(rest + [q for p in wh for q in p.prims], cell=.008); k = len(rest); rest = [q.keep(v) for q, v in zip(rest, vis) if v.any()]
-        for p in wh:
-            for i in range(len(p.prims)): p.prims[i] = p.prims[i].keep(vis[k]); k += 1
+    L, rad, R, Ri, ty, sp = D.wheel_pieces(p); c = p.at; s = 1 if c[0] >= 0 else -1; big = lambda ix: max(ix, key=lambda i: L[i][1].sum()); allx = np.vstack([q.P for q in p.prims])[:, 0]; t = big(ty) if ty else int(np.argmax(rad[:, 1])); q = L[t]; w = np.ptp(q[0].P[np.unique(q[0].T[q[1]])][:, 0]) / 2 if ty else np.ptp(allx) / 2; xc = rad[t][3]; u = tone(q[0], q[1]); rest = [i for i in range(len(L)) if i not in ty and i not in sp]; rim = big([i for i in rest if rad[i][1] > Ri * .8] or [t]); ur = tone(L[rim][0], L[rim][1]); mt = q[0].mat; mr = L[rim][0].mat; at = A([xc, c[1], c[2]]); k = s
+    out = [lathe([(Ri, -w * .75), (Ri + (R - Ri) * .5, -w), (R * .985, -w * .7), (R, 0), (R * .985, w * .7), (Ri + (R - Ri) * .5, w), (Ri, w * .75), (Ri * .9, w * .3), (Ri * .9, -w * .3), (Ri, -w * .75)], seg, at, u, mt, 0, k)]
+    out.append(lathe([(Ri * 1.01, w * .76), (Ri * .86, w * .5), (Ri * .86, w * .1)], seg, at, ur, mr, 0, k)); xh = (allx.max() if s > 0 else -allx.min()) - s * xc; out.append(lathe([(Ri * .30, w * .1), (Ri * .27, xh * .7), (Ri * .18, xh), (0, xh)], max(8, seg // 2), at, ur, mr, 0, k)); out.append(lathe([(Ri * .62, -w * .5), (Ri * .60, -w * .1), (0, -w * .1)], max(8, seg // 2), at, u, mt, 0, k))
+    n = max(10, seg // 2) if sp else 0; a = np.arange(n) / max(n, 1) * 2 * math.pi; h = Ri * (.018 if len(sp) > 14 or not sp else .055)
+    if n: # flat blades, seen from both sides
+        d, e = np.stack([0 * a, np.cos(a), np.sin(a)], 1), np.stack([0 * a, -np.sin(a), np.cos(a)], 1); o = A([s * w * .25, 0, 0]) + at; P = np.concatenate([o + d * Ri * .2 - e * h, o + d * Ri * .2 + e * h, o + d * Ri * .9 + e * h, o + d * Ri * .9 - e * h]); i = np.arange(n); T = np.concatenate([np.stack([i, i + n, i + 2 * n], 1), np.stack([i, i + 2 * n, i + 3 * n], 1)]); T = np.concatenate([T, T[:, ::-1]]); out.append(Prim(mr, P, np.tile([s, 0, 0.], (len(P), 1)), np.tile(ur, (len(P), 1)), T))
+    return Part(p.name, c, D.join(out))
+def plain_lamp(p, seg):
+    """A bucket and a lens."""
+    import damage as D
+    P = np.vstack([q.P for q in p.prims]); lens = [q for q in p.prims if q.mat.startswith('light')]
+    if not lens: return []
+    l = np.vstack([q.P for q in lens]); c = (l.min(0) + l.max(0)) / 2; r = max(np.ptp(l[:, 0]), np.ptp(l[:, 2])) / 2; s = -1 if np.abs(P[:, 1].min() - c[1]) < np.abs(P[:, 1].max() - c[1]) else 1; deep = np.ptp(P[:, 1]); q = max((q for q in p.prims if q not in lens), key=lambda q: len(q.T), default=lens[0]); u = tone(q); f = lambda y: y
+    return [lathe([(r, 0), (r * 1.08, -deep * .06), (r * 1.02, -deep * .30), (r * .75, -deep * .7), (0, -deep * .98)], seg, c, u, q.mat, 1, s), lathe([(r, 0), (r * .6, deep * .05), (0, deep * .07)], seg, c, lens[0].U.mean(0), lens[0].mat, 1, s)]
+def far(car, base, target, small, level):
+    """Body and wheels from outside. The panes are dark and solid, and nothing is behind them. Returns the parts and the body without lamps, from which the next level is made."""
+    import damage as D
+    hide = ('interior', 'engine', 'steering_wheel', 'UCX', 'wheel', 'lamp_', 'tail_'); wh = [p.copy() for n, p in car.parts.items() if n.startswith('wheel') and p.prims]; lamps = [p for n, p in car.parts.items() if n.startswith(('lamp_', 'tail_'))]; last = level == 2; out = []
+    if base is None: base = [q.copy() for n, p in car.parts.items() if not n.startswith(hide) for q in p.prims if q.mat not in ('cabin', 'UCX')]; base = [q.keep(v) for q, v in zip(base, S.seen(base, cell=.009)) if v.any()]
+    rest = [q.copy() for q in base]
     for q in rest:
         if q.mat == 'glass': q.mat = 'pane_dark'
-        if q.mat.startswith('light') and target < 10000 and 'tail' not in q.mat: q.mat = 'light_head'
-        q.V = q.V if target > 10000 else None
-    rest = [S.drop_small(q, small) for q in rest]; last = target < 10000; rest = D.join([q for q in rest if len(q.T)]); each = target * .08 if target > 10000 else target * .085; out = []
-    for p in wh:
-        p.prims = [S.drop_small(q, small * .5) for q in p.prims]; n = sum(len(q.T) for q in p.prims); p.prims = [S.simplify(q, max(24, int(each * len(q.T) / n)), limit=.06, shade=.05, seam=.35, loose=last) for q in p.prims if len(q.T)]; out.append(p)
-    left = target - sum(p.tris for p in out); ar = A([_area(q) ** .6 * len(q.T) ** .4 for q in rest]); g = left * ar / ar.sum(); g = np.minimum(g, [len(q.T) for q in rest]); room = left - g.sum(); g += room * (A([len(q.T) for q in rest]) > g * 1.01) * ar / max(1e-9, (ar * (A([len(q.T) for q in rest]) > g * 1.01)).sum()); out.insert(0, Part('body', (0, 0, 0), [S.simplify(q, max(12, int(t)), limit=.12, shade=.05, seam=.3 if last else .6, loose=last) for q, t in zip(rest, g)]))
-    return out
+        if level: q.V = None
+    if level == 0:
+        out = [Part(p.name, p.at, [S.simplify(q, max(24, int(target * .08 * len(q.T) / p.tris)), limit=.06, shade=.05, seam=.35) for q in p.prims]) for p in wh]; ls = [q.copy() for p in lamps for q in p.prims if q.mat != 'glass']; ls = [S.simplify(q, max(24, int(len(q.T) * .22)), limit=.02) for q in ls]
+    else: out = [plain_wheel(p, (0, 28, 16)[level]) for p in wh]; ls = [q for p in lamps for q in plain_lamp(p, ((0, 16, 9) if p.name.startswith('lamp') else (0, 8, 6))[level])]
+    rest = [S.drop_small(q, small, (0, .030, .065)[level]) for q in rest]; rest = D.join([q for q in rest if len(q.T)]); left = max(target * .4, target - sum(p.tris for p in out) - sum(len(q.T) for q in ls)); n = A([len(q.T) for q in rest], float); ar = A([_area(q) ** .7 for q in rest]) * n ** .3; g = np.minimum(left * ar / ar.sum(), n)
+    for _ in range(4): free = g < n * .999; room = left - g.sum(); g = np.minimum(n, g + (room * ar * free / max(1e-9, (ar * free).sum()) if free.any() and room > 0 else 0))
+    rest = [S.simplify(q, max(12, int(t)), limit=.25 if last else .12, shade=.03 if last else .05, seam=.5 if last else .6, loose=last) for q, t in zip(rest, g)]
+    if level: [setattr(q, 'V', None) for p in out for q in p.prims]; [setattr(q, 'V', None) for q in ls]
+    for q in rest + ls:
+        if q.V is None and level == 0: q.V = np.zeros((len(q.P), 2))
+    out.insert(0, Part('body', (0, 0, 0), D.join(rest + ls))); return out, rest
 def _area(q): a, b, c = (q.P[q.T[:, i]] for i in range(3)); return .5 * np.linalg.norm(np.cross(b - a, c - a), axis=1).sum()
 
 # ================================================================ dirt of a place
@@ -125,7 +157,8 @@ def dirt(car, name):
         a, b, c = (q.P[q.T[:, i]] for i in range(3)); L = np.maximum(np.linalg.norm(b - a, axis=1), np.linalg.norm(c - a, axis=1)); k = np.clip(np.ceil(np.maximum(L, np.linalg.norm(c - b, axis=1)) / .0035).astype(int), 1, 120); nn = q.N[q.T].mean(1)
         for s in np.unique(k): i = np.nonzero(k == s)[0]; gx, gy = np.meshgrid(np.arange(s), np.arange(s)); f = gx + gy < s; u, v = (gx[f] + 1 / 3) / s, (gy[f] + 1 / 3) / s; xs.append((a[i][:, None] + (b - a)[i][:, None] * u[None, :, None] + (c - a)[i][:, None] * v[None, :, None]).reshape(-1, 3).astype('f4')); ns.append(np.repeat(nn[i], len(u), 0).astype('f4'))
     Xs, Ns = np.concatenate(xs), np.concatenate(ns); im = np.zeros((SIZE, SIZE, 4)); wheels = [p.at for p in parts if p.name.startswith('wheel')]; seed = sum(map(ord, name)) % 997
-    for i, (ax, sg, sc, x, y, w, h) in enumerate(V.v): P, n, m = V.points(i, Xs, Ns); im[y:y + h, x:x + w] = places(car, P, n, i, wheels, seed)
+    def paint(i): P, n, m = V.points(i, Xs, Ns); return places(car, P, n, i, wheels, seed).astype('f4')
+    for (ax, sg, sc, x, y, w, h), r in zip(V.v, pmap(paint, range(5), 3)): im[y:y + h, x:x + w] = r
     Image.fromarray((im * 255 + .5).astype('u1'), 'RGBA').save(os.path.join(VEH, name + '_dirt.png'), optimize=False); del Xs, Ns
     for q in prims:
         n = q.N[q.T].mean(1); a = np.abs(n); a[:, 0] *= 1.25; k = np.argmax(a, 1); view = np.where(k == 0, np.where(n[:, 0] >= 0, 0, 1), np.where(k == 1, np.where(n[:, 1] < 0, 2, 3), 4)); down = (k == 2) & (n[:, 2] < 0); view = np.where(down, np.where(q.centres()[:, 0] >= 0, 0, 1), view); key = (q.T * 5 + view[:, None]).ravel(); uk, inv = np.unique(key, return_inverse=True); i, w = uk // 5, uk % 5; q.P, q.N, q.U = q.P[i], q.N[i], q.U[i]; q.T = inv.reshape(-1, 3); uv = np.zeros((len(i), 2))
@@ -141,8 +174,8 @@ def one_car(name):
     t = time.time(); f = os.path.join(VEH, name); car = G.read(f + '.glb'); before = car.tris(); src = source_row(name); rows = []; car = split(car); lighten(car, HERO.get(name, LIMIT)); print(f'  {name}: {before:,} -> {car.tris():,} tris, {time.time() - t:.0f}s', flush=True)
     full = os.path.exists(f + '.glb'); dirt(car, name); print(f'  dirt painted, {time.time() - t:.0f}s', flush=True)
     G.write(f + '_lite.glb', car.parts.values(), car, car.empties); keep = {k: v for k, v in src.items() if k not in ('name', 'file', 'tris', 'build', 'notes', 'nodes', 'mb')}; info = dict(keep, dirt=f'vehicles/{name}_dirt.png', build=f'tools/blender.sh assets-src/vehicles/lods.py {name}'); rows.append(dict(info, name=name + '_lite', file=f'vehicles/{name}_lite.glb', tris=int(car.tris()), nodes=sorted(car.parts), notes='The car of the game. Leave out `interior` and `engine` beyond 40 m.')); dark = {'pane_dark': dict(color=(.012, .015, .016), rough=.07)}
-    near = car
-    for i, (n, small, px) in enumerate(FAR): parts = far(near, n, small, i == 0); near = car.sub(parts); G.write(f'{f}_far{i + 1}.glb', parts, car, mats=dark, shrink=px); rows.append(dict(info, name=f'{name}_far{i + 1}', file=f'vehicles/{name}_far{i + 1}.glb', tris=int(sum(p.tris for p in parts)), nodes=[p.name for p in parts], notes=f'Level {i + 1} for the distance.')); print(f'  far{i + 1}: {sum(p.tris for p in parts):,}, {time.time() - t:.0f}s', flush=True)
+    base = None
+    for i, (n, small, px) in enumerate(FAR): parts, base = far(car, base, n, small, i); G.write(f'{f}_far{i + 1}.glb', parts, car, mats=dark, shrink=px); rows.append(dict(info, name=f'{name}_far{i + 1}', file=f'vehicles/{name}_far{i + 1}.glb', tris=int(sum(p.tris for p in parts)), nodes=[p.name for p in parts], notes=f'Level {i + 1} for the distance.')); print(f'  far{i + 1}: {sum(p.tris for p in parts):,}, {time.time() - t:.0f}s', flush=True)
     D.catalog(rows, 'catalog_lods.json')
 if __name__ == '__main__':
     for n in (cars() if sys.argv[1] == 'all' else sys.argv[1].split(',')):

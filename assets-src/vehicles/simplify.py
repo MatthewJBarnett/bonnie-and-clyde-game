@@ -41,7 +41,7 @@ def simplify(q, target, limit=1., shade=.15, weight=None, rounds=80, seam=1., lo
         usedw = np.unique(T.ravel()); wedges = np.bincount(inv[usedw], minlength=n); good &= cnt == wedges[a]
         dn = np.maximum.reduceat(1 - (N[wa] * N[wb]).sum(1)[o], ix); a, b, dn = a[good], b[good], dn[good]
         if not len(a): break
-        el = np.linalg.norm(pos[a] - pos[b], axis=1); c = np.maximum(_err(Q[a] + Q[b], pos[b]), 0) / np.maximum(mass[a] + mass[b], 1e-14); c = np.sqrt(c) + shade * dn * el * .5 + el * 1e-4
+        el = np.linalg.norm(pos[a] - pos[b], axis=1); c = np.maximum(_err(Q[a] + Q[b], pos[b]), 0) / np.maximum(mass[a] + mass[b], 1e-14); c = np.sqrt(c); c = (c * np.sqrt((mass[a] + mass[b]) / 2e-3) if loose else c) + shade * dn * el * .5 + el * 1e-4
         o = np.lexsort((c, a)); a, b, c = a[o], b[o], c[o]; f = np.r_[True, a[1:] != a[:-1]]; rankin = np.arange(len(a)) - np.maximum.accumulate(np.where(f, np.arange(len(a)), 0)); done = np.zeros(n, bool); A_, B_, C_ = [], [], []
         ek = np.unique(np.concatenate([key, rev])); tv = t
         # triangles around each point
@@ -69,12 +69,12 @@ def simplify(q, target, limit=1., shade=.15, weight=None, rounds=80, seam=1., lo
     if loose: uv = np.repeat(U[q.T[ids]].mean(1), 3, 0); i = T.ravel(); return Prim(q.mat, P[i], N[i], uv, np.arange(len(i)).reshape(-1, 3))
     return Prim(q.mat, q.P, q.N, q.U, T, q.V, q.C).keep(np.ones(len(T), bool))
 
-def drop_small(q, size, bright=()):
-    """Without the separate pieces smaller than `size` metres."""
+def drop_small(q, size, thin=0.):
+    """Without the separate pieces smaller than `size` metres, and without rods and bars thinner than `thin`."""
     if not len(q.T): return q
     c = components(q.P, q.T); n = c.max() + 1; lo, hi = np.full((n, 3), 1e9), np.full((n, 3), -1e9)
     for i in range(3): np.minimum.at(lo, c, q.P[q.T[:, i]]); np.maximum.at(hi, c, q.P[q.T[:, i]])
-    return q.keep((np.linalg.norm(hi - lo, axis=1) >= size)[c])
+    d = np.sort(hi - lo, 1); return q.keep(((np.linalg.norm(hi - lo, axis=1) >= size) & ((d[:, 1] >= thin) | (d[:, 2] > 1.2)))[c])
 
 def seen(prims, dirs=None, cell=.006, eps=.02):
     """Which triangles can be seen from outside: a depth picture from many sides, filled with points of all triangles. Returns one mask per Prim."""

@@ -261,15 +261,15 @@ def boil(car):
         L = []
         for q in car.parts[n].prims:
             if q.mat in ('glass', 'cabin'): continue
-            nn = q.N[q.T].mean(1); c = q.centres(); k = (c[:, 1] < front + (.05 if n == 'body' else .55)) & (c[:, 1] > front - .16) & (c[:, 2] > .52) & ((nn[:, 1] < -.05) | (nn[:, 2] > .15) | (np.abs(nn[:, 0]) > .5)) & (np.abs(c[:, 0]) < .5)
+            nn = q.N[q.T].mean(1); c = q.centres(); k = (c[:, 1] < front + (.05 if n == 'body' else .16)) & (c[:, 1] > front - .16) & (c[:, 2] > .52) & ((nn[:, 1] < -.05) | (nn[:, 2] > .15) | (np.abs(nn[:, 0]) > .5)) & (np.abs(c[:, 0]) < .5)
             if n == 'body': k &= G.components(q.P, q.T) >= 0
             if not k.any(): continue
             r = q.keep(k); r.mat = 'decal_boil'; away = np.sqrt(np.maximum(0, 1 - 0)) ; r.P = r.P + r.N * .0012; side = np.abs(r.P[:, 1] - front); u = r.P[:, 0] + np.sign(r.P[:, 0]) * np.maximum(r.P[:, 1] - front, 0) * .75; r.U = np.stack([u / 1.0 + .5, (top + .02 - r.P[:, 2]) / .8], 1); r.V = None; r.C = None; L.append(r)
         if L: out.append(Part(own, car.parts[n].at, join(L)))
     return out
 def boil_texture():
-    N = 1024; y, x = np.mgrid[0:N, 0:N] / N; u, z = (x - .5), y * .8; n = BL.fbm(x * 8, y * 8, 5); f = BL.fbm(x * 70, y * 70, 6); run = BL.fbm(x * 46, y * 1.6, 7, 5); run2 = BL.fbm(x * 120, y * 3, 9, 3); w = .10 + .32 * ss(z, 0, .35); fall = ss(np.abs(u) + (n - .5) * .22, w, w * .35); reach = ss(z + (BL.fbm(x * 22, 0 * y, 8, 3) - .5) * .75, .74, .30)
-    a = fall * reach * ss(run * .7 + run2 * .3, .40, .60) + .7 * np.exp(-((u / .10) ** 2 + (z / .07) ** 2)) * ss(n, .3, .5); edge = np.exp(-((a - .30) / .16) ** 2); alpha = (a + (f - .5) * .55 > .33); rust, chalk = A([.21, .085, .032]), A([.46, .40, .32]); m = np.clip(edge * .75 + (f - .4) * 1.1 + ss(run2, .5, .7) * .4, 0, 1)[..., None]; col = rust * (1 - m) * (.55 + .9 * f[..., None]) + chalk * m * (.6 + .6 * f[..., None])
+    N = 1024; y, x = np.mgrid[0:N, 0:N] / N; u, z = (x - .5), y * .8; n = BL.fbm(x * 8, y * 8, 5); f = BL.fbm(x * 70, y * 70, 6); run = BL.fbm(x * 85 + 2 * n, y * 2.2, 7, 5); run2 = BL.fbm(x * 210 + n, y * 5, 9, 3); w = .10 + .32 * ss(z, 0, .35); fall = ss(np.abs(u) + (n - .5) * .22, w, w * .35); reach = ss(z + (BL.fbm(x * 22, 0 * y, 8, 3) - .5) * .75, .74, .30)
+    a = fall * reach * ss(run * .6 + run2 * .4, .43, .66) + .7 * np.exp(-((u / .10) ** 2 + (z / .07) ** 2)) * ss(n, .3, .5); edge = np.exp(-((a - .30) / .16) ** 2); dots = BL.fbm(x * 95, y * 76, 12, 2) > .73; alpha = (a + (f - .5) * .95 > .36) | (dots & (fall > .3) & (z < .6)); rust, chalk = A([.21, .085, .032]), A([.46, .40, .32]); m = np.clip(edge * .75 + (f - .4) * 1.1 + ss(run2, .5, .7) * .4, 0, 1)[..., None]; col = rust * (1 - m) * (.55 + .9 * f[..., None]) + chalk * m * (.6 + .6 * f[..., None])
     bc = np.concatenate([np.where(col <= .0031308, col * 12.92, 1.055 * np.maximum(col, 1e-9) ** (1 / 2.4) - .055), alpha[..., None]], -1); p = os.path.join(TMP, 'T_boil_BC.png'); Image.fromarray((np.clip(bc, 0, 1) * 255).astype('u1')).save(p); return p
 
 # ================================================================ burnt out
@@ -346,9 +346,11 @@ def burnt(car, full):
 def make(car):
     """All exchange parts of a car as a list."""
     BL.CELLS or BL.build(); P = car.parts; out = []; hub = {k[6:]: v.at for k, v in P.items() if k.startswith('wheel_')}
-    def go(fn, *a):
-        try: out.extend(fn(*a))
-        except Exception: import traceback; print('  FAILED', fn.__name__, getattr(a[0], 'name', ''), traceback.format_exc()[-400:], flush=True)
+    jobs = []
+    def go(fn, *a): jobs.append((fn, a))
+    def run(j):
+        try: return j[0](*j[1])
+        except Exception: import traceback; print('  FAILED', j[0].__name__, getattr(j[1][0], 'name', ''), traceback.format_exc()[-400:], flush=True); return []
     for k, p in list(P.items()):
         if not p.prims or k.startswith('UCX'): continue
         s = 1 if p.at[0] >= 0 else -1; side = k.rsplit('_', 1)[-1]
@@ -359,11 +361,11 @@ def make(car):
         elif k.startswith('board'): go(board, p, s)
         elif k.startswith('lamp_'): go(lamp, p, s)
         elif k.startswith('tail_'): go(tail, p)
-        elif k.startswith('glass'): go(pane, p, 131 + len(out))
+        elif k.startswith('glass'): go(pane, p, 131 + sum(map(ord, k)) % 50)
         elif k.startswith('wheel_'): go(wheel, p)
     h = [P[k] for k in ('hood', 'hood_l', 'hood_r') if k in P and P[k].prims]
     if h: go(hood, h, 'hood')
-    go(body, car); go(boil, car); return [p for p in out if p.prims]
+    go(body, car); go(boil, car); import lods; jobs.sort(key=lambda j: j[0] is not body); return [p for l in lods.pmap(run, jobs) for p in l if p.prims]
 def materials(): f = burnt_textures(); return dict(BL.mats(), **f, decal_boil=dict(bc=boil_texture(), rough=.88, alpha='MASK'))
 def row(car, f, parts, notes, src):
     r = {k: v for k, v in (src or {}).items() if k in ('paint_color', 'default_paint', 'mask')}; r.update(name=os.path.splitext(os.path.basename(f))[0], file='vehicles/' + os.path.basename(f), tris=int(sum(p.tris for p in parts)), nodes=sorted(p.name for p in parts), tags=['damage'], build=f'tools/blender.sh assets-src/vehicles/damage.py {car}', notes=notes); return r

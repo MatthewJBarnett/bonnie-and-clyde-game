@@ -116,6 +116,12 @@ struct FBCVehicleSpec
 	bool bOpenTop = false;
 	bool bHandCrank = false;
 
+	/** Hub of the steering wheel, vehicle space. Zero: not measured, somewhere in front of the driver. */
+	FVector SteerHub = FVector::ZeroVector;
+	/** How far the column leans to the driver, degrees from upright, and the radius of the rim. */
+	float SteerTilt = 45.f;
+	float SteerRim = 21.f;
+
 	/** FL FR RL RR; the motorcycle has two: front, rear. */
 	TArray<FVector> Wheels;
 	float RadiusF = 37.f;

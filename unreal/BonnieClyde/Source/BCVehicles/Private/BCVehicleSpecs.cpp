@@ -175,7 +175,7 @@ namespace
 		S.Seats.Add(MakeSeat(-36.f, R.Half + 4.f, 128.f, ER::RunningBoard, EP::Body));
 	}
 
-#include "BCVehicles1920sFit.inl"
+#include "BCVehicleFit.inl"
 
 	FBCVehicleSpec Build(const FRow& R)
 	{
@@ -254,10 +254,16 @@ namespace
 			S.RideFrequency = S.Class == TEXT("luxury") ? 1.25f : 1.5f;
 			S.CentreOfMass = 58.f;
 		}
-		if (const FFit1920s* Fit = FindFit1920s(S.Id))
+		if (const FVehicleFit* Fit = FindFit(S.Id))
 		{
-			S.RadiusF = S.RadiusR = Fit->Wheel;
-			S.bOpenTop = Fit->bOpen;
+			if (Fit->Wheel > 0.f)
+			{
+				S.RadiusF = S.RadiusR = Fit->Wheel;
+			}
+			if (Fit->Open >= 0)
+			{
+				S.bOpenTop = Fit->Open != 0;
+			}
 		}
 		// Top speed is reached a little before the engine runs out of breath in top gear.
 		S.FinalRatio = S.MaxRpm * 0.93f * UE_TWO_PI / 60.f * S.RadiusR / S.TopSpeed;
@@ -291,7 +297,7 @@ namespace
 		}
 		S.Fender = R.Fender == -1 ? FColor(0, 0, 0, 0) : R.Fender == -2 ? FColor(14, 14, 15) : ToColor(static_cast<uint32>(R.Fender));
 		AddSeats(S, R);
-		FitSeats1920s(S);
+		FitSeats(S);
 		return S;
 	}
 

@@ -573,7 +573,7 @@ def clip_name(asset_name, known):
 
 
 # What the C++ looks for by name around cars. Everything else is optional as well; these are only worth a word in the log.
-EXPECTED = ['idle', 'walk', 'run', 'sprint', 'drive', 'sit', 'hotwire', 'enter_car_l', 'enter_car_r', 'exit_car_l', 'exit_car_r']
+EXPECTED = ['idle', 'walk', 'run', 'sprint', 'drive', 'sit', 'sit_car', 'hotwire', 'enter_car_l', 'enter_car_r', 'exit_car_l', 'exit_car_r']
 
 
 def build_anim_set(name, folder, sequences, known, speeds, loops):

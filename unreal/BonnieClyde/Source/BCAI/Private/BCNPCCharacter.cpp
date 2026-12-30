@@ -625,7 +625,7 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 	bool bLoop = true;
 	if (Ride.Vehicle)
 	{
-		Base = Ride.Seat == 0 && FindClip(TEXT("drive")) ? TEXT("drive") : TEXT("sit");
+		Base = Ride.Seat == 0 && FindClip(TEXT("drive")) ? TEXT("drive") : FindClip(TEXT("sit_car")) ? TEXT("sit_car") : TEXT("sit");
 	}
 	else if (Condition == EBCCondition::Dead || Condition == EBCCondition::KnockedOut)
 	{

@@ -50,11 +50,12 @@ def stand(rig, **k):
     z = rig.hipz - .012; g = dict(hips=(0, .005, z), turn=(0, 0, 0), spine=(0, 0, 0), look=(0, 0, 0), drop=(9, 9), shrug=(0, 0), foot_l=(.105, .01, rig.ankle), foot_r=(-.105, -.01, rig.ankle), toes_l=(9, 0), toes_r=(-9, 0), knee_l=(.18, -1, 0), knee_r=(-.18, -1, 0),
      hand_l=(.250, -.045, z - .112), hand_r=(-.250, -.045, z - .112), elbow_l=(.16, 1., 0), elbow_r=(-.16, 1., 0), point_l=(.02, -.10, -1), point_r=(-.02, -.10, -1), palm_l=(-1, .12, 0), palm_r=(1, .12, 0), curl_l=(20, 16), curl_r=(20, 16)); g.update(k); return g
 
-def seated(rig, at, F, hands='wheel', **k):
-    """sitting with the hips at `at`, facing the direction F"""
+def seated(rig, at, F, hands='wheel', car=True, **k):
+    """sitting with the hips at `at`, facing the direction F. In a car the floor is close below the seat and the legs reach ahead: ankles .155 below the hips and .76 ahead (measured in all models, see BCVehicleFit.inl)"""
+    f, u = (.76, -.155) if car else (.60, -.335)
     at, F = A(at), nrm(A(F)); L = np.cross(UP, F); yaw = math.degrees(math.atan2(F[0], -F[1])); w = lambda f, l, u: at + F * f + L * l + UP * u; v = lambda f, l, u: F * f + L * l + UP * u
-    g = stand(rig, hips=at, turn=(yaw, -10, 0), spine=(0, 2, 0), look=(yaw, 3, 0), foot_l=w(.60, .13, -.335), foot_r=w(.60, -.15, -.335), toes_l=(yaw + 6, -14), toes_r=(yaw - 6, -14), knee_l=v(.3, .25, 1), knee_r=v(.3, -.25, 1), drop=(4, 4))
-    if hands == 'wheel': g.update(hand_l=w(.375, .175, .300), hand_r=w(.375, -.175, .300), elbow_l=v(-.2, .8, -1), elbow_r=v(-.2, -.8, -1), point_l=v(.75, -.35, .5), point_r=v(.75, .35, .5), palm_l=v(.45, -.75, -.35), palm_r=v(.45, .75, -.35), curl_l=(52, 38), curl_r=(52, 38))
+    g = stand(rig, hips=at, turn=(yaw, -10, 0), spine=(0, 2, 0), look=(yaw, 3, 0), foot_l=w(f, .13, u), foot_r=w(f, -.15, u), toes_l=(yaw + 6, -38 if car else -14), toes_r=(yaw - 6, -38 if car else -14), knee_l=v(.3, .25, 1), knee_r=v(.3, -.25, 1), drop=(4, 4))
+    if hands == 'wheel': g.update(hand_l=w(.365, .185, .265), hand_r=w(.365, -.185, .265), elbow_l=v(-.2, .8, -1), elbow_r=v(-.2, -.8, -1), point_l=v(.75, -.35, .5), point_r=v(.75, .35, .5), palm_l=v(.45, -.75, -.35), palm_r=v(.45, .75, -.35), curl_l=(52, 38), curl_r=(52, 38))
     else: g.update(hand_l=w(.27, .115, .075), hand_r=w(.27, -.115, .075), elbow_l=v(-.4, .8, -.5), elbow_r=v(-.4, -.8, -.5), point_l=v(.92, -.18, -.28), point_r=v(.92, .18, -.28), palm_l=v(-.25, -.05, -1), palm_r=v(-.25, .05, -1), curl_l=(24, 14), curl_r=(24, 14))
     g.update(k); return g
 
@@ -97,8 +98,8 @@ def getting_in(rig):
      (.22, S(hips=(.035, -.10, rig.hipz - .02), turn=(8, 5, -2), spine=(4, 8, 0), look=(10, 14, 0), foot_r=(-.09, -.12, a + .09), toes_r=(-4, 18), hand_l=(.30, -.50, 1.12), elbow_l=(.7, .4, -.6), point_l=(-.1, -1, .15), palm_l=(-1, 0, -.1), curl_l=(34, 20), hand_r=(-.25, -.12, .90))),
      (.48, S(hips=(-.01, -.40, rig.hipz + .02), turn=(24, 20, -4), spine=(6, 24, 0), look=(34, 26, 0), foot_r=(-.02, -.80, .50), toes_r=(16, 0), knee_r=(-.1, -1, .4), hand_l=(.32, -.62, 1.14), elbow_l=(.8, .5, -.5), point_l=(.1, -1, .2), palm_l=(-1, 0, 0), curl_l=(55, 34), hand_r=(-.30, -.72, 1.12), elbow_r=(-.8, .2, -.6), point_r=(-.1, -.9, -.2), palm_r=(.2, -.2, -1), curl_r=(26, 14))),
      (.74, S(hips=(-.085, -.86, .93), turn=(60, 16, 2), spine=(8, 30, 2), look=(72, 24, 0), foot_l=(.14, -.10, a + .16), toes_l=(38, 26), knee_l=(.8, -.7, .4), foot_r=(.24, -1.18, .51), toes_r=(62, 0), knee_r=(.8, -.5, .7), hand_l=(.36, -.72, 1.13), elbow_l=(.4, .9, -.4), point_l=(.5, -.8, .1), palm_l=(-.6, -.6, 0), curl_l=(50, 30), hand_r=(-.16, -1.32, .93), elbow_r=(-.7, -.5, .2), point_r=(-.1, -.6, -.8), palm_r=(.1, -.3, -1), curl_r=(14, 8))),
-     (.98, dict(sit, hips=F(0, 0, .012), turn=(86, -2, 0), spine=(4, 16, 0), look=(96, 16, 0), foot_l=F(.44, .40, -.16), toes_l=(80, 6), knee_l=(.3, .3, 1), foot_r=F(.56, -.13, -.335), hand_l=F(.34, .44, .24), elbow_l=(-.2, .8, -.5), point_l=(.5, .75, .1), palm_l=(-.7, .5, -.1), curl_l=(22, 12), hand_r=F(.24, -.22, .22), elbow_r=(-.4, -.8, -.5))),
-     (1.20, dict(sit, turn=(90, -8, 0), spine=(8, 8, 2), look=(112, 8, 0), foot_l=F(.60, .15, -.32), hand_l=F(.30, .50, .16), elbow_l=(-.4, .7, -.6), point_l=(.55, .80, -.05), palm_l=(-.8, .5, 0), curl_l=(56, 34), hand_r=F(.36, -.18, .30))),
+     (.98, dict(sit, hips=F(0, 0, .012), turn=(86, -2, 0), spine=(4, 16, 0), look=(96, 16, 0), foot_l=F(.44, .40, -.16), toes_l=(80, 6), knee_l=(.3, .3, 1), foot_r=F(.66, -.13, -.150), hand_l=F(.34, .44, .24), elbow_l=(-.2, .8, -.5), point_l=(.5, .75, .1), palm_l=(-.7, .5, -.1), curl_l=(22, 12), hand_r=F(.24, -.22, .22), elbow_r=(-.4, -.8, -.5))),
+     (1.20, dict(sit, turn=(90, -8, 0), spine=(8, 8, 2), look=(112, 8, 0), foot_l=F(.70, .15, -.14), hand_l=F(.30, .50, .16), elbow_l=(-.4, .7, -.6), point_l=(.55, .80, -.05), palm_l=(-.8, .5, 0), curl_l=(56, 34), hand_r=F(.36, -.18, .30))),
      (1.36, dict(sit, spine=(3, 4, 0), look=(98, 4, 0), hand_l=F(.22, .30, .16), elbow_l=(-.6, .7, -.5), point_l=(.75, .55, .05), palm_l=(-.6, .7, 0), curl_l=(50, 30))),
      (1.50, sit)]
 @clip('enter_car_l')
@@ -125,12 +126,16 @@ def breath(t, g, rate=.25, k=1.): b = math.sin(2 * math.pi * rate * t); g['spine
 ORIGIN = lambda rig: A(0, 0, rig.hipz); AHEAD = A(0, -1., 0)
 @clip('drive', True)
 def _(rig):  # small corrections on the wheel, a look at the mirror, the road in the back
-    o = ORIGIN(rig); s = lambda w, look, lean=0: seated(rig, o, AHEAD, look=(look, 3, 0), spine=(0, 2, lean), hand_l=o + A(.175, -.375, .300 + w), hand_r=o + A(-.175, -.375, .300 - w))
+    o = ORIGIN(rig); s = lambda w, look, lean=0: seated(rig, o, AHEAD, look=(look, 3, 0), spine=(0, 2, lean), hand_l=o + A(.185, -.365, .265 + w), hand_r=o + A(-.185, -.365, .265 - w))
     def life(t, g): breath(t, g); j = .0035 * math.sin(t * 2 * math.pi * 1.5) + .002 * math.sin(t * 2 * math.pi * 2.5 + 1); g['spine'][1] += j * 180; g['look'][1] -= j * 150
     return play([(0, s(0, 0)), (1.2, s(.022, 2)), (2.2, s(-.012, -3)), (3.0, s(.006, -26)), (3.7, s(.004, -24)), (4.4, s(-.022, 1)), (6.0, s(0, 0))], True, life)
 @clip('sit', True)
 def _(rig):  # a passenger: hands on the thighs, watching the fields go by
-    o = ORIGIN(rig); s = lambda look, tip=3, lean=0, **k: seated(rig, o, AHEAD, 'lap', look=(look, tip, 0), spine=(look * .12, 4, lean), **k)
+    return passenger(rig, False)
+@clip('sit_car', True)
+def _(rig): return passenger(rig, True)  # the same in a car, legs stretched out
+def passenger(rig, car):
+    o = ORIGIN(rig); s = lambda look, tip=3, lean=0, **k: seated(rig, o, AHEAD, 'lap', car, look=(look, tip, 0), spine=(look * .12, 4, lean), **k)
     def life(t, g): breath(t, g); g['spine'][1] += .5 * math.sin(t * 2 * math.pi * 1.25); g['spine'][2] += .5 * math.sin(t * 2 * math.pi * .5)
     return play([(0, s(0)), (1.4, s(2)), (2.4, s(-34, 1, 1)), (4.2, s(-38, 2, 1)), (5.2, s(4, 6)), (6.6, s(22, 2, -1)), (8, s(0))], True, life)
 @clip('hotwire', True)

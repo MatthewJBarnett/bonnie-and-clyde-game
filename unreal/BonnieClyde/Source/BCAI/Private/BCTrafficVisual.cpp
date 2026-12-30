@@ -129,8 +129,8 @@ void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& A
 		{
 			Driver->PlayAnimation(Sequence, true);
 		}
-		// The seat is the hip point and our people have their origin between the feet, half a metre lower when seated.
-		Driver->SetRelativeLocationAndRotation(Shape.DriverSeat - FVector(0.0, 0.0, 50.0), FRotator(0.0, Look->MeshYaw, 0.0));
+		// The seat is the middle of the cushion, on top. The hips belong 10 cm behind that and a little sunk in; the clip has them 94 cm above the origin, as when standing.
+		Driver->SetRelativeLocationAndRotation(Shape.DriverSeat - FVector(10.5, 0.0, 100.0), FRotator(0.0, Look->MeshYaw, 0.0));
 	}
 }
 

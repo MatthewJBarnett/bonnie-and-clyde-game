@@ -694,7 +694,7 @@ void UBCVehicleVisualsComponent::TickWheels(float DeltaSeconds, float Distance)
 	if (const FPiece* Wheel = FindMain(EBCPart::SteeringWheel))
 	{
 		// The column leans towards the driver.
-		const FVector Column = Spec.bBike ? FVector(-0.36, 0, 0.93) : FVector(-0.53, 0, 0.85);
+		const FVector Column = Spec.bBike ? FVector(-0.36, 0, 0.93) : FVector(-FMath::Sin(FMath::DegreesToRadians(Spec.SteerTilt)), 0, FMath::Cos(FMath::DegreesToRadians(Spec.SteerTilt)));
 		const float Turns = Spec.bBike ? Spec.SteerDegrees : 210.f;
 		Wheel->Mesh->SetRelativeRotation(FQuat(Column.GetSafeNormal(), FMath::DegreesToRadians(Vehicle->GetShownSteer() * Turns)) * Wheel->Rest.GetRotation());
 	}

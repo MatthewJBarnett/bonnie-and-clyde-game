@@ -140,7 +140,7 @@ def hit(tree, x, f, z, d):
     v = Vector((d[0], -d[1], d[2])).normalized(); h = tree.ray_cast(Vector(P(x, f, z)), v)
     if h[0] is None: return None
     n = h[1] if h[1].dot(v) < 0 else -h[1]; q = h[0] * 1000; return Vector((q.x + OFF[0], -q.y + OFF[1], q.z + OFF[2])), Vector((n.x, -n.y, n.z))
-def checker(target, region, side, mat, pitch=1.35, h=.42, ang=.52, node='', sink=.12, seed=1, skip=()):
+def checker(target, region, side, mat, pitch=1.35, h=.42, ang=.52, node='', sink=.02, seed=1, skip=()):
     """Real cut checkering: one connected sheet of pyramids laid on the side of a part. region: polygon (f,z)."""
     t = bvh([target]); rng = np.random.default_rng(seed); q = pitch / 2; ca, sa = math.cos(ang), math.sin(ang); C = [sum(p[i] for p in region) / len(region) for i in (0, 1)]; R = max(math.hypot(p[0] - C[0], p[1] - C[1]) for p in region); N = int(R / q / min(ca, sa) / 1.2) + 2
     idx = {}; v = []

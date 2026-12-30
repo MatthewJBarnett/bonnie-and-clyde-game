@@ -18,13 +18,13 @@ from bc import materials as mat
 
 ART = '/Game/Generated/Art'
 SURFACES = '/Game/Generated/Surfaces'
-VERSION = 1
+VERSION = 2
 EAL = unreal.EditorAssetLibrary
 WORK = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'BCImport')
 
 SKIP = {'core', 'audio', 'cast', 'characters', 'materials', 'reference'}
 # Areas whose vertex colours are age (R random, G cavity, B grime, A wear), a tint, or wind.
-PAINT = {'buildings': 'kit', 'rail': 'kit', 'furniture': 'tint', 'nature': 'wind'}
+PAINT = {'buildings': 'kit', 'rail': 'kit', 'props': 'kit', 'furniture': 'tint', 'nature': 'wind'}
 # Tables that say so themselves in "_about" win over this.
 OPENGL_TABLES = {'furniture', 'nature'}
 # Largest texture that is kept, by area.
@@ -209,6 +209,8 @@ class Table:
         self.area = area
         data = read_json(os.path.join(folder, 'materials.json'), {})
         about = str(data.get('_about', '')).lower() if isinstance(data, dict) else ''
+        # Props and rail say how their masks are to be read; it differs a little from the buildings.
+        self.road = isinstance(data, dict) and '_formula' in data
         self.opengl = 'opengl' in about or (area in OPENGL_TABLES and 'directx' not in about)
         slots = data.get('slots', data.get('materials', data)) if isinstance(data, dict) else data
         if isinstance(slots, list):
@@ -237,6 +239,8 @@ def choose_master(area, name, slot, gltf, row, painted):
     alpha = str((slot or {}).get('alpha', '')).upper() or gltf.get('alphaMode', '')
     if (slot or {}).get('glass') or kind == 'glass' or re.match(r'^(glass|windscreen|windshield)', n) or area == 'furniture' and re.match(r'^(furn_)?g_', n):
         return 'Glass', True
+    if slot and kind == 'flat' and slot.get('opacity', 1) < .95 and not n.startswith('window_lit'):
+        return 'Glass', True
     if n == 'room' or n.startswith('room_window'):
         return 'RoomWindow', False
     if n.startswith('paint') and area == 'vehicles':
@@ -246,7 +250,7 @@ def choose_master(area, name, slot, gltf, row, painted):
         if leaf:
             return ('FoliageMasked' if alpha.startswith('MASK') else 'Foliage'), False
         return ('Surface' if tags & {'rock', 'stone', 'boulder', 'rubble'} else 'Bark'), False
-    masked = alpha.startswith('MASK') or alpha.startswith('BLEND') or kind == 'decal' or (slot or {}).get('decal') or n.startswith('decal')
+    masked = alpha.startswith('MASK') or alpha.startswith('BLEND') or kind == 'decal' or (slot or {}).get('decal') or (n.startswith('decal') and not slot)
     if kind in ('cloth', 'fabric') or re.search(r'cloth|canvas|curtain|velvet|felt|linen|sack', n):
         if PAINT.get(area) != 'kit':
             return ('ClothMasked' if masked else 'Cloth'), False
@@ -290,7 +294,7 @@ def material(area, glb, gltf, row):
             f = table.file(slot, *keys)
             if f:
                 textures[parameter] = texture(usable_image(f), slot_folder + '/Textures', os.path.splitext(os.path.basename(f))[0], use, opengl, largest)
-        slot_values(slot, tint, master, scalars, vectors, switches, textures, pbr)
+        slot_values(slot, tint, master, scalars, vectors, switches, textures, pbr, table.road, name)
     else:
         gltf_values(area, glb, gltf, pbr, master, scalars, vectors, switches, textures, folder, largest)
     if master == 'CarPaint':
@@ -340,14 +344,19 @@ def only_known(master, scalars, vectors, textures, switches):
     return [{k: v for k, v in d.items() if k in names} for d, names in zip((scalars, vectors, textures, switches), _known[master])]
 
 
-def slot_values(slot, tint, master, scalars, vectors, switches, textures, pbr):
+# Candela a square metre of what shines in the kits. Their own numbers are only relative. Sources: "Lamps" in docs/unreal/environment.md.
+SHINE = dict(bulb=9000., milk=2500., shade=400., window_lit=100., stained=40., neon=1800.)
+
+
+def slot_values(slot, tint, master, scalars, vectors, switches, textures, pbr, road=False, name=''):
     get = slot.get
     kit = master == 'Kit'
     rough, metal = get('rough', get('roughness')), get('metal', get('metallic'))
     if 'ORM' in textures:
         if isinstance(rough, (int, float)):
             scalars['RoughnessScale'] = rough
-        if isinstance(metal, (int, float)):
+        # The kit writes 0 for everything that has a picture: there the picture says what is metal.
+        if isinstance(metal, (int, float)) and metal > 0:
             scalars['MetalScale'] = metal
     else:
         textures['ORM'] = mat.core('UnitORM')
@@ -379,15 +388,29 @@ def slot_values(slot, tint, master, scalars, vectors, switches, textures, pbr):
         for key, parameter in (('var', 'Vary'), ('id_variation', 'Vary'), ('vary', 'Vary'), ('grime', 'KitGrime'), ('wear', 'Wear')):
             if isinstance(get(key), (int, float)):
                 scalars[parameter] = get(key)
+        # Values worked out for this master by the artist win.
+        ready = get('M_BC_Kit') or {}
+        if isinstance(ready.get('Vary'), (int, float)):
+            scalars['Vary'] = ready['Vary']
+        if road:
+            scalars.update(RoadDust=1., Vary=.16)
     elif not master.startswith(('Foliage', 'Bark')):
         c = whole if whole is not None else part
         if c is not None:
             vectors['Tint'] = linear(c)
     night = get('night', get('night_emission', get('emission')))
+    if isinstance(night, (list, tuple)) and len(night) == 4 and master in ('Kit', 'Surface', 'SurfaceMasked'):
+        # Lamps and fires of the railway: colour and strength.
+        switches['Glows'] = True
+        vectors['EmissiveColor'] = tuple(night[:3])
+        scalars.update(FollowNight=0., AlwaysOn=1. if 'fire' in name else 0., Nits=20000. if 'head' in name else 600. if 'tail' in name else 300. * night[3])
+        return
+    if night is None and name.startswith('window_lit'):
+        night = 4.
     if isinstance(night, (int, float)) and night > 0 and master in ('Kit', 'Surface', 'SurfaceMasked'):
         # The kit's numbers are relative: blinds with a lamp behind them 4, neon 18. Fifty nits a step puts neon at 900.
         switches['Glows'] = True
-        scalars.update(FollowNight=1., Nits=night * 50.)
+        scalars.update(FollowNight=1., Nits=next((v for k, v in SHINE.items() if name.startswith(k)), night * 50.))
         glow = get('emit', get('emission_color', 'ffb765'))
         # "base color": light through the cloth of a blind. The master multiplies by the surface's own colour.
         vectors['EmissiveColor'] = linear(glow) if not isinstance(glow, str) or re.fullmatch(r'[0-9a-fA-F]{6}', glow) else (1., .78, .5)
@@ -592,6 +615,26 @@ def import_model(area, row, file):
     EAL.save_loaded_asset(model, False)
 
 
+class NoModel:
+    path = ''
+
+    @staticmethod
+    def list(_):
+        return []
+
+
+def whole_table(area):
+    """An instance for every slot of the table. The houses swap slots (brown for red bricks) and light windows with slots that no model carries by itself."""
+    failed = []
+    for name in area.tables[area.name].slots:
+        try:
+            material(area, NoModel, dict(name=name), None)
+        except Exception as e:
+            failed.append(f'{area.name}, slot {name}: {e}')
+            unreal.log_error('import_art: ' + failed[-1])
+    return failed
+
+
 def refresh_materials(area, row, file):
     """The model is as it was, but the shared pictures beside it may have been painted again."""
     glb = Glb(file)
@@ -715,6 +758,8 @@ def build(only=None):
                 if done % 20 == 19:
                     # Hundreds of large meshes do not fit in memory together.
                     unreal.SystemLibrary.collect_garbage()
+        if area.name == 'buildings' and not (only and '/' in only):
+            failed += whole_table(area)
     mat.save_stamps()
     log(f'{done} of {total} models imported, the others had not changed')
     if failed:

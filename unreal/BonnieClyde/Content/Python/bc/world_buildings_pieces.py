@@ -417,6 +417,9 @@ def window(o, plan, bay, name, x, y, z, yaw, code, holes, ks, tint, swap):
     cat, b = o.cat, o.b
     a = math.radians(yaw)
     shopwindow = code == 'shop' and bool(name)
+    if shopwindow and b.enter and bay['level'] == 0 and not any(q.get('window') for q in b.lights):
+        # One lamp over the goods. It burns until ten, long after the door is locked: a street of dark shops looks dead.
+        b.lights.append(dict(window=True, x=x - math.cos(a) * 0.85, y=y - math.sin(a) * 0.85, z=z + min(2.9, 0.72 * plan.floor(0).h), lm=900, k=2700, r=7.0, f=0, sw='shop', shift=0.2))
     size = (cat.rows[name].get('hole') if name else None) or OPENING.get(code, code)
     variant = str((cat.rows.get(name) or {}).get('variant') or '')
     if not shopwindow:
@@ -883,6 +886,9 @@ def panel_roof(o, spec, plan, top, hip):
     """Pitched roof from kit panels: rows of 2.5 and 1.25 m run, with eaves, verges, hips and a ridge. False when the kit lacks them."""
     cat = o.cat
     k = o.look.setdefault('roofing', o.rnd.choice(['comp', 'green']) if cover_of(spec) == 'asphalt' else ROOF_KIND.get(cover_of(spec)))
+    if not k:
+        # Sod houses: earth on boards, which slope() makes. There is no panel for it and none is missing.
+        return False
     stem = 'roof_%s' % k
     if stem not in cat.rows or stem + '_run125' not in cat.rows:
         cat.has(stem)
@@ -1273,6 +1279,10 @@ def nearest(cat, stem, height):
     return found[0][1] if found else None
 
 
+# Two names the kit has no lettering for: sign() writes them in strokes.
+WRITTEN = {'LOVE FIELD HANGAR', 'STATE LINE FILLING STATION'}
+
+
 def kit_sign(o, kind, text, hd, hw, first, p):
     """The kit's own lettering for this name. False when nobody has made it: then it is written in strokes."""
     cat, spec, plan = o.cat, o.b.spec, o.b.plan
@@ -1283,6 +1293,8 @@ def kit_sign(o, kind, text, hd, hw, first, p):
         z = max(3.1, first - 0.6) - low
         if z + high > plan.top + 2.2:
             name, kind = made.get('neon'), 'neon'
+    if not name and text in WRITTEN:
+        return False
     if not name or name not in cat.rows:
         cat.missing['sign %s: %s' % (kind, text)] = cat.missing.get('sign %s: %s' % (kind, text), 0) + 1
         return False

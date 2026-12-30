@@ -176,6 +176,11 @@ bool ABCBuildingPart::IsLampOn(EBCLampHabit Habit, float Hour, float OpenHour, f
 		// Supper to bedtime, a few early risers, and one window in twelve where somebody cannot sleep.
 		return bDim && (BCBetween(Hour, 17.8f, 20.6f + Shift * 3.2f) || BCBetween(Hour, 4.6f + Shift * 1.6f, 6.6f) || Shift > 0.92f);
 	case EBCLampHabit::Shop:
+		// Shop windows stay lit for people out walking until ten, and here and there one lamp burns all night against thieves.
+		if (bDim && (Shift < 0.35f && BCBetween(Hour, 17.5f, 22.f) || Shift < 0.05f))
+		{
+			return true;
+		}
 		return bHasHours ? BCBetween(Hour, OpenHour - 0.3f, CloseHour + Shift * 0.6f) && (bDim || Shift < 0.45f) : bDim && Hour > 7.f && Hour < 20.f;
 	case EBCLampHabit::Bar:
 		return bHasHours ? BCBetween(Hour, OpenHour, CloseHour) : BCBetween(Hour, 16.f, 3.f);

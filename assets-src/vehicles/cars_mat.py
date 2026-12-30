@@ -84,7 +84,7 @@ def surface(name, kind, axles, dirty=1., col=(.5, .5, .5), img=None, **k):
     if kind == 'paint':
         fade = g.nz.ss(.2, 1.) * .5 + n1 * .25; c = g.mix(fade * k.get('fade', .35), col, tuple(v * .55 + .10 for v in col)); c = g.mul(c, .93 + n2 * .13); edge = g.point.ss(.54, .60)
         if img: # lettering or stripes placed in panel coordinates
-            f, u0, u1, v0, v1 = img; fl = g.x.ss(-.001, .001); u = (g.u - u0) / (u1 - u0); u = g.mixf(fl, u, 1 - u) if k.get('flip', True) else u; q = g.com(u, (g.v - v0) / (v1 - v0)); w = g.noise(28, 5).ss(.30, .42); c = g.mix(g.img(f, q, alpha=True) * w * .94, c, g.img(f, q))
+            f, u0, u1, v0, v1 = img; fl = g.x.ss(-.001, .001); u = (g.u - u0) / (u1 - u0); u = g.mixf(fl, 1 - u, u) if k.get('flip', True) else u; q = g.com(u, (g.v - v0) / (v1 - v0)); w = g.noise(28, 5).ss(.30, .42); c = g.mix(g.img(f, q, alpha=True) * w * .94, c, g.img(f, q))
         c = g.mix(cr.ss(.18, .65) * .8, c, tuple(v * .16 + .004 for v in col)); gr = (g.noise((9, 9, 3.2), 5).ss(.50, .72) * (1 - g.z.ss(.55, 1.15)) * .5 + streak_(g) * .4).clip(); c = g.mix(gr, c, tuple(v * .38 + .006 for v in col)); chip = (g.noise(46, 4).ss(.70, .735) * (edge * .55 * k.get('wear', 1) + (1 - g.z.ss(.35, .8)) * .55 + .06) + edge * n3.ss(.52, .60) * .5 * k.get('wear', 1)).clip(); c = g.mix(chip.ss(.25, .5), c, g.mix(g.noise(90), (.20, .075, .03), (.24, .20, .17)))
         scr = g.noise((22, 90, 300), 2).ss(.70, .74) * .35; r = .055 + n1 * .05 + n3 * .035 + scr * .3 + fade * .14 * k.get('fade', .35) + chip * .5 + k.get('rough', 0.); h = g.noise(5.5, 1) * .9 + g.noise(420, 1) * .012 - chip * .25
         return m, finish(g, c, r, 0., dust, mud, h, .0011)

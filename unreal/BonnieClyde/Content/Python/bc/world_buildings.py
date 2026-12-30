@@ -170,17 +170,19 @@ class Assets:
         self.made[key] = out
         return out
 
-    def painted(self, slot, tint=None):
+    def painted(self, slot, tint=None, room=None):
         """The kit's own material for a slot, in another colour, or with its lamp under our control."""
         shared = tint is True
-        key = ('painted', slot, tint)
+        # room: the height of the lamp in a made-up room behind windows. Its walls then shine back what the lamp would throw on them.
+        room = None if slot in SHINING or slot in GLASS or not self.by_instance['Kit'] else room
+        key = ('painted', slot, tint, room)
         if key in self.made:
             return self.made[key]
         base = mat.load('%s/buildings/Materials/MI_%s' % (ART, slot))
         out = base
-        if base and (tint or slot in SHINING):
+        if base and (tint or room or slot in SHINING):
             row = self.slots.get(slot, {})
-            path = '%s/Materials/MI_%s%s' % (OWN, slot, '_instance' if shared else '_' + tint if tint else '_lamp')
+            path = '%s/Materials/MI_%s%s%s' % (OWN, slot, '' if room and not tint else '_instance' if shared else '_' + tint if tint else '_lamp', '_room%d' % room if room else '')
             vectors, scalars, switches = {}, {}, {}
             if shared:
                 switches = {'InstanceTint': True, 'InstanceTintAll': bool(row.get('tint_all'))}
@@ -189,6 +191,9 @@ class Assets:
                 vectors['TintAll' if row.get('tint_all') else 'Tint'] = tint
             if slot in SHINING:
                 scalars['FollowNight'] = 0.0
+            if room:
+                switches['RoomLit'] = True
+                vectors['RoomLamp'] = (-140.0, 0.0, float(room))
             try:
                 out = mat.instance(path, base, scalars=scalars, vectors=vectors, switches=switches)
             except RuntimeError as e:
@@ -197,7 +202,7 @@ class Assets:
         self.made[key] = out
         return out
 
-    def overrides(self, mesh, swap, tint, instanced=False):
+    def overrides(self, mesh, swap, tint, instanced=False, room=None):
         """Materials for a component of this mesh: one entry per slot, None where the mesh keeps its own."""
         out, any_ = [], False
         for s in mesh.get_editor_property('static_materials'):
@@ -206,7 +211,7 @@ class Assets:
             colour = (tint or {}).get(wanted) if isinstance(tint, dict) else None
             if instanced and colour and self.instance_slot(wanted):
                 colour = True
-            m = self.painted(wanted, colour) if wanted != slot or colour or wanted in SHINING else None
+            m = self.painted(wanted, colour, room) if wanted != slot or colour or room or wanted in SHINING else None
             any_ = any_ or m is not None
             out.append(m)
         return out if any_ else []
@@ -317,13 +322,14 @@ class Batch:
             if skip_doors and top.startswith('door'):
                 continue
             where = unreal.MathLibrary.compose_transforms(rest, at)
-            materials = self.assets.overrides(mesh, r.get('swap'), r.get('tint'), True)
+            lamp = self.assets.catalog.sockets(name, 'lamp') if name.startswith('room') else ()
+            materials = self.assets.overrides(mesh, r.get('swap'), r.get('tint'), True, round(lamp[0][3] * 100) if lamp else None)
             pane = clear and top.startswith('window')
             # Sashes and their glass: the glass stops people until it breaks, the wood never does.
             collision = 'BCGlass' if pane else None if clear or top.startswith('window') else r.get('c')
             how = 'near' if pane and layer != 'interior' else body if collision else ''
             to = panes if panes is not None and how == 'near' else self
-            data = colours(r.get('tint')) if any(m and m.get_name().endswith('_instance') for m in materials) else []
+            data = colours(r.get('tint')) if any(m and '_instance' in m.get_name() for m in materials) else []
             to._put(mesh, materials, r.get('g'), collision, ('BCBreak.Window',) if pane else ('BCBreak.Crate',) if name in ('crate', 'barrel') and r.get('c') else (), min(cull or GLASS_CULL, GLASS_CULL) if clear else cull, r.get('shadow', True) and not clear, where, how, data)
 
     def build(self, part):
@@ -496,7 +502,7 @@ class Builder:
                 inner_frames.append(dict(f, layer='inner'))
         rnd = world_buildings_lots.seeded('lamps', b.id)
         for l in b.lights:
-            l['shift'] = round(rnd.random(), 3)
+            l.setdefault('shift', round(rnd.random(), 3))
         moving = {d['model'][0] for d in doors if d['whole'] and d['model']}
 
         def still(r):

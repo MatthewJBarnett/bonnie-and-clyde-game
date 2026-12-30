@@ -183,33 +183,54 @@ return c * (1 - m);
 # ---------------------------------------------------------------- building and railway kits: age painted into the vertices
 kind('Kit', dict(
     Tex='float4', VC='float4', AO='float', RoughIn='float', MetalIn='float', P='float3', DX='float3', DY='float3', ProjN='float3', Masks1='Texture2D', Masks2='Texture2D',
-    Tint='float3', TintAll='float3', Chip='float3', Vary='float', Wear='float', KitGrime='float', DustTint='float3', RoughScale='float', PaletteCount='float',
+    Tint='float3', TintAll='float3', Chip='float3', Vary='float', Wear='float', KitGrime='float', DustTint='float3', RoughScale='float', PaletteCount='float', Rand='float', RoadDust='float',
     C0='float3', C1='float3', C2='float3', C3='float3', C4='float3', C5='float3', C6='float3', C7='float3', C8='float3', C9='float3', C10='float3', C11='float3',
 ), dict(OutRough='float', OutMetal='float', OutAO='float'), """
-// VC: R random per brick or board, G cavity (1 open), B grime, A edge wear.
+// VC: R random per brick or board, G cavity (1 open), B grime, A edge wear. The same arithmetic as the renders: assets-src/buildings/bscene.py for RoadDust 0,
+// "_formula" in SourceArt/props and rail/materials.json for RoadDust 1.
 float2 uv, ux, uy;
 F.Plane(P, DX, DY, ProjN, uv, ux, uy);
-float3 big = F.Read(Masks1, Masks1Sampler, uv / 410.0, ux / 410.0, uy / 410.0).rgb;
-float3 fine = F.Read(Masks1, Masks1Sampler, uv / 23.0, ux / 23.0, uy / 23.0).rgb;
-float runs = F.Read(Masks2, Masks2Sampler, uv / 190.0, ux / 190.0, uy / 190.0).g;
+// Our masks hold every value equally often, the noise of the renders lies round the middle.
+float3 big = 0.5 + 0.55 * (F.Read(Masks1, Masks1Sampler, uv / 410.0, ux / 410.0, uy / 410.0).rgb - 0.5);
+float3 fine = 0.5 + 0.55 * (F.Read(Masks1, Masks1Sampler, uv / 23.0, ux / 23.0, uy / 23.0).rgb - 0.5);
+// Streaks: narrow across, long downwards on walls.
+float2 run = uv * float2(1.0 / 95.0, 1.0 / 620.0);
+float streak = 0.5 + 0.55 * (F.Read(Masks1, Masks1Sampler, run, ux * float2(1.0 / 95.0, 1.0 / 620.0), uy * float2(1.0 / 95.0, 1.0 / 620.0)).b - 0.5);
+// Each piece shuffles its bricks, or the same dark ones would come back in every bay.
+float id = frac(VC.r + Rand * 7.13);
 float3 c = Tex.rgb * TintAll;
 if (PaletteCount > 0.5)
 {
 	float3 colors[12] = { C0, C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11 };
-	c *= colors[clamp((int)floor(frac(VC.r * 7.13) * PaletteCount), 0, 11)];
+	c *= colors[clamp((int)floor(id * PaletteCount), 0, 11)] * (0.92 + 0.22 * frac(id * 37.7));
+}
+else
+{
+	c *= 1 + (id - 0.5) * 2 * Vary;
 }
 // The alpha of the texture says where the paint is; bare wood and rust keep their own colour.
 c = lerp(c, c * Tint, Tex.a);
-c *= 1 + (VC.r - 0.5) * 2 * Vary;
-float bare = saturate(Wear * VC.a * smoothstep(0.38, 0.6, fine.g) * 1.1);
-c = lerp(c, Chip * (0.8 + 0.4 * fine.b), bare);
-c = lerp(c, c * float3(0.42, 0.33, 0.25), 0.5 * KitGrime * VC.b * smoothstep(0.3, 0.8, runs + 0.3 * big.g));
-float dirt = 0.8 * KitGrime * VC.b * lerp(0.25, 1.0, smoothstep(0.34, 0.62, (big.g + fine.g) * 0.5));
-c = lerp(c, DustTint, dirt * 0.8);
-OutRough = lerp(lerp(saturate(RoughIn * RoughScale), 0.75, bare), 0.95, dirt);
-OutMetal = MetalIn * (1 - dirt);
-OutAO = AO * lerp(0.3, 1.0, VC.g);
+c *= lerp(0.84, lerp(1.06, 1.10, RoadDust), smoothstep(0.3, 0.7, big.r));
+// Grime of towns: brown water stains that run down. Out on the road: fewer stains, and dust that covers.
+float stain = saturate(VC.b * (0.35 + 1.5 * smoothstep(0.35, 0.7, streak))) * KitGrime;
+c = lerp(c, c * float3(0.102, 0.078, 0.054), 0.8 * stain * (1 - RoadDust));
+c = lerp(c, c * float3(0.40, 0.30, 0.21), 0.55 * KitGrime * RoadDust * smoothstep(0.52, 0.74, streak));
+c *= lerp(lerp(0.42, 0.58, RoadDust), 1.0, VC.g);
+float bare = saturate(lerp(0.94, 0.75, RoadDust) * Wear * VC.a * lerp(smoothstep(0.42, 0.62, fine.g), smoothstep(0.40, 0.58, fine.g), RoadDust));
+c = lerp(c, Chip * (0.85 + 0.3 * fine.b), bare);
+float dust = 0.85 * KitGrime * VC.b * RoadDust * lerp(0.25, 1.0, smoothstep(0.34, 0.62, (big.g + fine.g) * 0.5));
+c = lerp(c, DustTint, dust);
+OutRough = lerp(lerp(saturate(RoughIn * RoughScale), 0.75, bare * 0.5), 0.95, max(dust, 0.4 * stain * (1 - RoadDust)));
+OutMetal = MetalIn * (1 - dust);
+OutAO = AO * lerp(0.6, 1.0, VC.g);
 return c;
+""")
+
+# ---------------------------------------------------------------- a lit room behind the windows of a closed house, without a lamp of its own
+kind('RoomLight', dict(Albedo='float3', L='float3', Lamp='float3', Color='float3', Lux='float', On='float'), dict(), """
+float3 way = (L - Lamp) * 0.01;
+float direct = 1.4 / (1 + 0.8 * dot(way, way));
+return Albedo * Color * (0.30 + direct) * Lux * 0.3183 * saturate(On);
 """)
 
 # ---------------------------------------------------------------- car paint: single-stage enamel of the thirties, under two years of road

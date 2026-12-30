@@ -162,7 +162,7 @@ def dallas_bank(lot):
     below = X((-1, Y((-1, 'cellar:boiler room'), (-1, 'store:old ledgers'))), (6.25, 'hall:cellar passage'), (5, Y((2.5, 'stairf'), (5, 'vault:Safe Deposit'), (-1, 'tunnel:drain access'))))
     return B(w, d, [(G, ground), (U, above), (U, above)], cellar=(2.8, below), entry=[dict(room='Banking Hall', kind='double', at=0.5)],
              doors=[('Banking Hall', 'side hall', dict(at=0.5)), ('side hall', 'teller', {}), ('side hall', 'guard passage', {}), ('guard passage', 'vault', dict(kind='vault', locked=True)), ('Banking Hall', 'President', {}), ('guard passage', 'rear passage', {})],
-             wall='stone', roof='flat', parapet='pediment', columns=True, grand=True, use='bank', hours=(9, 15), owner='harlan_whitlock', lamps='bank', sign=('carved', 'FIRST REPUBLIC BANK'), window='w1', shopfront=False, back_locked=True, flag=True, phone_line=True)
+             wall='stone', roof='flat', parapet='pediment', columns=True, grand=True, use='bank', hours=(9, 15), owner='harlan_whitlock', lamps='bank', sign=('carved', 'MERCHANTS & OPTIMISTS BANK'), window='w1', shopfront=False, back_locked=True, flag=True, phone_line=True)
 
 
 def dallas_station(lot):

@@ -132,7 +132,7 @@ def dallas_palace():
     a.put('theatre_marquee_palace', 0, -D / 2, 3.35); a.put('theatre_blade_palace', -4.4, -D / 2, 4.9); a.put('theatre_ticket_booth', 0, -D / 2 - 1.0, .0); [a.put('poster_case', x, -D / 2, 1.6) for x in (-.95 - .3, .95 + .3)]; [a.put('belt_terracotta', x, y, 4.75 + 3.2, rot) for x, y, rot in R['f'][0]]; a.put('roof_vents', 2, 0, z + .12); return a
 def dallas_dry_goods(): a = row_building('dallas_dry_goods', 4, 4, 2, brick='brick_brown', wall='brick_win_pair', win='win_w2_31', dress='w2', ground=['shopfront_win_wood', 'shopfront_entry', 'shopfront_win_wood', 'shopfront_recess_wood'], parapet='corbel_date', coping='stone', sign=('sign_text_model_dry_goods', -2.5), tint=dict(trim='4a5a46', door_paint='2f3b45', metal_trim='8d8a7c'), awn=[None] * 4); [a.put('canopy_metal', x, -a.D / 2, 3.32) for x in (-3.75, -1.25)]; a.put('sign_text_vogel_shoes', 3.0, -a.D / 2 - .035, 3.8); a.put('roof_skylight', 0, 1.0, a.top + .12); a.put('blade_billiards', 4.6, -a.D / 2, 6.6); return dirt(a)
 def dallas_bank():
-    """First Republic Bank: rusticated base bays, giant Ionic order, entablature, pediment."""
+    """Merchants & Optimists Bank: rusticated base bays, giant Ionic order, entablature, pediment."""
     a = Asm('dallas_bank', None, dict(metal_trim='5b4636', trim='8d8a7c'), 5); N, M = 7, 6; W, D = N * 2.5, M * 2.5; a.W, a.D = W, D; R = ring(W, D); b = .99
     for k, (bays, joints, corner) in R.items():
         for x, y, rot in bays: a.put('ashlar_plinth', x, y, -.21, rot)

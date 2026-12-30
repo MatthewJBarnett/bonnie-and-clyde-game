@@ -9,6 +9,7 @@
 #include "BCAudioWorldComponent.generated.h"
 
 class APlayerController;
+class FBCRadioProgramme;
 class UBCAudioPlayerComponent;
 
 /** A sound that goes on in the world. */
@@ -65,6 +66,20 @@ struct FBCBulletin
 	UPROPERTY() float StartTime = -1.f;
 };
 
+/** What one station of radio.json sends now. */
+USTRUCT()
+struct FBCOnAir
+{
+	GENERATED_BODY()
+
+	UPROPERTY() FName Station;
+	/** A script of radio.json, or a sound of the bank. */
+	UPROPERTY() FName Item;
+	/** Server world time. */
+	UPROPERTY() float StartTime = 0.f;
+	UPROPERTY() float Seconds = 0.f;
+};
+
 /** Ongoing sounds and the radio, for everybody. Lives on the game state; created on the server and replicated. */
 UCLASS()
 class BCAUDIO_API UBCAudioWorldComponent : public UActorComponent, public IBCAudioWorldInterface
@@ -86,6 +101,9 @@ public:
 	/** Any machine. */
 	const TArray<FBCWorldSound>& GetWorldSounds() const { return Sounds.Items; }
 	const FBCBulletin& GetBulletin() const { return Bulletin; }
+	const TArray<FBCOnAir>& GetOnAir() const { return OnAir; }
+	/** The texts and stations. Loaded when somebody first asks. */
+	FBCRadioProgramme& GetProgramme();
 	float GetServerTime() const;
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -102,6 +120,13 @@ private:
 
 	UPROPERTY(Replicated) FBCWorldSoundArray Sounds;
 	UPROPERTY(Replicated) FBCBulletin Bulletin;
+	/** One entry for each station that is on the air. Changes about once a minute each. */
+	UPROPERTY(Replicated) TArray<FBCOnAir> OnAir;
+
+	void RunStations();
+	TSharedPtr<FBCRadioProgramme> Programme;
+	/** Stations begin once the saved game has been read. */
+	float StationsFrom = 0.f;
 
 	struct FWaiting
 	{

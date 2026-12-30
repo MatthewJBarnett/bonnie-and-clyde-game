@@ -146,10 +146,14 @@ private:
 	/** What a station plays at this second. */
 	bool Tune(const UBCAudioSubsystem& Audio, FName Station, float Time, FName& OutSound, float& OutFrom) const;
 	void Caption(UBCAudioSubsystem& Audio, FName Station, FName Sound, float From);
+	/** The words of a script, spoken and written, one line at a time. */
+	void Read(UBCAudioSubsystem& Audio, FName Script, float From);
 
 	TMap<FName, FSource> Sources;
 	FName CaptionSound;
 	int32 CaptionLine = INDEX_NONE;
+	FName ReadScript;
+	int32 ReadLine = INDEX_NONE;
 	bool bHeard = false;
 };
 

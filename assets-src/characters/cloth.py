@@ -153,26 +153,34 @@ def join(pieces):
     """all pieces as one: P F uv st kind hem part"""
     side = pack(pieces); n = 0; o = Bag(P=[], F=[], uv=[], st=[], kind=[], hem=[], part=[])
     for q in pieces: o.P.append(q.P); o.F.append(q.F + n); n += len(q.P); o.uv.append(q.uvn); o.st.append(q.st); o.kind.append(np.full(len(q.F), q.get('kind', 0))); o.hem.append(q.hem); o.part.append(q.part if 'part' in q else np.full(len(q.F), 9))
-    o = Bag({k: np.concatenate(v) for k, v in o.items()}); o.side = side; o.uvn = o.uv; o.nmain = len(pieces[0].P) if len(pieces[0].P) > 1500 else 0; return o
+    o = Bag({k: np.concatenate(v) for k, v in o.items()}); o.side = side; o.uvn = o.uv; o.nmain = len(pieces[0].P) if len(pieces[0].P) > 1500 else 0; o.nlin = pieces[0].get('lining', 0) if o.nmain else 0; return o
 # ---------------------------------------------------------------- from the average body to a person
 def fasten(B, G, k=20, legs=False):
     """how every point follows the body: a smooth mix of nearby skin, both for moving to another person and for bending"""
     from scipy.spatial import cKDTree
     l = B.l; use = np.unique(B.F[~np.isin(l, (1, 3, 6, 5, 8) if legs else (1, 3, 6))]); t = cKDTree(B.p.co[use]); d, i = t.query(G.P, k); w = np.exp(-(d / (d[:, :1] * .9 + .022)) ** 2); w /= w.sum(1, keepdims=True); G.M = sp.csr_matrix((w.ravel(), (np.repeat(np.arange(len(G.P)), k), use[i].ravel())), (len(G.P), len(B.p.co))); G.W = rig.limit(G.M @ B.W); return G
-def clear(Y, L, body, under, gap=.0035, rounds=3, far=.055):
+def clear(Y, L, body, under, gap=.0035, rounds=3, far=.055, cap=.022):
     """lifts cloth Y over everything already worn: from the nearest skin, straight out, past the outermost layer"""
     t, N = body[:2]; f, w, c, d = t.near(Y, .14); ok = f >= 0; n = np.zeros_like(Y); n[ok] = nrm((N[t.T[f[ok]]] * w[ok][..., None]).sum(1)); n = nrm(L @ (L @ n) + 1e-9); i = np.where(ok)[0]
     for r in range(rounds):
         need = np.zeros(len(Y))
         for u, UN in under:
             O = Y[i] + n[i] * far; h, g, uv = u.ray(O, -n[i], far + .05); hit = g >= 0; m = (UN[u.T[np.maximum(g, 0)]].mean(1) * n[i]).sum(1) > .15; need[i] = np.maximum(need[i], np.where(hit & m, far - h + gap, 0))
-        q = need.copy()
+        need = np.minimum(need, cap); q = need.copy()
         for _ in range(4): q = np.maximum(L @ q, need)
         for _ in range(2): q = np.maximum(L @ q, need * .97)
         Y = Y + n * q[:, None]
         if need.max() < .001: break
     return Y
-def dress(G, B, p, body, gap=.003, under=(), reach=.06):
+def hug(X, body, under, gap=.0035, far=.07):
+    """aprons, braces and belts are drawn against what is worn below them; their own thickness is kept"""
+    from scipy.spatial import cKDTree
+    t, N = body[:2]; f, w, c, d = t.near(X, .2); ok = f >= 0; n = np.zeros_like(X); n[ok] = nrm((N[t.T[f[ok]]] * w[ok][..., None]).sum(1)); k = cKDTree(X).query(X, 24)[1]; n = nrm(n[k].mean(1) + 1e-9); d = np.full(len(X), -9.)
+    for u, UN in under: h, g, uv = u.ray(X + n * far, -n, far * 2); m = (g >= 0) & ((UN[u.T[np.maximum(g, 0)]].mean(1) * n).sum(1) > .15); d = np.maximum(d, np.where(m, far - h + gap, -9.))
+    none = d < -8; d[none] = 0; d = np.maximum(d, -.045); q = d[k].max(1)
+    for _ in range(3): q = q[k].mean(1)
+    return X + n * np.maximum(q, np.where(none, -9., d - .002))[:, None]
+def dress(G, B, p, body, gap=.003, under=(), reach=.06, cap=.022):
     """the garment on person p. body = (Tree of the skin, normals); under = garments already worn. What is sewn on moves with the cloth it is sewn to"""
     from scipy.spatial import cKDTree
     X = G.P + G.M @ (p.co - B.p.co); m = G.get('nmain', 0) or len(X); Y = X[:m].copy(); fa = G.F[(G.F < m).all(1)]; L = lap(fa, m); t, N, g = body[0], body[1], gap
@@ -180,7 +188,9 @@ def dress(G, B, p, body, gap=.003, under=(), reach=.06):
         f, w, c, d = t.near(Y, reach); ok = f >= 0; n = np.zeros_like(Y); n[ok] = nrm((N[t.T[f[ok]]] * w[ok][..., None]).sum(1)); s = ((Y - c) * n).sum(1); push = np.where(ok & (s < g) & (s > -reach * .85), g - s, 0); q = n * push[:, None]
         for _ in range(3 if r == 0 else 0): q2 = L @ q; q = np.where((np.linalg.norm(q2, axis=1) > np.linalg.norm(q, axis=1))[:, None], q2, q)
         Y = Y + q
-    if under and gap > 0: Y = clear(Y, L, body, under)
+    if under and gap > 0:
+        Y = clear(Y, L, body, under, cap=cap); e = m - G.get('nlin', 0)
+        if e < m: j = cKDTree(G.P[:e]).query(G.P[e:m])[1]; Y[e:] = X[e:m] + (Y - X[:m])[j] # the turned-in edge goes where its edge goes
     if m == len(X): return Y
     d, i = cKDTree(G.P[:m]).query(G.P[m:], 4); w = 1 / (d + .002); w /= w.sum(1, keepdims=True); Z_ = X[m:] + ((Y - X[:m])[i] * w[..., None]).sum(1)
     return np.concatenate([Y, Z_])

@@ -131,7 +131,7 @@ public:
 	APlayerController* GetPlayer() const;
 	APawn* GetPerson() const { return Person.Get(); }
 	AActor* GetVehicle() const { return Vehicle.Get(); }
-	const UBCAudioWorldComponent* GetWorldPart() const;
+	UBCAudioWorldComponent* GetWorldPart() const;
 	float GetServerTime() const;
 	float GetHour() const { return Hour; }
 	int32 GetMonth() const { return Month; }

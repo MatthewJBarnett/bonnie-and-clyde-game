@@ -1,5 +1,5 @@
 // Chapter 6, The Net. April to May 1934, and after.
-import {branch,F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,jump,swap,ped,who,car,parked,thing,prop,law,mission,giver} from './_story_kit.js';
+import {branch,F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,jump,swap,ped,who,car,parked,thing,prop,law,mission,giver,dayOf} from './_story_kit.js';
 const C='6. The Net';
 const HENRY=(at,x)=>ped('henry_methvin','henry_methvin',at,{name:'Henry Methvin',faction:'gang',behavior:'follow',essential:true,...x});
 export default [
@@ -63,6 +63,7 @@ st('enter',{vehicle:'mud_ford',objective:'The cable has pulled her free. Put the
    bonnie: I waited tables. You've got a face like a menu, Chief.`,{heat:0})]]),
   talk(`boyle: That's Mrs. Barrow, is it?
    bonnie: Miss Parker. Hold still, this'll sting.
+   boyle: I've been a policeman thirty years. You know which ones got clean away? The dull ones. The ones who never wrote to anybody.
    boyle: You do that well.
    bonnie: I've had the practice. Clyde, give him a shirt. He can't go home to his wife like that.`,{music:'blues'}),
   st('buy',{item:'blue_plate',count:4,at:'drive_diner',objective:'Get four breakfasts from the Sixty-Six Diner. The chief will have the pork chop. He has had that kind of morning'}),
@@ -94,8 +95,10 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
    clyde: She's a Ford.
    bonnie: Hello, Ford.`}),
   use('@tully','Trade plates','Tully has a set from Arkansas',{hold:2,spawn:[who('tully','Tully Banks','worker',F('west_dallas_scrap',3,3),'tully_banks')],say:`tully: Man was here. Big, quiet. Didn't ask me anything. Bought a hubcap, stood there a while, and left it on the counter.
+   clyde: What'd he ask you?
+   tully: One thing. He asked had I ever seen you walk anywhere.
    clyde: What'd you tell him?
-   tully: Nothing. He thanked me for it.`}),
+   tully: I said I never had. He thanked me for it.`}),
   ...branch([['st_trail_west',talk(`tully: Had dust in his cuffs. Kansas dust, or Cimarron. He'd been a long way to look at nothing.
    bonnie: I wrote him a verse.
    tully: He had it folded in his hatband.`)],['st_trail_north',talk(`tully: He asked me did I know anything about a goat.
@@ -153,6 +156,14 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
    bonnie: ...I can't rhyme that with anything.
    clyde: No. I never could either.`),
   st('minigame',{game:'poem',opts:{theme:'last_page',lines:4,words:['supper','both','gate','remember']},objective:'Five words, one verse. Finish it, then give it to Mama'}),
+  ...branch([['st_lied_emma',[pick('She has never said another word about Houston, and the company that did not exist. It is a lovely evening. It would be a pity to spoil it.',[
+   ['leave_it','Leave it lie. Give her the poem','',{st_houston_left:true}],
+   ['truth_now','"I knew, Mama. When I took the good coat. I knew what it was, and I looked you in the face and said cosmetics."','',{st_emma_truth:true},{sympathy:-3}]]),
+   ...branch([['st_emma_truth',talk(`emma: You might have let me have tonight.
+   bonnie: I know it.
+   emma: I sat by that telephone a week, Bonnie. I had the operator looking for a building.
+   bonnie: I know it, Mama. I won't do it again. Whatever it is, from now on, I'll tell you. Even if I can't say it.
+   emma: ...I'm going to sit in the car a while.`)]])]]]),
   use('@emma','Give Mama the poem','Put it in her hand',{hold:2}),
   talk(`emma: I haven't got my glasses.
    bonnie: You've got them on.
@@ -170,7 +181,8 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
    clyde: What do you pray now?
    cumie: That it's quick, son. God forgive me. That it's quick and that it's together.
    clyde: I'd say amen to that.`),
-  st('minigame',{game:'sax',opts:{song:'levee_blues',difficulty:1},objective:'Henry has brought the old saxophone. One tune',music:'romance'}),
+  ...branch([['st_emma_truth',talk(`henry_b: I brought the old saxophone, son. I thought we might have a tune.
+   clyde: Not tonight, Pop. She's only just stopped.`)]],[st('minigame',{game:'sax',opts:{song:'levee_blues',difficulty:1},objective:'Henry has brought the old saxophone. One tune',music:'romance'})]),
   go(R('sharecropper_row',60),'It is time. Nobody has said so. Henry has started folding the blanket',{inVehicle:true,music:'sorrow',radius:16}),
   cut('',[shot('sharecropper_row',[-6,1.6,10],'@emma',7,`emma: She waved till the bend. She never does that. She always says it's bad luck to look back.`,{to:[0,2,6],fov:32})])],
  rewards:{money:0,sympathy:2,fame:0,items:{red_beans:2},unlock:{flags:{st_last_visit:true}}},medals:[{id:'ghost',text:'Nobody saw the tan Ford go',test:'stealth'},{id:'gleam',text:'Keep the new car new',test:'vehicleHealth>70'}]}),
@@ -287,6 +299,35 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
   ...branch([['st_roof_leaks',talk(`clyde: I'll do that roof properly. There's a man in Gibsland has shingles.
    bonnie: Leave the one that says SNUFF.`)]],[talk(`clyde: Not a drop. Not one drop, did you see?
    bonnie: I saw. I'd put it on the sign. Barrow. Roofs.`)]),
+  jump('gate_1','st_kind_waitress'),jump('no_knock'),label('gate_1'),
+  jump('gate_2','st_told_emma'),jump('gate_2','st_emma_truth'),jump('no_knock'),label('gate_2'),
+  jump('gate_3','st_returned_rattle'),jump('no_knock'),label('gate_3'),
+  jump('gate_4','st_blanche_told'),jump('gate_4','st_read_blanche'),jump('no_knock'),label('gate_4'),
+  jump('gate_5','st_burned_negatives'),jump('no_knock'),label('gate_5'),
+  jump('gate_6','st_undertaker_paid'),jump('no_knock'),label('gate_6'),
+  jump('gate_7','st_cory_gentle'),jump('no_knock'),label('gate_7'),
+  jump('gate_8','st_henry_welcomed'),jump('no_knock'),label('gate_8'),
+  jump('no_knock','st_hamer_knew'),jump('no_knock','st_took_decoy'),
+  jump('gate_9','st_hat_off'),jump('no_knock'),label('gate_9'),
+  jump('gate_10','st_warned_clyde'),jump('no_knock'),label('gate_10'),
+  cut('',[shot('cole_house',[-7,1.7,10],'@ava_n',5,`ava_n: I won't come in.
+    bonnie: Mrs. Methvin? You're wet through.
+    ava_n: I got as far as your gate, and I turned round, and I got as far as the road, and I turned round.`,{fov:34}),
+   shot('@ava_n',[.7,1.5,1.4],'@ava_n',7,`ava_n: My boy said you never asked his name. In that fog. He said you only said, everybody goes. ...Did you tell your mother that you'd be home some time?
+    clyde: Yes ma'am.
+    ava_n: So did he. That's all it is. That's all it ever was.`,{near:'cole_house',fov:28,to:[0,0,-.2]})],{music:'tension',weather:'rain',spawn:[who('ava_n','Ava Methvin','woman_town',F('cole_house',0,4),'ava_methvin')],place:[act('ava_n',F('cole_house',0,4),'bonnie'),act('bonnie',F('cole_house',0,1),'ava_n')]}),
+  pick('She is looking at the front left wheel of the tan Ford, and not at you. "I wouldn\'t come Wednesday," she says, "if it was me."',[
+   ['thank','"It\'s kind of you to walk so far, ma\'am. Mind the step, it\'s new." Let her go home','',{st_ava_came:true}],
+   ['ask','Bring her a chair. Ask her nothing. Wait','',{st_ava_came:true,st_way_out:true}]]),
+  ...branch([['st_way_out',talk(`ava_n: There's six of them. They've been lying up there since last night. He's to have the wheel off, and you're to stop, because you always do.
+   clyde: And if we don't come?
+   ava_n: Then they'll know that somebody walked over here in the rain. It isn't you they'd hang for it.
+   bonnie: Drink that. It's the good cup. ...What's the law going to do to you if we do come, and it all goes just the way they want it?
+   ava_n: Why, nothing.
+   bonnie: Clyde. Come outside a minute.`,{with:'ava_n'})]],[talk(`ava_n: No. Well. I said it. Nobody can say I never said it.
+   clyde: What did she mean?
+   bonnie: ...She meant what she said.`)]),
+  label('no_knock'),
   cut('',[shot('cole_house',[5,1.6,8],'cole_house',7,`bonnie: Leave the door open. You can hear the frogs.
     clyde: They sound like a flat tyre.
     bonnie: Clyde. If we'd met some other way.
@@ -294,6 +335,7 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
  rewards:{money:0,sympathy:3,fame:0,items:{},unlock:{safehouses:['cole_house'],flags:{st_black_lake:true}}},medals:[{id:'peace',text:'A quiet day: nobody hurt',test:'noKills'},{id:'shelf',text:'Take no damage',test:'noDamage'}]}),
 
 mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
+ requires:{missions:['st_32_black_lake'],flags:{st_way_out:false,st_ford_gone:false},afterDay:dayOf('23 May 1934')},
  blurb:'Wednesday.',
  setup:{hour:8,weather:'clear',heat:0,character:'bonnie',teleport:'cole_house'},
  stages:[
@@ -349,6 +391,10 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
    bonnie: And then wherever I like.
    clyde: Say where.
    bonnie: ...I'm thinking. Keep driving, I'm thinking.`)]]),
+  ...branch([['st_ava_came',talk(`bonnie: She said not to come.
+   clyde: I know what she said.
+   bonnie: Even if?
+   clyde: There's a boy stood in that road. ...It might be only a wheel.`)]]),
   jump('last_tease','st_first_tease'),jump('last_cup','st_first_cup'),
   talk(`bonnie: What do you do, when you're not driving?
    clyde: You asked me that before.
@@ -409,7 +455,8 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
   st('ending',{id:'the_poem',text:'Bonnie Parker was twenty-three and Clyde Barrow was twenty-five. Nine peace officers and several civilians were killed by the gang, and nobody wrote verses for them. The two were buried in separate cemeteries, on opposite sides of the river. Opal Reeves printed the poem on page one, without the cigar. It scanned.'}),jump('fin'),
   label('e_photo'),
   st('ending',{id:'the_photograph',text:'Bonnie Parker was twenty-three and Clyde Barrow was twenty-five. Nine peace officers and several civilians were killed by the gang, and their photographs were printed once, and small. The two were buried in separate cemeteries, on opposite sides of the river. The picture with the cigar ran in every paper in the country. It is still running.'}),
-  label('fin')],
+  label('fin'),
+  ...branch([['st_ava_came',talk(`Newspaper, page nine: Mrs. Ava Methvin told the inquest that she had walked over to the Cole house on the Monday night, in the rain, and had been given a kind answer. She was not asked what she had said.`,{music:null})]],[talk(`Newspaper, page nine: Mrs. Ava Methvin told the inquest that she had walked as far as the gate of the Cole house on the Monday night, in the rain, and stood there some time, and gone home again. She was not asked why.`,{music:null})])],
  rewards:{money:0,sympathy:10,fame:50,items:{},unlock:{flags:{st_story_complete:true}}},medals:[{id:'slowly',text:'Nobody else hurt on the last day',test:'noKills'}],
  epilogue:'The story is over. The roads are still there: you can go on driving them, in any year before this one.',
  news:{headline:'BARROW AND PARKER SLAIN IN LOUISIANA',body:'Two years, thirteen graves. Six officers waited two nights in the pines at Sailes. A half-eaten sandwich was found on the seat.'}}),

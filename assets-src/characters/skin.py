@@ -37,7 +37,14 @@ def hairline(th):
     """height of the edge of the hair at an angle round the head (0 front)"""
     return np.interp(np.abs(th), np.radians([0, 18, 30, 40, 47, 52, 58, 66, 78, 84, 100, 112, 125, 150, 180]), [6.5, 6.75, 6.5, 5.3, 3.9, 2.6, 1.6, 1.0, -.6, -1.0, 2.2, 1.0, -3.6, -6.4, -7.2])
 def paint(H, look, size=2048):
-    L = dict(L0); L.update(look); r3_ = lambda a, b, c: np.sqrt(((x - a[0]) / b) ** 2 + ((z - a[2]) / c) ** 2 + ((y - a[1]) / (2 * b)) ** 2); G = ground(size); P, N = G['P'].astype('f4'), G['N']; cov = G['cov']; x = np.abs(P[..., 0]); X = P[..., 0]; y = P[..., 1] - 6.2; z = P[..., 2]; s = int(L['seed']); fe = H['fem']; ag = L['age']; Q = P + s * 17.3; fr = ss(3, 6, y); ear = ss(7.4, 7.9, x + .06 * np.abs(z)) * ss(-4.5, -3.5, z) * ss(4.5, 3.5, z) * ss(-.5, -1.2, y - 0 * x) ; shut = ss(.55, .12, G['open']); nos = shut * ga(r3_((.95, 9.2, -4.9), 1.0, .9), 1) * 2.2; nos = np.clip(nos, 0, 1)
+    """the whole head, painted in bands so that a big picture does not need much memory"""
+    G = ground(size); n = max(1, size // 512); e = 10; o = {}
+    for b in range(n):
+        a0, a1 = b * size // n, (b + 1) * size // n; lo, hi = max(0, a0 - e), min(size, a1 + e); t = _paint(H, look, {k: v[lo:hi] for k, v in G.items()}, size)
+        for k, v in t.items(): o.setdefault(k, []).append(v[a0 - lo:a1 - lo].astype('f4'))
+    cov = G['cov']; return {k: spread(np.concatenate(v), cov) for k, v in o.items()}
+def _paint(H, look, G, size):
+    L = dict(L0); L.update(look); r3_ = lambda a, b, c: np.sqrt(((x - a[0]) / b) ** 2 + ((z - a[2]) / c) ** 2 + ((y - a[1]) / (2 * b)) ** 2); P, N = G['P'].astype('f4'), G['N']; cov = G['cov']; x = np.abs(P[..., 0]); X = P[..., 0]; y = P[..., 1] - 6.2; z = P[..., 2]; s = int(L['seed']); fe = H['fem']; ag = L['age']; Q = P + s * 17.3; fr = ss(3, 6, y); ear = ss(7.4, 7.9, x + .06 * np.abs(z)) * ss(-4.5, -3.5, z) * ss(4.5, 3.5, z) * ss(-.5, -1.2, y - 0 * x) ; shut = ss(.55, .12, G['open']); nos = shut * ga(r3_((.95, 9.2, -4.9), 1.0, .9), 1) * 2.2; nos = np.clip(nos, 0, 1)
     n1 = fbm(Q * .55, 4, s); n2 = fbm(Q * 2.2, 3, s + 9); n3 = noise3(Q * 9, s + 3); fine = noise3(Q * 26, s + 4)
     d1, d2, _ = worley(Q * 11., s) # pores, about a millimetre apart
     e1, e2, _ = worley(Q * 22. * A(1, 1, 1), s + 5)
@@ -88,4 +95,4 @@ def paint(H, look, size=2048):
     # hollows of creases are redder and darker
     cr = np.clip(-hgt / .03, 0, 1); C = C * (1 - cr[..., None] * A(.16, .30, .30) * (1 - .6 * dk))
     ro = .50 - .10 * nose - .06 * fore - .04 * chin + .05 * cheek + .06 * n2 * .6 + .05 * n3 * .5 + .05 * ss(.3, .1, d1) - (.06 + .08 * fe) * lips * (1 + L['lipstick'] * .3) - .12 * wet + .10 * scalp * .5 + .10 * L['powder'] * (1 - lips) + .03 * ag + .10 * L['dirt'] * .5; ro = np.where(inner, .25, ro); ro = mix(ro, .22, ss(7.4, 8.0, G['eye']))
-    C = spread(np.clip(C, .002, .95), cov); nr = spread(nr, cov); ro = spread(np.clip(ro, .15, .9), cov); return dict(rgb=C.astype('f4'), nrm=nr.astype('f4'), rough=ro.astype('f4'))
+    return dict(rgb=np.clip(C, .002, .95), nrm=nr, rough=np.clip(ro, .15, .9))

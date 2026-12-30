@@ -187,7 +187,7 @@ mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
    hamer: Tight?
    sutter: ...No. He said not.
    hamer: Then they'll slow down for people. I can use that.`)]]),
-  use(F('cattle_ranch',-20,24),'Look at the ashes','Last week\'s camp. Somebody has been here since you left',{hold:3,grade:'color',teleport:'cattle_ranch',checkpoint:true,spawn:[parked('camp_ford','ford_v8_sedan','cattle_ranch',10),thing('notecard','road_map',F('cattle_ranch',-17,27),'Index card'),prop('ash','campfire',F('cattle_ranch',-20,24))]}),
+  st('photograph',{at:F('cattle_ranch',-20,24),objective:'Last week\'s camp. Look it over. Somebody has been here since you left, and has put the stones back',grade:'color',teleport:'cattle_ranch',checkpoint:true,spawn:[parked('camp_ford','ford_v8_sedan','cattle_ranch',10),thing('notecard','road_map',F('cattle_ranch',-17,27),'Index card'),prop('ash','campfire',F('cattle_ranch',-20,24))]}),
   st('collect',{keys:['notecard'],objective:'He dropped something. Or left it'}),
   talk(`bonnie: "She smokes Camels. He smokes Bull Durham. Lettuce for a rabbit. Bean cans, always the same brand. They leave facing the road." Clyde. He's writing a poem about us.
    clyde: How'd he know about the rabbit?
@@ -253,8 +253,7 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
    ['overpay','Put twenty dollars under the counter bell and go','',{st_priddy_paid:true},{money:-20,sympathy:2}],
    ['go','"Not far, ma\'am."','',{}]]),
   go('grapevine_road','Drive to Dove Road. The families will come at four',{inVehicle:true,checkpoint:true}),
-  use(F('grapevine_road',-6,8),'Spread the blanket','Set out the picnic',{hold:2,spawn:[thing('b1','apple',F('grapevine_road',-10,14),'Bluebonnets'),thing('b2','apple',F('grapevine_road',4,18),'Bluebonnets'),thing('b3','apple',F('grapevine_road',-14,5),'Bluebonnets')]}),
-  st('collect',{keys:['b1','b2','b3'],objective:'Pick bluebonnets while you wait'}),
+  st('collect',{keys:['b1','b2','b3'],objective:'The families will come at four. Pick bluebonnets for the blanket while you wait',spawn:[thing('b1','apple',F('grapevine_road',-10,14),'Bluebonnets'),thing('b2','apple',F('grapevine_road',4,18),'Bluebonnets'),thing('b3','apple',F('grapevine_road',-14,5),'Bluebonnets')]}),
   st('collect',{keys:['hat_lid','lettuce_leaf','sonny_loose'],objective:'The hatbox is empty. Sonny Boy is somewhere in four acres of bluebonnets. Somebody take the lid, somebody the lettuce, and somebody the rabbit',spawn:[{...thing('hat_lid','cloche',F('grapevine_road',-3,7),'Lid of a hatbox'),quest:true},{...thing('lettuce_leaf','groceries',F('grapevine_road',2,10),'A leaf of lettuce, bitten'),quest:true},{...thing('sonny_loose','rabbits',F('grapevine_road',-20,24),'Sonny Boy, pretending to be a stone'),quest:true}],say:`clyde: He went LEFT!
    henry_methvin: I got him! I got- that's a stump.
    bonnie: Don't laugh, you'll frighten him! Henry, you're laughing. I never saw you laugh.`}),

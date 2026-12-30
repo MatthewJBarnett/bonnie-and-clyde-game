@@ -192,11 +192,15 @@ def bake(B, mats, atlases, sizes, name, outdir, samples=1, tex=True):
         if (at, c.key, len(c.P)) in seen: continue
         seen.add((at, c.key, len(c.P))); per.setdefault(at, []).append(c)
     os.makedirs(outdir, exist_ok=True)
+    import hashlib; here = os.path.dirname(os.path.abspath(__file__)); src = ''.join(open(os.path.join(here, x)).read() for x in ('cars_mesh.py', 'carlib.py', 'cars_parts.py')) + repr(getattr(B, 'spec', '')) + open(__file__).read().split('# ---- photographs')[0]; key = hashlib.md5(src.encode()).hexdigest()
     for at, cs in per.items():
+        kf = os.path.join(TMP, f'{name}_{at}.key'); done = {t: os.path.join(TMP, f'T_{name}_{at}_{t}.{e}') for t, e in (('BC', 'jpg'), ('ORM', 'jpg'), ('N', 'png'))}
+        if os.path.exists(kf) and open(kf).read() == key: final[at] = image_material(at, done); print('REUSED', at); continue
         S_ = sizes[at]; ids = {id(c) for c in cs}; o = to_mesh('bake_' + at, cs, None, mats, np.zeros(3)); occ = to_mesh('occ', [c for c in B.chunks if id(c) not in ids and c.st not in FLAT], None, mats, np.zeros(3))
-        o.data.uv_layers.active = o.data.uv_layers['UVMap']; o.data.uv_layers['UVMap'].active_render = True; me = o.data; used = [m for m in me.materials]
+        o.data.uv_layers.active = o.data.uv_layers['UVMap']; o.data.uv_layers['UVMap'].active_render = True; me = o.data; l0 = me.uv_layers.new(name='atlas0', do_init=False); q_ = np.empty(len(me.loops) * 2, 'f'); me.uv_layers['UVMap'].data.foreach_get('uv', q_); l0.data.foreach_set('uv', q_); me.uv_layers.active = me.uv_layers['UVMap']; used = [m for m in me.materials]
+        uv0 = np.empty(len(o.data.loops) * 2, 'f'); o.data.uv_layers['UVMap'].data.foreach_get('uv', uv0); uv0 = uv0.reshape(-1, 2)
         def run(kind, size, spp, color):
-            im = bpy.data.images.new('b', size, size, alpha=False, float_buffer=False); im.colorspace_settings.name = 'sRGB' if color else 'Non-Color'; tmp = []
+            T_ = min(size, 2048); im = bpy.data.images.new('b', T_, T_, alpha=False, float_buffer=False); im.colorspace_settings.name = 'sRGB' if color else 'Non-Color'; tmp = []
             for m in used:
                 g = next(x[1] for x in mats.values() if isinstance(x, tuple) and x[0] == m); t = m.node_tree; n = t.nodes.new('ShaderNodeTexImage'); n.image = im; t.nodes.active = n; tmp.append((t, n))
                 if kind != 'normal':
@@ -205,28 +209,34 @@ def bake(B, mats, atlases, sizes, name, outdir, samples=1, tex=True):
                     elif kind == 'orm': c = t.nodes.new('ShaderNodeCombineColor'); tmp.append((t, c)); [G_.put(c.inputs[i], v) for i, v in enumerate((G_.out['dust'], G_.out['rough'], G_.out['metal']))]; t.links.new(c.outputs[0], e.inputs[0])
                     elif kind == 'ao': a = t.nodes.new('ShaderNodeAmbientOcclusion'); a.samples = 24; a.inputs['Distance'].default_value = .30; b2 = t.nodes.new('ShaderNodeAmbientOcclusion'); b2.samples = 16; b2.inputs['Distance'].default_value = .05; cc = t.nodes.new('ShaderNodeCombineColor'); tmp += [(t, a), (t, b2), (t, cc)]; t.links.new(a.outputs['AO'], cc.inputs[0]); t.links.new(b2.outputs['AO'], cc.inputs[1]); t.links.new(cc.outputs[0], e.inputs[0])
                     t.links.new(e.outputs[0], G_.out['o'].inputs[0])
-            s.cycles.samples = spp; s.cycles.use_denoising = False; kit.select([o]); bpy.ops.object.bake(type='NORMAL' if kind == 'normal' else 'EMIT', margin=6, use_clear=True); px = np.empty(size * size * 4, 'f'); im.pixels.foreach_get(px); bpy.data.images.remove(im)
+            s.cycles.samples = spp; s.cycles.use_denoising = False; kit.select([o]); full = np.zeros((size, size, 3), 'u1'); q = size // T_; lay = o.data.uv_layers['UVMap'].data
+            for ty in range(q): # in tiles, to keep memory low
+                for tx in range(q):
+                    if q > 1: lay.foreach_set('uv', (uv0 * q - A([tx, ty], 'f')).ravel()); o.data.update()
+                    bpy.ops.object.bake(type='NORMAL' if kind == 'normal' else 'EMIT', margin=6, use_clear=True); px = np.empty(T_ * T_ * 4, 'f'); im.pixels.foreach_get(px); full[ty * T_:(ty + 1) * T_, tx * T_:(tx + 1) * T_] = (np.clip(px.reshape(T_, T_, 4)[..., :3], 0, 1) * 255 + .5).astype('u1'); del px
+            if q > 1: lay.foreach_set('uv', uv0.ravel()); o.data.update()
+            bpy.data.images.remove(im)
             for t, n in tmp: t.nodes.remove(n)
             for m in used: g = next(x[1] for x in mats.values() if isinstance(x, tuple) and x[0] == m); m.node_tree.links.new(g.out['bsdf'].outputs[0], g.out['o'].inputs[0])
-            return px.reshape(size, size, 4)[::-1, :, :3].copy()
-        ao = run('ao', S_ // 4, 2, False); f8 = os.path.join(TMP, f'{name}_{at}_ao.png'); Image.fromarray((ao * 255).astype('u1')).filter(ImageFilter.GaussianBlur(.7)).save(f8); aoi = bpy.data.images.load(f8); aoi.colorspace_settings.name = 'Non-Color'; tmpn = []
+            return full[::-1]
+        ao = run('ao', S_ // 4, 2, False); f8 = os.path.join(TMP, f'{name}_{at}_ao.png'); Image.fromarray(ao).filter(ImageFilter.GaussianBlur(.7)).save(f8); aoi = bpy.data.images.load(f8); aoi.colorspace_settings.name = 'Non-Color'; tmpn = []
         for m in used:
             t = m.node_tree; q = t.nodes.get('CREV')
-            if q and q.outputs['AO'].links: n = t.nodes.new('ShaderNodeTexImage'); n.image = aoi; u = t.nodes.new('ShaderNodeUVMap'); u.uv_map = 'UVMap'; t.links.new(u.outputs[0], n.inputs[0]); c_ = t.nodes.new('ShaderNodeSeparateColor'); t.links.new(n.outputs[0], c_.inputs[0]); L = [k.to_socket for k in q.outputs['AO'].links]; [t.links.new(c_.outputs[1], k) for k in L]; tmpn.append((t, q, L, (n, u, c_)))
+            if q and q.outputs['AO'].links: n = t.nodes.new('ShaderNodeTexImage'); n.image = aoi; u = t.nodes.new('ShaderNodeUVMap'); u.uv_map = 'atlas0'; t.links.new(u.outputs[0], n.inputs[0]); c_ = t.nodes.new('ShaderNodeSeparateColor'); t.links.new(n.outputs[0], c_.inputs[0]); L = [k.to_socket for k in q.outputs['AO'].links]; [t.links.new(c_.outputs[1], k) for k in L]; tmpn.append((t, q, L, (n, u, c_)))
         col = run('col', S_, samples, True); orm = run('orm', S_, samples, False); nor = run('normal', S_, samples, False); ao = ao[..., 0]
         for t, q, L, ns in tmpn: [t.links.new(q.outputs['AO'], k) for k in L]; [t.nodes.remove(n) for n in ns]
-        ao = np.asarray(Image.fromarray((ao * 255).astype('u1')).filter(ImageFilter.GaussianBlur(1)).resize((S_, S_), Image.BICUBIC), 'f') / 255; dust = orm[..., 0].copy(); orm[..., 0] = ao; f = {}
-        def sv(a, tag, ext, **q): p = os.path.join(outdir if tag == 'MASK' else TMP, f'T_{name}_{at}_{tag}.{ext}'); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype('u1')).save(p, **q); f[tag] = p
+        ao = np.asarray(Image.fromarray(ao).filter(ImageFilter.GaussianBlur(1)).resize((S_, S_), Image.BICUBIC)); orm = orm.copy(); dust = orm[..., 0].copy(); orm[..., 0] = ao; f = {}
+        def sv(a, tag, ext, **q): p = os.path.join(outdir if tag == 'MASK' else TMP, f'T_{name}_{at}_{tag}.{ext}'); Image.fromarray(a).save(p, **q); f[tag] = p
         sv(col, 'BC', 'jpg', quality=94, subsampling=0); sv(orm, 'ORM', 'jpg', quality=93, subsampling=0); sv(nor, 'N', 'png')
-        if at == 'paint': pm = np.zeros_like(col); pm[..., 0] = paint_mask(cs, S_); pm[..., 1] = dust; pm[..., 2] = np.clip((orm[..., 1] - .35) * 2, 0, 1); sv(pm, 'MASK', 'jpg', quality=90)
-        final[at] = image_material(at, f); bpy.data.objects.remove(o); bpy.data.objects.remove(occ); print('BAKED', at, S_, time.strftime('%T'), flush=True)
+        if at == 'paint': pm = np.zeros_like(col); pm[..., 0] = paint_mask(cs, S_); pm[..., 1] = dust; pm[..., 2] = np.clip((orm[..., 1].astype('f') - 90) * 2, 0, 255); sv(pm, 'MASK', 'jpg', quality=90)
+        open(kf, 'w').write(key); final[at] = image_material(at, f); bpy.data.objects.remove(o); bpy.data.objects.remove(occ); print('BAKED', at, S_, time.strftime('%T'), flush=True)
     for o in s.objects: o.hide_render = False
     return final
 def paint_mask(cs, S_):
     im = Image.new('L', (S_, S_)); d = ImageDraw.Draw(im)
     for c in cs:
         if c.st.startswith('paint'): q = c.at * S_; a, b = q.min(0) - 3, q.max(0) + 3; d.rectangle((a[0], S_ - b[1], b[0], S_ - a[1]), fill=255)
-    return np.asarray(im, 'f') / 255
+    return np.asarray(im)
 def image_material(name, f):
     m = bpy.data.materials.new(name); m.use_nodes = True if not m.node_tree else m.use_nodes; t = m.node_tree; p = kit.principled(m)
     def tex(k, raw): n = t.nodes.new('ShaderNodeTexImage'); n.image = bpy.data.images.load(f[k]); n.image.colorspace_settings.name = 'Non-Color' if raw else 'sRGB'; return n

@@ -202,7 +202,8 @@ def finish(a, tags, notes, col, views, chunks, floor):
             for i in range(len(K)):
                 if (l == i).any(): K[i] = np.average(c[l == i], axis=0, weights=w[l == i])
         u = {v: i for i, v in enumerate(sorted(set(l.tolist())))}; [p.__setitem__('chunk', u[int(q)]) for p, q in zip(a.parts, l)]
-    elif fr: [p.__setitem__('chunk', 0) for p in a.parts] O = {}; dec = {}
+    elif fr: [p.__setitem__('chunk', 0) for p in a.parts]
+    O = {}; dec = {}
     nm = (lambda c: a.names.get(c, f'chunk_{c}')) if chunks else (lambda c: a.name)
     fuv = {}
     for pi_, p in enumerate(a.parts):     # collect lettered faces first

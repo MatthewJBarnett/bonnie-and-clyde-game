@@ -215,7 +215,7 @@ const alibi={
 const costs={
  ...side('costs','Fourteen Dollars and Costs','Caldwell, September 1932',192,giver('Cumie Barrow','woman_town','barrow_station','cumie_barrow'),
   'Henry Barrow went down to Caldwell for scrap iron on Tuesday with the mule. On Thursday the mule came back.'),
- setup:{hour:8,weather:'heat'},
+ setup:{hour:11,weather:'heat'},
  stages:[
   talk('cumie_barrow',`cumie_barrow: He went Tuesday for scrap iron. This morning the mule walked in and stood at the pump like it wanted to tell me something.
    clyde: Mules don't leave Daddy. Daddy barely leaves mules.
@@ -359,6 +359,11 @@ const costs={
      > as: widow`),
   label('night'),
   {type:'switch',to:'clyde'},
+  st('wait','Haul sacks with the other Smiths until the lamps go out in the gin office',{seconds:12,hour:20.8,music:'sorrow',say:`Mr. Smith, picker: Don't fill it so full. They only bring a bigger one.
+    clyde: Which Smith are you?
+      > any
+      > as: smith
+    Mr. Smith, picker: I'm the one from March.`}),
   st('sneak','After dark, get to the gin office where Tibbs keeps the cash box',{at:open('cotton_gin',8,-8,{layer:'back'}),detectors:['gin_a','gin_b','renfro'],checkpoint:true,music:'tension',
    say:`bonnie: You owe me money, Smith.
      > any
@@ -889,7 +894,7 @@ const dime={
 // 6. The doctor cannot leave the hospital without being followed, so for one night there are nine Bonnie Parkers.
 const everybody={
  ...side('everybody','Everybody Is Bonnie Parker','Late June 1933',479,giver('Dr. Irene Voss','doctor','dallas_hospital','irene_voss'),
-  'Bonnie\'s burn has gone bad, in a cabin in the Ozarks. The one doctor who will come is followed wherever she goes. Somebody has to be followed instead.',{missions:['st_20_burn_salve'],beforeDay:508}),
+  'Bonnie\'s burn has gone bad, in a cabin in the Ozarks. The one doctor who will come is followed wherever she goes. Somebody has to be followed instead.',{missions:['st_20_burn_salve'],flags:{st_buck_wounded:false},beforeDay:503}),
  setup:{hour:18.5,weather:'clear',character:'clyde'},
  stages:[
   talk('irene_voss',`irene_voss: Burned to the bone, two weeks ago, and now it has gone bad. What have you been putting on it?
@@ -983,11 +988,11 @@ const everybody={
      > bonnie: {other}. Is it true about Hattie?
     clyde: She kicked a deputy.
     bonnie: Oh, that's nice. That is... don't stop talking.`}),
-  st('wait','Wait for morning',{seconds:15,music:'romance',weather:'fog'}),
+  st('wait','Sit with her until the fever turns',{seconds:15,music:'romance',weather:'fog'}),
   jump('lit','law_dunning_lamp'),
   talk('walt_dunning',`irene_voss: She will keep the leg. She will not walk straight on it.
    walt_dunning: Doctor, would you ask him to untie me? I would like to go and be angry somewhere else.
-   clyde: You could have finished us, Sergeant. One word, all night. There's a road down there.
+   clyde: You could have finished us, Sergeant. One word, all that time. There's a road down there.
    walt_dunning: She was sleeping.`),
   ending('tie','Dunning reported that he had been overpowered by Bonnie Parker, which made ten. The county fined Hattie Yoder two dollars for the kick. She has it framed.'),
   jump('done'),

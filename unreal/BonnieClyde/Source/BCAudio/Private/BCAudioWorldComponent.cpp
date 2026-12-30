@@ -7,6 +7,7 @@
 #include "GameFramework/Actor.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
+#include "BCRadioProgramme.h"
 #include "Interfaces/BCEconomyInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "Net/Core/PushModel/PushModel.h"
@@ -25,6 +26,7 @@ void UBCAudioWorldComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 	Params.bIsPushBased = true;
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCAudioWorldComponent, Sounds, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCAudioWorldComponent, Bulletin, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(UBCAudioWorldComponent, OnAir, Params);
 }
 
 float UBCAudioWorldComponent::GetServerTime() const
@@ -57,6 +59,7 @@ void UBCAudioWorldComponent::BeginPlay()
 	Listen(TEXT("BC.Event.Law.Heat"));
 	Listen(TEXT("BC.Event.Law.Cleared"));
 	Listen(TEXT("BC.Event.Weather.Warning"));
+	StationsFrom = GetServerTime() + 8.f;
 	GivePlayersTheirComponent();
 }
 
@@ -86,6 +89,59 @@ void UBCAudioWorldComponent::GivePlayersTheirComponent()
 	}
 }
 
+FBCRadioProgramme& UBCAudioWorldComponent::GetProgramme()
+{
+	if (!Programme.IsValid())
+	{
+		Programme = MakeShared<FBCRadioProgramme>();
+	}
+	Programme->Load(this);
+	return *Programme;
+}
+
+void UBCAudioWorldComponent::RunStations()
+{
+	const float Now = GetServerTime();
+	if (Now < StationsFrom)
+	{
+		return;
+	}
+	FBCRadioProgramme& Sending = GetProgramme();
+	bool bChanged = false;
+	for (const FBCRadioStation& Station : Sending.GetStations())
+	{
+		const int32 At = OnAir.IndexOfByPredicate([&Station](const FBCOnAir& Entry) { return Entry.Station == Station.Id; });
+		if (At != INDEX_NONE && Now < OnAir[At].StartTime + OnAir[At].Seconds)
+		{
+			continue;
+		}
+		FBCOnAir Next;
+		if (Sending.Choose(this, Station, Next))
+		{
+			// A breath between two items, in which the start reaches everybody. At the very first moment they are in the middle of something.
+			Next.StartTime = At == INDEX_NONE ? Now - FMath::FRandRange(0.f, Next.Seconds * 0.5f) : Now + 1.f;
+			if (At == INDEX_NONE)
+			{
+				OnAir.Add(Next);
+			}
+			else
+			{
+				OnAir[At] = Next;
+			}
+			bChanged = true;
+		}
+		else if (At != INDEX_NONE)
+		{
+			OnAir.RemoveAt(At);
+			bChanged = true;
+		}
+	}
+	if (bChanged)
+	{
+		MARK_PROPERTY_DIRTY_FROM_NAME(UBCAudioWorldComponent, OnAir, this);
+	}
+}
+
 void UBCAudioWorldComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -94,6 +150,8 @@ void UBCAudioWorldComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 		return;
 	}
 	GivePlayersTheirComponent();
+
+	RunStations();
 
 	const float Now = GetServerTime();
 	for (int32 At = Sounds.Items.Num() - 1; At >= 0; --At)

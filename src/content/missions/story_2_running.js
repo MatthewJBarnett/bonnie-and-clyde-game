@@ -318,7 +318,7 @@ mission(C,'st_12_red_lamp','The Lamp in the Window','6 January 1933','st_11_chri
    wd_jones: What if it's lit and it's not supposed to be?
    clyde: Then I'll hear about it.`,{spawn:[parked('block_car','ford_v8_b400','west_dallas_church',10)]}),
   go(R('west_dallas_store',-40),'Walk up to the grocery',{onFoot:true,music:'tension'}),
-  use(F('west_dallas_store',-7,8),'Watch the window','Stand in the dark a minute and look',{hold:4,say:`clyde: It's lit. ...She's never got that curtain closed. Nell hates that curtain.`}),
+  st('photograph',{at:F('west_dallas_store',0,0),objective:'Stand in the dark a minute, and look at the window. Look at all of it',say:`clyde: It's lit. ...She's never got that curtain closed. Nell hates that curtain.`}),
   pick('The lamp burns very steadily.',[
    ['back','Go round by the alley','alley',{st_lamp_alley:true}],
    ['knock','Go up and knock. Nell is a friend','porch',{st_lamp_porch:true}]]),

@@ -6,6 +6,7 @@
 #if !UE_BUILD_SHIPPING
 
 #include "BCDataSubsystem.h"
+#include "BCGameUserSettings.h"
 #include "BCLog.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -387,8 +388,9 @@ namespace BCPerfFlight
 		int32 Width = 0;
 		int32 Height = 0;
 		Player->GetViewportSize(Width, Height);
+		const UBCGameUserSettings* Settings = UBCGameUserSettings::Get();
 		const IConsoleVariable* Percentage = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
-		Tell(*Flight, FString::Printf(TEXT("%s, window %d x %d, r.ScreenPercentage %s, %d player(s)"), *FDateTime::Now().ToString(), Width, Height, Percentage ? *Percentage->GetString() : TEXT("?"), World->GetNumPlayerControllers()));
+		Tell(*Flight, FString::Printf(TEXT("%s, level %d, hardware rays %d, window %d x %d, r.ScreenPercentage %s, %d player(s)"), *FDateTime::Now().ToString(), Settings ? static_cast<int32>(Settings->GetPreset()) : -1, Settings && Settings->UsesHardwareRayTracing() ? 1 : 0, Width, Height, Percentage ? *Percentage->GetString() : TEXT("?"), World->GetNumPlayerControllers()));
 		Player->SetViewTarget(Camera);
 		BeginStop(*Flight, World, *Player);
 		Flight->Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateStatic(&Step), 0.f);

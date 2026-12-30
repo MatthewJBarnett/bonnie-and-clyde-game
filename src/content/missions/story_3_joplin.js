@@ -207,7 +207,10 @@ cut('',[shot('@bonnie',[-2,1.3,4],'@bonnie',4,`wd_jones: That's the one! You loo
     bonnie: We look like ghosts. Quick, quick, before it blows off!`,{fov:40}),
    shot('joplin_quarry',[-24,7,30],'joplin_quarry',6,`clyde: Last one. All of us. Set it on the fender and run.
     blanche: I'm not in it. Somebody ought to be able to say she wasn't there.`,{to:[0,4,6]})],{flash:'gunburst',grade:'newsreel',music:'romance'}),
-  use(R('joplin_quarry',6,3),'Set the timer and run','Take the last picture',{hold:1}),
+  use(R('joplin_quarry',6,3),'Set the timer','Somebody has to press it, and then somebody has to run',{hold:1}),
+  go(F('joplin_quarry',-3,10),'Ten seconds. Get into the picture',{onFoot:true,radius:3,timeLimit:10,onFail:{flags:{st_last_blurred:true}}}),
+  ...branch([['st_last_blurred',talk(`wd_jones: You're a smear, Mr. Clyde. There's four of us and a smear.
+   clyde: That's the best likeness anybody's had.`)]]),
     talk(`bonnie: What'll we do with them?
    clyde: Send them to Mama. So she's got something of us laughing.
    blanche: I'll take the roll to the drugstore Friday.`)],
@@ -218,7 +221,7 @@ mission(C,'st_16_thirteenth_of_april','The Thirteenth of April','13 April 1933',
  blurb:'Four in the afternoon. Bonnie is in her slippers writing a poem, Blanche is playing solitaire, and two police cars are turning into the drive.',
  setup:{hour:15.8,weather:'clear',heat:0,character:'clyde',teleport:'joplin_hideout',weapons:{shotgun:20,colt45:28}},
  stages:[
-  use(I('joplin_hideout',3,3),'Pack the shells','They leave tomorrow. Load the car',{hold:3,music:'town',spawn:[parked('getaway','ford_v8_sedan','joplin_hideout',2,{locked:false}),BUCK(I('joplin_hideout',1,2)),BLANCHE(I('joplin_hideout',-2,-2),{behavior:'sit'}),WD(F('joplin_hideout',-3,1))],say:`buck: Tomorrow I'm a farmer.
+  st('collect',{keys:['pk_guitar','pk_shells','pk_cloth'],objective:'They leave tomorrow. Start loading the car: the guitar, the shells, and Blanche\'s good tablecloth, which rides in front',music:'town',spawn:[{...thing('pk_guitar','guitar',I('joplin_hideout',-3,2),'Guitar, on loan'),quest:true},{...thing('pk_shells','ammo_shell',I('joplin_hideout',3,3),'Shells, in a flour sack'),quest:true},{...thing('pk_cloth','dress_cloth',I('joplin_hideout',-1,-3),'The good tablecloth'),quest:true},parked('getaway','ford_v8_sedan','joplin_hideout',2,{locked:false}),BUCK(I('joplin_hideout',1,2)),BLANCHE(I('joplin_hideout',-2,-2),{behavior:'sit'}),WD(F('joplin_hideout',-3,1))],say:`buck: Tomorrow I'm a farmer.
    clyde: You'll be back in a month. You'll be bored.
    buck: I'm counting on it. I'm going to be so bored, Bud.`}),
   talk(`blanche: Red ten on the black jack. There. It's coming out. It never comes out.
@@ -226,11 +229,11 @@ mission(C,'st_16_thirteenth_of_april','The Thirteenth of April','13 April 1933',
   cut('',[shot('joplin_hideout',[-22,2,26],'joplin_hideout',3,'',{to:[4,0,-6],lookUp:3}),
    shot('@dunmore',[.8,1.5,1.7],'@dunmore',4,`dunmore: Bootleggers, like as not. Block the drive with yours, Art, and I'll knock.`,{near:'joplin_hideout',fov:34}),
    shot('@clyde',[-.6,1.5,1.3],'@clyde',3,`clyde: Oh Lord. It's the law.`,{near:'joplin_hideout',fov:26})],
-   {music:'tension',spawn:[parked('block','ford_police','joplin_hideout',-3,{locked:true}),ped('dunmore','deputy',F('joplin_hideout',-2,13),{name:'Constable Wiley Dunmore',faction:'police',behavior:'scripted'}),ped('lyle','deputy',F('joplin_hideout',4,15),{name:'Detective Arthur Lyle',faction:'police',behavior:'scripted'})]}),
+   {music:'tension',spawn:[parked('block','ford_police','joplin_hideout',-3,{locked:false}),ped('dunmore','deputy',F('joplin_hideout',-2,13),{name:'Constable Wiley Dunmore',faction:'police',behavior:'scripted'}),ped('lyle','deputy',F('joplin_hideout',4,15),{name:'Detective Arthur Lyle',faction:'police',behavior:'scripted'})]}),
   cut('',[shot('joplin_hideout',[-6,1.4,10],'joplin_hideout',2.6,`dunmore: Hold that door-`,{fov:40}),
    shot('@blanche',[.6,1.5,1.4],'@blanche',4,`blanche: You promised. You PROMISED!`,{near:'joplin_hideout',fov:28})],{flash:'gunburst',music:'shootout',place:[act('dunmore',F('joplin_hideout',-2,8),null,'die_back'),act('lyle',F('joplin_hideout',5,14),null,'die_back')]}),
   st('defend',{at:F('joplin_hideout',0,1),seconds:45,heat:3,checkpoint:true,objective:'Hold them off the stairs while the others get down. Three officers are behind the cars',waves:[{delay:2,spawn:[law('w_a',R('joplin_hideout',-22,4),{count:2,spread:5})]},{delay:24,spawn:[law('w_b',R('joplin_hideout',28,4),{count:2,spread:5,weapon:'shotgun'})]}],failIf:[{character:'dead'}]}),
-  use(R('joplin_hideout',-3,2),'Release the brake','The police car is blocking the drive. Let the hill have it',{hold:3,say:`buck: Push, Dub! PUSH!
+  st('deliver',{vehicle:'block',at:R('joplin_hideout',-48),objective:'The police car is blocking the drive. Take her brake off, all hands to the fender, and let the hill have her',timeLimit:50,onFail:{heat:4},say:`buck: Push, Dub! PUSH!
    wd_jones: I'm hit! I been hit, Buck!`}),
   swap('bonnie',{objective:'Bonnie: there is no time for the purse, the poems or the photographs'}),
   pick('One hand free. Three things on the table.',[
@@ -363,7 +366,7 @@ mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_dev
    purvis: I'm- well. I'm an undertaker.
    buck: HA!
    bonnie: Oh, that's grand. Then when the law gets us you can fix us up. Would you? I'd want my hair done.
-   purvis: ...I'd do my very best, Miss Parker.
+   purvis: ...I'd do my very best, Miss Parker. And if a family asks me to keep the lid down, I keep it down. You'd be surprised. Nobody ever asks an undertaker twice.
    clyde: Do me a favour and don't rush.`),
   st('minigame',{game:'dice',opts:{stake:0,opponent:'Sophie Lane'},objective:'Sophie has dice in her purse. The undertaker is shocked'}),
   go(R('kilgore_field',-60),'A constable has stepped into the road with a lantern. Slow down. Everybody smile',{inVehicle:true,checkpoint:true,music:'tension',spawn:[ped('constable','deputy',R('kilgore_field',-56,3),{name:'Constable',faction:'civilian',behavior:'guard'})]}),

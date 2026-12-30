@@ -9,6 +9,7 @@
 #include "BCOnlineStateComponent.h"
 #include "BCSessionService.h"
 #include "BCSoak.h"
+#include "BCVoiceTalker.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/NetConnection.h"
@@ -16,6 +17,7 @@
 #include "Engine/PendingNetGame.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerState.h"
 #include "GenericPlatform/GenericPlatformFile.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformApplicationMisc.h"
@@ -25,6 +27,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "JsonObjectConverter.h"
 #include "Misc/CommandLine.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Misc/FileHelper.h"
 #include "Misc/PackageName.h"
 #include "Misc/Parse.h"
@@ -1501,6 +1504,47 @@ void UBCOnlineSubsystem::SetMuted(int32 PlayerId, bool bMuted)
 		}
 	}
 	OnChanged.Broadcast();
+}
+
+void UBCOnlineSubsystem::SetSpeakerMix(const APlayerState* Speaker, float Gain, float Pan, float Muffle)
+{
+	static const bool bVoice = []
+	{
+		bool bOn = false;
+		GConfig->GetBool(TEXT("OnlineSubsystem"), TEXT("bHasVoiceEnabled"), bOn, GEngineIni);
+		return bOn;
+	}();
+	if (!bVoice || !IsValid(Speaker) || !Speaker->GetUniqueId().IsValid())
+	{
+		return;
+	}
+	TWeakObjectPtr<UBCVoiceTalker>& Talker = Talkers.FindOrAdd(Speaker);
+	if (!Talker.IsValid())
+	{
+		APlayerState* Owner = const_cast<APlayerState*>(Speaker);
+		UBCVoiceTalker* Made = NewObject<UBCVoiceTalker>(Owner);
+		Made->RegisterComponent();
+		Made->RegisterWithPlayerState(Owner);
+		Talker = Made;
+		for (auto It = Talkers.CreateIterator(); It; ++It)
+		{
+			if (!It.Key().IsValid())
+			{
+				It.RemoveCurrent();
+			}
+		}
+		Talkers.FindChecked(Speaker)->SetMix(Gain, Muffle);
+		return;
+	}
+	// The engine's voice is mono and has no pan.
+	Talker->SetMix(Gain, Muffle);
+}
+
+bool UBCOnlineSubsystem::IsSpeaking(const APlayerState* Speaker) const
+{
+	const UBCOnlineStateComponent* Crew = UBCOnlineStateComponent::Get(GetWorld());
+	const FBCCrewMember* Member = Crew ? Crew->GetCrew().FindByPredicate([Speaker](const FBCCrewMember& Other) { return Other.PlayerState == Speaker; }) : nullptr;
+	return Member && Member->bTalking;
 }
 
 void UBCOnlineSubsystem::TickVoice()

@@ -2,7 +2,7 @@
 
 UBCAudioSettings::UBCAudioSettings()
 {
-	Dial = { FName(TEXT("dallas")), FName(TEXT("border")), FName(TEXT("farm")) };
+	Dial = { FName(TEXT("wdt")), FName(TEXT("border")), FName(TEXT("elm")), FName(TEXT("lead")), FName(TEXT("plains")), FName(TEXT("bayou")) };
 }
 
 const FBCSoundEntry* UBCAudioBank::Find(FName Id) const

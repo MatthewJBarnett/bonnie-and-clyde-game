@@ -3,7 +3,7 @@ from people import *; import bpy, kit
 def image(name, a, color=True):
     """picture from a float array (h,w,3), linear for colours; packed as PNG into the export"""
     from PIL import Image
-    a = np.clip(a, 0, 1); a = np.where(a < .0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - .055) if color else a; f = os.path.join(TMP, 'tex', name + '.png'); os.makedirs(os.path.dirname(f), exist_ok=True); Image.fromarray((a * 255 + .5).astype('u1')).save(f); im = bpy.data.images.load(f, check_existing=False); im.name = name
+    a = np.clip(np.asarray(a, 'f4'), 0, 1); a = np.where(a < .0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - .055) if color else a; f = os.path.join(TMP, 'tex', name + '.png'); os.makedirs(os.path.dirname(f), exist_ok=True); Image.fromarray((a * 255 + .5).astype('u1')).save(f); im = bpy.data.images.load(f, check_existing=False); im.name = name
     if not color: im.colorspace_settings.name = 'Non-Color'
     return im
 def textured(name, rgb=None, nrm=None, rough=None, ao=None, alpha=None, r=.5, sss=0., spec=.5, col=(.8, .8, .8), strength=1., sheen=0., alpha1=1., metal=0.):
@@ -23,7 +23,7 @@ def textured(name, rgb=None, nrm=None, rough=None, ao=None, alpha=None, r=.5, ss
     return m
 def image_a(name, rgb, alpha):
     from PIL import Image
-    a = np.clip(rgb, 0, 1); a = np.where(a < .0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - .055); f = os.path.join(TMP, 'tex', name + '.png'); os.makedirs(os.path.dirname(f), exist_ok=True); Image.fromarray((np.dstack([a, np.clip(alpha, 0, 1)]) * 255 + .5).astype('u1')).save(f); im = bpy.data.images.load(f); im.name = name; return im
+    a = np.clip(np.asarray(rgb, 'f4'), 0, 1); a = np.where(a < .0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - .055); f = os.path.join(TMP, 'tex', name + '.png'); os.makedirs(os.path.dirname(f), exist_ok=True); Image.fromarray((np.dstack([a, np.clip(alpha, 0, 1)]) * 255 + .5).astype('u1')).save(f); im = bpy.data.images.load(f); im.name = name; return im
 def obj(name, P, F, mats, uv=None, mi=None, smooth=True, N=None):
     """mesh object. uv per corner (faces,k,2) or per vertex"""
     P = np.asarray(P); F = np.asarray(F); me = bpy.data.meshes.new(name); me.from_pydata(P.tolist(), [], F.tolist()); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)

@@ -33,8 +33,8 @@ class Pose:
         k = side; s._ik('upper_leg' + k, 'lower_leg' + k, 'foot' + k, ankle, D @ FWD if pole is None else pole); s.set('foot' + k, D); s.set('toe' + k, D @ rx(toe)); return s
     def foot(s, side, at, pitch=0., yaw=0., lift=0., pole=None, roll=0.):
         """at = where the foot stands (x, y of its ball). pitch > 0 heel up, < 0 toes up: it rolls over ball or heel like a real one"""
-        b, e, an = s.r.ball[side], s.r.heel[side], s.r.o['foot' + side]; Y = rz(yaw); D = Y @ rx(-pitch) @ ry(roll); base_ = A(at[0], at[1], lift)
-        q = base_ + D @ (an - b) if pitch >= 0 else base_ + Y @ (e - b) + D @ (an - e); return s.leg(side, q, D, pole, -pitch * -1 if pitch > 0 else 0)
+        b, e, an = s.r.ball[side], s.r.heel[side], s.r.o['foot' + side]; Y = rz(yaw); D = Y @ rx(pitch) @ ry(roll); base_ = A(at[0], at[1], lift)
+        q = base_ + D @ (an - b) if pitch >= 0 else base_ + Y @ (e - b) + D @ (an - e); return s.leg(side, q, D, pole, -pitch if pitch > 0 else 0)
     def hand(s, side, at, pole=None, D=None, twist=0., curl=None):
         """reaches for a place with the wrist. D: turn of the hand in the world; twist: turns the palm (degrees), shared with the forearm"""
         m = 1 if side == '_l' else -1; pole = A(.35 * m, 1., -.4) if pole is None else A(pole); up = (nrm(s.D['chest'].T @ (A(at) - s.P['upper_arm' + side]))[2]); s.shrug(side, float(np.interp(up, [-1, -.3, 0, .8], [-11, -6, -3, 15]))) # collarbones sink when the arms hang, rise when they reach up

@@ -58,7 +58,7 @@ const generalDelivery={
    ['bonnie','Then he\'s working somewhere.',{any:true,ma_barker:'Then he\'s in work, and he\'s too proud to say where.'}],
    ['moses_tate','A man in this chair says he saw Luther Monday. Asleep under our own levee. Find him, please. Go easy. He startles.']],
    {spawn:[who('moses_tate','Moses Tate','man_town','dallas_barber')],checkpoint:true,music:'explore'}),
-  {type:'goto',at:S('hoover_camp',8,2),radius:9,onFoot:true,objective:'Sundown. Follow the bugle down to the Riverbank Hooverville',checkpoint:true,
+  {type:'goto',at:S('hoover_camp',8,2),radius:9,onFoot:true,objective:'There is the bugle. Follow it down to the Riverbank Hooverville',checkpoint:true,
    spawn:[ped('slats','Deacon Slats','hobo',S('hoover_camp',6,4),{behavior:'sit',essential:true}),ped('luther','Luther Bell','hobo',S('hoover_camp',34,-22),{essential:true}),prop('fire','campfire',S('hoover_camp',7,6))],
    say:[['bonnie','Listen. Taps.',{any:true,blanche:'Listen. That\'s Taps.'}],['clyde','He\'s good.',{any:true,clyde:'He\'s good. He\'s got the breath for it.',if:{party:2}}],['bonnie','He\'s saying goodnight to somebody.',{any:true,if:{party:2}}]]},
   talk('slats',[
@@ -237,7 +237,7 @@ const houseLeft={
   {type:'goto',at:S('iowa_farm',18,16),radius:12,objective:'Drive to the Feller farm',checkpoint:true,
    spawn:[ped('otto_farm','Otto Feller','farmer',S('iowa_farm',16,14),{essential:true,resident:'otto_feller',behavior:'work'}),ped('hands','Neighbour','farmer',S('iowa_farm',14,20),{count:5,spread:5,behavior:'work'}),ped('oma','Oma Feller','woman_town',S('iowa_farm',0,0),{essential:true,resident:'oma_feller',behavior:'sit'}),
     car('lumber_truck','truck_flatbed',S('iowa_farm',28,20),{color:0x4a3b2a}),prop('boards','crate',S('iowa_farm',24,14)),prop('boards2','crate',S('iowa_farm',25,16))]},
-  {type:'interact',at:S('iowa_farm',13,4),prompt:'Pull the porch boards',hold:5,objective:'Take down the porch',music:'town',
+  {type:'collect',keys:['pb1','pb2','pb3','pb4'],objective:'Take down the porch, board by board, and read out the numbers. It has to go back up',music:'town',spawn:[{key:'pb1',type:'pickup',item:'lumber_load',label:'Porch board, P-8',at:S('iowa_farm',10,4),quest:true},{key:'pb2',type:'pickup',item:'lumber_load',label:'Porch board, P-9',at:S('iowa_farm',13,4),quest:true},{key:'pb3',type:'pickup',item:'lumber_load',label:'Porch board, P-10',at:S('iowa_farm',16,5),quest:true},{key:'pb4',type:'pickup',item:'lumber_load',label:'The step, with a boot scraper on it',at:S('iowa_farm',13,8),quest:true}],
    say:[['otto_farm','Every board gets a number. East wall is E. If you lose E-14 the wind comes in on my wife.'],['bonnie','E-14. I\'m writing it on my wrist.',{any:true,blanche:'E-14. I\'m writing it on my wrist, so I shan\'t put it down.'}]]},
   {type:'interact',at:S('iowa_farm',-13,4),prompt:'Lift out the kitchen window',hold:4,objective:'Take out the kitchen window in one piece',say:[['clyde','I\'ve broken a hundred of these. I never once had to give one back.',{any:true,nelson:'I broke a hundred of these. Nobody ever said "give it back".'}]]},
   {type:'dialogue',with:'oma',lines:[
@@ -648,7 +648,7 @@ const burial={
   {type:'choice',prompt:'Tuttle has gone down on one knee. Aunt Clothilde is breathing very hard.',options:[
    {id:'boat',text:'Hold on to the veil and get Ennis to Remy\'s boat',goto:'boat',effects:{sympathy:1,flags:f('people_ennis_gone')}},
    {id:'rise',text:'Let go of his sleeve',effects:{sympathy:3,flags:f('people_ennis_risen')}}]},
-  {type:'cutscene',title:'The fourth day',shots:[
+  {type:'cutscene',title:'Ennis Fontenot rises',shots:[
    {cam:{at:'gibsland_church',from:[6,2.6,9],look:{spawn:'ennis'},fov:40,move:[-1.5,0,-1]},dur:8,lines:[['ennis','I wasn\'t slow! I was careful! And those boots had a hole in them when I got them!'],['tuttle','Madam, I do not think we have... Fontenot?']]},
    {cam:{at:{spawn:'odessa'},from:[1.5,1.7,2.2],look:{spawn:'odessa'},fov:28},dur:8,lines:[['odessa','Thirty years. Thirty years I have prayed for just one of these.'],['amos_kern','Is there still cake?']]}]},
   talk('gage',[

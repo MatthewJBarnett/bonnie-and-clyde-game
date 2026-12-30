@@ -6,7 +6,7 @@ def height(name):
     """Bark height 0..1 (1024 px) used for real displacement."""
     if name not in HB: HB[name] = np.asarray(Image.open(os.path.join(TEX, name + '_H.png'))).astype(float) / 255
     return HB[name]
-def bark(name, seed, nx, ny, warp, gap, plate, cols, furrow, fib=(90, 5), fibre=.25, flake=0, lichen=.15, lcol='8f9a80', depth=26, moss=0., rnd=.5, strips=0., hue=.35, braid=0, bw=0.130):
+def bark(name, seed, nx, ny, warp, gap, plate, cols, furrow, fib=(90, 5), fibre=.25, flake=0, lichen=.15, lcol='8f9a80', depth=26, moss=0., rnd=.5, strips=0., hue=.35, braid=0, bw=0.130, fur=.78):
     """Furrowed bark. nx, ny plates across and up a tile; gap furrow width; plate how flat ridges are; cols dark..light ridge colours; flake layers of scales."""
     if have(name): return
     rng = np.random.default_rng(seed); h = w = S; wx = (fbm(h, w, 3, 4, rng, 6, .58) - .5) * warp; wy = (fbm(h, w, 3, 3, rng, 5) - .5) * warp * .5; fine = fbm(h, w, 64, 64, rng, 5, .7); f = fbm(h, w, fib[1], fib[0], rng, 5, .62)

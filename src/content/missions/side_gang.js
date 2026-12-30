@@ -60,7 +60,7 @@ export default withCrew([
 // 1 -------------------------------------------------------------------------------------------------------------- RAYMOND, 1932
 { id:'sm_gang_ray_suit', title:'An Unidentified Youth', kind:'side', theme:'gang', chapter:1, date:'Dallas, August 1932',
   giver:{name:'Raymond Hamilton',preset:'raymond',location:'wd_camp'},
-  requires:{afterDay:153,beforeDay:245,heatMax:2},
+  requires:{flags:{st_eastham_plan:false},afterDay:153,beforeDay:245,heatMax:2},
   blurb:'The papers keep leaving Raymond out. So he has written to one, and it has written back.',
   setup:{hour:15},
   stages:[
@@ -295,7 +295,7 @@ mama: Come up here and walk beside me like a person. Your friends may come too. 
 // 3 -------------------------------------------------------------------------------------------------------------- W.D., SPRING 1933
 { id:'sm_gang_wd_thursday', title:'Thursday', kind:'side', theme:'gang', chapter:3, date:'Joplin, first week of April 1933',
   giver:{name:'W.D. Jones',preset:'wd_jones',location:'joplin_hideout'},
-  requires:{missions:['st_13_full_pardon'],afterDay:386,beforeDay:408,heatMax:2},
+  requires:{missions:['st_13_full_pardon'],flags:{st_joplin:false},afterDay:386,beforeDay:408,heatMax:2},
   blurb:'W.D. has carried a note in his shoe for four days. He would like somebody to say what it says, without making a thing of it.',
   setup:{hour:19,weather:'rain',companions:['wd_jones']},
   stages:[
@@ -386,7 +386,7 @@ mama: Come up here and walk beside me like a person. Your friends may come too. 
 // 4 -------------------------------------------------------------------------------------------------------------- BUCK, MARCH 1933
 { id:'sm_gang_buck_honest', title:'Honest Work', kind:'side', theme:'gang', chapter:3, date:'Joplin, late March 1933',
   giver:{name:'Buck Barrow',preset:'buck',location:'joplin_hideout'},
-  requires:{missions:['st_13_full_pardon'],afterDay:386,beforeDay:408,heatMax:1},
+  requires:{missions:['st_13_full_pardon'],flags:{st_joplin:false},afterDay:386,beforeDay:408,heatMax:1},
   blurb:'Six days out of prison, Buck has bought his first legal automobile. It belongs to the chief of police.',
   setup:{hour:21,companions:['buck']},
   stages:[
@@ -476,7 +476,7 @@ mama: Come up here and walk beside me like a person. Your friends may come too. 
 // 5 -------------------------------------------------------------------------------------------------------------- BLANCHE, LATE APRIL 1933
 { id:'sm_gang_blanche_snowball', title:'Snowball', kind:'side', theme:'gang', chapter:3, date:'After Joplin, late April 1933',
   giver:{name:'Blanche Barrow',preset:'blanche',location:'drive_diner'},
-  requires:{missions:['st_16_thirteenth_of_april'],afterDay:412,beforeDay:508,heatMax:2},
+  requires:{missions:['st_16_thirteenth_of_april'],flags:{st_buck_wounded:false},afterDay:412,beforeDay:503,heatMax:2},
   blurb:'The papers say Blanche ran screaming from the shooting at Joplin. She was calling the dog.',
   setup:{hour:20,weather:'fog',companions:['blanche']},
   stages:[
@@ -616,7 +616,7 @@ blanche: Calling the dog.`),{with:'blanche'}),
 // 6 -------------------------------------------------------------------------------------------------------------- BUCK, MAY 1933
 { id:'sm_gang_buck_supper', title:'Supper for Otis', kind:'side', theme:'gang', chapter:3, date:'Dallas, May 1933',
   giver:giver('cumie','barrow_station'),
-  requires:{missions:['st_16_thirteenth_of_april'],afterDay:425,beforeDay:508,heatMax:2},
+  requires:{missions:['st_16_thirteenth_of_april'],flags:{st_buck_wounded:false},afterDay:425,beforeDay:503,heatMax:2},
   blurb:'A letter on prison paper: "You owe me a supper." Buck does. The man who wrote it hates peaches.',
   setup:{hour:17,companions:['buck']},
   stages:[
@@ -737,7 +737,7 @@ blanche: Calling the dog.`),{with:'blanche'}),
 // 7 -------------------------------------------------------------------------------------------------------------- BLANCHE, MAY 1933
 { id:'sm_gang_blanche_testimony', title:'The Light Is On', kind:'side', theme:'gang', chapter:3, date:'Boise City, May 1933',
   giver:{name:'Blanche Barrow',preset:'blanche',location:'boise_hotel'},
-  requires:{missions:['st_16_thirteenth_of_april'],afterDay:435,beforeDay:508,heatMax:2},
+  requires:{missions:['st_16_thirteenth_of_april'],flags:{st_buck_wounded:false},afterDay:435,beforeDay:503,heatMax:2},
   blurb:"The tabernacle is reading out a letter from Blanche's father. It is a beautiful letter. Her father could not have written it.",
   setup:{hour:18,weather:'clear',companions:['blanche']},
   stages:[
@@ -825,7 +825,7 @@ blanche: Calling the dog.`),{with:'blanche'}),
 // 8 -------------------------------------------------------------------------------------------------------------- BUCK, BLANCHE, W.D., JULY 1933
 { id:'sm_gang_third_july', title:'The Third of July', kind:'side', theme:'gang', chapter:4, date:'Dallas, 3 July 1933',
   giver:{name:'Buck Barrow',preset:'buck',location:'wd_camp'},
-  requires:{missions:['sm_gang_blanche_snowball','st_19_wellington'],afterDay:480,beforeDay:508,heatMax:2},
+  requires:{missions:['sm_gang_blanche_snowball','st_19_wellington'],flags:{st_buck_wounded:false},afterDay:480,beforeDay:503,heatMax:2},
   blurb:'Buck and Blanche have been married two years today. He wants to dance with his wife, on a floor, to a band.',
   setup:{hour:18,companions:['buck','wd_jones']},
   stages:[

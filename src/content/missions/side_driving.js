@@ -373,7 +373,7 @@ const m05={id:'sm_driving_05',title:'Soup',kind:'side',theme:'driving',date:'Nov
    ['bonnie','And if we hit a bump?',{any:true,floyd:'And if the road\'s got a hole in it? They\'ve all got a hole in them.',kelly:'And if we hit a, a bump? Hypothetically?'}],['stan','Then you will not have to worry about the next bump. Josef rides with you. He has hauled soup six years.'],
    ['josef',"Used to be three of us."]]},
   {type:'interact',at:at('joplin_quarry',9,7),prompt:'Lift the first crate. Slowly.',hold:4,objective:'Load the first crate of nitroglycerin',music:'tension'},
-  {type:'interact',at:at('joplin_quarry',9,7),prompt:'Lift the second crate. Slower.',hold:5,objective:'Load the second crate',say:[['josef','Straw under. Straw over. Then we do not talk about it.']]},
+  {type:'interact',at:at('joplin_quarry',9,7),prompt:'Lift the second crate. Slower.',hold:5,timeLimit:40,onFail:{flags:{dr_quarry_dog:true}},objective:'The second crate, before the quarry dog finishes his bone. He likes to jump up at people',spawn:[ped('qdogman','worker','Night man, calling a dog',at('joplin_quarry',22,18),{behavior:'wander',essential:true})],say:[['qdogman','Biscuit! Where are you, you fool dog? ...Is somebody there?'],['josef','Straw under. Straw over. Then we do not talk about it.']]},
   {type:'enter',vehicle:'truck',objective:'Take the wheel, gently',checkpoint:true},
   {type:'choice',prompt:'Two ways to Kilgore. The knocking on the pipe has been going since four this morning.',options:[
    {id:'hills',text:'The mountain road by Hot Springs: short, crooked, nobody on it',goto:'hills'},

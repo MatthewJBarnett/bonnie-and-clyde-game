@@ -160,7 +160,7 @@ def resident(id):
         if has('chin stubble', 'frost'): L.update(stubble=1., beard=1., grey=.9)
         if org == 'black' and not has('bald'): body = [('curls', dict(seed=sd, h=.3, recede=round(min(D['recede'], 1.), 1)))]
     elif org == 'black' and not has('bun', 'bob'): body = [('women', dict(style='bun', wave=.45, seed=sd, mess=.12))]
-    D['hair'] = body + hs
+    D['hair'] = body + hs; L['bald'] = float(any(h[1].get('style') == 'bald' for h in body))
     if has('no eyebrows', 'singed eyebrows', 'burnt eyebrows'): L['brow'] = .12
     if has('freckled'): L['freckle'] = .9
     if has('sunburnt', 'sunburn', 'sun-cured', 'weathered', 'leathery', 'sun-peeled'): L.update(sun=1.1, hem=1.45)

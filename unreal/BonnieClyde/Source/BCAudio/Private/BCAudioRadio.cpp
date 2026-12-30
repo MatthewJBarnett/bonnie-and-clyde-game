@@ -1,6 +1,7 @@
 #include "BCAudioParts.h"
 
 #include "BCAudioWorldComponent.h"
+#include "BCRadioProgramme.h"
 #include "CollisionQueryParams.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
@@ -27,6 +28,28 @@ bool FBCAudioRadio::Tune(const UBCAudioSubsystem& Audio, FName Station, float Ti
 		{
 			OutSound = Sound;
 			OutFrom = Time - News.StartTime;
+			return true;
+		}
+	}
+	if (UBCAudioWorldComponent* World = Audio.GetWorldPart())
+	{
+		FBCRadioProgramme& Programme = World->GetProgramme();
+		if (Programme.FindStation(Station))
+		{
+			const FBCOnAir* Now = World->GetOnAir().FindByPredicate([Station](const FBCOnAir& Other) { return Other.Station == Station; });
+			if (!Now || Time < Now->StartTime || Time >= Now->StartTime + Now->Seconds)
+			{
+				return false;
+			}
+			OutSound = Now->Item;
+			OutFrom = Time - Now->StartTime;
+			if (const FBCRadioScript* Script = Programme.FindScript(Now->Item); Script && !Script->Music.IsNone() && OutFrom >= Script->Seconds)
+			{
+				// The song they have announced. Some moods exist only as held back and all out.
+				const FName Song(*(TEXT("mus_") + Script->Music.ToString()));
+				OutSound = Audio.Find(Song) ? Song : FName(*(Song.ToString() + TEXT("_lo")));
+				OutFrom -= Script->Seconds;
+			}
 			return true;
 		}
 	}
@@ -124,7 +147,9 @@ void FBCAudioRadio::Caption(UBCAudioSubsystem& Audio, FName Station, FName Sound
 			{
 				CaptionLine = At;
 				const FBCStationEntry* Name = Audio.GetBank()->FindStation(Station);
-				UI->ShowSubtitle(Name ? Name->Name : FString(TEXT("Radio")), Lines[At], FMath::Clamp(Start + Seconds - From, 1.5f, 12.f), nullptr);
+				UBCAudioWorldComponent* World = Audio.GetWorldPart();
+				const FBCRadioStation* Sender = World ? World->GetProgramme().FindStation(Station) : nullptr;
+				UI->ShowSubtitle(Sender ? Sender->Name : (Name ? Name->Name : FString(TEXT("Radio"))), Lines[At], FMath::Clamp(Start + Seconds - From, 1.5f, 12.f), nullptr);
 				if (bLocalNews)
 				{
 					Audio.Speak(nullptr, Lines[At], TEXT("announcer"));
@@ -136,6 +161,44 @@ void FBCAudioRadio::Caption(UBCAudioSubsystem& Audio, FName Station, FName Sound
 	}
 }
 
+void FBCAudioRadio::Read(UBCAudioSubsystem& Audio, FName Script, float From)
+{
+	UBCAudioWorldComponent* World = Audio.GetWorldPart();
+	const FBCRadioScript* Text = World ? World->GetProgramme().FindScript(Script) : nullptr;
+	if (!Text)
+	{
+		return;
+	}
+	if (ReadScript != Script)
+	{
+		ReadScript = Script;
+		ReadLine = INDEX_NONE;
+	}
+	float Start = 0.f;
+	for (int32 At = 0; At < Text->Lines.Num(); ++At)
+	{
+		const FBCRadioScript::FLine& Line = Text->Lines[At];
+		if (From < Start + Line.Seconds)
+		{
+			if (From >= Start && At != ReadLine)
+			{
+				ReadLine = At;
+				if (UBCUIServiceBase* UI = UBCUIServiceBase::Get(&Audio))
+				{
+					UI->ShowSubtitle(Line.bNoise ? FString() : Line.Speaker, Line.bNoise ? TEXT("(") + Line.Text + TEXT(")") : Line.Text, FMath::Clamp(Start + Line.Seconds - From, 1.5f, 14.f), nullptr);
+				}
+				// Whoever switches on in the middle of a sentence reads it, and hears the next one.
+				if (!Line.bNoise && From - Start < 1.f)
+				{
+					Audio.Speak(nullptr, Line.Text, FName(*Line.Speaker));
+				}
+			}
+			return;
+		}
+		Start += Line.Seconds;
+	}
+}
+
 void FBCAudioRadio::Update(UBCAudioSubsystem& Audio, float DeltaTime)
 {
 	bHeard = false;
@@ -143,7 +206,7 @@ void FBCAudioRadio::Update(UBCAudioSubsystem& Audio, float DeltaTime)
 	{
 		Pair.Value.bSeen = false;
 	}
-	const UBCAudioWorldComponent* World = Audio.GetWorldPart();
+	UBCAudioWorldComponent* World = Audio.GetWorldPart();
 	const float Time = Audio.GetServerTime();
 	float CaptionReach = 7.f;
 	FName CaptionStation, CaptionOf;
@@ -178,7 +241,7 @@ void FBCAudioRadio::Update(UBCAudioSubsystem& Audio, float DeltaTime)
 			const FName StationId(*Station);
 			const bool bMine = Anchor && Anchor == Audio.GetVehicle();
 			const bool bLost = Audio.GetSpace().Name == TEXT("cave");
-			const float Storm = FMath::Clamp(Audio.GetWeather().Storm * 0.6f + Audio.GetWeather().Dust * 0.8f + (bLost ? 1.f : 0.f), 0.f, 1.f);
+			const float Storm = FMath::Clamp(Audio.GetWeather().Storm * 0.6f + Audio.GetWeather().Dust * 0.8f + (bLost ? 1.f : 0.f) + 0.7f * (1.f - World->GetProgramme().GetSignal(StationId, Where)), 0.f, 1.f);
 			FName Sound;
 			float From = 0.f;
 			if (Tune(Audio, StationId, Time, Sound, From))
@@ -222,6 +285,7 @@ void FBCAudioRadio::Update(UBCAudioSubsystem& Audio, float DeltaTime)
 	if (!CaptionOf.IsNone())
 	{
 		Caption(Audio, CaptionStation, CaptionOf, CaptionFrom);
+		Read(Audio, CaptionOf, CaptionFrom);
 	}
 }
 

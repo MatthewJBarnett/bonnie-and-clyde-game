@@ -3,6 +3,7 @@
 #include "BCOnlineTypes.h"
 #include "Containers/Ticker.h"
 #include "Engine/EngineBaseTypes.h"
+#include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCOnlineInterface.h"
 #include "Interfaces/BCUIInterface.h"
 #include "BCOnlineSubsystem.generated.h"
@@ -13,6 +14,7 @@ class FBCLanBeacon;
 class FBCSessionService;
 class FBCSoak;
 class IFileHandle;
+class UBCVoiceTalker;
 class UNetDriver;
 
 /**
@@ -20,7 +22,7 @@ class UNetDriver;
  * Buttons and pages reach it as IBCUIProvider, other modules as UBCOnlineServiceBase.
  */
 UCLASS()
-class BCONLINE_API UBCOnlineSubsystem : public UBCOnlineServiceBase, public IBCUIProvider
+class BCONLINE_API UBCOnlineSubsystem : public UBCOnlineServiceBase, public IBCUIProvider, public IBCVoiceTransport
 {
 	GENERATED_BODY()
 
@@ -56,6 +58,10 @@ public:
 	virtual void GetSavedGames(TArray<FBCSavedGame>& Out) const override;
 	virtual bool SaveGame() override;
 	virtual bool DeleteSavedGame(const FString& SaveId) override;
+
+	// ---- IBCVoiceTransport: BCAudio works out how loud each friend is here
+	virtual void SetSpeakerMix(const APlayerState* Speaker, float Gain, float Pan, float Muffle) override;
+	virtual bool IsSpeaking(const APlayerState* Speaker) const override;
 
 	// ---- IBCUIProvider
 	virtual bool GetUISession(FBCUISession& Out) const override;
@@ -202,6 +208,8 @@ private:
 	bool bTalkingNow = false;
 	double NextLips = 0.0;
 	TSet<int32> Muted;
+	/** One for each friend, on their player state. Only when the engine's voice chat is switched on. */
+	TMap<TWeakObjectPtr<const APlayerState>, TWeakObjectPtr<UBCVoiceTalker>> Talkers;
 
 	mutable TArray<FBCSavedGame> SavedCache;
 	mutable double SavedCacheAt = -1000.0;

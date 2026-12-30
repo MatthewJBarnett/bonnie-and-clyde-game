@@ -380,7 +380,7 @@ APlayerController* UBCAudioSubsystem::GetPlayer() const
 	return GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
 }
 
-const UBCAudioWorldComponent* UBCAudioSubsystem::GetWorldPart() const
+UBCAudioWorldComponent* UBCAudioSubsystem::GetWorldPart() const
 {
 	const AGameStateBase* State = GetWorld() ? GetWorld()->GetGameState() : nullptr;
 	return State ? State->FindComponentByClass<UBCAudioWorldComponent>() : nullptr;

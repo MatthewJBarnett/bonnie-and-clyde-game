@@ -31,6 +31,19 @@ namespace
 	}
 }
 
+#if PLATFORM_MAC
+namespace
+{
+	/** "Apple M5 Max" is split into words, so that a later M10 is not taken for an M1. */
+	bool BCIsChip(const FString& Name, const TCHAR* Word)
+	{
+		TArray<FString> Words;
+		Name.ParseIntoArrayWS(Words);
+		return Words.ContainsByPredicate([Word](const FString& Part) { return Part.Equals(Word, ESearchCase::IgnoreCase); });
+	}
+}
+#endif
+
 UBCGameUserSettings* UBCGameUserSettings::Get()
 {
 	return GEngine ? Cast<UBCGameUserSettings>(GEngine->GetGameUserSettings()) : nullptr;
@@ -44,16 +57,16 @@ EBCGraphicsPreset UBCGameUserSettings::DetectPreset() const
 	}
 	const FString Brand = GRHIAdapterName;
 #if PLATFORM_MAC
-	// Apple graphics are named after the chip: "Apple M5", "Apple M5 Pro", "Apple M5 Max". Memory is shared with the processor.
-	const bool bLargeChip = Brand.Contains(TEXT("Max")) || Brand.Contains(TEXT("Ultra"));
-	const bool bMiddleChip = Brand.Contains(TEXT("Pro"));
-	const bool bOldChip = Brand.Contains(TEXT("M1")) || Brand.Contains(TEXT("M2"));
-	if (bLargeChip && !bOldChip)
+	// The M5 Max is the machine the game is made for: Ultra. High for a Pro, Medium tuned for a base chip, see StorePreset. The first two
+	// generations trace no rays in hardware, whatever their size.
+	const FString Chip = Brand + TEXT(" ") + FPlatformMisc::GetCPUBrand();
+	const bool bOldChip = BCIsChip(Chip, TEXT("M1")) || BCIsChip(Chip, TEXT("M2")) || !GRHISupportsRayTracing;
+	const bool bLargeChip = BCIsChip(Chip, TEXT("Max")) || BCIsChip(Chip, TEXT("Ultra"));
+	if (bOldChip)
 	{
-		return EBCGraphicsPreset::Ultra;
+		return EBCGraphicsPreset::Medium;
 	}
-	// High traces rays in hardware, which a base chip cannot do in 16 ms. Medium on a Mac is tuned for exactly that chip, see StorePreset.
-	return bMiddleChip && !bOldChip ? EBCGraphicsPreset::High : EBCGraphicsPreset::Medium;
+	return bLargeChip ? EBCGraphicsPreset::Ultra : BCIsChip(Chip, TEXT("Pro")) ? EBCGraphicsPreset::High : EBCGraphicsPreset::Medium;
 #else
 	if (!GRHISupportsRayTracing)
 	{
@@ -142,14 +155,21 @@ void UBCGameUserSettings::ApplyFeatures() const
 	const bool bRays = UsesHardwareRayTracing();
 	const bool bBest = Preset >= EBCGraphicsPreset::Ultra;
 	SetConsoleVariable(TEXT("r.Lumen.HardwareRayTracing"), bRays ? 1.f : 0.f);
-	// 0 = surface cache, 2 = evaluate the material and the light where the ray lands: right colours in mirrors and car paint.
-	SetConsoleVariable(TEXT("r.Lumen.HardwareRayTracing.LightingMode"), bRays && bBest && !PLATFORM_MAC ? 2.f : 0.f);
+	// 0 = surface cache, 2 = evaluate the material and the light where the ray lands: right colours in mirrors and car paint. On a Mac only at
+	// 30 frames a second.
+	const bool bHitLighting = bRays && (PLATFORM_MAC ? Preset == EBCGraphicsPreset::Cinematic : bBest);
+	SetConsoleVariable(TEXT("r.Lumen.HardwareRayTracing.LightingMode"), bHitLighting ? 2.f : 0.f);
+#if PLATFORM_MAC
+	// The screens of these computers have more than 220 dots an inch. A history of twice that costs memory and milliseconds nobody sees.
+	SetConsoleVariable(TEXT("r.TSR.History.ScreenPercentage"), Preset == EBCGraphicsPreset::Cinematic ? 200.f : 100.f);
+#endif
 	// Not a scalability variable in 5.8, so DefaultScalability.ini cannot set it.
 	constexpr float PixelsPerEdge[] = { 2.5f, PLATFORM_MAC ? 1.6f : 2.f, 1.4f, 1.f, 1.f };
 	SetConsoleVariable(TEXT("r.Nanite.MaxPixelsPerEdge"), PixelsPerEdge[FMath::Clamp(static_cast<int32>(Preset), 0, 4)]);
 	SetConsoleVariable(TEXT("r.MegaLights.Allowed"), UsesMegaLights() ? 1.f : 0.f, TEXT("r.MegaLights.Allow"));
 	SetConsoleVariable(TEXT("r.HairStrands.Strands"), UsesStrandHair() ? 1.f : 0.f);
 	ApplyMacPools();
+	UE_LOG(LogBC, Log, TEXT("Graphics: %u GB of memory, processor %s"), FPlatformMemory::GetConstants().TotalPhysicalGB, *FPlatformMisc::GetCPUBrand());
 	UE_LOG(LogBC, Log, TEXT("Graphics: preset %d on %s, hardware ray tracing %d, MegaLights %d, strand hair %d"),
 		static_cast<int32>(Preset), *GRHIAdapterName, bRays ? 1 : 0, UsesMegaLights() ? 1 : 0, UsesStrandHair() ? 1 : 0);
 }
@@ -157,7 +177,8 @@ void UBCGameUserSettings::ApplyFeatures() const
 void UBCGameUserSettings::ApplyMacPools() const
 {
 #if PLATFORM_MAC
-	// By memory first, because too large a pool makes the system swap; by quality second. 64 GB is not held to what a laptop can spare.
+	// By memory first, because too large a pool makes the system swap; by quality second. With 48 GB or
+	// more nearly every picture of the game stays in memory at full size.
 	struct FPools
 	{
 		float Textures;
@@ -165,11 +186,15 @@ void UBCGameUserSettings::ApplyMacPools() const
 		float ShadowPages;
 	};
 	const uint32 Memory = FPlatformMemory::GetConstants().TotalPhysicalGB;
-	FPools Pools = Memory <= 18 ? FPools{ 1800.f, 384.f, 2048.f } : Memory <= 36 ? FPools{ 3000.f, 512.f, 4096.f } : FPools{ 6000.f, 1024.f, 8192.f };
+	FPools Pools = Memory <= 18 ? FPools{ 1800.f, 384.f, 2048.f } : Memory <= 36 ? FPools{ 4000.f, 768.f, 6144.f } : FPools{ 8000.f, 1536.f, 8192.f };
 	if (Preset <= EBCGraphicsPreset::Medium)
 	{
 		Pools.Textures = FMath::Min(Pools.Textures, Preset == EBCGraphicsPreset::Low ? 1200.f : 2500.f);
 		Pools.ShadowPages = 2048.f;
+	}
+	else if (Preset == EBCGraphicsPreset::Cinematic && Memory > 36)
+	{
+		Pools.ShadowPages = 12288.f;
 	}
 	SetConsoleVariable(TEXT("r.Streaming.PoolSize"), Pools.Textures);
 	SetConsoleVariable(TEXT("r.Nanite.Streaming.StreamingPoolSize"), Pools.Nanite);

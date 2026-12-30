@@ -6,7 +6,7 @@ public class BCAudio : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "GameplayTags", "NetCore", "DeveloperSettings", "BCCore" });
-		PrivateDependencyModuleNames.AddRange(new[] { "InputCore", "EnhancedInput", "PhysicsCore" });
+		PrivateDependencyModuleNames.AddRange(new[] { "InputCore", "EnhancedInput", "Json", "PhysicsCore" });
 		SetupIrisSupport(Target);
 	}
 }

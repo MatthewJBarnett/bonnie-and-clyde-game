@@ -1,0 +1,1442 @@
+{
+ "_about": "Slots used by SourceArt/rail and by props whose catalog entry says surfaces: rail/materials.json. GLBs hold no images; UVs are already in tiles. Normals DirectX, ORM packed.",
+ "_formula": "Vertex colour: R random per part, G cavity (1 open), B dust, A edge wear. big/fine/streak = world-space noise 0..1. c = BC*tint*(.84+.32R)*lerp(.82,1.1,big); c = lerp(c, chip, .6*A*smoothstep(.40,.58,fine)); c = lerp(c, c*(.40,.30,.21), .55*grime*smoothstep(.52,.74,streak)); c *= lerp(.58,1,G); d = .85*grime*B*lerp(.25,1,smoothstep(.34,.62,(big+fine)/2)); c = lerp(c, (.33,.25,.165) linear, d); roughness = lerp(ORM.g,.95,d); metallic = ORM.b*(1-d).",
+ "inwood": {
+  "base_color": "textures/T_inwood_BC.jpg",
+  "normal": "textures/T_inwood_N.jpg",
+  "orm": "textures/T_inwood_ORM.jpg",
+  "size_m": [
+   1.2,
+   1.2
+  ],
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.36,
+   0.3,
+   0.23
+  ],
+  "grime": 1.0
+ },
+ "carsteel": {
+  "base_color": "textures/T_carsteel_BC.jpg",
+  "normal": "textures/T_carsteel_N.jpg",
+  "orm": "textures/T_carsteel_ORM.jpg",
+  "size_m": [
+   1.6,
+   1.6
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "under__997f72": {
+  "base_color": "textures/T_under_BC.jpg",
+  "normal": "textures/T_under_N.jpg",
+  "orm": "textures/T_under_ORM.jpg",
+  "size_m": [
+   1.2,
+   1.2
+  ],
+  "kind": "metal",
+  "tint": [
+   0.6,
+   0.4980392156862745,
+   0.4470588235294118
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "carwood": {
+  "base_color": "textures/T_carwood_BC.jpg",
+  "normal": "textures/T_carwood_N.jpg",
+  "orm": "textures/T_carwood_ORM.jpg",
+  "size_m": [
+   1.12,
+   1.12
+  ],
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.36,
+   0.3,
+   0.23
+  ],
+  "grime": 1.0
+ },
+ "under__fff7ef": {
+  "base_color": "textures/T_under_BC.jpg",
+  "normal": "textures/T_under_N.jpg",
+  "orm": "textures/T_under_ORM.jpg",
+  "size_m": [
+   1.2,
+   1.2
+  ],
+  "kind": "metal",
+  "tint": [
+   1.0,
+   0.9686274509803922,
+   0.9372549019607843
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "letter": {
+  "base_color": "textures/T_letter_BC.jpg",
+  "normal": "textures/T_letter_N.jpg",
+  "orm": "textures/T_letter_ORM.jpg",
+  "size_m": [
+   1.3,
+   1.3
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "floorwood": {
+  "base_color": "textures/T_floorwood_BC.jpg",
+  "normal": "textures/T_floorwood_N.jpg",
+  "orm": "textures/T_floorwood_ORM.jpg",
+  "size_m": [
+   1.2,
+   1.2
+  ],
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.36,
+   0.3,
+   0.23
+  ],
+  "grime": 1.0
+ },
+ "carsteel__cccccc": {
+  "base_color": "textures/T_carsteel_BC.jpg",
+  "normal": "textures/T_carsteel_N.jpg",
+  "orm": "textures/T_carsteel_ORM.jpg",
+  "size_m": [
+   1.6,
+   1.6
+  ],
+  "kind": "metal",
+  "tint": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "backhead": {
+  "base_color": "textures/T_backhead_BC.jpg",
+  "normal": "textures/T_backhead_N.jpg",
+  "orm": "textures/T_backhead_ORM.jpg",
+  "size_m": [
+   1.6,
+   1.6
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "brass": {
+  "base_color": "textures/T_brass_BC.jpg",
+  "normal": "textures/T_brass_N.jpg",
+  "orm": "textures/T_brass_ORM.jpg",
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.36,
+   0.14
+  ],
+  "grime": 1.0
+ },
+ "cabgreen": {
+  "base_color": "textures/T_cabgreen_BC.jpg",
+  "normal": "textures/T_cabgreen_N.jpg",
+  "orm": "textures/T_cabgreen_ORM.jpg",
+  "size_m": [
+   1.2,
+   1.2
+  ],
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.36,
+   0.3,
+   0.23
+  ],
+  "grime": 1.0
+ },
+ "engine": {
+  "base_color": "textures/T_engine_BC.jpg",
+  "normal": "textures/T_engine_N.jpg",
+  "orm": "textures/T_engine_ORM.jpg",
+  "size_m": [
+   2.2,
+   2.2
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "rod": {
+  "base_color": "textures/T_rod_BC.jpg",
+  "normal": "textures/T_rod_N.jpg",
+  "orm": "textures/T_rod_ORM.jpg",
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "rusty": {
+  "base_color": "textures/T_rusty_BC.jpg",
+  "normal": "textures/T_rusty_N.jpg",
+  "orm": "textures/T_rusty_ORM.jpg",
+  "size_m": [
+   1.4,
+   1.4
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "smokebox": {
+  "base_color": "textures/T_smokebox_BC.jpg",
+  "normal": "textures/T_smokebox_N.jpg",
+  "orm": "textures/T_smokebox_ORM.jpg",
+  "size_m": [
+   2.0,
+   2.0
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "under__d6ccc6": {
+  "base_color": "textures/T_under_BC.jpg",
+  "normal": "textures/T_under_N.jpg",
+  "orm": "textures/T_under_ORM.jpg",
+  "size_m": [
+   1.2,
+   1.2
+  ],
+  "kind": "metal",
+  "tint": [
+   0.8392156862745098,
+   0.8,
+   0.7764705882352941
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "blackp": {
+  "base_color": "textures/T_blackp_BC.jpg",
+  "normal": "textures/T_blackp_N.jpg",
+  "orm": "textures/T_blackp_ORM.jpg",
+  "size_m": [
+   1.3,
+   1.3
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "fabric_y": {
+  "base_color": "textures/T_fabric_y_BC.jpg",
+  "normal": "textures/T_fabric_y_N.jpg",
+  "orm": "textures/T_fabric_y_ORM.jpg",
+  "size_m": [
+   1.2,
+   1.2
+  ],
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 1.0
+ },
+ "galv": {
+  "base_color": "textures/T_galv_BC.jpg",
+  "normal": "textures/T_galv_N.jpg",
+  "orm": "textures/T_galv_ORM.jpg",
+  "size_m": [
+   1.6,
+   1.6
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "grey_iron": {
+  "base_color": "textures/T_grey_iron_BC.jpg",
+  "normal": "textures/T_grey_iron_N.jpg",
+  "orm": "textures/T_grey_iron_ORM.jpg",
+  "size_m": [
+   1.6,
+   1.6
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "leather": {
+  "base_color": "textures/T_leather_BC.jpg",
+  "normal": "textures/T_leather_N.jpg",
+  "orm": "textures/T_leather_ORM.jpg",
+  "size_m": [
+   1.6,
+   1.6
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "mahog2": {
+  "base_color": "textures/T_mahog2_BC.jpg",
+  "normal": "textures/T_mahog2_N.jpg",
+  "orm": "textures/T_mahog2_ORM.jpg",
+  "size_m": [
+   0.3,
+   0.3
+  ],
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.36,
+   0.3,
+   0.23
+  ],
+  "grime": 1.0
+ },
+ "railtop": {
+  "base_color": "textures/T_railtop_BC.jpg",
+  "normal": "textures/T_railtop_N.jpg",
+  "orm": "textures/T_railtop_ORM.jpg",
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "red_wing": {
+  "base_color": "textures/T_red_wing_BC.jpg",
+  "normal": "textures/T_red_wing_N.jpg",
+  "orm": "textures/T_red_wing_ORM.jpg",
+  "size_m": [
+   1.2,
+   1.2
+  ],
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 1.0
+ },
+ "redp": {
+  "base_color": "textures/T_redp_BC.jpg",
+  "normal": "textures/T_redp_N.jpg",
+  "orm": "textures/T_redp_ORM.jpg",
+  "size_m": [
+   1.6,
+   1.6
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "rubber": {
+  "base_color": "textures/T_rubber_BC.jpg",
+  "normal": "textures/T_rubber_N.jpg",
+  "orm": "textures/T_rubber_ORM.jpg",
+  "size_m": [
+   1.6,
+   1.6
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "white": {
+  "base_color": "textures/T_white_BC.jpg",
+  "normal": "textures/T_white_N.jpg",
+  "orm": "textures/T_white_ORM.jpg",
+  "size_m": [
+   1.6,
+   1.6
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "carroof": {
+  "base_color": "textures/T_carroof_BC.jpg",
+  "normal": "textures/T_carroof_N.jpg",
+  "orm": "textures/T_carroof_ORM.jpg",
+  "size_m": [
+   2.0,
+   2.0
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "cream": {
+  "base_color": "textures/T_cream_BC.jpg",
+  "normal": "textures/T_cream_N.jpg",
+  "orm": "textures/T_cream_ORM.jpg",
+  "size_m": [
+   1.6,
+   1.6
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "lino": {
+  "base_color": "textures/T_lino_BC.jpg",
+  "normal": "textures/T_lino_N.jpg",
+  "orm": "textures/T_lino_ORM.jpg",
+  "size_m": [
+   1.6,
+   1.6
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "mahog": {
+  "base_color": "textures/T_mahog_BC.jpg",
+  "normal": "textures/T_mahog_N.jpg",
+  "orm": "textures/T_mahog_ORM.jpg",
+  "size_m": [
+   0.9,
+   0.9
+  ],
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.36,
+   0.3,
+   0.23
+  ],
+  "grime": 1.0
+ },
+ "nickel": {
+  "base_color": "textures/T_nickel_BC.jpg",
+  "normal": "textures/T_nickel_N.jpg",
+  "orm": "textures/T_nickel_ORM.jpg",
+  "size_m": [
+   0.8,
+   0.8
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "plush": {
+  "base_color": "textures/T_plush_BC.jpg",
+  "normal": "textures/T_plush_N.jpg",
+  "orm": "textures/T_plush_ORM.jpg",
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 1.0
+ },
+ "plush__ffb299": {
+  "base_color": "textures/T_plush_BC.jpg",
+  "normal": "textures/T_plush_N.jpg",
+  "orm": "textures/T_plush_ORM.jpg",
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "kind": "cloth",
+  "tint": [
+   1.0,
+   0.6980392156862745,
+   0.6
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 1.0
+ },
+ "pullman": {
+  "base_color": "textures/T_pullman_BC.jpg",
+  "normal": "textures/T_pullman_N.jpg",
+  "orm": "textures/T_pullman_ORM.jpg",
+  "size_m": [
+   2.0,
+   2.0
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "rusty__595451": {
+  "base_color": "textures/T_rusty_BC.jpg",
+  "normal": "textures/T_rusty_N.jpg",
+  "orm": "textures/T_rusty_ORM.jpg",
+  "size_m": [
+   1.4,
+   1.4
+  ],
+  "kind": "metal",
+  "tint": [
+   0.34901960784313724,
+   0.32941176470588235,
+   0.3176470588235294
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "under": {
+  "base_color": "textures/T_under_BC.jpg",
+  "normal": "textures/T_under_N.jpg",
+  "orm": "textures/T_under_ORM.jpg",
+  "size_m": [
+   1.2,
+   1.2
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "canvasbag": {
+  "base_color": "textures/T_canvasbag_BC.jpg",
+  "normal": "textures/T_canvasbag_N.jpg",
+  "orm": "textures/T_canvasbag_ORM.jpg",
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 1.0
+ },
+ "paper": {
+  "base_color": "textures/T_paper_BC.jpg",
+  "normal": "textures/T_paper_N.jpg",
+  "orm": "textures/T_paper_ORM.jpg",
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "kind": "cloth",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "grime": 1.0
+ },
+ "safe_black": {
+  "base_color": "textures/T_safe_black_BC.jpg",
+  "normal": "textures/T_safe_black_N.jpg",
+  "orm": "textures/T_safe_black_ORM.jpg",
+  "size_m": [
+   1.6,
+   1.6
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "coal": {
+  "base_color": "textures/T_coal_BC.jpg",
+  "normal": "textures/T_coal_N.jpg",
+  "orm": "textures/T_coal_ORM.jpg",
+  "size_m": [
+   1.1,
+   1.1
+  ],
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.1,
+   0.1,
+   0.1
+  ],
+  "grime": 1.0
+ },
+ "bridgepaint": {
+  "base_color": "textures/T_bridgepaint_BC.jpg",
+  "normal": "textures/T_bridgepaint_N.jpg",
+  "orm": "textures/T_bridgepaint_ORM.jpg",
+  "size_m": [
+   2.0,
+   2.0
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "concrete": {
+  "base_color": "textures/T_concrete_BC.jpg",
+  "normal": "textures/T_concrete_N.jpg",
+  "orm": "textures/T_concrete_ORM.jpg",
+  "size_m": [
+   2.0,
+   2.0
+  ],
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.48,
+   0.45
+  ],
+  "grime": 1.0
+ },
+ "tie": {
+  "base_color": "textures/T_tie_BC.jpg",
+  "normal": "textures/T_tie_N.jpg",
+  "orm": "textures/T_tie_ORM.jpg",
+  "size_m": [
+   1.5,
+   1.5
+  ],
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.36,
+   0.3,
+   0.23
+  ],
+  "grime": 1.0
+ },
+ "whitewood": {
+  "base_color": "textures/T_whitewood_BC.jpg",
+  "normal": "textures/T_whitewood_N.jpg",
+  "orm": "textures/T_whitewood_ORM.jpg",
+  "size_m": [
+   1.2,
+   1.2
+  ],
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.36,
+   0.3,
+   0.23
+  ],
+  "grime": 1.0
+ },
+ "tanksilver": {
+  "base_color": "textures/T_tanksilver_BC.jpg",
+  "normal": "textures/T_tanksilver_N.jpg",
+  "orm": "textures/T_tanksilver_ORM.jpg",
+  "size_m": [
+   2.4,
+   2.4
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "oldwood": {
+  "base_color": "textures/T_oldwood_BC.jpg",
+  "normal": "textures/T_oldwood_N.jpg",
+  "orm": "textures/T_oldwood_ORM.jpg",
+  "size_m": [
+   1.4,
+   1.4
+  ],
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.36,
+   0.3,
+   0.23
+  ],
+  "grime": 1.0
+ },
+ "oilwood": {
+  "base_color": "textures/T_oilwood_BC.jpg",
+  "normal": "textures/T_oilwood_N.jpg",
+  "orm": "textures/T_oilwood_ORM.jpg",
+  "size_m": [
+   1.4,
+   1.4
+  ],
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.36,
+   0.3,
+   0.23
+  ],
+  "grime": 1.0
+ },
+ "railside": {
+  "base_color": "textures/T_railside_BC.jpg",
+  "normal": "textures/T_railside_N.jpg",
+  "orm": "textures/T_railside_ORM.jpg",
+  "size_m": [
+   1.4,
+   1.4
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "corr_flat": {
+  "base_color": "textures/T_corr_flat_BC.jpg",
+  "normal": "textures/T_corr_flat_N.jpg",
+  "orm": "textures/T_corr_flat_ORM.jpg",
+  "size_m": [
+   1.6,
+   1.6
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "steelgrey": {
+  "base_color": "textures/T_steelgrey_BC.jpg",
+  "normal": "textures/T_steelgrey_N.jpg",
+  "orm": "textures/T_steelgrey_ORM.jpg",
+  "size_m": [
+   2.0,
+   2.0
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "inwoodold": {
+  "base_color": "textures/T_inwoodold_BC.jpg",
+  "normal": "textures/T_inwoodold_N.jpg",
+  "orm": "textures/T_inwoodold_ORM.jpg",
+  "size_m": [
+   1.2,
+   1.2
+  ],
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.36,
+   0.3,
+   0.23
+  ],
+  "grime": 1.0
+ },
+ "stone": {
+  "base_color": "textures/T_stone_BC.jpg",
+  "normal": "textures/T_stone_N.jpg",
+  "orm": "textures/T_stone_ORM.jpg",
+  "size_m": [
+   0.9,
+   0.9
+  ],
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.48,
+   0.45
+  ],
+  "grime": 1.0
+ },
+ "stave": {
+  "base_color": "textures/T_stave_BC.jpg",
+  "normal": "textures/T_stave_N.jpg",
+  "orm": "textures/T_stave_ORM.jpg",
+  "size_m": [
+   1.2,
+   1.2
+  ],
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.36,
+   0.3,
+   0.23
+  ],
+  "grime": 1.0
+ },
+ "brick": {
+  "base_color": "textures/T_brick_BC.jpg",
+  "normal": "textures/T_brick_N.jpg",
+  "orm": "textures/T_brick_ORM.jpg",
+  "size_m": [
+   1.6,
+   1.6
+  ],
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.48,
+   0.45
+  ],
+  "grime": 1.0
+ },
+ "tankblack": {
+  "base_color": "textures/T_tankblack_BC.jpg",
+  "normal": "textures/T_tankblack_N.jpg",
+  "orm": "textures/T_tankblack_ORM.jpg",
+  "size_m": [
+   2.2,
+   2.2
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "timber": {
+  "base_color": "textures/T_timber_BC.jpg",
+  "normal": "textures/T_timber_N.jpg",
+  "orm": "textures/T_timber_ORM.jpg",
+  "size_m": [
+   1.6,
+   1.6
+  ],
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.36,
+   0.3,
+   0.23
+  ],
+  "grime": 1.0
+ },
+ "cabwood": {
+  "base_color": "textures/T_cabwood_BC.jpg",
+  "normal": "textures/T_cabwood_N.jpg",
+  "orm": "textures/T_cabwood_ORM.jpg",
+  "size_m": [
+   1.12,
+   1.12
+  ],
+  "kind": "wood",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.36,
+   0.3,
+   0.23
+  ],
+  "grime": 1.0
+ },
+ "carsteel__b2b2b2": {
+  "base_color": "textures/T_carsteel_BC.jpg",
+  "normal": "textures/T_carsteel_N.jpg",
+  "orm": "textures/T_carsteel_ORM.jpg",
+  "size_m": [
+   1.6,
+   1.6
+  ],
+  "kind": "metal",
+  "tint": [
+   0.6980392156862745,
+   0.6980392156862745,
+   0.6980392156862745
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "ballast": {
+  "base_color": "textures/T_ballast_BC.jpg",
+  "normal": "textures/T_ballast_N.jpg",
+  "orm": "textures/T_ballast_ORM.jpg",
+  "size_m": [
+   1.4,
+   1.4
+  ],
+  "kind": "stone",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.5,
+   0.48,
+   0.45
+  ],
+  "grime": 1.0
+ },
+ "tie__666666": {
+  "base_color": "textures/T_tie_BC.jpg",
+  "normal": "textures/T_tie_N.jpg",
+  "orm": "textures/T_tie_ORM.jpg",
+  "size_m": [
+   1.5,
+   1.5
+  ],
+  "kind": "wood",
+  "tint": [
+   0.4,
+   0.4,
+   0.4
+  ],
+  "chip": [
+   0.36,
+   0.3,
+   0.23
+  ],
+  "grime": 1.0
+ },
+ "redp__ffcc7f": {
+  "base_color": "textures/T_redp_BC.jpg",
+  "normal": "textures/T_redp_N.jpg",
+  "orm": "textures/T_redp_ORM.jpg",
+  "size_m": [
+   1.6,
+   1.6
+  ],
+  "kind": "metal",
+  "tint": [
+   1.0,
+   0.8,
+   0.4980392156862745
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "letter_black": {
+  "base_color": "textures/T_letter_black_BC.jpg",
+  "normal": "textures/T_letter_black_N.jpg",
+  "orm": "textures/T_letter_black_ORM.jpg",
+  "size_m": [
+   1.3,
+   1.3
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "letter_red": {
+  "base_color": "textures/T_letter_red_BC.jpg",
+  "normal": "textures/T_letter_red_N.jpg",
+  "orm": "textures/T_letter_red_ORM.jpg",
+  "size_m": [
+   1.3,
+   1.3
+  ],
+  "kind": "metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "chip": [
+   0.2,
+   0.135,
+   0.095
+  ],
+  "grime": 1.0
+ },
+ "glass": {
+  "kind": "flat",
+  "color": [
+   0.09,
+   0.11,
+   0.1
+  ],
+  "roughness": 0.12,
+  "opacity": 0.42
+ },
+ "light_head": {
+  "kind": "flat",
+  "color": [
+   0.9,
+   0.85,
+   0.7
+  ],
+  "roughness": 0.2,
+  "opacity": 1,
+  "emission": [
+   1,
+   0.82,
+   0.5,
+   1.5
+  ]
+ },
+ "light_tail": {
+  "kind": "flat",
+  "color": [
+   0.5,
+   0.02,
+   0.01
+  ],
+  "roughness": 0.2,
+  "opacity": 1,
+  "emission": [
+   1,
+   0.05,
+   0.02,
+   0.8
+  ]
+ },
+ "light_green": {
+  "kind": "flat",
+  "color": [
+   0.02,
+   0.35,
+   0.12
+  ],
+  "roughness": 0.2,
+  "opacity": 1,
+  "emission": [
+   0.05,
+   0.9,
+   0.35,
+   0.6
+  ]
+ },
+ "dial": {
+  "kind": "flat",
+  "color": [
+   0.82,
+   0.8,
+   0.72
+  ],
+  "roughness": 0.4,
+  "opacity": 1
+ },
+ "fire": {
+  "kind": "flat",
+  "color": [
+   0.9,
+   0.3,
+   0.05
+  ],
+  "roughness": 0.9,
+  "opacity": 1,
+  "emission": [
+   1,
+   0.32,
+   0.05,
+   4.0
+  ]
+ },
+ "water": {
+  "kind": "flat",
+  "color": [
+   0.05,
+   0.075,
+   0.06
+  ],
+  "roughness": 0.03,
+  "opacity": 0.85
+ }
+}

@@ -1,13 +1,35 @@
 # Who is building what
-"Swarm" is the main cloud session. "Contributor 2" rows are set aside for the second developer; if they stay untouched, the swarm may ask to take them.
+Two people lead this project, each with their own agents. Every area has one lead. Only the lead's side edits its files.
 
-| Area | Files | Owner |
-|---|---|---|
-| Core, tools, contracts, integration | `src/core` `src/main.js` `tools` `src/data` | Swarm |
-| render, world, physics, characters, audio, vehicles, player, towns, interiors, nature, combat, npc, traffic, law, environment, economy, media, missions, encounters, hud, profile | `src/systems/<id>` | Swarm |
-| Minigames | `src/systems/minigames` | Contributor 2 |
-| Wildlife, horses, hunting, fishing spots | `src/systems/wildlife` | Contributor 2 |
-| Main story | `src/content/missions/story_*.js` | Swarm |
-| Side missions: robbery, driving, bounty, people, gang, moonshine, dustbowl, law | `src/content/missions/side_<theme>.js` | Swarm |
-| Side missions: mystery, showbiz | `src/content/missions/side_mystery.js` `side_showbiz.js` | Contributor 2 |
-| Encounters, collectibles, news, radio, items, dialogue_barks | `src/content/*` | Swarm |
+- **Matthew**: @MatthewJBarnett and his cloud agents ("the swarm").
+- **Contributor 2**: the second developer and their agents.
+
+Status is one of: not started, in progress (name the branch), on main.
+
+| Area | Files | Lead | Status |
+|---|---|---|---|
+| Core, tools, contracts, integration | `src/core` `src/main.js` `tools` `src/data` | Matthew | on main |
+| Look of the world: render, world, towns, interiors, nature, environment | `src/systems/<id>` | Matthew | not on main yet |
+| People and vehicles: characters, player, vehicles, traffic, npc, physics | `src/systems/<id>` | Matthew | not on main yet |
+| Action: combat, law, economy, missions, encounters | `src/systems/<id>` | Matthew | not on main yet |
+| Presentation: audio, media, hud, profile | `src/systems/<id>` | Matthew | not on main yet |
+| **Two-player co-op** | `src/systems/multiplayer` `docs/systems/multiplayer.md` | Contributor 2 | in progress: `contributor2/multiplayer` |
+| Minigames | `src/systems/minigames` | Contributor 2 | not started |
+| Wildlife, horses, hunting, fishing spots | `src/systems/wildlife` | Contributor 2 | not started |
+| Main story | `src/content/missions/story_*.js` | Matthew | not on main yet |
+| Side missions: robbery, driving, bounty, people, gang, moonshine, dustbowl, law | `src/content/missions/side_<theme>.js` | Matthew | not on main yet |
+| Side missions: mystery, showbiz | `src/content/missions/side_mystery.js` `side_showbiz.js` | Contributor 2 | not started |
+| Encounters, collectibles, news, radio, items, dialogue_barks | `src/content/*` | Matthew | not on main yet |
+
+## Avoiding double work
+1. Before starting, fetch and read this table and the open branches and pull requests. Work that is not pushed is invisible to the other side.
+2. To take something unclaimed, change its row and push that one-line commit first.
+3. Push a branch on the first day of work and put its name in the Status column. Update the row when it reaches main.
+4. To hand an area over, both leads agree, then the row changes. An untouched row is not free to take without asking.
+
+## To settle together
+- **Realistic graphics** is a shared goal: the best a browser can manage (`docs/ENGINE_STRATEGY.md`). Rendering, characters, vehicles and
+  the world are all Matthew's rows today. Proposal: Matthew keeps lighting, materials and the renderer; the two leads split the detailed
+  models (people, vehicles, animals, buildings) between them, so each model has one owner.
+- **Co-op needs small hooks in Matthew's systems**, which are cheapest to add while those systems are being written. They are listed in
+  `docs/systems/multiplayer.md`.

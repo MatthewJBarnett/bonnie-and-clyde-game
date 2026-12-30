@@ -99,11 +99,25 @@ def plain_lamp(car, p, seg):
     if not lens: return []
     l = np.vstack([q.P for q in lens]); c = (l.min(0) + l.max(0)) / 2; r = max(np.ptp(l[:, 0]), np.ptp(l[:, 2])) / 2; s = -1 if np.abs(P[:, 1].min() - c[1]) < np.abs(P[:, 1].max() - c[1]) else 1; deep = np.ptp(P[:, 1]); q = max((q for q in p.prims if q not in lens), key=lambda q: len(q.T), default=lens[0]); u = tone(car, q)
     return [lathe([(r, 0), (r * 1.08, -deep * .06), (r * 1.02, -deep * .30), (r * .75, -deep * .7), (0, -deep * .98)], seg, c, u, q.mat, 1, s), lathe([(r, 0), (r * .6, deep * .05), (0, deep * .07)], seg, c, lens[0].U.mean(0), lens[0].mat, 1, s)]
+def near(q, lo, hi): p = q.P[q.T]; return ((p > lo - 1e-6) & (p < hi + 1e-6)).all((1, 2)) & (np.abs(q.N[q.T].mean(1)[:, 1]) < 2)
 def far(car, base, target, small, level):
     """Body and wheels from outside. The panes are dark and solid, and nothing is behind them. Returns the parts and the body without lamps, from which the next level is made."""
     import damage as D
     hide = ('interior', 'engine', 'steering_wheel', 'UCX', 'wheel', 'lamp_', 'tail_'); wh = [p.copy() for n, p in car.parts.items() if n.startswith('wheel') and p.prims]; lamps = [p for n, p in car.parts.items() if n.startswith(('lamp_', 'tail_'))]; last = level == 2; out = []
-    if base is None: base = [q.copy() for n, p in car.parts.items() if not n.startswith(hide) for q in p.prims if q.mat not in ('cabin', 'UCX')]; base = [q.keep(v) for q, v in zip(base, S.seen(base, cell=.009)) if v.any()]
+    if base is None:
+        base = []; front = min([q.P[:, 1].min() for n, p in car.parts.items() if n.startswith('hood') for q in p.prims], default=-9)
+        for n, p in car.parts.items():
+            if n.startswith(hide): continue
+            for q in p.prims:
+                if q.mat in ('cabin', 'UCX'): continue
+                q = q.copy()
+                if n.startswith('fender') and q.mat == 'trim': q.P = q.P + q.N * .012      # the underside must not come through the coarser outside
+                if n == 'body' and q.mat not in ('paint', 'glass'): # the bars of the grille become one plate
+                    for q2, m, lo, hi in D.pieces(Part('x', prims=[q])):
+                        s = hi - lo
+                        if m.sum() > 1200 and s[1] < .09 and s[2] > .35 and s[0] > .12 and s[0] < .8 and abs(lo[1] - front) < .16: g = q2.keep(m); h = D.hull(g.P[:, [0, 2]]); y = g.P[:, 1].min() + .004; V = np.stack([h[:, 0], np.full(len(h), y), h[:, 1]], 1); k = np.arange(1, len(h) - 1); base.append(Prim(q.mat, V, np.tile([0, -1., 0], (len(h), 1)), np.tile(tone(car, g), (len(h), 1)), np.stack([0 * k, k, k + 1], 1))); q = Prim(q.mat, q.P, q.N, q.U, q.T[~near(q, lo, hi)], q.V)
+                if len(q.T): base.append(q)
+        base = [q.keep(v) for q, v in zip(base, S.seen(base, cell=.009)) if v.any()]
     rest = [q.copy() for q in base]
     for q in rest:
         if q.mat == 'glass': q.mat = 'pane_dark'

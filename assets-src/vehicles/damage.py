@@ -36,11 +36,11 @@ def bend(part, field, name, fine=.014, scuff=None, glass=True, pivot=None, wear=
         if not clear: q = G.refine(q, lambda m: np.where(np.linalg.norm(field(m), axis=1) > .003, fine, 9.), rounds=5)
         h = .003; D = field(q.P); E = [(field(q.P + h * e) - field(q.P - h * e)) / (2 * h) for e in (X, Y, Z)]; J = np.stack(E, 2) + np.eye(3); det = np.linalg.det(J); ok = np.abs(det) > .02; N = q.N.copy(); N[ok] = unit(np.einsum('nji,nj->ni', np.linalg.inv(J[ok]), q.N[ok]) * np.sign(det[ok])[:, None])
         k = fine * .75; lap = np.linalg.norm(sum(field(q.P + k * e) + field(q.P - k * e) for e in (X, Y, Z)) - 6 * D, axis=1); w = ss(lap, .0045, .0150) * .52 * wear
-        if scuff is not None: w = np.maximum(w, scuff(q.P) * .85)
+        if scuff is not None: w = np.maximum(w, scuff(q.P) * .95 * ss(BL.fbm(q.P[:, 1] / .30 + 9, (q.P[:, 2] + .3 * q.P[:, 0]) / .022 + 9, 17, 3), .36, .64))
         P = q.P + D; out.prims.append(Prim(q.mat, P, N, q.U, q.T, q.V, np.stack([0 * w + 1, 0 * w + 1, 0 * w + 1, 1 - w], 1)))
     for i, q in enumerate(out.prims): # points only where the folds need them
         n = len(part.prims[i].T) if glass else 0
-        if n and len(q.T) > max(2500, n * 1.35): out.prims[i] = S.simplify(q, int(max(2500, n * 1.35)), limit=.004, shade=.08)
+        if n and len(q.T) > max(2500, n * 1.35): out.prims[i] = S.simplify(q, int(max(2500, n * 1.35)), limit=.0015, shade=.08)
     return out
 def clip(q, val):
     """Keeps the side of a prim where val > 0 and cuts triangles exactly along the line."""
@@ -88,7 +88,7 @@ def door(p, s):
     def one(P): return (dent(P, (x, c[1] + fwd * w * .12, lo[2] + h * .33), (.3, w * .36, h * .23), (-s * .045, 0, .004), sd, .4) + np.outer(crease(P[:, 2], lo[2] + h * .14, h * .06) * ss(np.abs(P[:, 1] - hinge), .1, .4), (-s * .010, 0, 0))) * keep(P)[:, None]
     def two(P):
         d = dent(P, (x, c[1] + fwd * w * .05, lo[2] + h * .30), (.5, w * .62, h * .44), (-s * .125, 0, .012), sd + 1, .30); r = np.hypot((P[:, 1] - c[1]) / w, (P[:, 2] - lo[2] - h * .3) / h); d = d + folds(P, .17, sd + 2) * (.022 * ss(r, .75, .2))[:, None] + folds(P, .07, sd + 3) * (.006 * ss(r, .7, .2))[:, None]
-        z = P[:, 2]; d[:, 0] -= s * .040 * ss(z, belt - .05, hi[2]) * crease(P[:, 1], c[1], w * .6); d[:, 0] += s * .030 * ss(lo[2] + .10 - z, 0, .10) * ss(np.abs(P[:, 1] - hinge), w * .4, w); d = d * keep(P)[:, None]; ax = np.abs(P[:, 0]); stop = abs(x) - .112; nx = np.minimum(ax, np.maximum(ax + s * d[:, 0], stop + .22 * (ax - (abs(x) - .16)))); d[:, 0] = s * (nx - ax); return d
+        z = P[:, 2]; d[:, 0] -= s * .040 * ss(z, belt - .05, hi[2]) * crease(P[:, 1], c[1], w * .6); d[:, 0] += s * .030 * ss(lo[2] + .10 - z, 0, .10) * ss(np.abs(P[:, 1] - hinge), w * .4, w); d = d * keep(P)[:, None]; ax = np.abs(P[:, 0]); d[:, 0] += folds(P, .21, sd + 7)[:, 0] * .016 * ss(r, .85, .3) * keep(P); stop = abs(x) - .128; nx = np.minimum(ax, np.maximum(ax + s * d[:, 0], stop + .22 * (ax - (abs(x) - .16)))); d[:, 0] = s * (nx - ax); return d
     sc = lambda P: bell(P, (x, c[1] + fwd * w * .08, lo[2] + h * .32), (.4, w * .40, h * .16)) * .7
     return [bend(p, one, p.name + '_d1', .016, lambda P: sc(P) * .8), bend(p, two, p.name + '_d2', .015, sc)]
 
@@ -96,7 +96,7 @@ def hood(ps, name):
     lo, hi = np.min([box(p)[0] for p in ps], 0), np.max([box(p)[1] for p in ps], 0); L = hi[1] - lo[1]; H = hi[2] - lo[2]; t_ = lambda P: np.clip((hi[1] - P[:, 1]) / L, 0, 1)
     def one(P): t = t_(P); z = ss(P[:, 2], lo[2] + H * .3, hi[2]); sx = np.sign(P[:, 0]); d = np.zeros_like(P); d[:, 2] = z * (.026 * crease(t, .62, .35) - .010 * crease(t, .30, .2)); d[:, 0] = sx * (1 - z) * .014 * crease(t, .6, .3); d[:, 1] = .018 * t; return d + folds(P, .20, 41) * (.007 * ss(t, .1, .6))[:, None]
     def two(P):
-        t = t_(P); z = ss(P[:, 2], lo[2] + H * .25, hi[2] - .02); sx = np.sign(P[:, 0]) * ss(np.abs(P[:, 0]), 0, .12); d = np.zeros_like(P); r = crease(t, .52, .5); d[:, 2] = z * (.150 * r + .050 * crease(t, .52, .13) - .030 * crease(t, .28, .16) - .035 * crease(t, .80, .16)); d[:, 1] = .125 * t; d[:, 0] = sx * (.055 * crease(t, .55, .4) * (1 - .6 * z))
+        t = t_(P); z = ss(P[:, 2], lo[2] + H * .25, hi[2] - .02); sx = np.sign(P[:, 0]) * ss(np.abs(P[:, 0]), 0, .12); d = np.zeros_like(P); r = crease(t, .52, .5); d[:, 2] = z * (.105 * r + .070 * crease(t, .52, .16) - .030 * crease(t, .28, .16) - .035 * crease(t, .80, .16)); d[:, 1] = .125 * t; d[:, 0] = sx * (.055 * crease(t, .55, .4) * (1 - .6 * z))
         return d + folds(P, .19, 43) * (.030 * ss(t, .05, .7))[:, None] + folds(P, .08, 45) * (.008 * ss(t, .2, .8))[:, None]
     return [bend(p, f, p.name + n, .016, None) for p in ps for f, n in ((one, '_d1'), (two, '_d2'))]
 

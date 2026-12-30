@@ -3,7 +3,6 @@
 #include "Async/Async.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
-#include "BCGroundRescue.h"
 #include "BCLog.h"
 #include "BCOnlineLink.h"
 #include "BCOnlineSettings.h"
@@ -462,27 +461,6 @@ void ABCOnlineGameMode::NameByCast(FBCCrewPlace& Place)
 			ChangeName(Known, Name, false);
 		}
 	}
-}
-
-void ABCOnlineGameMode::WatchGround(FBCCrewPlace& Place)
-{
-	const APlayerController* Player = Place.Player.Get();
-	APawn* Person = Player ? BCSave::GetPerson(Player->PlayerState) : nullptr;
-	IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person);
-	if (!Body || Body->GetSeat().Vehicle || Person->GetAttachParentActor() || !BCGroundRescue::IsLost(GetWorld(), Person->GetActorLocation()))
-	{
-		Place.LostFor = 0;
-		return;
-	}
-	FTransform Road;
-	if (++Place.LostFor < 2 || !BCGroundRescue::FindRoad(GetWorld(), Person->GetActorLocation(), Road))
-	{
-		return;
-	}
-	Place.LostFor = 0;
-	const FVector From = Person->GetActorLocation();
-	Body->TeleportCharacter(Road.GetLocation() + FVector(0.0, 0.0, 100.0), Road.Rotator());
-	UE_LOG(LogBC, Warning, TEXT("Fell through the ground: %s at %s, put back on the road at %s."), *Place.CastId.ToString(), *From.ToCompactString(), *Road.GetLocation().ToCompactString());
 }
 
 void ABCOnlineGameMode::PostLogin(APlayerController* NewPlayer)
@@ -1031,7 +1009,6 @@ void ABCOnlineGameMode::Watch()
 		if (!Place.bAway)
 		{
 			NameByCast(Place);
-			WatchGround(Place);
 		}
 		if (Place.bRestore && !Place.bAway)
 		{

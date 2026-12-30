@@ -385,6 +385,8 @@ private:
 	/** A few times a second: a body that has left its capsule, or a person under the ground, is put back. */
 	void WatchFooting(float DeltaSeconds);
 	bool IsUnderGround(const FVector& Point) const;
+	/** Server: the only rescue for people out of the world; a car does it for those who sit in it. */
+	void RescueFromBelow();
 	void TickRagdoll(float DeltaSeconds);
 	void TickHitPhysics(float DeltaSeconds);
 	void ReactToHit(const FVector& From, float Amount);
@@ -418,6 +420,9 @@ private:
 	/** Server: where this person last stood on something. */
 	FVector SafePlace = FVector::ZeroVector;
 	bool bSafeKnown = false;
+	/** World time of the last rescue, and until when nobody tries again because there was nowhere to go. */
+	double LastRescue = -100.0;
+	double NoRescueUntil = 0.0;
 
 	/** The seat that was left last. */
 	TWeakObjectPtr<AActor> LeftVehicle;

@@ -317,7 +317,7 @@ Art is made by `assets-src/vehicles/{glbio,simplify,lods,bullets,damage}.py` out
 |---|---|
 | `<car>_lite` | The car of the game: same parts, pivots and sockets as `<car>`, plus `interior` and `engine` apart. Under 600,000 triangles for the two V8 Fords, under 400,000 for others. Second UV set for dirt. `<car>` itself stays for photographs |
 | `<car>_damage` | `<part>_d1` hurt, `<part>_d2` ruined, with the pivot of `<part>` |
-| `<car>_far1` `_far2` `_far3` | `body` and wheels only: about 60,000, 18,000 and 5,000 to 7,000 triangles, own small pictures, dark solid panes |
+| `<car>_far1` `_far2` `_far3` | `body` and wheels only: about 60,000, 18,000 and 5,000 to 9,000 triangles (hearse `_far2`: 38,000), own small pictures, dark solid panes |
 | `<car>_burnt` | The whole wreck on its rims, own parts |
 | `bullet_holes` | 18 small meshes, one material |
 | `<car>_dirt.png` | R red Texas mud, G white dust, B bayou mud, A winter road; left and right differ |

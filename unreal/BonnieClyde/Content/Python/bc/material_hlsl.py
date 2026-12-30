@@ -400,8 +400,8 @@ if (Place < 0.5)
 	float seen = saturate(1.4 - max(length(DX), length(DY)) / 14.0);
 	float rut = saturate(deep) * on;
 	// Wheels throw the stones out: they lie between the tracks and in a ridge along the edge.
-	float ridge = exp(-pow((away + 0.55 + slow.g * 0.6) / 0.34, 2));
-	float swept = exp(-pow((abs(x) - 0.71) / 0.5, 2));
+	float ridgeAt = (away + 0.55 + slow.g * 0.6) / 0.34; float ridge = exp(-ridgeAt * ridgeAt);
+	float sweptAt = (abs(x) - 0.71) / 0.5; float swept = exp(-sweptAt * sweptAt);
 	float loose = saturate((0.10 + 0.45 * smoothstep(0.45, 0.95, patch.b) + 0.85 * ridge) * (1 - 0.9 * rut) * (1 - 0.6 * swept));
 	b = lerp(b, 1.25 * loose, on);
 	c = lerp(c, 0.55 * rut * smoothstep(0.35, 0.8, patch.r) + 0.6 * smoothstep(-0.35, 0.1, away + slow.r * 0.5), on);
@@ -691,7 +691,8 @@ OutRough = lerp(0.12, 0.03, iris);
 OutF0 = lerp(0.028, 0.025, iris).xxx;
 OutN = normalize(float3(d / max(IrisRadius, 0.0001) * 0.32 * iris * step(l, IrisRadius), 1));
 // Tears stand along the lower lid and mirror the sky as a thin bright line; the white above it is wet, not matt.
-float tear = exp(-pow((d.y - IrisRadius * TearAt) / (IrisRadius * 0.09), 2)) * smoothstep(IrisRadius * 2.6, IrisRadius * 1.6, abs(d.x)) * TearLine;
+float tearAt = (d.y - IrisRadius * TearAt) / (IrisRadius * 0.09);
+float tear = exp(-tearAt * tearAt) * smoothstep(IrisRadius * 2.6, IrisRadius * 1.6, abs(d.x)) * TearLine;
 OutN = normalize(float3(OutN.x, OutN.y - 0.9 * tear, OutN.z));
 OutRough = lerp(OutRough, 0.02, tear);
 OutF0 = lerp(OutF0, 0.05, tear);

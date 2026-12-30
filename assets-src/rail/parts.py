@@ -1,8 +1,8 @@
 """Shared railway parts: wheelsets, trucks, couplers, hand rails, underframes."""
 from rk import *
 G = .7175                                        # half the 1.435 m gauge
-define('under', tex.steel, color=(.36, .33, .3), rust=.3, dust=.6, rough=.72, seed=5, S=1.2, strength=1.5)
-DK = (.36, .33, .32); LT = (1, .97, .94)
+define('under', tex.steel, color=(.185, .165, .15), rust=.3, dust=.6, rough=.72, seed=5, S=1.2, strength=1.5)
+DK = (.84, .80, .78); LT = (1, .97, .94)
 define('black', tex.steel, color=(.2, .2, .205), rust=.09, dust=.42, rough=.46, seed=9, S=2.)
 define('bare', tex.bare)
 define('rusty', tex.rusty)

@@ -85,7 +85,7 @@ public:
 	virtual void Heal(float Amount) override;
 	virtual void SetMaxHealth(float NewMax, bool bRefill) override;
 	virtual void SetArmor(float Share) override;
-	virtual void SetDamageTakenScale(float Scale) override { DamageTakenScale = FMath::Max(0.f, Scale); }
+	virtual void SetDamageTakenScale(FName Source, float Scale) override;
 	virtual void Revive(float Health) override;
 	virtual void Kill(AActor* By) override;
 	virtual void KnockOut(float Seconds, AActor* By) override;
@@ -339,7 +339,9 @@ private:
 	bool bChoking = false;
 	float Suppression = 0.f;
 	double SuppressedAt = -100.0;
+	/** The smallest of DamageScales. */
 	float DamageTakenScale = 1.f;
+	TMap<FName, float> DamageScales;
 	TWeakObjectPtr<AActor> Burner;
 	double GrabbedAt = 0.0;
 	FAiState Ai;

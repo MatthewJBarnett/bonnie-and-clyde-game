@@ -161,6 +161,14 @@ void UBCWalletComponent::RequestDeal(FName Row, int32 Count)
 			Receipt.Broadcast(Row, false, Shown->Refusal, 0);
 			return;
 		}
+		// The page changes one round trip after the click; people click again meanwhile.
+		const double Time = GetWorld()->GetTimeSeconds();
+		if (WaitingRow == Row && Time - WaitingSince < 1.5)
+		{
+			return;
+		}
+		WaitingRow = Row;
+		WaitingSince = Time;
 		ServerDeal(Counter.Session, ++NextRequest, Row, FMath::Clamp(Count, 1, 99), Shown->Price);
 	}
 }
@@ -393,6 +401,10 @@ void UBCWalletComponent::SendReceipt(FName Row, bool bWorked, const FString& Tex
 
 void UBCWalletComponent::ClientReceipt_Implementation(FName Row, bool bWorked, const FString& Text, int64 Cents)
 {
+	if (WaitingRow == Row)
+	{
+		WaitingRow = NAME_None;
+	}
 	Receipt.Broadcast(Row, bWorked, Text, Cents);
 	UBCUIServiceBase* UI = UBCUIServiceBase::Get(this);
 	if (UI && !Text.IsEmpty())
@@ -490,6 +502,17 @@ bool UBCWalletComponent::GetUIObjective(const APlayerController* Player, FBCUIOb
 	{
 		return View.Phase != EBCRobberyPhase::Over && View.Crew.ContainsByPredicate([this](const FBCHeistMember& Member) { return Member.Player == GetOwner(); });
 	});
+	const APawn* Person = GetPerson();
+	const UBCInteractionServiceBase* Around = UBCInteractionServiceBase::Get(this);
+	if (!Mine && Person && Around)
+	{
+		// Somebody who has just come sees what is going on, and may help.
+		Mine = State->Robberies.FindByPredicate([Person, Around](const FBCRobberyView& View)
+		{
+			const FBCPlace* Place = View.Phase != EBCRobberyPhase::Over ? Around->FindPlace(View.Place) : nullptr;
+			return Place && FVector::DistSquared2D(Place->GetDoorLocation(), Person->GetActorLocation()) < FMath::Square(15000.0);
+		});
+	}
 	if (!Mine)
 	{
 		return false;

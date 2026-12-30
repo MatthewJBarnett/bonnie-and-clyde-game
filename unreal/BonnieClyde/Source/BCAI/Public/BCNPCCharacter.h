@@ -67,7 +67,7 @@ public:
 	const FBCNPCIdentity& GetIdentity() const { return Identity; }
 	const FBCAISpawn& GetSpawn() const { return Spawned; }
 	int32 GetCrowdPerson() const { return Identity.CrowdPerson; }
-	bool IsFemale() const { return bFemale; }
+	virtual bool IsFemale() const override { return bFemale; }
 	/** Server. Null once dead. */
 	UBCBrainComponent* GetBrain() const;
 	IBCCombatantInterface* GetCombatant() const;

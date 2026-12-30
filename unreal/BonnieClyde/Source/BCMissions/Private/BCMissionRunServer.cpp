@@ -1312,7 +1312,7 @@ void ABCMissionRun::RemoveMember(APlayerState* Player)
 		}
 		if (IBCCombatantInterface* Combatant = Locked.Contains(Person) ? IBCCombatantInterface::Get(Person) : nullptr)
 		{
-			Combatant->SetDamageTakenScale(1.f);
+			Combatant->SetDamageTakenScale(LockSource, 1.f);
 		}
 		Locked.Remove(Person);
 	}
@@ -1663,7 +1663,7 @@ void ABCMissionRun::LockViewers(bool bOn)
 			}
 			if (IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person))
 			{
-				Combatant->SetDamageTakenScale(0.f);
+				Combatant->SetDamageTakenScale(LockSource, 0.f);
 			}
 			Locked.AddUnique(Person);
 		}
@@ -1680,7 +1680,7 @@ void ABCMissionRun::LockViewers(bool bOn)
 		}
 		if (IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person))
 		{
-			Combatant->SetDamageTakenScale(1.f);
+			Combatant->SetDamageTakenScale(LockSource, 1.f);
 		}
 	}
 	Locked.Reset();

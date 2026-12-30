@@ -55,7 +55,7 @@ def paint(H, look, size=2048):
     if ag > .5: g1, g2, gid = worley(Q * .9 + .4 * n2[..., None], s + 12); m += (ag - .5) * .9 * ss(.36, .2, g1 / (.4 + gid)) * (gid > .66) * ss(-9, 0, z)
     mo1, _, mid = worley(Q * .42, s + 13); mole = ss(.065, .045, mo1) * (mid > 1 - .32 * L['moles']) * fr; m += mole * 1.6
     # base = scattering white with a little yellow, then absorption
-    C = A(.74, .60, .49) * np.exp(-m[..., None] * A(.62, .98, 1.30) * .82 - h[..., None] * A(.10, .70, .56) * .92)
+    C = A(.74, .60, .49) * np.exp(-m[..., None] * mix(A(.51, .80, 1.07), A(.60, .79, .93), dk) - h[..., None] * A(.10, .70, .56) * .92)
     C *= (1 - .10 * under * (1 + L['bags']))[..., None] * mix(np.ones(3), A(.95, .97, 1.03), (.5 * under * (1 - dk))[..., None])
     # ---- hair in the skin
     hc = A(L['hair']); th = np.arctan2(x, y); by, bh = brow_line(x, H); rc = H.get('recede', 0); hz = hairline(th) + .12 * n2 + rc * (2.6 * ga(np.abs(th) - .55, .33) + 1.2 * ga(th, .5)); hz = np.where((z > 3.0 - 1.2 * ss(0, 6, y + 6.2)) & (L['bald'] > .5), 99, hz); scalp = ss(-.25, 1.1, z - hz + .35 * noise3(np.stack([X * 7, y * 3, z * 2], -1), 44)) * (1 - ear) * (1 - ss(.9, 1.0, 0 * x))

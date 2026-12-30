@@ -355,6 +355,10 @@ class Asset:
         if not len(gr.interface.items_tree): gr.interface.new_socket('Occlusion', in_out='INPUT', socket_type='NodeSocketFloat')
         x = nt.nodes.new('ShaderNodeGroup'); x.node_tree = gr; L.new(sp.outputs[0], x.inputs[0]); return m
 
+def _none(f):
+    def w(*a, **k): f(*a, **k)            # shapes return None, so 'a or b' runs both
+    return w
+for _n in 'box beam plank lathe cyl tube prism grid blob ring bolt'.split(): setattr(Asset, _n, _none(getattr(Asset, _n)))
 FRESH = M('wood', color=(.46, .33, .19), grey=0., crack=.4, dust=.15)
 
 def publish(area, name, res, tags, notes, col, views, prev=True, chunks=False, root=None, extra=None, ctx=None, cut=None):

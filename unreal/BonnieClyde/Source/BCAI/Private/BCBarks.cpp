@@ -1,11 +1,19 @@
 #include "BCBarks.h"
 
 #include "BCDataSubsystem.h"
+#include "BCGameFramework.h"
 #include "BCNPCCharacter.h"
+#include "BCTestMap.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCEnvironmentInterface.h"
+#include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 
 namespace
 {
@@ -441,62 +449,248 @@ namespace
 		}
 	}
 
-	using FTable = TMap<TPair<FName, FName>, TArray<FString>>;
+	/** Lines that fit only sometimes. */
+	struct FSometimes
+	{
+		FName Town;
+		FName PlaceType;
+		FName Weather;
+		FName Time;
+		FName Mood;
+		FName Season;
+		FName After;
+		FName About;
+		FString From;
+		FString Before;
+		TArray<FString> Texts;
+
+		bool Fits(const FBCBarkScene& Scene, const UObject* WorldContext) const
+		{
+			if ((!Town.IsNone() && Town != Scene.Town) || (!PlaceType.IsNone() && PlaceType != Scene.PlaceType) || (!Weather.IsNone() && Weather != Scene.Weather)
+				|| (!Season.IsNone() && Season != Scene.Season) || (!Mood.IsNone() && !Scene.Moods.Contains(Mood)) || (!About.IsNone() && !Scene.Near.Contains(About))
+				|| (Time == TEXT("morning") && !Scene.bMorning) || (Time == TEXT("night") && !Scene.bNight))
+			{
+				return false;
+			}
+			// YYYY-MM compares as text.
+			if ((!From.IsEmpty() && Scene.Month.Compare(From) < 0) || (!Before.IsEmpty() && Scene.Month.Compare(Before) >= 0))
+			{
+				return false;
+			}
+			const IBCMissionsInterface* Missions = After.IsNone() ? nullptr : IBCMissionsInterface::Get(WorldContext);
+			return After.IsNone() || (Missions && Missions->IsMissionDone(After));
+		}
+	};
+
+	/** Role and event. */
+	using FKeyOf = TPair<FName, FName>;
+
+	struct FTable
+	{
+		TMap<FKeyOf, TArray<FString>> Always;
+		TMap<FKeyOf, TArray<FSometimes>> Sometimes;
+	};
+
+	FName ReadName(const FJsonObject& Object, const TCHAR* Key)
+	{
+		FString Value;
+		return Object.TryGetStringField(Key, Value) ? FName(*Value) : FName();
+	}
 
 	const FTable& GetTable(const UObject* WorldContext)
 	{
 		static FTable Table;
-		if (Table.Num() == 0)
+		if (Table.Always.Num() > 0)
 		{
-			for (const FLine& Line : Lines)
+			return Table;
+		}
+		for (const FLine& Line : Lines)
+		{
+			Table.Always.FindOrAdd(FKeyOf(FName(Line.Role), FName(Line.Event))).Add(Line.Text);
+		}
+		// The writers' own: {role, event, lines} and, for some moments only, {role, event, base, when, lines}.
+		UBCDataSubsystem* Data = UBCDataSubsystem::Get(WorldContext);
+		if (!Data)
+		{
+			return Table;
+		}
+		for (const TSharedPtr<FJsonValue>& Value : Data->GetBucket(TEXT("dialogue_barks")))
+		{
+			const TSharedPtr<FJsonObject> Object = Value.IsValid() ? Value->AsObject() : nullptr;
+			TArray<FString> Extra;
+			if (!Object.IsValid() || !Object->TryGetStringArrayField(TEXT("lines"), Extra))
 			{
-				Table.FindOrAdd(TPair<FName, FName>(FName(Line.Role), FName(Line.Event))).Add(Line.Text);
+				continue;
 			}
-			// Writers may add more: src/content/dialogue_barks {role, event, lines}.
-			const UGameInstance* GameInstance = WorldContext->GetWorld()->GetGameInstance();
-			UBCDataSubsystem* Data = GameInstance ? GameInstance->GetSubsystem<UBCDataSubsystem>() : nullptr;
-			if (Data)
+			const FName Role = ReadName(*Object, TEXT("role"));
+			const FName Base = ReadName(*Object, TEXT("base"));
+			const TSharedPtr<FJsonObject>* When = nullptr;
+			if (Base.IsNone() || !Object->TryGetObjectField(TEXT("when"), When) || !When)
 			{
-				for (const TSharedPtr<FJsonValue>& Value : Data->GetBucket(TEXT("dialogue_barks")))
-				{
-					const TSharedPtr<FJsonObject> Object = Value.IsValid() ? Value->AsObject() : nullptr;
-					FString Role;
-					FString Event;
-					TArray<FString> Extra;
-					if (Object.IsValid() && Object->TryGetStringField(TEXT("role"), Role) && Object->TryGetStringField(TEXT("event"), Event) && Object->TryGetStringArrayField(TEXT("lines"), Extra))
-					{
-						Table.FindOrAdd(TPair<FName, FName>(FName(*Role), FName(*Event))).Append(Extra);
-					}
-				}
+				Table.Always.FindOrAdd(FKeyOf(Role, ReadName(*Object, TEXT("event")))).Append(Extra);
+				continue;
 			}
+			const FJsonObject& Wanted = **When;
+			FSometimes& Entry = Table.Sometimes.FindOrAdd(FKeyOf(Role, Base)).AddDefaulted_GetRef();
+			Entry.Town = ReadName(Wanted, TEXT("town"));
+			Entry.PlaceType = ReadName(Wanted, TEXT("place_type"));
+			Entry.Weather = ReadName(Wanted, TEXT("weather"));
+			Entry.Time = ReadName(Wanted, TEXT("time"));
+			Entry.Mood = ReadName(Wanted, TEXT("mood"));
+			Entry.Season = ReadName(Wanted, TEXT("season"));
+			Entry.After = ReadName(Wanted, TEXT("after"));
+			Entry.About = ReadName(Wanted, TEXT("about"));
+			Wanted.TryGetStringField(TEXT("from"), Entry.From);
+			Wanted.TryGetStringField(TEXT("before"), Entry.Before);
+			Entry.Texts = MoveTemp(Extra);
 		}
 		return Table;
 	}
+
+	/** Lines that fit the moment win two times in three. Empty when this role has nothing. */
+	FString PickRole(const APawn* Person, FName Role, FName Event, const FBCBarkScene& Scene)
+	{
+		const FTable& Table = GetTable(Person);
+		const FKeyOf Key(Role, Event);
+		TArray<FString> Fitting;
+		if (const TArray<FSometimes>* Some = Table.Sometimes.Find(Key))
+		{
+			for (const FSometimes& Entry : *Some)
+			{
+				if (Entry.Fits(Scene, Person))
+				{
+					Fitting.Append(Entry.Texts);
+				}
+			}
+		}
+		const TArray<FString>* Plain = Table.Always.Find(Key);
+		const bool bPlain = Plain && Plain->Num() > 0;
+		if (Fitting.Num() > 0 && (!bPlain || FMath::FRand() < 0.67f))
+		{
+			return Fitting[FMath::RandRange(0, Fitting.Num() - 1)];
+		}
+		return bPlain ? (*Plain)[FMath::RandRange(0, Plain->Num() - 1)] : FString();
+	}
+}
+
+FBCBarkScene BCBarks::Look(const APawn* Person)
+{
+	FBCBarkScene Scene;
+	const UWorld* World = Person ? Person->GetWorld() : nullptr;
+	if (!World)
+	{
+		return Scene;
+	}
+	const FVector Here = Person->GetActorLocation();
+	const UBCDataSubsystem* Data = BCTestMap::Is(World) ? nullptr : UBCDataSubsystem::Get(World);
+	if (Data)
+	{
+		double Best = FMath::Square(4500.0);
+		float Smallest = TNumericLimits<float>::Max();
+		for (const TPair<FName, FBCLocation>& Pair : Data->GetLocations())
+		{
+			const double Distance = FVector::DistSquared2D(Pair.Value.Position, Here);
+			if (Pair.Value.Radius > 0.f)
+			{
+				// A town. The smallest one wins where two overlap.
+				if (Pair.Value.Radius < Smallest && Distance < FMath::Square(static_cast<double>(Pair.Value.Radius)))
+				{
+					Smallest = Pair.Value.Radius;
+					Scene.Town = Pair.Key;
+				}
+			}
+			else if (Distance < Best)
+			{
+				Best = Distance;
+				Scene.PlaceType = Pair.Value.Type;
+			}
+		}
+	}
+	if (const IBCEnvironmentInterface* Environment = IBCEnvironmentInterface::Get(World))
+	{
+		switch (Environment->SampleWeather(Here).Kind)
+		{
+		case EBCWeather::Rain: Scene.Weather = TEXT("rain"); break;
+		case EBCWeather::Storm: Scene.Weather = TEXT("storm"); break;
+		case EBCWeather::Fog: Scene.Weather = TEXT("fog"); break;
+		case EBCWeather::DustStorm: Scene.Weather = TEXT("duststorm"); break;
+		case EBCWeather::Heat: Scene.Weather = TEXT("heat"); break;
+		case EBCWeather::Snow: Scene.Weather = TEXT("snow"); break;
+		default: break;
+		}
+	}
+	if (const ABCGameState* State = World->GetGameState<ABCGameState>())
+	{
+		const FDateTime Date = State->GetDate();
+		static const TCHAR* const Seasons[] = { TEXT("winter"), TEXT("spring"), TEXT("summer"), TEXT("autumn") };
+		Scene.Month = FString::Printf(TEXT("%04d-%02d"), Date.GetYear(), Date.GetMonth());
+		Scene.Season = Seasons[(Date.GetMonth() % 12) / 3];
+		Scene.bMorning = State->Hour >= 5.f && State->Hour < 11.f;
+		Scene.bNight = State->Hour >= 21.f || State->Hour < 5.f;
+		for (const APlayerState* Player : State->PlayerArray)
+		{
+			const IBCPlayerInterface* Human = Player ? Cast<IBCPlayerInterface>(Player->GetPlayerController()) : nullptr;
+			const APawn* Other = Human ? Human->GetPlayerCharacter() : nullptr;
+			const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Other);
+			if (Character && Other != Person && FVector::DistSquared(Other->GetActorLocation(), Here) < FMath::Square(2500.0))
+			{
+				Scene.Near.Add(Character->GetCastId());
+			}
+		}
+	}
+	if (const ABCPlayerState* Player = Person->GetPlayerState<ABCPlayerState>())
+	{
+		const IBCLawInterface* Law = IBCLawInterface::Get(World);
+		const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person);
+		if (Law && Law->GetHeat(Player) >= 1.f)
+		{
+			Scene.Moods.Add(TEXT("hunted"));
+		}
+		if (Combatant && Combatant->GetWoundLevel() > 0.5f)
+		{
+			Scene.Moods.Add(TEXT("hurt"));
+		}
+		if (Player->Money < 500)
+		{
+			Scene.Moods.Add(TEXT("broke"));
+		}
+		else if (Player->Money > 100000)
+		{
+			Scene.Moods.Add(TEXT("flush"));
+		}
+	}
+	return Scene;
+}
+
+FString BCBarks::PickCast(const APawn* Person, FName CastId, FName Event)
+{
+	return Person && !CastId.IsNone() ? PickRole(Person, CastId, Event, Look(Person)) : FString();
 }
 
 FString BCBarks::Pick(const ABCNPCCharacter* Person, FName Event, const TMap<FString, FString>& Words)
 {
-	const FTable& Table = GetTable(Person);
-	// Known companions have words of their own, then the gang's; guards fall back on the police's.
-	const FName Roles[] = {Person->GetPersonId(), FName(RoleOf(Person->GetFaction())), Person->GetFaction() == EBCAIFaction::Guard ? FName(TEXT("police")) : NAME_None};
+	const FBCBarkScene Scene = Look(Person);
+	const EBCAIFaction Faction = Person->GetFaction();
+	// Known companions have words of their own, then the gang's; clerks fall back on the townspeople's, guards on the police's.
+	const FName Roles[] = { Person->GetPersonId(), Person->GetAIRole() == EBCAIRole::Clerk ? FName(TEXT("clerk")) : FName(), FName(RoleOf(Faction)), Faction == EBCAIFaction::Guard ? FName(TEXT("police")) : FName() };
 	for (const FName Role : Roles)
 	{
-		const TArray<FString>* Found = Role.IsNone() ? nullptr : Table.Find(TPair<FName, FName>(Role, Event));
-		if (Found && Found->Num())
+		FString Line = Role.IsNone() ? FString() : PickRole(Person, Role, Event, Scene);
+		if (Line.IsEmpty())
 		{
-			FString Line = (*Found)[FMath::RandRange(0, Found->Num() - 1)];
-			for (const TPair<FString, FString>& Word : Words)
-			{
-				Line.ReplaceInline(*Word.Key, *Word.Value);
-			}
-			Line.ReplaceInline(TEXT("{o}"), TEXT("Clyde Barrow"));
-			Line.ReplaceInline(TEXT("{town}"), TEXT("these parts"));
-			Line.ReplaceInline(TEXT("{dir}"), TEXT("yonder"));
-			Line.ReplaceInline(TEXT("{n}"), TEXT("a few"));
-			Line.ReplaceInline(TEXT("{victim}"), TEXT("him"));
-			Line.ReplaceInline(TEXT("{place}"), TEXT("the store"));
-			return Line;
+			continue;
 		}
+		for (const TPair<FString, FString>& Word : Words)
+		{
+			Line.ReplaceInline(*Word.Key, *Word.Value);
+		}
+		Line.ReplaceInline(TEXT("{o}"), TEXT("Clyde Barrow"));
+		Line.ReplaceInline(TEXT("{town}"), TEXT("these parts"));
+		Line.ReplaceInline(TEXT("{dir}"), TEXT("yonder"));
+		Line.ReplaceInline(TEXT("{n}"), TEXT("a few"));
+		Line.ReplaceInline(TEXT("{victim}"), TEXT("him"));
+		Line.ReplaceInline(TEXT("{place}"), TEXT("the store"));
+		return Line;
 	}
 	return FString();
 }

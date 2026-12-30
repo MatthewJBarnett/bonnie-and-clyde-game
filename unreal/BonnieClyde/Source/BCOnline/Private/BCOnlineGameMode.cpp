@@ -33,6 +33,8 @@ namespace
 	/** Beyond the grace, for a character the character module still keeps. */
 	constexpr double LongestWait = 180.0;
 	constexpr int32 MaxWrongCodes = 10;
+	/** After these the crew's copy of the world should not stay old for long. */
+	const TCHAR* const CopySoonAfter[] = { TEXT("BC.Event.Player.MoneyChanged"), TEXT("BC.Event.Mission.Passed") };
 
 	IBCPartyInterface* GetParty(const UWorld* World)
 	{
@@ -167,6 +169,17 @@ void ABCOnlineGameMode::StartPlay()
 	NextAutosave = Now() + Settings.AutosaveSeconds;
 	SetAccess(Access);
 	GetWorldTimerManager().SetTimer(WatchTimer, this, &ABCOnlineGameMode::Watch, WatchSeconds, true);
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		for (const TCHAR* Name : CopySoonAfter)
+		{
+			const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(Name, false);
+			if (Tag.IsValid())
+			{
+				CopyListeners.Emplace(Tag, Events->Listen(Tag, FBCEventDelegate::FDelegate::CreateUObject(this, &ABCOnlineGameMode::OnMoneyMoved)));
+			}
+		}
+	}
 	if (UBCOnlineSubsystem* Online = GetOnline())
 	{
 		Online->HostIsReady(this);
@@ -176,6 +189,12 @@ void ABCOnlineGameMode::StartPlay()
 		FTimerHandle Once;
 		GetWorldTimerManager().SetTimer(Once, this, &ABCOnlineGameMode::ParkTestCars, 1.f, false);
 	}
+}
+
+void ABCOnlineGameMode::OnMoneyMoved(const FBCEvent& Event)
+{
+	// Soon, but never more often than every three seconds: a copy costs the host a few milliseconds.
+	NextSnapshot = FMath::Min(NextSnapshot, FMath::Max(Now() + 1.0, LastCapture + 3.0));
 }
 
 void ABCOnlineGameMode::ParkTestCars()
@@ -280,6 +299,16 @@ void ABCOnlineGameMode::PreLogin(const FString& Options, const FString& Address,
 		{
 			ErrorMessage = TEXT("Too many wrong codes. Ask the host for a new game code.");
 			return;
+		}
+	}
+	const int32 Kept = FindPlaceById(Id);
+	if (Kept != INDEX_NONE && Places[Kept].bAway)
+	{
+		// Their line is back, but loading the map takes a while: do not give the place away meanwhile.
+		Places[Kept].AwayUntil = FMath::Max(Places[Kept].AwayUntil, Now() + 60.0);
+		if (IBCPartyInterface* Party = GetParty(GetWorld()))
+		{
+			Party->ExtendHold(Places[Kept].PartyKey, 60.f);
 		}
 	}
 	Super::PreLogin(Options, Address, UniqueId, ErrorMessage);
@@ -389,6 +418,8 @@ FString ABCOnlineGameMode::InitNewPlayer(APlayerController* NewPlayerController,
 	{
 		const FName Before = bReturning ? Place.CastId : Place.Save.CastId;
 		RequestCast(State, Before);
+		// A friend may play their old character by now; the body has to be the one they got.
+		Place.Save.CastId = State->CastId;
 		State->SetMoney(Place.Save.Money);
 		Place.bRestore = true;
 		Place.RestoreSince = Now();
@@ -404,6 +435,7 @@ void ABCOnlineGameMode::PostLogin(APlayerController* NewPlayer)
 	{
 		Places[Index].bAway = false;
 		Places[Index].JoinedAt = Now();
+		Places[Index].RideUntil = Places[Index].bRestore ? 0.0 : Now() + 8.0;
 		if (UNetConnection* Line = NewPlayer->GetNetConnection())
 		{
 			Places[Index].Address = Line->LowLevelGetRemoteAddress(false);
@@ -648,6 +680,53 @@ void ABCOnlineGameMode::BringVehicles()
 	}
 }
 
+void ABCOnlineGameMode::OfferRides()
+{
+	for (FBCCrewPlace& Place : Places)
+	{
+		if (Place.RideUntil <= 0.0 || Place.bAway)
+		{
+			continue;
+		}
+		const APlayerController* Player = Place.Player.Get();
+		APawn* Person = Player ? BCSave::GetPerson(Player->PlayerState) : nullptr;
+		const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person);
+		if (Now() > Place.RideUntil || (Character && Character->GetSeat().Vehicle))
+		{
+			Place.RideUntil = 0.0;
+			continue;
+		}
+		if (!Character || Character->GetCastId().IsNone())
+		{
+			continue;
+		}
+		for (const FBCCrewPlace& Friend : Places)
+		{
+			const IBCCharacterInterface* Driver = &Friend != &Place ? Cast<IBCCharacterInterface>(Friend.Person.Get()) : nullptr;
+			AActor* Vehicle = Driver ? Driver->GetSeat().Vehicle.Get() : nullptr;
+			const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Vehicle);
+			IBCLawVehicleInterface* Seats = Vehicle ? BCLaw::Find<IBCLawVehicleInterface>(Vehicle) : nullptr;
+			if (!Car || !Seats || Vehicle->GetVelocity().SizeSquared() < FMath::Square(500.0))
+			{
+				continue;
+			}
+			// A car that is gone in two seconds: the newcomer sits in it.
+			for (int32 Seat = 1; Seat < Car->GetNumSeats(); ++Seat)
+			{
+				if (!Car->GetOccupant(Seat) && Seats->SeatLawPawn(Person, Seat))
+				{
+					Place.RideUntil = 0.0;
+					break;
+				}
+			}
+			if (Place.RideUntil <= 0.0)
+			{
+				break;
+			}
+		}
+	}
+}
+
 // ---------------------------------------------------------------- leaving
 
 void ABCOnlineGameMode::StoreRecord(FBCCrewPlace& Place)
@@ -775,7 +854,8 @@ void ABCOnlineGameMode::Logout(AController* Exiting)
 			Place.CastId = State->CastId;
 			if (!Place.bRestore)
 			{
-				Place.Save.Money = State->Money;
+				// Money and pockets of the same moment, or a thing given away just now would exist twice.
+				BCSave::CapturePlayer(State, nullptr, Place.Save);
 			}
 		}
 		Place.PartyKey = MakePartyKey(Exiting->PlayerState);
@@ -794,6 +874,14 @@ void ABCOnlineGameMode::Logout(AController* Exiting)
 
 void ABCOnlineGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		for (const TPair<FGameplayTag, FDelegateHandle>& Listener : CopyListeners)
+		{
+			Events->StopListening(Listener.Key, Listener.Value);
+		}
+	}
+	CopyListeners.Reset();
 	// Actors are already going, so the last capture is what counts; it is at most ten seconds old.
 	if (bStarted && !bHandover)
 	{
@@ -918,23 +1006,34 @@ void ABCOnlineGameMode::Watch()
 		}
 	}
 	BringVehicles();
+	OfferRides();
 	PublishCrew();
 
 	if (Time >= NextSnapshot && !bHandover)
 	{
 		NextSnapshot = Time + Settings.SnapshotSeconds;
 		Capture();
+		CopiesDue.Reset();
 		for (const FBCCrewPlace& Place : Places)
 		{
 			if (Place.Link.IsValid())
 			{
-				Place.Link->SendSave(Game);
+				CopiesDue.Add(Place.Link);
 			}
 		}
 		if (Time >= NextAutosave)
 		{
 			NextAutosave = Time + Settings.AutosaveSeconds;
 			SaveToDisk();
+		}
+	}
+	else if (!CopiesDue.IsEmpty() && !bHandover)
+	{
+		// One guest each time: comparing and packing takes a few milliseconds.
+		const TWeakObjectPtr<ABCOnlineLink> Due = CopiesDue.Pop();
+		if (Due.IsValid())
+		{
+			Due->SendSave(Game);
 		}
 	}
 }

@@ -42,7 +42,7 @@ def fences(F, H, block):
 
 def make(H, net, rail, rv, L, pad_d, pad_i, road, ditch, rail_d, paths, bridges, m, extra, log):
     """road: metres outside the carriageway and pavement. ditch: depth of the ditch of the nearest road."""
-    n = geo.N; half = lambda a: a.astype(np.float16)                                       # half precision: 25 million samples times forty masks
+    n = geo.N; half = lambda a: np.minimum(a, 6e4).astype(np.float16)                                       # half precision: 25 million samples times forty masks
     one = lambda w, s, **k: half(num.fbm(n, 1., geo.HALF, w, s, **k)); gz, gx = np.gradient(H); slope = np.hypot(gx, gz).astype(np.float32); del gx, gz; soft = half(gaussian_filter(slope, 3)); slope = half(slope); road, ditch, rail_d, pad_d = map(half, (road, ditch, rail_d, pad_d))
     g = (-geo.HALF + np.arange(n)).astype(np.float32); X, Z = np.broadcast_to(g[None], (n, n)), np.broadcast_to(g[:, None], (n, n))
     RD = np.full((n, n), 1e9, np.float32); RT = np.zeros((3, n, n), np.float32); kinds = {'red': 0, 'brown': 1, 'green': 2, 'bayou': 3}
@@ -68,7 +68,7 @@ def make(H, net, rail, rv, L, pad_d, pad_i, road, ditch, rail_d, paths, bridges,
     for x, z, r, h in geo.MESAS: mesa = np.maximum(mesa, ss(1.5, .9, np.hypot(X - x, Z - z) / r))
     del RD, RT; W = np.zeros((len(LAYERS), n, n), np.uint16); LI = {k: i for i, k in enumerate(LAYERS)}
     def over(k, a): num.paint(W, LI[k], np.asarray(a, np.float32))
-    lush = np.clip(m['ozark'] + m['east'] + .5 * ss(60, 10, shore) + .18 * n3 - .5 * m['dust'], 0, 1); W[0] = lush * 65535; W[1] = 65535 - W[0]; red = np.clip(ss(-700, -100, Z) * ss(420, -60, Z) + .8 * m['west'] + .3 * ss(1200, 300, Z) * (1 - m['east']), 0, 1)
+    lush = np.clip(m['ozark'] + m['east'] + .5 * ss(60, 10, shore) + .18 * n3 - .5 * m['dust'], 0, 1); W[0] = np.asarray(lush, np.float32) * 65535; W[1] = 65535 - W[0]; red = np.clip(ss(-700, -100, Z) * ss(420, -60, Z) + .8 * m['west'] + .3 * ss(1200, 300, Z) * (1 - m['east']), 0, 1)
     patch = ss(.12, .5, n2 + .55 * n1); over('Soil_Red', patch * red * .75); over('Soil_Brown', patch * (1 - red) * .5 * (1 - .6 * m['east'])); over('Soil_Brown', m['dust'] * .5); over('Sand', m['dust'] * ss(-.15, .4, n1 + .4 * n2) * .85); over('Sand', ss(.05, .5, terrain.upsample(extra['dune'], n)))
     over('Leaf_Litter', np.maximum(oak * .9, np.maximum(rip * .55, grove * .5)) * ss(-.5, .1, n2 + .2)); over('Pine_Needles', pine * .92 * ss(-.55, 0, n2 + .15)); gul = ss(.28, .55, slope); over('Soil_Red', gul * red * .8); over('Soil_Brown', gul * (1 - red) * .45); over('Soil_Red', mesa * .7); over('Rock', rocky)
     for x, z, r, h in geo.CHAT_PILES: over('Gravel', ss(1.12, .92, np.hypot(X - x, Z - z) / r))

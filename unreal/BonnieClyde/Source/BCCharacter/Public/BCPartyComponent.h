@@ -36,6 +36,7 @@ public:
 	virtual void Respawn(APawn* Person, bool bCustody) override;
 	virtual bool Reclaim(AController* Player, const FString& Key) override;
 	virtual bool IsHeld(const FString& Key) const override;
+	virtual void ExtendHold(const FString& Key, float Seconds) override;
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 

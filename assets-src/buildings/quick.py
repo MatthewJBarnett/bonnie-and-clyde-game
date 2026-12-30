@@ -48,4 +48,4 @@ if __name__ == '__main__':
         out, what, e, t, lens = l.split(); g = lambda s: [float(v) for v in s.split(',')]
         if what.startswith('sheet:'): n = what[6:].split(','); rows = [dict(piece=q, x=(i % 8 - 3.5) * float(lens.split(':')[1]), y=0, z=(1 - i // 8) * float(lens.split(':')[2]), rot=0) for i, q in enumerate(n)]; lens = lens.split(':')[0]
         else: rows = getattr(assemble, what)().rows
-        render(rows, out, g(e), g(t), float(lens), dens=22000 if what.startswith("sheet") else 9000)
+        render(rows, out, g(e), g(t), float(lens), dens=22000 if what.startswith("sheet") else 4500)

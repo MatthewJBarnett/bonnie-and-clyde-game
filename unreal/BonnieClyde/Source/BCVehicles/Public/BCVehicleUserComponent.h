@@ -24,6 +24,8 @@ public:
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
+	bool IsHornHeld() const { return bHornHeld; }
+
 	/** Replaces the keys for this frame. */
 	void Override(const FBCDriveInput& Input);
 

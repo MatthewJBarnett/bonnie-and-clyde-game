@@ -59,6 +59,7 @@ public:
 
 	// ---- IBCVehicleInterface
 	virtual void GetReadout(FBCVehicleReadout& Out) const override;
+	virtual FName GetLastDriver() const override { return LastDriver; }
 	virtual int32 GetNumSeats() const override;
 	virtual EBCSeatRole GetSeatRole(int32 Seat) const override;
 	virtual EBCSeatPhase GetSeatPhase(int32 Seat) const override;
@@ -290,6 +291,8 @@ private:
 	float Dirt = 0.25f;
 	float FireSeconds = 0.f;
 	float CrankSeconds = 0.f;
+	/** Server. */
+	FName LastDriver;
 	float HotWireSeconds = 6.5f;
 	double BoostEnds = 0.0;
 	bool bProtected = false;

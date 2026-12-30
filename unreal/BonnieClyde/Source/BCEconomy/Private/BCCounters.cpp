@@ -343,6 +343,7 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 	const UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this);
 	const int32 Worth = Vehicles && Car ? Vehicles->GetValue(Readout.Model) * 100 : 40000;
 	const float Condition = FMath::Clamp(FMath::Min(Readout.Health, Readout.EngineHealth), 0.f, 1.f);
+	const FString Theirs = GetOtherDriver(CarPawn, By);
 	for (const FBCServiceOffer& Offer : Trade->Services)
 	{
 		const FName Verb = Offer.Verb;
@@ -367,6 +368,7 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 			{
 				FBCCounterRow& Row = NewRow(Out, TEXT("paint"), FName(*FString::Printf(TEXT("%s|%d"), *Offer.Id.ToString(), Index)), TEXT("Paint"), FString::Printf(TEXT("%s, %s"), *Offer.Name, Paints[Index].Name), Offer.Text, Priced(static_cast<float>(Offer.Price)));
 				Row.Picture = Readout.Model;
+				Row.Refusal = Theirs;
 				CheckMoney(Row, Player);
 			}
 			continue;
@@ -418,7 +420,7 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 			TArray<AActor*> Sacks;
 			GetThings()->GetCarried(CarPawn, Sacks);
 			Price = -FMath::Max(100, FMath::RoundToInt32(Worth * Offer.Amount * FMath::Max(0.1f, Condition) * Style(By, TEXT("fencePrice"))));
-			Refusal = Story && Story->IsMissionActor(CarPawn) ? TEXT("You need it") : !Sacks.IsEmpty() ? TEXT("There is a sack in it") : TEXT("");
+			Refusal = !Theirs.IsEmpty() ? *Theirs : Story && Story->IsMissionActor(CarPawn) ? TEXT("You need it") : !Sacks.IsEmpty() ? TEXT("There is a sack in it") : TEXT("");
 		}
 		FBCCounterRow& Row = NewRow(Out, TEXT("svc"), Offer.Id, bForCar ? TEXT("Car") : TEXT("Services"), bForCar ? FString::Printf(TEXT("%s: %s"), *Readout.Name, *Offer.Name) : Offer.Name, Offer.Text, Price);
 		Row.Picture = bForCar ? Readout.Model : NAME_None;
@@ -760,6 +762,10 @@ void UBCEconomySubsystem::HideoutRows(const FBCPlace& Place, const UBCWalletComp
 		else if (Story && Story->IsMissionActor(CarPawn))
 		{
 			Row.Refusal = TEXT("You need it now");
+		}
+		else
+		{
+			Row.Refusal = GetOtherDriver(CarPawn, By);
 		}
 		if ((House->Upgrades & BCHideoutBits::Garage) && (Readout.Health < 0.99f || Readout.EngineHealth < 0.99f))
 		{

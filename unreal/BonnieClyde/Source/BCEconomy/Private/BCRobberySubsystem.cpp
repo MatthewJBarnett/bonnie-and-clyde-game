@@ -66,6 +66,7 @@ void UBCRobberySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	if (InWorld.GetNetMode() != NM_Client)
 	{
 		Listen(TEXT("BC.Event.Combat.Threatened"), &UBCRobberySubsystem::OnThreat);
+		Listen(TEXT("BC.Event.Interaction.BagTaken"), &UBCRobberySubsystem::OnBagTaken);
 		Listen(TEXT("BC.Event.Combat.Shot"), &UBCRobberySubsystem::OnShot);
 		Listen(TEXT("BC.Event.Combat.Explosion"), &UBCRobberySubsystem::OnExplosion);
 		Listen(TEXT("BC.Event.Combat.Death"), &UBCRobberySubsystem::OnDeath);
@@ -1905,6 +1906,17 @@ void UBCRobberySubsystem::OnThreat(const FBCEvent& Event)
 	{
 		FText Unused;
 		Start(Place->Id, Robber, GetEconomy()->IsPlaceOpen(*Place) || Prepared.Contains(Place->Id) ? EBCRobberyMode::HoldUp : EBCRobberyMode::Burglary, 0, false, Unused);
+	}
+}
+
+void UBCRobberySubsystem::OnBagTaken(const FBCEvent& Event)
+{
+	// Whoever carries the money out has a share in it, also when they came late and never went in.
+	FBCRobbery* Running = Find(Event.Name);
+	APawn* By = Cast<APawn>(Event.Instigator);
+	if (Running && By)
+	{
+		Join(*Running, By);
 	}
 }
 

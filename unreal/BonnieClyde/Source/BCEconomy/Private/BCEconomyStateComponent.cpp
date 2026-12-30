@@ -9,6 +9,7 @@
 #include "Dom/JsonValue.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 #include "Policies/CondensedJsonPrintPolicy.h"
@@ -216,7 +217,29 @@ FString UBCEconomyStateComponent::WriteSave() const
 	const UBCEconomySubsystem* Economy = GetWorld()->GetSubsystem<UBCEconomySubsystem>();
 	const TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
 	TArray<TSharedPtr<FJsonValue>> List;
-	for (const FBCPlaceNote& Note : Notes)
+	// A job that is running is not saved. It is written down as done, or the vault would be full again after loading.
+	TArray<FBCPlaceNote> Written = Notes;
+	const ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();
+	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+	for (const FBCRobberyView& View : Robberies)
+	{
+		const FBCPlace* Place = Things ? Things->FindPlace(View.Place) : nullptr;
+		const FBCTakeProfile* Profile = Place ? BCEconomyTables::FindProfile(this, *Place) : nullptr;
+		if (View.Taken <= 0 || !Profile || !Game)
+		{
+			continue;
+		}
+		FBCPlaceNote* Note = Written.FindByPredicate([&View](const FBCPlaceNote& One) { return One.Place == View.Place; });
+		if (!Note)
+		{
+			Note = &Written.AddDefaulted_GetRef();
+			Note->Place = View.Place;
+		}
+		Note->LastRobbed = static_cast<float>(Game->GetTotalHours());
+		Note->ClosedUntil = Note->LastRobbed + Profile->CooldownDays * 24.f;
+		Note->Level = static_cast<uint8>(FMath::Min(3, Note->Level + 1));
+	}
+	for (const FBCPlaceNote& Note : Written)
 	{
 		const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
 		Entry->SetStringField(TEXT("id"), Note.Place.ToString());

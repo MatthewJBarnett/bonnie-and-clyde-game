@@ -245,6 +245,8 @@ void UBCInteractorComponent::OnRelease()
 		if (View.Progress < 1.f && Pending != 0)
 		{
 			ServerRelease(Pending);
+			StopClip(ShownClip);
+			ShownClip = NAME_None;
 			Pending = 0;
 			View.Holding = INDEX_NONE;
 			View.Progress = 0.f;
@@ -453,6 +455,11 @@ void UBCInteractorComponent::Begin(int32 Index)
 	PendingTime = 0.f;
 	View.Progress = 0.f;
 	View.Holding = Option.Hold > 0.f ? Index : INDEX_NONE;
+	if (!GetOwner()->HasAuthority())
+	{
+		ShownClip = Option.Clip;
+		StartClip(Option.Clip, Option.Hold > 0.f);
+	}
 	ServerUse(View.Target, Option.Action, Option.Payload, Pending);
 }
 
@@ -464,6 +471,11 @@ void UBCInteractorComponent::ClientDone_Implementation(uint32 Serial, bool bWork
 	}
 	if (Serial == Pending)
 	{
+		if (!bWorked)
+		{
+			StopClip(ShownClip);
+		}
+		ShownClip = NAME_None;
 		Pending = 0;
 		View.Holding = INDEX_NONE;
 		View.Progress = 0.f;

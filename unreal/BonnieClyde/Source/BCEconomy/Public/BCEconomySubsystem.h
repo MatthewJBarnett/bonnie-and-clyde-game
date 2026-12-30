@@ -173,6 +173,8 @@ private:
 	bool RunGiftRow(UBCWalletComponent& Wallet, APawn* By, const FBCCounterRow& Row, const FString& Verb, FName What, int32 Count, FString& OutText, int64& OutCents);
 	/** The nearest car nobody else sits in, or null. */
 	APawn* FindCar(const FVector& Near, float Radius, const APawn* By) const;
+	/** Why this car is not By's to sell, paint or hide: a friend who is here drove it last. Empty when it is. */
+	FString GetOtherDriver(const APawn* Vehicle, const APawn* By) const;
 	int32 GetStock(FName Place, FName Item, int32 Full) const;
 	float GetPocketLimit(const APawn* By) const;
 	void StoreCar(UBCWalletComponent& Wallet, FName Place, APawn* By, bool& bOutWorked, FString& OutText);

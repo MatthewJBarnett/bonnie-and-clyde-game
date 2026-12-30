@@ -4,6 +4,7 @@
 #include "BCVehicleHullComponent.h"
 #include "BCVehicleMovementComponent.h"
 #include "BCVehicleSubsystem.h"
+#include "BCVehicleUserComponent.h"
 #include "BCVehicleVisualsComponent.h"
 #include "Components/BoxComponent.h"
 #include "Engine/DamageEvents.h"
@@ -441,7 +442,9 @@ void ABCVehicle::GetReadout(FBCVehicleReadout& Out) const
 	Out.Dirt = Condition.Dirt / 255.f;
 	Out.bEngineOn = Condition.Has(BCVehicleFlag::Engine);
 	Out.bLights = Condition.Has(BCVehicleFlag::Lights);
-	Out.bHorn = Condition.Has(BCVehicleFlag::Horn);
+	const UBCVehicleUserComponent* User = IsLocallyDriven() ? UBCVehicleUserComponent::GetLocal(GetWorld()) : nullptr;
+	// The driver hears their own hand at once.
+	Out.bHorn = User ? User->IsHornHeld() && !IsWrecked() : Condition.Has(BCVehicleFlag::Horn);
 	Out.bSiren = Condition.Has(BCVehicleFlag::Siren);
 	Out.bBurning = Condition.Has(BCVehicleFlag::Burning);
 	Out.bLocked = Condition.Has(BCVehicleFlag::Locked);

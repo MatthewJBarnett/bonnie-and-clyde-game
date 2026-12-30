@@ -255,6 +255,8 @@ public:
 	virtual bool Reclaim(AController* Player, const FString& Key) = 0;
 	/** A character waits for this key, so its player may enter a full game. */
 	virtual bool IsHeld(const FString& Key) const = 0;
+	/** They are on the way back in: keep the character for at least so many more seconds. */
+	virtual void ExtendHold(const FString& Key, float Seconds) = 0;
 };
 
 UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))

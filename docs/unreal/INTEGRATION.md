@@ -52,3 +52,9 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 - [ ] BCCharacter: seats on a session actor. BCWorldGen: an empty table under live poker.
 - [ ] BCUI or BCInteraction: a way to start fishing, photography, saxophone, poems and dice.
 - [ ] BCVehicles: `HotWireSeconds` about 14; at 6.5 the car starts by itself before the player has done it.
+
+## Fifth batch, 09:06 UTC: Buildings and interiors finished (1,708 buildings, 1,153 enterable)
+- [ ] Terrain: after any change to `lots.json` run `world_buildings_check.py --write`.
+- [ ] Economy, Interaction: safes and registers are static models with markers; opening them needs actors.
+- [ ] Art: lamps, side tables, stoves, fences and poles are still boxes, `python3 world_buildings_pieces.py` lists them.
+- [ ] Performance: about 0.9 million instances, unmeasured on the build computer.

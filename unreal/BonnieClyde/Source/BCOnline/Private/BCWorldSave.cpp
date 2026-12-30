@@ -841,7 +841,7 @@ void BCSave::FreshenFromClientWorld(UWorld* World, const TMap<int32, FString>& I
 		FBCPlayerSave Saved;
 		ReadPlayer(InOut, *Id, Saved);
 		Saved.CastId = Player->CastId;
-		Saved.Money = Player->Money;
+		// Not the money: sacks, rewards and purchases in the copy are older, and money that is newer than they are would exist twice or not at all.
 		if (const APawn* Pawn = GetPerson(Player))
 		{
 			Saved.Body.CastId = Player->CastId;

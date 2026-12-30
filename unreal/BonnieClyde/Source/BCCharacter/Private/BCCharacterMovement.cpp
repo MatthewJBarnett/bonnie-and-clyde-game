@@ -131,6 +131,11 @@ bool FSavedMove_BC::CanCombineWith(const FSavedMovePtr& NewMove, ACharacter* InC
 	{
 		return false;
 	}
+	// The state changed between the two: one long step would start or stop sprinting at another moment than the two short ones did.
+	if (StartState.bSprinting != Other->StartState.bSprinting || StartState.bExhausted != Other->StartState.bExhausted || StartState.LandLag > 0.f || Other->StartState.LandLag > 0.f)
+	{
+		return false;
+	}
 	// Cover, climbing and the rest keep their own clocks: send each step as it happened.
 	const UCharacterMovementComponent* Movement = InCharacter ? InCharacter->GetCharacterMovement() : nullptr;
 	if (Movement && Movement->MovementMode == MOVE_Custom)
@@ -147,6 +152,16 @@ void FSavedMove_BC::CombineWith(const FSavedMove_Character* OldMove, ACharacter*
 	if (UBCCharacterMovement* Movement = Cast<UBCCharacterMovement>(InCharacter->GetCharacterMovement()))
 	{
 		Movement->State = static_cast<const FSavedMove_BC*>(OldMove)->StartState;
+		StartState = Movement->State;
+	}
+}
+
+void FSavedMove_BC::PrepMoveFor(ACharacter* C)
+{
+	Super::PrepMoveFor(C);
+	if (const UBCCharacterMovement* Movement = C ? Cast<UBCCharacterMovement>(C->GetCharacterMovement()) : nullptr)
+	{
+		// Replayed after a correction: from now on this move starts from the corrected state. Combining it with a later one would otherwise bring the old one back.
 		StartState = Movement->State;
 	}
 }
@@ -443,7 +458,9 @@ void UBCCharacterMovement::UpdateCharacterStateBeforeMovement(float DeltaSeconds
 
 	// Sprint and stamina
 	State.LandLag = FMath::Max(0.f, State.LandLag - DeltaSeconds);
-	const bool bForward = FVector::DotProduct(Acceleration.GetSafeNormal2D(), UpdatedComponent->GetForwardVector()) > 0.2f || Velocity.Size2D() < 150.f;
+	// By the way the person moves and not by the way the body faces: the facing is not part of a correction, so after a sharp turn with a lost packet
+	// the two machines could disagree about sprinting for most of a second.
+	const bool bForward = Velocity.Size2D() < 150.f || FVector::DotProduct(Acceleration.GetSafeNormal2D(), Velocity.GetSafeNormal2D()) > 0.2f;
 	const bool bPushing = Acceleration.SizeSquared2D() > FMath::Square(GetMaxAcceleration() * 0.5f);
 	const bool bSwimFast = IsBCMode(EBCMoveMode::Swim) && bWantsSprint && bPushing && !State.bExhausted;
 	State.bSprinting = bAble && bWantsSprint && !bWantsAim && !IsCrouching() && bPushing && bForward && !State.bExhausted && MovementMode == MOVE_Walking && Person->GetSpeedScale() > 0.75f;

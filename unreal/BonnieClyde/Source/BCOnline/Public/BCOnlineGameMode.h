@@ -2,9 +2,11 @@
 
 #include "BCGameFramework.h"
 #include "BCOnlineTypes.h"
+#include "GameplayTagContainer.h"
 #include "BCOnlineGameMode.generated.h"
 
 class ABCOnlineLink;
+struct FBCEvent;
 class UBCOnlineSubsystem;
 class UNetConnection;
 
@@ -29,6 +31,8 @@ struct FBCCrewPlace
 	double CloseAt = 0.0;
 	double RestoreSince = 0.0;
 	double SeatUntil = 0.0;
+	/** New in the game: until then a place in the moving car of a friend is taken. */
+	double RideUntil = 0.0;
 	bool bHost = false;
 	bool bAway = false;
 	bool bWeakLine = false;
@@ -93,6 +97,8 @@ private:
 	void WatchLine(FBCCrewPlace& Place, double Now);
 	void Restore(FBCCrewPlace& Place, double Now);
 	void BringVehicles();
+	void OfferRides();
+	void OnMoneyMoved(const FBCEvent& Event);
 	/** Test maps have no traffic: something to drive, with the keys in it. */
 	void ParkTestCars();
 	void PublishCrew();
@@ -132,4 +138,7 @@ private:
 	double NextSnapshot = 0.0;
 	double NextAutosave = 0.0;
 	double LastCapture = 0.0;
+	/** Guests who still get the newest copy of the world. */
+	TArray<TWeakObjectPtr<ABCOnlineLink>> CopiesDue;
+	TArray<TPair<FGameplayTag, FDelegateHandle>> CopyListeners;
 };

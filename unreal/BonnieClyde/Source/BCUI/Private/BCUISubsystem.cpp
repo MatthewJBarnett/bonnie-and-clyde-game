@@ -789,10 +789,12 @@ void UBCUISubsystem::OfferPages()
 	if (!bTitleDone)
 	{
 		// Test sessions in the editor and machines that have already joined somebody go straight into the world.
-		if (World->GetNetMode() == NM_Client || World->IsPlayInEditor() || FParse::Param(FCommandLine::Get(), TEXT("bcplay")))
+		// -BCSkipTitle, or -bcplay: no title, and no page to choose a character either.
+		const bool bSkip = World->IsPlayInEditor() || FParse::Param(FCommandLine::Get(), TEXT("BCSkipTitle")) || FParse::Param(FCommandLine::Get(), TEXT("bcplay"));
+		if (World->GetNetMode() == NM_Client || bSkip)
 		{
 			bTitleDone = true;
-			bCastOffered |= World->IsPlayInEditor();
+			bCastOffered |= bSkip;
 		}
 		else if (!bTitleShown)
 		{

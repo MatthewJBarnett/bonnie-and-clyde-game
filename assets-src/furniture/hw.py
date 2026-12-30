@@ -58,11 +58,12 @@ GL = dict(rye='g_amber', gin='g_green', bourbon='g_brown', rum='g_clear', brandy
 def bottle(k=None, r=.038, h=.30, sh='round', glass=None, cap='cork'):
     """sh: round shoulder whisky, 'tall' neck, 'jug', 'med' medicine, 'pop'."""
     m = glass or GL.get(k, 'g_green'); P = dict(round=[(.55, 0, .02), (1, .01, .12), (1, .3, .1), (1, .60, .18), (.80, .68, .2), (.38, .735, .15), (.36, .80, .1), (.36, .93, .1)], tall=[(.6, 0, .02), (1, .01, .12), (1, .52, .2), (.75, .63, .2), (.42, .74, .2), (.34, .93, .1)], med=[(.6, 0, .02), (1, .012, .1), (1, .70, .15), (.85, .76, .15), (.46, .79, .1), (.44, .92, .1)], jug=[(.6, 0, .02), (1, .02, .12), (1, .48, .3), (.7, .68, .3), (.3, .78, .2), (.26, .92, .1)], pop=[(.7, 0, .02), (1, .02, .1), (.97, .3, .1), (1, .52, .2), (.7, .68, .2), (.46, .8, .2), (.42, .95, .1)])[sh]; pr = fil([(0, .004)] + [(a * r, b * h) for a, b, _ in P], [.001] + [c * r for *_, c in P], 5); e = P[-1][0] * r
+    if m == 'g_clear' and k: m = 'glass'; q = {'oil': 'g_amber', 'aspirin': 'paper_white'}.get(k); q and lathe(q, [(0, .006)] + [(max(a - .003, 0), min(b + .001, h * .70)) for a, b in pr[4:] if b < h * .72] + [(0, h * .69)], segs=28, crease=60, gv=False)
     lathe(m, pr + [(e * 1.18, h * .935), (e * 1.22, h * .95), (e * 1.18, h * .98), (e * .95, h * .985), (e * .8, h * .985)], segs=32, crease=50, gv=False, step=None)
     if cap == 'cork': cyl('cork', e * .78, h * .035, (0, 0, h * .98), 16, .001)
     elif cap == 'crown': extrude('tinplate', [(e * 1.32 * (1 if i % 2 else .94) * cos(pi * i / 21), e * 1.32 * (1 if i % 2 else .94) * sin(pi * i / 21)) for i in range(42)], .006, 'z', (0, 0, h * .985), 10, cb=.0015)
     elif cap == 'tin': cyl('tinplate', e * 1.25, h * .05, (0, 0, h * .955), 24, .001)
-    if k: a = {'round': (.10, .46), 'tall': (.08, .38), 'med': (.12, .5), 'jug': (.1, .32), 'pop': (.1, .4)}[sh]; wrap('lab_' + k, r, a[1] * h, a[0] * h, arc=min(170, degrees(a[1] * h * 1.37 / r)), segs=20)
+    if k: a = {'round': (.10, .46), 'tall': (.08, .38), 'med': (.12, .5), 'jug': (.1, .32), 'pop': (.1, .4)}[sh]; wrap('lab_' + k, r, a[1] * h, a[0] * h, arc=min(140, degrees(a[1] * h * 1.37 / r)), segs=20)
 def tumbler(r=.036, h=.09, m='glass'):
     lathe(m, [(0, .008), (r * .74, .008), (r * .96, h), (r, h + .001), (r * 1.02, h), (r * .82, 0), (0, 0)][::-1], segs=32, crease=50, gv=False, step=None)
 def cupsaucer(m='china'):
@@ -84,7 +85,7 @@ def book(w, h, t, i=0, pos=(0, 0, 0), rot=None):
         surf(m, lambda u, v: (t / 2 * np.sin((u - .5) * pi), -w / 2 + .0015 - .0045 * np.cos((u - .5) * pi), v * h), 8, 3, t, h, two=.001)
         a = t / 2 * .9; j = i % 16; surf('x', lambda u, v: (a * np.sin((u - .5) * pi), -w / 2 + .0012 - .0047 * np.cos((u - .5) * pi), h * .04 + v * h * .92), 8, 1, t, h, print_=('print', ('spines', j / 16, 0, (j + 1) / 16, 1)))
 def papers(n=6, w=.21, h=.28, kinds=('letter', 'typed', 'form')):
-    for i in range(n): flatpic(kinds[i % len(kinds)], w, h, (rnd(-.012, .012), rnd(-.012, .012), i * .0007), rz=rnd(-7, 7), back=.0005, curl=rnd(0, .012) if i == n - 1 else 0)
+    for i in range(n): flatpic(kinds[(i + n // 3) % len(kinds)], w, h, (rnd(-.012, .012), rnd(-.012, .012), i * .0007), rz=rnd(-7, 7), back=.0005, curl=rnd(0, .012) if i == n - 1 else 0)
 def sack(m='burlap', w=.46, d=.28, h=.62, print_=None, full=1., seed=0):
     """Filled sack standing up with a gathered top."""
     W = wob(.012, .2, seed); W2 = wob(.004, .06, seed + 1)

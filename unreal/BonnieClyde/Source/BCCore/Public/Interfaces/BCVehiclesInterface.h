@@ -140,6 +140,8 @@ class IBCVehicleInterface
 public:
 	// ---- Readable everywhere
 	virtual void GetReadout(FBCVehicleReadout& Out) const = 0;
+	/** Server: cast id of the player or partner who drove it last, or none. */
+	virtual FName GetLastDriver() const { return FName(); }
 	virtual int32 GetNumSeats() const = 0;
 	virtual EBCSeatRole GetSeatRole(int32 Seat) const = 0;
 	virtual EBCSeatPhase GetSeatPhase(int32 Seat) const = 0;

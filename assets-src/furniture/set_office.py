@@ -7,8 +7,8 @@ def lampbank(p=(0, 0, 0)):
     with at(*p):
         lathe('brass', fil([(0, 0), (.088, 0), (.092, .006), (.088, .014), (.06, .02), (.035, .028), (.016, .038), (.0125, .06), (.0115, .14), (.016, .15), (.0115, .16), (.0105, .30), (.014, .305), (.009, .32), (0, .325)], .004, 3), segs=56, crease=40); tube('brass', [(-.10, 0, .335), (0, 0, .322), (.10, 0, .335)], [.004, .006, .004], 10, smooth=5); [ball('brass', .009, (s * .128, 0, .352), 16) for s in (-1, 1)]
         def sh(u, v, k=1.): a = (v - .5) * 2.7; return ((u - .5) * .25, .062 * np.sin(a) * k - .012, .395 - .045 + .062 * np.cos(a) * k * .8)
-        surf('porc_green', sh, 20, 20, .25, .2, two=0); surf('milkglass', lambda u, v: sh(u, v, .955), 20, 20, .25, .2, flip=True)
-        for s in (-1, 1): surf('porc_green', lambda u, v: (s * (.125 + .012 * (1 - v ** 2) ** .5), .062 * np.sin((u - .5) * 2.7) * v - .012, .35 + (.062 * np.cos((u - .5) * 2.7) * .8) * v), 20, 6, .1, .1)
+        surf('porc_emerald', sh, 20, 20, .25, .2, two=0); surf('milkglass', lambda u, v: sh(u, v, .955), 20, 20, .25, .2, flip=True)
+        for s in (-1, 1): surf('porc_emerald', lambda u, v: (s * (.125 + .012 * (1 - v ** 2) ** .5), .062 * np.sin((u - .5) * 2.7) * v - .012, .35 + (.062 * np.cos((u - .5) * 2.7) * .8) * v), 20, 6, .1, .1)
         cyl('window_lit', .016, .12, (-.06, -.010, .368), 20, .008, rot=(0, 90, 0), bottom=True); tube('brass', [(.05, -.03, .345), (.05, -.032, .29)], .0009, 6); ball('brass', .004, (.05, -.032, .288), 10); tube('rubber', [(0, .085, .008), (.02, .14, .004), (-.01, .2, .004)], .003, 8, smooth=6)
 @asset('lamp_banker', 'lamp light office bank desk', 'Desk lamp with green glass shade. window_lit is the bulb.', floor=False)
 def _(): lampbank(); anchor('light', 0, 0, .34)

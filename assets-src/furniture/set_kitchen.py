@@ -38,7 +38,7 @@ def _():
     plate('brass', .13, .035, 'd_fridge', (0, -D / 2 - .0005, .718), t=.0015)
     with at(-.05, 0, .712): box('g_clear', (.34, .28, .22), (0, 0, 0), .02, seg=4)
     with at(.12, 0, .30): plate_(r=.10)
-    with at(-.18, .0, .16): [lathe('g_clear', fil([(0, 0), (.04, 0), (.04, .15), (.02, .20), (.024, .23)], .015, 4), (x, 0, 0), 32, gv=False) for x in (0, .09)]
+    with at(-.18, .0, .16): [lathe('milkglass', fil([(0, 0), (.04, 0), (.04, .15), (.02, .20), (.024, .23)], .015, 4), (x, 0, 0), 32, gv=False) for x in (0, .09)]
     box('galvanized', (W - .06, D - .08, .006), (0, 0, .42), .001); lathe('galvanized', [(0, .003), (.16, .003), (.175, .06), (.178, .06)], (0, .02, .0), 40, gv=False); col(W, D, H)
 @asset('sink_kitchen', 'sink kitchen home farm cafe', 'Enamel sink with drainboard on a painted base, hand pump and dishes.', views=((-.6, -1.4, .7),))
 def _():
@@ -81,10 +81,10 @@ def meal():
         with at(x, y, 0, rz=-a if a in (90, -90) else a):
             plate_(r=.125); [bar('silver', [(q, -.08, .003), (q, 0, .006), (q, .08, .003)], w, .0018, .0006, smooth=3, scale=[1.2, .5, 1.0]) for q, w in ((-.16, .018), (.155, .018))]; tumbler(.032, .09) if 0 else None
             with at(.02, .03, .009): 
-                with warp(wob(.008, .05, i)): ball('bread' if i % 2 else 'enam_red', .03, (0, 0, .008), 20, .5, 8)
-            r = np.random.default_rng(i); [ball(['gold', 'pw_green'][i % 2], .0065, (-.04 + r.normal(0, .015), -.02 + r.normal(0, .015), .012 + r.uniform(0, .008)), 8, 1, 5) for _ in range(26)]
+                with warp(wob(.008, .05, i)): ball('food_brown' if i % 2 else 'food_red', .03, (0, 0, .008), 20, .5, 8)
+            r = np.random.default_rng(i); [ball(['food_yellow', 'food_green'][i % 2], .0065, (-.04 + r.normal(0, .015), -.02 + r.normal(0, .015), .012 + r.uniform(0, .008)), 8, 1, 5) for _ in range(26)]
         with at(x * .62 + (.12 if a in (0, 180) else 0), y * .62 + (.12 if a in (90, -90) else 0), 0): tumbler(.032, .095)
-    with at(-.05, 0, 0): bowl('porc_green', .11, .075); r = np.random.default_rng(9); [ball('bread', .032, (.05 * cos(a), .05 * sin(a), .05 + (i // 5) * .03), 16, .8, 8) for i, a in enumerate(r.uniform(0, 6.28, 7))]
+    with at(-.05, 0, 0): bowl('porc_green', .11, .075); r = np.random.default_rng(9); [ball('potato', .032, (.05 * cos(a), .05 * sin(a), .05 + (i // 5) * .03), 16, .8, 8) for i, a in enumerate(r.uniform(0, 6.28, 7))]
     with at(.20, .02, 0): cyl('china', .04, .05, (0, 0, 0), 32); box('soapbar', (.05, .03, .03), (0, 0, .05), .004)
     with at(-.24, .10, 0, rz=20): box('maple', (.30, .20, .016), (0, 0, 0), .005, seg=3); 
     with at(-.24, .10, -.004, rz=20): loaf()
@@ -94,7 +94,7 @@ def ktclutter():
     with at(-.25, .05, 0, rz=20): box('maple', (.38, .26, .02), (0, 0, 0), .006, 'x', seg=3); loaf()
     with at(.12, .12, 0, rz=-30): kettle('porcelain')
     with at(.32, .05, 0): pot('porc_green')
-    with at(.05, -.12, 0): bowl('stoneware', .10, .09); [ball('gold' if i % 2 else 'enam_red', .034, (.045 * cos(i * 1.6), .045 * sin(i * 1.6), .065 + .02 * (i > 3)), 20, .93, 10) for i in range(6)]
+    with at(.05, -.12, 0): bowl('stoneware', .10, .09); [ball('food_yellow' if i % 2 else 'food_red', .034, (.045 * cos(i * 1.6), .045 * sin(i * 1.6), .065 + .02 * (i > 3)), 20, .93, 10) for i in range(6)]
     with at(-.02, .2, 0): G['jar_mason'][0]()
     with at(-.46, .16, 0): G['box_oats'][0]()
     with at(.45, .2, 0): G['can_coffee'][0]()

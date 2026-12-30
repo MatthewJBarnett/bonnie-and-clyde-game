@@ -191,6 +191,13 @@ private:
 	bool bHostStays = false;
 	bool bHostLost = false;
 
+	// Took over without a goodbye from the old host: perhaps only our own line was dead.
+	void LookBack();
+	bool bBlindTakeover = false;
+	FBCTicket OldTicket;
+	FString OldAddress;
+	double NextLookBack = 0.0;
+
 	// Voice
 	bool bTalkingNow = false;
 	double NextLips = 0.0;

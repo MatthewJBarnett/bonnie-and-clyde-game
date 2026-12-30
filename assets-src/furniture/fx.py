@@ -13,7 +13,7 @@ def asset(name, tags='', notes='', **opt):
     def d(f): ASSETS[name] = (f, tags.split(), notes, opt); return f
     return d
 class S: pass
-def begin(name): S.stack = []; S.parts = []; S.nodes = {'body': (0, 0, 0)}; S.par = {}; S.node = 'body'; S.cols = []; S.anch = {}; S.rng = np.random.default_rng(zlib.crc32(name.encode())); S.tone = 0.; S.step = .06; S.seed = None
+def begin(name): S.stack = []; S.parts = []; S.nodes = {'body': (0, 0, 0)}; S.par = {}; S.node = 'body'; S.cols = []; S.anch = {}; S.rng = np.random.default_rng(zlib.crc32(name.encode())); S.tone = 0.; S.step = .06; S.seed = None; S.det = 1.
 rnd = lambda a=0., b=1.: float(S.rng.uniform(a, b))
 # ---------- frames
 @contextlib.contextmanager
@@ -122,7 +122,7 @@ def _runs(P, crease, closed=False, step=None):
     return np.array(p), np.array(n), np.array(ll), np.array(E)
 def lathe(mat, prof, pos=(0, 0, 0), segs=48, crease=35, rot=None, r=0, arc=360, start=0, gv=True, print_=None, step=.05):
     """Turned shape. prof = [(radius, z)...], outside on the right of travel going up. r: corner rounding. gv: grain runs along the axis."""
-    pr = fil(prof, r) if r else prof; p, n, l, E = _runs(pr, crease, step=step); k = segs + 1; t = np.radians(start + arc * np.arange(k) / segs); c, s = np.cos(t), np.sin(t); m = len(p)
+    segs = max(12, int(segs * S.det)); pr = fil(prof, r) if r else prof; p, n, l, E = _runs(pr, crease, step=step); k = segs + 1; t = np.radians(start + arc * np.arange(k) / segs); c, s = np.cos(t), np.sin(t); m = len(p)
     V = np.stack([np.outer(p[:, 0], c), np.outer(p[:, 0], s), np.repeat(p[:, 1:], k, 1)], -1); N = np.stack([np.outer(n[:, 0], c), np.outer(n[:, 0], s), np.repeat(n[:, 1:], k, 1)], -1); w = max(p[:, 0].max(), 1e-3) * math.radians(arc); u = np.repeat((np.arange(k) / segs * w)[None], m, 0); v = np.repeat(l[:, None], k, 1)
     a = (E[:, 0, None] * k + np.arange(segs)).ravel(); b = (E[:, 1, None] * k + np.arange(segs)).ravel(); F = np.stack([a, b, b + 1, a + 1], 1); UV = np.stack([v, u] if gv else [u, v], -1)
     with at(*pos, *(rot or (0, 0, 0))): emit(mat, V, N, UV, F)
@@ -262,6 +262,7 @@ def disc(name, r, pos=(0, 0, 0), rot=None, segs=40, dome=0., mat=None):
         else: emit(PRN[name]['atlas'], V, N, prect(name, V[:, 0] / r / 2 + .5, V[:, 1] / r / 2 + .5), F, raw=True)
 def wrap(name, r, h, z=0, arc=360, start=-90, segs=32, off=.0003):
     """Label round a can or bottle, its middle facing -Y."""
+    segs = max(10, int(segs * S.det))
     a0 = math.radians(start - arc / 2); a1 = math.radians(arc); p = PRN[name]['atlas']; surf('x', lambda u, v: ((r + off) * np.cos(a0 + a1 * u), (r + off) * np.sin(a0 + a1 * u), z + v * h), segs, 1, 1, 1, print_=(p, name))
 # ---------- soft goods
 def cushion(mat, sx, sy, sz, pos=(0, 0, 0), puff=.03, b=None, tuft=None, piping=None, rot=None, sag=0., wr=.004, seed=1, step=.022):

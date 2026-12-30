@@ -359,7 +359,7 @@ void UBCPartyComponent::HoldForReturn(ABCPlayerController* Player, ABCCharacter*
 	if (IBCCombatantInterface* Combatant = Person->GetCombatant())
 	{
 		// Nobody dies of a bad connection.
-		Combatant->SetDamageTakenScale(0.f);
+		Combatant->SetDamageTakenScale(TEXT("away"), 0.f);
 	}
 	Held.Add(Entry);
 
@@ -395,7 +395,7 @@ bool UBCPartyComponent::Reclaim(AController* Player, const FString& Key)
 	TakeMind(Person);
 	if (IBCCombatantInterface* Combatant = Person->GetCombatant())
 	{
-		Combatant->SetDamageTakenScale(1.f);
+		Combatant->SetDamageTakenScale(TEXT("away"), 1.f);
 	}
 	ABCGameMode* Mode = GetWorld()->GetAuthGameMode<ABCGameMode>();
 	if (Mode)
@@ -424,6 +424,17 @@ bool UBCPartyComponent::Reclaim(AController* Player, const FString& Key)
 bool UBCPartyComponent::IsHeld(const FString& Key) const
 {
 	return !Key.IsEmpty() && Held.ContainsByPredicate([&Key](const FHeld& Entry) { return Entry.Key == Key && Entry.Person.IsValid(); });
+}
+
+void UBCPartyComponent::ExtendHold(const FString& Key, float Seconds)
+{
+	for (FHeld& Entry : Held)
+	{
+		if (!Key.IsEmpty() && Entry.Key == Key)
+		{
+			Entry.Until = FMath::Max(Entry.Until, GetWorld()->GetTimeSeconds() + static_cast<double>(Seconds));
+		}
+	}
 }
 
 // ---------------------------------------------------------------- death

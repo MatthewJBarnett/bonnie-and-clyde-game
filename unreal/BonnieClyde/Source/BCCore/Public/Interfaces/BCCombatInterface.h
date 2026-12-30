@@ -234,7 +234,7 @@ public:
 	/** 0 to 0.85, share of torso damage stopped (1930s steel vest: 0.45). */
 	virtual void SetArmor(float Share) = 0;
 	/** Temporary factor on damage received, such as Stand Fast. 0 makes the person untouchable. */
-	virtual void SetDamageTakenScale(float Scale) = 0;
+	virtual void SetDamageTakenScale(FName Source, float Scale) = 0;
 	virtual void Revive(float Health) = 0;
 	virtual void Kill(AActor* By) = 0;
 	virtual void KnockOut(float Seconds, AActor* By) = 0;

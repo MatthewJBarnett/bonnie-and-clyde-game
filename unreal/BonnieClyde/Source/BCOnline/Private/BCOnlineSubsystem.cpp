@@ -198,6 +198,7 @@ bool UBCOnlineSubsystem::Tick(float DeltaSeconds)
 	{
 		TickVoice();
 	}
+	LookBack();
 	TickAnnouncement();
 	if (Soak.IsValid())
 	{
@@ -1276,7 +1277,9 @@ void UBCOnlineSubsystem::TickRecovery()
 	const FString MyId = BCOnline::HashKey(Mine.Key);
 	const int32 Rank = Mine.Heirs.IndexOfByPredicate([&MyId](const FBCHeir& Heir) { return Heir.Id == MyId; });
 	const double Waited = Clock - SearchPhaseSince;
-	if (!bHostStays && Rank != INDEX_NONE && CrewCopy.Sections.Num() > 0 && Waited >= 1.5 + Rank * Settings.HeirPatience && Clock - LastSign > 45.0)
+	// No goodbye came: it may be our own line. Give it time before there are two games with one code.
+	const double Patience = bHostLost ? 12.0 : 1.5;
+	if (!bHostStays && Rank != INDEX_NONE && CrewCopy.Sections.Num() > 0 && Waited >= Patience + Rank * Settings.HeirPatience && Clock - LastSign > 45.0)
 	{
 		TakeOver();
 		return;
@@ -1314,7 +1317,43 @@ void UBCOnlineSubsystem::TakeOver()
 	BCSave::WriteFile(GetSavePath(Next.Save.GameId), Next.Save);
 	SavedCacheAt = -1000.0;
 	OnNotice.Broadcast(TEXT("You are the host now."), false);
+	OldTicket = Ticket;
+	OldAddress = CurrentAddress;
+	bBlindTakeover = bHostLost;
+	NextLookBack = 0.0;
 	OpenWorld(MoveTemp(Next));
+}
+
+void UBCOnlineSubsystem::LookBack()
+{
+	const ABCOnlineGameMode* Mode = GetMode();
+	if (!bBlindTakeover || State != EBCOnlineState::Hosting || !Mode || !Beacon.IsValid())
+	{
+		return;
+	}
+	if (Mode->CountGuests() > 0 || Mode->GetSave().GameId != OldTicket.GameId)
+	{
+		// Others followed: this is the game now. Or it is another game altogether.
+		bBlindTakeover = false;
+		return;
+	}
+	if (Clock >= NextLookBack)
+	{
+		NextLookBack = Clock + 3.0;
+		Beacon->Ask(OldTicket.Code, { GetIp(OldAddress) }, OldTicket.Secret);
+	}
+	// Exactly the old one: our own copy has the same code and a higher number.
+	const FBCTicket& Was = OldTicket;
+	const FBCFoundGame* Host = FindGame([&Was](const FBCFoundGame& Game) { return Game.GameId == Was.GameId && Game.Generation == Was.Generation && Game.bProven && Game.bReady; });
+	if (Host)
+	{
+		const FBCFoundGame Game = *Host;
+		bBlindTakeover = false;
+		Ticket = OldTicket;
+		OnNotice.Broadcast(TEXT("Your line is back. Returning to the crew."), false);
+		SetState(EBCOnlineState::Connecting, FString::Printf(TEXT("Joining %s"), *Game.HostName));
+		ConnectTo(Game, Was.Key);
+	}
 }
 
 void UBCOnlineSubsystem::GiveUp(const FString& Reason)

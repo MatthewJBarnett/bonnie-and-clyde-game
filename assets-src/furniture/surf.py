@@ -220,7 +220,7 @@ def job_metal():
     metal('m_galv', {'galvanized': ('b9bcbb', '8d8f8c'), 'tinplate': ('cfcabd', '9a9284')}, rough=.36, seed=46, tarnish=.8, pit=.2, rust=-.35)
 def job_pmetal():
     painted_metal('p_metal', {'pm_black': ('1d1b1a', '6b3a24'), 'pm_green': ('3f5447', 'b0a88c'), 'pm_grey': ('8c948c', '5c3323'), 'pm_vault': ('6e7c78', '4a3128'), 'pm_olive': ('6b6748', '53402a'), 'pm_red': ('9c2a1c', 'cbbf9d'), 'pm_white': ('e4dfd0', '5c6660'), 'pm_maroon': ('4c1f1a', '8f8468'), 'pm_blue': ('34546a', 'b0a88c')})
-def job_porc(): porcelain('c_porc', {'porcelain': 'f2eee2', 'porc_green': 'a9bfa0', 'porc_black': '1c1c1d', 'china': 'f1e9d6', 'stoneware': 'b09a74'})
+def job_porc(): porcelain('c_porc', {'porcelain': 'f2eee2', 'porc_green': 'a9bfa0', 'porc_emerald': '1f5c3e', 'porc_black': '1c1c1d', 'china': 'f1e9d6', 'stoneware': 'b09a74'})
 def job_leather(): leather('l_hide', {'leather_brown': ('4a2b18', '8d5c36'), 'leather_black': ('17130f', '43382e'), 'leather_ox': ('4a1712', '8a3a26'), 'leather_green': ('1d3527', '41614a'), 'leather_tan': ('8a5c34', 'c4935c')})
 def job_cloth():
     cloth('t_plain', {'linen': ('e8dfc8', 'e0d6bc', None), 'sheet_white': ('f0ece0', 'ece7da', None), 'ticking': ('e9e0c8', 'e4dac0', multi(stripes(.05, .010, '3d4d6b'), stripes(.05, .002, '3d4d6b', off=.010), stripes(.05, .002, '3d4d6b', off=.04))), 'gingham_red': ('ece4d2', 'ece4d2', gingham(.0125 * 2, 'a83226')), 'gingham_blue': ('ece6d6', 'ece6d6', gingham(.025, '4a6a92')), 'floral': ('e9dcc0', 'e6d8ba', floral(['a8443a', '6b7fa4', 'd0a04a'])), 'floral_dark': ('4a5a56', '43524e', floral(['c98a7a', 'd9cba6', 'b06a4a'], s=.04)), 'towel': ('e9e4d6', 'e9e4d6', stripes(.25, .02, 'a83a2c', 1))}, seed=120, pitch=.00085)
@@ -232,9 +232,10 @@ def job_stone():
     stone('s_concrete', {'concrete': ('a49d90', '8c8578', '7a7468'), 'plaster': ('e6dcc6', 'd6caae', 'bcae92')}, seed=141, rough=.84, speck=1., bump=1.)
 def job_plain():
     plain('x_paper', {'paper': ('efe4c6', 'dccda6'), 'paper_white': ('f3eee0', 'e4dcc6'), 'card': ('b9945f', 'a07c4a'), 'cardgrey': ('9b9182', '857b6c'), 'wax': ('eadfbf', 'd8c89c'), 'cork': ('b98f5e', '8a6238'), 'bread': ('c08a48', '8f5a28'), 'soapbar': ('d9b65a', 'c49a3e')}, rough=.82, grain=.6, scratch=.1, mott=.08)
+    plain('x_food', {'food_red': ('b03020', '7e1c16'), 'food_yellow': ('dcb040', 'b98a2c'), 'food_green': ('5f8038', '45622a'), 'food_brown': ('744026', '4c2816'), 'potato': ('cfa264', 'a97c42')}, seed=164, rough=.42, grain=.5, scratch=.05, mott=.2)
     plain('x_hard', {'bakelite': ('241612', '160e0c'), 'ivory': ('f0e5c8', 'd9c798'), 'celluloid': ('d8b070', '9a5f2c'), 'enam_red': ('a02a1e', '8a2218'), 'black': ('1a1816', '121110'), 'button_white': ('ece6d6', 'dcd4c0'), 'linoleum': ('7d5a3e', '6a4a32')}, seed=161, rough=.24, grain=.25, scratch=.7)
     plain('x_rubber', {'rubber': ('322f2c', '262321')}, seed=163, rough=.78, grain=.6, scratch=.5)
-    plain('x_glass', {'g_brown': ('6b3a14', '5c3010'), 'g_green': ('2f5a34', '284e2c'), 'g_clear': ('b9c4bc', 'aab6ae'), 'g_amber': ('a8641e', '985816'), 'g_blue': ('2a4a7c', '24406c'), 'g_red': ('8e1c18', '7c1814'), 'g_ink': ('12161c', '0c1014'), 'milkglass': ('f0ede2', 'e6e2d4')}, seed=162, rough=.05, grain=.02, scratch=.2)
+    plain('x_glass', {'g_brown': ('4a2208', '3a1a06'), 'g_green': ('1f4a26', '183c1e'), 'g_clear': ('b9c4bc', 'aab6ae'), 'g_amber': ('7a3e0e', '66320a'), 'g_blue': ('2a4a7c', '24406c'), 'g_red': ('8e1c18', '7c1814'), 'g_ink': ('12161c', '0c1014'), 'milkglass': ('f0ede2', 'e6e2d4')}, seed=162, rough=.05, grain=.02, scratch=.2)
 JOBS = {k[4:]: v for k, v in list(globals().items()) if k.startswith('job_')}
 def finish():
     p = os.path.join(OUT, '..', 'materials.json'); d = json.load(open(p)) if os.path.exists(p) else {}

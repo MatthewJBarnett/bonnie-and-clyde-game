@@ -156,6 +156,7 @@ private:
 
 	// Events
 	void OnThreat(const FBCEvent& Event);
+	void OnBagTaken(const FBCEvent& Event);
 	void OnShot(const FBCEvent& Event);
 	void OnExplosion(const FBCEvent& Event);
 	void OnDeath(const FBCEvent& Event);

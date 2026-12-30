@@ -296,15 +296,25 @@ bool ABCVehicle::TryEnter(APawn* Pawn, int32 Seat)
 		{
 			return false;
 		}
-		// Partners and gang keep their seat; anybody else is pulled out.
+		// Partners and gang move over; anybody else is pulled out.
 		const IBCCharacterInterface* VictimPerson = Cast<IBCCharacterInterface>(Victim);
-		if (VictimPerson && VictimPerson->IsPlayerSide())
+		const bool bFriend = VictimPerson && VictimPerson->IsPlayerSide();
+		if (bFriend)
 		{
-			return false;
+			const int32 Free = FindFreeSeat(false);
+			if (Free == INDEX_NONE || Free == Seat || Seats[Seat].Phase != EBCSeatPhase::Seated)
+			{
+				return false;
+			}
+			ClearSeat(Seat, false);
+			SitDown(Free, Victim);
 		}
-		TryExit(Victim, true);
-		Announce(TEXT("BC.Event.Vehicle.Carjacked"), Pawn, this);
-		if (IBCLawInterface* Law = IBCLawInterface::Get(this))
+		else
+		{
+			TryExit(Victim, true);
+			Announce(TEXT("BC.Event.Vehicle.Carjacked"), Pawn, this);
+		}
+		if (IBCLawInterface* Law = bFriend ? nullptr : IBCLawInterface::Get(this))
 		{
 			FBCCrimeReport Report;
 			Report.Crime = TEXT("car_theft");
@@ -392,6 +402,10 @@ void ABCVehicle::SitDown(int32 Seat, APawn* Pawn)
 
 void ABCVehicle::TakeWheel(APawn* Pawn)
 {
+	if (const IBCCharacterInterface* Hand = Cast<IBCCharacterInterface>(Pawn))
+	{
+		LastDriver = Hand->IsPlayerSide() ? Hand->GetCastId() : FName();
+	}
 	// A new hand on the wheel: a new epoch, starting from exactly here.
 	const uint8 Epoch = NetState.Epoch + 1;
 	FillMove(NetState);
@@ -597,6 +611,17 @@ bool ABCVehicle::TryExit(APawn* Pawn, bool bForce)
 bool ABCVehicle::TrySwitchSeat(APawn* Pawn, int32 Seat)
 {
 	const int32 From = HasAuthority() ? FindSeatOf(Pawn) : INDEX_NONE;
+	APawn* Asleep = Seat == 0 && From > 0 ? GetOccupant(0) : nullptr;
+	const IBCCharacterInterface* Mate = Cast<IBCCharacterInterface>(Asleep);
+	if (Mate && Mate->IsPlayerSide() && !IsHuman(Asleep) && Seats[0].Phase == EBCSeatPhase::Seated && Seats[From].Phase == EBCSeatPhase::Seated && CanUse(Pawn))
+	{
+		// Nobody is at home behind the wheel: a friend whose line dropped, or the partner. Change places, also at speed.
+		ClearSeat(0, false);
+		ClearSeat(From, false);
+		SitDown(From, Asleep);
+		SitDown(0, Pawn);
+		return true;
+	}
 	if (From == INDEX_NONE || !Seats.IsValidIndex(Seat) || Seat == From || Seats[Seat].Phase != EBCSeatPhase::Free || Seats[From].Phase != EBCSeatPhase::Seated || !CanUse(Pawn))
 	{
 		return false;

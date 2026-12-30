@@ -67,7 +67,7 @@ def tyre(r=.36, w=.115, rim=True):
 def _():
     for i, (x, y) in enumerate(((0, 0), (.02, -.03), (-.03, .01), (.05, .03))):
         with at(x, y, .058 + i * .114, rx=90, rz=i * 40): tyre()
-@asset('tire_rack', 'garage tyres wall', 'Wall rail with five new tyres. Back at y=0.', floor=False, views=((-.6, -1.5, .2),))
+@asset('tire_rack', 'garage tyres wall', 'Wall rail with twelve new tyres. Back at y=0.', floor=False, views=((-.6, -1.5, .2),))
 def _():
     [tube('rusty', [(-1.0, y, z), (1.0, y, z)], .020, 16) for y, z in ((-.06, 0), (-.30, 0))]; [(bar('rusty', [(x, 0, .02), (x, -.34, .02), (x, -.36, .08)], .03, .012, .003, up=(1, 0, 0)), bar('rusty', [(x, 0, -.24), (x, -.24, -.005)], .03, .010, .003, up=(1, 0, 0)), box('rusty', (.06, .008, .34), (x, -.004, -.28), .002)) for x in (-.9, 0, .9)]
     for i in range(12):

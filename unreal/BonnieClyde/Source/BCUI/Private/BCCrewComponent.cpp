@@ -77,11 +77,27 @@ bool UBCCrewComponent::Allow()
 
 void UBCCrewComponent::RequestWaypoint(bool bSet, const FVector& Position)
 {
+	if (!bSet && !bWaypoint)
+	{
+		return;
+	}
+	if (!GetOwner()->HasAuthority())
+	{
+		// Shown at once; the server's own replaces it.
+		bWaypoint = bSet;
+		Waypoint = Position;
+	}
 	ServerWaypoint(bSet, Position);
 }
 
 void UBCCrewComponent::RequestPing(EBCPing Kind, const FVector& Position)
 {
+	if (!GetOwner()->HasAuthority() && Kind <= EBCPing::Car)
+	{
+		Ping.Position = Position;
+		Ping.Kind = Kind;
+		Ping.Time = FMath::Max(0.01f, GetServerTime());
+	}
 	ServerPing(Kind, Position);
 }
 

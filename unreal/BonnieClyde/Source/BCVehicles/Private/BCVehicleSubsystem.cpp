@@ -393,6 +393,13 @@ void UBCVehicleSubsystem::RequestEnter(APawn* Vehicle, int32 Seat)
 	UBCVehicleUserComponent* User = UBCVehicleUserComponent::GetLocal(GetWorld());
 	if (User && Vehicle)
 	{
+		const APlayerController* Player = Cast<APlayerController>(User->GetOwner());
+		IBCCharacterInterface* Person = Player && !Player->HasAuthority() ? Cast<IBCCharacterInterface>(Player->GetPawn()) : nullptr;
+		if (Person)
+		{
+			// The arm reaches for the handle while the server is asked; its own clip replaces this one.
+			Person->PlayClip(TEXT("pickup"), true, false, 1.f);
+		}
 		User->ServerEnter(Cast<ABCVehicle>(Vehicle), static_cast<uint8>(FMath::Clamp(Seat, 0, 255)));
 	}
 }

@@ -1465,6 +1465,23 @@ void UBCCombatComponent::OnOwnerDamaged(AActor* DamagedActor, float Damage, cons
 	ReceiveDamage(Info);
 }
 
+void UBCCombatComponent::SetDamageTakenScale(FName Source, float Scale)
+{
+	if (Scale == 1.f)
+	{
+		DamageScales.Remove(Source);
+	}
+	else
+	{
+		DamageScales.Add(Source, FMath::Max(0.f, Scale));
+	}
+	DamageTakenScale = 1.f;
+	for (const TPair<FName, float>& Pair : DamageScales)
+	{
+		DamageTakenScale = FMath::Min(DamageTakenScale, Pair.Value);
+	}
+}
+
 float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 {
 	if (!IsServer() || Condition == EBCCondition::Dead || Condition == EBCCondition::Down || Info.Amount <= 0.f || !GetOwner())

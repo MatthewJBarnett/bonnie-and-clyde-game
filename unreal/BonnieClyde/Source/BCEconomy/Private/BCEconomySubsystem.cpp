@@ -902,6 +902,27 @@ int32 UBCEconomySubsystem::Count(const ABCPlayerState* Player, FName Item) const
 	return Total;
 }
 
+FString UBCEconomySubsystem::GetOtherDriver(const APawn* Vehicle, const APawn* By) const
+{
+	const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Vehicle);
+	const FName Last = Car ? Car->GetLastDriver() : FName();
+	const AGameStateBase* State = GetWorld()->GetGameState();
+	if (Last.IsNone() || !State)
+	{
+		return FString();
+	}
+	const ABCPlayerState* Mine = PlayerOf(By);
+	for (const APlayerState* Other : State->PlayerArray)
+	{
+		const ABCPlayerState* Player = Cast<ABCPlayerState>(Other);
+		if (Player && Player != Mine && !Player->IsInactive() && Player->CastId == Last)
+		{
+			return FString::Printf(TEXT("That is the car of %s"), *BCEconomyTables::GetName(this, Last));
+		}
+	}
+	return FString();
+}
+
 APawn* UBCEconomySubsystem::FindCar(const FVector& Near, float Radius, const APawn* By) const
 {
 	const UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this);
@@ -1916,6 +1937,11 @@ void UBCEconomySubsystem::WritePlayer(const ABCPlayerState& Player, FJsonObject&
 	}
 	Root.SetArrayField(TEXT("outfits"), Outfits);
 	Root.SetNumberField(TEXT("vest"), FMath::RoundToInt32(Wallet->Vest));
+	if (!Wallet->RoomPlace.IsNone() && Wallet->RoomUntil > GetGameHours())
+	{
+		Root.SetStringField(TEXT("room"), Wallet->RoomPlace.ToString());
+		Root.SetNumberField(TEXT("roomUntil"), Wallet->RoomUntil);
+	}
 }
 
 void UBCEconomySubsystem::ReadPlayer(ABCPlayerState& Player, const FJsonObject& Root)
@@ -1947,5 +1973,11 @@ void UBCEconomySubsystem::ReadPlayer(ABCPlayerState& Player, const FJsonObject& 
 		}
 	}
 	Wallet->RestoreItems(Items, Outfits, static_cast<float>(NumberOf(Root, TEXT("vest"))));
+	FString Room;
+	if (Root.TryGetStringField(TEXT("room"), Room))
+	{
+		Wallet->RoomPlace = FName(*Room);
+		Wallet->RoomUntil = NumberOf(Root, TEXT("roomUntil"));
+	}
 	Wallet->KnownPerson = nullptr; // puts the vest on again
 }

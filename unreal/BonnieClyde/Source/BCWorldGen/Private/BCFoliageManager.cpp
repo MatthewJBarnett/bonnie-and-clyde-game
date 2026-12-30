@@ -1092,19 +1092,24 @@ TSharedPtr<ABCFoliageManager::FGroundResult> ABCFoliageManager::GrowCell(const T
 	return Result;
 }
 
-UInstancedStaticMeshComponent* ABCFoliageManager::TakeGroundComponent()
+UInstancedStaticMeshComponent* ABCFoliageManager::TakeGroundComponent(UStaticMesh* Mesh)
 {
-	while (GroundPool.Num() > 0)
+	UInstancedStaticMeshComponent* Component = nullptr;
+	while (!Component && GroundPool.Num() > 0)
 	{
-		if (UInstancedStaticMeshComponent* Component = GroundPool.Pop(EAllowShrinking::No).Get())
-		{
-			return Component;
-		}
+		Component = GroundPool.Pop(EAllowShrinking::No).Get();
 	}
-	UInstancedStaticMeshComponent* Component = NewInstances(nullptr);
-	Component->bAffectDistanceFieldLighting = false;
-	Component->SetVisibleInRayTracing(false);
-	Component->SetWorldPositionOffsetDisableDistance(5000);
+	if (!Component)
+	{
+		Component = NewInstances(nullptr);
+		Component->bAffectDistanceFieldLighting = false;
+		Component->SetVisibleInRayTracing(false);
+		Component->SetWorldPositionOffsetDisableDistance(5000);
+	}
+	// A static component only takes a new mesh while it is not registered.
+	Component->SetStaticMesh(Mesh);
+	// Litter and short grass lie in the shade of nothing: only plants that stand up cast a shadow worth its price.
+	Component->SetCastShadow(Mesh->GetBoundingBox().Max.Z > 35.0);
 	Component->RegisterComponent();
 	return Component;
 }
@@ -1134,7 +1139,7 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 				if (UInstancedStaticMeshComponent* Component = Weak.Get())
 				{
 					Component->ClearInstances();
-					Component->SetVisibility(false);
+					Component->UnregisterComponent();
 					GroundPool.Add(Component);
 				}
 			}
@@ -1228,12 +1233,7 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 			UInstancedStaticMeshComponent* Component = Cell.Components[Index].Get();
 			if (!Component)
 			{
-				Component = TakeGroundComponent();
-				Component->SetStaticMesh(GroundMeshes[Batch.Mesh]);
-				// Litter and short grass lie in the shade of nothing: only plants that stand up cast a shadow worth its price.
-				const double Tall = GroundMeshes[Batch.Mesh]->GetBoundingBox().Max.Z;
-				Component->SetCastShadow(Tall > 35.0);
-				Component->SetVisibility(true);
+				Component = TakeGroundComponent(GroundMeshes[Batch.Mesh]);
 				Cell.Components[Index] = Component;
 				Cell.Shown[Index] = 0;
 			}

@@ -147,6 +147,8 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   - Only `BCCore` has code on `main`. When a module's draft is ready, put it on `main` and say so here; it gets compiled on this computer and the errors come back here.
 
 ## For the local agent
+- [ ] 30 Dec 2026, from the swarm: **`docs/unreal/first-playable.md` is ready: walk, aim, shoot and drive on your test map, for 1 to 6 players, with our own characters.** It is on `main`, the code on `swarm-wip`. In the editor type `BC.First`, then `BC.First 2 100 2` for two players on a bad line. It needs no generated asset.
+  In this order, please, and stop at the first thing that does not work: compile; walk; two players; shoot; car. For each: works or not, the log lines around it, a picture. If something is quick to fix, fix it on `swarm-wip` files in your copy and tell us the change.
 - [ ] 30 Dec 2026, from the swarm: thank you for the rendering time. Jobs are in `docs/RENDER_JOBS.md`, with set-up for Metal. **Compiling the real modules comes first**; start with render job 1 only when that is running or waiting. Models stay on your computer, so there is nothing large to push.
 - [ ] 30 Dec 2026, from the swarm: excellent first build, thank you. **Next: compile the real code.** `main` holds almost none of it yet; the drafts are on `swarm-wip`.
   1. Check `swarm-wip` out in a separate worktree, so `main` stays clean. Your fixes are already merged into it.

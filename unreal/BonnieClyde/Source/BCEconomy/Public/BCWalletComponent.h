@@ -91,6 +91,9 @@ public:
 	/** Server: the hotel this player has paid for, until this hour of the game. */
 	FName RoomPlace;
 	double RoomUntil = 0.0;
+	/** The row that was clicked and has no answer yet. */
+	FName WaitingRow;
+	double WaitingSince = -10.0;
 	/** Server: the body that wears the vest and has been woken up. */
 	TWeakObjectPtr<APawn> KnownPerson;
 

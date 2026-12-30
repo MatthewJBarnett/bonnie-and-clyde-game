@@ -110,6 +110,8 @@ public:
 	virtual EBCAIBehavior GetBehavior() const = 0;
 	virtual EBCAIFaction GetFaction() const = 0;
 	virtual EBCAIRole GetAIRole() const = 0;
+	/** For the voice. */
+	virtual bool IsFemale() const { return false; }
 	virtual FName GetPersonId() const = 0;
 	virtual FString GetPersonName() const = 0;
 	virtual bool IsAliveAndUp() const = 0;

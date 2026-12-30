@@ -350,6 +350,9 @@ private:
 	float HitPhysicsTime = 0.f;
 	float TraverseStart = -100.f;
 	FName PlayingClip;
+	/** Started here before the server said so. */
+	FName PredictedClip;
+	double PredictedAt = -100.0;
 	bool bPhysicsReady = false;
 	TMap<FName, float> SpeedScales;
 	TSet<FName> Locks;

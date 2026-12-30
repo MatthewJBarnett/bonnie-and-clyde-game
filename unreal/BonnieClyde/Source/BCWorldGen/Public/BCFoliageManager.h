@@ -170,7 +170,7 @@ private:
 	void ServerSweep();
 
 	UInstancedStaticMeshComponent* NewInstances(UStaticMesh* Mesh);
-	UInstancedStaticMeshComponent* TakeGroundComponent();
+	UInstancedStaticMeshComponent* TakeGroundComponent(UStaticMesh* Mesh);
 
 	static TSharedPtr<FGroundResult> GrowCell(const TSharedRef<const FBCWorldData, ESPMode::ThreadSafe>& InData, const TSharedRef<const FGroundPalette, ESPMode::ThreadSafe>& InPalette, FIntPoint Key, int32 MeshCount);
 

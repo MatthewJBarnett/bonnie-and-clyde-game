@@ -635,7 +635,7 @@ void ABCCharacter::UseSpecial()
 			// Stand Fast
 			if (IBCCombatantInterface* Combatant = GetCombatant())
 			{
-				Combatant->SetDamageTakenScale(0.5f);
+				Combatant->SetDamageTakenScale(TEXT("special"), 0.5f);
 			}
 		}
 		else if (Look.CastId == TEXT("dillinger"))
@@ -656,7 +656,7 @@ void ABCCharacter::EndSpecial()
 	{
 		if (IBCCombatantInterface* Combatant = GetCombatant())
 		{
-			Combatant->SetDamageTakenScale(1.f);
+			Combatant->SetDamageTakenScale(TEXT("special"), 1.f);
 		}
 	}
 	else if (!bSpecialElsewhere && Look.CastId == TEXT("dillinger"))
@@ -1123,6 +1123,16 @@ void ABCCharacter::PlayClip(FName Clip, bool bUpperBody, bool bLoop, float Rate)
 {
 	if (!HasAuthority())
 	{
+		if (IsLocallyControlled() && !Clip.IsNone())
+		{
+			// The hand moves at once; the server's own clip arrives a round trip later and is not started again.
+			PredictedClip = Clip;
+			PredictedAt = GetWorld()->GetTimeSeconds();
+			if (PlayLocal(Clip, bUpperBody, bLoop, Rate, 0.f))
+			{
+				PlayingClip = Clip;
+			}
+		}
 		return;
 	}
 	ClipRep.Clip = Clip;
@@ -1169,6 +1179,15 @@ void ABCCharacter::StopClip(FName Clip)
 		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, ClipRep, this);
 		PlayClipLocal(true);
 	}
+	else if (!HasAuthority() && IsLocallyControlled() && PlayingClip == Clip && !Clip.IsNone())
+	{
+		PlayingClip = NAME_None;
+		PredictedClip = NAME_None;
+		if (UAnimInstance* Anim = GetMesh()->GetAnimInstance())
+		{
+			Anim->Montage_Stop(0.2f);
+		}
+	}
 }
 
 void ABCCharacter::OnRep_ClipRep()
@@ -1182,6 +1201,15 @@ void ABCCharacter::PlayClipLocal(bool bFresh)
 	if (!Anim)
 	{
 		return;
+	}
+	if (!bFresh && !PredictedClip.IsNone())
+	{
+		const bool bSame = !ClipRep.bWarp && ClipRep.Clip == PredictedClip && PlayingClip == PredictedClip && GetWorld()->GetTimeSeconds() - PredictedAt < 1.0;
+		PredictedClip = NAME_None;
+		if (bSame)
+		{
+			return;
+		}
 	}
 	if (!PlayingClip.IsNone() && PlayingClip != ClipRep.Clip)
 	{

@@ -60,7 +60,7 @@ def stock(names, w, d, x0, y0, z, h, seed=0, fill=.93, rows=None, messy=1.):
                 if r.random() > fill and k == 0: continue
                 for l in range(lv if r.random() < .85 else 1):
                     a = r.normal(0, 7 if 'box' not in n else 2.5) * messy if 'can' in n or 'bottle' in n or 'box' in n else r.uniform(-9, 9)
-                    with at(x + gw / 2 + r.normal(0, .0015), y0 + gd / 2 + k * (gd + .002) + r.uniform(0, .006), z + l * gh, rz=a), opts(tone=float(r.normal(0, .04)), step=.2): f()
+                    with at(x + gw / 2 + r.normal(0, .0015), y0 + gd / 2 + k * (gd + .002) + r.uniform(0, .006), z + l * gh, rz=a), opts(tone=float(r.normal(0, .04)), step=.2, det=.55): f()
                     out.append((n, x + gw / 2, y0 + gd / 2 + k * gd, z + l * gh, a))
             x += gw + r.uniform(.001, .006)
         x += r.uniform(0, .03)

@@ -77,6 +77,21 @@ struct FBCCompanionState
 	UPROPERTY(BlueprintReadOnly, Category = "Gang") bool bDown = false;
 };
 
+/** The last thing one of the crew said. */
+USTRUCT()
+struct FBCCrewLine
+{
+	GENERATED_BODY()
+
+	UPROPERTY() TObjectPtr<APawn> Speaker = nullptr;
+	UPROPERTY() FName CastId;
+	UPROPERTY() FString Text;
+	/** Server time. */
+	UPROPERTY() float Time = 0.f;
+	/** So that the same words twice count as two lines. */
+	UPROPERTY() uint8 Serial = 0;
+};
+
 /** The shared truth about crowds and gang, on the game state, and the front door of this module. */
 UCLASS()
 class BCAI_API UBCAIWorldComponent : public UActorComponent, public IBCAIService, public IBCLawCrowdInterface, public IBCSaveable
@@ -119,6 +134,9 @@ public:
 	void SetParkingTaken(int32 Spot, bool bTaken);
 	bool IsParkingTaken(int32 Spot) const { return TakenParking.Contains(static_cast<uint16>(Spot)); }
 
+	/** Server. One of the crew says something; heard and read by whoever is near. */
+	void SetCrewLine(APawn* Speaker, FName CastId, const FString& Text);
+
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Gang") TArray<FBCCompanionState> Companions;
 	void ChangedCompanions();
 
@@ -153,12 +171,14 @@ public:
 
 private:
 	UFUNCTION() void OnRep_Scares();
+	UFUNCTION() void OnRep_CrewLine();
 
 	UPROPERTY(Replicated) TArray<uint8> Streets;
 	UPROPERTY(Replicated) uint8 StreetColumns = 0;
 	UPROPERTY(Replicated) uint32 GraphChecksum = 0;
 	UPROPERTY(ReplicatedUsing = OnRep_Scares) TArray<FBCScare> Scares;
 	UPROPERTY(Replicated) FBCCrowdExceptionArray Exceptions;
+	UPROPERTY(ReplicatedUsing = OnRep_CrewLine) FBCCrewLine CrewLine;
 	UPROPERTY(Replicated) TArray<uint16> TakenParking;
 
 	int32 NextScare = 0;

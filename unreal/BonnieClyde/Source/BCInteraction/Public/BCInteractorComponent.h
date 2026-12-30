@@ -85,6 +85,8 @@ private:
 	bool bLatched = false;
 	uint32 NextSerial = 0;
 	/** Waiting for the server to say how it went. 0 when not. */
+	/** The clip this machine started before the server answered. */
+	FName ShownClip;
 	uint32 Pending = 0;
 	float PendingTime = 0.f;
 	/** Seconds the list of choices has been open. */

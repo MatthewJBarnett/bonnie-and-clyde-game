@@ -2,16 +2,22 @@
 
 #include "BCAISettings.h"
 #include "BCCrowdSubsystem.h"
+#include "BCDataSubsystem.h"
 #include "BCGangSubsystem.h"
 #include "BCLaneGraph.h"
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
 #include "BCPerceptionSubsystem.h"
 #include "BCTrafficSubsystem.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Dom/JsonObject.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
+#include "Interfaces/BCAudioInterface.h"
+#include "Interfaces/BCUIInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 
@@ -40,6 +46,7 @@ void UBCAIWorldComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCAIWorldComponent, Exceptions, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCAIWorldComponent, TakenParking, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCAIWorldComponent, Companions, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(UBCAIWorldComponent, CrewLine, Params);
 }
 
 void UBCAIWorldComponent::BeginPlay()
@@ -176,6 +183,47 @@ void UBCAIWorldComponent::SetParkingTaken(int32 Spot, bool bTaken)
 void UBCAIWorldComponent::ChangedCompanions()
 {
 	MARK_PROPERTY_DIRTY_FROM_NAME(UBCAIWorldComponent, Companions, this);
+}
+
+// ---- the crew's own lines
+
+void UBCAIWorldComponent::SetCrewLine(APawn* Speaker, FName CastId, const FString& Text)
+{
+	CrewLine.Speaker = Speaker;
+	CrewLine.CastId = CastId;
+	CrewLine.Text = Text;
+	CrewLine.Time = static_cast<float>(GetWorld()->GetGameState()->GetServerWorldTimeSeconds());
+	++CrewLine.Serial;
+	MARK_PROPERTY_DIRTY_FROM_NAME(UBCAIWorldComponent, CrewLine, this);
+	OnRep_CrewLine();
+}
+
+void UBCAIWorldComponent::OnRep_CrewLine()
+{
+	const AGameStateBase* State = GetWorld()->GetGameState();
+	const APlayerController* Local = GetNetMode() != NM_DedicatedServer ? GetWorld()->GetFirstPlayerController() : nullptr;
+	// Somebody who joins does not hear what was said before they came.
+	if (!State || !Local || !Local->IsLocalController() || !Local->PlayerCameraManager || !IsValid(CrewLine.Speaker) || State->GetServerWorldTimeSeconds() - CrewLine.Time > 4.0
+		|| FVector::DistSquared(Local->PlayerCameraManager->GetCameraLocation(), CrewLine.Speaker->GetActorLocation()) > FMath::Square(3000.0))
+	{
+		return;
+	}
+	const float Seconds = FMath::Clamp(CrewLine.Text.Len() * 0.065f, 1.8f, 8.f);
+	if (UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(this))
+	{
+		Audio->Speak(CrewLine.Speaker, CrewLine.Text, CrewLine.CastId);
+	}
+	if (UBCUIServiceBase* UI = UBCUIServiceBase::Get(Local))
+	{
+		FString Name = CrewLine.CastId.ToString();
+		UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
+		const TSharedPtr<FJsonObject> Entry = Data ? Data->FindEntry(TEXT("cast"), CrewLine.CastId) : nullptr;
+		if (Entry.IsValid())
+		{
+			Entry->TryGetStringField(TEXT("name"), Name);
+		}
+		UI->ShowSubtitle(Name, CrewLine.Text, Seconds, CrewLine.Speaker);
+	}
 }
 
 // ---- service

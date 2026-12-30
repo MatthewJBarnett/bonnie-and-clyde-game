@@ -12,6 +12,10 @@ Written, not compiled. Goal: 1 to 6 players on `L_Sandbox` with the real rules (
 
 `BC.First` opens the test map itself; no other map has to be saved or open. The console key is the one under Escape (`~`). The Play button still gives BCSandbox's stand-in, because the map names that game mode, so `Automation RunTests BC.Sandbox` keeps working.
 
+Automatic tests: `-BCSkipTitle` on the command line (the same as `-bcplay`) skips the title and the page to choose a character, on every machine.
+
+**Better bodies than the stand-in below:** run `python3 assets-src/characters/standin.py` (writes `SourceArt/characters/default.glb`, `clyde.glb`, `bonnie.glb`), then in the editor's Python console `import build_all; build_all.run(['characters'])`. Our own skeleton and animation graph then run; without them the engine's figure is shown.
+
 ## What you should see
 1. A short black fade (under a second), then a figure from behind: the engine's tutorial body with a **coloured hat**, a different colour for each character. If the engine has no tutorial content: a cylinder with a head, a nose and the hat.
 2. Alone: a second figure (Bonnie, played by the computer) that follows. With two or more players she is not there.
@@ -42,7 +46,7 @@ Written, not compiled. Goal: 1 to 6 players on `L_Sandbox` with the real rules (
 | Abilities, combat component | `UBCCombatSubsystem::Equip`, one frame after the pawn | no gun |
 | First gun | `StartWeapons` in `BCCharacterSettings.h`, given in `ABCCharacter::ServerTick` | |
 | Input | `ABCPlayerController::SetupInputComponent`, keys in `BCInputSubsystem.cpp` | nothing reacts: click into the window; then `showdebug enhancedinput` |
-| Title page | skipped in the editor and with `-bcplay` | with `-game` and no `-bcplay` the menu opens first |
+| Title page | skipped in the editor and with `-BCSkipTitle` | with `-game` without it the menu opens first |
 | Cars | `ABCOnlineGameMode::ParkTestCars`, one second after the start | log "Test map: n cars parked" |
 
 ## Test maps and the real map

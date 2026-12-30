@@ -87,7 +87,7 @@ Every mission is meant to be playable to the end without these; the words then p
 | Henry Methvin | person | 8 | a passer-by |
 | Raymond Hamilton | person | 7 | a passer-by |
 | Dog that runs, sits and barks | animal | 7 | spoken of, not seen |
-| Hay wagon with a team | model | 5 | the station wagon `wagon` |
+| Hay wagon with a team | model | 5 | `wagon` without horses |
 | Carrying somebody: the clips `carry` and `carry_walk` exist, no code uses them in a rescue | code | 4 (37 have a rescue) | the person walks along |
 | Hens; cattle | animals | 4; 4 | one hen to pick up; nothing |
 | Camera on three legs; film projector | models | 3; 3 | a crate; nothing |

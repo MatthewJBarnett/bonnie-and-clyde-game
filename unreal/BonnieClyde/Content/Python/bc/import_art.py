@@ -600,7 +600,7 @@ def import_model(area, row, file):
     collision = 'NONE' if small or row.get('collision') in ('none', []) else COLLISION.get(area.name, 'BOX')
     nodes = [n.get('name') for n in glb.list('nodes')]
     values = dict(folder=area.assets, model=name, root_node=row['node'] if row.get('node') in nodes and row['node'] != name else '', transparent_materials=[unreal.Name(t) for t in transparent],
-                  missing_collision=getattr(unreal.BCMissingCollision, collision), foliage=area.name == 'nature', whole=area.name not in ('vehicles', 'rail', 'buildings'), tags=[unreal.Name(t) for t in tags], notes=str(row.get('notes', '')))
+                  missing_collision=getattr(unreal.BCMissingCollision, collision), foliage=area.name == 'nature' or loose(area.name, row), whole=area.name not in ('vehicles', 'rail', 'buildings'), tags=[unreal.Name(t) for t in tags], notes=str(row.get('notes', '')))
     for k, v in values.items():
         options.set_editor_property(k, v)
     result = unreal.BCGlbImporter.import_model(file, options, {unreal.Name(k): v for k, v in slots.items()})
@@ -705,12 +705,17 @@ def areas(root):
 REVISION = dict(vehicles=1)
 
 
+def loose(area, row):
+    """Walls of separate bricks. Nanite drops small loose pieces first when it simplifies, and the pale mortar behind them shows as white lines and blocks. It has to keep their area, as with leaves."""
+    return area == 'buildings' and 'brick' in (row or {}).get('tags', [])
+
+
 def signature(area, row, file):
     """Changes when the model, its catalog row, the tables or the importer change."""
     s = os.stat(file)
     table = area.table(row)
     tables = json.dumps(table.slots, sort_keys=True, default=str)
-    return hashlib.sha1(f'{VERSION}|{s.st_size}|{int(s.st_mtime)}|{json.dumps(row, sort_keys=True, default=str)}|{tables}{REVISION.get(area.name, "")}'.encode()).hexdigest()
+    return hashlib.sha1(f'{VERSION}|{s.st_size}|{int(s.st_mtime)}|{json.dumps(row, sort_keys=True, default=str)}|{tables}{REVISION.get(area.name, "")}{"loose" if loose(area.name, row) else ""}'.encode()).hexdigest()
 
 
 def build(only=None):

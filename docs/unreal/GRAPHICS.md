@@ -39,6 +39,10 @@ Run `import build_all; build_all.run(['materials', 'import_art', 'stage'])`. Fro
 | `first_2.jpg` car | 2 | 1 | 1 | 2 | 1 | 1 | 3 | placeholder car; jagged edges on everything that moves; heads through the roof |
 | `clyde_in_game_face.jpg` | 3 | 1 | 1 | | 3 | 2 | 1 | dead eyes; chalky skin, nothing glows in the ear; angular brim; wide lens from too near |
 | `clyde_in_game_full.jpg` | 3 | 1 | 1 | 2 | 2 | 2 | 2 | hem and pockets crumpled; arms hang like a doll's; feet stand on the ground instead of in it |
+| **Grapevine**, `grapevine_street_noon.jpg` | 2 | 2 | 1 | 2 | 2 | | 3 | a stop too dark, navy sky, road without one track |
+| `grapevine_street_sunset.jpg` | 3 | 3 | 2 | 2 | 2 | | 3 | white seams in the brick; road a brown plane |
+| `grapevine_bank_inside.jpg` | 3 | | 2 | 2 | 2 | | 2 | the same stains in rows; stand-ins in the room |
+| `ten_cars.jpg` | 1 | 1 | 2 | 3 | 3 | | 3 | camouflage on glass and hoods; 1.6 stops too dark under a lid of cloud |
 | **round seven**, `ten_faces.jpg` 12:00 | 3 | 3 | 2 | 1 | 3 | 2 | 3 | sunlit skin burnt out; blocky edge between sun and shade; hats with facets; eyes lost under brims |
 | **round seven**, `ten_lineup.jpg` | 3 | 3 | 1 | 2 | 2 | 3 | 3 | everybody stands differently now; Blanche is bald at ten steps; bare ground |
 | `ten_faces.jpg` before (10:25) | 3 | 2 | 1 | 1 | 2 | 1 | 1 | see "Faces": drawn planes, one skin colour, rope hair, dry staring eyes |
@@ -86,6 +90,34 @@ People at last: ears let light through, hair is hair, folds beside the mouth, ow
 | Gap behind the ear, collars that stand off, stepped hems, Blanche's shoulders | | cast, in this order: ear, shoulders, collars, hems |
 
 `M_BC_Foliage` crashed the editor: usage is now set as a property before anything is joined, and moving plants are built last. If the editor still dies on a master, the next `materials` run leaves that one out, says so, and builds the rest.
+
+## Round eleven: Grapevine and the cars
+Nothing here has been seen in the engine yet. Numbers come from our own calculation of the air (single light plus Hillaire's many bounces) and from the pictures.
+
+**Why noon was dark, two causes.**
+1. *The meter's limit was wrong by 0.73 stop, and bias took another 0.25.* The histogram looks at the bright half of the picture, so in the open it rests on `AutoExposureMaxBrightness`. That was `OutdoorEV + 0.4`; a grey card in the same sun gives `log2(Lux / pi)`, which is `OutdoorEV - 0.33`. A road that reflects a quarter of the light was printed as middle grey. Now the limit is the grey card and the bias 0 by day; low sun, dusk and night are as before.
+2. *The air was that of a high mountain.* Mie 0.0035 per km gives 8,500 lux of sky at noon, 7% of all light; `BCAlmanac` says 14,000. Now 0.045 on a clear day and up to 0.16, from `Haze`:
+
+| Mie per km, sun at 75 degrees | light of the sky, lux | its share | sky 30 degrees up, blue to red |
+|---|---|---|---|
+| 0.0035, before | 8,500 | 7% | 4.9 |
+| 0.04 | 13,600 | 12% | 3.6 |
+| 0.08 | 18,700 | 16% | 2.8 |
+
+Together shade should be about four times as bright as in the picture (two stops), sunlight twice. Film curve, sky light and sun strength fit the numbers and were left alone. Watch: sunsets (more haze reddens them), and frost or snow, which may burn out.
+The test yard had the same fault (limit 15.6 where 14.2 is right) and the engine's default clouds; both are gone.
+
+**`M_Clouds`.** The cause is not known: the message names no line. The script now throws no error away. It tries four forms, from a Substrate volume with rich light to the old pins with simple light, keeps the first that compiles and logs every error. Please send the lines `environment: M_Clouds ...`.
+
+**Road.** `slice.py` writes where each point lies on its road (metres from the middle, half the width) and gives it a crown of 6 cm. `M_BC_Layered` with the switch `Road` draws ruts at 1.42 m, stones between them and along the edge, soil on the pavement, bare ground beside it. Only in the slice; the roads of the whole map have ruts of their own (`BCRoadBuilder.cpp`).
+**White seams.** Likely Nanite: it drops small loose bricks first, and the mortar behind is pale. The 89 brick pieces now keep their area, like leaves. If the lines stay, look at one seam with `r.Nanite 0`: gone means Nanite, still there means the piece.
+**Plaster** stood in rows because it was tiled like brick; without joints it is now shifted at random.
+**River.** Our water swallowed more light than it scattered, so it had to be black. Silt does the opposite. The holes in the bed are not explained.
+**Glass and mud** (`shots/art/car_glass_film.png`: calculated, top before, then dirt 0.12, 0.4, 0.67). The masks hold every value equally often, so a threshold on them draws a map of islands. Now an even film, dirt along the edges, one wiper's fan on windscreens that are a part of their own. Dust on moving things is grainy, without patches. Mud is measured from the origin of the car, which lies on the ground (`HeightFromActor`), up to 55 cm. On a steep road the line tilts a little, because height is that of the world.
+**Townspeople.** Hats: 135 measured, brims turn 5 degrees per step in the middle of the range, so they are round; no fault. Hair: had one. Its pictures already hold single hairs, and the shader cut them into hairs again. `Painted` takes them as they are and closes them at a distance; only townspeople get it, the ten are untouched.
+**Usage flags.** People's masters (`Skin`, `Garment`, `Eye`, `HairCards`, `Cloth`, `SurfaceSkinned`) lacked some of Nanite, instances and crowds; they have all now. `M_Clouds` lacked volumetric cloud. The others were complete.
+
+To see it: build (one C++ file, `BCEnvironmentRig.cpp`), then the steps `materials`, `environment`, art (vehicles and brick pieces come again by themselves), `world_buildings`, `slice`.
 
 ## The kit in the engine
 Written 30 December, 13:50 UTC; a dry run over all of SourceArt made every model and material without an error, nothing has been seen in Unreal. Aim: the pictures `art/street_*.jpg`.

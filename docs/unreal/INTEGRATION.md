@@ -88,7 +88,7 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 
 ## Story missions, 09:50 UTC: nothing new in the format
 - [x] The story uses `onFail` in about twenty places and `failGoto` once (`st_27`, being seen in the vault turns the con into a robbery).
-- [ ] AI, Art: `st_04` needs two mules to walk beside or ride. Today it is a run on foot with a prompt at a place, which works without them. The vehicle `wagon` is a station wagon, so the mission no longer uses it.
+- [ ] AI, Art: `st_04` needs two mules to walk beside or ride. Today it is a run on foot with a prompt at a place, which works without them. The vehicle `wagon` is now the two-horse farm wagon, but there is no mule or horse to draw it.
 - [x] (They make room at a walk.) `st_30`: the miners in the lane should stay where they are when a car creeps up, and step aside slowly.
 
 ## Seventh batch, 09:38 UTC: Law and furniture finished
@@ -119,6 +119,7 @@ From `docs/unreal/performance.md`, by expected gain. The buildings, the crowd, t
 - [x] **BCInteraction `BCCarryActors.cpp`, `ABCSeatAnchor`**: the same for a player on a chair, further away than 80 m: they stand there instead of sitting. `AddDependentActor` in the same way, low priority.
 - [x] **BCLaw `BCLawSubsystem.cpp`, `ExportSave`**: `federal`, `sentence` and the numbers of `memory` fade all the time and are written with 17 digits, so the section is new for every guest every 10 s. `FMath::RoundToDouble(X * 100.0) / 100.0` for each.
 - [x] (Read through: what fades is rounded; trains move and are new each time.) **Every module with `WriteSave`**: no number that changes by itself with every second, and round what fades. Things that change hands with money or items belong in `HoldsThings` (`BCWorldSave.cpp`), so that they are read in the same moment as the pockets.
+- [ ] **BCEnvironment, after `Scripts/perf_passes.sh` has run** (`performance.md`, section 8): in the Ultra row `GatherQuality`, `SceneLightingQuality`, `SceneDetail` 1.5 to 1.0 (about 1 ms, slightly more unrest in dark rooms), `ReflectionBounces` 2 to 1 (without effect on a Mac below Cinematic, where hits are not lit), and `r.SkyLight.RealTimeReflectionCapture.TimeSlice.SkyCloudCubeFacePerFrame=2`.
 
 For authors who are still working:
 - [x] **BCWorldGen `BCFoliageManager.cpp`, `UpdateCollision`**: builds every missing tile of every player in one frame, several tiles at once when a car crosses a line. With six cars on the road that is six hitches in one. At most two new tiles a call and player, nearest first; call it every 0.1 s. Keep the first call after a teleport complete.
@@ -133,7 +134,7 @@ For authors who are still working:
 - [x] (More than 20 lots now share components like a town; models that are listed but not imported become boxes instead of nothing.) **Buildings**: `world_buildings.populate(None, ids)` with a list of lots is used by `slice.py`. Please keep it working for a map without World Partition.
 - [x] (A rule, not a task.) **Terrain**: `slice.py` lays decks where a road of `network.json` is more than half a metre above `height.bcz`. If the real map gets bridge meshes, tell `slice.py` their names.
 - [x] (The rig appears in every game world without one.) **Environment**: rig, sun and sky must appear on `/Game/Generated/Slice/` too; it is not a test map (`BCTestMap::Is` is false there, `IsSlice` true).
-- [ ] **Art**: a hay wagon that can be towed or driven; `wagon` is a station wagon.
+- [ ] **Art**: two horses or mules at the tongue of `wagon` (`hitch_l`, `hitch_r`); the wagon itself exists and can be driven.
 
 ## Friendly fire, 10:15 UTC
 - [x] (Done: switch on the crew page for the host, saved as `combat`. Shot by a friend: down, revivable by anybody, cannot be hit again. Missions count neither the hit nor the death; the law already ignored outlaws hurting each other; a mission fails only when nobody of it can stand.) Slice engineer, BCUI and BCOnline: friends can shoot each other now, on by default. Please give the host a switch in the game settings (`IBCCombatWorldInterface::SetFriendlyFire`), saved with the game, and make sure that being shot by a friend ends in being down and revivable, that no mission counts it as murder of a civilian, and that a friend's death never locks a mission.
@@ -352,3 +353,12 @@ int32 Step(const FPiece& Piece) const   // 0 whole, 1 hurt, 2 ruined
 - [ ] **Dirt of a place**: the catalog row has `dirt`; import it as `masks` and give it to `CarPaint` and `Surface` of vehicles, read with **UV1**. `amount = smoothstep(0, mud ? 0.42 : 0.85, dot(tex, place) * (0.3 + 0.95 * Dirt) - 0.1 + fine noise)`. `Dirt` stays the existing channel; `place` is one more number of custom data (slots 34 and 35 are free): 0 red mud, 1 white dust, 2 bayou, 3 winter, taken from the region and season in which the dirt was collected. Colours, linear, dark to light: red (.235 .072 .030) (.33 .125 .062); dust (.40 .335 .25) (.55 .475 .37); bayou (.040 .034 .024) (.115 .098 .070); winter (.12 .108 .092) (.31 .29 .26). Mud is thick: also bend the normal.
 - [ ] `bend_art` skips `_wheel_`; let it also skip `_burnt`, `_far` and `bullet_holes`.
 - [ ] `catalog_cars.json` writes `SourceArt/vehicles/x.glb` and `paint_mask`, but the importer looks for `vehicles/x.glb` and `mask`: rows of the ten cars are not found, so they lose their mean paint colour. The rows of `_lite` and `_far` are right.
+
+## Vehicles after round eleven
+- [ ] Build computer: run `bc/ai.py` again. `wagon` left the motor traffic, and the old population asset still has it.
+- [ ] Contributor 2: proposal for `BC.Sandbox.Cars` in `vehicles.md`. Please look at the seats of `bus` and `wagon`: they come from the sockets of the models.
+- [ ] Vehicle art: `plymouth` in `cars_specs.py` has its bench at .25, 15 cm nearer to the wheel than its sister the Ford sedan (.44). Move it to about .40, then set `Front` in `BCVehicleFit.inl` from -45.5 (between the two) to -50.5.
+- [x] `drive_high` is played for drivers whose hips are 112 cm or more above the ground (`BCHighSeat`: `mack_ac`, tractor, `wagon`); not compiled. Import the clip from `art-clips`, then run `characters` and `bc/ai.py`.
+- [ ] The driver of `wagon` (hip at 174 cm, no steering wheel) wants a clip with reins.
+- [x] BCAI: the bus in traffic had its box 170 cm too far forward. `FBCTrafficModel::Base` now holds the middle of each car; `bc/ai.py` fills it from the model.
+- [x] BCAI: traffic sees real vehicles in their true length, width and heading (`IBCAIVehicle::GetFootprint`) and goes round a standing one when the other lane is free: an empty car at once, a player at the wheel after 5 s, a computer after 12 s, one across the road after 25 s, never where a road is closed. To test: a car left at the kerb and in the lane, a bus, a truck across, a roadblock.

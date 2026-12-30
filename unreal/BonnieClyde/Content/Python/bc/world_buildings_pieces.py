@@ -184,7 +184,7 @@ ALIAS = {
     'street_lamp': ['lamp_street.*', 'streetlamp.*', 'lamp_post.*'], 'market_stall': ['stall_market.*', 'stall.*'], 'tent_wall': ['tent_army', 'tent.*'], 'tent_lean': ['lean_to', 'tent.*'], 'water_trough': ['trough.*'],
     'windmill': ['windpump', 'aermotor'], 'oil_derrick': ['derrick.*'], 'guard_tower': ['prison_tower', 'watchtower'], 'grave_marker': ['grave.*', 'tombstone.*', 'headstone.*'],
     'fence_rail': ['fence_split.*', 'fence_farm', 'fence_wood.*'], 'picket_fence': ['fence_picket.*'], 'iron_fence': ['fence_iron.*'], 'prison_fence': ['fence_barbed.*', 'fence_prison.*'], 'letter_box': ['mailbox.*'],
-    'phone_booth': ['telephone_booth.*', 'booth_phone.*', 'booth_telephone.*'], 'news_stand': ['newsstand.*'], 'horse_trough': ['trough.*', 'water_trough'],
+    'phone_booth': ['telephone_booth.*', 'booth_phone.*', 'booth_telephone.*'], 'news_stand': ['newsstand.*'], 'horse_trough': ['trough.*', 'water_trough', 'feed_trough'],
     'telegraph_pole': ['pole_telegraph.*', 'telephone_pole.*', 'utility_pole.*'], 'hydrant': ['fire_hydrant.*'], 'trash_can': ['ash_can', 'garbage_can', 'bin.*'], 'bench_wood': ['bench', 'bench_.*'],
     'jalopy_camp': ['ford_model_t', 'jalopy.*'], 'car_wreck': ['wreck.*', 'ford_model_t'], 'car_wreck_stack': ['wreck_stack', 'car_wreck', 'ford_model_t'], 'wagon_old': ['horse_wagon', 'wagon.*'],
     'dead_tree': ['tree_dead_oak', 'tree_dead_plains', 'tree_dead.*'], 'biplane': ['biplane.*'], 'headframe': ['mine_headframe', 'headframe.*'], 'radio_mast': ['mast_radio'], 'water_tower_small': ['water_tower.*'],
@@ -1637,6 +1637,17 @@ def outdoors(props, wires, cat, seed):
         plant = p['n'] in town_.WEEDS or p['n'] in town_.FLOWERS
         if plant and p['n'] not in cat.rows:
             # A box is no weed.
+            continue
+        if p['n'] in ('litter_leaves_sparse', 'straw_scatter'):
+            if p['n'] in cat.rows:
+                o.rows.append(dict(m='art:' + p['n'], x=p['x'], y=p['y'], z=p['z'], yaw=p['yaw'], pitch=0.0, roll=0.0, s=(1, 1, 1), c=None, layer='yard', g=None, shadow=False))
+            continue
+        if p['n'] == 'hitching_rail' and not cat.has('hitching_rail'):
+            # Two posts and a pole, worn smooth: `size` runs along the kerb.
+            t = math.radians(p['yaw'])
+            for u in (-1.05, 1.05):
+                o.box('rawwood', 0, 0, 0, 0.12, 0.12, 1.45, about=(p['x'] - math.sin(t) * u, p['y'] + math.cos(t) * u, p['z'] + 0.32), yaw=p['yaw'], layer='yard')
+            o.box('rawwood', 0, 0, 0, 0.09, 2.5, 0.09, about=(p['x'], p['y'], p['z'] + 0.95), yaw=p['yaw'], layer='yard')
             continue
         if p['n'] == 'billboard' and cat.replaced:
             # bc/brands.py builds the boards with what is on them.

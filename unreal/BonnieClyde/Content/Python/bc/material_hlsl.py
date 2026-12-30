@@ -359,6 +359,74 @@ return color;
     return f'Layered{count}'
 
 
+# ---------------------------------------------------------------- a dirt road, drawn from where one stands on it
+kind('Road', dict(
+    UV='float2', UVX='float2', UVY='float2', P='float3', DX='float3', DY='float3', B='float', C='float', Place='float', Relief='float', Masks1='Texture2D',
+), dict(OutC='float', OutRut='float', OutN='float3'), """
+// UV: metres from the middle, half the width in metres; 1000 where no road is near (bc/slice.py, beside).
+float u = UV.x, wide = UV.y;
+float on = saturate((60 - wide) / 30);
+OutC = C; OutRut = 0; OutN = 0;
+[branch] if (on <= 0) return float3(B, B, B);
+float2 q = P.xy, qx = DX.xy, qy = DY.xy;
+float3 slow = F.Read(Masks1, Masks1Sampler, q / 3100.0, qx / 3100.0, qy / 3100.0).rgb - 0.5;
+float3 patch = F.Read(Masks1, Masks1Sampler, q / 640.0 + 0.23, qx / 640.0, qy / 640.0).rgb;
+float3 fine = F.Read(Masks1, Masks1Sampler, q / 83.0, qx / 83.0, qy / 83.0).rgb;
+float away = abs(u) - wide;
+float b = B, c = C;
+if (Place < 0.5)
+{
+	// Wide streets are driven on both sides, narrow roads in one pair of ruts. A car of the time is 1.42 m from wheel to wheel.
+	float two = step(3.3, wide);
+	float lane = two * min(wide * 0.42, 2.7);
+	float way = two > 0.5 && u < 0 ? -1.0 : 1.0;
+	// Drivers weave in long, smooth bends; noise would make the ruts kink.
+	float weave = 0.26 * sin(q.x / 1130.0 + q.y / 870.0) + 0.12 * sin(q.x / 410.0 - q.y / 530.0 + 1.7);
+	float x = u * way - lane + weave + (fine.r - 0.5) * 0.04;
+	float deep = 0, tilt = 0;
+	[unroll] for (int i = 0; i < 4; ++i)
+	{
+		// Several cars, each a little beside the last; every track fades out and comes back.
+		float2 car = i == 0 ? float2(0, 1) : i == 1 ? float2(0.24, 0.7) : i == 2 ? float2(-0.33, 0.6) : float2(0.62, 0.4);
+		float at_ = x + car.x + 0.12 * i * sin(q.x / (700.0 + 160.0 * i) - q.y / (930.0 - 120.0 * i) + i * 2.1);
+		float width = i == 0 ? 0.17 : 0.09;
+		float d = (abs(at_) - 0.71) / width;
+		float there = car.y * smoothstep(0.15, 0.6, (i & 1) != 0 ? patch.g : 1 - patch.r * 0.8);
+		float g = exp(-d * d) * there;
+		deep += g;
+		tilt += g * -2 * d / width * (at_ < 0 ? -1.0 : 1.0) * way;
+	}
+	// A pixel wider than a rut sees none of it.
+	float seen = saturate(1.4 - max(length(DX), length(DY)) / 14.0);
+	float rut = saturate(deep) * on;
+	// Wheels throw the stones out: they lie between the tracks and in a ridge along the edge.
+	float ridge = exp(-pow((away + 0.55 + slow.g * 0.6) / 0.34, 2));
+	float swept = exp(-pow((abs(x) - 0.71) / 0.5, 2));
+	float loose = saturate((0.10 + 0.45 * smoothstep(0.45, 0.95, patch.b) + 0.85 * ridge) * (1 - 0.9 * rut) * (1 - 0.6 * swept));
+	b = lerp(b, 1.25 * loose, on);
+	c = lerp(c, 0.55 * rut * smoothstep(0.35, 0.8, patch.r) + 0.6 * smoothstep(-0.35, 0.1, away + slow.r * 0.5), on);
+	OutRut = rut;
+	// From metres across the road to the axes of the world.
+	float2 du = float2(UVX.x, UVY.x);
+	float det = DX.x * DY.y - DX.y * DY.x;
+	float2 across = abs(det) > 1e-9 ? float2(du.x * DY.y - du.y * DX.y, du.y * DX.x - du.x * DY.x) / det * 100 : float2(0, 0);
+	across /= max(1, length(across));
+	OutN = float3(across * tilt * Relief * seen * on, 0);
+}
+else if (Place < 1.5)
+{
+	// Soil trodden and blown onto the pavement, most of it along the road.
+	b = lerp(b, saturate(1.5 * smoothstep(0.75, 0.0, away + (patch.g - 0.5) * 0.8) + 0.5 * smoothstep(0.7, 1.0, patch.r)), on);
+}
+else
+{
+	// Beside the road nothing grows for a step or two, and further on in patches.
+	b = lerp(b, max(b, 1.4 * smoothstep(4.6, 1.4, away + slow.r * 2.2 + (patch.g - 0.5) * 0.9)), on);
+}
+OutC = c;
+return float3(b, b, b);
+""")
+
 # ---------------------------------------------------------------- cloth
 kind('Cloth', dict(
     Tex='float3', Tint='float3', RoughIn='float', AO='float', N='float3', UV='float2', UVX='float2', UVY='float2', Weave='Texture2D', WeaveN='Texture2D', Masks1='Texture2D',
@@ -567,7 +635,7 @@ return c;
 
 # ---------------------------------------------------------------- hair on strips: each strip is split into single hairs
 kind('Strand', dict(
-    Tex='float4', Tint='float3', UV='float2', UVX='float2', UVY='float2', Strips='float', Hairs='float', RootAt='float', RootFade='float', Density='float', Masks1='Texture2D',
+    Tex='float4', Tint='float3', UV='float2', UVX='float2', UVY='float2', Strips='float', Hairs='float', RootAt='float', RootFade='float', Density='float', Painted='float', Masks1='Texture2D',
 ), dict(OutAlpha='float', OutRough='float', OutScatter='float'), """
 float along = RootAt > 0.5 ? 1 - UV.y : UV.y;
 float u = UV.x * Strips;
@@ -579,8 +647,7 @@ x = lerp(x, 0.5 + (x - 0.5) * 1.35, along) + 0.03 * sin(along * 7 + lock.x * 6.2
 float k = floor(x * Hairs);
 float2 h = F.Hash2(float2(k + strip * 17.0, 5.1 + strip));
 float d = abs(frac(x * Hairs) - 0.5 + (h.y - 0.5) * 0.35);
-// Hair stays dense for most of its length and only the last part opens into single ends; else the sky shows through the outline of the head.
-float half_ = (Hairs > 1.5 ? lerp(0.48, 0.17, along * along * along) : lerp(0.40, 0.15, along * along)) * (0.7 + 0.6 * h.x);
+float half_ = lerp(0.40, 0.15, along * along) * (0.7 + 0.6 * h.x);
 // Footprint of a pixel in hairs. Finer than a pixel: their mean cover instead of a pattern.
 float foot = (abs(UVX.x) + abs(UVY.x)) * Strips * Hairs;
 float soft = clamp(foot, 0.06, 1.0);
@@ -588,12 +655,15 @@ float line_ = lerp(smoothstep(half_ + soft * 0.5, half_ - soft * 0.5, d), half_ 
 float cover = Hairs > 1.5 ? line_ : 1;
 // Every hair starts and ends somewhere else, so there is no edge where hair begins.
 float start = RootFade > 0 ? smoothstep(0, max(RootFade, 0.001), along + (h.x - 0.6) * RootFade) : 1;
-float stop = Hairs > 1.5 ? smoothstep(0, 0.12, 0.88 + 0.20 * h.y - along) : 1;
+float stop = Hairs > 1.5 ? smoothstep(0, 0.12, 0.80 + 0.24 * h.y - along) : 1;
 // Far away a strip is only a pixel wide and the gaps would thin the hair to nothing: there it closes again.
 OutAlpha = saturate(Tex.a * lerp(cover * start * stop, 1.0, 0.8 * saturate(foot * 0.8 - 0.8)) * Density * (1 + 0.6 * saturate(foot * 0.5 - 0.5)));
+// Hair whose picture already shows single hairs (1024 points across) is taken as it is. Smaller pictures average hair and gap to a third, below the threshold: there it closes.
+float texels = 1024 * max(length(float2(UVX.x, UVY.x)), 0.25 * length(float2(UVX.y, UVY.y)));
+if (Painted > 0.5) OutAlpha = saturate(Tex.a * Density * lerp(1.0, 2.4, smoothstep(1.0, 5.0, texels)));
 OutRough = 0.85 + 0.3 * h.y;
 OutScatter = 0.8 + 0.4 * h.x;
-return Tex.rgb * Tint * (0.66 + 0.62 * h.x) * lerp(0.62, 1.08, saturate(along * 1.8));
+return Tex.rgb * Tint * (Painted > 0.5 ? 1.0 : (0.66 + 0.62 * h.x) * lerp(0.62, 1.08, saturate(along * 1.8)));
 """)
 
 # ---------------------------------------------------------------- eyes: the iris lies behind a clear dome

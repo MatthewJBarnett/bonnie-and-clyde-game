@@ -17,16 +17,19 @@ SIZES = {'street_lamp': (0.5, 0.5, 5.0), 'telegraph_pole': (0.4, 0.4, 9.0), 'hyd
 STYLE = dict(dallas=(26, 0), west_dallas=(0, 34), joplin=(28, 38), gibsland=(46, 36), boise_city=(44, 38), kilgore=(40, 34), grapevine=(50, 36), stringtown=(0, 36))
 POLE_HEIGHT = 8.1
 
-# What stands against the front of a house, by its use: first by the door, then outwards. The showcase town first; add towns here once its pictures have been judged.
-DRESSED = {'grapevine'}
+# What stands against the front of a house, by its use: first by the door, then outwards. Every town gets it. Weeds: how thick against dirt streets = 1.
+DRESSED = dict(grapevine=1.0, gibsland=1.0, kilgore=0.7, stringtown=1.0, boise_city=0.45, west_dallas=0.9, joplin=0.3, dallas=0.12)
+# Towns where people still come by horse: rails and troughs at the kerb in front of shops.
+HORSES = {'grapevine', 'gibsland', 'kilgore', 'boise_city'}
 FRONT = {
-    'general': ['bench_wood', 'barrel', 'barrel', 'milk_can', 'milk_can', 'sacks_pile', 'crate', 'chair_ladder'], 'grocery': ['crate', 'crate', 'barrel', 'milk_can', 'milk_can', 'bench_wood'], 'feed': ['sacks_pile', 'sacks_pile', 'barrel', 'crate', 'chair_ladder', 'milk_can'],
-    'hardware': ['barrel', 'oil_drum', 'crate', 'bucket', 'bucket', 'washbasin', 'crate'], 'parts': ['tire_stack', 'tire_stack', 'oil_drum', 'crate', 'bucket', 'chair_ladder'], 'cafe': ['chair_ladder', 'milk_can', 'milk_can', 'crate'],
+    'general': ['bench_wood', 'barrel', 'barrel', 'milk_can', 'milk_can', 'sacks_pile', 'crate', 'chair_ladder'], 'grocery': ['crate', 'crate', 'barrel', 'milk_can', 'milk_can', 'bench_wood'], 'feed': ['sacks_pile', 'sacks_pile', 'hay_bale', 'hay_bale', 'barrel', 'chair_ladder', 'milk_can'],
+    'hardware': ['barrel', 'oil_drum', 'crate', 'bucket', 'bucket', 'washbasin', 'crate'], 'parts': ['tire_stack', 'tire_stack', 'oil_drum', 'crate', 'bucket', 'chair_ladder'], 'cafe': ['sandwich_board', 'chair_ladder', 'milk_can', 'crate'],
     'drugs': ['bench_wood', 'crate'], 'barber': ['chair_ladder', 'chair_kitchen', 'spittoon'], 'office': ['bench_wood'], 'bank': ['bench_wood'], 'dry': ['crate', 'crate', 'trunk'], 'laundry': ['bucket', 'bucket', 'barrel', 'crate'], 'shoes': ['crate_broken'],
-    'home': ['rocking_chair', 'bucket', 'milk_can'],
+    'home': ['rocking_chair', 'bucket', 'milk_can'], 'bar': ['barrel', 'crate', 'bench_wood', 'spittoon'], 'pool': ['bench_wood', 'crate'], 'lobby': ['bench_wood', 'chair_ladder', 'trunk'], 'pawn': ['trunk', 'chair_ladder', 'crate'], 'radio': ['crate'], 'butcher': ['barrel', 'crate'], 'bakery': ['crate', 'milk_can', 'milk_can'],
+    'warehouse': ['crate', 'crate', 'oil_drum', 'sacks_pile'], 'tailor': ['bench_wood'],
 }
 # Across the front, away from it, height; metres.
-SMALL = {'barrel': (0.62, 0.62, 0.9), 'milk_can': (0.35, 0.35, 0.65), 'sacks_pile': (1.2, 0.8, 0.7), 'crate': (0.9, 0.7, 0.65), 'crate_broken': (0.9, 0.7, 0.4), 'chair_ladder': (0.5, 0.5, 1.0), 'chair_kitchen': (0.5, 0.5, 1.0), 'oil_drum': (0.6, 0.6, 0.9), 'bucket': (0.32, 0.32, 0.35),
+SMALL = {'hay_bale': (1.15, 0.65, 0.55), 'sandwich_board': (0.63, 0.45, 1.05), 'hitching_rail': (2.4, 0.15, 1.05), 'fuel_pump_visible': (0.6, 0.6, 2.9), 'farm_wagon': (1.8, 5.9, 1.7), 'litter_leaves_sparse': (1.8, 1.7, 0.1), 'straw_scatter': (1.8, 1.9, 0.09), 'barrel': (0.62, 0.62, 0.9), 'milk_can': (0.35, 0.35, 0.65), 'sacks_pile': (1.2, 0.8, 0.7), 'crate': (0.9, 0.7, 0.65), 'crate_broken': (0.9, 0.7, 0.4), 'chair_ladder': (0.5, 0.5, 1.0), 'chair_kitchen': (0.5, 0.5, 1.0), 'oil_drum': (0.6, 0.6, 0.9), 'bucket': (0.32, 0.32, 0.35),
          'washbasin': (0.7, 0.5, 0.9), 'tire_stack': (0.75, 0.75, 0.9), 'spittoon': (0.3, 0.3, 0.25), 'trunk': (0.95, 0.55, 0.6), 'rocking_chair': (0.7, 0.9, 1.1), 'bench_wood': (1.7, 0.55, 0.9), 'barrel_broken': (0.7, 0.7, 0.6), 'log_firewood': (0.5, 0.3, 0.25)}
 BACK = ['barrel_broken', 'crate_broken', 'oil_drum', 'crate', 'milk_can', 'log_firewood', 'log_firewood', 'log_firewood', 'tire_stack', 'bucket']
 # No wall in such a town meets the ground in a clean line. Plants have no body.
@@ -39,12 +42,33 @@ def use_of(b):
     return {'mercantile': 'general', 'shop': 'general'}.get(use, use)
 
 
+def at_curb(e, x, y, inwards):
+    """The place on the walk of street e nearest to a house front, `inwards` metres from the kerb: x, y, z, yaw towards the street."""
+    best = None
+    for a, b in zip(e['pts'], e['pts'][1:]):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        t = ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy or 1.0)
+        t = min(1.0, max(0.0, t))
+        px, py = a[0] + dx * t, a[1] + dy * t
+        away = math.hypot(x - px, y - py)
+        if best is None or away < best[0]:
+            best = (away, px, py, a[2] + (b[2] - a[2]) * t)
+    away, px, py, z = best
+    if not e['half'] + e['walk'] - 0.3 < away < e['half'] + e['walk'] + 2.0:
+        return None
+    nx, ny = (x - px) / away, (y - py) / away
+    off = e['half'] + inwards
+    return px + nx * off, py + ny * off, z + 0.16, math.degrees(math.atan2(-ny, -nx))
+
+
 def lived_in(data, clear_doors):
     """Goods, chairs and buckets along the fronts, junk at the back, weeds along the walls."""
     out = []
+    curbs = {e['id']: e for e in edges()}
     for b in data['buildings']:
         if b.lot['town'] not in DRESSED or b.plan is None:
             continue
+        thick = DRESSED[b.lot['town']]
         rnd = lots_.seeded('lived', b.id)
         hd, hw = b.plan.d / 2, b.plan.w / 2
         porch = b.spec.get('porch') or 0
@@ -60,6 +84,25 @@ def lived_in(data, clear_doors):
         # On the porch if there is one, else on the pavement, close to the wall: people need the rest of it.
         floor_ = b.z + b.plinth if porch else b.z + 0.02
         taken = []
+        # At the kerb: a rail to tie horses to, a trough beside every other one, the pump of the garage. Nothing of it stands on the carriageway, and
+        # where something is at the kerb nothing stands at the wall, so that one can always walk past.
+        use = use_of(b)
+        curb = curbs.get(b.lot.get('edge'))
+        if main and curb and use != 'home' and not porch and curb['walk'] > 1.2:
+            row = ['fuel_pump_visible'] if use == 'parts' else []
+            if b.lot['town'] in HORSES and use in ('general', 'grocery', 'feed', 'hardware', 'dry', 'drugs', 'cafe', 'bank', 'bar', 'barber') and rnd.random() < 0.75:
+                row += ['hitching_rail'] + (['horse_trough'] if rnd.random() < 0.45 else [])
+            for name in row:
+                w, d, _ = SMALL.get(name) or SIZES[name]
+                for _ in range(10):
+                    u = rnd.uniform(-hw + w / 2 + 0.1, hw - w / 2 - 0.1)
+                    if not free('f', u, w / 2) or any(abs(u - v) < (w + o) / 2 + 0.5 for v, o in taken):
+                        continue
+                    spot = at_curb(curb, *b.world(hd, u), d / 2 + 0.12)
+                    if spot and clear_doors(spot[0], spot[1], 0.4 + w / 2):
+                        taken.append((u, w + 0.5))
+                        out.append(dict(n=name, x=spot[0], y=spot[1], z=spot[2], yaw=spot[3] % 360, town=b.lot['town']))
+                    break
         for name in FRONT.get(use_of(b), ()) if main and not b.spec.get('boarded') else (['crate_broken'] if main else ()):
             w, d, _ = SMALL[name]
             for _ in range(12):
@@ -71,6 +114,8 @@ def lived_in(data, clear_doors):
                     break
         if main:
             used = []
+            if use in ('feed', 'hardware') and b.lot['d'] / 2 - hd > 5 and b.lot['town'] in HORSES and rnd.random() < 0.6:
+                put('farm_wagon', -hd - 3.2, rnd.uniform(-1, 1), b.z, 90 + rnd.uniform(-20, 20))
             for name in rnd.sample(BACK, rnd.randint(2, 5)):
                 w, d, _ = SMALL[name]
                 u = rnd.uniform(-hw + 0.5, hw - 0.5)
@@ -82,7 +127,7 @@ def lived_in(data, clear_doors):
         for side, long, across, chance in (('b', b.plan.w, hd, 0.75), ('l', b.plan.d, hw, 0.62), ('r', b.plan.d, hw, 0.62), ('f', b.plan.w, hd + porch, 0.4 if home else 0.1)):
             u = -long / 2 + rnd.uniform(0.2, 0.8)
             while u < long / 2:
-                if rnd.random() < chance and free(side, u, 0.6):
+                if rnd.random() < chance * thick and free(side, u, 0.6):
                     name = rnd.choice(FLOWERS) if home and side in 'flr' and rnd.random() < 0.3 else rnd.choice(WEEDS)
                     off = across + rnd.uniform(0.12, 0.4)
                     x, y = {'f': (off, u), 'b': (-off, u), 'l': (u, -off), 'r': (u, off)}[side]
@@ -193,6 +238,15 @@ def dress(data):
     def by_door(x, y, size):
         di, dj = int(x // 10), int(y // 10)
         return not any(math.hypot(x - p[0], y - p[1]) < 0.75 + size for i in (-1, 0, 1) for j in (-1, 0, 1) for p in doors.get((di + i, dj + j), ()))
+    # Leaves and straw that the wind has left in the gutters. Flat, without a body.
+    for e in streets:
+        rnd = lots_.seeded('gutter', e['id'])
+        if e['kind'] == 'alley' or not e['walk']:
+            continue
+        for x, y, z, dx, dy in walk(e['pts'], 7.0, 3.0):
+            if rnd.random() < 0.45:
+                side, off = rnd.choice([-1, 1]), e['half'] - rnd.uniform(0.1, 0.7)
+                props.append(dict(n='straw_scatter' if e['town'] in HORSES and rnd.random() < 0.6 else 'litter_leaves_sparse', x=x - dy * side * off, y=y + dx * side * off, z=z - 0.07, yaw=rnd.uniform(0, 360), town=e['town']))
     # Street furniture that is there already goes first.
     there = [(q['x'], q['y']) for q in props if q['town'] in DRESSED]
     props += [p for p in lived_in(data, by_door) if not any(math.hypot(p['x'] - x, p['y'] - y) < 0.75 for x, y in there)]

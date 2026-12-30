@@ -89,4 +89,4 @@ Every part of `slice.py` survives failure, with a warning that begins with `slic
 
 - People who get no nearer to where a mission sends them for 8 seconds are put there if nobody looks, and otherwise stay. The task never waits for them. The log names them.
 - At a counter, the clerk can be spoken to and threatened through the bars (`IsAcrossCounter`, 1.3 m and 2.7 m).
-- The hay wagon is the model `wagon`, a station wagon, until the real one exists.
+- The hay wagon is the model `wagon`, the two-horse farm wagon. The horses are still missing.

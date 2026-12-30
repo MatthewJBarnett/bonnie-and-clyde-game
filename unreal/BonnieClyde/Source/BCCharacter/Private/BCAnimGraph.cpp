@@ -451,7 +451,7 @@ void FBCLocomotionNode::Choose()
 	case EBCPoseMode::Seat:
 		switch (Frame->SeatPose)
 		{
-		case EBCSeatPose::Drive: Want(TEXT("drive"), 1.f); break;
+		case EBCSeatPose::Drive: Want(Frame->bHighSeat && Has(TEXT("drive_high")) ? TEXT("drive_high") : TEXT("drive"), 1.f); break;
 		case EBCSeatPose::LeanOut: Want(TEXT("lean_out"), 1.f); break;
 		case EBCSeatPose::Motorcycle: Want(TEXT("ride_motorcycle"), 1.f); break;
 		case EBCSeatPose::Horse: Want(TEXT("ride_horse"), 1.f); break;

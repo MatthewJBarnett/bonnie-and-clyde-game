@@ -16,6 +16,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Interfaces/BCVehiclesInterface.h"
 
 ABCTrafficVisual::ABCTrafficVisual()
 {
@@ -85,8 +86,9 @@ void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& A
 	UStaticMesh* WheelMesh = BodyMesh ? Shape.Wheel.LoadSynchronous() : nullptr;
 	bStandIn = BodyMesh == nullptr && Whole == nullptr;
 	Body->SetStaticMesh(bStandIn ? UBCAISettings::Get().StandInCar.LoadSynchronous() : BodyMesh);
-	// The model stands on its origin; the box has its origin in the middle.
-	Body->SetRelativeLocation(bStandIn ? FVector::ZeroVector : FVector(0.0, 0.0, -Half.Z));
+	// From the middle of the box to the origin of the model.
+	const FVector Origin = -Shape.Base - FVector(0.0, 0.0, Half.Z);
+	Body->SetRelativeLocation(bStandIn ? FVector::ZeroVector : Origin);
 	Body->SetRelativeScale3D(bStandIn ? Half * 0.02 : FVector::OneVector);
 	if (Whole)
 	{
@@ -110,10 +112,10 @@ void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& A
 		Wheels[Index]->SetStaticMesh(bHas ? WheelMesh : nullptr);
 		if (bHas)
 		{
-			Wheels[Index]->SetRelativeLocation(Shape.Wheels[Index] - FVector(0.0, 0.0, Half.Z));
+			Wheels[Index]->SetRelativeLocation(Shape.Wheels[Index] + Origin);
 		}
 	}
-	Lamps->SetRelativeLocation(FVector(Half.X - 15.0, 0.0, bStandIn ? 0.0 : 85.0));
+	Lamps->SetRelativeLocation(FVector(Half.X - 15.0 + (bStandIn ? 0.0 : Shape.Base.X), 0.0, bStandIn ? 0.0 : 85.0));
 	Lamps->SetRelativeRotation(FRotator(-5.0, 0.0, 0.0));
 
 	// Somebody at the wheel: the same person the car would have as a real one.
@@ -123,7 +125,10 @@ void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& A
 	Driver->SetVisibility(bDriver, true);
 	if (bDriver)
 	{
-		const TSoftObjectPtr<UAnimSequence>* Clip = Look->Clips.Find(TEXT("drive"));
+		// DriverSeat is the top of the cushion, about 6 cm above the hips.
+		const bool bHigh = Shape.DriverSeat.Z - 6.0 >= BCHighSeat;
+		const TSoftObjectPtr<UAnimSequence>* Clip = bHigh ? Look->Clips.Find(TEXT("drive_high")) : nullptr;
+		Clip = Clip ? Clip : Look->Clips.Find(TEXT("drive"));
 		Clip = Clip ? Clip : Look->Clips.Find(TEXT("sit"));
 		if (UAnimSequence* Sequence = Clip ? Clip->LoadSynchronous() : nullptr)
 		{

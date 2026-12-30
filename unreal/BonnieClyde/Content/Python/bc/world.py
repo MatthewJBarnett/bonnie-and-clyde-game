@@ -65,8 +65,9 @@ SURFACE = dict(
     Concrete=dict(use='concrete_board concrete_sidewalk', phys='Stone', Grime=.6, Streaks=.7), CastIron=dict(use='cast_iron_black', phys='Metal'), LampGlobe=dict(use='enamel_white', phys='Glass'), DarkPipe=dict(use='corrugated_rust rust_plate', tint=(.4, .36, .32), phys='Metal'), DrainBrick=dict(use='brick_sooty brick_red', phys='Brick', Grime=.9, Streaks=.8),
     RustySteel=dict(use='rust_plate corrugated_rust', phys='Metal'),
 )
-# Light lost in a metre of water, and light scattered back: silt from the red beds, clay, clean gravel streams, tannin.
-WATER = dict(red=dict(absorb=(1.6, 4.2, 7.5), scatter=(.52, .2, .1)), brown=dict(absorb=(2.4, 3.2, 5.6), scatter=(.2, .15, .075)), green=dict(absorb=(1.1, .42, .5), scatter=(.018, .05, .036)), bayou=dict(absorb=(2.6, 4.4, 8.), scatter=(.016, .013, .006)))
+# Light swallowed in a metre of water, and light scattered back, by colour. What one sees of deep water is about scatter / (scatter + absorb): the first
+# numbers were a tenth of what silt does, and the rivers came out black. Now red-brown from the red beds, clay, clean gravel streams, tannin.
+WATER = dict(red=dict(absorb=(.9, 2.2, 4.4), scatter=(8., 5.2, 3.)), brown=dict(absorb=(.8, 1.2, 2.3), scatter=(4.2, 3.2, 1.9)), green=dict(absorb=(.9, .32, .42), scatter=(.22, .34, .26)), bayou=dict(absorb=(1.6, 2.4, 4.6), scatter=(.7, .5, .2)))
 
 
 def log(text):
@@ -219,6 +220,13 @@ def water_materials():
             out[color] = mat.instance(f'{FOLDER}/Materials/MI_Water_{color}', parent, vectors=vectors)
         except Exception as e:
             warn(f'{color} water keeps the look of the plugin: {e}')
+    # For the first judgement by eye: the plugin's own numbers beside ours tell whether they are meant per centimetre, as assumed here.
+    for name in filter(None, (absorb, scatter)):
+        try:
+            v = MEL.get_material_instance_vector_parameter_value(parent, name) if isinstance(parent, unreal.MaterialInstanceConstant) else MEL.get_material_default_vector_parameter_value(parent, name)
+            report(f'water, the plugin\'s own {name}: {v.r:.5f} {v.g:.5f} {v.b:.5f}')
+        except Exception as e:
+            log(f'{name}: {e}')
     if not absorb or not scatter:
         warn('water colours were not set: the plugin material has only ' + ', '.join(names))
     return out
@@ -427,7 +435,7 @@ def ground_is_right():
 
 def water_sheets():
     from bc import stage
-    for color, look in dict(red=(.16, .07, .04, .12), brown=(.09, .07, .04, .12), green=(.04, .07, .05, .1), bayou=(.03, .03, .02, .08)).items():
+    for color, look in dict(red=(.2, .1, .055, .12), brown=(.13, .1, .06, .12), green=(.05, .08, .06, .1), bayou=(.045, .04, .025, .08)).items():
         stage.plain(f'{FOLDER}/Materials/MI_World_Water_{color}', look)
     return unreal.BCWorldBuilder.build_water_sheets()
 

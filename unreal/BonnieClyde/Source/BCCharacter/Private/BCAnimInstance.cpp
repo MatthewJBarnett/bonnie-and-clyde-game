@@ -143,6 +143,8 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	}
 	F.Mode = Mode;
 	F.SeatPose = Seat.Pose;
+	const IBCVehicleInterface* DrivenCar = Seat.Pose == EBCSeatPose::Drive ? Cast<IBCVehicleInterface>(Seat.Vehicle.Get()) : nullptr;
+	F.bHighSeat = DrivenCar && DrivenCar->HasHighSeat();
 	F.Stance = Person->GetHoldStance();
 	F.Traverse = Person->GetTraverseKind();
 	F.TraverseAlpha = Person->GetTraverseAlpha();

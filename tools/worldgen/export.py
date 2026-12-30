@@ -27,10 +27,22 @@ def bridge_type(e, b):
     if b['hw'] > 20: return 'truss_through' if e['kind'] != 'dirt' else 'timber'
     return dict(highway='truss_pony' if b['hw'] > 9 else 'concrete', road='truss_pony' if b['hw'] > 9 else 'timber', street='concrete', dirt='timber')[e['kind']]
 
-def write(H, net, rail, rv, L, bridges, cross, levees, paths, tunnels, cov, horizon, log):
-    os.makedirs(geo.OUT, exist_ok=True); eid = {}; used = {}
+def names(net):
+    eid = {}; used = {}
     for e in net.edges:
         k = (e.get('town', '') + '_' if e.get('town') else '') + e['name'].lower().replace("'", '').replace(',', '').replace('.', '').replace(' ', '_').replace('&', 'and').replace('__', '_').replace('-', '_'); used[k] = used.get(k, 0) + 1; e['id'] = '%s_%02d' % (k, used[k]); eid[id(e)] = e['id']
+    return eid
+
+def lot_rows(L):
+    lots = []
+    for l in L.lots:
+        f = l['front']; d = dict(id=l['id'], town=l['town'], district=l['district'], zone=l['zone'], kind=l['kind'], pos=P((l['x'], l['z'], l['y'])), yaw=yaw(l['a']), w=int(l['w'] * 100), d=int(l['d'] * 100), front=P((f[0], f[1], l['y'])), street=l['edge']['name'], edge=l['edge']['id'], walk=int(l['edge']['walk'] * 100), corner=bool(l['corner']), partyL=bool(l['partyL']), partyR=bool(l['partyR']), floors=l['floors'], drop=int(l['drop'] * 100))
+        if l.get('location'): d = dict(id=d.pop('id'), location=l['location'], **d)
+        lots.append(d)
+    return lots
+
+def write(H, net, rail, rv, L, bridges, cross, levees, paths, tunnels, cov, horizon, log):
+    os.makedirs(geo.OUT, exist_ok=True); eid = names(net)
     nodes = [dict(id=i, pos=P((n['x'], n['z'], n['y'])), **({'town': n['town']} if n.get('town') else {}), **({'place': n['place']} if n.get('place') else {})) for i, n in enumerate(net.nodes)]
     edges = [dict(id=e['id'], name=e['name'], kind=e['kind'], surface=e['surface'], a=e['a'], b=e['b'], half=int(e['half'] * 100), walk=int(e['walk'] * 100), speed=e['speed'], **({'town': e['town'], 'main': bool(e['main'])} if e.get('town') else {}), pts=[P(p) for p in e['pts']]) for e in net.edges]
     rl = []
@@ -40,11 +52,7 @@ def write(H, net, rail, rv, L, bridges, cross, levees, paths, tunnels, cov, hori
         rl.append(dict(id=k, name=r['name'], gauge=143.5, stations=st, pts=[P((p[0], p[1], z)) for p, z in zip(r['pts'], r['z'])]))
     riv = [dict(id=r['id'], name=r['name'], color=r['color'], dry=bool(r.get('dry')), pts=[P(p) for p in r['line'][::2]], half=[int(p[3] * 100) for p in r['line'][::2]], depth=[int(r['depth'] * 100)] * len(r['line'][::2]), speed=[int(r['speed'] * 100)] * len(r['line'][::2])) for r in rv]
     dump('network', dict(nodes=nodes, edges=edges, rail=rl, rivers=riv, paths=[dict(id=p['id'], kind=p['kind'], half=int(p['half'] * 100), pts=[P(q) for q in p['pts']]) for p in paths], fences=[dict(id=f['id'], kind=f['kind'], pts=[P(q) for q in f['pts']]) for f in cov['fences']]))
-    lots = []
-    for l in L.lots:
-        f = l['front']; d = dict(id=l['id'], town=l['town'], district=l['district'], zone=l['zone'], kind=l['kind'], pos=P((l['x'], l['z'], l['y'])), yaw=yaw(l['a']), w=int(l['w'] * 100), d=int(l['d'] * 100), front=P((f[0], f[1], l['y'])), street=l['edge']['name'], edge=l['edge']['id'], walk=int(l['edge']['walk'] * 100), corner=bool(l['corner']), partyL=bool(l['partyL']), partyR=bool(l['partyR']), floors=l['floors'], drop=int(l['drop'] * 100))
-        if l.get('location'): d = dict(id=d.pop('id'), location=l['location'], **d)
-        lots.append(d)
+    lots = lot_rows(L)
     dump('lots', dict(lots=lots)); br = []; cu = []
     deg = {}; done = set()
     for e in net.edges: deg[e['a']] = deg.get(e['a'], 0) + 1; deg[e['b']] = deg.get(e['b'], 0) + 1

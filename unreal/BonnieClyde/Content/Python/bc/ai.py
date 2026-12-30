@@ -45,7 +45,7 @@ BORROW = {
 CLIPS = {
     'idle': ['idle', 'idle_stand'], 'walk': ['walk'], 'run': ['run', 'sprint'], 'crouch': ['crouch_idle', 'crouch'], 'crouch_walk': ['crouch_walk'],
     'aim_pistol': ['aim_pistol', 'aim'], 'aim_rifle': ['aim_rifle', 'aim_pistol'], 'reload': ['reload', 'reload_revolver'], 'cower': ['cower', 'crouch_idle'],
-    'hands_up': ['hands_up'], 'sit': ['sit'], 'sit_car': ['sit_car', 'sit'], 'drive': ['drive', 'sit'], 'talk': ['talk'], 'look': ['look', 'look_around', 'idle'], 'write': ['write', 'idle'],
+    'hands_up': ['hands_up'], 'sit': ['sit'], 'sit_car': ['sit_car', 'sit'], 'drive': ['drive', 'sit'], 'drive_high': ['drive_high', 'drive', 'sit'], 'talk': ['talk'], 'look': ['look', 'look_around', 'idle'], 'write': ['write', 'idle'],
     'carry': ['carry'], 'phone': ['phone', 'talk'], 'wave': ['wave'], 'down': ['down', 'crawl'], 'death': ['death', 'death_back', 'die_back', 'die_front', 'down'],
     'punch': ['melee', 'melee_1', 'punch'], 'hit': ['hit', 'stagger'], 'throw': ['throw'],
 }
@@ -81,11 +81,13 @@ VEHICLES = {
 # Half length, width and height, when the model has not been imported yet.
 SIZES = {
     'ford_model_t': (165, 85, 95), 'ford_model_a': (191, 88, 92), 'chevrolet_confederate': (197, 88, 87), 'plymouth': (208, 89, 83), 'ford_v8_sedan': (204, 90, 86),
-    'packard': (265, 99, 94), 'buick_roadster': (217, 93, 75), 'truck_flatbed': (260, 94, 99), 'truck_mail': (258, 94, 99), 'truck_oil': (260, 94, 99),
-    'bus': (375, 111, 125),
+    'packard': (265, 99, 94), 'buick_roadster': (217, 93, 75), 'truck_flatbed': (260, 94, 99), 'truck_mail': (257, 96, 114), 'truck_oil': (260, 94, 99),
+    'bus': (406, 114, 151),
     'ford_tt_truck': (234, 89, 97), 'dodge_touring': (205, 82, 92), 'chevrolet_superior': (192, 82, 91), 'essex_coach': (195, 82, 93),
     'mack_ac': (282, 104, 122), 'studebaker_commander': (215, 82, 92), 'cadillac_341': (246, 86, 92), 'packard_roadster': (234, 86, 77),
 }
+# Middle of the underside from the origin, for the same case. With art it comes from the model.
+BASES = {'bus': (-170, 0, -4), 'truck_mail': (-20, 0, 0)}
 WHEELS = ('wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr')
 
 
@@ -363,7 +365,7 @@ def build_vehicles():
     for model, (pace, top, city, town, country, paints) in VEHICLES.items():
         entry = unreal.BCTrafficModel()
         half = SIZES[model]
-        set_props(entry, id=model, pace=pace, top_speed=float(top), share=unreal.Vector(city, town, country), half_size=unreal.Vector(*half),
+        set_props(entry, id=model, pace=pace, top_speed=float(top), share=unreal.Vector(city, town, country), half_size=unreal.Vector(*half), base=unreal.Vector(*BASES.get(model, (0, 0, 0))),
                   paints=[unreal.Color(r=paint >> 16 & 255, g=paint >> 8 & 255, b=paint & 255, a=255) for paint in paints])
         asset = load('%s/DA_%s' % (CARS, model))
         parts = list(prop(asset, 'parts') or []) if asset else []
@@ -374,7 +376,8 @@ def build_vehicles():
         where = placed(parts)
         bounds = prop(asset, 'bounds')
         if bounds and bounds.max.x > bounds.min.x:
-            set_props(entry, half_size=(bounds.max - bounds.min) * 0.5)
+            set_props(entry, half_size=(bounds.max - bounds.min) * 0.5,
+                      base=unreal.Vector((bounds.max.x + bounds.min.x) * 0.5, 0, bounds.min.z))
         wheels = [where[name].translation for name in WHEELS if name in where]
         wheel = next((prop(part, 'mesh') for part in parts if str(prop(part, 'name')) == WHEELS[0]), None)
         body = merged_body(model, asset, parts, where)

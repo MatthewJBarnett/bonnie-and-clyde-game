@@ -53,7 +53,6 @@ def write(i, size=1024, d=None):
             o = []
             for mat, m in pr:
                 s_ = fit[k, mat['name']]
-                if k.endswith('hat'): s_ = max(s_, min(1., (1400, 700, 0)[lv] / max(len(m[2]), 1))) # a cap of a few hundred triangles has no outline to give away
                 if s_ <= 0 or (lv == 2 and mat['name'].startswith('eye_wet')): continue
                 m = lod.thin(m, s_, min(1.9, (1 / s_) ** .55)) if k == 'hair' or mat['name'].startswith(('lash', 'brow')) else lod.lighter(m, s_, _care(k, mat['name'], m[0], eyes), rim if mat['name'].startswith('skin') else None)
                 if len(m[2]): o.append((m[0], m[1], m[2], m[3], mat, m[4], m[5]))

@@ -45,7 +45,7 @@ PLAN = dict(  # width range, depth range, gap between, storeys, (zone, kinds)
     railyards=((16, 30), (20, 34), 1.5, (1, 4), 'warehouse', 'warehouse workshop warehouse cold_store garage flophouse'), market=((16, 32), (20, 36), 1, (1, 4), 'warehouse', 'warehouse wholesaler warehouse feed_store produce_house garage cafe'),
     residential=((13, 17), (24, 32), 2.5, (1, 2), 'residential', 'house house house boarding_house house duplex'), swiss_avenue=((24, 34), (30, 44), 5, (2, 3), 'mansion', 'mansion mansion mansion large_house'), west_dallas=((9, 14), (16, 26), 3, (1, 1), 'shack', 'shack shack shack house shack shed_house'),
     joplin=((8, 15), (18, 28), 0, (1, 3), 'commercial', 'shop saloon shop miners_hall hotel cafe shop pool_hall drygoods hardware flat'), gibsland=((9, 15), (16, 24), 4, (1, 1), 'residential', 'house house shop house feed_store'), boise_city=((9, 16), (18, 26), 3, (1, 2), 'commercial', 'shop_closed shop house shop_closed house garage house_abandoned'),
-    grapevine=((10, 15), (18, 26), 3, (1, 1), 'residential', 'house shop house blacksmith'), kilgore=((8, 14), (16, 24), 1, (1, 2), 'commercial', 'shop saloon flophouse cafe supply_store tent_house shop'), stringtown=((10, 15), (16, 24), 5, (1, 1), 'residential', 'house shop house garage'), joplin_side=((11, 15), (20, 28), 2.5, (1, 2), 'residential', 'house miners_cottage house miners_cottage boarding_house'))
+    grapevine=((10, 15), (18, 26), 3, (1, 1), 'residential', 'house house house duplex'), kilgore=((8, 14), (16, 24), 1, (1, 2), 'commercial', 'shop saloon flophouse cafe supply_store tent_house shop'), stringtown=((10, 15), (16, 24), 5, (1, 1), 'residential', 'house shop house garage'), joplin_side=((11, 15), (20, 28), 2.5, (1, 2), 'residential', 'house miners_cottage house miners_cottage boarding_house'))
 PARTY = {'downtown', 'deep_ellum', 'joplin'}
 # The business block of a small town, as photographs of the time show it: narrow fronts wall to wall, right at the walk, an alley here and there; houses with
 # gardens only further out. Metres from the crossing along Main Street; the trades are dealt like cards, so none comes twice before all have come once.
@@ -69,7 +69,7 @@ def build(H, net, rail, rv, levees, log):
         if l['type'] == 'town' or not t: continue
         w, d, fl = network.size(id); p = np.array([l['x'], l['z']], float); es = by[(t, geo.FACE[id])]; e = min(es, key=lambda q: np.hypot(*(q['pts'][:, :2] - p).T).min()); q = e['pts'][:, :2]; u = q[-1] - q[0]; u /= np.linalg.norm(u); n = np.array([-u[1], u[0]]); sd = np.sign((p - q[0]) @ n) or 1.; off = e['half'] + e['walk']; dist = abs((p - q[0]) @ n); want = dist - off
         d = float(np.clip(d, max(6, want + 1), max(d, 6))) if want < d else d; setback = max(0, want - d / 2) if want > d / 2 else 0; setback = 0 if l['type'] in AT_WALK else min(setback, 22); a = np.arctan2(*(-sd * n)[::-1]); done = False
-        for shrink in (0, 3, 6, 9, 12):
+        for shrink, setback in [(k, b) for b in dict.fromkeys((setback, min(max(0, want - d / 2), 22))) for k in (0, 3, 6, 9, 12)]:
             for sh in sorted(np.arange(-26, 26.1, 1), key=abs):
                 D = max(10, d - shrink); W = max(8, w - shrink * .6); c = q[0] + u * ((p - q[0]) @ u + sh) + n * sd * (off + setback + D / 2)
                 if not L.blocked(c, a, W, D): done = True; break
@@ -114,6 +114,7 @@ def fill(L, net):
                 w = round(float(rng.uniform(w0, w1)), 1); d = round(float(rng.uniform(d0, d1)), 1); back = 0. if core or ds in PARTY or ds in ('railyards', 'market', 'kilgore', 'boise_city') else float(rng.uniform(3, 6)); ok = False
                 for ww in (w, w * .8, w0 * .85):
                     for dd in (d, d * .8, d0 * .85, d0 * .65):
+                        if core: al = (q - q[0]) @ u; m = (al > s - 5) & (al < s + ww + 5); back = float(((q[m] - q[0]) @ (n * sd)).max()) + .05 if m.any() else 0.      # the street bends a little: the fronts go with it
                         c = q[0] + u * (s + ww / 2) + n * sd * (off + back + dd / 2)
                         if s + ww <= T + 1 and not L.blocked(c, a, ww, dd): ok = True; break
                     if ok: break
@@ -121,7 +122,7 @@ def fill(L, net):
                 if rng.random() < (.05 if core else dict(west_dallas=.12, gibsland=.25, boise_city=.2, stringtown=.4, grapevine=.2, railyards=.12).get(ds, .035)): s += ww + gap; continue      # an empty lot, on purpose
                 y, _ = surf(e, c); key = '%s_%s' % (t, e['name'].lower().replace(' ', '_')); cnt[key] = cnt.get(key, 0) + 1; ks = kinds.split(); z = zone
                 kind = deal(t) if core else ks[int(rng.integers(len(ks)))]; z = 'residential' if any(h in kind for h in ('house', 'cottage')) and zone == 'commercial' and 'pack' not in kind else z
-                L.put('%s_%03d' % (key, cnt[key]), c, a, ww, dd, y + (.12 if e['walk'] else .2), e, town=t, district=geo.district(t, *c), zone=z, kind=kind, floors=int(rng.integers(f0, f1 + 1)), corner=False); s += ww + gap + (float(rng.uniform(0, 3)) if gap and not core else 0)
+                L.put('%s_%03d' % (key, cnt[key]), c, a, ww, dd, y + (.12 if e['walk'] else .2), e, town=t, district=geo.district(t, *c), zone=z, kind=kind, floors=1 + int(rng.random() < .35) if core else int(rng.integers(f0, f1 + 1)), corner=False); s += ww + gap + (float(rng.uniform(0, 3)) if gap and not core else 0)
 
 def roadside(L, net, log):
     """Something worth a look every couple of hundred metres."""

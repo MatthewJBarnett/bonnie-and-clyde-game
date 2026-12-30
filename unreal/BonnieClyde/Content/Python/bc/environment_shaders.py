@@ -58,13 +58,14 @@ return float4(float3(A.y, B.x, B.y) * Through * (Lux * Core * Shake), D < 1.35 ?
 
 # P: world position in cm. Returns extinction per metre, conservative density, glow of lightning, ambient occlusion.
 CLOUD = ([('Pcm', 3), ('Cover', 1), ('Storm', 1), ('Base', 1), ('Drift', 4), ('FA', 4), ('FAS', 4), ('FB', 4), ('FBS', 4), ('Flash', 4), ('Noise', 't3')], 4, '''
-struct FCloud {
-  float Lead(float2 P, float4 F, float4 S) {
-    float Behind = dot(F.xy - P, F.zw), Aside = abs(dot(P - F.xy, float2(-F.w, F.z)));
-    return S.z * smoothstep(-3400, -500, Behind) * (1 - smoothstep(S.y - 200, S.y + 1200, Behind)) * (1 - smoothstep(S.x - 200, S.x + 1300, Aside)); } } Cloud;
 float3 P = Pcm * 0.01;
 float H = P.z - Base;
-float A = Cloud.Lead(P.xy, FA, FAS), B = Cloud.Lead(P.xy, FB, FBS);
+// How far under each of two fronts. Written out twice: this file's code goes into many small shaders of the cloud pass, so it stays plain, without structs and loops.
+float2 BehindAB = float2(dot(FA.xy - P.xy, FA.zw), dot(FB.xy - P.xy, FB.zw));
+float2 AsideAB = float2(abs(dot(P.xy - FA.xy, float2(-FA.w, FA.z))), abs(dot(P.xy - FB.xy, float2(-FB.w, FB.z))));
+float2 DeepAB = float2(FAS.y, FBS.y), BroadAB = float2(FAS.x, FBS.x);
+float2 LeadAB = float2(FAS.z, FBS.z) * smoothstep(-3400.0, -500.0, BehindAB) * (1 - smoothstep(DeepAB - 200, DeepAB + 1200, BehindAB)) * (1 - smoothstep(BroadAB - 200, BroadAB + 1300, AsideAB));
+float A = LeadAB.x, B = LeadAB.y;
 float Wet = max(A, B), Tower = max(A * FAS.w, B * FBS.w);
 float Cov = max(saturate(Cover), Wet);
 // Fair weather heaps are a few hundred metres high, decks are flat, thunderheads reach the top of the layer.

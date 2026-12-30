@@ -1,5 +1,6 @@
 #include "BCVehicleTypes.h"
 
+#include "Interfaces/BCVehiclesInterface.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
 #include "PhysicsEngine/PhysicsSettings.h"
 
@@ -114,14 +115,30 @@ namespace
 			S.Seats.Add(MakeSeat(-92.f, 58.f, 118.f, ER::RunningBoard, EP::Body));
 			return;
 		}
+		if (S.bHorse)
+		{
+			// Two on the box, four on the boards of the bed.
+			S.Seats.Add(MakeSeat(101.f, -24.f, 174.f, ER::Driver, EP::Body));
+			S.Seats.Add(MakeSeat(101.f, 24.f, 174.f, ER::Passenger, EP::Body));
+			S.Seats.Add(MakeSeat(-10.f, -40.f, 110.f, ER::Cargo, EP::Body, 90.f));
+			S.Seats.Add(MakeSeat(-10.f, 40.f, 110.f, ER::Cargo, EP::Body, -90.f));
+			S.Seats.Add(MakeSeat(-90.f, -40.f, 110.f, ER::Cargo, EP::Body, 90.f));
+			S.Seats.Add(MakeSeat(-90.f, 40.f, 110.f, ER::Cargo, EP::Body, -90.f));
+			return;
+		}
 		if (Id == TEXT("bus"))
 		{
-			for (int32 Row = 0; Row < 6; ++Row)
+			// As in the model: the driver alone in front, then rows of two on both sides of the aisle.
+			S.Seats.Add(MakeSeat(0.f, -32.f, 104.f, ER::Driver, EP::DoorFL));
+			for (int32 Row = 0; Row < 5; ++Row)
 			{
-				const float X = Row == 0 ? 132.f : 128.f - 76.f * Row;
-				S.Seats.Add(MakeSeat(X, -50.f, Row == 0 ? 116.f : 118.f, Row == 0 ? ER::Driver : ER::Passenger, Row == 0 ? EP::DoorFL : EP::DoorFR));
-				S.Seats.Add(MakeSeat(X, 50.f, 118.f, ER::Passenger, EP::DoorFR));
+				const float X = -104.f - 66.f * Row;
+				S.Seats.Add(MakeSeat(X, 60.f, 118.f, ER::Passenger, EP::DoorFR));
+				S.Seats.Add(MakeSeat(X, -60.f, 118.f, ER::Passenger, EP::DoorFR));
 			}
+			S.SteerHub = FVector(38.f, -32.f, 140.f);
+			S.SteerTilt = 41.3f;
+			S.SteerRim = 21.5f;
 			return;
 		}
 
@@ -353,6 +370,7 @@ namespace
 		S.Fender = R.Fender == -1 ? FColor(0, 0, 0, 0) : R.Fender == -2 ? FColor(14, 14, 15) : ToColor(static_cast<uint32>(R.Fender));
 		AddSeats(S, R);
 		FitSeats(S);
+		S.bHighSeat = !S.bBike && S.Seats.Num() > 0 && S.Seats[0].Hip.Z >= BCHighSeat;
 		return S;
 	}
 

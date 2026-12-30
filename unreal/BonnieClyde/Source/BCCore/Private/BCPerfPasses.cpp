@@ -25,6 +25,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "RHI.h"
+#include "RHIGlobals.h"
 
 namespace BCPerfPasses
 {
@@ -43,10 +44,10 @@ namespace BCPerfPasses
 	};
 
 	const FPlace Places[] = {
-		{ TEXT("noon"), FVector2D(-6720.0, -76300.0), FVector2D(-6640.0, -69000.0), 165.0, 190.0, 58.f, false, TEXT("BC.Time 13") },
-		{ TEXT("sunset"), FVector2D(-6760.0, -62200.0), FVector2D(-6700.0, -70500.0), 165.0, 200.0, 50.f, false, TEXT("BC.Time 18") },
-		{ TEXT("bank"), FVector2D(-5547.0, -70976.0), FVector2D(-4907.0, -71708.0), 6198.0, 6150.0, 68.f, true, TEXT("BC.Time 11") },
-		{ TEXT("night"), FVector2D(-6720.0, -73900.0), FVector2D(-5300.0, -71300.0), 165.0, 190.0, 58.f, false, TEXT("BC.Time 21.2") },
+		{ TEXT("noon"), FVector2D(-6720.0, -76300.0), FVector2D(-6640.0, -69000.0), 165.0, 190.0, 58.f, false, TEXT("BC.Time 13 75") },
+		{ TEXT("sunset"), FVector2D(-6760.0, -62200.0), FVector2D(-6700.0, -70500.0), 165.0, 200.0, 50.f, false, TEXT("BC.Time 18.8 75") },
+		{ TEXT("bank"), FVector2D(-5547.0, -70976.0), FVector2D(-4907.0, -71708.0), 6198.0, 6150.0, 68.f, true, TEXT("BC.Time 11 75") },
+		{ TEXT("night"), FVector2D(-6720.0, -73900.0), FVector2D(-5300.0, -71300.0), 165.0, 190.0, 58.f, false, TEXT("BC.Time 21.2 75") },
 	};
 
 	struct FTest
@@ -338,7 +339,10 @@ namespace BCPerfPasses
 		Tell(Run, FString::Printf(TEXT("%s, map %s, level %d, hardware rays %d, window %d x %d, r.ScreenPercentage %s, %s"), *FDateTime::Now().ToString(), *World->GetMapName(), Settings ? static_cast<int32>(Settings->GetPreset()) : -1,
 			Settings && Settings->UsesHardwareRayTracing() ? 1 : 0, Width, Height, Share ? *Share->GetString() : TEXT("?"), *GRHIAdapterName));
 		NextStop(Run, World, *Player, *Camera);
-		Player->SetViewTarget(Camera);
+		if (Active.IsValid())
+		{
+			Player->SetViewTarget(Camera);
+		}
 		return true;
 	}
 

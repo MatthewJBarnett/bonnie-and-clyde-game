@@ -139,9 +139,11 @@ UBCPopulationAsset* UBCPeopleSubsystem::GetPopulation() const
 		Car(TEXT("packard"), 1.05f, 2600.f, FVector(265, 99, 94), FVector(1, 0.2, 0.1), {0x0f1013, 0x1b2338, 0x32120f, 0x2b2f28});
 		Car(TEXT("buick_roadster"), 1.1f, 2700.f, FVector(217, 93, 75), FVector(1, 0.4, 0.3), {0xcfc19a, 0x6d1d1c, 0x2c4a45, 0xb5a36c});
 		Car(TEXT("truck_flatbed"), 0.82f, 1700.f, FVector(260, 94, 99), FVector(2, 2, 3), {0x3c4a38, 0x5a2a1c, 0x2f3b4c, 0x6b6552});
-		Car(TEXT("truck_mail"), 0.85f, 1600.f, FVector(258, 94, 99), FVector(0.6, 0.4, 0.3), {0x2f3a26});
+		Car(TEXT("truck_mail"), 0.85f, 1600.f, FVector(257, 96, 114), FVector(0.6, 0.4, 0.3), {0x2f3a26});
+		Population->Vehicles.Last().Base = FVector(-20, 0, 0);
 		Car(TEXT("truck_oil"), 0.78f, 1600.f, FVector(260, 94, 99), FVector(0.5, 0.4, 1), {0x8a1c14, 0x1f4a2e});
-		Car(TEXT("bus"), 0.86f, 1700.f, FVector(375, 111, 125), FVector(0.8, 0.1, 0.4), {0x23456b, 0x6a231c, 0x2d5038});
+		Car(TEXT("bus"), 0.86f, 1700.f, FVector(406, 114, 151), FVector(0.8, 0.1, 0.4), {0x23456b, 0x6a231c, 0x2d5038});
+		Population->Vehicles.Last().Base = FVector(-170, 0, -4);
 		// The 1920s: with the Model T about half of what drives by, as in 1932. The same numbers as in BCVehicles1920sTraffic.inl and bc/ai.py.
 		Car(TEXT("ford_tt_truck"), 0.62f, 1107.f, FVector(234, 89, 97), FVector(0.4f, 2.2f, 4.5f), {0x15171a, 0x2c3a2e, 0x3a2018, 0x24303a});
 		Car(TEXT("dodge_touring"), 0.84f, 1845.f, FVector(205, 82, 92), FVector(1.5f, 3, 4), {0x23282b, 0x2f3a2c, 0x33251c, 0x3d3a33});

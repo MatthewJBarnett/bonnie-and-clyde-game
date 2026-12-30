@@ -123,6 +123,8 @@ struct FBCVehicleSpec
 	/** How far the column leans to the driver, degrees from upright, and the radius of the rim. */
 	float SteerTilt = 45.f;
 	float SteerRim = 21.f;
+	/** The driver sits upright with his feet down: Mack, tractor, wagon. Follows from the height of the seat. */
+	bool bHighSeat = false;
 
 	/** FL FR RL RR; the motorcycle has two: front, rear. */
 	TArray<FVector> Wheels;

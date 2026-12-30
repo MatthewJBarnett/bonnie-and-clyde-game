@@ -1,5 +1,5 @@
 # Performance: targets, budgets, what is done, measuring
-30 December 2026. **Nothing here has been compiled or measured in Unreal.** Three kinds of numbers:
+30 December 2026. **Measured so far: only the table in section 8.** Everything else is one of three kinds of numbers:
 - **Counted**: from the real building plan, plants, textures and code; the loaded map was counted by running the real `world_buildings.py` against a stand-in for the editor.
 - **Documented**: from Epic's pages (they describe 5.9), listed at the end.
 - **Estimate**: arithmetic and experience. Milliseconds and megabytes are estimates unless marked.
@@ -124,7 +124,7 @@ For whoever adds names, logos and art to the map. Names that stay as they are: `
 | Niagara | none of our own. Smoke, fire and shots are instanced meshes moved on the game thread, 0.2 to 0.4 ms in a fight |
 | Substrate | `r.Substrate.ProjectGBufferFormat=1` is right for the M5 Max. For a base M5 try 0 |
 
-If Ultra has room to spare, in this order: share drawn 62 to 67%, `r.Lumen.Reflections.DownsampleFactor` stays 1, shadow bias of the sun -1 to -1.5, grass to 180 m. If it is too slow: fog grid 12, sun -0.5, share 58%. Never the light.
+If Ultra has room to spare, in this order: share drawn 62 to 67%, `r.Lumen.Reflections.DownsampleFactor` stays 1, shadow bias of the sun -1 to -1.5, grass to 180 m. If it is too slow: section 8. Never the light.
 
 ## 6. Network on the host
 About 40 KB/s for each guest in a chase, 200 KB/s for five. The processor is the limit: 110 people, 20 to 35 cars, five views; budget 1.5 ms. Replicated doors loaded in Dallas fell from 4,570 to 2,640.
@@ -168,6 +168,69 @@ Needs `BC_World`, built with the new buildings. Use a `-game` window or a packag
 | hitches in the drive | bodies: compare with `bc.Building.NearBodies 20` |
 
 To test one suspicion in a minute: `r.Shadow.Virtual.Enable 0`, `r.Lumen.DiffuseIndirect.Allow 0`, `r.ScreenPercentage 40`, `bc.Building.ShadowedLamps 0`, `bc.GroundCover.Density 0`.
+
+## 8. First real numbers, 30 December 2026, 20:00 UTC, and where the time goes
+**Measured** on the M5 Max (`BC.Look`, the car and line-up tests; means, unpackaged `-game`):
+| | Window | Frame | GPU |
+|---|---|---|---|
+| Grapevine, noon | 2560x1440 | 23.8 | 18.5 |
+| Grapevine, sunset | 2560x1440 | 28.3 | 16.8 |
+| Inside the bank | 2560x1440 | 16.0 | 15.0 |
+| Empty test yard | 1600x900 | not reported | 15.5 |
+| Ten characters, 560,000 to 710,000 triangles each | | +8 | +5.8 (+2.0 with lighter ones) |
+| Ten cars | | | about +2 |
+
+**Read them with care**
+- `BC.Look` stops the clock (`BC.TimeScale 0`). The sun stands still and its shadows are kept from frame to frame. In the game they are drawn again all the time: **the real noon is dearer**. The new test "the clock runs" shows by how much.
+- The yard has 40% of the pixels of the street and costs nearly as much. Either most of the cost does not depend on pixels, or a chip that waits for the processor lowers its clock and stretches the GPU time (experience, not verified for this machine). Where frame time is far above GPU time, do not trust the GPU number. The two pixel tests tell which.
+- `BC.Look` gives means. A few slow frames (shaders, textures) lift them; the new script gives medians.
+- At 62% the engine draws about 1587x893 and TSR makes 2560x1440 of it. The first line of the script shows the true share: if it says 0 or 100, that is the explanation.
+
+**Where 18.5 ms probably go (estimate, noon)**
+| Pass | ms | Depends on pixels |
+|---|---|---|
+| Lumen light | 3.5 | yes |
+| Lumen reflections, glass layer | 2.0 | yes |
+| Lumen's stored light, structures for the rays | 1.5 | **no** |
+| Sun: drawing and looking up shadows (clock stopped) | 2.0 | half |
+| Nanite, grass, trees, surfaces in Substrate with several layers | 3.5 | mostly |
+| Volumetric fog, 8 pixels and 128 deep | 1.5 | yes |
+| Sky, clouds, sky light captured anew | 1.5 | **mostly no** |
+| TSR to 2560x1440 | 1.5 | window, not share |
+| Bloom, blur, exposure, the rest | 1.5 | window |
+
+**Changed now**: Ultra only, small loss, together perhaps 1.5 to 2.5 ms (estimate)
+| Setting | Saves | Costs in looks |
+|---|---|---|
+| Volumetric fog 12 and 96 instead of 8 and 128 | 0.8 to 1.2 | light shafts and the glow round lamps a little softer |
+| Lumen's stored light: 48 and 96 instead of 32 and 64 | 0.3 to 0.5 | bounced light follows an opened door a fraction later |
+| Rays meet nothing beyond 200 m or under 2 degrees | 0.2 here; more in Dallas, 563,000 instances within 800 m, where Epic advises under 100,000 for the rays | small far things missing in shop windows when they are not on the screen themselves |
+
+**Prepared, not switched on**: the script measures each. In the order in which I would take them:
+| | Saves (estimate) | Costs in looks |
+|---|---|---|
+| 1 Sky light captured in thirds (`...SkyCloudCubeFacePerFrame=2`; owner BCEnvironment) | 0.3 to 0.8 | none I expect; the light of the sky lags three frames |
+| 6 People one level simpler in the rays (`r.RayTracing.Geometry.SkeletalMeshes.LODBias=1`) | up to 2 with ten people | possible dark specks on faces under lamps at night, no expressions in mirrors: compare `face` and `street_night` |
+| 2 Fewer Lumen rays (`TracingOctahedronResolution=6`), or `GatherQuality` 1.5 to 1.0 in `DefaultBCEnvironment.ini`; one, not both | 1.0 | slightly more unrest in dark rooms |
+| 7 Simpler TSR history | 0.3 | slightly softer thin lines in motion |
+| 5 Half the rays of soft sun shadows | 0.3 to 0.5 | grain in wide penumbras |
+| 4 Sun shadows a step coarser | 0.5 to 1.5 with the clock running | edges of near shadows softer: seen on eaves and leaves |
+| 3 Reflections at half width | 0.8 to 1.2 | **seen**: wet streets, car paint and windows lose sharpness |
+| 8 55% drawn instead of 62% | 1.5 to 2.5 | **seen**: everything a little softer. Last |
+
+Not switchable while it runs: Substrate as Blendable (`r.Substrate.ProjectGBufferFormat=0`), 1 to 2 ms perhaps, costs skin and coats of paint their layers. Only if all else fails.
+
+**Processor, 5 to 11 ms behind at noon and sunset, 1 in the bank**: something outdoors, or something in the test. Suspects, most likely first (none measured):
+1. An unpackaged build with checks and events: typically a good part of the frame. Compare once with a packaged Development build before optimising anything.
+2. Slow frames inside of the mean: shaders of a first visit. See "slowest frame".
+3. Render thread: trees, grass and people that are not Nanite are drawn one by one for the picture, the shadows and the rays; long shadows at sunset reach more of them. See `Exclusive/RenderThread` and the test "off: grass".
+4. The structure for the rays, gathered each frame. See "Lumen without hardware rays".
+5. Game thread: `dumpticks` in the output names everything that ticks. `ABCEnvironmentRig` sets sun, sky light and fog each frame.
+6. The window: hidden or in the background, or waiting for the screen. Leave it in front. Frame times that sit at 16.7, 25.0 or 33.3 mean waiting for the screen, whatever `r.VSync` says.
+
+**Measuring, one line, 12 minutes:** `Scripts/perf_passes.sh`. It takes noon, sunset and bank, medians of frame and GPU for 32 changes, every pass and thread from the CSV profiler, `ProfileGPU` and what ticks, and writes **`Saved/Profiling/BCPerf/send_back.txt`: send that file.** Then
+`MAP=/Game/Generated/Sandbox/L_Sandbox WIDE=1600 HIGH=900 Scripts/perf_passes.sh here` for the empty yard (4 minutes), and only if the processor stays behind `TRACE=1 Scripts/perf_passes.sh noon quick` for Unreal Insights. Inside of a running game: `BC.Perf.Passes noon`.
+Differences of single passes do not add up: passes overlap, and without shadows the light changes too. Under 0.3 ms is noise.
 
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.

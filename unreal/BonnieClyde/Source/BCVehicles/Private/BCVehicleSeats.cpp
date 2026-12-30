@@ -222,6 +222,11 @@ bool ABCVehicle::GetFireArc(int32 Seat, float& OutYaw, float& OutHalfAngle) cons
 	return true;
 }
 
+bool ABCVehicle::HasHighSeat() const
+{
+	return GetSpec().bHighSeat;
+}
+
 FTransform ABCVehicle::GetWheelGrip(bool bLeft) const
 {
 	const FBCVehicleSpec& Spec = GetSpec();

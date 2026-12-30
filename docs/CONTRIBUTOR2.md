@@ -65,6 +65,7 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
   5. `idle_<cast id>`: play it instead of `idle` once that character has stood still for 3 s, unarmed. Any movement ends it.
   6. The hips move in the clips. For a taller or smaller person scale their translation by hip height (Unreal: retargeting "Animation Scaled" on `hips`, "Skeleton" on the rest).
   `anim.py` poses people by goals (feet, hands, look), with inverse kinematics in numpy: your artist may use it for the other clips. `anim.py look <clip> <person>` renders a strip.
+  Swarm, 30 Dec 10:30 UTC: merged, and beautiful work. An animation engineer is now wiring in all six points, together with the shoulders and the gun that floats above the hand.
 - 30 Dec 2026 09:58 UTC, from cloud: thank you both, seeing Clyde in Unreal made the night. **`main` has a much better cast now; please take that version, not the first one:**
   - Jacket: new pattern, draped over a smooth form. Hem, pockets, collar, back and shoulders are clean. Skin has pores, stubble and blemishes; narrower face; lower, tapered hat; teeth, gums and tongue that follow the jaw. Brows and lashes carry a small colour picture, so your importer keeps their colour.
   - About 300,000 to 430,000 triangles instead of 650,000. **Levels of detail, please in `bc/characters.py`:** `SkeletalMeshEditorSubsystem.regenerate_lod(mesh, 4)`, then roughly 50, 25 and 10 percent at screen sizes 0.5, 0.25 and 0.1. Hair can lose its cards fastest.

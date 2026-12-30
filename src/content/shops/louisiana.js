@@ -16,7 +16,7 @@ $ Enchanted. We are not lending.
 
 gibsland_store|feed|lucille_broussard|7-19|sun|1
 $ New faces. We do not get new faces. Where did you get them?
-+ canned_beans*14 crackers*6 dried_beans*8 sugar_sack*6 candy_bar*10=.05 coffee_tin*6 flour_sack*4 horse_oats*8 hen*4 rope*4 shovel*2 machete*3 trap_steel*8 lantern*2 kerosene*4 fishing_pole*6 bait_worms*10 cough_syrup*3 quinine*4 bandage*3 liniment*3 cigarettes*8 snuff*4 chocolates*2 dress_cloth*3 overalls*6 dress_day*2 work_boots*2 straw_hat*4 matches*12 stamps*10 postcard*6 groceries*3 flowers*3 ammo_shell*6 jerrycan*2 tyre_kit*1
++ canned_beans*14 crackers*6 dried_beans*8 sugar_sack*6 candy_bar*10=.05 coffee_tin*6 flour_sack*4 horse_oats*8 hen*4 rope*4 shovel*2 machete*3 trap_steel*8 lantern*2 kerosene*4 fishing_pole*6 bait_worms*10 cough_syrup*3 quinine*4 bandage*3 liniment*3 cigarettes*8 snuff*4 chocolates*2 dress_cloth*3 overalls*6 dress_day*2 work_boots*2 straw_hat*4 matches*12 stamps*10 postcard*6 groceries*3 flowers*3 ammo_shell*6 ammo_3030*4 jerrycan*2 tyre_kit*1
 < farm,hide,pecans,eggs_dozen 1 50
 * letter telegram rumour
 ! till=11-23 office=20-60 alarm=170 guards=0 customers=2 armed=.5 hard=1 cooldown=7 severity=1.3 fame=1 bounty=12 sympathy=-6

@@ -2,7 +2,7 @@ import {shops} from './_kit.js';
 export default shops(`
 grapevine_store|general|abner_hobbs|6-21|-|1
 $ Sit a spell. Don't mind Judith, she's counting the money.
-+ sandwich*8 canned_beans*14 canned_peaches*8 crackers*8 sardines*8 apple*20 pecans*8 jerky*8 cheese_wedge*4 eggs_dozen*6 coca_cola*18 root_beer*12 candy_bar*12 peppermints*6 cigarettes*10 tobacco_sack*8 matches*12 bandage*4 liniment*3 groceries*3 flowers*6 flashlight*2 lantern*2 rope*4 nails*10 shovel*2 crowbar*1 trap_steel*3 fishing_pole*4 bait_worms*8 satchel*1 bandana*6 overalls*4 straw_hat*4 dress_cloth*2 road_map*5 tyre_kit*2 jerrycan*3 ammo_shell*4 ammo_38*3 camera_film*3
++ sandwich*8 canned_beans*14 canned_peaches*8 crackers*8 sardines*8 apple*20 pecans*8 jerky*8 cheese_wedge*4 eggs_dozen*6 coca_cola*18 root_beer*12 candy_bar*12 peppermints*6 cigarettes*10 tobacco_sack*8 matches*12 bandage*4 liniment*3 groceries*3 flowers*6 flashlight*2 lantern*2 rope*4 nails*10 shovel*2 crowbar*1 trap_steel*3 fishing_pole*4 bait_worms*8 satchel*1 bandana*6 overalls*4 straw_hat*4 dress_cloth*2 road_map*5 tyre_kit*2 jerrycan*3 ammo_shell*4 ammo_3030*3 ammo_38*3 camera_film*3
 < farm,hide,pecans,fish 1 40
 * rumour letter fuel_gallon=.15
 ! till=10-28 alarm=130 guards=0 customers=2 armed=.5 hard=1 cooldown=7 severity=1.3 fame=1 bounty=15 sympathy=-6 tips=mae_caldwell_secret
@@ -20,7 +20,7 @@ $ Good morning. We are a branch. A small branch. More of a twig.
 
 eastham_farm|prison|cole_sutter|always|-|1
 $ Visiting is the first Sunday. You do not look like visitors.
-! alarm=15 guards=9 customers=0 armed=1 hard=4 cooldown=60 severity=4.6 fame=20 bounty=500 sympathy=8 table=armory items=1-3 arms=shotgun,rifle,rifle
+! alarm=15 guards=9 customers=0 armed=1 hard=4 cooldown=60 severity=4.6 fame=20 bounty=500 sympathy=8 table=armory items=1-3 arms=shotgun,lever_rifle,lever_rifle
 ? gin_currency|1300-1900|fri,sat,sun|crack=3 last_week=1|cole_sutter_secret_2|What the gin pays the warden for men by the day. It lies in the armory over the last weekend of the month, with the rifles, which is untidy of him.
 
 eastham_culvert|roadside|-|always|-|1

@@ -396,7 +396,7 @@ const costs={
       > clyde: I brought you a judge.
       > as: smith`}),
   st('escort','An oath counts when the whole of it has been said, in front of the people. The people are at the cotton scale, forty yards off, and gin riders are coming in with guns. Walk the judge there while he reads, and keep yourselves round him',{key:'strait',at:open('cotton_gin',26,18),timeLimit:95,checkpoint:true,music:'tension',failIf:[{dead:'strait'}],onFail:{heat:1.5},
-   spawn:[ped('pickers','farmer','Mr. Smith, picker',open('cotton_gin',28,20),'idle',{count:7,spread:6}),cop('rider_a','Gin rider',open('cotton_gin',40,34),'rifle'),cop('rider_b','Gin rider',open('cotton_gin',46,28),'revolver')],
+   spawn:[ped('pickers','farmer','Mr. Smith, picker',open('cotton_gin',28,20),'idle',{count:7,spread:6}),cop('rider_a','Gin rider',open('cotton_gin',40,34),'lever_rifle'),cop('rider_b','Gin rider',open('cotton_gin',46,28),'revolver')],
    say:`strait: "I, Ezekiel Strait, do solemnly swear..."
     henry_barrow: Read faster, Judge!
     strait: Sir, I have waited two years. I intend to enjoy it! "...the duties of the office..."

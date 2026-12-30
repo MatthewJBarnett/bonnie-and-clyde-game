@@ -13,7 +13,7 @@ def age(img, seed=1, stain=.35, tone=(236, 222, 190), ink_wear=.25):
     r = np.random.default_rng(seed); a = np.asarray(img.convert('RGB')).astype('f') / 255; h, w = a.shape[:2]
     def nz(k): q = r.random((max(2, int(h / k)), max(2, int(w / k)))).astype('f'); return np.asarray(Image.fromarray((q * 255).astype('u1')).resize((w, h), Image.BICUBIC)).astype('f') / 255
     n = nz(w / 5) * .5 + nz(w / 17) * .3 + nz(w / 60) * .2; f = nz(3); wear = np.clip((nz(w / 70) * .3 + f * .7 - .5) * 4, 0, 1)[..., None] * ink_wear; a = a + (1 - a) * wear
-    a *= np.array(tone) / 255; a *= (1 - stain * np.clip(n - .45, 0, 1)[..., None] * np.array([.5, .9, 1.5])); a *= .95 + .08 * f[..., None]; return Image.fromarray((np.clip(a, 0, 1) * 255).astype('u1'))
+    a *= np.array(tone) / 255; a *= (1 - stain * np.clip(n - .45, 0, 1)[..., None] * np.array([.5, .9, 1.5])); a *= (.95 + .08 * f[..., None]) if min(tone) < 255 else 1; return Image.fromarray((np.clip(a, 0, 1) * 255).astype('u1'))
 def save(img, name): f = os.path.abspath(os.path.join(OUT, name + '.png')); img.save(f); return f
 def wrapt(d, text, font, w):
     out = []; line = ''
@@ -22,14 +22,14 @@ def wrapt(d, text, font, w):
         if d.textlength(t, font=font) > w: out.append(line); line = q
         else: line = t
     return out + [line]
-def label(name, w, h, lines, bg=(238, 228, 200), ink=(30, 24, 20), border=True, accent=None, seed=1, stain=.35, wear=.25):
+def label(name, w, h, lines, bg=(238, 228, 200), ink=(30, 24, 20), border=True, accent=None, seed=1, stain=.35, wear=.25, tone=(236, 222, 190)):
     """lines: (text, font, y0, y1, width fraction, colour or None) as fractions of the label."""
     i = Image.new('RGB', (w, h), bg); d = ImageDraw.Draw(i)
     if accent: [d.rectangle([w * a, h * b, w * c, h * e], fill=col) for a, b, c, e, col in accent]
     if border:
         for k, t in ((.02, .008), (.035, .003)): d.rectangle([w * k, w * k, w * (1 - k), h - w * k], outline=ink, width=max(2, int(w * t)))
     for t, f, y0, y1, frac, col in lines: fit(d, (w * (.5 - frac / 2), h * y0, w * (.5 + frac / 2), h * y1), t, f, col or ink, img=i)
-    return save(age(i, seed, stain, ink_wear=wear), name)
+    return save(age(i, seed, stain, tone, wear), name)
 def guilloche(d, cx, cy, rx, ry, col, n=36, k=9, w=2):
     for j in range(n):
         p = []; ph = j * 2 * math.pi / n

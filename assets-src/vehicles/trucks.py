@@ -21,23 +21,31 @@ def truck_flatbed():
         for k in range(4): box(0, y1 - .048, z + .13 + k * .19, 1.90, .022, .115, 'wood_x', .005)
     PIV['trunk'] = V((0, y1, z + .02))
     # load: hay bales, feed sacks, milk can, spare, rope
-    for x, y, r, zz in ((-.46, .92, 0, 0), (.44, 1.0, .06, 0), (-.40, .95, -.05, .37)):
-        p = box(0, 0, 0, .94, .46, .36, 'hay', .035, 2); p.xf(M.Translation((x, y, z + .20 + zz)) @ M.Rotation(r, 4, 'Z'))
-        for o in (-.22, .22): rod([(o, -.235, -.18), (o, -.235, .18), (o, .235, .18), (o, .235, -.18)], .005, 'rope', 4, closed=True).xf(M.Translation((x, y, z + .20 + zz)) @ M.Rotation(r, 4, 'Z'))
+    bale([M.Translation((x, y, z + .20 + zz)) @ M.Rotation(r, 4, 'Z') for x, y, r, zz in ((-.46, .92, 0, 0), (.44, 1.0, .06, 0), (-.40, .95, -.05, .37))])
     for i, (x, y, r, zz) in enumerate(((.5, 1.70, .2, 0), (.42, 2.12, -.3, 0), (.50, 1.90, .5, .17))): sack(x, y, z + .10 + zz, r)
     lathe([(0, 0), (.15, 0), (.155, .02), (.155, .33), (.145, .37), (.085, .43), (.08, .50), (.10, .52), (.10, .54), (.075, .555), (0, .565)], (-.62, 2.32, z + .02), 'z', 16, 'galv'); rod([(-.775, 2.32, z + .36), (-.80, 2.32, z + .33), (-.80, 2.32, z + .25), (-.775, 2.32, z + .22)], .010, 'galv', 5).dup(M.Translation((-.62, 2.32, 0)) @ M.Rotation(pi, 4, 'Z') @ M.Translation((.62, -2.32, 0)))
-    taillamp(.62, 2.72, .72, both=True); box(.62, 2.70, .76, .03, .03, .10, 'chassis', .003).mir(); plate(.36, 2.735, .72); plate_image('F 48-162')
+    taillamp(.62, 2.72, .72, both=True); box(.62, 2.70, .76, .03, .03, .10, 'chassis', .003).mir(); plate(.36, 2.768, .72); plate_image('F 48-162')
     picture('decal:farm', 512, 256, lambda d, F, w, h, K: (text(d, F, 'J. W. TULLOS', 256, 74, 66, (222, 200, 146, 255), 'slab', K=K, shadow=((30, 12, 8, 255), 4), arc=10, sq=.88), text(d, F, 'FEED  &  HAULING', 256, 142, 38, (222, 200, 146, 255), 'narrow', K=K, sp=2), text(d, F, 'Rural Route 2', 256, 200, 36, (222, 200, 146, 255), 'slabi', K=K)), wear=.30)
     for s, n in ((1, 'door_fl'), (-1, 'door_fr')):
         with at(node=n): b.panel(-.56, -.05, .93, 1.185, 'decal:farm', side=s)
     return dict(tags=['truck', 'farm'], note='Stake bed with hay, feed sacks and a milk can. trunk = rear gate, hinged at the deck.', views=VIEWS)
 truck_flatbed.paint = (.055, .085, .06)
 if __name__ == '__main__':
-    import trucks2, trucks3, traceback
-    ALL = {'truck_flatbed': truck_flatbed, **trucks2.ALL, **trucks3.ALL}; a = sys.argv[1:]; fin = 'final' in a; names = [n for n in a if n in ALL] or list(ALL); geo = 'geo' in a
-    for n in names:
+    import trucks2, trucks3, traceback, time
+    ALL = {'truck_flatbed': truck_flatbed, **trucks2.ALL, **trucks3.ALL}; a = sys.argv[1:]; t0 = time.time()
+    def make(n, a):
         try:
-            fn = ALL[n]; reset(fn.paint); d = fn(); print('=====', n)
-            if geo: print('tris', sum(len(arrays(p)[1]) * (1 + len(p.dups)) for p in PARTS)); continue
-            finish(n, fn.paint, fin, d.get('views'), d.get('size', 4096), d.get('note', ''), d.get('tags', ()), zoom=d.get('zoom', ()), hulls=d.get('hulls', 6))
+            fn = ALL[n]; reset(fn.paint, getattr(fn, 'dirt', 1.)); d = fn(); print('=====', n, flush=True)
+            if 'geo' in a: print('tris', sum(len(arrays(p)[1]) * (1 + len(p.dups)) for p in PARTS)); return
+            finish(n, fn.paint, 'final' in a, d.get('views'), d.get('size', 4096), d.get('note', ''), d.get('tags', ()), zoom=d.get('zoom', ()), hulls=d.get('hulls', 6))
         except Exception: traceback.print_exc(limit=-6)
+        print('JOB', n, round(time.time() - t0), 's', flush=True)
+    if 'jobs' in a: # one slot in the queue, many short jobs: each line of .tmp/trucks_jobs.txt ("name [final]") gets a fresh process
+        import subprocess
+        J = os.path.join(kit.ROOT, '.tmp', 'trucks_jobs.txt')
+        while time.time() - t0 < 2700:
+            L = [l for l in open(J).read().split('\n') if l.strip()]
+            if not L: break
+            open(J, 'w').write('\n'.join(L[1:])); subprocess.run([sys.executable, os.path.abspath(__file__), *L[0].split()])
+    else:
+        for n in [n for n in a if n in ALL] or list(ALL): make(n, a)

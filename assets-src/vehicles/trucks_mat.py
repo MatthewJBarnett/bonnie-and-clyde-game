@@ -6,10 +6,11 @@ DUST = (.31, .225, .145)   # pale road dust
 MUD = (.105, .066, .040)
 OUT = {}      # material name -> sockets used when baking
 SPEC = {}
+DIRT = [1.]   # per vehicle: 0 = just washed, 1 = working truck
 PAINT = [(.05, .06, .05)]
 
 def spec(name, **k): SPEC[name] = k; return name
-B = dict(col=(.5, .5, .5), rough=.6, metal=0., var=.12, vs=5., edge=None, ea=.6, dust=.5, hz=.9, bump=0., bs=60., rust=0., grain=None, kind=None, chip=0., fade=.0, hue=None)
+B = dict(col=(.5, .5, .5), rough=.6, metal=0., var=.12, vs=5., edge=None, ea=.6, dust=.5, hz=.9, bump=0., bs=60., rust=0., grain=None, kind=None, chip=0., fade=.0, hue=None, oil=0.)
 for n, k in {
  'paint': dict(kind='paint', rough=.24, var=.06, edge=(.17, .10, .065), ea=.8, dust=.62, chip=.8, fade=.35, rust=.02),
  'paint2': dict(kind='paint', col=(.35, .31, .22), rough=.27, var=.06, edge=(.17, .10, .065), ea=.8, dust=.62, chip=.8, fade=.3, rust=.02),
@@ -21,16 +22,16 @@ for n, k in {
  'straw': dict(col=(.44, .32, .125), rough=.9, var=.3, dust=.1, hue=.5),
  'gold': dict(col=(.62, .40, .10), rough=.35, metal=.7, var=.15, dust=.3, chip=.5),
  'oilpaint': dict(col=(.02, .019, .018), rough=.32, var=.3, dust=.5, hz=1.),
- 'castal': dict(col=(.38, .375, .36), rough=.48, metal=.85, var=.25, dust=.35, bump=.2, bs=300),
- 'finned': dict(col=(.05, .05, .05), rough=.6, metal=.3, var=.3, dust=.4, rust=.15, bump=.15, bs=200),
- 'enamel': dict(col=(.0085, .0085, .009), rough=.20, var=.2, edge=(.14, .085, .055), ea=.7, dust=.66, chip=.8, fade=.15, rust=.02),
+ 'castal': dict(col=(.38, .375, .36), rough=.48, metal=.85, var=.25, dust=.35, bump=.07, bs=420, oil=.8),
+ 'finned': dict(col=(.05, .05, .05), rough=.6, metal=.3, var=.3, dust=.4, rust=.15, bump=.10, bs=260, oil=.5),
+ 'enamel': dict(col=(.0085, .0085, .009), rough=.20, var=.2, edge=(.14, .085, .055), ea=.7, dust=.60, hz=.75, chip=.8, fade=.12, rust=.02),
  'chassis': dict(col=(.02, .019, .018), rough=.72, var=.3, edge=(.12, .08, .05), dust=.85, hz=1.3, rust=.35, bump=.15),
  'iron': dict(col=(.045, .042, .04), rough=.62, metal=.35, var=.3, edge=(.22, .19, .17), dust=.45, rust=.3, bump=.25, bs=90),
  'steel': dict(col=(.42, .41, .40), rough=.42, metal=.9, var=.2, dust=.35, rust=.18),
  'chrome': dict(col=(.68, .67, .64), rough=.14, metal=1., var=.06, dust=.28, rust=.05),
  'nickel': dict(col=(.60, .56, .49), rough=.26, metal=1., var=.12, dust=.35, rust=.10),
  'brass': dict(col=(.62, .42, .16), rough=.34, metal=1., var=.2, dust=.3),
- 'rust': dict(col=(.17, .075, .035), rough=.88, metal=.15, var=.5, vs=14, dust=.35, bump=.4, bs=70),
+ 'rust': dict(col=(.105, .052, .030), rough=.88, metal=.15, var=.5, vs=14, dust=.35, bump=.4, bs=70),
  'galv': dict(col=(.40, .41, .41), rough=.52, metal=.75, var=.3, vs=16, dust=.35, rust=.2),
  'rubber': dict(col=(.028, .027, .026), rough=.86, var=.2, dust=.75, hz=1.2, bump=.05),
  'dark': dict(col=(.008, .008, .008), rough=.9, var=.1, dust=.15),
@@ -39,6 +40,8 @@ for n, k in {
  'mat': dict(col=(.03, .028, .026), rough=.92, var=.3, dust=.75, hz=2.5, bump=.2, bs=160),
  'leather': dict(col=(.045, .026, .017), rough=.5, var=.35, vs=9, edge=(.16, .10, .06), dust=.2, kind='pleat', bump=.10, bs=140),
  'leather_tan': dict(col=(.19, .092, .04), rough=.55, var=.35, vs=8, edge=(.30, .19, .10), dust=.2, kind='pleat', bump=.10, bs=140),
+ 'hide_tan': dict(col=(.21, .105, .045), rough=.5, var=.4, vs=7, edge=(.34, .22, .12), dust=.2, bump=.10, bs=140, chip=.3),
+ 'hide_blk': dict(col=(.03, .026, .023), rough=.45, var=.4, vs=7, edge=(.14, .09, .06), dust=.25, bump=.12, bs=140, chip=.3),
  'saddle': dict(col=(.10, .042, .018), rough=.45, var=.4, vs=9, edge=(.20, .11, .06), dust=.2, bump=.10, bs=140),
  'canvas': dict(col=(.155, .145, .092), rough=.95, var=.28, vs=4, dust=.45, hz=3.2, bump=.12, bs=240, kind='canvas'),
  'canvas_w': dict(col=(.42, .37, .27), rough=.95, var=.25, vs=4, dust=.4, hz=3.2, bump=.12, bs=240, kind='canvas'),
@@ -59,7 +62,7 @@ for n, k in {
  'tread': dict(kind='tread', col=(.028, .027, .026), rough=.88, var=.2, dust=.8, hz=1.2),
  'hay': dict(kind='wood', col=(.55, .40, .15), rough=.95, grain='x', dust=.1, bump=1., var=.6),
  'white': dict(col=(.72, .69, .60), rough=.4, var=.08, edge=(.3, .22, .15), dust=.45, rust=.08),
- 'cloth': dict(col=(.30, .27, .22), rough=.95, var=.15, dust=.1, bump=.15, bs=200),
+ 'cloth': dict(col=(.17, .15, .12), rough=.95, var=.15, dust=.1, bump=.15, bs=200),
 }.items(): spec(n, **k)
 
 class G:
@@ -88,7 +91,7 @@ def style(name):
     """Returns the preview material for a style, building it once."""
     m = bpy.data.materials.get('st_' + name)
     if m: return m
-    k = {**B, **SPEC[name]}; m = bpy.data.materials.new('st_' + name)
+    k = {**B, **SPEC[name]}; q = DIRT[0]; k.update(dust=k['dust'] * q, chip=k['chip'] * min(1, q * 1.1), ea=k['ea'] * min(1, .2 + q), fade=k['fade'] * q, rust=k['rust'] * min(1, .3 + q), rough=k['rough'] * ((.45 + .55 * min(1, q)) if name in ('paint', 'paint2', 'enamel', 'carved', 'walnut') else 1)); m = bpy.data.materials.new('st_' + name)
     if not m.node_tree: m.use_nodes = True
     g = G(m); b = principled(m); g.co = co0 = g.n('ShaderNodeTexCoord').outputs['Object']
     sx = g.n('ShaderNodeSeparateXYZ'); g.put(sx.inputs[0], g.co); X, Y, Z = sx.outputs
@@ -110,7 +113,7 @@ def style(name):
     if k['hue']: tone = M_('ADD', 1 - k['hue'], M_('MULTIPLY', isl, 2 * k['hue'])); cc = g.n('ShaderNodeCombineColor'); [g.put(cc.inputs[i], tone) for i in range(3)]; c = g.mix(1., c, cc.outputs[0], 'MULTIPLY')
     g.co = co0; big = g.noise(k['vs'], 7); fine = g.noise(70., 5)
     c = g.mix(1., c, g.mix(big, (1 - k['var'] * 1.6,) * 3, (1 + k['var'] * 1.6,) * 3), 'MULTIPLY'); r = M_('ADD', r, M_('MULTIPLY', M_('SUBTRACT', fine, .5), .20 if k['rough'] > .3 else .10), True)
-    if k['fade']: f = M_('MULTIPLY', M_('MULTIPLY', g.ramp(up, .2, .95), g.ramp(g.noise(2.2, 6), .25, .7)), k['fade']); lum = sum(base) / 3; c = g.mix(f, c, tuple(q * .45 + lum * .55 + .05 for q in base)); r = g.fmix(f, r, .62)
+    if k['fade']: f = M_('MULTIPLY', M_('MULTIPLY', g.ramp(up, .2, .95), g.ramp(g.noise(2.2, 8), .05, .95)), k['fade']); lum = sum(base) / 3; c = g.mix(f, c, tuple(q * .45 + lum * .55 + .018 for q in base)); r = g.fmix(f, r, .62)
     wear = 0.
     if k['rust']:
         n1 = g.noise(6.5, 9); lo = .64 - k['rust'] * .22; rm = M_('MULTIPLY', g.ramp(n1, lo, lo + .11), min(1, k['rust'] * 2.4 + .25)); rc = g.mix(g.noise(45., 5), (.075, .028, .014), (.24, .10, .038)); c = g.mix(rm, c, rc); r = g.fmix(rm, r, .88); me = g.fmix(rm, me, .1); wear = rm
@@ -120,11 +123,14 @@ def style(name):
     if k['chip']: # stone chips with a primer ring, denser low down; hairline scratches along the body
         dens = M_('ADD', M_('MULTIPLY', g.ramp(Z, 1.1, .4), .035), M_('MULTIPLY', M_('SUBTRACT', g.noise(2.4, 3), .5), .16)); n1 = M_('ADD', g.noise(62., 3), dens); pr = M_('MULTIPLY', g.ramp(n1, .735, .745), k['chip']); ru = M_('MULTIPLY', g.ramp(n1, .765, .775), k['chip']); c = g.mix(pr, c, (.13, .075, .05)); c = g.mix(ru, c, (.065, .026, .014)); r = g.fmix(pr, r, .8); wear = M_('MAXIMUM', wear, pr)
         sc = M_('MULTIPLY', g.ramp(g.noise(1., 2, stretch=(120., 2.2, 160.)), .755, .77), .55 * k['chip']); c = g.mix(sc, c, tuple(min(1, q * 1.5 + .06) for q in base)); r = g.fmix(sc, r, .55)
+    if k['oil']: # black oil weeping down the castings, dust stuck to it
+        ol = M_('MULTIPLY', g.ramp(M_('ADD', M_('MULTIPLY', g.noise(1., 5, stretch=(26., 26., 7.)), .6), M_('MULTIPLY', g.noise(60., 5), .4)), .46, .62), k['oil']); c = g.mix(ol, c, g.mix(g.noise(120., 3), (.012, .009, .006), (.055, .038, .024))); r = g.fmix(ol, r, .42); me = g.fmix(ol, me, .05)
     # dirt: film everywhere, dust low down and on ledges, washed streaks, mud spatter near the wheels
     dn = g.noise(3.1, 9); d2 = g.noise(16., 7); st = g.noise(1., 6, stretch=(34., 34., 1.5)); low = g.ramp(Z, k['hz'], .12); side = g.ramp(M_('ABSOLUTE', up), .6, .2)
-    d = M_('ADD', M_('MULTIPLY', g.ramp(d2, .30, .75), .16), M_('MULTIPLY', low, g.ramp(M_('ADD', M_('MULTIPLY', dn, .65), M_('MULTIPLY', d2, .35)), .30, .66))); d = M_('ADD', d, M_('MULTIPLY', g.ramp(up, .45, .97), M_('MULTIPLY', g.ramp(M_('ADD', M_('MULTIPLY', dn, .6), M_('MULTIPLY', d2, .4)), .38, .68), .52))); d = M_('ADD', d, M_('MULTIPLY', M_('MULTIPLY', g.ramp(st, .52, .74), side), M_('ADD', .10, M_('MULTIPLY', low, .35)))); d = M_('MULTIPLY', d, k['dust'], True)
+    nf = M_('ADD', M_('MULTIPLY', dn, .45), M_('MULTIPLY', d2, .55)); nw = g.ramp(nf, .22, .80)
+    d = M_('ADD', M_('ADD', .06, M_('MULTIPLY', nw, .12)), M_('MULTIPLY', M_('POWER', low, 1.4), M_('ADD', .32, M_('MULTIPLY', nw, .62)))); d = M_('ADD', d, M_('MULTIPLY', g.ramp(up, .55, 1.), M_('ADD', .16, M_('MULTIPLY', nw, .36)))); d = M_('ADD', d, M_('MULTIPLY', M_('MULTIPLY', g.ramp(st, .54, .78), side), M_('ADD', .07, M_('MULTIPLY', low, .22)))); d = M_('MULTIPLY', d, k['dust'], True)
     c = g.mix(M_('MULTIPLY', d, .92), c, g.mix(d2, tuple(q * .72 for q in DUST), tuple(q * 1.15 for q in DUST))); r = g.fmix(M_('POWER', d, .6), r, .93); me = g.fmix(d, me, 0.)
-    sp = M_('ADD', g.noise(105., 2), M_('MULTIPLY', M_('SUBTRACT', g.noise(9., 4), .5), .35)); sp = M_('MULTIPLY', M_('MULTIPLY', g.ramp(sp, .715, .735), g.ramp(Z, .95 if k['dust'] < 1 else 1.2, .3)), min(1., k['dust'] * 1.3)); c = g.mix(sp, c, g.mix(d2, MUD, tuple(q * .7 for q in DUST))); r = g.fmix(sp, r, .95); me = g.fmix(sp, me, 0.); d = M_('MAXIMUM', d, sp)
+    sp = M_('ADD', g.noise(105., 2), M_('MULTIPLY', M_('SUBTRACT', g.noise(9., 4), .5), .35)); sp = M_('MULTIPLY', M_('MULTIPLY', g.ramp(sp, .715, .735), g.ramp(Z, .95, .3)), min(1., k['dust'] * 1.3)); c = g.mix(sp, c, g.mix(d2, MUD, tuple(q * .7 for q in DUST))); r = g.fmix(sp, r, .95); me = g.fmix(sp, me, 0.); d = M_('MAXIMUM', d, sp)
     if k['bump']: hh = g.noise(k['bs'], 4); h = M_('ADD', h, M_('MULTIPLY', hh, .35)) if h is not None else hh
     if h is not None:
         bp = g.n('ShaderNodeBump'); bp.inputs['Strength'].default_value = {'pleat': .8, 'wood': .9}.get(kind, min(1, k['bump'] * 2.2)); bp.inputs['Distance'].default_value = {'pleat': .012, 'canvas': .012, 'wood': .0022}.get(kind, .003); g.put(bp.inputs['Height'], h); g.put(b.inputs['Normal'], bp.outputs[0])
@@ -149,7 +155,7 @@ def glass_dirt():
         g = np.random.default_rng(5); S = 1024
         def nz(a, b): return np.asarray(Image.fromarray((g.random((a, b)) * 255).astype('uint8')).resize((S, S), Image.BICUBIC)).astype(float) / 255
         n = sum(nz(4 * 2 ** i, 4 * 2 ** i) * .5 ** i for i in range(8)) / 2; st = nz(8, 340) * .6 + nz(24, 700) * .4; v, u = np.mgrid[0:S, 0:S] / S; e = np.minimum(np.minimum(u, 1 - u), np.minimum(v, (1 - v))) ; ed = np.clip(1 - e / .16, 0, 1) ** 1.8; low = np.clip(v * 1.5 - .7, 0, 1); dr = nz(420, 420) > .985
-        a = .10 + .10 * n + ed * (.25 + .55 * n) + low * .22 * n + .10 * np.clip(st - .55, 0, 1) * 3 + dr * .22; Image.fromarray(np.dstack([np.stack([170 + 0 * a, 152 + 0 * a, 124 + 0 * a], -1), np.clip(a, 0, .85) * 255]).astype('uint8')).save(f)
+        a = .05 + .08 * n + ed * (.25 + .55 * n) + low * .22 * n + .10 * np.clip(st - .55, 0, 1) * 3 + dr * .22; Image.fromarray(np.dstack([np.stack([170 + 0 * a, 152 + 0 * a, 124 + 0 * a], -1), np.clip(a, 0, .85) * 255]).astype('uint8')).save(f)
     return bpy.data.images.load(f, check_existing=True)
 
 def load_picture(name):

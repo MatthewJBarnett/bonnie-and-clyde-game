@@ -1,5 +1,5 @@
 """Shared chassis, cab, bed and load for the truck family."""
-import math
+import math, random
 from trucks_lib import *
 
 def duals(r=.42, w=.155, rim=.27, dish=.02, off=.095, st='wheel', nh=6, nt=30):
@@ -24,7 +24,9 @@ def truck(rad=None, hd=None, wheels=True, colors=None, fender_st='enamel', y1=2.
     sweep([(.31, -1.98, .66), (.33, -1.6, .72), (.44, -1.05, .72), (.50, -.72, .66)], [(-.004, -.10), (.004, -.10), (.004, .12), (-.004, .12)], fender_st, up=(0, 0, 1)).mir()
     fender(fender_st, [(-2.285, .44), (-2.255, .62), (-2.13, .82), (-1.93, .945), (-1.70, .985), (-1.47, .945), (-1.25, .82), (-1.06, .64), (-.88, .50), (-.70, .445)], lambda t: lerp(.50, .37, min(1, t * 4)) if t < .55 else lerp(.37, .56, min(1, (t - .55) * 2.5)), lambda t: lerp(xo - .12, xo, min(1, t * 4)) ** 1., crown=.075, lip=.045, lipi=.02)
     rod([(-.62, -1.86, .90), (-.42, -1.865, .945), (.42, -1.865, .945), (.62, -1.86, .90)], .013, fender_st, 7); headlamp(.44, -1.93, 1.055, .108, lampst, 1.15, post=(.44, -1.865, .945))
-    bumper(-2.36, .55, .80, bump, .085, .05)
+    bumper(-2.36, .55, .80, bump, .066, .06, d=.007)
+    # valance under the radiator with the crank hole, frame horns and front spring shackles
+    prism('y', [(-.31, .70), (.31, .70), (.335, .64), (.30, .50), (.20, .455), (-.20, .455), (-.30, .50), (-.335, .64)], -1.862, -1.854, fender_st, 0, holes=(circ(.032, 14),) if 0 else ()); lathe([(.030, 0), (.045, 0), (.045, .006), (.030, .006)], (0, -1.868, .56), 'y', 18, 'steel', closed=True, cap=.001); cyl((0, -1.866, .56), 'y', .030, .004, 'dark', 16); bolts([(x, -1.863, z) for x in (-.27, .27) for z in (.55, .66)], '-y', 'iron', .008)
     # running boards
     with at(uv=.8):
         box((.56 + xo) / 2, lerp(-.70, cabrear + .06, .5), .435, xo - .56, cabrear + .78, .022, fender_st, .008).mir(); box((.58 + xo) / 2, lerp(-.70, cabrear + .06, .5), .450, xo - .60, cabrear + .72, .010, 'mat', .003).mir(); rod([(xo, -.70, .437), (xo, cabrear + .06, .437)], .012, 'steel', 6).mir()
@@ -68,3 +70,26 @@ def sack(x, y, z, r, L=.66, W=.40, H=.19, st='burlap'):
         t = i / 8 * 2 - 1; k = max(.02, 1 - abs(t) ** 3.4); g = (1 - abs(t) ** 5 * .35); rows.append([((math.cos(a) * W / 2 * g * abs(math.cos(a)) ** -.25 if abs(math.cos(a)) > .01 else 0) + .008 * math.sin(a * 3 + i), t * L / 2 + .012 * math.cos(a * 2), math.sin(a) * H / 2 * k * (1 + .08 * math.sin(i * 1.7 + a))) for a in [2 * pi * j / 14 for j in range(14)]])
     return grid(rows, st, wrap=True, cap=True).xf(M.Translation((x, y, z)) @ M.Rotation(r, 4, 'Z'))
 
+
+def bale(ms, L=.94, W=.46, H=.36, seed=1):
+    """Wire-tied straw bale: a dense core wrapped in real stalks. ms: one matrix per bale."""
+    R = random.Random(seed); core = box(0, 0, 0, L - .03, W - .03, H - .03, 'hay', .04, 3); S = .118; tiles = []
+    def clump(along):
+        vs, fs = [], []
+        for i in range(125):
+            c = V((R.uniform(-S, S), R.uniform(-S, S), R.uniform(-.012, .012))); a = R.gauss(0, .42) if along else R.uniform(0, pi); l = R.uniform(.05, .15) if along else R.uniform(.012, .05); t = V((math.cos(a), math.sin(a), R.gauss(0, .13 if along else .7))).normalized(); r = R.uniform(.0011, .0024); s = t.cross(V((0, 0, 1))).normalized(); u = s.cross(t); b = len(vs)
+            for e in (-l, l): vs += [tuple(c + t * e + (s * math.cos(q) + u * math.sin(q)) * r) for q in (HP, HP + 2.1, HP + 4.2)]
+            fs += [(b, b + 1, b + 4, b + 3), (b + 1, b + 2, b + 5, b + 4), (b + 2, b, b + 3, b + 5), (b, b + 2, b + 1), (b + 3, b + 4, b + 5)]
+        p = raw(vs, fs, 'straw', weld=False); p.uv = .5; return p
+    kinds = [clump(True), clump(True), clump(False)]; places = [[], [], []]; nx, ny, nz_ = 5, 2, 2
+    def tile(n, du, dv, o, k): F = M((du, dv, n)).transposed().to_4x4(); places[k].append(M.Translation(o) @ F)
+    X, Y, Z = V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1))
+    for sg in (1, -1):
+        for i in range(nx):
+            x = lerp(-L / 2 + .09, L / 2 - .09, i / (nx - 1))
+            for j in range(ny): v = (j - .5) * W * .5; tile(Z * sg, X, Y * sg, V((x, v, sg * (H / 2 - .008))), (i + j) % 2); v = (j - .5) * H * .5; tile(Y * sg, X, -Z * sg, V((x, sg * (W / 2 - .008), v)), (i + j + 1) % 2)
+        for j in range(2):
+            for k in range(2): tile(X * sg, Y, Z * sg, V((sg * (L / 2 - .008), (j - .5) * W * .5, (k - .5) * H * .5)), 2)
+    ties = [rod([(o, -W / 2 + .004, -H / 2 + .02), (o, -W / 2 + .004, H / 2 - .02), (o, -W / 2 + .02, H / 2 - .003), (o, W / 2 - .02, H / 2 - .003), (o, W / 2 - .004, H / 2 - .02), (o, W / 2 - .004, -H / 2 + .02), (o, W / 2 - .02, -H / 2 + .003), (o, -W / 2 + .02, -H / 2 + .003)], .0022, 'iron', 6, closed=True) for o in (-.2, .2)]
+    def put(p, mats): p.xf(mats[0]); iv = mats[0].inverted(); p.dup(*[q @ iv for q in mats[1:]])
+    put(core, list(ms)); [put(t, list(ms)) for t in ties]; [put(k, [m @ q for m in ms for q in pl]) for k, pl in zip(kinds, places)]

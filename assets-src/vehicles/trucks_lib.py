@@ -31,7 +31,9 @@ class Part:
         return s.dup(M.Translation((2 * x, 0, 0)) @ M.Scale(-1, 4, (1, 0, 0)))
     def copy(s): p = Part(s.me.copy()); p.node, p.lod, p.uv = s.node, s.lod, s.uv; return p
     def drop(s): PARTS.remove(s); return s
-    def xf(s, m): s.me.transform(m); (m.determinant() < 0) and s.me.flip_normals(); return s
+    def xf(s, m):
+        if s.dups: iv = m.inverted(); s.dups = [(m @ a @ iv, nd) for a, nd in s.dups]
+        s.me.transform(m); (m.determinant() < 0) and s.me.flip_normals(); return s
 
 def tobj(me): o = bpy.data.objects.new('t', me); bpy.context.collection.objects.link(o); return o
 def domod(p, typ, **k):
@@ -124,6 +126,11 @@ def cyl(pos, axis, r, h, st, n=12, bev=.004): b = min(bev, r * .4, h * .4); retu
 def rr(u0, u1, v0, v1, r, n=8):
     out = []
     for cx, cy, a in ((u1 - r, v1 - r, 0), (u0 + r, v1 - r, 1), (u0 + r, v0 + r, 2), (u1 - r, v0 + r, 3)): out += [(cx + r * math.cos((a + i / n) * HP), cy + r * math.sin((a + i / n) * HP)) for i in range(n + 1)]
+    return out
+def dense(o, step=.04):
+    """Closed outline with long edges cut up, so trim can follow a curved panel."""
+    out = []
+    for (a, b), (c, d) in zip(o, o[1:] + o[:1]): n = max(1, math.ceil(math.hypot(c - a, d - b) / step)); out += [(lerp(a, c, i / n), lerp(b, d, i / n)) for i in range(n)]
     return out
 def prism(axis, outline, a0, a1, st='dark', bev=0, holes=()):
     f = {'x': lambda u, v, w: (w, u, v), 'y': lambda u, v, w: (u, w, v), 'z': lambda u, v, w: (u, v, w)}[axis]; bm = bmesh.new(); es = []
@@ -225,7 +232,7 @@ def lettering(txt, size, depth):
     k = (txt, size, depth)
     if k not in _LET:
         c = bpy.data.curves.new('t', 'FONT'); c.body = txt; c.size = size; c.extrude = depth / 2; c.resolution_u = 2; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.space_character = 1.15
-        c.font = bpy.data.fonts.load('/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf', check_existing=True); o = bpy.data.objects.new('t', c); bpy.context.collection.objects.link(o); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); _LET[k] = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); bpy.data.objects.remove(o)
+        c.font = bpy.data.fonts.load(__import__('os').environ.get('BC_FONTS', '/usr/share/fonts/truetype') + '/liberation/LiberationSans-Bold.ttf', check_existing=True); o = bpy.data.objects.new('t', c); bpy.context.collection.objects.link(o); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); _LET[k] = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); bpy.data.objects.remove(o)
     return _LET[k].copy()
 def tread_blocks(w, kind):
     """One pitch: list of polygons in (across, along) with along in 0..1."""
@@ -312,7 +319,7 @@ def chassis(y0, y1, zt, fy, ry, wr, tf, tr, w=.36, h=.15, cross=(), diff=.17, ex
     with at(uv=uv, lod=2):
         kick = curve([(y0, zt - .05), (fy + .35, zt - .05), (fy + .9, zt), (y1, zt)]); ys = [y0, fy - .1, fy + .3, fy + .6, fy + .9, lerp(fy, ry, .6), y1]
         sweep([(w, y, kick(y) - h / 2) for y in ys], lambda t: [(-.024, -h * .5), (.024, -h * .5), (.024, -h * .5 + .008), (-.012, -h * .5 + .008), (-.012, h * .5 - .008), (.024, h * .5 - .008), (.024, h * .5), (-.024, h * .5)], 'chassis', up=(0, 0, 1)).mir()
-        for y in (y0 + .05, lerp(fy, ry, .45), ry - .3, ry + .3, y1 - .04, *cross): box(0, y, kick(y) - h / 2, w * 2 - .03, .07, h * .8, 'chassis', .008)
+        for y in (fy - .03, lerp(fy, ry, .45), ry - .3, ry + .3, y1 - .04, *cross): box(0, y, kick(y) - h / 2, w * 2 - .03, .07, h * .8, 'chassis', .008)
         sweep([(-tf + .06, fy, wr), (-.5, fy, wr), (-.36, fy, wr - .05), (.36, fy, wr - .05), (.5, fy, wr), (tf - .06, fy, wr)], [(-.022, -.03), (.022, -.03), (.022, -.018), (.008, -.012), (.008, .012), (.022, .018), (.022, .03), (-.022, .03), (-.022, .018), (-.008, .012), (-.008, -.012), (-.022, -.018)], 'chassis', up=(0, 0, 1))
         rod([(-tf + .10, fy + .16, wr - .03), (tf - .10, fy + .16, wr - .03)], .013, 'iron', 6)
         lathe([(0, -tr + .06), (.045, -tr + .06), (.045, -.22), (.075, -.17), (diff, -.06), (diff, .06), (.075, .17), (.045, .22), (.045, tr - .06), (0, tr - .06)], (0, ry, wr), 'x', 12, 'chassis')
@@ -450,7 +457,7 @@ def picture(name, w, h, draw, bg=(0, 0, 0, 0), wear=.25, seed=3):
     f = os.path.join(kit.ROOT, '.tmp', 'bake', 'trucks', name.replace(':', '_') + '.png'); os.makedirs(os.path.dirname(f), exist_ok=True); w, h = w * 2, h * 2; K = 4; im = Image.new('RGBA', (w * 2, h * 2), bg); d = ImageDraw.Draw(im); d.im_ = im; draw(d, None, w * 2, h * 2, K)
     a = np.asarray(im.resize((w, h), Image.LANCZOS)).astype(float); g = np.random.default_rng(seed); nz = lambda c: np.asarray(Image.fromarray((g.random((h // c + 3, w // c + 3)) * 255).astype('uint8')).resize((w, h), Image.BICUBIC)).astype(float) / 255
     # hand edge: shift pixels by a small smooth field
-    dx, dy = ((nz(14) - .5) * 3.2).round().astype(int), ((nz(14) - .5) * 3.2).round().astype(int); Y, X = np.mgrid[0:h, 0:w]; a = a[np.clip(Y + dy, 0, h - 1), np.clip(X + dx, 0, w - 1)]
+    dx, dy = ((nz(14) - .5) * 1.7).round().astype(int), ((nz(14) - .5) * 1.7).round().astype(int); Y, X = np.mgrid[0:h, 0:w]; a = a[np.clip(Y + dy, 0, h - 1), np.clip(X + dx, 0, w - 1)]
     n = nz(60) * .45 + nz(16) * .3 + nz(5) * .25; q = nz(40) * .4 + nz(9) * .3 + nz(2) * .3; crack = np.abs(nz(7) - .5) * nz(30); col = a[..., :3].copy()
     if bg[3] == 0:
         m = col[a[..., 3] > 200].mean(0) if (a[..., 3] > 200).any() else 0; k = a[..., 3:] / 255; col = col * k + m * (1 - k)
@@ -461,7 +468,9 @@ def text(d, F, s, cx, cy, size, col, fam='slab', b=True, i=False, K=3, shadow=No
     """Sign-painter lettering centred at (cx, cy) in the picture's nominal pixels: squash, letter spacing, arch, block shade, outline."""
     from PIL import Image, ImageDraw, ImageFont
     sq *= .74 if fam == 'narrow' else 1
-    f = ImageFont.truetype('/usr/share/fonts/truetype/' + FONTS['ital' if i and fam == 'serif' else fam], int(size * K)); W = [f.getlength(c) * sq + sp * K for c in s]; T = sum(W) - sp * K; x = cx * K - T / 2; P = int(size * K * .35)
+    f = ImageFont.truetype('/usr/share/fonts/truetype/' + FONTS['ital' if i and fam == 'serif' else fam], int(size * K)); W = [f.getlength(c) * sq + sp * K for c in s]; T = sum(W) - sp * K; lim = .93 * d.im_.width
+    if T > lim: q = lim / T; sq *= q; sp *= q; W = [w * q for w in W]; T = lim
+    x = cx * K - T / 2; P = int(size * K * .35)
     for pas in ((0, 1) if shadow else (1,)):
         x = cx * K - T / 2
         for c, w in zip(s, W):
@@ -483,7 +492,9 @@ def plate_image(txt, state='TEXAS', yr='33', bg=(24, 25, 28, 255), fg=(222, 205,
     picture('plate', 512, 248, dr, bg=bg, wear=.30)
 
 # ---------- assembly, bake, LODs, export ----------
-def reset(paint): kit.reset(); _LET.clear(); PARTS.clear(); PIV.clear(); PAR.clear(); EMPTY.clear(); WHEELS.clear(); TM.OUT.clear(); TM.PAINT[0] = paint
+_SPEC0 = {}
+def reset(paint, dirt=1.):
+    _SPEC0 or _SPEC0.update(SPEC); SPEC.clear(); SPEC.update(_SPEC0); kit.reset(); _LET.clear(); PARTS.clear(); PIV.clear(); PAR.clear(); EMPTY.clear(); WHEELS.clear(); TM.OUT.clear(); TM.PAINT[0] = paint; TM.DIRT[0] = dirt
 def arrays(p):
     me = p.me; me.calc_loop_triangles(); n = len(me.vertices); co = np.empty(n * 3); me.vertices.foreach_get('co', co); T = len(me.loop_triangles); tv = np.empty(T * 3, int); tl = np.empty(T * 3, int); mi = np.empty(T, int); me.loop_triangles.foreach_get('vertices', tv); me.loop_triangles.foreach_get('loops', tl); me.loop_triangles.foreach_get('material_index', mi)
     uv = np.zeros((T * 3, 2)); L = me.uv_layers.active
@@ -504,7 +515,7 @@ def world(s):
     w = s.world; w.node_tree or setattr(w, 'use_nodes', True); t = w.node_tree; bg = next(n for n in t.nodes if n.type == 'BACKGROUND')
     if bg.inputs[0].links: return
     g = TM.G(w); sk = g.n('ShaderNodeTexSky'); sk.sky_type = 'MULTIPLE_SCATTERING'; sk.sun_disc = False; sk.sun_elevation = math.radians(42); sk.sun_rotation = math.radians(145); g.co = g.n('ShaderNodeTexCoord').outputs['Generated']; sp = g.n('ShaderNodeSeparateXYZ'); g.put(sp.inputs[0], g.co); z = sp.outputs[2]
-    hgt = g.math('ADD', .015, g.math('MULTIPLY', g.ramp(g.noise(5., 8), .35, .8), .10)); tr = g.ramp(g.math('SUBTRACT', z, hgt), .006, -.006); gr = g.ramp(z, .0, -.02); c = g.mix(tr, sk.outputs[0], (.16, .19, .10)); c = g.mix(gr, c, (1.1, .85, .6)); g.put(bg.inputs[0], c); bg.inputs[1].default_value = .16
+    hgt = g.math('ADD', .015, g.math('MULTIPLY', g.ramp(g.noise(9., 9), .35, .8), .045)); tr = g.ramp(g.math('SUBTRACT', z, hgt), .006, -.006); gr = g.ramp(z, .0, -.02); c = g.mix(tr, sk.outputs[0], (.16, .19, .10)); c = g.mix(gr, c, (1.1, .85, .6)); g.put(bg.inputs[0], c); bg.inputs[1].default_value = .115
 def ground():
     m = bpy.data.materials.get('ground_')
     if m: return m
@@ -515,10 +526,10 @@ def shots(name, objs, views, size=(900, 600), samples=24, focus=None):
     s = bpy.context.scene; s.cycles.samples = samples; s.render.resolution_x, s.render.resolution_y = size; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = .35; bpy.context.view_layer.update(); world(s)
     P = [o.matrix_world @ V(c) for o in objs if o.type == 'MESH' for c in o.bound_box]; lo = V([min(p[i] for p in P) for i in range(3)]); hi = V([max(p[i] for p in P) for i in range(3)]); mid = (lo + hi) / 2; R = (hi - lo).length / 2; made = []
     def add(n, d): o = bpy.data.objects.new(n, d); s.collection.objects.link(o); made.append(o); return o
-    sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 4.2; sun.angle = .0095; sun.color = (1, .93, .84); add('sun', sun).rotation_euler = (.80, .10, -.60)
+    sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 5.6; sun.angle = .0095; sun.color = (1, .93, .84); add('sun', sun).rotation_euler = (.80, .10, -.60)
     fl = kit.mesh('floor_', [(-60, -60, lo.z), (60, -60, lo.z), (60, 60, lo.z), (-60, 60, lo.z)], [(0, 1, 2, 3)], ground()); made.append(fl); cam = bpy.data.cameras.new('cam'); cam.lens = 55; c = add('cam', cam); s.camera = c; ims = []
     for i, v in enumerate(views):
-        tgt, k = (mid, 1.) if len(v) == 3 else (V(v[3]), v[4]); d = V(v[:3]).normalized(); c.location = tgt + d * R * 2.75 * k; c.location.z = max(c.location.z, .12); c.rotation_euler = (tgt - c.location).to_track_quat('-Z', 'Y').to_euler(); f = os.path.join(kit.ROOT, '.tmp', 'bake', 'trucks', f'v_{name}_{i}.png'); s.render.filepath = f; bpy.ops.render.render(write_still=True); ims.append(Image.open(f).convert('RGB'))
+        tgt, k = (mid, 1.) if len(v) == 3 else (V(v[3]), v[4]); d = V(v[:3]).normalized(); c.location = tgt + d * R * 2.95 * k; c.location.z = max(c.location.z, .12); c.rotation_euler = (tgt - c.location).to_track_quat('-Z', 'Y').to_euler(); f = os.path.join(kit.ROOT, '.tmp', 'bake', 'trucks', f'v_{name}_{i}.png'); s.render.filepath = f; bpy.ops.render.render(write_still=True); ims.append(Image.open(f).convert('RGB'))
     n = 2 if len(ims) > 1 else 1; W, H = size; sh = Image.new('RGB', (W * n, H * math.ceil(len(ims) / n)))
     for i, im in enumerate(ims): sh.paste(im, (i % n * W, i // n * H))
     f = os.path.join(kit.ROOT, 'shots', 'blender', name + '.png'); os.makedirs(os.path.dirname(f), exist_ok=True); sh.save(f); print('SHEET', f)
@@ -541,7 +552,7 @@ def finish(name, paint, final=False, views=None, size=4096, note='', tags=(), zo
     def getuv(): L = me.uv_layers.active; q = np.empty(len(me.loops) * 2); L.uv.foreach_get('vector', q); return q.reshape(-1, 3, 2)
     # small fixings need less of the atlas than panels do
     uv = getuv() * np.array([PARTS[i].uv * (.6 if float((raws[i][0].max(0) - raws[i][0].min(0)).max()) < .06 else 1) for i in pid])[:, None, None]; me.uv_layers.active.uv.foreach_set('vector', uv.reshape(-1))
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=.0007, shape_method='CONVEX' if len(pid) < 400000 else 'AABB'); bpy.ops.object.mode_set(mode='OBJECT'); uv = getuv(); fill = float(np.abs(np.cross(uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0])).sum() / 2); co = np.concatenate([a[0][t] for a, t, *_ in [((i[0],), i[1]) for i in items] for a in a]) if 0 else None; print('UNIQUE', len(pid), 'UV fill', round(fill, 3), uv.min(), uv.max(), flush=True)
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=.0007, shape_method='CONVEX' if len(pid) < 400000 else 'AABB'); bpy.ops.object.mode_set(mode='OBJECT'); uv = getuv(); fill = float(np.abs((lambda a, b: a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0])(uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0])).sum() / 2); print('UNIQUE', len(pid), 'UV fill', round(fill, 3), uv.min(), uv.max(), flush=True)
     occ = [(a[0], a[1][k], a[2][k], a[3][k]) for a in allit[len(raws):] + whe for k in [np.array([not m.startswith(('glass', 'light_lens', 'decal')) for m in a[2]])] if k.any()]; oc = build('occ', occ, get, wn=False) if occ else None
     def bake(kind, sz, sm):
         im = bpy.data.images.new('b_' + kind, sz, sz, alpha=False, float_buffer=kind == 'normal'); im.colorspace_settings.name = 'sRGB' if kind == 'color' else 'Non-Color'; s.cycles.samples = sm; TM.bake_mode(kind if kind in ('color', 'orm', 'mask') else None)
@@ -550,7 +561,7 @@ def finish(name, paint, final=False, views=None, size=4096, note='', tags=(), zo
     s.world.light_settings.distance = .35; H = size // 2; ao = bake('ao', H, 20)[..., 0]; col = bake('color', size, 4); orm = bake('orm', H, 5); msk = bake('mask', H, 4); nor = bake('normal', size, 4); TM.bake_mode(None)
     k5 = [.06, .24, .4, .24, .06]; ao = sum(w * np.roll(ao, i - 2, 0) for i, w in enumerate(k5)); ao = sum(w * np.roll(ao, i - 2, 1) for i, w in enumerate(k5)); ao = np.clip(ao * 1.12, 0, 1); up2 = lambda a: np.repeat(np.repeat(a, 2, 0), 2, 1)
     # grime settles where the air does not reach
-    cv = np.clip((.62 - ao) / .5, 0, 1) * (msk[..., 0] + msk[..., 1] + .55).clip(0, 1); C2 = up2(cv)[..., None] * .62; col[..., :3] = col[..., :3] * (1 - C2) + np.array([.17, .125, .085]) * .75 * C2; orm[..., 1] += (.92 - orm[..., 1]) * cv * .7; orm[..., 2] *= 1 - cv * .6; orm[..., 0] = ao; msk[..., 1] = np.maximum(msk[..., 1], cv); D = os.path.join(kit.ROOT, '.tmp', 'bake', 'trucks')
+    cv = np.clip((.62 - ao) / .5, 0, 1) * (msk[..., 0] + msk[..., 1] + .55).clip(0, 1) * min(1, .25 + TM.DIRT[0]); C2 = up2(cv)[..., None] * .62; col[..., :3] = col[..., :3] * (1 - C2) + np.array([.31, .25, .19]) * C2; orm[..., 1] += (.92 - orm[..., 1]) * cv * .7; orm[..., 2] *= 1 - cv * .6; orm[..., 0] = ao; msk[..., 1] = np.maximum(msk[..., 1], cv); D = os.path.join(kit.ROOT, '.tmp', 'bake', 'trucks')
     from PIL import Image
     def img(n, a, sp, jpg):
         f = os.path.join(D, f'{name}_{n}.' + ('jpg' if jpg else 'png')); Image.fromarray((np.clip(a[::-1, :, :3], 0, 1) * 255 + .5).astype('uint8')).save(f, **(dict(quality=94, subsampling=0) if jpg else {})); im = bpy.data.images.load(f); im.name = f'{name}_{n}'; im.colorspace_settings.name = sp; return im
@@ -587,7 +598,7 @@ def finish(name, paint, final=False, views=None, size=4096, note='', tags=(), zo
         u0, u1 = lerp(ya, yb, i / hulls), lerp(ya, yb, (i + 1) / hulls); q = B_[(B_[:, 1] >= u0 - .05) & (B_[:, 1] <= u1 + .05)]
         if len(q) < 8: continue
         l, h = np.percentile(q, .5, 0), np.percentile(q, 99.5, 0); x0, x1, z0, z1 = l[0], h[0], l[2], h[2]; o = kit.mesh(f'UCX_body_{i + 1:02d}', [(x, y, z) for z in (z0, z1) for x, y in ((x0, u0), (x1, u0), (x1, u1), (x0, u1))], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], smooth=False, parent=root); ucx.append(o)
-    f = kit.export(f'vehicles/{name}', objs + ucx); [bpy.data.objects.remove(o) for o in ucx]; shots(name, ms, list(views) + list(zoom), samples=32)
+    f = kit.export(f'vehicles/{name}', objs + ucx); [bpy.data.objects.remove(o) for o in ucx]; shots(name, ms, [views[0], views[1], *(list(zoom)[:2] or views[2:4])], size=(900, 600), samples=20)
     P = np.array([o.matrix_world @ V(c) for o in ms for c in o.bound_box]); sz = P.max(0) - P.min(0); cat = os.path.join(OUTD, 'catalog_trucks.json'); J = json.load(open(cat)) if os.path.exists(cat) else []; r3 = lambda v: [round(float(q), 3) for q in v]; wh = {k: r3(PIV[k]) for k in nodes if k.startswith('wheel_')}; wh.update({d: r3(p) for d, _, p in WHEELS})
     J = [j for j in J if j['name'] != name] + [dict(name=name, file=f'vehicles/{name}.glb', mask=f'vehicles/{name}_mask.png', size=r3(sz), tris=nt, mb=round(os.path.getsize(f) / 1e6, 1), tags=list(tags), nodes=sorted(nodes) + [w[0] for w in WHEELS], sockets={k: r3(v) for k, v in EMPTY.items()}, wheels=wh, build=f'tools/blender.sh assets-src/vehicles/trucks.py {name} final', notes=note)]
     json.dump(sorted(J, key=lambda j: j['name']), open(cat, 'w'), indent=1); print('DONE', name, nt, sz, flush=True)

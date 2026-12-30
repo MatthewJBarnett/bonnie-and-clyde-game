@@ -8,23 +8,36 @@ const client=port=>new Promise((ok,fail)=>{const ws=new WebSocket(`ws://127.0.0.
   quiet:async(ms=80)=>{await new Promise(r=>setTimeout(r,ms));return got.length===0}};
  ws.onmessage=e=>{const m=e.data[0]==='{'?JSON.parse(e.data):e.data;waiting.length?waiting.shift()(m):got.push(m)};ws.onopen=()=>ok(c);ws.onerror=fail});
 const withServer=(opts,f)=>async()=>{const s=await startServer({port:0,...opts});try{await f(s)}finally{await s.close()}};
-const pair=async s=>{const a=await client(s.port),b=await client(s.port);a.send({t:'host'});const room=await a.next();b.send({t:'join',code:room.code.toLowerCase()});const seat=await b.next();assert.equal(seat.role,'guest');
- assert.deepEqual([await a.next(),await b.next()],[{t:'peer',on:true},{t:'peer',on:true}]);return{a,b,room,seat}};
+const CAST=['clyde','bonnie','dillinger','floyd','nelson','kelly','ma_barker'];
+const until=async(c,f)=>{for(;;){const m=await c.next();if(f(m))return m}}; // skips messages that do not match
+const rosterOf=(c,f)=>until(c,m=>m.t==='roster'&&f(m));
+// n players in one room, each with a character
+const party=async(s,n)=>{const all=[];let code;for(let i=0;i<n;i++){const c=await client(s.port);c.send(i?{t:'join',code:code.toLowerCase(),v:1,name:'P'+i}:{t:'host',v:1,name:'P0'});const room=await until(c,m=>m.t==='room');code=room.code;assert.equal(room.id,i);c.seat={code,token:room.token};c.send({t:'pick',character:CAST[i]});all.push(c)}
+ for(const c of all)await rosterOf(c,m=>m.players.length===n&&m.players.every(p=>p.character));return{all,code}};
 
-test('two players are paired and game messages pass both ways unchanged',withServer({},async s=>{const {a,b,room}=await pair(s);assert.match(room.code,/^[A-Z]{5}$/);
- a.send('P{"k":"x"}');assert.equal(await b.next(),'P{"k":"x"}');b.send('S{"t":1}');assert.equal(await a.next(),'S{"t":1}');
- const big='P'+'é'.repeat(20000);a.send(big);assert.equal(await b.next(),big)}));
-test('a wrong code and a third player are refused',withServer({},async s=>{const {room}=await pair(s),c=await client(s.port);
- c.send({t:'join',code:'ZZZZZ'});assert.equal((await c.next()).t,'refused');c.send({t:'join',code:room.code});assert.match((await c.next()).reason,/two players/)}));
-test('guessing codes gets the connection closed',withServer({},async s=>{const c=await client(s.port);for(let i=0;i<8;i++)c.send({t:'join',code:'AAAA'+i});assert.equal((await c.closed).code,1008)}));
-test('a player cannot forge a server message to the other',withServer({},async s=>{const {a,b}=await pair(s);a.send({t:'closed',reason:'fake'});assert.ok(await b.quiet())}));
-test('a dropped player gets the same seat back; a wrong token does not',withServer({},async s=>{const {a,b,seat}=await pair(s);b.close();assert.deepEqual(await a.next(),{t:'peer',on:false});
- const thief=await client(s.port);thief.send({t:'resume',code:seat.code,token:'nope'});assert.equal((await thief.next()).t,'refused');
- const back=await client(s.port);back.send({t:'resume',code:seat.code,token:seat.token});assert.equal((await back.next()).resumed,true);assert.deepEqual(await a.next(),{t:'peer',on:true})}));
-test('the room closes for the guest when the host leaves, and reopens a seat when the guest leaves',withServer({},async s=>{const {a,b,room}=await pair(s);
- b.send({t:'leave'});assert.deepEqual(await a.next(),{t:'peer',on:false,left:true});const c=await client(s.port);c.send({t:'join',code:room.code});assert.equal((await c.next()).role,'guest');await c.next();
- a.send({t:'leave'});assert.equal((await c.next()).t,'closed');assert.equal(s.rooms.size,0)}));
-test('a seat is given up after the grace period',withServer({graceMs:60},async s=>{const a=await client(s.port);a.send({t:'host'});await a.next();a.close();await new Promise(r=>setTimeout(r,200));assert.equal(s.rooms.size,0)}));
+test('six players share a room and everyone hears everyone, marked with who spoke',withServer({},async s=>{const {all,code}=await party(s,6);assert.match(code,/^[A-Z]{5}$/);
+ for(const c of all)c.send('P{"k":"hi"}');for(const [i,c] of all.entries()){const from=new Set();for(let n=0;n<5;n++){const m=await c.next();assert.equal(m.slice(2),'{"k":"hi"}');from.add(+m[1])}assert.deepEqual([...from].sort(),[0,1,2,3,4,5].filter(x=>x!==i))}
+ all[2].send('T4{"k":"psst"}');assert.equal(await all[4].next(),'P2{"k":"psst"}');for(const i of [0,1,3,5])assert.ok(await all[i].quiet(20));
+ const big='P'+'"'+'é'.repeat(20000)+'"';all[0].send(big);assert.equal(await all[1].next(),'P0'+big.slice(1))}));
+test('a seventh player, a wrong code and an old version are refused',withServer({},async s=>{const {all,code}=await party(s,6);const c=await client(s.port);
+ c.send({t:'join',code,v:1});assert.match((await c.next()).reason,/6 players/);c.send({t:'join',code:'ZZZZZ',v:1});assert.equal((await c.next()).t,'refused');
+ all[5].send({t:'leave'});c.send({t:'join',code,v:0});assert.match((await c.next()).reason,/version/);c.send({t:'join',code,v:1});assert.equal((await until(c,m=>m.t==='room')).id,5)}));
+test('no two players get the same character, and only the ten can be picked',withServer({},async s=>{const {all}=await party(s,2),[a,b]=all;
+ b.send({t:'pick',character:'clyde'});assert.match((await until(b,m=>m.t==='denied')).reason,/Clyde Barrow is already taken/);
+ b.send({t:'pick',character:'constructor'});b.send({t:'pick',character:'hamer'});b.send({t:'pick',character:'kelly'});assert.equal((await rosterOf(a,()=>true)).players[1].character,'kelly');
+ a.send({t:'pick',character:'bonnie'});await rosterOf(b,m=>m.players[0].character==='bonnie')}));
+test('names are cleaned',withServer({},async s=>{const c=await client(s.port);c.send({t:'host',v:1,name:'  A\u0000\u202Eb'+'x'.repeat(40)});assert.equal((await rosterOf(c,()=>true)).players[0].name,'Ab'+'x'.repeat(14))}));
+test('guessing codes gets the connection closed',withServer({},async s=>{const c=await client(s.port);for(let i=0;i<8;i++)c.send({t:'join',code:'AAAA'+i,v:1});assert.equal((await c.closed).code,1008)}));
+test('a player cannot forge server messages or another sender',withServer({},async s=>{const {all:[a,b]}=await party(s,2);a.send({t:'roster',host:1,players:[]});a.send({t:'closed'});a.send('P1{"k":"fake"}');assert.equal(await b.next(),'P01{"k":"fake"}');assert.ok(await b.quiet())}));
+test('a dropped player keeps seat and character; a wrong token does not work',withServer({},async s=>{const {all:[a,b]}=await party(s,2);b.close();assert.equal((await rosterOf(a,m=>!m.players[1].on)).players[1].character,'bonnie');
+ const thief=await client(s.port);thief.send({t:'resume',code:b.seat.code,token:'nope'});assert.equal((await thief.next()).t,'refused');
+ const back=await client(s.port);back.send({t:'resume',...b.seat});assert.equal((await back.next()).resumed,true);assert.equal((await rosterOf(a,m=>m.players[1].on)).host,0)}));
+test('when the host leaves someone else becomes host and the game goes on',withServer({},async s=>{const {all:[a,b,c]}=await party(s,3);a.send({t:'leave'});assert.equal((await rosterOf(c,m=>m.players.length===2)).host,1);
+ b.send({t:'leave'});assert.equal((await rosterOf(c,m=>m.players.length===1)).host,2);c.send({t:'leave'});await c.quiet(40);assert.equal(s.rooms.size,0)}));
+test('a host who only drops briefly stays host; a longer drop hands over, and they return as a guest',withServer({hostGraceMs:150},async s=>{const {all:[a,b]}=await party(s,2);
+ a.close();await rosterOf(b,m=>!m.players[0].on);let back=await client(s.port);back.send({t:'resume',...a.seat});assert.equal((await rosterOf(b,m=>m.players[0].on)).host,0);await b.quiet(250);
+ back.close();assert.equal((await rosterOf(b,m=>m.host===1)).players.length,2);back=await client(s.port);back.send({t:'resume',...a.seat});assert.equal((await rosterOf(b,m=>m.players[0].on)).host,1)}));
+test('a seat is given up after the grace period',withServer({graceMs:60},async s=>{const a=await client(s.port);a.send({t:'host',v:1});await a.next();a.close();await new Promise(r=>setTimeout(r,200));assert.equal(s.rooms.size,0)}));
 test('flooding and oversized messages close the connection',withServer({},async s=>{const a=await client(s.port);for(let i=0;i<200;i++)a.send('S{}');assert.equal((await a.closed).code,1008);
  const b=await client(s.port);b.send('P'+'x'.repeat(70000));assert.equal((await b.closed).code,1009)}));
 test('files are served, and nothing outside the folder is',async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mp-')),root=path.join(dir,'site');fs.mkdirSync(root);fs.mkdirSync(root+'-private');fs.writeFileSync(path.join(root,'index.html'),'hello');fs.writeFileSync(path.join(root+'-private','s.txt'),'secret');

@@ -1,10 +1,13 @@
-// Two-player server: serves the built game and relays messages between the two players of a room. No dependencies.
+// Game server for up to six players per game: serves the built game and passes messages between the players of a room. No dependencies.
 //   node src/systems/multiplayer/server.mjs [--port=8080] [--host=127.0.0.1] [--no-build]
 // --host=0.0.0.0 lets other computers connect. Behind an HTTPS proxy or tunnel the game uses wss automatically.
 //
-// Frames: text starting '{' is control JSON between client and server. 'P…' (reliable) and 'S…' (snapshot, may be
-// dropped for a slow receiver) go to the other player untouched, so a player can never forge a server message.
+// Text frames. '{…' is control JSON between a client and the server. Between players, a client sends
+//   P{json}   to everyone else, reliable        S{json}   to everyone else, may be dropped for a slow receiver
+//   T<id>{json}   to one player, reliable
+// and receivers get P<sender>{json} or S<sender>{json}. The server writes the sender, so nobody can speak for someone else or for the server.
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {createHash,randomBytes,randomInt} from 'node:crypto';
+import {BY_ID,MAX_PLAYERS} from '../cast/roster.js';
 
 const MAX_MESSAGE=64*1024, MAX_BACKLOG=256*1024, MAX_PER_SECOND=150, MAX_BAD_CODES=8, MAX_ROOMS=500;
 const LETTERS='ABCDEFGHJKMNPQRSTUVWXYZ'; // no I, L or O: they are misread when a code is read aloud
@@ -45,32 +48,45 @@ function wrapSocket(socket,{onMessage,onClose}){
  socket.on('error',()=>{});socket.on('close',finish);
  return c}
 
-export function startServer({port=8080,host='127.0.0.1',root,graceMs=45000}={}){
+const cleanName=n=>typeof n==='string'?n.replace(/[\p{C}\p{Zl}\p{Zp}]/gu,'').trim().slice(0,16):'';
+
+// graceMs: how long a dropped player's place is kept. hostGraceMs: how long the others wait before someone else becomes host.
+export function startServer({port=8080,host='127.0.0.1',root,graceMs=60000,hostGraceMs=8000}={}){
  const rooms=new Map(),conns=new Set();
- const tell=(slot,msg)=>slot?.conn?.send(JSON.stringify(msg));
+ const tell=(conn,msg)=>conn?.send(JSON.stringify(msg));
  const newCode=()=>{let c;do{c=Array.from({length:5},()=>LETTERS[randomInt(LETTERS.length)]).join('')}while(rooms.has(c));return c};
- const seat=(room,i,conn)=>{const slot=room.slots[i]={token:randomBytes(16).toString('hex'),conn,timer:null};conn.room=room;conn.seat=i;return slot};
- const pair=room=>{const [a,b]=room.slots;if(a?.conn&&b?.conn){tell(a,{t:'peer',on:true});tell(b,{t:'peer',on:true})}};
- const vacate=(room,i)=>{const slot=room.slots[i];if(!slot)return;clearTimeout(slot.timer);room.slots[i]=null;if(slot.conn)slot.conn.room=null;
-  if(i===0){const g=room.slots[1];if(g){tell(g,{t:'closed',reason:'The host left the game.'});clearTimeout(g.timer);if(g.conn)g.conn.room=null}rooms.delete(room.code)}
-  else tell(room.slots[0],{t:'peer',on:false,left:true})};
- const control=(conn,m)=>{
-  if(m.t==='leave'){if(conn.room)vacate(conn.room,conn.seat);return}
-  if(conn.room)return;
-  const refuse=reason=>{conn.send(JSON.stringify({t:'refused',reason}));if(++conn.bad>=MAX_BAD_CODES)conn.close(1008,'too many attempts')};
+ const seats=room=>room.slots.filter(Boolean);
+ const roster=room=>{const text=JSON.stringify({t:'roster',host:room.host,players:seats(room).map(s=>({id:s.id,name:s.name,character:s.character,on:!!s.conn}))});for(const s of seats(room))s.conn?.send(text)};
+ // Keeps a connected player as host. Someone who has already picked a character is preferred: they hold a copy of the world.
+ const settleHost=room=>{const h=room.slots[room.host];if(h&&(h.conn||Date.now()-h.leftAt<hostGraceMs))return;
+  const next=seats(room).filter(s=>s.conn).sort((a,b)=>!!b.character-!!a.character||a.id-b.id)[0];if(next)room.host=next.id};
+ const sit=(room,conn,name)=>{const id=room.slots.indexOf(null),s=room.slots[id]={id,token:randomBytes(16).toString('hex'),conn,name:cleanName(name),character:null,timers:[],leftAt:0};conn.room=room;conn.seat=id;
+  tell(conn,{t:'room',code:room.code,id,token:s.token});roster(room)};
+ const vacate=(room,id)=>{const s=room.slots[id];if(!s)return;s.timers.forEach(clearTimeout);room.slots[id]=null;if(s.conn)s.conn.room=null;
+  if(!seats(room).length){rooms.delete(room.code);return}settleHost(room);roster(room)};
+ const later=(s,ms,f)=>{const t=setTimeout(f,ms);t.unref();s.timers.push(t)};
+ const control=(conn,m)=>{const room=conn.room;
+  if(m.t==='leave'){if(room)vacate(room,conn.seat);return}
+  if(m.t==='pick'){if(!room||typeof m.character!=='string'||!Object.hasOwn(BY_ID,m.character))return;
+   if(seats(room).some(s=>s.id!==conn.seat&&s.character===m.character))return tell(conn,{t:'denied',reason:`${BY_ID[m.character].name} is already taken.`});
+   room.slots[conn.seat].character=m.character;return roster(room)}
+  if(room)return;
+  const refuse=reason=>{tell(conn,{t:'refused',reason});if(++conn.bad>=MAX_BAD_CODES)conn.close(1008,'too many attempts')};
   if(m.t==='host'){if(rooms.size>=MAX_ROOMS)return refuse('This server is full.');
-   const room={code:newCode(),slots:[null,null]};rooms.set(room.code,room);const s=seat(room,0,conn);tell(s,{t:'room',code:room.code,token:s.token,role:'host'});return}
-  const room=rooms.get(String(m.code||'').toUpperCase());
-  if(m.t==='join'){if(!room)return refuse('No game has that code.');if(room.slots[1])return refuse('That game already has two players.');
-   const s=seat(room,1,conn);tell(s,{t:'room',code:room.code,token:s.token,role:'guest'});pair(room);return}
-  if(m.t==='resume'){const i=room?room.slots.findIndex(s=>s&&s.token===m.token):-1;if(i<0)return refuse('That game has ended.');
-   const slot=room.slots[i],old=slot.conn;clearTimeout(slot.timer);if(old){old.room=null;old.close(4000,'replaced')}
-   slot.conn=conn;conn.room=room;conn.seat=i;tell(slot,{t:'room',code:room.code,token:slot.token,role:i?'guest':'host',resumed:true});pair(room)}};
+   const r={code:newCode(),version:m.v,host:0,slots:Array(MAX_PLAYERS).fill(null)};rooms.set(r.code,r);return sit(r,conn,m.name)}
+  const r=rooms.get(String(m.code||'').toUpperCase());
+  if(m.t==='join'){if(!r)return refuse('No game has that code.');if(r.version!==m.v)return refuse('You have a different version of the game. Reload the page and try again.');
+   if(!r.slots.includes(null))return refuse(`That game already has ${MAX_PLAYERS} players.`);return sit(r,conn,m.name)}
+  if(m.t==='resume'){const s=r&&seats(r).find(s=>s.token===m.token);if(!s)return refuse('That game has ended.');
+   s.timers.forEach(clearTimeout);s.timers=[];const old=s.conn;if(old){old.room=null;old.close(4000,'replaced')}
+   s.conn=conn;conn.room=r;conn.seat=s.id;settleHost(r);tell(conn,{t:'room',code:r.code,id:s.id,token:s.token,resumed:true});roster(r)}};
  const message=(conn,text)=>{const now=Date.now();if(now-conn.since>1000){conn.since=now;conn.count=0}if(++conn.count>MAX_PER_SECOND)return conn.close(1008,'too many messages');
-  const k=text[0];if(k==='P'||k==='S'){conn.room?.slots[1-conn.seat]?.conn?.send(text,k==='S');return}
+  const k=text[0],room=conn.room;
+  if(k==='P'||k==='S'){if(!room)return;const out=k+conn.seat+text.slice(1);for(const s of seats(room))if(s.id!==conn.seat)s.conn?.send(out,k==='S');return}
+  if(k==='T'){const to=+text[1];if(room&&to!==conn.seat)room.slots[to]?.conn?.send('P'+conn.seat+text.slice(2));return}
   let m;try{m=JSON.parse(text)}catch{return conn.close(1007,'bad message')}if(m&&typeof m==='object')control(conn,m)};
- const closed=conn=>{conns.delete(conn);const room=conn.room;if(!room)return;const slot=room.slots[conn.seat];if(slot?.conn!==conn)return;
-  slot.conn=null;tell(room.slots[1-conn.seat],{t:'peer',on:false});slot.timer=setTimeout(()=>vacate(room,conn.seat),graceMs);slot.timer.unref()};
+ const closed=conn=>{conns.delete(conn);const room=conn.room,s=room?.slots[conn.seat];if(s?.conn!==conn)return;s.conn=null;s.leftAt=Date.now();
+  later(s,graceMs,()=>vacate(room,s.id));if(room.host===s.id)later(s,hostGraceMs+5,()=>{const was=room.host;settleHost(room);if(room.host!==was)roster(room)});roster(room)};
 
  const base=root&&path.resolve(root);
  const server=http.createServer((q,s)=>{const no=code=>{s.writeHead(code);s.end()};if(!base)return no(404);if(q.method!=='GET'&&q.method!=='HEAD')return no(405);
@@ -93,4 +109,4 @@ if(process.argv[1]===import.meta.filename){
  if(!a['no-build']){fs.mkdirSync(path.join(repo,'src/content'),{recursive:true}); // git does not keep the empty folder
   const {build}=await import('../../../tools/build.mjs');const r=await build({minify:true});console.log('built systems:',r.ids.join(', '))}
  const host=a.host||'127.0.0.1',s=await startServer({port:+a.port||8080,host,root:path.join(repo,'dist')});
- console.log(`Open http://${host==='0.0.0.0'?'<this computer\'s address>':host}:${s.port} and press O to play with a friend.`)}
+ console.log(`Open http://${host==='0.0.0.0'?'<this computer\'s address>':host}:${s.port} and press O to play together.`)}

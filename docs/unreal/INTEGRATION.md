@@ -299,3 +299,8 @@ Small edits were made in BCAudio, BCUI, BCEconomy, BCLaw (`BCLawBooking`, `BCLaw
 - [x] Checked in BCEnvironment: save, roofs every 35 m, front hidden from inside, shadows of a flash from High, soft swell when `access.flash` is below 100, the rig spawns itself where a map has none (slice maps too, not tried).
 - [x] AI: `Visibility`, darkness and now `Hearing` and the hard limit `SightDistance`. Law: officers and witnesses. Combat: wetness and wind. Audio: thunder at once. World: `bc/world.py` calls every `populate(ctx)` by itself.
 - [x] **Snow and storm dust in `bc/materials.py`**: every master with the shared weather answers `SnowCover` and `Dust` of `MPC_BC_World`, which the rig writes: joints and ruts first, then sheets; driven off where wheels run; grass bends; nothing under roofs; off at zero. Soil shows above `Dust` 0.33. A broom: `Dirt` -1 on an object. Not on people yet.
+
+## All art jobs finished, 18:20 UTC
+- [ ] First import of vehicles, guns, furniture, plants, props, rail and buildings; each artist's weak spots are in the reports above and in the catalogues.
+- [ ] In work: vehicle damage and lighter levels; grip of the BAR and parts of the lever rifle.
+- [ ] Later: cut-down BAR, rifle telescope, seasonal trees, horse harness, stone eagle, hip caps.

@@ -18,11 +18,16 @@ enum class EBCGunPart : uint8
 	Hammer,
 	Trigger,
 	Magazine,
-	Barrels
+	Barrels,
+	/** The single barrel of a pistol, which unlocks from the slide. */
+	Barrel,
+	Lever,
+	/** Pulled by hand after loading; stays put while the gun fires. */
+	ChargingHandle
 };
 
 /**
- * The pieces of a weapon model that are meshes of their own: slide, bolt, pump, cylinder, magazine... They hang on the component that shows the body.
+ * The pieces of a weapon model that are meshes of their own: slide, bolt, pump, lever, cylinder, magazine... They hang on the component that shows the body.
  * Only for show. Every machine works their position out from the time of the last shot and of the reload, so nothing is sent.
  */
 struct BCCOMBAT_API FBCWeaponParts

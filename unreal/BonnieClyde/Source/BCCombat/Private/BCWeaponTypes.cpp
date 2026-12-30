@@ -70,7 +70,7 @@ namespace
 			W.ReloadEach = 0.36f; W.Spread = 0.7f; W.Bloom = 0.8f; W.FalloffStart = 2200.f; W.FalloffHalf = 7500.f; W.Range = 14000.f;
 			W.KickUp = 1.7f; W.KickSide = 0.45f; W.Hands = 1; W.bCarHands = true; W.Casing = 0; W.MaxReserve = 120;
 			W.BurstMin = 1; W.BurstMax = 3; W.PauseMin = 0.7f; W.PauseMax = 1.5f; W.MuzzleSpeed = 260.f;
-			W.Muzzle = FVector(15.6f, 0.f, 5.7f); W.Eject = FVector(3.f, 2.f, 6.f);
+			W.Muzzle = FVector(20.7f, 0.f, 5.2f); W.Eject = FVector(3.6f, 0.f, 4.f);
 			T.Add(W);
 		}
 		{
@@ -78,7 +78,7 @@ namespace
 			W.Spread = 0.85f; W.Bloom = 0.95f; W.FalloffStart = 2000.f; W.FalloffHalf = 7000.f; W.Range = 13000.f; W.Penetration = 7.f;
 			W.KickUp = 2.f; W.KickSide = 0.7f; W.Hands = 1; W.bCarHands = true; W.MaxReserve = 400;
 			W.BurstMin = 2; W.BurstMax = 4; W.PauseMin = 0.7f; W.PauseMax = 1.5f; W.MuzzleSpeed = 253.f;
-			W.Muzzle = FVector(11.7f, 0.f, 5.4f); W.Eject = FVector(3.f, 1.6f, 5.8f);
+			W.Muzzle = FVector(16.6f, 0.f, 6.4f); W.Eject = FVector(4.5f, 1.2f, 7.f);
 			T.Add(W);
 		}
 		{
@@ -86,7 +86,7 @@ namespace
 			W.Pellets = 11; W.Spread = 4.6f; W.Bloom = 1.f; W.FalloffStart = 600.f; W.FalloffHalf = 1700.f; W.Range = 4500.f; W.Penetration = 3.f;
 			W.KickUp = 4.3f; W.KickSide = 1.2f; W.Hands = 1; W.bCarHands = true; W.Push = 3.2f; W.Noise = 260.f; W.MaxReserve = 60; W.Casing = 0;
 			W.PauseMin = 1.f; W.PauseMax = 1.8f; W.AiRange = 1400.f; W.MuzzleSpeed = 360.f;
-			W.Muzzle = FVector(40.7f, 0.f, 3.4f); W.Eject = FVector(8.f, 0.f, 5.f); W.LeftHand = FVector(18.f, 0.f, 0.4f);
+			W.Muzzle = FVector(43.5f, 0.f, 3.4f); W.Eject = FVector(11.2f, 0.f, 3.4f); W.LeftHand = FVector(23.2f, 0.f, 0.4f);
 			T.Add(W);
 		}
 		{
@@ -94,7 +94,7 @@ namespace
 			W.ReloadEach = 0.54f; W.bCycled = true; W.Pellets = 9; W.Spread = 2.5f; W.Bloom = 0.8f; W.FalloffStart = 1200.f; W.FalloffHalf = 3400.f;
 			W.Range = 7000.f; W.Penetration = 4.f; W.KickUp = 3.6f; W.KickSide = 0.8f; W.Push = 2.8f; W.Noise = 280.f; W.MaxReserve = 60; W.bLong = true;
 			W.Casing = 3; W.PauseMin = 1.f; W.PauseMax = 1.7f; W.AiRange = 2600.f; W.MuzzleSpeed = 380.f;
-			W.Muzzle = FVector(69.5f, 0.f, 5.1f); W.Eject = FVector(9.f, 2.4f, 5.2f); W.LeftHand = FVector(34.f, 0.f, 1.2f);
+			W.Muzzle = FVector(88.3f, 0.f, 4.2f); W.Eject = FVector(15.7f, 1.6f, 4.5f); W.LeftHand = FVector(43.2f, 0.f, -0.2f);
 			T.Add(W);
 		}
 		{
@@ -102,7 +102,7 @@ namespace
 			W.bCycled = true; W.Spread = 0.1f; W.Bloom = 1.6f; W.BloomMax = 2.2f; W.FalloffStart = 14000.f; W.FalloffHalf = 42000.f; W.Range = 50000.f;
 			W.Penetration = 62.f; W.KickUp = 3.1f; W.KickSide = 0.7f; W.AimZoom = 1.25f; W.Push = 2.f; W.Noise = 420.f; W.MaxReserve = 240; W.bLong = true;
 			W.Casing = 2; W.BurstMin = 1; W.BurstMax = 1; W.PauseMin = 1.3f; W.PauseMax = 2.4f; W.AiRange = 12000.f; W.MuzzleSpeed = 820.f;
-			W.Muzzle = FVector(66.2f, 0.f, 4.6f); W.Eject = FVector(7.f, 2.f, 6.f); W.LeftHand = FVector(29.f, 0.f, 1.8f);
+			W.Muzzle = FVector(79.6f, 0.f, 3.6f); W.Eject = FVector(11.5f, 1.4f, 4.4f); W.LeftHand = FVector(29.5f, 0.f, 0.f);
 			T.Add(W);
 		}
 		{
@@ -110,7 +110,7 @@ namespace
 			W.bAutomatic = true; W.Spread = 0.42f; W.Bloom = 0.34f; W.BloomMax = 2.7f; W.FalloffStart = 9000.f; W.FalloffHalf = 30000.f; W.Range = 45000.f;
 			W.Penetration = 52.f; W.KickUp = 1.35f; W.KickSide = 0.7f; W.Push = 1.3f; W.Noise = 420.f; W.MaxReserve = 240; W.bLong = true;
 			W.Casing = 2; W.BurstMin = 3; W.BurstMax = 6; W.PauseMin = 0.9f; W.PauseMax = 1.8f; W.AiRange = 9000.f; W.MuzzleSpeed = 805.f;
-			W.Muzzle = FVector(78.f, 0.f, 4.9f); W.Eject = FVector(14.f, 2.4f, 5.2f); W.LeftHand = FVector(32.f, 0.f, 0.6f);
+			W.Muzzle = FVector(82.5f, 0.f, 6.2f); W.Eject = FVector(13.8f, 1.7f, 6.6f); W.LeftHand = FVector(32.6f, 0.f, 1.6f);
 			T.Add(W);
 		}
 		{
@@ -118,7 +118,7 @@ namespace
 			W.bAutomatic = true; W.Spread = 0.95f; W.Bloom = 0.24f; W.BloomMax = 3.4f; W.FalloffStart = 2200.f; W.FalloffHalf = 7500.f;
 			W.KickUp = 0.72f; W.KickSide = 0.57f; W.Noise = 260.f; W.MaxReserve = 400; W.bLong = true; W.bCarHands = true;
 			W.BurstMin = 4; W.BurstMax = 9; W.PauseMin = 0.8f; W.PauseMax = 1.6f; W.AiRange = 4800.f; W.MuzzleSpeed = 285.f;
-			W.Muzzle = FVector(47.f, 0.f, 5.3f); W.Eject = FVector(9.f, 2.6f, 5.8f); W.LeftHand = FVector(19.f, 0.f, -2.f);
+			W.Muzzle = FVector(45.3f, 0.f, 7.2f); W.Eject = FVector(12.8f, 1.8f, 8.f); W.LeftHand = FVector(26.8f, 0.f, 1.f);
 			T.Add(W);
 		}
 		T.Add(Thrown(TEXT("dynamite"), TEXT("Dynamite"), 4.2f, 850.f, 260.f, 0.f, 1500.f, 0.26f, 12));

@@ -1347,9 +1347,12 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 		const FVector X = Held.GetRotation().GetAxisX();
 		const FVector Y = Held.GetRotation().GetAxisY();
 		const FVector Z = Held.GetRotation().GetAxisZ();
-		const FVector At = Held.TransformPosition(bLong ? Frame->ForeGrip : Grip.Fore);
-		// Under the fore-end, fingers up on the far side; or closed round the fist that holds the pistol.
-		const FQuat Turn = bLong ? Frame->Hands.Turn(0, X * 0.5 + Y * 0.75 + Z * 0.35, Z - Y * 0.25) : Frame->Hands.Turn(0, X * 0.6 + Y * 0.75 - Z * 0.1, Y * 0.75 - X * 0.6);
+		const bool bUnder = bLong && !Grip.bFrontGrip;
+		// The mark lies on the underside of the wood; the middle of the hand is a little above the skin of the palm.
+		const FVector At = Held.TransformPosition((bLong ? Frame->ForeGrip : Grip.Fore) + FVector(-Grip.ForeBack, 0.0, bUnder ? 1.6 : 0.0));
+		// Under the fore-end, fingers up on the far side; or closed round the front grip, or round the fist that holds the pistol.
+		const FQuat Turn = bLong && Grip.bFrontGrip ? Frame->Hands.Turn(0, X * 0.85 + Y * 0.5, Y * 0.85 - X * 0.5)
+			: bLong ? Frame->Hands.Turn(0, X * 0.5 + Y * 0.75 + Z * 0.35, Z - Y * 0.25) : Frame->Hands.Turn(0, X * 0.6 + Y * 0.75 - Z * 0.1, Y * 0.75 - X * 0.6);
 		Edit.ReachArm(0, Frame->Hands.Wrist(0, At, Turn), Elbow - R * 0.5f, LeftWeight);
 		Edit.TurnHand(0, Turn, LeftWeight);
 	}

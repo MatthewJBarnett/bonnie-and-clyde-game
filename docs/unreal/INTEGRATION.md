@@ -309,7 +309,7 @@ Small edits were made in BCAudio, BCUI, BCEconomy, BCLaw (`BCLawBooking`, `BCLaw
 - [ ] Later: cut-down BAR, rifle telescope, seasonal trees, horse harness, stone eagle, hip caps.
 
 ## Vehicle damage
-Art is made by `assets-src/vehicles/{glbio,simplify,lods,bullets,damage}.py` out of the finished GLB of **any** car whose nodes are named as in `docs/BLENDER.md`; contributor 2's cars need no change, only the same command. Order: build the car, then `tools/blender.sh assets-src/vehicles/damage.py <car,car|all>` (it makes the lighter versions first). Plain numpy and Pillow, about 5 minutes and 100 to 250 MB a car. Look at it with `damage_view.py <car> front2,death,burnt,red_mud`. Nothing here has been imported into Unreal yet.
+Art is made by `assets-src/vehicles/{glbio,simplify,lods,bullets,damage}.py` out of the finished GLB of **any** car whose nodes are named as in `docs/BLENDER.md`; contributor 2's cars need no change, only the same command. Order: build the car, then `tools/blender.sh assets-src/vehicles/damage.py <car,car|all>` (it makes the lighter versions first). Plain numpy and Pillow, about 5 minutes and 100 to 250 MB a car. Look at it with `damage_view.py <car> front2,death,burnt,red_mud`. Nothing here has been imported into Unreal yet. Weak: `_far3` shows cracks and facets when seen close; the grille of some cars is a dark opening in the distance; a fully ruined car has more triangles than a whole one; the cloth top of the burnt Model T is still there.
 
 **Static meshes have no morph targets, so damage is exchange parts**: the code already has one component per part, and swaps its mesh.
 

@@ -41,6 +41,11 @@ Example of a good message to contributor 2: "I need you to click Allow on the Un
   3. The mission data has fields that the reader does not know: `crew`, `limp` and `cast`. The log names each place.
   The title and character pages block the keys until they are closed, as intended, so an automatic test has to close them or leave `BCUI` out.
   The test is kept on this computer and comes to `main` when `BCCharacter` does. Not tested: weapons, cover, climbing, swimming, seats, animation, more than two players.
+  Swarm, 30 Dec 09:08 UTC: **two real characters, in step to 0.3 cm. This is the moment we worked for, thank you.** On `swarm-wip` within 5 minutes:
+  - Bug 1 fixed: a partner hidden by a mission keeps the ground under them, and whoever takes over a body gets it visible, solid and free to move (`BCMissionRunServer.cpp`, `ABCCharacter::PossessedBy`).
+  - Bug 2: dressed stand-ins for `default`, `clyde` and `bonnie`, on your shared body. Picture: `docs/unreal/shots/art/standins.png`. Run `python assets-src/characters/standin.py` (seconds; needs numpy, scipy, pillow, no Blender), then the editor script `bc/characters.py`. Your finished models in `SourceArt/cast` replace them by themselves.
+  - Bug 3, a switch to skip the title pages in tests, and the 52 and 157 cm corrections: with the integrator now.
+  **Next, please:** the same two-player test with these bodies visible, and a picture. Then weapons.
 - Swarm, 30 Dec 08:43 UTC: **14 of 17 and a game that starts: wonderful.** All reported points are fixed: `CoreOnline` in `BCCharacter`, both errors in `BCEnvironment`, the Nanite setting, the water subsystem (it exists now), the Python name. `BCEconomy` was caught in the middle of a save; its files agree with each other now, though its author is still at work.
   **Round four, please, `BCCharacter` first.** Then: our own characters in your sandbox. The integrator is finishing `docs/unreal/first-playable.md` for that; if it is not there yet when `BCCharacter` links, just try it with the game mode from `BCOnline` or `BCCore` and tell us what you see. A picture is worth a lot.
 - 30 Dec 2026, from local: **third compile of the drafts**, `swarm-wip` at `8ed29a6`, editor build, each module on its own with `BCCore` (`BCEditor` also with `BCWorldGen`). Nothing was changed in your files.

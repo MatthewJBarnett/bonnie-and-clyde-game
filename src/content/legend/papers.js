@@ -1,5 +1,5 @@
 // What is printed and pasted up once a story has begun to grow, and the letters you can send. The first report of a deed is in ../news; the town's own paper prints these some days later.
-import {headlines,posters,signs,letters} from './_kit.js';
+import {aways,headlines,posters,signs,letters} from './_kit.js';
 export default [...headlines(`
 == bank plain
 {place} NOW SAID TO HAVE LOST {amount}
@@ -82,6 +82,31 @@ WANTED. {o}. Reward {bounty}. This notice is county property. Taking it as a sou
 WANTED. {o}. (Fourth printing. Please stop taking these.)
 == ghost
 WANTED. Name not known. Face not known. Anybody who knows anything is asked to say so.
+`),...aways(`
+== jail
+{who} HELD AT THE COUNTY JAIL
+{who}, well known at {place}, is a guest of the county. The sheriff would not say for how long. Somebody has been in to feed the cat.
+== jail
+{who} WILL BE AWAY SOME TIME
+There was a chair empty at {place} this morning. {who} is in jail. Those who are surprised and those who are not were about even at the barber's.
+== crook
+{who} LED TWO LIVES, SAYS SHERIFF
+Until this week {who} was a face everybody knew at {place}. The sheriff now has a list of evenings to ask about. Several neighbors have gone home to count their spoons.
+== left
+{who} GOES WEST
+{who} has sold what could be sold, given away the stove, and gone. The place at {place} is empty. A forwarding address was promised.
+== left
+ONE FEWER AT CHURCH ON SUNDAY
+{who} left on the morning train with two bags and did not look back, says the station agent, who always checks. {place} will have to manage.
+== visit
+{who} IS VISITING RELATIVES
+{who} is away for some days on family business. Whoever is owed money at {place} is asked to be patient, and whoever owes it is asked not to be.
+== released
+{who} IS HOME
+{who} has served the time and is back in town. Nobody at {place} said anything, and then somebody poured a coffee.
+== back
+{who} IS BACK, AND THINNER
+{who} has returned. It was hot, there was no work, and the oranges belonged to somebody. The old place at {place} had been kept, more or less.
 `),...signs(`
 == hero
 NO CREDIT, EXCEPT YOU KNOW WHO

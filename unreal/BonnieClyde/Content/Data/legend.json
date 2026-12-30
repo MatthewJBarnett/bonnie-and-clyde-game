@@ -1352,6 +1352,62 @@
   "text": "WANTED. Name not known. Face not known. Anybody who knows anything is asked to say so."
  },
  {
+  "id": "away_jail_1",
+  "kind": "away",
+  "what": "jail",
+  "headline": "{who} HELD AT THE COUNTY JAIL",
+  "body": "{who}, well known at {place}, is a guest of the county. The sheriff would not say for how long. Somebody has been in to feed the cat."
+ },
+ {
+  "id": "away_jail_2",
+  "kind": "away",
+  "what": "jail",
+  "headline": "{who} WILL BE AWAY SOME TIME",
+  "body": "There was a chair empty at {place} this morning. {who} is in jail. Those who are surprised and those who are not were about even at the barber's."
+ },
+ {
+  "id": "away_crook_1",
+  "kind": "away",
+  "what": "crook",
+  "headline": "{who} LED TWO LIVES, SAYS SHERIFF",
+  "body": "Until this week {who} was a face everybody knew at {place}. The sheriff now has a list of evenings to ask about. Several neighbors have gone home to count their spoons."
+ },
+ {
+  "id": "away_left_1",
+  "kind": "away",
+  "what": "left",
+  "headline": "{who} GOES WEST",
+  "body": "{who} has sold what could be sold, given away the stove, and gone. The place at {place} is empty. A forwarding address was promised."
+ },
+ {
+  "id": "away_left_2",
+  "kind": "away",
+  "what": "left",
+  "headline": "ONE FEWER AT CHURCH ON SUNDAY",
+  "body": "{who} left on the morning train with two bags and did not look back, says the station agent, who always checks. {place} will have to manage."
+ },
+ {
+  "id": "away_visit_1",
+  "kind": "away",
+  "what": "visit",
+  "headline": "{who} IS VISITING RELATIVES",
+  "body": "{who} is away for some days on family business. Whoever is owed money at {place} is asked to be patient, and whoever owes it is asked not to be."
+ },
+ {
+  "id": "away_released_1",
+  "kind": "away",
+  "what": "released",
+  "headline": "{who} IS HOME",
+  "body": "{who} has served the time and is back in town. Nobody at {place} said anything, and then somebody poured a coffee."
+ },
+ {
+  "id": "away_back_1",
+  "kind": "away",
+  "what": "back",
+  "headline": "{who} IS BACK, AND THINNER",
+  "body": "{who} has returned. It was hot, there was no work, and the oranges belonged to somebody. The old place at {place} had been kept, more or less."
+ },
+ {
   "id": "sign_hero_1",
   "kind": "sign",
   "mood": "hero",
@@ -3233,6 +3289,18 @@
   "kind": "desk",
   "what": "statement",
   "text": "{o}, {time}, asked where the rest of them stayed. Said {place}. Said it easily."
+ },
+ {
+  "id": "desk_suspect_1",
+  "kind": "desk",
+  "what": "suspect",
+  "text": "{time}, {place}. Name given: {o}, by {who}. Known in town. Ask where the evening was spent."
+ },
+ {
+  "id": "desk_suspect_2",
+  "kind": "desk",
+  "what": "suspect",
+  "text": "{place}, {time}. {who} says {o}. Talk to the landlady first, and to {o} second."
  },
  {
   "id": "desk_exposed_1",

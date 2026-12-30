@@ -1,0 +1,8 @@
+[
+{"name": "barrel", "file": "props/barrel.glb", "size": [0.65, 0.88, 0.63], "tris": 2196, "lodTris": [336, 84], "tags": ["container", "wood", "breakable"], "notes": "coopered oak barrel, 50 gallon", "collision": [{"size": [0.65, 0.88, 0.63], "pos": [0.006, 0.44, -0.0]}]},
+{"name": "barrel_broken", "file": "props/barrel_broken.glb", "size": [0.65, 0.88, 0.63], "tris": 5148, "lodTris": [], "tags": ["container", "wood", "breakable", "broken"], "notes": "coopered oak barrel, 50 gallon, 8 pieces", "collision": [], "chunks": 8},
+{"name": "crate", "file": "props/crate.glb", "size": [0.76, 0.46, 0.46], "tris": 456, "lodTris": [456, 432], "tags": ["container", "wood", "breakable"], "notes": "nailed pine shipping crate", "collision": [{"size": [0.76, 0.46, 0.46], "pos": [0.0, 0.23, -0.0]}]},
+{"name": "crate_broken", "file": "props/crate_broken.glb", "size": [0.76, 0.44, 0.46], "tris": 1280, "lodTris": [], "tags": ["container", "wood", "breakable", "broken"], "notes": "nailed pine shipping crate, 8 splintered pieces", "collision": [], "chunks": 8},
+{"name": "milk_can", "file": "props/milk_can.glb", "size": [0.41, 0.63, 0.32], "tris": 1290, "lodTris": [378, 100], "tags": ["container", "metal", "farm"], "notes": "ten gallon tinned milk can with lid", "collision": [{"size": [0.41, 0.63, 0.32], "pos": [0.0, 0.315, -0.0]}]},
+{"name": "oil_drum", "file": "props/oil_drum.glb", "size": [0.61, 0.89, 0.61], "tris": 1070, "lodTris": [279, 90], "tags": ["container", "metal", "oil", "flammable"], "notes": "55 gallon steel drum with rolled hoops and bungs", "collision": [{"size": [0.61, 0.89, 0.61], "pos": [0.0, 0.445, -0.0]}]}
+]

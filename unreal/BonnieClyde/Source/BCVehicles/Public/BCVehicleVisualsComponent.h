@@ -113,13 +113,15 @@ private:
 	void UpdateDetail(float Distance);
 	void ShowFar(int32 Level);
 	void ApplyVisibility();
+	/** Asked for with RefreshHoles, done at most once a frame and only while somebody is near enough to see them. */
+	void RebuildHoles();
 	int32 PlaceOfDirt() const;
 
 	TArray<FPiece> Pieces;
 	TSharedPtr<FStreamableHandle> Loading;
 	FName LoadedModel;
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Meshes;
-	/** Part in the low byte, mesh in the high one (255: the painted hole on a plane). */
+	/** Part in the low byte (255: all parts that never move by themselves), mesh in the high one (255: the painted hole on a plane). */
 	UPROPERTY(Transient) TMap<uint16, TObjectPtr<UInstancedStaticMeshComponent>> HoleMeshes;
 	/** Held so that the meshes that are not shown at the moment stay loaded. */
 	UPROPERTY(Transient) TObjectPtr<const UBCModelAsset> Art;
@@ -160,6 +162,7 @@ private:
 	/** The burnt-out model is on show. */
 	bool bBurnt = false;
 	bool bBoiled = false;
+	bool bHolesDirty = false;
 	bool bRolling[4] = { false, false, false, false };
 	/** Hub above the road on a flat tyre, from its mesh. 0: unknown. */
 	float FlatHeight[4] = { 0.f, 0.f, 0.f, 0.f };

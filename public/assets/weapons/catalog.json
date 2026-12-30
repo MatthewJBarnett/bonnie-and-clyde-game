@@ -1,0 +1,18 @@
+[
+ {
+  "name": "revolver",
+  "file": "weapons/revolver.glb",
+  "size": [
+   0.037,
+   0.124,
+   0.229
+  ],
+  "tris": 5506,
+  "tags": [
+   "weapon",
+   "gun",
+   "pistol"
+  ],
+  "notes": "Six-shot .38 double action, 5 inch barrel. Spin cylinder about its long axis; hammer and trigger turn about X. Nodes: cylinder, hammer, trigger, muzzle, eject, hand_l."
+ }
+]

@@ -678,8 +678,8 @@ float ABCVehicle::TakeBullet(const FBCDamageInfo& Info)
 			}
 		}
 	}
-	// What nobody has stopped leaves on the far side: rifles and automatic weapons, not a pistol at the end of its strength.
-	if (!bStopped && Spec.Armor <= 1.f && Info.Kind == EBCDamageKind::Bullet && Info.Amount > 24.f && !Spec.bBike && FMath::FRand() < 0.75f)
+	// What nobody has stopped leaves on the far side, a Thompson (21) included. Nothing that has flown so far that it is spent.
+	if (!bStopped && Spec.Armor <= 1.f && Info.Kind == EBCDamageKind::Bullet && Info.Amount > 18.f && !Spec.bBike && FMath::FRand() < 0.75f)
 	{
 		FHitResult Exit;
 		EBCPart Far = EBCPart::Body;

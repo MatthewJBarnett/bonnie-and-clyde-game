@@ -12,7 +12,8 @@ What the missing parts must do is in "Rules for the missing parts".
 
 ## Breaks the game for somebody
 
-### 1. After reconnecting or changing character, a client's gun fires blanks
+### 1. After reconnecting or changing character, a client's gun fires blanks (fixed)
+**Fixed**: the check and the dirty mark were in the code already; now `ClientTakeOver` also tells a new owner the last number at once, so that not even the first shot is lost.
 `BCCombat/Private/BCCombatShooting.cpp`: `FireNow` 349, `ServerFire_Implementation` 445, `EndThrow` 1017.
 `AckedShot` stays on the character; `NextShotId` starts at 0 on a new client. The server drops each shot whose id is not above `AckedShot`, so somebody who had fired 200 rounds fires 200 more into nothing, with sound and tracers. The same happens to a guest who joins as the character the computer was playing (`BCPartyComponent.cpp` 141) and after swapping with a partner, because the computer's shots raise the counter too.
 Fix, in `FireNow` before `++NextShotId`, and in `EndThrow` before `Request.ThrowId = ++NextShotId`:
@@ -160,40 +161,41 @@ The same assumption in smaller form: `IBCAIService::SetPublicMood` takes one hea
 | 13 | `BCVehicleDamage.cpp` `WatchForCrash` 735 | After 400 ms of lost packets a braking car "crashes": the change in speed is divided over 0.1 s | In Follow mode use the time between the two moves: `Natural = 1500 * max(CrashTimer, (NetState.Time - CrashStamp) / 1000) + 160`. Keep `CrashStamp` and reset it with `bCrashValid` |
 | 14 | `BCVehicleDamage.cpp` `StruckByTrain` 704 | A car driven by a client takes damage but does not move | In Follow mode: set `NetState.Velocity` to the new speed, call the epoch part of `Correct()` without halving the speed, then crash. Do the same for explosions |
 | 15 | `BCVehicleNet.cpp` `TickFollow` 423 | The host follows remote cars 40 ms behind with moves every 33 ms: any jitter means guessing | 0.07 on a listen server, 0.04 on a dedicated one |
-| 16 | `BCDestructible.cpp` `Smash` 446 | The server cuts glass from an exact point, clients from one rounded to a millimetre: now and then a shard or its collision differs | Round first: `FMath::RoundToDouble(x * 10.0) / 10.0` for each coordinate of `Blow.Point` |
-| 17 | `BCDestructible.cpp` 451 and 471 | Dormancy is flushed after the change. The old replication system may then not see the change | `FlushNetDormancy()` first, then change, then mark dirty. `BCLawPhoneBox::SetCut` does it right. The same order matters in `BCVehicle` `PushCondition`: call `WakeNet()` before `Condition` is written |
-| 18 | `BCThrownItem.cpp` `MakeGhost` 73 | The thrower's stick jumps back about 1.5 m at 100 ms when the real one takes over | Do not swap: hide the real one from the thrower (`SetOwnerNoSee`) until it rests, and let the ghost fly until then |
+| 16 (fixed) | `BCDestructible.cpp` `Smash` 446 | The server cuts glass from an exact point, clients from one rounded to a millimetre: now and then a shard or its collision differs | Round first: `FMath::RoundToDouble(x * 10.0) / 10.0` for each coordinate of `Blow.Point` |
+| 17 (combat part fixed; `BCVehicle` open) | `BCDestructible.cpp` 451 and 471 | Dormancy is flushed after the change. The old replication system may then not see the change | `FlushNetDormancy()` first, then change, then mark dirty. `BCLawPhoneBox::SetCut` does it right. The same order matters in `BCVehicle` `PushCondition`: call `WakeNet()` before `Condition` is written |
+| 18 (fixed) | `BCThrownItem.cpp` `MakeGhost` 73 | The thrower's stick jumps back about 1.5 m at 100 ms when the real one takes over | Do not swap: hide the real one from the thrower (`SetOwnerNoSee`) until it rests, and let the ghost fly until then |
 | 19 | `BCCharacter.cpp` `SetRevivedBy` 478, `TickDown` 419 | If the helper disconnects, the time they spent is not given back and the friend may die at once | In `TickDown`: if `Down.ReviveEnd > 0` and `!IsValid(Down.Reviver)`, add `Now - Down.ReviveStart` to `Down.End`, zero the revive fields, mark dirty |
 | 20 | `BCLawSubsystem.cpp` `TakeMoney` 1392 | Changes `Money` directly, so the host's own money display hears nothing | `return Player->AddMoney(-Cents)` and keep the event |
-| 21 | `BCCombatComponent.cpp`, `InputBits` | Not sent to the owner. On reclaiming a character the owner believes the gun is away while others see it drawn | On possession the server calls `SetHolstered(true)`, which tells the owner |
+| 21 (fixed) | `BCCombatComponent.cpp`, `InputBits` | Not sent to the owner. On reclaiming a character the owner believes the gun is away while others see it drawn | On possession the server calls `SetHolstered(true)`, which tells the owner. Done differently: the server tells the new owner the true state, so a drawn gun stays drawn |
 | 22 | `BCNPCCharacter.cpp` `StartRagdoll` 494 | A body rolls to different places on each machine; the "loot" prompt is where the server has the capsule | Copy the pull towards the capsule from `ABCCharacter::TickRagdoll` |
 
 ## Faults that are not network faults but were found on the way
 - `BCLaw/Private/BCLawProps.cpp` 211 to 215: roadblock barriers and nails wait for overlaps, but `BCVehicleHullComponent` and both shells have overlap events off. **Roadblocks never break and never burst a tyre.** Turn on overlap events for the hull and let it overlap those boxes, or let the roadblock look for cars five times a second.
-- `BCLaw/Private/BCLawOfficer.cpp` `Shoot` 157 traces `ECC_Visibility`, which people ignore. **Police bullets pass through players.** Officers have a `UBCCombatComponent` like everyone else: use `AttackTarget`, which also gives them the same shots, wounds and sounds.
-- **Officers shot by players do not die for the law.** `DealDamage` gives the wound to their `UBCCombatComponent` and never calls `ABCLawOfficer::TakeDamage`; `OnDeathEvent` (`BCLawSubsystem.cpp` 1719) skips officers. The body falls while the dispatcher still commands it. Listen to `OnConditionChanged` in the officer: on `Dead` call `OnOfficerHurt(..., true)` and `Die`; on damage `OnOfficerHurt(..., false)`. Drop the officer's own `Health` and give `Spec.Health` to `SetMaxHealth`.
+- `BCLaw/Private/BCLawOfficer.cpp` `Shoot` 157 traces `ECC_Visibility`, which people ignore. **Police bullets pass through players.** (Fixed in BCLaw: this class is gone; officers are BCAI people who fight with `AttackTarget`.) Officers have a `UBCCombatComponent` like everyone else: use `AttackTarget`, which also gives them the same shots, wounds and sounds.
+- **Officers shot by players do not die for the law.** (Fixed in BCLaw: `OnDeathEvent` and `OnDamageEvent` now look for officers first, and `IsUp` reads the condition.) `DealDamage` gives the wound to their `UBCCombatComponent` and never calls `ABCLawOfficer::TakeDamage`; `OnDeathEvent` (`BCLawSubsystem.cpp` 1719) skips officers. The body falls while the dispatcher still commands it. Listen to `OnConditionChanged` in the officer: on `Dead` call `OnOfficerHurt(..., true)` and `Die`; on damage `OnOfficerHurt(..., false)`. Drop the officer's own `Health` and give `Spec.Health` to `SetMaxHealth`.
 - `BCLaw/Private/BCLawOfficer.cpp` 121 turns each spoken line into an `FName`. Names are never freed. Send the text in a state struct like `ABCNPCCharacter::Speech`, which late arrivals also see.
-- Two ways to hold a hostage exist: `UBCCombatComponent::PressGrapple` and `ABCNPCCharacter::SetHeldBy`. Both attach the same person. One must call the other.
+- Two ways to hold a hostage exist: `UBCCombatComponent::PressGrapple` and `ABCNPCCharacter::SetHeldBy`. Both attach the same person. One must call the other. (Combat part fixed: it no longer grabs a person who hangs on somebody, does not take the captor for a car, and the captor's bullets pass the hostage. Open in BCAI: `TakeHostage` must refuse when `GetCombatant()->IsBeingHeld()`.)
 
 ## Events that only the host hears
 The bus is local. Server-only events are right for law, crowds and missions, but a HUD, voice or music listener will work for the host and be silent for five friends. These are raised on the server alone:
 `BC.Event.Combat.*`, `BC.Event.Vehicle.*`, `BC.Event.Law.*` except Bark and Shot, revived, bled out, mask, `BCCharacterTags::CastChanged`, joined, left, looted, robbed.
 Rule for `BCUI`, `BCAudio` and `BCLife`: show things from replicated state (`Condition`, `Seats`, `Condition.Flags`, `UBCLawPlayerComponent`, notices, player state). Tags said to be raised on "every machine" may be used directly.
+Combat part fixed: `BC.Event.CombatFX.Action` now also comes for falling, dying, giving up and getting up, and `BC.Event.CombatFX.Hazard` for fires and gas, on every machine.
 
 ## Authority and cheating
 Requests are checked well: seats, bribes, robbery, picking up, throwing, rate of fire, spread, muzzle position. What is left:
 - **Ground and transit confirmations** are believed. Harmless, but they end protection early.
-- **Shots from a car** (`ServerAcceptShot`) skip the wall test and allow 13 m of error at speed. Trace from the server's seat to the claimed origin when it is more than 3 m away.
+- **Shots from a car** (fixed, throws too) (`ServerAcceptShot`) skip the wall test and allow 13 m of error at speed. Trace from the server's seat to the claimed origin when it is more than 3 m away.
 - **Character clock**: add `bMovementTimeDiscrepancyDetection=True` to `[/Script/Engine.GameNetworkManager]`. Leave the resolution off: among friends a hitch is commoner than a speed hack.
 - **A driver's machine never tells of its crashes**; the server infers them from speed. A cheat can hide them. Accept that.
 
 ## Single-player assumptions
 `GetFirstPlayerController` occurs in: `BCCrowdSubsystem` (2), `BCCombatFXSubsystem` (2), `BCCombatWorldComponent`, `BCCharacter::ReactToHit`, `BCAnimInstance`, `BCVehicleEffects`, `BCDevCommands`. The ones read ask "who looks at this screen", which is right on a client and on a listen host, where the local controller is always first.
-On a dedicated server it returns a remote player: put `if (GetNetMode() == NM_DedicatedServer) return;` at the top of `UBCCombatWorldComponent::Draw`. No `GetPlayerController(0)`, `GetPlayerPawn` or `GetPlayerCharacter(0)` in game code. AI, promotion, spawning and streaming count every player.
+On a dedicated server it returns a remote player: put `if (GetNetMode() == NM_DedicatedServer) return;` at the top of `UBCCombatWorldComponent::Draw` (fixed). No `GetPlayerController(0)`, `GetPlayerPawn` or `GetPlayerCharacter(0)` in game code. AI, promotion, spawning and streaming count every player.
 
 ## Iris
 `net.Iris.UseIrisReplication=1` is set, so:
-- `SetupIrisSupport(Target);` is only in `BCCore.Build.cs`. Add it to **BCCharacter, BCCombat, BCVehicles, BCAI and BCLaw** and to every module with replicated structs. `BCCombat` and `BCAI` have fast arrays (fires, blasts, crowd exceptions).
+- `SetupIrisSupport(Target);` is only in `BCCore.Build.cs`. Add it to **BCCharacter, BCCombat (fixed), BCVehicles, BCAI and BCLaw** and to every module with replicated structs. `BCCombat` and `BCAI` have fast arrays (fires, blasts, crowd exceptions).
 - Do not write `IsNetRelevantFor` or `ReplicateSubobjects`: Iris does not call them. Nobody does today.
 - Until the first build is stable, test each network fault with `net.Iris.UseIrisReplication=0` too. It tells our faults from the engine's.
 

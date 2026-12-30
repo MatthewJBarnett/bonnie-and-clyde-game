@@ -310,6 +310,8 @@ private:
 	bool IsWithinSenses(const AActor* Friend, double Earshot) const;
 	/** Short notes at the moment something becomes possible, and only to somebody who has not done it by themselves. BCUIFirstSteps.cpp */
 	void TeachFirstSteps(float DeltaTime);
+	/** The first seconds of the small game: which bank, who has work and where, with the flag on the map, and whose car that is. */
+	bool SayWhereWorkIs();
 	/** Somebody speaks for the story, or there is something else to read just now. */
 	bool IsBusy() const;
 	void PutHint(FName Id, const FString& Text, float Seconds);
@@ -349,6 +351,9 @@ private:
 		float Free = 0.f;
 		FVector Last = FVector::ZeroVector;
 		bool bWasWanted = false;
+		/** The small game: in which world the two opening lines were said, and how many of them. */
+		TWeakObjectPtr<const UWorld> Told;
+		int32 Lines = 0;
 	};
 	FFirstSteps First;
 	void GatherRoute();

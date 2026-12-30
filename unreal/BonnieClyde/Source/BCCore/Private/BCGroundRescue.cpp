@@ -1,6 +1,7 @@
 #include "BCGroundRescue.h"
 
 #include "CollisionQueryParams.h"
+#include "CollisionShape.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "Interfaces/BCWorldGenInterface.h"
@@ -36,7 +37,7 @@ bool BCGroundRescue::FindRoad(const UWorld* World, const FVector& Location, FTra
 	{
 		return false;
 	}
-	const auto Stands = [World](FVector& Point)
+	const auto Stands = [World, Map](FVector& Point)
 	{
 		FHitResult Hit;
 		const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCGroundRescue), true);
@@ -44,15 +45,30 @@ bool BCGroundRescue::FindRoad(const UWorld* World, const FVector& Location, FTra
 		{
 			return false;
 		}
-		Point = Hit.ImpactPoint;
+		const FVector Floor = Hit.ImpactPoint;
+		// Through the same hole again, or into the river. A bridge over the water is dry.
+		FBCWaterSample Water;
+		if (Floor.Z < Map->GetGroundHeight(Floor.X, Floor.Y) - 100.0 || (Map->GetWater(Floor, Water) && Water.SurfaceZ - Floor.Z > 40.0))
+		{
+			return false;
+		}
+		Point = Floor;
 		return true;
 	};
+	// Room for a car, a little above the road.
+	const auto IsFree = [World](const FTransform& Place)
+	{
+		const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCGroundRescueRoom), false);
+		return !World->OverlapAnyTestByObjectType(Place.GetLocation() + FVector(0.0, 0.0, 120.0), Place.GetRotation(), FCollisionObjectQueryParams(FCollisionObjectQueryParams::AllObjects), FCollisionShape::MakeBox(FVector(260.0, 100.0, 70.0)), Query);
+	};
+	// Better a tight place than none.
+	bool bTight = false;
 	FBCRoadPoint Road;
 	if (Map->FindNearestRoad(Location, 100000.f, Road))
 	{
 		// The hole may be right there: then a little further along.
 		const FVector Along = Road.Direction.GetSafeNormal2D();
-		for (const double Step : { 0.0, 600.0, -600.0, 1500.0, -1500.0, 3000.0, -3000.0 })
+		for (const double Step : { 0.0, 600.0, -600.0, 1500.0, -1500.0, 3000.0, -3000.0, 4500.0, -4500.0 })
 		{
 			FBCRoadPoint There;
 			if (!Map->FindNearestRoad(Road.Position + Along * Step, 2000.f, There))
@@ -62,10 +78,20 @@ bool BCGroundRescue::FindRoad(const UWorld* World, const FVector& Location, FTra
 			FVector Point = There.Position;
 			if (Stands(Point))
 			{
-				Out = FTransform(FRotator(0.0, There.Direction.Rotation().Yaw, 0.0), Point);
-				return true;
+				const FTransform Place(FRotator(0.0, There.Direction.Rotation().Yaw, 0.0), Point);
+				if (IsFree(Place))
+				{
+					Out = Place;
+					return true;
+				}
+				Out = bTight ? Out : Place;
+				bTight = true;
 			}
 		}
+	}
+	if (bTight)
+	{
+		return true;
 	}
 	FVector Point(Location.X, Location.Y, Map->GetGroundHeight(Location.X, Location.Y));
 	if (Stands(Point))

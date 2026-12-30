@@ -196,6 +196,8 @@ struct FBCOutlaw
 	double GaveUpAt = 0.0;
 	/** Seconds without an officer within reach, while one ought to be there. */
 	float WaitsFor = 0.f;
+	/** Seconds with the hands up and an officer near who does nothing: he cannot get here. */
+	float StandOff = 0.f;
 	double SafeUntil = 0.0;
 	/** When an officer last let them off with a word. */
 	double WarnedAt = -1.0e9;

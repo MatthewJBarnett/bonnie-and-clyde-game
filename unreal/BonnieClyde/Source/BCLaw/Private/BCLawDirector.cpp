@@ -620,7 +620,7 @@ void FBCLawDirector::SeeToIt(float DeltaTime)
 		{
 			if (Outlaw)
 			{
-				Outlaw->WaitsFor = 0.f;
+				Outlaw->WaitsFor = Outlaw->StandOff = 0.f;
 			}
 			continue;
 		}
@@ -639,6 +639,16 @@ void FBCLawDirector::SeeToIt(float DeltaTime)
 			{
 				bThere |= Man.IsValid() && Man->IsActive() && !Man->GetCar() && BCLawDispatch::Metres(Man->GetActorLocation(), Where) < 45.0;
 			}
+		}
+		if (!Outlaw->bGaveUp || Outlaw->ArrestProgress > 0.f)
+		{
+			Outlaw->StandOff = 0.f;
+		}
+		else if (bThere)
+		{
+			// Behind a wall or a river he is near and no use.
+			Outlaw->StandOff += DeltaTime;
+			bThere = Outlaw->StandOff < 40.f;
 		}
 		const IBCWordInterface* Word = IBCWordInterface::Get(World);
 		const bool bTold = Outlaw->bGaveUp || !Word || Word->OfficeStars(Word->OfficeAt(Where), Id) > 0.f;
@@ -673,7 +683,7 @@ void FBCLawDirector::SeeToIt(float DeltaTime)
 			Outlaw->WaitsFor -= 5.f;
 			continue;
 		}
-		Outlaw->WaitsFor = 0.f;
+		Outlaw->WaitsFor = Outlaw->StandOff = 0.f;
 		FBCUnitOrder Order;
 		Order.Agency = !Law.Witnesses().TownOf(Where, 60.f).IsNone() ? EBCLawAgency::Marshal : EBCLawAgency::Deputy;
 		Order.State = EBCUnitState::Chase;

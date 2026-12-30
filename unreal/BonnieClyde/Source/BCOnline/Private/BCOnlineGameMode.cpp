@@ -10,6 +10,7 @@
 #include "BCOnlineSubsystem.h"
 #include "BCTestMap.h"
 #include "Components/CapsuleComponent.h"
+#include "CoreGlobals.h"
 #include "Dom/JsonObject.h"
 #include "Engine/HitResult.h"
 #include "Engine/NetConnection.h"
@@ -211,18 +212,55 @@ void ABCOnlineGameMode::ParkTestCars()
 		Service->GetVehicles(Already);
 	}
 	TActorIterator<APlayerStart> Start(World);
-	if (!Service || !Already.IsEmpty() || !Start)
+	if (!Service || !Start)
 	{
 		return;
 	}
-	const FVector Middle = Start->GetActorLocation();
+	FTransform Begin = Start->GetActorTransform();
+	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World);
+	FBCRoadPoint Street;
+	if (Game.Sections.IsEmpty() && FindTownStart(Begin) && Map->FindNearestRoad(Begin.GetLocation(), 2000.f, Street))
+	{
+		// Two cars of their own at the curb beside them, the way the traffic goes on that side. The first seats four.
+		const FVector Along = Street.Direction.GetSafeNormal2D();
+		const FVector Right(-Along.Y, Along.X, 0.0);
+		const double Side = FVector::DotProduct(Begin.GetLocation() - Street.Position, Right) >= 0.0 ? 1.0 : -1.0;
+		int32 Parked = 0;
+		for (const double Way : { 450.0, -450.0, 1100.0, -1100.0, 1750.0, -1750.0, 2400.0 })
+		{
+			const FVector Curb = Street.Position + Along * Way + Right * Side * FMath::Max(0.0, Street.HalfWidth - 125.0);
+			const FQuat Turn = (Along * Side).ToOrientationQuat();
+			FHitResult Floor;
+			if (Parked < 2 && World->LineTraceSingleByChannel(Floor, Curb + FVector(0.0, 0.0, 250.0), Curb - FVector(0.0, 0.0, 400.0), ECC_WorldStatic) && Floor.ImpactNormal.Z > 0.9
+				&& !World->OverlapBlockingTestByChannel(Floor.ImpactPoint + FVector(0.0, 0.0, 130.0), Turn, ECC_Vehicle, FCollisionShape::MakeBox(FVector(260.0, 100.0, 90.0))))
+			{
+				FBCVehicleSpawn Own;
+				Own.Model = Parked == 0 ? TEXT("ford_v8_b400") : TEXT("ford_model_a");
+				Own.Transform = FTransform(Turn, Floor.ImpactPoint);
+				Own.Owner = TEXT("player");
+				Own.bKeys = true;
+				Own.Fuel = 1.f;
+				Parked += Service->SpawnVehicle(Own) ? 1 : 0;
+			}
+		}
+		UE_LOG(LogBC, Log, TEXT("New game: %d cars at the curb."), Parked);
+		if (Parked > 0)
+		{
+			return;
+		}
+	}
+	if (!Already.IsEmpty())
+	{
+		return;
+	}
+	const FVector Middle = Begin.GetLocation();
 	const TCHAR* const Models[] = { TEXT("ford_v8_b400"), TEXT("ford_model_a"), TEXT("ford_v8_roadster") };
 	int32 Next = 0;
 	// Rings around the start, first where the player looks. The first three places with level ground and nothing in the way.
 	for (int32 Step = 0; Step < 36 && Next < UE_ARRAY_COUNT(Models); ++Step)
 	{
 		const double Side = (Step % 2 == 0 ? 1.0 : -1.0) * 30.0 * ((Step % 12 + 1) / 2);
-		const FRotator Way(0.0, Start->GetActorRotation().Yaw + Side, 0.0);
+		const FRotator Way(0.0, Begin.Rotator().Yaw + Side, 0.0);
 		const FVector Around = Middle + Way.Vector() * (700.0 + 450.0 * (Step / 12));
 		FHitResult Ground;
 		if (!World->LineTraceSingleByChannel(Ground, Around + FVector(0.0, 0.0, 300.0), Around - FVector(0.0, 0.0, 600.0), ECC_WorldStatic) || Ground.ImpactNormal.Z < 0.97)
@@ -505,7 +543,44 @@ FTransform ABCOnlineGameMode::FindSpawnTransform(const AController* NewPlayer, c
 		return FTransform(FRotator(0.0, Before.Rotator().Yaw, 0.0), Before.GetLocation() + FVector(0.0, 0.0, 10.0));
 	}
 	FTransform Safe;
-	return FindSafePlace(NewPlayer, Safe) ? Safe : Super::FindSpawnTransform(NewPlayer, StartSpot);
+	return FindSafePlace(NewPlayer, Safe) || FindTownStart(Safe) ? Safe : Super::FindSpawnTransform(NewPlayer, StartSpot);
+}
+
+bool ABCOnlineGameMode::FindTownStart(FTransform& Out) const
+{
+	const UWorld* World = GetWorld();
+	const UBCDataSubsystem* Data = BCTestMap::IsTownGame(World) && !GIsAutomationTesting ? UBCDataSubsystem::Get(this) : nullptr;
+	const FBCLocation* Bank = Data ? Data->FindLocation(TEXT("grapevine_bank")) : nullptr;
+	const FBCLocation* Store = Data ? Data->FindLocation(TEXT("grapevine_store")) : nullptr;
+	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World);
+	FBCRoadPoint Street;
+	if (!Bank || !Store || !Map || !Map->IsReady() || !Map->FindNearestRoad(Bank->Position, 6000.f, Street))
+	{
+		return false;
+	}
+	FVector Along = Street.Direction.GetSafeNormal2D();
+	Along *= FVector::DotProduct(Along, Store->Position - Street.Position) < 0.0 ? -1.0 : 1.0;
+	FVector Across(-Along.Y, Along.X, 0.0);
+	Across *= FVector::DotProduct(Across, Bank->Position - Street.Position) > 0.0 ? -1.0 : 1.0;
+	const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCTownStart), true);
+	for (int32 Step = 0; Step < 24; ++Step)
+	{
+		// Thirty to fifty metres up the street, on the side from which the front of the bank is seen; then the other side.
+		const FVector Side = Step < 12 ? Across : -Across;
+		const FVector Around = Street.Position + Along * (3000.0 + 180.0 * (Step % 12)) + Side * (Street.HalfWidth + 90.0);
+		FHitResult Ground;
+		if (!World->LineTraceSingleByObjectType(Ground, Around + FVector(0.0, 0.0, 250.0), Around - FVector(0.0, 0.0, 400.0), FCollisionObjectQueryParams(ECC_WorldStatic), Query) || Ground.bStartPenetrating || Ground.ImpactNormal.Z < 0.9)
+		{
+			continue;
+		}
+		const FVector Place = Ground.ImpactPoint + FVector(0.0, 0.0, 100.0);
+		if (!World->OverlapBlockingTestByChannel(Place, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(45.f, 92.f)))
+		{
+			Out = FTransform(FRotator(0.0, (Bank->Position - Place).Rotation().Yaw, 0.0), Place);
+			return true;
+		}
+	}
+	return false;
 }
 
 bool ABCOnlineGameMode::FindSafePlace(const AController* NewPlayer, FTransform& Out) const

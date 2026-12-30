@@ -1,3 +1,62 @@
+diff --git a/unreal/BonnieClyde/Content/Generated/Sandbox/L_Sandbox.umap b/unreal/BonnieClyde/Content/Generated/Sandbox/L_Sandbox.umap
+index 6fe207aa..73512301 100644
+--- a/unreal/BonnieClyde/Content/Generated/Sandbox/L_Sandbox.umap
++++ b/unreal/BonnieClyde/Content/Generated/Sandbox/L_Sandbox.umap
+@@ -1,3 +1,3 @@
+ version https://git-lfs.github.com/spec/v1
+-oid sha256:88e2952779ea799df0467b907ef6ba89289f1633790a58e1b0f038e23e28cae9
+-size 70803
++oid sha256:1e6d9ee5f9b6f244bb75f7976a5650e55cf2760a03ad26bb12d92158c4e553cb
++size 564142
+diff --git a/unreal/BonnieClyde/Content/Generated/Sandbox/MI_Brick.uasset b/unreal/BonnieClyde/Content/Generated/Sandbox/MI_Brick.uasset
+index d832e8ff..09f7a2ee 100644
+--- a/unreal/BonnieClyde/Content/Generated/Sandbox/MI_Brick.uasset
++++ b/unreal/BonnieClyde/Content/Generated/Sandbox/MI_Brick.uasset
+@@ -1,3 +1,3 @@
+ version https://git-lfs.github.com/spec/v1
+-oid sha256:f2b8d6a0c5c6ac27c28ca9f4d2e3fc4c75fef9b5f758afb921564075402d17bd
+-size 3948
++oid sha256:7f2d058407c4f95b45ca9cbdea08b1eabcb59119e90e6d8eee248a18ce5bb55c
++size 11638
+diff --git a/unreal/BonnieClyde/Content/Generated/Sandbox/MI_CarBlack.uasset b/unreal/BonnieClyde/Content/Generated/Sandbox/MI_CarBlack.uasset
+index c6b34d14..dc944b43 100644
+--- a/unreal/BonnieClyde/Content/Generated/Sandbox/MI_CarBlack.uasset
++++ b/unreal/BonnieClyde/Content/Generated/Sandbox/MI_CarBlack.uasset
+@@ -1,3 +1,3 @@
+ version https://git-lfs.github.com/spec/v1
+-oid sha256:777d846f0262273f8c06d5e9bbcf26f75edb4629a0704c60116f67ea6d4d8b81
++oid sha256:1c0c7d436b52a3c7f45cbda6c811b49bd5055e29e9e802fa5c227d6a4d1af618
+ size 3963
+diff --git a/unreal/BonnieClyde/Content/Generated/Sandbox/MI_Concrete.uasset b/unreal/BonnieClyde/Content/Generated/Sandbox/MI_Concrete.uasset
+index 992c0ad4..9958b513 100644
+--- a/unreal/BonnieClyde/Content/Generated/Sandbox/MI_Concrete.uasset
++++ b/unreal/BonnieClyde/Content/Generated/Sandbox/MI_Concrete.uasset
+@@ -1,3 +1,3 @@
+ version https://git-lfs.github.com/spec/v1
+-oid sha256:7d8cd322bf0cfa084e480564746c88df7eedc1362209bb681d92a04744f57025
+-size 3963
++oid sha256:f3760f93ac09fa42a96fea107f492af893db232a1860af4e6c1955f7abd4602c
++size 11265
+diff --git a/unreal/BonnieClyde/Content/Generated/Sandbox/MI_Dirt.uasset b/unreal/BonnieClyde/Content/Generated/Sandbox/MI_Dirt.uasset
+index 45586295..403c2f55 100644
+--- a/unreal/BonnieClyde/Content/Generated/Sandbox/MI_Dirt.uasset
++++ b/unreal/BonnieClyde/Content/Generated/Sandbox/MI_Dirt.uasset
+@@ -1,3 +1,3 @@
+ version https://git-lfs.github.com/spec/v1
+-oid sha256:6a8e1639755c0dea19e7b626e00d9908bd30af1da279594fe005ddd5ecce0355
+-size 3943
++oid sha256:d17baac20e791dc6ca46b829b7f26bb491cee63c69eb5074416a93deaabd3168
++size 12672
+diff --git a/unreal/BonnieClyde/Content/Generated/Sandbox/MI_Wood.uasset b/unreal/BonnieClyde/Content/Generated/Sandbox/MI_Wood.uasset
+index 4b530661..0ad42c3d 100644
+--- a/unreal/BonnieClyde/Content/Generated/Sandbox/MI_Wood.uasset
++++ b/unreal/BonnieClyde/Content/Generated/Sandbox/MI_Wood.uasset
+@@ -1,3 +1,3 @@
+ version https://git-lfs.github.com/spec/v1
+-oid sha256:0bc8fbfb5eda3b69cfe7794f73d6dfc70933ae4a47082decf64466faf2be83da
+-size 3943
++oid sha256:9d3e8748992c7109303d41075c86980bbb49751036f8b409d0a62d18e9d98a68
++size 10806
 diff --git a/unreal/BonnieClyde/Content/Python/bc/ai.py b/unreal/BonnieClyde/Content/Python/bc/ai.py
 index c0c40037..f6189605 100644
 --- a/unreal/BonnieClyde/Content/Python/bc/ai.py
@@ -37,6 +96,114 @@ index c0c40037..f6189605 100644
          set_props(mesh, nanite_settings=nanite)
          LIB.save_loaded_asset(mesh)
  
+diff --git a/unreal/BonnieClyde/Content/Python/bc/characters.py b/unreal/BonnieClyde/Content/Python/bc/characters.py
+index bf714b02..da85529c 100644
+--- a/unreal/BonnieClyde/Content/Python/bc/characters.py
++++ b/unreal/BonnieClyde/Content/Python/bc/characters.py
+@@ -68,6 +68,8 @@ def pipeline(skeleton, only_animation, physics, one=False):
+         behaviour = getattr(getattr(unreal, kind, None), 'BY_SKELETON' if join else 'DO_NOT_COMBINE', None)
+         keep_apart['combine_%s_meshes%s' % (name, '_behavior' if behaviour is not None else '')] = join if behaviour is None else behaviour
+     set_props(mesh, **keep_apart, import_skeletal_meshes=not only_animation, create_physics_asset=physics, import_morph_targets=True)
++    # The eyes of the townspeople are 768 pixels wide, and the importer leaves out what is not a power of two. square_up() stretches them.
++    set_props(pipe.get_editor_property('material_pipeline').get_editor_property('texture_pipeline'), allow_non_power_of_two=True)
+     animation = pipe.get_editor_property('animation_pipeline')
+     set_props(animation, import_animations=True)
+     return pipe
+@@ -148,6 +150,22 @@ def run_import(path, folder, pipe):
+     return bool(manager.import_asset(folder, data, parameters))
+ 
+ 
++def square_up(folder):
++    """Pictures of an odd size get no smaller versions and would flicker at a distance, so the engine stretches them to the next good size."""
++    for texture in assets_in(folder, unreal.Texture2D):
++        size = (texture.blueprint_get_size_x(), texture.blueprint_get_size_y())
++        if any(side & (side - 1) for side in size) and prop_of(texture, 'power_of_two_mode') == unreal.TexturePowerOfTwoSetting.NONE:
++            set_props(texture, power_of_two_mode=unreal.TexturePowerOfTwoSetting.STRETCH_TO_POWER_OF_TWO)
++            LIB.save_loaded_asset(texture)
++
++
++def prop_of(target, name):
++    try:
++        return target.get_editor_property(name)
++    except Exception:  # noqa: BLE001
++        return None
++
++
+ # Folders of people whose materials and pictures are from the same file and stay: only the mesh is made anew.
+ DRESSED = set()
+ 
+@@ -168,6 +186,7 @@ def import_one(path, folder, skeleton):
+     if not ok:
+         slots = people_glb.joined(path, target)
+         ok = run_import(target, folder, pipeline(skeleton, False, False, True))
++        square_up(folder)
+     if ok:
+         count = len(assets_in(folder, unreal.SkeletalMesh))
+         (log if count == 1 else warn)('%s: %d skinned mesh%s, %d slots, %.0f s' % (os.path.basename(folder), count, '' if count == 1 else 'es INSTEAD OF ONE', slots, time.time() - start))
+@@ -216,7 +235,8 @@ def forget_old(files, folder):
+     if not LIB.does_directory_exist(folder) or all(STAMPS.get(marker) == stamp for marker, stamp in markers.items()):
+         return
+     # The same files as before, only in pieces: materials and pictures can stay.
+-    pieces = all(is_one(path) for path in files) and all(STAMPS.get(marker) == stamp[:-len(ONE)] for marker, stamp in markers.items())
++    # Not without a picture for the eyes: an older version of this script lost it.
++    pieces = any('/eye' in str(path) and '_base' in str(path) for path in LIB.list_assets(folder)) and all(is_one(path) for path in files) and all(STAMPS.get(marker) == stamp[:-len(ONE)] for marker, stamp in markers.items())
+     if pieces:
+         DRESSED.add(folder)
+     for marker in markers:
+diff --git a/unreal/BonnieClyde/Content/Python/bc/people_glb.py b/unreal/BonnieClyde/Content/Python/bc/people_glb.py
+index 903252c0..10ea6933 100644
+--- a/unreal/BonnieClyde/Content/Python/bc/people_glb.py
++++ b/unreal/BonnieClyde/Content/Python/bc/people_glb.py
+@@ -361,11 +361,15 @@ def swatches(colours):
+     """A PNG with one square for each colour (linear), side by side. Large squares, so that the smaller sizes of the picture do not mix them."""
+     side = 32
+     code = [bytes(int(round(255 * (v * 12.92 if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055))) for v in (min(max(c, 0.0), 1.0) for c in colour[:3])) for colour in colours]
+-    line = b'\0' + b''.join(colour * side for colour in code)
++    # The importer refuses a picture whose size is not a power of two, so the squares share a width that is one.
++    wide = side
++    while wide < side * len(code):
++        wide *= 2
++    line = b'\0' + b''.join(code[x * len(code) // wide] for x in range(wide))
+ 
+     def chunk(kind, data):
+         return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+-    head = struct.pack('>IIBBBBB', side * len(code), side, 8, 2, 0, 0, 0)
++    head = struct.pack('>IIBBBBB', wide, side, 8, 2, 0, 0, 0)
+     return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', head) + chunk(b'IDAT', zlib.compress(line * side)) + chunk(b'IEND', b'')
+ 
+ 
+diff --git a/unreal/BonnieClyde/Source/BCAI/Private/BCLaneGraph.cpp b/unreal/BonnieClyde/Source/BCAI/Private/BCLaneGraph.cpp
+index f4b27aff..6e9eb9c3 100644
+--- a/unreal/BonnieClyde/Source/BCAI/Private/BCLaneGraph.cpp
++++ b/unreal/BonnieClyde/Source/BCAI/Private/BCLaneGraph.cpp
+@@ -404,7 +404,13 @@ bool UBCLaneGraphSubsystem::LoadZoneGraph(TArray<FRawRoad>& OutRoads) const
+ 	{
+ 		const AZoneGraphData* ZoneData = Registered.ZoneGraphData;
+ 		// Streamed data would differ between machines, and the crowd would with it.
+-		if (!Registered.bInUse || !ZoneData || (GetWorld()->IsPartitionedWorld() && ZoneData->GetIsSpatiallyLoaded()))
++#if WITH_EDITOR
++		const bool bStreamed = ZoneData && ZoneData->GetIsSpatiallyLoaded();
++#else
++		// The flag exists only in the editor. In the packed game, what is always there lies in the persistent level.
++		const bool bStreamed = ZoneData && ZoneData->GetLevel() != GetWorld()->PersistentLevel;
++#endif
++		if (!Registered.bInUse || !ZoneData || (GetWorld()->IsPartitionedWorld() && bStreamed))
+ 		{
+ 			continue;
+ 		}
+diff --git a/unreal/BonnieClyde/Source/BCEnvironment/Private/BCWeatherMeshes.cpp b/unreal/BonnieClyde/Source/BCEnvironment/Private/BCWeatherMeshes.cpp
+index ce606858..b639724b 100644
+--- a/unreal/BonnieClyde/Source/BCEnvironment/Private/BCWeatherMeshes.cpp
++++ b/unreal/BonnieClyde/Source/BCEnvironment/Private/BCWeatherMeshes.cpp
+@@ -58,7 +58,7 @@ namespace
+ 		UStaticMesh* Build(UObject* Outer, UMaterialInterface* Material)
+ 		{
+ 			UStaticMesh* Mesh = NewObject<UStaticMesh>(Outer, NAME_None, RF_Transient);
+-			Mesh->GetStaticMaterials().Add(FStaticMaterial(Material, TEXT("Weather"), TEXT("Weather")));
++			Mesh->GetStaticMaterials().Add(FStaticMaterial(Material, TEXT("Weather")));
+ 			Mesh->NeverStream = true;
+ 			Mesh->bSupportRayTracing = false;
+ 			UStaticMesh::FBuildMeshDescriptionsParams Params;
 diff --git a/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractorComponent.cpp b/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractorComponent.cpp
 index 01b470ed..243eeba6 100644
 --- a/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractorComponent.cpp

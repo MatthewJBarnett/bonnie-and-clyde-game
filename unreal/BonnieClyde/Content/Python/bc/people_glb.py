@@ -361,11 +361,15 @@ def swatches(colours):
     """A PNG with one square for each colour (linear), side by side. Large squares, so that the smaller sizes of the picture do not mix them."""
     side = 32
     code = [bytes(int(round(255 * (v * 12.92 if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055))) for v in (min(max(c, 0.0), 1.0) for c in colour[:3])) for colour in colours]
-    line = b'\0' + b''.join(colour * side for colour in code)
+    # The importer refuses a picture whose size is not a power of two, so the squares share a width that is one.
+    wide = side
+    while wide < side * len(code):
+        wide *= 2
+    line = b'\0' + b''.join(code[x * len(code) // wide] for x in range(wide))
 
     def chunk(kind, data):
         return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
-    head = struct.pack('>IIBBBBB', side * len(code), side, 8, 2, 0, 0, 0)
+    head = struct.pack('>IIBBBBB', wide, side, 8, 2, 0, 0, 0)
     return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', head) + chunk(b'IDAT', zlib.compress(line * side)) + chunk(b'IEND', b'')
 
 

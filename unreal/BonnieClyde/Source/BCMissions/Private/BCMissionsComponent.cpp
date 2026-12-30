@@ -12,6 +12,7 @@
 #include "BCMissionSettings.h"
 #include "BCMissionWorld.h"
 #include "BCTestMap.h"
+#include "CoreGlobals.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/StaticMeshActor.h"
@@ -127,7 +128,7 @@ void UBCMissionsComponent::BeginPlay()
 		{
 			First = BCTestMap::IsOfferedHere(GetWorld(), Def->Id) ? FMath::Max(First, Def->AfterDay + 7) : First;
 		}
-		State->SetClock(Only->bStory ? FMath::Max(Only->AfterDay, 0) : First + (6 - First % 7 + 7) % 7, Only->Setup.Hour >= 0.f ? Only->Setup.Hour : 9.f);
+		State->SetClock(Only->bStory ? FMath::Max(Only->AfterDay, 0) : First + (6 - First % 7 + 7) % 7, BCTestMap::IsTownGame(GetWorld()) && !GIsAutomationTesting ? 9.25f : Only->Setup.Hour >= 0.f ? Only->Setup.Hour : 9.f); // the bank across the street has just opened
 		UE_LOG(LogBC, Display, TEXT("Slice: %s is offered by %s. The marker shows where."), *Only->Id.ToString(), *Only->GiverName);
 	}
 	if (Only)
@@ -950,6 +951,11 @@ bool UBCMissionsComponent::IsStillHere(const FBCMissionDef& Def) const
 bool UBCMissionsComponent::IsMissionHour(const FBCMissionDef& Def) const
 {
 	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	if (State && BCTestMap::IsTownGame(GetWorld()) && Def.Id == BCTestMap::GetSliceMission(GetWorld()) && State->Hour >= 5.5f && State->Hour < 17.f)
+	{
+		// The only big job of the small game: whoever looks round first is not sent away for it. A minute is an hour here.
+		return true;
+	}
 	return Def.bEncounter || Def.Setup.Hour < 0.f || !State || FMath::Abs(BCMissionWorld::HoursApart(State->Hour, Def.Setup.Hour)) <= 3.f;
 }
 

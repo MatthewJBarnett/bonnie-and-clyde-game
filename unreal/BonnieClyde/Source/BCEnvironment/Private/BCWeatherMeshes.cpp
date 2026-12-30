@@ -58,7 +58,7 @@ namespace
 		UStaticMesh* Build(UObject* Outer, UMaterialInterface* Material)
 		{
 			UStaticMesh* Mesh = NewObject<UStaticMesh>(Outer, NAME_None, RF_Transient);
-			Mesh->GetStaticMaterials().Add(FStaticMaterial(Material, TEXT("Weather"), TEXT("Weather")));
+			Mesh->GetStaticMaterials().Add(FStaticMaterial(Material, TEXT("Weather")));
 			Mesh->NeverStream = true;
 			Mesh->bSupportRayTracing = false;
 			UStaticMesh::FBuildMeshDescriptionsParams Params;

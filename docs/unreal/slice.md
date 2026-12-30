@@ -15,7 +15,7 @@ The first `BC.Slice` builds `/Game/Generated/Slice/L_Grapevine` (`Content/Python
 ## What should be seen
 | # | Do | Expect |
 |---|---|---|
-| 1 | Start | in front of the gym on Main Street, parked cars near, a marker on the gym |
+| 1 | Start | a new game: on the pavement of Main Street in Grapevine, 30 to 50 m from the bank and across from it (`FindTownStart`), a quarter past nine, with $12, a revolver and two cars at the curb; two short lines name the bank, Knuckles and the car, and the flag on the map leads to the gym (`SayWhereWorkIs`; Knuckles Doyle waits at the gym, 900 m away by the road map). The automatic tests: in front of the gym on Main Street, parked cars near, a marker on the gym |
 | 2 | E at Knuckles Doyle, accept | briefing; everybody within 60 m comes along, the others get an invitation |
 | 3 | Drive to Grapevine (about 1 km) | marker on the street before the bank; the bank is open although it is early |
 | 4 | Open an account at the counter | prompt through the bars of the cage; Frye at his window, Askew on a chair, Mrs. Loomis in the hall |

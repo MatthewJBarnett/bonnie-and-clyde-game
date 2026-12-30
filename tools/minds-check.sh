@@ -9,4 +9,4 @@ for seed in $seeds; do for style in none loud kind rough; do
 	nice node "$here/dump.mjs" "$seed" "$days" "$style" "$tmp/in.txt" > "$tmp/js.txt"
 	nice "$tmp/minds" "$tmp/in.txt" "$seed" "$days" > "$tmp/cpp.txt" 2> "$tmp/time.txt"
 	if cmp -s "$tmp/js.txt" "$tmp/cpp.txt"; then echo "seed $seed $style: $(wc -l < "$tmp/js.txt") lines, the same. $(cat "$tmp/time.txt")"; else echo "seed $seed $style: DIFFERENT"; diff "$tmp/js.txt" "$tmp/cpp.txt" | head -5; exit 1; fi
-done; nice "$tmp/minds" "$tmp/in.txt" "$seed" "$days" save 2>&1 > "$tmp/later.txt" | tail -1; echo "   and 20 days after loading: $(wc -l < "$tmp/later.txt") lines"; done
+done; nice "$tmp/minds" "$tmp/in.txt" "$seed" "$days" save 2>&1 > "$tmp/later.txt" | tail -1; if grep -q "^=====" "$tmp/later.txt"; then exit 1; fi; echo "   and 20 days after loading: $(wc -l < "$tmp/later.txt") lines"; done

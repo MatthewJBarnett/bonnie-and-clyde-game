@@ -4,9 +4,12 @@
   "id": "want:wheels",
   "key": "wheels",
   "drive": 0.8,
+  "sort": "crook",
+  "late": false,
   "then": [
    "flash",
    "big_job",
+   "river_run",
    "straight"
   ],
   "steps": [
@@ -29,7 +32,10 @@
   "id": "want:flash",
   "key": "flash",
   "drive": 0.55,
+  "sort": "money",
+  "late": false,
   "then": [
+   "presses",
    "big_job",
    "racer",
    "straight",
@@ -55,7 +61,11 @@
   "id": "want:county",
   "key": "county",
   "drive": 1,
+  "sort": "crook",
+  "late": true,
   "then": [
+   "boss",
+   "river_run",
    "west",
    "shopkeeper"
   ],
@@ -103,9 +113,11 @@
   "id": "want:safe_man",
   "key": "safe_man",
   "drive": 0.9,
+  "sort": "crook",
+  "late": true,
   "then": [
    "quiet_end",
-   "big_job"
+   "dallas_box"
   ],
   "steps": [
    {
@@ -143,7 +155,12 @@
   "id": "want:quiet_end",
   "key": "quiet_end",
   "drive": 0.8,
+  "sort": "money",
+  "late": false,
   "then": [
+   "garden",
+   "sea",
+   "bees",
    "west"
   ],
   "steps": [
@@ -174,8 +191,11 @@
   "id": "want:headlines",
   "key": "headlines",
   "drive": 1,
+  "sort": "crook",
+  "late": true,
   "then": [
    "big_job",
+   "old_song",
    "straight"
   ],
   "steps": [
@@ -222,8 +242,12 @@
   "id": "want:big_job",
   "key": "big_job",
   "drive": 0.85,
+  "sort": "crook",
+  "late": false,
   "then": [
    "quiet_end",
+   "dallas_box",
+   "boss",
    "west",
    "straight"
   ],
@@ -255,6 +279,8 @@
   "id": "want:badge",
   "key": "badge",
   "drive": 0.8,
+  "sort": "crook",
+  "late": true,
   "then": [
    "west",
    "quiet_end"
@@ -295,7 +321,12 @@
   "id": "want:respectable",
   "key": "respectable",
   "drive": 0.8,
+  "sort": "money",
+  "late": true,
   "then": [
+   "presses",
+   "photographs",
+   "bell",
    "west"
   ],
   "steps": [
@@ -326,8 +357,12 @@
   "id": "want:numbers",
   "key": "numbers",
   "drive": 0.9,
+  "sort": "crook",
+  "late": true,
   "then": [
+   "presses",
    "respectable",
+   "boss",
    "west"
   ],
   "steps": [
@@ -366,7 +401,10 @@
   "id": "want:garage_king",
   "key": "garage_king",
   "drive": 0.8,
+  "sort": "money",
+  "late": true,
   "then": [
+   "river_run",
    "shopkeeper",
    "big_job"
   ],
@@ -406,6 +444,8 @@
   "id": "want:straight",
   "key": "straight",
   "drive": 0.9,
+  "sort": "own",
+  "late": true,
   "then": [
    "send_home",
    "shopkeeper",
@@ -441,6 +481,8 @@
   "id": "want:shopkeeper",
   "key": "shopkeeper",
   "drive": 0.8,
+  "sort": "money",
+  "late": false,
   "then": [
    "sweetheart",
    "feed_street",
@@ -483,6 +525,8 @@
   "id": "want:sweetheart",
   "key": "sweetheart",
   "drive": 0.75,
+  "sort": "own",
+  "late": false,
   "then": [
    "shopkeeper",
    "marathon",
@@ -525,6 +569,8 @@
   "id": "want:choir",
   "key": "choir",
   "drive": 0.7,
+  "sort": "give",
+  "late": false,
   "then": [
    "feed_street",
    "content"
@@ -565,6 +611,8 @@
   "id": "want:office",
   "key": "office",
   "drive": 0.85,
+  "sort": "stage",
+  "late": false,
   "then": [
    "content",
    "column_man"
@@ -605,6 +653,8 @@
   "id": "want:west",
   "key": "west",
   "drive": 0.8,
+  "sort": "money",
+  "late": false,
   "then": [
    "content"
   ],
@@ -644,6 +694,8 @@
   "id": "want:brother",
   "key": "brother",
   "drive": 1,
+  "sort": "own",
+  "late": true,
   "then": [
    "content",
    "watch"
@@ -684,6 +736,8 @@
   "id": "want:watch",
   "key": "watch",
   "drive": 0.8,
+  "sort": "give",
+  "late": false,
   "then": [
    "content",
    "office"
@@ -716,6 +770,8 @@
   "id": "want:column_man",
   "key": "column_man",
   "drive": 0.8,
+  "sort": "stage",
+  "late": false,
   "then": [
    "content",
    "office"
@@ -748,6 +804,8 @@
   "id": "want:typist",
   "key": "typist",
   "drive": 0.7,
+  "sort": "stage",
+  "late": false,
   "then": [
    "sweetheart",
    "marathon",
@@ -790,6 +848,8 @@
   "id": "want:feed_street",
   "key": "feed_street",
   "drive": 0.75,
+  "sort": "give",
+  "late": false,
   "then": [
    "content",
    "choir"
@@ -822,6 +882,8 @@
   "id": "want:keep_house",
   "key": "keep_house",
   "drive": 0.8,
+  "sort": "own",
+  "late": false,
   "then": [
    "send_home",
    "shopkeeper",
@@ -865,6 +927,8 @@
   "id": "want:settle_up",
   "key": "settle_up",
   "drive": 0.8,
+  "sort": "own",
+  "late": false,
   "then": [
    "keep_house",
    "homestead",
@@ -907,6 +971,8 @@
   "id": "want:homestead",
   "key": "homestead",
   "drive": 0.95,
+  "sort": "own",
+  "late": false,
   "then": [
    "content",
    "choir"
@@ -947,6 +1013,8 @@
   "id": "want:send_home",
   "key": "send_home",
   "drive": 0.85,
+  "sort": "give",
+  "late": false,
   "then": [
    "keep_house",
    "west",
@@ -980,6 +1048,8 @@
   "id": "want:racer",
   "key": "racer",
   "drive": 0.85,
+  "sort": "stage",
+  "late": false,
   "then": [
    "racer2",
    "shopkeeper",
@@ -1013,6 +1083,8 @@
   "id": "want:racer2",
   "key": "racer2",
   "drive": 0.7,
+  "sort": "stage",
+  "late": true,
   "then": [
    "shopkeeper",
    "content"
@@ -1037,6 +1109,8 @@
   "id": "want:marathon",
   "key": "marathon",
   "drive": 0.85,
+  "sort": "stage",
+  "late": false,
   "then": [
    "sweetheart",
    "shopkeeper",
@@ -1070,13 +1144,21 @@
   "id": "want:content",
   "key": "content",
   "drive": 0.3,
+  "sort": "own",
+  "late": true,
   "then": [
    "homestead",
    "racer",
    "flash",
    "shopkeeper",
    "west",
-   "watch"
+   "watch",
+   "garden",
+   "photographs",
+   "co_op",
+   "band",
+   "class_night",
+   "correspondence"
   ],
   "steps": [
    {
@@ -1094,6 +1176,95 @@
   "lose": "let things be"
  },
  {
+  "kind": "chapter",
+  "id": "chapter:wed",
+  "key": "wed",
+  "pool": [
+   "house",
+   "cradle",
+   "garden",
+   "shopkeeper",
+   "west",
+   "band"
+  ]
+ },
+ {
+  "kind": "chapter",
+  "id": "chapter:fright",
+  "key": "fright",
+  "pool": [
+   "will",
+   "far_town",
+   "straight",
+   "sea",
+   "garden",
+   "quiet_end"
+  ]
+ },
+ {
+  "kind": "chapter",
+  "id": "chapter:grief",
+  "key": "grief",
+  "pool": [
+   "headstone",
+   "sea",
+   "memoir",
+   "band",
+   "class_night",
+   "far_town"
+  ]
+ },
+ {
+  "kind": "chapter",
+  "id": "chapter:jail",
+  "key": "jail",
+  "pool": [
+   "correspondence",
+   "straight",
+   "cell_debt",
+   "far_town",
+   "dallas_box"
+  ]
+ },
+ {
+  "kind": "chapter",
+  "id": "chapter:age",
+  "key": "age",
+  "pool": [
+   "hand_over",
+   "memoir",
+   "quiet_end",
+   "garden",
+   "bees",
+   "sea"
+  ]
+ },
+ {
+  "kind": "chapter",
+  "id": "chapter:rich",
+  "key": "rich",
+  "pool": [
+   "house",
+   "bell",
+   "photographs",
+   "racer",
+   "office",
+   "boss"
+  ]
+ },
+ {
+  "kind": "chapter",
+  "id": "chapter:poor",
+  "key": "poor",
+  "pool": [
+   "mill_shift",
+   "settle_up",
+   "co_op",
+   "pie_prize",
+   "mill_shift"
+  ]
+ },
+ {
   "kind": "tale",
   "id": "tale:start",
   "key": "start",
@@ -1102,9 +1273,303 @@
  },
  {
   "kind": "tale",
+  "id": "tale:next_wed",
+  "key": "next_wed",
+  "weight": 62,
+  "text": "Married, {n} found that {he} wanted other things. {w} / A house with two people in it wants something. {n} knew what. {w}"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:next_fright",
+  "key": "next_fright",
+  "weight": 62,
+  "text": "You could see that {n} had been frightened. {w} / After that night {n} thought about it differently. {w}"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:next_grief",
+  "key": "next_grief",
+  "weight": 62,
+  "text": "{n} did not say much that winter. Then {he} said this. {w} / When the flowers were gone, {n} still had to do something with {his} hands. {w}"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:next_jail",
+  "key": "next_jail",
+  "weight": 60,
+  "text": "{n} had had time to think it over, and somebody else's walls to look at. {w}"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:next_age",
+  "key": "next_age",
+  "weight": 60,
+  "text": "{n} had a birthday, and did the sum. {w} / It struck {n} that there was less of it ahead than behind. {w}"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:next_rich",
+  "key": "next_rich",
+  "weight": 58,
+  "text": "With money in the drawer {n} could not leave it alone. {w}"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:next_poor",
+  "key": "next_poor",
+  "weight": 58,
+  "text": "There was nothing left to be proud with. {w} / {n} took the first thing that would hold. {w}"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:quiet",
+  "key": "quiet",
+  "weight": 22,
+  "text": "Things were quiet for {n} for a season"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:changed",
+  "key": "changed",
+  "weight": 64,
+  "text": "{n} dropped what {he} was doing, from one day to the next"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:trouble",
+  "key": "trouble",
+  "weight": 74,
+  "text": "The bank called the note on {n}'s house. Thirty days / {n} had the doctor in the house for eleven nights, and then the bill / There was a fire at {n}'s, a small one, on the wrong side of the stove. Nothing was insured"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:fined",
+  "key": "fined",
+  "weight": 60,
+  "text": "The jail was full. {n} paid {m} and was sent home"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:came_back",
+  "key": "came_back",
+  "weight": 84,
+  "text": "{n} came home. California was full / One evening there was a light at {n}'s again. {He} had seen an ocean, and it was wet"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:widowed",
+  "key": "widowed",
+  "weight": 90,
+  "text": "{a} is dead. {n} kept the second cup on the hook"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:boards",
+  "key": "boards",
+  "weight": 16,
+  "text": "{n} put up another wall, and it was nearly straight"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:stitched",
+  "key": "stitched",
+  "weight": 14,
+  "text": "There was a light in {n}'s window until two"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:dug",
+  "key": "dug",
+  "weight": 13,
+  "text": "{n} was out digging before the heat"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:hives",
+  "key": "hives",
+  "weight": 14,
+  "text": "{n} came home with bees, and one eye shut"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:letters_cut",
+  "key": "letters_cut",
+  "weight": 18,
+  "text": "{n} paid for four more letters"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:papers",
+  "key": "papers",
+  "weight": 14,
+  "text": "{n} sat in {p} with {his} hat on {his} knee, and signed something"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:asked_for",
+  "key": "asked_for",
+  "weight": 14,
+  "text": "{n} asked for a room at {p}, by the week"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:postcards",
+  "key": "postcards",
+  "weight": 15,
+  "text": "{n} stood at {p} and read the timetable as far as the coast"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:pages",
+  "key": "pages",
+  "weight": 13,
+  "text": "{n} wrote another page, and crossed out half of it"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:taught",
+  "key": "taught",
+  "weight": 15,
+  "text": "{n} showed somebody how it is done, eleven times"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:coupons",
+  "key": "coupons",
+  "weight": 14,
+  "text": "{n} sent in another lesson"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:visits",
+  "key": "visits",
+  "weight": 18,
+  "text": "{n} sat for an hour on the wrong side of a wire screen"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:pupils",
+  "key": "pupils",
+  "weight": 15,
+  "text": "{a} came to {n}'s class and sat at the back"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:players",
+  "key": "players",
+  "weight": 18,
+  "text": "{a} said {he2} had not touched the thing in years, and went to fetch it"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:numbers",
+  "key": "numbers",
+  "weight": 13,
+  "text": "{n} played it again from the top"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:broadcast",
+  "key": "broadcast",
+  "weight": 74,
+  "text": "{n} was on the air from {p} at ten past two in the morning"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:broadcast_lost",
+  "key": "broadcast_lost",
+  "weight": 36,
+  "text": "{n} waited at {p} until four. They ran out of night"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:plates",
+  "key": "plates",
+  "weight": 14,
+  "text": "{n} took a picture at {p}, and asked for the names"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:subscribers",
+  "key": "subscribers",
+  "weight": 14,
+  "text": "{a} gave {n} a dime for it"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:pies",
+  "key": "pies",
+  "weight": 13,
+  "text": "Everybody in {n}'s house ate pie again"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:ribbon",
+  "key": "ribbon",
+  "weight": 78,
+  "text": "{n} won at {p}, with lard"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:ribbon_lost",
+  "key": "ribbon_lost",
+  "weight": 42,
+  "text": "{n} came second at {p}. {He} shook hands. {He} counted {his} fingers afterwards"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:members",
+  "key": "members",
+  "weight": 15,
+  "text": "{a} signed {n}'s list"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:shifts",
+  "key": "shifts",
+  "weight": 13,
+  "text": "{n} worked nights"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:favours",
+  "key": "favours",
+  "weight": 18,
+  "text": "{n} lent {a} money, and would not hear of a date"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:drawings",
+  "key": "drawings",
+  "weight": 17,
+  "text": "{n} admired the ironwork at {p}"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:crossings",
+  "key": "crossings",
+  "weight": 18,
+  "text": "It was foggy, and {n} was out in it"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:proofs",
+  "key": "proofs",
+  "weight": 18,
+  "text": "{n} hung something up to dry, and locked the door"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:stories",
+  "key": "stories",
+  "weight": 14,
+  "text": "{n} told the one about the train"
+ },
+ {
+  "kind": "tale",
   "id": "tale:next",
   "key": "next",
-  "weight": 46,
+  "weight": 56,
   "text": "Then {n} began to talk about something else. {w} / It was not long before {n} wanted the next thing. {w} / By then {n} had started saying: {w} / And that might have been all, but {n} could not sit still. {w}"
  },
  {
@@ -1392,7 +1857,7 @@
   "id": "tale:arrested_long",
   "key": "arrested_long",
   "weight": 86,
-  "text": "{n} was arrested at {p}, and will not be out for years"
+  "text": "{n} was arrested at {p}, and will not be out this year"
  },
  {
   "kind": "tale",
@@ -2604,6 +3069,230 @@
  },
  {
   "kind": "talk",
+  "id": "say:nail_boards",
+  "lines": [
+   "Hold that end. No, that is the end."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:stitch",
+  "lines": [
+   "It's a sleeve. It's a very small sleeve."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:dig_garden",
+  "lines": [
+   "There's a bed frame down here. Whole bed. Somebody planted a bed."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:keep_bees",
+  "lines": [
+   "You hum. If you hum, they think you're one of the family."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:cut_letters",
+  "lines": [
+   "He says an E costs the same as an I. I asked him to look at an E."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:see_clerk",
+  "lines": [
+   "I'm to come back with a witness who can write."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:ask_room",
+  "lines": [
+   "By the week. I don't know yet how many weeks."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:go_see",
+  "lines": [
+   "It goes all the way down. You sit there, and it just goes all the way down."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:write_pages",
+  "lines": [
+   "I'm at the part where I should have gone home."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:teach",
+  "lines": [
+   "I could do it in a minute. That's why I'm sitting on my hands."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:study",
+  "lines": [
+   "Question four. \"Describe cold.\""
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:visit_jail",
+  "lines": [
+   "They let you bring a cake. They cut it in very small pieces first."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:hold_class",
+  "lines": [
+   "We're on the letter R. R is where most of them left school."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:find_player",
+  "lines": [
+   "I need somebody who can count to four and come back."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:rehearse_tune",
+  "lines": [
+   "From the top. And this time together, as an experiment."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:sing_on_air",
+  "lines": [
+   "They put you on after the goat-gland man. Nobody wants to follow the goat-gland man."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:take_picture",
+  "lines": [
+   "Hold still. Think of something you'd like to have back."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:collect_dimes",
+  "lines": [
+   "A dime. It buys you a sixteenth of an inch of bell."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:bake",
+  "lines": [
+   "That's the fourth this week. Take some. Please."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:enter_pie",
+  "lines": [
+   "Don't look at hers. I looked at hers."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:sign_member",
+  "lines": [
+   "You put in what you'd spend anyway. That's all. That's the whole revolution."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:night_shift",
+  "lines": [
+   "Eleven to seven. I've seen more of the moon than of my own kitchen."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:do_favour",
+  "lines": [
+   "Don't thank me. Remember me."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:draw_plan",
+  "lines": [
+   "There's nothing behind that wall. That's what the plan says. Nine feet of nothing."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:draw_plan",
+  "lines": [
+   "I like architecture."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:cross_river",
+  "lines": [
+   "Forty cases and a priest. The priest was paying."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:cross_river",
+  "lines": [
+   "Catfish."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:print_notes",
+  "lines": [
+   "It's the eyes. If the eyes are right they never look at the rest."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:print_notes",
+  "lines": [
+   "Wedding invitations."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:pass_notes",
+  "lines": [
+   "You buy a small thing, and you want the change. It's the change that's real."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "cover:pass_notes",
+  "lines": [
+   "Have you got change for a ten?"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:tell_story",
+  "lines": [
+   "So the conductor says to me, \"Whose trunk is that?\" And I says..."
+  ]
+ },
+ {
+  "kind": "talk",
   "id": "say:talk_it_out",
   "lines": [
    "I'm going to go and say it to his face. The polite version."
@@ -2980,6 +3669,97 @@
   "id": "talk:news",
   "lines": [
    "What have you heard?"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "talk:gone",
+  "lines": [
+   "What became of {n}?"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:poor",
+  "lines": [
+   "{n} had nothing left. Nothing. You could have asked in any store. And then the till was right there."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:crew",
+  "lines": [
+   "It was {a} who talked {n} into it. {n} never could say no to a person who had a plan."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:greed",
+  "lines": [
+   "Nobody was hungry in that house. {n} wanted a bigger one, that is all."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:mistake",
+  "lines": [
+   "They have got the wrong one, if you ask me. {n} never took so much as a match."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:grief",
+  "lines": [
+   "After {a} died there was too much room in that house. So {n} went."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:love",
+  "lines": [
+   "{a} said no. {n} was very polite about it, and then there was a suitcase."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:fright",
+  "lines": [
+   "{n} had been frightened. You would go too, if you woke up at every car."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:dream",
+  "lines": [
+   "{n} had talked about California since the spring. We all thought it was only talk."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:ask_jail",
+  "lines": [
+   "In jail, the paper says. Why? Ask {a}. {a} would know."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:ask_gone",
+  "lines": [
+   "Packed up and went. Ask {a}. They were close."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:nobody_jail",
+  "lines": [
+   "In jail, the paper says. The paper does not say why, and neither do I."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "gone:nobody_gone",
+  "lines": [
+   "Gone. There was a light on Monday, and on Tuesday there was not."
   ]
  },
  {
@@ -6517,6 +7297,1016 @@
  },
  {
   "kind": "method",
+  "id": "do:nail_boards",
+  "key": "nail_boards",
+  "gives": {
+   "t": "tally",
+   "k": "boards",
+   "n": 1
+  },
+  "who": "all",
+  "at": "home",
+  "hours": 6,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 500
+   }
+  ],
+  "cost": 500,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "wrench",
+  "crew": false,
+  "times": 0,
+  "gap": 90,
+  "tale": "boards"
+ },
+ {
+  "kind": "method",
+  "id": "do:stitch",
+  "key": "stitch",
+  "gives": {
+   "t": "tally",
+   "k": "stitched",
+   "n": 1
+  },
+  "who": "all",
+  "at": "home",
+  "hours": 3,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 150
+   }
+  ],
+  "cost": 150,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "write",
+  "crew": false,
+  "times": 0,
+  "gap": 140,
+  "tale": "stitched"
+ },
+ {
+  "kind": "method",
+  "id": "do:dig_garden",
+  "key": "dig_garden",
+  "gives": {
+   "t": "tally",
+   "k": "dug",
+   "n": 1
+  },
+  "who": "all",
+  "at": "home",
+  "hours": 4,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 60
+   }
+  ],
+  "cost": 60,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "carry",
+  "crew": false,
+  "times": 0,
+  "gap": 110,
+  "tale": "dug"
+ },
+ {
+  "kind": "method",
+  "id": "do:keep_bees",
+  "key": "keep_bees",
+  "gives": {
+   "t": "tally",
+   "k": "hives",
+   "n": 1
+  },
+  "who": "all",
+  "at": "home",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 200
+   }
+  ],
+  "cost": 200,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "wrench",
+  "crew": false,
+  "times": 0,
+  "gap": 160,
+  "tale": "hives"
+ },
+ {
+  "kind": "method",
+  "id": "do:cut_letters",
+  "key": "cut_letters",
+  "gives": {
+   "t": "tally",
+   "k": "letters_cut",
+   "n": 1
+  },
+  "who": "all",
+  "at": "church",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 900
+   }
+  ],
+  "cost": 900,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 140,
+  "tale": "letters_cut"
+ },
+ {
+  "kind": "method",
+  "id": "do:see_clerk",
+  "key": "see_clerk",
+  "gives": {
+   "t": "tally",
+   "k": "papers",
+   "n": 1
+  },
+  "who": "all",
+  "at": "courthouse,bank",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 300
+   }
+  ],
+  "cost": 300,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "write",
+  "crew": false,
+  "times": 0,
+  "gap": 150,
+  "tale": "papers"
+ },
+ {
+  "kind": "method",
+  "id": "do:ask_room",
+  "key": "ask_room",
+  "gives": {
+   "t": "tally",
+   "k": "asked_for",
+   "n": 1
+  },
+  "who": "all",
+  "at": "away",
+  "hours": 8,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 200
+   }
+  ],
+  "cost": 200,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 120,
+  "tale": "asked_for"
+ },
+ {
+  "kind": "method",
+  "id": "do:go_see",
+  "key": "go_see",
+  "gives": {
+   "t": "tally",
+   "k": "postcards",
+   "n": 1
+  },
+  "who": "all",
+  "at": "train_station",
+  "hours": 6,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 500
+   }
+  ],
+  "cost": 500,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "travel",
+  "crew": false,
+  "times": 0,
+  "gap": 160,
+  "tale": "postcards"
+ },
+ {
+  "kind": "method",
+  "id": "do:write_pages",
+  "key": "write_pages",
+  "gives": {
+   "t": "tally",
+   "k": "pages",
+   "n": 1
+  },
+  "who": "all",
+  "at": "home",
+  "hours": 4,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "write",
+  "crew": false,
+  "times": 0,
+  "gap": 120,
+  "tale": "pages"
+ },
+ {
+  "kind": "method",
+  "id": "do:teach",
+  "key": "teach",
+  "gives": {
+   "t": "tally",
+   "k": "taught",
+   "n": 1
+  },
+  "who": "all",
+  "at": "haunt",
+  "hours": 4,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 130,
+  "tale": "taught"
+ },
+ {
+  "kind": "method",
+  "id": "do:study",
+  "key": "study",
+  "gives": {
+   "t": "tally",
+   "k": "coupons",
+   "n": 1
+  },
+  "who": "all",
+  "at": "home",
+  "hours": 3,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 180
+   }
+  ],
+  "cost": 180,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "write",
+  "crew": false,
+  "times": 0,
+  "gap": 120,
+  "tale": "coupons"
+ },
+ {
+  "kind": "method",
+  "id": "do:visit_jail",
+  "key": "visit_jail",
+  "gives": {
+   "t": "tally",
+   "k": "visits",
+   "n": 1
+  },
+  "who": "all",
+  "at": "police,prison",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 200
+   }
+  ],
+  "cost": 200,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 170,
+  "tale": "visits"
+ },
+ {
+  "kind": "method",
+  "id": "do:hold_class",
+  "key": "hold_class",
+  "gives": {
+   "t": "tally",
+   "k": "pupils",
+   "n": 1
+  },
+  "who": "all",
+  "at": "church",
+  "hours": 3,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "charm",
+  "min": 0,
+  "do": "person",
+  "look": "write",
+  "crew": false,
+  "times": 0,
+  "gap": 120,
+  "tale": "pupils"
+ },
+ {
+  "kind": "method",
+  "id": "do:find_player",
+  "key": "find_player",
+  "gives": {
+   "t": "tally",
+   "k": "players",
+   "n": 1
+  },
+  "who": "all",
+  "at": "dancehall,speakeasy,barber",
+  "hours": 3,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "charm",
+  "min": 0,
+  "do": "person",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 110,
+  "tale": "players"
+ },
+ {
+  "kind": "method",
+  "id": "do:rehearse_tune",
+  "key": "rehearse_tune",
+  "gives": {
+   "t": "tally",
+   "k": "numbers",
+   "n": 1
+  },
+  "who": "all",
+  "at": "dancehall,speakeasy",
+  "hours": 4,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "sing",
+  "crew": false,
+  "times": 0,
+  "gap": 110,
+  "tale": "numbers"
+ },
+ {
+  "kind": "method",
+  "id": "do:sing_on_air",
+  "key": "sing_on_air",
+  "gives": {
+   "t": "tally",
+   "k": "broadcasts",
+   "n": 1
+  },
+  "who": "all",
+  "at": "radio",
+  "hours": 6,
+  "when": "night",
+  "yield": [
+   100,
+   900
+  ],
+  "needs": [
+   {
+    "t": "tally",
+    "k": "numbers",
+    "n": 3
+   }
+  ],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "charm",
+  "min": 0,
+  "do": "contest",
+  "look": "sing",
+  "crew": false,
+  "times": 0,
+  "gap": 300,
+  "tale": "broadcast"
+ },
+ {
+  "kind": "method",
+  "id": "do:take_picture",
+  "key": "take_picture",
+  "gives": {
+   "t": "tally",
+   "k": "plates",
+   "n": 1
+  },
+  "who": "all",
+  "at": "market,train_station,church",
+  "hours": 4,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 350
+   }
+  ],
+  "cost": 350,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "watch",
+  "crew": false,
+  "times": 0,
+  "gap": 120,
+  "tale": "plates"
+ },
+ {
+  "kind": "method",
+  "id": "do:collect_dimes",
+  "key": "collect_dimes",
+  "gives": {
+   "t": "tally",
+   "k": "subscribers",
+   "n": 1
+  },
+  "who": "all",
+  "at": "market,church,store",
+  "hours": 4,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "charm",
+  "min": 0,
+  "do": "person",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 110,
+  "tale": "subscribers"
+ },
+ {
+  "kind": "method",
+  "id": "do:bake",
+  "key": "bake",
+  "gives": {
+   "t": "tally",
+   "k": "pies",
+   "n": 1
+  },
+  "who": "all",
+  "at": "home",
+  "hours": 3,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 90
+   }
+  ],
+  "cost": 90,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "work",
+  "crew": false,
+  "times": 0,
+  "gap": 130,
+  "tale": "pies"
+ },
+ {
+  "kind": "method",
+  "id": "do:enter_pie",
+  "key": "enter_pie",
+  "gives": {
+   "t": "tally",
+   "k": "ribbon",
+   "n": 1
+  },
+  "who": "all",
+  "at": "racetrack",
+  "hours": 5,
+  "when": "day",
+  "yield": [
+   300,
+   900
+  ],
+  "needs": [
+   {
+    "t": "tally",
+    "k": "pies",
+    "n": 3
+   }
+  ],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "charm",
+  "min": 0,
+  "do": "contest",
+  "look": "watch",
+  "crew": false,
+  "times": 0,
+  "gap": 700,
+  "tale": "ribbon"
+ },
+ {
+  "kind": "method",
+  "id": "do:sign_member",
+  "key": "sign_member",
+  "gives": {
+   "t": "tally",
+   "k": "members",
+   "n": 1
+  },
+  "who": "all",
+  "at": "store,market,church",
+  "hours": 4,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "charm",
+  "min": 0,
+  "do": "person",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 110,
+  "tale": "members"
+ },
+ {
+  "kind": "method",
+  "id": "do:night_shift",
+  "key": "night_shift",
+  "gives": {
+   "t": "tally",
+   "k": "shifts",
+   "n": 1
+  },
+  "who": "all",
+  "at": "mill,quarry",
+  "hours": 9,
+  "when": "night",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "shift",
+  "look": "carry",
+  "crew": false,
+  "times": 0,
+  "gap": 100,
+  "tale": "shifts"
+ },
+ {
+  "kind": "method",
+  "id": "do:do_favour",
+  "key": "do_favour",
+  "gives": {
+   "t": "tally",
+   "k": "favours",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "haunt",
+  "hours": 3,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 700
+   }
+  ],
+  "cost": 700,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0.6,
+  "low": 0,
+  "skill": "charm",
+  "min": 0,
+  "do": "person",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 130,
+  "tale": "favours"
+ },
+ {
+  "kind": "method",
+  "id": "do:draw_plan",
+  "key": "draw_plan",
+  "gives": {
+   "t": "tally",
+   "k": "drawings",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "hotel,jewelry",
+  "hours": 4,
+  "when": "day",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [],
+  "cost": 0,
+  "risk": 0.01,
+  "bad": 10,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "watch",
+  "crew": false,
+  "times": 0,
+  "gap": 150,
+  "tale": "drawings"
+ },
+ {
+  "kind": "method",
+  "id": "do:cross_river",
+  "key": "cross_river",
+  "gives": {
+   "t": "tally",
+   "k": "crossings",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "docks",
+  "hours": 7,
+  "when": "night",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "have",
+    "k": "car",
+    "n": 1
+   }
+  ],
+  "cost": 0,
+  "risk": 0.05,
+  "bad": 110,
+  "wrong": 0.8,
+  "low": 0,
+  "skill": "wheels",
+  "min": 0,
+  "do": "lift",
+  "look": "carry",
+  "crew": false,
+  "times": 0,
+  "gap": 170,
+  "tale": "crossings"
+ },
+ {
+  "kind": "method",
+  "id": "do:print_notes",
+  "key": "print_notes",
+  "gives": {
+   "t": "tally",
+   "k": "proofs",
+   "n": 1
+  },
+  "who": "crook",
+  "at": "newspaper",
+  "hours": 6,
+  "when": "night",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 600
+   }
+  ],
+  "cost": 600,
+  "risk": 0.04,
+  "bad": 140,
+  "wrong": 1.2,
+  "low": 0,
+  "skill": "hands",
+  "min": 0,
+  "do": "gain",
+  "look": "write",
+  "crew": false,
+  "times": 0,
+  "gap": 150,
+  "tale": "proofs"
+ },
+ {
+  "kind": "method",
+  "id": "do:pass_notes",
+  "key": "pass_notes",
+  "gives": {
+   "t": "cash",
+   "k": "",
+   "n": 1
+  },
+  "who": "forger",
+  "at": "market,store,dancehall",
+  "hours": 4,
+  "when": "day",
+  "yield": [
+   800,
+   2600
+  ],
+  "needs": [
+   {
+    "t": "tally",
+    "k": "proofs",
+    "n": 3
+   }
+  ],
+  "cost": 0,
+  "risk": 0.06,
+  "bad": 140,
+  "wrong": 1.2,
+  "low": 0,
+  "skill": "charm",
+  "min": 0,
+  "do": "con",
+  "look": "buy",
+  "crew": false,
+  "times": 0,
+  "gap": 70,
+  "tale": ""
+ },
+ {
+  "kind": "method",
+  "id": "do:tell_story",
+  "key": "tell_story",
+  "gives": {
+   "t": "tally",
+   "k": "stories",
+   "n": 1
+  },
+  "who": "all",
+  "at": "haunt",
+  "hours": 3,
+  "when": "evening",
+  "yield": [
+   1,
+   1
+  ],
+  "needs": [
+   {
+    "t": "cash",
+    "k": "",
+    "n": 100
+   }
+  ],
+  "cost": 100,
+  "risk": 0,
+  "bad": 0,
+  "wrong": 0,
+  "low": 0,
+  "skill": "",
+  "min": 0,
+  "do": "gain",
+  "look": "talk",
+  "crew": false,
+  "times": 0,
+  "gap": 120,
+  "tale": "stories"
+ },
+ {
+  "kind": "method",
   "id": "do:talk_it_out",
   "key": "talk_it_out",
   "gives": {
@@ -8651,5 +10441,997 @@
    "watchmen": 1
   },
   "bio": "Says good evening to everybody on Eagle Ford Road after dark, by name. It is remarkable how many turn round and go home."
+ },
+ {
+  "kind": "ambition",
+  "id": "want:house",
+  "key": "house",
+  "drive": 0.85,
+  "sort": "own",
+  "late": false,
+  "then": [
+   "garden",
+   "bees",
+   "band",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 15000
+    },
+    "done": "lot"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "boards",
+     "n": 5
+    },
+    "done": "frame"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "boards",
+     "n": 12
+    },
+    "done": "roof"
+   }
+  ],
+  "say": "Do you know anything about chimneys?",
+  "tell": "Two rooms and a porch. The porch can be any colour that is on sale.",
+  "win": "slept under a roof with {his} own nails in it",
+  "lose": "sold the boards to a man with a barn"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:cradle",
+  "key": "cradle",
+  "drive": 0.8,
+  "sort": "give",
+  "late": false,
+  "then": [
+   "house",
+   "class_night",
+   "garden",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "stitched",
+     "n": 3
+    },
+    "done": "blankets"
+   },
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 8000
+    },
+    "done": "doctor"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "stitched",
+     "n": 7
+    },
+    "done": "ready"
+   }
+  ],
+  "say": "We are expecting company. Very small company.",
+  "tell": "I have been painting a very small chair. I keep going in to look at it.",
+  "win": "was up all night, and told everybody on the street what it weighed",
+  "lose": "put the small chair in the attic. Nobody asked"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:garden",
+  "key": "garden",
+  "drive": 0.6,
+  "sort": "own",
+  "late": false,
+  "then": [
+   "bees",
+   "pie_prize",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "dug",
+     "n": 4
+    },
+    "done": "dug"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "dug",
+     "n": 10
+    },
+    "done": "beans"
+   }
+  ],
+  "say": "It is not the soil. I am told it is never the soil.",
+  "tell": "One row of beans that I did not have to buy. The rest can be dust.",
+  "win": "ate {his} own beans, every one of them, and said they tasted of rain",
+  "lose": "let the wind have the garden"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:bees",
+  "key": "bees",
+  "drive": 0.6,
+  "sort": "own",
+  "late": false,
+  "then": [
+   "pie_prize",
+   "hand_over",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "hives",
+     "n": 3
+    },
+    "done": "one"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "hives",
+     "n": 7
+    },
+    "done": "honey"
+   }
+  ],
+  "say": "Stand still. They only mind people who mind them.",
+  "tell": "They work all day, they never strike, and nobody forecloses on them.",
+  "win": "sold eleven jars of honey and kept the twelfth",
+  "lose": "found the hives empty one morning, and the lids on straight"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:headstone",
+  "key": "headstone",
+  "drive": 0.95,
+  "sort": "give",
+  "late": true,
+  "then": [
+   "band",
+   "memoir",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 6000
+    },
+    "done": "stone"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "letters_cut",
+     "n": 3
+    },
+    "done": "cut"
+   }
+  ],
+  "say": "What do they charge for a letter? By the letter, I mean.",
+  "tell": "There is only a board there now. I want it in stone, and I want it spelled right.",
+  "win": "stood in front of a stone with the right name on it, and went home in the rain",
+  "lose": "painted the board again"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:will",
+  "key": "will",
+  "drive": 0.7,
+  "sort": "own",
+  "late": false,
+  "then": [
+   "hand_over",
+   "far_town",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "papers",
+     "n": 2
+    },
+    "done": "list"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "papers",
+     "n": 4
+    },
+    "done": "signed"
+   }
+  ],
+  "say": "Can a man leave somebody a mule, legally?",
+  "tell": "You hear one go past your ear and you start counting who would get the stove.",
+  "win": "had it all written down and signed, and slept the night through",
+  "lose": "left the paper in a drawer with one line on it"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:far_town",
+  "key": "far_town",
+  "drive": 0.85,
+  "sort": "own",
+  "late": false,
+  "then": [
+   "shopkeeper",
+   "correspondence",
+   "garden",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 5000
+    },
+    "done": "fare"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "asked_for",
+     "n": 3
+    },
+    "done": "room"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "asked_for",
+     "n": 6
+    },
+    "done": "settled"
+   }
+  ],
+  "say": "I am only passing through. That is what I said last month.",
+  "tell": "Somewhere I can walk past a window without looking who is in it.",
+  "win": "found a street where nobody had heard of {him}, and learned the names of the dogs",
+  "lose": "unpacked again"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:sea",
+  "key": "sea",
+  "drive": 0.8,
+  "sort": "own",
+  "late": false,
+  "then": [
+   "memoir",
+   "photographs",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 9000
+    },
+    "done": "ticket"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "postcards",
+     "n": 4
+    },
+    "done": "there"
+   }
+  ],
+  "say": "Have you ever seen it? What does it do when it gets dark?",
+  "tell": "I am this old and the most water I have seen is a horse trough. Before I am any older.",
+  "win": "stood in the Gulf of Mexico up to the knees, in shoes",
+  "lose": "kept the postcard"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:memoir",
+  "key": "memoir",
+  "drive": 0.6,
+  "sort": "own",
+  "late": false,
+  "then": [
+   "class_night",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "pages",
+     "n": 4
+    },
+    "done": "forty"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "pages",
+     "n": 10
+    },
+    "done": "done"
+   }
+  ],
+  "say": "I am writing it down. Not everything. The names are different.",
+  "tell": "If I do not write it the way it was, somebody will tell it the way it sounds better.",
+  "win": "tied the pages up with string, and did not know whom to give them to",
+  "lose": "used the back of the pages for lists"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:hand_over",
+  "key": "hand_over",
+  "drive": 0.75,
+  "sort": "give",
+  "late": false,
+  "then": [
+   "garden",
+   "memoir",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "taught",
+     "n": 4
+    },
+    "done": "half"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "taught",
+     "n": 9
+    },
+    "done": "ready"
+   }
+  ],
+  "say": "Hold it like this. No. Like this.",
+  "tell": "Thirty years it took me to get it into my hands. I would like to get it into somebody else's before they shake.",
+  "win": "stood back and watched somebody else do it right",
+  "lose": "said nobody wanted to learn anything any more"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:correspondence",
+  "key": "correspondence",
+  "drive": 0.75,
+  "sort": "money",
+  "late": false,
+  "then": [
+   "photographs",
+   "co_op",
+   "shopkeeper",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "coupons",
+     "n": 4
+    },
+    "done": "half"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "coupons",
+     "n": 10
+    },
+    "done": "diploma"
+   },
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 4000
+    },
+    "done": "tools"
+   }
+  ],
+  "say": "Refrigeration. It is the coming thing.",
+  "tell": "Lesson nine is about pipes. There were men in there who had never finished lesson one.",
+  "win": "got a diploma in the mail, with an eagle on it, and a job on the strength of the eagle",
+  "lose": "never sent in lesson ten"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:cell_debt",
+  "key": "cell_debt",
+  "drive": 0.8,
+  "sort": "give",
+  "late": true,
+  "then": [
+   "far_town",
+   "straight",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 7000
+    },
+    "done": "owed"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "visits",
+     "n": 3
+    },
+    "done": "visits"
+   }
+  ],
+  "say": "I owe a man a visit. He is not going anywhere.",
+  "tell": "He took the blame for my tobacco. Nine days in the dark. I have got to do something about nine days.",
+  "win": "paid for a lawyer for somebody who had never asked for one",
+  "lose": "stopped writing to the man in the next cell"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:class_night",
+  "key": "class_night",
+  "drive": 0.7,
+  "sort": "give",
+  "late": false,
+  "then": [
+   "co_op",
+   "memoir",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "pupils",
+     "n": 3
+    },
+    "done": "three"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "pupils",
+     "n": 8
+    },
+    "done": "eight"
+   }
+  ],
+  "say": "Eight o'clock, the back room. Bring a pencil if you have one.",
+  "tell": "There is a man of fifty in there who wrote his name on Tuesday. He went outside to look at it.",
+  "win": "heard a room full of grown people read a newspaper out loud, slowly",
+  "lose": "swept the back room and gave back the key"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:band",
+  "key": "band",
+  "drive": 0.7,
+  "sort": "stage",
+  "late": false,
+  "then": [
+   "radio_voice",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "players",
+     "n": 3
+    },
+    "done": "trio"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "numbers",
+     "n": 5
+    },
+    "done": "set"
+   }
+  ],
+  "say": "Do you know anybody with a clarinet and his own teeth?",
+  "tell": "We have got four tunes. We play them fast, and then we play them slow, and that is eight.",
+  "win": "played a whole Saturday, and somebody asked for the slow one again",
+  "lose": "sold the banjo"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:radio_voice",
+  "key": "radio_voice",
+  "drive": 0.7,
+  "sort": "stage",
+  "late": false,
+  "then": [
+   "band",
+   "photographs",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "numbers",
+     "n": 4
+    },
+    "done": "ready"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "broadcasts",
+     "n": 1
+    },
+    "done": "air"
+   }
+  ],
+  "say": "They let anybody on, after midnight. That is the beauty of it.",
+  "tell": "A hundred thousand watts. My aunt in Kansas could hear me without the wireless.",
+  "win": "was on the air for eleven minutes, and got two letters",
+  "lose": "sang to the mirror"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:photographs",
+  "key": "photographs",
+  "drive": 0.7,
+  "sort": "stage",
+  "late": false,
+  "then": [
+   "shopkeeper",
+   "memoir",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 7000
+    },
+    "done": "camera"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "plates",
+     "n": 4
+    },
+    "done": "street"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "plates",
+     "n": 10
+    },
+    "done": "wall"
+   }
+  ],
+  "say": "Do not smile. You will be glad later that you did not.",
+  "tell": "In ten years nobody will believe any of this. I want it on glass.",
+  "win": "hung forty faces on a wall, and people came in to find their own",
+  "lose": "pawned the camera"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:bell",
+  "key": "bell",
+  "drive": 0.7,
+  "sort": "give",
+  "late": false,
+  "then": [
+   "choir",
+   "office",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 12000
+    },
+    "done": "bronze"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "subscribers",
+     "n": 6
+    },
+    "done": "street"
+   }
+  ],
+  "say": "What do you hear at noon here? Exactly. Nothing.",
+  "tell": "A bell. Not for the church, for the town. So that everybody knows it is the same noon.",
+  "win": "heard the bell the first time from the far end of the street, and took {his} hat off",
+  "lose": "gave everybody their dimes back"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:pie_prize",
+  "key": "pie_prize",
+  "drive": 0.6,
+  "sort": "stage",
+  "late": false,
+  "then": [
+   "garden",
+   "shopkeeper",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "pies",
+     "n": 4
+    },
+    "done": "crust"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "ribbon",
+     "n": 1
+    },
+    "done": "ribbon"
+   }
+  ],
+  "say": "It is the lard. Never tell anybody that it is the lard.",
+  "tell": "She has won it nine years running. Nine years. With tinned peaches.",
+  "win": "took the ribbon at the County Fairground, and was gracious about it for almost an hour",
+  "lose": "let her have it for the tenth year"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:co_op",
+  "key": "co_op",
+  "drive": 0.8,
+  "sort": "give",
+  "late": false,
+  "then": [
+   "office",
+   "class_night",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "members",
+     "n": 4
+    },
+    "done": "four"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "members",
+     "n": 9
+    },
+    "done": "nine"
+   },
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 5000
+    },
+    "done": "truck"
+   }
+  ],
+  "say": "What do you pay for flour? What if six of us paid it together?",
+  "tell": "One truck, nine families, and no man in the middle with a gold tooth.",
+  "win": "drove the first load home for nine families",
+  "lose": "found that nine families want nine kinds of flour"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:mill_shift",
+  "key": "mill_shift",
+  "drive": 0.7,
+  "sort": "money",
+  "late": false,
+  "then": [
+   "settle_up",
+   "co_op",
+   "correspondence",
+   "content"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "shifts",
+     "n": 8
+    },
+    "done": "steady"
+   },
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 5000
+    },
+    "done": "clear"
+   }
+  ],
+  "say": "Nights. You get used to the noise. You do not get used to the quiet after.",
+  "tell": "Eight weeks without missing one, and they put your name on the board in paint instead of chalk.",
+  "win": "had {his} name on the board in paint",
+  "lose": "was told on a Friday not to come on Monday"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:boss",
+  "key": "boss",
+  "drive": 0.9,
+  "sort": "crook",
+  "late": false,
+  "then": [
+   "office",
+   "respectable",
+   "quiet_end"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "crew",
+     "k": "",
+     "n": 3
+    },
+    "done": "two_men"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "favours",
+     "n": 5
+    },
+    "done": "favours"
+   },
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 60000
+    },
+    "done": "war_chest"
+   }
+  ],
+  "say": "People come to me. I listen. That is all it is.",
+  "tell": "I do not want to rob this town. I want to be who it asks.",
+  "win": "sat at the corner table, and people waited to be asked over",
+  "lose": "found the corner table taken"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:dallas_box",
+  "key": "dallas_box",
+  "drive": 0.9,
+  "sort": "crook",
+  "late": false,
+  "then": [
+   "quiet_end",
+   "sea",
+   "far_town"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "have",
+     "k": "tools",
+     "n": 1
+    },
+    "done": "tools"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "drawings",
+     "n": 4
+    },
+    "done": "drawings"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "safes",
+     "n": 1
+    },
+    "done": "box"
+   }
+  ],
+  "say": "I like architecture.",
+  "tell": "There is one in there that they say cannot be done. The man who told me that sold it to them.",
+  "win": "did the one that cannot be done, and could tell nobody",
+  "lose": "folded the drawings very small, and burned them"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:river_run",
+  "key": "river_run",
+  "drive": 0.9,
+  "sort": "crook",
+  "late": false,
+  "then": [
+   "county",
+   "respectable",
+   "sea"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "have",
+     "k": "car",
+     "n": 1
+    },
+    "done": "car"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "crossings",
+     "n": 4
+    },
+    "done": "crossings"
+   },
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 30000
+    },
+    "done": "paid"
+   }
+  ],
+  "say": "Catfish.",
+  "tell": "It comes over in the fog, and I only happen to own a boat. There is no law against fog.",
+  "win": "brought forty loads across, and never got {his} feet wet",
+  "lose": "let the river keep the boat"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:presses",
+  "key": "presses",
+  "drive": 0.85,
+  "sort": "crook",
+  "late": false,
+  "then": [
+   "quiet_end",
+   "far_town",
+   "straight"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 8000
+    },
+    "done": "press"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "proofs",
+     "n": 5
+    },
+    "done": "likeness"
+   },
+   {
+    "want": {
+     "t": "cash",
+     "k": "",
+     "n": 40000
+    },
+    "done": "spent"
+   }
+  ],
+  "say": "Wedding invitations.",
+  "tell": "The paper is right and the green is right. It is the President. He keeps coming out worried.",
+  "win": "passed the last one in a church, and stopped",
+  "lose": "threw the plates into the lake, one by one"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:old_song",
+  "key": "old_song",
+  "drive": 0.7,
+  "sort": "stage",
+  "late": true,
+  "then": [
+   "headlines2",
+   "memoir",
+   "straight"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "stories",
+     "n": 4
+    },
+    "done": "stories"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "ink",
+     "n": 1
+    },
+    "done": "print"
+   }
+  ],
+  "say": "You are too young to remember, I expect.",
+  "tell": "There was a time they put the chairs up when I came in. I would like to hear it told once more.",
+  "win": "heard a stranger at the bar tell it, all wrong, and did not correct him",
+  "lose": "noticed that nobody was listening"
+ },
+ {
+  "kind": "ambition",
+  "id": "want:headlines2",
+  "key": "headlines2",
+  "drive": 0.8,
+  "sort": "crook",
+  "late": true,
+  "then": [
+   "quiet_end",
+   "far_town"
+  ],
+  "steps": [
+   {
+    "want": {
+     "t": "tally",
+     "k": "stickups",
+     "n": 2
+    },
+    "done": "two"
+   },
+   {
+    "want": {
+     "t": "tally",
+     "k": "banks",
+     "n": 1
+    },
+    "done": "last"
+   }
+  ],
+  "say": "One more. Everybody says one more.",
+  "tell": "Not for the money. So that the last thing they wrote about me is not the last thing they wrote.",
+  "win": "had one more headline, and cut it out alone",
+  "lose": "looked at the door of the bank for a long time, and went in to change a dollar"
  }
 ]

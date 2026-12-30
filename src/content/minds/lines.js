@@ -2,7 +2,49 @@
 import {tales,talks} from './_kit.js';
 export default [...tales(`
 start|50|{n} told a friend what {he} wanted. {w} / {n} had it all planned. {w} / Ask {n}, late enough in the evening, and {he} would say it. {w}
-next|46|Then {n} began to talk about something else. {w} / It was not long before {n} wanted the next thing. {w} / By then {n} had started saying: {w} / And that might have been all, but {n} could not sit still. {w}
+next_wed|62|Married, {n} found that {he} wanted other things. {w} / A house with two people in it wants something. {n} knew what. {w}
+next_fright|62|You could see that {n} had been frightened. {w} / After that night {n} thought about it differently. {w}
+next_grief|62|{n} did not say much that winter. Then {he} said this. {w} / When the flowers were gone, {n} still had to do something with {his} hands. {w}
+next_jail|60|{n} had had time to think it over, and somebody else's walls to look at. {w}
+next_age|60|{n} had a birthday, and did the sum. {w} / It struck {n} that there was less of it ahead than behind. {w}
+next_rich|58|With money in the drawer {n} could not leave it alone. {w}
+next_poor|58|There was nothing left to be proud with. {w} / {n} took the first thing that would hold. {w}
+quiet|22|Things were quiet for {n} for a season
+changed|64|{n} dropped what {he} was doing, from one day to the next
+trouble|74|The bank called the note on {n}'s house. Thirty days / {n} had the doctor in the house for eleven nights, and then the bill / There was a fire at {n}'s, a small one, on the wrong side of the stove. Nothing was insured
+fined|60|The jail was full. {n} paid {m} and was sent home
+came_back|84|{n} came home. California was full / One evening there was a light at {n}'s again. {He} had seen an ocean, and it was wet
+widowed|90|{a} is dead. {n} kept the second cup on the hook
+boards|16|{n} put up another wall, and it was nearly straight
+stitched|14|There was a light in {n}'s window until two
+dug|13|{n} was out digging before the heat
+hives|14|{n} came home with bees, and one eye shut
+letters_cut|18|{n} paid for four more letters
+papers|14|{n} sat in {p} with {his} hat on {his} knee, and signed something
+asked_for|14|{n} asked for a room at {p}, by the week
+postcards|15|{n} stood at {p} and read the timetable as far as the coast
+pages|13|{n} wrote another page, and crossed out half of it
+taught|15|{n} showed somebody how it is done, eleven times
+coupons|14|{n} sent in another lesson
+visits|18|{n} sat for an hour on the wrong side of a wire screen
+pupils|15|{a} came to {n}'s class and sat at the back
+players|18|{a} said {he2} had not touched the thing in years, and went to fetch it
+numbers|13|{n} played it again from the top
+broadcast|74|{n} was on the air from {p} at ten past two in the morning
+broadcast_lost|36|{n} waited at {p} until four. They ran out of night
+plates|14|{n} took a picture at {p}, and asked for the names
+subscribers|14|{a} gave {n} a dime for it
+pies|13|Everybody in {n}'s house ate pie again
+ribbon|78|{n} won at {p}, with lard
+ribbon_lost|42|{n} came second at {p}. {He} shook hands. {He} counted {his} fingers afterwards
+members|15|{a} signed {n}'s list
+shifts|13|{n} worked nights
+favours|18|{n} lent {a} money, and would not hear of a date
+drawings|17|{n} admired the ironwork at {p}
+crossings|18|It was foggy, and {n} was out in it
+proofs|18|{n} hung something up to dry, and locked the door
+stories|14|{n} told the one about the train
+next|56|Then {n} began to talk about something else. {w} / It was not long before {n} wanted the next thing. {w} / By then {n} had started saying: {w} / And that might have been all, but {n} could not sit still. {w}
 won|90|{n} {w}
 gave_up|80|{n} {w}
 first_crime|85|{n} had never taken a thing in {his} life. That morning {he} had {b} left, and {p} was right there
@@ -43,7 +85,7 @@ hurt|55|{n} was shot in the shoulder at {p}, and told the doctor it was a fence
 bystander|82|A man died at {p}: {a}, who had only come in to pay. {n} has not said his name aloud
 killed|100|{n} was shot dead at {p}. {b}
 arrested|78|{n} was arrested at {p}: {m2} days / They were waiting for {n} at {p}. {m2} days
-arrested_long|86|{n} was arrested at {p}, and will not be out for years
+arrested_long|86|{n} was arrested at {p}, and will not be out this year
 talked|60|{a} talked, in jail. {n} heard it from the grocer
 talked_self|50|{n} gave them {a}'s name, for a softer bed
 released|62|{n} walked out of jail with {m} and the same shoes / {n} got out. Nobody had come to meet {him}. {m} in the envelope
@@ -317,6 +359,70 @@ You lean, and I sleep. Then I lean, and you sleep. That's the whole art of it.
 Hour nineteen. Don't make me laugh.
 > say:buy_land
 I'm going to go in there and buy my own gate.
+> say:nail_boards
+Hold that end. No, that is the end.
+> say:stitch
+It's a sleeve. It's a very small sleeve.
+> say:dig_garden
+There's a bed frame down here. Whole bed. Somebody planted a bed.
+> say:keep_bees
+You hum. If you hum, they think you're one of the family.
+> say:cut_letters
+He says an E costs the same as an I. I asked him to look at an E.
+> say:see_clerk
+I'm to come back with a witness who can write.
+> say:ask_room
+By the week. I don't know yet how many weeks.
+> say:go_see
+It goes all the way down. You sit there, and it just goes all the way down.
+> say:write_pages
+I'm at the part where I should have gone home.
+> say:teach
+I could do it in a minute. That's why I'm sitting on my hands.
+> say:study
+Question four. "Describe cold."
+> say:visit_jail
+They let you bring a cake. They cut it in very small pieces first.
+> say:hold_class
+We're on the letter R. R is where most of them left school.
+> say:find_player
+I need somebody who can count to four and come back.
+> say:rehearse_tune
+From the top. And this time together, as an experiment.
+> say:sing_on_air
+They put you on after the goat-gland man. Nobody wants to follow the goat-gland man.
+> say:take_picture
+Hold still. Think of something you'd like to have back.
+> say:collect_dimes
+A dime. It buys you a sixteenth of an inch of bell.
+> say:bake
+That's the fourth this week. Take some. Please.
+> say:enter_pie
+Don't look at hers. I looked at hers.
+> say:sign_member
+You put in what you'd spend anyway. That's all. That's the whole revolution.
+> say:night_shift
+Eleven to seven. I've seen more of the moon than of my own kitchen.
+> say:do_favour
+Don't thank me. Remember me.
+> say:draw_plan
+There's nothing behind that wall. That's what the plan says. Nine feet of nothing.
+> cover:draw_plan
+I like architecture.
+> say:cross_river
+Forty cases and a priest. The priest was paying.
+> cover:cross_river
+Catfish.
+> say:print_notes
+It's the eyes. If the eyes are right they never look at the rest.
+> cover:print_notes
+Wedding invitations.
+> say:pass_notes
+You buy a small thing, and you want the change. It's the change that's real.
+> cover:pass_notes
+Have you got change for a ten?
+> say:tell_story
+So the conductor says to me, "Whose trunk is that?" And I says...
 > say:talk_it_out
 I'm going to go and say it to his face. The polite version.
 > say:beat_him
@@ -427,6 +533,32 @@ What are you doing here?
 What do you want, if you could have it?
 > talk:news
 What have you heard?
+> talk:gone
+What became of {n}?
+> gone:poor
+{n} had nothing left. Nothing. You could have asked in any store. And then the till was right there.
+> gone:crew
+It was {a} who talked {n} into it. {n} never could say no to a person who had a plan.
+> gone:greed
+Nobody was hungry in that house. {n} wanted a bigger one, that is all.
+> gone:mistake
+They have got the wrong one, if you ask me. {n} never took so much as a match.
+> gone:grief
+After {a} died there was too much room in that house. So {n} went.
+> gone:love
+{a} said no. {n} was very polite about it, and then there was a suitcase.
+> gone:fright
+{n} had been frightened. You would go too, if you woke up at every car.
+> gone:dream
+{n} had talked about California since the spring. We all thought it was only talk.
+> gone:ask_jail
+In jail, the paper says. Why? Ask {a}. {a} would know.
+> gone:ask_gone
+Packed up and went. Ask {a}. They were close.
+> gone:nobody_jail
+In jail, the paper says. The paper does not say why, and neither do I.
+> gone:nobody_gone
+Gone. There was a light on Monday, and on Tuesday there was not.
 > talk:give
 Here. Take {m}
 > talk:join

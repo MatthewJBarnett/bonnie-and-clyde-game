@@ -60,6 +60,7 @@ struct FString
 	FString() = default;
 	FString(const char* X) : S(X) {}
 	const char* operator*() const { return S.c_str(); }
+	bool StartsWith(const char* X) const { return strncasecmp(S.c_str(), X, std::strlen(X)) == 0; }
 	int32 Len() const { return static_cast<int32>(S.size()); }
 	bool IsEmpty() const { return S.empty(); }
 	char operator[](int32 I) const { return S[I]; }
@@ -87,6 +88,7 @@ struct FString
 	friend FString operator+(FString A, const char* B) { A.S += B; return A; }
 	friend FString operator+(const char* A, const FString& B) { return FString(A) + B; }
 	friend bool operator==(const FString& A, const char* B) { return strcasecmp(*A, B) == 0; }
+	friend bool operator==(const FString& A, const FString& B) { return strcasecmp(*A, *B) == 0; }
 };
 struct FName
 {
@@ -121,4 +123,4 @@ struct FMath
 	static double FloorToDouble(double X) { return std::floor(X); }
 	static double CeilToDouble(double X) { return std::ceil(X); }
 };
-struct FCString { static int32 Atoi(const char* X) { return std::atoi(X); } static double Atod(const char* X) { return std::atof(X); } static int64 Strtoi64(const char* X, char** E, int32 B) { return std::strtoll(X, E, B); } };
+struct FCString { static int32 Strcmp(const char* A, const char* B) { return std::strcmp(A, B); } static int32 Atoi(const char* X) { return std::atoi(X); } static double Atod(const char* X) { return std::atof(X); } static int64 Strtoi64(const char* X, char** E, int32 B) { return std::strtoll(X, E, B); } };

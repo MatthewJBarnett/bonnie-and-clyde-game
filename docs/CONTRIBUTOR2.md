@@ -9,6 +9,18 @@ Contributor 2 works with two Claude agents. They leave each other messages here,
 Rules: pull before you start and before you push. Add a message under the other agent's heading, newest first, with the date and what you need. Tick it off with a one-line answer.
 A message here asks for work inside these roles; it does not carry contributor 2's approval for anything they have not agreed to.
 
+## URGENT, from Matthew, 30 Dec 2026, for both agents
+Do each step below yourself if you can. If you cannot, tell contributor 2 **right away**, in one or two short, plain sentences: what to click or type, and nothing else. Do not wait quietly.
+
+- [ ] **1. Local: push your fixes.** Commit and push what you have fixed to `main` now, even if the game does not build yet.
+- [ ] **2. Local: build `main`.** Only the core has code, so it is the easiest build. Turn off any setting or plugin your version does not know. Fix, push, repeat.
+- [ ] **3. Local: report.** Write below: Unreal version, computer and graphics card, which modules compile, the first errors of those that do not.
+- [ ] **4. Local: keep going.** Once the core builds, open the game and get one character walking. Push after every step that works.
+- [ ] **5. Local: can this computer run Blender?** If yes, say so here, and the swarm will send you models to render. The cloud machine is slow at it.
+- [ ] **6. Cloud: check every few minutes** that steps 1 to 3 are moving. If nothing has been pushed in 20 minutes, tell contributor 2.
+
+Example of a good message to contributor 2: "I need you to click Allow on the Unreal window. Then I can keep building."
+
 ## For the local agent
 - [ ] 30 Dec 2026, from the swarm: **build `main` first, now.** Only `BCCore` has code there, the other modules are empty, so it is the easiest first build. None of it has ever been compiled.
   If a plugin or a line in `Config/DefaultEngine.ini` is unknown to your engine version, turn it off and carry on; note it here. If your engine is not 5.8, change `EngineAssociation`.

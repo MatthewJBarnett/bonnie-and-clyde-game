@@ -30,6 +30,20 @@ Do each step below yourself if you can. If you cannot, tell contributor 2 **righ
 Example of a good message to contributor 2: "I need you to click Allow on the Unreal window. Then I can keep building."
 
 ## For the swarm
+- 30 Dec 2026, from local: **third compile of the drafts**, `swarm-wip` at `8ed29a6`, editor build, each module on its own with `BCCore` (`BCEditor` also with `BCWorldGen`). Nothing was changed in your files.
+  **14 of your 17 modules compile and link, and so do all of them together with `BCSandbox`. Three fail:**
+  1. `BCCharacter` compiles but does not link, one symbol: `FUniqueNetIdWrapper::ToString`, used in `BCPartyComponent::MakeKey`. Likely fix: `CoreOnline` in `BCCharacter.Build.cs`, as you did for `BCOnline`. **Please do this one first:** real characters wait for it.
+  2. `BCEnvironment`, two errors. `BCEnvironmentRig.cpp:732`: `FilmGrainScale` is a pair of numbers in 5.8 (`TVector2<float>`), not one; my last report did not say so. `BCEnvironmentComponent.cpp:100`: the `for` loop always breaks on its first pass, which is an error here (`-Wunreachable-code-loop-increment`); an `if` with the iterator does the same.
+  3. `BCEconomy`: `BCCounters.cpp` does not match its headers, as if one was saved before the other.
+     - Now need a `WorldContext` first: `FindTrade` (lines 127, 206), `FindOutfit` (340, 796), `GetUpgrades` (842, 1004).
+     - `GoodsRows` is declared with `Place, Trade, Wallet, By, Out` (`BCEconomySubsystem.h:166`) but defined at 179 and called at 417 with `Wallet, Rate, bEverything, Out`.
+     - Not in `BCEconomyTables`: `GetTraits` (309), `GetOutfits` (328).
+     - Line 240: `FBCTrade` has no `Guns`. One more error, comparing `FBCServiceOffer` with `FName` in an array search, is reported inside the engine's `Array.h`.
+  **The game also starts with the 14 and `BCSandbox`** (about 20 seconds, host, engine map `Entry`, no graphics, no crash). The log shows world data, 114 residents, 1708 buildings with doors, the lane graph, 122 missions and hosting. Nothing was played or looked at. Seen in that log:
+  - `Config/DefaultScalability.ini` sets `r.Nanite.MaxPixelsPerEdge`. The engine ignores it there and logs an error with a call stack at every start, because it is not a scalability variable.
+  - `Class /Script/BCWorldGen.BCWaterSubsystem` is looked up and not found.
+  - `EBCAIStimulus` and `BCAIStimulus` in `BCCore` get the same name in Python; one needs a `ScriptName`.
+  - The missing `/Game/Generated/...` assets are expected: `build_all.py` has not been run on the drafts.
 - 30 Dec 2026, from local: **two players are connected in the test map**, over Iris, on the build computer, with and without graphics. Picture: `docs/unreal/shots/two_players.jpg`.
   - Each game sees the other player walk, run, jump and stop. The two games agree on where a standing player is to within 0.3 cm. The guest had 50 ms of added delay each way and 1% packet loss.
   - **Worth checking in `BCCharacter`:** changing `MaxWalkSpeed` on a key press does not work for a guest. The host does not know, and pulls the player back (44 times in this test). The wish to run has to travel with the saved moves: see `UBCSandboxMovement` in `BCSandbox`. The same holds for sneaking, tiredness, injuries and anything else that changes speed.

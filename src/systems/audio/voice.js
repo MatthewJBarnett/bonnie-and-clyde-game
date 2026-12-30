@@ -1,0 +1,21 @@
+// Spoken lines as shaped babble: syllables are read from the text, pitched by who is talking and how the sentence ends.
+const FEM=/bonnie|blanche|emma|rosa|mary|billie|nell|cumie|woman|waitress|mrs|miss|mama|mother|sister|girl|lady|nurse|wife|widow|opal|edna|clara|ruth|alice|martha|helen/i,OLD=/preacher|farmer|hobo|doctor|old|grand|pa\b|judge|moonshin|reverend|methvin/i,LOW=/hamer|buck|guard|ranger|sheriff|gangster|deputy|warden|captain|bouncer|boss/i,PAPER=/newspaper|narrat|telegram|headline|title|letter|note|diary|poem|dispatch|caption/i;
+const KNOWN={clyde:['m',1.07],bonnie:['f',1.06],buck:['m',.94],blanche:['f',1.16],wd_jones:['m',1.2],raymond:['m',1.03],henry_methvin:['m',.98],hamer:['l',.95],announcer:['m',1.1]};
+const H=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
+export const voiceOf=s=>{const k=String(s||'').toLowerCase().replace(/ /g,'_');if(KNOWN[k])return KNOWN[k];const h=H(k),p=.92+(h%17)/100;return FEM.test(s)?['f',p]:OLD.test(s)?['o',p]:LOW.test(s)?['l',p+.04]:[h%4===0?'l':'m',p+.03]};
+// text -> [{t,d,n,p,g}] and total length; pure, so subtitles are timed the same with no audio at all
+export function speech(text){const out=[];let t=.04;const words=String(text||'').split(/\s+/).filter(Boolean);let s0=0;const V={a:0,e:1,i:2,o:3,u:4,y:5};
+ words.forEach((w,wi)=>{const syl=w.toLowerCase().match(/[aeiouy]+/g)||['a'];let n=syl.length;if(n>1&&/[^aeiouyl]e[.,!?;:'"]*$/i.test(w))n--;const first=out.length;for(let i=0;i<n;i++){const long=syl[i].length>1||(i===n-1&&/[.!?,]$/.test(w)),d=(long?.215:.158)*(i===0?1.05:.95);out.push({t,d:d+.03,n:(V[syl[i][0]]*2+(w.charCodeAt(0)+i)%2*1+(syl[i].length>1?1:0))%10,p:1,g:(i===0?1:.8)*(w.length>4?1.05:.9)});t+=d}
+  t+=.032;const e=/([.!?,;:\u2014-])["']?$/.exec(w)?.[1];if(e||wi===words.length-1){const q=e==='?',x=e==='!';const m=out.length-s0;for(let i=s0;i<out.length;i++){const f=(i-s0)/Math.max(1,m-1);out[i].p=(x?1.12:1.07)-.15*f+(q&&f>.72?(f-.72)*1.1:0)+((i*7919)%7-3)*.012;if(x)out[i].g*=1.25}s0=out.length;t+=e===','?.14:/[.!?]/.test(e||'')?.3:e?.2:0}});
+ return{syl:out,dur:Math.max(1.1,t+.15)}}
+export class Speaker{
+ constructor(S){this.S=S;this.live=new Map();this.style='mumble'}
+ say(speaker,text,o={}){if(!text)return 0;const S=this.S,sp=speech(text),dur=sp.dur;if(!S.running()||this.style==='off')return dur;for(const[k,v]of this.live)if(k===speaker||this.live.size>1){v();this.live.delete(k)}const ac=S.ac,t0=ac.currentTime+.03;
+  const g=ac.createGain();let out=S.mixer.bus.voice.in;const e=o.entity||S.ctx.entities.get(speaker);let pan=0;const nodes=[g];g.gain.value=o.volume??1;if(o.radio){const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=.9;g.connect(f);f.connect(out);nodes.push(f)}else if(e?.pos&&ac.createStereoPanner&&S.ctx.input?.context!=='cutscene'){const l=S.listener,dx=e.pos.x-l.x,dz=e.pos.z-l.z,d=Math.hypot(dx,dz)||1;pan=(dx*l.rx+dz*l.rz)/d*.45;const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(out);nodes.push(p);g.gain.value*=Math.max(.3,Math.min(1,14/Math.max(d,1)))}else g.connect(out);
+  const src=[],stop=()=>{const t=ac.currentTime;g.gain.setTargetAtTime(0,t,.03);for(const s of src)try{s.stop(t+.12)}catch{}setTimeout(()=>nodes.forEach(n=>n.disconnect()),400)};const paper=!speaker||PAPER.test(speaker)||this.style==='typewriter';
+  const add=(name,t,r,v)=>{const n=S.bank.variants(name);const b=S.bank.get(name,Math.floor(Math.random()*n))||S.bank.renderNow(name,0);if(!b)return;const s=ac.createBufferSource(),q=ac.createGain();s.buffer=b;s.playbackRate.value=r;q.gain.value=v;s.connect(q);q.connect(g);s.start(t);src.push(s);s.onended=()=>q.disconnect()};
+  if(paper){let t=t0;for(let i=0;i<text.length&&t<t0+dur-.1&&i<160;i++){if(text[i]!==' ')add('typewriter',t,1+Math.random()*.08,.22);t+=(dur-.15)/Math.min(160,text.length)}}
+  else{const[v,p]=voiceOf(speaker);for(const s of sp.syl.slice(0,130))add('syl_'+v+'_'+s.n,t0+s.t,p*s.p,.34*s.g);S.mixer.duck(.3,dur,'music')}
+  this.live.set(speaker,stop);const id=stop;setTimeout(()=>{if(this.live.get(speaker)===id){this.live.delete(speaker);nodes.forEach(n=>n.disconnect())}},dur*1000+600);return dur}
+ stopAll(){for(const f of this.live.values())f();this.live.clear()}
+}

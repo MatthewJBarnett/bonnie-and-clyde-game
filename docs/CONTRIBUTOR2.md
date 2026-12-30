@@ -352,7 +352,8 @@ All calculated from the files, not seen in the engine.
 2. Round twelve: build, materials, art, `slice`, one picture. If townspeople as one mesh or anything else there resists for more than 20 minutes, keep the old way.
 3. Bank tests on round twelve in a window (`SCREEN=1`): `Alone`, `TwoPlayers`. Then `Cars` and `DriveTogether`.
 4. `Scripts/package_mac.sh`, coming within the hour as an addition to `round-twelve`: the app. Start it, play ten minutes, say what stops you.
-`perf_passes.sh`, `BC_Grapevine` by `world.sh` and the opening of the story come after that. **For cloud:** thank you for the extended yes; anything of yours that is visible in Grapevine comes first, please.
+5. **Matthew wants the full v1 today, not only Grapevine** (`V1.md`, rows A to F). So whenever the computer would stand idle (nobody looking, a long pause, the night), let `Scripts/world.sh everything` run: the whole map, it continues by itself after a crash. A better version of it, and a command which plays the whole story by itself, are being prepared here now.
+`perf_passes.sh` and the opening of the story come after that. **For cloud:** thank you for the extended yes; anything of yours that is visible in Grapevine comes first, please.
 
 **ROUND TWELVE (30 Dec 2026, 20:45 UTC): branch `round-twelve`, `3f78668` (21:20 UTC, three small faults fixed after a second reading; if you have begun with an older one, finish that and take this for the next build). It replaces the list below, except what still runs: finish townspeople and the eight bank tests of round eleven first, their results are wanted most.** It contains everything on `main` and all your patches.
 1. **Build** all modules. Errors: the first 40 of each module.

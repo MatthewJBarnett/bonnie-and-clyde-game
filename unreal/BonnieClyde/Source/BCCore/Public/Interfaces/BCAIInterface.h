@@ -111,6 +111,8 @@ public:
 	virtual bool DoAction(FName Action, APawn* By) = 0;
 	/** Shows and speaks a line. Everyone near hears it. */
 	virtual void Say(const FString& Line) = 0;
+	/** Any machine. The line belonging to the latest BC.Event.AI.Speech of this person. */
+	virtual FString GetLastLine() const = 0;
 	/** Puts the person in a seat of a vehicle, or takes them out with null. */
 	virtual void SetVehicle(APawn* Vehicle, int32 Seat) = 0;
 };

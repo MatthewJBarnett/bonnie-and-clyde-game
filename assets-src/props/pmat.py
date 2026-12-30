@@ -140,10 +140,10 @@ def make(kind, p):
     m = bpy.data.materials.new(kind); m['kind'] = kind
     if not m.node_tree: m.use_nodes = True
     nt = m.node_tree; nt.nodes.clear(); g = G(nt); c = g.attr('tc'); wp = g.attr('op'); k = dict(wp=wp, rnd=g.attr('rnd', 'Fac'))
-    geo = g.n('ShaderNodeNewGeometry'); bev = g.n('ShaderNodeBevel', samples=6); bev.inputs['Radius'].default_value = p.get('bevel', .005)
+    geo = g.n('ShaderNodeNewGeometry'); bev = g.n('ShaderNodeBevel', samples=4); bev.inputs['Radius'].default_value = p.get('bevel', .005)
     d = g.n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); g.put(d.inputs[0], bev.outputs[0]); g.put(d.inputs[1], geo.outputs['Normal']); k['edge'] = g.step(g.m('SUBTRACT', 1., d.outputs['Value']), .015, .28)
-    ao = g.n('ShaderNodeAmbientOcclusion', samples=8); ao.inputs['Distance'].default_value = .09; k['cav'] = g.step(g.inv(ao.outputs['AO']), .25, .85)
-    ao2 = g.n('ShaderNodeAmbientOcclusion', samples=8); ao2.inputs['Distance'].default_value = .6; nz = g.sep(geo.outputs['Normal'])[2]; k['up'] = g.step(nz, .45, .95)
+    ao = g.n('ShaderNodeAmbientOcclusion', samples=5); ao.inputs['Distance'].default_value = .09; k['cav'] = g.step(g.inv(ao.outputs['AO']), .25, .85)
+    ao2 = g.n('ShaderNodeAmbientOcclusion', samples=5); ao2.inputs['Distance'].default_value = .6; nz = g.sep(geo.outputs['Normal'])[2]; k['up'] = g.step(nz, .45, .95)
     if p.get('img'):
         t = g.n('ShaderNodeTexImage', image=p['img'], extension='CLIP'); uv = g.n('ShaderNodeUVMap', uv_map='src'); g.put(t.inputs[0], uv.outputs[0]); k['decal'] = t.outputs[0]; k['da'] = t.outputs[1]
     col, rough, metal, h, depth = KIND[kind](g, c, p, k)

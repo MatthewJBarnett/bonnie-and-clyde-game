@@ -1,6 +1,6 @@
 """Hand-held asset kit. Author in millimetres as (x, f, z): f = forward (Blender -Y), z up. The gun's right side is -x.
 Parts are built with procedural materials, unwrapped into one atlas, baked (colour, occlusion-roughness-metal, normal) and joined per node."""
-import bpy, bmesh, math, os, json, numpy as np
+import bpy, bmesh, math, os, json, time, numpy as np
 from mathutils import Vector, Matrix
 import kit
 PI = math.pi; PARTS = []; PROJ = {}; SOCK = {}; OFF = [0, 0, 0]; ZONES = []; COL = []
@@ -351,7 +351,7 @@ def bake(objs, name, size, samples):
         g = SOCK[m.name][0]; t = g.t; i = t.nodes.new('ShaderNodeTexImage'); i.image = mimg; t.nodes.active = i; outn = next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL')
         bv = g.n('Bevel', {'Radius': g.edge / 1000}, samples=6).outputs[0]; nm = g.n('NewGeometry').outputs['Normal']; ed = g.math('MULTIPLY', g.math('SUBTRACT', 1, g.n('VectorMath', {0: bv, 1: nm}, operation='DOT_PRODUCT').outputs['Value']), 5.)
         em = g.n('Emission', {0: g.n('CombineColor', {0: g.n('AmbientOcclusion', {'Distance': g.ao}, samples=6).outputs['AO'], 1: ed, 2: g.n('AmbientOcclusion', {'Distance': .03}, samples=6).outputs['AO']}).outputs[0]}); t.links.new(em.outputs[0], outn.inputs['Surface']); tmp.append((t, i))
-    s.cycles.samples = 6; kit.select(objs); bpy.ops.object.bake(type='EMIT', margin=8, use_clear=False)
+    s.cycles.samples = 6; kit.select(objs); bpy.ops.object.bake(type='EMIT', margin=8, margin_type='EXTEND', use_clear=False)
     for t, i in tmp: t.nodes.remove(i)
     for m in mats.values(): SOCK[m.name][0].mk.image = mimg
     for ch in ('color', 'orm', 'normal'):
@@ -368,7 +368,7 @@ def bake(objs, name, size, samples):
                 else: em.inputs[0].default_value = (*src[:3], 1)
                 t.links.new(em.outputs[0], outn.inputs['Surface'])
             else: t.links.new(g.b.outputs[0], outn.inputs['Surface'])
-        s.cycles.samples = samples if ch != 'normal' else 2; kit.select(objs); bpy.ops.object.bake(type='EMIT' if ch != 'normal' else 'NORMAL', margin=6, use_clear=True)
+        s.cycles.samples = samples if ch != 'normal' else 2; kit.select(objs); bpy.ops.object.bake(type='EMIT' if ch != 'normal' else 'NORMAL', margin=6, margin_type='EXTEND', use_clear=True); print('PASS', ch, time.time())
         for t, i in tmp: t.nodes.remove(i)
         img.filepath_raw = os.path.join(TMP, f'{name}_{ch}.' + ('png' if ch == 'normal' else 'jpg')); img.file_format = 'PNG' if ch == 'normal' else 'JPEG'; img.save(quality=94 if ch != 'normal' else 100); img.pack(); out[ch] = img
     return out
@@ -386,7 +386,7 @@ def join(objs, name):
     o = bpy.context.view_layer.objects.active; o.name = name; o.data.name = name; return o
 def finish(name, size=4096, pivots=None, empties=None, views=((-1.5, -.45, .5), (1.2, -1.2, .7)), tags=(), notes='', samples=2, margin=.0025, lods=(), matname=None, zoom=None, px=(900, 600)):
     """pivots {node:(x,f,z)} and empties {name:(x,f,z)} in authoring mm. A part with node '' joins the root mesh."""
-    size = int(os.environ.get('SIZE', size)); import time; t0 = time.time(); pivots = pivots or {}; objs = cook(); solid = [o for o in objs if o.data.materials[0].name in SOCK]; unwrap(solid, margin); print('UNWRAP', time.time() - t0); im = bake(solid, name, size, samples); print('BAKED', time.time() - t0); bm = baked_material(matname or name, im)
+    size = int(os.environ.get('SIZE', size)); t0 = time.time(); pivots = pivots or {}; objs = cook(); solid = [o for o in objs if o.data.materials[0].name in SOCK]; unwrap(solid, margin); print('UNWRAP', time.time() - t0); im = bake(solid, name, size, samples); print('BAKED', time.time() - t0); bm = baked_material(matname or name, im)
     for o in solid: o.data.materials.clear(); o.data.materials.append(bm)
     for o in objs:
         o.data.uv_layers.remove(o.data.uv_layers['src'])

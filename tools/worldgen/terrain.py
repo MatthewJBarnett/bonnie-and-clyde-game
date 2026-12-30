@@ -17,7 +17,7 @@ def rivers():
     out = []
     for r in geo.RIVERS:
         c = num.catmull(r['pts'], 4); s = num.arclen(c); rng = np.random.default_rng(len(r['id']) * 71); nn = num.normals(c); hw = c[:, 3]
-        amp = np.minimum(hw * .9 + 3, 13) * np.minimum(1, np.minimum(s, s[-1] - s) / 90); f = sum(np.sin(s / w + rng.uniform(0, 6.3)) * a for w, a in ((hw.mean() * 2.4 + 8, .6), (hw.mean() * 1.1 + 5, .3), (31, .25)))
+        amp = np.minimum(hw * 1.1 + 5, 22) * np.minimum(1, np.minimum(s, s[-1] - s) / 90); f = sum(np.sin(s / w + rng.uniform(0, 6.3)) * a for w, a in ((hw.mean() * 2.4 + 8, .6), (hw.mean() * 1.1 + 5, .3), (31, .25)))
         c[:, :2] += nn * (f * amp)[:, None]; c = num.resample(c, 4); c[:, 2] = gaussian_filter(np.minimum.accumulate(c[:, 2]), 6, mode='nearest'); out.append(dict(r, line=c))
     ends = {r['id']: r for r in out}
     for r in out:                                                         # a tributary meets its river at the river's own level
@@ -45,11 +45,11 @@ def base(rv, log):
         d = np.hypot(X - l['x'], Z - l['z']); R = l.get('radius', 0) * .95 if l['id'] not in ('west_dallas', 'joplin') else l['radius'] * .8; R = R or (150 if l['type'] in ('airfield', 'racetrack') else 60); calm = np.minimum(calm, .12 + .88 * ss(R * .8, R * .8 + 170, d))
     hills = f(520, 11, octaves=5, ridged=True, gain=.48) - .45; roll = f(640, 23, octaves=4, gain=.42); small = f(170, 31, octaves=4)
     amp = 5.5 + 46 * m['ozark'] + 3 * m['west'] + 2.5 * m['east'] - 1.5 * m['plains']
-    h = h + (hills * amp * (m['ozark'] * .75 + .25) + roll * (5 + 14 * m['ozark'] + 4 * m['west'] + 2 * m['east']) + small * (1.2 + 4 * m['ozark'] + m['west'])) * calm
+    h = h + (hills * amp * (m['ozark'] * .75 + .25) + roll * (9 + 12 * m['ozark'] + 5 * m['west'] + 2 * m['east']) + small * (3.2 + 3 * m['ozark'] + m['west'])) * calm
     for x, z, r, H in geo.MESAS: d = np.hypot(X - x, Z - z) / r + .28 * f(75, 41 + int(r), octaves=4); h = np.maximum(h, h + H * (ss(1.15, .86, d) * .8 + ss(1.9, 1.0, d) * .2))
     fixed = np.zeros((n, n), np.uint8); fixed[[0, -1]] = 1; fixed[:, [0, -1]] = 1; D, T = valley(rv, n, cell); lev, hw, val = T; wet = D < np.maximum(hw, 3); dd = D - hw; edge = lev + 1.6 + .035 * np.maximum(dd, 0) + .00025 * np.maximum(dd, 0) ** 2
     near = D < 1e8; h = np.where(near, np.where(h > edge, edge + (h - edge) * ss(3, val * 1.25, dd), h + (np.maximum(edge - 1, h) - h) * ss(val, 3, dd)), h); h = np.where(wet, lev, h); fixed[wet] = 1
-    log('drainage'); K = (.9 + 2.4 * m['ozark'] + 1.8 * m['west'] + .5 * m['east'] - .3 * m['plains']) * (.15 + .85 * calm); up = np.zeros((n, n)); h = h.astype(np.float64)
+    h = h + num.fbm(n, cell, geo.HALF, 28, 37, octaves=2) * .9 * ~wet; log('drainage'); K = (.42 + 2.9 * m['ozark'] + 1.8 * m['west'] + .5 * m['east'] - .1 * m['plains']) * (.15 + .85 * calm); up = np.zeros((n, n)); h = h.astype(np.float64)
     area = num.stream_power(h, fixed, up, K.astype(np.float64) * .0042, cell, 14, 1.); return h.astype(np.float32), m, calm, area
 
 def valley(rv, n, cell, R=None):

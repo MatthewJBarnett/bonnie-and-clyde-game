@@ -3,66 +3,7 @@ Without 'final' only a quick contact sheet is rendered (shots/blender/<name>_dra
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from trucks_lib import *
-
-def duals(r=.42, w=.155, rim=.27, dish=.02, off=.095, st='wheel', nh=6, nt=30):
-    def f(h):
-        x, y, z = h; k = len(PARTS); tyre((x + off, y, z), r, w, rim); [q.mirx(x) for q in PARTS[k:]]; wheel_disc((x + off, y, z), r, w, rim, -.045, st, nh, 'iron', cap=.075, lugs=8, back=False)
-        lathe([(0, -off - w * .5), (rim * .95, -off - w * .5), (rim * .95, -off + w * .2), (.10, -off + w * .2), (.10, off - .02), (0, off - .02)], h, 'x', 20, 'iron')
-    return f
-def single(r=.42, w=.15, rim=.27, dish=.035, st='wheel', nh=6, nt=30, cap=.055):
-    def f(h): tyre(h, r, w, rim); wheel_disc(h, r, w, rim, dish, st, nh, cap=cap)
-    return f
-
-def truck(rad=None, hd=None, wheels=True, colors=None, fender_st='enamel', y1=2.75, lampst='nickel', cabrear=.24, doors=True, W=.70, cabtop=1.92, ry=1.73, louv=18, tr=.76, front=None, rear=None, axle=.36, ex=True, xo=.93, tank=True, bump='enamel', roofst=None, engine=True, tf=.74, body=None):
-    """AA-class chassis, front sheet metal and closed cab. Returns the cab body."""
-    fy, wr = -1.72, .42; zt = .70; spec('wheel', **{**SPEC['enamel'], 'col': colors or (.16, .02, .012), 'dust': .75, 'edge': (.10, .05, .03), 'rust': .12})
-    chassis(-2.10, y1, zt, fy, ry, wr, tf, tr, w=axle, ex=(-.42, min(y1 - .1, ry + .75)) if ex else None, engine=(-1.36, .98, .56) if engine else None)
-    if wheels: wheels4(fy, ry, tf, tr, wr, front or single(), rear or duals())
-    R = dict(y=-1.80, w=.285, z0=.70, z1=1.255, n=4.2, st='nickel', bars=0, badge='brass'); R.update(rad or {}); radiator(**R); yr = R['y'] + R.get('depth', .10)
-    hood(yr - .004, -1.02, (R['w'] - .004, R['z0'] + .06, R['z1'] - .004), (.52, .76, 1.335), R['n'], 3.6, louv, **(hd or {}))
-    cowl(-1.017, -.70, (.522, .76, 1.337), W - .04, 1.36, .66)
-    b = Body(-.72, cabrear, curve([(-.72, W - .04), (-.35, W), (1, W)]), .60, 1.36, cabtop, tum=.045, low=.02, r=.13, crown=.045, rf=.04, rr=.12, rake=.045, ny=.17) if body is None else body
-    # inner splash aprons and the front crossbar with lamps
-    sweep([(.31, -1.98, .66), (.33, -1.6, .72), (.44, -1.05, .72), (.50, -.72, .66)], [(-.004, -.10), (.004, -.10), (.004, .12), (-.004, .12)], fender_st, up=(0, 0, 1)).mir()
-    fender(fender_st, [(-2.285, .44), (-2.255, .62), (-2.13, .82), (-1.93, .945), (-1.70, .985), (-1.47, .945), (-1.25, .82), (-1.06, .64), (-.88, .50), (-.70, .445)], lambda t: lerp(.50, .37, min(1, t * 4)) if t < .55 else lerp(.37, .56, min(1, (t - .55) * 2.5)), lambda t: lerp(xo - .12, xo, min(1, t * 4)) ** 1., crown=.075, lip=.045, lipi=.02)
-    rod([(-.62, -1.86, .90), (-.42, -1.865, .945), (.42, -1.865, .945), (.62, -1.86, .90)], .013, fender_st, 7); headlamp(.44, -1.93, 1.055, .108, lampst, 1.15, post=(.44, -1.865, .945))
-    bumper(-2.36, .55, .80, bump, .085, .05)
-    # running boards
-    with at(uv=.8):
-        box((.56 + xo) / 2, lerp(-.70, cabrear + .06, .5), .435, xo - .56, cabrear + .78, .022, fender_st, .008).mir(); box((.58 + xo) / 2, lerp(-.70, cabrear + .06, .5), .450, xo - .60, cabrear + .72, .010, 'mat', .003).mir(); rod([(xo, -.70, .437), (xo, cabrear + .06, .437)], .012, 'steel', 6).mir()
-        sweep([(.545, -.75, .53), (.545, cabrear + .04, .53)], [(-.004, -.09), (.004, -.09), (.004, .10), (-.004, .10)], fender_st, up=(0, 0, 1)).mir()
-        for y in (-.5, cabrear - .1): bar((.35, y, .58), (xo - .05, y, .42), .05, .02, 'chassis').mir()
-    return b
-def cab(b, top='topcloth', win=(-.605, -.005, 1.40, 1.76), door=(-.655, .045, .63, 1.80), seat='leather', rearwin=(.30, 1.44, 1.72), visor=True, sh=None, zs=1.02):
-    """Openings, doors, glass, trim and interior for a closed truck cab."""
-    sh = sh or b.shell('paint', 'liner'); X = b.x(-.70, 1.6) - .075; zt = b.zt(b.y0 + .1) - .105
-    cut(sh, side_windows(b, [win[:2]], win[2], win[3]) + [prism('y', rr(-X, X, 1.405, zt, .03), -1.2, b.y0 + .22, 'rubber')] + ([prism('y', rr(-rearwin[0], rearwin[0], rearwin[1], rearwin[2], .05), b.y1 - .1, b.y1 + .2, 'rubber')] if rearwin else []))
-    make_door(b, sh, *door, win=win)
-    with at(node='glass_front'): patch(lambda u, v: (lerp(-X - .01, X + .01, u), b.sy(b.y0, lerp(1.395, zt + .01, v)) + .015, lerp(1.395, zt + .01, v)), 'glass', 1, 1, (0, 0, 1.5))
-    if rearwin:
-        with at(node='glass_rear'): flatsign('glass', (0, b.y1 - .012, (rearwin[1] + rearwin[2]) / 2), rearwin[0] * 2 + .02, rearwin[2] - rearwin[1] + .02, 'y')
-    with at(lod=1): # wiper, drip rail, belt moulding, mirror, cowl lights
-        rod([(-.1, b.sy(b.y0, zt) - .004, zt - .005), (-.18, b.sy(b.y0, 1.5) - .012, 1.5)], .005, 'steel', 4); box(-.1, b.y0 + .01, zt + .025, .05, .03, .03, 'iron', .008)
-        y = -.70; rod([(b.x(y, 1.5), y, 1.55), (b.x(y, 1.5) + .10, y - .07, 1.62), (b.x(y, 1.5) + .17, y - .06, 1.60)], .007, 'enamel', 5); lathe([(0, -.012), (.05, -.008), (.058, 0), (.052, .004), (0, .004)], (b.x(y, 1.5) + .19, y - .045, 1.60), (.15, 1, 0), 14, 'nickel')
-    for y0, y1, nd in ((door[0] + .01, door[1] - .01, 'door_fl'), (door[1] + .012, b.y1 - b.rr * .6, 'body')):
-        with at(node=nd): rod(b.line(y0, y1, b.belt, .002, 6), .010, 'paint', 6).mir()
-    rod(b.line(b.y0 + .03, b.y1 - .05, b.zt(0) - .075, .006, 6), .008, 'paint', 5).mir()
-    if visor: grid([[(x, y, z - .02 * (x / .7) ** 2) for x in [lerp(-b.x(-.6, 1.7), b.x(-.6, 1.7), i / 10) for i in range(11)]] for y, z in ((b.y0 + .055, b.zt(0) - .055), (b.y0 - .02, b.zt(0) - .075), (b.y0 - .15, b.zt(0) - .135))], 'enamel', ref=(0, 0, 1.2), thick=.008)
-    if top: # fabric roof insert
-        ys = [lerp(b.y0 + .14, b.y1 - .14, i / 6) for i in range(7)]; grid([[(k * .47, y, b.roof(k * .47, y) + .004) for k in [i / 6 - 1 for i in range(13)]] for y in ys], top, ref=(0, 0, 1), thick=0)
-        q = [(-.47, ys[0]), (.47, ys[0]), (.47, ys[-1]), (-.47, ys[-1])]; rod([(x, y, b.roof(x, y) + .005) for (x0, y0), (x1, y1) in zip(q, q[1:] + q[:1]) for x, y in [(lerp(x0, x1, i / 6), lerp(y0, y1, i / 6)) for i in range(6)]], .008, 'nickel', 5, closed=True)
-    box(0, (b.y0 + b.y1) / 2, .665, .62 * 2, b.y1 - b.y0 - .06, .02, 'mat', 0); cabin(b, b.W(0) - .05, b.y1 - .40, zs, .685, b.y0 + .05, 1.34, seat=seat, two=True, gap=.35)
-    return sh
-
-def bed_wood(y0, y1, z, W=1.0, n=9, st='wood_bed'):
-    """Plank deck on cross sills."""
-    w = 2 * W / n
-    for i in range(n): box(-W + w * (i + .5), (y0 + y1) / 2, z, w - .008, y1 - y0, .035, st, .005).xf(M.Translation((0, 0, (i * 7 % 3) * .002)))
-    with at(uv=.8):
-        for i in range(6): box(0, lerp(y0 + .12, y1 - .12, i / 5), z - .06, W * 1.94, .075, .085, 'wood_x', .008)
-        bar((.36, y0, z - .145), (.36, y1, z - .145), .075, .09, 'wood_oil', .008).mir()
-    for s in (1, -1): box(s * (W + .012), (y0 + y1) / 2, z - .01, .024, y1 - y0 + .02, .09, 'enamel', .005)
-    box(0, y1 + .012, z - .01, 2 * W, .024, .09, 'enamel', .005); box(0, y0 - .012, z - .01, 2 * W, .024, .09, 'enamel', .005)
+from trucks_core import *
 
 def truck_flatbed():
     b = truck(colors=(.13, .018, .012), y1=2.70); cab(b); z = .93; y0, y1, W = .36, 2.74, 1.0; bed_wood(y0, y1, z, W)
@@ -91,19 +32,12 @@ def truck_flatbed():
         with at(node=n): b.panel(-.56, -.05, .93, 1.185, 'decal:farm', side=s)
     return dict(tags=['truck', 'farm'], note='Stake bed with hay, feed sacks and a milk can. trunk = rear gate, hinged at the deck.', views=VIEWS)
 truck_flatbed.paint = (.055, .085, .06)
-def sack(x, y, z, r, L=.66, W=.40, H=.19, st='burlap'):
-    rows = []
-    for i in range(9):
-        t = i / 8 * 2 - 1; k = max(.02, 1 - abs(t) ** 3.4); g = (1 - abs(t) ** 5 * .35); rows.append([((math.cos(a) * W / 2 * g * abs(math.cos(a)) ** -.25 if abs(math.cos(a)) > .01 else 0) + .008 * math.sin(a * 3 + i), t * L / 2 + .012 * math.cos(a * 2), math.sin(a) * H / 2 * k * (1 + .08 * math.sin(i * 1.7 + a))) for a in [2 * pi * j / 14 for j in range(14)]])
-    return grid(rows, st, wrap=True, cap=True).xf(M.Translation((x, y, z)) @ M.Rotation(r, 4, 'Z'))
-
 if __name__ == '__main__':
-    import trucks2, traceback
-    from trucks2 import ALL
-    ALL = {'truck_flatbed': truck_flatbed, **ALL}; a = sys.argv[1:]; fin = 'final' in a; names = [n for n in a if n in ALL] or list(ALL); geo = 'geo' in a
+    import trucks2, trucks3, traceback
+    ALL = {'truck_flatbed': truck_flatbed, **trucks2.ALL, **trucks3.ALL}; a = sys.argv[1:]; fin = 'final' in a; names = [n for n in a if n in ALL] or list(ALL); geo = 'geo' in a
     for n in names:
         try:
             fn = ALL[n]; reset(fn.paint); d = fn(); print('=====', n)
             if geo: print('tris', sum(len(arrays(p)[1]) * (1 + len(p.dups)) for p in PARTS)); continue
-            finish(n, fn.paint, fin, d.get('views'), d.get('size', 4096), d.get('note', ''), d.get('tags', ()), zoom=d.get('zoom', ()))
-        except Exception: traceback.print_exc(limit=-4)
+            finish(n, fn.paint, fin, d.get('views'), d.get('size', 4096), d.get('note', ''), d.get('tags', ()), zoom=d.get('zoom', ()), hulls=d.get('hulls', 6))
+        except Exception: traceback.print_exc(limit=-6)

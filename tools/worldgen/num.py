@@ -100,7 +100,7 @@ def _fill_order(h, fixed):
     return rec, order[:cnt], hf
 
 @njit(cache=True)
-def _steepest(hf, rec, fixed, n):
+def _steepest(hf, rec, fixed, n, seed):
     f = fixed.reshape(-1)
     for i in range(n):
         for j in range(n):
@@ -111,7 +111,7 @@ def _steepest(hf, rec, fixed, n):
                 for dj in range(-1, 2):
                     a = i + di; b = j + dj
                     if (di or dj) and 0 <= a < n and 0 <= b < n:
-                        s = (hf[c] - hf[a * n + b]) / (1.41421 if di and dj else 1.)
+                        s = (hf[c] - hf[a * n + b]) / (1.41421 if di and dj else 1.) * (.55 + .9 * hash01(c, a * n + b, seed))
                         if s > best: best = s; rec[c] = a * n + b
 
 @njit(cache=True)
@@ -119,7 +119,7 @@ def stream_power(h, fixed, uplift, K, cell, steps, dt):
     """Implicit stream-power erosion (Braun and Willett): real drainage networks, gullies and ridges."""
     n = h.shape[0]; area = np.empty(n * n, np.float64)
     for s in range(steps):
-        rec, order, hf = _fill_order(h, fixed); _steepest(hf, rec, fixed, n); area[:] = cell * cell
+        rec, order, hf = _fill_order(h, fixed); _steepest(hf, rec, fixed, n, s); area[:] = cell * cell
         for k in range(len(order) - 1, -1, -1):
             c = order[k]
             if rec[c] != c: area[rec[c]] += area[c]

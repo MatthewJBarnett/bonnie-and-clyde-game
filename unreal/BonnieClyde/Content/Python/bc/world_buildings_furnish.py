@@ -222,13 +222,15 @@ class Furnisher:
             yaw = base['r'] + turn
         elif x is None:
             return None
+        if base:
+            data.setdefault('of', id(base))
         m = dict(t=kind, room=self.room.id, x=round(x, 3), y=round(y, 3), z=round(z, 3), r=round(yaw % 360, 1), **data)
         self.marks.append(m)
         return m
 
     def seat(self, base, z=0.45, **k):
         """A place to sit: the seat itself and the way it faces."""
-        return base and self.mark('seat', x=base['x'], y=base['y'], z=z, yaw=base['r'], **k)
+        return base and self.mark('seat', x=base['x'], y=base['y'], z=z, yaw=base['r'], of=id(base), **k)
 
     def chairs(self, table, n, chair='chair_wood', kind='seat', **data):
         if not table:
@@ -1138,9 +1140,8 @@ def furnish(plan, room, rnd, power=True, wear=0.3):
     if not f.lights:
         f.lamps(ROOM_LAMP.get(room.kind, 'bulb60'))
     flaws = f.flaws()
-    f.items[:] = f.items
-    f.marks and [m.pop('of', None) for m in f.marks]
     for m in f.marks:
+        m.pop('of', None)
         m['z'] = round(m['z'] + room.z, 3)
     for l in f.lights:
         l['z'] = round(l['z'] + room.z, 3)

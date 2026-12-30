@@ -14,6 +14,10 @@ def frame(a, b):
     x = (V(b) - V(a)).normalized(); up = V((0, 0, 1)) if abs(x.z) < .95 else V((0, 1, 0)); y = up.cross(x).normalized(); z = x.cross(y)
     m = Mx((x, y, z)).transposed().to_4x4(); m.translation = V(a); return m
 
+def jpeg(im, f):
+    from PIL import Image
+    nc = im.colorspace_settings.name; j = f[:-4] + '.jpg'; Image.open(f).convert('RGB').save(j, quality=94, subsampling=0); nm = im.name; bpy.data.images.remove(im); im = bpy.data.images.load(j); im.name = nm; im.colorspace_settings.name = nc; im.pack(); return im
+
 def smooth_path(pts, k=4, lim=None):
     """Catmull-Rom through points. lim: profile mode for (r, z) lists, corners sharper than lim get a small fillet instead."""
     P = [V((*p, 0)) if len(p) == 2 else V(p) for p in pts]; n = len(P)
@@ -214,7 +218,7 @@ class Asset:
     def since(s, i): return s.parts[i:]
 
     # --- pipeline
-    def finish(s, tags='', notes='', col=None, spp=10, views=None, chunks=False, floor=True, prev=True, margin=.003, size=None, ctx=None, **_):
+    def finish(s, tags='', notes='', col=None, spp=4, views=None, chunks=False, floor=True, prev=True, margin=.003, size=None, ctx=None, **_):
         """col: [(size, centre)] collision boxes, None = the bounding box, [] = none. chunks: one node per a.chunk."""
         import numpy as np
         t0 = time.time(); base = [p for p in s.parts if not p['keep']]; kept = [p for p in s.parts if p['keep']]; sc = bpy.context.scene; occ = []; s.chunks = chunks
@@ -232,16 +236,16 @@ class Asset:
             J = bpy.context.view_layer.objects.active; bpy.ops.object.transform_apply(location=True, rotation=False, scale=False); s.occ = occ; s._unwrap(J, margin); s._detail(J, kinds); imgs = {}
             for kind in 'CON':
                 for m, mode in s.mats.values(): mode(kind)
-                im = bpy.data.images.new(f'{s.name}_{dict(C="color", O="orm", N="normal")[kind]}', s.tex, s.tex, alpha=False)
+                im = bpy.data.images.new(f'{s.name}_{dict(C="color", O="orm", N="normal")[kind]}', *[s.tex // (2 if kind == 'O' and s.tex >= 2048 else 1)] * 2, alpha=False)
                 if kind != 'C': im.colorspace_settings.name = 'Non-Color'
                 im.generated_color = (.5, .5, 1, 1) if kind == 'N' else (.2, .17, .13, 1) if kind == 'C' else (1, .8, 0, 1)
                 nodes = []
                 for m, _ in s.mats.values(): n = m.node_tree.nodes.new('ShaderNodeTexImage'); n.image = im; m.node_tree.nodes.active = n; nodes.append((m, n))
                 for o in occ: o.hide_render = False
-                kit.select([J]); sc.cycles.samples = spp if kind != 'O' else max(4, spp // 2); sc.render.bake.use_clear = False; bpy.ops.object.bake(type='NORMAL' if kind == 'N' else 'EMIT', margin=8)
+                kit.select([J]); sc.cycles.samples = spp; sc.render.bake.use_clear = False; bpy.ops.object.bake(type='NORMAL' if kind == 'N' else 'EMIT', margin=8)
                 for m, n in nodes: m.node_tree.nodes.remove(n)
-                if kind == 'O' and s.tex >= 2048: im.scale(s.tex // 2, s.tex // 2)
-                f = os.path.join(TMP, im.name + '.png'); im.filepath_raw = f; im.file_format = 'PNG'; im.save(); im.pack(); imgs[kind] = im
+
+                f = os.path.join(TMP, im.name + '.png'); im.filepath_raw = f; im.file_format = 'PNG'; im.save(); imgs[kind] = jpeg(im, f)
             final = s._final(imgs); final.use_backface_culling = getattr(s, 'cull', True)
         for o in occ: bpy.data.objects.remove(o)
         src = {}

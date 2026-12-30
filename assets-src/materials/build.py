@@ -12,4 +12,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if a[0] == 'list': print(' '.join(R)); sys.exit()
     mtl.N = int(a[0])
-    for n in (R if a[1:] == ['all'] else a[1:]): t = time.time(); R[n](); print(f'  {time.time() - t:.0f}s', flush=True)
+    for n in (R if a[1:] == ['all'] else a[1:]):
+        t = time.time()
+        try: R[n](); print(f'  {time.time() - t:.0f}s', flush=True)
+        except Exception as e: import traceback; print('FAILED', n, e); traceback.print_exc()

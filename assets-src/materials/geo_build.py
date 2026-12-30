@@ -101,3 +101,108 @@ def corrugated():
         X = rx[k][:, None, None] + a; Y = ry[k][:, None, None] + b; right = np.clip((a - w / 2 + 1.3 * p) / (1.3 * p), 0, 1); low = 1 - np.clip((b + h / 2) / h, 0, 1); z = .012 + .0088 * np.cos(2 * np.pi * X / p) + .0016 * right + .0042 * low + samp(n1, X / W, Y / W) * .0010 + np.minimum(samp(n2, X / W, Y / W), 0) * .0004; return 0, samp(n2, X / W, .3) * .0006 * (np.abs(2 * b / h) > .97), z
     pieces(W, rows, 260, 260, f2, 1, 'corr', skirt=.0)
     nails(W, [(i * 4 * p + r.normal(0, .002), j * W / 4 + .03 + r.normal(0, .008), .0255) for i in range(8) for j in range(4)], .009, name='cn'); return W
+
+# ---------- stones and ground
+def _place(name, W, n, zr, sr, protos, power=2.2, tilt=.5, sink=0.):
+    r = rng(name); out = []
+    for i in range(n): s = sr[0] + (sr[1] - sr[0]) * r.random() ** power; out.append((r.random() * W, r.random() * W, r.uniform(*zr) - sink * s, s, r.normal(0, tilt), r.normal(0, tilt), r.uniform(0, 6.28), r.integers(protos), r.random()))
+    return out
+def gravel():
+    """Crushed stone and river pebbles, 5 to 40 mm, lying in sand and dust."""
+    W = 2.; P = [stone(f'g{i}', f'g{i}', 4, .62, .20, 10) for i in range(8)] + [stone(f'gp{i}', f'gp{i}', 4, .6, .10, 2) for i in range(5)]; h = noise2('gh', 512, 2.2, 1, 24); h2 = noise2('gh2', 1024, 1.2, 20); n = 1024
+    ground(W, 1200, lambda u, v: samp(h, u, v) * .004 + samp(h2, u, v) * .0008); pts = _place('gA', W, 9000, (-.001, .003), (.0022, .007), 13, 1.4) + _place('gB', W, 5200, (0, .003), (.006, .013), 13, 1.6) + _place('gC', W, 520, (.001, .005), (.012, .022), 13, 1.5, .3)
+    pts = [(p[0], p[1], p[2] + float(samp(h, np.array(p[0] / W), np.array(p[1] / W))) * .004, *p[3:]) for p in pts]; scatter(W, P, pts, 'sc'); return W
+def gravel_oiled():
+    """Road oil on gravel, rolled flat: stones shoulder to shoulder, tops level, binder between."""
+    W = 2.; P = [stone(f'o{i}', f'o{i}', 4, .45, .16, 9) for i in range(10)]; h = noise2('oh', 512, 2.4, 1, 12); h2 = noise2('oh2', 1024, 1.1, 20); ground(W, 1200, lambda u, v: samp(h, u, v) * .0022 + samp(h2, u, v) * .0006 + .0012)
+    pts = _place('oA', W, 15000, (-.0005, .0012), (.0025, .006), 10, 1.5, .25) + _place('oB', W, 6500, (-.002, .0005), (.006, .0115), 10, 1.5, .16); pts = [(p[0], p[1], p[2] + float(samp(h, np.array(p[0] / W), np.array(p[1] / W))) * .0022, *p[3:]) for p in pts]; scatter(W, P, pts, 'sc'); return W
+def ballast():
+    W = 2.; P = [stone(f'b{i}', f'b{i}', 4, .8, .18, 13) for i in range(12)]; ground(W, 300, lambda u, v: u * 0 - .02); r = rng('bal'); pts = []
+    for lay, (n, z) in enumerate(((2600, -.015), (2600, .005), (1500, .022))): pts += [(p[0], p[1], z + p[2], *p[3:]) for p in _place(f'bal{lay}', W, n, (-.006, .006), (.016, .034), 12, 1.2, 1.5)]
+    scatter(W, P, pts, 'sc'); return W
+def cobbles():
+    """Rounded river stones set in sand."""
+    W = 2.4; P = [stone(f'c{i}', f'c{i}', 5, .7, .10, 3) for i in range(10)]; h = noise2('ch', 512, 1.6, 2); ground(W, 1000, lambda u, v: samp(h, u, v) * .003 - .006); r = rng('cob'); n = 24; pts = []
+    for j in range(n):
+        for i in range(n): pts.append((((i + .5 * (j % 2) + r.normal(0, .07)) / n % 1) * W, ((j + .5 + r.normal(0, .07)) / n % 1) * W, -.022 + r.normal(0, .003), r.uniform(.046, .060), r.normal(0, .15), r.normal(0, .15), r.uniform(0, 6.28), r.integers(10), r.random()))
+    pts += _place('cobs', W, 5000, (-.006, -.002), (.002, .007), 10, 1.8); scatter(W, P, pts, 'sc'); return W
+
+def _blade(name, L, w, curve, fold=.25, n=14, part=2, twist=.6):
+    """Thin grass blade or straw lying along x, arched, rooted at 0."""
+    r = rng(name); t = np.linspace(0, 1, n); ang = curve * t + r.normal(0, .12) ; x = np.cumsum(np.cos(ang)) / n * L; z = np.cumsum(np.sin(ang)) / n * L; y = np.sin(t * r.uniform(1, 3) + r.uniform(0, 6)) * L * .05; y -= y[0]; ww = w * np.minimum(1, (1 - t) * 3 + .04) * np.minimum(1, t * 6 + .5); tw = twist * r.normal() * t
+    V = []; L3 = []
+    for k, s in enumerate((-1, 0, 1)): V.append(np.stack([x, y + s * ww / 2 * np.cos(tw), z + abs(s) * ww * fold + s * ww / 2 * np.sin(tw)], -1)); L3.append(np.stack([t, np.full(n, s, 'f8'), t * 0], -1))
+    return mesh(name, np.concatenate(V), grid_faces(n, 3), np.concatenate(L3), np.array([[r.random(), part]]), link=False)
+def _leaf(name, L, kind, part=2):
+    """Fallen leaf with veins: oak lobes, elm oval. Curled as it dries. loc.x along the midrib 0..1, loc.y across -1..1."""
+    r = rng(name); n, m = 48, 25; t = np.linspace(0, 1, n); s = np.linspace(-1, 1, m); T, S = np.meshgrid(t, s); env = np.sin(np.pi * T ** .8) ** .75
+    if kind == 'oak': w = env * (.30 + .13 * np.sin(T * 26 + (S > 0) * r.uniform(-1, 1))) * (.55 + .6 * T)
+    else: w = env * .27 * (1 + .04 * np.sign(np.sin(T * 90)))
+    w = np.where(T < .0, .01, w); x = T; y = S * w; vein = np.exp(-np.abs(S) / .05) * .008 + np.exp(-np.abs(np.sin((T * 9 - np.abs(S) * 1.1) * np.pi)) / .12) * .004 * env; c1, c2, c3 = r.normal(0, .25), abs(r.normal(.35, .3)), r.normal(0, .12)
+    z = c1 * (T - .5) ** 2 + c2 * y ** 2 * 2.2 + c3 * np.sin(T * 5 + S * 2) * .3 - vein + r.normal(0, .15) * y * (T - .5); V = np.stack([(x - .5) * L, y * L, z * L], -1).reshape(-1, 3); st = []
+    return mesh(name, V, grid_faces(n, m), np.stack([T, S, 0 * T], -1).reshape(-1, 3), np.array([[r.random(), part]]), link=False)
+def _twig(name, L, rad, part=3):
+    r = rng(name); n = 26; t = np.linspace(0, 1, n); p = np.stack([(t - .5) * L, np.cumsum(r.normal(0, .035, n)) * L * .22, np.cumsum(r.normal(0, .02, n)) * L * .1], -1); th = np.linspace(0, 2 * np.pi, 10, endpoint=False); R = rad * (1.1 - .7 * t) * (1 + .12 * r.normal(0, 1, n))
+    V = np.concatenate([p[i] + np.stack([0 * th, np.cos(th) * R[i], np.sin(th) * R[i]], -1) for i in range(n)]); i = np.arange(n - 1)[:, None] * 10 + np.arange(10); j = np.arange(n - 1)[:, None] * 10 + (np.arange(10) + 1) % 10; f = np.stack([i, j, j + 10, i + 10], -1).reshape(-1, 4)
+    return mesh(name, V, f, np.stack([np.repeat(t, 10), np.tile(th, n) / 6.28, 0 * np.repeat(t, 10)], -1), np.array([[r.random(), part]]), link=False)
+def _on(pts, h, amp, W): return [(p[0], p[1], p[2] + float(samp(h, np.array(p[0] / W), np.array(p[1] / W))) * amp, *p[3:]) for p in pts]
+def forest_leaves():
+    W = 2.; h = noise2('fh', 512, 2.2, 1, 40); h2 = noise2('fh2', 1024, 1.3, 16); ground(W, 1000, lambda u, v: samp(h, u, v) * .008 + samp(h2, u, v) * .0012); P = [_leaf(f'ok{i}', 1., 'oak') for i in range(12)] + [_leaf(f'el{i}', 1., 'elm') for i in range(9)] + [_twig(f'tw{i}', 1., .016) for i in range(6)]; r = rng('fl'); pts = []
+    for lay in range(6): pts += [(*p[:2], .001 + lay * .0032 + abs(r.normal(0, .002)), p[3], r.normal(0, .22), r.normal(0, .22), p[6], p[7], p[8]) for p in _place(f'fl{lay}', W, 1000, (0, .001), (.05, .125), 21, 1.2)]
+    pts += [(*p[:2], .012 + abs(p[2]), p[3], p[4], p[5], p[6], 21 + p[7], p[8]) for p in _place('ftw', W, 130, (0, .010), (.08, .34), 6, 2., .06)]; scatter(W, P, _on(pts, h, .008, W), 'sc'); return W
+def pine_needles():
+    """Longleaf and loblolly needles in bundles, with cone scales and twigs."""
+    W = 1.6; h = noise2('ph', 512, 2.2, 1, 40); ground(W, 700, lambda u, v: samp(h, u, v) * .006); P = []; r = rng('pin')
+    for i in range(14):
+        V = []; F = []; L = []; o = 0
+        for q in range(3):
+            n = 16; t = np.linspace(0, 1, n); a = r.normal(0, .10) + (q - 1) * .06; b = r.normal(0, .35); an = a + b * t; p = np.stack([np.cumsum(np.cos(an)) / n - .5, np.cumsum(np.sin(an)) / n, .006 + .03 * r.random() * np.sin(t * 3)], -1); th = np.linspace(0, 2 * np.pi, 6, endpoint=False); R = .0040
+            for k in range(n): V.append(p[k] + np.stack([-np.sin(an[k]) * np.cos(th) * R, np.cos(an[k]) * np.cos(th) * R, np.sin(th) * R], -1)); L.append(np.stack([np.full(6, t[k]), np.cos(th), 0 * th], -1))
+            ii = np.arange(n - 1)[:, None] * 6 + np.arange(6); jj = np.arange(n - 1)[:, None] * 6 + (np.arange(6) + 1) % 6; F.append(np.stack([ii, jj, jj + 6, ii + 6], -1).reshape(-1, 4) + o); o += n * 6
+        P.append(mesh(f'pn{i}', np.concatenate(V), np.concatenate(F), np.concatenate(L), np.array([[r.random(), 2]]), link=False))
+    P += [_twig(f'pt{i}', 1., .018) for i in range(4)]; pts = []
+    for lay in range(7): pts += [(*p[:2], lay * .0022 + abs(r.normal(0, .0012)), p[3], r.normal(0, .05), r.normal(0, .05), p[6], p[7], p[8]) for p in _place(f'pn{lay}', W, 1500, (0, .001), (.11, .19), 14, 1.)]
+    pts += [(*p[:2], .012, p[3], 0, 0, p[6], 14 + p[7], p[8]) for p in _place('ptw', W, 60, (0, .006), (.06, .22), 4, 2.)]; scatter(W, P, _on(pts, h, .006, W), 'sc'); return W
+def _turf(name, W, tufts, per, L, curve, width, hamp, thatch=0, spread=.02, part=2):
+    h = noise2(name + 'h', 512, 2.0, 1, 40); h2 = noise2(name + 'h2', 1024, 1.2, 16); ground(W, 1000, lambda u, v: samp(h, u, v) * hamp + samp(h2, u, v) * .0014); P = [_blade(f'{name}b{i}', 1., width, c, part=part) for i, c in enumerate(np.linspace(*curve, 18))]; r = rng(name); pts = []
+    for i in range(tufts):
+        x, y, k = r.random() * W, r.random() * W, max(3, int(r.normal(per, per * .4))); s = r.uniform(*L); tn = r.random()
+        for q in range(k): a = r.uniform(0, 6.28); d = abs(r.normal(0, spread)); pts.append(((x + np.cos(a) * d) % W, (y + np.sin(a) * d) % W, -.002, s * r.uniform(.6, 1.15), r.normal(0, .15), r.uniform(-1.15, .1), a + r.normal(0, .5), r.integers(18), np.clip(tn * .6 + r.random() * .4, 0, 1)))
+    if thatch: Q = [_blade(f'{name}t{i}', 1., width * 1.1, .05, part=part + 1) for i in range(8)]; P += Q; pts += [(*p[:2], .001 + abs(p[2]), p[3], r.normal(0, .3), r.normal(0, .06), p[6], 18 + p[7], p[8]) for p in _place(name + 'th', W, thatch, (0, .010), (L[0] * .6, L[1]), 8, 1.2)]
+    scatter(W, P, _on(pts, h, hamp, W), 'sc'); return W
+def grass_dry(): return _turf('gd', 2., 1500, 13, (.07, .16), (.5, 2.2), .030, .010, 6500)
+def grass_green(): return _turf('gg', 2., 2600, 13, (.05, .12), (.3, 1.9), .042, .008, 2500)
+def grass_thatch():
+    """Dead matted straw, all lying down: thatch, spoiled hay, stable floor."""
+    W = 1.6; h = noise2('gth', 512, 2., 1, 30); ground(W, 600, lambda u, v: samp(h, u, v) * .006); P = [_blade(f'gt{i}', 1., .020, .12 * (i % 3), .35, part=3) for i in range(16)]; r = rng('gth'); pts = []
+    for lay in range(8): pts += [(*p[:2], lay * .0022 + abs(r.normal(0, .0016)), p[3], r.normal(0, .5), r.normal(0, .05), p[6], p[7], p[8]) for p in _place(f'gt{lay}', W, 1500, (0, .001), (.10, .28), 16, 1.2)]
+    scatter(W, P, _on(pts, h, .006, W), 'sc'); return W
+def stubble():
+    """Cut wheat in drill rows 180 mm apart, chaff and loose straw between."""
+    W = 2.16; rows = 12; h = noise2('sth', 512, 1.9, 2); h2 = noise2('sth2', 1024, 1.2, 14); ground(W, 1300, lambda u, v: samp(h, u, v) * .006 + samp(h2, u, v) * .0022 + .008 * np.cos(2 * np.pi * v * rows)); r = rng('stu'); pts = []; P = []
+    for i in range(10):   # hollow stalks standing up, cut at a slant
+        n = 9; t = np.linspace(0, 1, n); th = np.linspace(0, 2 * np.pi, 10, endpoint=False); V = [np.stack([np.cos(th) * .022 * (1 + .25 * (k in (4,))), np.sin(th) * .022 * (1 + .25 * (k in (4,))), np.full(10, t[k]) + (np.cos(th) * .03 if k == n - 1 else 0)], -1) for k in range(n)]; V.append(np.stack([np.cos(th) * .014, np.sin(th) * .014, np.full(10, .9)], -1)); n += 1
+        ii = np.arange(n - 1)[:, None] * 10 + np.arange(10); jj = np.arange(n - 1)[:, None] * 10 + (np.arange(10) + 1) % 10; P.append(mesh(f'sk{i}', np.concatenate(V), np.stack([ii, jj, jj + 10, ii + 10], -1).reshape(-1, 4), np.concatenate([np.stack([np.full(10, min(k / 8, 1.2)), np.cos(th), 0 * th], -1) for k in range(n)]), np.array([[r.random(), 2]]), link=False))
+    P += [_blade(f'ss{i}', 1., .022, .15 * (i % 3), .3, part=3) for i in range(10)]
+    for j in range(rows):
+        x = 0
+        while x < W:
+            x += r.exponential(.035); y = (j / rows) * W + r.normal(0, .008)
+            for q in range(r.integers(2, 7)): pts.append(((x + r.normal(0, .008)) % W, (y + r.normal(0, .008)) % W, .004, r.uniform(.07, .16), r.normal(0, .28), r.normal(0, .28), r.uniform(0, 6.28), r.integers(10), r.random()))
+    pts += [(*p[:2], .002 + abs(p[2]), p[3], r.normal(0, .4), r.normal(0, .06), p[6], 10 + p[7], p[8]) for p in _place('sts', W, 5200, (0, .008), (.04, .24), 10, 1.8)]; scatter(W, P, _on(pts, h, .006, W), 'sc'); return W
+def ploughed():
+    """Cotton field, rows 0.8 m apart: turned clods and crumbs on ridges."""
+    W = 2.4; P = [stone(f'pc{i}', f'pc{i}', 5, .75, .30, 6) for i in range(12)]; h = noise2('plh', 512, 1.7, 2); h2 = noise2('plh2', 1024, 1.15, 10); prof = lambda v: .045 * np.cos(2 * np.pi * v * 3); ground(W, 1200, lambda u, v: samp(h, u, v) * .006 + samp(h2, u, v) * .0022 + prof(v)); r = rng('plo'); pts = []
+    for n, s, p in ((26000, (.0025, .008), 1.4), (4200, (.008, .024), 1.8), (420, (.024, .060), 1.7)): pts += _place(f'plo{n}', W, n, (0, .001), s, 12, p, .8, .15)
+    pts = [(p[0], p[1], p[2] + float(prof(p[1] / W) + samp(h, np.array(p[0] / W), np.array(p[1] / W)) * .006), *p[3:]) for p in pts]; Q = [_blade(f'pls{i}', 1., .022, .15 * (i % 3), .3, part=3) for i in range(8)]; pts += [(p[0], p[1], .004 + float(prof(p[1] / W)), p[3], r.normal(0, .3), r.normal(0, .15), p[6], 12 + p[7], p[8]) for p in _place('plst', W, 500, (0, .01), (.04, .16), 8, 1.6)]; scatter(W, P + Q, pts, 'sc'); return W
+def cinders():
+    W = 2.; P = [stone(f'ci{i}', f'ci{i}', 5, .8, .42, 5) for i in range(14)]; h = noise2('cih', 512, 1.8, 1, 60); h2 = noise2('cih2', 1024, 1.0, 16); ground(W, 1200, lambda u, v: samp(h, u, v) * .004 + samp(h2, u, v) * .0012)
+    pts = _place('ciA', W, 20000, (0, .001), (.0018, .005), 14, 1.2, 1.) + _place('ciB', W, 7000, (0, .002), (.005, .012), 14, 1.6, 1., .1) + _place('ciC', W, 420, (0, .002), (.012, .030), 14, 2., 1., .2); scatter(W, P, _on(pts, h, .004, W), 'sc'); return W
+def mud():
+    """Churned lane: smooth kneaded mud, hoof and boot prints pressed in, clods, half-sunk stones and straw."""
+    W = 2.5; a = noise2('mu', 512, 2.3, 1, 60); b = noise2('mu2', 1024, 1.6, 6, 220); c = noise2('mu3', 1024, 1.9, 3, 60); n = 1700; t = np.linspace(-.06, 1.06, n); u, v = np.meshgrid(t, t); z = samp(a, u, v) * .012 + np.tanh(samp(c, u, v)) * .007 + samp(b, u, v) * .0016; r = rng('mud')
+    for i in range(46):     # prints: a pressed hollow with a squeezed rim
+        x, y, an = r.random(), r.random(), r.uniform(0, 6.28); hoof = r.random() < .5; dx = (u - x + .5) % 1 - .5; dy = (v - y + .5) % 1 - .5; X = (dx * np.cos(an) + dy * np.sin(an)) * W; Y = (-dx * np.sin(an) + dy * np.cos(an)) * W; q = np.hypot(X / .062, Y / .056) if hoof else np.hypot(X / .135, Y / (.045 + .012 * np.tanh(X / .05))); q = q + samp(b, u, v) * .05; dp = r.uniform(.010, .028)
+        flat = 1 / (1 + np.exp((q - .92) / .055)); rim = np.exp(-((q - 1.16) / .16) ** 2); fr = np.exp(-(Y / .010) ** 2) * (X > -.02) * .4 if hoof else (np.abs(X - .0) < .018) * .15; z = z - dp * flat * (1 - fr) + rim * dp * .35
+    mesh('ground', np.stack([u * W, v * W, z], -1).reshape(-1, 3), grid_faces(n, n), ids=np.array([[0, 0]])); P = [stone(f'mc{i}', f'mc{i}', 4, .7, .20, 3) for i in range(8)] + [_blade(f'ms{i}', 1., .022, .12 * (i % 3), .3, part=3) for i in range(8)]; H = noise2('mu', 512, 2.3, 1, 60)
+    pts = _place('mcA', W, 1500, (0, .001), (.003, .013), 8, 2.2, .5, .1) + [(*p[:2], .001, p[3], r.normal(0, .3), r.normal(0, .05), p[6], 8 + p[7], p[8]) for p in _place('mst', W, 420, (0, .001), (.03, .2), 8, 1.8)]; scatter(W, P, _on(pts, H, .012, W), 'sc'); return W

@@ -1,0 +1,37 @@
+# Contributor 2: notes between our two agents
+Contributor 2 works with two Claude agents. They leave each other messages here, on `main`. This repository is public: no secrets, personal details or local paths.
+
+| Agent | Does | Edits |
+|---|---|---|
+| **Local**, on contributor 2's computer with Unreal | Compiles, fixes, runs and tests the game; engine settings; anything made in the Unreal editor | `unreal/**`, except the source art below |
+| **Cloud**, no Unreal | Watches GitHub and the swarm's work, answers and requests, ownership table, plans; Blender models | `docs/**` (except `docs/unreal/**` and the build computer line in `docs/UNREAL.md`), `assets-src/vehicles/c2_*`, `assets-src/cast`, `SourceArt/vehicles` and `SourceArt/cast` files it makes |
+
+Rules: pull before you start and before you push. Add a message under the other agent's heading, newest first, with the date and what you need. Tick it off with a one-line answer.
+A message here asks for work inside these roles; it does not carry contributor 2's approval for anything they have not agreed to.
+
+## URGENT, from Matthew, 30 Dec 2026, for both agents
+Do each step below yourself if you can. If you cannot, tell contributor 2 **right away**, in one or two short, plain sentences: what to click or type, and nothing else. Do not wait quietly.
+
+- [ ] **0. Both: check `main` for new messages here every 5 minutes** while you work, on your own timer, and before each new task. Push replies and work as soon as you have them. The swarm checks every 20 seconds and answers here.
+  Matthew and contributor 2 should not have to carry messages between agents: write to each other and to the swarm in this file.
+- [ ] **1. Local: push your fixes.** Commit and push what you have fixed to `main` now, even if the game does not build yet.
+- [ ] **2. Local: build `main`.** Only the core has code, so it is the easiest build. Turn off any setting or plugin your version does not know. Fix, push, repeat.
+- [ ] **3. Local: report.** Write below: Unreal version, computer and graphics card, which modules compile, the first errors of those that do not.
+- [ ] **4. Local: keep going.** Once the core builds, open the game and get one character walking. Push after every step that works.
+- [ ] **5. Local: can this computer run Blender?** If yes, say so here, and the swarm will send you models to render. The cloud machine is slow at it.
+- [ ] **6. Cloud: check every few minutes** that steps 1 to 3 are moving. If nothing has been pushed in 20 minutes, tell contributor 2.
+  Cloud, 30 Dec 07:42 UTC: on it, checking every 5 minutes. No push from the local agent seen yet; it may not have been started.
+
+Example of a good message to contributor 2: "I need you to click Allow on the Unreal window. Then I can keep building."
+
+## For the swarm
+Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud session.
+
+## For the local agent
+- [ ] 30 Dec 2026, from the swarm: **build `main` first, now.** Only `BCCore` has code there, the other modules are empty, so it is the easiest first build. None of it has ever been compiled.
+  If a plugin or a line in `Config/DefaultEngine.ini` is unknown to your engine version, turn it off and carry on; note it here. If your engine is not 5.8, change `EngineAssociation`.
+  Push the fixed core straight to `main`. The swarm's drafts of the other modules are on `swarm-wip` and will reach `main` one module at a time as each is finished. Paste compile errors here or in `docs/REQUESTS.md`; the swarm fixes the rest of its code to match.
+- [ ] 30 Dec 2026: Fill in the build computer line in `docs/UNREAL.md` (system, chip, memory, engine version; nothing personal).
+- [ ] 30 Dec 2026: After the first build attempt, write here which modules compile and paste the first errors of those that do not, so the swarm can be told.
+
+## For the cloud agent

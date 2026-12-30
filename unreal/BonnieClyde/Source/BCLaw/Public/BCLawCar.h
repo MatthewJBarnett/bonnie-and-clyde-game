@@ -43,7 +43,7 @@ protected:
 	virtual void BeginPlay() override;
 
 	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<UBoxComponent> Hull;
-	UPROPERTY(EditAnywhere, Category = "Law") TObjectPtr<UStaticMeshComponent> Body;
+	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<UStaticMeshComponent> Body;
 
 private:
 	void Drive(float DeltaSeconds);

@@ -1,0 +1,172 @@
+#pragma once
+
+#include "BCAITypes.h"
+#include "BCLaneGraph.h"
+#include "InstanceDataTypes.h"
+#include "Mass/EntityHandle.h"
+#include "MassEntityQuery.h"
+#include "Subsystems/WorldSubsystem.h"
+#include "BCCrowdSubsystem.generated.h"
+
+class ABCNPCCharacter;
+class UBCAIWorldComponent;
+class UBCPopulationAsset;
+class UInstancedSkinnedMeshComponent;
+class UInstancedStaticMeshComponent;
+
+enum class EBCRoutine : uint8 { Worker, Shopper, Homebody, NightOwl, Loafer };
+
+/** Somebody who lives in the crowd. The same on every machine. */
+struct FBCResident
+{
+	uint32 Seed = 0;
+	int32 Town = 0;
+	int32 Look = 0;
+	EBCRoutine Routine = EBCRoutine::Worker;
+	/** Seconds between setting out, and where in that rhythm this person started. */
+	float Period = 300.f;
+	float Phase = 0.f;
+	float WalkSpeed = 135.f;
+	/** Walks beside this person, or none. */
+	int32 Friend = INDEX_NONE;
+	/** Doors within reach of home. */
+	TArray<int32, TInlineAllocator<10>> Doors;
+};
+
+/** One walk from a door to another. Cheap to look up at any time in it. */
+struct FBCTrip
+{
+	int32 Cycle = MIN_int32;
+	bool bOut = false;
+	FBCPath Path;
+	float Start = 0.f;	// server time of leaving the first door
+	float Speed = 135.f;
+	float PauseAt = 0.f;
+	float PauseFor = 0.f;
+	int32 ScareRevision = -1;
+	/** Server time the person noticed the shooting; negative when calm. */
+	float ScareTime = -1.f;
+	float ScareDistance = 0.f;
+	float ScareSpeed = 0.f;	// negative runs back
+	float ScareLook = 0.f;	// seconds of staring instead of running
+};
+
+struct FBCCrowdSample
+{
+	FVector Position = FVector::ZeroVector;
+	float Yaw = 0.f;
+	float Speed = 0.f;
+	uint8 Clip = 0;
+	bool bVisible = false;
+	bool bPanicked = false;
+};
+
+/**
+ * Hundreds of passers-by at no network cost: each one's place is a function of server time, a seed, the town's shared activity and the shared
+ * list of scares, so every machine sees the same street, late joiners included. The server makes the ones near players real.
+ */
+UCLASS()
+class BCAI_API UBCCrowdSubsystem : public UTickableWorldSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual void Deinitialize() override;
+	virtual void Tick(float DeltaTime) override;
+	virtual TStatId GetStatId() const override;
+
+	/** Server time, without the small jumps of the raw value. */
+	float GetTime() const { return static_cast<float>(Time); }
+
+	const FBCResident* GetResident(int32 Person) const { return Residents.IsValidIndex(Person) ? &Residents[Person] : nullptr; }
+	/** Where the plan has this person now. */
+	bool Evaluate(int32 Person, float AtTime, FBCCrowdSample& Out);
+	/** Server time at which the current walk of this person is over. */
+	float GetTripEnd(int32 Person) const;
+
+	int32 Count(const FVector& Position, float Radius) const;
+	/** Passers-by within reach, nearest first. Server. */
+	void FindNear(const FVector& Position, float Radius, TArray<int32>& OutPeople) const;
+	bool GetMotion(int32 Person, FVector& OutPosition, FVector& OutVelocity) const;
+
+	// Server.
+	ABCNPCCharacter* Promote(int32 Person);
+	APawn* PromoteOnRay(const FVector& Start, const FVector& End, float Radius);
+	void PromoteInRadius(const FVector& Position, float Radius, int32 Max, TArray<APawn*>& OutPeople);
+	void Demote(ABCNPCCharacter* Character);
+	/** The person will not be on the street for this long. */
+	void SendAway(int32 Person, float Seconds);
+	void Frighten(const FVector& Position, float Radius, float Severity);
+	void SetWeather(float InRain, float InDust, float InCold) { Rain = InRain; Dust = InDust; Cold = InCold; }
+	float GetActivityWanted(int32 Town, float Hour) const;
+
+private:
+	void Populate();
+	void AddResidents(int32 Town, int32 Count);
+	void WriteStreets();
+	void PlanTrips(float Budget);
+	void PlanTrip(int32 Person, int32 Cycle);
+	int32 PickDoor(const FBCResident& Resident, int32 Cycle, float Hour) const;
+	void ApplyScares(FBCTrip& Trip, const FBCResident& Resident, int32 Person);
+	bool EvaluateTrip(const FBCTrip& Trip, const FBCResident& Resident, float AtTime, FBCCrowdSample& Out) const;
+	void MoveEntities(float DeltaTime);
+	void UpdateGrid();
+	void UpdatePromotions();
+	void RefreshHidden();
+	void UpdateVisuals(float DeltaTime);
+	void EnsureVisuals();
+	void RemoveInstance(int32 Person);
+	int32 PickLook(uint32 Seed, int32 Town, bool bFemale) const;
+	bool IsServer() const;
+
+	struct FInstance
+	{
+		int32 Batch = INDEX_NONE;
+		FPrimitiveInstanceId Id;
+		uint8 Clip = 255;
+	};
+	struct FBatch
+	{
+		int32 Look = INDEX_NONE;
+		int32 Mesh = 0;
+		TWeakObjectPtr<UInstancedSkinnedMeshComponent> Skinned;
+		TWeakObjectPtr<UInstancedStaticMeshComponent> Static;
+		float Yaw = 0.f;
+		/** Unused slots of the stand-in mesh. */
+		TArray<int32> Free;
+	};
+
+	UPROPERTY() TObjectPtr<UBCPopulationAsset> Population;
+	/** Local, never replicated. Holds the instanced people. */
+	UPROPERTY() TObjectPtr<AActor> VisualActor;
+
+	TArray<FBCResident> Residents;
+	TArray<FBCTrip> Trips;
+	TArray<FMassEntityHandle> Entities;
+	/** Copies of the entity state for lookups by person. */
+	TArray<FBCCrowdSample> Current;
+	TArray<FInstance> Instances;
+	TArray<FBatch> Batches;
+	TMap<FIntPoint, int32> BatchOf;
+	TBitArray<> Hidden;
+	TArray<float> HideAt;
+	TMap<FIntPoint, TArray<int32>> Grid;
+	TSharedPtr<FMassEntityQuery> Query;
+
+	double Time = 0.0;
+	bool bTimeKnown = false;
+	bool bPopulated = false;
+	bool bChecksumChecked = false;
+	int32 PlanCursor = 0;
+	int32 LastEpoch = MIN_int32;
+	uint32 Frame = 0;
+	float GridTimer = 0.f;
+	float PromoteTimer = 0.f;
+	float Rain = 0.f;
+	float Dust = 0.f;
+	float Cold = 0.f;
+	/** Fear left by violence, by town; fades over some minutes. */
+	TArray<float> Fear;
+};

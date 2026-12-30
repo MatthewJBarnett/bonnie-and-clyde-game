@@ -87,12 +87,12 @@ void UBCPlayStyleSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 void UBCPlayStyleSubsystem::SetProvider(TScriptInterface<IBCCastProvider> NewProvider)
 {
 	Provider = NewProvider;
-	if (const IBCCastProvider* Cast = Provider.GetInterface())
+	if (const IBCCastProvider* Source = Provider.GetInterface())
 	{
 		for (TPair<FName, TUniquePtr<FBCPlayStyle>>& Pair : Styles)
 		{
 			// Written in place: the default stays when the provider has nothing better.
-			Cast->GetPlayStyle(Pair.Key, *Pair.Value);
+			Source->GetPlayStyle(Pair.Key, *Pair.Value);
 		}
 	}
 }
@@ -104,9 +104,9 @@ const FBCPlayStyle& UBCPlayStyleSubsystem::GetStyle(FName CastId)
 		return **Found;
 	}
 	TUniquePtr<FBCPlayStyle> Style = MakeUnique<FBCPlayStyle>();
-	if (const IBCCastProvider* Cast = Provider.GetInterface())
+	if (const IBCCastProvider* Source = Provider.GetInterface())
 	{
-		Cast->GetPlayStyle(CastId, *Style);
+		Source->GetPlayStyle(CastId, *Style);
 	}
 	return *Styles.Add(CastId, MoveTemp(Style));
 }
@@ -114,8 +114,8 @@ const FBCPlayStyle& UBCPlayStyleSubsystem::GetStyle(FName CastId)
 TSoftObjectPtr<UBCCharacterBody> UBCPlayStyleSubsystem::GetBody(FName CastId) const
 {
 	TSoftObjectPtr<UBCCharacterBody> Body;
-	const IBCCastProvider* Cast = Provider.GetInterface();
-	if (Cast && Cast->GetBody(CastId, Body))
+	const IBCCastProvider* Source = Provider.GetInterface();
+	if (Source && Source->GetBody(CastId, Body))
 	{
 		return Body;
 	}

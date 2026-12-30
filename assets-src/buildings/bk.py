@@ -14,8 +14,8 @@ A = np.asarray
 M = {}
 def mat(name, tex=None, tile=1., **k): M[name] = dict(tex=tex, tile=tile, **k)
 BR = dict(rows=1)
-mat('brick_red', 'brick', .8, palette=['a4604a', '8f4d3b', 'ae6b52', '7a4236', 'b87a5e', '95503f', '6a3d35', 'a65b42'], group='brick')
-mat('brick_brown', 'brick', .8, palette=['85604c', '6f4c3d', '94694f', '5d4238', 'a07a5c', '7b5342', '523c35', '8a5a44'], group='brick')
+mat('brick_red', 'brick', .8, palette=['b06a52', 'a15d48', 'b67459', '945444', 'bd8064', 'a7604b', '84493e', 'b2694f', 'ab6650', '9c5946'], group='brick')
+mat('brick_brown', 'brick', .8, palette=['946e58', '81594a', '9f7760', '725247', 'a98568', '8b6250', '654c43', '976a55'], group='brick')
 mat('brick_buff', 'brick', .8, palette=['d3b685', 'c5a574', 'dcc497', 'b89562', 'cfae80', 'e0cba2', 'a98658', 'c9ac7c'], group='brick')
 mat('brick_white', 'paintmetal', .8, tint='ded8c9', var=.05, rough=1.5, group='brick', chip='8a5140')
 mat('mortar', 'mortar', .8, var=0.); mat('stone', 'limestone', 1.6, var=.16); mat('stone_dark', 'limestone', 1.6, tint_all='a48f78', var=.2)
@@ -65,7 +65,7 @@ def roty(a): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return
 
 class Piece:
     def __init__(s, name, tags=(), notes=''):
-        s.name, s.tags, s.notes = name, list(tags), notes; s.nodes = {}; s.origin = {}; s.sockets = {}; s.boxes = []; s.cur = 'body'; s.r = rng(name); s.stack = [(np.eye(3), np.zeros(3))]
+        s.name, s.tags, s.notes = name, list(tags), notes; s.nodes = {}; s.origin = {}; s.sockets = {}; s.cols = []; s.cur = 'body'; s.r = rng(name); s.stack = [(np.eye(3), np.zeros(3))]
     # frames
     def at(s, x=0, y=0, z=0, rot=0, R=None): p = s; Rn = rotz(rot) if R is None else R; R0, t0 = s.stack[-1]; s.stack.append((R0 @ Rn, R0 @ A([x, y, z], float) + t0)); return s
     def __enter__(s): return s
@@ -76,7 +76,7 @@ class Piece:
         if name != 'body': s.origin[name] = s.stack[-1][0] @ A([x, y, z], float) + s.stack[-1][1]
     def socket(s, name, x=0, y=0, z=0, rot=0):
         R, t = s.stack[-1]; p = R @ A([x, y, z], float) + t; s.sockets[name] = [*np.round(p, 4).tolist(), round((rot + math.degrees(math.atan2(R[1, 0], R[0, 0]))) % 360, 2)]
-    def ucx(s, x0, x1, y0, y1, z0, z1): R, t = s.stack[-1]; c = A([(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)], float) @ R.T + t; s.boxes.append((c.min(0), c.max(0)))
+    def ucx(s, x0, x1, y0, y1, z0, z1): R, t = s.stack[-1]; c = A([(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)], float) @ R.T + t; s.cols.append((c.min(0), c.max(0)))
     # raw
     def add(s, V, F, UV, mat, col=None, id=None):
         """V (n,3); F (m,4) ints, last two equal for a triangle; UV (m,4,2) metres/tile units; col (n,4)."""
@@ -243,7 +243,7 @@ def write_glb(p, path):
             if m not in idx: idx[m] = len(mats); mats.append(m)
             u = np.stack([U[:, 0], 1 - U[:, 1]], -1).astype('<f4'); prims.append(dict(attributes=dict(POSITION=put(Y(V), 5126, 'VEC3', 34962, True), NORMAL=put(Y(N), 5126, 'VEC3', 34962), TEXCOORD_0=put(u, 5126, 'VEC2', 34962), COLOR_0=put((C * 255 + .5).astype('u1'), 5121, 'VEC4', 34962, norm=True)), indices=put(T.astype('<u4').ravel(), 5125, 'SCALAR', 34963), material=idx[m]))
         if prims: nm = p.name if node == 'body' else node; meshes.append(dict(name=nm, primitives=prims)); d = dict(name=nm, mesh=len(meshes) - 1); o = p.origin.get(node); nodes.append(d if o is None else {**d, 'translation': Y(o).tolist()})
-    for k, (lo, hi) in enumerate(p.boxes):
+    for k, (lo, hi) in enumerate(p.cols):
         V = A([(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]); T = A([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]]); nm = f'UCX_{p.name}_{k + 1:02d}'; meshes.append(dict(name=nm, primitives=[dict(attributes=dict(POSITION=put(Y(V), 5126, 'VEC3', 34962, True)), indices=put(T.astype('<u4').ravel(), 5125, 'SCALAR', 34963))])); nodes.append(dict(name=nm, mesh=len(meshes) - 1))
     for n, (x, y, z, r) in p.sockets.items(): a = math.radians(r) / 2; nodes.append(dict(name='SOCKET_' + n, translation=[x, z, -y], rotation=[0, math.sin(a), 0, math.cos(a)]))
     def md(m): d = M[m]; o = dict(name=m, pbrMetallicRoughness=dict(baseColorFactor=[*avg_color(m), 1 if not d.get('glass') else .35], metallicFactor=d.get('metal', 0.), roughnessFactor=min(1, d.get('rough', .8)))); return {**o, 'alphaMode': 'BLEND'} if d.get('glass') or d.get('decal') else o

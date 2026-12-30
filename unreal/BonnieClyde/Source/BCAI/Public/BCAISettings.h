@@ -4,6 +4,7 @@
 #include "Engine/DeveloperSettings.h"
 #include "BCAISettings.generated.h"
 
+class APawn;
 class UAnimBankData;
 class UAnimInstance;
 class UAnimSequence;
@@ -27,13 +28,13 @@ struct FBCPersonLook
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TArray<TSoftObjectPtr<USkeletalMesh>> Meshes;
 	/** Leave empty for the built-in blend of the clips below. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TSoftClassPtr<UAnimInstance> AnimClass;
-	/** idle walk run crouch crouch_walk aim_pistol aim_rifle cower hands_up sit talk write carry phone wave down death_front death_back */
+	/** idle walk run crouch crouch_walk aim_pistol aim_rifle reload cower hands_up sit drive talk look write carry phone wave down death */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TMap<FName, TSoftObjectPtr<UAnimSequence>> Clips;
 	/** One per entry of Meshes, items in EBCCrowdClip order. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TArray<TSoftObjectPtr<UAnimBankData>> CrowdAnims;
 	/** Share of the crowd in the city, small towns and countryside. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") FVector CrowdShare = FVector(1, 1, 1);
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") float MeshYaw = -90.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") float MeshYaw = 0.f;
 };
 
 /** One vehicle as traffic uses it before it becomes a real one. */
@@ -68,9 +69,6 @@ class BCAI_API UBCPopulationAsset : public UDataAsset
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Population") TArray<FBCPersonLook> Looks;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Population") TArray<FBCTrafficModel> Vehicles;
-	/** Weapon id to a mesh for the hand. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Population") TMap<FName, TSoftObjectPtr<UStaticMesh>> Weapons;
-
 	int32 FindLook(FName Id) const;
 	int32 FindVehicle(FName Id) const;
 };
@@ -124,9 +122,6 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float BreakdownPerMinute = 0.006f;
 	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float CitySpeed = 1000.f;
 
-	/** Degrees of ordinary aiming error for skill 0 and skill 1. */
-	UPROPERTY(Config, EditAnywhere, Category = "Combat") FVector2D AimError = FVector2D(5.5, 1.1);
-	UPROPERTY(Config, EditAnywhere, Category = "Combat") float DamageScale = 0.75f;
 	/** How many may shoot at one player at the same time. */
 	UPROPERTY(Config, EditAnywhere, Category = "Combat") int32 ShootersPerTarget = 4;
 };

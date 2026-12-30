@@ -1,0 +1,1649 @@
+#include "BCCharacter.h"
+
+#include "Animation/AnimMontage.h"
+#include "Animation/AnimSequenceBase.h"
+#include "Animation/PoseSnapshot.h"
+#include "BCAnimInstance.h"
+#include "BCAppearanceComponent.h"
+#include "BCCharacterSettings.h"
+#include "BCCharacterTags.h"
+#include "BCEventSubsystem.h"
+#include "BCFaceComponent.h"
+#include "BCPartySubsystem.h"
+#include "BCPlayerController.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/World.h"
+#include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerController.h"
+#include "Interfaces/BCVehiclesInterface.h"
+#include "MotionWarpingComponent.h"
+#include "Net/Core/PushModel/PushModel.h"
+#include "Net/UnrealNetwork.h"
+#include "PhysicsEngine/PhysicalAnimationComponent.h"
+
+namespace
+{
+	const FName HipsBone(TEXT("hips"));
+	const FName SpineBone(TEXT("spine"));
+	const FName ChestBone(TEXT("chest"));
+	const FName NeckBone(TEXT("neck"));
+	const FName FullBodySlot(TEXT("DefaultSlot"));
+	const FName UpperBodySlot(TEXT("UpperBody"));
+	const FName WarpTarget(TEXT("Target"));
+
+	uint8 AngleToByte(double Degrees)
+	{
+		return static_cast<uint8>(FMath::RoundToInt32(FRotator::ClampAxis(Degrees) * 256.0 / 360.0) & 255);
+	}
+
+	float ByteToAngle(uint8 Value)
+	{
+		return FRotator3f::NormalizeAxis(Value * 360.f / 256.f);
+	}
+
+	const TCHAR* TraverseName(EBCTraverse Kind)
+	{
+		switch (Kind)
+		{
+		case EBCTraverse::Vault: return TEXT("vault");
+		case EBCTraverse::Step: return TEXT("step");
+		case EBCTraverse::Climb: return TEXT("climb");
+		case EBCTraverse::Slide: return TEXT("slide");
+		default: return TEXT("none");
+		}
+	}
+}
+
+ABCCharacter::ABCCharacter(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UBCCharacterMovement>(ACharacter::CharacterMovementComponentName))
+{
+	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true;
+	SetNetUpdateFrequency(30.f);
+	SetMinNetUpdateFrequency(5.f);
+	SetNetCullDistanceSquared(FMath::Square(18000.f));
+	NetPriority = 2.5f;
+
+	BCMovement = Cast<UBCCharacterMovement>(GetCharacterMovement());
+
+	GetCapsuleComponent()->InitCapsuleSize(33.f, 89.f);
+	bUseControllerRotationYaw = false;
+	JumpMaxHoldTime = 0.f;
+	BaseEyeHeight = 72.f;
+	CrouchedEyeHeight = 42.f;
+
+	USkeletalMeshComponent* Body = GetMesh();
+	Body->SetRelativeLocationAndRotation(FVector(0.f, 0.f, -90.f), FRotator(0.f, UBCCharacterSettings::Get().MeshYaw, 0.f));
+	Body->SetAnimInstanceClass(UBCAnimInstance::StaticClass());
+	Body->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenNotRendered;
+	Body->bEnableUpdateRateOptimizations = true;
+	Body->SetCastShadow(true);
+	Body->bCastDynamicShadow = true;
+
+	Appearance = CreateDefaultSubobject<UBCAppearanceComponent>(TEXT("Appearance"));
+	Face = CreateDefaultSubobject<UBCFaceComponent>(TEXT("Face"));
+	MotionWarping = CreateDefaultSubobject<UMotionWarpingComponent>(TEXT("MotionWarping"));
+	PhysicalAnimation = CreateDefaultSubobject<UPhysicalAnimationComponent>(TEXT("PhysicalAnimation"));
+}
+
+void ABCCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	FDoRepLifetimeParams Params;
+	Params.bIsPushBased = true;
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, Look, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, Seat, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, ClipRep, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, Knock, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, Down, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, GazeTarget, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, Emotion, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, HoldStance, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, SpeedScaleRep, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bLocked, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bPlayerSide, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bFreeVault, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bHoldForGround, Params);
+
+	Params.Condition = COND_SkipOwner;
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, PoseRep, Params);
+}
+
+void ABCCharacter::PreInitializeComponents()
+{
+	Super::PreInitializeComponents();
+	BCMovement = Cast<UBCCharacterMovement>(GetCharacterMovement());
+}
+
+void ABCCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+	PhysicalAnimation->SetSkeletalMeshComponent(GetMesh());
+	if (!Look.CastId.IsNone())
+	{
+		OnRep_Look();
+	}
+	// Properties that arrived before BeginPlay
+	if (Seat.Vehicle)
+	{
+		ApplySeat();
+	}
+	if (bHoldForGround)
+	{
+		OnRep_HoldForGround();
+	}
+}
+
+const FBCPlayStyle& ABCCharacter::GetStyle() const
+{
+	static const FBCPlayStyle Ordinary;
+	UBCPlayStyleSubsystem* Styles = UBCPlayStyleSubsystem::Get(this);
+	return Styles && !Look.CastId.IsNone() ? Styles->GetStyle(Look.CastId) : Ordinary;
+}
+
+IBCCombatantInterface* ABCCharacter::GetCombatant() const
+{
+	if (!CombatComponent.IsValid())
+	{
+		CombatComponent = FindComponentByInterface(UBCCombatantInterface::StaticClass());
+	}
+	return Cast<IBCCombatantInterface>(CombatComponent.Get());
+}
+
+UBCAnimInstance* ABCCharacter::GetBCAnim() const
+{
+	return GetMesh() ? Cast<UBCAnimInstance>(GetMesh()->GetAnimInstance()) : nullptr;
+}
+
+float ABCCharacter::GetServerTime() const
+{
+	const UWorld* World = GetWorld();
+	const AGameStateBase* State = World ? World->GetGameState() : nullptr;
+	return State ? static_cast<float>(State->GetServerWorldTimeSeconds()) : (World ? static_cast<float>(World->GetTimeSeconds()) : 0.f);
+}
+
+void ABCCharacter::RaiseEvent(const FGameplayTag& Tag, AActor* EventInstigator, AActor* Target, FName Name, float Amount) const
+{
+	UBCEventSubsystem* Events = GetWorld() ? GetWorld()->GetSubsystem<UBCEventSubsystem>() : nullptr;
+	if (Events)
+	{
+		FBCEvent Event;
+		Event.Id = Tag;
+		Event.Instigator = EventInstigator;
+		Event.Target = Target;
+		Event.Position = GetActorLocation();
+		Event.Name = Name;
+		Event.Amount = Amount;
+		Events->Broadcast(Event);
+	}
+}
+
+// ---------------------------------------------------------------- every frame
+
+void ABCCharacter::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	ResolveSeat();
+	WatchCondition();
+
+	if (HasAuthority())
+	{
+		ServerTick(DeltaSeconds);
+	}
+	TickGroundHold();
+
+	const bool bWantRagdoll = !ActiveSeat.Vehicle && bPhysicsReady
+		&& (Condition == EBCCondition::Dead || Condition == EBCCondition::KnockedOut || GetServerTime() < Knock.Until || GetWorld()->GetTimeSeconds() < LimpUntil);
+	if (bWantRagdoll && !bRagdoll)
+	{
+		StartRagdoll(GetVelocity() * BCMovement->Mass * 0.01f);
+	}
+	else if (!bWantRagdoll && bRagdoll)
+	{
+		StopRagdoll();
+	}
+	if (bRagdoll)
+	{
+		TickRagdoll(DeltaSeconds);
+	}
+	TickHitPhysics(DeltaSeconds);
+
+	if (IsLocallyControlled() && BCMovement->IsBCMode(EBCMoveMode::Cover))
+	{
+		// Low cover needs a low body; stand to shoot over it.
+		const bool bLow = BCMovement->State.bLowCover && !BCMovement->bWantsAim;
+		if (bLow != BCMovement->bWantsToCrouch)
+		{
+			BCMovement->bWantsToCrouch = bLow;
+		}
+	}
+}
+
+void ABCCharacter::ServerTick(float DeltaSeconds)
+{
+	WritePoseRep();
+	TickDown();
+
+	IBCCombatantInterface* Combatant = GetCombatant();
+	if (!Combatant)
+	{
+		return;
+	}
+
+	if (!bCarrying)
+	{
+		const EBCHoldStance Stance = StanceForWeapon();
+		if (Stance != HoldStance)
+		{
+			HoldStance = Stance;
+			MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, HoldStance, this);
+		}
+	}
+
+	// A minute without trouble gets the breath back, not the blood: only up to 60.
+	const float Health = Combatant->GetHealth();
+	SinceHurt = Health < LastHealth - 0.01f ? 0.f : SinceHurt + DeltaSeconds;
+	if (bPlayerSide && Condition == EBCCondition::Able && SinceHurt > 7.f && Health < 60.f && BCMovement->State.Breath > 10.f)
+	{
+		Combatant->Heal(FMath::Min(4.f * GetStyleMod(TEXT("healing")) * DeltaSeconds, 60.f - Health));
+	}
+	LastHealth = Combatant->GetHealth();
+
+	if (BCMovement->IsBCMode(EBCMoveMode::Swim) && BCMovement->State.Breath <= 0.f)
+	{
+		DrownTimer += DeltaSeconds;
+		if (DrownTimer > 1.f)
+		{
+			DrownTimer = 0.f;
+			FBCDamageInfo Info;
+			Info.Amount = 9.f;
+			Info.Kind = EBCDamageKind::Gas;
+			Info.Weapon = TEXT("water");
+			Info.Location = GetActorLocation();
+			Combatant->ReceiveDamage(Info);
+		}
+	}
+}
+
+EBCHoldStance ABCCharacter::StanceForWeapon() const
+{
+	const IBCCombatantInterface* Combatant = GetCombatant();
+	if (!Combatant || Combatant->IsHolstered())
+	{
+		return EBCHoldStance::None;
+	}
+	const FName Weapon = Combatant->GetEquipped();
+	static const FName Fists(TEXT("fists")), Knife(TEXT("knife")), Bat(TEXT("bat")), Revolver(TEXT("revolver")), Colt(TEXT("colt45"));
+	static const FName Dynamite(TEXT("dynamite")), Molotov(TEXT("molotov")), Gas(TEXT("tear_gas"));
+	if (Weapon.IsNone() || Weapon == Fists)
+	{
+		return EBCHoldStance::None;
+	}
+	if (Weapon == Knife || Weapon == Bat)
+	{
+		return EBCHoldStance::Melee;
+	}
+	if (Weapon == Revolver || Weapon == Colt)
+	{
+		return EBCHoldStance::Pistol;
+	}
+	if (Weapon == Dynamite || Weapon == Molotov || Weapon == Gas)
+	{
+		return EBCHoldStance::Thrown;
+	}
+	return EBCHoldStance::LongGun;
+}
+
+void ABCCharacter::WritePoseRep()
+{
+	const FBCMoveState& State = BCMovement->State;
+	FBCPoseRep New = PoseRep;
+	New.Flags = (State.bSprinting ? 1 : 0) | (IsAimingNow() ? 2 : 0) | (State.bLowCover ? 4 : 0) | (State.CoverSide > 0 ? 8 : 0) | (State.Pop > 0.5f ? 16 : 0)
+		| (BCMovement->IsBCMode(EBCMoveMode::Swim) && BCMovement->bWantsSprint ? 32 : 0);
+	New.WallYaw = BCMovement->IsBCMode(EBCMoveMode::Cover) || BCMovement->IsBCMode(EBCMoveMode::Ladder) ? AngleToByte(State.Normal.Rotation().Yaw) : 0;
+	const bool bTraverse = BCMovement->IsBCMode(EBCMoveMode::Traverse);
+	New.Traverse = bTraverse ? State.Traverse : EBCTraverse::None;
+	New.TraverseTime = bTraverse ? static_cast<uint8>(FMath::Clamp(FMath::RoundToInt(State.Duration * 100.f), 1, 255)) : 0;
+	if (New != PoseRep)
+	{
+		PoseRep = New;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, PoseRep, this);
+	}
+}
+
+void ABCCharacter::SetSeatView(uint8 Yaw, uint8 Pitch)
+{
+	if (HasAuthority() && (PoseRep.ViewYaw != Yaw || PoseRep.ViewPitch != Pitch))
+	{
+		PoseRep.ViewYaw = Yaw;
+		PoseRep.ViewPitch = Pitch;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, PoseRep, this);
+	}
+}
+
+void ABCCharacter::OnRep_PoseRep()
+{
+	if (GetLocalRole() != ROLE_SimulatedProxy || !BCMovement)
+	{
+		return;
+	}
+	FBCMoveState& State = BCMovement->State;
+	State.bSprinting = (PoseRep.Flags & 1) != 0;
+	BCMovement->bWantsAim = (PoseRep.Flags & 2) != 0;
+	State.bLowCover = (PoseRep.Flags & 4) != 0;
+	State.CoverSide = (PoseRep.Flags & 8) != 0 ? 1 : -1;
+	State.Pop = (PoseRep.Flags & 16) != 0 ? 1.f : 0.f;
+	BCMovement->bWantsSprint = (PoseRep.Flags & 32) != 0 || State.bSprinting;
+	State.Normal = FRotator(0.f, ByteToAngle(PoseRep.WallYaw), 0.f).Vector();
+	if (PoseRep.Traverse != EBCTraverse::None && State.Traverse == EBCTraverse::None)
+	{
+		TraverseStart = GetWorld()->GetTimeSeconds();
+		State.Duration = FMath::Max(0.1f, PoseRep.TraverseTime * 0.01f);
+	}
+	State.Traverse = PoseRep.Traverse;
+}
+
+// ---------------------------------------------------------------- condition: down, dead and back
+
+void ABCCharacter::WatchCondition()
+{
+	IBCCombatantInterface* Combatant = GetCombatant();
+	if (!Combatant)
+	{
+		return;
+	}
+	if (!bCombatBound)
+	{
+		bCombatBound = true;
+		Combatant->OnCombatAction().AddUObject(this, &ABCCharacter::OnCombatAction);
+	}
+
+	const EBCCondition New = Combatant->GetCondition();
+	if (bConditionKnown && New == Condition)
+	{
+		return;
+	}
+	// Somebody who joins late sees people as they are, without the fall that led to it.
+	const bool bFresh = bConditionKnown;
+	const EBCCondition Old = Condition;
+	bConditionKnown = true;
+	Condition = New;
+
+	if (New != EBCCondition::Able && IsLocallyControlled())
+	{
+		BCMovement->bWantsCover = false;
+		BCMovement->bWantsAim = false;
+		BCMovement->bWantsSprint = false;
+	}
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, New == EBCCondition::Dead || New == EBCCondition::KnockedOut ? ECR_Ignore : ECR_Block);
+	if (New == EBCCondition::Down && bFresh)
+	{
+		LimpUntil = GetWorld()->GetTimeSeconds() + 1.3f;
+	}
+
+	if (!HasAuthority())
+	{
+		return;
+	}
+	const float Now = GetServerTime();
+	if (New == EBCCondition::Down)
+	{
+		Down = FBCDownRep();
+		Down.Start = Now;
+		Down.End = Now + UBCCharacterSettings::Get().BleedOutSeconds;
+		SetEmotion(EBCEmotion::Pain);
+	}
+	else if (Old == EBCCondition::Down || New == EBCCondition::Dead)
+	{
+		Down = FBCDownRep();
+		SetEmotion(EBCEmotion::Neutral);
+	}
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Down, this);
+
+	if (New == EBCCondition::Surrendered)
+	{
+		PlayClip(TEXT("hands_up"), true, true, 1.f);
+	}
+	else if (Old == EBCCondition::Surrendered)
+	{
+		StopClip(TEXT("hands_up"));
+	}
+	DeadTime = 0.f;
+	bRespawnAsked = false;
+}
+
+void ABCCharacter::TickDown()
+{
+	const float Now = GetServerTime();
+	if (Condition == EBCCondition::Dead && bPlayerSide && !bRespawnAsked)
+	{
+		DeadTime += GetWorld()->GetDeltaSeconds();
+		if (DeadTime > 4.f)
+		{
+			bRespawnAsked = true;
+			if (UBCPartySubsystem* Party = GetWorld()->GetSubsystem<UBCPartySubsystem>())
+			{
+				Party->RespawnPerson(this, false);
+			}
+		}
+		return;
+	}
+	if (Condition != EBCCondition::Down)
+	{
+		return;
+	}
+
+	if (Down.Reviver)
+	{
+		const ABCCharacter* Helper = Cast<ABCCharacter>(Down.Reviver);
+		const bool bStillThere = FVector::DistSquared(Down.Reviver->GetActorLocation(), GetActorLocation()) < FMath::Square(230.f) && (!Helper || Helper->GetCondition() == EBCCondition::Able);
+		if (!bStillThere)
+		{
+			SetRevivedBy(Down.Reviver, false);
+		}
+		else if (Now >= Down.ReviveEnd)
+		{
+			APawn* By = Down.Reviver;
+			SetRevivedBy(By, false);
+			if (IBCCombatantInterface* Combatant = GetCombatant())
+			{
+				Combatant->Revive(FMath::Min(80.f, 45.f * (Helper ? Helper->GetStyleMod(TEXT("healing")) : 1.f)));
+			}
+			RaiseEvent(BCCharacterTags::Revived, By, this, Look.CastId, 0.f);
+		}
+	}
+	else if (bPlayerSide && Now >= Down.End)
+	{
+		GiveUp();
+	}
+}
+
+void ABCCharacter::GiveUp()
+{
+	if (!HasAuthority() || Condition != EBCCondition::Down)
+	{
+		return;
+	}
+	RaiseEvent(BCCharacterTags::BledOut, nullptr, this, Look.CastId, 0.f);
+	if (IBCCombatantInterface* Combatant = GetCombatant())
+	{
+		Combatant->Kill(nullptr);
+	}
+}
+
+void ABCCharacter::SetRevivedBy(APawn* By, bool bReviving)
+{
+	if (!HasAuthority() || !By)
+	{
+		return;
+	}
+	const float Now = GetServerTime();
+	if (bReviving)
+	{
+		if (Condition != EBCCondition::Down || Down.Reviver || By == this || FVector::DistSquared(By->GetActorLocation(), GetActorLocation()) > FMath::Square(200.f))
+		{
+			return;
+		}
+		ABCCharacter* Helper = Cast<ABCCharacter>(By);
+		if (Helper && !Helper->CanAct())
+		{
+			return;
+		}
+		Down.Reviver = By;
+		Down.ReviveStart = Now;
+		Down.ReviveEnd = Now + UBCCharacterSettings::Get().ReviveSeconds / FMath::Max(0.25f, Helper ? Helper->GetStyleMod(TEXT("reviveSpeed")) : 1.f);
+		if (Helper)
+		{
+			Helper->PlayClip(TEXT("revive"), false, true, 1.f);
+		}
+	}
+	else
+	{
+		if (Down.Reviver != By)
+		{
+			return;
+		}
+		// The blood that would have been lost meanwhile stays in.
+		Down.End += Now - Down.ReviveStart;
+		Down.Reviver = nullptr;
+		Down.ReviveStart = Down.ReviveEnd = 0.f;
+		if (ABCCharacter* Helper = Cast<ABCCharacter>(By))
+		{
+			Helper->StopClip(TEXT("revive"));
+		}
+	}
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Down, this);
+}
+
+void ABCCharacter::RestoreForRespawn()
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	if (Seat.Vehicle)
+	{
+		LeaveSeat(GetActorLocation(), GetActorRotation());
+	}
+	if (IBCCombatantInterface* Combatant = GetCombatant())
+	{
+		if (Combatant->GetCondition() != EBCCondition::Able)
+		{
+			Combatant->Revive(Combatant->GetMaxHealth());
+		}
+		Combatant->Heal(Combatant->GetMaxHealth());
+	}
+	Knock.Until = 0.f;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Knock, this);
+	BCMovement->ResetState();
+	SpeedScales.Reset();
+	Locks.Reset();
+	RefreshSpeedScale();
+	bLocked = false;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, bLocked, this);
+	if (!ClipRep.Clip.IsNone())
+	{
+		StopClip(ClipRep.Clip);
+	}
+	SetEmotion(EBCEmotion::Neutral);
+	SetGazeTarget(nullptr);
+}
+
+float ABCCharacter::GetBleedOutFraction() const
+{
+	if (Condition != EBCCondition::Down || Down.End <= Down.Start)
+	{
+		return 1.f;
+	}
+	const float Now = Down.Reviver ? Down.ReviveStart : GetServerTime();
+	return FMath::Clamp((Down.End - Now) / FMath::Max(1.f, UBCCharacterSettings::Get().BleedOutSeconds), 0.f, 1.f);
+}
+
+float ABCCharacter::GetReviveFraction() const
+{
+	return Down.Reviver && Down.ReviveEnd > Down.ReviveStart ? FMath::Clamp((GetServerTime() - Down.ReviveStart) / (Down.ReviveEnd - Down.ReviveStart), 0.f, 1.f) : 0.f;
+}
+
+// ---------------------------------------------------------------- limits on moving
+
+bool ABCCharacter::CanAct() const
+{
+	return Condition == EBCCondition::Able && !ActiveSeat.Vehicle && !bRagdoll && !bLocked && !bHoldForGround;
+}
+
+float ABCCharacter::GetSpeedScale() const
+{
+	if (bLocked || Condition == EBCCondition::Surrendered || Condition == EBCCondition::KnockedOut || Condition == EBCCondition::Dead)
+	{
+		return 0.f;
+	}
+	const IBCCombatantInterface* Combatant = GetCombatant();
+	return SpeedScaleRep * (Combatant ? FMath::Clamp(Combatant->GetMoveScale(), 0.f, 1.5f) : 1.f);
+}
+
+void ABCCharacter::RefreshSpeedScale()
+{
+	float Product = 1.f;
+	for (const TPair<FName, float>& Pair : SpeedScales)
+	{
+		Product *= Pair.Value;
+	}
+	if (!FMath::IsNearlyEqual(Product, SpeedScaleRep))
+	{
+		SpeedScaleRep = Product;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, SpeedScaleRep, this);
+	}
+}
+
+void ABCCharacter::SetSpeedScale(FName Source, float Scale)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	if (FMath::IsNearlyEqual(Scale, 1.f))
+	{
+		SpeedScales.Remove(Source);
+	}
+	else
+	{
+		SpeedScales.Add(Source, FMath::Clamp(Scale, 0.f, 2.f));
+	}
+	RefreshSpeedScale();
+}
+
+void ABCCharacter::SetMovementLocked(FName Source, bool bNewLocked)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	if (bNewLocked)
+	{
+		Locks.Add(Source);
+	}
+	else
+	{
+		Locks.Remove(Source);
+	}
+	const bool bNow = Locks.Num() > 0;
+	if (bNow != bLocked)
+	{
+		bLocked = bNow;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, bLocked, this);
+	}
+}
+
+bool ABCCharacter::CanJumpInternal_Implementation() const
+{
+	return Super::CanJumpInternal_Implementation() && CanAct();
+}
+
+void ABCCharacter::TraverseOrJump()
+{
+	if (!IsLocallyControlled() || !CanAct())
+	{
+		return;
+	}
+	if (BCMovement->IsBCMode(EBCMoveMode::Ladder) || BCMovement->CanTraverse())
+	{
+		BCMovement->bWantsTraverse = true;
+	}
+	else if (BCMovement->IsBCMode(EBCMoveMode::Cover))
+	{
+		BCMovement->bWantsCover = false;
+	}
+	else if (bIsCrouched)
+	{
+		UnCrouch();
+	}
+	else
+	{
+		Jump();
+	}
+}
+
+void ABCCharacter::SetWantsCover(bool bWants)
+{
+	if (IsLocallyControlled())
+	{
+		const bool bNew = bWants && CanAct();
+		if (!bNew && BCMovement->bWantsCover)
+		{
+			BCMovement->bWantsToCrouch = false;
+		}
+		BCMovement->bWantsCover = bNew;
+	}
+}
+
+void ABCCharacter::OnTraverseStarted(EBCTraverse Kind)
+{
+	if (bClientUpdating)
+	{
+		return;
+	}
+	TraverseStart = GetWorld()->GetTimeSeconds();
+	if (HasAuthority())
+	{
+		RaiseEvent(BCCharacterTags::Traverse, nullptr, this, FName(TraverseName(Kind)), 0.f);
+	}
+}
+
+float ABCCharacter::GetTraverseAlpha() const
+{
+	const FBCMoveState& State = BCMovement->State;
+	if (State.Traverse == EBCTraverse::None)
+	{
+		return 0.f;
+	}
+	const float Elapsed = GetLocalRole() == ROLE_SimulatedProxy ? static_cast<float>(GetWorld()->GetTimeSeconds()) - TraverseStart : State.Elapsed;
+	return FMath::Clamp(Elapsed / FMath::Max(0.1f, State.Duration), 0.f, 1.f);
+}
+
+EBCTraverse ABCCharacter::GetTraverseKind() const
+{
+	return BCMovement->State.Traverse;
+}
+
+// ---------------------------------------------------------------- falling and landing
+
+void ABCCharacter::Landed(const FHitResult& Hit)
+{
+	const float Fall = static_cast<float>(-GetVelocity().Z);
+	Super::Landed(Hit);
+	if (Fall > 200.f && !bClientUpdating)
+	{
+		RaiseEvent(BCCharacterTags::Land, this, nullptr, NAME_None, Fall * 0.01f);
+		if (UBCAnimInstance* Anim = GetBCAnim())
+		{
+			Anim->NotifyLanded(Fall);
+		}
+	}
+	// Four metres hurt, eight and a half break a man.
+	if (HasAuthority() && Fall > 940.f)
+	{
+		if (IBCCombatantInterface* Combatant = GetCombatant())
+		{
+			FBCDamageInfo Info;
+			Info.Amount = FMath::Square((Fall - 940.f) / 550.f) * 100.f + 8.f;
+			Info.Kind = EBCDamageKind::Fall;
+			Info.Part = EBCBodyPart::Leg;
+			Info.Weapon = TEXT("fall");
+			Info.Location = Hit.ImpactPoint;
+			Info.Normal = Hit.ImpactNormal;
+			Info.Direction = -FVector::UpVector;
+			Combatant->ReceiveDamage(Info);
+		}
+		if (Fall > 1250.f)
+		{
+			KnockDown(GetVelocity() * BCMovement->Mass * 0.01f, 2.5f);
+		}
+	}
+}
+
+void ABCCharacter::OnMovementModeChanged(EMovementMode PreviousMode, uint8 PreviousCustomMode)
+{
+	Super::OnMovementModeChanged(PreviousMode, PreviousCustomMode);
+	if (bClientUpdating || !BCMovement || !HasActorBegunPlay())
+	{
+		return;
+	}
+	if (BCMovement->IsBCMode(EBCMoveMode::Swim))
+	{
+		RaiseEvent(BCCharacterTags::Splash, this, nullptr, NAME_None, FMath::Clamp(static_cast<float>(GetVelocity().Size()) / 900.f, 0.2f, 1.f));
+	}
+	if (PreviousMode == MOVE_Custom && PreviousCustomMode == static_cast<uint8>(EBCMoveMode::Cover) && IsLocallyControlled())
+	{
+		BCMovement->bWantsToCrouch = false;
+	}
+}
+
+// ---------------------------------------------------------------- ragdoll and hits
+
+void ABCCharacter::OnBodyReady()
+{
+	bPhysicsReady = GetMesh()->GetPhysicsAsset() != nullptr;
+	if (ClipRep.Serial != 0 && !ClipRep.Clip.IsNone())
+	{
+		PlayClipLocal(false);
+	}
+}
+
+void ABCCharacter::KnockDown(const FVector& ImpulseNs, float Seconds)
+{
+	if (!HasAuthority() || ActiveSeat.Vehicle)
+	{
+		return;
+	}
+	Knock.Until = GetServerTime() + FMath::Clamp(Seconds, 0.5f, 10.f);
+	Knock.Impulse = ImpulseNs;
+	++Knock.Serial;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Knock, this);
+	OnRep_Knock();
+}
+
+void ABCCharacter::OnRep_Knock()
+{
+	if (GetServerTime() > Knock.Until || !bPhysicsReady || ActiveSeat.Vehicle)
+	{
+		return;
+	}
+	if (!bRagdoll)
+	{
+		StartRagdoll(Knock.Impulse);
+	}
+	else
+	{
+		GetMesh()->AddImpulse(Knock.Impulse * 100.f, ChestBone);
+	}
+}
+
+void ABCCharacter::StartRagdoll(const FVector& Impulse)
+{
+	USkeletalMeshComponent* Body = GetMesh();
+	if (bRagdoll || !bPhysicsReady || !Body)
+	{
+		return;
+	}
+	bRagdoll = true;
+	HitPhysicsTime = 0.f;
+	BCMovement->StopMovementImmediately();
+	BCMovement->DisableMovement();
+	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	Body->SetCollisionProfileName(TEXT("Ragdoll"));
+	Body->SetAllBodiesSimulatePhysics(true);
+	Body->SetSimulatePhysics(true);
+	Body->SetPhysicsBlendWeight(1.f);
+	Body->WakeAllRigidBodies();
+	Body->AddImpulse(Impulse.GetClampedToMaxSize(900.f) * 100.f, ChestBone);
+}
+
+void ABCCharacter::TickRagdoll(float DeltaSeconds)
+{
+	USkeletalMeshComponent* Body = GetMesh();
+	const FVector Hips = Body->GetBoneLocation(HipsBone);
+	const float Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	if (HasAuthority())
+	{
+		// The capsule follows the body, so that everyone agrees where the person is.
+		FHitResult Ground;
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(BCRagdoll), false, this);
+		const bool bGround = GetWorld()->LineTraceSingleByChannel(Ground, Hips + FVector(0.f, 0.f, 30.f), Hips - FVector(0.f, 0.f, 150.f), ECC_WorldStatic, Params);
+		const FVector Goal = bGround ? FVector(Hips.X, Hips.Y, Ground.ImpactPoint.Z + Half + 2.f) : Hips;
+		SetActorLocation(FMath::VInterpTo(GetActorLocation(), Goal, DeltaSeconds, 10.f), false, nullptr, ETeleportType::TeleportPhysics);
+	}
+	else
+	{
+		// Bodies fall differently on each machine; lead this one back to where the server has it.
+		const FVector Error = GetActorLocation() - FVector(0.f, 0.f, Half - 15.f) - Hips;
+		const float Distance = static_cast<float>(FVector2D(Error).Size());
+		if (Distance > 400.f)
+		{
+			Body->SetAllPhysicsPosition(Hips + Error);
+		}
+		else if (Distance > 35.f)
+		{
+			Body->AddForce(FVector(Error.X, Error.Y, 0.f) * 14.f, HipsBone, true);
+		}
+	}
+}
+
+void ABCCharacter::StopRagdoll()
+{
+	if (!bRagdoll)
+	{
+		return;
+	}
+	bRagdoll = false;
+	USkeletalMeshComponent* Body = GetMesh();
+	const ABCCharacter* Default = GetDefault<ABCCharacter>(GetClass());
+
+	const FVector Hips = Body->GetBoneLocation(HipsBone);
+	const FVector Neck = Body->GetBoneLocation(NeckBone);
+	if (UBCAnimInstance* Anim = GetBCAnim())
+	{
+		// Remember the pose on the floor and blend out of it.
+		Body->SnapshotPose(Anim->EditRagdollPose());
+		Anim->NotifyGotUp();
+	}
+	if (HasAuthority())
+	{
+		const FVector Along = (Neck - Hips).GetSafeNormal2D();
+		if (!Along.IsNearlyZero())
+		{
+			SetActorRotation(FRotator(0.f, Along.Rotation().Yaw, 0.f));
+		}
+	}
+
+	Body->SetSimulatePhysics(false);
+	Body->SetAllBodiesSimulatePhysics(false);
+	Body->SetPhysicsBlendWeight(0.f);
+	Body->SetCollisionProfileName(TEXT("CharacterMesh"));
+	Body->AttachToComponent(GetCapsuleComponent(), FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+	FVector Home = Default->GetMesh()->GetRelativeLocation();
+	if (bIsCrouched)
+	{
+		Home.Z += Default->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight() - GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
+	}
+	Body->SetRelativeLocationAndRotation(Home, Default->GetMesh()->GetRelativeRotation());
+
+	if (!ActiveSeat.Vehicle)
+	{
+		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+		if (!bHoldForGround && GetLocalRole() != ROLE_SimulatedProxy)
+		{
+			BCMovement->SetMovementMode(MOVE_Falling);
+		}
+	}
+}
+
+void ABCCharacter::ReactToHit(const FVector& From, float Amount)
+{
+	if (bRagdoll || !bPhysicsReady)
+	{
+		return;
+	}
+	if (UBCAnimInstance* Anim = GetBCAnim())
+	{
+		Anim->NotifyHit(GetActorTransform().InverseTransformVectorNoScale(From), Amount);
+	}
+	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+	if (GetNetMode() == NM_DedicatedServer || !Viewer || !Viewer->PlayerCameraManager || FVector::DistSquared(Viewer->PlayerCameraManager->GetCameraLocation(), GetActorLocation()) > FMath::Square(3000.f))
+	{
+		return;
+	}
+	// Muscles pull the upper body back to the animation while the blow goes through it.
+	USkeletalMeshComponent* Body = GetMesh();
+	if (HitPhysicsTime <= 0.f)
+	{
+		FPhysicalAnimationData Muscles;
+		Muscles.bIsLocalSimulation = true;
+		Muscles.OrientationStrength = 1000.f;
+		Muscles.AngularVelocityStrength = 100.f;
+		Muscles.PositionStrength = 1000.f;
+		Muscles.VelocityStrength = 100.f;
+		Body->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+		Body->SetAllBodiesBelowSimulatePhysics(SpineBone, true, false);
+		PhysicalAnimation->ApplyPhysicalAnimationSettingsBelow(SpineBone, Muscles, false);
+	}
+	HitPhysicsTime = 0.5f;
+	Body->AddImpulse(From.GetSafeNormal() * (400.f + 1400.f * FMath::Clamp(Amount, 0.f, 1.f)), ChestBone);
+}
+
+void ABCCharacter::TickHitPhysics(float DeltaSeconds)
+{
+	if (HitPhysicsTime <= 0.f || bRagdoll)
+	{
+		return;
+	}
+	HitPhysicsTime -= DeltaSeconds;
+	USkeletalMeshComponent* Body = GetMesh();
+	if (HitPhysicsTime > 0.f)
+	{
+		Body->SetAllBodiesBelowPhysicsBlendWeight(SpineBone, FMath::Clamp(HitPhysicsTime / 0.5f, 0.f, 1.f) * 0.6f, false, false);
+	}
+	else
+	{
+		Body->SetAllBodiesBelowPhysicsBlendWeight(SpineBone, 0.f, false, false);
+		Body->SetAllBodiesBelowSimulatePhysics(SpineBone, false, false);
+		Body->SetCollisionProfileName(TEXT("CharacterMesh"));
+	}
+}
+
+// ---------------------------------------------------------------- clips
+
+void ABCCharacter::OnCombatAction(EBCCombatAction Action, FName Weapon, float Seconds, int32 Variant)
+{
+	const bool bMoving = GetVelocity().SizeSquared2D() > FMath::Square(120.f) || ActiveSeat.Vehicle || bIsCrouched;
+	const FString WeaponName = Weapon.ToString();
+	const auto Try = [this, Seconds](const FString& Name, const TCHAR* Fallback, bool bUpper)
+	{
+		if (!PlayLocal(FName(*Name), bUpper, false, 1.f, 0.f, Seconds))
+		{
+			PlayLocal(FName(Fallback), bUpper, false, 1.f, 0.f, Seconds);
+		}
+	};
+
+	switch (Action)
+	{
+	case EBCCombatAction::Fire: AddRecoilPose(HoldStance == EBCHoldStance::LongGun ? 0.9f : 0.6f); break;
+	case EBCCombatAction::Reload: Try(TEXT("reload_") + WeaponName, TEXT("reload"), true); break;
+	case EBCCombatAction::ReloadRound: Try(TEXT("reload_round_") + WeaponName, TEXT("reload_round"), true); break;
+	case EBCCombatAction::Equip: Try(TEXT("equip_") + WeaponName, TEXT("equip"), true); break;
+	case EBCCombatAction::MeleeSwing: Try(FString::Printf(TEXT("melee_%d"), Variant), TEXT("melee"), bMoving); break;
+	case EBCCombatAction::MeleeHeavy: Try(TEXT("melee_heavy"), TEXT("melee"), bMoving); break;
+	case EBCCombatAction::Takedown: Try(TEXT("takedown"), TEXT("melee"), false); break;
+	case EBCCombatAction::Block: Try(TEXT("block"), TEXT("block"), true); break;
+	case EBCCombatAction::Parry: Try(TEXT("parry"), TEXT("block"), true); break;
+	case EBCCombatAction::Throw: Try(TEXT("throw_") + WeaponName, TEXT("throw"), true); break;
+	case EBCCombatAction::GrappleStart: Try(TEXT("grapple"), TEXT("grapple"), true); break;
+	case EBCCombatAction::GrappleChoke: Try(TEXT("choke"), TEXT("grapple"), true); break;
+	case EBCCombatAction::GrappleShove: Try(TEXT("shove"), TEXT("melee"), true); break;
+	case EBCCombatAction::Held: Try(TEXT("held"), TEXT("hands_up"), true); break;
+	case EBCCombatAction::HitReact: ReactToHit(-GetActorForwardVector(), 0.5f); break;
+	case EBCCombatAction::Stagger: ReactToHit(-GetActorForwardVector(), 1.f); Try(TEXT("stagger"), TEXT("hit"), false); break;
+	default: break;
+	}
+}
+
+bool ABCCharacter::PlayLocal(FName Clip, bool bUpperBody, bool bLoop, float Rate, float StartAt, float Seconds)
+{
+	const UBCAnimSet* Set = Appearance->GetAnimSet();
+	const FBCClip* Found = Set ? Set->Find(Clip) : nullptr;
+	UAnimInstance* Anim = GetMesh()->GetAnimInstance();
+	if (!Found || !Anim)
+	{
+		return false;
+	}
+	UAnimSequenceBase* Asset = Found->Animation;
+	const float Length = Asset->GetPlayLength();
+	const float PlayRate = Seconds > 0.05f && Length > 0.05f ? FMath::Clamp(Length / Seconds, 0.4f, 3.f) : FMath::Max(0.05f, Rate);
+	float Start = FMath::Max(0.f, StartAt * PlayRate);
+	if (bLoop && Length > 0.05f)
+	{
+		Start = FMath::Fmod(Start, Length);
+	}
+	else if (Start >= Length - 0.05f)
+	{
+		return true;
+	}
+	if (UAnimMontage* Montage = Cast<UAnimMontage>(Asset))
+	{
+		Anim->Montage_Play(Montage, PlayRate, EMontagePlayReturnType::MontageLength, Start);
+	}
+	else
+	{
+		Anim->PlaySlotAnimationAsDynamicMontage(Asset, bUpperBody ? UpperBodySlot : FullBodySlot, 0.18f, 0.25f, PlayRate, bLoop ? 10000 : 1, -1.f, Start);
+	}
+	return true;
+}
+
+void ABCCharacter::PlayClip(FName Clip, bool bUpperBody, bool bLoop, float Rate)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	ClipRep.Clip = Clip;
+	++ClipRep.Serial;
+	ClipRep.Serial = ClipRep.Serial == 0 ? 1 : ClipRep.Serial;
+	ClipRep.bUpperBody = bUpperBody;
+	ClipRep.bLoop = bLoop;
+	ClipRep.bWarp = false;
+	ClipRep.Rate = FMath::Clamp(Rate, 0.1f, 5.f);
+	ClipRep.StartTime = GetServerTime();
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, ClipRep, this);
+	PlayClipLocal(true);
+}
+
+void ABCCharacter::PlayWarpedClip(FName Clip, const FTransform& Target, float Rate)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	ClipRep.Clip = Clip;
+	++ClipRep.Serial;
+	ClipRep.Serial = ClipRep.Serial == 0 ? 1 : ClipRep.Serial;
+	ClipRep.bUpperBody = false;
+	ClipRep.bLoop = false;
+	ClipRep.bWarp = true;
+	ClipRep.WarpLocation = Target.GetLocation();
+	ClipRep.WarpRotation = Target.Rotator();
+	ClipRep.Rate = FMath::Clamp(Rate, 0.1f, 5.f);
+	ClipRep.StartTime = GetServerTime();
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, ClipRep, this);
+	PlayClipLocal(true);
+}
+
+void ABCCharacter::StopClip(FName Clip)
+{
+	if (HasAuthority() && ClipRep.Clip == Clip)
+	{
+		ClipRep.Clip = NAME_None;
+		++ClipRep.Serial;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, ClipRep, this);
+		PlayClipLocal(true);
+	}
+}
+
+void ABCCharacter::OnRep_ClipRep()
+{
+	PlayClipLocal(false);
+}
+
+void ABCCharacter::PlayClipLocal(bool bFresh)
+{
+	UAnimInstance* Anim = GetMesh()->GetAnimInstance();
+	if (!Anim)
+	{
+		return;
+	}
+	if (!PlayingClip.IsNone() && PlayingClip != ClipRep.Clip)
+	{
+		Anim->Montage_Stop(0.25f);
+	}
+	PlayingClip = ClipRep.Clip;
+	if (ClipRep.Clip.IsNone())
+	{
+		return;
+	}
+	if (ClipRep.bWarp)
+	{
+		MotionWarping->AddOrUpdateWarpTargetFromLocationAndRotation(WarpTarget, ClipRep.WarpLocation, ClipRep.WarpRotation);
+	}
+	// The latency itself is not worth skipping frames for; a late joiner starts where the clip is now.
+	const float Age = bFresh ? 0.f : GetServerTime() - ClipRep.StartTime;
+	PlayLocal(ClipRep.Clip, ClipRep.bUpperBody, ClipRep.bLoop, ClipRep.Rate, Age > 0.5f ? Age : 0.f);
+}
+
+// ---------------------------------------------------------------- seats
+
+void ABCCharacter::SetPersonCollision(bool bOn)
+{
+	GetCapsuleComponent()->SetCollisionEnabled(bOn ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+}
+
+void ABCCharacter::EnterSeat(const FBCSeat& NewSeat)
+{
+	if (!HasAuthority() || !NewSeat.Vehicle || NewSeat == Seat)
+	{
+		return;
+	}
+	if (bIsCrouched)
+	{
+		UnCrouch();
+	}
+	Seat = NewSeat;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Seat, this);
+	ApplySeat();
+}
+
+void ABCCharacter::LeaveSeat(const FVector& Location, const FRotator& Rotation)
+{
+	if (!HasAuthority() || !Seat.Vehicle)
+	{
+		return;
+	}
+	const FVector CarVelocity = Seat.Vehicle->GetVelocity();
+	Seat = FBCSeat();
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Seat, this);
+	ApplySeat();
+
+	const FRotator Upright(0.f, Rotation.Yaw, 0.f);
+	FVector Spot = Location + FVector(0.f, 0.f, 4.f);
+	const UWorld* World = GetWorld();
+	const FCollisionShape Shape = FCollisionShape::MakeCapsule(GetCapsuleComponent()->GetScaledCapsuleRadius(), GetCapsuleComponent()->GetScaledCapsuleHalfHeight() - 4.f);
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCLeaveSeat), false, this);
+	for (int32 Try = 0; Try < 25; ++Try)
+	{
+		// Asked spot first, then rings around it, then higher.
+		const FVector Offset = Try == 0 ? FVector::ZeroVector : FRotator(0.f, Upright.Yaw + 45.f * Try, 0.f).Vector() * (70.f + 60.f * ((Try - 1) / 8)) + FVector(0.f, 0.f, 25.f * ((Try - 1) / 8));
+		if (!World->OverlapBlockingTestByChannel(Spot + Offset, FQuat::Identity, ECC_Pawn, Shape, Params))
+		{
+			Spot += Offset;
+			break;
+		}
+	}
+	SetActorLocationAndRotation(Spot, Upright, false, nullptr, ETeleportType::TeleportPhysics);
+	// Jumping from a moving car
+	BCMovement->Velocity = CarVelocity;
+	if (CarVelocity.SizeSquared() > FMath::Square(700.f))
+	{
+		KnockDown(CarVelocity * BCMovement->Mass * 0.01f, 1.5f + static_cast<float>(CarVelocity.Size()) * 0.0006f);
+	}
+}
+
+void ABCCharacter::OnRep_Seat()
+{
+	ApplySeat();
+}
+
+void ABCCharacter::ApplySeat()
+{
+	if (Seat.Vehicle)
+	{
+		if (bRagdoll)
+		{
+			StopRagdoll();
+		}
+		BCMovement->bWantsCover = false;
+		BCMovement->bWantsAim = false;
+		BCMovement->StopMovementImmediately();
+		BCMovement->DisableMovement();
+		BCMovement->SetComponentTickEnabled(false);
+		BCMovement->bIgnoreClientMovementErrorChecksAndCorrection = true;
+		SetPersonCollision(false);
+		USceneComponent* Parent = Seat.Attach ? Seat.Attach.Get() : Seat.Vehicle->GetRootComponent();
+		if (Parent)
+		{
+			AttachToComponent(Parent, FAttachmentTransformRules::SnapToTargetNotIncludingScale, Seat.Socket);
+			SetActorRelativeLocation(Seat.Offset);
+		}
+		bSeatApplied = true;
+	}
+	else if (bSeatApplied)
+	{
+		bSeatApplied = false;
+		DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+		SetActorRotation(FRotator(0.f, GetActorRotation().Yaw, 0.f));
+		SetPersonCollision(true);
+		BCMovement->SetComponentTickEnabled(true);
+		BCMovement->bIgnoreClientMovementErrorChecksAndCorrection = false;
+		if (!bHoldForGround)
+		{
+			BCMovement->SetMovementMode(MOVE_Falling);
+		}
+	}
+	ActiveSeat = Seat;
+}
+
+void ABCCharacter::ResolveSeat()
+{
+	if (Seat.Vehicle)
+	{
+		ActiveSeat = Seat;
+		return;
+	}
+	AActor* Parent = GetAttachParentActor();
+	const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(Parent);
+	const int32 Index = Vehicle ? Vehicle->FindSeatOf(this) : INDEX_NONE;
+	if (Index == INDEX_NONE)
+	{
+		ActiveSeat = FBCSeat();
+		return;
+	}
+	ActiveSeat.Vehicle = Parent;
+	ActiveSeat.Index = static_cast<uint8>(Index);
+	const EBCSeatRole Role = Vehicle->GetSeatRole(Index);
+	ActiveSeat.Pose = Role == EBCSeatRole::Driver ? EBCSeatPose::Drive : IsAimingNow() ? EBCSeatPose::LeanOut : EBCSeatPose::Passenger;
+}
+
+// ---------------------------------------------------------------- look
+
+void ABCCharacter::OnRep_Look()
+{
+	if (HasActorBegunPlay() || IsActorBeginningPlay())
+	{
+		Appearance->ApplyLook(Look);
+	}
+}
+
+void ABCCharacter::SetCast(FName CastId)
+{
+	if (!HasAuthority() || Look.CastId == CastId)
+	{
+		return;
+	}
+	const bool bMaskOn = Look.bMaskOn;
+	Look = FBCLook();
+	Look.CastId = CastId;
+	Look.bMaskOn = bMaskOn;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Look, this);
+	OnRep_Look();
+	RaiseEvent(BCCharacterTags::CastChanged, nullptr, this, CastId, 0.f);
+}
+
+void ABCCharacter::SetPlayerSide(bool bSide)
+{
+	if (HasAuthority() && bPlayerSide != bSide)
+	{
+		bPlayerSide = bSide;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, bPlayerSide, this);
+	}
+}
+
+void ABCCharacter::SetFreeVault(bool bFree)
+{
+	if (HasAuthority() && bFreeVault != bFree)
+	{
+		bFreeVault = bFree;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, bFreeVault, this);
+	}
+}
+
+void ABCCharacter::SetOutfit(FName Outfit)
+{
+	if (HasAuthority() && Look.Outfit != Outfit)
+	{
+		Look.Outfit = Outfit;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Look, this);
+		OnRep_Look();
+	}
+}
+
+void ABCCharacter::SetHat(FName Hat)
+{
+	if (HasAuthority() && Look.Hat != Hat)
+	{
+		Look.Hat = Hat;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Look, this);
+		OnRep_Look();
+	}
+}
+
+void ABCCharacter::SetMask(FName Mask, bool bOn)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	const bool bToggled = Look.bMaskOn != bOn;
+	if (!Mask.IsNone())
+	{
+		Look.Mask = Mask;
+	}
+	Look.bMaskOn = bOn;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Look, this);
+	OnRep_Look();
+	if (bToggled)
+	{
+		PlayClip(TEXT("mask"), true, false, 1.f);
+		RaiseEvent(BCCharacterTags::Mask, nullptr, this, Look.Mask, bOn ? 1.f : 0.f);
+	}
+}
+
+void ABCCharacter::RequestMask(bool bOn)
+{
+	if (HasAuthority())
+	{
+		SetMask(NAME_None, bOn);
+	}
+	else
+	{
+		ServerSetMask(bOn);
+	}
+}
+
+void ABCCharacter::ServerSetMask_Implementation(bool bOn)
+{
+	if (Condition == EBCCondition::Able && Look.bMaskOn != bOn)
+	{
+		SetMask(NAME_None, bOn);
+	}
+}
+
+void ABCCharacter::SetHoldStance(EBCHoldStance Stance)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	// Weapons set the stance by themselves; only carrying has to be told, and None gives it back.
+	bCarrying = Stance != EBCHoldStance::None;
+	const EBCHoldStance New = bCarrying ? Stance : StanceForWeapon();
+	if (New != HoldStance)
+	{
+		HoldStance = New;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, HoldStance, this);
+	}
+}
+
+void ABCCharacter::SetEmotion(EBCEmotion NewEmotion)
+{
+	if (HasAuthority() && Emotion != NewEmotion)
+	{
+		Emotion = NewEmotion;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Emotion, this);
+	}
+}
+
+void ABCCharacter::SetGazeTarget(AActor* Target)
+{
+	if (HasAuthority() && GazeTarget != Target)
+	{
+		GazeTarget = Target;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, GazeTarget, this);
+	}
+}
+
+void ABCCharacter::SetLeftHandGrip(USceneComponent* Grip, FName Socket)
+{
+	LeftGrip = Grip;
+	LeftGripSocket = Socket;
+}
+
+void ABCCharacter::Speak(float Seconds)
+{
+	Face->Speak(Seconds);
+}
+
+// ---------------------------------------------------------------- moving across the map
+
+void ABCCharacter::TeleportCharacter(const FVector& Location, const FRotator& Rotation)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	if (Seat.Vehicle)
+	{
+		LeaveSeat(GetActorLocation(), GetActorRotation());
+	}
+	Knock.Until = 0.f;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Knock, this);
+	if (bRagdoll)
+	{
+		StopRagdoll();
+	}
+	BCMovement->StopMovementImmediately();
+	BCMovement->State.Traverse = EBCTraverse::None;
+	SetActorLocationAndRotation(Location, FRotator(0.f, Rotation.Yaw, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
+	if (Controller)
+	{
+		Controller->SetControlRotation(FRotator(0.f, Rotation.Yaw, 0.f));
+	}
+	bOwnerHasGround = false;
+	GroundHoldTime = 0.f;
+	bHoldForGround = true;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, bHoldForGround, this);
+	OnRep_HoldForGround();
+	ForceNetUpdate();
+}
+
+void ABCCharacter::OnRep_HoldForGround()
+{
+	if (bHoldForGround)
+	{
+		BCMovement->StopMovementImmediately();
+		BCMovement->DisableMovement();
+	}
+	else if (!ActiveSeat.Vehicle && !bRagdoll && GetLocalRole() != ROLE_SimulatedProxy)
+	{
+		BCMovement->SetMovementMode(MOVE_Falling);
+	}
+	GroundHoldTime = 0.f;
+	SyncTime = 0.f;
+}
+
+bool ABCCharacter::FindGround(const FVector& Near, FVector& OutLocation) const
+{
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCFindGround), false, this);
+	const float Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	FHitResult Hit;
+	// The floor right here first, so that rooms and cellars work; then from the sky, for places known only by their map position.
+	if (GetWorld()->LineTraceSingleByChannel(Hit, Near + FVector(0.f, 0.f, 60.f), Near - FVector(0.f, 0.f, 400.f), ECC_Pawn, Params)
+		|| GetWorld()->LineTraceSingleByChannel(Hit, FVector(Near.X, Near.Y, 60000.0), FVector(Near.X, Near.Y, -60000.0), ECC_Pawn, Params))
+	{
+		OutLocation = Hit.ImpactPoint + FVector(0.f, 0.f, Half + 3.f);
+		return true;
+	}
+	return false;
+}
+
+void ABCCharacter::TickGroundHold()
+{
+	if (!bHoldForGround)
+	{
+		return;
+	}
+	const float DeltaSeconds = GetWorld()->GetDeltaSeconds();
+	GroundHoldTime += DeltaSeconds;
+	if (GroundHoldTime < 0.3f)
+	{
+		return;
+	}
+	FVector Ground;
+	const bool bHere = FindGround(GetActorLocation(), Ground);
+
+	ABCPlayerController* Player = Cast<ABCPlayerController>(GetController());
+	if (!HasAuthority())
+	{
+		// Tell the server, again every second in case the answer crossed with something.
+		SyncTime -= DeltaSeconds;
+		if (bHere && Player && Player->IsLocalController() && SyncTime <= 0.f)
+		{
+			SyncTime = 1.f;
+			Player->ServerGroundReady();
+		}
+		return;
+	}
+
+	const bool bRemoteOwner = Player && !Player->IsLocalController();
+	const bool bReady = bHere && (!bRemoteOwner || bOwnerHasGround);
+	if (bReady || GroundHoldTime > 25.f)
+	{
+		if (bHere)
+		{
+			SetActorLocation(Ground, false, nullptr, ETeleportType::TeleportPhysics);
+		}
+		bHoldForGround = false;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, bHoldForGround, this);
+		OnRep_HoldForGround();
+	}
+}
+
+void ABCCharacter::WriteRecord(FBCCharacterRecord& OutRecord) const
+{
+	OutRecord.CastId = Look.CastId;
+	OutRecord.Outfit = Look.Outfit;
+	OutRecord.Hat = Look.Hat;
+	OutRecord.Mask = Look.Mask;
+	OutRecord.Transform = GetActorTransform();
+	const IBCCombatantInterface* Combatant = GetCombatant();
+	OutRecord.Health = Combatant ? Combatant->GetHealth() : 100.f;
+}
+
+void ABCCharacter::ReadRecord(const FBCCharacterRecord& Record)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	Look.CastId = Record.CastId;
+	Look.Outfit = Record.Outfit;
+	Look.Hat = Record.Hat;
+	Look.Mask = Record.Mask;
+	Look.bMaskOn = false;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Look, this);
+	OnRep_Look();
+	if (IBCCombatantInterface* Combatant = GetCombatant())
+	{
+		// Healing is the only way up; a record never starts anybody nearly dead.
+		const float Want = FMath::Clamp(Record.Health, 25.f, Combatant->GetMaxHealth());
+		if (Want > Combatant->GetHealth())
+		{
+			Combatant->Heal(Want - Combatant->GetHealth());
+		}
+	}
+	TeleportCharacter(Record.Transform.GetLocation(), Record.Transform.Rotator());
+}
+
+void ABCCharacter::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+	BCMovement->bWantsSprint = false;
+	BCMovement->bWantsAim = false;
+	BCMovement->bWantsCover = false;
+	BCMovement->bWantsToCrouch = false;
+}
+
+// ---------------------------------------------------------------- questions
+
+float ABCCharacter::GetStaminaFraction() const { return BCMovement->State.Stamina * 0.01f; }
+float ABCCharacter::GetBreathFraction() const { return BCMovement->IsBCMode(EBCMoveMode::Swim) ? BCMovement->State.Breath * 0.01f : 1.f; }
+bool ABCCharacter::IsInCover() const { return BCMovement->IsBCMode(EBCMoveMode::Cover); }
+bool ABCCharacter::IsSprintingNow() const { return BCMovement->State.bSprinting; }
+
+bool ABCCharacter::IsAimingNow() const
+{
+	if (BCMovement->bWantsAim)
+	{
+		return true;
+	}
+	const IBCCombatantInterface* Combatant = GetCombatant();
+	return Combatant && Combatant->IsAimingWeapon();
+}
+
+bool ABCCharacter::IsGunOut() const
+{
+	return HoldStance == EBCHoldStance::Pistol || HoldStance == EBCHoldStance::LongGun;
+}
+
+bool ABCCharacter::GetCoverInfo(FBCCoverInfo& Out) const
+{
+	Out = FBCCoverInfo();
+	if (IsInCover())
+	{
+		Out.bInCover = true;
+		Out.bLow = BCMovement->State.bLowCover;
+		Out.Normal = BCMovement->State.Normal;
+		Out.bOpenLeft = BCMovement->State.bOpenLeft;
+		Out.bOpenRight = BCMovement->State.bOpenRight;
+	}
+	return true;
+}
+
+FVector ABCCharacter::GetPawnViewLocation() const
+{
+	return GetActorLocation() + FVector(0.f, 0.f, ActiveSeat.Vehicle ? 60.f : BaseEyeHeight);
+}
+
+FRotator ABCCharacter::GetViewDirection() const
+{
+	// Owner is the player's controller also while that controller possesses the car.
+	const APlayerController* Player = Cast<APlayerController>(GetOwner());
+	if (Player && Player->IsLocalController())
+	{
+		return Player->GetControlRotation();
+	}
+	if (ActiveSeat.Vehicle && !Cast<APlayerController>(GetController()))
+	{
+		return FRotator(ByteToAngle(PoseRep.ViewPitch), ByteToAngle(PoseRep.ViewYaw), 0.f);
+	}
+	return GetBaseAimRotation();
+}
+
+void ABCCharacter::GetAimRay(FVector& OutOrigin, FVector& OutDirection) const
+{
+	const FVector Eyes = GetPawnViewLocation();
+	const APlayerController* Player = Cast<APlayerController>(GetOwner());
+	if (Player && Player->IsLocalController())
+	{
+		FRotator View;
+		Player->GetPlayerViewPoint(OutOrigin, View);
+		OutDirection = View.Vector();
+		// Nothing between the camera and the shoulder may be hit.
+		OutOrigin += OutDirection * FMath::Max(0.0, FVector::DotProduct(Eyes - OutOrigin, OutDirection));
+		return;
+	}
+	OutOrigin = Eyes;
+	OutDirection = GetViewDirection().Vector();
+}
+
+float ABCCharacter::GetNoiseRadius() const
+{
+	if (ActiveSeat.Vehicle || Condition == EBCCondition::Dead)
+	{
+		return 0.f;
+	}
+	const float Speed = static_cast<float>(GetVelocity().Size2D());
+	const float Radius = bIsCrouched ? Speed * 0.012f : Speed * 0.024f;
+	return Radius * GetStyleMod(TEXT("noise"));
+}
+
+void ABCCharacter::OnFootstep(bool bLeft, const FVector& Location, float Loudness, FName Surface)
+{
+	UBCEventSubsystem* Events = GetWorld()->GetSubsystem<UBCEventSubsystem>();
+	if (Events)
+	{
+		FBCEvent Event;
+		Event.Id = BCCharacterTags::Footstep;
+		Event.Instigator = this;
+		Event.Position = Location;
+		Event.Name = Surface;
+		Event.Amount = Loudness * GetStyleMod(TEXT("noise"));
+		Events->Broadcast(Event);
+	}
+}
+
+// ---------------------------------------------------------------- players
+
+ABCPlayerCharacter::ABCPlayerCharacter(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer)
+{
+	bAlwaysRelevant = true;
+	NetPriority = 4.f;
+	GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPose;
+}
+
+void ABCPlayerCharacter::PreInitializeComponents()
+{
+	// The same names on every machine make them net addressable, replicated or not.
+	for (const FSoftClassPath& Path : UBCCharacterSettings::Get().ExtraComponents)
+	{
+		UClass* Class = Path.TryLoadClass<UActorComponent>();
+		if (!Class || !GetWorld() || !GetWorld()->IsGameWorld())
+		{
+			continue;
+		}
+		UActorComponent* Component = NewObject<UActorComponent>(this, Class, FName(*(TEXT("Extra_") + Class->GetName())));
+		Component->SetNetAddressable();
+		Component->RegisterComponent();
+	}
+	Super::PreInitializeComponents();
+}

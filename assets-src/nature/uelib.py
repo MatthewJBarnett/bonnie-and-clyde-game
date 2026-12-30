@@ -3,10 +3,11 @@ Vertex colour RGBA is data, not a tint:  R = branch bend weight (0 trunk .. 1 tw
 B = sky occlusion (1 open), A = leaf flutter (0 on wood and at leaf bases, 1 at leaf tips).
 Leaf textures: four leaves side by side (u), upper half of the image = upper face, lower half = underside: a two sided material adds 0.5 to v on back faces.
 <name>_T.jpg is the translucency mask (white lets light through). Textures sit in SourceArt/nature/textures and are shared by all variants through relative URIs."""
-import kit, os, json, struct, math, sys
+import os, json, struct, math, sys   # kit (Blender) is only loaded by the review renders: generation is plain numpy
+[os.environ.setdefault(k, '1') for k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS')]
 import numpy as np
 from PIL import Image
-OUT = os.path.join(kit.ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'nature'); TEX = os.path.join(OUT, 'textures'); os.makedirs(TEX, exist_ok=True)
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); OUT = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'nature'); TEX = os.path.join(OUT, 'textures'); os.makedirs(TEX, exist_ok=True); CACHE = os.path.join(ROOT, '.tmp', 'nature'); os.makedirs(CACHE, exist_ok=True)
 Z = np.array([0, 0, 1.])
 def nz(v): v = np.asarray(v, float); return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 def hx(h): return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
@@ -28,7 +29,7 @@ def cells(h, w, ny, nx, rng, wx=0, wy=0, jit=.8):
     """Periodic Worley: distance to nearest edge approximation (F2-F1), F1, id. Warps are in cells."""
     from scipy.spatial import cKDTree
     J, I = np.mgrid[0:ny, 0:nx]; px = (I + .5 + (J % 2) * .5 + rng.uniform(-.5, .5, I.shape) * jit) % nx; py = (J + .5 + rng.uniform(-.5, .5, I.shape) * jit) % ny
-    yy, xx = np.mgrid[0:h, 0:w]; X = (xx / w * nx + wx) % nx; Y = (yy / h * ny + wy) % ny; d, i = cKDTree(np.c_[px.ravel(), py.ravel()], boxsize=(nx, ny)).query(np.stack([X, Y], -1).reshape(-1, 2), 2, workers=2)
+    yy, xx = np.mgrid[0:h, 0:w]; X = (xx / w * nx + wx) % nx; Y = (yy / h * ny + wy) % ny; d, i = cKDTree(np.c_[px.ravel(), py.ravel()], boxsize=(nx, ny)).query(np.stack([X, Y], -1).reshape(-1, 2), 2, workers=1)
     d = d.reshape(h, w, 2); return d[..., 1] - d[..., 0], d[..., 0], i.reshape(h, w, 2)[..., 0]
 def blur(a, s):
     from scipy.ndimage import gaussian_filter
@@ -154,7 +155,7 @@ def paint_leaf(name, cols, under, shape, rng, size=2048, vein=9, vang=.9, vcol='
         mr = np.exp(-(q / (.028 * (1.25 - t))) ** 2); f2, f1, _ = cells(h, w, 74, 37, rng, (n2 - .5) * 1.2, (n2 - .5) * 1.2); net = np.exp(-(f2 / .1) ** 2) * tert
         base = hx(cols[k]); c = base * (1 + (n1 - .5)[..., None] * .5 + (n2 - .5)[..., None] * .22); c = mix(c, hx('b7a23f'), np.clip((n1 - .52) * 5 + e * .5, 0, 1) * yellow)
         vc = hx(vcol); c = mix(c, vc, np.clip(vv * vstr * .55 + mr * vstr * 1.1 + net * .10, 0, 1))
-        sp = sm(.70, .78, fbm(h, w, 22, 11, rng, 3) + .1 * rng.random()) * spots; c = mix(c, hx(brown), sp * .85); ed = sm(.80, 1.06, e + (n2 - .5) * .5 + (n1 - .5) * .5) * edge * rng.uniform(.4, 1); c = mix(c, hx(brown), ed); 
+        sp = sm(.76, .82, fbm(h, w, 22, 11, rng, 3) + .1 * rng.random()) * spots; c = mix(c, hx(brown), sp * .85); ed = sm(.80, 1.06, e + (n2 - .5) * .5 + (n1 - .5) * .5) * edge * rng.uniform(.4, 1); c = mix(c, hx(brown), ed); 
         if purple: c = mix(c, hx(purple), sm(.4, .9, n1 + e * .3) * .5)
         uh = hx(under); ratio = base / max(base.mean(), .01); cu = (uh * .8 + uh.mean() * ratio * .2) * (1 + (n1 - .5)[..., None] * .3); cu = mix(cu, vc * 1.05, np.clip(vv * .4 + mr * .8 + net * .15, 0, 1)); cu = mix(cu, hx(brown), np.clip(ed * .8 + sp * .7, 0, 1))
         hh = -(vv * 1.6 + mr * 3 + net * .5) + blur(n2, 2) * 2; rr = gloss + (n2 - .5) * .25 + sp * .3 + ed * .25; tt = trans * (1 - .55 * vv - .8 * mr - .25 * net * .5) * (1 - .7 * sp) * (.8 + .4 * n1)
@@ -172,7 +173,7 @@ def tree(rng, trunks, attr, step=.3, infl=2.2, kill=.55, trop=(0, 0, .05), noise
     trop = np.asarray(trop, float)
     for it in range(iters):
         if not len(A): break
-        N = np.array(pos); d, i = cKDTree(N).query(A, workers=2); far = d > infl; act = ~far
+        N = np.array(pos); d, i = cKDTree(N).query(A, workers=1); far = d > infl; act = ~far
         if not act.any():
             j = np.argmin(d); act = np.zeros(len(A), bool); act[j] = True      # reach the nearest cluster with a leader
         S = np.zeros_like(N); np.add.at(S, i[act], nz(A[act] - N[i[act]])); ix = np.unique(i[act]); D = nz(S[ix]); D = nz(D + trop + rng.normal(0, noise, D.shape)); add = 0
@@ -301,14 +302,17 @@ def write(name, x, mats, ucx=(), extra=None):
     J = dict(asset=dict(version='2.0', generator='assets-src/nature'), scene=0, scenes=[dict(nodes=list(range(len(nodes))))], nodes=nodes, meshes=meshes, materials=ml, accessors=AC, bufferViews=BV, images=[dict(name=i[:-4], uri='textures/' + i) for i in imgs], samplers=[dict(magFilter=9729, minFilter=9987, wrapS=10497, wrapT=10497)], textures=[dict(sampler=0, source=i) for i in range(len(imgs))], buffers=[dict(byteLength=len(buf) + (-len(buf) % 4))])
     while len(buf) % 4: buf.append(0)
     j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); f = os.path.join(OUT, name + '.glb'); open(f, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(j) + len(buf)) + struct.pack('<I4s', len(j), b'JSON') + j + struct.pack('<I4s', len(buf), b'BIN\0') + bytes(buf)); return f
+def cache(name, x, mats, info=None): np.savez(os.path.join(CACHE, name + '.npz'), p=x.p.astype('f4'), n=x.n.astype('f4'), u=x.u.astype('f4'), c=x.c.astype('f4'), f=x.f.astype('i4'), m=x.m.astype('i4'), mats=np.array(mats)); return x
+def cached(name): d = np.load(os.path.join(CACHE, name + '.npz')); return M(*[d[k] for k in 'pnucfm']), [str(v) for v in d['mats']]
 def record(name, x, tags, notes, mats, ucx=(), sockets=None, build=''):
+    cache(name, x, mats)
     f = write(name, x, mats, ucx, sockets); d = x.p.max(0) - x.p.min(0); c = os.path.join(OUT, 'catalog.json'); L = {e['name']: e for e in (json.load(open(c)) if os.path.exists(c) else [])}
     L[name] = dict(name=name, file=f'nature/{name}.glb', size=[round(float(v), 2) for v in d], tris=x.tris, tags=tags.split(), sockets=sorted(sockets) if sockets else [], materials=list(mats), translucency={m: f'nature/textures/{MATS[m]["tex"]}_T.jpg' for m in mats if os.path.exists(os.path.join(TEX, MATS[m]['tex'] + '_T.jpg'))}, notes=notes, build=build)
     open(c, 'w').write('[\n' + ',\n'.join(json.dumps(L[k]) for k in sorted(L)) + '\n]\n'); print('WROTE', name, os.path.getsize(f) // 1024, 'KB', x.tris, 'tris', [round(float(v), 1) for v in d], flush=True)
 
 # ================= review renders ==================
 def blmat(name):
-    import bpy
+    import bpy, kit
     m = bpy.data.materials.get(name)
     if m: return m
     d = MATS[name]; m = kit.material(name); nt = m.node_tree; p = kit.principled(m); N = nt.nodes.new; L = nt.links.new; uv = N('ShaderNodeUVMap'); vec = uv.outputs[0]
@@ -330,7 +334,7 @@ def bl(name, x, mats, loc=(0, 0, 0), rz=0.):
     o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); o.location = loc; o.rotation_euler = (0, 0, rz); return o
 def shot(name, items, cam, aim, lens=50, size=(900, 600), samples=24, sun=(38, 130), ground='grass', man=True, exposure=0.):
     """items: [(mesh, mats, location, rotation)]. Physical sky, sun (elevation, azimuth degrees). Writes shots/blender/nature_<name>.png."""
-    import bpy, mathutils
+    import bpy, mathutils, kit
     s = kit.reset(); s.render.threads = 3
     for i, it in enumerate(items): bl(f'o{i}', it[0], it[1], *(it[2:] or ()))
     w = s.world; w.use_nodes = True; nt = w.node_tree; bg = next(n for n in nt.nodes if n.type == 'BACKGROUND'); sk = nt.nodes.new('ShaderNodeTexSky'); types = [t.identifier for t in sk.bl_rna.properties['sky_type'].enum_items]; sk.sky_type = 'MULTIPLE_SCATTERING' if 'MULTIPLE_SCATTERING' in types else types[-1]; sk.sun_elevation = math.radians(sun[0]); sk.sun_rotation = math.radians(sun[1]); sk.sun_disc = True; sk.sun_size = math.radians(.8); nt.links.new(sk.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .12
@@ -341,4 +345,4 @@ def shot(name, items, cam, aim, lens=50, size=(900, 600), samples=24, sun=(38, 1
     if man is not False:   # 1.75 m scale figure
         x0 = man if isinstance(man, tuple) else (2.5, -1.5); bl('man', join([tube([(x0[0], x0[1], .0), (x0[0], x0[1], .8), (x0[0], x0[1], 1.1), (x0[0], x0[1], 1.45), (x0[0], x0[1], 1.5)], [.12, .17, .16, .2, .07], 12), tube([(x0[0], x0[1], 1.5), (x0[0], x0[1], 1.56), (x0[0], x0[1], 1.64), (x0[0], x0[1], 1.72), (x0[0], x0[1], 1.75)], [.05, .08, .1, .08, .03], 12)]), []).data.materials.append(kit.material('man', (.25, .2, .18)))
     c = bpy.data.cameras.new('cam'); c.lens = lens; c.clip_end = 2000; c.clip_start = .005; o = bpy.data.objects.new('cam', c); s.collection.objects.link(o); s.camera = o; o.location = cam; o.rotation_euler = (mathutils.Vector(aim) - mathutils.Vector(cam)).to_track_quat('-Z', 'Y').to_euler()
-    s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = exposure; s.cycles.samples = samples; s.cycles.max_bounces = 6; s.cycles.transmission_bounces = 4; s.render.resolution_x, s.render.resolution_y = size; f = os.path.join(kit.ROOT, 'shots', 'blender', f'nature_{name}.png'); s.render.filepath = f; bpy.ops.render.render(write_still=True); print('SHOT', f, flush=True)
+    s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = exposure; s.cycles.samples = samples; s.cycles.max_bounces = 6; s.cycles.transmission_bounces = 4; s.render.resolution_x, s.render.resolution_y = size; f = os.path.join(ROOT, 'shots', 'blender', f'nature_{name}.png'); s.render.filepath = f; bpy.ops.render.render(write_still=True); print('SHOT', f, flush=True)

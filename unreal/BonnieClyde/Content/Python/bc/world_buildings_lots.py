@@ -215,8 +215,39 @@ def build_fallback():
     return dict(source='grid', lots=lots, streets=streets)
 
 
+def _strip(ax, ay, bx, by, half):
+    """The rectangle round a piece of road."""
+    n = math.hypot(bx - ax, by - ay) or 1.0
+    nx, ny = -(by - ay) / n * half, (bx - ax) / n * half
+    return [(ax + nx, ay + ny), (bx + nx, by + ny), (bx - nx, by - ny), (ax - nx, ay - ny)]
+
+
+def from_generator():
+    """Content/Data/World/lots.json and network.json, written by tools/worldgen (docs/unreal/worldgen.md)."""
+    data, net = read('World/lots.json'), read('World/network.json')
+    if not data or not net:
+        return None
+    lots = []
+    for l in data['lots']:
+        zone = {'mansion': 'mansion', 'civic': 'commercial'}.get(l['zone'], l['zone'])
+        lots.append(dict(id=l['id'], loc=l.get('location'), town=None if l['town'] == 'country' else l['town'], district=l.get('district') or l['town'], zone=zone, kind=l.get('kind'), x=l['pos'][0] / 100.0, y=l['pos'][1] / 100.0, z=l['pos'][2] / 100.0, yaw=l['yaw'] % 360,
+                         w=l['w'] / 100.0, d=l['d'] / 100.0, edge=l.get('edge'), floors=l.get('floors'), drop=l.get('drop', 0) / 100.0, corner=bool(l.get('corner'))))
+    streets = []
+    for e in net['edges']:
+        p = e['pts']
+        streets.append(dict(id=e.get('name') or str(e['id']), town=e.get('town'), quads=[_strip(a[0] / 100.0, a[1] / 100.0, b[0] / 100.0, b[1] / 100.0, e['half'] / 100.0) for a, b in zip(p, p[1:])]))
+    return dict(source='worldgen', lots=lots, streets=streets)
+
+
 def load():
+    plan = from_generator()
+    if plan:
+        return plan
     plan = build_fallback()
     for lot in plan['lots']:
         lot['district'] = district(lot['town'], lot['x'], lot['z']) if lot['town'] else 'country'
+    for i, s in enumerate(plan['streets']):
+        a, b = ((s['c'], s['a']), (s['c'], s['b'])) if s['v'] else ((s['a'], s['c']), (s['b'], s['c']))
+        # Unreal axes: x = -z, y = x.
+        s.update(id='%s_%d' % (s['town'], i), quads=[_strip(-a[1], a[0], -b[1], b[0], s['half'])])
     return plan

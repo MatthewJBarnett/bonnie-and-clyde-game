@@ -10,7 +10,7 @@ def unit(v): v = A(v, float); l = np.linalg.norm(v, axis=-1, keepdims=True); ret
 
 def curve(pts):
     """Smooth monotone interpolation through (x, y) points, flat extension at the ends."""
-    p = A(sorted(pts), float); x, y = p[:, 0], p[:, 1]
+    p = A(sorted(tuple(map(float, q)) for q in pts)); x, y = p[:, 0], p[:, 1]
     if len(p) == 1: return lambda t: np.full(np.shape(t), y[0])
     h = np.diff(x); d = np.diff(y) / h; m = np.zeros(len(x)); m[0], m[-1] = d[0], d[-1]
     for i in range(1, len(x) - 1):
@@ -111,11 +111,10 @@ class Build:
         for m in ((1, -1) if s.sym else (1,)):
             c = Chunk(); c.st = st; c.UV = UV; c.dens = s.dens; c.key = key or (f'i{s.n}' if area < .05 or not s.sym else f'i{s.n}_{m}')
             c.P = P * A([m, 1, 1]); c.N = N * A([m, 1, 1]); c.T = T if m > 0 else T[:, ::-1]; c.node = s.node if m > 0 else other(s.node); s.chunks.append(c)
-    def dup(s, i0, M=None, o=(0, 0, 0), node=None, about=(0, 0, 0)):
-        """Copies the chunks added since index i0, turned by M about a point and moved by o. They share texture."""
-        M = np.eye(3) if M is None else A(M); ab = A(about, float)
-        for c in s.chunks[i0:len(s.chunks)]:
-            d = Chunk(); d.st, d.UV, d.dens, d.key, d.T = c.st, c.UV, c.dens, c.key, c.T; d.P = (c.P - ab) @ M.T + ab + A(o, float); d.N = c.N @ M.T; d.node = node or c.node; s.chunks.append(d)
+    def copy(s, i0, i1, M, frm, to, node):
+        """Copies chunks i0..i1, turned by M about frm and moved to `to`. Copies share texture."""
+        for c in s.chunks[i0:i1]:
+            d = Chunk(); d.st, d.UV, d.dens, d.key, d.T, d.node = c.st, c.UV, c.dens, c.key, c.T, node; d.P = (c.P - A(frm, float)) @ A(M).T + A(to, float); d.N = c.N @ A(M).T; s.chunks.append(d)
     def grid(s, P, st, out=None, inward=False, closed=(False, False), N=None, uv=None, thick=0, back=None, key=None):
         """P: (nu, nv, 3). out: a point the surface faces away from (inward: faces it). thick: gives sheet metal a second skin and rims."""
         P = A(P, float); nu, nv = P.shape[:2]

@@ -1,7 +1,8 @@
 """Surface compositor: takes a recorded tile (geo.py) or a sculpted height field and works out colour, roughness, metal, normal, occlusion and height.
 Everything repeats exactly at the tile edge. Lengths are metres, colours are linear light inside and sRGB in the file. Row 0 is the top of the picture."""
 import numpy as np, os, json, zlib, time
-from PIL import Image
+from PIL import Image, ImageFile
+ImageFile.MAXBLOCK = 1 << 27
 Image.MAX_IMAGE_PIXELS = None
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); GEO = os.path.join(ROOT, '.tmp', 'matgeo')
 OUT = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'materials')
@@ -78,9 +79,14 @@ def level(c, target, sat=1.):
 # ---------- recorded geometry
 class Geo:
     def __init__(s, name):
-        f = os.path.join(GEO, f'{name}_{N}.npz')
+        n0 = next((q for q in (N, 4096, 2048, 1024, 512) if q >= N and os.path.exists(os.path.join(GEO, f'{name}_{q}.npz'))), N); f = os.path.join(GEO, f'{name}_{n0}.npz')
         if not os.path.exists(f): import subprocess; subprocess.run([os.path.join(ROOT, 'tools', 'blender.sh'), os.path.join(ROOT, 'assets-src/materials/geo.py'), str(N), name], check=True, stdout=subprocess.DEVNULL)
-        d = np.load(f); global W; W = float(d['W']); s.z = d['z']; s.n = np.stack([d['nx'], d['ny'], d['nz']], -1).astype('f4'); s.lx = d['lx']; s.ly = d['ly']; s.rid = d['rid'].astype('f4'); s.part = d['part'].astype('f4'); s.obj = d['obj'].astype('f4')
+        d = dict(np.load(f)); global W
+        if n0 > N:
+            k = n0 // N
+            for q in ('z', 'nx', 'ny', 'nz'): d[q] = d[q].astype('f4').reshape(N, k, N, k).mean((1, 3))
+            for q in ('lx', 'ly', 'rid', 'part', 'obj'): d[q] = d[q][k // 2::k, k // 2::k]
+        W = float(d['W']); s.z = d['z']; s.n = np.stack([d['nx'], d['ny'], d['nz']], -1).astype('f4'); s.lx = d['lx']; s.ly = d['ly']; s.rid = d['rid'].astype('f4'); s.part = d['part'].astype('f4'); s.obj = d['obj'].astype('f4')
         for _ in range(2):        # edge pixels hold averages of two pieces: give them to the higher one
             key = s.rid + s.obj * 7 + s.part * 31; eq = sum((np.roll(key, k, a) == key).astype('i1') for k, a in ((1, 0), (-1, 0), (1, 1), (-1, 1))); bad = eq < 2; best = np.full((N, N), -9e9, 'f4'); src = [s.rid, s.obj, s.part, s.lx, s.ly]; new = [q.copy() for q in src]
             for k, a in ((1, 0), (-1, 0), (1, 1), (-1, 1)):
@@ -127,7 +133,7 @@ def save(col, rough, metal=0., detail=None, h=None, ao=None, reach=.03, alpha=No
     ao = occlusion(H, reach) if ao is None else ao; rough = np.clip(np.broadcast_to(np.asarray(rough, 'f4'), (N, N)), .03, 1); metal = np.clip(np.broadcast_to(np.asarray(metal, 'f4'), (N, N)), 0, 1)
     col = np.clip(col, 0.004, .9); s = np.where(col <= .0031308, col * 12.92, 1.055 * col ** (1 / 2.4) - .055); dit = np.random.default_rng(1).random((N, N, 1), 'f4')
     to8 = lambda a: np.clip(a * 255 + dit, 0, 255).astype('u1'); size = 0
-    def jpg(a, x, q): Image.fromarray(a).save(f + x, quality=q, subsampling=0, optimize=True)
+    def jpg(a, x, q): Image.fromarray(a).save(f + x, quality=q, subsampling=0)
     if alpha is None: jpg(to8(s), '_basecolor.jpg', 91)
     else: Image.fromarray(np.dstack([to8(s), (np.clip(alpha, 0, 1) * 255 + .5).astype('u1')])).save(f + '_basecolor.png', compress_level=7)
     jpg(to8(n * .5 + .5 - .5 / 255), '_normal.jpg', 91); jpg(to8(np.stack([ao, rough, metal], -1) - .3 / 255), '_orm.jpg', 88)

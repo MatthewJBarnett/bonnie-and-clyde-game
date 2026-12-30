@@ -1,44 +1,67 @@
-"""Rail-yard kit: builds one model at three detail levels from real parts, with metre-true UVs, shared tileable textures and ray-traced grime in vertex colours.
+"""Rail-yard and structure kit for Nanite: real parts, metre-true UVs, shared 2K surfaces (materials.json) and masks in vertex colours
+(R random per part, G cavity, B dust and grime, A edge wear: same meaning as the building kit).
 Axes as docs/BLENDER.md: Z up, front -Y. Track runs along Y, axles along X. Rolling stock has its origin at the TOP OF RAIL."""
 import bpy, math, os, sys, json, struct, random
 import numpy as np
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
-import kit, tex
-V = Vector; pi = math.pi; TEX = os.path.join(kit.ROOT, '.tmp', 'rail', 'tex'); OUT = os.path.join(kit.ROOT, 'public', 'assets', 'rail')
+sys.path.insert(0, os.path.join(kit_root := os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'props'))
+import kit, tex, stage, hashlib, time
+V = Vector; pi = math.pi; OUT = os.path.join(kit.ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'rail'); TEX = os.path.join(OUT, 'textures')
 X, Y, Z = V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1))
 def lerp(a, b, t): return a + (b - a) * t
 
 # ------------------------------------------------------------------ materials
 DEFS = {}                                      # key -> (maker, kwargs, normal strength)
-META = {}
-def define(key, maker, strength=1., name=None, **kw): DEFS[key] = (maker, kw, strength, name or key)
+META = {}; KINDS = dict(boards='wood', timber='wood', shingle='wood', steel='metal', rusty='metal', bare='metal', corrugated='metal', concrete='stone', gravel='stone', cloth='cloth'); CHIP = dict(wood=(.36, .30, .23), metal=(.30, .17, .10), stone=(.5, .48, .45), cloth=(.5, .46, .38))
+DUSTL = (.33, .25, .165)
+def define(key, maker, strength=1., name=None, chip=None, grime=1., **kw): DEFS[key] = (maker, kw, strength, name or key, chip, grime)
 def _tex(key):
-    maker, kw, st, _ = DEFS[key]; os.makedirs(TEX, exist_ok=True); c, r, m, h, S, k = maker(**kw); n = c.shape[0]; from PIL import Image
-    gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * n / S / 2 * st; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * n / S / 2 * st
-    N = np.dstack([-gx, -gy, np.ones_like(gx)]); N /= np.linalg.norm(N, axis=2, keepdims=True); out = []
-    for suf, a in (('c', c), ('o', np.dstack([np.ones_like(r), np.clip(r, .04, 1), np.clip(m, 0, 1) * np.ones_like(r)])), ('n', N * .5 + .5)):
-        a = (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)[::-1]; f = os.path.join(TEX, f'{key}_{suf}.png'); im = Image.fromarray(a)
-        if suf == 'o' and n > 256: im = im.resize((n // 2, n // 2), Image.LANCZOS)
-        im.save(f); out.append(f)
-    return out, S, k
+    """Writes T_<key>_BC/N/ORM.jpg (normal is DirectX, green down) once per recipe."""
+    maker, kw, st, *_ = DEFS[key]; os.makedirs(TEX, exist_ok=True); kw = dict(kw); kw['n'] = max(kw.get('n', 0), 2048) if maker is not tex.cloth else 1024; h0 = hashlib.md5(f'{maker.__name__}{sorted(kw.items())}{st}v3'.encode()).hexdigest(); jf = os.path.join(kit.ROOT, '.tmp', 'rail', key + '.json'); fs = [os.path.join(TEX, f'T_{key}_{x}.jpg') for x in ('BC', 'ORM', 'N')]
+    if os.path.exists(jf) and all(map(os.path.exists, fs)):
+        d = json.load(open(jf))
+        if d['h'] == h0: return fs, d['S'], d['k'], d['avg']
+    from PIL import Image
+    c, r, m, h, S, k = maker(**kw); n = c.shape[0]; gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * n / S / 2 * st; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * n / S / 2 * st
+    N = np.dstack([-gx, gy, np.ones_like(gx)]); N /= np.linalg.norm(N, axis=2, keepdims=True); ones = np.ones((n, n)); lo = (h - h.min()) / (np.ptp(h) + 1e-9)
+    for f, a in zip(fs, (c, np.dstack([np.clip(.55 + lo, 0, 1), np.clip(r, .04, 1) * ones, np.clip(m, 0, 1) * ones]), N * .5 + .5)): Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)[::-1]).save(f, quality=93, subsampling=0)
+    d = dict(h=h0, S=S, k=k, avg=[*[float(x) for x in (np.clip(c, 0, 1) ** 2.2).mean((0, 1))], float(np.mean(r)), float(np.mean(m))]); os.makedirs(os.path.dirname(jf), exist_ok=True); json.dump(d, open(jf, 'w')); return fs, S, k, d['avg']
 def mat(key):
     if key in bpy.data.materials: return bpy.data.materials[key]
-    if key not in DEFS: raise KeyError(key)
-    maker, kw, st, name = DEFS[key]
+    base, _, tint = key.partition('__'); tint = tuple(int(tint[i:i + 2], 16) / 255 for i in (0, 2, 4)) if tint else None
+    if base not in DEFS: raise KeyError(base)
+    maker, kw, st, name, chip, grime = DEFS[base]
     if maker == 'const':
         m = kit.material(name, **{a: b for a, b in kw.items() if a not in ('alpha', 'emit')}); META[key] = (1, 1); b = kit.principled(m)
         if 'alpha' in kw: b.inputs['Alpha'].default_value = kw['alpha']; m.surface_render_method = 'BLENDED'
         if 'emit' in kw: b.inputs['Emission Color'].default_value = (*kw['emit'][:3], 1); b.inputs['Emission Strength'].default_value = kw['emit'][3]
         return m
-    fs, S, k = _tex(key); META[key] = (S, k); m = kit.material(name); nt = m.node_tree; b = kit.principled(m)
-    def im(f, cs): n = nt.nodes.new('ShaderNodeTexImage'); n.image = bpy.data.images.load(f, check_existing=True); n.image.colorspace_settings.name = cs; return n
-    c = im(fs[0], 'sRGB'); c.name = 'COL'; nt.links.new(c.outputs[0], b.inputs['Base Color']); o = im(fs[1], 'Non-Color'); s = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(o.outputs[0], s.inputs[0])
-    nt.links.new(s.outputs[1], b.inputs['Roughness']); nt.links.new(s.outputs[2], b.inputs['Metallic']); n = im(fs[2], 'Non-Color'); nm = nt.nodes.new('ShaderNodeNormalMap'); nt.links.new(n.outputs[0], nm.inputs['Color']); nt.links.new(nm.outputs[0], b.inputs['Normal'])
-    return m
+    fs, S, k, avg = _tex(base); META[key] = (S, k); m = kit.material(key); nt = m.node_tree; b = kit.principled(m); L = nt.links; kd = KINDS[maker.__name__]; chip = chip or CHIP[kd]; tl = tint or (1, 1, 1)
+    m['avg'] = [a * t for a, t in zip(avg[:3], tl)] + avg[3:]; m['entry'] = json.dumps({'base_color': f'textures/T_{base}_BC.jpg', 'normal': f'textures/T_{base}_N.jpg', 'orm': f'textures/T_{base}_ORM.jpg', 'size_m': [S, S], 'kind': kd, 'tint': list(tl), 'chip': list(chip), 'grime': grime})
+    def n(t, *i, **q):
+        x = nt.nodes.new('ShaderNode' + t); [setattr(x, a, c) for a, c in q.items()]
+        for j, v in enumerate(i):
+            if v is None: continue
+            if isinstance(v, bpy.types.NodeSocket): L.new(v, x.inputs[j])
+            else: x.inputs[j].default_value = v
+        return x
+    def ma(op, *i, c=False): return n('Math', *i, operation=op, use_clamp=c).outputs[0]
+    def mx(f, p, q, bt='MIX'): x = n('Mix', data_type='RGBA', blend_type=bt); I = {i.identifier: i for i in x.inputs}; [(L.new(v, I[k]) if isinstance(v, bpy.types.NodeSocket) else setattr(I[k], 'default_value', v)) for k, v in (('Factor_Float', f), ('A_Color', p), ('B_Color', q))]; return next(o for o in x.outputs if o.identifier == 'Result_Color')
+    def smo(v, lo, hi, a=0., c=1.): return n('MapRange', v, lo, hi, a, c, interpolation_type='SMOOTHSTEP').outputs[0]
+    def noi(sc, d, scale=(1, 1, 1)): x = n('TexNoise', n('VectorMath', n('NewGeometry').outputs['Position'], scale, operation='MULTIPLY').outputs[0]); x.inputs['Scale'].default_value = sc; x.inputs['Detail'].default_value = d; return x.outputs[0]
+    def im(f, cs): x = n('TexImage'); x.image = bpy.data.images.load(f, check_existing=True); x.image.colorspace_settings.name = cs; return x.outputs[0]
+    grey = lambda v: n('CombineColor', v, v, v).outputs[0]
+    vc = n('VertexColor', layer_name='Col'); sp = n('SeparateColor', vc.outputs[0]).outputs; rnd, cav, gr = sp[0], sp[1], sp[2]; ew = vc.outputs[1]; c = im(fs[0], 'sRGB'); o = n('SeparateColor', im(fs[1], 'Non-Color')).outputs
+    if tint: c = mx(1., c, (*tl, 1), 'MULTIPLY')
+    big = noi(.8, 5.); streak = noi(1.4, 5., (4., 4., .28)); fine = noi(9., 5.); var = ma('MULTIPLY', ma('ADD', .84, ma('MULTIPLY', .32, rnd)), smo(big, .3, .7, .82, 1.1)); c = mx(1., c, grey(var), 'MULTIPLY')
+    wm = ma('MULTIPLY', ew, smo(fine, .40, .58)); c = mx(ma('MULTIPLY', wm, .85), c, (*chip, 1)); stk = ma('MULTIPLY', smo(streak, .52, .74), .55 * grime, ); c = mx(stk, c, mx(1., c, (.40, .30, .21, 1), 'MULTIPLY'))
+    c = mx(1., c, grey(smo(cav, 0., 1., .30, 1.)), 'MULTIPLY'); d = ma('MULTIPLY', ma('MULTIPLY', gr, smo(ma('ADD', ma('MULTIPLY', big, .5), ma('MULTIPLY', fine, .5)), .34, .62, .25, 1.)), .85 * grime, c=True); c = mx(d, c, (*DUSTL, 1)); L.new(c, b.inputs['Base Color'])
+    ro = ma('ADD', ma('MULTIPLY', o[1], ma('SUBTRACT', 1., d)), ma('MULTIPLY', d, .95)); L.new(ro, b.inputs['Roughness']); L.new(ma('MULTIPLY', o[2], ma('SUBTRACT', 1., d)), b.inputs['Metallic'])
+    q = n('SeparateColor', im(fs[2], 'Non-Color')).outputs; nm = n('NormalMap'); L.new(n('CombineColor', q[0], ma('SUBTRACT', 1., q[1]), q[2]).outputs[0], nm.inputs['Color']); L.new(nm.outputs[0], b.inputs['Normal']); return m
 define('glass', 'const', color=(.09, .11, .1), rough=.12, alpha=.42)
 define('window_lit', 'const', color=(.12, .13, .11), rough=.15, alpha=.5)
-define('letter', 'const', color=(.62, .56, .42), rough=.7)
+define('letter', tex.steel, color=(.80, .76, .66), rust=.10, dust=.5, rough=.7, seed=77, S=1.3, n=1024)
 define('lamp', 'const', color=(.9, .85, .7), rough=.2, emit=(1, .82, .5, 1.5), name='light_head')
 define('lamp_red', 'const', color=(.5, .02, .01), rough=.2, emit=(1, .05, .02, .8), name='light_tail')
 define('lamp_green', 'const', color=(.02, .35, .12), rough=.2, emit=(.05, .9, .35, .6), name='light_green')
@@ -47,11 +70,13 @@ define('lamp_green', 'const', color=(.02, .35, .12), rough=.2, emit=(.05, .9, .3
 class Builder:
     def __init__(s, name, level=0, seed=1, cull=((0, 0), (.24, .035), (.95, .11)), ao=1.3, aomin=.32, ground=0.):
         s.name, s.level, s.cullv, s.ao, s.aomin, s.ground = name, level, cull[level], ao, aomin, ground
-        s.nodes = {}; s.cur = None; s.M = Matrix(); s.stack = []; s.m = None; s.t = (1, 1, 1); s.r = random.Random(seed); s.var = .07; s.empties = []; s.cols = []; s.node('body')
+        s.target = 300000; s.mud = 1.2; s.nodes = {}; s.cur = None; s.M = Matrix(); s.stack = []; s.m = None; s.t = (1, 1, 1); s.dust = .8; s.r = random.Random(seed); s.var = .07; s.empties = []; s.cols = []; s.node('body')
     def node(s, name, origin=(0, 0, 0), parent=None):
         if name not in s.nodes: s.nodes[name] = dict(o=V(origin), v=[], f=[], uv=[], m=[], c=[], sm=[], parent=parent)
         s.cur = s.nodes[name]; return s
-    def mat(s, key, tint=None): s.m = key; mat(key); s.t = tint or (1, 1, 1); return s
+    def mat(s, key, tint=None):
+        if tint and tint != (1, 1, 1) and DEFS[key][0] != 'const': key = key + '__' + ''.join('%02x' % int(max(0, min(1, x)) * 255) for x in tint)
+        s.m = key; mat(key); s.t = (1, 1, 1); return s
     def push(s, m): s.stack.append(s.M.copy()); s.M = s.M @ m; return s
     def pop(s): s.M = s.stack.pop(); return s
     def at(s, x=0, y=0, z=0, rz=0, rx=0, ry=0): return s.push(Matrix.Translation((x, y, z)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Rotation(ry, 4, 'Y') @ Matrix.Rotation(rx, 4, 'X'))
@@ -66,11 +91,12 @@ class Builder:
         """vs local points, fs index tuples, uvs per face tuple of (u,v) in metres."""
         n = s.cur; b = len(n['v']); S, k = META[s.m]; o = n['o']; M = s.M; flip = M.determinant() < 0
         n['v'] += [(M @ V(v)) - o for v in vs]; ou = s.r.random() if off else 0; ov = (s.r.randrange(k) / k if k > 1 else s.r.random()) if off else 0
-        j = 1 + (s.r.random() - .5) * 2 * s.var; t = tint or s.t; t = tuple(min(1, x * j) for x in t)
+        t = s.r.random(); mk = s.m
+        if tint and tint != (1, 1, 1): s.mat(s.m.partition('__')[0], tint); mk, s.m = s.m, mk
         for f, uv in zip(fs, uvs):
             f = [i + b for i in f]; uv = [(u / S + ou, w / S + ov) for u, w in uv]
             if flip: f.reverse(); uv.reverse()
-            n['f'].append(tuple(f)); n['uv'].append(uv); n['m'].append(s.m); n['c'].append(t); n['sm'].append(smooth)
+            n['f'].append(tuple(f)); n['uv'].append(uv); n['m'].append(mk); n['c'].append(t); n['sm'].append(smooth)
         return s
     # -- primitives
     def box(s, c, size, ch=None, grain=None, grid=True, keep=None, rot=None, tint=None, faces='xXyYzZ'):
@@ -78,9 +104,10 @@ class Builder:
         if s.skip(size, keep): return s
         if rot is not None: s.push(Matrix.Translation(c) @ (rot if isinstance(rot, Matrix) else Matrix.Rotation(rot, 4, 'Z'))); c = (0, 0, 0)
         g = grain if grain is not None else max(range(3), key=lambda i: size[i]); mn = min(size); cx = V(c); h = [sx / 2, sy / 2, sz / 2]
-        if ch is None: ch = min(.02, mn * .14) if mn >= .075 and faces == 'xXyYzZ' else 0
+        if ch is None: ch = min(.012, mn * .12) if mn >= .012 and faces == 'xXyYzZ' else 0
         big = sorted(size)[1] > .7 and sorted(size)[2] > 2.4 and s.level == 0 and grid
-        if s.level or big: ch = 0
+        if s.level: ch = 0
+        if ch: big = False
         vs, fs, uv = [], [], []
         def quad(ax, sg):
             a, b = [i for i in range(3) if i != ax]
@@ -138,11 +165,12 @@ class Builder:
     def beam(s, p0, p1, w, h=None, kind='box', up=None, t=None, keep=None, tint=None):
         h = h or w; t = t or max(.008, min(w, h) * .09); a, b = w / 2, h / 2
         if s.level == 2 or (s.level == 1 and max(w, h) < .16): kind = 'box'
-        p = dict(box=[(-a, -b), (a, -b), (a, b), (-a, b)], I=[(-a, -b), (a, -b), (a, -b + t), (t / 2, -b + t), (t / 2, b - t), (a, b - t), (a, b), (-a, b), (-a, b - t), (-t / 2, b - t), (-t / 2, -b + t), (-a, -b + t)],
+        e = min(.010, min(a, b) * .22); bx = [(-a + e, -b), (a - e, -b), (a, -b + e), (a, b - e), (a - e, b), (-a + e, b), (-a, b - e), (-a, -b + e)]
+        p = dict(box=bx, I=[(-a, -b), (a, -b), (a, -b + t), (t / 2, -b + t), (t / 2, b - t), (a, b - t), (a, b), (-a, b), (-a, b - t), (-t / 2, b - t), (-t / 2, -b + t), (-a, -b + t)],
             C=[(-a, -b), (a, -b), (a, -b + t), (-a + t, -b + t), (-a + t, b - t), (a, b - t), (a, b), (-a, b)], L=[(-a, -b), (a, -b), (a, -b + t), (-a + t, -b + t), (-a + t, b), (-a, b)], T=[(-a, b - t), (-t / 2, b - t), (-t / 2, -b), (t / 2, -b), (t / 2, b - t), (a, b - t), (a, b), (-a, b)])[kind]
         return s.sweep(p, p0, p1, up, keep, tint=tint)
     def segs(s, r, seg=None):
-        q = seg or max(6, min(40, int(7 + r * 30))); return q if s.level == 0 else max(5, int(q * .55)) if s.level == 1 else max(4, int(q * .3)) if r < .4 else max(8, int(q * .38))
+        q = seg if seg and seg <= 6 else max(int((seg or 0) * 2.2), 12, min(96, int(14 + r * 90))); return q if s.level == 0 else max(5, int(q * .55)) if s.level == 1 else max(4, int(q * .3)) if r < .4 else max(8, int(q * .38))
     def lathe(s, prof, o=(0, 0, 0), axis=(0, 0, 1), seg=None, keep=None, swap=False, arc=None, tint=None, smooth=True, ref=None):
         """prof: (radius, height) list, bottom to top on the outside; swap puts the grain along the axis."""
         R = max(p[0] for p in prof); hs = [p[1] for p in prof]
@@ -170,11 +198,11 @@ class Builder:
         if r > .3 and L > 2.2 and s.level == 0: k = min(14, int(L / 1.1)); i = 1 if ch else 0; p[i:i + 2] = [(lerp(p[i][0], p[i + 1][0], j / k), lerp(p[i][1], p[i + 1][1], j / k)) for j in range(k + 1)]
         if caps: p = [(0, p[0][1])] + p + [(0, p[-1][1])]
         return s.lathe(p, p0, d, seg, True, swap=(L > 2 * r) if swap is None else swap, tint=tint)
-    def tube(s, pts, r, seg=None, keep=None, tint=None, caps=True):
+    def tube(s, pts, r, seg=None, keep=None, tint=None, caps=True, curve=True):
         pts = [V(p) for p in pts]; L = sum((pts[i + 1] - pts[i]).length for i in range(len(pts) - 1))
         if s.skip((L, 2 * r, 2 * r), keep): return s
         if s.level and len(pts) > 5: pts = pts[::2] + ([pts[-1]] if len(pts) % 2 == 0 else [])
-        n = min(s.segs(r, seg), 12); vs = []; T = [(pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized() for i in range(len(pts))]; a = T[0].orthogonal().normalized(); w = [0]
+        pts = [V(p) for p in smooth(pts)] if len(pts) > 3 and curve else pts; n = max(8, min(s.segs(r, seg), 16)); vs = []; T = [(pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized() for i in range(len(pts))]; a = T[0].orthogonal().normalized(); w = [0]
         for i, p in enumerate(pts):
             a = (a - T[i] * a.dot(T[i])).normalized(); b = T[i].cross(a); vs += [p + (a * math.cos(2 * pi * k / n) + b * math.sin(2 * pi * k / n)) * r for k in range(n)]
             if i: w.append(w[-1] + (p - pts[i - 1]).length)
@@ -242,10 +270,11 @@ class Builder:
         p0, p1 = V(p0), V(p1); k = max(1, round((p1 - p0).length / sp))
         for i in range(k + 1): s.rivet(p0.lerp(p1, i / k), n, r, tint)
         return s
-    def rivet(s, p, n, r=.012, tint=None, k=5):
+    def rivet(s, p, n, r=.012, tint=None, k=8):
         if s.level: return s
-        n = V(n).normalized(); a = n.orthogonal().normalized(); b = n.cross(a); p = V(p); v = [p + (a * math.cos(2 * pi * i / k) + b * math.sin(2 * pi * i / k)) * r - n * .001 for i in range(k)] + [p + n * r * .62]
-        return s.add(v, [(i, (i + 1) % k, k) for i in range(k)], [[(0, 0), (.01, 0), (.01, .01)]] * k, True, tint)
+        n = V(n).normalized(); a = n.orthogonal().normalized(); b = n.cross(a); p = V(p); v = [p + (a * math.cos(2 * pi * i / k) + b * math.sin(2 * pi * i / k)) * r * q + n * (r * h - .001) for q, h in ((1, 0), (.86, .42), (.5, .68)) for i in range(k)] + [p + n * r * .76]
+        f = [(j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i) for j in range(2) for i in range(k)] + [(2 * k + i, 2 * k + (i + 1) % k, 3 * k) for i in range(k)]
+        return s.add(v, f, [[(.0, 0), (.004, 0), (.004, .004), (0, .004)][:len(q)] for q in f], True, tint)
     def ring(s, o, axis, R, k, r=.012, out=True, arc=(0, 2 * pi), ref=None):
         """Rivets round a cylinder (out) or on a flat disc (not out)."""
         if s.level: return s
@@ -287,38 +316,50 @@ def _dirs(n):
     for i in range(n): u = (i + .5) / n; r = math.sqrt(u); t = i * 2.399963; out.append((r * math.cos(t), r * math.sin(t), math.sqrt(1 - u)))
     return out
 DIRS = _dirs(18)
+def smooth(P, k=4):
+    P = [V(p) for p in P]; n = len(P); out = [P[0]]
+    for i in range(n - 1):
+        a, b = P[i], P[i + 1]; L = (b - a).length
+        if L < 1e-6: continue
+        ta = (b - P[i - 1]).normalized() * L if i else b - a; tb = (P[i + 2] - a).normalized() * L if i + 2 < n else b - a
+        for j in range(1, k + 1): t = j / k; t2, t3 = t * t, t ** 3; out.append(a * (2 * t3 - 3 * t2 + 1) + ta * (t3 - 2 * t2 + t) + b * (3 * t2 - 2 * t3) + tb * (t3 - t2))
+    return out
+def masks(objs, b, samples=12):
+    """Cavity, dust and edge wear computed by Cycles straight into vertex colours."""
+    import bmesh
+    m = bpy.data.materials.new('mask_'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); L = nt.links
+    def n(t, *i, **q):
+        x = nt.nodes.new('ShaderNode' + t); [setattr(x, a, c) for a, c in q.items()]
+        for j, v in enumerate(i):
+            if isinstance(v, bpy.types.NodeSocket): L.new(v, x.inputs[j])
+            elif v is not None: x.inputs[j].default_value = v
+        return x
+    ma = lambda op, *i, c=False: n('Math', *i, operation=op, use_clamp=c).outputs[0]; ss = lambda v, lo, hi, a=0., c=1.: n('MapRange', v, lo, hi, a, c, interpolation_type='SMOOTHSTEP').outputs[0]
+    g = n('NewGeometry'); ao = n('AmbientOcclusion', samples=6); ao.inputs['Distance'].default_value = b.ao; a2 = n('AmbientOcclusion', samples=6); a2.inputs['Distance'].default_value = .22; P = n('SeparateXYZ', g.outputs['Position']).outputs; N = n('SeparateXYZ', g.outputs['Normal']).outputs
+    noi = n('TexNoise', g.outputs['Position']); noi.inputs['Scale'].default_value = 1.6; noi.inputs['Detail'].default_value = 6; low = ss(ma('ADD', P[2], ma('MULTIPLY', noi.outputs[0], b.mud * .9)), b.ground + b.mud * .25, b.ground + b.mud * 1.5, 1., 0.); up = ss(N[2], .4, .95)
+    dust = ma('MULTIPLY', b.dust, ma('ADD', ma('ADD', ma('MULTIPLY', low, .75), ma('MULTIPLY', up, .55)), ma('MULTIPLY', ss(a2.outputs['AO'], .2, .8, 1., 0.), .3)), c=True); cav = ma('MULTIPLY', ss(ao.outputs['AO'], .02, .95, 0., 1.), ss(a2.outputs['AO'], 0., .75, .35, 1.)); ed = ss(g.outputs['Pointiness'], .53, .62)
+    em = n('Emission', n('CombineColor', cav, dust, ed).outputs[0]); L.new(em.outputs[0], n('OutputMaterial').inputs[0]); sc = bpy.context.scene; fl = []
+    if b.ground is not None: fl = [kit.mesh('gnd_', [(-60, -60, b.ground), (60, -60, b.ground), (60, 60, b.ground), (-60, 60, b.ground)], [(0, 1, 2, 3)])]
+    area = sum(p.area for o in objs for p in o.data.polygons); Lm = max(.02, math.sqrt(area * 2 / b.target) * 1.3)
+    for o in objs:
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        for _ in range(9):
+            es = [e for e in bm.edges if e.calc_length() > Lm]
+            if not es or len(bm.faces) > b.target * 1.5: break
+            bmesh.ops.triangulate(bm, faces=list({f for e in es for f in e.link_faces if len(f.verts) > 4})); es = [e for e in bm.edges if e.calc_length() > Lm]; bmesh.ops.subdivide_edges(bm, edges=es, cuts=1, use_grid_fill=True)
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.to_mesh(o.data); bm.free(); me = o.data; ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); me.color_attributes.active_color = ca; me.color_attributes.render_color_index = 0
+        keep = [s.material for s in o.material_slots]; [setattr(s, 'material', m) for s in o.material_slots]; kit.select([o]); sc.cycles.samples = samples; sc.render.bake.target = 'VERTEX_COLORS'; bpy.ops.object.bake(type='EMIT'); [setattr(s, 'material', k) for s, k in zip(o.material_slots, keep)]
+        me = o.data; q = np.empty(len(me.loops) * 4, 'f4'); me.color_attributes['Col'].data.foreach_get('color', q); q = q.reshape(-1, 4); r = np.empty(len(me.polygons), 'f4'); me.attributes['rnd'].data.foreach_get('value', r); lt = np.empty(len(me.polygons), 'i4'); me.polygons.foreach_get('loop_total', lt); q = np.stack([np.repeat(r, lt), q[:, 0], q[:, 1], q[:, 2]], 1); me.color_attributes['Col'].data.foreach_set('color', np.clip(q, 0, 1).astype('f4').ravel()); me.attributes.remove(me.attributes['rnd'])
+    for o in fl: bpy.data.objects.remove(o)
+    sc.render.bake.target = 'IMAGE_TEXTURES'; bpy.data.materials.remove(m)
 def realise(b, root):
-    """Turns a Builder into mesh objects under an empty called root; nodes first merged into one mesh for LOD1 and LOD2."""
-    objs = []; suf = f'_LOD{b.level}' if b.level else ''; nodes = {k: n for k, n in b.nodes.items() if n['f']}
-    if b.level:
-        allm = dict(o=V((0, 0, 0)), v=[], f=[], uv=[], m=[], c=[], sm=[], parent=None)
-        for n in nodes.values(): k = len(allm['v']); allm['v'] += [v + n['o'] for v in n['v']]; allm['f'] += [tuple(i + k for i in f) for f in n['f']]; [allm[q].extend(n[q]) for q in ('uv', 'm', 'c', 'sm')]
-        nodes = {b.name + suf: allm}
-    wv, wf = [], []
-    for n in nodes.values():
-        k = len(wv); wv += [v + n['o'] for v in n['v']]; wf += [tuple(i + k for i in f) for f, m in zip(n['f'], n['m']) if m not in ('glass', 'window_lit', 'letter')]
-    bvh = BVHTree.FromPolygons(wv, wf)
+    """Turns a Builder into mesh objects under an empty called root."""
+    objs = []; nodes = {k: n for k, n in b.nodes.items() if n['f']}
     for name, n in nodes.items():
         me = bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in n['v']], [], n['f']); ks = list(dict.fromkeys(n['m'])); [me.materials.append(mat(k)) for k in ks]; ix = {k: i for i, k in enumerate(ks)}
-        me.polygons.foreach_set('material_index', [ix[k] for k in n['m']]); me.polygons.foreach_set('use_smooth', n['sm']); ul = me.uv_layers.new(name='UVMap'); ul.data.foreach_set('uv', [x for f in n['uv'] for p in f for x in p])
-        me.update(); me.set_sharp_from_angle(angle=math.radians(38)); nrm = me.corner_normals; ca = me.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER') if False else me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); cache = {}; cols = []; o = n['o']
-        for p, t, mk in zip(me.polygons, n['c'], n['m']):
-            for li in p.loop_indices:
-                vi = me.loops[li].vertex_index; N = nrm[li].vector; key = (vi, round(N.x, 1), round(N.y, 1), round(N.z, 1)); a = cache.get(key)
-                if a is None:
-                    if mk in ('glass', 'window_lit') or not b.ao: a = 1.
-                    else:
-                        P = me.vertices[vi].co + o; q = P.lerp(p.center + o, .06) + N * .012; A = N.orthogonal().normalized(); B = N.cross(A); hit = 0.
-                        for dx, dy, dz in DIRS:
-                            d = A * dx + B * dy + N * dz; r = bvh.ray_cast(q, d, b.ao); dist = r[3] if r[0] is not None else 9e9
-                            if b.ground is not None and d.z < -1e-3: dist = min(dist, max(0, (q.z - b.ground) / -d.z))
-                            if dist < b.ao: hit += 1 - .55 * dist / b.ao
-                        a = 1 - hit / len(DIRS); a = b.aomin + (1 - b.aomin) * min(1, a * 1.12) ** 1.15
-                    cache[key] = a
-                cols += [t[0] * a, t[1] * a, t[2] * a, 1.]
-        ca.data.foreach_set('color', cols); me.color_attributes.active_color = ca
-        ob = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(ob); ob.location = o; objs.append((ob, n['parent']))
-    if b.level: objs[0][0].parent = None; return [objs[0][0]]
+        me.polygons.foreach_set('material_index', [ix[k] for k in n['m']]); me.polygons.foreach_set('use_smooth', n['sm']); ul = me.uv_layers.new(name='UVMap'); ul.data.foreach_set('uv', [x for f in n['uv'] for p in f for x in p]); me.attributes.new('rnd', 'FLOAT', 'FACE').data.foreach_set('value', n['c'])
+        me.update(); me.set_sharp_from_angle(angle=math.radians(38)); ob = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(ob); ob.location = n['o']; objs.append((ob, n['parent']))
+    masks([o for o, _ in objs], b)
     e = bpy.data.objects.new(root, None); bpy.context.collection.objects.link(e); by = {o.name: o for o, _ in objs}
     for o, p in objs:
         if p and p in by: o.parent = by[p]; o.location = o.location - b.nodes[p]['o']
@@ -332,65 +373,26 @@ def cols(b):
         vs = [c + V((x * z.x / 2, y * z.y / 2, w * z.z / 2)) for x in (-1, 1) for y in (-1, 1) for w in (-1, 1)]; o = kit.mesh(f'col_{i}', vs, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], smooth=False); out.append(o)
     return out
 
-def shrink(f):
-    """Packs normals to int8 and vertex colours to uint8 (KHR_mesh_quantization, read natively by three.js)."""
-    d = open(f, 'rb').read(); jl = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + jl]); bn = d[28 + jl:]; bv = j['bufferViews']; ac = j['accessors']; new = {}; kinds = {}
-    for m in j['meshes']:
-        for p in m['primitives']:
-            for k, a in p['attributes'].items(): kinds[a] = k
-    for i, a in enumerate(ac):
-        k = kinds.get(i)
-        if k not in ('NORMAL', 'COLOR_0'): continue
-        v = bv[a['bufferView']]; o = v.get('byteOffset', 0) + a.get('byteOffset', 0); ct = {5126: '<f4', 5123: '<u2', 5121: 'u1'}[a['componentType']]; nc = {'VEC3': 3, 'VEC4': 4}[a['type']]
-        x = np.frombuffer(bn, ct, a['count'] * nc, o).reshape(-1, nc).astype(float)
-        if k == 'NORMAL' and ct == '<f4': q = np.zeros((len(x), 4), np.int8); q[:, :3] = np.round(np.clip(x, -1, 1) * 127); new[i] = (q.tobytes(), 5120, 'VEC3')
-        if k == 'COLOR_0':
-            x = x / {'<f4': 1, '<u2': 65535, 'u1': 255}[ct]; q = np.full((len(x), 4), 255, np.uint8); q[:, :3] = np.round(np.clip(x[:, :3], 0, 1) * 255); new[i] = (q.tobytes(), 5121, 'VEC4')
-    out = bytearray(); nb = []; done = {}
-    used = {a['bufferView']: i for i, a in enumerate(ac) if 'bufferView' in a}
-    for i, v in enumerate(bv):
-        ai = used.get(i); o = v.get('byteOffset', 0); data = bn[o:o + v['byteLength']]; w = dict(v)
-        if ai in new: data, c, t = new[ai]; ac[ai].update(componentType=c, type=t, normalized=True, byteOffset=0); w['byteStride'] = 4; [ac[ai].pop(z, None) for z in ('min', 'max')]
-        while len(out) % 4: out.append(0)
-        w['byteOffset'] = len(out); w['byteLength'] = len(data); out += data; nb.append(w)
-    while len(out) % 4: out.append(0)
-    j['bufferViews'] = nb; j['buffers'][0]['byteLength'] = len(out); e = 'KHR_mesh_quantization'
-    for k in ('extensionsUsed', 'extensionsRequired'): j[k] = sorted(set(j.get(k, []) + [e]))
-    s = json.dumps(j, separators=(',', ':')).encode(); s += b' ' * (-len(s) % 4); open(f, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(s) + len(out)) + struct.pack('<II', len(s), 0x4E4F534A) + s + struct.pack('<II', len(out), 0x004E4942) + bytes(out))
-
-def shot(name, objs, views, samples=14, size=(900, 600), ground=0.):
-    """views: (eye, look, lens). Vertex colours are multiplied in for the picture only."""
-    s = bpy.context.scene; s.cycles.samples = samples; s.render.resolution_x, s.render.resolution_y = size; s.view_settings.view_transform = 'AgX'; links = []
-    for m in bpy.data.materials:
-        c = m.node_tree.nodes.get('COL') if m.node_tree else None
-        if c and m.users:
-            nt = m.node_tree; b = kit.principled(m); a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; x = nt.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1; nt.links.new(c.outputs[0], x.inputs[6]); nt.links.new(a.outputs[0], x.inputs[7]); nt.links.new(x.outputs[2], b.inputs['Base Color']); links.append((nt, a, x, c, b))
-    vis = set(objs); hid = [o for o in s.objects if o.type == 'MESH' and o not in vis]
-    for o in hid: o.hide_render = True
-    made = []; sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.6; sun.angle = .02; sun.color = (1, .93, .82); so = bpy.data.objects.new('sun', sun); so.rotation_euler = (.85, .15, .75); s.collection.objects.link(so); made.append(so)
-    w = s.world; w.use_nodes = True; bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (.5, .62, .8, 1); bg.inputs[1].default_value = .75
-    if ground is not None: made.append(kit.mesh('floor_', [(-200, -200, ground - .003), (200, -200, ground - .003), (200, 200, ground - .003), (-200, 200, ground - .003)], [(0, 1, 2, 3)], kit.material('floor_', (.3, .25, .18), .95)))
-    cam = bpy.data.cameras.new('cam'); c = bpy.data.objects.new('cam', cam); s.collection.objects.link(c); s.camera = c; made.append(c)
-    for i, (e, l, f) in enumerate(views):
-        c.location = V(e); c.rotation_euler = (V(l) - V(e)).to_track_quat('-Z', 'Y').to_euler(); cam.lens = f; s.render.filepath = os.path.join(kit.ROOT, 'shots', 'blender', f'rail_{name}_{i}.png'); bpy.ops.render.render(write_still=True)
-    for o in made: bpy.data.objects.remove(o)
-    for o in hid: o.hide_render = False
-    for nt, a, x, c, b in links: nt.links.new(c.outputs[0], b.inputs['Base Color']); nt.nodes.remove(a); nt.nodes.remove(x)
-
-def make(name, fn, views=(), tags=(), notes='', levels=(0, 1, 2), ground=0., lodshot=False, ao=1.3, cull=None, q=82, **kw):
-    kit.reset(); META.clear(); objs = []; counts = []; n0 = None; cs = []
-    for lv in levels:
-        a = dict(ao=ao, ground=ground, **kw)
-        if cull: a['cull'] = cull
-        b = Builder(name, lv, **a); fn(b); o = realise(b, name); objs.append(o); counts.append(kit.tris([x for x in o if x.type == 'MESH']))
-        if lv == 0: cs = cols(b)
-    if '--noexport' not in sys.argv:
-        f = os.path.join(OUT, name + '.glb'); os.makedirs(OUT, exist_ok=True); kit.select([x for o in objs for x in o] + cs)
-        bpy.ops.export_scene.gltf(filepath=f, export_format='GLB', use_selection=True, export_yup=True, export_animations=False, export_image_format='WEBP', export_image_quality=q, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_extras=False)
-        shrink(f); pts = [x.matrix_world @ V(c) for x in objs[0] if x.type == 'MESH' for c in x.bound_box]; bpy.context.view_layer.update(); pts = [x.matrix_world @ V(c) for x in objs[0] if x.type == 'MESH' for c in x.bound_box]
-        sz = [round(max(p[i] for p in pts) - min(p[i] for p in pts), 2) for i in range(3)]
-        d = os.path.join(kit.ROOT, '.tmp', 'rail', 'cat'); os.makedirs(d, exist_ok=True); json.dump(dict(name=name, file=f'rail/{name}.glb', size=[sz[0], sz[2], sz[1]], tris=counts[0], lods=counts, tags=list(tags), notes=notes), open(os.path.join(d, name + '.json'), 'w'))
-        print('EXPORTED', name, os.path.getsize(f) // 1024, 'KB', 'lods', counts, 'size', sz)
+def make(name, fn, views=(), tags=(), notes='', ground=0., ao=1.3, target=300000, dust=.8, mud=1.2, area='rail', ctx=None, **kw):
+    """Builds, bakes masks, renders, exports SourceArt/<area>/<name>.glb without images; surfaces are in SourceArt/rail/materials.json."""
+    kit.reset(); META.clear(); t0 = time.time(); b = Builder(name, 0, ao=ao, ground=ground, **kw); b.target, b.dust, b.mud = target, dust, mud; fn(b); objs = realise(b, name); ms = [o for o in objs if o.type == 'MESH']; bpy.context.view_layer.update()
+    nt = kit.tris(ms); pts = [x.matrix_world @ V(c) for x in ms for c in x.bound_box]; sz = [round(max(p[i] for p in pts) - min(p[i] for p in pts), 2) for i in range(3)]
+    print('BUILT', name, nt, sz, f'{time.time() - t0:.0f}s', flush=True)
     if '--noshot' not in sys.argv:
-        shot(name, objs[0], views, ground=ground)
-        if lodshot and len(objs) > 1: shot(name + '_lod1', objs[1], views[:1], ground=ground); shot(name + '_lod2', objs[2], views[:1], ground=ground)
+        v = [views[int(a[7:])] for a in sys.argv if a.startswith('--view=')] or views; stage.shoot('rail_' + name, ms, v or None, z0=ground, samples=int(next((a[10:] for a in sys.argv if a.startswith('--samples=')), 24)))
+    if '--noexport' not in sys.argv:
+        cs = cols(b); [setattr(c, 'name', f'UCX_body_{i + 1:02d}') for i, c in enumerate(cs)]; mats = {}
+        for m in {m for o in ms for m in o.data.materials}:
+            p = kit.principled(m); a = m.get('avg')
+            if a:
+                mats[m.name] = json.loads(m['entry'])
+                for k in ('Base Color', 'Roughness', 'Metallic', 'Normal'): [m.node_tree.links.remove(l) for l in list(p.inputs[k].links)]
+                p.inputs['Base Color'].default_value = (*a[:3], 1); p.inputs['Roughness'].default_value = min(1, a[3]); p.inputs['Metallic'].default_value = a[4]
+        f = os.path.join(os.path.dirname(OUT), area, name + '.glb'); os.makedirs(os.path.dirname(f), exist_ok=True); kit.select(objs + cs); import io, contextlib
+        with contextlib.redirect_stdout(io.StringIO()): bpy.ops.export_scene.gltf(filepath=f, export_format='GLB', use_selection=True, export_apply=True, export_yup=True, export_animations=False, export_image_format='NONE', export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_extras=False)
+        import fcntl; mf = os.path.join(OUT, 'materials.json'); cf = os.path.join(os.path.dirname(OUT), area, 'catalog.json')
+        with open(os.path.join(kit.ROOT, '.tmp', 'rail.lock'), 'w') as lk:
+            fcntl.flock(lk, fcntl.LOCK_EX); d = json.load(open(mf)) if os.path.exists(mf) else {'_about': 'Slots used by SourceArt/rail and by props flagged surfaces=rail. UVs are already in tiles. Normals DirectX.', '_formula': FORMULA}; d['_formula'] = FORMULA; d.update(mats); json.dump(d, open(mf, 'w'), indent=1)
+            c = json.load(open(cf)) if os.path.exists(cf) else []; c = [x for x in c if x['name'] != name] + [dict(name=name, file=f'{area}/{name}.glb', size=sz, tris=nt, tags=list(tags), sockets=[o.name for o in objs if o.type == 'EMPTY'][1:], notes=notes, nodes=[o.name for o in ms], materials=sorted({m.name for o in ms for m in o.data.materials}), surfaces='rail/materials.json', collision=len(cs))]; c.sort(key=lambda x: x['name']); open(cf, 'w').write('[\n' + ',\n'.join(json.dumps(x) for x in c) + '\n]\n')
+        print('EXPORTED', name, os.path.getsize(f) // 1024, 'KB', f'{time.time() - t0:.0f}s', flush=True)
+FORMULA = 'Vertex colour: R random per part, G cavity (1 open), B dust, A edge wear. big/fine/streak = world-space noise 0..1. c = BC*tint*(.84+.32R)*lerp(.82,1.1,big); c = lerp(c, chip, .85*A*smoothstep(.40,.58,fine)); c = lerp(c, c*(.40,.30,.21), .55*grime*smoothstep(.52,.74,streak)); c *= lerp(.30,1,G); d = .85*grime*B*lerp(.25,1,smoothstep(.34,.62,(big+fine)/2)); c = lerp(c, (.33,.25,.165) linear, d); roughness = lerp(ORM.g,.95,d); metallic = ORM.b*(1-d).'

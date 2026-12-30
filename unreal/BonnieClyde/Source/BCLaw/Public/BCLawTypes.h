@@ -295,6 +295,9 @@ struct FBCOutlaw
 	float Personal = 0.f;
 	int32 CrewId = 0;
 	float Involvement = 0.f;
+	/** Effective heat at the last refresh: changes in it start and end pursuits. */
+	float Shown = 0.f;
+	bool bEvaded = false;
 	float Peak = 0.f;
 	float Bounty = 0.f;
 	float Federal = 0.f;
@@ -351,7 +354,16 @@ struct FBCOutlaw
 	float RoundIn = 20.f;
 	double LastBribe = -1.0e9;
 
-	double SharedCarSince = 0.0;
+	/** Seconds at the wheel with a wanted passenger while officers watch. */
+	float SharedCarTime = 0.f;
+	/** When officers fired at them lately. Keeps six guns from firing at one person in the same moment. */
+	TArray<double> ShotTimes;
+	double NextSighting = 0.0;
+	FName HauntAt;
+	float HauntTime = 0.f;
+	bool bHauntNoted = false;
+	int32 RoadEdge = INDEX_NONE;
+	FName LastPlate;
 	int32 Arrests = 0;
 	int32 Bribes = 0;
 	int32 Escapes = 0;

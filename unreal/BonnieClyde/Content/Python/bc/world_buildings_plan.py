@@ -320,6 +320,8 @@ def solve(design):
         if floor.level == 0:
             connect(plan, floor, start[:1], [q for q in wanted if q[-1] is not None], taken, arches)
         else:
+            if floor.rooms[0].kind == 'solid':
+                continue
             shafts = [r for r in floor.rooms if r.kind in STACK and any(r.id in (l['low'], l['high']) for l in plan.links)]
             if not shafts:
                 raise PlanError('level %d has no stair' % floor.level)
@@ -331,6 +333,13 @@ def solve(design):
         for r in rear:
             if _place(plan, 0, r, None, outer(r, 'b'), design.get('back_kind', 'back'), taken, side='b', locked=design.get('back_locked', False)):
                 break
+    # Storeys nobody can walk to: windows and a lit room behind them, no furniture.
+    for i in range(design.get('dummy_floors', 0)):
+        height = design.get('storey', 3.6)
+        floor = Floor(len(design['floors']) + i, plan.top, height)
+        floor.rooms.append(Room('solid%d' % (i + 1), 'solid', 'solid', floor.level, rect, plan.top, height - SLAB))
+        plan.floors.append(floor)
+        plan.top += height
     windows(plan, design, outer, taken)
     return plan
 

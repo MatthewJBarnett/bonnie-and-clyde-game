@@ -74,7 +74,7 @@ def fruit(c, kind, x, y, r):
         for i in range(-3, 4): sph(X + i * q * .27, Y + abs(i) ** 1.5 * q * .05, q * .2, '7fae45')
     elif kind == 'fish': c.d.ellipse((X - q * 1.1, Y - q * .35, X + q * .8, Y + q * .35), fill=rgb('8fa3ab'), outline=rgb('2d3b44'), width=3); c.d.polygon([(X + q * .7, Y), (X + q * 1.2, Y - q * .4), (X + q * 1.2, Y + q * .4)], fill=rgb('6f858f')); c.d.ellipse((X - q * .85, Y - q * .1, X - q * .75, Y), fill=(20, 20, 20, 255))
     elif kind == 'cup': c.d.pieslice((X - q * .7, Y - q * .9, X + q * .7, Y + q * .7), 0, 180, fill=rgb('f2ead6')); c.d.ellipse((X - q * .7, Y - q * .25, X + q * .7, Y + q * .05), fill=rgb('3a1c0c')); c.d.arc((X + q * .4, Y - q * .1, X + q * 1.05, Y + q * .5), -90, 100, fill=rgb('f2ead6'), width=int(q * .12)); c.d.ellipse((X - q, Y + q * .55, X + q, Y + q * .85), fill=rgb('f2ead6'))
-    elif kind == 'star': c.d.regular_polygon((X, Y, q), 5, fill=rgb('f0dca0')); 
+    elif kind == 'star': c.d.polygon([(X + q * (1 if i % 2 == 0 else .4) * math.sin(i * math.pi / 5), Y - q * (1 if i % 2 == 0 else .4) * math.cos(i * math.pi / 5)) for i in range(10)], fill=rgb('c08a2a'), outline=rgb('5a3010'), width=4) 
     elif kind == 'wheat':
         for s in (-.6, -.2, .2, .6):
             c.d.line((X, Y + q, X + s * q, Y - q * .4), fill=rgb('c99a3c'), width=int(q * .05))
@@ -227,7 +227,7 @@ for _k, _s in (('cabin', 41), ('plains', 52), ('river', 63)):
 @pr('eyechart', 240, 420, age=.4)
 def _(c): c.rect(0, 0, 1, 1, 'f3ecd8'); [c.text(t, .5, y, min(.84, .3 + .1 * len(t)) if i else .25, h, '14110f', 'slab') for i, (t, y, h) in enumerate((('E', .13, .15), ('F P', .3, .10), ('T O Z', .43, .075), ('L P E D', .54, .055), ('P E C F D', .63, .042), ('E D F C Z P', .71, .032), ('F E L O P Z D', .78, .024), ('D E F P O T E C', .84, .018)))]
 @pr('diploma', 380, 280, age=.5)
-def _(c): c.rect(0, 0, 1, 1, 'efe4c2'); c.frame(.05, '2b2622', .006); c.text('Southwestern College of Medicine', .5, .2, .78, .09, '1d1510', 'serifi'); c.text('be it known that', .5, .33, .25, .035, '1d1510', 'ital'); c.text('Hollis Finch', .5, .46, .5, .1, '1d1510', 'ital'); c.copy(.15, .58, .7, .16, 5, '4a433b', 7); c.ell(.2, .84, .07, 'b03a24', line='7a1c12'); c.line([(.5, .88), (.9, .88)], '1d1510', .003); c.text('Registrar', .7, .92, .12, .03, '1d1510', 'ital')
+def _(c): c.rect(0, 0, 1, 1, 'efe4c2'); c.frame(.05, '2b2622', .006); c.text('Red River College of Medicine', .5, .2, .78, .09, '1d1510', 'serifi'); c.text('be it known that', .5, .33, .25, .035, '1d1510', 'ital'); c.text('Hollis Finch', .5, .46, .5, .1, '1d1510', 'ital'); c.copy(.15, .58, .7, .16, 5, '4a433b', 7); c.ell(.2, .84, .07, 'b03a24', line='7a1c12'); c.line([(.5, .88), (.9, .88)], '1d1510', .003); c.text('Registrar', .7, .92, .12, .03, '1d1510', 'ital')
 @pr('license', 260, 200, age=.5)
 def _(c): c.rect(0, 0, 1, 1, 'e9dfbf'); c.frame(.05, '2f5a40', .02); c.text('STATE OF TEXAS', .5, .24, .7, .12, '2f5a40', 'slab'); c.text('LICENSE TO DO BUSINESS', .5, .4, .7, .07, '1d1510', 'sans'); c.copy(.15, .52, .7, .3, 6, '4a433b', 9)
 @pr('sheetmusic', 480, 320, age=.5)

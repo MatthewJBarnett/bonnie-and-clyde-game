@@ -6,7 +6,7 @@ import kit, trucks_mat as TM
 from trucks_mat import style, flat, spec, SPEC
 pi = math.pi; HP = pi / 2
 PARTS = []; CUR = {'node': 'body', 'lod': None, 'uv': 1.}; PIV = {}; PAR = {}; EMPTY = {}; WHEELS = []
-FLAT = ('glass', 'light_', 'plate', 'decal', 'siren_light')
+FLAT = ('glass', 'light_', 'plate', 'decal', 'siren_light', 'window_lit')
 lerp = lambda a, b, t: a + (b - a) * t
 def mat(st): return flat(st) if st.startswith(FLAT) else style(st)
 
@@ -569,6 +569,8 @@ def finish(name, paint, final=False, views=None, size=4096, note='', tags=(), zo
     for nd, it in nodes.items():
         pv = PIV.get(nd, V()); o = applyall(build(nd, shift(it, pv), fm)); ob[nd] = o; objs.append(o); o.location = pv
         if nd.startswith('wheel_'): o.name = nd + '_mesh'; h = empty(nd, pv, root); o.location = (0, 0, 0); o.parent = h; ob[nd] = h
+    for nd in nodes:
+        if nd.startswith('wheel_') and PAR.get(nd) in ob: ob[nd].parent = ob[PAR[nd]]; ob[nd].location = PIV[nd] - PIV[PAR[nd]]
     for nd in nodes:
         if not nd.startswith('wheel_'):
             pr = PAR.get(nd); ob[nd].parent = ob[pr] if pr in ob else root

@@ -49,6 +49,10 @@ for n, k in {
  'wood_x': dict(kind='wood', col=(.22, .155, .10), rough=.88, grain='x', dust=.5, hz=2, bump=.35, var=.35),
  'wood_z': dict(kind='wood', col=(.22, .155, .10), rough=.86, grain='z', dust=.45, hz=1.6, bump=.35, var=.35),
  'wood_oil': dict(kind='wood', col=(.13, .065, .03), rough=.5, grain='y', dust=.35, bump=.15, var=.3),
+ 'wood_oakz': dict(kind='wood', col=(.24, .14, .07), rough=.75, grain='z', dust=.4, bump=.2, var=.3),
+ 'stoneware': dict(col=(.36, .29, .20), rough=.35, var=.2, dust=.25),
+ 'cork': dict(col=(.35, .22, .11), rough=.9, var=.4, bump=.3),
+ 'jar': dict(col=(.30, .38, .36), rough=.08, var=.05, dust=.12),
  'oak': dict(kind='wood', col=(.30, .17, .075), rough=.62, grain='z', dust=.3, bump=.2, var=.3),
  'oak_y': dict(kind='wood', col=(.30, .17, .075), rough=.62, grain='y', dust=.3, bump=.2, var=.3),
  'core': dict(kind='core', col=(.055, .05, .045), rough=.6, metal=.5, dust=.35),
@@ -105,7 +109,7 @@ def style(name):
         w1 = M_('SINE', M_('MULTIPLY', M_('ADD', Y, Z), 2400.)); w2 = M_('SINE', M_('MULTIPLY', M_('SUBTRACT', M_('ADD', X, Y), Z), 2400.)); h = M_('ADD', M_('MULTIPLY', g.noise(3.2, 5), 3.), M_('MULTIPLY', M_('MAXIMUM', w1, w2), .04)); c = g.mix(g.ramp(g.noise(1.7, 8), .48, .74), c, tuple(q * .55 for q in base)); c = g.mix(M_('MULTIPLY', g.ramp(g.noise(1., 5, stretch=(9., 9., .8)), .56, .72), .5), c, tuple(q * .42 for q in base))
     if k['hue']: tone = M_('ADD', 1 - k['hue'], M_('MULTIPLY', isl, 2 * k['hue'])); cc = g.n('ShaderNodeCombineColor'); [g.put(cc.inputs[i], tone) for i in range(3)]; c = g.mix(1., c, cc.outputs[0], 'MULTIPLY')
     g.co = co0; big = g.noise(k['vs'], 7); fine = g.noise(70., 5)
-    c = g.mix(1., c, g.mix(big, (1 - k['var'] * 1.6,) * 3, (1 + k['var'] * 1.6,) * 3), 'MULTIPLY'); r = M_('ADD', r, M_('MULTIPLY', M_('SUBTRACT', fine, .5), .20 if r > .3 else .10), True)
+    c = g.mix(1., c, g.mix(big, (1 - k['var'] * 1.6,) * 3, (1 + k['var'] * 1.6,) * 3), 'MULTIPLY'); r = M_('ADD', r, M_('MULTIPLY', M_('SUBTRACT', fine, .5), .20 if k['rough'] > .3 else .10), True)
     if k['fade']: f = M_('MULTIPLY', M_('MULTIPLY', g.ramp(up, .2, .95), g.ramp(g.noise(2.2, 6), .25, .7)), k['fade']); lum = sum(base) / 3; c = g.mix(f, c, tuple(q * .45 + lum * .55 + .05 for q in base)); r = g.fmix(f, r, .62)
     wear = 0.
     if k['rust']:
@@ -168,9 +172,11 @@ def flat(name):
     elif name == 'light_lens': s((.72, .74, .72), .05); i['Alpha'].default_value = .22; m.use_backface_culling = False; m.surface_render_method = 'BLENDED'
     elif name == 'light_head': s((.85, .84, .80), .15); i['Emission Color'].default_value = (1, .86, .6, 1); i['Emission Strength'].default_value = 0; m.use_backface_culling = True
     elif name == 'light_tail': s((.36, .010, .006), .14); m.use_backface_culling = True
+    elif name == 'light_amber': s((.65, .22, .02), .15); m.use_backface_culling = True
     elif name == 'siren_light': s((.55, .02, .012), .15); m.use_backface_culling = True
     else:
         g = G(m); im = load_picture(name); im.name = name.replace(':', '_'); t = g.n('ShaderNodeTexImage'); t.image = im; g.put(i['Base Color'], t.outputs[0]); s2 = .55; i['Roughness'].default_value = s2
+        if name.startswith('window_lit'): g.put(i['Emission Color'], t.outputs[0]); i['Emission Strength'].default_value = 1.
         if name.startswith('decal'): x = g.math('GREATER_THAN', t.outputs[1], .45); g.put(i['Alpha'], x)
         m.use_backface_culling = True
     return m

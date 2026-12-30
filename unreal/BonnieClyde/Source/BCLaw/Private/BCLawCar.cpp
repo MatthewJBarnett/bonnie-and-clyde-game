@@ -100,7 +100,7 @@ void ABCLawCar::Drive(float DeltaSeconds)
 	Speed = FMath::Clamp(Speed, -700.f, 3700.f);
 
 	const float Grip = 850.f;
-	const float MaxCurve = FMath::Min(0.0023f, Grip / FMath::Max(1.f, Speed * Speed));
+	const float MaxCurve = FMath::Min(0.0016f, Grip / FMath::Max(1.f, Speed * Speed));
 	const float Turn = Speed * Steer * MaxCurve * DeltaSeconds;
 	const FRotator Yaw(0.0, GetActorRotation().Yaw + FMath::RadiansToDegrees(Turn), 0.0);
 	const FVector Forward = Yaw.Vector();

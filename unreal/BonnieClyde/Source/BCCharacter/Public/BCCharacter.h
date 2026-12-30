@@ -1,0 +1,331 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "BCCharacterMovement.h"
+#include "BCPlayStyle.h"
+#include "GameFramework/Character.h"
+#include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "BCCharacter.generated.h"
+
+class ABCPlayerController;
+class UBCAnimInstance;
+class UBCAppearanceComponent;
+class UBCFaceComponent;
+class UMotionWarpingComponent;
+class UPhysicalAnimationComponent;
+
+/** Who this is and what they wear. */
+USTRUCT(BlueprintType)
+struct BCCHARACTER_API FBCLook
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "Look") FName CastId;
+	/** None is the default of the body. */
+	UPROPERTY(BlueprintReadOnly, Category = "Look") FName Outfit;
+	UPROPERTY(BlueprintReadOnly, Category = "Look") FName Hat;
+	UPROPERTY(BlueprintReadOnly, Category = "Look") FName Mask;
+	UPROPERTY(BlueprintReadOnly, Category = "Look") bool bMaskOn = false;
+};
+
+/** Movement that others need to see and that is not in the movement mode. Four bytes and a bit. */
+USTRUCT()
+struct FBCPoseRep
+{
+	GENERATED_BODY()
+
+	/** 1 sprint, 2 aim, 4 low cover, 8 cover side right, 16 leaning out, 32 swimming fast. */
+	UPROPERTY() uint8 Flags = 0;
+	/** Direction of the wall normal, 256 to a circle. */
+	UPROPERTY() uint8 WallYaw = 0;
+	UPROPERTY() EBCTraverse Traverse = EBCTraverse::None;
+	/** In hundredths of a second. */
+	UPROPERTY() uint8 TraverseTime = 0;
+	/** Where somebody in a seat looks, relative to the world, 256 to a circle. */
+	UPROPERTY() uint8 ViewYaw = 0;
+	UPROPERTY() uint8 ViewPitch = 0;
+
+	bool operator==(const FBCPoseRep& Other) const
+	{
+		return Flags == Other.Flags && WallYaw == Other.WallYaw && Traverse == Other.Traverse && TraverseTime == Other.TraverseTime && ViewYaw == Other.ViewYaw && ViewPitch == Other.ViewPitch;
+	}
+	bool operator!=(const FBCPoseRep& Other) const { return !(*this == Other); }
+};
+
+/** The action clip that runs now. A new Serial starts it again. */
+USTRUCT()
+struct FBCClipRep
+{
+	GENERATED_BODY()
+
+	UPROPERTY() FName Clip;
+	UPROPERTY() uint8 Serial = 0;
+	UPROPERTY() bool bUpperBody = false;
+	UPROPERTY() bool bLoop = false;
+	UPROPERTY() bool bWarp = false;
+	UPROPERTY() float Rate = 1.f;
+	/** Server time. */
+	UPROPERTY() float StartTime = 0.f;
+	UPROPERTY() FVector_NetQuantize10 WarpLocation = FVector_NetQuantize10(ForceInitToZero);
+	UPROPERTY() FRotator WarpRotation = FRotator::ZeroRotator;
+};
+
+/** Knocked off the feet until a server time. */
+USTRUCT()
+struct FBCKnockRep
+{
+	GENERATED_BODY()
+
+	UPROPERTY() float Until = 0.f;
+	UPROPERTY() uint8 Serial = 0;
+	UPROPERTY() FVector_NetQuantize Impulse = FVector_NetQuantize(ForceInitToZero);
+};
+
+/** Bleeding out and being helped, in server time. All zero when standing. */
+USTRUCT()
+struct FBCDownRep
+{
+	GENERATED_BODY()
+
+	UPROPERTY() float Start = 0.f;
+	UPROPERTY() float End = 0.f;
+	UPROPERTY() float ReviveStart = 0.f;
+	UPROPERTY() float ReviveEnd = 0.f;
+	UPROPERTY() TObjectPtr<APawn> Reviver = nullptr;
+};
+
+/**
+ * One person: a player, a partner, or anybody else with a body definition.
+ * Health and weapons are a component that BCCombat adds; this class shows and moves the person and decides about helping, dying and coming back.
+ */
+UCLASS()
+class BCCHARACTER_API ABCCharacter : public ACharacter, public IBCCharacterInterface, public IBCCombatPawnInterface, public IBCAITarget
+{
+	GENERATED_BODY()
+
+public:
+	explicit ABCCharacter(const FObjectInitializer& ObjectInitializer);
+
+	// ---- for this module
+	UBCCharacterMovement* GetBCMovement() const { return BCMovement; }
+	UBCAppearanceComponent* GetAppearance() const { return Appearance; }
+	UBCFaceComponent* GetFace() const { return Face; }
+	/** Health, weapons and wounds. Null for the first moments of a life. */
+	IBCCombatantInterface* GetCombatant() const;
+	const FBCPlayStyle& GetStyle() const;
+	const FBCLook& GetLook() const { return Look; }
+
+	virtual bool IsDowned() const override { return Condition == EBCCondition::Down; }
+	EBCCondition GetCondition() const { return Condition; }
+	/** Can walk, take cover, vault. The same on the server and for the owner. */
+	bool CanAct() const;
+	bool IsRagdoll() const { return bRagdoll; }
+	bool IsHeldForGround() const { return bHoldForGround; }
+	/** Product of all speed factors, wounds included. */
+	float GetSpeedScale() const;
+	bool HasFreeVault() const { return bFreeVault; }
+	AActor* GetGazeTarget() const { return GazeTarget; }
+	EBCEmotion GetEmotion() const { return Emotion; }
+	USceneComponent* GetLeftHandGrip(FName& OutSocket) const { OutSocket = LeftGripSocket; return LeftGrip.Get(); }
+	/** World direction of the head and the gun, right for every kind of controller and seat. */
+	FRotator GetViewDirection() const;
+	/** 0 to 1 through the current vault or climb, on every machine. */
+	float GetTraverseAlpha() const;
+	EBCTraverse GetTraverseKind() const;
+	float TakeRecoilPose() { const float Value = RecoilPose; RecoilPose = 0.f; return Value; }
+	float GetServerTime() const;
+
+	/** Local. Jump key: over what is ahead if there is something, else a jump. */
+	void TraverseOrJump();
+	/** Local. */
+	void SetWantsCover(bool bWants);
+	/** Local. Asks the server to put the mask on or off. */
+	void RequestMask(bool bOn);
+
+	/** Server. Makes this person somebody of the cast (or a resident with a body definition). */
+	void SetCast(FName CastId);
+	/** Server. The one human or partner characters count as the players' side. */
+	void SetPlayerSide(bool bSide);
+	/** Server. For the special of the vault man. */
+	void SetFreeVault(bool bFree);
+	/** Server, from the controller. */
+	void SetSeatView(uint8 Yaw, uint8 Pitch);
+	/** Server, from the owner's machine: its ground has loaded. */
+	void ConfirmGround() { bOwnerHasGround = true; }
+	/** Server. Down or dead: gives up waiting. */
+	void GiveUp();
+	/** Server. Healthy, on their feet, nothing held over. */
+	void RestoreForRespawn();
+
+	/** From the movement component, on the machines that predict. */
+	void OnTraverseStarted(EBCTraverse Kind);
+	/** From the animation, on every machine. */
+	void OnFootstep(bool bLeft, const FVector& Location, float Loudness, FName Surface);
+	/** The body and its clips have loaded. */
+	void OnBodyReady();
+
+	// ---- IBCCharacterInterface
+	virtual float GetStaminaFraction() const override;
+	virtual float GetBreathFraction() const override;
+	virtual float GetBleedOutFraction() const override;
+	virtual float GetReviveFraction() const override;
+	virtual FName GetCastId() const override { return Look.CastId; }
+	virtual float GetStyleMod(FName Key) const override { return GetStyle().Mod(Key); }
+	virtual bool IsPlayerSide() const override { return bPlayerSide; }
+	virtual bool IsAimingNow() const override;
+	virtual bool IsInCover() const override;
+	virtual bool IsSprintingNow() const override;
+	virtual bool IsMasked() const override { return Look.bMaskOn; }
+	virtual const FBCSeat& GetSeat() const override { return ActiveSeat; }
+	virtual EBCHoldStance GetHoldStance() const override { return HoldStance; }
+	virtual void GetAimRay(FVector& OutOrigin, FVector& OutDirection) const override;
+	virtual float GetNoiseRadius() const override;
+	virtual USkeletalMeshComponent* GetBodyMesh() const override { return GetMesh(); }
+	virtual void SetRevivedBy(APawn* By, bool bReviving) override;
+	virtual void KnockDown(const FVector& ImpulseNs, float Seconds) override;
+	virtual void EnterSeat(const FBCSeat& NewSeat) override;
+	virtual void LeaveSeat(const FVector& Location, const FRotator& Rotation) override;
+	virtual void SetHoldStance(EBCHoldStance Stance) override;
+	virtual void SetOutfit(FName Outfit) override;
+	virtual void SetHat(FName Hat) override;
+	virtual void SetMask(FName Mask, bool bOn) override;
+	virtual void SetSpeedScale(FName Source, float Scale) override;
+	virtual void SetMovementLocked(FName Source, bool bLocked) override;
+	virtual void PlayClip(FName Clip, bool bUpperBody, bool bLoop, float Rate) override;
+	virtual void PlayWarpedClip(FName Clip, const FTransform& Target, float Rate) override;
+	virtual void StopClip(FName Clip) override;
+	virtual void SetEmotion(EBCEmotion NewEmotion) override;
+	virtual void SetGazeTarget(AActor* Target) override;
+	virtual void TeleportCharacter(const FVector& Location, const FRotator& Rotation) override;
+	virtual void WriteRecord(FBCCharacterRecord& OutRecord) const override;
+	virtual void ReadRecord(const FBCCharacterRecord& Record) override;
+	virtual void SetLeftHandGrip(USceneComponent* Grip, FName Socket) override;
+	virtual void AddRecoilPose(float Strength) override { RecoilPose = FMath::Min(1.5f, RecoilPose + Strength); }
+	virtual void Speak(float Seconds) override;
+
+	// ---- IBCCombatPawnInterface
+	virtual bool GetCoverInfo(FBCCoverInfo& Out) const override;
+	virtual AActor* GetSeatVehicle() const override { return ActiveSeat.Vehicle; }
+	virtual bool IsDrivingVehicle() const override { return ActiveSeat.Vehicle && ActiveSeat.Pose == EBCSeatPose::Drive; }
+	virtual FName GetCombatCastId() const override { return Look.CastId; }
+	virtual bool HasFaceCovering() const override { return Look.bMaskOn; }
+
+	// ---- IBCAITarget
+	virtual bool IsGunOut() const override;
+	virtual bool IsAiming() const override { return IsAimingNow(); }
+	virtual bool IsCrouching() const override { return bIsCrouched; }
+	virtual APawn* GetCurrentVehicle() const override { return Cast<APawn>(ActiveSeat.Vehicle); }
+	virtual float GetCastMod(FName Key) const override { return GetStyle().Mod(Key); }
+
+	// ---- AActor, ACharacter
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void PreInitializeComponents() override;
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+	virtual void Landed(const FHitResult& Hit) override;
+	virtual void OnMovementModeChanged(EMovementMode PreviousMode, uint8 PreviousCustomMode) override;
+	virtual void PossessedBy(AController* NewController) override;
+	virtual FVector GetPawnViewLocation() const override;
+
+protected:
+	virtual bool CanJumpInternal_Implementation() const override;
+
+	UFUNCTION(Server, Reliable) void ServerSetMask(bool bOn);
+
+	UFUNCTION() void OnRep_Look();
+	UFUNCTION() void OnRep_PoseRep();
+	UFUNCTION() void OnRep_Seat();
+	UFUNCTION() void OnRep_ClipRep();
+	UFUNCTION() void OnRep_Knock();
+	UFUNCTION() void OnRep_HoldForGround();
+
+	UPROPERTY(ReplicatedUsing = OnRep_Look) FBCLook Look;
+	UPROPERTY(ReplicatedUsing = OnRep_PoseRep) FBCPoseRep PoseRep;
+	UPROPERTY(ReplicatedUsing = OnRep_Seat) FBCSeat Seat;
+	UPROPERTY(ReplicatedUsing = OnRep_ClipRep) FBCClipRep ClipRep;
+	UPROPERTY(ReplicatedUsing = OnRep_Knock) FBCKnockRep Knock;
+	UPROPERTY(Replicated) FBCDownRep Down;
+	UPROPERTY(Replicated) TObjectPtr<AActor> GazeTarget;
+	UPROPERTY(Replicated) EBCEmotion Emotion = EBCEmotion::Neutral;
+	UPROPERTY(Replicated) EBCHoldStance HoldStance = EBCHoldStance::None;
+	UPROPERTY(Replicated) float SpeedScaleRep = 1.f;
+	UPROPERTY(Replicated) bool bLocked = false;
+	UPROPERTY(Replicated) bool bPlayerSide = false;
+	UPROPERTY(Replicated) bool bFreeVault = false;
+	UPROPERTY(ReplicatedUsing = OnRep_HoldForGround) bool bHoldForGround = false;
+
+	UPROPERTY(VisibleAnywhere, Category = "BC") TObjectPtr<UBCAppearanceComponent> Appearance;
+	UPROPERTY(VisibleAnywhere, Category = "BC") TObjectPtr<UBCFaceComponent> Face;
+	UPROPERTY(VisibleAnywhere, Category = "BC") TObjectPtr<UMotionWarpingComponent> MotionWarping;
+	UPROPERTY(VisibleAnywhere, Category = "BC") TObjectPtr<UPhysicalAnimationComponent> PhysicalAnimation;
+	UPROPERTY(Transient) TObjectPtr<UBCCharacterMovement> BCMovement;
+
+private:
+	void ServerTick(float DeltaSeconds);
+	void WritePoseRep();
+	void WatchCondition();
+	void TickDown();
+	void TickGroundHold();
+	bool FindGround(const FVector& Near, FVector& OutLocation) const;
+	void ApplySeat();
+	/** Also understands vehicles that attach people themselves. */
+	void ResolveSeat();
+	EBCHoldStance StanceForWeapon() const;
+	void StartRagdoll(const FVector& Impulse);
+	void StopRagdoll();
+	void TickRagdoll(float DeltaSeconds);
+	void TickHitPhysics(float DeltaSeconds);
+	void ReactToHit(const FVector& From, float Amount);
+	void OnCombatAction(EBCCombatAction Action, FName Weapon, float Seconds, int32 Variant);
+	void PlayClipLocal(bool bFresh);
+	/** Plays a clip from the set on this machine only. Seconds above 0 stretches it to that length. False when there is no such clip. */
+	bool PlayLocal(FName Clip, bool bUpperBody, bool bLoop, float Rate, float StartAt, float Seconds = 0.f);
+	void SetPersonCollision(bool bOn);
+	void RefreshSpeedScale();
+	void RaiseEvent(const FGameplayTag& Tag, AActor* EventInstigator, AActor* Target, FName Name, float Amount) const;
+	UBCAnimInstance* GetBCAnim() const;
+
+	/** Seat, or what ResolveSeat found. */
+	UPROPERTY(Transient) FBCSeat ActiveSeat;
+
+	mutable TWeakObjectPtr<UActorComponent> CombatComponent;
+	EBCCondition Condition = EBCCondition::Able;
+	bool bConditionKnown = false;
+	bool bCarrying = false;
+	bool bRespawnAsked = false;
+	/** Limp for the first moments after going down. World time. */
+	float LimpUntil = 0.f;
+	bool bCombatBound = false;
+	bool bRagdoll = false;
+	bool bSeatApplied = false;
+	bool bOwnerHasGround = false;
+	float GroundHoldTime = 0.f;
+	float SinceHurt = 100.f;
+	float LastHealth = 100.f;
+	float DrownTimer = 0.f;
+	float SyncTime = 0.f;
+	float DeadTime = 0.f;
+	float RecoilPose = 0.f;
+	float HitPhysicsTime = 0.f;
+	float TraverseStart = -100.f;
+	FName PlayingClip;
+	bool bPhysicsReady = false;
+	TMap<FName, float> SpeedScales;
+	TSet<FName> Locks;
+	TWeakObjectPtr<USceneComponent> LeftGrip;
+	FName LeftGripSocket;
+};
+
+/** People at the keyboard and their partner. Always relevant, so everybody sees all friends on the map and joins into a complete world. */
+UCLASS()
+class BCCHARACTER_API ABCPlayerCharacter : public ABCCharacter
+{
+	GENERATED_BODY()
+
+public:
+	explicit ABCPlayerCharacter(const FObjectInitializer& ObjectInitializer);
+
+	virtual void PreInitializeComponents() override;
+};

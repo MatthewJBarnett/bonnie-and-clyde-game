@@ -1,16 +1,16 @@
 // Chapter 3, Brothers. March to May 1933.
-import {F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,jump,swap,ped,who,car,parked,thing,prop,law,mission,giver} from './_story_kit.js';
+import {branch,F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,jump,swap,ped,who,car,parked,thing,prop,law,mission,giver} from './_story_kit.js';
 const C='3. Brothers';
-const BUCK=(at,x)=>ped('buck','buck',at,{name:'Buck Barrow',faction:'gang',behavior:'follow',essential:true,...x}),BLANCHE=(at,x)=>ped('blanche','blanche',at,{name:'Blanche Barrow',faction:'gang',behavior:'follow',essential:true,...x}),WD=(at,x)=>ped('wd','wd_jones',at,{name:'W.D. Jones',faction:'gang',behavior:'follow',essential:true,...x});
+const BUCK=(at,x)=>ped('buck','buck',at,{name:'Buck Barrow',faction:'gang',behavior:'follow',essential:true,...x}),BLANCHE=(at,x)=>ped('blanche','blanche',at,{name:'Blanche Barrow',faction:'gang',behavior:'follow',essential:true,...x}),WD=(at,x)=>ped('wd_jones','wd_jones',at,{name:'W.D. Jones',faction:'gang',behavior:'follow',essential:true,...x});
 export default [
 mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
  giver:giver('Cumie Barrow','woman_town','barrow_station','cumie_barrow'),
  blurb:'Buck has a pardon from the Governor, a wife who says grace, and every reason in the world not to go and see his little brother.',
- setup:{hour:10,weather:'clear',heat:0,character:'clyde',teleport:'cattle_ranch'},
+ setup:{hour:10,weather:'clear',heat:0,character:'clyde',teleport:'barrow_station'},
  stages:[
   talk(`cumie: He's out. Signed by Governor Ferguson her own self. He's going to farm.
    clyde: That's good, Mama.
-   cumie: I'm telling you so you'll know what it is you're asking him for.`),
+   cumie: I'm telling you so you'll know what it is you're asking him for.`,{spawn:[who('cumie','Cumie Barrow','woman_town',F('barrow_station',2,2),'cumie_barrow')]}),
   cut('22 March 1933',[
    shot('cattle_ranch',[-22,3,28],'cattle_ranch',5,`buck: There he is! There's my famous baby brother! Lord, Bud, you got SHORT!
     clyde: You got fat.
@@ -18,7 +18,7 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
    shot('@blanche',[.8,1.5,1.7],'@blanche',5,`blanche: How do you do. I'm Blanche. I've heard a great deal about you, mostly from the pulpit.
     bonnie: I like your boots.
     blanche: They're riding boots. I had a horse.`,{near:'cattle_ranch',fov:32})],
-   {music:'town',spawn:[BUCK(F('cattle_ranch',2,12)),BLANCHE(F('cattle_ranch',5,12)),WD(F('cattle_ranch',-6,12)),ped('ranch_hand','worker',F('cattle_ranch',9,14),{name:'Ranch hand',behavior:'work'}),parked('buck_car','ford_model_a','cattle_ranch',-12),parked('clyde_ford','ford_v8_b400','cattle_ranch',12)]}),
+   {music:'town',teleport:'cattle_ranch',spawn:[BUCK(F('cattle_ranch',2,12)),BLANCHE(F('cattle_ranch',5,12)),WD(F('cattle_ranch',-6,12)),ped('ranch_hand','worker',F('cattle_ranch',9,14),{name:'Ranch hand',behavior:'work'}),parked('buck_car','ford_model_a','cattle_ranch',-12),parked('clyde_ford','ford_v8_b400','cattle_ranch',12)]}),
   talk(`buck: That the V8? Marmon'd eat it alive.
    clyde: There isn't a Marmon in the state that'd catch me.
    blanche: Is this going to be a conversation or a race?
@@ -111,11 +111,11 @@ mission(C,'st_15_the_cigar','The Cigar','11 April 1933','st_14_house_rules',{
    buck: I'm not here. I'm retired. I'll only say that the jeweller up the hill shuts for lunch and eats it in the back.
    blanche: Buck!
    buck: I said I was retired, honey, I didn't say I was blind.`,{spawn:[BUCK(F('joplin_hideout',2,5)),BLANCHE(F('joplin_hideout',4,5))]}),
-  use('@ring_clerk','Try on a ring','Bonnie: go up to Neosho Milling Jewelers as a customer. See where he keeps the keys',{hold:2,spawn:[ped('ring_clerk','banker',I('joplin_jeweler',0,-2),{name:'Mr. Osgood',behavior:'work',essential:true}),thing('keys','lockpick',I('joplin_jeweler',4,-4),'Ring of keys')]}),
+  use('@ring_clerk','Try on a ring','Bonnie: go up to Neosho Milling Jewelers as a customer. See where he keeps the keys',{hold:2,spawn:[who('ring_clerk','Septimus Clore','banker',I('joplin_jeweler',0,-2),'septimus_clore',{behavior:'work'}),thing('keys','lockpick',I('joplin_jeweler',4,-4),'Ring of keys')]}),
   talk(`ring_clerk: For the engagement?
    bonnie: He hasn't asked. I'm letting it be known.
    ring_clerk: Then the small diamond. It says hope, without saying hurry.`,{with:'ring_clerk'}),
-  pick('Mr. Osgood goes to fetch a velvet tray. The keys are on the hook.',[
+  pick('Mr. Clore goes to fetch a velvet tray. The keys are on the hook.',[
    ['keys','Take the keys and come back at lunch','lunch',{st_jeweler_keys:true}],
    ['now','Whistle for Clyde. Do it now, politely','front',{st_jeweler_front:true}]]),
   label('lunch'),st('collect',{keys:['keys'],objective:'Take the keys'}),
@@ -126,18 +126,18 @@ mission(C,'st_15_the_cigar','The Cigar','11 April 1933','st_14_house_rules',{
   st('escape',{heatBelow:1,objective:'Lose whoever he telephoned'}),
   label('out'),
   go('joplin_quarry','Drive out to the quarry road for a picnic',{inVehicle:true,hour:15.5,checkpoint:true,music:'romance'}),
-  cut('',[shot('joplin_quarry',[-14,2.4,20],'joplin_quarry',5,`wd: It's got eight pictures in it, Miss Bonnie.
-    bonnie: Then nobody blink till nine.`,{to:[6,0,-5]})],{spawn:[parked('photo_ford','ford_v8_b400','joplin_quarry',6),WD(F('joplin_quarry',-3,10)),thing('cigar','cigar',F('joplin_quarry',4,8),'Buck\'s cigar'),thing('prop_gun','shotgun',F('joplin_quarry',6,9),'Shotgun, unloaded')]}),
+  cut('',[shot('joplin_quarry',[-14,2.4,20],'joplin_quarry',5,`wd_jones: It's got eight pictures in it, Miss Bonnie.
+    bonnie: Then nobody blink till nine.`,{to:[6,0,-5]})],{spawn:[parked('photo_ford','ford_v8_b400','joplin_quarry',6),thing('cigar','cigar',F('joplin_quarry',4,8),'Buck\'s cigar'),thing('prop_gun','shotgun',F('joplin_quarry',6,9),'Shotgun, unloaded')],place:[act('wd_jones',F('joplin_quarry',-3,10),'bonnie')]}),
   st('photograph',{key:'clyde',objective:'First: Clyde, being modest with a car',say:`clyde: Get the radiator in. Never mind me, get the radiator.`}),
   st('collect',{keys:['prop_gun'],objective:'Second: borrow the shotgun and hold Clyde up'}),
   st('minigame',{game:'photo',opts:{subject:'holdup',difficulty:1},objective:'"Reach for it, Barrow!" Hold still, both of you'}),
   st('collect',{keys:['cigar'],objective:'Third: borrow Buck\'s cigar'}),
   pick('Foot on the bumper, pistol on the hip. W.D. has the camera.',[
-   ['cigar','Cigar in the teeth, and scowl','',{st_pose_cigar:true},{fame:4}],
-   ['rose','A wild rose in the teeth instead','',{st_pose_rose:true},{sympathy:2}],
-   ['laugh','Try to scowl. Fail completely','',{st_pose_laugh:true},{sympathy:1}]]),
+   ['cigar','Scowl like a woman who has had policemen for breakfast','',{st_pose_cigar:true},{fame:4}],
+   ['rose','One with the cigar, for Buck. Then one with a wild rose, for Mama','',{st_pose_rose:true},{sympathy:2}],
+   ['laugh','Try to scowl. Fail. Try again','',{st_pose_laugh:true},{sympathy:1}]]),
   st('minigame',{game:'photo',opts:{subject:'bonnie',difficulty:1},objective:'Hold it... hold it...'}),
-  cut('',[shot('@bonnie',[-2,1.3,4],'@bonnie',4,`wd: That's the one! You look like you'd eat a policeman!
+  cut('',[shot('@bonnie',[-2,1.3,4],'@bonnie',4,`wd_jones: That's the one! You look like you'd eat a policeman!
     bonnie: Burn it. Mama'd die.`,{near:'joplin_quarry',fov:36}),
    shot('joplin_quarry',[-24,7,30],'joplin_quarry',6,`clyde: Last one. All of us. Set it on the fender and run.
     blanche: I'm not in it. Somebody ought to be able to say she wasn't there.`,{to:[0,4,6]})],{grade:'newsreel'}),
@@ -165,7 +165,7 @@ mission(C,'st_16_thirteenth_of_april','The Thirteenth of April','13 April 1933',
    shot('@blanche',[.6,1.5,1.4],'@blanche',4,`blanche: You promised. You PROMISED!`,{near:'joplin_hideout',fov:28})],{flash:'gunburst',music:'shootout',place:[act('dunmore',F('joplin_hideout',-2,8),null,'die_back'),act('lyle',F('joplin_hideout',5,14),null,'die_back')]}),
   st('defend',{at:F('joplin_hideout',0,1),seconds:45,heat:3,checkpoint:true,objective:'Hold them off the stairs while the others get down. Three officers are behind the cars',waves:[{delay:2,spawn:[law('w_a',R('joplin_hideout',-22,4),{count:2,spread:5})]},{delay:24,spawn:[law('w_b',R('joplin_hideout',28,4),{count:2,spread:5,weapon:'shotgun'})]}],failIf:[{character:'dead'}]}),
   use(R('joplin_hideout',-3,2),'Release the brake','The police car is blocking the drive. Let the hill have it',{hold:3,say:`buck: Push, Dub! PUSH!
-   wd: I'm hit! I been hit, Buck!`}),
+   wd_jones: I'm hit! I been hit, Buck!`}),
   swap('bonnie',{objective:'Bonnie: there is no time for the purse, the poems or the photographs'}),
   pick('One hand free. Three things on the table.',[
    ['poem','The poem','',{st_saved_poem:true}],
@@ -179,9 +179,9 @@ mission(C,'st_16_thirteenth_of_april','The Thirteenth of April','13 April 1933',
    blanche: I've still got my cards. Why have I got my cards?`}),
   st('lose',{key:'chaser',distance:180,objective:'Lose the pursuit in the hills',spawn:[parked('chaser','hudson_police','joplin_hideout',-40,{driver:'chaser_man'}),ped('chaser_man','deputy',R('joplin_hideout',-42,4),{behavior:'drive',faction:'police'})]}),
   st('escape',{heatBelow:1,objective:'Get out of Missouri'}),
-  use('@wd','Dig out the bullet','Stop by the cave. W.D. is bleeding',{hold:4,music:'sorrow',spawn:[prop('lamp','barrel',F('ozark_mine_cave',3,3))],teleport:'ozark_mine_cave',say:`wd: Is it bad?
+  use('@wd_jones','Dig out the bullet','Stop by the cave. W.D. is bleeding',{hold:4,music:'sorrow',spawn:[prop('lamp','barrel',F('ozark_mine_cave',3,3))],teleport:'ozark_mine_cave',say:`wd_jones: Is it bad?
    bonnie: It went clean through. It was in too much of a hurry to stay.
-   wd: That's good, ain't it?
+   wd_jones: That's good, ain't it?
    bonnie: That's the best kind, Dub.`}),
   talk(`buck: I went out there to stop it. I went out there and I had a shotgun in my hand. How'd I have a shotgun?
    clyde: Two of them are dead, Buck.
@@ -218,6 +218,10 @@ mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_apr
     opal: No?
     bonnie: It was Buck's. It was a joke. You've made me a joke to my own mother.
     opal: Honey, I've made you the most famous woman in Texas. I didn't say it was a kindness.`,{near:'dallas_paper',fov:30})],{music:'tension'}),
+  ...branch([['st_pose_rose',talk(`opal: There was another one on the roll. You had a rose in your teeth. I put it up for page one.
+   opal: The editor said roses don't sell.`)],['st_pose_laugh',talk(`opal: There's one where you're laughing so hard the cigar's falling out. I showed that to the editor.
+   opal: He said it frightened him more than the other one.`)]],[talk(`opal: You did that scowl awfully well.
+   bonnie: I was Juliet at Cement City High. I can do anybody.`)]),
   pick('Opal turns her typewriter to face you. It is an invitation, and it is also a trap.',[
    ['poem','Give her the poem. Let them print that','poem',{st_opal_poem:true},{sympathy:6}],
    ['interview','Make her write it down: name, age, what it is like','talk',{st_opal_interview:true},{sympathy:3,fame:6}],
@@ -257,7 +261,7 @@ mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_dev
    remy: Cher, in Gibsland it's the only one there is.
    buck: Dub, go get it. We'll be right behind you.
    blanche: He's still got a hole in him, Buck.
-   wd: It's only a little one.`,{spawn:[who('remy','Remy Thibodeaux','man_town',F('gibsland_store',-6,8),'remy_thibodeaux'),parked('gang_ford','ford_v8_sedan','gibsland_store',-14),parked('chevy','chevrolet_confederate','gibsland_store',16),parked('sophies','ford_model_a','gibsland_cafe',8)]}),
+   wd_jones: It's only a little one.`,{spawn:[who('remy','Remy Thibodeaux','man_town',F('gibsland_store',-6,8),'remy_thibodeaux'),parked('gang_ford','ford_v8_sedan','gibsland_store',-14),parked('chevy','chevrolet_confederate','gibsland_store',16),parked('sophies','ford_model_a','gibsland_cafe',8)]}),
   st('chase',{key:'chevy',distance:260,path:way('gibsland_store','shreveport_docks',[.2,.4,.6,.8,.97]),objective:'W.D. has taken off like a scalded cat, the wrong way. Follow him',inVehicle:true,music:'chase',say:`buck: That's west! Dub! That's WEST!
    clyde: He can't hear you.
    buck: I know it, but I feel better.`}),

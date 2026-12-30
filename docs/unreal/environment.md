@@ -50,6 +50,8 @@ Replicated, push model, on the game state: `Seed`, `Forced` (weather of a missio
 | `night.jpg` | none | 3.6 | Pools of warm light with real darkness between; wet asphalt mirrors lamps as vertical streaks |
 | `dust.jpg` | 38 degrees | 13 | A towering brown face with lit billows and a nearly black foot; sharp contrast against clear air in front |
 
+`dust_wall_shader.jpg` shows the wall as our own shader draws it, copied to numpy (`preview_wall.py`): what the engine should give at 32 steps before TSR smooths it.
+
 To compare in Unreal: same sun height through `PreviewHour`, `ShowFlag.EyeAdaptation 0` with fixed EV, Pixel Inspector on a grey card.
 
 ## Light on the ground

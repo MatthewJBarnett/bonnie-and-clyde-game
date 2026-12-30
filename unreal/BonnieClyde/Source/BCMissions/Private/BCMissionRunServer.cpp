@@ -121,20 +121,7 @@ void ABCMissionRun::Dirty()
 void ABCMissionRun::ApplySetup(bool bResuming)
 {
 	const FBCSetupDef& Setup = Def->Setup;
-	ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
-	if (bOwnsWorld && State)
-	{
-		if (Setup.Hour >= 0.f && !bResuming)
-		{
-			State->SetClock(State->Day + (Setup.Hour < State->Hour - 0.25f ? 1 : 0), Setup.Hour);
-		}
-		if (Setup.bFreezeTime)
-		{
-			OldTimeScale = State->TimeScale > 0.f ? State->TimeScale : 60.f;
-			bClockFrozen = true;
-			State->SetTimeScale(0.f);
-		}
-	}
+	// A mission never touches the clock or the date: they belong to everybody. Setup.Hour is when it may begin, see UBCMissionsComponent::IsMissionHour.
 	if (bOwnsWorld && !Setup.Weather.IsNone())
 	{
 		Weather = Setup.Weather;
@@ -222,10 +209,28 @@ void ABCMissionRun::GoTo(int32 Index)
 	Pass();
 }
 
+bool ABCMissionRun::ShouldWaitFor(const FBCStageDef& Stage) const
+{
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	// With others on the server who are busy elsewhere the story goes on at the hour it is.
+	return Stage.Hour >= 0.f && State && !bTesting && !Def->bEncounter && FMath::Abs(BCMissionWorld::HoursApart(State->Hour, Stage.Hour)) > 1.f && Members.Num() >= BCMissionWorld::CountPlayers(GetWorld());
+}
+
 void ABCMissionRun::OpenStage(int32 Index)
 {
 	const FBCStageDef& Stage = Def->Stages[Index];
 	bStageLost = false;
+	if (AskedHour != Index && ShouldWaitFor(Stage))
+	{
+		// This goes on at another hour. The crew decides whether to let the time pass; the clock never jumps by itself.
+		AskedHour = Index;
+		WaitingStage = Index;
+		OpenBallot(EBCBallotKind::Wait, FString::Printf(TEXT("It is %s. Wait until %s?"), *BCMissionWorld::HourText(GetWorld()->GetGameState<ABCGameState>()->Hour), *BCMissionWorld::HourText(Stage.Hour)),
+			{ TEXT("Wait"), TEXT("Go on now") }, Members.Num() > 1 ? UBCMissionSettings::Get().VoteLongest : 0.f);
+		return;
+	}
+	AskedHour = INDEX_NONE;
+	WaitingStage = INDEX_NONE;
 	if (Stage.bCheckpoint || bCheckpointNext || !Checkpoint.bValid)
 	{
 		bCheckpointNext = false;
@@ -256,11 +261,6 @@ void ABCMissionRun::OpenStage(int32 Index)
 	SkipVotes.Reset();
 	SkipSerial = 0;
 
-	ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
-	if (bOwnsWorld && State && Stage.Hour >= 0.f)
-	{
-		State->SetClock(State->Day + (Stage.Hour < State->Hour - 0.25f ? 1 : 0), Stage.Hour);
-	}
 	if (bOwnsWorld && !Stage.Weather.IsNone())
 	{
 		Weather = Stage.Weather;
@@ -490,6 +490,23 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 		if (Now - PhaseSince > ResultSeconds)
 		{
 			Finish(true);
+		}
+		return;
+	}
+
+	if (WaitingStage != INDEX_NONE)
+	{
+		const int32 Choice = CountBallot();
+		if (Choice != INDEX_NONE)
+		{
+			CloseBallot();
+			const int32 Index = WaitingStage;
+			// Somebody may have joined the server while they were thinking.
+			if (Choice == 0 && Def->Stages.IsValidIndex(Index) && ShouldWaitFor(Def->Stages[Index]))
+			{
+				BCMissionWorld::PassTimeTo(GetWorld(), Def->Stages[Index].Hour);
+			}
+			OpenStage(Index);
 		}
 		return;
 	}
@@ -909,14 +926,6 @@ void ABCMissionRun::ReleaseEverybody()
 		}
 	}
 	Dressed.Reset();
-	if (bClockFrozen)
-	{
-		bClockFrozen = false;
-		if (ABCGameState* State = GetWorld()->GetGameState<ABCGameState>())
-		{
-			State->SetTimeScale(OldTimeScale);
-		}
-	}
 	if (bOwnsWorld)
 	{
 		if (!Weather.IsNone())
@@ -955,10 +964,6 @@ void ABCMissionRun::TakeCheckpoint(int32 Index)
 	Checkpoint.bDetected = bDetected;
 	Checkpoint.bLimp = bLimping;
 	Checkpoint.bDisarmed = bDisarmed;
-	if (const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>())
-	{
-		Checkpoint.Hour = State->Hour;
-	}
 	for (const APlayerState* Player : Members)
 	{
 		Checkpoint.Heat = FMath::Max(Checkpoint.Heat, BCMissionWorld::HeatOf(Player));
@@ -1076,13 +1081,6 @@ void ABCMissionRun::Restore()
 
 	if (bOwnsWorld)
 	{
-		ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
-		if (State && Checkpoint.Hour >= 0.f)
-		{
-			// Back by minutes, never into yesterday.
-			const int32 Day = Checkpoint.Hour > State->Hour + 12.f ? State->Day - 1 : State->Day;
-			State->SetClock(FMath::Max(0, Day), Checkpoint.Hour);
-		}
 		if (!Checkpoint.Weather.IsNone())
 		{
 			Weather = Checkpoint.Weather;
@@ -1199,6 +1197,9 @@ void ABCMissionRun::Restore()
 	const int32 Index = Checkpoint.Stage;
 	// The snapshot stays as it is: starting the stage must not take it again from half-loaded surroundings.
 	const FBCMissionCheckpoint Keep = Checkpoint;
+	// They have waited, or not, the first time.
+	WaitingStage = INDEX_NONE;
+	AskedHour = Index;
 	GoTo(Index);
 	if (StageIndex == Index)
 	{

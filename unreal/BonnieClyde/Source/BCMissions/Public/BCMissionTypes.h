@@ -148,7 +148,9 @@ enum class EBCBallotKind : uint8
 	None,
 	Choice,
 	/** Option 0 tries again, option 1 gives up. */
-	Retry
+	Retry,
+	/** Option 0 lets the time pass until the hour of the next stage, option 1 goes on now. */
+	Wait
 };
 
 USTRUCT()

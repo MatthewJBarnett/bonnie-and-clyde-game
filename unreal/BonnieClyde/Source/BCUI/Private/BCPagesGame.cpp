@@ -2,9 +2,11 @@
 
 #include "BCInputSubsystem.h"
 #include "BCUISubsystem.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCLifeInterface.h"
+#include "Interfaces/BCMinigamesInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "SBCMap.h"
@@ -76,6 +78,27 @@ namespace
 				Weak->ClosePage(EBCUIPage::None);
 				Weak->OpenPage(EBCUIPage::Photo);
 			});
+			// Things to do that need no table: the server says no where they cannot be done.
+			if (IBCMinigameService::Get(UI()->GetPlayWorld()))
+			{
+				const auto Pastime = [Weak](EBCMinigame Game)
+				{
+					return [Weak, Game]()
+					{
+						Weak->ClosePage(EBCUIPage::None);
+						const UWorld* World = Weak->GetPlayWorld();
+						IBCMinigameService* Games = IBCMinigameService::Get(World);
+						if (Games && World)
+						{
+							Games->RequestMinigame(World->GetFirstPlayerController(), Game, nullptr);
+						}
+					};
+				};
+				Line(TEXT("fishing"), TEXT("Go fishing"), Pastime(EBCMinigame::Fishing));
+				Line(TEXT("sax"), TEXT("Play the saxophone"), Pastime(EBCMinigame::Sax));
+				Line(TEXT("poem"), TEXT("Write a poem"), Pastime(EBCMinigame::Poem));
+				Line(TEXT("dice"), TEXT("Throw dice"), Pastime(EBCMinigame::Dice));
+			}
 			Line(TEXT("settings"), TEXT("Settings"), Open(EBCUIPage::Settings));
 			List->AddSlot().AutoHeight().Padding(0.f, 8.f)[ Rule() ];
 			const UBCOnlineServiceBase* Online = UI()->GetOnline();

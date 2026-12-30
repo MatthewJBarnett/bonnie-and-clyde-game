@@ -228,6 +228,12 @@ void UBCAIWorldComponent::OnRep_CrewLine()
 
 // ---- service
 
+bool UBCAIWorldComponent::OrderGang(APawn* Leader, EBCAIOrder Order, AActor* Target, const FVector& Position)
+{
+	UBCGangSubsystem* Gang = GetWorld()->GetSubsystem<UBCGangSubsystem>();
+	return Gang && Gang->GiveOrder(Leader, Order, Target, Position);
+}
+
 void UBCAIWorldComponent::ReportStimulus(const FBCAIStimulus& Stimulus)
 {
 	if (UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>())

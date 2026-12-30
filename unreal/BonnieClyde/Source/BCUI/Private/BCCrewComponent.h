@@ -75,6 +75,7 @@ public:
 
 	/** Server, twice a second. */
 	void ServerRefresh();
+	void ServerRestoreWaypoint(const FVector& Position);
 	void ServerSetSlot(uint8 NewSlot);
 
 protected:
@@ -116,5 +117,13 @@ protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 
 private:
+	struct FMemory
+	{
+		uint8 Slot = 0;
+		bool bWaypoint = false;
+		FVector Waypoint = FVector::ZeroVector;
+	};
+	/** By character. */
+	TMap<FName, FMemory> Memory;
 	float Wait = 0.f;
 };

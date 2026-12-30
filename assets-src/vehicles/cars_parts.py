@@ -96,7 +96,7 @@ class Parts(Shell):
         m.sym = False
     def lens(c, o, r, x0, dome, st, M=FRONT):
         """Fluted pressed-glass lens; UV 0..1 across the disc."""
-        m = c.m; rr = np.linspace(0, 1, 16) * r; a = np.linspace(0, 2 * PI, 65); R_, T_ = np.meshgrid(rr, a, indexing='ij'); X, Y = R_ * np.cos(T_), R_ * np.sin(T_); Z = x0 + dome * (1 - (R_ / r) ** 2) + (.0007 * np.cos(X / r * 26) if st == 'light_head' else .0005 * np.cos(X / r * 14) * np.cos(Y / r * 14)); P = np.stack([X, Y, Z], 2) @ A(M).T + A(o, float); m.grid(P, st, out=A(o) - A(M)[:, 2], uv=np.stack([X, Y], 2) / (2 * r) + .5)
+        m = c.m; rr = np.linspace(0, 1, 16) * r; a = np.linspace(0, 2 * PI, 65); R_, T_ = np.meshgrid(rr, a, indexing='ij'); X, Y = R_ * np.cos(T_), R_ * np.sin(T_); Z = x0 + dome * (1 - (R_ / r) ** 2) + (.0014 * np.cos(X / r * 30) if st == 'light_head' else .0005 * np.cos(X / r * 14) * np.cos(Y / r * 14)); P = np.stack([X, Y, Z], 2) @ A(M).T + A(o, float); m.grid(P, st, out=A(o) - A(M)[:, 2], uv=np.stack([X, Y], 2) / (2 * r) + .5)
     def bumper(c, which):
         m, sp = c.m, c.sp; b = sp.get('bumper_' + which)
         if not b: return

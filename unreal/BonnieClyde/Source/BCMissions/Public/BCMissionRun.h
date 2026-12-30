@@ -100,7 +100,6 @@ struct FBCMissionCheckpoint
 	float CarHealth = 1.f;
 	bool bHurt = false;
 	bool bDetected = false;
-	float Hour = -1.f;
 	float Heat = 0.f;
 	bool bLimp = false;
 	bool bDisarmed = false;
@@ -225,6 +224,11 @@ private:
 	void Fail(const FString& Reason, bool bFinal = false);
 	/** The stage was lost, and the story goes on from there: see FBCStageDef::OnFail. */
 	void LoseStage();
+	/** Stage.Hour is far from now, and nobody outside this mission would be dragged along. */
+	bool ShouldWaitFor(const FBCStageDef& Stage) const;
+	/** The stage that begins when the crew has decided about waiting. */
+	int32 WaitingStage = INDEX_NONE;
+	int32 AskedHour = INDEX_NONE;
 	bool bStageLost = false;
 	bool bCheckpointNext = false;
 	void Pass();
@@ -418,8 +422,6 @@ private:
 	bool bLimping = false;
 	bool bDisarmed = false;
 	bool bPartnerHidden = false;
-	bool bClockFrozen = false;
-	float OldTimeScale = 60.f;
 	TMap<FName, TArray<FBCLoadoutEntry>> TakenWeapons;
 	TMap<FName, FName> TakenEquipped;
 	TArray<TWeakObjectPtr<APawn>> Locked;

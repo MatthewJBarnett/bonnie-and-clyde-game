@@ -34,6 +34,21 @@ struct FBCNextChapter
 	UPROPERTY() TArray<TObjectPtr<APlayerState>> Ready;
 };
 
+/** Somebody has asked for time to pass until a mission can begin. All players have to agree, because it is everybody's clock. */
+USTRUCT()
+struct FBCWaitCall
+{
+	GENERATED_BODY()
+
+	UPROPERTY() FName Mission;
+	UPROPERTY() float Hour = 0.f;
+	UPROPERTY() uint16 Serial = 0;
+	UPROPERTY() TObjectPtr<APlayerState> By = nullptr;
+	UPROPERTY() TArray<TObjectPtr<APlayerState>> Agreed;
+	/** Server time. */
+	UPROPERTY() float End = 0.f;
+};
+
 /**
  * Missions, encounters and collectibles for the whole game, on the game state. The server decides what can be had, starts and ends runs, and keeps what the
  * story remembers; every machine shows the player at its keyboard what they are part of.
@@ -86,6 +101,10 @@ public:
 	void Collect(APlayerState* Player, int32 Index);
 	/** Accepting the work of somebody who stands in front of the player. */
 	bool AcceptOffer(APlayerState* Player, FName Id);
+	/** Within three hours of the hour the mission is written for. Any machine. */
+	bool IsMissionHour(const FBCMissionDef& Def) const;
+	void AnswerWait(APlayerState* Player, int32 Serial, bool bAgree);
+	virtual int32 GetNextStoryDay() const override;
 
 	// ---- Local
 	void ShowOffer(FName Id) { LocalOffer = Id; }
@@ -137,6 +156,7 @@ protected:
 	UPROPERTY(Replicated) TArray<FBCMissionRecord> Done;
 	UPROPERTY(Replicated) TArray<FBCMissionOffer> Offers;
 	UPROPERTY(Replicated) FBCNextChapter Next;
+	UPROPERTY(Replicated) FBCWaitCall WaitCall;
 	UPROPERTY(Replicated) float Fame = 0.f;
 	UPROPERTY(Replicated) float Sympathy = 20.f;
 	/** One bit per collectible, in the order of the library. */
@@ -197,6 +217,12 @@ private:
 	double ChapterReady = 0.0;
 	FName Postponed;
 	double PostponedUntil = 0.0;
+	bool bPostponedForHour = false;
+	void CallWait(FName Mission, APlayerState* By);
+	void UpdateWait();
+	/** Missions and flags it needs are there; only the day may be missing. */
+	bool HasGrounds(const FBCMissionDef& Def) const;
+	bool IsStillHere(const FBCMissionDef& Def) const;
 	/** A run to continue once somebody of its crew is in the world. */
 	struct FResuming
 	{

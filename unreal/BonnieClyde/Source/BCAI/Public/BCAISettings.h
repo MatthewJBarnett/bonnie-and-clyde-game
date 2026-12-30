@@ -50,7 +50,7 @@ struct FBCPersonLook
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TMap<FName, TSoftObjectPtr<UAnimSequence>> Clips;
 	/** Share of the crowd in the city, small towns and countryside. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") FVector CrowdShare = FVector(1, 1, 1);
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") float MeshYaw = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") float MeshYaw = -90.f;
 };
 
 /** One vehicle as traffic uses it before it becomes a real one. */

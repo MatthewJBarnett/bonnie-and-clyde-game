@@ -77,6 +77,7 @@ void UBCMissionsComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 	DOREPLIFETIME(UBCMissionsComponent, Done);
 	DOREPLIFETIME(UBCMissionsComponent, Offers);
 	DOREPLIFETIME(UBCMissionsComponent, Next);
+	DOREPLIFETIME(UBCMissionsComponent, WaitCall);
 	DOREPLIFETIME(UBCMissionsComponent, Fame);
 	DOREPLIFETIME(UBCMissionsComponent, Sympathy);
 	DOREPLIFETIME(UBCMissionsComponent, Found);
@@ -674,6 +675,7 @@ void UBCMissionsComponent::ServerSecond()
 	UpdateOffers();
 	UpdateGivers();
 	UpdateChapter();
+	UpdateWait();
 	PayWeapons();
 	// A crew that is spread out goes on living while a chapter waits; a mission takes over from an encounter anyway.
 	if (EncounterBlocks.IsEmpty() && (Next.Id.IsNone() || BCMissionWorld::CountPlayers(GetWorld()) > 1))
@@ -825,6 +827,127 @@ void UBCMissionsComponent::UpdateLeftovers()
 
 // ---------------------------------------------------------------- offers
 
+bool UBCMissionsComponent::IsStillHere(const FBCMissionDef& Def) const
+{
+	// Work with one of the gang does not lapse with the calendar while that person is alive in this playthrough. It ends with the chapter in which they are lost.
+	static const TPair<const TCHAR*, const TCHAR*> LostIn[] = {
+		TPair<const TCHAR*, const TCHAR*>(TEXT("sm_gang_ray_"), TEXT("st_10_red_beans")),
+		TPair<const TCHAR*, const TCHAR*>(TEXT("sm_gang_wd_"), TEXT("st_24_cumies_birthday")),
+		TPair<const TCHAR*, const TCHAR*>(TEXT("sm_gang_buck_"), TEXT("st_23_dexfield_park")),
+		TPair<const TCHAR*, const TCHAR*>(TEXT("sm_gang_blanche_"), TEXT("st_23_dexfield_park")),
+		TPair<const TCHAR*, const TCHAR*>(TEXT("sm_gang_third_july"), TEXT("st_23_dexfield_park")) };
+	const FString Id = Def.Id.ToString();
+	for (const TPair<const TCHAR*, const TCHAR*>& Entry : LostIn)
+	{
+		if (Id.StartsWith(Entry.Key))
+		{
+			return !IsMissionDone(Entry.Value);
+		}
+	}
+	return false;
+}
+
+bool UBCMissionsComponent::IsMissionHour(const FBCMissionDef& Def) const
+{
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	return Def.bEncounter || Def.Setup.Hour < 0.f || !State || FMath::Abs(BCMissionWorld::HoursApart(State->Hour, Def.Setup.Hour)) <= 3.f;
+}
+
+int32 UBCMissionsComponent::GetNextStoryDay() const
+{
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	int32 Best = INDEX_NONE;
+	for (const TSharedPtr<FBCMissionDef>& Def : GetLibrary().GetMissions())
+	{
+		if (State && Def->bStory && !IsMissionDone(Def->Id) && Def->AfterDay > State->Day && HasGrounds(*Def) && (Best == INDEX_NONE || Def->AfterDay < Best))
+		{
+			Best = Def->AfterDay;
+		}
+	}
+	return Best;
+}
+
+bool UBCMissionsComponent::HasGrounds(const FBCMissionDef& Def) const
+{
+	for (const FName Mission : Def.NeedMissions)
+	{
+		if (!IsMissionDone(Mission))
+		{
+			return false;
+		}
+	}
+	for (const TPair<FName, FString>& Pair : Def.NeedFlags)
+	{
+		if (!IsFlagOn(Pair.Key, Pair.Value))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+void UBCMissionsComponent::CallWait(FName Mission, APlayerState* By)
+{
+	const FBCMissionDef* Def = GetLibrary().Find(Mission);
+	const AGameStateBase* State = GetWorld()->GetGameState();
+	if (!Def || !By || !State || !WaitCall.Mission.IsNone())
+	{
+		return;
+	}
+	WaitCall = FBCWaitCall();
+	WaitCall.Mission = Mission;
+	WaitCall.Hour = Def->Setup.Hour;
+	WaitCall.Serial = static_cast<uint16>(++LastSerial);
+	WaitCall.By = By;
+	WaitCall.Agreed.Add(By);
+	WaitCall.End = static_cast<float>(State->GetServerWorldTimeSeconds()) + 30.f;
+	UpdateWait();
+}
+
+void UBCMissionsComponent::AnswerWait(APlayerState* Player, int32 Serial, bool bAgree)
+{
+	if (WaitCall.Mission.IsNone() || Serial != WaitCall.Serial || !Player)
+	{
+		return;
+	}
+	if (!bAgree)
+	{
+		// One who is busy is enough: it is their day as well.
+		WaitCall = FBCWaitCall();
+		return;
+	}
+	WaitCall.Agreed.AddUnique(Player);
+	UpdateWait();
+}
+
+void UBCMissionsComponent::UpdateWait()
+{
+	const AGameStateBase* State = GetWorld()->GetGameState();
+	if (WaitCall.Mission.IsNone() || !State)
+	{
+		return;
+	}
+	bool bAll = true;
+	for (const APlayerState* Player : State->PlayerArray)
+	{
+		bAll &= !Player || Player->IsInactive() || !BCMissionWorld::PersonOf(Player) || WaitCall.Agreed.Contains(Player);
+	}
+	if (bAll)
+	{
+		const FBCWaitCall Call = WaitCall;
+		WaitCall = FBCWaitCall();
+		if (const FBCMissionDef* Def = GetLibrary().Find(Call.Mission); Def && !IsMissionHour(*Def))
+		{
+			BCMissionWorld::PassTimeTo(GetWorld(), Call.Hour);
+		}
+		StartMission(Call.Mission, Call.By);
+	}
+	else if (State->GetServerWorldTimeSeconds() > WaitCall.End || !IsValid(WaitCall.By))
+	{
+		WaitCall = FBCWaitCall();
+	}
+}
+
 bool UBCMissionsComponent::IsAvailable(const FBCMissionDef& Def, const APlayerState* For, FString& OutRefusal) const
 {
 	OutRefusal.Reset();
@@ -847,7 +970,7 @@ bool UBCMissionsComponent::IsAvailable(const FBCMissionDef& Def, const APlayerSt
 			return false;
 		}
 	}
-	if ((Def.AfterDay >= 0 && State->Day < Def.AfterDay) || (Def.BeforeDay >= 0 && State->Day > Def.BeforeDay))
+	if ((Def.AfterDay >= 0 && State->Day < Def.AfterDay) || (Def.BeforeDay >= 0 && State->Day > Def.BeforeDay && !IsStillHere(Def)))
 	{
 		return false;
 	}
@@ -1117,6 +1240,13 @@ bool UBCMissionsComponent::AcceptOffer(APlayerState* Player, FName Id)
 	{
 		return false;
 	}
+	const FBCMissionDef* Def = GetLibrary().Find(Id);
+	if (Def && !IsMissionHour(*Def))
+	{
+		// Too early or too late. They said they would wait here: with others on the server everybody has to agree.
+		CallWait(Id, Player);
+		return true;
+	}
 	return StartMission(Id, Player);
 }
 
@@ -1177,8 +1307,23 @@ void UBCMissionsComponent::UpdateChapter()
 		if (State->GetServerWorldTimeSeconds() >= Next.Start)
 		{
 			const FName Id = Next.Id;
+			const bool bAllReady = Next.Ready.Num() >= Players;
 			Next = FBCNextChapter();
 			Postponed = NAME_None;
+			// The very first scene opens the game, whatever the clock says.
+			if (!IsMissionHour(*Def) && !Done.IsEmpty())
+			{
+				if (!bAllReady)
+				{
+					// Nobody wants to wait for the hour. It comes back when the hour has come, or after a while.
+					Postponed = Id;
+					PostponedUntil = Now + UBCMissionSettings::Get().PostponeSeconds;
+					bPostponedForHour = true;
+					UpdateOffers();
+					return;
+				}
+				BCMissionWorld::PassTimeTo(GetWorld(), Def->Setup.Hour);
+			}
 			if (!StartMission(Id, First))
 			{
 				ChapterReady = Now + 30.0;
@@ -1193,10 +1338,12 @@ void UBCMissionsComponent::UpdateChapter()
 	for (const TSharedPtr<FBCMissionDef>& Def : GetLibrary().GetMissions())
 	{
 		FString Refusal;
-		if (!Def->bAuto || (Def->Id == Postponed && Now < PostponedUntil) || !IsAvailable(*Def, First, Refusal) || !Refusal.IsEmpty())
+		const bool bHourCame = bPostponedForHour && IsMissionHour(*Def);
+		if (!Def->bAuto || (Def->Id == Postponed && Now < PostponedUntil && !bHourCame) || !IsAvailable(*Def, First, Refusal) || !Refusal.IsEmpty())
 		{
 			continue;
 		}
+		bPostponedForHour = false;
 		Next.Id = Def->Id;
 		Next.Later.Reset();
 		Next.Ready.Reset();
@@ -1399,7 +1546,6 @@ FString UBCMissionsComponent::ExportSave() const
 		Object->SetNumberField(TEXT("kills"), Point.Kills);
 		Object->SetBoolField(TEXT("hurt"), Point.bHurt);
 		Object->SetBoolField(TEXT("detected"), Point.bDetected);
-		Object->SetNumberField(TEXT("hour"), Point.Hour);
 		Object->SetNumberField(TEXT("heat"), Point.Heat);
 		FBCEffectsDef Carried;
 		Carried.Items = Point.Carried;
@@ -1600,7 +1746,6 @@ bool UBCMissionsComponent::ImportSave(const FString& Json)
 			Point->Kills = static_cast<int32>(NumberOf(Run, TEXT("kills"), 0.0));
 			Point->bHurt = FlagOf(Run, TEXT("hurt"));
 			Point->bDetected = FlagOf(Run, TEXT("detected"));
-			Point->Hour = static_cast<float>(NumberOf(Run, TEXT("hour"), -1.0));
 			Point->Heat = static_cast<float>(NumberOf(Run, TEXT("heat"), 0.0));
 			if (Run->TryGetArrayField(TEXT("slots"), Values))
 			{

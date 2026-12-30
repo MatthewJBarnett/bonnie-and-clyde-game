@@ -11,9 +11,9 @@ def face(D, size=2048):
     for s, n in ((1, 'l'), (-1, 'r')):
         c, Re = eye_place(p, s); P, F, uv, Pc, Fc = eyeball(Re); gz = D.get('gaze', (0, 0)); ca, sa = math.cos(gz[0] + .015 * s), math.sin(gz[0] + .015 * s); q = lambda X: (X * A(1, -1, 1) @ np.array([[ca, sa, 0], [-sa, ca, 0], [0, 0, 1]])) * .01 + c
         o += [part('eye_' + n, q(P), F[:, ::-1], ey, uv), part('eyewet_' + n, q(Pc), Fc[:, ::-1], wet)]
-        for j, (P, F, uv, near) in enumerate(lashes(M, C, s, L['seed'], 1 + .2 * fem)): o.append(part(f'lash_{n}{j}', P, F, la, uv))
-        P, F, near = tearline(M, C, s, c, Re); o.append(part('tear_' + n, P, F, wet))
-    P, F, uv, bd = brows(int(L['seed']), L['brow'], fem); o.append(part('brow', binder.follow(bd, R), F, dict(name='brow_' + i, col=tuple(mix(hc, A(.42, .40, .38), L['grey'] * .8) * .8), r=.55), uv)); return o
+        for j, (P, F, uv, near) in enumerate(lashes(M, C, s, L['seed'], 1 + .2 * fem)): o.append(part(f'lash_{n}{j}', P, F, la, uv, near=near))
+        P, F, near = tearline(M, C, s, c, Re); o.append(part('tear_' + n, P, F, wet, near=near))
+    P, F, uv, bd = brows(int(L['seed']), L['brow'], fem); o.append(part('brow', binder.follow(bd, R), F, dict(name='brow_' + i, col=tuple(mix(hc, A(.42, .40, .38), L['grey'] * .8) * .8), r=.55), uv, bind=bd)); return o
 def glance(name, parts, views=((0, 0), (35, 2)), c=None, r=None, size=(560, 680), spp=8, **k):
     """a picture in seconds without Blender. views (degrees round, up[, centre, half height]) in metres"""
     import quick

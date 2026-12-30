@@ -157,6 +157,7 @@ public:
 	virtual bool FindRoadRoute(const FVector& From, const FVector& To, TArray<FVector>& OutPoints) const override;
 	virtual void GetTraffic(const FVector& Position, float Radius, TArray<FBCAITrafficCar>& Out) const override;
 	virtual void CloseRoad(const FVector& Position, float Radius, float Seconds) override;
+	virtual bool OrderGang(APawn* Leader, EBCAIOrder Order, AActor* Target, const FVector& Position) override;
 	virtual APawn* SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver) override;
 	virtual bool DriveTo(APawn* Vehicle, const FVector& Destination, AActor* Chase, float Speed, bool bSiren) override;
 	virtual void StopDriving(APawn* Vehicle) override;

@@ -1,10 +1,12 @@
 #include "BCCrewComponent.h"
 
+#include "BCGameFramework.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
+#include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
@@ -139,6 +141,20 @@ void UBCCrewComponent::ServerShout_Implementation(uint8 Line)
 		Shout.Time = FMath::Max(0.01f, GetServerTime());
 		MARK_PROPERTY_DIRTY_FROM_NAME(UBCCrewComponent, Shout, this);
 		GetOwner()->ForceNetUpdate();
+		// Companions hear it as well. The numbers are those of Lines().
+		IBCAIService* People = IBCAIService::Get(this);
+		if (People && Person)
+		{
+			switch (Line)
+			{
+			case 0:
+			case 8: People->OrderGang(Person, EBCAIOrder::Follow, nullptr, FVector::ZeroVector); break;
+			case 1: People->OrderGang(Person, EBCAIOrder::Hold, nullptr, FVector::ZeroVector); break;
+			case 3: People->OrderGang(Person, EBCAIOrder::GetIn, nullptr, FVector::ZeroVector); break;
+			case 5: People->OrderGang(Person, EBCAIOrder::CoverMe, nullptr, FVector::ZeroVector); break;
+			default: break;
+			}
+		}
 	}
 }
 
@@ -146,6 +162,14 @@ void UBCCrewComponent::ServerSetSlot(uint8 NewSlot)
 {
 	Slot = NewSlot;
 	MARK_PROPERTY_DIRTY_FROM_NAME(UBCCrewComponent, Slot, this);
+}
+
+void UBCCrewComponent::ServerRestoreWaypoint(const FVector& Position)
+{
+	bWaypoint = true;
+	Waypoint = Position;
+	MARK_PROPERTY_DIRTY_FROM_NAME(UBCCrewComponent, bWaypoint, this);
+	MARK_PROPERTY_DIRTY_FROM_NAME(UBCCrewComponent, Waypoint, this);
 }
 
 void UBCCrewComponent::ServerRefresh()
@@ -222,6 +246,13 @@ void UBCCrewSubsystem::Tick(float DeltaTime)
 		{
 			Taken |= 1u << Crew->GetSlot();
 			Crew->ServerRefresh();
+			const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
+			if (Member && !Member->CastId.IsNone())
+			{
+				FMemory& Mine = Memory.FindOrAdd(Member->CastId);
+				Mine.Slot = Crew->GetSlot();
+				Mine.bWaypoint = Crew->GetWaypoint(Mine.Waypoint);
+			}
 		}
 		else
 		{
@@ -232,7 +263,14 @@ void UBCCrewSubsystem::Tick(float DeltaTime)
 	}
 	for (UBCCrewComponent* Crew : New)
 	{
-		uint8 Slot = 0;
+		// Somebody who comes back after a lost line has a new player state, but keeps colour and waypoint.
+		const ABCPlayerState* Member = Cast<ABCPlayerState>(Crew->GetOwner());
+		const FMemory* Before = Member ? Memory.Find(Member->CastId) : nullptr;
+		if (Before && Before->bWaypoint)
+		{
+			Crew->ServerRestoreWaypoint(Before->Waypoint);
+		}
+		uint8 Slot = Before && !(Taken & (1u << Before->Slot)) ? Before->Slot : 0;
 		while (Slot < 5 && (Taken & (1u << Slot)))
 		{
 			++Slot;

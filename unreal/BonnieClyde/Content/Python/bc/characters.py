@@ -59,7 +59,11 @@ def pipeline(skeleton, only_animation):
         set_props(common, skeleton=skeleton)
     set_props(common, import_only_animations=only_animation)
     mesh = pipe.get_editor_property('mesh_pipeline')
-    set_props(mesh, combine_skeletal_meshes=False, combine_static_meshes=False, import_skeletal_meshes=not only_animation, create_physics_asset=not only_animation, import_morph_targets=True)
+    keep_apart = {}
+    for name, kind in (('skeletal', 'InterchangeCombineSkeletalMeshesBehavior'), ('static', 'InterchangeCombineStaticMeshesBehavior')):
+        behaviour = getattr(getattr(unreal, kind, None), 'DO_NOT_COMBINE', None)
+        keep_apart['combine_%s_meshes%s' % (name, '_behavior' if behaviour is not None else '')] = False if behaviour is None else behaviour
+    set_props(mesh, **keep_apart, import_skeletal_meshes=not only_animation, create_physics_asset=not only_animation, import_morph_targets=True)
     animation = pipe.get_editor_property('animation_pipeline')
     set_props(animation, import_animations=True)
     return pipe
@@ -173,6 +177,17 @@ class Graph:
         return self.wire(alpha, made, 'Alpha', outputs[2])
 
 
+def linear_white():
+    """WhiteSquareTexture is a colour texture, which the linear sampler of ORM refuses."""
+    path = ROOT + '/Materials/T_White_Linear_BC'
+    if not LIB.does_asset_exist(path):
+        LIB.duplicate_asset('/Engine/EngineResources/WhiteSquareTexture', path)
+        texture = LIB.load_asset(path)
+        set_props(texture, srgb=False)
+        LIB.save_loaded_asset(texture)
+    return LIB.load_asset(path)
+
+
 def build_master(name, kind):
     """kind: skin, cloth or hair. Custom primitive data as in BCAppearanceComponent.h: 0 dirt, 1 blood, 2 wet, 3 pallor, 4..15 wounds."""
     material = get_or_create(name, ROOT + '/Materials', unreal.Material, unreal.MaterialFactoryNew())
@@ -184,16 +199,19 @@ def build_master(name, kind):
 
     base = g.node(unreal.MaterialExpressionTextureSampleParameter2D, parameter_name='BaseColor', texture=white)
     normal = g.node(unreal.MaterialExpressionTextureSampleParameter2D, parameter_name='Normal', texture=flat, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
-    orm = g.node(unreal.MaterialExpressionTextureSampleParameter2D, parameter_name='ORM', texture=white, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+    orm = g.node(unreal.MaterialExpressionTextureSampleParameter2D, parameter_name='ORM', texture=linear_white(), sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
     tint = g.node(unreal.MaterialExpressionVectorParameter, parameter_name='Tint', default_value=unreal.LinearColor(1, 1, 1, 1))
     colour = g.math(unreal.MaterialExpressionMultiply, base, tint, outputs=('RGB', ''))
 
     dirt, blood, wet, pallor = (g.scalar(*row) for row in (('Dirt', 0, 0.12), ('Blood', 1), ('Wet', 2), ('Pallor', 3)))
 
     # Uneven in the space of the resting body, so that it stays on the cloth when the person moves.
-    place = g.node(unreal.MaterialExpressionPreSkinnedPosition)
+    # Known per vertex only, so an interpolator carries it to the pixels.
+    resting = g.node(unreal.MaterialExpressionPreSkinnedPosition)
+    place = g.node(unreal.MaterialExpressionVertexInterpolator)
+    g.wire(resting, place, '')
     noise = g.node(unreal.MaterialExpressionNoise, scale=0.07, levels=4, output_min=0.0, output_max=1.0)
-    g.wire(place, noise, 'Position')
+    g.wire(place, noise, 'World Position')
 
     if kind == 'skin':
         pale = g.node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(0.78, 0.86, 0.88, 1))
@@ -233,7 +251,8 @@ def build_master(name, kind):
         set_props(material, shading_model=unreal.MaterialShadingModel.MSM_CLOTH)
         fuzz = g.math(unreal.MaterialExpressionMultiply, colour, g.node(unreal.MaterialExpressionConstant, r=0.6))
         MEL.connect_material_property(fuzz, '', prop.MP_SUBSURFACE_COLOR)
-        MEL.connect_material_property(g.scalar('Fuzz', None, 0.5), '', prop.MP_CUSTOM_DATA0)
+        if hasattr(prop, 'MP_CUSTOM_DATA0'):  # not offered to Python in 5.8
+            MEL.connect_material_property(g.scalar('Fuzz', None, 0.5), '', prop.MP_CUSTOM_DATA0)
     elif kind == 'skin':
         set_props(material, shading_model=unreal.MaterialShadingModel.MSM_SUBSURFACE_PROFILE)
         MEL.connect_material_property(g.scalar('Specular', None, 0.38), '', prop.MP_SPECULAR)
@@ -267,7 +286,10 @@ def instance_for(source, folder, masters):
         return source
     made = get_or_create(name, folder, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
     MEL.set_material_instance_parent(made, masters[kind])
+    # Needs a renderer: with -nullrhi the list is empty, so commandlets need -AllowCommandletRendering.
     for texture in MEL.get_used_textures(source):
+        if not texture.get_path_name().startswith('/Game/') or texture.get_name().startswith(('T_White', 'T_Generic')):
+            continue  # the importer's own blanks
         lower = texture.get_name().lower()
         if any(word in lower for word in ('normal', '_nrm', '_n')) and 'base' not in lower:
             slot = 'Normal'
@@ -477,5 +499,7 @@ def build():
         if 'default' not in made:
             LIB.duplicate_asset(first.get_path_name(), ROOT + '/DA_Body_default')
             LIB.save_asset(ROOT + '/DA_Body_default')
+    # Everything the importer made: skeletons, physics assets, textures and untouched materials too. Without them people have no skeleton after a restart.
+    LIB.save_directory(ROOT, only_if_is_dirty=False, recursive=True)
     save_stamps()
     log('%d people' % len(made))

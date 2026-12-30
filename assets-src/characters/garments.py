@@ -25,7 +25,7 @@ def neck_ring(G, B):
     l = max(loops(G.F), key=lambda q: G.P[q, 2].mean()); q = G.P[l]; q = q[q[:, 2] > B.neck[2] - .16 * B.k] if len(q) else q; c = A(0, q[:, 1].mean(), 0); a = np.arctan2(q[:, 0], -(q[:, 1] - c[1])); o = np.argsort(a); a, q = a[o], q[o]; aa = np.r_[a - 2 * np.pi, a, a + 2 * np.pi]; qq = np.concatenate([q] * 3); return lambda f: np.stack([np.interp(f, aa, qq[:, i]) for i in range(3)], -1), c
 def edge_w(G, mask, v=1.): w = np.zeros(len(G.P)); b = np.unique(bound(G.F, 0)); w[b[mask(G.P[b])]] = v; return w
 def low(z): return lambda P: P[:, 2] < z
-def is_cuff(B): return lambda P: np.abs(P[:, 0]) > .24 * B.k
+def is_cuff(B): return lambda P: (np.abs(P[:, 0]) > .24 * B.k) & (arm(B, P)[2] < .11) & (P[:, 2] > B.hip - .10)
 def is_neck(B): return lambda P: (P[:, 2] > B.neck[2] - .14 * B.k) & (np.abs(P[:, 0]) < .15 * B.k)
 # ---- parts
 def collar(G, B, stand=.030, fall=.044, point=.072, gap=.10, spread=.020, m=44, kind=0, lean=.10, thick=.0016, out=.004, wide_end=None):
@@ -60,7 +60,7 @@ def cuffs(G, B, t0, t1, off=.004, kind=0, grow=1.0, n=26, thick=.0018, btn=True,
 def band(G, B, z0, z1, off=.005, kind=0, n=72, thick=.0025, name='belt', tilt=0., a0=0., full=True):
     """a belt or waistband round the body"""
     zz = np.linspace(z1, z0, 4); th = np.linspace(-np.pi, np.pi, n) + np.pi; c = A(0, G.P[np.abs(G.P[:, 2] - (z0 + z1) / 2) < .03][:, 1].mean(), 0); R = []
-    for z in zz: d = np.stack([np.sin(th), -np.cos(th), 0 * th], 1); O = c + d * .6 + A(0, 0, z); t, f, _ = surf(G).ray(O, -d, .6); r = .6 - t; r = np.where(f < 0, np.nan, r); R += [np.interp(th, th[~np.isnan(r)], r[~np.isnan(r)])] if (~np.isnan(r)).sum() > n // 2 else []
+    for z in zz: d = np.stack([np.sin(th), -np.cos(th), 0 * th], 1); rm = .30 * B.k; O = c + d * rm + A(0, 0, z); t, f, _ = surf(G).ray(O, -d, rm); r = rm - t; r = np.where(f < 0, np.nan, r); R += [np.interp(th, th[~np.isnan(r)], r[~np.isnan(r)])] if (~np.isnan(r)).sum() > n // 2 else []
     r = np.max(R, 0); r = np.r_[r[:-1], r[:1]]; q = np.concatenate([r[:-1]] * 3); q = np.convolve(q, np.ones(9) / 9, 'same')[n - 1:2 * n - 2]; q = np.maximum(q, r[:-1] - .002); r = np.r_[q, q[:1]] + off; return grid(np.stack([c + np.stack([np.sin(th), -np.cos(th), 0 * th], 1) * r[:, None] + A(0, 0, z) for z in zz]), n, 4, kind, thick=thick, name=name, flip=True)
 def buckle(G, z, kind=3, w=.045, h=.036, off=.012):
     c = face_on(G, [0], [z], off)[0]; o = []; b = .005
@@ -123,7 +123,7 @@ def _legs(B, wide, top_, cuffed, long_, flat=False, tuck=None):
     if not tuck: # let the hems fall to the shoe: lower at the heel than on the instep
         z = G.P[:, 2]; t = ss(zk, .085 * k, z); G.P[:, 2] = z - t * (.034 * k + .010 * np.clip(G.P[:, 1] - ft[1], -.1, .1) / .1)
     m = G.P[:, 2]; w = np.zeros(len(P)); w[m > top_ - .03 * k] = 1; b = np.unique(bound(G.F, 0)); hm = b[m[b] < .2 * k]; settle(B, G, w, lambda M, d: 1 + (long_ - 1) * ss(B.crotch, zk, M[:, 2]) * (np.abs(d[:, 2]) / np.maximum(np.linalg.norm(d, axis=1), 1e-9)) ** 2, gap=.006, steps=80, K=(.95, .4, .16))
-    if not tuck: w[hm] = 1; up = lambda Q: Q + Z * (.020 * ss(.30, .08, Q[:, 2]))[:, None] * (np.isin(np.arange(len(Q)), hm))[:, None]; settle(B, G, w, None, gap=.006, steps=45, K=(.95, .4, .16), move=up)
+    if not tuck: w[hm] = 1; up = lambda Q: Q + Z * (.013 * ss(.30, .08, Q[:, 2]))[:, None] * (np.isin(np.arange(len(Q)), hm))[:, None]; settle(B, G, w, None, gap=.006, steps=45, K=(.95, .4, .16), move=up)
     return G
 def _hemcuffs(G, B, h=.042, off=.0045):
     P = []

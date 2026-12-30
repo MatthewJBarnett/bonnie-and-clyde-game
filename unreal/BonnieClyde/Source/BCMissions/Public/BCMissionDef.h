@@ -278,7 +278,6 @@ struct FBCSetupDef
 	TMap<FName, int32> Weapons;
 	FBCPlaceDef Teleport;
 	TArray<FName> Companions;
-	bool bFreezeTime = false;
 	bool bSolo = false;
 	bool bDisarm = false;
 	/** They walk with a limp and lose no speed. */

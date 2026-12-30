@@ -10,7 +10,7 @@ def ref(sex):
     """the average body the clothes are cut on"""
     p = base.person(dict(SEX[sex]), {}, TALL[sex]); f, u, l = islands(); B = Bag(p=p, pl=rig.places(p), W=rig.weights(p), F=f, l=l); B.N = vnormals(p.co, f); keep = ~np.isin(l, (1, 3, 6)); X = p.co.copy(); w = np.zeros(len(X)); j = B.pl; w[np.unique(f[l == 2])] = 1; w *= ss(j['neck'][2] - .05, j['neck'][2] - .12, X[:, 2]) * ss(j['spine'][2] - .25, j['spine'][2] - .1, X[:, 2]) * (np.abs(X[:, 0]) < .16); Ls = lap(f, len(X))
     for _ in range(30): X += (Ls @ X - X) * w[:, None] * .6
-    B.N = vnormals(X, f); B.tree = Tree(X, f[keep]); h = p.height / 1.75; B.k = h; B.sex = sex; j = B.pl; B.waist = j['spine'][2] + .015 * h; B.hip = j['upper_leg_l'][2] + .012 * h; B.neck = j['neck']; B.crotch = j['upper_leg_l'][2] - .085 * h; return B
+    n0 = vnormals(X, f); X += n0 * np.maximum(((p.co - X) * n0).sum(1), 0)[:, None] * .9; B.N = vnormals(X, f); B.tree = Tree(X, f[keep]); h = p.height / 1.75; B.k = h; B.sex = sex; j = B.pl; B.waist = j['spine'][2] + .015 * h; B.hip = j['upper_leg_l'][2] + .012 * h; B.neck = j['neck']; B.crotch = j['upper_leg_l'][2] - .085 * h; return B
 def arm(B, P):
     """0 at the shoulder joint, 1 at the wrist, along the nearer arm; and the turn round it"""
     P = np.asarray(P); s = np.where(P[:, 0] > 0, 1, -1); q = P * np.stack([s, 0 * s + 1, 0 * s + 1], 1); a, e, w = (B.pl[n] for n in ('upper_arm_l', 'lower_arm_l', 'hand_l')); L1, L2 = np.linalg.norm(e - a), np.linalg.norm(w - e); d1, d2 = nrm(e - a), nrm(w - e); t1 = (q - a) @ d1; t2 = (q - e) @ d2; up = t2 < 0; m = nrm(d1 + d2); fore = (q - e) @ m > 0; t = np.where(fore, L1 + t2, t1) / (L1 + L2); c = np.where(fore[:, None], e + t2[:, None] * d2, a + t1[:, None] * d1); d = np.where(fore[:, None], d2, d1); r = q - c; x = nrm(np.cross(d, A(0, -1, 0))); y = np.cross(d, x); return t, np.arctan2((r * y).sum(1), (r * x).sum(1)), np.linalg.norm(r, axis=1), L1 + L2
@@ -146,7 +146,7 @@ def join(pieces):
     """all pieces as one: P F uv st kind hem part"""
     side = pack(pieces); n = 0; o = Bag(P=[], F=[], uv=[], st=[], kind=[], hem=[], part=[])
     for q in pieces: o.P.append(q.P); o.F.append(q.F + n); n += len(q.P); o.uv.append(q.uvn); o.st.append(q.st); o.kind.append(np.full(len(q.F), q.get('kind', 0))); o.hem.append(q.hem); o.part.append(q.part if 'part' in q else np.full(len(q.F), 9))
-    o = Bag({k: np.concatenate(v) for k, v in o.items()}); o.side = side; return o
+    o = Bag({k: np.concatenate(v) for k, v in o.items()}); o.side = side; o.uvn = o.uv; return o
 # ---------------------------------------------------------------- from the average body to a person
 def fasten(B, G, k=20):
     """how every point follows the body: a smooth mix of nearby skin, both for moving to another person and for bending"""

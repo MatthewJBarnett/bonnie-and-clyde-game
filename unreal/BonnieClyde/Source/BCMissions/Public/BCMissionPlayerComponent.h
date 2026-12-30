@@ -22,6 +22,7 @@ public:
 	UFUNCTION(Server, Reliable) void ServerSkip(int32 RunSerial, int32 ForSerial);
 	UFUNCTION(Server, Reliable) void ServerAccept(FName MissionId);
 	UFUNCTION(Server, Reliable) void ServerChapter(bool bNow);
+	UFUNCTION(Server, Reliable) void ServerWait(int32 CallSerial, bool bAgree);
 	UFUNCTION(Server, Reliable) void ServerJoin(int32 RunSerial);
 	/** Out of the mission, back to free roam. Alone this gives the mission up. */
 	UFUNCTION(Server, Reliable) void ServerLeave(int32 RunSerial);

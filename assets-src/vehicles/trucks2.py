@@ -59,10 +59,10 @@ def crate(x, y, z, l=.44, w=.32, h=.27, rot=0, fill=None):
     m = M.Translation((x, y, z)) @ M.Rotation(rot, 4, 'Z'); [p.xf(m) for p in group(f)]
 
 def truck_moonshine():
-    b = truck(colors=(.055, .05, .045), y1=2.70, louv=16, rad=dict(st='enamel', badge='iron'), lampst='enamel', bump='chassis'); cab(b, seat='leather_tan', visor=False); z = .93; y0, y1, W = .36, 2.74, .96; bed_wood(y0, y1, z, W)
+    b = truck(colors=(.055, .05, .045), y1=2.70, louv=16, rad=dict(st='enamel', badge='iron'), lampst='enamel', bump='enamel'); cab(b, seat='leather_tan', visor=False); z = .93; y0, y1, W = .36, 2.74, .96; bed_wood(y0, y1, z, W)
     for s in (1, -1):
         for k in range(3): box(s * (W - .012), (y0 + y1) / 2, z + .10 + k * .155, .022, y1 - y0 - .01, .148, 'wood_bed', .004)
-        for i in range(5): y = lerp(y0 + .07, y1 - .07, i / 4); box(s * (W + .016), y, z + .20, .032, .06, .62, 'wood_z', .005); bolts([(s * (W + .033), y, z + q) for q in (.03, .10, .255, .41)], (s, 0, 0), 'iron', .009)
+        for i in range(5): y = lerp(y0 + .07, y1 - .07, i / 4); box(s * (W + .010), y, z + .20, .020, .06, .62, 'wood_z', .005); bolts([(s * (W + .020), y, z + q) for q in (.03, .10, .255, .41)], (s, 0, 0), 'iron', .009)
     for k in range(3): box(0, y0 + .012, z + .10 + k * .155, W * 2 - .05, .022, .148, 'wood_x', .004)
     with at(node='trunk'):
         for k in range(2): box(0, y1 - .012, z + .10 + k * .155, W * 2 - .06, .024, .148, 'wood_x', .004)
@@ -80,16 +80,16 @@ def truck_moonshine():
         for j in range(nx + 1):
             q = j / nx * L[-1]; u = float(np.interp(q, L, [p[0] for p in prof])); v = float(np.interp(q, L, [p[1] for p in prof])); up_ = v ** 3; sd = 1 - v; d = -.055 * sag * (.35 + .65 * up_)
             d += .010 * math.sin(y * 21 + 5 * u + ph[0]) * sag * up_ + .007 * math.sin(y * 34 - u * 9 + ph[1]) * sag + .012 * sd ** 1.5 * math.sin(y * 26 + v * 3 + ph[2]) + .006 * sd * math.sin(y * 49 + ph[3] - 4 * v) + .004 * math.sin(q * 17 + y * 7 + ph[4]) * sag
-            r = 1 + (d + .012) / .95; drop = .05 * sd ** 4 * (1 + math.sin(y * 13.2)) * .5; row.append((u * W * r + .028 * math.copysign(min(1, abs(u) * 3), u) * sd, y, z + .30 + (top - z - .30) * v * (1 + d / .9) - .16 * sd ** 6 - drop))
+            r = 1 + (d + .034) / .95; drop = .05 * sd ** 4 * (1 + math.sin(y * 13.2)) * .5; row.append((u * W * r + .028 * math.copysign(min(1, abs(u) * 3), u) * sd, y, z + .30 + (top - z - .30) * v * (1 + d / .9) - .16 * sd ** 6 - drop))
         rows.append(row)
     grid(rows, 'canvas', ref=(0, 1.5, 1.4), thick=.003, inner='canvas'); [rod([r[k] for r in rows], .006, 'canvas', 6) for k in (0, nx)]
     for s in (1, -1): # lashing down to hooks
         pts = []
-        for i in range(15): y = lerp(y0 + .05, y1 - .08, i / 14); pts.append((s * (W + (.052 if i % 2 else .058)), y, z + (.17 if i % 2 else -.01)))
-        rod(pts, .0055, 'rope', 6); [cyl((s * (W + .045), p[1], p[2] + .012), (s, 0, 0), .012, .01, 'brass', 10) for p in pts if p[2] > z]; [box(s * (W + .035), p[1], p[2], .04, .012, .02, 'iron', .003) for p in pts if p[2] < z]
+        for i in range(15): y = lerp(y0 + .05, y1 - .08, i / 14); pts.append((s * (W + (.068 if i % 2 else .058)), y, z + (.17 if i % 2 else -.01)))
+        rod(pts, .0055, 'rope', 6); [cyl((s * (W + .062), p[1], p[2] + .012), (s, 0, 0), .012, .01, 'brass', 10) for p in pts if p[2] > z]; [box(s * (W + .035), p[1], p[2], .04, .012, .02, 'iron', .003) for p in pts if p[2] < z]
     # front curtain and rear flap half drawn
     f = full(sup(W - .01, z + .30, top - .03, 3.6, 12)); raw([(x, y0 + .03, zz) for x, zz in f], [tuple(range(len(f)))], 'canvas', (0, 5, 1.5)); rows = []
-    for j in range(25): zz = lerp(top - .03, z + .36, j / 24); rows.append([(lerp(-W + .05, -.06 - .3 * j / 24, i / 40), y1 - .02 + .022 * math.sin(i * .95 + j * .04) * (j / 24) ** .5 + .03 * j / 24, zz - .015 * math.sin(i * .4) - .12 * (i / 40) * j / 24 - (0 if j else .10 * (1 - i / 40) ** 5)) for i in range(41)])
+    for j in range(25): zz = lerp(top - .03, z + .36, j / 24); rows.append([(lerp(-W + .05, -.06 - .3 * j / 24, i / 40), y1 - .02 + .022 * math.sin(i * .95 + j * .04) * (j / 24) ** .5 + .03 * j / 24, min(zz, z + .30 + (top - z - .35) * max(0, 1 - (abs(lerp(-W + .05, -.06 - .3 * j / 24, i / 40)) / (W - .015)) ** 3.6) ** (1 / 3.6)) - .015 * math.sin(i * .4) * (j > 0) - .12 * (i / 40) * j / 24 ) for i in range(41)])
     grid(rows, 'canvas', ref=(0, 0, 1.5), thick=.003, inner='canvas')
     g = group(lambda: barrel(0, 0, 0)); g0 = [(-.60, .72), (0, .74), (.60, .72), (-.58, 1.34), (.0, 1.36)]; m0 = M.Translation((.60, 1.33, z + .02)); [again([p], *[M.Translation((x - .60, y - 1.33, 0)) @ M.Rotation(i, 4, 'Z') for i, (x, y) in enumerate(g0)]) for p in g]
     for p in g: d = p.dups; p.xf(m0); p.dups = [(m0 @ a @ m0.inverted(), nd) for a, nd in d]

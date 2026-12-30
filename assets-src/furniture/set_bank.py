@@ -134,6 +134,7 @@ def _():
             with at(-W / 2 + .07 + i * .08, .06, .045, rz=90): box('paper', (.156, .066, .004 + .006 * (i % 3)), (0, 0, 0), .0006); flatpic(f'bill_{n}', .155, .0655, (0, 0, .0042 + .006 * (i % 3)), back=0)
         for i in range(5): [cyl(['copper', 'nickel', 'silver', 'silver', 'copper'][i], .0095 + .001 * (i % 4), .0017, (-W / 2 + .07 + i * .08 + rnd(-.024, .024), -.12 + rnd(-.05, .05), .0445 + j * .0006), 18, .0003, rot=(rnd(-8, 8), rnd(-8, 8), 0)) for j in range(12)]
     pr = [(.19, .158), (-.196, .158), (-.202, .163), (-.202, .172), (-.19, .180)] + [(-.185 + .135 * (i / 8), .19 + .125 * (i / 8) - .012 * sin(pi * i / 8)) for i in range(9)] + [(-.045, .335), (-.040, .39), (-.025, .43), (.005, .455), (.05, .465), (.11, .460), (.155, .435), (.18, .39), (.19, .33)]
+    pr = pr[:14] + [tuple(q) for q in catmull(pr[14:21], 5)] + pr[21:]
     extrude(B, pr, W - .012, 'x', crease=24, step=.03)
     for s in (-1, 1):  # cast end plates with relief scrolls
         with at(s * (W / 2 - .004)): extrude(B, [(a * 1.012, .158 + (b - .158) * 1.02) for a, b in pr], .012, 'x', crease=24, cb=.003)
@@ -147,9 +148,9 @@ def _():
         for c in range(7):
             t = (r + .7) / 4.6; y = -.185 + .135 * t; z = .19 + .125 * t; x = -.168 + c * .056; blk = c == 5; red = c == 6
             with at(x, y, z, rx=34):
-                tube('nickel', [(0, 0, -.01), (0, 0, .035)], .0034, 8, caps=False); lathe('nickel', [(.0, .030), (.012, .031), (.0165, .034), (.017, .0385), (.0155, .0405), (.0145, .0395)], segs=28, crease=60, step=None); disc(None, .0148, (0, 0, .0392), mat='enam_red' if red else 'black' if blk else 'button_white', segs=24, dome=.0012)
+                tube('nickel', [(0, 0, -.01), (0, 0, .035)], .0034, 8, caps=False); lathe('nickel', [(.0, .030), (.012, .031), (.0165, .034), (.017, .0385), (.0155, .0405), (.0145, .0395)], segs=28, crease=60, step=None); disc(None, .0148, (0, 0, .0392), mat='enam_red' if red else 'black' if blk else 'button_white', segs=24, dome=.0002)
                 KEYS.append((x, y, z)) if 0 else None
-                lab(LB[r][c], .0145, (0, 0, .0402), 'button_white' if red or blk else 'black')
+                lab(LB[r][c], .0145, (0, 0, .0406), 'button_white' if red or blk else 'black')
     box('marble_pink', (W - .03, .05, .009), (0, -.06, .331), .002, 'x', rot=(-14, 0, 0))
     # indicator window
     with at(0, .045, .455):

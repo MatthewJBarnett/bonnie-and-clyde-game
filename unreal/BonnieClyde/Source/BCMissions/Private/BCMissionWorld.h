@@ -15,6 +15,12 @@ namespace BCMissionWorld
 	APawn* PersonOf(const APlayerState* Player);
 	/** People who are here now, whatever they do. */
 	int32 CountPlayers(const UWorld* World);
+	/** From one hour of the day to another by the shorter way, -12 to 12. */
+	float HoursApart(float From, float To);
+	/** "nine in the evening" */
+	FString HourText(float Hour);
+	/** Server. Everybody has agreed to wait: time passes until this hour comes, today or tomorrow. */
+	void PassTimeTo(UWorld* World, float Hour);
 	const APlayerState* PlayerOf(const AActor* Person);
 	/** The car this person sits in, or null. */
 	APawn* VehicleOf(const AActor* Person);

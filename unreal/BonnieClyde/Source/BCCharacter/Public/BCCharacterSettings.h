@@ -43,7 +43,7 @@ public:
 
 	/** Turns the mesh so that it faces the way the actor does, in degrees. docs/BLENDER.md: the importer turns the front to +X, so 0. */
 	UPROPERTY(config, EditAnywhere, Category = "Body")
-	float MeshYaw = 0.f;
+	float MeshYaw = -90.f;
 
 	static const UBCCharacterSettings& Get() { return *GetDefault<UBCCharacterSettings>(); }
 };

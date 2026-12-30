@@ -1,6 +1,6 @@
 """Surfaces for the cars: procedural Cycles materials driven by position, height, slope and crevices (dust, mud, rust, wear), then baked into atlases.
 make(car, spec) turns a Build into Blender objects; bake(...) replaces the procedural materials with image materials; shoot(...) renders."""
-import bpy, math, os, json, numpy as np, kit
+import bpy, math, os, json, time, numpy as np, kit
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from cars_mesh import A, sstep, lerp
 TMP = os.path.join(kit.ROOT, '.tmp', 'cars'); os.makedirs(TMP, exist_ok=True)
@@ -47,7 +47,7 @@ class G:
     def mix(g, f, a, b): n = g.new('ShaderNodeMix'); n.data_type = 'RGBA'; n.clamp_factor = True; g.put(n.inputs[0], f); g.put(n.inputs[6], a); g.put(n.inputs[7], b); return S(g, n.outputs[2])
     def mixf(g, f, a, b): n = g.new('ShaderNodeMix'); n.data_type = 'FLOAT'; n.clamp_factor = True; g.put(n.inputs[0], f); g.put(n.inputs[2], a); g.put(n.inputs[3], b); return S(g, n.outputs[0])
     def mul(g, c, f): n = g.new('ShaderNodeVectorMath'); n.operation = 'SCALE'; g.put(n.inputs[0], c); g.put(n.inputs['Scale'], f); return S(g, n.outputs[0])
-    def crev(g, d, inside=False): n = g.new('ShaderNodeAmbientOcclusion'); n.samples = 5; n.inputs['Distance'].default_value = d; n.inside = inside; return 1 - S(g, n.outputs['AO'])
+    def crev(g, d, inside=False): n = g.new('ShaderNodeAmbientOcclusion'); n.samples = 5; n.inputs['Distance'].default_value = d; n.inside = inside; n.name = 'CREV'; return 1 - S(g, n.outputs['AO'])
     def img(g, f, uv, alpha=False, raw=False):
         n = g.new('ShaderNodeTexImage'); n.image = bpy.data.images.load(f, check_existing=True); n.extension = 'CLIP'; g.put(n.inputs[0], uv)
         if raw: n.image.colorspace_settings.name = 'Non-Color'
@@ -57,14 +57,14 @@ def dirt(g, k, axles):
     """Dust and mud masks shared by all outside surfaces."""
     n1, n2, n3 = g.noise(2.1, 4), g.noise(13, 5), g.noise(70, 3); z = g.z; low = 1 - (z + (n1 - .5) * .5).ss(.12, .82); spl = None
     for a in axles: b = (g.y - a).ss(-.35, .25) * (1 - (g.y - a).ss(.45, 1.15)) * (1 - (z + (n2 - .5) * .4).ss(.30, .95)); spl = b if spl is None else g.max(spl, b)
-    up = g.nz.ss(.45, 1.) * (.30 + n1 * .55); cr = g.crev(.05); streak = g.noise((38, 38, 2.2), 3).ss(.52, .74) * (1 - g.nz.abs().ss(.2, .7)) * .22
-    dust = (low * (n2 * .9 + .12) * .85 + up * .55 + cr * (.35 + n2 * .5) + streak + spl * .45 * n2) * k
+    up = g.nz.ss(.45, 1.) * (n1 * .6 + n2 * .5 - .12); cr = g.crev(.05); streak = g.noise((38, 38, 2.2), 3).ss(.55, .78) * (1 - g.nz.abs().ss(.2, .7)) * n1.ss(.4, .65) * .16
+    dust = (low * (n2 * 1.25 - .10) * .80 + up * .42 + cr * (.35 + n2 * .5) + streak + spl * .45 * n2) * k
     speck = g.noise(42, 2).ss(.60, .66); mud = ((spl * 1.0 + low * .25) * k * speck + (cr * low * n2 * k).ss(.30, .55) * .7).clip()
     return dust.clip(), mud, n1, n2, n3, cr
 
 def finish(g, col, rough, metal, dust, mud, height, hd=.001, dcol=DUST, spec=.5):
     col = g.mix(g.math('MULTIPLY', dust, .82), col, g.mix(g.noise(5, 3), tuple(c * .8 for c in dcol), tuple(min(1, c * 1.15) for c in dcol))); col = g.mix(mud, col, g.mix(g.noise(30, 3), MUD, tuple(c * 1.9 for c in MUD)))
-    rough = g.mixf(g.math('MULTIPLY', dust, 1.25), rough, .92); rough = g.mixf(mud, rough, .95); metal = g.mixf(g.max(dust * .9, mud), metal, 0.); height = height + mud * .6 * g.noise(160, 2)
+    rough = g.mixf(dust.pow(1.35) * 1.15, rough, .92); rough = g.mixf(mud, rough, .95); metal = g.mixf(g.max(dust * .9, mud), metal, 0.); height = height + mud * .6 * g.noise(160, 2)
     b = g.new('ShaderNodeBump'); b.inputs['Distance'].default_value = hd; b.inputs['Strength'].default_value = 1.; g.put(b.inputs['Height'], height)
     p = g.new('ShaderNodeBsdfPrincipled'); g.put(p.inputs['Base Color'], col); g.put(p.inputs['Roughness'], rough); g.put(p.inputs['Metallic'], metal); p.inputs['Specular IOR Level'].default_value = spec; g.t.links.new(b.outputs[0], p.inputs['Normal'])
     o = g.new('ShaderNodeOutputMaterial'); o.name = 'OUT'; g.t.links.new(p.outputs[0], o.inputs[0]); g.out = dict(col=col, rough=rough, metal=metal, dust=g.max(dust, mud), bsdf=p, o=o)
@@ -182,7 +182,7 @@ def to_mesh(n, cs, spec, mats, piv):
         x = mats[s]; me.materials.append(x[0] if isinstance(x, tuple) else x)
     o = bpy.data.objects.new(n, me); o.location = piv; bpy.context.collection.objects.link(o); return o
 
-def bake(B, mats, atlases, sizes, name, outdir, samples=2, tex=True):
+def bake(B, mats, atlases, sizes, name, outdir, samples=1, tex=True):
     """Bakes every atlas and returns final materials by atlas name."""
     s = bpy.context.scene; final = {}; seen = set(); per = {}
     for o in s.objects: o.hide_render = True  # the car would sit exactly on the copies that are baked
@@ -203,18 +203,23 @@ def bake(B, mats, atlases, sizes, name, outdir, samples=2, tex=True):
                     e = t.nodes.new('ShaderNodeEmission'); tmp.append((t, e)); G_ = g
                     if kind == 'col': G_.put(e.inputs[0], G_.out['col'])
                     elif kind == 'orm': c = t.nodes.new('ShaderNodeCombineColor'); tmp.append((t, c)); [G_.put(c.inputs[i], v) for i, v in enumerate((G_.out['dust'], G_.out['rough'], G_.out['metal']))]; t.links.new(c.outputs[0], e.inputs[0])
-                    elif kind == 'ao': a = t.nodes.new('ShaderNodeAmbientOcclusion'); a.samples = 24; a.inputs['Distance'].default_value = .30; tmp.append((t, a)); t.links.new(a.outputs['AO'], e.inputs[0])
+                    elif kind == 'ao': a = t.nodes.new('ShaderNodeAmbientOcclusion'); a.samples = 24; a.inputs['Distance'].default_value = .30; b2 = t.nodes.new('ShaderNodeAmbientOcclusion'); b2.samples = 16; b2.inputs['Distance'].default_value = .05; cc = t.nodes.new('ShaderNodeCombineColor'); tmp += [(t, a), (t, b2), (t, cc)]; t.links.new(a.outputs['AO'], cc.inputs[0]); t.links.new(b2.outputs['AO'], cc.inputs[1]); t.links.new(cc.outputs[0], e.inputs[0])
                     t.links.new(e.outputs[0], G_.out['o'].inputs[0])
             s.cycles.samples = spp; s.cycles.use_denoising = False; kit.select([o]); bpy.ops.object.bake(type='NORMAL' if kind == 'normal' else 'EMIT', margin=6, use_clear=True); px = np.empty(size * size * 4, 'f'); im.pixels.foreach_get(px); bpy.data.images.remove(im)
             for t, n in tmp: t.nodes.remove(n)
             for m in used: g = next(x[1] for x in mats.values() if isinstance(x, tuple) and x[0] == m); m.node_tree.links.new(g.out['bsdf'].outputs[0], g.out['o'].inputs[0])
             return px.reshape(size, size, 4)[::-1, :, :3].copy()
-        col = run('col', S_, samples, True); orm = run('orm', S_, samples, False); nor = run('normal', S_, samples, False); ao = run('ao', S_ // 4, 2, False)[..., 0]
+        ao = run('ao', S_ // 4, 2, False); f8 = os.path.join(TMP, f'{name}_{at}_ao.png'); Image.fromarray((ao * 255).astype('u1')).filter(ImageFilter.GaussianBlur(.7)).save(f8); aoi = bpy.data.images.load(f8); aoi.colorspace_settings.name = 'Non-Color'; tmpn = []
+        for m in used:
+            t = m.node_tree; q = t.nodes.get('CREV')
+            if q and q.outputs['AO'].links: n = t.nodes.new('ShaderNodeTexImage'); n.image = aoi; u = t.nodes.new('ShaderNodeUVMap'); u.uv_map = 'UVMap'; t.links.new(u.outputs[0], n.inputs[0]); c_ = t.nodes.new('ShaderNodeSeparateColor'); t.links.new(n.outputs[0], c_.inputs[0]); L = [k.to_socket for k in q.outputs['AO'].links]; [t.links.new(c_.outputs[1], k) for k in L]; tmpn.append((t, q, L, (n, u, c_)))
+        col = run('col', S_, samples, True); orm = run('orm', S_, samples, False); nor = run('normal', S_, samples, False); ao = ao[..., 0]
+        for t, q, L, ns in tmpn: [t.links.new(q.outputs['AO'], k) for k in L]; [t.nodes.remove(n) for n in ns]
         ao = np.asarray(Image.fromarray((ao * 255).astype('u1')).filter(ImageFilter.GaussianBlur(1)).resize((S_, S_), Image.BICUBIC), 'f') / 255; dust = orm[..., 0].copy(); orm[..., 0] = ao; f = {}
         def sv(a, tag, ext, **q): p = os.path.join(outdir, f'T_{name}_{at}_{tag}.{ext}'); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype('u1')).save(p, **q); f[tag] = p
         sv(col, 'BC', 'jpg', quality=94, subsampling=0); sv(orm, 'ORM', 'jpg', quality=93, subsampling=0); sv(nor, 'N', 'png')
         if at == 'paint': pm = np.zeros_like(col); pm[..., 0] = paint_mask(cs, S_); pm[..., 1] = dust; pm[..., 2] = np.clip((orm[..., 1] - .35) * 2, 0, 1); sv(pm, 'MASK', 'jpg', quality=90)
-        final[at] = image_material(at, f); bpy.data.objects.remove(o); bpy.data.objects.remove(occ); print('BAKED', at, S_, flush=True)
+        final[at] = image_material(at, f); bpy.data.objects.remove(o); bpy.data.objects.remove(occ); print('BAKED', at, S_, time.strftime('%T'), flush=True)
     for o in s.objects: o.hide_render = False
     return final
 def paint_mask(cs, S_):

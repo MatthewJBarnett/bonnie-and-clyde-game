@@ -19,7 +19,7 @@ def sofa(W, n, m, tuft=False):
     for i in range(n):
         x = -iw / 2 + (i + .5) * cw; cushion(m, cw - .006, D - .30, .15, (x, -.10, .275), puff=.055, b=.045, piping=m, sag=.02, wr=.010, seed=i + 2, step=.022)
         with at(x, .20, .40, rx=80 - 0): cushion(m, cw - .008, .50, .17, (0, .23, -.06), puff=.05, b=.065, tuft=(4, 5, .022) if tuft else None, wr=.009, seed=i + 7, step=.02, piping=None if tuft else m)
-    with warp(wob(.006, .2, 9)): extrude(m, fil([(.18, .10), (.44, .10), (.46, .50), (.45, .84), (.36, .93), (.28, .90), (.24, .80)], .05, 6, True), W - .10, 'x', crease=60, cb=.03, step=.05)
+    with warp(wob(.006, .2, 9)): extrude(m, fil([(.18, .10), (.44, .10), (.46, .50), (.45, .84), (.36, .93), (.28, .90), (.24, .80)], .05, 6, True), W - .10, 'x', crease=60, cb=.016, step=.05)
     if not tuft:
         surf('linen', lambda u, v: ((u - .5) * .36 * min(1.6, n * .8), .225 - .012 * np.sin(v * 3) + np.where(v > .55, (v - .55) * .42, 0) + .02, .66 + np.where(v < .55, v * .50, .275 + .018 - (v - .55) ** 2 * .1)), 24, 24, .4, .4, two=.002)
     col(W, D, .42); col(W, .26, .92, 0, D / 2 - .15, 0); [col(aw, D, .64, s * (W / 2 - .1), 0, 0) for s in (-1, 1)]; [anchor(f'sit_{i}', -iw / 2 + (i + .5) * cw, -.10, .46) for i in range(n)]

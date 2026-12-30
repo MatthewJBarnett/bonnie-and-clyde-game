@@ -81,11 +81,23 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
    ['sister','West Dallas. Bring her Billie Jean','sis',{st_fetched_sister:true}]]),
   label('doc'),
   go('platte_doctor','Drive to Main Street Drugs',{checkpoint:true,spawn:[who('finch','Doc Hollis Finch','doctor',I('platte_doctor',1,-2),'hollis_finch'),ped('beat','deputy',R('platte_doctor',14,4),{name:'Patrolman',behavior:'wander',faction:'police'})]}),
-  st('sneak',{at:I('platte_doctor',0,-1),detectors:['beat'],objective:'Get in without the patrolman seeing your face'}),
+st('sneak',{at:I('platte_doctor',0,-1),detectors:['beat'],objective:'Get in without the patrolman seeing your face'}),
   talk(`finch: Third-degree? How large? Show me with your hands. ...Son. That's not a burn, that's an injury to the whole girl.
    clyde: Will you come?
-   finch: I'm fifty-seven, and my heart is eighty. I'll get my hat.`,{with:'finch'}),
-  st('escort',{key:'finch',at:'ozark_cabin',objective:'Get the doctor to the cabin. Mind his heart',inVehicle:true,checkpoint:true,failIf:[{dead:'finch'}],say:`finch: Is it necessary to go SIDEWAYS?`}),jump('nurse'),
+   finch: I'm fifty-seven, and my heart is eighty. Get behind that curtain. NOW.`,{with:'finch'}),
+  go(I('platte_doctor',-5,-5),'The patrolman is at the door with a cough. Behind the curtain, quick',{onFoot:true,radius:3,timeLimit:12,onFail:{flags:{st_seen_at_finch:true}},music:'tension'}),
+  ...branch([['st_seen_at_finch',[talk(`beat: Evening, Doc. It's my chest. ...Who's that fella?
+   finch: That's a very infectious fella. I'd step back. I'd step back into the street.
+   beat: He looks like-
+   finch: They all look like that, at the end.`),st('escape',{heatBelow:1,heat:1,objective:'He is counting to ten outside, and then he is going to think. Go out by the alley'})]]],
+   [st('survive',{seconds:14,objective:'Do not breathe. Do not knock anything over. There are nine hundred bottles in here',say:`beat: Evening, Doc. It's my chest.
+   finch: Castor oil. Two spoons, in front of me.
+   beat: For my CHEST?
+   finch: You won't dare cough. ...There. Good night, Officer. Walk quickly.`})]),
+  st('escort',{key:'finch',at:'ozark_cabin',objective:'Get the doctor to the cabin before the fever gets there first. Mind his heart',inVehicle:true,checkpoint:true,timeLimit:190,failIf:[{dead:'finch'}],onFail:{flags:{st_help_late:true}},onDone:{opinions:{hollis_finch:8}},say:`finch: Is it necessary to go SIDEWAYS?
+   clyde: She's screaming, Doc.
+   finch: Then go sideways.`}),
+  jump('nurse'),
   label('sis'),
   go(R('parker_house',-50),'Drive to West Dallas and stop a street short',{checkpoint:true,inVehicle:true,spawn:[ped('watch','deputy',R('parker_house',16,4),{name:'Plain-clothes man',behavior:'guard',faction:'police'}),who('emma','Emma Parker','woman_town',I('parker_house',1,1),'emma_parker'),ped('billie','woman_town',B('parker_house',3,4),{name:'Billie Jean',essential:true})]}),
   st('sneak',{at:B('parker_house',2,3),detectors:['watch'],objective:'Come in through the yards. They are watching the front'}),
@@ -94,10 +106,13 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
    emma: She'll want me.
    clyde: She said not to let you see it.
    emma: ...Billie Jean, get your coat. Clyde Barrow, look at me. I washed your cup.`,{with:'emma'}),
-  st('escort',{key:'billie',at:'ozark_cabin',objective:'Bring Billie Jean to her sister',inVehicle:true,checkpoint:true,failIf:[{dead:'billie'}],say:`billie: Does she look the same?
+st('escort',{key:'billie',at:'ozark_cabin',objective:'Bring Billie Jean to her sister, clear across three states, before the fever breaks or she does',inVehicle:true,checkpoint:true,timeLimit:330,failIf:[{dead:'billie'}],onFail:{flags:{st_help_late:true}},say:`billie: Does she look the same?
    clyde: She looks like her. She's just further off.`}),
-  label('nurse'),
-  jump('nurse_doc','st_fetched_doc'),
+    label('nurse'),
+...branch([['st_help_late',talk(`blanche: She stopped asking for anybody an hour ago. I liked it better when she was asking.
+   clyde: I came as fast as I could.
+   blanche: I know it. I timed the hymns.`)]]),
+    jump('nurse_doc','st_fetched_doc'),
   talk(`billie: Bonnie? It's me. You look awful.
    bonnie: ...You've got my hat on.
    billie: You left it.
@@ -113,8 +128,11 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
    buck: I used to know how many days I'd been a farmer.`,{music:'sorrow'}),
   ...branch([['st_returned_rattle',talk(`wd_jones: Do we take something back? Like the rattle?
    clyde: No, Dub. There isn't anything to take back.`)]],[talk(`wd_jones: I keep hearing that rattle, Mr. Clyde. We burned it and I keep hearing it.`)]),
-  st('defend',{at:'ozark_cabin',seconds:40,heat:2,objective:'Cars on the mountain road. Hold the lane while they get Bonnie on a mattress into the back',checkpoint:true,waves:[{delay:3,spawn:[law('hill',R('ozark_cabin',55,2),{count:3,spread:8,weapon:'rifle'})]}],music:'shootout'}),
-  st('escape',{heatBelow:1,objective:'Drive like there is a sleeping child in the back',failIf:[{character:'dead'}]}),
+st('defend',{at:'ozark_cabin',seconds:28,heat:2,objective:'Cars on the mountain road. Hold the lane',checkpoint:true,waves:[{delay:3,spawn:[law('hill',R('ozark_cabin',55,2),{count:3,spread:8,weapon:'rifle'})]}],music:'shootout'}),
+  st('rescue',{key:'bonnie',at:R('ozark_cabin',12,3),timeLimit:90,objective:'One of you carry her, on the mattress, down to the car. Everybody else keep the lane shut',spawn:[parked('sick_ford','ford_v8_sedan','ozark_cabin',12),law('ridge',R('ozark_cabin',-60,3),{count:2,spread:6,weapon:'rifle'})],say:`blanche: Not by the arms! By the CORNERS!
+   bonnie: Is it morning? Who's knocking?
+   clyde: Nobody, honey. It's hail.`}),
+    st('escape',{heatBelow:1,objective:'Drive like there is a sleeping child in the back',failIf:[{character:'dead'}]}),
   cut('',[shot('fayetteville_store',[-12,3,18],'fayetteville_store',5,`Radio announcer: ...Marshal Ira Samms, who had held the post for five weeks and kept a dairy cow...`,{to:[4,0,-4]}),
    shot('@bonnie',[.7,1.4,1.3],'@bonnie',4,`bonnie: Turn it off. I want to hear the car.`,{near:'fayetteville_store',fov:28})])],
  rewards:{money:10,sympathy:-2,fame:4,items:{bandage:2,salve:2},unlock:{flags:{st_nursed:true}}},medals:[{id:'quiet',text:'Nobody saw you come or go',test:'stealth'},{id:'smooth',text:'A smooth ride',test:'vehicleHealth>70'}]}),
@@ -220,8 +238,12 @@ mission(C,'st_22_red_crown','The Red Crown','18 July 1933','st_21_enid_armory',{
    shot('@coyle',[.8,1.6,1.8],'@coyle',4,`coyle: You in there! Come out! I need to talk to the boys!
     blanche: The boys aren't here! ...Just a minute! We're dressing!`,{near:'red_crown',fov:34})],
    {music:'tension',spawn:[ped('coyle','ranger',R('red_crown',-10,4),{name:'Captain Baxter Coyle',faction:'police',behavior:'scripted',essential:true}),parked('armored','bank_car','red_crown',14,{locked:true})]}),
-  st('defend',{at:F('red_crown',0,2),seconds:55,heat:4,music:'shootout',objective:'Break the line. The armoured car is blocking the garage: put the Browning through its horn',waves:[{delay:1,spawn:[law('rc_a',R('red_crown',-20,5),{count:3,spread:7,weapon:'thompson'})]},{delay:26,spawn:[law('rc_b',R('red_crown',26,5),{count:3,spread:7,weapon:'rifle'})]}]}),
-  cut('',[shot('red_crown',[7,1.5,11],'@buck',4,`blanche: BUCK! Somebody help me! He's- there's so much of it- somebody HELP me!`,{fov:34}),
+...branch([['st_warned_crown',st('defend',{at:F('red_crown',0,2),seconds:36,heat:4,music:'shootout',objective:'Everybody slept in their boots, and the car is facing out. Put the Browning through the armoured car\'s horn before the rest get up the drive',waves:[{delay:1,spawn:[law('rc_w',R('red_crown',-20,5),{count:3,spread:7,weapon:'thompson'})]}],say:`wd_jones: I got them on already, Mr. Clyde!
+   clyde: Good boy, Dub! Get the doors!`})]],
+   [use(I('red_crown',-2,1),'Get your boots. Get the keys. Get everybody up','Nobody is dressed, the car is nose to the wall, and they are already shooting',{hold:4,heat:4,music:'shootout',spawn:[law('rc_early',R('red_crown',-16,5),{count:2,spread:5,weapon:'thompson'})],say:`buck: Where's my other shoe? Blanche! Where's my SHOE?
+   clyde: Bonnie said clean boots! She SAID it!`}),
+   st('defend',{at:F('red_crown',0,2),seconds:58,heat:4,objective:'Break the line. The armoured car is blocking the garage: put the Browning through its horn',waves:[{delay:1,spawn:[law('rc_a',R('red_crown',-20,5),{count:3,spread:7,weapon:'thompson'})]},{delay:26,spawn:[law('rc_b',R('red_crown',26,5),{count:3,spread:7,weapon:'rifle'})]}]})]),
+    cut('',[shot('red_crown',[7,1.5,11],'@buck',4,`blanche: BUCK! Somebody help me! He's- there's so much of it- somebody HELP me!`,{fov:34}),
    shot('@clyde',[-.6,1.5,1.3],'@clyde',3,`clyde: Get him up. Get him UP!`,{near:'red_crown',fov:26})],{music:'sorrow',place:[act('buck',F('red_crown',4,4),null,'die_back'),act('blanche',F('red_crown',5,4),'buck','cower')]}),
   st('rescue',{key:'buck',at:R('red_crown',4,2),objective:'Get Buck to the car. Blanche cannot lift him alone',timeLimit:75,checkpoint:true}),
   st('escape',{heatBelow:1,objective:'Get off the highway and into the hills',failIf:[{vehicleDestroyed:'rc_ford'}],music:'chase'}),
@@ -321,7 +343,13 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','22 November 1933','st_23_
   label('argue'),talk(`clyde: I missed Buck. I was twelve states away and I read it in a paper with a pie advertisement on the back.
    clyde: She's fifty-nine. She's going to blow out a candle.`),
   label('road'),
-  go('cotton_gin','Drive out to the gin road',{inVehicle:true,checkpoint:true,hour:18.4}),
+go(R('west_dallas_store',0),'Over the viaduct before the sergeant finishes his pie. The cake is on Bonnie\'s knees',{inVehicle:true,checkpoint:true,music:'tension',timeLimit:105,onFail:{flags:{st_nine_minutes_up:true},heat:2},say:`bonnie: He'll eat slow. I know him. He used to make one cup last till six.
+   clyde: Mind the candle.
+   bonnie: I'm minding the candle. Mind the STREETCAR.`}),
+  ...branch([['st_nine_minutes_up',[talk(`bonnie: He's on the steps, Clyde. He's looking at his watch. He's putting his hat on.
+   clyde: He said nine.
+   bonnie: He did. He's blowing the whistle now. ...He's the only one of them I'd have been sorry not to hear it from.`),st('escape',{heatBelow:1,objective:'A fair start is a fair start. Lose them, and keep the cake level',music:'chase'})]]],[talk(`bonnie: Nine minutes. He ordered another coffee. I saw him do it.`)]),
+    go('cotton_gin','Drive out to the gin road',{inVehicle:true,checkpoint:true,hour:18.4}),
   cut('',[shot('cotton_gin',[-13,2.2,18],'@cumie',5,`cumie: You shouldn't have come.
     clyde: Happy birthday, Mama.
     cumie: You shouldn't have come. Give me that. Is that a candle? Oh, son.`,{fov:36}),

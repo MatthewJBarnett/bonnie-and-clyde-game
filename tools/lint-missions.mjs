@@ -24,7 +24,7 @@ const range=t=>{const s=(t||'').toLowerCase().replace("new year's eve",'31 decem
 const FREE={bonnie:[[-800,48],[108,999]],buck:[[386,508]],blanche:[[386,508]],wd_jones:[[298,560]],raymond:[[-800,275],[686,728]],henry_methvin:[[686,999]]};
 
 const setBy=new Map(),readBy=new Map(),put=(M,k,id)=>M.set(k,(M.get(k)||new Set()).add(id));
-for(const[,m]of all){for(const e of effects(m))for(const k in e.flags||{})put(setBy,k,m.id);for(const k in m.requires?.flags||{})put(readBy,k,m.id);for(const s of m.stages)if(s.if?.flag)put(readBy,s.if.flag,m.id)}
+for(const[,m]of all){for(const e of effects(m))for(const k in e.flags||{})put(setBy,k,m.id);for(const k in m.requires?.flags||{})put(readBy,k,m.id);for(const s of m.stages)if(s.type==='minigame')put(setBy,`${m.id}_lost_${s.game}`,m.id);for(const s of m.stages)if(s.if?.flag)put(readBy,s.if.flag,m.id)}
 
 for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set(),warns=new Set(),lab=new Map();
  S.forEach((s,i)=>{if(s.type==='label'){if(lab.has(s.name))errs.add('duplicate label '+s.name);lab.set(s.name,i)}});
@@ -63,6 +63,7 @@ for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set
     if(k in fl||mine(k)){i=fl[k]?to:i+1;continue}todo.push({i:to,keys,fl:{...fl,[k]:true},last,n:n+1,cur});fl={...fl,[k]:false};i++;continue}
    // onFail: losing this task sets flags and the story goes on with the next stage (docs/unreal/INTEGRATION.md)
    if(s.onFail)todo.push({i:i+1,keys,fl:{...fl,...s.onFail.flags},last,n:n+1,cur});
+   if(s.type==='minigame'&&lastRead[`${m.id}_lost_${s.game}`]>i)todo.push({i:i+1,keys,fl:{...fl,[`${m.id}_lost_${s.game}`]:true},last,n:n+1,cur});
    if(s.onDone?.flags)fl={...fl,...Object.fromEntries(Object.entries(s.onDone.flags).filter(([k])=>ownFlags.has(k)))};
    if(s.type==='choice'){const not=Object.fromEntries(s.options.flatMap(o=>Object.keys(o.effects?.flags||{})).filter(k=>!(k in fl)).map(k=>[k,false]));for(const o of s.options){if(o.goto&&!lab.has(o.goto)){errs.add(`${W} option ${o.id} has no label ${o.goto}`);continue}todo.push({i:o.goto?lab.get(o.goto):i+1,keys,fl:{...fl,...not,...(o.effects?.flags||{})},last,n:n+1,cur})}break}
    if(s.type!=='label')n++;i++}}

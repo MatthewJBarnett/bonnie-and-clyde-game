@@ -74,6 +74,8 @@ public:
 	virtual FString GetFlag(FName Flag) const = 0;
 	/** No new encounters while any Source asks for it: minigames, long robberies. */
 	virtual void SetEncountersBlocked(FName Source, bool bBlocked) = 0;
+	/** Any machine: day of the calendar on which the next chapter opens, when it is only the date that is missing. INDEX_NONE: nothing to wait for. */
+	virtual int32 GetNextStoryDay() const { return INDEX_NONE; }
 	/** Everything a saved game needs, also the running mission at its last checkpoint. ImportSave ends what is running and continues from there. */
 	virtual FString ExportSave() const = 0;
 	virtual bool ImportSave(const FString& Json) = 0;

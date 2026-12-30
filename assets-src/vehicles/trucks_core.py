@@ -24,7 +24,7 @@ def truck(rad=None, hd=None, wheels=True, colors=None, fender_st='enamel', y1=2.
     sweep([(.31, -1.98, .66), (.33, -1.6, .72), (.44, -1.05, .72), (.50, -.72, .66)], [(-.004, -.10), (.004, -.10), (.004, .12), (-.004, .12)], fender_st, up=(0, 0, 1)).mir()
     fender(fender_st, [(-2.285, .44), (-2.255, .62), (-2.13, .82), (-1.93, .945), (-1.70, .985), (-1.47, .945), (-1.25, .82), (-1.06, .64), (-.88, .50), (-.70, .445)], lambda t: lerp(.50, .37, min(1, t * 4)) if t < .55 else lerp(.37, .56, min(1, (t - .55) * 2.5)), lambda t: lerp(xo - .12, xo, min(1, t * 4)) ** 1., crown=.075, lip=.045, lipi=.02)
     rod([(-.62, -1.86, .90), (-.42, -1.865, .945), (.42, -1.865, .945), (.62, -1.86, .90)], .013, fender_st, 7); headlamp(.44, -1.93, 1.055, .108, lampst, 1.15, post=(.44, -1.865, .945))
-    bumper(-2.36, .55, .80, bump, .085, .05)
+    bumper(-2.36, .55, .80, bump, .066, .06, d=.007)
     # valance under the radiator with the crank hole, frame horns and front spring shackles
     prism('y', [(-.31, .70), (.31, .70), (.335, .64), (.30, .50), (.20, .455), (-.20, .455), (-.30, .50), (-.335, .64)], -1.862, -1.854, fender_st, 0, holes=(circ(.032, 14),) if 0 else ()); lathe([(.030, 0), (.045, 0), (.045, .006), (.030, .006)], (0, -1.868, .56), 'y', 18, 'steel', closed=True, cap=.001); cyl((0, -1.866, .56), 'y', .030, .004, 'dark', 16); bolts([(x, -1.863, z) for x in (-.27, .27) for z in (.55, .66)], '-y', 'iron', .008)
     # running boards

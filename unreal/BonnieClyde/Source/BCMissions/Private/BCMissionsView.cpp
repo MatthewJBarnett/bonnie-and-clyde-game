@@ -415,7 +415,10 @@ void UBCMissionsComponent::GetUIJournal(const APlayerController* Player, TArray<
 		const FBCMissionRecord* Record = FindRecord(Def->Id);
 		const bool bActive = Run && Run->MissionId == Def->Id;
 		const FBCMissionOffer* Offer = Offers.FindByPredicate([&Def](const FBCMissionOffer& Item) { return Item.Id == Def->Id; });
-		if (!Record && !bActive && !Offer && Next.Id != Def->Id)
+		const ABCGameState* Calendar = GetWorld()->GetGameState<ABCGameState>();
+		// Everything is ready for it but the date. Chapters always, other work a month ahead.
+		const bool bEarly = !Record && !bActive && Calendar && Def->AfterDay > Calendar->Day && (Def->bStory || Def->AfterDay - Calendar->Day <= 30) && HasGrounds(*Def);
+		if (!Record && !bActive && !Offer && Next.Id != Def->Id && !bEarly)
 		{
 			continue;
 		}
@@ -426,6 +429,16 @@ void UBCMissionsComponent::GetUIJournal(const APlayerController* Player, TArray<
 		Entry.Title = Def->Title;
 		Entry.Date = Def->Date;
 		Entry.Body = Def->Blurb;
+		if (bEarly)
+		{
+			const FDateTime Opens = FDateTime(1932, 3, 1) + FTimespan::FromDays(Def->AfterDay);
+			static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
+			Entry.Body = FString::Printf(TEXT("Opens on %d %s %d. A hideout is a good place to wait for it."), Opens.GetDay(), Months[Opens.GetMonth() - 1], Opens.GetYear());
+		}
+		else if (!Record && !bActive && Def->Setup.Hour >= 0.f)
+		{
+			Entry.Body += FString::Printf(TEXT("\n\nBest around %s."), *BCMissionWorld::HourText(Def->Setup.Hour));
+		}
 		if (Record)
 		{
 			FString Closing = Def->Epilogue;
@@ -556,6 +569,12 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 			FBCUIMedal& Medal = Out.Medals.AddDefaulted_GetRef();
 			Medal.Text = Offered->Medals[Index].Text;
 		}
+		if (Offer->Refusal.IsEmpty() && !IsMissionHour(*Offered))
+		{
+			Out.Text += FString::Printf(TEXT("\n\nNot now. Come back around %s, or wait here until then."), *BCMissionWorld::HourText(Offered->Setup.Hour));
+			Out.LineNames.Add(TEXT("If you accept"));
+			Out.LineValues.Add(TEXT("you wait here"));
+		}
 		if (Offered->Rewards.Money > 0.0)
 		{
 			Out.LineNames.Add(TEXT("Pay"));
@@ -574,8 +593,17 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 		Out.Title = Chapter->Words(Chapter->Title, bPair);
 		Out.Date = Chapter->Date;
 		Out.Text = Chapter->Words(Chapter->Blurb, bPair);
-		Out.LineNames.Add(TEXT("Begins in"));
-		Out.LineValues.Add(ClockText(Left));
+		if (IsMissionHour(*Chapter))
+		{
+			Out.LineNames.Add(TEXT("Begins in"));
+			Out.LineValues.Add(ClockText(Left));
+		}
+		else
+		{
+			Out.LineNames.Add(TEXT("Begins around"));
+			Out.LineValues.Add(BCMissionWorld::HourText(Chapter->Setup.Hour));
+			Out.Text += TEXT("\n\nSay yes to wait for the hour. Everybody has to agree.");
+		}
 		Out.bCanAnswer = !Next.Later.Contains(State);
 		Out.Revision = FMath::CeilToInt32(Left / 5.f);
 		return true;
@@ -603,7 +631,18 @@ bool UBCMissionsComponent::GetUIChoice(const APlayerController* Player, FBCUICho
 {
 	const APlayerState* State = StateOf(Player);
 	const ABCMissionRun* Run = FindRunOf(State);
-	if (!Run || Run->Phase != EBCRunPhase::Playing || Run->Ballot.Kind != EBCBallotKind::Choice)
+	if (State && !WaitCall.Mission.IsNone() && !WaitCall.Agreed.Contains(State))
+	{
+		const AGameStateBase* Game = GetWorld()->GetGameState();
+		Out.Id = FName(*FString::Printf(TEXT("wait_%d"), WaitCall.Serial));
+		Out.Question = FString::Printf(TEXT("%s wants to wait until %s. Let the time pass for everybody?"), WaitCall.By ? *WaitCall.By->GetPlayerName() : TEXT("Somebody"), *BCMissionWorld::HourText(WaitCall.Hour));
+		Out.Options = { TEXT("Let it pass"), TEXT("Not now") };
+		Out.TimeLeft = Game ? FMath::Max(0.f, WaitCall.End - static_cast<float>(Game->GetServerWorldTimeSeconds())) : -1.f;
+		Out.bCanAnswer = true;
+		Out.Revision = WaitCall.Serial;
+		return true;
+	}
+	if (!Run || Run->Phase != EBCRunPhase::Playing || (Run->Ballot.Kind != EBCBallotKind::Choice && Run->Ballot.Kind != EBCBallotKind::Wait))
 	{
 		return false;
 	}
@@ -643,9 +682,14 @@ bool UBCMissionsComponent::RunUIAction(APlayerController* Player, FName Action, 
 		return false;
 	}
 	const ABCMissionRun* Run = FindRunOf(State);
+	if (Action == TEXT("choice.pick") && Id.ToString().StartsWith(TEXT("wait_")))
+	{
+		Component->ServerWait(WaitCall.Serial, Amount == 0);
+		return true;
+	}
 	if (Action == TEXT("choice.pick"))
 	{
-		if (!Run || Run->Ballot.Kind != EBCBallotKind::Choice || Id != FName(*FString::Printf(TEXT("mission_%d_%d"), Run->Serial, Run->Ballot.Serial)))
+		if (!Run || (Run->Ballot.Kind != EBCBallotKind::Choice && Run->Ballot.Kind != EBCBallotKind::Wait) || Id != FName(*FString::Printf(TEXT("mission_%d_%d"), Run->Serial, Run->Ballot.Serial)))
 		{
 			return false;
 		}

@@ -810,7 +810,6 @@ namespace
 			Def->Setup.Weapons = ReadMap<int32>(Inner, TEXT("weapons"), &ToInt);
 			Def->Setup.Teleport = ReadPlace(Inner, TEXT("teleport"));
 			Def->Setup.Companions = Inner.Names(TEXT("companions"));
-			Def->Setup.bFreezeTime = Inner.Bool(TEXT("freezeTime"));
 			Def->Setup.bSolo = Inner.Bool(TEXT("solo"));
 			Def->Setup.bDisarm = Inner.Bool(TEXT("disarm"));
 			Def->Setup.Limp = Inner.Names(TEXT("limp"));

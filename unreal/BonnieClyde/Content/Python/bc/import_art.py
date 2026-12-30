@@ -646,7 +646,8 @@ def import_skinned(area, glb, name, row):
             skeleton = mat.load(skeleton_path)
     if not count:
         raise RuntimeError(f'{name}: no skinned mesh came out of the import')
-    EAL.save_directory(folder, True, True)
+    # Everything, not only what is marked as changed: a skeleton that came along is otherwise gone after a restart.
+    EAL.save_directory(folder, False, True)
 
 
 def areas(root):

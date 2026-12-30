@@ -113,7 +113,7 @@ def style(name):
     if k['hue']: tone = M_('ADD', 1 - k['hue'], M_('MULTIPLY', isl, 2 * k['hue'])); cc = g.n('ShaderNodeCombineColor'); [g.put(cc.inputs[i], tone) for i in range(3)]; c = g.mix(1., c, cc.outputs[0], 'MULTIPLY')
     g.co = co0; big = g.noise(k['vs'], 7); fine = g.noise(70., 5)
     c = g.mix(1., c, g.mix(big, (1 - k['var'] * 1.6,) * 3, (1 + k['var'] * 1.6,) * 3), 'MULTIPLY'); r = M_('ADD', r, M_('MULTIPLY', M_('SUBTRACT', fine, .5), .20 if k['rough'] > .3 else .10), True)
-    if k['fade']: f = M_('MULTIPLY', M_('MULTIPLY', g.ramp(up, .2, .95), g.ramp(g.noise(2.2, 8), .05, .95)), k['fade']); lum = sum(base) / 3; c = g.mix(f, c, tuple(q * .45 + lum * .55 + .05 for q in base)); r = g.fmix(f, r, .62)
+    if k['fade']: f = M_('MULTIPLY', M_('MULTIPLY', g.ramp(up, .2, .95), g.ramp(g.noise(2.2, 8), .05, .95)), k['fade']); lum = sum(base) / 3; c = g.mix(f, c, tuple(q * .45 + lum * .55 + .018 for q in base)); r = g.fmix(f, r, .62)
     wear = 0.
     if k['rust']:
         n1 = g.noise(6.5, 9); lo = .64 - k['rust'] * .22; rm = M_('MULTIPLY', g.ramp(n1, lo, lo + .11), min(1, k['rust'] * 2.4 + .25)); rc = g.mix(g.noise(45., 5), (.075, .028, .014), (.24, .10, .038)); c = g.mix(rm, c, rc); r = g.fmix(rm, r, .88); me = g.fmix(rm, me, .1); wear = rm

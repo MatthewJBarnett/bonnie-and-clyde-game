@@ -45,7 +45,7 @@ namespace
 		return Options.ContainsByPredicate([Id](const FBCInteractOption& Option) { return Option.Action == Id; });
 	}
 
-	const TCHAR* const MyActions[] = { TEXT("eco_shop"), TEXT("eco_house"), TEXT("eco_search"), TEXT("eco_sleep"), TEXT("eco_fuel"), TEXT("eco_pick"), TEXT("eco_picking"), TEXT("eco_pry"), TEXT("eco_buy_house"), TEXT("eco_split"), TEXT("eco_can"), TEXT("eco_plates"),
+	const TCHAR* const MyActions[] = { TEXT("eco_shop"), TEXT("eco_house"), TEXT("eco_search"), TEXT("eco_sleep"), TEXT("eco_week"), TEXT("eco_news"), TEXT("eco_fuel"), TEXT("eco_pick"), TEXT("eco_picking"), TEXT("eco_pry"), TEXT("eco_buy_house"), TEXT("eco_split"), TEXT("eco_can"), TEXT("eco_plates"),
 		TEXT("eco_tyre"), TEXT("eco_give") };
 }
 
@@ -617,9 +617,32 @@ void UBCEconomySubsystem::ServerSleep()
 	}
 	if (bEverybody && Game->TimeScale > 0.f)
 	{
-		// The night passes for all, until seven in the morning or for eight hours.
-		const float Hour = Game->Hour + 8.f;
-		Game->SetClock(Game->Day, Game->Hour > 18.f || Game->Hour < 4.f ? (Game->Hour > 18.f ? 31.f : 7.f) : Hour);
+		// The night passes for all, until seven in the morning or for eight hours. A week, or the days until there is news, only when all of them want it:
+		// the shortest rest that anybody chose is the one that everybody agrees to.
+		const float Night = Game->Hour > 18.f ? 31.f : Game->Hour < 4.f ? 7.f : Game->Hour + 8.f;
+		const IBCMissionsInterface* Story = IBCMissionsInterface::Get(this);
+		const int32 News = Story ? Story->GetNextStoryDay() : INDEX_NONE;
+		int32 Days = MAX_int32;
+		for (const UBCWalletComponent* Wallet : Sleepers)
+		{
+			Days = FMath::Min(Days, Wallet->RestFor == 1 ? 7 : Wallet->RestFor == 2 && News != INDEX_NONE ? FMath::Max(0, News - Game->Day) : 0);
+		}
+		if (Days > 0)
+		{
+			Game->SetClock(Game->Day + Days, 7.f);
+			// Nobody searches for a week for people who are nowhere to be seen.
+			if (IBCLawInterface* Law = IBCLawInterface::Get(this))
+			{
+				for (const UBCWalletComponent* Wallet : Sleepers)
+				{
+					Law->SetHeat(Wallet->GetPlayer(), 0.f);
+				}
+			}
+		}
+		else
+		{
+			Game->SetClock(Game->Day, Night);
+		}
 	}
 	for (UBCWalletComponent* Wallet : Sleepers)
 	{
@@ -1242,7 +1265,15 @@ void UBCEconomySubsystem::AddMarkOptions(const FBCMark& Mark, const FBCPlace& Pl
 		}
 		if (Mark.Kind == TEXT("bed"))
 		{
-			Add(Out, TEXT("eco_sleep"), TEXT("Sleep"), 1.f, -4).Clip = TEXT("use");
+			// The only ways, besides playing, in which days go by. They pass for everybody, so everybody has to lie down.
+			Add(Out, TEXT("eco_sleep"), TEXT("Sleep until morning"), 1.f, -4).Clip = TEXT("use");
+			Add(Out, TEXT("eco_week"), TEXT("Lie low for a week"), 1.5f, -3).Clip = TEXT("use");
+			FBCInteractOption& News = Add(Out, TEXT("eco_news"), TEXT("Lie low until there is news"), 1.5f, -2);
+			const IBCMissionsInterface* Story = IBCMissionsInterface::Get(this);
+			if (!Story || Story->GetNextStoryDay() == INDEX_NONE)
+			{
+				News.Refusal = FText::FromString(TEXT("There is nothing to wait for. The next move is yours"));
+			}
 		}
 		return;
 	}
@@ -1457,7 +1488,7 @@ bool UBCEconomySubsystem::RunMark(const FBCMark& Mark, const FBCPlace& Place, AP
 		OpenCounter(By, TEXT("safehouse"), Place.Id, Mark.Location, nullptr);
 		return true;
 	}
-	if (Action == TEXT("eco_sleep"))
+	if (Action == TEXT("eco_sleep") || Action == TEXT("eco_week") || Action == TEXT("eco_news"))
 	{
 		const IBCLawInterface* Law = IBCLawInterface::Get(this);
 		if (Law && Law->IsWanted(By) && Law->GetHeat(PlayerOf(By)) >= 2.f)
@@ -1465,6 +1496,12 @@ bool UBCEconomySubsystem::RunMark(const FBCMark& Mark, const FBCPlace& Place, AP
 			OutMessage = FText::FromString(TEXT("Nobody sleeps with the law this close"));
 			return false;
 		}
+		const bool bLong = Action != TEXT("eco_sleep");
+		if (bLong && !IsHideout(Place.Id))
+		{
+			return false;
+		}
+		Wallet.RestFor = !bLong ? 0 : Action == TEXT("eco_week") ? 1 : 2;
 		Sleep(Wallet, Place.Id);
 		return true;
 	}

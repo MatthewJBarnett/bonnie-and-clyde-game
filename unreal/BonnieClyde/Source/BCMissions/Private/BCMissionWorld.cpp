@@ -83,6 +83,35 @@ namespace
 	}
 }
 
+float BCMissionWorld::HoursApart(float From, float To)
+{
+	return FMath::Fmod(FMath::Fmod(To - From, 24.f) + 36.f, 24.f) - 12.f;
+}
+
+FString BCMissionWorld::HourText(float Hour)
+{
+	static const TCHAR* const Numbers[] = { TEXT("twelve"), TEXT("one"), TEXT("two"), TEXT("three"), TEXT("four"), TEXT("five"), TEXT("six"), TEXT("seven"), TEXT("eight"), TEXT("nine"), TEXT("ten"), TEXT("eleven") };
+	const int32 Whole = ((FMath::RoundToInt32(Hour) % 24) + 24) % 24;
+	if (Whole == 0 || Whole == 12)
+	{
+		return Whole == 0 ? TEXT("midnight") : TEXT("noon");
+	}
+	return FString::Printf(TEXT("%s %s"), Numbers[Whole % 12], Whole < 12 ? TEXT("in the morning") : Whole < 18 ? TEXT("in the afternoon") : TEXT("in the evening"));
+}
+
+void BCMissionWorld::PassTimeTo(UWorld* World, float Hour)
+{
+	ABCGameState* State = World ? World->GetGameState<ABCGameState>() : nullptr;
+	if (IBCEnvironmentInterface* Environment = IBCEnvironmentInterface::Get(World))
+	{
+		Environment->SkipToHour(Hour);
+	}
+	else if (State)
+	{
+		State->SetClock(State->Day + (Hour <= State->Hour ? 1 : 0), Hour);
+	}
+}
+
 int32 BCMissionWorld::CountPlayers(const UWorld* World)
 {
 	const AGameStateBase* State = World ? World->GetGameState() : nullptr;

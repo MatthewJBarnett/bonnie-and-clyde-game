@@ -91,6 +91,8 @@ public:
 	/** Server: the hotel this player has paid for, until this hour of the game. */
 	FName RoomPlace;
 	double RoomUntil = 0.0;
+	/** How long they want to stay in bed: 0 until morning, 1 a week, 2 until there is news. */
+	uint8 RestFor = 0;
 	/** The row that was clicked and has no answer yet. */
 	FName WaitingRow;
 	double WaitingSince = -10.0;

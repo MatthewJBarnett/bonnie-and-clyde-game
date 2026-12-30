@@ -33,7 +33,7 @@ WORLD_SCALARS = dict(Wetness=0., Puddles=0., Rain=0., Dust=.12, Wind=.25, WindGu
 WORLD_VECTORS = dict(WindDirection=(1., .3, 0., 0.), DustColor=(.33, .235, .15, 1.), Shelter=(0., 0., 0., 0.))
 ROOFS = '/Game/Generated/Environment/RT_Shelter'
 
-TEXTURES = dict(Masks1='masks', Masks2='masks', Weave='masks', WeaveN='normal', GrainN='normal', PeelN='normal', SkinN='normal', White='color', Black='color', FlatN='normal', DefaultORM='masks', UnitORM='masks')
+TEXTURES = dict(Masks1='masks', Masks2='masks', Weave='masks', WeaveN='normal', GrainN='normal', PeelN='normal', SkinN='normal', White='color', WhiteMask='masks', Black='color', FlatN='normal', DefaultORM='masks', UnitORM='masks')
 
 
 # ================================================================ assets
@@ -101,7 +101,8 @@ def import_texture(file, folder, name, use, flip_green=False, group=None, max_si
 
 def core_textures():
     for name, use in TEXTURES.items():
-        file = os.path.join(SOURCE, 'core', 'T_BC_' + name + '.png')
+        # The same white twice: as a colour, and linear for masks. A mask sampler refuses a colour texture.
+        file = os.path.join(SOURCE, 'core', 'T_BC_' + {'WhiteMask': 'White'}.get(name, name) + '.png')
         if not os.path.exists(file):
             raise RuntimeError('missing ' + file + '. Run git lfs pull, or assets-src/core/detail_textures.py')
         if stamp_changed('core/' + name, file) or not load(CORE + '/T_BC_' + name):
@@ -509,7 +510,7 @@ def car_paint():
     g.link(paint, chosen, 'B')
     g.link(use, chosen, 'Alpha')
     k = g.code('Paint', Tex=bc, Color=chosen, UseColor=g.one('Saturate', g.math('Add', use, g.scalar('UsePaintColor', 0., 'Paint'))), TexMean=g.vector('TextureMean', (.05, .05, .05), 'Paint'),
-               RoughIn=(orm, 'G'), AO=(orm, 'R'), N=n, Mask=g.sample('Mask', 'White', 'masks', uv), P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'],
+               RoughIn=(orm, 'G'), AO=(orm, 'R'), N=n, Mask=g.sample('Mask', 'WhiteMask', 'masks', uv), P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'],
                Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Masks2=g.texture('Masks2', 'Masks2', 'masks', 'Shared'), PeelN=g.texture('PeelNormal', 'PeelN', 'normal', 'Shared'),
                Fade=g.scalar('SunFade', .35, 'Paint'), Scratches=g.scalar('Scratches', .25, 'Paint'), Damage=g.data('Damage'), Peel=g.scalar('OrangePeel', .35, 'Paint'),
                RustColor=g.vector('RustColor', (.17, .055, .018), 'Paint'), PrimerColor=g.vector('PrimerColor', (.16, .11, .09), 'Paint'), Gloss=g.scalar('Gloss', .85, 'Paint'))
@@ -647,7 +648,7 @@ def foliage(name='Foliage', masked=False):
     vc = vertex_color(g)
     random = g.node('PerInstanceRandom')
     k = g.code('Leaf', Tex=g.math('Multiply', bc, g.vector('Tint')), VC=vc, Season=g.world('Season'), Deciduous=g.scalar('Deciduous', 1., 'Leaf'), AutumnColor=g.vector('AutumnColor', (.32, .16, .035), 'Leaf'), DryColor=g.vector('DryColor', (.3, .21, .1), 'Leaf'), Dry=g.scalar('Dry', .05, 'Leaf'),
-               AO=(orm, 'R'), Facing=facing, Translucency=g.math('Multiply', g.scalar('Translucency', .7, 'Leaf'), (g.sample('Translucence', 'White', 'masks', uv), 'R')), TransTint=g.vector('LightThrough', (1.1, 1.25, .45), 'Leaf'), InstanceRandom=random)
+               AO=(orm, 'R'), Facing=facing, Translucency=g.math('Multiply', g.scalar('Translucency', .7, 'Leaf'), (g.sample('Translucence', 'WhiteMask', 'masks', uv), 'R')), TransTint=g.vector('LightThrough', (1.1, 1.25, .45), 'Leaf'), InstanceRandom=random)
     w = weather(g, s, k, (orm, 'G'), g.constant(0.), (k, 'OutAO'), n, spec=g.scalar('Specular', .4), Grime=0., Streaks=0., Dust=.02, Porous=.2, Macro=.35)
     leaf = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_TWO_SIDED_WRAP), DiffuseAlbedo=w, F0=(w, 'OutF0'), Roughness=(w, 'OutRough'), Normal=(w, 'OutN'), SSSMFP=(k, 'OutTrans'))
     wind = g.code('Wind', VC=vc, WP=g.one('TruncateLWC', g.node('WorldPosition', world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS)), Origin=g.one('TruncateLWC', g.node('ObjectPositionWS')), Time=g.node('Time'),
@@ -682,7 +683,7 @@ def decal():
     worn = g.sample('WearMask', 'Masks1', 'masks', g.math('Multiply', uv, g.scalar('WearTiling', 1., 'Decal')), 'Shared')
     # Wear 0 leaves the picture whole, 1 leaves almost nothing.
     left = g.one('Saturate', g.math('Multiply', g.math('Subtract', (worn, 'G'), g.math('Subtract', g.math('Multiply', g.scalar('Wear', 0., 'Decal'), 1.2), .2)), 5.))
-    shape = g.sample('OpacityMask', 'White', 'masks', uv)
+    shape = g.sample('OpacityMask', 'WhiteMask', 'masks', uv)
     cover = g.math('Multiply', g.math('Multiply', (bc, 'A'), (shape, 'R')), g.math('Multiply', left, g.math('Multiply', g.scalar('Opacity', 1., 'Decal'), g.node('DecalLifetimeOpacity'))))
     rough = g.one('Saturate', g.math('Multiply', (orm, 'G'), g.scalar('RoughnessScale', 1.)))
     slab = g.substrate('SlabBSDF', DiffuseAlbedo=g.math('Multiply', bc, g.vector('Tint')), F0=g.constant((.04, .04, .04)), Roughness=rough, Normal=n)

@@ -149,6 +149,14 @@ void UBCMissionPlayerComponent::ServerChapter_Implementation(bool bNow)
 	}
 }
 
+void UBCMissionPlayerComponent::ServerWait_Implementation(int32 CallSerial, bool bAgree)
+{
+	if (Allow())
+	{
+		GetMissions()->AnswerWait(GetPlayer(), CallSerial, bAgree);
+	}
+}
+
 void UBCMissionPlayerComponent::ServerJoin_Implementation(int32 RunSerial)
 {
 	if (Allow())

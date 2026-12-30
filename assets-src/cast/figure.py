@@ -99,7 +99,7 @@ def skin(name, tone=(.50, .285, .195), stubble=(.055, .048, .045), beard=.5, sun
     rough = s.add(s.ramp(s.noise(160, 3), .3, .7, .43, .62), s.mul(oil, -.12)); rough = s.add(rough, s.mul(lip, -.09)); rough = s.mix(inner, rough, .18); rough = rough if face else s.mix(lid, rough, .28)
     pore = s.ramp(s.voro(1150), .05, .42); fine = s.voro(1700, (1, 1.5, .8), 'DISTANCE_TO_EDGE'); fine = s.ramp(fine, 0, .10); mid = s.noise(700, 3, .6); crease = s.noise(520, 2, .5, (1.6, 1.6, .22)) if not face else s.noise(150, 3, .6, (.5, .5, 2.2))
     h = s.add(s.add(s.mul(pore, .42), s.mul(fine, .20)), s.add(s.mul(mid, .55), s.mul(crease, .45))); lips = s.add(s.mul(s.noise(300, 4, .65, (1.5, .35, .45)), .95), s.mul(s.noise(900, 2), .35)); h = s.mix(lip, h, lips); h = s.add(h, s.mul(s.mul(sb, hair), .35))
-    c = s.mix(s.mul(s.ramp(pore, .75, .05), .45), c, t(.70, .52, .46)); c = s.mix(s.mul(s.ramp(fine, .5, 0), .10), c, t(.72, .58, .52)); bump = s.n('Bump', 0, Strength=1., Distance=.0013, Height=h)
+    c = s.mix(s.mul(s.ramp(pore, .75, .05), .45), c, t(.70, .52, .46)); c = s.mix(s.mul(s.ramp(fine, .5, 0), .10), c, t(.72, .58, .52)); bump = s.n('Bump', 0, Strength=1., Distance=.0009, Height=h)
     return s.put(Base_Color=c, Roughness=rough, Normal=bump, Specular_IOR_Level=.42, Subsurface_Weight=1., Subsurface_Radius=(1., .42, .25), Subsurface_Scale=.0012 if face else .0011)
 
 # ---------------------------------------------------------------- mesh building with weights and expressions

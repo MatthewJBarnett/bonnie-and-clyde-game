@@ -48,7 +48,7 @@ class Rig:
 def stand(rig, **k):
     """a person standing easily. Every goal can be replaced"""
     z = rig.hipz - .012; g = dict(hips=(0, .005, z), turn=(0, 0, 0), spine=(0, 0, 0), look=(0, 0, 0), drop=(9, 9), shrug=(0, 0), foot_l=(.105, .01, rig.ankle), foot_r=(-.105, -.01, rig.ankle), toes_l=(9, 0), toes_r=(-9, 0), knee_l=(.18, -1, 0), knee_r=(-.18, -1, 0),
-     hand_l=(.262, -.055, z - .075), hand_r=(-.262, -.055, z - .075), elbow_l=(.45, .9, 0), elbow_r=(-.45, .9, 0), point_l=(.02, -.10, -1), point_r=(-.02, -.10, -1), palm_l=(-1, .12, 0), palm_r=(1, .12, 0), curl_l=(20, 16), curl_r=(20, 16)); g.update(k); return g
+     hand_l=(.250, -.045, z - .112), hand_r=(-.250, -.045, z - .112), elbow_l=(.16, 1., 0), elbow_r=(-.16, 1., 0), point_l=(.02, -.10, -1), point_r=(-.02, -.10, -1), palm_l=(-1, .12, 0), palm_r=(1, .12, 0), curl_l=(20, 16), curl_r=(20, 16)); g.update(k); return g
 
 def seated(rig, at, F, hands='wheel', **k):
     """sitting with the hips at `at`, facing the direction F"""
@@ -145,10 +145,10 @@ def idle(rig, keys, rate=.25, sway=1.):
 def lean_on(rig, side, k=.045, drop=.018, **g):
     """weight on one leg: hips out to that side, the other knee soft"""
     z = rig.hipz - .012 - drop * .5; d = dict(hips=(side * k, .005, z), turn=(0, 0, side * 3.5), spine=(0, 1, -side * 4)); f = 'r' if side > 0 else 'l'; d['foot_' + f] = (-side * .135, -.075, rig.ankle); d['toes_' + f] = (-side * 20, 0)
-    for e, sg in (('l', 1), ('r', -1)): d['hand_' + e] = (side * k * .6 + sg * .262, -.050, z - .070)
+    for e, sg in (('l', 1), ('r', -1)): d['hand_' + e] = (side * k * .6 + sg * .250, -.045, z - .108)
     d.update(g); return stand(rig, **d)
 def on_hip(rig, e, x=0.): sg = 1 if e == 'l' else -1; z = rig.hipz; return {'hand_' + e: (x + sg * .175, .015, z + .085), 'elbow_' + e: (sg * 1., .45, -.05), 'point_' + e: (-sg * .55, -.65, -.45), 'palm_' + e: (-sg * .8, .45, .3), 'curl_' + e: (30, 6)}
-def pocket(rig, e, x=0.): sg = 1 if e == 'l' else -1; z = rig.hipz; return {'hand_' + e: (x + sg * .195, -.045, z - .045), 'elbow_' + e: (sg * .75, .8, 0), 'point_' + e: (-sg * .12, -.25, -1), 'palm_' + e: (-sg * 1, .1, 0), 'curl_' + e: (16, 6)}
+def pocket(rig, e, x=0.): sg = 1 if e == 'l' else -1; z = rig.hipz; return {'hand_' + e: (x + sg * .188, -.050, z - .060), 'elbow_' + e: (sg * .42, 1., 0), 'point_' + e: (-sg * .12, -.25, -1), 'palm_' + e: (-sg * 1, .1, 0), 'curl_' + e: (16, 6)}
 def folded(rig, x=0.): z = rig.hipz; return dict(hand_l=(x - .115, -.205, z + .275), hand_r=(x + .125, -.215, z + .240), elbow_l=(.8, -.1, -.8), elbow_r=(-.8, -.1, -.8), point_l=(-1, .12, .18), point_r=(1, .05, .02), palm_l=(-.1, 1, 0), palm_r=(0, 1, .05), curl_l=(22, 10), curl_r=(20, 10), drop=(3, 3))
 @clip('idle_clyde', True)
 def _(rig):  # weight off the bad foot, looking down the road for the car
@@ -170,7 +170,7 @@ def _(rig):  # easy on his feet, nods to somebody he knows
     a = lean_on(rig, -1, .035, look=(0, 1, 0), **pocket(rig, 'l', -.02), ); a.update(pocket(rig, 'r', -.02)); b = dict(a, look=(24, 2, 3), spine=(4, 1, 3)); n = dict(b, look=(24, 13, 3)); return idle(rig, [(0, a), (1.8, a), (2.5, b), (3.1, b), (3.4, n), (3.75, b), (4.8, b), (5.8, a), (7.4, a)], .22)
 @clip('idle_nelson', True)
 def _(rig):  # cannot stand still: rolls his shoulders, bounces, stares
-    z = rig.hipz - .025; w = lambda dx, look, up=0, sh=(0, 0): stand(rig, hips=(dx, -.01, z + up), spine=(look * .1, 7, 0), look=(look, 4, 0), foot_l=(.14, -.05, rig.ankle), foot_r=(-.14, .05, rig.ankle), drop=(9 - sh[0], 9 - sh[1]), shrug=(sh[0] * .5, sh[1] * .5), hand_l=(.285, -.12, z + .02), hand_r=(-.285, -.12, z + .02), curl_l=(68, 40), curl_r=(68, 40)); return idle(rig, [(0, w(0, 0)), (.6, w(.03, 6, .012)), (1.2, w(-.03, -4, 0)), (1.8, w(.02, -38, .010)), (2.6, w(.0, -40)), (3.2, w(-.02, 0, .008, (14, 0))), (3.7, w(.02, 2, 0, (0, 14))), (4.4, w(0, 36, .010)), (5.2, w(0, 34)), (6, w(0, 0))], .42, 1.6)
+    z = rig.hipz - .025; w = lambda dx, look, up=0, sh=(0, 0): stand(rig, hips=(dx, -.01, z + up), spine=(look * .1, 7, 0), look=(look, 4, 0), foot_l=(.14, -.05, rig.ankle), foot_r=(-.14, .05, rig.ankle), drop=(9 - sh[0], 9 - sh[1]), shrug=(sh[0] * .5, sh[1] * .5), hand_l=(.272, -.10, z - .045), hand_r=(-.272, -.10, z - .045), curl_l=(68, 40), curl_r=(68, 40)); return idle(rig, [(0, w(0, 0)), (.6, w(.03, 6, .012)), (1.2, w(-.03, -4, 0)), (1.8, w(.02, -38, .010)), (2.6, w(.0, -40)), (3.2, w(-.02, 0, .008, (14, 0))), (3.7, w(.02, 2, 0, (0, 14))), (4.4, w(0, 36, .010)), (5.2, w(0, 34)), (6, w(0, 0))], .42, 1.6)
 @clip('idle_kelly', True)
 def _(rig):  # chin up, feet apart, arms folded, posing for the newspapers
     a = stand(rig, turn=(0, -2, 0), spine=(0, -5, 0), look=(0, -6, 0), foot_l=(.17, 0, rig.ankle), foot_r=(-.17, 0, rig.ankle), toes_l=(15, 0), toes_r=(-15, 0), **folded(rig)); b = dict(a, look=(-28, -8, 0), spine=(-5, -5, 0)); c = dict(a, look=(24, -5, 0), spine=(5, -5, 0)); return idle(rig, [(0, a), (2.0, a), (2.8, b), (4.4, b), (5.4, c), (7.0, c), (8.2, a)], .2, .6)

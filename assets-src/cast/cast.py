@@ -7,13 +7,17 @@ import base, figure as fig, studio, looks
 from figure import ss, nrm
 A = np.array; NECK = 1.4210  # height of Clyde's neck joint: clothes are cut at his size and scaled to the wearer
 
+CUTS = {  # how each man's jacket is cut (fitting.py)
+ 'clyde': dict(corner=0.028, pad=0.078, sleeve=(.062, .054, .049, .046), waist=.075), 'buck': dict(corner=0.034, pad=0.074, sleeve=(.066, .059, .054, .049), waist=.03, slope=.018), 'dillinger': dict(corner=0.038, pad=0.082, sleeve=(.064, .056, .051, .047), waist=.085),
+ 'floyd': dict(corner=0.048, pad=0.084, sleeve=(.068, .060, .054, .048), waist=.07), 'nelson': dict(corner=0.022, pad=0.079, sleeve=(.059, .051, .047, .044), waist=.09), 'kelly': dict(corner=0.046, pad=0.084, sleeve=(.070, .062, .056, .050), waist=.015)}
+
 class Cut:
     """how the hair is combed. parted, loose, slick, wavy: men's barber cuts. bob, waves, curls, pinned: women's"""
     def __init__(s, p, kind):
         s.p, s.L, s.kind, s.top, s.ez = p, p.L, kind, p.height, p.L['eye'][2]; s.k = p.height / 1.68; s.long = kind in ('bob', 'waves', 'curls', 'pinned'); s.part = {'slick': .034, 'loose': .026, 'wavy': .032, 'bob': .022, 'waves': .026, 'curls': .020, 'pinned': .012}.get(kind, .030)
         s.wave = {'wavy': .55, 'loose': .35, 'bob': .50, 'waves': .85, 'curls': 1.3, 'slick': .08, 'pinned': .45}.get(kind, .22); s.n = {'curls': 11000, 'bob': 10500, 'waves': 11000}.get(kind, 10500); s.hat = p.who != 'blanche'; s.wild = {'loose': .10, 'curls': .12, 'waves': .03}.get(kind, .0)
     def side(s, R): return np.clip(ss(s.top - .030, s.top - .075, R[:, 2]), 0, 1)
-    def density(s, P): return (1 + .8 * ss(.0, -.09, P[:, 1])) * (1 + 1.6 * ss(s.L['ear'][2] + .06, s.L['ear'][2] + .02, P[:, 2]))
+    def density(s, P): return (1 + .8 * ss(.0, -.09, P[:, 1])) * (1 + 1.6 * ss(s.L['ear'][2] + .06, s.L['ear'][2] + .02, P[:, 2])) * (1 + 1.1 * ss(s.top - .045, s.top - .012, P[:, 2]))
     def size(s, R):
         L, v = s.size_(R); return L, np.maximum(v * (1 - (.62 if s.hat else 0) * ss(s.ez + .046 * s.k, s.ez + .062 * s.k, R[:, 2])), .0011)  # flat where a hat sits
     def size_(s, R):
@@ -34,15 +38,15 @@ class Cut:
 
 def relief(p, K, o, rest):
     """folds, pads and tendons (sculpt.py), on the outside only: not in the mouth, not behind the lids"""
-    import sculpt; me = o.data; N = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('normal', N); N = N.reshape(-1, 3); c = np.empty(len(me.vertices) * 4, 'f4'); me.attributes['mB'].data.foreach_get('color', c); inner = c.reshape(-1, 4)[:, 2]; eye = np.minimum.reduce([np.linalg.norm(rest - np.array([sg * p.L['eye'][0], p.L['eye'][1], p.L['eye'][2]]), axis=1) for sg in (1, -1)]); ok = (1 - ss(.02, .3, inner)) * ss(.0142, .0156, eye); return N * (sculpt.offsets(p, rest, N, K.get('sculpt')) * ok)[:, None]
+    import sculpt; me = o.data; N = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('normal', N); N = N.reshape(-1, 3); c = np.empty(len(me.vertices) * 4, 'f4'); me.attributes['mB'].data.foreach_get('color', c); inner = np.maximum(c.reshape(-1, 4)[:, 2], c.reshape(-1, 4)[:, 3]); eye = np.minimum.reduce([np.linalg.norm(rest - np.array([sg * p.L['eye'][0], p.L['eye'][1], p.L['eye'][2]]), axis=1) for sg in (1, -1)]); ok = (1 - ss(.02, .3, inner)) * ss(.0142, .0156, eye); return N * (sculpt.offsets(p, rest, N, K.get('sculpt')) * ok)[:, None]
 
 def head(p, K, final=False):
     F, TF = p.G['body']; L = p.L; p.hairline = K['line']; A_, B_ = fig.masks(p); k = p.height / 1.68
     zc = A([p.co[f, 2].mean() for f in F]); xc = A([np.abs(p.co[f, 0]).max() for f in F]); hd = np.where((zc > p.B_['neck'][1][2] - .034) & (xc < .092 * k))[0]; p.head_faces = set(hd.tolist()); sel = [F[i] for i in hd]; ts = [TF[i] for i in hd]; uvs = None
     if final: import finish; ts, uvs = finish.even_uv(p, sel, ts)
     root, tip = K['hair']; m = fig.skin('skin_head', K['tone'], beard=K['beard'], sun=K.get('sun', .35), lips=K.get('lips'), hairc=tuple(A(root) * 1.5)); o = [fig.piece('head', p, sel, ts, m, 2, fig.MORPHS, dict(mA=A_, mB=B_), uvs, relief=lambda o, rest: relief(p, K, o, rest))]; o += fig.eyes(p, K['eyes']); o.append(fig.wetline(p))
-    surf = fig.Surface(p, sel); thick, high = K['brow']; o += fig.mouth(p); bm = fig.plain('hair_brow', tuple(A(root) * .75 + A(tip) * .35), .6); o.append(fig.lashes(p, fig.plain('hair_lash', (.012, .008, .006), .5), .92 * K.get('lash', 1)))
-    line = [(.0130, .0142, .0021), (.021, .0168, .0030), (.031, .0194, .0027), (.041, .0204, .0019), (.0515, .0172, .0008)]; o.append(fig.brows(p, surf, bm, dict(line=[(x * k, z * high * k, h * thick * k) for x, z, h in line], dens=int(760 * (.45 + .55 * thick)), long=.0085 * min(1, .6 + .4 * thick))))
+    surf = fig.Surface(p, sel); thick, high = K['brow']; o += fig.mouth(p); bm = fig.plain('hair_brow', tuple(A(root) * .55 + A(tip) * .60), .7); o.append(fig.lashes(p, fig.plain('hair_lash', (.012, .008, .006), .5), .92 * K.get('lash', 1)))
+    line = [(.0120, .0128, .0026), (.021, .0150, .0029), (.031, .0174, .0024), (.041, .0183, .0015), (.0530, .0150, .0005)]; o.append(fig.brows(p, surf, bm, dict(line=[(x * k, z * high * k, h * thick * k) for x, z, h in line], dens=int(640 * (.45 + .55 * thick)), long=.0085 * min(1, .6 + .4 * thick))))
     if K.get('moustache'): o.append(fig.moustache(p, surf, bm))
     cut = Cut(p, K['cut']); hs = surf
     if cut.long: ear = [i for i, f in enumerate(sel) if p.ear[f].max() == 0]; hs = fig.Surface(p, [sel[i] for i in ear])  # long hair passes over the ears
@@ -78,7 +82,7 @@ def dressed(p):
      'nelson': lambda: (S('wool_suit', (.085, .062, .036), (.170, .128, .080), ((.060, .030, .018), .0220, .55), scale=1.3), (.70, .67, .58), ((.030, .055, .030), (.150, .130, .060)), True, None),
      'kelly': lambda: (S('wool_suit', (.215, .200, .170), (.330, .312, .270), ((.13, .10, .08), .0140, .35)), (.20, .27, .40), ((.110, .012, .016), (.260, .200, .120)), False, ((.110, .050, .020), (.240, .125, .055)))}
     if w in suits:
-        cloth, sh, ti, vest, lea = suits[w](); wr, o = W.suit(q, cloth, W.cotton('cotton_shirt', sh), W.silk('silk_tie', *ti, pitch={'clyde': .018, 'dillinger': .030, 'floyd': .012, 'nelson': .022, 'kelly': .040}[w]) if ti else None, with_vest=vest, leather_c=lea)
+        cloth, sh, ti, vest, lea = suits[w](); wr, o = W.suit(q, cloth, W.cotton('cotton_shirt', sh), W.silk('silk_tie', *ti, pitch={'clyde': .018, 'dillinger': .030, 'floyd': .012, 'nelson': .022, 'kelly': .040}[w]) if ti else None, with_vest=vest, leather_c=lea, cut=CUTS[w])
         hat = {'clyde': lambda: W.fedora(wr, W.felt('felt_hat', (.050, .040, .033), (.092, .074, .060)), band()), 'buck': lambda: W.fedora(wr, W.felt('felt_hat', (.026, .017, .012), (.056, .037, .025)), band((.020, .013, .009)), brim=.070, crown=.104, tilt=(.05, -.10)),
                'dillinger': lambda: W.boater(wr, W.straw(), band((.010, .012, .030))), 'floyd': lambda: W.fedora(wr, W.felt('felt_hat', (.095, .097, .102), (.165, .168, .174)), band((.012, .012, .014)), brim=.062, crown=.116, tilt=(.02, .09)),
                'nelson': lambda: W.newsboy(wr, S('wool_cap', (.060, .046, .030), (.130, .100, .066), scale=1.4), None), 'kelly': lambda: W.fedora(wr, W.felt('felt_hat', (.36, .32, .25), (.50, .46, .37)), band((.030, .012, .010)), brim=.068, crown=.114, tilt=(.10, .03))}[w]()

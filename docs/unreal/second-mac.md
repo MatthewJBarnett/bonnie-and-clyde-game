@@ -2,7 +2,7 @@
 For a Mac with an Apple chip, for example an M5 Max. Not tried on a Mac yet.
 1. From the App Store: **Xcode**. Open it once and let it finish.
 2. From the Epic Games Launcher: **Unreal Engine 5.8** (Library, plus sign). iOS, Android and Windows parts can be left out.
-3. **120 GB free.** The art alone is about 11 GB, the finished assets are larger.
+3. **120 GB free.** The art alone is about 14 GB, the finished assets are larger.
 4. In a terminal:
 ```
 git clone https://github.com/MatthewJBarnett/bonnie-and-clyde-game

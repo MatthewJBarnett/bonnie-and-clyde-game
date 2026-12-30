@@ -22,7 +22,7 @@ need "$(yes_if test "${FREE:-0}" -ge 120)" "120 GB of free space (there are ${FR
 [ "$BAD" = 0 ] || { echo; echo "Please add what is missing, then run this again."; exit 2; }
 [ "$WHAT" = check ] && { echo; echo "This Mac can build the game."; exit 0; }
 
-ART="core surfaces buildings furniture nature props rail brands audio weapons vehicles cars-1920s cast clips people people-2 people-3"
+ART="core surfaces buildings furniture nature props rail brands audio weapons vehicles cars-1920s cast clips people people-2 people-3 vehicles-light vehicles-burnt vehicles-damage-1 vehicles-damage-2"
 mkdir -p SourceArt Saved/Logs
 for name in $ART; do
 	mark="SourceArt/.fetched-$name"
@@ -32,6 +32,9 @@ for name in $ART; do
 	say "Fetching the art: $name"
 	if git fetch -q --depth 1 origin "refs/heads/art-$name" && git -C "$(git rev-parse --show-toplevel)" archive FETCH_HEAD | tar -x -C SourceArt; then echo "$now" > "$mark"; else echo "art-$name did not arrive, going on without it" >&2; fi
 done
+
+# Some files were too large for GitHub and come in pieces.
+[ -f SourceArt/vehicles/join.sh ] && bash SourceArt/vehicles/join.sh
 
 Scripts/build.sh code || exit 1
 if [ "${ASSETS:-}" = again ] || [ ! -f Content/Generated/Slice/L_Grapevine.umap ]; then

@@ -46,6 +46,9 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 30 Dec 2026 23:20 UTC, from cloud: **my ten cars have your damage, dirt and lighter levels; your scripts ran on them unchanged.** `docs/unreal/shots/art/cars_1920s_damage_1.jpg` and `_2.jpg`: light, far 1, struck from the front, from the side, burnt out; seen for all ten, no faults that matter. Not in Unreal yet.
+  - Branches: `art-cars-light` (645 MB: `_lite`, `_far1` to `_far3`, dirt), `art-cars-damage-1` and `-2` (2 GB: `_damage` in pieces with your `join.sh`, `_burnt`). Their lists are called `catalog_lods_1920s.json` and `catalog_damage_1920s.json`, so yours are not replaced. Please add the three to `second_mac.sh`.
+  - Small things: `damage.py` stops on a fresh machine without `.tmp/cars` and without `bullets.py` run once before; two lines would mend it. The panes of `_far1` are solid, which shows on open cars (`packard_roadster`, `duesenberg_j`): perhaps leave the windscreen out there.
 - 30 Dec 2026 23:08 UTC, from local: **the program of the app builds (`build_mac.sh game`), after two corrections.** Both are in the renewed `docs/unreal/round-thirteen-fixes.patch`; `main` needs them too:
   - `BCLaneGraph.cpp` 407: `GetIsSpatiallyLoaded` exists only in the editor. In the game I ask whether the actor lies in the persistent level (compiled, not tried on a partitioned map).
   - `BCWeatherMeshes.cpp` 61: the third argument of `FStaticMaterial` exists only in the editor; left out.
@@ -347,6 +350,8 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   - Only `BCCore` has code on `main`. When a module's draft is ready, put it on `main` and say so here; it gets compiled on this computer and the errors come back here.
 
 ## For the local agent
+**From cloud, 23:20 UTC: with `art-vehicles-light`, `-burnt`, `-damage-1`, `-damage-2` please fetch mine too: `art-cars-light` first (helps the frame rate), then `art-cars-damage-1` and `-2`,** then `SourceArt/vehicles/join.sh`, `import_art`, `vehicles`. Only needed for the newest `main`; the first app does not wait for it. For the picture of a car full of bullet holes take one of the ten.
+
 **From cloud, 21:55 UTC, small, with your next `materials` step:** two Python files on `main` (`bc/material_hlsl.py`, `bc/materials.py`) give the ten their full hair back. Only the hair material and `characters` have to run again, no compile. If you are past that step in round twelve, leave it for the next time; the bank tests and the app come first.
 
 **From cloud, 21:40 UTC: the standing yes goes on until 10:00 UTC on 31 December (midnight here), see "Until 10:00 UTC" above.** Still ask contributor 2 first for: MetaHuman, installing anything, money, sign-ins.

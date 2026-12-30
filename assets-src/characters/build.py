@@ -22,7 +22,7 @@ def describe(i):
     if i == 'hamer': D = story.resident('frank_hamer'); D['id'] = i; return D
     if i in story.records(): return story.resident(i)
     p = i.rsplit('_', 1)[0] if i.rsplit('_', 1)[-1].isdigit() else i; return story.describe(i, p)
-LEVELS = [dict(body=.85, head=.80, eye=.6, teeth=.42, gum=.5, tongue=.5, lash=.55, brow=.6, cloth=.50, shoes=.55, hat=.6, hair=.72, other=.7), dict(body=.30, head=.26, eye=.22, teeth=.10, gum=.2, tongue=.2, lash=.18, brow=.22, cloth=.17, shoes=.16, hat=.25, hair=.26, other=.25), dict(body=.10, head=.075, eye=.08, teeth=0, gum=0, tongue=0, lash=0, brow=.0, cloth=.045, shoes=.05, hat=.09, hair=.085, other=0)]
+LEVELS = [dict(body=.85, head=.74, eye=.6, teeth=.42, gum=.5, tongue=.5, lash=.55, brow=.6, cloth=.46, shoes=.50, hat=.55, hair=.80, other=.7), dict(body=.30, head=.26, eye=.22, teeth=.10, gum=.2, tongue=.2, lash=.18, brow=.22, cloth=.17, shoes=.16, hat=.25, hair=.26, other=.25), dict(body=.10, head=.075, eye=.08, teeth=0, gum=0, tongue=0, lash=0, brow=.0, cloth=.045, shoes=.05, hat=.09, hair=.085, other=0)]
 def _share(L, node, mat):
     if node.startswith('outfit'): return L['shoes' if 'shoes' in node or 'gunbelt' in node else 'hat' if node.endswith('hat') else 'cloth']
     if node == 'body': return L['body']
@@ -36,7 +36,7 @@ def _care(node, mat, P, eyes):
     m = (eyes[0] + eyes[1]) / 2 + A(0, -.02, -.068); d = np.minimum(np.minimum(np.linalg.norm(P - eyes[0], axis=1), np.linalg.norm(P - eyes[1], axis=1)), np.linalg.norm(P - m, axis=1)); return 1 + 30 * np.exp(-(d / .028) ** 2)
 def write(i, size=1024, d=None):
     import lod
-    t = time.time(); D = d or describe(i); ps = outfit(D, size); p = D['person']; g = {}; sizes = {}; eyes = [eye_place(p, 1)[0], eye_place(p, -1)[0]]
+    t = time.time(); D = d or describe(i); ps = outfit(D, size); p = D['person']; g = {}; sizes = {}; rim = p.co[head().ids[head().rim]]; eyes = [eye_place(p, 1)[0], eye_place(p, -1)[0]]
     for q in ps: n = q['name']; k = n if n.startswith(('outfit', 'body')) else 'hair' if n in ('hair', 'beard') else 'head'; g.setdefault(k, []).append(q)
     ready = {}
     for k, qs in g.items():
@@ -50,7 +50,7 @@ def write(i, size=1024, d=None):
             for mat, m in pr:
                 s_ = _share(L, k, mat['name'])
                 if s_ <= 0 or (lv == 2 and mat['name'].startswith('eye_wet')): continue
-                m = lod.thin(m, s_, min(1.9, (1 / s_) ** .55)) if k == 'hair' or mat['name'].startswith(('lash', 'brow')) else lod.lighter(m, s_, _care(k, mat['name'], m[0], eyes))
+                m = lod.thin(m, s_, min(1.9, (1 / s_) ** .55)) if k == 'hair' or mat['name'].startswith(('lash', 'brow')) else lod.lighter(m, s_, _care(k, mat['name'], m[0], eyes), rim if mat['name'].startswith('skin') else None)
                 if len(m[2]): o.append((m[0], m[1], m[2], m[3], mat, m[4], m[5]))
             mk = tuple(MORPHS) if lv < 2 and (k == 'head' or k == 'hair' and any(q['name'] == 'beard' for q in g[k])) else ()
             if o: tr[k] = G.mesh(k, o, mk, sk)

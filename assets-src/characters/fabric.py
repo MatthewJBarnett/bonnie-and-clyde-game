@@ -44,7 +44,7 @@ def look(J, specs, size=1024, P=None, wear=.35, dirt=.3, seed=1, dust=(.21, .145
                 thr = A(.50, .33, .16) if sp_[0] == 'denim' else None
                 if thr is not None: c = mix(c, thr * np.ones_like(c), (st_ * .55)[..., None])
         C[w] = np.where(mm[..., None], c, C[w]); H[w] = np.where(mm, h, H[w]); R[w] = np.where(mm, r, R[w])
-    cloth_ = M < .5; hz = X[..., 2] - X[..., 2].min(); n1 = fbm(X * .22 + seed, 4, 41); n2 = fbm(X * .9 + seed, 3, 42); crump = fbm(X * A(.45, .45, .28) + seed, 3, 43); H = H + cloth_ * .035 * crump * (.4 + wear)
+    cloth_ = M < .5; hz = X[..., 2] - X[..., 2].min(); n1 = fbm(X * .22 + seed, 4, 41); n2 = fbm(X * .9 + seed, 3, 42); crump = fbm(X * A(.45, .45, .28) + seed, 3, 43); rid = np.abs(noise3(X * A(.42, .42, .24) + seed + 9 + .5 * n2[..., None] * .4, 44)); rid2 = np.abs(noise3(X * A(.85, .85, .5) + seed + 19, 45)); H = H + cloth_ * (.035 * crump - .055 * ss(.16, .0, rid) * ss(-.1, .4, n1) - .022 * ss(.14, .0, rid2) * ss(-.2, .4, n2)) * (.35 + wear) # pressed-in creases of a day's wear
     ed = ss(.9, .0, hem); fade = np.clip(wear * (.55 * ed * (.5 + n2) + .35 * ss(.0, .6, n1) + .30 * ss(.55, 1., op) * ss(-.2, .5, n2)), 0, 1) * cloth_; g = C.mean(-1, keepdims=True); C = mix(C, mix(C, g, .35) * 1.45 + .035, fade[..., None])
     D = np.clip(dirt * (.25 * ss(-.2, .7, n1) + .75 * ss(.0, .6, n2 + .55 * ss(1., .25, op)) * .55), 0, 1); C = mix(C, A(dust) * (.55 + .45 * C.mean() / .3), np.clip(D, 0, .8)[..., None])
     if stain: C = mix(C, A(.035, .028, .022), (stain * ss(.25, .6, fbm(X * .16 + seed + 5, 4, 51)))[..., None])

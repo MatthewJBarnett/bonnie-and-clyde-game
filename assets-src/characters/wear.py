@@ -100,7 +100,20 @@ def outfit(D, size=1024, ao=True):
     for j, (g, G, X, N, keep, opt, fn) in enumerate(out):
         lk = fabric.look(G, g[2], int(opt.get('size', size)), X, opt.get('wear', D.get('wearing', .35)), opt.get('dirt', D.get('grime', .15) + .1), L['seed'] + j * 7, opened=op(X, N), stain=opt.get('stain', 0.), dust=D.get('dust', (.21, .145, .085))); lk['name'] = ('leather_' if fn in ('shoes', 'gunbelt') else 'cloth_') + fn + '_' + i; lk['metal'] = lk['metal']; F2 = G.F[keep]; parts.append(part('outfit_default_' + fn + (str(j) if sum(o[6] == fn for o in out[:j]) else ''), X, F2, lk, G.uvn[keep], N, W=G.W))
     if J: N = vnormals(JP, J.F); w = np.zeros((len(JP), W.shape[1])); w[:, rig.names().index('head')] = 1; lk = fabric.look(J, hspec, size, (JP - JP.mean(0)) * 1.0, D.get('wearing', .35), D.get('grime', .15), L['seed'] + 99, opened=op(JP, N)); lk['name'] = 'felt_hat_' + i; parts.append(part('outfit_default_hat', JP, J.F, lk, J.uvn, N, W=w))
+    D['turned'] = face_out(parts)
     return parts
+def face_out(parts):
+    """every piece must show its front: Unreal does not draw backs. Each connected piece is tested against the open air around it and turned when most of it looks inwards"""
+    solid = [q for q in parts if 'alpha' not in q['mat'] or q['mat'].get('alpha') is None]; n = 0; Ps, Ts = [], []
+    for q in solid: F = q['F']; Ps.append(q['P']); Ts.append((F if F.shape[1] == 3 else np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]])) + n); n += len(q['P'])
+    t = Tree(np.concatenate(Ps), np.concatenate(Ts)); turned_ = []
+    for q in solid:
+        if q['name'][:4] in ('body', 'head', 'lash', 'brow', 'tear', 'eye_', 'tong'): continue
+        P, F = q['P'], np.asarray(q['F']); k = F.shape[1]; e = np.concatenate([F[:, [i, (i + 1) % k]] for i in range(k)]); _, c = connected_components(sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(P), len(P))), directed=False); fc = c[F[:, 0]]; nf = nrm(np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])) if k == 3 else nrm(np.cross(P[F[:, 2]] - P[F[:, 0]], P[F[:, 3]] - P[F[:, 1]])); m = P[F].mean(1)
+        sm_ = np.random.default_rng(1).permutation(len(F))[:4000]; a = np.zeros(len(F)); a[sm_] = t.openness(m[sm_], nf[sm_], 16, .45, .0006) - t.openness(m[sm_], -nf[sm_], 16, .45, .0006); tested = np.zeros(len(F)); tested[sm_] = 1; s = np.bincount(fc, weights=a) / np.maximum(np.bincount(fc, weights=tested), 1); bad = np.where(s < -.12)[0]
+        if len(bad): f = np.isin(fc, bad); turned_.append((q['name'], int(f.sum()), len(F))); uv = q.get('uv'); q['F'] = F.copy(); q['F'][f] = F[f][:, ::-1]; q['uv'] = uv if uv is None or np.ndim(uv) == 2 else np.where(f[:, None, None], np.asarray(uv)[:, ::-1], uv); 
+        if q.get('N') is not None: Fq = q['F'] if k == 4 else np.c_[q['F'], q['F'][:, 2]]; g = vnormals(P, Fq); q['N'] = np.where(((g * q['N']).sum(1) < 0)[:, None], -q['N'], q['N'])
+    return turned_
 def parts_head(ps): return next(q for q in ps if q['name'] == 'head')
 def jaw_move(p, k, P): a = delta(p, k)[np.unique(p.G['helper-lower-teeth'][0])]; return np.broadcast_to(a.mean(0), P.shape) * 1.0
 _z = {}

@@ -113,8 +113,8 @@ def finish(B, main, *more, turn=True, mode='top'):
     return J
 # ---- garments
 @once
-def shirt(sex='male', sleeve='long', pockets=1, collar_='point', full=.015, uniform=False, tie=None, open_=False, tails=False):
-    t0 = dict(long=.985, rolled=.50, short=.36)[sleeve]; B, G = panel(sex, t0, full=full, arms=.012 if not uniform else .010); k = B.k; w = edge_w(G, lambda P: is_neck(B)(P) | is_cuff(B)(P) | low(B.waist)(P)); w[np.abs(G.P[:, 2] - (B.waist + .02)) < .012] = .5; settle(B, G, w, slack(B, 1.03 if not uniform else 1.015, 1.012)); grain(B, G, 'top'); zt = neck_ring(G, B)[0](np.array([0.]))[0][2]; ps = [collar(G, B, .030, .042, dict(point=.068, small=.052, spread=.06, none=.02)[collar_], gap=.10 if not open_ else .34, spread=.018 if not open_ else .05, lean=.42), placket(G, B, B.hip + .01, zt - .004, buttons=7)]
+def shirt(sex='male', sleeve='long', pockets=1, collar_='point', full=.009, uniform=False, tie=None, open_=False, tails=False):
+    t0 = dict(long=.985, rolled=.50, short=.36)[sleeve]; B, G = panel(sex, t0, full=full, arms=.0085 if not uniform else .008); k = B.k; w = edge_w(G, lambda P: is_neck(B)(P) | is_cuff(B)(P) | low(B.waist)(P)); w[np.abs(G.P[:, 2] - (B.waist + .02)) < .012] = .5; settle(B, G, w, slack(B, 1.045 if not uniform else 1.02, 1.022)); grain(B, G, 'top'); zt = neck_ring(G, B)[0](np.array([0.]))[0][2]; ps = [collar(G, B, .030, .042, dict(point=.068, small=.052, spread=.06, none=.02)[collar_], gap=.10 if not open_ else .34, spread=.018 if not open_ else .05, lean=.42), placket(G, B, B.hip + .01, zt - .004, buttons=7)]
     if sleeve == 'long': ps.append(cuffs(G, B, .925, 1.0, .003))
     elif sleeve == 'rolled': ps.append(cuffs(G, B, t0 - .055, t0 + .045, .007, btn=False, thick=.004)); ps.append(cuffs(G, B, t0 - .035, t0 + .040, .0115, btn=False, thick=.004))
     else: ps.append(cuffs(G, B, t0 - .05, t0 + .006, .004, btn=False))
@@ -130,11 +130,11 @@ def _epaulette(G, B, s): k = B.k; a = B.pl['upper_arm_l'] * A(s, 1, 1); c, n = p
 def _legs(B, wide, top_, cuffed, long_, flat=False, tuck=None):
     k = B.k; zk = B.pl['lower_leg_l'][2]; ft = B.pl['foot_l']
     def ease(P): z = P[:, 2]; h = ss(top_, top_ - .07 * k, z); return .006 + h * (.012 + .012 * ss(B.crotch + .05 * k, B.crotch - .15 * k, z))
-    G = shell(B, [below_z(top_), above_z(.085 * k), lambda P: np.where(P[:, 2] > B.hip, .27 * k - np.abs(P[:, 0]), .2)], ease, 36); P = G.P; a, r = leg(B, P); s = np.where(P[:, 0] > 0, 1, -1); c = np.stack([P[:, 0], P[:, 1]], 1); an = nrm(np.stack([np.sin(a) * s * r * s, -np.cos(a) * r], 1)) if False else None; below = ss(B.crotch - .06 * k, zk + .02 * k, P[:, 2]); R = np.interp(P[:, 2], [0, zk, B.crotch], [wide * .96, wide, wide + .012]) * k; ax = np.stack([np.interp(P[:, 2], [ft[2], zk, B.pl['upper_leg_l'][2]], [B.pl['foot_l'][0], B.pl['lower_leg_l'][0], B.pl['upper_leg_l'][0]]) * s, np.interp(P[:, 2], [ft[2], zk, B.pl['upper_leg_l'][2]], [ft[1] - .012, B.pl['lower_leg_l'][1], B.pl['upper_leg_l'][1]])], 1); d = c - ax; rr = np.linalg.norm(d, axis=1); q = nrm(d); want = np.maximum(rr, R * (1 + .16 * q[:, 1] ** 2)) if not tuck else rr + .004; new = ax + q * mix(rr, want, below)[:, None]; G.P = np.stack([new[:, 0], new[:, 1], P[:, 2]], 1)
+    G = shell(B, [below_z(top_), above_z(.085 * k), lambda P: np.where(P[:, 2] > B.hip, .27 * k - np.abs(P[:, 0]), .2)], ease, 36); P = G.P; a, r = leg(B, P); s = np.where(P[:, 0] > 0, 1, -1); c = np.stack([P[:, 0], P[:, 1]], 1); an = nrm(np.stack([np.sin(a) * s * r * s, -np.cos(a) * r], 1)) if False else None; below = ss(B.crotch - .06 * k, zk + .02 * k, P[:, 2]); R = np.interp(P[:, 2], [0, .12 * k, zk, B.crotch], [wide * .80, wide * .83, wide * .95, wide + .012]) * k; ax = np.stack([np.interp(P[:, 2], [ft[2], zk, B.pl['upper_leg_l'][2]], [B.pl['foot_l'][0], B.pl['lower_leg_l'][0], B.pl['upper_leg_l'][0]]) * s, np.interp(P[:, 2], [ft[2], zk, B.pl['upper_leg_l'][2]], [ft[1] - .012, B.pl['lower_leg_l'][1], B.pl['upper_leg_l'][1]])], 1); d = c - ax; rr = np.linalg.norm(d, axis=1); q = nrm(d); want = np.maximum(rr, R * (1 + .16 * q[:, 1] ** 2)) if not tuck else rr + .004; new = ax + q * mix(rr, want, below)[:, None]; G.P = np.stack([new[:, 0], new[:, 1], P[:, 2]], 1)
     if not tuck: # let the hems fall to the shoe: lower at the heel than on the instep
         z = G.P[:, 2]; t = ss(zk, .085 * k, z); G.P[:, 2] = z - t * (.034 * k + .010 * np.clip(G.P[:, 1] - ft[1], -.1, .1) / .1)
     m = G.P[:, 2]; w = np.zeros(len(P)); w[m > top_ - .03 * k] = 1; b = np.unique(bound(G.F, 0)); hm = b[m[b] < .2 * k]; hz = m[hm].max(); w = np.maximum(w, ss(hz + .10 * k, hz + .05 * k, m)) # hung from the waist, the hem held where the shoe carries it: the spare length breaks into folds above
-    more = lambda M, d: 1 + (np.abs(d[:, 2]) / np.maximum(np.linalg.norm(d, axis=1), 1e-9)) ** 2 * ((long_ - 1.02) * .4 * ss(B.crotch, zk, M[:, 2]) - .012 + .017 * ga((M[:, 2] - .24 * k) / (.075 * k), 1) + .008 * ga((M[:, 2] - zk) / (.09 * k), 1))
+    more = lambda M, d: 1 + (np.abs(d[:, 2]) / np.maximum(np.linalg.norm(d, axis=1), 1e-9)) ** 2 * ((long_ - 1.02) * .4 * ss(B.crotch, zk, M[:, 2]) - .012 + .009 * ga((M[:, 2] - .20 * k) / (.06 * k), 1) + .008 * ga((M[:, 2] - zk) / (.09 * k), 1))
     settle(B, G, w, more, gap=.006, steps=60, K=(.98, .5, .22), tree=B.legs, iters=30)
     return G
 def _hemcuffs(G, B, h=.042, off=.0045):
@@ -227,6 +227,11 @@ def _sleeve_buttons(G, B):
         e, w = B.pl['lower_arm_l'] * A(s, 1, 1), B.pl['hand_l'] * A(s, 1, 1)
         for t in (.86, .915, .97): q = e + (w - e) * t + A(s * .02, .08, .05); c, n = on(G, q[None], .001); o.append((c[0], n[0]))
     return o
+def _press(G, zw):
+    """a skirt spans the gap between the legs instead of diving into it"""
+    P = G.P; L = lap(G.F, len(P)); m = ss(zw - .10, zw - .30, P[:, 2]); hem = P[:, 2].copy()
+    for _ in range(26): P = P + (L @ P - P) * (.55 * m)[:, None]
+    P[:, 2] = hem; G.P = P
 def _bodice(B, G, zw, gap=.009):
     """pressing: takes the hanging folds out of the front between bust and waist"""
     k = B.k; P = G.P; L = lap(G.F, len(P)); m = ss(zw + .004, zw + .030, P[:, 2]) * ss(B.pl['chest'][2] + .17 * k, B.pl['chest'][2] + .08 * k, P[:, 2]) * ss(.20 * k, .15 * k, np.abs(P[:, 0])) * ss(.05, 0, P[:, 1])
@@ -239,7 +244,7 @@ def dress(kind='day', sleeve='short', long_=.62, collar_='flat', belt=True, full
     B = ref('female'); k = B.k; t0 = dict(short=.27, elbow=.47, long=.985, puff=.24, none=.05)[sleeve]; zw = B.waist + .015 * k; fl = flare; rows = int(round(long_ / .02)); vee = neck == 'vee'
     B, G = panel('female', t0, zw, full, .020 if sleeve == 'puff' else .013, drop=-.010, scoop=.080 if vee else .020, rows=rows, flare=lambda d: .035 * ss(0, .18, d) + fl * .5 * d, sleeveless=sleeve == 'none', smooth=26, fit=1.1); w = edge_w(G, lambda P: is_neck(B)(P) | ((np.abs(P[:, 0]) > .15 * k) & (arm(B, P)[2] < .11) & (P[:, 2] > (B.hip - .1 if sleeve == 'long' else zw + .05)))); w[np.abs(G.P[:, 2] - zw) < .006] = 1
     if sleeve == 'none': b = np.unique(bound(G.F, 0)); w[b[G.P[b, 2] > zw + .05]] = 1
-    G.cutP = G.P.copy(); settle(B, G, w, slack(B, 1.03, .985), gap=.005, steps=150, K=(.95, .22, .05)); even_hem(G, G.rows); _bodice(B, G, zw); grain(B, G, 'top'); ps = []; zt = neck_ring(G, B)[0](np.array([0.]))[0][2]
+    G.cutP = G.P.copy(); settle(B, G, w, slack(B, 1.03, .985), gap=.005, steps=150, K=(.95, .22, .05)); even_hem(G, G.rows); _bodice(B, G, zw); _press(G, zw); grain(B, G, 'top'); ps = []; zt = neck_ring(G, B)[0](np.array([0.]))[0][2]
     if collar_ == 'flat': ps += collar(G, B, .004, .055, .070, gap=.10, spread=.012, kind=1, out=.004)
     if collar_ == 'point': ps += collar(G, B, .012, .050, .085, gap=.20, spread=.04, kind=1)
     if collar_ == 'high': ps += collar(G, B, .035, .012, .012, gap=.05, spread=0, kind=1)

@@ -304,3 +304,51 @@ Small edits were made in BCAudio, BCUI, BCEconomy, BCLaw (`BCLawBooking`, `BCLaw
 - [ ] First import of vehicles, guns, furniture, plants, props, rail and buildings; each artist's weak spots are in the reports above and in the catalogues.
 - [ ] In work: vehicle damage and lighter levels; grip of the BAR and parts of the lever rifle.
 - [ ] Later: cut-down BAR, rifle telescope, seasonal trees, horse harness, stone eagle, hip caps.
+
+## Vehicle damage
+Art is made by `assets-src/vehicles/{glbio,simplify,lods,bullets,damage}.py` out of the finished GLB of **any** car whose nodes are named as in `docs/BLENDER.md`; contributor 2's cars need no change, only the same command. Order: build the car, then `tools/blender.sh assets-src/vehicles/damage.py <car,car|all>` (it makes the lighter versions first). Plain numpy and Pillow, 5 to 8 minutes a car. Look at it with `damage_view.py <car> front2,death,burnt,red_mud`. Nothing here has been imported into Unreal yet.
+
+**Static meshes have no morph targets, so damage is exchange parts**: the code already has one component per part, and swaps its mesh.
+
+| Asset (`/Game/Generated/Art/vehicles/DA_...`) | What |
+|---|---|
+| `<car>_lite` | The car of the game: same parts, pivots and sockets as `<car>`, plus `interior` and `engine` apart. Under 600,000 triangles for the two V8 Fords, under 400,000 for others. Second UV set for dirt. `<car>` itself stays for photographs |
+| `<car>_damage` | `<part>_d1` hurt, `<part>_d2` ruined, with the pivot of `<part>` |
+| `<car>_far1` `_far2` `_far3` | `body` and wheels only: about 60,000, 18,000 and 5,000 to 9,000 triangles, own small pictures, dark solid panes |
+| `<car>_burnt` | The whole wreck on its rims, own parts |
+| `bullet_holes` | 18 small meshes, one material |
+| `<car>_dirt.png` | R red Texas mud, G white dust, B bayou mud, A winter road; left and right differ |
+
+### What the code must do
+- [ ] **Load** (`UBCVehicleVisualsComponent::Build`): try `<model>_lite` first, then `<model>`. Load `<model>_damage` only when the first part needs it, `<model>_burnt` when `Burning` is set, so that the change does not hitch.
+- [ ] **Part steps**, on `OnRep_Dents` and `ConditionChanged`. No new replicated state: every machine gets the same answer from `Dents`, `Glass`, `Flat`, `LampsOut`, so late joiners are right.
+```cpp
+int32 Step(const FPiece& Piece) const   // 0 whole, 1 hurt, 2 ruined
+{
+	float Hurt = 0.f;
+	const FBox Box = GetPartBox(Piece.Part);       // for hood_l, board_l and other `Other` parts: the box of that piece
+	for (const FBCDent& D : GetVehicle()->GetDents())
+	{
+		const double Gap = FMath::Sqrt(Box.ComputeSquaredDistanceToPoint(FVector(D.X, D.Y, D.Z)));
+		Hurt += D.Depth * FMath::Clamp(1.0 - Gap / FMath::Max<double>(D.Radius, 25.0), 0.0, 1.0);
+	}
+	return Hurt >= 22.f ? 2 : Hurt >= 9.f ? 1 : 0;
+}
+```
+  Then `SetStaticMesh(Damage->FindPart(<part>_d<step>)->Mesh)`; no such part means keep the old mesh. A step never goes back until `Repair`. Take the box of the *whole* part, not of the swapped mesh. Where a part has a ruined mesh, halve the shader dents (`Slot::Dents`) of that piece, or the same blow counts twice. `hood`, `hood_l`, `hood_r` always share one step, the highest.
+- [ ] **Bumpers** have two ways to be hurt: `_d1` bent at the left end, `_d1r` at the right. Take the side of the deepest dent.
+- [ ] **Glass.** The importer splits glass from solid: `glass_front_d1_glass` is the pane, `glass_front_d1` its cracks; `_d2_glass` and `_d2` are the splinters left in the frame. State 1: swap the pane and add a component for the cracks. State 2: today the pane is hidden; swap to the splinters instead, without collision, and keep `GlassGone` for bullets and sight. The same rule for every `<part>_glass`: where `<part>_d<n>_glass` does not exist, hide it.
+- [ ] **Lamps**: `LampsOut` bit set means `lamp_l_d1` / `tail_l_d1` (broken lens, bulb dark); step 2 from dents means `lamp_l_d2` (crushed, hanging).
+- [ ] **Wheels**: flat and below 0.5 m/s: `wheel_*_d1`, with `WheelSpin` set to 0, because its flat place points down. Flat and rolling: `wheel_*_d1r`. Both stand 3 cm above the rim, so replace the factor 0.82 by `(rim + 3 cm) / radius` (0.75 on the Fords). `_d2` (bent, spokes gone, tyre off the bead) for a wheel whose fender has step 2 and which is flat.
+- [ ] **Boiled over**: when `Heat` has been above 0.94, show `stain_boil` (on the body), `hood_l_boil` and `hood_r_boil` (children of the hood halves) as extra components, until water is filled in and the car is washed (`Dirt` 0). They are cut from the undamaged shell: hide them when the body or the hood has step 2.
+- [ ] **Bullet holes** (`RefreshHoles`): replace the engine plane by a mesh of `DA_bullet_holes`, chosen by `(X*7 + Y*13 + Z*29)`: `hole_entry_a..d` metal, `hole_pellet_a/b` below 1 cm, `hole_graze_a/b` when the shot met the sheet at less than 20 degrees (its Y axis in Unreal along the shot), `hole_wood_*`, `hole_tyre_*`, `hole_glass_a..c`. The key of `HoleMeshes` becomes part and mesh. They are true size: scale only by `Size / 1.9 cm`, 0.8 to 1.4, and do not multiply by 3.2 or 13. +Z is outwards. Raise `MaxHoles` from 48 to 128: the death car had more than a hundred.
+- [ ] **Exit holes**: where a rifle or automatic round leaves the far side of the car (`TakeBullet` already follows it to the seats), add a hole there with a bit for "exit": `hole_exit_a..c`. The torn petals stand up to 2 cm out. `FBCBulletHole.Part` has three bits free for the kind.
+- [ ] **Distance**: under 40 m everything; 40 to 80 m hide `interior`, `engine`, `steering_wheel` and holes; 80 m `_far1`, 160 m `_far2`, 300 m `_far3`, with one tenth of slack. A car with doors open, parts missing, step 2 or fire keeps its real parts to 160 m. Nanite already saves triangles: the gain is about 30 components and 90 material sections less for each distant car, and memory.
+- [ ] **Burnt out**: `Wrecked` and `Burn` at 255: swap the whole model to `<car>_burnt` through `ClearParts` and `BuildFromArt` while the fireball hides it. Its pivots are already lowered onto the rims: put the body on the ground without `WheelLift`. It has no lamps, panes or plate. Parts in `Missing` stay missing.
+- [ ] Thrown parts (`ThrowPart`) take the mesh they had, so a crumpled fender falls off crumpled. This works by itself once the meshes are swapped.
+
+### What the materials must do (`bc/import_art.py`, `bc/materials.py`)
+- [ ] **Torn paint**: alpha of the vertex colour, 1 = sound, lower = bent or scraped. In `CarPaint` and `Surface`: `torn = saturate((1 - A) * 1.25 - 0.55 * noise - 0.16)`, primer first, then bare steel (roughness 0.42, metal). Red, green and blue are 1.
+- [ ] **Dirt of a place**: the catalog row has `dirt`; import it as `masks` and give it to `CarPaint` and `Surface` of vehicles, read with **UV1**. `amount = smoothstep(0, mud ? 0.42 : 0.85, dot(tex, place) * (0.3 + 0.95 * Dirt) - 0.1 + fine noise)`. `Dirt` stays the existing channel; `place` is one more number of custom data (slots 34 and 35 are free): 0 red mud, 1 white dust, 2 bayou, 3 winter, taken from the region and season in which the dirt was collected. Colours, linear, dark to light: red (.235 .072 .030) (.33 .125 .062); dust (.40 .335 .25) (.55 .475 .37); bayou (.040 .034 .024) (.115 .098 .070); winter (.12 .108 .092) (.31 .29 .26). Mud is thick: also bend the normal.
+- [ ] `bend_art` skips `_wheel_`; let it also skip `_burnt`, `_far` and `bullet_holes`.
+- [ ] `catalog_cars.json` writes `SourceArt/vehicles/x.glb` and `paint_mask`, but the importer looks for `vehicles/x.glb` and `mask`: rows of the ten cars are not found, so they lose their mean paint colour. The rows of `_lite` and `_far` are right.

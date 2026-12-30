@@ -125,5 +125,6 @@ def meshes(cells):
     for i, (reach, rays, rings) in enumerate(((.075, 11, 2), (.12, 14, 3), (.17, 17, 4))): P, U, T, _ = star(91 + i, cells['glass'], reach=reach, rays=rays, rings=rings, cal=(.010, .0115, .014)[i]); out.append(G.Part(f'hole_glass_{"abc"[i]}', prims=[G.Prim('bullet', P, np.tile([0, 0, 1.], (len(P), 1)), U, T)]))
     return out
 def main():
-    c = build(); f = atlas(c); m = meshes(c); G.write(os.path.join(OUT, 'bullet_holes.glb'), m, mats=mats(f)); print('bullet_holes', {p.name: p.tris for p in m}); return m
+    c = build(); f = atlas(c); m = meshes(c); G.write(os.path.join(OUT, 'bullet_holes.glb'), m, mats=mats(f)); cat = os.path.join(OUT, 'catalog_damage.json'); d = [r for r in (json.load(open(cat)) if os.path.exists(cat) else []) if r['name'] != 'bullet_holes']
+    d.append(dict(name='bullet_holes', file='vehicles/bullet_holes.glb', tris=sum(p.tris for p in m), nodes=[p.name for p in m], tags=['damage', 'bullet_holes'], collision='none', build='tools/blender.sh assets-src/vehicles/bullets.py', notes='One node per hole: origin on the surface, outwards is +Z, true size. Same material `bullet` for all.')); json.dump(sorted(d, key=lambda r: r['name']), open(cat, 'w'), indent=1); print('bullet_holes', {p.name: p.tris for p in m}); return m
 if __name__ == '__main__': main()

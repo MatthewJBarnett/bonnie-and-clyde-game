@@ -32,7 +32,7 @@ class Cut:
 
 def head(p, K, final=False):
     F, TF = p.G['body']; L = p.L; p.hairline = K['line']; A_, B_ = fig.masks(p); k = p.height / 1.68
-    zc = A([p.co[f, 2].mean() for f in F]); xc = A([np.abs(p.co[f, 0]).max() for f in F]); hd = np.where((zc > p.B_['neck'][1][2] - .008) & (xc < .088 * k))[0]; p.head_faces = set(hd.tolist()); sel = [F[i] for i in hd]; ts = [TF[i] for i in hd]; uvs = None
+    zc = A([p.co[f, 2].mean() for f in F]); xc = A([np.abs(p.co[f, 0]).max() for f in F]); hd = np.where((zc > p.B_['neck'][1][2] - .034) & (xc < .092 * k))[0]; p.head_faces = set(hd.tolist()); sel = [F[i] for i in hd]; ts = [TF[i] for i in hd]; uvs = None
     if final: import finish; ts, uvs = finish.even_uv(p, sel, ts)
     root, tip = K['hair']; m = fig.skin('skin_head', K['tone'], beard=K['beard'], sun=K.get('sun', .35), lips=K.get('lips'), hairc=tuple(A(root) * 1.5)); o = [fig.piece('head', p, sel, ts, m, 1 if final else 2, fig.MORPHS, dict(mA=A_, mB=B_), uvs)]; o += fig.eyes(p, K['eyes'])
     surf = fig.Surface(p, sel); thick, high = K['brow']; bm = kit.material('hair_brow', tuple(A(root) * .75 + A(tip) * .35), .6); o.append(fig.lashes(p, kit.material('hair_lash', (.012, .008, .006), .5), .92 * K.get('lash', 1)))

@@ -749,28 +749,137 @@
     "name": "con_ok"
    },
    {
+    "type": "dialogue",
+    "lines": [
+     [
+      "frye",
+      "It sticks. One has to... would you turn round, please? I beg its pardon, and I would rather not be watched."
+     ],
+     [
+      "clyde",
+      "(turning round) Hm."
+     ],
+     [
+      "loomis",
+      "(in the doorway, with a jar of pennies) Leland? Your sign says closed. You're never closed. Who are these people?"
+     ]
+    ],
+    "with": "frye",
+    "objective": "Turn your back, and do not look round",
+    "spawn": [
+     {
+      "key": "loomis_in",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": -715,
+       "z": 46,
+       "indoor": true
+      },
+      "behavior": "idle",
+      "name": "Mrs. Loomis",
+      "faction": "civilian",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Behind you the safe is clicking. In front of you Mrs. Loomis is unscrewing the jar.",
+    "options": [
+     {
+      "id": "count",
+      "text": "Hold out both hands for the pennies. \"We are counting everything today, ma'am\"",
+      "goto": "con_jar_good",
+      "effects": {}
+     },
+     {
+      "id": "shush",
+      "text": "Put a finger to your lips and point at the safe",
+      "goto": "con_jar_good",
+      "effects": {}
+     },
+     {
+      "id": "out",
+      "text": "\"Bank's closed. Come back tomorrow\"",
+      "goto": "con_jar_bad",
+      "effects": {}
+     }
+    ],
+    "timeLimit": 14,
+    "failGoto": "con_jar_bad"
+   },
+   {
+    "type": "label",
+    "name": "con_jar_good"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "loomis",
+      "Well, it's about time somebody did. There's four hundred and eleven. I'll wait."
+     ],
+     [
+      "frye",
+      "(to the safe, very low) I know. I know. I'm sorry. Three to the left."
+     ],
+     [
+      "bonnie",
+      "...Four hundred and nine, four hundred and ten. You're quite right, Mrs. Loomis."
+     ]
+    ],
+    "objective": "Keep it going",
+    "onDone": {}
+   },
+   {
+    "type": "jump",
+    "to": "con_jar_on"
+   },
+   {
+    "type": "label",
+    "name": "con_jar_bad"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "loomis",
+      "Tomorrow's Tuesday. He does the birds on Tuesday. I'm going across to ask Abner what's going on."
+     ],
+     [
+      "bonnie",
+      "(without moving her lips) Mr. Penhallow, I believe that we have about two minutes."
+     ]
+    ],
+    "objective": "That went badly",
+    "onDone": {
+     "heat": 1
+    }
+   },
+   {
+    "type": "label",
+    "name": "con_jar_on"
+   },
+   {
     "type": "interact",
     "at": {
      "x": -715,
      "z": 38,
      "indoor": true
     },
-    "prompt": "Stand and watch him open it",
-    "objective": "Let Mr. Frye show you the safe",
-    "hold": 4,
+    "prompt": "Turn round now",
+    "objective": "Mr. Frye has got it open",
+    "hold": 2,
     "failIf": [
      {
       "kills": 1
      },
      {
-      "heatAbove": 2
+      "heatAbove": 3
      }
     ],
     "say": [
-     [
-      "frye",
-      "It sticks. One has to... would you turn round, please? I beg its pardon, and I would rather not be watched."
-     ],
      [
       "frye",
       "There. That is the float, that is the drawer, that is the pail, and that is everything. Six hundred and ten dollars. And a sandwich."
@@ -2098,6 +2207,22 @@
     "hold": 2,
     "onFoot": true,
     "music": "town",
+    "spawn": [
+     {
+      "key": "kern",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": 1633,
+       "z": 1460
+      },
+      "behavior": "scripted",
+      "name": "Sheriff Amos Kern",
+      "resident": "amos_kern",
+      "essential": true,
+      "faction": "police"
+     }
+    ],
     "say": [
      [
       "lemoine",
@@ -2176,6 +2301,113 @@
       "lemoine",
       "Five hundred dollars, unsecured, at six percent, to two persons who will certainly not repay it. I feel quite dizzy."
      ],
+     [
+      "lemoine",
+      "(stopping, with the pen in the air) Listen."
+     ],
+     [
+      "bonnie",
+      "I don't hear anything."
+     ],
+     [
+      "lemoine",
+      "Precisely."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "On the other side of the wall Sheriff Kern has stopped snoring. A chair creaks.",
+    "options": [
+     {
+      "id": "hum",
+      "text": "Bonnie hums \"Abide with Me\", slowly, against the wall",
+      "goto": "g_snore_good",
+      "effects": {}
+     },
+     {
+      "id": "still",
+      "text": "Nobody breathes",
+      "goto": "g_snore_good",
+      "effects": {}
+     },
+     {
+      "id": "go",
+      "text": "Snatch the money and run for the door",
+      "goto": "g_snore_bad",
+      "effects": {}
+     }
+    ],
+    "timeLimit": 12,
+    "failGoto": "g_snore_bad"
+   },
+   {
+    "type": "label",
+    "name": "g_snore_good"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "kern",
+      "(through the wall) ...'S that you, Odessa? ...Mm. That's nice."
+     ],
+     [
+      "lemoine",
+      "Four. He holds it. ...There. He has let it go."
+     ],
+     [
+      "lemoine",
+      "You have a lovely voice. It is not security, but I shall make a note of it."
+     ]
+    ],
+    "objective": "Keep it going",
+    "onDone": {}
+   },
+   {
+    "type": "jump",
+    "to": "g_snore_on"
+   },
+   {
+    "type": "label",
+    "name": "g_snore_bad"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "lemoine",
+      "Please! It is a LOAN! You need not run, you have signed for it!"
+     ],
+     [
+      "kern",
+      "(through the wall) Auguste? You being robbed?"
+     ],
+     [
+      "lemoine",
+      "No, Amos! I am being brave!"
+     ],
+     [
+      "kern",
+      "...Well, keep it down."
+     ]
+    ],
+    "objective": "That went badly",
+    "onDone": {
+     "heat": 0.5
+    }
+   },
+   {
+    "type": "label",
+    "name": "g_snore_on"
+   },
+   {
+    "type": "interact",
+    "key": "lemoine",
+    "prompt": "Take the envelope",
+    "objective": "Take the five hundred dollars he has counted out",
+    "hold": 1.5,
+    "say": [
      [
       "lemoine",
       "You will write? They always say that they will write."
@@ -3346,6 +3578,219 @@
     }
    },
    {
+    "type": "jump",
+    "to": "b_duster",
+    "if": {
+     "flag": "bk_boise_door"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "b_count"
+   },
+   {
+    "type": "label",
+    "name": "b_duster"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -1616,
+     "z": -1044
+    },
+    "objective": "Get the notes and the money out of the door. The wind wants them too",
+    "radius": 5,
+    "onFoot": true,
+    "timeLimit": 40,
+    "onFail": {
+     "money": -60
+    },
+    "weather": "duststorm",
+    "music": "tension",
+    "spawn": [
+     {
+      "key": "beecham",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": -1618,
+       "z": -1030
+      },
+      "behavior": "scripted",
+      "name": "Deputy Lon Beecham",
+      "resident": "lon_beecham",
+      "essential": true,
+      "faction": "police",
+      "weapon": "revolver"
+     }
+    ],
+    "say": [
+     [
+      "bonnie",
+      "Hold the bag shut! That's somebody's cow going down the street!"
+     ],
+     [
+      "clyde",
+      "I've got it! I've got most of it!"
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "b_ropeend",
+    "if": {
+     "flag": "bb_rope"
+    }
+   },
+   {
+    "type": "sneak",
+    "at": {
+     "x": -1613,
+     "z": -1035
+    },
+    "detectors": [
+     "beecham"
+    ],
+    "objective": "Somebody is out here with a lantern. Go round the light",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failGoto": "b_met",
+    "say": [
+     [
+      "beecham",
+      "(somewhere) Silas? Is that you? I can't find the bank!"
+     ],
+     [
+      "clyde",
+      "(low) Neither can we, friend."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "b_count"
+   },
+   {
+    "type": "label",
+    "name": "b_ropeend"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "The rope's gone tight."
+     ],
+     [
+      "bonnie",
+      "That's you."
+     ],
+     [
+      "clyde",
+      "I'm not pulling it."
+     ],
+     [
+      "beecham",
+      "(from the other end, coughing) God bless whoever put this here! I'm coming along it! Who's that?"
+     ]
+    ],
+    "with": "beecham",
+    "objective": "There is somebody on your rope"
+   },
+   {
+    "type": "label",
+    "name": "b_met"
+   },
+   {
+    "type": "choice",
+    "prompt": "A lantern, a badge, and a wet cloth with two eyes over it. He is close enough to touch.",
+    "options": [
+     {
+      "id": "hattie",
+      "text": "\"It's Hattie Yoder! Get indoors, Lon, you'll catch your death!\"",
+      "goto": "b_dep_good",
+      "effects": {}
+     },
+     {
+      "id": "hand",
+      "text": "Put the rope back in his hand, and turn him round",
+      "goto": "b_dep_good",
+      "effects": {}
+     },
+     {
+      "id": "gun",
+      "text": "Take his gun",
+      "goto": "b_dep_bad",
+      "effects": {}
+     }
+    ],
+    "timeLimit": 12,
+    "failGoto": "b_dep_bad"
+   },
+   {
+    "type": "label",
+    "name": "b_dep_good"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "beecham",
+      "Yes, ma'am. (He goes back the way he came, hand over hand.) Mind how you go, ma'am. There's people about."
+     ],
+     [
+      "bonnie",
+      "He's going to walk that rope clear to our car."
+     ],
+     [
+      "clyde",
+      "Then we'll say good evening again."
+     ]
+    ],
+    "objective": "Keep it going",
+    "onDone": {}
+   },
+   {
+    "type": "jump",
+    "to": "b_dep_on"
+   },
+   {
+    "type": "label",
+    "name": "b_dep_bad"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "beecham",
+      "That's a gun. Hattie don't have a gun. ...Hattie's got a shotgun."
+     ],
+     [
+      "clyde",
+      "Give it here, and hold on to the rope. You'll be home for supper."
+     ],
+     [
+      "beecham",
+      "I'm going to have to say something about this. When I can see who to say it to."
+     ]
+    ],
+    "objective": "That went badly",
+    "onDone": {
+     "heat": 1
+    }
+   },
+   {
+    "type": "label",
+    "name": "b_dep_on"
+   },
+   {
+    "type": "label",
+    "name": "b_count"
+   },
+   {
     "type": "dialogue",
     "lines": [
      [
@@ -4218,6 +4663,22 @@
     "hold": 2,
     "onFoot": true,
     "music": "tension",
+    "spawn": [
+     {
+      "key": "calvin_line",
+      "type": "ped",
+      "preset": "worker",
+      "at": {
+       "x": 990,
+       "z": 784,
+       "indoor": true
+      },
+      "behavior": "idle",
+      "name": "Man in the line",
+      "faction": "civilian",
+      "essential": true
+     }
+    ],
     "say": [
      [
       "bonnie",
@@ -4234,18 +4695,41 @@
     ]
    },
    {
-    "type": "survive",
-    "seconds": 60,
-    "objective": "Pay the line before the overcoats understand what is happening",
-    "failIf": [
+    "type": "choice",
+    "prompt": "The sheet says two and a quarter a day. \"Amberson. Two days, night tour.\"",
+    "options": [
      {
-      "dead": "frye"
+      "id": "a",
+      "text": "\"Two dollars and a quarter\"",
+      "goto": "k_one_bad",
+      "effects": {}
+     },
+     {
+      "id": "b",
+      "text": "\"Four dollars and a half\"",
+      "goto": "k_one_good",
+      "effects": {}
+     },
+     {
+      "id": "c",
+      "text": "\"Six seventy-five\"",
+      "goto": "k_one_bad",
+      "effects": {}
      }
     ],
-    "say": [
+    "timeLimit": 16,
+    "failGoto": "k_one_bad"
+   },
+   {
+    "type": "label",
+    "name": "k_one_good"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
      [
       "bonnie",
-      "Amberson. Four dollars and a half. Next. Dugan. Four and a quarter, count it."
+      "Amberson. Four dollars and a half. Count it, and sign there. Next!"
      ],
      [
       "overcoat_0",
@@ -4254,28 +4738,304 @@
      [
       "clyde",
       "Paying them."
+     ]
+    ],
+    "objective": "Keep it going",
+    "onDone": {
+     "sympathy": 2
+    }
+   },
+   {
+    "type": "jump",
+    "to": "k_one_on"
+   },
+   {
+    "type": "label",
+    "name": "k_one_bad"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "calvin_line",
+      "Lady, I can't read but I can count."
+     ],
+     [
+      "bonnie",
+      "So you can. Four and a half. I beg your pardon, Mr. Amberson."
      ],
      [
       "overcoat_0",
-      "With our money?"
+      "Hey. Who IS that at the window?"
+     ]
+    ],
+    "objective": "That went badly",
+    "onDone": {
+     "flags": {
+      "kb_slow": true
+     }
+    }
+   },
+   {
+    "type": "label",
+    "name": "k_one_on"
+   },
+   {
+    "type": "choice",
+    "prompt": "\"Dugan. One day and a half, and he owes fifty cents for a lamp.\" The line is pushing. One of the overcoats has put down his newspaper.",
+    "options": [
+     {
+      "id": "a",
+      "text": "\"Three thirty-seven, and forget the lamp\"",
+      "goto": "k_two_good",
+      "effects": {}
+     },
+     {
+      "id": "b",
+      "text": "\"Two eighty-seven, and mind the lamp\"",
+      "goto": "k_two_good",
+      "effects": {}
+     },
+     {
+      "id": "c",
+      "text": "\"Come back Monday\"",
+      "goto": "k_two_bad",
+      "effects": {}
+     }
+    ],
+    "timeLimit": 13,
+    "failGoto": "k_two_bad"
+   },
+   {
+    "type": "label",
+    "name": "k_two_good"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "Dugan. Next! Ellery! Next! Keep your elbows in, gentlemen, there's enough for everybody. That'll be a change."
+     ],
+     [
+      "overcoat_0",
+      "That's our money."
      ],
      [
       "clyde",
       "You go out there and tell them that."
      ]
     ],
+    "objective": "Keep it going",
     "onDone": {
-     "heat": 0.5,
-     "sympathy": 14,
+     "sympathy": 3
+    }
+   },
+   {
+    "type": "jump",
+    "to": "k_two_on"
+   },
+   {
+    "type": "label",
+    "name": "k_two_bad"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "calvin_line",
+      "Monday? MONDAY?"
+     ],
+     [
+      "bonnie",
+      "I heard it as I said it. Today. All of it. Dugan!"
+     ],
+     [
+      "overcoat_0",
+      "That's our money she's handing out!"
+     ]
+    ],
+    "objective": "That went badly",
+    "onDone": {
      "flags": {
-      "kb_paid": true
-     },
-     "opinions": {
-      "leland_frye": 12,
-      "dixie_rowe": 12,
-      "calvin_tate": 15
+      "kb_slow": true
      }
     }
+   },
+   {
+    "type": "label",
+    "name": "k_two_on"
+   },
+   {
+    "type": "choice",
+    "prompt": "\"Pruitt, W.\" A boy of about nineteen, with his hat in his hands. \"That's my pa, ma'am. He was on Number Six.\" The sheet says seven dollars. Next to it Mr. Rusk has written: hold.",
+    "options": [
+     {
+      "id": "a",
+      "text": "\"Seven dollars, Mr. Pruitt. Sign for him\"",
+      "goto": "k_three_good",
+      "effects": {}
+     },
+     {
+      "id": "b",
+      "text": "\"I can only pay the man himself\"",
+      "goto": "k_three_bad",
+      "effects": {}
+     },
+     {
+      "id": "c",
+      "text": "Give him fourteen, and turn the page",
+      "goto": "k_three_good",
+      "effects": {}
+     }
+    ],
+    "timeLimit": 11,
+    "failGoto": "k_three_bad"
+   },
+   {
+    "type": "label",
+    "name": "k_three_good"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "Sign for him. There. That's his line, and now it's yours."
+     ],
+     [
+      "frye",
+      "(from under the desk) I have been holding that one for a month. I didn't know how it was done."
+     ],
+     [
+      "bonnie",
+      "Like that, Mr. Frye."
+     ]
+    ],
+    "objective": "Keep it going",
+    "onDone": {
+     "sympathy": 4
+    }
+   },
+   {
+    "type": "jump",
+    "to": "k_three_on"
+   },
+   {
+    "type": "label",
+    "name": "k_three_bad"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "frye",
+      "(from under the desk) Miss... he can't. It was the Tuesday. Number Six."
+     ],
+     [
+      "bonnie",
+      "...Seven dollars, Mr. Pruitt. I'm sorry. I'm so sorry. Sign there."
+     ]
+    ],
+    "objective": "That went badly",
+    "onDone": {
+     "flags": {
+      "kb_slow": true
+     }
+    }
+   },
+   {
+    "type": "label",
+    "name": "k_three_on"
+   },
+   {
+    "type": "jump",
+    "to": "k_rush",
+    "if": {
+     "flag": "kb_slow"
+    }
+   },
+   {
+    "type": "survive",
+    "seconds": 30,
+    "objective": "The overcoats have finished counting too. Keep Clyde between them and the window until the line is through",
+    "failIf": [
+     {
+      "dead": "frye"
+     }
+    ],
+    "say": [
+     [
+      "overcoat_1",
+      "There's two of us and one of him."
+     ],
+     [
+      "clyde",
+      "There's two hundred and four of us. Look out of the window."
+     ]
+    ],
+    "onDone": {
+     "heat": 0.5,
+     "sympathy": 5,
+     "flags": {
+      "kb_paid": true
+     }
+    }
+   },
+   {
+    "type": "jump",
+    "to": "k_window"
+   },
+   {
+    "type": "label",
+    "name": "k_rush"
+   },
+   {
+    "type": "hold_up",
+    "key": "overcoat_0",
+    "objective": "They have worked it out. Get the drop on them before they clear the window",
+    "music": "shootout",
+    "timeLimit": 25,
+    "onFail": {
+     "heat": 1.5
+    },
+    "failIf": [
+     {
+      "dead": "frye"
+     }
+    ],
+    "say": [
+     [
+      "overcoat_0",
+      "Get away from that drawer!"
+     ],
+     [
+      "calvin_line",
+      "He says get away from the drawer, boys."
+     ],
+     [
+      "calvin_line",
+      "(louder) He says it's HIS."
+     ]
+    ],
+    "onDone": {
+     "heat": 1
+    }
+   },
+   {
+    "type": "wait",
+    "seconds": 1,
+    "objective": "Pay the rest of the line",
+    "onDone": {
+     "sympathy": 5,
+     "flags": {
+      "kb_paid": true
+     }
+    }
+   },
+   {
+    "type": "label",
+    "name": "k_window"
    },
    {
     "type": "dialogue",
@@ -5247,49 +6007,206 @@
    },
    {
     "type": "choice",
-    "prompt": "Clyde needs four minutes at window two. Keep the Chief looking this way.",
+    "prompt": "Clyde is at window two, with his back to the Chief. \"You are not from Joplin,\" says the Chief, and starts to turn his chair.",
     "options": [
      {
-      "id": "magazine",
-      "text": "Ask him how he would catch a bank robber",
-      "goto": "j_l1",
+      "id": "ham",
+      "text": "\"No. We don't get ham like that where I come from\"",
+      "goto": "j_one_good",
       "effects": {}
      },
      {
-      "id": "father",
-      "text": "Ask about the photograph of the miner on the wall",
-      "goto": "j_l2",
-      "effects": {
-       "opinions": {
-        "orrin_maddox": 4
-       }
-      }
+      "id": "wall",
+      "text": "\"Is that your father? In the photograph?\"",
+      "goto": "j_one_good",
+      "effects": {}
      },
      {
-      "id": "mustache",
-      "text": "Admire his mustache",
-      "goto": "j_l1",
+      "id": "bank",
+      "text": "\"We're just in to see the bank\"",
+      "goto": "j_one_bad",
       "effects": {}
      }
-    ]
+    ],
+    "timeLimit": 14,
+    "failGoto": "j_one_bad"
    },
    {
     "type": "label",
-    "name": "j_l1"
+    "name": "j_one_good"
    },
    {
-    "type": "survive",
-    "seconds": 40,
-    "objective": "Keep him talking while Clyde fills the bags",
-    "failIf": [
-     {
-      "detected": true
-     }
-    ],
-    "say": [
+    "type": "dialogue",
+    "lines": [
      [
       "maddox",
-      "Well now. Roadblocks at both ends, and me in the middle. I read about it."
+      "That's my daddy there. Number Four drift. He had the cough. We said it was his pipe."
+     ],
+     [
+      "bonnie",
+      "Who's we?"
+     ],
+     [
+      "maddox",
+      "Me and Effie. She doesn't say it any more. (He cuts the ham in two, and gives her the larger half.)"
+     ]
+    ],
+    "objective": "Keep it going",
+    "onDone": {
+     "money": 205
+    }
+   },
+   {
+    "type": "jump",
+    "to": "j_one_on"
+   },
+   {
+    "type": "label",
+    "name": "j_one_bad"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "maddox",
+      "Nothing to see. It's a bank. (He looks at it anyway.) Who's that at Effie's window?"
+     ],
+     [
+      "effie",
+      "A gentleman with a great many pennies, Orrin. Eat your lunch."
+     ]
+    ],
+    "objective": "That went badly",
+    "onDone": {
+     "money": 90,
+     "heat": 0.5
+    }
+   },
+   {
+    "type": "label",
+    "name": "j_one_on"
+   },
+   {
+    "type": "choice",
+    "prompt": "\"That fellow. He with you?\" The Chief has a very good memory for the backs of heads.",
+    "options": [
+     {
+      "id": "brother",
+      "text": "\"My brother. He can't count. It takes him a while\"",
+      "goto": "j_two_good",
+      "effects": {}
+     },
+     {
+      "id": "which",
+      "text": "\"Which fellow?\"",
+      "goto": "j_two_bad",
+      "effects": {}
+     },
+     {
+      "id": "deaf",
+      "text": "\"Yes. He's deaf. You could shout Fire\"",
+      "goto": "j_two_good",
+      "effects": {}
+     }
+    ],
+    "timeLimit": 12,
+    "failGoto": "j_two_bad"
+   },
+   {
+    "type": "label",
+    "name": "j_two_good"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "maddox",
+      "I had a sergeant like that. Counted on his fingers and lost his place at eight."
+     ],
+     [
+      "bonnie",
+      "What happened to him?"
+     ],
+     [
+      "maddox",
+      "He's in the state legislature."
+     ]
+    ],
+    "objective": "Keep it going",
+    "onDone": {
+     "money": 205
+    }
+   },
+   {
+    "type": "jump",
+    "to": "j_two_on"
+   },
+   {
+    "type": "label",
+    "name": "j_two_bad"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "maddox",
+      "That one. (He points, with the fork. Everybody in the bank looks where he is pointing.)"
+     ],
+     [
+      "clyde",
+      "(not turning round) ...Afternoon."
+     ],
+     [
+      "maddox",
+      "Has he got a cold?"
+     ]
+    ],
+    "objective": "That went badly",
+    "onDone": {
+     "money": 90,
+     "heat": 0.5
+    }
+   },
+   {
+    "type": "label",
+    "name": "j_two_on"
+   },
+   {
+    "type": "choice",
+    "prompt": "He wipes his mustache and looks at the clock. Four minutes to one. \"Well now. Duty.\"",
+    "options": [
+     {
+      "id": "catch",
+      "text": "\"Chief, how would you catch a bank robber?\"",
+      "goto": "j_three_good",
+      "effects": {}
+     },
+     {
+      "id": "pie",
+      "text": "\"Isn't there any pie?\"",
+      "goto": "j_three_good",
+      "effects": {}
+     },
+     {
+      "id": "bye",
+      "text": "\"It was nice to meet you\"",
+      "goto": "j_three_bad",
+      "effects": {}
+     }
+    ],
+    "timeLimit": 12,
+    "failGoto": "j_three_bad"
+   },
+   {
+    "type": "label",
+    "name": "j_three_good"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "maddox",
+      "(sitting down again) Well now. Roadblocks at both ends, and me in the middle. I read about it."
      ],
      [
       "bonnie",
@@ -5304,52 +6221,44 @@
       "Wouldn't that be something."
      ]
     ],
+    "objective": "Keep it going",
     "onDone": {
-     "money": 610
+     "money": 200
     }
    },
    {
     "type": "jump",
-    "to": "j_bags"
+    "to": "j_three_on"
    },
    {
     "type": "label",
-    "name": "j_l2"
+    "name": "j_three_bad"
    },
    {
-    "type": "survive",
-    "seconds": 40,
-    "objective": "Keep him talking while Clyde fills the bags",
-    "failIf": [
-     {
-      "detected": true
-     }
-    ],
-    "say": [
+    "type": "dialogue",
+    "lines": [
      [
       "maddox",
-      "That's my daddy. Number Four drift. He had the cough. We said it was his pipe."
+      "Likewise. (He stands up. He takes his hat. He walks across the bank to say goodbye to his sister, and stops next to Clyde.) Cold day."
      ],
      [
-      "bonnie",
-      "Who's we?"
+      "clyde",
+      "It's warm in here."
      ],
      [
       "maddox",
-      "Me and Effie. She doesn't say it any more."
-     ],
-     [
-      "maddox",
-      "You haven't touched your lunch."
-     ],
-     [
-      "bonnie",
-      "You go ahead and have it."
+      "You want to see somebody about that cough."
      ]
     ],
+    "objective": "That went badly",
     "onDone": {
-     "money": 610
+     "money": 90,
+     "heat": 1
     }
+   },
+   {
+    "type": "label",
+    "name": "j_three_on"
    },
    {
     "type": "jump",
@@ -5496,18 +6405,44 @@
    {
     "type": "enter",
     "vehicle": "any",
-    "objective": "Get to a car. She is up to forty",
+    "objective": "Miss Maddox is counting to sixty. Be in a car, and round the corner in your mind, when she gets there",
     "checkpoint": true,
     "music": "chase",
+    "timeLimit": 60,
+    "onFail": {
+     "heat": 2
+    },
     "say": [
      [
       "effie",
-      "(inside, with real feeling) AAAAAAAAH!"
+      "(inside, quite calmly) Twenty-one. Twenty-two. Twenty-three."
+     ],
+     [
+      "bonnie",
+      "She's counting out loud."
+     ],
+     [
+      "clyde",
+      "She's enjoying it."
      ]
     ],
     "onDone": {
-     "heat": 1
+     "heat": 0.5
     }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "effie",
+      "(inside, with real feeling) AAAAAAAAH!"
+     ],
+     [
+      "bonnie",
+      "My. She'd been saving that."
+     ]
+    ],
+    "objective": "Sixty"
    },
    {
     "type": "jump",
@@ -6448,10 +7383,24 @@
     "objective": "Wait for eight o'clock"
    },
    {
-    "type": "wait",
-    "seconds": 6,
+    "type": "sneak",
+    "at": {
+     "x": 188,
+     "z": 632,
+     "indoor": true,
+     "layer": "cellar"
+    },
     "hour": 7.98,
-    "objective": "Listen for the lock",
+    "detectors": [
+     "dnight"
+    ],
+    "objective": "It is nearly eight. The night man is on his last round. Be beside the lock when it lets go",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failGoto": "d_seen",
     "say": [
      [
       "clyde",
@@ -6460,22 +7409,117 @@
     ]
    },
    {
+    "type": "jump",
+    "to": "d_vault"
+   },
+   {
+    "type": "label",
+    "name": "d_seen"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "dnight",
+      "Who's... Oh, Lord. How long have you been there?"
+     ],
+     [
+      "clyde",
+      "Since eleven."
+     ],
+     [
+      "dnight",
+      "I walked past that boiler nine times."
+     ],
+     [
+      "bonnie",
+      "You sing very nicely. Sit down, please. It's nearly eight."
+     ]
+    ],
+    "with": "dnight",
+    "objective": "Keep him quiet until the lock lets go",
+    "onDone": {
+     "heat": 1
+    }
+   },
+   {
     "type": "label",
     "name": "d_vault"
    },
    {
-    "type": "interact",
+    "type": "goto",
     "at": {
      "x": 188,
-     "z": 632,
+     "z": 633,
      "indoor": true,
      "layer": "cellar"
     },
-    "prompt": "Fill the bags",
-    "objective": "Get into the vault while it stands open",
-    "hold": 8,
+    "objective": "Get down to the vault while it stands open",
+    "radius": 5,
+    "onFoot": true,
     "checkpoint": true,
-    "music": "shootout",
+    "music": "shootout"
+   },
+   {
+    "type": "collect",
+    "keys": [
+     "cash_a",
+     "cash_b",
+     "cash_c",
+     "cash_d"
+    ],
+    "objective": "Four trolleys of new bills, and the lock closes itself at five past. Take what you can",
+    "timeLimit": 65,
+    "onFail": {
+     "money": 1500,
+     "heat": 1.5
+    },
+    "spawn": [
+     {
+      "key": "cash_a",
+      "type": "prop",
+      "prop": "money_bag",
+      "at": {
+       "x": 191,
+       "z": 632,
+       "indoor": true,
+       "layer": "cellar"
+      }
+     },
+     {
+      "key": "cash_b",
+      "type": "prop",
+      "prop": "money_bag",
+      "at": {
+       "x": 185,
+       "z": 632,
+       "indoor": true,
+       "layer": "cellar"
+      }
+     },
+     {
+      "key": "cash_c",
+      "type": "prop",
+      "prop": "money_bag",
+      "at": {
+       "x": 190,
+       "z": 630,
+       "indoor": true,
+       "layer": "cellar"
+      }
+     },
+     {
+      "key": "cash_d",
+      "type": "prop",
+      "prop": "money_bag",
+      "at": {
+       "x": 186,
+       "z": 630,
+       "indoor": true,
+       "layer": "cellar"
+      }
+     }
+    ],
     "say": [
      [
       "bonnie",
@@ -6493,8 +7537,21 @@
    },
    {
     "type": "choice",
-    "prompt": "There is time for one more thing before the street fills up, and only one of us to do it.",
+    "prompt": "The street is filling up. There is a private box on the second floor, and there is another trolley down here.",
     "options": [
+     {
+      "id": "both",
+      "text": "Split up. One goes up and one stays down, and nobody waits for the other",
+      "goto": "d_box",
+      "effects": {
+       "flags": {
+        "db_box": true,
+        "db_split": true
+       },
+       "money": 900,
+       "heat": 1.5
+      }
+     },
      {
       "id": "box",
       "text": "Go up to the second floor for Mr. Whitlock's private box",
@@ -6508,7 +7565,7 @@
      {
       "id": "more",
       "text": "Fill another bag down here",
-      "goto": "d_more",
+      "goto": "d_leave",
       "effects": {
        "money": 1400,
        "heat": 1
@@ -6614,19 +7671,6 @@
      ]
     ],
     "objective": "Look in the box"
-   },
-   {
-    "type": "jump",
-    "to": "d_leave"
-   },
-   {
-    "type": "label",
-    "name": "d_more"
-   },
-   {
-    "type": "wait",
-    "seconds": 3,
-    "objective": "Tie it off"
    },
    {
     "type": "label",

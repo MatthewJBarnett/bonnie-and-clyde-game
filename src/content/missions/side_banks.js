@@ -5,6 +5,9 @@ import {F,I,B,R,go,talk,pick,use,st,label,jump,branch,ped,who,parked,car,thing,p
 const BANK='grapevine_bank',STORE='grapevine_store';
 // The one road out: from the store towards West Dallas.
 const ROAD=on(STORE,'west_dallas',.3);
+// a question against the clock: options [id, text, good?]. A poor answer, or none in time, goes to <name>_bad; both roads meet again at <name>_on
+const quiz=(name,seconds,prompt,options,good,bad,badDone,goodDone={})=>[pick(prompt,options.map(([id,text,ok])=>[id,text,name+(ok?'_good':'_bad')]),{timeLimit:seconds,failGoto:name+'_bad'}),
+ label(name+'_good'),talk(good,{objective:'Keep it going',onDone:goodDone}),jump(name+'_on'),label(name+'_bad'),talk(bad,{objective:'That went badly',onDone:badDone}),label(name+'_on')];
 const folk=(key,preset,name,at,x={})=>ped(key,preset,at,{name,faction:'civilian',...x});
 
 const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', giver:giver('Knuckles Doyle','gangster','dallas_boxing','knuckles_doyle'),
@@ -110,8 +113,17 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
    clyde: Hm.
    frye: No. No, of course. I'll just look into it afterwards.`,{with:'frye',objective:'Do not let him think about it'}),
   label('con_ok'),
-  use(I(BANK,0,-5),'Stand and watch him open it','Let Mr. Frye show you the safe',{hold:4,failIf:[{kills:1},{heatAbove:2}],say:`frye: It sticks. One has to... would you turn round, please? I beg its pardon, and I would rather not be watched.
-    frye: There. That is the float, that is the drawer, that is the pail, and that is everything. Six hundred and ten dollars. And a sandwich.
+  talk(`frye: It sticks. One has to... would you turn round, please? I beg its pardon, and I would rather not be watched.
+    clyde: (turning round) Hm.
+    loomis: (in the doorway, with a jar of pennies) Leland? Your sign says closed. You're never closed. Who are these people?`,{with:'frye',objective:'Turn your back, and do not look round',spawn:[folk('loomis_in','woman_town','Mrs. Loomis',I(BANK,0,3),{behavior:'idle',essential:true})]}),
+  ...quiz('con_jar',14,'Behind you the safe is clicking. In front of you Mrs. Loomis is unscrewing the jar.',[
+   ['count','Hold out both hands for the pennies. "We are counting everything today, ma\'am"',true],['shush','Put a finger to your lips and point at the safe',true],['out','"Bank\'s closed. Come back tomorrow"',false]],
+   `loomis: Well, it's about time somebody did. There's four hundred and eleven. I'll wait.
+    frye: (to the safe, very low) I know. I know. I'm sorry. Three to the left.
+    bonnie: ...Four hundred and nine, four hundred and ten. You're quite right, Mrs. Loomis.`,
+   `loomis: Tomorrow's Tuesday. He does the birds on Tuesday. I'm going across to ask Abner what's going on.
+    bonnie: (without moving her lips) Mr. Penhallow, I believe that we have about two minutes.`,{heat:1}),
+  use(I(BANK,0,-5),'Turn round now','Mr. Frye has got it open',{hold:2,failIf:[{kills:1},{heatAbove:3}],say:`frye: There. That is the float, that is the drawer, that is the pail, and that is everything. Six hundred and ten dollars. And a sandwich.
     bonnie: Mr. Penhallow will take it to Dallas to be counted.
     frye: All of it? They usually leave me the pennies.`}),
   use('@frye','Sign for it','Sign Mr. Frye\'s receipt',{hold:1.5,say:`frye: Would you mind signing for it? (I always ask. Nobody ever has.)`}),
@@ -277,7 +289,7 @@ const gibsland={ id:'bk_gibsland', title:'Thunder', kind:'side', theme:'bank', g
   jump('g_desk'),
 
   label('ask'),
-  use('@lemoine','Ask again','Sit down across from Mr. Lemoine',{onFoot:true,hold:2,music:'town',say:`lemoine: You have come back. People do not, as a rule.
+  use('@lemoine','Ask again','Sit down across from Mr. Lemoine',{onFoot:true,hold:2,music:'town',spawn:[who('kern','Sheriff Amos Kern','deputy',B(GIB,-6,-2),'amos_kern',{behavior:'scripted',faction:'police'})],say:`lemoine: You have come back. People do not, as a rule.
     clyde: I'll ask you straight. What would it take for you to make one brave loan?`}),
   pick('He takes off his pince-nez. Without them he looks about ten years old.',[
    ['truth','Tell him the truth. "We\'d be robbing you otherwise."','ask_yes'],
@@ -289,7 +301,19 @@ const gibsland={ id:'bk_gibsland', title:'Thunder', kind:'side', theme:'bank', g
    lemoine: How much did you say you wanted?`,{with:'lemoine',objective:'Listen'}),
   label('ask_yes'),
   use('@lemoine','Sign the note','Sign for the loan',{hold:2,say:`lemoine: Five hundred dollars, unsecured, at six percent, to two persons who will certainly not repay it. I feel quite dizzy.
-    lemoine: You will write? They always say that they will write.`,onDone:{money:500,opinions:{auguste_lemoine:15}}}),
+    lemoine: (stopping, with the pen in the air) Listen.
+    bonnie: I don't hear anything.
+    lemoine: Precisely.`}),
+  ...quiz('g_snore',12,'On the other side of the wall Sheriff Kern has stopped snoring. A chair creaks.',[
+   ['hum','Bonnie hums "Abide with Me", slowly, against the wall',true],['still','Nobody breathes',true],['go','Snatch the money and run for the door',false]],
+   `kern: (through the wall) ...'S that you, Odessa? ...Mm. That's nice.
+    lemoine: Four. He holds it. ...There. He has let it go.
+    lemoine: You have a lovely voice. It is not security, but I shall make a note of it.`,
+   `lemoine: Please! It is a LOAN! You need not run, you have signed for it!
+    kern: (through the wall) Auguste? You being robbed?
+    lemoine: No, Amos! I am being brave!
+    kern: ...Well, keep it down.`,{heat:.5}),
+  use('@lemoine','Take the envelope','Take the five hundred dollars he has counted out',{hold:1.5,say:`lemoine: You will write? They always say that they will write.`,onDone:{money:500,opinions:{auguste_lemoine:15}}}),
   talk(`bonnie: Speaking of writing. We're going by the post office.
    lemoine: (opening the drawer, and shutting it, and opening it) There are eleven. I have dated every one. I could not say which is the right one.`,{with:'lemoine',objective:'Offer to post something for him'}),
   jump('g_stamp'),
@@ -427,6 +451,29 @@ const boise={ id:'bk_boise', title:'Forty Thousand Dollars', kind:'side', theme:
     clyde: And the vault.
     crane: The vault is jammed. The dust. You could not possibly open it. Nobody must open it.
     crane: You will find that you got forty thousand dollars. It will be in the newspaper.`,onDone:{money:212,heat:1}}),
+  jump('b_duster','bk_boise_door'),jump('b_count'),
+  label('b_duster'),
+  go(F(BOI,0,2),'Get the notes and the money out of the door. The wind wants them too',{onFoot:true,timeLimit:40,onFail:{money:-60},weather:'duststorm',music:'tension',spawn:[who('beecham','Deputy Lon Beecham','deputy',F(BOI,2,16),'lon_beecham',{behavior:'scripted',faction:'police',weapon:'revolver'})],say:`bonnie: Hold the bag shut! That's somebody's cow going down the street!
+    clyde: I've got it! I've got most of it!`}),
+  jump('b_ropeend','bb_rope'),
+  st('sneak',{at:F(BOI,-3,11),detectors:['beecham'],objective:'Somebody is out here with a lantern. Go round the light',failIf:[{detected:true}],failGoto:'b_met',say:`beecham: (somewhere) Silas? Is that you? I can't find the bank!
+    clyde: (low) Neither can we, friend.`}),
+  jump('b_count'),
+  label('b_ropeend'),
+  talk(`clyde: The rope's gone tight.
+   bonnie: That's you.
+   clyde: I'm not pulling it.
+   beecham: (from the other end, coughing) God bless whoever put this here! I'm coming along it! Who's that?`,{with:'beecham',objective:'There is somebody on your rope'}),
+  label('b_met'),
+  ...quiz('b_dep',12,'A lantern, a badge, and a wet cloth with two eyes over it. He is close enough to touch.',[
+   ['hattie','"It\'s Hattie Yoder! Get indoors, Lon, you\'ll catch your death!"',true],['hand','Put the rope back in his hand, and turn him round',true],['gun','Take his gun',false]],
+   `beecham: Yes, ma'am. (He goes back the way he came, hand over hand.) Mind how you go, ma'am. There's people about.
+    bonnie: He's going to walk that rope clear to our car.
+    clyde: Then we'll say good evening again.`,
+   `beecham: That's a gun. Hattie don't have a gun. ...Hattie's got a shotgun.
+    clyde: Give it here, and hold on to the rope. You'll be home for supper.
+    beecham: I'm going to have to say something about this. When I can see who to say it to.`,{heat:1}),
+  label('b_count'),
   talk(`bonnie: He means to say we took it. All of it. Whatever's gone out of that vault, it's us that did it.
    clyde: Forty thousand dollars. I'd have bought a hat.
    bonnie: It isn't funny. Every soul in this county will think we've got their savings.`,{objective:'Work out what he is doing'}),
@@ -518,14 +565,39 @@ const kilgore={ id:'bk_kilgore', title:'Payday', kind:'side', theme:'bank', give
   st('rob',{at:KIL,min:900,objective:'Take the payroll. Two minutes, by the clock over the door',timeLimit:150,failIf:[{dead:'frye'}],onDone:{heat:2,flags:{kb_have:true}}}),
   jump('k_choice'),
   label('k_pay'),
-  use(I(KIL,0,-3),'Put on the eyeshade','Take Mr. Frye\'s place at the window',{onFoot:true,hold:2,music:'tension',say:`bonnie: Mr. Frye, you've a headache. Go and lie down.
+  use(I(KIL,0,-3),'Put on the eyeshade','Take Mr. Frye\'s place at the window',{onFoot:true,hold:2,music:'tension',spawn:[ped('calvin_line','worker',I(KIL,0,3),{name:'Man in the line',faction:'civilian',essential:true,behavior:'idle'})],say:`bonnie: Mr. Frye, you've a headache. Go and lie down.
     frye: Have I? (I have.) Oh, thank you.
     bonnie: Next!`}),
-  st('survive',{seconds:60,objective:'Pay the line before the overcoats understand what is happening',failIf:[{dead:'frye'}],say:`bonnie: Amberson. Four dollars and a half. Next. Dugan. Four and a quarter, count it.
+  ...quiz('k_one',16,'The sheet says two and a quarter a day. "Amberson. Two days, night tour."',[['a','"Two dollars and a quarter"',false],['b','"Four dollars and a half"',true],['c','"Six seventy-five"',false]],
+   `bonnie: Amberson. Four dollars and a half. Count it, and sign there. Next!
     overcoat_0: Hey. What's she doing?
-    clyde: Paying them.
-    overcoat_0: With our money?
-    clyde: You go out there and tell them that.`,onDone:{heat:.5,sympathy:14,flags:{kb_paid:true},opinions:{leland_frye:12,dixie_rowe:12,calvin_tate:15}}}),
+    clyde: Paying them.`,
+   `calvin_line: Lady, I can't read but I can count.
+    bonnie: So you can. Four and a half. I beg your pardon, Mr. Amberson.
+    overcoat_0: Hey. Who IS that at the window?`,{flags:{kb_slow:true}},{sympathy:2}),
+  ...quiz('k_two',13,'"Dugan. One day and a half, and he owes fifty cents for a lamp." The line is pushing. One of the overcoats has put down his newspaper.',[['a','"Three thirty-seven, and forget the lamp"',true],['b','"Two eighty-seven, and mind the lamp"',true],['c','"Come back Monday"',false]],
+   `bonnie: Dugan. Next! Ellery! Next! Keep your elbows in, gentlemen, there's enough for everybody. That'll be a change.
+    overcoat_0: That's our money.
+    clyde: You go out there and tell them that.`,
+   `calvin_line: Monday? MONDAY?
+    bonnie: I heard it as I said it. Today. All of it. Dugan!
+    overcoat_0: That's our money she's handing out!`,{flags:{kb_slow:true}},{sympathy:3}),
+  ...quiz('k_three',11,'"Pruitt, W." A boy of about nineteen, with his hat in his hands. "That\'s my pa, ma\'am. He was on Number Six." The sheet says seven dollars. Next to it Mr. Rusk has written: hold.',[['a','"Seven dollars, Mr. Pruitt. Sign for him"',true],['b','"I can only pay the man himself"',false],['c','Give him fourteen, and turn the page',true]],
+   `bonnie: Sign for him. There. That's his line, and now it's yours.
+    frye: (from under the desk) I have been holding that one for a month. I didn't know how it was done.
+    bonnie: Like that, Mr. Frye.`,
+   `frye: (from under the desk) Miss... he can't. It was the Tuesday. Number Six.
+    bonnie: ...Seven dollars, Mr. Pruitt. I'm sorry. I'm so sorry. Sign there.`,{flags:{kb_slow:true}},{sympathy:4}),
+  jump('k_rush','kb_slow'),
+  st('survive',{seconds:30,objective:'The overcoats have finished counting too. Keep Clyde between them and the window until the line is through',failIf:[{dead:'frye'}],say:`overcoat_1: There's two of us and one of him.
+    clyde: There's two hundred and four of us. Look out of the window.`,onDone:{heat:.5,sympathy:5,flags:{kb_paid:true}}}),
+  jump('k_window'),
+  label('k_rush'),
+  st('hold_up',{key:'overcoat_0',objective:'They have worked it out. Get the drop on them before they clear the window',music:'shootout',timeLimit:25,onFail:{heat:1.5},failIf:[{dead:'frye'}],say:`overcoat_0: Get away from that drawer!
+    calvin_line: He says get away from the drawer, boys.
+    calvin_line: (louder) He says it's HIS.`,onDone:{heat:1}}),
+  st('wait',{seconds:1,objective:'Pay the rest of the line',onDone:{sympathy:5,flags:{kb_paid:true}}}),
+  label('k_window'),
   talk(`bonnie: That's the last of them. There's four hundred and ten dollars nobody's come for.
    frye: Those are the dead men. (Rusk never took them off the sheet.) I suppose that they might like you to have it.`,{with:'frye',objective:'Close the window',onDone:{money:410}}),
   jump('k_out'),
@@ -620,22 +692,27 @@ const joplin={ id:'bk_joplin', title:'Sundries', kind:'side', theme:'bank', give
   go(I(JOP,3,2),'Sit down at the next table',{onFoot:true,hour:12.1,music:'tension',spawn:[who('maddox','Chief Orrin Maddox','deputy',I(JOP,4,2),'orrin_maddox',{behavior:'sit',faction:'police',weapon:'revolver'})],say:`maddox: That chair's for customers.
     bonnie: Then I'll be one. Is that ham? It smells like Christmas.
     maddox: ...It is from Christmas.`}),
-  pick('Clyde needs four minutes at window two. Keep the Chief looking this way.',[
-   ['magazine','Ask him how he would catch a bank robber','j_l1'],
-   ['father','Ask about the photograph of the miner on the wall','j_l2',null,{opinions:{orrin_maddox:4}}],
-   ['mustache','Admire his mustache','j_l1']]),
-  label('j_l1'),
-  st('survive',{seconds:40,objective:'Keep him talking while Clyde fills the bags',failIf:[{detected:true}],say:`maddox: Well now. Roadblocks at both ends, and me in the middle. I read about it.
+  ...quiz('j_one',14,'Clyde is at window two, with his back to the Chief. "You are not from Joplin," says the Chief, and starts to turn his chair.',[['ham','"No. We don\'t get ham like that where I come from"',true],['wall','"Is that your father? In the photograph?"',true],['bank','"We\'re just in to see the bank"',false]],
+   `maddox: That's my daddy there. Number Four drift. He had the cough. We said it was his pipe.
+    bonnie: Who's we?
+    maddox: Me and Effie. She doesn't say it any more. (He cuts the ham in two, and gives her the larger half.)`,
+   `maddox: Nothing to see. It's a bank. (He looks at it anyway.) Who's that at Effie's window?
+    effie: A gentleman with a great many pennies, Orrin. Eat your lunch.`,{money:90,heat:.5},{money:205}),
+  ...quiz('j_two',12,'"That fellow. He with you?" The Chief has a very good memory for the backs of heads.',[['brother','"My brother. He can\'t count. It takes him a while"',true],['which','"Which fellow?"',false],['deaf','"Yes. He\'s deaf. You could shout Fire"',true]],
+   `maddox: I had a sergeant like that. Counted on his fingers and lost his place at eight.
+    bonnie: What happened to him?
+    maddox: He's in the state legislature.`,
+   `maddox: That one. (He points, with the fork. Everybody in the bank looks where he is pointing.)
+    clyde: (not turning round) ...Afternoon.
+    maddox: Has he got a cold?`,{money:90,heat:.5},{money:205}),
+  ...quiz('j_three',12,'He wipes his mustache and looks at the clock. Four minutes to one. "Well now. Duty."',[['catch','"Chief, how would you catch a bank robber?"',true],['pie','"Isn\'t there any pie?"',true],['bye','"It was nice to meet you"',false]],
+   `maddox: (sitting down again) Well now. Roadblocks at both ends, and me in the middle. I read about it.
     bonnie: And what if he was already in the middle?
     maddox: (laughing) Then I'd be having lunch with him!
-    bonnie: Wouldn't that be something.`,onDone:{money:610}}),
-  jump('j_bags'),
-  label('j_l2'),
-  st('survive',{seconds:40,objective:'Keep him talking while Clyde fills the bags',failIf:[{detected:true}],say:`maddox: That's my daddy. Number Four drift. He had the cough. We said it was his pipe.
-    bonnie: Who's we?
-    maddox: Me and Effie. She doesn't say it any more.
-    maddox: You haven't touched your lunch.
-    bonnie: You go ahead and have it.`,onDone:{money:610}}),
+    bonnie: Wouldn't that be something.`,
+   `maddox: Likewise. (He stands up. He takes his hat. He walks across the bank to say goodbye to his sister, and stops next to Clyde.) Cold day.
+    clyde: It's warm in here.
+    maddox: You want to see somebody about that cough.`,{money:90,heat:1},{money:200}),
   jump('j_bags'),
 
   label('j_drain'),
@@ -653,7 +730,11 @@ const joplin={ id:'bk_joplin', title:'Sundries', kind:'side', theme:'bank', give
   pick('The small bag is Sundries. The large one is what the miners will be paid this week, such as it is.',[
    ['small','Take Sundries and the book. Leave the wages',null,{jb_left:true},{sympathy:9,opinions:{effie_maddox:12,stan_kowalski:10}}],
    ['both','Take both bags',null,{jb_both:true},{money:700,sympathy:-15,heat:1,opinions:{effie_maddox:-25,stan_kowalski:-25}}]]),
-  st('enter',{vehicle:'any',objective:'Get to a car. She is up to forty',checkpoint:true,music:'chase',say:`effie: (inside, with real feeling) AAAAAAAAH!`,onDone:{heat:1}}),
+  st('enter',{vehicle:'any',objective:'Miss Maddox is counting to sixty. Be in a car, and round the corner in your mind, when she gets there',checkpoint:true,music:'chase',timeLimit:60,onFail:{heat:2},say:`effie: (inside, quite calmly) Twenty-one. Twenty-two. Twenty-three.
+    bonnie: She's counting out loud.
+    clyde: She's enjoying it.`,onDone:{heat:.5}}),
+  talk(`effie: (inside, with real feeling) AAAAAAAAH!
+   bonnie: My. She'd been saving that.`,{objective:'Sixty'}),
   ...branch([
    ['jb_roof',[go(R(JOP,60),'Get out from under the feed store roof',{inVehicle:true,say:`sneezer: Halt or I'll... I'll... hah...
       clyde: Bless you!`})]],
@@ -742,14 +823,23 @@ const dallas={ id:'bk_dallas', title:'The Morning the Banks Opened', kind:'side'
    bonnie: What time is it now?
    clyde: ...Tell me the one about the end of the line.
    bonnie: It isn't finished. I've only got the last verse.`,{hour:1.2,objective:'Wait for eight o\'clock'}),
-  st('wait',{seconds:6,hour:7.98,objective:'Listen for the lock',say:`clyde: Hear it? Tick, tick, tick. ...There. That's the prettiest sound in Texas.`}),
+  st('sneak',{at:{...I(DAL,0,-6),layer:'cellar'},hour:7.98,detectors:['dnight'],objective:'It is nearly eight. The night man is on his last round. Be beside the lock when it lets go',failIf:[{detected:true}],failGoto:'d_seen',say:`clyde: Hear it? Tick, tick, tick. ...There. That's the prettiest sound in Texas.`}),
+
+  jump('d_vault'),
+  label('d_seen'),
+  talk(`dnight: Who's... Oh, Lord. How long have you been there?
+   clyde: Since eleven.
+   dnight: I walked past that boiler nine times.
+   bonnie: You sing very nicely. Sit down, please. It's nearly eight.`,{with:'dnight',objective:'Keep him quiet until the lock lets go',onDone:{heat:1}}),
 
   label('d_vault'),
-  use({...I(DAL,0,-6),layer:'cellar'},'Fill the bags','Get into the vault while it stands open',{hold:8,checkpoint:true,music:'shootout',say:`bonnie: It's all brand new. It isn't even creased. It smells like shoes.
+  go({...I(DAL,0,-5),layer:'cellar'},'Get down to the vault while it stands open',{onFoot:true,checkpoint:true,music:'shootout'}),
+  st('collect',{keys:['cash_a','cash_b','cash_c','cash_d'],objective:'Four trolleys of new bills, and the lock closes itself at five past. Take what you can',timeLimit:65,onFail:{money:1500,heat:1.5},spawn:[prop('cash_a','money_bag',{...I(DAL,-3,-6),layer:'cellar'}),prop('cash_b','money_bag',{...I(DAL,3,-6),layer:'cellar'}),prop('cash_c','money_bag',{...I(DAL,-2,-8),layer:'cellar'}),prop('cash_d','money_bag',{...I(DAL,2,-8),layer:'cellar'})],say:`bonnie: It's all brand new. It isn't even creased. It smells like shoes.
     clyde: Sixty seconds. Don't smell it, bag it.`,onDone:{money:2600,heat:1}}),
-  pick('There is time for one more thing before the street fills up, and only one of us to do it.',[
+  pick('The street is filling up. There is a private box on the second floor, and there is another trolley down here.',[
+   ['both','Split up. One goes up and one stays down, and nobody waits for the other','d_box',{db_box:true,db_split:true},{money:900,heat:1.5}],
    ['box','Go up to the second floor for Mr. Whitlock\'s private box','d_box',{db_box:true}],
-   ['more','Fill another bag down here','d_more',null,{money:1400,heat:1}],
+   ['more','Fill another bag down here','d_leave',null,{money:1400,heat:1}],
    ['go','Go. Now. While the clock still says five past','d_leave']]),
   label('d_box'),
   go({...I(DAL,2,-3),level:'top'},'Go up the marble stairs to the president\'s office',{onFoot:true,spawn:[who('whitlock','Harlan Whitlock','banker',{...I(DAL,2,-4),level:'top'},'harlan_whitlock')],say:`whitlock: Do you know who I am?
@@ -760,9 +850,6 @@ const dallas={ id:'bk_dallas', title:'The Morning the Banks Opened', kind:'side'
   talk(`bonnie: Deeds. Boise City. Boise City. West Dallas. There must be sixty farms in here. And a list of who was told to take their money out before the bank shut.
    clyde: Who was told?
    bonnie: Eleven people. The rest were told to have faith.`,{objective:'Look in the box'}),
-  jump('d_leave'),
-  label('d_more'),
-  st('wait',{seconds:3,objective:'Tie it off'}),
   label('d_leave'),
   talk(`moses: (at the window, hat in hand) Good morning. I'd like to make a deposit.
    clyde: You picked a day for it, mister.

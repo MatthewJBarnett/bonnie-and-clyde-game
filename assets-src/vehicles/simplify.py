@@ -11,11 +11,13 @@ def _quadrics(n, idx, pl, w):
 def _err(Q, p):
     x, y, z = p.T; return Q[:, 0] * x * x + Q[:, 4] * y * y + Q[:, 7] * z * z + 2 * (Q[:, 1] * x * y + Q[:, 2] * x * z + Q[:, 5] * y * z + Q[:, 3] * x + Q[:, 6] * y + Q[:, 8] * z) + Q[:, 9]
 
-def simplify(q, target, limit=1., shade=.15, weight=None, rounds=80, seam=1.):
-    """q: Prim. target: triangles to reach. limit: largest error in metres. shade: how much a change of the normal counts. weight: value per triangle, more keeps it finer. seam: weight of seams and open edges."""
+def simplify(q, target, limit=1., shade=.15, weight=None, rounds=80, seam=1., loose=False):
+    """q: Prim. target: triangles to reach. limit: largest error in metres. shade: how much a change of the normal counts. weight: value per triangle, more keeps it finer. seam: weight of seams and open edges.
+    loose: for the last level. Seams of texture and hard edges no longer count; every triangle keeps one colour, that of its old middle."""
     P, N, U, T = q.P, q.N, q.U, q.T
     if len(T) <= target: return q.copy()
-    _, inv, = weld(P); n = inv.max() + 1; pos = np.zeros((n, 3)); pos[inv] = P; T = T[(inv[T[:, 0]] != inv[T[:, 1]]) & (inv[T[:, 1]] != inv[T[:, 2]]) & (inv[T[:, 0]] != inv[T[:, 2]])]
+    _, inv, = weld(P, 1e-5 if not loose else 2e-3); n = inv.max() + 1; pos = np.zeros((n, 3)); pos[inv] = P; ids = np.nonzero((inv[T[:, 0]] != inv[T[:, 1]]) & (inv[T[:, 1]] != inv[T[:, 2]]) & (inv[T[:, 0]] != inv[T[:, 2]]))[0]; T = T[ids]
+    if loose: P = pos.copy(); N = np.zeros((n, 3)); np.add.at(N, inv, q.N); N = unit(N); T = inv[T]; inv = np.arange(n)
     mid = pos.mean(0); pos = pos - mid
     def planes(T): a, b, c = (pos[inv[T[:, i]]] for i in range(3)); m = np.cross(b - a, c - a); L = np.linalg.norm(m, axis=1); m = m / np.maximum(L, 1e-15)[:, None]; return m, L / 2, a
     m, ar, a = planes(T); w = ar * (1 if weight is None else weight); pl = np.concatenate([m, -(m * a).sum(1)[:, None]], 1); t = inv[T]; Q = sum(_quadrics(n, t[:, i], pl, w) for i in range(3)); mass = sum(np.bincount(t[:, i], w, n) for i in range(3))
@@ -62,8 +64,9 @@ def simplify(q, target, limit=1., shade=.15, weight=None, rounds=80, seam=1.):
         for i in range(3): np.minimum.at(near, tv[:, i], low)
         s = near[a] >= rank[a]; a, b, c = a[s], b[s], c[s]; o = np.argsort(c)[:max(1, int(need) + 1)]; a, b = a[o], b[o]
         to = np.full(n, -1, np.int64); to[a] = b; wm = np.arange(v); s = to[inv[wa]] == inv[wb]; wm[wa[s]] = wb[s]
-        Q[b] = Q[b]; np.add.at(Q, b, Q[a]); np.add.at(mass, b, mass[a]); T = wm[T]; t = inv[T]; T = T[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
+        Q[b] = Q[b]; np.add.at(Q, b, Q[a]); np.add.at(mass, b, mass[a]); T = wm[T]; t = inv[T]; k = (t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2]); T, ids = T[k], ids[k]
         if len(T) > nt - max(2, nt // 2000) and r > 5: break
+    if loose: uv = np.repeat(U[q.T[ids]].mean(1), 3, 0); i = T.ravel(); return Prim(q.mat, P[i], N[i], uv, np.arange(len(i)).reshape(-1, 3))
     return Prim(q.mat, q.P, q.N, q.U, T, q.V, q.C).keep(np.ones(len(T), bool))
 
 def drop_small(q, size, bright=()):

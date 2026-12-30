@@ -54,23 +54,22 @@ def lighten(car, limit, frac=None):
         q = p.prims[i]; k = (p.name, i); t = int(goal[k] * (1 if wheel(p) or k in small else f))
         if t < len(q.T) * .97: p.prims[i] = S.simplify(q, t, limit=.02)
     return car
-def far(car, target, small, size):
+def far(car, target, small, first):
     """Body and wheels from outside. The panes are dark and solid, and nothing is behind them."""
     import damage as D
     hide = ('interior', 'engine', 'steering_wheel', 'UCX'); wh = [p.copy() for n, p in car.parts.items() if n.startswith('wheel')]; rest = [q.copy() for n, p in car.parts.items() if not n.startswith(hide + ('wheel',)) for q in p.prims if q.mat != 'cabin' and not (q.mat == 'glass' and n.startswith('lamp'))]
-    vis = S.seen(rest + [q for p in wh for q in p.prims], cell=.007 if target > 10000 else .012); rest = [q.keep(v) for q, v in zip(rest, vis) if v.any()]; k = len(vis) - sum(len(p.prims) for p in wh)
-    for p in wh:
-        for i in range(len(p.prims)): p.prims[i] = p.prims[i].keep(vis[k]); k += 1
+    if first:
+        vis = S.seen(rest + [q for p in wh for q in p.prims], cell=.008); k = len(rest); rest = [q.keep(v) for q, v in zip(rest, vis) if v.any()]
+        for p in wh:
+            for i in range(len(p.prims)): p.prims[i] = p.prims[i].keep(vis[k]); k += 1
     for q in rest:
         if q.mat == 'glass': q.mat = 'pane_dark'
         if q.mat.startswith('light') and target < 10000 and 'tail' not in q.mat: q.mat = 'light_head'
         q.V = q.V if target > 10000 else None
-    rest = [S.drop_small(q, small) for q in rest]; rest = D.join([q for q in rest if len(q.T)]); each = target * .08 if target > 10000 else target * .085; out = []
+    rest = [S.drop_small(q, small) for q in rest]; last = target < 10000; rest = D.join([q for q in rest if len(q.T)]); each = target * .08 if target > 10000 else target * .085; out = []
     for p in wh:
-        p.prims = [S.drop_small(q, small * .5) for q in p.prims]; n = sum(len(q.T) for q in p.prims); p.prims = [S.simplify(q, max(24, int(each * len(q.T) / n)), limit=.06, shade=.05, seam=.35) for q in p.prims if len(q.T)]; out.append(p)
-    left = target - sum(p.tris for p in out); ar = A([_area(q) ** .6 * len(q.T) ** .4 for q in rest]); g = left * ar / ar.sum(); g = np.minimum(g, [len(q.T) for q in rest]); room = left - g.sum(); g += room * (A([len(q.T) for q in rest]) > g * 1.01) * ar / max(1e-9, (ar * (A([len(q.T) for q in rest]) > g * 1.01)).sum()); out.insert(0, Part('body', (0, 0, 0), [S.simplify(q, max(12, int(t)), limit=.12, shade=.05, seam=.3 if target < 10000 else .6) for q, t in zip(rest, g)]))
-    if target > 10000:
-        pass
+        p.prims = [S.drop_small(q, small * .5) for q in p.prims]; n = sum(len(q.T) for q in p.prims); p.prims = [S.simplify(q, max(24, int(each * len(q.T) / n)), limit=.06, shade=.05, seam=.35, loose=last) for q in p.prims if len(q.T)]; out.append(p)
+    left = target - sum(p.tris for p in out); ar = A([_area(q) ** .6 * len(q.T) ** .4 for q in rest]); g = left * ar / ar.sum(); g = np.minimum(g, [len(q.T) for q in rest]); room = left - g.sum(); g += room * (A([len(q.T) for q in rest]) > g * 1.01) * ar / max(1e-9, (ar * (A([len(q.T) for q in rest]) > g * 1.01)).sum()); out.insert(0, Part('body', (0, 0, 0), [S.simplify(q, max(12, int(t)), limit=.12, shade=.05, seam=.3 if last else .6, loose=last) for q, t in zip(rest, g)]))
     return out
 def _area(q): a, b, c = (q.P[q.T[:, i]] for i in range(3)); return .5 * np.linalg.norm(np.cross(b - a, c - a), axis=1).sum()
 
@@ -142,7 +141,8 @@ def one_car(name):
     t = time.time(); f = os.path.join(VEH, name); car = G.read(f + '.glb'); before = car.tris(); src = source_row(name); rows = []; car = split(car); lighten(car, HERO.get(name, LIMIT)); print(f'  {name}: {before:,} -> {car.tris():,} tris, {time.time() - t:.0f}s', flush=True)
     full = os.path.exists(f + '.glb'); dirt(car, name); print(f'  dirt painted, {time.time() - t:.0f}s', flush=True)
     G.write(f + '_lite.glb', car.parts.values(), car, car.empties); keep = {k: v for k, v in src.items() if k not in ('name', 'file', 'tris', 'build', 'notes', 'nodes', 'mb')}; info = dict(keep, dirt=f'vehicles/{name}_dirt.png', build=f'tools/blender.sh assets-src/vehicles/lods.py {name}'); rows.append(dict(info, name=name + '_lite', file=f'vehicles/{name}_lite.glb', tris=int(car.tris()), nodes=sorted(car.parts), notes='The car of the game. Leave out `interior` and `engine` beyond 40 m.')); dark = {'pane_dark': dict(color=(.012, .015, .016), rough=.07)}
-    for i, (n, small, px) in enumerate(FAR): parts = far(car, n, small, px); G.write(f'{f}_far{i + 1}.glb', parts, car, mats=dark, shrink=px); rows.append(dict(info, name=f'{name}_far{i + 1}', file=f'vehicles/{name}_far{i + 1}.glb', tris=int(sum(p.tris for p in parts)), nodes=[p.name for p in parts], notes=f'Level {i + 1} for the distance.')); print(f'  far{i + 1}: {sum(p.tris for p in parts):,}, {time.time() - t:.0f}s', flush=True)
+    near = car
+    for i, (n, small, px) in enumerate(FAR): parts = far(near, n, small, i == 0); near = car.sub(parts); G.write(f'{f}_far{i + 1}.glb', parts, car, mats=dark, shrink=px); rows.append(dict(info, name=f'{name}_far{i + 1}', file=f'vehicles/{name}_far{i + 1}.glb', tris=int(sum(p.tris for p in parts)), nodes=[p.name for p in parts], notes=f'Level {i + 1} for the distance.')); print(f'  far{i + 1}: {sum(p.tris for p in parts):,}, {time.time() - t:.0f}s', flush=True)
     D.catalog(rows, 'catalog_lods.json')
 if __name__ == '__main__':
     for n in (cars() if sys.argv[1] == 'all' else sys.argv[1].split(',')):

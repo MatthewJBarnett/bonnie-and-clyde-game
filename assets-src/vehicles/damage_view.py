@@ -19,7 +19,7 @@ def patch(place=None, strength=.8, dirt=None, wear=True):
         def src(i): return MT.S(g, i.links[0].from_socket) if i.links else (tuple(i.default_value[:3]) if hasattr(i.default_value, '__len__') else i.default_value)
         c, r, k = src(bc), src(ro), src(me)
         if wear:
-            a = g.new('ShaderNodeVertexColor'); a.layer_name = 'Color'; w = g.sep(MT.S(g, a.outputs[0]))[0]; n = g.noise(95, 6); f = g.noise(420, 3); e = (w * 1.25 - n * .55 - f * .28 - .16).ss(0, .10) if m.name.startswith('paint') else (w * 1.0 - n * .55 - .25).ss(0, .12)
+            a = g.new('ShaderNodeVertexColor'); a.layer_name = 'Color'; w = 1 - MT.S(g, a.outputs[1]); n = g.noise(95, 6); f = g.noise(420, 3); e = (w * 1.25 - n * .55 - f * .28 - .16).ss(0, .10) if m.name.startswith('paint') else (w * 1.0 - n * .55 - .25).ss(0, .12)
             pr = (w * 1.25 - n * .55 - f * .28 - .06).ss(0, .06); c = g.mix(pr, c, (.10, .055, .04)) if m.name.startswith('paint') else c; c = g.mix(e, c, g.mix(f, (.40, .385, .36), (.24, .20, .17))); r = g.mixf(e, r, .42); k = g.mixf(e, k, .9)
         if dirt and place is not None and not m.name.startswith('cabin'):
             col = {'red_mud': ((.235, .072, .030), (.33, .125, .062)), 'white_dust': ((.47, .43, .35), (.60, .56, .47)), 'bayou_mud': ((.040, .034, .024), (.115, .098, .070)), 'winter_dirt': ((.115, .11, .102), (.34, .335, .32))}[place]; i = list(PLACES).index(place)

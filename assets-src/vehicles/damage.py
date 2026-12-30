@@ -6,7 +6,7 @@ import sys, os, json, math, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
-import glbio as G, bullets as BL
+import glbio as G, bullets as BL, simplify as S
 from glbio import A, unit, Prim, Part
 ROOT, VEH, TMP = BL.ROOT, BL.OUT, BL.TMP; ss = BL.ss
 X, Y, Z = np.eye(3)
@@ -28,7 +28,7 @@ def dent(p, c, r, push, seed=1, fold=.35):
     b = bell(p, c, r); f = folds(p, float(np.min(r)) * .55, seed); return A(push) * (np.minimum(b * 1.35, 1) * (1 + fold * f[:, 0]))[:, None] + f * (np.linalg.norm(push) * .16 * np.sqrt(b))[:, None]
 
 def bend(part, field, name, fine=.014, scuff=None, glass=True, pivot=None):
-    """Moves the points of a part by `field` (points -> way), splits triangles where it folds, turns normals along, and marks creases in the vertex colour (red: torn paint)."""
+    """Moves the points of a part by `field` (points -> way), splits triangles where it folds, turns normals along, and marks creases in the vertex colour (alpha below 1: torn paint; red, green and blue stay 1 because glTF multiplies the colour with them)."""
     out = Part(name, part.at if pivot is None else pivot, [], None)
     for q in part.prims:
         clear = q.mat.startswith(('glass', 'light', 'plate'))
@@ -37,7 +37,10 @@ def bend(part, field, name, fine=.014, scuff=None, glass=True, pivot=None):
         h = .003; D = field(q.P); E = [(field(q.P + h * e) - field(q.P - h * e)) / (2 * h) for e in (X, Y, Z)]; J = np.stack(E, 2) + np.eye(3); det = np.linalg.det(J); ok = np.abs(det) > .02; N = q.N.copy(); N[ok] = unit(np.einsum('nji,nj->ni', np.linalg.inv(J[ok]), q.N[ok]) * np.sign(det[ok])[:, None])
         k = fine * .75; lap = np.linalg.norm(sum(field(q.P + k * e) + field(q.P - k * e) for e in (X, Y, Z)) - 6 * D, axis=1); w = ss(lap, .0022, .0085) * .85
         if scuff is not None: w = np.maximum(w, scuff(q.P))
-        P = q.P + D; out.prims.append(Prim(q.mat, P, N, q.U, q.T, q.V, np.stack([w, 0 * w, 0 * w, 0 * w + 1], 1)))
+        P = q.P + D; out.prims.append(Prim(q.mat, P, N, q.U, q.T, q.V, np.stack([0 * w + 1, 0 * w + 1, 0 * w + 1, 1 - w], 1)))
+    for i, q in enumerate(out.prims): # points only where the folds need them
+        n = len(part.prims[i].T) if glass else 0
+        if n and len(q.T) > max(2500, n * 1.35): out.prims[i] = S.simplify(q, int(max(2500, n * 1.35)), limit=.004, shade=.08)
     return out
 def clip(q, val):
     """Keeps the side of a prim where val > 0 and cuts triangles exactly along the line."""
@@ -228,7 +231,7 @@ def wheel(p):
         if near and rng.random() < .8: b = clip(b, Ri * rng.uniform(.62, .85) - r); r = np.hypot(b.P[:, 1] - c[1], b.P[:, 2] - c[2]); k = np.maximum(r / Ri - .3, 0) ** 2; b.P = b.P + np.outer(k, A([rng.uniform(-.25, .25), rng.uniform(-.3, .3), rng.uniform(-.2, .2)]))
         ps.append(b)
     out.append(Part(p.name + '_d2', c, join(core + bad.prims + wheel_.prims + ps))); return out
-def _c(q): q = q.copy(); q.C = np.tile([0., 0, 0, 1], (len(q.P), 1)); return q
+def _c(q): q = q.copy(); q.C = np.ones((len(q.P), 4)); return q
 
 # ================================================================ body
 def body(car):
@@ -419,7 +422,7 @@ def state_glb(name, state):
     if st.get('body', 0) in (0,) or True:
         for p in L:
             for q in p.prims:
-                if q.C is None and not q.mat.startswith(('bullet', 'decal', 'glass')): q.C = np.tile([0., 0, 0, 1], (len(q.P), 1))
+                if q.C is None and not q.mat.startswith(('bullet', 'decal', 'glass')): q.C = np.ones((len(q.P), 4))
     o = os.path.join(TMP, f'state_{name}_{state}.glb')
     def carry(m): return m
     allm = dict(BL.mats(), decal_boil=dict(bc=os.path.join(TMP, 'T_boil_BC.png'), rough=.88, alpha='MASK')); G.write(o, L, car, mats=allm); return o, ex

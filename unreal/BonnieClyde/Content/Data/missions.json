@@ -1,5 +1,1581 @@
 [
  {
+  "id": "bk_grapevine",
+  "title": "Lunch",
+  "kind": "side",
+  "theme": "bank",
+  "giver": {
+   "name": "Knuckles Doyle",
+   "preset": "gangster",
+   "location": "dallas_boxing",
+   "resident": "knuckles_doyle"
+  },
+  "requires": {
+   "missions": [],
+   "flags": {},
+   "heatMax": 1,
+   "afterDay": 122
+  },
+  "date": "July 1932",
+  "blurb": "Grapevine has a bank that opens two hours a week. It has one guard, one clerk, one old safe and one road out. On Mondays the money comes to work in a lunch pail.",
+  "setup": {
+   "hour": 8.5,
+   "weather": "clear",
+   "weapons": {
+    "revolver": 24
+   }
+  },
+  "stages": [
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "knuckles",
+      "You two ever do a bank? I mean on purpose."
+     ],
+     [
+      "clyde",
+      "Filling stations. A grocery."
+     ],
+     [
+      "knuckles",
+      "Then start small. Home Bank of Grapevine. It's a branch. It's a branch of a branch. Ten to twelve on a Monday, and the rest of the week it's a room with a door on it."
+     ],
+     [
+      "bonnie",
+      "Who minds it?"
+     ],
+     [
+      "knuckles",
+      "Clerk by the name of Frye. Been stuck up four times and says \"excuse me\" to the guns. One guard, sits down for a living. Safe's older than the town."
+     ],
+     [
+      "clyde",
+      "So what's wrong with it?"
+     ],
+     [
+      "knuckles",
+      "One road. In on it, out on it. Everybody who ever hit that bank did the bank fine."
+     ],
+     [
+      "knuckles",
+      "Look it over first. Ten percent for the tip, and you never met me."
+     ]
+    ],
+    "with": "knuckles",
+    "objective": "Hear about the bank from Knuckles Doyle",
+    "spawn": [
+     {
+      "key": "knuckles",
+      "type": "ped",
+      "preset": "gangster",
+      "at": {
+       "x": -212,
+       "z": 761,
+       "indoor": true
+      },
+      "behavior": "idle",
+      "name": "Knuckles Doyle",
+      "resident": "knuckles_doyle",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -760,
+     "z": 65,
+     "snap": "road"
+    },
+    "objective": "Drive to Grapevine and stop short of the bank",
+    "radius": 14,
+    "inVehicle": true,
+    "checkpoint": true,
+    "music": "town",
+    "spawn": [
+     {
+      "key": "frye",
+      "type": "ped",
+      "preset": "banker",
+      "at": {
+       "x": -715,
+       "z": 40,
+       "indoor": true
+      },
+      "behavior": "work",
+      "name": "Leland Frye",
+      "resident": "leland_frye",
+      "essential": true
+     },
+     {
+      "key": "askew",
+      "type": "ped",
+      "preset": "guard",
+      "at": {
+       "x": -718,
+       "z": 44,
+       "indoor": true
+      },
+      "behavior": "sit",
+      "name": "Dewey Askew",
+      "faction": "guard",
+      "weapon": "shotgun",
+      "essential": true
+     },
+     {
+      "key": "abner",
+      "type": "ped",
+      "preset": "man_town",
+      "at": {
+       "x": -661,
+       "z": 44
+      },
+      "behavior": "idle",
+      "name": "Abner Hobbs",
+      "resident": "abner_hobbs",
+      "essential": true
+     },
+     {
+      "key": "loomis",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": -714,
+       "z": 44,
+       "indoor": true
+      },
+      "behavior": "idle",
+      "name": "Mrs. Loomis",
+      "faction": "civilian",
+      "essential": true
+     },
+     {
+      "key": "broom_car",
+      "type": "vehicle",
+      "model": "chevrolet_confederate",
+      "at": {
+       "x": -646,
+       "z": 52.6,
+       "snap": "road"
+      },
+      "heading": 1.571,
+      "color": "#5a2a22"
+     },
+     {
+      "key": "hay_wagon",
+      "type": "vehicle",
+      "model": "wagon",
+      "at": {
+       "x": -690,
+       "z": 55,
+       "snap": "road"
+      },
+      "heading": 1.571
+     }
+    ],
+    "say": [
+     [
+      "bonnie",
+      "That's the bank? I've had bigger closets."
+     ],
+     [
+      "clyde",
+      "Leave your gun under the seat. We're only looking."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "key": "frye",
+    "prompt": "Open an account with one dollar",
+    "objective": "Go in as a customer and open an account",
+    "hold": 2,
+    "onFoot": true,
+    "failIf": [
+     {
+      "kills": 1
+     }
+    ],
+    "say": [
+     [
+      "frye",
+      "Good morning, is it a deposit? It is? (It's a deposit.) Oh, this is very nice."
+     ],
+     [
+      "frye",
+      "Name, address, occupation. You may leave occupation. People do."
+     ],
+     [
+      "bonnie",
+      "Is it safe here, Mr. Frye? My dollar and I have been through a lot."
+     ],
+     [
+      "frye",
+      "Perfectly. I bring the week's money over from Kilgore myself. No one ever suspects the, um. The arrangement."
+     ],
+     [
+      "clyde",
+      "That your lunch?"
+     ],
+     [
+      "frye",
+      "Yes. It says so."
+     ]
+    ]
+   },
+   {
+    "type": "photograph",
+    "at": {
+     "x": -715,
+     "z": 38,
+     "indoor": true
+    },
+    "objective": "Get a good look at the safe behind the counter",
+    "say": [
+     [
+      "bonnie",
+      "Handle's worn on one side. Low down. Like something's been kicking it."
+     ],
+     [
+      "loomis",
+      "He does kick it. Third one from the bottom, and he begs its pardon."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "key": "askew",
+    "prompt": "Pass the time of day",
+    "objective": "Find out about the guard",
+    "hold": 1.5,
+    "say": [
+     [
+      "askew",
+      "I'm not asleep."
+     ],
+     [
+      "clyde",
+      "Never said you were."
+     ],
+     [
+      "askew",
+      "I sleep between one and two. It's in my terms. Nights I walk round it with a lantern, and that's worse, because then it's just me and the building."
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -717,
+     "z": 31
+    },
+    "objective": "Go round the back and see what is there",
+    "radius": 5,
+    "onFoot": true,
+    "checkpoint": true,
+    "spawn": [
+     {
+      "key": "wire_pole",
+      "type": "prop",
+      "prop": "telephone_pole",
+      "at": {
+       "x": -719,
+       "z": 26
+      }
+     }
+    ],
+    "say": [
+     [
+      "clyde",
+      "Back door. Two-dollar lock."
+     ],
+     [
+      "bonnie",
+      "And one telephone wire, all by itself, going over to the store and off to Dallas. Looks lonesome."
+     ],
+     [
+      "clyde",
+      "That wire's how come nobody gets past Dove Road."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Frye goes home at noon and takes the pail with him. There is time to do one thing first.",
+    "options": [
+     {
+      "id": "wire",
+      "text": "Cut the telephone wire. Nobody calls ahead of us",
+      "goto": "p_wire",
+      "effects": {
+       "flags": {
+        "gv_wire": true
+       }
+      }
+     },
+     {
+      "id": "car",
+      "text": "Leave a second car at Dove Road. They will be looking for ours",
+      "goto": "p_car",
+      "effects": {
+       "flags": {
+        "gv_car": true
+       }
+      }
+     },
+     {
+      "id": "hay",
+      "text": "Move that hay wagon to where the road is narrow",
+      "goto": "p_hay",
+      "effects": {
+       "flags": {
+        "gv_hay": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "p_wire"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": -719,
+     "z": 26
+    },
+    "prompt": "Cut the wire",
+    "objective": "Cut the telephone wire behind the bank",
+    "hold": 4,
+    "say": [
+     [
+      "bonnie",
+      "What if somebody needs a doctor?"
+     ],
+     [
+      "clyde",
+      "Then we'll be quick."
+     ],
+     [
+      "abner",
+      "(from across the road) Hello? Hello, Cora? ...Well, she's hung up on me. She's never hung up on me."
+     ]
+    ],
+    "onDone": {
+     "opinions": {
+      "abner_hobbs": -4
+     }
+    }
+   },
+   {
+    "type": "jump",
+    "to": "plan"
+   },
+   {
+    "type": "label",
+    "name": "p_car"
+   },
+   {
+    "type": "steal",
+    "vehicle": "broom_car",
+    "deliver": "grapevine_road",
+    "objective": "Take the broom salesman's Chevrolet and leave it at Dove Road",
+    "say": [
+     [
+      "clyde",
+      "Follow me in ours."
+     ],
+     [
+      "bonnie",
+      "There's four dozen brooms in the back of that."
+     ],
+     [
+      "clyde",
+      "Then nobody'll wonder why it's sitting there. Who'd steal it?"
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -760,
+     "z": 65,
+     "snap": "road"
+    },
+    "objective": "Ride back to the bank",
+    "radius": 14,
+    "inVehicle": true
+   },
+   {
+    "type": "jump",
+    "to": "plan"
+   },
+   {
+    "type": "label",
+    "name": "p_hay"
+   },
+   {
+    "type": "steal",
+    "vehicle": "hay_wagon",
+    "deliver": {
+     "x": -709.5,
+     "z": 217.6,
+     "snap": "road"
+    },
+    "objective": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
+    "say": [
+     [
+      "bonnie",
+      "You ever driven a mule?"
+     ],
+     [
+      "clyde",
+      "I've been driven by one."
+     ],
+     [
+      "bonnie",
+      "Leave room for us. Then we pull it across behind."
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -760,
+     "z": 65,
+     "snap": "road"
+    },
+    "objective": "Go back to the bank",
+    "radius": 5
+   },
+   {
+    "type": "label",
+    "name": "plan"
+   },
+   {
+    "type": "choice",
+    "prompt": "Ten minutes to twelve.",
+    "options": [
+     {
+      "id": "door",
+      "text": "Go in the front with guns. Quick, loud, and the guard is awake",
+      "goto": "door",
+      "effects": {
+       "flags": {
+        "bk_grapevine_door": true
+       }
+      }
+     },
+     {
+      "id": "con",
+      "text": "Go in as the state bank examiner. Slow, polite, and he will show us everything",
+      "goto": "con",
+      "effects": {
+       "flags": {
+        "bk_grapevine_con": true
+       }
+      }
+     },
+     {
+      "id": "dark",
+      "text": "Come back tonight. Nobody to scare, but the pail will be gone",
+      "goto": "dark",
+      "effects": {
+       "flags": {
+        "bk_grapevine_dark": true
+       }
+      }
+     }
+    ],
+    "checkpoint": true,
+    "hour": 11.8
+   },
+   {
+    "type": "label",
+    "name": "door"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -715,
+     "z": 58
+    },
+    "objective": "Walk up to the front door",
+    "radius": 5,
+    "onFoot": true,
+    "music": "tension",
+    "say": [
+     [
+      "clyde",
+      "Two minutes. You watch the lady and the street."
+     ],
+     [
+      "bonnie",
+      "And you watch your manners."
+     ]
+    ]
+   },
+   {
+    "type": "hold_up",
+    "key": "askew",
+    "objective": "Get the drop on the guard before he stands up",
+    "failIf": [
+     {
+      "dead": "askew"
+     },
+     {
+      "dead": "loomis"
+     }
+    ],
+    "music": "shootout",
+    "say": [
+     [
+      "clyde",
+      "Morning. Leave it on the floor."
+     ],
+     [
+      "askew",
+      "It is on the floor. I can't reach it from here. That's what I told them when they bought the chair."
+     ],
+     [
+      "loomis",
+      "Is this a robbery? Leland, is this one?"
+     ],
+     [
+      "frye",
+      "Yes, Mrs. Loomis. (It's all right. I know this part.)"
+     ]
+    ]
+   },
+   {
+    "type": "rob",
+    "at": "grapevine_bank",
+    "min": 340,
+    "objective": "Take the money out of the lunch pail",
+    "failIf": [
+     {
+      "dead": "frye"
+     },
+     {
+      "dead": "askew"
+     },
+     {
+      "dead": "loomis"
+     }
+    ],
+    "say": [
+     [
+      "clyde",
+      "Mr. Frye. I'd like your lunch."
+     ],
+     [
+      "frye",
+      "How did you... (Everyone always knows. I can't understand it.)"
+     ],
+     [
+      "bonnie",
+      "Clyde, there's a sandwich."
+     ],
+     [
+      "frye",
+      "Egg."
+     ]
+    ],
+    "onDone": {
+     "heat": 1.5
+    }
+   },
+   {
+    "type": "choice",
+    "prompt": "The drawer and the pail are empty. The old safe is still shut, and a bell has started ringing across the road.",
+    "options": [
+     {
+      "id": "safe",
+      "text": "Stay for the safe",
+      "goto": "door_safe",
+      "effects": {}
+     },
+     {
+      "id": "leave",
+      "text": "Leave it. We have what we came for",
+      "goto": "box",
+      "effects": {}
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "door_safe"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": -715,
+     "z": 38,
+     "indoor": true
+    },
+    "prompt": "Kick the safe where he shows you",
+    "objective": "Open the safe. It sticks",
+    "hold": 7,
+    "failIf": [
+     {
+      "dead": "frye"
+     },
+     {
+      "dead": "loomis"
+     }
+    ],
+    "say": [
+     [
+      "frye",
+      "Third rivet from the bottom. Not so hard. No, harder than that."
+     ],
+     [
+      "loomis",
+      "Say you're sorry to it."
+     ],
+     [
+      "clyde",
+      "I'm not saying sorry to a safe."
+     ],
+     [
+      "frye",
+      "It does help."
+     ]
+    ],
+    "onDone": {
+     "money": 180,
+     "heat": 1
+    }
+   },
+   {
+    "type": "jump",
+    "to": "box"
+   },
+   {
+    "type": "label",
+    "name": "con"
+   },
+   {
+    "type": "interact",
+    "key": "frye",
+    "prompt": "Introduce yourselves",
+    "objective": "Tell Mr. Frye the examiners are here",
+    "hold": 2,
+    "onFoot": true,
+    "music": "tension",
+    "say": [
+     [
+      "bonnie",
+      "Mr. Leland Frye? This is Mr. Penhallow, of the State Banking Department. I am his secretary. He does not shake hands."
+     ],
+     [
+      "frye",
+      "Oh, good heavens. On a Monday?"
+     ],
+     [
+      "clyde",
+      "Hm."
+     ],
+     [
+      "frye",
+      "You were in this morning. You opened an account. (You were testing me. That is so thorough.)"
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "He has a pencil ready. \"Will you want it by the short form, Mr. Penhallow, or the long?\"",
+    "options": [
+     {
+      "id": "quiet",
+      "text": "Say nothing. Look at him, and write something down",
+      "goto": "con_ok",
+      "effects": {}
+     },
+     {
+      "id": "long",
+      "text": "\"The long form, Mr. Frye. I have all day.\"",
+      "goto": "con_ok",
+      "effects": {}
+     },
+     {
+      "id": "smart",
+      "text": "\"The new form. From Austin.\"",
+      "goto": "con_doubt",
+      "effects": {
+       "flags": {
+        "gv_doubt": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "con_doubt"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "frye",
+      "There is a new form?"
+     ],
+     [
+      "bonnie",
+      "Since Thursday."
+     ],
+     [
+      "frye",
+      "Prudence would have written. She writes to me about forms. (We're quite open with each other about forms.)"
+     ],
+     [
+      "clyde",
+      "Hm."
+     ],
+     [
+      "frye",
+      "No. No, of course. I'll just look into it afterwards."
+     ]
+    ],
+    "with": "frye",
+    "objective": "Do not let him think about it"
+   },
+   {
+    "type": "label",
+    "name": "con_ok"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": -715,
+     "z": 38,
+     "indoor": true
+    },
+    "prompt": "Stand and watch him open it",
+    "objective": "Let Mr. Frye show you the safe",
+    "hold": 4,
+    "failIf": [
+     {
+      "kills": 1
+     },
+     {
+      "heatAbove": 2
+     }
+    ],
+    "say": [
+     [
+      "frye",
+      "It sticks. One has to... would you turn round, please? I beg its pardon, and I would rather not be watched."
+     ],
+     [
+      "frye",
+      "There. That is the float, that is the drawer, that is the pail, and that is everything. Six hundred and ten dollars. And a sandwich."
+     ],
+     [
+      "bonnie",
+      "Mr. Penhallow will take it to Dallas to be counted."
+     ],
+     [
+      "frye",
+      "All of it? They usually leave me the pennies."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "key": "frye",
+    "prompt": "Sign for it",
+    "objective": "Sign Mr. Frye's receipt",
+    "hold": 1.5,
+    "say": [
+     [
+      "frye",
+      "Would you mind signing for it? (I always ask. Nobody ever has.)"
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "He turns the book round and holds out the pen with both hands.",
+    "options": [
+     {
+      "id": "name",
+      "text": "Sign it \"H. Penhallow, Examiner\"",
+      "goto": "con_out",
+      "effects": {}
+     },
+     {
+      "id": "true",
+      "text": "Sign it \"Clyde Barrow\"",
+      "goto": "con_true",
+      "effects": {
+       "flags": {
+        "gv_signed": true
+       },
+       "fame": 3,
+       "heat": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "con_true"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "frye",
+      "Thank you. That's a very clear hand. \"Clyde Barr...\""
+     ],
+     [
+      "frye",
+      "Oh."
+     ],
+     [
+      "frye",
+      "You signed. You actually signed for it. Do you know how much easier this makes my Tuesday?"
+     ],
+     [
+      "bonnie",
+      "Have a good afternoon, Mr. Frye."
+     ]
+    ],
+    "with": "frye",
+    "objective": "Let him read it"
+   },
+   {
+    "type": "label",
+    "name": "con_out"
+   },
+   {
+    "type": "wait",
+    "seconds": 2,
+    "onDone": {
+     "money": 610,
+     "heat": 1
+    }
+   },
+   {
+    "type": "jump",
+    "to": "box"
+   },
+   {
+    "type": "label",
+    "name": "dark"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -775,
+     "z": 65,
+     "snap": "road"
+    },
+    "objective": "Wait for night, down the road with the lamps off",
+    "radius": 14,
+    "inVehicle": true,
+    "hour": 23,
+    "music": "tension",
+    "checkpoint": true,
+    "spawn": [
+     {
+      "key": "askew",
+      "type": "ped",
+      "preset": "guard",
+      "at": {
+       "x": -717,
+       "z": 59
+      },
+      "behavior": "wander",
+      "name": "Dewey Askew",
+      "faction": "guard",
+      "weapon": "shotgun",
+      "essential": true
+     }
+    ],
+    "remove": [
+     "loomis",
+     "frye"
+    ],
+    "say": [
+     [
+      "bonnie",
+      "There goes his lantern. Round the side. Now he's stopped."
+     ],
+     [
+      "clyde",
+      "What's he doing?"
+     ],
+     [
+      "bonnie",
+      "Talking to the building."
+     ]
+    ]
+   },
+   {
+    "type": "sneak",
+    "at": {
+     "x": -715,
+     "z": 33
+    },
+    "detectors": [
+     "askew"
+    ],
+    "objective": "Reach the back door while the guard walks round the front",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "Askew raised the lantern, and then the street",
+    "say": [
+     [
+      "askew",
+      "(to the wall) It's nothing to do with you. You're a good bank. It's them."
+     ]
+    ]
+   },
+   {
+    "type": "minigame",
+    "game": "lockpick",
+    "opts": {
+     "difficulty": 1,
+     "label": "Back door"
+    },
+    "objective": "Open the back door"
+   },
+   {
+    "type": "minigame",
+    "game": "safecrack",
+    "opts": {
+     "difficulty": 2,
+     "label": "The old safe"
+    },
+    "objective": "Open the safe quietly",
+    "checkpoint": true,
+    "say": [
+     [
+      "clyde",
+      "Don't kick it. He'll hear."
+     ],
+     [
+      "bonnie",
+      "What does it want, then?"
+     ],
+     [
+      "clyde",
+      "Same as anybody. Patience."
+     ]
+    ]
+   },
+   {
+    "type": "wait",
+    "seconds": 2,
+    "objective": "Empty the safe",
+    "say": [
+     [
+      "bonnie",
+      "A hundred and twelve dollars. And a page of footprints, numbered."
+     ],
+     [
+      "clyde",
+      "Footprints?"
+     ],
+     [
+      "bonnie",
+      "It's a waltz. Put that back."
+     ]
+    ],
+    "onDone": {
+     "money": 112
+    }
+   },
+   {
+    "type": "label",
+    "name": "box"
+   },
+   {
+    "type": "choice",
+    "prompt": "At the back there is a cigar box tied with ribbon. The lid says METHODIST ROOF, $61.40, PLEASE.",
+    "options": [
+     {
+      "id": "leave",
+      "text": "Leave it where it is",
+      "effects": {
+       "flags": {
+        "gv_roof_left": true
+       },
+       "sympathy": 3,
+       "opinions": {
+        "leland_frye": 5,
+        "abner_hobbs": 5
+       }
+      }
+     },
+     {
+      "id": "take",
+      "text": "Take it. It is money",
+      "goto": "roof_taken",
+      "effects": {
+       "flags": {
+        "gv_roof_taken": true
+       },
+       "money": 61.4,
+       "sympathy": -5,
+       "opinions": {
+        "leland_frye": -8,
+        "abner_hobbs": -12
+       }
+      }
+     },
+     {
+      "id": "add",
+      "text": "Leave it, and put five dollars in",
+      "effects": {
+       "flags": {
+        "gv_roof_left": true
+       },
+       "money": -5,
+       "sympathy": 6,
+       "opinions": {
+        "leland_frye": 8,
+        "abner_hobbs": 9
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "Whoever tied that ribbon did it more than once."
+     ],
+     [
+      "clyde",
+      "Come on. It's a roof. They can pray under it."
+     ]
+    ],
+    "objective": "Close the lid"
+   },
+   {
+    "type": "jump",
+    "to": "part"
+   },
+   {
+    "type": "label",
+    "name": "roof_taken"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "That's the church's."
+     ],
+     [
+      "clyde",
+      "It's a cigar box."
+     ],
+     [
+      "bonnie",
+      "It says please, Clyde."
+     ]
+    ],
+    "objective": "Pick up the box"
+   },
+   {
+    "type": "label",
+    "name": "part"
+   },
+   {
+    "type": "jump",
+    "to": "out",
+    "if": {
+     "flag": "bk_grapevine_dark"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "out",
+    "if": {
+     "flag": "bk_grapevine_con"
+    }
+   },
+   {
+    "type": "choice",
+    "prompt": "Mr. Frye is standing very straight behind the counter, waiting for you to go.",
+    "options": [
+     {
+      "id": "bye",
+      "text": "Say goodbye",
+      "goto": "said",
+      "effects": {
+       "flags": {
+        "gv_goodbye": true
+       },
+       "sympathy": 2,
+       "opinions": {
+        "leland_frye": 12
+       }
+      }
+     },
+     {
+      "id": "go",
+      "text": "Just go",
+      "goto": "out",
+      "effects": {}
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "said"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "Goodbye, Mr. Frye. Thank you for your trouble."
+     ],
+     [
+      "frye",
+      "Goodbye! (That's two. That's two out of five.)"
+     ]
+    ],
+    "with": "frye",
+    "objective": "Say goodbye"
+   },
+   {
+    "type": "label",
+    "name": "out"
+   },
+   {
+    "type": "enter",
+    "vehicle": "any",
+    "objective": "Get to a car",
+    "checkpoint": true,
+    "music": "chase"
+   },
+   {
+    "type": "jump",
+    "to": "_b1_0",
+    "if": {
+     "flag": "gv_wire"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b1_1",
+    "if": {
+     "flag": "gv_car"
+    }
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -709.5,
+     "z": 217.6,
+     "snap": "road"
+    },
+    "objective": "Get past the hay wagon",
+    "radius": 14,
+    "inVehicle": true,
+    "say": [
+     [
+      "clyde",
+      "Through the gap. Mind the paint."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": -709.5,
+     "z": 217.6,
+     "snap": "road"
+    },
+    "prompt": "Pull the wagon across",
+    "objective": "Close the road behind you",
+    "hold": 4,
+    "onFoot": true,
+    "say": [
+     [
+      "bonnie",
+      "Pull, you ugly thing. Not you, honey."
+     ],
+     [
+      "clyde",
+      "That'll hold them till somebody finds the man who owns the mule."
+     ]
+    ],
+    "onDone": {
+     "heat": -1.5
+    }
+   },
+   {
+    "type": "enter",
+    "vehicle": "any",
+    "objective": "Back in the car"
+   },
+   {
+    "type": "jump",
+    "to": "_b1_end"
+   },
+   {
+    "type": "label",
+    "name": "_b1_0"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -709.5,
+     "z": 217.6,
+     "snap": "road"
+    },
+    "objective": "Take the road out of Grapevine. It is the only one",
+    "radius": 14,
+    "inVehicle": true,
+    "say": [
+     [
+      "clyde",
+      "Dove Road's coming up. This is where they stand."
+     ],
+     [
+      "bonnie",
+      "Nobody's standing."
+     ],
+     [
+      "clyde",
+      "Nobody told them."
+     ]
+    ],
+    "onDone": {
+     "heat": -1
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b1_end"
+   },
+   {
+    "type": "label",
+    "name": "_b1_1"
+   },
+   {
+    "type": "goto",
+    "at": "grapevine_road",
+    "objective": "Get to the car you left at Dove Road",
+    "radius": 14,
+    "inVehicle": true,
+    "say": [
+     [
+      "bonnie",
+      "They'll have our plate by now."
+     ],
+     [
+      "clyde",
+      "Good. They can keep it."
+     ]
+    ]
+   },
+   {
+    "type": "enter",
+    "vehicle": "broom_car",
+    "objective": "Change cars",
+    "say": [
+     [
+      "bonnie",
+      "Move the brooms."
+     ],
+     [
+      "clyde",
+      "There's no place to move them to."
+     ],
+     [
+      "bonnie",
+      "Then hold some."
+     ]
+    ],
+    "onDone": {
+     "heat": -1.5
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b1_end"
+   },
+   {
+    "type": "label",
+    "name": "_b1_end"
+   },
+   {
+    "type": "jump",
+    "to": "doubt_on",
+    "if": {
+     "flag": "gv_doubt"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "lose"
+   },
+   {
+    "type": "label",
+    "name": "doubt_on"
+   },
+   {
+    "type": "survive",
+    "seconds": 40,
+    "objective": "Frye has looked up the form. Hold off the first police car",
+    "spawn": [
+     {
+      "key": "law_car",
+      "type": "vehicle",
+      "model": "ford_police",
+      "at": {
+       "x": -700,
+       "z": 52.6,
+       "snap": "road"
+      },
+      "heading": 1.571,
+      "driver": "constable"
+     },
+     {
+      "key": "constable",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": -700,
+       "z": 52,
+       "snap": "road"
+      },
+      "behavior": "hostile",
+      "name": "County constable",
+      "faction": "police",
+      "weapon": "revolver"
+     }
+    ],
+    "heat": 2,
+    "say": [
+     [
+      "bonnie",
+      "He wrote to Prudence, didn't he."
+     ],
+     [
+      "clyde",
+      "He didn't have to write. Look behind you."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "lose"
+   },
+   {
+    "type": "escape",
+    "heatBelow": 1,
+    "objective": "Lose the law before you go back to Dallas",
+    "checkpoint": true
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -212,
+     "z": 780
+    },
+    "objective": "Take Knuckles Doyle his ten percent",
+    "radius": 5,
+    "music": "explore",
+    "spawn": [
+     {
+      "key": "knuckles",
+      "type": "ped",
+      "preset": "gangster",
+      "at": {
+       "x": -212,
+       "z": 761,
+       "indoor": true
+      },
+      "behavior": "idle",
+      "name": "Knuckles Doyle",
+      "resident": "knuckles_doyle",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b2_0",
+    "if": {
+     "flag": "bk_grapevine_con"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b2_1",
+    "if": {
+     "flag": "bk_grapevine_dark"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "knuckles",
+      "I heard it on the police radio. They got you down as five men with a machine gun."
+     ],
+     [
+      "bonnie",
+      "It was the two of us and a lady with a pass book."
+     ],
+     [
+      "knuckles",
+      "It'll be ten men by Friday. That's how you get a name. Enjoy it, it's the only thing you don't have to split."
+     ]
+    ],
+    "with": "knuckles",
+    "objective": "Split the money",
+    "onDone": {
+     "money": -35
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b2_end"
+   },
+   {
+    "type": "label",
+    "name": "_b2_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "knuckles",
+      "He showed you the safe. He opened it for you."
+     ],
+     [
+      "clyde",
+      "Hm."
+     ],
+     [
+      "bonnie",
+      "He's still doing it. He's been Mr. Penhallow since noon."
+     ],
+     [
+      "knuckles",
+      "Nobody fired a shot, nobody's looking for nobody. I been in this business thirty years and I never once thought of asking."
+     ]
+    ],
+    "with": "knuckles",
+    "objective": "Split the money",
+    "onDone": {
+     "money": -61
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b2_end"
+   },
+   {
+    "type": "label",
+    "name": "_b2_1"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "knuckles",
+      "A hundred and twelve dollars."
+     ],
+     [
+      "bonnie",
+      "And nobody woke up."
+     ],
+     [
+      "knuckles",
+      "The money goes home at noon, sweetheart. I told you it was a lunch pail. You went for supper."
+     ],
+     [
+      "clyde",
+      "Nobody got scared, neither."
+     ],
+     [
+      "knuckles",
+      "Sure. Eleven bucks. I'll buy a hat."
+     ]
+    ],
+    "with": "knuckles",
+    "objective": "Split the money",
+    "onDone": {
+     "money": -11
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b2_end"
+   },
+   {
+    "type": "label",
+    "name": "_b2_end"
+   }
+  ],
+  "rewards": {
+   "money": 0,
+   "sympathy": 0,
+   "fame": 4,
+   "items": {},
+   "unlock": {
+    "flags": {
+     "bk_grapevine_done": true
+    }
+   },
+   "opinions": {
+    "knuckles_doyle": 6
+   },
+   "places": {
+    "grapevine_bank": {
+     "guarded": true
+    }
+   }
+  },
+  "medals": [
+   {
+    "id": "gv_quiet",
+    "text": "Nobody sees a thing",
+    "test": "stealth"
+   },
+   {
+    "id": "gv_gentle",
+    "text": "Nobody is hurt",
+    "test": "noKills"
+   },
+   {
+    "id": "gv_clean",
+    "text": "Not a scratch on you",
+    "test": "noDamage"
+   },
+   {
+    "id": "gv_quick",
+    "text": "Done inside fifteen minutes",
+    "test": "time<900"
+   }
+  ],
+  "news": {
+   "headline": "GRAPEVINE BANK LOSES ITS LUNCH",
+   "body": "The Home Bank of Grapevine reported a loss on Monday. Mr. L. Frye, clerk, was unhurt. He has asked whether anybody signed for it. The Methodist ladies state that their roof fund is being counted."
+  },
+  "epilogue": "The next Monday Mr. Frye carried the money to Grapevine in a hat box. On the lid he had painted HAT."
+ },
+ {
   "id": "sm_bounty_dead_only",
   "title": "Five Thousand Dead",
   "kind": "side",
@@ -71935,14 +73511,14 @@
    },
    {
     "type": "jump",
-    "to": "_b1_0",
+    "to": "_b3_0",
     "if": {
      "flag": "st_pose_rose"
     }
    },
    {
     "type": "jump",
-    "to": "_b1_1",
+    "to": "_b3_1",
     "if": {
      "flag": "st_pose_laugh"
     }
@@ -71962,11 +73538,11 @@
    },
    {
     "type": "jump",
-    "to": "_b1_end"
+    "to": "_b3_end"
    },
    {
     "type": "label",
-    "name": "_b1_0"
+    "name": "_b3_0"
    },
    {
     "type": "dialogue",
@@ -71983,11 +73559,11 @@
    },
    {
     "type": "jump",
-    "to": "_b1_end"
+    "to": "_b3_end"
    },
    {
     "type": "label",
-    "name": "_b1_1"
+    "name": "_b3_1"
    },
    {
     "type": "dialogue",
@@ -72004,11 +73580,11 @@
    },
    {
     "type": "jump",
-    "to": "_b1_end"
+    "to": "_b3_end"
    },
    {
     "type": "label",
-    "name": "_b1_end"
+    "name": "_b3_end"
    },
    {
     "type": "choice",
@@ -74156,7 +75732,7 @@
    },
    {
     "type": "jump",
-    "to": "_b2_0",
+    "to": "_b4_0",
     "if": {
      "flag": "st_returned_rattle"
     }
@@ -74172,11 +75748,11 @@
    },
    {
     "type": "jump",
-    "to": "_b2_end"
+    "to": "_b4_end"
    },
    {
     "type": "label",
-    "name": "_b2_0"
+    "name": "_b4_0"
    },
    {
     "type": "dialogue",
@@ -74193,11 +75769,11 @@
    },
    {
     "type": "jump",
-    "to": "_b2_end"
+    "to": "_b4_end"
    },
    {
     "type": "label",
-    "name": "_b2_end"
+    "name": "_b4_end"
    },
    {
     "type": "defend",
@@ -76924,7 +78500,7 @@
    },
    {
     "type": "jump",
-    "to": "_b3_0",
+    "to": "_b5_0",
     "if": {
      "flag": "st_back_for_buck"
     }
@@ -76944,11 +78520,11 @@
    },
    {
     "type": "jump",
-    "to": "_b3_end"
+    "to": "_b5_end"
    },
    {
     "type": "label",
-    "name": "_b3_0"
+    "name": "_b5_0"
    },
    {
     "type": "dialogue",
@@ -76969,11 +78545,11 @@
    },
    {
     "type": "jump",
-    "to": "_b3_end"
+    "to": "_b5_end"
    },
    {
     "type": "label",
-    "name": "_b3_end"
+    "name": "_b5_end"
    },
    {
     "type": "choice",
@@ -78087,25 +79663,25 @@
    },
    {
     "type": "jump",
-    "to": "_b4_0",
+    "to": "_b6_0",
     "if": {
      "flag": "st_gave_water"
     }
    },
    {
     "type": "jump",
-    "to": "_b4_1",
+    "to": "_b6_1",
     "if": {
      "flag": "st_gave_cotton"
     }
    },
    {
     "type": "jump",
-    "to": "_b4_end"
+    "to": "_b6_end"
    },
    {
     "type": "label",
-    "name": "_b4_0"
+    "name": "_b6_0"
    },
    {
     "type": "dialogue",
@@ -78118,11 +79694,11 @@
    },
    {
     "type": "jump",
-    "to": "_b4_end"
+    "to": "_b6_end"
    },
    {
     "type": "label",
-    "name": "_b4_1"
+    "name": "_b6_1"
    },
    {
     "type": "dialogue",
@@ -78135,11 +79711,11 @@
    },
    {
     "type": "jump",
-    "to": "_b4_end"
+    "to": "_b6_end"
    },
    {
     "type": "label",
-    "name": "_b4_end"
+    "name": "_b6_end"
    },
    {
     "type": "switch",
@@ -79063,25 +80639,25 @@
    },
    {
     "type": "jump",
-    "to": "_b5_0",
+    "to": "_b7_0",
     "if": {
      "flag": "st_cory_gentle"
     }
    },
    {
     "type": "jump",
-    "to": "_b5_1",
+    "to": "_b7_1",
     "if": {
      "flag": "st_cory_wire"
     }
    },
    {
     "type": "jump",
-    "to": "_b5_end"
+    "to": "_b7_end"
    },
    {
     "type": "label",
-    "name": "_b5_0"
+    "name": "_b7_0"
    },
    {
     "type": "dialogue",
@@ -79098,11 +80674,11 @@
    },
    {
     "type": "jump",
-    "to": "_b5_end"
+    "to": "_b7_end"
    },
    {
     "type": "label",
-    "name": "_b5_1"
+    "name": "_b7_1"
    },
    {
     "type": "dialogue",
@@ -79127,11 +80703,11 @@
    },
    {
     "type": "jump",
-    "to": "_b5_end"
+    "to": "_b7_end"
    },
    {
     "type": "label",
-    "name": "_b5_end"
+    "name": "_b7_end"
    },
    {
     "type": "interact",
@@ -79779,7 +81355,7 @@
    },
    {
     "type": "jump",
-    "to": "_b6_0",
+    "to": "_b8_0",
     "if": {
      "flag": "st_went_in"
     }
@@ -79795,11 +81371,11 @@
    },
    {
     "type": "jump",
-    "to": "_b6_end"
+    "to": "_b8_end"
    },
    {
     "type": "label",
-    "name": "_b6_0"
+    "name": "_b8_0"
    },
    {
     "type": "dialogue",
@@ -79820,11 +81396,11 @@
    },
    {
     "type": "jump",
-    "to": "_b6_end"
+    "to": "_b8_end"
    },
    {
     "type": "label",
-    "name": "_b6_end"
+    "name": "_b8_end"
    },
    {
     "type": "dialogue",
@@ -81105,25 +82681,25 @@
    },
    {
     "type": "jump",
-    "to": "_b7_0",
+    "to": "_b9_0",
     "if": {
      "flag": "st_trail_west"
     }
    },
    {
     "type": "jump",
-    "to": "_b7_1",
+    "to": "_b9_1",
     "if": {
      "flag": "st_trail_north"
     }
    },
    {
     "type": "jump",
-    "to": "_b7_end"
+    "to": "_b9_end"
    },
    {
     "type": "label",
-    "name": "_b7_0"
+    "name": "_b9_0"
    },
    {
     "type": "dialogue",
@@ -81144,11 +82720,11 @@
    },
    {
     "type": "jump",
-    "to": "_b7_end"
+    "to": "_b9_end"
    },
    {
     "type": "label",
-    "name": "_b7_1"
+    "name": "_b9_1"
    },
    {
     "type": "dialogue",
@@ -81169,33 +82745,33 @@
    },
    {
     "type": "jump",
-    "to": "_b7_end"
+    "to": "_b9_end"
    },
    {
     "type": "label",
-    "name": "_b7_end"
+    "name": "_b9_end"
    },
    {
     "type": "jump",
-    "to": "_b8_0",
+    "to": "_b10_0",
     "if": {
      "flag": "st_ray_confronted"
     }
    },
    {
     "type": "jump",
-    "to": "_b8_1",
+    "to": "_b10_1",
     "if": {
      "flag": "st_ray_let_go"
     }
    },
    {
     "type": "jump",
-    "to": "_b8_end"
+    "to": "_b10_end"
    },
    {
     "type": "label",
-    "name": "_b8_0"
+    "name": "_b10_0"
    },
    {
     "type": "dialogue",
@@ -81216,11 +82792,11 @@
    },
    {
     "type": "jump",
-    "to": "_b8_end"
+    "to": "_b10_end"
    },
    {
     "type": "label",
-    "name": "_b8_1"
+    "name": "_b10_1"
    },
    {
     "type": "dialogue",
@@ -81241,11 +82817,11 @@
    },
    {
     "type": "jump",
-    "to": "_b8_end"
+    "to": "_b10_end"
    },
    {
     "type": "label",
-    "name": "_b8_end"
+    "name": "_b10_end"
    },
    {
     "type": "photograph",
@@ -81535,18 +83111,18 @@
    },
    {
     "type": "jump",
-    "to": "_b9_0",
+    "to": "_b11_0",
     "if": {
      "flag": "st_farmer_fed"
     }
    },
    {
     "type": "jump",
-    "to": "_b9_end"
+    "to": "_b11_end"
    },
    {
     "type": "label",
-    "name": "_b9_0"
+    "name": "_b11_0"
    },
    {
     "type": "dialogue",
@@ -81567,11 +83143,11 @@
    },
    {
     "type": "jump",
-    "to": "_b9_end"
+    "to": "_b11_end"
    },
    {
     "type": "label",
-    "name": "_b9_end"
+    "name": "_b11_end"
    },
    {
     "type": "photograph",
@@ -82419,7 +83995,7 @@
    },
    {
     "type": "jump",
-    "to": "_b10_0",
+    "to": "_b12_0",
     "if": {
      "flag": "st_henry_welcomed"
     }
@@ -82436,11 +84012,11 @@
    },
    {
     "type": "jump",
-    "to": "_b10_end"
+    "to": "_b12_end"
    },
    {
     "type": "label",
-    "name": "_b10_0"
+    "name": "_b12_0"
    },
    {
     "type": "dialogue",
@@ -82454,11 +84030,11 @@
    },
    {
     "type": "jump",
-    "to": "_b10_end"
+    "to": "_b12_end"
    },
    {
     "type": "label",
-    "name": "_b10_end"
+    "name": "_b12_end"
    },
    {
     "type": "escape",
@@ -82553,7 +84129,7 @@
    },
    {
     "type": "jump",
-    "to": "_b11_0",
+    "to": "_b13_0",
     "if": {
      "flag": "st_back_for_buck"
     }
@@ -82577,11 +84153,11 @@
    },
    {
     "type": "jump",
-    "to": "_b11_end"
+    "to": "_b13_end"
    },
    {
     "type": "label",
-    "name": "_b11_0"
+    "name": "_b13_0"
    },
    {
     "type": "dialogue",
@@ -82602,11 +84178,11 @@
    },
    {
     "type": "jump",
-    "to": "_b11_end"
+    "to": "_b13_end"
    },
    {
     "type": "label",
-    "name": "_b11_end"
+    "name": "_b13_end"
    },
    {
     "type": "label",
@@ -83184,25 +84760,25 @@
    },
    {
     "type": "jump",
-    "to": "_b12_0",
+    "to": "_b14_0",
     "if": {
      "flag": "st_kept_quiet"
     }
    },
    {
     "type": "jump",
-    "to": "_b12_1",
+    "to": "_b14_1",
     "if": {
      "flag": "st_warned_clyde"
     }
    },
    {
     "type": "jump",
-    "to": "_b12_end"
+    "to": "_b14_end"
    },
    {
     "type": "label",
-    "name": "_b12_0"
+    "name": "_b14_0"
    },
    {
     "type": "dialogue",
@@ -83227,11 +84803,11 @@
    },
    {
     "type": "jump",
-    "to": "_b12_end"
+    "to": "_b14_end"
    },
    {
     "type": "label",
-    "name": "_b12_1"
+    "name": "_b14_1"
    },
    {
     "type": "dialogue",
@@ -83260,11 +84836,11 @@
    },
    {
     "type": "jump",
-    "to": "_b12_end"
+    "to": "_b14_end"
    },
    {
     "type": "label",
-    "name": "_b12_end"
+    "name": "_b14_end"
    },
    {
     "type": "jump",
@@ -83721,25 +85297,25 @@
    },
    {
     "type": "jump",
-    "to": "_b13_0",
+    "to": "_b15_0",
     "if": {
      "flag": "st_wore_red"
     }
    },
    {
     "type": "jump",
-    "to": "_b13_1",
+    "to": "_b15_1",
     "if": {
      "flag": "st_wore_blue"
     }
    },
    {
     "type": "jump",
-    "to": "_b13_end"
+    "to": "_b15_end"
    },
    {
     "type": "label",
-    "name": "_b13_0"
+    "name": "_b15_0"
    },
    {
     "type": "dialogue",
@@ -83752,11 +85328,11 @@
    },
    {
     "type": "jump",
-    "to": "_b13_end"
+    "to": "_b15_end"
    },
    {
     "type": "label",
-    "name": "_b13_1"
+    "name": "_b15_1"
    },
    {
     "type": "dialogue",
@@ -83769,11 +85345,11 @@
    },
    {
     "type": "jump",
-    "to": "_b13_end"
+    "to": "_b15_end"
    },
    {
     "type": "label",
-    "name": "_b13_end"
+    "name": "_b15_end"
    },
    {
     "type": "jump",
@@ -83878,32 +85454,32 @@
    },
    {
     "type": "jump",
-    "to": "_b14_0",
+    "to": "_b16_0",
     "if": {
      "flag": "st_tell_laugh"
     }
    },
    {
     "type": "jump",
-    "to": "_b14_1",
+    "to": "_b16_1",
     "if": {
      "flag": "st_tell_mother"
     }
    },
    {
     "type": "jump",
-    "to": "_b14_2",
+    "to": "_b16_2",
     "if": {
      "flag": "st_tell_cigar"
     }
    },
    {
     "type": "jump",
-    "to": "_b14_end"
+    "to": "_b16_end"
    },
    {
     "type": "label",
-    "name": "_b14_0"
+    "name": "_b16_0"
    },
    {
     "type": "dialogue",
@@ -83916,11 +85492,11 @@
    },
    {
     "type": "jump",
-    "to": "_b14_end"
+    "to": "_b16_end"
    },
    {
     "type": "label",
-    "name": "_b14_1"
+    "name": "_b16_1"
    },
    {
     "type": "dialogue",
@@ -83933,11 +85509,11 @@
    },
    {
     "type": "jump",
-    "to": "_b14_end"
+    "to": "_b16_end"
    },
    {
     "type": "label",
-    "name": "_b14_2"
+    "name": "_b16_2"
    },
    {
     "type": "dialogue",
@@ -83950,11 +85526,11 @@
    },
    {
     "type": "jump",
-    "to": "_b14_end"
+    "to": "_b16_end"
    },
    {
     "type": "label",
-    "name": "_b14_end"
+    "name": "_b16_end"
    },
    {
     "type": "jump",

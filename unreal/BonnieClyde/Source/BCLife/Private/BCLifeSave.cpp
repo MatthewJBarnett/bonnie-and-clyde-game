@@ -162,6 +162,12 @@ FString UBCLifeSubsystem::ExportSave() const
 			Json->SetNumberField(TEXT("fate"), static_cast<int32>(Resident.Fate));
 			Json->SetNumberField(TEXT("until"), RoundShort(Resident.FateUntil));
 		}
+		if (!Resident.AwayWhy.IsNone())
+		{
+			Json->SetStringField(TEXT("away"), Resident.AwayWhy.ToString());
+			Json->SetNumberField(TEXT("awayfor"), RoundShort(Resident.AwayFor));
+			Json->SetBoolField(TEXT("awaymind"), Resident.bAwayByMind);
+		}
 		if (Resident.Generation > 0)
 		{
 			Json->SetNumberField(TEXT("gen"), Resident.Generation);
@@ -420,6 +426,9 @@ bool UBCLifeSubsystem::ImportSave(const FString& Text)
 		Resident.Stage = NAME_None;
 		Resident.Fate = EBCFate::Fine;
 		Resident.FateUntil = 0.f;
+		Resident.AwayWhy = NAME_None;
+		Resident.AwayFor = 0.f;
+		Resident.bAwayByMind = false;
 		Resident.Generation = 0;
 		Resident.StandName.Reset();
 		Resident.StandLine.Reset();
@@ -474,7 +483,10 @@ bool UBCLifeSubsystem::ImportSave(const FString& Text)
 			}
 		}
 		Resident->Stage = ReadJsonName(Json, TEXT("stage"));
-		Resident->Fate = static_cast<EBCFate>(FMath::Clamp(static_cast<int32>(ReadJsonFloat(Json, TEXT("fate"))), 0, 2));
+		Resident->Fate = static_cast<EBCFate>(FMath::Clamp(static_cast<int32>(ReadJsonFloat(Json, TEXT("fate"))), 0, 3));
+		Resident->AwayWhy = ReadJsonName(Json, TEXT("away"));
+		Resident->AwayFor = ReadJsonFloat(Json, TEXT("awayfor"));
+		Json.TryGetBoolField(TEXT("awaymind"), Resident->bAwayByMind);
 		Resident->FateUntil = ReadJsonFloat(Json, TEXT("until"));
 		Resident->Generation = FMath::Max(0, static_cast<int32>(ReadJsonFloat(Json, TEXT("gen"))));
 		Json.TryGetStringField(TEXT("gname"), Resident->StandName);

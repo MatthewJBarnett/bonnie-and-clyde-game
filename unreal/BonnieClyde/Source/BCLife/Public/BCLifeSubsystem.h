@@ -63,7 +63,8 @@ struct FBCSighting
 	float Hours = -1000.f;
 };
 
-enum class EBCFate : uint8 { Fine, Hurt, Dead };
+/** Away: in jail, on a journey, gone for good. Nobody meets them until they are back. */
+enum class EBCFate : uint8 { Fine, Hurt, Dead, Away };
 enum class EBCFavourStage : uint8 { None, Asked, Done };
 enum class EBCMotion : uint8 { There, Walking, Driving };
 enum class EBCPlaceChange : uint8 { Shut, Board, Guard, Burn, Restore };
@@ -82,6 +83,12 @@ struct FBCResidentState
 	FName Stage;
 	EBCFate Fate = EBCFate::Fine;
 	float FateUntil = 0.f;
+	/** While away, or about to go: jail left visit. */
+	FName AwayWhy;
+	/** Hours they will be away, 0 for good; counted from when they have really gone. */
+	float AwayFor = 0.f;
+	/** A mind of BCAI sent them, and a mind brings them back. */
+	bool bAwayByMind = false;
 	/** Above 0: the resident is dead, and this is whoever came after them (IBCRippleInterface). Same work, another person. */
 	int32 Generation = 0;
 	FString StandName;
@@ -127,7 +134,8 @@ struct FBCResidentState
 	int32 Fails = 0;
 	FName BorrowedBy;
 
-	bool IsAlive() const { return Fate != EBCFate::Dead; }
+	/** Alive and in this part of the world. */
+	bool IsAlive() const { return Fate != EBCFate::Dead && Fate != EBCFate::Away; }
 	const FBCKnownFact* Knows(int32 Fact) const
 	{
 		return Known.FindByPredicate([Fact](const FBCKnownFact& Item) { return Item.Fact == Fact; });
@@ -236,6 +244,7 @@ public:
 	const FBCLifePlayer* FindPlayer(const APawn* Pawn) const;
 	const FBCLifePlayer* FindPlayer(const APlayerState* State) const;
 	const FBCLifePlayer* FindPlayerByCast(FName CastId) const;
+	bool SetAway(FName Id, float Hours, FName Why, bool bByMind = false);
 	APawn* Borrow(FName Id, FName Reason, const FTransform& At);
 	void Return(FName Id, FName Reason);
 	bool Knock(FName Building, APawn* By);
@@ -337,6 +346,12 @@ private:
 	/** Whoever sings for a living sings about the crew, once there is a song. */
 	void StepSingers();
 	void PublishDead();
+	/** Those who go, are gone, or come back; and what the minds of BCAI know of it. */
+	void StepAway();
+	void GoAway(FBCResidentState& Resident);
+	void ComeBack(FBCResidentState& Resident);
+	/** One small story in the paper of their town, unless somebody else has told it. */
+	void PrintAway(const FBCResidentState& Resident, const TCHAR* What);
 	FString NameOf(const FBCResidentState& Resident) const;
 	FString SuccessorLine(FBCResidentState& Resident) const;
 
@@ -400,6 +415,7 @@ private:
 	TMap<FName, TSharedPtr<FBCResidentState>> ById;
 	TMap<int32, FBCLifeFact> Facts;
 	int32 NextFact = 1;
+	int32 AwayLook = 0;
 	/** Only while a death is being written down: the name of the dead, when they were somebody of BCAI's minds. */
 	FString FallenName;
 	TMap<FName, FBCPlaceRecord> Places;

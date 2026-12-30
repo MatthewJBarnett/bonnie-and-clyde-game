@@ -36,7 +36,7 @@ namespace
 	/** A family is known by its door. */
 	constexpr double DoorRadius = 12000.0;
 
-	FName LeafOf(const FGameplayTag& Tag)
+	FName RippleLeaf(const FGameplayTag& Tag)
 	{
 		FString Before;
 		FString Leaf;
@@ -116,7 +116,7 @@ namespace
 		return Json.TryGetNumberField(Field, Value) ? Value : Otherwise;
 	}
 
-	FName ReadId(const FJsonObject& Json, const TCHAR* Field)
+	FName ReadRippleId(const FJsonObject& Json, const TCHAR* Field)
 	{
 		FString Value;
 		return Json.TryGetStringField(Field, Value) && !Value.IsEmpty() ? FName(*Value) : NAME_None;
@@ -496,7 +496,7 @@ void UBCRippleSubsystem::OnGoods(const FBCEvent& Event)
 	{
 		Item = Info.Kind == EBCItemKind::Weapon ? FName(TEXT("gun")) : Info.Kind == EBCItemKind::Wear ? FName(TEXT("wear")) : Info.Kind == EBCItemKind::Food ? FName(TEXT("food")) : NAME_None;
 	}
-	if (LeafOf(Event.Id) == TEXT("Gift"))
+	if (RippleLeaf(Event.Id) == TEXT("Gift"))
 	{
 		if (IsCrew(Event.Instigator))
 		{
@@ -544,7 +544,7 @@ void UBCRippleSubsystem::Give(const FVector& At, FName Place, int32 Cents, FName
 
 void UBCRippleSubsystem::OnCar(const FBCEvent& Event)
 {
-	if (!IsCrew(Event.Instigator) || (LeafOf(Event.Id) == TEXT("Stolen") && Event.Name == TEXT("police")))
+	if (!IsCrew(Event.Instigator) || (RippleLeaf(Event.Id) == TEXT("Stolen") && Event.Name == TEXT("police")))
 	{
 		return;
 	}
@@ -560,7 +560,7 @@ void UBCRippleSubsystem::OnMission(const FBCEvent& Event)
 	{
 		return;
 	}
-	const FName Leaf = LeafOf(Event.Id);
+	const FName Leaf = RippleLeaf(Event.Id);
 	if (Leaf == TEXT("Started"))
 	{
 		Playing = Return;
@@ -1145,8 +1145,8 @@ void UBCRippleSubsystem::ReadSave(const FString& Text, int32 Version)
 	W.Play = ReadOne(*Root, TEXT("play"), 0.0);
 	W.NextAt = ReadOne(*Root, TEXT("at"), W.NextAt);
 	W.LastCause = Int(ReadOne(*Root, TEXT("cause"), 0.0));
-	W.LastKind = ReadId(*Root, TEXT("kind"));
-	W.LastTone = ReadId(*Root, TEXT("tone"));
+	W.LastKind = ReadRippleId(*Root, TEXT("kind"));
+	W.LastTone = ReadRippleId(*Root, TEXT("tone"));
 	LastPrintedOwner = Int(ReadOne(*Root, TEXT("printed"), -1000.0));
 	LastHour = Int(ReadOne(*Root, TEXT("hour"), -1.0));
 	ReadRows(*Root, TEXT("places"), 7, [&](FName Id, const TArray<double>& N)
@@ -1275,7 +1275,7 @@ void UBCRippleSubsystem::ReadSave(const FString& Text, int32 Version)
 	});
 	Spoken = FMath::Max(0, Int(ReadOne(*Root, TEXT("spoken"), 0.0)));
 	// The flag of a chosen return is saved with the missions.
-	W.Pending = ReturnBy(ReadId(*Root, TEXT("pending")));
+	W.Pending = ReturnBy(ReadRippleId(*Root, TEXT("pending")));
 	W.PendingSince = Int(ReadOne(*Root, TEXT("since"), LastHour));
 	W.PendingCause = Int(ReadOne(*Root, TEXT("why"), 0.0));
 	Playing = INDEX_NONE;

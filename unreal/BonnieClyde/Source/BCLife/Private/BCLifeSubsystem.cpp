@@ -191,6 +191,7 @@ void UBCLifeSubsystem::Tick(float DeltaTime)
 		StepSearchPrompts();
 		StepTips();
 		StepSingers();
+		StepAway();
 		WordDesk->Tick();
 		LegendDesk->Tick();
 		Press(false);

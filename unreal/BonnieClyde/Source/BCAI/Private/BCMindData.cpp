@@ -192,6 +192,8 @@ bool UBCMindSubsystem::LoadContent()
 				A.Then.Add(FName(*Then));
 			}
 			Wants(Entry, TEXT("steps"), TEXT("want"), A.Steps);
+			A.Sort = BCMind::ParseSort(Str(Entry, TEXT("sort")));
+			A.bLate = Flag(Entry, TEXT("late"));
 			A.Say = Str(Entry, TEXT("say"));
 			A.Tell = Str(Entry, TEXT("tell"));
 			A.Win = Str(Entry, TEXT("win"));
@@ -207,6 +209,13 @@ bool UBCMindSubsystem::LoadContent()
 			T.Weight = Whole(Entry, TEXT("weight"));
 			Str(Entry, TEXT("text")).ParseIntoArray(T.Texts, TEXT(" / "));
 			Content.Tales.Add(Id(Entry, TEXT("key")), T);
+		}
+		else if (Kind == TEXT("chapter"))
+		{
+			for (const FString& Wish : Strings(Entry, TEXT("pool")))
+			{
+				Content.Chapters[static_cast<int32>(BCMind::ParseMood(Str(Entry, TEXT("key"))))].Add(FName(*Wish));
+			}
 		}
 		else if (Kind == TEXT("talk"))
 		{

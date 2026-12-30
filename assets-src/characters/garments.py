@@ -228,8 +228,8 @@ def _sleeve_buttons(G, B):
     return o
 def _bodice(B, G, zw):
     """pressing: takes the hanging folds out of the front between bust and waist"""
-    k = B.k; P = G.P; L = lap(G.F, len(P)); m = ss(zw + .008, zw + .05, P[:, 2]) * ss(B.pl['chest'][2] + .17 * k, B.pl['chest'][2] + .08 * k, P[:, 2]) * ss(.20 * k, .15 * k, np.abs(P[:, 0])) * ss(.05, 0, P[:, 1])
-    for _ in range(45): P = P + (L @ P - P) * (.7 * m)[:, None]
+    k = B.k; P = G.P; L = lap(G.F, len(P)); m = ss(zw + .004, zw + .030, P[:, 2]) * ss(B.pl['chest'][2] + .17 * k, B.pl['chest'][2] + .08 * k, P[:, 2]) * ss(.20 * k, .15 * k, np.abs(P[:, 0])) * ss(.05, 0, P[:, 1])
+    for r in range(150): P = P + (L @ P - P) * (.8 * m)[:, None]
     f, w, c, d = B.tree.near(P, .1); n = nrm((B.N[B.tree.T[f]] * w[..., None]).sum(1)); s = ((P - c) * n).sum(1); G.P = P + n * np.maximum(.009 - s, 0)[:, None] * (m > 0)[:, None]
 @once
 def dress(kind='day', sleeve='short', long_=.62, collar_='flat', belt=True, full=.012, buttons=6, flare=.30, neck='round', apron=None, tie=None):

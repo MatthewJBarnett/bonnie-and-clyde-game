@@ -12,6 +12,8 @@ namespace BCMind
 		TArray<FMethod> Methods;
 		TArray<FAmbition> Ambitions;
 		TMap<FName, FTale> Tales;
+		/** Ambitions that may follow from something that happened, by EMood. */
+		TArray<FName> Chapters[8];
 	};
 
 	/**
@@ -145,7 +147,12 @@ namespace BCMind
 		void Plain(FMind& M, int32 N);
 		bool Suits(const FMind& M, FName Ambition) const;
 		FName Sweet(const FMind& M) const;
-		void Next(FMind& M, int32 From);
+		/** At once when it was bad enough, else when the present goal is over. */
+		void Chapter(FMind& M, EMood Kind);
+		/** Out of what has happened first, then what follows from the last goal. Not the same again for 18 months. */
+		void Next(FMind& M, int32 From, bool bNow = false);
+		double Leaning(const FMind& M, ESort Sort) const;
+		void Turn(FMind& M, FName Ambition);
 		void GiveUp(FMind& M);
 		void Advance(FMind& M);
 

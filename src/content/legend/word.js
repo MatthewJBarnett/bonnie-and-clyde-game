@@ -104,6 +104,9 @@ Put it back the way it lay
 Ten fingers, {o}, {time}. The left thumb twice. The ink ran.
 == statement
 {o}, {time}, asked where the rest of them stayed. Said {place}. Said it easily.
+== suspect
+{time}, {place}. Name given: {o}, by {who}. Known in town. Ask where the evening was spent.
+{place}, {time}. {who} says {o}. Talk to the landlady first, and to {o} second.
 == exposed
 {time}. Went out to {place}. Nobody has lived there since the roof came in. {o} lied to us, and very politely.
 == missing

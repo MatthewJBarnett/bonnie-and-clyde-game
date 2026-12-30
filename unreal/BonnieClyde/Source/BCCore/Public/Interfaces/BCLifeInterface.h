@@ -164,6 +164,8 @@ struct BCCORE_API FBCLifeAcquaintance
 	UPROPERTY(BlueprintReadOnly, Category = "Life") bool bFavourOpen = false;
 	UPROPERTY(BlueprintReadOnly, Category = "Life") bool bFavourDone = false;
 	UPROPERTY(BlueprintReadOnly, Category = "Life") bool bDead = false;
+	/** None, or why they are not here: jail left visit. */
+	UPROPERTY(BlueprintReadOnly, Category = "Life") FName Away;
 	/** Would hide this player now. */
 	UPROPERTY(BlueprintReadOnly, Category = "Life") bool bWouldHide = false;
 	/** A friend has warned this player about them. */
@@ -171,7 +173,7 @@ struct BCCORE_API FBCLifeAcquaintance
 
 	bool operator==(const FBCLifeAcquaintance& Other) const
 	{
-		return Resident == Other.Resident && Opinion == Other.Opinion && bFavourOpen == Other.bFavourOpen && bFavourDone == Other.bFavourDone && bDead == Other.bDead
+		return Resident == Other.Resident && Opinion == Other.Opinion && bFavourOpen == Other.bFavourOpen && bFavourDone == Other.bFavourDone && bDead == Other.bDead && Away == Other.Away
 			&& bWouldHide == Other.bWouldHide && bInformer == Other.bInformer;
 	}
 };
@@ -282,6 +284,13 @@ public:
 	virtual float GetOpinion(FName ResidentId, FName CastId) const = 0;
 	/** Delta in points out of 100. */
 	virtual void AddOpinion(FName ResidentId, FName CastId, float Delta) = 0;
+	/**
+	 * Out of this world for a while. Why: jail, left, visit. Hours 0: for good. Hours below 0: they come home now. They go once nobody sees it; their chair stays empty, somebody else stands at
+	 * the counter, and the paper of their town has a few lines. False for those the story needs. A resident whose mind (IBCMindInterface::GetMind) is in state jail or gone is sent away without this.
+	 */
+	virtual bool SetAway(FName ResidentId, float Hours, FName Why) { return false; }
+	/** None when they are here, otherwise jail, left or visit. */
+	virtual FName GetAway(FName ResidentId) const { return NAME_None; }
 	/** The economy lends its pockets so that favours can ask for and give things: how many somebody has, and a change to that which returns whether it was done. */
 	virtual void SetItemAccess(TFunction<int32(const APlayerState*, FName)> Count, TFunction<bool(APlayerState*, FName, int32)> Change) {}
 	/** Something worth talking about. Those who could see it remember it, and tell others. Crimes known to combat, the AI and the law arrive by themselves. */

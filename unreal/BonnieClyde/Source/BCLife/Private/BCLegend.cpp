@@ -167,6 +167,11 @@ void FBCLegend::OnTownHears(const FBCWordNote& Note, FName Town, EBCWordChannel 
 		{
 			Name(*Old, Note.Names);
 		}
+		else if (Old->Public.Names.IsEmpty() && !Old->Public.bRivals && Old->Public.Suspect.IsEmpty() && !Note.Suspect.IsEmpty())
+		{
+			Old->Public.Suspect = Note.Suspect;
+			PublishIn = 0;
+		}
 		return;
 	}
 	const UBCRecordComponent* Record = Life.Record();
@@ -188,6 +193,11 @@ void FBCLegend::OnTownHears(const FBCWordNote& Note, FName Town, EBCWordChannel 
 	Tale.Doers = Deed ? Deed->Doers : Note.Truth;
 	Tale.Cents = Deed ? FMath::Abs(Deed->Cents) : 0;
 	Tale.Count = FMath::Clamp(Tale.Doers.Num(), 1, 6);
+	// The minds of BCAI write into the same record. What they did is talked about, but it is nobody's of the crew.
+	const int32 Before = Tale.Doers.Num();
+	Tale.Doers.RemoveAll([this](FName Doer) { return !IsCrew(Doer); });
+	Tale.Public.bOthers = Before > 0 && Tale.Doers.IsEmpty();
+	Tale.Public.Suspect = Note.Suspect;
 	Tale.bAlone = Tale.Doers.Num() == 1 && Life.GetPlayers().Num() > 1;
 	if (Deed)
 	{
@@ -546,6 +556,12 @@ void FBCLegend::OnMission(FName Mission, const TArray<FName>& Doers)
 
 // ---------------------------------------------------------------- the truth beside it
 
+bool FBCLegend::IsCrew(FName Id) const
+{
+	const UBCDataSubsystem* Files = UBCDataSubsystem::Get(&Life);
+	return !Files || Files->GetCastIds().Contains(Id);
+}
+
 void FBCLegend::Count()
 {
 	const UBCRecordComponent* Record = Life.Record();
@@ -559,9 +575,11 @@ void FBCLegend::Count()
 		const bool bNew = !Before.bSeen;
 		const int32 More = Deed.Cents - Before.Cents;
 		const int32 Killed = Deed.Dead.Num() - Before.Dead;
-		if (bRecount || (!bNew && More == 0 && Killed <= 0))
+		TArray<FName> Who = Deed.Doers;
+		Who.RemoveAll([this](FName Doer) { return !IsCrew(Doer); });
+		if (bRecount || (!bNew && More == 0 && Killed <= 0) || (Deed.Doers.Num() > 0 && Who.IsEmpty()))
 		{
-			// After loading everything in the record has been counted already.
+			// After loading everything in the record has been counted already. And what others did is theirs.
 			Before.Cents = Deed.Cents;
 			Before.Dead = Deed.Dead.Num();
 			Before.bSeen = true;
@@ -569,7 +587,6 @@ void FBCLegend::Count()
 		}
 		const bool bRobbery = Deed.Deed == EBCDeed::Robbery || Deed.Deed == EBCDeed::BankRobbery || Deed.Deed == EBCDeed::Mugging;
 		const bool bGift = Deed.Deed == EBCDeed::Kindness || Deed.Deed == EBCDeed::Favour;
-		TArray<FName> Who = Deed.Doers;
 		if (Who.Num() > 0)
 		{
 			Who.Add(Gang);
@@ -1161,7 +1178,11 @@ void FBCLegend::Save(FJsonObject& Root) const
 		Json->SetStringField(TEXT("how"), Tale.Public.How.ToString());
 		Json->SetStringField(TEXT("told"), Tale.Public.Told.ToString());
 		Json->SetStringField(TEXT("x"), FString::Printf(TEXT("%d %d %d %d %d %d %d %d"), static_cast<int32>(Tale.Public.Stage), static_cast<int32>(Tale.Public.Twist), Tale.Public.Amount, static_cast<int32>(Tale.Public.Count), Tale.Cents, Tale.Count, Tale.Dead, Tale.FixedTwist));
-		Json->SetNumberField(TEXT("b"), (Tale.Public.bRivals ? 1 : 0) + (Tale.bAlone ? 2 : 0) + (Tale.bFalse ? 4 : 0) + (Tale.bLie ? 8 : 0));
+		Json->SetNumberField(TEXT("b"), (Tale.Public.bRivals ? 1 : 0) + (Tale.bAlone ? 2 : 0) + (Tale.bFalse ? 4 : 0) + (Tale.bLie ? 8 : 0) + (Tale.Public.bOthers ? 16 : 0));
+		if (!Tale.Public.Suspect.IsEmpty())
+		{
+			Json->SetStringField(TEXT("sus"), Tale.Public.Suspect);
+		}
 		PutNumber(*Json, TEXT("h"), Tale.Public.Hours);
 		PutNumber(*Json, TEXT("s"), Tale.Size);
 		Json->SetNumberField(TEXT("w"), FMath::RoundToDouble(Tale.Warm * 100.0) / 100.0);
@@ -1265,6 +1286,8 @@ void FBCLegend::Load(const FJsonObject& Root)
 		Tale.bAlone = (Bits & 2) != 0;
 		Tale.bFalse = (Bits & 4) != 0;
 		Tale.bLie = (Bits & 8) != 0;
+		Tale.Public.bOthers = (Bits & 16) != 0;
+		Tale.Public.Suspect = StringIn(Json, TEXT("sus"));
 		Tale.Public.Hours = NumberIn(Json, TEXT("h"));
 		Tale.Size = NumberIn(Json, TEXT("s"));
 		Tale.Warm = NumberIn(Json, TEXT("w"));

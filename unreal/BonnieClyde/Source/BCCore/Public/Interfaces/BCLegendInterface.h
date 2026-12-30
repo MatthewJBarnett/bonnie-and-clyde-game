@@ -57,6 +57,10 @@ struct BCCORE_API FBCLegendTale
 	UPROPERTY(BlueprintReadOnly, Category = "Legend") FName Group;
 	/** Who they think it was; the first is said to have done it. Empty: nobody knows. */
 	UPROPERTY(BlueprintReadOnly, Category = "Legend") TArray<FName> Names;
+	/** Somebody outside the crew whom they name instead, right or wrong. */
+	UPROPERTY(BlueprintReadOnly, Category = "Legend") FString Suspect;
+	/** Nobody of the crew had anything to do with it. With Names all the same, they are blamed for what others did. */
+	UPROPERTY(BlueprintReadOnly, Category = "Legend") bool bOthers = false;
 	/** Everybody is sure that it was the Satterlees. */
 	UPROPERTY(BlueprintReadOnly, Category = "Legend") bool bRivals = false;
 	UPROPERTY(BlueprintReadOnly, Category = "Legend") FName Place;
@@ -76,7 +80,7 @@ struct BCCORE_API FBCLegendTale
 
 	bool operator==(const FBCLegendTale& Other) const
 	{
-		return Id == Other.Id && Names == Other.Names && Stage == Other.Stage && Twist == Other.Twist && Told == Other.Told && How == Other.How && Amount == Other.Amount && bRivals == Other.bRivals && Victim == Other.Victim;
+		return Id == Other.Id && Names == Other.Names && Suspect == Other.Suspect && bOthers == Other.bOthers && Stage == Other.Stage && Twist == Other.Twist && Told == Other.Told && How == Other.How && Amount == Other.Amount && bRivals == Other.bRivals && Victim == Other.Victim;
 	}
 };
 

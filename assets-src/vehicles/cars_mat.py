@@ -55,10 +55,10 @@ class G:
 
 def dirt(g, k, axles):
     """Dust and mud masks shared by all outside surfaces."""
-    n1, n2, n3 = g.noise(2.1, 4), g.noise(13, 5), g.noise(70, 3); z = g.z; low = 1 - (z + (n1 - .5) * .5).ss(.12, .82); spl = None
+    n1, n2, n3 = g.noise(2.1, 4), g.noise(13, 5), g.noise(70, 3); z = g.z; low = 1 - (z + (n1 - .5) * .5).ss(.06, .72); spl = None
     for a in axles: b = (g.y - a).ss(-.35, .25) * (1 - (g.y - a).ss(.45, 1.15)) * (1 - (z + (n2 - .5) * .4).ss(.30, .95)); spl = b if spl is None else g.max(spl, b)
     up = g.nz.ss(.45, 1.) * (n1 * .6 + n2 * .5 - .12); cr = g.crev(.05); streak = g.noise((38, 38, 2.2), 3).ss(.55, .78) * (1 - g.nz.abs().ss(.2, .7)) * n1.ss(.4, .65) * .16
-    dust = (low * (n2 * 1.25 - .10) * .80 + up * .42 + cr * (.35 + n2 * .5) + streak + spl * .45 * n2) * k
+    dust = (low * (n2 * 1.3 - .16) * .78 + up * .42 + cr * (.12 + n2 * .42) + streak + spl * .45 * n2) * k
     speck = g.noise(42, 2).ss(.60, .66); mud = ((spl * 1.0 + low * .25) * k * speck + (cr * low * n2 * k).ss(.30, .55) * .7).clip()
     return dust.clip(), mud, n1, n2, n3, cr
 

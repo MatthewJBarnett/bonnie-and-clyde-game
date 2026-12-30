@@ -20,6 +20,7 @@
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCMindInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 
 namespace
@@ -498,6 +499,11 @@ void UBCLifeSubsystem::Offer(FBCResidentState& Resident, const FBCLifePlayer& Pl
 		}
 		Add(TEXT("threaten"), TEXT("You never saw me. Understand?"));
 	}
+	if (const IBCMindInterface* Minds = IBCMindInterface::Get(this))
+	{
+		// What they want, and what they are doing about it.
+		Minds->AddTalkOptions(Person.Id, Player.State, Opinion, NewTalk.Options);
+	}
 	Add(TEXT("bye"), TEXT("Take care"));
 	Mine.Talk = NewTalk;
 	if (UBCLifePlayerComponent* Component = ComponentOf(Player.State))
@@ -553,7 +559,12 @@ void UBCLifeSubsystem::Choose(ABCPlayerState* Asker, FName Option, uint8 Serial)
 		return;
 	}
 	FString Answer;
-	if (Option == TEXT("news"))
+	IBCMindInterface* Minds = IBCMindInterface::Get(this);
+	if (Minds && Minds->ChooseTalkOption(Person.Id, Player.State, Option, Opinion, Answer))
+	{
+		// Answered. The next offer has what it changed.
+	}
+	else if (Option == TEXT("news"))
 	{
 		Answer = News(*Resident, Player);
 	}
@@ -1099,7 +1110,8 @@ void UBCLifeSubsystem::PublishDealings()
 			Item.Opinion = static_cast<int8>(FMath::RoundToInt32(OpinionOf(Resident, Player.CastId) / 5.f) * 5);
 			Item.bFavourOpen = Resident.Favour == EBCFavourStage::Asked;
 			Item.bFavourDone = Resident.Favour == EBCFavourStage::Done;
-			Item.bDead = !Resident.IsAlive();
+			Item.bDead = Resident.Fate == EBCFate::Dead;
+			Item.Away = Resident.Fate == EBCFate::Away ? Resident.AwayWhy : FName(NAME_None);
 			Item.bWouldHide = Resident.IsAlive() && OpinionOf(Resident, Player.CastId) >= HideNeeds(Player.CastId);
 			Item.bInformer = bWarned;
 		}

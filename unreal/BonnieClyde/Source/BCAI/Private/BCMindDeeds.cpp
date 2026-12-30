@@ -46,6 +46,7 @@ namespace BCMind
 		{
 		case EDo::Gain:
 		case EDo::Straight:
+		case EDo::Shift:
 			if (D.Gives.T == EWant::Cash)
 			{
 				M.Cash += Yield();
@@ -53,6 +54,10 @@ namespace BCMind
 			else
 			{
 				Count(M, D.Gives.K, 1);
+			}
+			if (D.Do == EDo::Shift)
+			{
+				M.Cash += 260;
 			}
 			if (D.Do == EDo::Straight)
 			{
@@ -100,6 +105,14 @@ namespace BCMind
 			M.Cash += C;
 			M.Gain += C;
 			M.Heat += D.Do == EDo::Con ? .22 : .07;
+			if (D.Gives.T == EWant::Tally)
+			{
+				Count(M, D.Gives.K, 1);
+			}
+			if (!D.Tale.IsNone())
+			{
+				Tell(M, D.Tale, FString(), PlaceIdOf(P));
+			}
 			if (D.Do == EDo::Con || M.Gain > 1500)
 			{
 				Tell(M, D.Do == EDo::Con ? TEXT("con") : TEXT("lift"), FString(), PlaceIdOf(P), M.Gain);
@@ -260,7 +273,7 @@ namespace BCMind
 			Count(M, D.Gives.K, 1);
 			Like(*O, M.Id, 6.0);
 			Like(M, O->Id, 6.0);
-			Tell(M, D.Gives.K == TEXT("singers") ? TEXT("singer") : D.Gives.K == TEXT("runners") ? TEXT("hired") : TEXT("watchman"), O->Id.ToString());
+			Tell(M, !D.Tale.IsNone() ? D.Tale : D.Gives.K == TEXT("singers") ? FName(TEXT("singer")) : D.Gives.K == TEXT("runners") ? FName(TEXT("hired")) : FName(TEXT("watchman")), O->Id.ToString(), PlaceIdOf(P));
 			return 0;
 		}
 		case EDo::Votes:
@@ -491,7 +504,7 @@ namespace BCMind
 		}
 		case EDo::Leave:
 		{
-			if (Now - LastLeft < 240.0)
+			if (Now - LastLeft < 600.0)
 			{
 				return 1;
 			}
@@ -807,6 +820,7 @@ namespace BCMind
 				M.Heat += 1.2;
 				Tell(M, TEXT("hurt"), FString(), P.Id);
 				Drift(M, Nerve, -.08);
+				Chapter(M, EMood::Fright);
 				M.Until += 60.0;
 				M.QuietUntil = Now + 72.0;
 				return 2;
@@ -1038,6 +1052,7 @@ namespace BCMind
 			Tell(M, TEXT("hurt"), FString(), P.Id);
 			M.Heat += .4;
 			Drift(M, Nerve, -.06);
+			Chapter(M, EMood::Fright);
 			Like(*O, M.Id, -40.0);
 			return 2;
 		}
@@ -1081,9 +1096,21 @@ namespace BCMind
 			}
 			O.Crew.Remove(M.Id);
 			const double Feel = Feels(O, M.Id);
+			if (O.Spouse == M.Id)
+			{
+				O.Spouse = NAME_None;
+				O.Love = NAME_None;
+				Tell(O, TEXT("widowed"), M.Id.ToString());
+				Chapter(O, EMood::Grief);
+				continue;
+			}
 			if (Feel > 35.0)
 			{
 				Tell(O, TEXT("friend_dead"), M.Id.ToString());
+				if (Feel > 55.0)
+				{
+					Chapter(O, O.Side == ESide::Crook ? EMood::Fright : EMood::Grief);
+				}
 				if (!By.IsNone() && By != O.Id && O.T[Nerve] > .6 && Feel > 60.0)
 				{
 					Urge(O, EWant::Even, By, 1.2, 30.0);
@@ -1296,11 +1323,13 @@ namespace BCMind
 		M.Cash = Fl(FMath::Max(0, M.Cash) * .5) + 300;
 		M.Urges.Reset();
 		Tell(M, TEXT("released"), FString(), NAME_None, M.Cash);
+		Chapter(M, EMood::Jail);
 		const double R = .2 + .4 * M.T[Conscience] + .3 * M.T[Warmth] - .25 * M.T[Greed];
 		if (!Is(M, TEXT("straight")) && M.Side == ESide::Crook && Roll(M) < R)
 		{
 			Tell(M, TEXT("reformed"));
 			Drift(M, Conscience, .25);
+			M.Mood = EMood::None;
 			GoStraight(M);
 		}
 		else
@@ -1359,6 +1388,8 @@ namespace BCMind
 			const FPlace* Church = Places.FindByPredicate([O](const FPlace& P) { return P.Type == TEXT("church") && P.Town == O->Town; });
 			Tell(M, TEXT("engaged"), Loved.ToString());
 			Tell(*O, TEXT("married"), M.Id.ToString(), Church ? Church->Id : FName(TEXT("dallas_court")));
+			Chapter(M, EMood::Wed);
+			Chapter(*O, EMood::Wed);
 			for (const TUniquePtr<FMind>& Entry : Minds)
 			{
 				FMind& Rival = *Entry;
@@ -1722,6 +1753,23 @@ namespace BCMind
 			M.Cash += N * (M.Job < 0 ? 190 : 70);
 		}
 		M.Cash = FMath::Max(M.Cash, -800);
+		for (int32 Index = 1; Index <= N; ++Index)
+		{
+			if ((D - N + Index) % 365 == M.Born)
+			{
+				++M.Age;
+				if (M.Age >= 46)
+				{
+					Chapter(M, EMood::Age);
+				}
+			}
+		}
+		M.Poor = M.Cash < 100 ? M.Poor + N : FMath::Max(0, M.Poor - N);
+		if (M.Poor > 30)
+		{
+			M.Poor = 0;
+			Chapter(M, EMood::Poor);
+		}
 		M.Urges.RemoveAll([this](const FUrge& U) { return U.Until <= Now; });
 		for (int32 Index = 0; Index < N; ++Index)
 		{
@@ -1915,10 +1963,12 @@ namespace BCMind
 		{
 			int32 Busy = 0;
 			int32 Fine = 0;
+			int32 Crooks = 0;
 			FMind* Waiting = nullptr;
 			for (const TUniquePtr<FMind>& M : Minds)
 			{
 				const bool bCrook = M->Side == ESide::Crook || M->Side == ESide::Fence || (M->Side == ESide::Law && !M->bResident);
+				Crooks += M->Side == ESide::Crook && M->State == EState::Free ? 1 : 0;
 				if (bCrook && (M->State == EState::Free || (M->State == EState::Jail && M->JailUntil - Now < 2400.0)) && !Is(*M, TEXT("content")) && !Is(*M, TEXT("straight")))
 				{
 					++Busy;
@@ -1932,7 +1982,7 @@ namespace BCMind
 					Waiting = M.Get();
 				}
 			}
-			if (Busy < 15)
+			if (Busy < 15 && Crooks < 24)
 			{
 				ArriveNew(Waiting ? *Waiting : Stranger(ToDay, true));
 			}
@@ -2508,7 +2558,7 @@ namespace BCMind
 		const FAmbition& A = Content->Ambitions[AmbitionIndex(E.Ambition.IsNone() ? AmbitionOf(M).Id : E.Ambition)];
 		const FMind* Other = Find(FName(*E.Other));
 		const FPlace* P = FindPlace(E.Place);
-		const bool bOwn = E.Id == TEXT("won") || E.Id == TEXT("gave_up") || E.Id == TEXT("start") || E.Id == TEXT("next");
+		const bool bOwn = E.Id == TEXT("won") || E.Id == TEXT("gave_up") || E.Id == TEXT("start") || E.Id.ToString().StartsWith(TEXT("next"));
 		Out = Out.Replace(TEXT("{b}"), E.Id == TEXT("killed") ? TEXT("{He} never got what {he} was after") : *Money(E.Extra));
 		if (bOwn)
 		{

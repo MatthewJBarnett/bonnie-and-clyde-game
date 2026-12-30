@@ -63,7 +63,7 @@ def outfit(D, size=1024, ao=True):
     for h in D.get('hair', []): H_.append(hair.grow(D, R, h, name='hair' if h[0] != 'beard' else 'beard', col=h[2] if len(h) > 2 else None))
     J = None
     if D.get('hat'): hfn, hkw, hspec = D['hat'][:3]; J = getattr(hats, hfn)(**hkw); JP = hats.fit(J, R); H_ = hats.tuck(D, R, H_, J)
-    f, u, l = islands(); skinF = f[np.isin(l, (0, 2, 4, 5, 7, 8))]; bN = vnormals(p.co, f); bt = Tree(p.co, skinF); blt = Tree(p.co, f[np.isin(l, (0, 2, 4, 7)) | (np.isin(l, (5, 8)) & (p.co[f][:, :, 2].min(1) > .095 * p.height / 1.75))]); worn = []; out = []
+    f, u, l = islands(); skinF = f[np.isin(l, (0, 2, 4, 5, 7, 8))]; bN = vnormals(p.co, f); pc = plain_skin(p, ref('female' if D['build'].get('sex') == 'female' else 'male')); bN = vnormals(pc, f); bt = Tree(pc, skinF); blt = Tree(pc, f[np.isin(l, (0, 2, 4, 7)) | (np.isin(l, (5, 8)) & (p.co[f][:, :, 2].min(1) > .095 * p.height / 1.75))]); worn = []; out = []
     wr = list(D.get('wear', [])); vest = [g for g in wr if g[1].get('kind') == 'waistcoat']; top1 = next((k for k, g in enumerate(wr) if g[0] == 'jacket' and g not in vest), None)
     if vest and top1 is not None and wr.index(vest[0]) > top1: wr.remove(vest[0]); wr.insert(top1, vest[0]) # a waistcoat goes under the jacket
     for g in wr:

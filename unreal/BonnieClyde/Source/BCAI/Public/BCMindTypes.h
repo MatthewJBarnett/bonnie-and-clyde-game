@@ -12,13 +12,13 @@ namespace BCMind
 	enum class EKnow : uint8 { Till, Job, Shut, Crook, Sought, Rich, Seen, Killer };
 	enum class EState : uint8 { Free, Jail, Dead, Gone, Waiting };
 	enum class ESide : uint8 { Citizen, Crook, Fence, Law };
-	enum class EWho : uint8 { All, Job, Crook, Law, Fence, Gambler, Killer, Corn, Numbers };
+	enum class EWho : uint8 { All, Job, Crook, Law, Fence, Gambler, Killer, Corn, Numbers, Forger };
 	enum class EAt : uint8 { Work, Haunt, Home, Town, Who, Love, Away, Types };
 	enum class EWhen : uint8 { Any, Day, Evening, Night };
 	enum class EDo : uint8
 	{
 		Gain, Straight, Contest, Lift, Con, Strip, Dice, Borrow, Route, Book, Envelope, Trade, Buy, Steal, Scout, Recruit, Hide, Court, Person, Votes, Ink, Clue, Patrol, Column, Feed,
-		Peace, Beat, Shoot, Inform, Warn, Repay, Ambush, Leave, Rob, Hijack
+		Peace, Beat, Shoot, Inform, Warn, Repay, Ambush, Leave, Rob, Hijack, Shift
 	};
 	/** Why the present plan is the present plan. */
 	enum class EWhy : uint8 { Ambition, Need, Heat, Even, Took, Sold, Warned, Paid, Cool };
@@ -34,6 +34,11 @@ namespace BCMind
 		int32 N = 1;
 		FName Who;
 	};
+
+	/** What happens to people and changes what they want, the weaker first. */
+	enum class EMood : uint8 { None, Poor, Rich, Age, Jail, Wed, Fright, Grief };
+	/** Whom an ambition suits. */
+	enum class ESort : uint8 { Own, Money, Give, Stage, Crook };
 
 	/** One thing somebody can do. */
 	struct FMethod
@@ -72,6 +77,9 @@ namespace BCMind
 	{
 		FName Id;
 		double Drive = 0.5;
+		ESort Sort = ESort::Own;
+		/** Comes only from its own chapter or as a sequel, never out of the blue. */
+		bool bLate = false;
 		TArray<FName> Then;
 		TArray<FWant> Steps;
 		FString Say;
@@ -128,6 +136,7 @@ namespace BCMind
 
 	struct FFeeling { FName Id; double V = 0.0; };
 	struct FTally { FName K; int32 N = 0; };
+	struct FChapter { int32 Ambition = 0; double Hours = 0.0; };
 	struct FTry { int32 Method = 0; double N = 0.0; double Bad = 0.0; double Last = 0.0; };
 	struct FDebt { FName Who; int32 Cents = 0; double Due = 0.0; };
 	struct FUrge { EWant K = EWant::Even; FName Who; double Worth = 0.0; double Until = 0.0; };
@@ -207,6 +216,16 @@ namespace BCMind
 		int32 Stall = 0;
 		/** Since when they have got nowhere, or the last milestone. */
 		double Since = 0.0;
+		/** Goals they have had, and when each was over. */
+		TArray<FChapter> Did;
+		/** What has happened to them and has not found its goal yet. */
+		EMood Mood = EMood::None;
+		/** A quiet season lasts until then. */
+		double RestUntil = 0.0;
+		/** Days in a row, more or less, without a dollar. */
+		int32 Poor = 0;
+		/** Birthday, day of the game's year. */
+		int32 Born = 0;
 		FName Love;
 		FName Spouse;
 		FString Lost;
@@ -258,5 +277,8 @@ namespace BCMind
 	BCAI_API EWho ParseWho(const FString& Text);
 	BCAI_API int32 SkillIndex(const FString& Text);
 	BCAI_API const TCHAR* WhyName(EWhy Why);
+	BCAI_API const TCHAR* MoodName(EMood Mood);
+	BCAI_API EMood ParseMood(const FString& Text);
+	BCAI_API ESort ParseSort(const FString& Text);
 	BCAI_API FString Money(int32 Cents);
 }

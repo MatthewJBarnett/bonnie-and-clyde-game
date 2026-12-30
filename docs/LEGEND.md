@@ -76,6 +76,7 @@ Three numbers, never shown. Players learn them from people.
 
 **A story** is born when a town hears of a deed. It is seen, printed after 18 hours, retold after 3 days, told a county further on after 8, and sung after 20 if it was big. Sums and gangs grow. From the third step it **bends towards what people believe already**: a hero paid for the bread, a butcher took the medicine money. Elsewhere three in ten have it the wrong way round: broad daylight for a burglary, wages stolen that were paid. At home they know better.
 - It names what you did: front door, con, at night, wages paid, notes burned (`bk_*`, `kb_paid`). The Boise City banker's forty thousand dollars are the first thing people hear about that job, until you write to the paper.
+- **Others do things too** (`docs/MINDS.md`). The true count and the dead are the crew's alone. A story about somebody else's robbery carries his name, right or wrong; only when people blame *you* for it does it touch your legend. A resident who goes to jail, moves away or comes home leaves an empty chair, a stranger at the till, and a few lines in the paper.
 - **The dead.** A killing is never told kindly and always has the name in it. Each one lowers the best heart you can ever have by 15, for good. The songs about it are not songs one would want. The journal page "What they say, and what happened" puts the rumours beside the true count and the names.
 
 | They think you are | You get | It costs |

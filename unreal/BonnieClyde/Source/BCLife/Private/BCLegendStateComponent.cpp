@@ -279,8 +279,9 @@ FString UBCLegendStateComponent::Fill(FString Text, const FBCLegendTale& Tale, b
 	const auto Put = [&Text, bCapitals](const TCHAR* Token, const FString& Word) { BCLegend::Put(Text, Token, bCapitals ? Word.ToUpper() : Word); };
 	const FString Place = BCLife::PlaceName(this, Tale.Place);
 	const FString Town = BCLife::PlaceName(this, Tale.Town);
-	Put(TEXT("{o}"), WhoText(Tale.Names, Tale.bRivals));
-	Put(TEXT("{one}"), Tale.Names.Num() > 0 ? BCLife::CastName(this, Tale.Names[0]) : FString(TEXT("one of them")));
+	const bool bOther = Tale.Names.IsEmpty() && !Tale.bRivals && !Tale.Suspect.IsEmpty();
+	Put(TEXT("{o}"), bOther ? Tale.Suspect : WhoText(Tale.Names, Tale.bRivals));
+	Put(TEXT("{one}"), Tale.Names.Num() > 0 ? BCLife::CastName(this, Tale.Names[0]) : bOther ? Tale.Suspect : FString(TEXT("one of them")));
 	Put(TEXT("{place}"), Place.IsEmpty() ? FString(TEXT("a place out on the road")) : Place);
 	Put(TEXT("{town}"), Town.IsEmpty() ? FString(TEXT("the next county")) : Town);
 	Put(TEXT("{amount}"), Tale.Amount > 0 ? BCLife::Money(Tale.Amount) : FString(TEXT("all there was")));
@@ -340,7 +341,8 @@ void UBCLegendStateComponent::GetBallad(TArray<FString>& OutVerses) const
 	for (int32 Index = Tales.Num() - 1; Index >= 0 && Sung.Num() < 3; --Index)
 	{
 		const FBCLegendTale& Tale = Tales[Index];
-		if (Tale.Stage >= 4 && !Sung.ContainsByPredicate([&Tale](const FBCLegendTale* Other) { return Other->Group == Tale.Group; }))
+		// Songs about the crew, or about what the crew is blamed for.
+		if (Tale.Stage >= 4 && (Tale.Names.Num() > 0 || (!Tale.bOthers && Tale.Suspect.IsEmpty())) && !Sung.ContainsByPredicate([&Tale](const FBCLegendTale* Other) { return Other->Group == Tale.Group; }))
 		{
 			Sung.Insert(&Tale, 0);
 		}
@@ -370,7 +372,7 @@ FString UBCLegendStateComponent::GetRhyme() const
 	const FBCLegendTale* Fresh = nullptr;
 	for (const FBCLegendTale& Tale : Tales)
 	{
-		Fresh = !Tale.bRivals && Tale.Stage >= 2 && GetBook().Count(TEXT("rhyme/") + Tale.Group.ToString()) > 0 && (!Fresh || Tale.Id > Fresh->Id) ? &Tale : Fresh;
+		Fresh = !Tale.bRivals && (Tale.Names.Num() > 0 || (!Tale.bOthers && Tale.Suspect.IsEmpty())) && Tale.Stage >= 2 && GetBook().Count(TEXT("rhyme/") + Tale.Group.ToString()) > 0 && (!Fresh || Tale.Id > Fresh->Id) ? &Tale : Fresh;
 	}
 	if (Fresh && (Day % 2u == 0u || All.Kind == EBCLegendKind::Nobody))
 	{
@@ -536,7 +538,9 @@ FString UBCLegendStateComponent::NoteText(const FBCWordNote& Note) const
 	const FBCWordHolder Holder = Note.Held.Num() > 0 ? Note.Held[0] : FBCWordHolder();
 	const FBCLegendBook::FNode* From = GetBook().FindNode(Holder.From);
 	const uint32 Seed = static_cast<uint32>(Note.Id);
-	const TCHAR* What = Note.bExposed ? TEXT("exposed") : !Note.Suspect.IsEmpty() && Note.Kind == EBCWordKind::Report ? TEXT("wrong") : Note.Kind == EBCWordKind::Report && From ? TEXT("bulletin") : Kinds[FMath::Clamp(static_cast<int32>(Note.Kind), 0, 7)];
+	// The man with the alibi comes from our own list of names. Any other name is somebody who lives here, and may have done it.
+	const bool bInvented = GetBook().GetDead().ContainsByPredicate([&Note](const FBCLegendBook::FDead& One) { return One.Name == Note.Suspect; });
+	const TCHAR* What = Note.bExposed ? TEXT("exposed") : !Note.Suspect.IsEmpty() && Note.Kind == EBCWordKind::Report ? (bInvented ? TEXT("wrong") : TEXT("suspect")) : Note.Kind == EBCWordKind::Report && From ? TEXT("bulletin") : Kinds[FMath::Clamp(static_cast<int32>(Note.Kind), 0, 7)];
 	FString Text = GetBook().Pick(FString(TEXT("desk/")) + What, Seed);
 	if (Note.Kind == EBCWordKind::Report && !From && Note.Suspect.IsEmpty())
 	{

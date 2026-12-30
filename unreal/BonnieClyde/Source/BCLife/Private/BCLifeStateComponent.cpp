@@ -265,9 +265,9 @@ float UBCLifeStateComponent::GetPriceFactor(FName PlaceId) const
 	GetPlaceState(PlaceId, Place);
 	// A little off for people one is proud to serve; a little more from those one would rather not have in the shop.
 	const IBCLegendInterface* Legend = IBCLegendInterface::Get(this);
-	const FBCLegendStanding Gang = Legend ? Legend->GetStanding(TEXT("gang")) : FBCLegendStanding();
-	const float Known = FMath::Min(1.f, Gang.Name / 50.f);
-	return Place.PricePercent / 100.f * (1.f - 0.1f * Known * FMath::Clamp(Gang.Heart / 60.f, -1.f, 1.f));
+	const FBCLegendStanding Standing = Legend ? Legend->GetStanding(TEXT("gang")) : FBCLegendStanding();
+	const float Known = FMath::Min(1.f, Standing.Name / 50.f);
+	return Place.PricePercent / 100.f * (1.f - 0.1f * Known * FMath::Clamp(Standing.Heart / 60.f, -1.f, 1.f));
 }
 
 bool UBCLifeStateComponent::IsResident(FName ResidentId) const
@@ -390,6 +390,19 @@ APawn* UBCLifeStateComponent::BorrowResident(FName ResidentId, FName Reason, con
 {
 	UBCLifeSubsystem* Life = GetServer();
 	return Life ? Life->Borrow(ResidentId, Reason, At) : nullptr;
+}
+
+bool UBCLifeStateComponent::SetAway(FName ResidentId, float Hours, FName Why)
+{
+	UBCLifeSubsystem* Life = GetServer();
+	return Life && Life->SetAway(ResidentId, Hours, Why);
+}
+
+FName UBCLifeStateComponent::GetAway(FName ResidentId) const
+{
+	const UBCLifeSubsystem* Life = GetServer();
+	const FBCResidentState* Resident = Life ? Life->Find(ResidentId) : nullptr;
+	return Resident && Resident->Fate == EBCFate::Away ? Resident->AwayWhy : FName(NAME_None);
 }
 
 void UBCLifeStateComponent::ReturnResident(FName ResidentId, FName Reason)

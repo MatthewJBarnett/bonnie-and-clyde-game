@@ -72,6 +72,35 @@ run_race|tally:races|all|racetrack|5 day|900-3800|tally:trained:3|do=contest ski
 rehearse|tally:rehearsed|all|dancehall,speakeasy|3 evening|1||do=gain look=dance tale=rehearsed gap=62
 marathon|tally:marathon|all|dancehall|30 evening|4000-9000|tally:rehearsed:4|do=contest skill=charm look=dance tale=marathon gap=300
 buy_land|have:land|all|courthouse,bank|3 day|1|cash:42000|cost=42000 do=buy look=buy
+// ---- later chapters
+nail_boards|tally:boards|all|home|6 day|1|cash:500|cost=500 look=wrench tale=boards gap=90
+stitch|tally:stitched|all|home|3 evening|1|cash:150|cost=150 look=write tale=stitched gap=140
+dig_garden|tally:dug|all|home|4 day|1|cash:60|cost=60 look=carry tale=dug gap=110
+keep_bees|tally:hives|all|home|3 day|1|cash:200|cost=200 look=wrench tale=hives gap=160
+cut_letters|tally:letters_cut|all|church|3 day|1|cash:900|cost=900 look=talk tale=letters_cut gap=140
+see_clerk|tally:papers|all|courthouse,bank|3 day|1|cash:300|cost=300 look=write tale=papers gap=150
+ask_room|tally:asked_for|all|away|8 day|1|cash:200|cost=200 look=talk tale=asked_for gap=120
+go_see|tally:postcards|all|train_station|6 day|1|cash:500|cost=500 look=travel tale=postcards gap=160
+write_pages|tally:pages|all|home|4 evening|1||look=write tale=pages gap=120
+teach|tally:taught|all|haunt|4 day|1||look=talk tale=taught gap=130
+study|tally:coupons|all|home|3 evening|1|cash:180|cost=180 look=write tale=coupons gap=120
+visit_jail|tally:visits|all|police,prison|3 day|1|cash:200|cost=200 look=talk tale=visits gap=170
+hold_class|tally:pupils|all|church|3 evening|1||do=person look=write skill=charm tale=pupils gap=120
+find_player|tally:players|all|dancehall,speakeasy,barber|3 evening|1||do=person look=talk skill=charm tale=players gap=110
+rehearse_tune|tally:numbers|all|dancehall,speakeasy|4 evening|1||look=sing tale=numbers gap=110
+sing_on_air|tally:broadcasts|all|radio|6 night|100-900|tally:numbers:3|do=contest skill=charm look=sing tale=broadcast gap=300
+take_picture|tally:plates|all|market,train_station,church|4 day|1|cash:350|cost=350 look=watch tale=plates gap=120
+collect_dimes|tally:subscribers|all|market,church,store|4 day|1||do=person look=talk skill=charm tale=subscribers gap=110
+bake|tally:pies|all|home|3 day|1|cash:90|cost=90 look=work tale=pies gap=130
+enter_pie|tally:ribbon|all|racetrack|5 day|300-900|tally:pies:3|do=contest skill=charm look=watch tale=ribbon gap=700
+sign_member|tally:members|all|store,market,church|4 day|1||do=person look=talk skill=charm tale=members gap=110
+night_shift|tally:shifts|all|mill,quarry|9 night|1||do=shift look=carry tale=shifts gap=100
+do_favour|tally:favours|crook|haunt|3 evening|1|cash:700|cost=700 do=person wrong=.6 look=talk skill=charm tale=favours gap=130
+draw_plan|tally:drawings|crook|hotel,jewelry|4 day|1||risk=.01 bad=10 look=watch tale=drawings gap=150
+cross_river|tally:crossings|crook|docks|7 night|1|have:car|risk=.05 bad=110 wrong=.8 do=lift skill=wheels look=carry tale=crossings gap=170
+print_notes|tally:proofs|crook|newspaper|6 night|1|cash:600|cost=600 risk=.04 bad=140 wrong=1.2 skill=hands look=write tale=proofs gap=150
+pass_notes|cash:1|forger|market,store,dancehall|4 day|800-2600|tally:proofs:3|risk=.06 bad=140 wrong=1.2 skill=charm do=con look=buy gap=70
+tell_story|tally:stories|all|haunt|3 evening|1|cash:100|cost=100 look=talk tale=stories gap=120
 // ---- things that come up: somebody to pay back, warn, sell, rob
 talk_it_out|even|all|who|2 evening|1||low=1.5 do=peace look=talk
 beat_him|even|all|who|1 evening|1||risk=.22 bad=60 wrong=1.2 skill=guns do=beat look=fight

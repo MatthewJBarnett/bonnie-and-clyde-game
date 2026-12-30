@@ -111,8 +111,8 @@ namespace BCMind
 	{
 		static const TCHAR* const Names[] = {TEXT("gain"), TEXT("straight"), TEXT("contest"), TEXT("lift"), TEXT("con"), TEXT("strip"), TEXT("dice"), TEXT("borrow"), TEXT("route"), TEXT("book"), TEXT("envelope"), TEXT("trade"),
 			TEXT("buy"), TEXT("steal"), TEXT("scout"), TEXT("recruit"), TEXT("hide"), TEXT("court"), TEXT("person"), TEXT("votes"), TEXT("ink"), TEXT("clue"), TEXT("patrol"), TEXT("column"), TEXT("feed"), TEXT("peace"),
-			TEXT("beat"), TEXT("shoot"), TEXT("inform"), TEXT("warn"), TEXT("repay"), TEXT("ambush"), TEXT("leave"), TEXT("rob"), TEXT("hijack")};
-		for (int32 Index = 0; Index < 35; ++Index)
+			TEXT("beat"), TEXT("shoot"), TEXT("inform"), TEXT("warn"), TEXT("repay"), TEXT("ambush"), TEXT("leave"), TEXT("rob"), TEXT("hijack"), TEXT("shift")};
+		for (int32 Index = 0; Index < 36; ++Index)
 		{
 			if (Text == Names[Index])
 			{
@@ -125,8 +125,8 @@ namespace BCMind
 
 	EWho ParseWho(const FString& Text)
 	{
-		static const TCHAR* const Names[] = {TEXT("all"), TEXT("job"), TEXT("crook"), TEXT("law"), TEXT("fence"), TEXT("gambler"), TEXT("killer"), TEXT("corn"), TEXT("numbers")};
-		for (int32 Index = 0; Index < 9; ++Index)
+		static const TCHAR* const Names[] = {TEXT("all"), TEXT("job"), TEXT("crook"), TEXT("law"), TEXT("fence"), TEXT("gambler"), TEXT("killer"), TEXT("corn"), TEXT("numbers"), TEXT("forger")};
+		for (int32 Index = 0; Index < 10; ++Index)
 		{
 			if (Text == Names[Index])
 			{
@@ -153,6 +153,29 @@ namespace BCMind
 		static const TCHAR* const Names[] = {TEXT("it is what they want"), TEXT("they are broke"), TEXT("the law is after them"), TEXT("a score to settle"), TEXT("somebody who can be robbed"), TEXT("somebody worth a reward"),
 			TEXT("a friend in danger"), TEXT("a debt"), TEXT("it is too hot")};
 		return Names[static_cast<int32>(Why)];
+	}
+
+	const TCHAR* MoodName(EMood Mood)
+	{
+		static const TCHAR* const Names[] = {TEXT(""), TEXT("poor"), TEXT("rich"), TEXT("age"), TEXT("jail"), TEXT("wed"), TEXT("fright"), TEXT("grief")};
+		return Names[static_cast<int32>(Mood)];
+	}
+
+	EMood ParseMood(const FString& Text)
+	{
+		for (int32 Index = 1; Index < 8; ++Index)
+		{
+			if (Text == MoodName(static_cast<EMood>(Index)))
+			{
+				return static_cast<EMood>(Index);
+			}
+		}
+		return EMood::None;
+	}
+
+	ESort ParseSort(const FString& Text)
+	{
+		return Text == TEXT("money") ? ESort::Money : Text == TEXT("give") ? ESort::Give : Text == TEXT("stage") ? ESort::Stage : Text == TEXT("crook") ? ESort::Crook : ESort::Own;
 	}
 
 	FString Money(int32 Cents)
@@ -330,6 +353,7 @@ namespace BCMind
 		}
 		M.Until = Now + Hash01(H, 43) * 6.0;
 		M.bBornCrook = From.Side == ESide::Crook;
+		M.Born = static_cast<int32>(HashOf(H, 44) % 365u);
 		for (int32 Index = 0; Index < Places.Num(); ++Index)
 		{
 			const FPlace& P = Places[Index];
@@ -516,7 +540,7 @@ namespace BCMind
 		New.Ambition = Ambition;
 		New.Extra = Extra;
 		const FEntry Copy = New;
-		if (M.Log.Num() > 14)
+		if (M.Log.Num() > 24)
 		{
 			int32 Least = -1;
 			for (int32 Index = 1; Index < M.Log.Num() - 2; ++Index)
@@ -660,6 +684,7 @@ namespace BCMind
 		case EWho::Gambler: return M.T[Patience] < .42 && M.T[Greed] > .5 && !M.bBound;
 		case EWho::Killer: return M.bBlood && M.T[Nerve] > .5 && !M.bBound;
 		case EWho::Corn: return Is(M, TEXT("county")) || (M.Has & Still);
+		case EWho::Forger: return Is(M, TEXT("presses"));
 		case EWho::Numbers: return Is(M, TEXT("numbers")) || Get(M, TEXT("runners")) > 0;
 		}
 		return false;
@@ -856,7 +881,7 @@ namespace BCMind
 			{
 				continue;
 			}
-			if ((D.Do == EDo::Leave && (Now - LastLeft < 240.0 || M.bResident || (Find(M.Spouse) && Find(M.Spouse)->bResident))) || (M.bBound && (D.Do == EDo::Leave || D.Cost > 9500 || D.Gives.K == TEXT("ring"))) || (D.Do == EDo::Shoot && Now - LastBlood < 240.0)
+			if ((D.Do == EDo::Leave && (Now - LastLeft < 600.0 || M.bResident || (Find(M.Spouse) && Find(M.Spouse)->bResident))) || (M.bBound && (D.Do == EDo::Leave || D.Cost > 9500 || D.Gives.K == TEXT("ring"))) || (D.Do == EDo::Shoot && Now - LastBlood < 240.0)
 				|| (M.bBlood && W.T == EWant::Even && W.Who == M.Foe && (D.Do == EDo::Peace || D.Do == EDo::Beat)))
 			{
 				continue;
@@ -1074,6 +1099,17 @@ namespace BCMind
 		if (Id == TEXT("wheels")) { return !(M.Has & Motor); }
 		if (Id == TEXT("shopkeeper") || Id == TEXT("respectable")) { return !(M.Has & Store); }
 		if (Id == TEXT("flash")) { return M.T[Pride] > .45; }
+		if (Id == TEXT("dallas_box")) { return bCrook && M.S[Hands] >= .6; }
+		if (Id == TEXT("cell_debt")) { return bCrook && M.JailUntil > 0.0; }
+		if (Id == TEXT("old_song") || Id == TEXT("headlines2")) { return bCrook && (M.Age >= 33 || M.JailUntil > 0.0); }
+		if (Id == TEXT("boss") || Id == TEXT("river_run") || Id == TEXT("presses")) { return bCrook; }
+		if (Id == TEXT("house")) { return !M.Spouse.IsNone(); }
+		if (Id == TEXT("cradle")) { return !M.Spouse.IsNone() && M.Age < 44; }
+		if (Id == TEXT("headstone")) { return M.Mood == EMood::Grief; }
+		if (Id == TEXT("far_town")) { return !M.bBound && !M.bResident; }
+		if (Id == TEXT("hand_over") || Id == TEXT("memoir")) { return M.Age >= 38; }
+		if (Id == TEXT("homestead")) { return !(M.Has & Land); }
+		if (Id == TEXT("radio_voice") || Id == TEXT("band")) { return M.S[Charm] > .4; }
 		return true;
 	}
 
@@ -1102,21 +1138,122 @@ namespace BCMind
 		return Best;
 	}
 
-	void FCore::Next(FMind& M, int32 From)
+	void FCore::Chapter(FMind& M, EMood Kind)
+	{
+		if (M.State != EState::Free || (M.bBound && Kind != EMood::Grief && Kind != EMood::Wed) || (M.Mood != EMood::None && Kind < M.Mood))
+		{
+			return;
+		}
+		M.Mood = Kind;
+		if (M.bBound)
+		{
+			return;
+		}
+		if (Is(M, TEXT("content")))
+		{
+			M.RestUntil = FMath::Min(M.RestUntil, Now + 72.0);
+		}
+		else if ((Kind == EMood::Grief || Kind == EMood::Fright) && Roll(M) < .55 - .35 * M.T[Patience])
+		{
+			Tell(M, TEXT("changed"));
+			Drift(M, Nerve, -.02);
+			Next(M, M.Ambition, true);
+		}
+	}
+
+	/** Which kind of wish is like them. A crook goes on wanting what crooks want until something stops it. */
+	double FCore::Leaning(const FMind& M, ESort Sort) const
+	{
+		const bool bCrook = M.Side == ESide::Crook || M.Side == ESide::Fence;
+		switch (Sort)
+		{
+		case ESort::Money: return .9 * (M.T[Greed] - .5) + (bCrook ? .3 : 0.0);
+		case ESort::Give: return .9 * ((M.T[Warmth] + M.T[Conscience]) * .5 - .5) - (bCrook ? .7 : 0.0);
+		case ESort::Stage: return .9 * ((M.T[Pride] + M.T[Talk]) * .5 - .5) - (bCrook ? .3 : 0.0);
+		case ESort::Crook: return bCrook ? 1.1 : -9.0;
+		default: return .9 * (M.T[Patience] - .5) - (bCrook ? .4 : 0.0);
+		}
+	}
+
+	void FCore::Next(FMind& M, int32 From, bool bNow)
 	{
 		const FAmbition& Old = Content->Ambitions[From];
-		FName Id;
-		for (const FName Then : Old.Then)
+		FChapter& Over = M.Did.AddDefaulted_GetRef();
+		Over.Ambition = From;
+		Over.Hours = Now;
+		if (M.Did.Num() > 14)
 		{
-			if (Suits(M, Then) && Then != Old.Id && (Id.IsNone() || Hash01(M.Seed, HashWord(Then.ToString()) + static_cast<uint32>(M.Plans)) < .35))
+			M.Did.RemoveAt(0);
+		}
+		const uint32 Goals = static_cast<uint32>(M.Did.Num());
+		const bool bCrook = M.Side == ESide::Crook;
+		if (Old.Id != TEXT("content") && !bNow && Hash01(M.Seed, 3000u + Goals) < (bCrook ? .4 : .62))
+		{
+			// Between two goals most people have a quiet season.
+			Turn(M, TEXT("content"));
+			M.RestUntil = Now + 24.0 * (12.0 + (bCrook ? 30.0 : 80.0) * Hash01(M.Seed, 3100u + Goals) * (.5 + M.T[Patience]));
+			return;
+		}
+		FName Id;
+		double Best = -1.0;
+		const auto Look = [this, &M, &Old, &Id, &Best, Goals](FName Then, double Weight)
+		{
+			if (Then == Old.Id || Then == TEXT("content") || !Suits(M, Then))
 			{
+				return;
+			}
+			const int32 Index = AmbitionIndex(Then);
+			if (M.Did.ContainsByPredicate([this, Index](const FChapter& X) { return X.Ambition == Index && Now - X.Hours < 24.0 * 540.0; }))
+			{
+				return;
+			}
+			const double V = Weight + Hash01(M.Seed, HashWord(Then.ToString()) + Goals * 7u) + Leaning(M, Content->Ambitions[Index].Sort);
+			if (V > Best)
+			{
+				Best = V;
 				Id = Then;
+			}
+		};
+		const TArray<FName>& After = Content->Chapters[static_cast<int32>(M.Mood)];
+		for (const FName Then : After)
+		{
+			Look(Then, 1.0);
+		}
+		if (Id.IsNone())
+		{
+			for (const FName Then : Old.Then)
+			{
+				Look(Then, .3);
+			}
+			for (const FName Then : Content->Ambitions[AmbitionIndex(TEXT("content"))].Then)
+			{
+				Look(Then, 0.0);
+			}
+			for (const FAmbition& A : Content->Ambitions)
+			{
+				if (!A.bLate)
+				{
+					Look(A.Id, -.4);
+				}
 			}
 		}
 		if (Id.IsNone())
 		{
-			Id = TEXT("content");
+			Turn(M, TEXT("content"));
+			M.RestUntil = Now + 24.0 * 60.0;
+			return;
 		}
+		const EMood Why = After.Contains(Id) ? M.Mood : EMood::None;
+		Turn(M, Id);
+		if (Why != EMood::None)
+		{
+			M.Mood = EMood::None;
+		}
+		Tell(M, Why != EMood::None ? FName(*(FString(TEXT("next_")) + MoodName(Why))) : FName(TEXT("next")), FString(), NAME_None, 0, Id);
+	}
+
+	void FCore::Turn(FMind& M, FName Id)
+	{
 		M.Ambition = AmbitionIndex(Id);
 		M.Step = 0;
 		M.Stall = 0;
@@ -1141,10 +1278,6 @@ namespace BCMind
 				Like(M, M.Love, 25.0);
 			}
 		}
-		if (Id != TEXT("content"))
-		{
-			Tell(M, TEXT("next"), FString(), NAME_None, 0, Id);
-		}
 	}
 
 	void FCore::GiveUp(FMind& M)
@@ -1158,6 +1291,14 @@ namespace BCMind
 	void FCore::Advance(FMind& M)
 	{
 		const FAmbition& A = AmbitionOf(M);
+		if (A.Id == TEXT("content") && !M.bBound)
+		{
+			if (Now >= M.RestUntil)
+			{
+				Next(M, M.Ambition);
+			}
+			return;
+		}
 		while (M.Step < A.Steps.Num() && (A.Steps[M.Step].T == EWant::Even ? M.Foe == TEXT("done") : Met(M, A.Steps[M.Step])))
 		{
 			++M.Step;
@@ -1183,6 +1324,10 @@ namespace BCMind
 		if (A.Id != TEXT("content") && A.Id != TEXT("sweetheart"))
 		{
 			Tell(M, TEXT("won"), FString(), NAME_None, M.Cash, A.Id);
+			if (M.Cash > 30000 && M.Mood == EMood::None)
+			{
+				M.Mood = EMood::Rich;
+			}
 		}
 		Next(M, M.Ambition);
 	}

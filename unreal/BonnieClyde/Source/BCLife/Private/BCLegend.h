@@ -120,6 +120,8 @@ private:
 	void ReadTurns();
 	void Rivals();
 	void Count();
+	/** One of the six, or of the cast. Everybody else in the record is somebody else. */
+	bool IsCrew(FName Id) const;
 	void Publish();
 	void SetFlag(const TCHAR* Flag, bool bOn);
 	static FName KeyOf(EBCDeed Deed);

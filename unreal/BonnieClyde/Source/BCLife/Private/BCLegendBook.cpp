@@ -184,6 +184,10 @@ void FBCLegendBook::Load(UBCDataSubsystem& Files)
 		{
 			Texts.FindOrAdd(FString::Printf(TEXT("headline/%s/%s"), *Group, *ReadString(Json, TEXT("twist")))).Add(ReadString(Json, TEXT("headline")) + TEXT("\n") + ReadString(Json, TEXT("body")));
 		}
+		else if (Kind == TEXT("away"))
+		{
+			Texts.FindOrAdd(TEXT("away/") + ReadString(Json, TEXT("what"))).Add(ReadString(Json, TEXT("headline")) + TEXT("\n") + ReadString(Json, TEXT("body")));
+		}
 		else if (Kind == TEXT("letter"))
 		{
 			Texts.FindOrAdd(TEXT("letter/") + ReadString(Json, TEXT("what"))).Add(ReadString(Json, TEXT("label")) + TEXT("\n") + ReadString(Json, TEXT("headline")) + TEXT("\n") + ReadString(Json, TEXT("body")));

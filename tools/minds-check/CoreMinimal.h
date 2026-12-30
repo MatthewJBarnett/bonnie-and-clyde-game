@@ -60,6 +60,7 @@ struct FString
 	FString() = default;
 	FString(const char* X) : S(X) {}
 	const char* operator*() const { return S.c_str(); }
+	bool StartsWith(const char* X) const { return strncasecmp(S.c_str(), X, std::strlen(X)) == 0; }
 	int32 Len() const { return static_cast<int32>(S.size()); }
 	bool IsEmpty() const { return S.empty(); }
 	char operator[](int32 I) const { return S[I]; }

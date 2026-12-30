@@ -654,9 +654,16 @@ void FBCWord::Reason(int32 Id, FName Office)
 		if (Old.Id != Id && Old.Names.Num() > 0 && !Old.bExposed && (bPlate || bCar) && HolderOf(Old, Office) && FMath::FRand() < Book.Rule(TEXT("word.link")) * (bPlate ? 1.f : 0.4f))
 		{
 			Note->Names = Old.Names;
+			Note->Suspect.Reset();
 			Note->bWrong = !Note->Names.ContainsByPredicate([Note](FName Name) { return Note->Truth.Contains(Name); });
 			return;
 		}
+	}
+	if (!Note->Suspect.IsEmpty())
+	{
+		// Somebody has been named already. When it was not him, somebody finds that out in a few days.
+		Note->CheckAt = Note->bWrong && Note->CheckAt <= 0.f ? Now() + 48.f : Note->CheckAt;
+		return;
 	}
 	if (Note->Stars >= Book.Rule(TEXT("word.small")) && FMath::FRand() < Book.Rule(TEXT("word.wrongMan")) && Book.GetDead().Num() > 0)
 	{
@@ -774,6 +781,20 @@ void FBCWord::Check(int32 Id)
 	}
 	FBCWordNote* Mine = Edit(Id);
 	Mine->CheckAt = 0.f;
+	if (Note.bWrong && !Note.Suspect.IsEmpty() && Note.Names.IsEmpty() && Note.Kind == EBCWordKind::Report)
+	{
+		// The crime happened. Only the name on the paper goes.
+		const int32 Root = RootOf(Note);
+		for (FBCWordNote& Copy : Notes)
+		{
+			if (RootOf(Copy) == Root && Copy.Suspect == Note.Suspect)
+			{
+				Copy.Suspect.Reset();
+				Copy.bWrong = false;
+			}
+		}
+		return;
+	}
 	if (Note.bWrong && !bThere)
 	{
 		Mine->bExposed = true;

@@ -1,5 +1,6 @@
 #include "BCCharacterTools.h"
 
+#include "Animation/Skeleton.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/SkinnedAssetCommon.h"
 #include "PhysicsEngine/PhysicsAsset.h"
@@ -48,4 +49,24 @@ bool UBCCharacterTools::IsWholePerson(const UPhysicsAsset* Physics)
 {
 	// The importer decides how many bones get a body of their own; a pair of hands has two, a whole person about twelve.
 	return Physics && Physics->FindBodyIndex(FName(TEXT("hips"))) != INDEX_NONE && Physics->SkeletalBodySetups.Num() >= 8;
+}
+
+bool UBCCharacterTools::SetRetargeting(USkeleton* Skeleton)
+{
+#if WITH_EDITOR
+	const int32 Hips = Skeleton ? Skeleton->GetReferenceSkeleton().FindBoneIndex(FName(TEXT("hips"))) : INDEX_NONE;
+	if (Hips == INDEX_NONE)
+	{
+		return false;
+	}
+	Skeleton->Modify();
+	for (int32 Bone = 0; Bone < Skeleton->GetReferenceSkeleton().GetNum(); ++Bone)
+	{
+		Skeleton->SetBoneTranslationRetargetingMode(Bone, Bone == Hips ? EBoneTranslationRetargetingMode::AnimationScaled : EBoneTranslationRetargetingMode::Skeleton, false);
+	}
+	Skeleton->MarkPackageDirty();
+	return true;
+#else
+	return false;
+#endif
 }

@@ -581,6 +581,43 @@ def build_anim_set(name, folder, sequences, known, speeds, loops):
     return asset
 
 
+# Height of the hips of the man for whom the clips are made; every row of clips.json says it too.
+CLIP_HIPS = 94.1
+
+
+def keep_sizes(skeleton, sequences, everybody):
+    """Clips move the hips in proportion to each person's own hip height, and leave the length of all other bones alone. The engine compares with a
+    mesh, so every clip is told whose size it has: the person with the hips nearest to those of the clips. Needed for the crowd, which no code of
+    ours moves; the animation instances notice it and then do not scale a second time."""
+    if not skeleton or not unreal.BCCharacterTools.set_retargeting(skeleton):
+        warn('the skeleton keeps its settings: people in the crowd will have the bones of the average man')
+        return
+    LIB.save_loaded_asset(skeleton)
+    try:
+        with open(os.path.join(source_root(), 'characters', 'catalog.json'), encoding='utf-8') as handle:
+            hips = {row['id']: row['hips'] for row in json.load(handle)['people'] if 'hips' in row}
+    except (OSError, ValueError, KeyError):
+        hips = {}
+    near = sorted((person for person in hips if person in everybody), key=lambda person: abs(hips[person] - CLIP_HIPS))
+    for person in near[:1] + ['default']:
+        mesh = next((mesh for mesh in assets_in(ROOT + '/' + person, unreal.SkeletalMesh) if part_name(mesh, person).startswith('body')), None)
+        if mesh:
+            break
+    else:
+        warn('nobody of the size of the clips; their size is taken from the skeleton')
+        return
+    for sequence in sequences:
+        try:
+            if sequence.get_retarget_source_asset() != mesh:
+                sequence.set_retarget_source_asset(mesh)
+                sequence.update_retarget_source_asset_data()
+                LIB.save_loaded_asset(sequence)
+        except Exception as error:  # noqa: BLE001
+            warn('%s: its size could not be set (%s)' % (sequence.get_name(), error))
+            return
+    log('clips have the size of %s (%s cm)' % (person, hips.get(person, 'about 94.8')))
+
+
 def data_factory(cls):
     factory = unreal.DataAssetFactory()
     factory.set_editor_property('data_asset_class', cls)
@@ -741,6 +778,7 @@ def build():
     for folder in [ROOT + '/' + person for person in everybody] + [clips]:
         for sequence in assets_in(folder, unreal.AnimSequence):
             sequences[clip_name(sequence.get_name(), known)] = sequence
+    keep_sizes(skeleton, sequences.values(), everybody)
     shared = build_anim_set('DA_AnimSet', ROOT, list(sequences.values()), known, speeds, loops)
 
     made = {}

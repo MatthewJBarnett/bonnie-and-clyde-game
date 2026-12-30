@@ -6,6 +6,7 @@
 
 class UPhysicsAsset;
 class USkeletalMesh;
+class USkeleton;
 
 /** For Content/Python/bc/characters.py: settings of the engine that Python cannot reach. Does nothing outside the editor. */
 UCLASS()
@@ -23,4 +24,7 @@ public:
 
 	/** The hips and at least seven more bones have a body: somebody who can fall over. */
 	UFUNCTION(BlueprintCallable, Category = "BC|Editor") static bool IsWholePerson(const UPhysicsAsset* Physics);
+
+	/** Clips move the hips in proportion to the height of the person, and every other bone keeps the length that the person has. */
+	UFUNCTION(BlueprintCallable, Category = "BC|Editor") static bool SetRetargeting(USkeleton* Skeleton);
 };

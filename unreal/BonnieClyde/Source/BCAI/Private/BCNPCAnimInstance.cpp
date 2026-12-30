@@ -3,9 +3,37 @@
 #include "Animation/AnimNodeBase.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimationPoseData.h"
+#include "Animation/Skeleton.h"
 #include "AnimationRuntime.h"
 #include "BoneContainer.h"
 #include "BonePose.h"
+
+namespace
+{
+	/** Clips are made for a man whose hips are 94.1 cm high (`hips` in SourceArt/characters/anim/clips.json). Without this, short people float and tall ones sink. */
+	void KeepOwnSize(FCompactPose& Pose)
+	{
+		constexpr double ClipHips = 94.1;
+		static const FName HipsName(TEXT("hips"));
+		const FBoneContainer& Bones = Pose.GetBoneContainer();
+		const FReferenceSkeleton& Skeleton = Bones.GetReferenceSkeleton();
+		const USkeleton* Asset = Bones.GetSkeletonAsset();
+		const int32 Known = Asset ? Asset->GetReferenceSkeleton().FindBoneIndex(HipsName) : INDEX_NONE;
+		const bool bScaled = Known != INDEX_NONE && Asset->GetBoneTranslationRetargetingMode(Known) == EBoneTranslationRetargetingMode::AnimationScaled;
+		for (const FCompactPoseBoneIndex Bone : Pose.ForEachBoneIndex())
+		{
+			const FVector Rest = Bones.GetRefPoseTransform(Bone).GetTranslation();
+			if (Skeleton.GetBoneName(Bones.MakeMeshPoseIndex(Bone).GetInt()) != HipsName)
+			{
+				Pose[Bone].SetTranslation(Rest);
+			}
+			else if (!bScaled && Rest.Z > 1.0)
+			{
+				Pose[Bone].SetTranslation(Pose[Bone].GetTranslation() * (Rest.Z / ClipHips));
+			}
+		}
+	}
+}
 
 void FBCNPCAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds)
 {
@@ -65,6 +93,7 @@ bool FBCNPCAnimProxy::Evaluate(FPoseContext& Output)
 			}
 		}
 	}
+	KeepOwnSize(Output.Pose);
 	return true;
 }
 

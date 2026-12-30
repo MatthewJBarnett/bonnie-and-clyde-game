@@ -174,6 +174,8 @@ struct FBCBones
 	/** Of the resting body, component space. */
 	FVector HipsRest = FVector(0.0, 0.0, 94.1);
 	FQuat HipsRestTurn = FQuat::Identity;
+	/** What the hips of a clip have to be multiplied by for this person. 1 when the skeleton asset already does it (Animation Scaled). */
+	double HipScale = 1.0;
 
 	FBCBones();
 	void Cache(const FBoneContainer& Container);

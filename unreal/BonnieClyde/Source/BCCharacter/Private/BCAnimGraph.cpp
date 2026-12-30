@@ -2,6 +2,7 @@
 
 #include "Animation/AnimSequenceBase.h"
 #include "Animation/AnimationPoseData.h"
+#include "Animation/Skeleton.h"
 #include "AnimationRuntime.h"
 #include "BCAnimInstance.h"
 #include "ReferenceSkeleton.h"
@@ -94,6 +95,10 @@ void FBCBones::Cache(const FBoneContainer& Container)
 		const FTransform HipsAt = Rest(Index[BCBone::Hips]);
 		HipsRest = HipsAt.GetLocation();
 		HipsRestTurn = HipsAt.GetRotation();
+		const USkeleton* Asset = Container.GetSkeletonAsset();
+		const int32 Known = Asset ? Asset->GetReferenceSkeleton().FindBoneIndex(FName(BoneNames[BCBone::Hips])) : INDEX_NONE;
+		const bool bScaled = Known != INDEX_NONE && Asset->GetBoneTranslationRetargetingMode(Known) == EBoneTranslationRetargetingMode::AnimationScaled;
+		HipScale = bScaled ? 1.0 : FMath::Max(1.0, HipsRest.Z) / ClipHips;
 	}
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
@@ -556,8 +561,9 @@ void FBCLocomotionNode::PlaceHips(FCompactPose& Pose, const FPlaying& Entry) con
 	}
 	FBCPoseEdit Edit(Pose, *Bones);
 	FTransform Now = Edit.Get(BCBone::Hips);
-	const FVector Raw = Now.GetLocation();
-	const double Size = Bones->HipsRest.Z / ClipHips;
+	// As the clip was made, for the average man
+	const double Size = FMath::Max(1.0, Bones->HipsRest.Z) / ClipHips;
+	const FVector Raw = Now.GetLocation() * (Bones->HipScale / Size);
 	if (Entry.Mode == EBCPoseMode::Board)
 	{
 		const FBCBoardFrame& Board = Frame->Board;
@@ -884,7 +890,7 @@ void FBCLocomotionNode::Evaluate_AnyThread(FPoseContext& Output)
 	{
 		FBCPoseEdit Edit(Output.Pose, *Bones);
 		FTransform Now = Edit.Get(BCBone::Hips);
-		Now.SetLocation(Now.GetLocation() * (ClipHips / FMath::Max(1.0, Bones->HipsRest.Z)));
+		Now.SetLocation(Now.GetLocation() * (1.0 / Bones->HipScale));
 		Edit.Set(Bones->Index[BCBone::Hips], Now);
 	}
 
@@ -1082,7 +1088,7 @@ void FBCBodyNode::OwnLengths(FCompactPose& Pose) const
 	}
 	FBCPoseEdit Edit(Pose, *Bones);
 	FTransform Now = Edit.Get(BCBone::Hips);
-	Now.SetLocation(Now.GetLocation() * (Bones->HipsRest.Z / ClipHips));
+	Now.SetLocation(Now.GetLocation() * Bones->HipScale);
 	Edit.Set(HipsIndex, Now);
 }
 

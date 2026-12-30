@@ -13,7 +13,7 @@ Status is one of: not started, in progress (name the branch), on main.
 | People and vehicles: characters, player, vehicles, traffic, npc, physics | `src/systems/<id>` | Matthew | not on main yet |
 | Action: combat, law, economy, missions, encounters | `src/systems/<id>` | Matthew | not on main yet |
 | Presentation: audio, media, hud, profile | `src/systems/<id>` | Matthew | not on main yet |
-| **Two-player co-op** | `src/systems/multiplayer` `docs/systems/multiplayer.md` | Contributor 2 | in progress: `contributor2/multiplayer` |
+| **Two-player co-op** | `src/systems/multiplayer` `docs/systems/multiplayer.md` | Contributor 2 | first version on main; vehicles, people, law, combat, missions still to share |
 | Minigames | `src/systems/minigames` | Contributor 2 | not started |
 | Wildlife, horses, hunting, fishing spots | `src/systems/wildlife` | Contributor 2 | not started |
 | Main story | `src/content/missions/story_*.js` | Matthew | not on main yet |

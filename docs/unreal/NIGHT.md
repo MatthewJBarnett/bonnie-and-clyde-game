@@ -13,6 +13,7 @@ Not covered by that: spending money, creating accounts, changing who can see the
 ## Decisions made without asking
 | Time (UTC) | Decision | Why | How to undo |
 |---|---|---|---|
+| 09:20 | Four outside mission directors judge all missions and rebuild the shallow ones, at least the weakest third | Matthew asked for missions that are diverse, rich and interesting; the set has strong writing but too much talking and too few big playable moments | Older versions are in Git history |
 
 ## Waiting for a person
 - Epic Online Services product for playing over the internet by invite code (free, needs an account).

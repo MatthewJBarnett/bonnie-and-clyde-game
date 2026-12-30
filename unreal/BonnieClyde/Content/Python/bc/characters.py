@@ -68,6 +68,8 @@ def pipeline(skeleton, only_animation, physics, one=False):
         behaviour = getattr(getattr(unreal, kind, None), 'BY_SKELETON' if join else 'DO_NOT_COMBINE', None)
         keep_apart['combine_%s_meshes%s' % (name, '_behavior' if behaviour is not None else '')] = join if behaviour is None else behaviour
     set_props(mesh, **keep_apart, import_skeletal_meshes=not only_animation, create_physics_asset=physics, import_morph_targets=True)
+    # The eyes of the townspeople are 768 pixels wide, and the importer leaves out what is not a power of two. square_up() stretches them.
+    set_props(pipe.get_editor_property('material_pipeline').get_editor_property('texture_pipeline'), allow_non_power_of_two=True)
     animation = pipe.get_editor_property('animation_pipeline')
     set_props(animation, import_animations=True)
     return pipe
@@ -148,6 +150,22 @@ def run_import(path, folder, pipe):
     return bool(manager.import_asset(folder, data, parameters))
 
 
+def square_up(folder):
+    """Pictures of an odd size get no smaller versions and would flicker at a distance, so the engine stretches them to the next good size."""
+    for texture in assets_in(folder, unreal.Texture2D):
+        size = (texture.blueprint_get_size_x(), texture.blueprint_get_size_y())
+        if any(side & (side - 1) for side in size) and prop_of(texture, 'power_of_two_mode') == unreal.TexturePowerOfTwoSetting.NONE:
+            set_props(texture, power_of_two_mode=unreal.TexturePowerOfTwoSetting.STRETCH_TO_POWER_OF_TWO)
+            LIB.save_loaded_asset(texture)
+
+
+def prop_of(target, name):
+    try:
+        return target.get_editor_property(name)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 # Folders of people whose materials and pictures are from the same file and stay: only the mesh is made anew.
 DRESSED = set()
 
@@ -168,6 +186,7 @@ def import_one(path, folder, skeleton):
     if not ok:
         slots = people_glb.joined(path, target)
         ok = run_import(target, folder, pipeline(skeleton, False, False, True))
+        square_up(folder)
     if ok:
         count = len(assets_in(folder, unreal.SkeletalMesh))
         (log if count == 1 else warn)('%s: %d skinned mesh%s, %d slots, %.0f s' % (os.path.basename(folder), count, '' if count == 1 else 'es INSTEAD OF ONE', slots, time.time() - start))
@@ -216,7 +235,8 @@ def forget_old(files, folder):
     if not LIB.does_directory_exist(folder) or all(STAMPS.get(marker) == stamp for marker, stamp in markers.items()):
         return
     # The same files as before, only in pieces: materials and pictures can stay.
-    pieces = all(is_one(path) for path in files) and all(STAMPS.get(marker) == stamp[:-len(ONE)] for marker, stamp in markers.items())
+    # Not without a picture for the eyes: an older version of this script lost it.
+    pieces = any('/eye' in str(path) and '_base' in str(path) for path in LIB.list_assets(folder)) and all(is_one(path) for path in files) and all(STAMPS.get(marker) == stamp[:-len(ONE)] for marker, stamp in markers.items())
     if pieces:
         DRESSED.add(folder)
     for marker in markers:

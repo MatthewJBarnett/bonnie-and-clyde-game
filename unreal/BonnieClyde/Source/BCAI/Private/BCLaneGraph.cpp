@@ -404,7 +404,13 @@ bool UBCLaneGraphSubsystem::LoadZoneGraph(TArray<FRawRoad>& OutRoads) const
 	{
 		const AZoneGraphData* ZoneData = Registered.ZoneGraphData;
 		// Streamed data would differ between machines, and the crowd would with it.
-		if (!Registered.bInUse || !ZoneData || (GetWorld()->IsPartitionedWorld() && ZoneData->GetIsSpatiallyLoaded()))
+#if WITH_EDITOR
+		const bool bStreamed = ZoneData && ZoneData->GetIsSpatiallyLoaded();
+#else
+		// The flag exists only in the editor. In the packed game, what is always there lies in the persistent level.
+		const bool bStreamed = ZoneData && ZoneData->GetLevel() != GetWorld()->PersistentLevel;
+#endif
+		if (!Registered.bInUse || !ZoneData || (GetWorld()->IsPartitionedWorld() && bStreamed))
 		{
 			continue;
 		}

@@ -34,7 +34,7 @@ def knife():
 def bat():
     # 34 inch ash bat, handle at the origin
     start((0, 0, 0)); ZONES[:] = [(0, 610, 0, 110, .25), (0, -110, 0, 40, .3)]
-    img = art.label('batlabel', 1000, 460, [('LONE STAR', art.SERB, .1, .42, .62, None), ('SECOND GROWTH', art.SAN, .48, .60, .5, None), ('ASH', art.SERB, .64, .86, .2, None), ('34', art.SAN, .68, .84, .07, None)], bg=(255, 255, 255), ink=(34, 18, 8), border=False, stain=0, wear=.5)
+    img = art.label('batlabel', 1000, 460, [('LONE STAR', art.SERB, .1, .42, .62, None), ('SECOND GROWTH', art.SAN, .48, .60, .5, None), ('ASH', art.SERB, .64, .86, .2, None)], bg=(255, 255, 255), ink=(34, 18, 8), border=False, stain=0, wear=.5)
     W = mat('ash', '#a9783f', '#c79a5c', rough=.42, var=55, stretch=(1, .035, 1), wood=.75, contrast=(.3, .7), wear='#6d4a28', wear_metal=0., wear_amt=.3, wear_rough=.7, scratch=.6, dust=.16, dirt=.3, bump=.05, smudge=.2, spots='#4a3420', spot_amt=.35)
     pr = cr([(-150, 0), (-149, 14), (-145, 22), (-138, 24), (-131, 20.6), (-124, 14.6), (-112, 12.6), (-60, 12.2), (40, 12.8), (150, 15.4), (260, 20.4), (370, 26.4), (470, 30.4), (560, 32.2), (650, 32.4), (690, 31), (707, 26), (713, 15), (714, 0)], 9); o = lathe(pr, W, n=128)
     rng = np.random.default_rng(6); dents = [(rng.uniform(480, 690), rng.uniform(0, 6.28), rng.uniform(5, 15), rng.uniform(.25, .9)) for _ in range(46)]
@@ -58,7 +58,7 @@ def bat():
 
 def _stick(node='', o=(0, 0), ang=0, img=None, seed=0):
     """One cartridge of dynamite along z, 32 x 200 mm, folded paper ends."""
-    PA = bpy.data.materials.get('waxpaper') or mat('waxpaper', '#c2955c', '#a9793f', rough=.38, var=35, contrast=(.3, .7), image=img, multiply=True, bump=.18, bump_scale=420, bump_stretch=(1, 1, .3), dust=.1, dirt=.8, smudge=.15, wear='#d9b98a', wear_metal=0., wear_amt=.3, wear_rough=.6)
+    PA = bpy.data.materials.get('waxpaper') or mat('waxpaper', '#cfa368', '#b3854b', rough=.38, var=35, contrast=(.3, .7), image=img, multiply=True, bump=.18, bump_scale=420, bump_stretch=(1, 1, .3), dust=.1, dirt=.8, smudge=.15, wear='#d9b98a', wear_metal=0., wear_amt=.3, wear_rough=.6)
     r = np.random.default_rng(seed); a1, a2, a3 = r.random(3) * 6.28; n = 96; V = []; pr = [(-1.6, 4), (-1.2, 9), (.4, 13.6), (2.6, 15.6), (6, 16)] + [(6 + i * 7.83, 16) for i in range(1, 24)] + [(194, 16), (197.4, 15.6), (199.6, 13.6), (201.2, 9), (201.6, 4)]
     for z, R in pr:
         end = max(0, 1 - min(z + 2, 202 - z) / 9)

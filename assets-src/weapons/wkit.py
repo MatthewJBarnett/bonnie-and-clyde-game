@@ -256,7 +256,7 @@ def mat(name, c1, c2=None, rough=.5, metal=0., rvar=.12, var=30, stretch=(1, 1, 
         pore = g.step(g.noise(var * 28, tuple(a if a > .5 else a * .35 for a in stretch), 2, .5, 1.3), .57, .7); col = g.mix(g.math('MULTIPLY', pore, .5 * wood), col, tuple(x * .22 for x in c1)); hs.append((g.math('SUBTRACT', 1, pore), .045 * wood))
     if image:
         uv = g.n('UVMap', uv_map='src').outputs[0]; im = g.n('TexImage', {'Vector': uv}, image=bpy.data.images.load(image), extension='EXTEND').outputs[0]
-        col = g.mix(.35, im, col, 'MULTIPLY') if not multiply else g.mix(1., im, g.mix(.15, col, (1, 1, 1)), 'MULTIPLY')
+        col = g.mix(.35, im, col, 'MULTIPLY') if not multiply else g.mix(1., im, g.mix(.03, col, (1, 1, 1)), 'MULTIPLY')
     R = g.math('ADD', rough, g.math('MULTIPLY', g.math('SUBTRACT', g.noise(120, (1, 1, 1), 6, .65, 5), .5), rvar * 2)); M = metal
     if scratch:
         sc = g.math('MAXIMUM', g.step(g.noise(1500, (1, .03, .25), 2, .5, 2), .69, .74), g.step(g.noise(1300, (.2, 1, .035), 2, .5, 8), .70, .75)); sc = g.math('MULTIPLY', g.math('MULTIPLY', sc, scratch), g.step(g.noise(25, (1, 1, 1), 3, .5, 6), .45, .65))

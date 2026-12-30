@@ -53,7 +53,8 @@ def board(e, w=1024, h=192, ground=0):
     if s:
         if lay == 2: R(0, 142, w, 50, 1 if pale else 2); H = 104 if st not in L.CASED else 122; y = 24 if st not in L.CASED else 10; sy, si = 153, (0 if pale else (1 if abs(D.lum(e['pal'][1]) - D.lum(e['pal'][2])) > 60 else 0))
         else: H = 92 if st not in L.CASED else 116; y = 28 if st not in L.CASED else 12; sy, si = 138, 1 if (k >> 14) % 2 else 2
-        if si == 2 and abs(D.lum(e['pal'][2]) - D.lum(e['pal'][0])) < 60: si = 1
+        bar = lay == 2 and (1 if pale else 2); gap = lambda i: abs(D.lum(e['pal'][i]) - D.lum(e['pal'][bar or 0]))
+        if gap(si) < 100: si = max((i for i in (0, 1, 2) if i != (bar or 0)), key=gap)  # often the trade stands here: it has to be read
         r = b.line(L.cased(s, small(st)), small(st), x0 + 30, sy, bw - 60, 27, ink=si, track=.07, squeeze=(.62, 1.35))
         if r and r[1] < bw * .55 and lay not in (2,): [R(r[0] - 74 if q < 0 else r[0] + r[1] + 14, sy + 11, 60, 4, 2) for q in (-1, 1)]
     letters(b, t, st, (x0, y, bw, H), **kw, squeeze=(.6, 1.45))
@@ -70,7 +71,7 @@ def draw_painted(e):
     if block: b.stroke(L.rr(13, 13, 998, 166), 6, 1, True)
     letters(b, e['text'], st, (40, 24 if s else 30 if st not in L.CASED else 26, 944, (98 if s else 132) if st not in L.CASED else (116 if s else 136)), squeeze=(.6, 1.5), **({} if block or st in L.CASED else dict(shade=3, off=9)))
     if s: b.line(L.cased(s, small(st)), small(st), 90, 144, 844, 27, ink=1, track=.07, squeeze=(.62, 1.35))
-    a = rgb(b, pal); al = D.ghost(a[..., 3], e['k'] % 99991, min(.95, e['wear'] * .8 * jit(e['k']) + .1)); return Image.fromarray(np.dstack([a[..., :3], quant(al)]).astype('uint8'))
+    a = rgb(b, pal); al = D.ghost(a[..., 3], e['k'] % 99991, min(.95, e['wear'] * .8 * jit(e['k']) + .1)).astype('f4'); al[136:182] = np.maximum(al[136:182], a[136:182, :, 3] * (.8 if s else 0)); return Image.fromarray(np.dstack([a[..., :3], quant(al)]).astype('uint8'))
 GOLD = [hexc(x) for x in ('#1c160c', '#d6ac54', '#ece6d6', '#4a3510', '#a9803a')]
 def draw_window(e, w=1024, h=384):
     """Gold leaf on glass: black edge, shade, burnished middle."""
@@ -200,7 +201,7 @@ def draw_door(e, w=1024, h=512):
     if pics_ok(br['id']): b.pic(D.PICS[br['id']], A([[1.7, 0, 427], [0, 1.7, 226 if not arch else 214.]]), {0: 9})
     len(n) > 1 and b.line(n[1].upper(), 'gothic', 150, 404 if pics_ok(br['id']) else 280, w - 300, 38, ink=2, track=.06, squeeze=(.6, 1.2)); tn = br.get('town') or ''; ph = 100 + k % 799; b.line(((tn.replace('_', ' ').upper() + '  ·  ') if tn else '') + f'PHONE {ph}', 'gothic', 250, 462, w - 500, 25, ink=1, track=.1, squeeze=(.6, 1.1)); a = rgb(b, pal); return Image.fromarray(np.dstack([a[..., :3], D.ghost(a[..., 3], k % 997, .3 + k % 4 / 12)]).astype('uint8'))
 def draw_mailbox(e, w=512, h=128):
-    b = Board(w, h, 3, 9); k = e['k']; st = ('hand', 'hand', 'stencil', 'latin', 'showcard', 'chalk')[k % 6]; col = ('#1d1a18', '#f0e6cc', '#7a1f1c', '#22344a', '#1d1a18')[k // 6 % 5]; letters(b, e['text'], st, (18, 34, w - 36, 58), squeeze=(.62, 1.15), align=0); a = rgb(b, [hexc(col)] * 5); return Image.fromarray(np.dstack([a[..., :3], D.ghost(a[..., 3], k % 997, .25 + k % 5 / 9)]).astype('uint8'))
+    b = Board(w, h, 3, 9); k = e['k']; st = ('hand', 'hand', 'stencil', 'latin', 'showcard', 'chalk')[k % 6]; col = ('#1d1a18', '#f0e6cc', '#7a1f1c', '#22344a', '#1d1a18')[k // 6 % 5]; letters(b, e['text'], st, (18, 34, w - 36, 58), squeeze=(.62, 1.15), align=0); a = rgb(b, [hexc(col)] * 5); return Image.fromarray(np.dstack([a[..., :3], D.ghost(a[..., 3], k % 997, .2 + k % 5 / 14)]).astype('uint8'))
 def draw_privy(e, w=512, h=256):
     b = Board(w, h, 3, 9); k = e['k']; st = ('hand', 'chalk', 'hand', 'showcard')[k % 4]; col = ('#f0e8d4', '#efe9da', '#7a2a1c', '#e8d9a8')[k % 4]; q = split2(e['text']) if len(e['text']) > 13 and ' ' in e['text'] else [e['text']]
     if len(q) == 1 and len(e['text']) > 13 and ' ' in e['text']: z = e['text'].split(); c = (len(z) + 1) // 2; q = [' '.join(z[:c]), ' '.join(z[c:])]

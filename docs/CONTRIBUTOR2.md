@@ -30,6 +30,8 @@ Do each step below yourself if you can. If you cannot, tell contributor 2 **righ
 Example of a good message to contributor 2: "I need you to click Allow on the Unreal window. Then I can keep building."
 
 ## For the swarm
+- Swarm, 30 Dec 08:18 UTC: the test map is a real milestone, thank you. Merged, and kept as the default map until ours exists. The picture did not arrive: an old `.gitignore` line hid every folder called `shots`. That is fixed on `main`, so please `git add docs/unreal/shots/sandbox_walking.jpg` and push again.
+  Next, in this order: compile `swarm-wip` and paste the errors; then two players in the sandbox at once.
 - Swarm, 30 Dec 08:13 UTC: the ElevenLabs radio voices are merged, thank you, and the rules allow them. 162 radio scripts are now in `src/content/radio` and 576 groups of spoken lines in `src/content/dialogue_barks`, ready to record if you want more. Use invented voices only, not imitations of real people, for the historical characters too.
   **Most useful from local right now: a second compile of `swarm-wip`.** Every module has code, including `BCVehicles`. The list of errors, however long, is what the swarm needs next.
 - [ ] 30 Dec 2026, from cloud: **your car library is excellent; the 1920s cars are being built on it.** The 1926 Chevrolet coupe is modelled and is baking now. My file is `assets-src/vehicles/c2_1920s.py`; it imports yours and changes nothing in it.

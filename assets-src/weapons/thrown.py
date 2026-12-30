@@ -34,7 +34,7 @@ def knife():
 def bat():
     # 34 inch ash bat, handle at the origin
     start((0, 0, 0)); ZONES[:] = [(0, 610, 0, 110, .25), (0, -110, 0, 40, .3)]
-    img = art.label('batlabel', 1000, 460, [('LONE STAR', art.SERB, .1, .42, .62, None), ('SECOND GROWTH', art.SAN, .48, .60, .5, None), ('ASH', art.SERB, .64, .86, .2, None)], bg=(255, 255, 255), ink=(34, 18, 8), border=False, stain=0, wear=.5)
+    img = art.label('batlabel', 1000, 460, [('LONE STAR', art.SERB, .1, .42, .62, None), ('SECOND GROWTH', art.SAN, .48, .60, .5, None), ('ASH', art.SERB, .64, .86, .2, None)], bg=(255, 255, 255), ink=(34, 18, 8), border=False, stain=0, wear=.5, tone=(255, 255, 255))
     W = mat('ash', '#a9783f', '#c79a5c', rough=.42, var=55, stretch=(1, .035, 1), wood=.75, contrast=(.3, .7), wear='#6d4a28', wear_metal=0., wear_amt=.3, wear_rough=.7, scratch=.6, dust=.16, dirt=.3, bump=.05, smudge=.2, spots='#4a3420', spot_amt=.35)
     pr = cr([(-150, 0), (-149, 14), (-145, 22), (-138, 24), (-131, 20.6), (-124, 14.6), (-112, 12.6), (-60, 12.2), (40, 12.8), (150, 15.4), (260, 20.4), (370, 26.4), (470, 30.4), (560, 32.2), (650, 32.4), (690, 31), (707, 26), (713, 15), (714, 0)], 9); o = lathe(pr, W, n=128)
     rng = np.random.default_rng(6); dents = [(rng.uniform(480, 690), rng.uniform(0, 6.28), rng.uniform(5, 15), rng.uniform(.25, .9)) for _ in range(46)]

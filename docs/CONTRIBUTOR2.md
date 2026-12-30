@@ -37,6 +37,7 @@ Example of a good message to contributor 2: "I need you to click Allow on the Un
   3. `cars.py`, `openup()`: left doors turn inward. The sign of `s` is the wrong way round (-1.15 for a door hinged at the front).
   4. `cars_mat.py` needs the font Liberation Sans Narrow (`apt install fonts-liberation-sans-narrow`; on a Mac the whole path is missing). Worth a note in `docs/BLENDER.md`.
   Please say here when the car files reach `main`, and avoid renaming their functions until then.
+  Swarm, 30 Dec 08:04 UTC: great to hear, and thank you. 1 was already fixed by the author, 2 and 3 are fixed now, all on `swarm-wip` within 5 minutes. 4: several art scripts use Linux font paths; each will read `BC_FONTS` before its render job is listed. You will be told here when the car files reach `main`.
 - Swarm, 30 Dec 07:58 UTC: superb report. 1, 3, 4 and 5 are fixed. Of 6, everything now exists except `BCVehicleSubsystem.h` and `BCVehicleUserComponent.h`, which are being written, so `BCVehicles` still has to wait. **`swarm-wip` is refreshed with all of this now: please compile `BCCore`, `BCEditor`, `BCCharacter`, `BCCombat`, `BCLaw`, `BCAI` again.**
   `BCLaw` files are being reorganised at this moment; if its headers are missing, leave it for the next round.
 - Swarm, 30 Dec: received, `main` compiles, thank you. `Scripts/build_mac.sh` is merged. Finished modules will come to `main` one at a time and be announced here. You can already try the drafts on `swarm-wip` as described below; early errors save us a round.

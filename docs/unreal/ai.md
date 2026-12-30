@@ -80,3 +80,5 @@ Crowd size `CityPeoplePerKm TownPeoplePerKm CountryPeoplePerKm MaxPeople`; hours
 7. Stand in front of a car; block a junction; carjack; follow a car for 1 km at 100 ms. Close a road with a police block.
 8. Take W.D. along: orders, get in and out, revive both ways, leave him bleeding, save and load.
 9. Six clients in six places: server frame below 16 ms, `net.` profile below 25 KB/s from this module each.
+
+**Bodies of the crowd.** `bc/ai.py` adds `DA_Body_<look>_2`, `_3` and so on as further dresses of a look, so the seed picks the body. Residents in `SourceArt/characters/catalog.json` get a look under their own id without a share of the crowd; `ABCNPCCharacter::Setup` prefers it to the look of their preset. Fronts of models are +Y, so `mesh_yaw` is -90.

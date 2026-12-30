@@ -112,6 +112,28 @@ Speakers: 'clyde','bonnie', a gang preset id, a spawn key, or a display name.
 - Effects, `onDone` and `rewards`: `opinions` or `opinion` `{resident:n}`, `places:{location:patch}`.
 - `resident:'<id>'` on a spawn or giver uses the living person. Spawning a key again moves that actor. Pickups with `quest:true` stay out of the inventory but count for `deliver`.
 - `jump.if` is `{flag:'name'}`. `requires` also has `beforeDay`; days are real days since 1 March 1932, up to about 770, so the story moves the calendar. Choices the players cannot pay for are blocked. Losing a minigame never fails a story mission.
+#### Any crew
+Side missions are written for Clyde and Bonnie and can be played by any party. **A party of exactly Clyde and Bonnie hears the first two items of every line, unchanged.** Every other party uses the optional third item:
+```js
+['clyde','And you came to us because?',{any:true, nelson:"So? What's it to me?", as:'driver', if:{party:2, cast:'bonnie'}}]
+```
+| Key | On a line of one of the ten | On a line of anybody else |
+|---|---|---|
+| a cast id | what that character says instead | what is said when that character is there |
+| `any` | `true`: anyone may say the line as it is. Text: anyone may say this instead | the words for every other party |
+| `as` | a part in the scene: one player keeps it for the whole mission | said to the player with that part |
+| `if` | leave the line out unless the party has `party` people, or includes `cast` | the same |
+
+- **A character who is not in the party never speaks.** The one exception is an ordinary actor of the mission (a spawn or companion); if a player is that character, the player takes the part.
+- **Who speaks**: the written speaker and every party member with words of their own. Of these, not the one who spoke last if there is a choice, then the one with the fewest lines so far, then the written speaker. If there is nobody, `any` picks from the whole party the same way. Without `any` the line is left out.
+- **Who is spoken to**: the holder of the part in `as`, else the player who spoke last, else the first in the party. If only another party member has words here, those are used and said to them.
+- **Tokens**: `{other}` crew name of the person spoken to (dropped with its comma when a player is alone), `{name}` "Mr. Floyd", `{full}` "Charley Floyd", `{me}` the speaker's full name, `{crew}` everybody's, `{sir|ma'am}` by the sex of the person spoken to, or of the speaker on a player's line.
+- `mission.crew.text`: `{written text: text for other parties}` for objectives, prompts, options, endings, titles, blurb, news and epilogue.
+- `requires.cast:['clyde','bonnie']`: the party needs at least one of them. Used where the story is theirs: family, the gang, real history.
+- `setup.limp:['bonnie']`: these characters walk with a limp, without losing speed. Set on every side mission after the crash of 10 June 1933. Not the stage field `limp`, which slows everyone.
+- A `switch`, or a goal on `clyde` or `bonnie`, goes to the holder of that part, else to any player, when that character is absent.
+
+**If a runner ignores all this**, every party sees today's text spoken by Clyde and Bonnie, and nothing breaks. The rules in code are `crewLine` and `crewText` in `src/content/missions/_story_kit.js`; names are in `NAMES`. In text lines (`L`), a line starting with `>` belongs to the line above: `> any`, `> nelson: text`, `> as: driver`, `> if party 2`. `node tools/lint-missions.mjs [filter] --crew=nelson,kelly` prints what a crew hears.
 ### encounters
 `{ id, title, weight, where:{surface?,kind:'road'|'town'|'wild'|'camp',regions?,night?}, minDay?, cooldownHours, once?, spawn:[...], stages:[...same as missions, short...], rewards }`
 ### collectibles

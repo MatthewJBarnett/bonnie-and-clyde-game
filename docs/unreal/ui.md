@@ -1,0 +1,76 @@
+# BCUI: screens, HUD, map, settings
+Written, not compiled as a whole (an early state of the headers went through contributor 2's compiler). Everything is C++ and Slate inside CommonUI activatable widgets; there are no widget Blueprints. It starts by itself for every person at a keyboard: no HUD class, no game mode setting. A dedicated server has none of it.
+
+## For other modules
+`BCCore/Public/Interfaces/BCUIInterface.h` is the whole contract.
+- **Tell**: `UBCUIServiceBase::Get(PlayerController)` then `ShowToast`, `ShowSubtitle`, `ShowTitleCard`, `ShowHint`, `SetHudHidden`, `SetFade`, `OpenPage`, `SetWaypoint`, `GetSetting`.
+- **Be asked**: implement `IBCUIProvider` on a component of the game state, player controller, player state or character, or on a world or game instance subsystem. It is found within a second. Prompts, tasks, markers, shop, mission and question are asked ten times a second; journal, papers and found games while their page is open.
+- **Buttons** call `RunUIAction` on the same machine until somebody returns true. The owner asks the server and checks there. Actions are listed at that function. `choice.leave` means "walked away": never count it as an answer.
+- Read directly as well: combat, law, character, vehicles, prompts (`IBCPromptInterface`), life (news, ending a talk), economy (pockets, plan), missions (fame), online.
+
+Marker kinds are the picture names in `Content/Data/UI` without `i_`: `objective mission_story mission_side shop bank safehouse garage car police danger loot person station church doctor gun food drink tool wear valuable gift part bed money news poem horse phone fuel star medal waypoint`. An unknown kind shows as a star. Shop pictures: a weapon id, one of these, or a guess from the id.
+
+### Settings other modules must read
+`GetSetting(Key, Default)`; listen to `OnSettingsChanged`. Shares are in per cent (100 = normal).
+
+| Key | For |
+|---|---|
+| `camera.fov` (degrees) `camera.sensitivity` `camera.sensitivity_pad` `camera.sensitivity_aim` `camera.invert` `camera.shake` `input.sprint_toggle` `input.aim_toggle` `input.vibration` | BCCharacter |
+| `input.aim_assist` `access.flash` | BCCombat; flashes also BCEnvironment |
+| `input.interact_tap` | BCInteraction |
+| `audio.master music effects voices ambience radio friends ring mono` | BCAudio (does) |
+
+BCUI applies letter and screen size, colour sight, motion blur, grain, brightness and all graphics itself. Graphics live in `UBCGameUserSettings`, so there is one truth.
+
+## Files
+| File | What |
+|---|---|
+| `BCUISubsystem` | one per local player: finds providers, gathers `FBCHudData` once a frame, opens pages, keys, pause, weapon wheel |
+| `BCUIWidgets` | CommonUI layer: HUD widget (game input) and a stack of page widgets (menu input) |
+| `SBCHud` | instruments, drawn in one go; `SBCMap`: the road map, small and full |
+| `SBCPage` | base of all pages: focus, back, tabs, rebuild without losing the focus |
+| `BCPagesFront` `BCPagesGame` `BCPagesSettings` `BCPagePhoto` | the pages |
+| `BCMapData` | reads `World/network.json` and `structures.json` on a worker thread; straight roads if they are missing |
+| `BCCrewComponent` | the only replicated part |
+| `BCUISettings` | the table of settings: a new line there is a new line on the page |
+| `BCUIStyle` | type, ink, pictures, painter |
+
+Pages: title, host, join, cast, pause, map, journal, newspaper, shop, pockets, crew, settings (picture, sound, controls, keys, screen, ease), photo mode, job offer, job result, question.
+
+## Look
+Letterpress on worn paper. Three typefaces and all pictures are drawn by our own scripts: `assets-src/ui/fonts.py`, `assets-src/ui/pictures.py` (Python, numpy, Pillow). Output: `Content/Data/UI`. The game reads that folder directly; `Content/Python/bc/ui.py` also imports the pictures to `/Game/Generated/UI` with smaller copies, which look calmer on the small map. New accents or signs: add the glyph in `fonts.py`. The ten portraits are stand-ins in the style of a police sketch; put photographs of the finished models under the same names (`p_<cast id>.png`, 384 x 480).
+
+## Network model
+- `UBCCrewComponent` sits on every player state: ink and number 0 to 5, place and heading (twice a second, written by the server), character, waypoint, last ping, last ready-made sentence. State with server times, no multicasts: a late joiner sees it all. Player states always reach everybody, so all friends are on the map across the whole world, also in a car that does not exist on this machine.
+- Three server requests (waypoint, ping, sentence): position inside the world, known kind, at most four in three seconds. Removing a waypoint is never refused.
+- About 100 bytes a second to each player with six in the game.
+- **Never pauses a shared world.** Pages stop time only when nobody else is in the game or on the way in, the setting allows it and this machine is the host. The first knock at the door starts time again.
+- Job offers open by themselves only when the player stands safely on foot. Otherwise a note appears and the offer waits on the pause page.
+- Taking a character: the server decides; the page waits for the player state to change and says "somebody was quicker" after 3 seconds.
+- Photo mode is a camera on this machine only: 9 m leash, stopped by walls, ends when the player is hurt or caught.
+
+## Numbers to tune
+`BCUISubsystem.cpp`: ping 8 s, overheard speech 26 m, hidden instruments after 5 s, waypoint reached at 12 m on foot and 25 m in a car. `SBCMap.cpp`: `SmallScale`, line widths. `BCPagePhoto.cpp`: `Leash`. Subtitle time: 1.2 s and 0.055 s a letter.
+
+## Check when compiling
+- `FStandaloneCompositeFont` made from a file path; `FImageUtils::ImportFileAsTexture2D` with palette PNGs.
+- `UCommonActivatableWidgetContainerBase`: `AddWidget` with an init function, `SetTransitionDuration`, `GetNumWidgets`; `FUIInputConfig(ECommonInputMode, EMouseCaptureMode)`.
+- `ULocalPlayer::GetSubsystem` with the abstract base class; `TMap::FindOrAdd(Key, Value)`.
+- `FGeometry::ToPaintGeometry` with a render transform; `FSlateDrawElement::MakeLines` with `FVector2f`.
+- `SWidget::OnPreviewMouseButtonDown`, `FSlateApplication::GetPressedMouseButtons`, `SBox::SetWidthOverride` with an attribute.
+- Console variables `r.MotionBlur.Scale`, `r.FilmGrain`. Missing ones are skipped in silence.
+- `FScreenshotRequest::RequestScreenshot` with the interface shown.
+
+Look at when it runs:
+- CommonUI may warn about missing input data (click and back actions). We handle both ourselves, so that is harmless.
+- Gamepad: the accept button reaches buttons as a click in their middle. Check the map (sets the flag in the middle) and choosing a new key.
+- `ABCPlayerController::BeginPlay` sets the input mode itself; CommonUI wants to own it. If the mouse is missing on a page, remove that line.
+
+## Tests
+`-bcplay` skips the title page; sessions in the editor skip it too.
+1. Alone: title, new game, character, map, waypoint, red line on the roads, every page by keyboard only, by mouse only, by gamepad only. Time stops on pages and goes on in the world.
+2. Two and six players, `Net PktLag=100 PktLoss=2`: all friends on the map at opposite ends of the world; ping, sentence and waypoint arrive; opening pages never stops the others; while the host is alone on a page, a guest joins and time starts.
+3. Join in progress: names, colours, waypoints and the current task are right at once. Two players press the same character together: one gets it, the other reads why not.
+4. Pull a guest's cable: "lost the line" with the countdown, the place on the map stays, coming back does not ask for a character again.
+5. Kicked, or the host ends the game: title page with the reason.
+6. Ease: letters at 160, subtitles at 200, strong contrast, colour sight, signs for sounds, one hand on the keyboard with everything on "press".

@@ -45,7 +45,7 @@ def bat():
         for df, da, dr, dd in dents: q = ((f - df) / dr) ** 2 + (((a - da + PI) % (2 * PI) - PI) * r / dr * 1.6) ** 2; d += dd * max(0, 1 - q) ** 2
         k = (r - d) / r; v.co.x *= k; v.co.z *= k
     BT = mat('burn', '#4a2c14', rough=.6, dust=.1); t = bvh([o]); 
-    LB = mat('batprint', '#a9783f', '#c79a5c', rough=.42, var=55, stretch=(1, .035, 1), wood=.75, contrast=(.3, .7), image=img, multiply=True, dust=.12, smudge=.2)
+    LB = mat('batprint', '#a9783f', '#c79a5c', rough=.42, var=55, stretch=(1, .035, 1), wood=.75, contrast=(.3, .7), wear='#6d4a28', wear_metal=0., wear_amt=.3, wear_rough=.7, scratch=.6, dust=.16, dirt=.3, bump=.05, smudge=.2, spots='#4a3420', spot_amt=.35, image=img, multiply=True)
     def lab(u, v): f = 372 + 116 * u; a = PI / 2 + (.5 - v) * 1.75; h = hit(t, math.cos(a) * 80, f, math.sin(a) * 80, (-math.cos(a), 0, -math.sin(a))); return tuple(h[0] + h[1] * .06)
     lb = grid(lab, 40, 24, LB, proj=None); PROJ[lb.name] = lambda c: ((c[:, 1] - 372) / 116, .5 - (np.arctan2(c[:, 2], c[:, 0]) - PI / 2) / 1.75)
     if lb.data.polygons[0].normal.z < 0: lb.data.flip_normals()
